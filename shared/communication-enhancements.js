@@ -137,6 +137,13 @@
     toast=function(title,sub){const wrap=$('toasts');if(wrap)wrap.textContent='';oldToast(unsaved.size?'Progress is not fully saved':title,unsaved.size?'Keep this page open and retry, or export your progress.':sub);};
     function timerUI(){
       const value=$('timer'),button=$('tbtn'),arc=$('cm-timer-arc');
+      const elapsed=$('practice-elapsed');
+      if(elapsed&&curDrill){
+        const seconds=Math.max(0,curDrill.drill.time-timerLeft);
+        elapsed.hidden=deadline===null&&seconds===0;
+        const text=' · '+fmtT(seconds)+' elapsed';
+        if(elapsed.textContent!==text)elapsed.textContent=text;
+      }
       if(arc&&window.CommunicatorLadder)arc.setAttribute('stroke-dashoffset',window.CommunicatorLadder.timerOffset());
       if(value){value.textContent=fmtT(Math.max(0,Math.ceil(timerLeft)));value.setAttribute('role','timer');value.setAttribute('aria-label','Time remaining');value.style.color=timerLeft<=0?'var(--good)':'';}
       if(button){button.textContent=deadline!==null?'Pause':timerLeft<=0?'Time’s up':timerLeft<curDrill?.drill.time?'Resume':'Start timer';button.disabled=timerLeft<=0;}
@@ -208,11 +215,20 @@
       if(!active())return;
       recTick=setInterval(()=>{if(active()&&recT0)recordingUI('Listening · '+fmtT(Math.floor((session.recSecs||0)+(Date.now()-recT0)/1000)));},1000);
     };
-    launchDrill=function(drill){
+    launchDrill=function(drill,{topic,timed=false}={}){
       if(!drill)return;if(drill.ladder)return startChallengePractice(drill.id.slice(7));if(draftProblem){toast('Keep a backup first','Your unreadable unfinished practice has been preserved.');return;}
       const available=allTopics().filter(t=>!drill.cats||drill.cats.includes(t.cat));
       if(!available.length){toast('No active topics for this drill','Open Topics to add topics or enable a matching category.');return;}
-      const begin=()=>{stopRec();stopTimer();timerSession=null;remainingMs=null;oldLaunch(drill);curDrill.id=crypto.randomUUID();const suggestion=trainingSuggestion();if(suggestion.skill===drill.skill&&suggestion.focus)curDrill.nextFocus=suggestion.focus;curDrill.scores=drill.rubric.map(()=>3);lastSaveError='';remainingMs=timerLeft*1000;timerSession=curDrill;rememberPractice();render();window.scrollTo(0,0);};
+      if(topic&&!available.some(active=>active.cat===topic.cat&&active.text===topic.text)){render();return;}
+      const begin=()=>{
+        stopRec();stopTimer();timerSession=null;remainingMs=null;
+        oldLaunch(drill,{topic});curDrill.id=crypto.randomUUID();
+        const suggestion=trainingSuggestion();
+        if(suggestion.skill===drill.skill&&suggestion.focus)curDrill.nextFocus=suggestion.focus;
+        curDrill.scores=drill.rubric.map(()=>3);lastSaveError='';remainingMs=timerLeft*1000;timerSession=curDrill;
+        rememberPractice();render();window.scrollTo(0,0);
+        if(timed){toggleTimer();$('tbtn')?.focus({preventScroll:true});}
+      };
       let draft=curDrill?draftSnapshot():Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;
       if(draft&&(draft.tx.trim()||draft.recSecs>0||draft.scores.some(n=>n!==3)||draft.remainingMs<(DRILLS.find(d=>d.id===draft.drillId)?.time||0)*1000))uiConfirm('Start a new practice?','Your unfinished transcript and scores will be replaced. Save this practice or export progress first if you want to keep it.','Start new practice',begin);else begin();
     };

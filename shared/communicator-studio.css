@@ -97,6 +97,12 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature[data-
 #main .cm-fiducials { fill:none;stroke:var(--signal);opacity:.6 }
 #main .cm-clock-track { stroke:#62708b;stroke-width:2;stroke-dasharray:1 4 }
 #main .cm-clock-arc { stroke:var(--tint);stroke-width:3;stroke-linecap:round }
+#main .communication-practice-opening .cm-stage { min-height:0 }
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .communication-practice-opening.cm-feature[data-studio] .cm-stage .cm-feature-art {
+  height:clamp(112px,16vh,150px);
+}
+#main .practice-preview-meta { color:var(--cm-muted);font-size:.875rem;font-variant-numeric:tabular-nums }
+#main #practice-elapsed { font-variant-numeric:tabular-nums;white-space:nowrap }
 #main .cm-stage-rail { display:flex;align-items:center;justify-content:center;gap:clamp(1px,1.4vw,9px);padding:0 0 8px;max-width:100% }
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-stage-rail .cm-stage-key {
   position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0!important;

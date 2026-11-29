@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","communication-enhancements.js":"344614a4bcc3"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","communication-enhancements.js":"adecaaf3abb5"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -154,13 +154,13 @@ html:has(#weekly-topics){overflow-anchor:none}
 <script src="shared/communicator-curriculum.js?v=8193a8745de9" defer></script>
 <script src="shared/communicator-integration.js?v=cdc28a15af0e" defer></script>
 <link rel="stylesheet" href="shared/communicator-ladder.css?v=8b3b6c92962b">
-<script src="shared/communicator-ladder.js?v=d173ae8b73cd" defer></script>
+<script src="shared/communicator-ladder.js?v=b7783d9a5171" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=20ba530a9cac" defer></script>
-<link rel="stylesheet" href="shared/communicator-studio.css?v=5f8cd5406eaf">
+<link rel="stylesheet" href="shared/communicator-studio.css?v=4298f3728a39">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=963838577285">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/communicator-hud.js?v=88f9a3ebb8e9" defer></script>
+<script src="shared/communicator-hud.js?v=59b9a3649f4a" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-32.png?v=96c42cc2e926">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-64.png?v=4e14ee0602b0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-apple.png?v=71d764739e7e">
@@ -959,19 +959,41 @@ function toggleLesson(id){ const row=$('ls_'+id),open=row.classList.toggle('open
 function doneLesson(id){ S.lessonsDone[id]=!S.lessonsDone[id]; if(!S.lessonsDone[id]) delete S.lessonsDone[id]; save(); render(); }
 
 /* ============ TRAIN ============ */
+let practicePreview=null;
+function recommendedPractice(){
+  const topics=allTopics();
+  if(!topics.length)return null;
+  const categories=new Set(topics.map(topic=>topic.cat));
+  const drills=DRILLS.filter(drill=>!drill.ladder&&!drill.id.startsWith('crucible-')&&
+    (!drill.cats||drill.cats.some(cat=>categories.has(cat))));
+  const skill=weakestSkill(), preferred=drills.filter(drill=>drill.skill===skill);
+  const pool=preferred.length?preferred:drills;
+  if(practicePreview&&pool.includes(practicePreview.drill)&&
+     topics.some(topic=>topic.cat===practicePreview.topic.cat&&topic.text===practicePreview.topic.text))return practicePreview;
+  const drill=pick(pool);
+  const matching=drill.cats?topics.filter(topic=>drill.cats.includes(topic.cat)):topics;
+  return {drill,topic:pick(matching)};
+}
+function startSuggestedPractice(){
+  if(curDrill||!practicePreview)return;
+  launchDrill(practicePreview.drill,{topic:practicePreview.topic,timed:true});
+}
 function pageTrain(){
   if(curDrill) return drillView();
+  practicePreview=recommendedPractice();
+  const drill=practicePreview?.drill;
   return `
-  <div class="card">
-    <h2>Choose your practice</h2>
-    <p class="muted">Choose a skill or a topic. Practise out loud for 1–2 minutes, then review your own attempt.</p>
+  <div class="card communication-practice-opening">
+    <span class="practice-preview-meta">${drill?'Suggested drill · '+drill.time+' seconds':'Practice'}</span>
+    <h2>${drill?esc(drill.name):'Choose a practice topic'}</h2>
+    <p class="muted">${drill?esc(practicePreview.topic.text):'Enable a topic feed or add a topic to start a drill.'}</p>
     <div class="flex" style="margin-top:12px">
-      <button class="btn communication-primary" onclick="startDrill('${weakestSkill()}')">Start suggested drill</button>
-      <button class="btn ghost" onclick="startDrill()">Random drill</button>
+      ${drill?'<button type="button" class="btn communication-primary" onclick="startSuggestedPractice()">Start drill</button>':'<button type="button" class="btn communication-primary" onclick="nav(\'topics\')">Open topics</button>'}
     </div>
   </div>
   <div class="card">
     <h3>Practise a skill</h3>
+    <button class="btn ghost" onclick="startDrill()">Random drill</button>
     <div class="grid grid3" style="margin-top:8px">
       ${SKILLS.map(sk=>{
         const n=S.reps.filter(r=>r.skill===sk.id).length;
@@ -991,7 +1013,7 @@ function startDrill(skillId){
   launchDrill(pick(pool));
 }
 function startDrillById(id){ launchDrill(DRILLS.find(d=>d.id===id)); }
-function launchDrill(drill){
+function launchDrill(drill,{topic:previewTopic,timed=false}={}){
   let topics=allTopics();
   /* pro drills draw only from their own categories: an objection rep should
      never land on a pop-culture prompt */
@@ -1000,11 +1022,12 @@ function launchDrill(drill){
     if(scoped.length) topics=scoped;
     else { const fallback=[]; drill.cats.forEach(c=>(DEFAULT_TOPICS[c]?.items||[]).forEach(x=>fallback.push({cat:c,text:x}))); if(fallback.length) topics=fallback; }
   }
-  const topic = topics.length? pick(topics) : {cat:'evergreen',text:'Remote vs. office work'};
+  const topic = previewTopic || (topics.length? pick(topics) : {cat:'evergreen',text:'Remote vs. office work'});
   stopRec();
   curDrill={drill, topic, scores:[3,3,3]};
   stopTimer(); timerLeft=drill.time;
   curPage='train'; render();
+  if(timed)toggleTimer();
 }
 function retireCurrent(){
   if(!curDrill) return;
@@ -1017,7 +1040,7 @@ function drillView(){
   const catName = topic.cat==='investing'?'Investing curriculum':DEFAULT_TOPICS[topic.cat]?.name || 'Custom';
   return `
   <div class="drillcard">
-    <div class="tag">${sk.name} · ${drill.name}</div>
+    <div class="tag">${sk.name} · ${drill.name}<span id="practice-elapsed" hidden></span></div>
     <div class="topic">${esc(topic.text)}</div>
     <div class="muted">Topic feed: ${catName}</div>
     <ol style="margin:14px 0 0 20px;font-size:.95rem">${drill.steps(esc(topic.text)).map(s=>`<li style="margin:6px 0">${s}</li>`).join('')}</ol>

@@ -26,11 +26,19 @@ try{
    assert.equal(await p.locator('.cl-next').count(),1,'Today recommends one challenge');
    const primaryColor=await p.locator('.cl-actions button').first().evaluate(n=>getComputedStyle(n).backgroundColor);
    await nav(p,'Practice');assert.equal(await p.locator('.cl-next').count(),0,'Practice does not duplicate Today');
-   assert(await p.getByRole('heading',{name:'Choose your practice',exact:true}).isVisible());
+   const preview=p.locator('.communication-practice-opening');
+   const drillName=await preview.getByRole('heading').innerText();
+   const topic=await preview.locator('.cm-feature-copy p').innerText();
+   const duration=await preview.locator('.practice-preview-meta').innerText();
+   assert.match(duration,/\d+ seconds/);
+   assert.equal(await preview.locator('.hud-telemetry').count(),0);
    assert(await p.getByRole('button',{name:'Go',exact:true}).count()>0,'the drill catalogue is directly available');
    assert(await p.getByRole('heading',{name:'Practise your investing knowledge',exact:true}).isVisible());
    assert.deepEqual(await p.locator('.communication-pillar').first().evaluate(n=>{const s=getComputedStyle(n);return {radius:s.borderTopLeftRadius,shadow:s.boxShadow};}),{radius:'14px',shadow:'none'},'catalogue records do not inherit raised pill styling');
    await p.screenshot({path:path.join(out,'communicator-catalogue-'+theme+'.png')});
+   await nav(p,'Today');await nav(p,'Practice');
+   assert.equal(await preview.getByRole('heading').innerText(),drillName);
+   assert.equal(await preview.locator('.cm-feature-copy p').innerText(),topic);
    await nav(p,'Learn');assert.equal(await p.getByRole('button',{name:'Start learning',exact:true}).count(),1);
    assert.equal(await p.getByRole('button',{name:'Start learning',exact:true}).evaluate(n=>getComputedStyle(n).backgroundColor),primaryColor,'learning uses the established primary action');
    assert.equal(await p.locator('.communication-curriculum-about').getAttribute('open'),null);
@@ -74,6 +82,21 @@ try{
    await nav(p,'Today');assert(await p.getByRole('button',{name:'Resume practice',exact:true}).isVisible());
    await nav(p,'Learn');await nav(p,'Practice');assert.equal(await p.locator('#txBox').inputValue(),transcript);
    await p.reload();await ready(p);await nav(p,'Practice');assert.equal(await p.locator('#txBox').inputValue(),transcript,'draft survives reload after changing sections');
+   await p.getByRole('button',{name:'Save draft & leave',exact:true}).click();
+   const shownTopic=await preview.locator('.cm-feature-copy p').innerText();
+   const shownName=await preview.getByRole('heading').innerText();
+   const shownSeconds=Number((await preview.locator('.practice-preview-meta').innerText()).match(/\d+/)[0]);
+   await preview.getByRole('button',{name:'Start drill'}).click();
+   await p.getByRole('button',{name:'Cancel',exact:true}).click();
+   assert.equal(await p.evaluate(()=>Store.get('practiceDraft',null).tx),transcript);
+   await preview.getByRole('button',{name:'Start drill'}).click();
+   await p.getByRole('button',{name:'Start new practice',exact:true}).click();
+   assert.equal(await p.locator('.drillcard .topic').innerText(),shownTopic);
+   assert.deepEqual(await p.evaluate(()=>[curDrill.drill.name,curDrill.drill.time,recOn,S.reps.length]),[shownName,shownSeconds,false,0]);
+   assert.equal(await p.locator('#tbtn').innerText(),'Pause');
+   await p.waitForFunction(()=>document.querySelector('#practice-elapsed')?.textContent.includes('0:01'));
+   await p.locator('#tbtn').click();
+   assert.equal(await p.locator('#tbtn').innerText(),'Resume');
    assert.deepEqual(errors,[]);console.log('Communicator learning and catalogue passed',theme,engine);
   }catch(error){await p.screenshot({path:path.join(out,'communicator-learning-failure-'+theme+'.png')}).catch(()=>{});throw error;}
   finally{await ctx.close();}

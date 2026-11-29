@@ -54,6 +54,31 @@ function boot({speech=true,records={}}={}){
     undo(){node('undoToast').children.find(child=>child.tagName==='BUTTON').click();}};
 }
 
+test('the preview starts its exact drill and topic in one tap and only the session clock runs',()=>{
+ const h=boot();
+ h.run('pageTrain()');
+ const shown=h.run('practicePreview');
+ h.run('startSuggestedPractice()');
+ assert.equal(h.run('curDrill.drill.id'),shown.drill.id);
+ assert.equal(h.run('curDrill.topic.text'),shown.topic.text);
+ assert.equal(h.run('recOn'),false);
+ assert.equal(h.run('S.reps.length'),0);
+ h.advance(3000);
+ assert.equal(h.run('timerLeft'),shown.drill.time-3);
+ assert.equal(h.node('practice-elapsed').textContent.trim(),'· 0:03 elapsed');
+ h.run('toggleTimer()');h.advance(2000);
+ assert.equal(h.run('timerLeft'),shown.drill.time-3);
+});
+
+test('opening Practice with no eligible topics provides a way to choose topics',()=>{
+ const h=boot();
+ h.run('allTopics=()=>[]');
+ assert.match(h.run('pageTrain()'),/Open topics/);
+ assert.equal(h.run('practicePreview'),null);
+ h.run('startSuggestedPractice()');
+ assert.equal(h.run('curDrill'),null);
+});
+
 test('weekly prompt, featured pack and topic feeds agree on all ten keys',()=>{
   const h=boot();
   const pack=JSON.parse(h.run('JSON.stringify(FEATURED_WEEK.topics)'));
