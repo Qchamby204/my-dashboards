@@ -1142,6 +1142,20 @@ html[data-theme=dark] .pp-day.is-full{color:#10212e}
 @media(max-width:1100px){.pp-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-cards{gap:.8rem}.pp-card dl>div{display:grid;gap:.18rem}}
 @media(max-width:700px){.pp-month-result{grid-template-columns:1fr;gap:1rem}.pp-cards{grid-template-columns:1fr;gap:1rem}.pp-card dl>div{display:flex}.pp-card>label,.pp-card>div:first-child{min-height:0}.pp-story-head{flex-wrap:wrap}.pp-story-head>label{width:100%}.pp-controls{gap:.75rem}.pp-budget-head,.pp-budget-row,.pp-budget-total{gap:.5rem}.pp-verdict>strong{font-size:3rem}}
 @media(max-width:370px){.pp-controls{grid-template-columns:1fr}.pp-day{font-size:.68rem}.pp-calendar{gap:2px}}
+/* The meeting opens on the household's month. Its editable inputs stay together below it. */
+body.meeting #purchasing-power>.mast{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;border:0}
+body.meeting #purchasing-power .pp-story{margin-top:1rem;border-top:3px solid var(--pp-selected)}
+body.meeting #pp-cost{display:none}
+body.meeting .pp-month-result{padding:1rem 0 1.25rem}
+body.meeting #pp-day-count{font-variant-numeric:lining-nums tabular-nums}
+body.meeting #pp-day-unit{display:block;font:600 1rem/1.4 var(--sans);letter-spacing:0}
+body.meeting .pp-day.is-partial{border:1px solid var(--line);background:linear-gradient(to right,var(--pp-selected) var(--share),var(--line) 0) bottom/100% 4px no-repeat,var(--tint)}
+.pp-meeting-basis{display:flex;flex-wrap:wrap;gap:.65rem 1.8rem;margin:0;padding:.9rem 0;border-top:1px solid var(--line)}
+.pp-meeting-basis dt{color:var(--muted);font-size:.8rem}
+.pp-meeting-basis dd{margin:.15rem 0 0;font-weight:650;font-variant-numeric:tabular-nums}
+#pp-settings{border-top:1px solid var(--line)}
+#pp-settings .pp-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));border:0;background:transparent;padding:.5rem 0 1rem;margin:0}
+#purchasing-power [hidden]{display:none!important}
 </style>
 
 <style id="studio-tab-review">
@@ -1261,9 +1275,15 @@ html[data-theme=dark] .pp-day.is-full{color:#10212e}
       <label>Show this path<select id="pp-path"><option value="current">Current approach</option><option value="a">Model A</option><option value="b">Model B</option></select></label>
     </div>
     <div id="pp-month-result" class="pp-month-result">
-      <div class="pp-verdict"><p id="pp-scenario-label"></p><strong id="pp-days"></strong><p id="pp-narrative"></p></div>
+      <div class="pp-verdict"><p id="pp-scenario-label"></p><strong id="pp-days"><span id="pp-day-count"></span> <span id="pp-day-unit">days</span></strong><p id="pp-narrative"></p></div>
       <div class="pp-calendar-box"><div class="pp-calendar" id="pp-calendar" aria-hidden="true"></div><p id="pp-calendar-note"></p></div>
     </div>
+    <dl class="pp-meeting-basis" id="pp-meeting-basis" hidden>
+      <div><dt>Time horizon</dt><dd id="pp-meeting-years"></dd></div>
+      <div><dt>Annual inflation</dt><dd id="pp-meeting-inflation"></dd></div>
+      <div><dt>Return after fees</dt><dd id="pp-meeting-return"></dd></div>
+    </dl>
+    <details id="pp-settings" hidden><summary>Edit assumptions</summary></details>
     <details class="pp-basket"><summary>Edit a typical month</summary>
       <p>Start with these example amounts or enter the household’s own spending. All categories use the same inflation rate.</p>
       <div class="pp-budget-head" aria-hidden="true"><span>Expense</span><span>Today</span><span id="pp-budget-year">In 20 years</span></div>
@@ -4144,6 +4164,27 @@ const recap=get('openRecap');if(recap){const b=button('Client one-pager',onePage
   const initialBudget = [2400, 900, 600, 450, 650];
   const current = get('pp-current'), inflation = get('pp-inflation'), budget = get('pp-month');
   const fee = get('pp-fee'), years = get('pp-years'), path = get('pp-path');
+  const settings = get('pp-settings'), controls = page.querySelector('.pp-controls');
+  const pathLabel = path.closest('label'), feeLabel = fee.closest('label');
+  function arrangeSettings(meeting) {
+    if ((controls.parentElement === settings) === meeting) return;
+    settings.open = false;
+    settings.hidden = !meeting;
+    if (meeting) {
+      settings.append(controls);
+      controls.prepend(pathLabel);
+      controls.append(feeLabel);
+    } else {
+      get('pp-error').before(controls);
+      page.querySelector('.pp-story-head').append(pathLabel);
+      page.querySelector('.pp-comparison .pp-story-head').append(feeLabel);
+    }
+  }
+  get('meetingMode').addEventListener('click', () => {
+    if (view !== page.id) return;
+    render();
+    if (document.body.classList.contains('meeting')) page.scrollIntoView({block:'start'});
+  });
   const number = new Intl.NumberFormat('en-CA', {maximumFractionDigits: 1});
   const whole = new Intl.NumberFormat('en-CA', {notation: 'compact', maximumFractionDigits: 1});
   const keys = ['current', 'a', 'b'];
@@ -4271,11 +4312,14 @@ const recap=get('openRecap');if(recap){const b=button('Client one-pager',onePage
     get('pp-error').textContent = message; get('pp-error').hidden = !invalid;
     ['pp-month-result','pp-cards','pp-chart','pp-key'].forEach(id => get(id).toggleAttribute('hidden',invalid));
     if (invalid) {
+      get('pp-meeting-basis').hidden = true;
       get('pp-cost').textContent = ''; get('pp-starting').textContent = '';
       [...page.querySelectorAll('.pp-budget-row output, .pp-budget-total strong:not(:first-child)')].forEach(el => {el.textContent='—';});
     }
   }
   function render() {
+    const meeting = document.body.classList.contains('meeting');
+    arrangeSettings(meeting);
     const horizon = years.valueAsNumber, inf = inflation.valueAsNumber, spending = budget.valueAsNumber, start = balance();
     const yearText = 'In '+horizon+' years';
     get('pp-horizon').textContent = horizon+' years'; years.setAttribute('aria-valuetext',horizon+' years');
@@ -4284,6 +4328,7 @@ const recap=get('openRecap');if(recap){const b=button('Client one-pager',onePage
     fields.forEach(el => el.setAttribute('aria-invalid',String(!el.validity.valid)));
     const bad = fields.find(el => !el.validity.valid);
     if (bad || start === null) {
+      if (meeting && bad) bad.closest('details')?.setAttribute('open','');
       showError(bad ? 'Check '+bad.labels[0].textContent.trim()+'. Enter a number from '+bad.min+' to '+bad.max+'.' : 'Enter a positive illustrative balance at the top of the page.'); return;
     }
     const prices = factor(inf,horizon), futureMonth = spending * prices;
@@ -4295,15 +4340,20 @@ const recap=get('openRecap');if(recap){const b=button('Client one-pager',onePage
       const growth = factor(p.rate,horizon), future = start*growth, real = future/prices;
       return {future,real,months:real/spending,days:30*growth/prices,monthAmount:spending*growth};
     });
-    if (outcomes.some(p => !Number.isFinite(p.months) || !Number.isFinite(p.future))) {showError('Enter a smaller illustrative balance.'); return;}
+    if (outcomes.some(p => !Number.isFinite(p.months) || !Number.isFinite(p.future))) {showError('Enter a smaller illustrative balance.');return;}
     showError('');
     const active = keys.indexOf(path.value), scenario = paths[active], selected = outcomes[active];
     page.style.setProperty('--pp-selected','var(--pp-'+keys[active]+')');
     get('pp-cost').textContent = 'A '+money.format(spending)+' month today would cost '+money.format(futureMonth)+' in '+horizon+' years.';
-    get('pp-scenario-label').textContent = scenario.name+' · year '+horizon;
-    get('pp-days').textContent = number.format(selected.days)+' days';
+    get('pp-scenario-label').textContent = meeting ? scenario.name : scenario.name+' · year '+horizon;
+    get('pp-day-count').textContent = number.format(meeting ? Math.min(30,selected.days) : selected.days);
+    get('pp-day-unit').textContent = meeting ? 'of 30 days covered' : 'days';
+    get('pp-meeting-basis').hidden = !meeting;
+    get('pp-meeting-years').textContent = horizon+' years';
+    get('pp-meeting-inflation').textContent = fmt(inf);
+    get('pp-meeting-return').textContent = fmt(scenario.rate);
     const monthText = money.format(spending);
-    get('pp-narrative').textContent = scenario.rate === 0
+    get('pp-narrative').textContent = meeting ? get('pp-cost').textContent : scenario.rate === 0
       ? 'The '+monthText+' you set aside today would still be '+monthText+'. It would buy '+number.format(selected.days)+' days of the same 30-day month.'
       : 'At '+fmt(scenario.rate)+' a year, the '+monthText+' you set aside today would be worth '+money.format(selected.monthAmount)+' in future dollars.';
     dayCells.forEach((day,i) => {
