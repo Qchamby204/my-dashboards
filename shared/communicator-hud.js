@@ -40,6 +40,11 @@
   /* ── Live clock in the opening rail ──────────────────────────────────────── */
   let heroClock = null;
   function mountTelemetry() {
+    // Practice has a session timer. A wall clock here implies a rep is running.
+    if (document.querySelector('#main .communication-practice-opening, #main .drillcard')) {
+      heroClock = null;
+      return;
+    }
     const rail = document.querySelector('#main .cm-feature .cm-feature-rail');
     if (!rail) return;
     let tele = rail.querySelector('.hud-telemetry');
