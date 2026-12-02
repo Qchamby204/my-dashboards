@@ -118,7 +118,8 @@
     const items=allItems(workout),flags=items.map(item=>!!state.draft[effId(item)]?.done);
     const start=state.live?.key===workout.key?'Resume workout':'Start workout';
     const actions=`<button type="button" class="fg-primary" data-act="live" data-key="${workout.key}">${start}</button>`+button('View exercises','browse-workouts');
-    return feature(kind,'Regular workout · '+workout.tag,workout.title,'<p>'+esc(workout.blurb)+'</p>',actions,
+    const body=benchmarkPreview(workout) || '<p>'+esc(workout.blurb)+'</p>';
+    return feature(kind,'Regular workout · '+workout.tag,workout.title,body,actions,
       {home:true,readout:progressStrip('Exercises',flags,flags.filter(Boolean).length+' / '+items.length+' marked')});
   }
   function scoreHistory(){
@@ -126,7 +127,7 @@
     const records=[];
     for(const session of state.sessions){
       if(!session.score){legacy++;continue;}
-      records.push({score:session.score,label:dayBy(session.type)?.tag||session.type,type:dayBy(session.type)?.tag||session.type,date:session.date,time:session.startedAt||session.finishedAt||Date.parse(session.date+'T00:00:00')});
+      records.push({score:session.score,benchmark:session.benchmark,label:dayBy(session.type)?.tag||session.type,type:dayBy(session.type)?.tag||session.type,date:session.date,time:session.startedAt||session.finishedAt||Date.parse(session.date+'T00:00:00')});
     }
     for(const [id,p] of Object.entries(data.plans))for(const [key,stamp] of Object.entries(p.completed)){
       if(!p.scores?.[key]){legacy++;continue;}

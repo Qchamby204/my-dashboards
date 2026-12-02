@@ -52,6 +52,7 @@
     else if (prev[k]) { w = prev[k].w ?? ''; r = prev[k].r ?? ''; }
     else if (prev.length) { w = prev[prev.length - 1].w ?? ''; r = prev[prev.length - 1].r ?? ''; }
     else r = range(it)?.lo || '';
+    if (!before && it.home && !it.recordId && !isBody(it) && !ForgeProgression.onRack(w)) w = '';
     if (isBody(it) && !before && !prev.length) w = '';
     return {w: String(w ?? ''), r: String(r ?? '')};
   }
@@ -141,7 +142,8 @@
     let target = null;
     try { target = progressionFor(it, st.eid); } catch { target = null; }
     let h = restBlock();
-    if (target && target.load != null) h += '<div class="ff-context"><span><small>' + (target.kind === 'increase' ? 'Target · step up' : target.kind === 'reduce' ? 'Target · lighter' : 'Target') + '</small><b class="mono">' + fmt(target.load) + ' lb</b></span></div>';
+    if (it.benchmark) h += '<div class="ff-context fb-live">'+ForgeBenchmark.markup(dayBenchmark(d))+'</div>';
+    else if (target && target.load != null) h += '<div class="ff-context"><span><small>' + (target.kind === 'increase' ? 'Target · step up' : target.kind === 'reduce' ? 'Target · lighter' : 'Target') + '</small><b class="mono">' + fmt(target.load) + ' lb</b></span></div>';
     else if (target && target.kind === 'pause') h += '<div class="ff-context"><span class="is-warn"><small>Pain flagged</small><b>Review before loading</b></span></div>';
 
     // Set chips: logged sets (tap to edit), the current one, and the rest.
@@ -155,7 +157,7 @@
       const editing = logged(st.sets[st.at]);
       const step = stepFor(it, st.eid);
       h += '<div class="ff-editor" data-eid="' + esc(st.eid) + '" data-k="' + st.at + '">';
-      h += stepper('w', 'Weight', v.w, isBody(it) && v.w === '' ? 'Body' : 'lb', step, st.eid, it.home && !it.recordId ? 'per dumbbell' : '');
+      h += stepper('w', 'Weight', v.w, isBody(it) && v.w === '' ? 'Body' : 'lb', step, st.eid, it.home && !it.recordId ? 'per dumbbell' : '', it.home && !it.recordId && !isBody(it));
       h += stepper('r', 'Reps', v.r, 'reps', 1, st.eid, it.reps ? 'aim ' + esc(it.reps) : '');
       h += '</div>';
       h += '<button type="button" class="ff-primary" data-ff="log">' + (editing ? 'Update set ' + (st.at + 1) : 'Log set ' + (st.at + 1) + ' of ' + st.n) + '</button>';
@@ -174,11 +176,11 @@
     h += '</div>';
     return h;
   }
-  function stepper(field, label, value, unit, step, eid, hint) {
+  function stepper(field, label, value, unit, step, eid, hint, rack=false) {
     return '<div class="ff-stepper"><span class="ff-step-label">' + label + (hint ? ' <small>' + hint + '</small>' : '') + '</span><div class="ff-step-row">' +
-      '<button type="button" data-ff="step" data-f="' + field + '" data-d="-' + step + '" aria-label="' + label + ' down ' + step + '">−</button>' +
+      '<button type="button" data-ff="step" data-f="' + field + '" data-d="-' + step + '" aria-label="' + (rack ? 'Previous dumbbell' : label + ' down ' + step) + '">−</button>' +
       '<label class="ff-step-value"><input class="mono" data-ff-field="' + field + '" inputmode="' + (field === 'w' ? 'decimal' : 'numeric') + '" value="' + esc(value) + '" placeholder="' + (field === 'w' ? '—' : '0') + '" aria-label="' + label + '" autocomplete="off"/><span>' + unit + '</span></label>' +
-      '<button type="button" data-ff="step" data-f="' + field + '" data-d="' + step + '" aria-label="' + label + ' up ' + step + '">+</button></div></div>';
+      '<button type="button" data-ff="step" data-f="' + field + '" data-d="' + step + '" aria-label="' + (rack ? 'Next dumbbell' : label + ' up ' + step) + '">+</button></div></div>';
   }
   function restBlock() {
     return '<section class="ff-rest" id="ff-rest" hidden aria-label="Rest timer">' +
@@ -240,7 +242,9 @@
     const e = readEditor();
     if (!e) return;
     const input = e.box.querySelector('[data-ff-field="' + field + '"]');
-    const cur = num(input.value) || 0, next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+    const cur = num(input.value) || 0, it=session().it;
+    const next = field==='w' && it.home && !it.recordId && !isBody(it)
+      ? ForgeProgression.nextDumbbell(cur,delta) : Math.max(0, Math.round((cur + delta) * 100) / 100);
     input.value = field === 'r' ? String(Math.round(next)) : fmt(next);
     const c = ui.edit[e.eid] || (ui.edit[e.eid] = {i: e.k});
     c[field] = input.value;

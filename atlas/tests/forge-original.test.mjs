@@ -83,6 +83,7 @@ async function boot({records={},blocked=false,width=390,wakeLock,realProgram=fal
   context.queueMicrotask=queueMicrotask;
   vm.runInContext(readFileSync(new URL('../../shared/forge-score.js',import.meta.url),'utf8'),context);context.ForgeScore=context.window.ForgeScore;
   vm.runInContext(readFileSync(new URL('../../shared/forge-progression.js',import.meta.url),'utf8'),context);context.ForgeProgression=context.window.ForgeProgression;
+  vm.runInContext(readFileSync(new URL('../../shared/forge-benchmark.js',import.meta.url),'utf8'),context);context.ForgeBenchmark=context.window.ForgeBenchmark;
   let legacyError;try{vm.runInContext(realProgram?actualScript:original,context);for(let i=0;i<30;i++)await Promise.resolve();}catch(e){legacyError=e;}
   if(goals)for(const file of ['forge-goal-plans.js','forge-goal-model.js'])vm.runInContext(readFileSync(new URL('../../shared/'+file,import.meta.url),'utf8'),context);
   Object.assign(context.navigator,{audioSession,userAgent});
@@ -530,4 +531,47 @@ test('live exercise points track available minutes, logged sets, skips and corre
    {name:'Row',target:10,actual:[6,...Array(32).fill(null)]}
  ])`);
  assert.equal(warmup(3).forfeited,1.2);assert.equal(warmup(4).forfeited,1.2);
+});
+
+test('the paused Pull benchmark uses its own baseline, live final-set target and saved result',async()=>{
+ const h=await boot({realProgram:true,goals:true});
+ h.run(`const pullDay=dayBy('PULL'), row=allItems(pullDay).find(it=>it.benchmark), rowId=effId(row);
+   const rowSets=(reps,w=80)=>reps.map(r=>({r,w}));
+   const recordRow=(date,reps,w=80)=>({date,type:'PULL',items:{[rowId]:{name:effName(row),sets:rowSets(reps,w)}}});
+   state.sessions=[recordRow('2026-09-01',[11,10,10,10]),recordRow('2026-09-04',[10,10,9,8])];`);
+ assert.equal(h.run('effName(row)'),'Chest-supported row with two-second pause');
+ assert.equal(h.run('dayBenchmark(pullDay).goal'),38);
+ h.run('state.draft[rowId]={sets:rowSets([10,10,9])}');
+ assert.equal(h.run('dayBenchmark(pullDay).title'),'9 reps to beat last time');
+ h.run('state.draft[rowId].sets.push({r:9,w:80})');
+ await h.run("logDay('PULL')");
+ const saved=JSON.parse(h.storage.get(S)).at(-1);
+ assert.equal(saved.benchmark.title,'Beat last time · 38 reps at 80 lb');
+ assert.equal(saved.benchmark.id,h.run('rowId'));
+ assert.match(saved.benchmark.detail,/Previous best 41/);
+ assert.equal(saved.score.rows.find(r=>r.name===saved.benchmark.name).credit,4);
+ const restored=await boot({realProgram:true,records:Object.fromEntries(h.storage)});
+ assert.equal(restored.run("dayBenchmark(dayBy('PULL')).goal"),39);
+ h.run("state.draft[rowId]={sets:rowSets([12,12,12,12])}");
+ await h.run("logDay('PULL')");
+ assert.match(h.run('benchmarkChoice(row,dayBenchmark(pullDay))'),/1½-rep row/);
+ h.act('swap',{id:'PULL-1-1',idx:'3'});
+ assert.notEqual(h.run('effId(row)'),saved.benchmark.id);
+ assert.equal(h.run('dayBenchmark(pullDay).title'),'Set your baseline');
+});
+test('benchmarks preserve old drafts and exclude skipped, partial, mixed-load or different-weight records',async()=>{
+ const h=await boot({realProgram:true});
+ h.run(`const d=dayBy('PULL'), r=allItems(d).find(it=>it.benchmark), original=recordId(r,r.n);
+ state.draft[original]={sets:[{w:60,r:10}]};`);
+ assert.equal(h.run('effId(r)'),h.run('original'));
+ h.run('state.draft={};const id=effId(r);state.sessions=[{date:"2026-09-06",type:"PULL",items:{[id]:{sets:Array(4).fill({w:60,r:10})}}}]');
+ h.run('state.draft[id]={sets:[{w:80,r:10}]}');
+ assert.equal(h.run('dayBenchmark(d).title'),'Set your baseline');
+ h.run('state.draft[id].sets.push({w:60,r:10})');
+ assert.equal(h.run('dayBenchmark(d).title'),'Mixed weights');
+ h.run('state.draft[id].skipped=true');
+ assert.equal(h.run('dayBenchmark(d).title'),'Benchmark skipped');
+ h.run('state.draft[id]={sets:[{w:60,r:10}]}');
+ assert.equal(h.run('dayBenchmark(d,state.draft,todayISO(),true).title'),'Incomplete benchmark');
+ assert.equal(h.run("dayBenchmark(dayBy('ENGINE'))"),null);
 });

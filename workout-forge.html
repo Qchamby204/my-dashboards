@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"1f58d95c6356"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"cfdef1f5938b"}</script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -102,9 +102,10 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/accountability.js?v=cc60fd274242" defer></script>
 </head>
 <body>
-<link rel="stylesheet" href="shared/forge-score.css?v=ef414632a26a">
-<script src="shared/forge-score.js?v=c24f3b899c1c"></script>
-<script src="shared/forge-progression.js?v=d7fdead885d9"></script>
+<link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
+<script src="shared/forge-score.js?v=59774af62b48"></script>
+<script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
+<script src="shared/forge-progression.js?v=9d46247c4248"></script>
 <div class="wrap" id="app"></div>
 <script>
 "use strict";
@@ -167,7 +168,7 @@ var GYM_NAMES={
 };
 var SWAPS={
   "Dumbbell speed floor press": ["Neutral-grip dumbbell speed floor press"],
-  "Dumbbell bench press": ["Neutral-grip dumbbell bench press"],
+  "Dumbbell bench press": ["Neutral-grip dumbbell bench press", "Two-second paused dumbbell bench press"],
   "Standing dumbbell shoulder press": ["Seated DB shoulder press"],
   "Incline dumbbell press": ["Low-incline DB press"],
   "Dumbbell fly": ["Incline dumbbell fly"],
@@ -175,14 +176,14 @@ var SWAPS={
   "Overhead dumbbell extension": ["Lying dumbbell triceps extension"],
   "Dumbbell suitcase march": ["Front-rack dumbbell march"],
   "Dumbbell squat to calf raise": ["Goblet squat to calf raise"],
-  "Goblet squat": ["Double dumbbell front squat"],
+  "Goblet squat": ["Double dumbbell front squat", "Two-second paused goblet squat"],
   "Dumbbell RDL": ["Staggered-stance dumbbell RDL"],
   "Dumbbell rear-foot-elevated split squat": ["Dumbbell split squat"],
   "Dumbbell reverse lunge": ["Dumbbell stationary lunge"],
   "Dumbbell glute bridge": ["Dumbbell hip thrust"],
   "Standing dumbbell calf raise": ["Seated dumbbell calf raise"],
   "Dumbbell hip hinge": ["Dumbbell sumo deadlift"],
-  "Bench-supported one-arm dumbbell row": ["One-arm dumbbell row from split stance"],
+  "Bench-supported one-arm dumbbell row": ["One-arm dumbbell row from split stance", "Chest-supported row with two-second pause", "Chest-supported 1½-rep row"],
   "Chest-supported dumbbell row": ["Bent-over dumbbell row"],
   "Dumbbell pullover": ["Dumbbell floor pullover"],
   "Incline dumbbell reverse fly": ["Bent-over dumbbell reverse fly"],
@@ -218,7 +219,7 @@ var PROGRAM=[
   ]},
   {name:"Work", items:[
     {n:"Dumbbell speed floor press", sets:4, reps:"3\u20135", rest:"2 min", rpe:"Max power", f:["Power"], c:"Use light dumbbells. Press quickly, keep your grip and lower with control.", track:"load"},
-    {n:"Dumbbell bench press", sets:4, reps:"5", rest:"3 min", rpe:"RPE 8 \u00b7 2 RIR", f:["Strength"], c:"Use the flat bench. Start with lighter warm-up sets.", track:"load"},
+    {n:"Dumbbell bench press", benchmark:true, sets:4, reps:"5–8", rest:"3 min", rpe:"RPE 8 \u00b7 2 RIR", f:["Strength"], c:"Use the flat bench. Start with lighter warm-up sets.", track:"load"},
     {n:"Standing dumbbell shoulder press", sets:3, reps:"6\u20138", rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], c:"Press with ribs down and wrists stacked over elbows.", track:"load"},
     {n:"Incline dumbbell press", sets:3, reps:"8\u201310", rest:"90s", rpe:"RPE 9 \u00b7 1 RIR", f:["Strength","Aesthetic"], c:"Set the bench to a comfortable incline.", track:"load"},
     {n:"Dumbbell fly", sets:3, reps:"12\u201315", rest:"60s", rpe:"RPE 9\u201310", f:["Aesthetic"], c:"Keep a soft bend in the elbows and use a comfortable range.", track:"load"},
@@ -244,7 +245,7 @@ var PROGRAM=[
   ]},
   {name:"Work", items:[
     {n:"Dumbbell squat to calf raise", sets:4, reps:"3\u20135", rest:"2 min", rpe:"Fast, controlled", f:["Power"], c:"Rise briskly onto your toes and lower under control. Keep your feet on the floor.", track:"load"},
-    {n:"Goblet squat", sets:4, reps:"5", rest:"3 min", rpe:"RPE 8 \u00b7 2 RIR", f:["Strength"], c:"Hold one dumbbell at your chest and brace before each rep.", track:"load"},
+    {n:"Goblet squat", benchmark:true, sets:4, reps:"5–8", rest:"3 min", rpe:"RPE 8 \u00b7 2 RIR", f:["Strength"], c:"Hold one dumbbell at your chest and brace before each rep.", track:"load"},
     {n:"Dumbbell RDL", sets:3, reps:"8\u201310", rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], c:"For the Romanian deadlift, hinge at the hips with the dumbbells close to your legs.", track:"load"},
     {n:"Dumbbell rear-foot-elevated split squat", sets:3, reps:"8\u201310/leg", rest:"90s", rpe:"RPE 8\u20139", f:["Strength","Power"], c:"Hold the dumbbells at your sides. For the elevated version, rest your rear foot on the flat bench.", track:"load"},
     {n:"Dumbbell reverse lunge", sets:3, reps:"10\u201312/leg", rest:"90s", rpe:"RPE 9", f:["Strength"], c:"Keep your front foot planted. Complete the listed reps on each leg.", track:"load"},
@@ -270,7 +271,7 @@ var PROGRAM=[
   ]},
   {name:"Work", items:[
     {n:"Dumbbell hip hinge", sets:4, reps:"8\u201310", rest:"90s", rpe:"Explosive", f:["Power"], c:"Stand tall from the hinge with a brisk, controlled drive through your feet.", track:"load"},
-    {n:"Bench-supported one-arm dumbbell row", sets:4, reps:"6\u20138/side", rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], c:"Pull toward your hip. Count reps on each side.", track:"load"},
+    {n:"Bench-supported one-arm dumbbell row", benchmark:true, defaultVariant:2, sets:4, get reps(){return effIdx(this)>=2?"8–12":"6\u20138/side";}, rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], get c(){return effIdx(this)===2?"Support your chest on the incline bench and pause for two seconds at the top of each rep.":effIdx(this)===3?"With your chest supported, row up, lower halfway, row up again, then lower fully. Count that as one rep.":"Pull toward your hip. Count reps on each side."; }, track:"load"},
     {n:"Chest-supported dumbbell row", sets:4, reps:"6\u20138", rest:"2\u20133 min", rpe:"RPE 8", f:["Strength"], c:"Pull your elbows back. For chest support, lie face down on the incline bench.", track:"load"},
     {n:"Dumbbell pullover", sets:3, reps:"10\u201312", rest:"90s", rpe:"RPE 9", f:["Strength"], c:"Hold one dumbbell securely. Lower it overhead only as far as you can keep your ribs down.", track:"load"},
     {n:"Incline dumbbell reverse fly", sets:3, reps:"15\u201320", rest:"45\u201360s", rpe:"RPE 9", f:["Mobility","Aesthetic"], c:"Use light dumbbells and move your arms out to the sides.", track:"load"},
@@ -351,6 +352,10 @@ function recordId(it,name){
 function effIdx(it){
   var choices=homeNames(it), swaps=state.swaps||{}, key=it.id+"~home";
   if(Object.hasOwn(swaps,key)) return choices[swaps[key]]?swaps[key]:0;
+  if(it.defaultVariant && !Object.hasOwn(swaps,it.id)){
+    const drafted=choices.findIndex(name=>state.draft?.[recordId(it,name)]);
+    return drafted>=0?drafted:it.defaultVariant;
+  }
   var oldName=(GYM_NAMES[it.id]||[])[swaps[it.id]||0];
   return Math.max(0,choices.indexOf(oldName));
 }
@@ -384,6 +389,31 @@ function progressionFor(it,eid){
   if((state.draft[eid]||{}).feedback==='pain')return {kind:'pause',title:'Pause this exercise',reason:'Pain is flagged for this session. Stop this movement and review it before using a weight target.',load:null,step:ForgeProgression.setting((state.progressionSettings||{})[eid],effName(it))};
   return ForgeProgression.suggest({item:it,id:eid,name:effName(it),sessions:state.sessions,today:todayISO(),step:(state.progressionSettings||{})[eid]});
 }
+function dayBenchmark(day,items=state.draft,date=todayISO(),final=false){
+  const it=allItems(day).find(item=>item.benchmark);
+  if(!it)return null;
+  const id=effId(it), name=effName(it), target=progressionFor(it,id);
+  const result=ForgeBenchmark.evaluate({id,name,count:it.sets,ceiling:repRange(it.reps).hi,
+    entry:items[id],sessions:state.sessions,date,final,preferredLoad:target.load});
+  if(!final && (target.kind==='reduce'||target.kind==='pause'||target.title==='Review after the break'))
+    return {id,name,title:target.title,detail:target.reason};
+  return result;
+}
+function benchmarkChoice(it,result){
+  if(!result?.mastered||state.live||state.draft[result.id])return '';
+  const nextLoad=ForgeProgression.nextDumbbell(result.load,1);
+  if(nextLoad>result.load && nextLoad/result.load<=1.100001)return '';
+  const choices=homeNames(it);
+  const next=it.defaultVariant && effIdx(it)<it.defaultVariant ? it.defaultVariant : choices.length-1;
+  if(effIdx(it)===next)return '';
+  return '<button type="button" class="forge-button fb-variation" data-act="swap" data-id="'+esc(it.id)+'" data-idx="'+next+'">Try '+esc(choices[next])+'</button>';
+}
+function benchmarkPreview(day){
+  const it=allItems(day).find(item=>item.benchmark);
+  if(!it)return '';
+  const result=dayBenchmark(day);
+  return '<div data-benchmark-day="'+esc(day.key)+'">'+ForgeBenchmark.markup(result,true)+benchmarkChoice(it,result)+'</div>';
+}
 function progressionView(it,eid){
   var p=progressionFor(it,eid),dr=state.draft[eid]||{},filled=(dr.sets||[]).some(function(s){return s.w||s.r;});
   var h='<div class="forge-progression" data-progression-id="'+eid+'"><div class="fp-heading">Next session · '+esc(p.title)+'</div>';
@@ -393,7 +423,7 @@ function progressionView(it,eid){
   h+='<label>How did this session feel?<select data-act="progression-feedback" data-id="'+eid+'" aria-label="Effort for '+esc(effName(it))+'">';
   [['','Not recorded'],['smooth','Clean · 2+ left'],['hard','Hard · 0–1 left'],['missed','Missed minimum'],['pain','Pain · stop']].forEach(function(o){h+='<option value="'+o[0]+'" '+(dr.feedback===o[0]?'selected':'')+'>'+o[1]+'</option>';});
   h+='</select></label><details><summary>ⓘ Why this target?</summary><p>'+esc(p.reason)+'</p><p>“Clean” means good form with at least two reps left; “Hard” means zero to one left or form slipping. Suggestions use saved regular-workout sessions for this exact exercise. They do not change eight-week goal plans. Log the weight of one dumbbell, including when you use a pair.</p>';
-  if(p.kind!=='manual'){
+  if(p.kind!=='manual'&&(!it.home||it.recordId)){
     h+='<label>Smallest available increase (lbs)<select data-act="progression-step" data-id="'+eid+'" aria-label="Weight increment for '+esc(effName(it))+'">';
     [1,2.5,5,10].forEach(function(v){h+='<option value="'+v+'" '+(p.step===v?'selected':'')+'>'+v+' lbs</option>';});h+='</select></label>';
   }
@@ -691,7 +721,7 @@ function itemRow(it, accent, glow, dayKey, idx, len, worth=''){
   }
   h+='</div>';
   if(it.track==="load"){ h+='<div class="mono" style="font-size:12px;color:#7c84a8;margin-top:5px">rest '+esc(it.rest)+' \u00b7 '+esc(it.rpe)+'</div>'; }
-  if(it.c && (it.recordId||!effIdx(it))) h+='<div style="font-size:12.5px;color:#7c84a8;margin-top:4px;font-style:italic">'+esc(it.c)+'</div>';
+  if(it.c && (it.recordId||!effIdx(it)||it.defaultVariant&&effIdx(it)>=it.defaultVariant)) h+='<div style="font-size:12.5px;color:#7c84a8;margin-top:4px;font-style:italic">'+esc(it.c)+'</div>';
   if(state.swapOpen===it.id && alts.length){
     h+='<div class="fadeUp" style="margin-top:8px;padding:8px;border:1px solid '+accent+'44;border-radius:10px;background:rgba(255,255,255,.02)">';
     h+='<div class="eyebrow" style="font-size:11px;color:#7c84a8;margin-bottom:6px">Swap for</div>';
@@ -728,6 +758,7 @@ function dayCard(d,standalone){
   if(open){
     const score=ForgeScore.split(d,state.draft), planned=allItems(d);
     h+=ForgeScore.meter(score,d.key);
+    if(!standalone)h+=benchmarkPreview(d);
     h+='<div class="fadeUp" style="margin-top:12px">';
     h+='<div style="font-size:12.5px;color:#8089a8;margin-bottom:6px;line-height:1.45"><span style="color:'+d.accent+'">Flow:</span> '+esc(d.order)+'</div>';
     h+='<button class="btn cinzel tap" data-act="live" data-key="'+d.key+'" style="width:100%;margin:8px 0 4px;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">\u25b6 Start workout</button>';
@@ -1202,7 +1233,7 @@ function liveView(){
   h+='<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span class="cinzel" style="font-size:17px;color:#eef0fb;font-weight:600;line-height:1.25">'+esc(nm)+'</span>'+(it.track==="load"?'<span class="mono" style="font-size:12px;color:'+d.accent+';white-space:nowrap">'+it.sets+'×'+esc(it.reps)+'</span>':(it.s?'<span class="mono" style="font-size:12px;color:'+d.accent+';white-space:nowrap">'+esc(it.s)+'</span>':''))+'</div>';
   h+='<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">'+ForgeScore.exerciseWorth(ForgeScore.split(d,state.draft),allItems(d).indexOf(it),d.key)+chips(it.f)+'</div>';
   if(it.track==="load") h+='<div class="mono" style="font-size:12.5px;color:#7c84a8;margin-top:7px">rest '+esc(it.rest)+' · '+esc(it.rpe)+'</div>';
-  if(it.c && (it.recordId||!effIdx(it))) h+='<div style="font-size:13px;color:#8089a8;margin-top:6px;font-style:italic">'+esc(it.c)+'</div>';
+  if(it.c && (it.recordId||!effIdx(it)||it.defaultVariant&&effIdx(it)>=it.defaultVariant)) h+='<div style="font-size:13px;color:#8089a8;margin-top:6px;font-style:italic">'+esc(it.c)+'</div>';
   h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px"><span class="eyebrow" style="font-size:11px">Exercise '+(i+1)+' of '+n+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+doneN+'/'+n+' done</span></div>';
   h+='<div class="forge-exercise-strip" aria-hidden="true">'+items.map(function(item,index){return '<span class="'+(state.draft[effId(item)]?.done?'is-logged ':'')+(index===i?'is-current':'')+'"></span>';}).join('')+'</div>';
   h+='</header><div class="forge-live-entry">';
@@ -1629,7 +1660,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=856bc20f9dc1"></script>
+<script src="shared/forge-goals.js?v=68547a1e4b26"></script>
 </body>
 </html>
 
