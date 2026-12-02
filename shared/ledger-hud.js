@@ -177,7 +177,7 @@
      Entrance motion uses only opacity, clipping and light (nothing moves layout),
      is skipped under reduced motion, and is left out for automated browsers, like
      the boot sequence, so layout checks never measure a half-drawn view. */
-  const VIEWS = ['today', 'progress', 'achievements'];
+  const VIEWS = ['today', 'timeline', 'progress', 'achievements'];
   const motionOK = () => !still() && !automated;
   // The Ledger rebuilds its views and cards on each render, so these follow taps,
   // then look at whatever is on screen a couple of frames later.
