@@ -99,9 +99,23 @@
   function collect(id,before,after) {
     const delta=round(after.value-before.value),lost=round(before.value+before.remaining-after.value-after.remaining);
     if (!delta&&!lost&&before.remaining===after.remaining)return;
-    const nodes=[...document.querySelectorAll('.fs-meter')].filter(node=>node.dataset.scoreKey===id);
+    const nodes=[...document.querySelectorAll('.fs-meter')].filter(node=>node.dataset.scoreKey===id&&!node.closest('.fs-floating-pickup'));
+    // The goal editor and manual log can sit far below their score ring.
+    // Bring one pickup to the visible screen while keeping the actual meter in place.
+    const visible=nodes.some(node=>{
+      const b=node.getBoundingClientRect?.();
+      return !b || (b.height>0 && b.top>=0 && b.bottom<=window.innerHeight);
+    });
+    if(nodes.length && !visible && (delta||lost)){
+      document.getElementById('fs-floating-pickup')?.remove();
+      const floating=document.createElement('div');
+      floating.id='fs-floating-pickup';floating.className='fs-floating-pickup';
+      floating.innerHTML=meter(before,id);document.body.append(floating);
+      nodes.push(floating.firstElementChild);
+      setTimeout(()=>floating.remove(),2350);
+    }
     for(const old of nodes){
-      const box=document.createElement('div');box.innerHTML=meter(after,id);const node=box.firstElementChild;old.replaceWith(node);
+      const box=document.createElement('div');box.innerHTML=meter(after,old.closest('.fs-floating-pickup')?'pickup':id);const node=box.firstElementChild;old.replaceWith(node);
       if (!delta&&!lost) continue;
       const label=document.createElement('span');label.className='fs-award';label.setAttribute('role','status');
       label.textContent=[delta?(delta>0?'+':'')+delta+' pts':'',lost>0?'−'+lost+' available':''].filter(Boolean).join(' · ') || 'Points available again';
