@@ -79,6 +79,7 @@
 #ledger-view-timeline button:disabled {opacity:.47;cursor:default;}
 .lt-dialog .lt-field select {width:100%;min-height:44px;border-radius:8px;padding:8px;border:1px solid var(--neo-line,#80808088);background:var(--neo-surface,#202733);color:inherit;font:inherit;}
 .lt-dialog>.lt-checkin-date {margin-bottom:16px;}
+#ledger-view-timeline .lt-primary,.lt-dialog .lt-primary {color:var(--neo-on-accent,var(--neo-bg,#fff))!important;}
 .lt-ghost {max-width:calc(100vw - 12px);font-variant-numeric:tabular-nums;}
 .lt-range-readout {font-size:13px;color:var(--neo-muted,currentColor);}
 @media(prefers-reduced-motion:no-preference) {
@@ -95,6 +96,7 @@
   #ledger-view-timeline .lt-time-range {display:grid;font-size:11px;}
   #ledger-view-timeline .lt-until {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
   #ledger-view-timeline .lt-end {margin-top:2px;color:var(--lt-muted);}
+  #ledger-view-timeline .lt-end::before {content:'to ';font-weight:500;}
   #ledger-view-timeline .lt-tool {flex:1;}
   html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-dock .ledger-nav button {flex-direction:column!important;gap:2px!important;}
   html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-dock .ledger-nav button>span {font-size:10px!important;letter-spacing:0!important;}
