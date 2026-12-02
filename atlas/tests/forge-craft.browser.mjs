@@ -42,6 +42,21 @@ try{
    assert(await exerciseNav.evaluate(nav=>nav.previousElementSibling?.matches('.ff-rx')&&
      !!(nav.compareDocumentPosition(nav.parentNode.querySelector('.ff-primary'))&Node.DOCUMENT_POSITION_FOLLOWING)),
      'Up next sits between the prescription and the current action');
+   if(key==='PUSH'){
+     const worth=live.locator('.ff-rx .fs-exercise-worth');
+     assert.equal(await worth.innerText(),'2.9 pts possible');
+     await live.locator('[data-act="forgemin"]').fill('15');
+     await live.locator('.fs-award').waitFor();
+     assert(await live.locator('.fs-meter').evaluate(m=>{
+       const remaining=m.querySelector('.fs-balance').getBoundingClientRect();
+       const award=m.querySelector('.fs-award').getBoundingClientRect();
+       const card=m.getBoundingClientRect();
+       return remaining.bottom<=award.top && award.right<=card.right && award.bottom<=card.bottom;
+     }),'the points pickup has its own space below the workout balance');
+     await live.locator('[data-ff="go"][data-i="6"]').click();
+     assert.equal(await worth.innerText(),'11.8 pts possible');
+     await live.locator('[data-ff="go"][data-i="0"]').click();
+   }
    const advertised=await exerciseNav.locator('.ff-upnext b').textContent();
    await exerciseNav.getByRole('button',{name:'Skip for now'}).click();
    assert.equal(await live.locator('.ff-name').textContent(),advertised,'Up next names the exercise reached by skipping');

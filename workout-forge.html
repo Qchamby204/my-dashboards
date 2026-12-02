@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"c44e215f9469"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"ae227c25ef9d"}</script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -102,8 +102,8 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/accountability.js?v=cc60fd274242" defer></script>
 </head>
 <body>
-<link rel="stylesheet" href="shared/forge-score.css?v=d05c8534c2e6">
-<script src="shared/forge-score.js?v=655a555cd56c"></script>
+<link rel="stylesheet" href="shared/forge-score.css?v=ef414632a26a">
+<script src="shared/forge-score.js?v=a3a7d7a0ccc0"></script>
 <script src="shared/forge-progression.js?v=d7fdead885d9"></script>
 <div class="wrap" id="app"></div>
 <script>
@@ -667,10 +667,10 @@ function historyStrip(it, accent){
   return h;
 }
 
-function itemRow(it, accent, glow, dayKey, idx, len){
+function itemRow(it, accent, glow, dayKey, idx, len, worth=''){
   var eid=effId(it), nm=effName(it), swapped=!it.recordId&&effIdx(it)>0;
   var dr=(state.draft[eid]||{}); var done=!!dr.done;
-  if(dr.skipped) return '<div class="row" style="padding:12px"><strong>'+esc(nm)+'</strong> · Skipped <button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Resume exercise</button></div>';
+  if(dr.skipped) return '<div class="row" style="padding:12px"><strong>'+esc(nm)+'</strong> '+worth+' · Skipped <button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Resume exercise</button></div>';
   var alts=!it.recordId&&it.track==="load"?altsFor(it.n):[];
   var h='<div class="row" style="padding:10px 8px;border-bottom:1px solid rgba(120,130,180,.07);'+(it.ss?'border-left:2px solid '+accent+'66;margin-left:-2px':'')+'">';
   h+='<div style="display:flex;align-items:flex-start;gap:10px">';
@@ -680,7 +680,7 @@ function itemRow(it, accent, glow, dayKey, idx, len){
   if(it.track==="load"){ h+='<span class="mono" style="font-size:12.5px;color:'+accent+';white-space:nowrap">'+it.sets+'\u00d7'+esc(it.reps)+'</span>'; }
   else if(it.s){ h+='<span class="mono" style="font-size:12.5px;color:'+accent+';white-space:nowrap">'+esc(it.s)+'</span>'; }
   h+='</div>';
-  h+='<div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">'+chips(it.f);
+  h+='<div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">'+worth+chips(it.f);
   if(alts.length){ h+='<button class="btn tap" data-act="swapmenu" data-id="'+it.id+'" style="font-size:12px;color:#9aa2c0;background:rgba(255,255,255,.04);border:1px solid rgba(120,130,180,.2);border-radius:99px;padding:2px 8px;margin-left:2px">\u21c4 swap</button>'; }
   if(len>1){
     var upDis=idx===0, dnDis=idx===len-1;
@@ -726,7 +726,8 @@ function dayCard(d,standalone){
   h+='</'+head+'>';
   if(!open){ h+='<div style="font-size:13px;color:#8089a8;margin-top:10px;line-height:1.4">'+esc(d.blurb)+'</div>'; }
   if(open){
-    h+=ForgeScore.meter(ForgeScore.split(d,state.draft),d.key);
+    const score=ForgeScore.split(d,state.draft), planned=allItems(d);
+    h+=ForgeScore.meter(score,d.key);
     h+='<div class="fadeUp" style="margin-top:12px">';
     h+='<div style="font-size:12.5px;color:#8089a8;margin-bottom:6px;line-height:1.45"><span style="color:'+d.accent+'">Flow:</span> '+esc(d.order)+'</div>';
     h+='<button class="btn cinzel tap" data-act="live" data-key="'+d.key+'" style="width:100%;margin:8px 0 4px;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">\u25b6 Start workout</button>';
@@ -734,7 +735,7 @@ function dayCard(d,standalone){
     d.sections.forEach(function(sec){
       h+='<div class="eyebrow" style="color:'+d.accent+';font-size:12px;margin:14px 2px 6px">'+esc(sec.name)+'</div>';
       var items=orderedSectionItems(d,sec);
-      items.forEach(function(it,idx){ h+=itemRow(it,d.accent,d.glow,d.key,idx,items.length); });
+      items.forEach(function(it,idx){ h+=itemRow(it,d.accent,d.glow,d.key,idx,items.length,ForgeScore.exerciseWorth(score,planned.indexOf(it))); });
     });
     var earlier=earlierDraftItems(d);
     if(earlier.length) h+='<details class="forge-earlier-draft"><summary>Earlier workout entries ('+earlier.length+')</summary>'+earlier.map(it=>itemRow(it,d.accent,d.glow,d.key,0,1)).join('')+'</details>';
@@ -1199,7 +1200,7 @@ function liveView(){
   h+='<section class="panel forge-live-record" aria-label="Current exercise" style="padding:17px;border-color:'+d.accent+'55"><header class="forge-live-face">';
   h+='<div class="eyebrow" style="font-size:11px;color:'+d.accent+';margin-bottom:5px">'+esc(secName)+'</div>';
   h+='<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span class="cinzel" style="font-size:17px;color:#eef0fb;font-weight:600;line-height:1.25">'+esc(nm)+'</span>'+(it.track==="load"?'<span class="mono" style="font-size:12px;color:'+d.accent+';white-space:nowrap">'+it.sets+'×'+esc(it.reps)+'</span>':(it.s?'<span class="mono" style="font-size:12px;color:'+d.accent+';white-space:nowrap">'+esc(it.s)+'</span>':''))+'</div>';
-  h+='<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">'+chips(it.f)+'</div>';
+  h+='<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">'+ForgeScore.exerciseWorth(ForgeScore.split(d,state.draft),allItems(d).indexOf(it))+chips(it.f)+'</div>';
   if(it.track==="load") h+='<div class="mono" style="font-size:12.5px;color:#7c84a8;margin-top:7px">rest '+esc(it.rest)+' · '+esc(it.rpe)+'</div>';
   if(it.c && (it.recordId||!effIdx(it))) h+='<div style="font-size:13px;color:#8089a8;margin-top:6px;font-style:italic">'+esc(it.c)+'</div>';
   h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px"><span class="eyebrow" style="font-size:11px">Exercise '+(i+1)+' of '+n+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+doneN+'/'+n+' done</span></div>';
@@ -1628,7 +1629,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=52fd8cc53ec8"></script>
+<script src="shared/forge-goals.js?v=9d38106e46d6"></script>
 </body>
 </html>
 

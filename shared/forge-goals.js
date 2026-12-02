@@ -182,7 +182,8 @@
   }
   function exercises(){
     const {p,w}=selected(),next=currentSet(p,w),where=next?M.locate(active,next,p.base):null;
-    return M.orderedExercises(w[p.day]).map(({e,index:ei})=>`<section data-current="${where?.week===p.week&&where?.day===p.day&&where?.exercise===ei}" class="fg-exercise ${e.main?'fg-main':''}" aria-labelledby="fg-ex-${ei}"><div class="fg-ex-top"><h3 id="fg-ex-${ei}">${esc(e.n)}</h3><strong>${esc(e.rx)}</strong></div><div class="fg-sets">${Array.from({length:e.sets},(_,s)=>{
+    const score=ForgeScore.goal(active,p);
+    return M.orderedExercises(w[p.day]).map(({e,index:ei})=>`<section data-current="${where?.week===p.week&&where?.day===p.day&&where?.exercise===ei}" class="fg-exercise ${e.main?'fg-main':''}" aria-labelledby="fg-ex-${ei}"><div class="fg-ex-top"><h3 id="fg-ex-${ei}">${esc(e.n)}</h3><strong>${esc(e.rx)}</strong></div>${ForgeScore.exerciseWorth(score,ei)}<div class="fg-sets">${Array.from({length:e.sets},(_,s)=>{
       const k=M.key(p.week,p.day,ei,s),v=p.done[k];let label=''+(s+1);
       if(v)label=active==='run'?`${v.w}${v.distance?' · '+v.distance+' '+v.unit:''}`:e.reach?(v.w?v.w+' in':'✓'):active==='dunk'?'✓':`${v.w!==''?v.w+' × ':''}${v.r}${e.rl?' '+e.rl.toLowerCase():''}`;
       return button(esc(label+(k===next?' · '+(p.draft?'Editing':'Next'):'')),'set',`data-key="${k}" ${k===next?'aria-current="step"':''} class="fg-set ${v?'fg-done':''}" aria-label="${esc(e.n)}, set ${s+1}, ${v?esc(label):'not logged'}${k===next?', '+(p.draft?'editing':'next set'):''}" aria-expanded="${p.draft?.key===k}"`);
