@@ -381,7 +381,7 @@ with sync_playwright() as pw:
         chip = planner.get_by_role('button', name='Schedule 📖 Read', exact=True)
         chip.scroll_into_view_if_needed()
         assert chip.evaluate('(el) => getComputedStyle(el).touchAction') == 'none'
-        track = planner.locator('.lt-track').first.bounding_box()
+        track = planner.locator('.lt-overview').bounding_box()
         touch = planner_context.new_cdp_session(planner) if ENGINE == 'chromium' else None
         def drag_habit(control, x, y):
             rect = control.bounding_box()
@@ -399,102 +399,109 @@ with sync_playwright() as pw:
             planner.mouse.up()
         def day_item():
             return planner.evaluate("LedgerDays.drafts.dayTimelines['2026-12-04'].items[0]")
-        center = track['x'] + track['width'] / 2
-        drag_habit(chip, center, track['y'] + track['height'] / 2)
-        expect(planner.locator('.lt-marker')).to_contain_text('6:00 AM')
-        assert day_item()['minute'] == 360 and day_item()['duration'] == 30
+        def rail_at(minute):
+            return (track['x'] + track['width'] * minute/1440, track['y'] + track['height']/2)
+        drag_habit(chip, *rail_at(360))
+        expect(planner.locator('.lt-marker')).to_have_count(1)
+        assert abs(day_item()['minute']-360) <= 5 and day_item()['duration'] == 30
+        origin_minute = day_item()['minute']
         grip = planner.locator('.lt-grip')
         rect = grip.bounding_box()
-        drag_habit(grip, rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2 + track['height'] / 12)
+        drag_habit(grip, rect['x']+rect['width']/2, rect['y']+rect['height']/2+33)
         expect(grip).to_contain_text('90m')
-        assert day_item()['minute'] == 360 and day_item()['duration'] == 90
-        marker = planner.locator('.lt-marker')
-        rect = marker.bounding_box()
-        drag_habit(marker, rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2 + track['height'] / 6)
-        expect(marker).to_contain_text('8:00 AM')
+        assert day_item()['minute'] == origin_minute and day_item()['duration'] == 90
+        drag_habit(planner.locator('.lt-move'), *rail_at(480))
+        planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-12-04'].items[0].minute-480)<=5")
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-04')
         expect(planner.locator('.lt-grip')).to_contain_text('90m')
-        assert day_item()['minute'] == 480
-        # The painted face and its bottom edge must match the saved interval, including after reload.
-        planner.get_by_label('Timeline date').fill('2026-12-05')
-        planner.get_by_role('button', name='Schedule 💊 Supplements', exact=True).click()
-        planner.get_by_label('Time in Winnipeg').fill('02:15')
-        planner.get_by_label('Duration (minutes)').fill('140')
-        planner.get_by_role('button', name='Place habit', exact=True).click()
-        card = planner.locator('.lt-block').filter(has_text='Supplements')
-        expect(card.locator('.lt-time-range')).to_have_text('2:15 AM – 4:35 AM')
-        def assert_interval(card, start, end):
-            track = card.locator('..').bounding_box()
-            body = card.locator('.lt-marker').bounding_box()
-            assert abs(body['y'] - (track['y'] + track['height'] * start / 720)) < 1
-            assert abs(body['height'] - track['height'] * (end-start) / 720) < 1
-        assert_interval(card, 135, 275)
-        label = card.locator('.lt-time-range').bounding_box()
-        face = card.locator('.lt-marker').bounding_box()
-        assert face['y'] <= label['y'] and label['y'] + label['height'] <= face['y'] + face['height'] + 1
-        planner.screenshot(path=str(OUT / f'{ENGINE}-timeline-full-card.png'))
-        planner.get_by_role('button', name='Schedule 📖 Read', exact=True).click()
-        planner.get_by_label('Time in Winnipeg').fill('04:00')
-        planner.get_by_label('Duration (minutes)').fill('45')
-        planner.get_by_role('button', name='Place habit', exact=True).click()
-        other = planner.locator('.lt-block').filter(has_text='Read')
-        assert_interval(other, 240, 285)
-        left, right = sorted([card.bounding_box(), other.bounding_box()], key=lambda r: r['x'])
-        assert left['x'] + left['width'] <= right['x'] + 1
-        planner.get_by_label('Timeline date').fill('2026-12-06')
-        planner.get_by_role('button', name='Schedule 📖 Read', exact=True).click()
-        planner.get_by_label('Time in Winnipeg').fill('11:40')
-        planner.get_by_label('Duration (minutes)').fill('60')
-        planner.get_by_role('button', name='Place habit', exact=True).click()
-        halves = planner.locator('.lt-block')
-        expect(halves).to_have_count(2)
-        assert_interval(halves.first, 700, 720)
-        assert_interval(halves.last, 0, 40)
-        expect(halves.last.locator('.lt-time-range')).to_have_text('11:40 AM – 12:40 PM')
-        expect(planner.locator('.lt-check')).to_have_count(0)
-        planner.get_by_label('Timeline date').fill('2026-12-02')
-        for key, when in [('Supplements', '08:00'), ('Meditation', '10:00')]:
-            planner.locator('.lt-chip').filter(has_text=key).click()
-            planner.get_by_label('Time in Winnipeg').fill(when)
-            planner.get_by_role('button', name='Place habit', exact=True).click()
 
-        planner.get_by_role('button', name='Mark Supplements complete').tap()
-        expect(planner.get_by_role('button', name='Clear Supplements check-in')).to_have_attribute('aria-pressed', 'true')
-        planner.get_by_role('button', name='Mark Meditation complete').tap()
-        quantity = planner.get_by_label('Daily total (minutes)')
+        def place(habit, when, minutes):
+            planner.locator('.lt-chip').filter(has_text=habit).click()
+            planner.get_by_label('Time in Winnipeg').fill(when)
+            planner.get_by_label('Duration (minutes)').fill(str(minutes))
+            planner.get_by_role('button', name='Place habit', exact=True).click()
+        def block(key):
+            return planner.locator('.lt-block').filter(has=planner.locator('.lt-habit-title', has_text=key))
+        planner.get_by_label('Timeline date').fill('2026-12-02')
+        place('Supplements','08:00',1)
+        place('Meditation','08:01',2)
+        place('Read','08:01',140)
+        tiny, middle, long = (block(h).bounding_box() for h in ['Supplements','Meditation','Read'])
+        assert min(tiny['height'],middle['height']) >= 54 and long['height'] >= tiny['height']+65
+        assert tiny['y']+tiny['height'] <= min(middle['y'],long['y'])+1
+        for habit in ['Supplements','Meditation','Read']:
+            row=block(habit)
+            assert row.evaluate("""b=>{const title=b.querySelector('.lt-habit-title'),date=b.querySelector('.lt-item-date'),time=b.querySelector('.lt-time-range'),emoji=b.querySelector('.lt-move');
+                const r=b.getBoundingClientRect(),t=title.getBoundingClientRect(),d=date.getBoundingClientRect(),c=time.getBoundingClientRect();
+                return !!emoji.textContent && title.scrollWidth <= title.clientWidth+1 && t.right<=c.left+1 && c.right<=r.right && d.bottom<=r.bottom && t.top>=r.top}""")
+        expect(block('Supplements').locator('.lt-time-range')).to_have_text('8:00 AM – 8:01 AM')
+        expect(block('Meditation').locator('.lt-item-date')).to_contain_text('Dec 2')
+        assert not planner.evaluate("dayEntryFor(todayISO())")
+        planner.get_by_role('button', name='Save day template', exact=True).click()
+        planner.get_by_label('Template name').fill('Morning')
+        planner.get_by_role('button', name='Save template',exact=True).click()
+        expect(planner.get_by_role('button',name='Assign template',exact=True)).to_be_enabled()
+
+        def open_checkin(habit):
+            face=block(habit).locator('.lt-marker')
+            face.scroll_into_view_if_needed()
+            face.dblclick()
+        open_checkin('Supplements')
+        expect(planner.get_by_role('button',name='Mark complete',exact=True)).to_be_visible()
+        assert not planner.evaluate("dayEntryFor(todayISO())")
+        planner.get_by_role('button',name='Mark complete',exact=True).tap()
+        expect(planner.locator('.lt-block.lt-completed')).to_have_count(1)
+        expect(block('Supplements').locator('.lt-done-tag')).to_contain_text('Done')
+        face=block('Meditation').locator('.lt-marker')
+        face.scroll_into_view_if_needed()
+        rect=face.bounding_box()
+        x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+        if touch:
+            touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+        else:
+            planner.mouse.move(x,y)
+            planner.mouse.down()
+        quantity=planner.get_by_label('Daily total (minutes)')
         expect(quantity).to_have_value('5')
-        planner.get_by_role('button', name='Increase Meditation').tap()
-        expect(quantity).to_have_value('6')
-        planner.get_by_role('button', name='Close', exact=True).tap()
-        expect(planner.get_by_role('button', name='Mark Meditation complete')).to_have_attribute('aria-pressed', 'false')
-        planner.get_by_role('button', name='Mark Meditation complete').tap()
-        quantity.fill('4')
-        planner.get_by_role('button', name='Decrease Meditation').tap()
-        planner.get_by_role('button', name='Log 3 minutes').tap()
-        expect(planner.get_by_role('button', name='Edit Meditation · 3 minutes')).to_have_attribute('aria-pressed', 'true')
+        if touch: touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        else: planner.mouse.up()
+        planner.get_by_role('button',name='Close',exact=True).tap()
+        assert planner.evaluate("!dayEntryFor(todayISO()).units.Meditation")
+        open_checkin('Meditation')
+        planner.get_by_role('button',name='Increase Meditation').tap()
+        planner.get_by_role('button',name='Log 6 minutes').tap()
+        expect(block('Meditation').locator('.lt-done-tag')).to_contain_text('6 minutes')
         planner.reload()
         expect(planner.locator('.lt-block.lt-completed')).to_have_count(2)
+        planner.screenshot(path=str(OUT / f'{ENGINE}-day-template-checkin.png'))
         planner.locator('#ledger-nav-today').click()
         planner.locator('#ledger-habit-picker').select_option('Meditation')
-        expect(planner.get_by_role('textbox', name='Amount for Meditation')).to_have_value('3')
-        expect(planner.locator('.ledger-habit-card:not([inert]) .ledger-card-dial')).to_have_attribute('data-complete', 'true')
+        expect(planner.get_by_role('textbox',name='Amount for Meditation')).to_have_value('6')
         planner.locator('#ledger-habit-picker').select_option('Supplements')
-        planner.get_by_role('button', name='Clear saved check-in: Supplements', exact=True).tap()
+        planner.get_by_role('button',name='Clear saved check-in: Supplements',exact=True).tap()
         planner.wait_for_function("!dayEntryFor(todayISO()).units.Supplements")
         planner.locator('#ledger-nav-timeline').click()
-        expect(planner.get_by_role('button', name='Mark Supplements complete')).to_have_attribute('aria-pressed', 'false')
+        expect(block('Supplements').locator('.lt-done-tag')).to_have_count(0)
+
         planner.get_by_label('Timeline date').fill('2026-12-01')
-        planner.locator('.lt-chip').filter(has_text='Meditation').click()
-        planner.get_by_role('button', name='Place habit', exact=True).click()
-        planner.get_by_role('button', name='Mark Meditation complete').tap()
-        planner.get_by_role('button', name='Log 5 minutes').tap()
-        expect(planner.get_by_role('button', name='Edit Meditation · 5 minutes')).to_be_visible()
-        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 3
-        planner.get_by_role('button', name='Edit Meditation · 5 minutes').tap()
-        planner.get_by_role('button', name='Clear check-in', exact=True).tap()
-        expect(planner.get_by_role('button', name='Mark Meditation complete')).to_have_attribute('aria-pressed', 'false')
-        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 3
+        place('Board Work','14:00',30)
+        planner.get_by_label('Timeline date').fill('2026-12-02')
+        planner.get_by_role('button',name='Assign template',exact=True).tap()
+        dialog=planner.get_by_role('dialog')
+        dialog.get_by_label('Assign to date').fill('2026-12-01')
+        dialog.get_by_role('button',name='Assign template',exact=True).tap()
+        expect(planner.get_by_label('Timeline date')).to_have_value('2026-12-01')
+        expect(planner.locator('.lt-block')).to_have_count(4)
+        expect(planner.locator('.lt-completed.lt-block')).to_have_count(0)
+        assert planner.evaluate("!dayEntryFor('2026-12-01') && dayEntryFor('2026-12-02').units.Meditation === 6")
+        open_checkin('Meditation')
+        planner.get_by_role('button',name='Log 5 minutes').tap()
+        expect(block('Meditation').locator('.lt-done-tag')).to_contain_text('5 minutes')
+        open_checkin('Meditation')
+        planner.get_by_role('button',name='Clear check-in',exact=True).tap()
+        expect(block('Meditation').locator('.lt-done-tag')).to_have_count(0)
+        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 6
         planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')

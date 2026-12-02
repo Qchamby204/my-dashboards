@@ -51,3 +51,16 @@ test('custom and legacy durations are included in mail and reminder without rewr
     assert.throws(()=>validate({'2026-12-03':{items:[{...late,duration}]}}),/duration/);
   }
 });
+
+test('templates merge schedules by habit without changing check-ins, reminders or saved presets',()=>{
+  const {validateTemplates,applyTemplate}=sandbox.window.LedgerDayTimeline;
+  const preset={id:'work',name:'Workday',plan:{items:[{...habit('Read',480),duration:10}],reminder:null}};
+  const target={items:[habit('Walk',400),habit('Read',660)],reminder:450};
+  validateTemplates({work:preset});
+  assert.throws(()=>validateTemplates({work:preset,other:{...preset,id:'other',name:' workDAY '}}),/already exists/);
+  const result=applyTemplate(preset,target);
+  assert.deepEqual(Array.from(result.items,i=>[i.key,i.minute]),[['Walk',400],['Read',480]]);
+  assert.equal(result.reminder,450);
+  result.items[1].duration=90;
+  assert.equal(preset.plan.items[0].duration,10);assert.equal(target.items[1].minute,660);
+});
