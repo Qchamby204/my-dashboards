@@ -1,0 +1,53 @@
+name: Inspect day timeline layout
+on:
+  push:
+    branches: [codex/ledger-template-layout-qa]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/setup-test-browsers
+        with:
+          runtime: python
+          browsers: chromium
+      - name: Inspect a synthetic day on a small screen
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/ledger-preview-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          python - <<'PY'
+          import base64, json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch()
+              page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+              page.route('**/*',lambda route: route.continue_() if route.request.url.startswith('http://127.0.0.1:8765/') else route.abort())
+              page.add_init_script("""() => {}""")
+              page.goto('http://127.0.0.1:8765/life-ledger.html#timeline')
+              page.get_by_label('Timeline date').fill('2026-12-02')
+              for key,start,duration in [('Supplements','08:00','1'),('Meditation','08:01','5'),('Read','08:05','140')]:
+                  page.locator('.lt-chip').filter(has_text=key).click()
+                  page.get_by_label('Time in Winnipeg').fill(start)
+                  page.get_by_label('Duration (minutes)').fill(duration)
+                  page.get_by_role('button',name='Place habit',exact=True).click()
+              page.locator('.lt-block').first.locator('.lt-marker').dblclick()
+              page.get_by_role('button',name='Mark complete',exact=True).click()
+              page.locator('.lt-block.lt-completed').wait_for()
+              page.locator('.lt-layout').evaluate('(n)=>n.scrollTop=0')
+              page.wait_for_timeout(550)
+              photo=base64.b64encode(page.screenshot(type='jpeg',quality=72)).decode()
+              for i in range(0,len(photo),2400): print('LAYOUT-PHOTO '+photo[i:i+2400])
+              print('FIXTURE GEOMETRY',page.locator('.lt-block').evaluate_all('(nodes)=>nodes.map(n=>[n.dataset.spanKey,n.offsetWidth,n.offsetHeight])'))
+              browser.close()
+          PY
