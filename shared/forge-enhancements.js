@@ -311,7 +311,7 @@
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
     window.ForgeSession=Object.freeze({confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
-    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=4b4b923fcbe0',base).href;document.head.append(focus);}
+    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=e90ec83f5080',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

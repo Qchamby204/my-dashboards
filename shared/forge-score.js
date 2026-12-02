@@ -74,8 +74,15 @@
     const pct = Math.min(100,Math.max(0,Number(value)||0));
     return '<svg aria-hidden="true" class="fs-ring '+cls+'" viewBox="0 0 64 64"><circle class="fs-track" cx="32" cy="32" r="26"/><circle class="fs-arc" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-pct)+'"'+(pct?'':' opacity="0"')+'/></svg>';
   }
+  function exerciseWorth(score, index) {
+    const row = score.rows[index];
+    if (!row) return '';
+    const totalSets = score.rows.reduce((total, exercise) => total + exercise.count, 0);
+    const points = round(100 * row.count / totalSets);
+    return '<span class="fs-exercise-worth">' + points + (points === 1 ? ' pt possible' : ' pts possible') + '</span>';
+  }
   function meter(score,id){
-    return '<div class="fs-meter" data-score-key="'+esc(id)+'">'+ring(score.value)+'<div><small>Workout score</small><strong>'+score.value+' <em>/ 100</em></strong></div><span class="fs-balance">'+score.remaining+' pts left</span></div>';
+    return '<div class="fs-meter" data-score-key="'+esc(id)+'">'+ring(score.value)+'<div><small>Workout score</small><strong>'+score.value+' <em>/ 100</em></strong></div><div class="fs-tally"><span class="fs-balance">'+score.remaining+' pts left</span></div></div>';
   }
   function receipt(s) {
     const loss=s.rows.filter(r=>r.short+r.invalid+r.missed+r.skipped>0);
@@ -120,7 +127,7 @@
       const label=document.createElement('span');label.className='fs-award';label.setAttribute('role','status');
       label.textContent=[delta?(delta>0?'+':'')+delta+' pts':'',lost>0?'−'+lost+' available':''].filter(Boolean).join(' · ') || 'Points available again';
       if(after.value===100&&before.value<100){node.classList.add('fs-closed');label.textContent='Ring closed · 100/100';}
-      node.append(label);
+      node.querySelector('.fs-tally').append(label);
       if (node.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         const arc=node.querySelector('.fs-arc');
         arc.animate([{strokeDashoffset:String(100-before.value)},{strokeDashoffset:String(100-after.value)}],{duration:550,easing:'ease-out'});
@@ -133,5 +140,5 @@
       setTimeout(()=>label.remove(),2300);
     }
   }
-  window.ForgeScore=Object.freeze({evaluate,split,goal,valid,reps,body,meter,receipt,history,collect});
+  window.ForgeScore=Object.freeze({evaluate,split,goal,valid,reps,body,exerciseWorth,meter,receipt,history,collect});
 })();
