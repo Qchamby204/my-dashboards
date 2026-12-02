@@ -31,7 +31,7 @@
 .lt-emoji {flex:none;font-size:15px;}
 .lt-marker-copy {display:grid;min-width:0;}
 #ledger-view-timeline .lt-marker-copy b,#ledger-view-timeline .lt-marker-copy small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15;}
-#ledger-view-timeline .lt-marker-copy b {font-size:clamp(11px,1.6vw,14px)!important;}
+#ledger-view-timeline .lt-marker-copy b {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;font-size:clamp(10px,1.6vw,13px)!important;line-height:1.02;}
 #ledger-view-timeline .lt-marker-copy small {font:650 9px/1.1 ui-monospace,monospace!important;color:var(--lt-muted);}
 .lt-ghost {position:fixed;z-index:2147483600;pointer-events:none;background:#252a33;color:#fff;border:1px solid #e3b47d;border-radius:12px;padding:6px 12px;box-shadow:0 7px 25px #0006;font:600 14px/1.4 system-ui;}
 #ledger-view-timeline .lt-primary,.lt-dialog .lt-primary {background:var(--neo-accent,#b6864e)!important;color:var(--neo-bg,#15191f)!important;border:0!important;font-weight:750;}
