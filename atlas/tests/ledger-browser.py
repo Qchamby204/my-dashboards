@@ -415,6 +415,42 @@ with sync_playwright() as pw:
         planner.get_by_label('Timeline date').fill('2026-12-04')
         expect(planner.locator('.lt-grip')).to_contain_text('90m')
         assert day_item()['minute'] == 480
+        # The painted face and its bottom edge must match the saved interval, including after reload.
+        planner.get_by_label('Timeline date').fill('2026-12-05')
+        planner.get_by_role('button', name='Schedule 💊 Supplements', exact=True).click()
+        planner.get_by_label('Time in Winnipeg').fill('02:15')
+        planner.get_by_label('Duration (minutes)').fill('140')
+        planner.get_by_role('button', name='Place habit', exact=True).click()
+        card = planner.locator('.lt-block').filter(has_text='Supplements')
+        expect(card.locator('.lt-time-range')).to_have_text('2:15 AM – 4:35 AM')
+        def assert_interval(card, start, end):
+            track = card.locator('..').bounding_box()
+            body = card.locator('.lt-marker').bounding_box()
+            assert abs(body['y'] - (track['y'] + track['height'] * start / 720)) < 1
+            assert abs(body['height'] - track['height'] * (end-start) / 720) < 1
+        assert_interval(card, 135, 275)
+        label = card.locator('.lt-time-range').bounding_box()
+        face = card.locator('.lt-marker').bounding_box()
+        assert face['y'] <= label['y'] and label['y'] + label['height'] <= face['y'] + face['height'] + 1
+        planner.screenshot(path=str(OUT / f'{ENGINE}-timeline-full-card.png'))
+        planner.get_by_role('button', name='Schedule 📖 Read', exact=True).click()
+        planner.get_by_label('Time in Winnipeg').fill('04:00')
+        planner.get_by_label('Duration (minutes)').fill('45')
+        planner.get_by_role('button', name='Place habit', exact=True).click()
+        other = planner.locator('.lt-block').filter(has_text='Read')
+        assert_interval(other, 240, 285)
+        left, right = sorted([card.bounding_box(), other.bounding_box()], key=lambda r: r['x'])
+        assert left['x'] + left['width'] <= right['x'] + 1
+        planner.get_by_label('Timeline date').fill('2026-12-06')
+        planner.get_by_role('button', name='Schedule 📖 Read', exact=True).click()
+        planner.get_by_label('Time in Winnipeg').fill('11:40')
+        planner.get_by_label('Duration (minutes)').fill('60')
+        planner.get_by_role('button', name='Place habit', exact=True).click()
+        halves = planner.locator('.lt-block')
+        expect(halves).to_have_count(2)
+        assert_interval(halves.first, 700, 720)
+        assert_interval(halves.last, 0, 40)
+        expect(halves.last.locator('.lt-time-range')).to_have_text('11:40 AM – 12:40 PM')
         planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')

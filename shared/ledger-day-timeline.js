@@ -24,7 +24,8 @@
     }
   }
   const time=m=>String(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m%dayLength<720?' AM':' PM');
-  const scheduleText=item=>time(item.minute)+' – '+time(endOf(item))+' · '+durationText(durationOf(item));
+  const timeRange=item=>time(item.minute)+' – '+time(endOf(item));
+  const scheduleText=item=>timeRange(item)+' · '+durationText(durationOf(item));
   const timeValue=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const parseTime=v=>/^\d\d:\d\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(-2)):NaN;
   const sorted=rows=>[...rows].sort((a,b)=>a.minute-b.minute||a.name.localeCompare(b.name));
@@ -84,19 +85,25 @@
   }
   function readMail(){try{return JSON.parse(localStorage.getItem(mailKey))||{};}catch{return {};}}
   function saveMail(config){localStorage.setItem(mailKey,JSON.stringify(config));}
-  function packLabels(input,height){
-    const rows=sorted(input);if(!rows.length)return [];
-    const capacity=Math.max(1,Math.floor(height/34)),groups=rows.map(row=>[row]);
-    while(groups.length>capacity){
-      let best=0;
-      for(let i=1;i<groups.length-1;i++)if(groups[i+1][0].minute-groups[i].at(-1).minute<groups[best+1][0].minute-groups[best].at(-1).minute)best=i;
-      groups[best].push(...groups.splice(best+1,1)[0]);
+  // Allocate a lane only while intervals overlap. Consecutive habits share the same lane.
+  function daySegments(items,half){
+    const base=half*720,segments=sorted(items).map(item=>({
+      item,start:Math.max(0,item.minute-base),end:Math.min(720,endOf(item)-base)
+    })).filter(s=>s.start<s.end);
+    let group=[],lanes=[],groupEnd=0;
+    function finishGroup(){
+      for(const s of group)s.columns=lanes.length;
+      group=[];lanes=[];
     }
-    let previous=-34;
-    return groups.map((items,i)=>{
-      const y=(items[0].minute%720)/720*height,top=Math.min(Math.max(y-15,previous+34,0),height-(groups.length-i)*34);
-      previous=top;return {items,top:Math.max(0,top),y};
-    });
+    for(const s of segments){
+      if(!group.length||s.start>=groupEnd){finishGroup();groupEnd=s.end;}
+      groupEnd=Math.max(groupEnd,s.end);
+      let lane=lanes.findIndex(previous=>previous.end<=s.start);
+      if(lane<0)lane=lanes.length;
+      s.lane=lane;lanes[lane]=s;group.push(s);
+    }
+    finishGroup();
+    return segments;
   }
   let activeCleanup;
   function mount(host,api){
@@ -143,54 +150,69 @@
       f.onsubmit=async e=>{e.preventDefault();save.disabled=true;if(await put(item,parseTime(input.value),minutes.valueAsNumber))d.close();else save.disabled=false;};
       if(existing)f.append(btn('Remove from this day','lt-settings',async()=>{if(await update({...p,items:p.items.filter(i=>i.key!==item.key)},'Habit removed from timeline.'))d.close();}));
     }
-    function grip(item,cls){
-      const b=btn('',cls,()=>{if(!suppress)edit(item);});
-      b.dataset.resizeKey=item.key;b.title='Pull to change duration';b.setAttribute('aria-label','Adjust duration of '+item.name+' · '+scheduleText(item));
-      b.append(el('span','lt-grip-icon'));
-      if(cls==='lt-grip')b.append(el('small','lt-grip-duration',durationOf(item)+'m'));
+    function handle(item,cls,text){
+      const b=btn(text,cls,()=>{if(!suppress)edit(item);});
+      b.dataset.habitKey=item.key;
+      const label=item.emoji+' '+item.name+(item.minute!=null?' · '+scheduleText(item):'');
+      b.title=label;b.setAttribute('aria-label','Schedule '+label);
       return b;
     }
-    function paintSpan(track,half,item,preview=false){
-      const base=half*720,start=Math.max(item.minute,base),end=Math.min(endOf(item),base+720);
-      if(end<=start)return;
-      const bar=el('span',preview?'lt-span lt-preview':'lt-span');bar.dataset.spanKey=item.key;
-      bar.style.top=((start-base)/720*100)+'%';bar.style.height=((end-start)/720*100)+'%';
-      if(!preview){
-        bar.dataset.habitKey=item.key;bar.title=item.emoji+' '+item.name+' · '+scheduleText(item);
-        bar.onclick=e=>{if(e.target===bar&&!suppress)edit(item);};
+    function drawBlock(track,half,s,preview){
+      const {item,start,end,lane,columns}=s;
+      const block=el('div',preview?'lt-block lt-preview':'lt-block');
+      block.dataset.spanKey=item.key;
+      block.style.top=start/720*100+'%';block.style.height=(end-start)/720*100+'%';
+      // The hour labels occupy the first 20px of each half.
+      block.style.left='calc('+100*lane/columns+'% + '+20*(1-lane/columns)+'px)';
+      block.style.width='calc('+100/columns+'% - '+(20/columns+1)+'px)';
+      const height=track.clientHeight*(end-start)/720;
+      block.classList.toggle('lt-compact',height<55);
+      block.classList.toggle('lt-short',height<30);
+      if(s.caption)block.classList.add('lt-caption-'+s.caption);
+      if(preview)block.setAttribute('aria-hidden','true');
+      const face=preview?el('span','lt-marker'):handle(item,'lt-marker','');
+      const title=el('span','lt-habit-title');
+      title.append(el('span','lt-emoji',item.emoji),el('b','',item.name));
+      const copy=el('span','lt-marker-copy');
+      copy.append(title,el('small','lt-time-range',timeRange(item)));
+      face.append(copy);block.append(face);
+      if(end+half*720===endOf(item)){
+        const grip=preview?el('span','lt-grip'):btn('','lt-grip',()=>{if(!suppress)edit(item);});
+        if(!preview){
+          grip.dataset.resizeKey=item.key;grip.title='Pull to change duration';
+          grip.setAttribute('aria-label','Adjust duration of '+item.name+' · '+scheduleText(item));
+        }
+        grip.append(el('span','lt-grip-icon'),el('small','lt-grip-duration',durationOf(item)+'m'));block.append(grip);
       }
-      if(end===endOf(item)&&!preview){
-        const edge=grip(item,'lt-end');bar.append(edge);
+      track.append(block);
+    }
+    function renderBlocks(track,half,items,previewKey){
+      const segments=daySegments(items,half),height=track.clientHeight;
+      for(const s of segments){
+        if(previewKey!==undefined&&s.item.key!==previewKey)continue;
+        // Short cards retain their precise edges. A caption may use free space in its lane.
+        if(height*(s.end-s.start)/720<30){
+          const neighbours=segments.filter(o=>o!==s&&s.lane/s.columns<(o.lane+1)/o.columns&&o.lane/o.columns<(s.lane+1)/s.columns);
+          const next=Math.min(720,...neighbours.filter(o=>o.start>=s.end).map(o=>o.start));
+          const prev=Math.max(0,...neighbours.filter(o=>o.end<=s.start).map(o=>o.end));
+          if(height*(next-s.end)/720>=60)s.caption='after';
+          else if(height*(s.start-prev)/720>=60)s.caption='before';
+        }
+        drawBlock(track,half,s,previewKey!==undefined);
       }
-      track.append(bar);
-    }
-    function choose(items){
-      if(items.length===1)return edit(items[0]);
-      const d=modal('Habits at this time');for(const i of items)d.append(btn(scheduleText(i)+'  '+i.emoji+' '+i.name,'lt-list-choice',()=>{d.close();edit(i);}));
-    }
-    function handle(item,cls,text,items=[item]){
-      const b=btn(text,cls,()=>{if(!suppress)choose(items);});b.dataset.habitKey=item.key;b.title=item.emoji+' '+item.name;
-      b.setAttribute('aria-label',(items.length>1?'Edit '+items.length+' habits starting at '+time(item.minute):'Schedule '+item.emoji+' '+item.name+(item.minute!=null?' at '+time(item.minute):'')));
-      return b;
     }
     function paint(){
       const plan=read();scrollX=tray.scrollLeft;tray.replaceChildren();
-      for(const h of catalog.values()){const item=plan.items.find(i=>i.key===h.key)||h,b=handle(item,'lt-chip',h.emoji+' '+h.name);if(item.minute!=null)b.classList.add('placed');tray.append(b);}
+      for(const h of catalog.values()){
+        const item=plan.items.find(i=>i.key===h.key)||h,b=handle(item,'lt-chip',h.emoji+' '+h.name);
+        if(item.minute!=null){b.classList.add('placed');b.append(el('small','lt-tray-range',timeRange(item)));}
+        tray.append(b);
+      }
       tray.scrollLeft=scrollX;
       tracks.forEach((track,half)=>{
-        track.replaceChildren();const height=track.clientHeight||270;
+        track.replaceChildren();
         for(const hour of [0,3,6,9,12]){const tick=el('span','lt-tick',hour%12||12);tick.style.top=(hour/12*100)+'%';track.append(tick);}
-        const items=plan.items.filter(i=>Math.floor(i.minute/720)===half);
-        for(const i of plan.items)paintSpan(track,half,i);
-        for(const g of packLabels(items,height)){
-          const item=g.items[0],label=el('div','lt-label'),b=handle(item,'lt-marker','',g.items);
-          label.style.top=g.top+'px';label.dataset.labelKey=item.key;
-          b.append(el('span','lt-emoji',item.emoji));const copy=el('span','lt-marker-copy');
-          copy.append(el('small','',time(item.minute)),el('b','',item.name+(g.items.length>1?' +'+(g.items.length-1):'')));
-          b.title=scheduleText(item)+' · '+item.name;b.append(copy);label.append(b);
-          if(g.items.length===1)label.append(grip(item,'lt-grip'));else b.dataset.group='true';
-          track.append(label);
-        }
+        renderBlocks(track,half,plan.items);
       });send.disabled=writing||!plan.items.length;
     }
     picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}date=picker.value;api.select(date);paint();say('');};
@@ -262,17 +284,19 @@
     }
     function clean(){
       if(!drag)return;
-      drag.ghost?.remove();drag.b.classList.remove('lt-held');clearPreview();
+      drag.ghost?.remove();card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));clearPreview();
       card.classList.remove('lt-dragging');drag=null;
     }
     card.addEventListener('pointerdown',e=>{
       const b=e.target.closest('[data-resize-key],[data-habit-key]');
-      if(drag||!b||b.dataset.group||writing||!e.isPrimary||e.button!==0)return;
+      if(drag||!b||writing||!e.isPrimary||e.button!==0)return;
       const key=b.dataset.resizeKey||b.dataset.habitKey;
       const item=read().items.find(i=>i.key===key)||catalog.get(key);if(!item)return;
       const trayItem=b.classList.contains('lt-chip'),origin=trayItem?null:targetAt(e.clientX,e.clientY,24);
       if(!trayItem&&!origin)return;
-      drag={b,item,id:e.pointerId,x:e.clientX,y:e.clientY,tray:trayItem,resize:!!b.dataset.resizeKey,origin,scroll:tray.scrollLeft};
+      const rect=b.getBoundingClientRect();
+      const onEnd=!trayItem&&b.matches('.lt-marker')&&rect.height>=22&&e.clientY>=rect.bottom-5&&b.parentElement.querySelector('.lt-grip');
+      drag={b,item,id:e.pointerId,x:e.clientX,y:e.clientY,tray:trayItem,resize:!!(b.dataset.resizeKey||onEnd),origin,scroll:tray.scrollLeft};
       b.setPointerCapture(e.pointerId);
     },events);
     card.addEventListener('pointermove',e=>{
@@ -286,12 +310,14 @@
       }
       if(!drag.ghost){
         drag.ghost=el('span','lt-ghost');document.body.append(drag.ghost);
-        drag.b.classList.add('lt-held');card.classList.add('lt-dragging');
+        card.querySelectorAll('.lt-block').forEach(n=>n.classList.toggle('lt-origin',n.dataset.spanKey===drag.item.key));
+        card.classList.add('lt-dragging');
       }
       const target=targetAt(e.clientX,e.clientY,drag.resize?22:0),next=placement(target);
       clearPreview();
       if(next){
-        tracks.forEach((t,i)=>paintSpan(t,i,next,true));target.t.classList.add('lt-target');
+        const proposed=[...read().items.filter(i=>i.key!==next.key),next];
+        tracks.forEach((t,i)=>renderBlocks(t,i,proposed,next.key));target.t.classList.add('lt-target');
       }
       drag.ghost.textContent=drag.item.emoji+' '+drag.item.name+(next?' · '+scheduleText(next):'');
       drag.ghost.style.left=Math.max(6,Math.min(innerWidth-drag.ghost.offsetWidth-6,e.clientX-22))+'px';
