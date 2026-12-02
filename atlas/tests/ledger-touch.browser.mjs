@@ -33,7 +33,7 @@ try{
   const visibleCard=await activity.boundingBox(),header=await p.locator('.appbar').boundingBox();
   assert(visibleCard.y>=header.y+header.height&&visibleCard.y+visibleCard.height<=navigation.y-8,'the activity is fully reachable between the header and navigation');
   // A genuine tap while editing must reach the action before blur can dismiss the keyboard.
-  for(const [habit,amount]of [['Sleep','7.5'],['Read','25'],['Board Work','45']]){
+  for(const [habit,amount]of [['Meditation','7'],['Read','25'],['Board Work','45']]){
    await p.locator('#ledger-habit-picker').selectOption(habit);const card=p.locator('.ledger-habit-card:not([inert])');await card.locator('[data-act="num"]').fill(amount);await card.locator('.ledger-amount-done').tap();
    await p.waitForFunction(({habit,amount})=>state.days[0]?.units[habit]===Number(amount)&&state.cardIndex===HABITS.indexOf(habit)+1,{habit,amount});assert.equal(await p.evaluate(h=>state.draft[h],habit),Number(amount));assert.equal(await p.evaluate(()=>state.cardIndex),await p.evaluate(h=>HABITS.indexOf(h)+1,habit));
    assert.deepEqual(await p.evaluate(()=>touchFocus.at(-1)),{action:'done',habit},'Done receives its first tap before the quantity input loses focus');

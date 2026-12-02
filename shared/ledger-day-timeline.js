@@ -1,4 +1,4 @@
-/* Day planning is independent of the check-in and its rewards. */
+/* Planning a habit and recording its completion are separate actions. */
 (() => {
   'use strict';
   const zone='America/Winnipeg',mailKey='lifeledger:day-mail:v1', dayLength=1440;
@@ -78,8 +78,9 @@
   const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';if(fn)b.onclick=fn;return b;};
   function field(text,input){const f=el('label','lt-field');f.append(el('span','',text),input);return f;}
   function choiceTime(minute){const i=el('input');i.type='time';i.required=true;i.value=timeValue(minute);i.step='60';return i;}
+  let dialogNumber=0;
   function modal(title){
-    const d=el('dialog','lt-dialog'),heading=el('h2','',title);heading.id='lt-dialog-title';d.setAttribute('aria-labelledby',heading.id);d.append(heading);
+    const d=el('dialog','lt-dialog'),heading=el('h2','',title);heading.id='lt-dialog-title-'+(++dialogNumber);d.setAttribute('aria-labelledby',heading.id);d.append(heading);
     const close=btn('Close','lt-close',()=>d.close());d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});
     document.body.append(d);d.showModal();return d;
   }
@@ -134,6 +135,53 @@
       const p=read(),next={key:item.key,emoji:item.emoji,name:item.name,minute,duration};
       return update({...p,items:[...p.items.filter(i=>i.key!==item.key),next]},item.name+' · '+scheduleText(next));
     }
+    function checkLabel(item,record){
+      if(!record.saved)return 'Mark '+item.name+' complete';
+      return record.config?.kind==='count'?'Clear '+item.name+' check-in':'Edit '+item.name+' · '+record.saved+' '+record.config?.unit;
+    }
+    function focusCheck(key){
+      const checks=document.querySelectorAll('#ledger-view-timeline .lt-check');
+      Array.from(checks).find(button=>button.dataset.completeKey===key)?.focus({preventScroll:true});
+    }
+    async function complete(item){
+      if(writing||suppress)return;
+      const day=date,key=item.key,record=api.checkin(day,key);
+      if(!record.available)return;
+      async function commit(amount){
+        if(writing)return false;
+        writing=true;
+        try{return await api.log(day,key,amount);}finally{writing=false;}
+      }
+      if(record.config.kind==='count'){if(await commit(record.saved?0:1))focusCheck(key);return;}
+      const cfg=record.config,d=modal(item.emoji+' '+item.name),form=el('form','lt-form'),group=el('div','lt-stepper');
+      const caption=el('label','lt-quantity-caption','Daily total ('+cfg.unit+')');
+      const input=el('input');input.type='text';input.inputMode='decimal';input.id='lt-checkin-total';caption.htmlFor=input.id;
+      input.value=String(record.saved||record.suggested||cfg.def||cfg.step||1);
+      const change=delta=>{input.value=String(api.adjustQuantity(input.value,delta));refresh();};
+      const minus=btn('−','lt-settings',()=>change(-cfg.step)),plus=btn('+','lt-settings',()=>change(cfg.step));
+      minus.setAttribute('aria-label','Decrease '+item.name);plus.setAttribute('aria-label','Increase '+item.name);
+      group.append(minus,input,plus);
+      const error=el('div','lt-quantity-error');error.setAttribute('role','alert');error.id='lt-quantity-error';
+      input.setAttribute('aria-describedby',error.id);
+      const save=btn('','lt-primary');save.type='submit';
+      function refresh(){
+        const q=api.parseAmount(key,input.value);
+        error.textContent=q.error||'';error.hidden=!q.error;input.setAttribute('aria-invalid',String(!!q.error));
+        save.disabled=!!q.error||!q.total;
+        save.textContent=q.error?'Save check-in':(record.saved?'Save ':'Log ')+q.total+' '+cfg.unit;
+      }
+      input.oninput=refresh;refresh();
+      form.append(el('p','lt-checkin-date',longDate(day)),caption,group,error,save);
+      async function submit(amount){
+        if(writing)return;
+        form.inert=true;
+        if(await commit(amount)){d.close();focusCheck(key);}
+        else{form.inert=false;refresh();error.hidden=false;error.textContent='Check-in could not be saved. Review the Ledger save status and try again.';}
+      }
+      form.onsubmit=e=>{e.preventDefault();const q=api.parseAmount(key,input.value);if(!q.error&&q.total>0)submit(q.total);};
+      if(record.saved)form.append(btn('Clear check-in','lt-settings',()=>submit(0)));
+      d.append(form);
+    }
     function edit(item){
       const p=read(),existing=p.items.find(i=>i.key===item.key),d=modal(item.emoji+' '+item.name),f=el('form','lt-form');
       const input=choiceTime(existing?.minute??540),minutes=el('input'),summary=el('output','lt-range-readout');
@@ -148,6 +196,10 @@
       f.append(field('Time in Winnipeg',input),field('Duration (minutes)',minutes),summary);
       const save=btn(existing?'Save changes':'Place habit','lt-primary');save.type='submit';f.append(save);d.append(f);
       f.onsubmit=async e=>{e.preventDefault();save.disabled=true;if(await put(item,parseTime(input.value),minutes.valueAsNumber))d.close();else save.disabled=false;};
+      if(existing){
+        const record=api.checkin(date,item.key);
+        if(record.available)f.prepend(btn(checkLabel(item,record),'lt-check-action',()=>{d.close();complete(item);}));
+      }
       if(existing)f.append(btn('Remove from this day','lt-settings',async()=>{if(await update({...p,items:p.items.filter(i=>i.key!==item.key)},'Habit removed from timeline.'))d.close();}));
     }
     function handle(item,cls,text){
@@ -176,6 +228,13 @@
       const copy=el('span','lt-marker-copy');
       copy.append(title,el('small','lt-time-range',timeRange(item)));
       face.append(copy);block.append(face);
+      const record=api.checkin(date,item.key);
+      if(record.saved){block.classList.add('lt-completed');face.title+=' · Completed';}
+      if(!preview&&record.available){
+        const check=btn('','lt-check',()=>complete(item));
+        check.dataset.completeKey=item.key;check.title=checkLabel(item,record);check.setAttribute('aria-label',check.title);
+        check.setAttribute('aria-pressed',String(!!record.saved));block.classList.add('lt-checkable');block.append(check);
+      }
       if(end+half*720===endOf(item)){
         const grip=preview?el('span','lt-grip'):btn('','lt-grip',()=>{if(!suppress)edit(item);});
         if(!preview){
@@ -205,7 +264,12 @@
       const plan=read();scrollX=tray.scrollLeft;tray.replaceChildren();
       for(const h of catalog.values()){
         const item=plan.items.find(i=>i.key===h.key)||h,b=handle(item,'lt-chip',h.emoji+' '+h.name);
-        if(item.minute!=null){b.classList.add('placed');b.append(el('small','lt-tray-range',timeRange(item)));}
+        if(item.minute!=null){
+          const record=api.checkin(date,item.key);
+          const logged=record.saved?(record.config?.kind==='qty'?'✓ '+record.saved+' '+record.config.unit:'✓ Done'):'';
+          b.classList.add('placed');b.classList.toggle('lt-completed',!!record.saved);
+          b.append(el('small','lt-tray-range',logged?logged+' · '+timeRange(item):timeRange(item)));
+        }
         tray.append(b);
       }
       tray.scrollLeft=scrollX;

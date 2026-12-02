@@ -117,3 +117,25 @@
 #app #ledger-view-timeline :is(.lt-chip,.lt-marker,.lt-grip) {touch-action:none;}
 .lt-ghost {max-width:calc(100vw - 12px);font-variant-numeric:tabular-nums;}
 .lt-range-readout {font-size:13px;color:var(--neo-muted,currentColor);}
+
+#ledger-view-timeline .lt-block.lt-completed {--lt-block:var(--neo-green,#68c9a7);}
+#ledger-view-timeline .lt-completed .lt-habit-title b {text-decoration:line-through;}
+#ledger-view-timeline .lt-chip.lt-completed {border-color:var(--neo-green,#68c9a7);}
+#ledger-view-timeline .lt-check {
+  position:absolute;top:0;left:2px;display:grid;place-items:center;width:24px;height:26px;
+  min-height:0!important;min-width:0!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;color:var(--lt-ink);touch-action:manipulation;cursor:pointer;
+}
+#ledger-view-timeline .lt-check::before {content:'';width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;box-sizing:border-box;}
+#ledger-view-timeline .lt-check[aria-pressed="true"]::before {content:'✓';display:grid;place-items:center;background:var(--lt-block);border-color:var(--lt-block);color:#10221d;font:800 12px/1 system-ui;}
+#ledger-view-timeline .lt-checkable .lt-marker-copy {inset-inline-start:27px;}
+#ledger-view-timeline .lt-short.lt-caption-after .lt-check {top:100%;}
+#ledger-view-timeline .lt-short.lt-caption-before .lt-check {top:auto;bottom:100%;}
+#ledger-view-timeline .lt-short:not(.lt-caption-after,.lt-caption-before) .lt-check {height:100%;overflow:hidden;}
+.lt-dialog .lt-check-action {color:var(--neo-ink,#eee);background:var(--neo-surface,#202733);border:1px solid var(--neo-accent,#81cfb3);}
+.lt-dialog .lt-checkin-date {margin:0;color:var(--neo-muted,#adbabe);font-size:14px;}
+.lt-dialog .lt-quantity-caption {font-weight:650;}
+.lt-dialog .lt-stepper {display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;}
+.lt-dialog .lt-stepper button,.lt-dialog .lt-stepper input {height:48px;font-size:21px;text-align:center;font-variant-numeric:tabular-nums;}
+.lt-dialog .lt-stepper input {width:100%;min-width:0;color:inherit;background:transparent;border:1px solid var(--neo-line,#80808088);border-radius:12px;}
+.lt-dialog .lt-quantity-error {font-size:14px;}
