@@ -369,12 +369,51 @@ with sync_playwright() as pw:
         assert sent['method'] == 'post' and sent['encoding'] == 'multipart/form-data'
         assert sent['address'] == 'https://formsubmit.co/fixture%40example.invalid'
         assert sent['filename'] == 'Life-Ledger-2026-12-03.ics'
-        assert '7:05 AM  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
+        assert '7:05 AM – 7:35 AM · 30 min  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
         assert 'DTSTART:20261203T120500Z' in sent['content']
         assert planner.evaluate('state.days.length') == 0
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-03')
         expect(planner.locator('.lt-marker')).to_contain_text('7:05 AM')
+        # Drag the habit from the tray, then pull its grip without changing its start.
+        planner.get_by_label('Timeline date').fill('2026-12-04')
+        chip = planner.get_by_role('button', name='Schedule 📖 Read', exact=True)
+        chip.scroll_into_view_if_needed()
+        track = planner.locator('.lt-track').first.bounding_box()
+        touch = planner_context.new_cdp_session(planner) if ENGINE == 'chromium' else None
+        def drag_habit(control, x, y):
+            rect = control.bounding_box()
+            start_x, start_y = rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2
+            if touch:
+                touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': start_x, 'y': start_y}]})
+                for step in range(1, 9):
+                    point = {'x': start_x + (x-start_x)*step/8, 'y': start_y + (y-start_y)*step/8}
+                    touch.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [point]})
+                touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+                return
+            planner.mouse.move(start_x, start_y)
+            planner.mouse.down()
+            planner.mouse.move(x, y, steps=8)
+            planner.mouse.up()
+        def day_item():
+            return planner.evaluate("LedgerDays.drafts.dayTimelines['2026-12-04'].items[0]")
+        center = track['x'] + track['width'] / 2
+        drag_habit(chip, center, track['y'] + track['height'] / 2)
+        expect(planner.locator('.lt-marker')).to_contain_text('6:00 AM')
+        assert day_item()['minute'] == 360 and day_item()['duration'] == 30
+        grip = planner.locator('.lt-grip')
+        rect = grip.bounding_box()
+        drag_habit(grip, rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2 + track['height'] / 12)
+        expect(grip).to_contain_text('90m')
+        assert day_item()['minute'] == 360 and day_item()['duration'] == 90
+        marker = planner.locator('.lt-marker')
+        rect = marker.bounding_box()
+        drag_habit(marker, rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2 + track['height'] / 6)
+        expect(marker).to_contain_text('8:00 AM')
+        planner.reload()
+        planner.get_by_label('Timeline date').fill('2026-12-04')
+        expect(planner.locator('.lt-grip')).to_contain_text('90m')
+        assert day_item()['minute'] == 480
         planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')

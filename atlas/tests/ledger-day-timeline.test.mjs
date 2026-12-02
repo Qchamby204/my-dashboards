@@ -13,12 +13,12 @@ test('Outlook packet includes the selected date, chronological schedule, and one
   const result=packet('2026-12-03',plan,'device');
   assert.equal(result.filename,'Life-Ledger-2026-12-03.ics');
   assert.match(result.subject,/December 3, 2026/);
-  assert.match(result.body,/6:30 AM  📖 Morning walk\n7:35 PM  📖 Read/);
+  assert.match(result.body,/6:30 AM – 7:00 AM · 30 min  📖 Morning walk\n7:35 PM – 8:05 PM · 30 min  📖 Read/);
   assert.match(result.ics,/DTSTART:20261203T113000Z\r\n/);
   assert.match(result.ics,/UID:device-2026-12-03@life-ledger/);
   assert.equal(result.ics.split('BEGIN:VALARM').length,2);
   assert.match(result.ics,/TRIGGER:PT0M/);
-  assert.match(result.ics.replace(/\r\n /g,''),/6:30 AM  📖 Morning walk\\n7:35 PM  📖 Read/);
+  assert.match(result.ics.replace(/\r\n /g,''),/6:30 AM – 7:00 AM · 30 min  📖 Morning walk\\n7:35 PM – 8:05 PM · 30 min  📖 Read/);
 });
 test('Winnipeg reminder overrides follow daylight time and handle clock changes',()=>{
   const override=reminder=>({...plan,reminder});
@@ -36,4 +36,18 @@ test('calendar text escapes habit names, folds UTF-8 safely, and rejects bad pla
   assert.throws(()=>validate({'2026-12-03':{items:[habit('a',-1)]}}));
   assert.throws(()=>validate({'2026-12-03':{items:[habit('a',0),habit('a',50)]}}));
   assert.throws(()=>packet('2026-12-03',{items:[]},'d'),/Place a habit/);
+});
+
+test('custom and legacy durations are included in mail and reminder without rewriting the plan',()=>{
+  const late=habit('Read',1439),acrossNoon={...habit('Walk',705),duration:50};
+  const p={items:[late,acrossNoon],reminder:null};
+  const result=packet('2026-12-03',p,'device');
+  for(const line of ['11:45 AM – 12:35 PM · 50 min','11:59 PM – 12:00 AM · 1 min']){
+    assert.ok(result.body.includes(line));
+    assert.ok(result.ics.replace(/\r\n /g,'').includes(line));
+  }
+  assert.equal(late.duration,undefined);
+  for(const duration of [0,-1,1.5,2,null,'1']){
+    assert.throws(()=>validate({'2026-12-03':{items:[{...late,duration}]}}),/duration/);
+  }
 });
