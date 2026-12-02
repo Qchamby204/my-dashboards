@@ -421,13 +421,16 @@ with sync_playwright() as pw:
             planner.get_by_label('Time in Winnipeg').fill(when)
             planner.get_by_label('Duration (minutes)').fill(str(minutes))
             planner.get_by_role('button', name='Place habit', exact=True).click()
+            expect(planner.get_by_role('dialog')).to_have_count(0)
+            expect(block(habit)).to_be_visible()
         def block(key):
             return planner.locator('.lt-block').filter(has=planner.locator('.lt-habit-title', has_text=key))
         planner.get_by_label('Timeline date').fill('2026-12-02')
         place('Supplements','08:00',1)
         place('Meditation','08:01',2)
         place('Read','08:01',140)
-        tiny, middle, long = (block(h).bounding_box() for h in ['Supplements','Meditation','Read'])
+        expect(planner.locator('.lt-block')).to_have_count(3)
+        tiny, middle, long = (block(h).evaluate('b=>b.getBoundingClientRect().toJSON()') for h in ['Supplements','Meditation','Read'])
         assert min(tiny['height'],middle['height']) >= 54 and long['height'] >= tiny['height']+65
         assert tiny['y']+tiny['height'] <= min(middle['y'],long['y'])+1
         for habit in ['Supplements','Meditation','Read']:
@@ -446,7 +449,8 @@ with sync_playwright() as pw:
         def open_checkin(habit):
             face=block(habit).locator('.lt-marker')
             face.scroll_into_view_if_needed()
-            face.dblclick()
+            face.tap()
+            face.tap()
         open_checkin('Supplements')
         expect(planner.get_by_role('button',name='Mark complete',exact=True)).to_be_visible()
         assert not planner.evaluate("dayEntryFor(todayISO())")
