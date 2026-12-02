@@ -469,15 +469,16 @@ with sync_playwright() as pw:
         planner.get_by_role('button', name='Close', exact=True).tap()
         expect(planner.get_by_role('button', name='Mark Meditation complete')).to_have_attribute('aria-pressed', 'false')
         planner.get_by_role('button', name='Mark Meditation complete').tap()
-        quantity.fill('8')
+        quantity.fill('4')
         planner.get_by_role('button', name='Decrease Meditation').tap()
-        planner.get_by_role('button', name='Log 7 minutes').tap()
-        expect(planner.get_by_role('button', name='Edit Meditation · 7 minutes')).to_have_attribute('aria-pressed', 'true')
+        planner.get_by_role('button', name='Log 3 minutes').tap()
+        expect(planner.get_by_role('button', name='Edit Meditation · 3 minutes')).to_have_attribute('aria-pressed', 'true')
         planner.reload()
         expect(planner.locator('.lt-block.lt-completed')).to_have_count(2)
         planner.locator('#ledger-nav-today').click()
         planner.locator('#ledger-habit-picker').select_option('Meditation')
-        expect(planner.get_by_role('textbox', name='Amount for Meditation')).to_have_value('7')
+        expect(planner.get_by_role('textbox', name='Amount for Meditation')).to_have_value('3')
+        expect(planner.locator('.ledger-habit-card:not([inert]) .ledger-card-dial')).to_have_attribute('data-complete', 'true')
         planner.locator('#ledger-habit-picker').select_option('Supplements')
         planner.get_by_role('button', name='Clear saved check-in: Supplements', exact=True).tap()
         planner.wait_for_function("!dayEntryFor(todayISO()).units.Supplements")
@@ -489,11 +490,11 @@ with sync_playwright() as pw:
         planner.get_by_role('button', name='Mark Meditation complete').tap()
         planner.get_by_role('button', name='Log 5 minutes').tap()
         expect(planner.get_by_role('button', name='Edit Meditation · 5 minutes')).to_be_visible()
-        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 7
+        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 3
         planner.get_by_role('button', name='Edit Meditation · 5 minutes').tap()
         planner.get_by_role('button', name='Clear check-in', exact=True).tap()
         expect(planner.get_by_role('button', name='Mark Meditation complete')).to_have_attribute('aria-pressed', 'false')
-        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 7
+        assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 3
         planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')

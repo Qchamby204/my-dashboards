@@ -830,13 +830,15 @@
       return h==='Sleep'?R.goal(h,HCFG[h],preferences()).minimum:leisureTarget(h);
     }
     function priorityDone(h){
-      return Number(state.draft[h]||0)>=priorityTarget(h);
+      const amount=Number(state.draft[h]||0);
+      const saved=dayEntryFor(state.logDate)?.units?.[h]||0;
+      return amount>=priorityTarget(h)||amount>0&&amount===saved;
     }
     function updateCardDial(card,h){
       const dial=card.querySelector('.ledger-card-dial');
       if(!dial)return;
       const target=priorityTarget(h),amount=Number(state.draft[h]||0);
-      const fraction=Math.min(1,amount/Math.max(target,.01));
+      const fraction=priorityDone(h)?1:Math.min(1,amount/Math.max(target,.01));
       dial.style.setProperty('--dial-remaining',String(100-fraction*100));
       dial.dataset.complete=String(fraction>=1);
     }
@@ -1281,7 +1283,7 @@
         for(const [value,title]of [[false,'All habits'],[true,'Remaining']]){const b=button(title,()=>{remainingOnly=value;render();document.getElementById('ledger-filter-'+(value?'remaining':'all'))?.focus();});b.id='ledger-filter-'+(value?'remaining':'all');b.setAttribute('aria-pressed',String(remainingOnly===value));filters.append(b);}
         mode.after(filters);
         let left=0;
-        for(const row of log.querySelectorAll('.row')){const control=row.querySelector('[data-habit]'),habit=control?.dataset.habit;if(!habit)continue;const complete=state.draft[habit]>=leisureTarget(habit);row.classList.toggle('ledger-habit-complete',complete);row.hidden=remainingOnly&&complete;if(!complete)left++;}
+        for(const row of log.querySelectorAll('.row')){const control=row.querySelector('[data-habit]'),habit=control?.dataset.habit;if(!habit)continue;const complete=priorityDone(habit);row.classList.toggle('ledger-habit-complete',complete);row.hidden=remainingOnly&&complete;if(!complete)left++;}
         if(remainingOnly&&!left)filters.after(make('p','All your habits are checked in. Save your day to bank the progress.','ledger-help'));
       }
       if(mode){const toolbar=make('div',null,'ledger-checkin-toolbar');mode.before(toolbar);const heading=log.querySelector('.ledger-log-heading');if(heading)toolbar.append(heading);toolbar.append(mode);}
