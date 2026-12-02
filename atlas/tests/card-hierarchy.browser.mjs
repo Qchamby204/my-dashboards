@@ -51,7 +51,7 @@ try{
   async function open(file,hash=''){await p.goto(origin+'/'+file+'.html'+hash,{waitUntil:'domcontentloaded'});await settle(p);if(size!==16)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:'+size+'px!important}'});}
   await open('workout-forge');
   const goalChoices=p.locator('.fg-starting-point .fg-feature-footer');await goalChoices.waitFor({state:'visible'});
-  assert.equal(await goalChoices.locator('button').count(),2,'workouts and optional plans are reachable from Home');
+  assert.deepEqual(await goalChoices.locator('button').allTextContents(),['Choose a workout','Workout scores','Optional goal plans']);
   assert(await goalChoices.locator('button').evaluateAll(ns=>{const rs=ns.map(n=>n.getBoundingClientRect());return rs.every((r,i)=>r.height>=52&&r.width>=44&&(!i||r.top>=rs[i-1].bottom+11||r.left>=rs[i-1].right+11));}),'Forge workout choices have full targets and separated rows');
   await capture(p,'forge-workout-choices',theme,w,size,p.locator('.fg-starting-point'));
   await coreChrome(p,'Forge',w,h);
