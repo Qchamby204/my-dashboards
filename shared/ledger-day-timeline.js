@@ -155,6 +155,10 @@
       if(end<=start)return;
       const bar=el('span',preview?'lt-span lt-preview':'lt-span');bar.dataset.spanKey=item.key;
       bar.style.top=((start-base)/720*100)+'%';bar.style.height=((end-start)/720*100)+'%';
+      if(!preview){
+        bar.dataset.habitKey=item.key;bar.title=item.emoji+' '+item.name+' · '+scheduleText(item);
+        bar.onclick=e=>{if(e.target===bar&&!suppress)edit(item);};
+      }
       if(end===endOf(item)&&!preview){
         const edge=grip(item,'lt-end');bar.append(edge);
       }
