@@ -95,12 +95,12 @@
     h += '<h2 class="ff-name">' + esc(effName(it)) + '</h2>';
     const rx = it.track === 'load' ? [it.sets + ' × ' + esc(it.reps), it.rest ? 'rest ' + esc(it.rest) : '', it.rpe ? esc(it.rpe) : ''] : [it.s ? esc(it.s) : (it.sets ? it.sets + ' × ' + esc(it.reps || '') : '')];
     h += '<p class="ff-rx mono">' + rx.filter(Boolean).join(' · ') + '</p>';
-    h += ForgeScore.meter(ForgeScore.split(d,state.draft),d.key);
     h += '<nav class="ff-exercise-nav" aria-label="Exercise navigation">';
     h += '<p class="ff-upnext">' + (last ? 'Last exercise' : 'Up next <b>' + esc(effName(items[i + 1])) + '</b>') + '</p>';
     h += '<button type="button" class="ff-iconbtn" data-ff="prev" aria-label="Previous exercise"' + (i === 0 || paused ? ' disabled' : '') + '>‹</button>';
-    h += '<button type="button" class="ff-iconbtn" data-ff="skip" aria-label="Next exercise without logging"' + (last || paused ? ' disabled' : '') + '>›</button></nav>';
+    h += '<button type="button" class="ff-iconbtn" data-ff="skip" aria-label="Skip for now" title="Move ahead and return later"' + (last || paused ? ' disabled' : '') + '>›</button></nav>';
 
+    h += ForgeScore.meter(ForgeScore.split(d,state.draft),d.key);
     if (paused) {
       h += '<div class="ff-paused"><p>Session paused. The clock is stopped.</p><button type="button" class="ff-primary" data-ff="pause">Resume session</button></div>';
     } else if (dr.skipped) {
