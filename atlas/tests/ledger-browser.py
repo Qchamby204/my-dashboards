@@ -155,8 +155,8 @@ with sync_playwright() as pw:
         for width in [320, 430, 1024]:
             page.set_viewport_size({'width': width, 'height': 844})
             assert page.locator('#ledger-checkin-save').evaluate("n => getComputedStyle(n).position === 'static' && !!n.closest('#ledger-log')"), 'Save belongs inside the check-in'
-            assert page.locator('.ledger-nav').bounding_box()['height'] <= 90, 'Three navigation tabs share one row'
-            assert page.locator('.ledger-nav button').evaluate_all("ns => {const rs=ns.map(n=>n.getBoundingClientRect());return rs.length===3 && rs.every(r=>r.width>=44 && r.height>=44 && Math.abs(r.top-rs[0].top)<2)}"), 'All sections have full-size targets on one row'
+            assert page.locator('.ledger-nav').bounding_box()['height'] <= 90, 'Four navigation tabs share one row'
+            assert page.locator('.ledger-nav button').evaluate_all("ns => {const rs=ns.map(n=>n.getBoundingClientRect());return rs.length===4 && rs.every(r=>r.width>=44 && r.height>=44 && Math.abs(r.top-rs[0].top)<2)}"), 'All sections have full-size targets on one row'
             for index in range(14):
                 expect(page.locator('#deckCounter')).to_have_text(f'{index + 1} / 14')
                 assert page.locator('.ledger-habit-card:not([inert])').count() == 1
@@ -338,6 +338,44 @@ with sync_playwright() as pw:
         reward_page.reload()
         reward_page.wait_for_function('!!LedgerDays.drafts.rewards?.[0]?.claimedAt')
         reward_context.close()
+        # Isolate the email transport. Nothing from this fixture can leave localhost.
+        planner_context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True,
+                                              is_mobile=True, timezone_id='America/Winnipeg')
+        planner_context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
+        planner = planner_context.new_page()
+        planner.add_init_script("""HTMLFormElement.prototype.submit = function () {
+          const data = new FormData(this), file = data.get('attachment');
+          window.sentPlan = {address: this.action, method: this.method, encoding: this.enctype,
+            timeline: data.get('Timeline'), filename: file?.name, content: null};
+          if (file) file.text().then(text => window.sentPlan.content = text);
+        };""")
+        planner.goto(BASE + '/life-ledger.html#timeline')
+        planner.get_by_label('Timeline date').fill('2026-12-03')
+        planner.get_by_role('button', name='Schedule 📖 Read', exact=True).click()
+        planner.get_by_label('Time in Winnipeg').fill('07:05')
+        planner.get_by_role('button', name='Place habit', exact=True).click()
+        expect(planner.locator('.lt-marker')).to_contain_text('7:05 AM')
+        assert planner.evaluate("""() => document.querySelector('.lt-card').getBoundingClientRect().bottom <=
+          document.querySelector('#ledger-dock').getBoundingClientRect().top""")
+        planner.get_by_role('button', name='Send my day').click()
+        planner.get_by_label('Your Outlook inbox').fill('fixture@example.invalid')
+        planner.get_by_role('button', name='Send activation email').click()
+        assert planner.evaluate('sentPlan.timeline === null && !sentPlan.filename')
+        planner.get_by_role('button', name='Email & reminder', exact=True).click()
+        planner.get_by_role('button', name='I activated my inbox').click()
+        planner.get_by_role('button', name='Send my day').click()
+        planner.wait_for_function('window.sentPlan?.content')
+        sent = planner.evaluate('sentPlan')
+        assert sent['method'] == 'post' and sent['encoding'] == 'multipart/form-data'
+        assert sent['address'] == 'https://formsubmit.co/fixture%40example.invalid'
+        assert sent['filename'] == 'Life-Ledger-2026-12-03.ics'
+        assert '7:05 AM  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
+        assert 'DTSTART:20261203T120500Z' in sent['content']
+        assert planner.evaluate('state.days.length') == 0
+        planner.reload()
+        planner.get_by_label('Timeline date').fill('2026-12-03')
+        expect(planner.locator('.lt-marker')).to_contain_text('7:05 AM')
+        planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')
     finally:

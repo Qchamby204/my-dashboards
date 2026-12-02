@@ -51,6 +51,7 @@
       }else if(field==='season'){if(!plain(value)||!validDate(value.start)||!validDate(value.end)||value.start>value.end||isoToNum(value.end)-isoToNum(value.start)>731*86400000)throw Error('Choose a season end on or after its start, within two years.');}
       else if(field==='drafts'){
         if(!plain(value)||!plain(value.days)||!validDate(value.selected)||!['cards','list'].includes(value.mode))throw Error('Invalid unfinished entries.');
+        if(value.dayTimelines!==undefined)window.LedgerDayTimeline.validate(value.dayTimelines);
         if(value.archives!==undefined){
           if(!Array.isArray(value.archives)||value.archives.length>100)throw Error('Invalid progress archive.');
           for(const a of value.archives){
@@ -73,9 +74,10 @@
     }
     let season=clone(DEFAULT_SEASON),drafts={days:{},selected:todayISO(),mode:'cards'},blocked=false,busy=false,importTicket=0,historyLimit=7,historyOpen=false,lastUndo=null;
     const dashboardPlaces=new Map();let dashboardVisit=0,lastView=null;
-    const dashboardTabs=[['today','Today'],['progress','Progress'],['achievements','Achievements']];
+    let timelineDay=todayISO();
+    const dashboardTabs=[['today','Today'],['timeline','Timeline'],['progress','Progress'],['achievements','Achievements']];
     let achievementFilter='all',achievementCategory='all',checkinToolsOpen=false;
-    const releaseViews={levels:'progress',achievements:'achievements',history:'history'};
+    const releaseViews={timeline:'timeline',levels:'progress',achievements:'achievements',history:'history'};
     const openingSection=location.hash?.slice(1);
     let dashboardView=Object.hasOwn(releaseViews,openingSection)?releaseViews[openingSection]:'today',leisureOpen=false,remainingOnly=false,resetOpen=false;
     const failed=new Map(),pending=new Map(),boot=window.AtlasLedgerBoot||{raw:{},readError:false};
@@ -155,7 +157,7 @@
       remember();await Promise.all([...pending.values()]);
       if(blocked||busy||pending.size||failed.size||conflicts.size||document.querySelector('dialog[open],[aria-invalid="true"]')){status();toast('Save or back up your current work before refreshing Ledger.');return;}
       const url=new URL(location.href);url.searchParams.delete('ledger-check');url.searchParams.set('ledger-release',availableRelease);
-      url.hash=({progress:'levels',achievements:'achievements',history:'history'})[dashboardView]||'today';
+      url.hash=({timeline:'timeline',progress:'levels',achievements:'achievements',history:'history'})[dashboardView]||'today';
       location.replace(url.href);
     }
     let photoJob=0,photoBusy=false;
@@ -645,7 +647,7 @@
     function closeLeisure(){leisureOpen=false;document.getElementById('ledger-leisure-sheet')?.close();}
     function openLeisure(){if(blocked||busy)return;leisureOpen=true;render();document.getElementById('ledger-leisure-close')?.focus();}
     function setDashboardView(view,restore=false){
-      if(blocked||busy||!['today','progress','achievements','history'].includes(view))return;
+      if(blocked||busy||!['today','timeline','progress','achievements','history'].includes(view))return;
       dashboardPlaces.set(dashboardView,window.scrollY||0);const visit=++dashboardVisit;
       remember();dashboardView=view;leisureOpen=false;
       if(view==='history')historyOpen=true;
@@ -1202,6 +1204,21 @@
       for(const key of [...dashboardTabs.map(([key])=>key),'history']){
         const pane=make('section',null,'ledger-view');pane.id='ledger-view-'+key;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby','ledger-nav-'+(key==='history'?'progress':key));pane.hidden=dashboardView!==key;panes[key]=pane;app.append(pane);
       }
+      window.LedgerDayTimeline?.unmount();
+      if(dashboardView==='timeline'){
+        window.LedgerDayTimeline.mount(panes.timeline,{
+          date:()=>timelineDay,
+          select:date=>{timelineDay=date;},
+          habits:()=>HABITS.map(key=>({key,name:label(key),emoji:habitEmoji(key)})),
+          read:date=>drafts.dayTimelines?.[date],
+          save:async(date,plan)=>{
+            await pending.get(DRAFTKEY);
+            if(blocked||busy||failed.has(DRAFTKEY)||conflicts.has(DRAFTKEY))return false;
+            const dayTimelines={...drafts.dayTimelines,[date]:plan};
+            return write(DRAFTKEY,JSON.stringify({...drafts,dayTimelines}));
+          }
+        });
+      }
       if(lastView!==dashboardView){panes[dashboardView].classList.add('ledger-entering');lastView=dashboardView;}
       const move=(selector,pane)=>{const node=app.querySelector(selector);if(node)pane.append(node);return node;};
       const intro=make('div',null,'ledger-day-heading ledger-opening');
@@ -1303,7 +1320,7 @@
       if(reflection)reflection.after(dayPhotoControl());else saveRow.append(dayPhotoControl());
       const running=button('Screen-time timer running · Open',openLeisure);running.id='ledger-running-timer';running.hidden=!drafts.leisureTimer;running.classList.add('ledger-running-timer');dock.append(running);
       const nav=make('nav',null,'ledger-nav');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Life Ledger sections');nav.style.setProperty('--atlas-page-count',String(dashboardTabs.length));
-      const icons={today:'<path d="M4 5h16v15H4zM8 3v4m8-4v4M8 13l3 3 5-6"/>',achievements:'<path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v6m-4 1h8"/>',progress:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>'};
+      const icons={timeline:'<path d="M6 3v18M6 6h5m-5 6h8m-8 6h5m4-12h4m-2 6h4m-6 6h4"/>',today:'<path d="M4 5h16v15H4zM8 3v4m8-4v4M8 13l3 3 5-6"/>',achievements:'<path d="M8 3h8v7a4 4 0 0 1-8 0V3ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v6m-4 1h8"/>',progress:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>'};
       const selectedTab=dashboardView==='history'?'progress':dashboardView;
       for(const [key,title]of dashboardTabs){
         const b=button('',()=>setDashboardView(key,true));b.id='ledger-nav-'+key;b.dataset.view=key;b.setAttribute('role','tab');
@@ -1655,7 +1672,7 @@
     window.addEventListener('beforeunload',e=>{remember();if(failed.size||conflicts.size||pending.size||busy){e.preventDefault();e.returnValue='';}});
     function checkDay(){if(busy||blocked)return;const today=todayISO();if(today!==seenToday){const follow=state.logDate===seenToday;remember();seenToday=today;if(follow){state.logDate=today;loadDraftFor(today);}render();}}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();else{checkDay();render();checkRelease();}});
-    window.addEventListener('hashchange',()=>{if(location.hash==='#today'){setDashboardView('today');selectDate(todayISO());}});
+    window.addEventListener('hashchange',()=>{if(location.hash==='#today'){setDashboardView('today');selectDate(todayISO());}else if(location.hash==='#timeline')setDashboardView('timeline');});
     window.addEventListener('pageshow',()=>{checkDay();render();checkRelease();});setInterval(checkDay,60000);
     setInterval(()=>{checkDay();paintLeisureClock();},1000);
     function installYearCalendar(){
