@@ -500,3 +500,34 @@ test('timed and goal-plan sets use their own completion targets',async()=>{
  assert.equal(h.run(`ForgeScore.split(dayBy('PUSH'),{'PUSH-0-1':{min:7.5}},true).value`),12.5);
  assert.equal(h.run(`(()=>{const p=window.ForgeGoalModel.fresh();p.done['0-d1-0-0']={w:'12:00',distance:'2.5',unit:'km'};return ForgeScore.goal('run',p,0,'d1',true).value})()`),50);
 });
+
+test('live exercise points track available minutes, logged sets, skips and corrections',async()=>{
+ const h=await boot();
+ const score=h.run(`(lift={},cardio={},check={},final=false)=>ForgeScore.split(dayBy('PUSH'),{
+   'PUSH-0-0':lift,'PUSH-0-1':cardio,'PUSH-0-2':check
+ },final)`);
+ // Two sets, a timed exercise and a check are worth 25 points each.
+ for(const [min,earned,left] of [[0,0,25],[3,5,20],[12,20,5],[15,25,0],[18,25,0],[6,10,15]]) {
+   const s=score({}, {min});
+   assert.equal(s.value,earned);assert.equal(s.remaining,100-earned);assert.equal(s.rows[1].remaining,left);
+ }
+ for(const closed of [{done:true},{skipped:true}]){
+   const s=score({}, {min:6,...closed});
+   assert.equal(s.value,10);assert.equal(s.remaining,75);assert.equal(s.rows[1].remaining,0);
+ }
+ assert.equal(score({}, {min:6}, {}, true).remaining,0);
+ const target=h.run("Number.parseInt(dayBy('PUSH').sections[0].items[0].reps)");
+ const lift={sets:[{w:60,r:target},{w:60,r:''}]};
+ assert.equal(score(lift).rows[0].remaining,25,'filling only the weight reserves the next set');
+ assert.equal(score({...lift,skipped:true}).rows[0].remaining,0);
+ lift.sets[1].r=1;
+ const short=score(lift);assert.equal(short.rows[0].remaining,0);assert(short.value<50);
+ lift.sets[1].r=target;
+ assert.equal(score(lift).value,50);
+ assert.equal(score(lift,{}, {done:true}).remaining,25);
+ const warmup=h.run(`minutes=>ForgeScore.evaluate([
+   {name:'Warm-up',tracksMinutes:true,target:15,actual:[minutes]},
+   {name:'Row',target:10,actual:[6,...Array(32).fill(null)]}
+ ])`);
+ assert.equal(warmup(3).forfeited,1.2);assert.equal(warmup(4).forfeited,1.2);
+});

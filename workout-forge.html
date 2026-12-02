@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"ae227c25ef9d"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"1f58d95c6356"}</script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -103,7 +103,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 </head>
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=ef414632a26a">
-<script src="shared/forge-score.js?v=a3a7d7a0ccc0"></script>
+<script src="shared/forge-score.js?v=c24f3b899c1c"></script>
 <script src="shared/forge-progression.js?v=d7fdead885d9"></script>
 <div class="wrap" id="app"></div>
 <script>
@@ -735,7 +735,7 @@ function dayCard(d,standalone){
     d.sections.forEach(function(sec){
       h+='<div class="eyebrow" style="color:'+d.accent+';font-size:12px;margin:14px 2px 6px">'+esc(sec.name)+'</div>';
       var items=orderedSectionItems(d,sec);
-      items.forEach(function(it,idx){ h+=itemRow(it,d.accent,d.glow,d.key,idx,items.length,ForgeScore.exerciseWorth(score,planned.indexOf(it))); });
+      items.forEach(function(it,idx){ h+=itemRow(it,d.accent,d.glow,d.key,idx,items.length,ForgeScore.exerciseWorth(score,planned.indexOf(it),d.key)); });
     });
     var earlier=earlierDraftItems(d);
     if(earlier.length) h+='<details class="forge-earlier-draft"><summary>Earlier workout entries ('+earlier.length+')</summary>'+earlier.map(it=>itemRow(it,d.accent,d.glow,d.key,0,1)).join('')+'</details>';
@@ -1200,7 +1200,7 @@ function liveView(){
   h+='<section class="panel forge-live-record" aria-label="Current exercise" style="padding:17px;border-color:'+d.accent+'55"><header class="forge-live-face">';
   h+='<div class="eyebrow" style="font-size:11px;color:'+d.accent+';margin-bottom:5px">'+esc(secName)+'</div>';
   h+='<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span class="cinzel" style="font-size:17px;color:#eef0fb;font-weight:600;line-height:1.25">'+esc(nm)+'</span>'+(it.track==="load"?'<span class="mono" style="font-size:12px;color:'+d.accent+';white-space:nowrap">'+it.sets+'×'+esc(it.reps)+'</span>':(it.s?'<span class="mono" style="font-size:12px;color:'+d.accent+';white-space:nowrap">'+esc(it.s)+'</span>':''))+'</div>';
-  h+='<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">'+ForgeScore.exerciseWorth(ForgeScore.split(d,state.draft),allItems(d).indexOf(it))+chips(it.f)+'</div>';
+  h+='<div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap">'+ForgeScore.exerciseWorth(ForgeScore.split(d,state.draft),allItems(d).indexOf(it),d.key)+chips(it.f)+'</div>';
   if(it.track==="load") h+='<div class="mono" style="font-size:12.5px;color:#7c84a8;margin-top:7px">rest '+esc(it.rest)+' · '+esc(it.rpe)+'</div>';
   if(it.c && (it.recordId||!effIdx(it))) h+='<div style="font-size:13px;color:#8089a8;margin-top:6px;font-style:italic">'+esc(it.c)+'</div>';
   h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px"><span class="eyebrow" style="font-size:11px">Exercise '+(i+1)+' of '+n+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+doneN+'/'+n+' done</span></div>';
@@ -1629,7 +1629,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=9d38106e46d6"></script>
+<script src="shared/forge-goals.js?v=856bc20f9dc1"></script>
 </body>
 </html>
 

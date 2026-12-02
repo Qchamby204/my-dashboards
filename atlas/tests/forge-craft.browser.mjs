@@ -45,7 +45,18 @@ try{
    if(key==='PUSH'){
      const worth=live.locator('.ff-rx .fs-exercise-worth');
      assert.equal(await worth.innerText(),'2.9 pts possible');
-     await live.locator('[data-act="forgemin"]').fill('15');
+     const minutes=live.locator('[data-act="forgemin"]');
+     const workoutLeft=live.locator('.fs-balance');
+     await minutes.fill('5');
+     assert.equal(await worth.innerText(),'2 pts possible');
+     assert.equal(await workoutLeft.innerText(),'99 pts left');
+     await live.locator('[data-act="cmin"][data-delta="5"]').click();
+     assert.equal(await worth.innerText(),'1 pt possible');
+     await minutes.fill('5');
+     assert.equal(await worth.innerText(),'2 pts possible','correcting minutes restores the balance');
+     await minutes.fill('15');
+     assert.equal(await worth.innerText(),'0 pts possible');
+     assert.equal(await workoutLeft.innerText(),'97.1 pts left');
      await live.locator('.fs-award').waitFor();
      assert(await live.locator('.fs-meter').evaluate(m=>{
        const remaining=m.querySelector('.fs-balance').getBoundingClientRect();
@@ -55,7 +66,12 @@ try{
      }),'the points pickup has its own space below the workout balance');
      await live.locator('[data-ff="go"][data-i="6"]').click();
      assert.equal(await worth.innerText(),'11.8 pts possible');
+     await live.locator('[data-ff-field="w"]').fill('60');
+     await live.locator('[data-ff-field="r"]').fill('3');
+     await live.locator('[data-ff="log"]').click();
+     assert.equal(await worth.innerText(),'8.8 pts possible','a short set leaves three sets available');
      await live.locator('[data-ff="go"][data-i="0"]').click();
+     assert.equal(await worth.innerText(),'0 pts possible');
    }
    const advertised=await exerciseNav.locator('.ff-upnext b').textContent();
    await exerciseNav.getByRole('button',{name:'Skip for now'}).click();
@@ -79,10 +95,17 @@ try{
  assert.equal(await register.locator('.is-logged').count(),0);
  await desk.locator('.fg-current-session [data-goal-action="next-set"]').click();
  const form=desk.locator('.fg-editor');
+ const benchBadge=desk.locator('.fg-exercise').filter({has:form}).locator('.fs-exercise-worth');
+ const benchIndex=await benchBadge.getAttribute('data-exercise-index');
+ const initialBalance=parseFloat(await benchBadge.innerText());
+ const savedBadge=desk.locator('.fg-exercise .fs-exercise-worth[data-exercise-index="'+benchIndex+'"]');
  await form.locator('[name="w"]').fill('135');await form.locator('[name="r"]').fill('5');
  await form.locator('[type="submit"]').click();await desk.waitForFunction(()=>document.querySelectorAll('.fg-register .is-logged').length===1);
  assert.match(await register.innerText(),/1 \/ \d+ logged/);
+ const savedBalance=parseFloat(await savedBadge.innerText());
+ assert(savedBalance<initialBalance,'saving a goal set reduces that exercise’s available points');
  await desk.reload();await ready(desk);assert.equal(await register.locator('.is-logged').count(),1);
+ assert.equal(parseFloat(await savedBadge.innerText()),savedBalance,'the saved exercise balance survives reload');
  await desk.screenshot({path:path.join(out,'bench-saved-set-desktop.png')});await desktop.close();
  // Saved regular records and their progress must retain a visible fill.
  const ctx=await browser.newContext({viewport:{width:393,height:852}}),p=await ctx.newPage();await p.goto(origin+'/workout-forge.html');await ready(p);

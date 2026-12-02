@@ -10,44 +10,54 @@
   function evaluate(plan, final = false) {
     let units = 0, earned = 0, available = 0;
     const rows = plan.map(item => {
-      let credit = 0, short = 0, missed = 0, skipped = 0, invalid = 0;
+      let credit = 0, openUnits = 0, short = 0, missed = 0, skipped = 0, invalid = 0;
+      const canEarn = !final && !item.skipped && !item.done;
       const shortSets=[];
       for (const [index,actual] of item.actual.entries()) {
         units++;
         if (actual == null) {
           if (item.skipped) skipped++;
-          else { missed++; if (!final) available++; }
+          else { missed++; if (canEarn) openUnits++; }
         } else {
           const fraction = Math.min(1, Math.max(0, Number(actual) || 0) / item.target);
           credit += fraction;
+          if (canEarn && item.tracksMinutes) openUnits += 1 - fraction;
           if (fraction === 0) invalid++;
           else if (fraction < 1) {short++; shortSets.push('Set '+(index+1)+' · '+round(actual)+'/'+item.target+(item.unit?' '+item.unit:''));}
         }
       }
       earned += credit;
-      return {name:item.name, count:item.actual.length, credit, short, missed, skipped, invalid, shortSets};
+      available += openUnits;
+      return {name:item.name, openUnits, count:item.actual.length, credit, short, missed, skipped, invalid, shortSets};
     });
     const points = value => units ? round(100 * value / units) : 0;
     // Rounding alone can never close the ring.
     const value = earned < units ? Math.min(99.9, points(earned)) : points(earned);
-    return {version:1,value,remaining:points(available),rows:rows.map(row => ({...row,lost:points(row.count-row.credit)}))};
+    const scoredRows = rows.map(({openUnits,...row}) => {
+      if (!final) row.remaining = points(openUnits);
+      return {...row,lost:points(row.count-row.credit)};
+    });
+    const score = {version:1,value,remaining:points(available),rows:scoredRows};
+    // Compute losses before display rounding so adding minutes cannot create a penalty.
+    if (!final) score.forfeited = points(Math.max(0, units - earned - available));
+    return score;
   }
   function reps(set, name) {
-    if (!set || [set.w,set.r].every(v => v == null || v === '')) return null;
+    if (set?.r == null || set.r === '') return null;
     if ((!body(name) && !(Number(set.w)>0)) || !Number.isInteger(Number(set.r))) return 0;
     return Number(set.r);
   }
   function split(day, draft, final = false) {
     const plan = allItems(day).map(it => {
       const name = effName(it), entry = draft[effId(it)] || {};
-      const common = {name,skipped:entry.skipped === true};
+      const common = {name,done:entry.done === true,skipped:entry.skipped === true};
       if (it.track === 'load') return {...common,unit:'reps',target:firstRep(it.reps),actual:Array.from({length:it.sets}, (_,i) => reps(entry.sets?.[i], name))};
-      if (it.track === 'cardio') return {...common,unit:'min',target:it.defMin || 1,actual:[Number(entry.min)>0 ? Number(entry.min) : entry.done ? 0 : null]};
+      if (it.track === 'cardio') return {...common,tracksMinutes:true,unit:'min',target:it.defMin || 1,actual:[Number(entry.min)>0 ? Number(entry.min) : entry.done ? 0 : null]};
       return {...common,target:1,actual:[entry.done ? 1 : null]};
     });
     return evaluate(plan,final);
   }
-  function goal(id,p,week=p.week,day=p.day,final=false) {
+  function goal(id,p,week=p.week,day=p.day,final=Boolean(p.completed?.[week+'-'+day])) {
     const exercises=window.ForgeGoalPlans[id].build(p.base).weeks[week][day];
     return evaluate(exercises.map((e,i)=>{
       const prefix=week+'-'+day+'-'+i, entries=Array.from({length:e.sets},(_,k)=>p.done[prefix+'-'+k]);
@@ -74,12 +84,14 @@
     const pct = Math.min(100,Math.max(0,Number(value)||0));
     return '<svg aria-hidden="true" class="fs-ring '+cls+'" viewBox="0 0 64 64"><circle class="fs-track" cx="32" cy="32" r="26"/><circle class="fs-arc" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-pct)+'"'+(pct?'':' opacity="0"')+'/></svg>';
   }
-  function exerciseWorth(score, index) {
+  function possibleLabel(row) {
+    const points = row.remaining ?? 0;
+    return points + (points === 1 ? ' pt possible' : ' pts possible');
+  }
+  function exerciseWorth(score, index, id) {
     const row = score.rows[index];
     if (!row) return '';
-    const totalSets = score.rows.reduce((total, exercise) => total + exercise.count, 0);
-    const points = round(100 * row.count / totalSets);
-    return '<span class="fs-exercise-worth">' + points + (points === 1 ? ' pt possible' : ' pts possible') + '</span>';
+    return '<span class="fs-exercise-worth" data-score-key="'+esc(id)+'" data-exercise-index="'+index+'">'+possibleLabel(row)+'</span>';
   }
   function meter(score,id){
     return '<div class="fs-meter" data-score-key="'+esc(id)+'">'+ring(score.value)+'<div><small>Workout score</small><strong>'+score.value+' <em>/ 100</em></strong></div><div class="fs-tally"><span class="fs-balance">'+score.remaining+' pts left</span></div></div>';
@@ -104,7 +116,13 @@
   }
   // Called only after a verified save. Editing or replaying a set pays only its net change.
   function collect(id,before,after) {
-    const delta=round(after.value-before.value),lost=round(before.value+before.remaining-after.value-after.remaining);
+    for (const badge of document.querySelectorAll('.fs-exercise-worth')) {
+      if (badge.dataset.scoreKey !== id) continue;
+      const row = after.rows[badge.dataset.exerciseIndex];
+      if (row && before.rows[badge.dataset.exerciseIndex]?.remaining !== row.remaining) badge.textContent = possibleLabel(row);
+    }
+    const delta = round(after.value - before.value);
+    const lost = round((after.forfeited ?? 100-after.value) - (before.forfeited ?? 100-before.value));
     if (!delta&&!lost&&before.remaining===after.remaining)return;
     const nodes=[...document.querySelectorAll('.fs-meter')].filter(node=>node.dataset.scoreKey===id&&!node.closest('.fs-floating-pickup'));
     // The goal editor and manual log can sit far below their score ring.
