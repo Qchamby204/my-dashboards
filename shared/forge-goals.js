@@ -121,12 +121,28 @@
     return feature(kind,'Regular workout · '+workout.tag,workout.title,'<p>'+esc(workout.blurb)+'</p>',actions,
       {home:true,readout:progressStrip('Exercises',flags,flags.filter(Boolean).length+' / '+items.length+' marked')});
   }
+  function scoreHistory(){
+    let legacy=0;
+    const records=[];
+    for(const session of state.sessions){
+      if(!session.score){legacy++;continue;}
+      records.push({score:session.score,label:dayBy(session.type)?.tag||session.type,type:dayBy(session.type)?.tag||session.type,date:session.date,time:session.startedAt||session.finishedAt||Date.parse(session.date+'T00:00:00')});
+    }
+    for(const [id,p] of Object.entries(data.plans))for(const [key,stamp] of Object.entries(p.completed)){
+      if(!p.scores?.[key]){legacy++;continue;}
+      const [week,day]=key.split('-'),time=Date.parse(stamp);
+      const date=new Date(time).toLocaleDateString('en-CA');
+      records.push({score:p.scores[key],type:P[id].title,label:P[id].title+' · W'+(Number(week)+1)+' '+(day==='d1'?'A':'B'),date,time});
+    }
+    return ForgeScore.history(records.reverse().sort((a,b)=>b.time-a.time),legacy);
+  }
+  const scoreKey=(id,p)=>id+'-'+p.week+'-'+p.day;
   function home(){
     const question=feature('home','Regular workouts','Your four-day split',
       '<p>Dumbbell strength and treadmill conditioning.</p>',
-      button('Choose a workout','browse-workouts','class="fg-primary"')+button('Optional goal plans','browse-plans'),
+      button('Choose a workout','browse-workouts','class="fg-primary"')+button('Workout scores','scores')+button('Optional goal plans','browse-plans'),
       {home:true,readout:activityStrip()});
-    return `${question}<details class="fg-home fg-optional-plans" ${plansExpanded||blocked||failed?'open':''}><summary>Optional goal plans <small>Bench · Deadlift · Jump · Run</small></summary><header class="fg-section-title"><h2>Eight-week plans</h2>${info('About goal training','<p>Each goal has two sessions per week and its own training log. Choose a plan whenever you want to start or resume it.</p><p>Enter the weight of one dumbbell for strength work. Use the treadmill for running and the floor for jump training.</p>')}</header>${notice()}<div class="fg-grid">${Object.values(P).map(c=>{
+    return `${question}${scoreHistory()}<details class="fg-home fg-optional-plans" ${plansExpanded||blocked||failed?'open':''}><summary>Optional goal plans <small>Bench · Deadlift · Jump · Run</small></summary><header class="fg-section-title"><h2>Eight-week plans</h2>${info('About goal training','<p>Each goal has two sessions per week and its own training log. Choose a plan whenever you want to start or resume it.</p><p>Enter the weight of one dumbbell for strength work. Use the treadmill for running and the floor for jump training.</p>')}</header>${notice()}<div class="fg-grid">${Object.values(P).map(c=>{
       const p=plan(c.id),n=M.next(p),count=Object.keys(p.completed).length;
       const started=Object.keys(p.done).length>0;
       return `<button type="button" class="fg-card fg-${c.color}" data-goal-action="open" data-goal="${c.id}" ${blocked?'disabled':''}><span class="fg-card-top"><span>${esc(c.title)}</span><span class="fg-badge">${c.phase}</span></span><strong class="fg-target">${esc(c.target)} <small>${esc(c.unit)}</small></strong><span class="fg-metric">${esc(M.metric(c.id,p))}</span><span class="fg-progress" role="progressbar" aria-label="${c.title} sessions saved" aria-valuemin="0" aria-valuemax="16" aria-valuenow="${count}"><span style="width:${count/16*100}%"></span></span><span class="fg-card-bottom"><span>${count}/16 sessions</span><span>${n?`Week ${n.week+1} · ${n.day==='d1'?'A':'B'}`:'Block logged'}</span></span><span class="fg-card-cta">${c.id===data.goal?'Continue chosen plan':started?'Continue':'Open plan'} <span aria-hidden="true">↗</span></span></button>`;
@@ -160,6 +176,7 @@
     else if(e.reach)fields=field('Best touch in inches (optional)','w',v.w,'number','min="0.5" max="200"','Leave blank if you did not measure.');
     else if(active==='dunk')fields=field('Weight, reps or note (optional)','w',v.w,'text','maxlength="500" placeholder="e.g. 35 lb × 6 each leg"');
     else fields=field('Weight per dumbbell (lb)','w',v.w,'number','min="0"','Use 0 for the ab wheel or bodyweight.')+field(e.rl||'Reps','r',v.r,'number','min="0.1" required');
+    if(active==='dunk'&&!e.warmup)fields+=field('Reps completed','r',v.r??e.rx.match(/ x (\d+)/)?.[1],'number','min="1" required');
     const set=M.locate(active,k,p.base).set+1,effort=active!=='dunk'?`<details class="fg-effort" ${v.e?'open':''}><summary>Effort (optional)</summary>${field('RPE (1–10)','e',v.e,'number','min="1" max="10"')}</details>`:'';
     return `<form class="fg-editor" data-key="${k}" aria-label="${esc(e.n)}, set ${set}"><div class="fg-editor-heading"><strong>Set ${set} of ${e.sets}</strong><span>${p.done[k]?'Editing saved set':'Unfinished entry'}</span></div><div class="fg-fields">${fields}</div>${active==='run'?`<p class="fg-run-result" role="status" aria-live="polite">${runResult(v)}</p><small>Use the time and distance for this set. Shorter runs count, including runs under 3 miles.</small>`:''}${effort}<div class="fg-actions"><button type="submit" class="fg-primary">${active==='dunk'&&!e.reach?'Mark done':'Save set'}</button>${p.done[k]?button('Clear set','clear',`data-key="${k}"`):''}${button('Close','close-editor')}</div><small>Entries stay in this browser. Unfinished fields are saved as a draft.</small></form>`;
   }
@@ -169,7 +186,7 @@
       const k=M.key(p.week,p.day,ei,s),v=p.done[k];let label=''+(s+1);
       if(v)label=active==='run'?`${v.w}${v.distance?' · '+v.distance+' '+v.unit:''}`:e.reach?(v.w?v.w+' in':'✓'):active==='dunk'?'✓':`${v.w!==''?v.w+' × ':''}${v.r}${e.rl?' '+e.rl.toLowerCase():''}`;
       return button(esc(label+(k===next?' · '+(p.draft?'Editing':'Next'):'')),'set',`data-key="${k}" ${k===next?'aria-current="step"':''} class="fg-set ${v?'fg-done':''}" aria-label="${esc(e.n)}, set ${s+1}, ${v?esc(label):'not logged'}${k===next?', '+(p.draft?'editing':'next set'):''}" aria-expanded="${p.draft?.key===k}"`);
-    }).join('')}</div>${p.draft&&M.locate(active,p.draft.key,p.base)?.exercise===ei&&p.draft.key.startsWith(`${p.week}-${p.day}-`)?editor(p.draft.key,e):''}<div class="fg-rest-line"><span>Rest · ${esc(e.rest)}</span>${restSeconds(e.rest)?button('Start rest','rest',`data-seconds="${restSeconds(e.rest)}" aria-label="Start rest for ${esc(e.n)}"`):''}</div>${e.note?`<details class="fg-ex-guidance"><summary>Exercise guidance</summary><p class="fg-ex-note">${esc(e.note)}</p></details>`:''}</section>`).join('');
+    }).join('')}</div>${p.draft&&M.locate(active,p.draft.key,p.base)?.exercise===ei&&p.draft.key.startsWith(`${p.week}-${p.day}-`)?editor(p.draft.key,e):''}<div class="fg-rest-line"><span>Rest · ${esc(e.rest)}</span>${restSeconds(e.rest)?button('Start rest','rest',`data-seconds="${restSeconds(e.rest)}" aria-label="Start rest for ${esc(e.n)}"`):''}</div>${button(p.skips?.[p.week+'-'+p.day+'-'+ei]?'Resume exercise':(Object.keys(p.done).some(k=>k.startsWith(p.week+'-'+p.day+'-'+ei+'-'))?'Skip remaining sets':'Skip exercise'),'skip-exercise',`data-exercise="${ei}" class="fs-skip"`)}${e.note?`<details class="fg-ex-guidance"><summary>Exercise guidance</summary><p class="fg-ex-note">${esc(e.note)}</p></details>`:''}</section>`).join('');
   }
   function runResult(v){
     const stats=M.runStats(v);
@@ -188,7 +205,7 @@
   function rememberGoal(){if(active){const p=plan();goalPlaces.set(active,{y:window.scrollY||0,week:p.week,day:p.day});}}
   function currentSet(p,w){
     if(p.draft)return p.draft.key;
-    for(const {e,index:exercise} of M.orderedExercises(w[p.day]))for(let set=0;set<e.sets;set++){const key=M.key(p.week,p.day,exercise,set);if(!p.done[key])return key;}
+    for(const {e,index:exercise} of M.orderedExercises(w[p.day]))for(let set=0;set<e.sets;set++){const key=M.key(p.week,p.day,exercise,set);if(!p.done[key]&&!p.skips?.[p.week+'-'+p.day+'-'+exercise])return key;}
     return null;
   }
   function currentSession(){
@@ -199,7 +216,7 @@
     const summary=`${count.logged} / ${count.total} ${failed?'entered · not saved':'logged'}`;
     const next=where?`<p class="fg-current-next">${p.draft?'Continue':'Next'} · ${esc(where.e.n)} · Set ${where.set+1}${where.week!==p.week||where.day!==p.day?` · Week ${where.week+1} ${where.day==='d1'?'A':'B'}`:''}</p>`:'';
     const action=key?button(p.draft?'Resume unfinished set':'Log next set','next-set',`data-key="${key}" class="fg-primary"`):button(p.completed[`${p.week}-${p.day}`]?'Update saved session':'Finish session','finish','class="fg-primary"');
-    return notice()+feature(active,`${P[active].title} · Week ${p.week+1} · ${p.day==='d1'?'A':'B'}`,day.title,duration+next,action,
+    return notice()+ForgeScore.meter(ForgeScore.goal(active,p),scoreKey(active,p))+feature(active,`${P[active].title} · Week ${p.week+1} · ${p.day==='d1'?'A':'B'}`,day.title,duration+next,action,
       {readout:progressStrip(!failed&&p.completed[`${p.week}-${p.day}`]?'Sets · session saved':'Session sets',flags,summary)});
 
   }
@@ -215,7 +232,7 @@
     if(!host)return;
     if(state.goals&&state.goals!==data){data=M.validate(state.goals);state.goals=data;try{raw=localStorage.getItem(KEY);blocked=false;failed=false;}catch{failed=true;error='Could not read saved goal training.';}}
     // The regular split remains mounted, keeping its own draft and live workout intact.
-    app.querySelector('.fg-starting-point')?.remove();
+    app.querySelector('.fg-starting-point')?.remove();app.querySelector('#forge-score-history')?.remove();
     const workout=routedWorkout();
     app.classList.toggle('forge-split-open',!!workout);
     host.innerHTML=workout?workoutOpening(workout):active?detail():home();
@@ -223,6 +240,7 @@
 
     if(!active){
       const prompt=host.querySelector('.fg-starting-point');if(prompt)app.querySelector('.appbar')?.after(prompt);
+      const scores=host.querySelector('#forge-score-history');if(prompt&&scores)prompt.after(scores);
       const list=host.querySelector('.fg-optional-plans');
       list?.addEventListener('toggle',()=>{if(list.isConnected)plansExpanded=list.open;});
     }
@@ -242,6 +260,9 @@
   function saveSet(form){
     const p=editPlan(),k=form.dataset.key,at=M.locate(active,k,p.base),values=Object.fromEntries(new FormData(form));
     try{M.validateEntry(active,at.e,values);}catch(e){error=e.message;paint();document.querySelector('.fg-error')?.scrollIntoView({block:'nearest'});return;}
+    if(active==='dunk'&&!at.e.warmup&&!(Number.isInteger(Number(values.r))&&Number(values.r)>0)){error='Enter the reps completed.';paint();return;}
+    const before=ForgeScore.goal(active,p);
+    if(p.skips)delete p.skips[k.slice(0,k.lastIndexOf('-'))];
     const replacedTrial=active==='run'&&p.done[k]&&M.fullTrial(at.e,p.done[k])&&p.base===p.done[k].w;
     p.done[k]={...values,at:new Date().toISOString()};p.draft=null;
     status='Set saved.';
@@ -251,7 +272,8 @@
       if(latest&&(M.fullTrial(at.e,values)||replacedTrial)){p.base=latest;p.baseConfirmed=true;}else if(replacedTrial){p.base='28:00';p.baseConfirmed=false;}
       status=M.fullTrial(at.e,values)?'Run saved. Paces updated from your latest completed 5K.':'Run saved with your actual distance, mile pace and speed.';
     }
-    const saved=persist();paint();if(saved)window.AtlasExperience?.complete(document.querySelector(`[data-goal-action="set"][data-key="${k}"]`));document.querySelector(`[data-goal-action="set"][data-key="${k}"]`)?.focus({preventScroll:true});
+    if(p.scores?.[p.week+'-'+p.day])p.scores[p.week+'-'+p.day]=ForgeScore.goal(active,p,p.week,p.day,true);
+    const saved=persist();paint();if(saved)ForgeScore.collect(scoreKey(active,p),before,ForgeScore.goal(active,p));if(saved)window.AtlasExperience?.complete(document.querySelector(`[data-goal-action="set"][data-key="${k}"]`));document.querySelector(`[data-goal-action="set"][data-key="${k}"]`)?.focus({preventScroll:true});
   }
   function backup(){
     const payload=blocked?{app:'forge-goals-recovery',raw}: {app:'forge-goals',version:1,exportedAt:new Date().toISOString(),goals:data};
@@ -264,6 +286,7 @@
   function click(e){
     const el=e.target.closest('[data-goal-action]');if(!el)return;
     const a=el.dataset.goalAction;
+    if(a==='scores'){const shelf=document.getElementById('forge-score-history');shelf?.focus({preventScroll:true});shelf?.scrollIntoView({block:'start'});return;}
     if(a==='browse-workouts'){
       const first=document.querySelector('.forge-day-card');
       first?.scrollIntoView({block:'start'});first?.querySelector('.forge-day-heading')?.focus({preventScroll:true});return;
@@ -288,6 +311,17 @@
     }
 
     const p=editPlan();status='';error='';
+    const before=ForgeScore.goal(active,p);
+    const sessionKey=p.week+'-'+p.day;
+    if(a==='skip-exercise'){
+      const key=sessionKey+'-'+el.dataset.exercise;
+      p.skips=p.skips||{};
+      if(p.skips[key])delete p.skips[key];
+      else {p.skips[key]=true;if(p.draft?.key.startsWith(key+'-'))p.draft=null;}
+    }
+    if(a==='skip-exercise'&&p.completed[sessionKey]&&!Object.keys(p.skips).some(k=>k.startsWith(sessionKey+'-'))&&!M.counts(active,p,p.week,p.day).logged){
+      delete p.completed[sessionKey];if(p.scores)delete p.scores[sessionKey];
+    }
     if(a==='week')p.week=Number(el.dataset.week);
     if(a==='day')p.day=el.dataset.day;
     if(a==='set'){
@@ -299,16 +333,17 @@
     if(a==='clear'){
       const cleared=M.locate(active,el.dataset.key,p.base),removed=p.done[el.dataset.key];delete p.done[el.dataset.key];p.draft=null;
       if(active==='run'&&removed&&M.fullTrial(cleared.e,removed)){const latest=M.latestTrial(p);if(latest){p.base=latest;p.baseConfirmed=true;}else if(p.base===removed.w){p.base='28:00';p.baseConfirmed=false;}}
-      if(!M.counts(active,p,p.week,p.day).logged)delete p.completed[`${p.week}-${p.day}`];
+      if(!M.counts(active,p,p.week,p.day).logged&&!Object.keys(p.skips||{}).some(k=>k.startsWith(sessionKey+'-'))){delete p.completed[sessionKey];if(p.scores)delete p.scores[sessionKey];}
     }
     if(a==='finish'){
       const c=M.counts(active,p,p.week,p.day);
-      if(!c.logged){error='Log at least one set before finishing this session.';paint();return;}
+      if(!c.logged&&!Object.keys(p.skips||{}).some(k=>k.startsWith(sessionKey+'-'))){error='Log at least one set before finishing this session.';paint();return;}
       if(p.draft){error='Save or close the unfinished set before finishing.';paint();return;}
-      p.completed[`${p.week}-${p.day}`]=p.completed[`${p.week}-${p.day}`]||new Date().toISOString();status='Session saved to your goal training log.';
+      p.completed[`${p.week}-${p.day}`]=p.completed[`${p.week}-${p.day}`]||new Date().toISOString();p.scores=p.scores||{};p.scores[sessionKey]=ForgeScore.goal(active,p,p.week,p.day,true);status='Session saved · '+p.scores[sessionKey].value+'/100.';
     }
     if(a==='next'){const n=M.next(p);if(n){p.week=n.week;p.day=n.day;}else status='All 16 sessions are saved. Review your week 8 test results.';}
-    const saved=persist();paint();if(saved&&a==='finish')window.AtlasExperience?.complete(document.querySelector('[data-goal-action="finish"]'));
+    if(['skip-exercise','clear'].includes(a)&&p.scores?.[sessionKey])p.scores[sessionKey]=ForgeScore.goal(active,p,p.week,p.day,true);
+    const saved=persist();paint();if(saved&&['skip-exercise','clear'].includes(a))ForgeScore.collect(scoreKey(active,p),before,ForgeScore.goal(active,p));if(saved&&a==='finish')window.AtlasExperience?.complete(document.querySelector('[data-goal-action="finish"]'));
     if(a==='set')document.querySelector('.fg-editor input')?.focus({preventScroll:true});
     if(['week','day','next'].includes(a))document.querySelector('.fg-phase')?.scrollIntoView({block:'start'});
   }
