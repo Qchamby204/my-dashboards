@@ -18,7 +18,8 @@
     function validatePart(field,value){
       safeKeys(value);
       if(field==='goals'){if(!window.ForgeGoalModel)throw Error('Goal training could not load. Reload before restoring a backup.');return window.ForgeGoalModel.validate(value);}
-      else if(field==='sessions'){if(!Array.isArray(value))throw Error('Expected a session list.');const ids=value.filter(s=>s?.id!==undefined).map(s=>s.id);if(ids.some(id=>typeof id!=='string'||!id)||new Set(ids).size!==ids.length)throw Error('Saved sessions must have distinct record IDs.');value.forEach(s=>{if(!plain(s)||!validDate(s.date)||typeof s.type!=='string'||!plain(s.items)||s.dur!==undefined&&!finite(s.dur))throw Error('Invalid saved session.');if(s.score!==undefined&&!ForgeScore.valid(s.score))throw Error('Invalid workout score.');Object.values(s.items).forEach(o=>validateItem(o));});}
+      else if(field==='sessions'){if(!Array.isArray(value))throw Error('Expected a session list.');const ids=value.filter(s=>s?.id!==undefined).map(s=>s.id);if(ids.some(id=>typeof id!=='string'||!id)||new Set(ids).size!==ids.length)throw Error('Saved sessions must have distinct record IDs.');value.forEach(s=>{if(!plain(s)||!validDate(s.date)||typeof s.type!=='string'||!plain(s.items)||s.dur!==undefined&&!finite(s.dur))throw Error('Invalid saved session.');if(s.benchmark!==undefined&&(!plain(s.benchmark)||!['id','name','title','detail'].every(k=>typeof s.benchmark[k]==='string'&&s.benchmark[k].length<=500)))throw Error('Invalid workout benchmark.');
+      if(s.score!==undefined&&!ForgeScore.valid(s.score))throw Error('Invalid workout score.');Object.values(s.items).forEach(o=>validateItem(o));});}
       else if(field==='draft'){if(!plain(value))throw Error('Invalid draft.');Object.values(value).forEach(o=>validateItem(o,true));}
       else if(field==='live'){if(value!==null&&(!plain(value)||!dayBy(value.key)||!finite(value.startedAt)||value.startedAt===0||!Number.isInteger(value.exIdx)||value.exIdx<0||value.pausedAt!==undefined&&!finite(value.pausedAt)||value.pausedMs!==undefined&&!finite(value.pausedMs)))throw Error('Invalid active session.');}
       else if(field==='rest'){if(value!==null&&(!plain(value)||!finite(value.endAt)||!finite(value.total)||value.total===0||value.pausedRemaining!==undefined&&!finite(value.pausedRemaining)))throw Error('Invalid rest timer.');}
@@ -45,6 +46,14 @@
         for(const day of PROGRAM){
           if(!app.querySelector('.fs-meter[data-score-key="'+day.key+'"]'))continue;
           ForgeScore.collect(day.key,ForgeScore.split(day,before),ForgeScore.split(day,after));
+          const benchmark=allItems(day).find(it=>it.benchmark);
+          if(!benchmark)continue;
+          const id=effId(benchmark);
+          if(JSON.stringify(before[id])===JSON.stringify(after[id]))continue;
+          for(const preview of app.querySelectorAll('[data-benchmark-day="'+day.key+'"]')){
+            const result=dayBenchmark(day,after);
+            preview.innerHTML=ForgeBenchmark.markup(result,true)+benchmarkChoice(benchmark,result);
+          }
         }
       });
     }
@@ -181,6 +190,8 @@
       if(busy||blocked||pendingLog)return false;const day=dayBy(key);if(!day)return false;let items;try{items=sessionItems(day);}catch(e){showEntryError(e,key);return false;}
       if(!Object.values(items).some(o=>o.skipped||o.sets?.length||o.done||o.note||o.min>0)){toast('Nothing recorded yet. You can end the session without logging it.');return false;}
       const live=state.live?.key===key?state.live:null,sess={id:crypto.randomUUID(),date:live?localDay(live.startedAt):todayISO(),type:key,items,finishedAt:Date.now(),score:ForgeScore.split(day,state.draft,true)};
+      const benchmark=dayBenchmark(day,items,sess.date,true);
+      if(benchmark)sess.benchmark=benchmark;
       if(live){sess.startedAt=live.startedAt;sess.elapsedSeconds=Math.floor(elapsedMs(live)/1000);sess.dur=Math.round(sess.elapsedSeconds/60);}else if(durMin!==undefined)sess.dur=durMin;
       const prior=priorBestMap();for(const [id,o]of Object.entries(items)){const best=setsTopE1RM(o.sets||[]);if(best>0&&(prior[id]||0)>0&&best>prior[id]+.01)o.pr=true;}
       const draft={};itemsToLog(day).forEach(it=>{const id=effId(it);if(state.draft[id])draft[id]=clone(state.draft[id]);});const job={session:sess,draft,live:live?{key:live.key,startedAt:live.startedAt}:null};
@@ -243,10 +254,10 @@
       }else show();
     }
     function savedSummary(session){const panel=make('section',null,'panel forge-summary');panel.id='forge-session-summary';panel.setAttribute('aria-label','Saved session');const items=Object.values(session.items),sets=items.reduce((n,o)=>n+(o.sets?.length||0),0),minutes=items.reduce((n,o)=>n+(Number(o.min)||0),0),prs=items.filter(o=>o.pr).length;
-      const heading=make('h2','Session saved'),status=make('p',(dayBy(session.type)?.tag||session.type)+' · '+fmtDate(session.date));status.setAttribute('role','status');panel.append(heading,status);if(session.score){const result=make('div');result.innerHTML=ForgeScore.meter(session.score,'saved')+ForgeScore.receipt(session.score);panel.append(result);}
+      const heading=make('h2','Session saved'),status=make('p',(dayBy(session.type)?.tag||session.type)+' · '+fmtDate(session.date));status.setAttribute('role','status');panel.append(heading,status);if(session.score){const result=make('div');result.innerHTML=ForgeScore.meter(session.score,'saved')+ForgeBenchmark.markup(session.benchmark,true)+ForgeScore.receipt(session.score);panel.append(result);}
       const counts=[items.length+' exercise entr'+(items.length===1?'y':'ies'),sets+' recorded set'+(sets===1?'':'s')];if(minutes)counts.push(minutes+' recorded cardio min');if(session.elapsedSeconds!==undefined)counts.push(clk(session.elapsedSeconds)+' elapsed');else if(session.dur!==undefined)counts.push(session.dur+' min elapsed');if(prs)counts.push(prs+' new record'+(prs===1?'':'s'));panel.append(make('p',counts.join(' · '),'forge-summary-counts'));
       const ordered=orderedSessions().map(x=>x.session),position=ordered.indexOf(session),earlier=ordered.slice(0,Math.max(0,position)).reverse();
-      for(const [id,item]of Object.entries(session.items)){const prior=earlier.find(s=>s.items?.[id]?.sets?.length)?.items[id],a=item.sets,b=prior?.sets;
+      for(const [id,item]of Object.entries(session.items)){if(id===session.benchmark?.id)continue;const prior=earlier.find(s=>s.items?.[id]?.sets?.length)?.items[id],a=item.sets,b=prior?.sets;
         if(!a?.length||!b||a.length!==b.length||!a.every((set,i)=>Number(set.w)>0&&Number(set.w)===Number(b[i].w)&&Number(set.r)>0&&Number(b[i].r)>0))continue;
         const delta=a.reduce((n,set,i)=>n+Number(set.r)-Number(b[i].r),0);
         if(delta>0){const gain=make('article',null,'forge-saved-gain');gain.append(make('strong',item.name||nameForEid(id)),make('p',delta+' more rep'+(delta===1?'':'s')+' at the same '+(new Set(a.map(s=>Number(s.w))).size===1?a[0].w+' lb':'set weights')+' across '+a.length+' sets.'));panel.append(gain);}
@@ -311,7 +322,7 @@
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
     window.ForgeSession=Object.freeze({confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
-    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=d7a42308f4d6',base).href;document.head.append(focus);}
+    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=79a53159fe67',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

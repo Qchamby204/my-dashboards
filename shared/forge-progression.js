@@ -7,6 +7,11 @@
   function defaultStep(name){return /dumbbell|\bdb\b/i.test(name)?2.5:5;}
   function setting(value,name){const n=number(value);return [1,2.5,5,10].includes(n)?n:defaultStep(name);}
   function dateDay(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return NaN;const n=Date.parse(v+'T12:00:00Z');return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===v?n/86400000:NaN;}
+  const rack = [5,10,15,20,25,30,35,40,45,50,55,60,80];
+  const onRack = load => rack.includes(Number(load));
+  function nextDumbbell(load,direction){
+    return direction>0 ? rack.find(w=>w>load) ?? 80 : rack.filter(w=>w<load).pop() ?? 0;
+  }
   function suggest({item,id,name,sessions=[],today,step}){
     const rr=range(item.reps),count=item.sets,inc=setting(step,name);
     const result=(kind,title,reason,load=null)=>({kind,title,reason,load,reps:rr?.lo,sets:count,step:inc});
@@ -31,19 +36,26 @@
       return {load:sets[0].w,top:sets.every(s=>s.r>=rr.hi),below:sets.some(s=>s.r<rr.lo),feedback:record.entry.feedback};
     }
     const a=comparable(last),previous=records[1],b=comparable(previous);
+    const homeRack=item.home && !item.recordId;
+    if(a && homeRack && !onRack(a.load))return result('review','Choose a weight on your rack','Start a new comparison with one of your available dumbbells.');
     if(!a)return result('review','Keep logging comparable sets','Use all prescribed working sets at one load. Partial or mixed-load entries do not produce a weight target.');
     const pair=b&&previous.date!==last.date&&dateDay(last.date)-dateDay(previous.date)<=21&&a.load===b.load;
     if(pair&&a.below&&b.below&&a.feedback==='missed'&&b.feedback==='missed'){
-      const reduced=Math.floor((a.load*.95+1e-8)/inc)*inc;
+      const reduced=homeRack ? nextDumbbell(a.load,-1) : Math.floor((a.load*.95+1e-8)/inc)*inc;
       if(reduced>0&&reduced>=a.load*.9&&reduced<a.load)return result('reduce','Try a lighter load','Two separate sessions missed the minimum reps at this load. This suggests a 5–10% reduction for this lift, not a whole-program deload.',+reduced.toFixed(2));
       return result('review','Review the load','Two sessions missed the minimum reps. Your equipment increment is too large for a small reduction.');
     }
     if(a.feedback==='hard'||a.feedback==='missed'||a.below)return result('hold','Hold the load','Repeat the load and work toward clean prescribed reps before increasing.',a.load);
     if(pair&&a.top&&b.top&&a.feedback==='smooth'&&b.feedback==='smooth'){
+      if(homeRack){
+        const next=nextDumbbell(a.load,1);
+        if(next===a.load || next/a.load>1.100001)return result('hold','Keep the same dumbbells',next===a.load?'You reached the heaviest pair on your rack.':'The next pair on your rack is '+next+' lb. Keep the current load or choose another variation.',a.load);
+        return result('increase','Ready for a small increase','You reached the top of the range twice. The next pair on your rack is '+next+' lb.',next);
+      }
       if(inc/a.load>.1)return result('hold','Build reps at this load','Your selected increment exceeds 10%. Use a smaller available increment before adding weight.',a.load);
       return result('increase','Ready for a small increase','All sets reached the top of the range with clean reps and reserve on two separate sessions at this load.',+(a.load+inc).toFixed(2));
     }
     return result('hold','Build reps at this load',a.feedback==='smooth'?'Repeat the top of the range with clean reps and reserve on a second session before increasing.':'Past effort is unknown. Record how this session felt before Forge suggests an increase.',a.load);
   }
-  root.ForgeProgression={suggest,range,setting,defaultStep,feedbacks};
+  root.ForgeProgression={suggest,range,setting,defaultStep,feedbacks,nextDumbbell,onRack};
 })(typeof window==='undefined'?globalThis:window);

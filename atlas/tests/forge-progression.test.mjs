@@ -19,3 +19,11 @@ test('exercise variants and changed prescriptions remain isolated',()=>{assert.e
 test('large steps and unrecorded sessions cannot authorize increases',()=>{assert.equal(suggest([session('2026-10-05'),session('2026-10-10')],{step:10}).kind,'hold');const missing=session('2026-10-10');delete missing.items[id].feedback;assert.equal(suggest([session('2026-10-05'),missing]).kind,'hold');});
 test('strict dates, future entries, malformed reps, and ordered history',()=>{assert.equal(suggest([session('2026-10-13'),session('2026-02-30')]).kind,'baseline');assert.equal(suggest([],{item:{...item,reps:'30 sec'}}).kind,'manual');assert.equal(suggest([session('2026-10-10'),session('2026-10-05')]).load,52.5);});
 test('suggestions are read-only',()=>{const ss=[session('2026-10-05'),session('2026-10-10')],before=JSON.stringify(ss);suggest(ss);assert.equal(JSON.stringify(ss),before);});
+test('home progression uses the actual rack and respects the gap above 60 lb',()=>{
+ const home={item:{...item,home:true}};
+ for(const [previous,next] of [[50,55],[55,60],[60,60],[80,80]]){
+   const p=suggest([session('2026-10-05','smooth',10,previous),session('2026-10-10','smooth',10,previous)],home);
+   assert.equal(p.load,next);
+ }
+ assert.equal(M.nextDumbbell(60,1),80);assert.equal(M.nextDumbbell(80,-1),60);
+});
