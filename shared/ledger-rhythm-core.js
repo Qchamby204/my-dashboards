@@ -8,9 +8,12 @@
   const weekStart=date=>addDays(date,-((new Date(date+'T12:00:00Z').getUTCDay()+6)%7));
   const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-  const defaults={'Read':[4,2],'Run / Work Out':[3,1],'Communication Drill':[3,1],'YouTube Strategy':[5,2],'Screen Discipline':[7,7],'Supplements':[7,7],'Sleep':[7,7],'Chambers Wealth':[5,3],'Prep For Next Day':[5,2],'Household Chore':[5,2],'Money Check-In':[5,2],'Board Work':[1,1],'Walk Hud':[5,3]};
+  const defaults={'Read':[4,2],'Run / Work Out':[3,1],'Communication Drill':[3,1],'YouTube Strategy':[5,2],'Screen Discipline':[7,7],'Supplements':[7,7],'Sleep':[7,7],'Meditation':[7,2],'Chambers Wealth':[5,3],'Prep For Next Day':[5,2],'Household Chore':[5,2],'Money Check-In':[5,2],'Board Work':[1,1],'Walk Hud':[5,3]};
   function goal(h,cfg,prefs){const pair=defaults[h]||[3,1];return {type:'practice',normal:pair[0],reduced:pair[1],mode:'sessions',target:cfg.chunk||1,baseline:0,due:'',...(h==='Sleep'?{minimum:cfg.def||7.5}:{}),...(prefs?.goals?.[h]||{})};}
-  function focus(habits,prefs){return (prefs?.focus||['Run / Work Out','Read',SCREEN]).filter(h=>h!==REMOVED&&habits.includes(h)).slice(0,3);}
+  function focus(habits,prefs){
+    const preferred=(prefs?.focus||['Run / Work Out','Read',SCREEN]).map(h=>h==='Sleep'&&habits.includes('Meditation')?'Meditation':h);
+    return [...new Set(preferred)].filter(h=>h!==REMOVED&&habits.includes(h)).slice(0,3);
+  }
   function value(entry,h,cfg){
     if(entry?.missed?.includes(h))return 0;
     if(h===SCREEN){const l=entry?.leisure;if((l?.screenMinutes??l?.gamingMinutes??0)>=60)return 0;if(l?.screenConfirmed)return 1;}

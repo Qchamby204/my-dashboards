@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","ledger-enhancements.js":"c28c425b9e80"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","ledger-enhancements.js":"bb22219bf9c8"}</script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -36,8 +36,8 @@
 </script>
 <script src="shared/discern-bridge.js?v=b6e2c9007a13"></script>
 <script src="shared/ledger-rewards-core.js?v=9852902164d1"></script>
-<script src="shared/ledger-day-timeline.js?v=f5cb306a5bdf"></script>
-<script src="shared/ledger-rhythm-core.js?v=6a9dcbf12d3c"></script>
+<script src="shared/ledger-day-timeline.js?v=55dd7abecde5"></script>
+<script src="shared/ledger-rhythm-core.js?v=91da6dca9dbd"></script>
 <script src="shared/atlas-theme.js?v=b2d55b971922"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -127,7 +127,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/ledger-hud.js?v=6281e6e017dc" defer></script>
 <script src="shared/core-app-finish.js?v=20ba530a9cac" defer></script>
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/ledger-enhancements.css?v=44b5ac0493f4">
-<link rel="stylesheet" href="shared/ledger-day-timeline.css?v=495ff0a4e2c4">
+<link rel="stylesheet" href="shared/ledger-day-timeline.css?v=e8130dc4b583">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/life-ledger-32.png?v=dfb125a386ef">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/life-ledger-64.png?v=63b2ee04c4c2">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/life-ledger-apple.png?v=7bf40bcafd72">
@@ -159,6 +159,7 @@ var DEFAULT_HCFG = {
   "Communication Drill": {unit:"days",    kind:"count",                  goal:100,  chunk:1,   noun:"drill",           outcome:"100 drills (about 4 a week)", crit:"Ran a rep in the Master Communicator studio: pick a topic, speak on it out loud, and self-score. One drill counts for the day."},
   "Run / Work Out":      {unit:"workouts",kind:"qty",  step:1,  def:1,  goal:90,   chunk:5,   noun:"training week",   outcome:"90 workouts (about 4 a week)", crit:"Counts a completed workout logged in The Forge (any training day)."},
   "Supplements":         {unit:"days",    kind:"count",                  goal:140,  chunk:1,   noun:"day",             outcome:"140 days on the stack (about 6 a week)", crit:"Took the full stack: Creatine, Omega-3, Vitamin B, Vitamin D3 with K2, Magnesium, Zinc, and a probiotic or fiber. One tap confirms the whole stack. Missing a day is fine, the goal has room for it."},
+  "Meditation":          {unit:"minutes", kind:"qty", step:1, def:5, goal:750, chunk:60, noun:"hour of meditation", outcome:"Minutes spent meditating", crit:"Log the minutes you spent meditating."},
   "Sleep":               {unit:"hours",   kind:"qty",  step:0.5,def:7.5,goal:1100, chunk:49,  noun:"rested week",     outcome:"1,100 hours (about 6.5 a night)"},
   "Chambers Wealth":     {unit:"days",    kind:"count",                  goal:90,   chunk:5,   noun:"work week",       outcome:"90 days running the cadence (about 4 a week)", crit:"Cleared the Operations Command Centre task log for the day, and checked your daily, weekly, and monthly cadences. One tap once the log is clear and the tiers are checked."},
   "LinkedIn Strategy":   {unit:"actions", kind:"qty",  step:1,  def:5,  goal:400,  chunk:25,  noun:"LinkedIn action",outcome:"400 actions (about 5 on a working day)", crit:"Your LinkedIn play for the day: comments on other posts, connection requests toward your weekly max, regular posting, and coffee chats booked or held from DMs. Log the actions you took. Wins (qualified prospects, new clients) are tracked under Outcomes."},
@@ -171,13 +172,13 @@ var DEFAULT_HCFG = {
   "Walk Hud":            {unit:"miles",   kind:"qty",  step:0.5,def:1.5,goal:150,  chunk:26.2,noun:"marathon w/ Hudson",outcome:"150 miles, nearly 6 marathons with Hudson"}
 };
 
-var DEFAULT_HABITS = ["Read","YouTube Strategy","Communication Drill","Run / Work Out","Supplements","Sleep",
+var DEFAULT_HABITS = ["Read","YouTube Strategy","Communication Drill","Run / Work Out","Supplements","Meditation",
   "Chambers Wealth","LinkedIn Strategy",
   "Prep For Next Day","Household Chore","Money Check-In","Screen Discipline",
   "Board Work","Walk Hud","August’s Development"];
 
 var DEFAULT_PILLARS = [
-  {key:"HEALTH",     title:"Health",     sub:"Strongest, best-rested year",  color:"#2fd180", glow:"rgba(47,209,128,.55)", deep:"#0f3526", icon:"vit", habits:["Run / Work Out","Supplements","Sleep"]},
+  {key:"HEALTH",     title:"Health",     sub:"Strength, energy and focus",  color:"#2fd180", glow:"rgba(47,209,128,.55)", deep:"#0f3526", icon:"vit", habits:["Run / Work Out","Supplements","Meditation"]},
   {key:"GROWTH",     title:"Growth",     sub:"A demonstrably sharper mind",  color:"#9d7bff", glow:"rgba(157,123,255,.55)",deep:"#241a45", icon:"int", habits:["Read","YouTube Strategy","Communication Drill"]},
   {key:"WEALTH",     title:"Wealth",     sub:"The practice that compounds",  color:"#f0b73e", glow:"rgba(240,183,62,.55)", deep:"#3a2c0c", icon:"for", habits:["Chambers Wealth","LinkedIn Strategy"]},
   {key:"DISCIPLINE", title:"Discipline", sub:"Life & finances on rails",     color:"#4ea3e0", glow:"rgba(78,163,224,.55)", deep:"#0f2a40", icon:"dis", habits:["Prep For Next Day","Household Chore","Money Check-In","Screen Discipline"]},
@@ -206,7 +207,7 @@ function rebuildModel(){
   var hidden=userModel.hidden||{}, moves=userModel.moves||{};
   PILLARS.forEach(function(p){ p.habits=p.habits.filter(function(h){ if(h==="LinkedIn Strategy" || hidden[h]) return false; if(moves[h] && moves[h]!==p.key) return false; return true; }); });
   function pById(pk){ for(var i=0;i<PILLARS.length;i++){ if(PILLARS[i].key===pk) return PILLARS[i]; } return null; }
-  function addTo(pk,h){ if(h==="LinkedIn Strategy") return; var p=pById(pk)||PILLARS[0]; if(p.habits.indexOf(h)<0) p.habits.push(h); }
+  function addTo(pk,h){ if(h==="LinkedIn Strategy" || h==="Sleep") return; var p=pById(pk)||PILLARS[0]; if(p.habits.indexOf(h)<0) p.habits.push(h); }
   Object.keys(moves).forEach(function(h){ if(hidden[h]) return; if(DEFAULT_HCFG[h]) addTo(moves[h],h); });
   (userModel.added||[]).forEach(function(a){ if(!a||!a.key||hidden[a.key]) return; addTo(moves[a.key]||a.pillar||PILLARS[0].key, a.key); });
   HABITS=[]; PILLARS.forEach(function(p){ p.habits.forEach(function(h){ if(HABITS.indexOf(h)<0) HABITS.push(h); }); });
@@ -455,7 +456,7 @@ function pillarCard(p,habit,expected,open){
   return h;
 }
 var HABIT_EMOJI={
- "Run / Work Out":"\ud83c\udfcb\ufe0f","Supplements":"\ud83d\udc8a","Sleep":"\ud83d\ude34",
+ "Run / Work Out":"\ud83c\udfcb\ufe0f","Supplements":"\ud83d\udc8a","Sleep":"\ud83d\ude34","Meditation":"🧘",
  "Read":"\ud83d\udcd6","YouTube Strategy":"\ud83c\udfa5","Communication Drill":"\ud83c\udfa4",
  "Chambers Wealth":"\ud83d\udcbc","LinkedIn Strategy":"\ud83d\udd17",
  "Prep For Next Day":"\ud83c\udf19","Household Chore":"\ud83e\uddf9","Money Check-In":"\ud83d\udcb0","Screen Discipline":"\ud83d\udcf1",

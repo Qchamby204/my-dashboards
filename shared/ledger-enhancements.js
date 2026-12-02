@@ -217,7 +217,7 @@
         days.forEach(d=>{if(d.date&&R.value(d,h,c)>0)dm[d.date]=1;});
         habit[h]={key:h,cfg:c,goal:g,total,doneDays:Object.keys(dm).length,...progress,pctTo99:Math.min(1,progress.level/99),onPace:true,chunksDone:Math.floor(total/c.chunk),goalChunks:Math.round(g/c.chunk),streak:streaksFrom(dm).current};}
       const scoreKeys=allKeys.filter(h=>h!==R.REMOVED),pillarFor=h=>userModel.moves?.[h]||(userModel.added||[]).find(a=>a.key===h)?.pillar||DEFAULT_PILLARS.find(p=>p.habits.includes(h))?.key||PILLARS[0]?.key;
-      const pillars=PILLARS.map(p=>{const earnedHabits=scoreKeys.filter(h=>pillarFor(h)===p.key),progress=R.levelProgress(earnedHabits.reduce((sum,h)=>sum+habit[h].xp,0),earnedHabits.reduce((sum,h)=>sum+R.annualCost(h),0));return {...p,...progress,pctTo99:Math.min(1,progress.level/99),onPace:true,proj:null};});
+      const pillars=PILLARS.map(p=>{const earnedHabits=scoreKeys.filter(h=>pillarFor(h)===p.key),progress=R.levelProgress(earnedHabits.reduce((sum,h)=>sum+habit[h].xp,0),earnedHabits.reduce((sum,h)=>sum+(h==='Sleep'&&HCFG.Meditation?0:R.annualCost(h)),0));return {...p,...progress,pctTo99:Math.min(1,progress.level/99),onPace:true,proj:null};});
       const life={...R.levelProgress(scoreKeys.reduce((sum,h)=>sum+habit[h].xp,0),R.lifeCost),onPace:true,proj:null};
       const sorted=pillars.slice().sort((a,b)=>b.exact-a.exact),balanced=!sorted.length||sorted[0].exact-sorted.at(-1).exact<=6;
       const history=days.map(d=>({day:d.day,done:HABITS.filter(h=>R.value(d,h,HCFG[h])>0).length,life:0}));
@@ -309,7 +309,7 @@
         if(error){if(state.logMode==='cards')goCard(HABITS.indexOf(input.dataset.habit));amountError(input,error);return;}
       }
       if(Object.values(state.draft).some(v=>!finite(v))){toast('Use a valid, non-negative number for each entry.');return;}
-      if((state.draft.Sleep||0)>24||(state.draft['Board Work']||0)>1440){toast('Use at most 24 sleep hours or 1,440 board-work minutes in one day.');return;}
+      for(const h of HABITS){if(state.draft[h]>quantityLimit(h)){toast(label(h)+' · '+amountLimitMessage(h));return;}}
       checkpointLeisureTimer(false);
       if(!HABITS.some(h=>state.draft[h]>0)&&!state.draftMood&&!state.draftNote.trim()&&!hasScreen(state.draftScreen)&&!hasLeisure(state.draftLeisure)&&!force){confirmAction('Save an empty day?','This records the date with no check-ins or note.','Save day',()=>saveDay(true));return;}
       remember();if(pending.has(DRAFTKEY))await pending.get(DRAFTKEY);if(conflicts.size){toast('Another window changed this record. Back up your draft, then review the latest version.');return;}
@@ -329,12 +329,25 @@
       if(meaningful(entry)&&(!before||!meaningful(before)))showSavedMark();
       if(typeof window.dispatchEvent==='function'&&typeof Event==='function')window.dispatchEvent(new Event('atlas:accountability-record'));
     }
-    async function saveHabit(h,amount,missed=false,fromCard=true){
-      if(blocked||busy||!HCFG[h]||!validDate(state.logDate)||state.logDate>todayISO())return;
+    // Update only this habit, preserving unrelated work in a dated draft.
+    function syncHabitDraft(units,missed,leisure,h,entry){
+      units[h]=entry?.units?.[h]||0;
+      if(h==='Screen Discipline'&&leisure){
+        for(const k of ['screenMinutes','screenConfirmed','discernReceipt']){
+          if(entry?.leisure&&k in entry.leisure)leisure[k]=entry.leisure[k];else delete leisure[k];
+        }
+      }
+      const rest=(missed||[]).filter(k=>k!==h);
+      if(entry?.missed?.includes(h))rest.push(h);
+      return rest;
+    }
+    async function saveHabit(h,amount,missed=false,fromCard=true,date=state.logDate){
+      if(blocked||busy||!HCFG[h]||!finite(amount)||amount>quantityLimit(h)||!validDate(date)||date>todayISO())return;
       if(drafts.resetPending&&!await finishProgressReset())return;
-      const date=state.logDate,screen=h==='Screen Discipline';
-      if(screen&&drafts.leisureTimer&&date===todayISO()){openLeisure();toast('End the running session before confirming screen time.');return;}
-      if(screen&&amount>0&&screenMinutes(state.draftLeisure)>=60){leisureMinutesDialog(true);return;}
+      const selected=date===state.logDate,screen=h==='Screen Discipline';
+      const leisure=selected?state.draftLeisure:drafts.days[date]?.leisure||dayEntryFor(date)?.leisure||emptyLeisure();
+      if(screen&&drafts.leisureTimer&&date===todayISO()){if(selected&&fromCard)openLeisure();toast('End the running session before confirming screen time.');return;}
+      if(screen&&amount>0&&screenMinutes(leisure)>=60){if(selected&&fromCard)leisureMinutesDialog(true);else toast('Screen time must be under 60 minutes to check off this habit.');return;}
       remember();busy=true;status();
       try{
         if(pending.has(DRAFTKEY))await pending.get(DRAFTKEY);
@@ -343,19 +356,23 @@
         if(amount>0)entry.units[h]=amount;else delete entry.units[h];
         entry.missed=(entry.missed||[]).filter(k=>k!==h);
         if(missed)entry.missed.push(h);
-        if(screen&&(hasLeisure(state.draftLeisure)||before?.leisure)){
-          entry.leisure={...emptyLeisure(),...before?.leisure,screenMinutes:screenMinutes(state.draftLeisure),screenConfirmed:!!state.draftLeisure.screenConfirmed&&(amount>0||missed&&screenMinutes(state.draftLeisure)>=60)};
-          if(state.draftLeisure.discernReceipt&&entry.leisure.screenConfirmed)entry.leisure.discernReceipt=clone(state.draftLeisure.discernReceipt);else delete entry.leisure.discernReceipt;
+        if(screen&&(hasLeisure(leisure)||before?.leisure)){
+          entry.leisure={...emptyLeisure(),...before?.leisure,screenMinutes:screenMinutes(leisure),screenConfirmed:!!leisure.screenConfirmed&&(amount>0||missed&&screenMinutes(leisure)>=60)};
+          if(leisure.discernReceipt&&entry.leisure.screenConfirmed)entry.leisure.discernReceipt=clone(leisure.discernReceipt);else delete entry.leisure.discernReceipt;
         }
         const days=state.days.filter(d=>d.date!==date).concat(entry).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map((d,i)=>({...d,day:i+1}));
         if(!await write(KEY,JSON.stringify(days))){failed.delete(KEY);toast('Couldn’t save '+label(h)+'. Tap again to retry.');return;}
         state.days=JSON.parse(written.get(KEY));lastUndo={date,habit:h,before:before?clone(before):null,after:JSON.stringify(dayEntryFor(date))};
-        if(screen&&entry.leisure){for(const k of ['screenMinutes','screenConfirmed','discernReceipt']){if(k in entry.leisure)state.draftLeisure[k]=entry.leisure[k];else delete state.draftLeisure[k];}}
-        quantityModes.delete(date+'|'+h);state.draft[h]=amount;state.draftMissed=(state.draftMissed||[]).filter(k=>k!==h);
-        if(missed)state.draftMissed.push(h);
+        quantityModes.delete(date+'|'+h);
+        if(selected){
+          state.draftMissed=syncHabitDraft(state.draft,state.draftMissed,state.draftLeisure,h,entry);
+          if(dirty())drafts.days[date]=currentEntry();else delete drafts.days[date];
+        }else if(drafts.days[date]){
+          const draft=drafts.days[date];
+          draft.missed=syncHabitDraft(draft.units,draft.missed,draft.leisure,h,entry);
+        }
         const after=compute(state.days,state.goals);
         drafts.rhythm={...preferences(),earned:[...new Set([...(preferences().earned||[]),...ACHV.filter(a=>a.test(after)).map(a=>a.name)])]};
-        if(dirty())drafts.days[date]=currentEntry();else delete drafts.days[date];
         await write(DRAFTKEY,JSON.stringify(drafts));
         const nextIndex=fromCard&&state.logMode==='cards'&&(amount>0||missed)?Math.min(HABITS.indexOf(h)+1,HABITS.length-1):state.cardIndex;
         const message=label(h)+(amount>0?(HCFG[h].kind==='count'?' done':' · '+fmt(amount)+' '+HCFG[h].unit):missed?' · didn’t do':' · cleared');
@@ -368,15 +385,25 @@
         const receipt=[...document.querySelectorAll('.ledger-toast')].at(-1);
         if(amount>0&&receipt){const art=make('span',habitEmoji(h),'ledger-check-art');art.dataset.motion=h==='Read'?'page':h==='Walk Hud'?'wag':h==='Run / Work Out'?'rep':'stamp';art.setAttribute('aria-hidden','true');receipt.prepend(art);}
         if(typeof window.dispatchEvent==='function'&&typeof Event==='function')window.dispatchEvent(new Event('atlas:accountability-record'));
+        return true;
       }finally{busy=false;status();}
     }
     const quantityEditors=new WeakMap();
     const quantityModes=new Map();
     const quantityNumber=new Intl.NumberFormat(undefined,{maximumFractionDigits:20});
+    function quantityLimit(h){return h==='Sleep'?24:h==='Board Work'||h==='Meditation'?1440:Infinity;}
+    function amountLimitMessage(h){return h==='Sleep'?'Use at most 24 hours in one day.':'Use at most 1,440 minutes in one day.';}
+    function parseHabitAmount(h,value,base=0){
+      const raw=value.trim(),n=Number(raw),total=base?Number((base+n).toPrecision(15)):n;
+      if(!finite(n)||!finite(total)||!/^([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(raw))return {error:'Enter a non-negative amount.'};
+      if(total>quantityLimit(h))return {error:amountLimitMessage(h)};
+      return {n,total};
+    }
+    function adjustQuantity(value,step){return Math.max(0,Number(((Number(value)||0)+step).toFixed(6)));}
     function amountButton(row,h){
       const input=row.querySelector('[data-act="num"]');if(!input)return;
       const cfg=HCFG[h],date=state.logDate,base=dayEntryFor(date)?.units?.[h]||0;
-      const limit=h==='Sleep'?24:h==='Board Work'?1440:Infinity;
+      const limit=quantityLimit(h);
       const draft=state.draft[h]||0,key=date+'|'+h,prior=quantityModes.get(key);
       let adding=!!base&&prior?.base===base&&prior.adding&&draft>=base;
       function displayAmount(){
@@ -394,12 +421,7 @@
       });
       const mode=base?button('',()=>{if(!adding&&read().total===base){input.focus();input.select?.();}else switchMode();}):null;
       const line=make('span',null,'ledger-quantity-context');
-      function read(){
-        const raw=input.value.trim(),n=Number(raw),total=adding?Number((base+n).toPrecision(15)):n;
-        if(!finite(n)||!finite(total)||!/^([0-9]+([.][0-9]*)?|[.][0-9]+)$/.test(raw))return {error:'Enter a non-negative amount.'};
-        if(h==='Sleep'&&total>24||h==='Board Work'&&total>1440)return {error:h==='Sleep'?'Use at most 24 hours in one day.':'Use at most 1,440 minutes in one day.'};
-        return {n,total};
-      }
+      const read=()=>parseHabitAmount(h,input.value,adding?base:0);
       function switchMode(){
         adding=!adding;quantityModes.set(key,{base,adding});
         if(adding&&state.draft[h]<base){state.draft[h]=base;remember();refreshCheckinState(h);}
@@ -445,8 +467,10 @@
     }
     commit=saveDay;
     undoLast=async function(){if(!lastUndo||blocked||busy)return;const undo=lastUndo,current=dayEntryFor(undo.date);if(JSON.stringify(current)!==undo.after){toast('That day has changed. Open it to edit the latest entry.');return;}remember();const next=state.days.filter(d=>d.date!==undo.date);if(undo.before)next.push(undo.before);next.sort((a,b)=>(a.date||'').localeCompare(b.date||''));busy=true;status();const ok=await write(KEY,JSON.stringify(next));busy=false;if(!ok){failed.delete(KEY);status();toast('Undo could not be saved. Try Undo again.');return;}state.days=JSON.parse(written.get(KEY));lastUndo=null;clearCelebrations();saveFeedback=undo.habit?label(undo.habit)+' check-in undone.':'Last day save undone.';if(state.logDate===undo.date){
-      if(undo.habit){const h=undo.habit;state.draft[h]=undo.before?.units?.[h]||0;state.draftMissed=(state.draftMissed||[]).filter(k=>k!==h);if(undo.before?.missed?.includes(h))state.draftMissed.push(h);if(h==='Screen Discipline'){for(const k of ['screenMinutes','screenConfirmed','discernReceipt']){if(undo.before?.leisure&&k in undo.before.leisure)state.draftLeisure[k]=undo.before.leisure[k];else delete state.draftLeisure[k];}}remember();}
+      if(undo.habit){state.draftMissed=syncHabitDraft(state.draft,state.draftMissed,state.draftLeisure,undo.habit,undo.before);remember();}
       else loadDraftFor(undo.date);
+    }else if(undo.habit&&drafts.days[undo.date]){
+      const draft=drafts.days[undo.date];draft.missed=syncHabitDraft(draft.units,draft.missed,draft.leisure,undo.habit,undo.before);
     }write(DRAFTKEY,JSON.stringify(drafts));render();toast(saveFeedback);};
     // Save the archive and reset intent together before touching the active day key.
     // A reload can finish that intent after an interrupted or failed second write.
@@ -1211,6 +1235,12 @@
           select:date=>{timelineDay=date;},
           habits:()=>HABITS.map(key=>({key,name:label(key),emoji:habitEmoji(key)})),
           read:date=>drafts.dayTimelines?.[date],
+          checkin:(date,key)=>({
+            saved:dayEntryFor(date)?.units?.[key]||0,available:HABITS.includes(key)&&date<=todayISO(),
+            config:HCFG[key],suggested:(date===state.logDate?state.draft:drafts.days[date]?.units)?.[key]
+          }),
+          parseAmount:parseHabitAmount,adjustQuantity,
+          log:(date,key,amount)=>HABITS.includes(key)&&saveHabit(key,amount,false,false,date),
           save:async(date,plan)=>{
             await pending.get(DRAFTKEY);
             if(blocked||busy||failed.has(DRAFTKEY)||conflicts.has(DRAFTKEY))return false;
@@ -1513,8 +1543,7 @@
       const h=el.dataset.habit,c=HCFG[h],card=el.closest('.ledger-habit-card,.row');
       const input=card?.querySelector('[data-act="num"]');
       if(!input||!c||c.kind==='count')return false;
-      const previous=Number(input.value)||0;
-      input.value=String(Math.max(0,Number((previous+(act==='inc'?c.step:-c.step)).toFixed(6))));
+      input.value=String(adjustQuantity(input.value,act==='inc'?c.step:-c.step));
       const error=input.getAttribute('aria-describedby');
       if(error?.startsWith('ledger-amount-error-')){document.getElementById(error)?.remove();input.removeAttribute('aria-describedby');}
       quantityEditors.get(input)?.edit();status();

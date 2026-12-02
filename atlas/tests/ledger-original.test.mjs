@@ -536,7 +536,7 @@ test('interrupted active-history clearing recovers the explicit reset without lo
 test('card XP matches actual check-in increments for count and amount habits',async()=>{
  const h=await boot({realModel:true});
  const cardFor=habit=>h.node('app').querySelectorAll('.ledger-habit-card')[h.run('HABITS.indexOf('+JSON.stringify(habit)+')')];
- for(const [habit,amount]of [['Read',25],['Board Work',30],['Sleep',7.5]]){
+ for(const [habit,amount]of [['Read',25],['Board Work',30],['Meditation',5]]){
   const card=cardFor(habit);
   assert.equal(card.querySelector('[data-act="num"]').value,String(amount));
   assert.match(card.querySelector('.ledger-amount-done').textContent,new RegExp('Log '+amount));
@@ -547,14 +547,14 @@ test('card XP matches actual check-in increments for count and amount habits',as
  h.node('app').emit('click',{target:read.querySelector('[data-act="inc"]')});
  assert.equal(read.querySelector('.ledger-card-xp').textContent,'+140 XP when saved');
  await h.api.saveDay();assert.equal(h.run('compute(state.days,state.goals).habit.Read.xp'),140);
- assert.equal(h.run('state.days[0].units.Sleep||0'),0);
+ assert.equal(h.run('state.days[0].units.Meditation||0'),0);
 });
 
 
 test('amount Done saves only the typed habit, preserves unrelated drafts and advances',async()=>{
  const h=await boot({realModel:true});
  h.run('state.draftNote="Keep pending"');
- for(const [habit,amount]of [['Sleep','7'],['Read','13'],['Board Work','45']]){
+ for(const [habit,amount]of [['Meditation','7'],['Read','13'],['Board Work','45']]){
   h.run('goCard(HABITS.indexOf('+JSON.stringify(habit)+'))');
   const card=h.node('app').querySelectorAll('.ledger-habit-card')[h.run('state.cardIndex')];
   const input=card.querySelector('[data-act="num"]');input.value=amount;
@@ -679,13 +679,13 @@ test('the August habit keeps its emoji and joins the Connection map and saved ac
 });
 
 test('a failed single-habit save does not advance, and retry and Undo preserve unrelated edits',async()=>{
- const h=await boot({realModel:true});h.run('state.draftNote="In progress";state.draft.Sleep=6;goCard(HABITS.indexOf("Read"))');
+ const h=await boot({realModel:true});h.run('state.draftNote="In progress";state.draft.Meditation=6;goCard(HABITS.indexOf("Read"))');
  const confirm=()=>h.node('app').querySelectorAll('.ledger-habit-card')[h.run('HABITS.indexOf("Read")')].querySelector('.ledger-amount-done').click();
  h.localStorage.blockedKey=S;confirm();await h.settle();
  assert.equal(h.run('state.days.length'),0);assert.equal(h.run('state.cardIndex'),h.run('HABITS.indexOf("Read")'));
  h.localStorage.blockedKey=null;confirm();await h.settle();
  assert.deepEqual(JSON.parse(h.storage.get(S))[0].units,{Read:25});assert.equal(JSON.parse(h.storage.get(S))[0].note,undefined);
- await h.run('undoLast()');await h.settle();assert.equal(h.run('state.days.length'),0);assert.equal(h.run('state.draft.Sleep'),6);assert.equal(h.run('state.draftNote'),'In progress');
+ await h.run('undoLast()');await h.settle();assert.equal(h.run('state.days.length'),0);assert.equal(h.run('state.draft.Meditation'),6);assert.equal(h.run('state.draftNote'),'In progress');
 });
 
 test('custom count and quantity habits use their own one-tap list controls',async()=>{
@@ -714,4 +714,15 @@ test('second reading session adds to the saved day and corrections change only t
  done();await h.settle();assert.equal(h.run('state.days[0].units.Read'),30);
  await h.run('undoLast()');assert.equal(h.run('state.days[0].units.Read'),37);
  await h.api.saveDay();assert.equal(h.run('compute(state.days,state.goals).habit.Read.xp'),148);
+});
+
+test('meditation has its own minutes and preserves historical sleep hours and credit',async()=>{
+ const days=[{date:'2026-09-03',units:{Sleep:7.5}}],h=await boot({realModel:true,records:{[S]:JSON.stringify(days)}});
+ assert.equal(h.run('HABITS.includes("Sleep")'),false);
+ assert.equal(h.run('HABITS.includes("Meditation")'),true);
+ assert.equal(h.run('HCFG.Meditation.unit'),'minutes');
+ assert.equal(h.run('compute(state.days,state.goals).habit.Sleep.total'),7.5);
+ assert.equal(h.run('compute(state.days,state.goals).habit.Meditation.total'),0);
+ assert.equal(h.run('compute(state.days,state.goals).life.xp'),100);
+ assert.equal(h.storage.get(S),JSON.stringify(days));
 });
