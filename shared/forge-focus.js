@@ -85,8 +85,8 @@
     h += '<button type="button" class="ff-iconbtn" data-ff="menu" aria-expanded="' + ui.menu + '" aria-controls="ff-menu" aria-label="Workout options">⋯</button></header>';
     h += '<button type="button" class="forge-wake-status ff-wake-notice" data-ff="wake" aria-live="polite" hidden></button>';
     h += '<nav class="ff-track" aria-label="Exercises in this session">' + items.map((x, k) => {
-      const ok = state.draft[effId(x)]?.done;
-      return '<button type="button" data-ff="go" data-i="' + k + '" class="' + (ok ? 'is-done ' : '') + (k === i ? 'is-now' : '') + '" aria-label="' + (k + 1) + '. ' + esc(effName(x)) + (ok ? ', done' : '') + '"' + (k === i ? ' aria-current="step"' : '') + (paused ? ' disabled' : '') + '><i></i></button>';
+      const ok = state.draft[effId(x)]?.done, skipped = state.draft[effId(x)]?.skipped;
+      return '<button type="button" data-ff="go" data-i="' + k + '" class="' + (skipped ? 'is-skipped ' : ok ? 'is-done ' : '') + (k === i ? 'is-now' : '') + '" aria-label="' + (k + 1) + '. ' + esc(effName(x)) + (skipped ? ', skipped' : ok ? ', done' : '') + '"' + (k === i ? ' aria-current="step"' : '') + (paused ? ' disabled' : '') + '><i></i></button>';
     }).join('') + '</nav>';
 
     // Stage: the one exercise in front of you.
@@ -95,13 +95,17 @@
     h += '<h2 class="ff-name">' + esc(effName(it)) + '</h2>';
     const rx = it.track === 'load' ? [it.sets + ' × ' + esc(it.reps), it.rest ? 'rest ' + esc(it.rest) : '', it.rpe ? esc(it.rpe) : ''] : [it.s ? esc(it.s) : (it.sets ? it.sets + ' × ' + esc(it.reps || '') : '')];
     h += '<p class="ff-rx mono">' + rx.filter(Boolean).join(' · ') + '</p>';
+    h += ForgeScore.meter(ForgeScore.split(d,state.draft),d.key);
     h += '<nav class="ff-exercise-nav" aria-label="Exercise navigation">';
     h += '<p class="ff-upnext">' + (last ? 'Last exercise' : 'Up next <b>' + esc(effName(items[i + 1])) + '</b>') + '</p>';
     h += '<button type="button" class="ff-iconbtn" data-ff="prev" aria-label="Previous exercise"' + (i === 0 || paused ? ' disabled' : '') + '>‹</button>';
-    h += '<button type="button" class="ff-iconbtn" data-ff="skip" aria-label="Skip for now"' + (last || paused ? ' disabled' : '') + '>›</button></nav>';
+    h += '<button type="button" class="ff-iconbtn" data-ff="skip" aria-label="Next exercise without logging"' + (last || paused ? ' disabled' : '') + '>›</button></nav>';
 
     if (paused) {
       h += '<div class="ff-paused"><p>Session paused. The clock is stopped.</p><button type="button" class="ff-primary" data-ff="pause">Resume session</button></div>';
+    } else if (dr.skipped) {
+      h += '<p class="ff-rx">Skipped · logged sets keep their points.</p><button type="button" class="ff-primary" data-ff="omit">Resume exercise</button>';
+      if(last)h+=nextButton(s,true);
     } else if (it.track === 'load') {
       h += loadStage(it, d);
     } else if (it.track === 'cardio') {
@@ -111,6 +115,7 @@
       h += nextButton(s, dr.done);
     }
     if (!paused) {
+      if(!dr.skipped && !dr.done)h+='<button type="button" class="ff-link fs-skip" data-ff="omit">'+(dr.sets?.some(logged)?'Skip remaining sets':'Skip exercise')+'</button>';
       const open = ui.note[eid] || !!dr.note;
       h += '<details class="ff-note"' + (open ? ' open' : '') + ' data-ff-note="' + esc(eid) + '"><summary>' + (dr.note ? 'Note added' : 'Add a note') + '</summary><textarea data-act="note" data-id="' + esc(eid) + '" rows="2" placeholder="How did it go?" aria-label="Note for ' + esc(effName(it)) + '">' + esc(dr.note || '') + '</textarea></details>';
     }
@@ -207,6 +212,7 @@
     if (!s || !e || blocked() || s.live.pausedAt) return;
     if (!/^\d+$/.test(e.r) || Number(e.r) < 1 || Number(e.r) > 100) return complain(e.box, 'r', 'Enter the reps you completed.');
     if (e.w !== '' && !/^\d+(?:\.\d+)?$/.test(e.w)) return complain(e.box, 'w', 'Enter the weight as a number, or leave it blank for bodyweight.');
+    if (!ForgeScore.body(effName(s.it)) && !(Number(e.w)>0)) return complain(e.box,'w','Enter the dumbbell weight or tap Skip exercise.');
     const it = s.it, dr = state.draft[e.eid] || {done: false, sets: []};
     dr.sets = Array.isArray(dr.sets) ? dr.sets : [];
     while (dr.sets.length <= e.k) dr.sets.push({w: '', r: ''});
@@ -253,6 +259,12 @@
       case 'go': S().goExercise(Number(el.dataset.i)); break;
       case 'prev': S().goExercise(s.i - 1); break;
       case 'skip': S().goExercise(s.i + 1); break;
+      case 'omit': {
+        const eid=effId(s.it), resume=state.draft[eid]?.skipped;
+        delete ui.edit[eid];
+        if(S().toggleSkip(eid) && !resume){if(S().rest)stopTimer();if(s.i<s.items.length-1)S().goExercise(s.i+1);}
+        break;
+      }
       case 'log': logSet(); break;
       case 'next': goNext(); break;
       case 'step': step(el.dataset.f, Number(el.dataset.d)); break;

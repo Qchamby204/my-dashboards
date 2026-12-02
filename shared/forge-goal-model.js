@@ -59,8 +59,10 @@
         if(!at||!plain(entry)||['w','r','e','distance','unit'].some(f=>entry[f]!==undefined&&typeof entry[f]!=='string')||typeof entry.at!=='string'||isNaN(Date.parse(entry.at)))throw Error('Invalid goal set.');
         validateEntry(id,at.e,entry,catalog);
       }
+      if(p.skips!==undefined&&(!plain(p.skips)||Object.entries(p.skips).some(([key,value])=>value!==true||!locate(id,key+'-0',p.base,catalog))))throw Error('Invalid skipped exercise.');
+      if(p.scores!==undefined&&(!plain(p.scores)||Object.entries(p.scores).some(([key,score])=>!p.completed[key]||!window.ForgeScore.valid(score))))throw Error('Invalid goal workout score.');
       for(const [k,date]of Object.entries(p.completed)){
-        if(!/^[0-7]-d[12]$/.test(k)||typeof date!=='string'||isNaN(Date.parse(date))||!Object.keys(p.done).some(s=>s.startsWith(k+'-')))throw Error('Invalid goal session.');
+        if(!/^[0-7]-d[12]$/.test(k)||typeof date!=='string'||isNaN(Date.parse(date))||![...Object.keys(p.done),...Object.keys(p.skips||{})].some(s=>s.startsWith(k+'-')))throw Error('Invalid goal session.');
       }
       if(p.draft!==null&&(!plain(p.draft)||!locate(id,p.draft.key,p.base,catalog)||!plain(p.draft.values)||Object.values(p.draft.values).some(x=>typeof x!=='string'||x.length>500)))throw Error('Invalid unfinished goal set.');
     }

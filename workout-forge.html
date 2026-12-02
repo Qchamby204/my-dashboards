@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"fb0a3b5c5a89"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"4e5f6815b96a"}</script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -102,6 +102,8 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/accountability.js?v=cc60fd274242" defer></script>
 </head>
 <body>
+<link rel="stylesheet" href="shared/forge-score.css?v=1d5263829cf5">
+<script src="shared/forge-score.js?v=8b7fd2a17df9"></script>
 <script src="shared/forge-progression.js?v=d7fdead885d9"></script>
 <div class="wrap" id="app"></div>
 <script>
@@ -668,6 +670,7 @@ function historyStrip(it, accent){
 function itemRow(it, accent, glow, dayKey, idx, len){
   var eid=effId(it), nm=effName(it), swapped=!it.recordId&&effIdx(it)>0;
   var dr=(state.draft[eid]||{}); var done=!!dr.done;
+  if(dr.skipped) return '<div class="row" style="padding:12px"><strong>'+esc(nm)+'</strong> · Skipped <button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Resume exercise</button></div>';
   var alts=!it.recordId&&it.track==="load"?altsFor(it.n):[];
   var h='<div class="row" style="padding:10px 8px;border-bottom:1px solid rgba(120,130,180,.07);'+(it.ss?'border-left:2px solid '+accent+'66;margin-left:-2px':'')+'">';
   h+='<div style="display:flex;align-items:flex-start;gap:10px">';
@@ -701,6 +704,7 @@ function itemRow(it, accent, glow, dayKey, idx, len){
   }
   if(it.track==="load"){ h+=historyStrip(it,accent); h+=setRows(it,accent,dayKey); h+='<button class="btn tap" data-act="rest" data-sec="'+parseRest(it.rest)+'" style="margin-top:9px;padding:7px 13px;border-radius:9px;font-size:13px;font-weight:600;color:#45c8d8;background:rgba(69,200,216,.1);border:1px solid rgba(69,200,216,.35)">\u23f1 Start rest \u00b7 '+clk(parseRest(it.rest))+'</button>'; h+=noteBlock(it,accent); }
   else if(it.track==="cardio"){ h+=historyStrip(it,accent); h+=cardioRows(it,accent); h+=noteBlock(it,accent); }
+  if(!it.recordId)h+='<button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Skip '+(dr.sets?.some(s=>s.r)?'remaining sets':'exercise')+'</button>';
   h+='</div></div></div>';
   return h;
 }
@@ -722,6 +726,7 @@ function dayCard(d,standalone){
   h+='</'+head+'>';
   if(!open){ h+='<div style="font-size:13px;color:#8089a8;margin-top:10px;line-height:1.4">'+esc(d.blurb)+'</div>'; }
   if(open){
+    h+=ForgeScore.meter(ForgeScore.split(d,state.draft),d.key);
     h+='<div class="fadeUp" style="margin-top:12px">';
     h+='<div style="font-size:12.5px;color:#8089a8;margin-bottom:6px;line-height:1.45"><span style="color:'+d.accent+'">Flow:</span> '+esc(d.order)+'</div>';
     h+='<button class="btn cinzel tap" data-act="live" data-key="'+d.key+'" style="width:100%;margin:8px 0 4px;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">\u25b6 Start workout</button>';
@@ -754,6 +759,7 @@ function workoutHistory(){
       h+='<div class="row forge-log-record" style="display:flex;align-items:center;gap:11px;padding:9px 8px">';
       h+='<span style="width:6px;height:30px;border-radius:9px;background:'+d.accent+';flex-shrink:0"></span>';
       h+='<div style="flex:1;min-width:0"><div style="font-size:13px;color:#dfe3f4;font-weight:500">'+esc(d.tag)+(hadPR?' <span title="PR session" style="font-size:13px">\ud83c\udfc6</span>':'')+'</div><div style="font-size:12.5px;color:#6f7798">'+fmtDate(x.date)+' \u00b7 '+daysAgo(x.date)+(x.dur?' \u00b7 '+x.dur+' min':'')+(lifts?' \u00b7 '+lifts+' lifts':'')+(vol?' \u00b7 '+vol.toLocaleString()+' lbs moved':'')+'</div></div>';
+      if(x.score) h+='<strong class="mono">'+Number(x.score.value)+'/100</strong>';
       h+='<button class="btn tap" data-act="del" data-idx="'+(state.sessions.length-1-idx)+'" aria-label="delete" style="width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(120,130,180,.16);color:#8089a8;font-size:14px">\u00d7</button></div>';
     });
     h+='</div>'; }
@@ -1621,8 +1627,8 @@ render();
 
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
-<script src="shared/forge-goal-model.js?v=3c7becaffc60"></script>
-<script src="shared/forge-goals.js?v=5ccce4e94c28"></script>
+<script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
+<script src="shared/forge-goals.js?v=52fd8cc53ec8"></script>
 </body>
 </html>
 

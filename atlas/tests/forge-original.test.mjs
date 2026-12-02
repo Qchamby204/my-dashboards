@@ -80,6 +80,8 @@ async function boot({records={},blocked=false,width=390,wakeLock,realProgram=fal
   class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
   class BlobURL extends URL{static createObjectURL(blob){const id='blob:'+(++serial);blobs.set(id,blob);return id;}static revokeObjectURL(id){blobs.delete(id);}}
   const context=vm.createContext({document,window,innerWidth:width,innerHeight:844,addEventListener:(...a)=>window.addEventListener(...a),performance:{now:()=>now},requestAnimationFrame:()=>++serial,cancelAnimationFrame(){},navigator:{wakeLock},location:{hash:''},FormData:class{constructor(form){this.values=form.querySelectorAll('input,select,textarea').filter(n=>n.getAttribute('name')).map(n=>[n.getAttribute('name'),n.value]);}*[Symbol.iterator](){yield* this.values;}get(name){return this.values.find(([key])=>key===name)?.[1]??null;}},crypto:{randomUUID:()=> 'fixture-session-'+(++serial)},localStorage,Date:Clock,URL:BlobURL,Blob,console,setTimeout:(fn,delay=0)=>{const id=++serial;timers.set(id,{fn,due:now+delay});return id;},clearTimeout:id=>timers.delete(id),setInterval:()=>++serial,clearInterval(){}});
+  context.queueMicrotask=queueMicrotask;
+  vm.runInContext(readFileSync(new URL('../../shared/forge-score.js',import.meta.url),'utf8'),context);context.ForgeScore=context.window.ForgeScore;
   vm.runInContext(readFileSync(new URL('../../shared/forge-progression.js',import.meta.url),'utf8'),context);context.ForgeProgression=context.window.ForgeProgression;
   let legacyError;try{vm.runInContext(realProgram?actualScript:original,context);for(let i=0;i<30;i++)await Promise.resolve();}catch(e){legacyError=e;}
   if(goals)for(const file of ['forge-goal-plans.js','forge-goal-model.js'])vm.runInContext(readFileSync(new URL('../../shared/'+file,import.meta.url),'utf8'),context);
@@ -471,4 +473,30 @@ test('split tabs open the requested workouts and preserve an unfinished optional
  route('#workout-pull');route('#goal-bench');
  assert.equal(h.document.querySelector('.fg-editor [name="w"]').value,'25');
  assert.equal(h.window.ForgeGoals.snapshot().plans.bench.draft.key,'0-d1-0-0');
+});
+
+test('score bank and history retain set-level shortfalls, skipped work and the full denominator',async()=>{
+ const h=await boot();
+ h.run(`const scoreDay=dayBy('PUSH'), lift=scoreDay.sections[0].items[0]; lift.sets=4; lift.reps='10';`);
+ h.run(`state.draft={'PUSH-0-0':{sets:[10,10,10,6].map(r=>({w:60,r}))},'PUSH-0-1':{skipped:true,sets:[]}}`);
+ const score=h.run(`ForgeScore.split(scoreDay,state.draft,true)`);
+ assert.equal(score.value,60); // 3.6 of six equal shares: four sets, a timed entry and a check.
+ assert.equal(score.rows[0].short,1);assert.equal(score.rows[1].skipped,1);assert.equal(score.rows[2].missed,1);
+ await h.run("logDay('PUSH')");const saved=JSON.parse(h.storage.get(S))[0];
+ assert.equal(saved.score.value,60);assert.equal(saved.items['PUSH-0-1'].skipped,true);
+ const restored=await boot({records:Object.fromEntries(h.storage)});assert.equal(restored.run('state.sessions[0].score.value'),60);
+});
+test('one-rep placeholders, extra reps, editing, bodyweight and skips have bounded scores',async()=>{
+ const h=await boot();const graded=h.run(`(sets,skipped=false)=>ForgeScore.evaluate([{name:'Press',target:10,actual:sets.map(s=>ForgeScore.reps(s,'Dumbbell press')),skipped}],true)`);
+ assert.equal(graded([10,10,10,6].map(r=>({w:80,r}))).value,90);
+ assert.equal(graded([14,10,10,6].map(r=>({w:80,r}))).value,90);
+ assert.equal(graded([{w:0,r:1},{w:'',r:10},null,null],true).value,0);
+ assert.equal(graded([{w:80,r:10},null,null,null],true).value,25);
+ assert.equal(h.run("ForgeScore.reps({w:'',r:8},'Kneeling ab-wheel rollout')"),8);
+ assert.equal(graded([10,10,10,10].map(r=>({w:80,r}))).value,100);
+});
+test('timed and goal-plan sets use their own completion targets',async()=>{
+ const h=await boot({goals:true});
+ assert.equal(h.run(`ForgeScore.split(dayBy('PUSH'),{'PUSH-0-1':{min:7.5}},true).value`),12.5);
+ assert.equal(h.run(`(()=>{const p=window.ForgeGoalModel.fresh();p.done['0-d1-0-0']={w:'12:00',distance:'2.5',unit:'km'};return ForgeScore.goal('run',p,0,'d1',true).value})()`),50);
 });
