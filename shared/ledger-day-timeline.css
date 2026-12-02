@@ -117,3 +117,5 @@
 }
 #ledger-view-timeline .lt-grip {align-content:center;gap:3px;}
 #ledger-view-timeline .lt-grip-duration {font:650 9px/1 system-ui!important;letter-spacing:-.04em;pointer-events:none;}
+/* Timeline controls own the pointer for the full drag; the rest of Ledger scrolls normally. */
+#app #ledger-view-timeline :is(.lt-chip,.lt-marker,.lt-grip,.lt-end,.lt-span) {touch-action:none;}

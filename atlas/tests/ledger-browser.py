@@ -379,6 +379,7 @@ with sync_playwright() as pw:
         planner.get_by_label('Timeline date').fill('2026-12-04')
         chip = planner.get_by_role('button', name='Schedule 📖 Read', exact=True)
         chip.scroll_into_view_if_needed()
+        assert chip.evaluate('(el) => getComputedStyle(el).touchAction') == 'none'
         track = planner.locator('.lt-track').first.bounding_box()
         touch = planner_context.new_cdp_session(planner) if ENGINE == 'chromium' else None
         def drag_habit(control, x, y):
