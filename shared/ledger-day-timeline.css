@@ -72,6 +72,7 @@
   #ledger-view-timeline .lt-footer button {min-width:0!important;white-space:normal!important;font-size:14px!important;}
 }
 
+#ledger-view-timeline .lt-chip.placed {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;}
 #ledger-view-timeline .lt-tray-range {display:block;font:600 10px/1.2 system-ui;color:var(--lt-muted);font-variant-numeric:tabular-nums;}
 #ledger-view-timeline .lt-block {
   --lt-block:var(--lt-accent);position:absolute;box-sizing:border-box;min-height:1px;border-radius:8px;
@@ -100,12 +101,12 @@
 }
 #ledger-view-timeline .lt-grip-icon {width:11px;height:5px;flex:none;border-block:1.5px solid currentColor;pointer-events:none;}
 #ledger-view-timeline .lt-grip-duration {font:600 10px/1 system-ui!important;font-variant-numeric:tabular-nums;}
-#ledger-view-timeline .lt-compact .lt-marker-copy {inset:2px 21px auto 6px;gap:1px;}
-#ledger-view-timeline .lt-compact .lt-grip {width:19px;height:100%;max-height:26px;padding:0!important;}
-#ledger-view-timeline .lt-compact .lt-grip-duration {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+#ledger-view-timeline .lt-compact .lt-marker-copy {inset:2px 29px auto 6px;gap:1px;}
+#ledger-view-timeline .lt-compact .lt-grip {width:27px;height:100%;max-height:30px;flex-direction:column;gap:2px;padding:0!important;}
+#ledger-view-timeline .lt-short .lt-grip-duration {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
 #ledger-view-timeline .lt-short {border-radius:4px;}
 #ledger-view-timeline .lt-short .lt-marker-copy {inset:0 21px auto 5px;}
-#ledger-view-timeline .lt-short .lt-grip {bottom:0;right:0;min-height:12px!important;}
+#ledger-view-timeline .lt-short .lt-grip {bottom:0;right:0;width:19px;min-height:12px!important;}
 #ledger-view-timeline .lt-caption-after .lt-marker-copy,
 #ledger-view-timeline .lt-caption-before .lt-marker-copy {max-height:none;overflow:visible;inset-inline-end:1px;}
 #ledger-view-timeline .lt-caption-after .lt-marker-copy {top:100%;padding-top:1px;}
