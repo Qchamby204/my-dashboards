@@ -339,18 +339,14 @@ with sync_playwright() as pw:
         reward_page.reload()
         reward_page.wait_for_function('!!LedgerDays.drafts.rewards?.[0]?.claimedAt')
         reward_context.close()
-        # Isolate the email transport. Nothing from this fixture can leave localhost.
+        # Verify both local calendar downloads with outgoing requests blocked.
         planner_context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True,
                                               is_mobile=True, timezone_id='America/Winnipeg')
         planner_context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         planner = planner_context.new_page()
         planner.clock.set_fixed_time(dt.datetime(2026, 12, 2, 17, tzinfo=dt.timezone.utc))
-        planner.add_init_script("""HTMLFormElement.prototype.submit = function () {
-          const data = new FormData(this), file = data.get('attachment');
-          window.sentPlan = {address: this.action, method: this.method, encoding: this.enctype,
-            timeline: data.get('Timeline'), filename: file?.name, content: null};
-          if (file) file.text().then(text => window.sentPlan.content = text);
-        };""")
+        planner.add_init_script("""if(!localStorage.getItem('lifeledger:calendar-uid:v1'))
+          localStorage.setItem('lifeledger:day-mail:v1', JSON.stringify({uid:'legacy-calendar-id',ready:true,address:'fixture@example.invalid'}));""")
         planner.goto(BASE + '/life-ledger.html#timeline')
         planner.get_by_label('Timeline date').fill('2026-12-03')
         expect(planner.get_by_role('button',name='Download calendar')).to_be_disabled()
@@ -368,29 +364,20 @@ with sync_playwright() as pw:
         exported=calendar.path().read_bytes().decode().replace('\r\n ', '')
         assert exported.count('BEGIN:VEVENT')==2 and exported.count('BEGIN:VALARM')==1
         assert 'SUMMARY:📖 Read' in exported and 'DTEND:20261203T123500Z' in exported
-        assert planner.evaluate("!window.sentPlan && !JSON.parse(localStorage.getItem('lifeledger:day-mail:v1')).address")
-        planner.get_by_role('button',name='Email & reminder',exact=True).click()
+        assert 'UID:legacy-calendar-id-2026-12-03@life-ledger' in exported
+        assert planner.evaluate("!localStorage.getItem('lifeledger:day-mail:v1')")
+        planner.get_by_role('button',name='Calendar download options',exact=True).click()
         planner.get_by_label('Reminder time · blank uses the first habit').fill('06:00')
         planner.get_by_role('button',name='Save reminder time',exact=True).click()
         with planner.expect_download() as pending:
             download.click()
         assert 'DTSTART:20261203T110000Z' in pending.value.path().read_text()
-        assert planner.evaluate('!window.sentPlan')
-        planner.get_by_role('button',name='Email & reminder',exact=True).click()
-        planner.get_by_label('Your Outlook inbox').fill('fixture@example.invalid')
-        planner.get_by_role('button', name='Send activation email').click()
-        assert planner.evaluate('sentPlan.timeline === null && !sentPlan.filename')
-        planner.get_by_role('button', name='Email & reminder', exact=True).click()
-        planner.get_by_role('button', name='I activated my inbox').click()
-        planner.get_by_role('button',name='Email & reminder',exact=True).click()
-        planner.get_by_role('button', name='Send my day').click()
-        planner.wait_for_function('window.sentPlan?.content')
-        sent = planner.evaluate('sentPlan')
-        assert sent['method'] == 'post' and sent['encoding'] == 'multipart/form-data'
-        assert sent['address'] == 'https://formsubmit.co/fixture%40example.invalid'
-        assert sent['filename'] == 'Life-Ledger-2026-12-03.ics'
-        assert '7:05 AM – 7:34 AM · 30 min  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
-        assert 'DTSTART:20261203T110000Z' in sent['content']
+        planner.get_by_role('button',name='Calendar download options').click()
+        with planner.expect_download() as pending:
+            planner.get_by_role('button',name='Download reminder only').click()
+        summary=pending.value.path().read_text()
+        assert summary.count('BEGIN:VEVENT')==1 and 'DTSTART:20261203T110000Z' in summary and 'BEGIN:VALARM' in summary
+        expect(planner.get_by_role('button',name='Send my day')).to_have_count(0)
         assert planner.evaluate('state.days.length') == 0
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-03')
@@ -464,12 +451,6 @@ with sync_playwright() as pw:
             show_block(habit)
         def show_block(habit):
             row=block(habit)
-            if not row.is_visible():
-                half=int(row.first.locator('..').get_attribute('data-half'))
-                nav=planner.locator('.lt-pages').nth(half)
-                prev,nxt=nav.locator('button').all()
-                while prev.is_enabled(): prev.click()
-                while not row.is_visible() and nxt.is_enabled(): nxt.click()
             expect(row).to_be_visible()
             return row
         def block(key):
@@ -629,6 +610,69 @@ with sync_playwright() as pw:
         planner.get_by_role('button',name='Clear check-in',exact=True).tap()
         expect(block('Meditation').locator('.lt-done-tag')).to_have_count(0)
         assert planner.evaluate("dayEntryFor('2026-12-02').units.Meditation") == 6
+        # An entire day's catalog, concentrated in the morning, stays visible
+        # together. The cross-noon habit has one agenda card and two clock marks.
+        planner.get_by_label('Timeline date').fill('2026-11-30')
+        names=[text.split(' ',1)[1] for text in planner.locator('.lt-chip').all_text_contents()]
+        assert len(names)==14
+        for i,name in enumerate(names):
+            start=f'{i//2:02}:{30*(i%2):02}' if i<len(names)-1 else '11:50'
+            planner.locator('.lt-chip').filter(has_text=name).click()
+            planner.get_by_label('Time in Winnipeg').fill(start)
+            planner.get_by_role('button',name='Place habit',exact=True).click()
+            expect(planner.get_by_role('dialog')).to_have_count(0)
+        expect(planner.locator('.lt-card')).to_have_class(re.compile('lt-agenda'))
+        expect(planner.locator('.lt-block:visible')).to_have_count(len(names))
+        expect(planner.locator('.lt-pages')).to_have_count(0)
+        for width,height in [(393,852),(375,667)]:
+            planner.set_viewport_size({'width':width,'height':height})
+            planner.evaluate('window.scrollTo(0,0)')
+            planner.wait_for_function("""count=>{
+              const blocks=[...document.querySelectorAll('.lt-block:not([hidden])')],dock=document.querySelector('#ledger-dock').getBoundingClientRect();
+              return blocks.length===count && blocks.every(b=>{
+                const r=b.getBoundingClientRect(),t=b.querySelector('.lt-habit-title').getBoundingClientRect(),times=b.querySelector('.lt-time-range').getBoundingClientRect();
+                return t.height>0 && times.height>0 && times.top>=t.bottom-1 && r.top>=0 && r.bottom<=dock.top+1 && times.bottom<=r.bottom+1;
+              });
+            }""",arg=len(names),timeout=5000)
+        planner.screenshot(path=str(OUT / f'{ENGINE}-whole-day.png'))
+        planner.get_by_role('button',name='Day options',exact=True).tap()
+        expect(planner.get_by_role('dialog').get_by_role('button',name='Save day template')).to_be_visible()
+        planner.get_by_role('button',name='Close',exact=True).tap()
+        with planner.expect_download() as complete_day:
+            planner.get_by_role('button',name='Download calendar',exact=True).tap()
+        assert complete_day.value.path().read_text().count('BEGIN:VEVENT')==len(names)+1
+        # Snap one agenda card immediately after Read and resize it on the PM clock.
+        supplements=block('Supplements')
+        read_rect=block('Read').bounding_box()
+        drop_x=read_rect['x']+read_rect['width']/2
+        drop_y=read_rect['y']+read_rect['height']*.8
+        move=supplements.locator('.lt-move')
+        expect(move).to_be_visible()
+        assert move.evaluate("""el=>{
+          const b=el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        }"""), 'The drag handle must receive touch at its centre'
+        drag_habit(move,drop_x,drop_y)
+        planner.wait_for_function("""()=>{
+          const items=LedgerDays.drafts.dayTimelines['2026-11-30'].items;
+          const read=items.find(item=>item.name==='Read');
+          return items.find(item=>item.name==='Supplements').minute===read.minute+read.duration;
+        }""",timeout=5000)
+        drag_habit(supplements.locator('.lt-grip'),*rail_at(900))
+        planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-11-30'].items.find(i=>i.name==='Supplements').minute+LedgerDays.drafts.dayTimelines['2026-11-30'].items.find(i=>i.name==='Supplements').duration-900)<6")
+        expect(planner.locator('.lt-block:visible')).to_have_count(len(names))
+        check=block('Meditation').get_by_role('button',name='Mark Meditation complete')
+        expect(supplements.locator('.lt-end').last).to_have_text(re.compile('PM'))
+        check.tap()
+        dialog=planner.get_by_role('dialog',name=re.compile('Meditation'))
+        expect(dialog.get_by_label('Daily total (minutes)')).to_be_visible(timeout=5000)
+        dialog.get_by_label('Daily total (minutes)').fill('5')
+        dialog.get_by_role('button',name='Log 5 minutes').tap()
+        expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
+        planner.reload()
+        planner.get_by_label('Timeline date').fill('2026-11-30')
+        expect(planner.locator('.lt-block:visible')).to_have_count(len(names))
+        expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
         planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')
