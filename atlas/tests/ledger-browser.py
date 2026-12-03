@@ -379,7 +379,7 @@ with sync_playwright() as pw:
         expect(planner.locator('.lt-marker')).to_contain_text('7:05 AM')
         # Drag the habit from the tray, then pull its grip without changing its start.
         planner.get_by_label('Timeline date').fill('2026-12-04')
-        chip = planner.get_by_role('button', name='Schedule 📖 Read', exact=True)
+        chip = planner.locator('.lt-chip[data-habit-key="Read"]')
         chip.scroll_into_view_if_needed()
         assert chip.evaluate('(el) => getComputedStyle(el).touchAction') == 'none'
         touch = planner_context.new_cdp_session(planner) if ENGINE == 'chromium' else None
@@ -405,6 +405,7 @@ with sync_playwright() as pw:
             # Use the nearest physical CSS pixel on both browser engines.
             return (round(track['x'] + track['width'] * (minute-half*720)/720), round(track['y'] + track['height']/2))
         drag_habit(chip, *rail_at(360))
+        expect(chip).to_have_count(0)
         expect(planner.locator('.lt-marker')).to_have_count(1)
         assert abs(day_item()['minute']-360) <= 5 and day_item()['duration'] == 30
         origin_minute = day_item()['minute']
@@ -426,6 +427,15 @@ with sync_playwright() as pw:
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-04')
         expect(planner.locator('.lt-grip')).to_contain_text(str(dragged_length)+'m')
+        expect(chip).to_have_count(0)
+        planner.locator('.lt-marker').tap()
+        planner.get_by_role('button',name='Remove from this day').click()
+        expect(chip).to_be_visible()
+        expect(planner.locator('.lt-block')).to_have_count(0)
+        planner.get_by_label('Timeline date').fill('2026-12-03')
+        expect(chip).to_have_count(0)
+        expect(planner.locator('.lt-marker')).to_contain_text('7:05 AM')
+
 
         def place(habit, when, minutes):
             planner.locator('.lt-chip').filter(has_text=habit).click()
@@ -509,7 +519,7 @@ with sync_playwright() as pw:
         expect(meditation.locator('.lt-start')).to_have_text('12:00 PM')
         assert scheduled('Meditation')['duration']==720
         # Exact minute entry and the same connections are available without dragging.
-        planner.locator('.lt-chip').filter(has_text='Meditation').click()
+        meditation.locator('.lt-marker').tap()
         planner.get_by_label('Snap to').select_option(label='Start after Supplements')
         planner.get_by_label('Last minute (inclusive)').fill('12:42')
         expect(planner.get_by_label('Duration (minutes)')).to_have_value('13')
@@ -590,6 +600,8 @@ with sync_playwright() as pw:
         dialog.get_by_role('button',name='Assign template',exact=True).tap()
         expect(planner.get_by_label('Timeline date')).to_have_value('2026-12-01')
         expect(planner.locator('.lt-block')).to_have_count(4)
+        for habit in ['Board Work','Supplements','Meditation','Read']:
+            expect(planner.locator('.lt-chip').filter(has_text=habit)).to_have_count(0)
         expect(planner.locator('.lt-completed.lt-block')).to_have_count(0)
         assert planner.evaluate("!dayEntryFor('2026-12-01') && dayEntryFor('2026-12-02').units.Meditation === 6")
         open_checkin('Meditation')

@@ -357,13 +357,6 @@
       }
       if(existing)f.append(btn('Remove from this day','lt-settings',async()=>{if(await update({...p,items:p.items.filter(i=>i.key!==item.key)},'Habit removed from timeline.'))d.close();}));
     }
-    function handle(item,cls,text){
-      const b=btn(text,cls,()=>{if(!suppress)edit(item);});
-      b.dataset.habitKey=item.key;
-      const label=item.emoji+' '+item.name+(item.minute!=null?' · '+scheduleText(item):'');
-      b.title=label;b.setAttribute('aria-label','Schedule '+label);
-      return b;
-    }
     function clearTap(){clearTimeout(singleTimer);singleTimer=null;lastTap=null;}
     function faceClick(event,item){
       activeHalf=Number(event.currentTarget.closest('.lt-track')?.dataset.half)||0;
@@ -446,15 +439,13 @@
     }
     function paint(){
       const plan=read();scrollX=tray.scrollLeft;tray.replaceChildren();
-      for(const h of catalog.values()){
-        const item=plan.items.find(i=>i.key===h.key)||h,b=handle(item,'lt-chip',h.emoji+' '+h.name);
-        if(item.minute!=null){
-          const record=api.checkin(date,item.key);
-          const logged=record.saved?(record.config?.kind==='qty'?'✓ '+record.saved+' '+record.config.unit:'✓ Done'):'';
-          b.classList.add('placed');b.classList.toggle('lt-completed',!!record.saved);
-          b.append(el('small','lt-tray-range',logged?logged+' · '+timeRange(item):timeRange(item)));
-        }
-        tray.append(b);
+      const scheduled=new Set(plan.items.map(item=>item.key));
+      for(const habit of catalog.values()){
+        if(scheduled.has(habit.key))continue;
+        const label=habit.emoji+' '+habit.name;
+        const chip=btn(label,'lt-chip',()=>{if(!suppress)edit(habit);});
+        chip.dataset.habitKey=habit.key;chip.title=label;chip.setAttribute('aria-label','Schedule '+label);
+        tray.append(chip);
       }
       tray.scrollLeft=scrollX;
       const pos=layout.scrollTop;
