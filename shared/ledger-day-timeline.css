@@ -184,6 +184,7 @@
 #ledger-view-timeline .lt-agenda .lt-drop-after {outline:2px solid var(--lt-accent);box-shadow:inset 0 -3px var(--lt-accent);}
 
 #ledger-view-timeline .lt-footer {gap:1px;justify-content:center;}
+#ledger-view-timeline .lt-footer :is(.lt-primary,.lt-options) {min-height:44px!important;}
 #ledger-view-timeline .lt-footer .lt-primary {flex:1;border-radius:12px 0 0 12px!important;}
 #ledger-view-timeline .lt-footer .lt-options {min-width:44px;border:0;border-radius:0 12px 12px 0!important;color:var(--neo-on-accent,var(--neo-bg));background:var(--lt-accent);font-size:20px;}
 
