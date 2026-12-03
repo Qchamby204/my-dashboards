@@ -358,10 +358,8 @@
       if(existing)f.append(btn('Remove from this day','lt-settings',async()=>{if(await update({...p,items:p.items.filter(i=>i.key!==item.key)},'Habit removed from timeline.'))d.close();}));
     }
     function clearTap(){clearTimeout(singleTimer);singleTimer=null;lastTap=null;}
-    function faceClick(event,item){
-      activeHalf=Number(event.currentTarget.closest('.lt-track')?.dataset.half)||0;
-      if(suppress||writing)return;
-      if(event.detail===0){clearTap();complete(item);return;}
+    function tapCard(item){
+      if(writing)return;
       const now=performance.now();
       if(lastTap?.key===item.key&&now-lastTap.at<420){
         clearTap();complete(item);return;
@@ -375,9 +373,12 @@
       block.addEventListener('reveal',()=>{followKey=item.key;alignClock();});
       if(part.half===1)block.classList.add('lt-pm');
       if(record.saved)block.classList.add('lt-completed');
-      const move=btn(item.emoji,'lt-move',event=>{if(event.detail===0)edit(item);else faceClick(event,item);});
+      const move=btn(item.emoji,'lt-move',event=>{if(event.detail===0&&!writing)edit(item);});
       move.dataset.moveKey=item.key;move.title='Drag to move '+item.name;move.setAttribute('aria-label',move.title);
-      const face=btn('','lt-marker',event=>faceClick(event,item));face.dataset.habitKey=item.key;
+      const face=btn('','lt-marker',event=>{
+        if(event.detail===0&&!writing){activeHalf=part.half;clearTap();complete(item);}
+      });
+      face.dataset.habitKey=item.key;
       face.setAttribute('aria-label',item.name+' · '+longDate(date)+' · '+timeRange(item)+(record.saved?' · Completed':' · Scheduled'));
       face.title='Tap to edit. Double-tap or hold to check in.';
       const copy=el('span','lt-marker-copy'),title=el('b','lt-habit-title',item.name),meta=el('small','lt-item-date',shortDate.format(new Date(date+'T12:00:00Z')));
@@ -619,9 +620,14 @@
     },events);
     card.addEventListener('pointerup',e=>{
       if(!drag||drag.id!==e.pointerId)return;
-      const next=drag.mode==='drag'?placement(targetAt(e.clientX,e.clientY)):null;
-      if(drag.mode)suppress=true;
-      clean();if(next)put(next,next.minute,next.duration);
+      const {item,mode,b}=drag;
+      const next=mode==='drag'?placement(targetAt(e.clientX,e.clientY)):null;
+      const tappedCard=!mode&&b.matches('.lt-marker,.lt-move');
+      if(mode)suppress=true;
+      clean();
+      if(next)put(next,next.minute,next.duration);
+      // Some touch browsers omit the click immediately following a drop.
+      else if(tappedCard)tapCard(item);
     },events);
     function cancelPointer(e){if(drag?.id===e.pointerId){suppress=true;clearTap();clean();}}
     card.addEventListener('pointercancel',cancelPointer,events);
