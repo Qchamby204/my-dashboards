@@ -635,10 +635,10 @@ with sync_playwright() as pw:
               });
             }""",arg=len(names),timeout=5000)
         planner.screenshot(path=str(OUT / f'{ENGINE}-whole-day.png'))
-        if ENGINE=='chromium':
+        if ENGINE in ['chromium','webkit']:
             import base64
             preview=planner.screenshot(type='jpeg',quality=49)
-            print('LEDGER_UI_PREVIEW '+base64.b64encode(preview).decode(),flush=True)
+            print('LEDGER_UI_PREVIEW_'+ENGINE+' '+base64.b64encode(preview).decode(),flush=True)
         actions=planner.get_by_role('group',name='Day actions')
         undo=actions.get_by_role('button',name='Undo',exact=True)
         save_preset=actions.get_by_role('button',name='Save day template',exact=True)
