@@ -358,11 +358,11 @@
       if(existing)f.append(btn('Remove from this day','lt-settings',async()=>{if(await update({...p,items:p.items.filter(i=>i.key!==item.key)},'Habit removed from timeline.'))d.close();}));
     }
     function clearTap(){clearTimeout(singleTimer);singleTimer=null;lastTap=null;}
-    function tapCard(item){
+    function tapCard(item,pointerId){
       if(writing)return;
       const now=performance.now();
       if(lastTap?.key===item.key&&now-lastTap.at<420){
-        clearTap();complete(item);return;
+        heldPointer=pointerId;clearTap();complete(item);return;
       }
       clearTap();lastTap={key:item.key,at:now};
       singleTimer=setTimeout(()=>{clearTap();if(host.isConnected&&!drag)edit(item);},420);
@@ -572,8 +572,8 @@
       card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));
       drag=null;alignClock();
     }
-    // A hold opens a dialog under the finger. Consume its release so it cannot
-    // activate a check-in button until a fresh tap starts.
+    // A hold or double tap opens a dialog under the finger. Only a fresh
+    // tap may activate its check-in buttons.
     const capture={...events,capture:true};
     document.addEventListener('pointerdown',()=>{heldPointer=null;},capture);
     document.addEventListener('pointerup',e=>{
@@ -627,7 +627,7 @@
       clean();
       if(next)put(next,next.minute,next.duration);
       // Some touch browsers omit the click immediately following a drop.
-      else if(tappedCard)tapCard(item);
+      else if(tappedCard)tapCard(item,e.pointerId);
     },events);
     function cancelPointer(e){if(drag?.id===e.pointerId){suppress=true;clearTap();clean();}}
     card.addEventListener('pointercancel',cancelPointer,events);
