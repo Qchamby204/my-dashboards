@@ -401,7 +401,8 @@ with sync_playwright() as pw:
         def rail_at(minute):
             half = min(1, minute//720)
             track = planner.locator('.lt-half-heading').nth(half).bounding_box()
-            return (track['x'] + track['width'] * (minute-half*720)/720, track['y'] + track['height']/2)
+            # Target the nearest physical CSS pixel so WebKit cannot truncate into the previous five-minute slot.
+            return (round(track['x'] + track['width'] * (minute-half*720)/720), round(track['y'] + track['height']/2))
         drag_habit(chip, *rail_at(360))
         expect(planner.locator('.lt-marker')).to_have_count(1)
         assert abs(day_item()['minute']-360) <= 5 and day_item()['duration'] == 30
