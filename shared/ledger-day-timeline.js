@@ -5,7 +5,7 @@
   const empty=()=>({items:[],reminder:null});
   const dateOK=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
   const minuteOK=m=>Number.isInteger(m)&&m>=0&&m<dayLength;
-  const defaultDuration=30, dragStep=5;
+  const defaultDuration=30;
   const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
   // Plans saved before durations were introduced retain their original start times.
   const durationOf=item=>item.duration??Math.min(defaultDuration,dayLength-item.minute);
@@ -45,7 +45,7 @@
     validatePlan(plan);return plan;
   }
   const time=m=>String(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m%dayLength<720?' AM':' PM');
-  const timeRange=item=>time(item.minute)+' – '+time(endOf(item));
+  const timeRange=item=>time(item.minute)+' – '+time(endOf(item)-1);
   const scheduleText=item=>timeRange(item)+' · '+durationText(durationOf(item));
   const timeValue=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const parseTime=v=>/^\d\d:\d\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(-2)):NaN;
@@ -108,52 +108,63 @@
   function readMail(){try{return JSON.parse(localStorage.getItem(mailKey))||{};}catch{return {};}}
   function saveMail(config){localStorage.setItem(mailKey,JSON.stringify(config));}
   const shortDate=new Intl.DateTimeFormat('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
-  const pixelsPerMinute=.55;
   const halfLength=dayLength/2;
   function halfParts(item){
     return [0,1].map(half=>({half,start:Math.max(0,item.minute-half*halfLength),end:Math.min(halfLength,endOf(item)-half*halfLength)})).filter(p=>p.start<p.end);
   }
 
-  // Both columns use the same clock. Only stretch an interval when its cards
-  // need more room for readable labels or for simultaneous habits.
-  function clockLayout(groups,available){
-    const marks=new Set([0,180,360,540,720]),needs=new Map();
-    function reserve(start,end,height){
-      marks.add(start);marks.add(end);
-      if(!needs.has(end))needs.set(end,[]);
-      needs.get(end).push({start,height});
+  // The clock stays linear. Readable labels can move slightly away from their
+  // actual interval, which is always shown along the outer edge of the column.
+  function arrangeColumn(parts,height){
+    const pages=[[]];
+    let used=0;
+    for(const part of parts){
+      if(used&&used+4+part.minimum>height){pages.push([]);used=0;}
+      pages.at(-1).push(part);
+      used+=part.minimum+(used?4:0);
     }
-    for(const column of groups){
-      let start=-1,stack=0;
-      for(const p of column){
-        if(start!==p.start){
-          if(stack)reserve(start,p.start,stack);
-          start=p.start;stack=0;
-        }
-        p.offset=stack;
-        stack+=p.minimum+4;
-        marks.add(p.end);
+    for(const page of pages){
+      let minimum=0,elastic=0;
+      for(const [i,p] of page.entries()){
+        p.gap=i&&page[i-1].end!==p.start?4:0;
+        minimum+=p.minimum+p.gap;
+        p.extra=Math.max(0,(p.end-p.start)*height/halfLength-p.minimum);
+        elastic+=p.extra;
       }
-      if(stack)reserve(start,halfLength,stack);
-    }
-    const times=[...marks].sort((a,b)=>a-b);
-    function positions(scale){
-      const ys=new Map([[0,0]]);
-      for(let i=1;i<times.length;i++){
-        const t=times[i],last=times[i-1];
-        let y=ys.get(last)+(t-last)*scale;
-        for(const r of needs.get(t)||[])y=Math.max(y,ys.get(r.start)+r.height);
-        ys.set(t,y);
+      const scale=elastic?clamp((height-minimum)/elastic,0,1):0;
+      let bottom=0;
+      for(const p of page){
+        p.height=p.minimum+p.extra*scale;
+        p.top=Math.max(p.start*height/halfLength,bottom+p.gap);
+        bottom=p.top+p.height;
       }
-      return ys;
+      bottom=height;
+      for(let i=page.length-1;i>=0;i--){
+        const p=page[i];p.top=Math.min(p.top,bottom-p.height);bottom=p.top-p.gap;
+      }
+      // Consecutive habits share an edge even when a short label had to move.
+      for(let i=page.length-2;i>=0;i--){
+        const p=page[i],next=page[i+1];
+        if(p.end===next.start)p.top=next.top-p.height;
+      }
     }
-    let low=Math.min(.095,available/halfLength),high=available/halfLength;
-    for(let i=0;i<10;i++){
-      const mid=(low+high)/2;
-      if(positions(mid).get(halfLength)>available)high=mid;else low=mid;
+    return pages;
+  }
+  function snappedInterval(item,raw,resize,neighbors,tolerance,lock){
+    const length=item.minute==null?defaultDuration:durationOf(item);
+    const min=resize?item.minute+1:0,max=resize?dayLength:dayLength-length;
+    const value=clamp(Math.round(raw),min,max);
+    const candidates=[];
+    for(const other of neighbors){
+      if(other.key===item.key)continue;
+      if(!resize)candidates.push({at:endOf(other),label:'After '+other.name});
+      candidates.push({at:other.minute-(resize?0:length),label:'Before '+other.name});
     }
-    const ys=positions(low);
-    return {times,ys,height:ys.get(halfLength)};
+    const valid=candidates.filter(c=>c.at>=min&&c.at<=max);
+    const held=lock&&valid.find(c=>c.at===lock.at&&c.label===lock.label&&Math.abs(c.at-value)<=tolerance*1.6);
+    const snap=held||valid.filter(c=>Math.abs(c.at-value)<=tolerance).sort((a,b)=>Math.abs(a.at-value)-Math.abs(b.at-value))[0];
+    const at=snap?.at??value;
+    return {next:resize?{...item,duration:at-item.minute}:{...item,minute:at,duration:length},snap};
   }
   let activeCleanup,activeHalf=0;
   function mount(host,api){
@@ -177,7 +188,15 @@
     }
     const ruler=el('div','lt-ruler');ruler.setAttribute('aria-hidden','true');board.append(ruler);
     layout.append(board);card.append(overview,layout);
-    let segments=[[],[]],clock=null;
+    let segments=[[],[]],pageIndex=[0,0],followKey=null;
+    const pageTools=headers.map((header,half)=>{
+      const nav=el('div','lt-pages'),count=el('span');
+      const step=dir=>{pageIndex[half]+=dir;alignClock();};
+      const prev=btn('‹','',()=>step(-1)),next=btn('›','',()=>step(1));
+      prev.setAttribute('aria-label','Previous habits · '+captions[half]);next.setAttribute('aria-label','Next habits · '+captions[half]);
+      nav.append(prev,count,next);header.append(nav);nav.hidden=true;
+      return {nav,count,prev,next};
+    });
     const status=el('div','lt-status');status.setAttribute('role','status');
     const templates=el('div','lt-template-tools');
     const savePreset=btn('Save day template','lt-tool',()=>templateDialog(false)),assignPreset=btn('Assign template','lt-tool',()=>templateDialog(true));
@@ -228,6 +247,7 @@
       };
     }
     function put(item,minute,duration){
+      followKey=item.key;
       const p=read(),next={key:item.key,emoji:item.emoji,name:item.name,minute,duration};
       return update({...p,items:[...p.items.filter(i=>i.key!==item.key),next]},item.name+' · '+scheduleText(next));
     }
@@ -239,6 +259,7 @@
       const blocks=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).filter(b=>b.dataset.spanKey===key);
       const block=blocks.find(b=>Number(b.parentElement.dataset.half)===activeHalf)||blocks[0];
       if(!block)return;
+      if(block.hidden)block.dispatchEvent(new Event('reveal'));
       block.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
       block.querySelector('.lt-marker')?.focus({preventScroll:true});
       if(animate)blocks.forEach(b=>b.classList.add('lt-just-closed'));
@@ -295,13 +316,39 @@
       const input=choiceTime(existing?.minute??540),minutes=el('input'),summary=el('output','lt-range-readout');
       minutes.type='number';minutes.min='1';minutes.step='1';minutes.required=true;minutes.inputMode='numeric';
       minutes.value=String(existing?durationOf(existing):defaultDuration);
+      const finish=choiceTime(0),align=el('select');
       function syncRange(){
         const start=parseTime(input.value),length=minutes.valueAsNumber;
         minutes.max=String(minuteOK(start)?dayLength-start:dayLength);
-        summary.textContent=minuteOK(start)&&Number.isInteger(length)&&length>0&&start+length<=dayLength?'Ends at '+time(start+length):'';
+        const valid=minuteOK(start)&&Number.isInteger(length)&&length>0&&start+length<=dayLength;
+        finish.value=valid?timeValue(start+length-1):'';
+        summary.textContent=valid?timeRange({minute:start,duration:length})+' · '+durationText(length):'';
       }
-      input.oninput=syncRange;minutes.oninput=syncRange;syncRange();
-      f.append(field('Time in Winnipeg',input),field('Duration (minutes)',minutes),summary);
+      const options=[{label:'Choose a boundary',value:''},{label:'Start at midnight',start:0},{label:'Start at noon',start:720},
+        {label:'Finish at noon',end:720},{label:'Finish at midnight',end:1440}];
+      for(const other of sorted(p.items).filter(i=>i.key!==item.key)){
+        if(endOf(other)<dayLength)options.push({label:'Start after '+other.name,start:endOf(other)});
+        if(other.minute>0)options.push({label:'Finish before '+other.name,end:other.minute});
+      }
+      function refresh(){
+        syncRange();
+        for(const [i,opt] of options.entries())align.options[i].disabled=opt.end!==undefined&&opt.end<=parseTime(input.value);
+      }
+      for(const opt of options)align.append(el('option','',opt.label));
+      align.onchange=()=>{
+        const opt=options[align.selectedIndex],length=Math.max(1,minutes.valueAsNumber||defaultDuration);
+        if(opt.start!==undefined){input.value=timeValue(opt.start);minutes.value=String(Math.min(dayLength-opt.start,length));}
+        else if(opt.end!==undefined)minutes.value=String(opt.end-parseTime(input.value));
+        align.selectedIndex=0;refresh();
+      };
+      input.oninput=refresh;minutes.oninput=refresh;
+      finish.oninput=()=>{
+        const length=parseTime(finish.value)-parseTime(input.value)+1;
+        minutes.value=Number.isInteger(length)&&length>0?String(length):'';
+        summary.textContent=minutes.value?durationText(length):'Choose an end time on or after the start.';
+      };
+      refresh();
+      f.append(field('Time in Winnipeg',input),field('Last minute (inclusive)',finish),field('Duration (minutes)',minutes),field('Snap to',align),summary);
       const save=btn(existing?'Save changes':'Place habit','lt-primary');save.type='submit';f.append(save);d.append(f);
       f.onsubmit=async e=>{e.preventDefault();save.disabled=true;if(await put(item,parseTime(input.value),minutes.valueAsNumber))d.close();else save.disabled=false;};
       if(existing){
@@ -331,7 +378,8 @@
     }
     function drawBlock(item,part){
       const block=el('article','lt-block'),record=api.checkin(date,item.key);
-      block.dataset.spanKey=item.key;block.style.setProperty('--lt-extra',Math.round((part.end-part.start)*pixelsPerMinute)+'px');
+      block.dataset.spanKey=item.key;
+      block.addEventListener('reveal',()=>{followKey=item.key;alignClock();});
       if(part.half===1)block.classList.add('lt-pm');
       if(record.saved)block.classList.add('lt-completed');
       const move=btn(item.emoji,'lt-move',event=>{if(event.detail===0)edit(item);else faceClick(event,item);});
@@ -343,12 +391,18 @@
       if(record.saved)meta.append(el('span','lt-done-tag',' · Done'+(record.config?.kind==='qty'?' · '+record.saved+' '+record.config.unit:'')));
       copy.append(title,meta);
       const range=el('span','lt-time-range');
-      range.append(el('span','lt-start',time(item.minute)),el('span','lt-until',' – '),el('span','lt-end',time(endOf(item))));
+      range.append(el('span','lt-start',time(item.minute)),el('span','lt-until',' – '),el('span','lt-end',time(endOf(item)-1)));
       face.append(copy,range);
       const grip=btn('','lt-grip',()=>{if(!suppress)edit(item);});
       grip.dataset.resizeKey=item.key;grip.title='Pull to change duration';grip.setAttribute('aria-label','Adjust duration of '+item.name+' · '+scheduleText(item));
       grip.append(el('span','lt-grip-icon'),el('small','lt-grip-duration',durationOf(item)+'m'));
       block.append(move,face);
+      if(record.available){
+        const check=btn('','lt-check',()=>{clearTap();activeHalf=part.half;complete(item);});
+        check.setAttribute('aria-label',checkLabel(item,record));check.title=checkLabel(item,record);
+        const icon=el('span','lt-check-icon',record.saved?'✓':'');icon.setAttribute('aria-hidden','true');
+        check.append(icon,el('span','',record.saved?'Done':'Check in'));block.append(check);
+      }
       if(part.end+halfLength*part.half===endOf(item))block.append(grip);
       tracks[part.half].append(block);segments[part.half].push({...part,block});
     }
@@ -359,24 +413,36 @@
         if(p.half)mark.classList.add('lt-pm');
         if(!preview&&api.checkin(date,item.key).saved)mark.classList.add('lt-rail-done');
         rails[p.half].append(mark);
+        const band=el('span','lt-interval'+(preview?' lt-preview':''));
+        band.style.top=(100*p.start/halfLength)+'%';band.style.height=(100*(p.end-p.start)/halfLength)+'%';
+        band.classList.toggle('lt-rail-done',mark.classList.contains('lt-rail-done'));
+        tracks[p.half].append(band);
       }
     }
     function alignClock(){
       if(drag||!layout.clientHeight)return;
-      for(const p of segments.flat())p.block.style.height='';
+      const height=Math.max(1,layout.clientHeight-16);
+      for(const p of segments.flat()){p.block.hidden=false;p.block.style.height='';}
       for(const p of segments.flat())p.minimum=p.block.offsetHeight;
-      clock=clockLayout(segments,Math.max(1,layout.clientHeight-16));
-      board.style.height=Math.ceil(clock.height+16)+'px';
-      for(const column of segments)column.forEach((p,i)=>{
-        const y=clock.ys.get(p.start)+p.offset,next=column[i+1];
-        const limit=next?clock.ys.get(next.start)+next.offset-4:clock.height;
-        p.block.style.top=y+'px';p.block.style.height=Math.max(p.minimum,Math.min(limit,clock.ys.get(p.end))-y)+'px';
+      segments.forEach((parts,half)=>{
+        const pages=arrangeColumn(parts,height);
+        const requested=followKey?pages.findIndex(page=>page.some(p=>p.block.dataset.spanKey===followKey)):-1;
+        const index=pageIndex[half]=requested>=0?requested:clamp(pageIndex[half],0,pages.length-1);
+        const {nav,count,prev,next}=pageTools[half];
+        const heading=headers[half].querySelector('h2');heading.textContent=pages.length>1?(half?'PM':'AM'):captions[half];
+        heading.setAttribute('aria-label',captions[half]);
+        nav.hidden=pages.length<2;count.textContent=(index+1)+'/'+pages.length;prev.disabled=index===0;next.disabled=index===pages.length-1;
+        pages.forEach((page,j)=>page.forEach((p,i)=>{
+          p.block.hidden=j!==index;p.block.style.top=p.top+'px';p.block.style.height=p.height+'px';
+          p.block.classList.toggle('lt-joined-before',page[i-1]?.end===p.start);
+          p.block.classList.toggle('lt-joined-after',page[i+1]?.start===p.end);
+        }));
       });
-      ruler.replaceChildren();
-      for(const t of [0,180,360,540,720]){
-        const tick=el('span','lt-tick');tick.dataset.minute=t;tick.style.top=clock.ys.get(t)+'px';
-        tick.append(el('b','',String(t/60%12||12)));ruler.append(tick);
-      }
+      followKey=null;
+    }
+    for(const t of [0,180,360,540,720]){
+      const tick=el('span','lt-tick');tick.dataset.minute=t;tick.style.top=(100*t/halfLength)+'%';
+      tick.append(el('b','',String(t/60%12||12)));ruler.append(tick);
     }
     function paint(){
       const plan=read();scrollX=tray.scrollLeft;tray.replaceChildren();
@@ -403,7 +469,7 @@
       assignPreset.title=assignPreset.disabled?'Save a day template first.':'Choose a template and date';
       send.disabled=writing||!items.length;
     }
-    picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;api.select(date);layout.scrollTop=0;paint();say('');};
+    picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;pageIndex=[0,0];api.select(date);layout.scrollTop=0;paint();say('');};
     function mailDialog(){
       const d=modal('Email & reminder'),cfg=readMail(),p=read(),f=el('form','lt-form');d.append(f);
       const address=el('input');address.type='email';address.required=true;address.autocomplete='email';address.value=cfg.address||'';f.append(field('Your Outlook inbox',address));
@@ -445,50 +511,73 @@
       }catch(err){say(err.message);}
     }
     function targetAt(x,y){
-      for(const [half,header] of headers.entries()){
-        const r=header.getBoundingClientRect();
-        if(x>=r.left&&x<=r.right&&y>=r.top-3&&y<=r.bottom+2)
-          return {minute:half*halfLength+clamp((x-r.left)/r.width,0,1)*halfLength,onRail:true};
-      }
       const viewport=layout.getBoundingClientRect();
-      if(!clock||y<viewport.top-5||y>viewport.bottom+5)return null;
       for(const [half,track] of tracks.entries()){
-        const r=track.getBoundingClientRect();if(x<r.left||x>r.right)continue;
-        const py=clamp(y-r.top,0,clock.height),{times,ys}=clock;
-        const i=times.findIndex(t=>ys.get(t)>=py),hi=times[Math.max(0,i)],lo=times[Math.max(0,i-1)];
-        const minute=lo===hi?lo:lo+(py-ys.get(lo))*(hi-lo)/(ys.get(hi)-ys.get(lo));
-        return {minute:half*halfLength+minute};
+        const r=track.getBoundingClientRect(),header=headers[half].getBoundingClientRect();
+        if(x<r.left-4||x>r.right+4)continue;
+        const onRail=y>=header.top-3&&y<header.bottom+2;
+        if(!onRail&&(y<viewport.top-5||y>viewport.bottom+10))continue;
+        const span=onRail?r.width:r.height,offset=onRail?x-r.left:y-r.top,base=half*halfLength;
+        const margin=onRail?2:8;
+        const edge=offset<=margin?'start':offset>=span-margin?'end':null;
+        return {half,edge,onRail,y,minute:base+halfLength*clamp(offset/span,0,1),span};
       }
       return null;
     }
-    function previewCard(item){
-      const block=drag.b.closest('.lt-block');if(!block)return;
-      const p=halfParts(item).find(p=>p.half===Number(block.parentElement.dataset.half));
-      if(p&&drag.resize){
-        block.style.setProperty('--lt-extra',Math.round((p.end-p.start)*pixelsPerMinute)+'px');
-        block.style.height='';
-      }
-      block.querySelector('.lt-start').textContent=time(item.minute);
-      block.querySelector('.lt-end').textContent=time(endOf(item));
-      const duration=block.querySelector('.lt-grip-duration');if(duration)duration.textContent=durationOf(item)+'m';
-    }
     function placement(target){
-      if(!target)return null;
-      const {item,resize,tray:fromTray,origin}=drag,snap=n=>Math.round(n/dragStep)*dragStep;
-      const delta=snap(target.minute-(origin?.minute??target.minute));
-      if(resize){
-        const end=clamp(target.onRail?snap(target.minute):endOf(item)+delta,item.minute+1,dayLength);
-        return {...item,duration:end-item.minute};
-      }
+      if(!target){drag.lock=null;return null;}
+      const {item,resize,tray:fromTray,origin}=drag;
       const length=item.minute==null?defaultDuration:durationOf(item);
-      const proposed=fromTray||target.onRail?snap(target.minute):item.minute+delta;
-      const minute=clamp(proposed,0,item.minute==null?dayLength-dragStep:dayLength-length);
-      return {...item,minute,duration:Math.min(length,dayLength-minute)};
+      let raw;
+      if(target.edge){
+        const boundary=(target.half+(target.edge==='end'?1:0))*halfLength;
+        raw=!resize&&target.edge==='end'?Math.max(target.half*halfLength,boundary-length):boundary;
+        // The fixed day boundaries take priority over nearby habits.
+        drag.lock=null;drag.hint=boundary===halfLength?'Noon':'Midnight';
+        return snappedInterval(item,raw,resize,[],0,null).next;
+      }
+      if(fromTray||target.onRail||!origin)raw=target.minute;
+      else raw=(resize?endOf(item):item.minute)+target.minute-origin.minute;
+      const tolerance=clamp(6*halfLength/target.span,5,16);
+      // Short cards are taller than their true interval. Their visible edges
+      // are drop targets too, so touching two cards connects their actual times.
+      if(!target.onRail){
+        let closest=9,connection=null;
+        for(const part of segments[target.half]){
+          if(part.block.hidden||part.block.dataset.spanKey===item.key)continue;
+          const other=drag.neighbors.find(h=>h.key===part.block.dataset.spanKey),rect=part.block.getBoundingClientRect();
+          const consider=(distance,at,label)=>{
+            if(distance>=closest||at<(resize?item.minute+1:0)||at>(resize?dayLength:dayLength-length))return;
+            closest=distance;connection={at,label};
+          };
+          if(other.minute===target.half*halfLength+part.start)
+            consider(Math.abs(target.y-rect.top),other.minute-(resize?0:length),'Before '+other.name);
+          if(!resize&&endOf(other)===target.half*halfLength+part.end)
+            consider(Math.abs(target.y-rect.bottom),endOf(other),'After '+other.name);
+        }
+        if(connection){raw=connection.at;drag.lock=connection;}
+      }
+      const {next,snap}=snappedInterval(item,raw,resize,drag.neighbors,tolerance,drag.lock);
+      drag.lock=snap;drag.hint=snap?.label||'';
+      return next;
+    }
+    function clearPreview(){
+      card.querySelectorAll('.lt-preview').forEach(n=>n.remove());
+    }
+    function previewCard(item){
+      clearPreview();if(!item)return;
+      railMark(item,true);
+      for(const part of halfParts(item)){
+        const guide=el('div','lt-preview lt-guide');
+        guide.style.top=(part.start/halfLength*100)+'%';
+        guide.style.height=((part.end-part.start)/halfLength*100)+'%';
+        guide.classList.toggle('lt-snapped',!!drag.hint);tracks[part.half].append(guide);
+      }
     }
     function clean(){
       if(!drag)return;
-      clearTimeout(drag.holdTimer);if(drag.mode==='drag')previewCard(drag.item);drag.ghost?.remove();
-      card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));rails.forEach(r=>r.querySelector('.lt-preview')?.remove());
+      clearTimeout(drag.holdTimer);drag.ghost?.remove();clearPreview();
+      card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));
       drag=null;alignClock();
     }
     // A hold opens a dialog under the finger. Consume its release so it cannot
@@ -511,11 +600,11 @@
       const face=b.classList.contains('lt-marker');
       activeHalf=Number(b.closest('.lt-track')?.dataset.half)||0;
       drag={item,b,origin:targetAt(e.clientX,e.clientY),id:e.pointerId,x:e.clientX,y:e.clientY,tray:b.classList.contains('lt-chip'),resize:!!b.dataset.resizeKey,
-        scroll:tray.scrollLeft,touchFace:face&&e.pointerType!=='mouse'};
+        neighbors:read().items,scroll:tray.scrollLeft};
       if((face||b.dataset.moveKey)&&api.checkin(date,key).available){
         drag.holdTimer=setTimeout(()=>{heldPointer=drag.id;clearTap();suppress=true;clean();complete(item);},550);
       }
-      if(!drag.touchFace)b.setPointerCapture(e.pointerId);
+      b.setPointerCapture(e.pointerId);
     },events);
     card.addEventListener('contextmenu',e=>{if(e.target.closest('.lt-marker,.lt-move,.lt-grip'))e.preventDefault();},events);
     card.addEventListener('pointermove',e=>{
@@ -523,7 +612,6 @@
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       if(!drag.mode&&Math.hypot(dx,dy)<6)return;
       clearTimeout(drag.holdTimer);clearTap();
-      if(drag.touchFace){suppress=true;clean();return;}
       if(!drag.mode)drag.mode=drag.tray&&e.pointerType==='touch'&&Math.abs(dx)>1.6*Math.abs(dy)?'scroll':'drag';
       if(drag.mode==='scroll'){
         if(e.clientY<tray.getBoundingClientRect().bottom+4){tray.scrollLeft=drag.scroll-dx;return;}
@@ -533,8 +621,8 @@
         drag.ghost=el('span','lt-ghost');document.body.append(drag.ghost);drag.b.closest('.lt-block')?.classList.add('lt-origin');
       }
       const next=placement(targetAt(e.clientX,e.clientY));
-      rails.forEach(r=>r.querySelector('.lt-preview')?.remove());if(next){railMark(next,true);previewCard(next);}
-      drag.ghost.textContent=drag.item.emoji+' '+drag.item.name+(next?' · '+scheduleText(next):'');
+      previewCard(next);
+      drag.ghost.textContent=(next&&drag.hint?'⌁ '+drag.hint+' · ':drag.item.emoji+' '+drag.item.name+' · ')+(next?scheduleText(next):'Move onto the clock');
       drag.ghost.style.left=Math.max(6,Math.min(innerWidth-drag.ghost.offsetWidth-6,e.clientX-22))+'px';
       drag.ghost.style.top=Math.max(4,e.clientY-drag.ghost.offsetHeight-12)+'px';
     },events);
@@ -562,7 +650,7 @@
     window.addEventListener('resize',fitDay,events);
     document.fonts?.ready.then(()=>{if(!controller.signal.aborted)alignClock();});
     activeCleanup=()=>{clearTap();clean();observer.disconnect();controller.abort();activeCleanup=null;};
-    paint();say('Drag a habit to a time. Double-tap or hold to check in.');
+    paint();say('Drag the emoji to move. Pull the duration to resize.');
   }
   window.LedgerDayTimeline={mount,validate,validateTemplates,applyTemplate,packet,unmount:()=>activeCleanup?.()};
 })();
