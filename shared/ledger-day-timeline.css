@@ -139,7 +139,7 @@
 #ledger-view-timeline .lt-joined-after {border-bottom-left-radius:3px;border-bottom-right-radius:3px;}
 #ledger-view-timeline .lt-joined-before {border-top-left-radius:3px;border-top-right-radius:3px;border-top:1px solid var(--lt-block);}
 #ledger-view-timeline .lt-check,#ledger-view-timeline .lt-grip {position:absolute;bottom:1px;height:28px;min-height:28px!important;margin:0;padding:0 5px!important;display:inline-flex;align-items:center;justify-content:center;}
-#ledger-view-timeline .lt-check {left:3px;gap:4px;font:650 10px/1 system-ui;cursor:pointer;}
+#ledger-view-timeline .lt-check {left:3px;gap:4px;touch-action:manipulation;font:650 10px/1 system-ui;cursor:pointer;}
 #ledger-view-timeline .lt-check-icon {display:grid;place-items:center;width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--lt-muted);border-radius:4px;}
 #ledger-view-timeline .lt-completed .lt-check {color:var(--lt-red);}
 #ledger-view-timeline .lt-completed .lt-check-icon {border-color:currentColor;}

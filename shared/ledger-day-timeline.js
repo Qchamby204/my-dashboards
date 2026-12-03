@@ -208,9 +208,9 @@
       status.textContent=message||(agenda?'Drag to either clock to set a time, or onto a habit to snap.':'Drag the emoji to move. Pull the duration to resize.');
     }
     async function update(plan,message,day=date){
-      if(writing)return false;writing=true;download.disabled=true;
+      if(writing)return false;writing=true;card.inert=true;download.disabled=true;
       try{const ok=await api.save(day,plan);if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');if(host.isConnected){date=day;picker.value=day;api.select(day);paint();say(message);}return true;}
-      catch(e){say(e.message);return false;}finally{writing=false;if(host.isConnected)download.disabled=!read().items.length;}
+      catch(e){say(e.message);return false;}finally{writing=false;card.inert=false;if(host.isConnected)download.disabled=!read().items.length;}
     }
     function templateDialog(assign){
       const entries=api.templates().sort((a,b)=>a.name.localeCompare(b.name));
@@ -390,7 +390,16 @@
       grip.append(el('span','lt-grip-icon'),el('small','lt-grip-duration',durationOf(item)+'m'));
       block.append(move,face);
       if(record.available){
-        const check=btn('','lt-check',()=>{clearTap();activeHalf=part.half;complete(item);});
+        const checkIn=()=>{clearTap();activeHalf=part.half;complete(item);};
+        const check=btn('','lt-check',checkIn);
+        // Open on touch release while the original card still owns the tap.
+        // The next fresh pointerdown unlocks the dialog's confirmation button.
+        check.addEventListener('pointerup',e=>{
+          if(e.pointerType!=='touch'||!e.isPrimary||writing)return;
+          const rect=check.getBoundingClientRect();
+          if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+          e.preventDefault();heldPointer=e.pointerId;checkIn();
+        });
         check.setAttribute('aria-label',checkLabel(item,record));check.title=checkLabel(item,record);
         const icon=el('span','lt-check-icon',record.saved?'✓':'');icon.setAttribute('aria-hidden','true');
         check.append(icon,el('span','',record.saved?'Done':'Check in'));block.append(check);
