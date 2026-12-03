@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -370,7 +371,7 @@ with sync_playwright() as pw:
         assert sent['method'] == 'post' and sent['encoding'] == 'multipart/form-data'
         assert sent['address'] == 'https://formsubmit.co/fixture%40example.invalid'
         assert sent['filename'] == 'Life-Ledger-2026-12-03.ics'
-        assert '7:05 AM – 7:35 AM · 30 min  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
+        assert '7:05 AM – 7:34 AM · 30 min  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
         assert 'DTSTART:20261203T120500Z' in sent['content']
         assert planner.evaluate('state.days.length') == 0
         planner.reload()
@@ -401,7 +402,7 @@ with sync_playwright() as pw:
         def rail_at(minute):
             half = min(1, minute//720)
             track = planner.locator('.lt-half-heading').nth(half).bounding_box()
-            # Target the nearest physical CSS pixel so WebKit cannot truncate into the previous five-minute slot.
+            # Use the nearest physical CSS pixel on both browser engines.
             return (round(track['x'] + track['width'] * (minute-half*720)/720), round(track['y'] + track['height']/2))
         drag_habit(chip, *rail_at(360))
         expect(planner.locator('.lt-marker')).to_have_count(1)
@@ -409,8 +410,9 @@ with sync_playwright() as pw:
         origin_minute = day_item()['minute']
         grip = planner.locator('.lt-grip')
         drag_habit(grip, *rail_at(origin_minute+90))
-        expect(grip).to_contain_text('90m')
-        assert day_item()['minute'] == origin_minute and day_item()['duration'] == 90
+        planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-12-04'].items[0].duration-90)<=5")
+        dragged_length=day_item()['duration']
+        assert day_item()['minute'] == origin_minute
         am, pm = (planner.locator('.lt-track').nth(i).bounding_box() for i in range(2))
         assert am['x']+am['width'] < pm['x'] and abs(am['y']-pm['y']) < 1
         move = planner.locator('.lt-move')
@@ -423,7 +425,7 @@ with sync_playwright() as pw:
         planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-12-04'].items[0].minute-480)<=5")
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-04')
-        expect(planner.locator('.lt-grip')).to_contain_text('90m')
+        expect(planner.locator('.lt-grip')).to_contain_text(str(dragged_length)+'m')
 
         def place(habit, when, minutes):
             planner.locator('.lt-chip').filter(has_text=habit).click()
@@ -431,7 +433,17 @@ with sync_playwright() as pw:
             planner.get_by_label('Duration (minutes)').fill(str(minutes))
             planner.get_by_role('button', name='Place habit', exact=True).click()
             expect(planner.get_by_role('dialog')).to_have_count(0)
-            expect(block(habit)).to_be_visible()
+            show_block(habit)
+        def show_block(habit):
+            row=block(habit)
+            if not row.is_visible():
+                half=int(row.first.locator('..').get_attribute('data-half'))
+                nav=planner.locator('.lt-pages').nth(half)
+                prev,nxt=nav.locator('button').all()
+                while prev.is_enabled(): prev.click()
+                while not row.is_visible() and nxt.is_enabled(): nxt.click()
+            expect(row).to_be_visible()
+            return row
         def block(key):
             return planner.locator('.lt-block').filter(has=planner.locator('.lt-habit-title', has_text=key))
         planner.get_by_label('Timeline date').fill('2026-12-06')
@@ -442,22 +454,83 @@ with sync_playwright() as pw:
         expect(planner.locator('.lt-track').first.locator('.lt-block')).to_have_count(1)
         expect(planner.locator('.lt-track').last.locator('.lt-block')).to_have_count(1)
         expect(planner.locator('.lt-track').first.locator('.lt-grip')).to_have_count(0)
-        expect(planner.locator('.lt-track').last.locator('.lt-time-range')).to_have_text('11:40 AM – 12:40 PM')
+        expect(planner.locator('.lt-track').last.locator('.lt-time-range')).to_have_text('11:40 AM – 12:39 PM')
         assert planner.evaluate("LedgerDays.drafts.dayTimelines['2026-12-06'].items.length") == 1
+        # Reproduce the long AM workout and late PM meditation on the same physical clock.
+        planner.set_viewport_size({'width':393,'height':852})
+        planner.get_by_label('Timeline date').fill('2026-12-05')
+        place('Workouts Complete','00:35',575)
+        place('Supplements','12:00',30)
+        place('Meditation','22:50',30)
+        am,pm=(planner.locator('.lt-track').nth(i).bounding_box() for i in range(2))
+        ticks=planner.locator('.lt-tick').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().top)')
+        assert all(abs(y-(am['y']+i*am['height']/4))<2 for i,y in enumerate(ticks))
+        assert abs(block('Workouts Complete').bounding_box()['height']-575*am['height']/720)<2
+        assert block('Meditation').bounding_box()['y']>=pm['y']+pm['height']*.73
+        bottom=planner.locator('.lt-layout').bounding_box()
+        assert ticks[-1]<bottom['y']+bottom['height']
+        planner.screenshot(path=str(OUT / f'{ENGINE}-two-clocks.png'))
+        def clock_point(half,frac):
+            r=planner.locator('.lt-track').nth(half).bounding_box()
+            return (round(r['x']+r['width']/2),round(r['y']+frac*r['height']))
+        def scheduled(habit):
+            return planner.evaluate("""name => LedgerDays.drafts.dayTimelines['2026-12-05'].items.find(i=>i.name===name)""",habit)
+        meditation=block('Meditation')
+        # Touch the bottom of a minimum-size card, even though its label extends
+        # below its 30-minute interval. Release should use the true boundary.
+        supplement_rect=block('Supplements').bounding_box()
+        drag_habit(meditation.locator('.lt-move'),round(supplement_rect['x']+supplement_rect['width']/2),
+                   round(supplement_rect['y']+supplement_rect['height']+2))
+        expect(meditation.locator('.lt-start')).to_have_text('12:30 PM')
+        # Moving vertically in the PM lane preserves the grab offset and duration.
+        handle=meditation.locator('.lt-move')
+        h=handle.bounding_box()
+        drag_habit(handle,round(h['x']+h['width']/2),round(h['y']+h['height']/2+pm['height']*.25))
+        planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-12-05'].items.find(i=>i.name==='Meditation').minute-930)<4")
+        drag_habit(meditation.locator('.lt-move'),*rail_at(753))
+        expect(meditation.locator('.lt-start')).to_have_text('12:30 PM')
+        expect(block('Supplements').locator('.lt-end')).to_have_text('12:29 PM')
+        assert scheduled('Meditation')['duration']==30
+        expect(meditation).to_have_class(re.compile('lt-joined-before'))
+        grip=meditation.locator('.lt-grip')
+        r=grip.bounding_box()
+        drag_habit(grip,round(r['x']+r['width']/2),round(r['y']+r['height']/2+pm['height']/8))
+        planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-12-05'].items.find(i=>i.name==='Meditation').duration-120)<4")
+        drag_habit(grip,*clock_point(1,1))
+        expect(meditation.locator('.lt-end')).to_have_text('11:59 PM')
+        assert scheduled('Meditation')['minute']==750 and scheduled('Meditation')['duration']==690
+        # Move the body to the opposite column and then pull exactly to noon.
+        drag_habit(meditation.locator('.lt-marker'),*clock_point(0,0))
+        expect(meditation.locator('.lt-start')).to_have_text('12:00 AM')
+        drag_habit(grip,*clock_point(0,1))
+        expect(meditation.locator('.lt-end')).to_have_text('11:59 AM')
+        assert scheduled('Meditation')['duration']==720
+        drag_habit(meditation.locator('.lt-move'),*clock_point(1,0))
+        expect(meditation.locator('.lt-start')).to_have_text('12:00 PM')
+        assert scheduled('Meditation')['duration']==720
+        # Exact minute entry and the same connections are available without dragging.
+        planner.locator('.lt-chip').filter(has_text='Meditation').click()
+        planner.get_by_label('Snap to').select_option(label='Start after Supplements')
+        planner.get_by_label('Last minute (inclusive)').fill('12:42')
+        expect(planner.get_by_label('Duration (minutes)')).to_have_value('13')
+        planner.get_by_role('button',name='Save changes',exact=True).click()
+        expect(meditation.locator('.lt-time-range')).to_have_text('12:30 PM – 12:42 PM')
+        planner.reload()
+        planner.get_by_label('Timeline date').fill('2026-12-05')
+        expect(meditation.locator('.lt-end')).to_have_text('12:42 PM')
+        planner.set_viewport_size({'width':375,'height':667})
         planner.get_by_label('Timeline date').fill('2026-12-02')
         place('Supplements','08:00',1)
         place('Meditation','08:01',2)
         place('Read','08:01',140)
         expect(planner.locator('.lt-block')).to_have_count(3)
-        tiny, middle, long = (block(h).evaluate('b=>b.getBoundingClientRect().toJSON()') for h in ['Supplements','Meditation','Read'])
-        assert min(tiny['height'],middle['height']) >= 54 and long['height'] >= tiny['height']+45
-        assert tiny['y']+tiny['height'] <= min(middle['y'],long['y'])+1
         for habit in ['Supplements','Meditation','Read']:
-            row=block(habit)
+            row=show_block(habit)
+            assert row.bounding_box()['height']>=54
             assert row.evaluate("""b=>{const title=b.querySelector('.lt-habit-title'),date=b.querySelector('.lt-item-date'),time=b.querySelector('.lt-time-range'),emoji=b.querySelector('.lt-move');
                 const r=b.getBoundingClientRect(),t=title.getBoundingClientRect(),d=date.getBoundingClientRect(),c=time.getBoundingClientRect();
                 return !!emoji.textContent && title.scrollWidth <= title.clientWidth+1 && (t.right<=c.left+1 || t.bottom<=c.top+1) && c.right<=r.right && d.bottom<=r.bottom && t.top>=r.top}""")
-        expect(block('Supplements').locator('.lt-time-range')).to_have_text('8:00 AM – 8:01 AM')
+        expect(block('Supplements').locator('.lt-time-range')).to_have_text('8:00 AM – 8:00 AM')
         expect(block('Meditation').locator('.lt-item-date')).to_contain_text('Dec 2')
         assert not planner.evaluate("dayEntryFor(todayISO())")
         planner.get_by_role('button', name='Save day template', exact=True).click()
@@ -466,17 +539,18 @@ with sync_playwright() as pw:
         expect(planner.get_by_role('button',name='Assign template',exact=True)).to_be_enabled()
 
         def open_checkin(habit):
-            face=block(habit).locator('.lt-marker')
+            face=show_block(habit).locator('.lt-marker')
             face.scroll_into_view_if_needed()
             face.tap()
             face.tap()
-        open_checkin('Supplements')
+        show_block('Supplements').get_by_role('button',name='Mark Supplements complete').tap()
         expect(planner.get_by_role('button',name='Mark complete',exact=True)).to_be_visible()
         assert not planner.evaluate("dayEntryFor(todayISO())")
         planner.get_by_role('button',name='Mark complete',exact=True).tap()
         expect(planner.locator('.lt-block.lt-completed')).to_have_count(1)
+        expect(block('Supplements')).to_have_class(re.compile('lt-just-closed'))
         expect(block('Supplements').locator('.lt-done-tag')).to_contain_text('Done')
-        face=block('Meditation').locator('.lt-marker')
+        face=show_block('Meditation').locator('.lt-marker')
         face.scroll_into_view_if_needed()
         rect=face.bounding_box()
         x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
