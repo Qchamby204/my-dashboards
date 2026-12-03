@@ -635,6 +635,12 @@ with sync_playwright() as pw:
               });
             }""",arg=len(names),timeout=5000)
         planner.screenshot(path=str(OUT / f'{ENGINE}-whole-day.png'))
+        planner.get_by_role('button',name='Day options',exact=True).tap()
+        expect(planner.get_by_role('dialog').get_by_role('button',name='Save day template')).to_be_visible()
+        planner.get_by_role('button',name='Close',exact=True).tap()
+        with planner.expect_download() as complete_day:
+            planner.get_by_role('button',name='Download calendar',exact=True).tap()
+        assert complete_day.value.path().read_text().count('BEGIN:VEVENT')==len(names)+1
         # Snap one agenda card immediately after Read and resize it on the PM clock.
         supplements=block('Supplements')
         read_rect=block('Read').bounding_box()

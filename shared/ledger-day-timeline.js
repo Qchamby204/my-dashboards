@@ -196,12 +196,15 @@
       try{downloadFile(buildPacket('timeline'));say('Open the .ics file in Apple Calendar or Outlook to import this day.');}
       catch(err){say(err.message);}
     });
+    download.setAttribute('aria-label','Download calendar');
+    download.replaceChildren('Download',el('span','lt-download-noun',' calendar'));
     download.title='Download this day as an .ics calendar file';
     const settings=btn('⌄','lt-options',downloadOptions);
     settings.setAttribute('aria-label','Calendar download options');settings.setAttribute('aria-haspopup','dialog');
     settings.title='Calendar download options';
     footer.append(download,settings);card.append(templates,footer,status);
     function say(message){
+      status.classList.toggle('lt-hint',!message);
       status.textContent=message||(agenda?'Drag to either clock to set a time, or onto a habit to snap.':'Drag the emoji to move. Pull the duration to resize.');
     }
     async function update(plan,message,day=date){
@@ -459,6 +462,8 @@
           });
         }
       }
+      settings.setAttribute('aria-label',agenda?'Day options':'Calendar download options');
+      settings.title=agenda?'Day templates and download options':'Calendar download options';
       layout.setAttribute('aria-label',agenda?'Day schedule in time order':'Two twelve-hour timelines');
     }
     for(const t of [0,180,360,540,720]){
@@ -490,7 +495,15 @@
     }
     picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;api.select(date);layout.scrollTop=0;paint();say('');};
     function downloadOptions(){
-      const d=modal('Calendar download options'),p=read(),f=el('form','lt-form');
+      const d=modal(agenda?'Day options':'Calendar download options'),p=read(),f=el('form','lt-form');
+      if(agenda){
+        const row=el('div','lt-template-tools');
+        for(const [assign,source] of [[false,savePreset],[true,assignPreset]]){
+          const button=btn(source.textContent,'lt-settings',()=>{d.close();templateDialog(assign);});
+          button.disabled=source.disabled;row.append(button);
+        }
+        d.append(row);
+      }
       const at=choiceTime(p.reminder??0);at.required=false;
       if(p.reminder==null)at.value='';
       const reminder=()=>at.value?parseTime(at.value):null;
