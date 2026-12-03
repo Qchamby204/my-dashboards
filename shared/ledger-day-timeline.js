@@ -158,6 +158,34 @@
     const at=snap?.at??value;
     return {next:resize?{...item,duration:at-item.minute}:{...item,minute:at,duration:length},snap};
   }
+  // Undo is per date and per browser tab. A different saved plan invalidates
+  // the old stack, so an undo cannot roll back another tab's newer edit.
+  const undoCache=new Map();
+  const undoKey=day=>'lifeledger:timeline-undo:v1:'+day;
+  function historyFor(day,current){
+    let history=undoCache.get(day);
+    if(!history){
+      try{
+        const saved=JSON.parse(sessionStorage.getItem(undoKey(day)));
+        if(Array.isArray(saved?.past)&&saved.past.length<=20){
+          saved.past.forEach(validatePlan);
+          history=saved;
+        }
+      }catch{}
+    }
+    const signature=JSON.stringify(current);
+    if(history?.current!==signature)history={current:signature,past:[]};
+    undoCache.set(day,history);
+    return history;
+  }
+  function rememberChange(day,snapshot,past){
+    const history={current:JSON.stringify(snapshot),past:past.slice(-20)};
+    undoCache.set(day,history);
+    try{
+      if(history.past.length)sessionStorage.setItem(undoKey(day),JSON.stringify(history));
+      else sessionStorage.removeItem(undoKey(day));
+    }catch{}
+  }
   let activeCleanup,activeHalf=0,calendarUid;
   function mount(host,api){
     activeCleanup?.();
@@ -190,7 +218,15 @@
     const status=el('div','lt-status');status.setAttribute('role','status');
     const templates=el('div','lt-template-tools');
     const savePreset=btn('Save day template','lt-tool',()=>templateDialog(false)),assignPreset=btn('Assign template','lt-tool',()=>templateDialog(true));
-    templates.append(savePreset,assignPreset);
+    const undo=btn('Undo','lt-tool lt-undo',event=>{
+      if(event.detail&&ignoreUndoClick)return;
+      undoLast();
+    });
+    undo.setAttribute('aria-label','Undo');
+    const holdLabel=el('small','','Hold to clear');holdLabel.id='lt-undo-hint';
+    undo.append(holdLabel);undo.setAttribute('aria-describedby',holdLabel.id);
+    templates.setAttribute('role','group');templates.setAttribute('aria-label','Day actions');
+    templates.append(savePreset,assignPreset,undo);
     const footer=el('div','lt-footer');
     const download=btn('Download calendar','lt-primary',()=>{
       try{downloadFile(buildPacket('timeline'));say('Open the .ics file in Apple Calendar or Outlook to import this day.');}
@@ -207,11 +243,73 @@
       status.classList.toggle('lt-hint',!message);
       status.textContent=message||(agenda?'Drag to either clock to set a time, or onto a habit to snap.':'Drag the emoji to move. Pull the duration to resize.');
     }
-    async function update(plan,message,day=date){
-      if(writing)return false;writing=true;card.inert=true;download.disabled=true;
-      try{const ok=await api.save(day,plan);if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');if(host.isConnected){date=day;picker.value=day;api.select(day);paint();say(message);}return true;}
-      catch(e){say(e.message);return false;}finally{writing=false;card.inert=false;if(host.isConnected)download.disabled=!read().items.length;}
+    const savedPlan=day=>copyPlan(api.read(day)||empty());
+    async function update(plan,message,day=date,undoing=false){
+      if(writing)return false;
+      const previous=savedPlan(day),history=historyFor(day,previous);
+      writing=true;card.inert=true;download.disabled=true;
+      try{
+        const ok=await api.save(day,plan);
+        if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');
+        const current=savedPlan(day);
+        if(JSON.stringify(current)!==JSON.stringify(previous)){
+          rememberChange(day,current,undoing?history.past.slice(0,-1):[...history.past,previous]);
+        }
+        if(host.isConnected){date=day;picker.value=day;api.select(day);paint();say(message);}
+        return true;
+      }catch(e){say(e.message);return false;}
+      finally{writing=false;card.inert=false;if(host.isConnected)download.disabled=!read().items.length;}
     }
+    function undoLast(){
+      if(writing)return;
+      const previous=historyFor(date,savedPlan(date)).past.at(-1);
+      if(previous)update(previous,'Last timeline change undone.',date,true);
+      else say('No timeline change to undo for this day.');
+    }
+    function confirmClear(){
+      const day=date,plan=savedPlan(day),count=plan.items.length;
+      if(writing||!count)return;
+      const d=modal('Clear this day’s timeline?'),note=el('p','lt-note',
+        'Remove '+count+' scheduled habit'+(count===1?'':'s')+' from '+longDate(day)+'? Your check-ins and saved templates stay saved.');
+      const cancel=btn('Keep schedule','lt-settings',()=>d.close());
+      const confirm=btn('Clear timeline','lt-clear-confirm',async()=>{
+        const latest=savedPlan(day);
+        if(JSON.stringify(latest)!==JSON.stringify(plan)){d.close();paint();say('The schedule changed. Review it before clearing.');return;}
+        confirm.disabled=true;
+        if(await update({...plan,items:[]},'Timeline cleared. Tap Undo to restore it.',day))d.close();
+        else{confirm.disabled=false;note.textContent='Could not clear the timeline. Try again.';}
+      });
+      const row=el('div','lt-confirm-actions');row.append(cancel,confirm);d.append(note,row);cancel.focus();
+    }
+    let undoPress=null,ignoreUndoClick=false;
+    function endUndoPress(){
+      if(undoPress)clearTimeout(undoPress.timer);
+      undoPress=null;undo.classList.remove('lt-holding');
+    }
+    undo.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      endUndoPress();ignoreUndoClick=false;
+      if(!read().items.length)return;
+      undo.setPointerCapture(e.pointerId);
+      undo.classList.add('lt-holding');
+      undoPress={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+        ignoreUndoClick=true;heldPointer=e.pointerId;endUndoPress();confirmClear();
+      },650)};
+    },events);
+    undo.addEventListener('pointermove',e=>{
+      if(undoPress?.id===e.pointerId&&Math.hypot(e.clientX-undoPress.x,e.clientY-undoPress.y)>10){
+        ignoreUndoClick=true;endUndoPress();
+      }
+    },events);
+    for(const type of ['pointerup','pointercancel','lostpointercapture']){
+      undo.addEventListener(type,e=>{
+        if(undoPress?.id!==e.pointerId)return;
+        if(type!=='pointerup')ignoreUndoClick=true;
+        endUndoPress();
+      },events);
+    }
+    undo.addEventListener('contextmenu',e=>e.preventDefault(),events);
+    window.addEventListener('blur',()=>{if(undoPress){ignoreUndoClick=true;endUndoPress();}},events);
     function templateDialog(assign){
       const entries=api.templates().sort((a,b)=>a.name.localeCompare(b.name));
       const d=modal(assign?'Assign template':'Save day template'),f=el('form','lt-form'),error=el('p','lt-quantity-error');
@@ -472,8 +570,6 @@
           });
         }
       }
-      settings.setAttribute('aria-label',agenda?'Day options':'Calendar download options');
-      settings.title=agenda?'Day templates and download options':'Calendar download options';
       layout.setAttribute('aria-label',agenda?'Day schedule in time order':'Two twelve-hour timelines');
     }
     for(const t of [0,180,360,540,720]){
@@ -502,18 +598,12 @@
       savePreset.disabled=!items.length;assignPreset.disabled=api.templates().length===0;
       assignPreset.title=assignPreset.disabled?'Save a day template first.':'Choose a template and date';
       download.disabled=writing||!items.length;
+      undo.disabled=!items.length&&!historyFor(date,savedPlan(date)).past.length;
+      undo.title='Tap to undo your last timeline edit. Hold to clear this day.';
     }
     picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;api.select(date);layout.scrollTop=0;paint();say('');};
     function downloadOptions(){
-      const d=modal(agenda?'Day options':'Calendar download options'),p=read(),f=el('form','lt-form');
-      if(agenda){
-        const row=el('div','lt-template-tools');
-        for(const [assign,source] of [[false,savePreset],[true,assignPreset]]){
-          const button=btn(source.textContent,'lt-settings',()=>{d.close();templateDialog(assign);});
-          button.disabled=source.disabled;row.append(button);
-        }
-        d.append(row);
-      }
+      const d=modal('Calendar download options'),p=read(),f=el('form','lt-form');
       const at=choiceTime(p.reminder??0);at.required=false;
       if(p.reminder==null)at.value='';
       const reminder=()=>at.value?parseTime(at.value):null;
@@ -529,6 +619,7 @@
         try{downloadFile(buildPacket('reminder',{...p,reminder:reminder()}));d.close();say('Open the .ics file to import the day reminder.');}
         catch(err){f.append(el('p','lt-note',err.message));}
       }));
+      if(p.items.length)f.append(btn('Clear this day…','lt-settings',()=>{d.close();confirmClear();}));
       d.append(f);
     }
     function buildPacket(mode,plan=read()){
@@ -706,7 +797,7 @@
     observer.observe(host);if(dock)observer.observe(dock);
     window.addEventListener('resize',fitDay,events);
     document.fonts?.ready.then(()=>{if(!controller.signal.aborted)fitDay();});
-    activeCleanup=()=>{clearTap();clean();observer.disconnect();controller.abort();activeCleanup=null;};
+    activeCleanup=()=>{endUndoPress();clearTap();clean();observer.disconnect();controller.abort();activeCleanup=null;};
     paint();say('');
   }
   window.LedgerDayTimeline={mount,validate,validateTemplates,applyTemplate,packet,unmount:()=>activeCleanup?.()};

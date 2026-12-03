@@ -635,8 +635,19 @@ with sync_playwright() as pw:
               });
             }""",arg=len(names),timeout=5000)
         planner.screenshot(path=str(OUT / f'{ENGINE}-whole-day.png'))
-        planner.get_by_role('button',name='Day options',exact=True).tap()
-        expect(planner.get_by_role('dialog').get_by_role('button',name='Save day template')).to_be_visible()
+        actions=planner.get_by_role('group',name='Day actions')
+        undo=actions.get_by_role('button',name='Undo',exact=True)
+        save_preset=actions.get_by_role('button',name='Save day template',exact=True)
+        assign_preset=actions.get_by_role('button',name='Assign template',exact=True)
+        dock_top=planner.locator('#ledger-dock').bounding_box()['y']
+        for control in [save_preset,assign_preset,undo,planner.get_by_role('button',name='Download calendar',exact=True)]:
+            rect=control.bounding_box()
+            assert rect and rect['height']>=44 and 0<=rect['y'] and rect['y']+rect['height']<=dock_top+1, (control,rect,dock_top)
+        save_preset.tap()
+        expect(planner.get_by_label('Template name')).to_be_visible()
+        planner.get_by_role('button',name='Close',exact=True).tap()
+        assign_preset.tap()
+        expect(planner.get_by_label('Assign to date')).to_be_visible()
         planner.get_by_role('button',name='Close',exact=True).tap()
         with planner.expect_download() as complete_day:
             planner.get_by_role('button',name='Download calendar',exact=True).tap()
@@ -673,6 +684,55 @@ with sync_playwright() as pw:
         planner.get_by_label('Timeline date').fill('2026-11-30')
         expect(planner.locator('.lt-block:visible')).to_have_count(len(names))
         expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
+        def current_schedule():
+            return planner.evaluate("LedgerDays.drafts.dayTimelines[document.querySelector('.lt-date').value]")
+        def hold_undo():
+            rect=undo.bounding_box()
+            x,y=rect['x']+rect['width']/2,rect['y']+rect['height']/2
+            if touch:
+                touch.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+            else:
+                planner.mouse.move(x,y)
+                planner.mouse.down()
+            prompt=planner.get_by_role('dialog',name='Clear this day’s timeline?')
+            expect(prompt).to_be_visible()
+            if touch:
+                touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+            else:
+                planner.mouse.up()
+            return prompt
+        full_schedule=current_schedule()
+        undo.tap()
+        planner.wait_for_function("LedgerDays.drafts.dayTimelines['2026-11-30'].items.find(i=>i.name==='Supplements').duration===30")
+        assert len(current_schedule()['items'])==14
+        expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
+        before_clear=current_schedule()
+        prompt=hold_undo()
+        expect(prompt).to_contain_text('14 scheduled habits')
+        prompt.get_by_role('button',name='Keep schedule').tap()
+        assert current_schedule()==before_clear
+        prompt=hold_undo()
+        prompt.get_by_role('button',name='Clear timeline').tap()
+        expect(planner.locator('.lt-block')).to_have_count(0)
+        expect(planner.locator('.lt-chip')).to_have_count(14)
+        expect(planner.get_by_role('button',name='Download calendar',exact=True)).to_be_disabled()
+        expect(assign_preset).to_be_enabled()
+        assert planner.evaluate("dayEntryFor('2026-11-30').units.Meditation")==5
+        planner.get_by_label('Timeline date').fill('2026-12-20')
+        expect(undo).to_be_disabled()
+        planner.reload()
+        planner.get_by_label('Timeline date').fill('2026-11-30')
+        undo.tap()
+        expect(planner.locator('.lt-block:visible')).to_have_count(14)
+        assert current_schedule()==before_clear
+        assert current_schedule()!=full_schedule
+        expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
+        planner.get_by_role('button',name='Calendar download options',exact=True).click()
+        planner.get_by_role('button',name='Clear this day…').press('Enter')
+        expect(planner.get_by_role('button',name='Keep schedule')).to_be_focused()
+        planner.keyboard.press('Escape')
+        expect(planner.get_by_role('dialog')).to_have_count(0)
+        assert current_schedule()==before_clear
         planner_context.close()
         assert not errors, errors
         print(ENGINE + ': ongoing goals, catch-up, screen boundary, lifetime levels, history and responsive journeys passed')
