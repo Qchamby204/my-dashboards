@@ -381,7 +381,6 @@ with sync_playwright() as pw:
         chip = planner.get_by_role('button', name='Schedule 📖 Read', exact=True)
         chip.scroll_into_view_if_needed()
         assert chip.evaluate('(el) => getComputedStyle(el).touchAction') == 'none'
-        track = planner.locator('.lt-overview').bounding_box()
         touch = planner_context.new_cdp_session(planner) if ENGINE == 'chromium' else None
         def drag_habit(control, x, y):
             rect = control.bounding_box()
@@ -400,17 +399,27 @@ with sync_playwright() as pw:
         def day_item():
             return planner.evaluate("LedgerDays.drafts.dayTimelines['2026-12-04'].items[0]")
         def rail_at(minute):
-            return (track['x'] + track['width'] * minute/1440, track['y'] + track['height']/2)
+            half = min(1, minute//720)
+            track = planner.locator('.lt-half-heading').nth(half).bounding_box()
+            # Target the nearest physical CSS pixel so WebKit cannot truncate into the previous five-minute slot.
+            return (round(track['x'] + track['width'] * (minute-half*720)/720), round(track['y'] + track['height']/2))
         drag_habit(chip, *rail_at(360))
         expect(planner.locator('.lt-marker')).to_have_count(1)
         assert abs(day_item()['minute']-360) <= 5 and day_item()['duration'] == 30
         origin_minute = day_item()['minute']
         grip = planner.locator('.lt-grip')
-        rect = grip.bounding_box()
-        drag_habit(grip, rect['x']+rect['width']/2, rect['y']+rect['height']/2+33)
+        drag_habit(grip, *rail_at(origin_minute+90))
         expect(grip).to_contain_text('90m')
         assert day_item()['minute'] == origin_minute and day_item()['duration'] == 90
-        drag_habit(planner.locator('.lt-move'), *rail_at(480))
+        am, pm = (planner.locator('.lt-track').nth(i).bounding_box() for i in range(2))
+        assert am['x']+am['width'] < pm['x'] and abs(am['y']-pm['y']) < 1
+        move = planner.locator('.lt-move')
+        move.scroll_into_view_if_needed()
+        rect = move.bounding_box()
+        drag_habit(move, pm['x']+pm['width']/2, rect['y']+rect['height']/2)
+        expect(planner.locator('.lt-track').nth(1).locator('.lt-block')).to_have_count(1)
+        assert abs(day_item()['minute']-(origin_minute+720)) <= 5
+        drag_habit(move, *rail_at(480))
         planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-12-04'].items[0].minute-480)<=5")
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-04')
@@ -425,19 +434,29 @@ with sync_playwright() as pw:
             expect(block(habit)).to_be_visible()
         def block(key):
             return planner.locator('.lt-block').filter(has=planner.locator('.lt-habit-title', has_text=key))
+        planner.get_by_label('Timeline date').fill('2026-12-06')
+        planner.locator('.lt-chip').filter(has_text='Read').click()
+        planner.get_by_label('Time in Winnipeg').fill('11:40')
+        planner.get_by_label('Duration (minutes)').fill('60')
+        planner.get_by_role('button', name='Place habit', exact=True).click()
+        expect(planner.locator('.lt-track').first.locator('.lt-block')).to_have_count(1)
+        expect(planner.locator('.lt-track').last.locator('.lt-block')).to_have_count(1)
+        expect(planner.locator('.lt-track').first.locator('.lt-grip')).to_have_count(0)
+        expect(planner.locator('.lt-track').last.locator('.lt-time-range')).to_have_text('11:40 AM – 12:40 PM')
+        assert planner.evaluate("LedgerDays.drafts.dayTimelines['2026-12-06'].items.length") == 1
         planner.get_by_label('Timeline date').fill('2026-12-02')
         place('Supplements','08:00',1)
         place('Meditation','08:01',2)
         place('Read','08:01',140)
         expect(planner.locator('.lt-block')).to_have_count(3)
         tiny, middle, long = (block(h).evaluate('b=>b.getBoundingClientRect().toJSON()') for h in ['Supplements','Meditation','Read'])
-        assert min(tiny['height'],middle['height']) >= 54 and long['height'] >= tiny['height']+65
+        assert min(tiny['height'],middle['height']) >= 54 and long['height'] >= tiny['height']+45
         assert tiny['y']+tiny['height'] <= min(middle['y'],long['y'])+1
         for habit in ['Supplements','Meditation','Read']:
             row=block(habit)
             assert row.evaluate("""b=>{const title=b.querySelector('.lt-habit-title'),date=b.querySelector('.lt-item-date'),time=b.querySelector('.lt-time-range'),emoji=b.querySelector('.lt-move');
                 const r=b.getBoundingClientRect(),t=title.getBoundingClientRect(),d=date.getBoundingClientRect(),c=time.getBoundingClientRect();
-                return !!emoji.textContent && title.scrollWidth <= title.clientWidth+1 && t.right<=c.left+1 && c.right<=r.right && d.bottom<=r.bottom && t.top>=r.top}""")
+                return !!emoji.textContent && title.scrollWidth <= title.clientWidth+1 && (t.right<=c.left+1 || t.bottom<=c.top+1) && c.right<=r.right && d.bottom<=r.bottom && t.top>=r.top}""")
         expect(block('Supplements').locator('.lt-time-range')).to_have_text('8:00 AM – 8:01 AM')
         expect(block('Meditation').locator('.lt-item-date')).to_contain_text('Dec 2')
         assert not planner.evaluate("dayEntryFor(todayISO())")

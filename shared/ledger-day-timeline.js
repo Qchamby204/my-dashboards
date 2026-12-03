@@ -109,22 +109,75 @@
   function saveMail(config){localStorage.setItem(mailKey,JSON.stringify(config));}
   const shortDate=new Intl.DateTimeFormat('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
   const pixelsPerMinute=.55;
-  let activeCleanup;
+  const halfLength=dayLength/2;
+  function halfParts(item){
+    return [0,1].map(half=>({half,start:Math.max(0,item.minute-half*halfLength),end:Math.min(halfLength,endOf(item)-half*halfLength)})).filter(p=>p.start<p.end);
+  }
+
+  // Both columns use the same clock. Only stretch an interval when its cards
+  // need more room for readable labels or for simultaneous habits.
+  function clockLayout(groups,available){
+    const marks=new Set([0,180,360,540,720]),needs=new Map();
+    function reserve(start,end,height){
+      marks.add(start);marks.add(end);
+      if(!needs.has(end))needs.set(end,[]);
+      needs.get(end).push({start,height});
+    }
+    for(const column of groups){
+      let start=-1,stack=0;
+      for(const p of column){
+        if(start!==p.start){
+          if(stack)reserve(start,p.start,stack);
+          start=p.start;stack=0;
+        }
+        p.offset=stack;
+        stack+=p.minimum+4;
+        marks.add(p.end);
+      }
+      if(stack)reserve(start,halfLength,stack);
+    }
+    const times=[...marks].sort((a,b)=>a-b);
+    function positions(scale){
+      const ys=new Map([[0,0]]);
+      for(let i=1;i<times.length;i++){
+        const t=times[i],last=times[i-1];
+        let y=ys.get(last)+(t-last)*scale;
+        for(const r of needs.get(t)||[])y=Math.max(y,ys.get(r.start)+r.height);
+        ys.set(t,y);
+      }
+      return ys;
+    }
+    let low=Math.min(.095,available/halfLength),high=available/halfLength;
+    for(let i=0;i<10;i++){
+      const mid=(low+high)/2;
+      if(positions(mid).get(halfLength)>available)high=mid;else low=mid;
+    }
+    const ys=positions(low);
+    return {times,ys,height:ys.get(halfLength)};
+  }
+  let activeCleanup,activeHalf=0;
   function mount(host,api){
     activeCleanup?.();
     const controller=new AbortController(),events={signal:controller.signal};
-    let date=api.date(),writing=false,drag=null,suppress=false,scrollX=0,lastTap=null,singleTimer=null;
+    let date=api.date(),writing=false,drag=null,suppress=false,scrollX=0,lastTap=null,singleTimer=null,heldPointer=null;
     const catalog=new Map(api.habits().map(h=>[h.key,h]));
     const read=()=>{const p=api.read(date)||empty();return {...p,items:p.items.map(i=>({...i,...(catalog.get(i.key)||{})}))};};
     host.replaceChildren();const card=el('section','lt-card');card.setAttribute('aria-label','Full day habit timeline');host.append(card);
     const title=el('div','lt-heading');title.append(el('h1','','Day timeline'));
     const picker=el('input','lt-date');picker.type='date';picker.value=date;picker.setAttribute('aria-label','Timeline date');title.append(picker);card.append(title);
     const tray=el('div','lt-tray');tray.setAttribute('aria-label','Habits to schedule');card.append(tray);
-    const overview=el('div','lt-overview'),rail=el('div','lt-rail'),ticks=el('div','lt-clock-scale');
-    overview.setAttribute('aria-label','24-hour schedule overview');rail.setAttribute('aria-hidden','true');
-    for(const tick of ['12 AM','6 AM','Noon','6 PM','12 AM'])ticks.append(el('span','',tick));
-    overview.append(rail,ticks);card.append(overview);
-    const layout=el('div','lt-layout');layout.tabIndex=0;layout.setAttribute('role','region');layout.setAttribute('aria-label','Scheduled habits');card.append(layout);
+    const overview=el('div','lt-overview'),layout=el('div','lt-layout'),board=el('div','lt-board');
+    layout.tabIndex=0;layout.setAttribute('role','region');layout.setAttribute('aria-label','Two twelve-hour timelines');
+    const headers=[],tracks=[],rails=[],captions=['Midnight to noon','Noon to midnight'];
+    for(const [half,caption] of captions.entries()){
+      const header=el('div','lt-half-heading'),heading=el('h2','',caption),rail=el('div','lt-rail'),track=el('section','lt-track');
+      heading.id='lt-half-'+half;track.setAttribute('aria-labelledby',heading.id);track.dataset.half=half;
+      header.append(heading,rail);overview.append(header);board.append(track);
+      headers.push(header);tracks.push(track);rails.push(rail);
+    }
+    const ruler=el('div','lt-ruler');ruler.setAttribute('aria-hidden','true');board.append(ruler);
+    layout.append(board);card.append(overview,layout);
+    let segments=[[],[]],clock=null;
     const status=el('div','lt-status');status.setAttribute('role','status');
     const templates=el('div','lt-template-tools');
     const savePreset=btn('Save day template','lt-tool',()=>templateDialog(false)),assignPreset=btn('Assign template','lt-tool',()=>templateDialog(true));
@@ -183,11 +236,12 @@
       return record.config?.kind==='count'?'Clear '+item.name+' check-in':'Edit '+item.name+' · '+record.saved+' '+record.config?.unit;
     }
     function focusHabit(key,animate){
-      const block=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).find(b=>b.dataset.spanKey===key);
+      const blocks=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).filter(b=>b.dataset.spanKey===key);
+      const block=blocks.find(b=>Number(b.parentElement.dataset.half)===activeHalf)||blocks[0];
       if(!block)return;
       block.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
       block.querySelector('.lt-marker')?.focus({preventScroll:true});
-      if(animate)block.classList.add('lt-just-closed');
+      if(animate)blocks.forEach(b=>b.classList.add('lt-just-closed'));
     }
     function complete(item){
       if(writing)return;
@@ -265,6 +319,7 @@
     }
     function clearTap(){clearTimeout(singleTimer);singleTimer=null;lastTap=null;}
     function faceClick(event,item){
+      activeHalf=Number(event.currentTarget.closest('.lt-track')?.dataset.half)||0;
       if(suppress||writing)return;
       if(event.detail===0){clearTap();complete(item);return;}
       const now=performance.now();
@@ -274,10 +329,10 @@
       clearTap();lastTap={key:item.key,at:now};
       singleTimer=setTimeout(()=>{clearTap();if(host.isConnected&&!drag)edit(item);},420);
     }
-    function drawBlock(item){
+    function drawBlock(item,part){
       const block=el('article','lt-block'),record=api.checkin(date,item.key);
-      block.dataset.spanKey=item.key;block.style.setProperty('--lt-extra',Math.round(durationOf(item)*pixelsPerMinute)+'px');
-      if(item.minute>=720)block.classList.add('lt-pm');
+      block.dataset.spanKey=item.key;block.style.setProperty('--lt-extra',Math.round((part.end-part.start)*pixelsPerMinute)+'px');
+      if(part.half===1)block.classList.add('lt-pm');
       if(record.saved)block.classList.add('lt-completed');
       const move=btn(item.emoji,'lt-move',event=>{if(event.detail===0)edit(item);else faceClick(event,item);});
       move.dataset.moveKey=item.key;move.title='Drag to move '+item.name;move.setAttribute('aria-label',move.title);
@@ -293,14 +348,35 @@
       const grip=btn('','lt-grip',()=>{if(!suppress)edit(item);});
       grip.dataset.resizeKey=item.key;grip.title='Pull to change duration';grip.setAttribute('aria-label','Adjust duration of '+item.name+' · '+scheduleText(item));
       grip.append(el('span','lt-grip-icon'),el('small','lt-grip-duration',durationOf(item)+'m'));
-      block.append(move,face,grip);layout.append(block);
+      block.append(move,face);
+      if(part.end+halfLength*part.half===endOf(item))block.append(grip);
+      tracks[part.half].append(block);segments[part.half].push({...part,block});
     }
     function railMark(item,preview=false){
-      const mark=el('span','lt-rail-mark'+(preview?' lt-preview':''));
-      mark.style.left=(100*item.minute/dayLength)+'%';mark.style.width=(100*durationOf(item)/dayLength)+'%';
-      if(item.minute>=720)mark.classList.add('lt-pm');
-      if(!preview&&api.checkin(date,item.key).saved)mark.classList.add('lt-rail-done');
-      rail.append(mark);
+      for(const p of halfParts(item)){
+        const mark=el('span','lt-rail-mark'+(preview?' lt-preview':''));
+        mark.style.left=(100*p.start/halfLength)+'%';mark.style.width=(100*(p.end-p.start)/halfLength)+'%';
+        if(p.half)mark.classList.add('lt-pm');
+        if(!preview&&api.checkin(date,item.key).saved)mark.classList.add('lt-rail-done');
+        rails[p.half].append(mark);
+      }
+    }
+    function alignClock(){
+      if(drag||!layout.clientHeight)return;
+      for(const p of segments.flat())p.block.style.height='';
+      for(const p of segments.flat())p.minimum=p.block.offsetHeight;
+      clock=clockLayout(segments,Math.max(1,layout.clientHeight-16));
+      board.style.height=Math.ceil(clock.height+16)+'px';
+      for(const column of segments)column.forEach((p,i)=>{
+        const y=clock.ys.get(p.start)+p.offset,next=column[i+1];
+        const limit=next?clock.ys.get(next.start)+next.offset-4:clock.height;
+        p.block.style.top=y+'px';p.block.style.height=Math.max(p.minimum,Math.min(limit,clock.ys.get(p.end))-y)+'px';
+      });
+      ruler.replaceChildren();
+      for(const t of [0,180,360,540,720]){
+        const tick=el('span','lt-tick');tick.dataset.minute=t;tick.style.top=clock.ys.get(t)+'px';
+        tick.append(el('b','',String(t/60%12||12)));ruler.append(tick);
+      }
     }
     function paint(){
       const plan=read();scrollX=tray.scrollLeft;tray.replaceChildren();
@@ -316,10 +392,12 @@
       }
       tray.scrollLeft=scrollX;
       const pos=layout.scrollTop;
-      layout.replaceChildren();rail.replaceChildren();
-      const items=sorted(plan.items);
-      for(const item of items){drawBlock(item);railMark(item);}
-      if(!items)layout.append(el('p','lt-empty','Drag a habit onto the day clock, or tap one to choose a time.'));
+      tracks.forEach(t=>t.replaceChildren());rails.forEach(r=>r.replaceChildren());segments=[[],[]];
+      for(const item of sorted(plan.items)){
+        for(const part of halfParts(item))drawBlock(item,part);
+        railMark(item);
+      }
+      const items=plan.items;alignClock();
       layout.scrollTop=pos;
       savePreset.disabled=!items.length;assignPreset.disabled=api.templates().length===0;
       assignPreset.title=assignPreset.disabled?'Save a day template first.':'Choose a template and date';
@@ -367,36 +445,37 @@
       }catch(err){say(err.message);}
     }
     function targetAt(x,y){
-      const railBox=overview.getBoundingClientRect(),listBox=layout.getBoundingClientRect();
-      if(x>=railBox.left-4&&x<=railBox.right+4&&y>=railBox.top-6&&y<=railBox.bottom+3){
-        return {minute:clamp((x-railBox.left)/railBox.width,0,1)*dayLength,onRail:true};
+      for(const [half,header] of headers.entries()){
+        const r=header.getBoundingClientRect();
+        if(x>=r.left&&x<=r.right&&y>=r.top-3&&y<=r.bottom+2)
+          return {minute:half*halfLength+clamp((x-r.left)/r.width,0,1)*halfLength,onRail:true};
       }
-      if(x<listBox.left-4||x>listBox.right+4||y<listBox.top-12||y>listBox.bottom+12)return null;
-      const rows=Array.from(layout.querySelectorAll('.lt-block')),items=new Map(read().items.map(i=>[i.key,i]));
-      for(const row of rows){
-        const box=row.getBoundingClientRect(),item=items.get(row.dataset.spanKey);
-        if(y<=box.bottom)return {minute:item.minute+clamp((y-box.top)/box.height,0,1)*durationOf(item)};
+      const viewport=layout.getBoundingClientRect();
+      if(!clock||y<viewport.top-5||y>viewport.bottom+5)return null;
+      for(const [half,track] of tracks.entries()){
+        const r=track.getBoundingClientRect();if(x<r.left||x>r.right)continue;
+        const py=clamp(y-r.top,0,clock.height),{times,ys}=clock;
+        const i=times.findIndex(t=>ys.get(t)>=py),hi=times[Math.max(0,i)],lo=times[Math.max(0,i-1)];
+        const minute=lo===hi?lo:lo+(py-ys.get(lo))*(hi-lo)/(ys.get(hi)-ys.get(lo));
+        return {minute:half*halfLength+minute};
       }
-      return {minute:rows.length?endOf(items.get(rows.at(-1).dataset.spanKey)):clamp((y-listBox.top)/listBox.height,0,1)*dayLength};
-    }
-    function dragTarget(x,y){
-      const target=targetAt(x,y);
-      if(target||drag.tray)return target;
-      const box=layout.getBoundingClientRect();
-      return x>=box.left-12&&x<=box.right+12?{onRail:false}:null;
+      return null;
     }
     function previewCard(item){
       const block=drag.b.closest('.lt-block');if(!block)return;
-      block.style.setProperty('--lt-extra',Math.round(durationOf(item)*pixelsPerMinute)+'px');
+      const p=halfParts(item).find(p=>p.half===Number(block.parentElement.dataset.half));
+      if(p&&drag.resize){
+        block.style.setProperty('--lt-extra',Math.round((p.end-p.start)*pixelsPerMinute)+'px');
+        block.style.height='';
+      }
       block.querySelector('.lt-start').textContent=time(item.minute);
       block.querySelector('.lt-end').textContent=time(endOf(item));
-      block.querySelector('.lt-grip-duration').textContent=durationOf(item)+'m';
+      const duration=block.querySelector('.lt-grip-duration');if(duration)duration.textContent=durationOf(item)+'m';
     }
-    function placement(target,clientY){
+    function placement(target){
       if(!target)return null;
-      const {item,resize,tray:fromTray}=drag;
-      const snap=n=>Math.round(n/dragStep)*dragStep;
-      const delta=snap((clientY-drag.y)/pixelsPerMinute);
+      const {item,resize,tray:fromTray,origin}=drag,snap=n=>Math.round(n/dragStep)*dragStep;
+      const delta=snap(target.minute-(origin?.minute??target.minute));
       if(resize){
         const end=clamp(target.onRail?snap(target.minute):endOf(item)+delta,item.minute+1,dayLength);
         return {...item,duration:end-item.minute};
@@ -409,9 +488,19 @@
     function clean(){
       if(!drag)return;
       clearTimeout(drag.holdTimer);if(drag.mode==='drag')previewCard(drag.item);drag.ghost?.remove();
-      card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));rail.querySelector('.lt-preview')?.remove();
-      drag=null;
+      card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));rails.forEach(r=>r.querySelector('.lt-preview')?.remove());
+      drag=null;alignClock();
     }
+    // A hold opens a dialog under the finger. Consume its release so it cannot
+    // activate a check-in button until a fresh tap starts.
+    const capture={...events,capture:true};
+    document.addEventListener('pointerdown',()=>{heldPointer=null;},capture);
+    document.addEventListener('pointerup',e=>{
+      if(e.pointerId===heldPointer){e.preventDefault();e.stopImmediatePropagation();}
+    },capture);
+    document.addEventListener('click',e=>{
+      if(heldPointer!==null&&e.detail){heldPointer=null;e.preventDefault();e.stopImmediatePropagation();}
+    },capture);
     card.addEventListener('pointerdown',e=>{
       const b=e.target.closest('[data-resize-key],[data-move-key],[data-habit-key]');
       if(!b||writing||!e.isPrimary||e.button!==0)return;
@@ -420,10 +509,11 @@
       suppress=false;
       const item=read().items.find(i=>i.key===key)||catalog.get(key);if(!item)return;
       const face=b.classList.contains('lt-marker');
-      drag={item,b,id:e.pointerId,x:e.clientX,y:e.clientY,tray:b.classList.contains('lt-chip'),resize:!!b.dataset.resizeKey,
+      activeHalf=Number(b.closest('.lt-track')?.dataset.half)||0;
+      drag={item,b,origin:targetAt(e.clientX,e.clientY),id:e.pointerId,x:e.clientX,y:e.clientY,tray:b.classList.contains('lt-chip'),resize:!!b.dataset.resizeKey,
         scroll:tray.scrollLeft,touchFace:face&&e.pointerType!=='mouse'};
       if((face||b.dataset.moveKey)&&api.checkin(date,key).available){
-        drag.holdTimer=setTimeout(()=>{clearTap();suppress=true;clean();complete(item);},550);
+        drag.holdTimer=setTimeout(()=>{heldPointer=drag.id;clearTap();suppress=true;clean();complete(item);},550);
       }
       if(!drag.touchFace)b.setPointerCapture(e.pointerId);
     },events);
@@ -442,15 +532,15 @@
       if(!drag.ghost){
         drag.ghost=el('span','lt-ghost');document.body.append(drag.ghost);drag.b.closest('.lt-block')?.classList.add('lt-origin');
       }
-      const next=placement(dragTarget(e.clientX,e.clientY),e.clientY);
-      rail.querySelector('.lt-preview')?.remove();if(next){railMark(next,true);previewCard(next);}
+      const next=placement(targetAt(e.clientX,e.clientY));
+      rails.forEach(r=>r.querySelector('.lt-preview')?.remove());if(next){railMark(next,true);previewCard(next);}
       drag.ghost.textContent=drag.item.emoji+' '+drag.item.name+(next?' · '+scheduleText(next):'');
       drag.ghost.style.left=Math.max(6,Math.min(innerWidth-drag.ghost.offsetWidth-6,e.clientX-22))+'px';
       drag.ghost.style.top=Math.max(4,e.clientY-drag.ghost.offsetHeight-12)+'px';
     },events);
     card.addEventListener('pointerup',e=>{
       if(!drag||drag.id!==e.pointerId)return;
-      const next=drag.mode==='drag'?placement(dragTarget(e.clientX,e.clientY),e.clientY):null;
+      const next=drag.mode==='drag'?placement(targetAt(e.clientX,e.clientY)):null;
       if(drag.mode)suppress=true;
       clean();if(next)put(next,next.minute,next.duration);
     },events);
@@ -458,8 +548,21 @@
     card.addEventListener('pointercancel',cancelPointer,events);
     card.addEventListener('lostpointercapture',cancelPointer,events);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearTap();clean();}},events);
-    activeCleanup=()=>{clearTap();clean();controller.abort();activeCleanup=null;};
-    paint();say('Drag the emoji to move. Double-tap or hold the habit to check in.');
+    function fitDay(){
+      const dock=document.getElementById('ledger-dock');
+      const bottom=dock?.getBoundingClientRect().top||innerHeight;
+      const cardBox=card.getBoundingClientRect();
+      const otherHeight=cardBox.height-layout.offsetHeight;
+      const height=clamp(Math.floor(bottom-Math.max(cardBox.top,0)-otherHeight-12),104,540);
+      if(layout.style.height!==height+'px')layout.style.height=height+'px';
+      alignClock();
+    }
+    const observer=new ResizeObserver(fitDay);observer.observe(card);
+    const dock=document.getElementById('ledger-dock');if(dock)observer.observe(dock);
+    window.addEventListener('resize',fitDay,events);
+    document.fonts?.ready.then(()=>{if(!controller.signal.aborted)alignClock();});
+    activeCleanup=()=>{clearTap();clean();observer.disconnect();controller.abort();activeCleanup=null;};
+    paint();say('Drag a habit to a time. Double-tap or hold to check in.');
   }
   window.LedgerDayTimeline={mount,validate,validateTemplates,applyTemplate,packet,unmount:()=>activeCleanup?.()};
 })();
