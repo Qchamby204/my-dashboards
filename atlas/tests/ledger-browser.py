@@ -644,10 +644,20 @@ with sync_playwright() as pw:
         # Snap one agenda card immediately after Read and resize it on the PM clock.
         supplements=block('Supplements')
         read_rect=block('Read').bounding_box()
-        drag_habit(supplements.locator('.lt-move'),read_rect['x']+read_rect['width']/2,read_rect['y']+read_rect['height']*.8)
-        planned=planner.evaluate("LedgerDays.drafts.dayTimelines['2026-11-30'].items")
-        times={item['name']:item for item in planned}
-        assert times['Supplements']['minute']==times['Read']['minute']+times['Read']['duration']
+        drop_x=read_rect['x']+read_rect['width']/2
+        drop_y=read_rect['y']+read_rect['height']*.8
+        move=supplements.locator('.lt-move')
+        expect(move).to_be_visible()
+        assert move.evaluate("""el=>{
+          const b=el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        }"""), 'The drag handle must receive touch at its centre'
+        drag_habit(move,drop_x,drop_y)
+        planner.wait_for_function("""()=>{
+          const items=LedgerDays.drafts.dayTimelines['2026-11-30'].items;
+          const read=items.find(item=>item.name==='Read');
+          return items.find(item=>item.name==='Supplements').minute===read.minute+read.duration;
+        }""",timeout=5000)
         drag_habit(supplements.locator('.lt-grip'),*rail_at(900))
         planner.wait_for_function("Math.abs(LedgerDays.drafts.dayTimelines['2026-11-30'].items.find(i=>i.name==='Supplements').minute+LedgerDays.drafts.dayTimelines['2026-11-30'].items.find(i=>i.name==='Supplements').duration-900)<6")
         expect(planner.locator('.lt-block:visible')).to_have_count(len(names))

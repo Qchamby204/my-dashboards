@@ -181,7 +181,7 @@
     const ruler=el('div','lt-ruler');ruler.setAttribute('aria-hidden','true');board.append(ruler);
     layout.append(board);card.append(overview,layout);
     let segments=[[],[]];
-    let agenda=false;
+    let agenda=false,fitPending=false;
     for(const header of headers){
       const hours=el('div','lt-rail-hours');hours.setAttribute('aria-hidden','true');
       for(const hour of ['12','3','6','9','12'])hours.append(el('span','',hour));
@@ -260,7 +260,6 @@
       const blocks=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).filter(b=>b.dataset.spanKey===key&&!b.hidden);
       const block=blocks.find(b=>Number(b.parentElement.dataset.half)===activeHalf)||blocks[0];
       if(!block)return;
-      block.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
       block.querySelector('.lt-marker')?.focus({preventScroll:true});
       if(animate)blocks.forEach(b=>b.classList.add('lt-just-closed'));
     }
@@ -421,7 +420,9 @@
       return used;
     }
     function fitDay(){
-      if(drag||!card.isConnected||!card.offsetWidth)return;
+      if(drag){fitPending=true;return;}
+      if(!card.isConnected||!card.offsetWidth)return;
+      fitPending=false;
       // Measure from the same two-clock layout on every resize. The agenda can
       // grow naturally with large text without influencing the next decision.
       card.classList.remove('lt-agenda');
@@ -432,7 +433,7 @@
       }
       const dockTop=document.getElementById('ledger-dock')?.getBoundingClientRect().top||innerHeight;
       const box=card.getBoundingClientRect(),chrome=box.height-layout.offsetHeight;
-      const boardHeight=clamp(Math.floor(dockTop-Math.max(box.top,0)-chrome-12),104,540);
+      const boardHeight=clamp(Math.floor(dockTop-Math.max(box.top+window.scrollY,0)-chrome-12),104,540);
       layout.style.height=boardHeight+'px';
       const height=boardHeight-16;
       agenda=false;
@@ -544,10 +545,12 @@
         return {half,edge,onRail,y,minute:base+halfLength*clamp(offset/span,0,1),span};
       }
       if(agenda&&y>=viewport.top&&y<=viewport.bottom){
-        const block=document.elementFromPoint(x,y)?.closest('.lt-block');
-        if(block&&board.contains(block)){
+        for(const parts of segments)for(const {block,item} of parts){
+          if(block.hidden)continue;
           const rect=block.getBoundingClientRect();
-          return {neighbor:block.dataset.spanKey,after:y>=rect.top+rect.height/2,block};
+          if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<rect.bottom){
+            return {neighbor:item.key,after:y>=rect.top+rect.height/2,block};
+          }
         }
       }
       return null;
@@ -621,7 +624,7 @@
       if(!drag)return;
       clearTimeout(drag.holdTimer);drag.ghost?.remove();clearPreview();
       card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));
-      drag=null;fitDay();
+      drag=null;if(fitPending)fitDay();
     }
     // A hold or double tap opens a dialog under the finger. Only a fresh
     // tap may activate its check-in buttons.
@@ -684,8 +687,14 @@
     card.addEventListener('pointercancel',cancelPointer,events);
     card.addEventListener('lostpointercapture',cancelPointer,events);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearTap();clean();}},events);
-    const observer=new ResizeObserver(fitDay);observer.observe(card);
-    const dock=document.getElementById('ledger-dock');if(dock)observer.observe(dock);
+    const dock=document.getElementById('ledger-dock');
+    let hostWidth=host.clientWidth,dockHeight=dock?.offsetHeight||0;
+    const observer=new ResizeObserver(()=>{
+      const width=host.clientWidth,height=dock?.offsetHeight||0;
+      if(width===hostWidth&&height===dockHeight)return;
+      hostWidth=width;dockHeight=height;fitDay();
+    });
+    observer.observe(host);if(dock)observer.observe(dock);
     window.addEventListener('resize',fitDay,events);
     document.fonts?.ready.then(()=>{if(!controller.signal.aborted)fitDay();});
     activeCleanup=()=>{clearTap();clean();observer.disconnect();controller.abort();activeCleanup=null;};
