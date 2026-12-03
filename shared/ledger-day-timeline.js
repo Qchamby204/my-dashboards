@@ -14,14 +14,35 @@
   function validate(records){
     if(!records||Array.isArray(records)||typeof records!=='object')throw Error('Invalid day timelines.');
     for(const [date,plan] of Object.entries(records)){
-      if(!dateOK(date)||!plan||!Array.isArray(plan.items)||plan.items.length>200||!(plan.reminder==null||minuteOK(plan.reminder)))throw Error('Invalid day timeline.');
-      const seen=new Set();
-      for(const item of plan.items){
-        if(!item||typeof item.key!=='string'||!item.key||seen.has(item.key)||!minuteOK(item.minute)||typeof item.name!=='string'||typeof item.emoji!=='string')throw Error('Invalid scheduled habit.');
-        if(item.duration!==undefined&&(!Number.isInteger(item.duration)||item.duration<1||item.minute+item.duration>dayLength))throw Error('Invalid scheduled habit duration.');
-        seen.add(item.key);
-      }
+      if(!dateOK(date))throw Error('Invalid timeline date.');
+      validatePlan(plan);
     }
+  }
+  function validatePlan(plan){
+    if(!plan||!Array.isArray(plan.items)||plan.items.length>200||!(plan.reminder==null||minuteOK(plan.reminder)))throw Error('Invalid day timeline.');
+    const seen=new Set();
+    for(const item of plan.items){
+      if(!item||typeof item.key!=='string'||!item.key||seen.has(item.key)||!minuteOK(item.minute)||typeof item.name!=='string'||typeof item.emoji!=='string')throw Error('Invalid scheduled habit.');
+      if(item.duration!==undefined&&(!Number.isInteger(item.duration)||item.duration<1||item.minute+item.duration>dayLength))throw Error('Invalid scheduled habit duration.');
+      seen.add(item.key);
+    }
+  }
+  function validateTemplates(records){
+    if(!records||Array.isArray(records)||typeof records!=='object')throw Error('Invalid day templates.');
+    const names=new Set();
+    for(const [id,t] of Object.entries(records)){
+      if(!t||t.id!==id||!id||typeof t.name!=='string'||!t.name.trim()||t.name.length>64)throw Error('Invalid day template.');
+      const name=t.name.trim().toLowerCase();if(names.has(name))throw Error('A template with that name already exists.');
+      names.add(name);validatePlan(t.plan);
+    }
+  }
+  function copyPlan(plan){
+    return {items:plan.items.map(({key,name,emoji,minute,duration})=>({key,name,emoji,minute,...(duration===undefined?{}:{duration})})),reminder:plan.reminder??null};
+  }
+  function applyTemplate(template,existing){
+    const copy=copyPlan(template.plan),keys=new Set(copy.items.map(i=>i.key));
+    const plan={items:sorted([...existing.items.filter(i=>!keys.has(i.key)),...copy.items]),reminder:copy.reminder??existing.reminder??null};
+    validatePlan(plan);return plan;
   }
   const time=m=>String(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m%dayLength<720?' AM':' PM');
   const timeRange=item=>time(item.minute)+' – '+time(endOf(item));
@@ -86,50 +107,72 @@
   }
   function readMail(){try{return JSON.parse(localStorage.getItem(mailKey))||{};}catch{return {};}}
   function saveMail(config){localStorage.setItem(mailKey,JSON.stringify(config));}
-  // Allocate a lane only while intervals overlap. Consecutive habits share the same lane.
-  function daySegments(items,half){
-    const base=half*720,segments=sorted(items).map(item=>({
-      item,start:Math.max(0,item.minute-base),end:Math.min(720,endOf(item)-base)
-    })).filter(s=>s.start<s.end);
-    let group=[],lanes=[],groupEnd=0;
-    function finishGroup(){
-      for(const s of group)s.columns=lanes.length;
-      group=[];lanes=[];
-    }
-    for(const s of segments){
-      if(!group.length||s.start>=groupEnd){finishGroup();groupEnd=s.end;}
-      groupEnd=Math.max(groupEnd,s.end);
-      let lane=lanes.findIndex(previous=>previous.end<=s.start);
-      if(lane<0)lane=lanes.length;
-      s.lane=lane;lanes[lane]=s;group.push(s);
-    }
-    finishGroup();
-    return segments;
-  }
+  const shortDate=new Intl.DateTimeFormat('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+  const pixelsPerMinute=.55;
   let activeCleanup;
   function mount(host,api){
     activeCleanup?.();
     const controller=new AbortController(),events={signal:controller.signal};
-    let date=api.date(),writing=false,drag=null,suppress=false,observer=null,scrollX=0;
+    let date=api.date(),writing=false,drag=null,suppress=false,scrollX=0,lastTap=null,singleTimer=null;
     const catalog=new Map(api.habits().map(h=>[h.key,h]));
     const read=()=>{const p=api.read(date)||empty();return {...p,items:p.items.map(i=>({...i,...(catalog.get(i.key)||{})}))};};
     host.replaceChildren();const card=el('section','lt-card');card.setAttribute('aria-label','Full day habit timeline');host.append(card);
     const title=el('div','lt-heading');title.append(el('h1','','Day timeline'));
     const picker=el('input','lt-date');picker.type='date';picker.value=date;picker.setAttribute('aria-label','Timeline date');title.append(picker);card.append(title);
     const tray=el('div','lt-tray');tray.setAttribute('aria-label','Habits to schedule');card.append(tray);
-    const layout=el('div','lt-layout');card.append(layout);
+    const overview=el('div','lt-overview'),rail=el('div','lt-rail'),ticks=el('div','lt-clock-scale');
+    overview.setAttribute('aria-label','24-hour schedule overview');rail.setAttribute('aria-hidden','true');
+    for(const tick of ['12 AM','6 AM','Noon','6 PM','12 AM'])ticks.append(el('span','',tick));
+    overview.append(rail,ticks);card.append(overview);
+    const layout=el('div','lt-layout');layout.tabIndex=0;layout.setAttribute('role','region');layout.setAttribute('aria-label','Scheduled habits');card.append(layout);
     const status=el('div','lt-status');status.setAttribute('role','status');
+    const templates=el('div','lt-template-tools');
+    const savePreset=btn('Save day template','lt-tool',()=>templateDialog(false)),assignPreset=btn('Assign template','lt-tool',()=>templateDialog(true));
+    templates.append(savePreset,assignPreset);
     const footer=el('div','lt-footer');
-    const send=btn('Send my day','lt-primary',()=>sendDay());const settings=btn('Email & reminder','lt-settings',()=>mailDialog());footer.append(send,settings);card.append(footer,status);
-    const tracks=[];
-    for(const [i,name] of ['Midnight to noon','Noon to midnight'].entries()){
-      const section=el('section','lt-half');section.append(el('h2','',name));const track=el('div','lt-track');track.dataset.half=i;section.append(track);layout.append(section);tracks.push(track);
-    }
+    const send=btn('Send my day','lt-primary',()=>sendDay()),settings=btn('Email & reminder','lt-settings',()=>mailDialog());
+    footer.append(send,settings);card.append(templates,footer,status);
     function say(message){status.textContent=message;}
-    async function update(plan,message){
+    async function update(plan,message,day=date){
       if(writing)return false;writing=true;send.disabled=true;
-      try{const ok=await api.save(date,plan);if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');if(host.isConnected){paint();say(message);}return true;}
+      try{const ok=await api.save(day,plan);if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');if(host.isConnected){date=day;picker.value=day;api.select(day);paint();say(message);}return true;}
       catch(e){say(e.message);return false;}finally{writing=false;if(host.isConnected)send.disabled=!read().items.length;}
+    }
+    function templateDialog(assign){
+      const entries=api.templates().sort((a,b)=>a.name.localeCompare(b.name));
+      const d=modal(assign?'Assign template':'Save day template'),f=el('form','lt-form'),error=el('p','lt-quantity-error');
+      error.setAttribute('role','alert');error.hidden=true;d.append(f);
+      const name=el('input'),select=el('select'),day=el('input'),note=el('p','lt-note');
+      if(assign){
+        for(const entry of entries){const o=el('option','',entry.name);o.value=entry.id;select.append(o);}
+        day.type='date';day.required=true;day.value=date;
+        const preview=()=>{
+          const t=entries[select.selectedIndex];if(!t)return;
+          const current=api.read(day.value)||empty(),keys=new Set(t.plan.items.map(i=>i.key)),matching=current.items.filter(i=>keys.has(i.key)).length;
+          note.textContent=t.plan.items.length+' scheduled habit'+(t.plan.items.length===1?'':'s')+(matching?' · '+matching+' existing time'+(matching===1?'':'s')+' will update':'')+(current.items.length>matching?' · other habits stay in place':'');
+        };
+        select.onchange=preview;day.oninput=preview;preview();
+        f.append(field('Day template',select),field('Assign to date',day),note);
+      }else{
+        name.required=true;name.maxLength=64;name.placeholder='e.g. Workday';name.autocomplete='off';
+        f.append(field('Template name',name),el('p','lt-note',longDate(date)));
+      }
+      const save=btn(assign?'Assign template':'Save template','lt-primary');save.type='submit';f.append(error,save);
+      f.onsubmit=async event=>{
+        event.preventDefault();if(save.disabled)return;save.disabled=true;
+        try{
+          if(assign){
+            const t=entries.find(t=>t.id===select.value);if(!t||!dateOK(day.value))throw Error('Choose a template and date.');
+            if(!await update(applyTemplate(t,api.read(day.value)||empty()),t.name+' assigned.',day.value))throw Error('Could not assign this template.');
+          }else{
+            const title=name.value.trim();if(!title)throw Error('Enter a name for this template.');
+            const template={id:crypto.randomUUID(),name:title,plan:copyPlan(read())};
+            if(!await api.saveTemplate(template))throw Error('Could not save this template. Review the Ledger save status and try again.');
+            paint();say(title+' template saved.');
+          }
+          d.close();
+        }catch(err){save.disabled=false;error.hidden=false;error.textContent=err.message;}
+      };
     }
     function put(item,minute,duration){
       const p=read(),next={key:item.key,emoji:item.emoji,name:item.name,minute,duration};
@@ -139,20 +182,31 @@
       if(!record.saved)return 'Mark '+item.name+' complete';
       return record.config?.kind==='count'?'Clear '+item.name+' check-in':'Edit '+item.name+' · '+record.saved+' '+record.config?.unit;
     }
-    function focusCheck(key){
-      const checks=document.querySelectorAll('#ledger-view-timeline .lt-check');
-      Array.from(checks).find(button=>button.dataset.completeKey===key)?.focus({preventScroll:true});
+    function focusHabit(key,animate){
+      const block=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).find(b=>b.dataset.spanKey===key);
+      if(!block)return;
+      block.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      block.querySelector('.lt-marker')?.focus({preventScroll:true});
+      if(animate)block.classList.add('lt-just-closed');
     }
-    async function complete(item){
-      if(writing||suppress)return;
+    function complete(item){
+      if(writing)return;
       const day=date,key=item.key,record=api.checkin(day,key);
-      if(!record.available)return;
+      if(!record.available){edit(item);return;}
       async function commit(amount){
         if(writing)return false;
         writing=true;
         try{return await api.log(day,key,amount);}finally{writing=false;}
       }
-      if(record.config.kind==='count'){if(await commit(record.saved?0:1))focusCheck(key);return;}
+      if(record.config.kind==='count'){
+        const d=modal(item.emoji+' '+item.name),note=el('p','lt-checkin-date',longDate(day)+' · '+timeRange(item));
+        const action=btn(record.saved?'Reopen habit':'Mark complete','lt-primary',async()=>{
+          action.disabled=true;
+          if(await commit(record.saved?0:1)){d.close();focusHabit(key,!record.saved);}
+          else{action.disabled=false;note.textContent='Could not save this check-in. Try again.';}
+        });
+        d.append(note,action);return;
+      }
       const cfg=record.config,d=modal(item.emoji+' '+item.name),form=el('form','lt-form'),group=el('div','lt-stepper');
       const caption=el('label','lt-quantity-caption','Daily total ('+cfg.unit+')');
       const input=el('input');input.type='text';input.inputMode='decimal';input.id='lt-checkin-total';caption.htmlFor=input.id;
@@ -175,7 +229,7 @@
       async function submit(amount){
         if(writing)return;
         form.inert=true;
-        if(await commit(amount)){d.close();focusCheck(key);}
+        if(await commit(amount)){d.close();focusHabit(key,amount>0&&!record.saved);}
         else{form.inert=false;refresh();error.hidden=false;error.textContent='Check-in could not be saved. Review the Ledger save status and try again.';}
       }
       form.onsubmit=e=>{e.preventDefault();const q=api.parseAmount(key,input.value);if(!q.error&&q.total>0)submit(q.total);};
@@ -209,56 +263,44 @@
       b.title=label;b.setAttribute('aria-label','Schedule '+label);
       return b;
     }
-    function drawBlock(track,half,s,preview){
-      const {item,start,end,lane,columns}=s;
-      const block=el('div',preview?'lt-block lt-preview':'lt-block');
-      block.dataset.spanKey=item.key;
-      block.style.top=start/720*100+'%';block.style.height=(end-start)/720*100+'%';
-      // The hour labels occupy the first 20px of each half.
-      block.style.left='calc('+100*lane/columns+'% + '+20*(1-lane/columns)+'px)';
-      block.style.width='calc('+100/columns+'% - '+(20/columns+1)+'px)';
-      const height=track.clientHeight*(end-start)/720;
-      block.classList.toggle('lt-compact',height<55);
-      block.classList.toggle('lt-short',height<30);
-      if(s.caption)block.classList.add('lt-caption-'+s.caption);
-      if(preview)block.setAttribute('aria-hidden','true');
-      const face=preview?el('span','lt-marker'):handle(item,'lt-marker','');
-      const title=el('span','lt-habit-title');
-      title.append(el('span','lt-emoji',item.emoji),el('b','',item.name));
-      const copy=el('span','lt-marker-copy');
-      copy.append(title,el('small','lt-time-range',timeRange(item)));
-      face.append(copy);block.append(face);
-      const record=api.checkin(date,item.key);
-      if(record.saved){block.classList.add('lt-completed');face.title+=' · Completed';}
-      if(!preview&&record.available){
-        const check=btn('','lt-check',()=>complete(item));
-        check.dataset.completeKey=item.key;check.title=checkLabel(item,record);check.setAttribute('aria-label',check.title);
-        check.setAttribute('aria-pressed',String(!!record.saved));block.classList.add('lt-checkable');block.append(check);
+    function clearTap(){clearTimeout(singleTimer);singleTimer=null;lastTap=null;}
+    function faceClick(event,item){
+      if(suppress||writing)return;
+      if(event.detail===0){clearTap();complete(item);return;}
+      const now=performance.now();
+      if(lastTap?.key===item.key&&now-lastTap.at<420){
+        clearTap();complete(item);return;
       }
-      if(end+half*720===endOf(item)){
-        const grip=preview?el('span','lt-grip'):btn('','lt-grip',()=>{if(!suppress)edit(item);});
-        if(!preview){
-          grip.dataset.resizeKey=item.key;grip.title='Pull to change duration';
-          grip.setAttribute('aria-label','Adjust duration of '+item.name+' · '+scheduleText(item));
-        }
-        grip.append(el('span','lt-grip-icon'),el('small','lt-grip-duration',durationOf(item)+'m'));block.append(grip);
-      }
-      track.append(block);
+      clearTap();lastTap={key:item.key,at:now};
+      singleTimer=setTimeout(()=>{clearTap();if(host.isConnected&&!drag)edit(item);},420);
     }
-    function renderBlocks(track,half,items,previewKey){
-      const segments=daySegments(items,half),height=track.clientHeight;
-      for(const s of segments){
-        if(previewKey!==undefined&&s.item.key!==previewKey)continue;
-        // Short cards retain their precise edges. A caption may use free space in its lane.
-        if(height*(s.end-s.start)/720<30){
-          const neighbours=segments.filter(o=>o!==s&&s.lane/s.columns<(o.lane+1)/o.columns&&o.lane/o.columns<(s.lane+1)/s.columns);
-          const next=Math.min(720,...neighbours.filter(o=>o.start>=s.end).map(o=>o.start));
-          const prev=Math.max(0,...neighbours.filter(o=>o.end<=s.start).map(o=>o.end));
-          if(height*(next-s.end)/720>=60)s.caption='after';
-          else if(height*(s.start-prev)/720>=60)s.caption='before';
-        }
-        drawBlock(track,half,s,previewKey!==undefined);
-      }
+    function drawBlock(item){
+      const block=el('article','lt-block'),record=api.checkin(date,item.key);
+      block.dataset.spanKey=item.key;block.style.setProperty('--lt-extra',Math.round(durationOf(item)*pixelsPerMinute)+'px');
+      if(item.minute>=720)block.classList.add('lt-pm');
+      if(record.saved)block.classList.add('lt-completed');
+      const move=btn(item.emoji,'lt-move',event=>{if(event.detail===0)edit(item);else faceClick(event,item);});
+      move.dataset.moveKey=item.key;move.title='Drag to move '+item.name;move.setAttribute('aria-label',move.title);
+      const face=btn('','lt-marker',event=>faceClick(event,item));face.dataset.habitKey=item.key;
+      face.setAttribute('aria-label',item.name+' · '+longDate(date)+' · '+timeRange(item)+(record.saved?' · Completed':' · Scheduled'));
+      face.title='Tap to edit. Double-tap or hold to check in.';
+      const copy=el('span','lt-marker-copy'),title=el('b','lt-habit-title',item.name),meta=el('small','lt-item-date',shortDate.format(new Date(date+'T12:00:00Z')));
+      if(record.saved)meta.append(el('span','lt-done-tag',' · Done'+(record.config?.kind==='qty'?' · '+record.saved+' '+record.config.unit:'')));
+      copy.append(title,meta);
+      const range=el('span','lt-time-range');
+      range.append(el('span','lt-start',time(item.minute)),el('span','lt-until',' – '),el('span','lt-end',time(endOf(item))));
+      face.append(copy,range);
+      const grip=btn('','lt-grip',()=>{if(!suppress)edit(item);});
+      grip.dataset.resizeKey=item.key;grip.title='Pull to change duration';grip.setAttribute('aria-label','Adjust duration of '+item.name+' · '+scheduleText(item));
+      grip.append(el('span','lt-grip-icon'),el('small','lt-grip-duration',durationOf(item)+'m'));
+      block.append(move,face,grip);layout.append(block);
+    }
+    function railMark(item,preview=false){
+      const mark=el('span','lt-rail-mark'+(preview?' lt-preview':''));
+      mark.style.left=(100*item.minute/dayLength)+'%';mark.style.width=(100*durationOf(item)/dayLength)+'%';
+      if(item.minute>=720)mark.classList.add('lt-pm');
+      if(!preview&&api.checkin(date,item.key).saved)mark.classList.add('lt-rail-done');
+      rail.append(mark);
     }
     function paint(){
       const plan=read();scrollX=tray.scrollLeft;tray.replaceChildren();
@@ -273,13 +315,17 @@
         tray.append(b);
       }
       tray.scrollLeft=scrollX;
-      tracks.forEach((track,half)=>{
-        track.replaceChildren();
-        for(const hour of [0,3,6,9,12]){const tick=el('span','lt-tick',hour%12||12);tick.style.top=(hour/12*100)+'%';track.append(tick);}
-        renderBlocks(track,half,plan.items);
-      });send.disabled=writing||!plan.items.length;
+      const pos=layout.scrollTop;
+      layout.replaceChildren();rail.replaceChildren();
+      const items=sorted(plan.items);
+      for(const item of items){drawBlock(item);railMark(item);}
+      if(!items)layout.append(el('p','lt-empty','Drag a habit onto the day clock, or tap one to choose a time.'));
+      layout.scrollTop=pos;
+      savePreset.disabled=!items.length;assignPreset.disabled=api.templates().length===0;
+      assignPreset.title=assignPreset.disabled?'Save a day template first.':'Choose a template and date';
+      send.disabled=writing||!items.length;
     }
-    picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}date=picker.value;api.select(date);paint();say('');};
+    picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;api.select(date);layout.scrollTop=0;paint();say('');};
     function mailDialog(){
       const d=modal('Email & reminder'),cfg=readMail(),p=read(),f=el('form','lt-form');d.append(f);
       const address=el('input');address.type='email';address.required=true;address.autocomplete='email';address.value=cfg.address||'';f.append(field('Your Outlook inbox',address));
@@ -320,87 +366,100 @@
         say('Delivery opened for '+cfg.address+'. Check the confirmation in the new tab.');send.disabled=true;setTimeout(()=>{if(host.isConnected)send.disabled=writing||!read().items.length;},1500);
       }catch(err){say(err.message);}
     }
-    function targetAt(x,y,margin=0){
-      for(const [half,t] of tracks.entries()){
-        const r=t.getBoundingClientRect();
-        if(x>=r.left&&x<=r.right&&r.height&&y>=r.top-margin&&y<=r.bottom+margin)
-          return {t,half,minute:half*720+clamp((y-r.top)/r.height,0,1)*720};
+    function targetAt(x,y){
+      const railBox=overview.getBoundingClientRect(),listBox=layout.getBoundingClientRect();
+      if(x>=railBox.left-4&&x<=railBox.right+4&&y>=railBox.top-6&&y<=railBox.bottom+3){
+        return {minute:clamp((x-railBox.left)/railBox.width,0,1)*dayLength,onRail:true};
       }
-      return null;
+      if(x<listBox.left-4||x>listBox.right+4||y<listBox.top-12||y>listBox.bottom+12)return null;
+      const rows=Array.from(layout.querySelectorAll('.lt-block')),items=new Map(read().items.map(i=>[i.key,i]));
+      for(const row of rows){
+        const box=row.getBoundingClientRect(),item=items.get(row.dataset.spanKey);
+        if(y<=box.bottom)return {minute:item.minute+clamp((y-box.top)/box.height,0,1)*durationOf(item)};
+      }
+      return {minute:rows.length?endOf(items.get(rows.at(-1).dataset.spanKey)):clamp((y-listBox.top)/listBox.height,0,1)*dayLength};
     }
-    function placement(target){
+    function dragTarget(x,y){
+      const target=targetAt(x,y);
+      if(target||drag.tray)return target;
+      const box=layout.getBoundingClientRect();
+      return x>=box.left-12&&x<=box.right+12?{onRail:false}:null;
+    }
+    function previewCard(item){
+      const block=drag.b.closest('.lt-block');if(!block)return;
+      block.style.setProperty('--lt-extra',Math.round(durationOf(item)*pixelsPerMinute)+'px');
+      block.querySelector('.lt-start').textContent=time(item.minute);
+      block.querySelector('.lt-end').textContent=time(endOf(item));
+      block.querySelector('.lt-grip-duration').textContent=durationOf(item)+'m';
+    }
+    function placement(target,clientY){
       if(!target)return null;
-      const {item,origin,resize,tray:fromTray}=drag;
-      const delta=origin?target.minute-origin.minute:0;
+      const {item,resize,tray:fromTray}=drag;
       const snap=n=>Math.round(n/dragStep)*dragStep;
+      const delta=snap((clientY-drag.y)/pixelsPerMinute);
       if(resize){
-        const end=clamp(endOf(item)+snap(delta),item.minute+1,dayLength);
+        const end=clamp(target.onRail?snap(target.minute):endOf(item)+delta,item.minute+1,dayLength);
         return {...item,duration:end-item.minute};
       }
       const length=item.minute==null?defaultDuration:durationOf(item);
-      const proposed=fromTray?snap(target.minute):item.minute+snap(delta);
+      const proposed=fromTray||target.onRail?snap(target.minute):item.minute+delta;
       const minute=clamp(proposed,0,item.minute==null?dayLength-dragStep:dayLength-length);
       return {...item,minute,duration:Math.min(length,dayLength-minute)};
     }
-    function clearPreview(){
-      card.querySelectorAll('.lt-preview').forEach(n=>n.remove());
-      tracks.forEach(t=>t.classList.remove('lt-target'));
-    }
     function clean(){
       if(!drag)return;
-      drag.ghost?.remove();card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));clearPreview();
-      card.classList.remove('lt-dragging');drag=null;
+      clearTimeout(drag.holdTimer);if(drag.mode==='drag')previewCard(drag.item);drag.ghost?.remove();
+      card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));rail.querySelector('.lt-preview')?.remove();
+      drag=null;
     }
     card.addEventListener('pointerdown',e=>{
-      const b=e.target.closest('[data-resize-key],[data-habit-key]');
-      if(drag||!b||writing||!e.isPrimary||e.button!==0)return;
-      const key=b.dataset.resizeKey||b.dataset.habitKey;
+      const b=e.target.closest('[data-resize-key],[data-move-key],[data-habit-key]');
+      if(!b||writing||!e.isPrimary||e.button!==0)return;
+      const key=b.dataset.resizeKey||b.dataset.moveKey||b.dataset.habitKey;
+      if(lastTap&&lastTap.key!==key)clearTap();else clearTimeout(singleTimer);
+      suppress=false;
       const item=read().items.find(i=>i.key===key)||catalog.get(key);if(!item)return;
-      const trayItem=b.classList.contains('lt-chip'),origin=trayItem?null:targetAt(e.clientX,e.clientY,24);
-      if(!trayItem&&!origin)return;
-      const rect=b.getBoundingClientRect();
-      const onEnd=!trayItem&&b.matches('.lt-marker')&&rect.height>=22&&e.clientY>=rect.bottom-5&&b.parentElement.querySelector('.lt-grip');
-      drag={b,item,id:e.pointerId,x:e.clientX,y:e.clientY,tray:trayItem,resize:!!(b.dataset.resizeKey||onEnd),origin,scroll:tray.scrollLeft};
-      b.setPointerCapture(e.pointerId);
+      const face=b.classList.contains('lt-marker');
+      drag={item,b,id:e.pointerId,x:e.clientX,y:e.clientY,tray:b.classList.contains('lt-chip'),resize:!!b.dataset.resizeKey,
+        scroll:tray.scrollLeft,touchFace:face&&e.pointerType!=='mouse'};
+      if((face||b.dataset.moveKey)&&api.checkin(date,key).available){
+        drag.holdTimer=setTimeout(()=>{clearTap();suppress=true;clean();complete(item);},550);
+      }
+      if(!drag.touchFace)b.setPointerCapture(e.pointerId);
     },events);
+    card.addEventListener('contextmenu',e=>{if(e.target.closest('.lt-marker,.lt-move,.lt-grip'))e.preventDefault();},events);
     card.addEventListener('pointermove',e=>{
       if(!drag||drag.id!==e.pointerId)return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-      if(!drag.mode&&Math.hypot(dx,dy)<4)return;
+      if(!drag.mode&&Math.hypot(dx,dy)<6)return;
+      clearTimeout(drag.holdTimer);clearTap();
+      if(drag.touchFace){suppress=true;clean();return;}
       if(!drag.mode)drag.mode=drag.tray&&e.pointerType==='touch'&&Math.abs(dx)>1.6*Math.abs(dy)?'scroll':'drag';
       if(drag.mode==='scroll'){
         if(e.clientY<tray.getBoundingClientRect().bottom+4){tray.scrollLeft=drag.scroll-dx;return;}
         drag.mode='drag';
       }
       if(!drag.ghost){
-        drag.ghost=el('span','lt-ghost');document.body.append(drag.ghost);
-        card.querySelectorAll('.lt-block').forEach(n=>n.classList.toggle('lt-origin',n.dataset.spanKey===drag.item.key));
-        card.classList.add('lt-dragging');
+        drag.ghost=el('span','lt-ghost');document.body.append(drag.ghost);drag.b.closest('.lt-block')?.classList.add('lt-origin');
       }
-      const target=targetAt(e.clientX,e.clientY,drag.resize?22:0),next=placement(target);
-      clearPreview();
-      if(next){
-        const proposed=[...read().items.filter(i=>i.key!==next.key),next];
-        tracks.forEach((t,i)=>renderBlocks(t,i,proposed,next.key));target.t.classList.add('lt-target');
-      }
+      const next=placement(dragTarget(e.clientX,e.clientY),e.clientY);
+      rail.querySelector('.lt-preview')?.remove();if(next){railMark(next,true);previewCard(next);}
       drag.ghost.textContent=drag.item.emoji+' '+drag.item.name+(next?' · '+scheduleText(next):'');
       drag.ghost.style.left=Math.max(6,Math.min(innerWidth-drag.ghost.offsetWidth-6,e.clientX-22))+'px';
       drag.ghost.style.top=Math.max(4,e.clientY-drag.ghost.offsetHeight-12)+'px';
     },events);
     card.addEventListener('pointerup',e=>{
       if(!drag||drag.id!==e.pointerId)return;
-      const {mode,resize}=drag,next=mode==='drag'?placement(targetAt(e.clientX,e.clientY,resize?22:0)):null;
-      clean();
-      if(mode){suppress=true;setTimeout(()=>{suppress=false;},220);}
-      if(next)put(next,next.minute,next.duration);
+      const next=drag.mode==='drag'?placement(dragTarget(e.clientX,e.clientY),e.clientY):null;
+      if(drag.mode)suppress=true;
+      clean();if(next)put(next,next.minute,next.duration);
     },events);
-    function cancelPointer(e){if(drag?.id===e.pointerId)clean();}
+    function cancelPointer(e){if(drag?.id===e.pointerId){suppress=true;clearTap();clean();}}
     card.addEventListener('pointercancel',cancelPointer,events);
     card.addEventListener('lostpointercapture',cancelPointer,events);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')clean();},events);
-    if(window.ResizeObserver){let last=0;observer=new ResizeObserver(()=>{const height=tracks[0].clientHeight;if(last!==height&&!drag){last=height;paint();}});observer.observe(tracks[0]);}
-    activeCleanup=()=>{clean();observer?.disconnect();controller.abort();activeCleanup=null;};
-    paint();say('Drag a habit to a time. Pull its grip up or down to change its length.');
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearTap();clean();}},events);
+    activeCleanup=()=>{clearTap();clean();controller.abort();activeCleanup=null;};
+    paint();say('Drag the emoji to move. Double-tap or hold the habit to check in.');
   }
-  window.LedgerDayTimeline={mount,validate,packet,unmount:()=>activeCleanup?.()};
+  window.LedgerDayTimeline={mount,validate,validateTemplates,applyTemplate,packet,unmount:()=>activeCleanup?.()};
 })();

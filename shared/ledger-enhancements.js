@@ -51,6 +51,7 @@
       }else if(field==='season'){if(!plain(value)||!validDate(value.start)||!validDate(value.end)||value.start>value.end||isoToNum(value.end)-isoToNum(value.start)>731*86400000)throw Error('Choose a season end on or after its start, within two years.');}
       else if(field==='drafts'){
         if(!plain(value)||!plain(value.days)||!validDate(value.selected)||!['cards','list'].includes(value.mode))throw Error('Invalid unfinished entries.');
+        if(value.dayTemplates!==undefined)window.LedgerDayTimeline.validateTemplates(value.dayTemplates);
         if(value.dayTimelines!==undefined)window.LedgerDayTimeline.validate(value.dayTimelines);
         if(value.archives!==undefined){
           if(!Array.isArray(value.archives)||value.archives.length>100)throw Error('Invalid progress archive.');
@@ -1237,6 +1238,14 @@
           select:date=>{timelineDay=date;},
           habits:()=>HABITS.map(key=>({key,name:label(key),emoji:habitEmoji(key)})),
           read:date=>drafts.dayTimelines?.[date],
+          templates:()=>Object.values(drafts.dayTemplates||{}),
+          saveTemplate:async template=>{
+            await pending.get(DRAFTKEY);
+            if(blocked||busy||failed.has(DRAFTKEY)||conflicts.has(DRAFTKEY))return false;
+            const dayTemplates={...drafts.dayTemplates,[template.id]:template};
+            window.LedgerDayTimeline.validateTemplates(dayTemplates);
+            return write(DRAFTKEY,JSON.stringify({...drafts,dayTemplates}));
+          },
           checkin:(date,key)=>({
             saved:dayEntryFor(date)?.units?.[key]||0,available:HABITS.includes(key)&&date<=todayISO(),
             config:HCFG[key],suggested:(date===state.logDate?state.draft:drafts.days[date]?.units)?.[key]
