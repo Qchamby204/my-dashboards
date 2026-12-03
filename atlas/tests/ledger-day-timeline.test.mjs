@@ -64,3 +64,24 @@ test('templates merge schedules by habit without changing check-ins, reminders o
   result.items[1].duration=90;
   assert.equal(preset.plan.items[0].duration,10);assert.equal(target.items[1].minute,660);
 });
+
+test('direct timeline download keeps separate, stable habit events and a single day reminder',()=>{
+  const first={...habit('Read, write',720),duration:30},second={...habit('Walk',750),duration:20},last=habit('Quiet',1439);
+  const getEvents=items=>{
+    const result=packet('2026-12-31',{items,reminder:390},'device',new Date('2026-12-30T00:00:00Z'),'timeline');
+    assert.equal(result.filename,'Life-Ledger-2026-12-31-timeline.ics');
+    const unfolded=result.ics.replace(/\r\n /g,'');
+    assert.equal((unfolded.match(/BEGIN:VALARM/g)||[]).length,1);
+    return unfolded.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g);
+  };
+  const [reminder,noon,walk,midnight]=getEvents([last,second,first]);
+  assert.match(reminder,/DTSTART:20261231T113000Z/);
+  assert.match(reminder,/12:00 PM – 12:29 PM/);
+  assert.match(noon,/SUMMARY:📖 Read\\, write/);
+  assert.match(noon,/DTSTART:20261231T170000Z\r\nDTEND:20261231T173000Z/);
+  assert.match(walk,/DTSTART:20261231T173000Z\r\nDTEND:20261231T175000Z/);
+  assert.match(midnight,/DTSTART:20270101T045900Z\r\nDTEND:20270101T050000Z/);
+  const ids=[reminder,noon,walk,midnight].map(e=>e.match(/^UID:.+$/m)[0]);
+  assert.equal(new Set(ids).size,4);
+  assert.ok(getEvents([{...first,minute:715}])[1].includes(ids[1]));
+});
