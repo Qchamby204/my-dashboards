@@ -1,7 +1,7 @@
 /* Planning a habit and recording its completion are separate actions. */
 (() => {
   'use strict';
-  const zone='America/Winnipeg',mailKey='lifeledger:day-mail:v1', dayLength=1440;
+  const zone='America/Winnipeg', dayLength=1440;
   const empty=()=>({items:[],reminder:null});
   const dateOK=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
   const minuteOK=m=>Number.isInteger(m)&&m>=0&&m<dayLength;
@@ -99,19 +99,6 @@
     link.href=url;link.download=file.filename;document.body.append(link);
     try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
   }
-  function submitMail(address,fields,file){
-    const form=document.createElement('form');form.method='POST';form.action='https://formsubmit.co/'+encodeURIComponent(address);
-    form.enctype='multipart/form-data';form.target='_blank';form.rel='noopener';form.hidden=true;
-    for(const [name,value] of Object.entries(fields)){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input);}
-    if(file){
-      const transfer=new DataTransfer();transfer.items.add(new File([file.ics],file.filename,{type:'text/calendar;charset=utf-8'}));
-      const input=document.createElement('input');input.type='file';input.name='attachment';input.files=transfer.files;
-      if(input.files.length!==1)throw Error('This browser could not attach the reminder. Use Download reminder.');
-      form.append(input);
-    }
-    document.body.append(form);
-    try{form.submit();}finally{setTimeout(()=>form.remove(),30000);}
-  }
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   const btn=(text,cls,fn)=>{const b=el('button',cls,text);b.type='button';if(fn)b.onclick=fn;return b;};
   function field(text,input){const f=el('label','lt-field');f.append(el('span','',text),input);return f;}
@@ -122,8 +109,6 @@
     const close=btn('Close','lt-close',()=>d.close());d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});
     document.body.append(d);d.showModal();return d;
   }
-  function readMail(){try{return JSON.parse(localStorage.getItem(mailKey))||{};}catch{return {};}}
-  function saveMail(config){localStorage.setItem(mailKey,JSON.stringify(config));}
   const shortDate=new Intl.DateTimeFormat('en-CA',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
   const halfLength=dayLength/2;
   function halfParts(item){
@@ -133,39 +118,29 @@
   // The clock stays linear. Readable labels can move slightly away from their
   // actual interval, which is always shown along the outer edge of the column.
   function arrangeColumn(parts,height){
-    const pages=[[]];
-    let used=0;
-    for(const part of parts){
-      if(used&&used+4+part.minimum>height){pages.push([]);used=0;}
-      pages.at(-1).push(part);
-      used+=part.minimum+(used?4:0);
+    let minimum=0,elastic=0;
+    for(const [i,p] of parts.entries()){
+      p.gap=i&&parts[i-1].end!==p.start?4:0;
+      minimum+=p.minimum+p.gap;
+      p.extra=Math.max(0,(p.end-p.start)*height/halfLength-p.minimum);
+      elastic+=p.extra;
     }
-    for(const page of pages){
-      let minimum=0,elastic=0;
-      for(const [i,p] of page.entries()){
-        p.gap=i&&page[i-1].end!==p.start?4:0;
-        minimum+=p.minimum+p.gap;
-        p.extra=Math.max(0,(p.end-p.start)*height/halfLength-p.minimum);
-        elastic+=p.extra;
-      }
-      const scale=elastic?clamp((height-minimum)/elastic,0,1):0;
-      let bottom=0;
-      for(const p of page){
-        p.height=p.minimum+p.extra*scale;
-        p.top=Math.max(p.start*height/halfLength,bottom+p.gap);
-        bottom=p.top+p.height;
-      }
-      bottom=height;
-      for(let i=page.length-1;i>=0;i--){
-        const p=page[i];p.top=Math.min(p.top,bottom-p.height);bottom=p.top-p.gap;
-      }
-      // Consecutive habits share an edge even when a short label had to move.
-      for(let i=page.length-2;i>=0;i--){
-        const p=page[i],next=page[i+1];
-        if(p.end===next.start)p.top=next.top-p.height;
-      }
+    const scale=elastic?clamp((height-minimum)/elastic,0,1):0;
+    let bottom=0;
+    for(const p of parts){
+      p.height=p.minimum+p.extra*scale;
+      p.top=Math.max(p.start*height/halfLength,bottom+p.gap);
+      bottom=p.top+p.height;
     }
-    return pages;
+    bottom=height;
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i];p.top=Math.min(p.top,bottom-p.height);bottom=p.top-p.gap;
+    }
+    // Consecutive habits share an edge even when a short label had to move.
+    for(let i=parts.length-2;i>=0;i--){
+      const p=parts[i],next=parts[i+1];
+      if(p.end===next.start)p.top=next.top-p.height;
+    }
   }
   function snappedInterval(item,raw,resize,neighbors,tolerance,lock){
     const length=item.minute==null?defaultDuration:durationOf(item);
@@ -205,15 +180,13 @@
     }
     const ruler=el('div','lt-ruler');ruler.setAttribute('aria-hidden','true');board.append(ruler);
     layout.append(board);card.append(overview,layout);
-    let segments=[[],[]],pageIndex=[0,0],followKey=null;
-    const pageTools=headers.map((header,half)=>{
-      const nav=el('div','lt-pages'),count=el('span');
-      const step=dir=>{pageIndex[half]+=dir;alignClock();};
-      const prev=btn('‹','',()=>step(-1)),next=btn('›','',()=>step(1));
-      prev.setAttribute('aria-label','Previous habits · '+captions[half]);next.setAttribute('aria-label','Next habits · '+captions[half]);
-      nav.append(prev,count,next);header.append(nav);nav.hidden=true;
-      return {nav,count,prev,next};
-    });
+    let segments=[[],[]];
+    let agenda=false;
+    for(const header of headers){
+      const hours=el('div','lt-rail-hours');hours.setAttribute('aria-hidden','true');
+      for(const hour of ['12','3','6','9','12'])hours.append(el('span','',hour));
+      header.append(hours);
+    }
     const status=el('div','lt-status');status.setAttribute('role','status');
     const templates=el('div','lt-template-tools');
     const savePreset=btn('Save day template','lt-tool',()=>templateDialog(false)),assignPreset=btn('Assign template','lt-tool',()=>templateDialog(true));
@@ -224,9 +197,13 @@
       catch(err){say(err.message);}
     });
     download.title='Download this day as an .ics calendar file';
-    const settings=btn('Email & reminder','lt-settings',()=>mailDialog());
+    const settings=btn('⌄','lt-options',downloadOptions);
+    settings.setAttribute('aria-label','Calendar download options');settings.setAttribute('aria-haspopup','dialog');
+    settings.title='Calendar download options';
     footer.append(download,settings);card.append(templates,footer,status);
-    function say(message){status.textContent=message;}
+    function say(message){
+      status.textContent=message||(agenda?'Drag to either clock to set a time, or onto a habit to snap.':'Drag the emoji to move. Pull the duration to resize.');
+    }
     async function update(plan,message,day=date){
       if(writing)return false;writing=true;download.disabled=true;
       try{const ok=await api.save(day,plan);if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');if(host.isConnected){date=day;picker.value=day;api.select(day);paint();say(message);}return true;}
@@ -269,7 +246,6 @@
       };
     }
     function put(item,minute,duration){
-      followKey=item.key;
       const p=read(),next={key:item.key,emoji:item.emoji,name:item.name,minute,duration};
       return update({...p,items:[...p.items.filter(i=>i.key!==item.key),next]},item.name+' · '+scheduleText(next));
     }
@@ -278,10 +254,9 @@
       return record.config?.kind==='count'?'Clear '+item.name+' check-in':'Edit '+item.name+' · '+record.saved+' '+record.config?.unit;
     }
     function focusHabit(key,animate){
-      const blocks=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).filter(b=>b.dataset.spanKey===key);
+      const blocks=Array.from(document.querySelectorAll('#ledger-view-timeline .lt-block')).filter(b=>b.dataset.spanKey===key&&!b.hidden);
       const block=blocks.find(b=>Number(b.parentElement.dataset.half)===activeHalf)||blocks[0];
       if(!block)return;
-      if(block.hidden)block.dispatchEvent(new Event('reveal'));
       block.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
       block.querySelector('.lt-marker')?.focus({preventScroll:true});
       if(animate)blocks.forEach(b=>b.classList.add('lt-just-closed'));
@@ -392,7 +367,6 @@
     function drawBlock(item,part){
       const block=el('article','lt-block'),record=api.checkin(date,item.key);
       block.dataset.spanKey=item.key;
-      block.addEventListener('reveal',()=>{followKey=item.key;alignClock();});
       if(part.half===1)block.classList.add('lt-pm');
       if(record.saved)block.classList.add('lt-completed');
       const move=btn(item.emoji,'lt-move',event=>{if(event.detail===0&&!writing)edit(item);});
@@ -420,7 +394,7 @@
         check.append(icon,el('span','',record.saved?'Done':'Check in'));block.append(check);
       }
       if(part.end+halfLength*part.half===endOf(item))block.append(grip);
-      tracks[part.half].append(block);segments[part.half].push({...part,block});
+      tracks[part.half].append(block);segments[part.half].push({...part,block,item});
     }
     function railMark(item,preview=false){
       for(const p of halfParts(item)){
@@ -435,26 +409,57 @@
         tracks[p.half].append(band);
       }
     }
-    function alignClock(){
-      if(drag||!layout.clientHeight)return;
-      const height=Math.max(1,layout.clientHeight-16);
-      for(const p of segments.flat()){p.block.hidden=false;p.block.style.height='';}
-      for(const p of segments.flat())p.minimum=p.block.offsetHeight;
-      segments.forEach((parts,half)=>{
-        const pages=arrangeColumn(parts,height);
-        const requested=followKey?pages.findIndex(page=>page.some(p=>p.block.dataset.spanKey===followKey)):-1;
-        const index=pageIndex[half]=requested>=0?requested:clamp(pageIndex[half],0,pages.length-1);
-        const {nav,count,prev,next}=pageTools[half];
-        const heading=headers[half].querySelector('h2');heading.textContent=pages.length>1?(half?'PM':'AM'):captions[half];
-        heading.setAttribute('aria-label',captions[half]);
-        nav.hidden=pages.length<2;count.textContent=(index+1)+'/'+pages.length;prev.disabled=index===0;next.disabled=index===pages.length-1;
-        pages.forEach((page,j)=>page.forEach((p,i)=>{
-          p.block.hidden=j!==index;p.block.style.top=p.top+'px';p.block.style.height=p.height+'px';
-          p.block.classList.toggle('lt-joined-before',page[i-1]?.end===p.start);
-          p.block.classList.toggle('lt-joined-after',page[i+1]?.start===p.end);
-        }));
-      });
-      followKey=null;
+    function measureColumn(parts){
+      let used=0;
+      for(const [i,p] of parts.entries()){
+        p.minimum=p.block.offsetHeight;
+        used+=p.minimum+(i&&parts[i-1].end!==p.start?4:0);
+      }
+      return used;
+    }
+    function fitDay(){
+      if(drag||!card.isConnected||!card.offsetWidth)return;
+      // Measure from the same two-clock layout on every resize. The agenda can
+      // grow naturally with large text without influencing the next decision.
+      card.classList.remove('lt-agenda');
+      const pieces=segments.flat();
+      for(const p of pieces){
+        p.block.hidden=false;p.block.classList.remove('lt-compact');
+        p.block.style.height='';
+      }
+      const dockTop=document.getElementById('ledger-dock')?.getBoundingClientRect().top||innerHeight;
+      const box=card.getBoundingClientRect(),chrome=box.height-layout.offsetHeight;
+      const boardHeight=clamp(Math.floor(dockTop-Math.max(box.top,0)-chrome-12),104,540);
+      layout.style.height=boardHeight+'px';
+      const height=boardHeight-16;
+      agenda=false;
+      for(const parts of segments){
+        if(measureColumn(parts)<=height)continue;
+        for(const p of parts)p.block.classList.add('lt-compact');
+        if(measureColumn(parts)>height)agenda=true;
+      }
+      card.classList.toggle('lt-agenda',agenda);
+      if(agenda){
+        layout.style.height='auto';
+        for(const p of pieces){
+          // Keep the terminal segment, with its resize grip, for a cross-noon habit.
+          p.block.hidden=p.end+p.half*halfLength!==endOf(p.item);
+          p.block.classList.add('lt-compact');p.block.style.order=p.item.minute;
+          p.block.classList.toggle('lt-pm',p.item.minute>=halfLength);
+          p.block.classList.remove('lt-joined-before','lt-joined-after');
+        }
+      }else{
+        for(const parts of segments){
+          arrangeColumn(parts,height);
+          parts.forEach((p,i)=>{
+            p.block.style.top=p.top+'px';p.block.style.height=p.height+'px';
+            p.block.classList.toggle('lt-pm',p.half===1);
+            p.block.classList.toggle('lt-joined-before',parts[i-1]?.end===p.start);
+            p.block.classList.toggle('lt-joined-after',parts[i+1]?.start===p.end);
+          });
+        }
+      }
+      layout.setAttribute('aria-label',agenda?'Day schedule in time order':'Two twelve-hour timelines');
     }
     for(const t of [0,180,360,540,720]){
       const tick=el('span','lt-tick');tick.dataset.minute=t;tick.style.top=(100*t/halfLength)+'%';
@@ -477,84 +482,60 @@
         for(const part of halfParts(item))drawBlock(item,part);
         railMark(item);
       }
-      const items=plan.items;alignClock();
+      const items=plan.items;fitDay();
       layout.scrollTop=pos;
       savePreset.disabled=!items.length;assignPreset.disabled=api.templates().length===0;
       assignPreset.title=assignPreset.disabled?'Save a day template first.':'Choose a template and date';
       download.disabled=writing||!items.length;
     }
-    picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;pageIndex=[0,0];api.select(date);layout.scrollTop=0;paint();say('');};
-    function mailDialog(){
-      const d=modal('Email & reminder'),cfg=readMail(),p=read(),f=el('form','lt-form');d.append(f);
-      const address=el('input');address.type='email';address.required=true;address.autocomplete='email';address.value=cfg.address||'';f.append(field('Your Outlook inbox',address));
-      const at=choiceTime(p.reminder??sorted(p.items)[0]?.minute??480);at.required=false;
-      if(p.reminder==null)at.value='';f.append(field('Reminder time · blank uses the first habit',at));
-      const reminderValue=()=>at.value?parseTime(at.value):null;
-      const saveTime=btn('Save reminder time','lt-settings',async()=>{
-        if(!at.reportValidity())return;
-        saveTime.disabled=true;
-        if(await update({...p,reminder:reminderValue()},'Reminder time saved.'))d.close();
-        else saveTime.disabled=false;
-      });
-      saveTime.hidden=true;at.oninput=()=>{saveTime.hidden=reminderValue()===p.reminder;};f.append(saveTime);
-      f.append(el('p','lt-note','FormSubmit emails your schedule and .ics attachment to this address. It keeps submitted text for 30 days. Your first email activates delivery and contains no habits.'));
-      const ok=btn('','lt-primary');ok.type='submit';f.append(ok);
-      const refresh=()=>{ok.textContent=cfg.address===address.value.trim()&&cfg.pending?'I activated my inbox':cfg.address===address.value.trim()&&cfg.ready?'Save settings':'Send activation email';};address.oninput=refresh;refresh();
+    picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;api.select(date);layout.scrollTop=0;paint();say('');};
+    function downloadOptions(){
+      const d=modal('Calendar download options'),p=read(),f=el('form','lt-form');
+      const at=choiceTime(p.reminder??0);at.required=false;
+      if(p.reminder==null)at.value='';
+      const reminder=()=>at.value?parseTime(at.value):null;
+      const save=btn('Save reminder time','lt-primary');save.type='submit';
+      save.disabled=true;at.oninput=()=>{save.disabled=reminder()===p.reminder;};
+      f.append(field('Reminder time · blank uses the first habit',at),save);
       f.onsubmit=async e=>{
-        e.preventDefault();const recipient=address.value.trim(),changed=cfg.address!==recipient;
-        try{
-          if(changed||!cfg.ready&&!cfg.pending){
-            submitMail(recipient,{_subject:'Activate Life Ledger day emails',Message:'Activate this inbox to receive a day timeline from Life Ledger.',_url:location.origin+location.pathname},null);
-            saveMail({...readMail(),address:recipient,pending:true,ready:false});say('Open the FormSubmit activation email, then confirm here.');
-          }else{saveMail({...readMail(),address:recipient,pending:false,ready:true});say('Email settings saved.');}
-          const reminder=reminderValue();
-          if(reminder!==p.reminder){if(!await update({...p,reminder},'Reminder time saved.'))return;}
-          d.close();
-        }catch(err){const note=el('p','lt-note',err.message);f.append(note);}
+        e.preventDefault();save.disabled=true;
+        if(await update({...p,reminder:reminder()},'Reminder time saved.'))d.close();
+        else save.disabled=false;
       };
-      if(cfg.pending){
-        f.append(el('p','lt-note','Open the activation message in your inbox first. Check junk mail if needed.'));
-        f.append(btn('Resend activation email','lt-settings',()=>{
-          if(address.value.trim()!==cfg.address){address.reportValidity();return;}
-          submitMail(cfg.address,{_subject:'Activate Life Ledger day emails',Message:'Activate this inbox to receive a day timeline from Life Ledger.',_url:location.origin+location.pathname},null);
-        }));
-      }
-      if(cfg.ready&&cfg.address&&p.items.length){
-        const send=btn('Send my day','lt-primary',()=>{
-          try{
-            const file=buildPacket();
-            submitMail(cfg.address,{_subject:file.subject,Timeline:file.body,_url:location.origin+location.pathname},file);
-            d.close();say('Delivery opened for '+cfg.address+'.');
-          }catch(err){f.append(el('p','lt-note',err.message));}
-        });
-        // A changed address or reminder must be saved before sending.
-        f.oninput=()=>{send.disabled=address.value.trim()!==cfg.address||reminderValue()!==p.reminder;};
-        f.prepend(send);
-      }
-      if(p.items.length)f.append(btn('Download reminder','lt-settings',()=>{
-        try{downloadFile(buildPacket());}catch(err){f.append(el('p','lt-note',err.message));}
+      if(p.items.length)f.append(btn('Download reminder only','lt-settings',()=>{
+        try{downloadFile(buildPacket('reminder',{...p,reminder:reminder()}));d.close();say('Open the .ics file to import the day reminder.');}
+        catch(err){f.append(el('p','lt-note',err.message));}
       }));
+      d.append(f);
     }
-    function buildPacket(mode='reminder'){
-      const cfg=readMail();
-      calendarUid=cfg.uid||calendarUid||crypto.randomUUID();
-      if(!cfg.uid){
-        // Downloads still work when the browser cannot persist the event ID prefix.
-        try{saveMail({...cfg,uid:calendarUid});}catch{}
+    function buildPacket(mode,plan=read()){
+      const key='lifeledger:calendar-uid:v1',legacy='lifeledger:day-mail:v1';
+      if(!calendarUid){
+        try{calendarUid=localStorage.getItem(key)||JSON.parse(localStorage.getItem(legacy))?.uid;}catch{}
+        calendarUid||=crypto.randomUUID();
+        // Retain the event IDs of previously imported days when upgrading.
+        try{localStorage.setItem(key,calendarUid);localStorage.removeItem(legacy);}catch{}
       }
-      return packet(date,read(),calendarUid,new Date(),mode);
+      return packet(date,plan,calendarUid,new Date(),mode);
     }
     function targetAt(x,y){
       const viewport=layout.getBoundingClientRect();
       for(const [half,track] of tracks.entries()){
-        const r=track.getBoundingClientRect(),header=headers[half].getBoundingClientRect();
+        const header=headers[half].getBoundingClientRect(),r=agenda?header:track.getBoundingClientRect();
         if(x<r.left-4||x>r.right+4)continue;
         const onRail=y>=header.top-3&&y<header.bottom+2;
-        if(!onRail&&(y<viewport.top-5||y>viewport.bottom+10))continue;
+        if(!onRail&&(agenda||y<viewport.top-5||y>viewport.bottom+10))continue;
         const span=onRail?r.width:r.height,offset=onRail?x-r.left:y-r.top,base=half*halfLength;
         const margin=onRail?2:8;
         const edge=offset<=margin?'start':offset>=span-margin?'end':null;
         return {half,edge,onRail,y,minute:base+halfLength*clamp(offset/span,0,1),span};
+      }
+      if(agenda&&y>=viewport.top&&y<=viewport.bottom){
+        const block=document.elementFromPoint(x,y)?.closest('.lt-block');
+        if(block&&board.contains(block)){
+          const rect=block.getBoundingClientRect();
+          return {neighbor:block.dataset.spanKey,after:y>=rect.top+rect.height/2,block};
+        }
       }
       return null;
     }
@@ -562,6 +543,16 @@
       if(!target){drag.lock=null;return null;}
       const {item,resize,tray:fromTray,origin}=drag;
       const length=item.minute==null?defaultDuration:durationOf(item);
+      drag.seam=null;
+      if(target.neighbor){
+        const other=drag.neighbors.find(h=>h.key===target.neighbor);
+        if(!other||other.key===item.key)return null;
+        const boundary=target.after?endOf(other):other.minute;
+        const at=resize||target.after?boundary:boundary-length;
+        if(at<(resize?item.minute+1:0)||at>(resize?dayLength:dayLength-length))return null;
+        drag.lock=null;drag.hint=(target.after?'After ':'Before ')+other.name;drag.seam=target;
+        return snappedInterval(item,at,resize,[],0,null).next;
+      }
       let raw;
       if(target.edge){
         const boundary=(target.half+(target.edge==='end'?1:0))*halfLength;
@@ -597,10 +588,15 @@
     }
     function clearPreview(){
       card.querySelectorAll('.lt-preview').forEach(n=>n.remove());
+      card.querySelectorAll('.lt-drop-before,.lt-drop-after').forEach(n=>n.classList.remove('lt-drop-before','lt-drop-after'));
     }
     function previewCard(item){
       clearPreview();if(!item)return;
       railMark(item,true);
+      if(agenda){
+        if(drag.seam)drag.seam.block.classList.add(drag.seam.after?'lt-drop-after':'lt-drop-before');
+        return;
+      }
       for(const part of halfParts(item)){
         const guide=el('div','lt-preview lt-guide');
         guide.style.top=(part.start/halfLength*100)+'%';
@@ -612,7 +608,7 @@
       if(!drag)return;
       clearTimeout(drag.holdTimer);drag.ghost?.remove();clearPreview();
       card.querySelectorAll('.lt-origin').forEach(n=>n.classList.remove('lt-origin'));
-      drag=null;alignClock();
+      drag=null;fitDay();
     }
     // A hold or double tap opens a dialog under the finger. Only a fresh
     // tap may activate its check-in buttons.
@@ -675,21 +671,12 @@
     card.addEventListener('pointercancel',cancelPointer,events);
     card.addEventListener('lostpointercapture',cancelPointer,events);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){clearTap();clean();}},events);
-    function fitDay(){
-      const dock=document.getElementById('ledger-dock');
-      const bottom=dock?.getBoundingClientRect().top||innerHeight;
-      const cardBox=card.getBoundingClientRect();
-      const otherHeight=cardBox.height-layout.offsetHeight;
-      const height=clamp(Math.floor(bottom-Math.max(cardBox.top,0)-otherHeight-12),104,540);
-      if(layout.style.height!==height+'px')layout.style.height=height+'px';
-      alignClock();
-    }
     const observer=new ResizeObserver(fitDay);observer.observe(card);
     const dock=document.getElementById('ledger-dock');if(dock)observer.observe(dock);
     window.addEventListener('resize',fitDay,events);
-    document.fonts?.ready.then(()=>{if(!controller.signal.aborted)alignClock();});
+    document.fonts?.ready.then(()=>{if(!controller.signal.aborted)fitDay();});
     activeCleanup=()=>{clearTap();clean();observer.disconnect();controller.abort();activeCleanup=null;};
-    paint();say('Drag the emoji to move. Pull the duration to resize.');
+    paint();say('');
   }
   window.LedgerDayTimeline={mount,validate,validateTemplates,applyTemplate,packet,unmount:()=>activeCleanup?.()};
 })();

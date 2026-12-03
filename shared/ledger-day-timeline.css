@@ -128,7 +128,7 @@
 .lt-dialog .lt-stepper input {width:100%;min-width:0;color:inherit;background:transparent;border:1px solid var(--neo-line,#80808088);border-radius:12px;}
 .lt-dialog .lt-quantity-error {font-size:14px;}
 
-#ledger-view-timeline .lt-block[hidden],#ledger-view-timeline .lt-pages[hidden] {display:none;}
+#ledger-view-timeline .lt-block[hidden] {display:none;}
 #ledger-view-timeline .lt-track:first-child .lt-block {left:6px;}
 #ledger-view-timeline .lt-track:nth-child(2) .lt-block {right:6px;}
 #ledger-view-timeline .lt-interval {position:absolute;pointer-events:none;left:0;width:3px;min-height:2px;border-radius:2px;background:var(--lt-accent);}
@@ -143,10 +143,46 @@
 #ledger-view-timeline .lt-check-icon {display:grid;place-items:center;width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--lt-muted);border-radius:4px;}
 #ledger-view-timeline .lt-completed .lt-check {color:var(--lt-red);}
 #ledger-view-timeline .lt-completed .lt-check-icon {border-color:currentColor;}
-#ledger-view-timeline .lt-pages {position:absolute;right:0;top:-7px;display:flex;gap:4px;align-items:center;font:650 10px/1 system-ui;}
-#ledger-view-timeline .lt-pages button {color:var(--lt-ink);background:var(--lt-paper);border:1px solid var(--lt-line);min-height:26px!important;min-width:28px!important;padding:0!important;font:700 16px/1 system-ui;}
 #app #ledger-view-timeline .lt-marker {touch-action:none;}
 @media(prefers-reduced-motion:no-preference){
   #ledger-view-timeline .lt-just-closed .lt-check-icon {animation:lt-check-pop .42s ease-out both;}
   @keyframes lt-check-pop {0%{transform:scale(.72)}55%{transform:scale(1.23)}100%{transform:scale(1)}}
 }
+
+#ledger-view-timeline .lt-rail-hours {display:none;}
+#ledger-view-timeline .lt-compact {
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:start;min-height:54px;
+  padding:4px 24px 4px 5px;border-radius:9px;
+}
+#ledger-view-timeline .lt-compact .lt-marker {
+  width:100%;min-height:0!important;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;
+  gap:2px;padding:1px 0!important;
+}
+#ledger-view-timeline .lt-compact .lt-marker-copy {display:contents;}
+#ledger-view-timeline .lt-compact .lt-move {position:absolute;top:2px;left:3px;z-index:1;width:20px;height:21px;min-height:21px!important;font-size:14px;}
+#ledger-view-timeline .lt-compact .lt-habit-title {margin-left:19px;max-width:calc(100% - 19px);font-size:.75rem;}
+#ledger-view-timeline .lt-compact .lt-time-range {display:block;align-self:flex-end;white-space:normal;text-align:right;font:650 .64rem/1.2 system-ui;font-variant-numeric:tabular-nums;}
+#ledger-view-timeline .lt-compact .lt-start,#ledger-view-timeline .lt-compact .lt-end {white-space:nowrap;}
+#ledger-view-timeline .lt-compact .lt-until {position:static;clip-path:none;width:auto;height:auto;}
+#ledger-view-timeline .lt-compact .lt-end::before {content:none;}
+#ledger-view-timeline .lt-compact .lt-item-date {order:3;align-self:flex-end;font-size:.61rem;}
+#ledger-view-timeline .lt-compact .lt-check,#ledger-view-timeline .lt-compact .lt-grip {
+  left:auto;right:0;width:24px;min-width:24px!important;height:24px;min-height:24px!important;padding:0!important;
+}
+#ledger-view-timeline .lt-compact .lt-check {top:0;bottom:auto;}
+#ledger-view-timeline .lt-compact .lt-grip {bottom:0;}
+#ledger-view-timeline .lt-compact .lt-check>span:last-child,#ledger-view-timeline .lt-compact .lt-grip-duration {display:none;}
+#ledger-view-timeline .lt-agenda .lt-board {height:auto;padding:0;display:grid;grid-template: auto / repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:4px;}
+#ledger-view-timeline .lt-agenda .lt-track {display:contents;}
+#ledger-view-timeline .lt-agenda .lt-interval,#ledger-view-timeline .lt-agenda .lt-ruler {display:none;}
+#ledger-view-timeline .lt-agenda .lt-track .lt-block {position:relative;inset:auto!important;min-height:46px;height:auto;}
+#ledger-view-timeline .lt-agenda .lt-item-date {display:none;}
+#ledger-view-timeline .lt-agenda .lt-time-range {margin-top:auto;}
+#ledger-view-timeline .lt-agenda .lt-half-heading {padding-block:3px;}
+#ledger-view-timeline .lt-agenda .lt-rail-hours {display:flex;justify-content:space-between;margin-top:3px;color:var(--lt-muted);font:650 .62rem/1 system-ui;}
+#ledger-view-timeline .lt-agenda .lt-drop-before {outline:2px solid var(--lt-accent);border-top:3px solid var(--lt-accent);}
+#ledger-view-timeline .lt-agenda .lt-drop-after {outline:2px solid var(--lt-accent);border-bottom:3px solid var(--lt-accent);}
+
+#ledger-view-timeline .lt-footer {gap:1px;justify-content:center;}
+#ledger-view-timeline .lt-footer .lt-primary {flex:1;border-radius:12px 0 0 12px!important;}
+#ledger-view-timeline .lt-footer .lt-options {min-width:44px;border:0;border-radius:0 12px 12px 0!important;color:var(--neo-on-accent,var(--neo-bg));background:var(--lt-accent);font-size:20px;}
