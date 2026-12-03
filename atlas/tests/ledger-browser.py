@@ -353,18 +353,36 @@ with sync_playwright() as pw:
         };""")
         planner.goto(BASE + '/life-ledger.html#timeline')
         planner.get_by_label('Timeline date').fill('2026-12-03')
+        expect(planner.get_by_role('button',name='Download calendar')).to_be_disabled()
         planner.get_by_role('button', name='Schedule 📖 Read', exact=True).click()
         planner.get_by_label('Time in Winnipeg').fill('07:05')
         planner.get_by_role('button', name='Place habit', exact=True).click()
         expect(planner.locator('.lt-marker')).to_contain_text('7:05 AM')
         assert planner.evaluate("""() => document.querySelector('.lt-card').getBoundingClientRect().bottom <=
           document.querySelector('#ledger-dock').getBoundingClientRect().top""")
-        planner.get_by_role('button', name='Send my day').click()
+        download=planner.get_by_role('button',name='Download calendar',exact=True)
+        with planner.expect_download() as pending:
+            download.tap()
+        calendar=pending.value
+        assert calendar.suggested_filename=='Life-Ledger-2026-12-03-timeline.ics'
+        exported=calendar.path().read_bytes().decode().replace('\r\n ', '')
+        assert exported.count('BEGIN:VEVENT')==2 and exported.count('BEGIN:VALARM')==1
+        assert 'SUMMARY:📖 Read' in exported and 'DTEND:20261203T123500Z' in exported
+        assert planner.evaluate("!window.sentPlan && !JSON.parse(localStorage.getItem('lifeledger:day-mail:v1')).address")
+        planner.get_by_role('button',name='Email & reminder',exact=True).click()
+        planner.get_by_label('Reminder time · blank uses the first habit').fill('06:00')
+        planner.get_by_role('button',name='Save reminder time',exact=True).click()
+        with planner.expect_download() as pending:
+            download.click()
+        assert 'DTSTART:20261203T110000Z' in pending.value.path().read_text()
+        assert planner.evaluate('!window.sentPlan')
+        planner.get_by_role('button',name='Email & reminder',exact=True).click()
         planner.get_by_label('Your Outlook inbox').fill('fixture@example.invalid')
         planner.get_by_role('button', name='Send activation email').click()
         assert planner.evaluate('sentPlan.timeline === null && !sentPlan.filename')
         planner.get_by_role('button', name='Email & reminder', exact=True).click()
         planner.get_by_role('button', name='I activated my inbox').click()
+        planner.get_by_role('button',name='Email & reminder',exact=True).click()
         planner.get_by_role('button', name='Send my day').click()
         planner.wait_for_function('window.sentPlan?.content')
         sent = planner.evaluate('sentPlan')
@@ -372,7 +390,7 @@ with sync_playwright() as pw:
         assert sent['address'] == 'https://formsubmit.co/fixture%40example.invalid'
         assert sent['filename'] == 'Life-Ledger-2026-12-03.ics'
         assert '7:05 AM – 7:34 AM · 30 min  📖 Read' in sent['timeline'] and 'BEGIN:VALARM' in sent['content']
-        assert 'DTSTART:20261203T120500Z' in sent['content']
+        assert 'DTSTART:20261203T110000Z' in sent['content']
         assert planner.evaluate('state.days.length') == 0
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-12-03')

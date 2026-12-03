@@ -52,6 +52,10 @@
   const sorted=rows=>[...rows].sort((a,b)=>a.minute-b.minute||a.name.localeCompare(b.name));
   const longDate=d=>new Intl.DateTimeFormat('en-CA',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
   function instant(date,minute){
+    if(minute===dayLength){
+      const next=new Date(date+'T00:00:00Z');next.setUTCDate(next.getUTCDate()+1);
+      return instant(next.toISOString().slice(0,10),0);
+    }
     const target=Date.parse(date+'T'+timeValue(minute)+':00Z');
     // Manitoba adopted UTC-5 year-round in November 2026. Older iPhones may still
     // have the previous time-zone database and would export winter alarms an hour late.
@@ -61,7 +65,7 @@
       const candidate=new Date(target+offset*3600000),parts=Object.fromEntries(fmt.formatToParts(candidate).map(p=>[p.type,p.value]));
       if(parts.year+'-'+parts.month+'-'+parts.day===date&&parts.hour+':'+parts.minute===timeValue(minute))return candidate;
     }
-    throw Error('That time is skipped by the clock change in Winnipeg. Pick another reminder time.');
+    throw Error('That time is skipped by the clock change in Winnipeg. Choose another time on the timeline.');
   }
   const ical=s=>s.replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');
   const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
@@ -70,7 +74,7 @@
     for(const ch of line){const n=encoder.encode(ch).length;if(size+n>75){out+='\r\n ';size=1;}out+=ch;size+=n;}
     return out;
   }
-  function packet(date,plan,uid,now=new Date()){
+  function packet(date,plan,uid,now=new Date(),mode='reminder'){
     validate({[date]:plan});
     if(!plan.items.length)throw Error('Place a habit on the timeline first.');
     const rows=sorted(plan.items),at=plan.reminder??rows[0].minute,start=instant(date,at);
@@ -79,8 +83,21 @@
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Ledger//Day Timeline//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
       'UID:'+uid+'-'+date+'@life-ledger','DTSTAMP:'+stamp(now),'DTSTART:'+stamp(start),'DTEND:'+stamp(new Date(+start+15*60000)),
       'SUMMARY:'+ical(subject),'DESCRIPTION:'+ical(body),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+ical(subject),
-      'END:VALARM','END:VEVENT','END:VCALENDAR'];
-    return {subject,body,ics:lines.map(fold).join('\r\n')+'\r\n',filename:'Life-Ledger-'+date+'.ics'};
+      'END:VALARM','END:VEVENT'];
+    if(mode==='timeline'){
+      for(const habit of rows){
+        lines.push('BEGIN:VEVENT','UID:'+uid+'-'+date+'-'+encodeURIComponent(habit.key)+'@life-ledger','DTSTAMP:'+stamp(now),
+          'DTSTART:'+stamp(instant(date,habit.minute)),'DTEND:'+stamp(instant(date,endOf(habit))),
+          'SUMMARY:'+ical(habit.emoji+' '+habit.name),'DESCRIPTION:'+ical('Life Ledger · '+scheduleText(habit)),'END:VEVENT');
+      }
+    }
+    lines.push('END:VCALENDAR');
+    return {subject,body,ics:lines.map(fold).join('\r\n')+'\r\n',filename:'Life-Ledger-'+date+(mode==='timeline'?'-timeline':'')+'.ics'};
+  }
+  function downloadFile(file){
+    const url=URL.createObjectURL(new Blob([file.ics],{type:'text/calendar;charset=utf-8'})),link=document.createElement('a');
+    link.href=url;link.download=file.filename;document.body.append(link);
+    try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
   }
   function submitMail(address,fields,file){
     const form=document.createElement('form');form.method='POST';form.action='https://formsubmit.co/'+encodeURIComponent(address);
@@ -166,7 +183,7 @@
     const at=snap?.at??value;
     return {next:resize?{...item,duration:at-item.minute}:{...item,minute:at,duration:length},snap};
   }
-  let activeCleanup,activeHalf=0;
+  let activeCleanup,activeHalf=0,calendarUid;
   function mount(host,api){
     activeCleanup?.();
     const controller=new AbortController(),events={signal:controller.signal};
@@ -202,13 +219,18 @@
     const savePreset=btn('Save day template','lt-tool',()=>templateDialog(false)),assignPreset=btn('Assign template','lt-tool',()=>templateDialog(true));
     templates.append(savePreset,assignPreset);
     const footer=el('div','lt-footer');
-    const send=btn('Send my day','lt-primary',()=>sendDay()),settings=btn('Email & reminder','lt-settings',()=>mailDialog());
-    footer.append(send,settings);card.append(templates,footer,status);
+    const download=btn('Download calendar','lt-primary',()=>{
+      try{downloadFile(buildPacket('timeline'));say('Open the .ics file in Apple Calendar or Outlook to import this day.');}
+      catch(err){say(err.message);}
+    });
+    download.title='Download this day as an .ics calendar file';
+    const settings=btn('Email & reminder','lt-settings',()=>mailDialog());
+    footer.append(download,settings);card.append(templates,footer,status);
     function say(message){status.textContent=message;}
     async function update(plan,message,day=date){
-      if(writing)return false;writing=true;send.disabled=true;
+      if(writing)return false;writing=true;download.disabled=true;
       try{const ok=await api.save(day,plan);if(!ok)throw Error('Could not save the timeline. Review the Ledger save status and try again.');if(host.isConnected){date=day;picker.value=day;api.select(day);paint();say(message);}return true;}
-      catch(e){say(e.message);return false;}finally{writing=false;if(host.isConnected)send.disabled=!read().items.length;}
+      catch(e){say(e.message);return false;}finally{writing=false;if(host.isConnected)download.disabled=!read().items.length;}
     }
     function templateDialog(assign){
       const entries=api.templates().sort((a,b)=>a.name.localeCompare(b.name));
@@ -459,7 +481,7 @@
       layout.scrollTop=pos;
       savePreset.disabled=!items.length;assignPreset.disabled=api.templates().length===0;
       assignPreset.title=assignPreset.disabled?'Save a day template first.':'Choose a template and date';
-      send.disabled=writing||!items.length;
+      download.disabled=writing||!items.length;
     }
     picker.onchange=()=>{if(writing||!dateOK(picker.value)){picker.value=date;return;}clearTap();clean();date=picker.value;pageIndex=[0,0];api.select(date);layout.scrollTop=0;paint();say('');};
     function mailDialog(){
@@ -467,6 +489,14 @@
       const address=el('input');address.type='email';address.required=true;address.autocomplete='email';address.value=cfg.address||'';f.append(field('Your Outlook inbox',address));
       const at=choiceTime(p.reminder??sorted(p.items)[0]?.minute??480);at.required=false;
       if(p.reminder==null)at.value='';f.append(field('Reminder time · blank uses the first habit',at));
+      const reminderValue=()=>at.value?parseTime(at.value):null;
+      const saveTime=btn('Save reminder time','lt-settings',async()=>{
+        if(!at.reportValidity())return;
+        saveTime.disabled=true;
+        if(await update({...p,reminder:reminderValue()},'Reminder time saved.'))d.close();
+        else saveTime.disabled=false;
+      });
+      saveTime.hidden=true;at.oninput=()=>{saveTime.hidden=reminderValue()===p.reminder;};f.append(saveTime);
       f.append(el('p','lt-note','FormSubmit emails your schedule and .ics attachment to this address. It keeps submitted text for 30 days. Your first email activates delivery and contains no habits.'));
       const ok=btn('','lt-primary');ok.type='submit';f.append(ok);
       const refresh=()=>{ok.textContent=cfg.address===address.value.trim()&&cfg.pending?'I activated my inbox':cfg.address===address.value.trim()&&cfg.ready?'Save settings':'Send activation email';};address.oninput=refresh;refresh();
@@ -475,9 +505,9 @@
         try{
           if(changed||!cfg.ready&&!cfg.pending){
             submitMail(recipient,{_subject:'Activate Life Ledger day emails',Message:'Activate this inbox to receive a day timeline from Life Ledger.',_url:location.origin+location.pathname},null);
-            saveMail({...cfg,address:recipient,pending:true,ready:false});say('Open the FormSubmit activation email, then confirm here.');
-          }else{saveMail({...cfg,address:recipient,pending:false,ready:true});say('Email settings saved.');}
-          const reminder=at.value?parseTime(at.value):null;
+            saveMail({...readMail(),address:recipient,pending:true,ready:false});say('Open the FormSubmit activation email, then confirm here.');
+          }else{saveMail({...readMail(),address:recipient,pending:false,ready:true});say('Email settings saved.');}
+          const reminder=reminderValue();
           if(reminder!==p.reminder){if(!await update({...p,reminder},'Reminder time saved.'))return;}
           d.close();
         }catch(err){const note=el('p','lt-note',err.message);f.append(note);}
@@ -489,18 +519,30 @@
           submitMail(cfg.address,{_subject:'Activate Life Ledger day emails',Message:'Activate this inbox to receive a day timeline from Life Ledger.',_url:location.origin+location.pathname},null);
         }));
       }
-      if(p.items.length)f.append(btn('Download reminder','lt-settings',()=>{try{const file=buildPacket();const u=URL.createObjectURL(new Blob([file.ics],{type:'text/calendar;charset=utf-8'})),a=el('a');a.href=u;a.download=file.filename;d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}catch(err){f.append(el('p','lt-note',err.message));}}));
+      if(cfg.ready&&cfg.address&&p.items.length){
+        const send=btn('Send my day','lt-primary',()=>{
+          try{
+            const file=buildPacket();
+            submitMail(cfg.address,{_subject:file.subject,Timeline:file.body,_url:location.origin+location.pathname},file);
+            d.close();say('Delivery opened for '+cfg.address+'.');
+          }catch(err){f.append(el('p','lt-note',err.message));}
+        });
+        // A changed address or reminder must be saved before sending.
+        f.oninput=()=>{send.disabled=address.value.trim()!==cfg.address||reminderValue()!==p.reminder;};
+        f.prepend(send);
+      }
+      if(p.items.length)f.append(btn('Download reminder','lt-settings',()=>{
+        try{downloadFile(buildPacket());}catch(err){f.append(el('p','lt-note',err.message));}
+      }));
     }
-    function buildPacket(){
-      const cfg=readMail();let id=cfg.uid;
-      if(!id){id=crypto.randomUUID();saveMail({...cfg,uid:id});}
-      return packet(date,read(),id);
-    }
-    function sendDay(){
-      const cfg=readMail();if(!cfg.ready||!cfg.address){mailDialog();return;}
-      try{const file=buildPacket();submitMail(cfg.address,{_subject:file.subject,Timeline:file.body,_url:location.origin+location.pathname},file);
-        say('Delivery opened for '+cfg.address+'. Check the confirmation in the new tab.');send.disabled=true;setTimeout(()=>{if(host.isConnected)send.disabled=writing||!read().items.length;},1500);
-      }catch(err){say(err.message);}
+    function buildPacket(mode='reminder'){
+      const cfg=readMail();
+      calendarUid=cfg.uid||calendarUid||crypto.randomUUID();
+      if(!cfg.uid){
+        // Downloads still work when the browser cannot persist the event ID prefix.
+        try{saveMail({...cfg,uid:calendarUid});}catch{}
+      }
+      return packet(date,read(),calendarUid,new Date(),mode);
     }
     function targetAt(x,y){
       const viewport=layout.getBoundingClientRect();
