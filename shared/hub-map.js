@@ -62,9 +62,18 @@
     item.button = button; item.search = clean([item.name,item.group,item.about].join(' '));
     branch.items.push(item); nodes.push(item);
   }
+  const key = el('nav','map-key');
+  key.setAttribute('aria-label','Tool map areas');
+  byId('map-hint').after(key);
+  const shortNames = {life:'Life and home',work:'Work',community:'Community',learning:'Learning',system:'System'};
   for (const section of source) {
     const name = section.querySelector('h2').textContent.trim();
     const branch = group(byId('map-groups'), name, section.dataset.area);
+    branch.box.id = 'map-area-' + section.dataset.area;
+    branch.box.tabIndex = -1;
+    const jump = el('a','',shortNames[section.dataset.area] || name);
+    jump.href = '#' + branch.box.id; jump.dataset.branch = section.dataset.area; key.append(jump);
+    jump.addEventListener('click',()=>{query.value='';filter();view(false);branch.box.focus({preventScroll:true});});
     const choices = el('optgroup'); choices.label = name; picker.append(choices);
     for (const card of section.querySelectorAll('a.hub-card')) {
       const url = new URL(card.href);
@@ -119,4 +128,6 @@
   byId('map-count').textContent = apps.size + ' tools · ' + referenceIndex.length + ' reference entries';
   filter(); view(history.state?.atlasMapMode === 'globe'); map.hidden = false;
   document.documentElement.classList.add('hub-map-on');
+  const bookmarked = byId(location.hash.slice(1));
+  if (bookmarked?.matches('.map-branch')) {view(false);requestAnimationFrame(()=>bookmarked.scrollIntoView());}
 })();

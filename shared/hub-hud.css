@@ -428,3 +428,22 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map h2::before {
 }
 @media(pointer:coarse) {#atlas-map .map-node {min-height:44px}}
 @media(forced-colors:active) {#atlas-map,.map-detail {background:Canvas;color:CanvasText;border:1px solid CanvasText}#atlas-map .map-node {border:1px solid ButtonText;color:ButtonText}#atlas-map .map-node::before,#atlas-map .map-node::after {background:CanvasText}}
+
+/* Keep the connected nodes and the search field clear of the suite pill treatment. */
+html.atlas-neumo #atlas-map button.map-node {background:transparent!important;box-shadow:none!important;border:1px solid transparent!important;border-radius:6px!important;color:#deedf2!important}
+html.atlas-neumo #atlas-map button.map-node:hover,html.atlas-neumo #atlas-map button.map-node:focus-visible {background:#163343!important;border-color:var(--branch)!important}
+html.atlas-neumo #atlas-map .map-filter input {background:transparent!important;border:0!important;box-shadow:none!important;color:#f0f8fa!important}
+html.atlas-neumo #atlas-map .map-views button {background:transparent!important;box-shadow:none!important;color:#c5dae1!important;border:0!important}
+html.atlas-neumo #atlas-map .map-views button[aria-pressed="true"] {background:#97e7ec!important;color:#08232b!important}
+@media(max-width:700px) {
+  .map-head {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  #atlas-map .map-views button {padding:5px 9px!important;min-width:0}
+  .map-nodes {row-gap:2px}
+}
+
+.map-key {display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:-10px 0 12px}
+.map-key a {display:inline-flex;align-items:center;gap:5px;min-height:38px;color:#cfe1e8;font-size:.82rem}
+.map-key a::before {content:'';width:7px;height:7px;flex:none;border-radius:50%;background:var(--branch)}
+.map-key [data-branch="life"] {--branch:#6ce1e7}.map-key [data-branch="work"] {--branch:#f3c581}.map-key [data-branch="community"] {--branch:#c6a6fb}.map-key [data-branch="learning"] {--branch:#99cbfc}.map-key [data-branch="system"] {--branch:#9cd9b6}
+.map-branch {scroll-margin:12px}
+@media(pointer:coarse) {.map-key a {min-height:44px}}

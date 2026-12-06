@@ -48,9 +48,12 @@ try{
      await p.locator('#map-globe-choice').selectOption({label:'The Forge'});assert(await p.getByRole('dialog',{name:'The Forge'}).isVisible());
      await p.keyboard.press('Escape');await p.locator('#map-view').click();
      if(width===390 && theme==='dark'){
-       await p.goto(origin+record.pathname.replace('/my-dashboards','')+record.search);
-       await p.waitForFunction(()=>document.querySelector('#pop.show h3')?.textContent.includes('Discern'));
-       await p.goto(origin+'/index.html');await p.locator('#map-heading').waitFor();
+       const referenceContext=await browser.newContext({reducedMotion:'reduce'});
+       try{
+         const referencePage=await referenceContext.newPage();
+         await referencePage.goto(origin+record.pathname.replace('/my-dashboards','')+record.search,{waitUntil:'domcontentloaded'});
+         await referencePage.waitForFunction(()=>document.querySelector('#pop.show h3')?.textContent.includes('Discern'));
+       }finally{await referenceContext.close();}
      }
    }
    const palettes={'the-herald':{light:'#f3f0e9',dark:'#0d1316'},'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#eef0f8',dark:'#0b101e'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#01060a'}};
