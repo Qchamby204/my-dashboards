@@ -30,18 +30,23 @@ try{
      assert((await resources.count())>0);
      assert.equal(await chart.locator('a').count(),5);
      assert.equal(await chart.locator('.province-cell').count(),expectedHubCards.length);
-     const snap=async(phase)=>{if((width===390&&theme==='light')||(width===1440&&theme==='light')){const jpg=await p.screenshot({type:'jpeg',quality:49});console.log('ISLAND_VIEW_'+phase+'_'+width+' '+jpg.toString('base64'));}};
+     const snap=async(phase)=>{if((width===390&&theme==='light')||(width===1440&&theme==='light')){const jpg=await p.screenshot({type:'jpeg',quality:48});console.log('ISLAND_VIEW_'+phase+'_'+width+' '+jpg.toString('base64'));}};
      await snap('world');
      for(const port of await chart.locator('a').all()){
-       const group=await port.getAttribute('href');
+       const group=await port.getAttribute('href'), portName=await port.getAttribute('aria-label');
        await port.click();
        assert.equal(await chart.isVisible(),false);
-       if(group==='#map-area-life'){await p.locator('#atlas-map').scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollTo(0,0));await snap('life');}
+       if(group==='#map-area-life'){await p.evaluate(()=>window.scrollTo(0,0));await snap('life');}
        const island=p.locator(group), pins=island.locator('[data-pin]'), nodes=island.locator('.map-node');
        assert.equal(await list.locator('.map-branch:visible').count(),1);
        assert.equal(await pins.count(),await nodes.count());
        assert.equal(await island.locator('[data-province]').count(),await nodes.count());
-       assert.match(await port.getAttribute('aria-label'),new RegExp((await nodes.count())+' tools$'));
+       assert.match(portName,new RegExp((await nodes.count())+' tools$'));
+       const zoom=island.getByRole('button',{name:'Zoom in'}), viewport=island.locator('.province-viewport');
+       await zoom.click();if(group==='#map-area-life'&&width===390&&theme==='light'){await p.evaluate(()=>window.scrollTo(0,0));await snap('zoom');}
+       assert(await viewport.evaluate(v=>v.scrollWidth>v.clientWidth*1.8 && v.scrollLeft>0));
+       await island.getByRole('button',{name:'Fit island'}).click();
+       assert(await viewport.evaluate(v=>v.scrollWidth<=v.clientWidth+1));
        for(let i=0;i<await pins.count();i++){
          const pin=pins.nth(i), key=await pin.getAttribute('data-pin'), name=await nodes.nth(i).evaluate(b=>b.lastChild.textContent);
          assert.equal(await island.locator('[data-province]').nth(i).getAttribute('data-province'),key);

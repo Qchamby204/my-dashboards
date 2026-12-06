@@ -497,17 +497,17 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map #map-heading
 .region-port:is(:hover,:focus-visible,:active) .region-caption {outline:2px solid var(--ink);outline-offset:2px}
 .region-port:is(:hover,:focus-visible) .region-terrain {filter:brightness(1.12)}
 .province-overlay,.province-sheet {position:absolute;inset:0;display:block;width:100%;height:100%}
-.province-cell {fill-opacity:.22;stroke:#17313b;stroke-width:2.5;stroke-linejoin:round}
-.province-overlay .province-cell {fill-opacity:.13;stroke-width:3}
+.province-cell {fill-opacity:.27;stroke:#23383c;stroke-width:1.9;stroke-linejoin:round}
+.province-overlay .province-cell {fill-opacity:.16;stroke-width:2.4}
 .province-territory,.province-pin {cursor:pointer}
 .province-territory.lit .province-cell {fill:#ffe4a7;fill-opacity:.63;stroke:#142f3a;stroke-width:4}
 .province-pin circle {fill:#0b2531;stroke:#fbf1cd;stroke-width:1.4}
 .province-pin text {fill:#fff;font:600 10px var(--hud-mono);text-anchor:middle}
 .province-pin .province-label {display:none;fill:#fff8e6;stroke:#0b232b;stroke-width:3;paint-order:stroke fill;stroke-linejoin:round;font:600 10px var(--neo-font,system-ui)}
 .province-pin.lit circle {fill:#62491c;stroke:#fff3c7;stroke-width:2.6}
-.province-plate {display:none;container-type:inline-size;container-name:island;align-self:start;aspect-ratio:570/356;border-radius:10px;border:1px solid #43636f}
+.province-plate {display:none;align-self:start;aspect-ratio:570/356;border-radius:10px;border:1px solid #43636f}
 @container island (min-width:510px) {.province-pin .province-label {display:block}}
-@container island (max-width:450px) {.province-pin circle {r:13px}.province-pin text {font-size:14px;transform:translateY(1px)}}
+@container island (max-width:450px) {.province-pin circle {r:14.5px}.province-pin text {font-size:16px;transform:translateY(1px)}}
 #map-region-return {padding:0 clamp(14px,2.3vw,36px)}
 #map-region-return a {display:inline-flex;align-items:center;min-height:44px;color:#ceeaed;text-underline-offset:4px}
 #map-groups {padding:12px clamp(14px,2.3vw,36px)}
@@ -523,7 +523,9 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map #map-heading
 .region-selected .province-number {display:inline-grid;place-items:center;flex:none;font:600 .73rem/1 var(--hud-mono);color:var(--ink);min-width:25px;height:24px;border:1px solid color-mix(in srgb,var(--ink) 52%,transparent);border-radius:4px}
 html.atlas-neumo #atlas-map .map-node.mapped {border-color:var(--ink)!important;background:#193945!important}
 .map-detail-area {display:flex;align-items:center;gap:8px}
-.map-detail[data-region]:not([data-region=""]) .map-detail-area {color:var(--ink)!important}
+.map-detail[data-region]:not([data-region=""]) .map-detail-area {color:color-mix(in srgb,var(--ink) 30%,#16303a)!important}
+[data-atlas-theme="dark"] .map-detail[data-region]:not([data-region=""]) .map-detail-area {color:var(--ink)!important}
+.map-detail-area svg {stroke:currentColor}
 #atlas-map .map-controls,#atlas-map .map-hint,#atlas-map #map-resources,#atlas-map #map-empty,#atlas-map #map-globe-keys {margin-left:clamp(14px,2.3vw,36px);margin-right:clamp(14px,2.3vw,36px)}
 #atlas-map .map-hint {margin-top:10px;margin-bottom:0}
 #atlas-map .map-controls {margin-top:10px;margin-bottom:12px}
@@ -552,3 +554,14 @@ html.atlas-neumo #atlas-map .map-node.mapped {border-color:var(--ink)!important;
 }
 @media(max-width:355px){#map-groups.region-selected .map-nodes {grid-template-columns:1fr}}
 @media(forced-colors:active){.region-caption,.province-plate {border:1px solid CanvasText}.region-port:focus-visible .region-caption {outline:3px solid Highlight}.province-cell {stroke:CanvasText;fill:Canvas;fill-opacity:.2}.province-pin circle {fill:Canvas;stroke:ButtonText}.province-pin text {fill:ButtonText}}
+
+.province-viewport {position:absolute;inset:0;overflow:hidden}
+.province-land {position:relative;width:100%;aspect-ratio:570/356;container:island / inline-size}
+.enlarged .province-viewport {overflow:auto;overscroll-behavior:contain}
+.enlarged .province-land {width:200%}
+html.atlas-neumo #atlas-map button.province-zoom {position:absolute;bottom:8px;right:8px;z-index:2;min-height:44px;padding:0 13px;border:1px solid #78939d!important;background:#0a2230!important;color:#f1faff!important;box-shadow:none!important;border-radius:8px!important;font:600 .82rem var(--neo-font,system-ui);cursor:pointer}
+
+@media(prefers-reduced-motion:no-preference){
+  .region-selected .province-plate {animation:island-arrives .22s ease-out}
+  @keyframes island-arrives {from{opacity:.65;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+}

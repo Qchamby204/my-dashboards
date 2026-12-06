@@ -180,7 +180,26 @@
       }
       polygon=next;
     }
-    return 'M'+polygon.map(p=>p.map(n=>n.toFixed(1)).join(',')).join('L')+'Z';
+    // Trace each shared edge in a canonical direction so adjoining provinces
+    // share the same bends with no gaps or overlapping fills.
+    const boundary=[];
+    for (let i=0;i<polygon.length;i++) {
+      const round=p=>p.map(n=>Math.round(n*10)/10);
+      const a=round(polygon[i]), b=round(polygon[(i+1)%polygon.length]);
+      const reverse=a[0]>b[0] || (a[0]===b[0] && a[1]>b[1]);
+      const [start,end]=reverse ? [b,a] : [a,b];
+      const dx=end[0]-start[0], dy=end[1]-start[1], length=Math.hypot(dx,dy);
+      if (length<.1) continue;
+      const parts=Math.max(1,Math.ceil(length/17)), line=[];
+      const phase=start[0]*.071+start[1]*.037+end[1]*.053;
+      for (let k=0;k<=parts;k++) {
+        const t=k/parts, bend=Math.sin(Math.PI*t)*Math.min(5,length*.065)*(Math.sin(phase+6*t)+.45*Math.sin(phase+15*t));
+        line.push([(start[0]+t*dx-bend*dy/length).toFixed(1),(start[1]+t*dy+bend*dx/length).toFixed(1)]);
+      }
+      if (reverse) line.reverse();
+      boundary.push(...line.slice(0,-1));
+    }
+    return 'M'+boundary.map(p=>p.join(',')).join('L')+'Z';
   }
 
   function survey(regionId, branch, terrain, label) {
@@ -197,7 +216,19 @@
     const cells=svg('g',{'clip-path':'url(#coast-'+regionId+')'});
     const detail=el('div','province-plate');
     detail.setAttribute('role','group');detail.setAttribute('aria-label',label+' province map');
-    const relief=terrain.cloneNode(false);detail.append(relief);
+    const viewport=el('div','province-viewport'), land=el('div','province-land');
+    viewport.id='province-viewport-'+regionId;
+    const relief=terrain.cloneNode(false);land.append(relief);viewport.append(land);detail.append(viewport);
+    const zoom=el('button','province-zoom','Zoom in');zoom.type='button';
+    zoom.setAttribute('aria-controls',viewport.id);zoom.setAttribute('aria-pressed','false');
+    zoom.addEventListener('click',()=>{
+      const enlarged=detail.classList.toggle('enlarged');
+      zoom.textContent=enlarged ? 'Fit island' : 'Zoom in';
+      zoom.setAttribute('aria-pressed',String(enlarged));
+      viewport.tabIndex=enlarged ? 0 : -1;
+      viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;
+      viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;
+    });
     const detailedArt=svg('svg',{class:'province-sheet',viewBox:'0 0 570 356','aria-hidden':'true'});
     const detailCells=svg('g',{'clip-path':'url(#island-coast-'+regionId+')'});
     const detailDefs=defs.cloneNode(true);detailDefs.firstElementChild.id='island-coast-'+regionId;
@@ -227,7 +258,7 @@
       for (const target of [territory,pin]) target.addEventListener('click',()=>select(item,item.button));
     });
     chartArt.append(cells);terrain.append(chartArt);
-    detail.append(detailedArt);branch.box.insertBefore(detail,branch.list);
+    land.append(detailedArt);detail.append(zoom);branch.box.insertBefore(detail,branch.list);
   }
 
   function markRegion(section, branch) {
