@@ -196,7 +196,7 @@
     if (tab.getBoundingClientRect().right > slot.getBoundingClientRect().right + 1) entry.classList.add('acc-icon-only');
   };
   const sizeText = () => { document.documentElement.classList.toggle('acc-large-text', probe.getBoundingClientRect().width > 17); fitLabel(); };
-  if (window.ResizeObserver) { const watch = new ResizeObserver(sizeText); watch.observe(probe); requestAnimationFrame(() => { const bar = entry.closest('.appbar'); if (bar) watch.observe(bar); }); }
+  if (window.ResizeObserver) { let sizing = 0; const watch = new ResizeObserver(() => { if (!sizing) sizing = requestAnimationFrame(() => { sizing = 0; sizeText(); }); }); watch.observe(probe); requestAnimationFrame(() => { const bar = entry.closest('.appbar'); if (bar) watch.observe(bar); }); }
   requestAnimationFrame(sizeText);
   let hostWeek, freshMark;
   const miniDial=e('span',null,'acc-nav-mark');

@@ -42,7 +42,7 @@ try{
     await p.goto(origin+'/'+app+'.html');await p.waitForFunction(()=>!!window.CoreAppFinish&&!!window.AtlasPageNavigation);await p.evaluate(()=>document.fonts.ready);
     await inspect(p,app,'initial',theme,width);
     if(app==='life-ledger'){
-     for(const habit of ['Sleep','Read','Board Work']){await p.locator('#ledger-habit-picker').selectOption(habit);await inspect(p,app,habit.replace(/\W/g,''),theme,width);}
+     const habits=await p.locator('#ledger-habit-picker option').evaluateAll(o=>o.map(x=>x.value));assert(habits.length>=3,'Life Ledger lists its habits');for(const habit of [habits[0],habits[Math.floor(habits.length/2)],habits.at(-1)]){await p.locator('#ledger-habit-picker').selectOption(habit);await inspect(p,app,habit.replace(/\W/g,''),theme,width);}
      for(const view of ['progress','achievements']){await p.locator('#ledger-nav-'+view).click();await inspect(p,app,view,theme,width);}
      await p.locator('#ledger-nav-progress').click();await p.locator('#ledger-open-history').click();await inspect(p,app,'history',theme,width);
     }else if(app==='life-map'){
