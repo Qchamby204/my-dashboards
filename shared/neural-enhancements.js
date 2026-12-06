@@ -196,7 +196,21 @@
       if(w!==oldSize.w||h!==oldSize.h){resetGesture();stopAnim();if(mode==='map'){closePop();fit();}oldSize={w,h};}
     }
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',measure);
-    if(window.ResizeObserver){const observer=new ResizeObserver(()=>{measure();if(mode!=='map')return;const next=mapLayoutStamp();if(next!==lastMapLayout){stopAnim();closePop();fit();lastMapLayout=next;}});[hud,toolbar,mapChooser,legend,hint].forEach(n=>observer.observe(n));}
+    if(window.ResizeObserver){
+      let layoutFrame=0;
+      const observer=new ResizeObserver(()=>{
+        if(layoutFrame)return;
+        layoutFrame=requestAnimationFrame(()=>{
+          layoutFrame=0;
+          measure();
+          if(mode!=='map')return;
+          const next=mapLayoutStamp();
+          if(next===lastMapLayout)return;
+          stopAnim();closePop();fit();lastMapLayout=next;
+        });
+      });
+      [hud,toolbar,mapChooser,legend,hint].forEach(n=>observer.observe(n));
+    }
     css.addEventListener('load',()=>{measure();if(mode==='map')fit();});
     hint.textContent='Choose a tool or area · drag or pinch to explore';
     renderList();setMode(mode);
