@@ -20,8 +20,9 @@ try{
   for(const file of files){console.log('Checking',file,theme,width);const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
-   if(file==='index' && ((theme==='dark'&&width===390)||(theme==='light'&&width===1440))){const thumb=await p.screenshot({type:'jpeg',quality:43});console.log('MAP_PREVIEW_'+width+' '+thumb.toString('base64'));}
    if(file==='index'){
+     assert.equal(await p.locator('#map-heading').evaluate(e=>getComputedStyle(e).color),'rgb(239, 250, 255)');
+     assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(108, 225, 231)');
      const active=p.locator('#map-groups .map-node'),resources=p.locator('#map-resource-groups .map-node');
      assert.equal(await active.count(),expectedHubCards.length);
      assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);

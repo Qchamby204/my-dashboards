@@ -447,3 +447,8 @@ html.atlas-neumo #atlas-map .map-views button[aria-pressed="true"] {background:#
 .map-key [data-branch="life"] {--branch:#6ce1e7}.map-key [data-branch="work"] {--branch:#f3c581}.map-key [data-branch="community"] {--branch:#c6a6fb}.map-key [data-branch="learning"] {--branch:#99cbfc}.map-key [data-branch="system"] {--branch:#9cd9b6}
 .map-branch {scroll-margin:12px}
 @media(pointer:coarse) {.map-key a {min-height:44px}}
+
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map :is(#map-heading,#map-resource-title) {color:#effaff!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map .map-branch-title,
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map .map-branch-title>span {color:var(--branch)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map #map-query::placeholder {color:#afc8d2!important;opacity:1!important}
