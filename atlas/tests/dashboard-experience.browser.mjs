@@ -21,104 +21,33 @@ try{
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
    if(file==='index'){
-     assert.equal(await p.locator('#map-heading').evaluate(e=>getComputedStyle(e).color),'rgb(239, 250, 255)');
-     assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(149, 244, 187)');
-     const active=p.locator('#map-groups .map-node'),resources=p.locator('#map-resource-groups .map-node');
-     assert.equal(await active.count(),expectedHubCards.length);
-     const chart=p.getByRole('navigation',{name:'Atlas regions'}), list=p.locator('#map-groups');
-     assert.equal(await list.isVisible(),false);
-     assert((await resources.count())>0);
-     assert.equal(await chart.locator('a').count(),5);
-     assert.equal(await chart.locator('.province-cell').count(),expectedHubCards.length);
-     for(const port of await chart.locator('a').all()){
-       const group=await port.getAttribute('href'), portName=await port.getAttribute('aria-label');
-       await port.click();
-       assert.equal(await chart.isVisible(),false);
-       const island=p.locator(group), pins=island.locator('[data-pin]'), nodes=island.locator('.map-node');
-       assert.equal(await list.locator('.map-branch:visible').count(),1);
-       assert.equal(await pins.count(),await nodes.count());
-       assert.equal(await island.locator('[data-province]').count(),await nodes.count());
-       assert.match(portName,new RegExp((await nodes.count())+' tools$'));
-       if(group==='#map-area-life' && theme==='light' && (width===390 || width===1440)){
-         await p.evaluate(()=>window.scrollTo(0,0));
-         await p.screenshot({path:path.join(out,'island-life-'+width+'.png')});
-       }
-       const zoom=island.getByRole('button',{name:'Zoom in'}), viewport=island.locator('.province-viewport');
-       await zoom.click();
-       assert(await viewport.evaluate(v=>v.scrollWidth>v.clientWidth*1.8 && v.scrollLeft>0));
-       await island.getByRole('button',{name:'Fit island'}).click();
-       assert(await viewport.evaluate(v=>v.scrollWidth<=v.clientWidth+1));
-       for(let i=0;i<await pins.count();i++){
-         const pin=pins.nth(i), key=await pin.getAttribute('data-pin'), name=await nodes.nth(i).evaluate(b=>b.lastChild.textContent);
-         assert.equal(await island.locator('[data-province]').nth(i).getAttribute('data-province'),key);
-         await pin.locator('circle').click();
-         const dialog=p.getByRole('dialog',{name,exact:true});await dialog.waitFor();
-         const href=await dialog.getByRole('link').getAttribute('href');
-         const original=await p.locator('#hub-directory a.hub-card').evaluateAll((cards,name)=>cards.find(c=>c.querySelector('h3').textContent.trim()===name)?.href,name);
-         assert.equal(href,original);
-         await p.keyboard.press('Escape');
-         assert(await pin.evaluate(b=>document.activeElement===b));
-       }
-       const first=pins.first();
-       await first.focus();await p.keyboard.press('Enter');await p.getByRole('dialog').waitFor();await p.keyboard.press('Escape');
-       await first.scrollIntoViewIfNeeded();
-       const point=await first.evaluate(pin=>{
-         const matrix=pin.getScreenCTM();
-         for(const [x,y] of [[20,0],[-20,0],[0,-20],[20,-10],[0,26]]){
-           const p=new DOMPoint(x,y).matrixTransform(matrix);
-           if(document.elementFromPoint(p.x,p.y)?.closest('[data-province]')?.dataset.province===pin.dataset.pin) return [p.x,p.y];
-         }
-       });
-       assert(point,'a mapped province exposes a selectable land area');
-       await p.mouse.click(...point);
-       await p.getByRole('dialog',{name:await nodes.first().evaluate(b=>b.lastChild.textContent),exact:true}).waitFor();
-       await p.keyboard.press('Escape');
-       await p.locator('#map-region-return a').click();
-       await chart.waitFor();
-       assert.equal(await list.isVisible(),false);
-     }
-     await chart.locator('[data-region="work"]').click();
-     await p.goBack();await chart.waitFor();
-     await p.goForward();await p.locator('#map-region-return a').waitFor();await p.reload();await p.locator('#map-region-return a').waitFor();
-     assert.equal(await list.locator('.map-branch:visible').count(),1);
-     const search=p.locator('#map-query');
-     await search.fill('Discern');assert.equal(await chart.isVisible(),false);
-     assert.equal(await p.locator('#map-resource-groups .map-node:visible').count(),1);
-     await search.fill('');await chart.waitFor();
-     assert.equal(await list.isVisible(),false);
-     await chart.locator('[data-region="life"]').click();
-     const meridian=p.getByRole('button',{name:'Meridian',exact:true});
-     await meridian.focus();await p.keyboard.press('Enter');
-     const preview=p.getByRole('dialog',{name:'Meridian'});
-     assert.equal(await preview.isVisible(),true);
-     assert.equal(new URL(p.url()).pathname,'/index.html');
-     assert.match(await preview.getByRole('link').getAttribute('href'),/life-map-yearbook-studio/);
-     await p.keyboard.press('Escape');
-     const q=p.getByRole('searchbox',{name:'Find a tool or resource'});
-     await q.fill('Discern');assert.equal(await p.locator('#map-resource-groups .map-node:visible').count(),1);
-     await p.locator('#map-resource-groups .map-node:visible').click();
-     const recordLink=p.getByRole('link',{name:'View resource record'});
-     const record=new URL(await recordLink.getAttribute('href'));
-     assert.match(record.pathname,/neural-map.html$/);assert(record.searchParams.get('tool'));
-     await p.keyboard.press('Escape');await q.fill('unlikely-missing-tool');assert(await p.locator('#map-empty').isVisible());
-     await q.fill('');await p.locator('#globe-view').click();assert(await p.locator('#hub-globe-stage .hud-globe').isVisible());
-     assert.equal(await p.evaluate(()=>{
-       const href=document.querySelector('[data-hub-id="clearbill"]').href;
-       return window.dispatchEvent(new CustomEvent('atlas:preview-tool',{cancelable:true,detail:{href}}));
-     }),false);
-     assert(await p.getByRole('dialog',{name:'Clearbill'}).isVisible());await p.keyboard.press('Escape');
-     await p.locator('#map-globe-choice').selectOption({label:'The Forge'});assert(await p.getByRole('dialog',{name:'The Forge'}).isVisible());
-     await p.keyboard.press('Escape');await p.locator('#map-view').click();
-     if(width===390 && theme==='dark'){
-       const referenceContext=await browser.newContext({reducedMotion:'reduce'});
-       try{
-         const referencePage=await referenceContext.newPage();
-         await referencePage.goto(origin+record.pathname.replace('/my-dashboards','')+record.search,{waitUntil:'domcontentloaded'});
-         await referencePage.waitForFunction(()=>document.querySelector('#pop.show h3')?.textContent.includes('Discern'));
-       }finally{await referenceContext.close();}
+     // Atlas is a map of launch links: one search, islands with provinces, two taps to any tool.
+     const phoneView=width<760,q=p.locator('#atlas-search'),cards=area=>p.locator('#hub-directory section[data-area="'+area+'"] a.hub-card');
+     assert.equal(await p.locator('#atlas-chart').isVisible(),!phoneView);
+     assert.equal(await p.locator('#atlas-swipe').isVisible(),phoneView);
+     await p.keyboard.press('/');assert.equal(await p.evaluate(()=>document.activeElement.id),'atlas-search');
+     await q.fill('forge');await p.locator('#atlas-results [role="option"]').first().waitFor();
+     assert.match(await p.locator('#atlas-results [role="option"]').first().textContent(),/The Forge/);
+     assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('ax-searching')),true);
+     await q.fill('Discern');assert.match(await p.locator('#atlas-results [role="option"]').first().textContent(),/Discern/);
+     await q.fill('unlikely-missing-tool');assert.match(await p.locator('#atlas-results').textContent(),/No tool by that name/);
+     await q.fill('');await q.press('Escape');
+     if(!phoneView){
+       await p.keyboard.press('2');assert.equal(await p.locator('#atlas-chart').getAttribute('data-view'),'work');assert.equal(new URL(p.url()).hash,'#island-work');
+       const rows=p.locator('.isle-panel .isle-row');assert.equal(await rows.count(),await cards('work').count());
+       assert.equal(await rows.first().getAttribute('href'),await cards('work').first().getAttribute('href'));
+       await p.locator('#atlas-chart .isle[data-region="work"] .pin[data-app="clearbill"]').click({force:true});
+       assert.match(await p.locator('.isle-preview .pv-open').getAttribute('href'),/clearbill/);assert.match(await p.locator('.isle-preview .pv-badges').textContent(),/Private site/);
+       await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Escape');await p.keyboard.press('Escape');
+       assert.equal(await p.locator('#atlas-chart').getAttribute('data-view'),'overview');
+     }else{
+       await p.locator('.swipe-chip[data-region="community"]').click();
+       await p.locator('#swipe-community .pin[data-app="united-way"]').click({force:true});
+       const sheet=p.getByRole('dialog',{name:'Tool preview'});assert(await sheet.isVisible());assert.match(await sheet.getByRole('link').getAttribute('href'),/united-way/);await p.keyboard.press('Escape');
+       assert.equal(await p.locator('#swipe-life .slide-row').count(),await cards('life').count());
      }
    }
-   const palettes={'the-herald':{light:'#f3f0e9',dark:'#0d1316'},'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#eef0f8',dark:'#0b101e'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#01060a'}};
+   const palettes={'the-herald':{light:'#f3f0e9',dark:'#0d1316'},'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#eef0f8',dark:'#0b101e'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#08151c'}};
    const canvas=(palettes[file]||{light:'#efeae3',dark:'#1c1a2b'})[theme];
    assert.deepEqual(errors,[],file+' runtime errors');assert.match(info.font,/Figtree/,file+' shared font');assert.equal(info.canvas,canvas,file+' canvas palette');assert.equal(info.overflow,false,file+' '+width+' overflow');
    if(['life-map','life-ledger','workout-forge','communication-trainer','courier','the-library'].includes(file)){
@@ -178,42 +107,9 @@ try{
  await p.clock.install({time:new Date('2026-10-11T22:59:50Z')});await p.goto(origin+'/life-map.html');await p.waitForTimeout(500);assert.match(await p.locator('#atlas-daily-root').textContent(),/Prepare the day/);assert.equal(await p.locator('a[href="the-chef.html#planner"]').count(),1);
  const before=await p.evaluate(()=>localStorage.getItem('lifemap_v1'));await p.clock.fastForward('00:00:40');assert.match(await p.locator('#atlas-daily-root').textContent(),/Close the day/);assert.equal(await p.evaluate(()=>localStorage.getItem('lifemap_v1')),before);
  await p.goto(origin+'/life-ledger.html#today');await p.waitForTimeout(400);await p.locator('.atlas-appearance-trigger').click();await p.locator('[name="atlas-streak-hide"]').check();assert.equal(await p.evaluate(()=>localStorage.getItem('atlas.streaks.hidden.v1')),'true');await p.reload();await p.waitForTimeout(400);await p.locator('.atlas-appearance-trigger').click();assert.equal(await p.locator('[name="atlas-streak-hide"]').isChecked(),true);await p.goto(origin+'/index.html');await p.waitForTimeout(400);
- const recentRaw=await p.evaluate(()=>{const now=Date.now(),events=['life-ledger','life-ledger','workout-forge','courier'].map((app,i)=>({id:'fixture-'+i,app,type:'open',at:new Date(now-i*60000).toISOString()})),raw=JSON.stringify({version:1,events});localStorage.setItem('atlas:activity:v1',raw);window.dispatchEvent(new StorageEvent('storage',{key:'atlas:activity:v1',newValue:raw}));return raw;});
- assert.deepEqual(await p.locator('.hub-recent').allTextContents(),['Life Ledger','The Forge','The Courier']);assert.equal(await p.evaluate(()=>localStorage.getItem('atlas:activity:v1')),recentRaw);
- assert.equal(await p.locator('#desk-resume-title').textContent(),'Life Ledger');
- await p.locator('#desk-focus-choice').selectOption('practice');
- assert.equal(await p.locator('#desk-focus-tools .desk-row').count(),3);
- assert.match(await p.locator('#desk-focus-tools').textContent(),/Operations Cadence/);
- await p.locator('#desk-focus-choice').selectOption('board');
- assert.match(await p.locator('#desk-focus-tools').textContent(),/United Way Winnipeg/);
- const deskFixture=await p.evaluate(()=>{
-   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-   const rows={'lifemap_v1':{projects:[{task:'Review meeting agenda',due:date,status:'In progress'},{task:'Finished project',due:date,status:'Done'}]},
-     'lifeledger:drafts:v1':{dayTimelines:{[date]:{items:[{key:'Reading',name:'Read chapter two',minute:now.getHours()*60+now.getMinutes(),duration:1}],reminder:null}}}};
-   for(const [key,value] of Object.entries(rows))localStorage.setItem(key,JSON.stringify(value));
-   window.dispatchEvent(new Event('storage'));return rows;
- });
- assert.match(await p.locator('#desk-agenda-list').textContent(),/Read chapter two/);
- assert.match(await p.locator('#desk-agenda-list').textContent(),/Review meeting agenda/);
- assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Finished project/);
- for(const [key,value] of Object.entries(deskFixture))assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),JSON.stringify(value));
- await p.evaluate(()=>{
-   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-   localStorage.setItem('lifeledger:v2',JSON.stringify([{date,units:{Reading:1}}]));window.dispatchEvent(new Event('storage'));
- });
- assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Read chapter two/);
- const boardLink=p.locator('#desk-focus-tools a').first(),boardName=await boardLink.locator('strong').textContent();
- await p.route(await boardLink.getAttribute('href'),route=>route.fulfill({contentType:'text/html',body:'<title>Fixture board tool</title>'}));
- await boardLink.click();await p.waitForURL(url=>url.origin!==origin);await p.goBack();
- await p.waitForFunction(name=>document.getElementById('desk-resume-title')?.textContent===name, boardName);
- assert.equal(await p.locator('#desk-focus-choice').inputValue(),'board');
- await p.goto(origin+'/index.html#group-community');await p.locator('#group-community').waitFor({state:'visible'});
- assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
- await p.locator('#hub-directory>summary').click();await p.locator('#hub-browse').click();
- assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
- await p.goto(origin+'/index.html');await p.locator('#hub-desk').waitFor();
- assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),false);
- await p.evaluate(()=>{localStorage.setItem('atlas:activity:v1','unreadable');window.dispatchEvent(new StorageEvent('storage',{key:'atlas:activity:v1',newValue:'unreadable'}));});assert.equal(await p.locator('#hub-recents').isVisible(),false);assert.equal(await p.evaluate(()=>localStorage.getItem('atlas:activity:v1')),'unreadable');
+  await p.goto(origin+'/index.html#group-community');await p.locator('#group-community').waitFor({state:'visible'});
+ await p.goto(origin+'/index.html#island-learning');await p.waitForFunction(()=>document.querySelector('#atlas-chart')?.dataset.view==='learning');
+ assert.deepEqual(await p.evaluate(()=>Object.keys(localStorage).filter(k=>/^atlas:hub|^atlas:hud/.test(k))),[],'Atlas stores nothing of its own');
  await p.close();await context.close();
  console.log('All suite browser checks passed.');
 }finally{writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await browser.close();await new Promise(r=>server.close(r));}

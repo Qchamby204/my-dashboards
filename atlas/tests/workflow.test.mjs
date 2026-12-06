@@ -106,15 +106,15 @@ test('local dates handle numeric and ISO timestamps; current Prospecting avoids 
   finally { if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous; }
 });
 
-// The hub server never reads records. In the browser, shared/hub-live.js reads saved records
-// read-only for tile status (November 21 user direction); it never writes them.
+// The hub server never reads records, and the hub page reads none either: Atlas is a
+// map of launch links (December 6 user direction).
 test('Atlas is a reference directory with no operational data readers', async () => {
   const {default:worker}=await import('../../dist/server/index.js');
   const db={prepare(){throw Error('The reference hub must not read records');},batch(){throw Error('The reference hub must not query records');}};
   const response=await worker.fetch(new Request('https://atlas.test/',{headers:{'oai-authenticated-user-id':'test-owner'}}),{DB:db});
   assert.equal(response.status,200);const html=await response.text();
   assert.match(html,/Your dashboards/);assert.doesNotMatch(html,/app\.js|atlas-daily|readProspect|data-add-priority/);
-  const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(scripts.map(src=>src.split('?')[0]),['/shared/atlas-streak.js','/shared/atlas-experience.js','/shared/atlas-theme.js','/shared/hud-core.js','/shared/hub-globe.js','/shared/hub-briefing.js','/shared/accountability-core.js','/shared/hub-hud.js','/shared/hub-live.js','/shared/hub-map.js','/shared/atlas-hub.js']);
+  const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(scripts.map(src=>src.split('?')[0]),['/shared/atlas-streak.js','/shared/atlas-experience.js','/shared/atlas-theme.js','/shared/atlas-chart.js']);
   const relief=await worker.fetch(new Request('https://atlas.test/shared/atlas-regions.webp',{headers:{'oai-authenticated-user-id':'test-owner'}}),{DB:db});
   assert.equal(relief.headers.get('Content-Type'),'image/webp');
   const encoded=new Uint8Array(await relief.arrayBuffer());
@@ -128,7 +128,7 @@ test('Atlas is a reference directory with no operational data readers', async ()
     assert.equal(r.status,302);assert.equal(r.headers.get('Location'),original);
   }
   const {connected}=await import('../../dist/server/assets.mjs');
-  assert.equal(Object.keys(connected).some(path=>path.includes('herald')),false);
+  assert.equal(Object.keys(connected).some(path=>path.includes('herald')&&!path.startsWith('/shared/atlas-previews/')),false);
 });
 
 test('Atlas Vault includes practice, validates it, and can undo a restore of its exact prior records', async () => {
