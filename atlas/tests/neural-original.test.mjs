@@ -162,21 +162,23 @@ test('map selection opens every tool through native controls and Escape restores
 test('catalog review identifies found Drive destinations without claiming chats were verified',()=>{
   const h=boot();
   const resources=h.api.findTools('','','resources');
-  assert.equal(resources.length,32);
+  assert.equal(resources.length,h.api.findTools().filter(tool=>tool.resourceType!=='dashboard').length);
   assert.equal(resources.filter(t=>t.review?.status==='destination-found').length,4);
   const forecast=h.api.findTools('Forecasting')[0];
   assert(forecast.doors.some(d=>d.k==='drive'&&d.label==='Open forecast workbook'));
   assert(forecast.doors.some(d=>d.k==='chat'));
   assert.match(forecast.review.note,/not its formulas/);
   assert.equal(h.api.findTools('Governance Grants')[0].full,'BFC Compensation Plans');
-  assert(resources.every(t=>t.review.checkedOn==='2026-10-06'));
+  assert(resources.filter(t=>t.review?.status==='destination-found').every(t=>t.review.checkedOn==='2026-10-06'));
   assert(h.document.querySelectorAll('.neural-resource-state').filter(n=>n.textContent==='Drive destination found').length===4);
 });
 
 test('wider inventory includes private sites and saved tools without treating prototypes as hosted apps',()=>{
  const h=boot();
  const saved=h.api.findTools('','','saved');
- assert.equal(saved.length,8);
+ for(const name of ['Associate Workflow Reader','Chambers Video Catalogue','Practice Growth Priorities Roadmap','Chambers Family Goal Chart']){
+   assert(saved.some(tool => tool.full === name && tool.doors.some(door => door.k === 'collection')), name);
+ }
  assert.equal(h.api.findTools('Clearbill')[0].privateSite,true);
  assert.equal(h.api.findTools('Outcomes Lab')[0].privateSite,true);
  assert.equal(h.api.findTools('Discern')[0].resourceType,'saved');

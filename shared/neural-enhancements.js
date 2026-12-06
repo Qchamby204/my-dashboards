@@ -11,7 +11,7 @@
     const toolNodes=[...gNodes.querySelectorAll('.node.tool')],allNodes=[...gNodes.querySelectorAll('.node')];
     const tools=toolNodes.map(n=>n._tool),nodesById=new Map(toolNodes.map(n=>[n._tool.id,n]));
     const routes={}; // Current dashboard routes are generated from Atlas, alongside the map.
-    const resourceLabel=tool=>tool.privateSite?'Private site · access required':tool.resourceType==='external'&&tool.review?.status==='destination-found'?'Drive destination found':({dashboard:'Atlas dashboard',external:'External link · not verified',saved:'Saved source found · no web copy',device:'Local file · Mac only',unresolved:'Needs a link'}[tool.resourceType]||'External resource');
+    const resourceLabel=tool=>tool.hubLink?'Atlas shortcut':tool.privateSite?'Private site · access required':tool.resourceType==='external'&&tool.review?.status==='destination-found'?'Drive destination found':({dashboard:'Atlas dashboard',external:'External link · not verified',saved:'Saved file or prototype',device:'Local file · Mac only',unresolved:'Needs a link'}[tool.resourceType]||'External resource');
     const normal=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const matchesAvailability=(tool,filter)=>!filter||(filter==='resources'?tool.resourceType!=='dashboard':filter==='needs-link'?['device','unresolved','saved'].includes(tool.resourceType):tool.resourceType===filter);
     function findTools(query='',category='',availability=''){
@@ -58,10 +58,10 @@
     function linksFor(tool){
       const wrap=make('div',null,'neural-links');
       destinations(tool).forEach(d=>{
-        if(d.web){const a=make('a',d.label||(d.k==='live'?'Open dashboard':d.k==='chat'?'Open chat':d.k==='drive'?'Open Drive':'Open resource'));a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';wrap.appendChild(a);const kind=make('small',d.k==='chat'?'Chat':d.k==='drive'?'Document':d.k==='live'?'Dashboard':d.k==='site'?'Private site':'Web resource');wrap.append(kind);const review=make('select');review.setAttribute('aria-label','Link status: '+(d.label||tool.full));for(const [value,label]of [['','Not checked'],['working','I checked: working'],['broken','Needs repair']]){const o=make('option',label);o.value=value;review.append(o);}review.value=linkReview[d.url]?.status||'';review.onchange=()=>{const next={...linkReview,[d.url]:{status:review.value,checkedAt:new Date().toISOString()}};if(savePreference(HEALTHKEY,next))linkReview=next;else review.value=linkReview[d.url]?.status||'';};wrap.append(review);}
+        if(d.web){const a=make('a',d.label||(d.k==='live'?'Open dashboard':d.k==='chat'?'Open chat':d.k==='drive'?'Open Drive':'Open resource'));a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';wrap.appendChild(a);const kind=make('small',d.k==='chat'?'Chat':d.k==='drive'?'Document':d.k==='live'?'Dashboard':d.k==='collection'?'Private collection':d.k==='site'?'Website':'Web resource');wrap.append(kind);const review=make('select');review.setAttribute('aria-label','Link status: '+(d.label||tool.full));for(const [value,label]of [['','Not checked'],['working','I checked: working'],['broken','Needs repair']]){const o=make('option',label);o.value=value;review.append(o);}review.value=linkReview[d.url]?.status||'';review.onchange=()=>{const next={...linkReview,[d.url]:{status:review.value,checkedAt:new Date().toISOString()}};if(savePreference(HEALTHKEY,next))linkReview=next;else review.value=linkReview[d.url]?.status||'';};wrap.append(review);}
         else if(d.local){const note=make('p','Stored on your computer. This file cannot open from the web dashboard.','neural-local');const path=make('code');try{path.textContent=decodeURI(new URL(d.url).pathname);}catch{path.textContent=d.url;}note.appendChild(path);wrap.appendChild(note);}
       });
-      if(tool.resourceType==='saved')wrap.appendChild(make('p','The saved source is available in your ChatGPT files. No hosted web copy has been established.','neural-note'));
+      if(tool.resourceType==='saved')wrap.appendChild(make('p',(tool.savedFiles || []).join(' · '),'neural-note'));
       if(tool.resourceType==='unresolved')wrap.appendChild(make('p','The original resource is retained, but its current file or web destination needs locating.','neural-note'));
       else if(tool.note&&tool.resourceType!=='dashboard'&&!routes[tool.full]){const history=make('details',null,'neural-note');history.append(make('summary','Original location note'),make('p',tool.note));wrap.append(history);}
       if(tool.review){const review=make('details',null,'neural-note');review.append(make('summary','Catalog review · '+tool.review.checkedOn),make('p',tool.review.note));wrap.append(review);}
@@ -196,7 +196,21 @@
       if(w!==oldSize.w||h!==oldSize.h){resetGesture();stopAnim();if(mode==='map'){closePop();fit();}oldSize={w,h};}
     }
     window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',measure);
-    if(window.ResizeObserver){const observer=new ResizeObserver(()=>{measure();if(mode!=='map')return;const next=mapLayoutStamp();if(next!==lastMapLayout){stopAnim();closePop();fit();lastMapLayout=next;}});[hud,toolbar,mapChooser,legend,hint].forEach(n=>observer.observe(n));}
+    if(window.ResizeObserver){
+      let layoutFrame=0;
+      const observer=new ResizeObserver(()=>{
+        if(layoutFrame)return;
+        layoutFrame=requestAnimationFrame(()=>{
+          layoutFrame=0;
+          measure();
+          if(mode!=='map')return;
+          const next=mapLayoutStamp();
+          if(next===lastMapLayout)return;
+          stopAnim();closePop();fit();lastMapLayout=next;
+        });
+      });
+      [hud,toolbar,mapChooser,legend,hint].forEach(n=>observer.observe(n));
+    }
     css.addEventListener('load',()=>{measure();if(mode==='map')fit();});
     hint.textContent='Choose a tool or area · drag or pinch to explore';
     renderList();setMode(mode);
