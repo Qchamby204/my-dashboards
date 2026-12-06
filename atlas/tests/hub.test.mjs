@@ -67,3 +67,21 @@ test('every launch card has one primary Neural Map destination except the catalo
     assert.equal(matches.length, 1, entry.title);
   }
 });
+
+test('map resource actions point to the same original as the catalogue and never publish private file IDs',()=>{
+  const refs=JSON.parse(html.match(/id="atlas-reference-index">([^<]+)<\/script>/)[1]);
+  const catalogue=buildCatalog(JSON.parse(readFileSync(new URL('atlas/neural-resources.json',root),'utf8')),hubApps(html));
+  const tools=catalogue.flatMap(cat=>(cat.groups||[cat]).flatMap(group=>group.tools));
+  for(const ref of refs){
+    const tool=tools.find(t=>t.id===ref.id);assert(tool,ref.name);
+    if(tool.savedFiles?.length){
+      assert(ref.launch,ref.name);
+      const assets=tool.doors.filter(d=>d.k==='asset');
+      assert.equal(assets.length,tool.savedFiles.length,ref.name);
+      assert(assets.every(d=>/^https:\/\/atlas-os-quinton\.qchambers123018\.chatgpt\.site\/open\/[a-z0-9-]+$/.test(d.url)));
+    }
+    if(ref.launch)assert(tool.doors.some(d=>d.label===ref.launch.label&&d.url===ref.launch.url),ref.name);
+    if(tool.needsOriginal)assert.equal(ref.launch,undefined,ref.name);
+  }
+  assert(!JSON.stringify(refs).includes('libfile_'));
+});
