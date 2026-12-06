@@ -10,7 +10,8 @@ for (const card of cards) {
     id, href: card.href, name: card.querySelector('h3').textContent.trim(),
     about: card.querySelector('p').textContent.trim(), icon: card.querySelector('.hub-icon').textContent.trim()
   });
-  cardIds.set(new URL(card.href).origin + new URL(card.href).pathname, id);
+  const url = new URL(card.href);
+  cardIds.set(url.origin + url.pathname, id);
   card.dataset.atlasAppLink = id;
 }
 
@@ -69,7 +70,8 @@ function agenda(now) {
     .map(r => ({r, minute:Number(r.time.slice(0,2))*60+Number(r.time.slice(3))})).filter(r => r.minute >= minute).sort((a,b) => a.minute-b.minute)[0];
   if (reminder) rows.push({id:'reminders', title:String(reminder.r.title || 'Reminder'), meta:displayTime(reminder.minute) + ' · Reminders'});
   const horizon = new Date(now); horizon.setDate(horizon.getDate() + 7);
-  const lastDay = localDay(horizon), valid = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const lastDay = localDay(horizon);
+  const valid = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0,10) === d;
   const projects = array(read('lifemap_v1')?.projects).filter(p => p && !p.archived && p.status !== 'Done' && typeof p.task === 'string' && p.task.trim())
     .map(p => ({p, date:[valid(p.due) && p.due, valid(p.plan) && p.plan >= today && p.plan].filter(Boolean).sort()[0]}))
     .filter(item => item.date && item.date <= lastDay).sort((a,b) => a.date.localeCompare(b.date));
@@ -124,13 +126,24 @@ function refresh() {
   const recent = recentTools(now);
   const pinned = array(read('atlas:hub-pins')).filter(id => typeof id === 'string').map(id => tools.get(id.replace(/\.html$/, ''))).filter(Boolean);
   const primary = recent[0] || pinned[0] || tools.get('life-ledger');
-  byId('desk-resume-label').textContent = recent.length ? 'Pick up where you left off' : pinned.length ? 'From your pins' : 'Start here';
-  byId('desk-resume-title').textContent = recent.length || pinned.length ? primary.name : 'Plan your day';
-  byId('desk-resume-detail').textContent = recent.length || pinned.length ? primary.about : 'Arrange today’s habits and commitments in Timeline Builder.';
   const action = byId('desk-resume-link');
-  action.href = recent.length || pinned.length ? primary.href : timeline;
+  const label = byId('desk-resume-label'), title = byId('desk-resume-title'), detail = byId('desk-resume-detail');
   action.dataset.atlasAppLink = primary.id;
-  action.textContent = recent.length ? 'Resume ' + primary.name : pinned.length ? 'Open ' + primary.name : 'Open Timeline Builder';
+  if (recent.length || pinned.length) {
+    const status = window.AtlasHubLive?.status(primary.href)?.text;
+    label.textContent = recent.length ? 'Pick up where you left off' : 'From your pins';
+    title.textContent = primary.name;
+    detail.textContent = status && !status.startsWith('Opened ') ? status : primary.about;
+    action.href = primary.href;
+    action.textContent = (recent.length ? 'Resume ' : 'Open ') + primary.name;
+  } else {
+    const evening = hour >= 18;
+    label.textContent = 'Start here';
+    title.textContent = evening ? 'Close your day' : 'Plan your day';
+    detail.textContent = evening ? 'Review today’s habits and save your evening reflection.' : 'Arrange today’s habits and commitments in Timeline Builder.';
+    action.href = evening ? primary.href + '#today' : timeline;
+    action.textContent = evening ? 'Open today’s check-in' : 'Open Timeline Builder';
+  }
   const rows = agenda(now);
   if (!rows.length) rows.push({id:'life-map',title:'Review your plan',meta:'No upcoming items saved on this device'});
   paintLinks(byId('desk-agenda-list'), rows, 'agenda');
@@ -160,8 +173,8 @@ function revealTarget() {
 directory.open = Boolean(directoryTarget());
 byId('hub-browse').addEventListener('click', () => { directory.open = true; });
 window.addEventListener('hashchange', revealTarget);
-document.addEventListener('click', rememberLaunch, true);
-document.addEventListener('auxclick', rememberLaunch, true);
+window.addEventListener('click', rememberLaunch, true);
+window.addEventListener('auxclick', rememberLaunch, true);
 focus.addEventListener('change', () => {
   try { history.replaceState({...history.state, atlasFocus:focus.value}, ''); } catch {}
   refresh();

@@ -315,7 +315,7 @@ html[data-atlas-app="atlas-hub"] .hub-actions {display:flex;align-items:center;g
 .desk-label,.desk-context {font:600 .76rem/1.45 var(--hud-mono);color:var(--hud-hue);margin:0 0 8px}
 html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #hub-desk h2 {margin:0;font:600 1.2rem/1.2 var(--hud-display)!important;letter-spacing:0}
 html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #hub-desk h2::before {content:none}
-html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #desk-resume-title {font-size:clamp(1.75rem,3.5vw,2.75rem)!important;overflow-wrap:anywhere}
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #hub-desk #desk-resume-title {font-size:clamp(1.75rem,3.5vw,2.75rem)!important;overflow-wrap:anywhere}
 #desk-resume-detail {margin:8px 0 18px;max-width:52ch;color:var(--neo-muted);font-size:.96rem;line-height:1.5}
 .desk-primary {display:inline-flex;align-items:center;gap:12px;min-height:44px;max-width:100%;margin-top:auto;padding:10px 18px;overflow-wrap:anywhere;border-radius:12px;background:var(--hud-hue);color:var(--neo-canvas);font-weight:700}
 .desk-primary::after {content:'→' / ''}

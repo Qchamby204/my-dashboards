@@ -20,7 +20,6 @@ try{
   for(const file of files){console.log('Checking',file,theme,width);const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
-   if(file==='index' && ((theme==='dark' && width===390)||(theme==='light' && width===1440))){const thumb=await p.screenshot({type:'jpeg',quality:40});console.log('ATLAS_PREVIEW_'+width+' '+thumb.toString('base64'));}
    const palettes={'the-herald':{light:'#f3f0e9',dark:'#0d1316'},'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#eef0f8',dark:'#0b101e'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#01060a'}};
    const canvas=(palettes[file]||{light:'#efeae3',dark:'#1c1a2b'})[theme];
    assert.deepEqual(errors,[],file+' runtime errors');assert.match(info.font,/Figtree/,file+' shared font');assert.equal(info.canvas,canvas,file+' canvas palette');assert.equal(info.overflow,false,file+' '+width+' overflow');
@@ -100,6 +99,16 @@ try{
  assert.match(await p.locator('#desk-agenda-list').textContent(),/Review meeting agenda/);
  assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Finished project/);
  for(const [key,value] of Object.entries(deskFixture))assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),JSON.stringify(value));
+ await p.evaluate(()=>{
+   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+   localStorage.setItem('lifeledger:v2',JSON.stringify([{date,units:{Reading:1}}]));window.dispatchEvent(new Event('storage'));
+ });
+ assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Read chapter two/);
+ const boardLink=p.locator('#desk-focus-tools a').first(),boardName=await boardLink.locator('strong').textContent();
+ await p.route(await boardLink.getAttribute('href'),route=>route.fulfill({contentType:'text/html',body:'<title>Fixture board tool</title>'}));
+ await boardLink.click();await p.waitForURL(url=>url.origin!==origin);await p.goBack();
+ await p.waitForFunction(name=>document.getElementById('desk-resume-title')?.textContent===name, boardName);
+ assert.equal(await p.locator('#desk-focus-choice').inputValue(),'board');
  await p.goto(origin+'/index.html#group-community');await p.locator('#group-community').waitFor({state:'visible'});
  assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
  await p.locator('#hub-directory>summary').click();await p.locator('#hub-browse').click();
