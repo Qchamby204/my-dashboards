@@ -5,9 +5,9 @@
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca"}</script>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atlas · Your dashboards</title><meta name="description" content="A reference hub for your dashboards."><meta name="theme-color" content="#efeae3"><script src="shared/atlas-theme.js?v=b2d55b971922"></script><link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2"><link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a"><link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b"><link rel="stylesheet" href="shared/atlas-hub.css?v=86bb1f9a08cf">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hub-hud.css?v=b20f1e8162d5">
-<script src="shared/hud-core.js?v=216f0fc60def" defer></script><script src="shared/hub-globe.js?v=671f4c8fa4b6" defer></script><script src="shared/hub-briefing.js?v=6543c0402ee1" defer></script><script src="shared/accountability-core.js?v=159d1843d0b8" defer></script><script src="shared/hub-hud.js?v=01616852badd" defer></script><script src="shared/hub-live.js?v=8a2fab4277bb" defer></script><link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-32.png?v=e7fbc03ff090">
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atlas · Your dashboards</title><meta name="description" content="Your recent tools, daily plans and workspaces in Atlas."><meta name="theme-color" content="#efeae3"><script src="shared/atlas-theme.js?v=b2d55b971922"></script><link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2"><link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a"><link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b"><link rel="stylesheet" href="shared/atlas-hub.css?v=9689909eae3b">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hub-hud.css?v=73e42f325817">
+<script src="shared/hud-core.js?v=216f0fc60def" defer></script><script src="shared/hub-globe.js?v=726015aaeac5" defer></script><script src="shared/hub-briefing.js?v=6543c0402ee1" defer></script><script src="shared/accountability-core.js?v=159d1843d0b8" defer></script><script src="shared/hub-hud.js?v=144742e96785" defer></script><script src="shared/hub-live.js?v=d40c5ea7f1b7" defer></script><link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-32.png?v=e7fbc03ff090">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-64.png?v=323b29130dd0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-apple.png?v=32b719001125">
 </head>
@@ -21,9 +21,38 @@
 <p class="hub-intro" id="hub-date">Your dashboards are ready.</p>
 <p class="hub-roster">34 apps and tools · 5 areas</p>
 </header>
-<nav class="hub-areas" aria-label="Dashboard areas"><a href="#group-0">Life and home</a><a href="#group-1">Work</a><a href="#group-community">Board &amp; community</a><a href="#group-2">Learning</a><a href="#group-3">System</a></nav>
-<section id="hub-recents" class="hub-recents" aria-label="Recently opened" hidden></section>
+<div class="hub-areas hub-actions" aria-label="Atlas shortcuts"><a id="hub-browse" href="#hub-directory">Browse all tools</a></div>
 <main id="dashboards">
+<section id="hub-desk" aria-label="Your workspace" hidden>
+  <div class="desk-top">
+    <article class="desk-resume">
+      <p class="desk-label" id="desk-resume-label">Start here</p>
+      <h2 id="desk-resume-title"></h2>
+      <p id="desk-resume-detail"></p>
+      <a id="desk-resume-link" class="desk-primary"></a>
+    </article>
+    <section class="desk-agenda" aria-labelledby="desk-agenda-title">
+      <h2 id="desk-agenda-title">On your radar</h2>
+      <div id="desk-agenda-list"></div>
+    </section>
+  </div>
+  <section class="desk-focus" aria-labelledby="desk-focus-title">
+    <div class="desk-focus-head"><h2 id="desk-focus-title">Focus tools</h2>
+      <label for="desk-focus-choice">Workspace</label>
+      <select id="desk-focus-choice">
+        <option value="auto">Follow my activity</option>
+        <option value="planning">Planning</option><option value="practice">Practice</option>
+        <option value="family">Home and family</option><option value="training">Training and learning</option>
+        <option value="board">Board and community</option>
+      </select>
+    </div>
+    <p class="desk-context" id="desk-context"></p><div id="desk-focus-tools"></div>
+  </section>
+</section>
+<section id="hub-recents" class="hub-recents" aria-label="Recently opened" hidden></section>
+<details id="hub-directory" class="desk-fold" open>
+<summary>All tools</summary>
+<nav class="hub-areas" aria-label="Dashboard areas"><a href="#group-0">Life and home</a><a href="#group-1">Work</a><a href="#group-community">Board &amp; community</a><a href="#group-2">Learning</a><a href="#group-3">System</a></nav>
 <section aria-labelledby="group-0" data-area="life">
 <h2 id="group-0">Life and home</h2>
 <div class="hub-grid">
@@ -84,12 +113,13 @@
 <a class="hub-card" href="https://qchamby204.github.io/my-dashboards/review.html"><span class="hub-icon" aria-hidden="true">◌</span><div><h3>The Review</h3><p>Usage, changes, and payoff across Atlas.</p></div></a>
 </div>
 </section>
+</details>
 </main>
 <footer>
 <details><summary>Saved files and prototypes</summary><div class="hub-saved-tools"><p>Advisor Book Economics, Discern, the Admin Workflow Checklist, client pricing files, and other saved resources are catalogued in Neural Map.</p><a href="https://qchamby204.github.io/my-dashboards/neural-map.html">Browse the full tool catalogue <span aria-hidden="true">↗</span></a></div></details>
 <details><summary>Earlier records and tools</summary><div class="hub-archive"><a href="https://atlas-os-quinton.qchambers123018.chatgpt.site/workspace#history">Saved workspace records</a><a href="https://qchamby204.github.io/my-dashboards/chambers-wealth-hq.html">Chambers Wealth HQ</a></div></details>
 </footer>
 </div>
-<script type="module" src="shared/atlas-hub.js?v=331965c959ca"></script>
+<script type="module" src="shared/atlas-hub.js?v=4480248aefbb"></script>
 </body>
 </html>

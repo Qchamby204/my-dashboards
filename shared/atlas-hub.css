@@ -34,11 +34,11 @@ html.atlas-neumo[data-atlas-app="atlas-hub"] .hub-header h1 {
 .hub-areas a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 600; color: var(--neo-muted); }
 .hub-areas a:hover { color: var(--neo-accent); }
 .hub-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
-main > section { --hub-color: var(--neo-life); margin-top: 32px; }
-main > section:first-child { margin-top: 0; }
-main > section[data-area="work"] { --hub-color: var(--neo-work); }
-main > section[data-area="learning"] { --hub-color: var(--neo-learning); }
-main > section[data-area="system"] { --hub-color: var(--neo-system); }
+#hub-directory > section { --hub-color: var(--neo-life); margin-top: 32px; }
+#hub-directory > section:first-child { margin-top: 0; }
+#hub-directory > section[data-area="work"] { --hub-color: var(--neo-work); }
+#hub-directory > section[data-area="learning"] { --hub-color: var(--neo-learning); }
+#hub-directory > section[data-area="system"] { --hub-color: var(--neo-system); }
 h2 { font-size: 1.125rem; font-weight: 600; margin: 0 0 16px; color: var(--neo-ink); scroll-margin-top: calc(16px + env(safe-area-inset-top,0px)); }
 h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; margin: 0; }
 .hub-card {

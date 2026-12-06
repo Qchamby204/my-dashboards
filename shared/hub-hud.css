@@ -305,3 +305,56 @@ html.atlas-neumo[data-atlas-app="atlas-hub"] dialog.hub-command :is(.hub-command
 html.atlas-neumo[data-atlas-app="atlas-hub"] dialog.hub-command .hub-command-pin {color:var(--hud-hue,var(--neo-accent))!important;}
 html.atlas-neumo[data-atlas-app="atlas-hub"] dialog.hub-command .hub-command-close {color:var(--neo-muted)!important;}
 html.atlas-neumo[data-atlas-app="atlas-hub"] dialog.hub-command .hub-command-input::-webkit-search-cancel-button {filter:grayscale(1) brightness(1.6);}
+
+/* Daily workspace */
+html[data-atlas-app="atlas-hub"] .hub-actions {display:flex;align-items:center;gap:18px;margin:12px 0 16px}
+#hub-desk {display:grid;gap:14px;margin:0 0 24px}
+.desk-top {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.desk-resume,.desk-agenda,.desk-focus {min-width:0;border:1px solid var(--hud-edge);border-radius:18px;background:var(--neo-surface)}
+.desk-resume {display:flex;align-items:flex-start;flex-direction:column;padding:clamp(18px,2.6vw,32px);background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--hud-hue) 15%,transparent),transparent 72%),var(--neo-surface);border-top:3px solid var(--hud-hue)}
+.desk-label,.desk-context {font:600 .76rem/1.45 var(--hud-mono);color:var(--hud-hue);margin:0 0 8px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #hub-desk h2 {margin:0;font:600 1.2rem/1.2 var(--hud-display)!important;letter-spacing:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #hub-desk h2::before {content:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #hub-desk #desk-resume-title {font-size:clamp(1.75rem,3.5vw,2.75rem)!important;overflow-wrap:anywhere}
+#desk-resume-detail {margin:8px 0 18px;max-width:52ch;color:var(--neo-muted);font-size:.96rem;line-height:1.5}
+.desk-primary {display:inline-flex;align-items:center;gap:12px;min-height:44px;max-width:100%;margin-top:auto;padding:10px 18px;overflow-wrap:anywhere;border-radius:12px;background:var(--hud-hue);color:var(--neo-canvas);font-weight:700}
+.desk-primary::after {content:'→' / ''}
+.desk-agenda,.desk-focus {padding:clamp(16px,2.2vw,26px)}
+#desk-agenda-list {margin-top:10px}
+.desk-row {display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:9px 0;color:var(--neo-ink)}
+.desk-row + .desk-row {border-top:1px solid var(--hud-edge)}
+.desk-words {display:grid;gap:2px;min-width:0;flex:1;overflow-wrap:anywhere}
+.desk-words strong {font-size:1rem;line-height:1.35}
+.desk-words small {color:var(--neo-muted);font-size:.84rem;line-height:1.45}
+.desk-arrow {font-size:.98rem;color:var(--hud-hue)}
+.desk-icon {display:grid;place-items:center;width:32px;height:32px;flex:none;color:var(--hud-hue);font-size:1.12rem;background:var(--hud-bloom);border-radius:10px}
+.desk-focus-head {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.desk-focus-head h2 {flex:1}
+.desk-focus-head label {font-size:.8rem;color:var(--neo-muted)}
+#desk-focus-choice {max-width:100%;min-height:44px;border:1px solid var(--hud-edge);border-radius:10px;padding:6px 9px;font:600 .9rem var(--neo-font,system-ui);background:var(--neo-canvas);color:var(--neo-ink);cursor:pointer}
+.desk-context {margin:4px 0 12px}
+#desk-focus-tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#desk-focus-tools .desk-tool {border:1px solid var(--hud-edge);background:var(--neo-canvas);border-radius:12px;align-items:flex-start;padding:14px 12px}
+.desk-tool .desk-icon {height:28px;width:28px}
+.desk-row:hover .desk-words strong,.desk-fold summary:hover {color:var(--hud-hue)}
+.desk-primary:hover {filter:brightness(1.09)}
+.desk-fold {border-top:1px solid var(--hud-edge);margin:0}
+.desk-fold>summary {display:list-item;min-height:54px;padding:14px 4px;cursor:pointer;font:600 1.02rem/1.5 var(--hud-display)}
+.desk-fold>summary::marker {color:var(--hud-hue)}
+.desk-fold .hub-week {margin:0 0 16px}
+#hub-directory {scroll-margin-top:16px}
+#hub-directory .hub-areas {margin:0 0 12px}
+#hub-desk :focus-visible,.desk-fold>summary:focus-visible {outline:3px solid var(--hud-hue);outline-offset:3px}
+@media(min-width:760px) {
+  html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] .hub-header {min-height:270px}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] .hub-header>.hud-globe {top:42px}
+}
+@media(max-width:759px) {
+  #desk-focus-tools {grid-template-columns:1fr;gap:7px}
+  .desk-top {grid-template-columns:1fr;gap:10px}
+  #hub-desk {gap:10px}
+  .desk-focus-head label {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] .hub-header>.hud-globe {height:164px;margin-top:0}
+  #desk-focus-tools .desk-tool {align-items:center}
+}
+@media(forced-colors:active) {.desk-primary,.desk-icon,.desk-row {border:1px solid LinkText}}

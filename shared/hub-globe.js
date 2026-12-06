@@ -219,7 +219,8 @@
         card.classList.add('hud-launching'); card.style.viewTransitionName = 'hud-launch';
         root.style.setProperty('--hud-launch', p.n.color);
       }
-      location.href = p.n.href;
+      if (card) card.click();
+      else location.href = p.n.href;
     };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', () => { drag = null; });

@@ -82,6 +82,39 @@ try{
  await p.goto(origin+'/life-ledger.html#today');await p.waitForTimeout(400);await p.locator('.atlas-appearance-trigger').click();await p.locator('[name="atlas-streak-hide"]').check();assert.equal(await p.evaluate(()=>localStorage.getItem('atlas.streaks.hidden.v1')),'true');await p.reload();await p.waitForTimeout(400);await p.locator('.atlas-appearance-trigger').click();assert.equal(await p.locator('[name="atlas-streak-hide"]').isChecked(),true);await p.goto(origin+'/index.html');await p.waitForTimeout(400);
  const recentRaw=await p.evaluate(()=>{const now=Date.now(),events=['life-ledger','life-ledger','workout-forge','courier'].map((app,i)=>({id:'fixture-'+i,app,type:'open',at:new Date(now-i*60000).toISOString()})),raw=JSON.stringify({version:1,events});localStorage.setItem('atlas:activity:v1',raw);window.dispatchEvent(new StorageEvent('storage',{key:'atlas:activity:v1',newValue:raw}));return raw;});
  assert.deepEqual(await p.locator('.hub-recent').allTextContents(),['Life Ledger','The Forge','The Courier']);assert.equal(await p.evaluate(()=>localStorage.getItem('atlas:activity:v1')),recentRaw);
+ assert.equal(await p.locator('#desk-resume-title').textContent(),'Life Ledger');
+ await p.locator('#desk-focus-choice').selectOption('practice');
+ assert.equal(await p.locator('#desk-focus-tools .desk-row').count(),3);
+ assert.match(await p.locator('#desk-focus-tools').textContent(),/Operations Cadence/);
+ await p.locator('#desk-focus-choice').selectOption('board');
+ assert.match(await p.locator('#desk-focus-tools').textContent(),/United Way Winnipeg/);
+ const deskFixture=await p.evaluate(()=>{
+   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+   const rows={'lifemap_v1':{projects:[{task:'Review meeting agenda',due:date,status:'In progress'},{task:'Finished project',due:date,status:'Done'}]},
+     'lifeledger:drafts:v1':{dayTimelines:{[date]:{items:[{key:'Reading',name:'Read chapter two',minute:now.getHours()*60+now.getMinutes(),duration:1}],reminder:null}}}};
+   for(const [key,value] of Object.entries(rows))localStorage.setItem(key,JSON.stringify(value));
+   window.dispatchEvent(new Event('storage'));return rows;
+ });
+ assert.match(await p.locator('#desk-agenda-list').textContent(),/Read chapter two/);
+ assert.match(await p.locator('#desk-agenda-list').textContent(),/Review meeting agenda/);
+ assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Finished project/);
+ for(const [key,value] of Object.entries(deskFixture))assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),JSON.stringify(value));
+ await p.evaluate(()=>{
+   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+   localStorage.setItem('lifeledger:v2',JSON.stringify([{date,units:{Reading:1}}]));window.dispatchEvent(new Event('storage'));
+ });
+ assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Read chapter two/);
+ const boardLink=p.locator('#desk-focus-tools a').first(),boardName=await boardLink.locator('strong').textContent();
+ await p.route(await boardLink.getAttribute('href'),route=>route.fulfill({contentType:'text/html',body:'<title>Fixture board tool</title>'}));
+ await boardLink.click();await p.waitForURL(url=>url.origin!==origin);await p.goBack();
+ await p.waitForFunction(name=>document.getElementById('desk-resume-title')?.textContent===name, boardName);
+ assert.equal(await p.locator('#desk-focus-choice').inputValue(),'board');
+ await p.goto(origin+'/index.html#group-community');await p.locator('#group-community').waitFor({state:'visible'});
+ assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
+ await p.locator('#hub-directory>summary').click();await p.locator('#hub-browse').click();
+ assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
+ await p.goto(origin+'/index.html');await p.locator('#hub-desk').waitFor();
+ assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),false);
  await p.evaluate(()=>{localStorage.setItem('atlas:activity:v1','unreadable');window.dispatchEvent(new StorageEvent('storage',{key:'atlas:activity:v1',newValue:'unreadable'}));});assert.equal(await p.locator('#hub-recents').isVisible(),false);assert.equal(await p.evaluate(()=>localStorage.getItem('atlas:activity:v1')),'unreadable');
  await p.close();await context.close();
  console.log('All suite browser checks passed.');

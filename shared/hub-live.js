@@ -124,7 +124,10 @@
       host.id = 'hub-week';
       host.setAttribute('aria-labelledby', 'hub-week-title');
       const anchor = document.getElementById('hub-recents') || document.querySelector('.hub-areas');
-      anchor?.after(host);
+      const fold = el('details', 'desk-fold desk-week');
+      const summary = el('summary', '', 'Weekly progress');
+      fold.append(summary, host);
+      anchor?.after(fold);
     }
     const head = el('div', 'hub-week-head');
     const title = el('h2', '', 'This week');
@@ -177,6 +180,7 @@
     if (at >= 0) list.splice(at, 1); else list.push(file);
     try { localStorage.setItem(PINS, JSON.stringify(list)); } catch {}
     paintPins();
+    window.dispatchEvent(new Event('atlas:hub-pins'));
     return at < 0;
   }
   function paintPins() {

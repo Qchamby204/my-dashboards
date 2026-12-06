@@ -56,7 +56,8 @@
   }
   function tick() {
     const now = new Date();
-    const clock = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    const hour = now.getHours();
+    const clock = (hour % 12 || 12) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()) + (hour < 12 ? ' AM' : ' PM');
     if (heroClock?.isConnected) heroClock.textContent = clock;
     frameTick(now);
   }
