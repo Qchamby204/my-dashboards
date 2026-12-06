@@ -20,6 +20,7 @@ try{
   for(const file of files){console.log('Checking',file,theme,width);const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
+   if(file==='index' && ((theme==='dark' && width===390)||(theme==='light' && width===1440))){const thumb=await p.screenshot({type:'jpeg',quality:40});console.log('ATLAS_PREVIEW_'+width+' '+thumb.toString('base64'));}
    const palettes={'the-herald':{light:'#f3f0e9',dark:'#0d1316'},'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#eef0f8',dark:'#0b101e'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#01060a'}};
    const canvas=(palettes[file]||{light:'#efeae3',dark:'#1c1a2b'})[theme];
    assert.deepEqual(errors,[],file+' runtime errors');assert.match(info.font,/Figtree/,file+' shared font');assert.equal(info.canvas,canvas,file+' canvas palette');assert.equal(info.overflow,false,file+' '+width+' overflow');
@@ -82,6 +83,29 @@ try{
  await p.goto(origin+'/life-ledger.html#today');await p.waitForTimeout(400);await p.locator('.atlas-appearance-trigger').click();await p.locator('[name="atlas-streak-hide"]').check();assert.equal(await p.evaluate(()=>localStorage.getItem('atlas.streaks.hidden.v1')),'true');await p.reload();await p.waitForTimeout(400);await p.locator('.atlas-appearance-trigger').click();assert.equal(await p.locator('[name="atlas-streak-hide"]').isChecked(),true);await p.goto(origin+'/index.html');await p.waitForTimeout(400);
  const recentRaw=await p.evaluate(()=>{const now=Date.now(),events=['life-ledger','life-ledger','workout-forge','courier'].map((app,i)=>({id:'fixture-'+i,app,type:'open',at:new Date(now-i*60000).toISOString()})),raw=JSON.stringify({version:1,events});localStorage.setItem('atlas:activity:v1',raw);window.dispatchEvent(new StorageEvent('storage',{key:'atlas:activity:v1',newValue:raw}));return raw;});
  assert.deepEqual(await p.locator('.hub-recent').allTextContents(),['Life Ledger','The Forge','The Courier']);assert.equal(await p.evaluate(()=>localStorage.getItem('atlas:activity:v1')),recentRaw);
+ assert.equal(await p.locator('#desk-resume-title').textContent(),'Life Ledger');
+ await p.locator('#desk-focus-choice').selectOption('practice');
+ assert.equal(await p.locator('#desk-focus-tools .desk-row').count(),3);
+ assert.match(await p.locator('#desk-focus-tools').textContent(),/Operations Cadence/);
+ await p.locator('#desk-focus-choice').selectOption('board');
+ assert.match(await p.locator('#desk-focus-tools').textContent(),/United Way Winnipeg/);
+ const deskFixture=await p.evaluate(()=>{
+   const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+   const rows={'lifemap_v1':{projects:[{task:'Review meeting agenda',due:date,status:'In progress'},{task:'Finished project',due:date,status:'Done'}]},
+     'lifeledger:drafts:v1':{dayTimelines:{[date]:{items:[{key:'Reading',name:'Read chapter two',minute:now.getHours()*60+now.getMinutes(),duration:1}],reminder:null}}}};
+   for(const [key,value] of Object.entries(rows))localStorage.setItem(key,JSON.stringify(value));
+   window.dispatchEvent(new Event('storage'));return rows;
+ });
+ assert.match(await p.locator('#desk-agenda-list').textContent(),/Read chapter two/);
+ assert.match(await p.locator('#desk-agenda-list').textContent(),/Review meeting agenda/);
+ assert.doesNotMatch(await p.locator('#desk-agenda-list').textContent(),/Finished project/);
+ for(const [key,value] of Object.entries(deskFixture))assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),JSON.stringify(value));
+ await p.goto(origin+'/index.html#group-community');await p.locator('#group-community').waitFor({state:'visible'});
+ assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
+ await p.locator('#hub-directory>summary').click();await p.locator('#hub-browse').click();
+ assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),true);
+ await p.goto(origin+'/index.html');await p.locator('#hub-desk').waitFor();
+ assert.equal(await p.locator('#hub-directory').evaluate(e=>e.open),false);
  await p.evaluate(()=>{localStorage.setItem('atlas:activity:v1','unreadable');window.dispatchEvent(new StorageEvent('storage',{key:'atlas:activity:v1',newValue:'unreadable'}));});assert.equal(await p.locator('#hub-recents').isVisible(),false);assert.equal(await p.evaluate(()=>localStorage.getItem('atlas:activity:v1')),'unreadable');
  await p.close();await context.close();
  console.log('All suite browser checks passed.');
