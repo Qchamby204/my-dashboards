@@ -49,7 +49,7 @@
   }
   function group(host, name, key) {
     const box = el('section','map-branch'); box.dataset.branch = key;
-    const heading = el('h4','map-branch-title'), label = el('span','',name), count = el('small');
+    const heading = el(key === 'reference' ? 'h4' : 'h3','map-branch-title'), label = el('span','',name), count = el('small');
     heading.append(label,count); box.append(heading);
     const list = el('div','map-nodes'); box.append(list); host.append(box);
     const branch = {box,list,count,items:[]}; groups.push(branch); return branch;
@@ -65,12 +65,13 @@
   for (const section of source) {
     const name = section.querySelector('h2').textContent.trim();
     const branch = group(byId('map-groups'), name, section.dataset.area);
+    const choices = el('optgroup'); choices.label = name; picker.append(choices);
     for (const card of section.querySelectorAll('a.hub-card')) {
       const url = new URL(card.href);
       const app = card.dataset.hubId || url.pathname.split('/').pop().replace(/\.html$/, '');
       const item = {app, name:card.querySelector('h3').textContent.trim(), group:name, href:card.href, about:card.querySelector('p').textContent.trim()};
       apps.set(item.href, item); add(branch,item);
-      const option = el('option','',item.name); option.value = item.href; picker.append(option);
+      const option = el('option','',item.name); option.value = item.href; choices.append(option);
     }
   }
   const shelves = new Map();

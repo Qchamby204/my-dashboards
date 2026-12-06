@@ -39,7 +39,12 @@ try{
      const record=new URL(await recordLink.getAttribute('href'));
      assert.match(record.pathname,/neural-map.html$/);assert(record.searchParams.get('tool'));
      await p.keyboard.press('Escape');await q.fill('unlikely-missing-tool');assert(await p.locator('#map-empty').isVisible());
-     await q.fill('');await p.locator('#globe-view').click();assert(await p.locator('#hub-globe-stage canvas').isVisible());
+     await q.fill('');await p.locator('#globe-view').click();assert(await p.locator('#hub-globe-stage .hud-globe').isVisible());
+     assert.equal(await p.evaluate(()=>{
+       const href=document.querySelector('[data-hub-id="clearbill"]').href;
+       return window.dispatchEvent(new CustomEvent('atlas:preview-tool',{cancelable:true,detail:{href}}));
+     }),false);
+     assert(await p.getByRole('dialog',{name:'Clearbill'}).isVisible());await p.keyboard.press('Escape');
      await p.locator('#map-globe-choice').selectOption({label:'The Forge'});assert(await p.getByRole('dialog',{name:'The Forge'}).isVisible());
      await p.keyboard.press('Escape');await p.locator('#map-view').click();
      if(width===390 && theme==='dark'){

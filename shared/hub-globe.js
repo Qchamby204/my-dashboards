@@ -15,10 +15,10 @@
   function systems() {
     const seen = new Set(), out = [];
     for (const card of document.querySelectorAll('a.hub-card')) {
-      const href = card.getAttribute('href') || '';
+      const href = card.href;
       if (!href || seen.has(href)) continue;
       seen.add(href);
-      out.push({href, name: (card.querySelector('h3')?.textContent || href).trim(), color: card.style.getPropertyValue('--tile-raw').trim() || '#5ff4ff'});
+      out.push({href, name: (card.querySelector('h3')?.textContent || href).trim(), area: card.closest('[data-area]')?.dataset.area});
     }
     return out;
   }
@@ -42,11 +42,17 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Three orbits at different tilts; apps are dealt round them.
-    const ORBITS = [{r: 1.38, tilt: .42, roll: .2, speed: .16}, {r: 1.62, tilt: -.58, roll: -.35, speed: -.11}, {r: 1.86, tilt: .18, roll: .9, speed: .08}];
-    // Deal apps round the three orbits, evenly spaced on each.
-    const counts = [0, 0, 0], totals = [0, 1, 2].map(k => list.filter((_, i) => i % 3 === k).length);
-    const nodes = list.map((s, i) => { const k = i % 3, j = counts[k]++; return {...s, orbit: ORBITS[k], phase: j / totals[k] * TAU + k * .9, pulse: Math.random()}; });
+    const ORBITS = [
+      {area:'life', color:'#6ce1e7', r:1.46, tilt:.46, roll:.2, speed:.12},
+      {area:'work', color:'#f3c581', r:1.84, tilt:-.56, roll:-.35, speed:-.10},
+      {area:'community', color:'#c6a6fb', r:1.52, tilt:.18, roll:1, speed:.09},
+      {area:'learning', color:'#99cbfc', r:1.7, tilt:-.28, roll:.63, speed:.08},
+      {area:'system', color:'#9cd9b6', r:1.28, tilt:.6, roll:-.9, speed:-.08}
+    ];
+    const nodes = ORBITS.flatMap((orbit, k) => {
+      const group = list.filter(s => (ORBITS.find(o => o.area === s.area) || ORBITS[0]) === orbit);
+      return group.map((s, i) => ({...s, color:orbit.color, orbit, phase:i / group.length * TAU + k * .9, pulse:Math.random()}));
+    });
     const stars = Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 1.1 + .2, tw: Math.random() * TAU}));
 
     let glow = null;
