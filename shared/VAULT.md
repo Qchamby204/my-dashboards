@@ -1,10 +1,10 @@
 # Atlas Vault contract
 
-The Vault on Atlas Home backs up supported browser-local Atlas records. `atlas-vault-core.mjs` owns the storage rules; `atlas-vault.js` owns the review and recovery controls. Neither sends records over the network.
+The Vault, in Atlas's Back up and restore section, backs up supported browser-local Atlas records. `atlas-vault-core.mjs` owns the storage rules; `atlas-vault.js` owns the review and recovery controls. Neither sends records over the network.
 
 ## Backup scope
 
-`TOOLS` is an exact storage-key allowlist. It covers Life Ledger, The Forge, current and legacy Prospecting records, Operations Cadence, The Herald, Master Communicator, Life Map, The Aqueduct, legacy Wealth HQ, Baby Brain, The Hourglass, Courier, and appearance. Neural Map has no persisted app records. When an app adds a storage key, review its format and sensitivity before adding it to this registry.
+`TOOLS` is an exact storage-key allowlist. It covers Life Ledger (records, plans and seasons), The Forge (sessions, goals and seasons), current and legacy Prospecting records, Operations Cadence, The Herald, Master Communicator, Communicator training and seasons, Life Map, The Aqueduct with The Summit and The Waterfall, Aqueduct Household, legacy Wealth HQ, Baby Brain, The Hourglass, Courier, The Library, The Chef, Reminders settings, Strengths Compass, Advisor Guild, Portfolio Studio, YourWealth, NorthPlan, and appearance. A tool may also list `prefixes` for apps that store one entry per plan (NorthPlan's `np:<plan>:` and `twcf_` keys); keys must start with a listed prefix and be longer than it. Tools marked `loose` keep their own formats: their values are copied exactly and only scanned for credential fields, so an unusual value cannot block a backup. Neural Map has no persisted app records. When an app adds a storage key, review its format and sensitivity before adding it to this registry.
 
 Unknown keys are excluded before their values are read. Gang Ops and the two test booking dashboards are outside this registry. Baby Brain voice connection settings (`babybrain.tts`) are excluded. Recognized nested credential fields cause the entire containing entry to be excluded, preserving its original structure and keeping current credential-bearing entries out of restore and recovery. This is not a general secret scanner: free-text notes remain personal data, and exported files are not encrypted.
 
@@ -14,7 +14,7 @@ New files and copied backups use `{ app: "atlas", version: 2, exportedAt, keys, 
 
 ## Review and restore
 
-1. Parse the envelope and enforce bounded size (20 MiB), entry count (256), key names, JSON structure, scalar types, and known list fields. Reject unsafe object-property names. This is structural validation, not a complete migration or semantic validator for every legacy app version.
+1. Parse the envelope and enforce bounded size (20 MiB), entry count (1,024), key names, JSON structure, scalar types, and known list fields. Reject unsafe object-property names. This is structural validation, not a complete migration or semantic validator for every legacy app version.
 2. Capture current values and show additions, replacements, and unchanged entries by app. The user chooses which apps to restore. Entries absent from the backup stay in the browser; unchanged entries are not written.
 3. Check that selected current values still match the preview. Build and verify a recovery journal in `sessionStorage` before the first application write. If recovery space is unavailable, stop without changing app records.
 4. Write each selected entry and read it back. Verify the entire selection again before reporting success. On failure, attempt rollback and report whether the original values were fully verified or recovery remains incomplete.
