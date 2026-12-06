@@ -13,14 +13,6 @@ const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.la
 const expectedHubCards=[...readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<a class="hub-card" href="([^"]+)"/g)].map(m=>m[1]);
 const files=['index','life-map','life-ledger','workout-forge','the-chef','baby-brain','the-hourglass','the-herald','prospecting-command-center','operations-cadence','the-aqueduct','the-library','courier','communication-trainer','neural-map','quinton-os','review'];
 try{
- for(const width of [390,1440]){
-   const ctx=await browser.newContext({viewport:{width,height:900},colorScheme:width===390?'dark':'light',reducedMotion:'reduce'});
-   const p=await ctx.newPage();await p.goto(origin+'/index.html');await p.locator('#map-overview').waitFor();
-   const shot=async phase=>{await p.evaluate(()=>window.scrollTo(0,0));const jpg=await p.screenshot({type:'jpeg',quality:50});console.log('ISLAND_VIEW_'+phase+'_'+width+' '+jpg.toString('base64'));};
-   await shot('world');await p.locator('.region-port[data-region="life"]').click();await p.locator('.province-plate:visible').waitFor();await shot('life');
-   if(width===390){await p.getByRole('button',{name:'Zoom in'}).click();await shot('zoom');}
-   await ctx.close();
- }
  for(const [theme,width]of [['light',390],['dark',390],['light',1440],['dark',320]]){
   const context=await browser.newContext({viewport:{width,height:900},timezoneId:'America/Winnipeg',colorScheme:theme,reducedMotion:'reduce'});
   await context.route('https://qchamby204.github.io/my-dashboards/**',async r=>{const file=new URL(r.request().url()).pathname.replace('/my-dashboards/','');try{const data=readFileSync(path.join(root,file));await r.fulfill({body:data,contentType:types[path.extname(file)]||'text/plain'});}catch{await r.abort();}});
