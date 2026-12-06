@@ -22,12 +22,12 @@ export const TOOLS = [
   // `loose` apps keep their own formats: values are copied exactly and only
   // scanned for credential fields, so one unusual value never blocks a backup.
   { id: 'ledger-plans', name: 'Life Ledger plans', loose: true, keys: ['lifeledger:drafts:v1', 'lifeledger:season:v1'] },
-  { id: 'forge-goals', name: 'The Forge goals', loose: true, keys: ['forge:goals:v1', 'forge:progression-settings:v1', 'forge:swaps:v1'] },
+  { id: 'forge-goals', name: 'The Forge goals and seasons', loose: true, keys: ['forge:goals:v1', 'forge:season:v1', 'forge:progression-settings:v1', 'forge:swaps:v1'] },
   { id: 'summit', name: 'The Summit and The Waterfall', loose: true, keys: ['summit:v1', 'waterfall:v1'] },
   { id: 'household', name: 'Aqueduct Household', loose: true, keys: ['aqueduct-offline-v1'] },
   { id: 'library', name: 'The Library', loose: true, keys: ['atlas.library.v1'] },
   { id: 'chef', name: 'The Chef', loose: true, keys: ['chef:state', 'chef:schema-version'] },
-  { id: 'crucible', name: 'Crucible training', loose: true, keys: ['crucible:state', 'crucible:schema-version', 'mc_topicBank'] },
+  { id: 'crucible', name: 'Communicator training and seasons', loose: true, keys: ['crucible:state', 'crucible:schema-version', 'mc_topicBank', 'mc_season'] },
   { id: 'reminders', name: 'Reminders', loose: true, keys: ['atlas.reminders.v1'] },
   { id: 'compass', name: 'Strengths Compass', loose: true, keys: ['quinton.compass.v2'] },
   { id: 'guild', name: 'Advisor Guild', loose: true, keys: ['advisor-guild:v1'] },
