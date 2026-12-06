@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 export async function connectedAssets(root){
   const assets={};
   const add=(path,body,type)=>assets[path]=[type.startsWith('text/css')?body.replaceAll('https://qchamby204.github.io/my-dashboards/shared/fonts/','/shared/fonts/'):body,type];
+  add('/shared/atlas-regions.webp',(await readFile(new URL('shared/atlas-regions.webp',root))).toString('base64'),'image/webp');
   for(const weight of [400,600,700])add('/shared/fonts/figtree-'+weight+'.ttf',(await readFile(new URL('shared/fonts/figtree-'+weight+'.ttf',root))).toString('base64'),'font/ttf');
   for(const name of ['chakra-petch-500.ttf','chakra-petch-600.ttf','jetbrains-mono-var.ttf'])add('/shared/fonts/'+name,(await readFile(new URL('shared/fonts/'+name,root))).toString('base64'),'font/ttf');
   for(const name of ['atlas-mobile.js','atlas-mobile.css','atlas-refinements.js','atlas-refinements.css']){
