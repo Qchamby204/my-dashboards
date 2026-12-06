@@ -34,8 +34,9 @@
     const header = document.querySelector('.hub-header');
     if (!header) return;
     // The command globe takes the reactor's place; the rings remain as a fallback.
-    if (window.AtlasGlobe && !header.querySelector(':scope>.hud-globe')) window.AtlasGlobe.mount(header);
-    if (!header.querySelector(':scope>.hud-globe') && !header.querySelector(':scope>.hud-reactor')) {
+    const stage = document.getElementById('hub-globe-stage') || header;
+    if (window.AtlasGlobe && !stage.querySelector(':scope>.hud-globe')) window.AtlasGlobe.mount(stage);
+    if (!stage.querySelector(':scope>.hud-globe') && !header.querySelector(':scope>.hud-reactor')) {
       const svg = buildReactor(header, '');
       header.append(svg);
       const n = Object.keys(SYSTEMS).length;

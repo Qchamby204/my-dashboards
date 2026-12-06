@@ -6,8 +6,8 @@
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca"}</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atlas · Your dashboards</title><meta name="description" content="Your recent tools, daily plans and workspaces in Atlas."><meta name="theme-color" content="#efeae3"><script src="shared/atlas-theme.js?v=b2d55b971922"></script><link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2"><link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a"><link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b"><link rel="stylesheet" href="shared/atlas-hub.css?v=9689909eae3b">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hub-hud.css?v=73e42f325817">
-<script src="shared/hud-core.js?v=216f0fc60def" defer></script><script src="shared/hub-globe.js?v=726015aaeac5" defer></script><script src="shared/hub-briefing.js?v=6543c0402ee1" defer></script><script src="shared/accountability-core.js?v=159d1843d0b8" defer></script><script src="shared/hub-hud.js?v=144742e96785" defer></script><script src="shared/hub-live.js?v=d40c5ea7f1b7" defer></script><link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-32.png?v=e7fbc03ff090">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hub-hud.css?v=f11f1ce78a7f">
+<script src="shared/hud-core.js?v=216f0fc60def" defer></script><script src="shared/hub-globe.js?v=9f653047cec1" defer></script><script src="shared/hub-briefing.js?v=6543c0402ee1" defer></script><script src="shared/accountability-core.js?v=159d1843d0b8" defer></script><script src="shared/hub-hud.js?v=14ff45110741" defer></script><script src="shared/hub-live.js?v=d40c5ea7f1b7" defer></script><link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-32.png?v=e7fbc03ff090">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-64.png?v=323b29130dd0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-apple.png?v=32b719001125">
 </head>
@@ -21,8 +21,22 @@
 <p class="hub-intro" id="hub-date">Your dashboards are ready.</p>
 <p class="hub-roster">34 apps and tools · 5 areas</p>
 </header>
-<div class="hub-areas hub-actions" aria-label="Atlas shortcuts"><a id="hub-browse" href="#hub-directory">Browse all tools</a></div>
 <main id="dashboards">
+<section id="atlas-map" aria-labelledby="map-heading" hidden>
+  <div class="map-head"><div><h2 id="map-heading">Tool map</h2><p id="map-count"></p></div>
+    <div class="map-views" role="group" aria-label="Explore tools"><button type="button" id="map-view" aria-pressed="true">Map</button><button type="button" id="globe-view" aria-pressed="false">Globe</button></div>
+  </div>
+  <div class="map-controls"><label class="map-filter"><span aria-hidden="true">⌕</span><input id="map-query" type="search" placeholder="Find a tool or resource" aria-label="Find a tool or resource" autocomplete="off"></label><a href="#map-resources">Reference catalogue ↓</a><a href="#hub-desk">My day ↓</a></div>
+  <p class="map-hint" id="map-hint">Select a tool to preview it.</p>
+  <div id="map-groups" class="map-groups"></div>
+  <div id="hub-globe-stage" class="map-orbit" hidden></div>
+  <div id="map-globe-keys" hidden><label for="map-globe-choice">Choose a globe tool</label><select id="map-globe-choice"><option value="">Select a tool…</option></select></div>
+  <section id="map-resources" aria-labelledby="map-resource-title"><h3 id="map-resource-title">Saved and reference</h3><div id="map-resource-groups" class="map-resource-groups"></div></section>
+  <p id="map-empty" hidden>No matching tools or resources.</p>
+  <span id="map-results" class="map-sr" role="status"></span>
+</section>
+<script type="application/json" id="atlas-reference-index">[{"id":"t-work-0-0","name":"COI Checklist Series","group":"Growth","type":"external"},{"id":"t-work-0-1","name":"Nonprofit Prospecting Tracker","group":"Growth","type":"external"},{"id":"t-work-0-2","name":"Manitoba Prospect Database","group":"Growth","type":"device"},{"id":"t-work-0-3","name":"Prospecting Pipeline","group":"Growth","type":"external"},{"id":"t-work-0-4","name":"12-Month Prospecting Follow-up System","group":"Growth","type":"unresolved"},{"id":"t-work-0-6","name":"Relationship Development System","group":"Growth","type":"unresolved"},{"id":"resource-client-acquisition-partner","name":"Client Acquisition Partner Proposal","group":"Growth","type":"saved"},{"id":"t-work-1-0","name":"Client IPS","group":"Clients","type":"external"},{"id":"t-work-1-1","name":"Physician Compensation Planner","group":"Clients","type":"external"},{"id":"t-work-1-2","name":"Client Segmentation Tracker","group":"Clients","type":"device"},{"id":"t-work-1-3","name":"Client Planning Dashboard","group":"Clients","type":"unresolved"},{"id":"t-work-1-4","name":"Fee Analysis Tracker","group":"Clients","type":"unresolved"},{"id":"t-work-1-5","name":"Portfolio Performance Comparison","group":"Clients","type":"unresolved"},{"id":"resource-client-service-pricing","name":"Client Time, Value and Pricing","group":"Clients","type":"saved"},{"id":"resource-corporate-dollar-flow","name":"Corporate Dollar Tax Flow — Manitoba","group":"Clients","type":"saved"},{"id":"t-work-2-0","name":"Total Wealth Letter","group":"Practice","type":"external"},{"id":"t-work-2-2","name":"YouTube Studio","group":"Practice","type":"unresolved"},{"id":"resource-advisor-book-economics","name":"Advisor Book Economics Calculator","group":"Practice","type":"saved"},{"id":"resource-admin-workflow-checklist","name":"Admin Workflow Checklist","group":"Practice","type":"saved"},{"id":"resource-stocks-bonds-motion","name":"Stocks & Bonds Motion Pack","group":"Practice","type":"saved"},{"id":"associate-workflow-reader","name":"Associate Workflow Reader","group":"Practice","type":"saved"},{"id":"chambers-video-catalogue","name":"Chambers Video Catalogue","group":"Practice","type":"saved"},{"id":"practice-growth-roadmap","name":"Practice Growth Priorities Roadmap","group":"Practice","type":"saved"},{"id":"t-ent-0","name":"NorthPlan","group":"Entrepreneurship","type":"external"},{"id":"t-ent-1","name":"Payday Playbook","group":"Entrepreneurship","type":"external"},{"id":"t-ent-2","name":"SWING","group":"Entrepreneurship","type":"external"},{"id":"t-bfc-0","name":"BFC Compensation Plans","group":"Board & community","type":"external"},{"id":"t-bfc-1","name":"BFC Forecasting Tool","group":"Board & community","type":"external"},{"id":"t-bfc-2","name":"Business Resilience Scorecard","group":"Board & community","type":"unresolved"},{"id":"t-bfc-3","name":"BFC Lead Magnets","group":"Board & community","type":"external"},{"id":"t-bfc-4","name":"Membership Growth Blueprint","group":"Board & community","type":"external"},{"id":"project-discern-iphone","name":"Discern — iPhone Prototype","group":"Personal","type":"saved"},{"id":"resource-quinton-working-manual","name":"Quinton Operating System — Working Manual","group":"Personal","type":"saved"},{"id":"family-goal-chart","name":"Chambers Family Goal Chart","group":"Personal","type":"saved"}]</script>
+<div class="hub-areas hub-actions" aria-label="Atlas shortcuts"><a id="hub-browse" href="#hub-directory">Browse all tools</a></div>
 <section id="hub-desk" aria-label="Your workspace" hidden>
   <div class="desk-top">
     <article class="desk-resume">
@@ -120,6 +134,7 @@
 <details><summary>Earlier records and tools</summary><div class="hub-archive"><a href="https://atlas-os-quinton.qchambers123018.chatgpt.site/workspace#history">Saved workspace records</a><a href="https://qchamby204.github.io/my-dashboards/chambers-wealth-hq.html">Chambers Wealth HQ</a></div></details>
 </footer>
 </div>
+<script src="shared/hub-map.js?v=6d661df8bb9b" defer></script>
 <script type="module" src="shared/atlas-hub.js?v=4480248aefbb"></script>
 </body>
 </html>
