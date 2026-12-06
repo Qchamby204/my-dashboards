@@ -100,10 +100,11 @@ try{
   await p.evaluate(id=>{delete state.draft[id];state.live={key:'PUSH',exIdx:orderedItems(dayBy('PUSH')).findIndex(it=>effId(it)===id),startedAt:Date.now(),hidden:false};render();},lift.id);
   await capture(p,'forge-progression-live',theme,w,size,p.locator('.forge-focus .ff-context'));assert.match(await p.locator('.forge-focus .ff-why').textContent(),/Why this target\?/,'the live target keeps its explanation');
   await open('the-chef');
+  await p.locator('.k-filters>summary').click();
   assert(await p.locator('#ing-cats').evaluate(n=>{const rows=[...n.children].map(x=>x.getBoundingClientRect());return rows.every((r,i)=>!i||r.top-rows[i-1].bottom>=11);}), 'ingredient groups have separate rows');
   await p.locator('#ing-cats').scrollIntoViewIfNeeded();await capture(p,'chef-ingredients',theme,w,size);
   await p.locator('#ing-cats summary').first().click();await settle(p);assert(await p.locator('#ing-cats details').first().evaluate(n=>n.open));
-  await open('the-chef','#mood');
+  await open('the-chef','#recipes');
   const card=p.locator('.recipe-card').first();assert(await card.isVisible());assert.match(await card.locator('.recipe-facts').textContent(),/Time.*Yield/s);
   assert(await card.evaluate(n=>getComputedStyle(n).backgroundColor!==getComputedStyle(document.body).backgroundColor),'recipe surface is distinct');
   await capture(p,'chef-recipe',theme,w,size,card);
