@@ -20,6 +20,14 @@ try{
   for(const file of files){console.log('Checking',file,theme,width);const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
+   if(file==='index' && width===390 && theme==='light'){
+     console.log('COAST_DATA '+await p.evaluate(async()=>{
+       const im=new Image();im.src='shared/atlas-regions.webp';await im.decode();
+       const c=document.createElement('canvas');c.width=114;c.height=356;const ctx=c.getContext('2d');ctx.drawImage(im,0,0,114,356);
+       const a=ctx.getImageData(0,0,114,356).data;
+       return JSON.stringify(Array.from({length:5},(_,k)=>Array.from({length:71},(_,y)=>Array.from({length:114},(_,x)=>a[(Math.floor(k*71.2+y)*114+x)*4+3]>200?'1':'0').join(''))));
+     }));
+   }
    if(file==='index'){
      assert.equal(await p.locator('#map-heading').evaluate(e=>getComputedStyle(e).color),'rgb(239, 250, 255)');
      assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(149, 244, 187)');
