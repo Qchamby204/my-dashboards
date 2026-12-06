@@ -229,8 +229,8 @@
       viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;
       viewport.scrollTop=(viewport.scrollHeight-viewport.clientHeight)/2;
     });
-    const detailedArt=svg('svg',{class:'province-sheet',viewBox:'0 0 570 356','aria-hidden':'true'});
-    const detailCells=svg('g',{'clip-path':'url(#island-coast-'+regionId+')'});
+    const detailedArt=svg('svg',{class:'province-sheet',viewBox:'0 0 570 356',role:'group','aria-label':label+' provinces'});
+    const detailCells=svg('g',{'clip-path':'url(#island-coast-'+regionId+')','aria-hidden':'true'});
     const detailDefs=defs.cloneNode(true);detailDefs.firstElementChild.id='island-coast-'+regionId;
     detailedArt.append(detailDefs,detailCells);
     const inks=['#96d4be','#dfbf84','#9dbed8','#a4b891','#c3aaca','#a9c8ce'];
@@ -241,7 +241,7 @@
       const territory=svg('g',{'data-province':item.app,class:'province-territory'});
       const tooltip=svg('title');tooltip.textContent=item.name;
       territory.append(tooltip,line.cloneNode(true));detailCells.append(territory);
-      const pin=svg('g',{transform:'translate('+seat.join(' ')+')',class:'province-pin','data-pin':item.app});
+      const pin=svg('g',{transform:'translate('+seat.join(' ')+')',class:'province-pin','data-pin':item.app,role:'button',tabindex:'0','aria-haspopup':'dialog','aria-label':'Province '+number+', '+item.name});
       pin.append(svg('circle',{r:9}));const n=svg('text',{y:3.8});n.textContent=number;pin.append(n);
       const name=svg('text',{y:22,class:'province-label'});name.textContent=known[item.app]?.[2]||item.name;pin.append(name);
       detailedArt.append(pin);
@@ -253,9 +253,14 @@
       }
       item.button.addEventListener('focus',()=>highlight(true));
       item.button.addEventListener('blur',()=>highlight(false));
-      // The numbered index supplies one native keyboard/touch control per
-      // province. Both the land and its marker open that same tool preview.
-      for (const target of [territory,pin]) target.addEventListener('click',()=>select(item,item.button));
+      pin.addEventListener('focus',()=>highlight(true));
+      pin.addEventListener('blur',()=>highlight(false));
+      pin.addEventListener('keydown',event=>{
+        if (event.key==='Enter' || event.key===' ') {
+          event.preventDefault();select(item,pin);
+        }
+      });
+      for (const target of [territory,pin]) target.addEventListener('click',()=>select(item,pin));
     });
     chartArt.append(cells);terrain.append(chartArt);
     land.append(detailedArt);detail.append(zoom);branch.box.insertBefore(detail,branch.list);

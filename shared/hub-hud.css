@@ -565,3 +565,9 @@ html.atlas-neumo #atlas-map button.province-zoom {position:absolute;bottom:8px;r
   .region-selected .province-plate {animation:island-arrives .22s ease-out}
   @keyframes island-arrives {from{opacity:.65;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
 }
+
+.province-pin:focus-visible {outline:none!important}
+.province-pin:focus-visible circle {stroke:#fff4b2;stroke-width:3;fill:#493f23}
+
+.province-pin text:not(.province-label) {pointer-events:none}
+@media(max-width:740px) {.province-plate.enlarged {aspect-ratio:1}}
