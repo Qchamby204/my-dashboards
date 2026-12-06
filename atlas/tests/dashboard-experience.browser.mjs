@@ -20,6 +20,34 @@ try{
   for(const file of files){console.log('Checking',file,theme,width);const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
+   if(file==='index' && ((theme==='dark'&&width===390)||(theme==='light'&&width===1440))){const thumb=await p.screenshot({type:'jpeg',quality:43});console.log('MAP_PREVIEW_'+width+' '+thumb.toString('base64'));}
+   if(file==='index'){
+     const active=p.locator('#map-groups .map-node'),resources=p.locator('#map-resource-groups .map-node');
+     assert.equal(await active.count(),expectedHubCards.length);
+     assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
+     assert((await resources.count())>0);
+     await p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true}).click();
+     const preview=p.getByRole('dialog',{name:'Life Map × Yearbook Studio'});
+     assert.equal(await preview.isVisible(),true);
+     assert.equal(new URL(p.url()).pathname,'/index.html');
+     assert.match(await preview.getByRole('link').getAttribute('href'),/life-map-yearbook-studio/);
+     await p.keyboard.press('Escape');
+     const q=p.getByRole('searchbox',{name:'Find a tool or resource'});
+     await q.fill('Discern');assert.equal(await p.locator('#map-resource-groups .map-node:visible').count(),1);
+     await p.locator('#map-resource-groups .map-node:visible').click();
+     const recordLink=p.getByRole('link',{name:'View resource record'});
+     const record=new URL(await recordLink.getAttribute('href'));
+     assert.match(record.pathname,/neural-map.html$/);assert(record.searchParams.get('tool'));
+     await p.keyboard.press('Escape');await q.fill('unlikely-missing-tool');assert(await p.locator('#map-empty').isVisible());
+     await q.fill('');await p.locator('#globe-view').click();assert(await p.locator('#hub-globe-stage canvas').isVisible());
+     await p.locator('#map-globe-choice').selectOption({label:'The Forge'});assert(await p.getByRole('dialog',{name:'The Forge'}).isVisible());
+     await p.keyboard.press('Escape');await p.locator('#map-view').click();
+     if(width===390 && theme==='dark'){
+       await p.goto(origin+record.pathname.replace('/my-dashboards','')+record.search);
+       await p.waitForFunction(()=>document.querySelector('#pop.show h3')?.textContent.includes('Discern'));
+       await p.goto(origin+'/index.html');await p.locator('#map-heading').waitFor();
+     }
+   }
    const palettes={'the-herald':{light:'#f3f0e9',dark:'#0d1316'},'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#eef0f8',dark:'#0b101e'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#01060a'}};
    const canvas=(palettes[file]||{light:'#efeae3',dark:'#1c1a2b'})[theme];
    assert.deepEqual(errors,[],file+' runtime errors');assert.match(info.font,/Figtree/,file+' shared font');assert.equal(info.canvas,canvas,file+' canvas palette');assert.equal(info.overflow,false,file+' '+width+' overflow');

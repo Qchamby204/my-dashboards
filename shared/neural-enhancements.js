@@ -214,6 +214,8 @@
     css.addEventListener('load',()=>{measure();if(mode==='map')fit();});
     hint.textContent='Choose a tool or area · drag or pinch to explore';
     renderList();setMode(mode);
+    const linked = nodesById.get(new URLSearchParams(location.search).get('tool'));
+    if(linked){setMode('list');openPop(linked);returnFocus=search;}
     window.NeuralNavigation=Object.freeze({findTools,destinations,setMode,get mode(){return mode;}});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

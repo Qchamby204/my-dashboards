@@ -1,7 +1,7 @@
 /* Atlas command globe. A rotating 3D hologram drawn on a plain 2D canvas (no
    libraries): a wireframe sphere around a pulsing core, with every launch card as a
    node on its own tilted orbit, linked to the core by light. Hover or tap a node
-   to see its name and live status (pulsing when something is due); tap it (or click) to open that app. Drag to spin. It reads the
+   to see its name and live status (pulsing when something is due); select it to preview or open the app. Drag to spin. It reads the
    Atlas tiles for names, links and colours and changes nothing. The tiles stay
    the accessible way in; the canvas is aria-hidden. Holds still under reduced
    motion and pauses when hidden or off screen. */
@@ -201,6 +201,8 @@
         const dx = e.clientX - drag.x; drag.moved = drag.moved || Math.abs(dx) > 5;
         yaw += dx * .008; spin = dx * .0015; drag.x = e.clientX; kick(); return;
       }
+      const preview = new CustomEvent('atlas:preview-tool', {cancelable:true, detail:{href:p.n.href}});
+      if (!window.dispatchEvent(preview)) return;
       if (e.pointerType !== 'mouse') return;
       const p = nodeAt(e); hover = p?.n || null; canvas.style.cursor = p ? 'pointer' : 'grab'; showTag(p); kick();
     });
