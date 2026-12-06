@@ -100,7 +100,7 @@
     let s = null;
     try { s = STATUS[file]?.() || null; } catch { s = null; }
     if (!s && card) s = lastOpened(file, card);
-    cache.set(file, s);
+    cache.set(href, s);
     return s;
   }
 
@@ -253,7 +253,7 @@
         a.append(el('span', 'hub-command-icon', item.card.querySelector('.hub-icon')?.textContent.trim() || '•'));
         const words = el('span', 'hub-command-words');
         words.append(el('b', '', item.name));
-        const s = cache.get(fileOf(item.href)) || null;
+        const s = cache.get(item.href) || null;
         words.append(el('small', '', s?.text || item.area));
         a.append(words);
         a.querySelector('.hub-command-icon').setAttribute('aria-hidden', 'true');
@@ -328,7 +328,7 @@
     } catch { /* The Courier tile falls back to when it was last opened. */ }
   }
 
-  window.AtlasHubLive = {status: href => cache.get(fileOf(href)) ?? statusFor(href, [...document.querySelectorAll('a.hub-card')].find(c => fileOf(c.href) === fileOf(href))), open: openCommand};
+  window.AtlasHubLive = {status: href => cache.has(href) ? cache.get(href) : statusFor(href, [...document.querySelectorAll('a.hub-card')].find(c => c.href === href || c.getAttribute('href') === href)), open: openCommand};
   function init() {
     root.classList.add('hub-live-on');
     mountSearchButton();

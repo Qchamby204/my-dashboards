@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
-import {hubApps,buildCatalog} from '../neural-catalog.mjs';
+import {hubApps,hubEntries,buildCatalog} from '../neural-catalog.mjs';
 
 const root=new URL('../../',import.meta.url);
 const html=readFileSync(new URL('index.html',root),'utf8');
@@ -53,5 +53,17 @@ test('private Atlas launches the public Communicator with its ladder assets',asy
   for(const asset of ['communicator-ladder-model.js','communicator-ladder.js','communicator-ladder.css']){
     assert(trainer.includes('shared/'+asset+'?v='),asset+' loads from the launched page');
     assert(existsSync(new URL('shared/'+asset,root)));
+  }
+});
+
+test('every launch card has one primary Neural Map destination except the catalogue itself', () => {
+  const entries = hubEntries(html);
+  assert.equal(entries.length, cards.length - 1);
+  const sources = JSON.parse(readFileSync(new URL('atlas/neural-resources.json', root), 'utf8'));
+  const catalog = buildCatalog(sources, hubApps(html), entries.filter(entry => !entry.path));
+  const tools = catalog.flatMap(category => (category.groups || [category]).flatMap(group => group.tools));
+  for (const entry of entries) {
+    const matches = tools.filter(tool => tool.doors.some(door => door.k !== 'collection' && new URL(door.url).href === entry.url));
+    assert.equal(matches.length, 1, entry.title);
   }
 });

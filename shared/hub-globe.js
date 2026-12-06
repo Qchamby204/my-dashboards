@@ -1,5 +1,5 @@
 /* Atlas command globe. A rotating 3D hologram drawn on a plain 2D canvas (no
-   libraries): a wireframe sphere around a pulsing core, with every HUD app as a
+   libraries): a wireframe sphere around a pulsing core, with every launch card as a
    node on its own tilted orbit, linked to the core by light. Hover or tap a node
    to see its name and live status (pulsing when something is due); tap it (or click) to open that app. Drag to spin. It reads the
    Atlas tiles for names, links and colours and changes nothing. The tiles stay
@@ -14,12 +14,11 @@
 
   function systems() {
     const seen = new Set(), out = [];
-    for (const card of document.querySelectorAll('a.hub-card[data-hud]')) {
+    for (const card of document.querySelectorAll('a.hub-card')) {
       const href = card.getAttribute('href') || '';
-      const file = href.split('?')[0].split('/').pop();
-      if (seen.has(file)) continue;
-      seen.add(file);
-      out.push({href, name: (card.querySelector('h3')?.textContent || file).trim(), color: card.style.getPropertyValue('--tile-raw').trim() || '#5ff4ff'});
+      if (!href || seen.has(href)) continue;
+      seen.add(href);
+      out.push({href, name: (card.querySelector('h3')?.textContent || href).trim(), color: card.style.getPropertyValue('--tile-raw').trim() || '#5ff4ff'});
     }
     return out;
   }
