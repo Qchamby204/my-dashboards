@@ -7,7 +7,7 @@
     const ladder=window.CommunicatorLadderModel;
     if(ladder)for(const c of ladder.challenges)if(!DRILLS.some(d=>d.id==='ladder-'+c.id))DRILLS.push(ladder.drill(c.id));
     const oldRender=render,oldDrillView=drillView,oldLaunch=launchDrill,oldNav=nav,oldToast=toast;
-    const fields={profile:'profile',assessments:'assessments',reps:'reps',lessonsDone:'lessonsDone',customTopics:'customTopics',retiredTopics:'retired',catsEnabled:'catsEnabled',city:'city',prepNotes:'prepNotes',refreshed:'refreshed',bankUpdated:'bankUpdated',grades:'grades',pendingGrades:'pendingGrades',topicBank:'topicBank'};
+    const fields={profile:'profile',assessments:'assessments',reps:'reps',lessonsDone:'lessonsDone',customTopics:'customTopics',retiredTopics:'retired',catsEnabled:'catsEnabled',city:'city',prepNotes:'prepNotes',refreshed:'refreshed',bankUpdated:'bankUpdated',grades:'grades',pendingGrades:'pendingGrades',topicBank:'topicBank',season:'season'};
     S.profile=Store.get('profile',{});
     const shadow=new Map(),unsaved=new Set();
     const copy=value=>JSON.parse(JSON.stringify(value));
@@ -17,7 +17,33 @@
     const recordDay=value=>/^\d{4}-\d\d-\d\d$/.test(value)?value:dstr(new Date(value));
     dstr=date=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
     const eligible=rows=>rows.filter(r=>Number.isFinite(Date.parse(r.date))&&recordDay(r.date)<=dstr(new Date()));
-    activityDates=()=>eligible(S.reps).map(r=>recordDay(r.date));
+    function validSeason(value){
+      if(value===null)return true;
+      const valid=m=>m&&typeof m.started==='string'&&Number.isFinite(Date.parse(m.started))&&/^\d{4}-\d{2}-\d{2}$/.test(m.day)&&Array.isArray(m.baseline)&&m.baseline.length<=20000&&m.baseline.every(x=>typeof x==='string');
+      return value?.version===1&&valid(value.current)&&(value.previous===null||valid(value.previous));
+    }
+    S.season=Store.get('season',null);
+    const seasonRecord=()=>validSeason(S.season)?S.season?.current:null;
+    const seasonRows=rows=>{
+      const marker=seasonRecord();
+      return eligible(rows).filter(r=>!marker||Date.parse(r.date)>Date.parse(marker.started));
+    };
+    function seasonCard(){
+      const mark=seasonRecord();
+      return '<section class="card" aria-label="Speaking season"><h2>Speaking season</h2><p class="muted">'+(mark?'Started '+esc(mark.day)+' · ':'')+seasonRows(S.reps).length+' drills · '+xp()+' XP</p><button class="btn ghost" type="button" onclick="CommunicationImprovements.changeSeason(false)">Reset season</button> '+(mark?'<button class="btn ghost" type="button" onclick="CommunicationImprovements.changeSeason(true)">Undo last reset</button>':'')+'</section>';
+    }
+    function changeSeason(undo){
+      const before=JSON.stringify(S.season);
+      if(!validSeason(S.season)){uiNote('Your saved season could not be read. Export your progress before restoring a backup.');return;}
+      uiConfirm(undo?'Restore the previous speaking season?':'Start a new speaking season?',undo?'Your practice since the reset will count in the restored season.':'Season XP, drills and streak start again. Your lessons, notes, topics and practice history stay available.',undo?'Restore season':'Reset season',()=>{
+        if((localStorage.getItem('mc_season')||'null')!==before){uiNote('The season changed in another tab. Reload to view it.');return;}
+        const current=seasonRecord();
+        const next=undo?(S.season?.previous?{version:1,current:S.season.previous,previous:null}:null):{version:1,current:{started:new Date().toISOString(),day:dstr(new Date()),baseline:Object.keys(S.lessonsDone).filter(k=>S.lessonsDone[k])},previous:current||null};
+        if(!writeProgress('season',next)){uiNote('The season could not be saved. Try again.');return;}
+        S.season=next;render();toast(undo?'Previous season restored':'Speaking season started');
+      });
+    }
+    activityDates=()=>seasonRows(S.reps).map(r=>recordDay(r.date));
     repsByDay=()=>{const days={};for(const date of activityDates())days[date]=(days[date]||0)+1;return days;};
     streak=()=>window.AtlasStreak?window.AtlasStreak.compute(activityDates()).current:0;
     longestStreak=()=>window.AtlasStreak?window.AtlasStreak.compute(activityDates()).longest:0;
@@ -31,7 +57,7 @@
     latestScores=()=>sorted(S.assessments).at(-1)?.scores||null;firstScores=()=>sorted(S.assessments)[0]?.scores||null;
     const oldProjectedScores=projectedScores;
     projectedScores=()=>{const rows=S.assessments;S.assessments=sorted(rows);try{return oldProjectedScores();}finally{S.assessments=rows;}};
-    xp=()=>eligible(S.reps).length*10+Object.values(S.lessonsDone).filter(Boolean).length*15+eligible(S.assessments).length*25;
+    xp=()=>seasonRows(S.reps).length*10+Object.keys(S.lessonsDone).filter(k=>S.lessonsDone[k]&&!seasonRecord()?.baseline.includes(k)).length*15+seasonRows(S.assessments).length*25;
     function validateLibrarySource(value){
       if(value===undefined)return;
       if(!value||typeof value!=='object'||!['book','understanding'].includes(value.kind)||typeof value.id!=='string'||value.id.length>150||typeof value.title!=='string'||value.title.length>500||typeof value.text!=='string'||!value.text.trim()||value.text.length>20000)throw Error('Invalid Library practice source.');
@@ -301,7 +327,7 @@
       const arrays=new Set(['reps','assessments','grades','pendingGrades','customTopics','retiredTopics','catsEnabled']);
       const objects=new Set(['lessonsDone','prepNotes','refreshed']);
       for(const [key,value]of Object.entries(raw)){
-        if(!allowed.has(key))continue;if(key==='crucible'){if(!window.CrucibleCurriculum)throw Error('Investing curriculum is still loading. Try again.');out[key]=window.CrucibleCurriculum.validate(value);continue;}if(key===DRAFT){out[key]=validateDraft(value);continue;}if(key==='topicBank'){out[key]=validateTopicBank(value);continue;}if(value===null&&key!=='bankUpdated')continue;
+        if(!allowed.has(key))continue;if(key==='crucible'){if(!window.CrucibleCurriculum)throw Error('Investing curriculum is still loading. Try again.');out[key]=window.CrucibleCurriculum.validate(value);continue;}if(key===DRAFT){out[key]=validateDraft(value);continue;}if(key==='season'){if(!validSeason(value))throw Error('Invalid speaking season.');out[key]=copy(value);continue;}if(key==='topicBank'){out[key]=validateTopicBank(value);continue;}if(value===null&&key!=='bankUpdated')continue;
         if(arrays.has(key)&&!Array.isArray(value))throw Error('Invalid progress list.');
         if(objects.has(key)&&(!value||typeof value!=='object'||Array.isArray(value)))throw Error('Invalid progress details.');
         if(['city','goalNote'].includes(key)&&typeof value!=='string')throw Error('Invalid text field.');
@@ -347,6 +373,7 @@
       if(value===null)return null;
       if(!value||value.schemaVersion!==1||!value.categories||typeof value.categories!=='object'||Array.isArray(value.categories)||typeof value.updatedAt!=='string'||!Number.isFinite(Date.parse(value.updatedAt)))throw Error('The edited topic bank could not be read.');
       for(const [cat,items]of Object.entries(value.categories))if(!topicCategories.includes(cat)||!Array.isArray(items)||items.length>1000||items.some(t=>typeof t!=='string'||!t.trim()||t.length>1000))throw Error('Invalid edited topic category.');
+      if(value.weekly!==undefined && (!value.weekly||typeof value.weekly!=='object'||Array.isArray(value.weekly)||Object.entries(value.weekly).some(([key,items])=>!REFRESH_KEYS.includes(key)||!Array.isArray(items)||items.some(t=>typeof t!=='string'||t.length>1000))))throw Error('Invalid weekly topic lists.');
       return copy(value);
     }
     let topicProblem='',topicEditor=null,topicDialog=null,lastTopicError='';
@@ -361,7 +388,7 @@
       topicDialog.close();
       if(curPage!=='topics')nav('topics');
       const details=$('communication-weekly-import'),box=$('pasteBox');
-      details.open=true;box.value=raw;showImportMessage('Review the reply, then choose Add these topics.');box.focus();
+      details.open=true;box.value=raw;showImportMessage('Review the reply, then choose Update weekly topics.');box.focus();
     }
     function isBulkReply(raw){return /^\s*(?:\{|[`]{3})/.test(raw)||Boolean(parseTopicPaste(raw));}
     S.topicBank=null;
@@ -439,14 +466,14 @@
       }
       let items;try{items=cleanTopicLines(raw);}catch(error){return topicError(error.message);}
       const {cat,stamp}=topicEditor;
-      const next={schemaVersion:1,updatedAt:new Date().toISOString(),categories:{...(S.topicBank?.categories||{}),[cat]:uniqueTopics([...items,...categoryItems(cat).filter(isRetired)])}};
+      const next={...S.topicBank,schemaVersion:1,updatedAt:new Date().toISOString(),categories:{...(S.topicBank?.categories||{}),[cat]:uniqueTopics([...items,...categoryItems(cat).filter(isRetired)])}};
       if(!commitTopics(next,stamp))return false;
       topicDialog.close();topicEditor=null;render();$('communication-topic-open')?.focus({preventScroll:true});return true;
     }
     toggleCat=function(cat){
       if(!Object.hasOwn(DEFAULT_TOPICS,cat))return;
       const next=S.catsEnabled.includes(cat)?S.catsEnabled.filter(k=>k!==cat):[...S.catsEnabled,cat];
-      if(!writeProgress('catsEnabled',next)){toast('Category change not saved','Try again when storage is available.');return;}S.catsEnabled=next;lastSaveError='';importMessage='';render();
+      if(!writeProgress('catsEnabled',next)){toast('Category change not saved','Try again when storage is available.');return;}S.catsEnabled=next;Store.set('expandedRotation',true);lastSaveError='';importMessage='';render();
     };
     retireTopic=function(text){
       const key=normT(text);if(!key||S.retired.includes(key))return false;
@@ -459,17 +486,24 @@
         const parsed=featured?FEATURED_WEEK.topics:readTopicReply($('pasteBox').value);
         if(unsaved.size)throw Error('Retry saving your pending changes first.');
         syncTopics();
-        const stamp=topicStamp(),categories={...(S.topicBank?.categories||{})};
-        let added=0;
-        for(const [cat,items] of Object.entries(parsed)){
-          const existing=categoryItems(cat);
-          const merged=uniqueTopics([...items,...existing]);
-          if(merged.length===existing.length)continue;
-          added+=merged.length-existing.length;categories[cat]=merged;
+        const stamp=topicStamp(),categories={...S.topicBank?.categories},weekly={...S.topicBank?.weekly};
+        let added=0,changed=false;
+        for(const [key,items] of Object.entries(parsed)){
+          const existing=categoryItems(key),previous=new Set((weekly[key]??S.refreshed[key]??[]).map(normT));
+          const permanent=new Set([...(DEFAULT_TOPICS[key]?.items||[]),...S.customTopics.filter(t=>t.cat===key).map(t=>t.text)].map(normT));
+          const manual=existing.filter(t=>!previous.has(normT(t))||permanent.has(normT(t)));
+          const owned=new Set([...permanent,...manual.map(normT)]);
+          const incoming=uniqueTopics(items);
+          const merged=uniqueTopics([...incoming,...manual]);
+          const nextWeekly=incoming.filter(t=>!owned.has(normT(t)));
+          const old=new Set(existing.map(normT));
+          added+=incoming.filter(t=>!old.has(normT(t))).length;
+          if(JSON.stringify(existing)!==JSON.stringify(merged)||JSON.stringify(weekly[key]||[])!==JSON.stringify(nextWeekly))changed=true;
+          categories[key]=merged;weekly[key]=nextWeekly;
         }
         const keys=Object.keys(parsed);
-        const message=added?'Added '+added+' new topic'+(added===1?'':'s')+'.':'These topics are already in your bank.';
-        if(added && !commitTopics({schemaVersion:1,updatedAt:new Date().toISOString(),categories},stamp,message))throw Error(lastTopicError);
+        const message=changed?(added?'Added '+added+' new topic'+(added===1?'':'s')+'. ':'')+'Updated '+keys.length+' weekly '+(keys.length===1?'category.':'categories.'):'These topics are already in your bank.';
+        if(changed&&!commitTopics({schemaVersion:1,updatedAt:new Date().toISOString(),categories,weekly},stamp,message))throw Error(lastTopicError);
         const off=keys.filter(cat=>!S.catsEnabled.includes(cat)).map(topicName);
         showImportMessage(message+(off.length?' Off for practice: '+off.join(', ')+'.':''));
         if(!featured)$('pasteBox').value='';
@@ -486,13 +520,14 @@
         return '<section class="card communication-topic-category"><div class="communication-topic-heading"><h3>'+esc(topicName(cat))+'</h3><div class="flex">'+(cat==='custom'?'<span class="muted">Always on</span>':'<button type="button" class="btn ghost" aria-pressed="'+enabled+'" aria-label="Use '+esc(topicName(cat))+' topics" onclick="toggleCat(\''+cat+'\')">'+(enabled?'On':'Off')+'</button>')+'<button type="button" class="btn ghost" aria-label="Edit '+esc(topicName(cat))+' topics" onclick="CommunicationImprovements.editTopics(\''+cat+'\')">Edit</button></div></div><details class="communication-topic-list"><summary>'+items.length+' active topic'+(items.length===1?'':'s')+'</summary>'+(items.length?items.map(t=>'<div class="topicitem"><span>'+esc(t)+(S.prepNotes[t]?' <span class="tag">prepped</span>':'')+'</span><div class="flex"><button type="button" class="btn ghost" data-learn="'+esc(t)+'">Copy learning prompt</button><button type="button" class="btn ghost" data-topic-retire="'+esc(t)+'">Retire</button></div></div>').join(''):'<p class="muted">Add topics with Edit to use this category.</p>')+'</details></section>';
       }).join('');
       const weekly='<section class="card" id="weekly-topics"><h2>Weekly topics</h2>'+
-        '<button type="button" class="btn" data-weekly-pack>Add '+esc(FEATURED_WEEK.label)+' topics</button>'+
+        '<button type="button" class="btn" onclick="copyRefreshPrompt()">Copy weekly prompt</button>'+
         '<p id="communication-import-status" class="muted" role="status" aria-live="polite">'+esc(importMessage)+'</p></section>'+
         '<details class="card communication-topic-refresh" id="communication-weekly-import"><summary>Import weekly topics</summary>'+
-        '<label for="pasteBox">Paste the full topic pack</label><textarea id="pasteBox" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'+
-        '<button type="button" class="btn" onclick="applyTopicPaste()">Add these topics</button>'+
+        '<p class="muted">Copy the prompt below, paste it into your assistant, then paste its reply here. Updating replaces the previous weekly questions in the supplied categories and keeps your own topics.</p><label for="pasteBox">Paste the full topic pack</label><textarea id="pasteBox" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'+
+        '<button type="button" class="btn" onclick="applyTopicPaste()">Update weekly topics</button>'+
         '<label for="cityInput">City and province</label><div class="flex"><input id="cityInput" placeholder="Winnipeg, Manitoba" value="'+esc(S.city)+'"><button type="button" class="btn ghost" onclick="saveCity()">Save city</button></div>'+
         '<button type="button" class="btn ghost" onclick="copyRefreshPrompt()">Copy prompt</button><details><summary>Read weekly prompt</summary><label for="refreshPrompt">Weekly prompt</label><textarea id="refreshPrompt" rows="5" readonly>'+esc(refreshPromptText())+'</textarea></details>'+
+        '<details><summary>Use a previous edition</summary><button type="button" class="btn ghost" data-weekly-pack>Use '+esc(FEATURED_WEEK.label)+' topics</button></details>'+
         '<details><summary>Browse topic sources</summary>'+Object.entries(CATEGORY_SOURCES).map(([cat,sources])=>'<h3>'+esc(topicName(cat))+'</h3>'+sources.map(([name,url])=>'<a class="pill" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name)+' ↗</a>').join('')).join('')+'</details></details>';
       return weekly+'<section class="card"><div class="communication-topic-heading"><h2>Your topics</h2>'+info('About your topic bank','Practice draws from categories marked On, plus Custom. Edit any category using plain text. Topics you complete or retire stay out of rotation until restored. Changing a topic’s wording leaves its earlier practice and preparation notes under the original wording.')+'</div><p class="muted">'+esc(staleLine())+'</p>'+(topicProblem?'<p role="alert">'+esc(topicProblem)+'</p>':'')+'<button id="communication-topic-open" type="button" class="btn" onclick="CommunicationImprovements.editTopics()">Edit one category</button></section>'+rows+
       (S.retired.length?'<details class="card communication-topic-list"><summary>Retired topics · '+S.retired.length+'</summary>'+info('About retired topics','Completed or dismissed topics stay out of future practice. Restore one for another attempt.')+S.retired.map(t=>'<div class="topicitem"><span>'+esc(t)+'</span><button type="button" class="btn ghost" data-topic-restore="'+esc(t)+'">Restore</button></div>').join('')+'</details>':'');
@@ -520,7 +555,7 @@
     let savedDraftRaw;try{savedDraftRaw=localStorage.getItem('mc_'+DRAFT);}catch{diskAvailable=false;}
     if(savedDraftRaw!=null)try{restorePractice(JSON.parse(savedDraftRaw));}catch(error){draftProblem=error.message||'Could not read the unfinished practice.';}
     document.addEventListener('click',e=>{const b=e.target.closest('[data-communication-goal]');if(!b||S.profile?.goal||!['clarity','confidence','listen'].includes(b.dataset.communicationGoal))return;const next={goal:b.dataset.communicationGoal};S.profile=next;const saved=Store.set('profile',next);render();if(saved)toast('Your practice aim is saved.');});
-    window.CommunicationImprovements=Object.freeze({recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
+    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
     // Install synchronous learning/ladder wrappers before painting the first page.
     window.CommunicatorStarting=true;
     try{window.dispatchEvent?.(new Event('communicator-ready'));}

@@ -76,7 +76,7 @@
     applyAppearance();
   });
   function dashboardHeader(unlocked=false) {
-    const atlas=hosted?`<a class="atlas-icon-button" aria-label="The Atlas" title="The Atlas" href="./index.html">${icon(tabIcons.Home)}</a>`:'';
+    const atlas=`<a class="atlas-icon-button" aria-label="Back to Atlas" title="Back to Atlas" href="https://qchamby204.github.io/my-dashboards/">${icon(tabIcons.Home)}</a>`;
     const tool=(label,act,id,shape,current=false)=>`<button class="atlas-icon-button" type="button" data-act="${act}" data-id="${id}"
       aria-label="${label}" title="${label}"${current?' aria-current="page"':''}>${icon(tabIcons[shape])}</button>`;
     const preferences=`<label class="atlas-appearance atlas-icon-button">${icon(tabIcons.Appearance)}

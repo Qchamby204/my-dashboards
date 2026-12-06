@@ -575,3 +575,15 @@ test('benchmarks preserve old drafts and exclude skipped, partial, mixed-load or
  assert.equal(h.run('dayBenchmark(d,state.draft,todayISO(),true).title'),'Incomplete benchmark');
  assert.equal(h.run("dayBenchmark(dayBy('ENGINE'))"),null);
 });
+
+test('a season reset preserves same-day history and plans and counts the next workout after reload',async()=>{
+ const records={[S]:JSON.stringify([{id:'before',date:'2026-10-03',type:'PUSH',items:{}}])};
+ const h=await boot({records});h.at('2026-10-03T12:00:00-05:00');assert.equal(h.run('stats().season'),1);
+ h.api.changeSeason(false);assert.equal(h.storage.get('forge:season:v1'),undefined);h.clickText('Reset season');await h.settle();
+ assert.equal(h.run('stats().season'),0);assert.equal(h.storage.get(S),records[S]);
+ const again=await boot({records:Object.fromEntries(h.storage)});again.at('2026-10-03T14:00:00-05:00');
+ again.run("state.sessions.push({id:'after',date:todayISO(),type:'PULL',items:{}});save()");
+ assert.equal(again.run('stats().season'),1);assert.equal(again.run('stats().total'),2);
+ assert.match(again.api.seasonPanel({plans:{run:{completed:{a:'2026-10-03T09:00:00-05:00',b:'2026-10-03T13:00:00-05:00'}}}}),/1 goal session/);
+ again.api.changeSeason(true);again.clickText('Restore season');await again.settle();assert.equal(again.run('stats().season'),2);
+});
