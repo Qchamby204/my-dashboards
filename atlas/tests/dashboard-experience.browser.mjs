@@ -20,41 +20,52 @@ try{
   for(const file of files){console.log('Checking',file,theme,width);const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await p.waitForTimeout(600);
    const info=await Promise.race([p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,width:document.documentElement.scrollWidth,bg:getComputedStyle(document.body).backgroundColor,canvas:getComputedStyle(document.documentElement).getPropertyValue('--neo-canvas').trim(),font:getComputedStyle(document.body).fontFamily,questions:document.querySelectorAll('.atlas-goal-question').length,heading:document.querySelector('h1')?.textContent})),new Promise((_,reject)=>setTimeout(()=>reject(Error(file+' evaluation stalled')),20000))]);reports.push({file,theme,width,errors,...info});
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
-   if(file==='index' && width===390 && theme==='light'){
-     console.log('COAST_DATA '+await p.evaluate(async()=>{
-       const im=new Image();im.src='shared/atlas-regions.webp';await im.decode();
-       const c=document.createElement('canvas');c.width=114;c.height=356;const ctx=c.getContext('2d');ctx.drawImage(im,0,0,114,356);
-       const a=ctx.getImageData(0,0,114,356).data;
-       return JSON.stringify(Array.from({length:5},(_,k)=>Array.from({length:71},(_,y)=>Array.from({length:114},(_,x)=>a[(Math.floor(k*71.2+y)*114+x)*4+3]>200?'1':'0').join(''))));
-     }));
-   }
    if(file==='index'){
      assert.equal(await p.locator('#map-heading').evaluate(e=>getComputedStyle(e).color),'rgb(239, 250, 255)');
      assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(149, 244, 187)');
      const active=p.locator('#map-groups .map-node'),resources=p.locator('#map-resource-groups .map-node');
      assert.equal(await active.count(),expectedHubCards.length);
-     assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
+     const chart=p.getByRole('navigation',{name:'Atlas regions'}), list=p.locator('#map-groups');
+     assert.equal(await list.isVisible(),false);
      assert((await resources.count())>0);
-     const chart=p.getByRole('navigation',{name:'Atlas regions'});
      assert.equal(await chart.locator('a').count(),5);
+     assert.equal(await chart.locator('.province-cell').count(),expectedHubCards.length);
+     const snap=async(phase)=>{if((width===390&&theme==='light')||(width===1440&&theme==='light')){const jpg=await p.screenshot({type:'jpeg',quality:49});console.log('ISLAND_VIEW_'+phase+'_'+width+' '+jpg.toString('base64'));}};
+     await snap('world');
      for(const port of await chart.locator('a').all()){
        const group=await port.getAttribute('href');
        await port.click();
-       assert.equal(await p.locator('#map-groups .map-branch:visible').count(),1);
-       assert(await p.locator(group).isVisible());
-       assert.match(await port.getAttribute('aria-label'),new RegExp((await p.locator(group+' .map-node').count())+' tools$'));
+       assert.equal(await chart.isVisible(),false);
+       if(group==='#map-area-life'){await p.locator('#atlas-map').scrollIntoViewIfNeeded();await p.evaluate(()=>window.scrollTo(0,0));await snap('life');}
+       const island=p.locator(group), pins=island.locator('[data-pin]'), nodes=island.locator('.map-node');
+       assert.equal(await list.locator('.map-branch:visible').count(),1);
+       assert.equal(await pins.count(),await nodes.count());
+       assert.equal(await island.locator('[data-province]').count(),await nodes.count());
+       assert.match(await port.getAttribute('aria-label'),new RegExp((await nodes.count())+' tools$'));
+       for(let i=0;i<await pins.count();i++){
+         const pin=pins.nth(i), key=await pin.getAttribute('data-pin'), name=await nodes.nth(i).evaluate(b=>b.lastChild.textContent);
+         assert.equal(await island.locator('[data-province]').nth(i).getAttribute('data-province'),key);
+         await pin.locator('circle').click();
+         const dialog=p.getByRole('dialog',{name,exact:true});await dialog.waitFor();
+         await p.keyboard.press('Escape');
+         assert(await nodes.nth(i).evaluate(b=>document.activeElement===b));
+       }
        await p.locator('#map-region-return a').click();
-       assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
+       await chart.waitFor();
+       assert.equal(await list.isVisible(),false);
      }
      await chart.locator('[data-region="work"]').click();
-     await p.goBack();await p.waitForFunction(()=>document.querySelectorAll('#map-groups .map-branch:not([hidden])').length===5);
+     await p.goBack();await chart.waitFor();
      await p.goForward();await p.locator('#map-region-return a').waitFor();await p.reload();await p.locator('#map-region-return a').waitFor();
-     assert.equal(await p.locator('#map-groups .map-branch:visible').count(),1);
-     await p.locator('#map-query').fill('Discern');assert.equal(await chart.isVisible(),false);
+     assert.equal(await list.locator('.map-branch:visible').count(),1);
+     const search=p.locator('#map-query');
+     await search.fill('Discern');assert.equal(await chart.isVisible(),false);
      assert.equal(await p.locator('#map-resource-groups .map-node:visible').count(),1);
-     await p.locator('#map-query').fill('');assert(await chart.isVisible());
-     assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
-     await p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true}).click();
+     await search.fill('');await chart.waitFor();
+     assert.equal(await list.isVisible(),false);
+     await chart.locator('[data-region="life"]').click();
+     const yearbook=p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true});
+     await yearbook.focus();await p.keyboard.press('Enter');
      const preview=p.getByRole('dialog',{name:'Life Map × Yearbook Studio'});
      assert.equal(await preview.isVisible(),true);
      assert.equal(new URL(p.url()).pathname,'/index.html');
