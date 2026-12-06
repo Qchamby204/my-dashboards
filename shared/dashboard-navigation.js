@@ -80,11 +80,12 @@
       const next=e.key==='ArrowRight'?(i+1)%buttons.length:e.key==='ArrowLeft'?(i+buttons.length-1)%buttons.length:e.key==='Home'?0:e.key==='End'?buttons.length-1:-1;
       if(next<0)return;e.preventDefault();buttons[next].focus({preventScroll:true});
     });
-    if(window.ResizeObserver){resizeObserver=new ResizeObserver(measure);resizeObserver.observe(dock);}
+    if(window.ResizeObserver){resizeObserver=new ResizeObserver(measureSoon);resizeObserver.observe(dock);}
   }
+  let measuring=0;const measureSoon=()=>{if(!measuring)measuring=requestAnimationFrame(()=>{measuring=0;measure();});};
   function measure(){
     const shell=config.native?document.querySelector(config.shell||config.native):dock;if(!shell)return;
-    if(window.ResizeObserver&&observedShell!==shell){resizeObserver??=new ResizeObserver(measure);resizeObserver.disconnect();resizeObserver.observe(shell);observedShell=shell;}
+    if(window.ResizeObserver&&observedShell!==shell){resizeObserver??=new ResizeObserver(measureSoon);resizeObserver.disconnect();resizeObserver.observe(shell);observedShell=shell;}
     const gap=parseFloat(window.getComputedStyle?.(shell).bottom)||12;
     const h=Math.ceil(shell.getBoundingClientRect().height+gap),value=h+'px';
     for(const name of ['--atlas-page-nav-height','--atlas-bottom-h'])if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value);
