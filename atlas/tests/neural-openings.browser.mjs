@@ -35,7 +35,7 @@ try{
   await p.getByRole('button',{name:'Browse resources',exact:true}).click();assert(await p.locator('#neural-search').evaluate(n=>n===document.activeElement),'Browse reaches original search');
   assert(await p.locator('.neural-filters').evaluate(n=>n.getBoundingClientRect().top>=document.querySelector('.hud').getBoundingClientRect().bottom),'filters clear header');
   await p.getByLabel('Favourites only',{exact:true}).check();assert.equal(await p.locator('.neural-card').count(),1);await p.getByLabel('Favourites only',{exact:true}).uncheck();
-  await p.locator('#neural-availability').selectOption('saved');assert.equal(await p.locator('.neural-card').count(),await p.evaluate(()=>NeuralNavigation.findTools('','','saved').length));assert(await p.locator('.neural-card .neural-resource-state').evaluateAll(ns=>ns.every(n=>n.textContent==='Saved source found · no web copy')));
+  await p.locator('#neural-availability').selectOption('saved');assert.equal(await p.locator('.neural-card').count(),await p.evaluate(()=>NeuralNavigation.findTools('','','saved').length));assert(await p.locator('.neural-card .neural-resource-state').evaluateAll(ns=>ns.every(n=>n.textContent==='Saved file or prototype')));
   await p.getByRole('button',{name:'Clear filters',exact:true}).click();await p.locator('#neural-search').fill(tool.title);assert.equal(await p.locator('.neural-card').count(),1);
   const card=p.locator('.neural-card');assert.equal(await card.locator('a').first().getAttribute('href'),tool.url,'original destination unchanged');assert.equal(await card.locator('select').first().inputValue(),'working');
   assert(await p.locator('#neural-search').evaluate((n,size)=>parseFloat(getComputedStyle(n).fontSize)>=size,size),'field respects enlarged text');
