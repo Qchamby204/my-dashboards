@@ -6,7 +6,7 @@
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca"}</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Atlas · Your dashboards</title><meta name="description" content="Your recent tools, daily plans and workspaces in Atlas."><meta name="theme-color" content="#efeae3"><script src="shared/atlas-theme.js?v=b2d55b971922"></script><link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2"><link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a"><link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b"><link rel="stylesheet" href="shared/atlas-hub.css?v=9689909eae3b">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hub-hud.css?v=604481361ec2">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hub-hud.css?v=996be17635c6">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script><script src="shared/hub-globe.js?v=9f653047cec1" defer></script><script src="shared/hub-briefing.js?v=6543c0402ee1" defer></script><script src="shared/accountability-core.js?v=159d1843d0b8" defer></script><script src="shared/hub-hud.js?v=14ff45110741" defer></script><script src="shared/hub-live.js?v=d40c5ea7f1b7" defer></script><link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-32.png?v=e7fbc03ff090">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-64.png?v=323b29130dd0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/index-apple.png?v=32b719001125">
@@ -23,20 +23,20 @@
 </header>
 <main id="dashboards">
 <section id="atlas-map" aria-labelledby="map-heading" hidden>
-  <div class="map-head"><div><h2 id="map-heading">Atlas regions</h2><p id="map-count"></p></div>
+  <div class="map-head"><div><h2 id="map-heading">The islands</h2><p id="map-count"></p></div>
     <div class="map-views" role="group" aria-label="Explore tools"><button type="button" id="map-view" aria-pressed="true">Map</button><button type="button" id="globe-view" aria-pressed="false">Globe</button></div>
   </div>
-  <div class="map-controls"><label class="map-filter"><span aria-hidden="true">⌕</span><input id="map-query" type="search" placeholder="Find a tool or resource" aria-label="Find a tool or resource" autocomplete="off"></label><a href="#map-resources">Reference catalogue ↓</a><a href="#hub-desk">My day ↓</a></div>
-  <p class="map-hint" id="map-hint">Choose a region to explore its tools.</p>
+  <div id="map-region-return" hidden><a href="#map-overview">← All islands</a></div>
   <nav id="map-overview" class="region-chart" aria-label="Atlas regions">
     <svg class="region-routes" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path d="M222 129 Q343 75 495 245 T768 116 M495 245 Q436 357 221 388 M495 245 Q655 265 771 390"/><path d="M222 129 Q90 251 221 388 M768 116 Q908 252 771 390"/></svg>
     <span class="region-north" aria-hidden="true">N</span>
   </nav>
-  <div id="map-region-return" hidden><a href="#map-overview">← All regions</a></div>
-  <div id="map-groups" class="map-groups"></div>
   <div id="hub-globe-stage" class="map-orbit" hidden></div>
   <div id="map-globe-keys" hidden><label for="map-globe-choice">Choose a globe tool</label><select id="map-globe-choice"><option value="">Select a tool…</option></select></div>
-  <section id="map-resources" aria-labelledby="map-resource-title"><h3 id="map-resource-title">Saved and reference</h3><div id="map-resource-groups" class="map-resource-groups"></div></section>
+  <div id="map-groups" class="map-groups" hidden></div>
+  <p class="map-hint" id="map-hint">Select an island to explore its provinces.</p>
+  <div class="map-controls"><label class="map-filter"><span aria-hidden="true">⌕</span><input id="map-query" type="search" placeholder="Find a tool or resource" aria-label="Find a tool or resource" autocomplete="off"></label><a href="#hub-directory">All tools</a><a href="#map-resources">References</a><a href="#hub-desk">My day</a></div>
+  <details id="map-resources"><summary id="map-resource-title">Reference catalogue</summary><div id="map-resource-groups" class="map-resource-groups"></div></details>
   <p id="map-empty" hidden>No matching tools or resources.</p>
   <span id="map-results" class="map-sr" role="status"></span>
 </section>
@@ -139,7 +139,7 @@
 <details><summary>Earlier records and tools</summary><div class="hub-archive"><a href="https://atlas-os-quinton.qchambers123018.chatgpt.site/workspace#history">Saved workspace records</a><a href="https://qchamby204.github.io/my-dashboards/chambers-wealth-hq.html">Chambers Wealth HQ</a></div></details>
 </footer>
 </div>
-<script src="shared/hub-map.js?v=e93dc6d5624f" defer></script>
+<script src="shared/hub-map.js?v=00bb409e5b77" defer></script>
 <script type="module" src="shared/atlas-hub.js?v=4480248aefbb"></script>
 </body>
 </html>

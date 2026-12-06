@@ -25,28 +25,70 @@ try{
      assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(149, 244, 187)');
      const active=p.locator('#map-groups .map-node'),resources=p.locator('#map-resource-groups .map-node');
      assert.equal(await active.count(),expectedHubCards.length);
-     assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
+     const chart=p.getByRole('navigation',{name:'Atlas regions'}), list=p.locator('#map-groups');
+     assert.equal(await list.isVisible(),false);
      assert((await resources.count())>0);
-     const chart=p.getByRole('navigation',{name:'Atlas regions'});
      assert.equal(await chart.locator('a').count(),5);
+     assert.equal(await chart.locator('.province-cell').count(),expectedHubCards.length);
      for(const port of await chart.locator('a').all()){
-       const group=await port.getAttribute('href');
+       const group=await port.getAttribute('href'), portName=await port.getAttribute('aria-label');
        await port.click();
-       assert.equal(await p.locator('#map-groups .map-branch:visible').count(),1);
-       assert(await p.locator(group).isVisible());
-       assert.match(await port.getAttribute('aria-label'),new RegExp((await p.locator(group+' .map-node').count())+' tools$'));
+       assert.equal(await chart.isVisible(),false);
+       const island=p.locator(group), pins=island.locator('[data-pin]'), nodes=island.locator('.map-node');
+       assert.equal(await list.locator('.map-branch:visible').count(),1);
+       assert.equal(await pins.count(),await nodes.count());
+       assert.equal(await island.locator('[data-province]').count(),await nodes.count());
+       assert.match(portName,new RegExp((await nodes.count())+' tools$'));
+       if(group==='#map-area-life' && theme==='light' && (width===390 || width===1440)){
+         await p.evaluate(()=>window.scrollTo(0,0));
+         await p.screenshot({path:path.join(out,'island-life-'+width+'.png')});
+       }
+       const zoom=island.getByRole('button',{name:'Zoom in'}), viewport=island.locator('.province-viewport');
+       await zoom.click();
+       assert(await viewport.evaluate(v=>v.scrollWidth>v.clientWidth*1.8 && v.scrollLeft>0));
+       await island.getByRole('button',{name:'Fit island'}).click();
+       assert(await viewport.evaluate(v=>v.scrollWidth<=v.clientWidth+1));
+       for(let i=0;i<await pins.count();i++){
+         const pin=pins.nth(i), key=await pin.getAttribute('data-pin'), name=await nodes.nth(i).evaluate(b=>b.lastChild.textContent);
+         assert.equal(await island.locator('[data-province]').nth(i).getAttribute('data-province'),key);
+         await pin.locator('circle').click();
+         const dialog=p.getByRole('dialog',{name,exact:true});await dialog.waitFor();
+         const href=await dialog.getByRole('link').getAttribute('href');
+         const original=await p.locator('#hub-directory a.hub-card').evaluateAll((cards,name)=>cards.find(c=>c.querySelector('h3').textContent.trim()===name)?.href,name);
+         assert.equal(href,original);
+         await p.keyboard.press('Escape');
+         assert(await pin.evaluate(b=>document.activeElement===b));
+       }
+       const first=pins.first();
+       await first.focus();await p.keyboard.press('Enter');await p.getByRole('dialog').waitFor();await p.keyboard.press('Escape');
+       await first.scrollIntoViewIfNeeded();
+       const point=await first.evaluate(pin=>{
+         const matrix=pin.getScreenCTM();
+         for(const [x,y] of [[20,0],[-20,0],[0,-20],[20,-10],[0,26]]){
+           const p=new DOMPoint(x,y).matrixTransform(matrix);
+           if(document.elementFromPoint(p.x,p.y)?.closest('[data-province]')?.dataset.province===pin.dataset.pin) return [p.x,p.y];
+         }
+       });
+       assert(point,'a mapped province exposes a selectable land area');
+       await p.mouse.click(...point);
+       await p.getByRole('dialog',{name:await nodes.first().evaluate(b=>b.lastChild.textContent),exact:true}).waitFor();
+       await p.keyboard.press('Escape');
        await p.locator('#map-region-return a').click();
-       assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
+       await chart.waitFor();
+       assert.equal(await list.isVisible(),false);
      }
      await chart.locator('[data-region="work"]').click();
-     await p.goBack();await p.waitForFunction(()=>document.querySelectorAll('#map-groups .map-branch:not([hidden])').length===5);
+     await p.goBack();await chart.waitFor();
      await p.goForward();await p.locator('#map-region-return a').waitFor();await p.reload();await p.locator('#map-region-return a').waitFor();
-     assert.equal(await p.locator('#map-groups .map-branch:visible').count(),1);
-     await p.locator('#map-query').fill('Discern');assert.equal(await chart.isVisible(),false);
+     assert.equal(await list.locator('.map-branch:visible').count(),1);
+     const search=p.locator('#map-query');
+     await search.fill('Discern');assert.equal(await chart.isVisible(),false);
      assert.equal(await p.locator('#map-resource-groups .map-node:visible').count(),1);
-     await p.locator('#map-query').fill('');assert(await chart.isVisible());
-     assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
-     await p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true}).click();
+     await search.fill('');await chart.waitFor();
+     assert.equal(await list.isVisible(),false);
+     await chart.locator('[data-region="life"]').click();
+     const yearbook=p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true});
+     await yearbook.focus();await p.keyboard.press('Enter');
      const preview=p.getByRole('dialog',{name:'Life Map × Yearbook Studio'});
      assert.equal(await preview.isVisible(),true);
      assert.equal(new URL(p.url()).pathname,'/index.html');
