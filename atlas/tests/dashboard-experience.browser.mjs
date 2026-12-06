@@ -7,7 +7,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url))),out=process.env.ATLAS_SCREENSHOTS||'/tmp/atlas-experience';mkdirSync(out,{recursive:true});
-const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.png':'image/png','.webmanifest':'application/manifest+json'};
+const types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json'};
 const server=createServer((req,res)=>{try{const f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep))throw Error();res.setHeader('Content-Type',types[path.extname(f)]||'text/plain');res.end(readFileSync(f));}catch{res.writeHead(404);res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),reports=[];
 const expectedHubCards=[...readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<a class="hub-card" href="([^"]+)"/g)].map(m=>m[1]);
@@ -22,11 +22,30 @@ try{
    writeFileSync(path.join(out,'audit.json'),JSON.stringify(reports,null,2));await p.screenshot({timeout:15000,path:path.join(out,file+'-'+theme+'-'+width+'.png'),fullPage:file==='index'});
    if(file==='index'){
      assert.equal(await p.locator('#map-heading').evaluate(e=>getComputedStyle(e).color),'rgb(239, 250, 255)');
-     assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(108, 225, 231)');
+     assert.equal(await p.locator('[data-branch="life"] .map-branch-title>span').evaluate(e=>getComputedStyle(e).color),'rgb(149, 244, 187)');
      const active=p.locator('#map-groups .map-node'),resources=p.locator('#map-resource-groups .map-node');
      assert.equal(await active.count(),expectedHubCards.length);
      assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
      assert((await resources.count())>0);
+     const chart=p.getByRole('navigation',{name:'Atlas regions'});
+     assert.equal(await chart.locator('a').count(),5);
+     for(const port of await chart.locator('a').all()){
+       const group=await port.getAttribute('href');
+       await port.click();
+       assert.equal(await p.locator('#map-groups .map-branch:visible').count(),1);
+       assert(await p.locator(group).isVisible());
+       assert.match(await port.getAttribute('aria-label'),new RegExp((await p.locator(group+' .map-node').count())+' tools$'));
+       await p.locator('#map-region-return a').click();
+       assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
+     }
+     await chart.locator('[data-region="work"]').click();
+     await p.goBack();await p.waitForFunction(()=>document.querySelectorAll('#map-groups .map-branch:not([hidden])').length===5);
+     await p.goForward();await p.locator('#map-region-return a').waitFor();await p.reload();await p.locator('#map-region-return a').waitFor();
+     assert.equal(await p.locator('#map-groups .map-branch:visible').count(),1);
+     await p.locator('#map-query').fill('Discern');assert.equal(await chart.isVisible(),false);
+     assert.equal(await p.locator('#map-resource-groups .map-node:visible').count(),1);
+     await p.locator('#map-query').fill('');assert(await chart.isVisible());
+     assert.equal(await p.locator('#map-groups .map-node:visible').count(),expectedHubCards.length);
      await p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true}).click();
      const preview=p.getByRole('dialog',{name:'Life Map × Yearbook Studio'});
      assert.equal(await preview.isVisible(),true);

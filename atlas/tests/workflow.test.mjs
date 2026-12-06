@@ -115,6 +115,11 @@ test('Atlas is a reference directory with no operational data readers', async ()
   assert.equal(response.status,200);const html=await response.text();
   assert.match(html,/Your dashboards/);assert.doesNotMatch(html,/app\.js|atlas-daily|readProspect|data-add-priority/);
   const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(x=>x[1]);assert.deepEqual(scripts.map(src=>src.split('?')[0]),['/shared/atlas-streak.js','/shared/atlas-experience.js','/shared/atlas-theme.js','/shared/hud-core.js','/shared/hub-globe.js','/shared/hub-briefing.js','/shared/accountability-core.js','/shared/hub-hud.js','/shared/hub-live.js','/shared/hub-map.js','/shared/atlas-hub.js']);
+  const relief=await worker.fetch(new Request('https://atlas.test/shared/atlas-regions.webp',{headers:{'oai-authenticated-user-id':'test-owner'}}),{DB:db});
+  assert.equal(relief.headers.get('Content-Type'),'image/webp');
+  const encoded=new Uint8Array(await relief.arrayBuffer());
+  assert.equal(new TextDecoder().decode(encoded.subarray(0,4)),'RIFF');
+  assert.equal(new TextDecoder().decode(encoded.subarray(8,12)),'WEBP');
   const original='https://qchamby204.github.io/my-dashboards/the-herald.html';
   assert.match(html,/<a class="hub-card" href="https:\/\/qchamby204\.github\.io\/my-dashboards\/the-herald\.html">/);
   assert.doesNotMatch(html,/\/apps\/herald/);
