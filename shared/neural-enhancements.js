@@ -3,7 +3,7 @@
   'use strict';
   const root=document.documentElement,source=document.currentScript?.src;
   if(root.dataset.atlasApp!=='neural-map')return;
-  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('neural-enhancements.css?v=8172d9740c82',source).href;document.head.appendChild(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('neural-enhancements.css?v=539aebaf1a3f',source).href;document.head.appendChild(css);
   function ready(){
     if(window.NeuralNavigation||typeof CATS==='undefined')return;
     const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -11,15 +11,32 @@
     const toolNodes=[...gNodes.querySelectorAll('.node.tool')],allNodes=[...gNodes.querySelectorAll('.node')];
     const tools=toolNodes.map(n=>n._tool),nodesById=new Map(toolNodes.map(n=>[n._tool.id,n]));
     const routes={}; // Current dashboard routes are generated from Atlas, alongside the map.
-    const resourceLabel=tool=>tool.hubLink?'Atlas shortcut':tool.privateSite?'Private site · access required':tool.resourceType==='external'&&tool.review?.status==='destination-found'?'Drive destination found':({dashboard:'Atlas dashboard',external:'External link · not verified',saved:'Saved file or prototype',device:'Local file · Mac only',unresolved:'Needs a link'}[tool.resourceType]||'External resource');
+    const personalLinks=new Map();
+    function validPersonalUrl(value){
+      try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}
+    }
+    for(const tool of tools.filter(t=>t.needsOriginal)){
+      try{const url=validPersonalUrl(localStorage.getItem('neural:original:'+tool.id));if(url)personalLinks.set(tool.id,url);}catch{/* Storage can be unavailable. */}
+    }
+    function resourceLabel(tool){
+      if(personalLinks.has(tool.id))return 'Your saved original';
+      if(tool.hubLink)return 'Atlas shortcut';
+      if(tool.privateSite)return 'Private site · sign in to open';
+      if(tool.review?.status==='destination-found')return 'Drive destination found';
+      if(tool.review?.status==='partial-source')return 'Companion file available · original to locate';
+      if(tool.review?.status==='current-dashboard')return 'Current dashboard and development files';
+      if(tool.needsOriginal&&tool.resourceType==='external')return 'Source conversation · original to locate';
+      return {dashboard:'Atlas dashboard',external:'External resource',saved:'Saved file or prototype',device:'Recorded Mac location',unresolved:'Original file to locate'}[tool.resourceType]||'External resource';
+    }
     const normal=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    const matchesAvailability=(tool,filter)=>!filter||(filter==='resources'?tool.resourceType!=='dashboard':filter==='needs-link'?['device','unresolved','saved'].includes(tool.resourceType):tool.resourceType===filter);
+    const matchesAvailability=(tool,filter)=>!filter||(filter==='resources'?tool.resourceType!=='dashboard':filter==='needs-link'?tool.needsOriginal&&!personalLinks.has(tool.id):tool.resourceType===filter);
     function findTools(query='',category='',availability=''){
       const words=normal(query).trim().split(/\s+/).filter(Boolean);
-      return tools.filter(t=>(!category||t.cat.key===category)&&matchesAvailability(t,availability)&&words.every(word=>normal([t.label,t.full,t.file,t.note,t.cat.title,t.sub,...(t.aliases||[])].join(' ')).includes(word)));
+      return tools.filter(t=>(!category||t.cat.key===category)&&matchesAvailability(t,availability)&&words.every(word=>normal([t.label,t.full,t.file,t.note,t.macPath,t.sourceProject,t.cat.title,t.sub,...(t.aliases||[])].join(' ')).includes(word)));
     }
     function destinations(tool){
       const doors=[...(tool.doors||[])];
+      if(personalLinks.has(tool.id))doors.unshift({k:'personal',label:'Open your original',url:personalLinks.get(tool.id)});
       if(routes[tool.full]&&!doors.some(d=>d.k==='live'))doors.unshift({k:'live',label:'Open dashboard',url:new URL(routes[tool.full],location.href).href});
       return doors.map(d=>{let url;try{url=new URL(d.url,location.href);}catch{return null;}return {...d,url:url.href,web:['https:','http:'].includes(url.protocol),local:url.protocol==='file:'};}).filter(Boolean);
     }
@@ -44,7 +61,7 @@
     const option=make('option','All areas');option.value='';branch.appendChild(option);
     CATS.forEach(cat=>{const o=make('option',cat.title);o.value=cat.key;branch.appendChild(o);});branchLabel.appendChild(branch);
     const availabilityLabel=make('label','Resource type'),availability=make('select');availability.id='neural-availability';
-    for(const [value,label] of [['','All tools'],['dashboard','Atlas dashboards'],['resources','External resources'],['saved','Saved files & prototypes'],['needs-link','Needs a web link']]){const o=make('option',label);o.value=value;availability.append(o);}availabilityLabel.append(availability);
+    for(const [value,label] of [['','All tools'],['dashboard','Atlas dashboards'],['resources','External resources'],['saved','Saved files & prototypes'],['needs-link','Originals to locate']]){const o=make('option',label);o.value=value;availability.append(o);}availabilityLabel.append(availability);
     const favOnly=make('input');favOnly.type='checkbox';const favLabel=make('label','Favourites only');favLabel.append(favOnly);filters.append(favLabel);favOnly.addEventListener('change',renderList);
     const clear=button('Clear filters',()=>{search.value='';branch.value='';availability.value='';favOnly.checked=false;renderList();search.focus();});filters.append(searchLabel,branchLabel,availabilityLabel,clear);
     const count=make('p',null,'neural-count');count.setAttribute('role','status');count.setAttribute('aria-live','polite');
@@ -55,15 +72,45 @@
     opening.innerHTML='<div class="neural-opening-rail">Resource atlas · Tools & ideas</div><div class="neural-opening-face"><h1 id="neural-opening-title">Tools &amp; ideas</h1><svg class="neural-title-art" viewBox="0 0 360 280" aria-hidden="true" focusable="false"><circle cx="180" cy="140" r="122" fill="#ffffff0c"/><g fill="none" stroke="#d3b789" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M98 87 L180 140 L274 96 M180 140 L239 219 M180 140 L80 212"/><rect x="44" y="45" width="98" height="77" rx="12" fill="#f1e4c9"/><path d="M63 65 H119 M63 80 H108 M63 95 H99" stroke="#846a94"/><rect x="234" y="62" width="84" height="72" rx="12" fill="#a8bdaf"/><path d="M255 103 L270 88 L286 101 L299 82" stroke="#4d645c"/><rect x="194" y="191" width="100" height="58" rx="12" fill="#c5b1cd"/><path d="M213 210 H274 M213 227 H256" stroke="#675372"/><circle cx="79" cy="212" r="17" fill="#d3b789"/><path d="M71 212 L77 218 L88 205" stroke="#675372"/></g><circle cx="180" cy="140" r="55" fill="#302b49" stroke="#d3b789" stroke-width="2"/><defs><clipPath id="neural-brain-crop"><circle cx="180" cy="140" r="48"/></clipPath></defs><image clip-path="url(#neural-brain-crop)" href="shared/icons/neural-map-apple.png?v=0f7a198e789f" x="132" y="92" width="96" height="96"/><circle cx="183" cy="37" r="5" fill="#a8bdaf"/><circle cx="321" cy="172" r="4" fill="#d3b789"/></svg><p>Find a useful tool. Follow an idea. Keep your favourites close.</p></div>';
     const openingFooter=make('div',null,'neural-opening-footer');openingFooter.append(button('Browse resources',()=>{list.scrollTo({top:list.scrollTop+filters.getBoundingClientRect().top-list.getBoundingClientRect().top-16,behavior:'instant'});search.focus({preventScroll:true});}));opening.append(openingFooter);
     list.append(opening,filters,count,about,cards);document.body.appendChild(list);
+    function connectOriginal(tool){
+      const details=make('details',null,'neural-note'),saved=personalLinks.get(tool.id);
+      details.append(make('summary',saved?'Edit your original link':'Add the original link'));
+      const form=make('form',null,'neural-connect'),label=make('label','Web address'),field=make('input');
+      field.type='url';field.required=true;field.placeholder='https://';field.value=saved||'';label.append(field);
+      const submit=make('button','Save link'),status=make('p');submit.type='submit';status.setAttribute('role','status');
+      form.append(label,make('small','Stored only in this browser.'),submit,status);details.append(form);
+      function storeLink(url){
+        const key='neural:original:'+tool.id;
+        try{
+          if(url)localStorage.setItem(key,url);else localStorage.removeItem(key);
+          if(localStorage.getItem(key)!==url)throw Error();
+        }catch{status.textContent='Could not save this link. Check browser storage and retry.';return;}
+        if(url)personalLinks.set(tool.id,url);else personalLinks.delete(tool.id);
+        const inPopup=!pop.hidden&&pop.classList.contains('show');renderList();
+        if(inPopup)openPop(nodesById.get(tool.id));
+        const host=inPopup?pop:[...cards.children].find(card=>card.dataset.toolId===tool.id);
+        const focus=host?.querySelector(url?'.neural-links a':'.neural-connect input');
+        if(focus){if(!url)focus.closest('details').open=true;focus.focus({preventScroll:true});}else search.focus();
+        count.textContent+=' · '+(url?'Original link saved.':'Original link removed.');
+      }
+      form.addEventListener('submit',e=>{e.preventDefault();const url=validPersonalUrl(field.value.trim());
+        if(!url){status.textContent='Enter a full HTTPS address without embedded credentials.';field.focus();return;}storeLink(url);});
+      if(saved)form.append(button('Remove saved link',()=>storeLink(null)));
+      return details;
+    }
     function linksFor(tool){
       const wrap=make('div',null,'neural-links');
       destinations(tool).forEach(d=>{
-        if(d.web){const a=make('a',d.label||(d.k==='live'?'Open dashboard':d.k==='chat'?'Open chat':d.k==='drive'?'Open Drive':'Open resource'));a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';wrap.appendChild(a);const kind=make('small',d.k==='chat'?'Chat':d.k==='drive'?'Document':d.k==='live'?'Dashboard':d.k==='collection'?'Private collection':d.k==='site'?'Website':'Web resource');wrap.append(kind);const review=make('select');review.setAttribute('aria-label','Link status: '+(d.label||tool.full));for(const [value,label]of [['','Not checked'],['working','I checked: working'],['broken','Needs repair']]){const o=make('option',label);o.value=value;review.append(o);}review.value=linkReview[d.url]?.status||'';review.onchange=()=>{const next={...linkReview,[d.url]:{status:review.value,checkedAt:new Date().toISOString()}};if(savePreference(HEALTHKEY,next))linkReview=next;else review.value=linkReview[d.url]?.status||'';};wrap.append(review);}
+        if(d.web){const a=make('a',d.label||(d.k==='live'?'Open dashboard':d.k==='chat'?'Open chat':d.k==='drive'?'Open Drive':'Open resource'));a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';wrap.appendChild(a);const kind=make('small',({chat:'Source conversation',drive:'Drive',live:'Dashboard',collection:'Private collection',site:'Website',asset:'Private file · sign in to open',companion:'Companion file',related:'Related resource',personal:'This browser'})[d.k]||'Web resource');wrap.append(kind);const review=make('select');review.setAttribute('aria-label','Link status: '+(d.label||tool.full));for(const [value,label]of [['','Not checked'],['working','I checked: working'],['broken','Needs repair']]){const o=make('option',label);o.value=value;review.append(o);}review.value=linkReview[d.url]?.status||'';review.onchange=()=>{const next={...linkReview,[d.url]:{status:review.value,checkedAt:new Date().toISOString()}};if(savePreference(HEALTHKEY,next))linkReview=next;else review.value=linkReview[d.url]?.status||'';};wrap.append(review);}
         else if(d.local){const note=make('p','Stored on your computer. This file cannot open from the web dashboard.','neural-local');const path=make('code');try{path.textContent=decodeURI(new URL(d.url).pathname);}catch{path.textContent=d.url;}note.appendChild(path);wrap.appendChild(note);}
       });
       if(tool.resourceType==='saved')wrap.appendChild(make('p',(tool.savedFiles || []).join(' · '),'neural-note'));
-      if(tool.resourceType==='unresolved')wrap.appendChild(make('p','The original resource is retained, but its current file or web destination needs locating.','neural-note'));
-      else if(tool.note&&tool.resourceType!=='dashboard'&&!routes[tool.full]){const history=make('details',null,'neural-note');history.append(make('summary','Original location note'),make('p',tool.note));wrap.append(history);}
+      if(tool.macPath){
+        const note=make('p','On your Mac, open Finder, choose Go to Folder (⇧⌘G), and paste this path.','neural-local');note.append(make('code',tool.macPath));wrap.append(note);
+      }
+      if(tool.sourceProject)wrap.append(make('p','Claude Cowork project: '+tool.sourceProject,'neural-note'));
+      if(tool.note&&tool.resourceType!=='dashboard'&&!routes[tool.full]){const history=make('details',null,'neural-note');history.append(make('summary','Original location note'),make('p',tool.note));wrap.append(history);}
+      if(tool.needsOriginal)wrap.append(connectOriginal(tool));
       if(tool.review){const review=make('details',null,'neural-note');review.append(make('summary','Catalog review · '+tool.review.checkedOn),make('p',tool.review.note));wrap.append(review);}
       if(!wrap.children.length)wrap.appendChild(make('p','No web link is available for this resource yet.','neural-note'));
       return wrap;
@@ -213,6 +260,7 @@
     }
     css.addEventListener('load',()=>{measure();if(mode==='map')fit();});
     hint.textContent='Choose a tool or area · drag or pinch to explore';
+    if(new URL(location.href).searchParams.get('availability')==='needs-link'){availability.value='needs-link';mode='list';}
     renderList();setMode(mode);
     const linked = location.search && nodesById.get(new URL(location.href).searchParams.get('tool'));
     if(linked){setMode('list');openPop(linked);returnFocus=search;}

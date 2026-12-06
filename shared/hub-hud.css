@@ -571,3 +571,6 @@ html.atlas-neumo #atlas-map button.province-zoom {position:absolute;bottom:8px;r
 
 .province-pin text:not(.province-label) {pointer-events:none}
 @media(max-width:740px) {.province-plate.enlarged {aspect-ratio:1}}
+
+.map-record-link:not([hidden]) {display:block;width:fit-content;min-height:44px;padding:12px 0 0;color:inherit;text-underline-offset:3px}
+.map-record-link[hidden] {display:none}

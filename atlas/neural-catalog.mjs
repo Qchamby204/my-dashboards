@@ -20,6 +20,9 @@ export function hubApps(html) {
   return hubEntries(html).filter(entry => entry.path);
 }
 const priorRoutes = {'Prospecting Command Center': 'prospecting-command-center.html', 'Operations Cadence': 'operations-cadence.html'};
+// Only a confirmed working destination can become a resource's main launch action.
+export const primaryDoor = tool => tool.doors?.find(door =>
+  ['asset', 'live', 'site', 'drive', 'view'].includes(door.k) && /^https?:\/\//.test(door.url));
 export function buildCatalog(resources, apps, links = []) {
   const cats = structuredClone(resources), used = new Set();
   for (const cat of cats) for (const group of cat.groups || [cat]) for (const tool of group.tools) {
@@ -30,7 +33,11 @@ export function buildCatalog(resources, apps, links = []) {
       tool.path = app.path; tool.resourceType = 'dashboard'; tool.note = '';
       tool.doors = [{k: 'live', label: 'Open dashboard', url: app.url}, ...(tool.doors || []).filter(d => d.k !== 'live')];
     } else {
-      tool.resourceType = tool.savedFiles?.length ? 'saved' : (tool.doors || []).some(d => /^https?:/.test(d.url)) ? 'external' : (tool.doors || []).some(d => /^file:/.test(d.url)) ? 'device' : 'unresolved';
+      const original = primaryDoor(tool);
+      const local = tool.macPath || tool.doors.some(door => door.k === 'file');
+      const chat = tool.doors.some(door => door.k === 'chat');
+      tool.needsOriginal = !original;
+      tool.resourceType = tool.savedFiles?.length ? 'saved' : original ? 'external' : local ? 'device' : chat ? 'external' : 'unresolved';
     }
   }
   for (const app of apps.filter(a => !used.has(a.path))) {

@@ -18,14 +18,15 @@
   const source = [...directory.querySelectorAll('section[data-area]')];
   const referenceIndex = JSON.parse(byId('atlas-reference-index').textContent);
   const neural = directory.querySelector('a[href*="/neural-map.html"]').href;
-  const resourceKinds = {saved:'Saved file or prototype', device:'Local file', external:'External resource', unresolved:'Location needs review'};
+  const resourceKinds = {saved:'Saved file or prototype', device:'Mac file location', external:'Source or external resource', unresolved:'Original file to locate'};
   const panel = el('dialog', 'map-detail');
   panel.setAttribute('aria-labelledby','map-detail-name');
   const close = el('button','map-close','Close'); close.type = 'button';
   const area = el('p','map-detail-area'), title = el('h2'), about = el('p','map-detail-about');
   title.id = 'map-detail-name';
   const status = el('p','map-detail-status'), launch = el('a','desk-primary');
-  panel.append(close, area, title, about, status, launch); document.body.append(panel);
+  const record = el('a','map-record-link','View resource record');
+  panel.append(close, area, title, about, status, launch, record); document.body.append(panel);
   const closePanel = () => panel.close();
   close.addEventListener('click', closePanel);
   panel.addEventListener('click', event => {
@@ -44,9 +45,13 @@
     about.textContent = item.about;
     const live = item.app && window.AtlasHubLive?.status(item.href)?.text;
     status.textContent = live || ''; status.hidden = !live;
-    launch.href = item.href;
-    launch.dataset.atlasAppLink = item.app || 'neural-map';
-    launch.textContent = item.app ? 'Open ' + item.name : 'View resource record';
+    launch.href = item.launch?.url || item.href;
+    record.hidden = !item.launch;
+    if (item.launch) record.href = item.href;
+    else record.removeAttribute('href');
+    if (item.app || !item.launch) launch.dataset.atlasAppLink = item.app || 'neural-map';
+    else delete launch.dataset.atlasAppLink;
+    launch.textContent = item.launch?.label || (item.app ? 'Open ' + item.name : 'View resource record');
     if (!panel.open) {
       if (trigger) trigger.focus({preventScroll:true});
       panel.showModal(); close.focus({preventScroll:true});
@@ -308,7 +313,7 @@
   for (const ref of referenceIndex) {
     if (!shelves.has(ref.group)) shelves.set(ref.group, group(byId('map-resource-groups'),ref.group,'reference'));
     const url = new URL(neural); url.searchParams.set('tool',ref.id);
-    add(shelves.get(ref.group), {name:ref.name, group:ref.group, href:url.href, about:resourceKinds[ref.type] || 'Catalogue record'});
+    add(shelves.get(ref.group), {name:ref.name, group:ref.group, href:url.href, launch:ref.launch, about:resourceKinds[ref.type] || 'Catalogue record'});
   }
   const controls=map.querySelector('.map-controls'), groupList=byId('map-groups'), references=byId('map-resources');
   let searching=false, referenceWasOpen=false;

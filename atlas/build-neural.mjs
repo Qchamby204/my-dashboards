@@ -1,6 +1,6 @@
 import {readFile, writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {buildCatalog, hubEntries} from './neural-catalog.mjs';
+import {buildCatalog, hubEntries, primaryDoor} from './neural-catalog.mjs';
 const root = new URL('../', import.meta.url);
 const resources = JSON.parse(await readFile(new URL('atlas/neural-resources.json', root), 'utf8'));
 const hubPath = new URL('index.html', root), hub = await readFile(hubPath, 'utf8');
@@ -9,12 +9,16 @@ const apps = entries.filter(entry => entry.path);
 if (!apps.length || apps.some(a => !a.title || !a.path)) throw Error('Invalid Atlas dashboard inventory');
 for (const app of apps) await readFile(new URL(app.path, root));
 const cats = buildCatalog(resources, apps, entries.filter(entry => !entry.path));
-// The home map lists resource names. Neural Map owns their destinations and access details.
+// Derive map shortcuts and detail records from the same catalogue.
 const doorKey = url => url.replace(/\/$/, '');
 const live = new Set(entries.map(entry => doorKey(entry.url)));
 const references = cats.flatMap(cat => (cat.groups || [cat]).flatMap(group => group.tools
   .filter(tool => !(tool.doors || []).some(door => door.k !== 'collection' && live.has(doorKey(door.url))))
-  .map(tool => ({id: tool.id, name: tool.full || tool.label, group: group.title, type: tool.resourceType}))));
+  .map(tool => {
+    const door = primaryDoor(tool);
+    return {id: tool.id, name: tool.full || tool.label, group: group.title, type: tool.resourceType,
+      ...(door ? {launch: {label: door.label || 'Open resource', url: door.url}} : {})};
+  })));
 const indexTag = /(<script type="application\/json" id="atlas-reference-index">)[\s\S]*?(<\/script>)/;
 if (!indexTag.test(hub)) throw Error('Atlas reference index is missing');
 await writeFile(hubPath, hub.replace(indexTag, (_, open, close) =>

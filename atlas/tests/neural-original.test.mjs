@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../../neural-map.html',import.meta.url),'utf8')
 const original=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
 const extension=readFileSync(new URL('../../shared/neural-enhancements.js',import.meta.url),'utf8');
 
-function boot({width=390,reduced=false}={}){
+function boot({width=390,reduced=false,storage}={}){
   let now=1000,nextFrame=0;const frames=new Map(),ids=new Map();
   class Events{
     constructor(){this.events=new Map();}
@@ -60,7 +60,7 @@ function boot({width=390,reduced=false}={}){
   add('div',null,'hint');add('div',null,'legend');add('div','pop','pop');
   const context=vm.createContext({document,window,URL,location:{href:'https://example.test/my-dashboards/neural-map.html'},performance:{now:()=>now},console,getComputedStyle:()=>({paddingLeft:'16px',paddingRight:'16px'}),
     requestAnimationFrame:fn=>{const id=++nextFrame;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),
-    localStorage:{getItem(){throw Error('Neural Map must not read user records');},setItem(){throw Error('Neural Map must not write user records');}}});
+    localStorage:storage||{getItem(){throw Error('Neural Map must not read user records');},setItem(){throw Error('Neural Map must not write user records');}}});
   vm.runInContext(original+'\n'+extension,context);const run=code=>vm.runInContext(code,context);
   const node=id=>ids.get(id),api=window.NeuralNavigation;
   const frame=(ms=16)=>{now+=ms;const pending=[...frames];pending.forEach(([id,fn])=>{if(frames.delete(id))fn(now);});};
@@ -106,7 +106,9 @@ test('resource filters distinguish hosted apps from external and device-only res
   const h=boot();
   assert(h.api.findTools('Courier','','dashboard').length===1);
   assert.equal(h.api.findTools('Courier','','resources').length,0);
-  assert(h.api.findTools('','','needs-link').every(t=>['device','unresolved','saved'].includes(t.resourceType)));
+  assert(h.api.findTools('','','needs-link').every(t=>t.needsOriginal));
+  assert(!h.api.findTools('Discern','','needs-link').length);
+  assert(h.api.findTools('YouTube Studio','','needs-link').length);
   h.node('neural-availability').value='dashboard';h.node('neural-availability').emit('change');
   assert.equal(h.document.querySelectorAll('.neural-card').length,h.api.findTools('','','dashboard').length);
   assert(h.document.querySelectorAll('.neural-resource-state').every(n=>n.textContent==='Atlas dashboard'));
@@ -169,7 +171,7 @@ test('catalog review identifies found Drive destinations without claiming chats 
   assert(forecast.doors.some(d=>d.k==='chat'));
   assert.match(forecast.review.note,/not its formulas/);
   assert.equal(h.api.findTools('Governance Grants')[0].full,'BFC Compensation Plans');
-  assert(resources.filter(t=>t.review?.status==='destination-found').every(t=>t.review.checkedOn==='2026-10-06'));
+  assert(resources.filter(t=>t.review?.status==='destination-found').every(t=>t.review.checkedOn==='2026-12-06'));
   assert(h.document.querySelectorAll('.neural-resource-state').filter(n=>n.textContent==='Drive destination found').length===4);
 });
 
@@ -182,10 +184,30 @@ test('wider inventory includes private sites and saved tools without treating pr
  assert.equal(h.api.findTools('Clearbill')[0].privateSite,true);
  assert.equal(h.api.findTools('Outcomes Lab')[0].privateSite,true);
  assert.equal(h.api.findTools('Discern')[0].resourceType,'saved');
- assert.equal(h.api.findTools('Book Economics')[0].doors.length,0);
+ assert(h.api.findTools('Book Economics')[0].doors.some(d=>d.k==='asset'&&d.url.endsWith('/open/advisor-book-economics')));
  const expected=hubApps(readFileSync(new URL('../../index.html',import.meta.url),'utf8')).map(app=>app.path).sort();
  const actual=Array.from(h.api.findTools('','','dashboard'),tool=>tool.path).sort();
  assert.deepEqual(actual,expected,'Neural Map must include every active Atlas dashboard exactly once');
  assert(actual.includes('communication-trainer.html'));
  assert(!actual.includes('crucible.html'),'Crucible is part of Communicator, not a separate dashboard');
+});
+
+test('a personal original survives reload and is only removed for the selected record',()=>{
+  const values=new Map(),storage={
+    getItem:key=>values.get(key)??null,
+    setItem:(key,value)=>values.set(key,value),
+    removeItem:key=>values.delete(key)
+  };
+  function record(h){return h.document.querySelectorAll('.neural-card').find(card=>card.dataset.toolId==='t-bfc-2');}
+  function submit(h,url){const form=record(h).querySelector('form');form.querySelector('input').value=url;form.emit('submit');}
+  const h=boot({storage}),tool=h.api.findTools('Business Resilience Scorecard')[0];
+  assert(h.api.findTools('Business Resilience Scorecard','','needs-link').length);
+  submit(h,'javascript:alert(1)');assert.equal(values.size,0);
+  submit(h,'https://name:secret@example.com/original');assert.equal(values.size,0);
+  submit(h,'https://example.com/original');
+  assert.equal(h.api.destinations(tool)[0].url,'https://example.com/original');
+  assert.equal(h.api.findTools('Business Resilience Scorecard','','needs-link').length,0);
+  const next=boot({storage});assert.match(record(next).textContent,/Your saved original/);
+  record(next).querySelectorAll('button').find(b=>b.textContent==='Remove saved link').click();
+  assert.equal(values.size,0);assert(next.api.findTools('Business Resilience Scorecard','','needs-link').length);
 });
