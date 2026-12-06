@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gp//RSbzf7aaTh5N+FCI6Y9uRu5KQ74jCkM/3r4KWiY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fS+onbLkjKqJpK5TSJfLJ2cI018GzA+ocfpagrQCB+Q='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#efeae3">
@@ -2838,7 +2838,7 @@ const Vault=(() => {
     applyAppearance();
   });
   function dashboardHeader(unlocked=false) {
-    const atlas=hosted?`<a class="atlas-icon-button" aria-label="The Atlas" title="The Atlas" href="./index.html">${icon(tabIcons.Home)}</a>`:'';
+    const atlas=`<a class="atlas-icon-button" aria-label="Back to Atlas" title="Back to Atlas" href="https://qchamby204.github.io/my-dashboards/">${icon(tabIcons.Home)}</a>`;
     const tool=(label,act,id,shape,current=false)=>`<button class="atlas-icon-button" type="button" data-act="${act}" data-id="${id}"
       aria-label="${label}" title="${label}"${current?' aria-current="page"':''}>${icon(tabIcons[shape])}</button>`;
     const preferences=`<label class="atlas-appearance atlas-icon-button">${icon(tabIcons.Appearance)}

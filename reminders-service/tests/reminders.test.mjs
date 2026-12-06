@@ -27,7 +27,7 @@ test('validates recurrence and rejects impossible dates, unknown apps and duplic
 test('Winnipeg due time observes daylight saving and bounded catchup',()=>{
  assert.equal(dueOccurrences(defaults(),morning).length,1);
  assert.equal(dueOccurrences(defaults(),morning+11*60000).length,0);
- assert.equal(dueOccurrences(defaults(),Date.parse('2026-12-01T14:00:00Z')).length,1);
+ assert.equal(dueOccurrences(defaults(),Date.parse('2024-12-01T14:00:00Z')).length,1);
  assert.equal(dueOccurrences(defaults(),morning,morning+1).length,0);
 });
 test('quiet hours, pause, one-time dates and weekdays',()=>{
@@ -37,11 +37,12 @@ test('quiet hours, pause, one-time dates and weekdays',()=>{
  p.reminders[0].date='2026-10-13';assert.equal(dueOccurrences(p,morning).length,1);
  p.quietStart='08:00';p.quietEnd='09:00';assert.equal(dueOccurrences(p,morning).length,0);
 });
+// Use past transitions whose Winnipeg offsets are stable across time-zone database versions.
 test('DST fall-back duplicate hours share one occurrence key; spring gap is skipped',()=>{
  const p=defaults();p.quietStart=p.quietEnd='00:00';p.reminders[0].time='01:30';
- const first=dueOccurrences(p,Date.parse('2026-11-01T06:30:00Z'))[0];
- const second=dueOccurrences(p,Date.parse('2026-11-01T07:30:00Z'))[0];assert.equal(first.key,second.key);
- p.reminders[0].time='02:30';assert.equal(dueOccurrences(p,Date.parse('2026-03-08T08:30:00Z')).length,0);
+ const first=dueOccurrences(p,Date.parse('2024-11-03T06:30:00Z'))[0];
+ const second=dueOccurrences(p,Date.parse('2024-11-03T07:30:00Z'))[0];assert.equal(first.key,second.key);
+ p.reminders[0].time='02:30';assert.equal(dueOccurrences(p,Date.parse('2024-03-10T08:30:00Z')).length,0);
 });
 test('endpoint validation blocks localhost, attacker suffixes and malformed keys',()=>{
  assert.equal(subscription(sub).endpoint,sub.endpoint);

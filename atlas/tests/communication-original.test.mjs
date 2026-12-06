@@ -79,14 +79,18 @@ test('opening Practice with no eligible topics provides a way to choose topics',
  assert.equal(h.run('curDrill'),null);
 });
 
-test('weekly prompt, featured pack and topic feeds agree on all ten keys',()=>{
+test('weekly prompt covers every practice feed and still imports the original ten-category edition',()=>{
   const h=boot();
   const pack=JSON.parse(h.run('JSON.stringify(FEATURED_WEEK.topics)'));
   const keys=Object.keys(pack);
   assert.equal(keys.length,10);
-  assert.equal(h.run('REFRESH_KEYS.join(",")'),keys.join(','));
+  assert.equal(h.run('REFRESH_KEYS.length'),20);
+  assert.equal(h.run('REFRESH_KEYS.every(k=>Object.hasOwn(DEFAULT_TOPICS,k))'),true);
   const prompt=h.run('refreshPromptText()');
   assert.match(prompt,/Winnipeg, Manitoba/);
+  const example=JSON.parse(prompt.slice(prompt.indexOf('\n{')+1));
+  assert.equal(Object.keys(example).length,20);
+  for(const key of Object.keys(example)) assert.ok(prompt.includes(key+': '));
   for(const [key,questions] of Object.entries(pack)){
     assert.ok(prompt.includes(key+':'));
     assert.equal(questions.length,5);
@@ -279,3 +283,27 @@ test('Library source stays attached to draft and saved practice without changing
   assert.throws(()=>app.run("window.CommunicationImprovements.validateBackup({reps:[{date:new Date().toISOString(),topic:'Idea',skill:'clarity',drill:'Drill',score:60,librarySource:{kind:'book',id:'x',title:'title',text:''}}]})"));
 });
 
+
+test('weekly replacement preserves hand-written questions and unrelated categories after reload',()=>{
+  const h=boot({records:{mc_customTopics:JSON.stringify([{cat:'leadership',text:'My coaching question?'}])}});
+  h.node('pasteBox').value=JSON.stringify({leadership:['Last week?','My coaching question?'],sports:['Opening game?']});
+  assert.equal(h.run('applyTopicPaste()'),true);
+  const again=boot({records:Object.fromEntries(h.storage)});
+  again.node('pasteBox').value=JSON.stringify({topics:{'Leadership and work':{questions:[{question:'What changed this week?'}]}}});
+  assert.equal(again.run('applyTopicPaste()'),true);
+  const bank=JSON.parse(again.storage.get('mc_topicBank')).categories;
+  assert.ok(bank.leadership.includes('My coaching question?'));
+  assert.ok(!bank.leadership.includes('Last week?'));assert.equal(bank.leadership[0],'What changed this week?');
+  assert.equal(bank.sports[0],'Opening game?');
+});
+test('resetting a speaking season preserves practice, counts new work, restores the old season and survives reload',()=>{
+  const h=boot({records:{mc_reps:JSON.stringify([{date:'2026-09-08T10:00:00Z',skill:'clarity',topic:'Saved',drill:'Explain',score:90}]),mc_lessonsDone:'{"a":true}'}});
+  assert.equal(h.run('xp()'),25);
+  h.api.changeSeason(false);assert.equal(h.storage.get('mc_season'),undefined);
+  h.run('importConfirm()');assert.equal(h.run('xp()'),0);assert.equal(h.run('S.reps.length'),1);
+  const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('xp()'),0);
+  again.advance(60000);
+  again.run("S.reps.push({...S.reps[0],date:new Date().toISOString()});S.lessonsDone.b=true;save()");
+  assert.equal(again.run('xp()'),25);assert.equal(again.run('Store.dump().season.version'),1);
+  again.api.changeSeason(true);again.run('importConfirm()');assert.equal(again.run('xp()'),50);
+});

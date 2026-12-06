@@ -6,7 +6,7 @@
   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('forge-enhancements.css?v=c48bae802fe7',source).href;document.head.append(css);
   function ready(){
     if(window.ForgeSession||typeof state==='undefined')return;
-    const RESTKEY='forge:rest:v1',JOURNALKEY='forge:pending-log:v1',keys={sessions:KEY,draft:DRAFTKEY,live:LIVEKEY,swaps:SWAPKEY,order:ORDERKEY,progressionSettings:PROGRESSIONKEY,rest:RESTKEY,pendingLog:JOURNALKEY,goals:'forge:goals:v1'};
+    const RESTKEY='forge:rest:v1',JOURNALKEY='forge:pending-log:v1',keys={sessions:KEY,draft:DRAFTKEY,live:LIVEKEY,swaps:SWAPKEY,order:ORDERKEY,progressionSettings:PROGRESSIONKEY,rest:RESTKEY,pendingLog:JOURNALKEY,goals:'forge:goals:v1',season:'forge:season:v1'};
     const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
     const button=(text,fn)=>{const b=make('button',text,'forge-button');b.type='button';b.addEventListener('click',fn);return b;};
     const clone=v=>JSON.parse(JSON.stringify(v)),plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -17,6 +17,7 @@
     function validateItem(o,draft=false){if(o.feedback!==undefined&&!ForgeProgression.feedbacks.includes(o.feedback)||o.prescription!==undefined&&(!plain(o.prescription)||typeof o.prescription.name!=='string'||!Number.isInteger(o.prescription.sets)||o.prescription.sets<1||o.prescription.sets>10||typeof o.prescription.reps!=='string'))throw Error('Invalid progression entry.');const value=v=>numeric(v)||draft&&typeof v==='string';if(!plain(o)||o.skipped!==undefined&&typeof o.skipped!=='boolean'||o.done!==undefined&&typeof o.done!=='boolean'||o.note!==undefined&&typeof o.note!=='string'||o.name!==undefined&&typeof o.name!=='string'||o.mode!==undefined&&typeof o.mode!=='string'||!value(o.min)||o.sets!==undefined&&(!Array.isArray(o.sets)||o.sets.some(s=>!plain(s)||!value(s.w)||!value(s.r))))throw Error('Invalid exercise entry.');}
     function validatePart(field,value){
       safeKeys(value);
+      if(field==='season'){if(!validSeason(value))throw Error('Invalid training season.');return value;}
       if(field==='goals'){if(!window.ForgeGoalModel)throw Error('Goal training could not load. Reload before restoring a backup.');return window.ForgeGoalModel.validate(value);}
       else if(field==='sessions'){if(!Array.isArray(value))throw Error('Expected a session list.');const ids=value.filter(s=>s?.id!==undefined).map(s=>s.id);if(ids.some(id=>typeof id!=='string'||!id)||new Set(ids).size!==ids.length)throw Error('Saved sessions must have distinct record IDs.');value.forEach(s=>{if(!plain(s)||!validDate(s.date)||typeof s.type!=='string'||!plain(s.items)||s.dur!==undefined&&!finite(s.dur))throw Error('Invalid saved session.');if(s.benchmark!==undefined&&(!plain(s.benchmark)||!['id','name','title','detail'].every(k=>typeof s.benchmark[k]==='string'&&s.benchmark[k].length<=500)))throw Error('Invalid workout benchmark.');
       if(s.score!==undefined&&!ForgeScore.valid(s.score))throw Error('Invalid workout score.');Object.values(s.items).forEach(o=>validateItem(o));});}
@@ -152,7 +153,61 @@
     lastSessionFor=id=>withOrderedSessions(()=>oldLastSessionFor(id));prFor=id=>withOrderedSessions(()=>oldPrFor(id));cardioBest=id=>withOrderedSessions(()=>oldCardioBest(id));
     draftBeatsPR=id=>{const prior=prFor(id);return !!prior&&setsTopE1RM(state.draft[id]?.sets||[])>prior.e+.01;};
     historyStrip=(it,accent)=>oldHistoryStrip(it,accent).replace('<div ','<div class="forge-history-strip" ').replace('NEW PR ON THE BOARD','Draft exceeds saved record');
-    stats=()=>withOrderedSessions(()=>{const result=oldStats(),season=state.sessions.filter(s=>s.date>=SEASON_START_ISO&&s.date<=localDay(SEASON_END)).length;return {...result,season,onPace:season>=result.expected-1};});
+    function validSeason(value){
+      if(value===null)return true;
+      const valid=m=>m&&typeof m.started==='string'&&Number.isFinite(Date.parse(m.started))&&/^\d{4}-\d{2}-\d{2}$/.test(m.day)&&Array.isArray(m.baseline)&&m.baseline.length<=20000&&m.baseline.every(x=>typeof x==='string');
+      return value?.version===1&&valid(value.current)&&(value.previous===null||valid(value.previous));
+    }
+    const seasonKey='forge:season:v1';
+    const originalStart=SEASON_START,originalEnd=SEASON_END,originalDay=SEASON_START_ISO;
+    try{state.season=JSON.parse(localStorage.getItem(seasonKey)||'null');}catch{state.season=null;}
+    if(window.storage?.get)store.get(seasonKey).then(raw=>{if(raw){try{const value=JSON.parse(raw);if(validSeason(value)){state.season=value;render();}}catch{}}});
+    const seasonRecord=()=>validSeason(state.season)?state.season?.current:null;
+    function setSeasonDates(){
+      const m=seasonRecord();
+      SEASON_START_ISO=m?.day||originalDay;
+      SEASON_START=m?new Date(m.day+'T00:00:00').getTime():originalStart;
+      SEASON_END=m?SEASON_START+(originalEnd-originalStart)+86399999:originalEnd;
+    }
+    const sessionKey=s=>String(s.id||[s.type,s.startedAt||'',s.date].join('|'));
+    function seasonSessions(){
+      const mark=seasonRecord(),end=localDay(SEASON_END),today=todayISO();
+      const baseline=new Map();
+      for(const key of mark?.baseline||[])baseline.set(key,(baseline.get(key)||0)+1);
+      return state.sessions.filter(s=>{
+        if(s.date<SEASON_START_ISO||s.date>end||s.date>today)return false;
+        const key=sessionKey(s),count=baseline.get(key)||0;
+        if(mark&&s.date===mark.day&&count){baseline.set(key,count-1);return false;}
+        return true;
+      });
+    }
+    function seasonPanel(data){
+      setSeasonDates();
+      const mark=seasonRecord();
+      const goals=Object.values(data?.plans||{}).flatMap(p=>Object.values(p.completed||{})).filter(date=>{
+        const t=Date.parse(date);return t>=(mark?Date.parse(mark.started)+1:SEASON_START)&&t<=Math.min(Date.now(),SEASON_END);
+      }).length;
+      const count=seasonSessions().length;
+      return '<section class="fg-home" aria-label="Training season"><h2>Training season</h2><p>Since '+SEASON_START_ISO+' · '+count+' regular workout'+(count===1?'':'s')+' · '+goals+' goal session'+(goals===1?'':'s')+'</p><button type="button" class="btn" data-training-season="reset">Reset season</button> '+(mark?'<button type="button" class="btn" data-training-season="undo">Undo last reset</button>':'')+'</section>';
+    }
+    function changeSeason(undo){
+      if(blocked||busy||pendingLog||failed.size){toast('Finish saving your workout first.');return;}
+      const before=JSON.stringify(state.season);
+      confirmAction(undo?'Restore the previous training season?':'Start a new training season?',undo?'Recent workouts will count in your restored season.':'Season totals start again. Your saved workouts, scores, personal records and active plans stay available.',undo?'Restore season':'Reset season',async()=>{
+        const latest=await store.get(seasonKey);
+        if((latest||'null')!==before){toast('The season changed in another tab. Reload to view it.');return;}
+        const day=todayISO();
+        const next=undo?(state.season?.previous?{version:1,current:state.season.previous,previous:null}:null):{version:1,current:{started:new Date().toISOString(),day,baseline:state.sessions.filter(s=>s.date===day).map(sessionKey)},previous:seasonRecord()||null};
+        if(!await write(seasonKey,JSON.stringify(next))){failed.delete(seasonKey);paintStatus();toast('Season could not be saved. Try again.');return;}
+        state.season=next;setSeasonDates();render();window.ForgeGoals?.paint();toast(undo?'Previous season restored':'Training season started');
+      });
+    }
+    document.addEventListener('click',event=>{
+      const button=event.target.closest?.('[data-training-season]');
+      if(button)changeSeason(button.dataset.trainingSeason==='undo');
+    });
+    setSeasonDates();
+    stats=()=>withOrderedSessions(()=>{setSeasonDates();const result=oldStats(),season=seasonSessions().length;return {...result,season,onPace:season>=result.expected-1};});
     workoutHistory=function(){const original=state.sessions,ordered=orderedSessions(),best={};state.sessions=ordered.map(({session})=>{const items={};for(const [id,item]of Object.entries(session.items)){const value=setsTopE1RM(item.sets||[]);items[id]={...item,pr:value>0&&(best[id]||0)>0&&value>best[id]+.01};best[id]=Math.max(best[id]||0,value);}return {...session,items};});try{return oldHistory().replace(/data-idx="(\d+)"/g,(_,index)=>'data-idx="'+ordered[Number(index)].index+'"');}finally{state.sessions=original;}};
     function sessionItems(day){const items={};itemsToLog(day).forEach(it=>{const eid=effId(it),dr=state.draft[eid];if(!dr)return;const o={done:!!dr.done,name:effName(it)};
       if(dr.skipped){o.skipped=true;items[eid]=o;}
@@ -311,7 +366,7 @@
       if(act==='reset'){e.stopImmediatePropagation();confirmAction('Clear saved history?','This removes the training log. Back up first if you want to keep it. The current draft stays available.','Clear history',async()=>{const removed=state.sessions.slice();if(await replaceSessions([]))undoToast('History cleared',async()=>{const missing=removed.filter(old=>!state.sessions.some(s=>s===old||old.id&&s.id===old.id));await replaceSessions([...missing,...state.sessions]);});});return;}
     },true);
     app.addEventListener('input',e=>{if(e.target.dataset.act==='forgemin'&&!blocked&&!busy&&!pendingLog){const id=e.target.dataset.id,dr=state.draft[id]||{sets:[]};dr.min=e.target.value;state.draft[id]=dr;saveDraft();}});
-    function payload(){return {app:'forge',version:3,exportedAt:new Date().toISOString(),sessions:state.sessions,draft:state.draft,live:state.live,swaps:state.swaps,order:state.order,progressionSettings:state.progressionSettings,rest:timer,pendingLog,...(state.goals?{goals:state.goals}:{})};}
+    function payload(){return {app:'forge',version:3,exportedAt:new Date().toISOString(),season:state.season||null,sessions:state.sessions,draft:state.draft,live:state.live,swaps:state.swaps,order:state.order,progressionSettings:state.progressionSettings,rest:timer,pendingLog,...(state.goals?{goals:state.goals}:{})};}
     exportData=function(){const data=blocked?{app:'forge-recovery',version:1,records:boot.raw}:payload();const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download=blocked?'forge-original-records.json':'forge-training-'+todayISO()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Backup prepared. Save the file in Files or Downloads.');};
     function parseBackup(o){if(Array.isArray(o))o={sessions:o};if(!plain(o)||o.app!==undefined&&o.app!=='forge'||o.version!==undefined&&![2,3].includes(o.version))throw Error('Choose a Forge backup.');const next={};for(const field of Object.keys(keys))if(Object.hasOwn(o,field))next[field]=clone(validatePart(field,o[field]));if(!next.sessions)throw Error('No session list in this file.');return next;}
     importData=async function(file){if(busy)return;const token=++importToken;try{if(file.size>10*1024*1024)throw Error('Choose a backup smaller than 10 MB.');const next=parseBackup(JSON.parse(await file.text()));if(token!==importToken)return;confirmAction('Restore Forge backup?',next.sessions.length+' saved sessions will replace this log. '+(blocked?'Unreadable records will be replaced. Keep a recovery backup first.':Object.hasOwn(next,'draft')?'The backup also replaces unfinished work.':'Your current draft stays available.'),'Restore backup',async()=>{if(token!==importToken||busy)return;if(blocked){for(const field of Object.keys(keys))if(!Object.hasOwn(next,field))next[field]=field==='rest'||field==='pendingLog'?null:clone(field==='goals'?(state.goals||{version:1,plans:{}}):state[field]);}blocked=false;busy=true;failed.clear();pendingLog=null;paintStatus();next.pendingLog=next.pendingLog||null;for(const [field,value]of Object.entries(next)){if(field==='rest')restoreRest(value);else if(field==='pendingLog')pendingLog=value;else state[field]=value;await write(keys[field],JSON.stringify(value));}busy=false;state.prCel=null;state.handoff=null;render();if(pendingLog&&!failed.size)await commitPending();toast(failed.size?'Restored in this tab. Retry saving or keep a backup.':'Backup restored on this device.');});}catch(e){toast(e.message||'Could not read this backup.');}};
@@ -320,7 +375,7 @@
     document.addEventListener('visibilitychange',()=>{tickTimer();wakeRetryAt=0;keepAwake();});window.addEventListener('pageshow',()=>{wakeRetryAt=0;keepAwake();tickTimer();const clock=document.getElementById('liveClock');if(clock&&state.live)clock.textContent=liveElapsed();});window.addEventListener('beforeunload',e=>{if(failed.size||pending.size||busy||pendingLog){e.preventDefault();e.returnValue='';}});window.addEventListener('resize',measure);window.visualViewport?.addEventListener('resize',measure);
     if(window.ResizeObserver)new ResizeObserver(measure).observe(timerBox);
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
-    window.ForgeSession=Object.freeze({confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
+    window.ForgeSession=Object.freeze({seasonPanel,changeSeason,confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
     if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=79a53159fe67',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();

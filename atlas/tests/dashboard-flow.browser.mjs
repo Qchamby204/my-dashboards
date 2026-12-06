@@ -39,7 +39,7 @@ try{
    input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
  },reply);
  assert.equal(await p.locator('#pasteBox').inputValue(),reply,'a pack pasted in Practice reaches the weekly importer');
- await p.getByRole('button',{name:'Add these topics',exact:true}).click();
+ await p.getByRole('button',{name:'Update weekly topics',exact:true}).click();
  assert.match(await p.locator('#communication-import-status').innerText(),/Added 1 new topic/);
  await p.goto(origin+'/the-library.html#books');await p.waitForSelector('#library-search');
  await p.locator('#library-search').fill('thinking');await p.evaluate(()=>window.scrollTo({top:400,behavior:'instant'}));await settle();const booksY=await p.evaluate(()=>scrollY);
