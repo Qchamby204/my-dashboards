@@ -87,9 +87,9 @@ try{
      await search.fill('');await chart.waitFor();
      assert.equal(await list.isVisible(),false);
      await chart.locator('[data-region="life"]').click();
-     const yearbook=p.getByRole('button',{name:'Life Map × Yearbook Studio',exact:true});
-     await yearbook.focus();await p.keyboard.press('Enter');
-     const preview=p.getByRole('dialog',{name:'Life Map × Yearbook Studio'});
+     const meridian=p.getByRole('button',{name:'Meridian',exact:true});
+     await meridian.focus();await p.keyboard.press('Enter');
+     const preview=p.getByRole('dialog',{name:'Meridian'});
      assert.equal(await preview.isVisible(),true);
      assert.equal(new URL(p.url()).pathname,'/index.html');
      assert.match(await preview.getByRole('link').getAttribute('href'),/life-map-yearbook-studio/);
