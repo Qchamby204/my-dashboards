@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","communication-enhancements.js":"adecaaf3abb5"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","communication-enhancements.js":"69596d6e7f5c"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -475,6 +475,112 @@ const DEFAULT_TOPICS = {
 };
 
 /* ============ SOURCES FOR TOPIC PREP ============ */
+const WEEKLY_FEEDS = {
+  "evergreen": {
+    "name": "Evergreen questions",
+    "scope": "Big questions about purpose, values, identity, decisions, courage, time, uncertainty and how experience changes our minds.",
+    "starter": "Which belief have you changed through experience?"
+  },
+  "municipal": {
+    "name": "Municipal issues",
+    "scope": "Winnipeg council, property taxes, transit, housing, public safety and downtown services.",
+    "starter": "Which transit improvement would make your commute easier?"
+  },
+  "provincial": {
+    "name": "Provincial issues",
+    "scope": "Manitoba health care, schools, energy, rural communities, jobs and Indigenous relations.",
+    "starter": "Where could Manitoba make rural services easier to access?"
+  },
+  "federal": {
+    "name": "Canadian affairs",
+    "scope": "Parliament, trade, immigration, defence, housing, fiscal policy and federal-provincial responsibilities.",
+    "starter": "Which federal decisions matter most to Manitoba exporters?"
+  },
+  "world": {
+    "name": "World affairs",
+    "scope": "International politics, diplomacy, conflict, global development and trade across multiple regions.",
+    "starter": "How do shipping disruptions reach Canadian households?"
+  },
+  "sports": {
+    "name": "Sports",
+    "scope": "Jets, Blue Bombers, CFL, NHL, NFL, women’s sport and major international competitions.",
+    "starter": "What makes a rivalry worth following for casual fans?"
+  },
+  "popculture": {
+    "name": "Arts and pop culture",
+    "scope": "Film, television, music, books, gaming, creators, theatre, visual arts and Canadian voices.",
+    "starter": "Which Canadian story would you adapt for television?"
+  },
+  "biztech": {
+    "name": "Business and technology",
+    "scope": "Inflation, rates, jobs, entrepreneurship, AI, privacy, cybersecurity and technological change.",
+    "starter": "Which workplace decisions still need human judgment?"
+  },
+  "dimensional": {
+    "name": "Evidence-based investing",
+    "scope": "Dimensional, diversification, factors, risk, fees, indexing, market history and investor behaviour.",
+    "starter": "Why stay diversified when one market keeps winning?"
+  },
+  "wealthplan": {
+    "name": "Canadian wealth planning",
+    "scope": "Retirement income, taxes, pensions, insurance, corporate owners, estates, giving and family transitions.",
+    "starter": "How would you explain an estate freeze in plain English?"
+  },
+  "objections": {
+    "name": "Client conversations",
+    "scope": "Real first-person questions about fees, performance, uncertainty, transfers, trust, timing and value.",
+    "starter": "Why move my accounts when markets are down?"
+  },
+  "sciencehealth": {
+    "name": "Science and health",
+    "scope": "Scientific discoveries, health systems, medicine, exercise, nutrition, mental health and interpreting evidence.",
+    "starter": "What would make you change your mind about a study?"
+  },
+  "climateenergy": {
+    "name": "Environment and energy",
+    "scope": "Climate adaptation, agriculture, biodiversity, energy trade-offs and infrastructure in Canada and abroad.",
+    "starter": "How should prairie cities prepare for hotter summers?"
+  },
+  "education": {
+    "name": "Education and learning",
+    "scope": "Schools, universities, trades, adult learning, media literacy and how people learn.",
+    "starter": "What skill should every school graduate practise?"
+  },
+  "community": {
+    "name": "Community and governance",
+    "scope": "Winnipeg charities, volunteering, Indigenous partnerships, board oversight, CEO compensation and community priorities.",
+    "starter": "How can a board explain executive pay to donors?"
+  },
+  "leadership": {
+    "name": "Leadership and work",
+    "scope": "Hiring, coaching, accountability, delegation, feedback, negotiation, conflict and ethical decisions.",
+    "starter": "How would you address a missed deadline with empathy?"
+  },
+  "relationships": {
+    "name": "Family and relationships",
+    "scope": "Partnership, fatherhood, caregiving, grief, friendship, listening, boundaries and repairing disagreements.",
+    "starter": "What would help you feel heard right now?"
+  },
+  "society": {
+    "name": "History, law and society",
+    "scope": "Canadian and world history, geography, rights, philosophy, religion, social norms and respectful disagreement.",
+    "starter": "Which local history changes how you see Winnipeg today?"
+  },
+  "everyday": {
+    "name": "Everyday conversation",
+    "scope": "Introductions, small talk, hospitality, travel, food, hobbies, storytelling and curious follow-up questions.",
+    "starter": "What surprised you most about somewhere you recently visited?"
+  },
+  "speaking": {
+    "name": "Public speaking and persuasion",
+    "scope": "Presentations, interviews, spontaneous toasts, analogies, storytelling, teaching, clear asks and questions from an audience.",
+    "starter": "How would you open a toast for a quiet friend?"
+  }
+};
+for(const [key,feed] of Object.entries(WEEKLY_FEEDS)){
+  if(!Object.hasOwn(DEFAULT_TOPICS,key)) DEFAULT_TOPICS[key]={name:feed.name,items:[feed.starter]};
+}
+
 const CATEGORY_SOURCES = {
  municipal: [['CBC Canada','https://www.cbc.ca/news/canada'],['Global News','https://globalnews.ca/canada/'],['CTV News','https://www.ctvnews.ca/canada/']],
  provincial:[['CBC Politics','https://www.cbc.ca/news/politics'],['Global News Politics','https://globalnews.ca/politics/'],['Policy Options','https://policyoptions.irpp.org/']],
@@ -606,6 +712,11 @@ let curAnswers = {};   // assessment in progress
 let curDrill = null;   // active drill {drill, topic}
 let timerInt = null, timerLeft = 0;
 
+// People who used every original category receive the expanded default rotation.
+const originalRotation=Object.keys(DEFAULT_TOPICS).filter(k=>!WEEKLY_FEEDS[k]||WEEKLY_FEEDS[k]&&!DEFAULT_TOPICS[k].items.includes(WEEKLY_FEEDS[k].starter));
+if(!Store.get('expandedRotation',false)&&originalRotation.every(k=>S.catsEnabled.includes(k))){
+  S.catsEnabled=[...new Set([...S.catsEnabled,...Object.keys(WEEKLY_FEEDS)])];
+}
 function save(){ Store.set('assessments',S.assessments); Store.set('reps',S.reps); Store.set('lessonsDone',S.lessonsDone); Store.set('customTopics',S.customTopics); Store.set('retiredTopics',S.retired); Store.set('catsEnabled',S.catsEnabled); Store.set('city',S.city); Store.set('prepNotes',S.prepNotes); Store.set('refreshed',S.refreshed); Store.set('bankUpdated',S.bankUpdated); Store.set('grades',S.grades); Store.set('pendingGrades',S.pendingGrades); }
 
 /* ---------- screen wake lock ----------
@@ -691,9 +802,11 @@ const SEASON_END = new Date('2026-12-31T23:59:59');
 const SEASON_START = new Date('2026-08-04T00:00:00'); // fresh-start baseline: season pace and heatmap measure from Aug 4, 2026
 function dstr(d){ return d.toISOString().slice(0,10); }
 function activityDates(){ return S.reps.map(r=>r.date.slice(0,10)); }
-function seasonStart(){ return new Date(SEASON_START); }
+function seasonStart(){ return S.season?.current?.day?new Date(S.season.current.day+'T00:00:00'):new Date(SEASON_START); }
+function seasonEnd(){const start=seasonStart();return S.season?.current?new Date(+start+(SEASON_END-SEASON_START)):SEASON_END;}
+function seasonEndLabel(){return seasonEnd().toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});}
 function daysBetween(a,b){ return Math.round((b-a)/86400000); }
-function weeksLeft(){ return Math.max(0, Math.ceil((SEASON_END-new Date())/(7*86400000))); }
+function weeksLeft(){ return Math.max(0, Math.ceil((seasonEnd()-new Date())/(7*86400000))); }
 function repsByDay(){ const m={}; S.reps.forEach(r=>{ const k=r.date.slice(0,10); m[k]=(m[k]||0)+1; }); return m; }
 function longestStreak(){
   const days=[...new Set(activityDates())].sort(); if(!days.length) return 0;
@@ -712,7 +825,7 @@ function levelName(x){ return x<100?'Novice':x<300?'Apprentice':x<700?'Practitio
 function projectLevel(){
   const start=seasonStart(), now=new Date();
   const elapsed=Math.max(1, daysBetween(start, now));
-  const total=daysBetween(start, SEASON_END);
+  const total=daysBetween(start, seasonEnd());
   const perDay=xp()/elapsed;
   const projXP=Math.round(xp()+perDay*Math.max(0,total-elapsed));
   return {projXP, lvl:levelName(projXP)};
@@ -727,7 +840,7 @@ function projectedScores(){
   if(S.assessments.length<2) return null;
   const first=S.assessments[0], last=S.assessments[S.assessments.length-1];
   const span=Math.max(1,(new Date(last.date)-new Date(first.date))/86400000);
-  const toEnd=(SEASON_END-new Date(last.date))/86400000;
+  const toEnd=(seasonEnd()-new Date(last.date))/86400000;
   const out={};
   SKILLS.forEach(sk=>{ const a=first.scores[sk.id]??0, b=last.scores[sk.id]??0; const slope=(b-a)/span;
     out[sk.id]=Math.max(0,Math.min(100,Math.round(b+slope*toEnd))); });
@@ -840,8 +953,8 @@ function render(){
   const w=weeksLeft();
   const bp=$('barPill'); if(bp){ bp.innerHTML='<span>'+xp()+'</span><span style="font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:600">XP</span>'; }
   $('nav').innerHTML = PAGES.map(([id,l,ic])=>`<button class="${id===curPage||id==='progress'&&curPage==='assess'?'active':''}" onclick="nav('${id}')" aria-label="${l}"><span class="ti">${ic}</span><span class="tl">${l}</span></button>`).join('');
-  const season = window.CommunicatorLearning ? '' : `<div class="season">Season ends Dec 31, 2026 \u00b7 ${w} week${w===1?'':'s'} left</div>`;
-  $('main').innerHTML = season + ({dash:pageDash,assess:pageAssess,learn:pageLearn,train:pageTrain,topics:pageTopics,progress:pageProgress})[curPage]();
+  const season = window.CommunicatorLearning ? '' : `<div class="season">Season ends ${seasonEndLabel()} \u00b7 ${w} week${w===1?'':'s'} left</div>`;
+  $('main').innerHTML = season + (curPage==='progress'&&window.CommunicationImprovements?window.CommunicationImprovements.seasonCard():'') + ({dash:pageDash,assess:pageAssess,learn:pageLearn,train:pageTrain,topics:pageTopics,progress:pageProgress})[curPage]();
   if(place){for(const [id,value] of Object.entries(place.fields)){const el=$(id);if(el)el.value=value;}for(const el of $('main').querySelectorAll('details'))if(place.open.includes(el.id||el.querySelector('summary')?.textContent))el.open=true;}
   if(curPage==='dash'&&latestScores()) drawRadar('radarDash',[{scores:latestScores(),color:'#a479ff',fill:'rgba(164,121,255,.20)'}]);
   if(curPage==='progress'){
@@ -862,7 +975,7 @@ function paceCoachCard(){
   const pct=Math.min(100,Math.round(tw/tgt*100)); const onPace=tw>=tgt;
   return `<div class="card">
     <h2>Pace coach</h2>
-    <p class="muted">Season runs to <b style="color:var(--gold)">Dec 31, 2026</b> · ${w} week${w===1?'':'s'} left.</p>
+    <p class="muted">Season runs to <b style="color:var(--gold)">${seasonEndLabel()}</b> · ${w} week${w===1?'':'s'} left.</p>
     <div style="margin-top:12px;font-size:.95rem"><b style="font-family:var(--mono)">${tw}</b> / ${tgt} drills this week ${onPace?'<span style="color:var(--good)">· on pace ✓</span>':`<span class="muted">· ${tgt-tw} to go</span>`}</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <p class="muted" style="margin-top:8px">At your current rate you finish the season around <b style="color:var(--text)">${proj.lvl}</b> <span style="font-family:var(--mono)">(${proj.projXP} XP)</span>.${proj.lvl===curLvl?' Keep the streak alive to climb the next tier.':''}</p>
@@ -874,7 +987,7 @@ function careerCard(){
   const rankProgress=Math.round(prog*100);
   return `
   <section class="card communication-career" aria-label="Communication rank">
-    <div class="communication-career-top"><span class="communication-eyebrow">Communication career</span><span class="communication-xp">${currentXP} XP</span></div>
+    <div class="communication-career-top"><span class="communication-eyebrow">Speaking rank this season</span><span class="communication-xp">${currentXP} XP</span></div>
     <h2>${lvl}</h2>
     <div class="communication-rank-line"><span>${nextXP?`${nextXP-currentXP} XP to ${levelName(nextXP)}`:'Top rank reached'}</span><strong>${rankProgress}%</strong></div>
     <div class="bar" role="progressbar" aria-label="${nextXP?'Progress to '+levelName(nextXP):'Top rank reached'}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rankProgress}"><i style="width:${rankProgress}%"></i></div>
@@ -882,7 +995,7 @@ function careerCard(){
   <div class="statrow" style="margin-bottom:16px">
     <div class="stat"><div class="v">${window.AtlasStreak?window.AtlasStreak.badge(streak(),'Saved days'):streak()}</div><div class="l">Day streak</div></div>
     <div class="stat"><div class="v">${xp()}</div><div class="l">XP</div></div>
-    <div class="stat"><div class="v">${S.reps.length}</div><div class="l">Drills done</div></div>
+    <div class="stat"><div class="v">${S.reps.length}</div><div class="l">Lifetime drills</div></div>
     <div class="stat"><div class="v" style="font-size:1.05rem">${lvl}</div><div class="l">Level</div><div class="bar" style="margin-top:6px"><i style="width:${Math.round(prog*100)}%"></i></div></div>
   </div>
 `;
@@ -1299,7 +1412,7 @@ function finishDrill(){
 }
 
 /* ============ TOPICS ============ */
-const REFRESH_KEYS = Object.keys(DEFAULT_TOPICS).filter(key=>key!=='evergreen');
+const REFRESH_KEYS = Object.keys(WEEKLY_FEEDS);
 function pageTopics(){
   const stale = isStale();
   return `
@@ -1363,22 +1476,15 @@ function staleLine(){
 }
 function saveCity(){ S.city=($('cityInput').value||'').trim(); save(); render(); toast('City saved', S.city||'cleared'); }
 function refreshPromptText(){
-  const date=new Date().toDateString();
-  const city=(S.city||'').trim();
-  return `Build a weekly conversation pack for a Canadian wealth advisor in ${city||'Winnipeg, Manitoba'}. Week of ${date}. Think of conversations with neighbours, board members, business owners, professionals and retirees.
-Search reliable local, Canadian and international reporting from the past seven days. Identify the biggest developments before picking topics. Prioritize consequences for people, breadth of public discussion and decisions coming up. Check whether a proposal has actually passed. Use an official source for financial rules and figures.
-Return a single JSON code block so I can tap Copy. Inside it use one object, these exact keys: ${REFRESH_KEYS.join(', ')}. Each value is a list of five distinct questions, each under 12 words. Use straight double quotes for JSON, with no citations, notes or links inside it.
-municipal: Local housing, transit, public safety, city finances and community needs. Name the local decision or place.
-provincial: Lead with the home province. Consider health care, education, energy, Indigenous issues, jobs and affordability.
-federal: Lead with consequential Canadian decisions on the economy, taxes, housing, trade, immigration or defence.
-world: Cover major international developments across regions, including conflict, diplomacy, US politics, trade and climate. Ask what is at stake.
-sports: Mix hometown teams, the CFL, NHL, NFL, women's sports and major global moments according to the week.
-popculture: Find shared conversation starters across film, TV, music, gaming and internet culture. Include Canadian voices.
-biztech: Cover rates, inflation, employment, business and technology. Ask who pays, who benefits, or what changes.
-dimensional: Connect this week's markets to evidence-based investing, diversification, risk, fees or investor behaviour.
-wealthplan: Find timely Canadian decisions involving retirement income, tax, incorporated owners, estate planning or giving.
-objections: Write realistic first-person client questions triggered by this week's news.
-Name a concrete event, person, place or decision. Frame a choice, trade-off or interpretation that two informed people could reasonably disagree about. Make it natural to ask aloud. Avoid trivia, invented controversy, repeated angles and generic filler. A planning deadline can be timely without a new law.`;
+  const city=(S.city||'').trim()||'Winnipeg, Manitoba';
+  const example=Object.fromEntries(Object.entries(WEEKLY_FEEDS).map(([key,feed])=>[key,[feed.starter]]));
+  return `Prepare this week’s speaking practice for a Canadian wealth advisor, parent, partner and community board member in ${city}. Today is ${new Date().toDateString()}.
+Cover EVERY category below, even if it has no major headline. Give five distinct questions per category, each under 12 words and natural to ask aloud. Mix explaining a complex idea, telling a story, listening and following up, handling disagreement, making a decision and answering under pressure. Vary the audience across clients, colleagues, neighbours, family and friends.
+For news, check reliable reporting from the last seven days and prioritize consequential developments. Local coverage starts in ${city}. Check official sources for rules and numbers. If you cannot verify an event, use a grounded evergreen question. For interpersonal categories use realistic situations, including moments where listening matters more than persuading. Avoid trivia, stereotypes and repeated angles.
+${Object.entries(WEEKLY_FEEDS).map(([key,feed])=>key+': '+feed.scope).join('\n')}
+
+Return ONLY one valid JSON object, starting with { and ending with }. Use the exact keys below and arrays of plain question strings. Replace every sample with five new questions. Use straight double quotes, no Markdown fences, sources, headings, comments, trailing commas or surrounding text.
+${JSON.stringify(example,null,2)}`;
 }
 function copyText(text, okTitle, okSub){
   const done=()=>toast(okTitle||'Copied', okSub||'');
@@ -1417,7 +1523,15 @@ function readTopicReply(raw){
     catch{throw Error('The JSON is incomplete or damaged. Use Copy on the whole reply and paste it again.');}
   }
   const out={};
-  for(const [key,items] of Object.entries(parsed)){
+  const payload=parsed?.topics??parsed?.categories??parsed;
+  const aliases={winnipeg:'municipal',manitoba:'provincial',canada:'federal',worldaffairs:'world',investing:'dimensional',wealthplanning:'wealthplan',clientobjections:'objections',businessandtechnology:'biztech'};
+  for(const [key,feed] of Object.entries(WEEKLY_FEEDS)) aliases[feed.name.toLowerCase().replace(/[^a-z0-9]/g,'')]=key;
+  for(const [label,value] of Object.entries(payload||{})){
+    const slug=label.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const key=REFRESH_KEYS.includes(slug)?slug:aliases[slug]||label;
+    if(Object.hasOwn(out,key)) throw Error('Category appears twice: '+key);
+    const list=value?.questions??value?.topics??value;
+    const items=Array.isArray(list)?list.map(x=>typeof x==='string'?x:x?.question??x?.prompt):list;
     if(!REFRESH_KEYS.includes(key)) throw Error('Unrecognized topic category: '+key+'. Use the keys from Copy prompt.');
     if(!Array.isArray(items)||!items.length||items.length>1000||items.some(t=>typeof t!=='string'||!t.trim()||t.length>1000||/[\r\n]/.test(t))){
       throw Error('Use a list of non-empty, single-line topic strings for '+key+'.');
@@ -1470,7 +1584,7 @@ function heatmapHTML(){
   const grid=new Date(start); grid.setDate(start.getDate()-start.getDay()); // back to Sunday
   const today=todayStr(); const startK=dstr(start);
   let cells='';
-  for(let d=new Date(grid); d<=SEASON_END; d.setDate(d.getDate()+1)){
+  for(let d=new Date(grid); d<=seasonEnd(); d.setDate(d.getDate()+1)){
     const k=dstr(d), n=m[k]||0;
     const lvl=n>=3?' l3':n===2?' l2':n===1?' l1':'';
     const fut=k>today?' future':''; const td=k===today?' today':'';
@@ -1574,7 +1688,7 @@ function pageProgress(){
   ${careerCard()}
   ${paceCoachCard()}
   <div class="card">
-    <h2>Monthly check-in ${S.assessments.length>1?'<span class="muted" style="font-weight:400;font-size:.8rem">(grey = first, gold dashes = projected Dec 31, green = latest)</span>':''}</h2>
+    <h2>Monthly check-in ${S.assessments.length>1?'<span class="muted" style="font-weight:400;font-size:.8rem">(grey = first, gold dashes = projected season end, green = latest)</span>':''}</h2>
     ${sc? `<canvas id="radarProg"></canvas>` : `<p class="muted">An optional reflection on your eight skills. Your check-ins and radar stay here; daily training works without them.</p><button class="btn" onclick="nav('assess')" style="margin-top:8px">Start monthly check-in</button>`}
     ${sc? `<div class="flex" style="margin-top:8px"><button class="btn ghost" onclick="nav('assess')">New monthly check-in</button><span class="muted">${S.assessments.length} assessment${S.assessments.length>1?'s':''} · last: ${S.assessments[S.assessments.length-1].date.slice(0,10)}</span></div>`:''}
   </div>

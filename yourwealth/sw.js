@@ -1,6 +1,6 @@
 const ASSETS=["index.html","manifest.json","favicon.svg","assets/framework-DMp2t5-j.js","assets/yourwealth-dashboard-BsOIdebs.js","assets/yourwealth-dashboard-CgysDn22.css"];
 const PREFIX='yourwealth-dashboard:'+self.registration.scope;
-const CACHE=PREFIX+'d4fa697e3dfb';
+const CACHE=PREFIX+'56b524c26bb3';
 const url=path=>new URL(path,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(url)))));
 self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting();});
