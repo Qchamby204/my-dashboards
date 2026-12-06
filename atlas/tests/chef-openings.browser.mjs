@@ -1,4 +1,4 @@
-// Title images, original actions and exact saved-record preservation across Chef views.
+// Exercise Chef's real navigation, cooking, planning and shopping handoff at phone and desktop sizes.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -7,35 +7,79 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const engines=createRequire(import.meta.url)('playwright'),engine=process.env.ATLAS_BROWSER_ENGINE||'chromium';
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url))),out=process.env.ATLAS_SCREENSHOTS||'/tmp/chef-openings';mkdirSync(out,{recursive:true});
-const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.ttf':'font/ttf','.json':'application/json','.png':'image/png'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.ttf':'font/ttf','.json':'application/json','.png':'image/png','.webp':'image/webp'};
 const server=createServer((req,res)=>{try{const file=path.resolve(root,'.'+new URL(req.url,'http://test').pathname);if(!file.startsWith(root+path.sep))throw Error();res.setHeader('Content-Type',types[path.extname(file)]||'text/plain');res.end(readFileSync(file));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await engines[engine].launch({headless:true}),reports=[];
-try{
- for(const [theme,width,size]of [['light',393,16],['dark',393,16],['light',320,16],['dark',852,16],['light',393,32],['dark',320,32]]){
-  const ctx=await browser.newContext({viewport:{width,height:width===852?393:852},colorScheme:theme,reducedMotion:'reduce',timezoneId:'America/Winnipeg',contrast:size===32?'more':'no-preference'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  await ctx.route('https://qchamby204.github.io/my-dashboards/**',async r=>{try{const f=new URL(r.request().url()).pathname.replace('/my-dashboards/','');await r.fulfill({body:readFileSync(path.join(root,f)),contentType:types[path.extname(f)]||'text/plain'});}catch{await r.abort();}});
-  await p.goto(origin+'/the-chef.html');await p.waitForFunction(()=>document.querySelector('#chef-opening .chef-title-art'));
-  await p.evaluate(()=>{window.originalPlanAction=document.getElementById('plan-add');window.originalCopyAction=document.getElementById('g-copy');setState({favourites:{b01:true},ratings:{b01:4}});});
-  if(size===32)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:32px!important}'});
-  const before=await p.evaluate(()=>localStorage.getItem('chef:state'));
-  for(const [tab,sub]of [['ingredients','week'],['mood','week'],['planner','week'],['planner','groceries'],['planner','recipes'],['favourites','week']]){
-   await p.evaluate(([tab,sub])=>{ui.tab=tab;ui.weekView=sub;render();scrollTo(0,0);},[tab,sub]);await p.evaluate(()=>document.fonts.ready);
-   const hero=p.locator('#chef-opening'),view=tab==='planner'?sub:tab;assert.equal(await hero.getAttribute('data-view'),view);assert(await hero.isVisible());assert.equal(await hero.locator('.chef-title-art').count(),1);
-   const geometry=await hero.evaluate(n=>({width:innerWidth,page:document.documentElement.scrollWidth,art:n.querySelector('svg').getBoundingClientRect().toJSON(),card:n.getBoundingClientRect().toJSON()}));if(geometry.page>width+1){console.log({view,theme,size,geometry,overflow:await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(n=>n.getClientRects().length&&(n.getBoundingClientRect().right>innerWidth+1||n.scrollWidth>n.clientWidth+2)).slice(0,12).map(n=>({tag:n.tagName,id:n.id,cls:n.className,text:n.textContent.slice(0,55),right:n.getBoundingClientRect().right,scroll:n.scrollWidth,width:n.clientWidth,overflow:getComputedStyle(n).overflowX})))});await p.screenshot({path:path.join(out,'overflow.png')});}
-   assert(await hero.evaluate(n=>{const b=n.getBoundingClientRect(),a=n.querySelector('svg').getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth+1&&a.width>180&&a.left>=b.left&&a.right<=b.right+1;}),'title artwork and text fit the viewport');
-   assert(await p.locator('#atlas-page-navigation button>span:last-child').evaluateAll(ns=>ns.every(n=>{const r=n.getBoundingClientRect(),b=n.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&r.height<=parseFloat(getComputedStyle(n).lineHeight)+1;})),'navigation labels stay whole at phone widths and enlarged text');
-   assert.equal(await p.locator('#plan-add').count(),1);assert.equal(await p.locator('#g-copy').count(),1);
-   assert(await p.evaluate(()=>originalPlanAction===document.getElementById('plan-add')&&originalCopyAction===document.getElementById('g-copy')),'original action nodes survive view changes');
-   if(view==='week')assert(await hero.locator('#plan-add').isVisible());if(view==='groceries')assert(await hero.locator('#g-copy').isVisible());
-   await p.screenshot({path:path.join(out,`chef-opening-${view}-${theme}-${width}-${size}.png`)});reports.push({view,theme,width,size});
+async function go(page,label){
+  const dock=page.locator('#atlas-page-navigation');
+  const button=dock.getByRole('button',{name:label,exact:true});
+  if(await button.count())await button.click();
+  else{
+    await dock.locator('[data-more]').click();
+    await page.locator('#atlas-page-menu').getByRole('button',{name:label,exact:true}).click();
   }
-  assert.equal(await p.evaluate(()=>localStorage.getItem('chef:state')),before,'viewing all openings preserves exact saved records');
-  await p.locator('#chef-opening [data-chef-opening="browse"]').click();assert.equal(await p.locator('#chef-opening').getAttribute('data-view'),'ingredients');assert.equal(await p.evaluate(()=>scrollY),0);
-  const recipe=p.locator('#discover .recipe-card').first();await recipe.locator('.cc-recipe-options > summary').click();await recipe.locator('details.more').last().locator('summary').click();
-  assert(await recipe.evaluate(n=>{const b=n.getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth+1&&[...n.querySelectorAll('[data-rate]')].every(s=>{const r=s.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right+1;});}),'expanded recipe ratings and method fit enlarged text');
-  await recipe.screenshot({path:path.join(out,`chef-expanded-${theme}-${width}-${size}.png`)});
-  await p.evaluate(()=>{ui.tab='planner';ui.weekView='week';render();});await p.locator('#chef-opening #plan-add').click();assert(await p.locator('#meal-picker').isVisible());await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>localStorage.getItem('chef:state')),before,'cancelling the original meal picker preserves the record');
-  assert.deepEqual(errors,[]);await ctx.close();
+}
+async function listItem(page,name,quantity){
+  await page.locator('#g-extra-name').fill(name);
+  await page.locator('#g-extra-qty').fill(quantity);
+  await page.locator('#g-add-form button').click();
+}
+try{
+ for(const [theme,width,size] of [['light',393,16],['dark',320,32],['dark',852,16],['light',1152,16]]){
+  const ctx=await browser.newContext({viewport:{width,height:width===852?393:852},colorScheme:theme,reducedMotion:'reduce',timezoneId:'America/Winnipeg'});
+  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await ctx.route('https://qchamby204.github.io/my-dashboards/**',async route=>{
+    const file=new URL(route.request().url()).pathname.replace('/my-dashboards/','');
+    try{await route.fulfill({body:readFileSync(path.join(root,file)),contentType:types[path.extname(file)]||'text/plain'});}catch{await route.abort();}
+  });
+  await p.addInitScript(()=>{
+    window.testClipboard='';
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async v=>{window.testClipboard=v;}}});
+  });
+  await p.goto(origin+'/the-chef.html');await p.waitForSelector('#k-feature-plan');
+  if(size===32)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:32px!important}'});
+  const record=()=>p.evaluate(()=>localStorage.getItem('chef:state'));
+  const original=await record();
+  assert(await p.locator('.k-feature img').evaluate(n=>n.complete&&n.naturalWidth>0));
+  assert.equal(await p.locator('#cards .recipe-card').count(),8);
+  for(const [label,view] of [['Plan','week'],['Shop','groceries'],['Saved','favourites'],['Recipes','ingredients']]){
+    await go(p,label);assert.equal(await p.locator('#chef-opening').getAttribute('data-view'),view);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' fits viewport '+width);
+  }
+  assert.equal(await record(),original,'Navigation preserves the exact record');
+  await p.screenshot({path:path.join(out,'chef-recipes-'+width+'.png')});
+  await p.locator('#f-search').fill('overnight');assert((await p.locator('#cards .recipe-card').count())>0);
+  await p.locator('#f-search').fill('');await p.locator('#k-more').click();assert.equal(await p.locator('#cards .recipe-card').count(),12);
+  await p.locator('#k-more').click();assert.equal(await p.locator('#cards .recipe-card').count(),24);
+  await p.locator('.k-feature [data-cook]').click();assert(await p.locator('#cook-title').isVisible());await p.keyboard.press('Escape');
+  await p.locator('#k-feature-plan').click();await p.locator('#prep-cancel').click();assert.equal(await record(),original);
+  await go(p,'Shop');await listItem(p,'Coffee beans','1 bag');
+  await p.locator('.k-notes>summary').click();await p.locator('#g-notes').fill('Use my usual store. Budget $90 CAD.');await p.locator('#g-save-notes').click();
+  await p.locator('#g-copy').click();let copied=await p.evaluate(()=>window.testClipboard);
+  assert.match(copied,/Build a grocery cart/);assert.match(copied,/Coffee beans — 1 bag/);assert.match(copied,/Budget \$90 CAD/);
+  await p.locator('[data-extra-check]').check();assert(await p.locator('#g-copy').isDisabled());
+  await p.locator('#g-scope').selectOption('all');await p.locator('#g-plain').click();copied=await p.evaluate(()=>window.testClipboard);
+  assert.match(copied,/Coffee beans — 1 bag/);assert(!copied.includes('Build a grocery cart'));assert(!copied.includes('Budget'));
+  await p.reload();await p.waitForSelector('#groceries-view');assert(await p.locator('[data-extra-check]').isChecked());
+  await go(p,'Recipes');await p.locator('#k-feature-plan').click();
+  const tomorrow=await p.locator('#prep-start option').nth(1).getAttribute('value');
+  await p.locator('#prep-start').selectOption(tomorrow);await p.locator('#prep-with-lunch').click();
+  assert.match(await p.locator('#prep-coverage').innerText(),/4 portions to make/);
+  await p.locator('#prep-save').click();assert.equal(new URL(p.url()).hash,'#planner');
+  const prep=await p.evaluate(()=>Object.values(state.preparations)[0]);assert.equal(prep.startDate,tomorrow);assert.equal(prep.days,1);
+  await p.locator('#week [data-cook]').first().click();assert.equal(await p.locator('#cook-servings').inputValue(),'4');
+  await p.locator('#cook-steps input').first().check();await p.keyboard.press('Escape');
+  await go(p,'Shop');await p.locator('#g-copy').click();copied=await p.evaluate(()=>window.testClipboard);
+  assert.match(copied,/shelf-stable potato gnocchi — 700 g/);assert(!copied.includes('Coffee beans'));
+  await p.locator('[data-check="shelf-stable potato gnocchi"]').check();await p.locator('#g-copy').click();assert(!(await p.evaluate(()=>window.testClipboard)).includes('potato gnocchi'));
+  await p.locator('#g-scope').selectOption('all');await p.locator('#g-plain').click();assert((await p.evaluate(()=>window.testClipboard)).includes('potato gnocchi — 700 g'));
+  await p.screenshot({path:path.join(out,'chef-shop-'+width+'.png')});
+  await p.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('denied')};document.execCommand=()=>false;});
+  await p.locator('#g-copy').click();assert(await p.locator('#g-export').isVisible());assert.match(await p.locator('#g-result').innerText(),/selected/);
+  assert(await p.locator('#g-export').evaluate(n=>n.selectionEnd-n.selectionStart===n.value.length));
+  await p.locator('[data-extra-remove]').click();assert.equal(await p.locator('[data-extra-check]').count(),0);
+  await p.goBack();await p.waitForSelector('#week-view');assert.equal(new URL(p.url()).hash,'#planner');
+  assert.deepEqual(errors,[]);reports.push({theme,width,size});await ctx.close();
  }
- console.log(engine+': '+reports.length+' Chef openings, original controls, picker cancellation and saved records passed');
+ console.log(engine+': '+reports.length+' responsive Chef cooking, plan and shopping journeys passed');
 }finally{writeFileSync(path.join(out,'chef-openings-report.json'),JSON.stringify(reports,null,2));await browser.close();await new Promise(r=>server.close(r));}

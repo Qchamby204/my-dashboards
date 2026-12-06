@@ -17,9 +17,33 @@ export const TOOLS = [
   { id: 'hourglass', name: 'The Hourglass', keys: ['hourglass:v1'] },
   { id: 'courier', name: 'Courier', keys: ['courier:state', 'courier:schema-version', 'courier:practice:v1'] },
   { id: 'neural', name: 'Neural Map', keys: ['neural:favourites:v1','neural:link-review:v1'] },
-  { id: 'appearance', name: 'Appearance', keys: ['atlas.appearance.v1','atlas.streaks.hidden.v1'] }
+  { id: 'appearance', name: 'Appearance', keys: ['atlas.appearance.v1','atlas.streaks.hidden.v1'] },
+  // Added December 2026 so one backup covers every suite app that saves records.
+  // `loose` apps keep their own formats: values are copied exactly and only
+  // scanned for credential fields, so one unusual value never blocks a backup.
+  { id: 'ledger-plans', name: 'Life Ledger plans', loose: true, keys: ['lifeledger:drafts:v1', 'lifeledger:season:v1'] },
+  { id: 'forge-goals', name: 'The Forge goals and seasons', loose: true, keys: ['forge:goals:v1', 'forge:season:v1', 'forge:progression-settings:v1', 'forge:swaps:v1'] },
+  { id: 'summit', name: 'The Summit and The Waterfall', loose: true, keys: ['summit:v1', 'waterfall:v1'] },
+  { id: 'household', name: 'Aqueduct Household', loose: true, keys: ['aqueduct-offline-v1'] },
+  { id: 'library', name: 'The Library', loose: true, keys: ['atlas.library.v1'] },
+  { id: 'chef', name: 'The Chef', loose: true, keys: ['chef:state', 'chef:schema-version'] },
+  { id: 'crucible', name: 'Communicator training and seasons', loose: true, keys: ['crucible:state', 'crucible:schema-version', 'mc_topicBank', 'mc_season'] },
+  { id: 'reminders', name: 'Reminders', loose: true, keys: ['atlas.reminders.v1'] },
+  { id: 'compass', name: 'Strengths Compass', loose: true, keys: ['quinton.compass.v2'] },
+  { id: 'guild', name: 'Advisor Guild', loose: true, keys: ['advisor-guild:v1'] },
+  { id: 'portfolio', name: 'Portfolio Studio', loose: true, keys: ['portfolio-studio:meeting:v1'] },
+  { id: 'yourwealth', name: 'YourWealth', loose: true, keys: ['yourwealth_v1'] },
+  { id: 'northplan', name: 'NorthPlan', loose: true,
+    keys: ['northplan_v1', 'northplan_snapshots_v1', 'northplan_disclaimer_dismissed', 'lifeStage', 'income', 'budgets', 'flowTargets', 'allocations', 'pyfTarget', 'cf_debts', 'cf_debt_strategy', 'chat_global', 'rec_checklist', 'year_end_checklist', 'months', 'activeMonth', 'adjustments', 'fcf'],
+    prefixes: ['np:', 'twcf_'] }
 ];
 const byKey = new Map(TOOLS.flatMap(tool => tool.keys.map(key => [key, tool])));
+const prefixed = TOOLS.flatMap(tool => (tool.prefixes || []).map(prefix => [prefix, tool]));
+// The scope is still an allowlist: exact keys first, then each app's own prefix.
+export function toolFor(key) {
+  if (typeof key !== 'string') return undefined;
+  return byKey.get(key) || prefixed.find(([prefix]) => key.startsWith(prefix) && key.length > prefix.length)?.[1];
+}
 const forbidden = new Set(['__proto__', 'constructor', 'prototype']);
 const secrets = new Set(['apikey', 'apisecret', 'accesstoken', 'refreshtoken', 'authtoken', 'idtoken', 'bearertoken', 'password', 'passwd', 'secret', 'clientsecret', 'privatekey', 'authorization', 'credentials', 'credential', 'token']);
 const encoder = new TextEncoder();
@@ -50,6 +74,10 @@ function checkValue(key, raw) {
     return false;
   }
   let value;
+  if (toolFor(key)?.loose) {
+    try { value = JSON.parse(raw); } catch { return false; }
+    return value !== null && typeof value === 'object' ? inspect(value) : false;
+  }
   try { value = JSON.parse(raw); } catch { throw new VaultError('Stored data is not valid JSON: ' + key); }
   const scalar = {
     mc_city: v => typeof v === 'string', mc_bankUpdated: v => v === null || typeof v === 'string',
@@ -77,21 +105,22 @@ function enumerate(storage) {
 }
 export function inventory(storage) {
   return TOOLS.map(tool => {
-    const present = tool.keys.map(key => get(storage, key)).filter(value => value !== null);
+    const names = tool.prefixes ? [...new Set([...tool.keys, ...enumerate(storage).filter(key => toolFor(key) === tool)])] : tool.keys;
+    const present = names.map(key => get(storage, key)).filter(value => value !== null);
     return { ...tool, count: present.length, bytes: present.reduce((sum, raw) => sum + sizeOf(raw), 0) };
   });
 }
 export function createBackup(storage, now = new Date().toISOString()) {
   const data = Object.create(null), excluded = [], captured = new Map();
   for (const key of enumerate(storage).sort()) {
-    if (!byKey.has(key)) { if (key !== LAST_BACKUP_KEY && key !== '__t') excluded.push({ key, reason: 'Outside the Atlas backup scope' }); continue; }
+    if (!toolFor(key)) { if (key !== LAST_BACKUP_KEY && key !== '__t') excluded.push({ key, reason: 'Outside the Atlas backup scope' }); continue; }
     const raw = get(storage, key);
     if (raw === null) continue;
     captured.set(key, raw);
     if (checkValue(key, raw)) { excluded.push({ key, reason: 'Contains credential fields' }); continue; }
     data[key] = raw;
   }
-  const latest = enumerate(storage).filter(key => byKey.has(key));
+  const latest = enumerate(storage).filter(key => toolFor(key));
   if (latest.length !== captured.size || latest.some(key => get(storage, key) !== captured.get(key))) throw new VaultError('App data changed while preparing the backup. Close other Atlas tabs and try again.', 'STALE_BACKUP');
   const payload = { app: 'atlas', version: 2, exportedAt: now, keys: Object.keys(data).length, data };
   const text = JSON.stringify(payload);
@@ -112,12 +141,12 @@ export function parseBackup(raw) {
   } else data = input; // Original bare key/value backups remain importable.
   if (!record(data)) throw new VaultError('The backup data must be a key/value object.');
   const keys = Object.keys(data);
-  if (!keys.length || keys.length > 256) throw new VaultError('The backup must contain between 1 and 256 entries.');
+  if (!keys.length || keys.length > 1024) throw new VaultError('The backup must contain between 1 and 1024 entries.');
   if (version === 2 && input.keys !== keys.length) throw new VaultError('The backup entry count does not match its contents.');
   const entries = [], excluded = [];
   for (const key of keys) {
     if (key.length > 200 || forbidden.has(key)) throw new VaultError('The backup contains an invalid storage key.');
-    const tool = byKey.get(key);
+    const tool = toolFor(key);
     if (!tool) { excluded.push({ key, reason: 'Outside the Atlas backup scope' }); continue; }
     if (checkValue(key, data[key])) { excluded.push({ key, reason: 'Contains credential fields' }); continue; }
     entries.push({ key, value: data[key], toolId: tool.id, name: tool.name });
@@ -150,10 +179,10 @@ export function readRecovery(session) {
   if (sizeOf(raw) > MAX_BYTES) throw new VaultError('The recovery record exceeds the supported size.', 'RECOVERY_INVALID');
   let journal;
   try { journal = JSON.parse(raw); } catch { throw new VaultError('The recovery record could not be read.', 'RECOVERY_INVALID'); }
-  if (!record(journal) || journal.version !== 2 || !Array.isArray(journal.entries) || !journal.entries.length || journal.entries.length > 256) throw new VaultError('The recovery record is invalid.', 'RECOVERY_INVALID');
+  if (!record(journal) || journal.version !== 2 || !Array.isArray(journal.entries) || !journal.entries.length || journal.entries.length > 1024) throw new VaultError('The recovery record is invalid.', 'RECOVERY_INVALID');
   const seen = new Set();
   for (const entry of journal.entries) {
-    if (!record(entry) || !byKey.has(entry.key) || seen.has(entry.key) || !/^[a-f0-9]{64}$/.test(entry.afterHash)) throw new VaultError('The recovery record is invalid.', 'RECOVERY_INVALID');
+    if (!record(entry) || !toolFor(entry.key) || seen.has(entry.key) || !/^[a-f0-9]{64}$/.test(entry.afterHash)) throw new VaultError('The recovery record is invalid.', 'RECOVERY_INVALID');
     seen.add(entry.key);
     if (entry.before !== null && (typeof entry.before !== 'string' || checkValue(entry.key, entry.before))) throw new VaultError('The recovery record contains unsupported data.', 'RECOVERY_INVALID');
   }
@@ -185,7 +214,7 @@ export async function applyRestore(preview, selectedToolIds, storage, session) {
   if (!entries.length) throw new VaultError('Select at least one app with changes.', 'NOTHING_SELECTED');
   // Validate again at the write boundary; preview objects are not a source of authority.
   for (const entry of entries) {
-    if (!byKey.has(entry.key) || byKey.get(entry.key).id !== entry.toolId || checkValue(entry.key, entry.value)) throw new VaultError('The restore selection is invalid.');
+    if (!toolFor(entry.key) || toolFor(entry.key).id !== entry.toolId || checkValue(entry.key, entry.value)) throw new VaultError('The restore selection is invalid.');
     if (entry.before !== null && checkValue(entry.key, entry.before)) throw new VaultError('Current credential-bearing settings cannot be replaced.');
     if (get(storage, entry.key) !== entry.before) throw new VaultError('App data changed after the preview. Review the backup again before restoring.', 'STALE_PREVIEW');
   }

@@ -41,7 +41,7 @@ html[data-atlas-app="atlas-hub"] body{margin:0;font:400 16px/1.45 var(--ax-font)
 #atlas{max-width:1520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) max(22px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px));font-family:var(--ax-font)}
 #atlas :is(h1,h2,h3,p){margin:0;font-family:var(--ax-font)}
 #atlas a{color:inherit}
-#atlas button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;box-shadow:none!important;min-height:0;filter:none}
+#atlas button:not(.btn){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;box-shadow:none!important;min-height:0;filter:none}
 #atlas :focus-visible,.ax-sheet :focus-visible{outline:2.5px solid var(--accent)!important;outline-offset:3px}
 #atlas kbd{font:600 .72em/1 var(--ax-mono);padding:.25em .45em;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;color:var(--muted);background:var(--card)}
 #atlas [hidden],.ax-sheet [hidden]{display:none!important}
@@ -274,6 +274,25 @@ html[data-atlas-app="atlas-hub"] body{margin:0;font:400 16px/1.45 var(--ax-font)
 #atlas .hub-card .hub-private{display:inline-block;margin:0 0 3px;font:600 .66rem var(--ax-mono);color:var(--accent);letter-spacing:0;text-transform:none}
 #atlas .gz-cols .hub-archive{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0 54px;font-size:.8rem}
 #atlas .gz-cols .hub-archive a{color:var(--muted);text-underline-offset:3px}
+
+/* ── Back up and restore ───────────────────────────────────────────────── */
+#atlas .backup{margin-top:8px;border:1px solid var(--line-strong);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
+#atlas .backup>summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 16px;padding:18px 22px;cursor:pointer;list-style:none}
+#atlas .backup>summary::-webkit-details-marker{display:none}
+#atlas .backup>summary::after{content:'';grid-column:3;grid-row:1/3;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+#atlas .backup[open]>summary::after{transform:rotate(-135deg)}
+#atlas .backup-title{font:700 1.15rem/1.2 var(--ax-font);letter-spacing:-.01em}
+#atlas .backup-note{grid-column:1/3;color:var(--muted);font-size:.9rem}
+#atlas .backup-tip{margin:0 22px 4px;padding:12px 14px;border-radius:14px;background:var(--card-2);color:var(--ink);font-size:.9rem;line-height:1.5}
+#atlas .backup .vault{margin:0!important;padding:6px 22px 22px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#atlas .backup .vault p{margin:10px 0;color:var(--muted)}
+#atlas .backup .vault h2{margin:4px 0 0;font:700 1.25rem/1.25 var(--ax-font);color:var(--ink)}
+#atlas .backup .vault h3{margin:0 0 8px;color:var(--ink)}
+#atlas .backup .vault .eyebrow{font:500 .74rem var(--ax-mono);color:var(--muted)}
+#atlas .backup .vault-chips span{background:var(--card-2);box-shadow:none;border-color:var(--line)}
+#atlas .backup .vault .btn{border-radius:999px!important}
+#atlas .backup .vault .btn.primary{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+@media (max-width:759px){#atlas .backup>summary{padding:16px}#atlas .backup-tip{margin:0 16px 4px}#atlas .backup .vault{padding:6px 16px 18px}}
 
 /* ── Footer ─────────────────────────────────────────────────────────────── */
 #atlas>footer{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}

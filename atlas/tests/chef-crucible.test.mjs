@@ -10,8 +10,9 @@ function app(name,saved,options={}){
   if(options.raw!==undefined)records.set(key+':state',options.raw);
   const writes=[],messages=[],prompts=[];
   const context=vm.createContext({console,setTimeout,clearTimeout,
+    location:{hash:""},
     Date:class extends Date{constructor(...args){super(...(args.length?args:[options.clock?.now||options.now||'2026-10-05T12:00:00']));}static now(){return new Date(options.clock?.now||options.now||'2026-10-05T12:00:00').getTime();}},
-    window:{AtlasCraftUI:{announce:m=>messages.push(m)}},
+    window:{history:{pushState(){}},AtlasCraftUI:{announce:m=>messages.push(m)}},
     document:options.document||{addEventListener(){},getElementById(){return null;}},
     localStorage:{getItem:k=>records.get(k)??null,setItem(k,v){if(options.failSave)throw Error('storage full');writes.push(k);records.set(k,v);}},
     confirm:message=>{prompts.push(message);return options.accept!==false;}
@@ -74,8 +75,8 @@ test('The rolling window has exactly seven correctly labelled days from any week
   const controls=chefControls(),a=app('chef',{...chefState(),plan:{}},{document:controls.document,now:'2026-10-07T12:00:00'});
   a.run('renderPlanner()');
   assert.deepEqual(a.json('planningDays().map(d=>d.weekday)'),['Wednesday','Thursday','Friday','Saturday','Sunday','Monday','Tuesday']);
-  assert.match(controls.nodes.get('#week').innerHTML,/<h3>Today <span[^>]*>Wednesday/);
-  assert.match(controls.nodes.get('#week').innerHTML,/<h3>Monday <span[^>]*>Day 6/);
+  assert.match(controls.nodes.get('#week').innerHTML,/<summary><strong>Today · Wednesday/);
+  assert.match(controls.nodes.get('#week').innerHTML,/<summary><strong>Monday<\/strong>/);
   assert.ok(!controls.nodes.get('#week').innerHTML.includes('Oct '));
 });
 
@@ -439,11 +440,11 @@ test('Fit Foodie imports every recipe page once and retains all 200 existing rec
   const separators=new Set([14,24,29,33,37,43,46,68,74,78,82,94,97,103,108]);
   const expected=Array.from({length:109},(_,i)=>i+2).filter(p=>!separators.has(p));
   assert.deepEqual(a.json('RECIPES.filter(x=>x.tags.includes("fitfoodie")).map(x=>x.source.page)'),expected);
-  assert.equal(a.run('RECIPES.length'),449);
-  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),449);
+  assert.equal(a.run('RECIPES.length'),457);
+  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),457);
   assert.equal(a.run('RECIPES.filter(x=>x.source).every(x=>x.steps.every(s=>!/^Page\\b/i.test(s)))'),true);
   assert.equal(a.run('BY_ID["ff-002"].steps.length'),6);
-  assert.equal(a.run('RECIPES.filter(x=>!x.source).length'),200);
+  assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
   assert.equal(a.run('RECIPES.every(x=>x.ingredients.length&&x.steps.length&&validServings(x.servings))'),true);
   assert.equal(a.writes.length,0);
   assert.deepEqual(a.json('state.plan'),chefState().plan);
@@ -567,7 +568,7 @@ test('Chef loads legacy plans without changing recipes, favourites or records',(
   const saved=chefState(),a=app('chef',saved);
   assert.deepEqual(a.json('state.plan'),saved.plan);assert.deepEqual(a.json('state.favourites'),saved.favourites);
   assert.equal(a.writes.length,0);assert.equal(a.run('slotServings("mon","breakfast",BY_ID.b01)'),4);
-  assert.equal(a.run('RECIPES.filter(x=>!x.source).length'),200);
+  assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
   assert.equal(a.run('RECIPES.every(x=>cardHtml(x,false).includes("data-cook"))'),true);
 });
 test('Declining replacement leaves the plan and servings unchanged',()=>{
@@ -656,7 +657,7 @@ test('Recipe Book batches scale measured ingredients without inventing servings 
   assert.equal(nutella.fixedBatch,true);
   assert.equal(a.run('ingredientFactor('+JSON.stringify(nutella)+',2)'),1);
   const html=a.run('cardHtml(BY_ID['+JSON.stringify(pasta.id)+'],false)');
-  assert.ok(html.includes('Plan days'));assert.ok(!html.includes('data-plan-servings'));assert.ok(!html.includes('nullg protein'));
+  assert.ok(html.includes('Plan meal'));assert.ok(!html.includes('data-plan-servings'));assert.ok(!html.includes('nullg protein'));
   assert.ok(html.includes('rel="noopener noreferrer"'));
   const drink=a.json('RECIPES.find(x=>x.name.startsWith("Jalapeño Lime Infused"))');
   assert.ok(!drink.ingredients.some(i=>i.n.includes('quart-sized jar')));
@@ -693,3 +694,16 @@ test('canceling a meal edit preserves saved preparation and all other records',(
  const a=app('chef',chefState());const remote={...chefState(),favourites:{b01:true,b02:true}};a.records.set('chef:state',JSON.stringify(remote));assert.equal(a.run('setState({ratings:{b01:4,b02:5}})'),true);assert.equal(a.json('state').favourites.b02,true);
  a.records.set('chef:state',JSON.stringify({...a.json('state'),ratings:{b01:4,b02:2}}));assert.equal(a.run('setState({ratings:{b01:4,b02:3}})'),false);assert.equal(JSON.parse(a.records.get('chef:state')).ratings.b02,2);assert.equal(a.run('chefRecord.pending.ratings.b02'),3);
  });
+
+test('Packed lunches scale one preparation and leave later meal slots available',()=>{
+  const a=app('chef',{...chefState(),plan:{},checked:{}});
+  a.run("const d={...daysPlan('kitchen-crispy-gnocchi',planningStart(),1,2),lunchPortions:2};savePreparation(d)");
+  assert.equal(a.run('weekMeals().filter(x=>x.entry).length'),1);
+  assert.equal(a.run('preparationFactor(allPreparations()[0])'),2);
+  assert.match(a.run('groceryExport()'),/shelf-stable potato gnocchi — 700 g/);
+  assert.equal(a.run('validPreparation({...d,lunchPortions:-2})'),false);
+  assert.equal(a.run('validPreparation({...d,lunchPortions:499})'),false);
+  const reopened=app('chef',JSON.parse(a.records.get('chef:state')));
+  assert.equal(reopened.run('cookingPortions(allPreparations()[0])'),4);
+  assert.equal(reopened.writes.length,0);
+});
