@@ -382,11 +382,11 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map h2::before {
 .map-hint {margin:8px 0 18px}
 .map-groups,.map-resource-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 22px}
 .map-groups {grid-template-areas:"life work community" "life work learning" "life work system";grid-template-rows:auto auto 1fr}
-.map-groups>.map-branch[data-branch="life"] {grid-area:life;--branch:#6ce1e7}
-.map-groups>.map-branch[data-branch="work"] {grid-area:work;--branch:#f3c581}
-.map-groups>.map-branch[data-branch="community"] {grid-area:community;--branch:#c6a6fb}
-.map-groups>.map-branch[data-branch="learning"] {grid-area:learning;--branch:#99cbfc}
-.map-groups>.map-branch[data-branch="system"] {grid-area:system;--branch:#9cd9b6}
+.map-groups>.map-branch[data-branch="life"] {grid-area:life;--branch:var(--region-life)}
+.map-groups>.map-branch[data-branch="work"] {grid-area:work;--branch:var(--region-work)}
+.map-groups>.map-branch[data-branch="community"] {grid-area:community;--branch:var(--region-community)}
+.map-groups>.map-branch[data-branch="learning"] {grid-area:learning;--branch:var(--region-learning)}
+.map-groups>.map-branch[data-branch="system"] {grid-area:system;--branch:var(--region-system)}
 .map-groups.is-filtered {grid-template-areas:none;grid-template-rows:auto}
 .map-groups.is-filtered>.map-branch[data-branch] {grid-area:auto}
 .map-branch {min-width:0;--branch:#9bbac6}
@@ -448,6 +448,8 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map .map-branch-
 html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map .map-branch-title>span {color:var(--branch)!important}
 html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map #map-query::placeholder {color:#afc8d2!important;opacity:1!important}
 
+:root {--region-life:#95f4bb;--region-work:#f6c37d;--region-community:#e8a6ee;--region-learning:#b7d2ff;--region-system:#9fe6dc;}
+
 /* Relief chart. Every region has a fixed bearing, coastline, landmark and name. */
 .region-chart {
   position:relative; isolation:isolate; overflow:hidden; aspect-ratio:2.27;
@@ -471,11 +473,11 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map #map-query::
   transform:translate(-50%,-50%);display:grid;place-items:center;min-width:0;text-decoration:none;
   border:0!important;background:none!important;box-shadow:none!important;touch-action:manipulation;
 }
-.region-port[data-region="life"] {--rx:24%;--ry:26%;--rw:34%;--tile-y:0%;--ink:#95f4bb}
-.region-port[data-region="work"] {--rx:76%;--ry:24%;--rw:34%;--tile-y:25%;--ink:#f6c37d}
-.region-port[data-region="community"] {--rx:50%;--ry:50%;--rw:25%;--tile-y:50%;--ink:#e8a6ee}
-.region-port[data-region="learning"] {--rx:23%;--ry:75%;--rw:33%;--tile-y:75%;--ink:#b7d2ff}
-.region-port[data-region="system"] {--rx:77%;--ry:76%;--rw:32%;--tile-y:100%;--ink:#9fe6dc}
+.region-port[data-region="life"] {--rx:24%;--ry:26%;--rw:34%;--tile-y:0%;--ink:var(--region-life)}
+.region-port[data-region="work"] {--rx:76%;--ry:24%;--rw:34%;--tile-y:25%;--ink:var(--region-work)}
+.region-port[data-region="community"] {--rx:50%;--ry:50%;--rw:25%;--tile-y:50%;--ink:var(--region-community)}
+.region-port[data-region="learning"] {--rx:23%;--ry:75%;--rw:33%;--tile-y:75%;--ink:var(--region-learning)}
+.region-port[data-region="system"] {--rx:77%;--ry:76%;--rw:32%;--tile-y:100%;--ink:var(--region-system)}
 .region-terrain {position:absolute;inset:0;background-image:url('atlas-regions.webp?v=74aa576b154f');background-repeat:no-repeat;background-size:100% 500%;background-position:50% var(--tile-y);filter:drop-shadow(0 4px 4px #00121999);pointer-events:none;transition:filter .18s}
 .region-caption {position:absolute;left:50%;top:65%;transform:translateX(-50%);display:inline-flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap;padding:6px 9px;border:1px solid color-mix(in srgb,var(--ink) 64%,#17252e);border-radius:6px;background:#061823ef;box-shadow:0 3px 10px #0007}
 #atlas-map .region-caption strong {font:600 clamp(.82rem,1.2vw,1.04rem)/1.2 var(--hud-display);color:#f4fbfc!important}
@@ -508,3 +510,9 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="atlas-hub"] #atlas-map #map-query::
 #map-groups .map-branch-title::before {display:none}
 .map-branch-title svg,.map-detail-area svg {width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .map-detail-area {display:flex;align-items:center;gap:8px}
+
+.map-detail[data-region="life"] .map-detail-area {color:var(--region-life)!important}
+.map-detail[data-region="work"] .map-detail-area {color:var(--region-work)!important}
+.map-detail[data-region="community"] .map-detail-area {color:var(--region-community)!important}
+.map-detail[data-region="learning"] .map-detail-area {color:var(--region-learning)!important}
+.map-detail[data-region="system"] .map-detail-area {color:var(--region-system)!important}
