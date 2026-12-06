@@ -129,3 +129,30 @@ test('backup creation refuses a mixture of snapshots if another tab changes a re
   store.getItem = () => ++reads === 1 ? map('Old') : map('New');
   assert.throws(() => createBackup(store), { code: 'STALE_BACKUP' });
 });
+
+test('one backup covers every suite app, including NorthPlan plans stored under their own prefix', async () => {
+  const store = new Storage({
+    'atlas.library.v1': '{"books":[]}', 'chef:state': '{"favourites":[]}', 'chef:schema-version': '3',
+    'crucible:state': '{"day":4}', 'quinton.compass.v2': '{}', 'advisor-guild:v1': '{"xp":12}',
+    'yourwealth_v1': '{"accounts":[]}', 'northplan_v1': '{"sessions":[]}', 'northplan_disclaimer_dismissed': 'true',
+    'np:plan-a:income': '{"salary":1}', 'np:plan-a:months': '[]', 'twcf_income': '[]', 'np:': '{}',
+    'aqueduct-offline-v1': 'ciphertext-not-json', 'atlas.reminders.v1': '{"reminders":[]}', 'portfolio-studio:meeting:v1': '{"sync":{"accessToken":"private"}}',
+    'lifemap:hud-boot': '1', 'gang-ops:data': '{}'
+  });
+  const inv = Object.fromEntries(inventory(store).map(t => [t.id, t.count]));
+  assert.equal(inv.northplan, 5);
+  const {payload, excluded} = createBackup(store);
+  for (const key of ['atlas.library.v1', 'chef:schema-version', 'np:plan-a:income', 'twcf_income', 'northplan_disclaimer_dismissed', 'aqueduct-offline-v1', 'yourwealth_v1']) assert(key in payload.data, key);
+  assert.equal('np:' in payload.data, false, 'a bare prefix is not a record');
+  assert('atlas.reminders.v1' in payload.data);
+  assert.equal('portfolio-studio:meeting:v1' in payload.data, false, 'credential-bearing entries stay out');
+  assert(excluded.some(e => e.key === 'portfolio-studio:meeting:v1' && /credential/i.test(e.reason)));
+  assert.equal(JSON.stringify(payload).includes('private'), false);
+  assert.equal('lifemap:hud-boot' in payload.data || 'gang-ops:data' in payload.data, false);
+  const target = new Storage({});
+  const plan = preview(payload.data, target);
+  assert(plan.entries.some(e => e.key === 'np:plan-a:income' && e.toolId === 'northplan' && e.action === 'add'));
+  await applyRestore(plan, [...new Set(plan.entries.map(e => e.toolId))], target, new Storage({}));
+  assert.equal(target.values.get('aqueduct-offline-v1'), 'ciphertext-not-json');
+  assert.equal(target.values.get('np:plan-a:months'), '[]');
+});
