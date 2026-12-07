@@ -134,79 +134,77 @@
 :where(html.atlas-neumo[data-atlas-app="life-ledger"]) :is([style^="color:#f6e2ad" i],[style*=";color:#f6e2ad" i],[style*="; color:#f6e2ad" i],[style^="color: #f6e2ad" i],[style*=";color: #f6e2ad" i],[style*="; color: #f6e2ad" i]){color:var(--neo-accent)!important;}
 
 /* workout-forge */
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]),:where(html.atlas-neumo[data-atlas-app="workout-forge"]) body{background:var(--neo-canvas);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) body{color:var(--neo-ink);background:radial-gradient(1200px 700px at 50% -10%,var(--neo-canvas) 0%,transparent 60%),
-  radial-gradient(900px 600px at 90% 10%,var(--neo-canvas) 0%,transparent 55%),
-  linear-gradient(180deg,var(--neo-canvas) 0%,var(--neo-canvas) 100%);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .homebtn{border:1px solid var(--neo-edge-77551a-a400);color:var(--neo-accent);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .appbar{background:var(--neo-canvas);border-bottom:1px solid var(--neo-line);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .appbar-title{color:var(--neo-ink);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .appbar-pill{border:1px solid var(--neo-edge-a1334f-a400);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .eyebrow{color:var(--neo-muted);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .panel{background:linear-gradient(180deg,var(--neo-canvas),var(--neo-canvas));border:1px solid var(--neo-line);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .bartrack{background:var(--neo-surface-27344a-a70);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .num{background:var(--neo-surface-27344a-a50);border:1px solid var(--neo-line);color:var(--neo-blue);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .num:focus{border-color:var(--neo-edge-77551a-a400);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :focus-visible{outline:2px solid var(--neo-edge-77551a-a400);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .overlay{background:var(--neo-canvas);}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:\"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*=";background:\"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*="; background:\"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style^="background: \"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*=";background: \"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*="; background: \"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i]){background:"+(on?accent:"var(--neo-surface-27344a-a40)")+"!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:#6f7798" i],[style*=";background:#6f7798" i],[style*="; background:#6f7798" i],[style^="background: #6f7798" i],[style*=";background: #6f7798" i],[style*="; background: #6f7798" i]){background:var(--neo-inset)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:linear-gradient(90deg,#888,#bbb)" i],[style*=";background:linear-gradient(90deg,#888,#bbb)" i],[style*="; background:linear-gradient(90deg,#888,#bbb)" i],[style^="background: linear-gradient(90deg,#888,#bbb)" i],[style*=";background: linear-gradient(90deg,#888,#bbb)" i],[style*="; background: linear-gradient(90deg,#888,#bbb)" i]){background:linear-gradient(90deg,var(--neo-inset),var(--neo-inset))!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(10,12,22,.65)" i],[style*=";background:rgba(10,12,22,.65)" i],[style*="; background:rgba(10,12,22,.65)" i],[style^="background: rgba(10,12,22,.65)" i],[style*=";background: rgba(10,12,22,.65)" i],[style*="; background: rgba(10,12,22,.65)" i]){background:var(--neo-surface-e7ecf2-a650)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(20,23,38,.97)" i],[style*=";background:rgba(20,23,38,.97)" i],[style*="; background:rgba(20,23,38,.97)" i],[style^="background: rgba(20,23,38,.97)" i],[style*=";background: rgba(20,23,38,.97)" i],[style*="; background: rgba(20,23,38,.97)" i]){background:var(--neo-canvas)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.02)" i],[style*=";background:rgba(255,255,255,.02)" i],[style*="; background:rgba(255,255,255,.02)" i],[style^="background: rgba(255,255,255,.02)" i],[style*=";background: rgba(255,255,255,.02)" i],[style*="; background: rgba(255,255,255,.02)" i]){background:var(--neo-surface-27344a-a20)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.025)" i],[style*=";background:rgba(255,255,255,.025)" i],[style*="; background:rgba(255,255,255,.025)" i],[style^="background: rgba(255,255,255,.025)" i],[style*=";background: rgba(255,255,255,.025)" i],[style*="; background: rgba(255,255,255,.025)" i]){background:var(--neo-surface-27344a-a25)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.028)" i],[style*=";background:rgba(255,255,255,.028)" i],[style*="; background:rgba(255,255,255,.028)" i],[style^="background: rgba(255,255,255,.028)" i],[style*=";background: rgba(255,255,255,.028)" i],[style*="; background: rgba(255,255,255,.028)" i]){background:var(--neo-surface-27344a-a28)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.03)" i],[style*=";background:rgba(255,255,255,.03)" i],[style*="; background:rgba(255,255,255,.03)" i],[style^="background: rgba(255,255,255,.03)" i],[style*=";background: rgba(255,255,255,.03)" i],[style*="; background: rgba(255,255,255,.03)" i]){background:var(--neo-surface-27344a-a30)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.04)" i],[style*=";background:rgba(255,255,255,.04)" i],[style*="; background:rgba(255,255,255,.04)" i],[style^="background: rgba(255,255,255,.04)" i],[style*=";background: rgba(255,255,255,.04)" i],[style*="; background: rgba(255,255,255,.04)" i]){background:var(--neo-surface-27344a-a40)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.05)" i],[style*=";background:rgba(255,255,255,.05)" i],[style*="; background:rgba(255,255,255,.05)" i],[style^="background: rgba(255,255,255,.05)" i],[style*=";background: rgba(255,255,255,.05)" i],[style*="; background: rgba(255,255,255,.05)" i]){background:var(--neo-surface-27344a-a50)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.06)" i],[style*=";background:rgba(255,255,255,.06)" i],[style*="; background:rgba(255,255,255,.06)" i],[style^="background: rgba(255,255,255,.06)" i],[style*=";background: rgba(255,255,255,.06)" i],[style*="; background: rgba(255,255,255,.06)" i]){background:var(--neo-surface-27344a-a60)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.55)" i],[style*=";background:rgba(255,255,255,.55)" i],[style*="; background:rgba(255,255,255,.55)" i],[style^="background: rgba(255,255,255,.55)" i],[style*=";background: rgba(255,255,255,.55)" i],[style*="; background: rgba(255,255,255,.55)" i]){background:var(--neo-inset)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(6,7,14,.97)" i],[style*=";background:rgba(6,7,14,.97)" i],[style*="; background:rgba(6,7,14,.97)" i],[style^="background: rgba(6,7,14,.97)" i],[style*=";background: rgba(6,7,14,.97)" i],[style*="; background: rgba(6,7,14,.97)" i]){background:var(--neo-canvas)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*=";border:1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*="; border:1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style^="border: 1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*=";border: 1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*="; border: 1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i]){border:1px solid "+(on?accent:"var(--neo-line)")+"!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.1)" i],[style*=";border:1px solid rgba(120,130,180,.1)" i],[style*="; border:1px solid rgba(120,130,180,.1)" i],[style^="border: 1px solid rgba(120,130,180,.1)" i],[style*=";border: 1px solid rgba(120,130,180,.1)" i],[style*="; border: 1px solid rgba(120,130,180,.1)" i]){border:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.16)" i],[style*=";border:1px solid rgba(120,130,180,.16)" i],[style*="; border:1px solid rgba(120,130,180,.16)" i],[style^="border: 1px solid rgba(120,130,180,.16)" i],[style*=";border: 1px solid rgba(120,130,180,.16)" i],[style*="; border: 1px solid rgba(120,130,180,.16)" i]){border:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.2)" i],[style*=";border:1px solid rgba(120,130,180,.2)" i],[style*="; border:1px solid rgba(120,130,180,.2)" i],[style^="border: 1px solid rgba(120,130,180,.2)" i],[style*=";border: 1px solid rgba(120,130,180,.2)" i],[style*="; border: 1px solid rgba(120,130,180,.2)" i]){border:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.22)" i],[style*=";border:1px solid rgba(120,130,180,.22)" i],[style*="; border:1px solid rgba(120,130,180,.22)" i],[style^="border: 1px solid rgba(120,130,180,.22)" i],[style*=";border: 1px solid rgba(120,130,180,.22)" i],[style*="; border: 1px solid rgba(120,130,180,.22)" i]){border:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.25)" i],[style*=";border:1px solid rgba(120,130,180,.25)" i],[style*="; border:1px solid rgba(120,130,180,.25)" i],[style^="border: 1px solid rgba(120,130,180,.25)" i],[style*=";border: 1px solid rgba(120,130,180,.25)" i],[style*="; border: 1px solid rgba(120,130,180,.25)" i]){border:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(240,183,62,.28)" i],[style*=";border:1px solid rgba(240,183,62,.28)" i],[style*="; border:1px solid rgba(240,183,62,.28)" i],[style^="border: 1px solid rgba(240,183,62,.28)" i],[style*=";border: 1px solid rgba(240,183,62,.28)" i],[style*="; border: 1px solid rgba(240,183,62,.28)" i]){border:1px solid var(--neo-edge-77551a-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(240,183,62,.32)" i],[style*=";border:1px solid rgba(240,183,62,.32)" i],[style*="; border:1px solid rgba(240,183,62,.32)" i],[style^="border: 1px solid rgba(240,183,62,.32)" i],[style*=";border: 1px solid rgba(240,183,62,.32)" i],[style*="; border: 1px solid rgba(240,183,62,.32)" i]){border:1px solid var(--neo-edge-77551a-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(69,200,216,.22)" i],[style*=";border:1px solid rgba(69,200,216,.22)" i],[style*="; border:1px solid rgba(69,200,216,.22)" i],[style^="border: 1px solid rgba(69,200,216,.22)" i],[style*=";border: 1px solid rgba(69,200,216,.22)" i],[style*="; border: 1px solid rgba(69,200,216,.22)" i]){border:1px solid var(--neo-edge-176579-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(69,200,216,.3)" i],[style*=";border:1px solid rgba(69,200,216,.3)" i],[style*="; border:1px solid rgba(69,200,216,.3)" i],[style^="border: 1px solid rgba(69,200,216,.3)" i],[style*=";border: 1px solid rgba(69,200,216,.3)" i],[style*="; border: 1px solid rgba(69,200,216,.3)" i]){border:1px solid var(--neo-edge-176579-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(69,200,216,.35)" i],[style*=";border:1px solid rgba(69,200,216,.35)" i],[style*="; border:1px solid rgba(69,200,216,.35)" i],[style^="border: 1px solid rgba(69,200,216,.35)" i],[style*=";border: 1px solid rgba(69,200,216,.35)" i],[style*="; border: 1px solid rgba(69,200,216,.35)" i]){border:1px solid var(--neo-edge-176579-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-bottom:1px solid rgba(120,130,180,.07)" i],[style*=";border-bottom:1px solid rgba(120,130,180,.07)" i],[style*="; border-bottom:1px solid rgba(120,130,180,.07)" i],[style^="border-bottom: 1px solid rgba(120,130,180,.07)" i],[style*=";border-bottom: 1px solid rgba(120,130,180,.07)" i],[style*="; border-bottom: 1px solid rgba(120,130,180,.07)" i]){border-bottom:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-color:rgba(240,183,62,.4)" i],[style*=";border-color:rgba(240,183,62,.4)" i],[style*="; border-color:rgba(240,183,62,.4)" i],[style^="border-color: rgba(240,183,62,.4)" i],[style*=";border-color: rgba(240,183,62,.4)" i],[style*="; border-color: rgba(240,183,62,.4)" i]){border-color:var(--neo-edge-77551a-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-color:rgba(240,183,62,.5)" i],[style*=";border-color:rgba(240,183,62,.5)" i],[style*="; border-color:rgba(240,183,62,.5)" i],[style^="border-color: rgba(240,183,62,.5)" i],[style*=";border-color: rgba(240,183,62,.5)" i],[style*="; border-color: rgba(240,183,62,.5)" i]){border-color:var(--neo-edge-77551a-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-color:rgba(240,183,62,.55)" i],[style*=";border-color:rgba(240,183,62,.55)" i],[style*="; border-color:rgba(240,183,62,.55)" i],[style^="border-color: rgba(240,183,62,.55)" i],[style*=";border-color: rgba(240,183,62,.55)" i],[style*="; border-color: rgba(240,183,62,.55)" i]){border-color:var(--neo-edge-77551a-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px dashed rgba(120,130,180,.18)" i],[style*=";border-top:1px dashed rgba(120,130,180,.18)" i],[style*="; border-top:1px dashed rgba(120,130,180,.18)" i],[style^="border-top: 1px dashed rgba(120,130,180,.18)" i],[style*=";border-top: 1px dashed rgba(120,130,180,.18)" i],[style*="; border-top: 1px dashed rgba(120,130,180,.18)" i]){border-top:1px dashed var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px solid rgba(120,130,180,.1)" i],[style*=";border-top:1px solid rgba(120,130,180,.1)" i],[style*="; border-top:1px solid rgba(120,130,180,.1)" i],[style^="border-top: 1px solid rgba(120,130,180,.1)" i],[style*=";border-top: 1px solid rgba(120,130,180,.1)" i],[style*="; border-top: 1px solid rgba(120,130,180,.1)" i]){border-top:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px solid rgba(120,130,180,.12)" i],[style*=";border-top:1px solid rgba(120,130,180,.12)" i],[style*="; border-top:1px solid rgba(120,130,180,.12)" i],[style^="border-top: 1px solid rgba(120,130,180,.12)" i],[style*=";border-top: 1px solid rgba(120,130,180,.12)" i],[style*="; border-top: 1px solid rgba(120,130,180,.12)" i]){border-top:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px solid rgba(47,209,128,.3)" i],[style*=";border-top:1px solid rgba(47,209,128,.3)" i],[style*="; border-top:1px solid rgba(47,209,128,.3)" i],[style^="border-top: 1px solid rgba(47,209,128,.3)" i],[style*=";border-top: 1px solid rgba(47,209,128,.3)" i],[style*="; border-top: 1px solid rgba(47,209,128,.3)" i]){border-top:1px solid var(--neo-edge-23664e-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:\"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*=";color:\"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*="; color:\"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style^="color: \"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*=";color: \"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*="; color: \"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i]){color:"+(on?"var(--neo-ink)":"var(--neo-muted)")+"!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#0c0e1a" i],[style*=";color:#0c0e1a" i],[style*="; color:#0c0e1a" i],[style^="color: #0c0e1a" i],[style*=";color: #0c0e1a" i],[style*="; color: #0c0e1a" i]){color:var(--neo-ink)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#2fd180" i],[style*=";color:#2fd180" i],[style*="; color:#2fd180" i],[style^="color: #2fd180" i],[style*=";color: #2fd180" i],[style*="; color: #2fd180" i]){color:var(--neo-green)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#45c8d8" i],[style*=";color:#45c8d8" i],[style*="; color:#45c8d8" i],[style^="color: #45c8d8" i],[style*=";color: #45c8d8" i],[style*="; color: #45c8d8" i]){color:var(--neo-cyan)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#4e5573" i],[style*=";color:#4e5573" i],[style*="; color:#4e5573" i],[style^="color: #4e5573" i],[style*=";color: #4e5573" i],[style*="; color: #4e5573" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#5d647f" i],[style*=";color:#5d647f" i],[style*="; color:#5d647f" i],[style^="color: #5d647f" i],[style*=";color: #5d647f" i],[style*="; color: #5d647f" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#5f667f" i],[style*=";color:#5f667f" i],[style*="; color:#5f667f" i],[style^="color: #5f667f" i],[style*=";color: #5f667f" i],[style*="; color: #5f667f" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#6f7798" i],[style*=";color:#6f7798" i],[style*="; color:#6f7798" i],[style^="color: #6f7798" i],[style*=";color: #6f7798" i],[style*="; color: #6f7798" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#777f9e" i],[style*=";color:#777f9e" i],[style*="; color:#777f9e" i],[style^="color: #777f9e" i],[style*=";color: #777f9e" i],[style*="; color: #777f9e" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#7c84a8" i],[style*=";color:#7c84a8" i],[style*="; color:#7c84a8" i],[style^="color: #7c84a8" i],[style*=";color: #7c84a8" i],[style*="; color: #7c84a8" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#8089a8" i],[style*=";color:#8089a8" i],[style*="; color:#8089a8" i],[style^="color: #8089a8" i],[style*=";color: #8089a8" i],[style*="; color: #8089a8" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#8a7440" i],[style*=";color:#8a7440" i],[style*="; color:#8a7440" i],[style^="color: #8a7440" i],[style*=";color: #8a7440" i],[style*="; color: #8a7440" i]){color:var(--neo-accent)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#9aa2c0" i],[style*=";color:#9aa2c0" i],[style*="; color:#9aa2c0" i],[style^="color: #9aa2c0" i],[style*=";color: #9aa2c0" i],[style*="; color: #9aa2c0" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#a8ccd4" i],[style*=";color:#a8ccd4" i],[style*="; color:#a8ccd4" i],[style^="color: #a8ccd4" i],[style*=";color: #a8ccd4" i],[style*="; color: #a8ccd4" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#aab2d0" i],[style*=";color:#aab2d0" i],[style*="; color:#aab2d0" i],[style^="color: #aab2d0" i],[style*=";color: #aab2d0" i],[style*="; color: #aab2d0" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#c4cae4" i],[style*=";color:#c4cae4" i],[style*="; color:#c4cae4" i],[style^="color: #c4cae4" i],[style*=";color: #c4cae4" i],[style*="; color: #c4cae4" i]){color:var(--neo-ink)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#cfd4ea" i],[style*=";color:#cfd4ea" i],[style*="; color:#cfd4ea" i],[style^="color: #cfd4ea" i],[style*=";color: #cfd4ea" i],[style*="; color: #cfd4ea" i]){color:var(--neo-ink)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#dfe3f4" i],[style*=";color:#dfe3f4" i],[style*="; color:#dfe3f4" i],[style^="color: #dfe3f4" i],[style*=";color: #dfe3f4" i],[style*="; color: #dfe3f4" i]){color:var(--neo-ink)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#e0c88a" i],[style*=";color:#e0c88a" i],[style*="; color:#e0c88a" i],[style^="color: #e0c88a" i],[style*=";color: #e0c88a" i],[style*="; color: #e0c88a" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#eef0fb" i],[style*=";color:#eef0fb" i],[style*="; color:#eef0fb" i],[style^="color: #eef0fb" i],[style*=";color: #eef0fb" i],[style*="; color: #eef0fb" i]){color:var(--neo-blue)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f0683e" i],[style*=";color:#f0683e" i],[style*="; color:#f0683e" i],[style^="color: #f0683e" i],[style*=";color: #f0683e" i],[style*="; color: #f0683e" i]){color:var(--neo-rose)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f0b73e" i],[style*=";color:#f0b73e" i],[style*="; color:#f0b73e" i],[style^="color: #f0b73e" i],[style*=";color: #f0b73e" i],[style*="; color: #f0b73e" i]){color:var(--neo-accent)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f6d0be" i],[style*=";color:#f6d0be" i],[style*="; color:#f6d0be" i],[style^="color: #f6d0be" i],[style*=";color: #f6d0be" i],[style*="; color: #f6d0be" i]){color:var(--neo-orange)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f6d28a" i],[style*=";color:#f6d28a" i],[style*="; color:#f6d28a" i],[style^="color: #f6d28a" i],[style*=";color: #f6d28a" i],[style*="; color: #f6d28a" i]){color:var(--neo-orange)!important;}
-:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f6e2ad" i],[style*=";color:#f6e2ad" i],[style*="; color:#f6e2ad" i],[style^="color: #f6e2ad" i],[style*=";color: #f6e2ad" i],[style*="; color: #f6e2ad" i]){color:var(--neo-accent)!important;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* the-aqueduct */
 :where(html.atlas-neumo[data-atlas-app="the-aqueduct"]) .tabbar{background:var(--neo-canvas);}
