@@ -88,12 +88,7 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="library"] .atlas-page-dock .atlas-p
 html.atlas-neumo.atlas-neumo[data-atlas-app="library"] .atlas-page-dock .atlas-page-item[aria-current="page"] {text-shadow:0 0 12px color-mix(in srgb,var(--hud-hue) 70%,transparent);}
 html.atlas-neumo.atlas-neumo[data-atlas-app="library"] .atlas-page-dock .atlas-page-item[aria-current="page"]::after {content:"";position:absolute;left:28%;right:28%;bottom:3px;height:2px;border-radius:2px;background:var(--hud-hue);box-shadow:0 0 10px var(--hud-hue);}
 @media(prefers-contrast:more) {html.atlas-neumo.atlas-neumo[data-atlas-app="library"] .atlas-page-dock.core-glass-nav {border-width:2px!important;}}
-@media(prefers-reduced-motion:no-preference) {
-  html[data-atlas-app="library"] main.hud-scan-in>* {animation:hud-view-in .55s cubic-bezier(.2,.8,.2,1);}
-  html[data-atlas-app="library"] main.hud-scan-in .library-opening h1 {animation:hud-glitch .5s steps(2) 1;}
-}
-@keyframes hud-view-in {0%{clip-path:inset(0 0 100% 0);filter:brightness(1.8);}70%{clip-path:inset(0 0 0 0);filter:brightness(1.15);}100%{clip-path:inset(0 0 0 0);filter:none;}}
-@keyframes hud-glitch {0%{text-shadow:-3px 0 #ff2bd6,3px 0 #2bf4ff;transform:translateX(2px);}40%{text-shadow:2px 0 #ff2bd6,-2px 0 #2bf4ff;transform:translateX(-1px);}100%{transform:none;}}/* Shared HUD components: the common rules now live in shared/hud-core.css; these are this app's variants.
+/* Shared HUD components: the common rules now live in shared/hud-core.css; these are this app's variants.
    Previously: Shared HUD components (same as Life Ledger). *//* Logging shockwave. */
 .hud-burst {position:fixed;z-index:80;width:0;height:0;pointer-events:none;--burst:var(--hud-hue);color:var(--burst);}/* Boot sequence. */
 .hud-boot {

@@ -15,7 +15,7 @@ try{
   const ctx=await browser.newContext({viewport:{width,height:width===852?393:852},colorScheme:theme,reducedMotion:'reduce',timezoneId:'America/Winnipeg',contrast:size===32?'more':'no-preference'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await ctx.route('https://qchamby204.github.io/my-dashboards/**',async r=>{try{const f=new URL(r.request().url()).pathname.replace('/my-dashboards/','');await r.fulfill({body:readFileSync(path.join(root,f)),contentType:types[path.extname(f)]||'text/plain'});}catch{await r.abort();}});
   await p.goto(origin+'/the-library.html#books');await p.waitForSelector('.library-opening');assert.equal(await p.evaluate(()=>localStorage.getItem('atlas.library.v1')),null);
-  await p.locator('[data-complete]').first().check();await p.waitForFunction(()=>localStorage.getItem('atlas.library.v1'));
+  await p.locator('[data-complete]').first().click();await p.waitForFunction(()=>localStorage.getItem('atlas.library.v1'));assert.equal(await p.locator('details.finished-book:not([open])').count(),1);
   if(size===32)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:32px!important}'});
   const before=await p.evaluate(()=>localStorage.getItem('atlas.library.v1'));
   const routes=['home','books','understanding',...(index===0?Array.from({length:14},(_,i)=>`topic/${i+1}/all/books`):['topic/1/all/books','topic/12/all/books']),'topic/1/all/distill'];

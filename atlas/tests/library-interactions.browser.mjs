@@ -70,6 +70,54 @@ try{
   assert.equal((await records()).progress[second].notes,'Searchable note');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   assert.deepEqual(errors,[]);
+  // Only the changed row is replaced. A cancelled stop leaves saved data and drafts untouched.
+  await p.goto(base+'#books');await settled();
+  const current=p.locator(`[data-book-row="${second}"]`),modal=p.locator('#modal');
+  await toggle(second).click();
+  await current.locator('summary').click();
+  await current.locator('[data-progress-page]').fill('38');
+  await listButton.click();await settled();
+  await dock.getByRole('button',{name:'All books',exact:true}).click();await settled();
+  assert.equal(await current.locator('details').evaluate(el=>el.open),true);
+  assert.equal(await current.locator('[data-progress-page]').inputValue(),'38');
+  const original=JSON.stringify(await records());
+  await current.locator('[data-action=stop-reading]').click();
+  await modal.getByRole('button',{name:'Cancel'}).click();await settled();
+  assert.equal(JSON.stringify(await records()),original);
+  assert.equal(await current.locator('[data-progress-page]').inputValue(),'38');
+  await current.locator('[data-action=stop-reading]').click();
+  await modal.locator('[data-action=pause-book]').click();await settled();
+  await p.locator('#library-status-filter').selectOption('paused');
+  assert.equal(await p.locator('.catalogue-row').count(),1);
+  assert.match(await current.innerText(),/Paused · page 5/);
+  await p.locator('#library-status-filter').selectOption('all');
+  await current.locator('[data-action=start-reading]').click();
+  await current.locator('[data-action=stop-reading]').click();
+  await modal.locator('[data-action=reset-book]').click();await settled();
+  await p.reload();await settled();
+  const reset=await records();
+  assert.equal(reset.progress[second].status,'unread');
+  assert.equal(reset.progress[second].startedAt,'');
+  assert.equal(reset.reading.pagesRead[second],0);
+  assert.equal(Object.values(reset.reading.daily).reduce((n,d)=>n+(d[second]||0),0),0);
+  assert.equal(reset.progress[second].notes,'Searchable note');
+  assert.deepEqual(reset.reading.list,[first,second]);
+  assert.equal(reset.reading.readBy,listDeadline);
+  const neighbour=await toggle(first).elementHandle();
+  await current.locator('[data-complete]').click();await settled();
+  assert.equal(await neighbour.evaluate(el=>el.isConnected),true);
+  assert.equal(await p.locator('#archive-count').textContent(),'1');
+  assert.equal(await current.evaluate(el=>el.matches('details.finished-book:not([open])')),true);
+  await current.locator('summary').focus();await p.keyboard.press('Enter');
+  await current.getByRole('button',{name:'Edit record'}).click();
+  await p.locator('#note-notes').fill('Edited in All books');await p.keyboard.press('Escape');await settled();
+  assert.equal((await records()).progress[second].notes,'Edited in All books');
+  assert.equal(await current.evaluate(el=>el.open),true);
+  await current.getByRole('button',{name:'Undo completion'}).click();await settled();
+  assert.equal((await records()).progress[second].status,'unread');
+  assert.equal(await current.locator('[data-complete]').isChecked(),false);
+  assert.equal(await p.locator('#archive-count').textContent(),'0');
+  assert.deepEqual(errors,[]);
   await p.evaluate(()=>localStorage.removeItem('atlas.library.v1'));
   await p.goto(base+'#home');await p.reload();await settled();
 
@@ -99,7 +147,7 @@ try{
   assert.equal(await p.locator('#reading-deadline').inputValue(),'2099-12-30','progress Save must preserve the visible deadline before change fires');
   await p.locator('#reading-deadline').fill('2099-12-31');await p.locator('#reading-deadline').blur();
   assert.equal((await records()).reading.pagesRead[id],64);assert.equal((await records()).reading.goals['1:all'],'2099-12-31');assert.equal(await p.locator('#reading-deadline').inputValue(),'2099-12-31');
-  await row.getByRole('button',{name:'Stop reading',exact:true}).click();assert.equal((await records()).progress[id].status,'unread');assert.equal((await records()).reading.pagesRead[id],64);assert.equal((await records()).reading.goals['1:all'],'2099-12-31');assert.equal(await p.locator('#reading-deadline').inputValue(),'2099-12-31');
+  await row.getByRole('button',{name:'Stop reading',exact:true}).click();await p.locator('#modal [data-action=pause-book]').click();await settled();assert.equal((await records()).progress[id].status,'unread');assert.equal((await records()).reading.pagesRead[id],64);assert.equal((await records()).reading.goals['1:all'],'2099-12-31');assert.equal(await p.locator('#reading-deadline').inputValue(),'2099-12-31');
   await row.getByRole('button',{name:'Resume reading',exact:true}).click();assert.equal((await records()).progress[id].status,'reading');
   await row.locator('[data-action=notes]').first().click();await p.locator('#note-notes').fill('Keep this note when toggling and logging pages.');await p.getByRole('button',{name:'Done',exact:true}).click();await settled();
   await p.goto(base+'#home');await settled();
@@ -112,7 +160,7 @@ try{
   await editor.locator('[data-progress-slider]').fill('110');await editor.getByRole('button',{name:'Save',exact:true}).click();assert.equal((await records()).reading.pagesRead[id],110);assert.equal((await records()).reading.goals['1:all'],'2099-12-31');
   await p.getByRole('button',{name:'Done',exact:true}).click();await settled();assert.equal(await p.locator('.focus-progress > progress').getAttribute('value'),'110');
   if(process.env.LIBRARY_SCREENSHOTS){await photo('progress');await card.scrollIntoViewIfNeeded();await photo('reading-card');}
-  await card.getByRole('button',{name:'Stop reading',exact:true}).click();assert.equal(await p.locator('.continue-book').count(),0);assert.equal((await records()).reading.pagesRead[id],110);assert.match((await records()).progress[id].notes,/Keep this note/);
+  await card.getByRole('button',{name:'Stop reading',exact:true}).click();await p.locator('#modal [data-action=pause-book]').click();await settled();assert.equal(await p.locator('.continue-book').count(),0);assert.equal((await records()).reading.pagesRead[id],110);assert.match((await records()).progress[id].notes,/Keep this note/);
   await p.reload();assert.equal(await p.locator('.focus-progress > progress').getAttribute('value'),'110');
   // A fixed deadline survives completion, undo, skipping, inclusion, reload and backup.
   await p.goto(base+'#topic/1/all/books');await settled();
@@ -212,4 +260,37 @@ try{
   assert.deepEqual(errors,[]);
   await context.close();
  }
+ // Run with motion enabled so a false celebration cannot hide behind reduced motion.
+ const motion=await browser.newPage({reducedMotion:'no-preference',timezoneId:'America/Winnipeg'});
+ await motion.goto(base+'#books');
+ await motion.evaluate(()=>{
+  window.milestones=0;
+  new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.classList?.contains('hud-scene'))window.milestones++;}).observe(document.body,{childList:true});
+ });
+ const scene=motion.locator('.hud-scene'),nav=motion.locator('#atlas-page-navigation');
+ const finish=async()=>{
+  await scene.waitFor({state:'visible',timeout:5000});
+  assert.equal(await scene.locator('h2').textContent(),'Book finished');
+  await motion.keyboard.press('Escape');await scene.waitFor({state:'detached'});
+ };
+ await motion.locator('[data-complete]').first().click();await finish();
+ for(const label of ['Topics','All books','Topics','All books']){
+  await nav.getByRole('button',{name:label,exact:true}).click();
+  await motion.locator(`[data-opening="${label==='Topics'?'home':'books'}"] .hud-shelf[data-done="1"]`).waitFor({timeout:5000});
+ }
+ assert.equal(await motion.evaluate(()=>window.milestones),1);
+ await motion.locator('.catalogue-row .book-title').first().click();
+ await motion.locator('#note-status').selectOption('done');
+ assert.equal(await scene.count(),0);
+ await motion.keyboard.press('Escape');await finish();
+ assert.equal(await motion.evaluate(()=>window.milestones),2);
+ await motion.locator('.catalogue-row .book-title').first().click();
+ await motion.locator('#note-status').selectOption('done');await motion.locator('#note-status').selectOption('reading');
+ await motion.keyboard.press('Escape');await motion.locator('dialog[open]').waitFor({state:'detached'});
+ await motion.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('storage unavailable');};});
+ await motion.locator('[data-complete]').first().click();
+ await motion.locator('#storage-banner').waitFor();
+ assert.equal(await motion.evaluate(()=>window.milestones),2);
+ await motion.close();
+ console.log('Completion animation fires only for a saved completion, never from navigation, cancelled completion or a failed write.');
 }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
