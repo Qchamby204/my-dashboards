@@ -41,13 +41,13 @@ try{
   const record=()=>p.evaluate(()=>localStorage.getItem('chef:state'));
   const original=await record();
   assert(await p.locator('.k-feature img').evaluate(n=>n.complete&&n.naturalWidth>0));
-  assert.equal(await p.locator('#cards .recipe-card').count(),12);
+  assert.equal(await p.locator('#cards .recipe-card').count(),24);
   assert(await p.evaluate(()=>!!window.ChefHUD&&document.documentElement.classList.contains('hud-on')));
   const firstPick=await p.locator('.k-feature h2').innerText();
   await p.locator('#k-next-pick').click();
   assert.notEqual(await p.locator('.k-feature h2').innerText(),firstPick);
   await p.locator('[data-shelf="tray"]').click();
-  assert.equal(await p.locator('#cards .recipe-card').count(),2);
+  assert.equal(await p.locator('#cards .recipe-card').count(),3);
   await p.locator('[data-shelf="all"]').click();
   if(!await p.locator('#menu-preview').isVisible())await p.locator('.k-menu summary').click();
   await p.locator('#menu-preview').click();

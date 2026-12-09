@@ -440,8 +440,8 @@ test('Fit Foodie imports every recipe page once and retains all 200 existing rec
   const separators=new Set([14,24,29,33,37,43,46,68,74,78,82,94,97,103,108]);
   const expected=Array.from({length:109},(_,i)=>i+2).filter(p=>!separators.has(p));
   assert.deepEqual(a.json('RECIPES.filter(x=>x.tags.includes("fitfoodie")).map(x=>x.source.page)'),expected);
-  assert.equal(a.run('RECIPES.length'),461);
-  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),461);
+  assert.equal(a.run('RECIPES.length'),473);
+  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),473);
   assert.equal(a.run('RECIPES.filter(x=>x.source).every(x=>x.steps.every(s=>!/^Page\\b/i.test(s)))'),true);
   assert.equal(a.run('BY_ID["ff-002"].steps.length'),6);
   assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
@@ -727,4 +727,43 @@ test('A dinner menu saves once, skips occupied nights, and counts lunch grocerie
   assert.equal(a.run('saveDinnerMenu(dinnerMenus[1],dates,false)'),true);
   assert.equal(a.run('allPreparations().reduce((n,p)=>n+cookingPortions(p),0)'),6);
   assert.equal(a.run('packedLunch(dates[1])'),'');
+});
+
+test('Each weeknight dinner has a distinct photo, instructions and a packed lunch plan',()=>{
+  const a=app('chef',chefState());
+  const dishes=a.json('kitchenRecipes.map(({id})=>({id,meal:BY_ID[id].meal,steps:BY_ID[id].steps.length,photo:kitchenPhoto(id),lunch:kitchenNotes[id][3]}))');
+  assert.equal(dishes.length,24);
+  assert.equal(new Set(dishes.map(d=>d.photo)).size,24);
+  for(const dish of dishes){
+    assert.equal(dish.meal,'dinner');
+    assert.ok(dish.steps>=3&&dish.lunch.trim(),dish.id);
+    const bytes=readFileSync(new URL('../../'+dish.photo,import.meta.url));
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP',dish.id);
+  }
+});
+
+test('New menus consolidate shared ingredients and scale down without lunches',()=>{
+  const menus=[
+    ['Lime & chipotle','frozen corn','500 g','250 g'],
+    ['Thai basil & lime','green beans','500 g','250 g'],
+    ['Bistro nights','baby potatoes','1500 g','750 g'],
+    ['Italian favourites','fresh basil','30 g','15 g']
+  ];
+  const additions=new Set();
+  for(const [name,ingredient,full,half] of menus){
+    const a=app('chef',{...chefState(),plan:{},checked:{}});
+    a.run('const menu=dinnerMenus.find(m=>m.name==='+JSON.stringify(name)+'),dates=planningDays().slice(0,3).map(d=>d.date)');
+    assert.equal(a.run('dinnerMenus.length'),7);
+    for(const id of a.json('menu.ids'))additions.add(id);
+    for(const lunches of [true,false]){
+      assert.equal(a.run('saveDinnerMenu(menu,dates,'+lunches+')'),true);
+      assert.equal(a.run('allPreparations().length'),3);
+      assert.equal(a.run('allPreparations().reduce((sum,p)=>sum+(p.lunchPortions||0),0)'),lunches?6:0);
+      const items=a.json('groceryList().flatMap(group=>group.items)');
+      assert.deepEqual(items.filter(x=>x.n===ingredient).map(x=>x.q),[lunches?full:half]);
+      if(ingredient==='frozen corn')assert.deepEqual(items.filter(x=>/^limes?$/.test(x.n)).map(x=>x.q),[lunches?'5':'2 1/2']);
+      assert.equal(a.run('undoPlan()'),true);
+    }
+  }
+  assert.equal(additions.size,12);
 });
