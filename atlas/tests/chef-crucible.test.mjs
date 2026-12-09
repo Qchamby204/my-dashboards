@@ -440,8 +440,8 @@ test('Fit Foodie imports every recipe page once and retains all 200 existing rec
   const separators=new Set([14,24,29,33,37,43,46,68,74,78,82,94,97,103,108]);
   const expected=Array.from({length:109},(_,i)=>i+2).filter(p=>!separators.has(p));
   assert.deepEqual(a.json('RECIPES.filter(x=>x.tags.includes("fitfoodie")).map(x=>x.source.page)'),expected);
-  assert.equal(a.run('RECIPES.length'),457);
-  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),457);
+  assert.equal(a.run('RECIPES.length'),461);
+  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),461);
   assert.equal(a.run('RECIPES.filter(x=>x.source).every(x=>x.steps.every(s=>!/^Page\\b/i.test(s)))'),true);
   assert.equal(a.run('BY_ID["ff-002"].steps.length'),6);
   assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
@@ -706,4 +706,25 @@ test('Packed lunches scale one preparation and leave later meal slots available'
   const reopened=app('chef',JSON.parse(a.records.get('chef:state')));
   assert.equal(reopened.run('cookingPortions(allPreparations()[0])'),4);
   assert.equal(reopened.writes.length,0);
+});
+
+test('A dinner menu saves once, skips occupied nights, and counts lunch groceries once',()=>{
+  const a=app('chef',{...chefState(),plan:{},checked:{}});
+  a.run('const dates=planningDays().slice(0,3).map(d=>d.date)');
+  assert.equal(a.run('saveDinnerMenu(dinnerMenus[0],[dates[0],dates[0],dates[1]],true)'),false);
+  assert.equal(a.writes.length,0);
+  assert.equal(a.run('saveDinnerMenu(dinnerMenus[0],dates,true)'),true);
+  assert.equal(a.run('allPreparations().length'),3);
+  assert.equal(a.run('weekMeals().filter(x=>x.entry).length'),3);
+  assert.equal(a.run('allPreparations().reduce((n,p)=>n+cookingPortions(p),0)'),12);
+  assert.match(a.run('packedLunch(dates[1])'),/Maple-miso chicken/);
+  assert.match(a.run('groceryExport()'),/cabbage slaw mix — 550 g/);
+  const snapshot=a.json('state');
+  assert.equal(a.run('saveDinnerMenu(dinnerMenus[1],dates,false)'),false);
+  assert.deepEqual(a.json('state'),snapshot);
+  assert.equal(a.run('undoPlan()'),true);
+  assert.equal(a.run('allPreparations().length'),0);
+  assert.equal(a.run('saveDinnerMenu(dinnerMenus[1],dates,false)'),true);
+  assert.equal(a.run('allPreparations().reduce((n,p)=>n+cookingPortions(p),0)'),6);
+  assert.equal(a.run('packedLunch(dates[1])'),'');
 });

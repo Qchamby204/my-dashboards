@@ -121,7 +121,9 @@ try{
   await p.locator('#chef-tonight').scrollIntoViewIfNeeded();await capture(p,'chef-tonight',theme,w,size,p.locator('#chef-tonight'));
   assert.equal(await p.locator('#week .chef-meal-record').count(),3);
   await capture(p,'chef-meal-board',theme,w,size,p.locator('#week .day').first());
-  await p.locator('#chef-tonight [data-cook]').click();await p.locator('#cook-steps input').first().check();
+  await p.locator('#chef-tonight [data-cook]').click();
+  await p.locator('[data-cook-view="method"]').click();
+  await p.locator('#cook-steps input').first().check();
   assert.match(await p.locator('#cook-step-progress').textContent(),/^1 of/);await capture(p,'chef-cooking-steps',theme,w,size,p.locator('#cook-dialog'));await p.keyboard.press('Escape');
   await open('life-ledger');
   assert.equal(await p.locator('.ledger-save-row #ledger-quick-reset').count(),0,'reset is separate from saving');assert.equal(await p.locator('#ledger-view-today .ledger-reset-row').count(),0);
