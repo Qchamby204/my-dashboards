@@ -77,18 +77,21 @@
     let canvas = host.querySelector(':scope>.hud-wall');
     if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'hud-wall'; canvas.setAttribute('aria-hidden', 'true'); grid.after(canvas); }
     const types = [...cells].map(c => {
+      const tag = c.dataset.tag || '';
       const custom = c.getAttribute('style') && c.style.background;
       if (c.classList.contains('now')) return {t: 'now'};
-      if (c.classList.contains('goal')) return {t: 'goal'};
-      if (custom) return {t: 'mark', color: c.style.backgroundColor || '#f5a3c7'};
-      if (c.classList.contains('mile')) return {t: 'mile'};
+      if (c.classList.contains('goal')) return {t: 'goal', tag};
+      if (c.classList.contains('retire')) return {t: 'retire', tag};
+      if (custom) return {t: 'mark', color: c.style.backgroundColor || '#f5a3c7', tag};
+      if (c.classList.contains('mile')) return {t: 'mile', tag};
       if (c.classList.contains('lived')) return {t: 'lived'};
       if (c.classList.contains('build')) return {t: 'build'};
       return {t: 'free'};
     });
     const first = !wall;
     if (window.IntersectionObserver) new IntersectionObserver(e => { wallVisible = e[0].isIntersecting; kickWall(); }).observe(grid);
-    wall = {grid, sig, canvas, types, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, {strength: 1.5, threshold: .3})};
+    if (!canvas.__pick) { canvas.__pick = true; canvas.addEventListener('click', pickWall); }
+    wall = {grid, sig, canvas, types, pick: wall?.grid === grid ? wall.pick : -1, pickAt: 0, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, {strength: 1.5, threshold: .3})};
     drawWall();
   }
   let wallRaf = 0, wallLast = 0;
@@ -109,10 +112,10 @@
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    // A road of weeks: birth nearest you at the bottom, the years ahead receding to
-    // the horizon. Depth eases with the wall's place on screen as you scroll.
+    // A road of weeks: the years ahead nearest you, birth receding to the horizon,
+    // so what is left reads large. Depth eases with the wall's place on screen.
     const centre = (box.top + h / 2) / window.innerHeight;
-    const depth = still() ? 1.6 : 1.25 + Math.max(0, Math.min(1, centre)) * .8;
+    const depth = still() ? 1.15 : .95 + Math.max(0, Math.min(1, centre)) * .5;
     const now = performance.now(), t = now / 1000;
     const grow = Math.min(1, (now - wall.born) / 1800);
     const ink = getComputedStyle(root).getPropertyValue('--hud-hue').trim() || '#ffb347';
@@ -120,24 +123,24 @@
     const yNear = h - 6, rise = h - 22;
     const fAt = v => 1 / (1 + v / rows * depth), fFar = fAt(rows);
     const proj = (u, v) => {
-      const f = fAt(v);
+      const f = fAt(rows - v);
       return [gutter + span / 2 + (u - 26) * cellNear * f, yNear - rise * (1 - f) / (1 - fFar), f];
     };
     const nowIndex = types.findIndex(x => x.t === 'now');
     const reach = grow < 1 ? Math.floor(grow * (nowIndex < 0 ? types.length : nowIndex)) : Infinity;
     const draws = [];
-    for (let i = types.length - 1; i >= 0; i--) { // far rows first
+    for (let i = 0; i < types.length; i++) { // far rows (birth) first
       const v = Math.floor(i / 52), u = i % 52;
       const [x, y, f] = proj(u + .5, v + .5);
-      const s = cellNear * f * .8, sh = Math.max(1, (proj(u + .5, v)[1] - proj(u + .5, v + 1)[1]) * .74);
+      const s = cellNear * f * .8, sh = Math.max(1, Math.abs(proj(u + .5, v + 1)[1] - proj(u + .5, v)[1]) * .74);
       let kind = types[i].t;
       if (kind !== 'now' && i > reach && (kind === 'lived' || kind === 'mile' || kind === 'mark')) kind = 'free';
-      draws.push([kind, x, y, s, f, types[i].color, sh]);
+      draws.push([kind, x, y, s, f, types[i].color, sh, i, types[i].tag]);
     }
     ctx.globalCompositeOperation = 'source-over';
     for (const [kind, x, y, s, f, , sh] of draws) {
       if (kind === 'free' || kind === 'build') {
-        ctx.fillStyle = kind === 'build' ? 'rgba(69,200,216,' + (.12 + .12 * f) + ')' : 'rgba(200,215,255,' + (.07 + .07 * f) + ')';
+        ctx.fillStyle = kind === 'build' ? 'rgba(69,200,216,' + (.14 + .16 * f) + ')' : 'rgba(47,209,128,' + (.10 + .16 * f) + ')';
         ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
       }
     }
@@ -145,8 +148,8 @@
     ctx.globalCompositeOperation = 'lighter';
     for (const [kind, x, y, s, f, color, sh] of draws) {
       if (kind === 'lived') { ctx.fillStyle = ink; ctx.globalAlpha = .4 + .4 * f; ctx.fillRect(x - s / 2, y - sh / 2, s, sh); }
-      else if (kind === 'mile' || kind === 'mark' || kind === 'goal') {
-        const c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : color;
+      else if (kind === 'mile' || kind === 'mark' || kind === 'goal' || kind === 'retire') {
+        const c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : color;
         ctx.globalAlpha = 1; ctx.fillStyle = c; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
         // A short pillar of light.
         const g = ctx.createLinearGradient(x, y, x, y - s * 6);
@@ -170,15 +173,65 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
     }
     ctx.globalCompositeOperation = 'source-over';
-    { const [xl, y] = proj(0, rows), [xr] = proj(52, rows); const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,200,140,0)'); g.addColorStop(.5, 'rgba(255,200,140,.55)'); g.addColorStop(1, 'rgba(255,200,140,0)'); ctx.fillStyle = g; ctx.fillRect(xl - 40, y - 1, xr - xl + 80, 1.5); }
+    { const [xl, y] = proj(0, 0), [xr] = proj(52, 0); const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,200,140,0)'); g.addColorStop(.5, 'rgba(255,200,140,.55)'); g.addColorStop(1, 'rgba(255,200,140,0)'); ctx.fillStyle = g; ctx.fillRect(xl - 40, y - 1, xr - xl + 80, 1.5); }
     // Decade labels down the left edge.
-    ctx.font = "500 10px 'JetBrains Mono',ui-monospace,monospace"; ctx.fillStyle = 'rgba(255,220,170,.75)'; ctx.textAlign = 'right';
+    ctx.font = "500 10px 'JetBrains Mono',ui-monospace,monospace"; ctx.fillStyle = root.dataset.atlasTheme === 'dark' ? 'rgba(255,220,170,.75)' : ink; ctx.textAlign = 'right';
     for (let v = 0; v < rows; v += 10) { const [x, y, f] = proj(0, v + .5); ctx.globalAlpha = .4 + .6 * f; ctx.fillText(String(v), x - 5, y + 3); }
     ctx.globalAlpha = 1;
     // A scan line rides up the wall while it fills.
     if (grow < 1 && nowIndex >= 0) { const v = Math.floor(nowIndex * grow / 52), [xl, y] = proj(0, v), [xr] = proj(52, v); ctx.fillStyle = 'rgba(255,230,190,.7)'; ctx.fillRect(xl, y - 1, xr - xl, 2); }
+    // The line where building ends and the free years begin.
+    const retireIdx = types.findIndex(x => x.t === 'retire');
+    if (retireIdx >= 0) {
+      const v = Math.floor(retireIdx / 52), [xl, y] = proj(0, v), [xr] = proj(52, v);
+      const g = ctx.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, 'rgba(69,216,232,.9)'); g.addColorStop(1, 'rgba(69,216,232,.1)');
+      ctx.fillStyle = g; ctx.fillRect(xl, y - .75, xr - xl, 1.5);
+      ctx.font = "600 10px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(69,216,232,.95)';
+      ctx.fillText('Free from ' + v, xl + 4, y - 5);
+    }
+    // A tag riding the top of this week's beam.
+    if (here) {
+      const [, x, y] = here, top = Math.max(20, y - h * .26 - 4), label = 'Now · ' + Math.floor(nowIndex / 52);
+      ctx.font = "700 10px 'JetBrains Mono',ui-monospace,monospace"; const tw = ctx.measureText(label).width + 12;
+      const tx = Math.max(gutter, Math.min(w - tw - 4, x - tw / 2));
+      ctx.fillStyle = ink; ctx.fillRect(tx, top - 14, tw, 15); ctx.fillStyle = '#1d1a2e'; ctx.textAlign = 'left'; ctx.fillText(label, tx + 6, top - 3);
+    }
+    // Name tags on the pillars ahead, nudged apart so none overlap.
+    { const placed = [], dark = root.dataset.atlasTheme === 'dark';
+      ctx.font = "600 9.5px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'left';
+      for (const d of draws.filter(d => d[8] && d[0] !== 'free').sort((a, b) => b[2] - a[2])) {
+        const [kind, x, y, s, , color, , , tag] = d, c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : color;
+        const tw = ctx.measureText(tag).width + 10, th = 14;
+        let tx = Math.max(gutter, Math.min(w - tw - 2, x - tw / 2)), ty = y - s * 6 - th - 2;
+        for (let n = 0; n < 6 && placed.some(r => tx < r[0] + r[2] + 3 && tx + tw + 3 > r[0] && ty < r[1] + r[3] + 2 && ty + th + 2 > r[1]); n++) ty -= th + 3;
+        placed.push([tx, ty, tw, th]);
+        ctx.strokeStyle = c; ctx.globalAlpha = .55; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - s * 6); ctx.lineTo(x, ty + th); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = dark ? 'rgba(20,18,34,.86)' : 'rgba(255,250,242,.92)'; ctx.fillRect(tx, ty, tw, th);
+        ctx.strokeStyle = c; ctx.strokeRect(tx + .5, ty + .5, tw - 1, th - 1); ctx.fillStyle = dark ? '#f3ecdf' : '#2b2318'; ctx.fillText(tag, tx + 5, ty + 10);
+      }
+    }
+    // Lock-on: brackets that snap onto the week you tapped.
+    const picked = wall.pick >= 0 ? draws.find(d => d[7] === wall.pick) : null;
+    if (picked) {
+      const [, x, y, s, , , sh] = picked, k = still() ? 1 : Math.min(1, (now - wall.pickAt) / 260), e = 1 - Math.pow(1 - k, 3);
+      const rw = Math.max(7, s * 1.6) * (1 + (1 - e) * 2.4), rh = Math.max(7, sh * 1.6) * (1 + (1 - e) * 2.4), L = Math.max(3, rw * .35);
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.globalAlpha = e; ctx.shadowColor = ink; ctx.shadowBlur = 8; ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const cx = x + sx * rw / 2, cy = y + sy * rh / 2; ctx.moveTo(cx - sx * L, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy - sy * L); }
+      ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    wall.draws = draws;
     wall.glow?.render();
     if (!still() && wallVisible) wallRaf = requestAnimationFrame(drawWall);
+    else if (picked && !still() && now - wall.pickAt < 300) wallRaf = requestAnimationFrame(drawWall);
+  }
+  function pickWall(e) {
+    if (!wall?.draws) return;
+    const r = wall.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    let best = null, bd = Infinity;
+    for (const d of wall.draws) { const dx = (d[1] - px) / Math.max(d[3], 3), dy = (d[2] - py) / Math.max(d[6], 3), q = dx * dx + dy * dy; if (q < bd) { bd = q; best = d; } }
+    if (!best || bd > 9) return;
+    wall.pick = best[7]; wall.pickAt = performance.now(); kickWall();
+    window.HourglassPickWeek?.(best[7]);
   }
   let wallVisible = true;
   const kickWall = () => { if (!wallRaf && wall) wallRaf = requestAnimationFrame(drawWall); };
