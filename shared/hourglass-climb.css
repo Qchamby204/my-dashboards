@@ -232,3 +232,18 @@ html[data-atlas-app="the-hourglass"] #app .hgx-step.s-month::before{background:v
 html[data-atlas-app="the-hourglass"] #app .hgx-step.s-month b:last-child{color:var(--hgx-net);font-size:18px}
 html[data-atlas-app="the-hourglass"] #app .hgx-delta{color:var(--hgx-net);text-shadow:var(--hgx-glow-soft);font-size:11.5px;letter-spacing:.04em}
 html[data-atlas-app="the-hourglass"] #app .hgx-split i,html[data-atlas-app="the-hourglass"] #app .hgx-tier .bar i{box-shadow:0 0 10px currentColor}
+/* what if */
+html[data-atlas-app="the-hourglass"] #app .hgx-chart .hgx-ghost{fill:none;stroke-width:1.4;stroke-dasharray:3 3;opacity:.55}
+html[data-atlas-app="the-hourglass"] #app .hgx-chart .hgx-ghost.aum{stroke:var(--hgx-aum)}
+html[data-atlas-app="the-hourglass"] #app .hgx-chart .hgx-ghost.net{stroke:var(--hgx-net)}
+html[data-atlas-app="the-hourglass"] #app .hgx-levers h2{margin:4px 0 0;color:var(--hgx-ink)}
+html[data-atlas-app="the-hourglass"] #app .hgx-lever{margin-top:14px}
+html[data-atlas-app="the-hourglass"] #app .hgx-lever-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--hgx-ink);font-weight:600}
+html[data-atlas-app="the-hourglass"] #app .hgx-lever-top b{font-family:var(--hgx-mono);font-size:18px;color:var(--hud-hue);text-shadow:var(--hgx-glow-soft);font-variant-numeric:tabular-nums}
+html[data-atlas-app="the-hourglass"] #app .hgx-lever-bot{display:flex;justify-content:space-between;font-family:var(--hgx-mono);font-size:10px;color:var(--hgx-muted);margin-top:-6px}
+html[data-atlas-app="the-hourglass"] #app input[type=range].hgx-lv::-webkit-slider-runnable-track{background:linear-gradient(90deg,color-mix(in srgb,var(--hud-hue) 30%,transparent),var(--hud-hue))}
+html[data-atlas-app="the-hourglass"] #app .hgx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+html[data-atlas-app="the-hourglass"] #app .hgx-chip{font-family:var(--hgx-mono);font-size:11px;font-weight:600;padding:6px 10px;border:1px solid var(--hgx-edge);color:var(--hgx-muted);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+html[data-atlas-app="the-hourglass"] #app .hgx-chip.up{color:var(--hgx-net);border-color:color-mix(in srgb,var(--hgx-net) 50%,transparent);background:color-mix(in srgb,var(--hgx-net) 10%,transparent);text-shadow:var(--hgx-glow-soft)}
+html[data-atlas-app="the-hourglass"] #app .hgx-chip.down{color:var(--hgx-goal);border-color:color-mix(in srgb,var(--hgx-goal) 50%,transparent);background:color-mix(in srgb,var(--hgx-goal) 10%,transparent)}
+html[data-atlas-app="the-hourglass"] #app .hgx-levers [hidden]{display:none!important}

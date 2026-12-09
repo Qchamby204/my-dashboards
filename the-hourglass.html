@@ -103,9 +103,9 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=df74dae0e38c">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=832768546a65">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/hourglass-hud.js?v=880b057a4732" defer></script>
+<script src="shared/hourglass-hud.js?v=d9032a0a9898" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -613,6 +613,7 @@ function viewWeeks(){
       else if(mk){
         var k=mk.filter(function(m){ return m.kind==="goal"; })[0]||mk.filter(function(m){ return m.kind==="retire"; })[0]||mk.filter(function(m){ return m.kind==="bond"; })[0]||mk[0];
         if(k.kind==="goal") cls+=" goal"; else if(k.kind==="retire") cls+=" retire"; else if(k.kind==="bond") st=' style="background:'+esc(k.color)+'"'; else cls+=" mile";
+        if(idx>nowWeek) st+=' data-tag="'+esc((k.kind==="goal"?"\u25b2 ":k.icon+" ")+k.label.replace(/^Reach /,"").replace(/ AUM$/,"").replace(/ unlocks$/,""))+'"';
       }
       else if(idx<nowWeek) cls+=" lived"; else if(y<R) cls+=" build"; else cls+=" free";
       h+='<div class="'+cls+'"'+st+'></div>';
@@ -839,13 +840,24 @@ function incomeAt(aum,c){
   var net=pre*(1-c.tax);
   return {aum:aum, rev:rev, rate:c.mode==="marginal"&&rev>0?pre/rev:(above?c.hi:c.lo), above:above, pre:pre, net:net, month:net/12};
 }
-function climbPath(){
-  var F=S.fin||{}, cur=+F.currentAUM||0, target=+F.target||0;
+/* What if: session-only overrides for pace (per month) and growth. Never saved
+   unless you choose to keep them. */
+var WI={pace:null, growth:null};
+function wiOn(){ return WI.pace!=null || WI.growth!=null; }
+function finOf(useWI){
+  var F=Object.assign({}, S.fin||{});
+  if(useWI){ if(WI.pace!=null){ F.pace=WI.pace; F.paceUnit="month"; } if(WI.growth!=null) F.growthPct=WI.growth; }
+  return F;
+}
+function paceMonthly(F){ return (F.paceUnit==="week") ? (+F.pace||0)*WEEKS_YR/12 : (+F.pace||0); }
+function climbPath(useWI, endForce){
+  var F=finOf(useWI), cur=+F.currentAUM||0, target=+F.target||0;
   var perMonth=(F.paceUnit==="week") ? (+F.pace||0)*WEEKS_YR/12 : (+F.pace||0);
   if(!(cur>0||perMonth>0)) return null;
   var gM=Math.pow(1+(+F.growthPct||0)/100,1/12)-1, cfg=climbCfg();
-  var pf=projFin(), toRetire=Math.round(yearsToRetire()*12);
-  var end=Math.max(60, toRetire+12, (pf&&pf.reached&&!pf.already)?pf.months+24:0);
+  var toRetire=Math.round(yearsToRetire()*12), tm=null;
+  if(target>cur){ var a0=cur; for(var k=1;k<=600;k++){ a0=a0*(1+gM)+perMonth; if(a0>=target){ tm=k; break; } } }
+  var end=Math.max(60, toRetire+12, tm!=null?tm+24:0, endForce||0);
   end=Math.min(end, Math.max(12, Math.round((healthyAge()-ageNow())*12)), 600);
   var pts=[], aum=cur, base=new Date(), tierAt=null, targetAt=null;
   for(var m=0;m<=end;m++){
@@ -866,13 +878,13 @@ function niceStep(max,n){
   var raw=max/n, p=Math.pow(10,Math.floor(Math.log10(raw||1))), f=raw/p;
   return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;
 }
-function climbChart(cp){
+function climbChart(cp, ghost){
   var W=340, PL=44, PR=10, iw=W-PL-PR, pts=cp.pts, N=pts.length-1;
   var X=function(m){ return PL+m/N*iw; };
   var s='';
   /* top: the book */
   var T=8, Ht=132;
-  var maxA=0; pts.forEach(function(p){ if(p.aum>maxA) maxA=p.aum; }); if(cp.target>maxA) maxA=cp.target;
+  var maxA=0; pts.concat(ghost?ghost.pts:[]).forEach(function(p){ if(p.aum>maxA) maxA=p.aum; }); if(cp.target>maxA) maxA=cp.target;
   var stA=niceStep(maxA,4), topA=Math.ceil(maxA*1.04/stA)*stA;
   var YA=function(v){ return T+Ht-v/topA*Ht; };
   s+='<svg class="hgx-chart" viewBox="0 0 '+W+' 310" role="img" aria-label="Projected book and monthly take-home over time">';
@@ -884,17 +896,19 @@ function climbChart(cp){
   var line='', area='';
   pts.forEach(function(p,i){ line+=(i?'L':'M')+X(i).toFixed(1)+' '+YA(p.aum).toFixed(1); });
   area=line+'L'+X(N)+' '+YA(0)+'L'+X(0)+' '+YA(0)+'Z';
+  if(ghost){ var gl=''; ghost.pts.forEach(function(p,i){ if(i<=N) gl+=(i?'L':'M')+X(i).toFixed(1)+' '+YA(p.aum).toFixed(1); }); s+='<path class="hgx-ghost aum" d="'+gl+'"/>'; }
   s+='<path d="'+area+'" fill="url(#hgxAumFill)"/><path d="'+area+'" fill="url(#hgxScan)"/><path class="hgx-aum" filter="url(#hgxGlow)" d="'+line+'"/>';
   if(cp.target>0){ s+='<line class="hgx-ref target" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YA(cp.target)+'" y2="'+YA(cp.target)+'"/><text class="hgx-reflbl target" x="'+(PL+4)+'" y="'+(YA(cp.target)-4)+'">Target '+fmtMoney(cp.target)+'</text>'; }
   if(cp.tierAUM && cp.tierAUM<topA){ s+='<line class="hgx-ref tier" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YA(cp.tierAUM)+'" y2="'+YA(cp.tierAUM)+'"/><text class="hgx-reflbl tier" x="'+(W-PR-2)+'" y="'+(YA(cp.tierAUM)+11)+'" text-anchor="end">'+Math.round(cp.cfg.hi*100)+'% grid at '+fmtMoney(cp.tierAUM)+'</text>'; }
   /* bottom: monthly take-home */
-  var T2=186, H2=92, maxN=0; pts.forEach(function(p){ if(p.month>maxN) maxN=p.month; });
+  var T2=186, H2=92, maxN=0; pts.concat(ghost?ghost.pts:[]).forEach(function(p){ if(p.month>maxN) maxN=p.month; });
   var stN=niceStep(maxN||1,3), topN=Math.ceil(maxN*1.08/stN)*stN||1;
   var YN=function(v){ return T2+H2-v/topN*H2; };
   s+='<text class="hgx-cap" x="'+PL+'" y="'+(T2-12)+'">Monthly take-home</text>';
   for(var v2=0; v2<=topN+1; v2+=stN){ s+='<line class="hgx-gl" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YN(v2)+'" y2="'+YN(v2)+'"/><text class="hgx-ax" x="'+(PL-6)+'" y="'+(YN(v2)+3)+'" text-anchor="end">'+fmtMoney(v2)+'</text>'; }
   var nl='';
   pts.forEach(function(p,i){ nl+=(i?'L':'M')+X(i).toFixed(1)+' '+YN(p.month).toFixed(1); });
+  if(ghost){ var gn=''; ghost.pts.forEach(function(p,i){ if(i<=N) gn+=(i?'L':'M')+X(i).toFixed(1)+' '+YN(p.month).toFixed(1); }); s+='<path class="hgx-ghost net" d="'+gn+'"/>'; }
   s+='<path d="'+nl+'L'+X(N)+' '+YN(0)+'L'+X(0)+' '+YN(0)+'Z" fill="url(#hgxNetFill)"/><path class="hgx-net" filter="url(#hgxGlow)" d="'+nl+'"/>';
   /* events: tier, target, retirement */
   var ev=function(m,cls){ if(m==null) return ''; var x=X(m);
@@ -950,6 +964,16 @@ function setClimbCursor(m){
   var sc=document.getElementById("hgxScrub"); if(sc){ sc.setAttribute("aria-valuetext",monthYear(p.d)+", age "+Math.floor(p.age)+", book "+fmtMoney(p.aum)+", "+money(p.month)+" a month"); }
 }
 function mountClimb(){
+  var pace=document.getElementById("hgxPace"), grow=document.getElementById("hgxGrow");
+  if(pace && !pace.__w){ pace.__w=true; pace.oninput=function(){ WI.pace=+pace.value; document.getElementById("hgxPaceVal").textContent=fmtMoney(WI.pace); refreshClimb(); }; }
+  if(grow && !grow.__w){ grow.__w=true; grow.oninput=function(){ WI.growth=+grow.value; document.getElementById("hgxGrowVal").textContent=WI.growth+"%"; refreshClimb(); }; }
+  var rs=document.getElementById("hgxWiReset"); if(rs) rs.onclick=function(){ WI.pace=null; WI.growth=null; render(); };
+  var kp=document.getElementById("hgxWiKeep"); if(kp) kp.onclick=function(){
+    var prev={pace:S.fin.pace, paceUnit:S.fin.paceUnit, growthPct:S.fin.growthPct};
+    if(WI.pace!=null){ S.fin.pace=WI.pace; S.fin.paceUnit="month"; } if(WI.growth!=null) S.fin.growthPct=WI.growth;
+    WI.pace=null; WI.growth=null; save(); render();
+    toast("Plan updated","Undo",function(){ Object.assign(S.fin,prev); save(); render(); });
+  };
   var sc=document.getElementById("hgxScrub"); if(!sc||!HGX_CLIMB) return;
   sc.oninput=function(){ setClimbCursor(+sc.value); };
   sc.onchange=function(){ S.fin.scrub=+sc.value; save(); };
@@ -958,8 +982,84 @@ function mountClimb(){
     b.onclick=function(){ sc.value=b.dataset.scrubTo; setClimbCursor(+sc.value); S.fin.scrub=+sc.value; save(); };
   });
 }
+function answerHTML(cp, base){
+  var F=finOf(true), target=cp.target, cur=cp.cur, h='', tA=cp.targetAt, R=retireAge();
+  if(cur>=target && target>0){
+    h+='<div class="eyebrow">Already there</div><div class="hgx-big">Past '+fmtMoney(target)+'</div><div class="hgx-sub">Set a higher target to keep climbing.</div>';
+  } else if(tA!=null){
+    var p=cp.pts[tA];
+    h+='<div class="eyebrow">'+(wiOn()?'With these levers you reach ':'You reach ')+fmtMoney(target)+' around</div><div class="hgx-big">'+monthYear(p.d)+'</div>'
+      +'<div class="hgx-sub">age '+Math.floor(p.age)+', '+Math.floor(tA/12)+' years and '+(tA%12)+' months from now'
+      +(p.age<R?', '+Math.round(R-p.age)+' years before you retire at '+R:', '+Math.round(p.age-R)+' years after you planned to retire at '+R)+'</div>';
+  } else {
+    h+='<div class="eyebrow">Out of reach at this pace</div><div class="hgx-big">Not by age '+Math.floor(cp.pts[cp.pts.length-1].age)+'</div><div class="hgx-sub">Gathering '+fmtMoney(cp.perMonth)+' a month with '+(+F.growthPct||0)+'% growth does not cross '+fmtMoney(target)+' on this path.</div>';
+  }
+  var prog=target>0?Math.max(0,Math.min(1,cur/target)):0, nowInc=cp.pts[0], tgtInc=tA>0?cp.pts[tA]:null;
+  h+='<div class="bar" style="margin-top:14px"><i style="width:'+(prog*100).toFixed(1)+'%"></i></div>'
+    +'<div class="hgx-barlbl"><span>'+fmtMoney(cur)+' today \u00b7 '+Math.round(prog*100)+'%</span><span>'+fmtMoney(target)+'</span></div>';
+  h+='<div class="hgx-income-now"><div><span>Take-home today</span><b>'+money(nowInc.month)+'</b><em>a month</em></div>'
+    +(tgtInc?'<div class="at"><span>At '+fmtMoney(target)+'</span><b>'+money(tgtInc.month)+'</b><em>a month</em></div>':'')+'</div>';
+  return h;
+}
+function deltaChips(cp, base){
+  if(!wiOn()||!base) return '<span class="hgx-chip">Drag a lever to compare against your plan</span>';
+  var out=[], R=cp.retireAt;
+  if(cp.targetAt!=null && base.targetAt!=null){
+    var dm=base.targetAt-cp.targetAt;
+    out.push(dm===0?'<span class="hgx-chip">Target date unchanged</span>':'<span class="hgx-chip '+(dm>0?'up':'down')+'">Target '+Math.abs(dm)+' months '+(dm>0?'sooner':'later')+'</span>');
+  } else if(cp.targetAt!=null) out.push('<span class="hgx-chip up">Target now in reach</span>');
+  else if(base.targetAt!=null) out.push('<span class="hgx-chip down">Target out of reach</span>');
+  if(cp.tierAt>0 && base.tierAt>0 && cp.tierAt!==base.tierAt){ var dt=base.tierAt-cp.tierAt; out.push('<span class="hgx-chip '+(dt>0?'up':'down')+'">'+Math.round(cp.cfg.hi*100)+'% grid '+Math.abs(dt)+' months '+(dt>0?'sooner':'later')+'</span>'); }
+  if(R!=null && base.pts[R]){ var dn=cp.pts[R].month-base.pts[R].month; out.push('<span class="hgx-chip '+(dn>=0?'up':'down')+'">'+(dn>=0?'+':'\u2212')+money(Math.abs(dn))+'/mo at '+retireAge()+'</span>'); }
+  return out.join('');
+}
+function leversHTML(base){
+  var F=S.fin, p0=paceMonthly(F), g0=+F.growthPct||0;
+  var pv=WI.pace!=null?WI.pace:p0, gv=WI.growth!=null?WI.growth:g0;
+  var pmax=Math.max(500000, Math.ceil(p0*3/100000)*100000), pstep=pmax>1e6?25000:10000;
+  var h='<div class="panel fadeUp hgx-levers"><div class="hgx-tl-head"><div><div class="eyebrow">What if</div><h2>Pull the levers</h2></div>'
+    +'<button type="button" class="btn line sm" id="hgxWiReset"'+(wiOn()?'':' hidden')+'>Reset</button></div>';
+  h+='<div class="hgx-lever"><div class="hgx-lever-top"><span>New assets a month</span><b id="hgxPaceVal">'+fmtMoney(pv)+'</b></div>'
+    +'<input type="range" class="hgx-scrub hgx-lv" id="hgxPace" min="0" max="'+pmax+'" step="'+pstep+'" value="'+pv+'" aria-label="New assets gathered per month">'
+    +'<div class="hgx-lever-bot"><span>$0</span><span>Your plan '+fmtMoney(p0)+'</span><span>'+fmtMoney(pmax)+'</span></div></div>';
+  h+='<div class="hgx-lever"><div class="hgx-lever-top"><span>Market growth a year</span><b id="hgxGrowVal">'+gv+'%</b></div>'
+    +'<input type="range" class="hgx-scrub hgx-lv" id="hgxGrow" min="0" max="12" step="0.5" value="'+gv+'" aria-label="Market growth per year">'
+    +'<div class="hgx-lever-bot"><span>0%</span><span>Your plan '+g0+'%</span><span>12%</span></div></div>';
+  h+='<div class="hgx-chips" id="hgxChips">'+deltaChips(HGX_CUR||base, base)+'</div>';
+  h+='<button type="button" class="btn" id="hgxWiKeep" style="width:100%;margin-top:12px"'+(wiOn()?'':' hidden')+'>Make this my plan</button>';
+  h+='</div>';
+  return h;
+}
+var HGX_CUR=null;
+function climbPair(){
+  var base=climbPath(false); if(!base) return {cp:null, base:null};
+  if(!wiOn()) return {cp:base, base:base};
+  var wi=climbPath(true), end=Math.max(base.end, wi?wi.end:0);
+  base=climbPath(false,end); wi=climbPath(true,end);
+  return {cp:wi, base:base};
+}
+function refreshClimb(){
+  var pr=climbPair(), cp=pr.cp, base=pr.base; if(!cp) return;
+  HGX_CUR=cp;
+  var an=document.getElementById("hgxAnswer"); if(an) an.innerHTML=answerHTML(cp, base);
+  var sc=document.getElementById("hgxScope"); if(sc) sc.innerHTML=climbChart(cp, wiOn()?base:null);
+  var j=document.getElementById("hgxJumps"); if(j) j.innerHTML=jumpsHTML(cp);
+  var ch=document.getElementById("hgxChips"); if(ch) ch.innerHTML=deltaChips(cp, base);
+  var r=document.getElementById("hgxScrub");
+  if(r){ r.max=cp.end; if(+r.value>cp.end) r.value=cp.end; }
+  ["hgxWiReset","hgxWiKeep"].forEach(function(id){ var b=document.getElementById(id); if(b) b.hidden=!wiOn(); });
+  mountClimb();
+}
+function jumpsHTML(cp){
+  var c=cp.cfg, h='<button type="button" class="hgx-jump" data-scrub-to="0">Today</button>';
+  if(cp.tierAt>0) h+='<button type="button" class="hgx-jump tier" data-scrub-to="'+cp.tierAt+'">'+Math.round(c.hi*100)+'% grid \u00b7 '+cp.pts[cp.tierAt].d.getFullYear()+'</button>';
+  if(cp.targetAt>0) h+='<button type="button" class="hgx-jump target" data-scrub-to="'+cp.targetAt+'">Target \u00b7 '+cp.pts[cp.targetAt].d.getFullYear()+'</button>';
+  if(cp.retireAt!=null) h+='<button type="button" class="hgx-jump retire" data-scrub-to="'+cp.retireAt+'">Retire \u00b7 '+cp.pts[cp.retireAt].d.getFullYear()+'</button>';
+  return h;
+}
 function viewClimb(){
-  var F=S.fin, h='', cur=+F.currentAUM||0, target=+F.target||0, pf=projFin(), cp=climbPath(), c=climbCfg();
+  var F=S.fin, h='', cur=+F.currentAUM||0, target=+F.target||0, pf=projFin(), pr=climbPair(), cp=pr.cp, base=pr.base, c=climbCfg();
+  HGX_CUR=cp;
   HGX_CLIMB=null;
 
   h+='<div class="panel fadeUp">';
@@ -993,38 +1093,19 @@ function viewClimb(){
     return h;
   }
 
+  var nowInc=cp.pts[0];
   /* the answer */
-  var nowInc=cp.pts[0], tgtInc=cp.targetAt!=null?cp.pts[cp.targetAt]:null;
-  h+='<div class="panel fadeUp hgx-answer">';
-  if(pf && pf.already){
-    h+='<div class="eyebrow">Already there</div><div class="hgx-big">Past '+fmtMoney(target)+'</div><div class="hgx-sub">Set a higher target to keep climbing.</div>';
-  } else if(pf && pf.reached){
-    h+='<div class="eyebrow">You reach '+fmtMoney(target)+' around</div><div class="hgx-big">'+monthYear(pf.date)+'</div>'
-      +'<div class="hgx-sub">age '+Math.floor(pf.age)+', '+Math.floor(pf.months/12)+' years and '+(pf.months%12)+' months from now'
-      +(pf.age<retireAge()?', '+Math.round(retireAge()-pf.age)+' years before you retire at '+retireAge():', '+Math.round(pf.age-retireAge())+' years after you planned to retire at '+retireAge())+'</div>';
-  } else {
-    h+='<div class="eyebrow">Out of reach at this pace</div><div class="hgx-big">Not by age '+Math.floor(cp.pts[cp.pts.length-1].age)+'</div><div class="hgx-sub">Gathering '+fmtMoney(cp.perMonth)+' a month with '+(F.growthPct||0)+'% growth does not cross '+fmtMoney(target)+' on this path.</div>';
-  }
-  var prog=target>0?Math.max(0,Math.min(1,cur/target)):0;
-  h+='<div class="bar" style="margin-top:14px"><i style="width:'+(prog*100).toFixed(1)+'%"></i></div>'
-    +'<div class="hgx-barlbl"><span>'+fmtMoney(cur)+' today · '+Math.round(prog*100)+'%</span><span>'+fmtMoney(target)+'</span></div>';
-  h+='<div class="hgx-income-now"><div><span>Take-home today</span><b>'+money(nowInc.month)+'</b><em>a month</em></div>'
-    +(tgtInc&&cp.targetAt>0?'<div class="at"><span>At '+fmtMoney(target)+'</span><b>'+money(tgtInc.month)+'</b><em>a month</em></div>':'')+'</div>';
-  h+='</div>';
+  h+='<div class="panel fadeUp hgx-answer" id="hgxAnswer">'+answerHTML(cp, base)+'</div>';
+  h+=leversHTML(base);
 
   /* the path */
   var def=F.scrub!=null && +F.scrub<=cp.end ? +F.scrub : (cp.targetAt>0?cp.targetAt:cp.end);
   h+='<div class="panel fadeUp hgx-path">';
   h+='<div class="eyebrow">The path</div><h2>Where the climb takes you</h2>';
   h+='<div class="hgx-chart-legend"><span><i class="aum"></i>Book</span><span><i class="net"></i>Monthly take-home</span></div>';
-  h+='<div class="hgx-scope">'+climbChart(cp)+'</div>';
+  h+='<div class="hgx-scope" id="hgxScope">'+climbChart(cp, wiOn()?base:null)+'</div>';
   h+='<input type="range" class="hgx-scrub" id="hgxScrub" min="0" max="'+cp.end+'" step="1" value="'+def+'" aria-label="Move along the path">';
-  h+='<div class="hgx-jumps">';
-  h+='<button type="button" class="hgx-jump" data-scrub-to="0">Today</button>';
-  if(cp.tierAt>0) h+='<button type="button" class="hgx-jump tier" data-scrub-to="'+cp.tierAt+'">'+Math.round(c.hi*100)+'% grid · '+cp.pts[cp.tierAt].d.getFullYear()+'</button>';
-  if(cp.targetAt>0) h+='<button type="button" class="hgx-jump target" data-scrub-to="'+cp.targetAt+'">Target · '+cp.pts[cp.targetAt].d.getFullYear()+'</button>';
-  if(cp.retireAt!=null) h+='<button type="button" class="hgx-jump retire" data-scrub-to="'+cp.retireAt+'">Retire · '+cp.pts[cp.retireAt].d.getFullYear()+'</button>';
-  h+='</div>';
+  h+='<div class="hgx-jumps" id="hgxJumps">'+jumpsHTML(cp)+'</div>';
   h+='<div class="hgx-chain" id="hgxChain"></div>';
   h+='</div>';
 

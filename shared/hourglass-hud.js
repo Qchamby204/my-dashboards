@@ -77,12 +77,13 @@
     let canvas = host.querySelector(':scope>.hud-wall');
     if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'hud-wall'; canvas.setAttribute('aria-hidden', 'true'); grid.after(canvas); }
     const types = [...cells].map(c => {
+      const tag = c.dataset.tag || '';
       const custom = c.getAttribute('style') && c.style.background;
       if (c.classList.contains('now')) return {t: 'now'};
-      if (c.classList.contains('goal')) return {t: 'goal'};
-      if (c.classList.contains('retire')) return {t: 'retire'};
-      if (custom) return {t: 'mark', color: c.style.backgroundColor || '#f5a3c7'};
-      if (c.classList.contains('mile')) return {t: 'mile'};
+      if (c.classList.contains('goal')) return {t: 'goal', tag};
+      if (c.classList.contains('retire')) return {t: 'retire', tag};
+      if (custom) return {t: 'mark', color: c.style.backgroundColor || '#f5a3c7', tag};
+      if (c.classList.contains('mile')) return {t: 'mile', tag};
       if (c.classList.contains('lived')) return {t: 'lived'};
       if (c.classList.contains('build')) return {t: 'build'};
       return {t: 'free'};
@@ -134,7 +135,7 @@
       const s = cellNear * f * .8, sh = Math.max(1, Math.abs(proj(u + .5, v + 1)[1] - proj(u + .5, v)[1]) * .74);
       let kind = types[i].t;
       if (kind !== 'now' && i > reach && (kind === 'lived' || kind === 'mile' || kind === 'mark')) kind = 'free';
-      draws.push([kind, x, y, s, f, types[i].color, sh, i]);
+      draws.push([kind, x, y, s, f, types[i].color, sh, i, types[i].tag]);
     }
     ctx.globalCompositeOperation = 'source-over';
     for (const [kind, x, y, s, f, , sh] of draws) {
@@ -194,6 +195,20 @@
       ctx.font = "700 10px 'JetBrains Mono',ui-monospace,monospace"; const tw = ctx.measureText(label).width + 12;
       const tx = Math.max(gutter, Math.min(w - tw - 4, x - tw / 2));
       ctx.fillStyle = ink; ctx.fillRect(tx, top - 14, tw, 15); ctx.fillStyle = '#1d1a2e'; ctx.textAlign = 'left'; ctx.fillText(label, tx + 6, top - 3);
+    }
+    // Name tags on the pillars ahead, nudged apart so none overlap.
+    { const placed = [], dark = root.dataset.atlasTheme === 'dark';
+      ctx.font = "600 9.5px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'left';
+      for (const d of draws.filter(d => d[8] && d[0] !== 'free').sort((a, b) => b[2] - a[2])) {
+        const [kind, x, y, s, , color, , , tag] = d, c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : color;
+        const tw = ctx.measureText(tag).width + 10, th = 14;
+        let tx = Math.max(gutter, Math.min(w - tw - 2, x - tw / 2)), ty = y - s * 6 - th - 2;
+        for (let n = 0; n < 6 && placed.some(r => tx < r[0] + r[2] + 3 && tx + tw + 3 > r[0] && ty < r[1] + r[3] + 2 && ty + th + 2 > r[1]); n++) ty -= th + 3;
+        placed.push([tx, ty, tw, th]);
+        ctx.strokeStyle = c; ctx.globalAlpha = .55; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y - s * 6); ctx.lineTo(x, ty + th); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.fillStyle = dark ? 'rgba(20,18,34,.86)' : 'rgba(255,250,242,.92)'; ctx.fillRect(tx, ty, tw, th);
+        ctx.strokeStyle = c; ctx.strokeRect(tx + .5, ty + .5, tw - 1, th - 1); ctx.fillStyle = dark ? '#f3ecdf' : '#2b2318'; ctx.fillText(tag, tx + 5, ty + 10);
+      }
     }
     // Lock-on: brackets that snap onto the week you tapped.
     const picked = wall.pick >= 0 ? draws.find(d => d[7] === wall.pick) : null;
