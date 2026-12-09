@@ -60,10 +60,10 @@ test('old backups receive optional reading defaults; new backups round-trip cust
 test('malformed reading imports fail before replacement',()=>{
  for(const raw of [null,[],{pageCounts:[]},{pagesRead:[]},{goals:[]},{pageCounts:{'custom-a':0}},{pageCounts:{'custom-a':'200'}},{pageCounts:{'custom-a':-1}},{pageCounts:{'custom-a':1.5}},{pagesRead:{'custom-a':-1}},{goals:{'1:all':'2026-02-30'}},{goals:{'99:all':'2027-01-01'}}])assert.throws(()=>R.normalize(raw,books,scope));
 });
-test('all 129 original book IDs have sourced reference counts or explicit unknown reasons',()=>{
- assert.equal(seed.books.length,129);assert.equal(Object.keys(refs).length,129);
- for(const b of seed.books){const ref=refs[b.id];assert.ok(ref,b.id);if(ref.pages!==null){assert.ok(R.validPages(ref.pages),b.id);assert.match(ref.source,/^https:\/\//);assert.ok(ref.editionTitle);}else assert.ok(ref.issue,b.id);}
- assert.equal(Object.values(refs).filter(x=>x.pages!==null).length,123);
+test('catalogue page counts have a source or an explicit unknown reason',()=>{
+ assert.equal(seed.books.length,130);assert.equal(Object.keys(refs).length,seed.books.length);
+ for(const b of seed.books){const ref=refs[b.id];assert.ok(ref,b.id);if(ref.pages!==null){assert.ok(R.validPages(ref.pages),b.id);if(ref.verifiedPdf)assert.match(ref.source,/edition PDF/);else assert.match(ref.source,/^https:\/\//);assert.ok(ref.editionTitle);}else assert.ok(ref.issue,b.id);}
+ assert.equal(Object.values(refs).filter(x=>x.pages!==null).length,124);
 });
 test('14 distinct decorative emblems have reduced-motion support and versioned assets load before the app',()=>{
  assert.equal(new Set(seed.topics.map(t=>window.LibraryArt.svg(t.id))).size,14);
@@ -203,4 +203,14 @@ test('list with unknown counts, skipped books, completed books and past dates ha
  assert.equal(plan(data,'2026-12-17',{'custom-a':{status:'done'}}).period('month').left,100);
  const overdue=plan(data,'2026-12-07');assert.equal(overdue.overdue,true);assert.equal(overdue.period('day'),null);
  assert.equal(plan(data,'2026-12-17',{},'2026-12-08',[]).scheduled,false);
+});
+
+test('The Playbook uses the verified 335-page PDF in Sales and respects edition overrides',()=>{
+ const b=seed.books.find(book=>book.id==='b-4C-06'),reading=R.empty();
+ assert.equal(b.topic,'4');assert.equal(b.subtopic,'4C');
+ assert.deepEqual(plain(R.pageInfo(b,reading,refs,seed.books)),{pages:335,confirmed:true,reference:null});
+ assert.equal(R.summary([b],{},reading,refs,seed.books,'2026-12-13','2026-12-09').daily,67);
+ assert.equal(R.pageInfo({...b,title:'Different book'},reading,refs,seed.books).pages,null);
+ reading.pageCounts[b.id]=310;
+ assert.equal(R.pageInfo(b,reading,refs,seed.books).pages,310);
 });

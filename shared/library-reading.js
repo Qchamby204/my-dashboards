@@ -68,7 +68,10 @@ function pageInfo(book,reading,references,seedBooks){
  if(own(reading.pageCounts,book.id))return {pages:reading.pageCounts[book.id],confirmed:reading.pageCounts[book.id]!==null,reference:null};
  const original=seedBooks.find(b=>b.id===book.id),ref=references[book.id];
  // Never attach the old title's reference count to a renamed/replaced catalogue record.
- if(original&&book.title===original.title&&book.author===original.author&&ref&&validPages(ref.pages))return {pages:ref.pages,confirmed:false,reference:ref};
+ if(original&&book.title===original.title&&book.author===original.author&&ref&&validPages(ref.pages)){
+  if(ref.verifiedPdf===true)return {pages:ref.pages,confirmed:true,reference:null};
+  return {pages:ref.pages,confirmed:false,reference:ref};
+ }
  return {pages:null,confirmed:false,reference:null};
 }
 function summary(books,progress,reading,references,seedBooks,deadline,today){

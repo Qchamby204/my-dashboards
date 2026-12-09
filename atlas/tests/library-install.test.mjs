@@ -84,7 +84,7 @@ test('Library manifest launches the existing Pages route with real, correctly si
 });
 
 // Run the unmodified application entry point with inert DOM nodes and observable storage.
-function boot(saved, theme = 'system') {
+function boot(saved, theme = 'system', hash = '#home') {
   const nodes = new Map(), writes = [], events = new Map();
   const storage = new Map([['atlas.appearance.v1', theme]]);
   if (saved !== undefined) storage.set('atlas.library.v1', saved);
@@ -96,7 +96,7 @@ function boot(saved, theme = 'system') {
   const document = {documentElement: node('html'), querySelector: node, querySelectorAll: () => [],
     addEventListener: (type, fn) => events.set(type, fn)};
   const window = {addEventListener() {}};
-  const context = vm.createContext({window, document, location: {hash: '#home'},
+  const context = vm.createContext({window, document, location: {hash},
     matchMedia: () => ({matches: false, addEventListener() {}}),
     localStorage: {getItem: key => storage.get(key) ?? null,
       setItem: (key, value) => {writes.push(key); storage.set(key, value);}}});
@@ -105,12 +105,12 @@ function boot(saved, theme = 'system') {
   return {window, nodes, writes, events, storage};
 }
 
-test('Library starts with 129 unique seed books without writing records or appearance', () => {
+test('Library starts with 130 unique seed books without writing records or appearance', () => {
   for (const theme of ['system', 'light', 'dark']) {
     const app = boot(undefined, theme);
-    assert.equal(app.window.LibraryInfo.seedBooks, 129);
+    assert.equal(app.window.LibraryInfo.seedBooks, 130);
     assert.equal(app.window.LibraryInfo.storageKey, 'atlas.library.v1');
-    assert.equal(new Set(app.window.ATLAS_LIBRARY_CATALOG.books.map(b => b.id)).size, 129);
+    assert.equal(new Set(app.window.ATLAS_LIBRARY_CATALOG.books.map(b => b.id)).size, 130);
     assert.deepEqual(app.writes, []);
     assert.equal(app.nodes.get('meta[name=theme-color]').content, theme==='dark'?'#1c1a2b':'#efeae3');
   }
@@ -133,7 +133,7 @@ test('Library reopening preserves custom records, notes, syntheses, backups and 
   app.events.get('input')({target: {dataset: {bookNote: 'custom-kept', field: 'notes'}, value: 'Updated note'}});
   const after = JSON.parse(app.storage.get('atlas.library.v1'));
   assert.deepEqual(app.writes, ['atlas.library.v1']);
-  assert.equal(after.catalog.length, 130);
+  assert.equal(after.catalog.length, seed.length + 1);
   for (const field of ['catalog', 'customSubtopics', 'focus', 'createdAt', 'lastBackupAt'])
     assert.deepEqual(after[field], JSON.parse(saved)[field], field);
   assert.equal(after.progress['custom-kept'].notes, 'Updated note');
@@ -185,4 +185,41 @@ test('reordered sections preserve seed IDs, goals, notes and priority order duri
  assert.deepEqual(after.catalog,JSON.parse(saved).catalog);
  assert.deepEqual(after.reading,reading);
  assert.equal(after.focus.topic,'1');
+});
+
+test('The Sales Mastery Playbook appears once on a new or existing shelf without altering the reading list', () => {
+ const seed=boot().window.ATLAS_LIBRARY_CATALOG.books;
+ const id='b-4C-06',old=seed.filter(b=>b.id!==id),first=old[0].id;
+ const reading={list:[first],pagesRead:{[first]:10},pageCounts:{},goals:{}};
+ const saved=JSON.stringify({schemaVersion:1,catalog:old,reading,progress:{[first]:{status:'reading',notes:'Kept'}}});
+ for(const raw of [undefined,saved]){
+  const app=boot(raw,'system','#books');
+  assert.deepEqual(app.writes,[]);
+  const html=app.nodes.get('#main-content').innerHTML;
+  assert.equal(html.split('data-book-row="'+id+'"').length,2);
+  const tile=html.split('data-book-row="'+id+'"')[1].split('</article>')[0];
+  for(const term of ['data-status="unread"','The Sales Mastery Playbook','Sales Mastery Secrets','335 pages','Add to list'])assert.ok(tile.includes(term),term);
+  if(raw){
+   app.events.get('input')({target:{dataset:{bookNote:first,field:'takeaway'},value:'A note'}});
+   const after=JSON.parse(app.storage.get('atlas.library.v1'));
+   assert.equal(after.catalog.length,old.length+1);
+   assert.deepEqual(after.reading,reading);
+   assert.equal(after.progress[first].notes,'Kept');
+   assert.equal(after.progress[first].status,'reading');
+   assert.equal(boot(JSON.stringify(after),'system','#books').nodes.get('#main-content').innerHTML.split('data-book-row="'+id+'"').length,2);
+  }
+ }
+});
+test('A manually added Playbook keeps its notes, placement, ID, list position and progress',()=>{
+ const custom={id:'custom-existing',title:'Sales Mastery Playbook: How selling one to one works',author:'Sales Mastery Secrets',topic:'4',subtopic:'4D'};
+ const reading={list:[custom.id],pageCounts:{[custom.id]:335},pagesRead:{[custom.id]:70},goals:{}};
+ const raw=JSON.stringify({schemaVersion:1,catalog:[custom],reading,progress:{[custom.id]:{status:'reading',notes:'Keep'}}});
+ const app=boot(raw,'system','#books');
+ assert.deepEqual(app.writes,[]);
+ assert.ok(!app.nodes.get('#main-content').innerHTML.includes('data-book-row="b-4C-06"'));
+ app.events.get('input')({target:{dataset:{bookNote:custom.id,field:'questions'},value:'What next?'}});
+ const after=JSON.parse(app.storage.get('atlas.library.v1'));
+ assert.deepEqual(after.catalog,[custom]);
+ assert.deepEqual(after.reading,reading);
+ assert.equal(after.progress[custom.id].notes,'Keep');
 });

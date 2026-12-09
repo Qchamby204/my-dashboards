@@ -1,6 +1,6 @@
-/* Reference-edition page counts researched 2026-09-28. These are not verified owned editions.
-   Each count links to its bibliographic source; null means edition details are needed.
-   Kept separate from the original 129-book seed and all user records. */
+/* Reference editions link to bibliographic sources. For verified PDFs, use the
+   actual document length and keep the file and its private URL out of the catalogue.
+   A null count means edition details are needed. */
 window.ATLAS_LIBRARY_PAGES = Object.freeze({
   "b-1A-01": {
     "pages": 128,
@@ -344,6 +344,14 @@ window.ATLAS_LIBRARY_PAGES = Object.freeze({
     "year": "1994",
     "isbn": "155958422X",
     "source": "https://openlibrary.org/books/OL1423855M"
+  },
+  "b-4C-06": {
+    "pages": 335,
+    "editionTitle": "The Sales Mastery Playbook",
+    "publisher": "Sales Mastery Secrets",
+    "year": "2026",
+    "source": "First edition PDF, 2026",
+    "verifiedPdf": true
   },
   "b-4D-01": {
     "pages": 251,

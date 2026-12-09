@@ -2,6 +2,12 @@ window.ATLAS_LIBRARY_CATALOG={"topics":[{"id":"1","title":"Investing & Portfolio
 window.ATLAS_LIBRARY_CATALOG.books=window.ATLAS_LIBRARY_CATALOG.books.map(([id,title,author,topic,subtopic])=>({id,title,author,topic,subtopic}));
 
 // Suggested editorial paths; independent of saved priorities and records.
+// Keep later additions separate so existing shelves receive only new titles.
+window.ATLAS_LIBRARY_CATALOG.additions = [
+  {id:'b-4C-06', title:'The Sales Mastery Playbook', author:'Sales Mastery Secrets', topic:'4', subtopic:'4C'}
+];
+window.ATLAS_LIBRARY_CATALOG.books.push(...window.ATLAS_LIBRARY_CATALOG.additions);
+
 window.ATLAS_LIBRARY_CATALOG.learning={
   "1": {
     "overview": "Build an investment framework, learn to read businesses, then combine assets and study specialist methods.",
@@ -465,7 +471,8 @@ window.ATLAS_LIBRARY_CATALOG.bookOrder={
     "b-4C-01",
     "b-4C-03",
     "b-4C-04",
-    "b-4C-05"
+    "b-4C-05",
+    "b-4C-06"
   ],
   "6B": [
     "b-6B-02",
