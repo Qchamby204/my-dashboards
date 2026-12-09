@@ -28,7 +28,3 @@ try{
  }
  console.log(engine+': Chef cancellation and verified saving; Forge inline recovery, focus and session saving passed');
 }finally{await browser.close();server.close();}
-
-process.env.ATLAS_BROWSER_ENGINE=engine;
-process.env.ATLAS_SCREENSHOTS=out;
-await import('./chef-openings.browser.mjs');
