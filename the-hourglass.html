@@ -6,7 +6,7 @@
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f"}</script>
 <script src="shared/record-guard.js?v=f6acb277f94b"></script>
 <meta charset="utf-8"/>
-<meta name="hourglass-build" content="628070d7f0e3">
+<meta name="hourglass-build" content="6e803a6c2978">
 <script>
 /* GitHub Pages lets browsers keep this page for up to ten minutes, and a home
    screen app can hold it longer. On open and on return, ask the server for the
@@ -124,7 +124,7 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/hourglass-hud.js?v=28850b9cae49" defer></script>
+<script src="shared/hourglass-hud.js?v=e911a5034107" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -626,7 +626,7 @@ function viewWeeks(){
   var yr=Math.floor(aN), yrPct=Math.floor((aN-yr)*100);
   h+='<div class="hgx-year"><span>Age '+yr+' \u2192 '+(yr+1)+'</span><div class="hgx-year-bar" role="progressbar" aria-label="This year of life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+yrPct+'"><i style="width:'+yrPct+'%"></i></div><span>'+yrPct+'% of this year</span></div>';
   var byWeek={}; marks.forEach(function(m){ if(m.week>=0&&m.week<total){ (byWeek[m.week]=byWeek[m.week]||[]).push(m); } });
-  h+='<div class="hgx-grid-box"><div class="grid-wrap" data-birth-year="'+birthDate().getFullYear()+'" role="img" aria-label="Life grid. '+comma(nowWeek)+' weeks lived of '+comma(total)+'. Tap a week to read it.">';
+  h+='<div class="hgx-grid-box"><div class="grid-wrap" data-birth="'+esc(S.birth||"1994-02-24")+'" data-birth-year="'+birthDate().getFullYear()+'" role="img" aria-label="Life grid. '+comma(nowWeek)+' weeks lived of '+comma(total)+'. Tap a week to read it.">';
   for(var y=0;y<total/52;y++){
     h+='<div class="grid-row"><div class="gut">'+((y%10===0)?y:"")+'</div><div class="cells">';
     for(var w=0;w<52;w++){

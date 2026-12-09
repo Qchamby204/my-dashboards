@@ -93,7 +93,7 @@
     if (!canvas.__pick) { canvas.__pick = true; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Life wall. Tap a week to read it. Use the time rail beside it, or the arrow keys, to move through the years.'); wireWall(canvas); }
     const nowAt = types.findIndex(x => x.t === 'now'), keep = wall?.grid === grid;
     wall = {grid, sig, canvas, types, focus: keep ? wall.focus : (nowAt >= 0 ? Math.floor(nowAt / 52) + .5 : 0), vel: 0, drag: false, tween: null,
-      birthYear: +(grid.dataset.birthYear || 0), pick: keep ? wall.pick : -1, pickAt: 0, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, {strength: 1.5, threshold: .3})};
+      birthYear: +(grid.dataset.birthYear || 0), birth: grid.dataset.birth ? new Date(grid.dataset.birth + 'T00:00:00') : null, pick: keep ? wall.pick : -1, pickAt: 0, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, {strength: 1.5, threshold: .3})};
     drawWall();
   }
   let wallRaf = 0, wallLast = 0;
@@ -132,7 +132,7 @@
     const ink = getComputedStyle(root).getPropertyValue('--hud-hue').trim() || '#ffb347';
     // A drum of weeks: birth at the bottom, the horizon at the top, and the years
     // around the focus row turned toward you. Drag to roll it through time.
-    const gutter = 28, span = w - gutter - 10, cellNear = span / 52;
+    const gutter = 28, yearCol = 36, span = w - gutter - yearCol, cellNear = span / 52;
     const cy = h / 2, R = h * .48, arc = rows * .5, F = wall.focus;
     const ang = v => Math.max(-1.5, Math.min(1.5, (v - F) / arc * (Math.PI / 2)));
     const proj = (u, v) => {
@@ -173,24 +173,33 @@
     }
     ctx.globalAlpha = 1;
     if (!still() && !wall.glow && dark) { ctx.filter = 'blur(' + Math.max(2, cellNear * .45) + 'px)'; ctx.globalAlpha = .28; ctx.drawImage(canvas, 0, 0, w, h); ctx.filter = 'none'; ctx.globalAlpha = 1; }
-    // This week: a beam with a pulsing ring.
+    // This week: the week itself lit, a thin pulsing frame, and a hairline
+    // above it. Drawn without additive light so its neighbours stay readable.
+    ctx.globalCompositeOperation = 'source-over';
     const here = draws.find(d => d[0] === 'now');
     if (here) {
       const [, x, y, s, f, , sh] = here;
-      const pulse = still() ? .5 : .5 + .5 * Math.sin(t * 3), L = h * .16 * f;
-      const beam = ctx.createLinearGradient(x, y, x, y - L);
-      beam.addColorStop(0, 'rgba(255,255,255,.95)'); beam.addColorStop(.3, 'rgba(255,214,150,.35)'); beam.addColorStop(1, 'rgba(255,214,150,0)');
-      ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(x - s * 1.4, y); ctx.lineTo(x - s * .25, y - L); ctx.lineTo(x + s * .25, y - L); ctx.lineTo(x + s * 1.4, y); ctx.fill();
-      ctx.strokeStyle = dark ? 'rgba(255,255,255,' + (.35 + .5 * pulse) + ')' : ink; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(x, y, s * (1.6 + pulse * 1.6), s * (.7 + pulse * .7), 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = dark ? '#fff' : '#1d1712'; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
+      const pulse = still() ? .6 : .5 + .5 * Math.sin(t * 2.4), mark = dark ? '#ffffff' : '#1d1712';
+      const top = y - sh / 2 - 3, L = Math.max(10, h * .07 * f);
+      const line = ctx.createLinearGradient(x, top, x, top - L);
+      line.addColorStop(0, dark ? 'rgba(255,255,255,.75)' : 'rgba(29,23,18,.7)'); line.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = line; ctx.fillRect(x - .6, top - L, 1.2, L);
+      ctx.fillStyle = mark; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
+      const g = 2.5;
+      ctx.globalAlpha = .45 + .5 * pulse; ctx.strokeStyle = mark; ctx.lineWidth = 1;
+      ctx.strokeRect(x - s / 2 - g + .5, y - sh / 2 - g + .5, s + g * 2 - 1, sh + g * 2 - 1);
+      ctx.globalAlpha = 1;
     }
     ctx.globalCompositeOperation = 'source-over';
-    // Age labels down the left edge, every five years, brightest at the focus.
-    ctx.font = "500 10px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'right';
+    // Ages down the left edge and calendar years down the right, every five
+    // years, brightest at the front; the pair at the reticle is drawn below.
+    ctx.font = "500 10px 'JetBrains Mono',ui-monospace,monospace";
     for (let v = 0; v <= rows; v += 5) {
-      const [x, y, f, vis] = proj(0, v + .5); if (!vis || f < .55) continue;
-      ctx.globalAlpha = (v % 10 ? .45 : 1) * (f - .4) / .6; ctx.fillStyle = dark ? 'rgba(255,220,170,.9)' : ink; ctx.fillText(String(v), x - 5, y + 3);
+      const [xl, y, f, vis] = proj(0, v + .5); if (!vis || f < .55 || Math.abs(v + .5 - F) < 2.2) continue;
+      const [xr] = proj(52, v + .5);
+      ctx.globalAlpha = (v % 10 ? .45 : 1) * (f - .4) / .6; ctx.fillStyle = dark ? 'rgba(255,220,170,.9)' : ink;
+      ctx.textAlign = 'right'; ctx.fillText(String(v), xl - 5, y + 3);
+      if (wall.birthYear) { ctx.textAlign = 'left'; ctx.fillText(String(wall.birthYear + v), xr + 5, y + 3); }
     }
     ctx.globalAlpha = 1;
     // Retirement: where building ends and the free years begin.
@@ -227,9 +236,14 @@
     }
     // The reticle: which year sits at the front of the drum.
     { const age = Math.floor(F), yr = (wall.birthYear || 0) + age;
-      ctx.strokeStyle = ink; ctx.globalAlpha = .55; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(gutter - 2, cy); ctx.lineTo(w - 4, cy); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 1; const label = 'Age ' + age + (wall.birthYear ? ' · ' + yr : ''); ctx.font = "700 10px 'JetBrains Mono',ui-monospace,monospace";
-      const lw = ctx.measureText(label).width + 12; ctx.fillStyle = ink; ctx.fillRect(w - lw - 4, cy - 8, lw, 16); ctx.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; ctx.textAlign = 'left'; ctx.fillText(label, w - lw + 2, cy + 4);
+      ctx.strokeStyle = ink; ctx.globalAlpha = .55; ctx.setLineDash([2, 5]); ctx.globalAlpha = .4; ctx.beginPath(); ctx.moveTo(proj(0, F)[0], cy); ctx.lineTo(proj(52, F)[0], cy); ctx.stroke(); ctx.setLineDash([]);
+      // Age in the left column, calendar year in the right, nothing over the weeks.
+      ctx.globalAlpha = 1; ctx.font = "700 10px 'JetBrains Mono',ui-monospace,monospace";
+      const pill = (text, x, align) => { const tw = ctx.measureText(text).width + 8, px = align === 'right' ? x - tw : x;
+        ctx.fillStyle = ink; ctx.fillRect(px, cy - 7.5, tw, 15); ctx.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; ctx.textAlign = 'left'; ctx.fillText(text, px + 4, cy + 3.5); };
+      const [xl0] = proj(0, F), [xr0] = proj(52, F);
+      pill(String(age), xl0 - 3, 'right');
+      if (wall.birthYear) pill(String(yr), xr0 + 3, 'left');
       // Edge fades, so the drum turns away into the dark.
       const bg = getComputedStyle(root).getPropertyValue('--neo-content-surface').trim();
       if (bg) for (const [y0, y1] of [[0, h * .12], [h, h * .88]]) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, bg); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g; ctx.globalAlpha = .9; ctx.fillRect(0, Math.min(y0, y1), w, Math.abs(y1 - y0)); }
@@ -244,9 +258,26 @@
       ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.globalAlpha = e; ctx.shadowColor = ink; ctx.shadowBlur = 8; ctx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const cx = x + sx * rw / 2, cy2 = y + sy * rh / 2; ctx.moveTo(cx - sx * L, cy2); ctx.lineTo(cx, cy2); ctx.lineTo(cx, cy2 - sy * L); }
       ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      // The date, right where you tapped.
+      if (wall.birth) {
+        const i = picked[7], r = Math.floor(i / 52), c = i % 52;
+        const d = new Date(wall.birth.getTime() + (r + c / 52) * 365.2425 * 864e5);
+        const text = 'Week of ' + d.toLocaleDateString('en-CA', {month: 'short', day: 'numeric', year: 'numeric'}) + ' \u00b7 age ' + r;
+        ctx.font = "700 10.5px 'JetBrains Mono',ui-monospace,monospace"; const tw = ctx.measureText(text).width + 14, th = 18;
+        const tx = Math.max(2, Math.min(w - tw - 2, x - tw / 2)); let ty = y - rh / 2 - th - 6; if (ty < 4) ty = y + rh / 2 + 6;
+        ctx.globalAlpha = e; ctx.fillStyle = dark ? 'rgba(20,18,34,.94)' : 'rgba(255,250,242,.97)'; ctx.fillRect(tx, ty, tw, th);
+        ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.strokeRect(tx + .5, ty + .5, tw - 1, th - 1);
+        ctx.fillStyle = ink; ctx.fillRect(tx, ty, 2, th);
+        ctx.fillStyle = dark ? '#f3ecdf' : '#2b2318'; ctx.textAlign = 'left'; ctx.fillText(text, tx + 8, ty + 12.5); ctx.globalAlpha = 1;
+      }
     }
     wall.draws = draws;
-    wall.glow?.render();
+    // Light bleed belongs to the dark theme; on paper it only smears the tags.
+    if (wall.glow) {
+      const out = canvas.parentElement?.querySelector(':scope>.hud-bloom');
+      if (dark) { canvas.classList.add('hud-bloom-source'); wall.glow.render(); }
+      else { canvas.classList.remove('hud-bloom-source'); if (out) out.style.display = 'none'; }
+    }
     if (moving || wall.drag || (picked && now - wall.pickAt < 300)) wallRaf = requestAnimationFrame(drawWall);
     else if (!still() && wallVisible) wallRaf = requestAnimationFrame(drawWall);
   }
@@ -255,6 +286,7 @@
     let best = null, bd = Infinity;
     for (const d of wall.draws) { if (d[4] < .45) continue; const dx = (d[1] - px) / Math.max(d[3], 3), dy = (d[2] - py) / Math.max(d[6], 3), q = dx * dx + dy * dy; if (q < bd) { bd = q; best = d; } }
     if (!best || bd > 9) return;
+    if (wall.pick === best[7]) { wall.pick = -1; kickWall(); return; }
     wall.pick = best[7]; wall.pickAt = performance.now(); kickWall();
     window.HourglassPickWeek?.(best[7]);
   }
