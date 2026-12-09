@@ -112,7 +112,7 @@ footer .row{justify-content:center}
 <link rel="stylesheet" href="shared/chef-hud.css?v=5a31a795394a">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/chef-hud.js?v=8f0b0a031fd0" defer></script>
-<link rel="stylesheet" href="shared/chef-kitchen.css?v=a026c9068de2">
+<link rel="stylesheet" href="shared/chef-kitchen.css?v=4aa5b08d2567">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=b935873a76d5">
@@ -259,7 +259,7 @@ footer .row{justify-content:center}
   </form>
 </dialog>
 <dialog id="cook-dialog" aria-labelledby="cook-title">
-  <div class="cc-cook-heading"><h2 id="cook-title"></h2><button id="cook-close" aria-label="Close cooking view">×</button></div>
+  <div class="cc-cook-heading"><div class="k-cook-title"><div id="cook-photo"></div><h2 id="cook-title"></h2></div><button id="cook-close" aria-label="Close cooking view">×</button></div>
   <div class="cc-cook-controls"><label for="cook-servings">Servings</label><input id="cook-servings" type="number" min="1" max="500" step="1"><span id="cook-time"></span></div>
   <p id="cook-yield" class="summary"></p><button id="cook-edit-prep" class="ghost" hidden>Edit preparation</button><button type="button" id="cook-plan" hidden>Plan this meal</button>
   <details class="cc-help"><summary aria-label="About serving adjustments"><span aria-hidden="true">i</span></summary><p>Servings are total recipe portions, including any you want left over; some baked goods count individual pieces. Batches are full copies of recipes with unknown portion yield. Ingredient quantities follow the chosen amount. Per-item references and alternatives stay as written. Method quantities, timings, and temperatures stay as written; use the scaled ingredient list and check doneness. Changing the amount for a planned meal also updates its groceries. Checklist ticks last for this cooking session.</p></details>
@@ -1792,6 +1792,8 @@ function openCook(id,slot,trigger){
   const prep=dateValid(day)?mealAt(day,meal)?.prep:null;
   cookSession={id,slot,trigger,prepId:prep?.id||null,factor:prep?preparationFactor(prep):null,servings:prep?cookingPortions(prep):slot?slotServings(day,meal,recipe):recipe.servings,checked:{}};
   document.getElementById('cook-title').textContent=recipe.name;
+  const art=document.getElementById('cook-photo');
+  if(art)art.innerHTML=dishImage(id,'k-cook-photo');
   document.getElementById('cook-time').textContent=recipeTime(recipe);
   document.getElementById('cook-source').innerHTML=sourceDetails(recipe);
   document.querySelector('label[for="cook-servings"]').textContent=prep?'Total portions to make':portionLabel(recipe);
@@ -1945,10 +1947,26 @@ function menuAvailable(menu){
 function activeMenu(){
   return menuAvailable(dinnerMenus[menuIndex])?dinnerMenus[menuIndex]:dinnerMenus.find(menuAvailable);
 }
+// Keep the cookbook's existing IDs and planning defaults independent of its artwork.
+const cookbookPhotos={d34:'jerk-chicken'};
+const kitchenBackdrop='shared/chef-prep-board.webp';
 function kitchenPhoto(id){
-  const file=kitchenNotes[id]?.[0];
+  const file=kitchenNotes[id]?.[0]||cookbookPhotos[id];
   return file?'shared/chef-'+file+'.webp':'';
 }
+function dishImage(id,style,featured=false){
+  const photo=kitchenPhoto(id)||(featured?kitchenBackdrop:'');
+  if(!photo)return '';
+  return '<img data-dish-image class="'+style+'" src="'+photo+'" alt="" width="765" height="510" '+(featured?'fetchpriority="high"':'loading="lazy" decoding="async"')+'>';
+}
+// A missed request should never show a broken image or substitute a different dinner.
+document.addEventListener('error',event=>{
+  const image=event.target;
+  if(!image.matches?.('img[data-dish-image]'))return;
+  if(image.classList.contains('k-cover')&&image.getAttribute('src')!==kitchenBackdrop){
+    image.src=kitchenBackdrop;
+  }else image.remove();
+},true);
 function dinnerPicks(){
   const scheduled=new Set(visiblePreparations().map(p=>p.recipeId));
   const eligible=kitchenRecipes.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&trustedRank(d)>=0);
@@ -1982,13 +2000,14 @@ function renderChefOpening(){
   const feature=document.createElement('article');
   feature.className='k-feature';
   if(dish){
-    const photo=kitchenPhoto(dish.id),note=kitchenNotes[dish.id];
+    const note=kitchenNotes[dish.id];
+    const description=dish.intro||(dish.id==='d34'?'Charred jerk chicken, grilled pineapple and coconut rice with lime and green onion.':'');
     const another=!dinner&&dinnerPicks().length>1?'<button type="button" id="k-next-pick">Another pick</button>':'<span>'+esc(dateLabel)+'</span>';
     const slot=dinner?(dinner.prep?today:dinner.legacy)+'|dinner':'';
     const portions=dinner?.prep?cookingPortions(dinner.prep):dinner?.amount;
     const fact=portions?fmtNum(portions)+' portions'+(dinner.prep?.lunchPortions?' incl. '+dinner.prep.lunchPortions+' for lunch':''):note?.[1]||recipeYield(dish);
-    feature.innerHTML=(photo?'<img src="'+photo+'" alt="" fetchpriority="high" width="765" height="510">':'')+
-      '<div class="k-feature-copy"><div class="k-feature-rail"><span class="k-kicker">'+(dinner?'Tonight’s dinner':'Dinner pick')+'</span>'+another+'</div><div class="k-feature-text"><div class="k-feature-time">'+esc(recipeTime(dish))+' <span> / </span> '+esc(fact)+'</div><h2>'+esc(dish.name)+'</h2><p>'+esc(dish.intro||note?.[3]||'Open the recipe for ingredients and cooking steps.')+'</p><div class="k-feature-actions"><button class="primary" data-cook="'+dish.id+'" data-cook-slot="'+esc(slot)+'">'+(dinner?'Start cooking':'Open recipe')+'</button><button id="k-feature-plan">'+(dinner?'Edit meal':'Plan this meal')+'</button></div></div></div>';
+    feature.innerHTML=dishImage(dish.id,'k-cover',true)+
+      '<div class="k-feature-copy"><div class="k-feature-rail"><span class="k-kicker">'+(dinner?'Tonight’s dinner':'Dinner pick')+'</span>'+another+'</div><div class="k-feature-text"><div class="k-feature-time">'+esc(recipeTime(dish))+' <span> / </span> '+esc(fact)+'</div><h2>'+esc(dish.name)+'</h2>'+(description?'<p>'+esc(description)+'</p>':'')+'<div class="k-feature-actions"><button class="primary" data-cook="'+dish.id+'" data-cook-slot="'+esc(slot)+'">'+(dinner?'Start cooking':'Open recipe')+'</button><button id="k-feature-plan">'+(dinner?'Edit meal':'Plan this meal')+'</button></div></div></div>';
     const next=feature.querySelector('#k-next-pick');
     if(next)next.onclick=()=>{
       const choices=dinnerPicks(),index=choices.findIndex(d=>d.id===dish.id);
@@ -2006,7 +2025,7 @@ function renderChefOpening(){
   side.ontoggle=()=>{if(side.isConnected)ui.menuOpen=side.open;};
   const options=dinnerMenus.map((m,i)=>menuAvailable(m)?'<option value="'+i+'" '+(m===menu?'selected':'')+'>'+esc(m.name)+'</option>':'').join('');
   side.innerHTML='<summary><span>Three-night menu</span><small>'+esc(menu.name)+'</small></summary><div class="k-menu-content"><div class="k-menu-heading"><select aria-label="Choose a three-night menu">'+options+'</select></div><p>'+esc(menu.note)+'</p><ol class="k-menu-list">'+menu.ids.map(id=>{
-    const x=BY_ID[id];return '<li><button type="button" data-cook="'+id+'"><span>'+esc(x.name)+'</span><small>'+x.time+' min</small></button></li>';
+    const x=BY_ID[id];return '<li><button type="button" data-cook="'+id+'">'+dishImage(id,'k-menu-photo')+'<span>'+esc(x.name)+'</span><small>'+x.time+' min</small></button></li>';
   }).join('')+'</ol><button type="button" id="menu-preview">Choose nights</button></div>';
   root.append(side);
   side.querySelector('select').onchange=e=>{menuIndex=Number(e.target.value);pickId=activeMenu()?.ids[0];ui.menuOpen=true;renderChefOpening();root.querySelector('.k-menu select')?.focus({preventScroll:true});};
@@ -2092,7 +2111,7 @@ function sourceDetails(x){
   return `<details class="more cc-cookbook-details"><summary>${s.page?'Cookbook details · p. '+s.page:'Recipe source and details'}</summary><p>${esc(s.title)} · ${esc(s.author)} · ${esc(s.category)}</p>${s.page?`<p>Prep: ${esc(s.prep||'not listed')} · Cook / set: ${esc(s.cook||'not listed')}</p>`:''}${sourceLinks(s)?`<p>${sourceLinks(s)}</p>`:''}${nutrition?`<p>Nutrition as listed: ${esc(nutrition)}.</p>`:''}${x.notes?.length?`<ul>${x.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}${x.equipment?.length?`<p>Equipment: ${esc(x.equipment.join(', '))}.</p>`:''}</details>`;
 }
 function cardHtml(x,showMatch){
-  const photo=kitchenPhoto(x.id), lunch=kitchenNotes[x.id];
+  const lunch=kitchenNotes[x.id];
   const rating = state.ratings[x.id]||0;
   const fav = !!state.favourites[x.id];
   const mi = matchInfo(x);
@@ -2102,8 +2121,8 @@ function cardHtml(x,showMatch){
     return `<li class="${cls}">${i.raw?esc(i.raw):`<span class="mono" style="font-size:11px;color:var(--muted)">${esc(i.q)}</span> ${esc(ingredientLabel(i))}`}</li>`;
   }).join('');
   return `<article class="card recipe-card" data-id="${x.id}" aria-label="${esc(x.name)}">
-    <div class="k-card-head"><div class="top"><span class="badge">${esc(lunch?.[1]||x.meal)}</span><h3>${esc(x.name)}</h3></div>${photo?'<img class="k-thumb" src="'+photo+'" width="110" height="95" loading="lazy" alt="">':''}</div>
-    <div class="meta recipe-facts"><span><small>Time</small><strong>${esc(recipeTime(x))}</strong></span><span><small>Yield</small><strong>${esc(recipeYield(x))}</strong></span>${Number.isFinite(x.protein)?`<span><small>Protein</small><strong>${x.protein} g</strong></span>`:''}</div>
+    <div class="k-card-head">${dishImage(x.id,'k-thumb')}<div class="top"><span class="badge">${esc(lunch?.[1]||x.meal)}</span><h3>${esc(x.name)}</h3></div></div>
+    <div class="meta recipe-facts"><span><small>Time</small><strong>${Number.isFinite(x.time)?'<time datetime="PT'+x.time+'M">'+esc(recipeTime(x))+'</time>':esc(recipeTime(x))}</strong></span><span><small>Yield</small><strong>${esc(recipeYield(x))}</strong></span>${Number.isFinite(x.protein)?`<span><small>Protein</small><strong>${x.protein} g</strong></span>`:''}</div>
     ${x.intro?`<p class="k-recipe-intro">${esc(x.intro)}</p>`:''}
     ${x.source?`<div class="notice">${sourceNotice(x)}</div>`:''}
     ${match}
@@ -2164,8 +2183,7 @@ function kitchenShelf(){
   return !ui.browseAll&&!ui.picks.size&&!ui.mood&&!ui.search.trim()&&ui.meal==='all'&&!ui.time&&ui.source==='all'&&ui.sort==='name';
 }
 function mealArtwork(recipe){
-  const photo=kitchenPhoto(recipe.id);
-  return photo?'<img class="chef-meal-art" src="'+photo+'" alt="" loading="lazy">':'';
+  return dishImage(recipe.id,'chef-meal-art');
 }
 function packedLunch(date){
   const yesterday=datePlus(date,-1);
@@ -2186,7 +2204,7 @@ function renderPlanner(){
     const slot=m=>{
     const entry=mealAt(date,m),recipe=entry?.recipe,prep=entry?.prep;
     const description=prep?`Day ${entry.serving.number} of ${preparationDays(prep).length} · ${entry.serving.count} portion${entry.serving.count===1?'':'s'}${lunchLabel(prep)}`:recipe?'Single-day plan · edit to choose days':'';
-    return `<div class="slot ${recipe?'chef-meal-record':''}" data-meal="${m}">${recipe?mealArtwork(recipe):''}<span class="lab">${m}</span><button class="chef-slot-pick ${recipe?'is-planned':''}" data-slot="${date}|${m}" aria-label="${label} ${m}: ${esc(recipe?recipe.name:'choose a recipe')}">${esc(recipe?recipe.name:'Choose '+m)}</button>${recipe?`<button data-unplan="${date}|${m}" aria-label="Remove ${prep?'meal plan for':'single-day plan for'} ${label} ${m}" title="Remove">&times;</button>`:'<span></span>'}${recipe?`<span class="chef-slot-yield">${esc(description)}</span><div class="cc-slot-tools"><button data-edit-prep="${date}|${m}">${prep?'Edit days':'Plan more days'}</button><button data-cook="${recipe.id}" data-cook-slot="${prep?date:entry.legacy}|${m}">Start cooking</button></div>`:''}</div>`;
+    return `<div class="slot ${recipe?'chef-meal-record':''}" data-meal="${m}"><span class="lab">${recipe&&!(number===1&&m==='dinner')?mealArtwork(recipe):''}${m}</span><button class="chef-slot-pick ${recipe?'is-planned':''}" data-slot="${date}|${m}" aria-label="${label} ${m}: ${esc(recipe?recipe.name:'choose a recipe')}">${esc(recipe?recipe.name:'Choose '+m)}</button>${recipe?`<button data-unplan="${date}|${m}" aria-label="Remove ${prep?'meal plan for':'single-day plan for'} ${label} ${m}" title="Remove">&times;</button>`:'<span></span>'}${recipe?`<span class="chef-slot-yield">${esc(description)}</span><div class="cc-slot-tools"><button data-edit-prep="${date}|${m}">${prep?'Edit days':'Plan more days'}</button><button data-cook="${recipe.id}" data-cook-slot="${prep?date:entry.legacy}|${m}">Start cooking</button></div>`:''}</div>`;
     };
     const extras=other.length?'<details class="k-other-meals"><summary>Add another meal</summary>'+other.map(slot).join('')+'</details>':'';
     return `<details class="day" ${number===1||planned||lunch?'open':''}><summary><strong>${label}${number<=2?' · '+weekday:''}</strong><span>${esc(dinnerName||(planned?planned+' planned':lunch?'Lunch packed':'Plan dinner'))}</span></summary>${lunch}${active.map(slot).join('')}${extras}</details>`;
@@ -2244,7 +2262,7 @@ function saveShoppingNotes(){
 function weekRecipesHtml(){
   const selected=plannedRecipes();
   if(!selected.length)return '<div class="empty">The recipes covering your next seven days will appear here.</div>';
-  return selected.map(({recipe:x,slots})=>`<article class="chef-week-recipe"><h3>${esc(x.name)}</h3><p class="summary">${esc(recipeCategory(x))} · ${esc(recipeTime(x))} · Original recipe: ${esc(fullYield(x))}</p><div class="chef-recipe-occurrences">${slots.map(s=>`<button data-cook="${x.id}" data-cook-slot="${s.day}|${s.meal}">${s.prepId?`${s.label} · ${s.portionCount} portions · ${s.perDay}/day${lunchLabel(s)}`:`${s.label} ${s.meal} · ${s.amount} ${portionLabel(x).toLowerCase()}`}<span>${s.prepId?'Cook once · open full preparation':'Open single-day recipe'}</span></button>`).join('')}</div></article>`).join('');
+  return selected.map(({recipe:x,slots})=>`<article class="chef-week-recipe"><div class="k-planned-heading">${mealArtwork(x)}<h3>${esc(x.name)}</h3></div><p class="summary">${esc(recipeCategory(x))} · ${esc(recipeTime(x))} · Original recipe: ${esc(fullYield(x))}</p><div class="chef-recipe-occurrences">${slots.map(s=>`<button data-cook="${x.id}" data-cook-slot="${s.day}|${s.meal}">${s.prepId?`${s.label} · ${s.portionCount} portions · ${s.perDay}/day${lunchLabel(s)}`:`${s.label} ${s.meal} · ${s.amount} ${portionLabel(x).toLowerCase()}`}<span>${s.prepId?'Cook once · open full preparation':'Open single-day recipe'}</span></button>`).join('')}</div></article>`).join('');
 }
 function openMealPicker(slot,trigger){
   const [day,meal]=slot.split('|');
@@ -2444,8 +2462,14 @@ function wireEvents(){
     shelfFilter='all';document.querySelector('.k-filters').open=false;render();$('#f-search').focus({preventScroll:true});
   });
   $('#k-more').addEventListener('click',()=>{
-    if(kitchenShelf())ui.browseAll=true;else ui.cardLimit+=12;
+    const switching=kitchenShelf();
+    if(switching)ui.browseAll=true;else ui.cardLimit+=12;
     renderCards();
+    if(switching){
+      const heading=$('#shelf-heading');
+      heading.tabIndex=-1;heading.focus({preventScroll:true});
+      $('#discover').scrollIntoView({block:'start',behavior:'instant'});
+    }
   });
   $('#cards').addEventListener('click',cardClick);
   $('#fav-cards').addEventListener('click',cardClick);
