@@ -8,15 +8,18 @@
   const weekStart=date=>addDays(date,-((new Date(date+'T12:00:00Z').getUTCDay()+6)%7));
   const number=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
   const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-  const defaults={'Read':[4,2],'Run / Work Out':[3,1],'Communication Drill':[3,1],'YouTube Strategy':[5,2],'Screen Discipline':[7,7],'Supplements':[7,7],'Sleep':[7,7],'Meditation':[7,2],'Chambers Wealth':[5,3],'Prep For Next Day':[5,2],'Household Chore':[5,2],'Money Check-In':[5,2],'Board Work':[1,1],'Walk Hud':[5,3]};
+  const defaults={'Read':[4,2],'Run / Work Out':[3,1],'Communication Drill':[3,1],'YouTube Strategy':[5,2],'Screen Discipline':[7,7],'No Social Media':[7,7],'Supplements':[7,7],'Sleep':[7,7],'Meditation':[7,2],'Chambers Wealth':[5,3],'Prep For Next Day':[5,2],'Household Chore':[5,2],'Money Check-In':[5,2],'Board Work':[1,1],'Walk Hud':[5,3]};
   function goal(h,cfg,prefs){const pair=defaults[h]||[3,1];return {type:'practice',normal:pair[0],reduced:pair[1],mode:'sessions',target:cfg.chunk||1,baseline:0,due:'',...(h==='Sleep'?{minimum:cfg.def||7.5}:{}),...(prefs?.goals?.[h]||{})};}
   function focus(habits,prefs){
-    const preferred=(prefs?.focus||['Run / Work Out','Read',SCREEN]).map(h=>h==='Sleep'&&habits.includes('Meditation')?'Meditation':h);
-    return [...new Set(preferred)].filter(h=>h!==REMOVED&&habits.includes(h)).slice(0,3);
+    const preferred=(prefs?.focus||['Run / Work Out','Read',SCREEN]).map(h=>{
+      if(h===SCREEN&&habits.includes('No Social Media'))return 'No Social Media';
+      return h==='Sleep'&&habits.includes('Meditation')?'Meditation':h;
+    });
+    return [...new Set(preferred)].filter(h=>h!==REMOVED&&h!=='Board Work'&&habits.includes(h)).slice(0,3);
   }
   function value(entry,h,cfg){
     if(entry?.missed?.includes(h))return 0;
-    if(h===SCREEN){const l=entry?.leisure;if((l?.screenMinutes??l?.gamingMinutes??0)>=60)return 0;if(l?.screenConfirmed)return 1;}
+    if(h===SCREEN&&!entry?.leisure?.standalone){const l=entry?.leisure;if((l?.screenMinutes??l?.gamingMinutes??0)>=60)return 0;if(l?.screenConfirmed)return 1;}
     const v=entry?.units?.[h]||0;return cfg?.kind==='count'||binary.has(h)?(v>0?1:0):v;
   }
   function validate(p){
@@ -36,9 +39,9 @@
   function weekly(rows,h,cfg,prefs,week,today){
     const end=addDays(week,6),cut=end<today?end:today,days=rows.filter(d=>validDate(d.date)&&d.date>=week&&d.date<=cut);
     const amount=days.reduce((s,d)=>s+value(d,h,cfg),0),minimum=goal(h,cfg,prefs).minimum||0,sessions=days.filter(d=>value(d,h,cfg)>0&&value(d,h,cfg)>=minimum).length;
-    const known=days.filter(d=>value(d,h,cfg)>0||d.missed?.includes(h)||h===SCREEN&&d.leisure?.screenConfirmed).length;
+    const known=days.filter(d=>value(d,h,cfg)>0||d.missed?.includes(h)||h===SCREEN&&!d.leisure?.standalone&&d.leisure?.screenConfirmed).length;
     const span=week>today?0:Math.min(7,Math.round((Date.parse(cut)-Date.parse(week))/86400000)+1);
-    const report=prefs?.catchups?.[week]?.[h],misses=days.filter(d=>d.missed?.includes(h)||h===SCREEN&&d.leisure?.screenConfirmed&&value(d,h,cfg)===0||minimum>0&&value(d,h,cfg)>0&&value(d,h,cfg)<minimum).length;
+    const report=prefs?.catchups?.[week]?.[h],misses=days.filter(d=>d.missed?.includes(h)||h===SCREEN&&!d.leisure?.standalone&&d.leisure?.screenConfirmed&&value(d,h,cfg)===0||minimum>0&&value(d,h,cfg)>0&&value(d,h,cfg)<minimum).length;
     const conflict=!!report&&report.sessions>span-misses;
     // A contradictory remembered total must be reviewed, never override dated evidence.
     const accepted=conflict?null:report,reportedSessions=Math.max(sessions,accepted?.sessions||0);

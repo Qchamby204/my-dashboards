@@ -4,7 +4,7 @@ The original Life Ledger URL, visual language and device-local records remain in
 
 ## Lifetime leveling
 
-Levels remain part of the system. Saved activity earns 100 XP per existing standard check-in amount (for example, 25 pages, one workout, or 30 minutes of board work). Partial amounts earn proportional XP. Habit thresholds use 52 weeks of the original normal rhythm to reach Level 99 (156 workouts, 208 standard reading sessions, or 364 successful screen-time days). Values use the sum of their habits’ reference thresholds. Life Level 99 requires 72,800 XP (728 standard check-ins), about a year at the three default focus targets combined. These are fixed activity thresholds: changing goals, focus or week mode does not reprice past activity. Levels continue past 99; there is no annual reset. Each habit contributes to its value and the overall Life Level. Week mode, goal edits, focus choices, calendar gaps and year-end do not change earned XP. Correcting or undoing an entry recalculates that activity. Weekly catch-up contributes only its difference above dated records. Opening the dashboard derives XP from saved history without rewriting it.
+Levels remain part of the system. Saved activity earns 100 XP per existing standard check-in amount (for example, 25 pages, one workout, or five minutes of meditation). Partial amounts earn proportional XP. Habit thresholds use 52 weeks of the original normal rhythm to reach Level 99 (156 workouts, 208 standard reading sessions, or 364 days without social media). Values use the sum of their habits’ reference thresholds. Life Level 99 requires 72,800 XP (728 standard check-ins), about a year at the three default focus targets combined. These are fixed activity thresholds: changing goals, focus or week mode does not reprice past activity. Levels continue past 99; there is no annual reset. Each habit contributes to its value and the overall Life Level. Week mode, goal edits, focus choices, calendar gaps and year-end do not change earned XP. Correcting or undoing an entry recalculates that activity. Weekly catch-up contributes only its difference above dated records. Opening the dashboard derives XP from saved history without rewriting it.
 
 The main check-in shows the Life Level and XP to the next level. Progress restores the five-value constellation, habit/value levels, next-level meters and level-up celebrations after verified saves.
 
@@ -14,13 +14,15 @@ Each habit can be an ongoing practice, a milestone, or an actual deadline. Pract
 
 Lasting totals include saved past records, undated legacy history, and remembered weekly catch-up. Recent weekly rhythm is shown separately. Future-dated entries do not count yet. Earned achievements remain claimed after smaller weeks, goal changes, or Undo. Archived season settings remain available in backups.
 
-Today starts with the complete daily habit card deck. Up to three weekly focus habits appear beneath it as a separate plan. Cards and List both include every enabled habit; choosing a focus never hides a habit. Inactive cards are excluded from keyboard and screen-reader navigation. LinkedIn Strategy is excluded from active habits; its historical entries remain stored and exported.
+Today starts with the complete daily habit card deck. Up to three weekly focus habits appear beneath it as a separate plan. Cards and List both include every enabled habit; choosing a focus never hides a habit. Inactive cards are excluded from keyboard and screen-reader navigation. Board Work and LinkedIn Strategy are retired. Their historical entries stay in backups. Content Schedule uses the existing YouTube Strategy records and counts each day once across all formats.
 
 Blank days are unknown. A dated check-in can explicitly record "Didn't do" or return to unknown. Quick catch-up records a whole remembered weekly total and optionally completed-day count. It adds only the difference above individually dated entries, so filling in those dates later does not double count. It does not invent daily dates or streaks.
 
-## Screen time
+## No Social Media
 
-The leisure controls now track scrolling and video games combined, with a fixed daily boundary of strictly less than 60 minutes. There is no habit-based gaming unlock or reading penalty. The manual timer measures only sessions started in Ledger; it does not access system Screen Time or block apps. Confirm or edit the full day's total, including usage outside the timer, to update the habit. Exactly 60 minutes does not qualify. A timer crossing midnight splits its recorded minutes by local date.
+Check off No Social Media manually after a day away from social media. Past screen-time check-ins retain their original meaning and XP. Existing schedules and weekly focus selections show the new habit, and saved plans omit Board Work.
+
+The optional screen-time timer still tracks scrolling and gaming, with a 60-minute reference point. Timer sessions, manual totals and Discern imports are independent of the habit. A session crossing midnight splits its recorded minutes by local date.
 
 Legacy gaming totals and reading-reset fields are retained. An old gaming-only record does not automatically confirm a combined screen total. Guardrails, slips and reset notes remain separate from the daily outcome.
 

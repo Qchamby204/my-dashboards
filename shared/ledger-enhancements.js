@@ -29,7 +29,7 @@
     function validLeisureRule(r){
       if(!plain(r)||!Number.isInteger(r.habits)||r.habits<1||r.habits>100||!Number.isInteger(r.gaming)||r.gaming<1||r.gaming>60||!Number.isInteger(r.reading)||r.reading<1||r.reading>120)throw Error('Use 1–100 habits, 1–60 gaming minutes and 1–120 reading minutes.');
     }
-    function validLeisure(l){if(!plain(l)||!finite(l.gamingMinutes)||l.gamingMinutes>1440||typeof l.readingDone!=='boolean'||l.screenMinutes!==undefined&&(!finite(l.screenMinutes)||l.screenMinutes>1440)||l.screenConfirmed!==undefined&&(typeof l.screenConfirmed!=='boolean'||l.screenConfirmed&&!finite(l.screenMinutes)))throw Error('Invalid screen-time entry.');if(l.discernReceipt!==undefined){const d=l.discernReceipt;if(!plain(d)||typeof d.id!=='string'||!validDate(d.date)||!finite(d.generatedAt)||!finite(d.phoneMinutes)||!finite(d.otherDeviceMinutes)||d.phoneMinutes+d.otherDeviceMinutes>1440||d.source!=='user-confirmed-native-report'||!Number.isInteger(d.observedThresholdLowerBound)||d.observedThresholdLowerBound<0||d.observedThresholdLowerBound>d.phoneMinutes||typeof d.emergencyReleased!=='boolean')throw Error('Invalid Discern usage receipt.');}}
+    function validLeisure(l){if(!plain(l)||l.standalone!==undefined&&typeof l.standalone!=='boolean'||!finite(l.gamingMinutes)||l.gamingMinutes>1440||typeof l.readingDone!=='boolean'||l.screenMinutes!==undefined&&(!finite(l.screenMinutes)||l.screenMinutes>1440)||l.screenConfirmed!==undefined&&(typeof l.screenConfirmed!=='boolean'||l.screenConfirmed&&!finite(l.screenMinutes)))throw Error('Invalid screen-time entry.');if(l.discernReceipt!==undefined){const d=l.discernReceipt;if(!plain(d)||typeof d.id!=='string'||!validDate(d.date)||!finite(d.generatedAt)||!finite(d.phoneMinutes)||!finite(d.otherDeviceMinutes)||d.phoneMinutes+d.otherDeviceMinutes>1440||d.source!=='user-confirmed-native-report'||!Number.isInteger(d.observedThresholdLowerBound)||d.observedThresholdLowerBound<0||d.observedThresholdLowerBound>d.phoneMinutes||typeof d.emergencyReleased!=='boolean')throw Error('Invalid Discern usage receipt.');}}
     function validScreen(s){
       if(!plain(s)||!Object.hasOwn(guardrails,s.guardrail)||!Array.isArray(s.slips)||s.slips.length>100||s.slips.some(v=>!plain(v)||!Object.hasOwn(triggers,v.trigger)||!Object.hasOwn(resets,v.action)||typeof v.recovered!=='boolean'))throw Error('Invalid Screen Discipline entry.');
     }
@@ -199,15 +199,12 @@
     for(const h of tapDays)if(DEFAULT_HCFG[h])Object.assign(DEFAULT_HCFG[h],{kind:'count',unit:'days',step:1,def:1});
     const dayDefinitions={
       'Run / Work Out':{chunk:5,noun:'training week',outcome:'Completed training days',crit:'A completed workout in The Forge counts once for the day, regardless of the number of sessions or exercises.'},
-      'YouTube Strategy':{chunk:5,noun:'YouTube week',outcome:'Days advancing your YouTube strategy',crit:'Count one day when you meaningfully advance a video: scripting, filming, editing or publishing. Several pieces in one day still count as one check-in.'},
       'Household Chore':{chunk:5,noun:'household week',outcome:'Days caring for your home',crit:'At least one meaningful household chore or home-maintenance task. Count the day once.'},
       'Walk Hud':{chunk:5,noun:'week walking Hudson',outcome:'Days walking Hudson',crit:'A purposeful walk with Hudson. Count the day once; distance does not affect this check-in.'}
     };
     for(const [h,definition]of Object.entries(dayDefinitions))if(DEFAULT_HCFG[h])Object.assign(DEFAULT_HCFG[h],definition);
     for(const [h,goal]of Object.entries({'Run / Work Out':60,'YouTube Strategy':75,'LinkedIn Strategy':75,'Household Chore':75,'Walk Hud':75}))if(DEFAULT_HCFG[h])DEFAULT_HCFG[h].goal=goal;
-    if(DEFAULT_HCFG['Screen Discipline'])Object.assign(DEFAULT_HCFG['Screen Discipline'],{crit:'Keep scrolling and video games combined under 60 minutes for the day. Work, content creation and purposeful reading are excluded. Confirm your total in Screen Time, or tap the outcome when you know you stayed under.',outcome:'Days with scrolling and gaming combined under one hour'});
     rebuildModel();
-    if(HCFG['Screen Discipline']){HCFG['Screen Discipline'].crit=DEFAULT_HCFG['Screen Discipline'].crit;SHORT['Screen Discipline']='Screen time under 1 hour';}
     const preferences=()=>drafts.rhythm||{};
     const focusHabits=()=>R.focus(HABITS,preferences());
     const normalizedDays=allDays=>(allDays||[]).map(d=>({...d,units:Object.fromEntries(Object.entries(d.units||{}).map(([h,v])=>[h,R.value(d,h,HCFG[h]||DEFAULT_HCFG[h])]))}));
@@ -217,8 +214,8 @@
       for(const h of allKeys){const c=HCFG[h]||DEFAULT_HCFG[h],g=goals?.[h]>0?goals[h]:c.goal,total=R.total(all,h,c,preferences(),today),progress=R.experience(total,c,h),dm={};
         days.forEach(d=>{if(d.date&&R.value(d,h,c)>0)dm[d.date]=1;});
         habit[h]={key:h,cfg:c,goal:g,total,doneDays:Object.keys(dm).length,...progress,pctTo99:Math.min(1,progress.level/99),onPace:true,chunksDone:Math.floor(total/c.chunk),goalChunks:Math.round(g/c.chunk),streak:streaksFrom(dm).current};}
-      const scoreKeys=allKeys.filter(h=>h!==R.REMOVED),pillarFor=h=>userModel.moves?.[h]||(userModel.added||[]).find(a=>a.key===h)?.pillar||DEFAULT_PILLARS.find(p=>p.habits.includes(h))?.key||PILLARS[0]?.key;
-      const pillars=PILLARS.map(p=>{const earnedHabits=scoreKeys.filter(h=>pillarFor(h)===p.key),progress=R.levelProgress(earnedHabits.reduce((sum,h)=>sum+habit[h].xp,0),earnedHabits.reduce((sum,h)=>sum+(h==='Sleep'&&HCFG.Meditation?0:R.annualCost(h)),0));return {...p,...progress,pctTo99:Math.min(1,progress.level/99),onPace:true,proj:null};});
+      const scoreKeys=allKeys.filter(h=>h!==R.REMOVED),pillarFor=h=>userModel.moves?.[h]||(userModel.added||[]).find(a=>a.key===h)?.pillar||DEFAULT_PILLARS.find(p=>p.habits.includes(h))?.key||({'Board Work':'CONNECTION','Screen Discipline':'DISCIPLINE'})[h]||PILLARS[0]?.key;
+      const pillars=PILLARS.map(p=>{const earnedHabits=scoreKeys.filter(h=>pillarFor(h)===p.key),progress=R.levelProgress(earnedHabits.reduce((sum,h)=>sum+habit[h].xp,0),earnedHabits.reduce((sum,h)=>sum+((h==='Sleep'&&HCFG.Meditation||h===R.SCREEN&&HCFG['No Social Media']||h==='Board Work')?0:R.annualCost(h)),0));return {...p,...progress,pctTo99:Math.min(1,progress.level/99),onPace:true,proj:null};});
       const life={...R.levelProgress(scoreKeys.reduce((sum,h)=>sum+habit[h].xp,0),R.lifeCost),onPace:true,proj:null};
       const sorted=pillars.slice().sort((a,b)=>b.exact-a.exact),balanced=!sorted.length||sorted[0].exact-sorted.at(-1).exact<=6;
       const history=days.map(d=>({day:d.day,done:HABITS.filter(h=>R.value(d,h,HCFG[h])>0).length,life:0}));
@@ -241,7 +238,7 @@
     const extendedMilestones=[
       ['Reading Room','Read',1500,'Read 1,500 pages'],['Well Read','Read',5000,'Read 5,000 pages'],
       ['Century of Strength','Run / Work Out',100,'Log 100 workouts'],['A Hundred Walks','Walk Hud',100,'Walk Hudson on 100 days'],
-      ['Practice Makes Progress','Communication Drill',150,'Complete 150 communication drills'],['Community Builder','Board Work',3000,'Record 50 hours of board service']
+      ['Practice Makes Progress','Communication Drill',150,'Complete 150 communication drills']
     ];
     const priorityMilestones=[
       ['August’s Development','♡','days making time for August’s development',[[1,'A Moment With August'],[7,'Time Together'],[30,'Showing Up for August'],[100,'A Hundred Days Together']]],
@@ -249,14 +246,13 @@
       ['Sleep','☾','hours of sleep',[[500,'Rest Adds Up'],[1000,'Recovery Reserve']]],
       ['Supplements','✚','days taking supplements',[[100,'Steady Routine']]],
       ['Read','▤','pages read',[[1000,'A Thousand Pages'],[2500,'Always Learning']]],
-      ['YouTube Strategy','✎','days advancing YouTube content',[[25,'In Production'],[100,'A Body of Work']]],
+      ['YouTube Strategy','✎','days following your content schedule',[[25,'In Production'],[100,'A Body of Work']]],
       ['Communication Drill','♬','communication practice days',[[10,'Finding Your Voice'],[50,'Clear and Confident']]],
       ['Chambers Wealth','◇','days completing your practice cadence',[[10,'Practice Rhythm'],[50,'The Work Compounds'],[100,'A Hundred Practice Days']]],
       ['Prep For Next Day','☀','evenings preparing for tomorrow',[[10,'Tomorrow Is Ready'],[100,'One Step Ahead']]],
       ['Household Chore','⌂','days caring for the home',[[10,'Home in Hand'],[100,'A Home Well Kept']]],
       ['Money Check-In','◈','money check-in days',[[50,'Know Where It Goes'],[100,'Money in View']]],
-      ['Screen Discipline','◐','days under one hour of screen time',[[7,'Attention Reclaimed']]],
-      ['Board Work','✦','minutes of board service',[[300,'At the Table'],[3000,'Steady Service']]],
+      ['No Social Media','◐','days without social media',[[7,'Attention Reclaimed']]],
       ['Walk Hud','✧','days walking Hudson',[[7,'Around the Block'],[100,'A Hundred Walk Days']]]
     ];
     const additions=[
@@ -275,8 +271,6 @@
     }
     for(const a of additions)if(!ACHV.some(old=>old.name===a.name))ACHV.push(a);
     for(const [name,count]of [['Rainmaker',10],['Pipeline Full',30],['Momentum',50],['Relentless',70]])revise(name,'Archived LinkedIn achievement · '+count+' completed days',d=>(d.habit['LinkedIn Strategy']?.total||0)>=count);
-    revise('On the Record','Complete 10 YouTube strategy days',d=>(d.habit['YouTube Strategy']?.total||0)>=10);
-    revise('Content Engine','Complete 40 YouTube strategy days',d=>(d.habit['YouTube Strategy']?.total||0)>=40);
     revise('With Hudson','Walk Hudson on 25 days',d=>(d.habit['Walk Hud']?.total||0)>=25);
     // Recorded awards survive a smaller week, goal changes, and passage of time.
     for(const a of ACHV){const test=a.test;a.test=d=>preferences().earned?.includes(a.name)||test(d);}
@@ -331,40 +325,41 @@
       if(typeof window.dispatchEvent==='function'&&typeof Event==='function')window.dispatchEvent(new Event('atlas:accountability-record'));
     }
     // Update only this habit, preserving unrelated work in a dated draft.
+    // A timer save shares conflict handling and Undo with check-ins, but never changes units.
+    const timerOnly=Symbol('screen time');
     function syncHabitDraft(units,missed,leisure,h,entry){
-      units[h]=entry?.units?.[h]||0;
-      if(h==='Screen Discipline'&&leisure){
-        for(const k of ['screenMinutes','screenConfirmed','discernReceipt']){
+      if(h===timerOnly){
+        if(leisure)for(const k of ['screenMinutes','screenConfirmed','discernReceipt','standalone']){
           if(entry?.leisure&&k in entry.leisure)leisure[k]=entry.leisure[k];else delete leisure[k];
         }
+        return missed||[];
       }
+      units[h]=entry?.units?.[h]||0;
       const rest=(missed||[]).filter(k=>k!==h);
       if(entry?.missed?.includes(h))rest.push(h);
       return rest;
     }
     async function saveHabit(h,amount,missed=false,fromCard=true,date=state.logDate){
-      if(blocked||busy||!HCFG[h]||!finite(amount)||amount>quantityLimit(h)||!validDate(date)||date>todayISO())return;
+      if(blocked||busy||h!==timerOnly&&!HABITS.includes(h)||!finite(amount)||amount>quantityLimit(h)||!validDate(date)||date>todayISO())return;
       if(drafts.resetPending&&!await finishProgressReset())return;
-      const selected=date===state.logDate,screen=h==='Screen Discipline';
-      const leisure=selected?state.draftLeisure:drafts.days[date]?.leisure||dayEntryFor(date)?.leisure||emptyLeisure();
-      if(screen&&drafts.leisureTimer&&date===todayISO()){if(selected&&fromCard)openLeisure();toast('End the running session before confirming screen time.');return;}
-      if(screen&&amount>0&&screenMinutes(leisure)>=60){if(selected&&fromCard)leisureMinutesDialog(true);else toast('Screen time must be under 60 minutes to check off this habit.');return;}
+      const selected=date===state.logDate,screen=h===timerOnly;
+      if(screen&&(!selected||drafts.leisureTimer))return;
       remember();busy=true;status();
       try{
         if(pending.has(DRAFTKEY))await pending.get(DRAFTKEY);
         if(conflicts.size){toast('Another window changed this record. Review the latest version before saving.');return;}
         const before=dayEntryFor(date),entry={...clone(before||{}),date,units:{...before?.units}};
-        if(amount>0)entry.units[h]=amount;else delete entry.units[h];
-        entry.missed=(entry.missed||[]).filter(k=>k!==h);
-        if(missed)entry.missed.push(h);
-        if(screen&&(hasLeisure(leisure)||before?.leisure)){
-          entry.leisure={...emptyLeisure(),...before?.leisure,screenMinutes:screenMinutes(leisure),screenConfirmed:!!leisure.screenConfirmed&&(amount>0||missed&&screenMinutes(leisure)>=60)};
-          if(leisure.discernReceipt&&entry.leisure.screenConfirmed)entry.leisure.discernReceipt=clone(leisure.discernReceipt);else delete entry.leisure.discernReceipt;
+        if(screen){
+          entry.leisure=clone(state.draftLeisure);
+        }else{
+          if(amount>0)entry.units[h]=amount;else delete entry.units[h];
+          entry.missed=(entry.missed||[]).filter(k=>k!==h);
+          if(missed)entry.missed.push(h);
         }
         const days=state.days.filter(d=>d.date!==date).concat(entry).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map((d,i)=>({...d,day:i+1}));
-        if(!await write(KEY,JSON.stringify(days))){failed.delete(KEY);toast('Couldn’t save '+label(h)+'. Tap again to retry.');return;}
+        if(!await write(KEY,JSON.stringify(days))){failed.delete(KEY);toast('Couldn’t save '+(screen?'screen time':label(h))+'. Tap again to retry.');return;}
         state.days=JSON.parse(written.get(KEY));lastUndo={date,habit:h,before:before?clone(before):null,after:JSON.stringify(dayEntryFor(date))};
-        quantityModes.delete(date+'|'+h);
+        if(!screen)quantityModes.delete(date+'|'+h);
         if(selected){
           state.draftMissed=syncHabitDraft(state.draft,state.draftMissed,state.draftLeisure,h,entry);
           if(dirty())drafts.days[date]=currentEntry();else delete drafts.days[date];
@@ -376,7 +371,7 @@
         drafts.rhythm={...preferences(),earned:[...new Set([...(preferences().earned||[]),...ACHV.filter(a=>a.test(after)).map(a=>a.name)])]};
         await write(DRAFTKEY,JSON.stringify(drafts));
         const nextIndex=fromCard&&state.logMode==='cards'&&(amount>0||missed)?Math.min(HABITS.indexOf(h)+1,HABITS.length-1):state.cardIndex;
-        const message=label(h)+(amount>0?(HCFG[h].kind==='count'?' done':' · '+fmt(amount)+' '+HCFG[h].unit):missed?' · didn’t do':' · cleared');
+        const message=screen?'Screen time recorded':label(h)+(amount>0?(HCFG[h].kind==='count'?' done':' · '+fmt(amount)+' '+HCFG[h].unit):missed?' · didn’t do':' · cleared');
         saveFeedback=message+' · saved';state.cardIndex=nextIndex;busy=false;render();
         if(amount>0&&(!before||!meaningful(before)))showSavedMark();
         const target=state.logMode==='cards'?app.querySelectorAll('.ledger-habit-card')[nextIndex]:[...app.querySelectorAll('.row')].find(row=>row.querySelector('[data-habit]')?.dataset.habit===h);
@@ -467,7 +462,7 @@
       paint();return done;
     }
     commit=saveDay;
-    undoLast=async function(){if(!lastUndo||blocked||busy)return;const undo=lastUndo,current=dayEntryFor(undo.date);if(JSON.stringify(current)!==undo.after){toast('That day has changed. Open it to edit the latest entry.');return;}remember();const next=state.days.filter(d=>d.date!==undo.date);if(undo.before)next.push(undo.before);next.sort((a,b)=>(a.date||'').localeCompare(b.date||''));busy=true;status();const ok=await write(KEY,JSON.stringify(next));busy=false;if(!ok){failed.delete(KEY);status();toast('Undo could not be saved. Try Undo again.');return;}state.days=JSON.parse(written.get(KEY));lastUndo=null;clearCelebrations();saveFeedback=undo.habit?label(undo.habit)+' check-in undone.':'Last day save undone.';if(state.logDate===undo.date){
+    undoLast=async function(){if(!lastUndo||blocked||busy)return;const undo=lastUndo,current=dayEntryFor(undo.date);if(JSON.stringify(current)!==undo.after){toast('That day has changed. Open it to edit the latest entry.');return;}remember();const next=state.days.filter(d=>d.date!==undo.date);if(undo.before)next.push(undo.before);next.sort((a,b)=>(a.date||'').localeCompare(b.date||''));busy=true;status();const ok=await write(KEY,JSON.stringify(next));busy=false;if(!ok){failed.delete(KEY);status();toast('Undo could not be saved. Try Undo again.');return;}state.days=JSON.parse(written.get(KEY));lastUndo=null;clearCelebrations();saveFeedback=undo.habit===timerOnly?'Screen time edit undone.':undo.habit?label(undo.habit)+' check-in undone.':'Last day save undone.';if(state.logDate===undo.date){
       if(undo.habit){state.draftMissed=syncHabitDraft(state.draft,state.draftMissed,state.draftLeisure,undo.habit,undo.before);remember();}
       else loadDraftFor(undo.date);
     }else if(undo.habit&&drafts.days[undo.date]){
@@ -558,9 +553,7 @@
     // Daily leisure is derived from saved check-ins, never an accumulating bank.
     let leisureInfoOpen=false,leisureHistoryOpen=false;
     const leisureRule=()=>DEFAULT_LEISURE;
-    const leisureHabits=()=>HABITS.filter(h=>h!=='Screen Discipline');
     const leisureTarget=h=>HCFG[h].kind==='count'?1:(HCFG[h].def||1);
-    const leisureCount=units=>leisureHabits().filter(h=>Number(units?.[h]||0)>=leisureTarget(h)).length;
     const localISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const timerEnd=()=>Math.min(Date.now(),(drafts.leisureTimer?.startedAt||Date.now())+86400000);
     function timerMinutes(date){
@@ -576,7 +569,7 @@
       for(let cursor=started;cursor<end;){
         const date=localISO(new Date(cursor)),boundary=new Date(date+'T00:00:00');boundary.setDate(boundary.getDate()+1);
         const until=Math.min(end,boundary.getTime()),entry=date===state.logDate?currentEntry():clone(drafts.days[date]||dayEntryFor(date)||{units:{}});
-        entry.leisure={...emptyLeisure(),...entry.leisure};entry.leisure.screenMinutes=Math.min(1440,screenMinutes(entry.leisure)+(until-cursor)/60000);entry.leisure.screenConfirmed=false;
+        entry.leisure={...emptyLeisure(),...entry.leisure};entry.leisure.screenMinutes=Math.min(1440,screenMinutes(entry.leisure)+(until-cursor)/60000);entry.leisure.screenConfirmed=false;entry.leisure.standalone=true;
         drafts.days[date]=entry;if(date===state.logDate)state.draftLeisure=clone(entry.leisure);cursor=until;
       }
       if(stop||Date.now()-started>=86400000)delete drafts.leisureTimer;else drafts.leisureTimer.startedAt=Math.max(started,end);
@@ -597,17 +590,16 @@
       const running=document.getElementById('ledger-running-timer');if(running)running.textContent=remaining<=0&&state.logDate===todayISO()?'Time’s up · End session':'Screen-time timer running · Open';
       clock.textContent=drafts.leisureTimer?'Timer running · keeps time while you leave this app.':state.draftLeisure?.screenConfirmed?'Total confirmed for this date.':'Confirm the full day’s scrolling and gaming total when you know it.';
     }
-    function leisureMinutesDialog(fromHabit=false){
-      fromHabit=fromHabit===true;
+    function leisureMinutesDialog(){
       if(blocked||busy||drafts.leisureTimer)return;closeLeisure();
       const date=state.logDate,dialog=make('dialog',null,'ledger-dialog');dialog.setAttribute('aria-labelledby','leisure-minutes-title');
       const title=make('h2','Screen time · '+pretty(date));title.id='leisure-minutes-title';
       const form=make('form'),labelEl=make('label','Total scrolling + gaming minutes for this day'),input=make('input'),error=make('p',null,'ledger-error');error.setAttribute('role','alert');
       input.id='leisure-manual-minutes';input.type='number';input.inputMode='decimal';input.min='0';input.max='1440';input.step='any';input.required=true;input.value=screenMinutes(state.draftLeisure);labelEl.append(input);
       let submitted=false;const submit=make('button','Save total','ledger-button ledger-primary');submit.type='submit';form.append(labelEl,error,submit,button('Cancel',()=>dialog.close()));
-      form.addEventListener('submit',e=>{e.preventDefault();const value=Number(input.value);if(!finite(value)||value>1440||input.value.trim()===''){error.textContent='Use a total from 0 to 1,440 minutes.';return;}if(blocked||busy||state.logDate!==date)return;state.draftLeisure={...state.draftLeisure,screenMinutes:value,screenConfirmed:true};delete state.draftLeisure.discernReceipt;state.draft['Screen Discipline']=value<60?1:0;state.draftMissed=(state.draftMissed||[]).filter(h=>h!=='Screen Discipline');if(value>=60)state.draftMissed.push('Screen Discipline');remember();submitted=true;dialog.close();if(!fromHabit)leisureOpen=true;saveHabit('Screen Discipline',value<60?1:0,value>=60,fromHabit);});
-      dialog.append(title,make('p','Include all scrolling and video games, including time outside the timer. Work, content creation and purposeful reading are excluded. Exactly 60 minutes does not meet “under one hour”.','ledger-help'),form);
-      dialog.addEventListener('close',()=>{dialog.remove();if(!fromHabit&&!submitted){openLeisure();document.getElementById('leisure-minutes')?.focus();}});document.body.append(dialog);dialog.showModal();input.focus();input.select();
+      form.addEventListener('submit',e=>{e.preventDefault();const value=Number(input.value);if(!finite(value)||value>1440||input.value.trim()===''){error.textContent='Use a total from 0 to 1,440 minutes.';return;}if(blocked||busy||state.logDate!==date)return;state.draftLeisure={...state.draftLeisure,standalone:true,screenMinutes:value,screenConfirmed:true};delete state.draftLeisure.discernReceipt;remember();submitted=true;dialog.close();leisureOpen=true;saveHabit(timerOnly,0,false,false);});
+      dialog.append(title,make('p','Include all scrolling and video games, including time outside the timer. Work, content creation and purposeful reading are excluded. This total is separate from No Social Media.','ledger-help'),form);
+      dialog.addEventListener('close',()=>{dialog.remove();if(!submitted){openLeisure();document.getElementById('leisure-minutes')?.focus();}});document.body.append(dialog);dialog.showModal();input.focus();input.select();
     }
     function discernPanel(date,l){
       const B=window.DiscernBridge;if(!B)return null;
@@ -647,13 +639,13 @@
       const actions=make('div',null,'ledger-actions');actions.append(button('Cancel',()=>dialog.close()),button('Use this total',()=>{
         if(blocked||busy||drafts.leisureTimer)return;
         if(state.logDate!==report.date&&!selectDate(report.date))return;
-        state.draftLeisure={...emptyLeisure(),...state.draftLeisure,screenMinutes:report.totalMinutes,screenConfirmed:true,discernReceipt:{id:report.id,date:report.date,generatedAt:report.generatedAt,phoneMinutes:report.phoneMinutes,otherDeviceMinutes:report.otherDeviceMinutes,source:report.source,observedThresholdLowerBound:report.observedThresholdLowerBound,emergencyReleased:report.emergencyReleased}};
-        state.draft['Screen Discipline']=report.totalMinutes<60?1:0;state.draftMissed=(state.draftMissed||[]).filter(h=>h!=='Screen Discipline');if(report.totalMinutes>=60)state.draftMissed.push('Screen Discipline');remember();dialog.close();render();toast('Combined total added to your draft. Save day to record it.');
+        state.draftLeisure={...emptyLeisure(),...state.draftLeisure,standalone:true,screenMinutes:report.totalMinutes,screenConfirmed:true,discernReceipt:{id:report.id,date:report.date,generatedAt:report.generatedAt,phoneMinutes:report.phoneMinutes,otherDeviceMinutes:report.otherDeviceMinutes,source:report.source,observedThresholdLowerBound:report.observedThresholdLowerBound,emergencyReleased:report.emergencyReleased}};
+        remember();dialog.close();render();toast('Combined total added to your draft. Save day to record it.');
       }));dialog.append(actions);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
     }
     function leisurePanel(){
       const date=state.logDate,l=state.draftLeisure||emptyLeisure(),today=date===todayISO(),panel=make('section',null,'ledger-screen ledger-leisure');panel.id='ledger-leisure';panel.setAttribute('aria-labelledby','ledger-leisure-title');
-      const header=make('div',null,'ledger-screen-heading'),title=make('h3','Screen Time');title.id='ledger-leisure-title';header.append(title,detailsInfo('About screen time','A manual total of scrolling and video games combined. Stay under 60 minutes each day. The timer tracks only sessions you start; it cannot read your phone’s Screen Time or block apps. Confirm the full day’s total to update the under-one-hour habit. Legacy gaming records stay preserved and are not assumed to be total screen time.'));panel.append(header);
+      const header=make('div',null,'ledger-screen-heading'),title=make('h3','Screen Time');title.id='ledger-leisure-title';header.append(title,detailsInfo('About screen time','A manual total of scrolling and video games combined. The timer tracks only sessions you start; it cannot read your phone’s Screen Time or block apps. The timer is independent of No Social Media. Legacy gaming records stay preserved and are not assumed to be total screen time.'));panel.append(header);
       const meter=make('progress',null,'ledger-time-meter');meter.id='leisure-budget-meter';meter.max=60;meter.value=60;meter.setAttribute('aria-label','Screen time left to the one-hour limit');panel.append(meter);
       const usage=make('p',null,'ledger-leisure-progress');usage.id='leisure-usage';const clock=make('p',null,'ledger-help');clock.id='leisure-clock';panel.append(usage,clock);
       if(!l.screenConfirmed&&l.gamingMinutes>0)panel.append(make('p','Earlier gaming record: '+fmt(l.gamingMinutes)+' min. Confirm a combined total to include scrolling.','ledger-help'));
@@ -662,7 +654,7 @@
       const extra=button('Review total',()=>{if(blocked||busy)return;checkpointLeisureTimer(true);remember();render();leisureMinutesDialog();});extra.id='leisure-log-extra';wrap.append(make('h4','Time’s up'),make('p','The timer keeps counting until you stop it. Record extra time honestly; your earlier progress stays earned.','ledger-help'),end,extra);panel.append(wrap);
       const actions=make('div',null,'ledger-actions');actions.id='leisure-timer-actions';
       if(drafts.leisureTimer)actions.append(button('Stop screen-time timer',()=>{if(blocked||busy)return;checkpointLeisureTimer(true);remember();render();toast('Session minutes kept in your draft.');}));
-      else if(today)actions.append(button('Start screen-time timer',()=>{if(blocked||busy||drafts.leisureTimer)return;if(date!==todayISO()||state.logDate!==date){checkDay();return;}remember();state.draft['Screen Discipline']=0;state.draftLeisure={...l,screenMinutes:screenMinutes(l),screenConfirmed:false};drafts.leisureTimer={startedAt:Date.now()};remember();render();}));
+      else if(today)actions.append(button('Start screen-time timer',()=>{if(blocked||busy||drafts.leisureTimer)return;if(date!==todayISO()||state.logDate!==date){checkDay();return;}remember();state.draftLeisure={...l,standalone:true,screenMinutes:screenMinutes(l),screenConfirmed:false};drafts.leisureTimer={startedAt:Date.now()};remember();render();}));
       const manual=button('Confirm or edit total',leisureMinutesDialog);manual.id='leisure-minutes';manual.disabled=!!drafts.leisureTimer;actions.append(manual);panel.append(actions);
       const bridge=discernPanel(date,l);if(bridge)panel.append(bridge);
       if(!today)panel.append(make('p',pretty(date)+' · Historical daily total','ledger-help'));
@@ -753,7 +745,7 @@
     function achievementTrackers(data,earned){
       const claimed=new Set(earned.map(a=>a.name)),history=h=>data.days.filter(d=>d.date).map(d=>({date:d.date,amount:d.units[h]||0}));
       const rows=[],add=(name,current,target,unit,events)=>{if(!ACHV.some(a=>a.name===name))return;rows.push({name,current,target,unit,history:events,earned:claimed.has(name)});};
-      const habits=[['First Book','Read',HCFG.Read?.chunk||250],['Library Card','Read',(HCFG.Read?.chunk||250)*3],['On the Record','YouTube Strategy',10],['Content Engine','YouTube Strategy',40],['Ten Sessions In','Run / Work Out',10],['Iron Forged','Run / Work Out',50],['Stocked','Supplements',30],['Well Rested','Sleep',100],['Deep Worker','Chambers Wealth',25],['Unplugged','Screen Discipline',30],['Attention Held','Screen Discipline',100],['Prepared Mind','Prep For Next Day',30],['House in Order','Household Chore',50],['Money Minder','Money Check-In',20],['Board Hours','Board Work',600],['Servant Leader','Board Work',1500],['With Hudson','Walk Hud',25],['Well Spoken','Communication Drill',25],['Master Communicator','Communication Drill',75]];
+      const habits=[['First Book','Read',HCFG.Read?.chunk||250],['Library Card','Read',(HCFG.Read?.chunk||250)*3],['On the Record','YouTube Strategy',10],['Content Engine','YouTube Strategy',40],['Ten Sessions In','Run / Work Out',10],['Iron Forged','Run / Work Out',50],['Stocked','Supplements',30],['Well Rested','Sleep',100],['Deep Worker','Chambers Wealth',25],['Unplugged','No Social Media',30],['Attention Held','No Social Media',100],['Prepared Mind','Prep For Next Day',30],['House in Order','Household Chore',50],['Money Minder','Money Check-In',20],['With Hudson','Walk Hud',25],['Well Spoken','Communication Drill',25],['Master Communicator','Communication Drill',75]];
       for(const [name,h,target]of habits)if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
       for(const [name,h,target]of extendedMilestones)if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
       const saved=earnedDays(data),days=saved.map(d=>({date:d.date,amount:1})),notes=data.days.filter(d=>d.note?.trim()).map(d=>({date:d.date,amount:1}));
@@ -1225,6 +1217,16 @@
         if(!highlightedBadges.has(record.dataset.idx))badgeObserver.observe(record);
       }
     }
+    // Project old plans into the current catalogue without rewriting saved templates on load.
+    function currentPlan(plan){
+      if(!plan)return plan;
+      const hasSocial=plan.items.some(i=>i.key==='No Social Media');
+      const items=plan.items.filter(i=>i.key!=='Board Work'&&!(i.key===R.SCREEN&&hasSocial)).map(item=>{
+        const key=item.key===R.SCREEN?'No Social Media':item.key;
+        return HABITS.includes(key)?{...item,key,name:label(key),emoji:habitEmoji(key)}:item;
+      });
+      return {...plan,items};
+    }
     function composeDashboard(log,data,earned){
       if(!log)return;
       const panes={};
@@ -1237,8 +1239,8 @@
           date:()=>timelineDay,
           select:date=>{timelineDay=date;},
           habits:()=>HABITS.map(key=>({key,name:label(key),emoji:habitEmoji(key)})),
-          read:date=>drafts.dayTimelines?.[date],
-          templates:()=>Object.values(drafts.dayTemplates||{}),
+          read:date=>currentPlan(drafts.dayTimelines?.[date]),
+          templates:()=>Object.values(drafts.dayTemplates||{}).map(t=>({...t,plan:currentPlan(t.plan)})).filter(t=>t.plan.items.length||t.plan.reminder!=null),
           saveTemplate:async template=>{
             await pending.get(DRAFTKEY);
             if(blocked||busy||failed.has(DRAFTKEY)||conflicts.has(DRAFTKEY))return false;
@@ -1275,7 +1277,7 @@
       // Today contains only the check-in. Supporting tools live in History.
       const checkinTools=make('details',null,'ledger-manage');checkinTools.id='ledger-checkin-tools';checkinTools.open=checkinToolsOpen;checkinTools.addEventListener('toggle',()=>checkinToolsOpen=checkinTools.open);checkinTools.append(make('summary','Check-in tools'));move('#ledger-rhythm',checkinTools);panes.history.append(checkinTools);
       const preview=button('',openLeisure);preview.id='ledger-leisure-preview';preview.classList.add('ledger-leisure-preview');preview.setAttribute('aria-haspopup','dialog');preview.setAttribute('aria-label','Open screen-time timer and controls');
-      const previewHead=make('span',null,'ledger-preview-heading');previewHead.append(make('span','Screen time · under 1 hour'),make('span','Open ›','ledger-preview-open'));
+      const previewHead=make('span',null,'ledger-preview-heading');previewHead.append(make('span','Screen time tracker'),make('span','Open ›','ledger-preview-open'));
       const previewTime=make('strong');previewTime.id='leisure-preview-time';const previewMeta=make('span',null,'ledger-help');previewMeta.id='leisure-preview-meta';
       const previewMeter=make('progress',null,'ledger-time-meter');previewMeter.id='leisure-preview-meter';previewMeter.setAttribute('aria-label','Screen time left to the limit');preview.append(previewHead,previewTime,previewMeter,previewMeta);checkinTools.append(preview);
       const panel=app.querySelector('#ledger-leisure');
@@ -1609,7 +1611,6 @@
     render=function(){
       const active=document.activeElement,restoreControl=active?.dataset&&['inc','dec','logmode','pillar'].includes(active.dataset.act)?{...active.dataset}:null;
       if(!rewardOpener&&(state.levelInfo||state.achvQueue?.length)){const active=document.activeElement;rewardOpener=active?.dataset?.act==='relic'?'[data-act="relic"][data-idx="'+active.dataset.idx+'"]':'[data-act="commit"]';}
-      if(screenMinutes(state.draftLeisure)>=60)state.draft['Screen Discipline']=0;
       originalRender(true);
       for(const [i,card]of [...app.querySelectorAll('.ledger-habit-card')].entries()){
         const header=make('div',null,'ledger-card-heading'),identity=make('div',null,'ledger-card-identity');
@@ -1618,7 +1619,7 @@
         title.setAttribute('role','heading');title.setAttribute('aria-level','1');
         const h=HABITS[i],c=HCFG[h],amount=c.kind==='count'?1:c.step;
         updateCardDial(card,h);
-        const check=card.querySelector('[data-act="toggle"]');if(check&&state.draft[h]>0&&!dayEntryFor(state.logDate)?.units?.[h])check.replaceChildren(make('span','Mark done'));if(check){const text=check.querySelector('span');if(text){text.textContent=h==='Screen Discipline'?'Under 1 hour':'Mark done';const mark=make('span','+','ledger-mark-symbol');mark.setAttribute('aria-hidden','true');check.append(mark);}else check.append(make('span','Saved · tap to clear'));const siblings=[...check.parentNode.children],caption=siblings[siblings.indexOf(check)+1];if(caption?.tagName==='DIV'&&/^(Mark it done|Mark done|Done today)/.test(caption.textContent.trim()))caption.remove();}
+        const check=card.querySelector('[data-act="toggle"]');if(check&&state.draft[h]>0&&!dayEntryFor(state.logDate)?.units?.[h])check.replaceChildren(make('span','Mark done'));if(check){const text=check.querySelector('span');if(text){text.textContent='Mark done';const mark=make('span','+','ledger-mark-symbol');mark.setAttribute('aria-hidden','true');check.append(mark);}else check.append(make('span','Saved · tap to clear'));const siblings=[...check.parentNode.children],caption=siblings[siblings.indexOf(check)+1];if(caption?.tagName==='DIV'&&/^(Mark it done|Mark done|Done today)/.test(caption.textContent.trim()))caption.remove();}
         card.style.setProperty('--ledger-card-accent','var(--neo-'+({HEALTH:'green',GROWTH:'violet',WEALTH:'accent',DISCIPLINE:'blue',CONNECTION:'rose'}[HABIT_PILLAR[h]?.key]||'accent')+')');
         (card.querySelector('.ledger-amount-controls')||check)?.parentNode.classList.add('ledger-card-entry');
         const xp=Number((amount/R.xpUnit(c)*100).toFixed(2));
@@ -1654,8 +1655,8 @@
       paintLeisureClock();
       decorateRhythm(log,data);
       const saved=make('details',null,'ledger-history');saved.id='ledger-history';saved.open=historyOpen;const summary=make('summary','Saved days · '+state.days.length+(Object.keys(drafts.days).length?' · '+Object.keys(drafts.days).length+' drafts':''));saved.append(summary);saved.addEventListener('toggle',()=>historyOpen=saved.open);const dates=[...new Set([...state.days.filter(d=>d.date).map(d=>d.date),...Object.keys(drafts.days)])].sort().reverse();dates.slice(0,historyLimit).forEach(date=>{const d=drafts.days[date]||dayEntryFor(date),b=button(pretty(date)+(drafts.days[date]?' · Draft':''),()=>selectDate(date));b.classList.add('ledger-history-day');const done=Object.entries(d.units||{}).filter(([,v])=>Number(v)>0).map(([h])=>label(h));if(done.length)b.append(make('span',done.length+(done.length===1?' activity · ':' activities · ')+done.slice(0,3).join(', ')+(done.length>3?' and '+(done.length-3)+' more':''),'ledger-history-meta'));if(d.note)b.append(make('span',d.note,'ledger-help'));saved.append(b);});if(dates.length>historyLimit)saved.append(button('Show earlier days',()=>{historyLimit+=28;historyOpen=true;render();document.getElementById('ledger-history')?.scrollIntoView({block:'start'});}));if(!dates.length)saved.append(make('p','Your saved dates will appear here.'));if(state.days.some(d=>!d.date))saved.append(make('p','Undated legacy entries remain in your backup.'));log?.after(saved);
-      for(const el of app.querySelectorAll('[data-act="toggle"],[data-act="num"],[data-act="inc"],[data-act="dec"]')){const h=el.dataset.habit;if(!h)continue;const act=el.dataset.act;el.setAttribute('aria-label',(act==='toggle'?(dayEntryFor(state.logDate)?.units?.[h]>0?'Clear saved check-in: ':h==='Screen Discipline'?'Confirm under one hour: ':'Mark done: '):act==='inc'?'Increase ':act==='dec'?'Decrease ':'Amount for ')+label(h));if(act==='toggle'){const saved=!!dayEntryFor(state.logDate)?.units?.[h];el.setAttribute('aria-pressed',String(saved));
-        const row=el.closest('.row');if(row){const unit=row.children[1]?.children[1];if(unit)unit.textContent=h==='Screen Discipline'?'Under one hour':HCFG[h].unit;el.replaceChildren();if(saved)el.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" fill="none" stroke="currentColor" stroke-width="3"/></svg>';el.append(make('span',saved?'Done':h==='Screen Discipline'?'Under 1 hour':'Mark done'));}}
+      for(const el of app.querySelectorAll('[data-act="toggle"],[data-act="num"],[data-act="inc"],[data-act="dec"]')){const h=el.dataset.habit;if(!h)continue;const act=el.dataset.act;el.setAttribute('aria-label',(act==='toggle'?(dayEntryFor(state.logDate)?.units?.[h]>0?'Clear saved check-in: ':'Mark done: '):act==='inc'?'Increase ':act==='dec'?'Decrease ':'Amount for ')+label(h));if(act==='toggle'){const saved=!!dayEntryFor(state.logDate)?.units?.[h];el.setAttribute('aria-pressed',String(saved));
+        const row=el.closest('.row');if(row){const unit=row.children[1]?.children[1];if(unit)unit.textContent=HCFG[h].unit;el.replaceChildren();if(saved)el.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" fill="none" stroke="currentColor" stroke-width="3"/></svg>';el.append(make('span',saved?'Done':'Mark done'));}}
       }
       for(const el of app.querySelectorAll('[data-act="mood"]'))el.setAttribute('aria-pressed',String(state.draftMood===+el.dataset.v));
       const prev=document.getElementById('deckPrev'),next=document.getElementById('deckNext');if(prev){prev.disabled=state.cardIndex===0;prev.setAttribute('aria-label','Previous habit');}if(next)next.disabled=state.cardIndex>=HABITS.length-1;

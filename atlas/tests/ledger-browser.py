@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     def go_card(habit):
         while page.get_by_role('button', name='Previous habit', exact=True).is_enabled():
             page.get_by_role('button', name='Previous habit', exact=True).click()
-        for _ in range(14):
+        for _ in range(13):
             if page.locator('.ledger-habit-card:not([inert]) [data-habit="' + habit + '"]').count():
                 return
             page.get_by_role('button', name='Next habit', exact=True).click()
@@ -55,12 +55,12 @@ with sync_playwright() as pw:
         assert page.evaluate('localStorage.getItem("lifeledger:v2")') == seed['lifeledger:v2']
         assert not page.locator('[data-habit="LinkedIn Strategy"]').count()
         assert page.locator('#ledger-rhythm .ledger-rhythm-row').count() == 3
-        assert page.locator('.ledger-card-xp').count() == 14
+        assert page.locator('.ledger-card-xp').count() == 13
         expect(page.locator('.ledger-habit-card:not([inert]) .ledger-card-xp')).to_contain_text('+100 XP when saved')
         expect(page.locator('.ledger-habit-card:not([inert]) .ledger-card-xp strong')).to_have_text('+100 XP')
         expect(page.locator('.ledger-habit-card:not([inert]) .ledger-xp-save-note')).to_have_text('when saved')
-        assert page.locator('.ledger-habit-card').count() == 14
-        expect(page.locator('#deckCounter')).to_have_text('1 / 14')
+        assert page.locator('.ledger-habit-card').count() == 13
+        expect(page.locator('#deckCounter')).to_have_text('1 / 13')
         assert page.locator('#ledger-view-today #ledger-rhythm, #ledger-view-today #ledger-leisure-preview, #ledger-view-today .ledger-day-options').count() == 0
         no_overflow()
         page.screenshot(path=str(OUT / f'{ENGINE}-today.png'), full_page=True)
@@ -74,7 +74,7 @@ with sync_playwright() as pw:
         expect(page.get_by_role('dialog')).to_be_visible()
         no_overflow()
         expect(page.locator('#ledger-focus-count')).to_contain_text('3 of 3 selected')
-        assert page.get_by_role('dialog').get_by_role('checkbox').count() == 14
+        assert page.get_by_role('dialog').get_by_role('checkbox').count() == 13
         page.get_by_role('button', name='Save focus', exact=True).click()
         expect(page.get_by_role('dialog')).to_have_count(0)
         expect(page.locator('#ledger-choose-focus')).to_be_focused()
@@ -102,12 +102,12 @@ with sync_playwright() as pw:
         page.locator('#ledger-leisure-preview').click()
         expect(page.locator('#ledger-leisure-sheet')).to_be_visible()
         expect(page.locator('#ledger-leisure')).to_contain_text('total unknown')
-        for minutes, outcome in [(59, 1), (60, 0)]:
+        for minutes in [59, 60]:
             page.locator('#leisure-minutes').click()
             page.locator('#leisure-manual-minutes').fill(str(minutes))
             page.get_by_role('button', name='Save total', exact=True).click()
             page.wait_for_function('!document.getElementById("leisure-manual-minutes")')
-            assert page.evaluate('state.draft["Screen Discipline"]') == outcome
+            assert page.evaluate('state.draft["No Social Media"]') == 0
             assert page.evaluate('state.draft.Read') == 25
         page.locator('#ledger-leisure-close').click()
         page.locator('#ledger-nav-today').click()
@@ -158,21 +158,21 @@ with sync_playwright() as pw:
             assert page.locator('#ledger-checkin-save').evaluate("n => getComputedStyle(n).position === 'static' && !!n.closest('#ledger-log')"), 'Save belongs inside the check-in'
             assert page.locator('.ledger-nav').bounding_box()['height'] <= 90, 'Four navigation tabs share one row'
             assert page.locator('.ledger-nav button').evaluate_all("ns => {const rs=ns.map(n=>n.getBoundingClientRect());return rs.length===4 && rs.every(r=>r.width>=44 && r.height>=44 && Math.abs(r.top-rs[0].top)<2)}"), 'All sections have full-size targets on one row'
-            for index in range(14):
-                expect(page.locator('#deckCounter')).to_have_text(f'{index + 1} / 14')
+            for index in range(13):
+                expect(page.locator('#deckCounter')).to_have_text(f'{index + 1} / 13')
                 assert page.locator('.ledger-habit-card:not([inert])').count() == 1
                 no_overflow()
                 assert page.locator('.ledger-habit-card:not([inert])').evaluate('''card => [...card.querySelectorAll('button,input')].every(el=>{const r=el.getBoundingClientRect(),v=document.getElementById('deckViewport').getBoundingClientRect();return r.width>=44 && r.height>=44 && r.left>=v.left && r.right<=v.right;})'''), 'Clipped or undersized card control'
-                if index < 13:
+                if index < 12:
                     page.get_by_role('button', name='Next habit', exact=True).click()
             expect(page.get_by_role('button', name='Next habit', exact=True)).to_be_disabled()
-            for _ in range(13):
+            for _ in range(12):
                 page.get_by_role('button', name='Previous habit', exact=True).click()
             page.screenshot(path=str(OUT / f'{ENGINE}-cards-{width}.png'), full_page=True)
         page.get_by_role('button', name='What counts for Workouts Complete', exact=True).click()
         expect(page.get_by_role('button', name='What counts for Workouts Complete', exact=True)).to_have_attribute('aria-expanded', 'true')
         page.get_by_role('button', name='Next habit', exact=True).click()
-        assert page.locator('.ledger-habit-card[aria-hidden="true"]').count() == 13
+        assert page.locator('.ledger-habit-card[aria-hidden="true"]').count() == 12
         page.get_by_role('button', name='Previous habit', exact=True).click()
         go_card('Read')
         read_card=page.locator('.ledger-habit-card:not([inert])')
@@ -232,7 +232,7 @@ with sync_playwright() as pw:
         expect(meditation).to_be_focused()
         meditation.fill('7')
         expect(page.locator('.ledger-entry-error')).to_have_count(0)
-        for habit, value in [('Meditation', '7'), ('Read', '13'), ('Board Work', '45')]:
+        for habit, value in [('Meditation', '7'), ('Read', '13')]:
             go_card(habit)
             input_field = page.get_by_role('textbox', name='Amount for ' + habit, exact=True)
             input_field.fill(value)
@@ -591,7 +591,7 @@ with sync_playwright() as pw:
         expect(block('Supplements').locator('.lt-done-tag')).to_have_count(0)
 
         planner.get_by_label('Timeline date').fill('2026-12-01')
-        place('Board Work','14:00',30)
+        place('Content Schedule','14:00',30)
         planner.get_by_label('Timeline date').fill('2026-12-02')
         planner.get_by_role('button',name='Assign template',exact=True).tap()
         dialog=planner.get_by_role('dialog')
@@ -599,7 +599,7 @@ with sync_playwright() as pw:
         dialog.get_by_role('button',name='Assign template',exact=True).tap()
         expect(planner.get_by_label('Timeline date')).to_have_value('2026-12-01')
         expect(planner.locator('.lt-block')).to_have_count(4)
-        for habit in ['Board Work','Supplements','Meditation','Read']:
+        for habit in ['Content Schedule','Supplements','Meditation','Read']:
             expect(planner.locator('.lt-chip').filter(has_text=habit)).to_have_count(0)
         expect(planner.locator('.lt-completed.lt-block')).to_have_count(0)
         assert planner.evaluate("!dayEntryFor('2026-12-01') && dayEntryFor('2026-12-02').units.Meditation === 6")
@@ -614,7 +614,9 @@ with sync_playwright() as pw:
         # together. The cross-noon habit has one agenda card and two clock marks.
         planner.get_by_label('Timeline date').fill('2026-11-30')
         names=[text.split(' ',1)[1] for text in planner.locator('.lt-chip').all_text_contents()]
-        assert len(names)==14
+        assert len(names)==13
+        assert {'Content Schedule','No Social Media'} <= set(names)
+        assert 'Board Work' not in names
         for i,name in enumerate(names):
             start=f'{i//2:02}:{30*(i%2):02}' if i<len(names)-1 else '11:50'
             planner.locator('.lt-chip').filter(has_text=name).click()
@@ -704,17 +706,17 @@ with sync_playwright() as pw:
         full_schedule=current_schedule()
         undo.tap()
         planner.wait_for_function("LedgerDays.drafts.dayTimelines['2026-11-30'].items.find(i=>i.name==='Supplements').duration===30")
-        assert len(current_schedule()['items'])==14
+        assert len(current_schedule()['items'])==13
         expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
         before_clear=current_schedule()
         prompt=hold_undo()
-        expect(prompt).to_contain_text('14 scheduled habits')
+        expect(prompt).to_contain_text('13 scheduled habits')
         prompt.get_by_role('button',name='Keep schedule').tap()
         assert current_schedule()==before_clear
         prompt=hold_undo()
         prompt.get_by_role('button',name='Clear timeline').tap()
         expect(planner.locator('.lt-block')).to_have_count(0)
-        expect(planner.locator('.lt-chip')).to_have_count(14)
+        expect(planner.locator('.lt-chip')).to_have_count(13)
         expect(planner.get_by_role('button',name='Download calendar',exact=True)).to_be_disabled()
         expect(assign_preset).to_be_enabled()
         assert planner.evaluate("dayEntryFor('2026-11-30').units.Meditation")==5
@@ -723,7 +725,7 @@ with sync_playwright() as pw:
         planner.reload()
         planner.get_by_label('Timeline date').fill('2026-11-30')
         undo.tap()
-        expect(planner.locator('.lt-block:visible')).to_have_count(14)
+        expect(planner.locator('.lt-block:visible')).to_have_count(13)
         assert current_schedule()==before_clear
         assert current_schedule()!=full_schedule
         expect(block('Meditation')).to_have_class(re.compile('lt-completed'))
