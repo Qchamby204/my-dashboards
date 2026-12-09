@@ -38,7 +38,13 @@ try{
   await p.locator('#library-search').fill('buyer indecision');await settled();
   assert.equal(await descriptions.count(),1);
   assert.equal(await p.locator('.tile-copy strong').textContent(),'The JOLT Effect');
+  await p.locator('[data-mode=compact]').click();
+  assert.equal(await p.locator('.overview-match mark').innerText(),'buyer indecision');
+  assert.ok(await p.locator('.overview-match').isVisible());
+  await p.locator('[data-mode=cards]').click();
   await p.locator('.catalogue-row .book-title').click();await settled();
+  assert.ok(await p.locator('#note-takeaway').evaluate(el=>el.getBoundingClientRect().bottom<innerHeight));
+  assert.equal(await p.locator('#reading-current').isVisible(),false);
   assert.equal(await p.locator('#modal .book-overview').textContent(),await descriptions.first().textContent());
   assert.equal(await p.locator('#note-notes').inputValue(),'');
   await p.keyboard.press('Escape');await settled();
@@ -66,6 +72,8 @@ try{
   await p.locator('[data-unit="week"]').click();await p.locator('[aria-label="Next week"]').click();
   assert.equal(await p.locator('[aria-label="Previous week"]').isEnabled(),true);
   await p.locator('[data-unit="month"]').click();await p.locator('[data-unit="day"]').click();
+  assert.equal(await p.locator('.plan-order').first().isVisible(),false);
+  await p.locator('.plan-more').first().click();
   await p.locator('[data-step="1"]').first().click();await settled();
   assert.deepEqual((await records()).reading.list,[second,first]);
   assert.match(await p.locator('.plan-assignment').first().textContent(),/Quest for Alpha/);
@@ -86,6 +94,7 @@ try{
   await listButton.click();await settled();await p.reload();await settled();
   assert.equal((await records()).reading.readBy,listDeadline);
   assert.equal(await p.locator('[data-unit=day] b').textContent(),'7');
+  await p.locator('.plan-more').first().click();
   await p.locator('[data-list-book] [data-action="list-toggle"]').first().click();await settled();
   assert.deepEqual((await records()).reading.list,[first]);
   assert.equal((await records()).reading.pagesRead[second],5);
@@ -114,6 +123,16 @@ try{
   assert.equal(await current.locator('.catalogue-actions').isVisible(),true);
   await current.locator('[data-action=tile-details]').click();
   await current.locator('[data-progress-page]').fill('38');
+  assert.match(await p.locator('#save-indicator').textContent(),/not logged/);
+  await p.locator('#library-search').fill('Quest for Alpha');
+  assert.equal(await current.locator('[data-progress-page]').inputValue(),'38');
+  await p.locator('#library-status-filter').selectOption('done');
+  assert.equal(await current.count(),0);
+  await p.locator('#library-status-filter').selectOption('all');
+  await p.locator('#library-search').fill('');
+  assert.equal(await current.locator('[data-progress-page]').inputValue(),'38');
+  assert.equal((await records()).reading.pagesRead[second],5);
+  assert.equal(await current.locator('.tile-progress').isVisible(),false);
   await listButton.click();await settled();
   await dock.getByRole('button',{name:'All books',exact:true}).click();await settled();
   assert.equal(await p.locator('#book-results').getAttribute('data-layout'),'compact');
@@ -147,6 +166,19 @@ try{
   assert.equal(reset.progress[second].notes,'Searchable note');
   assert.deepEqual(reset.reading.list,[first,second]);
   assert.equal(reset.reading.readBy,listDeadline);
+  await current.locator('.book-title').click();await settled();
+  await p.locator('#notes-pages > summary').click();
+  await p.locator('#reading-current').fill('55');
+  assert.match(await p.locator('.save-state').textContent(),/pending/);
+  await p.getByRole('button',{name:'Done',exact:true}).click();await settled();
+  assert.equal((await records()).reading.pagesRead[second],55);
+  await current.locator('.book-title').click();await p.locator('#notes-pages > summary').click();
+  await p.locator('#reading-current').fill('99999');await p.keyboard.press('Escape');await settled();
+  assert.ok(await modal.isVisible());assert.equal((await records()).reading.pagesRead[second],55);
+  await p.locator('#reading-current').fill('0');await p.keyboard.press('Escape');await settled();
+  assert.equal((await records()).reading.pagesRead[second],0);
+  await current.locator('[data-action=stop-reading]').click();
+  await modal.locator('[data-action=reset-book]').click();await settled();
   const neighbour=await toggle(first).elementHandle();
   await current.locator('[data-complete]').click();await settled();
   assert.equal(await neighbour.evaluate(el=>el.isConnected),true);
@@ -200,6 +232,7 @@ try{
   await card.getByRole('button',{name:'Save',exact:true}).click();assert.equal((await records()).reading.pagesRead[id],128);assert.match(await card.locator('[data-progress-feedback]').textContent(),/64 pages closer to finishing/);assert.equal((await records()).progress[id].status,'reading','a full bar does not silently mark completion');
   // Corrections work in both directions and do not overwrite the reference edition count.
   await card.locator('[data-progress-page]').fill('50');await card.getByRole('button',{name:'Save',exact:true}).click();assert.equal((await records()).reading.pagesRead[id],50);assert.equal((await records()).reading.pageCounts[id],undefined);
+  if(await p.locator('#desk-focus:not([open])').count())await p.locator('#desk-focus > summary').click();
   await p.locator('[data-action=log-focus-progress]').click();editor=p.locator('#modal [data-progress-form]');
   await editor.locator('[data-progress-slider]').fill('110');await editor.getByRole('button',{name:'Save',exact:true}).click();assert.equal((await records()).reading.pagesRead[id],110);assert.equal((await records()).reading.goals['1:all'],'2099-12-31');
   await p.getByRole('button',{name:'Done',exact:true}).click();await settled();assert.equal(await p.locator('.focus-progress > progress').getAttribute('value'),'110');
@@ -232,11 +265,12 @@ try{
   await p.locator('.continue-book').getByRole('button',{name:'Log pages',exact:true}).click();
   await p.locator('.continue-book [data-progress-page]').fill('60');await p.locator('.continue-book').getByRole('button',{name:'Save',exact:true}).click();await settled();
   assert.equal((await records()).reading.goals['1:all'],deadline);
+  if(await p.locator('#desk-focus:not([open])').count())await p.locator('#desk-focus > summary').click();
   await p.locator('[data-action=log-focus-progress]').click();await p.locator('#modal [data-progress-page]').fill('70');await p.locator('#modal').getByRole('button',{name:'Save',exact:true}).click();
   assert.equal((await records()).reading.goals['1:all'],deadline);
   await p.getByRole('button',{name:'Done',exact:true}).click();await settled();
   await p.goto(base+'#topic/1/all/books');await settled();await assertGoal();
-  await logRow.locator('[data-action=notes]').first().click();await p.locator('#reading-current').fill('110');await p.getByRole('button',{name:'Save pages',exact:true}).click();
+  await logRow.locator('[data-action=notes]').first().click();await p.locator('#notes-pages > summary').click();await p.locator('#reading-current').fill('110');await p.getByRole('button',{name:'Save pages',exact:true}).click();
   assert.equal((await records()).reading.goals['1:all'],deadline);
   await p.getByRole('button',{name:'Done',exact:true}).click();await settled();await assertGoal();
   const baseline=await remaining(),changed='b-1A-03';
@@ -297,7 +331,7 @@ try{
   await p.reload();await settled();assert.equal(await dailyBook.locator('.daily-remaining').innerText(),'19 pages left today');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   if(process.env.LIBRARY_SCREENSHOTS){await dailyBook.locator('.daily-reading').scrollIntoViewIfNeeded();await photo('daily-reading');}
-  await p.goto(base+'#home');await settled();assert.equal(await p.locator('.continue-book .daily-remaining').innerText(),'19 pages left today');assert.equal(await p.locator('.focus-progress .daily-remaining').innerText(),'19 pages left today');
+  await p.goto(base+'#home');await settled();await p.locator('.desk-progress summary').first().click();await p.locator('#desk-focus summary').click();assert.equal(await p.locator('.continue-book .daily-remaining').innerText(),'19 pages left today');assert.equal(await p.locator('.focus-progress .daily-remaining').innerText(),'19 pages left today');
   const tomorrow=await p.evaluate(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.toISOString();});
   const beforeMidnight=JSON.stringify(await records());await p.clock.setFixedTime(new Date(tomorrow));await p.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
   assert.equal(await p.locator('.continue-book .daily-count').innerText(),'0 / 43 pages today');assert.equal(await p.locator('.continue-book .daily-remaining').innerText(),'43 pages left today');assert.equal(JSON.stringify(await records()),beforeMidnight,'day rollover must not rewrite saved records');
