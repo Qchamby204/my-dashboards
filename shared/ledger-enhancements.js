@@ -252,7 +252,7 @@
       ['Prep For Next Day','☀','evenings preparing for tomorrow',[[10,'Tomorrow Is Ready'],[100,'One Step Ahead']]],
       ['Household Chore','⌂','days caring for the home',[[10,'Home in Hand'],[100,'A Home Well Kept']]],
       ['Money Check-In','◈','money check-in days',[[50,'Know Where It Goes'],[100,'Money in View']]],
-      ['No Social Media','◐','days without social media',[[7,'Attention Reclaimed']]],
+      ['No Social Media','◐','days without social media',[[7,'A Week Away']]],
       ['Walk Hud','✧','days walking Hudson',[[7,'Around the Block'],[100,'A Hundred Walk Days']]]
     ];
     const additions=[
@@ -272,6 +272,10 @@
     for(const a of additions)if(!ACHV.some(old=>old.name===a.name))ACHV.push(a);
     for(const [name,count]of [['Rainmaker',10],['Pipeline Full',30],['Momentum',50],['Relentless',70]])revise(name,'Archived LinkedIn achievement · '+count+' completed days',d=>(d.habit['LinkedIn Strategy']?.total||0)>=count);
     revise('With Hudson','Walk Hudson on 25 days',d=>(d.habit['Walk Hud']?.total||0)>=25);
+    // A previously earned screen-time badge is not evidence of a social-free day.
+    for(const [name,days] of [['Attention Reclaimed',7],['Unplugged',30],['Attention Held',100]]){
+      if(preferences().earned?.includes(name))ACHV.push({cat:'Milestones',name,desc:'Archived · '+days+' days under one hour of screen time',icon:'◐',test:()=>false});
+    }
     // Recorded awards survive a smaller week, goal changes, and passage of time.
     for(const a of ACHV){const test=a.test;a.test=d=>preferences().earned?.includes(a.name)||test(d);}
     let saveFeedback='';
@@ -745,7 +749,7 @@
     function achievementTrackers(data,earned){
       const claimed=new Set(earned.map(a=>a.name)),history=h=>data.days.filter(d=>d.date).map(d=>({date:d.date,amount:d.units[h]||0}));
       const rows=[],add=(name,current,target,unit,events)=>{if(!ACHV.some(a=>a.name===name))return;rows.push({name,current,target,unit,history:events,earned:claimed.has(name)});};
-      const habits=[['First Book','Read',HCFG.Read?.chunk||250],['Library Card','Read',(HCFG.Read?.chunk||250)*3],['On the Record','YouTube Strategy',10],['Content Engine','YouTube Strategy',40],['Ten Sessions In','Run / Work Out',10],['Iron Forged','Run / Work Out',50],['Stocked','Supplements',30],['Well Rested','Sleep',100],['Deep Worker','Chambers Wealth',25],['Unplugged','No Social Media',30],['Attention Held','No Social Media',100],['Prepared Mind','Prep For Next Day',30],['House in Order','Household Chore',50],['Money Minder','Money Check-In',20],['With Hudson','Walk Hud',25],['Well Spoken','Communication Drill',25],['Master Communicator','Communication Drill',75]];
+      const habits=[['First Book','Read',HCFG.Read?.chunk||250],['Library Card','Read',(HCFG.Read?.chunk||250)*3],['On the Record','YouTube Strategy',10],['Content Engine','YouTube Strategy',40],['Ten Sessions In','Run / Work Out',10],['Iron Forged','Run / Work Out',50],['Stocked','Supplements',30],['Well Rested','Sleep',100],['Deep Worker','Chambers Wealth',25],['30 Days Without Social Media','No Social Media',30],['A Hundred Days Away','No Social Media',100],['Prepared Mind','Prep For Next Day',30],['House in Order','Household Chore',50],['Money Minder','Money Check-In',20],['With Hudson','Walk Hud',25],['Well Spoken','Communication Drill',25],['Master Communicator','Communication Drill',75]];
       for(const [name,h,target]of habits)if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
       for(const [name,h,target]of extendedMilestones)if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
       const saved=earnedDays(data),days=saved.map(d=>({date:d.date,amount:1})),notes=data.days.filter(d=>d.note?.trim()).map(d=>({date:d.date,amount:1}));

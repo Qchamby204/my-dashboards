@@ -332,7 +332,7 @@ test('screen notes alone save without awarding a successful day; normal outcomes
  const rows=Array.from({length:29},(_,i)=>({date:'2026-09-'+String(i+1).padStart(2,'0'),units:{'No Social Media':1}}));
  const earned=await screenBoot({records:{[S]:JSON.stringify(rows),[C]:JSON.stringify({start:'2026-09-01',end:'2026-12-31'})}});
  earned.node('ledger-quick-reset').click();earned.node('screen-reset-done').click();earned.act('toggle',{habit:'No Social Media'});await earned.settle();await earned.api.saveDay();
- assert.equal(earned.run('compute(state.days,state.goals).habit["No Social Media"].total'),30);assert(earned.api.drafts.rhythm.earned.includes('Unplugged'));
+ assert.equal(earned.run('compute(state.days,state.goals).habit["No Social Media"].total'),30);assert(earned.api.drafts.rhythm.earned.includes('30 Days Without Social Media'));
 });
 
 test('saving and undoing Screen Discipline preserve other units, notes, mood and season history',async()=>{
@@ -395,12 +395,15 @@ test('screen minutes never decide No Social Media and saving totals preserves ot
 test('retired habits keep historical XP without awarding social-free days or appearing in plans',async()=>{
  const rows=[{date:'2026-09-29',units:{'YouTube Strategy':1,'Board Work':30,'Screen Discipline':1}}];
  const plan={items:['Screen Discipline','YouTube Strategy','Board Work'].map((key,i)=>({key,name:key,emoji:'',minute:300+i*30}))};
- const drafts={selected:'2026-09-30',mode:'cards',days:{},dayTimelines:{'2026-09-30':plan},dayTemplates:{m:{id:'m',name:'Morning',plan}}};
+ const drafts={selected:'2026-09-30',mode:'cards',days:{},rhythm:{focus:['Screen Discipline','Board Work'],earned:['Unplugged']},dayTimelines:{'2026-09-30':plan},dayTemplates:{m:{id:'m',name:'Morning',plan}}};
  const h=await screenBoot({records:{[S]:JSON.stringify(rows),[D]:JSON.stringify(drafts)}});
  h.run('userModel.moves["Board Work"]="GROWTH";rebuildModel();render()');
  assert.equal(h.run('HABITS.includes("Board Work")||HABITS.includes("Screen Discipline")'),false);
  assert.equal(h.run('label("YouTube Strategy")'),'Content Schedule');
  assert.equal(h.run('compute(state.days,state.goals).life.xp'),300);
+ assert.equal(h.run('ACHV.find(a=>a.name==="30 Days Without Social Media").test(compute(state.days,state.goals))'),false);
+ assert.equal(h.run('ACHV.find(a=>a.name==="Unplugged").test(compute(state.days,state.goals))'),true);
+ assert.equal(h.run('window.LedgerRhythm.focus(HABITS,window.LedgerDays.drafts.rhythm).join()'),'No Social Media');
  assert.equal(h.run('compute(state.days,state.goals).habit["No Social Media"].total'),0);
  assert.equal(h.run('compute(state.days,state.goals).habit["YouTube Strategy"].total'),1);
  assert.equal(h.storage.get(S),JSON.stringify(rows));
