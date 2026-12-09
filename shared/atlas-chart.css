@@ -92,12 +92,9 @@ html[data-atlas-app="atlas-hub"] body{margin:0;font:400 16px/1.45 var(--ax-font)
 .relief{filter:var(--tint,brightness(1)) var(--dlf,brightness(1))}
 [data-daylight="night"] .chart-world{--dlf:brightness(.86) saturate(.9)}
 [data-daylight="dusk"] .chart-world{--dlf:sepia(.12) saturate(1.05)}
-/* My country is the Work tile turned around and fired to terracotta; Community is
-   toned down to heather so it sits with the earthier islands. */
-.isle[data-region="home"]{--tint:hue-rotate(-24deg) saturate(1.25) brightness(.98)}
-.isle[data-region="community"]{--tint:saturate(.5) hue-rotate(-12deg) brightness(1.04)}
+/* My country (the Work tile turned around, fired to terracotta) and Community
+   (heather) are recoloured by SVG filters set in atlas-chart.js. */
 .isle.unclaimed .relief{opacity:.55}
-.isle.unclaimed{--tint:grayscale(.55) hue-rotate(-24deg)}
 .chart-world .waves path{fill:none;stroke:var(--route);stroke-width:1.1;stroke-linecap:round;opacity:.28;vector-effect:non-scaling-stroke}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .chart[data-view="overview"] .isle .relief{transition:filter .3s}

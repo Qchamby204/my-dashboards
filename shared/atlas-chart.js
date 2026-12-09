@@ -229,6 +229,19 @@
   }
   const INKS = ['#96d4be', '#dfbf84', '#9dbed8', '#a4b891', '#c3aaca', '#a9c8ce'];
 
+  /* Island recolours are SVG filters, not CSS: Safari ignores CSS filters on
+     elements inside an SVG. One hidden sheet serves the map and the phone cards. */
+  const TINTS = {
+    home: '<feColorMatrix type="hueRotate" values="-32"/><feColorMatrix type="saturate" values="1.3"/><feComponentTransfer><feFuncR type="linear" slope="1.06"/><feFuncB type="linear" slope=".9"/></feComponentTransfer>',
+    community: '<feColorMatrix type="saturate" values=".5"/><feColorMatrix type="hueRotate" values="-12"/>'
+  };
+  const tintSheet = doc.createElementNS(NS, 'svg');
+  tintSheet.setAttribute('aria-hidden', 'true');
+  tintSheet.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+  tintSheet.innerHTML = '<defs>' + Object.entries(TINTS).map(([id, f]) => `<filter id="ax-tint-${id}" color-interpolation-filters="sRGB">${f}</filter>`).join('') + '</defs>';
+  doc.body.append(tintSheet);
+  cleanups.push(() => tintSheet.remove());
+
   /* ── Shared island drawing: relief, provinces and pins ─────────────────── */
   let uid = 0;
   function drawIsland(region, host, {labels}) {
@@ -242,6 +255,7 @@
       const mx = region.mirror.includes('x'), my = region.mirror.includes('y'), cy = region.tile * TILE_H + TILE_H / 2;
       img.setAttribute('transform', `translate(${mx ? TILE_W : 0} ${my ? 2 * cy : 0}) scale(${mx ? -1 : 1} ${my ? -1 : 1})`);
     }
+    if (TINTS[region.id]) img.setAttribute('filter', `url(#ax-tint-${region.id})`);
     if (!region.tools.length) g.classList.add('unclaimed');
     const cells = svg('g', {'clip-path': `url(#${id}c)`, class: 'cells'}, g);
     const pins = svg('g', {class: 'pins'}, g);
