@@ -103,9 +103,9 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=ab1879526eec"><link rel="stylesheet" href="shared/hourglass-climb.css?v=ae3641145017">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=df74dae0e38c">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/hourglass-hud.js?v=15c34ed689d7" defer></script>
+<script src="shared/hourglass-hud.js?v=880b057a4732" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -603,9 +603,24 @@ function viewWeeks(){
     +'<span><i class="free"></i><b>'+comma(Math.round(freeWeeks))+'</b> free</span></div>';
   var yr=Math.floor(aN), yrPct=Math.floor((aN-yr)*100);
   h+='<div class="hgx-year"><span>Age '+yr+' \u2192 '+(yr+1)+'</span><div class="hgx-year-bar" role="progressbar" aria-label="This year of life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+yrPct+'"><i style="width:'+yrPct+'%"></i></div><span>'+yrPct+'% of this year</span></div>';
-  h+='<div class="hgx-grid-box"><canvas id="hgxGrid" role="img" aria-label="Life grid. '+comma(nowWeek)+' weeks lived of '+comma(total)+'. Tap a square to read that week."></canvas>'
-    +'<span class="hgx-now-dot" id="hgxNowDot" aria-hidden="true"></span><span class="hgx-pick" id="hgxPick" aria-hidden="true" hidden></span></div>';
-  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Tap any square to see that week.</span></div>';
+  var byWeek={}; marks.forEach(function(m){ if(m.week>=0&&m.week<total){ (byWeek[m.week]=byWeek[m.week]||[]).push(m); } });
+  h+='<div class="hgx-grid-box"><div class="grid-wrap" role="img" aria-label="Life grid. '+comma(nowWeek)+' weeks lived of '+comma(total)+'. Tap a week to read it.">';
+  for(var y=0;y<total/52;y++){
+    h+='<div class="grid-row"><div class="gut">'+((y%10===0)?y:"")+'</div><div class="cells">';
+    for(var w=0;w<52;w++){
+      var idx=y*52+w, cls="cell", st="", mk=byWeek[idx];
+      if(idx===nowWeek) cls+=" now";
+      else if(mk){
+        var k=mk.filter(function(m){ return m.kind==="goal"; })[0]||mk.filter(function(m){ return m.kind==="retire"; })[0]||mk.filter(function(m){ return m.kind==="bond"; })[0]||mk[0];
+        if(k.kind==="goal") cls+=" goal"; else if(k.kind==="retire") cls+=" retire"; else if(k.kind==="bond") st=' style="background:'+esc(k.color)+'"'; else cls+=" mile";
+      }
+      else if(idx<nowWeek) cls+=" lived"; else if(y<R) cls+=" build"; else cls+=" free";
+      h+='<div class="'+cls+'"'+st+'></div>';
+    }
+    h+='</div></div>';
+  }
+  h+='</div></div>';
+  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Tap any week on the wall to read it.</span></div>';
   h+='<div class="hgx-legend">'
     +'<span><i class="k-now"></i>This week</span>'
     +(hasMile?'<span><i class="k-mile"></i>Milestone</span>':'')
@@ -643,77 +658,22 @@ function viewWeeks(){
   h+='</section>';
   return h;
 }
-var HGX_GRID=null;
 function mountLifeGrid(){
-  var cv=document.getElementById("hgxGrid"); if(!cv){ HGX_GRID=null; return; }
-  var box=cv.parentElement, W=Math.floor(box.clientWidth); if(!W) return;
-  var H=Math.min(healthyAge(),120), R=retireAge(), aN=ageNow();
-  var gut=20, gap=1, qgap=2, ygap=3;
-  var cell=(W-gut-gap*48-qgap*3)/52;
-  var colX=function(c){ return gut+c*(cell+gap)+Math.floor(c/13)*(qgap-gap); };
-  var rowY=function(r){ return r*(cell+gap)+Math.floor(r/5)*(ygap-gap); };
-  var Ht=Math.ceil(rowY(H-1)+cell+2);
-  var dpr=window.devicePixelRatio||1;
-  cv.width=Math.round(W*dpr); cv.height=Math.round(Ht*dpr);
-  cv.style.width=W+"px"; cv.style.height=Ht+"px";
-  var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
-  var cs=getComputedStyle(cv), col=function(n,f){ return (cs.getPropertyValue(n)||"").trim()||f; };
-  var C={lived:col("--hgx-lived","#b0701c"), build:col("--hgx-build","rgba(63,143,153,.45)"), free:col("--hgx-free","rgba(76,154,106,.38)"),
-    now:col("--hgx-now","#d9480f"), mile:col("--hgx-mile","#6f4fc4"), goal:col("--hgx-goal","#e8590c"), retire:col("--hgx-retire","#2f7f8a"),
-    muted:col("--hgx-muted","#7a6d5c")};
-  var nowWeek=weekIndexOf(new Date()), byWeek={}, dark=document.documentElement.dataset.atlasTheme==="dark";
-  lifeMarks().forEach(function(m){ if(m.week>=0 && m.week<H*52){ (byWeek[m.week]=byWeek[m.week]||[]).push(m); } });
-  var retireWeek=weekIndexOf(retireDate());
-  ctx.font="600 8px ui-monospace,SFMono-Regular,Menlo,monospace"; ctx.textAlign="right"; ctx.textBaseline="middle";
-  for(var r=0;r<H;r++){
-    var y=rowY(r);
-    if(r%10===0||r===R){ ctx.fillStyle=r===R?C.retire:C.muted; ctx.fillText(String(r), gut-4, y+cell/2); }
-    for(var c=0;c<52;c++){
-      var idx=r*52+c, x=colX(c), fill;
-      if(idx<nowWeek) fill=C.lived; else if(r<R) fill=C.build; else fill=C.free;
-      var mk=byWeek[idx];
-      if(mk){
-        var k=mk.filter(function(m){ return m.kind==="goal"; })[0]||mk.filter(function(m){ return m.kind==="bond"; })[0]||mk.filter(function(m){ return m.kind==="mile"; })[0]||mk[0];
-        fill=k.kind==="goal"?C.goal:k.kind==="bond"?(k.color||C.mile):k.kind==="retire"?C.retire:C.mile;
-      }
-      if(idx===nowWeek) fill=C.now;
-      ctx.fillStyle=fill;
-      var lit=idx<nowWeek&&!mk;
-      ctx.globalAlpha=lit?(.38+.62*Math.pow(idx/Math.max(1,nowWeek),1.6)):1;
-      if(mk&&dark){ ctx.shadowColor=fill; ctx.shadowBlur=8; }
-      ctx.fillRect(x,y,cell,cell);
-      ctx.shadowBlur=0; ctx.globalAlpha=1;
-      if(mk && idx!==nowWeek){ ctx.strokeStyle=fill; ctx.lineWidth=1; ctx.strokeRect(x-1.5,y-1.5,cell+3,cell+3); }
-    }
-  }
-  var place=function(el,idx,pad){
-    if(!el) return; if(idx<0||idx>=H*52){ el.hidden=true; return; }
-    var r=Math.floor(idx/52), c=idx%52; el.hidden=false;
-    el.style.left=(colX(c)-pad)+"px"; el.style.top=(rowY(r)-pad)+"px"; el.style.width=el.style.height=(cell+pad*2)+"px";
-  };
-  place(document.getElementById("hgxNowDot"), nowWeek, 3);
-  HGX_GRID={cv:cv, cell:cell, colX:colX, rowY:rowY, H:H, byWeek:byWeek, place:place};
-  if(!cv.__hgx){
-    cv.__hgx=true;
-    cv.addEventListener("click",function(e){
-      var g=HGX_GRID; if(!g) return;
-      var rect=cv.getBoundingClientRect(), px=e.clientX-rect.left, py=e.clientY-rect.top, best=null, bd=1e9;
-      for(var r=0;r<g.H;r++){ var dy=Math.abs(g.rowY(r)+g.cell/2-py); if(dy<bd){ bd=dy; best=r; } }
-      var bc=0; bd=1e9; for(var c=0;c<52;c++){ var dx=Math.abs(g.colX(c)+g.cell/2-px); if(dx<bd){ bd=dx; bc=c; } }
-      showWeek(best*52+bc);
-    });
-  }
+  var g=document.querySelector("#app .hgx-grid-box .grid-wrap"); if(!g||g.__hgx) return; g.__hgx=true;
+  /* plain grid fallback (forced colours, or before the wall draws) */
+  g.addEventListener("click",function(e){ var c=e.target.closest(".cell"); if(!c) return;
+    showWeek([].indexOf.call(g.querySelectorAll(".cell"),c)); });
 }
+window.HourglassPickWeek=function(idx){ showWeek(idx); };
 function showWeek(idx){
-  var g=HGX_GRID, out=document.getElementById("hgxReadout"); if(!g||!out) return;
+  var out=document.getElementById("hgxReadout"); if(!out||idx<0) return;
   var r=Math.floor(idx/52), c=idx%52;
   var start=new Date(birthDate().getTime()+(r+c/52)*DAYS_YR*MS_DAY);
   var nowWeek=weekIndexOf(new Date()), R=retireAge();
   var phase=idx<nowWeek?"lived":idx===nowWeek?"this week":r<R?"building years":"free years";
   var rel=idx===nowWeek?"right now":idx<nowWeek?agoText(start):untilText(start);
-  var mk=(g.byWeek[idx]||[]).map(function(m){ return '<span class="hgx-ro-mark">'+esc(m.icon)+' '+esc(m.label)+'</span>'; }).join("");
+  var mk=lifeMarks().filter(function(m){ return m.week===idx; }).map(function(m){ return '<span class="hgx-ro-mark">'+esc(m.icon)+' '+esc(m.label)+'</span>'; }).join("");
   out.innerHTML='<strong>Week of '+niceDate(start)+'</strong><span>Age '+r+', week '+(c+1)+' · '+phase+' · '+rel+'</span>'+mk;
-  var pk=document.getElementById("hgxPick"); g.place(pk, idx, 5); if(pk){ pk.classList.remove("lock"); void pk.offsetWidth; pk.classList.add("lock"); }
 }
 function legendDot(c,label){
   return '<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:'+c+'"></span>'+label+'</span>';
@@ -1206,8 +1166,6 @@ function wire(){
   mountLifeGrid(); mountClimb();
   var inc=app.querySelector(".hgx-income-set");
   if(inc) inc.ontoggle=function(){ S.fin.incomeOpen=inc.open; save(); };
-  if(!window.__hgxResize){ window.__hgxResize=true; var rt=null;
-    window.addEventListener("resize",function(){ clearTimeout(rt); rt=setTimeout(mountLifeGrid,120); }); }
   var mw=document.getElementById("makeWall");
   if(mw) mw.onclick=showWallpaper;
   var am=document.getElementById("addMile");

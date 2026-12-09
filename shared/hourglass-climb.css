@@ -170,7 +170,9 @@ html[data-atlas-app="the-hourglass"] #app .hgx-pct strong{color:var(--hud-hue);t
 html[data-atlas-app="the-hourglass"] #app .hgx-big{font-size:31px;color:var(--hud-hue)!important;text-shadow:var(--hgx-glow)}
 html[data-atlas-app="the-hourglass"] #app .hgx-bands i.lived{box-shadow:0 0 10px color-mix(in srgb,var(--hud-hue) 60%,transparent)}
 /* grid instrument: framed, scanlined, lock-on */
-html[data-atlas-app="the-hourglass"] #app .hgx-grid-box{padding:10px 8px 8px 4px;border:1px solid var(--hgx-edge);background:var(--hud-corners,none),repeating-linear-gradient(180deg,color-mix(in srgb,var(--hud-hue) 4%,transparent) 0 1px,transparent 1px 3px)}
+html[data-atlas-app="the-hourglass"] #app .hgx-grid-box{padding:0;margin-top:4px}
+html[data-atlas-app="the-hourglass"] #app .hgx-grid-box .cell.retire{background:var(--hgx-retire)}
+html[data-atlas-app="the-hourglass"] #app .hgx-grid-box .cell{cursor:pointer}
 html[data-atlas-app="the-hourglass"] #app .hgx-now-dot,html[data-atlas-app="the-hourglass"] #app .hgx-pick{margin:10px 0 0 4px}
 html[data-atlas-app="the-hourglass"] #app .hgx-now-dot{border-color:var(--hgx-now);box-shadow:0 0 0 3px color-mix(in srgb,var(--hgx-now) 25%,transparent),0 0 14px var(--hgx-now),0 0 28px var(--hud-hue)}
 html[data-atlas-app="the-hourglass"] #app .hgx-pick{border:0;border-radius:0;--b:color-mix(in srgb,var(--hud-hue) 90%,transparent);
