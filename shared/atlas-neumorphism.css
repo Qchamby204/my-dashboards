@@ -184,9 +184,9 @@ html.atlas-neumo, .atlas-neumo body {
 .atlas-neumo :is(.row,.project,.log-item) { border-color: var(--neo-line) !important; }
 .atlas-neumo :is(.grid3>div,.stat,.scell) { background: var(--neo-inset) !important; border: 1px solid var(--neo-edge-cad4e1) !important; border-radius: 14px; box-shadow: var(--neo-well); padding: 14px; }
 .atlas-neumo :is(.tick,.tickbox) { box-shadow: none; }
-.atlas-neumo[data-atlas-app="workout-forge"] #ttime { color: var(--neo-cyan) !important; }
-.atlas-neumo[data-atlas-app="workout-forge"] :is(#ttime,[style])[style*="color: rgb(47, 209, 128)" i] { color: var(--neo-green) !important; }
-.atlas-neumo[data-atlas-app="workout-forge"] [style*="color: rgb(240, 98, 138)" i] { color: var(--neo-rose) !important; }
+
+
+
 .atlas-neumo[data-atlas-app="the-aqueduct"] .wf-bar { box-shadow: none; border-radius: 7px; }
 .atlas-neumo[data-atlas-app="the-aqueduct"] .disc { border: 1px solid var(--neo-edge-b6c4d6); background: var(--neo-inset); box-shadow: var(--neo-well); }
 .atlas-neumo[data-atlas-app="the-hourglass"] .cell { background: var(--neo-surface-c4cfdc); border-radius: 2px; box-shadow: none; }

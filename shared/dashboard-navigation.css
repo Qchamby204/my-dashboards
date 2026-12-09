@@ -31,8 +31,8 @@ html.atlas-page-keyboard .atlas-page-dock{visibility:hidden;pointer-events:none}
 @media print{html.atlas-page-navigation :is(.atlas-page-dock,.atlas-page-native,.atlas-page-shell,.atlas-page-menu){display:none!important}html.atlas-page-navigation body{padding-bottom:0!important}}
 html.atlas-page-navigation .atlas-page-menu{border-radius:24px 24px 0 0!important}
 html.atlas-page-navigation .atlas-page-menu-items button[aria-current="page"]{color:var(--neo-accent,var(--accent,#7acfff))!important;background:var(--neo-inset,var(--bg,#111c2e))!important}
-html.atlas-page-navigation[data-atlas-app="workout-forge"] .forge-rest{bottom:calc(var(--atlas-page-nav-height) + 12px + var(--atlas-bottom-offset,0px))!important}
-html.atlas-page-navigation[data-atlas-app="workout-forge"] :is(.forge-save-notice,[data-act="liveresume"],#undoToast){bottom:calc(var(--atlas-page-nav-height) + var(--forge-rest-height,0px) + 16px + var(--atlas-bottom-offset,0px))!important}
+
+
 html.atlas-page-navigation[data-atlas-app="baby-brain"] .baby-save-notice{bottom:calc(var(--atlas-page-nav-height) + 12px + var(--atlas-bottom-offset,0px))!important}
 html.atlas-page-navigation[data-atlas-app="neural-map"] .pop{bottom:calc(var(--atlas-page-nav-height) + 12px + var(--atlas-bottom-offset,0px))!important;max-height:calc(var(--atlas-visible-height,100dvh) - var(--atlas-page-nav-height) - 32px - var(--atlas-safe-top,0px))!important}
 html.atlas-page-navigation[data-atlas-app="neural-map"] .hint{bottom:calc(var(--atlas-page-nav-height) + 62px)!important}

@@ -3,7 +3,6 @@
   'use strict';
   const root=document.documentElement,source=document.currentScript?.src;
   if(root.dataset.atlasApp!=='workout-forge')return;
-  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('forge-enhancements.css?v=c48bae802fe7',source).href;document.head.append(css);
   function ready(){
     if(window.ForgeSession||typeof state==='undefined')return;
     const RESTKEY='forge:rest:v1',JOURNALKEY='forge:pending-log:v1',keys={sessions:KEY,draft:DRAFTKEY,live:LIVEKEY,swaps:SWAPKEY,order:ORDERKEY,progressionSettings:PROGRESSIONKEY,rest:RESTKEY,pendingLog:JOURNALKEY,goals:'forge:goals:v1',season:'forge:season:v1'};
@@ -377,7 +376,7 @@
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
     window.ForgeSession=Object.freeze({seasonPanel,changeSeason,confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
-    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=79a53159fe67',base).href;document.head.append(focus);}
+    if(!blocked){const base=source||location.href;const focus=make('script');focus.src=new URL('forge-focus.js?v=79a53159fe67',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

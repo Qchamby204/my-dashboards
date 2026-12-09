@@ -12,9 +12,8 @@ html.atlas-mobile:is([data-atlas-app="workout-forge"],[data-atlas-app="life-map"
 html.atlas-mobile[data-atlas-app="life-map"] .lm-header{flex-wrap:wrap}
 html.atlas-mobile[data-atlas-app="life-map"] .connected-toolbar{padding-top:calc(12px + var(--atlas-safe-top))!important;padding-left:max(16px,var(--atlas-safe-left))!important;padding-right:max(16px,var(--atlas-safe-right))!important;background:var(--neo-surface)!important}
 html.atlas-mobile[data-atlas-inset-owner="connection"] #connected-app .appbar{top:var(--atlas-connection-h,0px);padding-top:12px!important}
-html.atlas-mobile[data-atlas-app="workout-forge"] .forge-live-panel{padding-top:16px!important;padding-left:16px!important;padding-right:16px!important}
-html.atlas-mobile[data-atlas-app="life-map"] #lm-editor,
-html.atlas-mobile[data-atlas-app="workout-forge"] .forge-confirm{top:calc(var(--atlas-visible-top,0px) + var(--atlas-safe-top) + 16px);bottom:auto;margin:0 auto;width:min(560px,calc(100vw - 32px - var(--atlas-safe-left) - var(--atlas-safe-right)));max-height:calc(var(--atlas-visible-height,100dvh) - 32px - var(--atlas-safe-top) - var(--atlas-safe-bottom));overflow:auto}
+
+html.atlas-mobile[data-atlas-app="life-map"] #lm-editor{top:calc(var(--atlas-visible-top,0px) + var(--atlas-safe-top) + 16px);bottom:auto;margin:0 auto;width:min(560px,calc(100vw - 32px - var(--atlas-safe-left) - var(--atlas-safe-right)));max-height:calc(var(--atlas-visible-height,100dvh) - 32px - var(--atlas-safe-top) - var(--atlas-safe-bottom));overflow:auto}
 .atlas-mobile:is([data-atlas-app="the-herald"],[data-atlas-app="prospecting-command-center"]) nav.tabs{top:var(--atlas-top-h,calc(66px + var(--atlas-safe-top)))}
 .atlas-mobile .atlas-appearance-floating{top:calc(12px + var(--atlas-safe-top));right:max(16px,var(--atlas-safe-right))}
 .atlas-mobile .atlas-appearance-map{top:auto;right:auto;left:max(16px,var(--atlas-safe-left));bottom:calc(110px + var(--atlas-safe-bottom))}

@@ -1,0 +1,1064 @@
+/* The Forge: every Forge-specific style in one file, in the order the browser used to apply them.
+   Shared suite styles (palette, surfaces, navigation, accountability) stay in their shared files;
+   the Forge's original base styles stay inline in workout-forge.html. */
+
+/* ── Forge rules formerly in atlas-refinements.css ─────────────────────── */
+.atlas-refined[data-atlas-app="workout-forge"] :is(.forge-rest strong,#liveClock){font-variant-numeric:tabular-nums}
+.atlas-refined[data-atlas-app="workout-forge"] .forge-live-header{row-gap:.75rem}
+.atlas-refined[data-atlas-app="workout-forge"] .forge-live-actions button{line-height:1.4}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-card,.fg-exercise){background:var(--neo-content-surface)!important;box-shadow:none!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-primary{box-shadow:none!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-weeks,.fg-days,.fg-detail-head) button:not([aria-pressed="true"]){box-shadow:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] :is(.fg-card-bottom,.fg-editor small,.fg-session-intro>span,.forge-progression .fp-hint){font-size:.875rem;line-height:1.5}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .bartrack>.fill{background:var(--neo-accent)!important}
+@media(forced-colors:active){html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-primary{background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important}html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .bartrack>.fill{background:Highlight!important;forced-color-adjust:none}}
+@media(prefers-contrast:more){html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-card,.fg-exercise){border-color:var(--neo-ink)!important;box-shadow:none!important}}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .daybtn{box-shadow:none!important}
+
+/* ── Forge rules formerly in atlas-neumorphism-compat.css ──────────────── */
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]),:where(html.atlas-neumo[data-atlas-app="workout-forge"]) body{background:var(--neo-canvas)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) body{color:var(--neo-ink);background:radial-gradient(1200px 700px at 50% -10%,var(--neo-canvas) 0%,transparent 60%),
+  radial-gradient(900px 600px at 90% 10%,var(--neo-canvas) 0%,transparent 55%),
+  linear-gradient(180deg,var(--neo-canvas) 0%,var(--neo-canvas) 100%)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .homebtn{border:1px solid var(--neo-edge-77551a-a400);color:var(--neo-accent)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .appbar{background:var(--neo-canvas);border-bottom:1px solid var(--neo-line)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .appbar-title{color:var(--neo-ink)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .appbar-pill{border:1px solid var(--neo-edge-a1334f-a400)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .eyebrow{color:var(--neo-muted)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .panel{background:linear-gradient(180deg,var(--neo-canvas),var(--neo-canvas));border:1px solid var(--neo-line)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .bartrack{background:var(--neo-surface-27344a-a70)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .num{background:var(--neo-surface-27344a-a50);border:1px solid var(--neo-line);color:var(--neo-blue)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .num:focus{border-color:var(--neo-edge-77551a-a400)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :focus-visible{outline:2px solid var(--neo-edge-77551a-a400)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) .overlay{background:var(--neo-canvas)}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:\"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*=";background:\"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*="; background:\"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style^="background: \"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*=";background: \"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i],[style*="; background: \"+(on?accent:\"rgba(255,255,255,.04)\")+\"" i]){background:"+(on?accent:"var(--neo-surface-27344a-a40)")+"!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:#6f7798" i],[style*=";background:#6f7798" i],[style*="; background:#6f7798" i],[style^="background: #6f7798" i],[style*=";background: #6f7798" i],[style*="; background: #6f7798" i]){background:var(--neo-inset)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:linear-gradient(90deg,#888,#bbb)" i],[style*=";background:linear-gradient(90deg,#888,#bbb)" i],[style*="; background:linear-gradient(90deg,#888,#bbb)" i],[style^="background: linear-gradient(90deg,#888,#bbb)" i],[style*=";background: linear-gradient(90deg,#888,#bbb)" i],[style*="; background: linear-gradient(90deg,#888,#bbb)" i]){background:linear-gradient(90deg,var(--neo-inset),var(--neo-inset))!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(10,12,22,.65)" i],[style*=";background:rgba(10,12,22,.65)" i],[style*="; background:rgba(10,12,22,.65)" i],[style^="background: rgba(10,12,22,.65)" i],[style*=";background: rgba(10,12,22,.65)" i],[style*="; background: rgba(10,12,22,.65)" i]){background:var(--neo-surface-e7ecf2-a650)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(20,23,38,.97)" i],[style*=";background:rgba(20,23,38,.97)" i],[style*="; background:rgba(20,23,38,.97)" i],[style^="background: rgba(20,23,38,.97)" i],[style*=";background: rgba(20,23,38,.97)" i],[style*="; background: rgba(20,23,38,.97)" i]){background:var(--neo-canvas)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.02)" i],[style*=";background:rgba(255,255,255,.02)" i],[style*="; background:rgba(255,255,255,.02)" i],[style^="background: rgba(255,255,255,.02)" i],[style*=";background: rgba(255,255,255,.02)" i],[style*="; background: rgba(255,255,255,.02)" i]){background:var(--neo-surface-27344a-a20)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.025)" i],[style*=";background:rgba(255,255,255,.025)" i],[style*="; background:rgba(255,255,255,.025)" i],[style^="background: rgba(255,255,255,.025)" i],[style*=";background: rgba(255,255,255,.025)" i],[style*="; background: rgba(255,255,255,.025)" i]){background:var(--neo-surface-27344a-a25)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.028)" i],[style*=";background:rgba(255,255,255,.028)" i],[style*="; background:rgba(255,255,255,.028)" i],[style^="background: rgba(255,255,255,.028)" i],[style*=";background: rgba(255,255,255,.028)" i],[style*="; background: rgba(255,255,255,.028)" i]){background:var(--neo-surface-27344a-a28)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.03)" i],[style*=";background:rgba(255,255,255,.03)" i],[style*="; background:rgba(255,255,255,.03)" i],[style^="background: rgba(255,255,255,.03)" i],[style*=";background: rgba(255,255,255,.03)" i],[style*="; background: rgba(255,255,255,.03)" i]){background:var(--neo-surface-27344a-a30)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.04)" i],[style*=";background:rgba(255,255,255,.04)" i],[style*="; background:rgba(255,255,255,.04)" i],[style^="background: rgba(255,255,255,.04)" i],[style*=";background: rgba(255,255,255,.04)" i],[style*="; background: rgba(255,255,255,.04)" i]){background:var(--neo-surface-27344a-a40)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.05)" i],[style*=";background:rgba(255,255,255,.05)" i],[style*="; background:rgba(255,255,255,.05)" i],[style^="background: rgba(255,255,255,.05)" i],[style*=";background: rgba(255,255,255,.05)" i],[style*="; background: rgba(255,255,255,.05)" i]){background:var(--neo-surface-27344a-a50)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.06)" i],[style*=";background:rgba(255,255,255,.06)" i],[style*="; background:rgba(255,255,255,.06)" i],[style^="background: rgba(255,255,255,.06)" i],[style*=";background: rgba(255,255,255,.06)" i],[style*="; background: rgba(255,255,255,.06)" i]){background:var(--neo-surface-27344a-a60)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(255,255,255,.55)" i],[style*=";background:rgba(255,255,255,.55)" i],[style*="; background:rgba(255,255,255,.55)" i],[style^="background: rgba(255,255,255,.55)" i],[style*=";background: rgba(255,255,255,.55)" i],[style*="; background: rgba(255,255,255,.55)" i]){background:var(--neo-inset)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="background:rgba(6,7,14,.97)" i],[style*=";background:rgba(6,7,14,.97)" i],[style*="; background:rgba(6,7,14,.97)" i],[style^="background: rgba(6,7,14,.97)" i],[style*=";background: rgba(6,7,14,.97)" i],[style*="; background: rgba(6,7,14,.97)" i]){background:var(--neo-canvas)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*=";border:1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*="; border:1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style^="border: 1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*=";border: 1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i],[style*="; border: 1px solid \"+(on?accent:\"rgba(120,130,180,.25)\")+\"" i]){border:1px solid "+(on?accent:"var(--neo-line)")+"!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.1)" i],[style*=";border:1px solid rgba(120,130,180,.1)" i],[style*="; border:1px solid rgba(120,130,180,.1)" i],[style^="border: 1px solid rgba(120,130,180,.1)" i],[style*=";border: 1px solid rgba(120,130,180,.1)" i],[style*="; border: 1px solid rgba(120,130,180,.1)" i]){border:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.16)" i],[style*=";border:1px solid rgba(120,130,180,.16)" i],[style*="; border:1px solid rgba(120,130,180,.16)" i],[style^="border: 1px solid rgba(120,130,180,.16)" i],[style*=";border: 1px solid rgba(120,130,180,.16)" i],[style*="; border: 1px solid rgba(120,130,180,.16)" i]){border:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.2)" i],[style*=";border:1px solid rgba(120,130,180,.2)" i],[style*="; border:1px solid rgba(120,130,180,.2)" i],[style^="border: 1px solid rgba(120,130,180,.2)" i],[style*=";border: 1px solid rgba(120,130,180,.2)" i],[style*="; border: 1px solid rgba(120,130,180,.2)" i]){border:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.22)" i],[style*=";border:1px solid rgba(120,130,180,.22)" i],[style*="; border:1px solid rgba(120,130,180,.22)" i],[style^="border: 1px solid rgba(120,130,180,.22)" i],[style*=";border: 1px solid rgba(120,130,180,.22)" i],[style*="; border: 1px solid rgba(120,130,180,.22)" i]){border:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(120,130,180,.25)" i],[style*=";border:1px solid rgba(120,130,180,.25)" i],[style*="; border:1px solid rgba(120,130,180,.25)" i],[style^="border: 1px solid rgba(120,130,180,.25)" i],[style*=";border: 1px solid rgba(120,130,180,.25)" i],[style*="; border: 1px solid rgba(120,130,180,.25)" i]){border:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(240,183,62,.28)" i],[style*=";border:1px solid rgba(240,183,62,.28)" i],[style*="; border:1px solid rgba(240,183,62,.28)" i],[style^="border: 1px solid rgba(240,183,62,.28)" i],[style*=";border: 1px solid rgba(240,183,62,.28)" i],[style*="; border: 1px solid rgba(240,183,62,.28)" i]){border:1px solid var(--neo-edge-77551a-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(240,183,62,.32)" i],[style*=";border:1px solid rgba(240,183,62,.32)" i],[style*="; border:1px solid rgba(240,183,62,.32)" i],[style^="border: 1px solid rgba(240,183,62,.32)" i],[style*=";border: 1px solid rgba(240,183,62,.32)" i],[style*="; border: 1px solid rgba(240,183,62,.32)" i]){border:1px solid var(--neo-edge-77551a-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(69,200,216,.22)" i],[style*=";border:1px solid rgba(69,200,216,.22)" i],[style*="; border:1px solid rgba(69,200,216,.22)" i],[style^="border: 1px solid rgba(69,200,216,.22)" i],[style*=";border: 1px solid rgba(69,200,216,.22)" i],[style*="; border: 1px solid rgba(69,200,216,.22)" i]){border:1px solid var(--neo-edge-176579-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(69,200,216,.3)" i],[style*=";border:1px solid rgba(69,200,216,.3)" i],[style*="; border:1px solid rgba(69,200,216,.3)" i],[style^="border: 1px solid rgba(69,200,216,.3)" i],[style*=";border: 1px solid rgba(69,200,216,.3)" i],[style*="; border: 1px solid rgba(69,200,216,.3)" i]){border:1px solid var(--neo-edge-176579-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border:1px solid rgba(69,200,216,.35)" i],[style*=";border:1px solid rgba(69,200,216,.35)" i],[style*="; border:1px solid rgba(69,200,216,.35)" i],[style^="border: 1px solid rgba(69,200,216,.35)" i],[style*=";border: 1px solid rgba(69,200,216,.35)" i],[style*="; border: 1px solid rgba(69,200,216,.35)" i]){border:1px solid var(--neo-edge-176579-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-bottom:1px solid rgba(120,130,180,.07)" i],[style*=";border-bottom:1px solid rgba(120,130,180,.07)" i],[style*="; border-bottom:1px solid rgba(120,130,180,.07)" i],[style^="border-bottom: 1px solid rgba(120,130,180,.07)" i],[style*=";border-bottom: 1px solid rgba(120,130,180,.07)" i],[style*="; border-bottom: 1px solid rgba(120,130,180,.07)" i]){border-bottom:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-color:rgba(240,183,62,.4)" i],[style*=";border-color:rgba(240,183,62,.4)" i],[style*="; border-color:rgba(240,183,62,.4)" i],[style^="border-color: rgba(240,183,62,.4)" i],[style*=";border-color: rgba(240,183,62,.4)" i],[style*="; border-color: rgba(240,183,62,.4)" i]){border-color:var(--neo-edge-77551a-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-color:rgba(240,183,62,.5)" i],[style*=";border-color:rgba(240,183,62,.5)" i],[style*="; border-color:rgba(240,183,62,.5)" i],[style^="border-color: rgba(240,183,62,.5)" i],[style*=";border-color: rgba(240,183,62,.5)" i],[style*="; border-color: rgba(240,183,62,.5)" i]){border-color:var(--neo-edge-77551a-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-color:rgba(240,183,62,.55)" i],[style*=";border-color:rgba(240,183,62,.55)" i],[style*="; border-color:rgba(240,183,62,.55)" i],[style^="border-color: rgba(240,183,62,.55)" i],[style*=";border-color: rgba(240,183,62,.55)" i],[style*="; border-color: rgba(240,183,62,.55)" i]){border-color:var(--neo-edge-77551a-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px dashed rgba(120,130,180,.18)" i],[style*=";border-top:1px dashed rgba(120,130,180,.18)" i],[style*="; border-top:1px dashed rgba(120,130,180,.18)" i],[style^="border-top: 1px dashed rgba(120,130,180,.18)" i],[style*=";border-top: 1px dashed rgba(120,130,180,.18)" i],[style*="; border-top: 1px dashed rgba(120,130,180,.18)" i]){border-top:1px dashed var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px solid rgba(120,130,180,.1)" i],[style*=";border-top:1px solid rgba(120,130,180,.1)" i],[style*="; border-top:1px solid rgba(120,130,180,.1)" i],[style^="border-top: 1px solid rgba(120,130,180,.1)" i],[style*=";border-top: 1px solid rgba(120,130,180,.1)" i],[style*="; border-top: 1px solid rgba(120,130,180,.1)" i]){border-top:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px solid rgba(120,130,180,.12)" i],[style*=";border-top:1px solid rgba(120,130,180,.12)" i],[style*="; border-top:1px solid rgba(120,130,180,.12)" i],[style^="border-top: 1px solid rgba(120,130,180,.12)" i],[style*=";border-top: 1px solid rgba(120,130,180,.12)" i],[style*="; border-top: 1px solid rgba(120,130,180,.12)" i]){border-top:1px solid var(--neo-line)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="border-top:1px solid rgba(47,209,128,.3)" i],[style*=";border-top:1px solid rgba(47,209,128,.3)" i],[style*="; border-top:1px solid rgba(47,209,128,.3)" i],[style^="border-top: 1px solid rgba(47,209,128,.3)" i],[style*=";border-top: 1px solid rgba(47,209,128,.3)" i],[style*="; border-top: 1px solid rgba(47,209,128,.3)" i]){border-top:1px solid var(--neo-edge-23664e-a400)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:\"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*=";color:\"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*="; color:\"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style^="color: \"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*=";color: \"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i],[style*="; color: \"+(on?\"#0c0e1a\":\"#9aa2c0\")+\"" i]){color:"+(on?"var(--neo-ink)":"var(--neo-muted)")+"!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#0c0e1a" i],[style*=";color:#0c0e1a" i],[style*="; color:#0c0e1a" i],[style^="color: #0c0e1a" i],[style*=";color: #0c0e1a" i],[style*="; color: #0c0e1a" i]){color:var(--neo-ink)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#2fd180" i],[style*=";color:#2fd180" i],[style*="; color:#2fd180" i],[style^="color: #2fd180" i],[style*=";color: #2fd180" i],[style*="; color: #2fd180" i]){color:var(--neo-green)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#45c8d8" i],[style*=";color:#45c8d8" i],[style*="; color:#45c8d8" i],[style^="color: #45c8d8" i],[style*=";color: #45c8d8" i],[style*="; color: #45c8d8" i]){color:var(--neo-cyan)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#4e5573" i],[style*=";color:#4e5573" i],[style*="; color:#4e5573" i],[style^="color: #4e5573" i],[style*=";color: #4e5573" i],[style*="; color: #4e5573" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#5d647f" i],[style*=";color:#5d647f" i],[style*="; color:#5d647f" i],[style^="color: #5d647f" i],[style*=";color: #5d647f" i],[style*="; color: #5d647f" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#5f667f" i],[style*=";color:#5f667f" i],[style*="; color:#5f667f" i],[style^="color: #5f667f" i],[style*=";color: #5f667f" i],[style*="; color: #5f667f" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#6f7798" i],[style*=";color:#6f7798" i],[style*="; color:#6f7798" i],[style^="color: #6f7798" i],[style*=";color: #6f7798" i],[style*="; color: #6f7798" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#777f9e" i],[style*=";color:#777f9e" i],[style*="; color:#777f9e" i],[style^="color: #777f9e" i],[style*=";color: #777f9e" i],[style*="; color: #777f9e" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#7c84a8" i],[style*=";color:#7c84a8" i],[style*="; color:#7c84a8" i],[style^="color: #7c84a8" i],[style*=";color: #7c84a8" i],[style*="; color: #7c84a8" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#8089a8" i],[style*=";color:#8089a8" i],[style*="; color:#8089a8" i],[style^="color: #8089a8" i],[style*=";color: #8089a8" i],[style*="; color: #8089a8" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#8a7440" i],[style*=";color:#8a7440" i],[style*="; color:#8a7440" i],[style^="color: #8a7440" i],[style*=";color: #8a7440" i],[style*="; color: #8a7440" i]){color:var(--neo-accent)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#9aa2c0" i],[style*=";color:#9aa2c0" i],[style*="; color:#9aa2c0" i],[style^="color: #9aa2c0" i],[style*=";color: #9aa2c0" i],[style*="; color: #9aa2c0" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#a8ccd4" i],[style*=";color:#a8ccd4" i],[style*="; color:#a8ccd4" i],[style^="color: #a8ccd4" i],[style*=";color: #a8ccd4" i],[style*="; color: #a8ccd4" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#aab2d0" i],[style*=";color:#aab2d0" i],[style*="; color:#aab2d0" i],[style^="color: #aab2d0" i],[style*=";color: #aab2d0" i],[style*="; color: #aab2d0" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#c4cae4" i],[style*=";color:#c4cae4" i],[style*="; color:#c4cae4" i],[style^="color: #c4cae4" i],[style*=";color: #c4cae4" i],[style*="; color: #c4cae4" i]){color:var(--neo-ink)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#cfd4ea" i],[style*=";color:#cfd4ea" i],[style*="; color:#cfd4ea" i],[style^="color: #cfd4ea" i],[style*=";color: #cfd4ea" i],[style*="; color: #cfd4ea" i]){color:var(--neo-ink)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#dfe3f4" i],[style*=";color:#dfe3f4" i],[style*="; color:#dfe3f4" i],[style^="color: #dfe3f4" i],[style*=";color: #dfe3f4" i],[style*="; color: #dfe3f4" i]){color:var(--neo-ink)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#e0c88a" i],[style*=";color:#e0c88a" i],[style*="; color:#e0c88a" i],[style^="color: #e0c88a" i],[style*=";color: #e0c88a" i],[style*="; color: #e0c88a" i]){color:var(--neo-muted)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#eef0fb" i],[style*=";color:#eef0fb" i],[style*="; color:#eef0fb" i],[style^="color: #eef0fb" i],[style*=";color: #eef0fb" i],[style*="; color: #eef0fb" i]){color:var(--neo-blue)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f0683e" i],[style*=";color:#f0683e" i],[style*="; color:#f0683e" i],[style^="color: #f0683e" i],[style*=";color: #f0683e" i],[style*="; color: #f0683e" i]){color:var(--neo-rose)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f0b73e" i],[style*=";color:#f0b73e" i],[style*="; color:#f0b73e" i],[style^="color: #f0b73e" i],[style*=";color: #f0b73e" i],[style*="; color: #f0b73e" i]){color:var(--neo-accent)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f6d0be" i],[style*=";color:#f6d0be" i],[style*="; color:#f6d0be" i],[style^="color: #f6d0be" i],[style*=";color: #f6d0be" i],[style*="; color: #f6d0be" i]){color:var(--neo-orange)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f6d28a" i],[style*=";color:#f6d28a" i],[style*="; color:#f6d28a" i],[style^="color: #f6d28a" i],[style*=";color: #f6d28a" i],[style*="; color: #f6d28a" i]){color:var(--neo-orange)!important}
+:where(html.atlas-neumo[data-atlas-app="workout-forge"]) :is([style^="color:#f6e2ad" i],[style*=";color:#f6e2ad" i],[style*="; color:#f6e2ad" i],[style^="color: #f6e2ad" i],[style*=";color: #f6e2ad" i],[style*="; color: #f6e2ad" i]){color:var(--neo-accent)!important}
+
+/* ── Forge rules formerly in atlas-neumorphism.css ─────────────────────── */
+.atlas-neumo[data-atlas-app="workout-forge"] #ttime{color:var(--neo-cyan)!important}
+.atlas-neumo[data-atlas-app="workout-forge"] :is(#ttime,[style])[style*="color: rgb(47, 209, 128)" i]{color:var(--neo-green)!important}
+.atlas-neumo[data-atlas-app="workout-forge"] [style*="color: rgb(240, 98, 138)" i]{color:var(--neo-rose)!important}
+
+/* ── Forge rules formerly in core-app-finish.css ───────────────────────── */
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-editor{padding:20px!important;border-radius:20px!important}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-fields{gap:16px;margin:16px 0}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-set.fg-done{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--neo-green) 32%,transparent)!important}
+
+/* ── Forge rules formerly in dashboard-navigation.css ──────────────────── */
+html.atlas-page-navigation[data-atlas-app="workout-forge"] .forge-rest{bottom:calc(var(--atlas-page-nav-height) + 12px + var(--atlas-bottom-offset,0px))!important}
+html.atlas-page-navigation[data-atlas-app="workout-forge"] :is(.forge-save-notice,[data-act="liveresume"],#undoToast){bottom:calc(var(--atlas-page-nav-height) + var(--forge-rest-height,0px) + 16px + var(--atlas-bottom-offset,0px))!important}
+
+/* ── Forge rules formerly in atlas-mobile.css ──────────────────────────── */
+html.atlas-mobile[data-atlas-app="workout-forge"] .forge-live-panel{padding-top:16px!important;padding-left:16px!important;padding-right:16px!important}
+html.atlas-mobile[data-atlas-app="workout-forge"] .forge-confirm{top:calc(var(--atlas-visible-top,0px) + var(--atlas-safe-top) + 16px);bottom:auto;margin:0 auto;width:min(560px,calc(100vw - 32px - var(--atlas-safe-left) - var(--atlas-safe-right)));max-height:calc(var(--atlas-visible-height,100dvh) - 32px - var(--atlas-safe-top) - var(--atlas-safe-bottom));overflow:auto}
+
+/* ── From forge-goals.css ───────────────────────────────────────────────── */
+/* Inherit Forge's established sports surfaces and light/dark appearance. */
+html[data-atlas-app="workout-forge"] .fg-home,
+html[data-atlas-app="workout-forge"] .fg-detail{--fg-accent:var(--forge-gold);color:var(--neo-ink);font-size:14px;line-height:1.5;margin:24px 0}
+html[data-atlas-app="workout-forge"] .fg-gold{--fg-accent:var(--forge-gold)}
+html[data-atlas-app="workout-forge"] .fg-orange{--fg-accent:var(--neo-orange)}
+html[data-atlas-app="workout-forge"] .fg-blue{--fg-accent:var(--neo-blue)}
+html[data-atlas-app="workout-forge"] .fg-green{--fg-accent:var(--neo-green)}
+html[data-atlas-app="workout-forge"] #forge-goals :is(button,input,select,summary){font:inherit;min-height:44px;touch-action:manipulation}
+html[data-atlas-app="workout-forge"] #forge-goals button{border:1px solid var(--neo-line);border-radius:24px;background:var(--neo-surface);color:var(--neo-ink);padding:10px 14px;cursor:pointer}
+html[data-atlas-app="workout-forge"] #forge-goals button:active{box-shadow:var(--neo-pressed);filter:brightness(.94)}
+html[data-atlas-app="workout-forge"] #forge-goals button:disabled{opacity:.5;cursor:not-allowed}
+html[data-atlas-app="workout-forge"] #forge-goals :is(button,input,select,summary):focus-visible{outline:3px solid var(--neo-blue);outline-offset:3px}
+html[data-atlas-app="workout-forge"] #forge-goals :is(h2,h3,p){margin:0}
+html[data-atlas-app="workout-forge"] #forge-goals h2{font:800 1.9rem/1.1 var(--forge-display);text-transform:none;letter-spacing:.025em}
+html[data-atlas-app="workout-forge"] .fg-section-title{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:14px}
+html[data-atlas-app="workout-forge"] .fg-kicker{font-size:.7rem;text-transform:none;letter-spacing:.1em;color:var(--neo-muted);margin-bottom:5px}
+html[data-atlas-app="workout-forge"] .fg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-card{display:flex;flex-direction:column;min-width:0;text-align:left;padding:24px;background:var(--neo-surface);border-top:3px solid var(--fg-accent);box-shadow:var(--neo-raised);gap:14px}
+html[data-atlas-app="workout-forge"] .fg-card-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;font-weight:600;font-size:.875rem}
+html[data-atlas-app="workout-forge"] .fg-badge{font-size:.64rem;text-transform:none;letter-spacing:.055em;color:var(--neo-muted);font-weight:600}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-target{font:800 clamp(1.8rem,6vw,2.7rem)/1.05 var(--forge-display);color:var(--fg-accent);letter-spacing:-.02em;display:block;min-height:2.9rem}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-target small{font:500 .75rem/1.2 var(--neo-font),system-ui,sans-serif;letter-spacing:0;display:block;margin-top:3px;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-metric{font-size:.76rem;color:var(--neo-muted);min-height:2.3em;margin-bottom:auto}
+html[data-atlas-app="workout-forge"] .fg-progress{display:block;width:100%;height:5px;background:var(--neo-inset);border-radius:24px;overflow:hidden}
+html[data-atlas-app="workout-forge"] .fg-progress>span{display:block;height:100%;background:var(--fg-accent)}
+html[data-atlas-app="workout-forge"] .fg-card-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;width:100%;gap:6px 12px;font-size:.8125rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-card-cta{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px;color:var(--neo-ink);font-size:.875rem;font-weight:600;border-top:1px solid var(--neo-line);padding-top:14px}
+html[data-atlas-app="workout-forge"] .fg-info{position:relative;color:var(--neo-muted);font-size:.83rem;margin:8px 0}
+html[data-atlas-app="workout-forge"] .fg-info>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+html[data-atlas-app="workout-forge"] .fg-info>summary::-webkit-details-marker{display:none}
+html[data-atlas-app="workout-forge"] .fg-info>summary>span:first-child{border:1px solid var(--neo-line);border-radius:50%;display:grid;place-items:center;width:24px;height:24px;font-family:Georgia,serif;font-weight:700}
+html[data-atlas-app="workout-forge"] .fg-info>div{background:var(--neo-inset);padding:16px;border:1px solid var(--neo-line);border-radius:24px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-info p+p{margin-top:10px}
+html[data-atlas-app="workout-forge"] .fg-section-title>.fg-info{position:static}
+html[data-atlas-app="workout-forge"] .fg-section-title>.fg-info>summary>span:last-child{display:none}
+html[data-atlas-app="workout-forge"] .fg-section-title:has(details[open]){flex-wrap:wrap}
+html[data-atlas-app="workout-forge"] .fg-section-title>.fg-info[open]{flex-basis:100%}
+html[data-atlas-app="workout-forge"] .fg-detail-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px;font-size:.8rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-detail-title{border-bottom:1px solid var(--neo-line);padding-bottom:20px;margin-bottom:18px}
+html[data-atlas-app="workout-forge"] .fg-detail-title.atlas-signature{padding:24px;border-radius:24px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-detail-title h2{font-size:3rem;color:var(--fg-accent);margin:6px 0}
+html[data-atlas-app="workout-forge"] .fg-detail-title h2 small{font:500 1rem var(--neo-font),system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-detail-title p{color:var(--neo-muted)}
+
+html[data-atlas-app="workout-forge"] #forge-goals .fg-weeks button{padding:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+html[data-atlas-app="workout-forge"] #forge-goals button[aria-pressed="true"]{border-color:var(--fg-accent);box-shadow:inset 0 -3px var(--fg-accent);font-weight:700;color:var(--fg-accent);background:var(--neo-inset)}
+html[data-atlas-app="workout-forge"] .fg-phase{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;scroll-margin-top:100px}
+html[data-atlas-app="workout-forge"] .fg-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-days button{font-size:.85rem}
+html[data-atlas-app="workout-forge"] .fg-session-intro{color:var(--neo-muted);margin:16px 0}
+html[data-atlas-app="workout-forge"] .fg-session-intro>span{display:block;font-size:.75rem;margin-top:8px}
+html[data-atlas-app="workout-forge"] .fg-exercise{background:var(--neo-surface);border:1px solid var(--neo-line);border-radius:24px;margin:20px 0;padding:24px}
+html[data-atlas-app="workout-forge"] .fg-exercise.fg-main{border-left:3px solid var(--fg-accent)}
+html[data-atlas-app="workout-forge"] .fg-ex-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-ex-top h3{font-size:1rem;font-weight:600}
+html[data-atlas-app="workout-forge"] .fg-ex-top>strong{font-family:var(--neo-font),monospace;font-size:.85rem;color:var(--fg-accent)}
+html[data-atlas-app="workout-forge"] .fg-rest-line{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--neo-muted);font-size:.8rem;margin:5px 0}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-rest-line button{font-size:.75rem;padding:6px 10px;background:transparent;flex-shrink:0}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-ex-note{font-size:.85rem;color:var(--neo-muted);margin:10px 0}
+html[data-atlas-app="workout-forge"] .fg-sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-set{min-width:44px;padding:8px 12px;font-size:.82rem;font-variant-numeric:tabular-nums}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-done{color:var(--neo-green);border-color:var(--neo-green);background:var(--neo-inset)}
+html[data-atlas-app="workout-forge"] .fg-editor{padding:16px;margin-top:14px;background:var(--neo-inset);border:1px solid var(--fg-accent);border-radius:24px}
+html[data-atlas-app="workout-forge"] .fg-fields{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+html[data-atlas-app="workout-forge"] #forge-goals label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;flex:1 1 100px;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] #forge-goals :is(input,select){box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--neo-line);border-radius:24px;padding:9px;background:var(--neo-surface);color:var(--neo-ink);font-size:16px}
+html[data-atlas-app="workout-forge"] .fg-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-primary{background:var(--fg-accent);border-color:var(--fg-accent);color:var(--neo-canvas);font-weight:700}
+html[data-atlas-app="workout-forge"] .fg-editor small,.fg-session-footer small{display:block;font-size:.72rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-session-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--neo-line);padding:20px 0;margin-top:20px}
+html[data-atlas-app="workout-forge"] .fg-session-footer>small{width:100%}
+html[data-atlas-app="workout-forge"] .fg-error,.fg-inline-error{padding:14px;border:1px solid var(--neo-rose);color:var(--neo-rose);border-radius:24px;margin:12px 0}
+html[data-atlas-app="workout-forge"] .fg-status{padding:10px 0;color:var(--neo-green)}
+html[data-atlas-app="workout-forge"] .fg-pace{border:1px solid var(--neo-line);background:var(--neo-inset);padding:14px;border-radius:24px}
+html[data-atlas-app="workout-forge"] .fg-pace form{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-pace p{margin:12px 0;font-size:.78rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-pace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+html[data-atlas-app="workout-forge"] .fg-pace-grid :is(strong,small){display:block;overflow-wrap:anywhere}
+html[data-atlas-app="workout-forge"] .fg-pace-grid small{font-size:.7rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-pace-grid strong{font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--fg-accent)}
+html[data-atlas-app="workout-forge"] .fg-backup-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-backup-row button{font-size:.75rem;background:transparent;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-log{border:1px solid var(--neo-line);margin-top:16px;border-radius:24px;padding:4px 12px}
+html[data-atlas-app="workout-forge"] .fg-log summary{padding:10px 0;cursor:pointer}
+html[data-atlas-app="workout-forge"] .fg-log summary span{color:var(--neo-muted);font-size:.75rem;margin-left:10px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-log button{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;border:0;border-top:1px solid var(--neo-line);border-radius:0;background:transparent;font-size:.8rem}
+html[data-atlas-app="workout-forge"] .fg-log :is(small,time){color:var(--neo-muted);font-size:.72rem}
+html[data-atlas-app="workout-forge"] .fg-log small{display:block}
+/* Only the selected goal and the shared app bar remain in the reading flow. */
+html[data-atlas-app="workout-forge"] #app.fg-goal-open> :not(.appbar):not(#forge-goals):not(.forge-live):not([data-act="liveresume"]):not(dialog){display:none!important}
+html[data-atlas-app="workout-forge"] #app.fg-goal-open #forge-goals{padding-bottom:calc(36px + var(--forge-rest-height,0px))}
+@media(max-width:540px){html[data-atlas-app="workout-forge"] .fg-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:380px){html[data-atlas-app="workout-forge"] .fg-weeks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html[data-atlas-app="workout-forge"] #forge-goals :is(.fg-card,.fg-exercise){background:var(--neo-surface);box-shadow:none}}
+
+/* Override the suite's generic button palette only for goal state and accents. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-card{background:var(--neo-surface)!important;border-top-color:var(--fg-accent)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals button[aria-pressed="true"]{color:var(--neo-ink)!important;border-color:var(--fg-accent)!important;box-shadow:inset 0 -3px var(--fg-accent)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-done{color:var(--neo-green)!important;border-color:var(--neo-green)!important;background:var(--neo-inset)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-primary{background:var(--neo-ink)!important;color:var(--neo-canvas)!important;border-color:var(--fg-accent)!important}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-card{background:var(--neo-surface)!important}}
+@media(forced-colors:active){html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-card,.fg-primary,.fg-done,button[aria-pressed="true"]){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.fg-progress>span{background:Highlight!important}}
+
+/* Weekly guidance uses the same seven-day strip as the regular split. */
+html[data-atlas-app="workout-forge"] .fg-week-guide{margin:18px 0 22px}
+html[data-atlas-app="workout-forge"] .fg-week-guide-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
+html[data-atlas-app="workout-forge"] #forge-goals .fg-week-guide-heading h3{font:700 1.15rem/1.2 var(--forge-display);text-transform:none;letter-spacing:.04em;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-week-guide-heading>span{font-size:.74rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-week-strip{display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:10px;overflow-x:auto;list-style:none;margin:0;padding:0 0 8px;overscroll-behavior-x:contain}
+html[data-atlas-app="workout-forge"] .fg-week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:14px 9px;min-height:158px;border:1px solid var(--neo-line);border-radius:24px;background:var(--neo-inset);color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] .fg-week-dayname{font:700 1.2rem/1.2 var(--forge-display);text-transform:none;letter-spacing:.045em;color:var(--neo-muted);margin-bottom:7px}
+html[data-atlas-app="workout-forge"] .fg-week-day strong{font-size:.84rem;font-weight:600;line-height:1.35}
+html[data-atlas-app="workout-forge"] .fg-week-day small{font-size:.67rem;line-height:1.35;color:var(--neo-muted);margin-top:7px}
+html[data-atlas-app="workout-forge"] .fg-week-then{font-size:.8rem;line-height:1;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-week-lower{border-color:var(--neo-green);border-top-width:2px}
+html[data-atlas-app="workout-forge"] .fg-week-upper{border-color:var(--forge-gold);border-top-width:2px}
+html[data-atlas-app="workout-forge"] .fg-week-rest{color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-week-rest strong{font-size:1rem}
+@media(forced-colors:active){html[data-atlas-app="workout-forge"] .fg-week-day{border-color:CanvasText}}
+
+html[data-atlas-app="workout-forge"] #forge-goals .fg-run-result{font-variant-numeric:tabular-nums;color:var(--fg-accent);margin:10px 0;min-height:1.5em}
+html[data-atlas-app="workout-forge"] .fg-run-summary{margin:16px 0;padding:16px;border:1px solid var(--neo-line);border-radius:24px;background:var(--neo-inset)}
+html[data-atlas-app="workout-forge"] .fg-run-summary .fg-pace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-atlas-app="workout-forge"] .fg-run-summary>small{display:block;margin-top:12px;font-size:.75rem;color:var(--neo-muted)}
+
+/* Approved suite material; native layout and controls remain intact. */
+
+/* The session and next entry lead; plan browsing stays secondary. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-title{box-shadow:none!important;border-radius:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-title h2{font-size:1.5rem;line-height:1.3;margin:6px 0}
+html[data-atlas-app="workout-forge"] .fg-current-session{padding:24px;border:1px solid var(--neo-line);border-inline-start:3px solid var(--neo-accent);border-radius:24px;background:var(--neo-content-surface);margin:16px 0 24px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-current-session h2{font-size:1.5rem;line-height:1.3;margin:12px 0}
+html[data-atlas-app="workout-forge"] .fg-current-session p{font-size:.9375rem;line-height:1.5;color:var(--neo-muted);margin:10px 0}
+html[data-atlas-app="workout-forge"] .fg-current-session .fg-actions{margin-top:16px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-weeks button{min-width:44px;min-height:44px;padding:10px 4px;font-size:.875rem;line-height:1.3;white-space:normal}
+
+@media(max-width:600px){html[data-atlas-app="workout-forge"] .fg-weeks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-contrast:more){html[data-atlas-app="workout-forge"] .fg-current-session{border:2px solid var(--neo-ink)}}
+
+/* Goal records use the same calm content material as the current session. */
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-card{background:var(--neo-content-surface)!important;box-shadow:none!important;border-color:var(--core-edge)!important;border-top-color:var(--fg-accent)!important;gap:16px}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-target{font-family:var(--neo-font)!important;font-weight:700!important;font-size:clamp(2rem,7vw,3rem);line-height:1.15;letter-spacing:-.035em}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals :is(.fg-badge,.fg-metric,.fg-card-bottom){font-size:.8125rem;line-height:1.5;letter-spacing:0}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-card-cta{padding-top:14px;border-top:1px solid var(--core-edge);font-weight:700}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #app .forge-live-panel{background:var(--neo-content-surface)!important;box-shadow:none!important}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-card-top>span:first-child{font-size:1.3125rem;font-weight:700;line-height:1.35}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-target{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;min-height:0;color:var(--neo-ink)!important}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-target small{display:inline;font-size:.9375rem;line-height:1.4;margin:0}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-card-cta{color:var(--neo-accent)!important;font-size:.875rem}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals :is(.fg-week-guide-heading h3,.fg-week-dayname){font-size:1rem;line-height:1.35;letter-spacing:0}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals .fg-week-day{min-height:140px;padding:16px 12px}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] #forge-goals :is(.fg-week-day small,.fg-week-guide-heading>span,.fg-kicker){font-size:.8125rem;line-height:1.5;letter-spacing:.02em}
+
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-exercise{background:var(--neo-content-surface)!important;box-shadow:none!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-exercise[data-current="true"]{border-inline-start:3px solid var(--neo-accent)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-top h3{font-size:1.375rem;line-height:1.3;font-weight:650;letter-spacing:-.025em}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-top>strong{font-size:.875rem;color:var(--neo-muted);line-height:1.5;font-weight:500}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-set[aria-current="step"]{font-weight:700;border-color:var(--neo-accent)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-weeks,.fg-days,.fg-rest-line) button{background:var(--neo-surface)!important;box-shadow:none!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor{box-shadow:none!important;border-top:1px solid var(--neo-line)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor-heading strong{font-size:1.125rem;line-height:1.4}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor-heading>span{font-size:.8125rem;line-height:1.5;color:var(--neo-muted)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:16px;margin:16px 0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor label{min-width:0;font-size:.875rem;line-height:1.5;gap:8px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-fields input{font-size:1.5rem!important;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3;min-height:52px;padding:10px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-fields select{font-size:1rem!important;min-height:52px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor small{font-size:.8125rem;line-height:1.5;margin-top:4px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-effort,.fg-ex-guidance)>summary{min-height:44px;padding:12px 0;cursor:pointer;font-size:.875rem;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-effort label{max-width:12rem;margin:0 0 16px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor>.fg-actions{margin:16px 0;gap:12px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-editor,.fg-exercise){scroll-margin-top:calc(var(--atlas-top-h,100px) + 16px)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-rest-line{border-top:1px solid var(--neo-line)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-week-day{background:var(--neo-content-surface)!important;box-shadow:none!important}
+
+/* Plans lead the landing page; the pairing guide stays available on demand. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-week-guide-disclosure{margin:24px 0;border-top:1px solid var(--neo-line)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-week-guide-disclosure>summary{min-height:44px;padding:12px 0;cursor:pointer;font-size:1rem;font-weight:600;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-week-guide-disclosure .fg-week-guide{margin-top:16px}
+
+/* Let the plan description move below Back before its label is compressed. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-head>button{flex:0 0 auto;white-space:nowrap}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-head>span{flex:1 1 10rem;min-width:0}
+html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] .appbar .appbar-pill span{font-size:clamp(11px,.75rem,14px)!important;line-height:1.4}
+@media(max-width:360px){html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="workout-forge"] .appbar .appbar-title{font-size:18px!important;white-space:nowrap}}
+
+/* A consistent opening for the home focus and each of the four goal sessions. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature{--fg-face:#30344d;--fg-face-ink:#f6f0e5;--fg-face-muted:#d8d9e6;--fg-face-accent:#e6bd7b;padding:0;margin:24px 0;border:1px solid var(--neo-line);background:var(--fg-face)!important;color:var(--fg-face-ink);overflow:hidden;min-width:0;box-shadow:none!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="dark"] #app .fg-feature{--fg-face:#343951}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature-rail{padding:16px 24px;border-bottom:1px solid #ffffff26;font-size:.8125rem;line-height:1.5;font-weight:600;color:var(--fg-face-muted)}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature-body{padding:24px}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:20px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature :is(h1,h2){flex:1 1 12rem;min-width:0;font:700 1.75rem/1.15 var(--neo-font)!important;letter-spacing:-.04em!important;color:var(--fg-face-ink)!important;margin:0;overflow-wrap:anywhere}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature-art{width:88px;height:88px;flex:0 0 88px;color:var(--fg-face-accent)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature p{font-size:1rem;line-height:1.5;margin:12px 0 0;color:var(--fg-face-muted)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature .fg-feature-target{font-size:1.5rem;font-weight:650;color:var(--fg-face-ink)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature-target span{font-size:1rem;font-weight:400}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature-footer{padding:16px 24px;gap:12px;margin:0;background:var(--neo-content-surface);border-top:1px solid var(--neo-line)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature-footer button{min-height:52px;min-width:44px;white-space:normal;font:600 .9375rem/1.4 var(--neo-font);padding:12px 18px;color:var(--neo-ink);background:var(--neo-surface);border:1px solid var(--neo-line);box-shadow:none!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature-footer .fg-primary{background:var(--neo-accent)!important;color:var(--neo-canvas)!important;border-color:var(--neo-accent)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-starting-point .fg-feature-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-title{padding:0!important;margin:16px 0 20px;border:0;background:transparent!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-title h1{font:700 2rem/1.12 var(--neo-font);letter-spacing:-.04em;margin:0 0 12px;color:var(--neo-ink)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-detail-title p{font-size:.9375rem;line-height:1.5;color:var(--neo-muted)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(input,select){font-size:1rem!important;min-height:44px;border-radius:14px!important;appearance:auto;color-scheme:light;padding:12px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="dark"] #forge-goals :is(input,select){color-scheme:dark}
+
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals label{font-size:.875rem;line-height:1.4;min-width:0;font-weight:600}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor .fg-actions{padding-top:14px;border-top:1px solid var(--neo-line);gap:12px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-primary{background:var(--neo-accent)!important;color:var(--neo-canvas)!important;border-color:var(--neo-accent)!important}
+@media(max-width:360px){html.atlas-neumo[data-atlas-app="workout-forge"] .fg-starting-point .fg-feature-footer{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-contrast:more){html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature{border-width:2px!important}}
+@media(forced-colors:active){html.atlas-neumo[data-atlas-app="workout-forge"] .fg-feature{--fg-face-ink:CanvasText;--fg-face-muted:CanvasText;--fg-face-accent:CanvasText;background:Canvas!important;border-color:CanvasText}.fg-feature-art{color:CanvasText}}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-fields input{font-size:1.5rem!important;font-weight:650;font-variant-numeric:tabular-nums}
+html.atlas-neumo[data-atlas-app="workout-forge"] .fg-starting-point .fg-primary{grid-column:1/-1}
+
+/* A distinct title illustration leads each training page. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature-title{display:block;margin-bottom:8px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature-art{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:32/19;margin:16px auto 20px;color:var(--fg-face-accent)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature.core-opening-card{display:flex;flex-direction:column;min-height:var(--core-opening-height,0px)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .core-opening-card>.fg-feature-body{display:flex;flex-direction:column;min-height:var(--core-opening-body-height,0px)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .core-opening-card .fg-feature-art{flex:1 0 112px;height:0;min-height:112px;aspect-ratio:auto}
+
+/* Exercise records: title and prescription, set group, then supporting guidance. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-exercise[data-current="true"]{border-inline-start-width:1px;border-top:3px solid var(--fg-accent)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-top{align-items:flex-start;gap:8px 16px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-top h3{flex:1 1 10rem}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-sets{gap:10px;margin-top:20px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-set{border-radius:14px!important;min-height:48px;min-width:48px;background:var(--neo-inset)!important;border-color:transparent!important;box-shadow:none!important;font-size:.9375rem;line-height:1.4}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-set[aria-current="step"]{background:color-mix(in srgb,var(--fg-accent) 13%,var(--neo-content-surface))!important;border:1px solid var(--fg-accent)!important;box-shadow:none!important;color:var(--neo-ink)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-set.fg-done{background:color-mix(in srgb,var(--neo-green) 12%,var(--neo-content-surface))!important;border-color:var(--neo-green)!important;color:var(--neo-green)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-rest-line{margin-top:20px;padding-top:16px;gap:12px;flex-wrap:wrap;font-size:.875rem;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-rest-line button{border-color:transparent!important;background:var(--neo-inset)!important;padding:10px 14px;font-size:.875rem}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-guidance{border-top:1px solid var(--neo-line);margin-top:16px;padding-top:4px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-guidance>summary{font-size:.9375rem;font-weight:600}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-ex-note{font-size:1rem;line-height:1.6;margin:14px 0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor{padding:20px!important;margin-top:20px;background:var(--neo-inset)!important;border:1px solid var(--neo-line);border-radius:18px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor .fg-actions{margin-bottom:0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor .fg-actions button:not(.fg-primary){border-color:transparent!important;background:transparent!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor>small{margin-top:16px;line-height:1.6}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-log{padding:8px 20px;background:var(--neo-content-surface)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-log summary{font-size:1rem;font-weight:600;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-log button{padding:16px 0;flex-wrap:wrap;font-size:1rem;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-log :is(time,small){font-size:.875rem;line-height:1.6}
+@media(max-width:420px){html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-exercise{padding:20px}html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-editor{padding:16px!important}}
+@media(prefers-contrast:more){html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals :is(.fg-set,.fg-editor,.fg-rest-line button){border:1px solid var(--neo-ink)!important}}
+
+/* Eight weeks in one quiet row: numbers only, the phase line below names the week. */
+html[data-atlas-app="workout-forge"] .fg-weeks{display:grid!important;grid-template-columns:repeat(8,minmax(44px,1fr))!important;gap:0!important;margin:16px 0 12px;padding:2px;border-radius:14px;background:var(--neo-inset)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-weeks button{position:relative;min-width:44px!important;min-height:44px;padding:0!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;font-size:1rem!important;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--neo-muted)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-goals .fg-weeks button[aria-pressed="true"]{background:var(--neo-content-surface)!important;color:var(--neo-ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+@media(prefers-contrast:more){html[data-atlas-app="workout-forge"] .fg-weeks button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}}
+html[data-atlas-app="workout-forge"] .fg-weeks .fg-week-done{position:absolute;top:2px;right:4px;font-size:.625rem;line-height:1;color:var(--neo-green)}
+@media (max-width:379px){html[data-atlas-app="workout-forge"] .fg-weeks{grid-template-columns:repeat(8,44px)!important;overflow-x:auto;width:max-content;max-width:100%;scroll-snap-type:x proximity;padding-bottom:4px;scrollbar-width:none}html[data-atlas-app="workout-forge"] .fg-weeks::-webkit-scrollbar{display:none}html[data-atlas-app="workout-forge"] .fg-weeks button{scroll-snap-align:start}}
+
+html[data-atlas-app="workout-forge"] .fg-optional-plans>summary{cursor:pointer;min-height:48px;align-content:center;font-weight:650;scroll-margin-top:72px}
+html[data-atlas-app="workout-forge"] .fg-optional-plans>summary small{display:block;margin:4px 0 0 1.15rem;font-weight:400;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .fg-optional-plans[open]>summary{margin-bottom:18px}
+html[data-atlas-app="workout-forge"] :is(.fg-optional-plans,.forge-day-card){scroll-margin-top:calc(72px + env(safe-area-inset-top))}
+
+html[data-atlas-app="workout-forge"] #app .forge-day-heading{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;box-shadow:none;padding:0}
+html[data-atlas-app="workout-forge"] #app button.forge-day-heading{cursor:pointer}
+html[data-atlas-app="workout-forge"] #app .fg-starting-point .fg-feature-footer{grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr))}
+html[data-atlas-app="workout-forge"] #app .fg-starting-point .fg-feature-footer .fg-primary{grid-column:auto}
+
+html[data-atlas-app="workout-forge"] #app.forge-split-open .forge-day-card [data-act="live"]{display:none}
+
+/* ── From forge-progression.css ─────────────────────────────────────────── */
+html[data-atlas-app="workout-forge"] .forge-progression{margin-top:14px;padding:14px;border-radius:24px;border:1px solid var(--neo-line, #b9aea1);background:var(--neo-content-surface, #f8f5f0);color:var(--neo-ink, #302b27);overflow-wrap:anywhere;min-width:0;font-family:inherit}
+.forge-progression .fp-heading{font-size:14px;font-weight:700;line-height:1.4;margin-bottom:6px}
+.forge-progression .fp-target{font-size:16px;font-weight:650;margin-bottom:10px;line-height:1.5}
+.forge-progression label{display:block;font-size:13px;line-height:1.5;margin-top:10px}
+/* WebKit lets a select's own text spill past it at large text sizes; clip it at the label, leaving room for the focus ring. */
+.forge-progression label{overflow-x:clip;padding-inline:7px;margin-inline:-7px}
+html[data-atlas-app="workout-forge"] .forge-progression select{display:block;max-width:100%;width:100%;min-height:44px;margin-top:6px;padding:10px;border-radius:14px;font:inherit;font-size:14px;color:inherit;background:var(--neo-inset, #e5ded5);border:1px solid var(--neo-line, #b9aea1)}
+html[data-atlas-app="workout-forge"] .forge-progression button{min-height:44px;max-width:100%;white-space:normal;padding:10px 16px;border-radius:99px;background:var(--neo-accent, #9a6c40);color:var(--neo-on-accent, #fff);font:inherit;font-size:14px;border:0;cursor:pointer}
+.forge-progression button:disabled{opacity:.55;cursor:default}
+.forge-progression details{margin-top:10px;font-size:13px;line-height:1.6}
+.forge-progression summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.forge-progression details p{margin:8px 0}
+.forge-progression .fp-hint{font-size:12px;line-height:1.5;margin-top:8px}
+
+/* ── From forge-console.css ─────────────────────────────────────────────── */
+/* Forge's instruments share the suite type and controls, with a copper and
+   oxidized-steel palette. Saved work supplies every illuminated progress cell. */
+html.atlas-neumo[data-atlas-app="workout-forge"]{--forge-paper:#eff5f3;--forge-card:#f9fcfb;--forge-line:#b3c8c6;--forge-ink:#142f35;--forge-secondary:#425f63;--forge-action:#086262;--forge-glint:#70e4d5;--forge-copper:#ffc38e;--forge-numeric:ui-monospace, SFMono-Regular, Consolas, monospace}
+html.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="dark"]{--forge-paper:#09161d;--forge-card:#10252d;--forge-line:#315058;--forge-ink:#e5f5f3;--forge-secondary:#a7c1c4;--forge-action:#7de9d7}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"]{--neo-canvas:var(--forge-paper);--neo-surface:var(--forge-card);--neo-content-surface:var(--forge-card);--neo-inset:color-mix(in srgb,var(--forge-card) 87%,var(--forge-line));--neo-line:var(--forge-line);--neo-ink:var(--forge-ink);--neo-muted:var(--forge-secondary);--neo-accent:var(--forge-action)}
+html.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme] body{background-color:var(--forge-paper)!important;background-image:radial-gradient(ellipse at 16% 0%, #36bda313, transparent 40rem),
+    linear-gradient(90deg, #56888310 1px, transparent 1px),
+    linear-gradient(#56888310 1px, transparent 1px)!important;background-size:auto, 44px 44px, 44px 44px!important}
+#app .fg-feature[data-focus]{--beam:var(--forge-glint);--frame:#396267;--fg-face-ink:#f0faf8;--fg-face-muted:#c2d8d9}
+#app .fg-feature[data-focus="bench"], #app [data-goal="bench"]{--beam:#ffd08b}
+#app .fg-feature[data-focus="deadlift"], #app [data-goal="deadlift"]{--beam:#ffab88}
+#app .fg-feature[data-focus="run"], #app [data-goal="run"]{--beam:#8ddafa}
+#app .fg-feature[data-focus="dunk"], #app [data-goal="dunk"]{--beam:#9ce5b2}
+
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus]{position:relative;isolation:isolate;border:1px solid var(--frame);border-radius:22px;background:radial-gradient(ellipse at 80% 24%, #22575564, transparent 56%),
+    linear-gradient(130deg,#152e36,transparent 65%) #0c1e26!important;box-shadow:inset 0 1px #a4fff329, 0 12px 32px -24px #001217!important}
+#app .fg-feature[data-focus]::before{content:"";position:absolute;inset:0 auto auto 22px;width:3.75rem;height:2px;background:var(--beam);box-shadow:0 0 12px var(--beam)}
+#app .fg-feature[data-focus] .fg-feature-rail{padding:12px clamp(14px,4vw,28px);border-color:#92c8c42b;color:#c0d6d6;font:600 .8125rem/1.4 var(--forge-numeric)}
+#app .fg-feature[data-focus] .fg-feature-body{display:flex;flex-direction:column;gap:12px;padding:clamp(14px,3.6vw,28px)}
+#app .fg-feature[data-focus] .fg-feature-title{margin:0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] :is(h1,h2){max-width:22ch;color:#f1fbf9!important;font-size:clamp(1.8rem,5.8vw,3.1rem)!important;line-height:1.03!important;letter-spacing:-.045em!important;text-wrap:balance}
+#app .fg-feature[data-focus] .fg-feature-copy{min-width:0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] p{color:#bed3d4!important;margin:8px 0 0;line-height:1.4}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-art{color:var(--beam);width:100%;max-width:520px;flex:1 1 112px;min-height:112px;height:clamp(112px,20svh,210px);margin:auto;overflow:visible}
+#app .fg-readout{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;color:#c1d6d7;font-size:.875rem}
+#app .fg-readout strong{color:var(--beam);font:600 .875rem/1.45 var(--forge-numeric)}
+#app .fg-activity-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0;margin:8px 0 0;list-style:none}
+#app .fg-activity-days li{display:grid;justify-items:center;gap:3px;min-width:0;padding:5px 1px;border:1px solid #335158;border-radius:5px;background:#091b22;color:#c6d9d9;font:.8125rem/1.35 var(--forge-numeric)}
+#app .fg-activity-days li[data-active="true"]{background:#163f40;color:#a0f5dd}
+#app .fg-activity-days li[aria-current]{border-bottom:2px solid var(--beam)}
+#app .fg-activity-days strong{font-size:1rem}
+#app :is(.fg-segments,.forge-exercise-strip){display:flex;gap:3px;margin-top:8px}
+#app :is(.fg-segments i,.forge-exercise-strip span){flex:1;min-width:1px;height:8px;border-radius:2px;background:#36535a}
+#app :is(.fg-segments,.forge-exercise-strip) .is-logged{background:var(--beam,var(--forge-glint))}
+#app .forge-exercise-strip .is-current{outline:2px solid var(--forge-copper);outline-offset:1px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-footer{margin:0;padding:12px clamp(14px,3.6vw,28px);gap:12px;border-top:1px solid #37565b;background:#0b1b23}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-footer button{min-height:52px;border-radius:12px!important;border:1px solid #3d5f64!important;color:#e4f5f2!important;background:#163037!important}
+#app .fg-feature-footer [data-goal]{display:flex;justify-content:center;gap:9px;align-items:center}
+#app .fg-feature-footer [data-goal]::before{content:"";width:5px;height:15px;flex:none;border-radius:2px;background:var(--beam)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-footer .fg-primary,
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-primary{background:var(--beam,var(--forge-glint))!important;color:#092526!important}
+#app .fg-feature-footer .fg-primary::before{display:none}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-primary:active{transform:scale(.985)}
+#app .fg-orbit{transform-origin:0 0}
+@media (prefers-reduced-motion:no-preference){
+  #app .fg-orbit{animation:forge-orbit 18s linear infinite}
+  #app .fg-projection{animation:forge-project 7s ease-in-out infinite}
+  #app .fg-trajectory{animation:forge-trace 4s linear infinite}
+  #app .fg-lift{animation:forge-lift 4s ease-in-out infinite}
+  #app .fg-lap{animation:forge-lap 7s linear infinite}
+  #app .fg-ball{animation:forge-shot 5s linear infinite}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #app .fg-perspective{transform-box:fill-box;transform-origin:center;transform:perspective(420px) rotateY(var(--fg-turn,0deg)) rotateX(var(--fg-pitch,0deg));transition:transform 140ms ease-out}
+}
+@keyframes forge-orbit { to { transform: rotate(360deg) } }
+@keyframes forge-project { 0%,100% { transform: translateY(2px) } 50% { transform: translateY(-4px) } }
+@keyframes forge-lift { 0%,15%,100% { transform: translateY(0) } 55%,65% { transform: translateY(-13px) } }
+@keyframes forge-lap { to { stroke-dashoffset: -100 } }
+@keyframes forge-shot {
+  0%,12%,100% { transform: translate(0,0); opacity: 1 }
+  30% { transform: translate(26px,-49px) }
+  49% { transform: translate(57px,-70px) }
+  68% { transform: translate(94px,-67px) }
+  86% { transform: translate(137px,-40px); opacity: 1 }
+  92%,96% { transform: translate(137px,-14px); opacity: 0 }
+  99% { transform: translate(0,0); opacity: 0 }
+}
+@keyframes forge-trace { to { stroke-dashoffset: -40 } }
+
+html[data-atlas-app="workout-forge"] body:has(#app .forge-live) #atlas-page-navigation{visibility:hidden;pointer-events:none}
+
+/* Working surfaces follow the same treatment as the projection. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-card,
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-split-grid .forge-day-card{background:linear-gradient(128deg,color-mix(in srgb,var(--forge-card) 91%,var(--forge-action)),var(--forge-card) 70%) var(--forge-card)!important;border:1px solid var(--forge-line)!important;border-inline-start:3px solid var(--fg-accent,var(--forge-action))!important;border-radius:16px!important;min-width:0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-card{background:var(--forge-card)!important}
+#app .forge-day-card[data-key="PUSH"]{--fg-accent:#cc7841}
+#app .forge-day-card[data-key="LEGS"]{--fg-accent:#a28bd9}
+#app .forge-day-card[data-key="PULL"]{--fg-accent:#4299b6}
+#app .forge-day-card[data-key="ENGINE"]{--fg-accent:#43a885}
+#app .fg-exercise-grid{display:grid;gap:12px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-exercise{min-width:0;margin:0;border:1px solid var(--forge-line);border-radius:16px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-exercise[data-current="true"]{border-inline-start:4px solid var(--forge-action);background:color-mix(in srgb,var(--forge-card) 93%,var(--forge-action))!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-set[aria-current="step"]{outline:2px solid var(--forge-action);outline-offset:-2px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals .fg-set.fg-done{background:var(--forge-action)!important;color:var(--forge-paper)!important}
+#app .forge-live-record .forge-exercise-strip{margin-block:10px 2px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live .forge-live-panel .forge-live-record .forge-live-face{background:radial-gradient(ellipse at top right,#255151,transparent 75%) #0c1e26!important;border-top:2px solid var(--forge-glint)}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-panel #liveClock{font-family:var(--forge-numeric)!important;font-variant-numeric:tabular-nums;color:var(--forge-action)!important}
+#app #forge-goals .fg-weeks{width:100%;max-width:100%;overflow-x:auto}
+@media (min-width:760px){
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app.wrap{width:100%;max-width:1090px!important}
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus],
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-body{min-height:0!important}
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,.9fr);grid-template-areas:"copy art" "data art";align-content:center;align-items:center;gap:24px 48px;padding:28px 36px}
+  #app > .appbar > div:nth-child(2){margin-inline-end:auto}
+  #app .fg-feature-copy{grid-area:copy}
+  #app .fg-feature :is(.fg-register,.fg-activity){grid-area:data}
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus] .fg-feature-art{grid-area:art;height:clamp(150px,18vw,240px)}
+  #app .fg-starting-point .fg-feature-footer{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app:not(.fg-goal-open) .forge-split-grid, #app .fg-exercise-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #app .forge-day-card[data-expanded="true"], #app .fg-exercise:has(.fg-editor){grid-column:1/-1}
+}
+@media (min-width:960px){
+  #app #forge-goals .fg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:720px) and (max-width:940px) and (max-height:520px){
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app.wrap{padding-inline-start:max(64px,var(--atlas-safe-left,0px))!important;padding-inline-end:max(64px,var(--atlas-safe-right,0px))!important}
+}
+@media (max-width:759px){
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-current-session[data-focus],
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-current-session[data-focus] .fg-feature-body{min-height:0}
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-current-session[data-focus] .fg-feature-art{flex:none;height:clamp(128px,23svh,200px)}
+}
+@media (min-width:320px) and (max-width:759px){
+  #app .fg-starting-point .fg-feature-footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-contrast:more), (forced-colors:active){
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app #forge-goals :is(.fg-card,.fg-exercise),
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-split-grid .forge-day-card{border:2px solid var(--forge-ink)!important}
+  #app .fg-feature{--beam:#fff}
+  #app .fg-activity-days{grid-template-columns:repeat(auto-fit,minmax(min(100%,2.7em),1fr))}
+  #app :is(.fg-segments,.forge-exercise-strip) .is-logged{border-bottom:4px solid currentColor}
+}
+@media (prefers-reduced-transparency:reduce){
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature[data-focus]{background:#0c1e26!important}
+}
+
+/* ── From forge-hud.css ─────────────────────────────────────────────────── */
+/* The Forge HUD. Paired with shared/forge-hud.js; shares the Life Ledger look.
+   Visual only. Goal colours (--beam) drive each screen's accent. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme]{--hud-display:"Chakra Petch","Figtree",system-ui,sans-serif;--hud-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--hud-amber:#b86e00;--hud-edge:color-mix(in srgb,var(--neo-accent) 34%,transparent);--hud-edge-strong:color-mix(in srgb,var(--neo-accent) 70%,transparent);--hud-bracket:color-mix(in srgb,var(--neo-accent) 80%,transparent);--hud-bloom:color-mix(in srgb,var(--neo-accent) 16%,transparent);--hud-grid:color-mix(in srgb,var(--neo-accent) 6%,transparent);--hud-glass:linear-gradient(165deg,color-mix(in srgb,var(--neo-accent) 7%,transparent),transparent 42%),var(--neo-content-surface);--hud-cut:16px;--hud-chamfer:polygon(var(--hud-cut) 0,100% 0,100% calc(100% - var(--hud-cut)),calc(100% - var(--hud-cut)) 100%,0 100%,0 var(--hud-cut));--hud-cut-edge:linear-gradient(135deg,transparent calc(50% - 1px),var(--hud-edge-strong) calc(50% - 1px),var(--hud-edge-strong) calc(50% + .6px),transparent calc(50% + .6px));--hud-corners:linear-gradient(var(--hud-bracket),var(--hud-bracket)) right 7px top 7px/18px 2px no-repeat,
+    linear-gradient(var(--hud-bracket),var(--hud-bracket)) right 7px top 7px/2px 18px no-repeat,
+    linear-gradient(var(--hud-bracket),var(--hud-bracket)) left 7px bottom 7px/18px 2px no-repeat,
+    linear-gradient(var(--hud-bracket),var(--hud-bracket)) left 7px bottom 7px/2px 18px no-repeat}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="dark"]{--neo-canvas:#01060a;--neo-surface:#05121a;--neo-content-surface:#071923;--neo-inset:#030d13;--neo-ink:#e6fcff;--neo-muted:#8fb3ba;--neo-faint:#86a6ae;--neo-accent:#5ff4ff;--neo-accent-soft:#0c2f38;--neo-line:#14323d;--hud-amber:#ffb347;--hud-edge:color-mix(in srgb,var(--neo-accent) 26%,transparent);--hud-bloom:color-mix(in srgb,var(--neo-accent) 13%,transparent);--hud-glass:linear-gradient(165deg,color-mix(in srgb,var(--neo-accent) 8%,transparent),transparent 40%),
+    linear-gradient(180deg,rgba(14,42,56,.55),rgba(2,10,15,.4)),var(--neo-content-surface)}/* Field and stacking. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] body{background:radial-gradient(ellipse 70% 45% at 50% -8%,var(--hud-bloom),transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%,transparent 55%,color-mix(in srgb,var(--neo-canvas) 92%,#000) 100%),
+    linear-gradient(var(--hud-grid) 1px,transparent 1px) 0 0/32px 32px,
+    linear-gradient(90deg,var(--hud-grid) 1px,transparent 1px) 0 0/32px 32px,
+    var(--neo-canvas)!important;background-attachment:fixed!important}
+html[data-atlas-app="workout-forge"][data-atlas-theme="dark"] body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(95,244,255,.035) 0 1px,transparent 1px 3px)}
+html[data-atlas-app="workout-forge"] #app{position:relative;z-index:2}
+html[data-atlas-app="workout-forge"] #bgembers{display:none}/* Type. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(h1,h2,h3,.cinzel,.fg-detail-title,.fg-target,.fg-section-title){font-family:var(--hud-display)!important;letter-spacing:.01em!important}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .atlas-suite-header .appbar-title{font:600 1.05rem/1.2 var(--hud-display)!important;text-transform:none!important;letter-spacing:.02em!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-feature-rail,.eyebrow,.fg-kicker,.fg-badge,.fg-readout span,.fg-activity-days time,.fg-week-dayname,.fg-phase){font-family:var(--hud-mono)!important;text-transform:none;letter-spacing:.02em!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-metric,.fg-readout strong,.fg-activity-days strong,.mono,.appbar-pill .mono){font-family:var(--hud-mono)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-metric,.fg-readout strong){color:var(--beam,var(--neo-accent))!important;text-shadow:0 0 16px color-mix(in srgb,var(--beam,var(--neo-accent)) 55%,transparent)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature h1{text-shadow:0 0 22px color-mix(in srgb,var(--beam,var(--neo-accent)) 30%,transparent)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-section-title h2::before{content:"//" / "";margin-right:.4em;color:var(--beam,var(--neo-accent));font-family:var(--hud-mono);font-weight:500;font-size:.75em;opacity:.8}/* Panels: angled glass with lit cuts and reticle brackets. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.panel,.fg-card,.fg-exercise,.fg-week-guide-disclosure){clip-path:var(--hud-chamfer);border-radius:0!important;border:1px solid var(--hud-edge)!important;background:var(--hud-cut-edge) left top/var(--hud-cut) var(--hud-cut) no-repeat border-box,
+    var(--hud-cut-edge) right bottom/var(--hud-cut) var(--hud-cut) no-repeat border-box,
+    var(--hud-corners),var(--hud-glass)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--neo-accent) 18%,transparent),inset 0 0 40px -12px color-mix(in srgb,var(--neo-accent) 16%,transparent)!important}/* Goal cards carry their goal colour on the edge and in the glow. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-card{--hud-edge-strong:color-mix(in srgb,var(--beam,var(--fg-accent)) 75%,transparent);--hud-bracket:var(--beam,var(--fg-accent));border-color:color-mix(in srgb,var(--beam,var(--fg-accent)) 35%,transparent)!important;box-shadow:inset 3px 0 var(--beam,var(--fg-accent)),inset 0 0 40px -14px var(--beam,var(--fg-accent))!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-gold{--beam:#ffd08b} html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-orange{--beam:#ffab88}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-blue{--beam:#8ddafa} html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-green{--beam:#9ce5b2}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .cinzel:only-child{color:var(--beam,var(--neo-accent));text-shadow:0 0 12px currentColor}/* The opening card keeps its dark reading surface in both themes. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature{--hud-edge-strong:color-mix(in srgb,var(--beam,#5ff4ff) 75%,transparent);--hud-bracket:var(--beam,#5ff4ff);clip-path:var(--hud-chamfer);border-radius:0!important;border:1px solid color-mix(in srgb,var(--beam,#5ff4ff) 30%,transparent)!important;background:var(--hud-cut-edge) left top/var(--hud-cut) var(--hud-cut) no-repeat border-box,
+    var(--hud-cut-edge) right bottom/var(--hud-cut) var(--hud-cut) no-repeat border-box,
+    var(--hud-corners),
+    radial-gradient(ellipse 60% 70% at 78% 55%,color-mix(in srgb,var(--beam,#5ff4ff) 12%,transparent),transparent 70%),
+    linear-gradient(180deg,rgba(14,42,56,.45),rgba(2,10,15,.3)),#0c1e26!important;box-shadow:inset 0 1px 0 rgba(95,244,255,.18),inset 0 0 50px -14px color-mix(in srgb,var(--beam,#5ff4ff) 30%,transparent)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature :is(.fg-feature-rail,.fg-feature-footer){border-color:color-mix(in srgb,var(--beam,#5ff4ff) 22%,transparent)!important;background:transparent!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature-rail{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="light"] #app .fg-feature{--neo-ink:#e6fcff;--neo-muted:#9bb8bd;--neo-inset:#030d13;--neo-accent:#5ff4ff;--neo-line:#14323d;color:#e6fcff}/* Goal reactor behind the equipment hologram. */
+html[data-atlas-app="workout-forge"] #app .fg-feature-body.hud-reactor-host{position:relative}
+html[data-atlas-app="workout-forge"] #app .fg-feature-body>.hud-reactor{position:absolute;z-index:0;pointer-events:none;overflow:visible;color:var(--beam,#5ff4ff);opacity:.9}
+html[data-atlas-app="workout-forge"] #app .fg-feature-body>:not(.hud-reactor){position:relative;z-index:1}
+html[data-atlas-app="workout-forge"] #app .fg-feature-art{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--beam,#5ff4ff) 45%,transparent))}
+html[data-atlas-app="workout-forge"] #app .hud-telemetry{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#9bb8bd;white-space:nowrap;font:500 10.5px/1.2 var(--hud-mono);letter-spacing:.14em}
+html[data-atlas-app="workout-forge"] #app .hud-telemetry b{color:var(--beam,#5ff4ff);font-weight:600}/* Seven-day counter: instrument cells. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-activity-days li{border-radius:0!important;--hud-cut:7px;clip-path:var(--hud-chamfer);border:1px solid color-mix(in srgb,var(--beam,#5ff4ff) 22%,transparent)!important;background:rgba(3,13,19,.7)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-activity-days li[data-active="true"]{background:color-mix(in srgb,var(--beam,#5ff4ff) 22%,#030d13)!important;box-shadow:inset 0 0 14px -4px var(--beam,#5ff4ff)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-activity-days li[aria-current]{border-color:var(--beam,#5ff4ff)!important;box-shadow:inset 0 0 14px -6px var(--beam,#5ff4ff),0 0 12px -6px var(--beam,#5ff4ff)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-segments i,.forge-exercise-strip span){border-radius:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-segments,.forge-exercise-strip) .is-logged{box-shadow:0 0 8px var(--beam,var(--neo-accent))}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-progress,.bartrack){border-radius:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-progress>*,.bartrack .fill){box-shadow:0 0 10px var(--beam,var(--neo-accent))}/* Controls: primary actions glow in the goal colour; secondary ones are outlined. All angled. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-primary,.btn.cinzel.tap){--hud-cut:10px;clip-path:var(--hud-chamfer);border-radius:0!important;font-family:var(--hud-display)!important;text-transform:none;letter-spacing:.02em!important;font-weight:600!important;box-shadow:0 0 24px -6px var(--beam,var(--neo-accent)),inset 0 1px 0 rgba(255,255,255,.4)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-actions button:not(.fg-primary){--hud-cut:10px;clip-path:var(--hud-chamfer);border-radius:0!important;border:1px solid color-mix(in srgb,var(--beam,#5ff4ff) 30%,transparent)!important;background:rgba(95,244,255,.05)!important;font-family:var(--hud-display)!important;letter-spacing:.04em}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-days button,.fg-set,.fg-weeks button,.chip,.forge-button,.fg-backup-row button){--hud-cut:8px;clip-path:var(--hud-chamfer);border-radius:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-set,.fg-weeks button)[aria-current],html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.fg-days button,.fg-weeks button,.fg-set)[aria-pressed="true"]{box-shadow:inset 0 0 14px -4px var(--beam,var(--neo-accent)),0 0 12px -6px var(--beam,var(--neo-accent))!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(input,select,textarea){border-radius:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(input,select,textarea):focus-visible{box-shadow:0 0 0 1px var(--neo-accent),0 0 16px -4px var(--neo-accent)!important}/* Dock: angled with a beam under the active tab. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock.core-glass-nav{border:1px solid var(--hud-edge)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock .atlas-page-item{position:relative}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock .atlas-page-item span{font-family:var(--hud-display)!important;text-transform:none;letter-spacing:.02em;font-weight:600}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock .atlas-page-item[aria-current="page"]{text-shadow:0 0 12px color-mix(in srgb,var(--neo-accent) 70%,transparent)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock .atlas-page-item[aria-current="page"]::after{content:"";position:absolute;left:28%;right:28%;bottom:3px;height:2px;border-radius:2px;background:var(--neo-accent);box-shadow:0 0 10px var(--neo-accent)}
+@media(max-width:420px){html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock .atlas-page-item span{letter-spacing:.03em;font-size:10px!important}}/* Header: lit underline with a travelling highlight; scan-in between screens. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app>.appbar{border-bottom:1px solid var(--hud-edge)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app>.appbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--neo-accent) 50%,transparent) -40% 0/40% 100% no-repeat}
+@media(prefers-reduced-motion:no-preference){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app>.appbar::after{animation:hud-travel 6s ease-in-out infinite}
+  html[data-atlas-app="workout-forge"] #app.hud-scan-in>:not(.appbar){animation:hud-view-in .55s cubic-bezier(.2,.8,.2,1)}
+  html[data-atlas-app="workout-forge"] #app.hud-scan-in :is(h1,.fg-detail-title){animation:hud-glitch .5s steps(2) 1}
+}
+@keyframes hud-travel {to{background-position:140% 0;}}
+@keyframes hud-view-in {0%{clip-path:inset(0 0 100% 0);filter:brightness(1.8);}70%{clip-path:inset(0 0 0 0);filter:brightness(1.15);}100%{clip-path:inset(0 0 0 0);filter:none;}}
+@keyframes hud-glitch {0%{text-shadow:-3px 0 #ff2bd6,3px 0 #2bf4ff;transform:translateX(2px);}40%{text-shadow:2px 0 #ff2bd6,-2px 0 #2bf4ff;transform:translateX(-1px);}100%{transform:none;}}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app h1{overflow-wrap:anywhere}/* Shared HUD components: the common rules now live in shared/hud-core.css; these are this app's variants.
+   Previously: Shared HUD components (same as Life Ledger). *//* Logging shockwave. */
+.hud-burst{position:fixed;z-index:80;width:0;height:0;pointer-events:none;--burst:var(--neo-accent);color:var(--burst)}/* Boot sequence. */
+.hud-boot{position:fixed;inset:0;z-index:120;display:grid;place-items:center;align-content:center;gap:18px;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--neo-accent) 10%,transparent),transparent 60%),color-mix(in srgb,var(--neo-canvas) 94%,transparent);color:var(--neo-accent);transition:opacity .45s ease,filter .45s ease}
+.hud-boot-copy b{font:600 18px/1 var(--hud-display,sans-serif);letter-spacing:.42em;color:var(--neo-ink);text-shadow:0 0 18px var(--neo-accent)}/* Screen frame and edge telemetry on wide screens. */
+@media(min-width:1100px){
+  .hud-frame{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;color:var(--neo-accent)}
+  .hud-frame-corner{position:absolute;width:44px;height:44px;border:0 solid currentColor;opacity:.6;filter:drop-shadow(0 0 4px currentColor)}
+  .hud-frame-corner.tl{left:14px;top:14px;border-left-width:2px;border-top-width:2px}
+  .hud-frame-corner.tr{right:14px;top:14px;border-right-width:2px;border-top-width:2px}
+  .hud-frame-corner.bl{left:14px;bottom:14px;border-left-width:2px;border-bottom-width:2px}
+  .hud-frame-corner.br{right:14px;bottom:14px;border-right-width:2px;border-bottom-width:2px}
+  .hud-frame-rail{position:absolute;top:22%;bottom:22%;width:10px;opacity:.35;background:repeating-linear-gradient(180deg,currentColor 0 1px,transparent 1px 12px),linear-gradient(currentColor,currentColor) 0 0/1px 100% no-repeat}
+  .hud-frame-rail.l{left:22px}
+  .hud-frame-rail.r{right:22px;transform:scaleX(-1)}
+  .hud-frame-tele{display:none;position:absolute;bottom:26px;gap:3px;font:500 10px/1.3 var(--hud-mono,monospace);letter-spacing:.18em;color:var(--neo-muted)}
+  .hud-frame-tele b{display:flex;align-items:center;gap:7px;color:var(--neo-accent);font-weight:600;letter-spacing:.24em}
+  .hud-frame-tele.l{left:70px}
+  .hud-frame-tele.r{right:70px;text-align:right;justify-items:end}
+}
+
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  .hud-field,.hud-frame,.hud-burst{display:none!important}
+  html[data-atlas-app="workout-forge"] body::before{display:none}
+}
+@media(forced-colors:active){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app :is(.panel,.fg-card,.fg-exercise,.fg-feature,.fg-primary,.fg-actions button,.fg-activity-days li){clip-path:none}
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature h1{font-family:var(--hud-display)!important;letter-spacing:0!important;font-weight:700!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .eyebrow{letter-spacing:.08em!important}
+@media(prefers-contrast:more){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .atlas-page-dock.core-glass-nav{border-width:2px!important}
+}/* Rings and glows never add scrollable overflow. */
+html[data-atlas-app="workout-forge"] #app .fg-feature{overflow:clip}/* Season panel: its label shares a row with the counter, so it keeps Forge's own face
+   to stay inside the card at large text sizes. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-season .eyebrow{font-family:inherit!important;text-transform:none!important;letter-spacing:.02em!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-season :is(div,span){min-width:0}
+
+/* ── From forge-enhancements.css ────────────────────────────────────────── */
+html[data-atlas-app="workout-forge"] [hidden]{display:none!important}
+html[data-atlas-app="workout-forge"] .forge-button{font:inherit;font-size:14px;min-height:44px;min-width:44px;padding:10px 14px;border-radius:24px;border:1px solid var(--neo-line);color:var(--neo-ink);background:var(--neo-surface);cursor:pointer}
+html[data-atlas-app="workout-forge"] .forge-button:disabled{opacity:.55;cursor:default}
+html[data-atlas-app="workout-forge"] :is(.forge-rest,.forge-save-notice){position:fixed;z-index:80;left:max(12px,var(--atlas-safe-left,0px));right:max(12px,var(--atlas-safe-right,0px));bottom:calc(12px + var(--atlas-safe-bottom,0px) + var(--atlas-bottom-offset,0px));max-width:600px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--neo-blue);border-radius:24px;background:var(--neo-surface);color:var(--neo-ink);box-shadow:var(--neo-raised)}
+html[data-atlas-app="workout-forge"] .forge-rest-label{font-size:14px;flex:1 1 120px}
+html[data-atlas-app="workout-forge"] .forge-rest strong{font-size:22px;flex:1 1 80px;text-align:right;font-variant-numeric:tabular-nums}
+html[data-atlas-app="workout-forge"] .forge-rest button{flex:1 0 auto}
+html[data-atlas-app="workout-forge"] .forge-save-notice{z-index:110;bottom:calc(16px + var(--forge-rest-height,0px) + var(--atlas-safe-bottom,0px) + var(--atlas-bottom-offset,0px));max-height:40dvh;overflow:auto}
+html[data-atlas-app="workout-forge"] .forge-save-notice p{flex-basis:100%;font-size:14px;line-height:1.5}
+html[data-atlas-app="workout-forge"] .forge-live-panel{padding-bottom:calc(40px + var(--forge-rest-height,0px) + var(--atlas-safe-bottom,0px))!important;scroll-padding-bottom:calc(20px + var(--forge-rest-height,0px));min-height:0}
+html[data-atlas-app="workout-forge"] .forge-live-header{flex-wrap:wrap}
+html[data-atlas-app="workout-forge"] .forge-live-header>div{flex:1 1 120px!important}
+html[data-atlas-app="workout-forge"] .forge-live-header>button{font-size:14px!important;min-height:44px}
+html[data-atlas-app="workout-forge"] .forge-live-actions{flex-wrap:wrap}
+html[data-atlas-app="workout-forge"] .forge-live-actions>*{flex:1 1 100px!important;min-height:48px}
+html[data-atlas-app="workout-forge"] .forge-picker{display:grid;gap:7px;font-size:14px;margin:0 0 16px;color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] .forge-picker select{font:inherit;font-size:16px;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--neo-line);border-radius:24px;color:var(--neo-ink);background:var(--neo-inset)}
+html[data-atlas-app="workout-forge"] .forge-paused{font-size:16px;line-height:1.5;margin:0 0 16px;color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] .forge-cardio{margin-top:12px;font-size:14px;color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] .forge-cardio label{display:grid;gap:6px}
+html[data-atlas-app="workout-forge"] .forge-cardio input{min-height:44px;width:100%;border:1px solid var(--neo-line);border-radius:24px;padding:10px;background:var(--neo-inset);color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] :is(.forge-cardio-steps,.forge-cardio-modes){display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+html[data-atlas-app="workout-forge"] .forge-cardio [aria-pressed="true"]{box-shadow:var(--neo-pressed);border-color:var(--neo-blue)}
+html[data-atlas-app="workout-forge"] .forge-confirm{margin:auto;max-width:520px;width:calc(100% - 28px);max-height:calc(var(--atlas-visible-height,100dvh) - 40px);overflow:auto;padding:24px;background:var(--neo-surface);color:var(--neo-ink);border:1px solid var(--neo-line);border-radius:24px}
+html[data-atlas-app="workout-forge"] .forge-confirm p{font-size:16px;line-height:1.6;margin:16px 0}
+html[data-atlas-app="workout-forge"] .forge-confirm button{margin:4px}
+html[data-atlas-app="workout-forge"] :is(input,textarea,select){font-size:16px!important}
+html[data-atlas-app="workout-forge"] :is(button,input,textarea,select):focus-visible{outline:3px solid var(--neo-blue);outline-offset:3px}
+html[data-atlas-app="workout-forge"] #app{padding-bottom:calc(32px + var(--forge-rest-height,0px))}
+html[data-atlas-app="workout-forge"] [data-act="liveresume"]{bottom:calc(18px + var(--forge-rest-height,0px) + var(--atlas-safe-bottom,0px) + var(--atlas-bottom-offset,0px))!important}
+html[data-atlas-app="workout-forge"] #undoToast{bottom:calc(24px + var(--forge-rest-height,0px) + var(--atlas-safe-bottom,0px) + var(--atlas-bottom-offset,0px))!important}
+@media(max-width:560px){html[data-atlas-app="workout-forge"] .forge-rest button{flex-basis:calc(50% - 8px)}html[data-atlas-app="workout-forge"] .forge-rest-label,html[data-atlas-app="workout-forge"] .forge-rest strong{flex-basis:40%}html[data-atlas-app="workout-forge"] .forge-live :is(.setw,.setr){width:64px;min-width:54px}html[data-atlas-app="workout-forge"] .forge-live-header #forge-pause{flex-basis:100%}}
+/* Keep form rows at their natural height inside the scrollable session panel. */
+html[data-atlas-app="workout-forge"] .forge-live-panel{box-sizing:border-box;overscroll-behavior:contain}
+html[data-atlas-app="workout-forge"] .forge-live-panel>*{flex-shrink:0;min-width:0;max-width:100%}
+html[data-atlas-app="workout-forge"] :is(.forge-rest,.forge-save-notice,.forge-confirm){box-sizing:border-box;overflow-wrap:anywhere}
+html[data-atlas-app="workout-forge"] .forge-rest{max-height:calc(var(--atlas-visible-height,100dvh) * .4);overflow:auto;overscroll-behavior:contain}
+html[data-atlas-app="workout-forge"] .forge-save-notice{max-height:calc(var(--atlas-visible-height,100dvh) * .4)}
+html[data-atlas-app="workout-forge"] .forge-live-actions>*{height:auto!important;white-space:normal}
+html[data-atlas-app="workout-forge"] .forge-picker{min-width:0}
+html[data-atlas-app="workout-forge"] [data-act="liveresume"]{left:max(14px,var(--atlas-safe-left,0px))!important;max-width:calc(100vw - 28px - var(--atlas-safe-left,0px) - var(--atlas-safe-right,0px));white-space:normal}
+html[data-atlas-app="workout-forge"] #undoToast{box-sizing:border-box;max-width:calc(100vw - 28px - var(--atlas-safe-left,0px) - var(--atlas-safe-right,0px));flex-wrap:wrap}
+
+/* Extend the existing session cards with saved-state and review feedback. */
+html[data-atlas-app="workout-forge"] .forge-draft-status{flex:1 1 190px;margin:0;font-size:13px;line-height:1.5;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .forge-info{min-width:0;font-size:14px;line-height:1.5;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .forge-info summary{position:relative;display:grid;place-items:center;list-style:none;width:44px;min-height:44px;border-radius:50%;font:600 16px Georgia,serif;cursor:pointer}
+html[data-atlas-app="workout-forge"] .forge-info summary::-webkit-details-marker{display:none}
+html[data-atlas-app="workout-forge"] .forge-info summary::after{content:"";position:absolute;width:20px;height:20px;border:1px solid currentColor;border-radius:50%}
+html[data-atlas-app="workout-forge"] .forge-info p{margin:0 0 12px;max-width:60ch;overflow-wrap:anywhere}
+html[data-atlas-app="workout-forge"] .forge-info[open]{flex-basis:100%}
+html[data-atlas-app="workout-forge"] .forge-summary{padding:16px;margin-bottom:14px;border-color:var(--neo-accent)}
+html[data-atlas-app="workout-forge"] .forge-summary h2{font-family:inherit;font-size:20px;margin:0 0 8px;color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] .forge-summary p{font-size:14px;line-height:1.6;margin:8px 0;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] .forge-summary-counts{font-variant-numeric:tabular-nums}
+html[data-atlas-app="workout-forge"] .forge-summary-actions{display:flex;flex-wrap:wrap;gap:8px}
+html[data-atlas-app="workout-forge"] .forge-summary-actions>*{box-sizing:border-box;white-space:normal;text-decoration:none;text-align:center}
+html[data-atlas-app="workout-forge"] .forge-record-dialog{max-width:none;max-height:none;width:100%;height:100%;box-sizing:border-box;margin:0;border:0;overflow:auto;overscroll-behavior:contain;color:inherit}
+html[data-atlas-app="workout-forge"] .forge-record-dialog:not([open]){display:none!important}
+html[data-atlas-app="workout-forge"] .forge-record-dialog>.forge-info{max-width:340px}
+html[data-atlas-app="workout-forge"] .forge-record-dialog::backdrop{background:var(--neo-surface)}
+html[data-atlas-app="workout-forge"] .forge-history-strip>div{flex-wrap:wrap}
+html[data-atlas-app="workout-forge"] .forge-history-strip>div>span:nth-child(2){white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+html[data-atlas-app="workout-forge"] .forge-info summary:focus-visible{outline:2px solid var(--neo-blue);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html[data-atlas-app="workout-forge"] .forge-record-dialog *{animation:none!important;transition:none!important}}
+html[data-atlas-app="workout-forge"] .forge-record-dialog>.panel{box-sizing:border-box;max-height:calc(var(--atlas-visible-height,100dvh) - var(--atlas-safe-top,0px) - var(--atlas-safe-bottom,0px) - 40px);overflow:auto!important;overscroll-behavior:contain}
+
+/* Sports-menu styling, scoped to Forge's existing surfaces and controls. */
+html.atlas-neumo[data-atlas-app="workout-forge"]{--forge-display:var(--neo-font),"Arial Narrow",Impact,sans-serif;--forge-top:var(--neo-surface);--forge-bottom:var(--neo-inset);--forge-gold:#bd8613}
+html.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="dark"]{--forge-top:var(--neo-surface);--forge-bottom:var(--neo-inset);--forge-gold:#ffcf58}
+html.atlas-neumo[data-atlas-app="workout-forge"] body{background:var(--neo-surface)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] :is(.panel,.forge-live-panel,.forge-rest,.forge-confirm,.forge-save-notice){background:var(--neo-content-surface)!important;border:1px solid var(--neo-line)!important;border-radius:24px!important;box-shadow:none!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app>.appbar{background:var(--neo-surface)!important;border-bottom:2px solid var(--neo-line)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .appbar-title{font:800 2rem/1 var(--forge-display)!important;text-transform:none;letter-spacing:.035em;color:var(--neo-ink)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .appbar-sub{color:var(--neo-ink)!important;font-size:.75rem}
+html.atlas-neumo[data-atlas-app="workout-forge"] .appbar :is(button,a){background:var(--neo-surface)!important;color:var(--neo-ink)!important;border-color:var(--neo-line)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] :is(.cinzel,.eyebrow,.forge-summary h2,.forge-confirm h2){font-family:var(--forge-display)!important;font-weight:700;letter-spacing:.04em}
+html.atlas-neumo[data-atlas-app="workout-forge"] .eyebrow{font-size:.875rem!important;line-height:1.3}
+html.atlas-neumo[data-atlas-app="workout-forge"] :is(button,.homebtn){border-radius:24px!important;border-color:var(--neo-line)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] [data-act="section"]{border-left:0!important;border-radius:0!important;box-shadow:none!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] [data-act="day"]{border-left:3px solid var(--forge-gold)!important;box-shadow:none}
+html.atlas-neumo[data-atlas-app="workout-forge"] :is([data-act="live"],[data-act="livefinish"]){background:var(--neo-surface)!important;color:var(--neo-ink)!important;border-color:var(--neo-line)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #forge-cancel{color:var(--neo-rose)!important;border-color:var(--neo-rose)!important;background:transparent!important;box-shadow:none}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-live-header{border-bottom:1px solid var(--neo-line);padding-bottom:12px;gap:8px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #liveClock{font:800 2.25rem/1 var(--forge-display)!important;font-variant-numeric:tabular-nums}
+html.atlas-neumo[data-atlas-app="workout-forge"] .bartrack{height:12px!important;min-height:12px;border-radius:24px!important;background:var(--neo-inset)!important;box-shadow:inset 0 0 0 1px var(--neo-line);position:relative}
+html.atlas-neumo[data-atlas-app="workout-forge"] .bartrack>.fill{height:100%!important;border-radius:inherit!important;background:var(--neo-accent)!important;box-shadow:none}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-season .mono{font-family:var(--forge-display)!important;font-size:1.625rem!important;font-weight:800;font-variant-numeric:tabular-nums}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-season>div:first-child{flex-wrap:wrap}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-season>div:first-child>div{min-width:95px;border-radius:24px!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-rest{border-top:2px solid var(--neo-blue)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-rest strong{font-family:var(--forge-display);font-size:2rem;color:var(--neo-blue)}
+
+@media(max-width:560px){html.atlas-neumo[data-atlas-app="workout-forge"] .forge-live-header #forge-cancel{flex-basis:100%}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.atlas-neumo[data-atlas-app="workout-forge"] :is(.panel,.forge-live-panel,.forge-rest,.forge-confirm,.forge-save-notice){background:var(--neo-surface)!important;backdrop-filter:none}}
+@media(prefers-contrast:more){html.atlas-neumo[data-atlas-app="workout-forge"] :is(.panel,.forge-rest,.forge-confirm){border-color:var(--neo-ink)!important}}
+@media(forced-colors:active){html.atlas-neumo[data-atlas-app="workout-forge"] .bartrack>.fill{background:Highlight!important;forced-color-adjust:none}}
+
+/* Focused daily workflow additions. */
+.forge-last-time{padding:14px;margin:12px 0;border:1px solid var(--neo-line,var(--neo-line));border-left:3px solid var(--neo-line);border-radius:24px}.forge-last-time p{white-space:pre-wrap;margin:8px 0}
+
+html[data-atlas-app="workout-forge"] .forge-wake-status{flex:1 1 100%!important;min-height:44px;font-size:.78rem!important;text-align:left;white-space:normal;color:var(--neo-muted)!important}
+html[data-atlas-app="workout-forge"] .forge-wake-status:disabled{opacity:1;cursor:default}
+
+/* Approved suite material; native layout and controls remain intact. */
+html.atlas-neumo[data-atlas-app] :is(h1,h2,h3,.appbar-title,.statbig,.hg-title,.brand-title){font-family:var(--neo-font)!important;letter-spacing:-.025em;text-transform:none!important}
+
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-summary{border-top:3px solid var(--neo-accent)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-saved-gain{padding:1rem;margin-block:1rem;border:1px solid var(--neo-accent);border-radius:18px;background:color-mix(in srgb,var(--neo-accent) 9%,var(--neo-surface))}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-saved-gain p{margin:.4rem 0 0;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-set-prior{color:var(--neo-muted)!important;min-width:65px}
+@media(max-width:380px){html.atlas-neumo[data-atlas-app="workout-forge"] .forge-set-row{flex-wrap:wrap}html.atlas-neumo[data-atlas-app="workout-forge"] .forge-set-prior{flex-basis:100%!important;padding-left:29px}}
+
+/* The current step owns emphasis; finishing becomes primary after the last step. */
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-primary{background:var(--neo-accent)!important;color:var(--neo-canvas)!important;border:1px solid var(--neo-accent)!important;font-weight:700!important;box-shadow:none!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-secondary{background:var(--neo-surface)!important;color:var(--neo-ink)!important;border:1px solid var(--neo-line)!important;box-shadow:none!important}
+html[data-atlas-app="workout-forge"] .forge-editor-actions{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:flex-end}
+html[data-atlas-app="workout-forge"] .forge-editor-actions button{flex:1 1 9rem;margin:0;white-space:normal}
+html[data-atlas-app="workout-forge"] .forge-entry-error{flex-basis:100%;padding:.75rem;border-left:3px solid var(--neo-rose);color:var(--neo-ink);font-size:1rem;line-height:1.5}
+html[data-atlas-app="workout-forge"] [aria-invalid="true"]{outline:2px solid var(--neo-rose);outline-offset:2px}
+
+/* Regular workouts and saved sessions retain distinct record surfaces. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card{padding:20px!important;border:1px solid var(--neo-line)!important;border-radius:24px;background:var(--neo-content-surface)!important;box-shadow:none!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-day-card>div:first-child>div:first-child{background:var(--neo-inset)!important;border-color:var(--neo-line)!important;border-radius:16px!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-day-card>div:first-child>div:nth-child(2)>div:first-child{flex-wrap:wrap;gap:6px 12px!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .forge-day-card>div:first-child .cinzel{font:650 1.3125rem/1.3 var(--neo-font)!important;letter-spacing:-.02em}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-day-card>div:first-child>div:nth-child(2)>div:nth-child(2){white-space:normal!important;overflow:visible!important;font-size:.875rem!important;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-day-card>div:nth-child(2){font-size:.9375rem!important;line-height:1.5!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row{padding:16px!important;margin:14px 0;border:1px solid var(--neo-line)!important;border-radius:20px;background:var(--neo-surface)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-log-record{padding:16px!important;margin:12px 0;border:1px solid var(--neo-line)!important;border-radius:20px;background:var(--neo-surface)!important;gap:12px!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-log-record>div>div:first-child{font-weight:650!important}
+
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] :is([data-act="live"],[data-act="log"]){background:var(--neo-accent)!important;color:var(--neo-canvas)!important;border-color:var(--neo-accent)!important;box-shadow:none!important;white-space:normal}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] :is(input,textarea,select){font-size:1rem!important;border-radius:14px!important;min-width:0;box-sizing:border-box}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-live-panel :is(.setw,.setr){min-height:44px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] .appbar-pill{display:none!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-record{padding:0!important;overflow:hidden;background:var(--neo-content-surface)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-face{padding:24px;background:#30344d!important;color:#f6f0e5}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"][data-atlas-theme="dark"] #app .forge-live-face{background:#343951!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-face :is(div,span){color:#d8d9e6!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-face .cinzel{font:700 1.5rem/1.2 var(--neo-font)!important;color:#f6f0e5!important;letter-spacing:-.03em}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-live-face>div:nth-child(2){flex-wrap:wrap;gap:12px!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-live-entry{padding:20px}
+@media(forced-colors:active){html.atlas-neumo[data-atlas-app="workout-forge"] .forge-live-face{background:Canvas!important}html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-face :is(div,span){color:CanvasText!important}}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-live-face .chip{background:transparent!important;border-color:#ffffff55!important;color:#d8d9e6!important;box-shadow:none!important}
+
+/* Regular exercises and saved sessions use the same hierarchy as goal records. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row{gap:12px!important;padding:20px!important;margin-block:16px}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row .cinzel{font-size:1.25rem!important;line-height:1.35;letter-spacing:-.02em}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-set-row{gap:10px!important;padding-block:10px!important;border-bottom:1px solid var(--neo-line)}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-set-prior{font-size:.8125rem!important;line-height:1.5}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-last-time{padding:20px;background:var(--neo-surface);border:1px solid var(--neo-line);margin-block:20px}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-last-time p{font-size:.9375rem;line-height:1.6;margin:12px 0 0}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-log-record{padding:20px!important;border-radius:24px!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-log-record>div>div:first-child{font-size:1.3125rem!important;line-height:1.35;letter-spacing:-.02em}
+html.atlas-neumo[data-atlas-app="workout-forge"] .forge-log-record>div>div:nth-child(2){font-size:.875rem!important;line-height:1.6;margin-top:10px}
+
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app [data-act="section"]{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:20px!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app [data-act="section"] .eyebrow{font-size:1.3125rem!important;line-height:1.3;letter-spacing:-.025em;color:var(--neo-ink)!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app [data-act="section"]>div>div:nth-child(2){font-size:.875rem!important;line-height:1.5;white-space:normal!important;margin-top:8px!important}
+
+/* ── From forge-focus.css ───────────────────────────────────────────────── */
+/* The Forge, focus mode (shared/forge-focus.js). One exercise, one set, one primary action. */
+html.forge-focus-on{overflow:hidden!important}
+html.forge-focus-on #forge-rest{display:none!important}
+html.forge-focus-on body{overscroll-behavior:none!important}
+#app#app .forge-focus.overlay{position:fixed!important;inset:0!important;z-index:60!important;display:block!important;padding:0!important;overflow:hidden!important;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),#05070d!important;color:#eef1f8!important;font-family:var(--hud-display,Figtree,system-ui,sans-serif)!important}
+#app#app .forge-focus .ff-shell{box-sizing:border-box!important;max-width:560px!important;height:100%!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left))!important}
+#app#app .forge-focus .mono{font-family:var(--hud-mono,ui-monospace,SFMono-Regular,Menlo,monospace)!important;font-variant-numeric:tabular-nums!important}
+/* Top bar */
+#app#app .forge-focus .ff-top{display:flex!important;align-items:center!important;gap:12px!important}
+#app#app .forge-focus .ff-clockwrap{flex:1!important;display:flex!important;align-items:baseline!important;gap:10px!important;min-width:0!important}
+#app#app .forge-focus .ff-tag{font-size:.8rem!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--acc)!important;white-space:nowrap!important}
+#app#app .forge-focus .ff-clock{font-size:1.35rem!important;font-weight:700!important;color:#fff!important}
+#app#app .forge-focus .ff-count{font-size:.8rem!important;color:#8b93ad!important}
+#app#app .forge-focus .ff-iconbtn{flex:none!important;width:44px!important;height:44px!important;display:grid!important;place-items:center!important;font-size:1.4rem!important;line-height:1!important;color:#dfe4f2!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;cursor:pointer!important}
+#app#app .forge-focus .ff-iconbtn:disabled{opacity:.3!important;cursor:default!important}
+#app#app .forge-focus .ff-track{display:flex!important;gap:4px!important;margin:12px 0 4px!important}
+#app#app .forge-focus .ff-track button{flex:1!important;min-width:0!important;height:24px!important;padding:0!important;background:none!important;border:0!important;cursor:pointer!important;position:relative!important}
+#app#app .forge-focus .ff-track button i{display:block!important;position:absolute!important;left:0!important;right:0!important;top:10px!important;height:4px!important;border-radius:2px!important;background:rgba(255,255,255,.14)!important;transition:background .2s!important}
+#app#app .forge-focus .ff-track button.is-done i{background:color-mix(in srgb,var(--acc) 70%,transparent)!important}
+#app#app .forge-focus .ff-track button.is-now i{top:8px!important;height:8px!important;background:var(--acc)!important;box-shadow:0 0 10px var(--acc)!important}
+/* Stage */
+#app#app .forge-focus .ff-stage{flex:1!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;display:flex!important;flex-direction:column!important;padding:14px 2px 8px!important;scrollbar-width:none!important}
+#app#app .forge-focus .ff-stage::-webkit-scrollbar{display:none!important}
+#app#app .forge-focus .ff-eyebrow{margin:0!important;font-size:.78rem!important;font-weight:600!important;color:var(--acc)!important;letter-spacing:.03em!important}
+#app#app .forge-focus .ff-name{margin:6px 0 0!important;font-size:clamp(1.55rem,6.4vw,2.1rem)!important;line-height:1.12!important;font-weight:700!important;letter-spacing:-.01em!important;color:#fff!important}
+#app#app .forge-focus .ff-rx{margin:8px 0 0!important;font-size:.86rem!important;color:#c3c9db!important}
+#app#app .forge-focus .ff-context{display:flex!important;gap:10px!important;margin:16px 0 0!important}
+#app#app .forge-focus .ff-context span{flex:1!important;min-width:0!important;padding:10px 12px!important;border-radius:14px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important}
+#app#app .forge-focus .ff-context small{display:block!important;font-size:.7rem!important;color:#8b93ad!important;margin-bottom:3px!important}
+#app#app .forge-focus .ff-context b{display:block!important;font-size:.9rem!important;font-weight:600!important;color:#fff!important;text-overflow:ellipsis!important}
+#app#app .forge-focus .ff-context .is-warn{border-color:rgba(236,91,84,.5)!important}
+#app#app .forge-focus .ff-context .is-warn b{color:#ff8a83!important;white-space:normal!important}
+/* Sets */
+#app#app .forge-focus .ff-sets{list-style:none!important;display:flex!important;gap:8px!important;margin:18px 0 0!important;padding:0!important}
+#app#app .forge-focus .ff-sets li{flex:1!important;min-width:0!important}
+#app#app .forge-focus .ff-sets button{width:100%!important;min-height:44px!important;padding:0 4px!important;border-radius:12px!important;cursor:pointer!important;font:600 .84rem/1 var(--hud-mono,ui-monospace,monospace)!important;color:#6f7792!important;background:transparent!important;border:1px dashed rgba(255,255,255,.16)!important}
+#app#app .forge-focus .ff-sets button.is-logged{color:#06120f!important;background:color-mix(in srgb,var(--acc) 86%,#fff)!important;border:1px solid transparent!important}
+#app#app .forge-focus .ff-sets button.is-now{color:#fff!important;border:2px solid var(--acc)!important;box-shadow:0 0 14px -4px var(--acc)!important}
+#app#app .forge-focus .ff-sets button.is-logged.is-now{box-shadow:0 0 0 2px #05070d,0 0 0 4px var(--acc)!important}
+#app#app .forge-focus .ff-sets button:disabled{cursor:default!important}
+/* Steppers */
+#app#app .forge-focus .ff-editor{display:grid!important;margin:14px 0 0!important}
+#app#app .forge-focus .ff-stepper{border-radius:18px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.1)!important}
+#app#app .forge-focus .ff-step-label{display:block!important;font-size:.78rem!important;font-weight:600!important;color:#c3c9db!important;margin-bottom:8px!important}
+#app#app .forge-focus .ff-step-label small{font-weight:500!important;color:#7c84a0!important}
+#app#app .forge-focus .ff-step-row{display:flex!important;align-items:center!important;gap:6px!important}
+#app#app .forge-focus .ff-step-row>button{flex:none!important;font-size:1.5rem!important;line-height:1!important;color:#fff!important;cursor:pointer!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px!important}
+#app#app .forge-focus .ff-step-row>button:active{background:color-mix(in srgb,var(--acc) 30%,transparent)!important}
+#app#app .forge-focus .ff-step-value{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;cursor:text!important}
+#app#app .forge-focus .ff-step-value input{width:100%!important;min-width:0!important;padding:0!important;text-align:center!important;font-weight:700!important;color:#fff!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:none!important}
+#app#app .forge-focus .ff-step-value input[aria-invalid="true"]{color:#ff8a83!important}
+#app#app .forge-focus .ff-step-value span{font-size:.7rem!important;color:#8b93ad!important;margin-top:2px!important}
+#app#app .forge-focus .ff-step-value:focus-within{box-shadow:0 2px 0 var(--acc)!important}
+#app#app .forge-focus .ff-error{margin:10px 0 0!important;font-size:.85rem!important;color:#ff8a83!important}
+/* Primary action */
+#app#app .forge-focus .ff-primary{width:100%!important;min-height:58px!important;margin-top:14px!important;border-radius:18px!important;cursor:pointer!important;font:700 1.05rem/1 var(--hud-display,Figtree,system-ui,sans-serif)!important;letter-spacing:.01em!important;color:#05070d!important;background:var(--acc)!important;border:0!important;box-shadow:0 10px 30px -12px var(--acc)!important}
+#app#app .forge-focus .ff-primary:active{transform:scale(.985)!important}
+#app#app .forge-focus .ff-primary.ff-ghost{color:#fff!important;background:rgba(255,255,255,.06)!important;border:1px solid color-mix(in srgb,var(--acc) 60%,transparent)!important;box-shadow:none!important}
+#app#app .forge-focus .ff-finish{background:#2fd180!important;box-shadow:0 10px 30px -12px #2fd180!important}
+#app#app .forge-focus .ff-link{align-self:center!important;min-height:44px!important;margin-top:4px!important;font-size:.85rem!important;color:#8b93ad!important;background:none!important;border:0!important;cursor:pointer!important;text-decoration:underline!important;text-underline-offset:3px!important}
+#app#app .forge-focus :is(button,input,textarea,summary):focus-visible{outline:3px solid var(--acc)!important;outline-offset:2px!important}
+/* How it felt */
+#app#app .forge-focus .ff-feel{margin-top:18px!important}
+#app#app .forge-focus .ff-feel p{margin:0 0 8px!important;font-size:.9rem!important;font-weight:600!important;color:#c3c9db!important}
+#app#app .forge-focus .ff-feel>div{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+#app#app .forge-focus .ff-feel button{min-height:58px!important;padding:6px 4px!important;border-radius:14px!important;cursor:pointer!important;color:#dfe4f2!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.12)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
+#app#app .forge-focus .ff-feel button b{font-size:.9rem!important}
+#app#app .forge-focus .ff-feel button small{font-size:.64rem!important;color:#8b93ad!important;line-height:1.2!important;text-align:center!important}
+#app#app .forge-focus .ff-feel button[aria-pressed="true"]{color:#05070d!important;background:var(--acc)!important;border-color:transparent!important}
+#app#app .forge-focus .ff-feel button[aria-pressed="true"] small{color:#05070d!important;opacity:.75!important}
+#app#app .forge-focus .ff-feel button[data-v="pain"][aria-pressed="true"]{background:#ec5b54!important}
+/* Keep the countdown and its three controls on one phone-width row. */
+#app#app .forge-focus .ff-rest{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:4px 10px!important;margin-top:8px!important;padding:4px 6px 4px 10px!important;border-radius:14px!important;background:color-mix(in srgb,var(--acc) 8%,#0b0f19)!important;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)!important}
+#app#app .forge-focus .ff-rest[hidden]{display:none!important}
+#app#app .forge-focus .ff-countdown{display:flex!important;align-items:center!important;gap:8px!important}
+#app#app .forge-focus .ff-ring{flex:none!important;width:22px!important;height:22px!important;transform:rotate(-90deg)!important}
+#app#app .forge-focus .ff-ring circle{fill:none!important;stroke-width:10!important}
+#app#app .forge-focus .ff-ring-bg{stroke:rgba(255,255,255,.16)!important}
+#app#app .forge-focus .ff-ring-fg{stroke:var(--acc)!important;stroke-linecap:round!important;stroke-dasharray:326.73!important}
+#app#app .forge-focus .ff-ring-text{display:grid!important;line-height:1.15!important}
+#app#app .forge-focus .ff-ring-text small{font-size:.75rem!important;color:#a8b1c7!important}
+#app#app .forge-focus .ff-ring-text b{font-size:1.35rem!important;font-weight:700!important;color:#fff!important}
+#app#app .forge-focus .ff-rest-actions{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+#app#app .forge-focus .ff-rest-actions button{width:auto!important;min-width:44px!important;min-height:44px!important;padding:0 .5rem!important;border-radius:10px!important;line-height:1.2!important;font-weight:600!important;color:#dfe4f2!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;cursor:pointer!important}
+#app#app .forge-focus .ff-rest-actions button:last-child{color:var(--acc)!important;border-color:color-mix(in srgb,var(--acc) 45%,transparent)!important}
+/* Cardio and simple items reuse Forge's own controls */
+#app#app .forge-focus .ff-cardio{margin-top:16px!important}
+/* Note */
+#app#app .forge-focus .ff-note{margin-top:14px!important}
+#app#app .forge-focus .ff-note summary{min-height:44px!important;display:flex!important;align-items:center!important;font-size:.85rem!important;color:#8b93ad!important;cursor:pointer!important;list-style:none!important}
+#app#app .forge-focus .ff-note summary::before{content:"+"!important;display:inline-grid!important;place-items:center!important;width:20px!important;height:20px!important;margin-right:8px!important;border-radius:50%!important;border:1px solid currentColor!important;font-size:.8rem!important}
+#app#app .forge-focus .ff-note[open] summary::before{content:"−"!important}
+#app#app .forge-focus .ff-note summary::-webkit-details-marker{display:none!important}
+#app#app .forge-focus .ff-note textarea{width:100%!important;box-sizing:border-box!important;min-height:64px!important;padding:10px 12px!important;font:inherit!important;font-size:.95rem!important;color:#fff!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px!important;resize:vertical!important}
+/* Next exercise and navigation */
+#app#app .forge-focus .ff-exercise-nav{display:flex!important;align-items:center!important;gap:6px!important;margin:6px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#app#app .forge-focus .ff-upnext{flex:1!important;min-width:0!important;margin:0!important;font-size:.8rem!important;line-height:1.3!important;color:#a8b1c7!important;overflow-wrap:anywhere!important}
+#app#app .forge-focus .ff-upnext b{display:block!important;color:#dfe4f2!important;font-size:.9rem!important;font-weight:600!important}
+/* Paused */
+#app#app .forge-focus .ff-paused{margin-top:22px!important;padding:18px!important;border-radius:20px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.12)!important}
+#app#app .forge-focus .ff-paused p{margin:0!important;color:#c3c9db!important}
+#app#app .forge-focus .is-paused .ff-clock{color:#8b93ad!important}
+/* Options */
+#app#app .forge-focus .ff-menu{position:absolute!important;inset:0!important;z-index:2!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:rgba(3,5,10,.6)!important}
+#app#app .forge-focus .ff-menu[hidden]{display:none!important}
+#app#app .forge-focus .ff-menu-card{box-sizing:border-box!important;width:min(560px,100%)!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:16px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left))!important;background:#0d1220!important;border-top:1px solid color-mix(in srgb,var(--acc) 45%,transparent)!important;border-radius:22px 22px 0 0!important}
+#app#app .forge-focus .ff-menu-card button{min-height:52px!important;padding:0 16px!important;text-align:left!important;font-size:1rem!important;font-weight:600!important;color:#eef1f8!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;cursor:pointer!important}
+#app#app .forge-focus .ff-menu-card .ff-danger{color:#ff8a83!important}
+#app#app .forge-focus .ff-menu-card .ff-menu-close{text-align:center!important;color:#8b93ad!important;background:none!important;border:0!important}
+#app#app .forge-focus .ff-menu-card .forge-draft-status{margin:2px 4px!important;font-size:.78rem!important;color:#7c84a0!important}
+#app#app .forge-focus .ff-menu-card .forge-draft-status:empty{display:none!important}
+/* Motion: a calm arrival for each new exercise; nothing moves layout after it lands. */
+@media(prefers-reduced-motion:no-preference){
+  #app#app .forge-focus :is(.ff-name,.ff-rx,.ff-context){animation:ff-in .32s cubic-bezier(.2,.8,.2,1) both!important}
+  #app#app .forge-focus .ff-rx{animation-delay:.04s!important}
+  #app#app .forge-focus .ff-context{animation-delay:.08s!important}
+  #app#app .forge-focus .ff-menu-card{animation:ff-sheet .22s cubic-bezier(.2,.8,.2,1)!important}
+}
+@keyframes ff-in {from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+@keyframes ff-sheet {from{transform:translateY(24px);opacity:.6;}to{transform:none;opacity:1;}}
+/* Short phones: tighten the stage so the primary action stays on screen. */
+@media(max-height:700px){
+  #app#app .forge-focus .ff-context{margin-top:10px!important}
+#app#app .forge-focus .ff-sets{margin-top:12px!important}
+}
+@media(forced-colors:active){
+#app#app .forge-focus .ff-sets button.is-now,#app#app .forge-focus .ff-track button.is-now i{outline:2px solid Highlight!important}
+#app#app .forge-focus .ff-primary{border:2px solid ButtonText!important}
+
+}
+
+/* Isolate the focus screen from the suite's shared button and field styling. */
+html.forge-focus-on :is(#atlas-page-navigation,.atlas-page-native,.hud-readout,.hud-lock){display:none!important}
+#app#app .forge-focus :is(button,input,textarea,summary){background-image:none!important;clip-path:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-transform:none!important;filter:none!important;min-width:0!important}
+#app#app .forge-focus button::before,#app#app .forge-focus button::after{content:none!important;display:none!important}
+#app#app .forge-focus.overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:#05070d!important}
+/* Narrow phones: nothing inside may widen the column. */
+#app#app .forge-focus .ff-shell{width:100%!important}
+#app#app .forge-focus .ff-shell>*{min-width:0!important;max-width:100%!important}
+#app#app .forge-focus .ff-cardio :is(.forge-cardio-steps,.forge-cardio-modes){display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+#app#app .forge-focus .ff-cardio :is(.forge-cardio-steps,.forge-cardio-modes) button{flex:1 1 auto!important;min-height:44px!important;border-radius:12px!important;color:#dfe4f2!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+#app#app .forge-focus .ff-cardio .forge-cardio-modes button[aria-pressed="true"]{color:#05070d!important;background:var(--acc)!important;border-color:transparent!important}
+#app#app .forge-focus .ff-cardio label{display:flex!important;flex-direction:column!important;gap:8px!important;font-size:.85rem!important;font-weight:600!important;color:#c3c9db!important}
+#app#app .forge-focus .ff-cardio input{height:52px!important;padding:0 14px!important;font-size:1.3rem!important;color:#fff!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px!important}
+#app#app .forge-focus .ff-cardio p{font-size:.8rem!important;color:#8b93ad!important}
+#app#app .forge-focus .ff-top{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+/* The one primary action stays in reach on short screens and with large text. */
+#app#app .forge-focus .ff-stage>.ff-primary{position:sticky!important;bottom:0!important;z-index:1!important;box-shadow:0 -14px 18px -6px #05070d,0 10px 30px -12px var(--acc)!important}
+#app#app .forge-focus .ff-stage>.ff-primary.ff-ghost{background:#10141f!important}
+/* The stage carries the session layer's panel class (for placing entry errors), not its card look. */
+#app#app .forge-focus .ff-stage.forge-live-panel{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:14px 2px 8px!important;margin:0!important;max-width:none!important}
+html.acc-large-text #app#app .forge-focus .ff-count{display:none!important}
+#app#app .forge-focus .ff-clockwrap{overflow:hidden!important;flex-wrap:wrap!important;row-gap:0!important}
+/* Steppers: one full-width row each, so 52.5 or 102.5 never clips. */
+#app#app .forge-focus .ff-editor{grid-template-columns:1fr!important;gap:8px!important}
+#app#app .forge-focus .ff-stepper{display:grid!important;grid-template-columns:minmax(76px,auto) 1fr!important;align-items:center!important;gap:10px!important;padding:8px 8px 8px 14px!important}
+#app#app .forge-focus .ff-step-label{margin:0!important;line-height:1.25!important}
+#app#app .forge-focus .ff-step-label small{display:block!important}
+#app#app .forge-focus .ff-step-row>button{width:56px!important;height:56px!important}
+#app#app .forge-focus .ff-step-value input{font-size:2rem!important;height:40px!important}
+@media(max-width:340px){#app#app .forge-focus .ff-stepper{grid-template-columns:1fr!important} #app#app .forge-focus .ff-step-row>button{width:48px!important}}
+#app#app .forge-focus .ff-context b{white-space:normal!important;overflow:visible!important;line-height:1.3!important}
+#app#app .forge-focus .ff-why{margin:8px 0 0!important}
+#app#app .forge-focus .ff-why summary{display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:44px!important;font-size:.8rem!important;color:#8b93ad!important;cursor:pointer!important;list-style:none!important}
+#app#app .forge-focus .ff-why summary::-webkit-details-marker{display:none!important}
+#app#app .forge-focus .ff-why summary::before{content:"i"!important;display:inline-grid!important;place-items:center!important;width:20px!important;height:20px!important;border-radius:50%!important;border:1px solid currentColor!important;font:600 .7rem/1 var(--hud-mono,monospace)!important}
+#app#app .forge-focus .ff-why p{margin:0 0 4px!important;font-size:.85rem!important;line-height:1.45!important;color:#c3c9db!important}
+
+/* Strength logging: keep the current set together above the reference line. */
+#app#app .forge-focus .ff-stage.ff-load{padding-top:6px!important}
+#app#app .forge-focus .ff-load > *{flex-shrink:0!important}
+#app#app .forge-focus .ff-load .ff-rx{margin-top:4px!important}
+#app#app .forge-focus .ff-load :is(.ff-context,.ff-sets,.ff-editor,.ff-primary){margin-top:8px!important}
+#app#app .forge-focus .ff-load .ff-context span{display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:2px 8px!important;padding:5px 10px!important}
+#app#app .forge-focus .ff-load .ff-context small{margin:0!important}
+#app#app .forge-focus .ff-load .ff-stepper{padding:4px 6px 4px 10px!important}
+#app#app .forge-focus .ff-load .ff-step-row>button{width:48px!important;height:48px!important}
+#app#app .forge-focus .ff-load .ff-step-value input{height:1.9rem!important;font-size:1.5rem!important}
+#app#app .forge-focus .ff-load .ff-primary{min-height:48px!important}
+#app#app .forge-focus .ff-reference{display:flex!important;align-items:baseline!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:0 8px!important;margin-top:6px!important}
+#app#app .forge-focus .ff-history{margin:0!important;padding:4px 0!important;font-size:.85rem!important;line-height:1.4!important;color:#a8b1c7!important;overflow-wrap:anywhere!important}
+#app#app .forge-focus .ff-history b{color:#dfe4f2!important}
+#app#app .forge-focus .ff-reference .ff-why{margin:0!important}
+#app#app .forge-focus .ff-reference .ff-why[open]{flex-basis:100%!important}
+#app#app .forge-focus .ff-load .ff-note{margin-top:0!important}
+
+@media (max-width:340px){
+  #app#app .forge-focus .ff-load .ff-stepper{display:flex!important;flex-wrap:wrap!important;gap:2px 6px!important}
+  #app#app .forge-focus .ff-load .ff-step-label{flex:1 1 4.5rem!important}
+  #app#app .forge-focus .ff-load .ff-step-row{flex:4 1 10rem!important;min-width:0!important}
+}
+@media (max-height:620px){
+  #app#app .forge-focus:has(.ff-load) .ff-track{margin:2px 0 0!important}
+  #app#app .forge-focus .ff-load .ff-step-value{flex-direction:row!important;justify-content:center!important;flex-wrap:wrap!important}
+  #app#app .forge-focus .ff-load .ff-step-value input{flex:1 1 3.5rem!important;max-width:5rem!important}
+}
+
+/* Successful wake-lock status lives in options; only a problem needs workout space. */
+#app#app .forge-focus .ff-menu-card{max-height:100%!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#app#app .forge-focus .ff-menu-card .forge-wake-status{flex:none!important}
+#app#app .forge-focus .ff-wake-notice{align-self:flex-start!important;flex:none!important;min-height:44px!important;margin:0!important;padding:0 4px!important;border:0!important;background:none!important;color:#f5cf91!important;text-align:left!important}
+#app#app .forge-focus .ff-wake-notice[hidden]{display:none!important}
+#app#app .forge-focus .ff-menu-card .forge-wake-status:disabled{color:#b1bacd!important;background:none!important;cursor:default!important}
+
+/* ── From forge-score.css ───────────────────────────────────────────────── */
+.fs-history,.fs-meter{--fs-mint:#76efc5;--fs-ink:#eefaf6;--fs-muted:#aac6c2;color:var(--fs-ink);background:#101f24;border:1px solid #385451;border-radius:20px;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.fs-history{padding:clamp(16px,3vw,26px);margin:16px 0;background:radial-gradient(ellipse at top left,#1c3e3d,transparent 70%),#112026;scroll-margin:84px}
+.fs-history header,.fs-receipt li,.fs-list>summary,.fs-hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fs-history h2,.fs-history h3,.fs-history p{margin:0;color:var(--fs-ink)}
+.fs-history h2{font-size:1.25rem}.fs-history h3{font-size:1.45rem}.fs-history small,.fs-meter small,.fs-receipt small{display:block;color:var(--fs-muted);font-size:.78rem}
+.fs-history .fs-hero{justify-content:flex-start;margin:18px 0}.fs-hero p{font-size:.83rem;margin-top:3px;color:var(--fs-muted)}
+.fs-medal{position:relative;display:grid;place-items:center;width:96px;flex:none}.fs-medal strong{position:absolute;font-size:1.6rem}
+.fs-ring{display:block;width:100%;fill:none;stroke-width:7;transform:rotate(-90deg);overflow:visible}
+.fs-track{stroke:#355651}.fs-arc{stroke:var(--fs-mint,#76efc5);stroke-linecap:round}
+.fs-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0;border-block:1px solid #36504f}.fs-metrics strong{font-size:1.25rem}
+.fs-trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0}.fs-trend>div{display:grid;justify-items:center;align-content:start;gap:2px}.fs-trend svg{max-width:36px}.fs-trend b,.fs-trend small{font-size:.73rem}
+.fs-meter{position:relative;display:flex;flex-shrink:0;align-items:center;gap:10px;padding:8px 12px;margin:8px 0;min-height:54px;background:linear-gradient(105deg,#1a3333,#111f25)}
+.fs-meter .fs-ring{width:39px;flex:none}.fs-meter strong{display:block;color:#f1fff9;font-size:1.16rem;line-height:1.2}.fs-meter em{font-style:normal;color:#a7c5bf;font-size:.75rem}.fs-tally{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;max-width:48%;min-width:0;min-height:2.2rem;text-align:end;overflow-wrap:anywhere}.fs-balance{color:#c2d8d4;font-size:.78rem}.fs-award{position:static;max-width:100%;box-sizing:border-box;line-height:1.25;background:#1d3936;border-radius:8px;padding:2px 6px;color:#9bffda;font-size:.72rem;font-weight:750}.fs-spark{position:absolute;left:30px;top:50%;border-radius:2px;width:6px;height:6px;background:#b5ffe5;box-shadow:0 0 7px #4bffc0;pointer-events:none;opacity:0}
+.fs-help summary,.fs-history summary,.fs-receipt summary{cursor:pointer}.fs-help summary{padding:8px 12px}.fs-help[open]{max-width:75%}.fs-help p,.fs-legacy{font-size:.8rem;line-height:1.5}.fs-history .fs-legacy{margin-top:10px;color:var(--fs-muted)}
+.fs-list>summary,.fs-receipt>summary{padding:11px 0}.fs-list article{border-top:1px solid #385451;padding:10px 0}.fs-receipt ul{margin:0;padding:0;list-style:none}.fs-receipt li{padding:5px 0;line-height:1.4}.fs-receipt li b{color:#edbb92}.fs-receipt small{color:inherit;opacity:.8}
+.fs-exercise-worth{display:inline-block;max-width:100%;padding:.13em .55em;border-radius:6px;background:#d9eee8;color:#185447;font:650 .78rem/1.4 var(--neo-font,system-ui);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+.forge-focus .fs-exercise-worth,html[data-theme="dark"] .fs-exercise-worth{background:#193b36;color:#a7f5d8}
+.ff-rx .fs-exercise-worth{margin-inline-start:.55em;vertical-align:baseline}
+.fs-skip{min-height:44px;cursor:pointer}.ff-track .is-skipped i{background:repeating-linear-gradient(45deg,#81624e 0 3px,#c59974 3px 5px)!important}
+#app#app .fs-history{isolation:isolate;background:radial-gradient(ellipse at 0 12%,#204945 0,transparent 64%),#101d23!important;color:#eefaf6!important}
+#app#app .fs-history header{background:transparent!important;border:0!important;padding:0!important}
+#app#app .fs-history :is(h2,h3){color:#eefaf6!important;background:none!important;line-height:1.17;letter-spacing:-.025em}
+#app#app .fs-history h2{font-size:1.22rem!important}
+#app#app .fs-history h3{font-size:clamp(1.3rem,3vw,1.8rem)!important}
+#app#app .fs-history .fs-medal{width:100px;aspect-ratio:1;border:1px dashed #588078;border-radius:50%;padding:5px}
+#app#app .fs-history .fs-medal .fs-arc{filter:drop-shadow(0 0 2px #67ecbc70)}
+#app#app .fs-history summary{background:none!important;color:inherit!important;box-shadow:none!important}
+#app#app .fs-help summary{list-style:none;border:1px solid #506f6c!important;border-radius:50%;width:34px;height:34px;text-align:center;padding:7px;box-sizing:border-box}
+.fs-change{display:inline-block;margin-top:6px;color:#93efc9;font-size:.78rem}.fs-meter.fs-closed{border-color:#95f4c8}
+@media(prefers-reduced-motion:no-preference){.fs-closed .fs-ring{animation:fs-close 700ms ease-out}@keyframes fs-close{40%{transform:rotate(-90deg) scale(1.13);filter:drop-shadow(0 0 7px #68fec8)}}}
+@media(min-width:720px){.fs-history .fs-hero,.fs-history .fs-metrics{display:inline-flex;vertical-align:middle}.fs-history .fs-hero{width:42%}.fs-history .fs-metrics{width:56%;justify-content:space-around;border:0;border-left:1px solid #36504f}.fs-history .fs-trend{grid-template-columns:repeat(7,minmax(45px,1fr));max-width:540px}}
+
+#app#app .fs-history .fs-help summary{color:#c1ded5!important}
+.fs-floating-pickup{position:fixed;z-index:2147483600;pointer-events:none;right:max(12px,env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));width:min(280px,85vw)}
+.fs-floating-pickup .fs-meter{box-shadow:0 8px 32px #0008}
+@media(prefers-reduced-motion:no-preference){.fs-floating-pickup{animation:fs-pickup 2.35s both}@keyframes fs-pickup{0%{opacity:0;transform:translateY(-8px)}12%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}}
+
+#app#app .fb-target{display:grid;align-content:start;gap:4px;min-width:0;text-align:start;font-variant-numeric:tabular-nums}
+#app#app .fb-target small{display:block;color:inherit;font-size:.75rem;line-height:1.3}
+#app#app .fb-target strong{display:block;font-size:1.08rem;line-height:1.25;overflow-wrap:anywhere}
+#app#app .fb-target span{display:block;color:inherit;font-size:.82rem;line-height:1.35}
+#app#app .fb-target progress{display:block;appearance:none;width:100%;height:4px;margin:1px 0;border:0;border-radius:4px;background:#53726c;overflow:hidden;accent-color:#76efc5}
+.fb-target progress::-webkit-progress-bar{background:#53726c}.fb-target progress::-webkit-progress-value{background:#76efc5}.fb-target progress::-moz-progress-bar{background:#76efc5}
+#app#app .forge-focus .fb-live>.fb-target,#app#app .forge-summary .fb-target{width:100%;box-sizing:border-box;border-inline-start:3px solid #78dcb9;padding:5px 10px;background:#142629;color:#def9ef}
+#app#app .forge-focus .ff-context.fb-live .fb-target span{padding:0!important;border:0!important;background:none!important;color:#b2c9c1!important;font-size:.78rem!important;display:block!important}
+#app#app .fs-list .fb-target{margin:.6rem 0}.fb-variation{margin-block:6px;min-height:44px}
+
+/* ── Opening card fit ──────────────────────────────────────────────────────── */
+/* The opening card's minimum height is the room between the header and the bottom navigation.
+   Its body used to carry a second, separately computed minimum that could exceed that room
+   (Safari text metrics), pushing the card into the navigation's clearance. The body now sizes
+   to its content; the illustration keeps its 112px floor and grows into any spare room.
+   On phone-height screens the spacing around the content tightens a little so it still fits
+   (the three actions keep their 52px height and 12px separation); larger
+   text still makes the card taller, as before. */
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature.core-opening-card>.fg-feature-body{flex:1 1 auto;min-height:0!important}
+html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature.core-opening-card .fg-feature-art{flex:1 0 112px!important;min-height:112px!important}
+@media (max-width:759px) and (max-height:940px){
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature.core-opening-card>.fg-feature-body{row-gap:8px!important}
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature.core-opening-card>.fg-feature-rail{padding-top:8px!important;padding-bottom:8px!important}
+  html.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-feature.core-opening-card>.fg-actions{padding-top:10px!important;padding-bottom:10px!important}
+}
+
