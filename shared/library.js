@@ -110,8 +110,8 @@ function normalizeState(raw){
 let state=defaultState();
 try{rawAtBoot=localStorage.getItem(KEY)||'';if(rawAtBoot)state=normalizeState(JSON.parse(rawAtBoot));}catch(e){storageError=rawAtBoot?'Saved records could not be read. The original data has not been overwritten. Open Backup & settings to download a recovery copy or restore a backup.':'Browser storage is unavailable. Changes will remain in this open tab only. Export a backup before closing.';blocked=!!rawAtBoot;}
 TOPICS=withCustomTopics(state.customSubtopics);
-const ui={q:'',status:'all',topic:'all',understandingQ:'',understandingTopic:'all'};
-const routePlaces=new Map(),tabRoutes={home:'#home',books:'#books',understanding:'#understanding'};
+const ui={finishedQ:'',finishedTopic:'all',unit:'day',anchor:'',q:'',status:'all',topic:'all',understandingQ:'',understandingTopic:'all'};
+const routePlaces=new Map(),tabRoutes={'reading-list':'#reading-list',home:'#home',books:'#books',understanding:'#understanding'};
 let pendingBookUndo=null,restoringRoute=false,routeRestoreSerial=0;
 let route={view:'home'},toastTimer=null,modalContext=null,pendingImport=null,modalReturnFocus=null;
 function getBook(id){return state.catalog.find(b=>b.id===id);}
@@ -175,7 +175,7 @@ function setStatus(id,status){
 function readRoute(){
  const parts=location.hash.replace(/^#/,'').split('/');
  if(parts[0]==='topic'&&topicById(parts[1]))return {view:'topic',topic:parts[1],subtopic:parts[2]==='all'||subById(parts[1],parts[2])?parts[2]:'all',tab:parts[3]==='distill'?'distill':'books'};
- return {view:['home','books','understanding'].includes(parts[0])?parts[0]:'home'};
+ return {view:['home','books','reading-list','completed','understanding'].includes(parts[0])?parts[0]:'home'};
 }
 function routeKey(r=route){return r.view==='topic'?scopeRoute(r.topic,r.subtopic,r.tab):'#'+r.view;}
 function rememberRoute(){
@@ -186,12 +186,12 @@ function rememberRoute(){
 function restoreRoute(saved=routePlaces.get(routeKey())){if(saved){for(const [id,draft]of Object.entries(saved.drafts)){const field=document.getElementById(id);if(field&&field.defaultValue===draft.base){field.value=draft.value;if(draft.value!=='')previewProgress(field.closest('[data-progress-form]'),draft.value);const details=field.closest('details');if(details)details.open=true;}}for(const id of saved.open){const el=document.getElementById(id);if(el)el.open=true;}}window.scrollTo({top:saved?.y||0,behavior:'instant'});}
 function navigate(hash){if(location.hash!==hash){rememberRoute();location.hash=hash;}}
 
-function navHTML(){const view=route.view==='topic'?'home':route.view;return [['home','grid','Topics'],['books','shelves','All books'],['understanding','leaf','My understanding']].map(([v,i,label])=>`<a href="${view===v?'#'+v:tabRoutes[v]}" class="${view===v?'active':''}" ${view===v?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');}
+function navHTML(){const view=route.view==='topic'?'home':route.view==='completed'?'books':route.view;return [['home','grid','Topics'],['books','shelves','All books'],['reading-list','book','Reading list'],['understanding','leaf','My understanding']].map(([v,i,label])=>`<a href="${view===v?'#'+v:tabRoutes[v]}" class="${view===v?'active':''}" ${view===v?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');}
 function renderSidebar(){
  $('#desktop-nav').innerHTML=navHTML();$('#mobile-nav').innerHTML=navHTML();
  const f=state.focus;
  $('#sidebar-focus').innerHTML=f?`<div class="eyebrow">Current focus</div><p><strong>${esc(scopeTitle(f.topic,f.subtopic))}</strong></p><a class="btn quiet" style="padding-left:0;font-size:11px" href="${scopeRoute(f.topic,f.subtopic)}">Continue learning ${icon('arrow')}</a>`:`<div class="eyebrow">One topic at a time</div><p>Choose a question. Read deeply. Bring the ideas together in your own words.</p>`;
- $('#crumb-label').textContent=route.view==='topic'?topicById(route.topic).short:({home:'The Library',books:'All books',understanding:'My understanding'}[route.view]);
+ $('#crumb-label').textContent=route.view==='topic'?topicById(route.topic).short:({home:'The Library',books:'All books',completed:'Books completed','reading-list':'Reading list',understanding:'My understanding'}[route.view]);
 }
 function footer(){return `<footer class="app-footer"><a class="subtle-link" href="./">← Back to Atlas</a><span>One book, one home. Your notes become your understanding.</span><button data-action="settings">Local saving · Backup & settings</button></footer>`;}
 function readingSummary(books,deadline=''){return Reading.summary(books,state.progress,state.reading,pageReferences,seed.books,deadline,localDate());}
@@ -259,7 +259,7 @@ function openToday(id){
  showModal(`${modalHeader('Daily reading',b.title,'How many of the pages already logged in this book did you read today?')}<div class="dialog-body"><form id="reading-today-form" data-id="${id}" data-date="${today}"><label class="field-label" for="reading-today">Pages read today in this book</label><input class="input" id="reading-today" name="today" type="number" inputmode="numeric" min="0" max="${maximum}" step="1" required value="${value}"><p class="reading-caption">${number(maximum)} pages are already logged. This adjusts today’s credit without changing your page reached or finish date. Older saves have no daily breakdown; enter today’s pages here once.</p><div class="dialog-bottom"><button class="btn quiet" type="button" data-action="close-modal">Cancel</button><button class="btn primary" type="submit">Save today</button></div></form></div>`,{type:'today',id});
 }
 function progressEditor(b,place='row'){
- const info=pageInfo(b),total=info.pages,done=progress(b.id).status==='done',current=done?(total||0):Math.min(total||100000,state.reading.pagesRead[b.id]||0),key=place+'-'+b.id,daily=place==='desk'?'':bookDailyProgress(b,place);
+ const info=pageInfo(b),total=info.pages,done=progress(b.id).status==='done',current=done?(total||0):Math.min(total||100000,state.reading.pagesRead[b.id]||0),key=place+'-'+b.id,daily=['desk','list'].includes(place)?'':bookDailyProgress(b,place);
  if(!total)return `<div class="quick-progress unknown-progress"><p class="reading-caption">Add the page count to track this book.</p><button class="btn" data-action="page-progress" data-id="${b.id}">Set page count</button></div>${daily}`;
  if(done)return `<div class="quick-progress"><div class="progress-numbers"><span>Completed</span><span>${number(total)} / ${number(total)} pages</span></div><progress class="page-progress-track" max="${total}" value="${total}" aria-label="Pages read in ${esc(b.title)}"></progress></div>${daily}`;
  return `<form class="quick-progress" data-progress-form="${b.id}" data-place="${place}"><div class="progress-numbers"><label for="slider-${key}">Reading progress</label><output data-progress-label>${number(current)} / ${number(total)} · ${Math.round(current/total*100)}%</output></div><input id="slider-${key}" class="page-slider" type="range" min="0" max="${total}" step="1" value="${current}" name="slider" data-progress-slider aria-label="Pages read in ${esc(b.title)}" aria-valuetext="${current} of ${total} pages" style="--read:${current/total*100}%"><div class="progress-entry"><label for="page-${key}">Page reached</label><input id="page-${key}" name="current" type="number" inputmode="numeric" min="0" max="${total}" step="1" required value="${current}" data-progress-page><button class="btn quiet" type="button" data-action="add-pages" data-pages="10">+10</button><button id="save-${key}" class="btn accent" type="submit">Save</button></div><p class="progress-feedback" data-progress-feedback role="status">${info.confirmed?'Your copy':'Reference edition'} · drag the bar or enter a page.</p></form>${daily}`;
@@ -302,9 +302,10 @@ function shelfBook(b,finished=false){
 }
 function bookshelf(){
  const rank=b=>{const t=topicById(b.topic),sub=t?learningSubs(t).findIndex(x=>x.id===b.subtopic):-1;return [state.focus&&b.topic===state.focus.topic&&(state.focus.subtopic==='all'||b.subtopic===state.focus.subtopic)?0:1,topicRank(b.topic)||999,sub<0?999:sub,Number.isFinite(learningBookRank(b))?learningBookRank(b):999];};
- const next=state.catalog.filter(b=>progress(b.id).status==='unread').sort((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return a.title.localeCompare(b.title);}).slice(0,3);
+ const planned=listIds().map(getBook).filter(b=>b&&progress(b.id).status==='unread').slice(0,3);
+ const next=planned.length?planned:state.catalog.filter(b=>progress(b.id).status==='unread').sort((a,b)=>{const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return a.title.localeCompare(b.title);}).slice(0,3);
  const finished=state.catalog.filter(b=>progress(b.id).status==='done').sort((a,b)=>(progress(b.id).completedAt||'').localeCompare(progress(a.id).completedAt||''));
- return `<section class="library-bookshelf" aria-label="Your bookshelf"><div class="section-head"><h2>Your bookshelf</h2><a class="btn quiet" href="#books">All books</a></div><h3 class="shelf-heading">Up next</h3><p class="reading-caption">Suggestions from your focus and topic priorities.</p>${next.length?`<div class="book-shelf">${next.map(b=>shelfBook(b)).join('')}</div>`:'<p class="reading-caption">Your unread books will appear here.</p>'}<details class="finished-shelf" ${finished.length&&finished.length<=3?'open':''}><summary>Finished collection · ${finished.length}</summary>${finished.length?`<div class="book-shelf">${finished.map(b=>shelfBook(b,true)).join('')}</div>`:'<p class="reading-caption">Books you mark completed will stay here with their finish date and takeaway.</p>'}</details></section>`;
+ return `<section class="library-bookshelf" aria-label="Your bookshelf"><div class="section-head"><h2>Your bookshelf</h2><a class="btn quiet" href="#books">All books</a></div><h3 class="shelf-heading">Up next</h3><p class="reading-caption">${planned.length?'<a href="#reading-list" class="subtle-link">From your reading list →</a>':'Suggestions from your focus and topic priorities.'}</p>${next.length?`<div class="book-shelf">${next.map(b=>shelfBook(b)).join('')}</div>`:'<p class="reading-caption">Your unread books will appear here.</p>'}<details class="finished-shelf" ${finished.length&&finished.length<=3?'open':''}><summary>Finished collection · ${finished.length}</summary>${finished.length?`<div class="book-shelf">${finished.map(b=>shelfBook(b,true)).join('')}</div>`:'<p class="reading-caption">Books you mark completed will stay here with their finish date and takeaway.</p>'}</details></section>`;
 }
 function openingCard(kind,kicker,title,description,action,id=''){
  return `<section class="library-opening" aria-label="Page opening" data-opening="${kind}" ${id?`data-topic="${id}"`:''}><div class="library-opening-rail">${kicker}</div><div class="library-opening-face"><h1>${title}</h1>${window.LibraryArt.opening(kind,id)}<p>${description}</p></div><div class="library-opening-footer">${action}</div></section>`;
@@ -318,7 +319,7 @@ function homeView(){
  const goalLabels={finish:'Finish a book',understand:'Understand an idea',apply:'Put an idea to use'};
  const firstUse=!state.goal&&!Object.keys(state.progress).length&&!Object.keys(state.syntheses).length&&!state.focus;
  const goal=firstUse?`<section class="atlas-goal-question panel"><h2>What would you like your reading to do?</h2><p>Choose one real aim. You can still explore every topic.</p><div class="atlas-goal-options">${Object.entries(goalLabels).map(([g,l])=>`<button class="btn" data-action="choose-goal" data-goal="${g}">${l}</button>`).join('')}</div></section>`:state.goal?`<p class="atlas-goal-orientation"><strong>Your aim: ${goalLabels[state.goal]}.</strong> ${state.goal==='finish'?'Choose a book and set a reading date.':state.goal==='understand'?'Keep a question beside your notes, then distill it in your own words.':'Save one application in your book notes and return to it after trying it.'}</p>`:'';
- return `${openingCard('home','Your personal learning library','Read deeply.<br>Think clearly.','A home for the books you read, the ideas you keep, and the understanding you build.',`<button class="btn primary" data-action="new-book">${icon('plus')}Add book</button>`)}${goal}<section class="library-focus"><div class="focus-card">${focus}${icon('book','folio')}</div></section><section class="stats" aria-label="Library progress"><div class="stat"><div class="stat-number">${s.done}<span>/ ${s.total}</span></div><div class="stat-label">Books completed</div></div><div class="stat"><div class="stat-number">${s.notes}</div><div class="stat-label">Books with notes</div></div><div class="stat"><div class="stat-number">${saved.length}</div><div class="stat-label">Understandings saved</div></div></section>
+ return `${openingCard('home','Your personal learning library','Read deeply.<br>Think clearly.','A home for the books you read, the ideas you keep, and the understanding you build.',`<button class="btn primary" data-action="new-book">${icon('plus')}Add book</button>`)}${goal}<section class="library-focus"><div class="focus-card">${focus}${icon('book','folio')}</div></section><section class="stats" aria-label="Library progress"><a class="stat completed-link" href="#completed"><div class="stat-number">${s.done}<span>/ ${s.total}</span></div><div class="stat-label">Books completed ${icon('arrow')}</div></a><div class="stat"><div class="stat-number">${s.notes}</div><div class="stat-label">Books with notes</div></div><div class="stat"><div class="stat-number">${saved.length}</div><div class="stat-label">Ideas saved</div></div></section>
  ${reading.length?`<section style="margin-bottom:23px"><div class="section-head"><h2>Pick up where you left off</h2><span class="small muted">${reading.length} in progress</span></div><div class="continue-strip">${reading.map((b,i)=>`<article class="continue-book ${i===0?'current-book':''}">${bookJacket(b)}<span class="eyebrow">${esc(topicById(b.topic)?.short||'Reference')}</span><button class="book-title" data-action="notes" data-id="${b.id}">${esc(b.title)}</button><p class="reading-caption">${esc(b.author)} · Last recorded page ${number(state.reading.pagesRead[b.id]||0)}</p><button class="btn primary" data-action="log-pages" data-id="${b.id}">Log pages</button><details class="desk-progress"><summary>Update page reached</summary>${progressEditor(b,'desk')}</details>${bookDailyProgress(b,'desk')}<div class="reading-card-actions"><button class="btn quiet" data-action="notes" data-id="${b.id}">Open notes</button><button class="btn quiet" data-action="stop-reading" data-id="${b.id}">Stop reading</button></div></article>`).join('')}</div></section>`:''}
  ${bookshelf()}
  <section id="topic-grid-section"><div class="section-head"><div><h2>Explore your topics</h2><p>14 topics. Open a section to set your reading pace. Page totals use editable reference editions.</p></div><div class="row wrap"><button class="btn" data-action="edit-priorities">Set priorities</button><a class="btn quiet" href="#books">All books ${icon('arrow')}</a></div></div><div class="topic-grid">${orderedTopics().map(topicCard).join('')}</div></section>
@@ -326,7 +327,7 @@ function homeView(){
 }
 function bookRow(b,{showTopic=false,learning=false}={}){
  const p=progress(b.id),has=hasNotes(b.id),status=p.status||'unread',pages=pageInfo(b).pages,read=status==='done'?pages:(state.reading.pagesRead[b.id]||0);
- return `<div class="book-row" data-book-row="${b.id}"><label class="book-check"><input type="checkbox" data-complete="${b.id}" ${status==='done'?'checked':''} aria-label="Mark ${esc(b.title)} as completed">${icon('check')}</label><div class="grow">${learning?`<div class="learning-book-order">${Number.isFinite(learningBookRank(b))?`Suggested read ${learningBookRank(b)+1}`:'Unsequenced title'}</div>`:''}${showTopic?`<div class="book-topline"><span class="eyebrow" style="font-size:9px">${esc(b.subtopic==='reference'?'Reference':b.subtopic==='unassigned'?'To place':b.subtopic+' · '+topicById(b.topic)?.short)}</span></div>`:''}<button class="book-title" data-action="notes" data-id="${b.id}">${esc(b.title)}</button>${b.author?`<div class="book-author">${esc(b.author)}</div>`:''}<button class="book-page-count" data-action="page-progress" data-id="${b.id}" aria-label="Edit pages for ${esc(b.title)}">${pages?`${number(pages)} pages${read?` · ${number(Math.min(read,pages))} read`:''}${pageInfo(b).confirmed?'':' · reference'}`:'Add page count'} ↗</button>${status!=='skipped'&&(status==='reading'||read>0)?progressEditor(b,'row'):''}${p.takeaway?.trim()?`<div class="book-excerpt">${esc(p.takeaway)}</div>`:''}</div><div class="book-controls"><span class="book-state"><span class="pill ${status}">${status==='done'?icon('check'):status==='reading'?icon('clock'):''}${STATUS[status]}</span></span>${status==='unread'?`<button class="btn quiet reading-status-button" data-action="start-reading" data-id="${b.id}">${read>0?'Resume reading':'Start reading'}</button>`:status==='reading'?`<button class="btn quiet reading-status-button" data-action="stop-reading" data-id="${b.id}">Stop reading</button>`:''}${status!=='done'?`<button class="btn quiet" data-action="${status==='skipped'?'include-book':'skip-book'}" data-id="${b.id}">${status==='skipped'?'Include in goal':'Skip book'}</button>`:''}<button class="btn ${has?'accent':''}" data-action="notes" data-id="${b.id}">${icon('note')}${has?'View notes':'Add notes'}</button></div></div>`;
+ return `<div class="book-row" data-book-row="${b.id}"><label class="book-check"><input type="checkbox" data-complete="${b.id}" ${status==='done'?'checked':''} aria-label="Mark ${esc(b.title)} as completed">${icon('check')}</label><div class="grow">${learning?`<div class="learning-book-order">${Number.isFinite(learningBookRank(b))?`Suggested read ${learningBookRank(b)+1}`:'Unsequenced title'}</div>`:''}${showTopic?`<div class="book-topline"><span class="eyebrow" style="font-size:9px">${esc(b.subtopic==='reference'?'Reference':b.subtopic==='unassigned'?'To place':b.subtopic+' · '+topicById(b.topic)?.short)}</span></div>`:''}<button class="book-title" data-action="notes" data-id="${b.id}">${esc(b.title)}</button>${b.author?`<div class="book-author">${esc(b.author)}</div>`:''}<button class="book-page-count" data-action="page-progress" data-id="${b.id}" aria-label="Edit pages for ${esc(b.title)}">${pages?`${number(pages)} pages${read?` · ${number(Math.min(read,pages))} read`:''}${pageInfo(b).confirmed?'':' · reference'}`:'Add page count'} ↗</button>${status!=='skipped'&&(status==='reading'||read>0)?progressEditor(b,'row'):''}${p.takeaway?.trim()?`<div class="book-excerpt">${esc(p.takeaway)}</div>`:''}</div><div class="book-controls">${listToggle(b)}<span class="book-state"><span class="pill ${status}">${status==='done'?icon('check'):status==='reading'?icon('clock'):''}${STATUS[status]}</span></span>${status==='unread'?`<button class="btn quiet reading-status-button" data-action="start-reading" data-id="${b.id}">${read>0?'Resume reading':'Start reading'}</button>`:status==='reading'?`<button class="btn quiet reading-status-button" data-action="stop-reading" data-id="${b.id}">Stop reading</button>`:''}${status!=='done'?`<button class="btn quiet" data-action="${status==='skipped'?'include-book':'skip-book'}" data-id="${b.id}">${status==='skipped'?'Include in goal':'Skip book'}</button>`:''}<button class="btn ${has?'accent':''}" data-action="notes" data-id="${b.id}">${icon('note')}${has?'View notes':'Add notes'}</button></div></div>`;
 }
 function emptyHTML(title,body,action=''){return `<div class="empty"><div class="empty-icon">${icon('book')}</div><h3>${esc(title)}</h3><p>${esc(body)}</p>${action}</div>`;}
 function topicView(){
@@ -340,9 +341,156 @@ function topicView(){
  }else content=synthesisView(t.id,sid);
  return `<a class="back-link" href="#home">${icon('back')}All topics</a>${openingCard(route.tab==='books'?'topic':'distill',`${route.tab==='books'?'Books & notes':'Distill understanding'} · Priority ${String(topicRank(t.id)).padStart(2,'0')}`,esc(t.title),esc(t.question),`<button class="btn ${isFocus?'accent':'primary'}" data-action="set-focus" data-topic="${t.id}" data-subtopic="${sid}">${icon('focus')}${isFocus?'Your current focus':'Make this my focus'}</button><button class="btn" data-action="new-book" data-topic="${t.id}" data-subtopic="${sid}">${icon('plus')}Add book</button>`,t.id)}<details class="details-block topic-boundary"><summary>What belongs in this topic?</summary><p>${esc(t.boundary)}</p></details><div class="topic-toolbar"><div class="select-wrap"><label for="scope-select">Learning scope</label><select id="scope-select" data-scope-select>${subOptions}</select></div></div>${route.tab==='books'?readingPlanner(t.id,sid):''}${tabs}${content}${footer()}`;
 }
-function filteredBooks(){const q=ui.q.toLocaleLowerCase().trim();return state.catalog.filter(b=>{const p=progress(b.id);return (ui.topic==='all'||b.topic===ui.topic)&&(ui.status==='all'||(ui.status==='notes'?hasNotes(b.id):p.status===ui.status))&&(!q||[b.title,b.author,topicById(b.topic)?.title,subById(b.topic,b.subtopic)?.title,...NOTE_FIELDS.map(([f])=>p[f])].filter(Boolean).join(' ').toLocaleLowerCase().includes(q));});}
+// The list stores IDs only. Notes, topic placement, progress and completion
+// dates always come from the same records as Topics and All books.
+const listIds=()=>state.reading.list||[];
+function listPlan(deadline=state.reading.readBy){
+ const byId=new Map(state.catalog.map(b=>[b.id,b]));
+ return Reading.plan(listIds().map(id=>byId.get(id)).filter(Boolean),state.progress,state.reading,pageReferences,seed.books,deadline,localDate());
+}
+const pageLabel=n=>number(n)+(n===1?' page':' pages');
+const bookLabel=n=>number(n)+(n===1?' book':' books');
+const paceLabel=n=>n>0&&n<.01?'<0.01':n.toLocaleString(undefined,{maximumFractionDigits:2});
+function rangeLabel(from,to){
+ if(from===to)return prettyDate(from);
+ const show=(s,year)=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',...(year?{year:'numeric'}:{})});
+ return show(from,from.slice(0,4)!==to.slice(0,4))+' – '+show(to,to.slice(0,4)!==localDate().slice(0,4));
+}
+function placement(b){
+ const topic=topicById(b.topic);
+ return topic?`<a href="${scopeRoute(b.topic,b.subtopic)}" class="plan-topic">${esc(topic.short)} <span>› ${esc(subById(b.topic,b.subtopic)?.title)}</span></a>`:`<span class="plan-topic">${b.topic==='reference'?'Reference':'To place'}</span>`;
+}
+function listToggle(b){
+ const added=listIds().includes(b.id);
+ return `<button class="btn list-toggle" data-action="list-toggle" data-id="${b.id}" aria-pressed="${added}" aria-label="${added?'Remove from reading list':'Add to reading list'} · ${esc(b.title)}">${icon(added?'check':'plus')}${added?'On reading list':'Add to reading list'}</button>`;
+}
+function listLink(){
+ const r=listPlan();
+ return `<a class="plan-link" href="#reading-list"><span>Reading list <b>${r.rows.length}</b></span><span>${r.rows.length?number(r.remaining)+(r.unknownRemaining?' known':'')+' pages left':'Choose books below'} ${icon('arrow')}</span></a>`;
+}
+function completedResults(){
+ const q=ui.finishedQ.trim().toLocaleLowerCase();
+ const records=state.catalog.filter(b=>progress(b.id).status==='done'&&(ui.finishedTopic==='all'||b.topic===ui.finishedTopic)&&
+  (!q||[b.title,b.author,topicById(b.topic)?.title,subById(b.topic,b.subtopic)?.title,...NOTE_FIELDS.map(([f])=>progress(b.id)[f])].join(' ').toLocaleLowerCase().includes(q)));
+ records.sort((a,b)=>(progress(b.id).completedAt||'').localeCompare(progress(a.id).completedAt||'')||a.title.localeCompare(b.title));
+ if(!records.length)return emptyHTML('No matching books','Clear the search or choose another topic.','<button class="btn" data-action="reset-completed">Show all completed books</button>');
+ return `<div class="results-label" aria-live="polite">${bookLabel(records.length)} · Latest first</div><div class="plan-stack">${records.map(b=>{
+  const p=progress(b.id),info=pageInfo(b);
+  return `<article class="plan-book finished-record" data-finished-book="${b.id}">
+    <div class="plan-book-text"><div class="plan-kicker">${icon('check')} ${p.completedAt?esc(prettyDate(p.completedAt)):'Date not recorded'}${info.pages?' · '+pageLabel(info.pages):''}</div>
+    <h2>${esc(b.title)}</h2>${b.author?`<p>${esc(b.author)}</p>`:''}${placement(b)}
+    ${p.takeaway?.trim()?`<blockquote>${esc(p.takeaway)}</blockquote>`:''}</div>
+    <div class="plan-tools"><button class="btn accent" data-action="notes" data-id="${b.id}">${icon('note')} Edit record</button>
+    <button class="btn quiet" data-action="edit-book" data-id="${b.id}">Edit book</button></div></article>`;
+ }).join('')}</div>`;
+}
+function completedView(){
+ const count=stats(state.catalog).done;
+ return `<a class="back-link plan-list-nav" href="#home">${icon('back')} Topics</a>
+ <section class="plan-heading"><h1>Books completed</h1><p>${bookLabel(count)} · ${count?'Edit a finish date, status, page count or notes.':'Your finished books will appear here.'}</p></section>
+ ${count?`<div class="finished-filters"><label class="search-box">${icon('search')}<input id="completed-search" type="search" class="input" value="${esc(ui.finishedQ)}" aria-label="Search completed books" placeholder="Search completed books"></label>
+ <select id="completed-topic" aria-label="Filter completed books by topic">${topicOptions(ui.finishedTopic)}</select></div><div id="completed-results">${completedResults()}</div>`:
+ '<a class="btn primary" href="#books">Browse all books</a>'}${footer()}`;
+}
+function goalPreview(deadline){
+ if(Reading.dayNumber(deadline)===null||deadline<localDate())return 'Choose today or a later date.';
+ const r=listPlan(deadline);
+ if(!r.included)return 'Add a book to include it in your goal.';
+ if(r.unknownRemaining)return 'Add the missing page counts to calculate your pace.';
+ if(!r.remaining)return 'All known pages are read.';
+ return `<b>${esc(paceLabel(r.average))} pages/day</b><br>${pageLabel(r.remaining)} left over ${number(r.days)} ${r.days===1?'day':'days'} · ${pageLabel(r.todayRemaining)} left today`;
+}
+function openListGoal(){
+ const saved=state.reading.readBy,today=localDate(),date=saved>=today?saved:'';
+ showModal(`${modalHeader('Reading list','Reading goal',saved?'Current deadline · '+prettyDate(saved):'Choose when you want to finish the list.')}
+ <div class="dialog-body"><form id="list-goal-form">
+ <div class="field"><label for="list-read-by">Read by date</label><input name="readBy" id="list-read-by" type="date" required min="${today}" max="9999-12-31" value="${date}"></div>
+ <div class="row wrap">${[30,60,90].map(n=>`<button type="button" class="btn" data-action="plan-days" data-days="${n}">${n} days</button>`).join('')}</div>
+ <div class="plan-preview" aria-live="polite" id="plan-preview">${goalPreview(date)}</div>
+ <p class="plan-caption">Today and the date you choose both count. Changing your goal keeps all your reading progress.</p>
+ <div class="dialog-bottom">${saved?'<button type="button" class="btn quiet" data-action="clear-list-goal">Clear goal</button>':'<button type="button" class="btn quiet" data-action="close-modal">Cancel</button>'}<button class="btn primary" type="submit">Save goal</button></div>
+ </form></div>`,{type:'list-goal'});
+}
+const periods={day:'Today',week:'This week',month:'This month'};
+function planSchedule(r){
+ const active=ui.unit,part=r.period(active,ui.anchor||localDate());
+ const nav=(dir,i,label)=>`<button type="button" class="btn plan-step" data-action="plan-step" data-date="${part[dir]||''}" aria-label="${label} ${active}" ${part[dir]?'':'disabled'}>${icon(i)}</button>`;
+ return `<section class="plan-schedule" aria-label="Reading schedule">
+ <div class="plan-periods">${Object.entries(periods).map(([unit,title])=>{
+  const p=r.period(unit);
+  return `<button type="button" data-action="plan-unit" data-unit="${unit}" aria-pressed="${active===unit}">
+   <span>${title}</span><b>${number(p.left)}</b><span>${p.left===1?'page':'pages'} left</span>
+   <span class="plan-meter"><i style="width:${p.target?Math.min(100,p.logged/p.target*100):100}%"></i></span><small>${number(p.logged)} / ${number(p.target)} read</small></button>`;
+ }).join('')}</div>
+ <div class="plan-window" aria-live="polite"><div class="plan-window-head">${nav('prev','back','Previous')}<div><b>${rangeLabel(part.from,part.to)}</b><span>${pageLabel(part.left)} scheduled</span></div>${nav('next','arrow','Next')}</div>
+ ${part.parts.length?part.parts.map(({book,from,to})=>`<div class="plan-assignment"><div><strong>${esc(book.title)}</strong><span>${from===to?'Page '+number(from):'Pages '+number(from)+'–'+number(to)}</span></div>
+ ${!part.prev?`<button class="btn primary" data-action="list-log" data-id="${book.id}">Log pages</button>`:''}</div>`).join(''):
+ `<p class="plan-caption">${part.prev?'No pages due in this period.':'You’re on track for '+(active==='day'?'today':active==='week'?'this week':'this month')+'.'}</p>`}
+ ${part.prev?`<button class="btn quiet" data-action="plan-step" data-date="${localDate()}">Back to ${periods[active].toLowerCase()}</button>`:''}</div></section>`;
+}
+function planHeader(r){
+ const count=new Set(r.rows.map(row=>row.book.topic)).size;
+ const showSchedule=r.scheduled&&!r.complete;
+ const date=state.reading.readBy,pct=r.complete?100:r.total?Math.floor(100*r.read/r.total):0;
+ const goal=r.complete?'All pages read':!r.included?'No active books':r.unknownRemaining?'Page counts needed':r.overdue?'Deadline passed':r.scheduled?`<strong>${esc(paceLabel(r.average))}</strong> pages/day`:'Set your reading pace';
+ return `<div class="${showSchedule?'plan-dashboard':''}"><section class="library-opening plan-overview" aria-label="Reading list overview">
+ <div class="library-opening-rail">${bookLabel(r.rows.length)} · ${count} ${count===1?'topic':'topics'}</div>
+ <div class="plan-hero"><div><h1>Reading list</h1><div class="plan-pace">${goal}</div>
+ <p>${date?'Read by '+prettyDate(date)+(r.scheduled&&!r.complete?' · '+number(r.days)+(r.days===1?' day':' days'):''):'Choose a deadline to see your schedule.'}</p></div>
+ <div class="plan-dial" aria-hidden="true"><svg viewBox="0 0 112 112" fill="none"><circle cx="56" cy="56" r="53" stroke="#8cc8ff" stroke-width="3" stroke-dasharray="1 4.55"/><circle cx="56" cy="56" r="45" stroke="#345170" stroke-width="6"/><circle cx="56" cy="56" r="45" pathLength="100" stroke="#8cc8ff" stroke-width="6" stroke-dasharray="${pct} 100" transform="rotate(-90 56 56)"/></svg><b>${r.unknownRemaining||!r.included?'?':pct+'%'}</b></div></div>
+ <div class="plan-totals"><span>${number(r.read)} of ${number(r.total)} ${r.unknown?'known ':''}pages read</span><b>${number(r.remaining)} ${r.unknownRemaining?'known ':''}pages left</b></div>
+ <div class="library-opening-footer"><button class="btn primary" data-action="list-goal">${date?'Edit goal':'Set reading goal'}</button><a class="btn" href="#books">${icon('plus')} Add books</a></div></section>
+ ${showSchedule?planSchedule(r):''}</div>
+ ${r.unknown?`<div class="plan-warning">${r.unknown} missing page ${r.unknown===1?'count':'counts'}. ${r.unknownRemaining?'Fill in unfinished books to calculate a reliable pace.':'The total includes known pages only.'}
+ ${r.rows.filter(x=>x.pages===null&&x.status!=='skipped').map(({book})=>`<button class="btn" data-action="page-progress" data-id="${book.id}">Set pages · ${esc(book.title)}</button>`).join('')}</div>`:''}
+ ${r.skipped?`<p class="plan-caption">${bookLabel(r.skipped)} skipped and excluded from the goal.</p>`:''}
+
+ <details class="plan-help" id="plan-help"><summary>${icon('info')} How the goals work${r.estimated?' · '+number(r.estimated)+' reference '+(r.estimated===1?'edition':'editions'):''}</summary>
+ <p>Divide unread pages by the days from today through your deadline to get the average. Each day gets a whole-page target. Logging pages reduces what’s left today. At midnight the schedule adjusts to your progress.</p>
+ <p>The week runs Monday through Sunday. Monthly goals follow the calendar. Both stop at your deadline. Select a period and use the arrows to preview future assignments. Dates follow your book order.</p>
+ <p>Completed books count as read. Skipped books are excluded. Check reference counts against your copy in Edit pages. Removing a title from this list keeps its notes and progress.</p></details>`;
+}
+function planBook(row,index,count){
+ const {book:b,status,pages,read,left,from,to,confirmed}=row;
+ const done=status==='done',skipped=status==='skipped';
+ const stamp=done?(progress(b.id).completedAt?'Finished '+prettyDate(progress(b.id).completedAt):'Completed'):skipped?'Skipped':left===0?'Last page reached':from?rangeLabel(from,to):STATUS[status];
+ const move=(step,label)=>`<button class="btn plan-step" data-action="list-move" data-id="${b.id}" data-step="${step}" aria-label="Move ${esc(b.title)} ${label}" ${index+step<0||index+step>=count?'disabled':''}>${icon('down')}</button>`;
+ return `<article class="plan-book" data-list-book="${b.id}">
+ <div class="plan-book-text"><div class="plan-kicker">${index>=0?`<b>${String(index+1).padStart(2,'0')}</b>`:icon(done?'check':'clock')} ${esc(stamp)}</div>
+ <h3>${esc(b.title)}</h3>${b.author?`<p>${esc(b.author)}</p>`:''}${placement(b)}
+ <div class="plan-pages">${pages?`<span>${number(read)} / ${pageLabel(pages)}${confirmed?'':' · reference'}</span>`:'Page count needed'}${!done&&!skipped&&left?`<b>${number(left)} left</b>`:''}</div>
+ ${pages?`<div class="plan-meter"><i style="width:${read/pages*100}%"></i></div>`:''}</div>
+ <div class="plan-tools">${skipped?`<button class="btn" data-action="include-book" data-id="${b.id}">Include in goal</button>`:done?'':`<button class="btn accent" data-action="list-log" data-id="${b.id}">${!pages?'Set page count':left===0?'Review progress':'Log pages'}</button>
+ <button class="btn quiet" data-action="list-finish" data-id="${b.id}">${icon('check')} Complete</button>`}
+ <button class="btn quiet" data-action="notes" data-id="${b.id}">${done?'Edit record':'Notes'}</button></div>
+ <div class="plan-order">${index>=0&&count>1?move(-1,'up')+move(1,'down'):''}<button class="btn quiet" data-action="page-progress" data-id="${b.id}">Edit pages</button><button class="btn quiet" data-action="list-toggle" data-id="${b.id}" aria-label="Remove ${esc(b.title)} from reading list">Remove</button></div></article>`;
+}
+function readingListView(){
+ const r=listPlan();
+ if(!r.rows.length)return `<section class="plan-heading"><h1>Reading list</h1></section>
+ <section class="panel plan-empty">${window.LibraryArt.opening('books')}<h2>Choose your first books</h2>
+ <p>In All books, tap “Add to reading list” on the titles you want. Put them in order here, then set a read by date for daily, weekly and monthly page goals.</p>
+ <a class="btn primary" href="#books">Browse all books ${icon('arrow')}</a>
+ ${state.reading.readBy?`<button class="btn" data-action="list-goal">Read by ${prettyDate(state.reading.readBy)}</button>`:''}</section>${footer()}`;
+ const active=r.rows.filter(x=>!['skipped','done'].includes(x.status));
+ const rest=r.rows.filter(x=>['skipped','done'].includes(x.status));
+ return `${planHeader(r)}
+ <div class="section-head"><h2>Reading order</h2><a href="#books" class="btn quiet">${icon('plus')} Add books</a></div>
+ <div class="plan-stack">${active.map((row,i)=>planBook(row,i,active.length)).join('')}</div>
+ ${rest.length?`<details class="plan-rest" id="plan-rest" ${active.length?'':'open'}><summary>Completed & skipped · ${rest.length}</summary><div class="plan-stack">${rest.map(row=>planBook(row,-1,0)).join('')}</div></details>`:''}${footer()}`;
+}
+function openListLog(id){
+ const b=getBook(id);if(!b)return;
+ if(!pageInfo(b).pages){openNotes(id);$('#reading-total')?.focus();return;}
+ const target=listPlan().period('day')?.parts.find(part=>part.book.id===id);
+ showModal(`${modalHeader('Reading list',b.title,target?'Today’s stopping point · page '+number(target.to):b.author)}<div class="dialog-body">
+ ${progressEditor(b,'list')}<div class="dialog-bottom"><button class="btn quiet" data-action="edit-today" data-id="${id}">Adjust today</button>
+ <button class="btn" data-action="close-modal">Close</button></div></div>`,{type:'list-log',id});
+}
+
+function filteredBooks(){const q=ui.q.toLocaleLowerCase().trim();return state.catalog.filter(b=>{const p=progress(b.id);return (ui.topic==='all'||b.topic===ui.topic)&&(ui.status==='all'||(ui.status==='listed'?listIds().includes(b.id):ui.status==='notes'?hasNotes(b.id):p.status===ui.status))&&(!q||[b.title,b.author,topicById(b.topic)?.title,subById(b.topic,b.subtopic)?.title,...NOTE_FIELDS.map(([f])=>p[f])].filter(Boolean).join(' ').toLocaleLowerCase().includes(q));});}
 function bookResults(){const list=filteredBooks();return `<div class="results-label" aria-live="polite">${list.length} ${list.length===1?'book':'books'}${ui.topic==='unassigned'?' · Subject unconfirmed. Use “Edit title or placement” in a book’s notes to move it.':''}</div>${list.length?`<div class="book-list">${list.map(b=>bookRow(b,{showTopic:true})).join('')}</div>`:emptyHTML('No books match','Try a different title, author, note, or filter.','<button class="btn" data-action="reset-filters">Clear filters</button>')}`;}
-function booksView(){return `${openingCard('books','Your complete collection','All books','Find a title, follow an idea, or pick up where you left off.',`<button class="btn primary" data-action="new-book">${icon('plus')}Add book</button>`)}<div class="filter-bar"><label class="search-box">${icon('search')}<input id="library-search" type="search" class="input" placeholder="Search books, authors, or your notes" value="${esc(ui.q)}" aria-label="Search books, authors, or notes"></label><select id="library-topic-filter" aria-label="Filter by topic">${topicOptions(ui.topic)}</select><select id="library-status-filter" aria-label="Filter by reading status">${[['all','Any status'],['unread','Not started'],['reading','Reading'],['done','Completed'],['skipped','Skipped'],['notes','With notes']].map(([v,l])=>`<option value="${v}" ${ui.status===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="book-results">${bookResults()}</div>${footer()}`;}
+function booksView(){return `${openingCard('books','Your complete collection','All books','Choose books for your reading list, then set a deadline and plan your pages.',`<button class="btn primary" data-action="new-book">${icon('plus')}Add book</button>`)}<div id="list-link">${listLink()}</div><div class="filter-bar"><label class="search-box">${icon('search')}<input id="library-search" type="search" class="input" placeholder="Search books, authors, or your notes" value="${esc(ui.q)}" aria-label="Search books, authors, or notes"></label><select id="library-topic-filter" aria-label="Filter by topic">${topicOptions(ui.topic)}</select><select id="library-status-filter" aria-label="Filter by reading status">${[['all','Any status'],['listed','On reading list'],['unread','Not started'],['reading','Reading'],['done','Completed'],['skipped','Skipped'],['notes','With notes']].map(([v,l])=>`<option value="${v}" ${ui.status===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="book-results">${bookResults()}</div>${footer()}`;}
 function sourceMaterial(tid,sid){
  const list=booksIn(tid,sid).filter(b=>hasNotes(b.id));
  const children=sid==='all'?snapshots().filter(([k])=>k.startsWith(tid+':')&&!k.endsWith(':all')):[];
@@ -367,8 +515,8 @@ function understandingResults(){
 function understandingView(){return `${openingCard('understanding','The ideas you’ve made your own','My understanding','Your library, distilled into explanations you can return to, question, and refine.','<a class="btn primary" href="#home">Explore topics</a>')}<div class="filter-bar"><label class="search-box">${icon('search')}<input id="understanding-search" type="search" class="input" aria-label="Search your understandings" placeholder="Search an idea or topic" value="${esc(ui.understandingQ)}"></label><select id="understanding-topic-filter" aria-label="Filter understandings by topic">${topicOptions(ui.understandingTopic,'All topics',false)}</select><button class="btn" data-action="export-understandings">${icon('download')}Export</button><button class="icon-btn" data-action="print" aria-label="Print your understandings">${icon('print')}</button></div><div id="understanding-results">${understandingResults()}</div>${footer()}`;}
 function render(){
  route=readRoute();renderSidebar();
- $('#main-content').innerHTML=route.view==='home'?homeView():route.view==='topic'?topicView():route.view==='books'?booksView():understandingView();
- document.title=(route.view==='topic'?scopeTitle(route.topic,route.subtopic):route.view==='books'?'All books':route.view==='understanding'?'My understanding':'The Library')+' · Atlas OS';
+ $('#main-content').innerHTML=route.view==='home'?homeView():route.view==='topic'?topicView():route.view==='books'?booksView():route.view==='reading-list'?readingListView():route.view==='completed'?completedView():understandingView();
+ document.title=(route.view==='topic'?scopeTitle(route.topic,route.subtopic):route.view==='books'?'All books':route.view==='reading-list'?'Reading list':route.view==='completed'?'Books completed':route.view==='understanding'?'My understanding':'The Library')+' · Atlas OS';
  saveFeedback();replaceIcons();
 }
 function rerenderPreservingScroll(){rememberRoute();render();restoreRoute();}
@@ -384,7 +532,7 @@ function openNotes(id){
  return `<div class="field"><label for="note-${f}">${esc(label)}</label><textarea id="note-${f}" data-book-note="${id}" data-field="${f}" rows="${f==='notes'?6:f==='takeaway'?2:3}" style="${f==='takeaway'?'min-height:85px':''}" placeholder="${esc(prompts[f])}">${esc(p[f])}</textarea></div>`;
  });
  const where=topicById(b.topic)?b.subtopic+' · '+subById(b.topic,b.subtopic).title:b.topic==='reference'?'Reference':'To place · subject unconfirmed';
- showModal(`${modalHeader('Book notes',b.title,b.author)}<div class="dialog-body"><div class="notes-hint">${esc(where)}</div><div class="note-status"><div class="field"><label for="note-status">Reading status</label><select id="note-status" data-book-status="${id}">${Object.entries(STATUS).map(([s,l])=>`<option value="${s}" ${p.status===s?'selected':''}>${l}</option>`).join('')}</select></div><div class="field" id="completed-date-field" ${p.status==='done'?'':'hidden'}><label for="note-finished">Date completed</label><input id="note-finished" type="date" data-finished-date="${id}" value="${esc((p.completedAt||'').slice(0,10))}"></div></div>${readingFields(b)}${fields[0]}<button class="btn" data-action="practise-book" data-id="${id}">Practise explaining this · 60 seconds</button>${fields[1]}<details class="details-block" ${p.questions||p.application?'open':''}><summary>Question it & put it to use <span class="muted">· optional</span></summary>${fields[2]}${fields[3]}</details><div class="dialog-bottom"><div><span class="save-state">All changes saved on this browser</span><br><button class="back-link" style="font-size:11px" data-action="edit-book" data-id="${id}">Edit title or placement</button></div><div class="row wrap"><button class="btn" data-action="copy-book" data-id="${id}">${icon('copy')}Copy notes</button><button class="btn primary" data-action="close-modal">Done</button></div></div></div>`,{type:'book',id});
+ showModal(`${modalHeader('Book notes',b.title,b.author)}<div class="dialog-body"><div class="notes-hint">${esc(where)}</div><div class="row wrap">${listToggle(b)}</div><div class="note-status"><div class="field"><label for="note-status">Reading status</label><select id="note-status" data-book-status="${id}">${Object.entries(STATUS).map(([s,l])=>`<option value="${s}" ${p.status===s?'selected':''}>${l}</option>`).join('')}</select></div><div class="field" id="completed-date-field" ${p.status==='done'?'':'hidden'}><label for="note-finished">Date completed</label><input id="note-finished" type="date" data-finished-date="${id}" value="${esc((p.completedAt||'').slice(0,10))}"></div></div>${readingFields(b)}${fields[0]}<button class="btn" data-action="practise-book" data-id="${id}">Practise explaining this · 60 seconds</button>${fields[1]}<details class="details-block" ${p.questions||p.application?'open':''}><summary>Question it & put it to use <span class="muted">· optional</span></summary>${fields[2]}${fields[3]}</details><div class="dialog-bottom"><div><span class="save-state">All changes saved on this browser</span><br><button class="back-link" style="font-size:11px" data-action="edit-book" data-id="${id}">Edit title or placement</button></div><div class="row wrap"><button class="btn" data-action="copy-book" data-id="${id}">${icon('copy')}Copy notes</button><button class="btn primary" data-action="close-modal">Done</button></div></div></div>`,{type:'book',id});
 }
 function metadataSubOptions(tid,selected){
  if(['reference','unassigned'].includes(tid))return `<option value="${tid}">${tid==='reference'?'Reference':'To place'}</option>`;
@@ -490,7 +638,8 @@ function removeCustomBook(id){
  const book=getBook(id);if(!book||!id.startsWith('custom-')||blocked||conflict)return;
  const before=clone(state),index=state.catalog.findIndex(b=>b.id===id),daily={};
  for(const [day,rows]of Object.entries(state.reading.daily||{}))if(Object.hasOwn(rows,id))daily[day]=rows[id];
- const snapshot={id,book:clone(book),index,progress:state.progress[id]?clone(state.progress[id]):undefined,pageCount:state.reading.pageCounts[id],pagesRead:state.reading.pagesRead[id],daily};
+ const snapshot={id,book:clone(book),index,listIndex:listIds().indexOf(id),progress:state.progress[id]?clone(state.progress[id]):undefined,pageCount:state.reading.pageCounts[id],pagesRead:state.reading.pagesRead[id],daily};
+ if(snapshot.listIndex>=0)state.reading.list.splice(snapshot.listIndex,1);
  state.catalog=state.catalog.filter(b=>b.id!==id);delete state.progress[id];delete state.reading.pageCounts[id];delete state.reading.pagesRead[id];for(const rows of Object.values(state.reading.daily||{}))delete rows[id];
  if(!persist()){state=before;toast('Book could not be removed. Your saved records are kept.');return;}
  pendingBookUndo=snapshot;$('#modal').close();showBookUndo();
@@ -498,6 +647,7 @@ function removeCustomBook(id){
 function undoBookRemoval(){
  const snap=pendingBookUndo;if(!snap||blocked||conflict)return;if(getBook(snap.id)){toast('This book already exists. Undo did not overwrite it.');return;}
  const before=clone(state);state.catalog.splice(Math.min(snap.index,state.catalog.length),0,clone(snap.book));
+ if(snap.listIndex>=0)state.reading.list.splice(snap.listIndex,0,snap.id);
  if(snap.progress!==undefined)state.progress[snap.id]=clone(snap.progress);
  if(snap.pageCount!==undefined)state.reading.pageCounts[snap.id]=snap.pageCount;
  if(snap.pagesRead!==undefined)state.reading.pagesRead[snap.id]=snap.pagesRead;
@@ -512,12 +662,69 @@ function showBookUndo(){
  const undo=document.createElement('button');undo.type='button';undo.className='btn accent';undo.textContent='Undo';undo.onclick=undoBookRemoval;
  const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='icon-btn';dismiss.textContent='×';dismiss.setAttribute('aria-label','Dismiss book removal undo');dismiss.onclick=()=>{pendingBookUndo=null;bar.remove();};bar.append(message,undo,dismiss);document.body.append(bar);
 }
-function routeAfterEdit(){if(route.view==='books')$('#book-results').innerHTML=bookResults();else rerenderPreservingScroll();}
+function routeAfterEdit(){
+ if(route.view==='books'){$('#book-results').innerHTML=bookResults();$('#list-link').innerHTML=listLink();}
+ else rerenderPreservingScroll();
+}
+function saveList(ids,message){
+ state.reading.list=ids;ui.anchor='';
+ const saved=persist();
+ toast(saved?message:'List changes are in this tab only. Export a backup.');
+}
+function changeList(el,id){
+ if(!getBook(id))return;
+ const ids=listIds(),remove=ids.includes(id);
+ saveList(remove?ids.filter(x=>x!==id):[...ids,id],remove?'Removed from the list. Your book and notes are kept.':progress(id).status==='skipped'?'Added as skipped. Choose Include in goal to count its pages.':'Added to your reading list.');
+ if(el.closest('dialog')){
+  el.outerHTML=listToggle(getBook(id));
+  $('#modal .list-toggle')?.focus({preventScroll:true});
+ }else if(route.view==='books'&&ui.status!=='listed'){
+  el.outerHTML=listToggle(getBook(id));
+  $('#list-link').innerHTML=listLink();
+  document.querySelector(`[data-action="list-toggle"][data-id="${id}"]`)?.focus({preventScroll:true});
+ }else routeAfterEdit();
+}
+function moveListBook(el,id){
+ const ids=[...listIds()],step=Number(el.dataset.step);
+ const active=ids.filter(key=>!['done','skipped'].includes(progress(key).status));
+ const rank=active.indexOf(id),other=active[rank+step];if(rank<0||!other)return;
+ const a=ids.indexOf(id),b=ids.indexOf(other);
+ [ids[a],ids[b]]=[other,id];
+ saveList(ids,'Moved to position '+(rank+step+1)+'.');routeAfterEdit();
+ const row=document.querySelector(`[data-list-book="${id}"]`);
+ (row.querySelector(`[data-step="${step}"]:enabled`)||row.querySelector('[data-step]:enabled'))?.focus({preventScroll:true});
+ row.scrollIntoView({block:'nearest'});
+}
+function updateSchedule(el){
+ const r=listPlan();if(!r.scheduled||r.complete)return;
+ $('.plan-schedule').outerHTML=planSchedule(r);
+ const key=el.dataset.action==='plan-unit'?`[data-unit="${ui.unit}"]`:`[aria-label="${el.getAttribute('aria-label')}"]:enabled`;
+ ($('.plan-schedule '+key)||$('.plan-schedule [aria-pressed="true"]'))?.focus({preventScroll:true});
+}
 
 document.addEventListener('click',async event=>{
  const el=event.target.closest('[data-action]');if(!el)return;
  const a=el.dataset.action,id=el.dataset.id,key=el.dataset.key;
- if(a==='choose-goal'&&['finish','understand','apply'].includes(el.dataset.goal)&&!state.goal){state.goal=el.dataset.goal;if(persist()){render();toast('Your reading aim is saved.');}}
+ if(a==='list-toggle')changeList(el,id);
+ else if(a==='list-move')moveListBook(el,id);
+ else if(a==='list-goal')openListGoal();
+ else if(a==='clear-list-goal'){
+  delete state.reading.readBy;ui.anchor='';const saved=persist();$('#modal').close();
+  toast(saved?'Goal cleared. Your list and progress are kept.':'Not saved. Export a backup.');
+ }
+ else if(a==='plan-days'){
+  const field=$('#list-read-by');field.value=Reading.dateAt(Reading.dayNumber(localDate())+Number(el.dataset.days)-1);
+  $('#plan-preview').innerHTML=goalPreview(field.value);
+ }
+ else if(a==='plan-unit'){ui.unit=el.dataset.unit;ui.anchor='';updateSchedule(el);}
+ else if(a==='plan-step'){ui.anchor=el.dataset.date;updateSchedule(el);}
+ else if(a==='list-log')openListLog(id);
+ else if(a==='list-finish'){
+  setStatus(id,'done');routeAfterEdit();
+  toast(storageError||conflict?'Not saved. Export a backup.':'Book completed. Edit it in Books completed.');
+ }
+ else if(a==='reset-completed'){ui.finishedQ='';ui.finishedTopic='all';render();}
+ else if(a==='choose-goal'&&['finish','understand','apply'].includes(el.dataset.goal)&&!state.goal){state.goal=el.dataset.goal;if(persist()){render();toast('Your reading aim is saved.');}}
  else if(a==='edit-priorities')openPriorities();
  else if(a==='reset-priorities'&&modalContext?.type==='priorities'){modalContext.order=seed.topics.map(t=>t.id);$('#priority-list').innerHTML=priorityRows(modalContext.order);$('#priority-feedback').textContent='Original order restored in this preview. Save to apply.';}
  else if(a==='settings')openSettings();
@@ -573,6 +780,8 @@ document.addEventListener('input',event=>{
  else if(el.id==='reading-deadline'){saveGoalDate(el);}
  else if(el.id==='reading-total'){$('#reading-current').max=Number(el.value)>0?el.value:100000;}
  else if(el.id==='edit-title'){el.setCustomValidity('');}
+ else if(el.id==='list-read-by')$('#plan-preview').innerHTML=goalPreview(el.value);
+ else if(el.id==='completed-search'){ui.finishedQ=el.value;$('#completed-results').innerHTML=completedResults();}
  else if(el.id==='library-search'){ui.q=el.value;$('#book-results').innerHTML=bookResults();}
  else if(el.id==='understanding-search'){ui.understandingQ=el.value;$('#understanding-results').innerHTML=understandingResults();}
  else if(el.dataset.bookNote){const id=el.dataset.bookNote,f=el.dataset.field;if(!getBook(id)||!NOTE_FIELDS.some(([name])=>name===f))return;const p=ensureProgress(id);p[f]=el.value;p.updatedAt=now();persist();}
@@ -589,6 +798,7 @@ document.addEventListener('change',event=>{
  else if(el.dataset.bookStatus){setStatus(el.dataset.bookStatus,el.value);$('#completed-date-field').hidden=el.value!=='done';$('#note-finished').value=(progress(el.dataset.bookStatus).completedAt||'').slice(0,10);const current=$('#reading-current');if(current){current.disabled=el.value==='done';current.value=el.value==='done'?(pageInfo(getBook(el.dataset.bookStatus)).pages||0):(state.reading.pagesRead[el.dataset.bookStatus]||0);}}
  else if(el.dataset.finishedDate){const p=ensureProgress(el.dataset.finishedDate);if(p.status==='done'){p.completedAt=el.value;p.updatedAt=now();persist();}}
  else if(el.id==='scope-select'){navigate(scopeRoute(route.topic,el.value,route.tab));}
+ else if(el.id==='completed-topic'){ui.finishedTopic=el.value;$('#completed-results').innerHTML=completedResults();}
  else if(el.id==='library-topic-filter'){ui.topic=el.value;$('#book-results').innerHTML=bookResults();}
  else if(el.id==='library-status-filter'){ui.status=el.value;$('#book-results').innerHTML=bookResults();}
  else if(el.id==='understanding-topic-filter'){ui.understandingTopic=el.value;$('#understanding-results').innerHTML=understandingResults();}
@@ -599,6 +809,12 @@ document.addEventListener('change',event=>{
  else if(el.id==='import-file')previewImport(el.files?.[0]);
 });
 document.addEventListener('submit',event=>{
+ if(event.target.id==='list-goal-form'){
+  event.preventDefault();const field=$('#list-read-by');field.min=localDate();
+  if(!field.reportValidity()||Reading.dayNumber(field.value)===null)return;
+  state.reading.readBy=field.value;ui.unit='day';ui.anchor='';
+  const saved=persist();$('#modal').close();toast(saved?'Reading goal saved.':'Not saved. Export a backup.');return;
+ }
  if(event.target.id==='priority-form'&&modalContext?.type==='priorities'){event.preventDefault();state.topicOrder=[...modalContext.order];const saved=persist();$('#modal').close();rerenderPreservingScroll();toast(saved?'Section priorities saved.':'Priorities are in this tab only. Export a backup.');return;}
 
  if(event.target.dataset.progressForm){
@@ -608,6 +824,11 @@ document.addEventListener('submit',event=>{
   const previous=state.reading.pagesRead[id]||0;
   Reading.logProgress(state.reading,id,value,localDate());const p=ensureProgress(id);if(value>0&&p.status==='unread'){p.status='reading';p.startedAt=p.startedAt||now();}p.updatedAt=now();
   const saved=persist(),place=form.dataset.place,strip=$('.continue-strip'),x=strip?.scrollLeft||0;
+  if(place==='list'){
+   ui.anchor='';$('#modal').close();
+   toast(saved?(value===total?'Last page reached. Tap Complete to finish the book.':value>previous?pageLabel(value-previous)+' logged.':'Page reached updated.'):'Not saved. Export a backup.');
+   return;
+  }
   routeAfterEdit();if($('.continue-strip'))$('.continue-strip').scrollLeft=x;
   const active=document.querySelector(`[data-progress-form="${id}"][data-place="${place}"]`);
   if(active){const disclosure=active.closest('details');if(disclosure)disclosure.open=true;previewProgress(active,value);active.querySelector('[data-progress-feedback]').textContent=saved?(value>previous?number(value-previous)+' pages closer to finishing. '+number(total-value)+' pages remaining.':value<previous?'Page corrected to '+number(value)+'.':'Already saved at page '+number(value)+'.'):'Not saved — export a backup.';active.querySelector('[type="submit"]').focus({preventScroll:true});}
@@ -654,6 +875,7 @@ $('#modal').addEventListener('click',e=>{if(e.target===$('#modal')){const r=$('#
 document.addEventListener('click',event=>{const a=event.target.closest?.('a[href^="#"]');if(a&&a.hash!==location.hash)rememberRoute();},true);
 window.addEventListener('scroll',()=>{if(restoringRoute||routeKey()!==routeKey(readRoute()))return;const key=routeKey(),saved=routePlaces.get(key)||{drafts:{},open:[]};saved.y=window.scrollY;routePlaces.set(key,saved);},{passive:true});
 window.addEventListener('hashchange',()=>{
+ if(readRoute().view==='completed'){ui.finishedQ='';ui.finishedTopic='all';routePlaces.delete('#completed');}
  const serial=++routeRestoreSerial;restoringRoute=true;if($('#modal').open)$('#modal').close();render();const saved=routePlaces.get(routeKey());restoreRoute(saved);
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(serial!==routeRestoreSerial)return;restoreRoute(saved);requestAnimationFrame(()=>{if(serial!==routeRestoreSerial)return;restoreRoute(saved);restoringRoute=false;});});else restoringRoute=false;
 });
@@ -666,11 +888,21 @@ window.addEventListener('storage',event=>{
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(getTheme()==='system')applyTheme('system');});
 window.addEventListener('beforeunload',event=>{if(storageError||conflict||blocked){event.preventDefault();event.returnValue='Your changes are not saved. Export a backup before leaving.';}});
 // Public hooks are intentionally read-only and limited to metadata for diagnostics.
-Object.defineProperty(window,'LibraryInfo',{value:Object.freeze({version:'1.6.0',schemaVersion:1,storageKey:KEY,seedBooks:seed.books.length,topics:TOPICS.length}),writable:false});
+Object.defineProperty(window,'LibraryInfo',{value:Object.freeze({version:'1.7.0',schemaVersion:1,storageKey:KEY,seedBooks:seed.books.length,topics:TOPICS.length}),writable:false});
 let dailyDisplayDate=localDate();
-window.setInterval?.(()=>{if(!document.hidden&&localDate()!==dailyDisplayDate){dailyDisplayDate=localDate();refreshGoalPreview();refreshDailyProgress();}},60000);
-window.addEventListener('pageshow',()=>{refreshGoalPreview();refreshDailyProgress();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshGoalPreview();refreshDailyProgress();}});
+function refreshReadingDay(){
+ if(document.hidden)return;
+ const today=localDate();
+ if(today!==dailyDisplayDate){
+  dailyDisplayDate=today;ui.anchor='';
+  if(route.view==='reading-list')rerenderPreservingScroll();
+  if($('#list-read-by')){$('#list-read-by').min=today;$('#plan-preview').innerHTML=goalPreview($('#list-read-by').value);}
+ }
+ refreshGoalPreview();refreshDailyProgress();
+}
+window.setInterval?.(()=>{if(localDate()!==dailyDisplayDate)refreshReadingDay();},60000);
+window.addEventListener('pageshow',refreshReadingDay);
+document.addEventListener('visibilitychange',refreshReadingDay);
 applyTheme(getTheme());replaceIcons();render();
 })();
 

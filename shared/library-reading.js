@@ -28,6 +28,16 @@ function normalize(raw,catalog,validScope){
    out[field][key]=value;
   }
  }
+ // These fields stay optional so an ordinary edit preserves legacy backups.
+ if(raw.list!==undefined){
+  if(!Array.isArray(raw.list)||raw.list.length>5000||raw.list.some(id=>!ids.has(id))||new Set(raw.list).size!==raw.list.length)
+   throw Error('Invalid reading list. Nothing has been replaced.');
+  out.list=[...raw.list];
+ }
+ if(raw.readBy!==undefined){
+  if(dayNumber(raw.readBy)===null)throw Error('Invalid reading list deadline. Nothing has been replaced.');
+  out.readBy=raw.readBy;
+ }
  if(raw.daily!==undefined){
   if(!raw.daily||typeof raw.daily!=='object'||Array.isArray(raw.daily))throw Error('Invalid daily reading log. Nothing has been replaced.');
   out.daily={};
@@ -80,6 +90,56 @@ function summary(books,progress,reading,references,seedBooks,deadline,today){
   complete:books.length-skipped>0&&remaining===0&&unknownRemaining===0,
   daily:days!==null&&days>0?Math.ceil(remaining/days):null};
 }
+// Allocate whole pages by cumulative progress, so days, calendar weeks,
+// calendar months and book boundaries always agree, even across DST.
+const dateAt=day=>new Date(day*86400000).toISOString().slice(0,10);
+function periodBounds(day,unit){
+ const d=new Date(day*86400000),y=d.getUTCFullYear(),m=d.getUTCMonth();
+ if(unit==='month')return [Date.UTC(y,m,1)/86400000,Date.UTC(y,m+1,1)/86400000-1];
+ if(unit==='week'){const monday=day-(d.getUTCDay()+6)%7;return [monday,monday+6];}
+ return [day,day];
+}
+function plan(books,progress,reading,references,seedBooks,deadline,today){
+ const r=summary(books,progress,reading,references,seedBooks,deadline,today);
+ const start=dayNumber(today),end=dayNumber(deadline);
+ const scheduled=r.days>0&&r.included>0&&!r.unknownRemaining;
+ const baseline=r.remaining+r.todayRead;
+ const dueBy=day=>day<start?0:Math.max(0,Math.ceil(baseline*(Math.min(end,day)-start+1)/r.days)-r.todayRead);
+ const slot=offset=>dateAt(start+Math.floor((r.todayRead+offset)*r.days/baseline));
+ let offset=0;
+ const rows=books.map(book=>{
+  const status=progress[book.id]?.status||'unread',info=pageInfo(book,reading,references,seedBooks);
+  const read=status==='done'?info.pages:Math.min(info.pages||100000,reading.pagesRead[book.id]||0);
+  const left=status==='skipped'||status==='done'?0:info.pages===null?null:info.pages-read;
+  const row={book,status,...info,read,left,offset};
+  if(scheduled&&left){row.from=slot(offset);row.to=slot(offset+left-1);}
+  offset+=left||0;return row;
+ });
+ function period(unit,anchor=today){
+  if(!scheduled)return null;
+  const day=Math.min(end,Math.max(start,dayNumber(anchor)??start));
+  const [lo,hi]=periodBounds(day,unit),first=Math.max(lo,start),last=Math.min(hi,end);
+  const a=dueBy(first-1),b=dueBy(last),parts=[];
+  for(const row of rows){
+   if(!row.left)continue;
+   const low=Math.max(0,a-row.offset),high=Math.min(row.left,b-row.offset);
+   if(high>low)parts.push({book:row.book,from:row.read+low+1,to:row.read+high});
+  }
+  let logged=0;
+  if(first===start){
+   // Count numeric logs only. A status change alone never earns pages.
+   const credits=new Map();
+   for(let i=lo;i<=start;i++){
+    const entries=reading.daily?.[dateAt(i)];
+    if(entries)for(const [id,n] of Object.entries(entries))credits.set(id,(credits.get(id)||0)+n);
+   }
+   for(const row of rows)if(row.status!=='skipped'&&row.pages)logged+=Math.min(row.read,credits.get(row.book.id)||0);
+  }
+  return {from:dateAt(first),to:dateAt(last),prev:first>start?dateAt(first-1):null,next:last<end?dateAt(last+1):null,
+   left:b-a,logged,target:logged+b-a,parts};
+ }
+ return {...r,rows,scheduled,period,average:scheduled?r.remaining/r.days:null};
+}
 function normalizeOrder(raw,ids){
  if(raw===undefined)return [...ids];
  if(!Array.isArray(raw)||raw.length!==ids.length||new Set(raw).size!==ids.length||raw.some(id=>!ids.includes(id)))throw Error('Invalid section priorities. Nothing has been replaced.');
@@ -89,5 +149,5 @@ function movePriority(order,id,rank){
  if(!order.includes(id)||!Number.isInteger(rank)||rank<1||rank>order.length)throw Error('Choose a valid priority.');
  const next=order.filter(value=>value!==id);next.splice(rank-1,0,id);return next;
 }
-window.LibraryReading=Object.freeze({normalizeOrder,movePriority,validPages,validProgress,dayNumber,empty,normalize,logProgress,pageInfo,summary});
+window.LibraryReading=Object.freeze({plan,dateAt,normalizeOrder,movePriority,validPages,validProgress,dayNumber,empty,normalize,logProgress,pageInfo,summary});
 })();

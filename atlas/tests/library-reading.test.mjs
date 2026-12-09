@@ -147,3 +147,60 @@ test('daily logs round-trip and malformed daily imports are rejected without tou
  for(const daily of [null,[],{'2026-02-30':{}},{'2026-09-28':[]},{'2026-09-28':{'custom-a':-1}},{'2026-09-28':{'custom-a':1.5}},{'2026-09-28':{'custom-a':'21'}}])assert.throws(()=>R.normalize({...reading,daily},books,scope));
  assert.equal(reading.daily['2026-09-28']['custom-a'],21);
 });
+
+const plan=(reading,deadline='2026-12-17',progress={},today='2026-12-08',order=books)=>
+ R.plan(order,progress,reading,{},[],deadline,today);
+
+test('optional ordered reading list and read-by date round-trip without changing independent topic goals',()=>{
+ const data={...R.empty(),goals:{'1:all':'2027-01-31'},list:['custom-b','custom-a'],readBy:'2027-03-30'};
+ assert.deepEqual(plain(R.normalize(plain(data),books,scope)),plain(data));
+ for(const list of [null,{},['custom-a','custom-a'],['custom-missing'],[42]])
+  assert.throws(()=>R.normalize({...data,list},books,scope));
+ for(const readBy of ['2027-02-29','',null,0])assert.throws(()=>R.normalize({...data,readBy},books,scope));
+});
+
+test('list schedule splits a day across books, keeps the finish date and adjusts after a page correction',()=>{
+ const data={...R.empty(),pageCounts:{'custom-a':15,'custom-b':93},pagesRead:{'custom-a':8}};
+ let r=plan(data);
+ assert.equal(r.total,108);assert.equal(r.average,10);assert.equal(r.days,10);
+ assert.deepEqual(plain(r.period('day').parts),[{book:books[0],from:9,to:15},{book:books[1],from:1,to:3}]);
+ assert.deepEqual(plain(r.rows.map(x=>[x.from,x.to])),[['2026-12-08','2026-12-08'],['2026-12-08','2026-12-17']]);
+ assert.equal(r.period('week').left,60);assert.equal(r.period('month').left,100);
+ R.logProgress(data,'custom-a',15,'2026-12-08');r=plan(data);
+ assert.equal(r.period('day').target,10);assert.equal(r.period('day').left,3);
+ assert.equal(r.period('week').logged,7);assert.equal(r.period('week').left,53);
+ R.logProgress(data,'custom-a',11,'2026-12-08');r=plan(data);
+ assert.equal(r.period('day').left,7);assert.equal(r.period('day').logged,3);
+ assert.equal(r.period('week',r.period('week').next).left,40);
+ const tomorrow=plan(data,'2026-12-17',{},'2026-12-09');
+ assert.equal(tomorrow.period('day').logged,0);assert.equal(tomorrow.period('day').target,11);
+ assert.equal(tomorrow.period('week').logged,3);
+});
+
+test('weekly and monthly targets stop on calendar boundaries and never double count rounded pages',()=>{
+ const data={...R.empty(),pageCounts:{'custom-a':133,'custom-b':177},pagesRead:{'custom-a':6}};
+ for(const [from,to] of [['2026-12-27','2027-01-05'],['2028-02-27','2028-03-15'],['2026-03-08','2026-03-08'],['2026-12-01','2028-01-31']]){
+  const r=plan(data,to,{},from);
+  for(const unit of ['day','week','month']){
+   let n=0,a=from,prev=null;
+   while(a){
+    const p=r.period(unit,a);assert.equal(p.from,a);assert.equal(p.prev,prev);
+    assert.equal(p.parts.reduce((sum,x)=>sum+x.to-x.from+1,0),p.left);
+    n+=p.left;prev=p.to;a=p.next;
+   }
+   assert.equal(prev,to);assert.equal(n,r.remaining);
+  }
+ }
+ const dec=plan(data,'2027-01-05',{},'2026-12-27');
+ assert.equal(dec.period('month').left,152);assert.equal(dec.period('week').left,31);
+ assert.equal(dec.period('month').next,'2027-01-01');
+});
+
+test('list with unknown counts, skipped books, completed books and past dates has no misleading schedule',()=>{
+ const data={...R.empty(),pageCounts:{'custom-a':null,'custom-b':100}};
+ assert.equal(plan(data).period('day'),null);
+ assert.equal(plan(data,'2026-12-17',{'custom-a':{status:'skipped'}}).average,10);
+ assert.equal(plan(data,'2026-12-17',{'custom-a':{status:'done'}}).period('month').left,100);
+ const overdue=plan(data,'2026-12-07');assert.equal(overdue.overdue,true);assert.equal(overdue.period('day'),null);
+ assert.equal(plan(data,'2026-12-17',{},'2026-12-08',[]).scheduled,false);
+});
