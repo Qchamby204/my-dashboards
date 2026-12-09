@@ -223,3 +223,38 @@ test('A manually added Playbook keeps its notes, placement, ID, list position an
  assert.deepEqual(after.reading,reading);
  assert.equal(after.progress[custom.id].notes,'Keep');
 });
+
+test('All catalogue titles have a distinct, brief overview, independent of reading records',()=>{
+ const app=boot(undefined,'system','#books');
+ const {books,overviews}=app.window.ATLAS_LIBRARY_CATALOG;
+ assert.deepEqual(Object.keys(overviews).sort(),Array.from(books,b=>b.id).sort());
+ assert.equal(new Set(Object.values(overviews)).size,books.length);
+ for(const {id} of books){
+  assert.ok(overviews[id].length>=60&&overviews[id].length<=200,id);
+  assert.doesNotMatch(overviews[id],/[<>]|https?:|[—;]/,id);
+ }
+ assert.equal(app.nodes.get('#main-content').innerHTML.split('class="book-overview"').length-1,books.length);
+ assert.deepEqual(app.writes,[]);
+});
+test('Overviews follow the work across placements, stay searchable and never become personal notes',()=>{
+ const seed=boot().window.ATLAS_LIBRARY_CATALOG;
+ const jolt=seed.books.find(b=>b.id==='b-4C-04');
+ const moved={...jolt,topic:'5',subtopic:'5A'};
+ const other={...seed.books[0],title:'Another book entirely',author:'Another writer'};
+ const mine={id:'custom-local',topic:'5',subtopic:'5A',title:'My own book',author:'',overview:'A personal overview with <b>markup</b> & symbols.'};
+ const catalog=[moved,other,mine];
+ const raw=JSON.stringify({schemaVersion:1,catalog,progress:{[jolt.id]:{notes:'My own thoughts',status:'reading'}}});
+ const app=boot(raw,'system','#books');
+ const search=value=>{app.events.get('input')({target:{id:'library-search',dataset:{},value}});return app.nodes.get('#book-results').innerHTML;};
+ const result=search('buyer indecision');
+ assert.ok(result.includes('The JOLT Effect'));assert.ok(!result.includes(other.title));
+ assert.ok(search('personal overview').includes('&lt;b&gt;markup&lt;/b&gt; &amp; symbols.'));
+ assert.ok(!search('').includes(seed.overviews[other.id]));
+ assert.deepEqual(app.writes,[]);
+ app.events.get('input')({target:{dataset:{bookNote:jolt.id,field:'takeaway'},value:'One idea'}});
+ const after=JSON.parse(app.storage.get('atlas.library.v1'));
+ assert.deepEqual(after.catalog.slice(0,3),catalog);
+ assert.equal(after.progress[jolt.id].notes,'My own thoughts');
+ assert.equal(after.progress[jolt.id].takeaway,'One idea');
+ assert.ok(!JSON.stringify(after).includes('buyer indecision'));
+});

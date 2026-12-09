@@ -1425,3 +1425,24 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
  #book-results .catalogue-more:not([hidden]){animation:library-reveal .15s ease-out}
  #book-results .tile-action{transition:background-color .14s ease}
 }
+
+/* Short descriptions share the card's reading column. Compact rows stay
+   collapsed until the reader opens that book's existing controls. */
+html[data-atlas-app=library] .book-overview{
+ margin:8px 0 10px;max-width:68ch;min-width:0;
+ font:400 .94rem/1.48 var(--neo-font);letter-spacing:0;text-align:left;
+ color:var(--neo-ink);overflow-wrap:anywhere;white-space:normal
+}
+#book-results .catalogue-row>.book-overview{margin:0}
+#book-results[data-layout=compact] .catalogue-row:has(.tile-peek[aria-expanded=false])>.book-overview{display:none}
+#modal .notes-hint:has(+.book-overview){margin-bottom:6px}
+#modal .book-overview{margin:0 0 16px}
+#modal .book-overview+.row{margin-bottom:16px}
+#modal #edit-overview{min-height:6.5em;resize:vertical}
+html[data-atlas-app=library] .shelf-book .book-overview{font-size:.89rem;margin:8px 0 14px}
+@container (min-width:740px){
+ #book-results[data-layout=cards] .catalogue-row:has(>.book-overview) .tile-heading{grid-row:1}
+ #book-results[data-layout=cards] .catalogue-row>.book-overview{grid-column:1;grid-row:2}
+ #book-results[data-layout=compact] .catalogue-row>.book-overview{grid-column:1/-1;grid-row:2}
+ #book-results[data-layout=compact] .catalogue-row:has(>.book-overview) .catalogue-actions{grid-row:3}
+}
