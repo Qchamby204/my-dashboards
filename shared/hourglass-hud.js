@@ -90,7 +90,7 @@
     });
     const first = !wall;
     if (window.IntersectionObserver) new IntersectionObserver(e => { wallVisible = e[0].isIntersecting; kickWall(); }).observe(grid);
-    if (!canvas.__pick) { canvas.__pick = true; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Life wall. Drag up or down to move through time, tap a week to read it. Arrow keys move a year.'); wireWall(canvas); }
+    if (!canvas.__pick) { canvas.__pick = true; canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Life wall. Tap a week to read it. Use the time rail beside it, or the arrow keys, to move through the years.'); wireWall(canvas); }
     const nowAt = types.findIndex(x => x.t === 'now'), keep = wall?.grid === grid;
     wall = {grid, sig, canvas, types, focus: keep ? wall.focus : (nowAt >= 0 ? Math.floor(nowAt / 52) + .5 : 0), vel: 0, drag: false, tween: null,
       birthYear: +(grid.dataset.birthYear || 0), pick: keep ? wall.pick : -1, pickAt: 0, rows: Math.ceil(types.length / 52), born: first && !still() ? performance.now() : -1e9, glow: wall?.canvas === canvas ? wall.glow : window.AtlasHUDCore.bloom(canvas, {strength: 1.5, threshold: .3})};
@@ -106,9 +106,11 @@
     if (wall.tween) {
       const k = Math.min(1, (now - wall.tween.t0) / 650), e = 1 - Math.pow(1 - k, 3);
       wall.focus = wall.tween.from + (wall.tween.to - wall.tween.from) * e;
+      window.HourglassWallMoved?.(wall.focus);
       if (k >= 1) wall.tween = null; else moving = true;
     } else if (!wall.drag && Math.abs(wall.vel) > .002) {
       wall.focus += wall.vel * 16; wall.vel *= .93; moving = true;
+      window.HourglassWallMoved?.(Math.max(0, Math.min(wall.rows, wall.focus)));
     }
     wall.focus = Math.max(0, Math.min(wall.rows, wall.focus));
     // Idle frames run gently once the years have filled in.
@@ -256,35 +258,41 @@
     wall.pick = best[7]; wall.pickAt = performance.now(); kickWall();
     window.HourglassPickWeek?.(best[7]);
   }
-  // Drag to roll the drum through time; a short tap reads a week.
+  // On touch the wall scrolls the page like any other content and a tap reads a
+  // week; travelling through time belongs to the rail beside it. A mouse or pen
+  // can still drag the drum directly, since that never competes with scrolling.
   function wireWall(canvas) {
-    let y0 = 0, x0 = 0, f0 = 0, lastY = 0, lastT = 0, moved = false;
+    let y0 = 0, x0 = 0, f0 = 0, lastY = 0, lastT = 0, moved = false, active = false, touch = false;
     canvas.addEventListener('pointerdown', e => {
-      if (!wall) return; wall.drag = true; wall.tween = null; wall.vel = 0; moved = false;
+      if (!wall) return; active = true; moved = false; touch = e.pointerType === 'touch';
       y0 = lastY = e.clientY; x0 = e.clientX; f0 = wall.focus; lastT = performance.now();
-      canvas.setPointerCapture?.(e.pointerId); kickWall();
+      if (!touch) { wall.drag = true; wall.tween = null; wall.vel = 0; canvas.setPointerCapture?.(e.pointerId); kickWall(); }
     });
     canvas.addEventListener('pointermove', e => {
-      if (!wall?.drag) return;
-      if (Math.abs(e.clientY - y0) > 6) moved = true;
+      if (!active) return;
+      if (Math.abs(e.clientY - y0) > 6 || Math.abs(e.clientX - x0) > 6) moved = true;
+      if (touch || !wall?.drag) return;
       const rowsPerPx = (wall.rows * .5) / (canvas.clientHeight * .48 * Math.PI / 2);
       wall.focus = Math.max(0, Math.min(wall.rows, f0 + (e.clientY - y0) * rowsPerPx));
       const tn = performance.now(); if (tn > lastT) wall.vel = (e.clientY - lastY) * rowsPerPx / (tn - lastT); lastY = e.clientY; lastT = tn;
       window.HourglassWallMoved?.(wall.focus); kickWall();
     });
-    const end = e => {
-      if (!wall?.drag) return; wall.drag = false;
+    canvas.addEventListener('pointerup', e => {
+      if (!active || !wall) return; active = false; wall.drag = false;
       if (!moved) { const r = canvas.getBoundingClientRect(); pickAt(e.clientX - r.left, e.clientY - r.top); wall.vel = 0; }
-      else if (still()) wall.vel = 0;
+      else if (still() || touch) wall.vel = 0;
       kickWall();
-    };
-    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+    });
+    // The browser took the gesture for scrolling: let it go, pick nothing.
+    canvas.addEventListener('pointercancel', () => { active = false; if (wall) { wall.drag = false; wall.vel = 0; } });
     canvas.addEventListener('keydown', e => {
       if (!wall) return; const step = {ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10}[e.key];
-      if (step) { e.preventDefault(); focusWall(wall.focus + step); }
+      if (step) { e.preventDefault(); focusWall(wall.focus + step - .5); }
       if (e.key === 'Home') { e.preventDefault(); focusWall(-1); }
     });
   }
+  // Set the focus row directly, for the rail's live drag.
+  window.HourglassWallSet = row => { if (!wall) return; wall.tween = null; wall.vel = 0; wall.focus = Math.max(0, Math.min(wall.rows, row)); kickWall(); };
   function focusWall(row) {
     if (!wall) return;
     const nowIndex = wall.types.findIndex(x => x.t === 'now');

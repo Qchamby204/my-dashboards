@@ -6,7 +6,7 @@
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f"}</script>
 <script src="shared/record-guard.js?v=f6acb277f94b"></script>
 <meta charset="utf-8"/>
-<meta name="hourglass-build" content="fa0fcca6b57e">
+<meta name="hourglass-build" content="1c7fbf8c495e">
 <script>
 /* GitHub Pages lets browsers keep this page for up to ten minutes, and a home
    screen app can hold it longer. On open and on return, ask the server for the
@@ -122,9 +122,9 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=8eecaeedd112">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6b35bc07ec69">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/hourglass-hud.js?v=4a24d1a89d9c" defer></script>
+<script src="shared/hourglass-hud.js?v=28850b9cae49" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -642,13 +642,21 @@ function viewWeeks(){
     }
     h+='</div></div>';
   }
-  h+='</div></div>';
+  h+='</div>';
+  var rows=total/52, pctOf=function(age){ return Math.max(0,Math.min(100,age/rows*100)).toFixed(2); }, nowAge=Math.floor(aN)+.5;
+  h+='<div class="hgx-rail" id="hgxRail" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Time rail: move the wall through the years" aria-valuemin="0" aria-valuemax="'+rows+'" aria-valuenow="'+Math.floor(aN)+'" aria-valuetext="Age '+Math.floor(aN)+'">'
+    +'<span class="hgx-rail-end top">'+rows+'</span><span class="hgx-rail-end bot">0</span>'
+    +'<div class="hgx-rail-track" id="hgxRailTrack"><i class="hgx-rail-lived" style="height:'+pctOf(aN)+'%"></i>';
+  marks.forEach(function(m){ if(m.age>=0&&m.age<=rows) h+='<b class="k-'+m.kind+'" style="bottom:'+pctOf(m.age)+'%'+(m.color?';--mk:'+esc(m.color):'')+'"></b>'; });
+  h+='<b class="k-now" style="bottom:'+pctOf(aN)+'%"></b>'
+    +'<span class="hgx-rail-thumb" id="hgxRailThumb" style="bottom:'+pctOf(nowAge)+'%"><span id="hgxRailAge">'+Math.floor(aN)+'</span></span></div></div>';
+  h+='</div>';
   h+='<div class="hgx-wallnav" role="group" aria-label="Move the wall through time">'
     +'<button type="button" class="hgx-jump" data-wall-to="0">Birth</button>'
     +'<button type="button" class="hgx-jump" data-wall-to="-1">Now</button>'
     +'<button type="button" class="hgx-jump retire" data-wall-to="'+R+'">Retire</button>'
     +'<button type="button" class="hgx-jump" data-wall-to="'+Math.min(H,120)+'">Age '+Math.min(H,120)+'</button></div>';
-  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Drag the wall to move through time. Tap a week to read it.</span></div>';
+  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Slide the rail on the right to travel through the years. Tap a week to read it.</span></div>';
   h+='<div class="hgx-legend">'
     +'<span><i class="k-now"></i>This week</span>'
     +(hasMile?'<span><i class="k-mile"></i>Milestone</span>':'')
@@ -686,7 +694,37 @@ function viewWeeks(){
   h+='</section>';
   return h;
 }
+function mountRail(){
+  var rail=document.getElementById("hgxRail"), track=document.getElementById("hgxRailTrack"), thumb=document.getElementById("hgxRailThumb"), lbl=document.getElementById("hgxRailAge");
+  if(!rail||rail.__w) return; rail.__w=true;
+  var rows=+rail.getAttribute("aria-valuemax");
+  var rowAt=function(y){ var r=track.getBoundingClientRect(); return Math.max(0,Math.min(rows,(1-(y-r.top)/r.height)*rows)); };
+  window.HourglassWallMoved=function(f){
+    if(!thumb.isConnected) return;
+    var age=Math.max(0,Math.min(rows,f)); thumb.style.bottom=(age/rows*100).toFixed(2)+"%";
+    var a=Math.min(rows,Math.floor(age)); lbl.textContent=a; rail.setAttribute("aria-valuenow",a); rail.setAttribute("aria-valuetext","Age "+a);
+  };
+  /* The handle grabs only touches that start on it; the track takes a tap and
+     glides there, and otherwise lets the page scroll. */
+  var drag=null;
+  thumb.addEventListener("pointerdown",function(e){ e.preventDefault(); e.stopPropagation(); drag={id:e.pointerId}; thumb.classList.add("on"); thumb.setPointerCapture&&thumb.setPointerCapture(e.pointerId); });
+  thumb.addEventListener("pointermove",function(e){ if(!drag) return; var r=rowAt(e.clientY); thumb.classList.add("live"); if(window.HourglassWallSet) window.HourglassWallSet(r); window.HourglassWallMoved(r); });
+  var end=function(){ if(!drag) return; drag=null; thumb.classList.remove("on","live"); };
+  thumb.addEventListener("pointerup",end); thumb.addEventListener("pointercancel",end);
+  var tap=null;
+  track.addEventListener("pointerdown",function(e){ if(e.target===thumb||thumb.contains(e.target)) return; tap={x:e.clientX,y:e.clientY}; });
+  track.addEventListener("pointercancel",function(){ tap=null; });
+  track.addEventListener("pointerup",function(e){ if(!tap) return; var moved=Math.abs(e.clientY-tap.y)>8||Math.abs(e.clientX-tap.x)>8; tap=null; if(moved) return;
+    if(window.HourglassWallFocus) window.HourglassWallFocus(Math.floor(rowAt(e.clientY))); });
+  rail.addEventListener("keydown",function(e){
+    var cur=+rail.getAttribute("aria-valuenow"), step={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];
+    if(step){ e.preventDefault(); if(window.HourglassWallFocus) window.HourglassWallFocus(Math.max(0,Math.min(rows,cur+step))); }
+    if(e.key==="Home"){ e.preventDefault(); if(window.HourglassWallFocus) window.HourglassWallFocus(0); }
+    if(e.key==="End"){ e.preventDefault(); if(window.HourglassWallFocus) window.HourglassWallFocus(rows); }
+  });
+}
 function mountLifeGrid(){
+  mountRail();
   document.querySelectorAll("#app [data-wall-to]").forEach(function(b){ b.onclick=function(){ if(window.HourglassWallFocus) window.HourglassWallFocus(+b.dataset.wallTo); }; });
   var g=document.querySelector("#app .hgx-grid-box .grid-wrap"); if(!g||g.__hgx) return; g.__hgx=true;
   /* plain grid fallback (forced colours, or before the wall draws) */

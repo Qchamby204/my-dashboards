@@ -256,3 +256,25 @@ html[data-atlas-app="the-hourglass"] #app .hgx-empty{border-color:var(--hud-edge
 html[data-atlas-app="the-hourglass"] #app .hgx-empty h2{margin:6px 0 8px;color:var(--hgx-ink)}
 html[data-atlas-app="the-hourglass"] #app .hgx-empty p{font-size:13px;color:var(--hgx-muted);line-height:1.6}
 html[data-atlas-app="the-hourglass"] #app input::placeholder{opacity:.38;font-style:italic}
+/* time rail beside the wall */
+html[data-atlas-app="the-hourglass"] #app .hgx-grid-box{position:relative;padding-right:46px}
+html[data-atlas-app="the-hourglass"] #app .hud-wall{touch-action:pan-y;cursor:pointer}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail{position:absolute;top:18px;bottom:18px;right:0;width:40px;touch-action:pan-y;outline:none}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail:focus-visible .hgx-rail-track{box-shadow:0 0 0 2px var(--hud-hue)}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-track{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:color-mix(in srgb,var(--hud-hue) 14%,transparent);border:1px solid var(--hgx-edge);cursor:pointer}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-track::before{content:"";position:absolute;inset:-6px -14px;}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-lived{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:linear-gradient(0deg,color-mix(in srgb,var(--hud-hue) 40%,transparent),var(--hud-hue));box-shadow:0 0 8px color-mix(in srgb,var(--hud-hue) 60%,transparent)}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-track>b{position:absolute;left:-5px;width:16px;height:2px;margin-bottom:-1px;background:var(--mk,var(--hgx-mile));box-shadow:0 0 5px var(--mk,var(--hgx-mile))}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-track>b.k-goal{--mk:var(--hgx-goal)}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-track>b.k-retire{--mk:var(--hgx-retire);height:3px}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-track>b.k-now{--mk:var(--hgx-now);left:-8px;width:22px}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-end{position:absolute;left:0;right:0;text-align:center;font:600 9px var(--hgx-mono);color:var(--hgx-muted)}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-end.top{top:-16px}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-end.bot{bottom:-16px}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb{position:absolute;left:50%;width:40px;height:30px;margin:0 0 -15px -20px;display:grid;place-items:center;touch-action:none;cursor:grab;z-index:2;
+  background:var(--hud-hue);color:var(--neo-content-surface,#1d1a2e);font:800 12px var(--hgx-mono);
+  border-radius:7px 2px 7px 2px;box-shadow:0 0 0 2px color-mix(in srgb,var(--hud-hue) 25%,transparent),0 0 12px color-mix(in srgb,var(--hud-hue) 70%,transparent);transition:bottom .12s linear}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb::after{content:"";position:absolute;inset:-10px -4px}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb.live{transition:none}
+html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb.on{cursor:grabbing;transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb{transition:none}}
