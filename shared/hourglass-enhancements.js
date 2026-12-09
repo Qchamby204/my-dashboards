@@ -52,7 +52,7 @@
         (rows.length?rows.map(({item,days})=>'<div class="hourglass-upcoming-row"><span aria-hidden="true">'+esc(item.emoji||'📌')+'</span><div><strong>'+esc(item.label||'Untitled milestone')+'</strong><p>'+esc(niceDate(new Date(item.date+'T00:00:00')))+'</p></div><span class="hourglass-until">'+(days===0?'Today':days===1?'Tomorrow':comma(days)+' days away')+'</span><button type="button" class="btn line" data-hourglass-action="edit" data-hourglass-id="'+esc(item.id)+'" aria-label="Edit '+esc(item.label||'milestone')+'">Edit</button><a class="btn line" href="life-map.html#capture='+encodeURIComponent('Plan time for '+(item.label||'this milestone')+' on '+item.date)+'">Plan something</a></div>').join(''):
           '<p class="hourglass-empty">No upcoming milestones. Add a date you want to keep in view.</p>')+'</section>';
     }
-    viewWeeks=function(){return upcomingPanel()+'<div id="hourglass-weeks-content">'+originalWeeks()+'</div>';};
+    viewWeeks=function(){return '<div id="hourglass-weeks-content">'+originalWeeks()+'</div>';};
     viewSetup=function(){return opening('setup')+'<div id="hourglass-setup-content">'+originalSetup().replace('Healthy until age','Planning horizon (age)').replace('Healthspan is the honest target, not lifespan. Ninety is optimistic and worth aiming at. The retirement age sets the runway that matters most.','The horizon is an assumption for this calendar. You can change it at any time.')+'</div>';};
     function record(collection,id){return (S[collection]||[]).find(item=>item.id===id);}
     function updateRecord(collection,id,key,value){
