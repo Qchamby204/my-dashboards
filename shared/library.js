@@ -612,7 +612,7 @@ function readingListView(){
 }
 function openListLog(id){
  const b=getBook(id);if(!b)return;
- if(!pageInfo(b).pages){openNotes(id,true);return;}
+ if(!pageInfo(b).pages){openNotes(id,{editPages:true});return;}
  const target=listPlan().period('day')?.parts.find(part=>part.book.id===id);
  showModal(`${modalHeader('Reading list',b.title,target?'Today’s stopping point · page '+number(target.to):b.author)}<div class="dialog-body">
  ${progressEditor(b,'list')}<div class="dialog-bottom">${progress(id).status==='reading'?`<button class="btn quiet" data-action="stop-reading" data-id="${id}">Stop reading</button>`:''}<button class="btn quiet" data-action="edit-today" data-id="${id}">Adjust today</button>
@@ -777,7 +777,7 @@ function showModal(html,context){
  const modal=$('#modal');if(!modal.open){modalReturnFocus=document.activeElement;modalRevision=revision;}
  modalContext=context;modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;restorePreviews(modal);saveFeedback();
 }
-function openNotes(id,editPages=false){
+function openNotes(id,{editPages=false,added=false}={}){
  const b=getBook(id);if(!b)return;const p=progress(id);
  const fields=NOTE_FIELDS.map(([f,label])=>{
  const prompts={takeaway:'The most important idea I want to remember…',notes:'Useful ideas, examples, evidence, and page or chapter references. Separate the author’s claim from your reaction.',questions:'What do I disagree with? What is missing, uncertain, or dependent on context?',application:'What will I apply, test, explain differently, or keep in mind?'};
@@ -788,7 +788,7 @@ function openNotes(id,editPages=false){
  ${fields[0]}${fields[1]}
  <details class="details-block" ${p.questions||p.application?'open':''}><summary>Question it & put it to use</summary>${fields[2]}${fields[3]}</details>
  <button class="btn" data-action="practise-book" data-id="${id}">Practise explaining this · 60 seconds</button>
- <details id="notes-pages" class="details-block" ${editPages?'open':''}><summary>Reading progress · ${pageInfo(b).pages?'Edit pages':'Set page count'}</summary>${readingFields(b)}</details>
+ <details id="notes-pages" class="details-block" ${editPages||added?'open':''}><summary>Reading progress · ${pageInfo(b).pages?'Edit pages':'Set page count'}</summary>${readingFields(b)}</details>
  <div class="notes-hint">${esc(where)}</div>${overviewHTML(b)}<div class="row wrap">${listToggle(b)}</div><div class="note-status"><div class="field"><label for="note-status">Reading status</label><select id="note-status" data-book-status="${id}">${Object.entries(STATUS).map(([s,l])=>`<option value="${s}" ${p.status===s?'selected':''}>${s==='unread'&&(p.startedAt||state.reading.pagesRead[id])?'Paused':l}</option>`).join('')}</select></div><div class="field" id="completed-date-field" ${p.status==='done'?'':'hidden'}><label for="note-finished">Date completed</label><input id="note-finished" type="date" data-finished-date="${id}" value="${esc((p.completedAt||'').slice(0,10))}"></div></div>
  <div class="dialog-bottom"><div><span class="save-state">All changes saved on this browser</span><br><button class="back-link" style="font-size:11px" data-action="edit-book" data-id="${id}">Edit title or placement</button></div><div class="row wrap"><button class="btn" data-action="copy-book" data-id="${id}">${icon('copy')}Copy notes</button><button class="btn primary" data-action="close-modal">Done</button></div></div></div>`,{type:'book',id});
  if(editPages){
@@ -823,7 +823,7 @@ function saveNotePages(explicit=false){
  $('#reading-pages-status').textContent='';
  const saved=persist();
  if(explicit){
-  openNotes(id,true);
+  openNotes(id,{editPages:true});
   $('#reading-pages-status').textContent=saved?'Pages saved. Section targets updated.':'Not saved. Export a backup.';
  }
  return true;
@@ -1076,7 +1076,7 @@ document.addEventListener('click',async event=>{
  else if(a==='close-modal')closeLibraryDialog();
  else if(a==='notes')openNotes(id);
  else if(a==='edit-today')openToday(id);
- else if(a==='page-progress'){openNotes(id,true);}
+ else if(a==='page-progress'){openNotes(id,{editPages:true});}
  else if(a==='clear-reading-goal'){if(validScope(key)){delete state.reading.goals[key];persist();render();toast('Reading goal cleared. Your page progress is kept.');}}
  else if(a==='new-book')openBookEditor(null,el.dataset.topic||'1',el.dataset.subtopic||'all');
  else if(a==='edit-book'){if(saveNotePages())openBookEditor(id);}
@@ -1240,7 +1240,7 @@ document.addEventListener('submit',event=>{
   if(overview&&overview!==oldDefault&&overview!==catalogueOverview(b))b.overview=overview;
   else delete b.overview;
   persist();openNotes(id);toast('Book details updated. Your notes are preserved.');}
- else{const newid='custom-'+(globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2,10)}`);state.catalog.push({id:newid,title,author,topic:tid,subtopic:sid,...(overview?{overview}:{})});const p=ensureProgress(newid);p.notes=String(data.get('initial-notes')||'');p.updatedAt=now();setStatus(newid,Object.hasOwn(STATUS,data.get('initial-status'))?data.get('initial-status'):'unread');persist();openNotes(newid);toast('Book added to your library.');}
+ else{const newid='custom-'+(globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2,10)}`);state.catalog.push({id:newid,title,author,topic:tid,subtopic:sid,...(overview?{overview}:{})});const p=ensureProgress(newid);p.notes=String(data.get('initial-notes')||'');p.updatedAt=now();setStatus(newid,Object.hasOwn(STATUS,data.get('initial-status'))?data.get('initial-status'):'unread');persist();openNotes(newid,{added:true});toast('Book added to your library.');}
 });
 $('#modal').addEventListener('cancel',event=>{if(!saveNotePages())event.preventDefault();});
 $('#modal').addEventListener('close',()=>{const edited=modalContext?.id;
