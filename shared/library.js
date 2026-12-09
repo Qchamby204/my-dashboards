@@ -28,6 +28,11 @@ const NOTE_FIELDS = [
 ];
 const SYN_FIELDS = ['question','patterns','tensions','application','summary'];
 const ICONS = {
+ bookmark:'<path d="M6 3h9m3 9v9l-6-4-6 4V3M18 3v6M15 6h6"/>',
+ saved:'<path fill="currentColor" d="M6 3h12v18l-6-4-6 4z"/>',
+ pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+ compact:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ cards:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/>',
  book:'<path d="M3 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H3z"/><path d="M21 4h-6a3 3 0 0 0-3 3v14a4 4 0 0 1 4-3h5z"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
  shelves:'<path d="M4 3v18M20 3v18M4 11h16M4 20h16M7 5v6M11 4v7M15 5l2 6M8 14v6M12 14v6M16 14v6"/>',
@@ -174,6 +179,7 @@ function setStatus(id,status){
  else p.completedAt='';
  if(status==='reading'&&!p.startedAt)p.startedAt=now();
  p.status=status;p.updatedAt=now();
+ if(status==='done')tileView.open.delete(id);
  const saved=persist();
  if(saved&&status==='done'){
   pendingFinish=id;
@@ -212,7 +218,7 @@ function stopReading(id,reset){
   for(const saved of routePlaces.values())for(const key of Object.keys(saved.drafts))if(key.endsWith('-'+id))delete saved.drafts[key];
   for(const field of document.querySelectorAll(`[data-progress-form="${id}"] [data-progress-page]`))field.value=field.defaultValue;
  }
- p.status='unread';p.completedAt='';p.updatedAt=now();ui.anchor='';
+ p.status='unread';p.completedAt='';p.updatedAt=now();ui.anchor='';tileView.open.delete(id);
  const saved=persist();$('#modal').close();
  toast(!saved?'Not saved. Export a backup.':reset?'Reset to page 0.':'Stopped reading. Your place is saved.');
 }
@@ -418,7 +424,7 @@ function listToggle(b){
 }
 function listLink(){
  const r=listPlan();
- return `<a class="plan-link" href="#reading-list"><span>Reading list <b>${r.rows.length}</b></span><span>${r.rows.length?number(r.remaining)+(r.unknownRemaining?' known':'')+' pages left':'Choose books below'} ${icon('arrow')}</span></a>`;
+ return `<a class="plan-link" href="#reading-list"><span>Reading list <b>${r.rows.length}</b></span><span>${r.rows.length?number(r.remaining)+(r.unknownRemaining?' known':'')+' pages left':'Bookmark a book'} ${icon('arrow')}</span></a>`;
 }
 function completedResults(){
  const q=ui.finishedQ.trim().toLocaleLowerCase();
@@ -548,39 +554,109 @@ function catalogueStatus(b){
  const {status,startedAt}=progress(b.id);
  return status==='unread'&&(startedAt||state.reading.pagesRead[b.id]>0)?'paused':status;
 }
+// Keep the catalogue view independent of saved progress and backups.
+const LAYOUT_KEY='atlas.library.catalogueLayout';
+const tileView={compact:false,open:new Set(),expanded:new Set()};
+try{tileView.compact=localStorage.getItem(LAYOUT_KEY)==='compact';}catch{/* Browsing works without storage. */}
+
+// Original miniature jackets. A stable palette and print identify each title
+// without a cover lookup, network request or large image file.
+const prints=[
+ '<circle cx="49" cy="31" r="15" fill="currentColor"/><path d="M0 75L33 38 56 72 69 55 90 86V120H0Z" fill="var(--shade)"/><path d="M0 92L26 60 41 81 70 42 90 72V120H0Z" fill="currentColor" opacity=".84"/><path d="M0 105L58 70 90 91V120H0Z" fill="var(--shade)"/>',
+ '<circle cx="47" cy="58" r="31" fill="var(--shade)"/><g fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-31 47 58)"><ellipse cx="47" cy="58" rx="50" ry="15"/><ellipse cx="47" cy="58" rx="22" ry="42"/><circle cx="47" cy="58" r="31"/></g><circle cx="47" cy="58" r="9" fill="currentColor"/><circle cx="65" cy="24" r="4" fill="currentColor"/>',
+ '<g fill="none" stroke="currentColor" stroke-width="3"><path d="M17 109V54a29 29 0 0158 0v55M25 109V54a21 21 0 0142 0v55M33 109V54a13 13 0 0126 0v55"/></g><circle cx="46" cy="55" r="7" fill="currentColor"/><path d="M18 109L86 72V120H18Z" fill="var(--shade)"/>',
+ '<path d="M4 91L82 10V89L52 120H4Z" fill="var(--shade)"/><path d="M7 61L67 0H32L7 27ZM7 83L82 8V24L7 99ZM27 120L82 65V91L53 120Z" fill="currentColor"/><circle cx="49" cy="60" r="18" fill="var(--paper)"/><circle cx="49" cy="60" r="12" fill="currentColor"/>',
+ '<circle cx="44" cy="56" r="31" fill="currentColor"/><path d="M0 67Q22 54 47 69T90 68V120H0Z" fill="var(--shade)"/><g fill="none" stroke="currentColor" stroke-width="2"><path d="M0 76Q22 63 47 78T90 77M0 84Q22 71 47 86T90 85M0 92Q22 79 47 94T90 93M0 100Q22 87 47 102T90 101"/></g>',
+ '<path d="M12 99V75H30V55H49V34H68V12H90V99Z" fill="var(--shade)"/><path d="M12 99H83M15 62L59 18H37M59 18V40" fill="none" stroke="currentColor" stroke-width="4"/><path d="M25 99V78M44 99V56M63 99V36" stroke="currentColor" stroke-width="5"/>'
+];
+function tileCover(b){
+ let key=0;
+ for(const char of b.id)key=(Math.imul(key,31)+char.charCodeAt(0))>>>0;
+ const tone=(key+Math.floor(key/7))%7;
+ return `<span aria-hidden="true" class="tile-art ink-${tone}"><svg viewBox="0 0 82 120" focusable="false">${prints[key%prints.length]}</svg></span>`;
+}
+function bookmark(b){
+ const added=listIds().includes(b.id),label=added?'Remove from reading list':'Add to reading list';
+ return `<button class="list-toggle tile-bookmark" data-action="list-toggle" data-id="${b.id}" aria-pressed="${added}" aria-label="${label} · ${esc(b.title)}" title="${label}">${icon(added?'saved':'bookmark')}</button>`;
+}
+function tileDetails(b){
+ const {id}=b,p=progress(id),status=catalogueStatus(b),info=pageInfo(b),done=status==='done';
+ return `${status==='reading'?progressEditor(b,'row'):''}
+ <div class="tile-context">${placement(b)}
+ <span>${info.pages?`${pageLabel(info.pages)} · ${info.confirmed?'Your copy':'Reference edition'}`:'Page count needed'}</span></div>
+ ${p.takeaway?.trim()?`<p class="book-excerpt">${esc(p.takeaway)}</p>`:''}
+ <div class="catalogue-tools">
+ <button class="btn" data-action="notes" data-id="${id}">${icon('note')}${done?'Edit record':hasNotes(id)?'View notes':'Add notes'}</button>
+ <button class="btn quiet" data-action="page-progress" data-id="${id}">Edit pages</button>
+ <button class="btn quiet" data-action="edit-book" data-id="${id}">Edit book</button>
+ ${done?`${listToggle(b)}<button class="btn quiet" data-action="reopen-book" data-id="${id}">Undo completion</button>`:''}
+ ${status==='paused'?`<button class="btn quiet" data-action="stop-reading" data-id="${id}">Reset progress</button>`:''}
+ ${done||status==='skipped'?'':`<button class="btn quiet" data-action="skip-book" data-id="${id}">Skip book</button>`}
+ </div>`;
+}
 function catalogueRow(b){
  const {id}=b,p=progress(id),status=catalogueStatus(b),info=pageInfo(b);
- const read=state.reading.pagesRead[id]||0,paused=status==='paused',active=status==='reading',done=status==='done';
- const metadata=`<div class="catalogue-meta">${b.author?`<span>${esc(b.author)}</span>`:''}
- <span>${info.pages?`${pageLabel(info.pages)}${info.confirmed?'':' · reference'}`:'Page count needed'}</span></div>`;
- const excerpt=p.takeaway?.trim()?`<p class="book-excerpt">${esc(p.takeaway)}</p>`:'';
- const edit=`<button class="btn" data-action="notes" data-id="${id}">${icon('note')}${done?'Edit record':hasNotes(id)?'View notes':'Add notes'}</button>
- <button class="btn quiet" data-action="page-progress" data-id="${id}">Edit pages</button>
- <button class="btn quiet" data-action="edit-book" data-id="${id}">Edit book</button>`;
- if(done)return `<details class="finished-book" id="finished-${id}" data-book-row="${id}">
+ if(status==='done')return `<details class="finished-book" id="finished-${id}" data-book-row="${id}">
  <summary><span class="finished-mark">${icon('check')}</span><strong>${esc(b.title)}</strong>
  <span class="finished-date">Completed${p.completedAt?' · '+esc(prettyDate(p.completedAt)):''}</span>${icon('down')}</summary>
- <div class="finished-body">${placement(b)}${metadata}${excerpt}
- <div class="catalogue-tools">${edit}${listToggle(b)}<button class="btn quiet" data-action="reopen-book" data-id="${id}">Undo completion</button></div></div>
+ <div class="finished-body">${b.author?`<p>${esc(b.author)}</p>`:''}${tileDetails(b)}</div>
  </details>`;
- const label=paused?'Paused':STATUS[status];
- return `<article class="catalogue-row" data-book-row="${id}" data-status="${status}">
- <label class="book-check"><input type="checkbox" data-complete="${id}" aria-label="Mark ${esc(b.title)} as completed">${icon('check')}</label>
- <div class="catalogue-info">${placement(b)}
- <button class="book-title" data-action="notes" data-id="${id}">${esc(b.title)}</button>${metadata}
- ${status==='unread'?'':`<span class="catalogue-state">${label}${read?' · page '+number(read):''}</span>`}</div>
- <div class="catalogue-actions">${listToggle(b)}
- ${status==='skipped'?`<button class="btn" data-action="include-book" data-id="${id}">Include in goal</button>`:
- `<button class="btn" data-action="${active?'stop':'start'}-reading" data-id="${id}">${active?'Stop':paused?'Resume':'Start'} reading</button>`}</div>
- <details class="catalogue-more" id="more-${id}"><summary>${active?'Update progress':'Notes & details'}${hasNotes(id)?icon('note'):''}${icon('down')}</summary>
- ${active?progressEditor(b,'row'):''}${excerpt}
- <div class="catalogue-tools">${edit}${paused?`<button class="btn quiet" data-action="stop-reading" data-id="${id}">Reset progress</button>`:''}
- ${status==='skipped'?'':`<button class="btn quiet" data-action="skip-book" data-id="${id}">Skip book</button>`}</div></details>
- </article>`;
+ const read=state.reading.pagesRead[id]||0,active=status==='reading',paused=status==='paused',skipped=status==='skipped';
+ const pct=info.pages?(read>=info.pages?100:Math.min(99,Math.round(100*read/info.pages))):0;
+ const topic=topicById(b.topic)?.short||(b.topic==='reference'?'Reference':'To place');
+ const open=tileView.open.has(id),expanded=tileView.expanded.has(id);
+ const disclosure=`<button class="tile-action tile-details" data-action="tile-details" data-id="${id}" aria-expanded="${open}" aria-controls="more-${id}">${active?(info.pages?'Log pages':'Set pages'):'Details'} ${icon('down')}</button>`;
+ const finish=`<label class="tile-action tile-finish"><input type="checkbox" data-complete="${id}" aria-label="Mark ${esc(b.title)} as completed">${icon('check')} Finish</label>`;
+ return `<article class="catalogue-row" data-book-row="${id}" data-status="${status}" aria-labelledby="title-${id}">
+ <div class="tile-heading">
+ <button class="book-title" data-action="notes" data-id="${id}" aria-label="Open notes for ${esc(b.title)}">
+ ${tileCover(b)}<span class="tile-copy">
+ <strong id="title-${id}">${esc(b.title)}${hasNotes(id)?icon('note','tile-note'):''}</strong>
+ ${b.author?`<span class="tile-author">${esc(b.author)}</span>`:''}
+ <span class="tile-meta"><span>${esc(topic)}</span>${info.pages?`<span>${pageLabel(info.pages)}</span>`:''}${skipped?'<span>Skipped</span>':''}</span>
+ </span></button>
+ ${bookmark(b)}
+ <button class="tile-peek" data-action="tile-peek" data-id="${id}" aria-expanded="${expanded}" aria-controls="controls-${id}" aria-label="Reading controls for ${esc(b.title)}">${icon('down')}</button>
+ </div>
+ ${active||paused?`<div class="tile-progress">
+ <span>${paused?'Paused':'Reading'} · page ${number(read)}${info.pages?' of '+number(info.pages):''}</span>
+ ${info.pages?`<b>${pct}%</b><span class="tile-track" aria-hidden="true"><i style="width:${pct}%"></i></span>`:''}</div>`:''}
+ <div class="tile-controls" id="controls-${id}">
+ <div class="catalogue-actions">
+ ${active?disclosure:`<button class="tile-action" data-action="${skipped?'include-book':'start-reading'}" data-id="${id}">${skipped?'Include in goal':paused?'Resume':'Start reading'}</button>`}
+ ${finish}
+ ${active?`<button class="tile-action" data-action="stop-reading" data-id="${id}">${icon('pause')} Stop</button>`:disclosure}
+ </div>
+ <div class="catalogue-more" id="more-${id}" ${open?'':'hidden'}>${open?tileDetails(b):''}</div>
+ </div></article>`;
+}
+function toggleTile(el,id){
+ const b=getBook(id);if(!b)return;
+ const details=el.dataset.action==='tile-details',target=details?tileView.open:tileView.expanded;
+ const opening=!target.has(id);
+ if(opening)target.add(id);else target.delete(id);
+ el.setAttribute('aria-expanded',String(opening));
+ if(details){
+  const panel=document.getElementById('more-'+id);
+  if(opening&&!panel.childElementCount)panel.innerHTML=tileDetails(b);
+  panel.hidden=!opening;
+ }
+ // Keep newly exposed controls above the floating dock without moving a
+ // card that is already in view. On small screens keep the trigger in view.
+ if(opening)requestAnimationFrame(()=>{
+  if(!el.isConnected||el.getAttribute('aria-expanded')!=='true')return;
+  const row=el.closest('[data-book-row]'),top=$('.topbar')?.getBoundingClientRect().bottom||0;
+  const bottom=Math.min(window.innerHeight,$('#atlas-page-navigation')?.getBoundingClientRect().top||window.innerHeight);
+  const delta=Math.min(el.getBoundingClientRect().top-top-12,row.getBoundingClientRect().bottom-bottom+12);
+  if(delta>1)window.scrollBy({top:delta,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+ });
+}
+function viewSwitch(){
+ return `<div class="tile-switch" role="group" aria-label="Book layout">${[['cards','Cards'],['compact','Compact']].map(([mode,label])=>`<button data-action="book-layout" data-mode="${mode}" aria-pressed="${tileView.compact===(mode==='compact')}">${icon(mode)}${label}</button>`).join('')}</div>`;
 }
 function filteredBooks(){const q=ui.q.toLocaleLowerCase().trim();return state.catalog.filter(b=>{const p=progress(b.id);return (ui.topic==='all'||b.topic===ui.topic)&&(ui.status==='all'||(ui.status==='listed'?listIds().includes(b.id):ui.status==='notes'?hasNotes(b.id):catalogueStatus(b)===ui.status))&&(!q||[b.title,b.author,topicById(b.topic)?.title,subById(b.topic,b.subtopic)?.title,...NOTE_FIELDS.map(([f])=>p[f])].filter(Boolean).join(' ').toLocaleLowerCase().includes(q));});}
-function bookResults(){const list=filteredBooks();return `<div class="results-label" aria-live="polite">${list.length} ${list.length===1?'book':'books'}${ui.topic==='unassigned'?' · Subject unconfirmed. Use “Edit title or placement” in a book’s notes to move it.':''}</div>${list.length?`<div class="book-list">${list.map(catalogueRow).join('')}</div>`:emptyHTML('No books match','Try a different title, author, note, or filter.','<button class="btn" data-action="reset-filters">Clear filters</button>')}`;}
-function booksView(){return `${openingCard('books','Your collection','All books','Choose books for your reading list, then set a deadline and plan your pages.',`<button class="btn primary" data-action="new-book">${icon('plus')}Add book</button><a class="archive-link" href="#completed">Completed <b id="archive-count">${stats(state.catalog).done}</b>${icon('arrow')}</a>`)}<div id="list-link">${listLink()}</div><div class="filter-bar"><label class="search-box">${icon('search')}<input id="library-search" type="search" class="input" placeholder="Title, author or notes" value="${esc(ui.q)}" aria-label="Search books, authors, or notes"></label><select id="library-topic-filter" aria-label="Filter by topic">${topicOptions(ui.topic)}</select><select id="library-status-filter" aria-label="Filter by reading status">${[['all','Any status'],['listed','On reading list'],['unread','Not started'],['reading','Reading'],['paused','Paused'],['done','Completed'],['skipped','Skipped'],['notes','With notes']].map(([v,l])=>`<option value="${v}" ${ui.status===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="book-results">${bookResults()}</div>${footer()}`;}
+function bookResults(){const list=filteredBooks();return `<div class="catalogue-bar"><div class="results-label" aria-live="polite">${list.length} ${list.length===1?'book':'books'}${ui.topic==='unassigned'?' · Subject unconfirmed. Use “Edit title or placement” in a book’s notes to move it.':''}</div>${viewSwitch()}</div>${list.length?`<div class="book-list">${list.map(catalogueRow).join('')}</div>`:emptyHTML('No books match','Try a different title, author, note, or filter.','<button class="btn" data-action="reset-filters">Clear filters</button>')}`;}
+function booksView(){return `${openingCard('books','Your collection','All books','Choose books for your reading list, then set a deadline and plan your pages.',`<button class="btn primary" data-action="new-book">${icon('plus')}Add book</button><a class="archive-link" href="#completed">Completed <b id="archive-count">${stats(state.catalog).done}</b>${icon('arrow')}</a>`)}<div id="list-link">${listLink()}</div><div class="filter-bar"><label class="search-box">${icon('search')}<input id="library-search" type="search" class="input" placeholder="Title, author or notes" value="${esc(ui.q)}" aria-label="Search books, authors, or notes"></label><select id="library-topic-filter" aria-label="Filter by topic">${topicOptions(ui.topic)}</select><select id="library-status-filter" aria-label="Filter by reading status">${[['all','Any status'],['listed','On reading list'],['unread','Not started'],['reading','Reading'],['paused','Paused'],['done','Completed'],['skipped','Skipped'],['notes','With notes']].map(([v,l])=>`<option value="${v}" ${ui.status===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="book-results" data-layout="${tileView.compact?'compact':'cards'}">${bookResults()}</div>${footer()}`;}
 function sourceMaterial(tid,sid){
  const list=booksIn(tid,sid).filter(b=>hasNotes(b.id));
  const children=sid==='all'?snapshots().filter(([k])=>k.startsWith(tid+':')&&!k.endsWith(':all')):[];
@@ -712,7 +788,7 @@ function confirmImport(){
  if(blocked&&rawAtBoot)downloadFile(`the-library-unreadable-recovery-${Date.now()}.txt`,rawAtBoot);
  try{localStorage.setItem(KEY,JSON.stringify(replacement));}
  catch(e){$('#import-feedback').innerHTML='<p class="error-text">The browser could not save the restored backup. Current records have not been replaced. Free up storage or use another browser.</p>';return;}
- pendingBookUndo=null;document.getElementById('library-undo')?.remove();state=replacement;TOPICS=withCustomTopics(state.customSubtopics);blocked=false;conflict=false;storageError='';rawAtBoot=JSON.stringify(state);pendingImport=null;$('#modal').close();rerenderPreservingScroll();toast('Backup restored. Your books, notes, and understandings are ready.');
+ pendingBookUndo=null;document.getElementById('library-undo')?.remove();state=replacement;tileView.open.clear();tileView.expanded.clear();TOPICS=withCustomTopics(state.customSubtopics);blocked=false;conflict=false;storageError='';rawAtBoot=JSON.stringify(state);pendingImport=null;$('#modal').close();rerenderPreservingScroll();toast('Backup restored. Your books, notes, and understandings are ready.');
 }
 function publishSynthesis(k){
  if(!validScope(k))return;const s=ensureSynthesis(k);
@@ -763,7 +839,7 @@ function routeAfterEdit(id){
  const row=id&&document.querySelector(`[data-book-row="${id}"]`);
  const b=row&&getBook(id);
  if(b&&filteredBooks().includes(b)){
-  const expanded=row.querySelector('details[open]')?.id||(row.open?row.id:'');
+  const expanded=row.open?row.id:'';
   const field=row.querySelector('[data-progress-page]');
   row.outerHTML=catalogueRow(b);
   const details=expanded&&document.getElementById(expanded);
@@ -795,12 +871,12 @@ function saveList(ids,message){
 function changeList(el,id){
  if(!getBook(id))return;
  const ids=listIds(),remove=ids.includes(id);
- saveList(remove?ids.filter(x=>x!==id):[...ids,id],remove?'Removed from the list. Your book and notes are kept.':progress(id).status==='skipped'?'Added as skipped. Choose Include in goal to count its pages.':'Added to your reading list.');
+ saveList(remove?ids.filter(x=>x!==id):[...ids,id],remove?'Removed from reading list.':progress(id).status==='skipped'?'Added as skipped. Choose Include in goal to count its pages.':'Added to your reading list.');
  if(el.closest('dialog')){
   el.outerHTML=listToggle(getBook(id));
   $('#modal .list-toggle')?.focus({preventScroll:true});
  }else if(route.view==='books'&&ui.status!=='listed'){
-  el.outerHTML=listToggle(getBook(id));
+  el.outerHTML=el.classList.contains('tile-bookmark')?bookmark(getBook(id)):listToggle(getBook(id));
   $('#list-link').innerHTML=listLink();
   document.querySelector(`[data-action="list-toggle"][data-id="${id}"]`)?.focus({preventScroll:true});
  }else routeAfterEdit();
@@ -836,7 +912,17 @@ function updateSchedule(el){
 document.addEventListener('click',async event=>{
  const el=event.target.closest('[data-action]');if(!el)return;
  const a=el.dataset.action,id=el.dataset.id,key=el.dataset.key;
- if(a==='list-toggle')changeList(el,id);
+ if(a==='book-layout'){
+  tileView.compact=el.dataset.mode==='compact';
+  try{localStorage.setItem(LAYOUT_KEY,el.dataset.mode);}catch{/* Still switch the current view. */}
+  if(tileView.compact)for(const name of tileView.open){
+   tileView.expanded.add(name);
+   document.querySelector(`.tile-peek[data-id="${name}"]`)?.setAttribute('aria-expanded','true');
+  }
+  $('#book-results').dataset.layout=el.dataset.mode;
+  for(const btn of document.querySelectorAll('.tile-switch button'))btn.setAttribute('aria-pressed',String(btn===el));
+ }else if(a==='tile-details'||a==='tile-peek')toggleTile(el,id);
+ else if(a==='list-toggle')changeList(el,id);
  else if(a==='list-move')moveListBook(id,activeList().indexOf(id)+1+Number(el.dataset.step));
  else if(a==='pick-position')pickPosition(id);
  else if(a==='list-goal')openListGoal();
@@ -1035,7 +1121,7 @@ window.addEventListener('storage',event=>{
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(getTheme()==='system')applyTheme('system');});
 window.addEventListener('beforeunload',event=>{if(storageError||conflict||blocked){event.preventDefault();event.returnValue='Your changes are not saved. Export a backup before leaving.';}});
 // Public hooks are intentionally read-only and limited to metadata for diagnostics.
-Object.defineProperty(window,'LibraryInfo',{value:Object.freeze({version:'1.8.0',schemaVersion:1,storageKey:KEY,seedBooks:seed.books.length,topics:TOPICS.length}),writable:false});
+Object.defineProperty(window,'LibraryInfo',{value:Object.freeze({version:'1.9.0',schemaVersion:1,storageKey:KEY,seedBooks:seed.books.length,topics:TOPICS.length}),writable:false});
 let dailyDisplayDate=localDate();
 function refreshReadingDay(){
  if(document.hidden)return;
