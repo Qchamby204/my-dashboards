@@ -33,7 +33,14 @@ try{
   const dock=p.locator('#atlas-page-navigation'),listButton=dock.getByRole('button',{name:'Reading list',exact:true});
   const first='b-1A-01',second='b-1A-02';
   const toggle=key=>p.locator(`[data-book-row="${key}"] .list-toggle`);
-  await toggle(first).click();await toggle(second).click();await listButton.click();await settled();
+  assert.equal(await toggle(first).textContent(),'Add to list');
+  await toggle(first).click();await settled();
+  assert.equal(await toggle(first).textContent(),'On list');
+  assert.equal(await p.evaluate(()=>location.hash),'#books');
+  await toggle(second).click();await settled();
+  await p.locator('#toast').getByRole('link',{name:'View list'}).click();await settled();
+  assert.equal(await p.evaluate(()=>location.hash),'#reading-list');
+  assert.equal(await p.locator('#toast').isVisible(),false);
   assert.deepEqual((await records()).reading.list,[first,second]);
   await p.locator('[data-action="list-goal"]').click();
   await p.locator('[data-days="30"]').click();
@@ -79,6 +86,12 @@ try{
   assert.equal(await toggle(second).getAttribute('aria-pressed'),'true');
   await p.reload();await settled();
   assert.equal(await p.locator('#book-results').getAttribute('data-layout'),'compact');
+  await toggle(second).click();await settled();
+  assert.equal(await toggle(second).textContent(),'Add to list');
+  assert.deepEqual((await records()).reading.list,[first]);
+  await toggle(second).click();await settled();
+  assert.equal(await toggle(second).textContent(),'On list');
+  assert.equal(await current.locator('.catalogue-actions').isVisible(),false);
   await current.locator('.tile-peek').click();
   assert.equal(await current.locator('.catalogue-actions').isVisible(),true);
   await current.locator('[data-action=tile-details]').click();

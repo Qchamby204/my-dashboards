@@ -28,8 +28,6 @@ const NOTE_FIELDS = [
 ];
 const SYN_FIELDS = ['question','patterns','tensions','application','summary'];
 const ICONS = {
- bookmark:'<path d="M6 3h9m3 9v9l-6-4-6 4V3M18 3v6M15 6h6"/>',
- saved:'<path fill="currentColor" d="M6 3h12v18l-6-4-6 4z"/>',
  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
  compact:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  cards:'<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/>',
@@ -170,7 +168,17 @@ function persist(){
  try{const next=JSON.stringify(state);localStorage.setItem(KEY,next);if(localStorage.getItem(KEY)!==next)throw Error('Save not verified');storageError='';saveFeedback();if(typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('atlas-reminder-activity'));return true;}
  catch(e){storageError='Your browser could not save these changes. They are still available in this open tab. Export a backup now; do not close or refresh until you do.';saveFeedback();return false;}
 }
-function toast(msg){$('#toast').textContent=msg;$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('#toast').hidden=true;},2200);}
+function toast(msg,showList=false){
+ const box=$('#toast');
+ clearTimeout(toastTimer);box.textContent=msg;
+ if(showList){
+  const link=document.createElement('a');
+  link.href='#reading-list';link.className='toast-list';link.innerHTML='View list '+icon('arrow');
+  box.append(link);
+ }
+ box.hidden=false;
+ toastTimer=setTimeout(()=>{box.hidden=true;},showList?4000:2200);
+}
 function setStatus(id,status){
  const b=getBook(id);if(!b||!Object.hasOwn(STATUS,status))return;
  const p=ensureProgress(id), old=p.status;
@@ -424,7 +432,7 @@ function listToggle(b){
 }
 function listLink(){
  const r=listPlan();
- return `<a class="plan-link" href="#reading-list"><span>Reading list <b>${r.rows.length}</b></span><span>${r.rows.length?number(r.remaining)+(r.unknownRemaining?' known':'')+' pages left':'Bookmark a book'} ${icon('arrow')}</span></a>`;
+ return `<a class="plan-link" href="#reading-list"><span>Reading list <b>${r.rows.length}</b></span><span>${r.rows.length?number(r.remaining)+(r.unknownRemaining?' known':'')+' pages left':'Use Add to list below'} ${icon('arrow')}</span></a>`;
 }
 function completedResults(){
  const q=ui.finishedQ.trim().toLocaleLowerCase();
@@ -575,9 +583,9 @@ function tileCover(b){
  const tone=(key+Math.floor(key/7))%7;
  return `<span aria-hidden="true" class="tile-art ink-${tone}"><svg viewBox="0 0 82 120" focusable="false">${prints[key%prints.length]}</svg></span>`;
 }
-function bookmark(b){
+function quickListButton(b){
  const added=listIds().includes(b.id),label=added?'Remove from reading list':'Add to reading list';
- return `<button class="list-toggle tile-bookmark" data-action="list-toggle" data-id="${b.id}" aria-pressed="${added}" aria-label="${label} · ${esc(b.title)}" title="${label}">${icon(added?'saved':'bookmark')}</button>`;
+ return `<button class="list-toggle tile-bookmark" data-action="list-toggle" data-id="${b.id}" aria-pressed="${added}" aria-label="${label} · ${esc(b.title)}" title="${label}">${icon(added?'check':'plus')}<span>${added?'On list':'Add to list'}</span></button>`;
 }
 function tileDetails(b){
  const {id}=b,p=progress(id),status=catalogueStatus(b),info=pageInfo(b),done=status==='done';
@@ -615,7 +623,7 @@ function catalogueRow(b){
  ${b.author?`<span class="tile-author">${esc(b.author)}</span>`:''}
  <span class="tile-meta"><span>${esc(topic)}</span>${info.pages?`<span>${pageLabel(info.pages)}</span>`:''}${skipped?'<span>Skipped</span>':''}</span>
  </span></button>
- ${bookmark(b)}
+ ${quickListButton(b)}
  <button class="tile-peek" data-action="tile-peek" data-id="${id}" aria-expanded="${expanded}" aria-controls="controls-${id}" aria-label="Reading controls for ${esc(b.title)}">${icon('down')}</button>
  </div>
  ${active||paused?`<div class="tile-progress">
@@ -863,20 +871,22 @@ function toggleCompletion(id,done){
  routeAfterEdit(id);
  document.querySelector(`[data-book-row="${id}"] > summary, [data-complete="${id}"]`)?.focus({preventScroll:true});
 }
-function saveList(ids,message){
+function saveList(ids,message,showList=false){
  state.reading.list=ids;ui.anchor='';
  const saved=persist();
- toast(saved?message:'List changes are in this tab only. Export a backup.');
+ toast(saved?message:'List changes are in this tab only. Export a backup.',saved&&showList);
 }
 function changeList(el,id){
  if(!getBook(id))return;
  const ids=listIds(),remove=ids.includes(id);
- saveList(remove?ids.filter(x=>x!==id):[...ids,id],remove?'Removed from reading list.':progress(id).status==='skipped'?'Added as skipped. Choose Include in goal to count its pages.':'Added to your reading list.');
+ const quickAdd=!remove&&route.view==='books'&&!el.closest('dialog');
+ const feedback=remove?'Removed from reading list.':progress(id).status==='skipped'?'Added as skipped. Choose Include in goal to count its pages.':quickAdd?'Added to reading list':'Added to your reading list.';
+ saveList(remove?ids.filter(x=>x!==id):[...ids,id],feedback,quickAdd);
  if(el.closest('dialog')){
   el.outerHTML=listToggle(getBook(id));
   $('#modal .list-toggle')?.focus({preventScroll:true});
  }else if(route.view==='books'&&ui.status!=='listed'){
-  el.outerHTML=el.classList.contains('tile-bookmark')?bookmark(getBook(id)):listToggle(getBook(id));
+  el.outerHTML=el.classList.contains('tile-bookmark')?quickListButton(getBook(id)):listToggle(getBook(id));
   $('#list-link').innerHTML=listLink();
   document.querySelector(`[data-action="list-toggle"][data-id="${id}"]`)?.focus({preventScroll:true});
  }else routeAfterEdit();
@@ -1108,6 +1118,7 @@ document.addEventListener('click',event=>{const a=event.target.closest?.('a[href
 window.addEventListener('scroll',()=>{if(restoringRoute||routeKey()!==routeKey(readRoute()))return;const key=routeKey(),saved=routePlaces.get(key)||{drafts:{},open:[]};saved.y=window.scrollY;routePlaces.set(key,saved);},{passive:true});
 if(window.history&&'scrollRestoration' in window.history)window.history.scrollRestoration='manual';
 window.addEventListener('hashchange',()=>{
+ if($('#toast .toast-list'))$('#toast').hidden=true;
  if(readRoute().view==='completed'){ui.finishedQ='';ui.finishedTopic='all';routePlaces.delete('#completed');}
  const serial=++routeRestoreSerial;restoringRoute=true;if($('#modal').open)$('#modal').close();render();const saved=routePlaces.get(routeKey());restoreRoute(saved);
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(serial!==routeRestoreSerial)return;restoringRoute=false;});else restoringRoute=false;

@@ -147,7 +147,7 @@ html[data-atlas-app="the-hourglass"] #app .hourglass-opening-face>:is(h1,p) {tex
    The real grid stays in place underneath for layout. */
 html[data-atlas-app="the-hourglass"] #app .hud-wall-host {position:relative;}
 html[data-atlas-app="the-hourglass"] #app .hud-wall-grid {opacity:0;}
-html[data-atlas-app="the-hourglass"] #app .hud-wall {position:absolute;cursor:pointer;touch-action:pan-y;}
+html[data-atlas-app="the-hourglass"] #app .hud-wall {position:absolute;pointer-events:none;}
 @media(forced-colors:active) {
   html[data-atlas-app="the-hourglass"] #app .hud-wall-grid {opacity:1;}
   html[data-atlas-app="the-hourglass"] #app .hud-wall {display:none;}
