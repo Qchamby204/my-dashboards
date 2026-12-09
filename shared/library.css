@@ -1166,3 +1166,12 @@ html.atlas-neumo.atlas-neumo[data-atlas-app=library] .plan-book .plan-topic{max-
  .plan-overview .hud-telemetry{display:none!important}
  .plan-overview .library-opening-footer .btn{font-size:.83rem!important}
 }
+/* Longer periods expand independently of the goal card. */
+.plan-dashboard:has(.plan-assignment + .plan-assignment){align-items:start}
+.plan-extra{margin-top:14px;border-top:1px solid var(--neo-line)}
+.plan-extra summary{min-height:44px;font-weight:600;font-size:.92rem;line-height:1.4;cursor:pointer;padding:14px 0 4px;color:var(--hud-hue)}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-book .plan-rank{font:600 .94rem/1.2 var(--hud-mono)!important;color:var(--hud-hue)!important;gap:4px;padding:8px 10px!important}
+.plan-rank svg{width:16px;height:16px}
+#list-position{min-width:0;width:100%;max-width:100%;text-overflow:ellipsis}
+.plan-extra summary svg{display:inline-block;vertical-align:middle;width:18px;height:18px}
+.plan-extra[open] summary svg{transform:rotate(180deg)}

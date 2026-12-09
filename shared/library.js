@@ -414,6 +414,8 @@ function openListGoal(){
 const periods={day:'Today',week:'This week',month:'This month'};
 function planSchedule(r){
  const active=ui.unit,part=r.period(active,ui.anchor||localDate());
+ const assignments=part.parts.map(({book,from,to})=>`<div class="plan-assignment"><div><strong>${esc(book.title)}</strong><span>${from===to?'Page '+number(from):'Pages '+number(from)+'–'+number(to)}</span></div>
+ ${!part.prev?`<button class="btn primary" data-action="list-log" data-id="${book.id}">Log pages</button>`:''}</div>`);
  const nav=(dir,i,label)=>`<button type="button" class="btn plan-step" data-action="plan-step" data-date="${part[dir]||''}" aria-label="${label} ${active}" ${part[dir]?'':'disabled'}>${icon(i)}</button>`;
  return `<section class="plan-schedule" aria-label="Reading schedule">
  <div class="plan-periods">${Object.entries(periods).map(([unit,title])=>{
@@ -423,18 +425,18 @@ function planSchedule(r){
    <span class="plan-meter"><i style="width:${p.target?Math.min(100,p.logged/p.target*100):100}%"></i></span><small>${number(p.logged)} / ${number(p.target)} read</small></button>`;
  }).join('')}</div>
  <div class="plan-window" aria-live="polite"><div class="plan-window-head">${nav('prev','back','Previous')}<div><b>${rangeLabel(part.from,part.to)}</b><span>${pageLabel(part.left)} scheduled</span></div>${nav('next','arrow','Next')}</div>
- ${part.parts.length?part.parts.map(({book,from,to})=>`<div class="plan-assignment"><div><strong>${esc(book.title)}</strong><span>${from===to?'Page '+number(from):'Pages '+number(from)+'–'+number(to)}</span></div>
- ${!part.prev?`<button class="btn primary" data-action="list-log" data-id="${book.id}">Log pages</button>`:''}</div>`).join(''):
+ ${assignments.length?assignments.slice(0,2).join(''):
  `<p class="plan-caption">${part.prev?'No pages due in this period.':'You’re on track for '+(active==='day'?'today':active==='week'?'this week':'this month')+'.'}</p>`}
+ ${assignments.length>2?`<details class="plan-extra"><summary>${icon('down')} ${number(assignments.length-2)} more ${assignments.length===3?'book':'books'} this ${active}</summary>${assignments.slice(2).join('')}</details>`:''}
  ${part.prev?`<button class="btn quiet" data-action="plan-step" data-date="${localDate()}">Back to ${periods[active].toLowerCase()}</button>`:''}</div></section>`;
 }
 function planHeader(r){
- const count=new Set(r.rows.map(row=>row.book.topic)).size;
+ const count=new Set(r.rows.map(row=>row.book.topic).filter(topicById)).size;
  const showSchedule=r.scheduled&&!r.complete;
  const date=state.reading.readBy,pct=r.complete?100:r.total?Math.floor(100*r.read/r.total):0;
  const goal=r.complete?'All pages read':!r.included?'No active books':r.unknownRemaining?'Page counts needed':r.overdue?'Deadline passed':r.scheduled?`<strong>${esc(paceLabel(r.average))}</strong> pages/day`:'Set your reading pace';
  return `<div class="${showSchedule?'plan-dashboard':''}"><section class="library-opening plan-overview" aria-label="Reading list overview">
- <div class="library-opening-rail">${bookLabel(r.rows.length)} · ${count} ${count===1?'topic':'topics'}</div>
+ <div class="library-opening-rail">${bookLabel(r.rows.length)}${count?' · '+count+(count===1?' topic':' topics'):''}</div>
  <div class="plan-hero"><div><h1>Reading list</h1><div class="plan-pace">${goal}</div>
  <p>${date?'Read by '+prettyDate(date)+(r.scheduled&&!r.complete?' · '+number(r.days)+(r.days===1?' day':' days'):''):'Choose a deadline to see your schedule.'}</p></div>
  <div class="plan-dial" aria-hidden="true"><svg viewBox="0 0 112 112" fill="none"><circle cx="56" cy="56" r="53" stroke="#8cc8ff" stroke-width="3" stroke-dasharray="1 4.55"/><circle cx="56" cy="56" r="45" stroke="#345170" stroke-width="6"/><circle cx="56" cy="56" r="45" pathLength="100" stroke="#8cc8ff" stroke-width="6" stroke-dasharray="${pct} 100" transform="rotate(-90 56 56)"/></svg><b>${r.unknownRemaining||!r.included?'?':pct+'%'}</b></div></div>
@@ -454,9 +456,11 @@ function planBook(row,index,count){
  const {book:b,status,pages,read,left,from,to,confirmed}=row;
  const done=status==='done',skipped=status==='skipped';
  const stamp=done?(progress(b.id).completedAt?'Finished '+prettyDate(progress(b.id).completedAt):'Completed'):skipped?'Skipped':left===0?'Last page reached':from?rangeLabel(from,to):STATUS[status];
+ const rank=String(index+1).padStart(2,'0');
+ const position=count>3?`<button class="btn plan-rank" data-action="pick-position" data-id="${b.id}" aria-label="Change position of ${esc(b.title)}, currently ${index+1}">${rank} ${icon('down')}</button>`:`<b>${rank}</b>`;
  const move=(step,label)=>`<button class="btn plan-step" data-action="list-move" data-id="${b.id}" data-step="${step}" aria-label="Move ${esc(b.title)} ${label}" ${index+step<0||index+step>=count?'disabled':''}>${icon('down')}</button>`;
  return `<article class="plan-book" data-list-book="${b.id}">
- <div class="plan-book-text"><div class="plan-kicker">${index>=0?`<b>${String(index+1).padStart(2,'0')}</b>`:icon(done?'check':'clock')} ${esc(stamp)}</div>
+ <div class="plan-book-text"><div class="plan-kicker">${index>=0?position:icon(done?'check':'clock')} ${esc(stamp)}</div>
  <h3>${esc(b.title)}</h3>${b.author?`<p>${esc(b.author)}</p>`:''}${placement(b)}
  <div class="plan-pages">${pages?`<span>${number(read)} / ${pageLabel(pages)}${confirmed?'':' · reference'}</span>`:'Page count needed'}${!done&&!skipped&&left?`<b>${number(left)} left</b>`:''}</div>
  ${pages?`<div class="plan-meter"><i style="width:${read/pages*100}%"></i></div>`:''}</div>
@@ -684,15 +688,25 @@ function changeList(el,id){
   document.querySelector(`[data-action="list-toggle"][data-id="${id}"]`)?.focus({preventScroll:true});
  }else routeAfterEdit();
 }
-function moveListBook(el,id){
- const ids=[...listIds()],step=Number(el.dataset.step);
- const active=ids.filter(key=>!['done','skipped'].includes(progress(key).status));
- const rank=active.indexOf(id),other=active[rank+step];if(rank<0||!other)return;
- const a=ids.indexOf(id),b=ids.indexOf(other);
- [ids[a],ids[b]]=[other,id];
- saveList(ids,'Moved to position '+(rank+step+1)+'.');routeAfterEdit();
+const activeList=()=>listIds().filter(key=>!['done','skipped'].includes(progress(key).status));
+function pickPosition(id){
+ const b=getBook(id),active=activeList();if(!b||!active.includes(id))return;
+ showModal(`${modalHeader('Reading order',b.title)}<div class="dialog-body"><form id="list-position-form" data-id="${id}">
+ <div class="field"><label for="list-position">Position in reading list</label>
+ <select id="list-position">${active.map((key,i)=>`<option value="${i+1}" ${key===id?'selected':''}>${i+1} · ${key===id?'Current position':esc(getBook(key).title)}</option>`).join('')}</select></div>
+ <div class="dialog-bottom"><button type="button" class="btn quiet" data-action="close-modal">Cancel</button><button class="btn primary" type="submit">Move book</button></div>
+ </form></div>`,{type:'position',id});
+}
+function moveListBook(id,rank){
+ const active=activeList();
+ if(!active.includes(id)||!Number.isInteger(rank)||rank<1||rank>active.length)return;
+ const step=rank-active.indexOf(id)-1;if(!step)return;
+ const moved=Reading.movePriority(active,id,rank),slots=new Set(active);
+ let i=0;
+ saveList(listIds().map(key=>slots.has(key)?moved[i++]:key),'Moved to position '+rank+'.');
+ routeAfterEdit();
  const row=document.querySelector(`[data-list-book="${id}"]`);
- (row.querySelector(`[data-step="${step}"]:enabled`)||row.querySelector('[data-step]:enabled'))?.focus({preventScroll:true});
+ (row.querySelector(`[data-step="${step}"]:enabled`)||row.querySelector('.plan-rank')||row.querySelector('[data-step]:enabled'))?.focus({preventScroll:true});
  row.scrollIntoView({block:'nearest'});
 }
 function updateSchedule(el){
@@ -706,7 +720,8 @@ document.addEventListener('click',async event=>{
  const el=event.target.closest('[data-action]');if(!el)return;
  const a=el.dataset.action,id=el.dataset.id,key=el.dataset.key;
  if(a==='list-toggle')changeList(el,id);
- else if(a==='list-move')moveListBook(el,id);
+ else if(a==='list-move')moveListBook(id,activeList().indexOf(id)+1+Number(el.dataset.step));
+ else if(a==='pick-position')pickPosition(id);
  else if(a==='list-goal')openListGoal();
  else if(a==='clear-list-goal'){
   delete state.reading.readBy;ui.anchor='';const saved=persist();$('#modal').close();
@@ -809,6 +824,10 @@ document.addEventListener('change',event=>{
  else if(el.id==='import-file')previewImport(el.files?.[0]);
 });
 document.addEventListener('submit',event=>{
+ if(event.target.id==='list-position-form'){
+  event.preventDefault();const id=event.target.dataset.id,rank=Number($('#list-position').value);
+  $('#modal').close();moveListBook(id,rank);return;
+ }
  if(event.target.id==='list-goal-form'){
   event.preventDefault();const field=$('#list-read-by');field.min=localDate();
   if(!field.reportValidity()||Reading.dayNumber(field.value)===null)return;
