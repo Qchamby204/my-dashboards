@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Hourglass">
 <meta name="theme-color" content="#efeae3">
 <script src="shared/atlas-theme.js?v=b2d55b971922"></script>
-<script src="shared/hourglass-enhancements.js?v=24f8fef759d3" defer></script>
+<script src="shared/hourglass-enhancements.js?v=5d0cc5fe298f" defer></script>
 <style>
 :root{--bg:#0c0e1a;--panel:#141830;--panel2:#1a1f3a;--txt:#eef0fb;--muted:#8089a8;--dim:#6f7798;
   --line:rgba(120,130,180,.16);--gold:#f0b73e;--gold2:#f6cf6a;--green:#2fd180;--green2:#9af0c6;
@@ -103,7 +103,7 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=ab1879526eec"><link rel="stylesheet" href="shared/hourglass-climb.css?v=26292b2663d5">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=ab1879526eec"><link rel="stylesheet" href="shared/hourglass-climb.css?v=ae3641145017">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/hourglass-hud.js?v=15c34ed689d7" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
@@ -526,7 +526,7 @@ function render(){
   h+='<span class="appbar-pill">'+comma(weeksLeft())+' <span style="font-size:9px;color:var(--dim);font-weight:400">weeks left</span></span>';
   h+='</div>';
 
-  if(activeTab==="weeks")   h+=viewWeeks();
+  if(activeTab==="weeks")   h+=hourglassOverview()+viewWeeks();
   if(activeTab==="reckon")  h+=viewReckon();
   if(activeTab==="climb")   h+=viewClimb();
   if(activeTab==="setup")   h+=viewSetup();
@@ -661,7 +661,7 @@ function mountLifeGrid(){
   var C={lived:col("--hgx-lived","#b0701c"), build:col("--hgx-build","rgba(63,143,153,.45)"), free:col("--hgx-free","rgba(76,154,106,.38)"),
     now:col("--hgx-now","#d9480f"), mile:col("--hgx-mile","#6f4fc4"), goal:col("--hgx-goal","#e8590c"), retire:col("--hgx-retire","#2f7f8a"),
     muted:col("--hgx-muted","#7a6d5c")};
-  var nowWeek=weekIndexOf(new Date()), byWeek={};
+  var nowWeek=weekIndexOf(new Date()), byWeek={}, dark=document.documentElement.dataset.atlasTheme==="dark";
   lifeMarks().forEach(function(m){ if(m.week>=0 && m.week<H*52){ (byWeek[m.week]=byWeek[m.week]||[]).push(m); } });
   var retireWeek=weekIndexOf(retireDate());
   ctx.font="600 8px ui-monospace,SFMono-Regular,Menlo,monospace"; ctx.textAlign="right"; ctx.textBaseline="middle";
@@ -678,7 +678,11 @@ function mountLifeGrid(){
       }
       if(idx===nowWeek) fill=C.now;
       ctx.fillStyle=fill;
+      var lit=idx<nowWeek&&!mk;
+      ctx.globalAlpha=lit?(.38+.62*Math.pow(idx/Math.max(1,nowWeek),1.6)):1;
+      if(mk&&dark){ ctx.shadowColor=fill; ctx.shadowBlur=8; }
       ctx.fillRect(x,y,cell,cell);
+      ctx.shadowBlur=0; ctx.globalAlpha=1;
       if(mk && idx!==nowWeek){ ctx.strokeStyle=fill; ctx.lineWidth=1; ctx.strokeRect(x-1.5,y-1.5,cell+3,cell+3); }
     }
   }
@@ -709,7 +713,7 @@ function showWeek(idx){
   var rel=idx===nowWeek?"right now":idx<nowWeek?agoText(start):untilText(start);
   var mk=(g.byWeek[idx]||[]).map(function(m){ return '<span class="hgx-ro-mark">'+esc(m.icon)+' '+esc(m.label)+'</span>'; }).join("");
   out.innerHTML='<strong>Week of '+niceDate(start)+'</strong><span>Age '+r+', week '+(c+1)+' · '+phase+' · '+rel+'</span>'+mk;
-  g.place(document.getElementById("hgxPick"), idx, 2);
+  var pk=document.getElementById("hgxPick"); g.place(pk, idx, 5); if(pk){ pk.classList.remove("lock"); void pk.offsetWidth; pk.classList.add("lock"); }
 }
 function legendDot(c,label){
   return '<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:'+c+'"></span>'+label+'</span>';
@@ -913,12 +917,14 @@ function climbChart(cp){
   var YA=function(v){ return T+Ht-v/topA*Ht; };
   s+='<svg class="hgx-chart" viewBox="0 0 '+W+' 310" role="img" aria-label="Projected book and monthly take-home over time">';
   s+='<defs><linearGradient id="hgxAumFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="hgx-stop-aum" stop-opacity=".38"/><stop offset="1" class="hgx-stop-aum" stop-opacity="0"/></linearGradient>'
-    +'<linearGradient id="hgxNetFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="hgx-stop-net" stop-opacity=".42"/><stop offset="1" class="hgx-stop-net" stop-opacity=".02"/></linearGradient></defs>';
+    +'<linearGradient id="hgxNetFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="hgx-stop-net" stop-opacity=".42"/><stop offset="1" class="hgx-stop-net" stop-opacity=".02"/></linearGradient>'
+    +'<filter id="hgxGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    +'<pattern id="hgxScan" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" class="hgx-scanline"/></pattern></defs>';
   for(var v=0; v<=topA+1; v+=stA){ s+='<line class="hgx-gl" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YA(v)+'" y2="'+YA(v)+'"/><text class="hgx-ax" x="'+(PL-6)+'" y="'+(YA(v)+3)+'" text-anchor="end">'+fmtMoney(v)+'</text>'; }
   var line='', area='';
   pts.forEach(function(p,i){ line+=(i?'L':'M')+X(i).toFixed(1)+' '+YA(p.aum).toFixed(1); });
   area=line+'L'+X(N)+' '+YA(0)+'L'+X(0)+' '+YA(0)+'Z';
-  s+='<path d="'+area+'" fill="url(#hgxAumFill)"/><path class="hgx-aum" d="'+line+'"/>';
+  s+='<path d="'+area+'" fill="url(#hgxAumFill)"/><path d="'+area+'" fill="url(#hgxScan)"/><path class="hgx-aum" filter="url(#hgxGlow)" d="'+line+'"/>';
   if(cp.target>0){ s+='<line class="hgx-ref target" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YA(cp.target)+'" y2="'+YA(cp.target)+'"/><text class="hgx-reflbl target" x="'+(PL+4)+'" y="'+(YA(cp.target)-4)+'">Target '+fmtMoney(cp.target)+'</text>'; }
   if(cp.tierAUM && cp.tierAUM<topA){ s+='<line class="hgx-ref tier" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YA(cp.tierAUM)+'" y2="'+YA(cp.tierAUM)+'"/><text class="hgx-reflbl tier" x="'+(W-PR-2)+'" y="'+(YA(cp.tierAUM)+11)+'" text-anchor="end">'+Math.round(cp.cfg.hi*100)+'% grid at '+fmtMoney(cp.tierAUM)+'</text>'; }
   /* bottom: monthly take-home */
@@ -929,7 +935,7 @@ function climbChart(cp){
   for(var v2=0; v2<=topN+1; v2+=stN){ s+='<line class="hgx-gl" x1="'+PL+'" x2="'+(W-PR)+'" y1="'+YN(v2)+'" y2="'+YN(v2)+'"/><text class="hgx-ax" x="'+(PL-6)+'" y="'+(YN(v2)+3)+'" text-anchor="end">'+fmtMoney(v2)+'</text>'; }
   var nl='';
   pts.forEach(function(p,i){ nl+=(i?'L':'M')+X(i).toFixed(1)+' '+YN(p.month).toFixed(1); });
-  s+='<path d="'+nl+'L'+X(N)+' '+YN(0)+'L'+X(0)+' '+YN(0)+'Z" fill="url(#hgxNetFill)"/><path class="hgx-net" d="'+nl+'"/>';
+  s+='<path d="'+nl+'L'+X(N)+' '+YN(0)+'L'+X(0)+' '+YN(0)+'Z" fill="url(#hgxNetFill)"/><path class="hgx-net" filter="url(#hgxGlow)" d="'+nl+'"/>';
   /* events: tier, target, retirement */
   var ev=function(m,cls){ if(m==null) return ''; var x=X(m);
     return '<line class="hgx-ev '+cls+'" x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T2+H2)+'"/>'; };
@@ -942,7 +948,10 @@ function climbChart(cp){
       +'<text class="hgx-ax age" x="'+X(m)+'" y="'+(T2+H2+24)+'" text-anchor="middle">age '+Math.floor(pts[m].age)+'</text>';
   }
   /* cursor */
-  s+='<line id="hgxCur" class="hgx-cur" x1="0" x2="0" y1="'+T+'" y2="'+(T2+H2)+'"/><circle id="hgxCurA" class="hgx-dot aum" r="4"/><circle id="hgxCurN" class="hgx-dot net" r="4"/>';
+  s+='<line id="hgxCur" class="hgx-cur" x1="0" x2="0" y1="'+T+'" y2="'+(T2+H2)+'"/>'
+    +'<circle id="hgxRingA" class="hgx-ring aum" r="8"/><circle id="hgxRingN" class="hgx-ring net" r="8"/>'
+    +'<circle id="hgxCurA" class="hgx-dot aum" r="3.5" filter="url(#hgxGlow)"/><circle id="hgxCurN" class="hgx-dot net" r="3.5" filter="url(#hgxGlow)"/>'
+    +'<g id="hgxTag"><rect class="hgx-tag-bg" x="-26" y="-7" width="52" height="14" rx="2"/><text class="hgx-tag" text-anchor="middle" y="3"></text></g>';
   s+='</svg>';
   HGX_CLIMB={cp:cp, X:X, YA:YA, YN:YN};
   return s;
@@ -974,8 +983,9 @@ function setClimbCursor(m){
   var pts=g.cp.pts; m=Math.max(0,Math.min(pts.length-1,m|0));
   var p=pts[m], x=g.X(m);
   var cur=document.getElementById("hgxCur"); if(cur){ cur.setAttribute("x1",x); cur.setAttribute("x2",x); }
-  var ca=document.getElementById("hgxCurA"); if(ca){ ca.setAttribute("cx",x); ca.setAttribute("cy",g.YA(p.aum)); }
-  var cn=document.getElementById("hgxCurN"); if(cn){ cn.setAttribute("cx",x); cn.setAttribute("cy",g.YN(p.month)); }
+  [["hgxCurA","hgxRingA",g.YA(p.aum)],["hgxCurN","hgxRingN",g.YN(p.month)]].forEach(function(q){
+    [q[0],q[1]].forEach(function(id){ var el=document.getElementById(id); if(el){ el.setAttribute("cx",x); el.setAttribute("cy",q[2]); } }); });
+  var tg=document.getElementById("hgxTag"); if(tg){ tg.setAttribute("transform","translate("+Math.max(70,Math.min(304,x))+",2)"); tg.querySelector("text").textContent=(m===0?"T+0":"T+"+(m/12).toFixed(1)+"y"); }
   var ch=document.getElementById("hgxChain"); if(ch) ch.innerHTML=chainHTML(pts[0],p);
   var sc=document.getElementById("hgxScrub"); if(sc){ sc.setAttribute("aria-valuetext",monthYear(p.d)+", age "+Math.floor(p.age)+", book "+fmtMoney(p.aum)+", "+money(p.month)+" a month"); }
 }
@@ -1047,7 +1057,7 @@ function viewClimb(){
   h+='<div class="panel fadeUp hgx-path">';
   h+='<div class="eyebrow">The path</div><h2>Where the climb takes you</h2>';
   h+='<div class="hgx-chart-legend"><span><i class="aum"></i>Book</span><span><i class="net"></i>Monthly take-home</span></div>';
-  h+=climbChart(cp);
+  h+='<div class="hgx-scope">'+climbChart(cp)+'</div>';
   h+='<input type="range" class="hgx-scrub" id="hgxScrub" min="0" max="'+cp.end+'" step="1" value="'+def+'" aria-label="Move along the path">';
   h+='<div class="hgx-jumps">';
   h+='<button type="button" class="hgx-jump" data-scrub-to="0">Today</button>';

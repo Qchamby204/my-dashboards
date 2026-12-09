@@ -43,7 +43,7 @@
       const copy={weeks:['Your time in view','Make this chapter count','See your weeks, keep important dates in view, and make room for what matters.','View your weeks'],reckon:['A wider perspective','Time worth spending','Put your chosen horizon, milestones and shared years into perspective.','See the perspective'],climb:['Your next milestone','The climb ahead','Explore how your starting point, new assets and growth assumptions shape the path to your target.','Review your assumptions'],setup:['Make it yours','The dates that matter','Keep your birth date, planning horizon, milestones and bonds together.','Edit your dates']}[kind];
       return '<section class="hourglass-opening" data-opening="'+kind+'" aria-labelledby="hourglass-opening-title"><div class="hourglass-opening-rail">'+copy[0]+'</div><div class="hourglass-opening-face"><h1 id="hourglass-opening-title">'+copy[1]+'</h1>'+openingArtwork(kind)+'<p>'+copy[2]+'</p></div><div class="hourglass-opening-footer"><button type="button" class="btn" data-hourglass-jump="'+kind+'">'+copy[3]+'</button></div></section>';
     }
-    hourglassOverview=function(){return opening('weeks')+originalOverview().replace('<h1 class="hg-title" id="hg-overview-title">Make this chapter count</h1>','<h2 class="hg-title" id="hg-overview-title">Your time overview</h2>');};
+    hourglassOverview=function(){return opening('weeks');};
     viewReckon=function(){return opening('reckon')+'<div id="hourglass-reckon-content">'+originalReckon()+'</div>';};
     viewClimb=function(){return opening('climb')+'<div id="hourglass-climb-content">'+originalClimb()+'</div>';};
     function upcomingPanel(){
