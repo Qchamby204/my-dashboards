@@ -1269,7 +1269,7 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
  background:transparent!important;color:var(--neo-muted)!important;gap:7px;
  cursor:pointer;text-align:center;overflow-wrap:anywhere;white-space:normal;clip-path:none!important
 }
-#book-results .tile-switch button[aria-pressed=true],#book-results .tile-bookmark[aria-pressed=true]{
+#book-results .tile-switch button[aria-pressed=true]{
  color:var(--hud-hue)!important;background:var(--hud-bloom)!important
 }
 #book-results :is(.tile-switch button,.tile-action,.tile-bookmark,.tile-peek) svg{width:18px;height:18px;flex:none}
@@ -1300,9 +1300,29 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
 .tile-meta span+span:before{content:"";width:3px;height:3px;flex:none;border-radius:50%;background:currentColor;opacity:.66}
 #book-results .tile-note{display:inline-block;width:15px;height:15px;vertical-align:baseline;color:var(--hud-hue);margin-left:6px}
 #book-results .tile-bookmark,#book-results .tile-peek{width:44px;height:44px;flex:none;padding:0}
-#book-results .tile-bookmark{color:var(--neo-muted)!important;margin:0}
-#book-results .tile-bookmark svg{width:23px;height:23px}
-#book-results .tile-bookmark[aria-pressed=false]{border-color:var(--neo-line)!important}
+#book-results button.tile-bookmark{
+ width:min(7.2rem,120px);height:auto;gap:5px;padding:7px 4px;margin:0;
+ color:var(--hud-hue)!important;border-color:var(--hud-edge)!important
+}
+#book-results button.tile-bookmark svg{width:18px;height:18px;stroke-width:2}
+#book-results button.tile-bookmark[aria-pressed=true]{color:var(--neo-green)!important;background:color-mix(in srgb,var(--neo-green) 11%,transparent)!important;border-color:transparent!important}
+#toast:has(.toast-list):not([hidden]){
+ display:flex;align-items:center;gap:10px;padding:4px 10px 4px 16px;
+ font-size:.875rem;text-align:left;bottom:calc(90px + var(--atlas-safe-bottom,env(safe-area-inset-bottom,0px)))
+}
+#toast .toast-list{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 6px;font-weight:650;color:var(--hud-hue);text-decoration:none}
+#toast .toast-list svg{width:17px;height:17px}
+@container (max-width:520px){
+ #book-results button.tile-bookmark{width:76px;flex-direction:column;font-size:.78rem!important;gap:2px;padding:5px 2px}
+ #book-results button.tile-bookmark svg{width:17px;height:17px}
+}
+@container (max-width:330px){
+ #book-results .tile-art{width:46px}
+ #book-results button.tile-bookmark{width:70px}
+}
+@container (min-width:740px) and (max-width:925px){
+ #book-results button.tile-bookmark{width:80px;flex-direction:column;gap:2px;font-size:.8rem!important}
+}
 #book-results .tile-peek{display:none}
 .tile-art{
  width:clamp(56px,16cqi,72px);flex:none;aspect-ratio:82/120;border-radius:3px 7px 7px 3px;
@@ -1358,7 +1378,6 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
  .tile-progress,.catalogue-actions{grid-column:2}
  .catalogue-actions{border:0;grid-row:1/3;background:var(--hud-grid);border-radius:14px;padding:4px}
  .tile-progress+.tile-controls .catalogue-actions{grid-row:2}
- #book-results .tile-bookmark{margin:0}
  #book-results .catalogue-more{padding-left:87px}
  #book-results .finished-book{padding-inline:22px}
 }
@@ -1370,11 +1389,10 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
 #book-results[data-layout=compact] .tile-copy strong{font-size:1rem}
 #book-results[data-layout=compact] .tile-author{font-size:.84rem}
 #book-results[data-layout=compact] .tile-meta{display:none}
-#book-results[data-layout=compact] .tile-bookmark{margin:0}
 #book-results[data-layout=compact] .tile-peek{display:flex}
 #book-results[data-layout=compact] .catalogue-row:has(.tile-peek[aria-expanded=false]) .tile-controls{display:none}
 @container (min-width:740px){
- #book-results[data-layout=compact] .catalogue-row{grid-template-columns:minmax(0,1fr) minmax(220px,30%) 44px 44px;gap:10px 12px}
+ #book-results[data-layout=compact] .catalogue-row{grid-template-columns:minmax(0,1fr) minmax(190px,28%) auto 44px;gap:10px 12px}
  #book-results[data-layout=compact] .tile-heading{display:contents}
  #book-results[data-layout=compact] .tile-heading .book-title{grid-area:1/1/2/2}
  #book-results[data-layout=compact] .catalogue-row:not(:has(.tile-progress)) .book-title{grid-column:1/3}
@@ -1399,7 +1417,8 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
 }
 @media(hover:hover){
  #book-results .tile-heading .book-title:hover strong{color:var(--hud-hue)}
- #book-results :is(.tile-action,.tile-peek,.tile-bookmark,.tile-switch button):hover{background:var(--hud-bloom)!important;color:var(--hud-hue)!important}
+ #book-results .tile-bookmark:hover{box-shadow:0 0 0 1px currentColor!important}
+ #book-results :is(.tile-action,.tile-peek,.tile-switch button):hover{background:var(--hud-bloom)!important;color:var(--hud-hue)!important}
 }
 @media(prefers-reduced-motion:no-preference){
  #book-results :is(.tile-details,.tile-peek) svg{transition:transform .16s ease}
