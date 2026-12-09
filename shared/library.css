@@ -1248,7 +1248,6 @@ html[data-atlas-app=library] .hud-scene-detail{overflow-wrap:anywhere;display:-w
  html.atlas-neumo.atlas-neumo[data-atlas-app=library] main [data-opening=books] .library-opening-footer .btn{padding-inline:12px}
  html.atlas-neumo.atlas-neumo[data-atlas-app=library] main [data-opening=books] .library-opening-rail{letter-spacing:.025em!important}
  [data-opening=books] .library-opening-face p{display:none}
- #list-link+.filter-bar{margin:12px 0}
 }
 @media(max-width:360px){.archive-link{font-size:.83rem;gap:4px}.archive-link svg{display:none}}
 
@@ -1445,4 +1444,143 @@ html[data-atlas-app=library] .shelf-book .book-overview{font-size:.89rem;margin:
  #book-results[data-layout=cards] .catalogue-row>.book-overview{grid-column:1;grid-row:2}
  #book-results[data-layout=compact] .catalogue-row>.book-overview{grid-column:1/-1;grid-row:2}
  #book-results[data-layout=compact] .catalogue-row:has(>.book-overview) .catalogue-actions{grid-row:3}
+}
+
+/* The two browsing tabs use a shallow version of the illustrated opening. */
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]){
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:0 0 12px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-rail{
+ grid-column:1/-1;padding:7px 18px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-face{
+ display:flex;align-items:center;flex-flow:row nowrap;justify-content:flex-start;gap:20px;min-width:0;padding:8px 20px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-title-art{
+ width:100px;max-width:32%;height:70px;margin:0;flex:none;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-footer{
+ border:0;align-items:center;padding:8px 18px;gap:20px;
+}
+.library-opening-face>p:empty{display:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening button.archive-link{
+ background:transparent!important;color:#f6f1e7!important;border:0!important;box-shadow:none!important;cursor:pointer;padding:0 4px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats.stats{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats.stats .stat{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 10px;min-height:52px;padding:9px 8px!important;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats .stat-number{font-size:1.18rem!important;line-height:1.2;margin:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats .stat-number span{display:inline!important;margin:0 0 0 3px;font-size:.75rem}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats .stat-label{font-size:.83rem!important;line-height:1.3;margin:0}
+.desk-focus{border-block-end:1px solid var(--hud-edge)}
+.desk-focus summary,#notes-pages>summary{padding:12px 0;line-height:1.4;min-height:46px;font-weight:650;color:var(--hud-hue);cursor:pointer;overflow-wrap:anywhere}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main :is(.desk-reading,#topic-grid-section) .section-head{
+ align-items:center;justify-content:space-between;margin:14px 0 10px;gap:6px;
+}
+#topic-grid-section,.library-bookshelf{scroll-margin-block-start:calc(105px + var(--library-safe-top,0px))}
+#topic-grid-section{margin-bottom:26px}
+.desk-reading .continue-strip{padding:2px 0 10px;margin:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-reading .continue-book{
+ padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;align-items:start;
+}
+.desk-reading .current-title{grid-column:1/-1;gap:12px}
+.desk-reading .current-page{margin:5px 0 0}
+.desk-reading .current-title .eyebrow{display:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] .desk-reading .desk-progress{margin:0;min-width:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] .desk-reading .desk-progress summary{width:100%;font-size:.87rem!important;min-height:44px;padding:8px;justify-content:center}
+.desk-reading .desk-progress[open]{grid-column:1/-1}
+.desk-reading .reading-card-actions{margin:0;padding:0;border:0;gap:6px;grid-column:auto;flex-wrap:nowrap}
+.desk-reading .reading-card-actions .btn{font-size:.8rem!important;flex:1 1 auto}
+.desk-reading .desk-progress[open]+.reading-card-actions{grid-column:1/-1}
+.desk-reading .continue-book:has(.desk-progress[open]) .current-page{display:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .continue-strip .continue-book:only-child{flex-basis:100%;max-width:100%}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-reading .desk-progress summary{gap:5px;padding-inline:6px;background:var(--hud-hue)!important;color:var(--neo-content-surface)!important}
+.desk-reading .desk-progress summary svg{width:15px}
+.desk-reading .reading-card-actions .btn{padding-inline:7px}
+.desk-focus>summary,#modal .dialog-body:has(#notes-pages)>.details-block>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;list-style:none}
+.desk-focus>summary:after,#modal .dialog-body:has(#notes-pages)>.details-block>summary:after{content:"+" / "";font-size:1.2rem;color:var(--hud-hue);font-weight:500}
+.desk-focus[open]>summary:after,#modal .dialog-body:has(#notes-pages)>.details-block[open]>summary:after{content:"−" / ""}
+@media(min-width:740px){
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-reading .continue-book:only-child:not(:has(.desk-progress[open])){
+  grid-template-columns:minmax(0,1fr) minmax(120px,16%) auto;align-items:center;gap:12px;padding:16px 20px;
+ }
+ .desk-reading .continue-book:only-child:not(:has(.desk-progress[open])) .current-title{grid-column:1}
+}
+.catalogue-counts{display:flex;align-items:center;gap:20px}
+#list-link .plan-link{border:0;gap:10px;min-height:44px;font-size:.9rem;padding:4px 0}
+#list-link .plan-link b{margin-left:2px}
+#list-link .plan-link span+span{font-size:.82rem;font-weight:500;color:var(--neo-muted)}
+.filter-bar.catalogue-filters{margin:10px 0}
+@media(max-width:700px){
+ .catalogue-counts{display:block;position:relative;min-width:0}
+ #list-link .plan-link{font-size:.81rem;padding:0;min-height:0}
+ #list-link .plan-link:after{content:"";position:absolute;inset:-3px 0}
+ #list-link .plan-link span+span{display:none}
+ #book-results .catalogue-bar .results-label{font-size:.82rem}
+ #book-results .catalogue-bar{column-gap:6px}
+}
+@media(max-width:375px){#list-link .plan-link svg{display:none}}
+
+/* Quick logging, short explanations for search results and secondary actions. */
+#book-results .catalogue-row[data-status=reading]:has(.tile-details[aria-expanded=true])>.tile-progress{display:none}
+#book-results[data-layout=compact] .catalogue-row:has(.tile-peek[aria-expanded=false])>.tile-progress{display:grid}
+#book-results .catalogue-more .quick-progress{margin:0;padding:6px 0;border:0}
+#book-results .catalogue-more .progress-entry{margin-block:4px}
+#book-results .catalogue-more .progress-feedback{margin-block:5px}
+#book-results .catalogue-more .daily-adjust,.discard-preview{padding:6px 8px!important;font-size:.84rem!important}
+html.atlas-neumo[data-atlas-app=library] button.discard-preview{color:var(--hud-hue)!important;cursor:pointer;background:transparent!important;box-shadow:none!important;border:0!important;text-decoration:underline;min-height:44px}
+#reading-progress-form [hidden],.discard-preview[hidden],.plan-order[hidden],.overview-match{display:none!important}
+#book-results[data-layout=compact] .catalogue-row:has(.tile-peek[aria-expanded=false])>.overview-match,
+#book-results .finished-book:not([open]) .overview-match{display:block!important;grid-column:1/-1;line-height:1.48;font-size:.91rem;color:var(--neo-muted);font-weight:450;overflow-wrap:anywhere}
+.overview-match mark{background:color-mix(in srgb,var(--neo-accent) 25%,transparent);color:var(--neo-ink);font-weight:700;border-radius:3px}
+.plan-book .plan-tools{max-width:350px;align-items:stretch;gap:5px}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-tools .btn{padding:7px 10px;min-height:44px}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-tools .plan-more{min-width:44px;padding:7px;font-size:15px!important;letter-spacing:1px!important}
+.plan-more[aria-expanded=true]{background:var(--hud-bloom)!important;color:var(--hud-hue)!important}
+.plan-order{scroll-margin-bottom:12px}
+.plan-order .quiet:last-child{color:var(--danger)!important}
+#notes-pages{scroll-margin-top:8px;margin:16px 0}
+#notes-pages .reading-book-fields{margin:0 0 8px}
+#modal .dialog-body:has(#notes-pages)>.field+.field{margin-top:14px}
+#modal .dialog-body:has(#notes-pages)>.details-block{margin:12px 0}
+#modal .dialog-body:has(#notes-pages) .note-status{margin-top:14px}
+#modal .dialog-body:has(#notes-pages) .dialog-bottom{gap:12px}
+#modal .save-state{overflow-wrap:anywhere}
+@media(max-width:700px){
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]){grid-template-columns:1fr;margin-bottom:8px}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-rail{display:none!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-face{padding:6px 16px 2px;gap:8px;justify-content:space-between}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) h1{font-size:1.65rem!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-title-art{width:86px;height:54px}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-footer{padding:0 14px 10px;gap:6px;justify-content:space-between}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-footer .btn{min-height:44px;font-size:.88rem!important;padding:7px 12px}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats.stats .stat{flex-direction:column;align-content:center;text-align:center;padding:9px 3px!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-stats .stat-label{font-size:.76rem!important}
+ .desk-stats .stat-label svg{display:none}
+ .desk-reading .continue-book:not(:only-child){grid-template-columns:1fr!important}
+ .desk-reading .continue-book:not(:only-child) .reading-card-actions{grid-column:1/-1}
+ .filter-bar.catalogue-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0;gap:7px}
+ .filter-bar.catalogue-filters .search-box{grid-column:1/-1;min-width:0}
+ .filter-bar.catalogue-filters select{width:100%}
+ #book-results .catalogue-bar{margin-bottom:8px}
+ .plan-book .plan-tools{max-width:none}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-tools .btn{font-size:.83rem!important;padding:7px 8px;flex:1 1 auto}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-tools .plan-more{flex:0 0 44px}
+}
+@media(max-width:375px){
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-tools .btn{padding-inline:4px;font-size:.79rem!important}
+ .plan-tools .btn svg{display:none}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .desk-reading .continue-book{grid-template-columns:1fr}
+ .desk-reading .reading-card-actions{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:520px){
+ html.atlas-neumo.atlas-neumo.atlas-page-navigation[data-atlas-app=library] #atlas-page-navigation{padding:2px!important;max-width:620px!important;bottom:max(5px,var(--atlas-safe-bottom,0px))!important}
+ html.atlas-neumo.atlas-neumo.atlas-page-navigation[data-atlas-app=library] #atlas-page-navigation button{min-height:44px!important;flex-direction:row!important;padding:4px!important;gap:6px!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] #atlas-page-navigation button svg{width:18px;height:18px}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] .shell header.topbar{min-height:48px!important;height:auto!important;padding-block:3px!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-opening-rail{display:none!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .library-opening:is([data-opening=books],[data-opening=home]) .library-title-art{height:46px}
 }
