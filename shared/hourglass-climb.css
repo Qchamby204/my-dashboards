@@ -278,3 +278,6 @@ html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb::after{content:"";posi
 html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb.live{transition:none}
 html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb.on{cursor:grabbing;transform:scale(1.08)}
 @media (prefers-reduced-motion:reduce){html[data-atlas-app="the-hourglass"] #app .hgx-rail-thumb{transition:none}}
+html[data-atlas-app="the-hourglass"] #app .hgx-op .dn{color:var(--hgx-goal);font-weight:700}
+html[data-atlas-app="the-hourglass"] #app .hgx-step.s-tax b,html[data-atlas-app="the-hourglass"] #app .hgx-step.s-pay b{color:var(--hgx-muted)!important;text-shadow:none!important;font-size:12.5px}
+html[data-atlas-app="the-hourglass"] #app .hgx-step.s-tax::before,html[data-atlas-app="the-hourglass"] #app .hgx-step.s-pay::before{background:var(--hgx-goal);opacity:.45}

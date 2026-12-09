@@ -6,7 +6,7 @@
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f"}</script>
 <script src="shared/record-guard.js?v=f6acb277f94b"></script>
 <meta charset="utf-8"/>
-<meta name="hourglass-build" content="1c7fbf8c495e">
+<meta name="hourglass-build" content="628070d7f0e3">
 <script>
 /* GitHub Pages lets browsers keep this page for up to ten minutes, and a home
    screen app can hold it longer. On open and on return, ask the server for the
@@ -122,7 +122,7 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6b35bc07ec69">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/hourglass-hud.js?v=28850b9cae49" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
@@ -918,16 +918,38 @@ function wireMoneyFields(){
   });
 }
 function finNum(v,d){ return (v===""||v==null||isNaN(+v))?d:+v; }
+/* ---------- 2026 personal tax, Manitoba resident ----------
+   The same constants and bracket math as The Aqueduct, so both tools agree.
+   Federal: 14% to 33%, the basic personal amount tapering from 16,452 to
+   14,829 between 181,440 and 258,482. Manitoba: 10.8 / 12.75 / 17.4% with
+   frozen thresholds, the 15,780 basic personal amount phasing out between
+   200,000 and 400,000. CPP (base plus CPP2) and EI at their 2026 maximums.
+   Future years use today's brackets, so read later figures in today's terms. */
+var TAX_FED=[[58523,.14],[117045,.205],[181440,.26],[258482,.29],[Infinity,.33]];
+var TAX_MB =[[47000,.108],[100000,.1275],[Infinity,.174]];
+function progTaxHG(t,b){ var tax=0,prev=0; for(var i=0;i<b.length;i++){ if(t>b[i][0]){ tax+=(b[i][0]-prev)*b[i][1]; prev=b[i][0]; } else return tax+(t-prev)*b[i][1]; } return tax; }
+function fedBPAHG(t){ return t<=181440?16452:t>=258482?14829:16452-(16452-14829)*(t-181440)/(258482-181440); }
+function mbBPAHG(t){ return t<=200000?15780:t>=400000?0:15780*(1-(t-200000)/200000); }
+function incomeTaxHG(t){ t=Math.max(0,t); return Math.max(0,progTaxHG(t,TAX_FED)-fedBPAHG(t)*.14)+Math.max(0,progTaxHG(t,TAX_MB)-mbBPAHG(t)*.108); }
+function payrollHG(g){
+  var cpp=Math.min(Math.max(0,Math.min(g,74600)-3500)*.0595,4230.45)+Math.min(Math.max(0,Math.min(g,85000)-74600)*.04,416);
+  return cpp+Math.min(Math.min(g,68900)*.0163,1123.07);
+}
 function climbCfg(){
   var F=S.fin||{};
   return {fee:finNum(F.feePct,1)/100, lo:finNum(F.gridLow,35)/100, brk:finNum(F.gridBreak,650000),
-    hi:finNum(F.gridHigh,45)/100, tax:finNum(F.taxPct,50)/100, mode:F.gridMode==="marginal"?"marginal":"whole"};
+    hi:finNum(F.gridHigh,45)/100, tax:finNum(F.taxPct,50)/100, mode:F.gridMode==="marginal"?"marginal":"whole",
+    taxMode:F.taxMode==="flat"?"flat":"brackets", payroll:F.payroll!=="off"};
 }
 function incomeAt(aum,c){
   var rev=aum*c.fee, above=rev>=c.brk;
   var pre=c.mode==="marginal" ? Math.min(rev,c.brk)*c.lo+Math.max(0,rev-c.brk)*c.hi : rev*(above?c.hi:c.lo);
-  var net=pre*(1-c.tax);
-  return {aum:aum, rev:rev, rate:c.mode==="marginal"&&rev>0?pre/rev:(above?c.hi:c.lo), above:above, pre:pre, net:net, month:net/12};
+  var tax=c.taxMode==="flat" ? pre*c.tax : incomeTaxHG(pre);
+  var top=c.taxMode==="flat" ? c.tax : (incomeTaxHG(pre+100)-tax)/100;
+  var payroll=c.payroll ? payrollHG(pre) : 0;
+  var net=pre-tax-payroll;
+  return {aum:aum, rev:rev, rate:c.mode==="marginal"&&rev>0?pre/rev:(above?c.hi:c.lo), above:above, pre:pre,
+    tax:tax, avgTax:pre>0?tax/pre:0, topTax:top, payroll:payroll, net:net, month:net/12};
 }
 /* What if: session-only overrides for pace (per month) and growth. Never saved
    unless you choose to keep them. */
@@ -1027,14 +1049,16 @@ function chainHTML(a,b){
     ['Gross revenue','rev',money(a.rev),money(b.rev),'a year'],
     ['× grid payout'+(c.mode==="marginal"?' (blended)':''),'op',pctTxt(a.rate),pctTxt(b.rate)],
     ['Pre-tax income','pre',money(a.pre),money(b.pre),'a year'],
-    ['− '+Math.round(c.tax*100)+'% tax','op'],
+    ['− income tax'+(c.taxMode==="flat"?' (flat)':', average rate'),'op',pctTxt(a.avgTax),pctTxt(b.avgTax),'tax'],
+    ['Income tax','tax','\u2212'+money(a.tax),'\u2212'+money(b.tax),c.taxMode==="flat"?'a year':'top rate '+pctTxt(a.topTax)+' \u2192 '+pctTxt(b.topTax)],
+  ].concat(c.payroll?[['CPP and EI','pay','\u2212'+money(a.payroll),'\u2212'+money(b.payroll),'a year, capped']]:[]).concat([
     ['After-tax income','net',money(a.net),money(b.net),'a year'],
     ['÷ 12','op'],
     ['Monthly net','month',money(a.month),money(b.month),'a month']
-  ];
+  ]);
   var h='<div class="hgx-chain-head"><span></span><span>Today</span><span>'+monthYear(b.d)+'<em>age '+Math.floor(b.age)+'</em></span></div>';
   rows.forEach(function(r){
-    if(r[1]==='op'){ h+='<div class="hgx-op"><span>'+r[0]+'</span>'+(r[2]?'<span>'+r[2]+'</span><span class="'+(b.rate>a.rate?'up':'')+'">'+r[3]+'</span>':'<span></span><span></span>')+'</div>'; return; }
+    if(r[1]==='op'){ var cls=r[4]==='tax'?(b.avgTax>a.avgTax+.0005?'dn':''):(b.rate>a.rate?'up':''); h+='<div class="hgx-op"><span>'+r[0]+'</span>'+(r[2]?'<span>'+r[2]+'</span><span class="'+cls+'">'+r[3]+'</span>':'<span></span><span></span>')+'</div>'; return; }
     h+='<div class="hgx-step s-'+r[1]+'"><span>'+r[0]+(r[4]?'<em>'+r[4]+'</em>':'')+'</span><b>'+r[2]+'</b><b>'+r[3]+'</b></div>';
   });
   var dm=b.month-a.month;
@@ -1163,10 +1187,13 @@ function viewClimb(){
     +'<div class="f"><label>Per</label><select data-f="paceUnit"><option value="week"'+(F.paceUnit==="week"?" selected":"")+'>Per week</option><option value="month"'+(F.paceUnit==="month"?" selected":"")+'>Per month</option></select></div>'
     +'</div>';
   h+='<div class="f"><label>Market growth on the book, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="e.g. 6"></div>';
-  h+='<details class="hgx-income-set"'+(F.incomeOpen?' open':'')+'><summary><span>Income assumptions</span><em>'+(c.fee*100)+'% fee · '+Math.round(c.lo*100)+'% to '+fmtMoney(c.brk)+', then '+Math.round(c.hi*100)+'% · '+Math.round(c.tax*100)+'% tax</em></summary>';
+  h+='<details class="hgx-income-set"'+(F.incomeOpen?' open':'')+'><summary><span>Income assumptions</span><em>'+(c.fee*100)+'% fee · '+Math.round(c.lo*100)+'% to '+fmtMoney(c.brk)+', then '+Math.round(c.hi*100)+'% · '+(c.taxMode==="flat"?Math.round(c.tax*100)+'% flat tax':'2026 Manitoba and federal tax')+(c.payroll?', CPP and EI':'')+'</em></summary>';
   h+='<div class="row two" style="margin-top:12px">'
     +'<div class="f"><label>Fee on AUM, %</label><input type="text" inputmode="decimal" data-f="feePct" value="'+finNum(F.feePct,1)+'"></div>'
-    +'<div class="f"><label>Tax rate, %</label><input type="text" inputmode="decimal" data-f="taxPct" value="'+finNum(F.taxPct,50)+'"></div></div>';
+    +'<div class="f"><label>Income tax</label><select data-f="taxMode"><option value="brackets"'+(c.taxMode==="brackets"?" selected":"")+'>2026 Manitoba brackets</option><option value="flat"'+(c.taxMode==="flat"?" selected":"")+'>Flat rate</option></select></div></div>';
+  h+='<div class="row two">'
+    +(c.taxMode==="flat"?'<div class="f"><label>Flat tax rate, %</label><input type="text" inputmode="decimal" data-f="taxPct" value="'+finNum(F.taxPct,50)+'"></div>':'')
+    +'<div class="f"><label>CPP and EI</label><select data-f="payroll"><option value="on"'+(c.payroll?" selected":"")+'>Deduct (T4 income)</option><option value="off"'+(!c.payroll?" selected":"")+'>Leave out</option></select></div></div>';
   h+='<div class="row two">'
     +'<div class="f"><label>Grid payout, %</label><input type="text" inputmode="decimal" data-f="gridLow" value="'+finNum(F.gridLow,35)+'"></div>'
     +'<div class="f"><label>Grid above the break, %</label><input type="text" inputmode="decimal" data-f="gridHigh" value="'+finNum(F.gridHigh,45)+'"></div></div>';
@@ -1224,7 +1251,7 @@ function viewClimb(){
     var gShare=(target-cur)>0?pf.gathered/(target-cur):0;
     h+='<div class="hgx-split"><i class="g" style="flex:'+Math.max(.001,pf.gathered)+'"></i><i class="m" style="flex:'+Math.max(.001,pf.fromGrowth)+'"></i></div>';
     h+='<div class="hgx-split-key"><span><i class="g"></i>Gathering <b>'+fmtMoney(pf.gathered)+'</b> '+Math.round(gShare*100)+'%</span><span><i class="m"></i>Market <b>'+fmtMoney(pf.fromGrowth)+'</b> '+Math.round((1-gShare)*100)+'%</span></div>';
-    h+='<p class="hgx-note">Fee revenue is a run rate on the book at that moment. Tax is a flat assumption, not a return.</p>';
+    h+='<p class="hgx-note">Fee revenue is a run rate on the book at that moment. Tax uses 2026 Manitoba and federal brackets on each year\u2019s income, so the rate climbs as you earn more. Later years use today\u2019s brackets.</p>';
     h+='</div>';
   }
   return h;
