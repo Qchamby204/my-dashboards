@@ -108,7 +108,11 @@ footer .row{justify-content:center}
 
 
 
-<link rel="stylesheet" href="shared/chef-kitchen.css?v=5889fc45835a">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4">
+<link rel="stylesheet" href="shared/chef-hud.css?v=5a31a795394a">
+<script src="shared/hud-core.js?v=216f0fc60def" defer></script>
+<script src="shared/chef-hud.js?v=8f0b0a031fd0" defer></script>
+<link rel="stylesheet" href="shared/chef-kitchen.css?v=a026c9068de2">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=b935873a76d5">
@@ -134,13 +138,13 @@ footer .row{justify-content:center}
     <button data-tab="favourites">Saved</button>
   </nav>
 
-  <section id="chef-opening" aria-label="Chef page opening"></section>
+  <section id="chef-opening" aria-label="Kitchen overview"></section>
 
   <section id="discover" aria-label="Find a recipe"><div class="panel k-catalogue">
-    <div class="k-section-heading"><h2>Find a recipe</h2></div>
+
     <label class="k-search"><span aria-hidden="true">⌕</span><input id="f-search" type="search" placeholder="Search by dish or ingredient" aria-label="Search recipes by name, ingredient or cookbook section"></label>
-    <div class="chips" id="meal-chips"></div>
-    <details class="k-filters"><summary>Cookbook, time and pantry filters</summary>      <div class="filters">
+
+    <details class="k-filters"><summary>All filters</summary><div class="chips" id="meal-chips"></div>      <div class="filters">
         <label>Meal type <select id="f-meal" aria-label="All meal types"></select></label>
         <label>Cookbook <select id="f-source"><option value="all">All cookbooks</option><option value="kitchen">Weeknight collection</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
         <label>Time <select id="f-time"><option value="0">Any</option><option value="20">20 min or less</option><option value="35">35 min or less</option><option value="60">60 min or less</option></select></label>
@@ -150,8 +154,8 @@ footer .row{justify-content:center}
       <section id="tab-ingredients"><h3>Ingredients on hand</h3><div class="row"><span id="ing-selected"></span><button class="ghost" id="ing-clear">Clear picks</button></div><div id="ing-cats"></div></section>
       <section id="tab-mood"><h3>What sounds good?</h3><div class="chips" id="moods"></div></section>
     </details>
-    <div class="k-section-heading"><h2 id="shelf-heading">Weeknight collection</h2><span class="count" id="count" role="status"></span></div>
-    <div class="cards" id="cards"></div><button id="k-more" type="button" class="ghost" hidden>More recipes</button>
+    <div class="k-section-heading"><h2 id="shelf-heading">Weeknight collection</h2><button id="k-reset" hidden>Back to weeknights</button><span class="count" id="count" role="status"></span></div>
+    <div class="k-shelf-filters" id="k-shelf-filters" aria-label="Weeknight collections"></div><div class="cards" id="cards"></div><button id="k-more" type="button" class="ghost" hidden>More recipes</button>
   </div></section>
 
   <section id="tab-planner" class="hidden">
@@ -160,15 +164,15 @@ footer .row{justify-content:center}
       <button data-week-view="recipes" aria-pressed="false">Planned recipes</button>
     </nav>
     <div class="panel" id="week-view">
-      <h2>Next 7 days</h2>
-      <details class="cc-help"><summary aria-label="About days and automatic meal planning"><span aria-hidden="true">i</span></summary><p>Plan from today across the next seven days. Choose a recipe, days to cover and people eating. Chef fills consecutive days and calculates the ingredients automatically. Tap a later day to start another meal there. Editing a saved meal plan updates all its linked days.</p></details>
-      <div id="chef-plan-action-home"><button id="plan-add" class="primary chef-plan-add">Add a meal</button> <a class="k-shop-shortcut" href="#groceries">Open grocery list</a></div>
+      <div class="k-plan-actions"><details class="cc-help"><summary aria-label="About days and automatic meal planning"><span aria-hidden="true">i</span></summary><p>Plan from today across the next seven days. Choose a recipe, days to cover and people eating. Chef fills consecutive days and calculates the ingredients automatically. Tap a later day to start another meal there. Editing a saved meal plan updates all its linked days.</p></details>
+      <div id="chef-plan-action-home"><button id="plan-add" class="primary chef-plan-add">Add a meal</button> <a class="k-shop-shortcut" href="#groceries">Grocery list</a></div></div>
       <div class="summary" id="plan-summary"></div>
+      <div class="cc-undo" id="plan-undo-bar" hidden><span id="plan-undo-message" role="status"></span><button id="plan-undo">Undo</button></div>
       <section id="chef-tonight" hidden></section><div class="week" id="week"></div>
-      <div class="row" style="margin-top:10px">
+      <details class="k-plan-options"><summary>Plan tools</summary><div class="row">
         <button id="plan-fill" class="ghost">Fill empty slots</button>
         <button id="plan-clear" class="ghost">Clear plan</button>
-      </div>
+      </div></details>
     </div>
     <div class="panel" id="groceries-view" hidden>
       <p id="g-summary" class="summary" role="status"></p>
@@ -180,7 +184,7 @@ footer .row{justify-content:center}
       <p id="g-result" role="status" aria-live="polite"></p>
       <details class="chef-copy-preview"><summary>Preview or copy by hand</summary><textarea id="g-export" readonly aria-label="Shopping list to copy" spellcheck="false"></textarea></details>
       <details class="k-notes"><summary>Store, budget and substitutions</summary><label for="g-notes">Instructions for your shopping agent</label><textarea id="g-notes" maxlength="1200" placeholder="e.g. Shop at my usual store. Ask before swapping brands."></textarea><button id="g-save-notes" type="button">Save instructions</button></details>
-      <form id="g-add-form"><h3>Add an item</h3><div class="k-extra-fields"><label>Item<input id="g-extra-name" placeholder="e.g. Coffee beans" maxlength="100" required></label><label>Quantity<input id="g-extra-qty" placeholder="e.g. 1 bag" maxlength="70"></label><button type="submit">Add item</button></div></form>
+      <details id="g-extra-panel" open><summary>Add an item</summary><form id="g-add-form"><div class="k-extra-fields"><label>Item<input id="g-extra-name" placeholder="e.g. Coffee beans" maxlength="100" required></label><label>Quantity<input id="g-extra-qty" placeholder="e.g. 1 bag" maxlength="70"></label><button type="submit">Add item</button></div></form></details>
       <div class="grocery" id="grocery"></div>
       <button id="g-uncheck" class="ghost">Uncheck all items</button>
     </div>
@@ -192,13 +196,11 @@ footer .row{justify-content:center}
 
   <section id="tab-favourites" class="hidden">
     <div class="panel">
-      <h2>Favourites and ratings</h2>
       <div class="count" id="fav-count"></div>
       <div class="cards" id="fav-cards"></div>
     </div>
   </section>
 
-  <div class="cc-undo" id="plan-undo-bar" hidden><span id="plan-undo-message" role="status"></span><button id="plan-undo">Undo</button></div>
   <footer>
     <details class="cc-records"><summary>Backup and restore</summary>
     <div class="cc-record-actions">
@@ -212,6 +214,14 @@ footer .row{justify-content:center}
 
   </footer>
 </main>
+<dialog id="menu-dialog" aria-labelledby="menu-title">
+  <div class="cc-cook-heading"><h2 id="menu-title">Plan three dinners</h2><button type="button" id="menu-close" aria-label="Close menu planner">×</button></div>
+  <form id="menu-form"><p id="menu-note"></p><div id="menu-dates"></div>
+    <label class="k-lunch-choice"><input id="menu-lunch" type="checkbox" checked> Pack two extra lunches from each dinner</label>
+    <p id="menu-total" class="summary"></p><p id="menu-error" role="alert"></p>
+    <button id="menu-save" class="primary" type="submit">Save three dinners</button>
+  </form>
+</dialog>
 <dialog id="meal-picker" aria-labelledby="picker-title">
   <div class="cc-cook-heading"><h2 id="picker-title">Choose a meal</h2><button id="picker-close" aria-label="Close recipe picker">×</button></div>
   <label class="cc-field" for="picker-search">Find a recipe</label>
@@ -251,11 +261,12 @@ footer .row{justify-content:center}
 <dialog id="cook-dialog" aria-labelledby="cook-title">
   <div class="cc-cook-heading"><h2 id="cook-title"></h2><button id="cook-close" aria-label="Close cooking view">×</button></div>
   <div class="cc-cook-controls"><label for="cook-servings">Servings</label><input id="cook-servings" type="number" min="1" max="500" step="1"><span id="cook-time"></span></div>
-  <p id="cook-yield" class="summary"></p><button id="cook-edit-prep" class="ghost" hidden>Edit preparation</button>
+  <p id="cook-yield" class="summary"></p><button id="cook-edit-prep" class="ghost" hidden>Edit preparation</button><button type="button" id="cook-plan" hidden>Plan this meal</button>
   <details class="cc-help"><summary aria-label="About serving adjustments"><span aria-hidden="true">i</span></summary><p>Servings are total recipe portions, including any you want left over; some baked goods count individual pieces. Batches are full copies of recipes with unknown portion yield. Ingredient quantities follow the chosen amount. Per-item references and alternatives stay as written. Method quantities, timings, and temperatures stay as written; use the scaled ingredient list and check doneness. Changing the amount for a planned meal also updates its groceries. Checklist ticks last for this cooking session.</p></details>
-  <div id="cook-source"></div>
-  <h3>Ingredients</h3><div id="cook-ingredients" class="cc-cook-checks"></div>
-  <h3>Method</h3><p id="cook-step-progress" role="status"></p><ol id="cook-steps" class="cc-cook-checks"></ol>
+  <div id="cook-source"></div><details id="cook-lunch" class="k-lunch-note" hidden></details>
+  <nav id="cook-nav" aria-label="Cooking view"><button data-cook-view="ingredients" aria-pressed="true">Ingredients</button><button data-cook-view="method" aria-pressed="false">Method</button></nav>
+  <section id="cook-pantry" aria-label="Ingredients"><div id="cook-ingredients" class="cc-cook-checks"></div><button type="button" id="cook-start-method" class="primary">Start method</button></section>
+  <section id="cook-method" aria-label="Method" hidden><p id="cook-step-progress" role="status"></p><ol id="cook-steps" class="cc-cook-checks"></ol></section>
 </dialog>
 
 <script>
@@ -909,6 +920,43 @@ recipeBookSandwich.notes.push('Also appears in Recipe Book from @noahperlofit. T
 // Original weeknight recipes. IDs are stable so saved plans can reference them.
 const kitchenRecipes = [
   {
+    id:'kitchen-miso-chicken', name:'Maple-miso chicken with charred broccoli', time:40, servings:4,
+    intro:'Sticky maple-miso thighs, blistered broccoli and jasmine rice with toasted sesame.',
+    tags:['batch','comfort'],
+    ingredients:[['600 g','boneless skinless chicken thighs','protein'],['450 g','broccoli','veg'],['250 g','dry jasmine rice','starch'],['2 tbsp','white miso','pantry'],['2 tbsp','maple syrup','pantry'],['1 tbsp','rice vinegar','pantry'],['15 g','fresh ginger','veg'],['1 tbsp','neutral oil','pantry'],['2 tsp','sesame seeds','pantry']],
+    steps:['Heat the oven to 450°F (230°C) with a rack in the upper third. Start the rice according to its package. Cut the broccoli into small florets and slice the peeled stem into coins.',
+      'Pat the thighs dry, open them flat and coat lightly with half the oil. Arrange on a large rimmed sheet pan with space for the broccoli. Roast for 10 minutes. Meanwhile whisk miso, maple syrup, vinegar and finely grated ginger with a little water until brushable.',
+      'Toss the broccoli with the remaining oil. Turn the chicken, brush with the glaze and spread the broccoli cut-side down on the hot bare pan. Use a second pan if crowded. Roast another 12–18 minutes until the broccoli browns and the thickest chicken reaches 165°F (74°C).',
+      'Rest the chicken for 3 minutes while fluffing the rice. Slice across the grain, spoon the cooked pan juices over the rice and finish with toasted sesame seeds.']
+  },{
+    id:'kitchen-pork-udon', name:'Ginger pork udon with seared cabbage', time:25, servings:4,
+    intro:'Let the pork form a brown crust before breaking it up. The cabbage softens at the edges and the thick noodles catch the gingery pan sauce.',
+    tags:['quick','batch'],
+    ingredients:[['600 g','cooked udon noodles','starch'],['450 g','ground pork','protein'],['300 g','cabbage slaw mix','veg'],['20 g','fresh ginger','veg'],['3','green onions','veg'],['3 tbsp','soy sauce','pantry'],['1 tbsp','maple syrup','pantry'],['1 tbsp','rice vinegar','pantry'],['1 tbsp','neutral oil','pantry'],['2 tsp','sesame seeds','pantry']],
+    steps:['Loosen the cooked udon in hot water according to the package, then drain. Separate the green onion whites from the tops and thinly slice both. Whisk the soy sauce, maple syrup, vinegar and finely grated ginger with a splash of water.',
+      'Heat the oil in a wide skillet over medium-high. Press the pork into a thin layer and leave it for 3–4 minutes to brown underneath. Turn, break it into small chunks and cook to 160°F (71°C).',
+      'Push the pork to one side. Sear the slaw and onion whites on the exposed pan for 3 minutes, tossing only once. Work in two batches if needed. Add the udon and sauce, then toss for 1–2 minutes until the liquid clings to the noodles.',
+      'Finish with the green onion tops and sesame seeds. If the sauce has tightened, toss in a spoonful of hot water just before serving.']
+  },{
+    id:'kitchen-sausage-rigatoni', name:'Fennel sausage rigatoni with crisp breadcrumbs', time:35, servings:4,
+    intro:'Brown the sausage hard, toast the tomato paste in its fat and save the crunchy garlic crumbs for the last bite.',
+    tags:['comfort','batch'],
+    ingredients:[['320 g','dry rigatoni','starch'],['400 g','mild Italian pork sausage','protein'],['400 ml','canned crushed tomatoes','veg'],['2 tbsp','tomato paste','pantry'],['1 tsp','fennel seeds','pantry'],['3 cloves','garlic','veg'],['40 g','panko breadcrumbs','starch'],['30 g','parmesan','dairy'],['1 tbsp','olive oil','pantry'],['1/2 tsp','salt','pantry']],
+    steps:['Bring a large pot of water to a boil. Slice the garlic thinly. Warm the olive oil in a deep skillet over medium heat. Toast the panko with a third of the garlic until golden, about 3 minutes. Tip into a bowl.',
+      'Remove the sausage casings. Press the meat into the skillet over medium-high heat. Brown for 4 minutes, then break into chunks and cook to 160°F (71°C). Add the crushed fennel seeds and remaining garlic. Stir until fragrant.',
+      'Add the tomato paste and cook until brick red, about 2 minutes. Stir in the crushed tomatoes, salt and a splash of water. Simmer while you cook the rigatoni until just shy of tender. Reserve a mug of pasta water and drain.',
+      'Toss the rigatoni with the sauce and enough pasta water to coat each tube. Cook for 1–2 minutes, then fold in the grated parmesan. Scatter the toasted crumbs over each bowl at the table.']
+  },{
+    id:'kitchen-shawarma', name:'Shawarma-spiced chicken and sweet potato tray', time:45, servings:4,
+    intro:'Smoky, cumin-scented chicken and caramelized sweet potatoes with a cold garlic yoghurt sauce for spooning over the hot tray.',
+    tags:['batch','comfort'],
+    ingredients:[['600 g','boneless skinless chicken thighs','protein'],['650 g','sweet potatoes','veg'],['1','red onion','veg'],['2 tbsp','olive oil','pantry'],['2 tsp','ground cumin','pantry'],['2 tsp','smoked paprika','pantry'],['1/2 tsp','ground cinnamon','pantry'],['1/2 tsp','salt','pantry'],['200 g','plain Greek yoghurt','dairy'],['1','lemon','fruit'],['1 clove','garlic','veg'],['4','pitas','starch']],
+    steps:['Heat the oven to 425°F (220°C). Cut the sweet potatoes into 2 cm pieces and the onion into thick wedges. Toss on a rimmed sheet pan with half the oil and half the salt. Roast for 10 minutes.',
+      'Slice the thighs into thick strips. Toss with cumin, paprika, cinnamon, the remaining oil and salt. Turn the vegetables and nestle the chicken among them in a single layer. Use a second pan if crowded.',
+      'Roast for 18–22 minutes until the sweet potatoes are tender with browned edges and the thickest chicken reaches 165°F (74°C). Meanwhile stir finely grated garlic, lemon zest and half the lemon juice into the yoghurt.',
+      'Warm the pitas in the cooling oven for a minute. Squeeze the remaining lemon over the tray, then tuck the chicken and vegetables into torn pita with the cold yoghurt.']
+  },
+  {
     id:'kitchen-crispy-gnocchi', name:'Crispy skillet gnocchi with burst tomatoes', time:25, servings:2,
     intro:'Golden potato gnocchi, jammy cherry tomatoes and torn basil. One skillet, no boiling.',
     tags:['quick','comfort'],
@@ -919,7 +967,7 @@ const kitchenRecipes = [
       'Tear the basil over the skillet and grate the parmesan over each plate. For a packed lunch, keep the sauce separate and re-crisp the gnocchi in the pan before serving.']
   },{
     id:'kitchen-chicken-pitas', name:'Lemon chicken pitas with dill yoghurt',time:20,servings:4,
-    intro:'A rotisserie chicken becomes warm, spiced pita pockets with crunchy cucumber and a lemony sauce.',
+    intro:'Warm paprika chicken, crisp cucumber and cool lemon-dill yoghurt in soft pita.',
     tags:['quick','light','batch'],
     ingredients:[['450 g','cooked rotisserie chicken','protein'],['4','pitas','starch'],['200 g','plain Greek yoghurt','dairy'],['1','cucumber','veg'],['1','lemon','fruit'],['10 g','fresh dill','veg'],['1 tbsp','olive oil','pantry'],['2 tsp','smoked paprika','pantry'],['1 tsp','ground cumin','pantry'],['1/4 tsp','salt','pantry']],
     steps:['Zest and juice the lemon. Finely dice half the cucumber and slice the rest into half-moons. Fold the diced cucumber, chopped dill, salt, lemon zest and half the juice into the yoghurt.',
@@ -980,6 +1028,26 @@ for(const dish of kitchenRecipes){
   r(dish.id,dish.name,dish.meal||'dinner',dish.time,dish.servings,null,null,dish.tags,dish.ingredients,dish.steps);
   RECIPES[RECIPES.length-1].intro=dish.intro;
 }
+
+const kitchenNotes = {
+  'kitchen-miso-chicken':['miso-chicken','Sheet pan','Hot bowl','Pack rice, sliced chicken and broccoli together. Add a spoonful of water to the rice before reheating.'],
+  'kitchen-pork-udon':['pork-udon','Skillet','Hot noodles','Box the noodles with a splash of water. Pack the green onion tops separately and scatter them on after reheating.'],
+  'kitchen-chicken-pitas':['chicken-pitas','Skillet','Assemble cold','Pack chicken, sliced cucumber and dill yoghurt in separate compartments. Fill the pita at lunch so it stays soft.'],
+  'kitchen-orzo':['lemon-orzo','One pot','Hot bowl','Reserve some feta for lunch. Loosen the orzo with a spoonful of water before reheating, then crumble the feta over it.'],
+  'kitchen-crispy-gnocchi':['skillet','One skillet','Hot bowl','Keep the tomato sauce separate if you can re-crisp the gnocchi in a pan. For a microwave lunch, mix them before packing and top with fresh basil after heating.'],
+  'kitchen-peanut-noodles':['peanut-noodles','Stovetop','Eat cold','Rinse and drain the noodles well. Pack the crunchy slaw and peanut dressing separately and toss just before lunch.'],
+  'kitchen-smoky-tacos':['smoky-tacos','Skillet','Build at lunch','Pack the bean filling separately from tortillas, slaw and yoghurt. Warm the beans, then build the tacos at lunch.'],
+  'kitchen-salmon-rice':['salmon-rice','One skillet','Hot bowl','Pack the cucumber and mayo separately. Reheat the salmon and rice, then add the cold toppings.'],
+  'kitchen-tomato-dal':['tomato-dal','One pot','Freezer friendly','Portion the dal into leakproof containers. Pack naan separately. Loosen the dal with water before reheating.'],
+  'kitchen-couscous':['couscous','Skillet','Eat cold','Box the couscous with chickpeas and peppers. Carry the feta separately and crumble it over the cold salad at lunch.'],
+  'kitchen-sausage-rigatoni':['sausage-rigatoni','Pot + skillet','Hot pasta','Box the sauced rigatoni with a little pasta water. Pack the breadcrumbs dry and sprinkle them over the reheated pasta.'],
+  'kitchen-shawarma':['shawarma','Sheet pan','Pita pockets','Pack chicken and sweet potatoes together. Keep the pita and garlic yoghurt separate until lunch.']
+};
+const dinnerMenus = [
+  {name:'Ginger & sesame',note:'Use the same ginger, maple syrup and sesame seeds across the week. Finish the slaw in the peanut noodles.',ids:['kitchen-miso-chicken','kitchen-pork-udon','kitchen-peanut-noodles']},
+  {name:'Lemon & herbs',note:'One shop covers the lemons, yoghurt and pita. Open the yoghurt for chicken pitas and finish it with the roasted sweet potatoes.',ids:['kitchen-chicken-pitas','kitchen-orzo','kitchen-shawarma']},
+  {name:'Meatless weeknights',note:'Split a bag of slaw between tacos and peanut noodles. Buy the limes together and use the last one to brighten the dal.',ids:['kitchen-smoky-tacos','kitchen-peanut-noodles','kitchen-tomato-dal']}
+];
 
 const BY_ID = Object.fromEntries(RECIPES.map(x=>[x.id,x]));
 const INGREDIENT_INDEX = (()=>{
@@ -1067,6 +1135,7 @@ function deleteRecipe(id){
 
 /* session-only UI state */
 const ui = {tab:'ingredients',meal:'all',time:0,sort:'name',source:'all',picks:new Set(),mood:null,search:'',shuffleKeys:{},weekView:'week',groceryScope:'needed',cardLimit:12,browseAll:false,weekStart:localDateKey()};
+let menuIndex=0, shelfFilter='all', pickId=null;
 let mealPicker=null;
 let prepEditor=null;
 function pickerDefaults(){return {search:'',meal:'all',category:'all',ingredient:'all',source:'all',style:'all',time:0,favourites:false};}
@@ -1096,7 +1165,7 @@ function refreshPlanningWindow(){
     if(mealPicker.day<today){mealPicker.day=today;mealPicker.slot=today+'|'+mealPicker.meal;}
     $('#picker-title').textContent=mealPicker.meal==='all'?'Choose a recipe':windowDayLabel(mealPicker.day)+' '+mealPicker.meal;
   }
-  renderPlanner();
+  render();
 }
 function legacyDay(date){return DAYS.find((d,i)=>datePlus(legacyWeek(),i)===date)?.[0]||'';}
 /* Meal portions for planning. Source yields and ingredient lists remain unchanged.
@@ -1407,7 +1476,10 @@ function ingredientText(i,factor=1){return i.raw&&ingredientFactor(i,factor)===1
 function mealOk(x){return ui.meal==='all' || x.meal===ui.meal;}
 function searchOk(x){
   const q = ui.search.trim().toLowerCase(); if(!q) return true;
-  return x.name.toLowerCase().includes(q) || x.steps.some(step=>step.toLowerCase().includes(q)) || x.ingredients.some(i=>i.n.toLowerCase().includes(q)) || (x.source&&[x.source.title,x.source.category,x.source.author,x.source.recipeBookCategory,...(x.source.references||[]).map(r=>r.author)].join(' ').toLowerCase().includes(q));
+  const source=x.source;
+  const food=[x.name,...x.ingredients.map(i=>i.n)].join(' ').toLowerCase();
+  const details=[...x.steps,source?.title,source?.category,source?.author,source?.recipeBookCategory,...(source?.references||[]).map(r=>r.author)].join(' ').toLowerCase();
+  return details.includes(q)||q.split(/\s+/).every(term=>food.includes(term));
 }
 function reshuffle(){ui.shuffleKeys={};RECIPES.forEach(x=>ui.shuffleKeys[x.id]=Math.random());}
 function matchInfo(x){
@@ -1518,13 +1590,25 @@ function openCook(id,slot,trigger){
   document.getElementById('cook-servings').value=cookSession.servings;
   document.getElementById('cook-servings').readOnly=!!prep;
   document.getElementById('cook-edit-prep').hidden=!prep;
+  const plan=document.getElementById('cook-plan');
+  if(plan)plan.hidden=!!slot||!MEALS.includes(recipe.meal);
   document.getElementById('cook-edit-prep').textContent='Edit days & portions';
-  document.getElementById('cook-yield').textContent=prep?`${preparationDays(prep).length} days · ${prep.perDay} portion${prep.perDay===1?'':'s'} per day · ${preparationCoverage(prep)}. Make ${cookingPortions(prep)} portions${lunchLabel(prep)} using ${fmtNum(preparationFactor(prep))}× the original recipe. The ingredient list below covers all linked days.${prep.days!==undefined?' '+planningYieldText(recipe)+(planningYield(recipe).estimated?' · Chef estimate.':'.'):''}`:'Original recipe: '+fullYield(recipe)+'.'+(slot?' This amount is saved in your week plan.':'');
+  document.getElementById('cook-yield').textContent=prep&&recipe.intro?`${prep.perDay} per dinner · ${prep.days} night${prep.days===1?'':'s'}${lunchLabel(prep)}`:prep?`${preparationDays(prep).length} days · ${prep.perDay} portion${prep.perDay===1?'':'s'} per day · ${preparationCoverage(prep)}. Make ${cookingPortions(prep)} portions${lunchLabel(prep)} using ${fmtNum(preparationFactor(prep))}× the original recipe. The ingredient list below covers all linked days.${prep.days!==undefined?' '+planningYieldText(recipe)+(planningYield(recipe).estimated?' · Chef estimate.':'.'):''}`:'Original recipe: '+fullYield(recipe)+'.'+(slot?' This amount is saved in your week plan.':'');
+  const lunch=document.getElementById('cook-lunch');
+  if(lunch){lunch.open=false;const note=kitchenNotes[id];lunch.hidden=!note;lunch.innerHTML=note?'<summary>Tomorrow’s lunch</summary><p>'+esc(note[3])+'</p>':'';}
   renderCookIngredients();
   document.getElementById('cook-steps').innerHTML=recipe.steps.map((step,n)=>'<li><label><input type="checkbox" aria-label="Step '+(n+1)+' complete"><span>'+esc(step)+'</span></label></li>').join('');
   updateCookingProgress();
+  showCookView('ingredients');
   document.getElementById('cook-dialog').showModal();
+  document.getElementById('cook-dialog').scrollTop=0;
   document.getElementById('cook-close').focus();
+}
+function showCookView(view){
+  const pantry=document.getElementById('cook-pantry'),method=document.getElementById('cook-method');
+  if(!pantry||!method)return;
+  pantry.hidden=view!=='ingredients';method.hidden=view!=='method';
+  document.querySelectorAll('[data-cook-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cookView===view)));
 }
 function updateCookingProgress(){
   const steps=[...document.querySelectorAll('#cook-steps input')],done=steps.filter(s=>s.checked).length;
@@ -1645,21 +1729,115 @@ function goKitchen(key){
   [ui.tab,ui.weekView]=kitchenRoutes[key];render();
   window.scrollTo?.({top:0,behavior:'instant'});
 }
+function menuAvailable(menu){
+  return menu.ids.every(id=>!recipeDeleted(id)&&state.recipeFeedback?.[id]?.verdict!=='not-again');
+}
+function activeMenu(){
+  return menuAvailable(dinnerMenus[menuIndex])?dinnerMenus[menuIndex]:dinnerMenus.find(menuAvailable);
+}
+function kitchenPhoto(id){
+  const file=kitchenNotes[id]?.[0];
+  return file?'shared/chef-'+file+'.webp':'';
+}
+function dinnerPicks(){
+  const scheduled=new Set(visiblePreparations().map(p=>p.recipeId));
+  const eligible=kitchenRecipes.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&trustedRank(d)>=0);
+  const unplanned=eligible.filter(d=>!scheduled.has(d.id));
+  return unplanned.length?unplanned:eligible;
+}
+function dinnerPick(){
+  const choices=dinnerPicks();
+  const picked=choices.find(d=>d.id===pickId);
+  if(picked||!choices.length)return picked;
+  const day=Math.floor(Date.parse(localDateKey()+'T00:00:00Z')/86400000);
+  return choices[day%choices.length];
+}
 function renderChefOpening(){
   const root=$('#chef-opening');if(!root)return;
   const kind=ui.tab==='planner'?ui.weekView:ui.tab;
   root.dataset.view=kind;
-  if(kind==='ingredients'||kind==='mood'){
-    const dish=BY_ID['kitchen-crispy-gnocchi'];
-    root.innerHTML=recipeDeleted(dish.id)?'<div class="k-page-title"><h2>Recipes</h2></div>':
-      `<article class="k-feature"><div class="k-feature-copy"><span class="k-kicker">Weeknight pick</span><h2>Crispy skillet gnocchi</h2><p>Burst cherry tomatoes, torn basil and a golden crust.</p><div class="k-feature-time">25 minutes <span>·</span> Serves 2</div><div class="k-feature-actions"><button class="primary" data-cook="${dish.id}">Open recipe</button><button id="k-feature-plan" type="button">Plan this meal</button></div></div><img src="shared/chef-skillet.webp" alt="Golden gnocchi with cherry tomatoes, basil and parmesan in a skillet" fetchpriority="high" width="750" height="500"></article>`;
-    const plan=root.querySelector('#k-feature-plan');
-    if(plan)plan.onclick=()=>openPreparationEditor(dish.id,planningStart(),plan);
+  const today=localDateKey();
+  const dateLabel=new Date(today+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+  if(kind!=='ingredients'&&kind!=='mood'){
+    const planned=planningDays().filter(d=>mealAt(d.date,'dinner')).length;
+    const lunches=visiblePreparations().reduce((n,p)=>n+(p.lunchPortions||0),0);
+    const titles={week:'Meal plan',groceries:'Grocery list',recipes:'Planned recipes',favourites:'Saved recipes'};
+    const subtitles={week:planned+' of 7 dinners planned · '+lunches+' packed lunch'+(lunches===1?'':'es'),groceries:'Check what’s already in your kitchen, then copy the rest for your shopping agent.',recipes:'Open the recipes with the portions you planned.',favourites:'Your saved dishes, ratings and family rotation.'};
+    const meter=kind==='week'?'<div class="k-meter" role="img" aria-label="'+planned+' dinners planned out of 7" style="--k-fill:'+(100*planned/7)+'%"><b>'+planned+'/7</b></div>':'';
+    root.innerHTML='<div class="k-page-title"><div><small>'+esc(dateLabel)+'</small><h2>'+titles[kind]+'</h2><p>'+subtitles[kind]+'</p></div>'+meter+'</div>';
     return;
   }
-  const headings={week:['Meal plan','Choose a day to plan a meal or open a recipe you’ve scheduled.'],groceries:['Grocery list','Check what you already have. Copy the rest into your shopping agent.'],recipes:['Planned recipes','Open a recipe with the portions you planned.'],favourites:['Saved recipes','Your favourites, ratings and recipes to make again.']};
-  const [title,subtitle]=headings[kind]||headings.week;
-  root.innerHTML=`<div class="k-page-title"><h2>${title}</h2><p>${subtitle}</p></div>`;
+  const menu=activeMenu(),dinner=mealAt(today,'dinner');
+  const dish=dinner?.recipe||dinnerPick();
+  const feature=document.createElement('article');
+  feature.className='k-feature';
+  if(dish){
+    const photo=kitchenPhoto(dish.id),note=kitchenNotes[dish.id];
+    const another=!dinner&&dinnerPicks().length>1?'<button type="button" id="k-next-pick">Another pick</button>':'<span>'+esc(dateLabel)+'</span>';
+    const slot=dinner?(dinner.prep?today:dinner.legacy)+'|dinner':'';
+    const portions=dinner?.prep?cookingPortions(dinner.prep):dinner?.amount;
+    const fact=portions?fmtNum(portions)+' portions'+(dinner.prep?.lunchPortions?' incl. '+dinner.prep.lunchPortions+' for lunch':''):note?.[1]||recipeYield(dish);
+    feature.innerHTML=(photo?'<img src="'+photo+'" alt="" fetchpriority="high" width="765" height="510">':'')+
+      '<div class="k-feature-copy"><div class="k-feature-rail"><span class="k-kicker">'+(dinner?'Tonight’s dinner':'Dinner pick')+'</span>'+another+'</div><div class="k-feature-text"><div class="k-feature-time">'+esc(recipeTime(dish))+' <span> / </span> '+esc(fact)+'</div><h2>'+esc(dish.name)+'</h2><p>'+esc(dish.intro||note?.[3]||'Open the recipe for ingredients and cooking steps.')+'</p><div class="k-feature-actions"><button class="primary" data-cook="'+dish.id+'" data-cook-slot="'+esc(slot)+'">'+(dinner?'Start cooking':'Open recipe')+'</button><button id="k-feature-plan">'+(dinner?'Edit meal':'Plan this meal')+'</button></div></div></div>';
+    const next=feature.querySelector('#k-next-pick');
+    if(next)next.onclick=()=>{
+      const choices=dinnerPicks(),index=choices.findIndex(d=>d.id===dish.id);
+      pickId=choices[(index+1)%choices.length].id;
+      renderChefOpening();root.querySelector('#k-next-pick')?.focus({preventScroll:true});
+    };
+    feature.querySelector('#k-feature-plan').onclick=e=>dinner?editMealPreparation(today+'|dinner',e.currentTarget):openPreparationEditor(dish.id,today,e.currentTarget);
+  }else{
+    feature.innerHTML='<div class="k-page-title"><h2>Pick tonight’s dinner</h2><p>Search your cookbook below to find a dish.</p></div>';
+  }
+  root.replaceChildren(feature);
+  if(!menu)return;
+  const side=document.createElement('details');side.className='k-menu';
+  side.open=ui.menuOpen??!window.matchMedia('(max-width:760px)').matches;
+  side.ontoggle=()=>{if(side.isConnected)ui.menuOpen=side.open;};
+  const options=dinnerMenus.map((m,i)=>menuAvailable(m)?'<option value="'+i+'" '+(m===menu?'selected':'')+'>'+esc(m.name)+'</option>':'').join('');
+  side.innerHTML='<summary><span>Three-night menu</span><small>'+esc(menu.name)+'</small></summary><div class="k-menu-content"><div class="k-menu-heading"><select aria-label="Choose a three-night menu">'+options+'</select></div><p>'+esc(menu.note)+'</p><ol class="k-menu-list">'+menu.ids.map(id=>{
+    const x=BY_ID[id];return '<li><button type="button" data-cook="'+id+'"><span>'+esc(x.name)+'</span><small>'+x.time+' min</small></button></li>';
+  }).join('')+'</ol><button type="button" id="menu-preview">Choose nights</button></div>';
+  root.append(side);
+  side.querySelector('select').onchange=e=>{menuIndex=Number(e.target.value);pickId=activeMenu()?.ids[0];ui.menuOpen=true;renderChefOpening();root.querySelector('.k-menu select')?.focus({preventScroll:true});};
+  side.querySelector('#menu-preview').onclick=openMenuPlanner;
+}
+function openMenuPlanner(){
+  const menu=activeMenu();if(!menu)return;
+  planningStart();
+  const dates=planningDays().filter(d=>!mealAt(d.date,'dinner'));
+  $('#menu-title').textContent=menu.name;
+  $('#menu-note').textContent=dates.length<3?'You have '+dates.length+' open dinner nights. Free up three nights in Plan, or add one meal from Recipes.':menu.note;
+  $('#menu-dates').innerHTML=menu.ids.map((id,i)=>'<label class="k-menu-date"><strong>'+esc(BY_ID[id].name)+'</strong><select aria-label="Night for '+esc(BY_ID[id].name)+'"><option value="">Choose a night</option>'+dates.map((d,n)=>'<option value="'+d.date+'" '+(i===n?'selected':'')+'>'+esc(d.label)+' · '+new Date(d.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+'</option>').join('')+'</select></label>').join('');
+  $('#menu-lunch').checked=true;
+  updateMenuPreview();
+  $('#menu-dialog').showModal();
+}
+function menuProblem(dates){
+  if(dates.length!==3||dates.some(d=>!dateValid(d)||!inPlanningWindow(d)))return 'Choose three open dinner nights in the next seven days.';
+  if(new Set(dates).size!==3)return 'Choose a different night for each dinner.';
+  if(dates.some(d=>mealAt(d,'dinner')))return 'A dinner is already planned on one of these nights. Choose another night.';
+  return '';
+}
+function updateMenuPreview(){
+  const dates=Array.from(document.querySelectorAll('#menu-dates select'),s=>s.value);
+  const error=menuProblem(dates);
+  $('#menu-error').textContent=error;
+  $('#menu-save').disabled=!!error;
+  $('#menu-total').textContent=$('#menu-lunch').checked?'Two people · 6 dinner portions + 6 lunch portions':'Two people · 6 dinner portions';
+}
+function saveDinnerMenu(menu,dates,lunches){
+  planningStart();
+  if(!menu||!menuAvailable(menu)||menuProblem(dates))return false;
+  const preparations={...state.preparations};
+  for(const [i,recipeId] of menu.ids.entries()){
+    const id='menu-'+dates[i]+'-'+recipeId;
+    const prep=daysPlan(recipeId,dates[i],1,2,id);
+    if(lunches)prep.lunchPortions=2;
+    if(!validPreparation(prep)||preparations[id])return false;
+    preparations[id]=prep;
+  }
+  return commitPlan({preparations,legacyWeekStart:legacyWeek()},lunches?'Three dinners and six lunch portions planned.':'Three dinners planned for two.');
 }
 function renderTabs(){
   const current=ui.tab==='planner'&&ui.weekView==='groceries'?'shop':ui.tab==='mood'?'ingredients':ui.tab;
@@ -1704,6 +1882,7 @@ function sourceDetails(x){
   return `<details class="more cc-cookbook-details"><summary>${s.page?'Cookbook details · p. '+s.page:'Recipe source and details'}</summary><p>${esc(s.title)} · ${esc(s.author)} · ${esc(s.category)}</p>${s.page?`<p>Prep: ${esc(s.prep||'not listed')} · Cook / set: ${esc(s.cook||'not listed')}</p>`:''}${sourceLinks(s)?`<p>${sourceLinks(s)}</p>`:''}${nutrition?`<p>Nutrition as listed: ${esc(nutrition)}.</p>`:''}${x.notes?.length?`<ul>${x.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}${x.equipment?.length?`<p>Equipment: ${esc(x.equipment.join(', '))}.</p>`:''}</details>`;
 }
 function cardHtml(x,showMatch){
+  const photo=kitchenPhoto(x.id), lunch=kitchenNotes[x.id];
   const rating = state.ratings[x.id]||0;
   const fav = !!state.favourites[x.id];
   const mi = matchInfo(x);
@@ -1713,21 +1892,22 @@ function cardHtml(x,showMatch){
     return `<li class="${cls}">${i.raw?esc(i.raw):`<span class="mono" style="font-size:11px;color:var(--muted)">${esc(i.q)}</span> ${esc(ingredientLabel(i))}`}</li>`;
   }).join('');
   return `<article class="card recipe-card" data-id="${x.id}" aria-label="${esc(x.name)}">
-    <div class="top"><h3>${esc(x.name)}</h3><span class="badge">${x.meal}</span></div>
+    <div class="k-card-head"><div class="top"><span class="badge">${esc(lunch?.[1]||x.meal)}</span><h3>${esc(x.name)}</h3></div>${photo?'<img class="k-thumb" src="'+photo+'" width="110" height="95" loading="lazy" alt="">':''}</div>
     <div class="meta recipe-facts"><span><small>Time</small><strong>${esc(recipeTime(x))}</strong></span><span><small>Yield</small><strong>${esc(recipeYield(x))}</strong></span>${Number.isFinite(x.protein)?`<span><small>Protein</small><strong>${x.protein} g</strong></span>`:''}</div>
     ${x.intro?`<p class="k-recipe-intro">${esc(x.intro)}</p>`:''}
     ${x.source?`<div class="notice">${sourceNotice(x)}</div>`:''}
     ${match}
-    <div class="tags">${x.tags.slice(0,3).map(t=>`<span class="tag">${TAG_LABELS[t]||t}</span>`).join('')}</div>
+    ${lunch?'<div class="k-lunch-style">Lunch · '+esc(lunch[2])+'</div>':''}
+    <div class="tags" ${lunch?'hidden':''}>${x.tags.slice(0,3).map(t=>`<span class="tag">${TAG_LABELS[t]||t}</span>`).join('')}</div>
     <div class="recipe-main-actions"><button class="primary cc-cook-open" data-cook="${x.id}">Cook</button>
     ${MEALS.includes(x.meal)?'<button class="chef-card-plan" data-add>Plan meal</button>':''}
-    </div>
+    <button class="heart ${fav?'on':''}" data-fav aria-label="Favourite ${esc(x.name)}" aria-pressed="${!!fav}" title="Favourite">♥</button></div>
     <details class="more cc-recipe-options"><summary>Recipe options${fav?' · Saved':''}${rating?' · '+rating+'/5':''}</summary>
     <button data-cooked>I've cooked this · ${state.recipeFeedback?.[x.id]?.verdict==='again'?'In our rotation':state.recipeFeedback?.[x.id]?.verdict==='not-again'?'Not again':'Make again?'}</button>
     <div class="actions">
       <div class="row" style="gap:4px">
         <div class="stars">${[1,2,3,4,5].map(n=>`<button data-rate="${n}" class="${n<=rating?'on':''}" aria-label="Rate ${esc(x.name)} ${n} out of 5" aria-pressed="${n===rating}" title="${n} star">&#9733;</button>`).join('')}</div>
-        <button class="heart ${fav?'on':''}" data-fav aria-label="Favourite ${esc(x.name)}" aria-pressed="${!!fav}" title="Favourite">&#9829;</button>
+
       </div>
     </div><button class="cc-delete-recipe" data-delete-recipe aria-label="Permanently delete ${esc(x.name)}">Permanently delete recipe</button></details>
     ${sourceDetails(x)}
@@ -1751,7 +1931,17 @@ function recipeCardsHtml(list,showMatch,grouped=false){
   }).join('');
 }
 function renderCards(){
-  const curated=kitchenShelf(),list=curated?kitchenRecipes.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)):discoverList();
+  const curated=kitchenShelf();
+  const quickFilters={all:['All dinners',()=>true],quick:['30 min or less',d=>d.time<=30],cold:['Packs cold',d=>['Eat cold','Assemble cold'].includes(kitchenNotes[d.id]?.[2])],tray:['Sheet pan',d=>kitchenNotes[d.id]?.[1]==='Sheet pan']};
+  const filters=$('#k-shelf-filters');
+  filters.hidden=!curated;
+  if(curated)filters.innerHTML=Object.entries(quickFilters).map(([key,[label]])=>'<button data-shelf="'+key+'" aria-pressed="'+(shelfFilter===key)+'">'+label+'</button>').join('');
+  const list=curated?kitchenRecipes.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&quickFilters[shelfFilter][1](d)):discoverList();
+  if(curated){
+    const featured=mealAt(localDateKey(),'dinner')?.recipe.id||dinnerPick()?.id;
+    list.sort((a,b)=>Number(a.id===featured)-Number(b.id===featured));
+  }
+  $('#k-reset').hidden=curated;
   const visible=curated?list:list.slice(0,ui.cardLimit);
   $('#shelf-heading').textContent=curated?'Weeknight collection':'Cookbook';
   $('#count').textContent=`${list.length} recipe${list.length===1?'':'s'}`;
@@ -1764,9 +1954,15 @@ function kitchenShelf(){
   return !ui.browseAll&&!ui.picks.size&&!ui.mood&&!ui.search.trim()&&ui.meal==='all'&&!ui.time&&ui.source==='all'&&ui.sort==='name';
 }
 function mealArtwork(recipe){
-  const meal=recipe.meal,colors={breakfast:['#ddad63','#856344','#74905d'],lunch:['#83a075','#507153','#d0a265'],dinner:['#c68d67','#965c43','#6d8c67'],dessert:['#b38ca9','#846384','#dab47b']},c=colors[meal]||colors.dinner;
-  // Decorative food illustration by meal category; not a photograph of this recipe.
-  return `<svg class="chef-meal-art" viewBox="0 0 240 140" aria-hidden="true" focusable="false"><rect width="240" height="140" rx="18" fill="${c[0]}" opacity=".22"/><ellipse cx="122" cy="78" rx="70" ry="48" fill="#342b2b" opacity=".12"/><ellipse cx="120" cy="70" rx="68" ry="47" fill="#f3ede1"/><ellipse cx="120" cy="70" rx="53" ry="35" fill="none" stroke="${c[0]}" stroke-width="2"/><path d="M86 53 Q116 30 149 59 L151 82 Q116 102 87 80Z" fill="${c[1]}"/><path d="M93 57 Q120 40 144 60 M94 67 Q120 51 144 70 M95 77 Q120 62 141 80" fill="none" stroke="${c[0]}" stroke-width="5" stroke-linecap="round"/><ellipse cx="157" cy="85" rx="13" ry="7" transform="rotate(-30 157 85)" fill="${c[2]}"/><ellipse cx="157" cy="70" rx="12" ry="6" transform="rotate(32 157 70)" fill="${c[2]}"/><circle cx="80" cy="79" r="6" fill="${c[0]}"/><circle cx="83" cy="65" r="5" fill="${c[2]}"/></svg>`;
+  const photo=kitchenPhoto(recipe.id);
+  return photo?'<img class="chef-meal-art" src="'+photo+'" alt="" loading="lazy">':'';
+}
+function packedLunch(date){
+  const yesterday=datePlus(date,-1);
+  const dinner=mealAt(yesterday,'dinner');
+  if(!dinner?.prep?.lunchPortions||dinner.prep.days!==1)return '';
+  const count=dinner.prep.lunchPortions;
+  return '<div class="k-packed"><b>Packed lunch · '+count+' portion'+(count===1?'':'s')+'</b><span>'+esc(dinner.recipe.name)+'</span></div>';
 }
 function renderPlanner(){
   $('.chef-week-nav').hidden=ui.weekView==='groceries';
@@ -1774,23 +1970,33 @@ function renderPlanner(){
   document.querySelectorAll('[data-week-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weekView===ui.weekView)));
   for(const [view,id] of [['week','week-view'],['groceries','groceries-view'],['recipes','recipes-view']])$('#'+id).hidden=ui.weekView!==view;
   $('#week').innerHTML = planningDays().map(({date,label,weekday,number})=>{const planned=MEALS.filter(m=>mealAt(date,m)).length;
-    return `<details class="day" ${number===1||planned?'open':''}><summary><strong>${label}${number<=2?' · '+weekday:''}</strong><span>${planned?planned+' planned':'Add a meal'}</span></summary>${MEALS.map(m=>{
+    const lunch=packedLunch(date),dinnerName=mealAt(date,'dinner')?.recipe.name;
+    const active=MEALS.filter(m=>m==='dinner'||mealAt(date,m));
+    const other=MEALS.filter(m=>!active.includes(m));
+    const slot=m=>{
     const entry=mealAt(date,m),recipe=entry?.recipe,prep=entry?.prep;
     const description=prep?`Day ${entry.serving.number} of ${preparationDays(prep).length} · ${entry.serving.count} portion${entry.serving.count===1?'':'s'}${lunchLabel(prep)}`:recipe?'Single-day plan · edit to choose days':'';
     return `<div class="slot ${recipe?'chef-meal-record':''}" data-meal="${m}">${recipe?mealArtwork(recipe):''}<span class="lab">${m}</span><button class="chef-slot-pick ${recipe?'is-planned':''}" data-slot="${date}|${m}" aria-label="${label} ${m}: ${esc(recipe?recipe.name:'choose a recipe')}">${esc(recipe?recipe.name:'Choose '+m)}</button>${recipe?`<button data-unplan="${date}|${m}" aria-label="Remove ${prep?'meal plan for':'single-day plan for'} ${label} ${m}" title="Remove">&times;</button>`:'<span></span>'}${recipe?`<span class="chef-slot-yield">${esc(description)}</span><div class="cc-slot-tools"><button data-edit-prep="${date}|${m}">${prep?'Edit days':'Plan more days'}</button><button data-cook="${recipe.id}" data-cook-slot="${prep?date:entry.legacy}|${m}">Start cooking</button></div>`:''}</div>`;
-  }).join('')}</details>`;}).join('');
+    };
+    const extras=other.length?'<details class="k-other-meals"><summary>Add another meal</summary>'+other.map(slot).join('')+'</details>':'';
+    return `<details class="day" ${number===1||planned||lunch?'open':''}><summary><strong>${label}${number<=2?' · '+weekday:''}</strong><span>${esc(dinnerName||(planned?planned+' planned':lunch?'Lunch packed':'Plan dinner'))}</span></summary>${lunch}${active.map(slot).join('')}${extras}</details>`;
+  }).join('');
   const tonight=$('#chef-tonight');
   const dinner=mealAt(localDateKey(),'dinner');tonight.hidden=!dinner;
-  tonight.innerHTML=dinner?mealArtwork(dinner.recipe)+`<div><p class="chef-tonight-kicker">Tonight’s dinner</p><h2>${esc(dinner.recipe.name)}</h2><p>${esc(recipeTime(dinner.recipe))} · ${dinner.prep?dinner.serving.count+' portions planned':'Planned for today'}</p><button data-cook="${dinner.recipe.id}" data-cook-slot="${dinner.prep?localDateKey():dinner.legacy}|dinner">Start cooking</button></div>`:'';
+  tonight.innerHTML=dinner?mealArtwork(dinner.recipe)+`<div><p class="chef-tonight-kicker">Tonight’s dinner</p><h2>${esc(dinner.recipe.name)}</h2><p>${esc(recipeTime(dinner.recipe))} · ${dinner.prep?cookingPortions(dinner.prep)+' portions'+lunchLabel(dinner.prep):'Planned for today'}</p><button data-cook="${dinner.recipe.id}" data-cook-slot="${dinner.prep?localDateKey():dinner.legacy}|dinner">Start cooking</button></div>`:'';
   const entries=weekMeals().map(x=>x.entry).filter(Boolean),n=entries.length,batches=new Set(entries.filter(x=>x.prep).map(x=>x.prep.id)).size;
+  $('#plan-summary').hidden=!!n;
   $('#plan-summary').textContent = n ? `${n} meals covered · ${batches} meal plan${batches===1?'':'s'}${entries.some(x=>x.legacy)?' · single-day plans also saved':''}.` : 'Choose a recipe and how many days you want it to last.';
   if(ui.weekView==='groceries')renderGroceries();
   $('#week-recipes').innerHTML=weekRecipesHtml();
-  renderChefOpening();
 }
 function renderGroceries(){
   const groups=shoppingGroups(),items=groups.flatMap(g=>g.items),checks=groceryChecksForPlan()||{};
   const needed=items.filter(x=>!itemChecked(x,checks)).length;
+  const extraPanel=$('#g-extra-panel');
+  if(extraPanel.dataset.initialized!=='yes'){
+    extraPanel.open=!items.length;extraPanel.dataset.initialized='yes';
+  }
   $('#g-summary').textContent=items.length?`${needed} still needed · ${items.length-needed} checked off`:'Your list is empty. Add an item below or plan a meal from Recipes.';
   $('#g-scope').value=ui.groceryScope;
   $('#g-notes').value=state.shoppingNotes||'';
@@ -1872,14 +2078,14 @@ function openPreparationEditor(recipeId,date,trigger,options={}){
   $('#prep-days').max=String(maxDays);
   $('#prep-days').value=sameRecipe?preparationDays(existing).length:recipe.intro?1:Math.min(5,maxDays);
   $('#prep-per-day').value=existing?.perDay||(recipe.intro?2:1);
-  $('#prep-lunch').value=existing?.lunchPortions||0;
+  $('#prep-lunch').value=existing||options.legacySlot?(existing?.lunchPortions||0):(recipe.intro&&recipe.meal==='dinner'?2:0);
   const yieldInfo=planningYield(recipe);
   $('#prep-original-yield').textContent=planningYieldText(recipe)+(yieldInfo.estimated?' · Chef estimate':' · from recipe');
   $('#prep-yield-basis').textContent=yieldInfo.basis+' One portion per person, per day. Chef calculates days × people, then scales the original ingredients to that total. '+(yieldInfo.estimated?'This is a planning estimate, not a confirmed serving count. ':'')+'Amounts missing from the source remain marked for confirmation in the shopping list.';
   $('#prep-replace').checked=false;
   $('#prep-ingredients-preview').open=false;
   $('#prep-remove').hidden=!existing;
-  updatePreparationPreview();$('#prep-dialog').showModal();$('#prep-days').focus();
+  updatePreparationPreview();$('#prep-dialog').showModal();$('#prep-dialog').scrollTop=0;$('#prep-close').focus();
 }
 function preparationDraft(){
   if(!prepEditor)return null;
@@ -1972,6 +2178,22 @@ function resetTool(){
 
 /* ---------- event wiring ---------- */
 function wireEvents(){
+  $('#menu-close').addEventListener('click',()=>$('#menu-dialog').close());
+  $('#menu-form').addEventListener('change',updateMenuPreview);
+  $('#menu-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const dates=Array.from(document.querySelectorAll('#menu-dates select'),s=>s.value);
+    if(saveDinnerMenu(activeMenu(),dates,$('#menu-lunch').checked)){
+      $('#menu-dialog').close();goKitchen('planner');$('#plan-add').focus({preventScroll:true});
+    }else{
+      updateMenuPreview();if(!$('#menu-error').textContent)$('#menu-error').textContent='Could not save the menu. Review your plan and try again.';
+    }
+  });
+  $('#k-shelf-filters').addEventListener('click',e=>{
+    const b=e.target.closest('[data-shelf]');if(!b)return;
+    shelfFilter=b.dataset.shelf;renderCards();$('#k-shelf-filters').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  });
+
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPlanningWindow();});
   window.addEventListener?.('focus',refreshPlanningWindow);
   document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goKitchen({ingredients:'recipes',planner:'planner',shop:'groceries',favourites:'saved'}[b.dataset.tab]);});
@@ -1993,7 +2215,7 @@ function wireEvents(){
   const restoreCardAction=(id,selector)=>{
     const container=ui.tab==='favourites'?'#fav-cards':'#cards';
     const control=document.querySelector(`${container} .card[data-id="${id}"] ${selector}`);
-    if(control){control.closest('details').open=true;control.focus({preventScroll:true});}
+    if(control){const details=control.closest('details');if(details)details.open=true;control.focus({preventScroll:true});}
   };
   const cardClick = e=>{
     const card=e.target.closest('.card'); if(!card) return;
@@ -2007,6 +2229,10 @@ function wireEvents(){
       openPreparationEditor(id,planningStart(),e.target.closest('[data-add]'));
     }
   };
+  $('#k-reset').addEventListener('click',()=>{
+    Object.assign(ui,{browseAll:false,picks:new Set(),search:'',meal:'all',source:'all',time:0,sort:'name',mood:null,cardLimit:12});
+    shelfFilter='all';document.querySelector('.k-filters').open=false;render();$('#f-search').focus({preventScroll:true});
+  });
   $('#k-more').addEventListener('click',()=>{
     if(kitchenShelf())ui.browseAll=true;else ui.cardLimit+=12;
     renderCards();
@@ -2085,11 +2311,22 @@ function wireEvents(){
   });
   $('#plan-undo').addEventListener('click',undoPlan);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cook]');if(b)openCook(b.dataset.cook,b.dataset.cookSlot||null,b);});
+  $('#cook-nav').addEventListener('click',e=>{const b=e.target.closest('[data-cook-view]');if(b)showCookView(b.dataset.cookView);});
+  $('#cook-start-method').addEventListener('click',()=>{showCookView('method');document.querySelector('[data-cook-view="method"]').focus();});
   $('#cook-steps').addEventListener('change',updateCookingProgress);
   $('#cook-close').addEventListener('click',()=>$('#cook-dialog').close());
   $('#cook-dialog').addEventListener('close',()=>{
     const target=cookSession?.trigger?.isConnected?cookSession.trigger:cookSession?.slot?document.querySelector(`[data-cook-slot="${cookSession.slot}"]`):null;
     target?.focus({preventScroll:true});
+  });
+  $('#cook-plan').addEventListener('click',()=>{
+    const {id,trigger,servings}=cookSession;
+    $('#cook-dialog').addEventListener('close',()=>{
+      openPreparationEditor(id,planningStart(),trigger);
+      if(servings!==BY_ID[id].servings){
+        $('#prep-days').value=1;$('#prep-per-day').value=servings;$('#prep-lunch').value=0;updatePreparationPreview();
+      }
+    },{once:true});$('#cook-dialog').close();
   });
   $('#cook-edit-prep').addEventListener('click',()=>{
     const prep=state.preparations?.[cookSession?.prepId];if(!prep)return;
@@ -2118,6 +2355,8 @@ function wireEvents(){
     const key=c.dataset.extraCheck;
     if(key&&state.shoppingExtras?.[key])setState({shoppingExtras:{...state.shoppingExtras,[key]:{...state.shoppingExtras[key],checked:c.checked}}});
     else if(c.dataset.check){const checks={...groceryChecksForPlan()};if(c.checked)checks[c.dataset.check]=true;else delete checks[c.dataset.check];saveGroceryChecks(checks);}
+    const attr=key?'data-extra-check':'data-check';
+    document.querySelector('#grocery ['+attr+'="'+CSS.escape(key||c.dataset.check)+'"]')?.focus({preventScroll:true});
   });
   $('#grocery').addEventListener('click',e=>{
     const button=e.target.closest('[data-extra-remove]');if(!button)return;

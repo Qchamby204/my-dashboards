@@ -1,23 +1,8 @@
-/* The recipes, plan and shopping list share one responsive kitchen workspace. */
-html[data-atlas-app="the-chef"] {--k-leaf:#294735;--k-paper:#f8f3e7;--k-tint:#e2ae79}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-opening {margin-block:6px 22px;border:0;border-radius:0;background:transparent;color:var(--neo-ink);overflow:visible}
-.k-feature {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);border-radius:20px;overflow:hidden;background:var(--k-leaf);color:var(--k-paper)}
-.k-feature img {width:100%;height:100%;min-height:0;object-fit:cover;max-height:350px}
-.k-feature-copy {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:clamp(22px,4vw,48px)}
-.k-kicker {color:#f3d3a8;font:700 .75rem/1.3 var(--neo-font,system-ui);letter-spacing:.12em;text-transform:uppercase}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-opening h2 {font:500 clamp(2rem,4.2vw,3.65rem)/1.04 Georgia,serif!important;letter-spacing:-.045em;color:inherit!important;text-wrap:balance}
-#chef-opening p {margin:0;font-size:1rem;line-height:1.45}
-.k-feature-time {font-size:.85rem;color:#e2e9d9}
-.k-feature-time span {margin-inline:4px}
-.k-feature-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-html.atlas-neumo[data-atlas-app="the-chef"] .k-feature-actions button {min-height:44px;height:auto;border:1px solid #9caf98!important;border-radius:9px;padding:8px 15px;background:transparent!important;color:#fff8e7!important;box-shadow:none!important;white-space:normal}
-html.atlas-neumo[data-atlas-app="the-chef"] .k-feature-actions button.primary {background:var(--k-paper)!important;color:#213426!important;border-color:transparent!important}
-.k-page-title {padding:12px 0 4px}.k-page-title p {margin-top:9px!important;color:var(--neo-muted);max-width:64ch}
 .k-shop-shortcut {display:inline-flex;align-items:center;gap:.35em;min-height:44px;color:var(--neo-ink);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
 .k-section-heading {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 14px}
-html.atlas-neumo[data-atlas-app="the-chef"] .k-section-heading h2 {font:600 clamp(1.45rem,2.8vw,2rem)/1.2 Georgia,serif;letter-spacing:-.04em;color:var(--neo-ink);margin:0}
+html.atlas-neumo[data-atlas-app="the-chef"] .k-section-heading h2 {font:600 clamp(1.45rem,2.8vw,2rem)/1.2 var(--hud-display),sans-serif;letter-spacing:-.04em;color:var(--neo-ink);margin:0}
 .k-search {display:flex;align-items:center;gap:9px;padding:2px 14px;margin:12px 0;border:1px solid var(--neo-line);border-radius:12px;background:var(--neo-content-surface)}
-.k-search span {font:1.75rem/1 Georgia;color:var(--neo-muted)}
+.k-search span {font:1.75rem/1 var(--k-display);color:var(--neo-muted)}
 html.atlas-neumo[data-atlas-app="the-chef"] #f-search {flex:1;display:block;width:100%;min-width:0;min-height:46px;padding:7px 0;box-shadow:none!important;background:transparent!important;border:0!important;font:inherit;color:var(--neo-ink)}
 .k-search:focus-within {outline:2px solid var(--neo-accent);outline-offset:2px}
 .k-filters,.k-notes,.chef-copy-preview {border-bottom:1px solid var(--neo-line);margin-bottom:12px}
@@ -28,7 +13,7 @@ html.atlas-neumo[data-atlas-app="the-chef"] #meal-chips {flex-wrap:wrap;gap:6px}
 html.atlas-neumo[data-atlas-app="the-chef"] #meal-chips button {min-height:38px;padding:6px 12px}
 html.atlas-neumo[data-atlas-app="the-chef"] #cards {margin-top:14px}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .recipe-card {min-width:0;gap:8px;align-self:start}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .recipe-card h3 {font:600 1.32rem/1.15 Georgia,serif;letter-spacing:-.025em}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .recipe-card h3 {font:600 1.32rem/1.15 var(--hud-display),sans-serif;letter-spacing:-.025em}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .recipe-facts {display:flex;flex-wrap:wrap;gap:8px 18px;background:transparent!important;box-shadow:none!important;border:0;padding-block:4px}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .recipe-facts>span {display:inline-flex;align-items:baseline;gap:4px;background:transparent!important;box-shadow:none!important;padding:0;border:0}
 html.atlas-neumo[data-atlas-app="the-chef"] .k-recipe-intro {margin:0;color:var(--neo-muted);font-size:.94rem;line-height:1.5}
@@ -47,7 +32,7 @@ html.atlas-neumo[data-atlas-app="the-chef"] #week {display:grid;grid-template-co
 html.atlas-neumo[data-atlas-app="the-chef"] #groceries-view {max-width:800px;margin-inline:auto}
 html.atlas-neumo[data-atlas-app="the-chef"] .chef-grocery-actions {display:flex;align-items:end;gap:8px;flex-wrap:wrap}
 html.atlas-neumo[data-atlas-app="the-chef"] .chef-grocery-actions label {flex:0 1 10rem}
-html.atlas-neumo[data-atlas-app="the-chef"] #g-copy {background:var(--k-leaf)!important;color:#fff9ec!important;box-shadow:none;border:1px solid #70856f!important;min-height:46px;white-space:normal}
+html.atlas-neumo[data-atlas-app="the-chef"] #g-copy {background:var(--k-green)!important;color:#fff9ec!important;box-shadow:none;border:1px solid #70856f!important;min-height:46px;white-space:normal}
 #g-copy:disabled,#g-plain:disabled {opacity:.55}
 #g-result {margin:6px 0;min-height:1em;color:var(--neo-ink);font-weight:600}
 #groceries-view textarea {width:100%;padding:12px;font:inherit;border:1px solid var(--neo-line);border-radius:9px;background:var(--neo-content-surface);color:var(--neo-ink)}
@@ -65,11 +50,6 @@ html.atlas-neumo[data-atlas-app="the-chef"] #g-copy {background:var(--k-leaf)!im
 html.atlas-neumo[data-atlas-app="the-chef"] .k-item .q {white-space:normal;overflow-wrap:anywhere}
 html.atlas-neumo[data-atlas-app="the-chef"] [hidden] {display:none!important}
 @media(max-width:680px){
-  .k-feature {grid-template-columns:1fr;border-radius:16px}
-  .k-feature img {grid-row:1;height:clamp(125px,40vw,210px);object-position:center 53%}
-  .k-feature-copy {padding:18px;gap:7px}
-  .k-feature-actions button {flex:1 1 auto}
-  .k-feature-actions {width:100%}
   .k-extra-fields>label:first-child {flex:1 1 100%}
   .k-shop-shortcut {font-size:.85rem}
 }
@@ -88,3 +68,243 @@ html.atlas-neumo[data-atlas-app="the-chef"] #meal-chips button {min-height:44px}
   #week .day>summary span {grid-row:2;grid-column:1}
   #week .day>summary::after {grid-row:1/3;grid-column:2}
 }
+
+/* Chef uses the Atlas HUD frame around a food-first, two-panel opening. */
+html.atlas-neumo[data-atlas-app="the-chef"] {
+  --k-green:#164438; --k-night:#0e1918; --k-gold:#f3cb83; --k-mint:#b0ddca;
+  --k-mono:'JetBrains Mono',ui-monospace,monospace;
+  --k-display:'Chakra Petch','Figtree',system-ui,sans-serif;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"][data-atlas-theme="dark"] {
+  --neo-canvas:#0b1213; --neo-surface:#12201e; --neo-content-surface:#172321; --neo-ink:#f3f0e7; --neo-muted:#bbc9c1;
+  --neo-accent:#edc181; --neo-line:#48584f; --neo-inset:#10201b;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main.wrap {
+  width:min(100%,1220px);max-width:1220px!important;margin:auto;padding-inline:clamp(12px,3.6vw,48px);
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening {
+  display:grid;grid-template-columns:1fr;align-items:stretch;isolation:isolate;
+  padding:0!important;margin:clamp(14px,2.4vw,30px) 0 20px!important;gap:1px;
+  background:#445647!important;color:#faf6e8;overflow:hidden;
+  border:1px solid #778366!important;box-shadow:0 16px 38px #09171426!important;
+  --hud-cut:16px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening:has(.k-menu) {
+  grid-template-columns:minmax(0,1.55fr) minmax(295px,1fr);
+}
+.k-feature {
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;display:grid;background:linear-gradient(135deg,#263d33,#111c19);
+}
+.k-feature>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%;z-index:-2}
+.k-feature::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,rgba(7,15,13,.99),rgba(7,15,13,.86) 27%,rgba(7,15,13,.25) 67%,rgba(7,15,13,.25)),linear-gradient(90deg,#08150f3d,transparent);
+}
+.k-feature-copy {display:flex;flex-direction:column;justify-content:space-between;gap:44px;min-height:380px;padding:clamp(18px,2.3vw,34px)}
+.k-feature-rail,.k-feature-time,.k-menu small,.k-page-title small,.k-lunch-style {
+  font:500 .8125rem/1.4 var(--k-mono);letter-spacing:.01em;
+}
+.k-feature-rail {display:flex;gap:12px;align-items:center;justify-content:space-between;color:#fff7e5;text-shadow:0 1px 5px #000;}
+.k-kicker {padding:4px 10px;background:#0f1b18e8;color:var(--k-gold);border-left:2px solid var(--k-gold)}
+.k-feature-time {color:#f4d99e;margin:0 0 7px}
+.k-feature-time span {color:#93a89a;margin-inline:5px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-feature h2 {
+  font:600 clamp(1.95rem,3.3vw,3.15rem)/1.04 var(--k-display)!important;letter-spacing:-.045em!important;
+  color:#fffbed!important;text-shadow:0 2px 15px #0008!important;text-wrap:balance;max-width:21ch;margin:0;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-opening .k-feature-text>p {
+  font:400 1rem/1.45 'Figtree',system-ui,sans-serif;color:#f4f3e8!important;max-width:54ch;margin:9px 0 0;
+}
+.k-feature-actions {display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-top:17px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening :is(.k-feature-actions button,.k-menu-content>button) {
+  min-width:0;min-height:44px;height:auto;white-space:normal;line-height:1.2!important;
+  font:600 1rem/1.2 var(--k-display)!important;border:1px solid #869985!important;
+  color:#f0f4e8!important;background:#13221eea!important;border-radius:8px!important;box-shadow:none!important;padding:10px 16px!important;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-feature-actions button.primary {
+  background:var(--k-gold)!important;border-color:var(--k-gold)!important;color:#292317!important;
+}
+.k-menu,.k-page-title {
+  min-width:0;background:linear-gradient(115deg,#172f29,#10211e 70%),var(--k-night);padding:clamp(17px,2.3vw,32px);
+  color:#f6f5e9;
+}
+.k-menu {display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:10px;}
+.k-menu-heading {display:flex;align-items:start;flex-direction:column;gap:6px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-menu h2 {
+  font:500 .875rem/1.4 var(--k-mono)!important;letter-spacing:.02em!important;color:var(--k-mint)!important;text-shadow:none!important;margin:0;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-menu select {
+  color:#fff6dd!important;font:600 clamp(1.35rem,2.4vw,1.9rem)/1.1 var(--k-display)!important;max-width:100%;
+  width:100%;min-height:44px;padding:4px 27px 6px 0!important;border:0!important;border-bottom:1px solid #64866d!important;
+  border-radius:0!important;box-shadow:none!important;appearance:none;
+  background:linear-gradient(45deg,transparent 48%,#e8c184 50% 68%,transparent 70%) right 11px center/8px 8px no-repeat,
+             linear-gradient(-45deg,transparent 48%,#e8c184 50% 68%,transparent 70%) right 6px center/8px 8px no-repeat!important;
+}
+.k-menu select option {background:#13251f;color:white}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-menu p {
+  color:#c9d9ca!important;font-size:.95rem;line-height:1.4;margin:0;
+}
+.k-menu-list {list-style:none;margin:0;padding:0}
+.k-menu-list li {border-bottom:1px solid #ffffff2a;margin:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-menu-list button {
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;
+  min-height:45px;padding:6px 0!important;color:#f7f6e9!important;border:0!important;border-radius:0!important;
+  background:none!important;box-shadow:none!important;font:600 .98rem/1.25 'Figtree',system-ui,sans-serif;white-space:normal;
+}
+.k-menu-list small {white-space:nowrap;color:var(--k-gold)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening #menu-preview {align-self:start;background:#284137!important;border-color:#819c80!important}
+.k-page-title {background:linear-gradient(110deg,#203c32,#10251f 75%);position:relative}
+.k-page-title small {color:var(--k-gold)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-page-title h2 {font:600 clamp(1.9rem,4vw,3rem)/1.1 var(--k-display)!important;margin:6px 0!important}
+.k-page-title p {margin:0;max-width:62ch}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .k-catalogue {padding:0!important;clip-path:none!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .k-section-heading h2 {font:600 clamp(1.45rem,2.5vw,2rem)/1.2 var(--k-display)!important;letter-spacing:-.035em!important;margin:0!important}
+.k-shelf-filters {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.k-shelf-filters button,#cook-nav button {min-height:44px!important;white-space:normal!important;font-family:var(--k-display)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] :is(.k-shelf-filters,#cook-nav) button[aria-pressed=true] {color:var(--neo-ink)!important;border:1px solid var(--neo-accent)!important;background:color-mix(in srgb,var(--neo-accent) 14%,var(--neo-content-surface))!important;box-shadow:inset 0 -2px var(--neo-accent)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main :is(#cards,#fav-cards) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-card {padding:clamp(16px,2vw,23px)!important;gap:8px}
+.k-card-head {display:flex;gap:12px;align-items:center;justify-content:space-between}
+.k-card-head>.top {min-width:0;flex:1}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-card h3 {font:600 clamp(1.28rem,2.1vw,1.66rem)/1.13 var(--k-display)!important;margin:5px 0 0;letter-spacing:-.028em!important;text-shadow:none!important}
+.k-thumb {width:clamp(70px,7vw,105px);height:clamp(66px,6vw,87px);flex:none;object-fit:cover;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-card .badge {padding:0!important;border-width:0!important;color:var(--neo-accent)!important;background:none!important;box-shadow:none;border:0;font:500 .82rem/1.4 var(--k-mono)!important}
+.k-lunch-style {color:var(--neo-ink);padding-left:9px;border-left:2px solid var(--neo-accent);margin:3px 0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-main-actions {display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-main-actions button {flex:1 1 5rem;width:auto;min-width:0;min-height:44px;white-space:normal;margin:0;padding:8px!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-main-actions .heart {flex:0 0 46px;min-width:46px;border-radius:50%!important;font:400 1.35rem/1 system-ui,sans-serif!important;color:var(--neo-muted)!important;background:var(--neo-inset)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .recipe-main-actions .heart.on {color:var(--neo-accent)!important}
+.k-menu-date {display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--neo-line)}
+.k-menu-date select {width:100%;padding-inline:10px;min-height:44px}
+.k-lunch-choice {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.k-lunch-note {padding:12px 14px;border-left:2px solid var(--neo-accent);background:var(--neo-inset);line-height:1.45}
+.k-lunch-note strong {display:block;color:var(--neo-ink)}
+#menu-error:not(:empty){font-weight:600}
+#cook-nav {display:flex;gap:6px;margin:14px 0}
+#cook-nav button {flex:1}
+#cook-steps li {padding-inline-start:4px}
+#cook-steps li:has(input:checked) span {text-decoration:line-through;opacity:.7}
+#cook-start-method {margin-top:12px}
+#groceries-view .chef-grocery-group h3,.k-plan-options>summary {font-family:var(--k-display)}
+.k-plan-options {margin-top:14px}
+.k-plan-options>summary {cursor:pointer;min-height:44px;align-content:center}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #groceries-view {max-width:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #g-copy {background:#f3cb83!important;color:#262119!important;border-color:#dba55d!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] :is(#groceries-view,#week-view,#recipes-view,#tab-favourites>.panel) {clip-path:none;border-radius:12px!important}
+@media(min-width:900px){
+  .k-catalogue {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+  .k-catalogue>:not(.k-search,.k-filters) {grid-column:1/-1}
+  .k-search {grid-column:1;margin:8px 0 20px}
+  .k-filters {grid-column:2;margin:8px 0 20px;align-self:start}
+  .k-filters[open] {grid-column:1/-1}
+  html.atlas-neumo[data-atlas-app="the-chef"] #grocery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px 22px}
+}
+@media(max-width:760px){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening:has(.k-menu) {grid-template-columns:minmax(0,1fr)}
+  .k-feature-copy {min-height:300px;gap:45px}
+  .k-menu {padding:16px;gap:9px}
+  .k-menu-heading {flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 12px}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-menu select {width:auto;flex:1 1 8rem}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main :is(#cards,#fav-cards) {grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-contrast:more) {.k-feature::before {background:linear-gradient(0deg,#08110f 50%,#08110f70)}}
+@media(prefers-reduced-transparency:reduce) {.k-kicker,.k-feature-actions button {backdrop-filter:none}}
+
+/* Fold the menu on narrow screens so search and tonight's actions stay in reach. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main .k-menu {display:block}
+.k-menu-content {display:grid;gap:10px}
+.k-menu>summary {display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;color:var(--k-mint);font:500 .875rem/1.4 var(--k-mono)}
+.k-menu>summary::-webkit-details-marker {display:none}
+.k-menu>summary::after {content:'+';font-size:1.2rem;color:var(--k-gold)}
+.k-menu[open]>summary::after {content:'−'}
+.k-menu[open]>summary small {display:none}
+.k-menu:not([open])>summary small {margin-left:auto;color:var(--k-gold)}
+.k-menu[open]>summary {margin-bottom:6px}
+.k-menu:not([open]) {align-self:start}
+.k-menu:not([open])>.k-menu-content {display:none}
+.k-menu #menu-preview {justify-self:start}
+.k-page-title {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.k-meter {flex:none;display:grid;place-items:center;width:clamp(68px,8vw,100px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--k-gold) var(--k-fill),#617b69 var(--k-fill));padding:4px;box-shadow:0 0 16px #dcc28022}
+.k-meter b {display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#112720;color:var(--k-gold);font:500 1rem/1 var(--k-mono)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #week-view #chef-tonight:not([hidden]) {
+  display:flex;align-items:center;gap:16px;background:var(--neo-inset)!important;padding:14px;margin:12px 0 20px;border-radius:12px!important;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-tonight .chef-meal-art {width:clamp(90px,24vw,190px);height:145px;object-fit:cover;flex:none;margin:0;border-radius:8px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-tonight h2 {font-size:clamp(1.22rem,2vw,1.6rem);margin:4px 0;line-height:1.15}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-tonight p {margin:3px 0 8px;line-height:1.3}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .chef-tonight-kicker {text-transform:none;font:500 .82rem/1.3 var(--k-mono);letter-spacing:0;color:var(--neo-accent)}
+.k-plan-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.k-plan-actions>.cc-help {order:2;margin:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #week .day {padding:12px 16px!important;margin:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #week .day .chef-meal-art {display:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #week .day[open]>summary span {display:none}
+#week .day[open]>summary {display:flex;justify-content:space-between}
+#week .k-other-meals>summary,.k-lunch-note summary {min-height:44px;align-content:center;cursor:pointer;color:var(--neo-ink);font-weight:600}
+.k-lunch-note {margin:8px 0;padding-block:0}
+.k-lunch-note p {padding-bottom:10px;margin:0}
+.k-packed {display:grid;gap:4px;padding:8px 12px;margin:6px 0 12px;border-left:2px solid var(--neo-accent);background:var(--neo-inset)}
+.k-packed b {font:500 .875rem/1.4 var(--k-mono);color:var(--neo-accent)}
+#groceries-view #g-result:empty {display:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #groceries-view .k-item>label {width:100%;min-height:48px;padding:8px 0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-item .chef-grocery-item {display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-item .q {font:500 .85rem/1.3 var(--k-mono);color:var(--neo-accent);text-align:right;flex:none;max-width:100%}
+html.atlas-neumo.atlas-neumo.atlas-page-navigation[data-atlas-app="the-chef"][data-atlas-theme="dark"] :is(body>header,.atlas-suite-header,.atlas-header-compact,.appbar,#atlas-page-navigation) {background:#101d1bed!important;border-color:#52665a!important}
+html.atlas-neumo.atlas-neumo.atlas-page-navigation[data-atlas-app="the-chef"] main .k-catalogue {background:transparent!important;border:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .chef-copy-preview summary {display:list-item}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #menu-dialog {color:var(--neo-ink);background:var(--neo-content-surface);border:1px solid var(--neo-line);width:min(94vw,520px);padding:18px;max-height:90dvh;overflow:auto;border-radius:18px;}
+@media(min-width:761px){
+  .k-menu[open]>summary {min-height:44px;margin:0}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening:has(.k-menu:not([open])) {grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening {margin:10px 0 14px!important}
+  .k-menu {padding:4px 16px}
+  .k-menu>summary {min-height:52px;flex-wrap:wrap;gap:5px 8px}
+  .k-menu[open] {padding-bottom:18px}
+  .k-menu[open]>summary {margin:0}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-menu select {width:100%}
+  .k-feature-copy {min-height:285px;gap:35px}
+  .k-feature-actions {margin-top:12px}
+  .k-page-title {padding:16px 18px}
+  .k-page-title p {line-height:1.32;font-size:.93rem}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-page-title h2 {font-size:1.8rem!important}
+  .k-search {margin:6px 0}
+  .k-filters {margin:0 0 16px}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #week-view #chef-tonight:not([hidden]) {gap:10px}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-tonight .chef-meal-art {height:95px}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-tonight>div {min-width:0}
+}
+@media(max-width:360px){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #chef-tonight .chef-meal-art {display:none}
+  .k-menu:not([open])>summary small {display:none}
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #plan-undo-bar {
+  position:static!important;transform:none!important;margin:8px 0 12px;width:100%;max-width:100%;box-shadow:none!important;
+  padding:8px 12px!important;background:var(--neo-inset)!important;border:1px solid var(--neo-line);border-radius:12px!important;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #g-extra-panel>summary {cursor:pointer;min-height:44px;align-content:center;font-size:.93rem;font-weight:600}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] :is(.k-filters,.k-notes,.chef-copy-preview)>summary {min-height:44px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] :is(#cook-dialog,#menu-dialog,#prep-dialog,#meal-picker) {
+  background:var(--neo-content-surface)!important;color:var(--neo-ink)!important;border:1px solid var(--neo-line)!important;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] dialog .cc-cook-heading h2 {font:600 1.5rem/1.2 var(--k-display)!important;letter-spacing:-.025em!important;color:var(--neo-ink)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] dialog::backdrop {background:#06100db3;backdrop-filter:blur(5px)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] dialog :is(button.primary,#menu-save,#cook-start-method) {background:#f0c67e!important;color:#201d16!important;border:1px solid #c9a569!important;border-radius:8px!important;min-height:44px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] dialog .cc-cook-heading button {min-width:44px;min-height:44px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"][data-atlas-theme="dark"] :is(main,dialog) button:not(.primary,.on,[aria-pressed="true"],.k-menu-list button,.k-feature-actions button,.heart,.stars button,[data-slot],#menu-preview) {background-color:var(--neo-inset)!important;color:var(--neo-ink)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #cook-nav {position:sticky;z-index:2;top:0;background:var(--neo-content-surface);padding:7px 0}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-menu>summary {min-height:44px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #cook-steps label {line-height:1.55}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-menu-date strong {font-size:1rem}
+@media(max-width:480px) {
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-shelf-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-shelf-filters button {border-radius:9px!important;font-size:.9rem;padding:8px!important}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #grocery .chef-grocery-group {padding:12px}
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening #k-next-pick {
+  min-height:44px;max-width:100%;background:#0d1a16df!important;color:#ffe1a9!important;border:1px solid #a49670!important;
+  border-radius:8px!important;box-shadow:none!important;padding:6px 12px!important;font:500 .83rem/1.25 var(--k-mono)!important;white-space:normal;
+}
+.k-feature-text {text-shadow:0 1px 9px #06100d}
+.k-feature-actions {text-shadow:none}
+.k-feature::before {background:linear-gradient(0deg,#06100efa 1%,#07130fce 36%,#07120d40 78%,#06110f30),linear-gradient(90deg,#06120d55,transparent)}
