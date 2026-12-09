@@ -57,9 +57,6 @@ html.atlas-neumo[data-atlas-app="the-chef"] [hidden] {display:none!important}
 .k-presets #prep-for-two {margin:0}
 #chef-plan-action-home {display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 html.atlas-neumo[data-atlas-app="the-chef"] #meal-chips button {min-height:44px}
-#atlas-page-navigation [data-page-key="shop"] svg path {d:path("M3 5h2l2 10h11l3-7H6 M9 19h.01 M17 19h.01");stroke-linecap:round}
-#atlas-page-navigation [data-page-key="ingredients"] svg path {d:path("M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-3-1-6 0-9 2-3-2-6-3-9-2z M12 6v15")}
-#atlas-page-navigation [data-page-key="favourites"] svg path {d:path("M6 3h12v18l-6-4-6 4z")}
 #week .day>summary {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;overflow-wrap:anywhere}
 #week .day>summary span {margin-left:0}
 @media(max-width:420px){
@@ -331,3 +328,14 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening #k-ne
 @media(min-width:761px) and (prefers-contrast:no-preference) {
   .k-feature::before {background:linear-gradient(0deg,#06100efa 1%,#07130fce 36%,#07120d40 78%,#06110f30),linear-gradient(90deg,#06120d55,transparent)}
 }
+
+/* WebKit needs an actual SVG image here. Its CSS path overrides can leave
+   three identical default list icons on the dock. Use the same masks in More. */
+:is(#atlas-page-navigation,#atlas-page-menu) :is([data-page-key="ingredients"],[data-page-key="shop"],[data-page-key="favourites"])>svg {
+  background-color:currentColor;
+  -webkit-mask:var(--chef-icon) center/contain no-repeat;
+  mask:var(--chef-icon) center/contain no-repeat;
+}
+:is(#atlas-page-navigation,#atlas-page-menu) [data-page-key="ingredients"]>svg {--chef-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%204c4-1%206%200%209%202%203-2%205-3%209-2v15c-3-1-6%200-9%202-3-2-6-3-9-2z%20M12%206v15%22%2F%3E%3C%2Fsvg%3E")}
+:is(#atlas-page-navigation,#atlas-page-menu) [data-page-key="shop"]>svg {--chef-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M2%204h3l2.6%2011h10.8l2.8-8H6%20M10%2019a1%201%200%201%201-2%200%201%201%200%201%201%202%200%20M19%2019a1%201%200%201%201-2%200%201%201%200%201%201%202%200%22%2F%3E%3C%2Fsvg%3E")}
+:is(#atlas-page-navigation,#atlas-page-menu) [data-page-key="favourites"]>svg {--chef-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h12v18l-6-4-6%204z%22%2F%3E%3C%2Fsvg%3E")}
