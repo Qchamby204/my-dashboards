@@ -103,9 +103,9 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=832768546a65">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=8eecaeedd112">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/hourglass-hud.js?v=d9032a0a9898" defer></script>
+<script src="shared/hourglass-hud.js?v=4a24d1a89d9c" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -604,7 +604,7 @@ function viewWeeks(){
   var yr=Math.floor(aN), yrPct=Math.floor((aN-yr)*100);
   h+='<div class="hgx-year"><span>Age '+yr+' \u2192 '+(yr+1)+'</span><div class="hgx-year-bar" role="progressbar" aria-label="This year of life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+yrPct+'"><i style="width:'+yrPct+'%"></i></div><span>'+yrPct+'% of this year</span></div>';
   var byWeek={}; marks.forEach(function(m){ if(m.week>=0&&m.week<total){ (byWeek[m.week]=byWeek[m.week]||[]).push(m); } });
-  h+='<div class="hgx-grid-box"><div class="grid-wrap" role="img" aria-label="Life grid. '+comma(nowWeek)+' weeks lived of '+comma(total)+'. Tap a week to read it.">';
+  h+='<div class="hgx-grid-box"><div class="grid-wrap" data-birth-year="'+birthDate().getFullYear()+'" role="img" aria-label="Life grid. '+comma(nowWeek)+' weeks lived of '+comma(total)+'. Tap a week to read it.">';
   for(var y=0;y<total/52;y++){
     h+='<div class="grid-row"><div class="gut">'+((y%10===0)?y:"")+'</div><div class="cells">';
     for(var w=0;w<52;w++){
@@ -613,7 +613,7 @@ function viewWeeks(){
       else if(mk){
         var k=mk.filter(function(m){ return m.kind==="goal"; })[0]||mk.filter(function(m){ return m.kind==="retire"; })[0]||mk.filter(function(m){ return m.kind==="bond"; })[0]||mk[0];
         if(k.kind==="goal") cls+=" goal"; else if(k.kind==="retire") cls+=" retire"; else if(k.kind==="bond") st=' style="background:'+esc(k.color)+'"'; else cls+=" mile";
-        if(idx>nowWeek) st+=' data-tag="'+esc((k.kind==="goal"?"\u25b2 ":k.icon+" ")+k.label.replace(/^Reach /,"").replace(/ AUM$/,"").replace(/ unlocks$/,""))+'"';
+        st+=' data-tag="'+esc((k.kind==="goal"?"\u25b2 ":k.icon+" ")+k.label.replace(/^Reach /,"").replace(/ AUM$/,"").replace(/ unlocks$/,""))+'"';
       }
       else if(idx<nowWeek) cls+=" lived"; else if(y<R) cls+=" build"; else cls+=" free";
       h+='<div class="'+cls+'"'+st+'></div>';
@@ -621,7 +621,12 @@ function viewWeeks(){
     h+='</div></div>';
   }
   h+='</div></div>';
-  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Tap any week on the wall to read it.</span></div>';
+  h+='<div class="hgx-wallnav" role="group" aria-label="Move the wall through time">'
+    +'<button type="button" class="hgx-jump" data-wall-to="0">Birth</button>'
+    +'<button type="button" class="hgx-jump" data-wall-to="-1">Now</button>'
+    +'<button type="button" class="hgx-jump retire" data-wall-to="'+R+'">Retire</button>'
+    +'<button type="button" class="hgx-jump" data-wall-to="'+Math.min(H,120)+'">Age '+Math.min(H,120)+'</button></div>';
+  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Drag the wall to move through time. Tap a week to read it.</span></div>';
   h+='<div class="hgx-legend">'
     +'<span><i class="k-now"></i>This week</span>'
     +(hasMile?'<span><i class="k-mile"></i>Milestone</span>':'')
@@ -660,6 +665,7 @@ function viewWeeks(){
   return h;
 }
 function mountLifeGrid(){
+  document.querySelectorAll("#app [data-wall-to]").forEach(function(b){ b.onclick=function(){ if(window.HourglassWallFocus) window.HourglassWallFocus(+b.dataset.wallTo); }; });
   var g=document.querySelector("#app .hgx-grid-box .grid-wrap"); if(!g||g.__hgx) return; g.__hgx=true;
   /* plain grid fallback (forced colours, or before the wall draws) */
   g.addEventListener("click",function(e){ var c=e.target.closest(".cell"); if(!c) return;
@@ -974,6 +980,7 @@ function mountClimb(){
     WI.pace=null; WI.growth=null; save(); render();
     toast("Plan updated","Undo",function(){ Object.assign(S.fin,prev); save(); render(); });
   };
+  var fa=document.getElementById("hgxFillAum"); if(fa) fa.onclick=function(){ var i=document.querySelector('#app [data-f="currentAUM"]'); if(i){ i.scrollIntoView({block:"center"}); i.focus(); } };
   var sc=document.getElementById("hgxScrub"); if(!sc||!HGX_CLIMB) return;
   sc.oninput=function(){ setClimbCursor(+sc.value); };
   sc.onchange=function(){ S.fin.scrub=+sc.value; save(); };
@@ -1065,14 +1072,14 @@ function viewClimb(){
   h+='<div class="panel fadeUp">';
   h+='<div class="eyebrow" style="margin-bottom:9px">Your assumptions</div>';
   h+='<div class="row two">'
-    +'<div class="f"><label>Current AUM</label><input type="text" inputmode="decimal" data-f="currentAUM" value="'+(F.currentAUM||"")+'" placeholder="40000000"></div>'
-    +'<div class="f"><label>Target AUM</label><input type="text" inputmode="decimal" data-f="target" value="'+(F.target||"")+'" placeholder="100000000"></div>'
+    +'<div class="f"><label>Current AUM</label><input type="text" inputmode="decimal" data-f="currentAUM" value="'+(F.currentAUM||"")+'" placeholder="e.g. 40000000"></div>'
+    +'<div class="f"><label>Target AUM</label><input type="text" inputmode="decimal" data-f="target" value="'+(F.target||"")+'" placeholder="e.g. 100000000"></div>'
     +'</div>';
   h+='<div class="row two">'
-    +'<div class="f"><label>New assets gathered</label><input type="text" inputmode="decimal" data-f="pace" value="'+(F.pace||"")+'" placeholder="200000"></div>'
+    +'<div class="f"><label>New assets gathered</label><input type="text" inputmode="decimal" data-f="pace" value="'+(F.pace||"")+'" placeholder="e.g. 200000"></div>'
     +'<div class="f"><label>Per</label><select data-f="paceUnit"><option value="week"'+(F.paceUnit==="week"?" selected":"")+'>Per week</option><option value="month"'+(F.paceUnit==="month"?" selected":"")+'>Per month</option></select></div>'
     +'</div>';
-  h+='<div class="f"><label>Market growth on the book, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="6"></div>';
+  h+='<div class="f"><label>Market growth on the book, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="e.g. 6"></div>';
   h+='<details class="hgx-income-set"'+(F.incomeOpen?' open':'')+'><summary><span>Income assumptions</span><em>'+(c.fee*100)+'% fee · '+Math.round(c.lo*100)+'% to '+fmtMoney(c.brk)+', then '+Math.round(c.hi*100)+'% · '+Math.round(c.tax*100)+'% tax</em></summary>';
   h+='<div class="row two" style="margin-top:12px">'
     +'<div class="f"><label>Fee on AUM, %</label><input type="text" inputmode="decimal" data-f="feePct" value="'+finNum(F.feePct,1)+'"></div>'
@@ -1087,9 +1094,10 @@ function viewClimb(){
   h+='</div>';
 
   if(!cp){
-    h+='<div class="panel fadeUp" style="text-align:center;padding:20px 16px">'
-      +'<div style="font-size:28px;margin-bottom:8px">▲</div>'
-      +'<div style="font-size:12.5px;color:var(--muted);line-height:1.6">Put in where the book stands today and the pace you are adding. The path, the date you cross '+fmtMoney(target)+' and what it pays you each month show up here.</div></div>';
+    h='<div class="panel fadeUp hgx-empty"><div class="eyebrow">Outcomes waiting on two numbers</div>'
+      +'<h2>Enter your current AUM and the new assets you gather</h2>'
+      +'<p>Once they are in, this tab shows the date you cross '+fmtMoney(target)+', the path out to retirement, and what each point pays you: fee revenue, grid payout, pre-tax, after-tax and monthly net.</p>'
+      +'<button type="button" class="btn" id="hgxFillAum" style="width:100%;margin-top:10px">Enter my numbers</button></div>'+h;
     return h;
   }
 
