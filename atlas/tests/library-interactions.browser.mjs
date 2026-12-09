@@ -330,7 +330,7 @@ try{
   const added=copy.data.catalog.find(b=>b.title==='Local reading sample');
   assert.equal(added.overview,'An updated description.');
   assert.equal(copy.data.progress[added.id].notes,'Personal reaction');
-  assert.equal(copy.data.catalog.find(b=>b.id==='b-4C-04').overview,undefined);
+  assert.equal(copy.data.catalog.find(b=>b.id==='b-1A-03').overview,undefined);
   await p.locator('#import-file').setInputFiles({name:'overview.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(copy))});
   await p.locator('[data-action=confirm-import]').waitFor();p.once('dialog',d=>d.accept());
   await p.locator('[data-action=confirm-import]').click();await settled();
