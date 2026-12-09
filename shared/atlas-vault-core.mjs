@@ -17,7 +17,7 @@ export const TOOLS = [
   { id: 'hourglass', name: 'The Hourglass', keys: ['hourglass:v1'] },
   { id: 'courier', name: 'Courier', keys: ['courier:state', 'courier:schema-version', 'courier:practice:v1'] },
   { id: 'neural', name: 'Neural Map', keys: ['neural:favourites:v1','neural:link-review:v1'] },
-  { id: 'appearance', name: 'Appearance', keys: ['atlas.appearance.v1','atlas.streaks.hidden.v1'] },
+  { id: 'appearance', name: 'Appearance', keys: ['atlas.appearance.v1','atlas.streaks.hidden.v1','atlas:my-country:v1'] },
   // Added December 2026 so one backup covers every suite app that saves records.
   // `loose` apps keep their own formats: values are copied exactly and only
   // scanned for credential fields, so one unusual value never blocks a backup.

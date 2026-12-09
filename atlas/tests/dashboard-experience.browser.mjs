@@ -33,7 +33,7 @@ try{
      await q.fill('unlikely-missing-tool');assert.match(await p.locator('#atlas-results').textContent(),/No tool by that name/);
      await q.fill('');await q.press('Escape');
      if(!phoneView){
-       await p.keyboard.press('2');assert.equal(await p.locator('#atlas-chart').getAttribute('data-view'),'work');assert.equal(new URL(p.url()).hash,'#island-work');
+       await p.keyboard.press('3');assert.equal(await p.locator('#atlas-chart').getAttribute('data-view'),'work');assert.equal(new URL(p.url()).hash,'#island-work');
        const rows=p.locator('.isle-panel .isle-row');assert.equal(await rows.count(),await cards('work').count());
        assert.equal(await rows.first().getAttribute('href'),await cards('work').first().getAttribute('href'));
        await p.locator('#atlas-chart .isle[data-region="work"] .pin[data-app="clearbill"]').click({force:true});

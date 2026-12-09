@@ -1,5 +1,5 @@
 import { parseProjectUpdates, mergeProjectUpdates } from './atlas-project-transfer-core.mjs?v=07435819f34e';
-import { parseBackup, previewRestore, applyRestore, recover, readRecovery } from './atlas-vault-core.mjs?v=42aee5ef4a56';
+import { parseBackup, previewRestore, applyRestore, recover, readRecovery } from './atlas-vault-core.mjs?v=4e54f557a791';
 import { localDay } from '../atlas/model.mjs';
 const host=document.getElementById('atlas-project-transfer');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
