@@ -1008,3 +1008,161 @@ html.atlas-neumo[data-atlas-app="library"] .topic-boundary{margin:0 0 20px}
 /* Keep page names whole and the floating dock compact at enlarged content text. */
 html.atlas-neumo.atlas-neumo[data-atlas-app="library"] #atlas-page-navigation button{padding-inline:3px!important}
 html.atlas-neumo.atlas-neumo[data-atlas-app="library"] #atlas-page-navigation button>span:last-child{font-size:clamp(11px,3.3vw,13px)!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+
+/* Reading list and completed collection */
+html[data-atlas-app=library] .completed-link{display:block;text-decoration:none;color:inherit}
+.completed-link .stat-label svg,.plan-link svg,.plan-kicker svg,.plan-help svg{display:inline-block;width:17px;height:17px;vertical-align:middle;color:var(--hud-hue);flex:none}
+html[data-atlas-app=library] main .completed-link:is(:hover,:focus-visible){--hud-edge:var(--hud-hue);outline-offset:-5px}
+.plan-link,.plan-pages,.plan-totals,.plan-assignment,.plan-window-head,.plan-order,.plan-tools,.plan-kicker,.finished-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plan-link,.plan-pages,.plan-totals,.plan-assignment,.plan-window-head{justify-content:space-between}
+.plan-link{min-height:48px;color:var(--hud-hue);font-size:.95rem;text-decoration:none;font-weight:650;border-block:1px solid var(--hud-edge);padding:10px 0}
+.plan-link b{font-family:var(--hud-mono);margin-left:5px}
+.plan-link span+span{font-size:.85rem}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-controls{max-width:min(46%,390px);flex-wrap:wrap;justify-content:flex-end}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-controls .btn{min-height:44px;font-size:.82rem;white-space:normal;letter-spacing:0}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .list-toggle{color:var(--hud-hue)!important;border:1px solid var(--hud-edge)!important;background:var(--hud-grid)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .list-toggle[aria-pressed=true]{background:var(--hud-hue)!important;color:var(--neo-content-surface)!important}
+.plan-heading{margin:12px 0 20px}
+.plan-heading p,.plan-caption,.plan-help p,.plan-empty p,.plan-book-text>p,.plan-pages,.plan-topic,.plan-window-head span{font-size:.92rem;line-height:1.5;color:var(--neo-muted);overflow-wrap:anywhere}
+.plan-heading p,.plan-caption,.plan-help p{margin:8px 0}
+.plan-empty{text-align:center;padding:clamp(16px,4vw,36px)}
+.plan-empty p{max-width:46ch;margin:12px auto 20px}
+.plan-empty .library-title-art{background:#182e48;border-radius:18px}
+.plan-heading h1{font-size:2rem;line-height:1.1}
+.finished-filters{margin:0 0 20px}
+.finished-filters select{max-width:100%;flex:1 1 190px;min-width:0}
+.finished-filters .search-box{flex:2 1 260px;min-width:0}
+html.atlas-neumo[data-atlas-app=library] main .plan-overview{margin-bottom:16px}
+.plan-hero,.plan-totals{padding:0 24px}
+.plan-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(94px,16vw,146px);align-items:center;gap:16px;margin:20px 0 16px;color:#f5f5fa}
+.plan-hero p,.plan-totals{font:500 .9rem/1.5 var(--neo-font);color:#d1e1ef;overflow-wrap:anywhere}
+.plan-pace{color:#9fd8ff;font:600 1.2rem/1.2 var(--hud-display);margin:12px 0 6px;overflow-wrap:anywhere}
+.plan-pace strong{font:650 clamp(1.6rem,4vw,2.4rem)/1.1 var(--hud-mono);letter-spacing:-.04em}
+.plan-dial{display:grid;place-items:center;position:relative}
+.plan-dial svg{width:100%;height:auto;display:block}
+.plan-dial b{position:absolute;font:600 clamp(1.15rem,2.6vw,1.85rem)/1 var(--hud-mono);color:#ecf6ff}
+.plan-totals{margin-bottom:16px}
+.plan-totals b{color:#f5d49b}
+.plan-overview .library-opening-footer .btn{flex:0 1 auto}
+.plan-warning,.plan-preview{padding:16px;background:var(--neo-content-surface);border-left:3px solid var(--neo-accent);font-size:.95rem;line-height:1.5;margin:16px 0}
+.plan-warning .btn{display:flex;margin-top:10px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.plan-preview b{font-size:1.3rem}
+.plan-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-periods button{display:grid;gap:3px;text-align:left;align-content:start;justify-content:stretch;min-width:0;white-space:normal;overflow-wrap:anywhere;cursor:pointer;color:var(--neo-ink)!important;border:1px solid var(--neo-line)!important;background:var(--neo-content-surface)!important;box-shadow:none!important;border-radius:12px 12px 0 0!important;font:600 .95rem/1.35 var(--neo-font);padding:16px!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-periods [aria-pressed=true]{border-color:var(--hud-hue)!important;background:color-mix(in srgb,var(--hud-hue) 10%,var(--neo-content-surface))!important;box-shadow:inset 0 -3px var(--hud-hue)!important}
+.plan-periods b{font:600 1.75rem/1.15 var(--hud-mono);color:var(--hud-hue);margin-top:5px}
+.plan-periods span:nth-child(3),.plan-periods small{font-size:.84rem;color:var(--neo-muted);font-weight:500}
+.plan-meter{display:block;background:color-mix(in srgb,var(--hud-hue) 17%,transparent);height:5px;overflow:hidden;margin:9px 0 5px;border-radius:8px}
+.plan-meter i{background:var(--hud-hue);height:100%;display:block;border-radius:8px}
+.plan-window{border:1px solid var(--hud-edge);border-top:0;background:var(--neo-content-surface);padding:12px 18px 16px;border-radius:0 0 16px 16px}
+.plan-window-head{text-align:center;flex-wrap:nowrap;padding-bottom:12px}
+.plan-window-head b{font:600 1.05rem/1.35 var(--hud-display)}
+.plan-window-head span{display:block;font-size:.84rem}
+.plan-assignment{border-top:1px solid var(--neo-line);padding-top:13px;margin-top:4px}
+.plan-assignment+.plan-assignment{margin-top:12px}
+.plan-assignment div{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+.plan-assignment strong,.plan-assignment span{display:block}
+.plan-assignment span{font:600 .9rem/1.45 var(--hud-mono);color:var(--hud-hue);margin-top:4px}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main :is(.plan-schedule,.plan-book,.plan-empty) .btn{min-height:44px;min-width:44px;white-space:normal;letter-spacing:0;font-size:.9rem;line-height:1.3}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .btn.plan-step{width:44px;height:44px;padding:0!important;flex:none}
+.plan-step:disabled{opacity:.36;cursor:default}
+.plan-step[data-step="-1"] svg{transform:rotate(180deg)}
+.plan-help,.plan-rest{margin-top:10px}
+.plan-help summary,.plan-rest summary{min-height:44px;cursor:pointer;font-weight:600;line-height:1.5;padding:12px 0}
+.plan-help summary{font-size:.86rem;color:var(--neo-muted)}
+.plan-help p{max-width:70ch}
+.plan-stack{display:grid;gap:14px}
+.plan-book{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,auto);align-items:center;gap:14px 24px;padding:22px;border:1px solid var(--neo-line);border-left:3px solid var(--hud-edge-strong);background:var(--neo-content-surface);border-radius:4px 18px 18px 4px;scroll-margin-block:110px;overflow-wrap:anywhere}
+.plan-book-text>*{margin:0}
+.plan-book-text :is(h2,h3){font-size:1.32rem;line-height:1.22;margin:7px 0 4px}
+.plan-book-text blockquote{padding:10px 14px;margin:8px 0 0;border-left:2px solid var(--neo-accent);line-height:1.5;white-space:pre-line}
+.plan-kicker{font:550 .83rem/1.4 var(--hud-mono);color:var(--hud-hue)}
+.plan-kicker b{padding-right:10px;border-right:1px solid var(--hud-edge);font-size:1rem}
+.plan-topic{display:inline-flex;align-items:center;flex-wrap:wrap;column-gap:4px;min-height:44px;text-decoration:none;font-size:.86rem;color:var(--hud-hue);font-weight:600;padding:8px 0}
+.plan-topic span{font-weight:500;color:var(--neo-muted)}
+a.plan-topic:hover{text-decoration:underline}
+.plan-pages{font-size:.86rem}
+.plan-pages b{color:var(--neo-ink)}
+.plan-order{grid-column:1/-1;border-top:1px solid var(--neo-line);padding-top:10px;gap:6px}
+.plan-order .quiet:last-child{margin-left:auto}
+.plan-tools{justify-content:flex-end;gap:6px}
+.plan-tools .btn,.plan-order .btn{padding:8px 12px}
+.plan-book .plan-tools{max-width:300px}
+.plan-schedule button:active,.plan-book button:active{filter:brightness(.9)}
+@media(max-width:1120px){
+ .plan-book{grid-template-columns:minmax(0,1fr)}
+ .plan-book .plan-tools{justify-content:flex-start;max-width:none}
+}
+@media(max-width:820px){
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-controls{max-width:100%;justify-content:flex-start}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-row{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-controls{grid-column:1/-1}
+}
+@media(max-width:620px){
+ .plan-hero,.plan-totals{padding:0 16px;gap:5px}
+ .plan-hero{margin:14px 0}
+ .plan-hero p,.plan-totals{font-size:.84rem}
+ .plan-overview .library-opening-footer{padding:12px 16px!important;gap:8px}
+ .plan-overview .library-opening-footer .btn{flex:auto;padding:8px 10px}
+ .plan-book{padding:16px;gap:10px}
+ .plan-window{padding:12px}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-periods button{padding:12px 8px!important;font-size:.84rem}
+ .plan-periods b{font-size:1.4rem}
+ .plan-periods small,.plan-periods span:nth-child(3){font-size:.76rem}
+ .plan-order .btn,.plan-tools .btn{padding:7px 9px}
+ .plan-periods{gap:5px}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-book .btn{font-size:.83rem}
+}
+@media(max-width:480px){
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] #atlas-page-navigation button[data-page-key="#understanding"]>span:last-child{font-size:0!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] #atlas-page-navigation button[data-page-key="#understanding"]>span:last-child:after{content:"Ideas";font-size:clamp(11px,3.3vw,13px)}
+}
+@media(max-width:365px){
+ .plan-hero{grid-template-columns:minmax(0,1fr) 72px}
+ .plan-periods button>span:first-child{min-height:2.6em}
+ .plan-periods b{font-size:1.1rem}
+}
+@media(prefers-contrast:more){.plan-book,.plan-window,.plan-periods button{border:2px solid currentColor!important}}
+/* Keep the two header cuts together and leave room for search icons. */
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .section-head h2::before{display:inline;width:auto;height:auto;background:none;vertical-align:baseline;white-space:nowrap}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .search-box input.input{padding-left:42px!important}
+html.atlas-neumo[data-atlas-app=library] main .search-box svg{top:50%;transform:translateY(-50%);pointer-events:none}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-row .book-author{font-size:.87rem!important;line-height:1.4}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-row .book-topline .eyebrow{font-size:.78rem!important;line-height:1.45!important;color:var(--hud-hue)!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-row .book-page-count{font-size:.84rem!important;border:0!important;box-shadow:none!important;text-align:left!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .book-row .book-title{font-size:1.1rem!important;line-height:1.32}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-assignment .btn.primary,html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-empty .btn.primary,html.atlas-neumo.atlas-neumo[data-atlas-app=library] #list-goal-form .btn.primary{background:var(--neo-accent)!important;color:var(--neo-canvas)!important}
+html.atlas-neumo[data-atlas-app=library] .plan-heading p{color:var(--neo-ink)}
+html.atlas-neumo[data-atlas-app=library] main .plan-help summary:after{content:' +';color:var(--hud-hue)}
+html.atlas-neumo[data-atlas-app=library] main .plan-help[open] summary:after{content:' −'}
+html.atlas-neumo[data-atlas-app=library] main .plan-help summary{list-style:none}
+.plan-help summary::-webkit-details-marker{display:none}
+html.atlas-neumo[data-atlas-app=library] .plan-list-nav{font-size:.9rem;display:inline-flex;align-items:center;gap:6px;min-height:44px;line-height:1.3}
+.plan-list-nav svg{width:18px;height:18px}
+html.atlas-neumo.atlas-neumo[data-atlas-app=library] .plan-book .plan-topic{max-width:100%;overflow-wrap:anywhere}
+@media(min-width:1200px){
+ .plan-dashboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:stretch;margin-bottom:10px}
+ html.atlas-neumo[data-atlas-app=library] main .plan-dashboard .plan-overview{margin:0;display:flex;flex-direction:column}
+ .plan-dashboard .plan-hero{flex:auto;grid-template-columns:minmax(0,1fr) 104px}
+ .plan-dashboard .plan-dial b{font-size:1.4rem}
+ .plan-dashboard .plan-pace strong{font-size:1.7rem}
+ .plan-dashboard .plan-schedule{display:flex;flex-direction:column}
+ .plan-dashboard .plan-window{flex:1}
+ .plan-dashboard .plan-window-head{padding-block:8px 14px}
+ .plan-dashboard .plan-assignment{padding-top:16px}
+}
+@media(max-width:480px){
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] #atlas-page-navigation button[data-page-key="#understanding"]>span:last-child{line-height:16px!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .stats .stat{padding:14px 10px!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-overview .library-opening-rail{padding:12px 16px;letter-spacing:0!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-overview h1{font-size:1.7rem!important}
+ html.atlas-neumo.atlas-neumo[data-atlas-app=library] main .plan-overview .library-opening-footer{padding-block:10px!important}
+ .plan-hero{margin:12px 0}
+ .plan-pace{margin-top:7px}
+ .plan-totals{margin-bottom:12px}
+ .plan-dashboard .plan-dial{max-width:84px}
+}
+@media(max-width:365px){
+ .plan-overview .hud-telemetry{display:none!important}
+ .plan-overview .library-opening-footer .btn{font-size:.83rem!important}
+}
