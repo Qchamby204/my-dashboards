@@ -6,6 +6,25 @@
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f"}</script>
 <script src="shared/record-guard.js?v=f6acb277f94b"></script>
 <meta charset="utf-8"/>
+<meta name="hourglass-build" content="fa0fcca6b57e">
+<script>
+/* GitHub Pages lets browsers keep this page for up to ten minutes, and a home
+   screen app can hold it longer. On open and on return, ask the server for the
+   current build; if it differs, reload once so a stale page never lingers. */
+(function(){
+  function check(){
+    try{
+      var mine=document.querySelector('meta[name="hourglass-build"]'); if(!mine) return;
+      fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+        var m=new RegExp('name="hourglass-'+'build" content="([^"]+)"').exec(t||''); if(!m||m[1]===mine.content) return;
+        var key='hourglass:reloaded:'+m[1]; if(sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key,'1'); location.reload();
+      }).catch(function(){});
+    }catch(e){}
+  }
+  addEventListener('load',check); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>The Hourglass · Your Time</title>
@@ -515,6 +534,8 @@ function hourglassOverview(){
 }
 
 function render(){
+  /* keep focus in the field you moved to, so a redraw never swallows typing */
+  var fa=document.activeElement, fk=fa&&fa.dataset?(fa.dataset.f?'[data-f="'+fa.dataset.f+'"]':fa.dataset.s?'[data-s="'+fa.dataset.s+'"]':null):null;
   clearTicker();
   var activeTab=S.tab||"weeks";
   var h='';
@@ -538,6 +559,7 @@ function render(){
 
   document.getElementById("app").innerHTML=h;
   wire();
+  if(fk){ var nf=document.querySelector("#app "+fk); if(nf){ try{ nf.focus({preventScroll:true}); nf.setSelectionRange(nf.value.length,nf.value.length); }catch(e){} } }
   if(activeTab==="reckon") startTicker();
 }
 
@@ -834,6 +856,29 @@ function startTicker(){
    point carries what the book pays: fee on assets is gross revenue, the grid
    turns that into pre-tax income, tax takes its share, and what is left is the
    monthly take-home. Drag the slider to stand anywhere on the path. */
+function moneyField(v){ if(v===""||v==null||isNaN(+v)) return ""; var p=String(v).split("."); return (+p[0]).toLocaleString("en-CA")+(p.length>1?"."+p[1]:""); }
+/* Money fields show thousands separators as you type, keeping the caret after
+   the same digit so editing in the middle of a number still feels normal. */
+function wireMoneyFields(){
+  document.querySelectorAll("#app input[data-money]").forEach(function(el){
+    if(el.__money) return; el.__money=true;
+    el.addEventListener("input",function(){
+      var pos=el.selectionStart||0, before=el.value.slice(0,pos).replace(/[^0-9.]/g,"").length;
+      var raw=el.value.replace(/[^0-9.]/g,""), dot=raw.indexOf(".");
+      if(dot>=0) raw=raw.slice(0,dot+1)+raw.slice(dot+1).replace(/\./g,"");
+      var parts=raw.split("."), out=parts[0]?(+parts[0]).toLocaleString("en-CA"):"";
+      if(parts.length>1) out+="."+parts[1];
+      el.value=out;
+      var n=0, i=0; for(; i<out.length && n<before; i++){ if(/[0-9.]/.test(out[i])) n++; }
+      try{ el.setSelectionRange(i,i); }catch(e){}
+      el.__dirty=true;
+    });
+    /* Safari skips the change event once a script rewrites the value, so
+       commit on blur when change did not. */
+    el.addEventListener("change",function(){ el.__dirty=false; });
+    el.addEventListener("blur",function(){ if(el.__dirty){ el.__dirty=false; if(el.onchange) el.onchange(); } });
+  });
+}
 function finNum(v,d){ return (v===""||v==null||isNaN(+v))?d:+v; }
 function climbCfg(){
   var F=S.fin||{};
@@ -1072,11 +1117,11 @@ function viewClimb(){
   h+='<div class="panel fadeUp">';
   h+='<div class="eyebrow" style="margin-bottom:9px">Your assumptions</div>';
   h+='<div class="row two">'
-    +'<div class="f"><label>Current AUM</label><input type="text" inputmode="decimal" data-f="currentAUM" value="'+(F.currentAUM||"")+'" placeholder="e.g. 40000000"></div>'
-    +'<div class="f"><label>Target AUM</label><input type="text" inputmode="decimal" data-f="target" value="'+(F.target||"")+'" placeholder="e.g. 100000000"></div>'
+    +'<div class="f"><label>Current AUM</label><input type="text" inputmode="decimal" data-f="currentAUM" data-money value="'+moneyField(F.currentAUM)+'" placeholder="e.g. 40,000,000"></div>'
+    +'<div class="f"><label>Target AUM</label><input type="text" inputmode="decimal" data-f="target" data-money value="'+moneyField(F.target)+'" placeholder="e.g. 100,000,000"></div>'
     +'</div>';
   h+='<div class="row two">'
-    +'<div class="f"><label>New assets gathered</label><input type="text" inputmode="decimal" data-f="pace" value="'+(F.pace||"")+'" placeholder="e.g. 200000"></div>'
+    +'<div class="f"><label>New assets gathered</label><input type="text" inputmode="decimal" data-f="pace" data-money value="'+moneyField(F.pace)+'" placeholder="e.g. 200,000"></div>'
     +'<div class="f"><label>Per</label><select data-f="paceUnit"><option value="week"'+(F.paceUnit==="week"?" selected":"")+'>Per week</option><option value="month"'+(F.paceUnit==="month"?" selected":"")+'>Per month</option></select></div>'
     +'</div>';
   h+='<div class="f"><label>Market growth on the book, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="e.g. 6"></div>';
@@ -1088,7 +1133,7 @@ function viewClimb(){
     +'<div class="f"><label>Grid payout, %</label><input type="text" inputmode="decimal" data-f="gridLow" value="'+finNum(F.gridLow,35)+'"></div>'
     +'<div class="f"><label>Grid above the break, %</label><input type="text" inputmode="decimal" data-f="gridHigh" value="'+finNum(F.gridHigh,45)+'"></div></div>';
   h+='<div class="row two">'
-    +'<div class="f"><label>Break, gross revenue</label><input type="text" inputmode="decimal" data-f="gridBreak" value="'+finNum(F.gridBreak,650000)+'"></div>'
+    +'<div class="f"><label>Break, gross revenue</label><input type="text" inputmode="decimal" data-f="gridBreak" data-money value="'+moneyField(finNum(F.gridBreak,650000))+'"></div>'
     +'<div class="f"><label>Higher rate applies to</label><select data-f="gridMode"><option value="whole"'+(c.mode==="whole"?" selected":"")+'>The whole book</option><option value="marginal"'+(c.mode==="marginal"?" selected":"")+'>Only revenue above</option></select></div></div>';
   h+='</details>';
   h+='</div>';
@@ -1234,7 +1279,7 @@ function wire(){
     if(el.tagName==="SELECT"){ el.onchange=function(){ S.fin[k]=el.value; save(); render(); }; }
     else {
       el.oninput=function(){ S.fin[k]=(k==="growthPct")?toNum(el.value):toNum(el.value); save(); };
-      el.onchange=function(){ save(); render(); };
+      el.onchange=function(){ save(); setTimeout(render,0); };
     }
   });
   app.querySelectorAll("[data-c]").forEach(function(el){
@@ -1252,7 +1297,7 @@ function wire(){
       save(); render(); toast("Bond removed","Undo",function(){ S.companions=JSON.parse(snap); save(); render(); });
     };
   });
-  mountLifeGrid(); mountClimb();
+  mountLifeGrid(); mountClimb(); wireMoneyFields();
   var inc=app.querySelector(".hgx-income-set");
   if(inc) inc.ontoggle=function(){ S.fin.incomeOpen=inc.open; save(); };
   var mw=document.getElementById("makeWall");
