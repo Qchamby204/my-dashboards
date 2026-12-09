@@ -10,6 +10,10 @@ const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url))),out=pr
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.ttf':'font/ttf','.json':'application/json','.png':'image/png','.webp':'image/webp'};
 const server=createServer((req,res)=>{try{const file=path.resolve(root,'.'+new URL(req.url,'http://test').pathname);if(!file.startsWith(root+path.sep))throw Error();res.setHeader('Content-Type',types[path.extname(file)]||'text/plain');res.end(readFileSync(file));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await engines[engine].launch({headless:true}),reports=[];
+async function preview(p,view){
+ const data=(await p.screenshot({type:'jpeg',quality:56})).toString('base64');
+ for(let i=0;i<data.length;i+=3000)console.log('CHEF-VIEW-'+view+' '+data.slice(i,i+3000));
+}
 async function go(page,label){
   const dock=page.locator('#atlas-page-navigation');
   const button=dock.getByRole('button',{name:label,exact:true});
@@ -48,6 +52,7 @@ try{
   await covers.evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode();})));
   assert(await covers.evaluateAll(images=>images.every(i=>i.naturalWidth>0&&i.offsetWidth>150&&i.offsetHeight>=130)));
   await covers.first().scrollIntoViewIfNeeded();
+  if(width===393)await preview(p,'photos'+width);
   await p.screenshot({path:path.join(out,'chef-photos-'+width+'.png')});
   assert(await p.evaluate(()=>!!window.ChefHUD&&document.documentElement.classList.contains('hud-on')));
   const firstPick=await p.locator('.k-feature h2').innerText();
@@ -111,6 +116,7 @@ try{
   assert.match(await hero.getAttribute('src'),/chef-jerk-chicken/);
   assert(await hero.evaluate(i=>i.offsetWidth>200&&i.offsetHeight>150&&i.naturalWidth>0));
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'saved dinner fits '+width);
+  if(width===393||width===1152)await preview(p,'planned'+width);
   await p.screenshot({path:path.join(out,'chef-planned-'+width+'.png')});
   await p.locator('.k-feature [data-cook]').click();
   assert.equal(await p.locator('#cook-servings').inputValue(),'5');
