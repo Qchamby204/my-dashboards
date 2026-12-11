@@ -10,6 +10,7 @@ export function trackingEnabled(plan:Plan,key:TrackingKey){
  return plan.tracking?.[key]??defaultTracking[key];
 }
 export function visibleEvent(plan:Plan,event:CareEvent){
+ if(event.kind==='wake')return true;
  if(event.kind==='bottle')return trackingEnabled(plan,'milkTimers');
  if(event.kind==='feed'&&event.subtype==='nursing')return trackingEnabled(plan,'feed')&&trackingEnabled(plan,'nursing');
  return trackingEnabled(plan,event.kind);
