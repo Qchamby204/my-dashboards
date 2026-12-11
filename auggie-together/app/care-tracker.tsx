@@ -3,7 +3,7 @@
 import GrowthCard from './growth-card';
 import {useTrendHistory} from './use-trend-history';
 import {useMemo,useState,type ReactNode} from 'react';
-import {Baby,ClipboardList,Droplets,Heart,Milk,Moon,NotebookPen,Pill,Scale,Settings2,ChevronRight} from 'lucide-react';
+import {Baby,ClipboardList,Droplets,Heart,Milk,Moon,NotebookPen,Pill,Scale,ChevronRight} from 'lucide-react';
 import {clock,dayBounds,dayKey,durationText,prettyDay,totals,type CareEvent,type Plan} from '@/lib/care';
 import {DEFAULT_BIRTH_DATE,feedingRange,measuredFeeding,pumpingRange,rangeLabel} from '@/lib/feeding-plan';
 import {AuggieSky} from './wonder';
@@ -133,9 +133,9 @@ type Props={
  focus:string;onFocus:(key:string)=>void;
  items:CareEvent[];weights:CareEvent[];plan:Plan;day:string;now:number;revision:number;
  range:number;onRangeChange:(range:number)=>void;
- onWeight:()=>void;onEditWeight:(entry:CareEvent)=>void;onSettings:()=>void;onPlan:()=>void;onPlay:()=>void;onDay:(day:string)=>void;renderEntry:(entry:CareEvent)=>ReactNode;
+ onWeight:()=>void;onEditWeight:(entry:CareEvent)=>void;onPlay:()=>void;onDay:(day:string)=>void;renderEntry:(entry:CareEvent)=>ReactNode;
 };
-export default function CareTracker({focus,onFocus,items,weights,plan,day,now,revision,onWeight,onEditWeight,onSettings,onPlan,onPlay,onDay,renderEntry,range,onRangeChange}:Props){
+export default function CareTracker({focus,onFocus,items,weights,plan,day,now,revision,onWeight,onEditWeight,onPlay,onDay,renderEntry,range,onRangeChange}:Props){
  const [filter,setFilter]=useState('all');
  const today=dayKey(new Date(now));
  const {recent,completedEnd,failed,retry}=useTrendHistory(day,today,revision);
@@ -219,14 +219,14 @@ export default function CareTracker({focus,onFocus,items,weights,plan,day,now,re
  const skyMilk=new Map<string,number|null>(recent.map(row=>[row.day,row.values.milk]));
  skyMilk.set(day,measuredFeeding(items,day).volume||null);
  return <div className="curated-tracker">
-  {trackingEnabled(plan,'feed')&&<AuggieSky birthDate={plan.birthDate??DEFAULT_BIRTH_DATE} today={day} milkByDay={skyMilk} goalFor={d=>feedingRange(plan,d,weights).low} onDay={onDay}/>}
+  {active==='feed'&&trackingEnabled(plan,'feed')&&<AuggieSky birthDate={plan.birthDate??DEFAULT_BIRTH_DATE} today={day} milkByDay={skyMilk} goalFor={d=>feedingRange(plan,d,weights).low} onDay={onDay}/>}
   <nav className="metric-index" aria-label="Tracker focus">
     {[...subjects,['log','Daily log'],['all','All metrics']].map(([key,title])=><button type="button" key={key} aria-pressed={active===key} onClick={()=>onFocus(key)}>{title}</button>)}
   </nav>
   <div className="curated-controls"><div><strong>{active==='log'?'Daily entries':period?`Last ${range} days · daily averages`:`${title} at a glance`}</strong><span>{active==='log'?prettyDay(day,true):period?(day===today&&recent.length?periodLabel+' · completed days':periodLabel):prettyDay(day)}</span></div><div hidden={active==='log'} className="insight-period" role="group" aria-label="Chart period">{[{value:1,label:'Day'},{value:7,label:'7 days'},{value:14,label:'14 days'},{value:30,label:'30 days'}].map(option=><button key={option.value} type="button" className={range===option.value?'selected':''} aria-pressed={range===option.value} onClick={()=>onRangeChange(option.value)}>{option.label}</button>)}</div></div>
   {failed&&<p className="form-error" role="alert">Recent charts could not refresh. <button className="text-link" onClick={retry}>Retry</button></p>}
   {shows('feed')&&trackingEnabled(plan,'feed')&&<section className="curated-card feeding-priority" aria-label="Feeding">
-   <header><span className="care-action-icon sage"><Milk size={27}/></span><div><h2>Feeding</h2><p>{period?periodLabel:`${title} · week ${dailyTarget.week} since birth`}</p></div><button className="curated-goal-edit" aria-label="Feeding goals" onClick={onSettings}><Settings2 size={16}/>Goals</button></header>
+   <header><span className="care-action-icon sage"><Milk size={27}/></span><div><h2>Feeding</h2><p>{period?periodLabel:`${title} · week ${dailyTarget.week} since birth`}</p></div></header>
    <div className="curated-volume"><div><strong>{milkValue===null?'—':num(milkValue)}</strong><span>{period?'mL / day average':'mL consumed'}</span></div><div><span>{period?'Average daily goal':'Daily goal'}</span><strong>{period&&periodMilk.goalDays===0?'—':bandLabel(target)}<small> mL</small></strong></div></div>
    {range===1?<VolumeDayChart items={items} day={day} kind="feed" target={target} now={now}/>:chart([{id:'milk',label:'Consumed mL',color:'var(--chart-intake)'}],date=>feedingRange(plan,date,weights))}
    {!period||periodMilk.recorded>0&&periodMilk.goalDays===periodMilk.recorded?<RangeStatus amount={milkValue} target={target} period={period}/>:null}
@@ -235,11 +235,10 @@ export default function CareTracker({focus,onFocus,items,weights,plan,day,now,re
    {!period&&dailyTarget.goalWeight!==null&&<p className="period-coverage">Goal based on latest weigh-in as of this day ({num(dailyTarget.goalWeight)} g).</p>}
 
    <TrendNote history={recent} metric="milk" count={averageDays} unit="mL"/>
-   <button className="curated-link" onClick={onPlan}>View feeding plan · weeks 3–22<ChevronRight size={15}/></button>
   </section>}
   <div className="curated-secondary">
   {shows('pump')&&trackingEnabled(plan,'pump')&&<section className="curated-card" aria-label="Pumping">
-   <header><span className="care-action-icon rose"><Heart size={24}/></span><div><h2>Pumping</h2><p>{period?periodLabel:dailyPumpTarget.followsFeeding?'Goal follows feeding range':'Custom pumping goal'}</p></div><button className="curated-goal-edit" aria-label="Pumping goal" onClick={onSettings}><Settings2 size={16}/>Goal</button></header>
+   <header><span className="care-action-icon rose"><Heart size={24}/></span><div><h2>Pumping</h2><p>{period?periodLabel:dailyPumpTarget.followsFeeding?'Goal follows feeding range':'Custom pumping goal'}</p></div></header>
    <div className="curated-volume"><div><strong>{pumpValue===null?'—':num(pumpValue)}</strong><span>{period?'mL / day average':'mL pumped'}</span></div><div><span>{period?'Average daily goal':'Daily goal'}</span><strong>{period&&periodPump.goalDays===0?'—':bandLabel(pumpTarget)}<small> mL</small></strong></div></div>
    {range===1?<VolumeDayChart items={items} day={day} kind="pump" target={pumpTarget} now={now}/>:chart([{id:'pumping',label:'Pumped mL',color:'var(--rose-text)'}],date=>pumpingRange(plan,date,weights))}
    {!period||periodPump.recorded>0&&periodPump.goalDays===periodPump.recorded?<RangeStatus amount={pumpValue} target={pumpTarget} period={period}/>:null}
@@ -306,7 +305,7 @@ export default function CareTracker({focus,onFocus,items,weights,plan,day,now,re
    {([{key:'medicine',id:'medicine',label:'Medicine',icon:Pill},{key:'note',id:'notes',label:'Care notes',icon:NotebookPen}] as const).filter(item=>shows(item.key)&&trackingEnabled(plan,item.key)&&(period?chartDays.some(row=>row.values[item.id]!==null):entries.some(event=>event.kind===item.key))).map(item=><section className="curated-card" key={item.id}><header><item.icon size={21}/><h2>{item.label}</h2></header><p>{period?`${periodValue(metricSummary(chartDays,item.id).average)} entries/day average`:`${entries.filter(event=>event.kind===item.key).length} entries ${title.toLowerCase()}`}</p></section>)}
   </div>}
   <section className="panel full-log curated-daily-log" aria-label="Daily log">
-   <div className="panel-heading"><div><h2>Daily log <span className="count-badge">{visibleRows.length}</span></h2><p>{prettyDay(day)}</p></div>{combinedLog&&<select aria-label="Filter daily log" value={activeFilter} onChange={event=>setFilter(event.target.value)}><option value="all">All tracked</option>{categories.map(kind=><option key={kind} value={kind}>{({feed:'Feeds',pump:'Pumping',diaper:'Diapers',tummy:'Tummy time',exercise:'Exercises',sleep:'Sleep',weight:'Weight',bottle:'Milk timers',medicine:'Medicine',note:'Notes'})[kind]}</option>)}</select>}</div>
+   <div className="panel-heading"><div><h2>Daily log <span className="count-badge">{visibleRows.length}</span></h2><p>{prettyDay(day)}</p></div>{combinedLog&&<select aria-label="Filter daily log" value={activeFilter} onChange={event=>setFilter(event.target.value)}><option value="all">All tracked</option>{categories.map(kind=><option key={kind} value={kind}>{({wake:'Wake windows',feed:'Feeds',pump:'Pumping',diaper:'Diapers',tummy:'Tummy time',exercise:'Exercises',sleep:'Sleep',weight:'Weight',bottle:'Milk timers',medicine:'Medicine',note:'Notes'})[kind]}</option>)}</select>}</div>
    {visibleRows.length?visibleRows.map(entry=>entry.kind==='exercise'?
     <details className="exercise-log" key={`exercises-${day}`}>
      <summary className="event-row">
@@ -318,7 +317,7 @@ export default function CareTracker({focus,onFocus,items,weights,plan,day,now,re
     </details>:<div key={entry.id}>{renderEntry(entry)}</div>
    ):<div className="empty-state"><NotebookPen size={26}/><p>{combinedLog?'No entries for this day.':'No entries in this category for this day.'}</p></div>}
   </section>
-  {active!=='log'&&recent.length>0&&<p className="curated-method">Exercise history and the daily tummy-time observation table include the selected date. Other daily trends use completed days through {prettyDay(completedEnd,true)}. Averages use logged days.</p>}
+  {active!=='log'&&!trackingEnabled(plan,'feed')&&recent.length>0&&<p className="curated-method">Exercise history and the daily tummy-time observation table include the selected date. Other daily trends use completed days through {prettyDay(completedEnd,true)}. Averages use logged days.</p>}
 
  </div>;
 }

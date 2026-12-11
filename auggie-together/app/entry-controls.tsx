@@ -104,9 +104,9 @@ export function EntryFields({draft,setDraft,activeSleep,allowNursing=true,editin
     {timeControl}
   </>;
   return <>
-    <AmountSlider label="Session time" unit="sec" min={tummy?1:0} max={600} increment={15} value={draft.duration} presets={[30,60,90,180]} format={shortDuration} onChange={duration=>setDraft({...draft,duration})}/>
+    {tummy&&draft.version?<p className="form-hint">Session time · {shortDuration(Number(draft.duration))}. Adjust the times in Windows.</p>:<AmountSlider label="Session time" unit="sec" min={tummy?1:0} max={600} increment={15} value={draft.duration} presets={[30,60,90,180]} format={shortDuration} onChange={duration=>setDraft({...draft,duration})}/>}
     {tummy?<><PositionChoices value={draft.subtype} onChange={subtype=>setDraft({...draft,subtype})}/><label>Head lifts <small>optional</small><input type="number" inputMode="numeric" min={0} max={1000} step={1} value={draft.amount} onChange={event=>setDraft({...draft,amount:event.target.value})}/></label><fieldset className="movement-positions"><legend>How did it go? <small>optional</small></legend><ComfortChoices value={draft.tummyComfort??null} onChange={tummyComfort=>setDraft({...draft,tummyComfort:draft.tummyComfort===tummyComfort?null:tummyComfort})}/></fieldset></>:<ExerciseChecklist value={draft.subtype} onChange={subtype=>setDraft({...draft,subtype})}/>}
-    {timeControl}
+    {(!tummy||!draft.version)&&timeControl}
   </>;
  }
  const amounts=recentFeeds.slice(0,5).map(e=>e.amount).filter((n):n is number=>n!==null&&n>0).sort((x,y)=>x-y);
