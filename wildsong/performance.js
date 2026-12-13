@@ -134,6 +134,11 @@ async function fx(own,m){
  if(!m.p){playStride(src,actor.id,d,'sing',480);tone(784,.4);fieldEffect(src,src,m.fx==='heal'?1:9,false,true);await wait(250);return}
  const heavy=own?B.powered:heavyTurn();
  const blocked=!own&&B.guarding;
+ const cinematic=!!m.finale||(!own&&legendFight()&&heavy);
+ if(cinematic&&!motionLow&&!quick&&typeof requestAnimationFrame==='function'){
+  await playFinale(own,m,blocked);
+  return
+ }
  playStride(src,actor.id,d,strideFor(actor.id),540,heavy?1.12:m.fx==='mercy'?.6:1);
  const base=[185,390,145,291,494,659,110,587,155,523][m.t];
  tone(base,.24,.05);tone(base*1.5,.21,.04,'sine',.07);
@@ -161,7 +166,8 @@ function moveChoices(){
 function actionReadout(){
  const k=plannedMove;
  const toggle='<button class="planToggle" aria-pressed="'+planning+'" onclick="togglePlan()" '+(busy?'disabled':'')+'>'+(planning?'Cancel':'Preview')+'</button>';
- const meter='<button aria-label="Harmony tactics, '+B.h+' of 4" class="harmony" onclick="harmonyAction()">'+ico('note')+'<span>'+(B.h>=4?(S.hold?'Holding':'Release'):'Harmony')+'</span> '+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
+ const special=B.h>=4&&!B.finaleId;
+ const meter='<button aria-label="Harmony tactics, '+B.h+' of 4'+(special?', preview Finale':'')+'" class="harmony'+(special?' fullChord':'')+'" onclick="harmonyAction()">'+ico('note')+'<span>'+(special?'Finale':B.h>=4?(S.hold?'Holding':'Release'):'Harmony')+'</span> '+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
  const plan=k?moveExplanation(k):'Pick a move to see its effect. Your turn waits.';
  const apply=k?'<button class="commitMove" aria-label="Use '+moves[k].name+'" onclick="commitMove()">Use '+ico('arrow')+'</button>':meter;
  return '<div role="status" id="log">'+(planning?plan:B.log)+'</div>'+toggle+apply

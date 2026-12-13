@@ -100,7 +100,7 @@ function tacticsMenu(){
  const ability=legendFight()?'<p>'+legendById(opponent().id).power+' A chime works at half HP or below. Four notes guarantee a catch.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+'</p>':'';
 
  modal('Battle plan',`<div class="stack">
- ${windPlan()}${scout()}${switchPlan()}${burstPanel()}
+ ${windPlan()}${finaleLink()}${scout()}${switchPlan()}${burstPanel()}
  ${B.barrier?'<p>Break the shield by guarding a heavy hit or landing a Harmony attack.</p>':''}
  ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}<p>Guard blocks 80% of a hit. Guard a heavy attack to break shields, stagger each foe once and earn two notes. Guard needs one turn to recover.</p>
  <p><b>${B.h}/4 Harmony</b> • Vary your moves to build notes. Choose whether to spend four on your next attack. A chime always uses a full meter.</p>

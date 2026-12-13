@@ -60,7 +60,7 @@ function meetRival(i){
  const first=!(rec.stars&1<<S.i);
  modal(r.name,'<div class="stack"><div class="rivalMeet" style="--view:url('+routeArt(S.i)+')">'+rivalImage(i)+'<div><small>'+r.role+'</small><b>'+r.style+'</b></div></div>'+
  '<p>“'+(rec.last==='win'?r.lost:rec.last==='loss'?r.won:r.opener)+'”</p>'+
- invitePanel(i)+'<small>'+report+'</small><div class="rivalTeam">'+ids.map(id=>img(id,'',names[id])).join('')+'</div>'+
+ rivalRecall(i,rec)+invitePanel(i)+'<small>'+report+'</small><div class="rivalTeam">'+ids.map(id=>img(id,'',names[id])).join('')+'</div>'+
  '<b>'+ids.map(id=>names[id]).join(' · ')+'</b><p>'+r.plan+'</p><small>'+rec.wins+' wins · '+rec.losses+' losses'+(rec.last&&areas[rec.island]?' · Last met on '+areas[rec.island].n:'')+'</small>'+
  '<small>'+(first?'First win here earns a prism chime.':'You have won here.')+' Each side gets a full rest before the match.</small>'+
  btn(onMainland()?'Challenge '+r.name+' · Lv. '+level:'Return to the coast to battle','startRival('+i+')','primary',!onMainland())+
@@ -120,10 +120,13 @@ function settleRival(result){
  const rec=rivalRecord(i),won=result==='win',spar=!B.event&&B.kind===rivals[i].kind;
  rec[won?'wins':'losses']++;rec.last=result;rec.lead=B.openingId||ally().id;rec.island=S.i;
  if(spar)rec.level=Math.max(rec.level,B.foes.at(-1).lv);
+ if(spar){
+  if(B.moment)rec.memory={...B.moment};else delete rec.memory
+ }
  const prize=won&&spar&&!(rec.stars&1<<S.i);
  if(prize){rec.stars|=1<<S.i;S.items.prism++}
  S.rivalLog??={};S.rivalLog[i]=rec;
- return (won&&spar?checkInvitation(i):'')+'<p>'+rivals[i].name+' · '+rec.wins+' wins · '+rec.losses+' losses'+(prize?' · +1 prism chime':'')+'</p>'
+ return (spar?'<p class="farewell">'+rivals[i].name+' · “'+partingWords[i][won?0:1]+'”</p>':'')+(won&&spar?checkInvitation(i):'')+'<p>'+rivals[i].name+' · '+rec.wins+' wins · '+rec.losses+' losses'+(prize?' · +1 prism chime':'')+'</p>'
 }
 // Each island brings an invitation and a different optional condition.
 // A lost match never blocks the next island or spends the invitation.

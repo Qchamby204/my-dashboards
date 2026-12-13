@@ -31,16 +31,25 @@ function battleScene(){
   air.innerHTML=Array.from({length:count},(_,k)=>'<i style="--x:'+((k*37+11)%102)+'%;--y:'+((k*47+6)%98)+'%;--d:-'+(k*1.31%7)+'s;--s:'+(1+k%4*.21)+'"></i>').join('')
  }
  field.classList.toggle('stageStill',!!motionLow);
+ if(legendFight()){
+  const m=opponent(),warning=!B.them.stun&&heavyTurn();
+  field.dataset.legend=warning?'strike':m.hp<=maxhp(m)/2?'ebb':'rise';
+  field.style.setProperty('--tideInk',accents[affinity[m.id]])
+ }else delete field.dataset.legend;
  field.classList.toggle('lastStand',B.foes.length>1&&B.index===B.foes.length-1);
  for(const [id,m] of [['friend',ally()],['enemy',opponent()]]){
   const el=$(id),low=m.hp/maxhp(m)<.28;
   el.dataset.mood=low?'tired':m.heart?['watch','spring','rest','look','spring','lift'][m.heart.trait]:['look','spring','lift','watch'][m.id%4];
   const mark=B.scuffs?.[id],base=$('scar'+id);
-  if(mark)base.innerHTML=groundMark(mark.t,mark.count);
-  else base.innerHTML=''
+  const stamp=mark?[mark.t,mark.count,!!mark.hard].join('-'):'';
+  if(base.dataset.stamp!==stamp){
+   base.innerHTML=mark?groundMark(mark.t,mark.count,mark.hard):'';
+   base.dataset.stamp=stamp
+  }
  }
 }
-function groundMark(t,n){
+function groundMark(t,n,hard=false){
+ if(hard)return brokenGround(t,n);
  const ink=accents[t],crack=[2,5,6,8].includes(t);
  const pattern=crack?'<path d="M6 30 32 23 29 18 55 20 64 8 82 14 110 4M55 20 70 23 64 29 94 36M32 23 18 10 5 12" stroke="#241936" stroke-width="6"/><path d="M7 30 32 23 29 18 55 20 64 8 82 14 110 4M55 20 70 23 64 29 94 36" stroke="'+ink+'" stroke-width="1.7"/>':
   '<ellipse cx="58" cy="22" rx="47" ry="14" stroke="'+ink+'" stroke-width="2"/><ellipse cx="60" cy="23" rx="32" ry="8" stroke="#fff9"/>';
@@ -49,7 +58,10 @@ function groundMark(t,n){
 function strikeMark(own,m){
  const target=own?'enemy':'friend';
  B.scuffs??={};
- B.scuffs[target]={t:m.t,count:Math.min(4,1+(B.scuffs[target]?.count||0))}
+ const prior=B.scuffs[target],count=Math.min(4,1+(prior?.count||0));
+ const hard=!!(m.finale||own&&B.powered||!own&&heavyTurn()||prior?.hard||count>=3);
+ B.scuffs[target]={t:m.t,count,hard};
+ if(hard&&!motionLow&&!quick)scatterStones(target,m.t,count)
 }
 // Pan only the stage. HP, commands and the turn forecast never move.
 function followMove(own,heavy){

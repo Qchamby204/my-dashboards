@@ -41,7 +41,7 @@ function updateBattle(){
  $('match').innerHTML+='<button class="forecast" title="See battle plan" aria-label="Battle plan and damage estimates" onclick="tacticsMenu()">'+practiceHint()+'</button>'+
  (windTell()?'<button class="windTell" onclick="tacticsMenu()">'+windTell()+'</button>':'')+
  (livePass()?'<button class="windTell passReady" onclick="teamUI()">'+passNames[livePass()]+' · Switch now</button>':'');
- $('allyBox').innerHTML=healthBox(a,B.us,true)+burstBadge();$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?'<button class="statusPill" onclick="tacticsMenu()">'+(e.hp>maxhp(e)/2?'Weaken to ½ HP':B.descent?'Phase II • Catch':'Ready to catch')+'</button>':B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+fieldLabel()+'</button>':'');
+ $('allyBox').innerHTML=healthBox(a,B.us,true)+burstBadge();$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+fieldLabel()+'</button>':'');
  if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML='<div class="groundMark" id="scarfriend"></div>'+figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
  if($('enemy').dataset.id!==B.index+'-'+e.id){$('enemy').innerHTML='<div class="groundMark" id="scarenemy"></div>'+figure(e,false);$('enemy').dataset.id=B.index+'-'+e.id}
  battleScene();
@@ -59,7 +59,7 @@ function updateBattle(){
  <div class="grid actGrid">${[['team',swapFree()?'Swap free':windBeat()==='gust'||livePass()?'Switch':'Party','teamUI()'],['bag',B.kind==='echo'?'Rules':'Bag','bagUI()'],...(legendFight()?[['chime','Catch','captureUI()'],['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"]]:wild()?[['chime','Catch','captureUI()'],['run','Run',"turn('run')"]]:[['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"],['note','Tactics','tacticsMenu()']])].map(([n,l,act],j)=>btn(battleAction(n)+(n==='chime'?catchLabel():l),act,n===cue?'cued':j===0&&(swapFree()||windBeat()==='gust'||livePass())?'sea':legendFight()?((j===3&&heavyTurn())||(j===2&&e.hp<=maxhp(e)/2&&!heavyTurn())?'primary':''):j===2&&(wild()||heavyTurn())?'primary':'',busy||(legendFight()?j===3:j===2&&!wild())&&B.turn<B.restUntil)).join('')}</div>`;
 }
 function battleHelp(){
- if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. Tap Preview to compare moves, then Use to commit. The striped HP is the estimated loss before critical hits. The pale edge shows how much it can vary. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> in the top left. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. In ordinary wild encounters at half HP or less, choose Wild duet to answer a call without a chime. New moves wait for your approval. Relearn any move in Party.</p><p>Switching or using an item gives your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
+ if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. Tap Preview to compare moves, then Use to commit. The striped HP is the estimated loss before critical hits. The pale edge shows how much it can vary. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> in the top left. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Finale</b> • Tap the full Harmony meter to see your lead’s special attack. It acts before the foe attacks and costs all four notes. Each team gets one per fight. Wild foes survive it with at least 1 HP.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. In ordinary wild encounters at half HP or less, choose Wild duet to answer a call without a chime. New moves wait for your approval. Relearn any move in Party.</p><p>Switching or using an item gives your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
 }
 function chance(k){
  const base=catchBase(k);return base&&pinOn(ally(),0)?Math.min(100,base+12):base
@@ -114,13 +114,14 @@ function animate(el,frames,ms){return el.animate(frames,{duration:quick?ms*.34:m
 function popup(text,own,color){
  let el=document.createElement('div');el.className='numPop'+(own?' ours':'');el.textContent=text;el.style.color=color||'#fffbc5';$('vfx').append(el);animate(el,[{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 -5px',offset:.15},{opacity:1,translate:'0 -22px',offset:.7},{opacity:0,translate:'0 -42px'}],820).onfinish=()=>el.remove()
 }
-async function attack(own,k){
- const a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us,m=moves[k];
+async function attack(own,k,closing=false){
+ const a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us,m=closing?finaleMove(a.id):moves[k];
  if(!a.hp||!b.hp)return;
  if(!own&&B.them.reversed===B.turn){tell('The gust lifts '+name(b)+' clear. Speed rose!');await wait(530);return}
  if(s.stun){s.stun=false;tell(name(a)+' is dazed and misses a turn.');await wait(750);return}
- if(k!=='last')a.used[k]=(a.used[k]||0)+1;
- const beforeNotes=B.h;let powered=own&&releaseReady()&&m.p;B.powered=!!powered;
+ if(closing)B.finaleId=a.id;
+ if(!closing&&k!=='last')a.used[k]=(a.used[k]||0)+1;
+ const beforeNotes=B.h;let powered=own&&(closing||releaseReady())&&m.p;B.powered=!!powered;
  if(own){B.h=powered?0:Math.min(4,B.h+1+(B.last&&B.last!==k?1:0));B.last=k}
  if(own&&pinOn(a,4)&&once('coil'))B.h=Math.min(4,B.h+1);
  let text=name(a)+(!own&&heavyTurn()?' unleashed ':' used ')+m.name+'!';tell(text);
@@ -128,8 +129,8 @@ async function attack(own,k){
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
- if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn()))strikeMark(own,m);
- if(powered){text='Harmony! '+text;B.sang=true}
+ if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))strikeMark(own,m);
+ if(powered){text=closing?m.name+'!':'Harmony! '+text;B.sang=true}
  if(crit)effect=' Critical hit!';else if(strong(m.t,affinity[b.id])>1)effect=' Strong hit!';
  popup('−'+dmg,!own,crit||powered?'#ffdd54':'#fffbe4');
  if(own&&m.fx==='duet')B.h=Math.min(4,B.h+1);
@@ -146,7 +147,7 @@ async function attack(own,k){
  if(m.fx==='stun'&&Math.random()<.23){t.stun=true;effect=' Dazed!'}
  if(m.fx==='guard')s.def=Math.min(2,s.def+1);
  if(m.fx==='hex')t.def=Math.max(-2,t.def-1);
- const consequence=setTechnique(own,m,s,t,beforeNotes);
+ const consequence=closing?resolveFinale(a):setTechnique(own,m,s,t,beforeNotes);
  if(consequence)effect=consequence;
  if(m.key.startsWith('lesson_')||m.fx in passNames)relayLight(m.fx in passNames||['brace','stoke','peal'].includes(m.fx)?own:!own,accents[m.t])
  }
@@ -157,6 +158,7 @@ async function attack(own,k){
  }else if(m.fx==='focus'){s.atk=Math.min(2,s.atk+1);effect=' Attack rose!'}
  if(!own&&B.descent&&heavyTurn()&&!B.guarding&&m.p&&b.hp)effect=crownStrike();
  s.prior=k;
+ if(B.rival!=null)rememberMatch(own,m);
  if(B.shattered){text='Break! '+name(opponent())+' is exposed.';effect='';B.shattered=false}
  tell(text+effect);await wait(635)
 }
@@ -173,6 +175,7 @@ function swapTo(i){
 }
 async function turn(action,value,i){
  if(busy||mode!=='battle')return;
+ if(action==='finale'&&(!canFinishSong()||value!==ally().id||i!==B.turn))return;
  const reply=action==='duet'?submitDuet():null;
  if(action==='duet'&&!reply)return;
  if(action==='move'&&useLeft(ally(),value)<1)return;
@@ -203,7 +206,14 @@ async function turn(action,value,i){
  const forced=free||ally().hp<=0;swapTo(value);if(forced){busy=false;save();updateBattle();return}await wait(550)
  }else if(action==='item'){B.itemsUsed=(B.itemsUsed||0)+1;applyItem(value,i);tell('Used '+things[value][0]+' on '+name(party()[i])+'.');await wait(580)}
  const switched=kitSwitch();
- if(switched){await wait(540);if(action==='move')await attack(true,value)}
+ if(action==='finale'){
+  // Kit's announced switch resolves before a priority attack. The Finale
+  // has its own team charge and never spends the learnt move's uses.
+  if(switched)await wait(540);
+  await attack(true,'s'+value,true);
+  if(!switched)await attack(false,their)
+ }
+ else if(switched){await wait(540);if(action==='move')await attack(true,value)}
  else if(action==='move'){
  const speed=speedOf;
  let me=speed(ally(),B.us,value)>=speed(opponent(),B.them,their);
@@ -215,10 +225,14 @@ async function turn(action,value,i){
  }
  if(B.descent)opponent().hp=Math.min(opponent().hp,Math.floor(maxhp(opponent())/2));
  if(!party().some(m=>m.hp)){finish('loss');return}
+ if(legendFight()&&opponent().hp>0&&opponent().hp<=maxhp(opponent())/2&&!B.lowCall){
+  B.lowCall=true;
+  if(opponent().id<276)legendBreak()
+ }
  if(legendFight()&&opponent().id>=276&&!B.descent&&opponent().hp<=maxhp(opponent())/2){
-  B.descent=true;opponent().hp=Math.max(1,opponent().hp);
+  B.descent=true;legendBreak();opponent().hp=Math.max(1,opponent().hp);
   const z=legendById(opponent().id);
-  tell('Phase II • Guard! A heavy hit '+z.threat+'.');flash();song([294,440,587,880,1175]);await wait(1400)
+  tell('Phase II • Guard! A heavy hit '+z.threat+'.');if(!motionLow&&!quick)flash();song([294,440,587,880,1175]);await wait(1400)
  }
  if(!opponent().hp){
  if(ally().instinct===5)perkHeal(ally(),maxhp(ally())*.12,'Forager');

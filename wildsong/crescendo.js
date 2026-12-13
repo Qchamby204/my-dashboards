@@ -48,23 +48,24 @@ let evolutionNext=null,finishRise=null;
 function skipRise(){if(finishRise)finishRise();else evolutionNext?.()}
 function showEvolution(e,done){
  const t=affinity[e.id],final=!ev[e.id],power=bursts[t],low=motionLow;
- const line=bloomIndex[e.id],count=line?'Stage '+(e.id-line.first+1)+' of '+line.count:'';
+ const family=ancestry(e.id),count='Stage '+(family.indexOf(e.id)+1)+' of '+family.length;
  const old=nickText(e.nick)||names[e.from],origin=e.origin==='Earlier voyage'?'Together since an earlier voyage':e.origin?'First met in '+safeText(String(e.origin).slice(0,42)):'';
  const sparks=Array.from({length:52},(_,j)=>'<i style="--a:'+j*137.51+'deg;--l:'+(30+j%9*4)+'%;--delay:'+(j%13*.041)+'s;--size:'+(2+j%5)+'px"><b></b></i>').join('');
  const marks=Array.from({length:8},(_,j)=>'<i style="--a:'+j*45+'deg">'+(j%2?'✦':ico(jewelIcons[t]))+'</i>').join('');
  const cb=evolutionNext=()=>{if(cb!==evolutionNext)return;evolutionNext=finishRise=null;chapterSound=false;closeUI();done()};
  chapterSound=true;focusOverlay(true);keys.clear();esc=skipRise;
- over.innerHTML='<section class="fill riseStage'+(low?' still':'')+'" role="dialog" aria-label="Evolution" style="--glow:'+accents[t]+';--gem:'+cols[t]+';--habitat:url('+guideBackdrop(e.id)+')">'+
+ over.innerHTML='<section class="fill riseStage'+(low||quick?' still':'')+'" role="dialog" aria-label="Evolution" style="--glow:'+accents[t]+';--gem:'+cols[t]+';--habitat:url('+guideBackdrop(e.id)+')">'+
  '<div class="riseTop"><small>'+(count|| (e.replay?'Evolution memory':final?'Final evolution':'Evolution'))+'</small><h2>'+old+'</h2><span>'+origin+'</span></div>'+
  '<div class="riseTheatre"><div class="riseDial"><div class="rose"></div><div class="astrolabe">'+marks+'</div></div><div class="skyBeam"></div><div class="corona">'+sparks+'</div>'+
- (line&&final?'<div class="ccEchoes">'+ancestry(e.id).slice(0,-1).map((id,j)=>img(id,'ccEcho e'+j)).join('')+'</div>':'')+img(e.from,'riseBefore')+img(e.id,'riseAfter')+'<canvas class="riseCurrent" aria-hidden="true"></canvas><div class="waveRing"></div></div>'+
+ familyOverture(family,e.id,final)+img(e.from,'riseBefore')+img(e.id,'riseAfter')+'<canvas class="riseCurrent" aria-hidden="true"></canvas><div class="waveRing"></div></div>'+
  '<div class="riseFoot"><small>'+ico(jewelIcons[t])+' '+types[t]+' • '+names[e.from]+' evolved into</small><h1>'+names[e.id]+'</h1>'+
  '<div class="riseGifts"><div><small>Signature move</small><b>'+moves['s'+e.id].name+'</b></div><div><small>Battle Burst</small><b>'+power[0]+'</b></div></div>'+
- '<p>'+safeText(e.memory||power[1])+'</p>'+btn(e.replay?'Back':'Continue','evolutionNext?.()','primary')+'</div>'+
+ familyStrip(family,e.id)+'<p>'+safeText(e.memory||power[1])+'</p>'+btn(e.replay?'Back':'Continue','evolutionNext?.()','primary')+'</div>'+
  '<button class="btn small skipRise" onclick="skipRise()">Skip</button></section>';
  const stage=over.querySelector('.riseStage');
  finishRise=()=>{if(cb!==evolutionNext||!finishRise)return;finishRise=null;stage.classList.toggle('risen',true);cry(e.id)};
- if(low){finishRise();return}
+ if(low||quick){finishRise();return}
+ evolutionChords(stage,e);
  riseCurrent(stage,t);
  song([220,330,440,494,587,659,784,880]);
  for(const [ms,notes] of [[930,[294,440,587,659,784,880,988,1175]],[2080,[392,494,587,784,988,1175,1568]]]){

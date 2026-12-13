@@ -45,6 +45,7 @@ function holdButton(){
 function harmonyAction(){
  if(busy)return;
  if(B.h<4)return tacticsMenu();
+ if(!B.finaleId&&ally().hp)return finaleMenu();
  toggleNotes(false)
 }
 function toggleNotes(menu){
