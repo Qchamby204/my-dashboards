@@ -74,6 +74,8 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
   assert.equal(contents('first/'+sprite+'.webp').slice(0,4),'RIFF','first '+sprite)
  }
  await play('concert');
+ await play('balance');
+ await play('attrition');
  await play('almanac');
  await play('performance');
  await play('wild-duet');

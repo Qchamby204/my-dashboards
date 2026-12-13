@@ -7,8 +7,12 @@ function previewDamage(own,k){
  const powered=own&&releaseReady();
  return [.9,1.06].map(roll=>tacticalDamage(own,damage(a,b,m,s,t, powered,false,roll),powered,m,true))
 }
-function damageLabel(own,k){
- let [lo,hi]=previewDamage(own,k);
+function koRisk(range){
+ if(!B||busy||!ally().hp||!opponent().hp||B.switchTo!=null||B.them.stun||B.them.reversed===B.turn||!moves[B.intent]?.p)return false;
+ return (range||previewDamage(false,B.intent))[1]>=ally().hp
+}
+function damageLabel(own,k,range=previewDamage(own,k)){
+ let [lo,hi]=range;
  return lo===hi?lo+' HP':lo+'–'+hi+' HP'
 }
 function previewMoves(){
@@ -21,7 +25,8 @@ function previewMoves(){
 function scout(){
  if(B.switchTo!=null)return '<div class="readout">Kit will switch to '+name(B.foes[B.switchTo])+'. Choose a move against '+types[affinity[B.foes[B.switchTo].id]]+'.</div>';
  const incoming=moves[B.intent],forecast=B.them.reversed===B.turn?'Gust turned • Safe':B.them.stun?'Dazed • misses this turn':incoming.p?(heavyTurn()?'Heavy hit • ':'')+damageLabel(false,incoming.key):fxInfo[incoming.fx];
- return '<div class="readout"><div class="flex">'+img(opponent().id)+'<div><b>'+name(opponent())+' • '+incoming.name+'</b><small>'+forecast+'</small></div></div><div class="previewMoves">'+previewMoves()+'</div><small>Estimated HP loss before critical hits, based on current stats. Changing moves builds Harmony faster.</small></div>'
+ const warning=koRisk()?'<b>KO risk · '+(swapFree()?'You can switch without taking a hit.':'This attack could knock out '+name(ally())+'.')+'</b>':'';
+ return '<div class="readout">'+warning+'<div class="flex">'+img(opponent().id)+'<div><b>'+name(opponent())+' • '+incoming.name+'</b><small>'+forecast+'</small></div></div><div class="previewMoves">'+previewMoves()+'</div><small>Estimated HP loss before critical hits, based on current stats. Changing moves builds Harmony faster.</small></div>'
 }
 function showRival(kind){
  if(motionLow||quick||['wild','legend'].includes(kind)||!B)return;
@@ -225,6 +230,7 @@ function catchLabel(){
 function battleCue(){
  if(busy||!ally().hp||B.switchTo!=null||B.them.stun||B.them.reversed===B.turn)return '';
  if(wild()&&!legendFight()&&!S.flags.taught&&!B.rare&&opponent().hp<maxhp(opponent()))return 'chime';
+ if(swapFree()&&koRisk())return 'team';
  if(wild()&&!legendFight()||!moves[B.intent]?.p||B.turn<B.restUntil)return '';
  return heavyTurn()?'crest':''
 }

@@ -69,7 +69,7 @@ for(const id of [49,51,52,53,54,123,132,141,...crowns.map(m=>m.id)]){
  assert.equal($('field').dataset.legend,'ebb');B.h=4;assert.equal(chance('chime'),100)
 }
 concertBattle('raceMeet',[10,11],10);B.h=4;ally().hp=1;B.us.slow=true;B.intent='s10';opponent().hp=1;
-await turn('finale',9,1);assert.equal(ally().hp,1);assert.equal(B.index,1);
+await turn('finale',9,1);assert.equal(ally().hp,1+Math.ceil(maxhp(ally())*.15));assert.equal(B.index,1);
 assert.equal(B.finaleId,9);assert(!B.burstUsed);
 B=S.battle=null;showMap();
 assert(!familyStrip(ancestry(2),2).includes(wildlingSrc(3)));

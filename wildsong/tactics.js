@@ -60,10 +60,13 @@ function predict(){
 }
 function practiceHint(){
  if(B.switchTo!=null)return '<span class="intent">Switch · '+name(B.foes[B.switchTo])+'</span>';
- const a=ally(),m=moves[B.intent],heavy=heavyTurn()&&m?.p>0;
+ const m=moves[B.intent];
  if(B.them.reversed===B.turn)return '<span class="intent">Clear skies</span>';
- const guard=heavy?'Heavy • ':'';
- return m?'<span class="intent '+(heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · '+damageLabel(false,m.key):''))+'</span>':''
+ if(!m)return '';
+ if(B.them.stun)return '<span class="intent">Dazed</span>';
+ const heavy=m.p&&heavyTurn(),range=m.p?previewDamage(false,m.key):null;
+ const risk=koRisk(range);
+ return '<span class="intent '+(heavy||risk?'danger':'')+'">'+(risk?'KO risk · ':'')+(heavy?'Heavy • ':'')+m.name+(range?' · '+damageLabel(false,m.key,range):'')+'</span>'
 }
 function startTactics(){
  B=S.battle;
@@ -131,6 +134,51 @@ function extraCommand(action,idx){
  }
  return false
 }
+// Adventure balance belongs to the encounter, never to a saved wildling.
+// Shared stats, catches, enemy move selection and special competition rules stay intact.
+const adventurePace={
+ wild:{incoming:.75,outgoing:1,peak:1/3},
+ route:{incoming:.70,outgoing:1.15,peak:1/3},
+ boss:{incoming:.82,outgoing:1.05,peak:.45}
+};
+function battlePace(){
+ if(!B||S.veteran||B.veteran||B.squad||B.kind==='echo'||B.event)return null;
+ if(B.kind==='wild')return [49,50].includes(opponent().id)?adventurePace.boss:adventurePace.wild;
+ return ['guard','road','warden','rail','trial','extra'].includes(B.kind)?adventurePace.route:adventurePace.boss
+}
+function adventureDamage(own,dmg,m){
+ const pace=battlePace();
+ if(!pace)return dmg;
+ // Keep capture ranges, Gentle tap and legendary phase thresholds predictable.
+ if(own)return wild()||m.fx==='mercy'?dmg:dmg*pace.outgoing;
+ const hit=dmg*pace.incoming,peak=maxhp(ally())*pace.peak;
+ // Stacked bonuses still matter. Only the portion above the threshold is halved.
+ return hit<=peak?hit:peak+(hit-peak)*.5
+}
+function recoveryRate(between=false){
+ const pace=battlePace();
+ if(!pace)return 0;
+ const base=S.standard?.20:.30;
+ return between&&pace===adventurePace.boss?base/2:base
+}
+function restAfterFoe(){
+ const rate=recoveryRate(true);
+ if(rate)perkHeal(ally(),maxhp(ally())*rate,'Breather')
+}
+function trailRecovery(result){
+ if(result!=='win'&&result!=='caught')return '';
+ const rate=recoveryRate();
+ if(!rate)return '';
+ let total=0,count=0,last;
+ party().forEach((m,i)=>{
+  if(!m.hp||(!B.participants?.includes(i)&&m!==ally()))return;
+  const full=maxhp(m),gain=Math.min(full-m.hp,Math.ceil(full*rate));
+  if(gain<=0)return;
+  m.hp+=gain;total+=gain;count++;last=m
+ });
+ if(!count)return '';
+ return '<div class="bondUp">'+(count===1?name(last):count+' partners')+' recovered '+total+' HP'+(count>1?' in total':'')+'.</div>'
+}
 function tacticalDamage(own,dmg,powered,m,preview=false){
  let target=own?opponent():ally();
  dmg=arenaHit(own,dmg,powered,m,preview);
@@ -153,7 +201,6 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  }
  }
  if(isAscended(ally()))dmg*=own?1.35:.8;
- if(B.standard&&!own)dmg*=1.1;
  if(inSquall())dmg*=1.35;
  if(B.boiler)dmg=steamHit(own,dmg,m,preview);
  if(B.current&&m.t===waveType())dmg*=1.3;
@@ -161,6 +208,8 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  if(B.shower&&m.t===3)dmg*=1.12;
  if(!own&&B.them.reversed===B.turn)return 0;
  dmg=techniqueDamage(own,dmg,m,preview);
+ dmg=adventureDamage(own,dmg,m);
+ if(B.standard&&!own)dmg*=1.1;
  dmg=partnersHit(own,dmg,m,preview);
  const threshold=own&&legendFight()&&target.id>=276&&!B.descent?1:0;
  return Math.min(target.hp-Math.max(threshold,m.fx==='mercy'?1:0),Math.max(1,Math.round(dmg)))
