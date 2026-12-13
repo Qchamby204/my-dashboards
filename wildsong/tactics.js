@@ -6,6 +6,7 @@ const gauntlet=()=>['road','gym','choir','warden','deep','trial','rail','echo','
 // Keep the first tell predictable, then give each leader a distinct rhythm.
 const rhythms=[[3],[3,4],[3,2,4],[4,2],[2,3,2,4],[4,3,2],[3,2,2,4],[2,4,3,2]];
 function heavyTurn(){
+ if(B.them.arrival!=null)return windBeat()==='gust';
  if(legendFight())return B.turn%legendById(opponent().id).beat===0;
  if(wild())return false;
  if(!gauntlet())return B.turn%3===0;
@@ -27,8 +28,9 @@ const fieldId=()=>B?.kind==='echo'?B.field:B?.kind==='choir'?[2,1,6,7][S.choir]?
 const fieldLabel=()=>fields[fieldId()]+' • '+types[areas[fieldId()].t]+' +25%';
 function nextFoe(){
  B.them=side();B.them.fresh=true;portNext();
+ if(B.kind==='gym'&&S.i===0&&opponent().id>=146&&opponent().id<=149)B.them.arrival=B.turn+(B.index?1:0);
  if(gauntlet()&&fieldId()===7)B.them.atk=1;
- if(B.kind==='choir'&&S.choir===3)B.them.def=1
+ if(B.kind==='choir'&&S.choir===3&&(B.veteran||opponent().ace))B.them.def=1
 }
 function arenaHit(own,dmg,powered,m,preview=false){
  if(!gauntlet())return dmg;
@@ -58,6 +60,7 @@ function predict(){
 }
 function practiceHint(){
  const a=ally(),m=moves[B.intent],heavy=heavyTurn()&&m?.p>0;
+ if(B.them.reversed===B.turn)return '<span class="intent">Clear skies</span>';
  const guard=heavy?'Heavy • ':'';
  return m?'<span class="intent '+(heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · '+damageLabel(false,m.key):''))+'</span>':''
 }
@@ -85,6 +88,9 @@ function startTactics(){
   if(S.i===7){last.nick='Wick';last.glow=true}
  }
  if(ally().redKnot)B.h=Math.min(4,B.h+1);
+ if(B.kind==='choir'&&S.choir===3&&!B.veteran&&S.flags.miraRehearsals>=2){
+  B.h=4;B.log='Your first whistle comes back from the pier. Harmony is full!';whistle()
+ }
  if(B.kind==='choir'&&S.choir===3&&S.caught.includes(50))for(let f of B.foes){f.lv=60;f.hp=maxhp(f)}
  portFight();keyFight();coalFight();forestBattle();predict()
 }
@@ -93,7 +99,7 @@ function tacticsMenu(){
  const ability=legendFight()?'<p>'+legendById(opponent().id).power+' A chime works at half HP or below. Four notes guarantee a catch.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+'</p>':'';
 
  modal('Battle plan',`<div class="stack">
- ${burstPanel()}${scout()}
+ ${windPlan()}${scout()}${switchPlan()}${burstPanel()}
  ${B.barrier?'<p>Break the shield by guarding a heavy hit or landing a Harmony attack.</p>':''}
  ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}<p>Guard blocks 80% of a hit. Guard a heavy attack to break shields, stagger each foe once and earn two notes. Guard needs one turn to recover.</p>
  <p><b>${B.h}/4 Harmony</b> • Vary your moves to build notes. Choose whether to spend four on your next attack. A chime always uses a full meter.</p>
@@ -152,6 +158,8 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  if(B.current&&m.t===waveType())dmg*=1.3;
  if(!own&&B.kind==='undertow'&&opponent().id===122&&m.t===5&&waveType()===3)dmg*=1.25;
  if(B.shower&&m.t===3)dmg*=1.12;
+ if(!own&&B.them.reversed===B.turn)return 0;
+ dmg=techniqueDamage(own,dmg,m,preview);
  dmg=partnersHit(own,dmg,m,preview);
  const threshold=own&&legendFight()&&target.id>=276&&!B.descent?1:0;
  return Math.min(target.hp-Math.max(threshold,m.fx==='mercy'?1:0),Math.max(1,Math.round(dmg)))

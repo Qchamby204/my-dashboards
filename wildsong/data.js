@@ -109,7 +109,7 @@ const maxhp=m=>Math.ceil(stats(m.id,m.lv).hp*(1+(m.trained||0))*(m.veteran?1.28:
 const moves={},effects=['','drain','burn','slow','swift','stun','guard','slow','hex','mend'];
 function skill(key,name,t,p,pp,fx=''){moves[key]={key,name,t,p,pp,fx}}
 skill('tap','Quickstep',0,32,30,'swift');skill('rest','Breathe',0,0,4,'heal');skill('power','Crescendo',0,0,5,'focus');skill('last','Last effort',0,30,99);skill('soft','Gentle tap',0,34,30,'mercy');
-const fxInfo={heal:'Recover 45% HP',drain:'Steal ⅓ damage',burn:'May burn',slow:'Slow the rival',swift:'Acts first',stun:'May daze',guard:'Raise defence',hex:'Lower defence',mend:'Recover ⅕ damage',focus:'Boost attack',mercy:'Leaves 1 HP'};
+const fxInfo={heal:'Recover 45% HP',drain:'Steal ⅓ damage',burn:'May burn',slow:'Slow the rival',swift:'Acts first',stun:'May daze',guard:'Raise defence',hex:'Lower defence',mend:'Recover ⅕ damage',focus:'Boost attack',mercy:'Won’t knock out'};
 ['','','','','','','','','',''].forEach((_,i)=>{
  if(!i)return;const a=['','Leaf flick|Briar loop|Wild orchard','Cinder|Flame arc|Sun flare','Dew jet|Riptide|Great wave','Whirl|Slipstream|Skybreaker','Static|Flash spark|Thunderhead','Pebble|Rock roll|Tremor','Snowball|Icy breath|Whiteout','Nightfall|Haunt|Eclipse','Glitter|Moon ray|Star shower'][i].split('|');
  skill('a'+i,a[0],i,42,22);skill('b'+i,a[1],i,51,12,effects[i]);skill('c'+i,a[2],i,77,6,effects[i]);
@@ -152,7 +152,7 @@ const cross=id=>[0,6,4,7,3,2,1,8,5,4][affinity[id]];
 function learn(m){
  const t=affinity[m.id],familyTree=ancestry(m.id),original=familyTree.includes(m.metAs)?m.metAs:m.id;
  const history=ancestry(m.id).filter(n=>n<m.id).map(n=>['s'+n,1]);
- return [['s'+m.id,1],['tap',1],['soft',1],[original%2?'rest':'power',1],['b'+t,7],['a'+cross(m.id),11],['c'+t,18],['b'+cross(m.id),24],[original%2?'power':'rest',28],['v'+t,32],['clean',36],['c'+cross(m.id),40],['dash',44],['chorus',48],['aegis',52],['reprise',56],['o'+t,60],...history]
+ return [['s'+m.id,1],['tap',1],['soft',1],[original%2?'rest':'power',1],['b'+t,7],['a'+cross(m.id),11],['c'+t,18],['b'+cross(m.id),24],[original%2?'power':'rest',28],['v'+t,32],['clean',36],['c'+cross(m.id),40],['dash',44],['chorus',48],['aegis',52],['reprise',56],['o'+t,60],...lessonSet(familyTree[0]),...history]
 }
 Object.assign(fxInfo,{clean:'Clear ailments and heal 25%',ward:'Raise defence two stages',duet:'Gain a bonus note',echo:'Stronger after a switch',concert:'Spend Harmony to heal 30%'});
 skill('clean','Fresh air',0,0,5,'clean');
@@ -183,43 +183,43 @@ seed:['Wake seed',85,'Revive a fallen wildling at half HP.','leaf'],
 lure:['Whistle',40,'Call a wildling now, anywhere on the island.','note'],
 repel:['Quiet bell',30,'Walk 60 steps without a surprise encounter.','bell']};
 const areas=[
-{n:'Bellhaven',route:'Piper’s Meadow',keeper:'Piper',crest:'Breeze',t:4,l:4,w:[10,14,12,18,16],rare:26,team:[10,24],guard:[14,10],extra:[12,18],person:4,
+{n:'Bellhaven',route:'Piper’s Meadow',keeper:'Piper',crest:'Breeze',t:4,l:4,w:[10,14,12,18,16],rare:26,team:[10,146],guard:[14,10],extra:[12,18],person:4,
 pre:'The bells fell silent three mornings ago. My compass still points to the sound. Straight at your new friend! Let’s hear what you can do.',
-say:'The wind brings me every song on this island. Today I heard one little voice. Yours, I think. Can you make the others join in?',
+say:'I learnt to read the wind on Kip’s roof. Watch Foldit. Even the lighthouse keeper trusts those little wings.',
 end:'One clear note! But look at the tide. It’s flowing uphill towards Coral Key. Take my crest and follow it.'},
-{n:'Coral Key',route:'Pearl Strand',keeper:'Neri',crest:'Shell',t:3,l:8,w:[20,18,10,26,7],rare:43,team:[20,43],guard:[18,20],extra:[14,12],person:6,
+{n:'Coral Key',route:'Pearl Strand',keeper:'Neri',crest:'Shell',t:3,l:8,w:[20,18,10,26,7],rare:43,team:[64,158],guard:[18,20],extra:[14,12],person:6,
 pre:'Director Vale ordered us to bottle the sound of the surf. We need every last note for the lighthouse. You’ll have to turn back.',
 say:'I found a jar of waves in a fishing net. When I opened it, the whole sea answered. Show me you can handle a current like that.',
 end:'The music is being carried away in glass. These jars came from the kilns on Cinder Cay. Find the smith who made them.'},
-{n:'Cinder Cay',route:'Glassworks',keeper:'Bram',crest:'Forge',t:2,l:12,w:[22,38,36,34,4],rare:44,team:[38,22,5],guard:[36,34],extra:[20,19],person:4,
+{n:'Cinder Cay',route:'Glassworks',keeper:'Bram',crest:'Forge',t:2,l:12,w:[22,38,36,34,4],rare:44,team:[182,5,174],guard:[36,34],extra:[20,19],person:4,
 pre:'I followed a wagon from the kilns. Every jar has a little storm inside it. Let’s practise before we take on the smith!',
 say:'Vale said the jars would hold back the Great Squall. I put my own daughter’s lullaby in one. Now she can’t remember the tune.',
 end:'I broke the mould. Take this crest to Fernwild. The oldest trees remember the night that storm came.'},
-{n:'Fernwild',route:'Whispering Wood',keeper:'Yara',crest:'Grove',t:1,l:16,w:[30,14,1,24,42],rare:15,team:[15,30,2],guard:[17,23,32],extra:[25,21],person:6,
+{n:'Fernwild',route:'Whispering Wood',keeper:'Yara',crest:'Grove',t:1,l:16,w:[30,14,1,24,42],rare:15,team:[190,2,186],guard:[17,23,32],extra:[25,21],person:6,
 pre:'Don’t touch those roots. They hold a hundred years of thunder, and the Director means to draw it all out tonight.',
 say:'Listen to the rings of this old stump. Hear the low note beneath the thunder? A creature was singing the storm to sleep.',
 end:'Its name is Orison. The current that woke it came from the windmills on Voltridge. Stop them before the next surge.'},
-{n:'Voltridge',route:'Copper Heights',keeper:'Rook',crest:'Spark',t:5,l:20,w:[34,12,46,25,36],rare:45,team:[13,34,46],guard:[25,39,35],extra:[26,37],person:4,
+{n:'Voltridge',route:'Copper Heights',keeper:'Rook',crest:'Spark',t:5,l:20,w:[34,12,46,25,36],rare:45,team:[35,202,198],guard:[25,39,35],extra:[26,37],person:4,
 pre:'I got the mills to stop. They were pulling voices out of the clouds! Race you to Rook’s hall after a friendly match?',
 say:'The mills were meant to send a warning when the storm returned. Vale turned them around. Now the signal points out to sea.',
 end:'I have a recording of that signal. Under the ice at Snowcap there’s a creature that knows how to play it backwards.'},
-{n:'Snowcap',route:'Mirror Glacier',keeper:'Neve',crest:'Rime',t:7,l:24,w:[28,40,27,21,37],rare:41,team:[40,29,41],guard:[31,32,37],extra:[35,42],person:6,
+{n:'Snowcap',route:'Mirror Glacier',keeper:'Neve',crest:'Rime',t:7,l:24,w:[28,40,27,21,37],rare:41,team:[29,41,166],guard:[31,32,37],extra:[35,42],person:6,
 pre:'I heard your recording. The Director lost his ship in that first storm. He swore the sea would never take another. Let me defend that promise.',
 say:'My pack heard the recording. They howled it backwards all night. It wasn’t a warning. It was a call for help.',
 end:'A second voice answered from Gloam Isle. Orison has a twin. Someone has cut their song in two.'},
-{n:'Gloam Isle',route:'Lantern Hollow',keeper:'Senna',crest:'Veil',t:8,l:28,w:[32,16,47,33,17],rare:49,team:[17,33,47,49],guard:[39,46,44],extra:[41,27],person:4,
+{n:'Gloam Isle',route:'Lantern Hollow',keeper:'Senna',crest:'Veil',t:8,l:28,w:[32,16,47,33,17],rare:49,team:[47,211,215,49],guard:[39,46,44],extra:[41,27],person:4,
 pre:'I saw a shadow as long as the island. Every time the lighthouse flashed, it cried out. Can we really trust the last keeper?',
 say:'Umbrelune is guarding its sleeping twin. The Squall is their duet, broken and twisted by the tower. Earn its trust in my hall.',
 end:'The tower is on Sunspire. Its keeper is Director Vale himself. He loves this sea so much he would silence it forever.'},
-{n:'Sunspire',route:'The High Choir',keeper:'Vale',crest:'Dawn',t:9,l:32,w:[48,45,42,27,44],rare:48,team:[42,45,27,48],guard:[47,41,35,23],extra:[9,3,6],person:6,
+{n:'Sunspire',route:'The High Choir',keeper:'Vale',crest:'Dawn',t:9,l:32,w:[48,45,42,27,44],rare:48,team:[267,218,273,48],guard:[47,41,35,23],extra:[9,3,6],person:6,
 pre:'The lantern is full. At sunset it will burn every song we’ve collected. If you have another way to save us, prove it now.',
 say:'I heard a terrible roar before my ship went down. I thought if I could silence it, no one else would have to hear it. What have you heard?',
 end:'Two voices, reaching for each other. How did I miss it? Take my crest. Win the three seats of the High Choir and you can open the lantern.'}];
 const league=[
-['First voice • Bram',10,[23,37,39,6],'We’ll give you the rhythm of the earth. Hold your ground.'],
-['Second voice • Neri',9,[21,43,29,9],'You’ll need the sea’s melody. Let it carry you.'],
-['Final voice • Senna',14,[33,48,47,49],'Now for the hardest part of any song. Knowing when to leave space for another voice.'],
-['Champion Mira',4,[13,31,41,45,48,6],'Surprised? I took the long way round. I’ve saved the last dance for you. Winner opens the lantern!']];
+['First voice • Bram',10,[23,180,177,6],'We’ll give you the rhythm of the earth. Hold your ground.'],
+['Second voice • Neri',9,[161,43,165,9],'You’ll need the sea’s melody. Let it carry you.'],
+['Final voice • Senna',14,[33,213,216,49],'Now for the hardest part of any song. Knowing when to leave space for another voice.'],
+['Champion Mira',4,[200,188,208,149,48,6],'Surprised? I took the long way round. I’ve saved the last dance for you. Winner opens the lantern!']];
 const starters=[1,4,7];
 const rivalId=(s,lv)=>({1:4,4:7,7:1})[s]+(lv>=24?2:lv>=10?1:0);
 const perm=(a,v)=>{if(!a.includes(v))a.push(v)};

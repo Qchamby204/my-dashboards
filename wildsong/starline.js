@@ -194,6 +194,6 @@ const keeperLetters=[
  'You found my missing train. I spent years asking how eight empty carriages could leave such deep tracks in the mud. Now I see.'
 ];
 function keeperEncore(i,lv){
- const base=[58,64,73,82,91,94,79,106][i],id=base+(lv>=ev[base+1]?2:lv>=ev[base]?1:0);
- return [...areas[i].team.slice(0,5),id]
+ const base=[58,115,73,82,91,94,79,106][i],id=base+(lv>=ev[base+1]?2:lv>=ev[base]?1:0);
+ return [...areas[i].team.map(n=>{while(ev[n]&&ev[n]<=lv)n++;return n}),id]
 }

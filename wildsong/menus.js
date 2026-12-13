@@ -9,7 +9,7 @@ function detail(i){
  ${m.nick?'<b>'+names[m.id]+'</b>':''}${hpbar(m)}<small>HP ${m.hp}/${maxhp(m)} • XP ${m.lv===60?'MAX':m.xp+'/100'}</small><div class="exp"><i style="width:${m.xp}%"></i></div>
  <div class="statline">Attack ${st.atk} &nbsp; Defence ${st.def} &nbsp; Speed ${st.spd}</div></div></div>${secretId(m.id)?'<div class="legendBadge">'+ico('star')+' Legendary • '+legendById(m.id).place+'</div>':''}<p class="sub">${lore[m.id]} ${ev[m.id]?'Evolves at Lv. '+ev[m.id]+'.':''}</p>
  <div class="grid">${btn(i?'Make lead':'Lead','makeLead('+i+')','primary small',!i||!m.hp)}${btn('To reserve','storeMon('+i+')','small',!S.team.some((s,j)=>j!==i&&s.hp))}</div>
- ${bellGrowth(m,i)}${pendingButton(i)}${bondSummary(i)}${lineageStrip(m.id,false)}<div class="line"><h3>Active moves</h3><small>Tap a slot to replace it</small></div>
+ ${lessonSummary(m,i)}${bellGrowth(m,i)}${pendingButton(i)}${bondSummary(i)}${lineageStrip(m.id,false)}<div class="line"><h3>Active moves</h3><small>Tap a slot to replace it</small></div>
  ${m.skills.map((k,j)=>moveRow(m,k,'learnUI('+i+','+j+')')).join('')}${btn('Party','teamUI()','small')}`+'</div>',teamUI)
 }
 function moveRow(m,k,fn,disabled=false){

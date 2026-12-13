@@ -14,12 +14,12 @@ function damageLabel(own,k){
 function previewMoves(){
  return ally().skills.map(k=>{
  const m=moves[k],pp=useLeft(ally(),k),[lo,hi]=previewDamage(true,k);
- const text=!pp?'Spent':B.us.stun?'Dazed':!m.p?fxInfo[m.fx]:m.fx==='mercy'?'Leaves 1 HP':lo>=opponent().hp?'Likely KO':hi>=opponent().hp?'Possible KO':'';
+ const text=!pp?'Spent':B.us.stun?'Dazed':!m.p?fxInfo[m.fx]:m.fx==='mercy'?fxInfo.mercy:lo>=opponent().hp?'Likely KO':hi>=opponent().hp?'Possible KO':'';
  return '<div class="previewMove" style="--colour:'+cols[m.t]+'"><b>'+m.name+'</b><small>'+(m.p&&pp?damageLabel(true,k):'')+(m.p&&pp&&text?' • ':'')+text+'</small>'+(pp?'<small class="moveOrder">'+turnOrder(k)+(m.p?' • '+m.p+' power'+(m.fx?' • '+fxInfo[m.fx]:''):'')+'</small>':'')+'</div>'
  }).join('')
 }
 function scout(){
- const incoming=moves[B.intent],forecast=B.them.stun?'Dazed • misses this turn':incoming.p?(heavyTurn()?'Heavy hit • ':'')+damageLabel(false,incoming.key):fxInfo[incoming.fx];
+ const incoming=moves[B.intent],forecast=B.them.reversed===B.turn?'Gust turned • Safe':B.them.stun?'Dazed • misses this turn':incoming.p?(heavyTurn()?'Heavy hit • ':'')+damageLabel(false,incoming.key):fxInfo[incoming.fx];
  return '<div class="readout"><div class="flex">'+img(opponent().id)+'<div><b>'+name(opponent())+' • '+incoming.name+'</b><small>'+forecast+'</small></div></div><div class="previewMoves">'+previewMoves()+'</div><small>Estimated HP loss before critical hits, based on current stats. Changing moves builds Harmony faster.</small></div>'
 }
 function showRival(kind){

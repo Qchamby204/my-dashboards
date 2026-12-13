@@ -185,7 +185,7 @@ function renderMap(t){
  if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
  if(p.label&&showTag(p))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
  }
- if(onMainland())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast())havenSky(t,X,Y,u);if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);
+ if(onMainland())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);
  for(let [p,x,y]of tags.sort((a,b)=>Number(b[0].id===taskId())-Number(a[0].id===taskId()))){
  let main=p.id===taskId(),s=(p.trainer!==undefined&&has('trainer'+p.trainer+'-')?'✓ ':main?'★ ':p.id.startsWith('seal')&&has(p.id+'-')?'✓ ':'')+p.label;
  let size=lim(Math.round(unit*.28),14,17);c.font='bold '+size+'px Nunito, sans-serif';let w=c.measureText(s).width+21,h=size+11;

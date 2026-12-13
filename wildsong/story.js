@@ -36,6 +36,7 @@ function renderLine(){
  let face=typeof who==='number'?who:null;
  let name=face===null?who:face===0?(r.opts.opening?safeText(heroName):player()):castNames[face];
  let line=typeof sentence==='function'?sentence():sentence;
+ if(opts.playCall)line+=whistleKeys();
  let acts=opts.choices?opts.choices.map(([label],i)=>btn(safeText(label),'nextLine('+i+')',i?'':'primary')).join(''):btn(opts.ok||(r.n===r.rows.length-1?r.opts.ok||'Continue':'Next'),'nextLine()','primary');
  speech.innerHTML=`<div class="byline pix">${flare}<span>${name}</span><i></i></div><div class="sceneBody"><p aria-live="polite">${line}</p>${opts.input?'<label class="nameform">Your name <input maxlength="16" value="'+safeText(heroName)+'" id="heroInput" autocomplete="off" autocapitalize="words"></label>':opts.pet?'<label class="nameform crewName">Nickname<input id="starterName" maxlength="12" placeholder="'+names[S.starter]+'" autocomplete="off"></label>':''}<div class="sceneFoot"><div class="pips">${r.rows.map((v,i)=>'<i class="'+(i<=r.n?'lit':'')+'"></i>').join('')}</div><div class="replies">${acts}</div></div></div>`;
  stageFaces(face,opts,bg,line,r);stageCues(r,bg,opts);speech.scrollTop=0;
@@ -53,6 +54,7 @@ function nextLine(j){
  reel=null;chapterSound=false;closeUI();r.end()
 }
 function opening(replay=false){
+ firstNotes=[];
  heroName=replay?S.hero||'Rowan':'Rowan';openingChoice=replay?S.call||0:0;
  const end=()=>replay?(mode==='title'?titleScreen():journal()):choose(4);
  reelStart('Prologue   /   The Great Squall',1,[
@@ -64,13 +66,14 @@ function opening(replay=false){
  [16,'Hold still, both of you. The festival ribbons need a name on each. Mira, I know yours. What goes on the other one?',{bg:2,...(replay?{}:{input:true})}],
  [4,()=>safeText(heroName)+', on three. One. Two. Three!',{bg:2,ok:'Pull the rope',pull:true}],
  ['The square','The bronze lip swings against the clapper. Nothing. Every bird in the rafters opens its beak at once. You can hear the wind moving through their feathers.',{bg:2,shake:true,hush:true}],
- [4,'That whistle from the harbour… My mum taught me that tune. I’ve never heard anybody else play it.',{bg:2,choices:[['Whistle back',()=>{openingChoice=0;song([440,659,784])}],['Listen at the bell',()=>{openingChoice=1;tone(165,.8)}]]}],
+ [4,'That whistle from the harbour… My mum taught me that tune.'+(replay?'':' Tap any three notes to answer.'),{bg:2,playCall:!replay,choices:[['Whistle back',replyAtBell],['Listen at the bell',()=>{openingChoice=1;tone(165,.8)}]]}],
  [5,()=>openingChoice?'An echo in the bronze? Good ear. There’s another one inside my compass. Come see.':'Three notes. Just like Ada. Come into the workshop before the Collectors hear you.',{bg:3,chapter:'Captain Orlo’s workshop'}],
  [5,'Every wildling in town fell quiet when the tower lit up. Except these three. They’ve been trying to sing over each other since breakfast.',{bg:3}],
  [4,'Pick the one you can hear most clearly. I’ll take another. Whoever gets to the wreck first gets to ask Orlo why he hid that logbook.',{bg:3}]
  ],end,{opening:true,skip:end,ok:replay?'Return':'Meet the three'})
 }
 function newSaveExtras(){
+ if(!openingChoice&&firstNotes.length===3)S.tune=firstNotes.slice();
  S.windways=1;S.hero=heroName;S.call=openingChoice;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
 }
 function upgrade(d){
@@ -105,9 +108,9 @@ function separateStory(){
 function intro(){
  reelStart('Chapter 1   /   The ninth bell',3,[
  [5,()=>names[S.starter]+' is following you already. Give your partner a name if you like. Take these chimes to befriend wildlings you weaken in battle.',{pet:true,partner:S.starter}],
- [4,()=>firstMate()+' is listening. Try a little whistle. Three notes, just for the two of you. You can change it later in Party.',{partner:S.starter,choices:['A rising call','A little leap','A soft reply'].map((t,i)=>[t,()=>{S.tune=tunes[i].slice();whistle(S.tune)}])}],
+ firstCallRow(),
  [16,()=>S.call?'I saw you listening at the bell. Bring me a tracing of that mark on its rim.':'That whistle of yours woke up the bell. Meet me at the arch. I want to try something.'],
- [4,'I’m going to captain a rescue boat one day. An orange one, with a bell so loud the whole sea can hear us coming.',{mood:3}],
+ [4,'My first boat will be orange. When we sail through fog I want everyone to see us coming.',{mood:3}],
  [54,'Come to the lantern festival when you’ve settled in. We’re a drummer short and I’ve heard you can keep a beat.',{bg:'haven/r7.webp'}],
  [4,'Meet Nell by the square. Tap your partner if you lose the trail. The first one to the arch owes the other a bun.']
  ],()=>{S.intro=false;save();hud();toast('Tap to walk or drag to steer. The star opens your journal.')},{ok:'Step outside'})

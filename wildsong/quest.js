@@ -30,8 +30,10 @@ function journal(){
  <p>${clue()}</p>
  ${vaultMode?sealsUI():''}
  <div class="grid">${btn(guiding?'Hide trail':'Show trail','guidePath()','small')}${btn('Walk there','go(taskId())','small primary')}</div>
+ ${roofLink()}
+ <details class="posted" ${!bellCoast()?'open':''}><summary>Island activities and travel</summary><div class="stack">
  ${bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():""}${onMainland()?fieldLink():''}${!vaultMode?watchLink():''}
- ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${linkCrests()}${!vaultMode?lanternLink()+ticketButton():''}
+ ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${linkCrests()}${!vaultMode?lanternLink()+ticketButton():''}</div></details>
  <div class="line"><h3>Island notes</h3>${btn('Map','islandMap()','small')}</div>
  <div class="questList">${[['meet','Speak to '+castNames[b.friend]],['trace','Investigate '+b.site],['guard','Win the trail match'],['span','Open the crossing'],['rescue','Help on the Windways'],['deep','Calm the guardian in '+b.vault],['gym','Earn the '+locationData().crest+' Crest']].map(([k,t])=>'<div class="'+(has(k)||S.crests>i?'done':'')+'">'+ico(has(k)||S.crests>i?'check':'star')+t+'</div>').join('')}</div>
  ${has('trace')?'<div class="row">'+b.answer[chapterState().choice===1?1:0]+'<small class="mt">'+choicePerk(chapterState().choice)+'</small></div>':''}
@@ -142,7 +144,7 @@ function storyAction(id){
  if(!has('tune')){puzzle('tune');break}
  const lv=done?Math.max(a.l+4,Math.min(59,S.crests*6+6)):a.l+3;
  const team=done?keeperEncore(i,lv):a.team;
- fieldScene([[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.']],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
+ fieldScene([[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.']],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
  break;
  case 'trial':{
  let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(59,Math.max(a.l+2,lead().lv)):a.l+1;
@@ -181,7 +183,7 @@ function storyAction(id){
 function choirScene(){
  let [n,j,ids,txt]=league[S.choir],ls=ids.slice(),lv=51+S.choir*2;if(S.choir===3)ls[ls.length-1]=rivalId(S.starter,lv);
  let echo=[has('bonus',0)?'I heard you read the letters on the steps. For the first time in years, nobody at our table changed the subject.':S.chapter[2]?.choice===0?'Lio knows the dates now. She says we owe it to everyone to put them on the public record.':'Thank you for bringing me the ledger. I read it to my daughter that night.',S.chapter[1]?.choice===0?'Kit got you the code to our private lift. He’s quite the little conspirator.':'The jars you set free reached the houses on my shore.',S.chapter[3]?.choice===0?'Kit heard his sister through the old badge. I’m glad you trusted him.':'The map you made for Yara led us to a second entrance.',S.chapter[5]?.choice===0?'That minute at the frozen spring meant more to me than any crest. I want you to know that before I try to beat you.':'You found the last piece of the log. You gave me my mother’s handwriting back.'][S.choir];
- fieldScene([[j,echo],[j,txt],['High Choir',arenaText([2,1,6,7][S.choir])+(S.choir===3?' Mira’s party also starts with +1 defence.':'')]],()=>startBattle('choir',ls,lv,n),'Battle • Lv. '+lv,8)
+ fieldScene([[j,echo],[j,txt],...(S.choir===3&&!S.veteran&&S.flags.miraRehearsals>=2?[[4,'Listen. The whole pier knows your whistle now. You start with four notes. I’d save them for a big hit.',{partner:originalMate()}]]:[]),['High Choir','<span class="duelTeam">'+ls.map(id=>img(id)).join('')+'</span>'+arenaText([2,1,6,7][S.choir])+(S.choir===3?(S.veteran?' Mira’s whole team also starts with +1 defence.':' Mira’s last partner also starts with +1 defence.'):'')]],()=>startBattle('choir',ls,lv,n),'Battle • Lv. '+lv,8)
 }
 function afterCrest(i){
  const b=books[i];healAll();
@@ -194,7 +196,7 @@ function afterCrest(i){
  'I always thought she’d be singing. I forgot how much I missed her laugh.',
  'The lantern room has a false floor. Don’t follow the light. Listen.',
  'Mira left a challenge at the top of the tower. She signed it “daughter of Ada”.'
- ][i]],...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>{if(i<7)mapUI(true);else journal()},i===7?'Read the journal':'Board ferry',i===7?8:bgLocal(),false)
+ ][i]],...threadMemory(i),...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>{if(i<7)mapUI(true);else journal()},i===7?'Read the journal':'Board ferry',i===7?8:bgLocal(),false)
 }
 function finale(){
  let voice=0;
@@ -208,6 +210,7 @@ function finale(){
  [5,'I wrote “all safe” while your mother was still out there. I took her call out of the log because I’d told the fleet to turn back.',{bg:2}],
  [4,'Then write it again. Properly, this time. Leave a page at the back for the names we don’t have yet.',{bg:2,mood:3}],
  [4,()=>S.chapter[0]?.choice===0?'Look. That rubbing you gave me fits the nameplate exactly. I think I know what to call our boat.':'Nell recast the old bell. She left the scratch marks in. Mum always said good things ought to show where they’d been.',{bg:2}],
+ ...(S.flags.harbourSafe?[[4,'Seven boats at the pier. Every one of them flying a scrap of our ribbon. Nell has hung a spoon from her mast.',{bg:2,partner:roofFamily()?.id||10}]]:[]),
  ...homeward(),...valeAfter(),...watchCoda(),
  ...(S.flags.flotilla?[[4,'We put the little boats out again last night. Eight lights, all the way home. I left one place at the front for yours.',{bg:2}]]:[]),
  ...(S.flags.lastRun?[[38,'We’ll get the families to the launch. Dad’s driving. He insists on slowing down for custard, even on the express.',{bg:stopArt(0)}]]:stamps()>=1?[[32,'I saved you the ninth envelope. When you get back, let’s finish the run together.',{bg:stopArt(0)}]]:[]),

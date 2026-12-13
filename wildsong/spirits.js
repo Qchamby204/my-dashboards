@@ -58,7 +58,7 @@ function forecastSlot(k,count,eff){
  if(!count)return '<small>Spent</small>';
  if(!m.p)return '<small>'+fxInfo[m.fx]+'</small><small>'+turnOrder(k)+'</small>';
  const range=previewDamage(true,k),ko=range[0]>=opponent().hp?'KO':range[1]>=opponent().hp?'KO?':'';
- let txt=m.fx==='mercy'?'Leaves 1 HP':damageLabel(true,k);
+ let txt=(m.fx==='mercy'?'Safe · ':'')+damageLabel(true,k);
  return '<small class="'+(eff>1?'strongMove':eff<1?'weakMove':'')+'">'+txt+'</small><small>'+(ko?ko+' · ':'')+turnOrder(k)+'</small>'
 }
 const hasPose=id=>Number.isInteger(id)&&id>0&&id<=108;
@@ -109,7 +109,7 @@ function stageFaces(face,opts,bg,line,r){
 }
 function keeperAdvice(i){
  return [
- 'Quickstep gets a boost. Guard the third beat or use a Volt move before I can dive.',
+ 'When my bird folds its wings, a gust is coming. On the next turn, switch to ride it or Guard to stagger my bird.',
  'Tide recovers on turn three. Bring Bloom for a quick finish or slow the tide with Volt.',
  'I hit harder below half health. Save Harmony to finish me or Guard the next strike.',
  'The roots learn repeats. Alternate moves or bring in a fresh partner.',
@@ -134,7 +134,9 @@ function coachRivals(){
   if(n===7)coverage='b8';
   if(coverage===k)coverage='a'+cross(m.id);
   const last=m.lv>=18?'c'+t:m.lv>=7?'b'+t:'tap';
-  m.skills=[...new Set(['s'+m.id,k,coverage,last,'power','tap'])].slice(0,4)
+  m.skills=[...new Set(['s'+m.id,k,coverage,last,'power','tap'])].slice(0,4);
+  const lesson=lessonSet(ancestry(m.id)[0]).find(([v,lv])=>m.lv>=lv&&!(moves[v].fx in passNames));
+  if(lesson)m.skills[3]=lesson[0]
  });
  if(B.kind==='gym'){
   B.foes.forEach((m,j)=>{m.trained=(n<2?.08:n<5?.18:.23);m.hp=maxhp(m)});
@@ -143,6 +145,7 @@ function coachRivals(){
 }
 function playbook(keys,hits){
  if(!['gym','road','warden'].includes(B.kind))return;
+ const planned=beatChoice(keys,hits);if(planned)return planned;
  const n=fieldId(),a=opponent(),b=ally();
  const score=k=>{
   let m=moves[k],s=damage(a,b,m,B.them,B.us);
@@ -299,8 +302,11 @@ function trainingOffer(i){
  if(!canPractise())return;
  const m=S.reserve[i];if(!m)return;
  if(m.lv>=practiceLevel())return reviewUnlocks(campRoster,m);
- let end=m.id;while(ev[end]&&ev[end]<=practiceLevel())end++;
- modal(name(m),'<div class="stack center"><div class="lessonArt" style="background-image:linear-gradient(#1328440d,#13284466),url('+routeArt(S.i)+')">'+img(m.id)+'</div><h3>Lv. '+m.lv+' to '+practiceLevel()+'</h3><p>'+((end>m.id)?'Training will trigger '+(end===m.id+1?'one evolution':'two evolutions')+'. ':'')+'Your partner will stay in reserve. You can decide on new moves after the lesson.</p>'+btn('Train together','practise('+i+')','primary')+btn('Back','campRoster()','small')+'</div>',campRoster)
+ const forms=[];
+ for(let id=m.id,lv=m.lv+1;lv<=practiceLevel();lv++){
+  if(ev[id]&&lv>=ev[id])forms.push('Lv. '+lv+' · '+names[++id])
+ }
+ modal(name(m),'<div class="stack center"><div class="lessonArt" style="background-image:linear-gradient(#1328440d,#13284466),url('+routeArt(S.i)+')">'+img(m.id)+'</div><h3>Lv. '+m.lv+' to '+practiceLevel()+'</h3><p>'+(forms.length?'<b>'+forms.length+' evolution'+(forms.length===1?'':'s')+'</b><br>'+forms.join('<br>')+'<br>':'')+'Your partner will stay in reserve. You can decide on new moves after the lesson.</p>'+btn('Train together','practise('+i+')','primary')+btn('Back','campRoster()','small')+'</div>',campRoster)
 }
 function practise(i){
  if(!canPractise())return;

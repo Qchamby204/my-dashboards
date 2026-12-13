@@ -76,7 +76,8 @@ function portNext(){
  if(B.kind==='spectre'&&B.index===1){B.barrier=false;B.them.tailwind=true;B.vista=5;if($('field'))$('field').style.backgroundImage='url('+roomPic(5)+')'}
  if(!B.index||!B.standard||B.index+1>=B.foes.length)return;
  let first=B.index,score=m=>strong(affinity[m.id],affinity[ally().id])/strong(affinity[ally().id],affinity[m.id]);
- for(let n=first+1;n<B.foes.length;n++)if(score(B.foes[n])>score(B.foes[first]))[B.foes[first],B.foes[n]]=[B.foes[n],B.foes[first]]
+ // Keep the partner promised in the introduction for the last exchange.
+ for(let n=first+1;n<B.foes.length;n++)if(!B.foes[n].ace&&score(B.foes[n])>score(B.foes[first]))[B.foes[first],B.foes[n]]=[B.foes[n],B.foes[first]]
 }
 function nixAfter(){
  const s=portState();

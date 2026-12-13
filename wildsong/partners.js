@@ -121,7 +121,7 @@ function setGear(i,j){
  party()[i].relic=j;save();detail(i);tone(784)
 }
 function speedOf(m,s,k){
- return (inSquall()?-1:1)*stats(m.id,m.lv).spd*(s.tailwind?1.2:1)*(m.instinct===2?1.1:1)*(pinOn(m,6)?1.18:1)*(s.slow?.55:1)+(moves[k].fx==='swift'?500:0)
+ return (inSquall()?-1:1)*stats(m.id,m.lv).spd*(s.sail?1.3:s.tailwind?1.2:1)*(m.instinct===2?1.1:1)*(pinOn(m,6)?1.18:1)*(s.slow?.55:1)+(moves[k].fx==='swift'||moves[k].fx==='sprint'&&m.hp<maxhp(m)/2?500:0)
 }
 function once(key,preview=false){
  let tag=key+B.ally;

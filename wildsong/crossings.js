@@ -138,17 +138,17 @@ function rescueInput(j){
 }
 const trainerFaces=[[7,27,32,40,24],[30,41,17,33,23],[25,42,19,34,28],[20,35,11,43,24],[29,16,44,36,25],[21,31,45,37,7],[22,38,46,14,6],[26,18,47,39,23]];
 const rosters=[
- [[10,24],[14],[12,10],[18,16],[26,12]],
- [[20,21],[18,7],[26,18],[10,20],[43,12]],
- [[38,5],[22,36],[34,22],[36,19,23],[12,39,20]],
- [[15,31],[30,2],[25,14,1],[32,17],[27,23,2]],
- [[13,35,46],[25,34],[39,13,37],[21,42,11],[35,25,13]],
- [[40,29,41],[21,28],[37,40,45],[27,11,29],[24,41,15]],
- [[33,17,47],[16,32],[42,27,49],[25,35,17],[47,39,33]],
- [[42,45,48],[47,35,23],[27,37,13],[48,44,25],[9,6,3]]
+ [[58,24],[14],[12,10],[18,16],[26,12]],
+ [[20,117],[18,7],[26,18],[10,20],[43,12]],
+ [[38,128],[22,36],[34,22],[36,19,23],[12,39,20]],
+ [[15,194],[30,2],[25,14,1],[32,17],[27,23,2]],
+ [[13,150,46],[25,34],[39,13,37],[21,42,11],[35,25,13]],
+ [[40,206,255],[21,28],[37,40,45],[27,11,29],[24,41,15]],
+ [[33,17,246],[16,32],[42,27,49],[25,35,17],[47,39,33]],
+ [[42,45,270],[47,35,23],[27,37,13],[48,44,25],[9,6,3]]
 ];
 const challenges=[
- ['Keep an eye on my third cast. Guard it. That little pause after a perfect block is yours.','I’ve had dough rise faster than you climb. Beat me and I’ll pack two nectars.','I bet you can’t catch the post before breakfast.','I’m training my flight crew. Which of us will land first?','See the flowers bend? There’s a whole team asleep underneath.'],
+ ['The pennant’s lifting! Try Quickstep in this wind. When I make my third cast, Guard it. That little pause after a perfect block is yours.','I’ve had dough rise faster than you climb. Beat me and I’ll pack two nectars.','I bet you can’t catch the post before breakfast.','I’m training my flight crew. Which of us will land first?','See the flowers bend? There’s a whole team asleep underneath.'],
  ['My sea friends heal on the third beat. Can you stop the tide?','If I win, you’re helping me scrape barnacles.','I keep my lantern lit until the last boat is in. Show me how you look after a crew.','My little singer wants to hear the waves again.','See those rocks? I used to count shipwrecks. Now I count rescues.'],
  ['Leave my team on a sliver of health and you’ll feel the heat.','I can balance a jar on my head for exactly three turns.','Dad taught me this one. You’ll have to interrupt me before I forget how it goes.','My best swimmer lives in a volcano. Go on, laugh.','This soot washes out. The look on your face might take longer.'],
  ['The trees learn your last attack. Try two different moves.','Nobody wins a race with the roots. They’ve been here longer.','All these rings remember my old team. Shall we give them a new memory?','Take your time. I have a pot of tea and a very patient ghost.','My little caravan picked up a stowaway. Mind the sparks.'],
@@ -201,7 +201,7 @@ function trailVictory(){
  if(n>=8)return districtVictory(n,d,fresh,dest);
  const patrol=n>=5&&fresh&&courierCount()===20;if(patrol){S.items.seed+=8;S.flags.watchCaptain=1}
  let title=patrol?'Captain of the watch':all?'Master of the Windways':d.title+' • Victory';
- let story=(fresh?'Two nectars and a moon nectar. ':'')+(all?'All 40 challengers defeated! You earned 2,000 coins and 12 prisms.':roadScore(S.i)+' of 5 challengers on this island.');
+ let story=(fresh&&n===0&&!S.i?'Finn points to a red pennant. “Piper’s bird folds its wings just before a gust. Switch partners when the gust arrives and you’ll sail right over it.”<br>':'')+(fresh?'Two nectars and a moon nectar. ':'')+(all?'All 40 challengers defeated! You earned 2,000 coins and 12 prisms.':roadScore(S.i)+' of 5 challengers on this island.');
  if(n>=5)story=(fresh?'Two nectars and a moon nectar. ':'')+(patrol?'All 20 patrols complete! Eight wake seeds.':courierCount()+' of 20 watch patrols won.');
  const next=dest&&dest!==('coach'+n)&&typeof dest==='string'&&thingsMap.has(dest)?dest:null;
  return {title,story,after:next?()=>go(next):closeUI,button:next?'Resume walk':vaultMode?'Return to vault':'Return to trail'}

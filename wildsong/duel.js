@@ -11,21 +11,21 @@ function encounter(id,first=false){
 }
 function startBattle(kind,ids,lv,title,rare=false){
  if(mode!=='map')return;
- S.battle={kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?'Try Gentle tap, then Catch to ring a chime.':kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
+ S.battle={kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Gentle tap won’t knock out. Then use Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
  S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else song([294,349,440,587])
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
  screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" style="background-image:url(${duelStage()})">
  <div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
- <div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div>
+ <div id="pennant"></div><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
  updateBattle();if(!ally().hp)teamUI()
 }
 const ally=()=>party()[B.ally],opponent=()=>B.foes[B.index],wild=()=>B.kind==='wild'||legendFight();
 const useLeft=(m,k)=>moves[k].pp-(m.used[k]||0);
 function healthBox(m,s,own){
- const status=[m.ace?'Ace':'',s.burn?'Burn':'',s.slow?'Slow':'',s.stun?'Dazed':'',s.tailwind?'Tailwind':'',s.atk?'Atk +'+s.atk:'',s.def?'Def '+(s.def>0?'+':'')+s.def:''].filter(Boolean);
+ const status=[m.ace?'Ace':'',s.burn?'Burn':'',s.slow?'Slow':'',s.stun?'Dazed':'',s.sail?'Speed +30%':s.tailwind?'Tailwind':'',s.screen?'Shield '+Math.round(100*s.screen)+'%':'',s.charge?'Hit +'+Math.round(100*s.charge)+'%':'',s.stoke?'Spark':'',s.atk?'Atk +'+s.atk:'',s.def?'Def '+(s.def>0?'+':'')+s.def:''].filter(Boolean);
  return `<div class="box life" style="--affinity:${cols[affinity[m.id]]}"><div class="line"><b>${name(m)}</b><span class="lv">Lv. ${m.lv}</span></div>${reportHP(m,own)}
  <div class="line">${type(affinity[m.id])}<span class="num">${m.hp} / ${maxhp(m)} HP</span></div>
  ${own?'<div class="exp"><i style="width:'+m.xp+'%"></i></div>':''}</div>
@@ -33,11 +33,13 @@ function healthBox(m,s,own){
 }
 function figure(m,own){return spiritFigure(m,own)}
 function updateBattle(){
- paintEra();
+ paintEra();turnRibbon();
  $('field').classList.toggle('ccDusk',!!B.descent);
  let a=ally(),e=opponent();
  $('match').innerHTML='<div class="label">'+B.title+'</div><div class="line"><span>'+(B.current?(waveType()===3?'Tide ↑ • ':'Gale ↑ • '):B.shower?'Tide ↑ • ':'')+(B.veteran?'Vet • ':B.standard?'Std • ':'')+'Turn '+B.turn+'</span>'+(wild()?'<span>'+(S.caught.includes(e.id)?'Recorded':'New species')+'</span>':'<span>'+B.foes.map((f,i)=>f.hp?'◆':'◇').join(' ')+'</span>')+'</div>';
- $('match').innerHTML+='<button class="forecast" title="See battle plan" aria-label="Battle plan and damage estimates" onclick="tacticsMenu()">'+practiceHint()+'</button>';
+ $('match').innerHTML+='<button class="forecast" title="See battle plan" aria-label="Battle plan and damage estimates" onclick="tacticsMenu()">'+practiceHint()+'</button>'+
+ (windTell()?'<button class="windTell" onclick="tacticsMenu()">'+windTell()+'</button>':'')+
+ (livePass()?'<button class="windTell passReady" onclick="teamUI()">'+passNames[livePass()]+' · Switch now</button>':'');
  $('allyBox').innerHTML=healthBox(a,B.us,true)+burstBadge();$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?'<button class="statusPill" onclick="tacticsMenu()">'+(e.hp>maxhp(e)/2?'Weaken to ½ HP':B.descent?'Phase II • Catch':'Ready to catch')+'</button>':B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+fieldLabel()+'</button>':'');
  if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML=figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
  if($('enemy').dataset.id!==String(B.index)){$('enemy').innerHTML=figure(e,false);$('enemy').dataset.id=B.index}
@@ -50,7 +52,7 @@ function updateBattle(){
  <span class="moveGlyph">${ico(jewelIcons[m.t])}</span><div class="line"><b>${m.name}</b><small>${k==='last'?'∞':count+'/'+m.pp}</small></div>
  <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
  }).join('')}</div>
- <div class="grid actGrid">${[['team',swapFree()?'Swap free':'Party','teamUI()'],['bag',B.kind==='echo'?'Rules':'Bag','bagUI()'],...(legendFight()?[['chime','Catch','captureUI()'],['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"]]:wild()?[['chime','Catch','captureUI()'],['run','Run',"turn('run')"]]:[['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"],['note','Tactics','tacticsMenu()']])].map(([n,l,act],j)=>btn(battleAction(n)+l,act,j===0&&swapFree()?'sea':legendFight()?((j===3&&heavyTurn())||(j===2&&e.hp<=maxhp(e)/2&&!heavyTurn())?'primary':''):j===2&&(wild()||heavyTurn())?'primary':'',busy||(legendFight()?j===3:j===2&&!wild())&&B.turn<B.restUntil)).join('')}</div>`;
+ <div class="grid actGrid">${[['team',swapFree()?'Swap free':windBeat()==='gust'||livePass()?'Switch':'Party','teamUI()'],['bag',B.kind==='echo'?'Rules':'Bag','bagUI()'],...(legendFight()?[['chime','Catch','captureUI()'],['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"]]:wild()?[['chime','Catch','captureUI()'],['run','Run',"turn('run')"]]:[['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"],['note','Tactics','tacticsMenu()']])].map(([n,l,act],j)=>btn(battleAction(n)+l,act,j===0&&(swapFree()||windBeat()==='gust'||livePass())?'sea':legendFight()?((j===3&&heavyTurn())||(j===2&&e.hp<=maxhp(e)/2&&!heavyTurn())?'primary':''):j===2&&(wild()||heavyTurn())?'primary':'',busy||(legendFight()?j===3:j===2&&!wild())&&B.turn<B.restUntil)).join('')}</div>`;
 }
 function battleHelp(){
  if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. The HP range estimates damage before critical hits. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> under your opponent’s name. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. New moves wait for your approval. Relearn any move in Party.</p><p>Switching or using an item gives your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
@@ -109,9 +111,10 @@ function popup(text,own,color){
 async function attack(own,k){
  const a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us,m=moves[k];
  if(!a.hp||!b.hp)return;
+ if(!own&&B.them.reversed===B.turn){tell('The gust lifts '+name(b)+' clear. Speed rose!');await wait(530);return}
  if(s.stun){s.stun=false;tell(name(a)+' is dazed and misses a turn.');await wait(750);return}
  if(k!=='last')a.used[k]=(a.used[k]||0)+1;
- let powered=own&&releaseReady()&&m.p;B.powered=!!powered;
+ const beforeNotes=B.h;let powered=own&&releaseReady()&&m.p;B.powered=!!powered;
  if(own){B.h=powered?0:Math.min(4,B.h+1+(B.last&&B.last!==k?1:0));B.last=k}
  if(own&&pinOn(a,4)&&once('coil'))B.h=Math.min(4,B.h+1);
  let text=name(a)+(!own&&heavyTurn()?' unleashed ':' used ')+m.name+'!';tell(text);
@@ -135,7 +138,10 @@ async function attack(own,k){
  if(m.fx==='slow'&&(own||S.charm!==5)){t.slow=true;effect=' Speed fell.'}
  if(m.fx==='stun'&&Math.random()<.23){t.stun=true;effect=' Dazed!'}
  if(m.fx==='guard')s.def=Math.min(2,s.def+1);
- if(m.fx==='hex')t.def=Math.max(-2,t.def-1)
+ if(m.fx==='hex')t.def=Math.max(-2,t.def-1);
+ const consequence=setTechnique(own,m,s,t,beforeNotes);
+ if(consequence)effect=consequence;
+ if(m.key.startsWith('lesson_')||m.fx in passNames)relayLight(m.fx in passNames||['brace','stoke','peal'].includes(m.fx)?own:!own,accents[m.t])
  }
  }else if(m.fx==='clean'){s.slow=false;s.burn=0;perkHeal(a,maxhp(a)*.25,'Fresh air')}
  else if(m.fx==='ward'){s.def=Math.min(2,s.def+2);effect=' Defence rose!'}
@@ -149,10 +155,13 @@ async function attack(own,k){
 }
 function hitBurn(m,s){if(!m.hp||!s.burn)return false;s.burn--;m.hp=Math.max(0,m.hp-Math.ceil(maxhp(m)*.07));return true}
 function swapTo(i){
- const out=ally(),gift=out.hp&&lineGift(out)&&once('gift')?lineGift(out):null;
+ const out=ally(),pass=out.hp&&livePass(),gift=out.hp&&lineGift(out)&&once('gift')?lineGift(out):null;
  B.ally=i;B.us=side();B.us.fresh=true;onSwitch(i);
- if(gift){gift[3](out);popup(gift[1],true,'#fff1ae')}
- tell('Take the lead, '+name(ally())+'!'+(gift?' • '+gift[1]:''));tone(523)
+ const transfer=pass&&passTurn(out,pass);
+ const gust=out.hp&&catchWind();
+ if(gift){gift[3](out);if(!gust)popup(gift[1],true,'#fff1ae')}
+ tell([name(ally())+' takes the lead!',transfer,gift?.[1],gust?'Gust turned':''].filter(Boolean).join(' · '));tone(523);
+ if(gift||transfer||gust)relayLight(true,gust?'#68ffdf':accents[affinity[ally().id]])
 }
 async function turn(action,value,i){
  if(busy||mode!=='battle')return;
@@ -203,7 +212,10 @@ async function turn(action,value,i){
  if(B.index===B.foes.length-1){finish('win');return}
  B.index++;B.handoff=!B.veteran&&B.kind!=='echo'&&ally().hp>0;nextFoe();if(B.kind!=='echo')register(opponent().id,false);tell(B.kind==='undertow'?(opponent().id===122?'Flood powers Fulminara’s Volt moves. Tap Tavi’s valve.':'Atollion heals in flood. Time the valve for ebb!'):B.kind==='spectre'?'The mirror splits! Veilray gains speed.':B.title+' sent out '+name(opponent())+'!');await wait(750)
  }
- B.turn++;B.intent=null;B.guarding=false;predict();busy=false;updateBattle();save();if(!ally().hp)teamUI()
+ B.turn++;delete B.them.reversed;
+ if(windBeat()==='gust')B.restUntil=B.turn;
+ if(B.us.pass&&B.us.pass.until<B.turn)delete B.us.pass;
+ B.intent=null;B.guarding=false;predict();busy=false;updateBattle();save();if(!ally().hp)teamUI()
 }
 function growOne(m,rewards){
  let old=m.id,oldHP=maxhp(m);m.lv++;
@@ -230,7 +242,12 @@ function finish(result){
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
  title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();for(let u of S.team){u.hp=maxhp(u);u.used={}}
- story=(railMode()?'The picnic crew':vaultMode?'The spring':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';song([330,294,220])
+ story=(railMode()?'The picnic crew':vaultMode?'The spring':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';song([330,294,220]);
+ if(kind==='choir'&&S.choir===3){
+  if(!B.veteran)S.flags.miraRehearsals=Math.min(2,(Number(S.flags.miraRehearsals)||0)+1);
+  story+='<p>Mira’s tip · “Watch my last partner. Save a move that clears boosts for it. A Harmony strike also heals you in Daybreak.”</p>';
+  if(!B.veteran&&S.flags.miraRehearsals>=2)story+='<p>Someone on the pier whistles your call. Start your next attempt with full Harmony.</p>'
+ }
  }else if(result==='caught'){
  if(B.cove&&m.glow)flag('gleam'+(B.dusk?1:0)+'-');
  if(legendFight()){delete m.standard;delete m.boss;delete m.veteran;delete m.ace}
@@ -239,7 +256,9 @@ function finish(result){
  title=names[m.id]+' joined!';extra=catchCard(m,room);
  story=(fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');song([523,659,784,1047]);
  if(fresh&&m.id===10&&i===0){
- button='Follow the thread';after=()=>fieldScene([[4,'Look under its wing. There’s a little loop in the thread. I know that knot.'],[4,'Mum called it the little rabbit. She used to tie my shoes with it. Can we go down to the wreck together?']],()=>{if(destination&&thingsMap.has(destination))go(destination)},'Stay with Mira',2,false)
+ let toRoof=false;
+ button='Follow the thread';after=()=>fieldScene([[4,'Look under its wing. There’s a little loop in the thread. I know that knot.',{partner:10}],[4,'Mum called it the little rabbit. She used to tie my shoes with it.',{partner:10,mood:2}],
+ ...(bellCoast()&&!S.flags.roofNest?[[4,'There it goes! The other end just slipped under Kip’s bakery door. We can follow it now or come back later.',{choices:[['Follow it to Kip’s',()=>{toRoof=true}],['Stay on the trail',()=>{}]]}]]:[])],()=>{if(toRoof)go('studio');else if(destination&&thingsMap.has(destination))go(destination)},'Stay with Mira',2,false)
  }
  if(legendFight()&&m.id===132){title='A song for the road';button='Hear Cantara';after=cantaraCoda}
  if(legendFight()&&m.id===141){title='The flowering crown';button='Hear three taps';after=stagEnd}
@@ -287,7 +306,7 @@ function finish(result){
  after=()=>afterCrest(i)
  }
  if(kind==='choir'){
- S.choir++;if(S.choir===4){rememberTeam(8);title='High Choir Champion';story='Mira hands you the lantern key. Beyond the glass, a vast golden eye opens.'}else story+=' The next voice awaits at the lighthouse.'
+ delete S.flags.miraRehearsals;S.choir++;if(S.choir===4){rememberTeam(8);title='High Choir Champion';story='Mira hands you the lantern key. Beyond the glass, a vast golden eye opens.'}else story+=' The next voice awaits at the lighthouse.'
  }
  if(w&&m.id===50)story+=' Orison will return. Try another chime at the lighthouse.';
  song(kind==='gym'&&first?[...sealSong[i],988,1175,1568]:[392,494,587,784])
@@ -297,6 +316,11 @@ function finish(result){
  if(legendFight()&&m.id!==141&&m.id!==132&&result!=='caught'){
  const where=legendById(m.id).place;
  story+=' '+names[m.id]+' will return to '+where+'. Your altar is still active.'
+ }
+ if(B.roof&&result!=='loss'&&result!=='run'){
+  if(result==='caught'){S.flags.roofFriend=1;m.origin='Kip’s roof';story+=' The red thread is tied safely around its ankle.'}
+  else story+=' Foldit circles back to the bakery. You can try again.';
+  button='Back to the nest';after=roofNest
  }
  if(B.cove&&result!=='loss'){button='Back to the cove';after=coveIntro}
  const under=!!B.under;
