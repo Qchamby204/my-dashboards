@@ -22,7 +22,7 @@ for (const [dir, count] of [['pose',108],['mon',108],['people',16],['rail',16],[
 }
 for(let i=0;i<9;i++)assert.equal(contents('walk/'+i+'.webp').slice(0,4),'RIFF','walk '+i);
 async function play(file, helpers = '', options = {}) {
-const els={},el={value:'Rowan',innerHTML:'',style:{setProperty(){}},setAttribute(){},append(){},getContext(){return this},remove(){},animate(){return {}},querySelector(){return this},classList:{toggle(){}},dataset:{}};
+const els={},el={value:'Rowan',innerHTML:'',style:{setProperty(){}},setAttribute(){},append(){},getContext(){return this},fillRect(){},drawImage(){},remove(){},animate(){return {}},querySelector(){return this},classList:{toggle(){}},dataset:{}};
 const context={document:{getElementById:n=>els[n]??={...el},createElement:()=>({...el})},console,assert,setTimeout:fn=>fn(),clearTimeout(){},innerWidth:400,innerHeight:760,devicePixelRatio:1,performance,localStorage:{setItem(){}}}
 vm.createContext(context)
 
@@ -38,6 +38,7 @@ ${helpers}
 ${source}
 })()`,context,{filename:file+'.js'});
 }
+const voltridgeRun=fs.readFileSync(path.join(__dirname,'voltridge-runner.js'),'utf8');
 const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
 (async()=>{
  for(let id=1;id<=108;id++){
@@ -88,6 +89,7 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
  await play('district-duels',battles);
  await play('footprint');
  await play('windways');
+ await play('progression',battles);
  await play('patrol');
  await play('roster');
  await play('maps');
@@ -96,8 +98,8 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
  await play('echo');
  await play('railway');
  await play('legends');
- await play('journey',battles,{veteranRun:false});
- await play('journey',battles,{veteranRun:true});
+ await play('journey',battles+'\n'+voltridgeRun,{veteranRun:false});
+ await play('journey',battles+'\n'+voltridgeRun,{veteranRun:true});
  await play('platforms',battles);
  console.log('All Wildsong scenarios passed.');
 })().catch(err=>{console.error(err);process.exitCode=1});

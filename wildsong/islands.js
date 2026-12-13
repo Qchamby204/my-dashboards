@@ -61,7 +61,7 @@ function mapTap(e){
  path=r||[];targetTile=path.length?[u,v]:null;
  if(!path.length&&near&&Math.abs(S.x-u)+Math.abs(S.y-v)<=1)go(near.id)
 }
-function active(p){if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
+function active(p){if(onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
  playMode('map');generate();decorateMap();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;toolsUI();hud();renderMap(performance.now())
@@ -76,7 +76,7 @@ function hud(){
 function nearby(){
  let p=landmarks.filter(p=>active(p)&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1).sort((a,b)=>(b.id===taskId())-(a.id===taskId()))[0];
  if(p===near)return;near=p;
- if($('prompt'))$('prompt').innerHTML=p?btn(p.sight!==undefined?sightName(p.sight):p.mon?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
+ if($('prompt'))$('prompt').innerHTML=p?btn(p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
 }
 function onKey(e){
  if(typeof roomKey==='function'&&roomKey(e))return;
@@ -96,7 +96,7 @@ function onKey(e){
  if(mode==='map'){
  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys.add(k);path=[];onArrival=null;targetTile=null;routeFeedback();e.preventDefault()}
  else if(!e.repeat){if(k===' '||k==='e'||k==='enter'){e.preventDefault();if(near)go(near.id);else if(terrain(S.x,S.y)==='g')encounter();else toast('Walk up to a person, door or chest.')}
- else if(k==='v')mountPanel();else if(k==='z')changeLens();else if(k==='r'&&!vaultMode)starMap();else if(k==='j')journal();else if(k==='m')mapUI();else if(k==='b')bagUI();else if(k==='p')teamUI();else if(k==='g')guideUI()}
+ else if(k==='v')mountPanel();else if(k==='z')changeLens();else if(k==='r'&&!vaultMode&&!onVoltridgeRoute())starMap();else if(k==='j')journal();else if(k==='m')mapUI();else if(k==='b')bagUI();else if(k==='p')teamUI();else if(k==='g')guideUI()}
  }else if(mode==='title'&&k==='enter'&&!e.repeat){e.preventDefault();titleAction()}
  else if(mode==='battle'&&+k>=1&&+k<=4){document.querySelectorAll('.moveBtn')[+k-1]?.click()}
 }
@@ -147,7 +147,7 @@ function renderMap(t){
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
  let x=X(p.x),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
- if(p.mon&&p.id&&bellCoast()){
+ if(p.mon&&p.id&&(bellCoast()||onVoltridgeRoute())){
   wildPose(p,t,x,y,u);
   if(p.sight!==undefined&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
   else if(p.label&&showTag(p))tags.push([p,x,y-h-6]);
@@ -191,7 +191,7 @@ function renderMap(t){
  if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
  if(p.label&&showTag(p))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
  }
- if(onMainland())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);
+ if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  for(let [p,x,y]of tags.sort((a,b)=>Number(b[0].id===taskId())-Number(a[0].id===taskId()))){
  let main=p.id===taskId(),s=(p.trainer!==undefined&&has('trainer'+p.trainer+'-')?'✓ ':main?'★ ':p.id.startsWith('seal')&&has(p.id+'-')?'✓ ':'')+p.label;
  let size=lim(Math.round(unit*.28),14,17);c.font='bold '+size+'px Nunito, sans-serif';let w=c.measureText(s).width+21,h=size+11;
@@ -220,6 +220,8 @@ function interact(id){
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
  if(bellCoast()&&thingsMap.get(id)?.sight!==undefined)return visitSight(thingsMap.get(id).sight);
+ if(onVoltridgeRoute())return voltAction(id);
+ if(id==='voltWitness'&&S.i===5&&voltComplete())return voltWitness();
  if(id.startsWith('roamer')){
  let p=thingsMap.get(id);
  if(active(p)){if(S.scent?.spot===id&&S.scent.i===i)delete S.scent;S.flags[id+i]=S.steps+28;encounter(p.mon)}

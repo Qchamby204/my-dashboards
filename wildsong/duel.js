@@ -16,7 +16,7 @@ function startBattle(kind,ids,lv,title,rare=false,sight=null){
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
- screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
+ screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
  <div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
@@ -241,8 +241,8 @@ function finish(result){
  if(w&&result==='caught'&&(B.sight==null||S.flags.firstWild))S.flags.taught=1;
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
- title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();for(let u of S.team){u.hp=maxhp(u);u.used={}}
- story=(railMode()?'The picnic crew':vaultMode?'The spring':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';song([330,294,220]);
+ title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
+ story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';song([330,294,220]);
  if(kind==='choir'&&S.choir===3){
   if(!B.veteran)S.flags.miraRehearsals=Math.min(2,(Number(S.flags.miraRehearsals)||0)+1);
   story+='<p>Mira’s tip · “Watch my last partner. Save a move that clears boosts for it. A Harmony strike also heals you in Daybreak.”</p>';
@@ -251,7 +251,7 @@ function finish(result){
  }else if(result==='caught'){
  if(B.cove&&m.glow)flag('gleam'+(B.dusk?1:0)+'-');
  if(legendFight()){delete m.standard;delete m.boss;delete m.veteran;delete m.ace}
- joinCrew(m,B.under?'The sunken city':B.cove?tideNames[i]:isPassage()?trailModeName():railMode()?stops[i].name:vaultMode?ch().vault:a.n,false,S.team.concat(S.reserve).filter(u=>u.metAs===m.id).length);
+ joinCrew(m,B.under?'The sunken city':B.cove?tideNames[i]:onVoltridgeRoute()?zoneName():isPassage()?trailModeName():railMode()?stops[i].name:vaultMode?ch().vault:a.n,false,S.team.concat(S.reserve).filter(u=>u.metAs===m.id).length);
  let fresh=!S.caught.includes(m.id);register(m.id);rewardXP(m,true);m.used={};m.hp=maxhp(m);let room=S.team.length<6;(room?S.team:S.reserve).push(m);
  title=names[m.id]+' joined!';extra=catchCard(m,room);
  story=(fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');song([523,659,784,1047]);

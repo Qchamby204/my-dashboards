@@ -183,6 +183,11 @@ function expandWorld(){
    meadow(x,y);roam.push([x,y])
   }
   if(!i)buildHaven({plaza,routeLine,decor,add});
+  if(i===5&&voltComplete()){
+   const x=83,y=43,actor=voltridgeChoice()===0?31:12;
+   plaza(x,y,2,1);routeLine([[x,y+1],[x+3,y+1],[x+3,40]]);
+   add('voltWitness',x,y,voltridgeChoice()===0?'Oda':'Ivo',actor,1.45,1.72,{who:true})
+  }
   if(i===3)plantFern({plaza,routeLine,decor,add});
   if(i===2)extendCinder({plaza,routeLine,decor,add});
   if(i===1)growCoralKey({plaza,routeLine,decor,add});

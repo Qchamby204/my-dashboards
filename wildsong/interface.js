@@ -35,7 +35,7 @@ function railWeather(t,X,Y,u){
 }
 function ticketButton(){return '<button class="ticketLink" onclick="starMap()">'+ico('train')+'<span>The Starline<small>'+(S.flags.mailbag?stamps()+' of 8 letters delivered':'A mailbag from the Great Squall')+'</small></span>'+ico('arrow')+'</button>'}
 function heroTools(){
- if(vaultMode||isPassage()||!railMode()&&!S.flags.taught&&!S.crests)return '';
+ if(vaultMode||isPassage()||onVoltridgeRoute()||!railMode()&&!S.flags.taught&&!S.crests)return '';
  return '<button class="railPass dark" onclick="starMap()">'+ico('train')+' Starline'+(!S.flags.mailbag?'<i></i>':'')+'</button>'
 }
 let filter='all',guideY=0,findWord='',findType=0,findIsland=-1;

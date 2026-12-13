@@ -81,6 +81,7 @@ function menu(){
  ${btn('Battle pace • '+(quick?'Fast':'Normal'),'speedChange()','small')}
  ${mode==='map'&&document.fullscreenEnabled?btn('Fullscreen','fullscreen()','small'):''}
  ${S&&!S.battle?btn('Export save','backup()','small'):''}${priorButton()+btn('Load save file',"$('loadFile').click()",'small')}<input type="file" id="loadFile" accept=".json,application/json" hidden onchange="restoreFile(this.files[0])">
+ ${mode==='map'?btn('Stuck?','progressHelp()','small'):''}
  ${mode==='map'?btn('Save and quit','quitGame()','small primary'):S?btn('New game','newStory()','small'):''}</div>`)
 }
 function instructions(){

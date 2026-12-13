@@ -182,7 +182,7 @@ function rideLesson(i){
 // A protected copy of each older slot is written before migration. The active
 // save keeps its old key, so the player can continue in the same browser.
 function retainSlot(d){
- if(!d.windways)try{
+ if(!d.windways||!d.voltRevision)try{
   const backupKey=key+'.previous';if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify(d))
  }catch{}
  return upgrade(d)

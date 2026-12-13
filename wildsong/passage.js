@@ -14,8 +14,8 @@ const pathNames=[
 ];
 const routeArt=i=>'trailbg/'+i+'.webp';
 const iconsByRoute=['Bell tower','Hoist','Kiln','Tree house','Turbine','Ice cave','Shrine','Observatory'];
-const routeClear=()=>has('rescue')||has('legacyRoad')||has('deep')||S.crests>S.i;
-const ridable=()=>!vaultMode&&!railMode()&&S?.area!=='vault';
+const routeClear=()=>S.i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?voltComplete()||has('deep')||S.crests>S.i:has('rescue')||has('legacyRoad')||has('deep')||S.crests>S.i;
+const ridable=()=>!vaultMode&&!railMode()&&!onVoltridgeRoute()&&S?.area!=='vault';
 const mount=()=>ridable()?S.ride||'':'';
 const mountRoster=[['run',41,0,'Run','Race along trails on Rimefang.'],['swim',9,1,'Swim','Cross the water and reach hidden reefs on Tidalis.'],['fly',11,3,'Fly','Soar over water and treetops to high nests on Redgale.']];
 const rideFrames={},landmarkArt=[];
@@ -89,7 +89,7 @@ function startPassage(){
 }
 function backToCoast(end=false){
  if(!isPassage())return;
- S.area='coast';S.x=layouts[S.i][3];S.y=19;S.safe=6;guiding=false;save();showMap();
+ S.area='coast';const pendingVolt=S.i===4&&voltridgeChoice()!==null&&!routeClear();S.x=pendingVolt?114:layouts[S.i][3];S.y=pendingVolt?30:19;S.safe=6;guiding=false;save();showMap();
  if(end)vaultGuide()
 }
 function trailTarget(){
@@ -244,14 +244,14 @@ function showTag(p){
  return p.trainer!==undefined&&d<8||['heal','shop','camp','port','station','windgate','spring','exit','watch'].includes(p.id)&&d<6||d<3.7
 }
 function regionalLight(t,X,Y,u){
- if(vaultMode||railMode())return;
+ if(vaultMode||railMode()||onVoltridgeRoute())return;
  const i=S.i,restored=S.crests>i||isPassage()&&has('rescue');
  const key=isPassage()?'lookout':'site',site=thingsMap.get(key);
  c.save();
  const w=innerWidth,h=innerHeight;
  const tint=['#ffb653','#5be7fc','#f97730','#1d8753','#f2b164','#4b91d3','#43338b','#ffc34c'][i];
  const grad=c.createLinearGradient(0,0,w*.44,h);grad.addColorStop(0,tint+'44');grad.addColorStop(.53,tint+'00');grad.addColorStop(1,'#0c285c27');c.fillStyle=grad;c.fillRect(0,0,w,h);
- if(i===6||i===4&&chapterState().choice===0&&!restored){
+ if(i===6){
   c.fillStyle=i===6?'#1d0d4345':'#25223c44';c.fillRect(0,0,w,h);
   for(let p of landmarks.filter(a=>!a.mon&&!a.who)){
    let x=X(p.x),y=Y(p.y-.7);if(x< -160||x>w+160||y< -160||y>h+160)continue;

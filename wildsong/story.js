@@ -74,14 +74,15 @@ function opening(replay=false){
 }
 function newSaveExtras(){
  if(!openingChoice&&firstNotes.length===3)S.tune=firstNotes.slice();
- S.splitTrails=1;S.windways=1;S.hero=heroName;S.call=openingChoice;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
+ S.splitTrails=1;S.windways=1;S.voltRevision=1;S.hero=heroName;S.call=openingChoice;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
 }
 function upgrade(d){
  if(!d)return d;
  if(!d.atlas){
  d.atlas=2;d.x=hubs[d.i];d.y=42;d.area='coast';d.legacy=true;d.intro=false;
  }
- d.area=['rail','vault','passage'].includes(d.area)?d.area:'coast';
+ d.area=['rail','vault','passage','voltridge'].includes(d.area)?d.area:'coast';
+ d.flags??={};d.reserve??=[];d.seen??=d.caught.slice();
  d.chapter??={};d.veteran=!!d.veteran;d.log??=[];d.hero=typeof d.hero==='string'?d.hero.slice(0,16):'Rowan';d.charms??=[];d.charm??='';
  d.ribbons=Array.isArray(d.ribbons)?d.ribbons.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[];
  if(!d.ribbons.includes(d.dye))delete d.dye;
@@ -98,6 +99,11 @@ function upgrade(d){
   for(let n=0;n<8;n++)if(d.crests>n||d.flags['deep'+n]||d.flags['span'+n]||n===d.i&&d.area==='vault')d.flags['legacyRoad'+n]=1;
   d.windways=1
  }
+ if(!d.voltRevision){
+  if(d.flags.rescue4||d.flags.warden4||d.flags.deep4||d.crests>4||d.i===4&&d.area==='vault')d.flags.voltLegacy4=1;
+  d.voltRevision=1
+ }
+ repairProgress(d);
  if(!['run','fly','swim'].includes(d.ride))d.ride='';
  restoreCrew(d);
  if(d.legacy&&d.caught.includes(50))d.flags.coda=1;

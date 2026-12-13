@@ -44,7 +44,7 @@ const books=[
  {friend:16,site:'West windmill',prop:2,vault:'Copper engine',door:7,art:5,warden:26,foes:[35,25,46,39],boss:46,
  first:['That mill is spinning backwards. I ought to know. I fell off it twice before I got it working the first time.','Will you go read the gauges? Rook won’t let me near his tools since the incident with the goats.'],
  trace:['Two brass needles point at the lighthouse. A third needle, coloured blue, jumps every few seconds towards the glacier.','Somebody’s pushing a voice back through the pipes. We can save the message or give the village one more night of light.'],
- choice:['Save the message','Keep the village lit'],answer:['A strip of copper starts recording. Nell lights an oil lamp. “Good thing I packed forty.”','The windows glow again. A miller gives you a wax recording he made last winter.'],
+ choice:['Save the recording','Keep the village powered'],answer:['The original signal burns onto copper. The village goes dark. Oda lights the first stair down into the old service tunnel.','The village lights hold and Ivo can run the mountain lift. Ada’s signal fades, but three wax copies survive in the upper workshop.'],
  duel:'I’ve got a way of interrupting the pulses. If you can guard right when I hit the loud note, it should come straight back at me.',
  bridge:[12,'I can spare one needle to set the relay. Which one pointed away from the tower?',['The red one','The blue one','The gold one'],1,'The mill stops dead. A path unfolds between the copper pylons. Tell Nell the goats forgive her.'],
  inside:'Every wire is plucked by a different gust of wind. The lowest string feels like a second pulse under your thumb.',
@@ -110,6 +110,8 @@ function stage(){
  return ['meet','trace','guard','span','deep','gym'].find(k=>!has(k))||'gym'
 }
 function objective(){
+ if(onVoltridgeRoute())return voltGoal()[0];
+ if(S.i===4&&onMainland()&&voltridgeChoice()!==null&&has('guard')&&!routeClear())return 'bridge';
  if(fieldTracking())return fieldTarget();
  if(isPassage())return trailTarget();
  if(S.area==='coast'&&has('span')&&!routeClear())return 'windgate';
@@ -124,6 +126,8 @@ function objective(){
 }
 function taskId(){return objective()}
 function taskName(){
+ if(onVoltridgeRoute())return voltGoal()[1];
+ if(S.i===4&&onMainland()&&objective()==='bridge'&&voltridgeChoice()!==null)return darkVoltridge()?'Find the lantern tunnel':'Reach the mountain lift';
  if(fieldTracking())return fieldGoal();
  if(isPassage())return windTask();if(objective()==='windgate')return 'Take the Windways';
  if(railMode())return railTask();
@@ -131,6 +135,8 @@ function taskName(){
  return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'High Choir '+(S.choir+1)+'/4':'Meet Orison',stone:'Seek rare wildlings'}[key]
 }
 function clue(){
+ if(onVoltridgeRoute())return voltGoal()[2];
+ if(S.i===4&&onMainland()&&objective()==='bridge'&&voltridgeChoice()!==null)return darkVoltridge()?'Follow the blue lanterns to Oda at the old crossing.':'Ivo is waiting at the lift station beside the crossing.';
  if(fieldTracking())return fieldHint();
  if(isPassage())return windHint();if(objective()==='windgate')return 'Follow the sign across the bridge. A rescue party needs help on '+pathNames[S.i][0]+'.';
  if(railMode())return railHint();
@@ -138,7 +144,8 @@ function clue(){
  return all[objective()]||ch().inside
 }
 const sealNames=['Sol','Rain','Ivy','Luna'];
-function sealOrder(){
- return [[0,1],[2,0],[1,2,0],[2,1,3],[0,3,1],[3,1,2,0],[1,3,0,2],[2,0,3,1]][S.i]
+function sealOrder(){return chapterSeals(S.i)}
+function chapterSeals(i){
+ return [[0,1],[2,0],[1,2,0],[2,1,3],[0,3,1],[3,1,2,0],[1,3,0,2],[2,0,3,1]][i]
 }
 

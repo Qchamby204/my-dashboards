@@ -14,10 +14,25 @@ for(let s of [1,4,7]){
  }
  for(let i=0;i<8;i++){
  travel(i);
+ if(i===5){
+  assert.ok(thingsMap.has('voltWitness'));
+  assert.ok(bestTrail(thingsMap.get('voltWitness')));
+  const item=voltridgeChoice()===1?'brew':'prism',stock=S.items[item];
+  interact('voltWitness');nextScene();
+  assert.equal(S.items[item],stock+2);
+  interact('voltWitness');nextScene();
+  assert.equal(S.items[item],stock+2);
+ }
  let a=areas[i];
  interact('friend');through();assert.equal(objective(),'site');interact('site');through((i+s)%2);if(B){finish('caught');interact('site');through((i+s)%2)}assert.equal(objective(),'guard');
  for(let id of a.w.slice(0,i===0?3:1)){if(S.team.length===6)break;if(S.caught.includes(id))continue;encounter(id);finish('caught')}
  await duel('guard');assert.equal(objective(),'bridge');
+ if(i===4){
+  interact('bridge');
+  assert.ok(onVoltridgeRoute());
+  completeVoltridge((i+s)%2);
+  assert.equal(objective(),'vault');
+ }else{
  interact('bridge');tryBridge(ch().bridge[3]);through();assert.ok(bridgeOpen());assert.equal(objective(),'windgate');
  interact('windgate');through();assert.equal(objective(),'fork');
  takePath(1);interact('reeds');reedVisit(false);assert.equal(objective(),'lookout');
@@ -25,6 +40,7 @@ for(let s of [1,4,7]){
  for(let id of ['signalA','signalB']){assert.equal(objective(),id);interact(id);through()}
  interact('rescue');for(let k=0;k<9&&fieldPuzzle;k++)rescueInput(rescueHint());through();
  assert.equal(objective(),'far');interact('far');assert.equal(objective(),'vault');closeUI();
+ }
  interact('camp');evening();through(1);assert.ok(has('fire'));enterVault();for(let j of sealOrder()){assert.equal(objective(),'seal'+j);touchSeal(j);
  if(mechanisms[i]&&j===sealOrder().at(-1)){
  assert.ok(!has('device'));let run={1:[2,4],3:[1,3,0,2],5:[0,0,0,1,1,2,2,3],7:[0,5,7,4]}[i];

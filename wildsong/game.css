@@ -148,3 +148,17 @@ small{display:block}.dark small,.dark .sub{color:#cae3f0}.gold{color:var(--gold)
 @media(max-width:710px){.harmony:has(i.on:last-child){filter:drop-shadow(0 0 4px #ffe080)}.fightTitle{max-width:calc(100% - 122px)}}
 @media(min-aspect-ratio:193/100){.artboard{width:100%}}
 @media(max-height:560px) and (min-width:610px){.actGrid .btn{padding:5px 3px}.actGrid .btn svg{display:none}}
+
+#field[data-voltridge="dark"]::before,
+#field[data-voltridge="lit"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#field[data-voltridge="dark"]::before {
+  background: radial-gradient(ellipse at 48% 68%, #22cfaf3b, #030b2abd 85%);
+}
+#field[data-voltridge="lit"]::before {
+  background: radial-gradient(ellipse at 74% 16%, #ffc67055, transparent 72%);
+}

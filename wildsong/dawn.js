@@ -52,6 +52,7 @@ function duelStage(){
  if(S.i===0&&!legendFight()&&!vaultMode&&!railMode()&&B.kind!=='echo')return 'surge/sunset.webp';
  if(B.kind==='echo')return 'dawn/arena'+B.field+'.webp';
  if(legendFight())return lairArt(opponent().id);
+ if(onVoltridgeRoute())return backdrop(voltridgeChoice()===0?7:5);
  if(railMode())return stopArt(S.i);
  if(vaultMode&&!isPassage())return backdrop(ch().art);
  return 'dawn/arena'+S.i+'.webp'
@@ -146,8 +147,9 @@ function paintedIsland(i){
  const g=document.createElement('canvas'),size=onMainland()?20:R;g.width=W*size;g.height=H*size;
  const z=g.getContext('2d'),[base,sh,hi,road]=vaultMode?vaultColours[i]:climates[i];
  z.scale(size/R,size/R);
+ const dark=onVoltridgeRoute()&&darkVoltridge();
  let grass=coastPattern('grass',R*7,z),stone=coastPattern('paving',R*6,z),sand=coastPattern('earth',R*6,z);
- if(vaultMode)grass=stone;
+ if(vaultMode||onVoltridgeRoute())grass=stone;
  const allLand=[],lanes=[],quays=[],shore=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const k=terrain(x,y);
@@ -164,7 +166,7 @@ function paintedIsland(i){
  };
  lay(shore,14,24,'#a5ffff65');lay(shore,10,22,'#e2fff4bd');lay(shore,8,20,'#7f5e4b');lay(shore,6,17,'#fad490');
  lay(allLand,2.4,7,grass||base);
- const wash=vaultMode?base:['#2a835d','#859943','#ab5345','#195f44','#87733c','#dceeff','#5a588f','#c99537'][i];
+ const wash=dark?'#25485a':vaultMode?base:['#2a835d','#859943','#ab5345','#195f44','#87733c','#dceeff','#5a588f','#c99537'][i];
  lay(allLand,2.4,7,wash,vaultMode?.86:[.27,.26,.82,.55,.54,.92,.81,.6][i]);
  // Light pools and faint shadows cross tile boundaries.
  z.save();
@@ -177,7 +179,7 @@ function paintedIsland(i){
  z.restore();
  lay(lanes,6,13,'#33472937');lay(lanes,4.2,11,hi);
  lay(lanes,2.9,10,'#aa784ddd');lay(lanes,1.8,8.7,(!vaultMode?sand:stone)||road);
- const tint=vaultMode?road:['#d5955e','#ffdf95','#a65031','#a47450','#eba75d','#cfe8ff','#7172ac','#ffda90'][i];
+ const tint=dark?'#388b84':vaultMode?road:['#d5955e','#ffdf95','#a65031','#a47450','#eba75d','#cfe8ff','#7172ac','#ffda90'][i];
  lay(lanes,1.8,8.7,tint,vaultMode?.8:[.28,.33,.69,.58,.33,.84,.72,.47][i]);
  if(!isPassage()&&!vaultMode){
   const paved=lanes.filter(([x,y])=>railMode()||bellCoast()&&x>=42*R&&x<=58*R&&y>=39*R&&y<=55*R||Math.abs(x/R-south())<=10&&y>=39*R||y<=18*R);

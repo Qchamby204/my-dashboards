@@ -46,7 +46,8 @@ function saveCard(n){
  <div class="logTools logEdit">${btn(ico('restart')+' Reset game','askSave('+n+',0)','small')}${btn(ico('trash')+' Delete save','askSave('+n+',1)','small')}</div>`:'';
  const undo=prior.d?`<button class="logUndo" onclick="askSave(${n},2)">${ico('undo')} <span>Restore backup <small>${safeText(prior.d.hero||'Rowan')} · ${areas[prior.d.i].n} · ${prior.d.caught.length} caught</small></span></button>`:'';
  const migration=readJourney(saveKey(n)+'.previous').d;
- return `<section class="logCard${here?' logActive':''}">${head}${stripe}<div class="logTools">${play}${empty?file:''}</div>${tools}${d?.battle?'<small>Finish the battle to export a file.</small>':''}${undo}${migration?btn('Export pre-update backup','exportSlot('+n+',true)','small wide'):''}</section>`
+ const checkpoint=bad?readJourney(checkpointKey(n)).d:null;
+ return `<section class="logCard${here?' logActive':''}">${head}${stripe}<div class="logTools">${play}${empty?file:''}</div>${tools}${d?.battle?'<small>Finish the battle to export a file.</small>':''}${undo}${checkpointButton(n,checkpoint)}${migration?btn('Export pre-update backup','exportSlot('+n+',true)','small wide'):''}</section>`
 }
 function slotMenu(){
  if(mode!=='title')return;
@@ -109,7 +110,10 @@ function writeJourney(n,before,next,restore=false){
    if(before){if(older===null)localStorage.removeItem(recovery);else localStorage.setItem(recovery,older)}
    throw err
   }
-  if(restore&&!before)try{localStorage.removeItem(recovery)}catch{}
+  try{
+   localStorage.removeItem(checkpointKey(n));
+   if(restore&&!before)localStorage.removeItem(recovery)
+  }catch{}
   return true
  }catch{saveError();return false}
 }

@@ -21,6 +21,7 @@ const sideJobs=[
 ];
 function choicePerk(n){return (n===1?'Moon nectar • Start with one extra Harmony note':'Prism chime • Start with +1 defence')+' in major battles on this island.'}
 function journal(){
+ if(onVoltridgeRoute())return voltJournal();
  if(isPassage())return windJournal();
  if(railMode())return railJournal();
  const i=S.i,b=ch(),stageNow=taskName(),lost=books.filter((_,j)=>has('verse',j)).length;
@@ -29,13 +30,17 @@ function journal(){
  <div class="line"><h3>${stageNow}</h3><small>${player()}</small></div>
  <p>${clue()}</p>
  ${vaultMode?sealsUI():''}
+ ${voltAftermath()?'<p>'+voltAftermath()+'</p>':''}
+ ${i===5&&onMainland()&&thingsMap.has('voltWitness')?btn(has('voltWitness')?'Revisit Voltridge’s witness':'Meet Voltridge’s witness',"go('voltWitness')",'small sea'):''}
  <div class="grid">${btn(guiding?'Hide trail':'Show trail','guidePath()','small')}${btn('Walk there','go(taskId())','small primary')}</div>
+ ${btn('Stuck?','progressHelp()','small')}
  ${roofLink()}${ferryLink()}
+ ${i===4&&voltridgeChoice()!==null&&bridgeOpen()?btn(darkVoltridge()?'Lantern tunnels':'Mountain lift station',"go('bridge')",'small sea'):''}
  <details class="posted" ${!bellCoast()?'open':''}><summary>Island activities and travel</summary><div class="stack">
  ${bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():""}${onMainland()?fieldLink():''}${!vaultMode?watchLink():''}
  ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${linkCrests()}${!vaultMode?lanternLink()+ticketButton():''}</div></details>
  <div class="line"><h3>Island notes</h3>${btn('Map','islandMap()','small')}</div>
- <div class="questList">${[['meet','Speak to '+castNames[b.friend]],['trace','Investigate '+b.site],['guard','Win the trail match'],['span','Open the crossing'],['rescue','Help on the Windways'],['deep','Calm the guardian in '+b.vault],['gym','Earn the '+locationData().crest+' Crest']].map(([k,t])=>'<div class="'+(has(k)||S.crests>i?'done':'')+'">'+ico(has(k)||S.crests>i?'check':'star')+t+'</div>').join('')}</div>
+ <div class="questList">${[['meet','Speak to '+castNames[b.friend]],['trace','Investigate '+b.site],['guard','Win the trail match'],['span','Open the crossing'],[i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?'voltEvidence':'rescue',i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?'Recover Ada’s evidence':'Help on the Windways'],['deep','Calm the guardian in '+b.vault],['gym','Earn the '+locationData().crest+' Crest']].map(([k,t])=>'<div class="'+(has(k)||S.crests>i?'done':'')+'">'+ico(has(k)||S.crests>i?'check':'star')+t+'</div>').join('')}</div>
  ${has('trace')?'<div class="row">'+b.answer[chapterState().choice===1?1:0]+'<small class="mt">'+choicePerk(chapterState().choice)+'</small></div>':''}
  ${courierButtons()}
  <details class="posted"><summary>Off the main trail</summary><div class="stack">
@@ -75,6 +80,7 @@ function tryBridge(j){
  fieldScene([[v[0],v[4]]],()=>{flag('span');save();flash();showMap();toast('Crossing open • '+taskName())},'Lower bridge',bgLocal(),false)
 }
 function vaultGuide(){
+ if(S.i===4&&voltridgeChoice()!==null&&!routeClear())return hint(16,'The Copper engine needs Ada’s evidence. The crossing leads to '+(darkVoltridge()?'Oda’s lantern tunnel.':'Ivo’s mountain lift.'));
  if(bridgeOpen()&&!routeClear())return msg('A call for help','A signal blocks the way to '+ch().vault+'. Meet the waiting crew on '+pathNames[S.i][0]+'.',startPassage,'Enter the Windways');
  if(!bridgeOpen())return hint(5,'The far bank is cut off until the crossing opens.');
  modal(ch().vault,`<div class="stack"><div class="journalArt" style="background-image:url(story/${ch().art}.webp)"></div><p>${ch().inside}</p><small>Visit these seals in order. The spring restores your party. You can leave and return without losing progress.</small>${sealsUI()}${btn('Enter','enterVault()','primary')}</div>`)
@@ -90,7 +96,7 @@ function touchSeal(n){
  'A wet cork rolls down the line of bottles. One jar starts to rattle.',
  'Molten glass slips from the mould. Lio finishes another bar of her song.',
  'A new ring grows around the roots. You see a tower rising in the distance.',
- 'A row of windows across the valley lights up in sequence.',
+ darkVoltridge()?'A green pulse answers from under the mountain. Above it the village stays dark.':'A row of windows across the valley lights up in sequence.',
  'A face in the ice turns towards you. Around it a crack forms the shape of a ship.',
  'Somewhere under your feet, a second heartbeat joins the first.',
  'A voice drifts out of a broken jar and heads for home.'
@@ -111,7 +117,7 @@ function storyAction(id){
  case 'friend':
  if(has('meet')||done){
  fieldScene([[b.friend,done?['The bells are back in tune. The little one still rings late, like you.','A child fetched a whole laugh out of the surf this morning.','Dad remembered the last verse. I let him sing it wrong.','The old stump put out a new branch.','The goats have eaten the copper tape. I have questions.','I think I’ll speak forwards for a while.','I’m learning the second part of the duet.','When we get home I’m going to make glasses. I’ve had enough of uniforms.'][i]:has('trace')?b.answer[c.choice===1?1:0]:b.first[1]],[b.friend,()=>S.caught.includes(50)?'I heard it, '+player()+'. Both of them. For once, nobody in town had anything to say.':clue()]],closeUI,'See you');break}
- fieldScene([[b.friend,b.first[0]],[b.friend,b.first[1]]],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
+ fieldScene([[b.friend,b.first[0]],[b.friend,b.first[1]],...(voltAftermath()?[[b.friend,voltAftermath()]]:[])],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
  case 'site':
  if(!i&&has('meet')&&!S.flags.firstWild&&!S.flags.taught){S.flags.firstWild=true;save();encounter(null,true);return true}
  if(!pred('meet')){hint(b.friend,'Someone in town knows what this is. Find '+castNames[b.friend]+' first.');break}
@@ -123,6 +129,10 @@ function storyAction(id){
  if(!pred('trace')&&!has('guard'))hint(4,'Let’s see what we can learn at '+b.site+' before we battle.');
  else mentorDuel();break;
  case 'bridge':
+ if(i===4&&voltridgeChoice()!==null&&pred('guard')){
+  if(!bridgeOpen())flag('span');
+  openVoltridge();break
+ }
  if(bridgeOpen()){talk('Bridge watch',b.bridge[0],'The way is clear. There’s a camp just beyond the bridge if your team needs a rest.','Walk to camp',()=>go('camp'),closeUI);break}
  if(!pred('guard')||!pred('trace')){hint(b.bridge[0],'I need your evidence and a match on the trail before I can release the bridge.');break}
  crossing();break;

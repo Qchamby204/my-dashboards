@@ -4,6 +4,7 @@ const crestArt=i=>'crests/'+(i+1)+'.webp';
 const islandArt=i=>'sea/'+(i+1)+'.webp';
 const sealSong=[[392,494,587,784],[330,440,523,659],[294,370,440,588],[349,440,523,698],[494,622,740,988],[370,440,554,740],[294,349,440,698],[392,523,659,784,988,1047]];
 function mapUI(ferry=false){
+ if(onVoltridgeRoute())return islandMap();
  if(!ferry||vaultMode)return islandMap();
  seaChart(S.crests===S.i+1&&S.crests<8?S.crests:S.i)
 }
@@ -72,12 +73,13 @@ function viewCrest(i,sfx=true){
 }
 function linkCrests(){return '<button class="keycase" onclick="passport()"><span>'+ico('crest')+' Crest case</span><div>'+areas.map((a,j)=>'<img class="'+(j<S.crests?'':'unwon')+'" src="'+crestArt(j)+'" alt="">').join('')+'</div></button>'}
 function fastPlaces(){
- const keys=isPassage()?['heal','shop']:(vaultMode?['spring','exit']:railMode()?['heal','shop']:['heal','shop',...(bridgeOpen()?['camp']:[])]);
- return '<div class="fastPlaces">'+keys.map(key=>'<button onclick="go(\''+key+'\')">'+ico(({heal:'heart',spring:'heart',shop:'bag',station:'train',exit:'run',camp:'moon'})[key])+' '+thingsMap.get(key).label+'</button>').join('')+'</div>'
+ const keys=onVoltridgeRoute()?[voltridgeChoice()===1&&S.y<11?'voltUpperLift':'voltExit']:isPassage()?['heal','shop']:(vaultMode?['spring','exit']:railMode()?['heal','shop']:['heal','shop',...(bridgeOpen()?['camp']:[])]);
+ return '<div class="fastPlaces">'+keys.map(key=>'<button onclick="go(\''+key+'\')">'+ico(({voltExit:'run',voltUpperLift:'run',heal:'heart',spring:'heart',shop:'bag',station:'train',exit:'run',camp:'moon'})[key])+' '+thingsMap.get(key)?.label+'</button>').join('')+'</div>'
 }
 function recents(){
  const d=S,now=Date.now();
  if(!d.lastPlayed||now-d.lastPlayed<3600000||stage()==='meet'&&d.crests===0&&d.area==='coast')return;
+ if(onVoltridgeRoute())return voltJournal();
  if(d.area!=='coast'){
   const target=vaultMode?'spring':'heal',bg=isPassage()?routeArt(S.i):railMode()?stopArt(S.i):backdrop(ch().art);
   return modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#061b35e8,transparent),url('+bg+')"><h2>'+zoneName()+'</h2></div><h3>'+taskName()+'</h3><p>'+clue()+'</p>'+btn('Walk there','go(taskId())','primary')+btn('Find a rest stop',"go('"+target+"')",'small')+'</div>')

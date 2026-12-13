@@ -77,7 +77,7 @@ function railHint(){
  return {contact:has('posted')?'Take the eight stamps to the platform for the last run.':'Find '+castNames[i+32]+' near the old line. Ask about the night of the Great Squall.',case:stops[i].clue,post:'Put the letter in the red postbox. Stay a moment to see who comes to collect it.',station:nextStop()>=0?'Another letter is waiting at '+stops[nextStop()].name+'. You can also challenge '+castNames[i+40]+' here.':stamps()<8?'Earn the next crest on the coast to open another stretch of line.':'All eight letters have reached their homes. Try the platform challenges or find the remaining wildlings.'}[railObjective()]
 }
 function starMap(){
- if(vaultMode){toast('Leave the vault to catch the train.');return}
+ if(vaultMode||onVoltridgeRoute()){toast('Return to the coast to catch the train.');return}
  if(!S.flags.mailbag){
  reelStart('The Starline   /   A late delivery',stopArt(0),[
  [32,'Hang on! Is this yours? A little mouse dragged it up the steps. It’s got the same ribbon as you.'],
