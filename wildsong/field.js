@@ -47,16 +47,22 @@ function footstep(){
  let k=terrain(S.x,S.y);
  tone(k==='='?138:k==='g'?355:189,.058,.012,k==='g'?'sine':'triangle')
 }
+function walkingTarget(){return thingsMap.get(onArrival)||portBearing()||thingsMap.get(objective())}
+function walkingGoal(){
+ const side=onArrival!==taskId()&&thingsMap.get(onArrival);
+ return side?.label||portBearing()?.label||taskName()
+}
 function routeFeedback(){
+ if(mode==='map'&&thingsMap&&screenEl.innerHTML){redrawCompass();pointGuide()}
  let p=onArrival&&thingsMap.get(onArrival),goButton=$('goKey');
  if(!goButton)return;
- let running=!!p&&path.length>0;
+ let running=!!p&&!!(path.length||clock);
  goButton.innerHTML=running?ico('stop')+' Stop':ico('run')+' Go';
  goButton.setAttribute?.('aria-label',running?'Stop walking':'Walk to objective');
  goButton.classList?.toggle('halt',running)
 }
 function quickGo(){
- if(onArrival&&path.length){onArrival=null;targetTile=null;path=[];routeFeedback();if(onMainland())updateSurvey();return}
+ if(onArrival&&(path.length||clock)){onArrival=null;targetTile=null;path=[];routeFeedback();return}
  go(portBearing()?.id||taskId())
 }
 art.stop='M6 5h12v14H6z M10 6v12m4-12v12';
@@ -123,8 +129,14 @@ function fieldLife(t,X,Y,u){
  c.restore()
 }
 function signLabel(p,x,y,s,w,h,main){
+ if(!main&&(x<w*.5+5||x>innerWidth-w*.5-5||y<h+7||y>innerHeight-8))return;
  const box={left:x-w*.5,top:y-h,w,h,p};
  if(x+w*.5<0||x-w*.5>innerWidth||y<0||y-h>innerHeight)return;
+ if(main){
+  if(x<0||x>innerWidth||y<0)return;
+  x=lim(x,w*.5+5,innerWidth-w*.5-5);
+  box.left=x-w*.5;box.top=Math.max(6,box.top)
+ }
  // Keep the rider and their companion visible when approaching a marker from above.
  const riding=mount();
  const top=innerHeight*.5-unit*(riding==='fly'?3.05:riding?2.34:1.57);
@@ -135,11 +147,21 @@ function signLabel(p,x,y,s,w,h,main){
  if(overlaps()&&!main)return;
  hitSigns.push(box);y=box.top+h;
  c.save();c.textAlign='center';c.textBaseline='middle';
- c.fillStyle=main?'#ffe29a':'#0a1d3be6';c.strokeStyle=main?'#5d3622':'#ffedcaac';c.lineWidth=1.35;
+ if(main){
+  const gold=c.createLinearGradient(0,y-h,0,y);
+  gold.addColorStop(0,'#fffbe5');gold.addColorStop(.5,'#ffdf91');gold.addColorStop(1,'#edac4c');c.fillStyle=gold
+ }else c.fillStyle='#081c38e8';
+ c.strokeStyle=main?'#60351b':'#ffe7b6b0';c.lineWidth=1.35;
  c.shadowBlur=6;c.shadowColor='#0e163688';c.shadowOffsetY=2;
  c.beginPath();c.roundRect(x-w/2,y-h,w,h,h/2);c.fill();c.shadowColor='transparent';c.stroke();
  c.beginPath();if(p.id==='watch'){c.moveTo(x-4,y-h+1);c.lineTo(x,y-h-4);c.lineTo(x+4,y-h+1)}else{c.moveTo(x-4,y-1);c.lineTo(x,y+4);c.lineTo(x+4,y-1)}c.fill();
- c.fillStyle=main?'#43283a':'#fff9e8';c.fillText(s,x,y-h*.48);c.restore()
+ if(main){
+  c.beginPath();c.roundRect(x-w/2+2,y-h+2,w-4,h-4,h/2);c.strokeStyle='#fff8cd';c.lineWidth=1;c.stroke();
+  const a=x-w*.5+h*.53,b=y-h*.5;
+  c.beginPath();c.arc(a,b,h*.36,0,7);c.fillStyle='#28324b';c.fill();
+  watchSpark(a,b,h*.22,'#ffdc77')
+ }
+ c.fillStyle=main?'#392137':'#fff9e8';c.fillText(s,x+(main?10:0),y-h*.48);c.restore()
 }
 function findTap(e,x,y){
  const label=hitSigns.find(b=>e.clientX>=b.left-3&&e.clientX<=b.left+b.w+3&&e.clientY>=b.top-3&&e.clientY<=b.top+b.h+3);

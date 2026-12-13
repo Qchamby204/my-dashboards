@@ -34,7 +34,7 @@ function name(m){return (m.glow?'✦ ':'')+(nickText(m.nick)||names[m.id])}
 function toast(msg){$('toast').textContent=msg;$('toast').className='show';clearTimeout(tipTimer);tipTimer=setTimeout(()=>$('toast').className='',2550)}
 function flash(){if(motionLow)return;if($('flash').animate)$('flash').animate([{background:'#fff6c8',opacity:.9},{opacity:0}],{duration:420})}
 function focusOverlay(v){screenEl.inert=v;$('tools').inert=v}
-function closeUI(){stopStick();focusOverlay(false);over.innerHTML='';esc=null;keys.clear();if(mode==='map')routeFeedback()}
+function closeUI(){duetDraft=null;stopStick();focusOverlay(false);over.innerHTML='';esc=null;keys.clear();if(mode==='map')routeFeedback()}
 function back(){if(!busy&&esc)esc()}
 function modal(title,html,leave=closeUI,big=false){
  clearToast();
@@ -54,7 +54,7 @@ function loadGame(){const {d}=readJourney(key);if(!d)return null;try{return reta
 function register(id,owned=true){perm(S.seen,id);if(owned)perm(S.caught,id)}
 function locationData(){return areas[S.i]}
 function party(){return B?.squad||S.team}
-function playMode(n){clearToast();mode=n;closeUI();$('world').style.display=n==='map'?'block':'none';screenEl.innerHTML='';$('sparks').innerHTML='';$('tools').innerHTML='';keys.clear();path=[];melody=0;seq++}
+function playMode(n){clearToast();screenEl.innerHTML='';mode=n;closeUI();$('world').style.display=n==='map'?'block':'none';$('sparks').innerHTML='';$('tools').innerHTML='';keys.clear();path=[];melody=0;seq++}
 let sound=false,ctx=null,melody=0;
 function tone(h=650,d=.13,v=.05,w='triangle',delay=0){
  if(!ctx||!sound)return;

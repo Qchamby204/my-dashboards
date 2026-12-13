@@ -47,11 +47,13 @@ function paint(i){
  return surface
 }
 function go(id){
- if(mode!=='map')return;closeUI();let p=thingsMap.get(id);if(!p)return;
+ if(mode!=='map')return;
+ path=[];onArrival=null;targetTile=null;
+ closeUI();let p=thingsMap.get(id);if(!p)return;
  if(bellCoast()&&S.haven?.explore&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
  if(p.special&&mount()!=='fly'&&mount()!==p.special)return rideTo(id);
  let r=bestTrail(p);if(!r){toast(!railMode()&&!bridgeOpen()&&!vaultMode?'The crossing is closed. Check your journal.':'Find a path around the water.');return}
- path=r;onArrival=id;targetTile=null;routeFeedback();if(onMainland())updateSurvey();if(!path.length)arrive()
+ path=r;onArrival=id;targetTile=null;routeFeedback();if(!path.length)arrive()
 }
 function arrive(){let id=onArrival;onArrival=null;targetTile=null;routeFeedback();if(id)interact(id)}
 function mapTap(e){
@@ -59,7 +61,7 @@ function mapTap(e){
  let x=(e.clientX-innerWidth/2)/unit+camX,y=(e.clientY-innerHeight/2)/unit+camY;
  let p=findTap(e,x,y);
  if(p){go(p.id);return}
- if(!mount()&&!clock&&Math.abs(x-buddyX)<.52&&Math.abs(y-(buddyY-.24))<.57)return checkIn();
+ if(!mount()&&!clock&&Math.abs(x-buddyX)<Math.max(.62,19/unit)&&Math.abs(y-(buddyY-.24))<Math.max(.66,20/unit))return checkIn();
  onArrival=null;routeFeedback();
  let u=Math.round(x),v=Math.round(y),r=route(S.x,S.y,u,v);if(!r)r=route(S.x,S.y,u,v,true);
  path=r||[];targetTile=path.length?[u,v]:null;
@@ -75,7 +77,7 @@ function hpbar(m){return '<div class="hp"><i style="width:'+m.hp/maxhp(m)*100+'%
 function hud(){
  if(mode!=='map')return;
  let m=lead();
- screenEl.innerHTML=dawnHud(m);near=null;nearby();redrawCompass();pointGuide();routeFeedback()
+ screenEl.innerHTML=dawnHud(m);near=null;nearby();routeFeedback()
 }
 function nearby(){
  let p=landmarks.filter(p=>active(p)&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1).sort((a,b)=>(b.id===taskId())-(a.id===taskId()))[0];
@@ -140,22 +142,26 @@ function renderMap(t){
  const X=x=>Math.round(ww*.5+(x-camX)*u),Y=y=>Math.round(hh*.5+(y-camY)*u);
  seaFloor(motionLow?0:t,X,Y,u);
  c.imageSmoothingEnabled=true;c.drawImage(ground,X(-.5),Y(-.5),Math.ceil(u*W),Math.ceil(u*H));
+ const focus=walkingTarget();
+ if(S.area==='vault')vaultFloor(t,X,Y,u);
  if(targetTile){c.beginPath();c.strokeStyle='#fffcc9';c.lineWidth=3;c.ellipse(X(targetTile[0]),Y(targetTile[1]),u*.32,u*.19,0,0,7);c.stroke()}
  if(railMode()&&!motionLow)railWeather(t,X,Y,u);
- if(guiding||path.length){
- let dest=thingsMap.get(objective()),steps=path.length?path:bestTrail(dest);
- let cx=S.x,cy=S.y;for(let d of steps||[]){cx+=dirs[d][0];cy+=dirs[d][1];c.beginPath();c.arc(X(cx),Y(cy),u*.095,0,7);c.fillStyle='#ffef96';c.fill();c.strokeStyle='#965821';c.stroke()}
- }
+ if(guiding||path.length)pathLight(t,X,Y,u,path.length?path:bestTrail(focus));
+ if(focus&&active(focus)&&(!focus.legend||foundLair(focus.legend))&&Math.abs(focus.x-tx)*u<ww/2+u*2&&Math.abs(focus.y-ty)*u<hh/2+u*2)
+  trailFocus(focus,t,X(focus.x),Y(focus.y+.43),u);
  const drawables=[...trees.filter(p=>Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...(bellCoast()?portWalkers(t):keyCoast()?reefWalkers(t):cinderCoast()?cinderWalkers(t):atFern()?fernFolk(t):[]),...(mount()?[]:[{x:buddyX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  const tags=[];
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
  let x=X(p.x),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
- if(p.mon&&p.id&&(bellCoast()||onVoltridgeRoute()||onSounding())){
+ if(p.mon&&p.id&&(onMainland()||onVoltridgeRoute()||onSounding()||S.area==='vault')){
   wildPose(p,t,x,y,u);
   if(p.sight!==undefined&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
   else if(p.label&&showTag(p))tags.push([p,x,y-h-6]);
   continue
+ }
+ if(S.area==='vault'&&/^seal[0-3]$/.test(p.id)){
+  showSeal(p,t,x,y,u);if(showTag(p))tags.push([p,x,y-u*1.94-7]);continue
  }
  if(p.kite){drawKite(t,x,y,u);if(showTag(p))tags.push([p,x,y-h-10]);continue}
  if(p.legend){
@@ -163,7 +169,10 @@ function renderMap(t){
  if(foundLair(p.legend))tags.push([p,x,y-1.35*u]);continue
  }
  let im=coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame():p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
- if(!grass){c.fillStyle=p.who?'#23304455':'#162d3e3e';c.beginPath();c.ellipse(x,y-u*.08,w*.39,u*.14,0,0,7);c.fill()}
+ if(p.who||p.buddy){
+  c.save();c.translate(x,y-u*.075);c.scale(1,.25);
+  poolLight(0,0,w*.49,'#17213e',.63);c.restore()
+ }else if(!grass){c.fillStyle='#162d3e3e';c.beginPath();c.ellipse(x,y-u*.08,w*.39,u*.14,0,0,7);c.fill()}
  if(!vaultMode&&!railMode()){
   if(grass){w=u*1.27;h=u*.86}
   if(!p.id&&p.obj===14){w=1.15*u;h=2.15*u;x+=u*.21}
@@ -194,20 +203,12 @@ function renderMap(t){
  c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));c.restore();
  if(p.buddy)trailTell(x,y-h,u);
  if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
- if(p.label&&showTag(p))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
+ if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
  }
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
- for(let [p,x,y]of tags.sort((a,b)=>Number(b[0].id===taskId())-Number(a[0].id===taskId()))){
- let main=p.id===taskId(),s=(p.trainer!==undefined&&has('trainer'+p.trainer+'-')?'✓ ':main?'★ ':p.id.startsWith('seal')&&has(p.id+'-')?'✓ ':'')+p.label;
- let size=lim(Math.round(unit*.28),14,17);c.font='bold '+size+'px Nunito, sans-serif';let w=c.measureText(s).width+21,h=size+11;
- if(main&&!motionLow)y+=Math.sin(t*.005)*3;
- signLabel(p,x,y,s,w,h,main)
- }
- if(vaultMode){
- let glow=c.createRadialGradient(ww/2,hh/2,u*1.5,ww/2,hh/2,Math.max(ww,hh)*.61);glow.addColorStop(0,'#10123200');glow.addColorStop(1,'#0a1136ad');c.fillStyle=glow;c.fillRect(0,0,ww,hh);
- for(let l=0;l<40;l++){c.fillStyle='#fffbb590';c.fillRect((rd(l,24)*ww+t*.009)%ww,(rd(l,11)*hh+t*.022)%hh,3,3)}
- }
- if(!vaultMode&&[2,4,5,6,7].includes(S.i))for(let l=0;l<70;l++){
+ if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
+ drawFieldLabels(tags,focus,t,u);
+ if(!vaultMode&&!motionLow&&[2,4,5,6,7].includes(S.i))for(let l=0;l<70;l++){
  c.fillStyle=['','','#ffc477b0','','#b5d2f055','#ffffffbc','#c6b6ff90','#ffe7a0ba'][S.i];
  c.fillRect((rd(l,24)*ww+t*.015)%ww,(rd(l,11)*hh+t*(S.i===4?.43:.037))%hh,3,S.i===4?13:3)}
 }

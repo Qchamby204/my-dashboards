@@ -30,7 +30,7 @@ vm.createContext(context)
  for(const mod of modules) vm.runInContext(contents(mod),context,{filename:mod});
  const source=fs.readFileSync(path.join(__dirname,file+'.js'),'utf8');
  return vm.runInContext(`(async()=>{
-paint=()=>({getContext:()=>({fillRect(){}})});renderMap=()=>{};sizeMap=()=>{};fx=async()=>{};animate=()=>({});popup=()=>{};updateBattle=()=>{};teamUI=()=>{};drawNotes=()=>{};let hits=0;
+paint=()=>({getContext:()=>({fillRect(){}})});renderMap=()=>{};sizeMap=()=>{};fx=async()=>{};animate=()=>({});popup=()=>{};${file==='wild-duet'?'':'updateBattle=()=>{};'}teamUI=()=>{};drawNotes=()=>{};let hits=0;
 let seed=42;Math.random=()=>((seed=seed*16807%2147483647)-1)/2147483646;
 let storage={};localStorage.setItem=(k,v)=>storage[k]=v;localStorage.getItem=k=>storage[k]||null;
 function pass(){while(reel)nextLine(reel.rows[reel.n][2]?.answer??0);while(evolutionNext)evolutionNext();if(review)resolveOffer(false,true)}
@@ -73,6 +73,7 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
  for(const sprite of [1,2,3,4,5,6,7,8,9,...Array.from({length:9},(_,j)=>1+j+'-pose'),'1-back','4-back','7-back','awake3','awake6','awake9','vista3','vista6','vista9','swim-0','swim-1','swim-2']){
   assert.equal(contents('first/'+sprite+'.webp').slice(0,4),'RIFF','first '+sprite)
  }
+ await play('wild-duet');
  await play('soundings',battles);
  await play('friends',battles);
  await play('fork',battles);

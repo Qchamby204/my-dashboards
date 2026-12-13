@@ -11,7 +11,7 @@ function encounter(id,first=false){
 }
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
- S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Gentle tap won’t knock out. Then use Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
+ S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Try Gentle tap, then Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
  S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
@@ -33,6 +33,7 @@ function healthBox(m,s,own){
 }
 function figure(m,own){return spiritFigure(m,own)}
 function updateBattle(){
+ planning=false;plannedMove='';
  paintEra();turnRibbon();
  $('field').classList.toggle('ccDusk',!!B.descent);
  let a=ally(),e=opponent();
@@ -45,18 +46,20 @@ function updateBattle(){
  if($('enemy').dataset.id!==B.index+'-'+e.id){$('enemy').innerHTML='<div class="groundMark" id="scarenemy"></div>'+figure(e,false);$('enemy').dataset.id=B.index+'-'+e.id}
  battleScene();
  $('friend').classList.toggle('ko',!a.hp);$('enemy').classList.toggle('ko',!e.hp);
- $('statusline').innerHTML='<div role="status" id="log">'+B.log+'</div><button aria-label="Harmony tactics" class="harmony" onclick="harmonyAction()">'+ico('note')+'<span>'+(B.h>=4?(S.hold?'Holding':'Release'):'Harmony')+'</span> '+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
- let canUse=a.skills.some(k=>useLeft(a,k)>0&&moves[k].p&&k!=='soft');
- $('commands').innerHTML=`<div class="grid moveGrid">${(canUse?a.skills:lastEffort(a)).map((k,j)=>{
+ $('statusline').innerHTML=actionReadout();
+ const cue=battleCue();
+ $('friend').dataset.ready=String(!busy&&releaseReady());
+ $('enemy').dataset.ready=String(!busy&&duetReady());
+ $('commands').innerHTML=`<div class="grid moveGrid">${moveChoices().map((k,j)=>{
  const m=moves[k],eff=strong(m.t,affinity[e.id]),count=useLeft(a,k);
- return `<button class="moveBtn" style="--tone:${cols[m.t]};--flare:${accents[m.t]}" ${busy||!count?'disabled':''} onclick="turn('move','${k}')">
+ return `<button class="moveBtn" style="--tone:${cols[m.t]};--flare:${accents[m.t]}" ${busy||!count?'disabled':''} data-move="${k}" onpointerenter="if(event.pointerType==='mouse')hintMove(this.dataset.move)" onpointerleave="hintMove()" onfocus="hintMove(this.dataset.move)" onblur="hintMove()" onclick="pickMove(this.dataset.move)">
  <span class="moveGlyph">${ico(jewelIcons[m.t])}</span><div class="line"><b>${m.name}</b><small>${k==='last'?'∞':count+'/'+m.pp}</small></div>
  <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
  }).join('')}</div>
- <div class="grid actGrid">${[['team',swapFree()?'Swap free':windBeat()==='gust'||livePass()?'Switch':'Party','teamUI()'],['bag',B.kind==='echo'?'Rules':'Bag','bagUI()'],...(legendFight()?[['chime','Catch','captureUI()'],['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"]]:wild()?[['chime','Catch','captureUI()'],['run','Run',"turn('run')"]]:[['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"],['note','Tactics','tacticsMenu()']])].map(([n,l,act],j)=>btn(battleAction(n)+l,act,j===0&&(swapFree()||windBeat()==='gust'||livePass())?'sea':legendFight()?((j===3&&heavyTurn())||(j===2&&e.hp<=maxhp(e)/2&&!heavyTurn())?'primary':''):j===2&&(wild()||heavyTurn())?'primary':'',busy||(legendFight()?j===3:j===2&&!wild())&&B.turn<B.restUntil)).join('')}</div>`;
+ <div class="grid actGrid">${[['team',swapFree()?'Swap free':windBeat()==='gust'||livePass()?'Switch':'Party','teamUI()'],['bag',B.kind==='echo'?'Rules':'Bag','bagUI()'],...(legendFight()?[['chime','Catch','captureUI()'],['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"]]:wild()?[['chime','Catch','captureUI()'],['run','Run',"turn('run')"]]:[['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"],['note','Tactics','tacticsMenu()']])].map(([n,l,act],j)=>btn(battleAction(n)+(n==='chime'?catchLabel():l),act,n===cue?'cued':j===0&&(swapFree()||windBeat()==='gust'||livePass())?'sea':legendFight()?((j===3&&heavyTurn())||(j===2&&e.hp<=maxhp(e)/2&&!heavyTurn())?'primary':''):j===2&&(wild()||heavyTurn())?'primary':'',busy||(legendFight()?j===3:j===2&&!wild())&&B.turn<B.restUntil)).join('')}</div>`;
 }
 function battleHelp(){
- if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. The HP range estimates damage before critical hits. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> under your opponent’s name. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. New moves wait for your approval. Relearn any move in Party.</p><p>Switching or using an item gives your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
+ if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. Tap Preview to compare moves, then Use to commit. The striped HP is the estimated loss before critical hits. The pale edge shows how much it can vary. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> in the top left. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. In ordinary wild encounters at half HP or less, choose Wild duet to answer a call without a chime. New moves wait for your approval. Relearn any move in Party.</p><p>Switching or using an item gives your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
 }
 function chance(k){
  const base=catchBase(k);return base&&pinOn(ally(),0)?Math.min(100,base+12):base
@@ -72,13 +75,14 @@ function catchBase(k){
  return Math.round(lim(.25+.63*(1-r)+(k==='prism'?.22:0)+(boost?.32:0)+(B.them.burn||B.them.slow?.08:0)-.067*tier(m.id)-(m.id>=49&&m.id<=54?.12:0),.07,boost&&r<=.5?1:.97)*100)
 }
 function captureUI(){
- if(!wild()||busy)return;
+ if(!B||!wild()||busy)return;
+ duetDraft=null;
  const leaveLegend=legendFight()?btn('Leave battle',"turn('run')",'small'):'';
  if(legendFight()&&(!S.items.chime&&!S.items.prism||opponent().hp>maxhp(opponent())/2)){
  let note=!S.items.chime&&!S.items.prism?'Your last chime has sounded. You can stock up at the shop and return to this altar.':'Reduce '+name(opponent())+' to '+Math.floor(maxhp(opponent())/2)+' HP or less first. Four Harmony notes then guarantee a catch.';
  return modal('A distant call','<div class="stack center"><p>'+note+'</p>'+btn('Back to battle','closeUI()','primary')+leaveLegend+'</div>')
  }
- modal('Ring a chime','<div class="stack center"><p>'+name(opponent())+' has '+opponent().hp+' HP left. Lower HP improves your odds.</p><div class="catchBars">'+['chime','prism'].map(ringOption).join('')+'</div><small>'+(!S.flags.taught&&!B.rare?'Your first weakened wildling is a guaranteed catch.':B.h>=4?'Harmony will boost this call.':'At full Harmony, a chime always works at half HP or less.')+'</small>'+leaveLegend+'</div>')
+ modal('Befriend '+name(opponent()),'<div class="stack center"><p>'+name(opponent())+' has '+opponent().hp+' HP left. Lower HP improves your odds.</p><div class="catchBars">'+['chime','prism'].map(ringOption).join('')+'</div><small>'+(!S.flags.taught&&!B.rare?'A chime will always catch your first weakened wildling.':B.h>=4?'Harmony will boost this call.':'At full Harmony, a chime always works at half HP or less.')+'</small>'+duetOffer()+leaveLegend+'</div>')
 }
 function damage(a,b,m,s,t,h=false,crit=false,r=1){
  let A=stats(a.id,a.lv),D=stats(b.id,b.lv);
@@ -169,6 +173,8 @@ function swapTo(i){
 }
 async function turn(action,value,i){
  if(busy||mode!=='battle')return;
+ const reply=action==='duet'?submitDuet():null;
+ if(action==='duet'&&!reply)return;
  if(action==='move'&&useLeft(ally(),value)<1)return;
  if(action==='catch'&&(!wild()||S.items[value]<1||!chance(value)))return;
  if(action==='run'&&!wild())return;
@@ -184,7 +190,9 @@ async function turn(action,value,i){
  if(extraCommand(action,value))return;
  if(action==='guard'||action==='rally')await wait(410);
  if(action==='run'){finish('run');return}
- if(action==='catch'){
+ if(action==='duet'){
+  if(await resolveDuet(reply)){finish('caught');return}
+ }else if(action==='catch'){
  S.items[value]--;const caught=Math.random()*100<chance(value);if(B.h>=4)B.h=0;
  tell('Your '+things[value][0].toLowerCase()+' rings out…');
  let f=$('enemy');fieldEffect(f,f,value==='chime'?9:4,false,false,true);song([440,554,659]);animate(f,[{filter:'brightness(1)'},{filter:'brightness(4)',scale:.75},{filter:'brightness(1)',scale:1}],710);
@@ -222,7 +230,9 @@ async function turn(action,value,i){
  B.turn++;delete B.them.reversed;
  if(windBeat()==='gust')B.restUntil=B.turn;
  if(B.us.pass&&B.us.pass.until<B.turn)delete B.us.pass;
- B.intent=null;B.guarding=false;predict();busy=false;updateBattle();save();if(!ally().hp)teamUI()
+ B.intent=null;B.guarding=false;predict();busy=false;
+ if(battleCue()==='chime'&&(S.items.chime||S.items.prism))B.log='Tap Catch. A chime will work now.';
+ updateBattle();save();if(!ally().hp)teamUI()
 }
 function growOne(m,rewards){
  let old=m.id,oldHP=maxhp(m);m.lv++;
@@ -259,9 +269,10 @@ function finish(result){
  if(B.cove&&m.glow)flag('gleam'+(B.dusk?1:0)+'-');
  if(legendFight()){delete m.standard;delete m.boss;delete m.veteran;delete m.ace}
  joinCrew(m,B.under?'The sunken city':B.cove?tideNames[i]:onVoltridgeRoute()||onSounding()?zoneName():isPassage()?trailModeName():railMode()?stops[i].name:vaultMode?ch().vault:a.n,false,S.team.concat(S.reserve).filter(u=>u.metAs===m.id).length);
+ if(m.firstDuet)growBond(m,3);
  let fresh=!S.caught.includes(m.id);register(m.id);rewardXP(m,true);m.used={};m.hp=maxhp(m);let room=S.team.length<6;(room?S.team:S.reserve).push(m);
  title=names[m.id]+' joined!';extra=catchCard(m,room);
- story=(fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');song([523,659,784,1047]);
+ story=(m.firstDuet?'You sang together. +3 bond. ':fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');song([523,659,784,1047]);
  if(fresh&&m.id===10&&i===0){
  let toRoof=false;
  button='Follow the thread';after=()=>fieldScene([[4,'Look under its wing. There’s a little loop in the thread. I know that knot.',{partner:10}],[4,'Mum called it the little rabbit. She used to tie my shoes with it.',{partner:10,mood:2}],

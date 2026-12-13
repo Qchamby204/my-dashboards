@@ -265,8 +265,8 @@ function wildPose(p,t,x,y,u){
  const n=p.sight,spot=n!==undefined,phase=ferryPhase();
  const beat=t*.001+p.x*.62+p.y,dist=Math.hypot(p.x-tx,p.y-ty);
  const shy=!!mount()&&dist<3,looks=dist<2.6;
- const doze=!spot&&((phase===4&&![16,61,109].includes(p.mon))||(phase<2&&[16,109].includes(p.mon)));
- const flying=spot?n>=3:[10,16,58,61,109,146].includes(p.mon);
+ const doze=bellCoast()&&!spot&&((phase===4&&![16,61,109].includes(p.mon))||(phase<2&&[16,109].includes(p.mon)));
+ const flying=spot?n>=3:affinity[p.mon]===4||[10,16,58,61,109,146].includes(p.mon);
  const drift=motionLow||looks||doze?0:Math.sin(beat*1.37);
  const skip=Math.pow(Math.max(0,Math.cos(beat*3.3)),2);
  const lift=motionLow||doze?0:flying?.09+.08*Math.sin(beat*3):n===2?.08*Math.sin(beat*3.7):n===1?.14*skip:looks?.055*skip:.1*skip;

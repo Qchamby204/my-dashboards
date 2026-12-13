@@ -128,10 +128,7 @@ function havenSky(t,X,Y,u){
    const f=i/(b-a),x=X(a+i),y=Y(yy+2.9*f*(1-f));
    c.save();c.translate(x,y);c.rotate(.09*Math.sin(t*.002+i*.92));
    halo(0,dl,dl*(night?4:2),night?'#ffde6fc9':'#ffc66672');
-   c.strokeStyle='#652331';c.lineWidth=dl*.14;c.fillStyle=i%3?'#da3834':'#ffc542';
-   c.beginPath();c.ellipse(0,dl,dl*.91,dl*1.05,0,0,7);c.fill();c.stroke();
-   c.fillStyle='#ffde7b';c.fillRect(-dl*.13,0,dl*.26,dl*2.33);
-   c.fillStyle='#782e27';for(let k of [0,1.9])c.fillRect(-dl*.6,k*dl,dl*1.2,dl*.28);
+   lanternPaper(dl,i%3===0,night);
    c.restore()
   }
  }

@@ -148,3 +148,75 @@ async function fx(own,m){
  }
 }
 
+
+// Planning is a presentation state only. Never store a selection on either
+// combatant. Every redraw invalidates it, including free swaps and Burst.
+let planning=false,plannedMove='';
+function moveChoices(){
+ const a=ally();
+ return a.skills.some(k=>useLeft(a,k)>0&&moves[k].p&&k!=='soft')?a.skills:lastEffort(a)
+}
+function actionReadout(){
+ const k=plannedMove;
+ const toggle='<button class="planToggle" aria-pressed="'+planning+'" onclick="togglePlan()" '+(busy?'disabled':'')+'>'+(planning?'Cancel':'Preview')+'</button>';
+ const meter='<button aria-label="Harmony tactics, '+B.h+' of 4" class="harmony" onclick="harmonyAction()">'+ico('note')+'<span>'+(B.h>=4?(S.hold?'Holding':'Release'):'Harmony')+'</span> '+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
+ const plan=k?moveExplanation(k):'Pick a move to see its effect. Your turn waits.';
+ const apply=k?'<button class="commitMove" aria-label="Use '+moves[k].name+'" onclick="commitMove()">Use '+ico('arrow')+'</button>':meter;
+ return '<div role="status" id="log">'+(planning?plan:B.log)+'</div>'+toggle+apply
+}
+function moveExplanation(k){
+ const m=moves[k],effect=fxInfo[m.fx]||'';
+ if(B.us.stun)return 'Dazed · Your partner will miss this move.';
+ if(!m.p)return m.name+' · '+effect;
+ const target=B.foes[B.switchTo??B.index],match=strong(m.t,affinity[target.id]);
+ const label=match>1?'Strong':match<1?'Resisted':types[m.t];
+ if(B.switchTo!=null)return 'After switch · '+label+' against '+name(target)+(effect?' · '+effect:'');
+ const [lo,hi]=previewDamage(true,k);
+ let hp=lo===target.hp?'Likely KO':hi===target.hp?'Possible KO':(target.hp-hi)+(lo===hi?'':'–'+(target.hp-lo))+' HP left';
+ if(m.fx==='mercy'&&target.hp<=1)hp='Already at 1 HP';
+ return [label,hp,effect,releaseReady()?'Uses Harmony':''].filter(Boolean).join(' · ')
+}
+function readMoveBar(k){
+ const gauge=$('foeBox')?.querySelector('.life .hp');
+ if(!gauge)return;
+ gauge.classList.toggle('project',false);
+ if(!k||busy||!B||B.switchTo!=null||!moves[k]?.p||B.us.stun)return;
+ const [lo,hi]=previewDamage(true,k),m=opponent(),max=maxhp(m);
+ if(!hi)return;
+ gauge.style.setProperty('--minHP',100*(m.hp-hi)/max+'%');
+ gauge.style.setProperty('--maxHP',100*(m.hp-lo)/max+'%');
+ gauge.style.setProperty('--nowHP',100*m.hp/max+'%');
+ gauge.classList.toggle('project',true)
+}
+function togglePlan(){
+ if(!B||busy||!ally().hp)return;
+ planning=!planning;plannedMove='';
+ refreshPlan()
+}
+function refreshPlan(){
+ $('statusline').innerHTML=actionReadout();
+ $('commands').querySelectorAll?.('.moveBtn').forEach(el=>el.classList.toggle('picked',el.dataset.move===plannedMove));
+ readMoveBar(plannedMove)
+}
+function pickMove(k){
+ if(!B||busy||!ally().hp||!moveChoices().includes(k)||useLeft(ally(),k)<1)return;
+ if(!planning)return turn('move',k);
+ plannedMove=k;refreshPlan()
+}
+function commitMove(){
+ if(!planning||!plannedMove||busy||!B||!moveChoices().includes(plannedMove))return;
+ return turn('move',plannedMove)
+}
+function hintMove(k){if(!planning&&!busy&&B)readMoveBar(k)}
+function catchLabel(){
+ if(!wild()||busy)return 'Catch';
+ if(legendFight()&&opponent().hp>maxhp(opponent())/2)return 'Catch';
+ if((S.items.chime||S.items.prism)&&chance(S.items.chime?'chime':'prism')===100)return 'Catch 100%';
+ return duetReady()?'Catch ♪':'Catch'
+}
+function battleCue(){
+ if(busy||!ally().hp||B.switchTo!=null||B.them.stun||B.them.reversed===B.turn)return '';
+ if(wild()&&!legendFight()&&!S.flags.taught&&!B.rare&&opponent().hp<maxhp(opponent()))return 'chime';
+ if(wild()&&!legendFight()||!moves[B.intent]?.p||B.turn<B.restUntil)return '';
+ return heavyTurn()?'crest':''
+}

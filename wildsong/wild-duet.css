@@ -1,0 +1,22 @@
+.wildOffer{display:grid;gap:6px;border-top:1px solid #d0ba89;padding-top:12px}
+.wildScore{display:grid;gap:12px;text-align:center;line-height:1.3}
+.wildScore>p{font-size:16px}
+.duetView{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:8%;background:linear-gradient(100deg,#07183133,#0c2349d9 80%),var(--view) 50% 65%/cover;border:1px solid #947449;border-radius:16px;overflow:hidden;padding:5px 10px;color:#ffefc8}
+.duetView img{height:clamp(80px,16vh,150px);width:42%;filter:drop-shadow(0 4px 4px #0923457a) drop-shadow(0 0 9px var(--aura))}
+.duetView b{font:700 clamp(18px,4.6vw,26px)/1.1 var(--face);display:block;overflow-wrap:anywhere;text-shadow:0 2px 3px #0c1b30}
+.singReplay{margin-top:8px;min-height:44px;padding:6px 14px;font-size:15px;background:#0a1d39cc;border:1px solid #ffe2a2;border-radius:32px;color:#ffefcf}
+.scoreCall,#duetNotes,.duetKeys,.duetSend{display:flex;justify-content:center;align-items:center;gap:clamp(4px,2vw,11px)}
+.scoreCall{background:linear-gradient(140deg,#112847,#17465c);border-radius:13px;position:relative;isolation:isolate;padding:8px 4px;min-height:84px}
+.scoreCall:before{content:'';position:absolute;left:0;right:0;top:50%;height:37px;transform:translateY(-50%);background:linear-gradient(#ffefb635 1px,transparent 1px) 0 0/100% 9px;z-index:-1}
+.wildScore .n0{--inkNote:#0c776c;--haloNote:#a0ffe2}
+.wildScore .n1{--inkNote:#285fa4;--haloNote:#bfe7ff}
+.wildScore .n2{--inkNote:#864073;--haloNote:#ffcede}
+.replyNote{display:flex;align-items:center;justify-content:center;gap:1px;min-width:0;width:min(13.5vw,56px);height:36px;border-radius:50px;font:700 16px Nunito;color:#091d36;background:var(--haloNote);border:1px solid var(--inkNote)}
+.replyNote svg{width:1em}
+.replyNote.empty{border:1px dashed #718398}
+.scoreCall .n0{translate:0 14px}.scoreCall .n2{translate:0 -14px}
+.duetKeys button{flex:1;min-height:55px;border:1px solid var(--inkNote);border-bottom-width:3px;background:var(--haloNote);border-radius:11px;color:#10203e;font-size:15px}
+.duetKeys b{display:block;font:700 21px var(--face)}
+.duetSend button{flex:1;min-height:45px}.duetSend #sendDuet{flex:2;padding:7px;font-size:16px}
+@media(max-height:730px){.wildScore{gap:8px}.duetView img{height:75px}.wildScore>p{font-size:15px}.duetKeys button{min-height:49px}}
+@media(max-height:530px) and (orientation:landscape){.duetView{padding:0}.duetView img{display:none}.duetView>div{display:flex;align-items:center;gap:16px}.singReplay{margin:0;min-height:38px}.wildScore{gap:7px}.scoreCall{min-height:66px}}

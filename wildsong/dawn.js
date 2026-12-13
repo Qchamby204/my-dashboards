@@ -32,12 +32,12 @@ function selectHero(id,roles,desc){
 }
 function dawnHud(m){
  const zone='<div class="portName"><b>'+(onSounding()?survey().name:locationData().n)+'</b><span>'+ico('crest')+S.crests+'/8</span></div>';
- const task='<div class="todayGoal">'+ico('star')+'<span>'+(portBearing()?.label||taskName())+'</span></div>';
+ const task='<div class="todayGoal">'+ico('star')+'<span id="goalName">'+walkingGoal()+'</span></div>';
  const notes='<div class="compassRow"><span id="zone"></span><span><i id="compass">➤</i><b id="range"></b></span></div>';
  const health='<span class="pocketArt">'+img(m.id,'','')+'</span><div><b>'+name(m)+'</b><small>Lv. '+m.lv+'</small>'+hpbar(m)+'<small class="countHP">Party  '+m.hp+'/'+maxhp(m)+'</small></div>';
  const nav=[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']].map(([icon,label,action])=>'<button class="quickIcon" onclick="'+action+'">'+insignia(icon)+label+'</button>').join('');
  const rideBtn=ridable()?'<button class="quickIcon" onclick="mountPanel()" aria-label="Choose a mount">'+(mount()?'<img src="rides/'+mount()+'-1.webp" class="insignia" alt="">':insignia('ride'))+(mountRoster.find(a=>a[0]===mount())?.[3]||'Ride')+'</button>':'';
- return '<div class="fill hud coastHud"><div class="whereTo"><button class="openJournal" onclick="journal()"><span class="portRose"></span><div class="portText">'+zone+task+notes+'</div></button><button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button></div>'+
+ return '<div class="fill hud coastHud"><div class="whereTo"><button class="openJournal" title="Open journal" onclick="journal()"><span class="portRose"></span><div class="portText">'+zone+task+notes+'</div></button><button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button></div>'+
  (bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools())+(onMainland()?surveyHud():'')+'<button class="lens" aria-label="'+(wideView?'Zoom in':'Zoom out')+'" onclick="changeLens()">'+ico(wideView?'closer':'wider')+'</button>'+
  (guiding?'<button id="trail" onclick="guidePath()">Hide trail</button>':'')+
  '<div class="deckBar"><button class="leadTab" aria-label="Party, '+S.team.length+' of 6. '+name(m)+' level '+m.lv+'" onclick="teamUI()">'+health+'</button><div id="prompt"></div>'+rideBtn+nav+'</div></div>'
@@ -49,10 +49,13 @@ function duelStage(){
  if(B?.coalView!=null)return coalArt(B.coalView,'r');
  if(B?.reefView!=null)return keyArt(B.reefView,'r');
  if(B?.vista!=null)return roomPic(B.vista);
- if(S.i===0&&!legendFight()&&!vaultMode&&!railMode()&&B.kind!=='echo')return 'surge/sunset.webp';
  if(B.starTide)return 'stillwater.svg';
  if(B.event||B.kind==='echo')return 'dawn/arena'+B.field+'.webp';
  if(legendFight())return lairArt(opponent().id);
+ if(bellCoast()){
+  const sky=B.shower?2:ferryPhase();
+  return sky===3?'surge/sunset.webp':sky===0||sky===4?'dawn/arena0.webp':'bg/1.webp'
+ }
  if(onVoltridgeRoute())return backdrop(voltridgeChoice()===0?7:5);
  if(railMode())return stopArt(S.i);
  if(vaultMode&&!isPassage())return backdrop(ch().art);
@@ -101,11 +104,18 @@ function townProps(){
  if(vaultMode||isPassage()||railMode())return;
  const camp=thingsMap.get('camp');
  if(camp)trees.push({x:camp.x-1.6,y:camp.y-.38,obj:9,dressing:'camp',w:2.52,h:2.45});
- const base=south(),themes=['bloom','palm','tree','tree','bloom','pine','bloom','palm'];
+ const base=south(),i=S.i;
+ // Two regional silhouettes frame each arrival. Keep the road clear, with
+ // the same collision cells as older saves, and the familiar red heal sign.
+ const [canopy,accent]=[
+  ['bloom','palm'],['biomes3','biomes2'],['biomes5','biomes4'],['biomes6','biomes7'],
+  ['biomes8','biomes9'],['biomes10','biomes11'],['biomes12','biomes13'],['biomes14','biomes15']
+ ][i];
  const scatter=(name,dx,y,w,h)=>trees.push({x:base+dx,y,obj:9,dressing:name,w,h});
  for(const d of [-1,1]){
-  scatter(themes[S.i],d*3.8,38.4,3.82,3.9);
-  scatter(S.i===5?'pine':'tree',d*6.4,38,3.2,3.1);
+  scatter(canopy,d*3.8,38.4,i===3?4.6:3.82,i===6?4.6:3.9);
+  scatter(i?canopy:'tree',d*6.4,38,3.2,3.1);
+  if(i)scatter(accent,d*(i===7?1.9:2.34),38.4,i===7?1.39:1.87,i===7?3.45:2.18);
   scatter('flowers',d*3.67,38.6,1.68,.9);
   scatter('flowers',d*5.1,38.43,2.1,1);
   scatter('lamp',d*3.01+.25,40.72,1.13,2.29);
@@ -117,18 +127,18 @@ function townProps(){
   scatter('barrels',d*1.39,47.75,1.03,1.12);
   scatter('flowers',d*7,41,1.16,.8);
  }
- scatter('arch',0,38.35,3.55,3.75);
+ if(i===0)scatter('arch',0,38.35,3.55,3.75);
  for(let d of [-1,1]){
-  scatter('terrace',d*5.24,45.46,2.94,2.25);
+  scatter(i?accent:'terrace',d*5.24,45.46,2.94,2.25);
   scatter('flowers',d*1.87,38.9,.99,.64);
   scatter('flowers',d*3.56,41.06,1.25,.7);
   scatter('flowers',d*2.07,44.4,.95,.56);
   scatter('flowers',d*4.7,43.8,1.3,.63);
-  scatter('palm',d*7.35,47.85,2.93,3.14)
+  scatter(i?canopy:'palm',d*7.35,47.85,2.93,3.14)
  }
  scatter('fountain',7.88,45.69,2.8,2.91);
  scatter('barrels',3.96,41.1,.86,1);
- scatter('palm',-4.75,46.41,2.94,3.33)
+ scatter(i?canopy:'palm',-4.75,46.41,2.94,3.33)
 }
 function coastPattern(k,n,ctx){
  if(!townArt[k]?.naturalWidth)return null;
@@ -218,6 +228,7 @@ function harbourRose(z,x,y){
  z.save();z.translate(x,y);z.scale(R/32,R/32);z.globalAlpha=.88;
  const ring=(r,w,col)=>{z.beginPath();z.strokeStyle=col;z.lineWidth=w;z.arc(0,0,r,0,7);z.stroke()};
  z.fillStyle='#fce9b8be';z.beginPath();z.arc(0,0,53,0,7);z.fill();
+ if(S.i){islandInlay(z,S.i,ring);z.restore();return}
  ring(54,2,'#884f34');ring(52,2,'#ffe4a1');ring(49,4,'#377481');ring(46,1,'#a3583b');
  z.setLineDash([2,5]);ring(44,3,'#b97c44');z.setLineDash([]);ring(33,1.5,'#cc945f');ring(21,2,'#ffeebb');
  for(let j=0;j<8;j++){

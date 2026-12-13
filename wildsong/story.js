@@ -124,10 +124,7 @@ function intro(){
  reelStart('Chapter 1   /   The ninth bell',3,[
  [5,()=>names[S.starter]+' is following you already. Give your partner a name if you like. Take these chimes to befriend wildlings you weaken in battle.',{pet:true,partner:S.starter}],
  firstCallRow(),
- [16,()=>S.call?'I saw you listening at the bell. Bring me a tracing of that mark on its rim.':'That whistle of yours woke up the bell. Meet me at the arch. I want to try something.'],
- [4,'My first boat will be orange. When we sail through fog I want everyone to see us coming.',{mood:3}],
- [54,'Come to the lantern festival when you’ve settled in. We’re a drummer short and I’ve heard you can keep a beat.',{bg:'haven/r7.webp'}],
- [4,'Meet Nell by the square. Tap your partner if you lose the trail. The first one to the arch owes the other a bun.']
- ],()=>{S.intro=false;save();hud();toast('Tap to walk or drag to steer. The star opens your journal.')},{ok:'Step outside'})
+ [16,()=>S.call?'You heard it too? I found a mark on the bell. Meet me in the square before Orlo polishes it off.':'Your whistle shook the dust off the bell. There’s a mark underneath! Meet me in the square.']
+ ],()=>{S.intro=false;save();hud();toast('Tap Nell or press Go. Drag to steer.')},{ok:'Step outside'})
 }
 

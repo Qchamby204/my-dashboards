@@ -79,7 +79,7 @@ function paintSurvey(canvas,mini=false){
  let s=canvas.width/W;
  z.drawImage(contour(),0,0,canvas.width,canvas.height);
  z.save();z.scale(s,s);z.lineJoin=z.lineCap='round';
- const goal=thingsMap.get(onArrival)||portBearing()||thingsMap.get(objective());
+ const goal=walkingTarget();
  let x=S.x+.5,y=S.y+.5;
  z.beginPath();z.moveTo(x,y);
  for(let d of path.length?path:bellCoast()&&S.haven?.explore?[]:bestTrail(goal)||[]){

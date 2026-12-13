@@ -262,7 +262,7 @@ function regionalLight(t,X,Y,u){
   }
  }
  // Kite flags and harbour bunting over the village and each trailhead.
- if(!isPassage()||site){
+ if(!bellCoast()&&(!isPassage()||site)){
   const x=isPassage()?mirrorX(14):south(),y=isPassage()?40.5:37.2;
   const col=['#e0454d','#14b5bd','#ff782c','#76ca54','#f2a820','#3b91ed','#bb6bdf','#feb321'][i];
   for(let a=0;a<2;a++){

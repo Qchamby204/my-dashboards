@@ -181,7 +181,9 @@ function leaveVault(){
 }
 function redrawCompass(){
  if(mode!=='map'||!$('compass'))return;
- const p=portBearing()||thingsMap?.get(objective());
+ const p=walkingTarget();
+ const goal=$('goalName'),label=walkingGoal();
+ if(goal&&goal.textContent!==label)goal.textContent=label;
  if(!p){$('range').textContent='See journal';$('zone').textContent=zoneName();return}
  const x=p.x-S.x,y=p.y-S.y;
  $('compass').style.transform='rotate('+Math.atan2(y,x)+'rad)';
@@ -191,7 +193,7 @@ function redrawCompass(){
 }
 function pointGuide(){
  if(!guiding||!$('trail'))return;
- const p=thingsMap.get(objective());const r=bestTrail(p);
+ const p=walkingTarget();const r=bestTrail(p);
  $('trail').textContent=!r?'Crossing closed':r.length?'Follow the golden trail':'Interact nearby'
 }
 function guidePath(){
