@@ -51,9 +51,10 @@ const score={
 function music(){
  const fight=mode==='battle'&&B,field=mode==='map',isBoss=fight&&(legendFight()||['choir','deep','gym','echo','spectre','undertow','silas','penn'].includes(B.kind)),dungeon=field&&vaultMode;
  const zone=field||fight?S.i:0,section=field&&atFern()?(S.fern?.aloft&&S.fern?.route?.era?'rainwood':'bough'):field&&cinderCoast()?(S.cinder?.run?'rails':'brass'):field&&keyCoast()?(S.coral?.dive?.active?'plunge':'salt'):field&&bellCoast()&&(S.haven?.storm||havenZone(S.x,S.y)==='Wreck of the Lark')?'mist':field&&bellCoast()&&(festivalNight()||havenZone(S.x,S.y)==='Lantern Walk')?'lantern':isBoss?'boss':fight?'battle':dungeon?'vault':field&&railMode()?'rail':'coast';
- const time=section==='bough'?307:section==='rainwood'?222:section==='rails'?169:section==='brass'?265:section==='salt'?288:section==='plunge'?497:section==='mist'?478:section==='lantern'?251:isBoss?153:fight?181:dungeon?390:section==='rail'?275:[326,297,276,352,261,386,364,300][zone];
+ const keeper=fight&&B.kind==='gym';
+ const time=keeper?keeperParts[zone][1]:section==='bough'?307:section==='rainwood'?222:section==='rails'?169:section==='brass'?265:section==='salt'?288:section==='plunge'?497:section==='mist'?478:section==='lantern'?251:isBoss?153:fight?181:dungeon?390:section==='rail'?275:[326,297,276,352,261,386,364,300][zone];
  if(sound&&ctx&&!musicOnlyOff&&!document.hidden&&!chapterSound&&!over.querySelector('.pianoKeys')){
- const bars=score[section],phrase=Math.floor(melody/8),beat=melody++%8,bar=bars[phrase%bars.length],root=[220,247,196,175,233,208,185,262][zone];
+ const bars=keeper?keeperScore(zone):score[section],phrase=Math.floor(melody/8),beat=melody++%8,bar=bars[phrase%bars.length],root=[220,247,196,175,233,208,185,262][zone];
  const note=n=>root*2**(n/12);
  if(beat%4===0)tone(note(bar[0]-12),time*.0036,.026,'sine');
  if(beat%4===2&&fight)tone(note(bar[0]-5),.18,.022,'triangle');

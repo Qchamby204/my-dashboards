@@ -22,7 +22,7 @@ function evolveOwl(i,id){
  const m=S.team[i];if(B||!id||dawnWing(m)!==id)return;
  let old=maxhp(m);m.metAs=109;m.id=id;if(m.hp)m.hp+=maxhp(m)-old;
  register(id);offerMove(m,'s'+id);save();hud();
- showEvolution({from:109,id,nick:m.nick,origin:m.origin},()=>reviewUnlocks(()=>detail(i),i))
+ showEvolution({from:109,id,nick:m.nick,origin:m.origin,memory:evolutionLine(m)},()=>reviewUnlocks(()=>detail(i),i))
 }
 function isAscended(m){
  return !!(B?.ascend&&B.ascend.slot===B.ally&&B.ascend.id===m.id&&B.turn<B.ascend.until)

@@ -19,6 +19,7 @@ function previewMoves(){
  }).join('')
 }
 function scout(){
+ if(B.switchTo!=null)return '<div class="readout">Kit will switch to '+name(B.foes[B.switchTo])+'. Choose a move against '+types[affinity[B.foes[B.switchTo].id]]+'.</div>';
  const incoming=moves[B.intent],forecast=B.them.reversed===B.turn?'Gust turned • Safe':B.them.stun?'Dazed • misses this turn':incoming.p?(heavyTurn()?'Heavy hit • ':'')+damageLabel(false,incoming.key):fxInfo[incoming.fx];
  return '<div class="readout"><div class="flex">'+img(opponent().id)+'<div><b>'+name(opponent())+' • '+incoming.name+'</b><small>'+forecast+'</small></div></div><div class="previewMoves">'+previewMoves()+'</div><small>Estimated HP loss before critical hits, based on current stats. Changing moves builds Harmony faster.</small></div>'
 }
@@ -26,9 +27,13 @@ function showRival(kind){
  if(motionLow||quick||['wild','legend'].includes(kind)||!B)return;
  const i=S.i,face=({linn:75,penn:80,jun:66,silas:71,tavi:64,undertow:62,nix:48,watch:watchFaces[i],road:B.coach,echo:S.fleet?.[B.page]?.length?0:8+B.field,guard:locationData().person===4?4:i===7?26:18,trial:thingsMap?.get('trial')?.obj??7,warden:ch().warden,rail:40+i,gym:i+8,extra:7,choir:league[S.choir]?.[1]})[kind];
  const badge=kind==='gym'?'<img class="challengerBadge" src="'+crestArt(i)+'" alt="">':'';
- const portraitArt=kind==='deep'||kind==='spectre'?img(opponent().id):Number.isInteger(face)?versusArt(face):'';
+ const portraitArt=B.rival!=null?rivalImage(B.rival):kind==='deep'||kind==='spectre'?img(opponent().id):Number.isInteger(face)?versusArt(face):'';
  const el=document.createElement('div');el.className='versus';el.style.setProperty('--tint',cols[affinity[opponent().id]]);
- const event=({linn:'Forest ranger',penn:'The mapmaker',jun:'Driver’s test',silas:'The last conductor',tavi:'Glassfin drill',undertow:'The last bottle',nix:'Lantern rival',spectre:'Spirit of the Lark',watch:'The Twelfth Seat',echo:'Echo Cup',gym:'Keeper match',deep:'Vault guardian',rail:'Platform match',choir:'High Choir'})[kind]||'Trainer match';
+ if(kind==='gym'){
+  const [x,y,s]=[[75,-40,.75],[80,28,.96],[0,50,1.4],[12,60,.62],[-50,0,1.18],[0,-52,.78],[28,0,1.62],[0,0,.28]][i];
+  el.className+=' keeper';el.style.setProperty('--inX',x+'%');el.style.setProperty('--inY',y+'%');el.style.setProperty('--inSize',s);el.style.setProperty('--tint',accents[areas[i].t])
+ }
+ const event=kind==='gym'?keeperParts[i][0]:B.rival!=null?rivals[B.rival].style:({linn:'Forest ranger',penn:'The mapmaker',jun:'Driver’s test',silas:'The last conductor',tavi:'Glassfin drill',undertow:'The last bottle',nix:'Lantern rival',spectre:'Spirit of the Lark',watch:'The Twelfth Seat',echo:'Echo Cup',gym:'Keeper match',deep:'Vault guardian',rail:'Platform match',choir:'High Choir'})[kind]||'Trainer match';
  el.innerHTML='<div class="duelStrip"><div class="duelFaces">'+versusArt(0)+img(ally().id)+'</div><div class="challengeTitle">'+badge+'<small>'+event+'</small><h2>'+B.title+'</h2><span>Lv. '+opponent().lv+' • '+(kind==='spectre'?'Two phases':B.foes.length+' wildling'+(B.foes.length===1?'':'s'))+'</span></div><div class="duelFaces other">'+portraitArt+'</div></div>';
  $('field').append(el);setTimeout(()=>el.remove(),1410)
 }
@@ -115,7 +120,7 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  }
  ring(x1,y1,r*(.12+impact),tone,4*fade)
  }}
- if(signature)firstImpact(z,signature,x1,y1,r,(v-.30)/.70);
+ if(signature)signatureStrike(z,signature,x1,y1,r,(v-.30)/.70);
  z.restore();requestAnimationFrame(drawEffect)
  }
  requestAnimationFrame(drawEffect)
@@ -132,8 +137,9 @@ async function fx(own,m){
  const base=[185,390,145,291,494,659,110,587,155,523][m.t];
  tone(base,.24,.05);tone(base*1.5,.21,.04,'sine',.07);
  if(heavy){tone(base*2,.31,.037,'triangle',.12);tone(base*.5,.24,.05,'sine',.11)}
- const user=(own?ally():opponent()).id;
- fieldEffect(src,dst,m.t,heavy,false,false,[3,6,9].includes(user)&&m.key==='s'+user?user:0);
+ const signature=/^s[0-9]+$/.test(m.key)?Number(m.key.slice(1)):0;
+ fieldEffect(src,dst,m.t,heavy,false,false,signature);
+ followMove(own,heavy||signature>0);
  await wait(305);
  tone(m.t===7?660:heavy?75:105,.16,.05,m.t===7?'triangle':'sawtooth');
  if(motionLow){animate(dst,[{outline:'2px solid #fff'},{outline:'2px solid transparent'}],145)}else{

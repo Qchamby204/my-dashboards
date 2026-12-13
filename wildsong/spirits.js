@@ -57,6 +57,10 @@ function forecastSlot(k,count,eff){
  let m=moves[k];
  if(!count)return '<small>Spent</small>';
  if(!m.p)return '<small>'+fxInfo[m.fx]+'</small><small>'+turnOrder(k)+'</small>';
+ if(B.switchTo!=null){
+  const match=strong(m.t,affinity[B.foes[B.switchTo].id]);
+  return '<small class="'+(match>1?'strongMove':match<1?'weakMove':'')+'">'+(match>1?'Strong':match<1?'Resisted':'Neutral')+'</small><small>After switch</small>'
+ }
  const range=previewDamage(true,k),ko=range[0]>=opponent().hp?'KO':range[1]>=opponent().hp?'KO?':'';
  let txt=(m.fx==='mercy'?'Safe · ':'')+damageLabel(true,k);
  return '<small class="'+(eff>1?'strongMove':eff<1?'weakMove':'')+'">'+txt+'</small><small>'+(ko?ko+' · ':'')+turnOrder(k)+'</small>'
@@ -329,7 +333,7 @@ function memoryLane(m,i){
 }
 function rememberChange(i,id){
  const m=S.team[i];if(!m||B||m.metAs>=id||id>m.id||!ancestry(m.id).includes(id))return;
- showEvolution({id,from:id-1,origin:m.origin,nick:m.nick,replay:true},()=>logbook(i))
+ showEvolution({id,from:id-1,origin:m.origin,nick:m.nick,replay:true,memory:evolutionLine(m)},()=>logbook(i))
 }
 function encoreChoices(){
  return '<div class="stack mt">'+btn('Four witnesses • '+taleCount()+'/4','tales()','small sea')+btn('Starline letters • '+stamps()+'/8','starMap()','small')+btn('Echo Cup • '+echoCount()+'/9','album()','small')+'</div>'

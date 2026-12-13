@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 190">
+ <title>Eira, night surveyor</title>
+ <defs>
+  <linearGradient id="coat" x2=".4" y2="1"><stop stop-color="#408896"/><stop offset="1" stop-color="#15364e"/></linearGradient>
+  <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#ecffff"/><stop offset="1" stop-color="#6497be"/></linearGradient>
+ </defs>
+ <g stroke="#102439" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+  <path fill="url(#mist)" d="M39 53q-24 65-12 81l14-7q-5 16-18 22 26 7 53-16l58 12-3-16 23 7q-12-23-14-70Z"/>
+  <path fill="url(#coat)" d="M18 187q4-46 37-55l43-15q49 6 60 70Z"/>
+  <path fill="#b67658" d="M51 58q-9 53 34 66 37-3 47-43l-5-27Z"/>
+  <path fill="#f2b586" stroke="none" d="M59 73q-5 34 26 46 22-1 32-29l-4-23Z"/>
+  <path fill="url(#mist)" d="M41 99q-19-40 13-61 48-25 79 21 9 20-12 53l-10-16 2-17q-9-2-10-21-17 22-44 24l12-16q-21 7-30 33Z"/>
+  <g fill="#102439"><ellipse cx="69" cy="90" rx="3.2" ry="6"/><ellipse cx="97" cy="89" rx="3.2" ry="6"/></g>
+  <path fill="none" stroke-width="2" d="M78 106q5 3 11-1M62 83l11-2M92 81q4-3 11 1"/>
+  <circle fill="#2ce0ea33" stroke="#f9dc87" cx="99" cy="90" r="14"/>
+  <path fill="none" stroke="#e0ad51" stroke-width="2" d="M111 95q15 13 9 40"/>
+  <path fill="url(#coat)" d="M28 58Q47 7 86 10t58 39l26 13q-1 12-25 11-28-21-109 0-26 3-30-6Z"/>
+  <path fill="#203450" d="M32 49q58-23 106-9l6 14Q90 42 28 61Z"/>
+  <path fill="#eab853" d="m118 21 5 14 13 6-13 5-7 11-5-13-12-6 13-4Z"/>
+  <path fill="#b55045" d="M49 112q28 15 74-6l10 22-39 30-40-19Z"/>
+  <path fill="#fa995a" stroke="none" d="m52 115 53 12-20 5-26-6Z"/>
+  <path fill="#174458" d="m43 122 43 39-32-1 7 26-26-34Zm87 1-39 39 24-4-6 26 34-36Z"/>
+  <path fill="#594032" d="m120 143 8 5-33 40H80Z"/>
+  <circle fill="#eeb969" cx="87" cy="156" r="10"/><circle fill="#58dcd5" cx="87" cy="156" r="5"/>
+  <path fill="#db9b47" d="M137 138 118 78l16-5 22 57Z"/><path fill="#f4da92" d="m115 82-4-13 24-8 5 14Zm17 36 18-6 3 9-18 6Z"/>
+  <path fill="#193149" d="M139 146q-20-4-14-23l12-5 4 11q10-13 16-5 3 6-1 24Z"/>
+  <path fill="url(#coat)" d="M132 187q-6-16-2-44l30-4q12 35 6 48Z"/>
+ </g>
+</svg>

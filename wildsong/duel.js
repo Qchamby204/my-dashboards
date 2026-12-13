@@ -12,13 +12,13 @@ function encounter(id,first=false){
 function startBattle(kind,ids,lv,title,rare=false,sight=null){
  if(mode!=='map')return;
  S.battle={kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Gentle tap won’t knock out. Then use Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
- S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else song([294,349,440,587])
+ S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
  screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
  <div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
- <div id="pennant"></div><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div>
+ <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
  updateBattle();if(!ally().hp)teamUI()
 }
@@ -41,8 +41,9 @@ function updateBattle(){
  (windTell()?'<button class="windTell" onclick="tacticsMenu()">'+windTell()+'</button>':'')+
  (livePass()?'<button class="windTell passReady" onclick="teamUI()">'+passNames[livePass()]+' · Switch now</button>':'');
  $('allyBox').innerHTML=healthBox(a,B.us,true)+burstBadge();$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?'<button class="statusPill" onclick="tacticsMenu()">'+(e.hp>maxhp(e)/2?'Weaken to ½ HP':B.descent?'Phase II • Catch':'Ready to catch')+'</button>':B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+fieldLabel()+'</button>':'');
- if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML=figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
- if($('enemy').dataset.id!==String(B.index)){$('enemy').innerHTML=figure(e,false);$('enemy').dataset.id=B.index}
+ if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML='<div class="groundMark" id="scarfriend"></div>'+figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
+ if($('enemy').dataset.id!==B.index+'-'+e.id){$('enemy').innerHTML='<div class="groundMark" id="scarenemy"></div>'+figure(e,false);$('enemy').dataset.id=B.index+'-'+e.id}
+ battleScene();
  $('friend').classList.toggle('ko',!a.hp);$('enemy').classList.toggle('ko',!e.hp);
  $('statusline').innerHTML='<div role="status" id="log">'+B.log+'</div><button aria-label="Harmony tactics" class="harmony" onclick="harmonyAction()">'+ico('note')+'<span>'+(B.h>=4?(S.hold?'Holding':'Release'):'Harmony')+'</span> '+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
  let canUse=a.skills.some(k=>useLeft(a,k)>0&&moves[k].p&&k!=='soft');
@@ -94,6 +95,7 @@ function enemyMove(){
  if(heavyTurn()&&hits.includes(sig))return sig;
  return hits.filter(k=>k!==sig)[(B.turn-1)%Math.max(1,hits.length-1)]||hits[0]
  }
+ const rivalPick=rivalMove(hits);if(rivalPick)return rivalPick;
  let plan=playbook(keys,hits);if(plan)return plan;
  if(wild()||!heavyTurn()&&Math.random()<.14)return pick(hits);
  if(heavyTurn())return hits.sort((x,y)=>moves[y].p-moves[x].p)[0];
@@ -122,7 +124,8 @@ async function attack(own,k){
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
- if(powered)text='Harmony! '+text;
+ if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn()))strikeMark(own,m);
+ if(powered){text='Harmony! '+text;B.sang=true}
  if(crit)effect=' Critical hit!';else if(strong(m.t,affinity[b.id])>1)effect=' Strong hit!';
  popup('−'+dmg,!own,crit||powered?'#ffdd54':'#fffbe4');
  if(own&&m.fx==='duet')B.h=Math.min(4,B.h+1);
@@ -157,10 +160,11 @@ function hitBurn(m,s){if(!m.hp||!s.burn)return false;s.burn--;m.hp=Math.max(0,m.
 function swapTo(i){
  const out=ally(),pass=out.hp&&livePass(),gift=out.hp&&lineGift(out)&&once('gift')?lineGift(out):null;
  B.ally=i;B.us=side();B.us.fresh=true;onSwitch(i);
- const transfer=pass&&passTurn(out,pass);
+ const friend=friendshipSwitch(out),transfer=pass&&passTurn(out,pass);
  const gust=out.hp&&catchWind();
  if(gift){gift[3](out);if(!gust)popup(gift[1],true,'#fff1ae')}
- tell([name(ally())+' takes the lead!',transfer,gift?.[1],gust?'Gust turned':''].filter(Boolean).join(' · '));tone(523);
+ tell([name(ally())+' takes the lead!',friend,transfer,gift?.[1],gust?'Gust turned':''].filter(Boolean).join(' · '));tone(523);
+ if(!out.hp&&party().filter(u=>u.hp).length===1)lastPartner(true);
  if(gift||transfer||gust)relayLight(true,gust?'#68ffdf':accents[affinity[ally().id]])
 }
 async function turn(action,value,i){
@@ -190,7 +194,9 @@ async function turn(action,value,i){
  }else if(action==='swap'){
  const forced=free||ally().hp<=0;swapTo(value);if(forced){busy=false;save();updateBattle();return}await wait(550)
  }else if(action==='item'){B.itemsUsed=(B.itemsUsed||0)+1;applyItem(value,i);tell('Used '+things[value][0]+' on '+name(party()[i])+'.');await wait(580)}
- if(action==='move'){
+ const switched=kitSwitch();
+ if(switched){await wait(540);if(action==='move')await attack(true,value)}
+ else if(action==='move'){
  const speed=speedOf;
  let me=speed(ally(),B.us,value)>=speed(opponent(),B.them,their);
  await attack(me,me?value:their);await attack(!me,me?their:value)
@@ -210,7 +216,8 @@ async function turn(action,value,i){
  if(ally().instinct===5)perkHeal(ally(),maxhp(ally())*.12,'Forager');
  if(B.kind!=='echo')rewardXP(opponent(),false);
  if(B.index===B.foes.length-1){finish('win');return}
- B.index++;B.handoff=!B.veteran&&B.kind!=='echo'&&ally().hp>0;nextFoe();if(B.kind!=='echo')register(opponent().id,false);tell(B.kind==='undertow'?(opponent().id===122?'Flood powers Fulminara’s Volt moves. Tap Tavi’s valve.':'Atollion heals in flood. Time the valve for ebb!'):B.kind==='spectre'?'The mirror splits! Veilray gains speed.':B.title+' sent out '+name(opponent())+'!');await wait(750)
+ B.index++;B.handoff=!B.veteran&&B.kind!=='echo'&&ally().hp>0;nextFoe();if(B.kind!=='echo')register(opponent().id,false);tell(B.kind==='undertow'?(opponent().id===122?'Flood powers Fulminara’s Volt moves. Tap Tavi’s valve.':'Atollion heals in flood. Time the valve for ebb!'):B.kind==='spectre'?'The mirror splits! Veilray gains speed.':B.title+' sent out '+name(opponent())+'!');
+ if(B.index===B.foes.length-1)lastPartner();await wait(B.index===B.foes.length-1&&!motionLow?1100:750)
  }
  B.turn++;delete B.them.reversed;
  if(windBeat()==='gust')B.restUntil=B.turn;
@@ -219,7 +226,7 @@ async function turn(action,value,i){
 }
 function growOne(m,rewards){
  let old=m.id,oldHP=maxhp(m);m.lv++;
- if(m.lv>=ev[old]){m.metAs??=old;m.id++;register(m.id);rewards.push({id:m.id,from:old,nick:nickText(m.nick),origin:m.origin});offerMove(m,'s'+m.id)}
+ if(m.lv>=ev[old]){m.metAs??=old;m.id++;register(m.id);rewards.push({id:m.id,from:old,nick:nickText(m.nick),origin:m.origin,memory:evolutionLine(m)});offerMove(m,'s'+m.id)}
  const skill=learn(m).find(([k,l])=>m.lv===l)?.[0];if(skill)offerMove(m,skill);
  if(m.hp)m.hp+=maxhp(m)-oldHP;rewards.push({id:m.id,lv:m.lv,skill})
 }
@@ -237,7 +244,7 @@ function rewardXP(e,caught){
 function finish(result){
  if(B.kind==='echo')return finishEcho(result);
  busy=false;let i=S.i,a=locationData(),kind=B.kind,w=wild(),m=opponent(),first=!S.flags[kind+i],reward=0,story='',title='',extra='',button=railMode()?'Back to the line':'Back to island',after=closeUI;
- const bondNotes=battleBonds(result);
+ const bondNotes=battleBonds(result)+settleRival(result);
  if(w&&result==='caught'&&(B.sight==null||S.flags.firstWild))S.flags.taught=1;
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
@@ -268,7 +275,7 @@ function finish(result){
  }else if(result==='win'){
  S.won++;title='Victory!';reward=w?18+i*3:kind==='gym'?240+i*40:kind==='choir'?300:94+i*20;
  story='Your party earned experience and '+reward+' coins.';S.coins+=reward;
- if(!w)S.flags[kind+i]=1;
+ if(!w&&!rivals.some(r=>r.kind===kind))S.flags[kind+i]=1;
  if(kind==='linn'||kind==='penn'){
   const scene=forestVictory(kind);title=scene.title;story+=' '+scene.story;button=scene.label;after=scene.after
  }
@@ -311,6 +318,7 @@ function finish(result){
  if(w&&m.id===50)story+=' Orison will return. Try another chime at the lighthouse.';
  song(kind==='gym'&&first?[...sealSong[i],988,1175,1568]:[392,494,587,784])
  }
+ if(rivals.some(r=>r.kind===kind)){button='Rivals';after=rivalBoard}
  if(legendFight()&&m.id===132&&result!=='caught'){story+=' Cantara will return. Play the song at the opera house to try again.'}
  if(legendFight()&&m.id===141&&result!=='caught'){story+=' The petals are safe. Return to the Hollow Crown to try again.'}
  if(legendFight()&&m.id!==141&&m.id!==132&&result!=='caught'){

@@ -75,7 +75,7 @@ function menu(){
  modal('Wildsong',`<div class="stack">
  ${mode==='map'?'<div class="grid">'+btn('Journal','journal()','small primary')+btn('Charms','charmUI()','small')+'</div>':btn('Save files','slotMenu()','small')}${S?`<div class="flex">${img(lead().id,'mini')}<div class="grow"><h3>${locationData().n}</h3><small>${S.crests} crests • ${S.caught.length}/${speciesTotal} found • ${S.won} wins</small>${storyReturn()}<small>${canSave?'Autosave on this browser':'Storage unavailable'}</small></div></div>`:''}
  ${mode==='map'?'<div class="grid">'+btn(ico('team')+'Party','teamUI()','small')+btn(ico('map')+'Map','mapUI()','small')+btn(ico('book')+'Guide','guideUI()','small')+btn(ico('bag')+'Bag','bagUI()','small')+'</div>':''}
- ${mode==='map'?roadLogButton()+albumLink()+linkCrests():''}${btn('How to play','instructions()','small')}${btn('Type matchups','matchups()','small')}
+ ${mode==='map'?'<div class="grid">'+btn(ico('heart')+' Companions','companions()','small sea')+btn(ico('crest')+' Rivals','rivalBoard()','small')+'</div>'+roadLogButton()+albumLink()+linkCrests():''}${btn('How to play','instructions()','small')}${btn('Type matchups','matchups()','small')}
  ${mode==='map'?btn('Difficulty • '+(S.veteran?'Veteran':S.standard?'Standard':'Story'),'difficultyMenu()','small'):''}
  ${btn(musicOnlyOff?'Audio • Effects only':'Audio • Music and effects','toggleMusic()','small')}
  ${btn('Battle pace • '+(quick?'Fast':'Normal'),'speedChange()','small')}

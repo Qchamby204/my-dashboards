@@ -60,7 +60,7 @@ function showEvolution(e,done){
  (line&&final?'<div class="ccEchoes">'+ancestry(e.id).slice(0,-1).map((id,j)=>img(id,'ccEcho e'+j)).join('')+'</div>':'')+img(e.from,'riseBefore')+img(e.id,'riseAfter')+'<canvas class="riseCurrent" aria-hidden="true"></canvas><div class="waveRing"></div></div>'+
  '<div class="riseFoot"><small>'+ico(jewelIcons[t])+' '+types[t]+' • '+names[e.from]+' evolved into</small><h1>'+names[e.id]+'</h1>'+
  '<div class="riseGifts"><div><small>Signature move</small><b>'+moves['s'+e.id].name+'</b></div><div><small>Battle Burst</small><b>'+power[0]+'</b></div></div>'+
- '<p>'+power[1]+'</p>'+btn(e.replay?'Back':'Continue','evolutionNext?.()','primary')+'</div>'+
+ '<p>'+safeText(e.memory||power[1])+'</p>'+btn(e.replay?'Back':'Continue','evolutionNext?.()','primary')+'</div>'+
  '<button class="btn small skipRise" onclick="skipRise()">Skip</button></section>';
  const stage=over.querySelector('.riseStage');
  finishRise=()=>{if(cb!==evolutionNext||!finishRise)return;finishRise=null;stage.classList.toggle('risen',true);cry(e.id)};

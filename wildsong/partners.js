@@ -24,7 +24,7 @@ const grown=m=>bondStages.filter(n=>m?.bond>=n).length-1;
 const bondLevel=m=>Math.max(0,grown(m));
 const pinOn=(m,n)=>m?.relic===n;
 const nickText=v=>typeof v==='string'?Array.from(v.replace(/[^\p{L}\p{M}0-9 '’\-]/gu,'').trim()).slice(0,12).join(''):'';
-function joinCrew(m,place,first=false,serial=0){
+function joinCrew(m,place,first=false,serial=0,restoring=false){
  if(!Number.isInteger(m.instinct)||!instincts[m.instinct])m.instinct=(m.id*5+serial*5)%6;
  if(!Number.isInteger(m.relic)||!keepsakes[m.relic])m.relic=-1;
  m.nick=nickText(m.nick);
@@ -33,6 +33,9 @@ function joinCrew(m,place,first=false,serial=0){
  if(!Number.isInteger(m.metLv)||m.metLv<1||m.metLv>60)m.metLv=m.lv;
  if(typeof m.origin!=='string')m.origin=place;
  if(first)m.first=true;
+ if(!restoring&&S&&!m.heart){
+  S.nextCompanion??=1;companionSeed(S,m,true)
+ }
  return m
 }
 function restoreCrew(d){
@@ -41,10 +44,11 @@ function restoreCrew(d){
  all.forEach((m,i)=>{
   const old=m.instinct==null;
   m.pending=Array.isArray(m.pending)?[...new Set(m.pending.filter(k=>!m.skills.includes(k)&&learn(m).some(([v,l])=>k===v&&m.lv>=l)))]:[];
-  joinCrew(m,first===m?'Bellhaven':'Earlier voyage',first===m,i);
+  joinCrew(m,first===m?'Bellhaven':'Earlier voyage',first===m,i,true);
   if(old&&first===m){m.metAs=d.starter;m.metLv=5}
   if(m.relic!==-1&&!d.flags['lantern'+m.relic])m.relic=-1
  });
+ restoreHearts(d);
  if(!d.fleet||!Array.isArray(d.fleet))d.fleet=[];
  d.fleet=d.fleet.slice(0,9).map(s=>Array.isArray(s)?s.filter(m=>m&&Number.isInteger(m.id)&&names[m.id]&&Array.isArray(m.skills)&&m.skills.length===4&&m.skills.every(k=>typeof k==='string'&&Object.hasOwn(moves,k))).slice(0,6).map(m=>({id:m.id,nick:nickText(m.nick),glow:!!m.glow,lv:lim(Math.floor(+m.lv||1),1,60),skills:m.skills})):null);
  if(d.flags.coda&&!d.fleet[8]?.length){d.fleet[8]=photo(d.team);d.latePhoto=true}
@@ -61,12 +65,13 @@ function growBond(m,count){
  return name(m)+' • '+bondNames[bondLevel(m)]
 }
 function travelBond(){
- const m=lead();m.walked=(m.walked||0)+1;
+ const m=lead();m.walked=(m.walked||0)+1;travelFriends();
  if(!(m.walked%12)){const note=growBond(m,1);if(note)toast(note)}
 }
 function battleBonds(result){
  const rewards=[];
  if(!['caught','win'].includes(result))return '';
+ rewards.push(...sharedVictory());
  for(const [j,m] of S.team.entries()){
   const active=B.participants?.includes(j)||m===ally();
   if(active){if(!m.wins)m.firstWin=B.title;m.wins=(m.wins||0)+1}
@@ -99,12 +104,10 @@ function logbook(i){
  const m=party()[i],level=bondLevel(m),where=safeText((m.origin||'Earlier voyage').slice(0,42));
  const seals=areas.map((a,j)=>m.crestWins&(1<<j)?'<img src="'+crestArt(j)+'" alt="'+a.crest+'">':'').join('');
  const line=m.origin==='Earlier voyage'?'You were already travelling together when this log began.':'You met '+names[m.metAs||m.id]+' at Lv. '+(m.metLv||m.lv)+' in '+where+'.';
- modal(name(m),'<div class="stack"><div class="petPortrait" style="background-image:linear-gradient(#13284431,#13284499),url('+bgLocal()+')">'+img(m.id)+(m.first?'<b>First partner</b>':'')+'</div><div class="line">'+band(m)+'<small>'+(level===3?'Max bond':(m.bond||0)+' / '+bondStages[level+1])+'</small></div><p>'+line+'</p>'+memoryLane(m,i)+'<div class="journeyStats">'+[[m.walked,'Steps together'],[m.wins,'Wins & catches'],[m.sails,'Lantern runs']].map(([n,t])=>'<div><b>'+(n||0)+'</b><small>'+t+'</small></div>').join('')+'</div>'+(seals?'<div class="earnedSeals">'+seals+'</div>':'')+'<p>'+reaction(m)+'</p><small>Lead walks, wins and sailing together build trust. Kindred spirits can Rally for two notes once per fight.</small>'+btn('Back to partner','detail('+i+')','primary')+'</div>',()=>detail(i))
+ modal(name(m),'<div class="stack"><div class="petPortrait" style="background-image:linear-gradient(#13284431,#13284499),url('+bgLocal()+')">'+img(m.id)+(m.first?'<b>First partner</b>':'')+'</div><div class="line">'+band(m)+'<small>'+(level===3?'Max bond':(m.bond||0)+' / '+bondStages[level+1])+'</small></div><p>'+line+'</p>'+btn(ico('heart')+' '+temperament(m).trait+' · Companions','companions('+i+')','sea')+memoryLane(m,i)+'<div class="journeyStats">'+[[m.walked,'Steps together'],[m.wins,'Wins & catches'],[m.sails,'Lantern runs']].map(([n,t])=>'<div><b>'+(n||0)+'</b><small>'+t+'</small></div>').join('')+'</div>'+(seals?'<div class="earnedSeals">'+seals+'</div>':'')+'<p>'+reaction(m)+'</p><small>Lead walks, wins and sailing together build trust. Kindred spirits can Rally for two notes once per fight.</small>'+btn('Back to partner','detail('+i+')','primary')+'</div>',()=>detail(i))
 }
 function reaction(m){
- const places=railMode()?['keeps pace with the wheels, then steals a glance at you.','pricks up at every announcement.']:vaultMode?['listens to the echo of your footsteps.','nudges a loose stone into the pool and waits for the splash.']:[
- 'brings you a fallen petal from the harbour trees.','checks both your pockets for pink seashells.','sneezes at a speck of soot on your sleeve.','leads you straight to a hollow in the roots.','has a little spark dancing between its ears.','presses close, leaving a warm spot on your sleeve.','watches its shadow for a beat too long.','squints up at the very tip of the lighthouse.'];
- return name(m)+' '+(lineGift(m)?.[0]||places[places.length===8?S.i:m.id%2])+(bondLevel(m)===3?' It knows your call by the first note.':'')
+ return friendReaction(m)+(bondLevel(m)===3?' It knows your call by the first note.':'')
 }
 function gearMenu(i){
  const m=party()[i];
@@ -158,6 +161,7 @@ function onSwitch(i){
 }
 function swapFree(){return !!B?.handoff&&party().some((m,j)=>j!==B.ally&&m.hp)}
 function turnOrder(k){
+ if(B.switchTo!=null)return 'After switch';
  if(B.us.stun)return 'Dazed';
  if(B.them.stun)return 'Unopposed';
  return speedOf(ally(),B.us,k)>=speedOf(opponent(),B.them,B.intent)?'First':'Second'
@@ -213,7 +217,7 @@ function checkIn(){
  const clue=!find?'':find.mon?'An unfamiliar call in the grass.':find.id==='verse'?'A bottle is glinting in the dark.':find.id==='skiff'?'A light is blinking beside the pier.':'Something is shining off the path.';
  const info=nearby?'<div class="followHint"><div>'+clue+'<small>'+nearby.steps.length+' steps away</small></div>'+btn('Follow',"go('"+find.id+"')",'small primary')+'</div>':'';
  const bg=isPassage()?routeArt(S.i):railMode()?stopArt(S.i):vaultMode?backdrop(ch().art):bgLocal();
- modal(name(m),'<div class="stack"><button class="petPortrait petTalk" aria-label="Whistle to your partner" style="background-image:linear-gradient(#13284428,#13284488),url('+bg+')" onclick="callBack()">'+img(m.id,m.glow?'prismatic':'')+'<span>'+ico('note')+' Whistle</span></button>'+band(m)+'<p>'+reaction(m)+'</p>'+info+'<div class="grid">'+btn('Memories','logbook('+index+')','small')+btn('Party','teamUI()','small')+'</div></div>');cry(m.id)
+ modal(name(m),'<div class="stack"><button class="petPortrait petTalk" aria-label="Whistle to your partner" style="background-image:linear-gradient(#13284428,#13284488),url('+bg+')" onclick="callBack()">'+img(m.id,m.glow?'prismatic':'')+'<span>'+ico('note')+' Whistle</span></button>'+band(m)+'<p>'+reaction(m)+'</p>'+info+btn('Companions','companions('+index+')','sea')+'<div class="grid">'+btn('Memories','logbook('+index+')','small')+btn('Party','teamUI()','small')+'</div></div>');cry(m.id)
 }
 function callBack(){
  const m=lead(),el=over.querySelector('.petTalk img');

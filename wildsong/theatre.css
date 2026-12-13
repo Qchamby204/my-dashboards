@@ -1,0 +1,42 @@
+#duelPlane,#stageAir{position:absolute;inset:0;pointer-events:none}
+#stageAir{overflow:hidden}
+#stageAir i{position:absolute;top:var(--y);left:var(--x);width:4px;height:4px;border-radius:50%;background:#ffedab;opacity:.64;animation:airMote calc(4s * var(--s)) linear infinite}
+#stageAir[data-sky=rain] i{height:22px;width:1px;rotate:17deg;background:linear-gradient(transparent,#bde9ff);animation:airFall calc(.86s * var(--s)) linear infinite}
+#stageAir[data-sky=snow] i{background:#fff;box-shadow:0 0 4px white;animation:airFall calc(6s * var(--s)) linear infinite}
+#stageAir[data-sky=leaves] i{width:10px;height:5px;border-radius:0 80%;background:#d1ef8a;animation:airLeaf calc(5s * var(--s)) linear infinite}
+#stageAir[data-sky=wind] i,#stageAir[data-sky=mist] i{width:15%;height:2px;background:linear-gradient(90deg,transparent,#f7ffffa1,transparent);animation:airBreeze calc(2.2s * var(--s)) linear infinite}
+#stageAir[data-sky=mist] i{height:9%;width:43%;filter:blur(14px);opacity:.3;animation-duration:12s}
+#stageAir[data-sky=embers] i{background:#ffad5b;box-shadow:0 0 5px #ff7533}
+#stageAir[data-sky=sparks] i{background:#9affec;box-shadow:0 0 9px #08ffee;height:8px;width:2px;rotate:34deg}
+#stageAir[data-sky=night] i{background:#fffad2;box-shadow:0 0 12px #f1af41;animation-name:firefly}
+#game #stageAir i{animation-delay:var(--d)}
+@keyframes firefly{50%{translate:10px -21px;opacity:.04}}
+@keyframes airMote{0%{translate:0 24vh;opacity:0}45%{opacity:.8}100%{translate:-3vw -32vh;opacity:0}}
+@keyframes airBreeze{from{left:-45%}to{left:100%}}
+@keyframes airFall{from{top:-6%}to{top:102%;translate:-8vw 0}}
+@keyframes airLeaf{from{top:-6%}to{top:102%;translate:10vw 0;rotate:560deg}}
+.groundMark{position:absolute;bottom:-5%;left:0;width:100%;height:27%;display:grid;place-items:center;z-index:-1}
+.groundMark svg{height:100%;filter:drop-shadow(0 2px 2px #11213acc)}
+#duelPlane .fighter{isolation:isolate}
+#duelPlane .fighter[data-mood] .actor{transform-origin:50% 93%;animation-name:stageWatch}
+#duelPlane .fighter[data-mood=spring] .actor{animation-name:stageSpring}
+#duelPlane .fighter[data-mood=tired] .actor{animation:stageTired 1.1s ease-in-out infinite}
+#duelPlane .fighter[data-mood=lift] .actor{animation-name:stageLift}
+#duelPlane .fighter[data-mood=rest] .actor{animation-duration:3.4s}
+#duelPlane .fighter[data-mood=look] .actor{animation-name:stageLook}
+@keyframes stageWatch{50%{transform:scale(.994,1.045) rotate(1deg)}}
+@keyframes stageSpring{32%{transform:scale(1.03,.96)}50%{transform:translateY(-5%) rotate(-2deg)}68%{transform:scale(1.04,.97)}}
+@keyframes stageTired{0%,100%{transform:rotate(-3deg) scaleY(.91)}50%{transform:scaleY(.97)}}
+@keyframes stageLift{50%{transform:translateY(-8%) rotate(3deg)}}
+@keyframes stageLook{32%{transform:rotate(3deg)}58%{transform:rotate(-3deg) scaleY(1.05)}}
+.lastStand #enemy:before{box-shadow:0 0 28px #ffe4a147;border-radius:50%}
+.finalCallout{position:absolute;inset:39% 0 auto;pointer-events:none;text-align:center;color:#fff7d6;text-shadow:0 2px 3px #081a34;background:linear-gradient(90deg,transparent,#0c1a37ed 32% 68%,transparent);padding:8px 0;border-block:1px solid var(--light);z-index:4;animation:finalName 1.06s both}
+.finalCallout b{font:700 clamp(21px,5vmin,40px) var(--face)}
+.finalCallout small{color:var(--light)}
+@keyframes finalName{0%{opacity:0;translate:0 10px}16%,72%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -9px}}
+.versus.keeper .duelStrip{background:linear-gradient(122deg,#0c2043 14%,#1b3950 54%,var(--tint) 165%);border-block:2px solid var(--tint)}
+.versus.keeper .challengerBadge{filter:drop-shadow(0 0 10px var(--tint))}
+.versus.keeper .duelFaces.other{animation:keeperEntry .52s cubic-bezier(.13,.83,.23,1)}
+@keyframes keeperEntry{from{opacity:0;translate:var(--inX) var(--inY);scale:var(--inSize)}}
+.stageStill #stageAir i,.stageStill .fighter .actor{animation:none!important}
+@media(prefers-reduced-motion:reduce){#stageAir i,#duelPlane .actor,.finalCallout,.versus.keeper .duelFaces.other{animation:none!important}}

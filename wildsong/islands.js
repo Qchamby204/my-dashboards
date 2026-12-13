@@ -64,7 +64,7 @@ function mapTap(e){
 function active(p){if(onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
- playMode('map');generate();decorateMap();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;toolsUI();hud();renderMap(performance.now())
+ playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;toolsUI();hud();renderMap(performance.now())
 }
 function lead(){return party().find(m=>m.hp>0)||party()[0]}
 function hpbar(m){return '<div class="hp"><i style="width:'+m.hp/maxhp(m)*100+'%;background:'+(m.hp/maxhp(m)>.5?'#51d799':m.hp/maxhp(m)>.22?'#f7ba49':'#ff6a59')+'"></i></div>'}
@@ -171,7 +171,7 @@ function renderMap(t){
   x+=(rd(p.x,p.y)-.5)*u*.22+(motionLow?0:Math.sin(t*.003+p.x)*u*.023);y-=.11*u*rd(p.y,p.x);
   const scale=.82+rd(p.x+1,p.y)*.35;w*=1.16*scale;h*=1.35*scale
  }
- if(p.mon||p.boss){y-=p.buddy?(clock?Math.sin(Math.PI*clock/stepMs)*u*.21:Math.sin(t*.004)*u*.028):u*(.16+Math.sin(p.x+t*.004)*.086)}
+ if(p.mon||p.boss){y-=p.buddy?companionGait(t)*u:u*(.16+Math.sin(p.x+t*.004)*.086)}
  
  if(p.pad&&!motionLow)y-=u*(.18+Math.sin(t*.0028+p.pad)*.16);
  if(p.id==='port'&&!motionLow)y+=Math.sin(t*.002)*u*.06;
@@ -188,6 +188,7 @@ function renderMap(t){
  if(!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
  if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));c.restore();
+ if(p.buddy)trailTell(x,y-h,u);
  if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
  if(p.label&&showTag(p))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
  }

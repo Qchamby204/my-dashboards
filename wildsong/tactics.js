@@ -56,9 +56,10 @@ function tideHeal(){
 }
 function predict(){
  if(B.intent&&useLeft(opponent(),B.intent)>0)return;
- B.intent=enemyMove()
+ kitForecast(); B.intent=enemyMove()
 }
 function practiceHint(){
+ if(B.switchTo!=null)return '<span class="intent">Switch · '+name(B.foes[B.switchTo])+'</span>';
  const a=ally(),m=moves[B.intent],heavy=heavyTurn()&&m?.p>0;
  if(B.them.reversed===B.turn)return '<span class="intent">Clear skies</span>';
  const guard=heavy?'Heavy • ':'';
@@ -67,7 +68,7 @@ function practiceHint(){
 function startTactics(){
  B=S.battle;
  if(B.kind==='road'){B.routeId=chapterState().challenger;B.coach=trainerData(B.routeId).actor}
- coachRivals();
+ prepareRival(); coachRivals();
  if(S.veteran&&(!wild()||legendFight())){
  B.veteran=true;
  for(let enemy of B.foes){enemy.veteran=true;enemy.hp=maxhp(enemy)}

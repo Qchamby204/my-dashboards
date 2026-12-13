@@ -13,7 +13,7 @@ const camps=[
 function campRest(){
  healAll();song([392,494,659]);
  const i=S.i,[actor,title,ask,opts,answers,last]=camps[i];
- modal('Trail camp','<div class="stack center"><div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p><h3>'+title+'</h3><p>'+castNames[actor]+' saved a seat by the fire.</p>'+btn(has('fire')?'Remember the evening':'Sit with '+castNames[actor],'evening()','primary')+(canPractise()?btn('Train a reserve partner','campRoster()','sea'):'')+btn('Back to the trail','closeUI()','small')+'</div>')
+ modal('Trail camp','<div class="stack center"><div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p><h3>'+title+'</h3><p>'+castNames[actor]+' saved a seat by the fire.</p>'+btn(has('fire')?'Remember the evening':'Sit with '+castNames[actor],'evening()','primary')+btn(ico('heart')+' Companions','companions()','sea')+inviteLink()+(canPractise()?btn('Train a reserve partner','campRoster()','sea'):'')+btn('Back to the trail','closeUI()','small')+'</div>')
 }
 function evening(){
  const i=S.i,[actor,title,ask,opts,answers,last]=camps[i],c=chapterState();

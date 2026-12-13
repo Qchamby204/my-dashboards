@@ -34,6 +34,7 @@ function journal(){
  ${i===5&&onMainland()&&thingsMap.has('voltWitness')?btn(has('voltWitness')?'Revisit Voltridge’s witness':'Meet Voltridge’s witness',"go('voltWitness')",'small sea'):''}
  <div class="grid">${btn(guiding?'Hide trail':'Show trail','guidePath()','small')}${btn('Walk there','go(taskId())','small primary')}</div>
  ${btn('Stuck?','progressHelp()','small')}
+ ${friendPrompt()}${inviteLink()}
  ${roofLink()}${ferryLink()}
  ${i===4&&voltridgeChoice()!==null&&bridgeOpen()?btn(darkVoltridge()?'Lantern tunnels':'Mountain lift station',"go('bridge')",'small sea'):''}
  <details class="posted" ${!bellCoast()?'open':''}><summary>Island activities and travel</summary><div class="stack">
