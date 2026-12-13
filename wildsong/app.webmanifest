@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Wildsong",
+  "short_name": "Wildsong",
+  "description": "Explore the Singing Sea, meet 282 wildlings and earn the eight crests.",
+  "lang": "en-CA",
+  "display": "standalone",
+  "background_color": "#07152e",
+  "theme_color": "#07152e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

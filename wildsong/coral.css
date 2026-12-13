@@ -1,0 +1,143 @@
+/* Coral Key */
+#festivalKey.diveKey,.fieldLink.diveLink{background:linear-gradient(140deg,#09677a,#071838);color:#fff5d4}
+#festivalKey.diveKey img{object-fit:contain}
+.keyBook{display:grid;grid-template-columns:1fr 1.1fr;gap:15px;align-items:start}
+.keyBook>*{min-width:0}
+#game .modal:has(.keyBook,.seaChartMap,.waterBanner,.sandGame,.prismDial,.fruitRow,.stageScore) .modalHead{background:linear-gradient(112deg,#081c40,#0647618e),url(coral/r5.webp) 50% 35%/cover}
+.seaStory{background:#fffcf5;border-radius:18px;border:1px solid #dfc795;overflow:hidden}
+.seaStory header,.waterBanner,.stageScore,.poolAnimal{display:flex;justify-content:flex-end;flex-direction:column;position:relative;isolation:isolate;min-height:clamp(128px,22vh,175px);background:linear-gradient(transparent 15%,#021942ea),var(--plate,url(coral/r5.webp)) center/cover;color:white;padding:16px}
+.seaStory header small{color:#ffdf80;font-size:12px;text-transform:uppercase;letter-spacing:1.7px}
+#game .seaStory h2{font:700 clamp(23px,4.4vmin,32px)/1 var(--face);color:#fff6dd;margin-top:5px;text-shadow:0 2px 4px #06163e}
+.seaStory .stack{padding:14px}
+.keyBook p{font-size:16px;line-height:1.36}
+#game .keyBook h3{font:700 21px/1.08 var(--face);color:#143653;margin:0}
+#game .keyTravel .line b{font-size:14px;color:#056478}
+.tidePick{display:flex;gap:6px;align-items:center;justify-content:center;padding:10px 5px;background:#daf1ee;color:#105266;font-size:14px;border-radius:12px}
+.tidePick span{font-size:13px;margin-left:auto;border-left:1px solid #94bfbd;padding:0 5px 0 10px}
+.research,.keyPlaces,.seaPlaces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.research button,.keyPlace,.seaPlaces button{background:linear-gradient(#fffef7,#f7ebd4);border-radius:13px;border:1px solid #dfcda7;box-shadow:0 2px 3px #5130000d;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;position:relative;font-size:14px}
+.research button{flex-direction:column;font-size:13px}
+.research button.found{background:#d7f7ef;border-color:#317d79}
+.research svg{position:absolute;right:1px;top:2px;color:white;background:#00655b;border-radius:50%;padding:1px}
+.research img,.seaPlaces img{height:36px;width:39px;object-fit:contain}
+.keyPlaces,.seaPlaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+.keyPlace{justify-content:flex-start;text-align:left;padding:5px 3px}
+.keyPlace img{width:44px;height:45px;object-fit:contain;filter:drop-shadow(0 2px 2px #55250333)}
+.waterBanner,.poolAnimal{border-radius:15px;align-items:center;font:700 23px var(--face);color:#fff3d4;min-height:0;gap:6px}
+.waterBanner img,.poolAnimal img{height:min(18vh,135px);width:85%;object-fit:contain;filter:drop-shadow(0 3px 6px #031532aa)}
+.poolAnimal img{height:min(30vh,255px)}
+.sandGame{background:linear-gradient(#537e8d,#0a355b);padding:7px}
+.sandGame button{background:#6bbfca;color:white;box-shadow:inset 0 -3px #06345144}
+.sandGame button i{display:grid;place-items:center;font-size:clamp(16px,4.4vmin,27px)}
+.sandGame button.turnable{background:radial-gradient(ellipse at top,#fff6b9,#f8b653);border:2px solid #ffea99;color:#843e20;box-shadow:inset 0 -3px #c376458c,0 2px 2px #11173538}
+.sandGame button.coralBank{background:#155172}
+.sandGame button.nestcell{background:#e8c786}
+.sandGame button.ocean{background:#1768b6;color:#e9ffff;box-shadow:inset 0 0 0 2px #9ef5ff}
+.sandGame button.passed{background:#f59895;color:#541d38;border-color:#ffdcbe}
+.manifest{padding:14px 12px;background:linear-gradient(115deg,#fff7d7,#f7dbb3);border:1px dashed #996345;border-radius:12px;box-shadow:inset 0 0 0 4px #fff7e288;color:#633522}
+.manifest small{color:#923e26;font-size:12px;text-transform:uppercase;letter-spacing:1.3px}
+.manifest h3{line-height:1.1;margin:6px 0}
+.fruitRow,.ariaKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fruitBox{display:grid;justify-items:center;border:1px solid #d7d1bd;border-radius:14px;background:#fff;gap:3px;padding:12px 0 4px;min-width:0}
+.fruitBox small{font-size:13px}
+.fruit{width:48px;height:53px;margin:6px auto 2px;position:relative;border-radius:70% 47% 56% 47%;transform:rotate(23deg);background:radial-gradient(ellipse at 39% 29%,#fff4b1 2%,#ffbc29 25%,#f86626 60%,#b23733 90%);border:2px solid #813831;box-shadow:2px 4px 0 #41351e16,inset -4px -2px #68162927}
+.fruit.f1{border-radius:55% 39% 53%;transform:rotate(48deg) scale(.86);background:radial-gradient(ellipse at 35% 30%,#edff9b,#b5ce34 20%,#489a39 60%,#1a7746);border-color:#2a6a48}
+.fruit.f2{transform:rotate(-15deg);border-radius:45% 55% 50% 50%/70% 70% 41% 40%;background:radial-gradient(ellipse at 35% 30%,#ffd7b4,#ff8579 23%,#e53c5b 66%,#b21f43)}
+.fruit:after{content:'';position:absolute;width:22px;height:12px;top:-9px;left:2px;transform:rotate(12deg);background:linear-gradient(32deg,#398452 49%,#86c442 51%);border:1.6px solid #30553e;border-radius:2px 95% 1px 98%}
+.weigh{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;justify-items:stretch;text-align:center;width:100%;padding:2px}
+.weigh button{background:#d3f2ed;color:#104663;border-radius:10px;font-size:22px;min-height:40px}
+.stageScore{--plate:url(coral/r3.webp);align-items:center;gap:9px;border-radius:14px;padding:14px 5px;min-height:clamp(125px,28vh,207px);font:700 21px var(--face)}
+.stageScore>div{display:flex;gap:4px}
+.stageScore span{display:grid;place-items:center;background:#092448dd;border:1px solid #ffc584;color:#fffaae;border-radius:50%;width:clamp(28px,9vmin,43px);aspect-ratio:1;font-size:16px}
+.stageScore .sung{background:#47ddcb;color:#112845}
+.ariaKeys{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:5px}
+.ariaKeys button{display:grid;justify-items:center;gap:7px;background:linear-gradient(#fff4cc,#f8c47a);color:#77361e;font-size:15px;border-radius:40px 40px 14px 14px;box-shadow:inset 0 0 0 1px #2a164532,inset 0 -5px #3b1f3826;padding:15px 1px 12px;transition:scale .15s}
+.ariaKeys button svg{font-size:26px}
+.ariaKeys button:nth-child(2){color:#063862;background:linear-gradient(#c8f5fa,#74bfee)}
+.ariaKeys button:nth-child(3){color:#18534c;background:linear-gradient(#c8fae9,#7bdfac)}
+.ariaKeys button:nth-child(4){color:#492f77;background:linear-gradient(#f1e5ff,#cea0ed)}
+.ariaKeys button:disabled{opacity:.65;filter:none}
+.ariaKeys .ringing:disabled{opacity:1;box-shadow:0 0 0 3px #fff,0 0 0 5px #1586a4,0 0 22px #ffca50;scale:1.06;transform:translateY(-8px)}
+.prismDial{position:relative;width:min(100%,37vh,320px);aspect-ratio:1;margin:0 auto;border:5px solid #ae7946;border-radius:50%;background:radial-gradient(#0d3846,#0a315fcc),url(coral/r4.webp) center/cover;box-shadow:inset 0 0 0 4px #fdd996,0 3px 6px #46202435}
+.lensRing{position:absolute;inset:8%;border:3px double #ffdd88;border-radius:50%;transform:rotate(var(--turn));background:repeating-conic-gradient(#ffca7759 0 1deg,transparent 1.3deg 15deg);mask:none}
+.lensRing:before{content:'';position:absolute;inset:7px;border-radius:50%;background:#112b48}
+.lensRing b,.prismDial strong{position:absolute;display:grid;place-items:center;background:#42cdaa;color:#092c40;box-shadow:0 0 0 2px #fbe3a9,0 2px 6px #092042;border-radius:50%;top:-1px;left:50%;translate:-50% -50%;width:clamp(23px,4.3vh,37px);aspect-ratio:1;z-index:1}
+.lensRing b svg{rotate:calc(-1 * var(--turn));width:66%;height:66%}
+.lensRing.l1{inset:22%}.lensRing.l2{inset:36%}
+.lensRing.l1 b{background:#ffcb57}.lensRing.l2 b{background:#ff9389}
+.lensRing.lined b{box-shadow:0 0 0 3px white,0 0 17px 6px #ffdc64}
+.prismDial i{position:absolute;width:3px;background:#fff8ac;box-shadow:0 0 9px 3px #ffdd7955;top:-5px;left:50%;translate:-50%;height:49%;pointer-events:none}
+.prismDial strong{top:50%;background:#ffcf63;color:#743d2a;width:13%;font-size:14px}
+#game .lensKeys button{padding:7px 3px;gap:4px;min-height:44px}
+.lensKeys button:nth-child(1) svg{color:#088571}.lensKeys button:nth-child(2) svg{color:#cc7614}.lensKeys button:nth-child(3) svg{color:#cc4563}
+
+/* Dive HUD. Keep the centre of the view free for the swimmer and the gold bearing. */
+#game #over:has(.deepScreen){background:#043952;backdrop-filter:none}
+.deepScreen{overflow:hidden;touch-action:none}
+#depthView{display:block;touch-action:none;cursor:crosshair}
+.reefTop,.reefFoot{position:absolute;display:flex;align-items:center;max-width:535px;width:calc(100% - 2 * var(--gap));left:50%;transform:translateX(-50%);gap:10px;pointer-events:none}
+.reefTop{top:var(--top)}
+.reefFoot{bottom:var(--bottom);max-width:420px}
+.reefTop button,.reefFoot button{pointer-events:auto;background:linear-gradient(148deg,#11375df5,#031934f5);color:#fff6db;border:1.5px solid #ffdc8f;box-shadow:0 0 0 2px #09284b80,0 3px 8px #02132c4d,inset 0 1px #ebfeff42}
+.reefRound{border-radius:50%;width:52px;aspect-ratio:1;display:grid;place-items:center;flex-shrink:0;font-size:22px}
+.airBox{border-radius:18px;flex:1;text-align:left;min-width:0;padding:9px 14px 11px}
+.airBox span{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.airBox b{font:700 clamp(16px,4.6vw,21px)/1.1 var(--face);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.airBox small{color:#adfff0;font:800 14px Nunito;flex-shrink:0}
+.airBox i,.airBox em{display:block;height:7px;background:#020f23;border-radius:6px;margin-top:5px;box-shadow:0 1px #ffffff38}
+.airBox em{background:linear-gradient(90deg,#16c1c9,#8effdf);box-shadow:inset 0 1px 0 #e4ffff73}
+#reefAction{flex:1;min-height:54px;border-radius:21px;font-size:18px;line-height:1.14;padding:6px;white-space:normal}
+#reefAction.closeBy{background:var(--key);color:#472442;box-shadow:inset 0 -4px #da893d,0 0 0 2px #503437,0 4px 15px #0525456e}
+#swimNotice{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(var(--top) + 72px);text-align:center;font-size:14px;background:#021c3de8;border-radius:21px;padding:8px 14px;color:#fff5d4;transition:opacity .2s;opacity:0;width:max-content;max-width:86%}
+#swimNotice.visible{opacity:1}
+.seaChartMap{position:relative;aspect-ratio:1.5;background:linear-gradient(#08356361,#01225296),url(coral/valley.webp) center/cover;border-radius:16px;border:2px solid #d3ad6a}
+.seaChartMap button,.seaChartMap i{position:absolute;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;width:clamp(29px,8vmin,45px);aspect-ratio:1;background:#061a3be6;color:#fff9e7;border:1.5px solid #ffca6b;box-shadow:0 3px 6px #0527457a}
+.seaChartMap img{width:97%;height:97%;object-fit:contain}
+.seaChartMap button.selected,.seaPlaces .aimed{background:var(--key);color:#4c2940;box-shadow:0 0 0 1.5px #d59732,0 2px 10px #eea63666}
+.seaChartMap i{border:2px solid #1b3857;background:white;box-shadow:0 0 0 3px #a0ffea;width:14px;pointer-events:none}
+.seaPlaces{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seaPlaces button{min-height:44px;padding:2px}
+.seaPlaces svg{flex-shrink:0}
+@media(max-width:680px){
+ .keyBook{grid-template-columns:minmax(0,1fr);gap:14px}
+ #game .modal:has(.keyBook){max-width:490px}
+ #game .scroll:has(.keyBook,.fruitRow,.seaChartMap){padding:10px}
+ .seaStory header{min-height:115px;padding:12px}
+ .seaStory .stack{padding:11px;gap:8px}
+ .seaPlaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seaPlaces button{justify-content:flex-start;padding:2px 8px;gap:9px}
+ .keyBook .line{padding-inline:4px}
+}
+@media(max-width:365px),(max-height:520px){
+ .reefRound{width:43px;font-size:18px}
+ .airBox{padding:7px 10px}
+ .airBox small{font-size:12px}
+ .airBox b{font-size:15px}
+ .reefTop,.reefFoot{gap:7px}
+ .keyPlace{font-size:13px}
+ .keyPlace img{width:35px;height:41px}
+ .fruitRow{gap:4px}
+ .weigh{grid-template-columns:1fr 16px 1fr}
+ .seaPlaces button{font-size:13px;padding:2px 4px;gap:4px}
+ #reefAction{min-height:44px;font-size:16px}
+ .prismDial{width:min(90%,235px)}
+ .prismDial strong{font-size:12px}
+ #swimNotice{top:calc(var(--top) + 56px);font-size:12px}
+}
+@media(max-height:480px) and (min-width:600px){
+ .reefTop{left:var(--gap);transform:none;max-width:380px}
+ .reefFoot{left:auto;right:var(--gap);transform:none;max-width:334px}
+}
+
+
+#game .fight #field button.tideValve{padding:6px 9px;background:linear-gradient(#145768,#142650);color:#fff5b7;display:flex;gap:4px;align-items:center;justify-content:center;min-height:30px}
+#game .fight #field button.tideValve svg{width:14px;height:14px}
+.valvePanel{display:flex;align-items:center;gap:8px;background:linear-gradient(125deg,#beeae9,#ecf9ef);border:1px solid #abcfca;border-radius:15px;padding:12px}
+.valvePanel img{width:29%;object-fit:contain;max-height:160px}
+.valvePanel p{font-size:15px}
+.valvePanel h3{margin:5px auto}
+.valveWave{position:absolute;width:200%;height:135%;left:-50%;border-radius:48%;background:linear-gradient(#99ffeaaa,#1d83eb15 52%,transparent);box-shadow:0 -3px #a8ffde,0 -12px #88ffeb55;animation:valveOut .84s both;pointer-events:none}
+.valveWave.flood{animation-direction:reverse}
+@keyframes valveOut{0%{transform:translateY(-60%) rotate(-8deg);opacity:0}50%{opacity:1}100%{transform:translateY(115%) rotate(9deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.valveWave{display:none}.ariaKeys button{transition:none}}
+

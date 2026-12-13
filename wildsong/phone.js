@@ -1,0 +1,88 @@
+'use strict';
+(() => {
+  const sw = navigator.serviceWorker;
+  const script = new URL('sw.js', document.baseURI).href;
+  const active = () => sw?.controller?.scriptURL === script;
+  let progress = 0, state = 'checking', run = 0;
+  function draw() {
+    const action = document.getElementById('offlineAction');
+    if (!action) return;
+    const status = document.getElementById('offlineNote');
+    action.disabled = ['checking', 'busy', 'ready'].includes(state);
+    action.textContent = ({
+      checking:'Checking…', online:'Download for offline play', ready:'Ready offline',
+      busy:'Downloading · ' + progress + '%', storage:'Check again', retry:'Resume download'
+    })[state];
+    status.textContent = ({
+      checking:'Checking this device.', online:'All islands and spirits · up to 60 MB',
+      ready:'All eight islands are on this device. Export saves separately.',
+      busy:'Keep Wildsong open until the download finishes.',
+      storage:'Some files could not be saved. Free up space or allow website storage and try again.',
+      retry:'The download stopped. Reconnect and resume to get the remaining files.'
+    })[state];
+  }
+  function check(start) {
+    if (state === 'busy') return draw();
+    const id = ++run, channel = new MessageChannel();
+    state = start ? 'busy' : 'checking';
+    progress = 0;
+    draw();
+    let timer;
+    function finish(result) {
+      clearTimeout(timer);
+      channel.port1.close();
+      if (run !== id) return;
+      state = result;
+      draw();
+    }
+    function renewTimer() {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish('retry'), start ? 120000 : 12000);
+    }
+    channel.port1.onmessage = e => finish(e.data);
+    renewTimer();
+    window.wildsongProgress = n => { progress = n; renewTimer(); draw() };
+    if (!active()) return finish('retry');
+    sw.controller.postMessage({ type: start ? 'wildsong-install' : 'wildsong-check' }, [channel.port2]);
+  }
+  window.gameDownload = () => check(true);
+  window.offlineControls = () => {
+    setTimeout(() => check(false), 0);
+    return '<section class="offlineRow"><div><strong>Offline play</strong><small id="offlineNote" role="status">Checking this device.</small></div><button type="button" class="btn small sea" id="offlineAction" onclick="gameDownload()" disabled>Checking…</button></section>';
+  };
+  const waitDOM = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
+  async function launch() {
+    const offline = !navigator.onLine;
+    if (!sw) throw Error('Open Wildsong in Safari or another browser that supports web apps.');
+    sw.addEventListener('message', event => {
+      if (event.source?.scriptURL === script && event.data?.type === 'wildsong-progress' && state === 'busy')
+        window.wildsongProgress(event.data.percent);
+    });
+    if (!active()) {
+      await sw.register(script, {scope:'./', updateViaCache:'none'});
+      if (!active()) await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error('Could not start the game. Check your connection and try again.')), 20000);
+        const changed = () => {
+          if (!active()) return;
+          clearTimeout(timer);
+          sw.removeEventListener('controllerchange', changed);
+          resolve();
+        };
+        sw.addEventListener('controllerchange', changed);
+        changed();
+      });
+    } else if (!offline) {
+      sw.getRegistration(script).then(reg => reg?.update()).catch(() => {});
+    }
+    await waitDOM;
+    boot();
+    document.getElementById('launch').remove();
+  }
+  launch().catch(async error => {
+    await waitDOM;
+    const note = document.getElementById('launchNote');
+    note.textContent = !sw ? error.message : 'Reconnect to the internet and reopen Wildsong. If you’re in another app, open this page in Safari.';
+    document.getElementById('launchRetry').hidden = false;
+    console.error(error);
+  });
+})();

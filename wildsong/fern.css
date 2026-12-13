@@ -1,0 +1,163 @@
+/* Fernwild • polished jade, blossoms and cream paper */
+#festivalKey.fernBadge,.fieldLink.fernLink{background:linear-gradient(130deg,#137965,#073f47 64%,#241737);color:#fff0b9}
+#festivalKey.fernBadge img{object-fit:contain;filter:drop-shadow(0 2px 2px #02071668)}
+#game .modal:has(.fernBook,.fernRoom,.fernGame,.fernCover,.fernHab,.evidence) .modalHead{background:linear-gradient(105deg,#082639fa,#184e55a6),url(fern/r5.webp) center 30%/cover}
+.fernBook .seaStory header,.fernCover,.fernHab{position:relative;isolation:isolate;background:linear-gradient(transparent 27%,#0531468c 56%,#08252dfc),var(--wood,url(fern/day.webp)) center/cover;overflow:hidden;color:#fff4cb;border-radius:15px;display:flex;justify-content:flex-end;flex-direction:column;padding:15px;min-height:clamp(114px,21vh,180px)}
+.fernBook .seaStory header{border-radius:0;min-height:clamp(152px,24vh,205px)}
+.fernBook .seaStory header:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 32%,#0928321a 45%,#0b2933 98%)}
+.fernBook .seaStory header img{position:absolute;bottom:21%;right:1%;height:79%;width:auto;z-index:-2;filter:drop-shadow(0 5px 5px #1418267d)}
+#game .fernBook .seaStory header h2,#game .fernCover h3{font:700 clamp(20px,5.8vmin,29px)/1.1 var(--face);color:#fff8d4;text-shadow:0 2px 3px #06131a;margin:0}
+#game .fernBook .seaStory header small{color:#ffe39b;font-size:12px;letter-spacing:1.1px}
+.fernBook .keyPlace{position:relative;font-size:14px}
+.fernBook .keyPlace svg{position:absolute;right:1px;top:1px;border-radius:99px;color:white;background:#007864;padding:1px;font-size:10px}
+.fernBook .keyPlace img{height:42px;width:41px}
+.fernBook .research img{height:42px;width:100%}
+.fernCover.wet{--wood:url(fern/storm.webp)}
+.fernCover.cap{--wood:url(fern/r4.webp)}
+.fernHab{flex-direction:row;justify-content:space-around;align-items:end;padding:13px}
+.fernHab img{height:min(23vh,186px);max-width:48%;object-fit:contain;filter:drop-shadow(0 4px 4px #081a1d80)}
+.hiddenStag img{max-width:90%;filter:brightness(.12) drop-shadow(0 0 8px #ffbdf5)}
+.eraStrip,.evidence{display:flex;gap:6px}
+.eraStrip>div{flex:1;display:grid;gap:3px;place-items:center;border-radius:14px;background:#ffdd89;color:#773f17;font-size:14px;padding:9px 3px}
+.eraStrip>div.wet{color:#e3edff;background:#393670}
+#game .fight #field .statusPill.eraPill{display:inline-flex;align-items:center;gap:4px;color:#402317;background:linear-gradient(#fff09d,#ffbf59);border:1px solid #ffeba5;min-height:32px;padding:5px 12px;text-shadow:none}
+#game .fight #field .statusPill.eraPill.wet{background:linear-gradient(#5850aa,#241d56);color:#fff4c5}
+.evidence{align-items:center;justify-content:space-between;border-radius:12px;padding:10px;background:#eee9df;font-size:15px}
+.evidence.next{background:#ffedc5;box-shadow:inset 0 0 0 2px #ca8c30}
+.evidence span{color:#126c59;text-align:right}
+.fernGame>.line b{font:700 20px var(--face)}
+.fernGame>.line small{font-size:14px}
+.fernGame p{font-size:16px;line-height:1.32}
+.fernPuzzle{width:min(100%,47vh,420px);margin:auto;background:linear-gradient(#07173078,#042e33ca),var(--wood) center/cover;padding:12px;border-radius:16px;box-shadow:inset 0 0 0 2px #eabb6c,inset 0 0 0 5px #183045}
+.gladeGrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.gladeGrid button,.millSlot button{display:grid;place-items:center;border-radius:11px;background:linear-gradient(#214855d9,#081d33de);color:#93b4bc;border:1px solid #e9dbac55;opacity:1;filter:none;position:relative;aspect-ratio:1}
+.gladeGrid button:disabled{cursor:default;filter:none;opacity:1}
+.gladeGrid button.bright{background:linear-gradient(#5abb77,#0a665f);color:#fff096;box-shadow:inset 0 -4px #0740378c}
+.gladeGrid button.woodRock{background:#152739b8;color:#a3afa6}
+.gladeGrid button.step{background:linear-gradient(#ffeebb,#ce8337);border:2px solid #fff7a8}
+.gladeGrid button.sleeping{color:#c8d5ed;background:linear-gradient(#434872,#182445);border-color:#a7c6dc70}
+.gladeGrid button.sleeping svg{width:47%;height:47%;rotate:80deg}
+.gladeGrid svg{width:62%;height:62%}
+.gladeGrid button img{position:absolute;width:95%;height:92%;object-fit:contain}
+.aster{display:block;width:34%;height:34%;border-radius:50%;background:radial-gradient(circle at 34% 18%,#ffee74,#d28310 80%);box-shadow:0 -.68em #ffeef7,0 .68em #ffeef7,-.65em 0 #ffd4dd,.65em 0 #ffd4dd,.48em .48em #ffb2c8,.48em -.48em #ffb2c8,-.48em .48em #ffb2c8,-.48em -.48em #ffb2c8;filter:drop-shadow(0 2px 1px #5b300a55)}
+.gladeGrid .step .aster{background:#924a23}
+.gladeGrid button:active,.millSlot button:active{transform:scale(.94)}
+.millSlot{display:grid;grid-template-columns:15% 1fr 15%;gap:4px;align-items:stretch}
+.millSlot button{background:linear-gradient(#c98143,#79442f);color:#fff0c3;min-height:40px;aspect-ratio:auto;border-color:#ffc680;margin-block:2px}
+.millSlot button:first-child svg{rotate:180deg}
+.millSlot>svg{width:100%;height:100%;background:repeating-linear-gradient(90deg,#704534 0%,#99603c 18%,#372631 19%,#3b2321 20%);border-radius:4px}
+.millSlot>svg path{fill:none;stroke:#ffd58c;stroke-width:5;stroke-linecap:round}
+.millSlot.flowing>svg path{stroke:#7fffee;filter:drop-shadow(0 0 2px #00cfff)}
+.flume{display:grid;place-items:center;color:#8bffea}
+#game .goldMove{box-shadow:inset 0 0 0 4px #fff9c4,0 0 8px 3px #ffc855;outline:3px solid #f49f31;z-index:3}
+.trailHelp{display:grid;align-items:center;gap:7px 13px;grid-template-columns:18% 1fr}
+.trailHelp>img,.trailHelp>svg{width:100%;height:56px;object-fit:contain}
+.trailHelp p{font-size:15px;line-height:1.36}
+.petalSeal{width:27px;height:27px;fill:#98a5b3;stroke:#705375;stroke-width:1}
+.petalSeal.held{fill:#ff87b0;stroke:#812650}
+@media(max-width:680px){
+ #game .fernBook .seaStory header h2{font-size:clamp(18px,5.6vw,26px)}
+ .fernBook .seaStory .stack{gap:9px;padding:12px}
+ .fernBook .keyPlace{font-size:13px}
+ .fernBook .keyPlace img{width:36px}
+ .fernBook .keyTravel{gap:8px}
+ .fernBook .keyTravel .grid button{padding-inline:3px}
+}
+@media(max-height:500px) and (min-width:560px){
+ #game .modal:has(.fernGame){width:min(100%,740px)}
+ .fernGame{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ .fernGame .fernPuzzle{width:min(100%,69vh);grid-row:1/4;grid-column:1}
+ .fernGame>.line,.fernGame p,.fernGame>.shTools{grid-column:2}
+}
+
+/* A single continuous scene across the screen. Controls and playfield have independent safe areas. */
+#game #over:has(#skyWalk){backdrop-filter:none;background:#0d302f}
+#skyWalk{isolation:isolate;display:flex;flex-direction:column;align-items:center;overflow:hidden;touch-action:none;background:#54b7ce url(fern/day.webp) center/cover;color:#fffbe1;--inset:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
+.oldStorm,.skyVeil,#windMotes{pointer-events:none;z-index:-1}
+.oldStorm{background:url(fern/storm.webp) center/cover;opacity:0;transition:opacity .54s}
+.stormTime .oldStorm{opacity:1}
+.skyVeil{background:linear-gradient(180deg,#08204687,#06517111 23%,#10395c29 67%,#071b34ba)}
+#skyField{position:relative;flex:1;width:min(100%,57vh,650px);min-height:0;isolation:isolate;margin:11px 0 5px}
+#ropeways{filter:drop-shadow(1px 4px 2px #08292e90);pointer-events:none}
+#skyLands{isolation:isolate}
+#skyLands .branch{position:absolute;translate:-50% -50%;overflow:visible;transition:none;touch-action:manipulation;outline-offset:1px;border-radius:50%}
+.branch img,.branch svg,.branch i,.branch div{position:absolute;pointer-events:none}
+.branch .treeRock{left:0;width:100%;top:calc(50% - var(--foot));filter:drop-shadow(0 5px 4px #13244488)}
+.branch:hover .treeRock{filter:drop-shadow(0 3px 5px #ffdfa0cc)}
+.branch .landing{display:none;width:94%;height:43%;border:3px solid #fff2a6;box-shadow:0 0 0 2px #7c451595,0 0 14px #ffda64,inset 0 0 11px #ffdc50;border-radius:50%;left:3%;top:29%}
+.branch.reach .landing,.branch.here .landing{display:block}
+.branch.here .landing{width:69%;left:15.5%;height:33%;top:34%;border-color:#bcfff2;box-shadow:0 0 3px 2px #1e6e7b,inset 0 0 12px #3ad8c8}
+#skyWalk:not(.still) .branch.wanted .landing{border:4px solid #fff6d3;background:#fff37587;animation:guidingRing .68s ease-in-out infinite alternate}
+.branch.wanted .landing{outline:3px solid #ff9500}
+@keyframes guidingRing{to{box-shadow:0 0 20px 7px #ffea56,inset 0 0 5px 2px #fff}}
+#skyHero{position:absolute;z-index:1;width:auto;translate:-50% -90%;pointer-events:none;filter:drop-shadow(0 3px 2px #20121eca)}
+.isleGuest{width:75%;height:68%;bottom:45%;left:12.5%;filter:drop-shadow(0 2px 4px #211f43a6)}
+.branch.here .isleGuest.faded{left:46%;scale:.69;transform-origin:bottom center}
+.isleGuest img{width:100%;height:100%;bottom:0;left:0;object-fit:contain}
+.isleGuest .petalSeal,.isleGuest .skyStar{width:62%;height:62%;left:19%;bottom:6%;fill:#ff94bc;stroke:#75143e;filter:drop-shadow(0 0 5px #ffedf2)}
+.isleGuest .skyStar{position:absolute;color:#ffe17a}
+.isleGuest .skyStar svg{inset:0;width:100%;height:100%}
+.isleGuest.faded img,.isleGuest.faded .petalSeal,.isleGuest.faded .skyStar{opacity:.68;filter:brightness(1.5) grayscale(1) drop-shadow(0 1px 3px #16114e)}
+.isleGuest>svg:not(.petalSeal),.goalHouse,.clockStone{position:absolute;display:grid;place-items:center;background:#122448ed;border:1.5px solid #ffdb86;color:#ffdd80;width:clamp(21px,6.9vmin,34px);height:clamp(21px,6.9vmin,34px);border-radius:50%;box-shadow:0 3px 3px #12233677}
+.isleGuest>svg:not(.petalSeal){right:-8%;top:35%;padding:3px}
+.goalHouse{top:20%;right:1%}
+.clockStone{left:50%;top:50%;translate:-50% -50%;background:#07666c;color:#fff5c5}
+.clockStone svg,.goalHouse svg{width:70%;height:70%}
+#skyWalk .canopyTop,#skyWalk .canopyBottom{position:relative;z-index:3;width:min(100% - var(--inset)*2,610px);display:flex;align-items:center;gap:8px}
+.canopyTop{margin-top:var(--top)}
+.trailName,#skyLoot,.canopyTop button,.canopyBottom{border-radius:18px;background:linear-gradient(130deg,#123942f5,#091d34ef);box-shadow:inset 0 0 0 3px #16283b,0 0 0 2px #09203478,0 4px 10px #03162255;border:1.5px solid #ffdd86;color:#fff4c4}
+.trailName{flex:1;display:grid;gap:3px;padding:9px 14px}
+.trailName b{font:700 clamp(18px,4.9vmin,25px)/1.05 var(--face)}
+#game #skyWhen{font-size:12px;letter-spacing:.4px;color:#ffdc85;line-height:1.2}
+#skyLoot{display:flex;align-items:center;gap:2px;padding:5px 8px}
+#skyLoot span{width:29px;height:34px;position:relative;display:grid;place-items:center}
+#skyLoot span img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:grayscale(1) brightness(1.32);opacity:.88}
+#skyLoot span:not(.there)>svg{opacity:.55}
+#skyLoot span.there svg:first-child{position:static;background:none;color:#ffdc61;width:26px;height:26px}
+#skyLoot span.there img{filter:none;opacity:1}
+#skyLoot span.there svg{position:absolute;right:-2px;bottom:0;color:white;background:#00785a;border-radius:50%;padding:1px;width:15px;height:15px}
+#skyLoot .petalSeal:not(.held){opacity:.65}
+.canopyTop button{border-radius:50%;width:45px;height:45px;display:grid;place-items:center;flex-shrink:0}
+.canopyBottom{margin-bottom:var(--bottom);padding:9px 10px 11px;flex-direction:column}
+.skyRead,.skyControls{display:grid;gap:7px;width:100%;align-items:center;text-align:center}
+.skyRead{grid-template-columns:auto 1fr;line-height:1.2;font-size:14px;padding:0 3px;min-height:32px}
+#skySteps{color:#ffdc85;border-right:1px solid #ffd88a75;padding-right:9px}
+.skyControls{grid-template-columns:1fr 2fr 1fr}
+.skyControls button{background:linear-gradient(#2c6b7a,#16506a);border-radius:12px;border:1px solid #94bab9;min-height:46px;padding:6px 3px;display:flex;gap:4px;align-items:center;justify-content:center;font-size:15px;box-shadow:inset 0 -3px #0b243775}
+#skyEra{background:linear-gradient(#33415c,#1b273c);color:#d4e3e1}
+#skyEra.active{background:linear-gradient(#ffedaa,#ffac4c);color:#402c2b;border-color:#ffe791;font-weight:900}
+#skyWalk.still *{animation:none;transition:none}
+@media(max-width:375px){
+ #game #skyWalk .canopyTop{gap:5px}
+ .trailName{padding:8px 9px}
+ .trailName b{font-size:16px}
+ #game #skyWhen{font-size:11px}
+ #skyLoot span{width:21px;height:30px}
+ #skyLoot{padding:5px}
+ .skyControls button,.skyRead{font-size:13px}
+}
+@media(orientation:landscape){
+ #skyField{width:min(100% - var(--inset)*2,116vh,1000px);margin:8px 0 3px}
+ #skyWalk .canopyTop,#skyWalk .canopyBottom{width:min(100% - var(--inset)*2,920px)}
+ #skyWalk .canopyBottom{flex-direction:row;padding:6px 9px}
+ .skyRead{width:45%}
+ .skyControls{flex:1}
+ .canopyTop{margin-top:max(env(safe-area-inset-top),6px);justify-content:space-between}
+ .canopyBottom{margin-bottom:max(env(safe-area-inset-bottom),7px)}
+ .trailName{flex:none;display:flex;gap:12px;align-items:center}
+ #skyLoot{margin-left:auto}
+}
+@media(orientation:landscape) and (max-height:510px){
+ #skyField{width:min(100% - var(--inset)*2,133vh)}
+ .trailName b{font-size:17px}
+ #skyLoot span{height:28px}
+ .canopyTop button{width:39px;height:39px}
+ .skyRead{font-size:13px}
+ .skyControls button{font-size:14px;min-height:38px}
+}
+@media(max-width:570px) and (orientation:landscape){
+ #game #skyWhen{display:none}
+ .skyControls button{font-size:12px}
+ .skyRead{font-size:12px;grid-template-columns:1fr}
+ .skyRead b{display:none}
+}

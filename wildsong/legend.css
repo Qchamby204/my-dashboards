@@ -1,0 +1,54 @@
+
+.taleLink,.taleRow,.rune,.loreHead,.sanctum,.ritual,.advent,.legendFig,.oath,.seaCups,.hammerSet,.calling,.heatMeter,.witnesses{display:flex;align-items:center}
+.taleLink,.loreHead,.ritual{color:#fff6dc;background:linear-gradient(140deg,#233f66,#0a263f);border:2px solid #0d233d;border-radius:11px;box-shadow:inset 0 0 0 2px #d9b672}
+.taleLink{padding:12px 15px;width:100%;gap:9px;text-align:left}
+.taleLink svg{color:#ffdb84}.taleLink span{margin-left:auto;color:#ffe099;font-size:15px}
+.loreHead{padding:20px;gap:10px;flex-direction:column;text-align:center;background:linear-gradient(180deg,#0a173a94,#0c213bfc),url(lairs/54.webp) center/cover}
+.loreHead h2,.loreHead h3{color:#fff6dc}.loreHead p{font-size:16px}
+.taleRow{gap:14px;width:100%;text-align:left}.taleRow>svg{margin-left:auto;color:#16806a}.taleRow span:nth-child(2){flex:1}
+.rune{justify-content:center;background:radial-gradient(#315874,#0a1932);border-radius:9px;width:60px;height:58px;box-shadow:inset 0 0 0 2px var(--gem),0 2px 2px #06112334;color:var(--gem)}
+.rune svg,.taleView>svg{font-size:32px;filter:drop-shadow(0 0 6px currentColor)}
+.rune img{width:93%;height:93%;object-fit:contain}
+.taleView{background-position:center;min-height:164px;justify-content:center}.taleView>svg{color:var(--gem)}.taleView img{height:125px;width:170px;object-fit:contain;filter:drop-shadow(0 3px 8px #111929c7)}
+.taleView h3{text-shadow:0 2px 2px #141835;margin-top:7px}
+.witnesses img{width:25%;max-height:110px;object-fit:contain}
+#over:has(.advent),#over:has(.sanctum){overflow:clip;padding:0;background:#061935;backdrop-filter:none}
+.sanctum,.advent{position:absolute;isolation:isolate;inset:0;flex-direction:column;justify-content:end;background-color:#0a162d;background-size:cover;background-position:center;overflow:auto;overscroll-behavior:contain;text-align:center;padding:var(--top) 13px var(--bottom)}
+.sanctum:before,.advent:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#07162a70,#12264600 42%,#060f29ae)}
+.sanctum>.icon{position:absolute;top:var(--top);right:var(--gap);background:#102947eb;border:2px solid #ffdd9a}
+.ritual,.oath{width:min(100%,530px);gap:12px;flex-direction:column;padding:21px 23px;flex-shrink:0}
+.ritual{margin-top:auto;margin-bottom:3vh;color:#fff8df;border-color:#071830;border-radius:18px;background:linear-gradient(160deg,#1e3856fb,#061833f7);box-shadow:inset 0 0 0 2px var(--gem),0 6px 0 #010e26a1;max-height:calc(100dvh - var(--top) - var(--bottom) - 96px);overflow-y:auto}
+.ritual .btn{border-color:#061638;min-height:43px}.ritual p{font-size:17px;line-height:1.4}.ritual .grid,.ritual .actions{width:100%}.ritual .clueText{font-size:16px;color:#bbf3f1}
+.ritual h2{color:#fffaf1;text-shadow:0 3px #07192e}
+.seaCups{gap:22px;align-items:end}.bowl{width:104px;border:3px solid var(--gem);background:#0c2038;border-top:0;border-radius:0 0 14px 14px;position:relative;overflow:hidden;display:grid;place-items:center}
+.bowl i{position:absolute;bottom:0;width:100%;background:linear-gradient(#4edce0,#1571a9);border-top:3px solid #fff9ca}
+.bowl b{font-size:21px;position:relative;text-shadow:0 1px 3px #0d1630,0 -1px 3px #0d1630}
+.heatMeter,.hammerSet,.calling{gap:8px;justify-content:center}.heatMeter i{width:clamp(16px,4vw,30px);height:30px;border-radius:6px;background:#0f1d31;border:2px solid #517895}.heatMeter .heated{background:linear-gradient(#ffe77e,#f4652b);box-shadow:0 0 10px #ff843a9e}
+.icePath{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:225px;width:100%}.icePath button,.calling span{display:grid;place-items:center;height:56px;border:2px solid #6484ad;background:#132439;border-radius:9px;color:var(--gem);font-size:22px}
+.icePath .visited{background:#187877;color:#cffbfb}.icePath .lastStep{color:#172747;background:#acffe1}.calling span{width:50px}
+.advent{overflow:hidden;justify-content:space-between}
+.taleTitle{color:white;text-shadow:0 3px 2px #091632,0 0 8px #091632;padding:3vh 5px 0;z-index:1}
+.taleTitle h1{font-size:clamp(23px,5.8vmin,58px);margin:10px 0}
+.legendFig{position:relative;width:min(78vw,66vh);flex:1;justify-content:center;min-height:0;margin:1vh 0 2vh}
+.legendFig img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 9px #06142977) drop-shadow(0 0 9px var(--gem));animation:legendRise 2s ease-out,legendHover 4s 2s ease-in-out infinite}
+.known .legendFig img{animation:legendHover 4s ease-in-out infinite}
+.summonDust{position:absolute;inset:0;pointer-events:none}
+.summonDust i{position:absolute;left:var(--px);width:7px;height:7px;background:#fff6cd;color:var(--gem);box-shadow:0 0 10px 3px currentColor;animation:ascendSpark 4.4s linear var(--delay) infinite}
+.oath{width:min(100%,630px);padding:17px 24px;gap:9px;z-index:1}.oath>.line{gap:17px}.oath>.line span:last-child{display:flex;gap:4px;align-items:center}.oath small{font-size:15px}
+.bossField #enemy .actor{filter:drop-shadow(0 0 9px #ffe37aa6)}
+.bossField #enemy .actor.shiny{filter:hue-rotate(105deg) drop-shadow(0 0 9px #ffe37aa6)}
+@keyframes legendRise{0%{opacity:0;transform:translateY(21%) scale(.47);filter:brightness(0)}20%{opacity:1;filter:brightness(0) drop-shadow(0 0 15px var(--gem))}56%{filter:brightness(0) invert(1) drop-shadow(0 0 23px white);transform:translateY(-5%) scale(1.07)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes legendHover{50%{transform:translateY(-2%)}}
+@keyframes ascendSpark{from{transform:translateY(105vh) rotate(45deg);opacity:0}30%{opacity:.88}to{transform:translateY(0) rotate(315deg);opacity:0}}
+@media(max-width:620px){
+ .taleTitle{padding-top:6vh}.taleTitle h1{font-size:29px}
+ .oath,.ritual{padding:17px;gap:10px}.oath p,.ritual p{font-size:16px}.ritual .btn.small{font-size:14px;padding:8px}.taleRow{gap:11px}.cups{gap:6px}
+ .oath .btn{font-size:15px;padding-inline:13px}.oath small{font-size:14px}.loreHead{padding:15px}
+}
+@media(max-height:570px) and (min-aspect-ratio:6/5){
+ .advent{display:grid;grid-template-columns:43% 56%;grid-template-rows:auto 1fr;gap:6px}.taleTitle{padding:2px}.taleTitle h1{font-size:22px}.legendFig{width:100%;height:87%;grid-row:2}.oath{grid-row:1/3;grid-column:2;max-height:100%;overflow:auto;padding:12px;gap:7px;font-size:15px}
+ .oath .btn{font-size:14px;min-height:36px;padding:7px 10px}.sanctum .ritual{max-height:100%;width:min(76%,630px);margin-bottom:0;padding:15px}.ritual .actions{padding-bottom:6px}
+}
+@media(prefers-reduced-motion:reduce){.summonDust{display:none}}
+
+.legendBadge{display:flex;gap:7px;align-items:center;background:#132e4b;color:#ffe694;font-size:15px;border-radius:9px;padding:8px 11px}

@@ -1,0 +1,115 @@
+/* The horizon opens through the compass as a partner changes form. */
+.riseStage{display:grid;isolation:isolate;overflow:hidden;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;padding:var(--top) 12px var(--bottom);color:white;background:#081831}
+.riseStage:before,.riseStage:after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(#041124a6,#07153461 48%,#05132dfb 90%),var(--habitat) center/cover;filter:saturate(1.2)}
+.riseStage:after{background:radial-gradient(ellipse at center,var(--gem),transparent 66%);opacity:.56;mix-blend-mode:screen}
+.riseTop,.riseFoot{position:relative;text-shadow:0 2px 6px #021633,0 1px 2px #031321;z-index:3}
+.riseTop{padding-top:1vh}
+.riseStage small{color:#ffe4a6;font-size:clamp(11px,1.7vh,14px);letter-spacing:1.8px;font-weight:800;text-transform:uppercase}
+.riseTop h2{font:700 clamp(20px,4.3vh,34px)/1.02 var(--face);margin:5px auto}
+.riseTop span{font-size:13px;color:#f3f7ff}
+.riseTheatre{position:relative;width:100%;min-height:0;display:grid;place-items:center;isolation:isolate}
+.riseDial,.corona,.waveRing{position:absolute;height:94%;max-height:min(86vw,680px);aspect-ratio:1;display:grid;place-items:center}
+.riseDial{background:radial-gradient(closest-side,#ffffffb5,transparent);filter:drop-shadow(0 0 14px var(--glow));animation:callStars 2.7s ease-out both}
+.rose{position:absolute;inset:-1%;background:url(surge/rose.svg) center/contain no-repeat;opacity:.49;animation:spinChart 50s linear reverse infinite}
+.astrolabe{position:absolute;inset:-1%;border:1.5px solid #ffedbf;border-radius:50%;box-shadow:0 0 24px var(--glow),inset 0 0 20px var(--glow);animation:spinChart 28s linear infinite}
+.astrolabe:after,.astrolabe:before{content:"";position:absolute;inset:-3%;border-radius:50%;border:1px dashed #fff8d695}
+.astrolabe:before{inset:5%;border:1px solid #ffe295b3}
+.astrolabe i{position:absolute;inset:0;transform:rotate(var(--a));display:flex;justify-content:center}
+.astrolabe i>*{color:#fff8be;background:#0c2446;box-shadow:0 0 12px var(--glow);border-radius:50%;border:1px solid #ffe3a5;padding:5px;transform:translateY(-50%);width:10%;height:10%}
+.astrolabe i{font:normal clamp(17px,4vmin,36px)/0 Georgia;color:#fffcc7}
+.riseTheatre>img{position:absolute;display:block;object-fit:contain;width:min(100%,840px);height:110%;filter:drop-shadow(0 12px 15px #05082f9c) drop-shadow(0 0 6px var(--glow))}
+.riseTheatre .riseBefore{animation:gatherVoice 2.24s ease-in both}
+.riseTheatre .riseAfter{animation:breakSky 1.06s 2.09s cubic-bezier(.17,.72,.18,1) both}
+.skyBeam{position:absolute;width:100%;height:240vh;background:linear-gradient(90deg,transparent 16%,var(--glow) 44%,#fff 49% 51%,var(--glow) 56%,transparent 84%);mix-blend-mode:screen;animation:shaft 2.66s ease-out both}
+.waveRing{z-index:2;border:5px solid white;border-radius:50%;box-shadow:0 0 27px 17px var(--glow),inset 0 0 40px var(--glow);animation:rollWave .77s 2.12s ease-out both}
+.riseCurrent{position:absolute;width:min(120%,880px);height:120%;pointer-events:none;object-fit:contain;filter:drop-shadow(0 0 6px var(--glow))}
+.risen .riseCurrent{display:none}
+.corona{z-index:1;pointer-events:none;mix-blend-mode:screen}
+.corona i{position:absolute;inset:0;transform:rotate(var(--a));display:flex;align-items:center;justify-content:center;animation:sling 1.45s calc(1.86s + var(--delay)) cubic-bezier(.09,.7,.22,.99) both}
+.corona b{position:absolute;top:calc(50% - var(--l));width:var(--size);height:calc(4 * var(--size));border-radius:100%;background:#fff;box-shadow:0 0 8px 3px var(--glow)}
+.riseFoot{width:min(96%,500px);display:grid;justify-items:center;gap:5px;visibility:hidden}
+.riseFoot>small{display:flex;align-items:center;gap:6px;color:var(--glow);letter-spacing:1px}
+.riseFoot>small svg{width:17px;height:17px}
+.riseFoot h1{font:750 clamp(34px,min(12vw,6.4vh),66px)/1.03 var(--face);color:#fff3d5;letter-spacing:-1px;margin:0}
+.riseGifts{display:flex;width:100%;justify-content:center;padding:8px 0;margin-top:2px;border-block:1px solid #eac78a63;background:linear-gradient(90deg,transparent,#061632c4,transparent)}
+.riseGifts>div{flex:1}
+.riseGifts>div+div{border-left:1px solid #ffda936e}
+.riseGifts small{font-size:10px;letter-spacing:1.25px}
+.riseGifts b{display:block;font:700 clamp(14px,4.2vw,20px) var(--face)}
+.riseFoot p{margin:2px auto 4px;color:#e8f4ff;font-size:14px;line-height:1.25}
+.riseFoot .primary{min-width:185px}
+#game .skipRise{position:absolute;right:var(--gap);top:var(--top);z-index:4}
+.risen .riseFoot{visibility:visible;animation:giftUp .48s ease-out both}
+.risen .skipRise,.risen .riseBefore,.risen .waveRing,.risen .skyBeam,.still .corona{display:none}
+.risen .riseDial{animation:none}
+.risen .riseAfter{animation:sailHigh 4s ease-in-out infinite}
+.riseStage.still *{animation:none!important}
+@keyframes callStars{0%{scale:.8;opacity:.3}57%{scale:1.05;rotate:70deg}80%{scale:.5;rotate:206deg}100%{scale:1;rotate:360deg}}
+@keyframes spinChart{to{rotate:360deg}}
+@keyframes gatherVoice{0%{scale:.68}34%{scale:.75;filter:brightness(1.6) drop-shadow(0 0 10px white)}50%{scale:.64;filter:brightness(1)}75%{scale:.84;filter:brightness(0) invert(1) drop-shadow(0 0 20px var(--glow))}94%{scale:.13;opacity:1}100%{scale:0;opacity:0}}
+@keyframes breakSky{0%{scale:.12;opacity:0;filter:brightness(0) invert(1)}29%{scale:1.1;opacity:1;filter:brightness(0) invert(1) drop-shadow(0 0 30px white)}65%{scale:.96;filter:brightness(1.21) drop-shadow(0 0 18px var(--glow))}100%{scale:1}}
+@keyframes shaft{0%,42%{scale:0 1;opacity:0}72%{scale:.6 1;opacity:.42}82%{scale:1.3 1;opacity:1}100%{scale:1.8 1;opacity:0}}
+@keyframes rollWave{from{scale:.15}to{scale:2.25;opacity:0}}
+@keyframes sling{0%{scale:0;opacity:0}12%{opacity:1}to{scale:1.52;opacity:0}}
+@keyframes giftUp{from{translate:0 14px;opacity:0}}
+@keyframes sailHigh{50%{translate:0 -2.5%}}
+@media(orientation:landscape) and (max-height:680px),(min-aspect-ratio:17/10){
+ .riseStage{grid-template-columns:55% 45%;grid-template-rows:auto 1fr;padding-inline:3vw}
+ .riseTheatre{grid-area:1/1/3/2;height:95%}
+ .riseTheatre>img{height:99%}
+ .riseStage:before{background:linear-gradient(105deg,#04112455,#061328ee),var(--habitat) center/cover}
+ .riseTop,.riseFoot{grid-column:2;align-self:center}
+ .riseTop span{display:none}
+ .riseDial,.corona,.waveRing{max-height:44vw}
+ .riseFoot{gap:2px}
+ .riseFoot p{font-size:12px}
+ .riseGifts{padding:4px 0}
+ .riseGifts b{font-size:16px}
+}
+@media(max-height:670px) and (orientation:portrait){
+ .riseFoot{gap:2px}.riseGifts{padding:4px 0}.riseFoot p{font-size:12px}.riseTop span{display:none}
+}
+#game .burstPin{position:absolute;right:2px;bottom:calc(100% + 4px);display:flex;gap:3px;color:#f9e9c9;border:1px solid #ffc475;font-size:12px;line-height:1;min-height:32px;padding:4px 11px;border-radius:22px;background:var(--midnight);box-shadow:0 2px 6px #08152e80;pointer-events:auto}
+#game .burstPin svg{width:16px;height:16px}
+#game .burstPin.charged{background:var(--key);border-color:#fff5c2;color:#3e2415;box-shadow:0 0 15px #ffcb70bd,0 2px 3px #3d2e14}
+.burstDetail{border:1px solid var(--glow);border-radius:16px;padding:14px;background:var(--midnight);text-align:center;color:white}
+.burstDetail b{font:700 22px var(--face);color:var(--glow);display:flex;gap:8px;align-items:center;justify-content:center}
+.burstDetail p{margin:6px 0;color:#e8f7ff}
+.burstDetail small{color:#ffdf97}
+
+.watchLink{display:flex;gap:11px;align-items:center;text-align:left;padding:9px 13px;border-radius:17px;border:1px solid #e4b261;background:linear-gradient(100deg,#172848f5,#051732c9),url(surge/sunset.webp) center/cover;color:#ffe4a3;width:100%;box-shadow:var(--chase)}
+.watchLink img{width:39px}.watchLink>span{flex:1}.watchLink b{font:700 19px var(--face)}.watchLink small{display:block;color:white;margin-top:2px}.watchLink svg{width:14px}
+.watchList{padding:0;margin:0;list-style:none}
+.watchList li,.watchList button{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#54677d;padding:10px 0}
+.watchList li{border-bottom:1px solid #16365a22}
+.watchList li:has(button){padding:0}
+.watchList button{background:transparent;width:100%;border:0;font:inherit;color:#106660}
+.watchList button span{text-decoration:underline;text-underline-offset:3px}
+.watchList span{text-align:right}
+.watchList .here{color:#833912;background:#eda13222;padding-inline:7px;border-radius:9px}
+.threadWrap{display:grid;gap:10px;max-width:460px;margin:auto}
+.threadWrap p{margin:0}
+.threadLabel{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.threadLabel b{font:700 20px var(--face);color:#873c14}.threadLabel strong{color:#10635c}
+#threadTiles{display:grid;grid-template-columns:repeat(var(--side),1fr);width:min(100%,46vh);margin:auto;background:#d29a4f;border:3px solid #e5bd76;outline:2px solid #674733;border-radius:10px;overflow:hidden;box-shadow:0 9px 15px #0215387a;gap:1px}
+#game #threadTiles button{display:block;padding:0;background:radial-gradient(ellipse at 25% 10%,#213f65,#11284b);color:#90a9ce;width:100%;aspect-ratio:1;border-radius:0;border:0;opacity:1;min-width:0;min-height:0;filter:none;outline-offset:-4px}
+#game #threadTiles .joined{background:radial-gradient(ellipse at 25% 10%,#13767c,#0c3959);color:#9bffe2}
+#game #threadTiles button:focus-visible{outline:3px solid #ffe9a1}
+#game #threadTiles button:active{transform:none;background:#275989}
+#game #threadTiles svg{width:100%;height:100%;display:block}
+#game #threadTiles .joined svg{filter:drop-shadow(0 0 5px #6efadc96)}
+#threadReady:empty{display:none}
+@media(orientation:landscape) and (max-height:550px){#threadTiles{width:min(100%,300px)}}
+@media(max-width:710px) and (orientation:portrait) and (max-height:639px){
+ #game #field #allyBox{left:auto;right:2%;bottom:4%;top:auto;width:46%}
+ #game #field #foeBox{right:2%;top:calc(var(--top) + 46px);width:46%}
+ #game #field #friend{left:0;width:51%;height:49%;bottom:3%}
+ #game #field #enemy{right:12%;width:34%;height:26%;bottom:35%}
+ #game #field #match{max-width:45%}
+ #game #field .life{padding:5px 7px}
+ #game #field .life b{font-size:14px}
+ #game #field .life .num{font-size:11px}
+ #game #field .life .hp{height:6px;margin:4px 0}
+ #game #field .statusPill{font-size:10px;line-height:1.06;padding:3px 5px;margin-top:2px}
+ #game #field #allyBox .burstPin{right:auto;left:calc(-112% + 5px);bottom:calc(100% + 70px);padding-inline:9px;min-height:30px}
+}

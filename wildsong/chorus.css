@@ -1,0 +1,57 @@
+/* Field guide and island signals */
+.ccLink,.ccPicker,.ccFamily header,.ccTale,.ccBanner{display:flex;align-items:center;gap:8px}
+.ccLink,.ccBanner,.ccTale,.ccFlip,.ccLine button,.ccRing button{border:0;font:inherit;color:inherit;cursor:pointer}
+.ccLink,.ccBanner,.ccTale{width:100%;border-radius:13px;text-align:left;color:#fffbef;background:#17314a;box-shadow:0 2px 0 #082341}
+.ccLink{justify-content:space-between;padding:11px 15px;background:linear-gradient(105deg,#115165,#12716f)}
+.ccLink span,.ccBanner span{font-size:13px;color:#e5fffa}
+.ccPicker{justify-content:space-between;flex-wrap:wrap}
+.ccPicker select,.ccFlip{padding:10px 12px;background-color:#132d47;border:1px solid #34627e;color:#fff9dd;font-size:15px;font-weight:800;border-radius:10px}
+.ccPicker select{flex:1;appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 49%,#ffda86 50%),linear-gradient(135deg,#ffda86 50%,transparent 51%);background-position:right 18px center,right 12px center;background-size:6px 6px;background-repeat:no-repeat}
+.ccFlip{background:#fff7dc;color:#184565;border-color:#d1bb81}
+.ccFamily{background:#fffdf3;border:1px solid #d6cdae;border-radius:15px;box-shadow:0 2px 0 #17284212;padding:10px;color:var(--ink)}
+.ccFamily header{font-size:14px;margin-bottom:7px}
+.ccFamily header b{flex:1;line-height:1.13}
+.ccFamily .btn.small{font-size:13px;min-height:35px;padding:4px 9px}
+.ccLine{display:grid;grid-template-columns:repeat(var(--stages),minmax(0,1fr));gap:4px;width:100%;max-width:550px;margin:auto;container-type:inline-size}
+.ccLine button{position:relative;display:grid;place-items:center;padding:6px 1px;background:linear-gradient(#d6ecea,#f4f6e9);color:#103753;border-radius:10px;min-width:0;border:1px solid #c7dbd4}
+.ccLine .ccSelected{background:linear-gradient(#fff0b9,#fff9df);border-color:#db9d37;box-shadow:inset 0 0 0 1px #db9d37}
+.ccLine img{width:100%;height:clamp(56px,20cqi,95px);object-fit:contain;filter:drop-shadow(0 3px 1px #071c3720);margin:3px 0}
+.ccLine .ccHidden img{filter:brightness(0) saturate(0);opacity:.62}
+.ccLine span,.ccLine small{font-size:clamp(9px,3.38cqi,14px);line-height:1.24;letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere;color:#13314f}
+.ccLine span{color:#325873;font-weight:800;letter-spacing:0}
+.ccBanner{padding:16px 18px;flex-direction:column;align-items:flex-start;gap:3px;background:linear-gradient(88deg,#0b1c39 4%,#0d2243c7 49%,#10194508),url(chorus/bg283.webp) center 43%/cover}
+.ccBanner b{font:700 clamp(21px,4.8vmin,28px)/1.28 var(--face);text-shadow:0 2px 6px #051730}
+.ccBanner small,.ccTale small{font-size:12px;color:#ffdc8a;letter-spacing:.03em}
+.ccBanner small{display:flex;align-items:center;gap:5px}
+.ccTale{padding:6px 12px 6px 5px;gap:10px;min-height:76px;background:linear-gradient(90deg,#091c345c,#0b1833ec 28%,#08213ccd 82%,#07183352),var(--view) center/cover}
+.ccTale img,.ccTale i{flex:none;width:68px;height:66px;display:grid;place-items:center;object-fit:contain;filter:drop-shadow(0 2px 2px #061229)}
+.ccTale i svg{width:33px;height:33px;color:var(--ink)}
+.ccTale span{flex:1;display:grid;gap:2px}
+.ccTale span b{font-size:16px;line-height:1.18}
+.ccTale small:last-child{color:#daedf4;letter-spacing:0}
+.ccLocked{filter:saturate(.4)}
+.ccPortrait,.ccRing{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;width:100%;border-radius:14px;background:linear-gradient(#0a1b371a,#0b1e4280),var(--view) center/cover}
+.ccPortrait{height:clamp(190px,37vh,385px)}
+.ccPortrait img{position:absolute;inset:4% 3% 11%;width:94%;height:85%;object-fit:contain;filter:drop-shadow(0 8px 8px #0713329c);animation:ccEnter .77s cubic-bezier(.14,.82,.24,1.15)}
+.ccPortrait b{position:absolute;bottom:8px;padding:3px 15px;background:#061933d9;color:#fff1bb;font-size:15px;border:1px solid #ffe5a369;border-radius:40px;text-align:center}
+.ccPortrait .ccHalo{height:77%;width:auto;aspect-ratio:1;left:50%;top:46%;translate:-50% -50%}
+.ccRing{width:min(100%,46vh,360px);min-width:min(284px,100%);aspect-ratio:1;margin:auto;background:linear-gradient(#0819386b,#051530ad),var(--view) center/cover}
+.ccRing svg{position:absolute;inset:0;width:100%;height:100%;stroke:#ffe9ad;stroke-width:.82;filter:drop-shadow(0 1px 2px #102444)}
+.ccRing button{position:absolute;translate:-50% -50%;aspect-ratio:1;width:clamp(41px,16%,54px);border-radius:50%;background:#0a203c;color:#e3f0ff;border:2px solid #8aa5c3;box-shadow:0 4px 0 #061939;font-size:19px}
+.ccRing button.on{color:#101e35;background:radial-gradient(#fffde3,#ffcc67);border:3px double #92581f;box-shadow:0 0 13px #ffde84,0 3px 0 #713d16}
+.ccRing button.next{outline:3px solid #6affd9;outline-offset:3px}
+.ccHalo{pointer-events:none;position:absolute;width:86%;left:7%;aspect-ratio:1;bottom:7%;border-radius:50%;box-shadow:inset 0 0 33px var(--spark,var(--ink)),0 0 14px var(--spark,var(--ink));border:1px solid #fff6bd;opacity:.65;animation:ccTurn 24s linear infinite}
+.ccHalo:before,.ccHalo:after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px dashed #fff6bd}
+.ccHalo:after{inset:-5%;border:6px dotted var(--spark,var(--ink))}
+#field .ccActor img.idle{scale:1.09;filter:drop-shadow(0 5px 3px #13193b70) drop-shadow(0 0 5px var(--spark))}
+#field.ccDusk #enemy .ccHalo{animation-duration:8s;opacity:.98;scale:1.19}
+#field.ccDusk #enemy .ccActor img.idle{scale:1.19;transition:scale .5s}
+#field.ccDusk{box-shadow:inset 0 0 85px #41117dbd}
+.riseTheatre .ccEchoes{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:2%;pointer-events:none;z-index:4;animation:ccRemember 2.12s both}
+.riseTheatre .ccEchoes img{position:static;width:29%;height:33%;object-fit:contain;filter:drop-shadow(0 0 9px var(--glow))}
+.risen .ccEchoes,.still .ccEchoes{display:none}
+@keyframes ccRemember{0%,33%{opacity:0;scale:.65}53%,70%{opacity:1;scale:1.13}100%{opacity:0;scale:.1;filter:brightness(4)}}
+@keyframes ccTurn{to{rotate:360deg}}
+@keyframes ccEnter{from{opacity:0;scale:.44;filter:brightness(3)}}
+@media(prefers-reduced-motion:reduce){.ccPortrait img,.ccHalo,.ccEchoes{animation:none}.ccEchoes{display:none}}
+@media(hover:hover){.ccTale:hover,.ccLink:hover,.ccBanner:hover,.ccLine button:hover{filter:brightness(1.085)}}

@@ -1,0 +1,158 @@
+'use strict';
+const fields=['Updraft','High tide','Heat haze','Thick roots','Live wire','First snow','Long dusk','Daybreak'];
+areas.forEach((a,i)=>{a.l=5+6*i});
+function arenaText(i){return fields[i]+' raises '+types[areas[i].t]+' damage by 25% for both teams. '+fieldRules[i]}
+const gauntlet=()=>['road','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
+// Keep the first tell predictable, then give each leader a distinct rhythm.
+const rhythms=[[3],[3,4],[3,2,4],[4,2],[2,3,2,4],[4,3,2],[3,2,2,4],[2,4,3,2]];
+function heavyTurn(){
+ if(legendFight())return B.turn%legendById(opponent().id).beat===0;
+ if(wild())return false;
+ if(!gauntlet())return B.turn%3===0;
+ let beats=rhythms[fieldId()],n=(B.turn-1)%beats.reduce((a,b)=>a+b,0)+1;
+ for(let k of beats){n-=k;if(n<=0)return n===0}
+ return false
+}
+const fieldRules=[
+ 'Quick moves hit 40% harder. Try Quickstep.',
+ 'Every third turn, Tide wildlings recover 10% HP.',
+ 'A wildling under half HP deals 25% more damage.',
+ 'Repeat an attack and the roots absorb half its damage.',
+ 'An unguarded heavy hit drains two Harmony notes.',
+ 'Slowed wildlings take 30% more damage.',
+ 'The first hit on each new arrival deals half damage.',
+ 'A Harmony attack heals its user for 15% HP. Each foe starts with +1 attack.'
+];
+const fieldId=()=>B?.kind==='echo'?B.field:B?.kind==='choir'?[2,1,6,7][S.choir]??7:S.i;
+const fieldLabel=()=>fields[fieldId()]+' • '+types[areas[fieldId()].t]+' +25%';
+function nextFoe(){
+ B.them=side();B.them.fresh=true;portNext();
+ if(gauntlet()&&fieldId()===7)B.them.atk=1;
+ if(B.kind==='choir'&&S.choir===3)B.them.def=1
+}
+function arenaHit(own,dmg,powered,m,preview=false){
+ if(!gauntlet())return dmg;
+ const n=fieldId(),f=own?ally():opponent(),v=own?B.them:B.us;
+ if(m.t===areas[n].t)dmg*=1.25;
+ if(n===0&&m.fx==='swift')dmg*=1.4;
+ if(n===2&&f.hp<maxhp(f)*.5)dmg*=1.25;
+ if(n===3&&(own?B.us:B.them).prior===m.key)dmg*=.5;
+ if(!preview&&n===4&&!own&&heavyTurn()&&!B.guarding)B.h=Math.max(0,B.h-2);
+ if(n===5&&v.slow)dmg*=1.3;
+ if(n===6&&v.fresh)dmg*=.5;
+ if(!preview&&n===7&&powered)f.hp=Math.min(maxhp(f),f.hp+Math.ceil(maxhp(f)*.15));
+ if(own&&!preview)v.fresh=false;
+ return dmg
+}
+function tideHeal(){
+ if(!gauntlet()||fieldId()!==1||B.turn%3)return;
+ for(let m of [ally(),opponent()]){
+ if(affinity[m.id]!==3||!m.hp)continue;
+ let gain=Math.min(maxhp(m)-m.hp,Math.ceil(maxhp(m)*.1));m.hp+=gain;
+ if(gain)popup('+'+gain,m===ally(),'#54ffcc')
+ }
+}
+function predict(){
+ if(B.intent&&useLeft(opponent(),B.intent)>0)return;
+ B.intent=enemyMove()
+}
+function practiceHint(){
+ const a=ally(),m=moves[B.intent],heavy=heavyTurn()&&m?.p>0;
+ const guard=heavy?'Heavy • ':'';
+ return m?'<span class="intent '+(heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · '+damageLabel(false,m.key):''))+'</span>':''
+}
+function startTactics(){
+ B=S.battle;
+ if(B.kind==='road'){B.routeId=chapterState().challenger;B.coach=trainerData(B.routeId).actor}
+ coachRivals();
+ if(S.veteran&&(!wild()||legendFight())){
+ B.veteran=true;
+ for(let enemy of B.foes){enemy.veteran=true;enemy.hp=maxhp(enemy)}
+ }
+ if((B.kind==='gym'||B.kind==='choir'||B.kind==='rail'&&S.flags.lastRun)&&S.i>0){
+ const anchor=B.foes.at(-1);anchor.ace=true;anchor.hp=maxhp(anchor)
+ }
+ if(legendFight()){const m=opponent();m.boss=true;m.hp=maxhp(m)}
+ if(B.kind==='deep'){
+ let m=opponent();m.boss=true;m.hp=maxhp(m);B.barrier=true
+ }
+ B.h=S.charm===1?1:0;B.us.fresh=true;nextFoe();
+ if(B.kind!=='echo'&&gauntlet()&&chapterState().choice===0)B.us.def=1;
+ if(B.kind!=='echo'&&gauntlet()&&chapterState().choice===1)B.h++;
+ if(B.kind==='watch'){
+  if(S.watch?.share)B.us.atk=1;else B.h=Math.min(4,B.h+1);
+  const last=B.foes.at(-1);last.ace=true;last.hp=maxhp(last);
+  if(S.i===7){last.nick='Wick';last.glow=true}
+ }
+ if(ally().redKnot)B.h=Math.min(4,B.h+1);
+ if(B.kind==='choir'&&S.choir===3&&S.caught.includes(50))for(let f of B.foes){f.lv=60;f.hp=maxhp(f)}
+ portFight();keyFight();coalFight();forestBattle();predict()
+}
+function tacticsMenu(){
+ if(busy||!B)return;
+ const ability=legendFight()?'<p>'+legendById(opponent().id).power+' A chime works at half HP or below. Four notes guarantee a catch.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+'</p>':'';
+
+ modal('Battle plan',`<div class="stack">
+ ${burstPanel()}${scout()}
+ ${B.barrier?'<p>Break the shield by guarding a heavy hit or landing a Harmony attack.</p>':''}
+ ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}<p>Guard blocks 80% of a hit. Guard a heavy attack to break shields, stagger each foe once and earn two notes. Guard needs one turn to recover.</p>
+ <p><b>${B.h}/4 Harmony</b> • Vary your moves to build notes. Choose whether to spend four on your next attack. A chime always uses a full meter.</p>
+ ${holdButton()}
+ ${btn('Rally • '+rallyCost()+' notes',"turn('rally')",'primary',B.h<rallyCost())}<small>Heal 45% HP and clear burn, slow and daze before the rival moves.</small>
+ ${btn('Relay • '+relayCost()+' notes','relayUI()','sea',B.h<relayCost()||!party().some(m=>m!==ally()&&m.hp))}<small>Switch for free and pass your stat boosts to your teammate.</small>
+ ${mateNotice()}
+ ${S.charm!==''&&charms[S.charm]?'<p class="sub">'+charms[S.charm].join(' • ')+'</p>':''}
+ ${legendFight()?btn('Leave battle',"turn('run')",'small'):''}
+ ${btn('Back','closeUI()','small')}</div>`)
+}
+function relayCost(){return S.charm===6?1:2}
+function relayUI(){
+ modal('Relay','<div class="teamRows">'+party().map((m,i)=>teamRow(m,i,"turn('relay',"+i+")",!m.hp||i===B.ally)).join('')+'</div>',tacticsMenu,true)
+}
+function extraCommand(action,idx){
+ if(action==='relay'){
+ let old=B.us;B.h-=relayCost();swapTo(idx);B.us.def=Math.min(2,B.us.def+Math.max(0,old.def));B.us.atk=old.atk;B.us.fresh=true;
+ busy=false;updateBattle();save();return true
+ }
+ if(action==='guard'){
+ B.guarding=true;let actor=$('friend').querySelector('.actor');if(actor?.classList){actor.classList.toggle('braced',true);setTimeout(()=>actor.classList.toggle('braced',false),quick?440:1280)}B.restUntil=B.turn+2;B.h=Math.min(4,B.h+(heavyTurn()||S.charm===4?2:1));
+ tell(name(ally())+' braced for impact!');song([330,494]);
+ }
+ if(action==='rally'){
+ B.h-=rallyCost();once('trust');B.us.burn=0;B.us.stun=false;B.us.slow=false;
+ let m=ally(),g=Math.min(maxhp(m)-m.hp,Math.ceil(maxhp(m)*.45));m.hp+=g;popup('+'+g,true,'#87ffca');tell(name(m)+' rallied!');whistle()
+ }
+ return false
+}
+function tacticalDamage(own,dmg,powered,m,preview=false){
+ let target=own?opponent():ally();
+ dmg=arenaHit(own,dmg,powered,m,preview);
+ if(own){
+ if(S.charm===2&&ally().hp<maxhp(ally())/2)dmg*=1.2;
+ if(!preview&&powered&&S.charm===3)ally().hp=Math.min(maxhp(ally()),ally().hp+Math.ceil(maxhp(ally())*.06));
+ if(powered&&B.barrier&&!preview){B.barrier=false;B.shattered=true}
+ if(B.barrier&&!powered)dmg*=.46;
+ }else{
+ if(B.veteran)dmg*=1.22;
+ if(B.kind==='gym')dmg*=1+(opponent().trained||0)*.62;
+ if(heavyTurn())dmg*=1.65;
+ if(B.us.fresh&&S.charm===0)dmg*=.7;if(!preview)B.us.fresh=false;
+ if(B.guarding&&!preview){
+ dmg*=.2;
+ if(heavyTurn()){
+ if(!B.them.staggered||B.barrier){B.them.stun=true;B.them.staggered=true;B.shattered=true}B.barrier=false;
+ popup('Perfect!',true,'#85fffa');song([392,659,988])
+ }
+ }
+ }
+ if(isAscended(ally()))dmg*=own?1.35:.8;
+ if(B.standard&&!own)dmg*=1.1;
+ if(inSquall())dmg*=1.35;
+ if(B.boiler)dmg=steamHit(own,dmg,m,preview);
+ if(B.current&&m.t===waveType())dmg*=1.3;
+ if(!own&&B.kind==='undertow'&&opponent().id===122&&m.t===5&&waveType()===3)dmg*=1.25;
+ if(B.shower&&m.t===3)dmg*=1.12;
+ dmg=partnersHit(own,dmg,m,preview);
+ const threshold=own&&legendFight()&&target.id>=276&&!B.descent?1:0;
+ return Math.min(target.hp-Math.max(threshold,m.fx==='mercy'?1:0),Math.max(1,Math.round(dmg)))
+}

@@ -1,0 +1,163 @@
+/* Bellhaven • gilded pavilion signs, enamel pins and the festival programme */
+#festivalKey{position:absolute;display:flex;align-items:center;gap:6px;left:var(--gap);bottom:var(--bottom);color:#ffefc8;background:linear-gradient(#612135f5,#2d1833fa);box-shadow:var(--rim);padding:4px 13px 4px 5px;border:1px solid #fac66c;border-radius:28px;font:700 17px var(--face);min-height:45px}
+#festivalKey img{width:44px;height:39px;margin-top:-6px}#festivalKey i{color:#ffdb84;display:grid;font-size:13px}
+#festivalKey.goldPin{box-shadow:0 0 13px #fff095,inset 0 0 0 2px #efb545;border-color:#fff39d}
+#game .portLink{background:linear-gradient(109deg,#361e36,#7a2d42);color:#ffedcb;padding:8px 13px;border:1px solid #ffcc78;border-radius:15px;min-height:58px;width:100%}
+#game .portLink img{width:46px;height:45px}#game .portLink small{color:#ffeccf;font-size:13px}
+.harbourBook,.roomGrid,.pairLayout{display:grid;grid-template-columns:1fr 1.07fr;align-items:start;gap:18px}
+.harbourBook>*,.pairLayout>*,.roomGrid>*{min-width:0}
+.billPage{background:#fffdf7;border:1px solid #d6bc92;overflow:hidden;border-radius:18px;box-shadow:0 4px 9px #4b31141a}
+.playbill,.drumSky{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;background:linear-gradient(transparent 5%,#280e3380 49%,#12132ffe 100%),url(haven/r7.webp) center 26%/cover;color:white;min-height:158px;padding:14px 5px;border-radius:15px}
+#game .playbill h2{color:#fff1bf;font:700 clamp(23px,3.6vw,35px)/1.13 var(--face);text-shadow:0 2px 5px #1b1325;margin-top:3px}
+#game .playbill small,.drumSky b{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffe3a5;text-shadow:0 1px 5px black}
+.billPage .playbill{border-radius:0}
+.bellClue{padding:16px;gap:11px}
+#game .bellClue h3{font:700 22px/1.1 var(--face);color:#63243c}
+.bellClue p,.roomActs p{font-size:16px;line-height:1.4}
+.portWeather{display:flex;align-items:center;justify-content:space-between;color:#245565;background:#e2f3ee;border-radius:11px;font-size:14px;gap:7px;padding:9px 10px;min-height:42px}
+.portWeather svg{width:18px}
+.portIndex,.pairOrders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.portTile,.roomKeys button,.pairOrders button,.witness button,.owlPath button{background:linear-gradient(135deg,#fff,#fff9e9);border:1px solid #d4bd9b;border-radius:12px;box-shadow:0 2px 3px #492b1910;font:700 16px/1.1 var(--face);color:#1b3451;min-width:0}
+.portTile{display:flex;align-items:center;gap:4px;padding:5px;min-height:62px;text-align:left}
+.portTile img{height:46px;width:33%;filter:drop-shadow(0 2px 1px #61231220)}
+.portTile small,.pairOrders small,.owlPath small{font:700 12px/1.22 Nunito;display:block;margin-top:3px}
+.portTile:disabled{filter:grayscale(1);opacity:.68}
+.witness,.owlPath,.roomKeys,.padRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.witness button{padding:7px 0;display:grid;place-items:center;gap:3px}
+.witness small{font-size:12px}.witness .done{background:#dcf3e7;border-color:#77b6a1;color:#166056}
+.owlPath button{padding:5px 2px;font-size:14px}.owlPath button:disabled{filter:none;opacity:1}
+.owlPath button.selected{background:#d7f1ef;border-color:#6aa7a8}
+.owlPath img{width:100%;height:71px;display:block}
+.wakePanel{background:linear-gradient(150deg,#14254b,#411935);padding:12px 13px;border-radius:15px;margin-bottom:10px;color:#fff1bd}
+.wakeNote{display:flex;align-items:center;gap:12px}.wakeNote img{width:27%;height:83px;filter:drop-shadow(0 2px 5px #ffce67aa)}
+.wakeNote b{font:700 20px var(--face)}.wakePanel small{color:white}
+.sunCrown::before{content:'';position:absolute;inset:-8%;border-radius:100%;background:radial-gradient(closest-side,#ffe08abd,var(--spark),transparent);filter:blur(10px);opacity:.78}
+.sunCrown img{filter:drop-shadow(0 0 9px var(--spark))}
+#game .caseLine>img{width:51px;height:51px}
+.landPin.foggy img{filter:brightness(0) saturate(0) invert(.25)}
+/* Lantern rhythm */
+.drumSky{min-height:210px;justify-content:space-between;padding:20px 7px}
+.drumSky b{background:#141532dc;border:1px solid #ffdd8a;padding:5px 16px;border-radius:22px}
+.rhythm{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:12px 2px}
+.rhythm i,.drum{display:grid;place-items:center;background:linear-gradient(135deg,var(--hot),var(--cold));border:2px solid #ffe6a3;color:#fff4d7;border-radius:50%;box-shadow:0 4px 0 #421a2c,0 7px 13px #1c1c4040,inset 0 0 0 3px #ffffff35}
+.rhythm i{width:min(11.5%,51px);aspect-ratio:1;font-size:clamp(13px,4vw,19px)}
+.tone0{--hot:#eb7147;--cold:#992537}.tone1{--hot:#46b2d3;--cold:#293680}.tone2{--hot:#4dbb91;--cold:#0d544e}
+.rhythm .hit{opacity:.7}.rhythm .next{transform:translateY(-10px);box-shadow:0 0 20px #ffd458;border-color:white}
+.drum{height:84px;border-radius:40%/23%;padding:12px 4px;gap:4px;margin:0 0 6px;font-size:16px}
+.drum svg{font-size:21px}
+/* Interior exploration */
+.roomGrid{grid-template-columns:minmax(0,1.7fr) 1fr;align-items:center}
+.chamber{aspect-ratio:1;position:relative;overflow:hidden;cursor:crosshair;background:#241d35 center/cover;border-radius:18px;box-shadow:inset 0 0 0 2px #a16a3c,inset 0 0 0 4px #f9da8388,0 5px 13px #31162b38}
+#insideHero,.hostFig{position:absolute;width:20%;height:23%;translate:-50% -100%;filter:drop-shadow(0 4px 2px #200f2788)}
+#insideHero{left:46%;top:88%;z-index:2;transition:top .29s ease-out,left .29s ease-out}
+.hostFig{top:70%;left:66%;width:24%;height:26%}.hostFig img{width:100%;height:100%}
+.brassPin,.roomKeys i{display:grid;place-items:center;border-radius:50%;font:800 17px var(--face);background:var(--key);color:#522838;border:1px solid #9b5729}
+.brassPin{position:absolute;translate:-50% -50%;width:34px;height:34px;box-shadow:0 0 0 2px #fff5c8,0 4px 5px #170f24aa;animation:brassBob 2.8s ease-in-out infinite;z-index:3}
+.brassPin:after{position:absolute;content:'';inset:-7px}
+@keyframes brassBob{50%{translate:-50% -61%}}
+.roomKeys{grid-template-columns:1fr}
+.roomKeys button{display:flex;align-items:center;padding:7px;gap:9px;min-height:49px}
+.roomKeys i{height:29px;width:29px;font-size:15px}
+.loftRug{position:absolute;bottom:10%;left:28%;width:45%;height:20%;background:#265c49;border:double 5px #f3d08a;color:#ffe391;border-radius:50%;display:grid;place-items:center;font-size:29px}
+.rug2{background:#222047}.rug3{background:#9a2d32}
+.puzzleTiles{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#243354;padding:8px;border-radius:18px;width:min(100%,46vh,364px);margin:auto;box-shadow:inset 0 0 0 2px #a98956}
+.puzzleTiles button{display:grid;place-items:center;border-radius:9px;color:#ffe497;aspect-ratio:1;font-size:20px;position:relative}
+.puzzleTiles button:disabled,.pairMember:disabled{filter:none;opacity:1}
+.puzzleTiles img{position:absolute;inset:0;height:100%;width:100%;filter:drop-shadow(0 2px 2px #10102055)}
+.orchard{background:#254e42}.orchard button{background:#87bd61}.orchard .open{background:#cbe590;color:#336137}
+.puzzleTiles .open{box-shadow:inset 0 0 0 2px #fff5a3}
+.orchard button:nth-child(5),.bilge button:nth-child(5){color:#ffe872;background:#732f33}
+.apple{height:42%;width:49%;background:radial-gradient(circle at 34% 32%,white 0 6%,#fa5143 12%,#b81f35 70%);border-radius:47% 48% 56% 51%;rotate:-9deg;box-shadow:0 2px 2px #43112d66}
+.apple:before{content:'';position:absolute;top:-30%;left:54%;width:42%;height:40%;background:#2c621c;border-radius:70% 4% 70% 0}
+.bilge button{background:#754b40}.bilge button.wet{background:linear-gradient(#61c5eb,#225eab);color:#def7ff}
+.amber{grid-template-columns:repeat(4,1fr);background:#65302f}
+.amber button{background:linear-gradient(135deg,#dc9955,#ad5233);box-shadow:inset 0 2px #ffe3a2,0 2px #4d2130}
+.amber button.dug{background:#572c30;box-shadow:inset 0 3px 5px #1e0b24}
+.dockVista,.wheelArt,.eggNest{display:flex;position:relative;overflow:hidden;align-items:end;justify-content:space-around;background:linear-gradient(#ffcf6533,#3f174665),url(surge/sunset.webp) center/cover;height:min(25vh,218px);border-radius:16px}
+.dockVista img{height:94%;width:50%;filter:drop-shadow(0 4px 4px #190c38b0)}
+.fishSea{background:linear-gradient(transparent 30%,#046582bb 65%,#083450de),url(surge/sunset.webp) center/cover;justify-content:flex-start}
+.fishSea img{width:33%;height:70%}.floatTip{position:absolute;bottom:15%;width:35px;height:35px;transition:left .3s;color:#fff2bd;animation:brassBob 2s ease infinite;background:#c4423f;display:grid;place-items:center;border:2px solid #ffd894;border-radius:50%}
+.tension{display:flex;gap:5px}.tension i{flex:1;height:15px;border-radius:5px;background:#d2d6d6}
+.tension .next{background:#e7ac40}.tension .full{background:#259589}
+.eggNest,.wheelArt{justify-content:center;align-items:center;background:radial-gradient(#ffe3a188,transparent),url(haven/r2.webp) center 60%/cover}
+.eggNest svg{width:92px;height:115px;background:#fff6e1;color:#497d4b;border:6px solid #fae5ae;padding:19px;border-radius:52% 52% 43% 43%}
+.wheelArt{background:url(haven/r4.webp) center 15%/cover}.wheelArt img{height:98%;filter:drop-shadow(0 3px 10px #80f7fc)}
+
+/* Duet court */
+.cupRounds{display:grid;gap:5px}.cupRounds span{background:#efe6d4;padding:7px 14px;border-radius:10px}.cupRounds .won{background:#c8f3db;color:#225a4d}
+.pairLayout{align-items:center;grid-template-columns:1.28fr 1fr}
+.pairArena{background:linear-gradient(#12112e50,#220e2533),var(--duobg) center/cover;border-radius:18px;box-shadow:inset 0 0 0 2px #d09d63;display:grid;padding:12px;gap:9px;overflow:hidden;color:#fff}
+.pairRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.pairMember{border-radius:16px;display:flex;flex-direction:column;align-items:center;padding:5px 5px 6px;gap:3px;position:relative;border:2px solid #ffffff65;background:linear-gradient(#081733ec,#1621464d,#0c1e3cc9);color:#fffbea}
+#game .pairMember.down{opacity:.4;filter:grayscale(1)}
+.pairMember span{width:93%}.pairMember b,.pairMember strong{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pairMember small{display:block;font-size:11px;color:#f1ffff}.pairMember strong{color:#ffdf88;background:#151323b0;padding:3px 5px;border-radius:8px;font-size:12px}.pairMember .red{background:#8d2445;color:white}
+.pairMember img{width:100%;height:clamp(65px,16vh,147px);filter:drop-shadow(0 3px 4px #19132ab0);animation:duoHover 3s ease-in-out infinite}
+@keyframes duoHover{50%{translate:0 -4px}}
+.pairMember.ring{border-color:#ffd669;box-shadow:0 0 10px #ffcf5c,inset 0 0 15px #ffb44b69}
+.allies .ring{border-color:#85f5ce;box-shadow:0 0 10px #70f8d5,inset 0 0 15px #2db59777}
+.pairMeter{background:#070e1e;height:6px;border-radius:4px;overflow:hidden;margin:3px 0 1px}
+.pairMeter i{display:block;height:100%;background:#ff916d;border-radius:4px}.allies .pairMeter i{background:#65efc7}
+.pairBanner{justify-self:center;background:#0c1c36e3;border-radius:18px;color:#ffe1a0;font:700 16px var(--face);padding:3px 22px;border:1px solid #e5bd88}
+.pairReport{font-size:15px;background:#e5efe9;color:#163f48;border:1px solid #bdd3ca;padding:10px 11px;border-radius:12px}
+.pairOrders button{padding:9px 4px;min-height:64px;font-size:16px}
+.pairOrders button:first-child{background:var(--key)}
+.pairOrders button:last-child:enabled{background:linear-gradient(135deg,#6a2644,#292b5b);color:#ffeabc}
+.pairOrders button:last-child:enabled small{color:white}
+@media(max-width:990px){
+ #festivalKey{bottom:calc(var(--bottom) + 100px)}
+}
+@media(max-width:740px){
+ #festivalKey{padding:3px 6px;bottom:calc(var(--bottom) + 87px);display:grid;gap:0;font-size:12px;border-radius:17px;line-height:1;min-width:53px}
+ #festivalKey i{position:absolute;top:-5px;right:-6px;background:#162241;border-radius:20px;padding:3px;font-size:10px}
+ #festivalKey img{margin:-7px auto 0;height:35px;width:42px}
+ .roomGrid,.pairLayout,.harbourBook{grid-template-columns:1fr;gap:12px}
+ #game .modal:has(.pairLayout,.roomGrid,.harbourBook){max-width:490px}
+ #game .scroll:has(.pairLayout,.roomGrid,.harbourBook){padding:10px}
+ .roomKeys{grid-template-columns:repeat(3,minmax(0,1fr))}.roomKeys button{flex-direction:column;justify-content:center;min-height:64px;padding:5px 2px;gap:4px;font-size:14px}
+ .roomActs{gap:9px}.roomActs small{text-align:center}
+ .playbill{min-height:108px;padding-bottom:10px}
+ .bellClue{padding:11px;gap:7px}
+ .portTile{font-size:15px;padding:4px;min-height:56px}
+ .portTile img{height:41px}
+ .portTile small{font-size:11px}.harbourBook .stack{gap:7px}
+ .pairLayout,.pairPlan{gap:7px}.pairArena{padding:7px;gap:4px}.pairRow{gap:7px}
+ .pairMember img{height:clamp(52px,10.2vh,106px)}
+ .pairMember{padding:3px;gap:1px;border-radius:13px}.pairMember strong{font-size:11px}
+ .pairReport{font-size:14px;padding:6px 8px}.pairBanner{font-size:13px}
+ .pairOrders button{min-height:52px;padding:5px;font-size:15px}
+ .pairPlan>small{font-size:12px}
+}
+@media(max-width:355px){
+ .portTile{flex-direction:column;text-align:center}
+ .portTile img{width:52px}.roomKeys button{font-size:12px}
+ .drum{font-size:13px}.pairOrders button{font-size:13px}.pairOrders small{font-size:11px}
+ #game .coastHud #prompt .btn{font-size:13px;max-width:51vw;padding:6px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #festivalKey{bottom:var(--bottom);padding:4px 7px;display:grid;gap:1px;min-width:52px;font-size:11px;border-radius:17px}
+ #festivalKey img{height:34px;width:38px}#festivalKey i{display:none}
+ .roomGrid,.pairLayout{grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ .chamber{max-height:75vh;margin:auto}.roomActs,.pairPlan{gap:7px;font-size:14px}
+ .roomKeys{grid-template-columns:repeat(3,minmax(0,1fr))}.roomKeys button{flex-direction:column;font-size:12px;padding:5px;gap:4px}
+ .pairMember img{height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ .brassPin,.pairMember img,.floatTip{animation:none}#insideHero{transition:none}
+}
+
+.duetHit{position:absolute;left:50%;top:45%;translate:-50% 0;z-index:1;animation:duetScore .92s ease-out forwards;font:900 29px/1 Nunito;color:#ffe590;pointer-events:none;text-shadow:0 2px 0 #2d123d,0 -1px 1px #341739,2px 0 2px #361432,-2px 0 1px #1f1641}
+@keyframes duetScore{0%{scale:.45;opacity:0}20%{scale:1.25;opacity:1}65%{scale:1;opacity:1}to{translate:-50% -30px;opacity:0}}
+.pairMember:has(.duetHit) img{animation:pairSpark .38s ease-out,duoHover 3s ease-in-out .4s infinite}
+@keyframes pairSpark{20%{filter:brightness(2.8);translate:-6px 0}50%{translate:4px 0}}
+@media(prefers-reduced-motion:reduce){.duetHit{display:none}.pairMember:has(.duetHit) img{animation:none}}
+/* Compact phones keep both orders and the pause control together. */
+@media(max-width:395px) and (max-height:730px){
+ #game .modal:has(.pairLayout) .modalHead{padding:6px 11px}
+ #game .scroll:has(.pairLayout){padding:6px}
+ .pairMember img{height:clamp(44px,8vh,58px)}
+ .pairMember b{font-size:13px}.pairMember strong{white-space:normal;font-size:11px;padding:2px}
+ .pairArena{padding:6px;gap:3px}.pairLayout,.pairPlan,.pairOrders{gap:5px}
+ .pairReport{padding:5px 8px;font-size:13px}.pairOrders button{min-height:47px;padding:4px}
+ #game .pairPlan .btn{min-height:38px;padding:5px}
+}

@@ -1,0 +1,84 @@
+/* The captain's chart and keeper insignia */
+.chartPanel{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(230px,.86fr);gap:14px;align-items:center}
+.oceanChart{position:relative;isolation:isolate;width:100%;aspect-ratio:.94;overflow:hidden;border-radius:14px;border:3px solid #16304c;background:radial-gradient(ellipse at 12% 20%,#23bfc3,transparent 55%),radial-gradient(ellipse at 88% 92%,#34c1c9,transparent 61%),linear-gradient(140deg,#1380ad,#145689 80%);box-shadow:inset 0 0 0 3px #7fe6e4a8,inset 0 0 32px #0d275cc2}
+.oceanChart:before,.oceanChart:after{content:'';position:absolute;pointer-events:none;inset:10px;border:1px solid #aff5e14d;border-radius:5px}
+.oceanChart:after{background:repeating-linear-gradient(0deg,transparent 0 43px,#d6ffff1f 43px 44px),repeating-linear-gradient(90deg,transparent 0 43px,#d6ffff1f 43px 44px);mix-blend-mode:screen}
+.oceanChart i{position:absolute;width:9px;height:5px;border-radius:50%;border-bottom:2px solid #fff;opacity:.45;animation:glitter 4s infinite}
+@keyframes glitter{50%{opacity:.14;translate:4px 3px}}
+.oceanChart>svg{position:absolute;inset:0;width:100%;height:100%;animation:sailing 18s linear infinite}
+@keyframes sailing{to{stroke-dashoffset:-34}}
+.islandPin{position:absolute;width:30%;height:25%;translate:-50% -45%;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:1;gap:0}
+.seaArt{position:relative;max-width:100%;width:100%;height:77%;filter:drop-shadow(0 4px 2px #0d2e5aa3);animation:atSea 4s var(--wave) infinite ease-in-out}
+@keyframes atSea{50%{translate:0 -3px}}
+.islandPin span{display:block;width:max-content;max-width:112%;line-height:1.2;font-size:clamp(12px,3.5vw,15px);color:white;background:#0d2744f2;border:1.5px solid #a1e9ed;border-radius:99px;padding:3px 8px;position:relative;top:-2px}
+.islandPin[aria-pressed=true] span{color:#39283a;background:#ffe590;border-color:#fff4ac;outline:2px solid #482d39}
+.islandPin[aria-pressed=true] .seaArt{filter:drop-shadow(0 0 4px #fff4a6) drop-shadow(0 0 7px #ffd962)}
+.islandPin.here:after{content:'◆';color:white;font-size:19px;position:absolute;line-height:1;top:11%;left:4%;text-shadow:0 1px 3px navy,0 1px 2px navy}
+.islandPin.locked .seaArt{filter:saturate(.29) brightness(.75)}.islandPin.locked span{background:#19435d;color:#e7f6f7;border-color:#93d0d2}
+.islandPin .pinCrest,.islandPin>svg{position:absolute;bottom:22%;right:0;width:28%;height:31%;filter:drop-shadow(0 2px 1px #12244f)}.islandPin>svg{width:24px;height:24px;color:#fff9d5;background:#112b4a;border:1px solid #add4de;border-radius:50%;padding:4px}
+.portSheet{display:grid;gap:15px}
+.harbourInfo{display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+.harbourInfo img{width:110px;height:125px}.harbourInfo .btn{width:100%;font-size:18px;min-height:48px}.harbourInfo small{margin-top:5px}
+.keycase{border:2px solid #1c2b46;box-shadow:inset 0 0 0 2px #50768a;background:linear-gradient(125deg,#214660,#10253c);color:#fff6c5;border-radius:11px;display:flex;align-items:center;gap:9px;padding:11px 14px;justify-content:space-between}
+.keycase>span,.keycase>div{display:flex;align-items:center;gap:5px}.keycase>span{white-space:nowrap}.keycase img{width:clamp(21px,4.5vw,36px);height:clamp(21px,4.5vw,36px)}.keycase img.unwon{filter:brightness(.1);opacity:.5}
+.crestBox{background:radial-gradient(#284c69,#102441);padding:13px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-radius:16px;border:4px solid #15233d;box-shadow:inset 0 0 0 2px #e0a454,inset 0 0 28px #050e2c}
+.crestSlot{display:grid;justify-items:center;gap:5px;padding:8px 3px;font-size:14px;color:#9fbbc8;border-radius:12px;border:2px solid transparent}
+.crestSlot img{width:85%;aspect-ratio:1;height:auto;filter:brightness(0) drop-shadow(0 2px 0 #647588) opacity(.46)}
+.crestSlot.earned{color:#ffeaab;background:#08213c77}.crestSlot.earned img{filter:drop-shadow(0 5px 2px #0004)}
+.crestSlot[aria-pressed=true]{background:#52718b;border-color:#ffde91;color:#fff}
+.awardHeader{display:flex;gap:14px;align-items:center;margin:5px 0 14px}.awardHeader img{height:96px;width:23%}.awardHeader h3{margin-bottom:5px}.awardChecks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.awardChecks span{display:flex;align-items:center;border-radius:10px;gap:5px;background:#ebe6d6;padding:8px 9px;color:#586474;line-height:1.1;font-size:14px}.awardChecks svg{width:14px;height:14px}.awardChecks span.yes{color:#0f655e;background:#cbeedd}
+.newCrest{border-radius:14px;overflow:hidden;border:3px solid #162843;display:grid;place-items:center;position:relative;background:linear-gradient(0deg,#061b40e3,transparent 110%),var(--scene) center/cover;height:clamp(150px,26vh,225px);isolation:isolate}
+.newCrest b{position:absolute;right:9px;bottom:6px;font-size:15px;color:#fff4ae}
+.newCrest img{position:absolute;width:50%;height:80%;animation:sealGets 1.3s cubic-bezier(.19,.85,.35,1.06) both;filter:drop-shadow(0 4px 5px #271132) drop-shadow(0 0 12px #ffe3a4)}
+.newCrest i{width:180%;aspect-ratio:1;position:absolute;animation:turnSeal 25s infinite linear;background:repeating-conic-gradient(#fffdad45 0deg 9deg,transparent 9deg 20deg);mask-image:radial-gradient(#000 3%,transparent 33%)}
+@keyframes turnSeal{to{rotate:360deg}}
+@keyframes sealGets{0%{scale:.04;rotate:-90deg;filter:brightness(3)}42%{scale:1.2;rotate:12deg}67%{scale:.94;rotate:0deg;filter:brightness(1.6)}}
+.fastPlaces{display:flex;gap:8px}.fastPlaces button{background:#d9ebe7;color:#14545c;border-radius:10px;border:1px solid #98c4b9;min-height:40px;font-size:15px;flex:1}
+.fastPlaces svg{width:17px}
+.waypoints button{min-height:41px}.pin.mainpin{z-index:3}.localMap .you{pointer-events:none}.hud .quickWalk.halt{color:#ffc4bc;box-shadow:inset 0 0 0 2px #ef9c97,0 3px 0 #0006}
+.voyage{display:flex;gap:14px;align-items:center;position:absolute;top:21%;left:50%;translate:-50%;background:linear-gradient(110deg,#0a2c4af5,#103d5def);color:white;box-shadow:0 0 0 3px #102239,0 6px 12px #12345642;border:2px solid #fac97a;border-radius:14px;padding:10px 23px 10px 11px;width:max-content;max-width:92%;animation:railIn 2.3s both;pointer-events:none}
+.voyage img{width:65px;height:67px}.voyage small{color:#a1eae7}.voyage h2{color:#ffe99e}
+@media(max-width:710px){
+ .chartPanel{display:flex;flex-direction:column;gap:11px}.portSheet{width:100%;gap:12px}.oceanChart{max-width:400px;aspect-ratio:.91}.harbourInfo{flex-direction:row;gap:8px;text-align:left}.harbourInfo img{width:15%;height:65px}.harbourInfo h3{font-size:15px}.harbourInfo .btn{width:auto;font-size:15px;min-height:42px}.harbourInfo small{font-size:13px}.islandPin span{padding:3px 6px}
+ .keycase{padding:13px 10px;gap:2px}.keycase>div{gap:2px}.keycase>span{font-size:15px}.keycase img{width:5.2vw;height:5.2vw}
+ .crestBox{padding:9px;gap:3px}.crestSlot{font-size:13px}.awardChecks{grid-template-columns:1fr 1fr}.awardHeader{gap:9px}.awardHeader h3{font-size:15px}.awardHeader p{font-size:16px}
+}
+@media(max-width:365px){.keycase span svg{display:none}.keycase>div{gap:1px}.islandPin span{font-size:12px}.harbourInfo img{display:none}.awardHeader img{height:73px}}
+@media(min-width:711px) and (max-height:530px){.oceanChart{aspect-ratio:1.44}.harbourInfo img{height:72px}.harbourInfo{gap:6px}.islandPin span{font-size:13px}.portSheet{gap:10px}.harbourInfo .btn{min-height:40px}}
+
+
+.castEffect{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.versus{position:absolute;inset:0;z-index:4;isolation:isolate;pointer-events:none;display:flex;align-items:center;background:#06193454;animation:challengeOpen 1.38s both}
+.duelStrip{width:100%;height:clamp(115px,22vh,200px);display:flex;justify-content:center;align-items:center;position:relative;background:repeating-linear-gradient(115deg,#ffffff0b 0 4px,transparent 4px 13px),linear-gradient(125deg,#174261,#0c253d 41%,#132438 58%,var(--tint));color:white;border-block:4px solid #ffd575;box-shadow:0 3px #152543,0 -3px #152543}
+.duelFaces{width:29%;height:140%;position:relative;align-self:flex-end;display:flex;justify-content:end;animation:meetLeft .38s ease-out}
+.duelFaces img{width:90%;height:100%;object-position:bottom;filter:drop-shadow(3px 4px 1px #0a1b37a0)}.duelFaces img+img{position:absolute;width:54%;height:57%;bottom:0;right:0;transform:scaleX(-1)}
+.duelFaces.other{justify-content:start;animation-name:meetRight}.challengerBadge{height:37%;width:80px;margin-bottom:5px}
+.challengeTitle{display:grid;justify-items:center;align-content:center;gap:6px;width:38%;height:100%;text-align:center;text-shadow:0 2px 1px #020a1a}
+.challengeTitle small{color:#ffe089;font-size:clamp(14px,1.9vw,21px)}.challengeTitle h2{line-height:1.06;font-size:clamp(17px,3vw,30px)}
+@keyframes challengeOpen{0%,100%{opacity:0}12%,78%{opacity:1}}
+@keyframes meetLeft{from{translate:-100% 0}}
+@keyframes meetRight{from{translate:100% 0}}
+.readout{display:grid;gap:10px}.readout>.flex{background:#112e49;padding:9px 14px;color:#fff8d4;border-radius:10px;border-bottom:3px solid #85bbbf}.readout>.flex small{color:#b0f3ee}.readout img{width:61px;height:61px;object-fit:contain}
+.previewMoves{display:grid;gap:8px;grid-template-columns:1fr 1fr}.previewMove{background:#ede7d1;border-radius:8px;padding:8px 12px;border-left:6px solid var(--colour)}
+.fight .forecast{box-shadow:inset 0 -1px #8ed5da77;padding-bottom:2px}.fight .forecast .intent.danger{color:#ffe68b}
+.fight .actGrid .primary{box-shadow:inset 0 2px #ffffc9,inset 0 -4px #dc8a31,0 0 0 1px #ffeb93,0 0 12px #ffe08250}
+.harmony:has(i.on:last-child){background:#433b32;border-radius:5px;padding:5px;color:#ffdf7a}
+@media(max-width:710px){
+ .duelStrip{height:clamp(132px,19dvh,181px)}.duelFaces{width:26%;height:113%}.duelFaces img{width:110%}.duelFaces img+img{width:72%}.challengeTitle{width:48%;gap:5px}.challengeTitle span{font-size:14px}.challengerBadge{height:40px}
+ .previewMove{padding:8px 9px}.previewMove b{font-size:16px}
+}
+
+
+.songbook{background:linear-gradient(#071c39a3,#142546ca),url(stops/1.webp) center/cover;border-radius:12px;border:3px solid #102442;display:flex;padding:12px 14px;align-items:center;min-height:136px}
+.songbird{width:37%;height:126px;animation:entryBob 2.8s infinite}.songbird img{width:100%;height:100%}
+.staff{display:flex;flex:1;height:72px;justify-content:space-evenly;align-items:end;background:repeating-linear-gradient(#fff9c993 0px 2px,transparent 2px 17px);color:#ffed91;text-shadow:0 3px #183557}
+.staff span{filter:drop-shadow(0 3px 1px #142647);transform:translateY(calc(8px - var(--pitch)*10px));font-size:clamp(19px,6.5vw,29px)}
+.pipeKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.pipeKeys button{color:white;display:grid;justify-items:center;align-content:center;gap:5px;padding:12px 0;background:var(--note);border-radius:10px;border:2px solid #142846;box-shadow:0 3px #14233e, inset 0 2px #ffffff57}
+.pipeKeys button:active{translate:0 2px;filter:brightness(1.35)}
+.partyActions{position:sticky;bottom:-1px;background:#fffbed;box-shadow:0 7px 0 8px #fffbed;z-index:3;padding:4px 0}.partyActions .btn{min-height:45px}
+@media(max-width:700px){.replies .btn,.sceneFoot .replies .btn{font:700 17px Nunito,sans-serif;text-transform:none;text-shadow:none;min-height:43px}.replies:has(.btn:nth-child(3)) .btn{min-height:42px;padding:7px}.sceneFoot .pips{max-width:40%}.sceneFoot .pips i{flex:none;width:6px;height:6px}.sceneFoot .pips{gap:4px}}
+@media(prefers-reduced-motion:reduce){.versus,.voyage,.arrival{display:none!important}.oceanChart svg,.seaArt,.oceanChart i,.newCrest i,.newCrest img,.songbird{animation:none}}
+
+.localMap{container-type:inline-size}.localMap .pin{width:clamp(19px,6.45cqw,28px);height:clamp(19px,6.45cqw,28px);font-size:clamp(12px,3.75cqw,15px)}.localMap .pin:disabled{opacity:.78;background:#39465a;color:#ecf0f1}
+.localMap .you{z-index:4}.waypoints button.nextPlace{background:#ffdf81}.waypoints button:disabled{opacity:.78;color:#566175;background:#e6e4d8}.waypoints button:disabled svg{margin-left:auto;width:14px;height:14px;flex:none}

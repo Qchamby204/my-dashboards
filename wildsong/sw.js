@@ -1,0 +1,129 @@
+'use strict';
+// Wildsong only. Never intercept or expire other applications on this host.
+importScripts('./catalog.js');
+const root = self.registration.scope;
+const prefix = 'wildsong:' + new URL(root).pathname + ':';
+const cacheName = prefix + GAME.version;
+const absolute = path => new URL(path, root).href;
+const shell = new Map(GAME.files.map(path => [absolute(path).split('?')[0], absolute(path)]));
+const index = absolute('index.html');
+const pending = new Map(), recent = new Map();
+const disk = () => caches.open(cacheName).catch(() => null);
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  await self.clients.claim();
+  try {
+    const old = (await caches.keys()).filter(s => s.startsWith(prefix) && s !== cacheName);
+    await Promise.all(old.map(s => caches.delete(s)));
+  } catch {}
+})()));
+async function sha256(bytes) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+    n => n.toString(16).padStart(2, '0')).join('');
+}
+async function retry(task) {
+  for (let n = 0; ; n++) {
+    try { return await task() }
+    catch (error) {
+      if (n >= 3 || !self.navigator?.onLine) throw error;
+      await new Promise(resolve => setTimeout(resolve, 350 * 2 ** n));
+    }
+  }
+}
+async function readPack(name, store) {
+  const url = absolute(name);
+  const [size, hash] = GAME.packs[name];
+  const hit = await store?.match(url);
+  if (hit) {
+    const bytes = await hit.blob();
+    if (bytes.size === size) return bytes;
+    await store.delete(url);
+  }
+  const result = await fetch(url, { cache: 'no-store' });
+  if (!result.ok) throw Error(name);
+  const bytes = await result.arrayBuffer();
+  if (bytes.byteLength !== size || await sha256(bytes) !== hash) throw Error(name);
+  const blob = new Blob([bytes], {type:'application/zip'});
+  try { await store?.put(url, new Response(blob)) } catch {}
+  return blob;
+}
+function book(name, store, verifyDisk = false) {
+  if (!verifyDisk && recent.has(name)) return Promise.resolve(recent.get(name));
+  if (pending.has(name)) return pending.get(name);
+  const job = retry(() => readPack(name, store)).then(blob => {
+    recent.set(name, blob);
+    if (recent.size > 4) recent.delete(recent.keys().next().value);
+    return blob;
+  }).finally(() => pending.delete(name));
+  pending.set(name, job);
+  return job;
+}
+async function picture([name, start, size]) {
+  const archive = await book(name, await disk());
+  return new Response(archive.slice(start, start + size, 'image/webp'), {
+    headers: {'Content-Type':'image/webp', 'Content-Length': String(size)}
+  });
+}
+async function asset(url, store) {
+  const cached = await store?.match(url);
+  if (cached) return cached;
+  const result = await fetch(url, {cache:'no-cache'});
+  if (!result.ok || result.redirected) throw Error(url);
+  try { await store?.put(url, result.clone()) } catch {}
+  return result;
+}
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(root)) return;
+  const path = request.url.slice(root.length).split('?')[0];
+  if (Object.hasOwn(GAME.art, path)) {
+    event.respondWith(picture(GAME.art[path]));
+    return;
+  }
+  const url = path === '' ? index : shell.get(absolute(path));
+  if (url) event.respondWith(disk().then(store => asset(url, store)));
+});
+// Offline artwork is opt-in. Existing local files survive retries and no save
+// records are stored in or removed from the resource cache.
+let downloading = null;
+async function missing(store) {
+  const keys = new Set((await store.keys()).map(k => k.url));
+  return [...GAME.files, ...Object.keys(GAME.packs)].filter(p => !keys.has(absolute(p)));
+}
+async function download(store, remaining) {
+  let done = 0;
+  const total = remaining.length;
+  async function next() {
+    while (remaining.length) {
+      const name = remaining.shift();
+      if (Object.hasOwn(GAME.packs, name)) await book(name, store, true);
+      else await retry(() => asset(absolute(name), store));
+      const percent = Math.min(99, Math.floor(100 * ++done / total));
+      try {
+        const tabs = await self.clients.matchAll();
+        for (const page of tabs) if (page.url.startsWith(root))
+          page.postMessage({type:'wildsong-progress', percent});
+      } catch {}
+    }
+  }
+  const tasks = await Promise.allSettled([next(), next()]);
+  const failed = tasks.find(r => r.status === 'rejected');
+  if (failed) throw failed.reason;
+  if ((await missing(store)).length) throw Error('storage');
+}
+self.addEventListener('message', event => {
+  const action = event.data?.type;
+  if (!event.source?.url.startsWith(root) || !event.ports[0] ||
+      !['wildsong-check','wildsong-install'].includes(action)) return;
+  event.waitUntil((async () => {
+    try {
+      const store = await disk();
+      if (!store) throw Error('storage');
+      const todo = await missing(store);
+      if (action === 'wildsong-install') {
+        downloading ??= download(store, todo).finally(() => { downloading = null });
+        await downloading;
+      }
+      event.ports[0].postMessage((action === 'wildsong-install' || !todo.length) ? 'ready' : 'online');
+    } catch (e) { event.ports[0].postMessage(e.message === 'storage' ? 'storage' : 'retry') }
+  })());
+});

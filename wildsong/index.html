@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Wildsong • The Singing Sea</title>
+<meta name="theme-color" content="#07152e">
+<meta name="description" content="Meet 282 wildlings on a turn-based journey through eight islands. Follow the lost voices of the Singing Sea and deliver eight forgotten letters on the Starline.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="Wildsong">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest?v=baec7cff9807">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=de1b2e6a58dd">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=9c7ab7e51b79">
+<script type="text/javascript" src="phone.js?v=fad779edf41d"></script>
+<link rel="preload" href="dawn/display.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" as="image" href="dawn/logo.webp" fetchpriority="high">
+<link rel="stylesheet" href="game.css?v=dd938caad322">
+<link rel="stylesheet" href="expansion.css?v=13a659f2f35d">
+<link rel="stylesheet" href="legend.css?v=23cdb2ca692f">
+<link rel="stylesheet" href="horizon.css?v=276f5b04d0e9">
+<link rel="stylesheet" href="encore.css?v=77061fb88387">
+<link rel="stylesheet" href="tides.css?v=295b4de6a670">
+<link rel="stylesheet" href="passage.css?v=a9a82366bef6">
+<link rel="stylesheet" href="dawn.css?v=f34a9f69a93e">
+<link rel="stylesheet" href="surge.css?v=9e4de90d34d3">
+<link rel="stylesheet" href="crescendo.css?v=483a44ed447f">
+<link rel="stylesheet" href="frontiers.css?v=e5aa1b7c2d2c">
+<link rel="stylesheet" href="haven.css?v=6229092f2bc9">
+<link rel="stylesheet" href="coral.css?v=fca4fa4c935a">
+<link rel="stylesheet" href="cinder.css?v=b9bad52a82c8">
+<link rel="stylesheet" href="fern.css?v=914c89f72a17">
+<link rel="stylesheet" href="chorus.css?v=29005739b2f6">
+<link rel="stylesheet" href="first.css?v=0bf574b2d3fe">
+<link rel="stylesheet" href="phone.css?v=c7ce28dfec4d">
+</head><body>
+<div id="launch">
+<img alt="Wildsong" src="dawn/logo.webp" width="2172" height="724">
+<p id="launchNote" role="status">Sailing to Bellhaven…</p>
+<button id="launchRetry" class="btn primary" onclick="location.reload()" hidden>Try again</button>
+<noscript>Turn on JavaScript in Safari to play.</noscript>
+</div>
+<main id="game" aria-label="Wildsong">
+<canvas id="world" aria-label="Island. Tap the ground to walk or tap a person or building to visit."></canvas>
+<div id="screen"></div><div id="sparks"></div><div id="tools"></div>
+<div id="over"></div><div id="toast" role="status"></div><div id="flash"></div>
+</main>
+
+<script src="families.js?v=931adfc6c7f0" defer></script>
+<script src="bloodlines.js?v=f67cef87008f" defer></script>
+<script src="data.js?v=319e5b51d182" defer></script>
+<script src="chorus.js?v=46c27266949c" defer></script>
+<script src="voyages.js?v=1954ef91f9bb" defer></script>
+<script src="first.js?v=42acd4286bc7" defer></script>
+<script src="main.js?v=db960c75459c" defer></script>
+<script src="islands.js?v=c43dc4941b2b" defer></script>
+<script src="duel.js?v=7419326a2d2c" defer></script>
+<script src="menus.js?v=27aaf83af123" defer></script>
+<script src="chapters.js?v=4d83850163c2" defer></script>
+<script src="story.js?v=8904371ccd24" defer></script>
+<script src="atlas.js?v=ece75cbe578c" defer></script>
+<script src="quest.js?v=3bb64a1722f2" defer></script>
+<script src="tactics.js?v=4041873faff9" defer></script>
+<script src="camp.js?v=5386653edc88" defer></script>
+<script src="legend.js?v=490c81427643" defer></script>
+<script src="starline.js?v=25b5a1e5f4a3" defer></script>
+<script src="railworld.js?v=2511e0fae011" defer></script>
+<script src="interface.js?v=fe2be64861be" defer></script>
+<script src="field.js?v=60caaeda1088" defer></script>
+<script src="journey.js?v=cf503fdf2211" defer></script>
+<script src="performance.js?v=477e833722af" defer></script>
+<script src="melody.js?v=7aa90de74bd8" defer></script>
+<script src="partners.js?v=93bd399631d2" defer></script>
+<script src="tides.js?v=e368c82c05d9" defer></script>
+<script src="echo.js?v=4d2e09793f6d" defer></script>
+<script src="passage.js?v=3f41e6f52543" defer></script>
+<script src="crossings.js?v=3558b22f3e01" defer></script>
+<script src="spirits.js?v=331008ca2287" defer></script>
+<script src="dawn.js?v=c4ea732ed7c7" defer></script>
+<script src="surge.js?v=6bf0455206b9" defer></script>
+<script src="crescendo.js?v=bbbcf7e266e6" defer></script>
+<script src="frontiers.js?v=a59b6f8e037c" defer></script>
+<script src="ventures.js?v=c5cd40d43e11" defer></script>
+<script src="charts.js?v=1596b58902d8" defer></script>
+<script src="kites.js?v=47e632089409" defer></script>
+<script src="bellhaven.js?v=133403f64d3c" defer></script>
+<script src="festival.js?v=17cbb475ffcb" defer></script>
+<script src="hearth.js?v=b2bbe26fcaed" defer></script>
+<script src="lantern.js?v=97c147e23160" defer></script>
+<script src="duets.js?v=7690c5a3ced7" defer></script>
+<script src="ascent.js?v=b30075b2a5ad" defer></script>
+<script src="coral.js?v=95662f99be6a" defer></script>
+<script src="keyrooms.js?v=dc3e20efc4ec" defer></script>
+<script src="currents.js?v=868b3814f84e" defer></script>
+<script src="dives.js?v=8203d900ad4e" defer></script>
+<script src="undertow.js?v=5e55679ad3ed" defer></script>
+<script src="cinder.js?v=54dbc012c076" defer></script>
+<script src="glassbird.js?v=5736b8e68e43" defer></script>
+<script src="workshop.js?v=55a3d314f091" defer></script>
+<script src="express.js?v=f17d385263fd" defer></script>
+<script src="viaduct.js?v=b99199b00a15" defer></script>
+<script src="cadence.js?v=193d077f32fa" defer></script>
+<script src="fernwild.js?v=b3212ade3752" defer></script>
+<script src="kettle.js?v=e5ac83b063f6" defer></script>
+<script src="saplings.js?v=77c718ec19c1" defer></script>
+<script src="skywood.js?v=962a9eb0cd48" defer></script>
+<script src="branches.js?v=fdf0a5167daf" defer></script>
+<script src="mapmaker.js?v=99a4e1655f50" defer></script>
+</body></html>
