@@ -247,6 +247,7 @@ function expandWorld(){
   if(terrain(x,y)==='g'&&landmarks.every(p=>Math.hypot(p.x-x,p.y-y)>2))add('roamerF'+j,x,y,'',0,1.62,1.56,{mon:herd[(i+j)%herd.length]})
  }
  if(!v)placeChorus(add,[[south(),42],[vx,vy],[wx,wy],[ex,ey],[vx-7,vy]]);
+ if(!v&&!i)placeSightings(add);
  if(!v)flyOver=new Set(trees.filter(p=>terrain(p.x,p.y)==='X'&&!placed.has(posKey(p.x,p.y))).map(p=>p.y*W+p.x));
 }
 

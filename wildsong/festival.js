@@ -26,11 +26,11 @@ function portBoard(){
  const picks=[['stage','Festival',s.beat?'Drum encore':'Play the drums',1],['studio','Bakery',s.star?'Loft & journal':'Find the attic',-1],['cider','Orchard',s.egg?(S.steps>=s.egg.ready?'Egg ready':'Egg • '+(s.egg.ready-S.steps)+' steps'):'Barn & nursery',2],['anglers','Fishing pier','Cast a line',5],['belfry','Belfry','Tune the bells',0],['lark','The Lark',s.tower?'Board the wreck':'A light offshore',4],['dig','Amber ruins',bridgeOpen()?'Dig for fossils':'Across the river',7],['duets','Duet court','Pair battles',8],['games','Prize cart','Festival shop',6],['racer','Nix',s.race?'Rematch • '+s.race+' won':'First challenge',-2]];
  const list=picks.map(([dest,label,note,pic])=>'<button class="portTile" onclick="pathCall(\''+dest+'\')" '+(dest==='dig'&&!bridgeOpen()?'disabled':'')+'><img alt="" src="'+(pic===-1?'surge/captain.webp':pic===-2?portrait(48):portPic(pic))+'"><span>'+label+'<small>'+note+'</small></span></button>').join('');
  const clue=n===6?(s.boss?'Choose where to hang the lantern in the captain’s cabin.':s.defended?'Enter the cabin from the hold. Face Veilray in the mirror.':s.hold?'Find Nix in the hold and challenge the Collectors together.':s.deck?'Climb through the hatch and reach the bilge pump.':hint):hint;
- const state=s.storm?'Squall • Break the spell at the wreck':tideHours[portTime()]+' • '+['Orchard birds','Clear skies','Tide wildlings','Owls in the grass','Owls in the grass'][portTime()];
+ const state=s.storm?'Squall • Break the spell at the wreck':tideHours[portTime()]+' · '+ferryLeft()+' steps to '+tideHours[(portTime()+1)%5].toLowerCase();
  modal('Lantern festival','<div class="harbourBook"><div class="billPage"><header class="playbill"><small>Bellhaven • '+n+' / 8</small><h2>The Last Lantern</h2></header><div class="stack bellClue"><h3>'+title+'</h3><p>'+clue+'</p>'+
  (n>=2&&n<6?'<div class="witness">'+clueStamps()+'</div>':'')+
  btn((s.explore?'Show direction':'Walk')+' • '+(thingsMap.get(id)?.label||title),"portGo('"+id+"')",'primary wide')+
- '<button class="portWeather" onclick="tidePanel()">'+ico(s.storm?'volt':festivalNight()?'moon':'sun')+state+ico('tune')+'</button></div></div><div class="stack"><div class="line"><h3>Places</h3><small>'+ (s.tokens||0)+' tickets</small></div><div class="portIndex">'+list+'</div>'+
+ '<button class="portWeather" onclick="tidePanel()">'+ico(s.storm?'volt':festivalNight()?'moon':'sun')+state+ico('tune')+'</button>'+ferryLink()+'</div></div><div class="stack"><div class="line"><h3>Places</h3><small>'+ (s.tokens||0)+' tickets</small></div><div class="portIndex">'+list+'</div>'+
  btn('Explorer mode • '+(s.explore?'On':'Off'),'explorerInfo()','small sea')+btn('Bellhaven map','coastChart()','small')+'</div></div>',closeUI,true)
 }
 function clueStamps(){
@@ -40,7 +40,7 @@ function clueStamps(){
 function tidePanel(){
  const s=portState();
  modal('Time & weather','<div class="stack"><p>The tide turns every 165 steps in Bellhaven. Rest here to choose the light and change what comes out in the grass.</p>'+(s.storm?'<b>The squall will last until you rescue the ship’s lantern.</b>':'')+
- tideHours.map((v,n)=>'<button class="caseLine" onclick="setTide('+n+')">'+ico(['sun','sun','drop','moon','moon'][n])+'<span>'+v+'<small>'+['Petip and Chirrup • Dawn evolution','Orchard flocks • Dawn evolution','Pipplash and Bubbler • Tide boost','Tollit leaves the nest • Dusk evolution','More Duskit and Tollit • Dusk evolution'][n]+'</small></span>'+(n===portTime()?ico('check'):'')+'</button>').join('')+'</div>',portBoard)
+ ferryLink()+tideHours.map((v,n)=>'<button class="caseLine" onclick="setTide('+n+')">'+ico(['sun','sun','drop','moon','moon'][n])+'<span>'+v+'<small>'+['Petip and Chirrup • Dawn evolution','Orchard flocks • Dawn evolution','Pipplash and Bubbler • Tide boost','Tollit leaves the nest • Dusk evolution','More Duskit and Tollit • Dusk evolution'][n]+'</small></span>'+(n===portTime()?ico('check'):'')+'</button>').join('')+'</div>',portBoard)
 }
 function explorerInfo(){
  const s=portState();

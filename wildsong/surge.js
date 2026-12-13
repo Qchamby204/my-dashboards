@@ -16,6 +16,8 @@ function openFolio({id,seen,t,s,f,i,bg,jump}){
  const related=ancestry(id);
  const familyLine=bloomIndex[id]?longStrip(id):id>=109&&id<=111?owlLine(id,true):related.length===1?'':'<div class="familyChain">'+related.map((k,j)=>
   (j?'<span><b>Lv. '+ev[k-1]+'</b></span>':'')+'<button class="'+(k===id?'selected ':'')+(bookSeen(k)?'':'unknown')+'" onclick="entry('+k+',true)" aria-pressed="'+(k===id)+'">'+img(k,'','')+'<small>'+(bookSeen(k)?names[k]:bookId(k))+'</small></button>').join('')+'</div>';
+ const watch=bellCoast()&&mode==='map'?ferryStops.findIndex(p=>p.id===id):-1;
+ if(watch>=0)jump+=btn('Field notes · '+ferryTime(watch),'fieldNotes('+watch+')','small sea');
  const record=bookOwn(id)?ico('check')+' Caught':seen?'Seen':'Undiscovered';
  const movesLink=seen?btn(ico('note')+' View moves','bookMoves('+id+')','primary wide'):'';
  const extra=f&&S.crests<i?'<small>Unlock this route with the '+areas[i-1].crest+' Crest.</small>':'';

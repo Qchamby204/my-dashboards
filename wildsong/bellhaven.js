@@ -110,6 +110,7 @@ function portWalkers(t){
 function havenSky(t,X,Y,u){
  if(motionLow)t=0;
  const ix=S.x,iy=S.y,phase=portTime(),rain=phase===2||S.haven?.storm,night=festivalNight(),w=innerWidth,h=innerHeight,still=motionLow;
+ if(!still)skyVisitors(t,X,Y,u);
  const air=rain?'#10397855':['#ffe98c0d','#ffe79308','#00337135','#d43c442c','#0c175d72'][phase];
  c.save();c.fillStyle=air;c.fillRect(0,0,w,h);
  const halo=(x,y,r,col)=>{
@@ -165,13 +166,17 @@ function portWalk(){
  if(s.bearing){const p=thingsMap.get(s.bearing);if(!p||Math.abs(p.x-S.x)+Math.abs(p.y-S.y)<=1){delete s.bearing;hud()}}
  s.visits=(s.visits||1)|(1<<j);
  if($('tideIcon'))$('tideIcon').innerHTML=ico(s.storm?'volt':['sun','sun','drop','moon','moon'][portTime()]);
- if(!s.storm&&!((S.steps+(s.offset||0))%165))toast(tideHours[portTime()]+' in Bellhaven');
+ if(!s.storm&&!((S.steps+(s.offset||0))%165))toast(tideHours[portTime()]+' · '+names[ferryStops[portTime()].id]+' at '+ferryStops[portTime()].place);
  if(s.egg&&S.steps===s.egg.ready)toast('Something stirred at the farm. Your egg is ready!');
  if(S.steps%53===0&&sound)tone(festivalNight()?440:660,.34,.04,'sine')
 }
+function setHavenHour(n){
+ portState().offset=(n*165-S.steps%825+825)%825;
+ if(portState().bearing?.startsWith('sight'))delete portState().bearing
+}
 function setTide(n){
  if(!bellCoast())return;
- portState().offset=(n*165-S.steps%825+825)%825;save();song([392,587,784]);portBoard()
+ setHavenHour(n);save();hud();song([392,587,784]);portBoard()
 }
 function havenPool(){
  const pool=nativePool(0,wardAt()),phase=S.haven?.storm?2:portTime();

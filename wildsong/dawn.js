@@ -43,6 +43,7 @@ function dawnHud(m){
  '<div class="deckBar"><button class="leadTab" aria-label="Party, '+S.team.length+' of 6. '+name(m)+' level '+m.lv+'" onclick="teamUI()">'+health+'</button><div id="prompt"></div>'+rideBtn+nav+'</div></div>'
 }
 function duelStage(){
+ if(B?.sight!=null&&ferryStops[B.sight])return ferryStops[B.sight].art;
  if(legendFight()&&opponent().id>=276)return lairArt(opponent().id);
  if(B?.fernView!=null)return canopyArt(B.fernView);
  if(B?.coalView!=null)return coalArt(B.coalView,'r');

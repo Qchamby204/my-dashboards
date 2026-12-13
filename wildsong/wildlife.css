@@ -1,0 +1,125 @@
+/* Bellhaven • ferry ticket and wildlife sketches */
+#game .ferryLink,#game .ferryTicket{width:100%;display:flex;align-items:center;text-align:left;gap:10px;background:linear-gradient(107deg,#133357f2,#0c585ee6),url(dawn/arena0.webp) center/cover;color:#fff3d3;border-radius:15px;padding:7px 13px 7px 8px;border:1px solid #668685;font:700 16px/1.2 var(--face);box-shadow:0 3px 6px #12234217}
+#game .ferryLink img,.ferryLink>svg{object-fit:contain;width:47px;height:47px;filter:drop-shadow(0 2px 2px #09182966)}
+.ferryLink span,.ferryTicket span{flex:1}
+#game .ferryLink small,#game .ferryTicket small{display:block;color:#c2edea;margin-top:3px;font:700 13px/1.22 Nunito,sans-serif}
+.ferryLink strong,.ferryTicket strong{font-size:17px;color:#ffdd8b}
+#game .modal:has(.starBook){width:min(100%,460px)}
+#game .modal:has(.starBook) .scroll{padding:0}
+.starBook{background:linear-gradient(#fffaf1,#fbefd7);color:#162c4a;overflow:hidden}
+.wildForecast,.lightReward,.sightChoices,.replaySight,.sightPips,.owlNotes>div,.starOrder{display:flex;align-items:center;justify-content:center;gap:6px}
+.wildForecast,.lightReward{font-size:14px;line-height:1.25;font-weight:800;color:#155963;padding:10px 6px 0;text-align:center}
+.wildForecast svg,.lightReward svg,.sightChoices svg{width:18px;height:18px;flex-shrink:0}
+.wildTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px 14px 13px}
+.wildTabs button{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px solid #dcc9aa;border-radius:50%;padding:3px;background:#f6e7c8;box-shadow:inset 0 2px 4px #ad633722}
+.wildTabs img{width:100%;height:100%;min-width:0;object-fit:contain;max-height:74px}
+.wildTabs i{position:absolute;right:-1px;bottom:-2px;display:grid;place-items:center;width:21px;height:21px;border:1px solid #ffefc7;border-radius:50%;color:#fff2ce;background:#255069}
+.wildTabs i svg{width:14px;height:14px}
+.wildTabs button[aria-pressed=true]{background:radial-gradient(#309293,#10324d);box-shadow:0 0 0 2px #c28138,inset 0 2px 9px #14213877}
+.wildTabs button[aria-pressed=true] i{color:#563624;background:#ffd47d}
+.sightVista{height:clamp(158px,26dvh,229px);isolation:isolate;position:relative;overflow:hidden;background:#16415f center 62%/cover;border-block:2px solid #bf934c;display:grid;place-items:center}
+.sightVista:before,.sightAir,.sightAir:before{content:"";position:absolute;inset:0;pointer-events:none}
+.sightVista:before{background:linear-gradient(#0f28451c,#0f284500 58%,#121c42b8),radial-gradient(ellipse 31% 10% at 50% 79%,#1624448c,transparent)}
+.sightAir i{position:absolute;width:7px;aspect-ratio:1.1;background:#ffffbc;clip-path:polygon(50% 0,66% 36%,100% 50%,65% 65%,50% 100%,37% 65%,0 50%,37% 36%);animation:glint20 2.6s ease-in-out infinite}
+.light2 .sightAir:before,#game #field[data-sky="2"]:after{inset:-80px;background:repeating-linear-gradient(0deg,#ffffff80 0 10px,transparent 11px 43px) 0 0/1.5px 45px;mask:repeating-linear-gradient(90deg,#fff 0 1px,transparent 2px 25px);transform:rotate(-16deg);animation:rain20 1s linear infinite}
+.light2 .sightAir{background:linear-gradient(#174f7994,#00a4b91c)}
+.light4 .sightAir{background:radial-gradient(ellipse at 50% 15%,#ecad6950,#18277294 60%,#070e36a8);mix-blend-mode:multiply}
+#game .sightHero{position:absolute;left:50%;top:42%;translate:-50% -50%;height:72%;width:69%;object-fit:contain;filter:drop-shadow(0 4px 2px #16283b77) drop-shadow(0 0 12px #ffe89193);animation:sightFloat 3.2s ease-in-out infinite}
+#game .light0 .sightHero{animation-name:wash20}
+#game .light1 .sightHero{animation-name:roll20}
+#game .light3 .sightHero{animation-name:flicker20}
+#game .starTint{filter:hue-rotate(105deg) drop-shadow(0 0 11px #fff7b9)}
+.sightVista>span{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);background:#051a35df;color:#fff3cd;border:1px solid #ffdf89b5;white-space:nowrap;padding:5px 13px;font-size:14px;border-radius:22px;line-height:1.2}
+.wildBody{padding:14px 18px;display:grid;gap:10px}
+#game .wildBody h3{font-size:clamp(21px,6vmin,27px);color:#132849;line-height:1.08}
+#game .wildBody p{font-size:16px;line-height:1.4;color:#263a4e;margin:0}
+#game .ferryTicket{background:linear-gradient(105deg,#1c2e56f2,#352d63d9),url(cinder/r7.webp) center/cover;border:none;border-radius:0;box-shadow:none;padding:13px 18px;gap:12px;position:relative}
+#game .ferryTicket>svg{width:24px;height:24px;color:#ffce74}
+#game .ferryTicket[aria-pressed=true]{box-shadow:inset 0 3px #ffce74}
+#game .ferryTicket small{color:#ece4ff}
+#game .lightReward{border-block:1px dashed #c59a55;padding:7px 0;color:#856020}
+.replaySight>*{flex:1 0 auto}
+#game .starGame .wildBody{text-align:center;gap:9px}
+.starGame .sightVista{height:clamp(124px,23dvh,194px);border-top:0}
+.sightPips i{height:6px;border-radius:5px;background:#dbc799;width:20px}
+.sightPips .glint{background:#1f837f}
+.sightBoard{border-radius:15px;overflow:hidden;padding:12px;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 100%,#175961,#0c223f);box-shadow:inset 0 0 0 2px #b6a065}
+.sightBoard button{padding:0;position:relative;display:grid;place-items:center;background:none;min-height:44px;min-width:0;border:0;color:#fff0ce;border-radius:12px}
+.sightBoard button.aim{outline:3px solid #ffdf76;outline-offset:0;box-shadow:0 0 16px #ffb43899}
+.dewLeaves,.orchardHunt,.lampRow{display:flex;align-items:center;justify-content:center;gap:6px}
+.dewLeaves button,.orchardHunt button,.lampRow button{flex:1;height:clamp(72px,13dvh,103px)}
+.dewLeaves span{width:96%;aspect-ratio:.93;max-width:66px;isolation:isolate;position:relative;display:flex;flex-wrap:wrap;gap:5px;align-content:center;justify-content:center;padding:5px}
+.dewLeaves span:before{content:"";position:absolute;inset:2px;background:linear-gradient(135deg,#a8e060,#248c61 47%,#9dd456 49%,#539b3b 52%,#136049);z-index:-1;transform:rotate(-38deg);border-radius:80% 0 80% 15%;border:1px solid #b8e78e;box-shadow:0 4px 0 #09333c99}
+.dewLeaves i,.driftGrid i{border-radius:50%;width:clamp(10px,3.3vw,15px);aspect-ratio:1;background:radial-gradient(circle at 31% 26%,white 10%,#8af2ff 26%,#159fc2 52%,#b5ffff);border:1px solid #fff;box-shadow:0 2px 3px #063047}
+.dewLeaves i{flex:0 0 31%}
+.dewLeaves button.dry i{visibility:hidden}
+.puzzle1 .sightBoard{background:linear-gradient(#0636339c,#1e2838cc),url(fern/r1.webp) center 75%/cover}
+.orchardHunt span{position:relative;width:min(77%,74px);aspect-ratio:1.15;margin-top:16px;border:2px solid #7b3522;background:radial-gradient(ellipse 18% 23% at 20% 23%,#fff19a,#ff9a53 47%,transparent 60%),radial-gradient(ellipse at 36% 25%,#ffa245,#d73528 51%,#760d2a);border-radius:45% 43% 43% 45%/40% 45% 60% 62%;box-shadow:inset 0 -3px 4px #ffc33f80,0 5px 5px #0f193788}
+.orchardHunt span:before,.orchardHunt span:after{content:"";position:absolute;bottom:95%;left:48%;width:9%;height:24%;border-radius:5px;rotate:14deg;background:#935326;border:1px solid #451d0d}
+.orchardHunt span:after{background:linear-gradient(50deg,#27834f,#d2f451);border-radius:99% 0 99% 0;rotate:6deg;width:37%;left:57%;height:28%}
+.peeking span{animation:wiggle20 1.9s ease-in-out infinite}
+.peeking i:before,.peeking i:after{content:"";position:absolute;bottom:96%;width:26%;height:39%;left:2%;rotate:-24deg;border-radius:80% 80% 10% 10%;background:#f6987b;border:3px solid #fff0ac;box-shadow:0 0 0 2px #864536}
+.peeking i:after{left:74%;rotate:20deg}
+.puzzle2 .sightBoard{background:linear-gradient(#0a245fc4,#062846b8),url(stops/2.webp) 50% 80%/cover}
+.driftGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.driftGrid button{height:clamp(44px,7.9dvh,58px);background:#0c294e91;border:1px solid #78dfeb8c}
+.driftGrid svg{width:23px;height:23px}
+.driftGrid .flow{color:#073758;background:linear-gradient(#9df4ff,#22ced9);box-shadow:inset 0 0 10px #fff}
+.driftGrid .fin{color:#ffe375;opacity:1;background:#195681}
+.driftGrid .fin svg{width:30px;height:30px;fill:#fee786;filter:drop-shadow(0 0 7px #ffcd42)}
+.driftGrid i{position:absolute;left:6px;top:7px}
+.driftGrid span{display:flex}
+.lampRow{position:relative}
+.lampRow:before{content:"";position:absolute;inset:3px -12px auto;height:3px;background:#bb7146}
+.lampRow button:nth-child(2n){padding-top:18px}
+.lampRow span{background:repeating-linear-gradient(0deg,#6b80a333 0 4px,#2f4d7255 5px 6px),#153358;color:#aec8df;border:1px solid #7189a5;border-radius:40%;position:relative;display:grid;place-items:center;width:min(90%,50px);aspect-ratio:.87}
+.lampRow span:before,.lampRow span:after{content:"";position:absolute;bottom:100%;width:24%;height:40px;background:linear-gradient(90deg,transparent 41%,#d49252 42% 58%,transparent 59%);border-bottom:5px solid #dc8e4e}
+.lampRow span:after{bottom:auto;top:100%;transform:rotate(180deg);height:13px}
+.lampRow svg{width:21px;height:21px}
+.lampRow .lit span{background:radial-gradient(#fff4b3,#ffc653,#c53832);box-shadow:0 0 17px #ffab47bb;border-color:#ffcb7f;color:#9f4422}
+.owlNotes>div{gap:5px}
+.owlNotes b,.owlKeys button{display:grid;place-items:center;border-radius:9px;width:38px;height:32px;background:#183154;color:#fff1d3;border:1px solid #bb975e}
+.owlNotes .sung{background:#157e81}
+.owlNotes button[aria-label="Play your call"]{display:flex;gap:4px;font-size:14px;padding:0 6px}
+.owlNotes svg{width:16px;height:16px}
+.owlKeys button{height:54px;flex:1;background:linear-gradient(#fffef1,#ffd784);box-shadow:inset 0 -4px #c28642;border:1px solid #b87b40;color:#293252;font:800 18px var(--face)}
+.owlKeys .aim{outline-offset:1px}
+.puzzle5 .sightBoard{background:linear-gradient(#0718384d,#041731a1),url(cinder/r7.webp) center/cover;padding:18px 7px 10px}
+.ferrySky{position:absolute;top:8%;left:16%;width:68%;height:74%;filter:drop-shadow(0 0 8px #8befff)}
+.ferrySky>svg,.traceStar>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffdf7b;stroke-width:1.2}
+.ferrySky circle,.traceStar circle{fill:#fff6d8}
+.ghostHull{stroke:#fff5d6;stroke-width:.63;stroke-dasharray:2 2}
+.traceStar{position:relative;height:clamp(172px,34dvh,275px)}
+.traceStar button{position:absolute;translate:-50% -50%;width:clamp(46px,14vw,61px);aspect-ratio:1;border-radius:50%;background:#102345cf;border:2px solid #ddd9bc}
+.traceStar button.sung{border-color:#ffda63;opacity:1;box-shadow:0 0 17px #ffd565;background:#027a83}
+.traceStar img{width:92%;height:92%;object-fit:contain}
+.starOrder img{width:34px;height:34px;object-fit:contain}
+.starOrder .traced{opacity:.45}
+.sightTip{color:#155962;font-weight:800;font-size:14px;line-height:1.25;min-height:1.3em}
+#game .sightChoices .btn{flex:1;gap:5px;padding:6px;min-height:43px;font-size:15px}
+@keyframes glint20{0%,100%{opacity:.5;scale:.55}50%{opacity:1;scale:1.25}}
+@keyframes rain20{to{background-position:25px 135px}}
+@keyframes sightFloat{50%{translate:-50% -55%;rotate:2deg}}
+@keyframes wash20{30%,46%{rotate:5deg;translate:-50% -45%}38%,56%{rotate:-2deg}}
+@keyframes roll20{30%{translate:-45% -53%;rotate:8deg}80%{translate:-55% -50%;rotate:-7deg}}
+@keyframes flicker20{50%{translate:-50% -56%;filter:drop-shadow(0 0 17px #fff370) brightness(1.18)}}
+@keyframes wiggle20{0%,40%,100%{rotate:0deg}10%,30%{rotate:7deg}20%{rotate:-7deg}}
+@media(max-height:700px),(max-width:350px){
+ #game .sightHero{top:38%;height:67%}
+ #game .wildBody{gap:7px;padding:10px 12px}
+ #game .wildBody p{font-size:15px;line-height:1.31}
+ #game .sightVista{height:clamp(113px,21dvh,148px)}
+ .wildTabs{padding:7px 10px 10px}
+ #game .ferryTicket{padding:9px 13px}
+ #game .starGame .sightVista{height:clamp(100px,19dvh,136px)}
+ .sightBoard{padding:9px}
+ .puzzle2 .sightBoard{padding:6px 11px}
+ .wildForecast{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#game .starBook * ,#game .starBook :before{animation:none!important}}
+
+#game #field[data-sky="2"]:before{background:linear-gradient(165deg,#182f65a6,#2379a23b 56%,#162c6e6b)}
+#game #field[data-sky="2"]:after{content:"";pointer-events:none;position:absolute;opacity:.65}
+#game #field[data-sky="3"]:before{background:linear-gradient(155deg,#dd614941,#8243601c,#50153238)}
+#game #field[data-sky="4"]:before{background:linear-gradient(#1018538c,#0b235a26,#09133580)}
+@media(prefers-reduced-motion:reduce){#game #field[data-sky="2"]:after{animation:none}}

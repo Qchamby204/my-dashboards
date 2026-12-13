@@ -9,14 +9,14 @@ function encounter(id,first=false){
  if(first&&!S.flags.taught&&S.i===0){fieldScene([[27,'There’s my little bread thief. Every morning it brings me a piece of string or a shiny nail for a loaf. Today it brought a red thread.'],[4,'That’s the same thread as the ribbon on your wrist! Try Gentle tap, then Catch. I want to see where it got it.']],()=>startBattle('wild',[10],3,'A curious Chirrup'),'Meet Chirrup',2,false);return}
  startBattle('wild',[id],lv,legend?'Ancient duet':rare?'Echo encounter':'Wild encounter',rare)
 }
-function startBattle(kind,ids,lv,title,rare=false){
+function startBattle(kind,ids,lv,title,rare=false,sight=null){
  if(mode!=='map')return;
  S.battle={kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Gentle tap won’t knock out. Then use Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
- S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else song([294,349,440,587])
+ S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else song([294,349,440,587])
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
- screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" style="background-image:url(${duelStage()})">
+ screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
  <div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
@@ -238,7 +238,7 @@ function finish(result){
  if(B.kind==='echo')return finishEcho(result);
  busy=false;let i=S.i,a=locationData(),kind=B.kind,w=wild(),m=opponent(),first=!S.flags[kind+i],reward=0,story='',title='',extra='',button=railMode()?'Back to the line':'Back to island',after=closeUI;
  const bondNotes=battleBonds(result);
- if(w&&result==='caught')S.flags.taught=1;
+ if(w&&result==='caught'&&(B.sight==null||S.flags.firstWild))S.flags.taught=1;
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
  title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();for(let u of S.team){u.hp=maxhp(u);u.used={}}
@@ -316,6 +316,11 @@ function finish(result){
  if(legendFight()&&m.id!==141&&m.id!==132&&result!=='caught'){
  const where=legendById(m.id).place;
  story+=' '+names[m.id]+' will return to '+where+'. Your altar is still active.'
+ }
+ if(B.sight!=null){
+  const n=B.sight;
+  story+=settleSight(n,m,result);
+  if(result!=='loss'&&result!=='run'){button='Field notes';after=()=>fieldNotes(result==='caught'&&n!==5?ferryPick():n)}
  }
  if(B.roof&&result!=='loss'&&result!=='run'){
   if(result==='caught'){S.flags.roofFriend=1;m.origin='Kip’s roof';story+=' The red thread is tied safely around its ankle.'}

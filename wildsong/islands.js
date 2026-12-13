@@ -61,7 +61,7 @@ function mapTap(e){
  path=r||[];targetTile=path.length?[u,v]:null;
  if(!path.length&&near&&Math.abs(S.x-u)+Math.abs(S.y-v)<=1)go(near.id)
 }
-function active(p){if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
+function active(p){if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
  playMode('map');generate();decorateMap();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;toolsUI();hud();renderMap(performance.now())
@@ -76,7 +76,7 @@ function hud(){
 function nearby(){
  let p=landmarks.filter(p=>active(p)&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1).sort((a,b)=>(b.id===taskId())-(a.id===taskId()))[0];
  if(p===near)return;near=p;
- if($('prompt'))$('prompt').innerHTML=p?btn(p.mon?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
+ if($('prompt'))$('prompt').innerHTML=p?btn(p.sight!==undefined?sightName(p.sight):p.mon?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
 }
 function onKey(e){
  if(typeof roomKey==='function'&&roomKey(e))return;
@@ -147,6 +147,12 @@ function renderMap(t){
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
  let x=X(p.x),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
+ if(p.mon&&p.id&&bellCoast()){
+  wildPose(p,t,x,y,u);
+  if(p.sight!==undefined&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
+  else if(p.label&&showTag(p))tags.push([p,x,y-h-6]);
+  continue
+ }
  if(p.kite){drawKite(t,x,y,u);if(showTag(p))tags.push([p,x,y-h-10]);continue}
  if(p.legend){
  drawRelic(p,x,y,u,t);
@@ -213,6 +219,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(bellCoast()&&thingsMap.get(id)?.sight!==undefined)return visitSight(thingsMap.get(id).sight);
  if(id.startsWith('roamer')){
  let p=thingsMap.get(id);
  if(active(p)){if(S.scent?.spot===id&&S.scent.i===i)delete S.scent;S.flags[id+i]=S.steps+28;encounter(p.mon)}

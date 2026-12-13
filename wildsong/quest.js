@@ -30,7 +30,7 @@ function journal(){
  <p>${clue()}</p>
  ${vaultMode?sealsUI():''}
  <div class="grid">${btn(guiding?'Hide trail':'Show trail','guidePath()','small')}${btn('Walk there','go(taskId())','small primary')}</div>
- ${roofLink()}
+ ${roofLink()}${ferryLink()}
  <details class="posted" ${!bellCoast()?'open':''}><summary>Island activities and travel</summary><div class="stack">
  ${bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():""}${onMainland()?fieldLink():''}${!vaultMode?watchLink():''}
  ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${linkCrests()}${!vaultMode?lanternLink()+ticketButton():''}</div></details>

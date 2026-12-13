@@ -74,6 +74,7 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
  }
  await play('fork',battles);
  await play('pennant',battles);
+ await play('wildlife',battles);
  await play('voyages');
  await play('chorus',battles);
  await play('fernwild',battles);

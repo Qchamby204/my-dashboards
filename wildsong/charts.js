@@ -95,6 +95,10 @@ function paintSurvey(canvas,mini=false){
   for(let [k,[x,y]] of centres().entries())if(!hiddenWard(k))dot(x,y,3.4,openStop(k)?'#7ef6e1':'#ffecd3');
   if(goal&&!hiddenWard(wardOf(goal)))dot(goal.x+.5,goal.y+.5,5,'#ffb031')
  }
+ if(bellCoast())for(let n of [ferryPhase(),5]){
+  const p=ferryAt(n);
+  if(p&&ferryOpen(n)&&!hiddenWard(wardOf(p))&&!ferryCaught(n))dot(p.x+.5,p.y+.5,mini?2.65:2.2,'#72ffca')
+ }
  dot(S.x+.5,S.y+.5,mini?5.4:3.2,'white');dot(S.x+.5,S.y+.5,mini?3.5:2,'#1691ff');
  z.restore()
 }
