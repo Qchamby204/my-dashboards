@@ -4,7 +4,7 @@ const crestArt=i=>'crests/'+(i+1)+'.webp';
 const islandArt=i=>'sea/'+(i+1)+'.webp';
 const sealSong=[[392,494,587,784],[330,440,523,659],[294,370,440,588],[349,440,523,698],[494,622,740,988],[370,440,554,740],[294,349,440,698],[392,523,659,784,988,1047]];
 function mapUI(ferry=false){
- if(onVoltridgeRoute())return islandMap();
+ if(onSounding()||onVoltridgeRoute())return islandMap();
  if(!ferry||vaultMode)return islandMap();
  seaChart(S.crests===S.i+1&&S.crests<8?S.crests:S.i)
 }
@@ -19,8 +19,8 @@ function seaChart(i){
  const path=pts.slice(1).map(([x,y],j)=>'<line x1="'+pts[j][0]+'" y1="'+pts[j][1]+'" x2="'+x+'" y2="'+y+'" stroke="'+(j<S.crests?'#fff8be':'#c9eeef76')+'"/>').join('');
  let stars=Array.from({length:34},(_,n)=>'<i style="left:'+rd(n,9)*97+'%;top:'+rd(6,n)*97+'%;animation-delay:'+(-n*.3)+'s"></i>').join('');
  modal('The Singing Sea',`<div class="chartPanel"><div class="oceanChart">
- ${stars}<svg viewBox="0 0 100 100" preserveAspectRatio="none" stroke-linecap="round" stroke-width=".9" stroke-dasharray="1.4 2">${path}</svg>${rows}</div>
- <div class="portSheet"><div id="harbourCard"></div><div class="grid">${btn(ico('crest')+' Crests '+S.crests+'/8','passport()','small')}${btn(ico('train')+' Starline','starMap()','small')}</div></div></div>`,closeUI,true);
+ ${stars}<svg viewBox="0 0 100 100" preserveAspectRatio="none" stroke-linecap="round" stroke-width=".9" stroke-dasharray="1.4 2">${path}</svg>${rows}${onMainland()&&canSurvey(3)?'<button class="stillPin" aria-label="Island IX · Stillwater" onclick="surveyBrief(3)"><img src="stillwater.svg" alt=""><span>Stillwater</span></button>':''}</div>
+ <div class="portSheet"><div id="harbourCard"></div>${surveyLink(3)}<div class="grid">${btn(ico('crest')+' Crests '+S.crests+'/8','passport()','small')}${btn(ico('train')+' Starline','starMap()','small')}</div></div></div>`,closeUI,true);
  selectHarbour(i,false)
 }
 art.padlock='M5 10h14v11H5z M8 10V7a4 4 0 018 0v3 M12 14v3';
@@ -73,12 +73,14 @@ function viewCrest(i,sfx=true){
 }
 function linkCrests(){return '<button class="keycase" onclick="passport()"><span>'+ico('crest')+' Crest case</span><div>'+areas.map((a,j)=>'<img class="'+(j<S.crests?'':'unwon')+'" src="'+crestArt(j)+'" alt="">').join('')+'</div></button>'}
 function fastPlaces(){
+ if(onSounding())return '';
  const keys=onVoltridgeRoute()?[voltridgeChoice()===1&&S.y<11?'voltUpperLift':'voltExit']:isPassage()?['heal','shop']:(vaultMode?['spring','exit']:railMode()?['heal','shop']:['heal','shop',...(bridgeOpen()?['camp']:[])]);
  return '<div class="fastPlaces">'+keys.map(key=>'<button onclick="go(\''+key+'\')">'+ico(({voltExit:'run',voltUpperLift:'run',heal:'heart',spring:'heart',shop:'bag',station:'train',exit:'run',camp:'moon'})[key])+' '+thingsMap.get(key)?.label+'</button>').join('')+'</div>'
 }
 function recents(){
  const d=S,now=Date.now();
  if(!d.lastPlayed||now-d.lastPlayed<3600000||stage()==='meet'&&d.crests===0&&d.area==='coast')return;
+ if(onSounding())return soundJournal();
  if(onVoltridgeRoute())return voltJournal();
  if(d.area!=='coast'){
   const target=vaultMode?'spring':'heal',bg=isPassage()?routeArt(S.i):railMode()?stopArt(S.i):backdrop(ch().art);

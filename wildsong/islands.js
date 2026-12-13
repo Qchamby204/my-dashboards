@@ -41,7 +41,11 @@ const vaultColours=[
  ['#82756c','#655956','#9e8a72','#d89858','#302c47'],['#9dbadd','#7593bf','#bbdeed','#dfe4f8','#254787'],
  ['#636489','#4a486c','#777aa2','#a89aae','#161833'],['#a6897f','#846579','#c79c80','#efc38a','#372350']
 ];
-function paint(i){return paintedIsland(i)}
+function paint(i){
+ const surface=paintedIsland(i);
+ if(onSounding()&&S.soundings.floor)carveChamber(surface.getContext('2d'),S.soundings.index);
+ return surface
+}
 function go(id){
  if(mode!=='map')return;closeUI();let p=thingsMap.get(id);if(!p)return;
  if(bellCoast()&&S.haven?.explore&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
@@ -61,7 +65,7 @@ function mapTap(e){
  path=r||[];targetTile=path.length?[u,v]:null;
  if(!path.length&&near&&Math.abs(S.x-u)+Math.abs(S.y-v)<=1)go(near.id)
 }
-function active(p){if(onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
+function active(p){if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
  playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;toolsUI();hud();renderMap(performance.now())
@@ -76,7 +80,7 @@ function hud(){
 function nearby(){
  let p=landmarks.filter(p=>active(p)&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1).sort((a,b)=>(b.id===taskId())-(a.id===taskId()))[0];
  if(p===near)return;near=p;
- if($('prompt'))$('prompt').innerHTML=p?btn(p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
+ if($('prompt'))$('prompt').innerHTML=p?btn(p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
 }
 function onKey(e){
  if(typeof roomKey==='function'&&roomKey(e))return;
@@ -115,7 +119,7 @@ function draw(t){
  if(clock){
  clock=Math.max(0,clock-dt);tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs;
  if(!clock){
- if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland())visitDistrict();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
+ if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland())visitDistrict();if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
  if(trainerIntercept())return;
  if(terrain(S.x,S.y)==='g'&&mount()!=='fly'&&!S.quiet&&!onArrival?.startsWith('roamer')&&!S.safe&&(Math.random()<(isPassage()?.093:.135)||!railMode()&&!S.flags.firstWild)){
  let first=!S.flags.firstWild;if(!railMode())S.flags.firstWild=true;
@@ -147,7 +151,7 @@ function renderMap(t){
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
  let x=X(p.x),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
- if(p.mon&&p.id&&(bellCoast()||onVoltridgeRoute())){
+ if(p.mon&&p.id&&(bellCoast()||onVoltridgeRoute()||onSounding())){
   wildPose(p,t,x,y,u);
   if(p.sight!==undefined&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
   else if(p.label&&showTag(p))tags.push([p,x,y-h-6]);
@@ -221,6 +225,7 @@ function interact(id){
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
  if(bellCoast()&&thingsMap.get(id)?.sight!==undefined)return visitSight(thingsMap.get(id).sight);
+ if(onSounding())return soundAction(id);
  if(onVoltridgeRoute())return voltAction(id);
  if(id==='voltWitness'&&S.i===5&&voltComplete())return voltWitness();
  if(id.startsWith('roamer')){

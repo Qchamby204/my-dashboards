@@ -34,7 +34,7 @@ function oldNest(m){
 function companionSeed(d,m,newcomer=false){
  const id=d.nextCompanion++;
  m.heart={id,trait:m.first?({1:2,4:4,7:1}[d.starter]??0):(id+m.id*5)%6,chapter:0,
-  home:newcomer?{island:d.i,area:d.area,x:d.x,y:d.y}:oldNest(m)};
+  home:newcomer?{island:d.i,area:d.area,x:d.x,y:d.y,...(d.area==='soundings'?{survey:d.soundings.index,floor:d.soundings.floor}:{})}:oldNest(m)};
  return m.heart
 }
 function restoreHearts(d){
@@ -47,7 +47,7 @@ function restoreHearts(d){
   if(!Number.isInteger(h.trait)||!temperaments[h.trait])h.trait=h.id%6;
   if(![0,1,2,3].includes(h.chapter))h.chapter=0;
   if(h.chapter&&h.choice!==1)h.choice=0;
-  if(!Number.isInteger(h.home?.island)||!areas[h.home.island]||!['coast','passage','vault','rail','voltridge'].includes(h.home.area))h.home=oldNest(m)
+  if(!Number.isInteger(h.home?.island)||!areas[h.home.island]||!['coast','passage','vault','rail','voltridge','soundings'].includes(h.home.area))h.home=oldNest(m)
  }
  for(const m of all)if(!m.heart)companionSeed(d,m);
  if(!d.friendships||typeof d.friendships!=='object'||Array.isArray(d.friendships))d.friendships={}
@@ -89,7 +89,7 @@ function friendshipSwitch(out){
 }
 function nearNest(m){
  const home=heartOf(m).home;
- return home&&home.island===S.i&&home.area===S.area&&(!Number.isInteger(home.x)||!Number.isInteger(home.y)||Math.abs(S.x-home.x)+Math.abs(S.y-home.y)<=4)
+ return home&&home.island===S.i&&home.area===S.area&&(!onSounding()||home.survey===S.soundings.index&&home.floor===S.soundings.floor)&&(!Number.isInteger(home.x)||!Number.isInteger(home.y)||Math.abs(S.x-home.x)+Math.abs(S.y-home.y)<=4)
 }
 function noticeNest(){
  for(const m of S.team){
@@ -103,6 +103,7 @@ function noticeNest(){
  }
 }
 function skyHere(){
+ if(onSounding())return S.soundings.floor?'still':notebook().sky?'night':['snow','mist','sun','wind'][S.soundings.index];
  if(S.area==='vault'||railMode()||onVoltridgeRoute()&&darkVoltridge())return 'still';
  if(B?.squall)return inSquall()?'rain':'sun';
  if(bellCoast())return ferryPhase()===2?'rain':festivalNight()?'night':'sun';

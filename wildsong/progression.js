@@ -29,11 +29,12 @@ function repairProgress(d){
  if(f.voltArchive4){f.voltSignal4=1;f.voltGuide4=1;f.voltEvidence4=1}
  if(f.voltSignal4)f.voltGuide4=1;
  if(d.area==='voltridge'&&(d.i!==4||voltridgeChoice(d)===null))d.area='coast';
+ restoreSurveys(d);
  return d
 }
 const checkpointKey=n=>saveKey(n)+'.checkpoint';
 const checkpointId=d=>JSON.stringify([
- d.i,d.area,d.crests,d.choir,d.intro,voltridgeChoice(d),
+ d.i,d.area,d.crests,d.choir,d.intro,voltridgeChoice(d),d.soundings,
  Object.keys(d.flags).filter(k=>/^(meet|trace|guard|span|deep|warden|seal|gym|tune|fork|trailHelp|lookout|pupil|signal[A-B]|rescue|volt|coda)/.test(k)&&d.flags[k]).sort()
 ]);
 let lastCheckpointOwner=null,lastCheckpointId='';
@@ -47,6 +48,7 @@ function recordCheckpoint(d,raw){
  }catch{}
 }
 function checkpointDescription(d){
+ if(d.area==='soundings'&&surveys[d.soundings?.index])return surveys[d.soundings.index].levels[d.soundings.floor]+' · Expedition';
  if(d.area==='voltridge')return d.flags.voltEvidence4?'Voltridge evidence secured':d.flags.voltSignal4?'Voltridge route challenge solved':d.flags.voltGuide4?'Voltridge guide met':'Voltridge route entered';
  if(d.area==='vault'){
   const seals=chapterSeals(d.i),lit=seals.filter(n=>d.flags['seal'+n+'-'+d.i]).length;
@@ -64,13 +66,13 @@ function checkpointDescription(d){
 }
 function checkpointButton(n,d){
  if(!d)return '';
- return btn('Restore automatic checkpoint','askCheckpoint('+n+')','small wide')+'<small>'+areas[d.i].n+' · '+checkpointDescription(d)+'</small>'
+ return btn('Restore automatic checkpoint','askCheckpoint('+n+')','small wide')+'<small>'+savePlace(d)+' · '+checkpointDescription(d)+'</small>'
 }
 function askCheckpoint(n){
  if(mode!=='title'||![0,1].includes(n))return;
  const backup=readJourney(checkpointKey(n)),current=readJourney(saveKey(n));
  if(!backup.d||!current.bad)return slotMenu();
- msg('Recover save '+(n+1),'Return to '+areas[backup.d.i].n+' · '+checkpointDescription(backup.d)+'. This replaces the unreadable file with that checkpoint.'+
+ msg('Recover save '+(n+1),'Return to '+savePlace(backup.d)+' · '+checkpointDescription(backup.d)+'. This replaces the unreadable file with that checkpoint.'+
   btn('Cancel','slotMenu()','wide mt'),()=>{
   if(readJourney(checkpointKey(n)).raw!==backup.raw)return changedFile();
   if(writeJourney(n,current.raw,backup.raw))playSlot(n)
@@ -86,7 +88,9 @@ function resetQuestRoute(){
  repairProgress(S);
  delete S.platform;delete S.flags['fieldTrail'+S.i];if(S.haven)delete S.haven.bearing;
  S.ride='';guiding=false;
- if(onVoltridgeRoute()){
+ if(onSounding()){
+  [S.x,S.y]=surveyStart(S.soundings.floor)
+ }else if(onVoltridgeRoute()){
   const powered=voltridgeChoice()===1,upper=powered&&has('voltSignal',4)&&!has('voltArchive',4);
   [S.x,S.y]=upper?[29,8]:[powered?7:28,22]
  }else if(S.area==='vault'&&bridgeOpen()&&routeClear()){

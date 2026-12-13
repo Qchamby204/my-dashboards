@@ -15,7 +15,7 @@ const pathNames=[
 const routeArt=i=>'trailbg/'+i+'.webp';
 const iconsByRoute=['Bell tower','Hoist','Kiln','Tree house','Turbine','Ice cave','Shrine','Observatory'];
 const routeClear=()=>S.i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?voltComplete()||has('deep')||S.crests>S.i:has('rescue')||has('legacyRoad')||has('deep')||S.crests>S.i;
-const ridable=()=>!vaultMode&&!railMode()&&!onVoltridgeRoute()&&S?.area!=='vault';
+const ridable=()=>onSounding()?canReachOutcrop():!vaultMode&&!railMode()&&!onVoltridgeRoute()&&S?.area!=='vault';
 const mount=()=>ridable()?S.ride||'':'';
 const mountRoster=[['run',41,0,'Run','Race along trails on Rimefang.'],['swim',9,1,'Swim','Cross the water and reach hidden reefs on Tidalis.'],['fly',11,3,'Fly','Soar over water and treetops to high nests on Redgale.']];
 const rideFrames={},landmarkArt=[];
@@ -29,6 +29,7 @@ function passable(x,y){
  const cell=terrain(x,y);
  if(cell!=='~'&&cell!=='X'&&cell!=='^')return true;
  const k=mount();
+ if(onSounding())return cell==='~'&&(k==='fly'||k==='swim'&&S.soundings.index===1);
  if(k!=='fly'&&k!=='swim')return false;
  if(!isPassage()&&!bridgeOpen()&&y<27)return false;
  if(cell==='~')return S.i!==2||k==='fly'||isPassage();
@@ -45,6 +46,7 @@ function ride(id){
  if(!ridable())return;
  let entry=mountRoster.find(a=>a[0]===id);
  if(id&&(!entry||entry[2]>S.crests))return;
+ if(onSounding()&&S.x>=34&&S.y<9&&id!=='fly'&&!(id==='swim'&&S.soundings.index===1))return toast('Ride back to the shore before dismounting.');
  let prev=S.ride;S.ride=id;
  if(!passable(S.x,S.y)){S.ride=prev;return toast('Find open ground first.')}
  trailCache=null;closeUI();save();hud();if(id)cry(entry[1]);renderMap(performance.now())
@@ -222,7 +224,7 @@ function pinImage(p,j){
  return icoKey?ico(icoKey):j==null?ico(p.who?'speech':'pin'):j+1
 }
 function inspectPin(id){
- const p=thingsMap.get(id),d=bestTrail(p),hint=id===objective()?clue():p.special==='fly'?'Fly with Redgale after the Forge Crest.':p.special?'Swim with Tidalis after the Breeze Crest.':p.trainer!==undefined?trainerData(p.trainer).line:({heal:'Fully restore your party for free.',shop:'Buy chimes, nectar and other supplies.',camp:'Recover and hear a story by the fire.',gym:'Challenge the Keeper for a crest.',windgate:'Discover the island routes, rescue crews and five trainers.',relic:'A treasure waits off the trail.',chest:'A treasure waits off the trail.'})[id]||'';
+ const p=thingsMap.get(id),d=bestTrail(p),hint=id===objective()?clue():p.special&&onSounding()?survey().clue:p.special==='fly'?'Fly with Redgale after the Forge Crest.':p.special?'Swim with Tidalis after the Breeze Crest.':p.trainer!==undefined?trainerData(p.trainer).line:({heal:'Fully restore your party for free.',shop:'Buy chimes, nectar and other supplies.',camp:'Recover and hear a story by the fire.',gym:'Challenge the Keeper for a crest.',windgate:'Discover the island routes, rescue crews and five trainers.',relic:'A treasure waits off the trail.',chest:'A treasure waits off the trail.'})[id]||'';
  let who=p.who?person(p.obj):p.landmark?'<img src="landmark/'+S.i+'.webp" alt="">':p.boss?img(p.boss):'';
  modal(p.label||'Treasure','<div class="stack"><div class="dialogue">'+who+'<p>'+(hint||zoneName())+'<small class="mt">'+(d?d.length+' steps':p.special?'Ride required':'No path from here')+'</small></p></div>'+btn(p.special?'Ride there':'Walk there',"rideTo('"+id+"')",'primary',!d&&!p.special)+btn('Back to map','islandMap()','small')+'</div>',islandMap)
 }
@@ -244,6 +246,7 @@ function showTag(p){
  return p.trainer!==undefined&&d<8||['heal','shop','camp','port','station','windgate','spring','exit','watch'].includes(p.id)&&d<6||d<3.7
 }
 function regionalLight(t,X,Y,u){
+ if(onSounding())return surveyLight(t,X,Y,u);
  if(vaultMode||railMode()||onVoltridgeRoute())return;
  const i=S.i,restored=S.crests>i||isPassage()&&has('rescue');
  const key=isPassage()?'lookout':'site',site=thingsMap.get(key);

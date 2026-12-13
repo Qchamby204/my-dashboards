@@ -21,6 +21,7 @@ const sideJobs=[
 ];
 function choicePerk(n){return (n===1?'Moon nectar • Start with one extra Harmony note':'Prism chime • Start with +1 defence')+' in major battles on this island.'}
 function journal(){
+ if(onSounding())return soundJournal();
  if(onVoltridgeRoute())return voltJournal();
  if(isPassage())return windJournal();
  if(railMode())return railJournal();
@@ -34,7 +35,7 @@ function journal(){
  ${i===5&&onMainland()&&thingsMap.has('voltWitness')?btn(has('voltWitness')?'Revisit Voltridge’s witness':'Meet Voltridge’s witness',"go('voltWitness')",'small sea'):''}
  <div class="grid">${btn(guiding?'Hide trail':'Show trail','guidePath()','small')}${btn('Walk there','go(taskId())','small primary')}</div>
  ${btn('Stuck?','progressHelp()','small')}
- ${friendPrompt()}${inviteLink()}
+ ${i>=5?surveyLink(i-5):''}${surveyLink(3)}${friendPrompt()}${inviteLink()}
  ${roofLink()}${ferryLink()}
  ${i===4&&voltridgeChoice()!==null&&bridgeOpen()?btn(darkVoltridge()?'Lantern tunnels':'Mountain lift station',"go('bridge')",'small sea'):''}
  <details class="posted" ${!bellCoast()?'open':''}><summary>Island activities and travel</summary><div class="stack">

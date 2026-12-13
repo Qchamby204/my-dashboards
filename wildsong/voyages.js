@@ -23,7 +23,7 @@ function saveDuration(d){
  return m>=60?Math.floor(m/60)+' h '+m%60+' min':m?m+' min':'<1 min'
 }
 function savePlace(d){
- return d.battle?'In battle':d.area==='rail'?stops[d.i].name:areas[d.i].n
+ return d.battle?'In battle':d.area==='soundings'&&surveys[d.soundings?.index]?surveys[d.soundings.index].name:d.area==='rail'?stops[d.i].name:areas[d.i].n
 }
 function saveRibbon(d,n){
  const m=d.team.find(u=>u.hp>0)||d.team[0];
@@ -111,7 +111,12 @@ function writeJourney(n,before,next,restore=false){
    throw err
   }
   try{
+   // A fresh, copied or imported journey needs protection before its first step.
    localStorage.removeItem(checkpointKey(n));
+   if(next!==null){
+    const written=readJourney(keyName).d;
+    if(written&&!written.battle)localStorage.setItem(checkpointKey(n),next)
+   }
    if(restore&&!before)localStorage.removeItem(recovery)
   }catch{}
   return true
@@ -169,7 +174,7 @@ function offerImport(d,n){
  const expected=readJourney(saveKey(n)).raw;
  if(expected===undefined)return saveError();
  const inMenu=mode==='title';
- const text='Save '+(n+1)+' · '+areas[d.i].n+' · '+d.crests+' crests · '+d.caught.length+' caught.'+(expected?' Replaces this save and keeps the current game as its recovery copy.':'');
+ const text='Save '+(n+1)+' · '+savePlace(d)+' · '+d.crests+' crests · '+d.caught.length+' caught.'+(expected?' Replaces this save and keeps the current game as its recovery copy.':'');
  msg('Load this adventure?',text+btn('Cancel',inMenu?'slotMenu()':'menu()','wide mt'),()=>{
   if(!writeJourney(n,expected,JSON.stringify(d)))return;
   selectSlot(n);resume()

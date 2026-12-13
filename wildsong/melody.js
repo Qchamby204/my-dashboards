@@ -49,9 +49,9 @@ const score={
  boss:[[0,0,7,12,3,7,15,12],[-4,3,8,15,-2,5,10,17],[0,7,15,19,12,7,3,7],[-5,7,2,14,11,7,11,14],[-7,5,8,12,15,12,8,7],[-4,3,8,15,19,15,12,8],[-2,5,10,14,17,14,10,5],[-5,2,11,14,19,14,11,7]]
 };
 function music(){
- const fight=mode==='battle'&&B,field=mode==='map',isBoss=fight&&(legendFight()||['choir','deep','gym','echo','spectre','undertow','silas','penn'].includes(B.kind)),dungeon=field&&vaultMode;
- const zone=field||fight?S.i:0,section=field&&atFern()?(S.fern?.aloft&&S.fern?.route?.era?'rainwood':'bough'):field&&cinderCoast()?(S.cinder?.run?'rails':'brass'):field&&keyCoast()?(S.coral?.dive?.active?'plunge':'salt'):field&&bellCoast()&&(S.haven?.storm||havenZone(S.x,S.y)==='Wreck of the Lark')?'mist':field&&bellCoast()&&(festivalNight()||havenZone(S.x,S.y)==='Lantern Walk')?'lantern':isBoss?'boss':fight?'battle':dungeon?'vault':field&&railMode()?'rail':'coast';
- const keeper=fight&&B.kind==='gym';
+ const fight=mode==='battle'&&B,field=mode==='map',isBoss=fight&&(B.event||legendFight()||['choir','deep','gym','echo','spectre','undertow','silas','penn'].includes(B.kind)),dungeon=field&&vaultMode;
+ const zone=fight&&B.event?B.field:field||fight?S.i:0,section=field&&atFern()?(S.fern?.aloft&&S.fern?.route?.era?'rainwood':'bough'):field&&cinderCoast()?(S.cinder?.run?'rails':'brass'):field&&keyCoast()?(S.coral?.dive?.active?'plunge':'salt'):field&&bellCoast()&&(S.haven?.storm||havenZone(S.x,S.y)==='Wreck of the Lark')?'mist':field&&bellCoast()&&(festivalNight()||havenZone(S.x,S.y)==='Lantern Walk')?'lantern':isBoss?'boss':fight?'battle':dungeon?'vault':field&&railMode()?'rail':'coast';
+ const keeper=fight&&(B.kind==='gym'||B.kind==='returnHall');
  const time=keeper?keeperParts[zone][1]:section==='bough'?307:section==='rainwood'?222:section==='rails'?169:section==='brass'?265:section==='salt'?288:section==='plunge'?497:section==='mist'?478:section==='lantern'?251:isBoss?153:fight?181:dungeon?390:section==='rail'?275:[326,297,276,352,261,386,364,300][zone];
  if(sound&&ctx&&!musicOnlyOff&&!document.hidden&&!chapterSound&&!over.querySelector('.pianoKeys')){
  const bars=keeper?keeperScore(zone):score[section],phrase=Math.floor(melody/8),beat=melody++%8,bar=bars[phrase%bars.length],root=[220,247,196,175,233,208,185,262][zone];

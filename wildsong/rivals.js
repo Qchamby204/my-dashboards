@@ -117,7 +117,7 @@ function kitSwitch(){
 }
 function settleRival(result){
  const i=rivalIdFor(B.kind);if(i===-1||!['win','loss'].includes(result))return '';
- const rec=rivalRecord(i),won=result==='win',spar=B.kind===rivals[i].kind;
+ const rec=rivalRecord(i),won=result==='win',spar=!B.event&&B.kind===rivals[i].kind;
  rec[won?'wins':'losses']++;rec.last=result;rec.lead=B.openingId||ally().id;rec.island=S.i;
  if(spar)rec.level=Math.max(rec.level,B.foes.at(-1).lv);
  const prize=won&&spar&&!(rec.stars&1<<S.i);

@@ -31,7 +31,7 @@ function selectHero(id,roles,desc){
  '<div class="pickDesk"><div class="compassRing">'+ring+'</div><div class="starBio"><div class="bioHead"><h2>'+names[id]+'</h2>'+type(a)+'<span>'+roles[j].split(' • ')[1]+'</span></div><p>'+desc[j]+'</p><div class="firstActions">'+call+chooseButton+'</div></div></div></section>'
 }
 function dawnHud(m){
- const zone='<div class="portName"><b>'+locationData().n+'</b><span>'+ico('crest')+S.crests+'/8</span></div>';
+ const zone='<div class="portName"><b>'+(onSounding()?survey().name:locationData().n)+'</b><span>'+ico('crest')+S.crests+'/8</span></div>';
  const task='<div class="todayGoal">'+ico('star')+'<span>'+(portBearing()?.label||taskName())+'</span></div>';
  const notes='<div class="compassRow"><span id="zone"></span><span><i id="compass">➤</i><b id="range"></b></span></div>';
  const health='<span class="pocketArt">'+img(m.id,'','')+'</span><div><b>'+name(m)+'</b><small>Lv. '+m.lv+'</small>'+hpbar(m)+'<small class="countHP">Party  '+m.hp+'/'+maxhp(m)+'</small></div>';
@@ -50,7 +50,8 @@ function duelStage(){
  if(B?.reefView!=null)return keyArt(B.reefView,'r');
  if(B?.vista!=null)return roomPic(B.vista);
  if(S.i===0&&!legendFight()&&!vaultMode&&!railMode()&&B.kind!=='echo')return 'surge/sunset.webp';
- if(B.kind==='echo')return 'dawn/arena'+B.field+'.webp';
+ if(B.starTide)return 'stillwater.svg';
+ if(B.event||B.kind==='echo')return 'dawn/arena'+B.field+'.webp';
  if(legendFight())return lairArt(opponent().id);
  if(onVoltridgeRoute())return backdrop(voltridgeChoice()===0?7:5);
  if(railMode())return stopArt(S.i);
@@ -166,8 +167,8 @@ function paintedIsland(i){
  };
  lay(shore,14,24,'#a5ffff65');lay(shore,10,22,'#e2fff4bd');lay(shore,8,20,'#7f5e4b');lay(shore,6,17,'#fad490');
  lay(allLand,2.4,7,grass||base);
- const wash=dark?'#25485a':vaultMode?base:['#2a835d','#859943','#ab5345','#195f44','#87733c','#dceeff','#5a588f','#c99537'][i];
- lay(allLand,2.4,7,wash,vaultMode?.86:[.27,.26,.82,.55,.54,.92,.81,.6][i]);
+ const wash=onSounding()?(S.soundings.floor?['#416998','#382e63','#785679','#144d68'][S.soundings.index]:S.soundings.index===3?'#448f8a':base):dark?'#25485a':vaultMode?base:['#2a835d','#859943','#ab5345','#195f44','#87733c','#dceeff','#5a588f','#c99537'][i];
+ lay(allLand,2.4,7,wash,onSounding()?.89:vaultMode?.86:[.27,.26,.82,.55,.54,.92,.81,.6][i]);
  // Light pools and faint shadows cross tile boundaries.
  z.save();
  for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3){
@@ -181,7 +182,7 @@ function paintedIsland(i){
  lay(lanes,2.9,10,'#aa784ddd');lay(lanes,1.8,8.7,(!vaultMode?sand:stone)||road);
  const tint=dark?'#388b84':vaultMode?road:['#d5955e','#ffdf95','#a65031','#a47450','#eba75d','#cfe8ff','#7172ac','#ffda90'][i];
  lay(lanes,1.8,8.7,tint,vaultMode?.8:[.28,.33,.69,.58,.33,.84,.72,.47][i]);
- if(!isPassage()&&!vaultMode){
+ if(!isPassage()&&!vaultMode&&!onSounding()){
   const paved=lanes.filter(([x,y])=>railMode()||bellCoast()&&x>=42*R&&x<=58*R&&y>=39*R&&y<=55*R||Math.abs(x/R-south())<=10&&y>=39*R||y<=18*R);
   lay(paved,2,9,stone||road);if(i>1)lay(paved,2,9,tint,.38);
  }

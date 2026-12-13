@@ -81,7 +81,7 @@ function upgrade(d){
  if(!d.atlas){
  d.atlas=2;d.x=hubs[d.i];d.y=42;d.area='coast';d.legacy=true;d.intro=false;
  }
- d.area=['rail','vault','passage','voltridge'].includes(d.area)?d.area:'coast';
+ d.area=['rail','vault','passage','voltridge','soundings'].includes(d.area)?d.area:'coast';
  d.flags??={};d.reserve??=[];d.seen??=d.caught.slice();
  d.chapter??={};d.veteran=!!d.veteran;d.log??=[];d.hero=typeof d.hero==='string'?d.hero.slice(0,16):'Rowan';d.charms??=[];d.charm??='';
  d.ribbons=Array.isArray(d.ribbons)?d.ribbons.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[];

@@ -110,6 +110,7 @@ function stage(){
  return ['meet','trace','guard','span','deep','gym'].find(k=>!has(k))||'gym'
 }
 function objective(){
+ if(onSounding())return soundGoal()[0];
  if(onVoltridgeRoute())return voltGoal()[0];
  if(S.i===4&&onMainland()&&voltridgeChoice()!==null&&has('guard')&&!routeClear())return 'bridge';
  if(fieldTracking())return fieldTarget();
@@ -126,6 +127,7 @@ function objective(){
 }
 function taskId(){return objective()}
 function taskName(){
+ if(onSounding())return soundGoal()[1];
  if(onVoltridgeRoute())return voltGoal()[1];
  if(S.i===4&&onMainland()&&objective()==='bridge'&&voltridgeChoice()!==null)return darkVoltridge()?'Find the lantern tunnel':'Reach the mountain lift';
  if(fieldTracking())return fieldGoal();
@@ -135,6 +137,7 @@ function taskName(){
  return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'High Choir '+(S.choir+1)+'/4':'Meet Orison',stone:'Seek rare wildlings'}[key]
 }
 function clue(){
+ if(onSounding())return soundGoal()[2];
  if(onVoltridgeRoute())return voltGoal()[2];
  if(S.i===4&&onMainland()&&objective()==='bridge'&&voltridgeChoice()!==null)return darkVoltridge()?'Follow the blue lanterns to Oda at the old crossing.':'Ivo is waiting at the lift station beside the crossing.';
  if(fieldTracking())return fieldHint();

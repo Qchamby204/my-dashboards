@@ -7,7 +7,7 @@ function detail(i){
  let m=S.team[i],st=stats(m.id,m.lv);
  modal(name(m),`<div class="stack"><div class="flex profile">${img(m.id)}<div class="grow"><div class="line">${type(affinity[m.id])}<b>Lv. ${m.lv}</b></div>
  ${m.nick?'<b>'+names[m.id]+'</b>':''}${hpbar(m)}<small>HP ${m.hp}/${maxhp(m)} • XP ${m.lv===60?'MAX':m.xp+'/100'}</small><div class="exp"><i style="width:${m.xp}%"></i></div>
- <div class="statline">Attack ${st.atk} &nbsp; Defence ${st.def} &nbsp; Speed ${st.spd}</div></div></div>${secretId(m.id)?'<div class="legendBadge">'+ico('star')+' Legendary • '+legendById(m.id).place+'</div>':''}<p class="sub">${lore[m.id]} ${ev[m.id]?'Evolves at Lv. '+ev[m.id]+'.':''}</p>
+ <div class="statline">Attack ${st.atk} &nbsp; Defence ${st.def} &nbsp; Speed ${st.spd}</div></div></div>${m.starTide?'<div class="legendBadge">Star tide · +1 starting Harmony</div>':''}${secretId(m.id)?'<div class="legendBadge">'+ico('star')+' Legendary • '+legendById(m.id).place+'</div>':''}<p class="sub">${lore[m.id]} ${ev[m.id]?'Evolves at Lv. '+ev[m.id]+'.':''}</p>
  <div class="grid">${btn(i?'Make lead':'Lead','makeLead('+i+')','primary small',!i||!m.hp)}${btn('To reserve','storeMon('+i+')','small',!S.team.some((s,j)=>j!==i&&s.hp))}</div>
  ${lessonSummary(m,i)}${bellGrowth(m,i)}${pendingButton(i)}${bondSummary(i)}${lineageStrip(m.id,false)}<div class="line"><h3>Active moves</h3><small>Tap a slot to replace it</small></div>
  ${m.skills.map((k,j)=>moveRow(m,k,'learnUI('+i+','+j+')')).join('')}${btn('Party','teamUI()','small')}`+'</div>',teamUI)
@@ -30,6 +30,7 @@ function withdraw(i,j){
 function shopUI(){bagUI(true)}
 function bagUI(shop=false){
  if(busy)return;
+ if(B?.kind==='frontier')return toast('Battle Frontier · No bag items');
  if(B?.kind==='echo')return echoRules();
  if(B?.veteran&&B.itemsUsed>=2)return toast('Veteran • Both items used');
  modal(shop?'Island shop':'Bag',`<div class="stack"><div class="line">${money()}<small>${shop?'Tap a price to buy one':B?.veteran?(2-(B.itemsUsed||0))+' items left this battle':S.quiet?'Quiet for '+S.quiet+' steps':'Supplies'}</small></div>
@@ -37,7 +38,7 @@ function bagUI(shop=false){
  ${Object.entries(things).map(([k,[label,price,desc,icon]])=>{
  let cost=shop?ico('coin')+price:'Use',catcher=k==='chime'||k==='prism',dis=shop?S.coins<price:!S.items[k]||(catcher&&(!B||!wild()))||(B&&(k==='lure'||k==='repel'));
  return `<div class="row flex thing">${ico(icon)}<div class="grow"><b>${label} ×${S.items[k]}</b><small>${desc}</small></div>${btn(cost,shop?"buy('"+k+"')":"useItem('"+k+"')",'small '+(shop?'primary':''),dis)}</div>`
- }).join('')}${!B&&!shop&&!vaultMode?btn('Walk to shop',"go('shop')",'small'):''}</div>`,closeUI)
+ }).join('')}${!B&&!shop&&!vaultMode&&(!onSounding()||thingsMap.has('shop'))?btn('Walk to shop',"go('shop')",'small'):''}</div>`,closeUI)
 }
 function buy(k){let cost=things[k][1];if(S.coins>=cost){let y=over.querySelector('.scroll').scrollTop;S.coins-=cost;S.items[k]++;save();shopUI();over.querySelector('.scroll').scrollTop=y;tone(780)}}
 function useItem(k){
@@ -73,7 +74,7 @@ function matchups(leave=menu){modal('Type matchups','<div class="stack"><p>Match
 function menu(){
  if(busy||B)return;
  modal('Wildsong',`<div class="stack">
- ${mode==='map'?'<div class="grid">'+btn('Journal','journal()','small primary')+btn('Charms','charmUI()','small')+'</div>':btn('Save files','slotMenu()','small')}${S?`<div class="flex">${img(lead().id,'mini')}<div class="grow"><h3>${locationData().n}</h3><small>${S.crests} crests • ${S.caught.length}/${speciesTotal} found • ${S.won} wins</small>${storyReturn()}<small>${canSave?'Autosave on this browser':'Storage unavailable'}</small></div></div>`:''}
+ ${mode==='map'?'<div class="grid">'+btn('Journal','journal()','small primary')+btn('Charms','charmUI()','small')+'</div>':btn('Save files','slotMenu()','small')}${S?`<div class="flex">${img(lead().id,'mini')}<div class="grow"><h3>${onSounding()?survey().name:locationData().n}</h3><small>${S.crests} crests • ${S.caught.length}/${speciesTotal} found • ${S.won} wins</small>${storyReturn()}<small>${canSave?'Autosave on this browser':'Storage unavailable'}</small></div></div>`:''}
  ${mode==='map'?'<div class="grid">'+btn(ico('team')+'Party','teamUI()','small')+btn(ico('map')+'Map','mapUI()','small')+btn(ico('book')+'Guide','guideUI()','small')+btn(ico('bag')+'Bag','bagUI()','small')+'</div>':''}
  ${mode==='map'?'<div class="grid">'+btn(ico('heart')+' Companions','companions()','small sea')+btn(ico('crest')+' Rivals','rivalBoard()','small')+'</div>'+roadLogButton()+albumLink()+linkCrests():''}${btn('How to play','instructions()','small')}${btn('Type matchups','matchups()','small')}
  ${mode==='map'?btn('Difficulty • '+(S.veteran?'Veteran':S.standard?'Standard':'Story'),'difficultyMenu()','small'):''}

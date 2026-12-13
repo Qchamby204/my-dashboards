@@ -2,7 +2,7 @@
 const fields=['Updraft','High tide','Heat haze','Thick roots','Live wire','First snow','Long dusk','Daybreak'];
 areas.forEach((a,i)=>{a.l=5+6*i});
 function arenaText(i){return fields[i]+' raises '+types[areas[i].t]+' damage by 25% for both teams. '+fieldRules[i]}
-const gauntlet=()=>['road','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
+const gauntlet=()=>!!B.event||['seedkeeper','road','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
 // Keep the first tell predictable, then give each leader a distinct rhythm.
 const rhythms=[[3],[3,4],[3,2,4],[4,2],[2,3,2,4],[4,3,2],[3,2,2,4],[2,4,3,2]];
 function heavyTurn(){
@@ -24,7 +24,7 @@ const fieldRules=[
  'The first hit on each new arrival deals half damage.',
  'A Harmony attack heals its user for 15% HP. Each foe starts with +1 attack.'
 ];
-const fieldId=()=>B?.kind==='echo'?B.field:B?.kind==='choir'?[2,1,6,7][S.choir]??7:S.i;
+const fieldId=()=>B?.event||B?.kind==='echo'?B.field:B?.kind==='choir'?[2,1,6,7][S.choir]??7:S.i;
 const fieldLabel=()=>fields[fieldId()]+' • '+types[areas[fieldId()].t]+' +25%';
 function nextFoe(){
  B.them=side();B.them.fresh=true;portNext();
@@ -68,12 +68,12 @@ function practiceHint(){
 function startTactics(){
  B=S.battle;
  if(B.kind==='road'){B.routeId=chapterState().challenger;B.coach=trainerData(B.routeId).actor}
- prepareRival(); coachRivals();
+ prepareRival(); coachRivals();if(B.starTide)tuneStarTide();
  if(S.veteran&&(!wild()||legendFight())){
  B.veteran=true;
  for(let enemy of B.foes){enemy.veteran=true;enemy.hp=maxhp(enemy)}
  }
- if((B.kind==='gym'||B.kind==='choir'||B.kind==='rail'&&S.flags.lastRun)&&S.i>0){
+ if((B.event||B.kind==='gym'||B.kind==='choir'||B.kind==='rail'&&S.flags.lastRun)&&S.i>0){
  const anchor=B.foes.at(-1);anchor.ace=true;anchor.hp=maxhp(anchor)
  }
  if(legendFight()){const m=opponent();m.boss=true;m.hp=maxhp(m)}
@@ -88,7 +88,7 @@ function startTactics(){
   const last=B.foes.at(-1);last.ace=true;last.hp=maxhp(last);
   if(S.i===7){last.nick='Wick';last.glow=true}
  }
- if(ally().redKnot)B.h=Math.min(4,B.h+1);
+ if(ally().redKnot||ally().starTide)B.h=Math.min(4,B.h+1);
  if(B.kind==='choir'&&S.choir===3&&!B.veteran&&S.flags.miraRehearsals>=2){
   B.h=4;B.log='Your first whistle comes back from the pier. Harmony is full!';whistle()
  }
@@ -141,7 +141,7 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  if(B.barrier&&!powered)dmg*=.46;
  }else{
  if(B.veteran)dmg*=1.22;
- if(B.kind==='gym')dmg*=1+(opponent().trained||0)*.62;
+ if(B.kind==='gym'||B.kind==='returnHall')dmg*=1+(opponent().trained||0)*.62;
  if(heavyTurn())dmg*=1.65;
  if(B.us.fresh&&S.charm===0)dmg*=.7;if(!preview)B.us.fresh=false;
  if(B.guarding&&!preview){

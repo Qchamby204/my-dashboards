@@ -71,6 +71,7 @@ function decorateMap(){
 }
 // Floating foam rings, shoals and highlights remain anchored to the map as the camera follows.
 function seaFloor(t,X,Y,u){
+ if(onSounding()&&S.soundings.floor){c.fillStyle='#06182c';c.fillRect(0,0,innerWidth,innerHeight);return}
  const colour=vaultMode?vaultColours[S.i][4]:climates[S.i][4];
  const sea=c.createLinearGradient(0,0,0,innerHeight);
  sea.addColorStop(0,colour);sea.addColorStop(1,vaultMode?'#0e1733':S.i===2?'#9b3452':S.i===6?'#202957':S.i===5?'#3179ad':S.i===7?'#4268a1':'#1388b4');

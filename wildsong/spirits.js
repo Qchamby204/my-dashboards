@@ -71,7 +71,7 @@ function spiritFigure(m,own){
  if(own&&isAscended(m))return risenFigure(m);
  const n=affinity[m.id],variant=hasPose(m.id)&&(m.id<=9||!ev[m.id-1]),mirror=own?'mirror':'',aura=accents[n];
  const style=[0,4,8,9].includes(n)?'soar':n===3?'float':n===6?'solid':'lively';
- return '<div class="actor '+style+(m.id<=9?' firstFighter line'+m.id:'')+(m.glow?' shiny':'')+'" style="--spark:'+aura+';--shade:'+cols[n]+';--speed:'+(1.75+m.id%7*.12)+'s"><div class="spiritFX">'+Array.from({length:7},(_,j)=>'<i style="--i:'+j+';--x:'+(8+rd(j,m.id)*82)+'%"></i>').join('')+'</div>'+(own&&starters.includes(m.id)?'<img alt="'+names[m.id]+'" class="idle overShoulder" src="first/'+m.id+'-back.webp">':img(m.id,'idle '+mirror))+(variant?'<img alt="" class="attackPose '+mirror+'" src="'+attackArt(m.id)+'">':'')+'<div class="guardShell"></div></div>'
+ return '<div class="actor '+style+(m.starTide?' starTide':'')+(m.id<=9?' firstFighter line'+m.id:'')+(m.glow?' shiny':'')+'" style="--spark:'+aura+';--shade:'+cols[n]+';--speed:'+(1.75+m.id%7*.12)+'s"><div class="spiritFX">'+Array.from({length:7},(_,j)=>'<i style="--i:'+j+';--x:'+(8+rd(j,m.id)*82)+'%"></i>').join('')+'</div>'+(own&&starters.includes(m.id)?'<img alt="'+names[m.id]+'" class="idle overShoulder" src="first/'+m.id+'-back.webp">':img(m.id,'idle '+mirror))+(variant?'<img alt="" class="attackPose '+mirror+'" src="'+attackArt(m.id)+'">':'')+'<div class="guardShell"></div></div>'
 }
 function stance(own,m){
  if(motionLow)return;
@@ -124,7 +124,7 @@ function keeperAdvice(i){
  ][i]
 }
 function coachRivals(){
- if(!['gym','road','warden'].includes(B.kind))return;
+ if(!['gym','road','warden','returnHall','frontier'].includes(B.kind))return;
  const n=fieldId();
  B.foes.forEach((m,j)=>{
   let t=affinity[m.id],k='b'+t;
@@ -142,13 +142,13 @@ function coachRivals(){
   const lesson=lessonSet(ancestry(m.id)[0]).find(([v,lv])=>m.lv>=lv&&!(moves[v].fx in passNames));
   if(lesson)m.skills[3]=lesson[0]
  });
- if(B.kind==='gym'){
+ if(B.kind==='gym'||B.kind==='returnHall'){
   B.foes.forEach((m,j)=>{m.trained=(n<2?.08:n<5?.18:.23);m.hp=maxhp(m)});
   B.log=keeperAdvice(n)
  }
 }
 function playbook(keys,hits){
- if(!['gym','road','warden'].includes(B.kind))return;
+ if(!['gym','road','warden','returnHall','frontier'].includes(B.kind))return;
  const planned=beatChoice(keys,hits);if(planned)return planned;
  const n=fieldId(),a=opponent(),b=ally();
  const score=k=>{
@@ -336,7 +336,7 @@ function rememberChange(i,id){
  showEvolution({id,from:id-1,origin:m.origin,nick:m.nick,replay:true,memory:evolutionLine(m)},()=>logbook(i))
 }
 function encoreChoices(){
- return '<div class="stack mt">'+btn('Four witnesses • '+taleCount()+'/4','tales()','small sea')+btn('Starline letters • '+stamps()+'/8','starMap()','small')+btn('Echo Cup • '+echoCount()+'/9','album()','small')+'</div>'
+ return '<div class="stack mt">'+surveyLink(3)+btn('Four witnesses • '+taleCount()+'/4','tales()','small sea')+btn('Starline letters • '+stamps()+'/8','starMap()','small')+btn('Echo Cup • '+echoCount()+'/9','album()','small')+'</div>'
 }
 function albumChange(past){
  const crew=S.team.slice();let same=0,grew=0;

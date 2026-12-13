@@ -1,0 +1,40 @@
+.northArt{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;min-height:clamp(134px,22vh,200px);padding:17px;overflow:hidden;border:1px solid #94fcf940;border-radius:20px;box-shadow:inset 0 1px 1px #fff2;background:linear-gradient(0deg,#06182b 0%,#06182b9c 27%,transparent 82%),var(--view) center/cover,#19314a;color:#fff}
+.northArt span{display:flex;align-items:center;gap:6px;font-size:13px;color:#a8f3ff;letter-spacing:.45px;text-shadow:0 1px 5px #07132e}
+.northArt svg,.northEntry svg{width:18px;height:18px;flex:none}
+.northArt h2{font-size:clamp(23px,5vw,30px);text-align:left;color:#fff8de;margin:4px 0 0;text-shadow:0 1px 4px #04152e;text-wrap:balance;line-height:1.06}
+.north1 span{color:#ffe4ad}.north2 span{color:#ffd699}.north3 span{color:#afffee}
+.northDial,.northKeys{display:flex;align-items:stretch;gap:6px}
+.northDial{background:#081a2e;border:1px solid #91e7ff33;padding:9px;border-radius:16px}
+.northDial span,.northKeys .btn{flex:1 1 0;min-width:0;padding:4px;text-align:center;min-height:44px;display:grid;place-items:center;font-size:14px;line-height:1.2}
+.northDial span{border-radius:11px;color:#cde4ff;background:#172f4c;box-shadow:inset 0 0 0 1px #fff1}
+.northDial span.right{color:#a7fff0;background:#16433f;box-shadow:inset 0 0 0 1px #60f8d972}
+.northEntry{padding:13px;flex:none;display:flex;align-items:center;gap:11px;width:100%;border:1px solid #9bcfff3b;border-radius:17px;background:linear-gradient(140deg,#233e60,#112749);color:white;text-align:left;min-height:66px;line-height:1.2}
+#game .northEntry small{color:#c5e5fa}
+#game .coastHud .railPass.northDeparture{top:calc(var(--top) + 54px);right:calc(var(--gap) + clamp(114px,14vw + 13px,188px));height:44px}
+@media(max-width:710px) and (min-height:491px){#game .coastHud .railPass.northDeparture{top:calc(var(--top) + 147px);right:var(--gap)}}
+@media(max-height:490px){#game .coastHud .railPass.northDeparture{right:calc(var(--gap) + 99px)}}
+@media(max-height:360px){#game .coastHud .railPass.northDeparture{right:var(--gap)}}
+.northEntry span{flex:1;display:grid;gap:4px}.northEntry svg{color:#93edeb;width:23px;height:23px}.northEntry svg:last-child{width:16px}
+.northEntry img{width:34px;height:37px;object-fit:contain}.northEntry:active{transform:scale(.98)}
+.stillPin{position:absolute;z-index:2;left:85%;top:46%;translate:-50% -50%;width:28%;height:24%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.stillPin img{border-radius:50%;height:72%;width:82%;object-fit:cover;object-position:59% center;box-shadow:0 0 16px #a4fff6,inset 0 0 6px #bfffef;border:1.5px solid #a8fff2}
+.stillPin span{color:#fff3c7;background:#102549;border:1px solid #85f6df;border-radius:20px;padding:2px 6px;font-size:clamp(11px,3.3vw,14px);margin-top:-5px;line-height:1.15}
+.northDig{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;aspect-ratio:1.38;padding:13px;border:3px double #ab7944;border-radius:20px;background:radial-gradient(ellipse,#fff0b8,#e9bf7e)}
+.northDig .btn{min-width:0;padding:4px;font-size:15px;border:1px solid #86562073;border-radius:13px;color:#542c1f;background:#e9ba723d;box-shadow:none;text-shadow:none}
+.northDig .dug{background:#392c22;color:white}
+.actor.starTide:before,.actor.starTide:after{content:"";position:absolute;inset:11%;border-radius:50%;box-shadow:0 0 18px #40e6f8aa,inset 0 0 9px #93ffe2;border:2px solid #c3fff6;transform:rotate(-28deg) scaleY(.48);pointer-events:none}
+.actor.starTide:after{inset:18%;transform:rotate(28deg) scaleY(.53);border-style:dotted}
+.actor.starTide img{filter:hue-rotate(-58deg) saturate(1.35) drop-shadow(0 0 11px #62edd6)}
+@media(max-width:370px){.northDial{gap:3px;padding:5px}.northDial span,.northKeys .btn{font-size:12px;padding:2px}.northEntry{padding:10px;gap:6px}.northEntry img{width:27px}}
+@media(max-height:450px){.northArt{min-height:103px;padding:12px}}
+@media(prefers-contrast:more){.northEntry,.northDial span{border:1px solid white}.northDial .right{text-decoration:underline}}
+@media(prefers-reduced-motion:reduce){.northEntry:active{transform:none}}
+.iceBoard{align-self:center;margin:auto;width:min(100%,30vh,310px);aspect-ratio:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:3px;border-radius:16px;overflow:hidden;background:#7499c6;padding:4px;box-shadow:0 2px 0 #243856}
+.iceBoard span{min-height:0;min-width:0;display:grid;place-items:center;background:linear-gradient(140deg,#fff,#b4e8ff 58%,#d5f7ff 62%,#94d3e4);border-radius:7px}
+.iceBoard .rock{color:#94cbf6;background:#2a466d}.iceBoard .mail{background:#ffda84;color:#7a4818}.iceBoard .sled{background:#266986}
+.iceBoard svg,.iceBoard img{width:85%;height:85%;object-fit:contain}
+.northEntry[aria-pressed=true]{background:#125550;box-shadow:inset 0 0 0 2px #50b18d}
+.northEntry:disabled{background:#eee9de;color:#3c5471;opacity:1}
+#game .northEntry:disabled small{color:#516585}
+@media(max-width:380px){.northEntry[aria-pressed]{flex-direction:column;gap:3px;text-align:center}}
+@media(max-height:490px){.iceBoard{width:172px}}

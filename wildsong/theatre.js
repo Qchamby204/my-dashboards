@@ -15,8 +15,8 @@ function keeperScore(i){
  return [a,b,a.map((n,j)=>n+(j%2?5:0)),[b[0],...b.slice(1).reverse()]]
 }
 function entranceMusic(){
- if(B.kind!=='gym')return song([294,349,440,587]);
- if(!musicOnlyOff)song(keeperParts[S.i][2].slice(0,5).map(n=>[220,247,196,175,233,208,185,262][S.i]*2**(n/12)),.036)
+ if(B.kind!=='gym'&&B.kind!=='returnHall')return song([294,349,440,587]);
+ if(!musicOnlyOff)song(keeperParts[fieldId()][2].slice(0,5).map(n=>[220,247,196,175,233,208,185,262][fieldId()]*2**(n/12)),.036)
 }
 function battleWeather(){
  if(B.shower)return 'rain';

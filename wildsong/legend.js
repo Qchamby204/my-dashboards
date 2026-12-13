@@ -30,7 +30,7 @@ const legends=[
  reveal:'The bell swings without a sound. Far above the tower, a dragon draws its wings back and the sky inhales.',
  power:'Storm aria removes your boosts. Guard even turns or be ready to switch.',after:'Mira opens the log. Under “Crew of the Lark” she writes four more names. She draws a little pair of wings beside the last.'}
 ];
-const legendById=id=>id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Songspire',beat:3,power:'Cantara calls every third beat. A perfect guard earns two notes.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to create a window for a chime.'}:legends.find(z=>z.id===id);
+const legendById=id=>id===49?{id:49,isle:7,place:'Firstsong basin',beat:3,power:'Star tide strikes every third turn. Guard to collect Harmony.'}:id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Songspire',beat:3,power:'Cantara calls every third beat. A perfect guard earns two notes.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to create a window for a chime.'}:legends.find(z=>z.id===id);
 const localLegend=i=>legends.find(z=>z.isle===i);
 const foundLair=id=>!!S.flags['lair'+id],awakened=id=>!!S.flags['awake'+id];
 const pact=id=>S.caught.includes(id);

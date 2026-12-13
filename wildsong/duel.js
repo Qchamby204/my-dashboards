@@ -9,9 +9,9 @@ function encounter(id,first=false){
  if(first&&!S.flags.taught&&S.i===0){fieldScene([[27,'There’s my little bread thief. Every morning it brings me a piece of string or a shiny nail for a loaf. Today it brought a red thread.'],[4,'That’s the same thread as the ribbon on your wrist! Try Gentle tap, then Catch. I want to see where it got it.']],()=>startBattle('wild',[10],3,'A curious Chirrup'),'Meet Chirrup',2,false);return}
  startBattle('wild',[id],lv,legend?'Ancient duet':rare?'Echo encounter':'Wild encounter',rare)
 }
-function startBattle(kind,ids,lv,title,rare=false,sight=null){
+function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
- S.battle={kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Gentle tap won’t knock out. Then use Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
+ S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Weaken to ½ HP. Guard heavy hits to gain Harmony.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'&&!S.flags.taught?(lead().skills.includes('soft')?'Gentle tap won’t knock out. Then use Catch.':'Weaken the wildling, then use Catch.'):kind==='wild'?'A wild '+names[ids[0]]+' appeared!':title+' sent out '+names[ids[0]]+'!'};
  S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
@@ -172,7 +172,7 @@ async function turn(action,value,i){
  if(action==='move'&&useLeft(ally(),value)<1)return;
  if(action==='catch'&&(!wild()||S.items[value]<1||!chance(value)))return;
  if(action==='run'&&!wild())return;
- if(action==='item'&&B.kind==='echo')return;
+ if(action==='item'&&(B.kind==='echo'||B.kind==='frontier'))return;
  if(action==='item'&&B.veteran&&B.itemsUsed>=2)return;
  if(action==='guard'&&B.turn<B.restUntil)return;
  if(!ally().hp&&action!=='swap')return;
@@ -248,7 +248,7 @@ function finish(result){
  if(w&&result==='caught'&&(B.sight==null||S.flags.firstWild))S.flags.taught=1;
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
- title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
+ title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
  story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';song([330,294,220]);
  if(kind==='choir'&&S.choir===3){
   if(!B.veteran)S.flags.miraRehearsals=Math.min(2,(Number(S.flags.miraRehearsals)||0)+1);
@@ -258,7 +258,7 @@ function finish(result){
  }else if(result==='caught'){
  if(B.cove&&m.glow)flag('gleam'+(B.dusk?1:0)+'-');
  if(legendFight()){delete m.standard;delete m.boss;delete m.veteran;delete m.ace}
- joinCrew(m,B.under?'The sunken city':B.cove?tideNames[i]:onVoltridgeRoute()?zoneName():isPassage()?trailModeName():railMode()?stops[i].name:vaultMode?ch().vault:a.n,false,S.team.concat(S.reserve).filter(u=>u.metAs===m.id).length);
+ joinCrew(m,B.under?'The sunken city':B.cove?tideNames[i]:onVoltridgeRoute()||onSounding()?zoneName():isPassage()?trailModeName():railMode()?stops[i].name:vaultMode?ch().vault:a.n,false,S.team.concat(S.reserve).filter(u=>u.metAs===m.id).length);
  let fresh=!S.caught.includes(m.id);register(m.id);rewardXP(m,true);m.used={};m.hp=maxhp(m);let room=S.team.length<6;(room?S.team:S.reserve).push(m);
  title=names[m.id]+' joined!';extra=catchCard(m,room);
  story=(fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');song([523,659,784,1047]);
@@ -275,7 +275,7 @@ function finish(result){
  }else if(result==='win'){
  S.won++;title='Victory!';reward=w?18+i*3:kind==='gym'?240+i*40:kind==='choir'?300:94+i*20;
  story='Your party earned experience and '+reward+' coins.';S.coins+=reward;
- if(!w&&!rivals.some(r=>r.kind===kind))S.flags[kind+i]=1;
+ if(!w&&!B.event&&kind!=='seedkeeper'&&!rivals.some(r=>r.kind===kind))S.flags[kind+i]=1;
  if(kind==='linn'||kind==='penn'){
   const scene=forestVictory(kind);title=scene.title;story+=' '+scene.story;button=scene.label;after=scene.after
  }
@@ -341,6 +341,15 @@ function finish(result){
   if(result==='loss'){reefState().dive.active=false;story+=' The dive club recovered your chart. All finds are safe.'}
   else if(result==='caught'&&m.id===123){title='Stars beneath the sea';story+=' The last star falls home.';button='Listen';after=starAfter}
   else if(kind!=='undertow'){button='Resume dive';after=openDive}
+ }
+ if(kind==='seedkeeper'&&result==='win'){
+  notebook().trial=true;story+=' Sable lays the last seed in your hands.';after=surveyChoice;button='Take the seed'
+ }
+ if(B.starTide&&result==='caught'){
+  notebook().pact=true;story+=' The tide parts. A younger voice is calling from the basin.';button='Listen';after=surveyChoice
+ }
+ if(B.event){
+  story+='<p>'+settleExhibition(result)+'</p>';after=pavilion;button='Back to the Pavilion'
  }
  let destination=B.resumeWalk,gained=gainBars(B.gains),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
  S.safe=4;S.battle=null;B=null;save();showMap();

@@ -3,6 +3,7 @@ let vaultMode=false,bridgeX=32,zone='',landCache='',guiding=false;
 function south(){return hubs[S.i]}
 let loadedAtlas=null;
 function generate(){
+ if(onSounding())return buildSounding();
  if(onVoltridgeRoute())return buildVoltridge();
  if(isPassage())return buildPassage();
  if(railMode())return generateStop();
@@ -171,7 +172,7 @@ function route(sx,sy,ex,ey,adj=false){
  }}
  return null
 }
-function zoneName(){if(onVoltridgeRoute())return voltridgeChoice()===1?(S.y<11?'Upper workshop':'Mountain lift station'):(S.y<11?'Buried archive':'Lantern tunnels');if(atFern()&&fernZone())return fernZone();if(cinderCoast()&&coalZone())return coalZone();if(keyCoast()&&keyZone())return keyZone();if(bellCoast()&&havenZone(S.x,S.y))return havenZone(S.x,S.y);if(onMainland()&&(S.x>=66||S.y>=53))return wardNames(S.i)[wardAt()];if(vaultMode&&(S.x>=35||S.y>=28))return S.y>27?'Lower galleries':'Inner sanctum';return isPassage()?trailModeName():railMode()?stops[S.i].name:vaultMode?ch().vault:S.y>=39?localNames[S.i]:S.y>26?locationData().route:S.y>14?trailNames[S.i]:locationData().keeper+' Heights'}
+function zoneName(){if(onSounding())return surveyPlace();if(onVoltridgeRoute())return voltridgeChoice()===1?(S.y<11?'Upper workshop':'Mountain lift station'):(S.y<11?'Buried archive':'Lantern tunnels');if(atFern()&&fernZone())return fernZone();if(cinderCoast()&&coalZone())return coalZone();if(keyCoast()&&keyZone())return keyZone();if(bellCoast()&&havenZone(S.x,S.y))return havenZone(S.x,S.y);if(onMainland()&&(S.x>=66||S.y>=53))return wardNames(S.i)[wardAt()];if(vaultMode&&(S.x>=35||S.y>=28))return S.y>27?'Lower galleries':'Inner sanctum';return isPassage()?trailModeName():railMode()?stops[S.i].name:vaultMode?ch().vault:S.y>=39?localNames[S.i]:S.y>26?locationData().route:S.y>14?trailNames[S.i]:locationData().keeper+' Heights'}
 function enterVault(){
  S.area='vault';S.x=17;S.y=23;S.safe=4;save();showMap();flash();toast(ch().vault+' • Find the named seals')
 }
@@ -185,7 +186,7 @@ function redrawCompass(){
  const x=p.x-S.x,y=p.y-S.y;
  $('compass').style.transform='rotate('+Math.atan2(y,x)+'rad)';
  const steps=bestTrail(p);
- $('range').textContent=steps?(steps.length||'Here'):'Closed';
+ $('range').textContent=steps?(steps.length||'Here'):p.special?'Ride':'Closed';
  $('zone').textContent=zoneName();if(onMainland())updateSurvey()
 }
 function pointGuide(){
@@ -229,13 +230,13 @@ function islandMap(){
  if(onMainland())return coastChart();
  if(isPassage())return passageMap();
  clearTimeout(tipTimer);$('toast').className='';
- let defs=landmarks.filter(p=>(!p.mon||onVoltridgeRoute())&&(!p.legend||foundLair(p.legend))&&active(p)).sort((a,b)=>Number(b.id===objective())-Number(a.id===objective()));
- const blocked=p=>!onVoltridgeRoute()&&!vaultMode&&!railMode()&&!bridgeOpen()&&p.y<23;
+ let defs=landmarks.filter(p=>(!p.mon||(onVoltridgeRoute()||onSounding()))&&(!p.legend||foundLair(p.legend))&&active(p)).sort((a,b)=>Number(b.id===objective())-Number(a.id===objective()));
+ const blocked=p=>!(onVoltridgeRoute()||onSounding())&&!vaultMode&&!railMode()&&!bridgeOpen()&&p.y<23;
  const locked=p=>blocked(p)?'disabled aria-label="'+(p.label||'Treasure')+' across the closed bridge"':'';
- modal(zoneName(),`<div class="stack"><div class="mapTop">${btn(ico('star')+' '+taskName(),'go(taskId())','primary small')}${vaultMode||onVoltridgeRoute()?btn('Journal','journal()','small'):railMode()?btn('Starline','starMap()','small'):btn('Sea chart','mapUI(true)','small sea')}</div>${fastPlaces()}${!vaultMode&&!railMode()?lanternLink():''}<div class="localMap" style="aspect-ratio:${W}/${H}"><canvas id="miniTerrain"></canvas>${defs.map((p,j)=>`<button aria-label="${j+1}. ${p.label||'Treasure'}${blocked(p)?', across the closed bridge':''}" ${blocked(p)?'disabled':''} title="${p.label||'Treasure'}" class="pin ${p.id===objective()?'mainpin':''}" style="left:${100*(p.x+.5)/W}%;top:${100*(p.y+.5)/H}%" onclick="inspectPin('${p.id}')">${pinImage(p,j)}</button>`).join('')}<i class="you" style="left:${100*(S.x+.5)/W}%;top:${100*(S.y+.5)/H}%"></i></div>
+ modal(zoneName(),`<div class="stack"><div class="mapTop">${btn(ico('star')+' '+taskName(),'go(taskId())','primary small')}${vaultMode||(onVoltridgeRoute()||onSounding())?btn('Journal','journal()','small'):railMode()?btn('Starline','starMap()','small'):btn('Sea chart','mapUI(true)','small sea')}</div>${fastPlaces()}${!vaultMode&&!railMode()&&!onSounding()?lanternLink():''}<div class="localMap" style="aspect-ratio:${W}/${H}"><canvas id="miniTerrain"></canvas>${defs.map((p,j)=>`<button aria-label="${j+1}. ${p.label||'Treasure'}${blocked(p)?', across the closed bridge':''}" ${blocked(p)?'disabled':''} title="${p.label||'Treasure'}" class="pin ${p.id===objective()?'mainpin':''}" style="left:${100*(p.x+.5)/W}%;top:${100*(p.y+.5)/H}%" onclick="inspectPin('${p.id}')">${pinImage(p,j)}</button>`).join('')}<i class="you" style="left:${100*(S.x+.5)/W}%;top:${100*(S.y+.5)/H}%"></i></div>
  <small>Blue marks you. Gold marks the next stop.${defs.some(blocked)?' Open the crossing to reach the north bank.':' Tap a marker to preview the walk.'}</small>
  <div class="waypoints">${defs.map((p,j)=>`<button class="${p.id===objective()?'nextPlace':''}" ${locked(p)} onclick="go('${p.id}')"><b>${pinImage(p,j)}</b> ${p.label||'Treasure'}${blocked(p)?ico('padlock'):''}</button>`).join('')}</div>
- ${vaultMode||onVoltridgeRoute()?'':railMode()?btn('Return to coast','returnCoast()','small'):btn(ico('train')+' Starline','starMap()','small')}</div>`,closeUI,true);
+ ${vaultMode||(onVoltridgeRoute()||onSounding())?'':railMode()?btn('Return to coast','returnCoast()','small'):btn(ico('train')+' Starline','starMap()','small')}</div>`,closeUI,true);
  const mini=$('miniTerrain');mini.width=W*9;mini.height=H*9;let m=mini.getContext('2d');m.fillStyle=vaultMode?vaultColours[S.i][4]:climates[S.i][4];m.fillRect(0,0,mini.width,mini.height);m.drawImage(ground,0,0,mini.width,mini.height);
  for(let p of trees){m.fillStyle=p.obj===8?'#64a850':'#336d5b';m.fillRect(p.x*9,p.y*9,8,8)}
  if(!mini.clientWidth)return;
