@@ -41,7 +41,7 @@ function homeward(){
 // Hands-on challenges at the last seal in four of the vaults.
 const mechanisms={
  1:['The salvage lift','Balance the cage. Put jars weighing exactly 9 kg on the empty hook. Tap a jar to lift it or set it down.',[0,0,0,0,0],'Leave the 6 kg and 8 kg jars on the floor. Try a pair that differ by one kilogram.','Kit ties the cage off with a scrap of blue ribbon. A tiny jar, small enough to fit a coat pocket, rolls out.'],
- 3:['A tree remembers','Touch the rings from the earliest memory to the latest. Tap a ring again to take it out of the sequence.',[],'First came the tower test. Ada turned her ship, the last boat escaped, and the festival took place twelve years later.','A fresh green ring grows around the old burn mark. In the bark someone has carved a ninth name.'],
+ 3:['A tree remembers','Tap the memories from earliest to latest. Tap again to remove a memory.',[],'Bram tested the tower. Ada turned the Lark. The last rescue boat escaped. Twelve years later, the village held a silent festival.','A fresh green ring grows around the old burn mark. In the bark someone has carved a ninth name.'],
  5:['The frozen flag','A red flag reflects in the ice. The letters below it read K R A L. Turn the four wheels to spell the ship’s name.',[1,3,0,2],'Read from right to left. Turn each wheel until you see L A R K.','The letters fall away. Beneath the inscription is a child’s drawing of two hands holding a wheel.'],
  7:['The lantern circuit','Light all nine panes. Touching a pane flips its light and the lights directly above, below, left and right.',[0,1,0,1,0,1,0,1,1],'Reset, then press the top left, middle right, bottom centre and finally the very centre.','The glass ceiling fills with stars. For a moment the tower is transparent, and Mira can see all the way to the sea.']
 };
@@ -49,27 +49,77 @@ let deviceState=null;
 function tryDevice(n){
  const i=S.i,p=mechanisms[i];
  if(!p||n!==sealOrder().at(-1)||has('device'))return false;
- deviceState={n,i,values:[...p[2]],help:false};drawDevice();return true
+ deviceState={n,i,values:[...p[2]],help:false};
+ if(i===3)openMemoryRings();else drawDevice();
+ return true
 }
 const weights=[6,2,5,8,4],memories=['The last rescue boat','Bram tests the tower','A silent festival','Ada turns the Lark'];
+const memoryOrder=[1,3,0,2];
+function openMemoryRings(){
+ const [label,prompt,,tip]=mechanisms[3],draft=chapterState().lunaPicks;
+ if(Array.isArray(draft)&&draft.length<memories.length&&new Set(draft).size===draft.length&&draft.every(j=>memoryOrder.includes(j)))deviceState.values=[...draft];
+ const rings=memories.map((name,j)=>'<button class="deviceKey" id="ring'+j+'" onclick="deviceTap('+j+')"><span id="rank'+j+'" aria-hidden="true"></span>'+name+'</button>').join('');
+ modal(label,'<div class="stack center memoryPuzzle"><p>'+prompt+'</p>'+
+  '<div class="machine"><div id="ringStatus" role="status" aria-atomic="true"></div><div class="deviceGrid d3">'+rings+'</div></div>'+
+  '<div class="grid"><button class="btn" id="ringUndo" onclick="editRings(false)">Undo</button><button class="btn" id="ringReset" onclick="editRings(true)">Reset</button>'+
+  '<button class="btn" id="ringHint" aria-controls="ringClue" aria-expanded="false" onclick="toggleRingHint()">Hint</button></div><p id="ringClue" hidden>'+tip+'</p></div>',
+  ()=>{deviceState=null;closeUI()});
+ showRings()
+}
+function toggleRingHint(){
+ const clue=$('ringClue');clue.hidden=!clue.hidden;
+ $('ringHint').setAttribute('aria-expanded',String(!clue.hidden));
+ $('ringHint').textContent=clue.hidden?'Hint':'Hide hint';
+ if(!clue.hidden)clue.scrollIntoView?.({block:'nearest'})
+}
+// Keep the controls mounted so a tap never resets scrolling or keyboard focus.
+function showRings(retry=false){
+ const v=deviceState.values;
+ memories.forEach((name,j)=>{
+  const b=$('ring'+j),rank=v.indexOf(j)+1;
+  b.classList.toggle('lit',!!rank);
+  b.setAttribute('aria-pressed',String(!!rank));
+  b.setAttribute('aria-label',rank?name+', memory '+rank:name);
+  $('rank'+j).textContent=rank?String(rank):''
+ });
+ $('ringUndo').disabled=$('ringReset').disabled=!v.length;
+ $('ringStatus').textContent=retry?'Out of order. Retry memory '+(v.length+1)+'.':'Pick memory '+(v.length+1)+' of '+memories.length
+}
+function editRings(reset){
+ const v=deviceState.values;
+ if(reset)v.length=0;else v.pop();
+ keepRings()
+}
+function keepRings(retry=false){
+ const v=deviceState.values;
+ if(v.length)chapterState().lunaPicks=[...v];else delete chapterState().lunaPicks;
+ showRings(retry);save()
+}
 function boxLoad(){return deviceState.values.reduce((a,v,j)=>a+weights[j]*v,0)}
 function drawDevice(){
  const {n,i,values:v,help}=deviceState,[label,prompt,orig,tip]=mechanisms[i];
- let items=i===3?memories:v,progress=i===1?boxLoad()+' / 9 kg':i===3?v.length+' / 4 memories':i===5?v.map(a=>'LARK'[a]).join('   '):v.filter(Boolean).length+' / 9 lit';
- let grid=items.map((u,j)=>{
- let t=i===1?weights[j]+' kg':i===3?(v.includes(j)?(v.indexOf(j)+1)+'. ':'')+u:i===5?'LARK'[u]:u?ico('sun'):ico('moon');
- return '<button aria-label="'+(i===7?'Pane '+(j+1)+(u?' lit':' dark'):t)+'" class="deviceKey '+((i===3?v.includes(j):u&&i!==5)?'lit':'')+'" onclick="deviceTap('+j+')">'+t+'</button>'
+ let progress=i===1?boxLoad()+' / 9 kg':i===5?v.map(a=>'LARK'[a]).join('   '):v.filter(Boolean).length+' / 9 lit';
+ let grid=v.map((u,j)=>{
+ let t=i===1?weights[j]+' kg':i===5?'LARK'[u]:u?ico('sun'):ico('moon');
+ return '<button aria-label="'+(i===7?'Pane '+(j+1)+(u?' lit':' dark'):t)+'" class="deviceKey '+(u&&i!==5?'lit':'')+'" onclick="deviceTap('+j+')">'+t+'</button>'
  }).join('');
  modal(label,'<div class="stack center"><p>'+prompt+'</p><div class="machine"><div class="tiny gold">'+progress+'</div><div class="deviceGrid d'+i+'">'+grid+'</div></div><div class="grid">'+btn('Reset','tryDevice('+n+')','small')+btn('Hint','deviceState.help=true;drawDevice()','small')+'</div>'+(help?'<p>'+tip+'</p>':'')+'</div>')
 }
 function deviceTap(j){
+ if(!deviceState)return;
  const {n,i,values:v}=deviceState;let solved=false;
  tone(notes[j%4],.24);
  if(i===1){v[j]^=1;solved=boxLoad()===9}
- if(i===3){if(v.includes(j))v.splice(v.indexOf(j),1);else v.push(j);solved=v.join('')==='1302';if(!solved&&v.length===4)toast('One of the rings is out of place.')}
+ if(i===3){
+  if(v.includes(j))v.splice(v.indexOf(j),1);else v.push(j);
+  if(v.length<memories.length)return keepRings();
+  const wrong=v.findIndex((pick,k)=>pick!==memoryOrder[k]);
+  if(wrong!==-1){v.length=wrong;return keepRings(true)}
+  delete chapterState().lunaPicks;solved=true
+ }
  if(i===5){v[j]=(v[j]+1)%4;solved=v.join('')==='0123'}
  if(i===7){for(let k=0;k<9;k++)if(Math.abs(k%3-j%3)+Math.abs(Math.floor(k/3)-Math.floor(j/3))<=1)v[k]^=1;solved=v.every(Boolean)}
  if(!solved){drawDevice();return}
- flag('device');song([392,523,659,784]);closeUI();touchSeal(n)
+ deviceState=null;flag('device');song([392,523,659,784]);closeUI();touchSeal(n)
 }
 

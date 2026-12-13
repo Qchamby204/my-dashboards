@@ -37,3 +37,47 @@ for(const powered of [0,1]){
  assert.equal(JSON.parse(before).area,'voltridge');
 }
 console.log('64 conflicting Cinder Cay states, route recovery, automatic checkpoint restore, Voltridge route maps and save reloads passed.');
+
+// Resume beside Luna. Exercise the actual route and seal, including every wrong order.
+S.crests=3;travel(3);S.flags={meet3:1,trace3:1,guard3:1,span3:1,rescue3:1};
+enterVault();interact('seal2');closeUI();interact('seal1');closeUI();
+S.x=31;S.y=39;quitGame();playSlot(0);
+assert.equal(zoneName(),'Lower galleries');assert.equal(taskName(),'Wake Luna');
+assert.equal(objective(),'seal3');go('seal3');
+assert.match(over.innerHTML,/A tree remembers/);
+assert.deepEqual(Array.from(over.innerHTML.matchAll(/onclick="deviceTap\((\d)\)"/g),m=>Number(m[1])),[0,1,2,3]);
+const nectar=S.items.brew,originalModal=modal;
+modal=()=>assert.fail('A ring tap replaced the dialog and lost its scroll position');
+deviceTap(1);deviceTap(0);deviceTap(3);deviceTap(0);
+assert.deepEqual(deviceState.values,[1,3]);assert.equal($('rank3').textContent,'2');
+assert.equal($('rank0').textContent,'');
+editRings(false);assert.deepEqual(deviceState.values,[1]);
+toggleRingHint();assert.deepEqual(deviceState.values,[1]);
+modal=originalModal;
+back();quitGame();playSlot(0);go('seal3');
+assert.deepEqual(deviceState.values,[1]);assert.equal($('rank1').textContent,'1');
+editRings(true);assert.deepEqual(deviceState.values,[]);
+assert.ok($('ringUndo').disabled);assert.equal(chapterState().lunaPicks,undefined);
+function orders(ids){
+ return ids.length?ids.flatMap(j=>orders(ids.filter(k=>k!==j)).map(tail=>[j,...tail])):[[]]
+}
+const solution=[1,3,0,2],attempts=orders([0,1,2,3]);
+assert.equal(attempts.length,24);
+for(const picks of attempts){
+ const wrong=picks.findIndex((v,j)=>solution[j]!==v);
+ if(wrong===-1)continue;
+ picks.forEach(deviceTap);
+ assert.match($('ringStatus').textContent,/Out of order/);
+ assert.deepEqual(deviceState.values,solution.slice(0,wrong));
+ assert.equal(objective(),'seal3');assert.ok(!has('device'));assert.equal(S.items.brew,nectar);
+ editRings(true)
+}
+[1,3,2,0].forEach(deviceTap);
+assert.deepEqual(deviceState.values,[1,3]);
+[0,2].forEach(deviceTap);
+assert.match(over.innerHTML,/All seals awake/);assert.equal(S.items.brew,nectar+1);
+assert.equal(chapterState().lunaPicks,undefined);assert.ok(has('device')&&has('seal3-'));
+nextScene();quitGame();playSlot(0);
+assert.equal(taskName(),'Face Yara');assert.equal(objective(),'warden');assert.ok(bestTrail(thingsMap.get('warden')));
+touchSeal(3);assert.equal(S.items.brew,nectar+1);
+console.log('Wake Luna passed all 24 orders, correction, undo, reset, reload, single reward and onward route to Yara.');
