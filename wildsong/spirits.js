@@ -99,17 +99,12 @@ function storyPortrait(face,line,opts,bg){
 function stageFaces(face,opts,bg,line,r){
  const frame=$('castFrame'),marker=storyPortrait(face,line,opts,bg),animal=opts.partner;
  const key=marker+' '+animal;
- if(r.face!==key){
+ if(!placeCast(frame,face,opts,bg,line,r)&&r.face!==key){
   frame.className=marker.startsWith('faces/')?'closeup':'';
   frame.innerHTML=(marker?'<img class="speaking" src="'+marker+'" alt="">':'')+(animal?img(animal,'scenePet'):'');
   r.face=key
  }
- if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{
-  if(r!==reel)return;
-  const h=$('speech').getBoundingClientRect().top;
-  frame.style.bottom=Math.max(0,innerHeight-h-38)+'px';
-  frame.style.maxHeight=Math.max(95,h-55)+'px'
- })
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>positionCast(r))
 }
 function keeperAdvice(i){
  return [

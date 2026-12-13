@@ -69,13 +69,13 @@ function viewCrest(i,sfx=true){
  if(sfx){if(earned)song(sealSong[i],.034);else tone(220,.18,.03)}
  const list=[['Lost verse',has('verse',i)],['Camp',has('fire',i)],['Letter',has('posted',i)],['Local favour',has('villager',i)],['Field study',has('home',i)],['Trail duel',has('trial',i)],['Lantern Run',has('lantern',i)]];
  $('awardDetails').innerHTML=`<div class="awardHeader"><img alt="" src="${portrait(i+8)}"><div><h3>${a.keeper} • ${a.n}</h3><p>${earned?'“'+crestLines[i]+'”':i===S.crests?'Bring the memory from '+books[i].vault+' to the hall.':'Win the '+areas[i-1].crest+' Crest to open the ferry.'}</p></div></div>
- <div class="awardChecks">${list.map(([label,yes])=>'<span class="'+(yes?'yes':'')+'">'+ico(yes?'check':'star')+label+'</span>').join('')}</div>`
+ <div class="awardChecks">${list.map(([label,yes])=>'<span class="'+(yes?'yes':'')+'">'+ico(yes?'check':'star')+label+'</span>').join('')}</div>${reflectionLink(i)}`
 }
 function linkCrests(){return '<button class="keycase" onclick="passport()"><span>'+ico('crest')+' Crest case</span><div>'+areas.map((a,j)=>'<img class="'+(j<S.crests?'':'unwon')+'" src="'+crestArt(j)+'" alt="">').join('')+'</div></button>'}
 function fastPlaces(){
  if(onSounding())return '';
- const keys=onVoltridgeRoute()?[voltridgeChoice()===1&&S.y<11?'voltUpperLift':'voltExit']:isPassage()?['heal','shop']:(vaultMode?['spring','exit']:railMode()?['heal','shop']:['heal','shop',...(bridgeOpen()?['camp']:[])]);
- return '<div class="fastPlaces">'+keys.map(key=>'<button onclick="go(\''+key+'\')">'+ico(({voltExit:'run',voltUpperLift:'run',heal:'heart',spring:'heart',shop:'bag',station:'train',exit:'run',camp:'moon'})[key])+' '+thingsMap.get(key)?.label+'</button>').join('')+'</div>'
+ const keys=onVoltridgeRoute()?[voltridgeChoice()===1&&S.y<11?'voltUpperLift':'voltExit']:isPassage()?['heal','shop']:(vaultMode?['spring','exit']:railMode()?['heal','shop']:['heal','shop',...(cinderCoast()?[S.x>=68?'copperLift':'dockLift']:[]),...(bridgeOpen()?['camp']:[])]);
+ return '<div class="fastPlaces">'+keys.map(key=>'<button onclick="go(\''+key+'\')">'+ico(({dockLift:'train',copperLift:'train',voltExit:'run',voltUpperLift:'run',heal:'heart',spring:'heart',shop:'bag',station:'train',exit:'run',camp:'moon'})[key])+' '+thingsMap.get(key)?.label+'</button>').join('')+'</div>'
 }
 function recents(){
  const d=S,now=Date.now();

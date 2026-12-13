@@ -253,6 +253,7 @@ function expandWorld(){
  }
  if(!v)placeChorus(add,[[south(),42],[vx,vy],[wx,wy],[ex,ey],[vx-7,vy]]);
  if(!v&&!i)placeSightings(add);
+ if(!v)buildHarbour(add,pave);
  if(!v)flyOver=new Set(trees.filter(p=>terrain(p.x,p.y)==='X'&&!placed.has(posKey(p.x,p.y))).map(p=>p.y*W+p.x));
 }
 

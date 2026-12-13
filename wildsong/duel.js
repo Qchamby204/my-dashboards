@@ -320,7 +320,7 @@ function finish(result){
  if(kind==='gym'&&S.crests>i&&!S.fleet?.[i]?.length){rememberTeam(i);story+=' New portrait saved in your victory album.'}
  if(kind==='gym'&&S.crests===i){
  rememberTeam(i);S.crests++;title=a.crest+' Crest';extra=crestMoment(i);
- story='You earned the '+a.crest+' Crest from '+a.keeper+'.';S.items.seed+=2;S.items.prism+=2;story+='<br><small>+'+reward+' coins • 2 wake seeds • 2 prism chimes</small>';button='Hear the keeper';
+ story='You earned the '+a.crest+' Crest from '+a.keeper+'.'+(calledBack(i)?'<br><small>New scene in your crest case · '+reflections[i][0]+'</small>':'');S.items.seed+=2;S.items.prism+=2;story+='<br><small>+'+reward+' coins • 2 wake seeds • 2 prism chimes</small>';button='Hear the keeper';
  after=()=>afterCrest(i)
  }
  if(kind==='choir'){

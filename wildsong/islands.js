@@ -11,7 +11,7 @@ function deferArt(list,index,url){
  Object.defineProperty(list,index,{get(){return cached??=artLoad(url)}})
 }
 function initWorld(){
- loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();prepareCoastArt();prepareWalk();loadRides();
+ loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();prepareCoastArt();loadHarbourArt();prepareWalk();loadRides();
  const objects=['rest','shop','hall','lodge','tree','pine','bloom','palm','meadow','flowers',null,'chest','ship',null,'lamp','beacon'];
  for(let i=0;i<16;i++){
   objs[i]=townArt[objects[i]]||artLoad('obj/'+i+'.webp');
@@ -20,7 +20,7 @@ function initWorld(){
   deferArt(objs,i+32,'rail/'+(i+1)+'.webp');deferArt(folk,i+32,'people/'+(i+1)+'.webp')
  }
  for(let i=1;i<=speciesTotal;i++)deferArt(wildArt,i,wildlingSrc(i))
- window.addEventListener('resize',sizeMap);bindStick();
+ window.addEventListener('resize',()=>{sizeMap();if(reel)positionCast(reel)});bindStick();
  document.addEventListener('keydown',onKey);document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{keys.clear();if(document.hidden&&!busy&&(mode==='map'||mode==='battle'))save()});
  requestAnimationFrame(draw)
@@ -201,6 +201,7 @@ function renderMap(t){
  if(!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
  if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));c.restore();
+ if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.buddy)trailTell(x,y-h,u);
  if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
  if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
@@ -240,6 +241,7 @@ function interact(id){
  if(railMode())return railAction(id);
  if(bellCoast()&&havenAction(id))return;
  if(keyCoast()&&keyAction(id))return;
+ if(cinderCoast()&&thingsMap.get(id)?.kilnLift)return openHoist(id);
  if(cinderCoast()&&coalAction(id))return;
  if(atFern()&&fernAction(id))return;
  if(frontierAction(id))return;

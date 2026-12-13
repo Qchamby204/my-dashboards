@@ -54,7 +54,7 @@ function journal(){
  <p><b>Lost verses • ${lost}/8</b><br>${has('verse')?verses[i]:'Look for a glass bottle inside '+b.vault+'.'} ${has('bonus',0)?'You sang with Orlo and Mira at Bellhaven.':lost===8?'All eight voices recovered. Visit Captain Orlo at Bellhaven’s beacon.':''}</p>
  </div></details><details class="posted"><summary>Story so far</summary><div class="stack"><p>After twelve years of silence, Mira heard her mother’s whistle. The wildlings went quiet the instant the festival bell swung.</p>
  ${letters.slice(0,S.crests).map((l,j)=>'<div><b>'+areas[j].n+'</b><p>'+l+'</p></div>').join('')}
- ${btn('Replay opening','opening(true)','small')}</div></details>${btn('Close','closeUI()','small')}</div>`,closeUI,true)
+ ${areas.map((_,j)=>reflectionLink(j,true)).join('')}${btn('Replay opening','opening(true)','small')}</div></details>${btn('Close','closeUI()','small')}</div>`,closeUI,true)
 }
 function thingsJob(){return ['Kip','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][S.i]}
 function sealsUI(){
@@ -119,13 +119,13 @@ function storyAction(id){
  case 'friend':
  if(has('meet')||done){
  fieldScene([[b.friend,done?['The bells are back in tune. The little one still rings late, like you.','A child fetched a whole laugh out of the surf this morning.','Dad remembered the last verse. I let him sing it wrong.','The old stump put out a new branch.','The goats have eaten the copper tape. I have questions.','I think I’ll speak forwards for a while.','I’m learning the second part of the duet.','When we get home I’m going to make glasses. I’ve had enough of uniforms.'][i]:has('trace')?b.answer[c.choice===1?1:0]:b.first[1]],[b.friend,()=>S.caught.includes(50)?'I heard it, '+player()+'. Both of them. For once, nobody in town had anything to say.':clue()]],closeUI,'See you');break}
- fieldScene([[b.friend,b.first[0]],[b.friend,b.first[1]],...(voltAftermath()?[[b.friend,voltAftermath()]]:[])],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
+ fieldScene([[b.friend,b.first[0],{pair:[b.friend,0]}],[b.friend,b.first[1],{pair:[b.friend,0]}],...(voltAftermath()?[[b.friend,voltAftermath()]]:[])],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
  case 'site':
  if(!i&&has('meet')&&!S.flags.firstWild&&!S.flags.taught){S.flags.firstWild=true;save();encounter(null,true);return true}
  if(!pred('meet')){hint(b.friend,'Someone in town knows what this is. Find '+castNames[b.friend]+' first.');break}
  if(has('trace')){fieldScene([[b.site,b.trace[0]],[4,b.answer[c.choice===1?1:0]]],closeUI,'Back');break}
  let pickChoice=0;
- fieldScene([[b.site,b.trace[0]],[[4,18,4,18,16,4,4,4][i],b.trace[1],{choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small>']],
+ fieldScene([[b.site,b.trace[0],{focus:['landmark/'+i+'.webp']}],[witnesses[i],b.trace[1],{pair:[witnesses[i],0],choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small>',{notes:sealSong[i].slice(0,3)}]],
  ()=>{c.choice=pickChoice;if(pickChoice===0)S.items.prism++;else S.items.brew++;refreshQuest('trace')},'Keep the evidence',i===0?2:bgLocal());break;
  case 'guard':
  if(!pred('trace')&&!has('guard'))hint(4,'Let’s see what we can learn at '+b.site+' before we battle.');
@@ -147,7 +147,7 @@ function storyAction(id){
  case 'heart':
  if(has('deep')){msg('The memory',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['A lost memory',b.discovery[0]],[b.warden,b.discovery[1]],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.']],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
+ fieldScene([['A lost memory',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{focus:[wildlingSrc(b.boss)]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
  case 'camp':campRest();break;
  case 'spring':
  healAll();song([440,659,880]);msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
@@ -213,20 +213,20 @@ function afterCrest(i){
 function finale(){
  let voice=0;
  reelStart('The last verse',8,[
- [15,'I kept one thing when I emptied the boat. A whistle with a crooked last note. I think it belongs to you, Mira.'],
- [4,()=>player()+', I’ve been so busy trying to hear her again, I never thought about what I’d say back. Will you start?',{choices:[['Give Mira the first note',()=>{voice=1}],['Sing the low part',()=>{voice=0}]]}],
+ [15,'I kept one thing when I emptied the boat. A whistle with a crooked last note. I think it belongs to you, Mira.',{pair:[4,15],reaction:1,mood:1}],
+ [4,()=>player()+', I’ve been so busy trying to hear her again, I never thought about what I’d say back. Will you start?',{pair:[4,15],reaction:1,mood:2,choices:[['Give Mira the first note',()=>{voice=1}],['Sing the low part',()=>{voice=0}]]}],
  ...finalCall(),
  [0,()=>{whistle();return 'You whistle a call that only your first partner knows. '+firstMate()+'’s little answer comes back from the glass. Every chime on your belt is ringing.'},{partner:originalMate()}],
- ['Two voices',()=>voice?'Mira whistles into the open lantern. Far below, Umbrelune answers. Orison pours gold into the gap between them.':'You hum until the floor shakes. Orison finds your note. Mira takes the high part and Umbrelune joins her from the sea.',{notes:[220,330,440,494,659,784,988]}],
+ ['Two voices',()=>voice?'Mira whistles into the open lantern. Far below, Umbrelune answers. Orison pours gold into the gap between them.':'You hum until the floor shakes. Orison finds your note. Mira takes the high part and Umbrelune joins her from the sea.',{focus:[wildlingSrc(49),wildlingSrc(50)],wideShot:true,notes:[220,330,440,494,659,784,988]}],
  ['The Singing Sea','The glass comes apart like a dandelion. Across eight islands, voices fall like seeds. In Bellhaven a baker hears his daughter laugh for the first time in three mornings.',{bg:2}],
- [5,'I wrote “all safe” while your mother was still out there. I took her call out of the log because I’d told the fleet to turn back.',{bg:2}],
- [4,'Then write it again. Properly, this time. Leave a page at the back for the names we don’t have yet.',{bg:2,mood:3}],
+ [5,'I wrote “all safe” while your mother was still out there. I took her call out of the log because I’d told the fleet to turn back.',{bg:2,pair:[4,5],reaction:2,mood:1}],
+ [4,'Then write it again. Properly, this time. Leave a page at the back for the names we don’t have yet.',{bg:2,pair:[4,5],reaction:1,mood:3}],
  [4,()=>S.chapter[0]?.choice===0?'Look. That rubbing you gave me fits the nameplate exactly. I think I know what to call our boat.':'Nell recast the old bell. She left the scratch marks in. Mum always said good things ought to show where they’d been.',{bg:2}],
  ...(S.flags.harbourSafe?[[4,'Seven boats at the pier. Every one of them flying a scrap of our ribbon. Nell has hung a spoon from her mast.',{bg:2,partner:roofFamily()?.id||10}]]:[]),
  ...homeward(),...valeAfter(),...watchCoda(),
  ...(S.flags.flotilla?[[4,'We put the little boats out again last night. Eight lights, all the way home. I left one place at the front for yours.',{bg:2}]]:[]),
  ...(S.flags.lastRun?[[38,'We’ll get the families to the launch. Dad’s driving. He insists on slowing down for custard, even on the express.',{bg:stopArt(0)}]]:stamps()>=1?[[32,'I saved you the ninth envelope. When you get back, let’s finish the run together.',{bg:stopArt(0)}]]:[]),
- ['One year later',()=>player()+' and Mira set sail aboard the Lark. Behind them the town rings eight bells. The ninth comes from below the waves.',{bg:2}]
+ ['One year later',()=>player()+' and Mira set sail aboard the Lark. Behind them the town rings eight bells. The ninth comes from below the waves.',{bg:2,focus:['dawn/ship.webp'],notes:motif().map(n=>pipes[n])}]
  ],()=>{S.flags.coda=1;travel(0);clearToast();save();msg('High Choir Champion','<h3>'+player()+'</h3><p class="mt">Eight crests • '+S.caught.length+' wildlings • '+S.won+' victories</p><p>The festival is yours. Who will you visit first?</p>'+encoreChoices(),closeUI,'Keep exploring')},{ok:'Set sail'})
 }
 

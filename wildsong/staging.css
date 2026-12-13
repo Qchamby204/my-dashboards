@@ -1,0 +1,59 @@
+.liftShop,#weigh{display:grid;gap:13px;text-align:center}
+.kilnWindow,.liftTransit{position:relative;overflow:hidden;background:linear-gradient(#2c193742,#35163270),url(cinder/pass.webp) center/cover}
+.kilnWindow{height:clamp(100px,22vh,194px);border-radius:16px;border:2px solid #c48d45}
+.kilnBeam{position:absolute;top:22%;left:18%;width:64%;height:9px;border:2px solid #492638;background:linear-gradient(#fff1a6,#ac5d23);transform:rotate(var(--tilt));transition:transform .32s cubic-bezier(.33,1.75,.57,.93)}
+.kilnBeam:after{content:'';position:absolute;background:#f4c87d;width:16px;height:16px;left:calc(50% - 8px);top:-7px;border:3px solid #462631;border-radius:100%}
+.coalTray,.ironTray{position:absolute;top:5px;width:40%;height:clamp(40px,9vh,75px);border-bottom:9px ridge #fcaf61;transform-origin:50% 0;transform:rotate(calc(-1 * var(--tilt)));transition:transform .32s cubic-bezier(.33,1.75,.57,.93)}
+.coalTray{left:-15%}.ironTray{right:-15%}
+.coalTray:before,.ironTray:before{content:'';position:absolute;inset:0;background:#ffda93;clip-path:polygon(48% 0,52% 0,100% 100%,96% 100%,50% 6%,4% 100%,0 100%)}
+.coalTray img{position:relative;height:100%}.ironTray i{position:absolute;bottom:2%;left:25%;width:50%;height:51%;border-radius:6px;background:repeating-linear-gradient(#ffdc81,#a3491e 22%,#47262f 25%)}
+.ingots{display:flex;gap:10px}.ingots button{flex:1;min-height:60px;background:#ffedbd;color:#59302d;border:2px solid #b47446;border-radius:12px;font:700 21px var(--face)}.ingots small{display:block;font:700 13px Nunito;color:inherit}
+.ingots button[aria-pressed=true]{background:#17384b;color:#fff1ac;border-color:#489ea6}
+.liftTransit{position:absolute;inset:0;z-index:12;pointer-events:none;animation:liftFade 1.4s ease both}
+.liftTransit:before{content:'';position:absolute;top:32%;width:100%;height:5px;background:#472c32;border-top:2px solid #faf1b2;transform:skewY(-12deg)}
+.liftTransit>div{position:absolute;top:32%;left:50%;width:min(25vw,23vh);aspect-ratio:1;animation:upLift 1.4s ease-in-out both}
+.liftTransit.reverse>div{animation-direction:reverse}
+.liftTransit img{width:90%;height:82%;position:absolute;bottom:8%;left:5%;filter:drop-shadow(0 0 6px #fff3ae)}
+.liftTransit i{position:absolute;inset:70% 0 0;background:repeating-linear-gradient(90deg,#a04d24,#eea542 17%,#753821 20%);border:5px ridge #ffdb80;border-radius:0 0 20px 20px}
+.liftTransit>div:before{content:'';position:absolute;inset:0 0 30%;background:#3c2233;clip-path:polygon(48% 0,52% 0,100% 100%,96% 100%,50% 7%,4% 100%,0 100%)}
+@keyframes upLift{from{transform:translate(calc(-50% - 68vw),14.45vw) rotate(6deg)}50%{transform:translate(-50%,0) rotate(-6deg)}to{transform:translate(calc(-50% + 68vw),-14.45vw) rotate(4deg)}}
+@keyframes liftFade{0%,100%{opacity:0}18%,72%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.kilnBeam,.coalTray,.ironTray{transition:none}.liftTransit{display:none}}
+#game .entryScene .demoStride{position:absolute;bottom:9px;right:10px;display:flex;gap:6px;align-items:center;min-height:41px;border-radius:24px;padding:6px 13px;background:#102745ee;color:#ffefb6;font:700 14px Nunito;z-index:2}
+.demoStride svg{width:18px;height:18px}
+#game .entryScene .changePose,#game .entryScene button.voice{z-index:2}
+#game .entryScene .resting,#game .entryScene .displayPose{transform-origin:50% 94%}
+@media(prefers-reduced-motion:reduce){#game .entryScene .demoStride{display:none}}
+#game .cinema :is(#castFrame.castPair,#castFrame.propShot){width:min(100vw,980px);left:50%;transform:translateX(-50%);height:min(58vh,71vw,555px);pointer-events:none}
+#game .cinema #castFrame.castPair>div{position:absolute;bottom:0;width:57%;height:100%;transform-origin:center bottom;transition:transform .36s cubic-bezier(.18,.8,.25,1.1),filter .38s;filter:drop-shadow(0 8px 8px #06223a85)}
+.castPair .sceneLeft{left:-3%}.castPair .sceneRight{right:-3%}
+#game .castPair img{display:block;object-fit:contain;object-position:center bottom;height:100%;width:100%;animation:enterCast .35s ease-out both}
+#game .castPair .sceneRight img{scale:-1 1}
+#game .cinema #castFrame.castPair [data-speaking=false]{transform:translateY(3%) scale(.87);filter:brightness(.72) saturate(.73) drop-shadow(0 7px 8px #071b3a80)}
+#game .cinema #castFrame.castPair [data-speaking=true]{z-index:2}
+#game .cinema #panorama[data-shot=conversation]{filter:saturate(.87) brightness(.91)}
+#game .cinema #panorama[data-shot=detail]{filter:saturate(.92) brightness(.72)}
+#game .cinema #panorama{transition:filter .45s}
+#game .cinema #castFrame.propShot{display:flex;align-items:center;justify-content:center;mask-image:none;isolation:isolate}
+.propShot img{height:74%;width:min(68%,430px);object-fit:contain;filter:drop-shadow(0 9px 12px #0818368c) drop-shadow(0 0 12px #ffdc864d);animation:revealProp .64s cubic-bezier(.2,.85,.32,1.08) both}
+.propShot img:not(:only-of-type){width:40%;margin:0 -1%}
+.propShot img:first-of-type:not(:only-of-type){scale:-1 1}
+.propShot img:nth-of-type(2){animation-delay:.1s}
+.propShot .revealDisc,.propArc{position:absolute;aspect-ratio:1;max-width:95%;height:94%;pointer-events:none}
+.propShot .revealDisc{background:radial-gradient(closest-side,#fffed9bc,#ffdc777a 55%,transparent)}
+.propArc{height:80%;max-width:80%;border:1px solid #ffea98be;border-radius:50%;mask-image:linear-gradient(transparent,#fff 45%,#fff 70%,transparent);outline:3px dotted #fff3c8;outline-offset:6px}
+.horizonShot .propArc{display:none}
+.horizonShot img:first-of-type{translate:0 10%}.horizonShot img:last-of-type{translate:0 -10%}
+@keyframes revealProp{from{opacity:0;transform:translateY(8%) scale(.84)}to{opacity:1;transform:none}}
+@keyframes enterCast{from{opacity:.35;translate:0 4%}to{opacity:1;translate:0 0}}
+@media(max-height:530px) and (orientation:landscape){
+ #game .cinema #castFrame.castPair,#game .cinema #castFrame.propShot{width:min(84vw,112vh);height:57vh}
+}
+@media(prefers-reduced-motion:reduce){
+ #game .cinema *,#game .cinema #panorama,#game .cinema #castFrame.castPair>div,#game .cinema #castFrame.castPair img{animation:none!important;transition:none!important}
+}
+.ironTray i{transform:scaleY(var(--load));transform-origin:bottom center;transition:transform .24s}
+.ingots button[aria-pressed=true] small:before{content:'✓ '}
+#game .modal .fastPlaces{flex-wrap:wrap}
+#game .modal .fastPlaces button{flex:1 1 69px}
+@media(prefers-reduced-motion:reduce){.ironTray i{transition:none}}

@@ -29,7 +29,7 @@ function renderLine(){
  let r=reel,[who,sentence,opts={}]=r.rows[r.n];
  let bg=opts.bg||r.bg;
  const art=paintedTitle(r,bg),speech=$('speech');
- if(r.art!==art){r.art=art;$('panorama').style.backgroundImage='url('+art+')';$('panorama').className='fill '+(bg===1?'storm':'');$('panorama').animate([{opacity:.4},{opacity:1}],{duration:410})}
+ if(r.art!==art){r.art=art;$('panorama').style.backgroundImage='url('+art+')';$('panorama').className='fill '+(bg===1?'storm':'');if(!motionLow)$('panorama').animate([{opacity:.4},{opacity:1}],{duration:410})}
  skyWeather(r,bg);
  if(opts.chapter)r.title=opts.chapter;
  $('chapter').innerHTML=r.title;
@@ -62,14 +62,14 @@ function opening(replay=false){
  [5,'Ada! Cut the line! If you keep towing us, you’ll go under too!'],
  ['A voice through the rain','Orlo, when you see my little girl, tell her I heard her whistle. Tell her I whistled back.',{shake:true,notes:[784,659,440]}],
  ['The last entry','They found a red pennant wrapped around the lighthouse rail. In the logbook, someone crossed out the boat’s name.'],
- [4,'There you are! I saved you the end of the bell rope. You promised we’d ring it together this year.',{bg:2,chapter:'Bellhaven   /   Festival morning',mood:0}],
- [16,'Hold still, both of you. The festival ribbons need a name on each. Mira, I know yours. What goes on the other one?',{bg:2,...(replay?{}:{input:true})}],
+ [4,'There you are! I saved you the end of the bell rope. You promised we’d ring it together this year.',{bg:2,chapter:'Bellhaven   /   Festival morning',mood:0,pair:[4,0]}],
+ [16,'Hold still, both of you. The festival ribbons need a name on each. Mira, I know yours. What goes on the other one?',{bg:2,pair:[4,16],...(replay?{}:{input:true})}],
  [4,()=>safeText(heroName)+', on three. One. Two. Three!',{bg:2,ok:'Pull the rope',pull:true}],
  ['The square','The bronze lip swings against the clapper. Nothing. Every bird in the rafters opens its beak at once. You can hear the wind moving through their feathers.',{bg:2,shake:true,hush:true}],
  [4,'That whistle from the harbour… My mum taught me that tune.'+(replay?'':' Tap any three notes to answer.'),{bg:2,playCall:!replay,choices:[['Whistle back',replyAtBell],['Listen at the bell',()=>{openingChoice=1;tone(165,.8)}]]}],
- [5,()=>openingChoice?'An echo in the bronze? Good ear. There’s another one inside my compass. Come see.':'Three notes. Just like Ada. Come into the workshop before the Collectors hear you.',{bg:3,chapter:'Captain Orlo’s workshop'}],
- [5,'Every wildling in town fell quiet when the tower lit up. Except these three. They’ve been trying to sing over each other since breakfast.',{bg:3}],
- [4,'Pick the one you can hear most clearly. I’ll take another. Whoever gets to the wreck first gets to ask Orlo why he hid that logbook.',{bg:3}]
+ [5,()=>openingChoice?'An echo in the bronze? Good ear. There’s another one inside my compass. Come see.':'Three notes. Just like Ada. Come into the workshop before the Collectors hear you.',{bg:3,chapter:'Captain Orlo’s workshop',pair:[4,5],reaction:1}],
+ [5,'Every wildling in town fell quiet when the tower lit up. Except these three. They’ve been trying to sing over each other since breakfast.',{bg:3,pair:[4,5]}],
+ [4,'Pick the one you can hear most clearly. I’ll take another. Whoever gets to the wreck first gets to ask Orlo why he hid that logbook.',{bg:3,pair:[4,5],reaction:1,mood:3}]
  ],end,{opening:true,skip:end,ok:replay?'Return':'Meet the three'})
 }
 function newSaveExtras(){

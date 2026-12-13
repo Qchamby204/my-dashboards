@@ -46,6 +46,7 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  surface.className='castEffect';surface.width=w*res;surface.height=h*res;
  const z=surface.getContext('2d');z.scale(res,res);$('vfx').append(surface);
  const x0=a.x+a.width*.5-field.x,y0=a.y+a.height*.57-field.y,x1=b.x+b.width*.5-field.x,y1=b.y+b.height*.57-field.y;
+ const caster=!support&&!catching&&B?(src.id==='friend'?ally():opponent()).id:0;
  const started=performance.now(),length=(catching?1060:support?490:680)*(quick?.31:1),radius=Math.min(118,b.width*.42,b.height*.43)*(superHit?1.17:1);
  const tone=accents[t],dark=cols[t],tau=Math.PI*2,token=seq;
  function round(x,y,r,colour){z.fillStyle=colour;z.beginPath();z.arc(x,y,Math.max(.1,r),0,tau);z.fill()}
@@ -77,11 +78,12 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  if(catching)plume(x1,y1,r*Math.max(.1,v*1.04));
  for(let j=0;j<13;j++){let a=(j/13+v*.25)*tau;round(x1+Math.cos(a)*r*s,y1+Math.sin(a)*r*s,1.5+j%3,'#fffddb')}
  }else{
- const prog=Math.min(1,v/.46),fade=1-Math.max(0,(v-.46)/.54),impact=1-fade,arc=Math.min(80,h*.15);
+ if(caster)launchTrace(z,caster,x0,a.y+a.height*.96-field.y,Math.min(a.width,a.height)*.49,src.id==='friend'?1:-1,v/.72);
+ const prog=lim((v-.125)/.335,0,1),fade=1-Math.max(0,(v-.46)/.54),impact=1-fade,arc=Math.min(80,h*.15);
  const pos=(p,n=0)=>[x0+(x1-x0)*p+Math.sin(p*Math.PI)*n*.22,y0+(y1-y0)*p+(n-arc)*Math.sin(p*Math.PI)];
  const [x,y]=pos(prog);
  z.globalAlpha=fade;
- if(v<.65){
+ if(v>.125&&v<.65){
  if(src.id==="friend")drawStave(z,pos,prog,fade,r,tone);
  if(t===5){
  let line=Array.from({length:12},(_,j)=>{let p=j/11*prog;return [x0+(x1-x0)*p,y0+(y1-y0)*p+(j%2?1:-1)*rd(j,Math.floor(v*27)+1)*r*.43*Math.sin(p*Math.PI)]});
@@ -128,23 +130,23 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
 async function fx(own,m){
  const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend'),d=own?1:-1;
  stance(own,m);
- if(!m.p){tone(784,.4);fieldEffect(src,src,m.fx==='heal'?1:9,false,true);await wait(250);return}
+ const actor=own?ally():opponent(),other=own?opponent():ally();
+ if(!m.p){playStride(src,actor.id,d,'sing',480);tone(784,.4);fieldEffect(src,src,m.fx==='heal'?1:9,false,true);await wait(250);return}
  const heavy=own?B.powered:heavyTurn();
- if(!motionLow){
- const kind=affinity[(own?ally():opponent()).id],wing=[4,8,9].includes(kind),deep=kind===6;
- animate(src,[{transform:'none'},{transform:'translate('+d*-6+'%,'+(wing?'-11%':'4%')+')',offset:.22},{transform:'translate('+d*(deep?10:18)+'%,'+(wing?'3%':deep?'0%':'-8%')+')',offset:.52},{transform:'none'}],480)
- }
+ const blocked=!own&&B.guarding;
+ playStride(src,actor.id,d,strideFor(actor.id),540,heavy?1.12:m.fx==='mercy'?.6:1);
  const base=[185,390,145,291,494,659,110,587,155,523][m.t];
  tone(base,.24,.05);tone(base*1.5,.21,.04,'sine',.07);
  if(heavy){tone(base*2,.31,.037,'triangle',.12);tone(base*.5,.24,.05,'sine',.11)}
  const signature=/^s[0-9]+$/.test(m.key)?Number(m.key.slice(1)):0;
  fieldEffect(src,dst,m.t,heavy,false,false,signature);
- followMove(own,heavy||signature>0);
+ followMove(own,!blocked&&(heavy||signature>0));
  await wait(305);
  tone(m.t===7?660:heavy?75:105,.16,.05,m.t===7?'triangle':'sawtooth');
  if(motionLow){animate(dst,[{outline:'2px solid #fff'},{outline:'2px solid transparent'}],145)}else{
- animate(dst,[{filter:'brightness(1.95)'},{transform:'translateX('+d*(heavy?13:7)+'%)'},{transform:'translateX(-3%)'},{filter:'brightness(1)',transform:'none'}],265);
- if(heavy)animate($('field'),[{translate:'0 0'},{translate:'4px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],185)
+ animate(dst,recoilFrames(other.id,d,heavy,blocked),blocked?265:heavy?358:285);
+ if(blocked)tone(440,.11,.025,'triangle',.055);
+ if(heavy&&!blocked)animate($('field'),[{translate:'0 0'},{translate:'4px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],185)
  }
 }
 

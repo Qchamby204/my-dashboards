@@ -34,7 +34,7 @@ function name(m){return (m.glow?'✦ ':'')+(nickText(m.nick)||names[m.id])}
 function toast(msg){$('toast').textContent=msg;$('toast').className='show';clearTimeout(tipTimer);tipTimer=setTimeout(()=>$('toast').className='',2550)}
 function flash(){if(motionLow)return;if($('flash').animate)$('flash').animate([{background:'#fff6c8',opacity:.9},{opacity:0}],{duration:420})}
 function focusOverlay(v){screenEl.inert=v;$('tools').inert=v}
-function closeUI(){duetDraft=null;stopStick();focusOverlay(false);over.innerHTML='';esc=null;keys.clear();if(mode==='map')routeFeedback()}
+function closeUI(){liftDraft=null;duetDraft=null;stopStick();focusOverlay(false);over.innerHTML='';esc=null;keys.clear();if(mode==='map')routeFeedback()}
 function back(){if(!busy&&esc)esc()}
 function modal(title,html,leave=closeUI,big=false){
  clearToast();
