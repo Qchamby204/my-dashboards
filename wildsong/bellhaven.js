@@ -121,7 +121,7 @@ function havenSky(t,X,Y,u){
  if(night||rain)for(const p of landmarks)if(p.w>=2.4&&Math.abs(p.x-ix)<16&&Math.abs(p.y-iy)<19)halo(X(p.x),Y(p.y-.92),u*2.48,'#ffda7382');
  for(const [a,b,j] of [[27,37,39.2],[29,35,45.8],[43,57,48.1],[43,57,57.8],[15,22,50.1],[73,87,81.2]]){
   if(ix<a-13||ix>b+13||Math.abs(iy-j)>18)continue;
-  const yy=j-(j===45.8?.6:1.75),dl=u*.28;
+  const yy=j===45.8?j+.28:j-1.75,dl=u*.28;
   c.globalAlpha=Math.abs(iy-yy)<1?.34:1;
   c.strokeStyle='#573333';c.lineWidth=Math.max(1,u*.052);c.beginPath();c.moveTo(X(a),Y(yy));c.quadraticCurveTo(X((a+b)/2),Y(yy+1.45),X(b),Y(yy));c.stroke();
   for(let i=0;i<=b-a;i++){

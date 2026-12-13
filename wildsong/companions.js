@@ -106,6 +106,7 @@ function skyHere(){
  if(onSounding())return S.soundings.floor?'still':notebook().sky?'night':['snow','mist','sun','wind'][S.soundings.index];
  if(S.area==='vault'||railMode()||onVoltridgeRoute()&&darkVoltridge())return 'still';
  if(B?.squall)return inSquall()?'rain':'sun';
+ if(onMainland()&&!bellCoast())return currentSky();
  if(bellCoast())return ferryPhase()===2?'rain':festivalNight()?'night':'sun';
  return ['wind','mist','embers','leaves','sparks','snow','night','sun'][S.i]
 }
@@ -212,7 +213,20 @@ function trailTell(x,y,u){
  const r=lim(u*.26,9,14);
  c.save();c.beginPath();c.arc(x,y-r*1.18,r,0,Math.PI*2);c.fillStyle='#102340ed';c.fill();
  c.strokeStyle=danger?'#ffab93':'#ffe4a5';c.lineWidth=1.3;c.stroke();c.textAlign='center';c.textBaseline='middle';
- c.font='bold '+r*1.33+'px system-ui';c.fillStyle=danger?'#ffab93':'#ffe4a5';c.fillText(text,x,y-r*1.18);c.restore()
+ c.font='bold '+r*1.33+'px system-ui';c.fillStyle=danger?'#ffab93':'#ffe4a5';
+ // The weather marks must also work without a symbol or emoji font.
+ if(text==='☂'||text==='❄'){
+  c.translate(x,y-r*1.18);c.scale(r,r);c.lineWidth=.14;c.lineCap='round';c.beginPath();
+  if(text==='☂'){
+   c.arc(0,.04,.7,Math.PI,Math.PI*2);
+   c.quadraticCurveTo(.36,-.23,0,.04);c.quadraticCurveTo(-.36,-.23,-.7,.04);c.fill();
+   c.beginPath();c.moveTo(0,-.16);c.lineTo(0,.45);c.quadraticCurveTo(0,.84,-.34,.5)
+  }else for(let k=0;k<6;k++){
+   c.moveTo(0,0);c.lineTo(0,-.73);c.moveTo(-.18,-.55);c.lineTo(0,-.4);c.lineTo(.18,-.55);c.rotate(Math.PI/3)
+  }
+  c.stroke()
+ }else c.fillText(text,x,y-r*1.18);
+ c.restore()
 }
 function friendPrompt(){
  const home=S.team.findIndex(m=>m.heart?.returned&&!m.heart.remembered);

@@ -44,6 +44,7 @@ function journal(){
  <div class="line"><h3>Island notes</h3>${btn('Map','islandMap()','small')}</div>
  <div class="questList">${[['meet','Speak to '+castNames[b.friend]],['trace','Investigate '+b.site],['guard','Win the trail match'],['span','Open the crossing'],[i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?'voltEvidence':'rescue',i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?'Recover Ada’s evidence':'Help on the Windways'],['deep','Calm the guardian in '+b.vault],['gym','Earn the '+locationData().crest+' Crest']].map(([k,t])=>'<div class="'+(has(k)||S.crests>i?'done':'')+'">'+ico(has(k)||S.crests>i?'check':'star')+t+'</div>').join('')}</div>
  ${has('trace')?'<div class="row">'+b.answer[chapterState().choice===1?1:0]+'<small class="mt">'+choicePerk(chapterState().choice)+'</small></div>':''}
+ ${onMainland()?almanacLink():''}
  ${courierButtons()}
  <details class="posted"><summary>Off the main trail</summary><div class="stack">
  ${legendButton()}
@@ -147,7 +148,7 @@ function storyAction(id){
  case 'heart':
  if(has('deep')){msg('The memory',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['A lost memory',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{focus:[wildlingSrc(b.boss)]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
+ fieldScene([['A lost memory',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{debut:b.boss,notes:sealSong[i]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
  case 'camp':campRest();break;
  case 'spring':
  healAll();song([440,659,880]);msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
@@ -156,17 +157,18 @@ function storyAction(id){
  if(!has('tune')){puzzle('tune');break}
  const lv=done?Math.max(a.l+4,Math.min(59,S.crests*6+6)):a.l+3;
  const team=done?keeperEncore(i,lv):a.team;
- fieldScene([[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.']],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
+ fieldScene([[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.',{debut:team.at(-1),keeper:i+8,notes:sealSong[i]}]],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
  break;
  case 'trial':{
  let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(59,Math.max(a.l+2,lead().lv)):a.l+1;
  fieldScene([[actor,has('trial')?'The trail is yours. Fancy a rematch?':'My '+charms[i][0]+' is yours if you win. '+charms[i][1]]],()=>startBattle('trial',ids,lv2,'Trail duel'),'Battle • Lv. '+lv2);break}
  case 'villager':{
  let [title,body,target]=sideJobs[i],face=thingsMap.get(id).obj;
- if(has('villager')){talk(thingsJob(),face,'I’ve put your sketch of '+names[target]+' on the wall by the door. Stop by any time.','See you');break}
+ const hello=residentLine()+' ';
+ if(has('villager')){talk(thingsJob(),face,hello+'I’ve put your sketch of '+names[target]+' on the wall by the door. Stop by any time.','See you');break}
  if(S.caught.includes(target)){
- flag('villager');S.coins+=160;S.items.seed+=2;save();talk(thingsJob(),face,'That’s the one! Take 160 coins and two wake seeds for the road.','Thanks');break}
- flag('job');save();talk(title,face,body+' Record '+names[target]+' in your guide and come back.','I’ll look');break}
+ flag('villager');S.coins+=160;S.items.seed+=2;save();talk(thingsJob(),face,hello+'That’s the one! Take 160 coins and two wake seeds for the road.','Thanks');break}
+ flag('job');save();talk(title,face,hello+body+' Record '+names[target]+' in your guide and come back.','I’ll look');break}
  case 'studio':{
  const lines=[
  'I baked twelve buns the night the Lark sailed. Orlo came back for eleven. For twelve years I’ve left the last one in the window.',

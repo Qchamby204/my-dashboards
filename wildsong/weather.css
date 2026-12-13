@@ -1,0 +1,69 @@
+/* The forecast lives in the existing map and journal. */
+#survey #skyClock{display:flex;gap:3px;align-items:center;justify-content:center;color:#fff2c3;font:700 12px/1.1 Nunito;padding:4px 4px 2px 0;white-space:nowrap}
+#survey #skyClock svg{width:14px;height:14px;color:#ffd172}
+#survey:has(#skyClock) img{bottom:9px;right:-6%}
+@media(max-height:610px),(max-width:350px){
+ #survey #skyClock{font-size:11px;gap:1px;padding-right:0}
+ #survey #skyClock svg{width:11px}
+}
+.forecastLink,.dayVoice,.familyNote{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border-radius:14px;line-height:1.25}
+.forecastLink{padding:9px 12px;background:linear-gradient(112deg,#0d2d51 40%,#124d6fe3),url(dawn/arena0.webp) center/cover;color:#fff4cc;font-size:16px;box-shadow:inset 0 0 0 1px #ffdf9385}
+.forecastLink>svg:first-child{width:26px;height:26px;color:#ffdb72}
+.forecastLink>span,.dayVoice span{flex:1}
+.forecastLink img,.familyNote img{width:46px;height:46px;object-fit:contain}
+.forecastLink small,.dayVoice small,.familyNote small{display:block;line-height:1.32;margin-top:3px;font:700 14px/1.27 Nunito}
+#game .forecastLink small{color:#d6ecff}
+#game .weatherBook{display:grid;gap:11px;color:#132a49;text-align:center}
+.skyVista,.kinPair{position:relative;display:flex;align-items:flex-end;justify-content:center;isolation:isolate;min-height:clamp(126px,21vh,191px);border-radius:16px;overflow:hidden;background:var(--bay) center/cover}
+.skyVista:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#081835f5 1%,#0818359c 49%,#08183508 82%),linear-gradient(0deg,#091f41a8,transparent 54%)}
+.skyVista.tone2{box-shadow:inset 0 45px 56px #234d823b}
+.skyVista.tone3{box-shadow:inset 0 35px 58px #ed714a7d}
+.skyVista.tone4{box-shadow:inset 0 100vh 0 #0d164467}
+.skyVista img{position:absolute;right:2%;bottom:11%;width:37%;height:75%;object-fit:contain;filter:drop-shadow(0 6px 7px #071a49a3)}
+.skyVista div{margin:auto auto auto 0;text-align:left;width:66%;padding:14px 0 14px 15px;color:#fff;text-shadow:0 2px 5px #081327}
+#game .skyVista small{color:#fce8ab}
+.skyVista strong{display:block;font:700 clamp(23px,5.4vmin,34px)/1.2 var(--face);margin:3px 0 6px}
+.skyVista span{display:block;font:700 15px/1.24 Nunito}
+.dayVoice{padding:9px;background:#fffdf6;border:1px solid #e1ccb0;color:#173a57}
+.dayVoice img{width:52px;height:68px;object-fit:contain}
+.dayVoice svg{color:#177c80;width:19px}
+.hourTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.hourTabs button{display:grid;place-items:center;align-content:start;gap:1px;font:700 14px Nunito;min-height:72px;padding:7px 2px;background:#e6f0f4;border:1px solid #b5cfdc;border-radius:12px;color:#163254}
+.hourTabs button svg{width:21px;height:21px}
+.hourTabs button[aria-pressed=true]{background:#103552;color:#ffe09a;border-color:#123454}
+#game .hourTabs button small{font:700 clamp(10px,2.7vw,12px)/1.24 Nunito;color:inherit;max-width:100%;overflow-wrap:anywhere}
+.kinPair{background-size:cover;background-position:center}
+.kinPair img{width:42%;height:clamp(98px,17vh,156px);margin:15px 0;object-fit:contain;filter:drop-shadow(0 6px 7px #05122a91)}
+.kinPair img:first-child{scale:-1 1}
+.kinPair img+img{width:30%;transform:scale(.87);transform-origin:bottom center}
+.nestList{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.nestList span{aspect-ratio:1;display:grid;place-items:center;border-radius:100%;background:#112f4b;color:#ffdd85}
+.nestList img{width:100%;height:100%;max-height:48px;object-fit:contain}
+.nestList svg{width:49%}
+.windGame,.windButtons{display:grid;gap:11px;align-items:center;text-align:center}
+.windArt{width:min(100%,51vh);margin:auto}
+.windArt canvas{display:block;width:100%;height:auto;background:#0d2c46;border-radius:15px;box-shadow:0 2px 0 #8d5621;cursor:pointer;touch-action:manipulation}
+.windButtons p{font:700 16px/1.25 Nunito;color:#162c49}
+#glideText{font:700 14px/1.25 Nunito;color:#126469}
+.gustKeys,.gustTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gustKeys button{min-height:49px;display:grid;place-items:center;font:700 26px/1 Nunito;color:#fff4bf;background:var(--midnight);border:1px solid #203751;box-shadow:inset 0 2px 0 #fff2,0 2px 0 #071737;border-radius:13px}
+.gustKeys button.showMe{background:#ffda6e;color:#422633;border-color:#bd8230}
+.gustKeys button[disabled]{background:#e8edf1;color:#92a8b9;border-color:#c3d5da;box-shadow:none;opacity:1}
+.gustTools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#game .gustTools button{min-height:44px;padding:6px 2px}
+#game .cinema #panorama[data-shot=debut]{filter:brightness(.64) saturate(1.12)}
+#game .cinema #castFrame.debutShot{width:min(100vw,98vh,1000px);height:min(70vw,65vh,700px);left:50%;transform:translateX(-50%);mask-image:none;display:flex;justify-content:center;align-items:center}
+#debutArt{display:block;width:100%;height:100%;object-fit:contain}
+@media(orientation:landscape) and (max-height:570px){
+ #game .modal:has(.windGame){width:min(100%,790px)}
+ #game .modal:has(.windGame) .scroll{padding:8px 14px 12px}
+ .windGame{grid-template-columns:minmax(0,1fr) minmax(220px,1fr);gap:14px}
+ .windArt{width:min(100%,72vh)}
+ .windButtons{gap:7px}
+ .windButtons p{font-size:14px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .windArt{width:min(100%,44vh)}
+ .windButtons,.windGame{gap:6px}
+ .windButtons p{font-size:14px}
+}

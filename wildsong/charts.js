@@ -43,7 +43,7 @@ function discoveryBook(){
  modal('Map guild','<div class="stack"><h3>'+areas.filter((_,i)=>has('restored',i)).length+'/8 landmarks restored</h3><p>Restore each island’s landmark to earn the Golden Compass and unlock every air stop.</p>'+fieldLink()+kiteLink()+'<div>'+list+'</div>'+btn('Map of '+areas[current].n,'coastChart()','small')+'</div>',coastChart,true)
 }
 function surveyHud(){
- return '<button id="survey" aria-label="Open district map" onclick="coastChart()"><canvas id="surveyMini" width="284" height="200"></canvas><img alt="" src="surge/rose.svg"></button><div id="areaTitle" role="status"></div>'
+ return '<button id="survey" aria-label="Open district map and weather forecast" onclick="coastChart()"><canvas id="surveyMini" width="284" height="200"></canvas><span id="skyClock" data-hour="'+coastHour()+'">'+skyClockLabel()+'</span><img alt="" src="surge/rose.svg"></button><div id="areaTitle" role="status"></div>'
 }
 // The HUD and chart use one offscreen rendering of the actual walkable ground.
 let relief=null,reliefMap=null;
@@ -95,6 +95,10 @@ function paintSurvey(canvas,mini=false){
   for(let [k,[x,y]] of centres().entries())if(!hiddenWard(k))dot(x,y,3.4,openStop(k)?'#7ef6e1':'#ffecd3');
   if(goal&&!hiddenWard(wardOf(goal)))dot(goal.x+.5,goal.y+.5,5,'#ffb031')
  }
+ if(nestOpen()&&!has('nestSong')){
+  const p=thingsMap.get('weatherSong');
+  if(p)dot(p.x+.5,p.y+.5,mini?2.4:2,'#ffb3d8')
+ }
  if(bellCoast())for(let n of [ferryPhase(),5]){
   const p=ferryAt(n);
   if(p&&ferryOpen(n)&&!hiddenWard(wardOf(p))&&!ferryCaught(n))dot(p.x+.5,p.y+.5,mini?2.65:2.2,'#72ffca')
@@ -124,7 +128,7 @@ function coastChart(j=wardAt()){
  }).join('');
  const best=bestTrail(goal);
  modal(locationData().n,'<div class="regionalChart"><div class="chartLeft"><button class="routeHead" onclick="go(taskId())">'+ico('star')+'<span>'+taskName()+'<small>'+w[k]+'</small></span><b>'+(best?best.length?best.length+' steps':'Here':'Closed')+'</b></button>'+
- (bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():'')+'<div class="relief"><canvas id="relief" width="930" height="654"></canvas>'+pins+'</div>'+
+ almanacLink()+(bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():'')+'<div class="relief"><canvas id="relief" width="930" height="654"></canvas>'+pins+'</div>'+
  '<div class="transit">'+btn(ico('wind')+' Air stops','openAir()','small')+btn(ico('map')+' Sea chart','mapUI(true)','small')+btn(ico('train')+' Rail','starMap()','small')+'</div></div><div id="districtSheet"></div></div>',closeUI,true);
  paintSurvey($('relief'));pickDistrict(j)
 }

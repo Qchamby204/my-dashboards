@@ -2,6 +2,7 @@
 // Keep each character on the same side of a conversation. Only the
 // current voice steps forward. Don't reset an unchanged expression.
 function placeCast(frame,face,opts,bg,line,r){
+ if(opts.debut)return stageDebut(frame,opts,r);
  const {pair,focus}=opts;
  $('panorama').dataset.shot=focus?'detail':pair?'conversation':opts.partner?'partner':'wide';
  if(focus){

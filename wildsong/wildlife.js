@@ -265,8 +265,12 @@ function wildPose(p,t,x,y,u){
  const n=p.sight,spot=n!==undefined,phase=ferryPhase();
  const beat=t*.001+p.x*.62+p.y,dist=Math.hypot(p.x-tx,p.y-ty);
  const shy=!!mount()&&dist<3,looks=dist<2.6;
- const doze=bellCoast()&&!spot&&((phase===4&&![16,61,109].includes(p.mon))||(phase<2&&[16,109].includes(p.mon)));
+ const roaming=onMainland()&&!spot&&p.id?.startsWith('roamer');
+ const sky=roaming?currentSky():'',awakened=roaming&&weatherVisitor()===p.mon;
+ const doze=roaming&&!awakened&&(bellCoast()?((phase===4&&![16,61,109].includes(p.mon))||(phase<2&&[16,109].includes(p.mon))):coastHour()===4&&![4,8].includes(affinity[p.mon]));
  const flying=spot?n>=3:affinity[p.mon]===4||[10,16,58,61,109,146].includes(p.mon);
+ const feeding=roaming&&!looks&&!doze&&!motionLow&&!flying;
+ const dip=feeding?Math.pow(Math.max(0,Math.cos(beat*2.6)),4):0;
  const drift=motionLow||looks||doze?0:Math.sin(beat*1.37);
  const skip=Math.pow(Math.max(0,Math.cos(beat*3.3)),2);
  const lift=motionLow||doze?0:flying?.09+.08*Math.sin(beat*3):n===2?.08*Math.sin(beat*3.7):n===1?.14*skip:looks?.055*skip:.1*skip;
@@ -284,6 +288,7 @@ function wildPose(p,t,x,y,u){
  const px=x+dx*u,py=y-u*(.06+lift);
  c.save();c.translate(px,y-u*.09);
  c.beginPath();c.ellipse(0,0,w*.37,u*.134,0,0,7);c.fillStyle='#16274159';c.fill();
+ if(roaming)forage(p,sky,beat,u,h,flip,looks,doze,awakened);
  if(spot){
   const bright=['#beffbf','#ffdc64','#94f7ff','#ffab3b','#95cdfc','#fff0a2'][n];
   const glow=c.createRadialGradient(0,-h*.4,0,0,-h*.4,u*1.26);
@@ -308,7 +313,7 @@ function wildPose(p,t,x,y,u){
  c.restore();
  c.save();c.translate(px,py);
  if(flip)c.scale(-1,1);
- c.rotate(bounce*(flip?-1:1));if(doze)c.scale(1,.81);
+ c.rotate(bounce*(flip?-1:1)-dip*.245);if(doze)c.scale(1,.81);else if(feeding)c.scale(1+.03*dip,1-.105*dip);
  if(ferryGlow(n))c.filter='hue-rotate(105deg)';
  c.drawImage(im,-w/2,-h,w,h);c.restore();
  if(doze||looks&&!spot){

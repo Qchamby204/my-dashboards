@@ -6,7 +6,7 @@ function prepareWalk(){
 }
 function bestTrail(p){
  if(!p)return null;
- const tag=[S.x,S.y,p.id,S.quiet>0,mount()].join('.');
+ const tag=[S.x,S.y,p.id,p.x,p.y,S.quiet>0,mount()].join('.');
  if(trailCache?.board===map&&trailCache.follow===tag){
   const steps=trailCache.steps.slice(1);rememberPath(p,steps,tag);return steps.slice()
  }
@@ -33,7 +33,7 @@ function bestTrail(p){
  return null
 }
 function rememberPath(p,steps,tag){
- let d=dirs[steps[0]],follow=d?[S.x+d[0],S.y+d[1],p.id,S.quiet>0,mount()].join('.'):null;
+ let d=dirs[steps[0]],follow=d?[S.x+d[0],S.y+d[1],p.id,p.x,p.y,S.quiet>0,mount()].join('.'):null;
  trailCache={board:map,steps,tag,follow}
 }
 function walkFrame(){

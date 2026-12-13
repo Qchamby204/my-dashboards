@@ -76,17 +76,19 @@ function lead(){return party().find(m=>m.hp>0)||party()[0]}
 function hpbar(m){return '<div class="hp"><i style="width:'+m.hp/maxhp(m)*100+'%;background:'+(m.hp/maxhp(m)>.5?'#51d799':m.hp/maxhp(m)>.22?'#f7ba49':'#ff6a59')+'"></i></div>'}
 function hud(){
  if(mode!=='map')return;
+ if(onMainland())moveResident();
  let m=lead();
  screenEl.innerHTML=dawnHud(m);near=null;nearby();routeFeedback()
 }
 function nearby(){
  let p=landmarks.filter(p=>active(p)&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1).sort((a,b)=>(b.id===taskId())-(a.id===taskId()))[0];
  if(p===near)return;near=p;
- if($('prompt'))$('prompt').innerHTML=p?btn(p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
+ if($('prompt'))$('prompt').innerHTML=p?btn(p.nest?'Song nest':p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
 }
 function onKey(e){
  if(typeof roomKey==='function'&&roomKey(e))return;
  let k=e.key.toLowerCase();
+ if(nestTrip){const d=["arrowdown","arrowleft","arrowup","arrowright"].indexOf(k);if(d>=0){e.preventDefault();if(!e.repeat)sendBreeze(d);return}}
  if(evolutionNext&&['enter',' ','escape'].includes(k)){e.preventDefault();if(!e.repeat)skipRise();return}
  if(crossingRun&&$('seaGrid')){
   const d=[['s','arrowdown'],['a','arrowleft'],['w','arrowup'],['d','arrowright']].findIndex(keys=>keys.includes(k));
@@ -121,7 +123,7 @@ function draw(t){
  if(clock){
  clock=Math.max(0,clock-dt);tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs;
  if(!clock){
- if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland())visitDistrict();if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
+ if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland()){visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
  if(trainerIntercept())return;
  if(terrain(S.x,S.y)==='g'&&mount()!=='fly'&&!S.quiet&&!onArrival?.startsWith('roamer')&&!S.safe&&(Math.random()<(isPassage()?.093:.135)||!railMode()&&!S.flags.firstWild)){
  let first=!S.flags.firstWild;if(!railMode())S.flags.firstWild=true;
@@ -154,6 +156,10 @@ function renderMap(t){
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
  let x=X(p.x),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
+ if(p.nest){
+  paintNest(p,t,x,y,u);
+  if(showTag(p)||p===focus)tags.push([p,x,y-h-6]);continue
+ }
  if(p.mon&&p.id&&(onMainland()||onVoltridgeRoute()||onSounding()||S.area==='vault')){
   wildPose(p,t,x,y,u);
   if(p.sight!==undefined&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
@@ -202,14 +208,16 @@ function renderMap(t){
  if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));c.restore();
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
+ if(p.id==='villager'&&onMainland())residentProp(p,x,y,u,t);
  if(p.buddy)trailTell(x,y-h,u);
  if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
- if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6])
+ if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6-(p.id==='villager'&&p.shift===2?.46*u:0)])
  }
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
+ if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
  drawFieldLabels(tags,focus,t,u);
- if(!vaultMode&&!motionLow&&[2,4,5,6,7].includes(S.i))for(let l=0;l<70;l++){
+ if(!onMainland()&&!vaultMode&&!motionLow&&[2,4,5,6,7].includes(S.i))for(let l=0;l<70;l++){
  c.fillStyle=['','','#ffc477b0','','#b5d2f055','#ffffffbc','#c6b6ff90','#ffe7a0ba'][S.i];
  c.fillRect((rd(l,24)*ww+t*.015)%ww,(rd(l,11)*hh+t*(S.i===4?.43:.037))%hh,3,S.i===4?13:3)}
 }
@@ -226,6 +234,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(onMainland()&&id==='weatherSong')return visitNest();
  if(bellCoast()&&thingsMap.get(id)?.sight!==undefined)return visitSight(thingsMap.get(id).sight);
  if(onSounding())return soundAction(id);
  if(onVoltridgeRoute())return voltAction(id);
