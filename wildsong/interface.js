@@ -103,13 +103,51 @@ function entry(id,keep=false){
  openFolio({id,seen,t,s,f,i,bg,jump})
 }
 function boardFromBook(i){if(!S.flags.mailbag)return starMap();travelRail(i)}
+function bestMatchup(m){
+ const target=affinity[opponent().id];
+ return Math.max(0,...m.skills.filter(k=>moves[k].p&&useLeft(m,k)>0).map(k=>strong(moves[k].t,target)))
+}
+// The saved handoff flag lasts until a choice is made, including across a reload.
+function promptLead(){
+ if(!ally().hp)return teamUI();
+ if(!swapFree())return;
+ const foe=opponent(),lead=B.ally;
+ const row=(m,i)=>{
+  const keep=i===lead,eff=bestMatchup(m);
+  const hint=eff>1?'Strong move':eff===0?'No attacks':eff<1?'Resisted':'Neutral';
+  return `<button class="leadOption ${keep?'stay':''}" onclick="chooseLead(${i})">
+   ${img(m.id)}<div class="leadData">
+    <div class="line"><b>${name(m)}</b><small>Lv. ${m.lv}</small></div>
+    ${hpbar(m)}<div class="line">${type(affinity[m.id])}<small>${m.hp}/${maxhp(m)} HP</small></div>
+    ${switchReadout(m)}
+   </div>
+   <div class="leadAction"><b>${keep?'Keep':'Switch'}${ico('arrow')}</b><small class="${eff>1?'strongMove':''}">${hint}</small></div>
+  </button>`
+ };
+ const options=party().map((m,i)=>i!==lead&&m.hp?row(m,i):'').join('');
+ modal('Choose your lead',`<div class="handoff">
+  <div class="nextFoe">${img(foe.id)}<div><small>Up next · Lv. ${foe.lv}</small><h3>${name(foe)}</h3></div>${type(affinity[foe.id])}</div>
+  ${B.kind==='undertow'||B.kind==='spectre'?'<small>'+safeText(B.log)+'</small>':''}
+  ${row(ally(),lead)}
+  <div class="freeChoice">Switch for free</div>
+  ${options}
+ </div>`,()=>chooseLead(lead));
+ over.querySelector('.leadOption.stay')?.focus?.({preventScroll:true})
+}
+async function chooseLead(i){
+ if(!B||busy||!swapFree()||!ally().hp||!party()[i]?.hp)return;
+ if(i===B.ally){
+  B.handoff=false;closeUI();updateBattle();save()
+ }else await turn('swap',i);
+ if(B.index===B.foes.length-1)lastPartner()
+}
 function teamUI(){
  if(busy)return;
  let forced=B&&!ally().hp;
  const intro=B?(forced?'Choose a replacement. Your rival waits.':swapFree()?'You can switch for free before the next move.':'Switching takes a turn. Harmony carries over.'):'Choose a wildling to change its moves or make it your lead.';
  const cards=party().map((m,i)=>{
  const active=B?B.ally===i:m===lead(),disabled=B&&(!m.hp||active),t=affinity[m.id];
- const effect=B?Math.max(...m.skills.filter(k=>moves[k].p&&useLeft(m,k)>0).map(k=>strong(moves[k].t,affinity[opponent().id])),0):1;
+ const effect=B?bestMatchup(m):1;
  return `<button class="companion ${m.glow?'glow':''} ${active?'active':''}" style="--tone:${cols[t]}" onclick="${B?"turn('swap',"+i+")":"detail("+i+")"}" ${disabled?'disabled':''}><div class="partnerArt">${img(m.id)}${active?'<span>Lead</span>':''}</div><div class="grow"><div class="line"><b>${name(m)}</b><small>Lv. ${m.lv}</small></div>${hpbar(m)}<div class="line">${type(t)}<small>${m.hp?m.hp+' / '+maxhp(m):'Fainted'}</small></div>
  ${B?'<small>'+(effect>1?'Has a strong move':effect===0?'Out of attacks':effect<1?'Attacks resisted':'Neutral matchup')+'</small>'+switchReadout(m):'<div class="partnerXP"><i style="width:'+m.xp+'%"></i></div><small>'+(m.lv===60?'Max level':(100-m.xp)+' XP to level up')+(ev[m.id]?' • Evolves at '+ev[m.id]:'')+'</small><small class="infoTag">'+(m.nick?names[m.id]+' • ':'')+(instincts[m.instinct]?.[0]||'')+(keepsakes[m.relic]?' • '+keepsakes[m.relic][0]:'')+'</small>'}</div></button>`
  }).join('');

@@ -20,7 +20,7 @@ function showBattle(){
  <div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
- updateBattle();if(!ally().hp)teamUI()
+ updateBattle();promptLead()
 }
 const ally=()=>party()[B.ally],opponent=()=>B.foes[B.index],wild=()=>B.kind==='wild'||legendFight();
 const useLeft=(m,k)=>moves[k].pp-(m.used[k]||0);
@@ -59,7 +59,7 @@ function updateBattle(){
  <div class="grid actGrid">${[['team',swapFree()?'Swap free':windBeat()==='gust'||livePass()?'Switch':'Party','teamUI()'],['bag',B.kind==='echo'?'Rules':'Bag','bagUI()'],...(legendFight()?[['chime','Catch','captureUI()'],['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"]]:wild()?[['chime','Catch','captureUI()'],['run','Run',"turn('run')"]]:[['crest',B.turn<B.restUntil?'Resting':'Guard',"turn('guard')"],['note','Tactics','tacticsMenu()']])].map(([n,l,act],j)=>btn(battleAction(n)+(n==='chime'?catchLabel():l),act,n===cue?'cued':j===0&&(swapFree()||windBeat()==='gust'||livePass())?'sea':legendFight()?((j===3&&heavyTurn())||(j===2&&e.hp<=maxhp(e)/2&&!heavyTurn())?'primary':''):j===2&&(wild()||heavyTurn())?'primary':'',busy||(legendFight()?j===3:j===2&&!wild())&&B.turn<B.restUntil)).join('')}</div>`;
 }
 function battleHelp(){
- if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. Tap Preview to compare moves, then Use to commit. The striped HP is the estimated loss before critical hits. The pale edge shows how much it can vary. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> in the top left. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Finale</b> • Tap the full Harmony meter to see your lead’s special attack. It acts before the foe attacks and costs all four notes. Each team gets one per fight. Wild foes survive it with at least 1 HP.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. In ordinary wild encounters at half HP or less, choose Wild duet to answer a call without a chime. New moves wait for your approval. Relearn any move in Party.</p><p>Switching or using an item gives your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
+ if(busy)return;modal('Battle guide','<div class="stack"><p><b>Pick one move per turn.</b> Speed sets the order. Tap Preview to compare moves, then Use to commit. The striped HP is the estimated loss before critical hits. The pale edge shows how much it can vary. First and Second show turn order. Green means a strong matchup. Check Tactics for move effects.</p><p><b>Read the next move</b> in the top left. Guard heavy attacks to stagger a foe once and gain two notes. A Guardian’s shield also breaks on a perfect Guard or a Harmony strike. Tap the forecast for field rules.</p><p><b>Finale</b> • Tap the full Harmony meter to see your lead’s special attack. It acts before the foe attacks and costs all four notes. Each team gets one per fight. Wild foes survive it with at least 1 HP.</p><p><b>Harmony</b> builds by one per move, or two when you change moves. At four, tap the meter to hold or release. Release adds 65% damage to your next hit. Chimes always use full Harmony. Switching keeps your meter.</p><p><b>Burst</b> • Evolved partners can spend two notes on their element’s special ability without using a turn. Your team shares one Burst per battle. Tap Burst or open the battle plan to preview it. After The Last Lantern, final-form starters can spend four notes on a three-turn awakening in place of Burst.</p><p><b>Signature move</b> • '+name(ally())+' knows '+moves['s'+ally().id].name+'. Each evolution has a new signature move.</p><p><b>Catch</b> a wildling by lowering its HP, then ringing a chime. Gentle tap never knocks it out. A failed attempt costs a turn. In ordinary wild encounters at half HP or less, choose Wild duet to answer a call without a chime. New moves wait for your approval. Relearn any move in Party.</p><p><b>After a KO</b> • In Story and Standard, you can keep your lead or switch for free when a trainer sends in a new wildling. Echo Cup keeps its own rules. Other party switches and items give your rival a move. Rest at a red roof to recover HP and all move uses.</p>'+btn('Back to battle','closeUI()','primary')+'</div>')
 }
 function chance(k){
  const base=catchBase(k);return base&&pinOn(ally(),0)?Math.min(100,base+12):base
@@ -238,15 +238,23 @@ async function turn(action,value,i){
  if(ally().instinct===5)perkHeal(ally(),maxhp(ally())*.12,'Forager');
  if(B.kind!=='echo')rewardXP(opponent(),false);
  if(B.index===B.foes.length-1){finish('win');return}
- B.index++;B.handoff=!B.veteran&&B.kind!=='echo'&&ally().hp>0;nextFoe();if(B.kind!=='echo')register(opponent().id,false);tell(B.kind==='undertow'?(opponent().id===122?'Flood powers Fulminara’s Volt moves. Tap Tavi’s valve.':'Atollion heals in flood. Time the valve for ebb!'):B.kind==='spectre'?'The mirror splits! Veilray gains speed.':B.title+' sent out '+name(opponent())+'!');
- if(B.index===B.foes.length-1)lastPartner();await wait(B.index===B.foes.length-1&&!motionLow?1100:750)
+ B.index++;nextFoe();if(B.kind!=='echo')register(opponent().id,false);
+ B.handoff=!B.veteran&&B.kind!=='echo'&&ally().hp>0;
+ B.log=B.kind==='undertow'?(opponent().id===122?'Flood powers Fulminara’s Volt moves. Tap Tavi’s valve.':'Atollion heals in flood. Time the valve for ebb!'):B.kind==='spectre'?'The mirror splits! Veilray gains speed.':B.title+' sent out '+name(opponent())+'!';
+ // When there is a choice, leave the field on the KO until the player answers.
+ if(!swapFree()){
+  updateBattle();
+  if(B.index===B.foes.length-1)lastPartner();
+  await wait(B.index===B.foes.length-1&&!motionLow?1100:750)
+ }
  }
  B.turn++;delete B.them.reversed;
  if(windBeat()==='gust')B.restUntil=B.turn;
  if(B.us.pass&&B.us.pass.until<B.turn)delete B.us.pass;
  B.intent=null;B.guarding=false;predict();busy=false;
  if(battleCue()==='chime'&&(S.items.chime||S.items.prism))B.log='Tap Catch. A chime will work now.';
- updateBattle();save();if(!ally().hp)teamUI()
+ if(!swapFree())updateBattle();
+ save();promptLead()
 }
 function growOne(m,rewards){
  let old=m.id,oldHP=maxhp(m);m.lv++;

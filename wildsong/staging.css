@@ -57,3 +57,44 @@
 #game .modal .fastPlaces{flex-wrap:wrap}
 #game .modal .fastPlaces button{flex:1 1 69px}
 @media(prefers-reduced-motion:reduce){.ironTray i{transition:none}}
+
+/* Between opposing wildlings */
+.handoff{display:grid;gap:8px}
+.nextFoe,.leadOption{display:flex;align-items:center;gap:10px}
+.nextFoe{padding:0 8px 4px}
+.nextFoe img{width:70px;height:70px}
+.nextFoe>div{flex:1;min-width:0}
+.nextFoe h3{font-size:clamp(19px,5vw,25px);overflow-wrap:anywhere}
+.nextFoe small{font-size:13px}
+.leadOption{width:100%;text-align:left;border:1px solid #ded4c4;box-shadow:0 2px 5px #3824090b;background:#fffefa;padding:8px 10px;border-radius:15px}
+.leadOption.stay{background:linear-gradient(115deg,#e0f6f1,#f9fffb);border-color:#378785}
+.leadOption img{width:54px;height:54px}
+.leadData{flex:1;min-width:0}
+.leadData b{min-width:0;font:700 16px/1.12 var(--face);overflow-wrap:anywhere}
+.leadData .line{gap:4px;flex-wrap:wrap}
+.leadData small{font-size:12px;white-space:nowrap}
+.leadData .hp{margin:4px 0;height:8px;border-width:1px}
+.leadData .type{font-size:11px;padding:3px 5px;gap:3px}
+.leadData .type svg{width:12px;height:12px}
+.leadAction{display:grid;justify-items:center;gap:4px;width:87px}
+.leadAction b{display:flex;gap:4px;align-items:center;font-size:14px;color:#244567}
+.leadAction svg{width:15px;height:15px}
+.stay .leadAction b,.leadAction .strongMove{color:#086c61}
+.leadAction small{font-size:12px}
+.freeChoice{display:flex;align-items:center;gap:10px;margin:4px 0;color:#755128;font-size:13px}
+.freeChoice:before,.freeChoice:after{content:"";flex:1;height:1px;background:#dcc9a7}
+@media(max-width:415px),(max-height:740px){
+ .leadOption{padding:7px;gap:6px}
+ .leadOption img{width:44px;height:48px}
+ .leadAction{width:76px}
+ .leadAction small,.leadData small{font-size:11px}
+ .handoff{gap:6px}
+ .nextFoe img{width:58px;height:58px}
+}
+@media(max-width:350px){
+ .leadOption img{width:36px}
+ .leadAction{width:62px;text-align:center}
+ .leadAction svg{display:none}
+ .leadData b{font-size:14px}
+ .leadData .type svg{display:none}
+}
