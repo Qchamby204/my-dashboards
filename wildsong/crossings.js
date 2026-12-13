@@ -192,7 +192,7 @@ function trailVictory(){
  let fresh=!has('trainer'+n+'-'),before=totalRoad();
  flag('trainer'+n+'-');
  if(n===0&&has('lookout'))flag('pupil');
- if(n===1&&has('fork')&&!has('dispatch'))flag('dispatch');
+ if(n===1&&has('fork')&&!has('trailHelp'))flag('trailHelp');
  if(fresh){S.items.tonic+=2;S.items.brew++;growBond(ally(),3)}
  const all=totalRoad()===40&&before===39;if(all){S.flags.pathMaster=1;S.coins+=2000;S.items.prism+=12}
  if(n>=14&&S.i===3)return fernWin(n,d,fresh,dest);
@@ -213,7 +213,7 @@ function passageAction(id){
  if(id==='heal'){healAll();song([523,659,784]);return msg('Spring camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div>Your team recovered HP and move uses.')}
  if(id==='shop')return shopUI();
  if(id==='fork'){
-  if(has('dispatch'))return windJournal();
+  if(has('fork')&&has('trailHelp'))return windJournal();
   return modal('Two ways up','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#081735df,transparent),url('+routeArt(i)+')"><h3>'+pathNames[i][0]+'</h3></div><p>Both paths lead to the '+iconsByRoute[i].toLowerCase()+'. Come back for the other route whenever you like.</p><button class="row flex forkChoice" onclick="takePath(0)">'+person(trainerData(1).actor)+'<div><b>Take the ridge</b><small>'+trainerData(1).title+' • Battle for XP and nectar</small></div></button><button class="row flex forkChoice" onclick="takePath(1)">'+img(locationData().w[1])+'<div><b>Explore the reeds</b><small>A wild '+names[locationData().w[1]]+' • Befriend or feed</small></div></button></div>')
  }
  if(p.trainer!==undefined){
@@ -247,7 +247,7 @@ function takePath(n){
  chapterState().track=n;flag('fork');save();hud();go(n?'reeds':'ridge')
 }
 function reedVisit(meet){
- closeUI();if(has('fork'))flag('dispatch');
+ closeUI();if(has('fork'))flag('trailHelp');
  if(!has('fed')){flag('fed');growBond(lead(),3);S.items.chime+=2}
  save();hud();if(meet)encounter(locationData().w[1]);else toast('A soft reply • '+windTask())
 }

@@ -95,7 +95,7 @@ function backToCoast(end=false){
 function trailTarget(){
  const c=chapterState();
  if(!has('fork'))return 'fork';
- if(!has('dispatch'))return c.track===1?'reeds':'ridge';
+ if(!has('trailHelp'))return c.track===1?'reeds':'ridge';
  if(!has('lookout'))return 'lookout';
  if(!has('pupil'))return 'coach0';
  if(!has('signalA'))return 'signalA';
@@ -201,7 +201,7 @@ function rideTo(id){
 }
 function windJournal(){
  const i=S.i,t=trailTarget();
- modal(trailModeName(),'<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#07172beb,transparent),url('+routeArt(i)+')"><div class="tiny gold">Windways • '+areas[i].n+'</div><h2>'+windTask()+'</h2></div><p>'+windHint()+'</p>'+btn(ico('star')+' '+windTask(),"go(taskId())",'primary')+'<div class="grid">'+btn('Trail map','islandMap()','small')+btn('Ride','mountPanel()','small sea')+'</div><div class="questList">'+['fork','dispatch','lookout','pupil','signalA','signalB','rescue'].map((k,n)=>'<div class="'+(has(k)?'done':'')+'">'+ico(has(k)?'check':'star')+['Choose a path','Help at the fork',iconsByRoute[i],'Learn the field rule',rescueCases[i].a[0],rescueCases[i].b[0],rescueCases[i].goal][n]+'</div>').join('')+'</div>'+(has('signalA')?'<p>'+rescueCases[i].a[2]+'</p>':'')+(has('signalB')?'<p>'+rescueCases[i].b[2]+'</p>':'')+trailChecklist()+btn('Return to coast','backToCoast()','small')+'</div>')
+ modal(trailModeName(),'<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#07172beb,transparent),url('+routeArt(i)+')"><div class="tiny gold">Windways • '+areas[i].n+'</div><h2>'+windTask()+'</h2></div><p>'+windHint()+'</p>'+btn(ico('star')+' '+windTask(),"go(taskId())",'primary')+'<div class="grid">'+btn('Trail map','islandMap()','small')+btn('Ride','mountPanel()','small sea')+'</div><div class="questList">'+['fork','trailHelp','lookout','pupil','signalA','signalB','rescue'].map((k,n)=>'<div class="'+(has(k)?'done':'')+'">'+ico(has(k)?'check':'star')+['Choose a path','Help at the fork',iconsByRoute[i],'Learn the field rule',rescueCases[i].a[0],rescueCases[i].b[0],rescueCases[i].goal][n]+'</div>').join('')+'</div>'+(has('signalA')?'<p>'+rescueCases[i].a[2]+'</p>':'')+(has('signalB')?'<p>'+rescueCases[i].b[2]+'</p>':'')+trailChecklist()+btn('Return to coast','backToCoast()','small')+'</div>')
 }
 function trailChecklist(){
  return '<h3>Local challengers</h3><div class="waypoints">'+[0,1,2,3,4].map(j=>'<button onclick="go(\''+(j===1?'ridge':'coach'+j)+'\')">'+ico(has('trainer'+j+'-')?'check':'star')+' '+trainerData(j).title+'</button>').join('')+'</div><div class="grid">'+['reef','roost'].map(k=>btn((has(k)?'✓ ':'')+(k==='reef'?'Tide pool':'Cloud nest'),"rideTo('"+k+"')",'small')).join('')+'</div><small>Return on Tidalis or Redgale for new encounters and memories.</small>'

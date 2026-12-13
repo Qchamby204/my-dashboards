@@ -74,7 +74,7 @@ function opening(replay=false){
 }
 function newSaveExtras(){
  if(!openingChoice&&firstNotes.length===3)S.tune=firstNotes.slice();
- S.windways=1;S.hero=heroName;S.call=openingChoice;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
+ S.splitTrails=1;S.windways=1;S.hero=heroName;S.call=openingChoice;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
 }
 function upgrade(d){
  if(!d)return d;
@@ -85,6 +85,15 @@ function upgrade(d){
  d.chapter??={};d.veteran=!!d.veteran;d.log??=[];d.hero=typeof d.hero==='string'?d.hero.slice(0,16):'Rowan';d.charms??=[];d.charm??='';
  d.ribbons=Array.isArray(d.ribbons)?d.ribbons.filter(n=>Number.isInteger(n)&&n>=0&&n<4):[];
  if(!d.ribbons.includes(d.dye))delete d.dye;
+ // Older saves used dispatch for both the Starline and Windways. Preserve
+ // mail progress and infer a completed fork only from actual trail evidence.
+ if(!d.splitTrails){
+  for(let i=0;i<8;i++){
+   const f=d.flags;
+   if(f['fork'+i]&&(f['lookout'+i]||f['dispatch'+i]&&(f['trainer1-'+i]||f['fed'+i])))f['trailHelp'+i]=1
+  }
+  d.splitTrails=1
+ }
  if(!d.windways){
   for(let n=0;n<8;n++)if(d.crests>n||d.flags['deep'+n]||d.flags['span'+n]||n===d.i&&d.area==='vault')d.flags['legacyRoad'+n]=1;
   d.windways=1
