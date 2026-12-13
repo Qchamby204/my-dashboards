@@ -42,6 +42,13 @@ try{
   const original=await record();
   assert(await p.locator('.k-feature img').evaluate(n=>n.complete&&n.naturalWidth>0));
   assert.equal(await p.locator('#cards .recipe-card').count(),24);
+  const covers=p.locator('#cards img.k-thumb');
+  assert.equal(await covers.count(),24);
+  assert.equal(new Set(await covers.evaluateAll(images=>images.map(i=>i.src))).size,24);
+  await covers.evaluateAll(images=>Promise.all(images.map(i=>{i.loading='eager';return i.decode();})));
+  assert(await covers.evaluateAll(images=>images.every(i=>i.naturalWidth>0&&i.offsetWidth>150&&i.offsetHeight>=130)));
+  await covers.first().scrollIntoViewIfNeeded();
+  await p.screenshot({path:path.join(out,'chef-photos-'+width+'.png')});
   assert(await p.evaluate(()=>!!window.ChefHUD&&document.documentElement.classList.contains('hud-on')));
   const firstPick=await p.locator('.k-feature h2').innerText();
   await p.locator('#k-next-pick').click();
@@ -80,6 +87,7 @@ try{
   assert.match(await p.locator('#prep-coverage').innerText(),/4 portions to make/);
   await p.locator('#prep-save').click();assert.equal(new URL(p.url()).hash,'#planner');
   const prep=await p.evaluate(()=>Object.values(state.preparations)[0]);assert.equal(prep.startDate,tomorrow);assert.equal(prep.days,1);
+  assert(await p.locator('#week img.chef-meal-art').first().isVisible());
   await p.locator('#week [data-cook]').first().click();assert.equal(await p.locator('#cook-servings').inputValue(),'4');
   await p.locator('[data-cook-view="method"]').click();await p.locator('#cook-steps input').first().check();await p.keyboard.press('Escape');
   await go(p,'Shop');await p.locator('#g-copy').click();copied=await p.evaluate(()=>window.testClipboard);
@@ -92,6 +100,29 @@ try{
   assert(await p.locator('#g-export').evaluate(n=>n.selectionEnd-n.selectionStart===n.value.length));
   await p.locator('[data-extra-remove]').click();assert.equal(await p.locator('[data-extra-check]').count(),0);
   await p.goBack();await p.waitForSelector('#week-view');assert.equal(new URL(p.url()).hash,'#planner');
+  // A returning cook may have a five-portion cookbook dinner, not a daily pick.
+  assert(await p.evaluate(()=>savePreparation(daysPlan('d34',localDateKey(),1,5))));
+  await go(p,'Recipes');await p.reload();await p.waitForSelector('.k-cover');
+  const saved=await record();
+  assert.match(await p.locator('.k-feature h2').innerText(),/Jerk Chicken/);
+  assert.match(await p.locator('.k-feature-time').innerText(),/5 portions/);
+  const hero=p.locator('.k-cover');
+  await hero.evaluate(i=>i.decode());
+  assert.match(await hero.getAttribute('src'),/chef-jerk-chicken/);
+  assert(await hero.evaluate(i=>i.offsetWidth>200&&i.offsetHeight>150&&i.naturalWidth>0));
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'saved dinner fits '+width);
+  await p.screenshot({path:path.join(out,'chef-planned-'+width+'.png')});
+  await p.locator('.k-feature [data-cook]').click();
+  assert.equal(await p.locator('#cook-servings').inputValue(),'5');
+  assert(await p.locator('#cook-photo img').isVisible());await p.keyboard.press('Escape');
+  await p.locator('#k-feature-plan').click();await p.locator('#prep-cancel').click();
+  assert.equal(await record(),saved);
+  await p.route('**/chef-jerk-chicken.webp',route=>route.abort());
+  await p.reload();
+  await p.waitForSelector('.k-cover[src$="chef-prep-board.webp"]');
+  await hero.evaluate(i=>i.decode());
+  assert.match(await p.locator('.k-feature h2').innerText(),/Jerk Chicken/);
+  assert.equal(await record(),saved);
   assert.deepEqual(errors,[]);reports.push({theme,width,size});await ctx.close();
  }
  console.log(engine+': '+reports.length+' responsive Chef cooking, plan and shopping journeys passed');

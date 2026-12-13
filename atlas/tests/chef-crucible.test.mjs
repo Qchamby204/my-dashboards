@@ -767,3 +767,20 @@ test('New menus consolidate shared ingredients and scale down without lunches',(
   }
   assert.equal(additions.size,12);
 });
+
+test('Cookbook plans keep their photos without changing the saved meal or its portions',()=>{
+  const controls=chefControls();
+  const a=app('chef',{...chefState(),plan:{mon:{dinner:'d34'}},portions:{mon:{dinner:5}}},{document:controls.document});
+  const before=a.json('state');
+  a.run('renderPlanner()');
+  assert.match(controls.nodes.get('#chef-tonight').innerHTML,/chef-jerk-chicken\.webp/);
+  assert.match(a.run('weekRecipesHtml()'),/chef-jerk-chicken\.webp/);
+  assert.match(a.run('cardHtml(BY_ID.d34,false)'),/chef-jerk-chicken\.webp/);
+  assert.match(a.run('dishImage("d35","k-cover",true)'),/chef-prep-board\.webp/);
+  assert.equal(a.run('dishImage("d35","k-thumb")'),'');
+  for(const file of a.json('[kitchenPhoto("d34"),kitchenBackdrop]')){
+    assert.equal(readFileSync(new URL('../../'+file,import.meta.url)).subarray(8,12).toString(),'WEBP');
+  }
+  assert.deepEqual(a.json('state'),before);
+  assert.deepEqual(a.writes,[]);
+});
