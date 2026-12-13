@@ -65,8 +65,23 @@ function practiceHint(){
  const guard=heavy?'Heavy • ':'';
  return m?'<span class="intent '+(heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · '+damageLabel(false,m.key):''))+'</span>':''
 }
+// Story tips everyday fights towards the player. Keep special matches, bosses
+// and higher difficulties on their own rules, including on a resumed turn.
+const storyWild={dealt:1.12,taken:.70,recovery:.15};
+const storyTrainer={dealt:1.08,taken:.80};
+function storyBalance(){
+ if(S.standard||S.veteran||B.standard||B.veteran||B.event)return;
+ if(B.kind==='wild'){
+  // The two ancient duets use the wild encounter screen.
+  const id=opponent().id;
+  if(id!==49&&id!==50&&!secretId(id))return storyWild;
+ }else if(['guard','road','extra','trial','warden','nix','tavi','jun','linn'].includes(B.kind)||
+          (B.kind==='rail'&&!S.flags.lastRun))return storyTrainer
+}
 function startTactics(){
  B=S.battle;
+ // Missing HP stays comparable when an XP gain changes a partner's max HP.
+ if(storyBalance()?.recovery)B.entryMissing=party().map(m=>maxhp(m)-m.hp);
  if(B.kind==='road'){B.routeId=chapterState().challenger;B.coach=trainerData(B.routeId).actor}
  prepareRival(); coachRivals();if(B.starTide)tuneStarTide();
  if(S.veteran&&(!wild()||legendFight())){
@@ -161,6 +176,9 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  if(B.shower&&m.t===3)dmg*=1.12;
  if(!own&&B.them.reversed===B.turn)return 0;
  dmg=techniqueDamage(own,dmg,m,preview);
+ // Forecasts and real hits share this path. Apply before lethal-hit gear.
+ const balance=storyBalance();
+ if(balance&&m.fx!=='mercy')dmg*=own?balance.dealt:balance.taken;
  dmg=partnersHit(own,dmg,m,preview);
  const threshold=own&&legendFight()&&target.id>=276&&!B.descent?1:0;
  return Math.min(target.hp-Math.max(threshold,m.fx==='mercy'?1:0),Math.max(1,Math.round(dmg)))

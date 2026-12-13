@@ -265,6 +265,22 @@ function rewardXP(e,caught){
  if(m.lv===60)m.xp=0;
  }
 }
+function recoverAfterWild(result){
+ if(!B.entryMissing||!['win','caught'].includes(result))return '';
+ const fraction=storyBalance()?.recovery;
+ if(!fraction)return '';
+ const notes=[];
+ for(const i of B.participants){
+  const m=party()[i],prior=B.entryMissing[i];
+  if(!m?.hp||!Number.isInteger(prior)||prior<0)continue;
+  const max=maxhp(m),lost=max-m.hp-prior;
+  if(lost<=0)continue;
+  const gain=Math.min(lost,Math.round(max*fraction));
+  m.hp+=gain;
+  notes.push(name(m)+' +'+gain+' HP')
+ }
+ return notes.length?'<div class="bondUp">'+notes.join(' · ')+'</div>':''
+}
 function finish(result){
  if(B.kind==='echo')return finishEcho(result);
  busy=false;let i=S.i,a=locationData(),kind=B.kind,w=wild(),m=opponent(),first=!S.flags[kind+i],reward=0,story='',title='',extra='',button=railMode()?'Back to the line':'Back to island',after=closeUI;
@@ -376,7 +392,7 @@ function finish(result){
  if(B.event){
   story+='<p>'+settleExhibition(result)+'</p>';after=pavilion;button='Back to the Pavilion'
  }
- let destination=B.resumeWalk,gained=gainBars(B.gains),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
+ let destination=B.resumeWalk,gained=recoverAfterWild(result)+gainBars(B.gains),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
  S.safe=4;S.battle=null;B=null;save();showMap();
  if(result==='run'){if(kind==='legend'&&m.id===141)return fernRoom(5);if(under)return openDive();if(after===coveIntro)return coveIntro();if(destination&&thingsMap.has(destination))go(destination);toast(kind==='legend'?'The legend will wait at the altar.':'Slipped away safely.');return}
  let levels=rewards.filter(r=>r.lv).map(r=>'<div>'+names[r.id]+' reached Lv. '+r.lv+(r.skill?' • Unlocked '+moves[r.skill].name:'')+'</div>').join('');
