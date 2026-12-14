@@ -10,7 +10,7 @@ const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'te
 const origin='https://qchamby204.github.io/my-dashboards/';
 const browser=await createRequire(import.meta.url)('playwright')[engine].launch();
 try{
-  const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/Winnipeg',reducedMotion:'reduce',serviceWorkers:'block'});
+  const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light',timezoneId:'America/Winnipeg',reducedMotion:'reduce',serviceWorkers:'block'});
   // No network requests or activity in a real dashboard.
   await context.route('**/*',async route=>{
     const url=route.request().url();
@@ -32,6 +32,19 @@ try{
   await p.locator('.ax-review').click();
   await p.locator('#pw-ops').filter({hasText:/1 overdue/}).waitFor();
   assert(!(await p.locator('#practice').innerText()).includes('Hidden title'));
+  const contrast=await p.locator('#pw-next').evaluate(heading=>{
+    function luminance(colour){
+      const [r,g,b]=colour.match(/[\d.]+/g).slice(0,3).map(n=>{
+        const c=Number(n)/255;
+        return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4;
+      });
+      return 0.2126*r+0.7152*g+0.0722*b;
+    }
+    const fore=luminance(getComputedStyle(heading).color);
+    const back=luminance(getComputedStyle(heading.closest('.pw-lead')).backgroundColor);
+    return (Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05);
+  });
+  assert(contrast>=4.5,'The first action is legible on the coloured card in light mode');
   await p.locator('#results summary').click();
   await p.locator('[name=meetings]').fill('0');
   await p.locator('#week-save').click();

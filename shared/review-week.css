@@ -14,7 +14,7 @@ html[data-atlas-app="review"] .review-top h1:before{display:none!important}
 #practice small{display:block;font-size:.93rem;margin-top:.15rem}
 .pw-lead{background:#203443;color:#fff7eb;border-radius:26px;padding:clamp(1.4rem,4vw,2.4rem);isolation:isolate;position:relative;overflow:hidden}
 .pw-focus{max-width:69%;position:relative}
-#practice .pw-focus h2{font-size:clamp(1.7rem,4vw,2.35rem);margin:.8rem 0 .5rem;line-height:1.08}
+#practice .pw-focus h2{color:#fff7eb!important;font-size:clamp(1.7rem,4vw,2.35rem);margin:.8rem 0 .5rem;line-height:1.08}
 #practice .pw-focus p{font-size:1.03rem;max-width:31rem;color:#e7ecef}
 .pw-stamp{font-size:.9rem;letter-spacing:.012em;font-weight:600;color:#f6d296}
 .pw-orbit{position:absolute;right:0;top:50%;transform:translateY(-50%);width:33%;color:#c6a575;z-index:-1}

@@ -1025,7 +1025,7 @@ function renderCalendar(){
  return `
  <div class="card">
   <h2 style="margin-top:0">Schedule a script</h2>
-  <div class="hint">Pick a script, pick a day, done. Or tap any day in the grid below and use Schedule here. Either way it lands on the calendar and in the month list.</div>
+  <div class="hint">Choose a planned date for your script. This calendar is local. Confirm review in Script Vault and record what went live in Cadence.</div>
   ${unsched.length?`<div class="row">
    <select id="calPickScript" aria-label="Script to schedule" style="flex:1;min-width:150px">${unsched.map(v=>`<option value="${v.id}">${v.fmt==='short'?'[S] ':'[L] '}${esc(v.title.slice(0,48))}</option>`).join('')}</select>
    <input type="date" id="calPickDate" style="width:auto">
