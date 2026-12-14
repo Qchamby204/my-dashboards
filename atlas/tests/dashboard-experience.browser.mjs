@@ -96,7 +96,16 @@ try{
    if(file==='communication-trainer'){await p.locator('#communication-focus>summary').click();await p.locator('[data-communication-goal="clarity"]').click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('mc_profile')).goal),'clarity');await p.reload();await p.waitForTimeout(400);assert.equal(await p.locator('[data-communication-goal]').count(),0);await p.goto(origin+'/'+file+'.html#investing-today');await p.waitForTimeout(400);assert.equal(await p.locator('[data-investing-goal="statements"]').count(),1);await p.locator('[data-investing-goal="statements"]').click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('crucible:state')).goal),'statements');await p.waitForFunction(()=>document.getElementById('communicator-reference')?.value==='statements');await p.reload();await p.waitForTimeout(400);assert.equal(await p.locator('#communicator-reference').inputValue(),'statements');}
    if(file==='the-library'){await p.locator('[data-action="choose-goal"][data-goal="understand"]').click();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('atlas.library.v1')).goal),'understand');await p.reload();await p.waitForTimeout(250);assert.equal(await p.locator('[data-action="choose-goal"]').count(),0);}
    if(file==='prospecting-command-center'){assert.equal(await p.evaluate(()=>CONTACTS.length),0);assert.match(await p.locator('body').textContent(),/Import.*contact/i);}
-   if(file==='the-hourglass'){const clear=await p.evaluate(()=>[...document.querySelectorAll('.hourglass-upcoming-row')].every(row=>{const a=row.querySelector('a').getBoundingClientRect(),b=row.querySelector('.hourglass-until').getBoundingClientRect();return a.width>100&&(a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right);}));assert(clear,'Hourglass planning action has its own row');const colors=await p.evaluate(()=>[getComputedStyle(document.querySelector('.hg-meter i')).backgroundColor,getComputedStyle(document.querySelector('.hg-meter')).backgroundColor]);assert.notEqual(colors[0],colors[1],'Time progress remains visible');}
+   if(file==='the-hourglass'){
+     const clear=await p.evaluate(()=>[...document.querySelectorAll('.hgx-tl:not(.past) li')].every(row=>{
+       const a=row.querySelector('.hgx-tl-main').getBoundingClientRect(),b=row.querySelector('.hgx-tl-until').getBoundingClientRect();
+       return a.width>0&&b.width>0&&(a.bottom<=b.top||a.top>=b.bottom||a.right<=b.left||a.left>=b.right);
+     }));
+     assert(clear,'Milestone and its time remaining do not overlap');
+     assert(await p.locator('.hgx-tl-head [data-hourglass-action=add]').isVisible(),'Planning action stays visible');
+     const colors=await p.evaluate(()=>['.hgx-bands i.lived','.hgx-bands i.free'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor));
+     assert.notEqual(colors[0],colors[1],'Time progress remains visible');
+   }
    if(file==='the-chef'){await p.goto(origin+'/'+file+'.html#planner');assert.equal(await p.locator('#tab-planner').isVisible(),true);}
    await p.close();
   }

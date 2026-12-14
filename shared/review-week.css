@@ -36,6 +36,7 @@ html[data-atlas-app="review"] .review-top h1:before{display:none!important}
 #practice .pw-info summary{font-size:1rem;color:var(--neo-muted);letter-spacing:0}
 #practice details.pw-panel{padding-block:1rem}
 #practice :is(details p,form,.pw-fields,.pw-actions){margin-top:1rem}
+#practice #pw-health{white-space:pre-line}
 #practice #week-message:empty{display:none}
 #practice label{display:flex;flex-direction:column;gap:.4rem;justify-content:flex-end;font-weight:600}
 #practice :is(input,select,textarea){padding:.6rem .85rem;box-sizing:border-box;width:100%;min-width:0;min-height:46px;font:inherit;color:var(--neo-ink);background:var(--neo-canvas);border-radius:14px;border:1px solid var(--neo-line);box-shadow:none}

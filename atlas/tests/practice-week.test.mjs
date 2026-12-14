@@ -81,7 +81,8 @@ test('Friday totals preserve zeros, refuse text and stale saves and round trip w
 test('successful Pages deployment cannot hide a failed release check or reuse an old success',()=>{
   const sha='a'.repeat(40),base={head_sha:sha,head_branch:'main',status:'completed',conclusion:'success'};
   const runs=[{...base,name:'pages build and deployment'},{...base,name:'Release consistency',head_sha:'b'.repeat(40)}];
-  assert.deepEqual(P.releaseStatus(sha,runs),{checks:'Unknown',pages:'Passed'});
+  assert.deepEqual(P.releaseStatus(sha,runs),{checks:'Unknown',pages:'Passed',dashboards:'Unknown',life:'Unknown'});
   runs.push({...base,name:'Release consistency',conclusion:'failure'});
-  assert.deepEqual(P.releaseStatus(sha,runs),{checks:'Failed',pages:'Passed'});
+  runs.push({...base,name:'Dashboard regression checks',status:'in_progress'});
+  assert.deepEqual(P.releaseStatus(sha,runs),{checks:'Failed',pages:'Passed',dashboards:'Pending',life:'Unknown'});
 });

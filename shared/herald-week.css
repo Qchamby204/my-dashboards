@@ -1,4 +1,4 @@
-.hw-dialog{box-sizing:border-box;width:min(93vw,30rem);max-height:84dvh;overflow:auto;overscroll-behavior:contain;color:var(--neo-ink);background:var(--neo-content-surface);border:1px solid var(--neo-line);border-radius:24px;padding:1.4rem}
+.hw-dialog{margin:auto;inset:0;box-sizing:border-box;width:min(93vw,30rem);max-height:84dvh;overflow:auto;overscroll-behavior:contain;color:var(--neo-ink);background:var(--neo-content-surface);border:1px solid var(--neo-line);border-radius:24px;padding:1.4rem}
 .hw-dialog::backdrop{background:rgb(14 21 37/.65)}
 .hw-week{overflow-wrap:anywhere;min-width:0}
 .hw-week h2{margin:0 0 .65rem;letter-spacing:-.025em}

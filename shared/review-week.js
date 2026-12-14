@@ -44,7 +44,7 @@ function update() {
   hideExport();
   el('week-select').innerHTML=Array.from({length:13},(_,n)=>{
     const w=P.plus(week,-7*n);
-    return '<option value="'+w+'"'+(w===selected?' selected':'')+'>'+format(w)+(n?'':' · This week')+'</option>';
+    return '<option value="'+w+'"'+(w===selected?' selected':'')+'>'+(n?format(w):'This week · '+P.pretty(w))+'</option>';
   }).join('');
   const row=weeks?.[selected]||{},prev=weeks?.[P.plus(selected,-7)];
   for(const field of Object.keys(P.fields)){
@@ -103,8 +103,8 @@ el('pw-check').onclick=async()=>{
     const {sha}=await get('commits/main');
     if(!/^[0-9a-f]{40}$/.test(sha))throw Error();
     const data=await get('actions/runs?head_sha='+sha+'&per_page=50');
-    const {checks,pages}=P.releaseStatus(sha,data.workflow_runs);
-    output.textContent='Checks · '+checks+'   /   Pages · '+pages+'   /   '+sha.slice(0,7)+' · '+new Date().toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});
+    const {checks,pages,dashboards,life}=P.releaseStatus(sha,data.workflow_runs);
+    output.textContent='Release consistency · '+checks+'\nDashboards · '+dashboards+'\nLife Map · '+life+'\nPages · '+pages+'\n'+sha.slice(0,7)+' · '+new Date().toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});
   }catch{output.textContent='Could not verify this release. Open GitHub for the latest results.';}
   finally{clearTimeout(timer);button.disabled=false;}
 };

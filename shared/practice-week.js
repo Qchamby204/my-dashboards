@@ -88,7 +88,8 @@
       if(run.status!=='completed') return 'Pending';
       return run.conclusion==='success'?'Passed':run.conclusion==='failure'?'Failed':'Unverified';
     }
-    return {checks:check('Release consistency'),pages:check('pages build and deployment')};
+    return {checks:check('Release consistency'),pages:check('pages build and deployment'),
+      dashboards:check('Dashboard regression checks'),life:check('Life Map regression checks')};
   }
   globalThis.AtlasPractice=Object.freeze({key,fields,targets,labels,today,valid,plus,monday,pretty,publications,parse,saveWeek,version,invalidate,releaseStatus});
 })();
