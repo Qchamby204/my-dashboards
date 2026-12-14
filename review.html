@@ -16,7 +16,9 @@
   <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
   <link rel="stylesheet" href="shared/review.css?v=ae550485e3c8">
 <link rel="stylesheet" href="shared/remaining-sports.css?v=a9239f1402d6">
-<style>.atlas-return{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;color:inherit;text-decoration:none;border-radius:10px}.atlas-return:hover,.atlas-return:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent)}.atlas-return:focus-visible{outline:2px solid currentColor;outline-offset:-2px}.atlas-return svg{display:block;width:20px;height:20px;flex:none}.atlas-brand-group{display:flex;align-items:center;min-width:0;gap:4px}.review-top{justify-content:flex-start;align-items:flex-start}.review-top>div{flex:1}</style><link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/review-32.png?v=a65f12c85a51">
+<style>.atlas-return{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;color:inherit;text-decoration:none;border-radius:10px}.atlas-return:hover,.atlas-return:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent)}.atlas-return:focus-visible{outline:2px solid currentColor;outline-offset:-2px}.atlas-return svg{display:block;width:20px;height:20px;flex:none}.atlas-brand-group{display:flex;align-items:center;min-width:0;gap:4px}.review-top{justify-content:flex-start;align-items:flex-start}.review-top>div{flex:1}</style><link rel="stylesheet" href="shared/review-week.css?v=06ab90f3f7b0">
+<script src="shared/practice-week.js?v=dab45aad2757"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/review-32.png?v=a65f12c85a51">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/review-64.png?v=ae5f793ce711">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/review-apple.png?v=23d0c32dc554">
 </head>
@@ -24,12 +26,72 @@
   <main class="review-shell" id="main">
     <header class="review-top"><a class="atlas-return" href="https://qchamby204.github.io/my-dashboards/" aria-label="Back to Atlas" title="Back to Atlas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg></a>
       <div>
-        <p class="review-kicker">Atlas OS · System feedback</p>
+        <p class="review-kicker">Atlas</p>
         <h1>The Review</h1>
-        <p>What you used, what actually changed, and where the suite paid off. Read-only by design: Review observes the system without becoming another place to manage it.</p>
       </div>
     </header>
 
+    <nav class="pw-nav" aria-label="Review views"><a href="#practice">Practice week</a><a href="#activity">Atlas activity</a></nav>
+    <section id="practice" aria-label="Practice week">
+      <article class="pw-lead">
+        <div class="pw-orbit" aria-hidden="true">
+          <svg viewBox="0 0 280 230" fill="none" stroke="currentColor">
+            <circle cx="141" cy="116" r="98"/><circle cx="141" cy="116" r="82"/>
+            <circle cx="141" cy="116" r="108" stroke-dasharray="1 9"/>
+            <path d="M141 4v224M29 116h224M74 49l134 134M208 49L74 183" opacity=".4"/>
+            <path d="m183 42-27 86-57 62 23-87Z" fill="#eed5a5" stroke="none"/>
+            <path d="m183 42-42 74-19-13M99 190l42-74 15 12" fill="#b88b55" stroke="none"/>
+            <circle cx="141" cy="116" r="9" fill="#263843" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="pw-focus">
+          <div class="pw-stamp" id="pw-period">Practice week</div>
+          <h2 id="pw-next">This week</h2>
+          <p id="pw-sub">Reading the records saved in this browser.</p>
+          <a id="pw-action" href="operations-cadence.html">Open Operations</a>
+        </div>
+      </article>
+      <div class="pw-panes">
+        <section class="pw-panel">
+          <h2>Today</h2>
+          <a class="pw-row" href="operations-cadence.html"><span>Operations Cadence<small id="pw-ops"></small></span></a>
+          <a class="pw-row" href="life-map.html"><span>Life Map<small id="pw-life"></small></span></a>
+        </section>
+        <section class="pw-panel">
+          <h2>Publishing this week</h2>
+          <div class="pw-numbers">
+            <span id="pw-long"><b>— / 1</b>Episode</span><span id="pw-short"><b>— / 2</b>Clips</span><span id="pw-linkedin"><b>— / 1</b>LinkedIn post</span>
+          </div>
+          <a class="pw-row" href="the-herald.html#cadence"><span>The Herald<small id="pw-progress"></small><small id="pw-warnings"></small></span></a>
+        </section>
+      </div>
+      <details id="results" class="pw-panel">
+        <summary><span>Friday review<small id="pw-saved"></small></span></summary>
+        <form id="week-form">
+          <label>Week of <select id="week-select"></select></label>
+          <p>Enter weekly counts only. Use zero for none and leave unknowns blank. Keep client details in Salesforce.</p>
+          <div class="pw-fields"></div>
+          <div class="pw-actions">
+            <button type="submit" id="week-save">Save totals</button>
+            <button type="button" id="week-copy">Copy review prompt</button>
+            <button type="button" id="week-reload">Reload saved totals</button>
+          </div>
+          <p id="week-message" role="status"></p>
+          <textarea id="week-export" rows="8" readonly hidden aria-label="Review prompt"></textarea>
+        </form>
+      </details>
+      <details class="pw-panel">
+        <summary><span>Release checks<small>Compare tests and deployment for the same GitHub change.</small></span></summary>
+        <p id="pw-health" role="status">Check the latest public version of Atlas on demand. No practice records are sent.</p>
+        <div class="pw-actions"><button type="button" id="pw-check">Check release</button><a href="https://github.com/Qchamby204/my-dashboards/actions" rel="noreferrer">Open GitHub</a></div>
+      </details>
+      <details class="pw-info">
+        <summary>Where these numbers come from</summary>
+        <p>Operations counts dated and recurring items due through today, including captured tasks. Life Map counts unfinished projects due through today or planned for today. The Herald counts actual publication dates from Monday through Sunday in Winnipeg.</p>
+        <p>Use the same browser and site as your dashboards. Only the weekly totals you enter are saved here, with the Atlas backup. These counts do not sync with Salesforce, Outlook, other devices or the separate private Atlas site.</p>
+      </details>
+    </section>
+    <div id="activity">
     <nav class="review-period" aria-label="Review period">
       <button type="button" data-days="7" aria-pressed="true">7 days</button>
       <button type="button" data-days="28" aria-pressed="false">4 weeks</button>
@@ -84,7 +146,24 @@
       <p>Review activity stays in this browser. It records app visits, approximate active time, and whether an app saved a change. It does not copy the contents of your dashboard records into the activity log. Apps hosted on the separate private Atlas origin can currently be counted when launched from Atlas, but their inside-app activity is not visible to this browser-local Review.</p>
       <button class="review-danger" id="clearReview" type="button">Clear Review activity history</button>
     </details>
+    </div>
   </main>
+  <script>
+    function reviewRoute(){
+      const activity=location.hash==='#activity';
+      document.getElementById('activity').hidden=!activity;
+      document.getElementById('practice').hidden=activity;
+      for(const a of document.querySelectorAll('.pw-nav a')){
+        if(a.hash===(activity?'#activity':'#practice'))a.setAttribute('aria-current','page');
+        else a.removeAttribute('aria-current');
+      }
+      if(location.hash==='#results')document.getElementById('results').open=true;
+      else window.scrollTo(0,0);
+    }
+    addEventListener('hashchange',reviewRoute);
+    reviewRoute();
+  </script>
+  <script type="module" src="shared/review-week.js?v=d86fca84d144"></script>
   <script type="module" src="shared/review.js?v=d6d7de0213e8"></script>
 </body>
 </html>

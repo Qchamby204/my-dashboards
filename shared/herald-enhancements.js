@@ -13,7 +13,7 @@
     }
     function persist(){
       clearTimeout(timer);
-      try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Write not retained');dirty=false;failed=false;}
+      try{S.videos.forEach(v=>window.AtlasPractice?.invalidate(v));const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Write not retained');dirty=false;failed=false;}
       catch{dirty=true;failed=true;}
       status();return !failed;
     }
@@ -31,7 +31,7 @@
     const openings={
       vault:['Your next story','Script Vault','Write a script','Shape an idea, refine its packaging and keep every draft together.'],
       calendar:['Make room for your stories','Publishing calendar','See the calendar','Give each story a date and see the month take shape.'],
-      cadence:['Find your rhythm','Weekly cadence','See this week','Keep your publishing and engagement rhythm in view.'],
+      cadence:['One question, four pieces','Weekly cadence','See this week','One episode, two clips and one LinkedIn post.'],
       metrics:['Learn from what lands','Channel metrics','See the results','Review the numbers you’ve recorded and the stories behind them.']
     };
     const stagePrompts={draft:'Edit script',approved:'Review recording script',produced:'Review edited script',scheduled:'Review scheduled script',published:'Read published script'};
@@ -51,6 +51,8 @@
       const story=vById(control.dataset.heraldStage),next=control.value;
       if(!story||!STAGES.includes(next)||story.status===next)return;
       const from=STAGES.indexOf(story.status),to=STAGES.indexOf(next),inOpening=!!control.closest('.herald-opening');
+      if(['published','scheduled'].includes(next)){control.value=story.status;window.HeraldRelease?.gate(story,next);return;}
+      delete story.releaseCheck;delete story.publishedDay;
       story.status=next;openVid=story.id;
       const saved=save();renderAll();
       let selector=inOpening?'.herald-production select':'[data-herald-id] .vbody [data-herald-stage]';
@@ -70,9 +72,9 @@
         return n+' '+(n===1?'script':'scripts')+' on the calendar for '+new Date(calYM.y,calYM.m,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
       }
       if(kind==='cadence'){
-        const days=cadenceDays(weekKey(new Date()));
-        const cells=days.map(d=>'<span class="'+(S.cadence[d.k]?.m?'is-logged':'')+'" aria-label="'+d.dn+(S.cadence[d.k]?.m?', media logged':', no media logged')+'">'+d.dn+'</span>').join('');
-        return '<div class="herald-week" role="group" aria-label="Media logged this week">'+cells+'</div>';
+        const P=window.AtlasPractice;
+        try{return P?P.publications(S.videos,P.today()).done+' of 4 weekly targets met':'';}
+        catch{return 'Publication totals unavailable';}
       }
       if(kind==='metrics'){
         const published=S.videos.filter(v=>v.status==='published');
@@ -150,7 +152,13 @@
     document.addEventListener('input',e=>{
       const el=e.target;
       if(el.id==='herald-search'){search=el.value;filter();return;}
-      if(el.dataset.heraldScript){const v=vById(el.dataset.heraldScript);if(v){v.script=el.value;const n=document.getElementById('herald-words-'+v.id);if(n)n.textContent=count(v);if(v===selectedStory()){const preview=document.querySelector('.herald-excerpt'),reading=document.querySelector('.herald-reading');if(preview)preview.textContent=excerpt(v.script)||'Add the first lines of your script.';if(reading)reading.textContent=count(v);}queue();}return;}
+      if(el.dataset.heraldScript){const v=vById(el.dataset.heraldScript);if(v){v.script=el.value;
+        if(window.AtlasPractice?.invalidate(v)){
+          for(const node of document.querySelectorAll('[data-release-status]'))if(node.dataset.releaseStatus===v.id)node.textContent='Copy changed. Review this version before release.';
+          for(const node of document.querySelectorAll('[data-herald-stage]'))if(node.dataset.heraldStage===v.id&&node.tagName==='SELECT')node.value=v.status;
+          toast('Copy changed. A fresh review is required.');
+        }
+        const n=document.getElementById('herald-words-'+v.id);if(n)n.textContent=count(v);if(v===selectedStory()){const preview=document.querySelector('.herald-excerpt'),reading=document.querySelector('.herald-reading');if(preview)preview.textContent=excerpt(v.script)||'Add the first lines of your script.';if(reading)reading.textContent=count(v);}queue();}return;}
       if(el.id?.startsWith('nv-')||el.id?.startsWith('pkg-')||el.dataset.heraldTitle){drafts()[el.id]=el.value;queue();}
     });
     document.addEventListener('change',e=>{const el=e.target;if(el.hasAttribute?.('data-herald-switch')){
