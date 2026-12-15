@@ -495,6 +495,19 @@
     update('picks',hookList(c));changed(v);
     const msg=document.getElementById('hc-message');if(!c.review?.outdated)msg.textContent='';
   });
+  function launch(){
+    const days=cadenceDays(weekKey(new Date()));
+    const {totals}=weekly(S.videos,days.map(x=>x.k),todayISO());
+    const latest=campaigns()[0];
+    const labels=['Episode','Clips','LinkedIn'];
+    const cells=totals.map((total,i)=>{
+      const target=[1,2,1][i];
+      return '<div><strong>'+total+' / '+target+'</strong><span>'+labels[i]+'</span><i aria-hidden="true" style="--progress:'+Math.min(100,100*total/target)+'%"></i></div>';
+    }).join('');
+    return '<div class="hc-week"><div class="hc-week-head"><h2>Published this week</h2>'+button('all','Campaigns')+
+      '</div><div class="hc-week-totals">'+cells+'</div>'+
+      (latest?'<button type="button" class="hc-latest" data-hc="resume"><span>Continue</span><strong>'+html(latest.title)+'</strong></button>':'')+'</div>';
+  }
   function cadence(days){
     const m=weekly(S.videos,days.map(d=>d.k),todayISO());
     const pending=S.videos.filter(v=>v.status==='published'&&!v.publishedDay).length;
@@ -537,7 +550,7 @@
         }
       }
     },
-    launch:()=>button('all','Campaigns'),
+    launch,
     reviewLink:v=>button('openReview','Review campaign','','data-vid="'+html(v.id)+'"'),
     needsReview:v=>hasCampaign(v)&&!approved(v)
   });

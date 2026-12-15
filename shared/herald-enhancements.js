@@ -110,8 +110,8 @@
       const body='<div class="herald-lead"><h1>'+esc(story?story.title:c[0])+'</h1>'+
         (story?'<p class="herald-excerpt">'+esc(excerpt(story.script)||'Add the first lines of your script.')+'</p>':'<p>'+c[3]+'</p>')+
         (read?'<div class="herald-reading">'+read+'</div>':'')+(edit?'<div class="herald-edit">'+edit+'</div>':'')+'</div>';
-      return '<section class="herald-opening'+(story?' has-story':'')+'" data-opening="'+kind+'"><div class="herald-opening-rail"><span>'+c[1]+'</span>'+picker+'</div><div class="herald-opening-face">'+body+
-        '<div class="herald-projection">'+art+(story?production(story):'')+'</div></div><div class="herald-opening-footer"><button class="btn" type="button" data-herald-action="open-view">'+c[2]+'</button>'+(kind==='vault'&&window.HeraldCampaigns?window.HeraldCampaigns.launch():'')+'</div></section>';
+      return '<section class="herald-opening'+(story?' has-story':'')+'" data-opening="'+kind+'">'+(kind==='vault'&&window.HeraldCampaigns?window.HeraldCampaigns.launch():'')+'<div class="herald-opening-rail"><span>'+c[1]+'</span>'+picker+'</div><div class="herald-opening-face">'+body+
+        '<div class="herald-projection">'+art+(story?production(story):'')+'</div></div><div class="herald-opening-footer"><button class="btn" type="button" data-herald-action="open-view">'+c[2]+'</button></div></section>';
 
     }
     function decorateOpening(){

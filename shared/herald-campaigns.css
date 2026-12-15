@@ -90,26 +90,8 @@
 #view button.hc-btn.hc-primary {
   background:var(--neo-accent)!important;color:var(--neo-canvas)!important;border-color:var(--neo-accent)!important;
 }
-#view #hc .hc-head .hc-btn,#view .herald-opening-footer button.hc-btn[data-hc] {
+#view #hc .hc-head .hc-btn {
   background:#14282e!important;color:#ffcb90!important;border-color:#be986f!important;
-}
-#view .herald-opening-footer:has(.hc-btn) {
-  display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;
-}
-html[data-atlas-app="the-herald"] #view .herald-opening .herald-opening-footer:has(.hc-btn) :is(.btn,.hc-btn) {
-  flex:0 1 auto;
-  min-width:44px;
-  width:auto;
-  white-space:normal;
-  min-height:46px;
-  padding:10px 16px!important;
-  border-radius:999px!important;
-  clip-path:none;
-  font:650 .9375rem/1.35 var(--neo-font)!important;
-  box-shadow:none!important;
-}
-html[data-atlas-app="the-herald"] #view .herald-opening .herald-opening-footer:has(.hc-btn) .btn {
-  background:#ffcb90!important;border-color:#ffcb90!important;color:#172328!important;
 }
 #view .vbody>.hc-btn { margin-block:6px 12px }
 #view :is(#hc,.hc-extra) .hc-actions {
@@ -293,9 +275,6 @@ html[data-atlas-app="the-herald"] #view .herald-opening .herald-opening-footer:h
 @media(max-width:28rem) {
   #view #hc .hc-strip .hc-btn {width:100%}
   #view #hc .hc-strip>span {text-align:center;width:100%}
-  html[data-atlas-app="the-herald"] #view .herald-opening .herald-opening-footer:has(.hc-btn) :is(.btn,.hc-btn) {
-    flex:1 1 auto;padding:10px 11px!important;font-size:.875rem!important;
-  }
   #view #hc :is(.hc-nav,.hc-choice) button {font-size:.85rem!important;padding:8px 6px}
   #view #hc .hc-nav button {flex-basis:auto}
   #view #hc .hc-hook {padding:10px 10px 2px}
@@ -304,10 +283,10 @@ html[data-atlas-app="the-herald"] #view .herald-opening .herald-opening-footer:h
   #view :is(.hc-record,.hc-btn):not(:disabled):hover {border-color:var(--hud-hue)!important}
   #view .hc-link:hover {text-decoration:underline}
 }
-#view :is(#hc,.hc-extra,.herald-opening-footer) :is(button,a,summary,input,textarea,select):focus-visible {
+#view :is(#hc,.hc-extra,.hc-week) :is(button,a,summary,input,textarea,select):focus-visible {
   outline:3px solid var(--hud-hue)!important;outline-offset:2px!important;
 }
-#view #hc .hc-head button:focus-visible,#view .herald-opening-footer button:focus-visible {outline-color:#93f1dc!important}
+#view #hc .hc-head button:focus-visible,#view .hc-week button:focus-visible {outline-color:#93f1dc!important}
 @media(prefers-contrast:more) {
   #view :is(#hc,.hc-extra) :is(.hc-box,.hc-hook,button,.hc-field input,.hc-field textarea,select) {border-color:currentColor!important}
 }
@@ -353,3 +332,45 @@ html[data-atlas-app="the-herald"] #view .herald-opening .herald-opening-footer:h
 
 #view #hc #hc-section {scroll-margin-top:calc(env(safe-area-inset-top) + 94px)}
 #view #hc .hc-headline .hc-btn {flex:0 0 auto;width:auto!important}
+
+/* A weekly summary at the top of the existing Script Vault. */
+#view .herald-opening .hc-week {
+  padding:14px clamp(14px,3vw,30px) 18px;
+  color:#fff5e2;background:linear-gradient(115deg,#14282e,#203a3cb3);
+  border-bottom:1px solid #506964;
+  display:grid;gap:14px;align-items:center;
+}
+#view .hc-week-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#view .herald-opening .hc-week h2 {
+  margin:0;flex:1 1 7rem;letter-spacing:-.012em!important;
+  font:650 clamp(1.05rem,2vw,1.28rem)/1.23 var(--neo-font)!important;
+  color:#fff5e2!important;text-transform:none!important;
+}
+#view .herald-opening .hc-week button.hc-btn {
+  width:auto!important;display:inline-flex;gap:12px;align-items:center;
+  background:#ffcb90!important;color:#162328!important;border-color:#ffcb90!important;
+  padding:10px 16px!important;
+}
+#view .hc-week .hc-btn::after,#view .hc-week .hc-latest::after {
+  content:"";flex:none;width:7px;height:7px;border:solid currentColor;
+  border-width:2px 2px 0 0;transform:rotate(45deg);
+}
+#view .hc-week-totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,3vw,36px)}
+#view .hc-week-totals div {display:grid;gap:3px;min-width:0}
+#view .hc-week-totals strong {font:600 1.25rem/1.2 var(--hud-mono);color:#a6f1e3}
+#view .hc-week-totals span {font:500 .9rem/1.35 var(--neo-font);color:#e2ede9;overflow-wrap:anywhere}
+#view .hc-week-totals i {
+  height:4px;border-radius:2px;margin-top:5px;
+  background:linear-gradient(90deg,#84efcf var(--progress),#466164 var(--progress));
+}
+#view .herald-opening .hc-week .hc-latest {
+  display:flex;gap:12px;align-items:center;grid-column:1/-1;
+  background:transparent!important;color:#ffcb90!important;box-shadow:none!important;
+  min-height:44px;max-width:100%;min-width:0;padding:10px 4px 0 0!important;
+  border:0!important;border-top:1px solid #47625f!important;border-radius:0!important;
+  text-align:left;font:600 .94rem/1.4 var(--neo-font)!important;
+}
+#view .hc-week .hc-latest strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff5e2;font-weight:500;flex:1}
+@media(min-width:50rem){
+  #view .herald-opening .hc-week {grid-template-columns:minmax(17rem,1fr) 1.25fr;column-gap:5vw}
+}

@@ -38,6 +38,9 @@ for(const engine of [chromium,webkit]){
   try{
    await p.goto(url+'/the-herald.html');
    await p.waitForFunction(()=>!!window.HeraldImprovements);
+   await capture('landing');
+   assert.deepEqual(await p.locator('.hc-week-totals strong').allTextContents(),['0 / 1','0 / 2','0 / 1']);
+   assert.ok((await p.locator('.hc-week [data-hc="all"]').boundingBox()).y<280);
    await p.fill('#nv-title','Keep this record');
    await p.fill('#nv-script','Original content');
    await p.getByRole('button',{name:'Add to vault',exact:true}).click();
@@ -78,7 +81,9 @@ for(const engine of [chromium,webkit]){
    assert.deepEqual(await p.locator('.hc-stats strong').allTextContents(),['1 / 1','2 / 2','1 / 1']);
    await p.evaluate(()=>go('calendar'));
    assert.equal(await p.evaluate(day=>schedOn(day).length,today),4);
-   await p.evaluate(()=>go('vault'));await capture('vault');await click('all');await click('resume');
+   await p.evaluate(()=>go('vault'));await capture('vault');
+   assert.deepEqual(await p.locator('.hc-week-totals strong').allTextContents(),['1 / 1','2 / 2','1 / 1']);
+   await click('resume');
    await page(2);await input('intro').fill('Revised wording');
    assert.equal((await state()).videos[1].campaign.review.outdated,true);
    assert.equal((await state()).videos[1].publishedDay,today);
