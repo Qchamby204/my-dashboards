@@ -145,7 +145,7 @@
       const $=selector=>view.querySelector(selector);
       const note=$('.ht-note'),feedback=$('.ht-feedback'),list=$('.ht-list'),sound=$('.ha-sound');
       const apply=$('[data-ha=apply]'),editor=$('.ht-editor'),stop=$('[data-ht=stop]');
-      let items=[],lines=[],origin='',closed=false;
+      let items=[],lines=[],origin='',closed=false,backup=null;
       const inside=c=>s.valid&&c.start>=s.start-.0001&&c.end<=s.end+.0001;
       const rangeText=c=>time(c.start)+' to '+time(c.end);
       const kinds={pause:'Quiet pause',restart:'Possible false start',manual:'Manual cut'};
@@ -207,26 +207,27 @@
         }
         feedback.textContent='';changed();
       }
-      function captions(){
+      function captions(refreshOnly=false){
         s.dirty=false;const words=s.words;
         $('.ht-source').textContent=words.length?origin+' · '+words.length+' words. Review names and numbers before exporting.':'The script supplies estimated captions until you add timed words.';
         $('[data-ht=speech]').hidden=!!words.length;
         $('[data-ht=import]').hidden=!!words.length;
         $('.ht-download').hidden=!!words.length;
         lines=groups(words);
-        editor.innerHTML=!words.length?'':'<details class="hc-more"><summary>Review transcript</summary>'+
+        editor.innerHTML=!words.length?(backup?'<div class="hc-actions">'+button('recover','Restore transcript')+'</div>':''):'<details class="hc-more"><summary>Review transcript</summary>'+
           '<p>Tap a time to hear the original. Edit the words below. Changes update captions for this session.</p>'+
           '<div class="ht-lines">'+lines.map((line,i)=>'<div class="ht-line">'+button('cue',time(line.start),'data-id="'+i+'" aria-label="Play line at '+time(line.start)+'"')+
             '<textarea rows="2" maxlength="190" aria-label="Caption at '+time(line.start)+'">'+esc(line.text)+'</textarea></div>').join('')+'</div>'+
           '<div class="hc-actions">'+button('save','Save corrections','',true)+button('restore','Cancel changes')+'</div>'+
           '<p role="status" class="ht-changes"></p></details>'+
           '<div class="hc-actions">'+button('use-script','Use script instead')+'</div>';
+        if(refreshOnly){sync();return;}
         replace('restart',E.restarts(words));changed();
       }
       function addWords(data,source){
         const words=E.words(data);
         if(!words.length||words.length>2400||words.some(c=>c.start>=s.length||c.end>s.length+.35))throw Error('Use timed captions for this original take, before trimming. Check the file and its duration.');
-        s.words=words;origin=source;
+        s.words=words;origin=source;backup=null;
         captions();
         const found=items.filter(c=>c.kind==='restart'&&inside(c)).length;
         note.textContent=found?found+' possible false start'+(found===1?'':'s')+' above. Listen before cutting.':'No repeated opening detected. Check the transcript.';
@@ -321,9 +322,17 @@
         }
         if(key==='remove-manual'){items=items.filter(c=>c.kind!=='manual');changed();return;}
         if(key==='use-script'){
-          s.words=[];origin='';note.textContent='Script captions restored.';captions();return;
+          if(s.dirty){note.textContent='Save or cancel corrections before switching.';return;}
+          backup={words:s.words,origin};s.words=[];origin='';
+          note.textContent='Using script captions. You can restore the transcript until you replace this take or leave Scripts.';
+          captions(true);changed();return;
+        }
+        if(key==='recover'&&backup){
+          s.words=backup.words;origin=backup.origin;backup=null;
+          note.textContent='Transcript restored.';captions(true);changed();return;
         }
         if(key==='restore'||key==='save'){
+          if(key==='restore'||!s.dirty){captions(true);return;}
           if(key==='save'){
             const fields=Array.from(editor.querySelectorAll('textarea'),f=>f.value);
             const words=corrected(s.words,lines,fields);

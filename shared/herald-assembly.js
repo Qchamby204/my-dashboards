@@ -208,7 +208,7 @@
       const pending=used.filter(s=>!s.words?.length).length;
       $('#ht-batch').hidden=!desk||(!batch&&(!pending||used.length<2));
       start.hidden=!!batch;stop.hidden=!batch;
-      start.disabled=!!desk?.pending()||busy();
+      start.disabled=!!desk?.pending()||busy()||used.some(s=>s.cancelPending);
       start.textContent='Transcribe '+pending+' take'+(pending===1?'':'s');
       const links=used.map(s=>{
         const info=s.take?.report();
@@ -226,7 +226,7 @@
     function removeSlot(key){
       const slot=slots.get(key);
       if(!slot)return;
-      slot.take?.remove();batchStatus('');
+      slot.cancelPending?.();slot.take?.remove();batchStatus('');
       slots.delete(key);clearTimeout(slot.timer);
       slot.video.onloadedmetadata=slot.video.onerror=slot.video.ondurationchange=null;
       slot.video.pause();slot.video.removeAttribute('src');slot.video.load();
@@ -261,9 +261,12 @@
       $('#ha-timing').textContent=timed?
         timed+' of '+used.length+' takes use timed captions. '+(timed<used.length?'Other takes use script estimates. ':'')+'Check names, amounts and timing before sharing.':
         'Estimated from the script. Open a take to transcribe it or import timed captions.';
+      if(used.some(s=>!s.words?.length&&s.cuts?.length)){
+        $('#ha-timing').textContent+=' Cuts with script captions keep all script words. Transcribe the take to remove cut words from captions.';
+      }
       $('#ha-queue').innerHTML=ready.map(h=>'<div><span>'+esc(h.label)+'</span><span>'+time(duration(partsFor(h)))+(results.has(h.key)?' · Created':'')+'</span></div>').join('');
       const build=$('[data-ha=build]'),pending=ready.filter(h=>!results.has(h.key)).length;
-      build.disabled=busy()||!!batch||dirty||desk?.pending()||!pending||blocked||missingCaptions;
+      build.disabled=busy()||!!batch||dirty||used.some(s=>s.cancelPending)||desk?.pending()||!pending||blocked||missingCaptions;
       build.textContent=pending?'Make '+pending+' video'+(pending===1?'':'s'):results.size?'Videos created':'Make videos';
       $('#ha-files').disabled=busy()||!!batch;
       desk?.lock();
@@ -286,25 +289,50 @@
       const key=row.dataset.slot;
       if(!file||busy()||batch)return;
       batchStatus('');
-      removeSlot(key);
-      const video=row.querySelector('video'),meta=row.querySelector('.ha-meta');
+      const prior=slots.get(key);
+      if(!prior?.length)removeSlot(key);
+      const replacing=prior?.length>0;
+      prior?.cancelPending?.();
+      // Validate replacement metadata before releasing the current edited take.
+      const current=row.querySelector('video'),meta=row.querySelector('.ha-meta');
+      const video=replacing?current.cloneNode(false):current;
       const s={row,key,file,video,url:URL.createObjectURL(file),valid:false};
-      slots.set(key,s);message('');sync();
+      const previous=meta.textContent;
+      const cancel=()=>{
+        if(!replacing||prior.cancelPending!==cancel)return;
+        prior.cancelPending=null;
+        clearTimeout(s.timer);video.onerror=video.onloadedmetadata=video.ondurationchange=null;
+        video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(s.url);meta.textContent=previous;
+      };
+      if(replacing)prior.cancelPending=cancel;
+      else slots.set(key,s);
+      const waiting=()=>!gone&&(replacing?prior.cancelPending===cancel:slots.get(key)===s);
+      message('');sync();
       const error=()=>{
-        if(slots.get(key)!==s||gone)return;
-        removeSlot(key);meta.textContent='This video could not be read. Choose a playable clip with a duration.';sync();
+        if(!waiting())return;
+        if(replacing){
+          cancel();meta.textContent=previous+' · Replacement failed. Your original take and edits are still here.';
+        }else{
+          removeSlot(key);meta.textContent='This video could not be read. Choose a playable clip with a duration.';
+        }
+        sync();
       };
       meta.textContent='Reading video…';
       s.timer=setTimeout(error,15000);
       video.onerror=error;
       video.onloadedmetadata=video.ondurationchange=()=>{
-        if(slots.get(key)!==s||s.length||!video.videoWidth)return;
+        if(!waiting()||s.length||!video.videoWidth)return;
         if(!Number.isFinite(video.duration)){
           if(video.duration===Infinity&&!s.seeking){s.seeking=true;video.currentTime=1e8;}
           return;
         }
         if(video.duration<.1)return error();
         clearTimeout(s.timer);s.length=video.duration;
+        video.onloadedmetadata=video.ondurationchange=null;
+        if(replacing){
+          prior.cancelPending=null;removeSlot(key);current.replaceWith(video);slots.set(key,s);
+        }
+        video.onerror=()=>{if(!gone&&slots.get(key)===s)meta.textContent='Playback failed. Try another video format.';};
         if(s.seeking)video.currentTime=0;
         row.querySelector('[data-ha=file]').textContent='Replace';
         row.querySelector('.ha-in').value=row.querySelector('.ha-out').value='';

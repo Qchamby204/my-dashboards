@@ -336,6 +336,10 @@ for(const engine of engines){
     await center(body.locator('.ht-speech'));await capture('take-words');
     assert.ok((await body.locator('.ht-lines textarea').last().inputValue()).includes('today'));
     assert.ok((await p.locator('#ha-timing').innerText()).includes('1 of 4'));
+    await tool('use-script').click();
+    await tool('recover').click();
+    await body.locator('.ht-editor summary').click();
+    assert.ok((await body.locator('.ht-lines textarea').last().inputValue()).includes('today'));
     await center(p.locator('#ht-batch'));await capture('take-queue');
     await p.selectOption('#ha-captions','lower');
     assert.equal(await work('build').innerText(),'Make 2 videos');
@@ -357,6 +361,13 @@ for(const engine of engines){
         assert.equal(srt.split('I would start').length,2);
       }
     }
+    const originalUrl=await p.locator('.ha-result .ha-download').first().getAttribute('href');
+    await body.locator('.ht-editor textarea').first().fill('Unsaved change');
+    await tool('restore').click();
+    await p.setInputFiles('[data-file="body"]',{name:'broken.webm',mimeType:'video/webm',buffer:Buffer.from('broken')});
+    await p.waitForFunction(()=>document.querySelector('[data-slot="body"] .ha-meta').textContent.includes('Replacement failed'));
+    assert.equal(await p.locator('.ha-result .ha-download').first().getAttribute('href'),originalUrl);
+    assert.equal(await firstCut.isChecked(),true);
     await work('review').click();
     assert.equal(await p.inputValue('#hc-edit-target'),'Clip 1 · Pain 1');
     await p.waitForSelector('#hc-edit [data-edit="stamp"]:visible');
