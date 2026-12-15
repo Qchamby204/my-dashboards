@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","herald-enhancements.js":"60ac8e2e3d6b"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","herald-enhancements.js":"a3fd8afd33ef"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -209,6 +209,9 @@ nav.tabs::-webkit-scrollbar{display:none}
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/herald-hud.css?v=1f2930b97020">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/herald-hud.js?v=559275c40f54" defer></script>
+<link rel="stylesheet" href="shared/herald-week.css?v=84f59a685869">
+<script src="shared/practice-week.js?v=aeb76c700882"></script>
+<script src="shared/herald-release.js?v=60350a8c65c7" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-64.png?v=5fc5ba443d5e">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-apple.png?v=8a1621338f3a">
@@ -322,7 +325,10 @@ function defaultState(){return{
 };}
 let S=load();
 function load(){try{const r=store.getItem(KEY);if(r){const s=Object.assign(defaultState(),JSON.parse(r));delete s.vsl;(s.videos||[]).forEach(v=>{if(v.status==='optimized')v.status='approved';if(!v.pub)v.pub={};if(!v.opt.blog)v.opt.blog={t:'',d:false};});Object.values(s.cadence||{}).forEach(d=>{if('s' in d){d.m=d.s;delete d.s;}});return s;}}catch(e){}return defaultState();}
-function save(){store.setItem(KEY,JSON.stringify(S));renderRail();}
+function save(){
+ try{S.videos.forEach(v=>window.AtlasPractice?.invalidate(v));const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error();renderRail();return true;}
+ catch{toast('Could not save on this browser.');return false;}
+}
 
 /* Destructive actions were one-way. Snapshot first, then keep Undo on screen. */
 var __undoT=null;
@@ -447,14 +453,14 @@ function renderRail(){
  if(bp) bp.innerHTML='<span>'+c.published+'</span><span style="font-size:9px;letter-spacing:.08em;color:var(--faint);font-weight:600"> LIVE</span>';
  document.getElementById('season').innerHTML=`
   <div class="scell" onclick="go('metrics')"><div class="v c-cyan mono">${c.published}</div><div class="k">Published</div></div>
-  <div class="scell" onclick="go('cadence')"><div class="v c-gold mono">${publishStreak()}</div><div class="k">Day streak</div></div>
+  <div class="scell" onclick="go('cadence')"><div class="v c-gold mono">${publishStreak()}</div><div class="k">Activity streak</div></div>
   <div class="scell" onclick="go('calendar')"><div class="v c-green mono">${sched}</div><div class="k">On the calendar</div></div>
   <div class="scell" onclick="vaultFilter='draft';go('vault')"><div class="v c-am mono">${c.draft}</div><div class="k">Drafts</div></div>`;
 }
 
 /* ============ tabs ============ */
 const TABS=[['vault','Script Vault'],['calendar','Calendar'],['cadence','Cadence'],['metrics','Metrics']];
-let cur='vault';let vaultFilter='';let openVid=null;
+let cur=['#calendar','#cadence'].includes(window.location?.hash)?window.location.hash.slice(1):'vault';let vaultFilter='';let openVid=null;
 let selMode=false;const selIds=new Set();let confirmDel=false;
 function go(t){cur=t;renderAll();window.scrollTo({top:0});}
 function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${cur===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');}
@@ -468,7 +474,7 @@ function renderVault(){
  return `
  <div class="card">
   <h2>Add a script</h2>
-  <div class="hint">Every script lives here and moves along the rail: Draft, then Approved once marketing signs off, then Filmed / Edited, then Scheduled (uploaded with a publish date set), then Published (live). Validate the keyword in vidIQ first, lock the packaging, then run the checklist until the bar is full before sending for approval.</div>
+  <div class="hint">Ready to record is a production stage. Confirm formal approval separately before marking a piece scheduled or published.</div>
   <div class="row" style="margin-bottom:8px">
    <input id="nv-title" aria-label="Working title" placeholder="Working title (front-load the exact keyword)" style="flex:2;min-width:200px">
   </div>
@@ -553,6 +559,13 @@ function vaultBody(v){
    <div class="ol" style="font-size:11px;color:var(--gold);letter-spacing:.16em">PUBLISH CHECKLIST · ${PUBC.filter(p=>v.pub&&v.pub[p.k]).length}/${PUBC.length}</div>
    ${PUBC.map(p=>`<div class="optrow"><div class="tickbox ${v.pub&&v.pub[p.k]?'done':''}" onclick="tPub('${v.id}','${p.k}')">✓</div><div class="field" style="padding-top:3px;font-size:13px">${p.l}</div></div>`).join('')}
   </div>`:''}
+  <div class="hw-week" style="margin-top:14px">
+   <small data-release-status="${esc(v.id)}">${v.releaseCheck?.version===window.AtlasPractice?.version(v)&&v.releaseCheck?'Review recorded for this version':'No current review recorded'}${v.status==='published'?' · Published '+esc(v.publishedDay||'date unknown'):''}</small>
+   <div class="hw-buttons">
+    <button type="button" class="btn sm line" data-release="published" data-story="${esc(v.id)}">${v.status==='published'?'Review publication':'Record publication'}</button>
+    ${v.fmt==='long'?'<button type="button" class="btn sm line" data-release="linkedin" data-story="'+esc(v.id)+'">LinkedIn post</button>':''}
+   </div>
+  </div>
   <div class="row" style="margin-top:10px;justify-content:space-between">
    <div class="row">
     <select aria-label="Video status" data-herald-stage="${esc(v.id)}" onchange="updateVideoStage(this)" style="width:auto">
@@ -566,7 +579,11 @@ function vaultBody(v){
 }
 function updateVideoStage(control){
  const story=vById(control.dataset.heraldStage);
- if(story&&STAGES.includes(control.value)){story.status=control.value;save();renderAll();}
+ if(story&&STAGES.includes(control.value)){
+  const next=control.value;control.value=story.status;
+  if(['published','scheduled'].includes(next)){window.HeraldRelease?.gate(story,next);return;}
+  delete story.releaseCheck;delete story.publishedDay;story.status=next;save();renderAll();
+ }
 }
 function vById(id){return S.videos.find(v=>v.id===id);}
 function fmtSched(ds){try{return new Date(ds+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});}catch(e){return ds;}}
@@ -889,47 +906,37 @@ function applyPkg(id){const v=vById(id);if(!v)return;
 }
 
 /* ============ CADENCE ============ */
-function weekKey(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
-const SLOTS=[
- {l:'S4',k:'short',ti:'Short 4, clipped from Saturday\'s long form'},
- {l:'L1',k:'long',ti:'Long form #1, publish 1pm'},
- {l:'S1',k:'short',ti:'Short 1, also posted natively on LinkedIn between 8 and 9:30am, link in comments'},
- {l:'S2',k:'short',ti:'Short 2'},
- {l:'F',k:'lib',ti:'Library short, optional: clip a past winner to drive the back catalog'},
- {l:'L2',k:'long',ti:'Long form #2, publish 9am'},
- {l:'S3',k:'short',ti:'Short 3, clipped from Saturday\'s long form'}
-];
-function cadenceDays(wk){
- const start=new Date(wk+'T12:00:00');const days=[];
- for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);
-  const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  days.push({k,dn:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],dd:d.getDate(),today:k===todayISO()});}
- return days;
-}
+/* Actual publications only. Keep the previous activity log for engagement and history. */
 function renderCadence(){
- const wk=weekKey(new Date()),days=cadenceDays(wk);
- const get=k=>S.cadence[k]||{};
- const longsDone=(get(days[1].k).m?1:0)+(get(days[5].k).m?1:0);
- return `
- <div class="card">
-  <h2>The rhythm</h2>
-  <div class="hint">Two long-form anchors with clean air between them, shorts extending each one's tail. Tuesday 1pm: Long #1, ahead of the evening viewing peak. Wednesday and Thursday: Shorts 1 and 2, with Wednesday's going native on LinkedIn in the morning. Friday: optional library short from a past winner; skip it and just run the engagement block. Saturday 9am: Long #2 into the weekend morning audience. Sunday and Monday: Shorts 3 and 4. Consistency beats frequency: if two long-forms a week ever strains quality, protect Tuesday and let Saturday flex until the batch pipeline is proven. After 8 to 10 videos, check Studio, Audience, "When your viewers are on YouTube" and tune these times to your real heat map.</div>
-  <span class="chip ${longsDone===2?'green':'gold'} mono">Long form ${longsDone}/2 this week</span>
+ const P=window.AtlasPractice;
+ if(!P)return '<div class="card">Reload to see the publishing week.</div>';
+ const day=P.today(),wk=P.monday(day);
+ let pub;
+ try{pub=P.publications(S.videos,day);}
+ catch{return '<div class="card" role="alert">Publication totals unavailable. Check the saved scripts for missing formats or duplicate records.</div>';}
+ const dates=Array.from({length:7},(_,i)=>P.plus(wk,i));
+ const videos=S.videos.filter(v=>!v.archived).reverse();
+ const selected=document.getElementById('hw-piece')?.value;
+ const current=videos.find(v=>v.id===selected)||videos[0];
+ const row=(kind,n)=>'<div class="hw-piece"><strong>'+P.labels[kind]+'</strong><b>'+n+' / '+P.targets[kind]+'</b></div>';
+ return `<div class="card hw-week">
+  <h2>Publishing week</h2>
+  <p>${P.pretty(wk)} – ${P.pretty(dates[6])} · ${pub.done} of 4 targets met</p>
+  ${Object.keys(P.targets).map(k=>row(k,pub.counts[k])).join('')}
+  <p>Only actual publication dates count. LinkedIn posts belong to their episode.</p>
+  ${pub.undated?'<p role="status">'+pub.undated+' published without a valid date. Select the piece below to add its date.</p>':''}
+  ${videos.length?`<label>Choose an episode or clip<select id="hw-piece">${videos.map(v=>'<option value="'+esc(v.id)+'"'+(v===current?' selected':'')+'>'+esc(v.title)+'</option>').join('')}</select></label>
+    <div class="hw-buttons"><button type="button" class="btn" data-release="published">Record publication</button>
+    <button type="button" class="btn line" data-release="linkedin" ${current.fmt==='long'?'':'hidden'}>LinkedIn post</button></div>`:'<button type="button" class="btn" onclick="go(\'vault\')">Start in Script Vault</button>'}
+  ${pub.list.map(item=>'<div class="hw-piece"><span>'+esc(vById(item.id).title)+'<small>'+P.labels[item.kind]+'</small></span><b>'+P.pretty(item.date)+'</b></div>').join('')}
+  <a class="hw-return" href="review.html#practice">Back to practice week</a>
  </div>
- <div class="card">
-  <h2>This week</h2>
-  <div class="week">
-   ${days.map((d,i)=>{const c=get(d.k);const sl=SLOTS[i];const cls=sl.k==='long'?'p-l':sl.k==='lib'?'p-f':'p-s';return `
-    <div class="day ${d.today?'today':''}"><div class="dn">${d.dn}</div><div class="dd mono">${d.dd}</div>
-     <div class="pip ${cls} ${c.m?'on':''}" title="${sl.ti}" onclick="tDay('${d.k}','m')">${sl.l}</div>
-     ${i<5?`<div class="pip p-e ${c.e?'on':''}" title="LinkedIn engagement block: comment substantively on 5 target prospects" onclick="tDay('${d.k}','e')">E</div>
-     <div class="pip p-c ${c.c?'on':''}" title="10 connects sent, no pitch" onclick="tDay('${d.k}','c')">C</div>`:''}
-    </div>`;}).join('')}
-  </div>
-  <div class="legend"><span><span class="c-gold">■</span> L = long form</span><span><span class="c-green">■</span> S = short</span><span><span class="c-gold">◌</span> F = library short, optional</span><span><span class="c-am">■</span> E = engagement block</span><span><span class="c-cyan">■</span> C = connects</span></div>
+ <div class="card hw-week"><h2>Outreach</h2><p>Log activity separately from anything you publish.</p>
+  ${dates.slice(0,5).map(k=>`<div class="hw-piece"><span>${P.pretty(k)}</span><div class="hw-buttons">${[['e','Engaged'],['c','Connected']].map(([f,label])=>`<button type="button" class="btn line" aria-pressed="${!!S.cadence[k]?.[f]}" onclick="tDay('${k}','${f}')">${label}</button>`).join('')}</div></div>`).join('')}
+  <details><summary>Earlier media checkmarks</summary><p>${Object.keys(S.cadence).filter(k=>P.valid(k)&&S.cadence[k]?.m).sort().reverse().map(k=>esc(k)).join(' · ')||'No earlier media checkmarks.'}</p></details>
  </div>`;
 }
-function tDay(k,f){const c=S.cadence[k]||(S.cadence[k]={});c[f]=!c[f];save();renderAll();if(f==='m'&&c.m)toast('Logged. Streak: '+publishStreak());}
+function tDay(k,f){const c=S.cadence[k]||(S.cadence[k]={});c[f]=!c[f];save();renderAll();}
 
 /* ============ METRICS ============ */
 function num(x){const n=parseFloat(x);return isNaN(n)?0:n;}
@@ -1018,7 +1025,7 @@ function renderCalendar(){
  return `
  <div class="card">
   <h2 style="margin-top:0">Schedule a script</h2>
-  <div class="hint">Pick a script, pick a day, done. Or tap any day in the grid below and use Schedule here. Either way it lands on the calendar and in the month list.</div>
+  <div class="hint">Choose a planned date for your script. This calendar is local. Confirm review in Script Vault and record what went live in Cadence.</div>
   ${unsched.length?`<div class="row">
    <select id="calPickScript" aria-label="Script to schedule" style="flex:1;min-width:150px">${unsched.map(v=>`<option value="${v.id}">${v.fmt==='short'?'[S] ':'[L] '}${esc(v.title.slice(0,48))}</option>`).join('')}</select>
    <input type="date" id="calPickDate" style="width:auto">

@@ -20,5 +20,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
-      - run: npm run check:generated
-      - run: npm test
+      - id: generated
+        run: npm run check:generated
+      - name: Run tests even when generated files drift
+        if: ${{ !cancelled() && (steps.generated.outcome == 'success' || steps.generated.outcome == 'failure') }}
+        run: npm test

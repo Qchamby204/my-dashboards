@@ -12,6 +12,7 @@ function boot(saved=example(),raw){
   const nodes=new Map(),events=new Map(),windowEvents=new Map(),fields=[],intervals=new Map();let intervalId=0,now=Date.parse('2026-09-08T12:00:00Z'),undoButton=null;
   class Element{
     constructor(tag='div'){this.tagName=tag.toUpperCase();this.dataset={};this.attrs={};this.style={};this.children=[];this.value='';this.hidden=false;this.classes=new Set();this.classList={add:(...names)=>names.forEach(x=>this.classes.add(x)),remove:name=>this.classes.delete(name)};}
+    addEventListener(name,fn){this['on'+name]=fn;}
     set id(id){this._id=id;nodes.set(id,this);}get id(){return this._id;}
     setAttribute(key,value){this.attrs[key]=String(value);if(key.startsWith('data-'))this.dataset[key.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]=String(value);}
     getAttribute(key){return this.attrs[key];}removeAttribute(key){delete this.attrs[key];}
@@ -34,12 +35,12 @@ function boot(saved=example(),raw){
   }
   const app=new Element();app.id='app';const body=new Element();const head=new Element();
   const storage=new Map([['hourglass:v1',raw===undefined?JSON.stringify(saved):raw]]),localStorage={blocked:false,getItem:key=>storage.get(key)??null,setItem(key,value){if(this.blocked)throw Error('Quota');storage.set(key,String(value));}};
-  const document={readyState:'complete',hidden:false,currentScript:{src:'https://example.test/shared/hourglass-enhancements.js'},documentElement:{dataset:{atlasApp:'the-hourglass'}},body,head,getElementById:id=>nodes.get(id)||null,createElement:tag=>new Element(tag),querySelector:()=>null,addEventListener:(name,fn)=>events.set(name,fn)};
+  const document={readyState:'complete',hidden:false,currentScript:{src:'https://example.test/shared/hourglass-enhancements.js'},documentElement:{dataset:{atlasApp:'the-hourglass'}},body,head,getElementById:id=>nodes.get(id)||null,createElement:tag=>new Element(tag),querySelector:()=>null,querySelectorAll:selector=>body.querySelectorAll(selector.replace(/^#app /,'')),addEventListener:(name,fn)=>events.set(name,fn)};
   const window={addEventListener:(name,fn)=>windowEvents.set(name,fn),scrollTo(){}};
   class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
-  const context=vm.createContext({document,window,localStorage,navigator:{},Date:Clock,URL,Blob,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{const id=++intervalId;intervals.set(id,fn);return id;},clearInterval:id=>intervals.delete(id)});
+  const context=vm.createContext({document,window,addEventListener:window.addEventListener,localStorage,navigator:{},Date:Clock,URL,Blob,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{const id=++intervalId;intervals.set(id,fn);return id;},clearInterval:id=>intervals.delete(id)});
   vm.runInContext(readFileSync(new URL('../../shared/record-guard.js',import.meta.url),'utf8'),context);
-  vm.runInContext(script+'\n'+extension,context);
+  vm.runInContext(script+'\nconst legacyOverview=hourglassOverview;\n'+extension,context);
   const run=code=>vm.runInContext(code,context),field=(id,key)=>fields.find(el=>(el.dataset.m===id||el.dataset.c===id)&&el.dataset.k===key);
   return {run,field,node:id=>nodes.get(id),storage,localStorage,events,windowEvents,document,intervals,api:window.HourglassImprovements,setTime:value=>now=Date.parse(value),undo:()=>undoButton.click()};
 }
@@ -56,7 +57,11 @@ test('upcoming milestones retain today, sort dates and exclude invalid or past d
   const rows=h.api.upcoming('2026-09-08');assert.deepEqual(Array.from(rows,row=>[row.item.id,row.days]),[['one',0],['two',1],['later',23]]);
   assert.equal(h.api.calendarDay('2026-03-09')-h.api.calendarDay('2026-03-08'),1);
   assert.equal(h.api.calendarDay('2026-02-30'),null);
-  assert.match(h.run('viewWeeks()'),/Coming up/);assert.match(h.run('viewWeeks()'),/Today/);
+  // The timeline now has two chronological lists and an age rail.
+  const timeline=h.run('viewWeeks()').split('id="hgx-ahead-title"')[1];
+  assert.match(timeline,/Ahead of you.*Second milestone/s);
+  assert.match(timeline,/First milestone/);
+  assert.match(timeline,/Sep.*8.*2026/s);
 });
 test('milestone and bond Undo restore only the removed record',()=>{
   const h=boot();h.api.removeRecord('milestones','one');h.api.updateRecord('milestones','two','label','Later edit');h.run("S.milestones.push({id:'new',label:'New record',date:''})");h.undo();
@@ -91,7 +96,11 @@ test('direct add and edit actions open and focus the matching existing setup fie
 test('time overview reads saved assumptions without modifying records',()=>{
   const h=boot(),before=h.storage.get('hourglass:v1');
   h.run('S.tab="weeks"; render()');
-  const content=h.node('app').innerHTML;
+  const wall=h.node('app').innerHTML;
+  assert.match(wall,/of 4,680/);
+  assert.match(wall,/to retire at 60/);
+  assert.match(wall,/aria-valuemax="90"/);
+  const content=h.run('legacyOverview()');
   assert.match(content,/Weeks to horizon/);
   assert.match(content,/chosen age 90 planning horizon/);
   assert.match(content,/Years to planned retirement/);
@@ -99,7 +108,8 @@ test('time overview reads saved assumptions without modifying records',()=>{
   assert.ok(percentage>=0&&percentage<=100);
   assert.equal(h.storage.get('hourglass:v1'),before);
   h.run('S.retireAge=20; render()');
-  assert.match(h.node('app').innerHTML,/<strong>0\.0<\/strong><span>Years to planned retirement/);
+  assert.doesNotMatch(h.node('app').innerHTML,/to retire at 20/);
+  assert.match(h.run('legacyOverview()'),/<strong>0\.0<\/strong><span>Years to planned retirement/);
 });
 
  test('Hourglass retains corrupt bytes and displays recovery without claiming a save',()=>{
