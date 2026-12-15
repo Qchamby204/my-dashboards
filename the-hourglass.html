@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html class="atlas-neumo" data-atlas-app="the-hourglass" lang="en">
 <head>
+<script src="shared/atlas-cloud.js?v=2b333f663081"></script>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f"}</script>
 <script src="shared/record-guard.js?v=f6acb277f94b"></script>
 <meta charset="utf-8"/>
-<meta name="hourglass-build" content="628070d7f0e3">
+<meta name="hourglass-build" content="2f42670b6b3f">
 <script>
 /* GitHub Pages lets browsers keep this page for up to ten minutes, and a home
    screen app can hold it longer. On open and on return, ask the server for the
@@ -1288,6 +1289,7 @@ function viewSetup(){
   }
   h+='<button class="addbtn" id="addMile" style="margin-top:11px">+ Add a milestone</button>';
   h+='<button class="btn line sm" type="button" data-glance-connect style="width:100%;min-height:44px;margin-top:12px">Glance widget</button>';
+  h+='<button class="btn line sm" type="button" data-atlas-cloud-open style="width:100%;min-height:44px;margin-top:8px">Cloud sync</button>';
   h+='</div>';
 
   /* companions */
@@ -1401,6 +1403,6 @@ render();
 })();
 </script>
 <script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
-<script src="shared/glance-sync.js?v=b9a063958ed9" defer></script>
+<script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>
 </html>
