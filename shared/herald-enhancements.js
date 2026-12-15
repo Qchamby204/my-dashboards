@@ -13,7 +13,7 @@
     }
     function persist(){
       clearTimeout(timer);
-      try{const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Write not retained');dirty=false;failed=false;}
+      try{window.HeraldCampaigns?.invalidateAll();const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Write not retained');dirty=false;failed=false;}
       catch{dirty=true;failed=true;}
       status();return !failed;
     }
@@ -50,6 +50,10 @@
     function stageChange(control){
       const story=vById(control.dataset.heraldStage),next=control.value;
       if(!story||!STAGES.includes(next)||story.status===next)return;
+      if(story.campaign&&!window.HeraldCampaigns){
+        control.value=story.status;toast('Reload Herald before changing this campaign.');return;
+      }
+      if(window.HeraldCampaigns?.gate(story,next)===false)return;
       const from=STAGES.indexOf(story.status),to=STAGES.indexOf(next),inOpening=!!control.closest('.herald-opening');
       story.status=next;openVid=story.id;
       const saved=save();renderAll();
@@ -66,8 +70,8 @@
     function routeReading(kind){
       if(kind==='calendar'){
         const prefix=calYM.y+'-'+String(calYM.m+1).padStart(2,'0')+'-';
-        const n=S.videos.filter(v=>v.sched?.startsWith(prefix)).length;
-        return n+' '+(n===1?'script':'scripts')+' on the calendar for '+new Date(calYM.y,calYM.m,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+        const n=scheduledRecords().filter(v=>v.sched?.startsWith(prefix)).length;
+        return n+' '+(n===1?'piece':'pieces')+' on the calendar for '+new Date(calYM.y,calYM.m,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
       }
       if(kind==='cadence'){
         const days=cadenceDays(weekKey(new Date()));
@@ -99,14 +103,14 @@
         '<path class="herald-sweep" pathLength="100" d="M25 235 Q151 285 334 211"/></svg>';
       const picker=story&&S.videos.length>1?'<label class="herald-switch">Switch script<select data-herald-switch>'+S.videos.map(v=>'<option value="'+esc(v.id)+'"'+(v.id===story.id?' selected':'')+'>'+esc(v.title)+'</option>').join('')+'</select></label>':'';
       const read=story?count(story):routeReading(kind);
-      const markReady=story?.status==='draft'&&words(story.script)>0
+      const markReady=window.HeraldCampaigns?.needsReview(story)?window.HeraldCampaigns.reviewLink(story):story?.status==='draft'&&words(story.script)>0
         ? '<button type="button" class="btn" data-herald-action="mark-ready" data-herald-stage="'+esc(story.id)+'" value="approved">Mark ready to record</button>'
         : '';
       const edit=story?'<button class="btn" type="button" data-herald-action="read-script">'+(stagePrompts[story.status]||'Edit script')+'</button>'+markReady:'';
       const body='<div class="herald-lead"><h1>'+esc(story?story.title:c[0])+'</h1>'+
         (story?'<p class="herald-excerpt">'+esc(excerpt(story.script)||'Add the first lines of your script.')+'</p>':'<p>'+c[3]+'</p>')+
         (read?'<div class="herald-reading">'+read+'</div>':'')+(edit?'<div class="herald-edit">'+edit+'</div>':'')+'</div>';
-      return '<section class="herald-opening'+(story?' has-story':'')+'" data-opening="'+kind+'"><div class="herald-opening-rail"><span>'+c[1]+'</span>'+picker+'</div><div class="herald-opening-face">'+body+
+      return '<section class="herald-opening'+(story?' has-story':'')+'" data-opening="'+kind+'">'+(kind==='vault'&&window.HeraldCampaigns?window.HeraldCampaigns.launch():'')+'<div class="herald-opening-rail"><span>'+c[1]+'</span>'+picker+'</div><div class="herald-opening-face">'+body+
         '<div class="herald-projection">'+art+(story?production(story):'')+'</div></div><div class="herald-opening-footer"><button class="btn" type="button" data-herald-action="open-view">'+c[2]+'</button></div></section>';
 
     }
@@ -116,6 +120,7 @@
       if(!document.querySelector('.herald-opening'))view.insertAdjacentHTML?.('afterbegin',opening());
     }
     function decorate(){
+      if(window.HeraldCampaigns?.active){const rail=document.querySelector('.rail-card');if(rail&&rail.previousElementSibling!==document.getElementById('view'))document.getElementById('view').after(rail);status();return;}
       decorateOpening();
       if(cur==='vault'){
         const card=document.querySelector('#view .card:last-child');

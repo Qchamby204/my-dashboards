@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","herald-enhancements.js":"60ac8e2e3d6b"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","herald-enhancements.js":"df78a0044abf"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -209,6 +209,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/herald-hud.css?v=1f2930b97020">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/herald-hud.js?v=559275c40f54" defer></script>
+<link rel="stylesheet" href="shared/herald-campaigns.css?v=a8796021d0d9">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-64.png?v=5fc5ba443d5e">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-apple.png?v=8a1621338f3a">
@@ -252,6 +253,7 @@ nav.tabs::-webkit-scrollbar{display:none}
   <main id="view"></main>
 </div>
 <div class="toast" id="toast"></div>
+<script src="shared/herald-campaigns.js?v=5703733e794e"></script>
 <script>
 /* ============ storage (localStorage on GitHub Pages, in-memory fallback in preview) ============ */
 const store=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return localStorage;}
@@ -322,7 +324,7 @@ function defaultState(){return{
 };}
 let S=load();
 function load(){try{const r=store.getItem(KEY);if(r){const s=Object.assign(defaultState(),JSON.parse(r));delete s.vsl;(s.videos||[]).forEach(v=>{if(v.status==='optimized')v.status='approved';if(!v.pub)v.pub={};if(!v.opt.blog)v.opt.blog={t:'',d:false};});Object.values(s.cadence||{}).forEach(d=>{if('s' in d){d.m=d.s;delete d.s;}});return s;}}catch(e){}return defaultState();}
-function save(){store.setItem(KEY,JSON.stringify(S));renderRail();}
+function save(){window.HeraldCampaigns?.invalidateAll();const raw=JSON.stringify(S);store.setItem(KEY,raw);renderRail();return store.getItem(KEY)===raw;}
 
 /* Destructive actions were one-way. Snapshot first, then keep Undo on screen. */
 var __undoT=null;
@@ -456,13 +458,14 @@ function renderRail(){
 const TABS=[['vault','Script Vault'],['calendar','Calendar'],['cadence','Cadence'],['metrics','Metrics']];
 let cur='vault';let vaultFilter='';let openVid=null;
 let selMode=false;const selIds=new Set();let confirmDel=false;
-function go(t){cur=t;renderAll();window.scrollTo({top:0});}
+function go(t){window.HeraldCampaigns?.leave();cur=t;renderAll();window.scrollTo({top:0});}
 function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab ${cur===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('');}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 /* ============ VAULT ============ */
 function optPct(v){const n=OPT.filter(o=>v.opt[o.k]&&v.opt[o.k].d).length;return Math.round(100*n/OPT.length);}
 function renderVault(){
+ if(window.HeraldCampaigns?.active)return window.HeraldCampaigns.workspace();
  let list=S.videos.slice().reverse();
  if(vaultFilter)list=list.filter(v=>v.status===vaultFilter);
  return `
@@ -518,6 +521,7 @@ function vaultItem(v){
 }
 function vaultBody(v){
  return `<div class="vbody">
+  ${window.HeraldCampaigns?.entry(v)||''}${window.HeraldCampaigns?.dayField(v)||''}
   <div style="padding:10px 0;border-bottom:1px solid var(--border)">
    <div class="ol" style="font-size:11px;color:var(--gold);letter-spacing:.16em;margin-bottom:6px">PACKAGING WITH CLAUDE</div>
    <div class="mini" style="margin-bottom:8px;color:var(--faint)">The loop: paste the script, copy the prompt, run it in Claude, paste the reply below, apply. All eight fields and the keyword fill themselves.</div>
@@ -566,7 +570,7 @@ function vaultBody(v){
 }
 function updateVideoStage(control){
  const story=vById(control.dataset.heraldStage);
- if(story&&STAGES.includes(control.value)){story.status=control.value;save();renderAll();}
+ if(story&&STAGES.includes(control.value)&&(!story.campaign||window.HeraldCampaigns)&&window.HeraldCampaigns?.gate(story,control.value)!==false){story.status=control.value;save();renderAll();}
 }
 function vById(id){return S.videos.find(v=>v.id===id);}
 function fmtSched(ds){try{return new Date(ds+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});}catch(e){return ds;}}
@@ -619,8 +623,8 @@ HOOK
 SECTION 1: THE PROBLEM VALIDATED (0:15 to 0:45, name the pain precisely in the viewer's own words)
 SECTION 2: WHY IT HAPPENS (0:45 to 1:30, the gap: the accountant sees tax, the investment advisor sees returns, nobody sees the whole picture)
 SECTION 3: THE SOLUTION (1:30 to 4:00, a numbered list of 3 concrete actions, each 30 to 60 seconds, each tied to its specific consequence)
-SECTION 4: THE CASE STUDY (4:00 to 6:00, an anonymized Winnipeg client example with real numbers: what they were leaving on the table and what changed)
-SECTION 5: THE COST OF INACTION (6:00 to 7:00, quantify what every month of waiting costs)
+SECTION 4: THE CASE STUDY (4:00 to 6:00, use a sourced example or a clearly labelled hypothetical with supplied assumptions. Never invent a client or a result)
+SECTION 5: THE COST OF INACTION (6:00 to 7:00, explain the trade-off. Only quantify costs when supported by the supplied evidence)
 Embed engagement triggers: one binary like-ask at roughly the 3:00 retention peak, a forward-looking retention bridge every 90 seconds such as "stay with me because the third one is the one most advisors get wrong", and stage directions flagged in [square brackets].]
 
 CALL TO ACTION
@@ -890,15 +894,6 @@ function applyPkg(id){const v=vById(id);if(!v)return;
 
 /* ============ CADENCE ============ */
 function weekKey(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
-const SLOTS=[
- {l:'S4',k:'short',ti:'Short 4, clipped from Saturday\'s long form'},
- {l:'L1',k:'long',ti:'Long form #1, publish 1pm'},
- {l:'S1',k:'short',ti:'Short 1, also posted natively on LinkedIn between 8 and 9:30am, link in comments'},
- {l:'S2',k:'short',ti:'Short 2'},
- {l:'F',k:'lib',ti:'Library short, optional: clip a past winner to drive the back catalog'},
- {l:'L2',k:'long',ti:'Long form #2, publish 9am'},
- {l:'S3',k:'short',ti:'Short 3, clipped from Saturday\'s long form'}
-];
 function cadenceDays(wk){
  const start=new Date(wk+'T12:00:00');const days=[];
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);
@@ -909,24 +904,19 @@ function cadenceDays(wk){
 function renderCadence(){
  const wk=weekKey(new Date()),days=cadenceDays(wk);
  const get=k=>S.cadence[k]||{};
- const longsDone=(get(days[1].k).m?1:0)+(get(days[5].k).m?1:0);
  return `
+ ${window.HeraldCampaigns?.cadence(days)||'<div class="card">Weekly target · 1 episode, 2 clips and 1 LinkedIn post</div>'}
  <div class="card">
-  <h2>The rhythm</h2>
-  <div class="hint">Two long-form anchors with clean air between them, shorts extending each one's tail. Tuesday 1pm: Long #1, ahead of the evening viewing peak. Wednesday and Thursday: Shorts 1 and 2, with Wednesday's going native on LinkedIn in the morning. Friday: optional library short from a past winner; skip it and just run the engagement block. Saturday 9am: Long #2 into the weekend morning audience. Sunday and Monday: Shorts 3 and 4. Consistency beats frequency: if two long-forms a week ever strains quality, protect Tuesday and let Saturday flex until the batch pipeline is proven. After 8 to 10 videos, check Studio, Audience, "When your viewers are on YouTube" and tune these times to your real heat map.</div>
-  <span class="chip ${longsDone===2?'green':'gold'} mono">Long form ${longsDone}/2 this week</span>
- </div>
- <div class="card">
-  <h2>This week</h2>
+  <h2>Daily activity</h2>
   <div class="week">
-   ${days.map((d,i)=>{const c=get(d.k);const sl=SLOTS[i];const cls=sl.k==='long'?'p-l':sl.k==='lib'?'p-f':'p-s';return `
+   ${days.map((d,i)=>{const c=get(d.k);return `
     <div class="day ${d.today?'today':''}"><div class="dn">${d.dn}</div><div class="dd mono">${d.dd}</div>
-     <div class="pip ${cls} ${c.m?'on':''}" title="${sl.ti}" onclick="tDay('${d.k}','m')">${sl.l}</div>
+     <div class="pip p-s ${c.m?'on':''}" title="Media work" onclick="tDay('${d.k}','m')">M</div>
      ${i<5?`<div class="pip p-e ${c.e?'on':''}" title="LinkedIn engagement block: comment substantively on 5 target prospects" onclick="tDay('${d.k}','e')">E</div>
      <div class="pip p-c ${c.c?'on':''}" title="10 connects sent, no pitch" onclick="tDay('${d.k}','c')">C</div>`:''}
     </div>`;}).join('')}
   </div>
-  <div class="legend"><span><span class="c-gold">■</span> L = long form</span><span><span class="c-green">■</span> S = short</span><span><span class="c-gold">◌</span> F = library short, optional</span><span><span class="c-am">■</span> E = engagement block</span><span><span class="c-cyan">■</span> C = connects</span></div>
+  <div class="legend"><span>M · Media work</span><span>E · Engagement</span><span>C · Connections</span></div>
  </div>`;
 }
 function tDay(k,f){const c=S.cadence[k]||(S.cadence[k]={});c[f]=!c[f];save();renderAll();if(f==='m'&&c.m)toast('Logged. Streak: '+publishStreak());}
@@ -939,6 +929,7 @@ function renderMetrics(){
  const sum=(k)=>pub.reduce((a,v)=>a+num(v.metrics[k]),0);
  const srch=avg('srch');
  return `
+ ${window.HeraldCampaigns?.metrics()||''}
  <div class="card">
   <h2>Channel rollup</h2>
   <div class="hint">Where to pull these, all in YouTube Studio, Analytics, click into the video: CTR on the Reach tab. Average view duration and the retention curve on the Engagement tab (retention % = average percentage viewed). Search % under Traffic sources. Subs gained on the video's Overview. Update weekly during the Systems block.</div>
@@ -978,7 +969,8 @@ let calSel=null;
 const ST_LABEL={...STAGE_L,produced:'Filmed'};
 const ST_ORDER=['draft','approved','produced','scheduled','published'];
 function isoD(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
-function schedOn(ds){return S.videos.filter(v=>v.sched===ds);}
+function scheduledRecords(){return S.videos.concat(window.HeraldCampaigns?.cal()||[]);}
+function schedOn(ds){return scheduledRecords().filter(v=>v.sched===ds);}
 function calNav(dir){calYM.m+=dir;if(calYM.m<0){calYM.m=11;calYM.y--;}if(calYM.m>11){calYM.m=0;calYM.y++;}calSel=null;renderAll();}
 function calPick(ds){calSel=(calSel===ds?null:ds);renderAll();}
 function schedFromPicker(){
@@ -1002,7 +994,7 @@ function renderCalendar(){
  for(let i=0;i<lead;i++)cells+='<div></div>';
  for(let d=1;d<=days;d++){
   const ds=isoD(y,m,d),items=schedOn(ds);
-  const longs=items.filter(v=>v.fmt!=='short').length,shorts=items.filter(v=>v.fmt==='short').length;
+  const posts=items.filter(v=>v.fmt==='post').length,longs=items.filter(v=>v.fmt==='long').length,shorts=items.filter(v=>v.fmt==='short').length;
   const isToday=ds===today,isSel=ds===calSel;
   cells+=`<div onclick="calPick('${ds}')" style="min-height:46px;border-radius:9px;padding:4px 3px;cursor:pointer;text-align:center;
    border:1px solid ${isSel?'rgba(255,255,255,.5)':isToday?'rgba(69,200,216,.55)':'rgba(120,130,180,.12)'};
@@ -1010,6 +1002,7 @@ function renderCalendar(){
    <div style="font-size:10.5px;font-family:'Space Mono',monospace;color:${isToday?'#45c8d8':'#8a93a8'}">${d}</div>
    <div style="display:flex;gap:2px;justify-content:center;margin-top:3px;flex-wrap:wrap">
     ${Array(Math.min(longs,3)).fill('<span style="width:6px;height:6px;border-radius:2px;background:#e6c872"></span>').join('')}
+    ${Array(Math.min(posts,3)).fill('<span style="width:6px;height:6px;background:#49b198"></span>').join('')}
     ${Array(Math.min(shorts,4)).fill('<span style="width:5px;height:5px;border-radius:99px;background:#b79bff"></span>').join('')}
    </div></div>`;
  }
@@ -1031,7 +1024,7 @@ function renderCalendar(){
    <h2 style="margin:0">${monthName}</h2>
    <button class="btn sm line" onclick="calNav(1)">next &#8250;</button>
   </div>
-  <div class="hint">One square, one day. <span style="color:#e6c872">&#9632;</span> long form &middot; <span style="color:#b79bff">&#9679;</span> short. Tap a day to see it, schedule to it, or clear it.</div>
+  <div class="hint">One square, one day. <span style="color:#e6c872">&#9632;</span> long form &middot; <span style="color:#b79bff">&#9679;</span> short. Green squares show LinkedIn. Tap a day to see it, schedule to it, or clear it.</div>
   <div class="calendar-grid" style="font-size:9px;letter-spacing:.08em;color:#6b7280;text-align:center;margin-bottom:4px">
    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
   <div class="calendar-grid">${cells}</div>
@@ -1041,10 +1034,10 @@ function renderCalendar(){
   ${selItems.length?selItems.map(v=>`
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(120,130,180,.1)">
     <div style="min-width:0">
-     <span class="chip" style="font-size:9px;background:${v.fmt==='short'?'rgba(157,123,255,.16);color:#c9b3ff':'rgba(230,200,114,.14);color:#e6c872'}">${v.fmt==='short'?'Short':'Long'}</span>
+     <span class="chip" style="font-size:9px;background:${v.fmt==='short'?'rgba(157,123,255,.16);color:#c9b3ff':'rgba(230,200,114,.14);color:#e6c872'}">${v.fmt==='post'?'LinkedIn':v.fmt==='short'?'Short':'Long'}</span>
      <span style="font-size:12.5px">${esc(v.title.slice(0,52))}</span>
      <span style="font-size:10px;color:#8a93a8"> &middot; ${ST_LABEL[v.status]||v.status}</span></div>
-    <button class="btn sm line" onclick="unschedVid('${v.id}')" style="flex-shrink:0">clear</button>
+    ${v.owner?`<button class="hc-btn" data-hc="openReview" data-vid="${esc(v.owner)}">Edit dates</button>`:`<button class="btn sm line" onclick="unschedVid('${v.id}')" style="flex-shrink:0">clear</button>`}
    </div>`).join(''):'<div class="empty">Nothing scheduled this day yet.</div>'}
   ${unsched.length?`<div class="row" style="margin-top:10px">
    <select id="calAssign" aria-label="Script for this date" style="flex:1;min-width:160px">${unsched.map(v=>`<option value="${v.id}">${v.fmt==='short'?'[S] ':'[L] '}${esc(v.title.slice(0,48))}</option>`).join('')}</select>
@@ -1053,11 +1046,11 @@ function renderCalendar(){
  </div>`:''}
  <div class="card">
   <h3 style="margin-top:0">This month, in order</h3>
-  ${(()=>{const monthItems=S.videos.filter(v=>v.sched&&v.sched.slice(0,7)===isoD(y,m,1).slice(0,7)).sort((a,b)=>a.sched<b.sched?-1:1);
+  ${(()=>{const monthItems=scheduledRecords().filter(v=>v.sched&&v.sched.slice(0,7)===isoD(y,m,1).slice(0,7)).sort((a,b)=>a.sched<b.sched?-1:1);
    return monthItems.length?monthItems.map(v=>`
     <div style="display:flex;gap:9px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(120,130,180,.08)">
      <span class="mono" style="font-size:10.5px;color:#8a93a8;width:44px;flex-shrink:0">${v.sched.slice(5)}</span>
-     <span class="pill" style="flex-shrink:0;background:${v.fmt==='short'?'rgba(157,123,255,.16);color:#c9b3ff':'rgba(230,200,114,.14);color:#e6c872'}">${v.fmt==='short'?'S':'L'}</span>
+     <span class="pill" style="flex-shrink:0;background:${v.fmt==='short'?'rgba(157,123,255,.16);color:#c9b3ff':'rgba(230,200,114,.14);color:#e6c872'}">${v.fmt==='post'?'LI':v.fmt==='short'?'S':'L'}</span>
      <span style="font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.title)}</span>
     </div>`).join(''):'<div class="empty">Nothing on the calendar this month. Tap a day above and schedule a script to it.</div>';})()}
  </div>`;
