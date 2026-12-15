@@ -451,3 +451,53 @@ html[data-atlas-app="the-herald"] #undoToast button {min-width:55px;min-height:4
 html[data-atlas-app="the-herald"] body:has(#hc .hc-film) .hud-lock {display:none!important}
 #view #hc .hc-film-tools button:focus-visible {outline:3px solid var(--hud-hue)!important;outline-offset:2px!important}
 #view .herald-opening .hc-week .hc-latest small {white-space:normal;overflow-wrap:anywhere}
+
+/* Discovery retains the Vault’s surfaces, type and inset tap targets. */
+#view #hc .hd-link {margin-bottom:var(--hc-gap)}
+#view .herald-opening .hc-week button.hd-link {
+  grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;
+  padding:12px 28px 1px 0!important;border:0!important;border-top:1px solid #47625f!important;
+  border-radius:0!important;color:#ffcb90!important;background:transparent!important;letter-spacing:normal;text-transform:none;
+}
+#view .herald-opening .hc-week .hd-link small {color:#d0e9e3;white-space:normal;line-height:1.35}
+#view .herald-opening .hc-week .hd-link::after {right:6px}
+#view .herald-opening .hc-week .hd-link:hover strong {text-decoration:underline}
+#view #hc .hc-head:has(+ #hd-panel){border-bottom:1px solid #42595a}
+#view #hd-panel>.hc-nav {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:0 0 22px 22px;
+  margin:0;padding:6px;gap:2px;
+}
+#view #hd-panel>.hc-nav button {width:100%;padding-inline:2px}
+#view #hd-panel :is(.hd-tools,.hd-options,.hd-meta,.hd-feeds>div){
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;
+  font:600 .925rem/1.4 var(--neo-font);color:var(--neo-muted);
+}
+#view #hd-panel .hd-tools {padding:12px 2px}
+#view #hd-panel .hd-options {padding-bottom:14px}
+#view #hd-panel .hd-options .hc-field {margin:0;max-width:100%;min-width:0}
+#view #hd-panel .hd-options select {min-width:min(145px,100%);padding-right:28px!important}
+#view #hd-list {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--hc-gap);align-items:start}
+#view #hd-list .hc-box {margin:0;min-width:0}
+#view #hd-list .hd-top {border-color:var(--hud-hue);background:linear-gradient(130deg,var(--hc-tint),var(--neo-content-surface))}
+#view #hd-list .hd-meta {font-size:.88rem;margin-bottom:12px}
+#view #hd-list .hd-meta strong {color:var(--hud-hue)}
+#view #hd-list .hd-top .hd-meta span {color:var(--neo-accent);font-weight:750}
+#view #hd-list .hc-box h2 {text-wrap:pretty;margin-bottom:10px}
+#view #hd-list .hd-credit {font:600 .88rem/1.45 var(--neo-font);color:var(--neo-ink)}
+#view #hd-list .hc-more {margin-top:12px}
+#view #hd-list .hd-source {background:var(--hc-tint);padding:10px 14px;border-radius:14px}
+#view #hd-list .hd-source .hc-link {display:flex;text-align:left;white-space:normal;padding-inline:0;height:auto;line-height:1.45}
+#view #hd-list dl {margin:12px 0;font-size:.95rem}
+#view #hd-list dt {margin-top:10px;font-weight:650;color:var(--hud-hue)}
+#view #hd-list dd {margin:2px 0}
+#view #hd-list .hc-actions {margin-top:10px}
+#view #hd-panel .hd-feeds>div {padding:10px 0;border-bottom:1px solid var(--neo-line)}
+@media(min-width:50rem){
+  #view #hd-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view #hd-list article:only-child {grid-column:1/-1}
+}
+@media(max-width:24rem){
+  #view #hd-panel>.hc-nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view #hd-list .hc-actions .hc-btn {padding-inline:11px}
+}
+

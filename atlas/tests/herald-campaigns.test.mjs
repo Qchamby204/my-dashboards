@@ -145,3 +145,43 @@ test('history is limited to the last 20 matching, mature results before this cam
   assert.equal(xs.length,20);assert.equal(xs[0],21);assert.equal(xs.at(-1),2);
   v.campaign.platform='';assert.deepEqual(historicViews(v,previous),[]);
 });
+
+import '../../shared/herald-discovery.js';
+const discovery=globalThis.HeraldDiscovery;
+const nowScan=Date.parse('2026-12-15T20:00:00Z');
+const candidate={title:'Planning for CPP',id:'012345678901234567',kind:'video',source:'Test',date:'2026-12-10T01:00:00Z',url:'https://www.youtube.com/watch?v=abcdefghijk',history:Array(12).fill(100),views:1000};
+const rank=rows=>discovery.rank({items:rows},compare,nowScan);
+test('discovery needs a complete, positive comparison and never infers views, approval or evidence',()=>{
+  const [first]=rank([candidate,candidate]);
+  assert.equal(first.outlier,true);
+  assert.equal(first.normal,10);
+  for(const edit of [{views:999},{history:Array(11).fill(10)},{views:null},{history:Array(12).fill(0)},{history:[null,...Array(11).fill(4)]},{kind:'podcast'}]){
+    assert.equal(rank([{...candidate,...edit}])[0].outlier,false);
+  }
+  const draft=discovery.briefData(first);
+  assert.equal(draft.source,candidate.url);
+  assert.notEqual(draft.title,candidate.title);
+  assert.equal(draft.evidence,'');
+  assert.equal(draft.review,undefined);
+});
+test('discovery shortlists distinct questions, rejects unsafe links and filters stale or unsuitable titles',()=>{
+  for(const edit of [{url:'https://youtube.com.example.com/'},{url:'javascript:alert(1)'},{date:'2025-05-05'},{title:'401(k) in retirement'},{title:'Weather for tomorrow'}]){
+    assert.equal(rank([{...candidate,...edit}]).length,0);
+  }
+  const items=rank([candidate,{...candidate,id:'123456789012345678',views:1,title:'CPP for retirement'}]);
+  assert.equal(items.length,2);
+  assert.equal(discovery.shortlist(items).length,1);
+  assert.equal(discovery.discoveryAngle('Pay yourself a salary from your corporation').topic,'Business');
+});
+test('local wins distinguish business outcomes from mature hook comparisons',()=>{
+  const t={views:'300',posted:new Date(nowScan-72*3600000).toISOString()};
+  const v={title:'Retirement',id:'test',campaign:{baseline:twenty,trials:{0:t},hooks:['Hook']}};
+  const wins=()=>discovery.wins([v],benchmark,nowScan);
+  assert.equal(discovery.wins([v],benchmark,nowScan-1).length,0);
+  assert.equal(wins()[0].opening,'Hook');
+  t.recheck=true;
+  assert.equal(wins().length,0);
+  v.campaign.total2='1';
+  assert.match(wins()[0].reason,/Meetings booked/);
+  assert.equal(wins()[0].opening,undefined);
+});

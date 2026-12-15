@@ -5,13 +5,14 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {validateHeraldRecords} from '../herald-records.mjs';
 const {chromium,webkit}=createRequire(import.meta.url)('playwright');
+const snapshot=JSON.parse(await readFile('shared/herald-ideas.json','utf8'));
 await mkdir('herald-previews',{recursive:true});
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
-  if(!/^\/(the-herald\.html|shared\/[\w/-]+\.(js|css|png|ttf))$/.test(path)){res.writeHead(404);res.end();return;}
+  if(!/^\/(the-herald\.html|shared\/[\w/-]+\.(js|json|css|png|ttf))$/.test(path)){res.writeHead(404);res.end();return;}
   try{
     const page=await readFile('.'+path);
-    res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.html':'text/html','.png':'image/png','.ttf':'font/ttf'})[extname(path)]);
+    res.setHeader('Content-Type',({'.css':'text/css','.js':'text/javascript','.json':'application/json','.html':'text/html','.png':'image/png','.ttf':'font/ttf'})[extname(path)]);
     res.end(page);
   }catch{res.writeHead(404);res.end();}
 });
@@ -26,6 +27,7 @@ for(const engine of [chromium,webkit]){
   p.setDefaultTimeout(18000);
   const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   await p.route('https://qchamby204.github.io/my-dashboards/**',r=>r.fulfill({path:new URL(r.request().url()).pathname.replace('/my-dashboards/',''),headers:{'access-control-allow-origin':'*'}}).catch(()=>r.abort()));
+  await p.route('https://raw.githubusercontent.com/Qchamby204/my-dashboards/herald-discovery-data/ideas.json*',r=>r.abort());
   const click=async act=>p.locator('[data-hc="'+act+'"]').first().click();
   const page=i=>p.locator('.hc-nav [data-index="'+i+'"]').click();
   const input=k=>p.locator('[data-hc-field="'+k+'"]');
@@ -143,6 +145,44 @@ for(const engine of [chromium,webkit]){
    await click('draftApply');
    assert.equal((await state()).videos[2].script,'Original content');
    assert.equal((await state()).videos[2].campaign.linkedin,'Sample post');
+   // Public feed offline. Freeze time at the bundled scan so the age filter remains deterministic.
+   await p.clock.setFixedTime(new Date(snapshot.checked));
+   const original=await state();
+   const idea=action=>p.locator('[data-idea="'+action+'"]').first();
+   const firstIdea=p.locator('#hd-list article').first();
+   await p.evaluate(()=>go('vault'));await click('ideas');
+   assert.equal(new URL(p.url()).hash,'#ideas');
+   await p.waitForSelector('#hd-list [data-idea="build"]');
+   await capture('discovery');
+   await firstIdea.locator('summary').first().click();
+   assert.match(await firstIdea.innerText(),/Old Age Security|OAS/);
+   await firstIdea.scrollIntoViewIfNeeded();
+   await capture('discovery-expanded');
+   assert.deepEqual(await state(),original,'browsing ideas must leave records untouched');
+   await firstIdea.locator('[data-idea="save"]').click();
+   assert.deepEqual((await state()).videos,original.videos,'saving an idea must not create a draft');
+   await p.reload();await idea('saved').click();
+   await p.waitForSelector('#hd-list [data-idea="build"]');
+   assert.equal(await p.locator('#hd-list article').count(),1);
+   await firstIdea.locator('[data-idea="build"]').click();
+   await input('source').waitFor();
+   const built=await state();validateHeraldRecords(built);
+   assert.equal(built.videos.length,original.videos.length+1);
+   assert.deepEqual(built.videos.slice(0,-1),original.videos);
+   const draft=built.videos.at(-1),campaign=draft.campaign;
+   assert.equal(draft.status,'draft');
+   assert.ok(campaign.discoveryId);
+   assert.equal(campaign.source,'https://www.youtube.com/watch?v=rchsi07DQU8');
+   assert.equal(campaign.creator,'Canada Retirement Plans');
+   assert.equal(await input('evidence').inputValue(),'');
+   assert.ok(!campaign.review?.checked);
+   assert.match(await p.locator('#hc-ratios').innerText(),/^Outlier.*19\.58× median/);
+   assert.ok(campaign.add&&campaign.change&&campaign.pushback);
+   await p.evaluate(()=>go('vault'));await click('ideas');await idea('saved').click();
+   await firstIdea.locator('[data-idea="build"]').click();
+   await input('source').waitFor();
+   assert.equal(await input('source').inputValue(),campaign.source);
+   assert.deepEqual((await state()).videos,built.videos,'reopening a source must reuse its campaign');
    assert.deepEqual(errors,[]);
    console.log('Passed',engine.name(),width);
   }catch(e){await capture('failed').catch(()=>{});console.error((await p.locator('body').innerText()).slice(0,600));throw e;}

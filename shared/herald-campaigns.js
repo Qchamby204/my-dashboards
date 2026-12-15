@@ -230,7 +230,7 @@
   const campaigns=()=>S.videos.filter(hasCampaign).reverse();
   const current=()=>campaigns().find(v=>v.id===focusId);
   const html=x=>esc(x);
-  let focusId='',page=0,selectedGroup=0,open=location.hash==='#campaigns',activeVariant=null;
+  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas'].includes(location.hash),activeVariant=null;
   const safeURL=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:'';}catch{return '';}};
   function visit(v,step=0){
     const oldToast=document.getElementById('toast');
@@ -240,13 +240,19 @@
     renderAll();window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('#hc h1')?.focus({preventScroll:true});
   }
+  function findIdeas(){
+    pauseFilm();activeVariant=null;focusId='';open=true;cur='vault';
+    if(location.hash!=='#ideas')history.pushState(null,'','#ideas');
+    renderAll();window.scrollTo({top:0,behavior:'instant'});
+    document.querySelector('#hc h1')?.focus({preventScroll:true});
+  }
   function leave(){
     pauseFilm();activeVariant=null;
     open=false;focusId='';
-    if(location.hash==='#campaigns')history.replaceState(null,'',location.pathname+location.search);
+    if(['#campaigns','#ideas'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   }
   window.addEventListener('hashchange',()=>{
-    pauseFilm();activeVariant=null;open=location.hash==='#campaigns';focusId='';
+    pauseFilm();activeVariant=null;open=['#campaigns','#ideas'].includes(location.hash);focusId='';
     if(open)cur='vault';
     renderAll();
   });
@@ -372,7 +378,7 @@
     const start=box('Start with an idea',
       '<form id="hc-new">'+field('idea','Working title','',0,'maxlength="500" required placeholder="What is your audience asking?"')+actions('<button class="hc-btn hc-primary" type="submit">Create campaign</button>')+'</form>'+
       (other.length?disclosure('Use an existing script','<label class="hc-field">Source script<select id="hc-source">'+other.map(v=>option(v.id,v.title)).join('')+'</select></label>'+actions(button('from','Create from a copy'))):''));
-    const watch=box('Creator watchlist',note('Choose a creator to search YouTube. Save the video and its view counts in your brief.')+
+    const watch=box('Creator watchlist',note('These are manual YouTube shortcuts. Find ideas lists the feeds Herald checks automatically.')+
       '<div class="hc-creators">'+creators().map(n=>link('https://www.youtube.com/results?search_query='+encodeURIComponent(n),n)).join('')+'</div>'+
       disclosure('Edit watchlist',field('creators','One name per line',creators().join('\n'),6)+actions(button('creators','Update list'))));
     const pilotBox=existing?'':box('Try the CPP pilot','<blockquote>'+html(pilot.hooks[0])+'</blockquote>'+note('One episode, two clips, nine openings and a LinkedIn post. Save a sample draft to your Vault to try the workflow.')+actions(button('pilot','Start CPP pilot'),link(pilot.source,'Source video')));
@@ -381,7 +387,7 @@
     return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('back','Script Vault','hc-inverse'))+
       '<div class="hc-strip">'+(top?button('resume',top.task.label,'hc-primary','data-vid="'+html(top.v.id)+'"')+'<span>'+summary(top.v)+'</span>':
         '<span>Brief</span><span>Hooks</span><span>Scripts</span><span>Review</span><span>Results</span>')+'</div>'+
-      '<div class="hc-columns"><div>'+backlog+start+'</div><div>'+pilotBox+watch+'</div></div>';
+      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+pilotBox+watch+'</div></div>';
   }
   function summary(v){
     return (approved(v)?'Review recorded':v.campaign.review?.outdated?'Review needed':'Draft')+' · '+picked(v.campaign).length+' of 3 hooks · '+[v.publishedDay,...v.campaign.live].filter(Boolean).length+' of 4 published';
@@ -435,7 +441,7 @@
   function brief(v){
     const c=v.campaign;
     return '<div class="hc-columns"><div>'+box('Your angle',
-      draftTools(v)+field('title','Working title',v.title,0,'maxlength="500"')+field('audience','Who needs this?',c.audience,2)+field('takeaway','What should they remember?',c.takeaway,3)+
+      (c.discoveryId?note('Suggested angle from '+c.discoveryTitle+'. Rewrite it in your own words and check the facts before drafting.'):'')+draftTools(v)+field('title','Working title',v.title,0,'maxlength="500"')+field('audience','Who needs this?',c.audience,2)+field('takeaway','What should they remember?',c.takeaway,3)+
       field('why','Why would someone stop scrolling?',c.why,3)+
       field('add','What would you add?',c.add,2)+field('change','What would you change?',c.change,2)+field('pushback','Where would you push back?',c.pushback,2))+
       '</div><div>'+box('Source check',field('creator','Creator or origin',c.creator,0,'list="hc-watch" placeholder="Creator, briefing or client question"')+
@@ -662,6 +668,9 @@
       box('Trial guidelines',note('If trials are approved, space spoken variants at least one hour apart and keep to four or fewer per day for one idea. Leave automatic sharing off. Compare the same 72-hour window for every variant.'))+'</div></div>';
   }
   function workspace(){
+    if(location.hash==='#ideas'&&window.HeraldDiscovery){
+      return window.HeraldDiscovery.view({head,button,box,note,actions,disclosure,link,compare,benchmark,make,visit});
+    }
     const v=current(),c=v?.campaign;
     if(!v)return '<div id="hc">'+indexPage()+'<p id="hc-message" role="status"></p></div>';
     return '<div id="hc">'+head('Campaign studio',v.title,summary(v),button('all','All campaigns','hc-inverse'))+
@@ -737,6 +746,7 @@
     const btn=e.target.closest?.('[data-hc]');if(!btn)return;
     const act=btn.dataset.hc,i=Number(btn.dataset.index),v=current(),c=v?.campaign;
     switch(act){
+      case 'ideas':return findIdeas();
       case 'all':return visit();
       case 'pilotInfo':{
         visit();
@@ -892,6 +902,9 @@
     update('picks',hookList(c));changed(v);
     const msg=document.getElementById('hc-message');if(!c.review?.outdated)msg.textContent='';
   });
+  function discoveryLink(){
+    return window.HeraldDiscovery?'<button type="button" class="hc-record hd-link" data-hc="ideas"><strong>Find ideas</strong><small>Browse new sources and your past wins</small></button>':'';
+  }
   function launch(){
     const days=cadenceDays(weekKey(new Date()));
     const {totals}=weekly(S.videos,days.map(x=>x.k),todayISO());
@@ -907,7 +920,7 @@
     }).join('');
     return '<div class="hc-week"><div class="hc-week-head"><h2>Published this week</h2>'+button('all','Campaigns')+
       '</div><div class="hc-week-totals">'+cells+'</div>'+
-      (next?'<button type="button" class="hc-latest" data-hc="resume" data-vid="'+html(next.v.id)+'"><span>'+html(next.task.label)+'</span><strong>'+html(next.v.title)+'</strong><small>'+html(next.task.detail)+'</small></button>':empty)+'</div>';
+      (next?'<button type="button" class="hc-latest" data-hc="resume" data-vid="'+html(next.v.id)+'"><span>'+html(next.task.label)+'</span><strong>'+html(next.v.title)+'</strong><small>'+html(next.task.detail)+'</small></button>':empty)+discoveryLink()+'</div>';
   }
   function cadence(days){
     const m=weekly(S.videos,days.map(d=>d.k),todayISO());
