@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'shared/herald-transcribe.worker.js'
+      - 'shared/herald-take.js'
+      - 'shared/herald-edits.js'
+      - 'shared/herald-assembly.js'
       - 'atlas/tests/herald-transcribe.browser.mjs'
       - '.github/workflows/herald-transcribe.yml'
 permissions:
