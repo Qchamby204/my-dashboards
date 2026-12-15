@@ -117,8 +117,8 @@ small{display:block;color:var(--mut);font-size:.79rem;line-height:1.4;margin-top
     <div class="meridian-body"><div><strong>Today &amp; timeline</strong><small>Open Meridian to view your tasks and planning.</small></div><div class="compass-art" aria-hidden="true"><i></i></div></div>
   </a>
 </main>
-<button class="sync-widget" type="button" id="sync-widget">Sync iPhone widget</button>
-<p class="status">Read-only · Local records on this device</p>
+<button class="sync-widget" type="button" id="sync-widget">Copy widget update</button>
+<p class="status" id="sync-status" role="status" aria-live="polite">Read-only · Local records on this device</p>
 <script>
 "use strict";
 // Read-only. Never load dashboard scripts, initialize records, or write storage.
@@ -215,10 +215,15 @@ paint();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)paint()});
 window.addEventListener("pageshow",e=>{if(e.persisted)paint()});
 window.addEventListener("storage",paint);
-// Direct on-device handoff, only on the owner's explicit button tap.
-document.getElementById("sync-widget").addEventListener("click",()=>{
-  const snapshot=paint();
-  window.location.href="scriptable:///run/Glance?snapshot="+encodeURIComponent(JSON.stringify(snapshot));
+// Explicit local clipboard transfer. Never writes dashboard records.
+document.getElementById("sync-widget").addEventListener("click",async()=>{
+  const status=document.getElementById("sync-status");
+  try{
+    await navigator.clipboard.writeText("GLANCE1:"+JSON.stringify(paint()));
+    status.textContent="Copied. Open Scriptable and run Glance.";
+  }catch{
+    status.textContent="Copy failed. Open this page in Safari and try again.";
+  }
 });
 </script>
 </body>
