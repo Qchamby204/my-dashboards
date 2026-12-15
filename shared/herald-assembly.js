@@ -51,7 +51,42 @@
     }
     return strings.join('\n\n')+'\n';
   }
-  function captionPainter(parts,side){
+  function verifyStyle(parts,style,width,height){
+    // Preflight every cue, including gaps where only the name is present.
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,1920/Math.max(width,height),1080/Math.min(width,height));
+    canvas.width=Math.max(2,2*Math.round(width*scale/2));
+    canvas.height=Math.max(2,2*Math.round(height*scale/2));
+    const ctx=canvas.getContext('2d');
+    try{
+      for(const text of new Set(['',...parts.flatMap(p=>captionsFor(p).map(c=>c.text))])){
+        const layout=HeraldOverlay.layout(ctx,style,text);
+        if(layout.captionHidden||layout.brandHidden)throw Error('Some text has no room. Move or resize the protected box in Video style, then retry.');
+      }
+    }finally{canvas.width=canvas.height=1;}
+  }
+  function captionPainter(parts,side,style){
+    if(side==='brand'){
+      const lists=parts.map(captionsFor);
+      // Cache only the current transparent layer so a long take cannot fill
+      // the device with full-size caption images.
+      const layer=document.createElement('canvas');
+      const paint=layer.getContext('2d');
+      let last;
+      return (ctx,i,t)=>{
+        const text=lists[i]?.find(c=>t>=c.start&&t<c.end)?.text||'';
+        if(!text&&!style.name)return;
+        if(last!==text||layer.width!==ctx.canvas.width||layer.height!==ctx.canvas.height){
+          if(layer.width!==ctx.canvas.width)layer.width=ctx.canvas.width;
+          if(layer.height!==ctx.canvas.height)layer.height=ctx.canvas.height;
+          paint.clearRect(0,0,layer.width,layer.height);
+          const box=HeraldOverlay.draw(paint,style,text);
+          if(box.captionHidden||box.brandHidden)throw Error('Text did not fit. Check Video style and try again.');
+          last=text;
+        }
+        ctx.drawImage(layer,0,0);
+      };
+    }
     const list=parts.map(captionsFor);
     return (ctx,i,t)=>{
       const label=list[i]?.find(c=>t>=c.start&&t<c.end);
@@ -111,11 +146,16 @@
     '<label class="hc-field">Out · seconds<input class="ha-out" inputmode="decimal"></label></div>'+
     '<div class="hc-actions">'+button('in','Set start')+button('out','Set end')+button('reset','Reset')+button('remove','Remove')+'</div>'+
     '<p class="ha-error" role="status"></p><div class="ht"></div></details></section>';
+  function styleBar(){
+    return globalThis.HeraldStyle?'<section class="hs-bar" aria-label="Video style">'+
+      '<span class="hs-badge" aria-hidden="true">Aa</span><div><strong>Video style</strong><span class="hs-summary"></span></div>'+
+      button('style','Edit style')+'<span id="hs-notice" role="status"></span></section>':'';
+  }
   function template(opts){
     const {hooks,body,cta}=opts;
-    if(!hooks.length)return '<div class="hc-box"><h2>Choose an opening first</h2><p>Select up to three spoken openings in Hooks. Come back here to add the footage.</p><div class="hc-actions">'+button('hooks','Choose hooks','',true)+button('back','Back to scripts')+'</div></div>';
+    if(!hooks.length)return styleBar()+'<div class="hc-box"><h2>Choose an opening first</h2><p>Select up to three spoken openings in Hooks. Come back here to add the footage.</p><div class="hc-actions">'+button('hooks','Choose hooks','',true)+button('back','Back to scripts')+'</div></div>';
     return '<div class="ha-title"><div><h2 tabindex="-1">Assemble clip 1</h2><p>One video for each opening, with a shared body and ending.</p></div>'+button('back','Back to scripts')+'</div>'+
-      '<div class="hc-columns"><div><fieldset id="ha-files" class="hc-box"><legend class="ha-sr">Source footage</legend>'+
+      styleBar()+'<div class="hc-columns"><div><fieldset id="ha-files" class="hc-box"><legend class="ha-sr">Source footage</legend>'+
       '<h2>Shared footage</h2>'+row('body','Body',body)+
       '<label class="hc-check"><input type="checkbox" id="ha-combined" '+(!cta?'checked':'')+'><span>Ending is in the body clip</span></label>'+
       row('cta','Ending',cta)+'<h2 class="ha-sub">Spoken openings</h2>'+
@@ -126,7 +166,7 @@
       '<div id="ht-batch" hidden><div class="hc-actions">'+button('batch','Transcribe takes','',true)+button('stop-batch','Cancel transcription','hidden')+'</div>'+
       '<p class="ha-privacy">English speech stays on this device. First use downloads about 65 MB from Hugging Face and jsDelivr.</p></div>'+
       '<div id="ht-progress" role="status"></div><div id="ht-review"></div>'+
-      '<label class="hc-field">Caption style<select id="ha-captions"><option value="file">Separate SRT file</option><option value="lower">On video · lower</option><option value="upper">On video · upper</option><option value="none">No captions</option></select></label>'+
+      '<label class="hc-field">Caption export<select id="ha-captions"><option value="file">Separate SRT file</option><option value="brand">On video · my style</option><option value="lower">On video · lower</option><option value="upper">On video · upper</option><option value="none">No captions</option></select></label>'+
       '<p class="hc-note" id="ha-timing">Captions use your script and estimated timing. Check the words and placement against your recording.</p>'+
       '<label class="hc-check"><input type="checkbox" id="ha-render"> <span>Re-encode for playback compatibility</span></label>'+
       '<div id="ha-queue"></div><p class="ha-privacy">Footage stays on this device. Save your videos before leaving Scripts or changing the inputs.</p>'+
@@ -155,18 +195,44 @@
     const message=text=>{$('#ha-status').textContent=text;};
     const style=()=>$('#ha-captions').value;
     const combined=()=>$('#ha-combined').checked;
-    const baked=()=>['upper','lower'].includes(style());
+    const studio=globalThis.HeraldStyle;
+    let saved=studio?.read(),profile=saved||globalThis.HeraldOverlay?.normalize({}),closeStyle=null;
+    const mode=()=>opts.hooks.length?style():'brand';
+    const baked=()=>['upper','lower','brand'].includes(style());
     const supported=()=>globalThis.HeraldRender?.supported();
     const busy=()=>!!job;
+    function partFor(s){
+      const text=s.key==='body'?[opts.body,combined()?opts.cta:''].filter(Boolean).join(' '):
+        s.key==='cta'?opts.cta:opts.hooks.find(h=>h.key===s.key)?.text;
+      const part={file:s.file,start:s.start,end:s.end,length:s.length,text,cuts:s.cuts||[]};
+      if(s.words?.length)part.captions=globalThis.HeraldEdits.project(s.words,part);
+      return part;
+    }
+    function editStyle(){
+      if(!studio||busy()||batch||desk?.pending())return;
+      desk?.stopPreview();$$('video').forEach(v=>v.pause());
+      const takes=sources().map(s=>({...partFor(s),key:s.key,label:label(s),url:s.url,width:s.video.videoWidth,
+        height:s.video.videoHeight,captions:captionsFor(partFor(s))}));
+      const sample=cues(opts.hooks[0]?.text||opts.body,4)[0]?.text;
+      closeStyle=studio.open(root,{profile,takes,sample,hasExports:!!results.size,
+        apply:(next,persist,changed)=>{
+          const reexport=!!results.size&&(changed||mode()!=='brand');
+          profile=next;saved=persist?next:null;
+          if(reexport)dropOutput();
+          if(opts.hooks.length){
+            $('#ha-captions').value='brand';message('');sync();
+          }else studio.summary(root,profile,mode(),!!saved);
+          $('#hs-notice').textContent=(persist?'Style saved on this browser.':'Style applied for this session.')+
+            (reexport?' Make the videos again to apply it.':'');
+        }
+      });
+    }
     const partsFor=hook=>{
       const names=combined()?[hook.key,'body']:[hook.key,'body','cta'];
       if(names.some(k=>!slots.get(k)?.valid))return null;
       return names.map(key=>{
         const s=slots.get(key);
-        const text=key==='body'?[opts.body,combined()?opts.cta:''].filter(Boolean).join(' '):key==='cta'?opts.cta:hook.text;
-        const part={file:s.file,start:s.start,end:s.end,length:s.length,text,cuts:s.cuts||[]};
-        if(s.words?.length)part.captions=globalThis.HeraldEdits.project(s.words,part);
-        return part;
+        return partFor(s);
       });
     };
     const requiresRender=parts=>baked()||$('#ha-render').checked||parts.some(p=>p.cuts.length||p.start!==0||p.end!==p.length);
@@ -237,6 +303,7 @@
       dropOutput(['body','cta'].includes(key)?null:key);
     }
     function reset(){
+      closeStyle?.();closeStyle=null;
       batch=null;job?.abort();desk?.dispose();if(opts.hooks.length)batchStatus('');
       for(const key of [...slots.keys()])removeSlot(key);
       dropOutput();
@@ -270,6 +337,10 @@
       build.textContent=pending?'Make '+pending+' video'+(pending===1?'':'s'):results.size?'Videos created':'Make videos';
       $('#ha-files').disabled=busy()||!!batch;
       desk?.lock();
+      if(studio){
+        studio.summary(root,profile,mode(),!!saved);
+        $('[data-ha=style]').disabled=busy()||!!batch||!!desk?.pending()||used.some(s=>s.cancelPending);
+      }
       $('#ha-captions').disabled=$('#ha-render').disabled=$('#ha-combined').disabled=$('[data-ha=back]').disabled=$('[data-ha=return]').disabled=$('[data-ha=clear]').disabled=busy()||!!batch;
       $('[data-ha=cancel]').hidden=$('#ha-progress').hidden=!busy();
       $$('[data-ha=review]').forEach(b=>b.disabled=busy()||!!batch);
@@ -352,7 +423,7 @@
         const text=subtitles(parts),srt=URL.createObjectURL(new Blob([text],{type:'application/x-subrip;charset=utf-8'}));
         urls.push(srt);captions='<a class="hc-link" href="'+srt+'" download="'+file+'.srt" aria-label="Save captions as SRT">SRT</a>';
       }
-      node.innerHTML='<h3>'+esc(h.label)+'</h3><p>'+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' MB · '+(fast?'Original quality':baked()?'Rendered with captions':'Rendered')+'</p>'+
+      node.innerHTML='<h3>'+esc(h.label)+'</h3><p>'+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' MB · '+(fast?'Original quality':style()==='brand'?studio.label(profile)+' style':baked()?'Rendered with captions':'Rendered')+'</p>'+
         '<div class="hc-actions"><a class="ha-download" download="'+file+'.'+ext+'" href="'+url+'">Save '+ext.toUpperCase()+'</a>'+button('review','Review cut')+captions+'</div>'+
         '<video controls playsinline preload="metadata" aria-label="'+esc(h.label)+' result" src="'+url+'"></video>';
       const clip=node.querySelector('video');
@@ -375,6 +446,12 @@
       $$('video').forEach(v=>v.pause());
       progress.value=0;sync();
       try{
+        if(style()==='brand'){
+          await studio.fonts();
+          if(signal.aborted)throw signal.reason;
+          const video=slots.get('body').video;
+          for(const hook of queue)verifyStyle(partsFor(hook),profile,video.videoWidth,video.videoHeight);
+        }
         for(const [index,h] of queue.entries()){
           if(signal.aborted)throw signal.reason;
           const parts=partsFor(h);
@@ -393,7 +470,7 @@
             retryRender=h.key;
             canvas.hidden=false;
             blob=await HeraldRender.render(parts,{signal,canvas,onProgress:f=>{progress.value=(index+f)/queue.length;},
-              onFrame:baked()?captionPainter(parts,style()):null});
+              onFrame:baked()?captionPainter(parts,style(),profile):null});
             retryRender=null;
             canvas.hidden=true;
           }
@@ -419,6 +496,11 @@
       document.querySelector('[data-hc="assemble"]')?.focus();
     }
     root.innerHTML=template(opts);root.hidden=false;
+    if(studio){
+      if(saved&&opts.hooks.length)$('#ha-captions').value='brand';
+      studio.summary(root,profile,mode(),!!saved);
+      studio.fonts();
+    }else $('#ha-captions option[value=brand]')?.remove();
     root.onclick=e=>{
       const btn=e.target.closest('[data-ha]');
       if(!btn||btn.disabled)return;
@@ -431,6 +513,7 @@
       if(key==='inspect')return slots.get(btn.dataset.key)?.take?.inspect();
       if(key==='back'||key==='return')return back();
       if(key==='hooks')return opts.hooksPage();
+      if(key==='style')return editStyle();
       if(key==='cancel')return job?.abort();
       if(busy())return;
       if(key==='file')return row.querySelector('input[type=file]').click();
@@ -470,11 +553,12 @@
     };
     root.onchange=e=>{
       const el=e.target;
-      if(el.closest('.ht'))return;
+      if(el.closest('.ht,#hs-editor'))return;
       if(el.type==='file'){
         const file=el.files?.[0];el.value='';
         if(file)attach(el.closest('[data-slot]'),file);
       }else if(['ha-render','ha-combined','ha-captions'].includes(el.id)){
+        if(el.id==='ha-captions'&&studio)$('#hs-notice').textContent='';
         if(combined())$('[data-slot=cta] video')?.pause();
         dropOutput();message('');sync();
       }
