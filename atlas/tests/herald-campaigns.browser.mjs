@@ -19,7 +19,9 @@ const server=createServer(async(req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const url='http://127.0.0.1:'+server.address().port;
 try{
-for(const engine of [chromium,webkit]){
+const engines=[chromium,webkit].filter(engine=>!process.env.HERALD_BROWSER||process.env.HERALD_BROWSER===engine.name());
+assert.ok(engines.length,'Unknown Herald browser');
+for(const engine of engines){
  const browser=await engine.launch();
  try{
  for(const width of [393,1280,320]){
@@ -271,6 +273,75 @@ for(const engine of [chromium,webkit]){
    await click('all');await p.selectOption('#hc-library',{index:1});await click('libraryOpen');
    assert.equal((await state()).videos.at(-1).id,fromLibrary.id);
 
+
+   await page(2);
+   const savedBefore=await state();
+   const work=key=>p.locator('#ha [data-ha="'+key+'"]').first();
+   await click('assemble');
+   await p.waitForSelector('#ha:not([hidden])');
+   await capture('assembly');
+   assert.equal(await p.locator('#ha [data-file]').count(),5);
+   assert.ok(await work('build').isDisabled());
+   await p.check('#ha-combined');assert.ok(await p.locator('[data-slot="cta"]').isHidden());
+   await p.uncheck('#ha-combined');
+   await p.locator('#ha-captions').scrollIntoViewIfNeeded();
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   await capture('assembly-options');
+   if(engine.name()==='chromium'&&width===393){
+    // A generated 1.9 s teal WebM with a 350 Hz tone and quiet margins.
+    const footage=Buffer.from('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','base64');
+    for(const slot of ['body','cta','hook0','hook3']){
+      await p.setInputFiles('[data-file="'+slot+'"]',{name:slot+'.webm',mimeType:'video/webm',buffer:footage});
+      await p.waitForSelector('[data-slot="'+slot+'"] details:not([hidden])',{state:'attached'});
+    }
+    const body=p.locator('#ha [data-slot="body"]');
+    await body.locator('summary').click();
+    await body.locator('.ha-in').fill('4');assert.ok(await work('build').isDisabled());
+    await body.locator('.ha-in').fill('0.15');
+    await work('quiet').click();
+    await p.waitForFunction(()=>!!document.querySelector('[data-slot="body"] .ha-sound')?.textContent.includes('Suggested range'),null,{timeout:6000});
+    await work('apply').click();
+    assert.ok(Number(await body.locator('.ha-in').inputValue())>.25);
+    assert.ok(Number(await body.locator('.ha-out').inputValue())<1.8);
+    await body.scrollIntoViewIfNeeded();await capture('assembly-trim');
+    await p.selectOption('#ha-captions','lower');
+    assert.equal(await work('build').innerText(),'Make 2 videos');
+    await work('build').click();
+    await p.locator('.ha-result').nth(1).waitFor({timeout:25000});
+    assert.equal(await p.locator('.ha-result .ha-download[href^="blob:"]').count(),2);
+    assert.equal(await p.locator('.ha-result [download$=".srt"]').count(),2);
+    await p.locator('.ha-result').first().evaluate(el=>el.scrollIntoView({block:'start'}));
+    await capture('assembly-output');
+    for(const [selector,pattern] of [['.ha-download',/-pain-1[.](mp4|webm)$/],['.hc-link',/-pain-1[.]srt$/]]){
+      const [download]=await Promise.all([p.waitForEvent('download'),p.locator('.ha-result').first().locator(selector).click()]);
+      assert.match(download.suggestedFilename(),pattern);
+      const output=await readFile(await download.path());
+      assert.ok(output.length>200);
+      if(selector==='.hc-link')assert.ok(output.toString().startsWith('1\n00:00:00,000 --> '));
+    }
+    await work('review').click();
+    assert.equal(await p.inputValue('#hc-edit-target'),'Clip 1 · Pain 1');
+    await p.waitForSelector('#hc-edit [data-edit="stamp"]:visible');
+    await click('assemble');
+    assert.equal(await p.locator('.ha-result').count(),2);
+    await work('clear').click();await work('keep').click();
+    assert.equal(await p.locator('.ha-result').count(),2);
+    await work('back').click();
+    assert.deepEqual(await state(),savedBefore);
+    await input('intro').fill('Revised buy-in.');
+    await click('assemble');
+    assert.equal(await p.locator('.ha-result').count(),0);
+    assert.equal(await work('build').innerText(),'Make 2 videos');
+    assert.ok(Number(await body.locator('.ha-in').inputValue())>.25);
+    await work('build').click();await work('cancel').click();
+    await p.waitForFunction(()=>document.querySelector('#ha-status').textContent.includes('cancelled'));
+    await work('clear').click();await work('discard').click();
+    assert.equal(await p.locator('.ha-result').count(),0);
+    assert.ok(await work('build').isDisabled());
+   }
+   await work('back').click();
+   assert.ok(await p.locator('#ha').isHidden());
+   if(engine.name()!=='chromium'||width!==393)assert.deepEqual(await state(),savedBefore);
    assert.deepEqual(errors,[]);
    console.log('Passed',engine.name(),width);
   }catch(e){await capture('failed').catch(()=>{});console.error((await p.locator('body').innerText()).slice(0,600));throw e;}

@@ -10,6 +10,10 @@ permissions:
   contents: read
 jobs:
   campaign:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -23,13 +27,14 @@ jobs:
       - uses: ./.github/actions/setup-test-browsers
         id: browsers
         with:
-          browsers: chromium webkit
+          browsers: ${{ matrix.browser }}
       - run: node atlas/tests/herald-campaigns.browser.mjs
         env:
+          HERALD_BROWSER: ${{ matrix.browser }}
           NODE_PATH: ${{ steps.browsers.outputs.node-path }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: herald-campaign-previews
+          name: herald-campaign-previews-${{ matrix.browser }}
           path: herald-previews/
           retention-days: 3

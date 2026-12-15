@@ -224,3 +224,34 @@ test('editing, approvals, publication or another topic cannot silently receive a
     assert.equal(proposePack(row),null);assert.throws(()=>fillPack(row,plan));
   }
 });
+
+import '../../shared/herald-assembly.js';
+test('assembly trims, file names, and estimated caption times stay within takes',()=>{
+  const {trim,cues,duration,subtitles,stem}=globalThis.HeraldAssembly;
+  assert.deepEqual(trim('','',10),{start:0,end:10});
+  assert.deepEqual(trim('0,15','1.3',2),{start:.15,end:1.3});
+  for(const [a,b] of [['1','1'],['.4','.3'],['0','3'],['-2','1'],['foo','1'],['0','0.02']])assert.equal(trim(a,b,2),null);
+  assert.equal(stem('  Rétire / <plan> ?'),'retire-plan');
+  assert.equal(stem('   '),'herald');
+  const parts=[{start:1,end:2.1,text:'Question?'},{start:5,end:8,text:'Explain the answer.'},{start:0,end:1,text:'End.'}];
+  assert.equal(duration(parts),5.1);
+  assert.equal(subtitles(parts),'1\n00:00:00,000 --> 00:00:01,100\nQuestion?\n\n2\n00:00:01,100 --> 00:00:04,100\nExplain the answer.\n\n3\n00:00:04,100 --> 00:00:05,100\nEnd.\n');
+  assert.match(subtitles([{start:0,end:59.9999,text:'One.'}]),/00:01:00,000/);
+  assert.deepEqual(cues('',1),[]);
+  const split=cues('A long introduction should have more than one caption so you can read it on your phone.',4);
+  assert.ok(split.length>1);assert.equal(split[0].start,0);assert.equal(split.at(-1).end,4);
+  split.slice(1).forEach((cue,i)=>assert.equal(split[i].end,cue.start));
+});
+test('quiet edge suggestions preserve internal pauses, short margins and uncertain audio',()=>{
+  const {quietEdges}=globalThis.HeraldAssembly;
+  const wave=new Float32Array(48000);
+  assert.equal(quietEdges(wave,16000),null);
+  wave.fill(.001,16000,32000);
+  assert.equal(quietEdges(wave,16000),null);
+  wave.fill(.15,16000,20000);wave.fill(.1,28000,32000);
+  assert.deepEqual(quietEdges(wave,16000),{start:.82,end:2.26});
+  wave.fill(.15,0,16000);
+  assert.deepEqual(quietEdges(wave,16000),{start:0,end:2.26});
+  wave.fill(.1,32000,48000);
+  assert.equal(quietEdges(wave,16000),null);
+});
