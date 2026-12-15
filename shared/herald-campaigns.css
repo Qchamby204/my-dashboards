@@ -501,3 +501,33 @@ html[data-atlas-app="the-herald"] body:has(#hc .hc-film) .hud-lock {display:none
   #view #hd-list .hc-actions .hc-btn {padding-inline:11px}
 }
 
+
+#view #hc #hd-list .hc-box {margin:0}
+#view #hc #hd-list .hd-stage {
+  font:600 .88rem/1.5 var(--neo-font);color:var(--neo-muted);margin-bottom:8px;
+}
+#view #hc #hd-panel .hd-options .hc-field {margin-top:0;flex:0 1 auto}
+#view #hc #hd-panel .hd-options .hd-text {
+  background:transparent!important;color:var(--neo-accent)!important;
+  border-color:transparent!important;padding:8px 3px!important;
+  text-decoration:underline;text-underline-offset:4px;
+}
+#view #hc #hd-panel .hd-options select {padding-right:30px!important}
+#view #hc #hd-panel .hd-tools {padding:10px 0}
+#view #hc #hd-panel .hd-tools .hc-btn {padding:8px 14px}
+#view #hc #hd-panel .hd-options {padding-bottom:12px}
+#view #hc #hd-panel .hd-options:empty {display:none}
+#view #hc #hd-panel>.hc-note {margin:0 0 12px;font-size:.875rem}
+#view #hc #hd-list .hd-source .hc-link {display:flex}
+#view .herald-opening .hc-week .hd-link span {font:600 .85rem/1.35 var(--neo-font);color:#a6f1e3}
+#view .herald-opening .hc-week .hd-link small {flex-basis:100%;font-size:.93rem}
+#view .herald-opening .hc-week .hd-link::after {border-color:#ffcb90}
+#view #hc .hd-link span {color:var(--hud-hue);font-size:.88rem}
+#view #hc #hd-panel>.hc-nav {display:grid}
+#view #hc #hd-panel>.hc-nav button {padding-inline:1px}
+@media(max-width:24rem){
+  #view #hc #hd-panel .hd-options select {min-width:0;max-width:100%;padding-inline:8px 25px!important}
+  #view #hc #hd-panel .hd-tools {font-size:.835rem;gap:6px}
+  #view #hc #hd-panel .hd-tools button.hc-btn {padding-inline:10px}
+}
+

@@ -6,7 +6,7 @@
     if(typeof title!=='string')return null;
     const t=title.slice(0,700).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
       .replace(/\bu\.s\.(?:a\.)?/g,' us ').replace(/[^a-z0-9]+/g,' ').trim();
-    if(!t||/\b(?:401 k|401k|529 plan|hsa|federal reserve|fed funds rate|us investors|us citizens|american investors|us election|financial advisors|advisor founders|your firm|firm s tax planning|bond issuance|auction results|politics|political|donald trump|prime minister|briefing session|funding announcement|call for proposals|requests for proposals|news release announcing|403 b|403b|roth|iras?|irs|social security|medicare|medicaid|us taxes|us retirement|american retirees|hmrc|isas?|australian super|campaign trail|elections?|media advisories|media advisory|avis aux medias|photo op|technical briefing|press conference|news conference|speaking notes|opening statements?|nomination|appointment|job posting|court sentences|sentenced|minister to|minister will|celebrates|honours|podcast trailer)\b/.test(t))return null;
+    if(!t||/\b(?:401 k|401k|529 plan|hsa|federal reserve|fed funds rate|us investors|us citizens|american investors|us election|parliamentary secretary|minister of finance|schedule for policy|financial advisors|advisor founders|your firm|firm s tax planning|bond issuance|auction results|politics|political|donald trump|prime minister|briefing session|funding announcement|call for proposals|requests for proposals|news release announcing|403 b|403b|roth|iras?|irs|social security|medicare|medicaid|us taxes|us retirement|american retirees|hmrc|isas?|australian super|campaign trail|elections?|media advisories|media advisory|avis aux medias|photo op|technical briefing|press conference|news conference|speaking notes|opening statements?|nomination|appointment|job posting|court sentences|sentenced|minister to|minister will|celebrates|honours|podcast trailer)\b/.test(t))return null;
     const retirement='Canadians preparing to retire',owner='Incorporated professionals and business owners',family='Canadian families planning a transfer of wealth',investor='Canadians managing a long-term portfolio';
     const idea=(topic,audience,question,why,add,change,pushback)=>({topic,audience,question,why,add,change,pushback});
     if(/\b(?:salary (?:from your corporation|or dividends?|vs dividends?)|pay yourself|shareholder loans?)\b/.test(t))
@@ -162,7 +162,7 @@
   if(typeof document==='undefined'){globalThis.HeraldDiscovery=api;return;}
   const feed='https://raw.githubusercontent.com/Qchamby204/my-dashboards/herald-discovery-data/ideas.json';
   const fallback='shared/herald-ideas.json?v=0bbb9197295a';
-  let data=null,busy=false,offline=false,active='picks',topic='',limit=5,ui,visible=[],lastTry=0;
+  let data=null,busy=false,offline=false,active='picks',topic='',source='',limit=5,ui,visible=[],lastTry=0;
   const format=d=>new Date(d).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Winnipeg'});
   const pins=()=>Array.isArray(S.heraldIdeas)?S.heraldIdeas:[];
   const hidden=()=>Array.isArray(S.heraldHidden)?S.heraldHidden:[];
@@ -179,6 +179,19 @@
       return scan;
     }finally{clearTimeout(timer);}
   }
+  function reset(){
+    active='picks';source='';topic='';limit=5;
+  }
+  function preview(compare){
+    ui={...ui,compare};
+    if(!busy&&(!lastTry||Date.now()-lastTry>15*60000))queueMicrotask(refresh);
+    if(!data)return '<strong>Find ideas</strong><small>Browse new sources and your past wins</small>';
+    const picks=shortlist(rank(data,compare).filter(x=>!hidden().includes(x.id)));
+    const pick=picks[0];
+    const badge=pick?.outlier?pick.normal.toFixed(2)+'× median':picks.length+' ideas';
+    return '<strong>Find ideas</strong><span>'+esc(badge)+(offline?' · Backup':'')+'</span><small>'+
+      esc(pick?.angle.question||'Browse saved ideas and your past wins')+'</small>';
+  }
   async function refresh(){
     if(busy)return;
     busy=true;lastTry=Date.now();redraw();
@@ -189,7 +202,11 @@
     }catch{
       offline=true;
       if(!data)try{data=await read(fallback);}catch{/* Saved ideas and local results still work. */}
-    }finally{busy=false;redraw();}
+     }finally{
+      busy=false;redraw();
+      const link=document.querySelector('.hd-link');
+      if(link)link.innerHTML=preview(ui.compare);
+    }
   }
 
 
@@ -197,7 +214,7 @@
     const {disclosure,note,link,actions}=ui,a=x.angle;
     const saved=pins().some(p=>p.id===x.id),muted=hidden().includes(x.id),existing=lookup(x);
     const meta=x.kind==='own'?x.reason:[kinds[x.kind],x.source,format(x.date)].join(' · ');
-    const original=x.kind==='own'?note(x.title)+(x.opening?note('Opening · '+x.opening):'')+(x.lesson?note(x.lesson):''):
+    const original=active==='all'||active==='hidden'?note(a.why):x.kind==='own'?note(x.title)+(x.opening?note('Opening · '+x.opening):'')+(x.lesson?note(x.lesson):''):
       link(x.url,x.title);
     const proof=x.kind!=='video'?'':x.normal!=null?
       note(shown(x.views)+' views ÷ '+shown(x.mid)+' median views. The previous 12 '+(x.short?'Shorts':'videos')+' on this channel, newest first, had '+x.history.map(shown).join(' · ')+ ' views.'):
@@ -208,8 +225,9 @@
     const label=x.outlier?'Outlier · '+x.normal.toFixed(2)+'× median':x.normal!=null?(x.normal>=9.995?'Under 10':x.normal.toFixed(2))+'× median':x.kind==='video'?'Topic match':kinds[x.kind];
     return '<article class="hc-box'+(x.outlier?' hd-top':'')+'">'+
       '<div class="hd-meta"><strong>'+esc(a.topic)+'</strong><span>'+esc(label)+'</span></div>'+
+      (existing?'<div class="hd-stage">In Campaigns · '+esc(existing.status)+'</div>':'')+
       '<h2>'+esc(a.question)+'</h2><div class="hd-credit">'+esc(meta)+'</div>'+
-      note(a.why)+disclosure(x.kind==='own'?'Review the result':'Source and angle',explanation)+
+      (active==='all'||active==='hidden'?link(x.url,x.title):note(a.why))+disclosure(x.kind==='own'?'Review the result':'Source and angle',explanation)+
       actions(btn('build',existing?'Open campaign':'Start campaign',i,'hc-primary'),x.kind==='own'||muted?'':btn(saved?'remove':'save',saved?'Unsave':'Save',i))+'</article>';
   }
   function panel(){
@@ -220,11 +238,17 @@
     const choices={picks:shortlist(matches),outliers:matches.filter(x=>x.outlier),own,saved,all:matches,hidden:all.filter(x=>hidden().includes(x.id))};
     const options=[['picks','Picks'],['outliers','Outliers'],['own','Your wins'],['saved','Saved']];
     const nav='<nav class="hc-nav" aria-label="Idea lists">'+options.map(([k,t])=>btn(k,t,'','','aria-pressed="'+(active===k)+'"')).join('')+'</nav>';
-    const current=choices[active],filtered=current.filter(x=>!topic||x.angle.topic===topic);
+    const current=choices[active];
+    const sources=[...new Set(current.map(x=>x.source))].sort();
+    if(!sources.includes(source))source='';
+    const within=current.filter(x=>!source||x.source===source);
+    const topics=[...new Set(within.map(x=>x.angle.topic))].sort();
+    if(!topics.includes(topic))topic='';
+    const filtered=within.filter(x=>!topic||x.angle.topic===topic);
     visible=filtered.slice(0,limit);
     const live=data?.feeds.filter(f=>f.status==='ok').length||0;
     const age=data&&Date.now()-Date.parse(data.checked)>5*day;
-    const stamp=busy?'Checking sources…':data?(offline?'Backup scan · ':age?'Older scan · ':'')+format(data.checked)+' · '+live+' of '+data.feeds.length+' feeds':'Scan unavailable';
+    const stamp=busy?'Checking sources…':data?format(data.checked)+' · '+live+'/'+data.feeds.length+' feeds':'Scan unavailable';
     const top='<div class="hd-tools"><div role="status">'+esc(stamp)+'</div>'+btn('refresh','Refresh','','',busy?'disabled':'')+'</div>';
     const sourceList=data?'<div class="hd-feeds">'+data.feeds.map(f=>'<div><span>'+esc(f.name)+'</span><strong>'+esc(f.count?f.count+' links':'Unavailable')+'</strong></div>').join('')+'</div>':'';
     const help=disclosure('How Herald finds ideas',
@@ -232,12 +256,19 @@
       note('An outlier needs 10× the median views of the same channel’s 12 previous uploads in the same format. Counts are a snapshot and videos can be different ages. Add followers in the brief for the separate 5× test.')+
       note('Treat each angle as a writing prompt. Read the original and verify any claims before recording.')+
       (data?note(data.items.length+' public links scanned. '+matches.length+' visible matches. '+all.filter(x=>x.normal!=null).length+' matched videos have a full comparison.'): '')+
-      sourceList+ui.actions(btn('all','All matches'),btn('hidden','Hidden items ('+hidden().length+')')));
-    const tools='<div class="hd-options"><label class="hc-field"><select id="hd-topic" aria-label="Filter by topic">'+['',...new Set(current.map(x=>x.angle.topic))].map(k=>'<option value="'+esc(k)+'"'+(k===topic?' selected':'')+'>'+esc(k||'All topics')+'</option>').join('')+'</select></label>'+
-      '<span>'+esc(({picks:'Ideas',outliers:'Outliers',own:'Your wins',saved:'Saved',all:'All matches',hidden:'Hidden'})[active])+' · '+filtered.length+'</span></div>';
+      sourceList);
+    const select=(name,label,values,current)=>'<label class="hc-field"><select id="hd-'+name+'" aria-label="Filter by '+name+'">'+['',...values].map(k=>'<option value="'+esc(k)+'"'+(k===current?' selected':'')+'>'+esc(k||label)+'</option>').join('')+'</select></label>';
+    const count=({picks:'Picks',outliers:'Outliers',own:'Your wins',saved:'Saved',all:'All matches',hidden:'Hidden'})[active]+' · '+filtered.length;
+    const optionsBar=active==='picks'||active==='all'||active==='hidden';
+    const tools='<div class="hd-options">'+
+      (active==='all'?select('source','All sources',sources,source):'')+
+      (current.length?select('topic','All topics',topics,topic):'')+
+      (optionsBar&&active!=='all'?btn('all','All matches ('+matches.length+')','','hd-text'):'')+
+      (optionsBar&&active!=='hidden'&&choices.hidden.length?btn('hidden','Hidden ('+choices.hidden.length+')','','hd-text'):'')+
+      (active!=='picks'?'<span>'+esc(count)+'</span>':'')+'</div>';
     const empty={picks:'No recent matches. You can still start a blank brief in Campaigns.',all:'No recent matches.',hidden:'No hidden matches from this scan.',outliers:'No matches reached 10× with a full comparison. Check Picks for client questions.',own:'Herald will bring back trials at 3× your normal after 72 hours, plus content with recorded leads, qualified conversations or meetings.',saved:'Use Save on any public idea to keep it here across scans.'};
     return nav+top+(age&&!busy?note('This scan is more than five days old. Check dates before using it.'): '')+
-      (offline&&!busy?note('The latest feed could not be reached. '+(data?'Showing the available snapshot.':'Your saved ideas and results are still available.')):'')+
+      (offline&&!busy?note(data?'Live feed unavailable. Showing a backup.':'Live feed unavailable. Saved ideas and results still work.'):'')+
       tools+'<div id="hd-list">'+(visible.map(card).join('')||ui.box('No ideas here yet',note(busy&&!data&&active!=='saved'&&active!=='own'?'Checking public feeds…':empty[active])))+'</div>'+
       (filtered.length>limit?ui.actions(btn('more','Show more')):'')+help;
   }
@@ -253,12 +284,14 @@
   function view(context){
     ui=context;
     if(!busy&&(!lastTry||Date.now()-lastTry>15*60000))queueMicrotask(refresh);
-    return '<div id="hc">'+ui.head('Discovery','Find ideas','Client questions from videos, podcasts and Canadian updates.',ui.button('all','Campaigns','hc-inverse'))+
+    return '<div id="hc">'+ui.head('Discovery','Find ideas','',ui.button('all','Campaigns','hc-inverse'))+
       '<div id="hd-panel">'+panel()+'</div></div>';
   }
   document.addEventListener('change',e=>{
-    if(e.target.id!=='hd-topic')return;
-    topic=e.target.value;limit=5;redraw();document.getElementById('hd-topic')?.focus({preventScroll:true});
+    if(e.target.id==='hd-source'){source=e.target.value;topic='';}
+    else if(e.target.id==='hd-topic')topic=e.target.value;
+    else return;
+    limit=5;redraw();document.getElementById(e.target.id)?.focus({preventScroll:true});
   });
   document.addEventListener('click',e=>{
     const control=e.target.closest?.('#hd-panel [data-idea]');
@@ -267,7 +300,7 @@
     if(key==='refresh')return refresh();
     if(key==='more'){limit+=5;return redraw();}
     if(['picks','own','outliers','all','hidden','saved'].includes(key)){
-      active=key;topic='';limit=5;redraw();
+      reset();active=key;redraw();
       document.querySelector('#hd-panel nav')?.scrollIntoView({block:'nearest'});
       document.querySelector('#hd-panel nav [aria-pressed="true"]')?.focus({preventScroll:true});
       return;
@@ -288,8 +321,8 @@
       default:return;
     }
     if(save())toast(msg);
-    topic='';redraw();
+    redraw();
   });
-  window.HeraldDiscovery=Object.freeze({...api,view});
+  window.HeraldDiscovery=Object.freeze({...api,view,preview,reset});
 })();
 

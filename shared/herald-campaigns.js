@@ -241,6 +241,8 @@
     document.querySelector('#hc h1')?.focus({preventScroll:true});
   }
   function findIdeas(){
+    document.getElementById('toast')?.classList.remove('show');
+    window.HeraldDiscovery?.reset();
     pauseFilm();activeVariant=null;focusId='';open=true;cur='vault';
     if(location.hash!=='#ideas')history.pushState(null,'','#ideas');
     renderAll();window.scrollTo({top:0,behavior:'instant'});
@@ -903,7 +905,7 @@
     const msg=document.getElementById('hc-message');if(!c.review?.outdated)msg.textContent='';
   });
   function discoveryLink(){
-    return window.HeraldDiscovery?'<button type="button" class="hc-record hd-link" data-hc="ideas"><strong>Find ideas</strong><small>Browse new sources and your past wins</small></button>':'';
+    return window.HeraldDiscovery?'<button type="button" class="hc-record hd-link" data-hc="ideas">'+window.HeraldDiscovery.preview(compare)+'</button>':'';
   }
   function launch(){
     const days=cadenceDays(weekKey(new Date()));
