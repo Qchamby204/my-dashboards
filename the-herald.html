@@ -209,7 +209,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/herald-hud.css?v=1f2930b97020">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/herald-hud.js?v=559275c40f54" defer></script>
-<link rel="stylesheet" href="shared/herald-campaigns.css?v=a8796021d0d9">
+<link rel="stylesheet" href="shared/herald-campaigns.css?v=65fee4943bdb">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-64.png?v=5fc5ba443d5e">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-apple.png?v=8a1621338f3a">
@@ -253,7 +253,7 @@ nav.tabs::-webkit-scrollbar{display:none}
   <main id="view"></main>
 </div>
 <div class="toast" id="toast"></div>
-<script src="shared/herald-campaigns.js?v=5703733e794e"></script>
+<script src="shared/herald-campaigns.js?v=48bc11d92299"></script>
 <script>
 /* ============ storage (localStorage on GitHub Pages, in-memory fallback in preview) ============ */
 const store=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return localStorage;}
@@ -444,13 +444,14 @@ function renderRail(){
  document.getElementById('rail').innerHTML=STAGES.map(s=>
   `<div class="stage ${c[s]>0?'active':''} ${s==='published'?'pub':''}" onclick="vaultFilter='${s}';go('vault')">
     <div class="node mono">${c[s]}</div><div class="nm">${STAGE_L[s]}</div></div>`).join('');
- const sched=S.videos.filter(v=>v.sched&&v.status!=='published').length;
+ const records=scheduledRecords(),sched=records.filter(v=>v.sched&&v.status!=='published').length;
+ const published=records.filter(v=>v.status==='published').length;
  const bp=document.getElementById('barPill');
  if(bp) bp.innerHTML='<span>'+c.published+'</span><span style="font-size:9px;letter-spacing:.08em;color:var(--faint);font-weight:600"> LIVE</span>';
  document.getElementById('season').innerHTML=`
-  <div class="scell" onclick="go('metrics')"><div class="v c-cyan mono">${c.published}</div><div class="k">Published</div></div>
+  <div class="scell" onclick="go('metrics')"><div class="v c-cyan mono">${published}</div><div class="k">Published pieces</div></div>
   <div class="scell" onclick="go('cadence')"><div class="v c-gold mono">${publishStreak()}</div><div class="k">Day streak</div></div>
-  <div class="scell" onclick="go('calendar')"><div class="v c-green mono">${sched}</div><div class="k">On the calendar</div></div>
+  <div class="scell" onclick="go('calendar')"><div class="v c-green mono">${sched}</div><div class="k">Planned pieces</div></div>
   <div class="scell" onclick="vaultFilter='draft';go('vault')"><div class="v c-am mono">${c.draft}</div><div class="k">Drafts</div></div>`;
 }
 
@@ -1011,12 +1012,13 @@ function renderCalendar(){
  return `
  <div class="card">
   <h2 style="margin-top:0">Schedule a script</h2>
-  <div class="hint">Pick a script, pick a day, done. Or tap any day in the grid below and use Schedule here. Either way it lands on the calendar and in the month list.</div>
+  ${window.HeraldCampaigns?.unscheduled()||''}
+  ${unsched.length?'<div class="hint">Choose a script and date or select a day below.</div>':''}
   ${unsched.length?`<div class="row">
    <select id="calPickScript" aria-label="Script to schedule" style="flex:1;min-width:150px">${unsched.map(v=>`<option value="${v.id}">${v.fmt==='short'?'[S] ':'[L] '}${esc(v.title.slice(0,48))}</option>`).join('')}</select>
    <input type="date" id="calPickDate" style="width:auto">
    <button class="btn sm" onclick="schedFromPicker()">Schedule</button>
-  </div>`:'<div class="empty">Everything unpublished already has a date. Add a script in the vault and it will appear here.</div>'}
+  </div>`:'<div class="empty">No unscheduled standalone scripts or episodes.</div>'}
  </div>
  <div class="card">
   <div class="calendar-heading">
@@ -1037,7 +1039,7 @@ function renderCalendar(){
      <span class="chip" style="font-size:9px;background:${v.fmt==='short'?'rgba(157,123,255,.16);color:#c9b3ff':'rgba(230,200,114,.14);color:#e6c872'}">${v.fmt==='post'?'LinkedIn':v.fmt==='short'?'Short':'Long'}</span>
      <span style="font-size:12.5px">${esc(v.title.slice(0,52))}</span>
      <span style="font-size:10px;color:#8a93a8"> &middot; ${ST_LABEL[v.status]||v.status}</span></div>
-    ${v.owner?`<button class="hc-btn" data-hc="openReview" data-vid="${esc(v.owner)}">Edit dates</button>`:`<button class="btn sm line" onclick="unschedVid('${v.id}')" style="flex-shrink:0">clear</button>`}
+    ${(v.owner||v.campaign)?`<button class="hc-btn" data-hc="planOpen" data-vid="${esc(v.owner||v.id)}">Edit dates</button>`:`<button class="btn sm line" onclick="unschedVid('${v.id}')" style="flex-shrink:0">clear</button>`}
    </div>`).join(''):'<div class="empty">Nothing scheduled this day yet.</div>'}
   ${unsched.length?`<div class="row" style="margin-top:10px">
    <select id="calAssign" aria-label="Script for this date" style="flex:1;min-width:160px">${unsched.map(v=>`<option value="${v.id}">${v.fmt==='short'?'[S] ':'[L] '}${esc(v.title.slice(0,48))}</option>`).join('')}</select>
