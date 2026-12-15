@@ -1,0 +1,35 @@
+name: Herald video checks
+on:
+  push:
+    paths:
+      - 'shared/herald-join.js'
+      - 'shared/herald-render.js'
+      - 'atlas/tests/herald-assembly.browser.mjs'
+      - '.github/workflows/herald-media.yml'
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ./.github/actions/setup-test-browsers
+        id: browsers
+        with:
+          browsers: chromium
+      - run: command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: node atlas/tests/herald-assembly.browser.mjs
+        env:
+          NODE_PATH: ${{ steps.browsers.outputs.node-path }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: herald-video-samples
+          path: herald-media/
+          retention-days: 2
