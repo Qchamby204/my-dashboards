@@ -71,6 +71,17 @@
 }
 #view #hc:has(#ha:not([hidden]))>#hc-section+.hc-actions {display:none}
 #view #hc #ha .hc-btn[data-ha=build]:disabled {
-  background:var(--neo-inset)!important;color:var(--neo-muted)!important;border-color:var(--neo-line)!important;
+  opacity:1!important;background:var(--neo-inset)!important;color:var(--neo-muted)!important;border-color:var(--neo-line)!important;
 }
 #view #hc #ha .ha-sound:not(:empty) {color:var(--neo-ink);font-weight:550}
+
+#view #hc #ha .ha-result .hc-actions {gap:7px}
+#view #hc #ha .ha-result .hc-link {
+  min-width:44px;justify-content:center;font-size:.925rem;font-weight:650;color:var(--hud-hue)!important;
+}
+#view #hc #ha .ha-result .ha-download {padding-inline:14px;font-size:.94rem}
+#view #hc #ha .ha-result .hc-btn {padding-inline:12px}
+@media(max-width:23rem){
+  #view #hc #ha .ha-result :is(.ha-download,.hc-btn) {font-size:.865rem!important;padding-inline:9px!important}
+  #view #hc #ha .ha-result .hc-actions {gap:5px}
+}

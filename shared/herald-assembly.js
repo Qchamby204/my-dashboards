@@ -291,11 +291,11 @@
       let captions='';
       if(style()!=='none'&&parts.some(p=>clean(p.text))){
         const text=subtitles(parts),srt=URL.createObjectURL(new Blob([text],{type:'application/x-subrip;charset=utf-8'}));
-        urls.push(srt);captions='<a class="hc-link" href="'+srt+'" download="'+file+'.srt">Captions · SRT</a>';
+        urls.push(srt);captions='<a class="hc-link" href="'+srt+'" download="'+file+'.srt" aria-label="Save captions as SRT">SRT</a>';
       }
       node.innerHTML='<h3>'+esc(h.label)+'</h3><p>'+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' MB · '+(fast?'Original quality':baked()?'Rendered with captions':'Rendered')+'</p>'+
-        '<video controls playsinline preload="metadata" aria-label="'+esc(h.label)+' result" src="'+url+'"></video>'+
-        '<div class="hc-actions"><a class="ha-download" download="'+file+'.'+ext+'" href="'+url+'">Save '+ext.toUpperCase()+'</a>'+button('review','Review cut')+captions+'</div>';
+        '<div class="hc-actions"><a class="ha-download" download="'+file+'.'+ext+'" href="'+url+'">Save '+ext.toUpperCase()+'</a>'+button('review','Review cut')+captions+'</div>'+
+        '<video controls playsinline preload="metadata" aria-label="'+esc(h.label)+' result" src="'+url+'"></video>';
       const clip=node.querySelector('video');
       if(style()==='file'&&captions){
         const track=document.createElement('track');
@@ -342,6 +342,7 @@
           showResult(h,blob,parts,fast);progress.value=(index+1)/queue.length;
         }
         message('Check playback and save each file before leaving Scripts.');
+        results.get(queue[0].key)?.node.scrollIntoView({block:'start',behavior:'instant'});
       }catch(e){
         if(!gone)message(signal.aborted?'Export cancelled. Completed files are still available.':e?.message||'Export failed. Check the clips and retry.');
       }finally{
