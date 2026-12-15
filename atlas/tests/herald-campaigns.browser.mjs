@@ -35,7 +35,9 @@ for(const engine of [chromium,webkit]){
   const capture=async name=>{
    await p.evaluate(()=>document.fonts.ready);
    await p.screenshot({path:'herald-previews/'+engine.name()+'-'+width+'-'+name+'.png'});
-   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+name);
+   const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1?
+    [...document.querySelectorAll('#view *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(el=>[el.tagName,el.id,el.className,el.getBoundingClientRect().right]):null);
+   assert.equal(overflow,null,'overflow '+name+' '+JSON.stringify(overflow));
   };
   try{
    await p.goto(url+'/the-herald.html');
@@ -204,6 +206,71 @@ for(const engine of [chromium,webkit]){
    await input('source').waitFor();
    assert.equal(await input('source').inputValue(),campaign.source);
    assert.deepEqual((await state()).videos,built.videos,'reopening a source must reuse its campaign');
+   await click('previewPack');
+   await p.locator('#hc-kit-detail summary').first().click();
+   await capture('draft-preview');
+   assert.deepEqual((await state()).videos,built.videos,'preview must not change the draft');
+   await click('fillPack');
+   const withPack=(await state()).videos.at(-1);
+   assert.equal(withPack.campaign.picks.length,3);
+   assert.ok(withPack.campaign.evidence.includes('recovery-tax.html'));
+   assert.equal(withPack.status,'draft');
+   assert.equal(withPack.campaign.source,campaign.source);
+   assert.ok(withPack.script.length>500);
+   await p.locator('#hc-added button').click();
+   assert.deepEqual((await state()).videos,built.videos,'undo restores original fields');
+   await input('takeaway').fill('Keep this wording.');
+   await click('previewPack');await click('fillPack');
+   assert.equal((await state()).videos.at(-1).campaign.takeaway,'Keep this wording.');
+   await page(2);await capture('prepared');
+
+
+   // A manual review works even if no local video is selected.
+   await page(2);
+   const editAction=op=>p.locator('#hc [data-edit="'+op+'"]').first().click();
+   await editAction('open');
+   const editTime=p.locator('#hc-edit-time'),editText=p.locator('#hc-edit-text');
+   const editSample='Keep captions clear of my face.';
+   await editTime.fill('00:65');await editText.fill(editSample);await editAction('add');
+   assert.match(await p.locator('#hc-edit-status').innerText(),/minutes and seconds/);
+   await editTime.fill('00:14');await editAction('add');
+   assert.equal((await state()).videos.at(-1).campaign.editLog.at(-1).sec,14);
+   await p.locator('#hc-edit-list').scrollIntoViewIfNeeded();
+   await capture('editor-notes');
+   await editAction('rule');
+   assert.ok((await state()).heraldEditRules.includes(editSample));
+   assert.equal(await p.locator('#hc-edit [data-edit="rule"]').count(),0);
+   await editAction('toggle');
+   assert.equal((await state()).videos.at(-1).campaign.editLog.at(-1).done,true);
+   await page(1);await page(2);
+   assert.match(await p.locator('#hc-edit-list').innerText(),/Reopen/);
+   await editAction('toggle');
+   assert.equal((await state()).videos.at(-1).campaign.editLog.at(-1).done,false);
+   assert.ok((await input('rules').inputValue()).includes(editSample));
+   if(engine.name()==='chromium'&&width===393){
+    // 18 seconds of solid colour, generated with ffmpeg's colour filter. No device file is used.
+    const sample=Buffer.from('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAV3EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggVh7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhA0ZQAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WIXT/w/QhCaK+cgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JCwgYC6gUiagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WIXT/w/QhCaK9nyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjE4LjAwMDAwMDAwMAAfQ7Z1QUzngQCjzYEAAIDQBACdASqAAEgAAEcIhYWImYSIAgICdaoD+AIGpxtPqb3EXlgGupvcReWAa6m9wuD++2iX/0mzxNnibPkkf/tH37R9+0ff+0Ego7CBA+gA8QIABRCsABgAGOf0DAAFi1gVawKtYFWsCAD+6mX5zw8zw8zFv/CrcMQydACjsIEH0ADxAgAFEKwAGAAY5/QMAAWLWBVrAq1gVawIAP7qZfnPDzPDzMW/8KtwxDJ0AKOwgQu4APECAAUQrAAYABjn9AwABYtYFWsCrWBVrAgA/upl+c8PM8PMxb/wq3DEMnQAo7CBD6AA8QIABRCsABgAGOf0DAAFi1gVawKtYFWsCAD+6mX5zw8zw8zFv/CrcMQydACjsIETiADxAgAFEKwAGAAY5/QMAAWLWBVrAq1gVawIAP7qZfnPDzPDzMW/8KtwxDJ0AB9DtnVBMOeCF3CjsIEAAADxAgAFEKwAGAAY5/QMAAWLWBVrAq1gVawIAP7qZfnPDzPDzMW/8KtwxDJ0AKOwgQPoAPECAAUQrAAYABjn9AwABYtYFWsCrWBVrAgA/upl+c8PM8PMxb/wq3DEMnQAo7CBB9AA8QIABRCsABgAGOf0DAAFi1gVawKtYFWsCAD+6mX5zw8zw8zFv/CrcMQydACjsIELuADxAgAFEKwAGAAY5/QMAAWLWBVrAq1gVawIAP7qZfnPDzPDzMW/8KtwxDJ0AKOwgQ+gAPECAAUQrAAYABjn9AwABYtYFWsCrWBVrAgA/upl+c8PM8PMxb/wq3DEMnQAo7CBE4gA8QIABRCsABgAGOf0DAAFi1gVawKtYFWsCAD+6mX5zw8zw8zFv/CrcMQydAAfQ7Z1QTDngi7go7CBAAAA8QIABRCsABgAGOf0DAAFi1gVawKtYFWsCAD+6mX5zw8zw8zFv/CrcMQydACjsIED6ADxAgAFEKwAGAAY5/QMAAWLWBVrAq1gVawIAP7qZfnPDzPDzMW/8KtwxDJ0AKOwgQfQAPECAAUQrAAYABjn9AwABYtYFWsCrWBVrAgA/upl+c8PM8PMxb/wq3DEMnQAo7CBC7gA8QIABRCsABgAGOf0DAAFi1gVawKtYFWsCAD+6mX5zw8zw8zFv/CrcMQydACjsIEPoADxAgAFEKwAGAAY5/QMAAWLWBVrAq1gVawIAP7qZfnPDzPDzMW/8KtwxDJ0AKOwgROIAPECAAUQrAAYABjn9AwABYtYFWsCrWBVrAgA/upl+c8PM8PMxb/wq3DEMnQAHFO7a5G7j7OBALeK94EB8YIBo/CBAw==','base64');
+    await p.setInputFiles('#hc-edit-file',{name:'sample.webm',mimeType:'video/webm',buffer:sample});
+    await p.waitForSelector('[data-edit="stamp"]:visible');
+    await editAction('seek');
+    await p.waitForFunction(()=>Math.abs(document.querySelector('#hc-edit video').currentTime-14)<.5);
+    await editAction('stamp');assert.equal(await editTime.inputValue(),'00:14');
+    assert.ok(!JSON.stringify(await state()).includes('sample.webm'));
+    await editAction('close');assert.equal(await p.locator('#hc-edit video').getAttribute('src'),null);
+   }
+   await click('all');
+   await p.selectOption('#hc-library',{index:1});
+   await p.locator('#hc-library-preview').scrollIntoViewIfNeeded();
+   await capture('library');
+   await click('libraryOpen');
+   assert.equal((await state()).videos.at(-1).campaign.creator,'Herald draft library');
+   const fromLibrary=(await state()).videos.at(-1);
+   assert.equal(fromLibrary.status,'draft');
+   assert.equal(fromLibrary.campaign.hooks.length,9);
+   assert.ok(fromLibrary.script.length>500);
+   await click('all');await p.selectOption('#hc-library',{index:1});await click('libraryOpen');
+   assert.equal((await state()).videos.at(-1).id,fromLibrary.id);
+
    assert.deepEqual(errors,[]);
    console.log('Passed',engine.name(),width);
   }catch(e){await capture('failed').catch(()=>{});console.error((await p.locator('body').innerText()).slice(0,600));throw e;}
