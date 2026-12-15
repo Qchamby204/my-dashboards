@@ -19,7 +19,9 @@ const server=createServer(async(req,res)=>{
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const url='http://127.0.0.1:'+server.address().port;
 try{
-for(const engine of [chromium,webkit]){
+const engines=[chromium,webkit].filter(engine=>!process.env.HERALD_BROWSER||process.env.HERALD_BROWSER===engine.name());
+assert.ok(engines.length,'Unknown Herald browser');
+for(const engine of engines){
  const browser=await engine.launch();
  try{
  for(const width of [393,1280,320]){
