@@ -35,7 +35,9 @@ for(const engine of [chromium,webkit]){
   const capture=async name=>{
    await p.evaluate(()=>document.fonts.ready);
    await p.screenshot({path:'herald-previews/'+engine.name()+'-'+width+'-'+name+'.png'});
-   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+name);
+   const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1?
+    [...document.querySelectorAll('#view *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(el=>[el.tagName,el.id,el.className,el.getBoundingClientRect().right]):null);
+   assert.equal(overflow,null,'overflow '+name+' '+JSON.stringify(overflow));
   };
   try{
    await p.goto(url+'/the-herald.html');
@@ -215,7 +217,7 @@ for(const engine of [chromium,webkit]){
    assert.equal(withPack.status,'draft');
    assert.equal(withPack.campaign.source,campaign.source);
    assert.ok(withPack.script.length>500);
-   await p.locator('#undoToast button').click();
+   await p.locator('#hc-added button').click();
    assert.deepEqual((await state()).videos,built.videos,'undo restores original fields');
    await input('takeaway').fill('Keep this wording.');
    await click('previewPack');await click('fillPack');

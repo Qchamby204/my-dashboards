@@ -489,9 +489,9 @@
   }
   function libraryBox(){
     if(!catalogue().length)return '';
-    const choices=catalogue().map((p,i)=>option(String(i),p.title)).join('');
+    const choices=catalogue().map((p,i)=>option(String(i),p.label)).join('');
     return box('Draft library',note(catalogue().length+' Canadian planning questions. Preview the scripts before you add anything to the Vault.')+
-      '<label class="hc-field">Choose a question<select id="hc-library">'+choices+'</select></label><div id="hc-library-preview">'+libraryPreview(0)+'</div>');
+      '<label class="hc-field hc-library-picker">Choose a topic<select id="hc-library">'+choices+'</select></label><div id="hc-library-preview">'+libraryPreview(0)+'</div>');
   }
   const packText=s=>'<p class="hc-kit-text">'+html(s)+'</p>';
   function libraryPreview(i){
@@ -559,11 +559,15 @@
       const restore=fillPack(v,target.preview);
       if(!changed(v)){restore();refreshSection();return;}
       visit(v,1);
-      undoToast('Draft added',()=>{
+      const confirmation=document.createElement('div');
+      confirmation.id='hc-added';
+      confirmation.innerHTML='<span role="status">Draft added. Review your openings.</span><button type="button" class="hc-btn">Undo</button>';
+      document.getElementById('hc-section').before(confirmation);
+      confirmation.querySelector('button').onclick=()=>{
         if(!restore()){toast('Keep your more recent changes.');return;}
         const ok=save();if(current()?.id===v.id)visit(v,0);else renderAll();
         if(ok)toast('Draft removed. Your previous text is intact.');
-      });
+      };
     }catch(err){refreshSection();warn(err.message);}
   }
   document.addEventListener('change',e=>{
@@ -965,6 +969,7 @@
     if(area)area.innerHTML=[brief,hooks,scripts,review,results][page](v);
   }
   function changed(v){
+    document.getElementById("hc-added")?.remove();
     const reset=invalidate(v);
     const ok=window.HeraldImprovements?.persist()??save();
     const sub=nodes()?.querySelector('.hc-head p');

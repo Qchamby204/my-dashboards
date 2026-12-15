@@ -555,6 +555,12 @@ html[data-atlas-app="the-herald"] body:has(#hc .hc-film) .hud-lock {display:none
 @media(max-width:26rem){
   #view #hc .hc-kit-intro .hc-actions,#view #hc .hc-kit-intro button {width:100%}
 }
+#view #hc .hc-library-picker {max-inline-size:100%;contain:inline-size;min-width:0}
+#view #hc .hc-library-picker select {box-sizing:border-box;inline-size:100%!important;min-inline-size:0!important}
+#view #hc #hc-added {display:flex;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;background:var(--hc-tint);border:1px solid var(--hc-stroke);border-radius:18px;margin-bottom:var(--hc-gap);font-weight:600}
+#view #hc #hc-added .hc-btn {flex-shrink:0}
+#view #hc #hc-edit .hc-field {min-width:0}
+#view #hc #hc-edit .hc-field:has(select){contain:inline-size}
 
 /* Keep the preview and manual time entry usable on narrow screens. */
 #view #hc section:has(>#hc-edit) {scroll-margin-block-start:calc(env(safe-area-inset-top) + 94px)}
