@@ -295,7 +295,7 @@ for(const engine of engines){
       await p.waitForSelector('[data-slot="'+slot+'"] details:not([hidden])',{state:'attached'});
     }
     const body=p.locator('#ha [data-slot="body"]');
-    await body.locator('summary').click();
+    await body.locator(':scope > details > summary').click();
     await body.locator('.ha-in').fill('4');assert.ok(await work('build').isDisabled());
     await body.locator('.ha-in').fill('0.15');
     await work('quiet').click();
@@ -304,6 +304,37 @@ for(const engine of engines){
     assert.ok(Number(await body.locator('.ha-in').inputValue())>.25);
     assert.ok(Number(await body.locator('.ha-out').inputValue())<1.8);
     await body.scrollIntoViewIfNeeded();await capture('assembly-trim');
+    const tool=op=>body.locator('[data-ht="'+op+'"]').first();
+    const center=async el=>el.evaluate(node=>node.scrollIntoView({block:'start',behavior:'instant'}));
+    await center(body.locator('.ht-speech'));await capture('take-controls');
+    await body.locator('.ht-manual summary').click();
+    await body.locator('.ht-from').fill('0.7');await body.locator('.ht-to').fill('0.65');
+    await tool('insert').click();
+    assert.match(await body.locator('.ht-alert').innerText(),/two times/);
+    await body.locator('.ht-to').fill('0.85');await tool('insert').click();
+    assert.match(await body.locator('.ht-total').innerText(),/0.15s removed/);
+    await tool('undo').click();
+    assert.match(await body.locator('.ht-total').innerText(),/Original audio kept/);
+    await tool('remove-manual').click();
+    await body.locator('.ht-manual summary').click();
+    const imported=async text=>body.locator('.ht-import').setInputFiles({name:'captions.srt',mimeType:'application/x-subrip',buffer:Buffer.from(text)});
+    await imported('invalid');
+    await p.waitForFunction(()=>document.querySelector('[data-slot="body"] .ht-note').textContent.includes('Check the file'));
+    await imported('1\n00:00:00,420 --> 00:00:00,810\nI would start\n\n2\n00:00:00,860 --> 00:00:01,520\nI would start here.\n');
+    const firstCut=body.locator('.ht-item [data-select]').first();
+    await firstCut.waitFor();
+    assert.equal(await firstCut.isChecked(),false);
+    assert.match(await body.locator('.ht-item').innerText(),/Possible false start/);
+    await body.locator('.ht-editor summary').click();
+    await body.locator('.ht-editor textarea').last().fill('I would start I would start today.');
+    await tool('save').click();
+    await firstCut.check();
+    assert.match(await body.locator('.ht-total').innerText(),/removed/);
+    await center(body.locator('.ht-section').first());await capture('take-edits');
+    await body.locator('.ht-editor summary').click();
+    await center(body.locator('.ht-speech'));await capture('take-words');
+    assert.ok((await body.locator('.ht-lines textarea').last().inputValue()).includes('today'));
+    assert.ok((await p.locator('#ha-timing').innerText()).includes('1 of 4'));
     await p.selectOption('#ha-captions','lower');
     assert.equal(await work('build').innerText(),'Make 2 videos');
     await work('build').click();
@@ -317,7 +348,12 @@ for(const engine of engines){
       assert.match(download.suggestedFilename(),pattern);
       const output=await readFile(await download.path());
       assert.ok(output.length>200);
-      if(selector==='.hc-link')assert.ok(output.toString().startsWith('1\n00:00:00,000 --> '));
+      if(selector==='.hc-link'){
+        const srt=output.toString();
+        assert.ok(srt.startsWith('1\n00:00:00,000 --> '));
+        assert.match(srt,/I would start today\./);
+        assert.equal(srt.split('I would start').length,2);
+      }
     }
     await work('review').click();
     assert.equal(await p.inputValue('#hc-edit-target'),'Clip 1 · Pain 1');
