@@ -45,3 +45,103 @@ test('count only confirmed in-week pieces, independent of schedules and daily lo
     {status:'published',publishedDay:'2026-12-10',fmt:'short'},{status:'published',sched:d}];
   assert.deepEqual(weekly(videos,days,d).totals,[1,2,1]);
 });
+
+const {suggestDates,planDates}=globalThis.HeraldCampaignLogic;
+test('episode, clip 1, clip 2 and LinkedIn hold their local days at daylight saving and year boundaries',()=>{
+  assert.deepEqual(suggestDates('2026-03-07'),['2026-03-07','2026-03-08','2026-03-11','2026-03-09']);
+  assert.deepEqual(suggestDates('2026-10-31'),['2026-10-31','2026-11-01','2026-11-04','2026-11-02']);
+  assert.deepEqual(suggestDates('2026-12-30'),['2026-12-30','2026-12-31','2027-01-03','2027-01-01']);
+  assert.equal(suggestDates('2028-02-28')[1],'2028-02-29');
+});
+test('invalid start dates produce no changes and cannot roll into another month',()=>{
+  for(const start of [undefined,null,'','2026-2-01','2026-02-29','2026-04-31','2026-13-01','2026-03-01T12:00','0000-01-01','9999-12-28']){
+    const plan=planDates(start,['2026-12-15']);
+    assert.deepEqual(suggestDates(start),[]);
+    assert.equal(plan.valid,false);
+    assert.deepEqual(plan.dates,['2026-12-15','','','']);
+    assert.equal(plan.count,0);
+    assert.equal(plan.rows[1].status,'invalid');
+  }
+});
+test('preview preserves planned and actual dates, counts other bookings, and applies only once',()=>{
+  const planned=Object.freeze(['','2026-12-16','2026-12-21','']);
+  const live=Object.freeze(['','','2026-12-20','2026-12-22']);
+  const calendar=Object.freeze(['2026-12-15','2026-12-15','2026-12-16','2026-12-16','2026-12-21','2026-12-20','']);
+  const p=planDates('2026-12-15',planned,live,calendar);
+  assert.equal(p.valid,true);
+  assert.equal(p.count,1);
+  assert.deepEqual(p.dates,['2026-12-15','2026-12-16','2026-12-21','']);
+  assert.deepEqual(p.rows.map(r=>r.day),['2026-12-15','2026-12-16','2026-12-20','2026-12-22']);
+  assert.deepEqual(p.rows.map(r=>r.status),['new','planned','published','published']);
+  assert.deepEqual(p.rows.map(r=>r.conflicts),[2,1,1,0]);
+  const again=planDates('2026-12-17',p.dates,live,[...calendar,p.dates[0]]);
+  assert.equal(again.count,0);
+  assert.deepEqual(again.dates,p.dates);
+});
+test('new campaign can fill four dates and report a clash with an existing item in its own campaign',()=>{
+  const p=planDates('2026-12-14');
+  assert.equal(p.count,4);
+  assert.deepEqual(p.dates,suggestDates('2026-12-14'));
+  const q=planDates('2026-12-14',['','2026-12-16'],[],['2026-12-16']);
+  assert.equal(q.rows[1].conflicts,0);
+  assert.equal(q.rows[3].conflicts,1);
+});
+const {draftPrompt,draftPreview,applyDraft}=globalThis.HeraldCampaignLogic;
+const writingDraft=()=>({id:'alpha',title:'An idea',status:'draft',script:'Existing episode',opt:{desc:{t:''}},
+  campaign:{schema:1,audience:'Canadians',evidence:'Verified fact',review:{},hooks:['Mine',...Array(8).fill('')],picks:[0],notes:'Private edit note'}});
+const draftHooks=Array.from({length:9},(_,i)=>'Hook '+i);
+test('campaign import previews without writing and fills only blank copy',()=>{
+  const v=writingDraft(),before=structuredClone(v),prompt=draftPrompt(v);
+  assert.ok(prompt.includes('Verified fact')&&prompt.includes('Existing episode')&&!prompt.includes('Private edit note'));
+  const raw=JSON.stringify({episode:'Replace',description:'Summary',hooks:draftHooks,point1:'Point',linkedin:'Post'});
+  const preview=draftPreview(v,'```json\n'+raw+'\n```');
+  assert.deepEqual(v,before);assert.equal(applyDraft(v,preview),4);
+  assert.equal(v.script,'Existing episode');assert.equal(v.opt.desc.t,'Summary');
+  assert.deepEqual(v.campaign.hooks,['Mine',...draftHooks.slice(1)]);
+  assert.deepEqual(v.campaign.picks,[0]);assert.deepEqual(v.campaign.review,{});
+  assert.equal(v.campaign.evidence,'Verified fact');assert.equal(v.campaign.linkedin,'Post');
+});
+test('malformed input, protected fields, duplicates and changed drafts cannot slip through preview',()=>{
+  const v=writingDraft(),before=structuredClone(v),raw='{"point1":"Test"}';
+  for(const text of ['oops','null','[]','{"review":{}}','{"__proto__":{}}','{"evidence":"Made up"}','{"cta":1}',
+    '{"hooks":["a"]}',JSON.stringify({hooks:Array(9).fill('a')}),JSON.stringify({hooks:['a','mine',...draftHooks.slice(2)]})]){
+    assert.throws(()=>draftPreview(v,text));
+  }
+  const p=draftPreview(v,raw);p.changes.point1='Switched';assert.throws(()=>applyDraft(v,p));
+  assert.deepEqual(v,before);const old=draftPreview(v,raw);
+  v.campaign.takeaway='Changed';assert.throws(()=>applyDraft(v,old));assert.equal(v.campaign.point1,undefined);
+  v.campaign.review={outdated:true};assert.throws(()=>draftPreview(v,raw));
+  v.status='published';v.campaign.review={};assert.throws(()=>draftPreview(v,raw));
+});
+const {filmProgress,nextTask,orderedTasks,historicViews}=globalThis.HeraldCampaignLogic;
+const sample=()=>({id:'sample',title:'Title',status:'draft',script:'Long',opt:{desc:{t:'Description'}},campaign:{schema:1,plans:['','',''],live:['','',''],platform:'Trial Reels',trials:{},audience:'Business owners',takeaway:'Example',evidence:'Source',hooks:['One','Two','Three'],picks:[0,1,2],intro:'Intro',point1:'First',point2:'Second',point3:'Third',caption:'Caption',caption2:'Second caption',linkedin:'Post',cta:'Finish',clip2:'Short',cut:'Script 1'}});
+test('a due piece or a trial waiting for results wins over a more recent idea',()=>{
+  const v=sample(),v2=sample(),today='2026-12-15',now=Date.parse(today+'T12:00Z');
+  v2.id='second';v2.campaign.audience='';
+  assert.equal(nextTask(v,today).tab,3);
+  assert.equal(nextTask(v2,today).tab,0);
+  v.campaign.trials={1:{posted:'2026-12-12T12:00Z'}};
+  assert.equal(nextTask(v,today,now-1).tab,3);
+  assert.equal(nextTask(v,today,now).tab,4);
+  v.campaign.plans[1]=today;
+  assert.equal(nextTask(v,today,now).label,'Review before sharing');
+  v.campaign.review={checked:true,ref:'Fixture',snapshot:revision(v)};
+  assert.equal(orderedTasks([v2,v],today,now)[0].task.target,'hc-piece2');
+  v.campaign.live[1]=today;assert.equal(nextTask(v,today,now).target,'hc-measure1');
+  v.campaign.trials[1].views='0';v.status='approved';assert.equal(nextTask(v,today,now,filmProgress(v)).label,'Start recording');
+  v.campaign.live=Array(3).fill(today);v.publishedDay=today;v.status='published';
+  assert.equal(orderedTasks([v,v2],today,now)[0].v.id,'second');
+});
+test('history is limited to the last 20 matching, mature results before this campaign',()=>{
+  const v=sample();v.campaign.trials[0]={posted:'2026-12-01T12:00Z'};
+  const previous=Array.from({length:25},(_,i)=>{
+    const x=sample();x.id='old'+i;x.campaign.platform='TRIAL REELS ';
+    x.campaign.trials={0:{posted:new Date(Date.UTC(2026,10,i+1)).toISOString(),views:String(i)}};
+    return x;
+  });
+  previous[23].campaign.platform='Organic';previous[24].campaign.trials[0].recheck=true;
+  previous[22].campaign.trials[0].posted='2026-12-01T09:00Z';
+  const xs=historicViews(v,[...previous,v],Date.parse('2026-12-15'));
+  assert.equal(xs.length,20);assert.equal(xs[0],21);assert.equal(xs.at(-1),2);
+  v.campaign.platform='';assert.deepEqual(historicViews(v,previous),[]);
+});
