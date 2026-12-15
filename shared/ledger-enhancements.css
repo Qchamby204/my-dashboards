@@ -1841,3 +1841,9 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .led
 html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row>button[data-act="toggle"]{width:auto!important;min-width:76px!important;min-height:44px!important;padding:0 .6rem!important;display:flex!important;align-items:center;justify-content:center;gap:.2rem;border-radius:12px!important;font-size:.75rem!important}
 
 .ledger-quantity-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;width:100%}.ledger-quantity-tools:has(.ledger-quantity-context:empty):not(:has(button)){display:none}.ledger-quantity-context,.ledger-list-xp{font-size:.82rem}.ledger-quantity-mode{min-height:44px}.ledger-quantity-tools .ledger-quantity-context{font-variant-numeric:tabular-nums}
+
+/* Durable correction controls, independent of the transient save receipt. */
+html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-checkin-state{flex-wrap:wrap;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-habit-corrections{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end;margin-left:auto;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-habit-corrections .ledger-missed{min-height:44px;padding:8px 4px!important;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-checkin-save .ledger-undo-last-save{grid-column:1/-1;justify-self:end;min-height:44px;max-width:100%;border-radius:999px;white-space:normal;}
