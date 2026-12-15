@@ -28,10 +28,45 @@ function horizonMarks(s,birth,end,now){
  const personal=marks.filter(m=>m.kind==='milestone').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
  return [...personal,...marks.filter(m=>m.kind!=='milestone')].sort((a,b)=>a.date.localeCompare(b.date));
 }
+// Display-only business projections, using the same saved settings and grid cutoff as The Climb.
+function businessPlan(s,birth,end,now){
+ const F=object(s.fin)?s.fin:null;if(!F)return null;
+ const finite=(v,def)=>v===''||v==null||!Number.isFinite(+v)?def:+v;
+ const money=v=>Number.isFinite(v)&&v>=0&&v<=1e12?Math.round(v):null;
+ const cur=finite(F.currentAUM,0),pace=finite(F.pace,0),target=finite(F.target,0),growth=finite(F.growthPct,0);
+ const monthly=F.paceUnit==='week'?pace*52.1775/12:pace,g=Math.pow(1+growth/100,1/12)-1;
+ const monthlyAum=F.pace===''||F.pace==null?null:money(monthly);
+ const fee=finite(F.feePct,1)/100,brk=finite(F.gridBreak,650000),rate=finite(F.gridHigh,45),lo=finite(F.gridLow,35);
+ const configured=(cur>0||monthly>0)&&[cur,monthly,g].every(Number.isFinite)&&cur>=0&&monthly>=0;
+ const threshold=fee>0?money(brk/fee):null;
+ function at(m){return date(new Date(now.getFullYear(),now.getMonth()+m,now.getDate()))}
+ function cross(level,cap,thresholdTest){
+  if(!configured)return {status:'unconfigured',date:null};
+  let aum=cur;
+  for(let m=0;m<=cap;m++){
+   if(thresholdTest(aum))return {status:m?'projected':'reached',date:m?at(m):null};
+   aum=aum*(1+g)+monthly;if(!Number.isFinite(aum))break;
+  }
+  return {status:'not-projected',date:null};
+ }
+ let book=null,grid=null;
+ if(target>0&&money(target)!==null){const b=cross(target,1200,a=>a>=target);if(b.date&&b.date>date(end)){b.status='not-projected';b.date=null}book={target:money(target),...b}}
+ if(rate>lo&&rate<=100&&threshold!==null&&brk>0){
+  // climbPath uses a bounded timeline based on retirement, target date and planning horizon.
+  let tm=null,aum=cur;
+  if(configured&&target>cur)for(let k=1;k<=600;k++){aum=aum*(1+g)+monthly;if(aum>=target){tm=k;break}}
+  const retire=new Date(birth);retire.setFullYear(retire.getFullYear()+Math.round(Math.max(0,Number(s.retireAge)||50)));
+  const toRetire=Math.round((retire-now)/(365.2425*86400000)*12);
+  const age=(now-birth)/(365.2425*86400000);
+  const cap=Math.min(Math.max(60,toRetire+12,tm!==null?tm+24:0),Math.max(12,Math.round((Math.max(1,Number(s.healthyAge)||90)-age)*12)),600);
+  grid={rate:Math.round(rate*10)/10,threshold,mode:F.gridMode==='marginal'?'marginal':'whole',...cross(threshold,cap,a=>a*fee>=brk)};
+ }
+ return {monthlyAum,grid,book};
+}
 function hourglass(storage,now){
  const s=read(storage,'hourglass:v1');if(!object(s))return null;const birth=parse(s.birth);if(!birth||birth>now)return null;
  const end=new Date(birth);end.setFullYear(end.getFullYear()+Math.round(Math.max(1,Number(s.healthyAge)||90)));if(!Number.isFinite(+end))return null;
- return {marks:horizonMarks(s,birth,end,now),days:Array.from({length:90},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);const age=(d-birth)/(365.2425*86400000)+.002;const raw=(d-birth)/(end-birth);return {date:date(d),weeks:Math.round(Math.max(0,(end-d)/604800000)),week:Math.max(1,Math.min(52,Math.floor((age-Math.floor(age))*52)+1)),percent:Number.isFinite(raw)?Math.max(0,Math.min(100,Math.round(raw*100))):0}})};
+ return {business:businessPlan(s,birth,end,now),marks:horizonMarks(s,birth,end,now),days:Array.from({length:90},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);const age=(d-birth)/(365.2425*86400000)+.002;const raw=(d-birth)/(end-birth);return {date:date(d),weeks:Math.round(Math.max(0,(end-d)/604800000)),week:Math.max(1,Math.min(52,Math.floor((age-Math.floor(age))*52)+1)),percent:Number.isFinite(raw)?Math.max(0,Math.min(100,Math.round(raw*100))):0}})};
 }
 function ledger(storage,now){
  const days=read(storage,'lifeledger:v2'),m=read(storage,'lifeledger:model:v1');
