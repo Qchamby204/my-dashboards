@@ -4,7 +4,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
-from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 from xml.etree import ElementTree as ET
 import hashlib
 import html
@@ -34,11 +34,10 @@ SOURCES = [(name,'video','https://www.youtube.com/feeds/videos.xml?channel_id='+
     ('Rational Reminder Podcast','podcast','https://rationalreminder.libsyn.com/rss'),
     ('Canadian Retirement Roadmap','podcast','https://feed.podbean.com/patrickbriscoe/feed.xml'),
     ('The Money Scope','podcast','https://feeds.libsyn.com/491228/rss'),
-    ('Portfolio Talks','podcast','https://api.riverside.fm/hosting/C9wGRya7.rss'),
     ('The Incorporated Canadian','podcast','https://media.rss.com/the-incorporated-canadian/feed.xml'),
 ]
 MAX_BYTES = 12_000_000
-ALLOWED = ('riverside.fm','rss.com','riverside.com','podcasts.apple.com','youtube.com','canada.ca','bankofcanada.ca','retiringcanada.ca','libsyn.com','rationalreminder.ca','podbean.com','moneyscope.ca','canadianretirementroadmap.com','patrickbriscoe.ca')
+ALLOWED = ('rss.com','podcasts.apple.com','youtube.com','canada.ca','bankofcanada.ca','retiringcanada.ca','libsyn.com','rationalreminder.ca','podbean.com','moneyscope.ca','canadianretirementroadmap.com','patrickbriscoe.ca')
 def permitted(host):
     return host and any(host==d or host.endswith('.'+d) for d in ALLOWED)
 
