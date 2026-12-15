@@ -88,7 +88,7 @@
       '<p class="ht-download">English transcription runs on this device. The first use downloads about 65 MB from Hugging Face and jsDelivr. Keep Herald open.</p>'+
       '<p class="ht-note" role="status"></p><div class="ht-editor"></div></div>';
   }
-  function workspace(root,{update,sync,busy,quietEdges}){
+  function workspace(root,{update,sync,busy,quietEdges,progress}){
     let task=null,worker=null,playing=null;
     function stopPreview(){
       if(!playing)return;
@@ -132,7 +132,7 @@
         op.cancel=()=>finish(Error('Cancelled.'));
         worker.onerror=event=>{event.preventDefault();finish(Error('The transcription engine could not load. Check your connection or import captions.'));};
         worker.onmessage=({data})=>{
-          if(data.status==='progress')op.note.textContent=data.message;
+          if(data.status==='progress'){op.note.textContent=data.message;progress?.(op.s,data.message);}
           if(data.status==='error')finish(Error(data.message));
           if(data.status==='ready')finish(null,data.words);
         };
@@ -153,6 +153,11 @@
       function replace(kind,candidates){
         const old=items.filter(c=>c.kind===kind);
         items=items.filter(c=>c.kind!==kind);
+        // Keep a cut already chosen by the editor even if correcting the
+        // transcript means its original phrase is no longer repeated.
+        for(const c of old)if(c.selected&&!candidates.some(n=>n.start===c.start&&n.end===c.end)){
+          items.push({...c,kind:'manual',text:''});
+        }
         for(const {start,end,text} of candidates.slice(0,100)){
           const selected=old.some(c=>c.selected&&c.start===start&&c.end===end);
           items.push({kind,start,end,text,selected});
@@ -203,7 +208,7 @@
         feedback.textContent='';changed();
       }
       function captions(){
-        const words=s.words;
+        s.dirty=false;const words=s.words;
         $('.ht-source').textContent=words.length?origin+' · '+words.length+' words. Review names and numbers before exporting.':'The script supplies estimated captions until you add timed words.';
         $('[data-ht=speech]').hidden=!!words.length;
         $('[data-ht=import]').hidden=!!words.length;
@@ -220,7 +225,7 @@
       }
       function addWords(data,source){
         const words=E.words(data);
-        if(!words.length||words.length>2400||words.some(c=>c.start>=s.length||c.end>s.length+.35))throw Error('Use timed English captions for this original take, before trimming. Check the file and its duration.');
+        if(!words.length||words.length>2400||words.some(c=>c.start>=s.length||c.end>s.length+.35))throw Error('Use timed captions for this original take, before trimming. Check the file and its duration.');
         s.words=words;origin=source;
         captions();
         const found=items.filter(c=>c.kind==='restart'&&inside(c)).length;
@@ -344,7 +349,10 @@
         select((c,index)=>{if(index===+i)c.selected=checked;});
       };
       view.oninput=e=>{
-        if(e.target.tagName==='TEXTAREA')$('.ht-changes').textContent='Save corrections to include them in the export.';
+        if(e.target.tagName!=='TEXTAREA')return;
+        const dirty=Array.from(editor.querySelectorAll('textarea')).some((el,i)=>el.value!==lines[i].text);
+        $('.ht-changes').textContent=dirty?'Save corrections before exporting.':'';
+        if(s.dirty!==dirty){s.dirty=dirty;sync();}
       };
       s.row.querySelector('details').ontoggle=e=>{if(!e.target.open)s.video.pause();};
       $('.ht-source').textContent='Use the recording for captions and check for repeated phrases.';
@@ -361,13 +369,27 @@
         abort(s);view.innerHTML='';view.oninput=view.onchange=view.onclick=null;
         s.row.querySelector('details').ontoggle=null;
       }
-      return {trim,remove,scan:()=>run('quiet')};
+      const inspect=()=>{
+        s.row.querySelector('details').open=true;
+        const transcript=$('.ht-editor details');
+        const checks=items.filter(inside);
+        if(transcript)transcript.open=true;
+        const target=$(s.dirty||!checks.length?'.ht-speech':'.ht-section');
+        target.scrollIntoView({block:'start',behavior:'instant'});
+        target.querySelector('h3').tabIndex=-1;
+        target.querySelector('h3').focus({preventScroll:true});
+      };
+      const report=()=>{
+        const visible=items.filter(inside);
+        return {pauses:visible.filter(c=>c.kind==='pause').length,restarts:visible.filter(c=>c.kind==='restart').length};
+      };
+      return {trim,remove,inspect,report,scan:()=>run('quiet'),transcribe:()=>run('speech')};
     }
     function dispose(){
       stopPreview();if(task)abort(task.s);
       worker?.terminate();worker=null;
     }
-    return {attach,lock,dispose,stopPreview,pending:()=>!!task};
+    return {attach,lock,dispose,stopPreview,pending:()=>!!task,cancel:()=>{if(task)abort(task.s);}};
   }
   globalThis.HeraldTake=Object.freeze({active,groups,corrected,workspace});
 })();

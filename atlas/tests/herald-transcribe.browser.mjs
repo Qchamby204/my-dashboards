@@ -70,7 +70,7 @@ try{
   execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=teal:s=120x200:r=24:d='+track.length/64000,
     '-f','f32le','-ar','16000','-ac','1','-i','pipe:0','-c:v','libvpx','-deadline','realtime','-c:a','libopus',clip],{input:track});
   await page.evaluate(()=>HeraldAssembly.open(document.getElementById('ha'),{
-    title:'Voice test',hooks:[{key:'hook0',label:'Opening',text:'Example opening'}],body:'Original script',cta:''
+    title:'Voice test',hooks:[{key:'hook0',label:'Opening',text:'Example opening'},{key:'hook3',label:'Second',text:'Second opening'}],body:'Original script',cta:''
   }));
   const body=page.locator('[data-slot="body"]');
   await body.locator('[data-file="body"]').setInputFiles(clip);
@@ -98,6 +98,20 @@ try{
   assert.match(await body.locator('.ht-total').innerText(),/removed/);
   await body.locator('[data-ht="undo"]').click();
   assert.equal(await pause.locator('input').isChecked(),false);
+  for(const slot of ['hook0','hook3']){
+    await page.locator('[data-file="'+slot+'"]').setInputFiles(clip);
+    await page.waitForSelector('[data-slot="'+slot+'"] > details:not([hidden])',{state:'attached'});
+  }
+  const batch=page.locator('[data-ha="batch"]');
+  assert.equal(await batch.innerText(),'Transcribe 2 takes');
+  await batch.click();
+  await page.waitForFunction(()=>document.querySelector('#ht-progress').textContent.includes('complete.'),null,{timeout:150000});
+  assert.equal(await page.locator('#ht-review button').count(),3);
+  assert.match(await page.locator('#ha-timing').innerText(),/3 of 3/);
+  assert.equal(await body.locator('.ht-source').innerText(),summary);
+  await page.locator('#ht-review [data-key="hook3"]').click();
+  assert.ok(await page.locator('[data-slot="hook3"] .ht-editor textarea').first().isVisible());
+  console.log('Batch completed and preserved the original body transcript.');
   assert.deepEqual(errors,[]);
   assert.ok(requests.every(([method])=>method==='GET'));
 }finally{

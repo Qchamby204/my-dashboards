@@ -327,6 +327,7 @@ for(const engine of engines){
     assert.match(await body.locator('.ht-item').innerText(),/Possible false start/);
     await body.locator('.ht-editor summary').click();
     await body.locator('.ht-editor textarea').last().fill('I would start I would start today.');
+    assert.ok(await work('build').isDisabled());
     await tool('save').click();
     await firstCut.check();
     assert.match(await body.locator('.ht-total').innerText(),/removed/);
@@ -335,6 +336,7 @@ for(const engine of engines){
     await center(body.locator('.ht-speech'));await capture('take-words');
     assert.ok((await body.locator('.ht-lines textarea').last().inputValue()).includes('today'));
     assert.ok((await p.locator('#ha-timing').innerText()).includes('1 of 4'));
+    await center(p.locator('#ht-batch'));await capture('take-queue');
     await p.selectOption('#ha-captions','lower');
     assert.equal(await work('build').innerText(),'Make 2 videos');
     await work('build').click();
