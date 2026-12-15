@@ -4,6 +4,7 @@ on:
     paths:
       - 'shared/herald-join.js'
       - 'shared/herald-render.js'
+      - 'shared/herald-overlay.js'
       - 'atlas/tests/herald-assembly.browser.mjs'
       - 'atlas/tests/herald-audio.test.mjs'
       - '.github/workflows/herald-media.yml'

@@ -34,7 +34,54 @@ async function cutFixture(dir){
     '-c:v','libvpx','-deadline','realtime','-c:a','libopus','-threads','1',path);
   return [{name,mimeType:'video/webm',buffer:await readFile(path)}];
 }
-function inspect(path,seconds,tolerance,checkCuts=false){
+// Inspect the encoded video, not the drawing canvas. A skipped paint, an
+// overlay left over from the previous take, or a guide baked into the
+// protected region should all be visible here.
+function inspectStyle(path,v,at,index,layouts){
+  const frame=ffmpeg('-i',path,'-ss',String(at),'-an','-frames:v','1',
+    '-pix_fmt','rgb24','-f','rawvideo','pipe:1');
+  assert.equal(frame.length,3*v.width*v.height);
+  const {caption,brand,face}=layouts[index];
+  assert.ok(face,'missing protected area');
+  assert.equal(Boolean(brand),index!==1,'nameplate visibility');
+  assert.equal(Boolean(caption),index!==2,'caption visibility');
+  function sample(box,inset=0){
+    const {x,y,w,h}=box;
+    assert.ok(w>0&&h>0&&x>=0&&y>=0&&x+w<=v.width+.01&&y+h<=v.height+.01,'overlay outside frame');
+    let total=0,original=0,panel=0,ink=0;
+    for(let row=Math.ceil(y)+inset;row<Math.floor(y+h)-inset;row++){
+      for(let col=Math.ceil(x)+inset;col<Math.floor(x+w)-inset;col++){
+        const off=3*(row*v.width+col);
+        const r=frame[off],g=frame[off+1],b=frame[off+2];
+        const high=Math.max(r,g,b),low=Math.min(r,g,b);
+        if(frame[off+index]>190&&frame[off+(index+1)%3]<75&&frame[off+(index+2)%3]<75)original++;
+        if(high<100)panel++;
+        if(low>145&&high-low<55)ink++;
+        total++;
+      }
+    }
+    assert.ok(total>0,'empty sample area');
+    return {total,original,panel,ink};
+  }
+  // Allow a few edge pixels for chroma subsampling, but never a painted
+  // panel in the face area, even though the caption was aimed at its centre.
+  const zone={x:v.width*.3,y:v.height*.525,w:v.width*.4,h:v.height*.25};
+  const safe=sample(zone,2);
+  assert.ok(safe.original/safe.total>.995,'protected area altered on take '+index);
+  for(const [key,box] of Object.entries({caption,brand})){
+    if(!box){
+      const blank=sample(layouts[0][key],2);
+      assert.ok(blank.original/blank.total>.99,'stale '+key+' after take change');
+      continue;
+    }
+    assert.ok(box.y+box.h<=zone.y||box.y>=zone.y+zone.h||
+      box.x+box.w<=zone.x||box.x>=zone.x+zone.w,key+' overlaps the protected area');
+    const painted=sample(box);
+    console.log('Decoded overlay',index,key,painted,'safe pixels',safe.original+'/'+safe.total);
+    assert.ok(painted.panel>painted.total*.2&&painted.ink>=6,'missing '+key+' panel or lettering');
+  }
+}
+function inspect(path,seconds,tolerance,checkCuts=false,layouts=null){
   const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries',
     'stream=codec_name,codec_type,width,height,sample_rate,start_time,duration','-of','json',path]));
   const stream=type=>probe.streams.filter(x=>x.codec_type===type);
@@ -71,6 +118,7 @@ function inspect(path,seconds,tolerance,checkCuts=false){
   }
   for(const [i,[colour,hz]] of scenes.entries()){
     const at=(i+.5)*seconds;
+    if(layouts)inspectStyle(path,v,at,i,layouts);
     const pixel=48*Math.round(at*fps)+3*10;
     const rgb=[...video.subarray(pixel,pixel+3)];
     // Compare the energy of the three known tones over the middle 200 ms of each take.
@@ -93,12 +141,12 @@ try{
   await p.route('http://localhost/**',r=>r.fulfill({contentType:'text/html',body:
     '<!doctype html><input type="file" multiple><canvas style="width:180px;height:320px"></canvas>'}));
   await p.goto('http://localhost/');
-  for(const name of ['join','render'])await p.addScriptTag({path:'shared/herald-'+name+'.js'});
-  for(const mode of ['fast','fallback','cuts']){
-    const fast=mode==='fast',cuts=mode==='cuts';
+  for(const name of ['join','render','overlay'])await p.addScriptTag({path:'shared/herald-'+name+'.js'});
+  for(const mode of ['fast','fallback','cuts','styled']){
+    const fast=mode==='fast',cuts=mode==='cuts',styled=mode==='styled';
     const files=cuts?await cutFixture(work):await fixtures(work,fast?'mp4':'webm');
     await p.setInputFiles('input',files);
-    const result=await p.evaluate(async ({fast,cuts,duration})=>{
+    const result=await p.evaluate(async ({fast,cuts,styled,duration})=>{
       const files=[...document.querySelector('input').files];
       const canvas=document.querySelector('canvas');
       const parts=files.map(file=>({file,start:.15,end:duration-.15}));
@@ -107,7 +155,15 @@ try{
         parts[0].cuts=[1,3].map(i=>({start:i*duration-.15,end:(i+1)*duration+.15}));
       }
       let progress=0,last=0;
-      const onFrame=(_,index,t)=>{
+      const layouts=styled?[]:null;
+      const style={font:'Arial',size:100,y:65,ink:'#FFFFFF',panel:'#122331',accent:'#EBC186',
+        name:'Test Name',role:'Example role',corner:'left',protect:true,faceX:50,faceY:65,faceW:40,faceH:25};
+      const onFrame=(ctx,index,t)=>{
+        if(styled){
+          const active=index===1?{...style,name:'',role:''}:style;
+          const {caption,brand,face}=HeraldOverlay.draw(ctx,active,index===2?'':'Your next step');
+          layouts[index]={caption,brand,face};
+        }
         if(!cuts)return;
         if(index!==0||t<last-.01||t>last+.5)throw Error('Caption clock jumped at '+last+' to '+t);
         last=t;
@@ -127,15 +183,15 @@ try{
           reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);
           reader.readAsDataURL(blob);
         });
-        return {base64:url.split(',')[1],type:blob.type,progress};
+        return {base64:url.split(',')[1],type:blob.type,progress,layouts};
       }finally{clearTimeout(timeout);}
-    },{fast,cuts,duration});
+    },{fast,cuts,styled,duration});
     console.log(mode,result.type,'progress',result.progress);
     assert.match(result.type,fast?/^video\/mp4/:/^video\/(webm|mp4)/);
     const path='herald-media/'+mode+(result.type.startsWith('video/mp4')?'.mp4':'.webm');
     await writeFile(path,Buffer.from(result.base64,'base64'));
     if(!fast)assert.equal(result.progress,1);
-    inspect(path,fast?duration:duration-.30,fast?.18:.65,cuts);
+    inspect(path,fast?duration:duration-.30,fast?.18:.65,cuts,result.layouts);
   }
   const rejected=await p.evaluate(async ()=>{
     const canvas=document.querySelector('canvas'),file=document.querySelector('input').files[0];
