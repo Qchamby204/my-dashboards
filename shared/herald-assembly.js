@@ -197,7 +197,8 @@
     const combined=()=>$('#ha-combined').checked;
     const studio=globalThis.HeraldStyle;
     let saved=studio?.read(),profile=saved||globalThis.HeraldOverlay?.normalize({}),closeStyle=null;
-    const mode=()=>opts.hooks.length?style():'brand';
+    let applied=!!saved;
+    const mode=()=>opts.hooks.length?style():(applied?'brand':'file');
     const baked=()=>['upper','lower','brand'].includes(style());
     const supported=()=>globalThis.HeraldRender?.supported();
     const busy=()=>!!job;
@@ -217,7 +218,7 @@
       closeStyle=studio.open(root,{profile,takes,sample,hasExports:!!results.size,
         apply:(next,persist,changed)=>{
           const reexport=!!results.size&&(changed||mode()!=='brand');
-          profile=next;saved=persist?next:null;
+          profile=next;saved=persist?next:null;applied=true;
           if(reexport)dropOutput();
           if(opts.hooks.length){
             $('#ha-captions').value='brand';message('');sync();
@@ -575,6 +576,7 @@
     window.addEventListener('pagehide',exiting);
     root.ha={
       dispose,
+      styleProfile:()=>mode()==='brand'?profile:null,
       hooks:JSON.stringify(opts.hooks),
       update(next){
         const changed=opts.body!==next.body||opts.cta!==next.cta;

@@ -749,6 +749,7 @@
     return [
       [v.title,c.cut||'Draft'].join(' · '),
       'Trim pauses and false starts. Match captions to the spoken words and keep them clear of the face. Check figures against the source material.',
+      window.HeraldStyle?.brief?.(document.getElementById('ha')?.ha?.styleProfile?.()),
       clean(S.heraldEditRules)&&'Editing rules\n'+S.heraldEditRules,
       clean(c.notes)&&'Notes for this cut\n'+c.notes,
       notes.length?'Open changes\n'+notes.join('\n'):'',

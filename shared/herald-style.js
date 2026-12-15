@@ -5,7 +5,6 @@
   if(!O)return;
   const key='herald:video-style:v1';
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const names={editorial:'Editorial',studio:'Studio',paper:'Paper'};
   function label(style){
     const match=Object.entries(O.presets).find(([,p])=>['font','ink','panel','accent'].every(k=>style[k]===p[k]));
@@ -28,6 +27,19 @@
       localStorage.setItem(key,data);
       return localStorage.getItem(key)===data;
     }catch{return false;}
+  }
+  // Omitted profile means no assembly is open. Explicit null means an unstyled export.
+  function brief(profile=read()){
+    if(!profile)return '';
+    const s=O.normalize(profile);
+    const size=Math.round(Math.min(1080*.055,1920*.066)*s.size/100);
+    return [
+      'Video style · '+label(s),
+      'Use '+s.font+' bold for captions, about '+size+' px at 1080 × 1920. Centre up to two lines '+s.y+'% down the frame.',
+      'Text '+s.ink+' on '+s.panel+' with accent '+s.accent+'.',
+      s.name?'Keep the nameplate at the top '+s.corner+' throughout. Show “'+s.name+'”'+(s.role?' with “'+s.role+'” underneath.':'.'):'Leave the nameplate off.',
+      s.protect&&'Keep all text outside a box '+s.faceW+'% wide and '+s.faceH+'% high, centred '+s.faceX+'% from the left and '+s.faceY+'% from the top. Check each take for movement.'
+    ].filter(Boolean).join('\n');
   }
   // The preview scrubs through the edited take, skipping removed intervals.
   function sourceTime(part,offset){
@@ -58,7 +70,7 @@
           btn('zoom','<svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>','aria-label="Enlarge preview" aria-pressed="false"','hs-zoom')+
         '</div>'+
         '<label class="hs-time" hidden><input type="range" aria-label="Frame in edited take" min="0" max="1" step="0.02"><output></output></label>'+
-        '<div class="hs-sources"><select aria-label="Preview source" id="hs-source"><option value="art">Winnipeg sample</option></select>'+
+        '<div class="hs-sources"><select aria-label="Preview source" id="hs-source"><option value="art">Winnipeg</option></select>'+
           btn('image','Use photo','aria-label="Use a reference photo or screenshot"')+
           '<input type="file" id="hs-image" accept="image/jpeg,image/png,image/webp,image/heic" hidden aria-label="Reference photo"></div>'+
         '<p id="hs-hint" role="status"></p>'+
@@ -89,13 +101,13 @@
             range('faceW','Box width',12,82)+range('faceH','Box height',12,58)+'</div></div>'+
         '<details class="hc-more hs-about"><summary>About this preview</summary>'+
           '<p>Use a local photo or screenshot to check framing. Sample artwork, photos and guide lines never enter an exported video. Use the frame slider to check attached takes.</p>'+
-          '<p>Saving makes this the default on this browser. Choose a separate SRT or no captions for a clean video without a nameplate.</p>'+
+          '<p>Saving sets the default for this browser. Copy editor brief includes the active style and nameplate text. Choose a separate SRT or no captions to export without a nameplate.</p>'+
           '<div class="hc-actions">'+btn('reset','Reset style')+btn('still','Save preview PNG')+'</div></details>'+
         '</div></div></div>'+
         '<footer class="hs-foot"><p id="hs-feedback" role="status"></p><div class="hs-commit">'+
         btn('once','Use once')+btn('save','Save &amp; apply','','hc-btn hc-primary')+'</div></footer>';
   }
-  const api={label,safe,read,save,sourceTime,duration};
+  const api={label,safe,read,save,brief,sourceTime,duration};
   if(typeof document==='undefined'){globalThis.HeraldStyle=api;return;}
   async function fonts(){
     if(!document.fonts)return;
@@ -261,7 +273,7 @@
         if(!image.naturalWidth||!image.naturalHeight)throw Error();
         if(imageURL)URL.revokeObjectURL(imageURL);
         imageURL=url;reference=image;
-        if(!source.querySelector('[value="ref"]'))source.add(new Option('Reference photo','ref'));
+        if(!source.querySelector('[value="ref"]'))source.add(new Option('Reference','ref'));
         source.value='ref';selectSource();
       }catch{
         URL.revokeObjectURL(url);

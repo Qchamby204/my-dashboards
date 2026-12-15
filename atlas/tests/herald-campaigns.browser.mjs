@@ -321,7 +321,24 @@ for(const engine of engines){
    assert.equal(JSON.parse(await storedStyle()).style.font,'Arial');
    await work('style').click();assert.equal(await field('font').inputValue(),'Georgia');
    await styleAction('close').click();await work('back').click();
-   await page(1);await page(2);await click('assemble');
+   const copiedStyle=async()=>{
+     await p.evaluate(()=>{
+       window.actualCopy=window.copyText;
+       window.copyText=text=>{window.testBrief=text;};
+     });
+     try{
+       await p.locator('[data-edit=copy]').click();
+       return await p.evaluate(()=>window.testBrief);
+     }finally{
+       await p.evaluate(()=>{window.copyText=window.actualCopy;delete window.actualCopy;delete window.testBrief;});
+     }
+   };
+   const paperBrief=await copiedStyle();
+   assert.match(paperBrief,/Video style · Paper/);
+   assert.match(paperBrief,/Test Presenter/);
+   await page(1);await page(2);
+   assert.match(await copiedStyle(),/Video style · Studio/);
+   await click('assemble');
    await work('style').click();assert.equal(await field('font').inputValue(),'Arial');
    if(engine.name()==='chromium'&&width===393){
      await p.locator('.hs-about summary').click();

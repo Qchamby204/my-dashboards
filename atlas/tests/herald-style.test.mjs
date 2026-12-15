@@ -36,3 +36,16 @@ test('save is explicit, verified, colour checked and limited to style fields',()
   assert.equal(read(),null);assert.ok(!save(presets.studio));
   delete globalThis.localStorage;
 });
+test('the editor brief describes the applied style and excludes media and unstyled exports',()=>{
+  const {brief}=globalThis.HeraldStyle;
+  assert.equal(brief(), '');
+  const v={...presets.paper,protect:true,name:'Test Presenter',role:'A series',url:'PRIVATE',photo:'PRIVATE'};
+  const copy=brief(v);
+  for(const text of ['Paper','Georgia','59 px',v.panel,v.ink,v.accent,'Test Presenter','A series','38% wide','37% from the top'])assert.ok(copy.includes(text),text);
+  assert.ok(!copy.includes('PRIVATE'));
+  assert.ok(!brief(presets.studio).includes('outside a box'));
+  globalThis.localStorage={getItem:()=>JSON.stringify({version:1,style:v})};
+  assert.equal(brief(),copy);
+  assert.equal(brief(null),'');
+  delete globalThis.localStorage;
+});

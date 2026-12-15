@@ -72,6 +72,8 @@ html:has(#hs-editor[open]) {overflow:hidden}
 #view #hc #hs-editor .hs-time,#view #hc #hs-editor .hs-sources{
   display:flex;align-items:center;gap:10px;flex:none;margin:0;
 }
+#view #hc #hs-editor .hs-time output{flex:none;white-space:nowrap}
+#view #hc #hs-editor .hs-time input{flex:1 1 0}
 #view #hc #hs-editor .hs-sources select{
   flex:1;border:1px solid var(--neo-line)!important;border-radius:14px!important;
   padding:9px 11px!important;min-height:46px;text-overflow:ellipsis;
