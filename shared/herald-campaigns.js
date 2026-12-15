@@ -110,6 +110,7 @@
     if(completed)return work(9,4,'Review results','All four pieces published','hc-business');
     if(c.review?.outdated)return work(3,3,'Review the revision','The previous review no longer applies','hc-approval');
     if(!ok){
+      if(proposePack(v))return work(5,0,'Preview scripts','Use a prepared draft or write your own','hc-kit');
       if(!clean(c.audience)||!clean(c.takeaway)||!clean(c.evidence))return work(5,0,'Finish the brief','Add the audience, takeaway and evidence');
       if(!picked(c).length)return work(5,1,'Choose an opening','Select up to three spoken hooks');
       if(missing(v).some(s=>s!=='version label'))return work(5,2,'Finish the scripts','Complete the recording and post copy');
@@ -189,7 +190,53 @@
     return Object.keys(next.changes).length;
   }
 
-  const logic={suggestDates,planDates,recording,filmProgress,nextTask,orderedTasks,historicViews,draftPrompt,draftPreview,applyDraft,median,compare,benchmark,weekly,revision,approved,invalidate,picked,hookScript};
+  const catalogue=()=>globalThis.HeraldDrafts||[];
+  const matchPack=v=>catalogue().find(p=>p.title===v.title);
+  function proposePack(v){
+    if(!draftUnlocked(v))return null;
+    const pack=matchPack(v);
+    if(!pack)return null;
+    const values=draftValues(v);
+    const changes={};
+    for(const k of Object.keys(draftLabels)){
+      if(k==='hooks'){
+        const used=new Set(values.hooks.map(h=>clean(h).toLowerCase()).filter(Boolean));
+        const result=values.hooks.slice();
+        for(let i=0;i<9;i++){
+          if(clean(result[i]))continue;
+          const choices=pack.hooks.slice(3*Math.floor(i/3),3*Math.floor(i/3)+3);
+          const candidate=[pack.hooks[i],...choices].find(s=>!used.has(s.toLowerCase()));
+          if(candidate){result[i]=candidate;used.add(candidate.toLowerCase());}
+        }
+        if(result.some((s,i)=>s!==values.hooks[i]))changes.hooks=result;
+      }else if(!clean(values[k]))changes[k]=pack[k];
+    }
+    if(!Object.keys(changes).length)return null;
+    for(const key of ['takeaway','audience','evidence']){
+      if(!clean(v.campaign[key]))changes[key]=pack[key];
+    }
+    if(!v.campaign.picks.length&&!values.hooks.some(clean))changes.picks=[0,3,6];
+    return {changes,version:JSON.stringify([v.id,revision(v)])};
+  }
+  function fillPack(v,preview){
+    const fresh=proposePack(v);
+    if(!fresh||!preview||fresh.version!==preview.version||JSON.stringify(fresh.changes)!==JSON.stringify(preview.changes))throw Error('The draft changed. Preview it again.');
+    const undo=[];
+    for(const [k,value] of Object.entries(fresh.changes)){
+      const [record,key]=k==='episode'?[v,'script']:k==='description'?[v.opt.desc,'t']:[v.campaign,k];
+      const prior=record[key],existed=Object.hasOwn(record,key);
+      undo.push(()=>{if(existed)record[key]=prior;else delete record[key];});
+      record[key]=Array.isArray(value)?value.slice():value;
+    }
+    const after=revision(v);
+    return ()=>{
+      if(!draftUnlocked(v)||revision(v)!==after)return false;
+      undo.forEach(fn=>fn());return true;
+    };
+  }
+
+
+  const logic={proposePack,fillPack,suggestDates,planDates,recording,filmProgress,nextTask,orderedTasks,historicViews,draftPrompt,draftPreview,applyDraft,median,compare,benchmark,weekly,revision,approved,invalidate,picked,hookScript};
   if(typeof document==='undefined'){globalThis.HeraldCampaignLogic=logic;return;}
   const pilot={
     "title": "CPP at 60, 65 or 70? Who pays the bills while you wait?",
@@ -389,7 +436,7 @@
     return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('back','Script Vault','hc-inverse'))+
       '<div class="hc-strip">'+(top?button('resume',top.task.label,'hc-primary','data-vid="'+html(top.v.id)+'"')+'<span>'+summary(top.v)+'</span>':
         '<span>Brief</span><span>Hooks</span><span>Scripts</span><span>Review</span><span>Results</span>')+'</div>'+
-      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+pilotBox+watch+'</div></div>';
+      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+libraryBox()+pilotBox+watch+'</div></div>';
   }
   function summary(v){
     return (approved(v)?'Review recorded':v.campaign.review?.outdated?'Review needed':'Draft')+' · '+picked(v.campaign).length+' of 3 hooks · '+[v.publishedDay,...v.campaign.live].filter(Boolean).length+' of 4 published';
@@ -440,9 +487,92 @@
       }
     }catch(err){target.preview=null;target.textContent=err.message;}
   }
+  function libraryBox(){
+    if(!catalogue().length)return '';
+    const choices=catalogue().map((p,i)=>option(String(i),p.title)).join('');
+    return box('Draft library',note(catalogue().length+' Canadian planning questions. Preview the scripts before you add anything to the Vault.')+
+      '<label class="hc-field">Choose a question<select id="hc-library">'+choices+'</select></label><div id="hc-library-preview">'+libraryPreview(0)+'</div>');
+  }
+  const packText=s=>'<p class="hc-kit-text">'+html(s)+'</p>';
+  function libraryPreview(i){
+    const p=catalogue()[i];
+    if(!p)return '';
+    const found=campaigns().find(v=>v.title===p.title||v.campaign.libraryTitle===p.title);
+    return '<div class="hc-library-choice"><span>'+html(p.topic)+'</span><strong>'+html(p.title)+'</strong></div>'+
+      disclosure('Preview scripts',
+        disclosure('YouTube episode',packText(p.episode))+
+        disclosure('Spoken openings',packText(p.hooks.map((h,i)=>titleFor(i)+'\n'+h).join('\n\n')))+
+        disclosure('Clip 1',packText(hookScript(p,0)))+disclosure('Clip 2',packText(p.clip2))+
+        disclosure('LinkedIn post',packText(p.linkedin))+
+        disclosure('Captions and description',packText([p.caption,p.caption2,p.description].join('\n\n')))+
+        disclosure('References to check',packText(p.evidence.replace(/https?:\/\/\S+/g,''))+'<div class="hc-creators">'+sources(p)+'</div>'))+
+      actions(button('libraryOpen',found?'Open campaign':'Start with this draft','hc-primary','data-index="'+i+'"'));
+  }
+  function starterCard(v){
+    const preview=proposePack(v);
+    if(!preview)return '';
+    const pack=matchPack(v);
+    const example=preview.changes.hooks?.find((h,i)=>h&&!clean(v.campaign.hooks[i]))||preview.changes.takeaway||pack.takeaway;
+    return '<section class="hc-box hc-kit" id="hc-kit"><div class="hc-kit-intro"><div><h2>Draft available</h2>'+
+      '<p>'+html(example)+'</p>'+note('One episode, nine openings, two clips and a LinkedIn post. Existing copy stays in place.')+'</div>'+
+      actions(button('previewPack','Preview scripts','hc-primary','aria-expanded="false" aria-controls="hc-kit-detail"'))+
+      '</div><div id="hc-kit-detail" hidden></div></section>';
+  }
+  function kitPreview(v,preview){
+    const delta=preview.changes,c=v.campaign;
+    const rows=[];
+    const combined={...c,...delta};
+    const add=(title,s)=>{if(clean(s))rows.push(disclosure(title,packText(s)));};
+    if(delta.hooks){
+      const hooks=delta.hooks.map((s,i)=>clean(c.hooks[i])?'':titleFor(i)+'\n'+s).filter(Boolean);
+      add('Spoken openings · '+hooks.length,hooks.join('\n\n'));
+    }
+    if(segments.some(k=>k in delta))add('Clip 1 · Shared script',body(combined));
+    add('Clip 2',delta.clip2);
+    add('Episode',delta.episode);
+    add('LinkedIn',delta.linkedin);
+    add('Captions and description',[delta.caption,delta.caption2,delta.description].filter(Boolean).join('\n\n'));
+    add('Brief',[delta.audience,delta.takeaway].filter(Boolean).join('\n\n'));
+    if(delta.evidence)rows.push(disclosure('References to check',packText(delta.evidence.replace(/https?:\/\/\S+/g,''))+'<div class="hc-creators">'+sources(delta)+'</div>'));
+    const label=delta.picks?'Starts with one opening per group. Change the selection in Hooks.':'Your hook selections stay in place.';
+    return note('This is prewritten copy for the question. Check it against your brief, sources and firm requirements. '+label)+
+      '<div class="hc-kit-rows">'+rows.join('')+'</div>'+
+      actions(button('fillPack','Fill blank fields','hc-primary'),button('closePack','Cancel'));
+  }
+  function packAction(act,v,btn){
+    const target=document.getElementById('hc-kit-detail'),toggle=nodes().querySelector('[data-hc="previewPack"]');
+    if(!target||!toggle)return;
+    if(act==='closePack'||(act==='previewPack'&&!target.hidden)){
+      target.hidden=true;target.preview=null;target.innerHTML='';
+      toggle.textContent='Preview scripts';toggle.setAttribute('aria-expanded','false');
+      toggle.focus();return;
+    }
+    if(act==='previewPack'){
+      const plan=proposePack(v);
+      if(!plan){refreshSection();warn('Drafts match the original question and fill blank scripts only.');return;}
+      target.preview=plan;target.innerHTML=kitPreview(v,plan);target.hidden=false;
+      toggle.textContent='Close preview';toggle.setAttribute('aria-expanded','true');
+      target.querySelector('summary')?.focus({preventScroll:true});
+      target.scrollIntoView({block:'start'});return;
+    }
+    try{
+      const restore=fillPack(v,target.preview);
+      if(!changed(v)){restore();refreshSection();return;}
+      visit(v,1);
+      undoToast('Draft added',()=>{
+        if(!restore()){toast('Keep your more recent changes.');return;}
+        const ok=save();if(current()?.id===v.id)visit(v,0);else renderAll();
+        if(ok)toast('Draft removed. Your previous text is intact.');
+      });
+    }catch(err){refreshSection();warn(err.message);}
+  }
+  document.addEventListener('change',e=>{
+    if(e.target.id==='hc-library')document.getElementById('hc-library-preview').innerHTML=libraryPreview(Number(e.target.value));
+  });
+
   function brief(v){
     const c=v.campaign;
-    return '<div class="hc-columns"><div>'+box('Your angle',
+    return starterCard(v)+'<div class="hc-columns"><div>'+box('Your angle',
       (c.discoveryId?note('Suggested angle from '+c.discoveryTitle+'. Rewrite it in your own words and check the facts before drafting.'):'')+draftTools(v)+field('title','Working title',v.title,0,'maxlength="500"')+field('audience','Who needs this?',c.audience,2)+field('takeaway','What should they remember?',c.takeaway,3)+
       field('why','Why would someone stop scrolling?',c.why,3)+
       field('add','What would you add?',c.add,2)+field('change','What would you change?',c.change,2)+field('pushback','Where would you push back?',c.pushback,2))+
@@ -496,7 +626,7 @@
   }
   function filmSession(v,items){
     const {done,total}=filmProgress(v,items);
-    return '<div id="hc-session">'+actions(button('read',done&&done<total?'Resume reader':'Open reader','hc-primary',total?'':'disabled'),button('packet','Copy review pack'))+
+    return '<div id="hc-session">'+actions(button('read',done&&done<total?'Resume reader':'Open reader','hc-primary',total?'':'disabled'),button('packet','Copy review pack'),editBtn('open','Review cut'))+
       (total?disclosure('Take list · '+done+' of '+total+' recorded',
         items.map(([name,text],i)=>'<div class="hc-shot">'+button('filmDone','', 'hc-tick','data-index="'+i+'" aria-label="Recorded '+html(name)+'" aria-pressed="'+filmed(v,[name,text])+'"')+
           button('filmShot',name,'','data-index="'+i+'"')+'</div>').join('')+note('Tap a title to read it. Check each take after filming. Editing a take resets its check.')):note('Add a script or choose an opening to begin.'))+'</div>';
@@ -600,6 +730,148 @@
     const c=v.campaign;
     return [v.title,...recording(v).map(([label,s])=>label+'\n'+s),'YouTube description\n'+v.opt.desc.t,'Clip 1 caption\n'+(c.caption||''),'Clip 2 caption\n'+(c.caption2||''),'LinkedIn\n'+(c.linkedin||''),'Supporting evidence\n'+(c.evidence||''),'Version or cut\n'+(c.cut||'Draft')].join('\n\n');
   }
+  // The edit log stores text only. Video is scoped to this visit to Scripts.
+  const editBtn=(action,label,extra='',kind='')=>'<button type="button" class="hc-btn '+kind+'" data-edit="'+action+'" '+extra+'>'+html(label)+'</button>';
+  const editClock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const editLog=c=>Array.isArray(c.editLog)?c.editLog:[];
+  const editRows=c=>editLog(c).map((entry,i)=>({entry,i})).filter(({entry})=>Number.isSafeInteger(entry?.sec)&&entry.sec>=0&&typeof entry.text==='string').sort((a,b)=>a.entry.sec-b.entry.sec);
+  const ruleKey=text=>clean(text).replace(/\s+/g,' ').toLowerCase();
+  const savedRule=text=>String(S.heraldEditRules||'').split(/\r?\n/).some(line=>ruleKey(line)===ruleKey(text));
+  function editorBrief(v){
+    const c=v.campaign;
+    const notes=editRows(c).filter(x=>!x.entry.done).map(({entry:n})=>[editClock(n.sec),n.target,n.cut,n.text].filter(Boolean).join(' · '));
+    const variants=picked(c).map(i=>titleFor(i)+'\n'+c.hooks[i]);
+    const shared=segments.slice(0,4).map(k=>clean(c[k])).filter(Boolean).join('\n\n');
+    return [
+      [v.title,c.cut||'Draft'].join(' · '),
+      'Trim pauses and false starts. Match captions to the spoken words and keep them clear of the face. Check figures against the source material.',
+      clean(S.heraldEditRules)&&'Editing rules\n'+S.heraldEditRules,
+      clean(c.notes)&&'Notes for this cut\n'+c.notes,
+      notes.length?'Open changes\n'+notes.join('\n'):'',
+      variants.length?'Clip 1 · Make one version per spoken opening, using the same body and call to action.\n\n'+variants.join('\n\n'):'Clip 1 · No spoken opening selected yet.',
+      shared&&'Shared body\n'+shared,clean(c.cta)&&'Call to action\n'+c.cta,
+      clean(c.clip2)&&'Clip 2 · Separate recording\n'+c.clip2,
+      clean(v.script)&&'YouTube episode\n'+v.script
+    ].filter(Boolean).join('\n\n');
+  }
+  function editList(c,ready=false){
+    const rows=editRows(c);
+    if(!rows.length)return '';
+    const done=rows.filter(x=>x.entry.done).length;
+    return '<h3>'+String(rows.length-done)+' open · '+String(done)+' resolved</h3>'+rows.map(({entry:n,i})=>{
+      const ref='data-entry="'+i+'"';
+      const clock=ready?editBtn('seek',editClock(n.sec),ref+' aria-label="Jump to '+editClock(n.sec)+'"','hc-edit-seek'):'<strong>'+editClock(n.sec)+'</strong>';
+      return '<article class="hc-edit-row"><div>'+clock+'<span>'+html([n.target,n.cut,n.done?'Resolved':''].filter(Boolean).join(' · '))+'</span></div>'+
+        '<p>'+html(n.text)+'</p>'+actions(editBtn('toggle',n.done?'Reopen':'Resolve',ref),savedRule(n.text)?'<span>In rules</span>':editBtn('rule','Use as rule',ref))+'</article>';
+    }).join('');
+  }
+  function editPanel(v){
+    const c=v.campaign,targets=['All cuts','YouTube episode','Clip 1 · All openings',...picked(c).map(i=>'Clip 1 · '+titleFor(i)),'Clip 2'];
+    return box('Cut review','<div id="hc-edit">'+
+      '<input type="file" id="hc-edit-file" hidden accept="video/*" aria-label="Local video">'+
+      '<video controls playsinline preload="metadata" hidden aria-label="Local cut preview"></video>'+
+      actions(editBtn('choose','Choose video'),editBtn('stamp','Use playhead','hidden'),editBtn('close','Close video','hidden'))+
+      note('Preview a video on this device or enter a time below. Only your notes and rules are saved.')+
+      pair('<label class="hc-field">Time (mm:ss)<input id="hc-edit-time" placeholder="00:12" maxlength="7" autocomplete="off"></label>',
+        '<label class="hc-field">Applies to<select id="hc-edit-target">'+targets.map(t=>option(t,t,'All cuts')).join('')+'</select></label>')+
+      '<label class="hc-field">What needs to change?<textarea id="hc-edit-text" rows="2" maxlength="750" placeholder="Move captions below my face."></textarea></label>'+
+      actions(editBtn('add','Add note','','hc-primary'),editBtn('copy','Copy editor brief'))+
+      '<div id="hc-edit-status" role="status"></div><div id="hc-edit-list">'+editList(c)+'</div>'+
+      disclosure('Cut notes and editing rules',field('notes','Notes for this cut',c.notes,3)+field('rules','Editing rules for every campaign',S.heraldEditRules,4,'placeholder="Preferred type, colour and caption position"')+
+        note('Use as rule adds the wording to future editor briefs without the timestamp. Update the version in Review when a new cut is ready.'))+'</div>');
+  }
+  let closeCut=null;
+  window.addEventListener('pagehide',()=>closeCut?.());
+  function loadCut(root,video,file){
+    closeCut?.();
+    const status=root.querySelector('#hc-edit-status');
+    const stamp=root.querySelector('[data-edit="stamp"]'),close=root.querySelector('[data-edit="close"]');
+    const list=root.querySelector('#hc-edit-list');
+    let url;
+    try{url=URL.createObjectURL(file);}catch{status.textContent='This video cannot be opened here. Enter timestamps manually.';return;}
+    const observer=new MutationObserver(()=>{if(!root.isConnected)release();});
+    function release(){
+      observer.disconnect();
+      video.onerror=video.onloadedmetadata=null;
+      video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url);
+      close.hidden=stamp.hidden=video.hidden=true;
+      if(root.isConnected&&current())list.innerHTML=editList(current().campaign);
+      closeCut=null;
+    }
+    closeCut=release;
+    observer.observe(document.getElementById('view'),{childList:true,subtree:true});
+    video.onerror=()=>{release();status.textContent='This video cannot play here. Try another format or enter timestamps manually.';};
+    video.onloadedmetadata=()=>{
+      if(!root.isConnected)return;
+      stamp.hidden=false;status.textContent='';
+      list.innerHTML=editList(current().campaign,true);
+    };
+    status.textContent='Opening video…';
+    video.hidden=close.hidden=false;video.src=url;
+  }
+  document.addEventListener('change',e=>{
+    if(e.target.id!=='hc-edit-file')return;
+    const root=e.target.closest('#hc-edit'),file=e.target.files?.[0];
+    if(root&&file){e.target.value='';loadCut(root,root.querySelector('video'),file);}
+  });
+  document.addEventListener('input',e=>{
+    if(e.target.dataset?.hcField!=='rules'||!current())return;
+    const root=e.target.closest('#hc-edit');
+    if(root)queueMicrotask(()=>{
+      if(root.isConnected&&current())root.querySelector('#hc-edit-list').innerHTML=editList(current().campaign,root.querySelector('video').readyState>=1);
+    });
+  });
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest?.('#hc [data-edit]'),v=current(),root=document.getElementById('hc-edit');
+    if(!btn||!v||!root)return;
+    const c=v.campaign,op=btn.dataset.edit,video=root.querySelector('video');
+    const time=root.querySelector('#hc-edit-time'),text=root.querySelector('#hc-edit-text'),status=root.querySelector('#hc-edit-status');
+    const fieldError=(s,field)=>{status.textContent=s;field?.focus();};
+    status.textContent='';
+    if(op==='open'){
+      root.closest('section').scrollIntoView({block:'start',behavior:'instant'});
+      root.querySelector('[data-edit="choose"]').focus({preventScroll:true});return;
+    }
+    if(op==='choose')return root.querySelector('#hc-edit-file').click();
+    if(op==='close'){closeCut?.();root.querySelector('[data-edit="choose"]').focus();return;}
+    if(op==='stamp'){
+      video.pause();time.value=editClock(video.currentTime);text.focus();return;
+    }
+    if(op==='copy')return copyText(editorBrief(v),'Editor brief copied.');
+    const index=Number(btn.dataset.entry),item=editLog(c)[index];
+    if(op==='seek'&&item){
+      if(item.sec>video.duration)return fieldError('This time is beyond the selected video.');
+      video.pause();video.currentTime=item.sec;video.scrollIntoView({block:'center'});return;
+    }
+    const oldRules=S.heraldEditRules,oldLog=c.editLog;
+    let feedback='';
+    if(op==='add'){
+      const parts=/^(\d{1,4}):([0-5]\d)$/.exec(clean(time.value));
+      if(!parts)return fieldError('Enter minutes and seconds, such as 00:12.',time);
+      const sec=Number(parts[1])*60+Number(parts[2]);
+      if(sec>video.duration)return fieldError('This time is beyond the selected video.',time);
+      if(!clean(text.value))return fieldError('Enter a change for the editor.',text);
+      const target=root.querySelector('#hc-edit-target').value;
+      c.editLog=[...editLog(c),{sec,target,cut:clean(c.cut),text:clean(text.value).replace(/\s+/g,' '),done:false}];
+      feedback='Note saved at '+editClock(sec)+'.';
+    }else if(op==='toggle'&&item){
+      c.editLog=editLog(c).map((n,i)=>i===index?{...n,done:!n.done}:n);
+      feedback=item.done?'Note reopened.':'Note resolved.';
+    }else if(op==='rule'&&item&&!savedRule(item.text)){
+      S.heraldEditRules=[clean(oldRules),item.text].filter(Boolean).join('\n');
+      feedback='Added to editing rules.';
+    }else return;
+    if(!changed(v)){
+      c.editLog=oldLog;S.heraldEditRules=oldRules;
+      return fieldError('Change not saved. Try again.');
+    }
+    root.querySelector('#hc-edit-list').innerHTML=editList(c,video.readyState>=1);
+    if(op==='add'){text.value='';time.value='';}
+    if(op==='rule')root.querySelector('[data-hc-field="rules"]').value=S.heraldEditRules;
+    if(item)root.querySelector('[data-edit="toggle"][data-entry="'+index+'"]')?.focus({preventScroll:true});
+    status.textContent=feedback;
+  });
+
   function scripts(v){
     const c=v.campaign,labels=['Buy-in','First point','Second point','Third point','Call to action'];
     const items=recording(v);
@@ -610,8 +882,7 @@
       disclosure('Clip 2 · Separate idea',field('clip2','Second script',c.clip2,7)+field('caption2','Clip 2 caption',c.caption2,3)+actions(button('copySecond','Copy second script')))+
       disclosure('LinkedIn post',field('linkedin','Post copy',c.linkedin,10)+actions(button('copyPost','Copy post'))))+'</div><div>'+
       box('Clip 1 previews','<div id="hc-previews">'+previews(c)+'</div>')+
-      box('Editing notes',note('Keep the hook separate. Check caption placement and verify every figure against the sources.')+
-      field('notes','Notes for this cut',c.notes,3,'placeholder="00:12  Hold the comparison longer"')+field('rules','Editing rules for every campaign',S.heraldEditRules,4,'placeholder="Preferred type, colour and caption position"'))+'</div></div>';
+      editPanel(v)+'</div></div>';
   }
   function previews(c){
     return picked(c).map((i,n)=>disclosure(titleFor(i)+' · '+hookScript(c,i).split(/\s+/).length+' words','<p style="white-space:pre-line">'+html(hookScript(c,i))+'</p>'+actions(button('variant','Copy variant','','data-index="'+i+'"')),n===0)).join('')||note('Select hooks to see the assembled versions.');
@@ -766,6 +1037,13 @@
       case 'report':return visit(vById(btn.dataset.vid),4);
       case 'resume':return followTask(vById(btn.dataset.vid));
       case 'planOpen':return followTask(vById(btn.dataset.vid),{tab:3,target:'hc-planner'});
+      case 'libraryOpen':{
+        const p=catalogue()[i];if(!p)return;
+        const found=campaigns().find(v=>v.title===p.title||v.campaign.libraryTitle===p.title);
+        if(found)return visit(found);
+        const {topic,...pack}=p;
+        return make({...pack,libraryTitle:p.title,picks:[0,3,6],creator:'Herald draft library'});
+      }
       case 'pilot':return make(pilot);
       case 'from':{
         const source=vById(document.getElementById('hc-source')?.value);
@@ -780,6 +1058,7 @@
     if(!v)return;
     const copy=s=>clean(s)?copyText(s,'Copied.'):warn('Add content before copying.');
     switch(act){
+      case 'previewPack':case 'fillPack':case 'closePack':return packAction(act,v,btn);
       case 'page':return visit(v,i);
       case 'group':selectedGroup=i;refreshSection();return;
       case 'prompt':return copy(hookPrompt(v));

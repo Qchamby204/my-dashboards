@@ -185,3 +185,42 @@ test('local wins distinguish business outcomes from mature hook comparisons',()=
   assert.match(wins()[0].reason,/Meetings booked/);
   assert.equal(wins()[0].opening,undefined);
 });
+
+import '../../shared/herald-drafts.js';
+import {readFileSync} from 'node:fs';
+const {proposePack,fillPack}=globalThis.HeraldCampaignLogic;
+const newPack=p=>({id:'example',title:p.title,status:'draft',opt:{desc:{t:''}},script:'',campaign:{schema:1,source:'original',hooks:Array(9).fill(''),picks:[],review:{},live:['','','']}});
+test('each current discovery question has a complete editable pack with sources and 3 distinct selected variants',()=>{
+  const seed=JSON.parse(readFileSync('shared/herald-ideas.json','utf8'));
+  const picks=discovery.shortlist(discovery.rank(seed,compare,Date.parse(seed.checked)));
+  assert.equal(globalThis.HeraldDrafts.length,14);
+  for(const x of picks)assert.ok(globalThis.HeraldDrafts.some(p=>p.title===x.angle.question));
+  for(const p of globalThis.HeraldDrafts){
+    const v=newPack(p),before=structuredClone(v);
+    const plan=proposePack(v);
+    assert.deepEqual(v,before);
+    const undo=fillPack(v,plan);
+    assert.equal(v.campaign.source,'original');
+    assert.deepEqual(v.campaign.picks,[0,3,6]);
+    assert.equal(new Set(v.campaign.hooks).size,9);
+    assert.ok(v.campaign.hooks.every(x=>x.trim()&&!x.includes('\n')));
+    assert.ok(v.script.length>550&&v.opt.desc.t.length>30&&v.campaign.evidence.includes('https://'));
+    for(const key of ['intro','point1','point2','point3','cta','clip2','linkedin','caption','caption2'])assert.ok(v.campaign[key]?.trim(),key);
+    assert.equal(approved(v),false);
+    assert.equal(proposePack(v),null);
+    assert.equal(undo(),true);assert.deepEqual(v,before);
+  }
+});
+test('editing, approvals, publication or another topic cannot silently receive a stale draft',()=>{
+  const v=newPack(globalThis.HeraldDrafts[0]);
+  const stale=proposePack(v);
+  v.campaign.hooks[0]='Handwritten';v.campaign.picks=[0];v.campaign.evidence='Manual';v.script='Existing';
+  assert.throws(()=>fillPack(v,stale));
+  const restore=fillPack(v,proposePack(v));
+  assert.equal(v.script,'Existing');assert.equal(v.campaign.evidence,'Manual');assert.equal(v.campaign.hooks[0],'Handwritten');assert.deepEqual(v.campaign.picks,[0]);
+  v.campaign.caption='Newer';assert.equal(restore(),false);
+  for(const change of [x=>x.status='approved',x=>x.campaign.review={outdated:true},x=>x.campaign.live[0]='2026-11-01',x=>x.title='Different']){
+    const row=newPack(globalThis.HeraldDrafts[1]);const plan=proposePack(row);change(row);
+    assert.equal(proposePack(row),null);assert.throws(()=>fillPack(row,plan));
+  }
+});
