@@ -69,7 +69,11 @@ for(const engine of [chromium,webkit]){
    await p.locator('[data-hc-check="verified"]').check();await click('confirm');
    assert.equal((await state()).videos[1].status,'approved');
    const today=await input('live0').getAttribute('max');
-   for(const key of ['plan0','plan1','plan2','plan3','live0','live1','live2','live3'])await input(key).fill(today);
+   for(const key of ['plan0','plan1','plan2','plan3'])await input(key).fill(today);
+   await p.evaluate(()=>go('vault'));
+   assert.deepEqual(await p.locator('.hc-week-totals strong').allTextContents(),['0 / 1','0 / 2','0 / 1']);
+   await click('resume');await page(3);
+   for(const key of ['live0','live1','live2','live3'])await input(key).fill(today);
    await page(4);await capture('results');
    await input('baseline').fill('100 '.repeat(20));await input('posted1').fill('2020-01-01T12:00');await input('views1').fill('300');
    assert.match(await p.locator('#hc-trial1').innerText(),/3.00×/);
