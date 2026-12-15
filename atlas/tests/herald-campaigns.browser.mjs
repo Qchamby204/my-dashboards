@@ -280,6 +280,80 @@ for(const engine of engines){
    await click('assemble');
    await p.waitForSelector('#ha:not([hidden])');
    await capture('assembly');
+   const styleAction=k=>p.locator('#hs-editor [data-hs="'+k+'"]').first();
+   const field=k=>p.locator('#hs-editor [data-setting="'+k+'"]');
+   const tab=n=>p.locator('#hs-editor [data-tab="'+n+'"]').click();
+   const storedStyle=()=>p.evaluate(()=>localStorage.getItem('herald:video-style:v1'));
+   const paint=async()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const fit=async name=>{
+     await paint();
+     const dx=await p.locator('#hs-editor').evaluate(box=>{
+       const els=[box,...box.querySelectorAll('.hs-work,.hs-foot,.hs-screen,.hs-tools,.hs-panes,.hs-tabs,.hs-stage')];
+       return els.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>[el.className,el.clientWidth,el.scrollWidth]);
+     });
+     await capture(name);assert.deepEqual(dx,[],name+' overflow');
+   };
+   assert.equal(await storedStyle(),null);
+   await work('style').click();await p.waitForSelector('#hs-editor[open]');
+   await fit('style');
+   assert.equal(await p.locator('#hs-source').inputValue(),'art');
+   assert.equal(await storedStyle(),null);
+   await p.locator('[data-preset=paper]').click();
+   assert.equal(await field('font').inputValue(),'Georgia');
+   await field('ink').fill('#FFF7E9');await paint();
+   assert.ok(await styleAction('save').isDisabled());
+   await p.locator('[data-preset=studio]').click();
+   await tab(1);await field('name').fill('Test Presenter');await field('role').fill('Planning series');
+   await fit('style-name');
+   await tab(2);await field('protect').check();await paint();
+   const screen=await p.locator('#hs-preview').boundingBox();
+   await p.mouse.click(screen.x+screen.width/2,screen.y+screen.height*.68);
+   await paint();assert.ok(Math.abs(Number(await field('faceY').inputValue())-68)<2);
+   await fit('style-box');
+   await styleAction('zoom').click();await fit('style-zoom');await styleAction('zoom').click();
+   await styleAction('save').click();
+   await p.waitForSelector('#hs-editor',{state:'detached'});
+   const savedLook=JSON.parse(await storedStyle());
+   assert.equal(savedLook.style.name,'Test Presenter');assert.ok(savedLook.style.protect);
+   assert.equal(await p.inputValue('#ha-captions'),'brand');
+   await work('style').click();
+   await p.locator('[data-preset=paper]').click();await styleAction('once').click();
+   assert.equal(JSON.parse(await storedStyle()).style.font,'Arial');
+   await work('style').click();assert.equal(await field('font').inputValue(),'Georgia');
+   await styleAction('close').click();await work('back').click();
+   const copiedStyle=async()=>{
+     await p.evaluate(()=>{
+       window.actualCopy=window.copyText;
+       window.copyText=text=>{window.testBrief=text;};
+     });
+     try{
+       await p.locator('[data-edit=copy]').click();
+       return await p.evaluate(()=>window.testBrief);
+     }finally{
+       await p.evaluate(()=>{window.copyText=window.actualCopy;delete window.actualCopy;delete window.testBrief;});
+     }
+   };
+   const paperBrief=await copiedStyle();
+   assert.match(paperBrief,/Video style · Paper/);
+   assert.match(paperBrief,/Test Presenter/);
+   await page(1);await page(2);
+   assert.match(await copiedStyle(),/Video style · Studio/);
+   await click('assemble');
+   await work('style').click();assert.equal(await field('font').inputValue(),'Arial');
+   if(engine.name()==='chromium'&&width===393){
+     await p.locator('.hs-about summary').click();
+     const [png]=await Promise.all([p.waitForEvent('download'),styleAction('still').click()]);
+     assert.equal(png.suggestedFilename(),'Herald-style-reference.png');
+     const bytes=await readFile(await png.path());
+     assert.equal(bytes.toString('ascii',1,4),'PNG');
+     await p.setInputFiles('#hs-image',{name:'reference.png',mimeType:'image/png',buffer:bytes});
+     await p.waitForFunction(()=>document.querySelector('#hs-source').value==='ref');
+     assert.deepEqual(JSON.parse(await storedStyle()),savedLook);
+   }
+   await p.keyboard.press('Escape');await p.waitForSelector('#hs-editor',{state:'detached'});
+   assert.deepEqual(await state(),savedBefore);
+
+
    assert.equal(await p.locator('#ha [data-file]').count(),5);
    assert.ok(await work('build').isDisabled());
    await p.check('#ha-combined');assert.ok(await p.locator('[data-slot="cta"]').isHidden());
@@ -341,7 +415,15 @@ for(const engine of engines){
     await body.locator('.ht-editor summary').click();
     assert.ok((await body.locator('.ht-lines textarea').last().inputValue()).includes('today'));
     await center(p.locator('#ht-batch'));await capture('take-queue');
-    await p.selectOption('#ha-captions','lower');
+    await work('style').click();
+    assert.equal(await p.inputValue('#hs-source'),'body');
+    await p.waitForFunction(()=>document.querySelector('#hs-hint').textContent.includes('take')||document.querySelector('#hs-hint').textContent.includes('repositioned'),null,{timeout:8000});
+    await fit('style-video');
+    await p.selectOption('#hs-source','hook3');
+    await p.locator('.hs-time input').fill('0.48');
+    await paint();assert.equal(await p.locator('.hs-time output').innerText(),'0.48s');
+    await styleAction('close').click();
+    assert.equal(await p.inputValue('#ha-captions'),'brand');
     assert.equal(await work('build').innerText(),'Make 2 videos');
     await work('build').click();
     await p.locator('.ha-result').nth(1).waitFor({timeout:25000});
@@ -349,6 +431,7 @@ for(const engine of engines){
     assert.equal(await p.locator('.ha-result [download$=".srt"]').count(),2);
     await p.locator('.ha-result').first().evaluate(el=>el.scrollIntoView({block:'start'}));
     await capture('assembly-output');
+    assert.match(await p.locator('.ha-result p').first().innerText(),/Studio style/);
     for(const [selector,pattern] of [['.ha-download',/-pain-1[.](mp4|webm)$/],['.hc-link',/-pain-1[.]srt$/]]){
       const [download]=await Promise.all([p.waitForEvent('download'),p.locator('.ha-result').first().locator(selector).click()]);
       assert.match(download.suggestedFilename(),pattern);
