@@ -466,12 +466,39 @@
       paint();return done;
     }
     commit=saveDay;
-    undoLast=async function(){if(!lastUndo||blocked||busy)return;const undo=lastUndo,current=dayEntryFor(undo.date);if(JSON.stringify(current)!==undo.after){toast('That day has changed. Open it to edit the latest entry.');return;}remember();const next=state.days.filter(d=>d.date!==undo.date);if(undo.before)next.push(undo.before);next.sort((a,b)=>(a.date||'').localeCompare(b.date||''));busy=true;status();const ok=await write(KEY,JSON.stringify(next));busy=false;if(!ok){failed.delete(KEY);status();toast('Undo could not be saved. Try Undo again.');return;}state.days=JSON.parse(written.get(KEY));lastUndo=null;clearCelebrations();saveFeedback=undo.habit===timerOnly?'Screen time edit undone.':undo.habit?label(undo.habit)+' check-in undone.':'Last day save undone.';if(state.logDate===undo.date){
-      if(undo.habit){state.draftMissed=syncHabitDraft(state.draft,state.draftMissed,state.draftLeisure,undo.habit,undo.before);remember();}
-      else loadDraftFor(undo.date);
-    }else if(undo.habit&&drafts.days[undo.date]){
-      const draft=drafts.days[undo.date];draft.missed=syncHabitDraft(draft.units,draft.missed,draft.leisure,undo.habit,undo.before);
-    }write(DRAFTKEY,JSON.stringify(drafts));render();toast(saveFeedback);};
+    // Keep Undo available after the transient receipt; only undo the verified last save.
+    undoLast=async function(){
+      if(!lastUndo||blocked||busy)return false;
+      const undo=lastUndo,current=dayEntryFor(undo.date);
+      if(R.stable(current)!==R.stable(JSON.parse(undo.after))){toast('That day has changed. Open it to edit the latest entry.');return false;}
+      if(!undo.habit&&state.logDate===undo.date&&dirty()){toast('Save or back up the current draft before undoing the day.');return false;}
+      remember();busy=true;status();
+      try{
+        if(pending.has(DRAFTKEY))await pending.get(DRAFTKEY);
+        if(conflicts.size||failed.has(DRAFTKEY)){toast('Review or retry the pending changes before undoing.');return false;}
+        const next=state.days.filter(d=>d.date!==undo.date);if(undo.before)next.push(undo.before);
+        next.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+        if(!await write(KEY,JSON.stringify(next))){failed.delete(KEY);toast('Undo could not be saved. Try Undo again.');return false;}
+        state.days=JSON.parse(written.get(KEY));lastUndo=null;clearCelebrations();
+        saveFeedback=undo.habit===timerOnly?'Screen time edit undone.':undo.habit?label(undo.habit)+' check-in undone.':'Last day save undone.';
+        if(undo.habit&&undo.habit!==timerOnly)quantityModes.delete(undo.date+'|'+undo.habit);
+        if(state.logDate===undo.date){
+          if(undo.habit){
+            state.draftMissed=syncHabitDraft(state.draft,state.draftMissed,state.draftLeisure,undo.habit,undo.before);
+            if(state.logMode==='cards'&&HABITS.includes(undo.habit))state.cardIndex=HABITS.indexOf(undo.habit);
+            if(dirty())drafts.days[undo.date]=currentEntry();else delete drafts.days[undo.date];
+          }else{delete drafts.days[undo.date];loadDraftFor(undo.date);}
+        }else if(undo.habit&&drafts.days[undo.date]){
+          const draft=drafts.days[undo.date];
+          draft.missed=syncHabitDraft(draft.units,draft.missed,draft.leisure,undo.habit,undo.before);
+        }
+        await write(DRAFTKEY,JSON.stringify(drafts));
+        busy=false;render();
+        document.querySelectorAll('.ledger-toast').forEach(n=>n.remove());toast(saveFeedback);
+        if(typeof window.dispatchEvent==='function'&&typeof Event==='function')window.dispatchEvent(new Event('atlas:accountability-record'));
+        return true;
+      }finally{busy=false;status();}
+    };
     // Save the archive and reset intent together before touching the active day key.
     // A reload can finish that intent after an interrupted or failed second write.
     async function finishProgressReset(){
@@ -1349,7 +1376,11 @@
       }
       const dock=make('div',null,'tabbar ledger-dock');dock.id='ledger-dock';
       const saveRow=make('div',null,'ledger-checkin-save');saveRow.id='ledger-checkin-save';
-      const statusLabel=app.querySelector('#ledger-draft-status'),saveButton=log.querySelector('[data-act="commit"]');if(statusLabel)saveRow.append(statusLabel);if(saveButton){saveButton.textContent=state.logDate===todayISO()?'Save day':'Save '+fmtDay(state.logDate);saveButton.classList.add('ledger-primary');saveRow.append(saveButton);}const receipt=log.querySelector('#ledger-save-feedback');if(receipt)saveRow.append(receipt);const viewport=log.querySelector('#deckViewport');
+      const statusLabel=app.querySelector('#ledger-draft-status'),saveButton=log.querySelector('[data-act="commit"]');if(statusLabel)saveRow.append(statusLabel);if(saveButton){saveButton.textContent=state.logDate===todayISO()?'Save day':'Save '+fmtDay(state.logDate);saveButton.classList.add('ledger-primary');saveRow.append(saveButton);}const receipt=log.querySelector('#ledger-save-feedback');if(receipt)saveRow.append(receipt);
+      if(lastUndo&&lastUndo.date===state.logDate){
+        const undoButton=button('Undo last save',()=>undoLast());undoButton.id='ledger-undo-last-save';undoButton.classList.add('ledger-undo-last-save');undoButton.setAttribute('aria-label','Undo '+(lastUndo.habit&&lastUndo.habit!==timerOnly?label(lastUndo.habit)+' check-in':lastUndo.habit===timerOnly?'screen time edit':'last day save'));saveRow.append(undoButton);
+      }
+      const viewport=log.querySelector('#deckViewport');
       if(viewport){
         const frame=make('div',null,'ledger-deck-frame'),rail=make('div',null,'ledger-deck-rail');viewport.before(frame);
         const navigation=log.querySelector('#deckPrev')?.parentNode,picker=log.querySelector('.ledger-card-picker');
@@ -1541,7 +1572,11 @@
       if(log){log.before(rhythmPanel());
         for(const row of log.querySelectorAll('.row,.ledger-habit-card')){const control=row.querySelector('[data-habit]'),h=control?.dataset.habit;if(!h)continue;
           const meta=make('div',null,'ledger-checkin-state'),statusText=make('span',state.draft[h]>0?(dayEntryFor(state.logDate)?.units?.[h]===state.draft[h]?'Saved':'Edited'):state.draftMissed?.includes(h)?'Didn’t do':'Not recorded');statusText.classList.add('ledger-habit-status');meta.append(statusText);
-          const missed=button(state.draftMissed?.includes(h)?'Leave unknown':'Didn’t do',()=>saveHabit(h,0,!state.draftMissed?.includes(h)));missed.classList.add('ledger-missed');missed.setAttribute('aria-label',(state.draftMissed?.includes(h)?'Leave unknown: ':'Did not do: ')+label(h));meta.append(missed);row.append(meta);if(row.classList.contains('row')&&HCFG[h].kind!=='count')amountButton(row,h);
+          const missed=button(state.draftMissed?.includes(h)?'Leave unknown':'Didn’t do',()=>saveHabit(h,0,!state.draftMissed?.includes(h)));missed.classList.add('ledger-missed');missed.setAttribute('aria-label',(state.draftMissed?.includes(h)?'Leave unknown: ':'Did not do: ')+label(h));const corrections=make('div',null,'ledger-habit-corrections');
+          if(dayEntryFor(state.logDate)?.units?.[h]>0){
+            const date=state.logDate,clear=button('Clear entry',()=>saveHabit(h,0,false,false,date));clear.classList.add('ledger-missed','ledger-clear-entry');clear.setAttribute('aria-label','Clear saved '+label(h)+' entry');corrections.append(clear);
+          }
+          corrections.append(missed);meta.append(corrections);row.append(meta);if(row.classList.contains('row')&&HCFG[h].kind!=='count')amountButton(row,h);
         }
       }
     }
