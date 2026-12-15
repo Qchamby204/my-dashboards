@@ -8,7 +8,7 @@
   function trim(start,end,length){
     const parse=x=>/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(clean(x))?Number(clean(x).replace(',','.')):NaN;
     const a=clean(start)?parse(start):0,b=clean(end)?parse(end):length;
-    if(!Number.isFinite(length)||!(a>=0&&b<=length+.001&&b-a>=.1))return null;
+    if(!Number.isFinite(length)||!(a>=0&&b<=length+.001&&Math.min(b,length)-a>=.1-1e-9))return null;
     return {start:a,end:Math.min(b,length)};
   }
   function stem(s){
@@ -17,7 +17,9 @@
   // Estimate timing per take so a change to one hook never alters the pacing of the body.
   function cues(text,length){
     if(!Number.isFinite(length)||length<=0||!clean(text))return [];
-    const words=clean(text).replace(/[<>]/g,'').replace(/-->/g,' ').split(/\s+/).slice(0,5000);
+    const safe=clean(text).replace(/-->/g,' ').replace(/[<>]/g,'').trim();
+    if(!safe)return [];
+    const words=safe.split(/\s+/).slice(0,5000);
     const lines=[];let line='';
     for(const word of words){
       if(line&&(line.length+word.length>=32||line.length>=14&&/[.?!]$/.test(line))){
@@ -66,7 +68,35 @@
       ctx.restore();
     };
   }
-  const api={trim,cues,subtitles,stem,duration};
+  // Find sustained sound near both ends. Leave a cushion before and after it.
+  // We never shorten an internal pause, or guess when the signal is very faint.
+  function quietEdges(samples,rate){
+    if(!samples?.length||!Number.isFinite(rate)||rate<1000)return null;
+    const size=Math.round(.02*rate),windowCount=Math.floor(samples.length/size);
+    if(windowCount<25)return null;
+    let peak=0;
+    const levels=new Float32Array(windowCount);
+    for(let i=0;i<windowCount;i++){
+      let power=0;
+      for(let j=i*size;j<(i+1)*size;j++)power+=samples[j]*samples[j];
+      levels[i]=Math.sqrt(power/size);peak=Math.max(peak,levels[i]);
+    }
+    if(!Number.isFinite(peak)||peak<.01)return null;
+    const floor=Math.min(.007,Math.max(.0015,peak*.03));
+    let first=-1,last=-1;
+    for(let i=0;i<windowCount;i++){
+      if(levels[i]<floor)continue;
+      if(first===-1)first=i;
+      last=i;
+    }
+    if(first===-1||(last-first)*size/rate<.22)return null;
+    const length=samples.length/rate;
+    const start=Math.max(0,first*size/rate-.18);
+    const end=Math.min(length,(last+1)*size/rate+.26);
+    if(start<.25&&length-end<.25)return null;
+    return {start:start<.25?0:+start.toFixed(3),end:length-end<.25?length:+end.toFixed(3)};
+  }
+  const api={trim,cues,subtitles,stem,duration,quietEdges};
   if(typeof document==='undefined'){globalThis.HeraldAssembly=api;return;}
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const button=(id,text,attrs='',primary=false)=>'<button type="button" class="hc-btn'+(primary?' hc-primary':'')+'" data-ha="'+id+'" '+attrs+'>'+esc(text)+'</button>';
@@ -79,7 +109,8 @@
     '<div class="ha-trims"><label class="hc-field">In · seconds<input class="ha-in" inputmode="decimal" placeholder="0"></label>'+
     '<label class="hc-field">Out · seconds<input class="ha-out" inputmode="decimal"></label></div>'+
     '<div class="hc-actions">'+button('in','Set start')+button('out','Set end')+button('reset','Reset')+button('remove','Remove')+'</div>'+
-    '<p class="ha-error" role="status"></p></details></section>';
+    '<p class="ha-error" role="status"></p><div class="hc-actions">'+button('quiet','Find quiet edges')+
+    button('apply','Apply trim','hidden',true)+'</div><p class="ha-sound" role="status"></p></details></section>';
   function template(opts){
     const {hooks,body,cta}=opts;
     if(!hooks.length)return '<div class="hc-box"><h2>Choose an opening first</h2><p>Select up to three spoken openings in Hooks. Come back here to add the footage.</p><div class="hc-actions">'+button('hooks','Choose hooks','',true)+button('back','Back to scripts')+'</div></div>';
@@ -102,7 +133,7 @@
       '<div id="ha-status" role="status" aria-live="polite"></div><div id="ha-results"></div>'+
       '<details class="hc-more"><summary>How export works</summary><p>Matching phone clips can join without re-encoding. Trimming, on-video captions or different formats may require real-time rendering. Keep this tab visible and your screen awake. Your browser determines whether it creates MP4 or WebM.</p>'+
       '<p>Media stays on this device. Save the files before leaving Scripts. Check sound, cuts, captions and any figures before review. Exporting leaves the campaign’s approval and publication records unchanged.</p></details>'+
-      '<div class="hc-actions">'+button('clear','Clear footage')+'</div>'+
+      '<div class="hc-actions">'+button('return','Back to scripts')+button('clear','Clear footage')+'</div>'+
       '<div id="ha-clear-prompt" hidden><p>Remove the selected clips and unsaved videos from this session?</p><div class="hc-actions">'+button('keep','Keep footage')+button('discard','Clear all')+'</div></div></div></div>';
   }
 
@@ -110,7 +141,7 @@
   function create(root,opts){
     const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
     const slots=new Map(),results=new Map();
-    let job=null,gone=false;
+    let job=null,gone=false,retryRender=null,analysing=null;
     const message=text=>{$('#ha-status').textContent=text;};
     const style=()=>$('#ha-captions').value;
     const combined=()=>$('#ha-combined').checked;
@@ -128,6 +159,7 @@
     };
     const requiresRender=parts=>baked()||$('#ha-render').checked||parts.some(p=>p.start!==0||p.end!==p.length);
     const dropOutput=key=>{
+      retryRender=null;
       for(const [k,r] of results)if(!key||key===k){
         for(const u of r.urls)URL.revokeObjectURL(u);
         r.node.querySelector('video')?.pause();
@@ -137,6 +169,7 @@
     function removeSlot(key){
       const slot=slots.get(key);
       if(!slot)return;
+      if(analysing===slot)analysing=null;
       slots.delete(key);clearTimeout(slot.timer);
       slot.video.onloadedmetadata=slot.video.onerror=slot.video.ondurationchange=null;
       slot.video.pause();slot.video.removeAttribute('src');slot.video.load();
@@ -165,14 +198,55 @@
       $('#ha-timing').hidden=style()==='none';
       $('#ha-queue').innerHTML=ready.map(h=>'<div><span>'+esc(h.label)+'</span><span>'+time(duration(partsFor(h)))+(results.has(h.key)?' · Created':'')+'</span></div>').join('');
       const build=$('[data-ha=build]'),pending=ready.filter(h=>!results.has(h.key)).length;
-      build.disabled=busy()||!pending||blocked||missingCaptions;
+      build.disabled=busy()||!!analysing||!pending||blocked||missingCaptions;
       build.textContent=pending?'Make '+pending+' video'+(pending===1?'':'s'):results.size?'Videos created':'Make videos';
       $('#ha-files').disabled=busy();
-      $('#ha-captions').disabled=$('#ha-render').disabled=$('[data-ha=back]').disabled=$('[data-ha=clear]').disabled=busy();
+      $$('[data-ha=quiet]').forEach(b=>b.disabled=!!analysing);
+      $('#ha-captions').disabled=$('#ha-render').disabled=$('[data-ha=back]').disabled=$('[data-ha=return]').disabled=$('[data-ha=clear]').disabled=busy();
       $('[data-ha=cancel]').hidden=$('#ha-progress').hidden=!busy();
       $$('[data-ha=review]').forEach(b=>b.disabled=busy());
     }
+    async function findQuiet(s){
+      if(!s?.length||analysing)return;
+      const note=s.row.querySelector('.ha-sound'),apply=s.row.querySelector('[data-ha=apply]');
+      const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext;
+      const cannot='Use Set start and Set end to trim this clip manually.';
+      if(!Offline||s.file.size>80*1024*1024||s.length>180){
+        note.textContent=(Offline?'Audio checks support clips up to 80 MB and 3 minutes. ':'')+cannot;
+        return;
+      }
+      const active=()=>!gone&&slots.get(s.key)===s&&analysing===s;
+      analysing=s;sync();
+      note.textContent='Checking the start and end on this device…';
+      s.video.pause();apply.hidden=true;
+      try{
+        const offline=new Offline(1,1,16000);
+        const raw=await s.file.arrayBuffer();
+        if(!active())return;
+        const audio=await offline.decodeAudioData(raw);
+        if(!active())return;
+        if(Math.abs(audio.duration-s.length)>.12)throw Error();
+        const edges=Array.from({length:audio.numberOfChannels},(_,i)=>quietEdges(audio.getChannelData(i),audio.sampleRate));
+        if(!edges.length||edges.some(e=>!e)){
+          note.textContent='No clear quiet edges found. Your trim is unchanged.';return;
+        }
+        const start=Math.min(...edges.map(e=>e.start));
+        const end=Math.max(...edges.map(e=>e.end));
+        const out=audio.duration-end>.2?Math.min(s.length,end):s.length;
+        if(start<.2&&s.length-out<.2){note.textContent='No clear quiet edges found. Your trim is unchanged.';return;}
+        s.suggestion={start,end:out};
+        note.textContent='Suggested range from '+time(start)+' to '+time(out)+'. Listen to both cuts after applying.';
+        apply.hidden=false;
+      }catch{
+        if(active())note.textContent='Audio could not be checked here. '+cannot;
+      }finally{
+        if(active()){analysing=null;sync();}
+      }
+    }
     function checkSlot(s){
+      s.suggestion=null;
+      s.row.querySelector('[data-ha=apply]').hidden=true;
+      s.row.querySelector('.ha-sound').textContent='';
       const row=s.row,range=trim(row.querySelector('.ha-in').value,row.querySelector('.ha-out').value,s.length);
       row.querySelector('.ha-error').textContent=range?'':'Use times from 0 to '+s.length.toFixed(3)+' seconds. Leave at least 0.1 seconds.';
       s.valid=!!range;if(range)Object.assign(s,range);
@@ -187,7 +261,7 @@
       const s={row,key,file,video,url:URL.createObjectURL(file),valid:false};
       slots.set(key,s);message('');sync();
       const error=()=>{
-        if(slots.get(key)!==s)return;
+        if(slots.get(key)!==s||gone)return;
         removeSlot(key);meta.textContent='This video could not be read. Choose a playable clip with a duration.';sync();
       };
       meta.textContent='Reading video…';
@@ -247,7 +321,7 @@
           const label=h.label+' · '+(index+1)+' of '+queue.length;
           let blob,fast=false;
           message('Joining '+label);
-          if(!requiresRender(parts)&&globalThis.HeraldJoin){
+          if(retryRender!==h.key&&!requiresRender(parts)&&globalThis.HeraldJoin){
             try{blob=await HeraldJoin.join(parts.map(p=>p.file));fast=!!blob?.size;}
             catch{/* A codec, trim or container mismatch needs rendering. */}
           }
@@ -255,9 +329,12 @@
           if(!fast){
             if(!supported())throw Error('These clips need re-encoding. Use matching MP4 clips or a browser that supports video recording.');
             message('Rendering '+label+'. Keep this tab visible.');
+            // If a browser demands a fresh tap, the next click goes straight into audio.resume().
+            retryRender=h.key;
             canvas.hidden=false;
             blob=await HeraldRender.render(parts,{signal,canvas,onProgress:f=>{progress.value=(index+f)/queue.length;},
               onFrame:baked()?captionPainter(parts,style()):null});
+            retryRender=null;
             canvas.hidden=true;
           }
           if(signal.aborted||gone)throw signal.reason;
@@ -285,7 +362,7 @@
       const btn=e.target.closest('[data-ha]');
       if(!btn||btn.disabled)return;
       const key=btn.dataset.ha,row=btn.closest('[data-slot]'),s=slots.get(row?.dataset.slot);
-      if(key==='back')return back();
+      if(key==='back'||key==='return')return back();
       if(key==='hooks')return opts.hooksPage();
       if(key==='cancel')return job?.abort();
       if(busy())return;
@@ -304,9 +381,15 @@
         reset();message('Footage cleared.');sync();return;
       }
       if(!s)return;
-      if(key==='remove'){removeSlot(s.key);sync();return;}
+      if(key==='remove'){removeSlot(s.key);message('');sync();return;}
       const start=row.querySelector('.ha-in'),end=row.querySelector('.ha-out');
-      if(key==='in'||key==='out'){
+      if(key==='quiet')return findQuiet(s);
+      if(key==='apply'&&s.suggestion){
+        const range=s.suggestion;
+        start.value=range.start?String(range.start):'';
+        end.value=range.end<s.length?String(range.end):'';
+        s.video.pause();s.video.currentTime=range.start;
+      }else if(key==='in'||key==='out'){
         s.video.pause();
         (key==='in'?start:end).value=String(+s.video.currentTime.toFixed(3));
       }else if(key==='reset'){start.value=end.value='';}
@@ -338,12 +421,26 @@
     }
     watcher.observe(document.getElementById('view'),{subtree:true,childList:true});
     window.addEventListener('pagehide',exiting);
-    root.ha={dispose,signature:JSON.stringify(opts),refresh:()=>{if(opts.hooks.length)sync();}};
+    root.ha={
+      dispose,
+      hooks:JSON.stringify(opts.hooks),
+      update(next){
+        const changed=opts.body!==next.body||opts.cta!==next.cta;
+        opts=next;
+        if(!changed||!opts.hooks.length)return;
+        if(results.size&&style()!=='none'){
+          dropOutput();
+          message('The script changed. Your source clips are here. Make the videos again to update the captions.');
+        }
+        sync();
+      }
+    };
   }
   function open(root,opts){
     if(!root)return;
-    if(root.ha&&root.ha.signature!==JSON.stringify(opts))root.ha.dispose();
+    if(root.ha&&root.ha.hooks!==JSON.stringify(opts.hooks))root.ha.dispose();
     if(!root.ha)create(root,opts);
+    else root.ha.update(opts);
     root.hidden=false;
     root.scrollIntoView({block:'start',behavior:'instant'});
     root.querySelector('h2')?.focus({preventScroll:true});

@@ -242,3 +242,16 @@ test('assembly trims, file names, and estimated caption times stay within takes'
   assert.ok(split.length>1);assert.equal(split[0].start,0);assert.equal(split.at(-1).end,4);
   split.slice(1).forEach((cue,i)=>assert.equal(split[i].end,cue.start));
 });
+test('quiet edge suggestions preserve internal pauses, short margins and uncertain audio',()=>{
+  const {quietEdges}=globalThis.HeraldAssembly;
+  const wave=new Float32Array(48000);
+  assert.equal(quietEdges(wave,16000),null);
+  wave.fill(.001,16000,32000);
+  assert.equal(quietEdges(wave,16000),null);
+  wave.fill(.15,16000,20000);wave.fill(.1,28000,32000);
+  assert.deepEqual(quietEdges(wave,16000),{start:.82,end:2.26});
+  wave.fill(.15,0,16000);
+  assert.deepEqual(quietEdges(wave,16000),{start:0,end:2.26});
+  wave.fill(.1,32000,48000);
+  assert.equal(quietEdges(wave,16000),null);
+});
