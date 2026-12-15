@@ -1705,8 +1705,9 @@ function pageProgress(){
   ${recent.length? `<div class="card"><h2>Recent reps</h2>${recent.map(r=>`<div class="topicitem"><span><b>${r.drill}</b> <span class="muted">· ${esc(r.topic.slice(0,60))}${r.topic.length>60?'…':''}</span></span><span class="muted">${r.score}/100 · ${r.date.slice(0,10)}</span></div>`).join('')}</div>`:''}
   <div class="card">
     <h2>Backup & restore</h2>
-    <p class="muted">${Store.usable()? 'Progress saves automatically in this browser.' : '⚠ This environment can’t persist data between sessions, export your progress below and import it next time.'} Export periodically to be safe, or to move between devices.</p>
+    <p class="muted">${Store.usable()? 'Progress saves automatically in this browser.' : '⚠ This environment can’t persist data between sessions, export your progress below and import it next time.'} Connect Atlas Cloud sync to share saved progress and Crucible records. Export periodically to keep a separate backup.</p>
     <div class="flex" style="margin-top:10px">
+      <button class="btn ghost" type="button" data-atlas-cloud-open>Cloud sync</button>
       <button class="btn ghost" onclick="exportData()">Export progress</button>
       <button class="btn ghost" onclick="$('importFile').click()">Import progress</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
@@ -1870,6 +1871,7 @@ function uiErr(msg){ var e=document.getElementById("uiErr"); if(e) e.textContent
 
 </script>
 <script src="shared/atlas-refinements.js?v=810719e1cc3f" defer></script>
+<script src="shared/atlas-cloud-learning.js?v=4ff8cf7c26c1" defer></script>
 </body>
 </html>
 
