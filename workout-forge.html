@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html class="atlas-neumo" data-atlas-app="workout-forge" lang="en">
 <head>
+<script src="shared/atlas-cloud-v2.js?v=4a9cfaf616d6"></script>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"6820ee8f8644"}</script>
@@ -1361,6 +1362,7 @@ function forgeOverview(st){
   h+='<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px">'
     +'<button class="btn" data-act="plates" style="'+bs+';color:#f0b73e;border-color:rgba(240,183,62,.4)">\u2696 Gym plate calculator</button>'
     +'<button class="btn" type="button" data-glance-connect style="'+bs+';min-height:44px">Glance widget</button>'
+    +'<button class="btn" type="button" data-atlas-cloud-open style="'+bs+';min-height:44px">Cloud sync</button>'
     +'<button class="btn" data-act="export" style="'+bs+'">\u2913 Export backup</button>'
     +'<button class="btn" data-act="import" style="'+bs+'">\u2911 Import backup</button>'
     +'<button class="btn" data-act="reset" style="'+bs+'">\u21ba Reset log</button>'
@@ -1663,7 +1665,7 @@ render();
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
 <script src="shared/forge-goals.js?v=43feca2359f9"></script>
 <script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
-<script src="shared/glance-sync.js?v=b9a063958ed9" defer></script>
+<script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>
 </html>
 
