@@ -5,6 +5,8 @@ on:
       - 'the-herald.html'
       - 'shared/herald-*'
       - 'atlas/tests/herald-campaigns*'
+      - 'atlas/tests/herald-edits.test.mjs'
+      - 'atlas/tests/herald-take.test.mjs'
       - '.github/workflows/herald-campaigns.yml'
 permissions:
   contents: read
@@ -23,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test atlas/tests/herald-campaigns.test.mjs
+      - run: node --test atlas/tests/herald-campaigns.test.mjs atlas/tests/herald-edits.test.mjs atlas/tests/herald-take.test.mjs
       - uses: ./.github/actions/setup-test-browsers
         id: browsers
         with:

@@ -5,6 +5,7 @@ on:
       - 'shared/herald-join.js'
       - 'shared/herald-render.js'
       - 'atlas/tests/herald-assembly.browser.mjs'
+      - 'atlas/tests/herald-audio.test.mjs'
       - '.github/workflows/herald-media.yml'
 permissions:
   contents: read
@@ -24,6 +25,7 @@ jobs:
         with:
           browsers: chromium
       - run: command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: node --test atlas/tests/herald-audio.test.mjs
       - run: node atlas/tests/herald-assembly.browser.mjs
         env:
           NODE_PATH: ${{ steps.browsers.outputs.node-path }}
