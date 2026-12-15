@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html class="atlas-neumo" data-atlas-app="life-ledger" lang="en">
 <head>
+<script src="shared/atlas-cloud-v2.js?v=4a9cfaf616d6"></script>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b0d4c48fc0ca","ledger-enhancements.js":"8359880fb1e9"}</script>
@@ -1264,6 +1265,7 @@ function render(currentInterface){
     +'<button class="btn" data-act="habits" style="'+bs+';color:#c2a3ff;border-color:rgba(157,123,255,.4)">\u270e Edit habits</button>'
     +'<button class="btn" data-act="card" style="'+bs+';color:#f6e2ad;border-color:rgba(240,183,62,.45)">\ud83c\udccf Season Card</button>'
     +'<button class="btn" type="button" data-glance-connect style="'+bs+';min-height:44px">Glance widget</button>'
+    +'<button class="btn" type="button" data-atlas-cloud-open style="'+bs+';min-height:44px">Cloud sync</button>'
     +'<button class="btn" data-act="export" style="'+bs+'">\u2913 Export backup</button>'
     +'<button class="btn" data-act="import" style="'+bs+'">\u2911 Import backup</button>'
     +'<button class="btn" data-act="reset" style="'+bs+'">\u21ba Reset season</button>'
@@ -1686,7 +1688,7 @@ function uiErr(msg){ var e=document.getElementById("uiErr"); if(e) e.textContent
 </script>
 <script src="shared/atlas-refinements.js?v=810719e1cc3f" defer></script>
 <script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
-<script src="shared/glance-sync.js?v=b9a063958ed9" defer></script>
+<script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>
 </html>
 
