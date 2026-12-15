@@ -50,6 +50,9 @@
     function stageChange(control){
       const story=vById(control.dataset.heraldStage),next=control.value;
       if(!story||!STAGES.includes(next)||story.status===next)return;
+      if(story.campaign&&!window.HeraldCampaigns){
+        control.value=story.status;toast('Reload Herald before changing this campaign.');return;
+      }
       if(window.HeraldCampaigns?.gate(story,next)===false)return;
       const from=STAGES.indexOf(story.status),to=STAGES.indexOf(next),inOpening=!!control.closest('.herald-opening');
       story.status=next;openVid=story.id;
@@ -67,8 +70,8 @@
     function routeReading(kind){
       if(kind==='calendar'){
         const prefix=calYM.y+'-'+String(calYM.m+1).padStart(2,'0')+'-';
-        const n=S.videos.filter(v=>v.sched?.startsWith(prefix)).length;
-        return n+' '+(n===1?'script':'scripts')+' on the calendar for '+new Date(calYM.y,calYM.m,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+        const n=scheduledRecords().filter(v=>v.sched?.startsWith(prefix)).length;
+        return n+' '+(n===1?'piece':'pieces')+' on the calendar for '+new Date(calYM.y,calYM.m,1).toLocaleDateString('en-CA',{month:'long',year:'numeric'});
       }
       if(kind==='cadence'){
         const days=cadenceDays(weekKey(new Date()));

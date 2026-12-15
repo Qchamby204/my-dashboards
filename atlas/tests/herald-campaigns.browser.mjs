@@ -43,6 +43,9 @@ for(const engine of [chromium,webkit]){
    await p.getByRole('button',{name:'Add to vault',exact:true}).click();
    const before=await state();
    await click('all');await capture('home');
+   await p.reload();await p.waitForSelector('[data-hc="pilot"]');
+   assert.equal(await p.locator('.hc-head').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 36, 42)');
+   assert.ok(await p.locator('.hc-eyebrow').evaluate(el=>el.offsetHeight<=52),'wrapped campaign label');
    assert.deepEqual(await state(),before);
    await click('pilot');await capture('brief');
    assert.equal((await state()).videos.length,2);
@@ -54,7 +57,7 @@ for(const engine of [chromium,webkit]){
    await p.locator('[data-hc-check="pick0"]').uncheck();
    await p.locator('[data-hc-check="pick1"]').check();
    await page(2);await capture('scripts');
-   await click('read');await click('nextTake');
+   await click('read');await capture('reader');await click('nextTake');
    assert.match(await p.locator('.hc-reading').innerText(),/break-even/);
    await click('exitRead');await page(3);await capture('review');
    await p.selectOption('[data-hc-stage]','published');
@@ -75,10 +78,19 @@ for(const engine of [chromium,webkit]){
    assert.deepEqual(await p.locator('.hc-stats strong').allTextContents(),['1 / 1','2 / 2','1 / 1']);
    await p.evaluate(()=>go('calendar'));
    assert.equal(await p.evaluate(day=>schedOn(day).length,today),4);
-   await p.evaluate(()=>go('vault'));await click('all');await click('resume');
+   await p.evaluate(()=>go('vault'));await capture('vault');await click('all');await click('resume');
    await page(2);await input('intro').fill('Revised wording');
    assert.equal((await state()).videos[1].campaign.review.outdated,true);
    assert.equal((await state()).videos[1].publishedDay,today);
+   await p.evaluate(()=>go('vault'));
+   await p.locator("select[data-herald-switch]").selectOption(saved.videos[1].id);
+   await p.locator('select[data-herald-stage="'+saved.videos[1].id+'"]').first().selectOption('scheduled');
+   assert.equal((await state()).videos[1].status,'published');
+   await p.waitForSelector('[data-hc-stage]');
+   await click('all');await p.locator('#hc-source').evaluate(el=>el.closest('details').open=true);
+   await click('from');
+   assert.equal((await state()).videos[2].script,'Original content');
+   assert.deepEqual((await state()).videos[0],before.videos[0]);
    assert.deepEqual(errors,[]);
    console.log('Passed',engine.name(),width);
   }catch(e){await capture('failed').catch(()=>{});console.error((await p.locator('body').innerText()).slice(0,600));throw e;}

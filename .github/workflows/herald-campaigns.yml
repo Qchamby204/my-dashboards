@@ -1,7 +1,6 @@
 name: Herald campaign checks
 on:
   push:
-    branches: ['herald/campaign-studio']
     paths:
       - 'the-herald.html'
       - 'shared/herald-*'

@@ -135,7 +135,7 @@
       '<input '+attrs+' value="'+html(val)+'">')+'</label>';
   }
   const note=t=>'<p class="hc-note">'+html(t)+'</p>';
-  const head=(label,title,sub,control='')=>'<header class="hc-head"><div class="hc-headline"><div class="hc-eyebrow">'+html(label)+'</div>'+control+'</div><h1 tabindex="-1" id="hc-title">'+html(title)+'</h1>'+(sub?'<p>'+html(sub)+'</p>':'')+'</header>';
+  const head=(label,title,sub,control='')=>'<div class="hc-head"><div class="hc-headline"><div class="hc-eyebrow">'+html(label)+'</div>'+control+'</div><h1 tabindex="-1" id="hc-title">'+html(title)+'</h1>'+(sub?'<p>'+html(sub)+'</p>':'')+'</div>';
   const link=(url,label)=>safeURL(url)?'<a class="hc-link" href="'+html(safeURL(url))+'" target="_blank" rel="noopener noreferrer">'+html(label)+' ↗</a>':'';
   const result=(id,content)=>'<div id="hc-'+id+'" class="hc-result" role="status">'+content+'</div>';
   const update=(id,value)=>{const el=document.getElementById('hc-'+id);if(el)el.innerHTML=value;};
@@ -162,8 +162,8 @@
   function make(data={},source){
     const existing=data===pilot&&campaigns().find(v=>v.campaign.pilot);
     if(existing)return visit(existing);
-    const {title,episode,description,...rest}=data;
-    const c={schema:1,pilot:data===pilot,hooks:Array(9).fill(''),picks:data===pilot?[0,3,6]:[],creator:data===pilot?'Parallel Wealth':'',
+    const {title,episode,description,hooks,...rest}=data;
+    const c={schema:1,pilot:data===pilot,hooks:hooks?.slice()||Array(9).fill(''),picks:data===pilot?[0,3,6]:[],creator:data===pilot?'Parallel Wealth':'',
       plans:['','',''],live:['','',''],review:{},trials:{},...rest};
     const v={id:uid(),title,fmt:'long',kw:data===pilot?'When to take CPP':source?.kw||'',vert:source?.vert||(data===pilot?'Life Transitions':'General'),script:episode||'',status:'draft',opt:blankOpt(),pub:{},metrics:blankMetrics(),flow:false,campaign:c};
     v.opt.desc.t=description||'';
@@ -376,7 +376,7 @@
       case 'pilot':return make(pilot);
       case 'from':{
         const source=vById(document.getElementById('hc-source')?.value);
-        if(source)return make({title:source.title+' · Campaign',episode:source.script,description:source.opt?.desc?.t,creator:'Script Vault'},source);
+        if(source)return make({title:(source.title+' · Campaign').slice(0,500),episode:source.script,description:source.opt?.desc?.t,creator:'Script Vault'},source);
         return;
       }
       case 'creators':{
@@ -509,7 +509,7 @@
     if(!list.length)return '';
     return '<div class="card hc-extra"><h2>Campaign results</h2>'+list.map(v=>{
       const c=v.campaign;
-      return '<button class="hc-record" data-hc="report" type="button" data-vid="'+html(v.id)+'"><strong>'+html(v.title)+'</strong><small>'+html(c.total1||'0')+' qualified conversations · '+html(c.total2||'0')+' meetings</small></button>';
+      return '<button class="hc-record" data-hc="report" type="button" data-vid="'+html(v.id)+'"><strong>'+html(v.title)+'</strong><small>'+html(c.total1||'–')+' qualified conversations · '+html(c.total2||'–')+' meetings</small></button>';
     }).join('')+'</div>';
   }
   function calendar(){
@@ -524,7 +524,19 @@
   window.HeraldCampaigns=Object.freeze({
     ...logic,workspace,leave,entry,dayField,gate,cal:calendar,cadence,metrics,
     get active(){return open&&cur==='vault';},
-    invalidateAll(){for(const v of S.videos)invalidate(v);},
+    invalidateAll(){
+      for(const v of S.videos){
+        if(!invalidate(v)||open)continue;
+        for(const select of document.querySelectorAll('select[data-herald-stage]')){
+          if(select.dataset.heraldStage!==v.id)continue;
+          select.value=v.status;
+          select.closest('.herald-production')?.querySelectorAll('li').forEach((item,i)=>{
+            if(STAGES[i]===v.status)item.setAttribute('aria-current','step');
+            else item.removeAttribute('aria-current');
+          });
+        }
+      }
+    },
     launch:()=>button('all','Campaigns'),
     reviewLink:v=>button('openReview','Review campaign','','data-vid="'+html(v.id)+'"'),
     needsReview:v=>hasCampaign(v)&&!approved(v)
