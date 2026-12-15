@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Glance</title>
+<style>
+:root{color-scheme:dark;--bg:#050913;--surface:#0a1220;--ink:#f2f7ff;--mut:#a5b5c9;--line:#26384a;--gold:#ffc77e;--cyan:#6ce9ff;--green:#80ffc3;--violet:#c6adff}
+*{box-sizing:border-box}
+html{min-height:100%;font-size:100%}
+body{margin:0;color:var(--ink);font:1rem/1.4 Figtree,system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 22px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 55% 0,#18354b 0,transparent 45%),linear-gradient(90deg,#ffffff07 1px,transparent 1px),linear-gradient(#ffffff07 1px,transparent 1px),#050913;background-size:auto,32px 32px,32px 32px,auto;min-height:100vh}
+header,main,.status{max-width:560px;margin-left:auto;margin-right:auto}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;margin-bottom:17px;border-bottom:1px solid #355165}
+header:after{content:"";position:absolute;left:0;bottom:-1px;width:70px;height:2px;background:var(--cyan);box-shadow:0 0 12px #6ce9ff80}
+h1{font-size:2.65rem;font-weight:660;letter-spacing:-.075em;line-height:1;margin:4px 0 0}
+.date{display:block;color:var(--cyan);font-size:.775rem;font-weight:550;letter-spacing:.065em}
+.home{display:flex;align-items:center;gap:7px;min-height:44px;min-width:44px;color:var(--ink);text-decoration:none;font-size:.82rem;letter-spacing:.04em}
+.horizon-mark{width:33px;height:33px;display:inline-block;border:1px solid var(--cyan);border-radius:50%;position:relative;overflow:hidden;flex:none;box-shadow:inset 0 0 10px #6ce9ff25,0 0 15px #6ce9ff20}
+.horizon-mark:before{content:"";position:absolute;width:44px;height:21px;border:1px solid var(--cyan);border-radius:50%;top:17px;left:-6px;transform:rotate(-14deg)}
+.horizon-mark:after{content:"";position:absolute;width:6px;height:6px;background:var(--cyan);border-radius:50%;left:18px;top:8px;box-shadow:0 0 7px var(--cyan)}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{--accent:var(--gold);--line-accent:#795e3c;position:relative;display:flex;flex-direction:column;color:inherit;text-decoration:none;min-width:0;padding:15px;border:1px solid var(--line-accent);border-radius:16px 3px 16px 3px;overflow:hidden;background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 8%,#111c2c),#09111e 60%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 14%,transparent);touch-action:manipulation;overflow-wrap:anywhere}
+.card:before,.card:after{content:"";pointer-events:none;position:absolute;width:23px;height:14px;border-color:var(--accent);border-style:solid;z-index:1;opacity:.85}
+.card:before{border-width:2px 0 0 2px;top:0;left:0;border-top-left-radius:15px}
+.card:after{border-width:0 2px 2px 0;bottom:0;right:0;border-bottom-right-radius:15px}
+.card:active{filter:brightness(1.2)}
+a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wide{grid-column:1/-1}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:14px}
+.cardhead h2{font-size:.85rem;font-weight:620;margin:0;line-height:1.2;letter-spacing:.005em;color:var(--accent)}
+.open{width:8px;height:8px;border-top:1px solid var(--accent);border-right:1px solid var(--accent);transform:rotate(45deg);flex:none;margin-right:3px}
+.mark{width:25px;height:25px;flex:none;border:1px solid var(--line-accent);border-radius:5px 1px 5px 1px;display:grid;place-items:center;color:var(--accent);position:relative;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.mark:before,.mark:after{content:"";position:absolute}
+.hour-mark:before,.hour-mark:after{width:12px;height:8px;background:currentColor}
+.hour-mark:before{top:4px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.hour-mark:after{bottom:4px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ledger-mark:before{width:13px;height:13px;border:1px solid currentColor;border-radius:3px}
+.ledger-mark:after{width:7px;height:4px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1px) rotate(-45deg)}
+.forge-mark:before{width:18px;height:2px;background:currentColor}
+.forge-mark:after{width:9px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor;border-radius:2px}
+.meridian-mark:before{width:15px;height:15px;border:1px solid currentColor;border-radius:50%}
+.meridian-mark:after{width:5px;height:13px;background:currentColor;clip-path:polygon(50% 0,100% 55%,50% 100%,0 45%);transform:rotate(34deg)}
+.cardhead .name{display:flex;gap:6px;align-items:center;min-width:0}
+.metric{font-size:2.6rem;font-weight:660;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;display:block;color:var(--ink)}
+small{display:block;color:var(--mut);font-size:.79rem;line-height:1.4;margin-top:5px}
+.hourglass{padding:18px;--accent:var(--gold);--line-accent:#886d4a;min-height:210px}
+.hourglass .cardhead{margin-bottom:17px}
+#hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,31%);align-items:start;gap:0 9px}
+.hourglass .metric{font-size:clamp(2.45rem,11vw,4.1rem);color:var(--gold);grid-column:1;grid-row:1;letter-spacing:-.075em;text-shadow:0 0 24px #ffc77e30;padding-top:4px}
+#hg>small{grid-column:1;grid-row:2;max-width:200px}
+.horizon-dial{position:relative;grid-column:2;grid-row:1/3;aspect-ratio:1;align-self:center;max-width:138px;width:100%;justify-self:end;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(from -90deg,var(--line-accent) 0 1.5deg,transparent 1.5deg 10deg)}
+.horizon-dial:before{content:"";position:absolute;inset:5px;border:1px solid #a98758;border-radius:50%;background:#0d1623}
+.dial-ring{position:absolute;inset:11px;border-radius:50%;background:conic-gradient(var(--gold) var(--fill,0%),#29313c 0);box-shadow:0 0 12px #ffc77e22}
+.dial-ring:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#0d1623;border:1px solid #716045}
+.dial-content{position:relative;z-index:1;display:grid;text-align:center;place-items:center;padding:14px 8px;line-height:1.15}
+.dial-content strong{font-size:1.25rem;letter-spacing:-.055em;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:650}
+.dial-content span{font-size:.62rem;color:var(--mut);margin-top:2px}
+.hourglass .dots{grid-column:1/-1;display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:4px;margin-top:18px;border-top:1px solid #6d5d454e;padding-top:13px}
+.dots i{height:6px;border-radius:1px;background:#34404f}
+.dots i.on{background:var(--gold);box-shadow:0 0 5px #ffc77e50}
+.week-label{grid-column:1/-1;font-size:.75rem;color:var(--mut);display:block;letter-spacing:.025em;margin-top:6px}
+.ledger{--accent:var(--green);--line-accent:#35694f}
+.forge{--accent:var(--cyan);--line-accent:#366476}
+.ledger,.forge{min-height:205px}
+.ledger .metric,.forge .metric{color:var(--accent);text-shadow:0 0 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+#ll,#wf{display:flex;flex-direction:column;flex:1}
+.ledger-meter{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:54px}
+.mini-track{position:relative;width:54px;height:54px;flex:none;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--accent) 0 1deg,transparent 1deg 12deg);display:grid;place-items:center}
+.mini-track i{position:absolute;inset:5px;border-radius:50%;background:conic-gradient(var(--accent) var(--fill,0%),#273d3a 0)}
+.mini-track i:before{content:"";position:absolute;inset:5px;background:#0d1b22;border-radius:50%}
+.mini-track strong{position:relative;z-index:1;font-size:.7rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.ledger-meter small{font-size:.73rem;line-height:1.3;margin:0}
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;min-height:46px;align-items:end}
+.day{text-align:center;color:var(--mut);font-size:.66rem;min-width:0}
+.day i{display:block;height:26px;border:1px solid #365466;border-radius:2px;background:repeating-linear-gradient(0deg,#1e3140 0 2px,#102130 2px 5px);margin-bottom:5px}
+.day.on i{border-color:var(--accent);background:repeating-linear-gradient(0deg,var(--accent) 0 3px,#245466 3px 5px);box-shadow:0 0 7px #6ce9ff40}
+.day.today{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.forge #wf>small:last-child{font-size:.74rem;margin-top:9px}
+.meridian{--accent:var(--violet);--line-accent:#705e9e;padding:17px;min-height:135px}
+.meridian .cardhead{margin-bottom:6px}
+.meridian-body{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.meridian-body strong{font-size:1.3rem;font-weight:650;letter-spacing:-.04em;line-height:1.2;display:block}
+.meridian-body small{max-width:200px}
+.compass-art{position:relative;width:77px;height:77px;flex:none;border:1px solid #aa92e9;border-radius:50%;background:repeating-conic-gradient(#735d9d 0 1deg,transparent 1deg 22.5deg);box-shadow:0 0 18px #c6adff20}
+.compass-art:before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed #a58ce0;background:#101627}
+.compass-art:after{content:"";position:absolute;width:29px;height:54px;top:10px;left:23px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(90deg,#6d5b94 50%,var(--violet) 50%);transform:rotate(37deg)}
+.compass-art i{position:absolute;inset:22px;border:1px solid #a58ce0;border-radius:50%;z-index:1}
+.status{font-size:.74rem;color:var(--mut);text-align:center;margin-top:16px;display:flex;justify-content:center;align-items:center;gap:7px}
+.status:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+@media(max-width:355px){body{padding-left:12px;padding-right:12px}.card{padding:13px}.mark{width:22px;height:22px}.cardhead .name{gap:4px}.cardhead h2{font-size:.78rem}.metric{font-size:2.2rem}.hourglass .dots{grid-template-columns:repeat(13,minmax(0,1fr))}.day{font-size:.625rem}.ledger-meter{gap:6px}.mini-track{width:46px;height:46px}.meridian-body{gap:8px}.compass-art{width:70px;height:70px}.compass-art:after{left:19px;top:7px}}
+@media(prefers-contrast:more){:root{--mut:#e3e8f3}.card{border-color:var(--accent)}}
+@media(forced-colors:active){.dots i,.day i,.mini-track{border:1px solid CanvasText}.dots i.on,.day.on i,.mini-track i{background:Highlight;forced-color-adjust:none}}
+@media(prefers-reduced-transparency:reduce){body{background:#050913}.card{background:#0a1220;box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><time class="date" id="date"></time><h1>Glance</h1></div>
+  <a class="home" href="index.html"><span class="horizon-mark" aria-hidden="true"></span>Atlas</a>
+</header>
+<main>
+  <a class="card hourglass wide" href="the-hourglass.html">
+    <div class="cardhead"><div class="name"><span class="mark hour-mark" aria-hidden="true"></span><h2>The Hourglass</h2></div><span class="open" aria-hidden="true"></span></div>
+    <div id="hg"><small>Loading…</small></div>
+  </a>
+  <a class="card ledger" href="life-ledger.html">
+    <div class="cardhead"><div class="name"><span class="mark ledger-mark" aria-hidden="true"></span><h2>Life Ledger</h2></div><span class="open" aria-hidden="true"></span></div>
+    <div id="ll"><small>Loading…</small></div>
+  </a>
+  <a class="card forge" href="workout-forge.html">
+    <div class="cardhead"><div class="name"><span class="mark forge-mark" aria-hidden="true"></span><h2>Workout Forge</h2></div><span class="open" aria-hidden="true"></span></div>
+    <div id="wf"><small>Loading…</small></div>
+  </a>
+  <a class="card meridian wide" href="https://life-map-yearbook-studio.qchambers123018.chatgpt.site">
+    <div class="cardhead"><div class="name"><span class="mark meridian-mark" aria-hidden="true"></span><h2>Meridian</h2></div><span class="open" aria-hidden="true"></span></div>
+    <div class="meridian-body"><div><strong>Today &amp; timeline</strong><small>Open Meridian to view your tasks and planning.</small></div><div class="compass-art" aria-hidden="true"><i></i></div></div>
+  </a>
+</main>
+<p class="status">Read-only · Local records on this device</p>
+<script>
+"use strict";
+// Read-only. Never load dashboard scripts, initialize records, or write storage.
+const BASE_HABITS=["Run / Work Out","Supplements","Meditation","Read","YouTube Strategy","Communication Drill","Chambers Wealth","Prep For Next Day","Household Chore","Money Check-In","No Social Media","Walk Hud","August’s Development"];
+const RETIRED=new Set(["LinkedIn Strategy","Board Work","Screen Discipline","Sleep"]);
+const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+function read(key){
+  try{const raw=localStorage.getItem(key);return raw===null?undefined:JSON.parse(raw)}
+  catch{return null}
+}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseDate(s){
+  if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;
+  const d=new Date(s+"T00:00:00");
+  return Number.isFinite(d.getTime())&&iso(d)===s?d:null;
+}
+function display(id,value,detail){
+  const el=document.getElementById(id);
+  el.replaceChildren();
+  if(value!==null){const b=document.createElement("b");b.className="metric";b.textContent=value;el.append(b)}
+  const small=document.createElement("small");small.textContent=detail;el.append(small);
+  return el;
+}
+function absent(id,data){display(id,null,data===undefined?"No data on this device":"Saved data unavailable")}
+function hourglass(now){
+  const s=read("hourglass:v1");
+  if(!object(s))return absent("hg",s);
+  const birth=parseDate(s.birth);
+  if(!birth||birth>now)return display("hg",null,"Birth date unavailable");
+  // Match Hourglass: rounded horizon years, rounded remaining weeks, 52-cell life year.
+  const horizon=Math.max(1,Number(s.healthyAge)||90);
+  const end=new Date(birth);end.setFullYear(end.getFullYear()+Math.round(horizon));
+  if(!Number.isFinite(end.getTime()))return display("hg",null,"Planning horizon unavailable");
+  const age=(now-birth)/(365.2425*86400000)+0.002;
+  const week=Math.max(1,Math.min(52,Math.floor((age-Math.floor(age))*52)+1));
+  const left=Math.round(Math.max(0,(end-now)/604800000));
+  const el=display("hg",left.toLocaleString("en-CA"),"weeks to your planning horizon");
+  const dots=document.createElement("div");dots.className="dots";dots.setAttribute("aria-hidden","true");
+  for(let i=1;i<=52;i++){const dot=document.createElement("i");if(i<=week)dot.className="on";dots.append(dot)}
+  el.append(dots);
+  const label=document.createElement("span");label.className="week-label";label.textContent="Week "+week+" of this year of life";el.append(label);
+  const rawElapsed=(now-birth)/(end-birth);
+  const elapsed=Number.isFinite(rawElapsed)?Math.max(0,Math.min(100,Math.round(rawElapsed*100))):0;
+  const dial=document.createElement("div");dial.className="horizon-dial";
+  const ring=document.createElement("i");ring.className="dial-ring";ring.style.setProperty("--fill",elapsed+"%");ring.setAttribute("aria-hidden","true");dial.append(ring);
+  const center=document.createElement("div");center.className="dial-content";
+  const value=document.createElement("strong");value.textContent=elapsed+"%";center.append(value);
+  const detail=document.createElement("span");detail.textContent="of horizon elapsed";center.append(detail);dial.append(center);el.append(dial);
+}
+function forge(now){
+  const s=read("forge:sessions:v2");
+  if(!Array.isArray(s))return absent("wf",s);
+  const monday=new Date(now);monday.setDate(now.getDate()-(now.getDay()+6)%7);
+  const today=iso(now),start=iso(monday);
+  const dates=s.filter(x=>object(x)&&parseDate(x.date)&&x.date<=today).map(x=>x.date).sort();
+  const count=dates.filter(x=>x>=start).length;
+  const el=display("wf",String(count),"sessions this week");
+  const strip=document.createElement("div");strip.className="week-strip";strip.setAttribute("aria-hidden","true");
+  for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const cell=document.createElement("span");cell.className="day"+(dates.includes(iso(d))?" on":"")+(iso(d)===today?" today":"");cell.append(document.createElement("i"));const name=document.createElement("span");name.textContent=["M","T","W","T","F","S","S"][i];cell.append(name);strip.append(cell)}
+  el.append(strip);
+  const note=document.createElement("small");note.textContent=dates.length?"Last: "+parseDate(dates[dates.length-1]).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):"No sessions yet";el.append(note);
+}
+function ledger(now){
+  const days=read("lifeledger:v2"),m=read("lifeledger:model:v1");
+  if(days!==undefined&&!Array.isArray(days))return absent("ll",days);
+  if(m!==undefined&&!object(m))return absent("ll",m);
+  if(m&&((m.hidden!==undefined&&!object(m.hidden))||(m.added!==undefined&&!Array.isArray(m.added))))return display("ll",null,"Habit settings unavailable");
+  // Renames change the display label, not the stable key. Moves change only the pillar.
+  // Mirror the legacy key migration in memory, without changing stored bytes.
+  const hidden=Object.assign(Object.create(null),m?.hidden||{});
+  if(Object.hasOwn(hidden,"Post Content"))hidden["YouTube Strategy"]=hidden["Post Content"];
+  const keys=[...new Set([...BASE_HABITS,...(m?.added||[]).filter(a=>object(a)&&typeof a.key==="string"&&a.key).map(a=>a.key)])].filter(h=>!RETIRED.has(h)&&!hidden[h]);
+  if(!keys.length)return display("ll",null,"No active habits");
+  const t=days?.find(d=>object(d)&&d.date===iso(now));
+  const units=object(t?.units)?t.units:{};
+  const count=keys.filter(h=>h==="YouTube Strategy"&&Object.hasOwn(units,"Post Content")?(Number(units[h])||0)+(Number(units["Post Content"])||0)>0:Number(units[h])>0).length;
+  const el=display("ll",count+"/"+keys.length,"habits logged today");
+  const meter=document.createElement("div");meter.className="ledger-meter";
+  const track=document.createElement("div");track.className="mini-track";track.setAttribute("aria-hidden","true");const fill=document.createElement("i");const pct=Math.round(100*count/keys.length);fill.style.setProperty("--fill",pct+"%");track.append(fill);
+  const pctLabel=document.createElement("strong");pctLabel.textContent=pct+"%";track.append(pctLabel);meter.append(track);
+  const note=document.createElement("small");note.textContent=t?keys.length-count+" remaining":days===undefined?"No saved days":"No day saved yet";meter.append(note);el.append(meter);
+}
+function paint(){
+  const now=new Date(),date=document.getElementById("date");
+  date.textContent=now.toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"});
+  date.dateTime=iso(now);
+  hourglass(now);ledger(now);forge(now);
+}
+paint();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)paint()});
+window.addEventListener("pageshow",e=>{if(e.persisted)paint()});
+window.addEventListener("storage",paint);
+</script>
+</body>
+</html>
