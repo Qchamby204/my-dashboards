@@ -1,0 +1,28 @@
+name: Herald speech checks
+on:
+  push:
+    paths:
+      - 'shared/herald-transcribe.worker.js'
+      - 'atlas/tests/herald-transcribe.browser.mjs'
+      - '.github/workflows/herald-transcribe.yml'
+permissions:
+  contents: read
+jobs:
+  speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ./.github/actions/setup-test-browsers
+        id: browsers
+        with:
+          browsers: chromium
+      - run: sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
+      - run: node atlas/tests/herald-transcribe.browser.mjs
+        env:
+          NODE_PATH: ${{ steps.browsers.outputs.node-path }}

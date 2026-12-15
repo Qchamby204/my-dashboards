@@ -140,9 +140,9 @@
     ensure(b[0]<=1);
     const scale=uint(b,b[0]===1?20:12);ensure(scale>0&&scale<=10000000);return scale;
   }
-  function readTrack(trak,movie,mdat){
+  function readTrack(trak,movie,mdat,soundOnly){
     const mdia=child(trak,'mdia'),kind=type(one(mdia,'hdlr'),8);
-    if(kind!=='vide'&&kind!=='soun')return null;
+    if(kind!=='soun'&&(soundOnly||kind!=='vide'))return null;
     const video=kind==='vide',scale=scaleOf(one(mdia,'mdhd'));
     const tk=one(trak,'tkhd'),base=tk[0]===1?52:40;
     ensure(tk[0]<=1&&tk.length>=base+44&&(tk[3]&1));
@@ -183,7 +183,7 @@
     }
     return {video,geometry,scale,entry,skip,chunks,sizes,delta,offsets,sync,ticks,span};
   }
-  async function parse(file){
+  async function parse(file,soundOnly=false){
     let movie,p=0,n=0;
     const mdat=[];
     while(p<file.size){
@@ -200,10 +200,14 @@
     ensure(movie&&mdat.length&&mdat.length<32&&!one(movie,'mvex',false));
     const scale=scaleOf(one(movie,'mvhd')),tracks={};
     for(const tr of movie.filter(x=>x.tag==='trak')){
-      const t=readTrack(list(tr.b),scale,mdat);if(!t)continue;
+      const t=readTrack(list(tr.b),scale,mdat,soundOnly);if(!t)continue;
       const key=t.video?'video':'audio';ensure(!tracks[key]);tracks[key]=t;
     }
     const {video,audio}=tracks;
+    if(soundOnly){
+      ensure(audio,'No AAC audio track');
+      return tracks;
+    }
     ensure(video&&audio,'A video and audio track are required');
     ensure(Math.abs(video.ticks/video.scale-audio.span/audio.scale)<.05,'Different picture and audio lengths');
     return tracks;
@@ -298,5 +302,28 @@
     const data=media.map(m=>m.file.slice(m.start,m.stop));
     return new Blob([ftyp,movie(start),u32(length+8),str('mdat'),...data],{type:'video/mp4'});
   }
-  globalThis.HeraldJoin=Object.freeze({join});
+  // Build a small Web Audio input without decoding the picture or allocating a
+  // buffer for the original movie. Keep the encoder delay and final short
+  // packet exactly as stored so pauses stay aligned with the clip timeline.
+  async function audioOnly(file){
+    ensure(file instanceof Blob&&file.size>32,'Expected an MP4 or MOV clip');
+    const {audio}=await parse(file,true);
+    let length=0,previous=0;
+    for(const chunk of audio.chunks){
+      ensure(chunk.start>=previous,'Unsupported audio chunk order');
+      previous=chunk.stop;
+      chunk.offset=length;length+=chunk.stop-chunk.start;
+    }
+    ensure(length<=128*1024*1024,'Audio too large to analyze');
+    const duration=Math.round(audio.span);
+    ensure(duration>0,'Empty audio');
+    audio.geometry=concat(identity,u32(0,0));
+    const ftyp=box('ftyp',str('M4A '),u32(512),str('M4A isomiso2mp41'));
+    const mvhd=full('mvhd',0,u32(0,0,audio.scale,duration,65536,0x01000000,0,0),identity,u32(0,0,0,0,0,0,3));
+    const movie=at=>box('moov',mvhd,trackBox(audio,duration,at));
+    const start=ftyp.length+movie(0).length+8;
+    const data=audio.chunks.map(c=>file.slice(c.start,c.stop));
+    return new Blob([ftyp,movie(start),u32(length+8),str('mdat'),...data],{type:'audio/mp4'});
+  }
+  globalThis.HeraldJoin=Object.freeze({join,audioOnly});
 })();

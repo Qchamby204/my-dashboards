@@ -21,7 +21,20 @@ async function fixtures(dir,ext){
     return {name,mimeType:'video/'+ext,buffer:await readFile(path)};
   }));
 }
-function inspect(path,seconds,tolerance){
+// Alternate three retained scenes with two conspicuous sections to remove.
+// Leave 150 ms of room at either side of each edit for frame rounding.
+const excluded=['white',1550];
+async function cutFixture(dir){
+  const source=[scenes[0],excluded,scenes[1],excluded,scenes[2]];
+  const concat=(kind,filter)=>source.map((scene,i)=>filter(scene)+'[s'+i+']').join(';')+';'+
+    source.map((_,i)=>'[s'+i+']').join('')+'concat=n=5:'+kind;
+  const name='pauses.webm',path=join(dir,name);
+  ffmpeg('-f','lavfi','-i',concat('v=1:a=0',([colour])=>'color=c='+colour+':s=180x320:r=30:d='+duration),
+    '-f','lavfi','-i',concat('v=0:a=1',([,hz])=>'sine=frequency='+hz+':sample_rate=48000:duration='+duration),
+    '-c:v','libvpx','-deadline','realtime','-c:a','libopus','-threads','1',path);
+  return [{name,mimeType:'video/webm',buffer:await readFile(path)}];
+}
+function inspect(path,seconds,tolerance,checkCuts=false){
   const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries',
     'stream=codec_name,codec_type,width,height,sample_rate,start_time,duration','-of','json',path]));
   const stream=type=>probe.streams.filter(x=>x.codec_type===type);
@@ -38,21 +51,31 @@ function inspect(path,seconds,tolerance){
   console.log({pictureSeconds,soundSeconds,expected:scenes.length*seconds});
   for(const length of [pictureSeconds,soundSeconds])assert.ok(Math.abs(length-seconds*scenes.length)<tolerance,'unexpected length for '+path);
   assert.ok(Math.abs(pictureSeconds-soundSeconds)<.35,'picture and sound disagree in '+path);
+  function tone(f,start,size){
+    let re=0,im=0;
+    for(let n=0;n<size;n++){
+      const sample=audio.readFloatLE(4*(start+n)),angle=2*Math.PI*f*n/audioRate;
+      re+=sample*Math.cos(angle);im+=sample*Math.sin(angle);
+    }
+    return Math.hypot(re,im)*2/size;
+  }
+  if(checkCuts){
+    for(let i=0;i<frames;i++){
+      const at=i*48+3*10;
+      assert.ok(Math.min(...video.subarray(at,at+3))<150,'excluded picture at frame '+i);
+    }
+    const width=audioRate/20;
+    for(let i=0;i+width<=samples;i+=width/2){
+      assert.ok(tone(excluded[1],i,width)<.04,'excluded tone at '+i/audioRate+' seconds');
+    }
+  }
   for(const [i,[colour,hz]] of scenes.entries()){
     const at=(i+.5)*seconds;
     const pixel=48*Math.round(at*fps)+3*10;
     const rgb=[...video.subarray(pixel,pixel+3)];
     // Compare the energy of the three known tones over the middle 200 ms of each take.
-    const tone=f=>{
-      let re=0,im=0;
-      const size=audioRate/5,start=Math.round(at*audioRate-size/2);
-      for(let n=0;n<size;n++){
-        const sample=audio.readFloatLE(4*(start+n)),angle=2*Math.PI*f*n/audioRate;
-        re+=sample*Math.cos(angle);im+=sample*Math.sin(angle);
-      }
-      return Math.hypot(re,im)*2/size;
-    };
-    const levels=scenes.map(([,f])=>Number(tone(f).toFixed(4)));
+    const size=audioRate/5,start=Math.round(at*audioRate-size/2);
+    const levels=scenes.map(([,f])=>Number(tone(f,start,size).toFixed(4)));
     console.log({at,colour,hz,rgb,levels});
     assert.ok(rgb[i]>140&&rgb.every((n,k)=>k===i||n<90),'wrong picture for '+colour+' in '+path);
     assert.ok(levels[i]>.01&&levels.every((n,k)=>k===i||n<levels[i]/4),'wrong or missing tone for '+colour+' in '+path);
@@ -71,20 +94,33 @@ try{
     '<!doctype html><input type="file" multiple><canvas style="width:180px;height:320px"></canvas>'}));
   await p.goto('http://localhost/');
   for(const name of ['join','render'])await p.addScriptTag({path:'shared/herald-'+name+'.js'});
-  for(const mode of ['fast','fallback']){
-    const fast=mode==='fast';
-    const files=await fixtures(work,fast?'mp4':'webm');
+  for(const mode of ['fast','fallback','cuts']){
+    const fast=mode==='fast',cuts=mode==='cuts';
+    const files=cuts?await cutFixture(work):await fixtures(work,fast?'mp4':'webm');
     await p.setInputFiles('input',files);
-    const result=await p.evaluate(async ({fast,duration})=>{
+    const result=await p.evaluate(async ({fast,cuts,duration})=>{
       const files=[...document.querySelector('input').files];
       const canvas=document.querySelector('canvas');
       const parts=files.map(file=>({file,start:.15,end:duration-.15}));
-      let progress=0;
+      if(cuts){
+        parts[0].end=5*duration-.15;
+        parts[0].cuts=[1,3].map(i=>({start:i*duration-.15,end:(i+1)*duration+.15}));
+      }
+      let progress=0,last=0;
+      const onFrame=(_,index,t)=>{
+        if(!cuts)return;
+        if(index!==0||t<last-.01||t>last+.5)throw Error('Caption clock jumped at '+last+' to '+t);
+        last=t;
+      };
       const controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),30000);
       try{
         const blob=fast?await HeraldJoin.join(files):
-          await HeraldRender.render(parts,{canvas,signal:controller.signal,onProgress:x=>{progress=x;}});
+          await HeraldRender.render(parts,{canvas,signal:controller.signal,onFrame,onProgress:x=>{
+            if(x<progress-.001||x>1)throw Error('Export progress moved backwards or past completion');
+            progress=x;
+          }});
+        if(cuts&&Math.abs(last-3*(duration-.3))>.25)throw Error('Wrong edited caption duration '+last);
         if(!(blob instanceof Blob)||!blob.size)throw Error('No output blob');
         const url=await new Promise((resolve,reject)=>{
           const reader=new FileReader();
@@ -93,13 +129,22 @@ try{
         });
         return {base64:url.split(',')[1],type:blob.type,progress};
       }finally{clearTimeout(timeout);}
-    },{fast,duration});
+    },{fast,cuts,duration});
     console.log(mode,result.type,'progress',result.progress);
     assert.match(result.type,fast?/^video\/mp4/:/^video\/(webm|mp4)/);
     const path='herald-media/'+mode+(result.type.startsWith('video/mp4')?'.mp4':'.webm');
     await writeFile(path,Buffer.from(result.base64,'base64'));
-    inspect(path,fast?duration:duration-.30,fast?.18:.65);
+    if(!fast)assert.equal(result.progress,1);
+    inspect(path,fast?duration:duration-.30,fast?.18:.65,cuts);
   }
+  const rejected=await p.evaluate(async ()=>{
+    const canvas=document.querySelector('canvas'),file=document.querySelector('input').files[0];
+    const bad=[[{start:-1,end:1}],[{start:0,end:3}],[{start:0,end:2}],
+      [{start:.1,end:.9},{start:.7,end:1}],[{start:1,end:NaN}],null];
+    return Promise.all(bad.map(cuts=>HeraldRender.render([{start:0,end:2,file,cuts}],{canvas})
+      .then(()=>false,err=>/cuts|footage/i.test(err.message))));
+  });
+  assert.ok(rejected.every(Boolean),'invalid cuts must be rejected before any recording starts');
 }finally{
   await browser?.close();
   await rm(work,{recursive:true,force:true});
