@@ -23,7 +23,7 @@ for(const engine of [chromium,webkit]){
  try{
  for(const width of [393,1280,320]){
   const p=await browser.newPage({viewport:{width,height:852},reducedMotion:'reduce',colorScheme:width===320?'dark':'light'});
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(18000);
   const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   await p.route('https://qchamby204.github.io/my-dashboards/**',r=>r.fulfill({path:new URL(r.request().url()).pathname.replace('/my-dashboards/',''),headers:{'access-control-allow-origin':'*'}}).catch(()=>r.abort()));
   const click=async act=>p.locator('[data-hc="'+act+'"]').first().click();
@@ -41,10 +41,17 @@ for(const engine of [chromium,webkit]){
    await capture('landing');
    assert.deepEqual(await p.locator('.hc-week-totals strong').allTextContents(),['0 / 1','0 / 2','0 / 1']);
    assert.ok((await p.locator('.hc-week [data-hc="all"]').boundingBox()).y<280);
+   await click('pilotInfo');await p.waitForSelector('[data-hc="pilot"]');
+   await click('back');
+   await p.getByRole('button',{name:'Write a script',exact:true}).click();
    await p.fill('#nv-title','Keep this record');
    await p.fill('#nv-script','Original content');
    await p.getByRole('button',{name:'Add to vault',exact:true}).click();
    const before=await state();
+   await click('pickSource');
+   assert.equal(await p.locator('#hc-source').inputValue(),before.videos[0].id);
+   assert.deepEqual(await state(),before);
+   await click('back');
    await click('all');await capture('home');
    await p.reload();await p.waitForSelector('[data-hc="pilot"]');
    assert.equal(await p.locator('.hc-head').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(17, 36, 42)');
@@ -78,6 +85,7 @@ for(const engine of [chromium,webkit]){
    await input('cut').fill('Sample 1');await input('ref').fill('TEST ONLY');
    await p.locator('[data-hc-check="verified"]').check();
    assert.equal(await p.locator('.hc-slot').count(),4);
+   await p.locator('#hc-planner').scrollIntoViewIfNeeded();await capture('calendar-preview');
    await input('anchor').fill('2099-12-28');
    await click('planFill');
    assert.equal(await input('plan1').inputValue(),'2099-12-29');

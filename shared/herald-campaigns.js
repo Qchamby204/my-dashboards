@@ -233,6 +233,8 @@
   let focusId='',page=0,selectedGroup=0,open=location.hash==='#campaigns',activeVariant=null;
   const safeURL=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:'';}catch{return '';}};
   function visit(v,step=0){
+    const oldToast=document.getElementById('toast');
+    if(oldToast&&!document.getElementById('herald-save-error')?.matches(':not([hidden])'))oldToast.classList.remove('show');
     focusId=v?.id||'';page=step;selectedGroup=0;activeVariant=null;open=true;cur='vault';
     if(location.hash!=='#campaigns')history.pushState(null,'','#campaigns');
     renderAll();window.scrollTo({top:0,behavior:'instant'});
@@ -736,6 +738,17 @@
     const act=btn.dataset.hc,i=Number(btn.dataset.index),v=current(),c=v?.campaign;
     switch(act){
       case 'all':return visit();
+      case 'pilotInfo':{
+        visit();
+        nodes().querySelector('[data-hc="pilot"]')?.closest('section')?.scrollIntoView({block:'center',behavior:'instant'});
+        return;
+      }
+      case 'pickSource':{
+        visit();
+        const pick=document.getElementById('hc-source');
+        if(pick){pick.closest('details').open=true;pick.value=btn.dataset.vid;pick.scrollIntoView({block:'center',behavior:'instant'});}
+        return;
+      }
       case 'back':leave();return go('vault');
       case 'select':case 'openReview':return visit(vById(btn.dataset.vid),act==='openReview'?3:0);
       case 'report':return visit(vById(btn.dataset.vid),4);
@@ -883,6 +896,10 @@
     const days=cadenceDays(weekKey(new Date()));
     const {totals}=weekly(S.videos,days.map(x=>x.k),todayISO());
     const [next]=queueForToday();
+    const starter=S.videos.find(v=>v.id===openVid&&!hasCampaign(v))||S.videos.find(v=>!hasCampaign(v));
+    const empty=starter?
+      '<button type="button" class="hc-latest" data-hc="pickSource" data-vid="'+html(starter.id)+'"><span>Build from a script</span><strong>'+html(starter.title)+'</strong><small>Choose a Vault script and work from a copy</small></button>':
+      '<button type="button" class="hc-latest" data-hc="pilotInfo"><span>Try a sample campaign</span><strong>CPP at 60, 65 or 70?</strong><small>Preview the workflow before adding a draft</small></button>';
     const labels=['Episode','Clips','LinkedIn'];
     const cells=totals.map((total,i)=>{
       const target=[1,2,1][i];
@@ -890,7 +907,7 @@
     }).join('');
     return '<div class="hc-week"><div class="hc-week-head"><h2>Published this week</h2>'+button('all','Campaigns')+
       '</div><div class="hc-week-totals">'+cells+'</div>'+
-      (next?'<button type="button" class="hc-latest" data-hc="resume" data-vid="'+html(next.v.id)+'"><span>'+html(next.task.label)+'</span><strong>'+html(next.v.title)+'</strong><small>'+html(next.task.detail)+'</small></button>':'')+'</div>';
+      (next?'<button type="button" class="hc-latest" data-hc="resume" data-vid="'+html(next.v.id)+'"><span>'+html(next.task.label)+'</span><strong>'+html(next.v.title)+'</strong><small>'+html(next.task.detail)+'</small></button>':empty)+'</div>';
   }
   function cadence(days){
     const m=weekly(S.videos,days.map(d=>d.k),todayISO());

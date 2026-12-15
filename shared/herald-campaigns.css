@@ -447,3 +447,7 @@ html[data-atlas-app="the-herald"] #undoToast button {min-width:55px;min-height:4
   #view #hc .hc-film-tools {gap:5px}
   #view #hc .hc-film-tools .hc-btn {padding:8px 7px!important;font-size:.86rem!important}
 }
+
+html[data-atlas-app="the-herald"] body:has(#hc .hc-film) .hud-lock {display:none!important}
+#view #hc .hc-film-tools button:focus-visible {outline:3px solid var(--hud-hue)!important;outline-offset:2px!important}
+#view .herald-opening .hc-week .hc-latest small {white-space:normal;overflow-wrap:anywhere}
