@@ -271,6 +271,53 @@ for(const engine of [chromium,webkit]){
    await click('all');await p.selectOption('#hc-library',{index:1});await click('libraryOpen');
    assert.equal((await state()).videos.at(-1).id,fromLibrary.id);
 
+
+   await page(2);
+   const savedBefore=await state();
+   const work=key=>p.locator('#ha [data-ha="'+key+'"]').first();
+   await click('assemble');
+   await p.waitForSelector('#ha:not([hidden])');
+   await capture('assembly');
+   assert.equal(await p.locator('#ha [data-file]').count(),5);
+   assert.ok(await work('build').isDisabled());
+   await p.check('#ha-combined');assert.ok(await p.locator('[data-slot="cta"]').isHidden());
+   await p.uncheck('#ha-combined');
+   await p.locator('#ha-captions').scrollIntoViewIfNeeded();await capture('assembly-options');
+   if(engine.name()==='chromium'&&width===393){
+    // A generated 0.92 s teal WebM with a 350 Hz tone.
+    const footage=Buffer.from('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','base64');
+    for(const slot of ['body','cta','hook0','hook3']){
+      await p.setInputFiles('[data-file="'+slot+'"]',{name:slot+'.webm',mimeType:'video/webm',buffer:footage});
+      await p.waitForSelector('[data-slot="'+slot+'"] details:not([hidden])',{state:'attached'});
+    }
+    const body=p.locator('#ha [data-slot="body"]');
+    await body.locator('summary').click();
+    await body.locator('.ha-in').fill('4');assert.ok(await work('build').isDisabled());
+    await body.locator('.ha-in').fill('0.15');
+    await body.scrollIntoViewIfNeeded();await capture('assembly-trim');
+    await p.selectOption('#ha-captions','lower');
+    assert.equal(await work('build').innerText(),'Make 2 videos');
+    await work('build').click();
+    await p.locator('.ha-result').nth(1).waitFor({timeout:25000});
+    assert.equal(await p.locator('.ha-result .ha-download[href^="blob:"]').count(),2);
+    assert.equal(await p.locator('.ha-result [download$=".srt"]').count(),2);
+    await p.locator('.ha-result').first().evaluate(el=>el.scrollIntoView({block:'start'}));
+    await capture('assembly-output');
+    await work('review').click();
+    assert.equal(await p.inputValue('#hc-edit-target'),'Clip 1 · Pain 1');
+    await p.waitForSelector('#hc-edit [data-edit="stamp"]:visible');
+    await click('assemble');
+    assert.equal(await p.locator('.ha-result').count(),2);
+    await work('clear').click();await work('keep').click();
+    assert.equal(await p.locator('.ha-result').count(),2);
+    await work('clear').click();await work('discard').click();
+    assert.equal(await p.locator('.ha-result').count(),0);
+    assert.ok(await work('build').isDisabled());
+   }
+   await work('back').click();
+   assert.ok(await p.locator('#ha').isHidden());
+   assert.deepEqual(await state(),savedBefore);
+
    assert.deepEqual(errors,[]);
    console.log('Passed',engine.name(),width);
   }catch(e){await capture('failed').catch(()=>{});console.error((await p.locator('body').innerText()).slice(0,600));throw e;}

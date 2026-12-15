@@ -630,7 +630,7 @@
   }
   function filmSession(v,items){
     const {done,total}=filmProgress(v,items);
-    return '<div id="hc-session">'+actions(button('read',done&&done<total?'Resume reader':'Open reader','hc-primary',total?'':'disabled'),button('packet','Copy review pack'),editBtn('open','Review cut'))+
+    return '<div id="hc-session">'+actions(button('read',done&&done<total?'Resume reader':'Open reader','hc-primary',total?'':'disabled'),button('packet','Copy review pack'),button('assemble','Assemble clips'),editBtn('open','Review cut'))+
       (total?disclosure('Take list · '+done+' of '+total+' recorded',
         items.map(([name,text],i)=>'<div class="hc-shot">'+button('filmDone','', 'hc-tick','data-index="'+i+'" aria-label="Recorded '+html(name)+'" aria-pressed="'+filmed(v,[name,text])+'"')+
           button('filmShot',name,'','data-index="'+i+'"')+'</div>').join('')+note('Tap a title to read it. Check each take after filming. Editing a take resets its check.')):note('Add a script or choose an opening to begin.'))+'</div>';
@@ -880,7 +880,7 @@
     const c=v.campaign,labels=['Buy-in','First point','Second point','Third point','Call to action'];
     const items=recording(v);
     if(activeVariant!=null&&items.length)return filmReader(v,items);
-    return '<div class="hc-columns"><div>'+box('Recording session',filmSession(v,items)+
+    return '<div id="ha" hidden></div><div class="hc-columns"><div>'+box('Recording session',filmSession(v,items)+
       disclosure('Episode and description',field('episode','YouTube script',v.script,14)+field('description','YouTube description',v.opt.desc.t,6)+actions(button('copyEpisode','Copy episode')))+
       disclosure('Clip 1 · Shared body',segments.map((k,i)=>field(k,labels[i],c[k],3)).join('')+field('caption','Clip 1 caption',c.caption,3),true)+
       disclosure('Clip 2 · Separate idea',field('clip2','Second script',c.clip2,7)+field('caption2','Clip 2 caption',c.caption2,3)+actions(button('copySecond','Copy second script')))+
@@ -1065,6 +1065,22 @@
     switch(act){
       case 'previewPack':case 'fillPack':case 'closePack':return packAction(act,v,btn);
       case 'page':return visit(v,i);
+      case 'assemble':{
+        if(!window.HeraldAssembly)return warn('Reload Herald to use video assembly.');
+        document.querySelector('#hc-edit video')?.pause();
+        return window.HeraldAssembly.open(document.getElementById('ha'),{
+          title:v.title,hooks:picked(c).slice(0,3).map(i=>({key:'hook'+i,label:titleFor(i),text:c.hooks[i]})),
+          body:segments.slice(0,4).map(k=>clean(c[k])).filter(Boolean).join(' '),cta:clean(c.cta),
+          hooksPage:()=>visit(v,1),
+          review:(blob,label)=>{
+            const root=document.getElementById('hc-edit');
+            root.querySelector('#hc-edit-target').value='Clip 1 · '+label;
+            root.querySelector('#hc-edit-time').value='';
+            loadCut(root,root.querySelector('video'),blob);
+            root.closest('section').scrollIntoView({block:'start',behavior:'instant'});
+          }
+        });
+      }
       case 'group':selectedGroup=i;refreshSection();return;
       case 'prompt':return copy(hookPrompt(v));
       case 'replace':return applyOpenings(v);
