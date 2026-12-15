@@ -3,7 +3,8 @@
 const RELAY='https://glance-sync-atlas.qchambers123018.chatgpt.site';
 const kindByPath={'the-hourglass.html':'hourglass','life-ledger.html':'ledger','workout-forge.html':'forge'};
 const kind=kindByPath[location.pathname.split('/').pop()];
-const dedicated=kind==='ledger'||kind==='forge';
+const requiresClaim=kind==='ledger'||kind==='forge';
+const dedicated=requiresClaim||kind==='hourglass';
 const validKey=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const adapter=()=>window.storage&&typeof window.storage.get==='function'?'bridge':'browser';
 const sourceSlot=()=>kind+'-source-'+adapter();
@@ -29,7 +30,7 @@ const delivered=new Map();let busy=false,lastTry=0,knownKey=null,timer,lastMessa
 const show=message=>{lastMessage=message;const status=document.getElementById(kind?'glance-source-status':'sync-status');if(status)status.textContent=message};
 function request(k,s,key,source,claim=false){
  const headers={Authorization:'Bearer '+key,'Content-Type':'application/json'};
- if(source)headers['X-Glance-Source']=source;
+ if(validKey(source))headers['X-Glance-Source']=source;
  if(claim)headers['X-Glance-Claim']='1';
  return fetch(RELAY+'/v1/summary/'+k,{method:'PUT',mode:'cors',credentials:'omit',headers,body:JSON.stringify(s),cache:'no-store',keepalive:true});
 }
@@ -41,7 +42,7 @@ async function sync(force=false){
   if(!knownKey){show('Not connected');return false}
   const k=kind||'hourglass';
   const source=dedicated?await credential(false,undefined,sourceSlot()):null;
-  if(dedicated&&!validKey(source)){show('Choose this dashboard as your live source');return false}
+  if(requiresClaim&&!validKey(source)){show('Choose this dashboard as your live source');return false}
   const s=await snapshot(k);if(!s){show('No saved records found in this dashboard');return false}
   const signature=JSON.stringify([s.date,s.data]);if(delivered.get(k)===signature)return true;
   const r=await request(k,s,key,source);
@@ -85,7 +86,7 @@ if(dedicated){
  async function open(){
   dialog.showModal();show(lastMessage);submit.disabled=true;input.value='';preview.textContent='Checking saved records…';
   try{const s=await snapshot(kind);const existing=await credential(false);input.placeholder=validKey(existing)?'Existing key available':'Paste upload key';
-   preview.textContent=s?(kind==='ledger'?s.data.done+' of '+s.data.total+' habits completed today':s.data.count+' workouts this week'+(s.data.last?' · Last: '+s.data.last:'')):'No saved records found in this instance.';
+   preview.textContent=s?(kind==='ledger'?s.data.done+' of '+s.data.total+' habits completed today':kind==='hourglass'?s.data.days[0].weeks+' weeks to horizon; '+s.data.marks.length+' upcoming anchors'+(s.data.marks[0]?' · Next: '+s.data.marks[0].label:''):s.data.count+' workouts this week'+(s.data.last?' · Last: '+s.data.last:'')):'No saved records found in this instance.';
    submit.disabled=!s;
   }catch{preview.textContent='Unable to read saved records.'}
  }

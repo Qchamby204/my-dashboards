@@ -6,10 +6,32 @@ const retired=new Set(['LinkedIn Strategy','Board Work','Screen Discipline','Sle
 const date=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function parse(s){if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s))return null;const d=new Date(s+'T00:00:00');return Number.isFinite(+d)&&date(d)===s?d:null}
 function read(storage,key){try{const raw=storage.getItem(key);return raw===null?undefined:JSON.parse(raw)}catch{return null}}
+// The same saved horizon, dates and monthly compound-growth math as The Hourglass.
+function horizonMarks(s,birth,end,now){
+ const today=date(now),last=date(end),marks=[];
+ const clean=v=>Array.from(String(v||'Milestone').replace(/[\x00-\x1f\x7f]/g,' ').trim()||'Milestone').slice(0,42).join('');
+ function add(d,label,kind){const key=date(d);if(Number.isFinite(+d)&&key>=today&&key<=last)marks.push({date:key,label:clean(label),kind});}
+ for(const m of Array.isArray(s.milestones)?s.milestones:[]){
+  if(!object(m))continue;const d=parse(m.date);if(!d)continue;
+  add(d,m.label,'milestone');
+ }
+ const retire=new Date(birth),retireAge=Math.max(0,Number(s.retireAge)||50);retire.setFullYear(retire.getFullYear()+Math.round(retireAge));add(retire,'Retire at '+retireAge,'retire');
+ const F=object(s.fin)?s.fin:{},cur=Number(F.currentAUM)||0,target=Number(F.target)||0,pace=Number(F.pace)||0,growth=Number(F.growthPct)||0;
+ const monthly=F.paceUnit==='week'?pace*52.1775/12:pace,g=Math.pow(1+growth/100,1/12)-1;
+ if([cur,target,monthly,g].every(Number.isFinite)&&target>cur&&(cur>0||monthly>0)){
+  let aum=cur,months=0;while(aum<target&&months<1200){aum=aum*(1+g)+monthly;months++}
+  if(aum>=target&&Number.isFinite(aum)){
+   const d=new Date(now);d.setMonth(d.getMonth()+months);const amount=target>=1e6?'$'+(target/1e6).toFixed(target>=1e7?0:1)+'M':target>=1e3?'$'+Math.round(target/1e3)+'K':'$'+Math.round(target);add(d,'Book '+amount+' (est.)','book');
+  }
+ }
+ // Two nearest personal dates plus dedicated book/retirement anchors; no current AUM, growth rate, pace or birth date.
+ const personal=marks.filter(m=>m.kind==='milestone').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);
+ return [...personal,...marks.filter(m=>m.kind!=='milestone')].sort((a,b)=>a.date.localeCompare(b.date));
+}
 function hourglass(storage,now){
  const s=read(storage,'hourglass:v1');if(!object(s))return null;const birth=parse(s.birth);if(!birth||birth>now)return null;
  const end=new Date(birth);end.setFullYear(end.getFullYear()+Math.round(Math.max(1,Number(s.healthyAge)||90)));if(!Number.isFinite(+end))return null;
- return {days:Array.from({length:90},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);const age=(d-birth)/(365.2425*86400000)+.002;const raw=(d-birth)/(end-birth);return {date:date(d),weeks:Math.round(Math.max(0,(end-d)/604800000)),week:Math.max(1,Math.min(52,Math.floor((age-Math.floor(age))*52)+1)),percent:Number.isFinite(raw)?Math.max(0,Math.min(100,Math.round(raw*100))):0}})};
+ return {marks:horizonMarks(s,birth,end,now),days:Array.from({length:90},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);const age=(d-birth)/(365.2425*86400000)+.002;const raw=(d-birth)/(end-birth);return {date:date(d),weeks:Math.round(Math.max(0,(end-d)/604800000)),week:Math.max(1,Math.min(52,Math.floor((age-Math.floor(age))*52)+1)),percent:Number.isFinite(raw)?Math.max(0,Math.min(100,Math.round(raw*100))):0}})};
 }
 function ledger(storage,now){
  const days=read(storage,'lifeledger:v2'),m=read(storage,'lifeledger:model:v1');
