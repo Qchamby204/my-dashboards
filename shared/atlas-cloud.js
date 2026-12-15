@@ -11,7 +11,15 @@ const endpoint='https://glance-sync-atlas.qchambers123018.chatgpt.site';
 const MAX=1000000, enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const hex=v=>Array.from(v,x=>x.toString(16).padStart(2,'0')).join('');
-function parseCode(s){const m=/^ATLAS1:([a-f0-9]{64})\.([a-f0-9]{64})$/.exec(s.trim());if(!m)throw Error('Use the complete Atlas connection code.');return {access:m[1],secret:m[2]}}
+function parseCode(s){
+ const value=String(s).replace(/[\s\u200B-\u200D\u2060\uFEFF]/g,'');
+ const m=/^ATLAS1:([a-f0-9]{64})\.([a-f0-9]{64})$/i.exec(value);
+ if(m)return {access:m[1].toLowerCase(),secret:m[2].toLowerCase()};
+ if(/^GLANCE/i.test(value))throw Error('This is a Glance widget code. Use the Atlas Cloud connection code instead.');
+ if(!/^ATLAS1:/i.test(value))throw Error('The code must start with ATLAS1:. Copy it from the Atlas Cloud page.');
+ if(value.length!==136)throw Error('Incomplete Atlas code: '+value.length+' of 136 characters received.');
+ throw Error('Atlas code has an invalid character or separator. Copy the original code again.');
+}
 function clean(v,depth=0){if(depth>40)throw Error('Record is too complex.');if(v&&typeof v==='object')for(const [k,x] of Object.entries(v)){if(['__proto__','constructor','prototype','password','token','apikey','accesstoken','refreshtoken','secret','privatekey','authorization','credentials'].includes((['__proto__','constructor','prototype'].includes(k)?k:k.toLowerCase().replace(/[^a-z0-9]/g,''))))throw Error('Record contains a credential or unsafe property.');clean(x,depth+1)}}
 function validate(kind,data){
  const keys=sets[kind];if(!keys||!object(data)||Object.keys(data).sort().join('|')!==keys.slice().sort().join('|'))throw Error('Invalid record keys.');
@@ -134,7 +142,7 @@ function mount(){
  const controls=el('div');controls.style.cssText='display:grid;gap:8px';panel.append(controls);
  const create=el('a','Get your Atlas connection code');create.href=endpoint+'/atlas-sync';create.target='_blank';create.rel='noopener noreferrer';create.style.cssText='color:#a8d7ff;padding:12px';controls.append(create);
  const label=el('label','Connection code');label.htmlFor='atlas-cloud-code';controls.append(label);
- const input=el('input');input.id='atlas-cloud-code';input.type='password';input.autocomplete='off';input.spellcheck=false;input.style.cssText='font:inherit;width:100%;min-height:44px;padding:8px;box-sizing:border-box;border-radius:10px';controls.append(input);
+ const input=el('input');input.id='atlas-cloud-code';input.type='password';input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('autocorrect','off');input.style.cssText='font:inherit;width:100%;min-height:44px;padding:8px;box-sizing:border-box;border-radius:10px';controls.append(input);
  function button(label,fn){const b=el('button',label);b.type='button';b.style.cssText='font:inherit;min-height:44px;padding:10px;border:1px solid #8d9eb9;border-radius:12px;background:#243650;color:#f5f7fe;text-align:center';b.onclick=fn;controls.append(b);return b}
  const connect=button('Connect',async()=>{if(busy)return;try{const c=parseCode(input.value);if(getConfig()&&(connection.secret!==c.secret||connection.access!==c.access))throw Error('Disconnect before changing connection code. Keep your original recovery code.');writeVerified(storage,cfg,JSON.stringify(c));connection=c;input.value='';info('Connected. Reviewing copies…');await tick()}catch(e){info(e.message,true)}});
  const uploadBtn=button('Start with this device',async()=>{if(busy||!review)return;const r=review;if(!confirm('Use the records currently on this device as the cloud copy? Existing cloud versions are retained in history.'))return;busy=true;try{const data=capture(kind,storage);if(JSON.stringify(data)!==JSON.stringify(r.data))throw Error('Local records changed; check again.');await upload(data,r.remote.revision)}catch(e){info(e.message,true)}finally{busy=false}});
