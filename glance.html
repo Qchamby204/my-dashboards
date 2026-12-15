@@ -87,7 +87,7 @@ small{display:block;color:var(--mut);font-size:.79rem;line-height:1.4;margin-top
 .compass-art:after{content:"";position:absolute;width:29px;height:54px;top:10px;left:23px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(90deg,#6d5b94 50%,var(--violet) 50%);transform:rotate(37deg)}
 .compass-art i{position:absolute;inset:22px;border:1px solid #a58ce0;border-radius:50%;z-index:1}
 .status{font-size:.74rem;color:var(--mut);text-align:center;margin-top:16px;display:flex;justify-content:center;align-items:center;gap:7px}
-.status:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.sync-widget{display:flex;align-items:center;justify-content:center;min-height:44px;width:min(100%,560px);margin:12px auto 0;background:#101e29;color:var(--cyan);font:inherit;font-size:.875rem;border:1px solid #366476;border-radius:10px;cursor:pointer;touch-action:manipulation}.sync-widget:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.status:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
 @media(max-width:355px){body{padding-left:12px;padding-right:12px}.card{padding:13px}.mark{width:22px;height:22px}.cardhead .name{gap:4px}.cardhead h2{font-size:.78rem}.metric{font-size:2.2rem}.hourglass .dots{grid-template-columns:repeat(13,minmax(0,1fr))}.day{font-size:.625rem}.ledger-meter{gap:6px}.mini-track{width:46px;height:46px}.meridian-body{gap:8px}.compass-art{width:70px;height:70px}.compass-art:after{left:19px;top:7px}}
 @media(prefers-contrast:more){:root{--mut:#e3e8f3}.card{border-color:var(--accent)}}
 @media(forced-colors:active){.dots i,.day i,.mini-track{border:1px solid CanvasText}.dots i.on,.day.on i,.mini-track i{background:Highlight;forced-color-adjust:none}}
@@ -117,6 +117,7 @@ small{display:block;color:var(--mut);font-size:.79rem;line-height:1.4;margin-top
     <div class="meridian-body"><div><strong>Today &amp; timeline</strong><small>Open Meridian to view your tasks and planning.</small></div><div class="compass-art" aria-hidden="true"><i></i></div></div>
   </a>
 </main>
+<button class="sync-widget" type="button" id="sync-widget">Sync iPhone widget</button>
 <p class="status">Read-only · Local records on this device</p>
 <script>
 "use strict";
@@ -166,6 +167,7 @@ function hourglass(now){
   const center=document.createElement("div");center.className="dial-content";
   const value=document.createElement("strong");value.textContent=elapsed+"%";center.append(value);
   const detail=document.createElement("span");detail.textContent="of horizon elapsed";center.append(detail);dial.append(center);el.append(dial);
+  return {weeks:left,week,percent:elapsed};
 }
 function forge(now){
   const s=read("forge:sessions:v2");
@@ -179,6 +181,7 @@ function forge(now){
   for(let i=0;i<7;i++){const d=new Date(monday);d.setDate(monday.getDate()+i);const cell=document.createElement("span");cell.className="day"+(dates.includes(iso(d))?" on":"")+(iso(d)===today?" today":"");cell.append(document.createElement("i"));const name=document.createElement("span");name.textContent=["M","T","W","T","F","S","S"][i];cell.append(name);strip.append(cell)}
   el.append(strip);
   const note=document.createElement("small");note.textContent=dates.length?"Last: "+parseDate(dates[dates.length-1]).toLocaleDateString("en-CA",{month:"short",day:"numeric"}):"No sessions yet";el.append(note);
+  return {count,days:Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return dates.includes(iso(d))}),weekStart:start,last:dates.length?dates[dates.length-1]:null};
 }
 function ledger(now){
   const days=read("lifeledger:v2"),m=read("lifeledger:model:v1");
@@ -199,17 +202,24 @@ function ledger(now){
   const track=document.createElement("div");track.className="mini-track";track.setAttribute("aria-hidden","true");const fill=document.createElement("i");const pct=Math.round(100*count/keys.length);fill.style.setProperty("--fill",pct+"%");track.append(fill);
   const pctLabel=document.createElement("strong");pctLabel.textContent=pct+"%";track.append(pctLabel);meter.append(track);
   const note=document.createElement("small");note.textContent=t?keys.length-count+" remaining":days===undefined?"No saved days":"No day saved yet";meter.append(note);el.append(meter);
+  return {done:count,total:keys.length};
 }
 function paint(){
   const now=new Date(),date=document.getElementById("date");
   date.textContent=now.toLocaleDateString("en-CA",{weekday:"long",month:"long",day:"numeric"});
   date.dateTime=iso(now);
-  hourglass(now);ledger(now);forge(now);
+  const h=hourglass(now),l=ledger(now),f=forge(now);
+  return {v:1,date:iso(now),updatedAt:now.toISOString(),hourglass:h&&Number.isInteger(h.weeks)?h:null,ledger:l&&Number.isInteger(l.total)?l:null,forge:f&&Number.isInteger(f.count)?f:null};
 }
 paint();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)paint()});
 window.addEventListener("pageshow",e=>{if(e.persisted)paint()});
 window.addEventListener("storage",paint);
+// Direct on-device handoff, only on the owner's explicit button tap.
+document.getElementById("sync-widget").addEventListener("click",()=>{
+  const snapshot=paint();
+  window.location.href="scriptable:///run/Glance?snapshot="+encodeURIComponent(JSON.stringify(snapshot));
+});
 </script>
 </body>
 </html>
