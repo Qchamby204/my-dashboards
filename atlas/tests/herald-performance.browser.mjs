@@ -74,7 +74,8 @@ async function check(engine,browser,width){
     });
     await p.screenshot({path:'herald-previews/'+engine.name()+'-'+width+'-performance'+(name?'-'+name:'')+'.png'});
     if(!anchor)return;
-    const overflow=await board.evaluate(el=>[el,...el.querySelectorAll('button,select,input,h2,h3,summary')]
+    const subject=name==='comparison'?anchor:board;
+    const overflow=await subject.evaluate(el=>[el,...el.querySelectorAll('button,select,input,h2,h3,summary')]
       .filter(n=>n.clientWidth&&(n.scrollWidth>n.clientWidth+2||n.getBoundingClientRect().right>innerWidth+1))
       .slice(0,6).map(n=>[n.nodeName,n.className,n.clientWidth,n.scrollWidth]));
     assert.deepEqual(overflow,[],'overflow on '+name+' '+JSON.stringify(overflow));
@@ -113,6 +114,9 @@ async function check(engine,browser,width){
       }
     }
     await board.locator('[data-hp-tab="hooks"]').click();
+    const results=board.locator('summary').filter({hasText:'All measured openings'});
+    await results.click();await capture('measured',results);
+    await results.click();
     assert.equal(await raw(),before,'exploring metrics must leave the saved record byte-for-byte unchanged');
     await board.locator('[data-hc=nextDraft]').first().click();
     await p.locator('[data-hc-field="title"]').waitFor();
