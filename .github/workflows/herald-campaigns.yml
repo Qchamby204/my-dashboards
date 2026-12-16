@@ -6,6 +6,7 @@ on:
       - 'shared/herald-*'
       - 'atlas/tests/herald-campaigns*'
       - 'atlas/tests/herald-performance*'
+      - 'atlas/tests/herald-followup*'
       - 'atlas/tests/herald-formats.test.mjs'
       - 'atlas/tests/herald-edits.test.mjs'
       - 'atlas/tests/herald-take.test.mjs'
@@ -29,11 +30,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test atlas/tests/herald-campaigns.test.mjs atlas/tests/herald-edits.test.mjs atlas/tests/herald-take.test.mjs atlas/tests/herald-overlay.test.mjs atlas/tests/herald-style.test.mjs atlas/tests/herald-formats.test.mjs atlas/tests/herald-performance.test.mjs
+      - run: node --test atlas/tests/herald-campaigns.test.mjs atlas/tests/herald-edits.test.mjs atlas/tests/herald-take.test.mjs atlas/tests/herald-overlay.test.mjs atlas/tests/herald-style.test.mjs atlas/tests/herald-formats.test.mjs atlas/tests/herald-performance.test.mjs atlas/tests/herald-followup.test.mjs
       - uses: ./.github/actions/setup-test-browsers
         id: browsers
         with:
           browsers: ${{ matrix.browser }}
+      - run: node atlas/tests/herald-followup.browser.mjs
+        env:
+          HERALD_BROWSER: ${{ matrix.browser }}
+          NODE_PATH: ${{ steps.browsers.outputs.node-path }}
       - run: node atlas/tests/herald-performance.browser.mjs
         env:
           HERALD_BROWSER: ${{ matrix.browser }}
