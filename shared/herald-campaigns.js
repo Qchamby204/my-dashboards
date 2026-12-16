@@ -36,7 +36,8 @@
   const signedFields=['audience','takeaway','source','why','add','change','pushback','evidence','hooks','picks',...segments,'clip2','linkedin','caption','caption2','resource','cut'];
   function revision(v){
     const c=v.campaign;
-    return JSON.stringify([v.title,v.script,v.kw,v.vert,Object.keys(v.opt||{}).sort().map(k=>[k,v.opt[k].t]),...signedFields.map(k=>c[k])]);
+    return JSON.stringify([v.title,v.script,v.kw,v.vert,Object.keys(v.opt||{}).sort().map(k=>[k,v.opt[k].t]),...signedFields.map(k=>c[k]),
+      ...(c.followUp?[globalThis.HeraldFollowup?.signature(c.followUp)??c.followUp]:[])]);
   }
   function approved(v){
     const r=v.campaign?.review;
@@ -99,6 +100,7 @@
       .sort((a,b)=>trialDue(a[1])-trialDue(b[1]));
     const due=plans.map((day,i)=>({day,i})).filter(x=>x.day&&!lives[x.i]).sort((a,b)=>a.day.localeCompare(b.day))[0];
     const completed=lives.every(Boolean),ok=approved(v);
+    if(due?.i===1&&due.day<=today&&c.followUp&&ok&&!globalThis.HeraldFollowup?.tested(c))return work(0,5,'Test your offer','Use a second account before sharing','practice',due.day);
     if(!completed&&due&&due.day<=today){
       const item=names[due.i]+' · '+(due.day===today?'Today':dayName(due.day));
       return ok?work(0,3,'Check publication',item,'hc-piece'+due.i,due.day):work(1,3,'Review before sharing',item,'hc-approval',due.day);
@@ -107,7 +109,10 @@
       const i=Number(trials[0][0]);
       return work(2,4,'Log 72-hour views',titleFor(i),'hc-measure'+i,String(trialDue(trials[0][1])));
     }
+    if(c.followDay&&c.followDay<=today)return work(2,5,'Review follow-up','Check the campaign in Salesforce','track',c.followDay);
     if(completed)return work(9,4,'Review results','All four pieces published','hc-business');
+    if(c.followUp&&!globalThis.HeraldFollowup?.linked(c))return work(3,5,'Check the offer','Match the ending to the resource','offer');
+    if(ok&&c.followUp&&!globalThis.HeraldFollowup?.tested(c)&&!c.live[0])return work(3,5,'Test your offer','Use a second account before sharing','practice');
     if(c.review?.outdated)return work(3,3,'Review the revision','The previous review no longer applies','hc-approval');
     if(!ok){
       if(proposePack(v))return work(5,0,'Preview scripts','Use a prepared draft or write your own','hc-kit');
@@ -280,7 +285,7 @@
   const campaigns=()=>S.videos.filter(hasCampaign).reverse();
   const current=()=>campaigns().find(v=>v.id===focusId);
   const html=x=>esc(x);
-  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas'].includes(location.hash),activeVariant=null;
+  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up'].includes(location.hash),activeVariant=null;
   const safeURL=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:'';}catch{return '';}};
   function visit(v,step=0){
     const oldToast=document.getElementById('toast');
@@ -290,6 +295,14 @@
     selectedGroup=step===1&&Number.isInteger(originIndex)&&originIndex>=0&&originIndex<9?Math.floor(originIndex/3):0;
     activeVariant=null;open=true;cur='vault';
     if(location.hash!=='#campaigns')history.pushState(null,'','#campaigns');
+    renderAll();window.scrollTo({top:0,behavior:'instant'});
+    document.querySelector('#hc h1')?.focus({preventScroll:true});
+  }
+  function openFollow(v,tab='offer'){
+    if(!window.HeraldFollowup)return warn('Reload Herald to open follow-up.');
+    pauseFilm();activeVariant=null;focusId='';open=true;cur='vault';
+    window.HeraldFollowup.select(v?.id,tab);
+    if(location.hash!=='#follow-up')history.pushState(null,'','#follow-up');
     renderAll();window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('#hc h1')?.focus({preventScroll:true});
   }
@@ -304,10 +317,10 @@
   function leave(){
     pauseFilm();activeVariant=null;
     open=false;focusId='';
-    if(['#campaigns','#ideas','#performance'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(['#campaigns','#ideas','#performance','#follow-up'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   }
   window.addEventListener('hashchange',()=>{
-    pauseFilm();activeVariant=null;open=['#campaigns','#ideas'].includes(location.hash);focusId='';
+    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up'].includes(location.hash);focusId='';
     if(open)cur='vault';
     else if(location.hash==='#performance')cur='metrics';
     renderAll();if(location.hash==='#performance')performanceView?.focus();
@@ -335,6 +348,7 @@
   function followTask(v,forced){
     if(!v)return visit();
     const task=forced||nextTask(v,todayISO(),Date.now(),filmProgress(v));
+    if(task.tab===5)return openFollow(v,task.target);
     visit(v,task.tab);
     const target=task.target&&document.getElementById(task.target);
     if(target)target.scrollIntoView({block:'start',behavior:'instant'});
@@ -460,7 +474,7 @@
     const pilotBox=existing?'':box('Try the CPP pilot','<blockquote>'+html(pilot.hooks[0])+'</blockquote>'+note('One episode, two clips, nine openings and a LinkedIn post. Save a sample draft to your Vault to try the workflow.')+actions(button('pilot','Start CPP pilot'),link(pilot.source,'Source video')));
     const row=({v,task})=>'<button class="hc-record" type="button" data-hc="resume" data-vid="'+html(v.id)+'"><strong>'+html(v.title)+'</strong><small>'+html(task.label)+' · '+livesOf(v).filter(Boolean).length+' of 4 published</small></button>';
     const backlog=top?box('Your campaigns',ranked.map(row).join('')+
-      (performanceView?actions(button('performance','What to record next')):'')):'';
+      (performanceView?actions(button('performance','What to record next'),button('followUp','Lead follow-up')):'')):'';
     return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('back','Script Vault','hc-inverse'))+
       '<div class="hc-strip">'+(top?button('resume',top.task.label,'hc-primary','data-vid="'+html(top.v.id)+'"')+'<span>'+summary(top.v)+'</span>':
         '<span>Brief</span><span>Hooks</span><span>Scripts</span><span>Review</span><span>Results</span>')+'</div>'+
@@ -481,6 +495,7 @@
     S.videos.push(v);openVid=v.id;
     const ok=save();visit(v);
     if(ok)toast('Campaign added to the Vault.');
+    return ok?v:null;
   }
   function ratios(c){
     const a=compare(c.views,c.followers,c.history);
@@ -761,7 +776,8 @@
 
   function packet(v){
     const c=v.campaign;
-    return [v.title,...recording(v).map(([label,s])=>label+'\n'+s),'YouTube description\n'+v.opt.desc.t,'Clip 1 caption\n'+(c.caption||''),'Clip 2 caption\n'+(c.caption2||''),'LinkedIn\n'+(c.linkedin||''),'Supporting evidence\n'+(c.evidence||''),'Version or cut\n'+(c.cut||'Draft')].join('\n\n');
+    return [v.title,...recording(v).map(([label,s])=>label+'\n'+s),'YouTube description\n'+v.opt.desc.t,'Clip 1 caption\n'+(c.caption||''),'Clip 2 caption\n'+(c.caption2||''),'LinkedIn\n'+(c.linkedin||''),'Supporting evidence\n'+(c.evidence||''),'Version or cut\n'+(c.cut||'Draft'),
+      ...(c.followUp?[window.HeraldFollowup?.packet(c.followUp)||'Check the applied offer.']:[])].join('\n\n');
   }
   // The edit log stores text only. Video is scoped to this visit to Scripts.
   const editBtn=(action,label,extra='',kind='')=>'<button type="button" class="hc-btn '+kind+'" data-edit="'+action+'" '+extra+'>'+html(label)+'</button>';
@@ -912,7 +928,7 @@
     if(activeVariant!=null&&items.length)return filmReader(v,items);
     return '<div id="ha" hidden></div><div class="hc-columns"><div>'+box('Recording session',filmSession(v,items)+
       disclosure('Episode and description',field('episode','YouTube script',v.script,14)+field('description','YouTube description',v.opt.desc.t,6)+actions(button('copyEpisode','Copy episode')))+
-      disclosure('Clip 1 · Shared body',segments.map((k,i)=>field(k,labels[i],c[k],3)).join('')+field('caption','Clip 1 caption',c.caption,3),true)+
+      disclosure('Clip 1 · Shared body',segments.map((k,i)=>field(k,labels[i],c[k],3)).join('')+field('caption','Clip 1 caption',c.caption,3)+actions(button('followUp','Lead follow-up')),true)+
       disclosure('Clip 2 · Separate idea',field('clip2','Second script',c.clip2,7)+field('caption2','Clip 2 caption',c.caption2,3)+actions(button('copySecond','Copy second script')))+
       disclosure('LinkedIn post',field('linkedin','Post copy',c.linkedin,10)+actions(button('copyPost','Copy post'))))+'</div><div>'+
       box('Clip 1 previews','<div id="hc-previews">'+previews(c)+'</div>')+
@@ -923,13 +939,18 @@
   }
   function missing(v){
     const c=v.campaign;
-    return [['episode',v.script],['source notes',c.evidence],['at least one opening',picked(c).length?'yes':''],['complete shared script',segments.every(k=>clean(c[k]))?'yes':''],['second clip',c.clip2],['LinkedIn post',c.linkedin],['two captions',clean(c.caption)&&clean(c.caption2)],['YouTube description',v.opt.desc.t],['version label',c.cut]].filter(([,val])=>!clean(val)).map(([k])=>k);
+    return [['episode',v.script],['source notes',c.evidence],['at least one opening',picked(c).length?'yes':''],['complete shared script',segments.every(k=>clean(c[k]))?'yes':''],['second clip',c.clip2],['LinkedIn post',c.linkedin],['two captions',clean(c.caption)&&clean(c.caption2)],['YouTube description',v.opt.desc.t],['version label',c.cut],['matching resource offer',!c.followUp||globalThis.HeraldFollowup?.linked(c)?'yes':'']].filter(([,val])=>!clean(val)).map(([k])=>k);
   }
   const statusText=v=>approved(v)?'Review recorded for this version':v.campaign.review?.outdated?'Content changed. Review this version again.':'Draft awaiting review';
+  function offerNote(c){
+    if(!c.followUp)return '';
+    if(!window.HeraldFollowup?.linked(c))return note('The ending or resource changed. Reapply or remove the offer.');
+    return note(c.followUp.keyword+' · '+(window.HeraldFollowup.tested(c)?'Second account test recorded on '+c.followTest.day:'Test from a second account before sharing Clip 1.'));
+  }
   function review(v){
     const c=v.campaign,r=c.review||{},ok=approved(v);
     return (c.origin?.remake?performanceView?.origin(v,S.videos)||'':'')+'<div class="hc-columns"><div>'+box('Review this version',
-      result('approval',html(statusText(v)))+actions(button('packet','Copy review pack'))+
+      result('approval',html(statusText(v)))+actions(button('packet','Copy review pack'),button('followUp','Lead follow-up'))+offerNote(c)+
       field('cut','Script or video version',c.cut,0,'placeholder="e.g. Script v1 or final cut v2"')+
       (ok?note('Reference '+r.ref+' · '+r.on)+actions(button('revoke','Clear review')):
         '<div id="hc-needs">'+needs(v)+'</div>'+check('verified','I checked the figures and source material for this version.',false)+
@@ -958,7 +979,7 @@
   }
   function results(v){
     const c=v.campaign,indices=c.hooks.map((_,i)=>i).filter(i=>picked(c).includes(i)||c.trials[i]?.posted||c.trials[i]?.views);
-    return '<div class="hc-columns"><div>'+box('Hook tests',note('Use 72-hour views from the same platform, format and audience type. Keep the comparison group unchanged for these trials.')+
+    return '<div class="hc-columns"><div>'+box('Hook tests',offerNote(c)+note('Use 72-hour views from the same platform, format and audience type. Keep the comparison group unchanged for these trials.')+
       field('platform','Test group',c.platform,0,'list="hp-groups" placeholder="e.g. Instagram Trial Reels" maxlength="100"')+
       '<datalist id="hp-groups">'+[...new Set(['Instagram Trial Reels','YouTube Shorts',...campaigns().map(x=>clean(x.campaign.platform)).filter(Boolean)])].map(g=>option(g,g)).join('')+'</datalist>'+
       field('topic','Topic',performanceView?.topicFor(v)??c.topic,0,'list="hp-topics" maxlength="80" placeholder="e.g. Retirement"')+
@@ -974,10 +995,14 @@
       }).join('')||note('Choose at least one hook to start.')))+
       '</div><div>'+(performanceView?'<section id="hc-snapshot" class="hc-box">'+performanceView.snapshot(v,logic,S.videos)+'</section>':'')+box('Business results','<div id="hc-business"></div>'+note('Use aggregate counts only. Keep individual inquiries in your approved CRM.')+
       pair(...['Requests','Qualified conversations','Meetings booked','New households'].map((name,i)=>field('total'+i,name,c['total'+i],0,'inputmode="numeric"')))+
-      field('learned','What should you repeat or change?',c.learned,4)+actions(button('ideaNext','Start a follow-up idea')))+
+      field('learned','What should you repeat or change?',c.learned,4)+actions(button('followUp','Track follow-up','','data-tab="track"'),button('ideaNext','Start a follow-up idea')))+
       box('Trial guidelines',note('If trials are approved, space spoken variants at least one hour apart and keep to four or fewer per day for one idea. Leave automatic sharing off. Compare the same 72-hour window for every variant.'))+'</div></div>';
   }
   function workspace(){
+    if(location.hash==='#follow-up'&&window.HeraldFollowup){
+      return window.HeraldFollowup.view({videos:campaigns(),head,button,option,pair,box,note,actions,disclosure,html,approved,invalidate,
+        today:todayISO,copy:copyText,render:renderAll,save:()=>window.HeraldImprovements?.persist()??save()});
+    }
     if(location.hash==='#ideas'&&window.HeraldDiscovery){
       return window.HeraldDiscovery.view({head,button,box,note,actions,disclosure,link,compare,benchmark,make,visit});
     }
@@ -1057,6 +1082,12 @@
     const btn=e.target.closest?.('[data-hc]');if(!btn)return;
     const act=btn.dataset.hc,i=Number(btn.dataset.index),v=current(),c=v?.campaign;
     switch(act){
+      case 'followUp':return openFollow(v||campaigns().find(x=>x.id===btn.dataset.vid),btn.dataset.tab||'offer');
+      case 'followPilot':{
+        const campaign=make(pilot);
+        if(campaign)openFollow(campaign);
+        return;
+      }
       case 'ideas':return findIdeas();
       case 'all':return visit();
       case 'pilotInfo':{

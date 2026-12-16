@@ -119,7 +119,7 @@
       creator:'Herald · '+v.title,source:c.source||'',evidence:c.evidence||'',
       why:'The recorded '+row.family.toLowerCase()+' opening reached '+ratioLabel(ratio)+' the median at 72 hours. Use the same tension in your own words.',
       change:instruction,add:c.learned||'',notes:remake?instruction:'',
-      intro:c.intro||'',point1:c.point1||'',point2:c.point2||'',point3:c.point3||'',cta:c.cta||''
+      intro:c.intro||'',point1:c.point1||'',point2:c.point2||'',point3:c.point3||'',cta:c.followUp?'':c.cta||''
     };
   }
   // Prefer downstream outcomes when choosing which client question to revisit.
