@@ -103,6 +103,8 @@ async function check(engine,browser,width){
     await click('pause');
     await action('resume').waitFor();
     await capture('paused');
+    const resume=await action('resume').boundingBox();
+    assert.ok(resume.height>=44&&resume.height<80&&resume.width>=130,'Keep Resume a thumb-sized button');
     if(width===393&&await clock.isVisible()){
       const frozen=await clock.textContent();
       await page.waitForTimeout(1200);
@@ -129,6 +131,11 @@ async function check(engine,browser,width){
     await reload();
     assert.deepEqual(await progress(),{done:0,total:7,next:0,approved:true});
     await capture('ready');
+    await root.locator('.film-extras summary').first().click();
+    await root.locator('[data-film-ready]').first().check();
+    await capture('setup',root.locator('.film-extras'));
+    await capture('list',root.locator('.film-list'));
+    assert.equal(await raw(),approved,'Setup checks are local to the filming session');
     await click('start');
     await checkLine(c.hooks[0]);
     await click('skip');

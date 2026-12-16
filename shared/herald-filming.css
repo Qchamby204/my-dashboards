@@ -120,7 +120,9 @@ html:has(#film-reader[open]) {overflow:hidden}
   color:#f7f3ea!important;background:#182b32!important;box-shadow:none!important;padding:9px 16px!important;
 }
 #view #hc #film-reader button.hc-btn[hidden] {display:none!important}
-#view #hc #film-reader button.film-bright {background:#ffcb90!important;color:#122329!important;border-color:#ffcb90!important;flex-grow:2}
+#view #hc #film-reader button.film-bright {background:#ffcb90!important;color:#122329!important;border-color:#ffcb90!important}
+#view #hc #film-reader .film-bottom button.film-bright {flex-grow:2}
+#view #hc #film-reader .film-break button.film-bright {flex:none;width:min(100%,15rem);min-height:50px}
 #view #hc #film-reader button[aria-pressed=true] {border-color:#91efd0!important;color:#91efd0!important}
 #view #hc #film-reader .film-bottom button {min-height:52px}
 @media(max-width:26rem){
