@@ -81,6 +81,14 @@ async function check(engine,browser,width){
     assert.equal(await sheet.locator('tbody tr').count(),6);
     assert.ok(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'Worksheet overflows the dialog');
     await capture('worksheet',null);
+    const contrast=await sheet.evaluate(el=>{
+      const luminance=colour=>colour.match(/[0-9.]+/g).slice(0,3).map(num=>+num/255)
+        .map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+      const a=luminance(getComputedStyle(el.querySelector('thead th')).color);
+      const b=luminance(getComputedStyle(el).backgroundColor);
+      return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    });
+    assert.ok(contrast>=4.5,'Worksheet header contrast '+contrast);
     if(width===1280){
       // Check the print action and stylesheet without opening a system print dialog.
       await page.evaluate(()=>{window.print=()=>{window.printRequested=true;};});
@@ -118,6 +126,8 @@ async function check(engine,browser,width){
     assert.equal(video.campaign.clip2,clip.clip2);
 
     await tab('practice').click();
+    await action('near').click();
+    await action('restart').click();
     await action('start').click();
     await action('no').click();
     await action('restart').click();
@@ -131,7 +141,7 @@ async function check(engine,browser,width){
     await capture('practice',tab('practice'));
     await action('consent').click();
     await action('restart').waitFor();
-    await capture('complete',tab('practice'));
+    await capture('complete',action('restart').locator('..').locator('..').locator('.hf-preview'));
     await action('restart').click();
     await action('start').click();
     await action('yes').click();
@@ -153,6 +163,46 @@ async function check(engine,browser,width){
     for(const [key,value] of Object.entries(totals))assert.equal(await count(key).inputValue(),value);
     await capture('track',tab('track'));
     assert.equal(await raw(),saved,'Reopening Track must preserve the saved record');
+    if(width===393){
+      // This entire review and check-off uses the isolated local fixture only.
+      const hc=name=>page.locator('#hc [data-hc="'+name+'"]').first();
+      const field=k=>page.locator('[data-hc-field="'+k+'"]');
+      const state=async()=>JSON.parse(await raw()).videos[0];
+      await flow.locator('#hf-day').fill('2020-01-01');
+      await flow.locator('#hf-day').blur();
+      await hc('all').click();
+      assert.match(await hc('resume').innerText(),/Review follow-up/);
+      await hc('resume').click();
+      await action('done').click();
+      assert.equal((await state()).campaign.followDay,'');
+      await hc('report').click();
+      assert.equal(await field('total0').inputValue(),'5');
+      await hc('followUp').click();
+      assert.equal(await tab('track').getAttribute('aria-pressed'),'true');
+      await tab('offer').click();
+      await hc('openReview').click();
+      await field('cut').fill('Local sample');
+      await field('ref').fill('TEST ONLY');
+      await page.locator('[data-hc-check="verified"]').check();
+      await hc('confirm').click();
+      assert.equal((await state()).status,'approved');
+      await hc('followUp').click();
+      await tab('practice').click();
+      await action('verify').click();
+      assert.ok((await state()).campaign.followTest.day);
+      assert.equal((await state()).status,'approved');
+      await tab('track').click();
+      await count('handled').fill('0');
+      assert.equal((await state()).status,'approved');
+      await tab('offer').click();
+      await keyword.fill('CPPMAP2');
+      await action('apply').click();
+      assert.equal((await state()).campaign.review.outdated,true);
+      assert.equal((await state()).campaign.followTest,undefined);
+      await action('detach').click();
+      assert.equal((await state()).campaign.cta,clip.cta);
+      assert.equal((await state()).campaign.total0,'5');
+    }
     assert.deepEqual(errors,[]);
     console.log('Passed follow-up dashboard',engine.name(),width);
   }catch(e){

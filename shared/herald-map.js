@@ -42,8 +42,8 @@
   const css=`
     html:has(#hm-map[open]),body:has(#hm-map[open]){overflow:hidden!important}
     #hm-map,#hm-paper{
-      --hm-bronze:#82471d;--hm-rule:#aba29a;
-      background:#fffdf9;color:#242539;color-scheme:light;
+      --hm-bronze:var(--neo-accent,#82471d);--hm-rule:var(--neo-line,#aba29a);
+      background:var(--neo-content-surface,#fffdf9);color:var(--neo-ink,#242539);
       font:400 1rem/1.45 var(--neo-font,Figtree,system-ui,sans-serif);
       text-align:left;overflow-wrap:anywhere;
     }
@@ -56,11 +56,11 @@
     }
     #hm-map::backdrop{background:rgba(20,19,36,.68)}
     #hm-map .hm-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;
-      position:sticky;top:0;background:#f1ebe3;padding:10px 14px;border-bottom:1px solid #d4ccc4}
+      position:sticky;top:0;background:var(--neo-inset,#f1ebe3);padding:10px 14px;border-bottom:1px solid #d4ccc4}
     #hm-map button[data-hm]{appearance:none;cursor:pointer;font:650 .92rem/1.25 var(--neo-font,Figtree,system-ui,sans-serif);
-      background:transparent;color:#332c3d;min-height:44px;min-width:44px;white-space:normal;overflow-wrap:anywhere;
+      background:transparent;color:var(--neo-ink,#332c3d);min-height:44px;min-width:44px;white-space:normal;overflow-wrap:anywhere;
       padding:8px 12px;border:0;border-radius:32px;box-shadow:none}
-    #hm-map button[data-hm=print]{color:white;background:var(--hm-bronze)}
+    #hm-map button[data-hm=print]{color:var(--neo-canvas,white);background:var(--hm-bronze)}
     #hm-map button[data-hm]:focus-visible{outline:3px solid #393365;outline-offset:2px}
     #hm-map button[data-hm]:active{filter:brightness(.78);text-decoration:underline}
     :is(#hm-map,#hm-paper) .hm-sheet{display:block;margin:0;padding:clamp(16px,5vw,40px)}
@@ -91,6 +91,11 @@
       }
       html body:has(#hm-paper)>:not(#hm-paper),body:has(#hm-paper)::before,body:has(#hm-paper)::after,#hm-map::backdrop{display:none!important}
       html body #hm-paper{display:block!important;box-sizing:border-box;width:100%;margin:0;padding:14mm;background:white;font-size:12pt}
+      html body #hm-paper,html body #hm-paper .hm-sheet{
+        --hm-bronze:#713c15;--hm-rule:#aba29a;color-scheme:light;background:white!important;color:#212232!important;
+      }
+      html body #hm-paper :is(h2,p,th,td){color:#212232!important;background:white!important;border-color:#aba29a!important}
+      html body #hm-paper :is(thead tr,tbody tr:last-child)>th{color:var(--hm-bronze)!important}
       #hm-paper .hm-sheet{padding:0}
       #hm-paper :is(tr,p){break-inside:avoid}
       #hm-paper .hm-prompt{padding-bottom:12mm}

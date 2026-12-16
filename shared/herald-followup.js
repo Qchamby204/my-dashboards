@@ -15,8 +15,8 @@
     if(others.some(v=>normalize(v.campaign?.followUp).keyword===keyword))return 'Another campaign uses this keyword. Choose a different one.';
     if(!resource||resource.length>80)return 'Give the resource a name of up to 80 characters.';
     if(!delivery||delivery.length>900)return 'Add the resource text or an approved HTTPS link, up to 900 characters.';
-    if(/@|(?:javascript|data|file|mailto):/i.test(resource+delivery))return 'Remove contact details. Keep email addresses and handles in the approved channel.';
-    if(/(?:\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.)/i.test(delivery.replace(/https:\/\/[^\s]+/gi,''))||/https?:\/\//i.test(resource))return 'Use an HTTPS link in the delivery field only.';
+    if(/@|mailto:/i.test(resource+delivery))return 'Remove contact details. Keep email addresses and handles in the approved channel.';
+    if(/\b(?:javascript|vbscript|data|file):/i.test(resource+' '+delivery)||/(?:\b[a-z][a-z0-9+.-]*:\/\/|\bwww\.)/i.test(delivery.replace(/https:\/\/[^\s]+/gi,''))||/https?:\/\//i.test(resource))return 'Use an HTTPS link in the delivery field only.';
     for(const link of delivery.match(/https:\/\/\S*/gi)||[]){
       try{const u=new URL(link);if(!u.hostname.includes('.')||u.username||u.password)throw Error();}
       catch{return 'Check the full HTTPS link before applying.';}
@@ -120,13 +120,12 @@
       actions(ctx.button('openReview','Open review','','data-vid="'+h(id)+'"'))));
   }
   function preview(){
-    return '<strong>'+status()+'</strong><p>'+h(conflict()?'Choose a keyword and resource to preview your closing line.':messages(draft).cta)+'</p>';
+    const sheet=normalize(draft).delivery===globalThis.HeraldMap?.text&&normalize(draft).resource==='Retirement Income Map';
+    return '<strong>'+status()+'</strong><p>'+h(conflict()?'Choose a keyword and resource to preview your closing line.':messages(draft).cta)+'</p>'+(sheet?ctx.actions(btn('preview','Preview worksheet')):'');
   }
   function applyTools(){
     const {note,actions}=ctx,error=conflict(),isSaved=saved();
-    const sheet=normalize(draft).delivery===globalThis.HeraldMap?.text&&normalize(draft).resource==='Retirement Income Map';
-    return (sheet?actions(btn('preview','Preview worksheet')):'')+
-      (error?'<p class="hf-problem" role="alert">'+h(error)+'</p>':'')+
+    return (error?'<p class="hf-problem" role="alert">'+h(error)+'</p>':'')+
       (isSaved?note('Applied to Clip 1. All selected openings share this ending.'):
         note('Applying replaces the spoken ending for every Clip 1 variant and resets its review and test. Other scripts stay as written.')+
         (record.live?.[0]||Object.values(record.trials||{}).some(t=>t.posted)?note('This clip has a publication history. Only the working script will change.'):'')+
@@ -138,7 +137,7 @@
   function replies(){
     const {note,actions}=ctx;
     if(conflict())return note('Complete the offer to see the messages. Never paste real contact details here.');
-    return note('Copy each draft for use in an approved channel. Stop on NO or no reply.')+
+    return note('Copy replies into an approved channel. Stop on NO or no reply. Herald never sends messages.')+
       Object.entries(messages(draft)).filter(([k])=>k!=='cta').map(([k,t],i)=>
         '<div class="hf-reply"><div><strong>'+h(labels[k])+'</strong>'+btn('copy','Copy',false,'data-key="'+k+'" aria-label="Copy · '+h(labels[k])+'"')+'</div>'+
         (k==='delivery'?ctx.disclosure('Read resource','<p class="hf-text">'+h(t)+'</p>'):'<p>'+h(t)+'</p>')+'</div>').join('')+
@@ -254,6 +253,8 @@
     if(!persist()){
       for(const k of Object.keys(record))if(!(k in before))delete record[k];
       Object.assign(record,before);selected.status=status;
+      $('#hf-notice').textContent='Offer change cancelled. Resolve the save issue, then try the change again.';
+      $('#hf-notice').scrollIntoView({block:'center',behavior:'instant'});
       return;
     }
     draft=suggestion(record);step='ready';
@@ -316,7 +317,8 @@
         return;
     }
     const comment=normalize(draft).keyword+(act==='near'?'?':'');
-    const next=({start:matches(draft.keyword,comment)?'asked':'near',near:matches(draft.keyword,comment)?'asked':'near',yes:'email',no:'declined',invalid:'retry',valid:'permission',consent:'optin',skip:'declinedUpdates',restart:'ready'})[act];
+    const match=matches(draft.keyword,comment)?'asked':'near';
+    const next=({start:match,near:match,yes:'email',no:'declined',invalid:'retry',valid:'permission',consent:'optin',skip:'declinedUpdates',restart:'ready'})[act];
     if(next){
       step=next;
       $('#hf-chat').innerHTML=chat();
