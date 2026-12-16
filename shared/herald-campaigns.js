@@ -302,6 +302,7 @@
     document.querySelector('#hc h1')?.focus({preventScroll:true});
   }
   function openStudio(v){
+    if(!document.getElementById('herald-save-error')?.matches(':not([hidden])'))document.getElementById('toast')?.classList.remove('show');
     if(!window.HeraldStudio)return warn('Reload Herald to open Script Studio.');
     pauseFilm();activeVariant=null;focusId='';open=true;cur='vault';
     window.HeraldStudio.select(v?.id);

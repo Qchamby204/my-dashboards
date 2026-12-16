@@ -70,6 +70,12 @@ async function check(engine,browser,width){
   };
   const commit=async()=>confirmation.locator('[data-hs=save]').click();
   try{
+    if(width===320){
+      await page.goto(url+'#studio');
+      await hook.waitFor();
+      assert.ok(await hook.inputValue(),'A new device can preview the CPP pilot without creating records');
+      assert.equal(await raw(),null,'No records created on visiting the example');
+    }
     await page.goto(url+'#campaigns');
     await page.waitForFunction(()=>!!window.HeraldImprovements);
     await hc('pilot').click();
@@ -88,6 +94,12 @@ async function check(engine,browser,width){
     assert.ok(suggested.trim()&&suggested!==c.hooks[0],'Fresh set should stage a new spoken opening');
     const spoken='When your last paycheque lands, how will you cover your next grocery bill?';
     await hook.fill(spoken);
+    if(width===393){
+      await action('back').click();
+      assert.equal(await hook.inputValue(),spoken,'Undo suggestion must keep later typed words');
+      await action('fresh').click();
+      await hook.fill(spoken);
+    }
     await action('bridge').click();
     await action('method').click();
     const method=await intro.inputValue();
@@ -107,6 +119,13 @@ async function check(engine,browser,width){
       const at=assembled.indexOf(clean(line),cursor);
       assert.ok(at>=cursor,'Missing or misplaced in rehearsal: '+line);
       cursor=at+clean(line).length;
+    }
+    if(width===393){
+      await action('timer').click();
+      await action('finish').waitFor();
+      await capture('timing',action('finish').locator('..'));
+      await action('finish').click();
+      await action('finish').waitFor({state:'hidden'});
     }
     await capture('rehearse',script);
     await review();
@@ -177,6 +196,24 @@ async function check(engine,browser,width){
       assert.ok(!copy.review?.checked&&!copy.review?.ref&&!copy.recordDay&&!separate.sched&&!separate.publishedDay);
       assert.ok(!copy.plans?.some(Boolean)&&!copy.live?.some(Boolean));
       assert.equal(Object.keys(copy.trials||{}).length,0,'A new draft should have no trials');
+    }
+    if(width===1280){
+      await action('rehearse').click();
+      await action('reader').click();
+      await page.locator('#hc-take').waitFor();
+      assert.equal(await raw(),saved,'Opening the reader cannot mark a take or approve the draft');
+      await hc('exitRead').click();
+      await hc('studio').click();
+      await action('hooks').click();
+      await hook.fill('What if my paycheque lands after the mortgage comes out?');
+      await action('rehearse').click();
+      await review();
+      const newer=JSON.parse(saved);
+      newer.videos[0].title='Revised in another tab';
+      await page.evaluate(s=>localStorage.setItem('herald:v1',s),JSON.stringify(newer));
+      await commit();
+      assert.match(await root.locator('#hs-message').innerText(),/newer Herald/);
+      assert.deepEqual(JSON.parse(await raw()),newer,'Refuse to overwrite newer records');
     }
     assert.deepEqual(errors,[]);
     console.log('Passed Script Studio',engine.name(),width);

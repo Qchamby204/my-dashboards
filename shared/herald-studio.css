@@ -62,3 +62,16 @@
   #view #hc #hs .hs-lead {border-color:currentColor}
   #view #hc #hs button[aria-pressed=true] {outline:2px solid currentColor}
 }
+#view #hc #hs .hs-diff>div {min-width:0}
+#view #hc #hs .hs-diff>div:last-child {padding:12px 15px;background:var(--hc-tint);border-radius:14px}
+#view #hc #hs .hs-diff .hs-prose {margin:7px 0 0}
+#view #hc #hs .hs-diff h3 {margin:0}
+@media(min-width:48rem){
+  #view #hc #hs .hs-diff {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:8px}
+  #view #hc #hs .hs-diff>div:first-child {padding:12px 0}
+}
+@media(max-width:47.99rem){
+  #view #hc #hs .hs-diff>div:first-child {padding:4px 0 12px}
+}
+#view #hc #hs #hs-timing {scroll-margin-top:calc(env(safe-area-inset-top) + 105px)}
+#view #hc #hs #hs-end:not(:empty) button {width:100%}

@@ -225,3 +225,26 @@ test('published, reviewed, filmed and trial copies are protected even when a tri
     assert.deepEqual(v,before);
   }
 });
+
+test('a revised reviewed or tested script keeps its evidence and starts with empty results',()=>{
+  const v=campaign(),c=v.campaign;
+  v.status='approved';v.sched='2026-12-21';
+  c.recordDay='2026-12-19';
+  c.trials[0]={posted:'2026-11-18T10:00',text:c.hooks[0],views:'1200'};
+  c.total2='1';c.takes={'Pain 1':'old'};c.review={ref:'Test',checked:true,snapshot:logic.revision(v)};
+  const before=structuredClone(v);
+  const copy=studio.fork(v,({title,episode,description,...data},source)=>({
+    id:'other',title,script:episode,opt:{desc:{t:description}},status:'draft',
+    campaign:{schema:1,fromId:source.id,plans:['','',''],live:['','',''],review:{},trials:{},...data}
+  }));
+  const w=stage(v),next=studio.apply(copy,w);
+  assert.equal(next.status,'draft');
+  assert.equal(next.campaign.evidence,c.evidence);
+  assert.equal(next.campaign.hooks[0],w.slots[0].text);
+  assert.equal(next.script,v.script);
+  assert.ok(!next.sched&&!next.campaign.recordDay&&!next.campaign.total2&&!next.campaign.takes);
+  assert.deepEqual(next.campaign.trials,{});
+  assert.ok(!logic.approved(next));
+  assert.ok(logic.approved(v));
+  assert.deepEqual(v,before);
+});

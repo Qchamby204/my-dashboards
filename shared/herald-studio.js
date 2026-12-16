@@ -127,7 +127,7 @@
   };
   function openDraft(v){
     const id=idOf(v),prior=sessions.get(id),version=serial(v);
-    if(prior&&prior.version===version)return prior;
+    if(prior&&prior.version===version){prior.v=v;return prior;}
     const initial=baseWork(v);
     const d={id,v,version,initial,work:clone(initial),alt:suggest(v),stage:'hooks',family:0,
       timings:[null,null,null],started:null,feedback:'',back:null};
@@ -141,7 +141,7 @@
   }
   function nav(){
     const steps=['hooks','bridge','rehearse'];
-    const title=demo()?'CPP pilot preview':copied()?'Protected version':'Campaign studio';
+    const title=demo()?'CPP preview':copied()?'Protected version':'Clip 1';
     return ctx.head(title,'Script Studio',source().title,ctx.button('all','Campaigns','hc-inverse'))+
       '<nav class="hc-nav" aria-label="Script Studio steps">'+steps.map((s,i)=>choice(s,['Hooks','Bridge','Rehearse'][i],draft.stage===s)).join('')+'</nav>';
   }
@@ -188,7 +188,7 @@
   }
   function hookStep(){
     const f=draft.family,slot=draft.work.slots[f];
-    return two(pane('Three ways in',familiesBar()+field('hook',lineName(slot.index),slot.text,3,role[f])+
+    return two(pane('Choose three hooks',familiesBar()+field('hook',lineName(slot.index),slot.text,3,role[f])+
       '<div class="hs-inline"><span id="hs-meter" class="hs-stat">'+h(wordTime(slot.text))+'</span>'+action('next','Next hook','hs-link')+'</div>'+
       '<div id="hs-advice">'+hookAdvice()+'</div>'+hookOptions()+
       (draft.alt?actions(action('fresh','Try three fresh hooks')):'')+
@@ -257,6 +257,7 @@
     const {work:w,family:i}=draft;
     return two(pane('Read it aloud',familiesBar()+'<div id="hs-timing">'+timing()+'</div>'+
       '<div class="hs-sheet" id="hs-script" tabindex="0">'+h(script(w,i)||'Add your first line to start rehearsing.')+'</div>'+
+      '<div id="hs-end">'+(draft.started==null?'':action('finish','Finish read','hc-primary'))+'</div>'+
       actions(action('next','Read next hook'),action('editBody','Edit body','hs-link'))+
       (w.episodeIntro!==undefined?more('YouTube opening',note(introParts().opening)+note(w.episodeIntro)):'')+
       more('Compare openings',w.slots.map((s,f)=>'<h3>'+h(families[f])+'</h3><p>'+h(s.text)+'</p>'+metric(script(w,f))).join(''))),
@@ -280,7 +281,7 @@
     const caption=demo()?'Save this sample as an editable campaign in the Script Vault.':
       newVersion?'This version has a production, review or results history. Your edits will go into a new draft with no approval, dates, recorded takes, keyword or results. The original stays intact.':
       'Save these changes in the current draft. The other six opening slots, second clip, captions and planned dates stay in place.';
-    const details=diff.map((item,i)=>more(item.label,'<h3>Current</h3><p class="hs-prose">'+h(item.before)+'</p><h3>Proposed</h3><p class="hs-prose">'+h(item.after)+'</p>',i===0)).join('');
+    const details=diff.map((item,i)=>more(item.label,'<div class="hs-diff"><div><h3>Current</h3><p class="hs-prose">'+h(item.before)+'</p></div><div><h3>Proposed</h3><p class="hs-prose">'+h(item.after)+'</p></div></div>',i===0)).join('');
     return '<section id="hs-confirm" class="hc-box" tabindex="-1"><h2>Review changes</h2>'+
       (diff.length||demo()?note(caption)+details+note('Saving a draft does not record approval or publish anything.')+
         actions(action('save',create?'Save new draft':'Save changes','hc-primary'),action('cancel','Keep editing')):
@@ -311,7 +312,7 @@
   }
   function view(config){
     ctx=config;
-    const selected=ctx.list.find(v=>v.id===requestId)||ctx.list[0]||ctx.sample;
+    const selected=ctx.list.find(v=>v.id===requestId)||ctx.list.find(v=>!requiresCopy(v))||ctx.list[0]||ctx.sample;
     draft=openDraft(selected);
     requestId=draft.id;
     return '<div id="hc"><div id="hs">'+render()+'</div></div>';
@@ -375,14 +376,17 @@
     draw(target|| (feedback?'#hs-message':null));
   }
   function readTimer(){
-    if(draft.started==null)draft.started=performance.now();
+    if(draft.started==null){draft.timings[draft.family]=null;draft.started=performance.now();}
     else{
       const elapsed=Math.round((performance.now()-draft.started)/1000);
       if(elapsed>=1)draft.timings[draft.family]=elapsed;
       draft.started=null;
     }
     root().querySelector('#hs-timing').innerHTML=timing();
-    root().querySelector('[data-hs=timer]').focus({preventScroll:true});
+    root().querySelector('#hs-end').innerHTML=draft.started==null?'':action('finish','Finish read','hc-primary');
+    const button=root().querySelector('[data-hs=timer]');
+    button.focus({preventScroll:true});
+    if(draft.started==null)root().querySelector('#hs-timing').scrollIntoView({block:'start',behavior:'instant'});
   }
   function handle(btn){
     const op=btn.dataset.hs,i=Number(btn.dataset.i),d=draft,f=d.family;
@@ -409,7 +413,7 @@
       case 'fresh':
         d.family=0;return stage(w=>w.slots.forEach((slot,j)=>{slot.text=d.alt.hooks[j];}),'Three new openings staged. Try each with the same bridge.');
       case 'pick':return stage(w=>{w.slots[f]={index:i,text:source().campaign.hooks[i]||''};},'Selected '+lineName(i)+'.');
-      case 'method':return stage(w=>{w.intro=d.alt.bridge;},'Bridge staged for all three openings.');
+      case 'method':return stage(w=>{w.intro=(text(w.intro).startsWith(identity)?identity+' ':'')+d.alt.bridge;},'Bridge staged for all three openings.');
       case 'identity':
         if(/\bquinton\b/i.test(d.work.intro))throw Error('Your name is already in this bridge.');
         return stage(w=>{w.intro=[identity,text(w.intro)].filter(Boolean).join(' ');},'Introduction added. Check your title before recording.');
@@ -421,7 +425,7 @@
       case 'back':if(d.back){d.work=d.back;d.back=null;d.feedback='Previous wording restored.';d.timings=[null,null,null];draw('#hs-message');}return;
       case 'reset':d.back=clone(d.work);d.work=clone(d.initial);d.timings=[null,null,null];return show('hooks');
       case 'copy':return ctx.copy(script(d.work,f),'Rehearsal script copied.');
-      case 'timer':return readTimer();
+      case 'finish':case 'timer':return readTimer();
       case 'review':return show('confirm','#hs-confirm');
       case 'cancel':return show('rehearse');
       case 'save':return commit();
@@ -446,12 +450,25 @@
     }else if(parts.includes(k))w[k]=el.value;else return;
     draft.feedback='';draft.timings=[null,null,null];
     root().querySelector('#hs-message').innerHTML='';
+    // Undo only the last suggestion. Manual edits made since then always win.
+    if(draft.back){
+      if(k==='hook')draft.back.slots[draft.family]=clone(w.slots[draft.family]);
+      else if(k==='episode'){
+        if(w.episodeIntro===undefined)delete draft.back.episodeIntro;
+        else draft.back.episodeIntro=w.episodeIntro;
+      }else draft.back[k]=w[k];
+      if(serial(draft.back)===serial(w)){
+        draft.back=null;
+        root().querySelector('[data-hs=back]')?.remove();
+      }
+    }
     if(k==='hook'||k==='intro')root().querySelector('#hs-meter').textContent=wordTime(el.value);
     if(k==='hook'){
       root().querySelector('#hs-live').innerHTML=preview();
       root().querySelector('#hs-advice').innerHTML=hookAdvice();
     }
     const footer=root().querySelector('.hs-foot');
+    if(!edited())footer.querySelector('[data-hs=reset]')?.remove();
     if(edited()&&!footer.querySelector('[data-hs=reset]'))footer.insertAdjacentHTML('beforeend',action('reset','Discard preview','hs-link'));
   });
   Object.assign(api,{view,select(id){requestId=id||'';}});
