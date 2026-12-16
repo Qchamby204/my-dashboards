@@ -136,12 +136,12 @@
       if(!v.title)continue;
       const c=v.campaign||{};
       const best=Object.entries(c.trials||{}).map(([k,t])=>({
-        ...benchmark(c.baseline,t.recheck?'':t.views,t.posted,now),opening:c.hooks?.[k]
+        ...benchmark(c.baseline,t.recheck?'':t.views,t.posted,now),opening:t.text||c.hooks?.[k]
       })).filter(x=>x.ratio>=3).sort((a,b)=>b.ratio-a.ratio)[0];
       const totals=[c.total2,c.total1,v.status==='published'?v.metrics?.leads:0];
       const i=totals.findIndex(t=>Number.isSafeInteger(Number(t))&&Number(t)>0);
       if(i<0&&!best)continue;
-      const reason=[best?best.ratio.toFixed(2)+'× your 20-trial median at 72 hours':'',i<0?'':(['Meetings booked','Qualified conversations','Leads recorded'][i]+' · '+Number(totals[i]))].filter(Boolean).join(' · ');
+      const reason=[best?(globalThis.HeraldPerformance?.ratioLabel(best.ratio)||best.ratio.toFixed(2)+'×')+' your 20-trial median at 72 hours':'',i<0?'':(['Meetings booked','Qualified conversations','Leads recorded'][i]+' · '+Number(totals[i]))].filter(Boolean).join(' · ');
       const angle=discoveryAngle(v.title)||{topic:'Follow-up',audience:c.audience||'',
         question:'What’s the next decision after “'+v.title.slice(0,200)+'”?',
         why:'The earlier piece drew a response. Look for the next unanswered question.',
@@ -154,7 +154,7 @@
   }
   function briefData(x,checked){
     const a=x.angle;
-    return {title:a.question,creator:x.source,source:x.url||'',views:x.views==null?'':String(x.views),
+    return {title:a.question,topic:a.topic,creator:x.source,source:x.url||'',views:x.views==null?'':String(x.views),
       history:x.history.join(' '),discoveryId:x.id,discoveryTitle:x.title,discoveryScan:checked||'',
       audience:a.audience,why:a.why,add:a.add,change:a.change,pushback:a.pushback,evidence:''};
   }
