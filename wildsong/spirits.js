@@ -43,10 +43,9 @@ function holdButton(){
  return btn(ico('note')+(S.hold?'Holding • Switch to release':'Release • Switch to hold'),'toggleNotes(true)','sea')
 }
 function harmonyAction(){
- if(busy)return;
- if(B.h<4)return tacticsMenu();
- if(!B.finaleId&&ally().hp)return finaleMenu();
- toggleNotes(false)
+ if(!B||busy||!ally().hp)return;
+ if(B.h===4&&!B.finaleId)return finaleMenu();
+ harmonyMenu()
 }
 function toggleNotes(menu){
  if(!B||busy)return;
@@ -72,7 +71,7 @@ function spiritFigure(m,own){
  if(own&&isAscended(m))return risenFigure(m);
  const n=affinity[m.id],variant=hasPose(m.id)&&(m.id<=9||!ev[m.id-1]),mirror=own?'mirror':'',aura=accents[n];
  const style=[0,4,8,9].includes(n)?'soar':n===3?'float':n===6?'solid':'lively';
- return '<div class="actor '+style+(m.starTide?' starTide':'')+(m.id<=9?' firstFighter line'+m.id:'')+(m.glow?' shiny':'')+'" style="--spark:'+aura+';--shade:'+cols[n]+';--speed:'+(1.75+m.id%7*.12)+'s"><div class="spiritFX">'+Array.from({length:7},(_,j)=>'<i style="--i:'+j+';--x:'+(8+rd(j,m.id)*82)+'%"></i>').join('')+'</div>'+(own&&starters.includes(m.id)?'<img alt="'+names[m.id]+'" class="idle overShoulder" src="first/'+m.id+'-back.webp">':img(m.id,'idle '+mirror))+(variant?'<img alt="" class="attackPose '+mirror+'" src="'+attackArt(m.id)+'">':'')+'<div class="guardShell"></div></div>'
+ return '<div class="actor '+style+(m.starTide?' starTide':'')+(m.id<=9?' firstFighter line'+m.id:'')+(m.glow?' shiny':'')+'" style="--spark:'+aura+';--shade:'+cols[n]+';--speed:'+(1.75+m.id%7*.12)+'s"><div class="spiritFX">'+Array.from({length:7},(_,j)=>'<i style="--i:'+j+';--x:'+(8+rd(j,m.id)*82)+'%"></i>').join('')+'</div>'+(own&&starters.includes(m.id)&&!voiceRedrawn(m.id)?'<img'+voiceTag(m.id+'b')+' alt="'+names[m.id]+'" class="idle overShoulder" src="first/'+m.id+'-back.webp">':img(m.id,'idle '+mirror))+(variant?'<img alt="" class="attackPose '+mirror+'"'+(voiceRedrawn(m.id)?voiceTag(m.id,'attack'):'')+' src="'+attackArt(m.id)+'">':'')+'<div class="guardShell"></div></div>'
 }
 function stance(own,m){
  if(motionLow)return;
@@ -80,29 +79,22 @@ function stance(own,m){
  const actor=f.querySelector('.actor');
  if(!actor?.classList)return;
  const targetPose=actor.querySelector?.('.attackPose');if(targetPose&&!targetPose.naturalWidth)return;
- if(hasPose(n)&&!secretId(n)&&(n<=9||!ev[n-1])&&!(own&&isAscended(ally()))&&m.p){
+ if(!voiceRedrawn(n)&&hasPose(n)&&!secretId(n)&&(n<=9||!ev[n-1])&&!(own&&isAscended(ally()))&&m.p){
   actor.classList.toggle('strike',true);
   setTimeout(()=>actor.classList.toggle('strike',false),quick?120:390)
  }
 }
 function storyPortrait(face,line,opts,bg){
  if(face===null)return '';
- let mood=opts.mood;
- if(mood===undefined&&face===4){
-  mood=/another minute|one more minute|her laugh|her voice|forgot how much|little rabbit|remember her|let me stay|mother.s voice|just one minute|crying/i.test(line)?2:
-    /whistle from|what if|wreck|handwriting|mum|mother|Ada|lost|squall|scared|shake|glacier|for help|strange|wrong|hide|hid |shadow|afraid/i.test(line)?1:
-    /battle|challenge|winner|beat you|crest|save|take the|ready|promise/i.test(line)?3:0
- }
- if(mood===undefined&&face===5)mood=bg===1||/sorry|logbook|safe|erased|forgive/i.test(line)?1:0;
- if(mood===undefined&&face===15)mood=/miss it|whistle|wrong|lost|sorry|mistake/i.test(line)?1:0;
- return closeFace(face)?'faces/'+face+'-'+(mood||0)+'.webp':portrait(face)
+ const pose=castPortrait(face,line,opts,bg);
+ return pose||(closeFace(face)?'faces/'+face+'-0.webp':portrait(face))
 }
 function stageFaces(face,opts,bg,line,r){
  const frame=$('castFrame'),marker=storyPortrait(face,line,opts,bg),animal=opts.partner;
  const key=marker+' '+animal;
  if(!placeCast(frame,face,opts,bg,line,r)&&r.face!==key){
-  frame.className=marker.startsWith('faces/')?'closeup':'';
-  frame.innerHTML=(marker?'<img class="speaking" src="'+marker+'" alt="">':'')+(animal?img(animal,'scenePet'):'');
+  frame.className=(/^(?:faces|players)\//.test(marker)?'closeup':'')+(animal?' withPartner':'');
+  frame.innerHTML=actorPicture(face,marker,true)+(animal?img(animal,'scenePet'):'');
   r.face=key
  }
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>positionCast(r))
@@ -162,17 +154,6 @@ function playbook(keys,hits){
  return best
 }
 function originalMate(){return [...S.team,...S.reserve].find(m=>m.first)?.id||S.starter}
-function finalCall(){
- const tune=motif();
- return tune.map((k,j)=>{
-  const keys=[(k+3)%6,(k+5)%6];keys.splice((k+j)%3,0,k);
-  return [4,()=>{whistle([k]);return (j?'Once more. ':'I’ll sing the note. You answer with your whistle. ')+tune.map((v,n)=>n<j?'✓ '+pipeNames[v]:n===j?'[ '+pipeNames[v]+' ]':'·').join('   ')},{partner:originalMate(),mood:j===2?0:3,answer:keys.indexOf(k),choices:keys.map(n=>[pipeNames[n],()=>{
-    whistle([n]);
-    if(n===k)return;
-    const body=$('speech').querySelector('p');body.textContent='Listen for '+pipeNames[k]+'. Your partner is holding the note for you.';whistle([k],false,.42);return false
-  }])}]
- })
-}
 function rideLesson(i){
  if(i===0)return [[7,'The rescue crew has a new rider! Tap Ride and choose Tidalis to swim. There’s a tide pool south of the Windways tower. The current kept you out until now.']];
  if(i===2)return [[19,'Redgale has followed the smoke all the way here. Choose Fly in Ride. Look for nests on the high rocks above every Windway.']];
@@ -197,6 +178,7 @@ function playFirstSong(){
  if(mode!=='choose')return;
  const tune=tunes[starters.indexOf(choice)],original=choice;
  whistle(tune,true);const current=screenEl.querySelector('.firstArt');
+ voiceMotion(current,'sing',1050,tune[2]);
  if(!motionLow)current.animate([{translate:'0 0'},{translate:'0 -13%'},{translate:'0 0'}],{duration:480,delay:540});
  setTimeout(()=>{if(mode==='choose'&&original===choice)cry(choice,true)},700)
 }
@@ -219,7 +201,8 @@ function closeFace(id){
  return id===0||id>=4&&id<=47
 }
 function versusArt(id){
- return closeFace(id)?'<img class="portraitHit" src="faces/'+id+'-'+(id===4?3:0)+'.webp" alt="">':person(id)
+ const art=storyPortrait(id,'',{expression:[0,4,10,26,48,57,66,75].includes(id)?'resolved':'guarded'});
+ return '<img class="portraitHit" src="'+art+'" alt="">'
 }
 const ribbonDyes=[
  ['Sea glass','#75efe2','#3cbab0'],['Tangerine','#ffad52','#f75630'],['Iris','#e5c0fd','#9662dc'],['Starlight','#ffefac','#f7b332']
@@ -281,7 +264,7 @@ function showPose(button,id){
  }
  const active=frame.classList.toggle('showPose');
  button.setAttribute('aria-pressed',String(active));
- button.innerHTML=active?ico('heart')+' At rest':ico('volt')+(ev[id-1]&&id>9?' Early sketch':' Attack pose');
+ button.innerHTML=active?ico('heart')+' At rest':ico('volt')+(ev[id-1]&&id>9&&!voiceRedrawn(id)?' Early sketch':' Attack pose');
  if(active){
   cry(id);
   if(!motionLow)picture.animate?.([{translate:'13% 0',scale:'.93'},{translate:'-6% 0',scale:'1.04',offset:.58},{translate:'0 0',scale:'1'}],{duration:390,easing:'ease-out'})

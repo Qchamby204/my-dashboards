@@ -76,7 +76,7 @@ function showEvolution(e,done){
 
 // An optional watch route lives on the southern bank, independent of chapter gates.
 const watchTitles=['Bread for two','A fare in salt','The kiln stamp','A chair in the roots','The false alarm','Names under ice','The night shift','Room at the table'];
-const watchFaces=[27,30,19,20,16,5,22,4];
+const watchFaces=[50,30,19,20,16,5,22,4];
 const watchTeams=[null,[20,11],null,[15,25,31],null,[37,29,21,41],null,[27,21,39,57,11]];
 function watchStep(){
  const n=S?.watch?.n;
@@ -109,7 +109,7 @@ function findWatch(){
  closeUI();if(n!==S.i)travel(n);clearToast();go('watch')
 }
 function watchNews(i){
- if(i===0&&!watchStep())return [[27,'That red lamp by the shop just came on. It hasn’t worked since the Lark went down. Bring Mira. There’s something I should show her.']];
+ if(i===0&&!watchStep())return [[50,'That red lamp by the shop just came on. It hasn’t worked since the Lark went down. Bring Mira. There’s something I should show her.']];
  if(watchStep()!==i+1||i===7)return [];
  return [[4,[
  'Crumbs on the ferry rail, all the way to Coral Key. I think our guide got a head start.',
@@ -123,17 +123,17 @@ function watchNews(i){
 }
 function watchCoda(){
  if(watchStep()<8)return [];
- return [[27,'I needed a second table. Wick brought six of his relations. Two of them insisted on sitting on the butter.',{bg:2}],
+ return [[50,'I needed a second table. Wick brought six of his relations. Two of them insisted on sitting on the butter.',{bg:2}],
  [4,S.watch.door?'The door stayed open all night. At dawn a woman came in, took off her wet boots and started setting places.':'We took supper down to the pier. A little boy was waiting there with a spoon in each hand. He’d heard there’d be soup.',{bg:2}]]
 }
 function watchIntro(i){
  switch(i){
  case 0:return [
-  [27,'I baked twelve buns the night the Lark sailed. Orlo collected eleven. Every morning since, I put one in that window.'],
+  [50,'I baked twelve buns the night the Lark sailed. Orlo collected eleven. Every morning since, I put one in that window.'],
   [4,'Kip, there are two birds on your sill. One’s pulling your apron string. The little one’s waiting for you to look away.',{partner:10}],
-  [27,'That one’s Wick. His mother used to carry the harbour watch’s red thread from lamp to lamp. Now he’s got hold of my chart.'],
+  [50,'That one’s Wick. His mother used to carry the harbour watch’s red thread from lamp to lamp. Now he’s got hold of my chart.'],
   [4,'There’s one warm bun left. We’ve been up since four. Who gets breakfast?',{choices:[['Feed the birds · +1 note',()=>{S.watch.share=false}],['Split it with Mira · +1 attack',()=>{S.watch.share=true}]]}],
-  [27,()=>S.watch.share?'That’s a good friend. Here, I’ve got crumbs in my cuffs for those two. Mind the jam on the chart.':'Wick’s saved half for his sister. That’s a first. Now look where his beak poked through the paper.']
+  [50,()=>S.watch.share?'That’s a good friend. Here, I’ve got crumbs in my cuffs for those two. Mind the jam on the chart.':'Wick’s saved half for his sister. That’s a first. Now look where his beak poked through the paper.']
  ];
  case 1:return [
   [30,'I know that thread. My gran paid for her crossing with a pinch of salt, wrapped up in a scrap of red cotton. I’ve got it here.'],
@@ -197,7 +197,7 @@ function finishWatch(i){
 function watchScene(i,replay=false){
  const rows=[
   [[4,'It’s a duty roster. There’s a fork and a spoon next to every name except the last one. That one’s just a chair.'],
-   [27,'My daughter drew that. She was six. She said a person out in the rain should always know there’s room at our table.']],
+   [50,'My daughter drew that. She was six. She said a person out in the rain should always know there’s room at our table.']],
   [[30,'Gran had a baby with her. Me. She said a girl in a big coat carried me all the way from the pier.'],
    [4,'My sleeves used to hang past my fingers. I kept tripping on the hem. Oh, Marin. That was you.']],
   [[19,'Twelve spoons, twelve seats. That one was made a year after the wreck. Someone was still ordering cutlery for a boat that didn’t exist.'],
@@ -214,7 +214,7 @@ function watchScene(i,replay=false){
    [4,'Wick, will you take the invitation over the ridge? That’s a long flight for those little wings. Wait. Look at his feathers.',{partner:10}]],
   [[4,'Wick flew straight past me when I called him back. Look at your wrist. He’s tied the little rabbit knot himself.',{partner:11}],
    [5,'I got to the door. Six hundred and four bricks. Then the girl in the big coat opened it for me.',{bg:2}],
-   [27,'I thought I’d be angry. I gave him my apron and made him wash up. We got through the first stack without saying a word.',{bg:2}],
+   [50,'I thought I’d be angry. I gave him my apron and made him wash up. We got through the first stack without saying a word.',{bg:2}],
    [4,'That last seat was for whoever came off watch. Which means there’s still one person outside. What should we do?',replay&&typeof S.watch.door==='boolean'?{bg:2}:{bg:2,choices:[['Leave the door open',()=>{S.watch.door=true;save()}],['Carry supper to the pier',()=>{S.watch.door=false;save()}]]}],
    [0,()=>S.watch.door?'You prop the door with a flour sack. A pair of wet boots appears on the threshold. Kip slides a bowl across the table.':'You carry a steaming pot down to the pier. Eleven chairs scrape behind you. By the time you sit down, the whole street has followed.',{bg:2}],
    [4,'Listen. Two taps. Your turn to sleep, Captain. We’ve got the light.',{bg:2,notes:[392,392,587,784]}]]
@@ -344,7 +344,9 @@ function crossingMemory(i){
 }
 function valeAfter(){
  if(typeof S.valeVisit!=='boolean')return [];
- return [['The morning ferry',S.valeVisit?'A man in a coat two sizes too small walks into the galley. The cook hands him a stack of dirty pots. They finish the song together.':'The first voice to come through the public horn is Vale’s. He gives his name, the date of the first test, and the names of every family still owed an answer.',{bg:2}]]
+ return S.valeVisit?
+  [[15,S.keptSound?'Your friend sneezed in the galley. I dropped an entire stack of plates. We heard what comes after the sneeze, though. The cook’s got a lovely laugh.':'The cook let me wash the pots again. He’s forgotten the same two words as ever. This morning I sang them for him.',{bg:2,changed:true,expression:'open',by:'Elias Vale · Morning ferry'}]]:
+  [[15,'My name is Elias Vale. I ordered the first test six hours before the Squall. I’m going to read the name of every family I owe an answer.',{bg:2,changed:true,expression:'hurt',by:'Elias Vale · Public horn'}]]
 }
 
 // A projected spiral sweeps behind the partner, across the foreground and

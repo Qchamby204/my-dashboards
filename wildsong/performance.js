@@ -149,6 +149,7 @@ async function fx(own,m){
  await wait(305);
  tone(m.t===7?660:heavy?75:105,.16,.05,m.t===7?'triangle':'sawtooth');
  if(motionLow){animate(dst,[{outline:'2px solid #fff'},{outline:'2px solid transparent'}],145)}else{
+ if(!blocked)voiceMotion(dst,'hit',heavy?358:285);
  animate(dst,recoilFrames(other.id,d,heavy,blocked),blocked?265:heavy?358:285);
  if(blocked)tone(440,.11,.025,'triangle',.055);
  if(heavy&&!blocked)animate($('field'),[{translate:'0 0'},{translate:'4px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],185)
@@ -217,14 +218,11 @@ function commitMove(){
 }
 function hintMove(k){if(!planning&&!busy&&B)readMoveBar(k)}
 function catchLabel(){
- if(!wild()||busy)return 'Catch';
- if(legendFight()&&opponent().hp>maxhp(opponent())/2)return 'Catch';
- if((S.items.chime||S.items.prism)&&chance(S.items.chime?'chime':'prism')===100)return 'Catch 100%';
- return duetReady()?'Catch ♪':'Catch'
+ return duetReady()?'Duet':'Befriend'
 }
 function battleCue(){
  if(busy||!ally().hp||B.switchTo!=null||B.them.stun||B.them.reversed===B.turn)return '';
- if(wild()&&!legendFight()&&!S.flags.taught&&!B.rare&&opponent().hp<maxhp(opponent()))return 'chime';
+ if(duetReady()&&(!legendFight()||!heavyTurn()))return 'duet';
  if(wild()&&!legendFight()||!moves[B.intent]?.p||B.turn<B.restUntil)return '';
  return heavyTurn()?'crest':''
 }

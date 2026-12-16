@@ -1,8 +1,8 @@
 'use strict';
-const attackArt=id=>id<=9?'first/'+id+'-pose.webp':'pose/'+id+'.webp';
+const attackArt=id=>voiceRedrawn(id)?wildlingSrc(id):id<=9?'first/'+id+'-pose.webp':'pose/'+id+'.webp';
 const firstTales=[
  ['A leaf-eared cub that plants acorns in its sleep.','Its striped tail marks the path through the brambles.','It lowers a flowering crown so the smallest wildlings can pick fruit.'],
- ['The sparks in its sneeze light the workshop lamps.','It learns to fly by chasing cinders above the kiln.','A single beat of its wings warns the villages below the caldera.'],
+ ['The sparks in its sneeze light the workshop lamps.','The eggs in the kiln hatch to the hum of its glass belly.','Three pipes sound the warning before the mountain wakes.'],
  ['It can hear you whistle from the other side of the sea.','It weaves a lace of bubbles around sleeping shoals.','It digs its claws into the seabed and holds back the tide.']
 ];
 function starterLook(id=3){
@@ -28,7 +28,7 @@ function showFirst(root,j,backTo=leaveFirst){
  modal('Starter evolutions',`<article class="firstBook" style="--shine:${accents[t]};--vista:url(first/vista${final}.webp)">
  <div class="firstTabs">${all}</div>
  <section class="firstScene"><div class="firstMist"></div>
- <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait">${!awake?'<img class="firstStrike" alt="" src="'+attackArt(id)+'">':''}
+ <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${!awake||id===6?voiceTag(id,awake?'sing':'idle'):''}>${!awake?'<img class="firstStrike"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'">':''}
  <div class="firstCaption"><h2>${title}</h2>${awake?'':`<button onclick="firstStrike(this,${id})" aria-pressed="false">${ico('volt')} Attack</button>`}${call}</div></section>
  <div class="firstRow">${stages}</div>
  <div class="firstWords" aria-live="polite"><b>${move}</b><p>${details}</p></div>${select}</article>`,backTo)

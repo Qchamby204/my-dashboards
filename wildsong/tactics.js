@@ -107,29 +107,86 @@ function startTactics(){
  if(B.kind==='choir'&&S.choir===3&&!B.veteran&&S.flags.miraRehearsals>=2){
   B.h=4;B.log='Your first whistle comes back from the pier. Harmony is full!';whistle()
  }
- if(B.kind==='choir'&&S.choir===3&&S.caught.includes(50))for(let f of B.foes){f.lv=60;f.hp=maxhp(f)}
- portFight();keyFight();coalFight();forestBattle();predict()
+ if(B.kind==='choir'&&S.choir===3&&S.flags.coda)for(let f of B.foes){f.lv=60;f.hp=maxhp(f)}
+ portFight();keyFight();coalFight();forestBattle();predict();
+ if(learningFight())B.log=keeperPrompt()
+}
+// The trail match teaches one action. In the hall the same action
+// takes down the keeper’s resistance for the rest of that battle.
+// Preview and combat must test the same pre-hit state.
+const keeperLessons=[
+ ['Guard a heavy hit or switch into a gust.', 'Guard or turn gust'],
+ ['Use a strong matchup or change your move’s type.', 'Change attack type'],
+ ['Hit with full Harmony or Guard a foe below half HP.', 'Spend four notes'],
+ ['Use two different moves in a row.', 'Change moves'],
+ ['Guard a heavy hit before it steals your notes.', 'Guard a heavy hit'],
+ ['Slow a rival or switch to a healthy partner.', 'Slow or switch'],
+ ['Use a quick move or build up with a support move.', 'Quick or support'],
+ ['Clear a boost or strike with full Harmony.', 'Clear or release']
+];
+function learningFight(){return B.kind==='guard'||B.kind==='gym'}
+function keeperLabel(){
+ return B.kind==='gym'&&!B.lessonDone?keeperLessons[S.i][1]:fieldLabel()
+}
+function keeperPrompt(){
+ if(!learningFight()||B.lessonDone)return '';
+ return (B.kind==='guard'?'Practice · ':'Break defence · ')+keeperLessons[S.i][0]
+}
+function answersKeeper(action,m,powered){
+ if(!learningFight()||B.lessonDone)return false;
+ const hit=action==='move',guard=action==='guard',swap=action==='swap',prior=moves[B.us.prior];
+ switch(S.i){
+  case 0:return guard&&heavyTurn()||swap&&windBeat()==='gust';
+  case 1:return hit&&m.p>0&&(strong(m.t,affinity[opponent().id])>1||!!prior&&prior.t!==m.t);
+  case 2:return hit&&powered||guard&&opponent().hp*2<maxhp(opponent());
+  case 3:return hit&&!!prior&&prior.key!==m.key;
+  case 4:return guard&&heavyTurn();
+  case 5:return swap||hit&&['slow','trail'].includes(m.fx);
+  case 6:return hit&&(!m.p||m.fx==='swift');
+  case 7:return hit&&(powered||['purge','hook','invert'].includes(m.fx))
+ }
+}
+function answerKeeper(action,m,powered){
+ if(!answersKeeper(action,m,powered))return;
+ B.lessonDone=true;
+ const practice=B.kind==='guard';
+ if(practice)B.h=Math.min(4,B.h+1);
+ popup(practice?'Good timing!':'Defence down!',practice,'#abeeda');
+ song([494,659,784])
 }
 function tacticsMenu(){
  if(busy||!B)return;
- const ability=legendFight()?'<p>'+legendById(opponent().id).power+' A chime works at half HP or below. Four notes guarantee a catch.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+'</p>':'';
-
+ const ability=legendFight()?'<p>'+legendById(opponent().id).power+' Guard a heavy attack to sing, even at full health. At half HP you can sing or use a chime.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+'</p>':'';
+ const lesson=keeperPrompt();
  modal('Battle plan',`<div class="stack">
- ${windPlan()}${finaleLink()}${scout()}${switchPlan()}${burstPanel()}
+ ${lesson?'<p><b>'+lesson+'</b> '+(B.kind==='gym'?'Until then, the keeper’s team takes 35% less damage.':'Earn one extra note for practising. The keeper will test you on this.')+'</p>':''}
+ ${windPlan()}${scout()}${switchPlan()}
  ${B.barrier?'<p>Break the shield by guarding a heavy hit or landing a Harmony attack.</p>':''}
- ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}<p>Guard blocks 80% of a hit. Guard a heavy attack to break shields, stagger each foe once and earn two notes. Guard needs one turn to recover.</p>
- <p><b>${B.h}/4 Harmony</b> • Vary your moves to build notes. Choose whether to spend four on your next attack. A chime always uses a full meter.</p>
- ${holdButton()}
- ${btn('Rally • '+rallyCost()+' notes',"turn('rally')",'primary',B.h<rallyCost())}<small>Heal 45% HP and clear burn, slow and daze before the rival moves.</small>
- ${btn('Relay • '+relayCost()+' notes','relayUI()','sea',B.h<relayCost()||!party().some(m=>m!==ally()&&m.hp))}<small>Switch for free and pass your stat boosts to your teammate.</small>
+ ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}
  ${mateNotice()}
  ${S.charm!==''&&charms[S.charm]?'<p class="sub">'+charms[S.charm].join(' • ')+'</p>':''}
+ ${btn('Harmony · '+B.h+'/4','harmonyMenu()','sea')}
  ${legendFight()?btn('Leave battle',"turn('run')",'small'):''}
  ${btn('Back','closeUI()','small')}</div>`)
 }
+function harmonyMenu(){
+ if(!B||busy||!ally().hp)return;
+ const heal=rallyCost(),swap=relayCost(),power=bursts[affinity[ally().id]];
+ const canSwap=party().some(m=>m!==ally()&&m.hp);
+ modal('Harmony · '+B.h+'/4','<div class="stack spendNotes">'+
+  '<p>'+(S.hold?'Ordinary moves keep your notes.':'At four notes, your next attack spends them for 65% more damage.')+'</p>'+
+  btn(S.hold?'Allow boosted hits':'Hold notes for later','toggleNotes(false);harmonyMenu()','small')+
+  finaleLink()+
+  btn('Heal · '+heal+' notes',"turn('rally')",'sea',B.h<heal)+
+  '<small>Restore 45% HP and clear burn, slow and daze before your rival moves.</small>'+
+  (canSwap?btn('Switch · '+swap+(swap===1?' note':' notes'),'relayUI()','sea',B.h<swap)+'<small>Keep your boosts and take your turn with another partner.</small>':'')+
+  (isGrown(ally().id)&&!B.burstUsed?btn(power[0]+' · 2 notes','useBurst()','sea',B.h<2)+'<small>'+power[1]+' Free action, once per team.</small>'+
+   (canWake(ally())?btn('Awaken · 4 notes','wakeStarter()','sea',B.h<4)+'<small>For three turns deal 35% more damage and take 20% less. Replaces '+power[0]+'.</small>':''):'')+
+  btn('Battle plan','tacticsMenu()','small')+'</div>')
+}
 function relayCost(){return S.charm===6?1:2}
 function relayUI(){
- modal('Relay','<div class="teamRows">'+party().map((m,i)=>teamRow(m,i,"turn('relay',"+i+")",!m.hp||i===B.ally)).join('')+'</div>',tacticsMenu,true)
+ modal('Switch with Harmony','<div class="teamRows">'+party().map((m,i)=>teamRow(m,i,"turn('relay',"+i+")",!m.hp||i===B.ally)).join('')+'</div>',harmonyMenu,true)
 }
 function extraCommand(action,idx){
  if(action==='relay'){
@@ -148,6 +205,7 @@ function extraCommand(action,idx){
 }
 function tacticalDamage(own,dmg,powered,m,preview=false){
  let target=own?opponent():ally();
+ if(own&&B.kind==='gym'&&!B.lessonDone&&!answersKeeper('move',m,powered))dmg*=.65;
  dmg=arenaHit(own,dmg,powered,m,preview);
  if(own){
  if(S.charm===2&&ally().hp<maxhp(ally())/2)dmg*=1.2;
@@ -160,7 +218,7 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  if(heavyTurn())dmg*=1.65;
  if(B.us.fresh&&S.charm===0)dmg*=.7;if(!preview)B.us.fresh=false;
  if(B.guarding&&!preview){
- dmg*=.2;
+ dmg*=.2;answerKeeper('guard');
  if(heavyTurn()){
  if(!B.them.staggered||B.barrier){B.them.stun=true;B.them.staggered=true;B.shattered=true}B.barrier=false;
  popup('Perfect!',true,'#85fffa');song([392,659,988])

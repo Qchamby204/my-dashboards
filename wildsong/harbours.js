@@ -1,50 +1,34 @@
 'use strict';
-// Keep the main square and ferry spawn stable. Give each coast a walkable
-// neighbourhood around them. Offsets are relative to the landing mosaic.
+// Coordinates relative to the central mosaic. The player and air stop keep
+// the original arrival tile. The coastline, approaches and residents vary.
+// [rest, market, lodge, studio, friend, dock, first stop of resident]
 const harbourPlans=[
- [['rest',-5,41],['shop',5,41],'lodge','captain'],
- [['atoll1',-5,43],['atoll2',5,40],'atoll0','haven5'],
- [['kiln2',-5,40],['kiln5',5,43],'millHouse','kiln1'],
- [['fern1',-5,42],['fern2',5,41],'fern3','fern4'],
- [['outposts5',-5,40],['outposts1',5,42],'regionart4','windTower'],
- [['snowHouse',-5,43],['outposts8',5,41],'regionart5','snowHouse'],
- [['fern5',-5,41],['haven6',5,43],'fern6','regionart6'],
- [['regionart7',-5,42],['atoll3',5,40],'regionart8','regionart7']
+ [['rest',-5,41],['shop',5,41],['lodge',9,41],['captain',-9,41],[2,40],[0,50],[-3,44]],
+ [['atoll1',-4,43],['atoll2',3,40],['atoll0',8,42],['haven5',-9,40],[-2,40],[8,49],[5,44]],
+ [['kiln2',7,40],['kiln5',-5,43],['millHouse',-9,40],['kiln1',3,40],[1,44],[-7,50],[-2,44]],
+ [['fern1',-6,42],['fern2',6,41],['fern3',9,45],['fern4',-2,39],[3,44],[3,50],[6,43]],
+ [['outposts5',4,40],['outposts1',-4,42],['regionart4',9,40],['windTower',-9,43],[-2,39],[-5,49],[3,45]],
+ [['snowHouse',5,43],['outposts8',-5,41],['regionart5',8,39],['snowHouse',-9,44],[2,41],[9,50],[-6,44]],
+ [['fern5',-4,41],['haven6',6,43],['fern6',-9,43],['regionart6',2,39],[-1,44],[-8,49],[3,42]],
+ [['regionart7',6,42],['atoll3',-6,40],['regionart8',10,40],['regionart7',-10,42],[0,39],[1,51],[-4,43]]
 ];
 function loadHarbourArt(){
  for(const [id,n] of [['snowHouse',8],['millHouse',7],['windTower',2],['hoist',6]])deferArt(townArt,id,'scenery/'+n+'.webp')
 }
 function buildHarbour(add,pave){
  if(!onMainland()||!S.i)return;
- const cx=south(),[rest,market,house,studio]=harbourPlans[S.i];
- // A removed tree must never leave an invisible wall behind.
- function clearFront(x,y,w,h){
-  trees=trees.filter(t=>{
-   if(Math.abs(t.x-x)>w||t.y<y-h||t.y>y+h)return true;
-   if(Number.isInteger(t.x)&&Number.isInteger(t.y)&&terrain(t.x,t.y)==='X'&&
-      !landmarks.some(p=>Math.abs(p.x-t.x)<=p.radius&&p.y===t.y))setCell(t.x,t.y,'.');
-   return false
-  })
+ const cx=south();
+ for(const [n,id] of ['heal','shop','home','studio'].entries()){
+  const p=thingsMap.get(id),{x,y}=p;
+  Object.assign(p,{dressing:harbourPlans[S.i][n][0],w:id==='heal'?3.86:3.65,h:3.83});
+  // Remove foreground decorations, retaining any solid obstacle.
+  trees=trees.filter(t=>Math.abs(t.x-x)>1.88||Math.abs(t.y-y)>.95||terrain(t.x,t.y)==='X'&&Number.isInteger(t.x)&&Number.isInteger(t.y));
+  for(let j=-1;j<=1;j++)pave(x+j,y+1,':')
  }
- for(const [id,[dressing,dx,y]] of [['heal',rest],['shop',market]]){
-  const p=thingsMap.get(id),x=cx+dx;
-  for(let j=-1;j<=1;j++)for(let k=-1;k<=0;k++)setCell(p.x+j,p.y+k,':');
-  // Put the doorway on a lane and remove any foreground foliage from it.
-  clearFront(x,y,1.87,1.56);
-  for(let j=-1;j<=1;j++){
-   for(let k=-1;k<=0;k++)setCell(x+j,y+k,'X');
-   pave(x+j,y+1,':')
-  }
-  const pathX=x-2*Math.sign(dx);
-  for(let v=Math.min(42,y+1);v<=Math.max(42,y+1);v++)pave(pathX,v,':');
-  Object.assign(p,{dressing,x,y,w:id==='heal'?3.86:3.65,h:3.83})
- }
- thingsMap.get('studio').dressing=studio;
- thingsMap.get('home').dressing=house;
  if(!cinderCoast())return;
  for(const [id,x,y] of [['dockLift',cx-2,40],['copperLift',78,51]]){
   pave(x,y,':');pave(x,y+1,':');
-  clearFront(x,y,1.26,.95);
+  trees=trees.filter(t=>Math.abs(t.x-x)>1.26||Math.abs(t.y-y)>.95||terrain(t.x,t.y)==='X');
   add(id,x,y,'Kiln lift','hoist',2.48,2.9,{kilnLift:true});
   setCell(x,y,'X')
  }

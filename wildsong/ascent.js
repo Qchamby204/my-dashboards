@@ -5,7 +5,7 @@ function owlLine(id,clickable){
  return '<div class="owlPath">'+[109,110,111].map((k,j)=>'<button '+(clickable&&k!==id?'onclick="entry('+k+')"':'disabled')+' class="'+(k===id?'selected':'')+'">'+img(k)+'<b>'+names[k]+'</b><small>'+['Lv. 10 • 12 bond','Morning','Dusk'][j]+'</small></button>').join('')+'</div>'
 }
 const dawnWing=m=>m?.id===109&&m.lv>=10&&m.bond>=12&&bellCoast()&&portTime()!==2&&!portState().storm?(festivalNight()?111:110):0;
-const awakeImg=id=>'first/awake'+id+'.webp';
+const awakeImg=id=>voiceRedrawn(id)?wildlingSrc(id):'first/awake'+id+'.webp';
 const awakenedTitle=id=>['Crown of spring','Sunfire','Tidal crown'][id/3-1];
 const canWake=m=>S.haven?.ending&&[3,6,9].includes(m.id);
 function bellGrowth(m,i){
@@ -28,7 +28,7 @@ function isAscended(m){
  return !!(B?.ascend&&B.ascend.slot===B.ally&&B.ascend.id===m.id&&B.turn<B.ascend.until)
 }
 function risenFigure(m){
- return '<div class="actor soar sunCrown" style="--speed:2s;--spark:'+accents[affinity[m.id]]+';--shade:'+cols[affinity[m.id]]+'"><img class="idle mirror" alt="Awakened '+names[m.id]+'" src="'+awakeImg(m.id)+'"><div class="guardShell"></div></div>'
+ return '<div class="actor soar sunCrown" style="--speed:2s;--spark:'+accents[affinity[m.id]]+';--shade:'+cols[affinity[m.id]]+'"><img class="idle mirror"'+voiceTag(m.id,'sing')+' alt="Awakened '+names[m.id]+'" src="'+awakeImg(m.id)+'"><div class="guardShell"></div></div>'
 }
 function wakePanel(){
  if(!canWake(ally()))return '';

@@ -119,7 +119,7 @@ function soundGoal(){
  if(finishedSurvey(b))return ['up','Back upstairs','Take the stairs up. Your treasure map marks a hidden outcrop.'];
  if(s.floor===1)return b.tuned?['down','Descend to floor II',q.depth]:['device',q.engine,'Study the mechanism and recover the next part of the story.'];
  if(s.index<3&&!b.trial)return ['heart',chamberTests[s.index],['Follow a little Chillip to the edge of the ice. A bundle is drifting away.','Four passengers need to cross the channel before the lantern fades.','Find Sable by the glass tree. Rest at the spring before the match.'][s.index]];
- return ['heart',s.index===3?(b.pact?'Answer the first call':'Find Umbrelune'):q.end,s.index===3&&!b.pact?'Weaken the legendary wildling to half HP, then ring a chime.':q.ask]
+ return ['heart',s.index===3?(b.pact?'Answer the first call':'Find Umbrelune'):q.end,s.index===3&&!b.pact?'Guard a heavy hit, then answer the song.':q.ask]
 }
 function soundJournal(){
  if(!onSounding()||B)return;
@@ -299,7 +299,7 @@ function soundAction(id){
  if(id==='device')return b.tuned?msg(q.engine,q.depth,()=>go('down'),'Go downstairs'):surveyPuzzle();
  if(id==='heart'){
   if(finishedSurvey(b))return k===3?firstSongEnding():msg(q.end,q.results[b.choice],()=>go('up'),'Return upstairs');
-  if(k===3&&!b.pact)return modal('Star-tide Umbrelune',`<div class="stack">${surveyBanner(3,'A shape in the tide','Legendary expedition')}<div class="dialogue">${img(49)}<p>At half health you can ring a chime. Fill all four Harmony notes for a sure catch. Guard each third turn.</p></div><small>${S.items.chime} chimes · ${S.items.prism} prism chimes. You can retry here.</small>${btn('Answer the call · Lv. 60','callStarTide()','primary',!S.items.chime&&!S.items.prism)}${btn('Find chimes',"go('shop')",'small')}</div>`);
+  if(k===3&&!b.pact)return modal('Star-tide Umbrelune',`<div class="stack">${surveyBanner(3,'A shape in the tide','Legendary expedition')}<div class="dialogue">${img(49)}<p>Guard on the third turn. When Umbrelune listens, sing a duet. A chime also works at half HP.</p></div><small>${S.items.chime} chimes · ${S.items.prism} prism chimes. You can retry here.</small>${btn('Answer the call · Lv. 60','callStarTide()','primary')}${btn('Find chimes',"go('shop')",'small')}</div>`);
   if(k<3&&!b.trial)return chamberTrial();
   return surveyChoice()
  }

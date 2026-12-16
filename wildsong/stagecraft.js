@@ -142,6 +142,7 @@ async function playFinale(own,m,blocked){
  if(B!==battle)return;
  tone(blocked?880:base*.5,.35,.062,'triangle');tone(blocked?1175:base*1.5,.26,.045,'sine',.046);
  if(!motionLow){
+  if(!blocked)voiceMotion(dst,'hit',365);
   animate(dst,recoilFrames((own?opponent():ally()).id,d,true,blocked),blocked?240:365);
   if(!blocked)followMove(own,true)
  }

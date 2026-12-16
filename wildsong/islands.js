@@ -46,13 +46,14 @@ function paint(i){
  if(onSounding()&&S.soundings.floor)carveChamber(surface.getContext('2d'),S.soundings.index);
  return surface
 }
-function go(id){
+function go(id,direct=false){
  if(mode!=='map')return;
  path=[];onArrival=null;targetTile=null;
  closeUI();let p=thingsMap.get(id);if(!p)return;
  if(bellCoast()&&S.haven?.explore&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
  if(p.special&&mount()!=='fly'&&mount()!==p.special)return rideTo(id);
  let r=bestTrail(p);if(!r){toast(!railMode()&&!bridgeOpen()&&!vaultMode?'The crossing is closed. Check your journal.':'Find a path around the water.');return}
+ if(!direct&&firstWalk()&&id===taskId()&&r.length>4)return pointToGoal();
  path=r;onArrival=id;targetTile=null;routeFeedback();if(!path.length)arrive()
 }
 function arrive(){let id=onArrival;onArrival=null;targetTile=null;routeFeedback();if(id)interact(id)}
@@ -60,7 +61,7 @@ function mapTap(e){
  if(mode!=='map'||busy||over.innerHTML)return;
  let x=(e.clientX-innerWidth/2)/unit+camX,y=(e.clientY-innerHeight/2)/unit+camY;
  let p=findTap(e,x,y);
- if(p){go(p.id);return}
+ if(p){go(p.id,true);return}
  if(!mount()&&!clock&&Math.abs(x-buddyX)<Math.max(.62,19/unit)&&Math.abs(y-(buddyY-.24))<Math.max(.66,20/unit))return checkIn();
  onArrival=null;routeFeedback();
  let u=Math.round(x),v=Math.round(y),r=route(S.x,S.y,u,v);if(!r)r=route(S.x,S.y,u,v,true);
@@ -123,7 +124,8 @@ function draw(t){
  if(clock){
  clock=Math.max(0,clock-dt);tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs;
  if(!clock){
- if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland()){visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
+ if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland()){discoverTrail();visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
+ if(firstShoreStep())return;
  if(trainerIntercept())return;
  if(terrain(S.x,S.y)==='g'&&mount()!=='fly'&&!S.quiet&&!onArrival?.startsWith('roamer')&&!S.safe&&(Math.random()<(isPassage()?.093:.135)||!railMode()&&!S.flags.firstWild)){
  let first=!S.flags.firstWild;if(!railMode())S.flags.firstWild=true;
@@ -217,6 +219,7 @@ function renderMap(t){
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
  drawFieldLabels(tags,focus,t,u);
+ coastBearing(focus,X,Y,u);
  if(!onMainland()&&!vaultMode&&!motionLow&&[2,4,5,6,7].includes(S.i))for(let l=0;l<70;l++){
  c.fillStyle=['','','#ffc477b0','','#b5d2f055','#ffffffbc','#c6b6ff90','#ffe7a0ba'][S.i];
  c.fillRect((rd(l,24)*ww+t*.015)%ww,(rd(l,11)*hh+t*(S.i===4?.43:.037))%hh,3,S.i===4?13:3)}
@@ -234,6 +237,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(onMainland()&&id==='pierGuest')return talkAtPier();
  if(onMainland()&&id==='weatherSong')return visitNest();
  if(bellCoast()&&thingsMap.get(id)?.sight!==undefined)return visitSight(thingsMap.get(id).sight);
  if(onSounding())return soundAction(id);
@@ -277,11 +281,8 @@ function interact(id){
  case 'stone':puzzle('echo');break;
  case 'port':mapUI(true);break;
  case 'light':
- if(i<7||S.crests<8)talk('Beacon keeper',5,'Eight lanterns. Eight verses. Win every keeper’s crest, then visit Sunspire’s lighthouse to face the High Choir.','Got it');
- else if(!S.caught.includes(50)){
- if(!S.items.chime&&!S.items.prism){S.items.prism++;save()}
- talk('The last verse',4,'The lantern opens. The sky fills with voices, and a vast shape rises to meet them. Orison wants to hear your song!','Meet Orison',()=>encounter(50),closeUI)
- }else talk('Champion’s encore',4,'The tides are singing again. Want to face the High Choir one more time? You’ll keep your title and all your wildlings.','Replay High Choir',()=>{S.choir=0;save();hud();interact('light')},closeUI);
+ if(i===7)visitLantern();
+ else talk('Beacon keeper',5,'At Sunspire, the guardian in the Prism vault opens the way to the High Choir. Its four keys will get you into Vale’s hall.','Got it');
  break
  }
 }

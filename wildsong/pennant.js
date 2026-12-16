@@ -11,25 +11,14 @@ function readNotes(){
 function tapCall(i){
  if(!reel?.opts.opening||!reel.rows[reel.n][2]?.playCall||!pipes[i])return;
  if(firstNotes.length===3)firstNotes=[];
- firstNotes.push(i);whistle([i]);$('callRead').innerHTML=readNotes();
+ firstNotes.push(i);whistle([i]);playVoiceNote(i);$('callRead').innerHTML=readNotes();
  if(firstNotes.length===3)whistle(firstNotes,false,.35)
-}
-function replyAtBell(){
- openingChoice=0;
- while(firstNotes.length<3)firstNotes.push(tunes[0][firstNotes.length]);
- whistle(firstNotes)
 }
 function firstAnswer(){
  const m=firstMate();
  return S.starter===1?m+' taps your three notes with a twig. One green shoot curls round your wrist.':
-  S.starter===4?m+' sneezes in time. Three little flames light the lamps above Orlo’s desk.':
-  m+' sends three ripples across the washbasin. The last one comes back from the harbour.'
-}
-function firstCallRow(){
- const selected=Array.isArray(S.tune)&&S.tune.length===3;
- const presets=['A rising call','A little leap','A soft reply'].map((t,i)=>[t,()=>{S.tune=tunes[i].slice();whistle(S.tune);save()}]);
- return [4,()=>selected?firstAnswer()+'<br><b>'+motif().map(k=>pipeNames[k]).join(' · ')+'</b>':firstMate()+' is listening. Pick a three-note whistle. You can compose your own later in Party.',
- {partner:S.starter,choices:selected?[['Keep our call',()=>{whistle();save()}],['Try a different call',()=>{S.tune=(motif().join()==tunes[1].join()?tunes[2]:tunes[1]).slice();whistle();save()}]]:presets}]
+  S.starter===4?m+' sneezes in time. Three sparks turn the colour of your last note.':
+  m+' sends three ripples under the pier. The last one comes back from the harbour.'
 }
 function roofFamily(){
  return S.team.concat(S.reserve).filter(m=>m.id>=146&&m.id<=149).sort((a,b)=>b.id-a.id)[0]
@@ -48,7 +37,7 @@ function roofStory(){
  if(!roofAvailable()||B||mode!=='map')return;
  const f=S.flags;
  if(!f.roofNest)return fieldScene([
-   [27,'Every time I shut that door, a little beak slips through the crack and unpicks the hem of my apron. Look up. There’s the culprit.',{partner:146}],
+   [50,'Every time I shut that door, a little beak slips through the crack and unpicks the hem of my apron. Look up. There’s the culprit.',{partner:146}],
    [4,'A Foldit! Its thread is caught in the vane. Whistle and I’ll lift the latch. You steer it back to the nest.',{partner:146,mood:3}]
  ],()=>{whistle();startFlight(false)},'Climb onto the roof',roomPic(0));
  if(S.crests>=5&&!f.harbourSafe)return rescueCall();
@@ -64,7 +53,6 @@ function roofNest(){
 }
 function meetPaperBird(){
  if(!roofAvailable()||B||!S.flags.roofNest||S.flags.roofFriend)return;
- if(!S.items.chime&&!S.items.prism)return toast('Stock up on chimes at the shop first.');
  closeUI();
  startBattle('wild',[146],Math.min(11,Math.max(4,lead().lv-1)),'The paper nest',true);
  B.roof=true;B.vista=1;B.log='A folded wing. A little tug on your sleeve.';save();
@@ -120,7 +108,7 @@ function steerFlight(n){
   if(S.flags.roofNest)return;
   S.flags.roofNest=1;S.items.prism+=2;save();
   fieldScene([[4,'Look at that! It folds both wings just before the gust. Piper’s bird does that too. Switch partners when the gust hits and the new one can ride it.',{partner:146}],
-   [27,'Two prism chimes from the biscuit tin. If that little rascal asks, you didn’t get them from me.']],roofNest,'Visit the nest',roomPic(1),false)
+   [50,'Two prism chimes from the biscuit tin. If that little rascal asks, you didn’t get them from me.']],roofNest,'Visit the nest',roomPic(1),false)
  },motionLow?0:520)
 }
 function harbourLetter(){

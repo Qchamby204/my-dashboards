@@ -14,7 +14,7 @@ names=['index.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):
-    if item.suffix not in ('.svg','.ttf','.webp','.png'): continue
+    if item.suffix not in ('.svg','.ttf','.webp','.png','.mp3'): continue
     name=item.relative_to(here).as_posix()
     if name not in [n.split('?')[0] for n in names]:names.append(name)
 data=json.loads((here/'art-index.json').read_text())

@@ -179,7 +179,7 @@ function starGate(){
  reefStory(7,[
   ['Midnight vault','Three small lights take their places in a sky below the water. Then the entire sky moves.',{notes:[262,330,523,659]}],
   [64,'Those aren’t constellations. They’re the marks on its back.',{partner:123}],
-  [58,'Every third beat is a heavy hit. Guard it. Bring Astrava down to half health, then use a chime with full Harmony.',{partner:123}]
+  [58,'Every third beat is a heavy hit. Guard it. Astrava will wait for you to sing back.',{partner:123}]
  ],()=>keyDuel('astrava'),'Meet Astrava',openDive)
 }
 function starAfter(){

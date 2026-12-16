@@ -48,8 +48,8 @@ familyRow(1,3,[15,25,40],[
 familyRow(1,6,[16,27,43],[
  'Crumbit|Sand scoop|guard|It tries on every stone on the beach before choosing a shell.',
  'Gemmit|Crystal pinch|lucky|It rents its old shell to a smaller crab for a single pebble.',
- 'Forticlaw|Rampart snap|guard|With its claws shut it looks just like a geode.',
- 'Cragellan|Granite tide|bold|At low tide a whole colony of tiny crabs marches out of its turrets.'
+ 'Forticlaw|Rampart snap|guard|It traded a perfectly good geode for a shell with a deeper note.',
+ 'Cragellan|Granite tide|bold|At low tide a whole colony of tiny crabs marches out of its organ pipes.'
 ]);
 familyRow(5,7,[39,47,56],[
  'Sleeti|Cold nose|slow|One sneeze leaves tiny snowflakes on the inside of the window.',
@@ -114,7 +114,7 @@ familyRow(4,4,[34,45,57],[
 familyRow(5,7,[40,48,58],[
  'Frostell|Rime kiss|slow|Its whiskers freeze into little stars on frosty mornings.',
  'Snovel|Ice burrow|guard|It digs tiny tunnels under the ice to keep its tail dry.',
- 'Glissara|Snow veil|swift|Nine plumes trail behind it like tracks on fresh snow.',
+ 'Glissara|Snow veil|swift|It throws its tail over a campsite at dusk. Even the wind has to whisper.',
  'Nivaryn|Winter regalia|slow|It wears the first snowfall of every winter in a crown of blue glass.'
 ]);
 familyRow(6,8,[44,50,57],[
@@ -218,7 +218,7 @@ familyRow(7,4,[53,59],[
 familyRow(7,6,[52,58],[
  'Rublet|Gem knock|bold|It clicks its shell against bright pebbles to test their tone.',
  'Rosestone|Quartz rampart|guard|Roses of translucent crystal grow in the seams of its shell.',
- 'Coronache|Cathedral rose|mend|At sunset it turns a whole courtyard into stained glass.'
+ 'Coronache|Cathedral rose|mend|At sunset the bells under its rose window ring. A whole courtyard turns the colour of rubies.'
 ]);
 familyRow(7,9,[54,60],[
  'Starpurr|Dawn pounce|swift|It chases the points of light cast by a ship’s compass.',

@@ -115,6 +115,7 @@ function friendReaction(m){
  if(heartOf(m).returned&&nearNest(m))return name(m)+' circles the spot where you first met. It was still a '+names[m.metAs]+' then.';
  if(danger)return name(m)+' '+t.danger;
  if(sky==='snow'||sky==='rain')return name(m)+' '+t[sky];
+ if(S.steps%5===0)return name(m)+' '+instrumentAction(m.id);
  const nearby=['leans into the harbour wind.','watches the sea mist curl around your ankles.','shakes a fleck of ash from its coat.','listens to the roots beneath the path.','looks up as the copper wires begin to sing.','checks your footprints in the snow.','tries to catch a lantern reflection.','tilts its head at the lighthouse bell.'][S.i];
  return name(m)+' '+(railMode()?'keeps time with the wheels.':S.area==='vault'?'hums back at the echo.':onVoltridgeRoute()&&darkVoltridge()?'follows the green light underground.':(Math.floor(S.steps/14)+heartOf(m).trait)%2?t.place:nearby)
 }
@@ -149,7 +150,7 @@ function companions(i=S.team.indexOf(lead()),j=-1,line='',act=''){
   (h.returned?btn(ico('pin')+' Where we met','friendHome('+i+','+j+')','small sea'):'')+
   (p?'<div class="friendStrip" aria-label="Choose a teammate">'+S.team.map((u,k)=>k===i?'':'<button aria-label="'+name(u)+'" aria-pressed="'+(k===j)+'" onclick="companions('+i+','+k+')">'+img(u.id)+'</button>').join('')+'</div>'+
    '<div class="line"><small>'+name(p)+' · '+(score>=30?'Inseparable':score>=12?'Friends':'Getting closer')+'</small><small>'+score+' / 30</small></div>':'')+
-  btn(t.game+(p?' with '+name(p):''),'playAtCamp('+i+','+j+')','primary')+
+  btn((p?'Trade calls with '+name(p):'Sing together'),'playAtCamp('+i+','+j+')','primary')+
   storyLink(m,i,j)+'<small>'+(p?(score>=12?'Switch between these friends for an extra Harmony note once per battle.':'Travel, play or fight together. At 12 friendship, switching between them adds a Harmony note once per battle.'):'Invite a second wildling to build a friendship.')+'</small>'+
   '<div class="grid">'+btn('Memories','logbook('+i+')','small')+btn('Back to trail','closeUI()','small')+'</div></div>')
 }
@@ -159,14 +160,15 @@ function playAtCamp(i,j){
  if(p===m)return;
  const remaining=u=>!Number.isFinite(heartOf(u).rest)||S.won>u.heart.restWins?0:lim(u.heart.rest+24-S.steps,0,24);
  const steps=Math.max(remaining(m),p?remaining(p):0);
- let line=name(m)+' '+(p?t.pair.replace('@',name(p)):t.solo);
+ let line=name(m)+' '+instrumentAction(m.id);
+ if(p)line+=' '+name(p)+' '+instrumentAction(p.id);
  if(!steps){
   for(const u of p?[m,p]:[m]){u.heart.rest=S.steps;u.heart.restWins=S.won;growBond(u,4)}
   const note=p&&connectFriends(m,p,4);
   line+=' '+(note|| (p?'+4 bond each · +4 friendship':'+4 bond'));save()
  }else line+=' Walk '+steps+(steps===1?' more step':' more steps')+' or win a battle to build more trust.';
- if(t.act==='sing')whistle(motif());else cry(m.id);
- companions(i,j,line,t.act)
+ whistle(familyCall(m.id));if(p)whistle(familyCall(p.id),false,.66);
+ companions(i,j,line,'sing')
 }
 function friendHome(i,j){
  const m=S.team[i];if(!m?.heart?.returned||B)return;

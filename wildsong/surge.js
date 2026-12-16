@@ -12,18 +12,18 @@ function guideBackdrop(id){
 function openFolio({id,seen,t,s,f,i,bg,jump}){
  const location=habitat(id)||(starters.includes(id)?'Bellhaven workshop':'Follow the island trails');
  const title=seen?names[id]:'Unknown';
- const pose=seen&&id>=109?'<button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':seen?'<img class="displayPose" alt="" src="'+attackArt(id)+'"><button class="changePose" aria-pressed="false" onclick="showPose(this,'+id+')">'+ico('volt')+(ev[id-1]&&id>9?' Early sketch':' Attack pose')+'</button><button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':'';
+ const pose=seen&&id>=109&&!voiceRedrawn(id)?'<button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':seen?'<img class="displayPose"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'"><button class="changePose" aria-pressed="false" onclick="showPose(this,'+id+')">'+ico('volt')+(ev[id-1]&&id>9&&!voiceRedrawn(id)?' Early sketch':' Attack pose')+'</button><button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':'';
  const demo=seen&&!motionLow?'<button class="demoStride" onclick="guideStride(this,'+id+')">'+ico('run')+' See movement</button>':'';
  const related=ancestry(id);
  const familyLine=bloomIndex[id]?longStrip(id):id>=109&&id<=111?owlLine(id,true):related.length===1?'':'<div class="familyChain">'+related.map((k,j)=>
   (j?'<span><b>Lv. '+ev[k-1]+'</b></span>':'')+'<button class="'+(k===id?'selected ':'')+(bookSeen(k)?'':'unknown')+'" onclick="entry('+k+',true)" aria-pressed="'+(k===id)+'">'+img(k,'','')+'<small>'+(bookSeen(k)?names[k]:bookId(k))+'</small></button>').join('')+'</div>';
  const watch=bellCoast()&&mode==='map'?ferryStops.findIndex(p=>p.id===id):-1;
  if(watch>=0)jump+=btn('Field notes · '+ferryTime(watch),'fieldNotes('+watch+')','small sea');
- const record=bookOwn(id)?ico('check')+' Caught':seen?'Seen':'Undiscovered';
+ const record=id===50&&S.flags.orisonFreed?ico('note')+' Sang together':bookOwn(id)?ico('check')+' Befriended':seen?'Seen':'Undiscovered';
  const movesLink=seen?btn(ico('note')+' View moves','bookMoves('+id+')','primary wide'):'';
  const extra=f&&S.crests<i?'<small>Unlock this route with the '+areas[i-1].crest+' Crest.</small>':'';
  const info='<article class="folioBody"><div class="folioName"><h2>'+title+'</h2><b>'+bookId(id)+'</b></div><div class="folioMeta">'+type(t)+'<span>'+record+'</span></div>'+
- '<p>'+(seen?lore[id]:'Encounter this wildling to record its name and story.')+'</p>'+familyLine+
+ '<p>'+(seen?lore[id]:'Encounter this wildling to record its name and story.')+'</p>'+(seen?instrumentPanel(id):'')+familyLine+
  '<div class="folioButtons">'+movesLink+guideRise(id)+(id<=9&&seen?btn('Starter forms','starterLook('+id+')','sea'):'')+(secretId(id)&&bookOwn(id)?btn("Crowned form","crownedView("+id+")","sea"):"")+jump+(onMainland()&&starBases(S.i).includes(id)?btn('Local habitat','coastChart('+(starBases(S.i)[0]===id?3:starBases(S.i).at(-1)===id?4:5)+')','small sea'):'')+'</div><div class="folioWhere"><b>'+ico('map')+' Habitat</b><p>'+location+'</p>'+extra+'</div>'+
  '<small>Strong against '+wins[t].map(n=>types[n]).join(' and ')+'.</small></article>';
  modal('Field guide','<div class="folio"><div class="entryScene '+(seen?'':'unknown')+'" style="background-image:url('+bg+')">'+img(id,'resting','')+pose+demo+'</div>'+info+'</div>',()=>guideUI(true))

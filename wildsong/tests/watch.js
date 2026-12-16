@@ -2,7 +2,7 @@ start(1);
 assert.equal(Object.keys(ev).length,166);
 for(const k of Object.keys(ev)){
  const id=Number(k)+1;
- assert.equal(wildlingSrc(id),id<=9?'first/'+id+'.webp':id>=142?'chorus/'+id+'.webp':id>=133?'fern/a'+(id-133)+'.webp':id>123?'cinder/a'+(id-124)+'.webp':id>114?'coral/a'+(id-115)+'.webp':'formed/'+id+'.webp');
+ assert.equal(wildlingSrc(id),[5,6,13,164,165,207,208,209,271,272].includes(id)?'voices/'+id+'.webp':id<=9?'first/'+id+'.webp':id>=142?'chorus/'+id+'.webp':id>=133?'fern/a'+(id-133)+'.webp':id>123?'cinder/a'+(id-124)+'.webp':id>114?'coral/a'+(id-115)+'.webp':'formed/'+id+'.webp');
  assert.ok(bursts[affinity[id]]);
  showEvolution({from:id-1,id},()=>{});
  assert.match(over.innerHTML,/riseAfter/);evolutionNext();
@@ -60,3 +60,23 @@ for(let t=1;t<=9;t++){
  finish('run')
 }
 console.log('Watch passed • both choices, 4 charts, 4 matches, retry and resumption, 9 Bursts, 166 evolutions.');
+// Voice art is an independent presentation layer. All named poses must be
+// valid for both normal and over-the-shoulder views, without touching a save.
+const beforeVoice=JSON.stringify(S);
+for(const id of [4,5,6,12,13,164,165,206,207,208,209,271,272]){
+ assert.equal(wildlingSrc(id),'voices/'+id+'.webp');
+ assert.equal(attackArt(id),wildlingSrc(id));
+ assert(spiritFigure({id},true).includes('data-voice="'+id+'"'))
+}
+assert(Object.keys(voiceRigs).filter(id=>/^\d+$/.test(id)).length>=40);
+for(const id of Object.keys(voiceRigs)){
+ const poses=['idle','attack','sing','hit'].map(a=>voiceDrawing(id,a,4,'data:image/webp;base64,AA==',300,282));
+ assert.equal(new Set(poses).size,4);
+ for(const svg of poses){
+  assert(!/undefined|NaN/.test(svg));assert(svg.includes('prefers-reduced-motion'));
+  assert((svg.match(/<clipPath /g)||[]).length>=2)
+ }
+ assert(poses[2].includes('class="note"'))
+}
+assert.equal(JSON.stringify(S),beforeVoice);
+console.log('All painted voice rigs have idle, attack, sing and hit poses.');

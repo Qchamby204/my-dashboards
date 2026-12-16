@@ -41,7 +41,8 @@ function heroTools(){
 }
 let filter='all',guideY=0,findWord='',findType=0,findIsland=-1;
 const bookId=id=>'#'+String(id).padStart(3,'0');
-const bookSeen=id=>S.seen.includes(id),bookOwn=id=>S.caught.includes(id);
+const bookSeen=id=>S.seen.includes(id),bookOwn=id=>S.caught.includes(id)||id===50&&!!S.flags.orisonFreed;
+const guideCount=()=>S.caught.length+Number(!!S.flags.orisonFreed&&!S.caught.includes(50));
 function ancestry(id){
  if(id===110||id===111)return [109,id];
  let a=id;while(ev[a-1])a--;
@@ -73,7 +74,7 @@ function trackable(id){
 }
 function guideUI(restore=false){
  if(!restore){filter='all';findWord='';findType=0;findIsland=-1;guideY=0}
- let menu='<div class="catalogue"><div class="line"><h3>'+S.caught.length+' / '+speciesTotal+' caught</h3><small>'+S.seen.length+' seen</small></div><div class="bookProgress"><i style="width:'+(S.caught.length/speciesTotal*100)+'%"></i></div><div class="indexTools"><input type="search" id="guideFind" value="'+safeText(findWord)+'" placeholder="Search by name or number" aria-label="Search guide" oninput="findWord=this.value;drawIndex()">'+
+ let menu='<div class="catalogue"><div class="line"><h3>'+guideCount()+' / '+speciesTotal+' recorded</h3><small>'+S.seen.length+' seen</small></div><div class="bookProgress"><i style="width:'+(guideCount()/speciesTotal*100)+'%"></i></div><div class="indexTools"><input type="search" id="guideFind" value="'+safeText(findWord)+'" placeholder="Search by name or number" aria-label="Search guide" oninput="findWord=this.value;drawIndex()">'+
  '<select aria-label="Type" onchange="findType=+this.value;drawIndex()">'+types.map((t,j)=>'<option value="'+j+'" '+(j===findType?'selected':'')+'>'+(j?t:'All types')+'</option>').join('')+'</select>'+
  '<select aria-label="Island" onchange="findIsland=+this.value;drawIndex()"><option value="-1">All islands</option>'+areas.map((a,j)=>'<option '+(j===findIsland?'selected':'')+' value="'+j+'">'+a.n+'</option>').join('')+'</select></div><div class="bookTabs" id="bookTabs"></div></div>';
  modal('Field guide',menu+'<div class="stack"><div class="line"><small id="nFound"></small><button class="txtLink" onclick="tales()">'+ico('star')+' Legends '+legendTotal()+'/14</button><button class="txtLink" onclick="matchups(()=>guideUI(true))">Types</button></div><button class="ccLink" onclick="familyGuide()"><b>Families</b><span>38 new paths • 3 &amp; 4 stages</span></button><div class="entries" id="guideGrid"></div><div id="emptyGuide"></div></div>',closeUI,true);
@@ -83,7 +84,7 @@ function setFilter(f){filter=f;drawIndex()}
 function drawIndex(){
  const q=findWord.trim().toLowerCase().replace(/^#/,'');
  const ids=names.map((_,i)=>i).slice(1).filter(id=>(filter==='all'||(filter==='here'?trackable(id):filter==='own'?bookOwn(id):!bookOwn(id)))&&(!findType||affinity[id]===findType)&&(findIsland===-1||regionsOf(id).includes(findIsland))&&(!q||bookId(id).includes(q)||(bookSeen(id)&&names[id].toLowerCase().includes(q))));
- $('bookTabs').innerHTML=['All','Caught','Missing','Nearby'].map((n,j)=>'<button class="'+(filter===['all','own','miss','here'][j]?'selected':'')+'" onclick="setFilter(\''+['all','own','miss','here'][j]+'\')">'+n+'</button>').join('');
+ $('bookTabs').innerHTML=['All','Recorded','Missing','Nearby'].map((n,j)=>'<button class="'+(filter===['all','own','miss','here'][j]?'selected':'')+'" onclick="setFilter(\''+['all','own','miss','here'][j]+'\')">'+n+'</button>').join('');
  $('nFound').textContent=ids.length+' shown';
  $('guideGrid').innerHTML=ids.map(id=>`<button onclick="entry(${id})" class="entry ${bookSeen(id)?'':'unknown'} ${bookOwn(id)?'owned':''}" style="--tone:${cols[affinity[id]]}"><div class="line"><small>${bookId(id)}</small>${bookOwn(id)?ico('check'):''}</div><img src="${wildlingSrc(id)}" alt="" loading="lazy"><div>${bookSeen(id)?names[id]:'???'}</div></button>`).join('');
  $('emptyGuide').innerHTML=ids.length?'':'<p class="center">'+(filter==='here'&&vaultMode?'Return to the coast to look for wildlings.':'No matches in this view.')+'</p>'+btn('Clear filters','guideUI()','small wide mt');
@@ -156,16 +157,16 @@ function teamUI(){
 
 // A short call in the species' family key. Successive forms answer in a lower octave.
 function cry(id,sample=false){
- if(!sample&&!sound)return;
- let old=sound;if(sample&&!old){audioInit();sound=true}
- const t=affinity[id],base=ancestry(id)[0],root=(320+base*109%280)/(1+tier(id)*.21);
- const steps=[0,2+(base*3)%10,-1-(t%5),7+(base%5)];
- for(let j=0;j<steps.length;j++){
- let n=steps[j],f=root*2**(n/12),d=.067+(base%4)*.012;
- tone(f,j===steps.length-1?.29:.16,.043,'triangle',j*d);
- tone(f*(1.48+id%5*.012),.13,.014,'sine',j*d+.018)
- }
- sound=old;
+ const base=ancestry(id)[0],keys=typeof familyCall==='function'?familyCall(id):tunes[base%3];
+ const voice=['marimba','flute','reed','bell','whistle','harp','felt','bell','voices','flute'][affinity[id]]||'marimba';
+ const gap=sample?.19:.112,depth=tier(id)>=2 ? .5 : 1;
+ if(sample)showPitch(keys,gap);
+ if(sound)keys.forEach((k,j)=>{
+  const freq=pipes[k]*depth,last=j===keys.length-1;
+  // Keep the family's sung contour, even as its voice matures.
+  seaScore.fx(voice,freq,last?.39:gap*1.51,.104,j*gap,last?(base%5-2)*.37:.18);
+  if(last)seaScore.fx('marimba',freq*.5,.29,.053,j*gap+.022)
+ });
  if(sample&&!motionLow)over.querySelector('.entryScene:not(.showPose) .resting,.entryScene.showPose .displayPose')?.animate?.([{translate:'0 0'},{translate:'0 -12px',rotate:'-5deg'},{translate:'0 0'},{translate:'0 -5px',rotate:'2deg'},{translate:'0 0'}],{duration:445})
 }
 function gainBars(gains){

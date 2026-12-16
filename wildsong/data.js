@@ -12,13 +12,13 @@ const lore=['',
 'A grove of pink blossoms grows between its antlers. Each spring it kneels so the smallest wildlings can reach the fruit.',
 'Its flame burns a different colour for every song it hears.',
 'Warms unhatched eggs in a nest of volcanic glass.',
-'Its wings turn the colour of molten glass before an eruption. A single beat sends a warning to every village on the mountain.',
+'Before an eruption, the glass under its ribs turns clear. Its three pipes warn every village on the mountain.',
 'Its feathery gills pick up songs on the far side of the sea.',
 'Weaves a lace of bubbles around sleeping shoals.',
 'Two waves rise behind its shoulders. It plants its enormous foreclaws in the seabed and holds back the tide until the last boat is safe.',
 'Taps on kitchen windows at sunrise until someone sings along.',
 'Steals red ribbons from boats and weaves them into a nest.',
-'Its ears stand up just before the first lightning strike.',
+'Its forked ears ring just before the first lightning strike. At sea, sailors lend it a bunk.',
 'Each landing leaves a tiny ring of glass on the sand.',
 'Little red mushrooms mark the paths it takes after dark.',
 'Its spores make even the grumpiest fisher dream of dancing.',
@@ -188,7 +188,7 @@ pre:'The bells fell silent three mornings ago. My compass still points to the so
 say:'I learnt to read the wind on Kip’s roof. Watch Foldit. Even the lighthouse keeper trusts those little wings.',
 end:'One clear note! But look at the tide. It’s flowing uphill towards Coral Key. Take my crest and follow it.'},
 {n:'Coral Key',route:'Pearl Strand',keeper:'Neri',crest:'Shell',t:3,l:8,w:[20,18,10,26,7],rare:43,team:[64,158],guard:[18,20],extra:[14,12],person:6,
-pre:'Director Vale ordered us to bottle the sound of the surf. We need every last note for the lighthouse. You’ll have to turn back.',
+pre:'The tower ordered us to bottle the sound of the surf. We need every last note for the lighthouse. You’ll have to turn back.',
 say:'I found a jar of waves in a fishing net. When I opened it, the whole sea answered. Show me you can handle a current like that.',
 end:'The music is being carried away in glass. These jars came from the kilns on Cinder Cay. Find the smith who made them.'},
 {n:'Cinder Cay',route:'Glassworks',keeper:'Bram',crest:'Forge',t:2,l:12,w:[22,38,36,34,4],rare:44,team:[182,5,174],guard:[36,34],extra:[20,19],person:4,
@@ -214,12 +214,12 @@ end:'The tower is on Sunspire. Its keeper is Director Vale himself. He loves thi
 {n:'Sunspire',route:'The High Choir',keeper:'Vale',crest:'Dawn',t:9,l:32,w:[48,45,42,27,44],rare:48,team:[267,218,273,48],guard:[47,41,35,23],extra:[9,3,6],person:6,
 pre:'The lantern is full. At sunset it will burn every song we’ve collected. If you have another way to save us, prove it now.',
 say:'I heard a terrible roar before my ship went down. I thought if I could silence it, no one else would have to hear it. What have you heard?',
-end:'Two voices, reaching for each other. How did I miss it? Take my crest. Win the three seats of the High Choir and you can open the lantern.'}];
+end:'Two voices reaching for each other. How did I miss it? Take my crest to the lantern.'}];
 const league=[
 ['First voice • Bram',10,[23,180,177,6],'We’ll give you the rhythm of the earth. Hold your ground.'],
 ['Second voice • Neri',9,[161,43,165,9],'You’ll need the sea’s melody. Let it carry you.'],
 ['Final voice • Senna',14,[33,213,216,49],'Now for the hardest part of any song. Knowing when to leave space for another voice.'],
-['Champion Mira',4,[200,188,208,149,48,6],'Surprised? I took the long way round. I’ve saved the last dance for you. Winner opens the lantern!']];
+['Champion Mira',4,[200,188,208,149,48,6],'I’ve got the last key. Beat me fair and square. I want us both to know we can stand up to whatever’s on the other side.']];
 const starters=[1,4,7];
 const rivalId=(s,lv)=>({1:4,4:7,7:1})[s]+(lv>=24?2:lv>=10?1:0);
 const perm=(a,v)=>{if(!a.includes(v))a.push(v)};

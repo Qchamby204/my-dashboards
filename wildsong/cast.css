@@ -1,0 +1,28 @@
+/* Fade only the portrait, never the companion or the outer frame. Anchor
+   the companion clear of the dialogue box even when the speech gets long. */
+#game .cinema #castFrame.withPartner{
+ left:50%;width:min(96%,870px);height:min(60vh,79vw,550px);
+ transform:translateX(-50%);overflow:visible
+}
+#game .cinema #castFrame.withPartner>.speaking{
+ display:block;width:72%;object-fit:contain;object-position:50% 100%
+}
+#game .cinema #castFrame.withPartner>.scenePet{
+ width:41%;height:69%;right:1%;bottom:max(39px,10%);
+ object-fit:contain;object-position:center bottom;transform-origin:50% 100%
+}
+#game .cinema #castFrame.withPartner>.scenePet:only-child{
+ width:88%;right:6%;height:90%
+}
+@media (max-height:530px) and (orientation:landscape){
+ #game .cinema #castFrame.withPartner{width:min(84%,104vh);height:53vh}
+ #game .cinema #castFrame.withPartner>.scenePet{height:57%}
+}
+#game .cinema .sewnPortrait{position:relative;display:block;width:100%;height:100%}
+#game .cinema .sewnPortrait>:is(img,svg){
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+ animation:none;scale:none;pointer-events:none
+}
+#game .castPair .sewnPortrait{animation:enterCast .35s ease-out both}
+#game .castPair .sceneRight .sewnPortrait{scale:-1 1}
+@media(prefers-reduced-motion:reduce){#game .cinema .sewnPortrait{animation:none}}

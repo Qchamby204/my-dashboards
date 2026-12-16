@@ -109,7 +109,7 @@ function stagCall(){
   return modal('The flowering crown','<div class="stack"><div class="fernHab hiddenStag" style="--wood:url(fern/r7.webp)">'+img(141)+'</div><p>Carry a pink petal home from each story trail. Finish Linn’s story and bring the Grove Crest.</p>'+
   [...skyNames.slice(0,4),'A home for the house','Grove Crest'].map((n,i)=>'<b>'+ico((i===4?f.ending:i===5?S.crests>=4:f.petals&1<<i)?'check':'pin')+' '+n+'</b>').join('')+btn('Treetop trails','skyList()','primary')+'</div>',()=>fernRoom(5))
  }
- fernStory(7,[['Moonwater','The four petals drift into the pool. The reflection of a tree lifts its head.'],[83,'That’s the sound the house made when I tapped the chimney.',{partner:141,notes:[587,587,587]}],[20,'Guard every third beat. Weaken Floravelle to half health and ring a chime with four Harmony notes.',{partner:141}]],()=>forestDuel(2),'Approach Floravelle')
+ fernStory(7,[['Moonwater','The four petals drift into the pool. The reflection of a tree lifts its head.'],[83,'That’s the sound the house made when I tapped the chimney.',{partner:141,notes:[587,587,587]}],[20,'Guard the third beat. Floravelle will listen for your part of the duet.',{partner:141}]],()=>forestDuel(2),'Approach Floravelle')
 }
 function stagEnd(){
  fernStory(7,[[83,'Somebody’s at the door.'],['Three taps','The sound comes from the very top of the house.',{notes:[587,587,587],partner:141}],[18,'We’re going to need a much bigger door.']],fernBook,'Return home')

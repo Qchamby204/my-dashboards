@@ -84,15 +84,15 @@ function finaleMenu(){
  '<p>Strike before the foe attacks. '+codaGift(a.id)[0]+'</p>'+safe+
  (warning?btn('Catch now · 100% with four notes','captureUI()','sea')+'<small>A Finale spends the notes that guarantee this catch.</small>':'')+
  btn(action,play,'primary',!canFinishSong())+
- '<small>Once per team each battle. Uses your turn. Burst stays separate.</small>'+
+ '<small>Once per team each battle. Uses your turn.</small>'+
  '<div class="noteSetting"><span>'+how+'</span>'+btn(S.hold?'Release':'Hold','toggleNotes(false);finaleMenu()','small')+'</div>'+
- btn('Battle plan','tacticsMenu()','small')+'</div>')
+ btn('Other ways to spend notes','harmonyMenu()','small')+'</div>')
 }
 function legendGauge(){
  const e=opponent(),threshold=Math.floor(maxhp(e)*.5),beat=legendById(e.id).beat;
  const left=(beat-B.turn%beat)%beat;
  const cue=B.them.stun?'Dazed':left?'Heavy in '+left:heavyTurn()?'Heavy now':'';
- const hint=e.hp<=threshold?(B.descent?'Phase II · Catch':'Catch'):'Aim for '+threshold+' HP';
+ const hint=duetReady()?(B.descent?'Phase II · Duet':'Duet ready'):'Guard or '+threshold+' HP';
  return '<button class="statusPill legendRhythm" onclick="tacticsMenu()">'+hint+' · '+cue+'</button>'
 }
 function legendBreak(){

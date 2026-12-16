@@ -15,8 +15,12 @@ function repairProgress(d){
    f['span'+i]=1
   }
   if(f['span'+i])f['guard'+i]=1;
-  if(f['guard'+i])f['trace'+i]=1;
-  if(f['trace'+i])f['meet'+i]=1;
+  // Older slots had a fixed sequence. New visits can win a match or
+  // inspect a site before meeting the local witness.
+  if(f['span'+i]||!f['freeTrail'+i]){
+   if(f['guard'+i])f['trace'+i]=1;
+   if(f['trace'+i])f['meet'+i]=1
+  }
   if(complete){f['gym'+i]=1;f['deep'+i]=1;f['tune'+i]=1}
   else if(f['gym'+i])delete f['gym'+i];
   if(f['lookout'+i]||f['pupil'+i]||f['signalA'+i]||f['signalB'+i]||f['rescue'+i]){
@@ -81,6 +85,7 @@ function askCheckpoint(n){
 function progressHelp(){
  if(mode!=='map'||B||busy)return;
  modal('Stuck?','<div class="stack"><p>The journal is currently pointing to <b>'+taskName()+'</b>.</p><p>Reset your route to get back to a safe starting point for your current chapter. Your choices, badges, quest milestones, items and party stay with you.</p>'+
+  (firstWalk()?'<small>Tap the ground to follow the gold trail out of town. If steering is difficult, turn on automatic walking for this island.</small>'+btn('Assist my walk','assistFirstWalk()','sea'):'')+
   btn('Reset my route','resetQuestRoute()','primary')+btn('Return to journal','journal()','small')+'</div>',menu)
 }
 function resetQuestRoute(){

@@ -1,0 +1,13 @@
+/* Keep alpha clear around fork tips and trails when a voice answers. */
+#game .duetView img[data-voice], #game .petHero img[data-voice],
+#game .actor img[data-voice], #game .entryScene img[data-voice]{
+ object-fit:contain;image-rendering:auto
+}
+#game .actor img[data-voice][data-phrase=sing],
+#game .duetView img[data-voice][data-phrase=sing]{
+ filter:drop-shadow(0 4px 2px #11253a55) drop-shadow(0 0 7px #fff5af88)
+}
+#game .actor.sunCrown img[data-voice="6"],
+#game .firstScene img[data-voice="6"].sunfire {
+ filter:drop-shadow(0 0 4px #fff3a2) drop-shadow(0 0 14px #ff6e22) saturate(1.4)
+}

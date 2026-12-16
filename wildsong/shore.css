@@ -1,0 +1,20 @@
+.shorePage { gap:10px }
+.shorePage .journalArt { min-height:96px;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;background-position:50% 45%;background-size:cover }
+.shorePage .journalArt h2 { margin:3px 0 0;line-height:1.13 }
+.shorePage .journalArt .label { letter-spacing:.08em;font-size:11px }
+.shorePage .shoreLabel { display:flex;align-items:center;gap:10px;color:#165763;font-weight:800;letter-spacing:.12em;font-size:11px;text-transform:uppercase }
+.shorePage .shoreLabel:after {content:"";height:1px;background:linear-gradient(90deg,#38767d66,transparent);flex:1}
+.shoreFriend { display:flex;align-items:center;text-align:left;gap:10px;background:#102e48;border:1px solid #6fbac43d;border-radius:16px;padding:8px 12px;color:#fff2cd }
+.shoreFriend img {width:58px;height:58px;object-fit:contain}
+.shoreFriend span {flex:1}
+#game .shoreFriend small {color:#d8f0f4;display:block;line-height:1.35}
+.shoreFriend svg {width:14px;height:14px}
+.shoreLinks { display:flex;flex-wrap:wrap;align-items:center;gap:4px }
+#game .shoreLinks .btn.small { flex:auto;background:#e7f2f1;border-color:#accdcb;box-shadow:none;text-shadow:none;color:#20566a;min-height:42px;font-size:13px;padding:5px }
+.shoreMenu .btn.small {justify-content:flex-start;padding-inline:12px;min-height:48px;gap:8px}
+.shoreMenu svg {color:#ffdb8c;flex-shrink:0}
+.instrumentNote {background:#84deda0e;padding:10px 12px;border-radius:11px;border-left:3px solid #7bd9ce}
+.instrumentNote p { margin:0 0 9px;font-size:14px;line-height:1.4 }
+.instrumentNote .btn { display:flex;min-height:41px;font-size:14px;justify-content:space-between;align-items:center;gap:6px }
+.instrumentNote b {padding:3px 6px;border-radius:6px;background:#163348;color:#ffe18d;min-width:24px}
+.instrumentNote .lit {background:#ffe18d;color:#163348}

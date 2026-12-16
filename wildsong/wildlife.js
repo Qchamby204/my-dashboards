@@ -103,12 +103,12 @@ function beginSight(n){
  renderSight()
 }
 function sightResult(n,fresh=false){
- const p=ferryStops[n],caught=ferryCaught(n),full=!!(S.items.chime||S.items.prism);
+ const p=ferryStops[n],caught=ferryCaught(n);
  const next=ferryPick();
  modal(n===5?'The Star Ferry':'Field notes','<div class="starBook">'+starVista(n,false,p.place+' · '+ferryTime(n))+
  '<div class="wildBody"><h3>'+(n===5?'A glowing Lumalip':names[p.id])+'</h3><p>'+p.note+'</p>'+
  (fresh?'<div class="lightReward">'+ico('star')+(n===5?'Star Ferry ticket':ferryCount()+' / 5 lights')+' · +1 Prism chime</div>':'')+
- (!caught?(full?btn('Meet '+names[p.id]+' · Battle','meetSight('+n+')','primary'):btn('Get chimes at the shop',"go(\'shop\')",'primary')):'')+
+ (!caught?btn('Meet '+names[p.id]+' · Duet','meetSight('+n+')','primary'):'')+
  (n===5?btn('Mira’s ticket','ticketStory()','sea'):btn(next===5?'Follow the ferry lights':'Field notes · '+ferryCount()+'/5','fieldNotes()','sea'))+
  '<div class="replaySight">'+btn('Play again','beginSight('+n+')','small')+btn('Return to the trail','closeUI()','small')+'</div></div></div>')
 }
@@ -119,7 +119,7 @@ function ticketStory(fresh=false){
  [4,()=>name(lead())+' gets the window seat. You can steer. I’ll do the voices for all the fish.',{mood:3}]],()=>sightResult(5,fresh),'One trip round the moon',ferryStops[5].art,false)
 }
 function meetSight(n){
- if(!ferryReady(n)||!ferryDone(n)||ferryCaught(n)||!S.items.prism&&!S.items.chime)return;
+ if(!ferryReady(n)||!ferryDone(n)||ferryCaught(n))return;
  closeUI();const p=ferryStops[n];
  startBattle('wild',[p.id],Math.max(3,Math.min(n===5?12:8,lead().lv)),p.title,true,n)
 }

@@ -27,8 +27,8 @@ function ico(n){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+a
 function ib(n,act,title){return '<button class="icon" aria-label="'+title+'" title="'+title+'" onclick="'+act+'">'+ico(n)+'</button>'}
 function btn(text,act,cls='',disabled=false){return '<button class="btn '+cls+'" onclick="'+act+'" '+(disabled?'disabled':'')+'>'+text+'</button>'}
 function type(t){return '<span class="type" style="--tone:'+cols[t]+'">'+ico(['star','leaf','fire','drop','wind','volt','stone','ice','moon','sun'][t])+types[t]+'</span>'}
-function wildlingSrc(id){return id>=142?'chorus/'+id+'.webp': id>=133?'fern/a'+(id-133)+'.webp':id>=124?'cinder/a'+(id-124)+'.webp':id>=115?'coral/a'+(id-115)+'.webp':id>=109?'haven/a'+(id-106)+'.webp':id>=1&&id<=9?'first/'+id+'.webp':(ev[id-1]?'formed/':'mon/')+id+'.webp'}
-function img(id,cls='',alt=names[id]){return '<img class="'+cls+'" src="'+wildlingSrc(id)+'" draggable="false" alt="'+alt+'">'}
+function wildlingSrc(id){return voiceRedrawn(id)?'voices/'+id+'.webp':id>=142?'chorus/'+id+'.webp': id>=133?'fern/a'+(id-133)+'.webp':id>=124?'cinder/a'+(id-124)+'.webp':id>=115?'coral/a'+(id-115)+'.webp':id>=109?'haven/a'+(id-106)+'.webp':id>=1&&id<=9?'first/'+id+'.webp':(ev[id-1]?'formed/':'mon/')+id+'.webp'}
+function img(id,cls='',alt=names[id]){return '<img class="'+cls+'"'+voiceTag(id,cls.includes('singing')?'sing':'idle')+' src="'+wildlingSrc(id)+'" draggable="false" alt="'+alt+'">'}
 function person(id){return '<img src="'+portrait(id)+'" alt="">'}
 function name(m){return (m.glow?'✦ ':'')+(nickText(m.nick)||names[m.id])}
 function toast(msg){$('toast').textContent=msg;$('toast').className='show';clearTimeout(tipTimer);tipTimer=setTimeout(()=>$('toast').className='',2550)}
@@ -58,11 +58,31 @@ function playMode(n){clearToast();screenEl.innerHTML='';mode=n;closeUI();$('worl
 let sound=false,ctx=null,melody=0;
 function tone(h=650,d=.13,v=.05,w='triangle',delay=0){
  if(!ctx||!sound)return;
- let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.type=w;o.frequency.value=h;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)
+ const part=w==='sawtooth'?'clash':d<.08?'block':w==='sine'?'bell':d<.18?'marimba':'felt';
+ seaScore.fx(part,h,d,v*(part==='clash'?2.9:part==='block'?1:1.65),delay)
 }
-function song(notes,vol=.058){notes.forEach((n,i)=>tone(n,.36,vol,'triangle',i*.092))}
-function audioInit(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch{sound=false}}
-function toggleSound(){sound=!sound;if(sound){audioInit();song([392,523,659])}toolsUI();try{localStorage.setItem('ws.sound',sound?'on':'off')}catch{}}
+function song(notes,vol=.058){
+ if(reel&&notes.length>1)showPitch(notes,.16,0,true);
+ notes.forEach((n,i)=>seaScore.fx('bell',n,.57,vol*1.45,i*(reel ? .16 : .092)))
+}
+function audioInit(){
+ if(!sound)return;
+ try{
+  if(!ctx||ctx.state==='closed'){
+   ctx=new (window.AudioContext||window.webkitAudioContext)();
+   seaScore.power(true)
+  }
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})
+ }catch{sound=false}
+}
+function setSound(on){
+ sound=!!on;
+ if(sound)audioInit();
+ seaScore.power(sound);toolsUI();
+ try{localStorage.setItem('ws.sound',sound?'on':'off')}catch{}
+ if(on&&!sound)toast('Audio is unavailable. You can still follow every note on screen.')
+}
+function toggleSound(){setSound(!sound);if(sound)song([392,523,659])}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen is unavailable here.'))}
 function toolsUI(){
  $('tools').innerHTML=ib(sound?'sound':'mute','toggleSound()',sound?'Mute music and effects':'Enable music and effects')+(mode==='map'?ib('menu','menu()','Game menu'):mode==='choose'?ib('close','titleScreen()','Return to title'):mode==='title'?(document.fullscreenEnabled?ib('full','fullscreen()','Fullscreen'):'')+ib('tune','menu()','Settings and saves'):mode==='battle'?ib('help','battleHelp()','Battle guide'):'')
@@ -74,7 +94,7 @@ function titleScreen(){
  departure=savePrompt=null;saveChangedElsewhere=false;B=null;playMode('title');S=loadGame();toolsUI();
  screenEl.innerHTML=theatreTitle();motes(25)
 }
-function resume(){if(!S)return;upgrade(S);S.battle?showBattle():showMap();if(!S.battle&&atFern()&&S.fern?.aloft&&S.fern.route)return reviewUnlocks(openSky);if(!S.battle&&cinderCoast()&&S.cinder?.run)return reviewUnlocks(resumeExpress);if(!S.battle&&keyCoast()&&S.coral?.dive?.active)return reviewUnlocks(openDive);if(S.intro)intro();else if(!S.battle&&S.caught.includes(50)&&!S.flags.coda)finale();else if(!S.battle&&S.legacy){delete S.legacy;save();modal('The ninth bell','<div class="stack"><p>Your party, crests and inventory are intact. You’re back in town on the new map. Watch the opening or visit the journal to pick up your story.</p>'+btn('Watch prologue','opening(true)','primary')+btn('Open journal','journal()')+'</div>')}else if(!S.battle){if(S.team.some(m=>m.pending?.length))reviewUnlocks(()=>recents());else recents()}}
+function resume(){if(!S)return;upgrade(S);if(resumeLantern())return;S.battle?showBattle():showMap();if(!S.battle&&atFern()&&S.fern?.aloft&&S.fern.route)return reviewUnlocks(openSky);if(!S.battle&&cinderCoast()&&S.cinder?.run)return reviewUnlocks(resumeExpress);if(!S.battle&&keyCoast()&&S.coral?.dive?.active)return reviewUnlocks(openDive);if(S.intro)intro();else if(!S.battle&&S.legacy){delete S.legacy;save();modal('The ninth bell','<div class="stack"><p>Your party, crests and inventory are intact. You’re back in town on the new map. Watch the opening or visit the journal to pick up your story.</p>'+btn('Watch prologue','opening(true)','primary')+btn('Open journal','journal()')+'</div>')}else if(!S.battle){if(S.team.some(m=>m.pending?.length))reviewUnlocks(()=>recents());else recents()}}
 function choose(id){
  const first=mode!=='choose';choice=id;if(first){playMode('choose');toolsUI();motes(15);flash()}else cry(id);
  const roles=['Sprigkin • Steady','Kindrake • Fierce','Pipplash • Nimble'],desc=['Mends your torn pennant with a vine. Drains HP with Bud burst.','Lights the workshop lamp with a sneeze. Coal kick can burn rivals.','Follows your whistle through a puddle. Foam flick slows rivals.'];

@@ -162,8 +162,7 @@ function ringTap(id,j){
 }
 function crownReady(z){
  if(!atCrown(z)||!awakened(z.id)||pact(z.id))return;
- const need=!S.items.chime&&!S.items.prism;
- modal(z.n,'<div class="stack">'+crownPicture(z.id,true,z.move)+'<div class="line">'+type(z.t)+'<b>Lv. '+legendLevel(z)+'</b></div><p>'+z.power+' Weaken it to half HP. Four Harmony notes guarantee a catch.</p>'+(need?'<small>Bring a chime from the shop to catch this legend.</small>':'')+btn('Challenge '+z.n,'fightCrown('+z.id+')','primary')+btn('Come back later','closeUI()','small')+'</div>')
+ modal(z.n,'<div class="stack">'+crownPicture(z.id,true,z.move)+'<div class="line">'+type(z.t)+'<b>Lv. '+legendLevel(z)+'</b></div><p>'+z.power+' Guard a heavy hit or reach half HP to sing together.</p>'+btn('Challenge '+z.n,'fightCrown('+z.id+')','primary')+btn('Come back later','closeUI()','small')+'</div>')
 }
 function fightCrown(id){
  const z=legendById(id);if(!atCrown(z)||!awakened(id)||pact(id))return;

@@ -45,6 +45,7 @@ function recoilFrames(id,dir,heavy,guarded){
 }
 function playStride(el,id,d,style,ms,force=1){
  if(!el?.animate||motionLow)return;
+ voiceMotion(el,style==='sing'?'sing':'attack',ms);
  return el.animate(motionFrames(id,d,style,force),{easing:'linear',duration:quick?ms*.31:ms})
 }
 function guideStride(button,id){

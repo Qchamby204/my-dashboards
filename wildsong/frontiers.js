@@ -40,7 +40,8 @@ function stepPool(){
  if(!onMainland())return base;
  const roots=longLines.filter(f=>f.isle===S.i),j=wardAt()%roots.length;
  const visitor=weatherVisitor();
- return [...base,visitor,visitor,roots[j].first,roots[(j+roots.length-1)%roots.length].first]
+ const guest=harbourGuest();
+ return [...base,...(guest&&wardAt()===0?[guest[1],guest[1]]:[]),visitor,visitor,roots[j].first,roots[(j+roots.length-1)%roots.length].first]
 }
 function classicPool(){if(atFern())return fernPool();if(cinderCoast())return coalPool();if(keyCoast())return keyPool();if(bellCoast())return havenPool();return railMode()?starBases(S.i):onMainland()?nativePool(S.i,wardAt()):locationData().w}
 function expandWorld(){
@@ -256,9 +257,14 @@ function expandWorld(){
  if(!v&&!i)placeSightings(add);
  if(!v){
   buildHarbour(add,pave);
-  add('weatherSong',south()-2,46,'Song nest',0,1.65,1.56,{mon:sideJobs[i][2],nest:true});
+  const port=thingsMap.get('port');
+  const nestX=port.x-2,nestY=Math.min(48,port.y-4);
+  pave(nestX,nestY,'=');pave(nestX+1,nestY,'=');
+  add('weatherSong',nestX,nestY,'Song nest',0,1.65,1.56,{mon:sideJobs[i][2],nest:true});
   // The resident can leave their doorstep. Keep the square walkable.
-  setCell(south()-3,44,':')
+  const neighbour=thingsMap.get('villager');
+  setCell(neighbour.x,neighbour.y,':');
+  populatePier(add)
  }
  if(!v)flyOver=new Set(trees.filter(p=>terrain(p.x,p.y)==='X'&&!placed.has(posKey(p.x,p.y))).map(p=>p.y*W+p.x));
 }

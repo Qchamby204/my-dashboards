@@ -1,0 +1,50 @@
+// The map has to be playable without revisiting a menu or turning on audio.
+choice=4;newAdventure();pass();S.flags.taught=1;S.flags.firstWild=1;
+const stops=['friend','heal','shop','port','villager'],positions=stops.map(()=>new Set());
+let outcomes=0;
+for(let i=0;i<8;i++){
+ S.crests=i;travel(i);S.ride='';assert(firstWalk());
+ for(const [j,id] of stops.entries()){
+  const p=thingsMap.get(id);assert(bestTrail(p));positions[j].add([p.x-south(),p.y].join('/'))
+ }
+ const current=taskId(),mark=thingsMap.get(current);
+ assert(bestTrail(mark));quickGo();assert.equal(path.length,0);assert(guiding)
+ const trail=bestTrail(thingsMap.get('guard'));
+ for(const k of trail){S.x+=dirs[k][0];S.y+=dirs[k][1];discoverTrail();if(!firstWalk())break}
+ assert(!firstWalk());assert(has('walked'));
+ const initial=JSON.stringify(S);
+ for(const choice of [0,1]){
+  S=JSON.parse(initial);
+  chapterState().choice=choice;
+  flag('freeTrail');
+  for(const step of harbourOrders[i]){
+   flag(step);
+   const before=harbourOrders[i].map(k=>has(k));
+   save();S=loadGame();
+   assert.deepEqual(harbourOrders[i].map(k=>has(k)),before,'Order survives save on '+i)
+  }
+  showMap();assert.equal(objective(),'bridge');
+  const guest=thingsMap.get('pierGuest'),wildling=thingsMap.get('roamerPier'+choice);
+  assert.equal(guest.obj,pierStories[i][choice][0]);assert.equal(wildling.mon,pierStories[i][choice][1]);
+  assert(townNews().includes(names[wildling.mon]));assert(stepPool().includes(wildling.mon));
+  assert(bestTrail(guest));assert(bestTrail(wildling));assert(!bestTrail(thingsMap.get('vault')));
+  const stock=S.items.prism;interact('pierGuest');pass();interact('pierGuest');pass();
+  assert.equal(S.items.prism,stock+1);
+  for(const at of thingsMap.get('villager').stops){
+   assert(route(south(),42,...at));assert(!landmarks.some(q=>q.id!=='villager'&&at[0]===q.x&&at[1]===q.y))
+  }
+  if(i!==4){
+   interact('bridge');assert(atBridge());assert(!bridgeOpen());back();tryBridge(0);assert(!bridgeOpen());
+   interact('bridge');assert(atBridge());bridgeHint();assert(!bridgeOpen());
+   if(i===0){
+    assert.deepEqual(bridgeActs[i].phrase.map(n=>bridgeActs[i].pitches[n]),[5,4,1]);
+    tryBridge(0);assert.equal(bridgeRun.steps.length,0);assert(!bridgeOpen());assert(!sound)
+   }
+   for(let n=0;n<12&&bridgeRun;n++)tryBridge(bridgeAssist());
+   assert(!bridgeOpen());pass();assert(bridgeOpen());assert(bestTrail(thingsMap.get('vault')));tryBridge(1)
+  }
+  outcomes++
+ }
+}
+assert(positions.every(x=>x.size===8),'Eight distinct slots for each service '+positions.map(x=>x.size));
+console.log(outcomes+' choice outcomes, daily harbour routes, chapter order after reload, first walk and bridge actions passed.')

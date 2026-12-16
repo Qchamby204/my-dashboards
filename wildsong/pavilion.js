@@ -78,12 +78,12 @@ function settleExhibition(result){
  return areas[B.field].crest+' seal · '+medalTotal()+'/8 · +1 prism chime'
 }
 function callStarTide(){
- if(!onSounding()||S.soundings.index!==3||S.soundings.floor!==2||notebook().pact||B||!S.items.prism&&!S.items.chime)return;
+ if(!onSounding()||S.soundings.index!==3||S.soundings.floor!==2||notebook().pact||B)return;
  closeUI();startBattle('legend',[49],60,'Star tide',true,null,{starTide:true})
 }
 function tuneStarTide(){
  const m=opponent();
  m.glow=true;m.starTide=true;
  m.skills=['s49','v8','b3','chorus'];
- B.log='Star tide · Guard every third turn. Chimes work at half HP.'
+ B.log='Star tide · Guard on turn three, then sing.'
 }

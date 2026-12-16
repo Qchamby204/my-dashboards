@@ -11,7 +11,7 @@ function generate(){
  // Reuse the painted coast after a battle. The material changes only at
  // the river, a new legendary site, a cache, or a newly opened chapter.
  const relic=localLegend(i);
- const areaKey=[i,v,voltridgeChoice(),bridgeOpen(),watchStep(),relic&&eligible(relic),relic&&foundLair(relic.id),S.scent?.spot,S.scent?.id,has('chest'),has('relic'),cacheScore()].join('/');
+ const areaKey=[i,v,harbourChoice(),voltridgeChoice(),bridgeOpen(),watchStep(),relic&&eligible(relic),relic&&foundLair(relic.id),S.scent?.spot,S.scent?.id,has('chest'),has('relic'),cacheScore()].join('/');
  if(loadedAtlas?.areaKey===areaKey&&loadedAtlas.layout===map&&loadedAtlas.owner===S&&passable(S.x,S.y)){
   near=null;trailCache=null;
   for(let p of landmarks)if(/^roamerV?\d+$/.test(p.id))p.mon=a.w[(Number(p.id.match(/\d+/)[0])+S.won+S.caught.length)%a.w.length];
@@ -63,14 +63,21 @@ function generate(){
  road([[8,17],[58,17]]);road([[8,17],[8,11]]);road([[58,17],[58,11]]);
  road([[kx,17],[kx,10]],1);
  for(let x=bx-1;x<=bx+1;x++)for(let y=22;y<=27;y++)setCell(x,y,bridgeOpen()?'=':y===27?':':'~');
- for(let x=cx-1;x<=cx+1;x++)for(let y=46;y<=51;y++)setCell(x,y,'=');
+ const [rest,market,lodge,studio,[friendX,friendY],[pierX,pierY],[villageX,villageY]]=harbourPlans[i];
+ const pier=cx+pierX;
+ road([[cx,44],[cx,46],[pier,46],[pier,pierY]],0,'=');
+ for(let x=pier-1;x<=pier+1;x++)for(let y=46;y<=pierY;y++)setCell(x,y,'=');
+ // Each threshold keeps a clear lane back to the landing.
+ for(const [,dx,y] of [rest,market,lodge,studio])road([[cx+dx,y+1],[cx+dx,42]]);
+ road([[cx+friendX,friendY+1],[cx,friendY+1],[cx,42]]);
+ road([[cx+villageX,villageY],[cx,villageY]]);
  for(let x=cx-1;x<=cx+1;x++)setCell(x,36,'g');
- for(let x=cx+1;x<=cx+5;x++){setCell(x,46,'=');setCell(x,47,'=')}
- npc('skiff',cx+5,47,17,'Lanterns');
- spot('port',cx,50,12,3.8,3.8,'Ferry');building('heal',cx-5,41,0,'Rest');building('shop',cx+5,41,1,'Shop');
- npc('friend',cx+2,40,b.friend,castNames[b.friend].split(' ').at(-1));
- building('home',cx+9,41,3,'Lodge');building('studio',cx-9,41,15+[7,6,9,3,2,8,4,5][i],localNames[i]);
- npc('villager',cx-3,44,[27,30,28,24,29,31,22,25][i],['Kip','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][i]);
+ for(let d=1;d<=5;d++){const x=cx+(pierX>=3?-d:d);setCell(x,46,'=');setCell(x,47,'=')}
+ npc('skiff',cx+(pierX>=3?-5:5),47,17,'Lanterns');
+ spot('port',pier,pierY,12,3.8,3.8,'Ferry');building('heal',cx+rest[1],rest[2],0,'Rest');building('shop',cx+market[1],market[2],1,'Shop');
+ npc('friend',cx+friendX,friendY,b.friend,castNames[b.friend].split(' ').at(-1));
+ building('home',cx+lodge[1],lodge[2],3,'Lodge');building('studio',cx+studio[1],studio[2],15+[7,6,9,3,2,8,4,5][i],localNames[i]);
+ npc('villager',cx+villageX,villageY,[27,30,28,24,29,31,22,25][i],['Fenn','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][i]);
  spot('site',ax,35,15+b.prop,3.2,3.4,b.site,false,1);
  npc('guard',gx,32,a.person===4?4:i===7?26:18,a.person===4?'Mira':i===7?'Sable':'Kit');
  npc('bridge',bx+1,28,b.bridge[0],'Crossing');
@@ -86,7 +93,7 @@ function generate(){
  // Place a signboard beside the far end of the bridge, clear of vault doorways.
  spot('windgate',bx+2,21,14,1.3,1.55,'Windways');
  thingsMap.get('site').landmark=true;thingsMap.get('site').w=4.2;thingsMap.get('site').h=4.3;
- for(let [x,y] of [[cx-3,43],[cx+3,43],[kx-2,10],[kx+2,10],[bx-2,27],[bx+2,27]]){trees.push({x,y,obj:14,w:1,h:1.6});setCell(x,y,'X')}
+ for(let [x,y] of [...(!i?[[cx-3,43],[cx+3,43]]:[]),[kx-2,10],[kx+2,10],[bx-2,27],[bx+2,27]]){trees.push({x,y,obj:14,w:1,h:1.6});setCell(x,y,'X')}
  roamers=[[cx-6,35],[cx+7,34],[ax,37],[gx-3,30],[dx,17],[kx,13],[32,12],[56,16],[8,13],[34,36]]
  }else{
  // A separate walkable vault. Water or stone divides its four wings.

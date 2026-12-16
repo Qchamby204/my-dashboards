@@ -70,7 +70,6 @@ function coveIntro(){
 }
 function fishAt(j){
  if(!has('lantern')||j&&S.crests<=S.i||!shoals[S.i][j]||mode!=='map'||vaultMode||railMode())return;
- if(!S.items.chime&&!S.items.prism)return toast('Stock up on chimes at the shop first.');
  const id=shoals[S.i][j];
  startBattle('wild',[id],areas[S.i].l+1+j,j?'Dusk tide':'Dawn tide',true);
  B.cove=true;B.dusk=!!j;

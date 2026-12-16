@@ -22,10 +22,10 @@ for(let n of [0,3,4,2,1,5]){
  if(n===4){sightPlay(1);assert.equal(watching.step,0)}
  let t=0;while(watching&&t++<16){sightHint();assert(Number.isInteger(watching.hint));sightPlay(watching.hint)}
  assert(!watching);through();assert(ferryDone(n));assert.equal(before+1,S.items.prism);assert(S.seen.includes(a.id));
- assert(over.innerHTML.includes('Battle'));
+ assert(over.innerHTML.includes('Duet'));
  if(n===0){
   beginSight(0);for(const j of [1,3,0,2])sightPlay(j);assert.equal(before+1,S.items.prism);
-  const c=S.items.chime,d=S.items.prism;S.items.chime=0;S.items.prism=0;meetSight(0);assert(!B);S.items.chime=c;S.items.prism=d
+  const c=S.items.chime,d=S.items.prism;S.items.chime=0;S.items.prism=0;meetSight(0);assert(duetReady());assert.equal(B.sight,0);finish('run');S.items.chime=c;S.items.prism=d
  }
  meetSight(n);assert.equal(B.sight,n);assert.equal(B.h,2);assert.equal(duelStage(),a.art);
  if(n===2)assert(B.shower);

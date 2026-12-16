@@ -1,5 +1,5 @@
 'use strict';
-const castNames=['You','','','','Mira','Captain Orlo','Collector','Fisher Finn','Piper','Neri','Bram','Yara','Rook','Neve','Senna','Director Vale','Nell','Harbourmaster Inez','Kit','Lio','Alder','Wren','Violinist Rhea','Captain Moss','Pia','Flint','Commander Sable','Baker Kip','Perry','Zev','Marin','Orrin'];
+const castNames=['You','','','','Mira','Captain Orlo','Collector','Fisher Finn','Piper','Neri','Bram','Yara','Rook','Neve','Senna','Director Vale','Nell','Harbourmaster Inez','Kit','Lio','Alder','Wren','Violinist Rhea','Captain Moss','Pia','Flint','Commander Sable','Apprentice Fenn','Perry','Zev','Marin','Orrin'];
 const portrait=n=>n>=75?'fern/c'+(n-75)+'.webp':n>=66?'cinder/c'+(n-66)+'.webp':n>=57?'coral/c'+(n-57)+'.webp':n>=48?'haven/c'+(n-48)+'.webp':n>=32?'people/'+(n-31)+'.webp':n<16?'p/'+n+'.webp':'cast/'+(n-15)+'.webp';
 const backdrop=bg=>typeof bg==='number'?'story/'+bg+'.webp':bg;
 const chapterTitles=['The ninth bell','A voice in glass','Borrowed lullabies','Names in the rings','The wrong way round','Under the mirror','Half a shadow','The silent sun'];
@@ -11,11 +11,11 @@ const letters=[
  'The mills carry every voice to the tower. One small signal is travelling back.',
  'The voice belonged to Captain Ada. She steered the storm away from Bellhaven.',
  'Orison is inside the lantern. Umbrelune has spent twelve years answering it.',
- 'Vale has yielded the last crest. The High Choir holds the three keys to the lantern.'
+ 'Your missing song is in a jar behind the mirror. The four voices of the High Choir hold its keys.'
 ];
 const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const player=()=>safeText(S?.hero||'Rowan');
-let reel=null,openingChoice=0,heroName='Rowan',slot=0,chapterSound=false;
+let reel=null,heroName='Rowan',slot=0,chapterSound=false;
 function reelStart(title,bg,rows,end,opts={}){
  clearToast();closeUI();focusOverlay(true);keys.clear();path=[];onArrival=null;targetTile=null;
  reel={title,bg,rows,end,opts,n:0};chapterSound=true;
@@ -34,7 +34,7 @@ function renderLine(){
  if(opts.chapter)r.title=opts.chapter;
  $('chapter').innerHTML=r.title;
  let face=typeof who==='number'?who:null;
- let name=face===null?who:face===0?(r.opts.opening?safeText(heroName):player()):castNames[face];
+ let name=opts.by|| (face===null?who:face===0?(r.opts.opening&&!S?safeText(heroName):player()):castNames[face]);
  let line=typeof sentence==='function'?sentence():sentence;
  if(opts.playCall)line+=whistleKeys();
  let acts=opts.choices?opts.choices.map(([label],i)=>btn(safeText(label),'nextLine('+i+')',i?'':'primary')).join(''):btn(opts.ok||(r.n===r.rows.length-1?r.opts.ok||'Continue':'Next'),'nextLine()','primary');
@@ -54,27 +54,15 @@ function nextLine(j){
  reel=null;chapterSound=false;closeUI();r.end()
 }
 function opening(replay=false){
- firstNotes=[];
- heroName=replay?S.hero||'Rowan':'Rowan';openingChoice=replay?S.call||0:0;
- const end=()=>replay?(mode==='title'?titleScreen():journal()):choose(4);
- reelStart('Prologue   /   The Great Squall',1,[
- ['Twelve years ago','On the night the sea climbed the cliffs, eight warning bells rang across the islands. Then a ninth answered from a boat with no bell.',{chimes:true,ok:'Answer the call'}],
- [5,'Ada! Cut the line! If you keep towing us, you’ll go under too!'],
- ['A voice through the rain','Orlo, when you see my little girl, tell her I heard her whistle. Tell her I whistled back.',{shake:true,notes:[784,659,440]}],
- ['The last entry','They found a red pennant wrapped around the lighthouse rail. In the logbook, someone crossed out the boat’s name.'],
- [4,'There you are! I saved you the end of the bell rope. You promised we’d ring it together this year.',{bg:2,chapter:'Bellhaven   /   Festival morning',mood:0,pair:[4,0]}],
- [16,'Hold still, both of you. The festival ribbons need a name on each. Mira, I know yours. What goes on the other one?',{bg:2,pair:[4,16],...(replay?{}:{input:true})}],
- [4,()=>safeText(heroName)+', on three. One. Two. Three!',{bg:2,ok:'Pull the rope',pull:true}],
- ['The square','The bronze lip swings against the clapper. Nothing. Every bird in the rafters opens its beak at once. You can hear the wind moving through their feathers.',{bg:2,shake:true,hush:true}],
- [4,'That whistle from the harbour… My mum taught me that tune.'+(replay?'':' Tap any three notes to answer.'),{bg:2,playCall:!replay,choices:[['Whistle back',replyAtBell],['Listen at the bell',()=>{openingChoice=1;tone(165,.8)}]]}],
- [5,()=>openingChoice?'An echo in the bronze? Good ear. There’s another one inside my compass. Come see.':'Three notes. Just like Ada. Come into the workshop before the Collectors hear you.',{bg:3,chapter:'Captain Orlo’s workshop',pair:[4,5],reaction:1}],
- [5,'Every wildling in town fell quiet when the tower lit up. Except these three. They’ve been trying to sing over each other since breakfast.',{bg:3,pair:[4,5]}],
- [4,'Pick the one you can hear most clearly. I’ll take another. Whoever gets to the wreck first gets to ask Orlo why he hid that logbook.',{bg:3,pair:[4,5],reaction:1,mood:3}]
- ],end,{opening:true,skip:end,ok:replay?'Return':'Meet the three'})
+ firstNotes=[];heroName=replay?S.hero||'Rowan':'Rowan';
+ if(replay)return recallBell();
+ const end=()=>choose(4);
+ reelStart('Bellhaven   /   Festival morning',2,[
+  [4,'I saved you the end of the bell rope. What name shall I stitch on your scarf?',{input:true,expression:'open'}]
+ ],end,{opening:true,skip:end,ok:'Choose a partner'})
 }
 function newSaveExtras(){
- if(!openingChoice&&firstNotes.length===3)S.tune=firstNotes.slice();
- S.splitTrails=1;S.windways=1;S.voltRevision=1;S.hero=heroName;S.call=openingChoice;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
+ S.splitTrails=1;S.windways=1;S.voltRevision=1;S.hero=heroName;S.call=0;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
 }
 function upgrade(d){
  if(!d)return d;
@@ -121,10 +109,6 @@ function separateStory(){
  selectSlot(1-slot);if(!S)startSlot(slot)
 }
 function intro(){
- reelStart('Chapter 1   /   The ninth bell',3,[
- [5,()=>names[S.starter]+' is following you already. Give your partner a name if you like. Take these chimes to befriend wildlings you weaken in battle.',{pet:true,partner:S.starter}],
- firstCallRow(),
- [16,()=>S.call?'You heard it too? I found a mark on the bell. Meet me in the square before Orlo polishes it off.':'Your whistle shook the dust off the bell. There’s a mark underneath! Meet me in the square.']
- ],()=>{S.intro=false;save();hud();toast('Tap Nell or press Go. Drag to steer.')},{ok:'Step outside'})
+ // Keep the map live on first arrival. The name can also be changed in Party.
+ S.intro=false;save();hud();toast('Tap the square to walk, or drag to steer.')
 }
-

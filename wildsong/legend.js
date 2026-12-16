@@ -30,14 +30,14 @@ const legends=[
  reveal:'The bell swings without a sound. Far above the tower, a dragon draws its wings back and the sky inhales.',
  power:'Storm aria removes your boosts. Guard even turns or be ready to switch.',after:'Mira opens the log. Under “Crew of the Lark” she writes four more names. She draws a little pair of wings beside the last.'}
 ];
-const legendById=id=>id===49?{id:49,isle:7,place:'Firstsong basin',beat:3,power:'Star tide strikes every third turn. Guard to collect Harmony.'}:id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Songspire',beat:3,power:'Cantara calls every third beat. A perfect guard earns two notes.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to create a window for a chime.'}:legends.find(z=>z.id===id);
+const legendById=id=>id===49?{id:49,isle:7,place:'Firstsong basin',beat:3,power:'Star tide strikes every third turn. Guard to collect Harmony.'}:id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Songspire',beat:3,power:'Cantara calls every third beat. A perfect guard earns two notes.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to sing with Astrava.'}:legends.find(z=>z.id===id);
 const localLegend=i=>legends.find(z=>z.isle===i);
 const foundLair=id=>!!S.flags['lair'+id],awakened=id=>!!S.flags['awake'+id];
 const pact=id=>S.caught.includes(id);
 const taleCount=()=>legends.filter(z=>pact(z.id)).length;
 // The island stories belong in the guide but do not gate the four witnesses.
 const legendTotal=()=>crownCount()+taleCount()+Number(pact(123))+Number(pact(132))+Number(pact(141));
-const skyKey=()=>pact(50)&&[51,52,53].every(pact);
+const skyKey=()=>!!S.flags.coda&&[51,52,53].every(pact);
 const eligible=z=>S.crests>=z.crest&&(z.id!==54||skyKey());
 const lairArt=id=>id>=276?'chorus/bg'+id+'.webp':id===141?canopyArt(7):id===132?coalArt(7,'r'):id===123?keyArt(7,'r'):'lairs/'+id+'.webp';
 const legendFight=()=>B?.kind==='legend';
@@ -84,7 +84,7 @@ function tale(id,hint=false){
  }
  modal(heading,`<div class="stack"><div class="loreHead taleView" style="--gem:${z.ink};${known?'background-image:linear-gradient(0deg,#071935,transparent 95%),url('+lairArt(id)+')':''}">${seen?img(id):ico(z.icon)}<div><div class="tiny gold">${pact(id)?'Caught':known?'Discovered':available?'Rumour':'Unheard'}</div><h3>${known?z.place:available?areas[z.isle].n:'A hidden tale'}</h3></div></div>
  <p>${pact(id)?lore[id]:known?z.power:legendHabitat(id)}</p>
- ${id===54&&!available?'<small>Witnesses caught • '+taleCount()+'/3<br>Finale • '+(pact(50)?'Complete':'Unfinished')+'</small>':''}
+ ${id===54&&!available?'<small>Witnesses caught • '+taleCount()+'/3<br>Finale • '+(S.flags.coda?'Complete':'Unfinished')+'</small>':''}
  ${hint&&available&&!known?'<div class="row">'+z.hint+'</div>':''}
  ${available&&!known?'<small>Look for a sparkling rune. Tap it or approach and choose Investigate.</small>':''}
  ${action}${btn('All legends','tales()','small')}</div>`,tales)
@@ -193,13 +193,13 @@ function summon(id,again){
  <div class="taleTitle"><div class="tiny gold">Legendary • ${z.place}</div><h1>${names[id]}</h1></div>
  <div class="legendFig">${img(id)}</div>
  <div class="oath box"><p>${again?z.power:z.reveal}</p><div class="line">${type(affinity[id])}<b>Lv. ${level}</b><span>${ico('chime')}${S.items.chime+S.items.prism}</span></div>
- <small>${!again?'Two prism chimes found. ':''}Weaken it to half HP to catch it. Guard heavy attacks.</small>
- <div class="actions">${btn('Leave','closeUI()','small')}${btn('Challenge','challengeLegend('+id+')','primary',!S.items.chime&&!S.items.prism)}</div>${!S.items.chime&&!S.items.prism?'<small>Stock up on chimes at a shop first.</small>':''}</div></div>`;
+ <small>${!again?'Two prism chimes found. ':''}Guard a heavy hit or reach half HP to sing together.</small>
+ <div class="actions">${btn('Leave','closeUI()','small')}${btn('Challenge','challengeLegend('+id+')','primary')}</div></div></div>`;
  song([[392,440,523,659,988],[196,294,392,587,784],[330,494,659,740,988],[220,330,440,554,659,880,1108,1320]][id-51])
 }
 function challengeLegend(id){
  const z=legendById(id),p=thingsMap.get('shrine');
- if(!z||!p||p.legend!==id||!eligible(z)||!awakened(id)||pact(id)||!S.items.chime&&!S.items.prism)return;
+ if(!z||!p||p.legend!==id||!eligible(z)||!awakened(id)||pact(id))return;
  startBattle('legend',[id],legendLevel(z),'Legendary',true)
 }
 function memoryOf(id){

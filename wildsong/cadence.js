@@ -168,7 +168,7 @@ function callCantara(){
   btn('Timetable','lineDesk()','primary')+'</div>',()=>coalRoom(4))
  }
  playFinalTune();
- coalScene(7,[['Above Songspire','Your tune comes back down from the summit. The last note lasts so long that you can see it.'],[68,'I always thought the window was a picture. It was a nest.',{partner:132}],[72,'Cantara comes down hard on every third beat. Guard, bring her to half health and ring a chime with four notes.',{partner:132}]],()=>coalDuel('cantara'),'Meet Cantara')
+ coalScene(7,[['Above Songspire','Your tune comes back down from the summit. The last note lasts so long that you can see it.'],[68,'I always thought the window was a picture. It was a nest.',{partner:132}],[72,'Cantara comes down hard on every third beat. Guard that beat. When she stops to listen, sing her own song back.',{partner:132}]],()=>coalDuel('cantara'),'Meet Cantara')
 }
 function cantaraCoda(){
  playFinalTune();

@@ -28,7 +28,7 @@ function selectHarbour(i,sfx=true){
  let a=areas[i],here=S.i===i&&!railMode(),locked=i>S.crests;
  for(let n=0;n<8;n++)$('place'+n).setAttribute?.('aria-pressed',String(n===i));
  if(sfx)tone(locked?165:sealSong[i][0],.18,.032);
- let desc=locked?'Earn the '+areas[i-1].crest+' Crest on '+areas[i-1].n+'.':i<S.crests?'Crest won • '+a.keeper+' accepts rematches':a.keeper+'’s Hall • Lv. '+(a.l+3);
+ let desc=locked?'Earn the '+areas[i-1].crest+' Crest on '+areas[i-1].n+'.':i<S.crests?'Crest won • '+a.keeper+' accepts rematches':a.keeper+'’s Hall • Lv. '+(i===7?valeLevel:a.l+3);
  let action=locked?btn(ico('padlock')+' Locked','','small',true):here?btn('Local map','islandMap()','small sea'):btn('Set sail','sailTo('+i+')','small primary');
  $('harbourCard').innerHTML=`<div class="harbourInfo"><img src="${portrait(8+i)}" alt=""><div class="grow"><h3>${a.n}${here?' • Here':''}</h3><small>${desc}</small></div>${action}</div>`;
 }
@@ -68,7 +68,7 @@ function viewCrest(i,sfx=true){
  for(let j=0;j<8;j++)$('award'+j).setAttribute?.('aria-pressed',String(j===i));
  if(sfx){if(earned)song(sealSong[i],.034);else tone(220,.18,.03)}
  const list=[['Lost verse',has('verse',i)],['Camp',has('fire',i)],['Letter',has('posted',i)],['Local favour',has('villager',i)],['Field study',has('home',i)],['Trail duel',has('trial',i)],['Lantern Run',has('lantern',i)]];
- $('awardDetails').innerHTML=`<div class="awardHeader"><img alt="" src="${portrait(i+8)}"><div><h3>${a.keeper} • ${a.n}</h3><p>${earned?'“'+crestLines[i]+'”':i===S.crests?'Bring the memory from '+books[i].vault+' to the hall.':'Win the '+areas[i-1].crest+' Crest to open the ferry.'}</p></div></div>
+ $('awardDetails').innerHTML=`<div class="awardHeader"><img alt="" src="${portrait(i+8)}"><div><h3>${a.keeper} • ${a.n}</h3><p>${earned?'“'+crestLines[i]+'”':i===7&&S.crests===7?'Win the four keys from the High Choir, then face Vale.':i===S.crests?'Bring the memory from '+books[i].vault+' to the hall.':'Win the '+areas[i-1].crest+' Crest to open the ferry.'}</p></div></div>
  <div class="awardChecks">${list.map(([label,yes])=>'<span class="'+(yes?'yes':'')+'">'+ico(yes?'check':'star')+label+'</span>').join('')}</div>${reflectionLink(i)}`
 }
 function linkCrests(){return '<button class="keycase" onclick="passport()"><span>'+ico('crest')+' Crest case</span><div>'+areas.map((a,j)=>'<img class="'+(j<S.crests?'':'unwon')+'" src="'+crestArt(j)+'" alt="">').join('')+'</div></button>'}
@@ -87,7 +87,7 @@ function recents(){
   return modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#061b35e8,transparent),url('+bg+')"><h2>'+zoneName()+'</h2></div><h3>'+taskName()+'</h3><p>'+clue()+'</p>'+btn('Walk there','go(taskId())','primary')+btn('Find a rest stop',"go('"+target+"')",'small')+'</div>')
  }
  const n=d.i,book=ch();
- const summary=stage()==='clear'?'You won the '+areas[n].crest+' Crest from '+areas[n].keeper+'. '+book.finale[0]:
+ const summary=n===7&&d.flags.coda?'Orison and Umbrelune sing together again. Your name is in the song.':n===7&&d.choir===4&&d.crests===7?'Mira gave you the last key to the mirror. Vale is waiting in his hall.':stage()==='clear'?'You won the '+areas[n].crest+' Crest from '+areas[n].keeper+'. '+book.finale[0]:
   has('deep')?letters[n]:has('span')?book.bridge[4]:has('trace')?book.answer[chapterState().choice===1?1:0]:
   has('meet')?book.first[0]:n?letters[n-1]:'Mira heard her mother’s whistle the morning the bells went quiet.';
  const hint=objective()==='port'?(S.crests===8?'Every ferry is running. Explore the islands or return to Sunspire.':'Your ferry pass now reaches '+areas[S.crests].n+'.'):clue();

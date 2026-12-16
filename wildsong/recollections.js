@@ -20,9 +20,9 @@ function placeCast(frame,face,opts,bg,line,r){
  }
  pair.forEach((id,j)=>{
   const active=face===id,side=frame.querySelector(j?'.sceneRight':'.sceneLeft');
-  const art=storyPortrait(id,active?line:'',active?opts:{mood:opts.reaction||0},bg);
+  const art=storyPortrait(id,active?line:'',active?opts:{mood:opts.reaction||0,changed:opts.changed},bg);
   if(side.dataset.portrait!==art){
-   side.innerHTML='<img alt="" src="'+art+'">';side.dataset.portrait=art
+   side.innerHTML=actorPicture(id,art);side.dataset.portrait=art
   }
   side.dataset.speaking=String(active)
  });

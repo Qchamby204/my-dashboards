@@ -24,16 +24,26 @@ for(let s of [1,4,7]){
   assert.equal(S.items[item],stock+2);
  }
  let a=areas[i];
- interact('friend');through();assert.equal(objective(),'site');interact('site');through((i+s)%2);if(B){finish('caught');interact('site');through((i+s)%2)}assert.equal(objective(),'guard');
- for(let id of a.w.slice(0,i===0?3:1)){if(S.team.length===6)break;if(S.caught.includes(id))continue;encounter(id);finish('caught')}
- await duel('guard');assert.equal(objective(),'bridge');
+ for(const step of harbourOrders[i]){
+  const id={meet:'friend',trace:'site',guard:'guard'}[step];
+  assert.equal(objective(),id,'First coast tasks on '+i);
+  if(id==='guard'){
+   for(let id of a.w.slice(0,i===0?3:1)){if(S.team.length===6)break;if(S.caught.includes(id))continue;encounter(id);finish('caught')}
+   await duel('guard');
+  }else{
+   interact(id);through((i+s)%2);
+   if(B){finish('caught');interact(id);through((i+s)%2)}
+  }
+  assert(has(step),'Finished '+step+' on '+i)
+ }
+ assert.equal(objective(),'bridge');
  if(i===4){
   interact('bridge');
   assert.ok(onVoltridgeRoute());
   completeVoltridge((i+s)%2);
   assert.equal(objective(),'vault');
  }else{
- interact('bridge');tryBridge(ch().bridge[3]);through();assert.ok(bridgeOpen());assert.equal(objective(),'windgate');
+ interact('bridge');for(let k=0;k<12&&bridgeRun;k++)tryBridge(bridgeAssist());through();assert.ok(bridgeOpen());assert.equal(objective(),'windgate');
  interact('windgate');through();assert.equal(objective(),'fork');
  takePath(1);interact('reeds');reedVisit(false);assert.equal(objective(),'lookout');
  interact('lookout');through();assert.equal(objective(),'coach0');await duel('coach0','road');
@@ -47,12 +57,20 @@ for(let s of [1,4,7]){
  run.forEach(deviceTap);assert.ok(has('device'),'device on '+i)
  }
  closeUI();leaveVault();enterVault()}
- interact('verse');through();assert.ok(has('verse'));await duel('warden');assert.equal(objective(),'heart');await duel('heart','deep');assert.equal(vaultMode,false);assert.equal(objective(),'gym');
+ interact('verse');through();assert.ok(has('verse'));await duel('warden');assert.equal(objective(),'heart');await duel('heart','deep');assert.equal(vaultMode,false);
+ if(i===7){
+  assert.equal(S.crests,7);
+  for(let j=0;j<4;j++){assert.equal(objective(),'light');await duel('light','choir');assert.equal(S.choir,j+1)}
+ }
+ assert.equal(objective(),'gym');
  await duel('gym');assert.equal(S.crests,i+1);
  if(s===1)console.log(i,'party',S.team.map(m=>m.lv).join(),'next expected',a.l+6,'losses',losses)
  }
  travel(0);interact('light');through();assert.ok(has('bonus'));travel(7)
- for(let j=0;j<4;j++){await duel('light','choir');assert.equal(S.choir,j+1)}
- interact('light');nextScene();finish('caught');assert.ok(S.caught.includes(50));assert.ok(S.flags.coda);assert.equal(S.reserve.length,1);
+ const crewBefore=S.team.length+S.reserve.length;
+ assert.equal(objective(),'light');interact('light');through();assert(!B);
+ for(const note of motif())singToOrison(note);
+ assert(S.flags.orisonFreed);finishLastVerse();through();assert(S.flags.coda);
+ assert(!S.caught.includes(50));assert(bookOwn(50));assert.equal(S.team.length+S.reserve.length,crewBefore);
  console.log(names[s],S.crests,'crests',S.choir,'choir battles',losses,'losses, party levels',S.team.map(m=>m.lv),'turns',hits);hits=0;
 }

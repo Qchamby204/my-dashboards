@@ -53,7 +53,7 @@ const villageHours=[
  ['the sail cart','the market','the awning','the landing','the lantern']
 ];
 const villageVoices=[
- ['Chirrup brings me the first daisy every morning. I save a crust for the little one by the ferry.','I made twelve buns. There are thirteen little beak marks.','When it rains, I let the dough rise on top of the stove.','Orlo gets the last loaf before he casts off.','I leave the crumbs here for the late boats.'],
+ ['I’m Fenn. Kip’s letting me shape the loaves today. The wobbly one’s for the Chirrup by the ferry.','Kip taught me to plait the dough. It’s come out looking like a knot in a rope.','When it rains, Kip lets me tend the stove so the dough can rise.','Kip says I can deliver Orlo’s loaf by myself now.','The flour on my sleeves? Kip says that’s how you can tell I’ve been working.'],
  ['I mend my nets with the knots my dad taught me.','The white shells go first. Children like to draw on them.','Warm rain lifts Bubbler right out of the tide pools. Look by the ferry.','I can tell who’s coming by the sound of the oars.','I’m counting the lights under the planks. One just blinked.'],
  ['Cold clay is kinder to your fingers.','Careful with that cup. I’ve just taken it out of the kiln.','Hear that little ping? The glaze is cooling.','When the sparks fall, the littlest Cindlet waits by the ferry.','The first pot I ever made holds that candle.'],
  ['I shake the seeds into envelopes before the breeze gets up.','I swapped a whole bag for one blue bean.','Bambug shelters under big leaves. In the rain, look by the ferry.','I’m saving a pink petal for my sister’s letter.','The foxgloves have closed up for the night.'],
@@ -64,18 +64,16 @@ const villageVoices=[
 ];
 const residentLine=()=>villageVoices[S.i][coastHour()];
 const residentAt=()=>villageHours[S.i][coastHour()];
-// These five positions are walkable in all eight harbours. Never redirect a
-// player already walking to the resident or turn a lane into a collision tile.
+// Reserve five distinct local stops after all region-specific buildings,
+ // nests and roamers have been placed. A scheduled walk keeps its target.
 function moveResident(){
  const p=thingsMap.get('villager'),n=coastHour();
  if(!p||p.shift===n||onArrival==='villager')return;
- const [dx,y]=[[-3,44],[2,43],[-4,44],[2,46],[-2,44]][n];
- const x=south()+dx;
+ const [x,y]=p.stops[n];
  if(x===S.x&&y===S.y){
-  // A save may put the player at today's stop. Stand one tile over.
-  p.x=x+(dx<0?1:-1);p.y=y;p.shift=-1;trailCache=null;return
- }
- p.x=x;p.y=y;p.shift=n;trailCache=null
+  const other=p.stops[(n+1)%5];p.x=other[0];p.y=other[1];p.shift=-1
+ }else{p.x=x;p.y=y;p.shift=n}
+ trailCache=null
 }
 function coastHourStep(){
  moveResident();

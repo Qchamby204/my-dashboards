@@ -2,7 +2,7 @@
 // Each chapter carries a local testimony, a decision, a field deduction and a keeper's verse.
 const books=[
  {friend:16,site:'Bell arch',prop:10,vault:'Tide caves',door:1,art:4,warden:26,foes:[18,12],boss:19,
- first:['You pulled hard enough to knock me off my ladder. Look, the bell cracked right along this stamp.','I’ve drawn a rubbing on your ribbon. Find the matching mark under the arch across the meadow. And keep an eye on Mira. She’s been up since the tide turned.'],
+ first:['You pulled hard enough to knock me off my ladder. Look, the bell cracked right along this stamp.','I’ve drawn a rubbing on your scarf. Find the matching mark under the arch across the meadow. And keep an eye on Mira. She’s been up since the tide turned.'],
  trace:['A tiny ship is stamped inside the bronze. Beneath it, in a child’s uneven hand, someone has scratched a name. Ada.','I made those letters with a nail the day Mum let me steer. Orlo said this bell was cast yesterday. Why is my handwriting on it?'],
  choice:['Give Mira the rubbing','Show Nell the stamp'],answer:['Mira tucks it inside her jacket. “Let me ask Orlo myself.”','Nell rubs a coal-black thumb across the ship. “The metal came from a wreck.”'],
  duel:'I’ve never battled with anybody watching. Stand over there and pretend you can’t see my hands shake.',
@@ -10,7 +10,7 @@ const books=[
  inside:'A strip of red cloth flutters in a place with no wind. Two brass fittings along the ribs of the old ship still hum.',
  fight:'Orlo signed a contract to leave this wreck untouched. I’m here to see he keeps his word.',
  discovery:['The logbook is open to the last page. Eight passengers left the ship. Nine names were written down. A square of paper is missing where the captain’s name should be.','A brass claw has grown around the ship’s last bottle. The old guardian will only release it to someone who can hold a tune.'],
- finale:['That seal on the bottle belongs to Vale. His Collectors bring us new bells and take the old ones away. We never asked what for.','The Breeze Crest will get you a berth on the Coral Key ferry. Keep that bottle upright. Someone inside is trying to say your name.']},
+ finale:['The Collectors bring us new bells and take the old ones away. We never asked what for. See the knot on that bottle? Somebody tied it with one hand.','The Breeze Crest will get you a berth on the Coral Key ferry. Keep that bottle upright. Someone inside is trying to say your name.']},
  {friend:17,site:'Salvage crane',prop:6,vault:'Pearl refinery',door:7,art:4,warden:23,foes:[20,19,16],boss:43,
  first:['Every morning the tide leaves a row of jars on my steps. Yesterday one called me by my childhood nickname.','The last shipment is hanging over the strand. Look for a crane with a broken hook.'],
  trace:['A young Collector is hanging by one boot from the chain. Below him a cargo net creaks, filled with singing glass.','Please don’t tell Sable. I wanted to let one voice out. Then I heard my own.'],
@@ -73,14 +73,14 @@ const books=[
  finale:['Umbrelune gave you the low part. You’ll need Vale’s own crest to reach Orison. He still thinks that letting them sing together will bring the Squall back.','The Veil Crest is yours. And this scrap of paper belongs to Mira. I should have given it back long ago.']},
  {friend:18,site:'Sun gate',prop:4,vault:'Prism vault',door:4,art:8,warden:26,foes:[48,45,35,9],boss:48,
  first:['They took my badge. I kept the tiny spring inside. Nell says we can use it to open the gate long enough for one person.','Go ahead. We’ll find our own way in. Sable’s got a whole file of reasons to stop us.'],
- trace:['Through the bars you see a room filled with small brass nameplates. There is a place for every stolen voice, even your own.','I can hold this gate or I can keep Vale talking. You get to decide who walks in with you.'],
+ trace:['The brass labels run from floor to ceiling. At shoulder height there’s a gap the width of the little plate from Bellhaven.','I can hold this gate or I can keep Vale talking. You get to decide who walks in with you.'],
  choice:['Bring Mira','Trust Kit with the gate'],answer:['Mira pulls the old ribbon tight around her wrist. “All the way up, together.”','Kit slips the spring into the mechanism. His hands have finally stopped shaking.'],
  duel:'You’ve seen what a single storm can do. I was on the last rescue boat. Give me a reason to let you risk it again.',
  bridge:[16,'Eight crests open the lantern, but the old maintenance bridge wants a name. Who answered the ninth bell?',['Orison','Umbrelune','Vale'],1,'The brass gears mesh. Keep going. I’ll meet you on the other side of the glass.'],
  inside:'Beyond the door are shelves of bottled summers, goodbyes and first words. A glass sun ticks steadily overhead.',
  fight:'I can’t give you my keys. But if the lock breaks in a battle, I suppose I’ll be busy writing a report.',
- discovery:['Behind the last mirror stands Vale, holding a little brass whistle. “I recovered this from a piece of wreckage. For twelve years I have wondered who blew it.”','A lion made of sunlight unfolds in front of the last lock.'],
- finale:['I thought if I took the sound away, I could keep the sea still. Then a girl whistled three notes and the whole tower started to breathe.','Take my Dawn Crest. The High Choir has three keys. The Champion knows what to do with the fourth. I’ll be here when the glass breaks.']}
+ discovery:['Your scarf pin slips into the nick on the brass plate. Behind the mirror a jar begins singing your name. It gets the last syllable wrong in exactly the way you do.','The lion guards the keys to the High Choir. Those four voices can open the mirror.'],
+ finale:['I can hear the second voice now. It’s been trying to get a word in for twelve years.','Take my Dawn Crest. The last lock is on the lantern at the lighthouse.']}
 ];
 const hubs=[32,14,52,22,46,13,51,32];
 const layouts=[
@@ -107,7 +107,7 @@ function chapterState(){return S.chapter[S.i]??={}}
 function bridgeOpen(){return S.crests>S.i||has('span')||has('deep')}
 function stage(){
  if(S.crests>S.i)return 'clear';
- return ['meet','trace','guard','span','deep','gym'].find(k=>!has(k))||'gym'
+ return [...harbourOrders[S.i],'span','deep','gym'].find(k=>!has(k))||'gym'
 }
 function objective(){
  if(onSounding())return soundGoal()[0];
@@ -123,7 +123,8 @@ function objective(){
  if(!has('warden'))return 'warden';
  return 'heart'
  }
- return {meet:'friend',trace:'site',guard:'guard',span:'bridge',deep:'vault',gym:'gym',clear:S.i<7?'port':S.choir<4||!S.caught.includes(50)?'light':'stone'}[stage()]
+ if(S.i===7&&(has('deep')||S.crests===8))return sunspireGoal();
+ return {meet:'friend',trace:'site',guard:'guard',span:'bridge',deep:'vault',gym:'gym',clear:'port'}[stage()]
 }
 function taskId(){return objective()}
 function taskName(){
@@ -134,7 +135,7 @@ function taskName(){
  if(isPassage())return windTask();if(objective()==='windgate')return 'Take the Windways';
  if(railMode())return railTask();
  const key=objective();if(key.startsWith('seal'))return 'Wake '+sealNames[+key.slice(4)];
- return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'High Choir '+(S.choir+1)+'/4':'Meet Orison',stone:'Seek rare wildlings'}[key]
+ return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'High Choir '+(S.choir+1)+'/4':'Sing with Orison',stone:'Seek rare wildlings'}[key]
 }
 function clue(){
  if(onSounding())return soundGoal()[2];
@@ -143,7 +144,8 @@ function clue(){
  if(fieldTracking())return fieldHint();
  if(isPassage())return windHint();if(objective()==='windgate')return 'Follow the sign across the bridge. A rescue party needs help on '+pathNames[S.i][0]+'.';
  if(railMode())return railHint();
- const all={friend:'Look for the gold star in town. Speak to the islander who called for help.',site:ch().first[1],guard:'Take the east road to '+wardNames(S.i)[2]+'. Look for '+(locationData().person===4?'Mira':S.i===7?'Sable':'Kit')+' beside '+mainSpire(S.i)+'.',bridge:'Use what you learned on the trail to lower the bridge.',vault:ch().inside,warden:'The seals are awake. A challenger waits beyond the inner arch.',heart:'A powerful wildling guards the last memory. Rest at the spring first if your team is hurt.',exit:'The guardian has released the memory. Take it to the keeper.',gym:locationData().keeper+' has opened the hall in '+wardNames(S.i)[5]+'. Follow the north ridge east to challenge the keeper.',light:'Return to the lighthouse on the western ridge. You can rest between challenges.',stone:'You have restored the song. Complete your guide and seek the eight lost verses.',port:letters[S.i]};
+ const all={friend:'Look for the gold star in town. Speak to the islander who called for help.',site:has('meet')?ch().first[1]:['','There’s a boy caught in the rigging at the salvage crane. Follow the strand east.','','Two voices are calling from the root well on the western edge of the grove.','','Melt the recording at the frozen spring east of town. The words will come out backwards.'][S.i]||ch().first[1],guard:'Take the east road to '+wardNames(S.i)[2]+'. Look for '+(locationData().person===4?'Mira':S.i===7?'Sable':'Kit')+' beside '+mainSpire(S.i)+'.',bridge:bridgeClue(),vault:ch().inside,warden:'The seals are awake. A challenger waits beyond the inner arch.',heart:'A powerful wildling guards the last memory. Rest at the spring first if your team is hurt.',exit:'The guardian has released the memory. Take it to the keeper.',gym:locationData().keeper+' has opened the hall in '+wardNames(S.i)[5]+'. Follow the north ridge east to challenge the keeper.',light:'Return to the lighthouse on the western ridge. You can rest between challenges.',stone:'You have restored the song. Complete your guide and seek the eight lost verses.',port:letters[S.i]};
+ if(S.i===7&&['exit','gym','light'].includes(objective()))return sunspireClue(objective());
  return all[objective()]||ch().inside
 }
 const sealNames=['Sol','Rain','Ivy','Luna'];

@@ -46,7 +46,7 @@ function rivalRoster(i){
  const ids=team.map((id,k)=>{while(ev[id]&&ev[id]<=level-(k===size-1?0:1))id++;return id});
  return {level,ids,rec,report:r.reports[(road+rounds+i)%3],unlocked:S.crests>=i}
 }
-const rivalImage=i=>i===2?'<img class="eira" src="eira.svg" alt="">':person(rivals[i].face);
+const rivalImage=i=>'<img alt="" src="'+(i===2?playerArt(49):storyPortrait(rivals[i].face,'',{expression:'open'}))+'">';
 function rivalBoard(){
  if(B||mode!=='map'||busy)return;
  modal('Rivals','<div class="stack"><p>Challenge a rival on any island coast. Their teams train while you travel.</p>'+rivals.map((r,i)=>{

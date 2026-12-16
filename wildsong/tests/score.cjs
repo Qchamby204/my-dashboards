@@ -1,0 +1,75 @@
+const vm=require('vm'),fs=require('fs'),assert=require('node:assert/strict');
+const readLocal=file=>fs.readFileSync(require('node:path').join(__dirname,'..',file));
+const modfiles=Array.from(readLocal('index.html').toString().matchAll(/<script src="([^"]+)"/g),m=>m[1].split('?')[0]);
+assert(modfiles.includes('score.js'));
+const nodes={},el={value:'Rowan',innerHTML:'',style:{setProperty(){}},setAttribute(){},append(){},getContext(){return this},fillRect(){},drawImage(){},remove(){},animate(){return {}},querySelector(){return null},classList:{toggle(){}},dataset:{}};
+let timer,storage={},events=[];
+class Param{
+ value=0; vals=[];
+ setValueAtTime(...a){assert(a.every(Number.isFinite),'bad parameter');this.value=a[0];this.vals.push(a)}
+ linearRampToValueAtTime(...a){this.setValueAtTime(...a)}
+ exponentialRampToValueAtTime(...a){this.setValueAtTime(...a)}
+ setTargetAtTime(...a){this.setValueAtTime(...a)}
+ cancelScheduledValues(){}
+}
+class Node{
+ gain=new Param();threshold=new Param();knee=new Param();ratio=new Param();delayTime=new Param();pan=new Param();frequency=new Param();playbackRate=new Param();
+ connect(n){this.node=n}
+ start(t,offset){this.t=t;this.offset=offset}
+ stop(t){assert.ok(t>this.t);events.push({t:this.t,offset:this.offset,length:t-this.t,rate:this.playbackRate.vals[0]?.[0],vol:this.node.gain.vals[1][0]})}
+}
+class AudioContext{
+ destination=new Node(); state='running';currentTime=0;
+ createGain(){return new Node()}
+ createDynamicsCompressor(){return new Node()}
+ createDelay(){return new Node()}
+ createBiquadFilter(){return new Node()}
+ createStereoPanner(){return new Node()}
+ createOscillator(){return new Node()}
+ createBufferSource(){return new Node()}
+ async decodeAudioData(data){assert(data.length>200000);return {duration:40}}
+}
+const context=vm.createContext({console,assert,setTimeout,clearTimeout,innerWidth:400,innerHeight:760,devicePixelRatio:1,performance,localStorage:{setItem(k,v){storage[k]=v},getItem(k){return storage[k]}},
+ window:{AudioContext},document:{getElementById:k=>k==='lastVerse'?null:nodes[k]??={...el},createElement:()=>({...el}),addEventListener(){}},
+ setInterval(fn){timer=fn;return 1},clearInterval(){timer=null},fetch:async name=>({ok:true,arrayBuffer:async()=>readLocal(name)})});
+const run=code=>vm.runInContext(code,context);
+for(const file of modfiles)vm.runInContext(readLocal(file).toString(),context,{filename:file});
+run('document.body={};music()');
+assert(nodes.over.innerHTML.includes('Wildsong is best heard'));
+run('beginSound(false)');assert.equal(storage['ws.sound'],'off');
+run('music()');assert(!nodes.over.innerHTML.includes('scoreGate'));
+run('document.body=null;setSound(true)');
+setImmediate(()=>{
+ const advance=(seconds)=>{
+  const ctx=run('ctx'),end=ctx.currentTime+seconds;
+  while(ctx.currentTime<end){timer();ctx.currentTime+=.068}
+ };
+ run('S={i:0,crests:0,chapter:{},flags:{},tune:[1,3,0]};mode="map"');
+ let total=0;
+ for(let id=0;id<13;id++){
+  run(`if(${id}<8){S.i=${id}}else if(${id}===11){reel={title:'The last verse'};chapterSound=true;B=null;mode='map'}
+   else if(${id}===12){reel=null;chapterSound=false;B=null;mode='title'}
+   else {mode='battle';B={kind:${id}===8?'wild':'gym',foes:[{id:10}],index:0};S.i=${id}===10?7:0}
+   S.chapter[S.i]={choice:${id}%2};`);
+  assert.equal(run('seaScore.cue()'),id);
+  events=[];const start=run('ctx.currentTime');advance(63);
+  for(const e of events){
+   assert(e.rate>0&&e.rate<5&&e.length>0&&e.offset>=0&&e.offset<40);
+   assert((e.length-.005)*e.rate+e.offset%2.5<2.45);
+   e.t-=start
+  }
+  if(id<8||id===11)assert.ok([440,587.33,392].every(f=>events.some(e=>Math.abs(e.rate*659.255-f)<.02&&Math.floor(e.offset/2.5)===6)), 'motif '+id);
+  console.log('theme',id,events.length,'events');
+  total+=events.length;
+ }
+ events=[];run('for(let id=1;id<=speciesTotal;id++)cry(id);');
+ assert.equal(events.length,282*4);
+ run('setSound(false);whistle([0,1,2],true);cry(1,true);song([392,440,494])');
+ assert.equal(events.length,282*4);assert.equal(storage['ws.sound'],'off');
+ run('setSound(true);mode="map";S.i=0;S.flags={};S.crests=0;S.chapter={};seaScore.cut()');
+ events=[];advance(6);const before=events.length;
+ events=[];run('S.crests=1;S.chapter[0]={choice:1};seaScore.cut()');advance(6);
+ assert(events.length>before);console.log('added layers',before,'to',events.length);
+ const loaded=events.length;run('musicOnlyOff=true');advance(5);assert.equal(events.length,loaded);run('whistle()');assert.equal(events.length,loaded+3);
+ console.log(total,'score events, all cries, mute and layering passed')
+})

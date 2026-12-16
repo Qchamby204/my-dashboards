@@ -199,6 +199,14 @@
   "art/village-1-d52c0138cd.zip": [
    1380714,
    "d52c0138cd326230a51d96a5b301d8c083cc7d20a4c8ac2456ccf9f2a6d6f034"
+  ],
+  "art/players-1-0e5eface8f.zip": [
+   692640,
+   "0e5eface8f314b5332b1b9fb0d28ae13148fb7d3afee73c62b6e3007823a7750"
+  ],
+  "art/players-2-983ec0cd60.zip": [
+   430628,
+   "983ec0cd604bd6f77cbcd6561e6b4aa003a218941839a263708e90787b67f601"
   ]
  },
  "art": {
@@ -4856,6 +4864,251 @@
    "art/village-1-d52c0138cd.zip",
    1282596,
    96624
+  ],
+  "players/1.webp": [
+   "art/players-1-0e5eface8f.zip",
+   44,
+   17498
+  ],
+  "players/2.webp": [
+   "art/players-1-0e5eface8f.zip",
+   17586,
+   17400
+  ],
+  "players/3.webp": [
+   "art/players-1-0e5eface8f.zip",
+   35030,
+   17224
+  ],
+  "players/4.webp": [
+   "art/players-1-0e5eface8f.zip",
+   52298,
+   17066
+  ],
+  "players/5.webp": [
+   "art/players-1-0e5eface8f.zip",
+   69408,
+   19402
+  ],
+  "players/6.webp": [
+   "art/players-1-0e5eface8f.zip",
+   88854,
+   19024
+  ],
+  "players/7.webp": [
+   "art/players-1-0e5eface8f.zip",
+   107922,
+   18088
+  ],
+  "players/8.webp": [
+   "art/players-1-0e5eface8f.zip",
+   126054,
+   17840
+  ],
+  "players/9.webp": [
+   "art/players-1-0e5eface8f.zip",
+   143938,
+   20810
+  ],
+  "players/10.webp": [
+   "art/players-1-0e5eface8f.zip",
+   164793,
+   20464
+  ],
+  "players/11.webp": [
+   "art/players-1-0e5eface8f.zip",
+   185302,
+   20234
+  ],
+  "players/12.webp": [
+   "art/players-1-0e5eface8f.zip",
+   205581,
+   20200
+  ],
+  "players/13.webp": [
+   "art/players-1-0e5eface8f.zip",
+   225826,
+   20332
+  ],
+  "players/14.webp": [
+   "art/players-1-0e5eface8f.zip",
+   246203,
+   20798
+  ],
+  "players/15.webp": [
+   "art/players-1-0e5eface8f.zip",
+   267046,
+   20444
+  ],
+  "players/16.webp": [
+   "art/players-1-0e5eface8f.zip",
+   287535,
+   19922
+  ],
+  "players/17.webp": [
+   "art/players-1-0e5eface8f.zip",
+   307502,
+   17438
+  ],
+  "players/18.webp": [
+   "art/players-1-0e5eface8f.zip",
+   324985,
+   18194
+  ],
+  "players/19.webp": [
+   "art/players-1-0e5eface8f.zip",
+   343224,
+   17346
+  ],
+  "players/20.webp": [
+   "art/players-1-0e5eface8f.zip",
+   360615,
+   16792
+  ],
+  "players/21.webp": [
+   "art/players-1-0e5eface8f.zip",
+   377452,
+   18448
+  ],
+  "players/22.webp": [
+   "art/players-1-0e5eface8f.zip",
+   395945,
+   18964
+  ],
+  "players/23.webp": [
+   "art/players-1-0e5eface8f.zip",
+   414954,
+   18850
+  ],
+  "players/24.webp": [
+   "art/players-1-0e5eface8f.zip",
+   433849,
+   18634
+  ],
+  "players/25.webp": [
+   "art/players-1-0e5eface8f.zip",
+   452528,
+   22690
+  ],
+  "players/26.webp": [
+   "art/players-1-0e5eface8f.zip",
+   475263,
+   24052
+  ],
+  "players/27.webp": [
+   "art/players-1-0e5eface8f.zip",
+   499360,
+   22900
+  ],
+  "players/28.webp": [
+   "art/players-1-0e5eface8f.zip",
+   522305,
+   17334
+  ],
+  "players/29.webp": [
+   "art/players-1-0e5eface8f.zip",
+   539684,
+   19000
+  ],
+  "players/30.webp": [
+   "art/players-1-0e5eface8f.zip",
+   558729,
+   21290
+  ],
+  "players/31.webp": [
+   "art/players-1-0e5eface8f.zip",
+   580064,
+   17230
+  ],
+  "players/32.webp": [
+   "art/players-1-0e5eface8f.zip",
+   597339,
+   17998
+  ],
+  "players/33.webp": [
+   "art/players-1-0e5eface8f.zip",
+   615382,
+   23512
+  ],
+  "players/34.webp": [
+   "art/players-1-0e5eface8f.zip",
+   638939,
+   27294
+  ],
+  "players/35.webp": [
+   "art/players-1-0e5eface8f.zip",
+   666278,
+   24214
+  ],
+  "players/36.webp": [
+   "art/players-2-983ec0cd60.zip",
+   45,
+   24336
+  ],
+  "players/37.webp": [
+   "art/players-2-983ec0cd60.zip",
+   24426,
+   24340
+  ],
+  "players/38.webp": [
+   "art/players-2-983ec0cd60.zip",
+   48811,
+   27406
+  ],
+  "players/39.webp": [
+   "art/players-2-983ec0cd60.zip",
+   76262,
+   25980
+  ],
+  "players/40.webp": [
+   "art/players-2-983ec0cd60.zip",
+   102287,
+   27094
+  ],
+  "players/41.webp": [
+   "art/players-2-983ec0cd60.zip",
+   129426,
+   25148
+  ],
+  "players/42.webp": [
+   "art/players-2-983ec0cd60.zip",
+   154619,
+   27442
+  ],
+  "players/43.webp": [
+   "art/players-2-983ec0cd60.zip",
+   182106,
+   26464
+  ],
+  "players/44.webp": [
+   "art/players-2-983ec0cd60.zip",
+   208615,
+   26344
+  ],
+  "players/45.webp": [
+   "art/players-2-983ec0cd60.zip",
+   235004,
+   24684
+  ],
+  "players/46.webp": [
+   "art/players-2-983ec0cd60.zip",
+   259733,
+   24326
+  ],
+  "players/47.webp": [
+   "art/players-2-983ec0cd60.zip",
+   284104,
+   24574
+  ],
+  "players/48.webp": [
+   "art/players-2-983ec0cd60.zip",
+   308723,
+   26564
+  ],
+  "players/49.webp": [
+   "art/players-2-983ec0cd60.zip",
+   335332,
+   94420
   ]
  }
 }

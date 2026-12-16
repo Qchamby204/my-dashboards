@@ -70,7 +70,7 @@ pointer(2,3);assert.equal(nestTrip.space,19);
 onKey({key:'ArrowUp',preventDefault(){},target:{matches(){return false}}});assert(!nestTrip);
 assert.equal(S.items.prism,stock);closeUI();
 for(let i=0;i<8;i++){
- S.crests=i;travel(i);delete S.flags['deep'+i];flag('warden');flag('tune');
+ S.crests=i;travel(i);delete S.flags['deep'+i];flag('warden');flag('tune');if(i===7)S.choir=4;
  for(const id of ['heart','gym']){
   if(id==='gym')flag('deep');chapterState();
   const prior=JSON.stringify(S);

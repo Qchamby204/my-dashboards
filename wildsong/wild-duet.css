@@ -1,4 +1,4 @@
-.wildOffer{display:grid;gap:6px;border-top:1px solid #d0ba89;padding-top:12px}
+.wildOffer{display:grid;gap:6px;border-bottom:1px solid #d0ba89;padding-bottom:12px}
 .wildScore{display:grid;gap:12px;text-align:center;line-height:1.3}
 .wildScore>p{font-size:16px}
 .duetView{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:8%;background:linear-gradient(100deg,#07183133,#0c2349d9 80%),var(--view) 50% 65%/cover;border:1px solid #947449;border-radius:16px;overflow:hidden;padding:5px 10px;color:#ffefc8}
@@ -20,3 +20,30 @@
 .duetSend button{flex:1;min-height:45px}.duetSend #sendDuet{flex:2;padding:7px;font-size:16px}
 @media(max-height:730px){.wildScore{gap:8px}.duetView img{height:75px}.wildScore>p{font-size:15px}.duetKeys button{min-height:49px}}
 @media(max-height:530px) and (orientation:landscape){.duetView{padding:0}.duetView img{display:none}.duetView>div{display:flex;align-items:center;gap:16px}.singReplay{margin:0;min-height:38px}.wildScore{gap:7px}.scoreCall{min-height:66px}}
+.wildScore .duetAlt{display:flex;justify-content:center;gap:8px}
+#game .wildScore .duetAlt .btn{min-height:42px;padding:6px 12px;background:transparent;box-shadow:none;border:1px solid #92734a87;color:#423057}
+#game .wildScore .duetKeys button.nextPitch{outline:3px solid #075e59;outline-offset:2px}
+.wildScore .duetKeys button:focus-visible{outline:3px solid #3b3291;outline-offset:3px}
+.wildScore .duetView img{object-fit:contain}
+.wildScore #duetHint{min-height:1.4em}
+.wildScore .replyNote{font-variant-numeric:tabular-nums}
+@media(max-height:680px){.wildScore{gap:7px}.wildScore .duetView img{height:60px}.wildScore .scoreCall{min-height:72px}#game .wildScore .duetAlt .btn{min-height:38px}.singReplay{min-height:37px;margin-top:2px}}
+
+#game .fight .actGrid .btn[onclick="openWildDuet()"] svg{width:28px;height:28px;display:block;filter:drop-shadow(0 1px 1px #fff5cf)}
+@media(max-height:530px) and (orientation:landscape){
+ #game .modal:has(.wildScore){width:min(100%,720px)}
+ #game .modal:has(.wildScore) .modalHead{padding:4px 13px}
+ #game .scroll:has(.wildScore){padding:8px 12px}
+ .wildScore{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"profile keys" "call answer" "rule status" "options send";gap:7px 14px;align-items:center}
+ .duetView{grid-area:profile;min-height:49px}
+ .scoreCall{grid-area:call}
+ .wildScore>p{grid-area:rule}
+ #duetNotes{grid-area:answer}
+ .duetKeys{grid-area:keys}
+ .wildScore #duetHint{grid-area:status}
+ .duetSend{grid-area:send}
+ .wildScore .duetAlt{grid-area:options}
+ .wildScore .replyNote{font-size:14px}
+ .wildScore .replyNote svg{display:none}
+ .wildScore .duetAlt .btn,.wildScore .duetSend .btn{font-size:14px}
+}
