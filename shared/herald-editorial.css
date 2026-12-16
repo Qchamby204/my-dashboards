@@ -1,0 +1,81 @@
+/* Six weeks share Campaign Studio's surfaces, control sizes and type. */
+#view #hc #he {min-width:0;max-width:100%}
+#view #hc #he :is(button,summary,select,#he-detail,#he-preview,.he-notice,h1) {
+  scroll-margin-block:calc(env(safe-area-inset-top) + 98px) calc(var(--atlas-tab-height,76px) + 28px)
+}
+#view #hc #he :is(button,summary) {overflow-wrap:anywhere;min-height:44px;max-width:100%;white-space:normal!important}
+#view #hc #he button {cursor:pointer;touch-action:manipulation}
+#view #hc #he button:disabled {opacity:.55;cursor:not-allowed}
+#view #hc #he button:active {filter:brightness(.92)}
+#view #hc #he .hc-head {border-bottom:1px solid #42595a;padding:clamp(16px,2.5vw,30px)}
+#view #hc #he .hc-headline {gap:8px}
+#view #hc #he .hc-head .hc-eyebrow {gap:9px;flex:1 1 100px;white-space:normal}
+#view #hc #he .hc-head .hc-btn {padding-inline:13px}
+#view #hc #he .hc-head h1 {font-size:clamp(1.85rem,3.3vw,2.5rem)!important;margin:16px 0 6px}
+#view #hc #he .hc-head p {margin:6px 0 0;font-size:1rem;color:#c5e9df;font-variant-numeric:tabular-nums}
+#view #he .he-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px;background:var(--neo-content-surface);border-radius:0 0 22px 22px;border:1px solid var(--hc-stroke);border-top:0;padding:14px var(--hc-pad) 18px}
+#view #hc #he .he-controls .hc-field {margin-top:0}
+#view #hc #he .he-pick {min-width:0;max-inline-size:100%;contain:inline-size}
+#view #hc #he .he-native {overflow:hidden;min-width:0;padding:4px;margin:-4px}
+#view #hc #he .he-pick select {min-inline-size:0!important;max-inline-size:100%!important;inline-size:100%!important;padding-inline:10px 26px!important;text-overflow:ellipsis;overflow:hidden;box-sizing:border-box}
+#view #he .he-weeks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:var(--hc-gap) 0}
+#view #hc #he .he-weeks button {
+  display:grid;grid-template-rows:auto auto 1fr;align-items:center;justify-items:start;gap:4px;
+  appearance:none;width:100%;min-width:0;text-align:left;padding:12px;
+  border:1px solid var(--neo-line)!important;border-radius:18px!important;box-shadow:none!important;
+  font:500 .94rem/1.3 var(--neo-font)!important;letter-spacing:normal;text-transform:none;
+  background:var(--neo-content-surface)!important;color:var(--neo-ink)!important
+}
+#view #he .he-weeks button>* {min-width:0;max-width:100%}
+#view #he .he-weeks button strong {font-size:1rem;font-weight:650}
+#view #he .he-weeks button span {font-variant-numeric:tabular-nums}
+#view #he .he-weeks button small {color:var(--neo-muted);font-size:.85rem;align-self:end}
+#view #hc #he .he-weeks button[data-state=booked] small {color:var(--hud-hue)}
+#view #hc #he .he-weeks button[aria-pressed=true] {border-color:var(--hud-hue)!important;box-shadow:inset 0 -3px var(--hud-hue)!important;background:var(--hc-tint)!important}
+#view #he .he-weeks button[aria-pressed=true] span {color:var(--hud-hue);font-weight:700}
+#view #he :is(.he-bar,.he-notice) {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:9px 14px;margin-block:var(--hc-gap)}
+#view #he .he-notice {padding:10px 16px;background:var(--hc-tint);border:1px solid var(--hc-stroke);border-radius:16px;font-weight:600}
+#view #he .he-notice span {flex:1 1 155px}
+#view #hc #he .he-link {background:transparent!important;border-color:transparent!important;padding-inline:6px}
+#view #he .he-meta {color:var(--hud-hue);font:650 .94rem/1.45 var(--neo-font);margin:0 0 9px}
+#view #hc #he #he-detail h2 {font-size:clamp(1.4rem,2.2vw,1.8rem)!important;line-height:1.25!important;text-wrap:pretty;margin-bottom:13px}
+#view #hc #he :is(#he-detail,#he-preview):focus {outline:none}
+#view #he .he-audience {color:var(--neo-muted);margin:10px 0;font-weight:550}
+#view #he .he-why {margin:12px 0 15px;color:var(--neo-ink);line-height:1.5}
+#view #hc #he blockquote {padding:14px 16px;background:var(--hc-tint);border-radius:0 14px 14px 0;font-size:1.06rem}
+#view #he .he-times {margin:0 0 12px;padding:0;list-style:none}
+#view #he .he-times li {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:10px;padding:12px 0}
+#view #he .he-times li+li {border-top:1px solid var(--neo-line)}
+#view #he .he-times time {font-variant-numeric:tabular-nums;color:var(--neo-muted);font-size:.94rem}
+#view #he .he-times span {font-weight:650;text-align:right}
+#view #he .he-times small {display:block;line-height:1.4;font-size:.9rem;font-weight:450}
+#view #hc #he #he-preview {margin-top:var(--hc-gap)}
+#view #he .he-review {display:grid;gap:18px;margin:18px 0}
+#view #he .he-review article {min-width:0;border-top:1px solid var(--hc-stroke);padding-top:18px}
+#view #hc #he .he-review h3 {margin:4px 0}
+#view #hc #he .he-review .hc-more {margin-top:10px;border-top:0}
+@media(min-width:48rem){
+  #view #he .he-weeks {grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  #view #he .he-review {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px}
+  #view #hc #he .he-weeks button {min-height:106px}
+  #view #hc #he .he-bar {justify-content:flex-start}
+}
+@media(max-width:30rem){
+  #view #hc #he .he-weeks button {padding:10px 8px;gap:3px;border-radius:15px!important}
+  #view #he .he-weeks button strong {font-size:.92rem}
+  #view #he .he-weeks button small {font-size:.82rem}
+  #view #hc #he .he-controls {gap:8px;padding-inline:12px}
+}
+@media(max-width:23rem){
+  #view #he .he-weeks {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view #hc #he .he-controls {grid-template-columns:minmax(0,1fr)}
+  #view #hc #he .he-weeks button {grid-template-rows:auto auto}
+  #view #hc #he .he-bar .hc-btn {font-size:.88rem!important;padding-inline:10px}
+}
+@media(hover:hover){
+  #view #hc #he .he-weeks button:hover {border-color:var(--hud-hue)!important}
+}
+@media(prefers-contrast:more){
+  #view #hc #he .he-weeks button {border-color:currentColor!important}
+  #view #hc #he .he-weeks button[aria-pressed=true] {outline:2px solid currentColor}
+}
