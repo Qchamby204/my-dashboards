@@ -1,0 +1,14 @@
+.songLock .dialogue{justify-content:center}.songLock .dialogue img{max-height:118px}
+.lockCall{display:flex;justify-content:center;gap:8px;min-height:44px}
+.lockDot{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--note);color:#fff;font-weight:800;box-shadow:0 3px 0 #0b1a3a55}
+.lockDot.empty{background:transparent;border:2px dashed #8793ab;box-shadow:none}
+.lockPipes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lockPipes button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;color:#fff;background:var(--note);border-radius:12px;font-weight:800;box-shadow:inset 0 -4px #0003}
+.lockPipes button:active{transform:translateY(2px);filter:brightness(1.2)}
+.lockPipes svg{width:20px;height:20px}
+.orisonView{position:relative;display:grid;place-items:center;padding:12px 8px 6px;border-radius:14px;background:radial-gradient(circle at 50% 35%,#ffe9a6,#6b4b9c 46%,#141a45)}
+.orisonView>img{max-height:150px;max-width:78%;filter:drop-shadow(0 0 18px #ffe9a6)}
+.orisonView>div{display:flex;justify-content:center}.orisonView>div img{width:44px;height:44px;object-fit:contain}
+.duetLead{padding:14px;border-radius:14px;background:linear-gradient(#e2f4ef,#f7f3df)}
+.chimeTray summary{min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.lockDot:not(.empty){animation:lockIn .18s ease-out}@keyframes lockIn{from{scale:.7}}}

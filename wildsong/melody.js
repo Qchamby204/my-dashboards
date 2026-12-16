@@ -49,22 +49,16 @@ const score={
  boss:[[0,0,7,12,3,7,15,12],[-4,3,8,15,-2,5,10,17],[0,7,15,19,12,7,3,7],[-5,7,2,14,11,7,11,14],[-7,5,8,12,15,12,8,7],[-4,3,8,15,19,15,12,8],[-2,5,10,14,17,14,10,5],[-5,2,11,14,19,14,11,7]]
 };
 function music(){
- const fight=mode==='battle'&&B,field=mode==='map',isBoss=fight&&(B.event||legendFight()||['choir','deep','gym','echo','spectre','undertow','silas','penn'].includes(B.kind)),dungeon=field&&vaultMode;
+ const fight=mode==='battle'&&B,field=mode==='map',isBoss=fight&&(B.event||legendFight()||['choir','deep','gym','echo','spectre','undertow','silas','penn','lantern'].includes(B.kind)),dungeon=field&&vaultMode;
  const zone=fight&&B.event?B.field:field||fight?S.i:0,section=field&&atFern()?(S.fern?.aloft&&S.fern?.route?.era?'rainwood':'bough'):field&&cinderCoast()?(S.cinder?.run?'rails':'brass'):field&&keyCoast()?(S.coral?.dive?.active?'plunge':'salt'):field&&bellCoast()&&(S.haven?.storm||havenZone(S.x,S.y)==='Wreck of the Lark')?'mist':field&&bellCoast()&&(festivalNight()||havenZone(S.x,S.y)==='Lantern Walk')?'lantern':isBoss?'boss':fight?'battle':dungeon?'vault':field&&railMode()?'rail':'coast';
  const keeper=fight&&(B.kind==='gym'||B.kind==='returnHall');
  const time=keeper?keeperParts[zone][1]:section==='bough'?307:section==='rainwood'?222:section==='rails'?169:section==='brass'?265:section==='salt'?288:section==='plunge'?497:section==='mist'?478:section==='lantern'?251:isBoss?153:fight?181:dungeon?390:section==='rail'?275:[326,297,276,352,261,386,364,300][zone];
- if(sound&&ctx&&!musicOnlyOff&&!document.hidden&&!chapterSound&&!over.querySelector('.pianoKeys')){
+ let gap=time;
+ if(sound&&ctx&&!musicOnlyOff&&!document.hidden&&!chapterSound&&!over.querySelector('.pianoKeys,.songLock,.wildScore')){
  const bars=keeper?keeperScore(zone):score[section],phrase=Math.floor(melody/8),beat=melody++%8,bar=bars[phrase%bars.length],root=[220,247,196,175,233,208,185,262][zone];
- const note=n=>root*2**(n/12);
- if(beat%4===0)tone(note(bar[0]-12),time*.0036,.026,'sine');
- if(beat%4===2&&fight)tone(note(bar[0]-5),.18,.022,'triangle');
- if(beat!==7||fight)tone(note(bar[beat]),time*.0017,.017,dungeon?'sine':'triangle');
- if(phrase%4===3&&field&&beat===2&&!dungeon)whistle(motif(),false,.04);
- else if((beat===0||beat===3||beat===5)&&phrase%4!==3)tone(note(bar[[0,1,2,4,4,6,5,1][beat]]+12),time*.0023,.013,'sine');
- if(field&&!dungeon&&!railMode()&&(S.crests>zone||isPassage()&&has('rescue'))&&beat%4===1)tone(note(bar[beat]-5),.41,.015,'sine',.055);
- if(isBoss&&beat%2===0)tone(74,.09,.029,'triangle')
+ gap=Math.max(20,(scoreStep({bar,root,time,beat,phrase,zone,fight,isBoss,keeper,dungeon,field,crests:S.crests})-.05)*1000)
  }
- setTimeout(music,time)
+ setTimeout(music,gap)
 }
 function toggleMusic(){
  musicOnlyOff=!musicOnlyOff;

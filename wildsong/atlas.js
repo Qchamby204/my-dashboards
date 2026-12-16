@@ -70,7 +70,7 @@ function generate(){
  spot('port',cx,50,12,3.8,3.8,'Ferry');building('heal',cx-5,41,0,'Rest');building('shop',cx+5,41,1,'Shop');
  npc('friend',cx+2,40,b.friend,castNames[b.friend].split(' ').at(-1));
  building('home',cx+9,41,3,'Lodge');building('studio',cx-9,41,15+[7,6,9,3,2,8,4,5][i],localNames[i]);
- npc('villager',cx-3,44,[27,30,28,24,29,31,22,25][i],['Kip','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][i]);
+ npc('villager',cx-3,44,[50,30,28,24,29,31,22,25][i],['Kip','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][i]);
  spot('site',ax,35,15+b.prop,3.2,3.4,b.site,false,1);
  npc('guard',gx,32,a.person===4?4:i===7?26:18,a.person===4?'Mira':i===7?'Sable':'Kit');
  npc('bridge',bx+1,28,b.bridge[0],'Crossing');

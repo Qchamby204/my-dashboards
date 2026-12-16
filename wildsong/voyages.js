@@ -77,6 +77,7 @@ function newStory(){
  }).join('')+btn('Manage saves','slotMenu()','sea')+btn('Cancel','closeUI()')+'</div>')
 }
 function titleAction(){
+ if(askSound(titleAction))return;
  if(S)return playSlot(slot);
  const state=readJourney(key);
  if(state.bad)return slotMenu();

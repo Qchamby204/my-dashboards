@@ -2,7 +2,7 @@
 const fields=['Updraft','High tide','Heat haze','Thick roots','Live wire','First snow','Long dusk','Daybreak'];
 areas.forEach((a,i)=>{a.l=5+6*i});
 function arenaText(i){return fields[i]+' raises '+types[areas[i].t]+' damage by 25% for both teams. '+fieldRules[i]}
-const gauntlet=()=>!!B.event||['seedkeeper','road','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
+const gauntlet=()=>!!B.event||['seedkeeper','road','gym','choir','warden','deep','trial','rail','echo','watch','lantern'].includes(B.kind);
 // Keep the first tell predictable, then give each leader a distinct rhythm.
 const rhythms=[[3],[3,4],[3,2,4],[4,2],[2,3,2,4],[4,3,2],[3,2,2,4],[2,4,3,2]];
 function heavyTurn(){
@@ -40,6 +40,7 @@ function arenaHit(own,dmg,powered,m,preview=false){
  if(n===2&&f.hp<maxhp(f)*.5)dmg*=1.25;
  if(n===3&&(own?B.us:B.them).prior===m.key)dmg*=.5;
  if(!preview&&n===4&&!own&&heavyTurn()&&!B.guarding)B.h=Math.max(0,B.h-2);
+ if(!preview&&B.kind==='lantern'&&!own&&heavyTurn()&&!B.guarding)B.h=0;
  if(n===5&&v.slow)dmg*=1.3;
  if(n===6&&v.fresh)dmg*=.5;
  if(!preview&&n===7&&powered)f.hp=Math.min(maxhp(f),f.hp+Math.ceil(maxhp(f)*.15));
@@ -88,7 +89,7 @@ function startTactics(){
  B.veteran=true;
  for(let enemy of B.foes){enemy.veteran=true;enemy.hp=maxhp(enemy)}
  }
- if((B.event||B.kind==='gym'||B.kind==='choir'||B.kind==='rail'&&S.flags.lastRun)&&S.i>0){
+ if((B.event||['gym','choir','lantern'].includes(B.kind)||B.kind==='rail'&&S.flags.lastRun)&&S.i>0){
  const anchor=B.foes.at(-1);anchor.ace=true;anchor.hp=maxhp(anchor)
  }
  if(legendFight()){const m=opponent();m.boss=true;m.hp=maxhp(m)}
@@ -120,8 +121,8 @@ function tacticsMenu(){
  ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}<p>Guard blocks 80% of a hit. Guard a heavy attack to break shields, stagger each foe once and earn two notes. Guard needs one turn to recover.</p>
  <p><b>${B.h}/4 Harmony</b> • Vary your moves to build notes. Choose whether to spend four on your next attack. A chime always uses a full meter.</p>
  ${holdButton()}
- ${btn('Rally • '+rallyCost()+' notes',"turn('rally')",'primary',B.h<rallyCost())}<small>Heal 45% HP and clear burn, slow and daze before the rival moves.</small>
- ${btn('Relay • '+relayCost()+' notes','relayUI()','sea',B.h<relayCost()||!party().some(m=>m!==ally()&&m.hp))}<small>Switch for free and pass your stat boosts to your teammate.</small>
+ ${!knows('rally')?'':btn('Rally • '+rallyCost()+' notes',"turn('rally')",'primary',B.h<rallyCost())+'<small>Heal 45% HP and clear burn, slow and daze before the rival moves.</small>'}
+ ${!knows('relay')?'':btn('Relay • '+relayCost()+' notes','relayUI()','sea',B.h<relayCost()||!party().some(m=>m!==ally()&&m.hp))+'<small>Switch for free and pass your stat boosts to your teammate.</small>'}
  ${mateNotice()}
  ${S.charm!==''&&charms[S.charm]?'<p class="sub">'+charms[S.charm].join(' • ')+'</p>':''}
  ${legendFight()?btn('Leave battle',"turn('run')",'small'):''}

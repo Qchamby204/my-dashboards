@@ -48,7 +48,7 @@ function roofStory(){
  if(!roofAvailable()||B||mode!=='map')return;
  const f=S.flags;
  if(!f.roofNest)return fieldScene([
-   [27,'Every time I shut that door, a little beak slips through the crack and unpicks the hem of my apron. Look up. There’s the culprit.',{partner:146}],
+   [50,'Every time I shut that door, a little beak slips through the crack and unpicks the hem of my apron. Look up. There’s the culprit.',{partner:146}],
    [4,'A Foldit! Its thread is caught in the vane. Whistle and I’ll lift the latch. You steer it back to the nest.',{partner:146,mood:3}]
  ],()=>{whistle();startFlight(false)},'Climb onto the roof',roomPic(0));
  if(S.crests>=5&&!f.harbourSafe)return rescueCall();
@@ -120,7 +120,7 @@ function steerFlight(n){
   if(S.flags.roofNest)return;
   S.flags.roofNest=1;S.items.prism+=2;save();
   fieldScene([[4,'Look at that! It folds both wings just before the gust. Piper’s bird does that too. Switch partners when the gust hits and the new one can ride it.',{partner:146}],
-   [27,'Two prism chimes from the biscuit tin. If that little rascal asks, you didn’t get them from me.']],roofNest,'Visit the nest',roomPic(1),false)
+   [50,'Two prism chimes from the biscuit tin. If that little rascal asks, you didn’t get them from me.']],roofNest,'Visit the nest',roomPic(1),false)
  },motionLow?0:520)
 }
 function harbourLetter(){

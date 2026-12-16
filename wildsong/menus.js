@@ -68,7 +68,7 @@ function habitat(id){
  }
  shoals.forEach((pair,i)=>{if(pair.includes(id))list.push(tideNames[i]+' • Lantern Run at '+(pair[0]===id?'dawn':'dusk'))});
  if(ev[id-1])list.push('Evolve '+names[id-1]+' at Lv. '+ev[id-1]);
- if(id===50)list.push('Sunspire lighthouse after the High Choir');return list.join(' • ')
+ if(id===50)list.push('Sunspire lighthouse, after the lantern opens');return list.join(' • ')
 }
 function matchups(leave=menu){modal('Type matchups','<div class="stack"><p>Match the move on the left to a target on the right for 1.6× damage. Same-type moves gain a 14% bonus from the user.</p>'+types.slice(1).map((n,j)=>'<div class="line">'+type(j+1)+'<span>'+wins[j+1].map(type).join(' ')+'</span></div>').join('')+'<small>Plain moves deal neutral damage. Same-element targets resist attacks. A move is also resisted if the target is strong against its type, except when both have an advantage.</small></div>',leave)}
 function menu(){
@@ -76,12 +76,13 @@ function menu(){
  modal('Wildsong',`<div class="stack">
  ${mode==='map'?'<div class="grid">'+btn('Journal','journal()','small primary')+btn('Charms','charmUI()','small')+'</div>':btn('Save files','slotMenu()','small')}${S?`<div class="flex">${img(lead().id,'mini')}<div class="grow"><h3>${onSounding()?survey().name:locationData().n}</h3><small>${S.crests} crests • ${S.caught.length}/${speciesTotal} found • ${S.won} wins</small>${storyReturn()}<small>${canSave?'Autosave on this browser':'Storage unavailable'}</small></div></div>`:''}
  ${mode==='map'?'<div class="grid">'+btn(ico('team')+'Party','teamUI()','small')+btn(ico('map')+'Map','mapUI()','small')+btn(ico('book')+'Guide','guideUI()','small')+btn(ico('bag')+'Bag','bagUI()','small')+'</div>':''}
- ${mode==='map'?'<div class="grid">'+btn(ico('heart')+' Companions','companions()','small sea')+btn(ico('crest')+' Rivals','rivalBoard()','small')+'</div>'+roadLogButton()+albumLink()+linkCrests():''}${btn('How to play','instructions()','small')}${btn('Type matchups','matchups()','small')}
+ ${mode==='map'?'<div class="grid">'+btn(ico('heart')+' Companions','companions()','small sea')+btn(ico('crest')+' Rivals','rivalBoard()','small')+'</div>'+roadLogButton()+albumLink()+linkCrests():''}<details class="posted" ${S&&mode==='map'?'':'open'}><summary>Help, settings and saves</summary><div class="stack">${btn('How to play','instructions()','small')}${btn('Type matchups','matchups()','small')}
  ${mode==='map'?btn('Difficulty • '+(S.veteran?'Veteran':S.standard?'Standard':'Story'),'difficultyMenu()','small'):''}
  ${btn(musicOnlyOff?'Audio • Effects only':'Audio • Music and effects','toggleMusic()','small')}
  ${btn('Battle pace • '+(quick?'Fast':'Normal'),'speedChange()','small')}
  ${mode==='map'&&document.fullscreenEnabled?btn('Fullscreen','fullscreen()','small'):''}
  ${S&&!S.battle?btn('Export save','backup()','small'):''}${priorButton()+btn('Load save file',"$('loadFile').click()",'small')}<input type="file" id="loadFile" accept=".json,application/json" hidden onchange="restoreFile(this.files[0])">
+</div></details>
  ${mode==='map'?btn('Stuck?','progressHelp()','small'):''}
  ${mode==='map'?btn('Save and quit','quitGame()','small primary'):S?btn('New game','newStory()','small'):''}</div>`)
 }

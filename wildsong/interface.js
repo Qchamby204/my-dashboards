@@ -162,7 +162,7 @@ function cry(id,sample=false){
  const steps=[0,2+(base*3)%10,-1-(t%5),7+(base%5)];
  for(let j=0;j<steps.length;j++){
  let n=steps[j],f=root*2**(n/12),d=.067+(base%4)*.012;
- tone(f,j===steps.length-1?.29:.16,.043,'triangle',j*d);
+ tone(f,j===steps.length-1?.29:.16,.052,voices[t],j*d);
  tone(f*(1.48+id%5*.012),.13,.014,'sine',j*d+.018)
  }
  sound=old;

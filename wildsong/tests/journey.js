@@ -53,6 +53,10 @@ for(let s of [1,4,7]){
  }
  travel(0);interact('light');through();assert.ok(has('bonus'));travel(7)
  for(let j=0;j<4;j++){await duel('light','choir');assert.equal(S.choir,j+1)}
- interact('light');nextScene();finish('caught');assert.ok(S.caught.includes(50));assert.ok(S.flags.coda);assert.equal(S.reserve.length,1);
+ assert.equal(taskName(),'Face Vale at the lantern');await duel('light','lantern');assert.ok(S.flags.lantern7);
+ let verses=0;while(lockSong){verses++;[...lockSong.answer].forEach(lockNote);through()}
+ assert.equal(verses,2);assert.ok(S.caught.includes(50));assert.ok(S.flags.coda);assert.ok(S.jar===0||S.jar===1);assert.ok(S.flags.stranger);
+ assert.ok(!S.team.concat(S.reserve).some(m=>m.id===50));const mates=S.team.length+S.reserve.length;
+ travel(7);interact('light');through(0);assert.equal(S.flags.orisonMate,1);assert.equal(S.team.length+S.reserve.length,mates+1);
  console.log(names[s],S.crests,'crests',S.choir,'choir battles',losses,'losses, party levels',S.team.map(m=>m.lv),'turns',hits);hits=0;
 }

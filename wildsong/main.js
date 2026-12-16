@@ -58,7 +58,7 @@ function playMode(n){clearToast();screenEl.innerHTML='';mode=n;closeUI();$('worl
 let sound=false,ctx=null,melody=0;
 function tone(h=650,d=.13,v=.05,w='triangle',delay=0){
  if(!ctx||!sound)return;
- let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.type=w;o.frequency.value=h;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)
+ play({triangle:'harp',sine:'flute',sawtooth:'hit'}[w]||w,h,ctx.currentTime+delay,d,v*1.35)
 }
 function song(notes,vol=.058){notes.forEach((n,i)=>tone(n,.36,vol,'triangle',i*.092))}
 function audioInit(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch{sound=false}}

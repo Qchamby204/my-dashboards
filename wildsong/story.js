@@ -11,7 +11,7 @@ const letters=[
  'The mills carry every voice to the tower. One small signal is travelling back.',
  'The voice belonged to Captain Ada. She steered the storm away from Bellhaven.',
  'Orison is inside the lantern. Umbrelune has spent twelve years answering it.',
- 'Vale has yielded the last crest. The High Choir holds the three keys to the lantern.'
+ 'Vale keeps the last crest himself. He still has the whistle he found in the wreckage.'
 ];
 const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const player=()=>safeText(S?.hero||'Rowan');
@@ -57,19 +57,14 @@ function opening(replay=false){
  firstNotes=[];
  heroName=replay?S.hero||'Rowan':'Rowan';openingChoice=replay?S.call||0:0;
  const end=()=>replay?(mode==='title'?titleScreen():journal()):choose(4);
- reelStart('Prologue   /   The Great Squall',1,[
- ['Twelve years ago','On the night the sea climbed the cliffs, eight warning bells rang across the islands. Then a ninth answered from a boat with no bell.',{chimes:true,ok:'Answer the call'}],
- [5,'Ada! Cut the line! If you keep towing us, you’ll go under too!'],
- ['A voice through the rain','Orlo, when you see my little girl, tell her I heard her whistle. Tell her I whistled back.',{shake:true,notes:[784,659,440]}],
- ['The last entry','They found a red pennant wrapped around the lighthouse rail. In the logbook, someone crossed out the boat’s name.'],
- [4,'There you are! I saved you the end of the bell rope. You promised we’d ring it together this year.',{bg:2,chapter:'Bellhaven   /   Festival morning',mood:0,pair:[4,0]}],
- [16,'Hold still, both of you. The festival ribbons need a name on each. Mira, I know yours. What goes on the other one?',{bg:2,pair:[4,16],...(replay?{}:{input:true})}],
+ reelStart('Bellhaven   /   Festival morning',2,[
+ [4,'There you are! You’re counting the boats again. They’re all in, you know. They’re always all in.',{bg:2,chapter:'Bellhaven   /   Festival morning',mood:0,pair:[4,0]}],
+ [16,'Hold still, both of you. The ribbons need a name. Mira, I know yours. What goes on the other one?',{bg:2,pair:[4,16],...(replay?{}:{input:true})}],
  [4,()=>safeText(heroName)+', on three. One. Two. Three!',{bg:2,ok:'Pull the rope',pull:true}],
- ['The square','The bronze lip swings against the clapper. Nothing. Every bird in the rafters opens its beak at once. You can hear the wind moving through their feathers.',{bg:2,shake:true,hush:true}],
- [4,'That whistle from the harbour… My mum taught me that tune.'+(replay?'':' Tap any three notes to answer.'),{bg:2,playCall:!replay,choices:[['Whistle back',replyAtBell],['Listen at the bell',()=>{openingChoice=1;tone(165,.8)}]]}],
- [5,()=>openingChoice?'An echo in the bronze? Good ear. There’s another one inside my compass. Come see.':'Three notes. Just like Ada. Come into the workshop before the Collectors hear you.',{bg:3,chapter:'Captain Orlo’s workshop',pair:[4,5],reaction:1}],
- [5,'Every wildling in town fell quiet when the tower lit up. Except these three. They’ve been trying to sing over each other since breakfast.',{bg:3,pair:[4,5]}],
- [4,'Pick the one you can hear most clearly. I’ll take another. Whoever gets to the wreck first gets to ask Orlo why he hid that logbook.',{bg:3,pair:[4,5],reaction:1,mood:3}]
+ ['The square','The bell swings and makes no sound. Every bird in the rafters opens its beak at once. You can hear the wind moving through their feathers.',{bg:2,shake:true,hush:true}],
+ [4,'That whistle, from the harbour… My mum taught me that tune.'+(replay?'':' Tap any three notes to answer.'),{bg:2,playCall:!replay,choices:[['Whistle back',replyAtBell],['Listen at the bell',()=>{openingChoice=1;tone(165,.8)}]]}],
+ [5,()=>(openingChoice?'An echo in the bronze? Good ear.':'Three notes. Just like Ada.')+' Come inside, before the Collectors hear you. Every wildling in town has gone quiet except these three.',{bg:3,chapter:'Captain Orlo’s workshop',pair:[4,5],reaction:1}],
+ [4,'Pick the one you can hear most clearly. I’ll take another. First to the wreck gets to ask Orlo why he hid that logbook.',{bg:3,pair:[4,5],reaction:1,mood:3}]
  ],end,{opening:true,skip:end,ok:replay?'Return':'Meet the three'})
 }
 function newSaveExtras(){
@@ -122,9 +117,8 @@ function separateStory(){
 }
 function intro(){
  reelStart('Chapter 1   /   The ninth bell',3,[
- [5,()=>names[S.starter]+' is following you already. Give your partner a name if you like. Take these chimes to befriend wildlings you weaken in battle.',{pet:true,partner:S.starter}],
- firstCallRow(),
- [16,()=>S.call?'You heard it too? I found a mark on the bell. Meet me in the square before Orlo polishes it off.':'Your whistle shook the dust off the bell. There’s a mark underneath! Meet me in the square.']
- ],()=>{S.intro=false;save();hud();toast('Tap Nell or press Go. Drag to steer.')},{ok:'Step outside'})
+ [5,()=>names[S.starter]+' is following you already. Give your partner a name if you like. A tired wildling will sing to you. Sing back and it’ll stay. Here are some chimes, in case you lose the tune.',{pet:true,partner:S.starter}],
+ firstCallRow()
+ ],()=>{S.intro=false;save();hud();toast('Nell found a mark under the bell. Tap her, or drag to walk.')},{ok:'Step outside'})
 }
 

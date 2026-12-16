@@ -48,7 +48,9 @@ assert(B.duetTried);assert.equal(B.turn,3);assert(ally().hp<hp);assert(!duetRead
 assert.equal(S.items.chime,inventory);
 S=loadGame();resume();assert(B.duetTried);assert(!duetReady());captureUI();assert(!over.innerHTML.includes('Wild duet'));
 await turn('run');closeUI();
-wildTest(17,true);assert(!canSingToWild());assert(!duetOffer());await turn('run');
+wildTest(17,true);assert(canSingToWild());assert(duetOffer());await turn('run');closeUI();
+for(const legend of [49,50,51,276]){startBattle('wild',[legend],20,'Ancient duet',true);assert(!canSingToWild());finish('run');closeUI()}
+assert.deepEqual(wildScore(1,3,[0,2,4]).answer,wildScore(3,3,[0,2,4]).answer);
 for(const [id,lv] of [[13,5],[16,16],[20,37]]){
  wildTest(id,false,lv);captureUI();openWildDuet();
  const d=currentDuet(),notes=d.score.answer.map(n=>d.score.keys[n]);

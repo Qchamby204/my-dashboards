@@ -278,10 +278,9 @@ function interact(id){
  case 'port':mapUI(true);break;
  case 'light':
  if(i<7||S.crests<8)talk('Beacon keeper',5,'Eight lanterns. Eight verses. Win every keeper’s crest, then visit Sunspire’s lighthouse to face the High Choir.','Got it');
- else if(!S.caught.includes(50)){
- if(!S.items.chime&&!S.items.prism){S.items.prism++;save()}
- talk('The last verse',4,'The lantern opens. The sky fills with voices, and a vast shape rises to meet them. Orison wants to hear your song!','Meet Orison',()=>encounter(50),closeUI)
- }else talk('Champion’s encore',4,'The tides are singing again. Want to face the High Choir one more time? You’ll keep your title and all your wildlings.','Replay High Choir',()=>{S.choir=0;save();hud();interact('light')},closeUI);
+ else if(!S.caught.includes(50))calmOrison();
+ else if(!S.flags.orisonMate&&!S.team.concat(S.reserve).some(m=>m.id===50))orisonVisit();
+ else talk('Champion’s encore',4,'The tides are singing again. Want to face the High Choir one more time? You’ll keep your title and all your wildlings.','Replay High Choir',()=>{S.choir=0;save();hud();interact('light')},closeUI);
  break
  }
 }

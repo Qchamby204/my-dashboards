@@ -35,17 +35,17 @@ function journal(){
  ${i===5&&onMainland()&&thingsMap.has('voltWitness')?btn(has('voltWitness')?'Revisit Voltridge’s witness':'Meet Voltridge’s witness',"go('voltWitness')",'small sea'):''}
  <div class="grid">${btn(guiding?'Hide trail':'Show trail','guidePath()','small')}${btn('Walk there','go(taskId())','small primary')}</div>
  ${btn('Stuck?','progressHelp()','small')}
- ${i>=5?surveyLink(i-5):''}${surveyLink(3)}${friendPrompt()}${inviteLink()}
- ${roofLink()}${ferryLink()}
  ${i===4&&voltridgeChoice()!==null&&bridgeOpen()?btn(darkVoltridge()?'Lantern tunnels':'Mountain lift station',"go('bridge')",'small sea'):''}
- <details class="posted" ${!bellCoast()?'open':''}><summary>Island activities and travel</summary><div class="stack">
+ ${friendPrompt()}
+ <details class="posted"><summary>Side trips and travel</summary><div class="stack">
+ ${i>=5?surveyLink(i-5):''}${surveyLink(3)}${inviteLink()}${roofLink()}${ferryLink()}
  ${bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():""}${onMainland()?fieldLink():''}${!vaultMode?watchLink():''}
  ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${linkCrests()}${!vaultMode?lanternLink()+ticketButton():''}</div></details>
- <div class="line"><h3>Island notes</h3>${btn('Map','islandMap()','small')}</div>
+ <details class="posted"><summary>This chapter so far</summary><div class="stack">${btn('Map','islandMap()','small')}
  <div class="questList">${[['meet','Speak to '+castNames[b.friend]],['trace','Investigate '+b.site],['guard','Win the trail match'],['span','Open the crossing'],[i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?'voltEvidence':'rescue',i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?'Recover Ada’s evidence':'Help on the Windways'],['deep','Calm the guardian in '+b.vault],['gym','Earn the '+locationData().crest+' Crest']].map(([k,t])=>'<div class="'+(has(k)||S.crests>i?'done':'')+'">'+ico(has(k)||S.crests>i?'check':'star')+t+'</div>').join('')}</div>
  ${has('trace')?'<div class="row">'+b.answer[chapterState().choice===1?1:0]+'<small class="mt">'+choicePerk(chapterState().choice)+'</small></div>':''}
  ${onMainland()?almanacLink():''}
- ${courierButtons()}
+ ${courierButtons()}</div></details>
  <details class="posted"><summary>Off the main trail</summary><div class="stack">
  ${legendButton()}
  <p><b>${sideJobs[i][0]}</b> • ${has('villager')?'Complete':has('job')?'Record '+names[sideJobs[i][2]]+' and return to '+thingsJob()+'.':'Speak to '+thingsJob()+' near the docks.'}</p>
@@ -73,14 +73,15 @@ function hint(who,body){
  talk(typeof who==='string'?who:castNames[who],typeof who==='string'?5:who,body,'Journal',journal,closeUI)
 }
 function crossing(){
- const [who,why,answers,correct,then]=ch().bridge;
+ if(crossingSong())return;
+ const [who,why,answers]=ch().bridge;
  modal('The crossing','<div class="stack"><div class="dialogue">'+person(who)+'<p>'+why+'</p></div>'+answers.map((text,j)=>btn(text,'tryBridge('+j+')','small')).join('')+'<button class="sub" onclick="bridgeHint()">Review evidence</button></div>')
 }
 function bridgeHint(){msg('Field notes','<p>'+ch().trace[0]+'</p><p>'+['Ada used a whistle with three notes.','The empty jars washed up on the beach.','The first test took place at sunset.','The high call had a low answer.','One gauge was a different colour.','Ice preserves words in reverse.','Listen to the spaces in the song.','The singer beneath the waves answered Ada.'][S.i]+'</p>',crossing,'Try again')}
 function tryBridge(j){
  let v=ch().bridge;
  if(v[3]!==j){tone(130,.26);bridgeHint();return}
- fieldScene([[v[0],v[4]]],()=>{flag('span');save();flash();showMap();toast('Crossing open • '+taskName())},'Lower bridge',bgLocal(),false)
+ openCrossing([[v[0],v[4]],...strangerRows()])
 }
 function vaultGuide(){
  if(S.i===4&&voltridgeChoice()!==null&&!routeClear())return hint(16,'The Copper engine needs Ada’s evidence. The crossing leads to '+(darkVoltridge()?'Oda’s lantern tunnel.':'Ivo’s mountain lift.'));
@@ -127,7 +128,7 @@ function storyAction(id){
  if(has('trace')){fieldScene([[b.site,b.trace[0]],[4,b.answer[c.choice===1?1:0]]],closeUI,'Back');break}
  let pickChoice=0;
  fieldScene([[b.site,b.trace[0],{focus:['landmark/'+i+'.webp']}],[witnesses[i],b.trace[1],{pair:[witnesses[i],0],choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small>',{notes:sealSong[i].slice(0,3)}]],
- ()=>{c.choice=pickChoice;if(pickChoice===0)S.items.prism++;else S.items.brew++;refreshQuest('trace')},'Keep the evidence',i===0?2:bgLocal());break;
+ ()=>{c.choice=pickChoice;if(pickChoice===0)S.items.prism++;else S.items.brew++;refreshQuest('trace');if(i===0)squallMemory(closeUI)},'Keep the evidence',i===0?2:bgLocal());break;
  case 'guard':
  if(!pred('trace')&&!has('guard'))hint(4,'Let’s see what we can learn at '+b.site+' before we battle.');
  else mentorDuel();break;
@@ -148,7 +149,7 @@ function storyAction(id){
  case 'heart':
  if(has('deep')){msg('The memory',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['A lost memory',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{debut:b.boss,notes:sealSong[i]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
+ fieldScene([['A lost memory',b.discovery[0]],...knownFace(),[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{debut:b.boss,notes:sealSong[i]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
  case 'camp':campRest();break;
  case 'spring':
  healAll();song([440,659,880]);msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
@@ -179,7 +180,7 @@ function storyAction(id){
  'Wren used to make us all sing our names in reverse. Easy enough for me. I’m Pip.',
  'If you rest your head against the wall you can feel the missing notes.',
  'There’s a place for a name under every shelf. The last one is empty. I think they were saving it for you.'
- ];fieldScene([[i===0?27:17,i===0&&watchStep()===8?'This morning I made thirteen. The twelfth was for the watch. The thirteenth was mine.':lines[i]],[i===0?27:17,'Look for a blue bottle in each vault. Bring the eight missing verses to my friend at the Bellhaven beacon.']],closeUI,'Leave',3);break}
+ ];fieldScene([[i===0?50:17,i===0&&watchStep()===8?'This morning I made thirteen. The twelfth was for the watch. The thirteenth was mine.':lines[i]],[i===0?50:17,'Look for a blue bottle in each vault. Bring the eight missing verses to my friend at the Bellhaven beacon.']],closeUI,'Leave',3);break}
  case 'verse':
  if(!has('verse')){flag('verse');S.items.prism+=2;save()}
  fieldScene([['A letter in glass',verses[i]],[4,'That makes '+books.filter((_,j)=>has('verse',j)).length+' of eight. Let’s bring them to Orlo at the Bellhaven beacon when we have them all.']],closeUI,'Keep the letter',b.art);break;
@@ -189,6 +190,7 @@ function storyAction(id){
  fieldScene([[5,'I’ve been writing a letter to Ada every year. That’s a very fine habit if you want to put off talking to her daughter.'],[4,'You can start with the first one, Orlo. I’ve got all afternoon.'],['Eight lost verses','The family of the Lark gathers on the lighthouse steps. Every wildling in your party gains a rare colour variant.']],()=>{for(let m of S.team)m.glow=true;flag('bonus');save();hud()},'Sing together',2);break}
  if(i===0){hint(5,'Find the eight lost verses, one inside each island vault. Come back and we’ll read them on these steps.');break}
  if(i===7&&S.crests===8&&S.choir<4){choirScene();break}
+ if(valeWaiting()){valeStand();break}
  return false;
  default:return false
  }
@@ -210,7 +212,7 @@ function afterCrest(i){
  'I always thought she’d be singing. I forgot how much I missed her laugh.',
  'The lantern room has a false floor. Don’t follow the light. Listen.',
  'Mira left a challenge at the top of the tower. She signed it “daughter of Ada”.'
- ][i]],...threadMemory(i),...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>{if(i<7)mapUI(true);else journal()},i===7?'Read the journal':'Board ferry',i===7?8:bgLocal(),false)
+ ][i]],...threadMemory(i),...jarMemory(i),...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>{if(i<7)mapUI(true);else journal()},i===7?'Read the journal':'Board ferry',i===7?8:bgLocal(),false)
 }
 function finale(){
  let voice=0;
@@ -222,6 +224,7 @@ function finale(){
  ['Two voices',()=>voice?'Mira whistles into the open lantern. Far below, Umbrelune answers. Orison pours gold into the gap between them.':'You hum until the floor shakes. Orison finds your note. Mira takes the high part and Umbrelune joins her from the sea.',{focus:[wildlingSrc(49),wildlingSrc(50)],wideShot:true,notes:[220,330,440,494,659,784,988]}],
  ['The Singing Sea','The glass comes apart like a dandelion. Across eight islands, voices fall like seeds. In Bellhaven a baker hears his daughter laugh for the first time in three mornings.',{bg:2}],
  [5,'I wrote “all safe” while your mother was still out there. I took her call out of the log because I’d told the fleet to turn back.',{bg:2,pair:[4,5],reaction:2,mood:1}],
+ ...(S.jar===0||S.jar===1?[[5,()=>'And there was a child on the steps who wouldn’t stop counting. I put my hand on your shoulder and told you to hush. I’ve wanted to say this for twelve years, '+player()+'. You counted right.',{bg:2,mood:1}]]:[]),
  [4,'Then write it again. Properly, this time. Leave a page at the back for the names we don’t have yet.',{bg:2,pair:[4,5],reaction:1,mood:3}],
  [4,()=>S.chapter[0]?.choice===0?'Look. That rubbing you gave me fits the nameplate exactly. I think I know what to call our boat.':'Nell recast the old bell. She left the scratch marks in. Mum always said good things ought to show where they’d been.',{bg:2}],
  ...(S.flags.harbourSafe?[[4,'Seven boats at the pier. Every one of them flying a scrap of our ribbon. Nell has hung a spoon from her mast.',{bg:2,partner:roofFamily()?.id||10}]]:[]),

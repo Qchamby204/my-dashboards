@@ -82,7 +82,7 @@ function finaleMenu(){
  modal('Harmony','<div class="soloCard"><div class="soloView" style="--back:url('+guideBackdrop(a.id)+');--aura:'+accents[t]+'">'+img(a.id)+'<div><small>'+names[a.id]+' · '+types[t]+'</small><strong>'+codaTitle(a.id)+'</strong></div></div>'+
  '<div class="soloRead"><span>'+amount+'<small>'+(range?'Before critical hits':'Kit sends in '+name(e))+'</small></span><span>'+(bonus>1?'Strong':bonus<1?'Resisted':'Neutral')+'<small>vs. '+name(e)+'</small></span></div>'+
  '<p>Strike before the foe attacks. '+codaGift(a.id)[0]+'</p>'+safe+
- (warning?btn('Catch now · 100% with four notes','captureUI()','sea')+'<small>A Finale spends the notes that guarantee this catch.</small>':'')+
+ (warning?btn('Befriend now · 100% with four notes','captureUI()','sea')+'<small>A Finale spends the notes that guarantee this catch.</small>':'')+
  btn(action,play,'primary',!canFinishSong())+
  '<small>Once per team each battle. Uses your turn. Burst stays separate.</small>'+
  '<div class="noteSetting"><span>'+how+'</span>'+btn(S.hold?'Release':'Hold','toggleNotes(false);finaleMenu()','small')+'</div>'+
@@ -92,7 +92,7 @@ function legendGauge(){
  const e=opponent(),threshold=Math.floor(maxhp(e)*.5),beat=legendById(e.id).beat;
  const left=(beat-B.turn%beat)%beat;
  const cue=B.them.stun?'Dazed':left?'Heavy in '+left:heavyTurn()?'Heavy now':'';
- const hint=e.hp<=threshold?(B.descent?'Phase II · Catch':'Catch'):'Aim for '+threshold+' HP';
+ const hint=e.hp<=threshold?(B.descent?'Phase II · Befriend':'Befriend'):'Aim for '+threshold+' HP';
  return '<button class="statusPill legendRhythm" onclick="tacticsMenu()">'+hint+' · '+cue+'</button>'
 }
 function legendBreak(){

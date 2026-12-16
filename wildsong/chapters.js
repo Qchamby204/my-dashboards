@@ -80,7 +80,7 @@ const books=[
  inside:'Beyond the door are shelves of bottled summers, goodbyes and first words. A glass sun ticks steadily overhead.',
  fight:'I can’t give you my keys. But if the lock breaks in a battle, I suppose I’ll be busy writing a report.',
  discovery:['Behind the last mirror stands Vale, holding a little brass whistle. “I recovered this from a piece of wreckage. For twelve years I have wondered who blew it.”','A lion made of sunlight unfolds in front of the last lock.'],
- finale:['I thought if I took the sound away, I could keep the sea still. Then a girl whistled three notes and the whole tower started to breathe.','Take my Dawn Crest. The High Choir has three keys. The Champion knows what to do with the fourth. I’ll be here when the glass breaks.']}
+ finale:['I thought if I took the sound away, I could keep the sea still. Then a girl whistled three notes and the whole tower started to breathe.','You’ve earned my Dawn Crest. You haven’t earned the lantern. That takes the High Choir’s vote, and they lost friends that night too. If they give you the key, you’ll find me standing in front of the door.']}
 ];
 const hubs=[32,14,52,22,46,13,51,32];
 const layouts=[
@@ -134,7 +134,7 @@ function taskName(){
  if(isPassage())return windTask();if(objective()==='windgate')return 'Take the Windways';
  if(railMode())return railTask();
  const key=objective();if(key.startsWith('seal'))return 'Wake '+sealNames[+key.slice(4)];
- return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'High Choir '+(S.choir+1)+'/4':'Meet Orison',stone:'Seek rare wildlings'}[key]
+ return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'High Choir '+(S.choir+1)+'/4':valeWaiting()?'Face Vale at the lantern':'Answer Orison',stone:'Seek rare wildlings'}[key]
 }
 function clue(){
  if(onSounding())return soundGoal()[2];

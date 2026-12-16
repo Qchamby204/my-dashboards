@@ -40,7 +40,7 @@ B.h=4;B.us.stun=true;await turn('finale',9,B.turn);assert.equal(B.turn,1);
 B.us.stun=false;await turn('finale',3,B.turn);await turn('finale',9,2);assert.equal(B.h,4);
 assert.match(actionReadout(),/fullChord/);harmonyAction();assert.match(over.innerHTML,/Perform Finale/);
 S.hold=false;toggleNotes(false);assert(S.hold);B.them.burn=2;opponent().hp=6;B.intent='tap';ally().skills=['tap'];ally().used.s9=99;
-harmonyAction();assert.match(over.innerHTML,/Catch now/);assert.equal(chance('chime'),100);
+harmonyAction();assert.match(over.innerHTML,/Befriend now/);assert.equal(chance('chime'),100);
 assert.deepEqual(codaRange(),[5,5]);await turn('finale',9,1);
 assert.equal(ally().used.s9,99);assert.equal(B.turn,2);assert.equal(B.h,0);assert.equal(B.finaleId,9);
 assert(!B.burstUsed&&S.hold&&B.scuffs.enemy.hard);assert.equal(opponent().hp,1);assert.equal(B.them.burn,0);

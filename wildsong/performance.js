@@ -25,7 +25,7 @@ function scout(){
 }
 function showRival(kind){
  if(motionLow||quick||['wild','legend'].includes(kind)||!B)return;
- const i=B.event?B.field:S.i,face=B.face??({seedkeeper:26,linn:75,penn:80,jun:66,silas:71,tavi:64,undertow:62,nix:48,watch:watchFaces[i],road:B.coach,echo:S.fleet?.[B.page]?.length?0:8+B.field,guard:locationData().person===4?4:i===7?26:18,trial:thingsMap?.get('trial')?.obj??7,warden:ch().warden,rail:40+i,gym:i+8,extra:7,choir:league[S.choir]?.[1]})[kind];
+ const i=B.event?B.field:S.i,face=B.face??({seedkeeper:26,linn:75,penn:80,jun:66,silas:71,tavi:64,undertow:62,nix:48,watch:watchFaces[i],road:B.coach,echo:S.fleet?.[B.page]?.length?0:8+B.field,lantern:15,guard:locationData().person===4?4:i===7?26:18,trial:thingsMap?.get('trial')?.obj??7,warden:ch().warden,rail:40+i,gym:i+8,extra:7,choir:league[S.choir]?.[1]})[kind];
  const badge=(kind==='gym'||kind==='returnHall')?'<img class="challengerBadge" src="'+crestArt(i)+'" alt="">':'';
  const portraitArt=B.rival!=null?rivalImage(B.rival):kind==='deep'||kind==='spectre'?img(opponent().id):Number.isInteger(face)?versusArt(face):'';
  const el=document.createElement('div');el.className='versus';el.style.setProperty('--tint',cols[affinity[opponent().id]]);
@@ -33,7 +33,7 @@ function showRival(kind){
   const [x,y,s]=[[75,-40,.75],[80,28,.96],[0,50,1.4],[12,60,.62],[-50,0,1.18],[0,-52,.78],[28,0,1.62],[0,0,.28]][i];
   el.className+=' keeper';el.style.setProperty('--inX',x+'%');el.style.setProperty('--inY',y+'%');el.style.setProperty('--inSize',s);el.style.setProperty('--tint',accents[areas[i].t])
  }
- const event=(kind==='gym'||kind==='returnHall')?keeperParts[i][0]:B.rival!=null?rivals[B.rival].style:({linn:'Forest ranger',penn:'The mapmaker',jun:'Driver’s test',silas:'The last conductor',tavi:'Glassfin drill',undertow:'The last bottle',nix:'Lantern rival',spectre:'Spirit of the Lark',watch:'The Twelfth Seat',echo:'Echo Cup',gym:'Keeper match',deep:'Vault guardian',rail:'Platform match',choir:'High Choir'})[kind]||'Trainer match';
+ const event=(kind==='gym'||kind==='returnHall')?keeperParts[i][0]:B.rival!=null?rivals[B.rival].style:({lantern:'The last keeper',linn:'Forest ranger',penn:'The mapmaker',jun:'Driver’s test',silas:'The last conductor',tavi:'Glassfin drill',undertow:'The last bottle',nix:'Lantern rival',spectre:'Spirit of the Lark',watch:'The Twelfth Seat',echo:'Echo Cup',gym:'Keeper match',deep:'Vault guardian',rail:'Platform match',choir:'High Choir'})[kind]||'Trainer match';
  el.innerHTML='<div class="duelStrip"><div class="duelFaces">'+versusArt(0)+img(ally().id)+'</div><div class="challengeTitle">'+badge+'<small>'+event+'</small><h2>'+B.title+'</h2><span>Lv. '+opponent().lv+' • '+(kind==='spectre'?'Two phases':B.foes.length+' wildling'+(B.foes.length===1?'':'s'))+'</span></div><div class="duelFaces other">'+portraitArt+'</div></div>';
  $('field').append(el);setTimeout(()=>el.remove(),1410)
 }
@@ -217,10 +217,10 @@ function commitMove(){
 }
 function hintMove(k){if(!planning&&!busy&&B)readMoveBar(k)}
 function catchLabel(){
- if(!wild()||busy)return 'Catch';
- if(legendFight()&&opponent().hp>maxhp(opponent())/2)return 'Catch';
- if((S.items.chime||S.items.prism)&&chance(S.items.chime?'chime':'prism')===100)return 'Catch 100%';
- return duetReady()?'Catch ♪':'Catch'
+ if(!wild()||busy||legendFight()&&opponent().hp>maxhp(opponent())/2)return 'Befriend';
+ if(duetReady())return 'Sing ♪';
+ if((S.items.chime||S.items.prism)&&chance(S.items.chime?'chime':'prism')===100)return 'Befriend ✓';
+ return 'Befriend'
 }
 function battleCue(){
  if(busy||!ally().hp||B.switchTo!=null||B.them.stun||B.them.reversed===B.turn)return '';

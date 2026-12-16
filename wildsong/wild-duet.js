@@ -3,13 +3,15 @@
 // to the open score. A submitted answer goes through the normal turn engine.
 let duetDraft=null;
 function canSingToWild(){
- return !!B&&B.kind==='wild'&&!B.rare&&!B.event&&!B.roof&&!B.under&&!B.cove&&B.sight==null&&
-  !B.landmarkVisitor&&!B.starTide&&!B.duetTried&&!!ally().hp&&!!opponent().hp
+ return !!B&&B.kind==='wild'&&!B.event&&!secretId(opponent().id)&&![49,50].includes(opponent().id)&&
+  !B.starTide&&!B.duetTried&&!!ally().hp&&!!opponent().hp
 }
 function duetReady(){
  return canSingToWild()&&opponent().hp<=Math.floor(maxhp(opponent())/2)
 }
-function wildScore(id,level,call){
+function wildScore(species,level,call){
+ // The whole family shares one call, so a player can learn it by ear.
+ const id=ancestry(species)[0];
  // Use the player's pitch set. Repeated notes in a custom call still need
  // three distinct keys. Every species has a repeatable phrase.
  const keys=Array.from(new Set([...call,0,3,5])).slice(0,3).sort((a,b)=>a-b);
@@ -32,7 +34,7 @@ function replyDots(notes,keys){
 function duetOffer(){
  if(!canSingToWild())return '';
  const ready=duetReady(),threshold=Math.floor(maxhp(opponent())/2);
- return '<div class="wildOffer">'+btn(ico('note')+' Wild duet','openWildDuet()','wide sea',!ready)+
+ return '<div class="wildOffer duetLead">'+btn(ico('note')+' Wild duet','openWildDuet()','wide primary',!ready)+
   '<small>'+(ready?'Answer its song to make a friend without spending a chime.':'At '+threshold+' HP or less you can sing together instead.')+'</small></div>'
 }
 function openWildDuet(){

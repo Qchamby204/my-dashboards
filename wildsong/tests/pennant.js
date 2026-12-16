@@ -1,5 +1,5 @@
 // Player choices, returning saves, both wind puzzles and the new single-battle rules.
-opening();while(reel.n<8)nextLine(0);
+opening();while(reel.n<4)nextLine(0);
 tapCall(4);tapCall(3);tapCall(1);through();choice=7;newAdventure();through();
 assert.deepEqual(motif(),[4,3,1]);assert.deepEqual(loadGame().tune,[4,3,1]);
 opening(true);through();assert.deepEqual(motif(),[4,3,1]);closeUI();

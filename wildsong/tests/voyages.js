@@ -1,3 +1,5 @@
+// Returning players have already answered the sound question. voice.js covers the first ask.
+localStorage.setItem('ws.sound','off');
 localStorage.removeItem=k=>{delete storage[k]};
 titleScreen();
 assert(screenEl.innerHTML.includes('Save files'));assert(!screenEl.innerHTML.includes('Delete save'));

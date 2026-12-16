@@ -89,7 +89,7 @@
 #game .cinema .pips .lit:not(:has(+.lit)){width:8px;height:8px;box-shadow:0 0 8px #ffcd56}
 #game .cinema .nameform{color:#fce4ad}
 #game .cinema .sceneTools .small{border-radius:34px;border:1px solid #efcf8e;background:var(--veil)}
-#game .cinema #castFrame{mask-image:linear-gradient(black 90%,transparent 100%)}
+#game .cinema #castFrame :is(.speaking,.sceneLeft,.sceneRight){mask-image:linear-gradient(black 90%,transparent 100%)}
 #game .cinema #castFrame.closeup{width:min(54vw,550px);left:max(4vw,calc(50% - 420px))}
 #game .cinema #panorama{background-position:50% 43%}
 .cinematicFX,.cinematicFX i{position:absolute;inset:0;pointer-events:none}
