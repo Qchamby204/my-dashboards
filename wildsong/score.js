@@ -16,12 +16,12 @@ function strand(g,{type='sine',f,t,d,v,attack=.006,bend=0,vib=0,detune=0}){
  const o=ctx.createOscillator(),e=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=detune;
  if(bend)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*bend),t+d);
  if(vib){const l=ctx.createOscillator(),a=ctx.createGain();l.frequency.value=5.1;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(f*vib,t+Math.min(.3,d*.6));l.connect(a);a.connect(o.frequency);l.start(t);l.stop(t+d+.05)}
- e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+attack);e.gain.exponentialRampToValueAtTime(.0001,t+d);
+ e.gain.value=0;e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+attack);e.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(e);e.connect(g);o.start(t);o.stop(t+d+.05)
 }
 function air(g,t,d,v,freq,kind='highpass'){
  const n=ctx.createBufferSource(),q=ctx.createBiquadFilter(),e=ctx.createGain();n.buffer=tuneBand().hiss;q.type=kind;q.frequency.value=freq;
- e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(q);q.connect(e);e.connect(g);n.start(t,0,d+.02)
+ e.gain.value=0;e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(q);q.connect(e);e.connect(g);n.start(t,0,d+.02)
 }
 function play(kind,f,t,d,v,send=.5){
  const b=tuneBand(),g=ctx.createGain(),w=ctx.createGain();let into=g;
