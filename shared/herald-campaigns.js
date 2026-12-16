@@ -125,10 +125,11 @@
     return work(8,4,'Check results');
   }
   function historicViews(v,videos,now=Date.now()){
-    const group=clean(v.campaign.platform).toLowerCase();
+    const groupKey=value=>clean(value).toLowerCase().replace(/\s+/g,' ');
+    const group=groupKey(v.campaign.platform);
     const prior=Math.min(now,...Object.values(v.campaign.trials||{}).map(t=>Date.parse(t.posted)).filter(Number.isFinite));
     if(!group)return [];
-    return videos.filter(x=>x.id!==v.id&&hasCampaign(x)&&clean(x.campaign.platform).toLowerCase()===group)
+    return videos.filter(x=>x.id!==v.id&&hasCampaign(x)&&groupKey(x.campaign.platform)===group)
       .flatMap(x=>Object.values(x.campaign.trials||{}))
       .filter(t=>finalView(t)&&trialDue(t)<=prior)
       .sort((a,b)=>trialDue(b)-trialDue(a)).slice(0,20).map(t=>count(t.views));
@@ -284,7 +285,10 @@
   function visit(v,step=0){
     const oldToast=document.getElementById('toast');
     if(oldToast&&!document.getElementById('herald-save-error')?.matches(':not([hidden])'))oldToast.classList.remove('show');
-    focusId=v?.id||'';page=step;selectedGroup=0;activeVariant=null;open=true;cur='vault';
+    focusId=v?.id||'';page=step;
+    const originIndex=v?.campaign?.origin?.index;
+    selectedGroup=step===1&&Number.isInteger(originIndex)&&originIndex>=0&&originIndex<9?Math.floor(originIndex/3):0;
+    activeVariant=null;open=true;cur='vault';
     if(location.hash!=='#campaigns')history.pushState(null,'','#campaigns');
     renderAll();window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('#hc h1')?.focus({preventScroll:true});
@@ -1073,8 +1077,18 @@
       case 'editHooks':return visit(vById(btn.dataset.vid),1);
       case 'performance':
         performanceView?.show(c?.platform);
-        go('metrics');history.pushState(null,'','#performance');return performanceView?.focus();
+        pauseFilm();open=false;focusId='';cur='metrics';history.pushState(null,'','#performance');
+        renderAll();return performanceView?.focus();
       case 'perVideo':return document.getElementById('hp-per-video')?.scrollIntoView({block:'start',behavior:'instant'});
+      case 'topicDraft':{
+        const source=vById(btn.dataset.vid);
+        if(!hasCampaign(source)||!performanceView)return;
+        const prior=campaigns().find(x=>x.campaign.topicSource?.id===source.id);
+        if(prior)return visit(prior);
+        const data=performanceView.topicDraft(source);
+        if(data)return make(data,source);
+        return;
+      }
       case 'nextDraft':{
         const source=vById(btn.dataset.vid);if(!source||!performanceView)return;
         const row=performanceView.rowsFor(source,logic).find(r=>r.i===i);

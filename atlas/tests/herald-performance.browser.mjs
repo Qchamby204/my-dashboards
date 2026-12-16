@@ -129,7 +129,45 @@ async function check(engine,browser,width){
     assert.ok(!draft.campaign.live.some(Boolean)&&!draft.campaign.plans.some(Boolean));
     assert.ok(['total0','total1','total2','total3'].every(k=>!draft.campaign[k]));
     assert.match(JSON.stringify(draft.campaign),/Original hook on record/);
+    assert.deepEqual(draft.campaign.picks,[0]);
+    assert.equal(draft.campaign.hooks[0],'Original hook on record');
     await capture('draft',null);
+    if(width===393){
+      const tab=step=>p.locator('.hc-nav [data-index="'+step+'"]').click();
+      const field=k=>p.locator('[data-hc-field="'+k+'"]');
+      await tab(3);
+      const min=new Date(Date.parse(original.videos[0].campaign.live[0]+'T00:00:00Z')+42*86400000).toISOString().slice(0,10);
+      await field('plan1').fill(original.videos[0].campaign.live[0]);
+      await field('plan1').blur();
+      assert.equal(await field('plan1').inputValue(),'');
+      await field('plan1').fill(min);await field('plan1').blur();
+      assert.equal(JSON.parse(await raw()).videos.at(-1).campaign.plans[0],min);
+      await openBoard('continue');
+      await board.locator('[data-hc=nextDraft]').first().click();
+      await field('title').waitFor();
+      const reuse=JSON.parse(await raw()).videos.at(-1);
+      assert.equal(reuse.campaign.origin.id,'second');
+      assert.deepEqual(reuse.campaign.picks,[4,5]);
+      await p.locator('[data-hc=editHooks]').click();
+      assert.equal(await field('hook4').inputValue(),original.videos[1].campaign.hooks[4]);
+      await openBoard('topics');
+      await board.locator('[data-hp-tab=topics]').click();
+      await board.locator('[data-hc=topicDraft]').click();
+      await field('title').waitFor();
+      const topic=JSON.parse(await raw()).videos.at(-1);
+      assert.equal(topic.campaign.topic,'Retirement');
+      assert.ok(topic.campaign.topicSource.id);
+      assert.equal(topic.status,'draft');
+      assert.deepEqual(topic.campaign.trials,{});
+      await openBoard('reopen');
+      assert.equal(await board.locator('[data-hc=nextDraft]').count(),0);
+      await board.locator('[data-hc=measure]').first().click();
+      await field('views0').waitFor();
+      await capture('comparison',p.locator('#hc-snapshot'));
+      await p.locator('[data-hc=performance]').click();
+      await board.waitFor();
+      assert.equal(JSON.parse(await raw()).videos.length,6);
+    }
     assert.deepEqual(errors,[]);
     console.log('Passed performance dashboard',engine.name(),width);
   }catch(e){

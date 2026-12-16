@@ -23,7 +23,7 @@
   letter-spacing:-.02em!important;
 }
 #view #hp-board .hp-title .hc-field{margin:0;width:min(100%,18rem)}
-#view #hp-board .hp-title h2:focus { outline:none }
+#view #hp-board .hp-title h2:focus { outline:none!important }
 #view #hp-board .hp-group {color:var(--neo-muted);font:550 .94rem/1.4 var(--neo-font)}
 #view #hp-board .hp-grid {
   display:grid;grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);gap:clamp(20px,3vw,38px);
@@ -109,3 +109,7 @@
 @media(prefers-contrast:more){
   #view #hp-board :is(.hp-tabs,.hp-feature,.hp-track){border-color:currentColor}
 }
+
+#view #hp-board .hp-hint {padding:14px 16px;border-inline-start:3px solid var(--hud-hue);background:var(--hc-tint);border-radius:0 14px 14px 0}
+#view #hp-board .hp-hint p.hc-note {margin-bottom:0}
+#view #hp-board .hp-hint .hc-actions {margin-top:10px}
