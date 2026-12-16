@@ -10,6 +10,7 @@ on:
       - 'atlas/tests/herald-week*'
       - 'atlas/tests/herald-editorial*'
       - 'atlas/tests/herald-studio*'
+      - 'atlas/tests/herald-filming*'
       - 'atlas/tests/herald-formats.test.mjs'
       - 'atlas/tests/herald-edits.test.mjs'
       - 'atlas/tests/herald-take.test.mjs'
@@ -33,11 +34,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test atlas/tests/herald-campaigns.test.mjs atlas/tests/herald-edits.test.mjs atlas/tests/herald-take.test.mjs atlas/tests/herald-overlay.test.mjs atlas/tests/herald-style.test.mjs atlas/tests/herald-formats.test.mjs atlas/tests/herald-performance.test.mjs atlas/tests/herald-followup.test.mjs atlas/tests/herald-week.test.mjs atlas/tests/herald-editorial.test.mjs atlas/tests/herald-studio.test.mjs
+      - run: node --test atlas/tests/herald-campaigns.test.mjs atlas/tests/herald-edits.test.mjs atlas/tests/herald-take.test.mjs atlas/tests/herald-overlay.test.mjs atlas/tests/herald-style.test.mjs atlas/tests/herald-formats.test.mjs atlas/tests/herald-performance.test.mjs atlas/tests/herald-followup.test.mjs atlas/tests/herald-week.test.mjs atlas/tests/herald-editorial.test.mjs atlas/tests/herald-studio.test.mjs atlas/tests/herald-filming.test.mjs
       - uses: ./.github/actions/setup-test-browsers
         id: browsers
         with:
           browsers: ${{ matrix.browser }}
+      - run: node atlas/tests/herald-filming.browser.mjs
+        env:
+          HERALD_BROWSER: ${{ matrix.browser }}
+          NODE_PATH: ${{ steps.browsers.outputs.node-path }}
       - run: node atlas/tests/herald-studio.browser.mjs
         env:
           HERALD_BROWSER: ${{ matrix.browser }}

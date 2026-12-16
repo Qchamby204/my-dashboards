@@ -123,7 +123,8 @@
   function choice(){
     const list=campaigns();
     if(!selected()){
-      const candidate=list.find(v=>v.campaign.recordDay&&model.days.includes(v.campaign.recordDay))
+      const upcoming=model.rows.find(r=>r.kind==='record'&&!r.done);
+      const candidate=list.find(v=>v.id===upcoming?.vid)||list.find(v=>v.campaign.recordDay&&model.days.includes(v.campaign.recordDay))
         ||list.find(v=>!v.campaign.recordDay&&!['published','produced','scheduled'].includes(v.status))||list[0];
       pick=candidate?.id||'';
       proposed='';
@@ -207,7 +208,7 @@
     const {box,note,actions,option,button}=ctx;
     const v=choice();
     if(!v)return '<div id="hw-plan">'+box('Choose a campaign',note('Start with a question from your audience or an existing script.')+
-      actions(button('all','Create campaign'),button('ideas','Find ideas')))+'</div>';
+      actions(button('all','Create campaign'),button('ideas','Find ideas'),button('filming','Preview filming guide')))+'</div>';
     const c=v.campaign,film=ctx.logic.filmProgress(v),has=valid(c.recordDay);
     const on=proposed||(has?c.recordDay:day&&day>=today?day:offset>0?model.days[0]:today);
     const prompt=film.total?film.done+' of '+film.total+' takes recorded':'No script yet';
@@ -221,7 +222,7 @@
       (dates.length&&dates[0]<on?note('An open release is scheduled before this recording. Check your publishing dates.'):'')+
       actions(act('save',has?'Update date':'Save date','hc-primary'),has?act('clear','Clear date'):'')+
       '<div id="hw-feedback" role="status"></div>'+
-      '<div class="hw-tools">'+actions(button('weekSession',ready?'Open recording':'Open scripts','','data-vid="'+h(pick)+'"'),
+      '<div class="hw-tools">'+actions(button('filming','Filming guide','','data-vid="'+h(pick)+'"'),button('weekSession','Open scripts','','data-vid="'+h(pick)+'"'),
         button('openReview','Review & dates','','data-vid="'+h(pick)+'"'),
         button('followUp','Lead follow-up','','data-vid="'+h(pick)+'"'))+'</div></section>';
   }
@@ -291,6 +292,7 @@
     const v=ctx.videos.find(v=>v.id===row.vid);
     if(!v)return;
     if(row.tab===-1)return ctx.vault(v);
+    if(row.kind==='record'&&row.tab===2&&ctx.logic.approved(v)&&ctx.logic.recording(v).length)return ctx.film(v);
     ctx.follow(v,row);
   }
   document.addEventListener('input',e=>{
@@ -320,12 +322,12 @@
     if(row!=null)return go(model.rows[+row]);
     switch(hw){
       case 'next':case 'prev':
-        offset+=hw==='next'?1:-1;day='';kind='all';
+        offset+=hw==='next'?1:-1;day='';kind='all';pick='';proposed='';
         redraw('[data-hw="'+hw+'"]');
         return;
       case 'today':
         day=!offset&&!day&&kind==='all'?today:'';
-        offset=0;kind='all';redraw('[data-hw=today]');return;
+        offset=0;kind='all';pick='';proposed='';redraw('[data-hw=today]');return;
       case 'plan':
         el('#hw-plan')?.scrollIntoView({block:'start',behavior:'instant'});
         el('#hw-campaign')?.focus({preventScroll:true});return;
