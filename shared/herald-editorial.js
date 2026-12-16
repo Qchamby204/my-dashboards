@@ -315,16 +315,18 @@
     message='';preview={picks,before:JSON.stringify(ctx.videos),today:startDate};
     redraw('#he-preview');
   }
+  const staleMessage='Herald has newer records. Reload this page to review them before changing the calendar.';
   function replace(next){
     const prior=ctx.videos.slice();
     ctx.videos.splice(0,ctx.videos.length,...next);
-    if(ctx.save())return true;
+    try{if(ctx.save())return true;}catch{/* The browser can refuse a write when storage is full. */}
     ctx.videos.splice(0,ctx.videos.length,...prior);
     return false;
   }
   function commit(){
     if(!preview)return;
     try{
+      if(!ctx.current())throw Error(staleMessage);
       if(preview.today!==ctx.today()||preview.before!==JSON.stringify(ctx.videos))throw Error('The dates or scripts changed. Reopen the preview.');
       const previous=ctx.videos.slice(),next=prepare(ctx.videos,preview.picks,ctx.create);
       if(next.length>1000)throw Error('There is not enough room for these drafts. Choose fewer weeks.');
@@ -338,7 +340,9 @@
   }
   function restore(){
     if(!undo)return;
-    if(undo.after!==JSON.stringify(ctx.videos)){
+    if(!ctx.current()){
+      message=staleMessage;undo=null;
+    }else if(undo.after!==JSON.stringify(ctx.videos)){
       message='The campaign records have changed. Your later edits have been kept.';undo=null;
     }else if(replace(undo.previous)){
       message='Calendar changes undone.';undo=null;

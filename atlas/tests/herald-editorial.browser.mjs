@@ -90,7 +90,8 @@ async function check(engine,browser,width){
     assert.notEqual(await title(),cpp.title);
     await audience.selectOption('owner');
     assert.equal(await audience.inputValue(),'owner');
-    await capture('audience',audience);
+    await capture('audience',audience.locator('..').locator('..'));
+    if(width<440)assert.ok(await audience.evaluate(el=>el.clientWidth>220),'Show the full audience on phones');
     await audience.selectOption('mix');
     await week(0).click();
     assert.equal(await title(),cpp.title);
@@ -114,6 +115,22 @@ async function check(engine,browser,width){
       await action('confirm').click();
       await action('undo').waitFor();
     };
+    // Change the backing store without updating this tab's in-memory copy.
+    const externalEdit=async before=>{
+      const other=JSON.parse(before);
+      other.videos[0].title='A newer draft from another tab';
+      const rawOther=JSON.stringify(other);
+      await page.evaluate(s=>localStorage.setItem('herald:v1',s),rawOther);
+      return rawOther;
+    };
+    if(width===393){
+      await action('preview').click();
+      const newer=await externalEdit(pilot);
+      await action('confirm').click();
+      assert.match(await root.locator('.he-notice').innerText(),/newer records/);
+      assert.equal(await raw(),newer,'Confirm must protect newer records');
+      await page.evaluate(s=>localStorage.setItem('herald:v1',s),pilot);
+    }
     await apply();
     if(width===393){
       await action('undo').click();
@@ -148,6 +165,13 @@ async function check(engine,browser,width){
     assert.equal(mondays[0],existing.campaign.recordDay);
     for(let i=1;i<6;i++)assert.equal(instant(mondays[i])-instant(mondays[i-1]),7*86400000);
     assert.deepEqual(data.leads,[]);
+    if(width===393){
+      const newer=await externalEdit(saved);
+      await action('undo').click();
+      assert.match(await root.locator('.he-notice').innerText(),/newer records/);
+      assert.equal(await raw(),newer,'Undo must protect newer records');
+      await page.evaluate(s=>localStorage.setItem('herald:v1',s),saved);
+    }
     await page.reload();
     await week(0).click();
     assert.equal(await title(),cpp.title);

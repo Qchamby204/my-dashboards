@@ -1031,7 +1031,8 @@
   function workspace(){
     if(location.hash==='#editorial'&&window.HeraldEditorial){
       return window.HeraldEditorial.view({videos:S.videos,logic,html,button,option,box,note,actions,disclosure,head,visit,
-        today:todayISO,week:openWeek,create:campaignRecord,copy:copyText,save:()=>save()});
+        today:todayISO,week:openWeek,create:campaignRecord,copy:copyText,save:()=>save(),
+        current(){return S.videos===this.videos&&store.getItem(KEY)===heraldLoadedRaw;}});
     }
     if(location.hash==='#week'&&window.HeraldWeek){
       return window.HeraldWeek.view({videos:S.videos,logic,html,button,option,box,note,actions,disclosure,

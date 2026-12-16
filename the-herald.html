@@ -213,7 +213,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 <link rel="stylesheet" href="shared/herald-campaigns.css?v=0370dfc9c0aa">
 <link rel="stylesheet" href="shared/herald-followup.css?v=9b9da2c7f0f1">
 <link rel="stylesheet" href="shared/herald-week.css?v=a45e78db99c6">
-<link rel="stylesheet" href="shared/herald-editorial.css?v=f7771152f603">
+<link rel="stylesheet" href="shared/herald-editorial.css?v=25c08749132e">
 <link rel="stylesheet" href="shared/herald-assembly.css?v=a0f79a345e88">
 <link rel="stylesheet" href="shared/herald-style.css?v=676ca0983ebc">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
@@ -274,8 +274,8 @@ nav.tabs::-webkit-scrollbar{display:none}
 <script src="shared/herald-map.js?v=daac5ae60f7d"></script>
 <script src="shared/herald-followup.js?v=836a60c57696"></script>
 <script src="shared/herald-week.js?v=e05cbd8292bf"></script>
-<script src="shared/herald-editorial.js?v=aa264a36e27a"></script>
-<script src="shared/herald-campaigns.js?v=424e2e4084c5"></script>
+<script src="shared/herald-editorial.js?v=c88c33f45afb"></script>
+<script src="shared/herald-campaigns.js?v=ce21294e5497"></script>
 <script>
 /* ============ storage (localStorage on GitHub Pages, in-memory fallback in preview) ============ */
 const store=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return localStorage;}
@@ -344,9 +344,10 @@ function defaultState(){return{
  videos:[],cadence:{},weeks:{},leads:[],capture:seedCapture(),roadmap:seedRoadmap(),sys:{once:{},w:{},m:{}},
  goals:{leads:50,booked:20}
 };}
+let heraldLoadedRaw=null;
 let S=load();
-function load(){try{const r=store.getItem(KEY);if(r){const s=Object.assign(defaultState(),JSON.parse(r));delete s.vsl;(s.videos||[]).forEach(v=>{if(v.status==='optimized')v.status='approved';if(!v.pub)v.pub={};if(!v.opt.blog)v.opt.blog={t:'',d:false};});Object.values(s.cadence||{}).forEach(d=>{if('s' in d){d.m=d.s;delete d.s;}});return s;}}catch(e){}return defaultState();}
-function save(){window.HeraldCampaigns?.invalidateAll();const raw=JSON.stringify(S);store.setItem(KEY,raw);renderRail();return store.getItem(KEY)===raw;}
+function load(){try{const r=store.getItem(KEY);heraldLoadedRaw=r;if(r){const s=Object.assign(defaultState(),JSON.parse(r));delete s.vsl;(s.videos||[]).forEach(v=>{if(v.status==='optimized')v.status='approved';if(!v.pub)v.pub={};if(!v.opt.blog)v.opt.blog={t:'',d:false};});Object.values(s.cadence||{}).forEach(d=>{if('s' in d){d.m=d.s;delete d.s;}});return s;}}catch(e){}return defaultState();}
+function save(){window.HeraldCampaigns?.invalidateAll();const raw=JSON.stringify(S);store.setItem(KEY,raw);heraldLoadedRaw=raw;renderRail();return store.getItem(KEY)===raw;}
 
 /* Destructive actions were one-way. Snapshot first, then keep Undo on screen. */
 var __undoT=null;
