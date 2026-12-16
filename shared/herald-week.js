@@ -117,8 +117,8 @@
   const when=row=>row.done?dayLabel(row.day):row.overdue?'Overdue · '+dayLabel(row.day):row.day===today?'Today':dayLabel(row.day);
   const campaigns=()=>ctx.videos.filter(isCampaign).reverse();
   const selected=()=>campaigns().find(v=>v.id===pick);
-  function reset(){
-    day='';kind='all';pick='';proposed='';offset=0;
+  function reset(weekOffset=0){
+    day='';kind='all';pick='';proposed='';offset=weekOffset;
   }
   function choice(){
     const list=campaigns();
@@ -161,7 +161,7 @@
       }
     }
     return '<div class="hc-head"><div class="hc-headline"><div class="hc-eyebrow">Weekly command centre</div>'+
-      button('all','Campaigns','hc-inverse')+'</div><h1 id="hc-title" tabindex="-1">'+h(heading)+'</h1>'+
+      button('editorial','Six-week plan','hc-inverse')+'</div><h1 id="hc-title" tabindex="-1">'+h(heading)+'</h1>'+
       '<div class="hw-lead"><div>'+line+'</div>'+action+'</div></div>';
   }
   function progress(){
@@ -201,7 +201,7 @@
       '<div id="hw-list" aria-live="polite">'+(rows.length?rows.map(({r,i})=>entry(r,i)).join(''):
         ctx.note(day?'Nothing matches this day.':kind!=='all'?'No matching tasks this week.':'Set a recording date or plan a release to start your week.'))+'</div>'+
       ctx.disclosure('ⓘ  How the agenda works',ctx.note('The counters show confirmed releases against the weekly target. Dated tasks carry forward until checked. Trials appear 72 hours after posting and never count as releases. Select a day again to see the whole week.'))+
-      ctx.actions(act('copy','Copy week'),ctx.button('performance','Performance'))+'</section>';
+      ctx.actions(act('copy','Copy week'),ctx.button('performance','Performance'),ctx.button('all','Campaigns'))+'</section>';
   }
   function planner(){
     const {box,note,actions,option,button}=ctx;

@@ -13,7 +13,9 @@
     }
     function persist(){
       clearTimeout(timer);
-      try{window.HeraldCampaigns?.invalidateAll();const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Write not retained');dirty=false;failed=false;}
+      try{window.HeraldCampaigns?.invalidateAll();const raw=JSON.stringify(S);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('Write not retained');
+        if(typeof heraldLoadedRaw!=='undefined')heraldLoadedRaw=raw;
+        dirty=false;failed=false;}
       catch{dirty=true;failed=true;}
       status();return !failed;
     }
