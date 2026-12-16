@@ -165,7 +165,7 @@
       '<div class="hw-lead"><div>'+line+'</div>'+action+'</div></div>';
   }
   function progress(){
-    return '<section id="hw-progress" aria-label="Published pieces and weekly targets">'+units.map((label,i)=>{
+    return '<section id="hw-progress" aria-label="Published pieces and weekly targets"><div class="hw-key"><span>Published</span><span>Planned</span></div>'+units.map((label,i)=>{
       const n=model.totals[i],target=goals[i],p=model.planned[i];
       return '<div><span>'+label+'</span><strong data-hw-total>'+n+' / '+target+'</strong>'+
         '<i aria-hidden="true" style="--done:'+Math.min(100,100*n/target)+'%;--planned:'+Math.min(100,100*(n+p)/target)+'%"></i>'+
@@ -214,7 +214,7 @@
     const ready=ctx.logic.approved(v);
     const dates=[v.sched,...c.plans].filter((d,i)=>d&&![v.publishedDay,...c.live][i]).sort();
     return '<section class="hc-box" id="hw-plan"><h2>Plan a recording</h2>'+
-      '<label class="hc-field"><span>Campaign</span><select id="hw-campaign">'+campaigns().map(item=>option(item.id,item.title,pick)).join('')+'</select></label>'+
+      '<label class="hc-field"><span>Campaign</span><span class="hw-picker"><select id="hw-campaign">'+campaigns().map(item=>option(item.id,item.title,pick)).join('')+'</select></span></label>'+
       '<div class="hw-take">'+svg(icons.record)+'<span>'+h(prompt)+' · '+(ready?'Review recorded':'Review needed')+'</span></div>'+
       '<label class="hc-field"><span>Recording day</span><input id="hw-record-day" type="date" min="'+today+'" max="9999-12-31" value="'+h(on)+'"></label>'+
       (has?note('On the agenda for '+dayLabel(c.recordDay)+'.'):'')+

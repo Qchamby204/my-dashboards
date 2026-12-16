@@ -93,3 +93,24 @@
 @media(prefers-contrast:more){
   #view #hc #hw :is(.hw-days button,.hw-row,.hc-box,.hw-filters) {border-color:currentColor!important}
 }
+
+/* Keep WebKit's native menu and date control within the recording column, even with a long title. */
+#view #hc #hw-plan .hc-field {contain:inline-size;max-inline-size:100%;min-inline-size:0}
+#view #hc #hw-plan .hc-field :is(select,input) {
+  inline-size:100%!important;min-inline-size:0!important;max-inline-size:100%!important;
+  box-sizing:border-box;overflow:hidden;text-overflow:ellipsis
+}
+#view #hc #hw-plan #hw-campaign {padding-right:30px!important}
+#view #hc #hw-plan .hw-picker {overflow:hidden;padding:4px;margin:-4px;min-width:0}
+#view #hc #hw .hw-filters {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#view #hc #hw .hw-filters button {grid-column:span 2;min-inline-size:0!important}
+#view #hc #hw .hw-filters button:nth-child(n+4) {grid-column:span 3}
+@media(min-width:31rem) and (max-width:52.99rem),(min-width:62rem){
+  #view #hc #hw .hw-filters {display:flex}
+}
+#view #hc #hw-progress .hw-key {grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+#view #hc #hw-progress .hw-key span {display:inline-flex;align-items:center;gap:7px;font-size:.86rem}
+#view #hc #hw-progress .hw-key span::before {content:'';width:8px;height:8px;border-radius:50%;background:#84efcf}
+#view #hc #hw-progress .hw-key span:last-child::before {background:#ffcb90}
+#view #hc #hw-progress {row-gap:6px}
+
