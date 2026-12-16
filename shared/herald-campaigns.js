@@ -285,7 +285,7 @@
   const campaigns=()=>S.videos.filter(hasCampaign).reverse();
   const current=()=>campaigns().find(v=>v.id===focusId);
   const html=x=>esc(x);
-  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up'].includes(location.hash),activeVariant=null;
+  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up','#week'].includes(location.hash),activeVariant=null;
   const safeURL=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:'';}catch{return '';}};
   function visit(v,step=0){
     const oldToast=document.getElementById('toast');
@@ -297,6 +297,21 @@
     if(location.hash!=='#campaigns')history.pushState(null,'','#campaigns');
     renderAll();window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('#hc h1')?.focus({preventScroll:true});
+  }
+  function openWeek(){
+    if(!window.HeraldWeek)return warn('Reload Herald to open your week.');
+    pauseFilm();activeVariant=null;focusId='';open=true;cur='vault';
+    window.HeraldWeek.reset();
+    if(location.hash!=='#week')history.pushState(null,'','#week');
+    renderAll();window.scrollTo({top:0,behavior:'instant'});
+    document.querySelector('#hw h1')?.focus({preventScroll:true});
+  }
+  function openVaultRecord(v){
+    openVid=v.id;vaultFilter='';selMode=false;
+    leave();go('vault');
+    const search=document.getElementById('herald-search');
+    if(search?.value){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));}
+    Array.from(document.querySelectorAll('[data-herald-id]')).find(n=>n.dataset.heraldId===v.id)?.scrollIntoView({block:'center',behavior:'instant'});
   }
   function openFollow(v,tab='offer'){
     if(!window.HeraldFollowup)return warn('Reload Herald to open follow-up.');
@@ -317,10 +332,10 @@
   function leave(){
     pauseFilm();activeVariant=null;
     open=false;focusId='';
-    if(['#campaigns','#ideas','#performance','#follow-up'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(['#campaigns','#ideas','#performance','#follow-up','#week'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   }
   window.addEventListener('hashchange',()=>{
-    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up'].includes(location.hash);focusId='';
+    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up','#week'].includes(location.hash);focusId='';
     if(open)cur='vault';
     else if(location.hash==='#performance')cur='metrics';
     renderAll();if(location.hash==='#performance')performanceView?.focus();
@@ -475,10 +490,10 @@
     const row=({v,task})=>'<button class="hc-record" type="button" data-hc="resume" data-vid="'+html(v.id)+'"><strong>'+html(v.title)+'</strong><small>'+html(task.label)+' · '+livesOf(v).filter(Boolean).length+' of 4 published</small></button>';
     const backlog=top?box('Your campaigns',ranked.map(row).join('')+
       (performanceView?actions(button('performance','What to record next'),button('followUp','Lead follow-up')):'')):'';
-    return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('back','Script Vault','hc-inverse'))+
+    return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('week','Weekly plan','hc-inverse'))+
       '<div class="hc-strip">'+(top?button('resume',top.task.label,'hc-primary','data-vid="'+html(top.v.id)+'"')+'<span>'+summary(top.v)+'</span>':
         '<span>Brief</span><span>Hooks</span><span>Scripts</span><span>Review</span><span>Results</span>')+'</div>'+
-      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+libraryBox()+pilotBox+watch+'</div></div>';
+      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+libraryBox()+pilotBox+watch+'</div></div>'+actions(button('back','Script Vault'));
   }
   function summary(v){
     return (approved(v)?'Review recorded':v.campaign.review?.outdated?'Review needed':'Draft')+' · '+picked(v.campaign).length+' of 3 hooks · '+[v.publishedDay,...v.campaign.live].filter(Boolean).length+' of 4 published';
@@ -999,6 +1014,11 @@
       box('Trial guidelines',note('If trials are approved, space spoken variants at least one hour apart and keep to four or fewer per day for one idea. Leave automatic sharing off. Compare the same 72-hour window for every variant.'))+'</div></div>';
   }
   function workspace(){
+    if(location.hash==='#week'&&window.HeraldWeek){
+      return window.HeraldWeek.view({videos:S.videos,logic,html,button,option,box,note,actions,disclosure,
+        today:todayISO,queue:queueForToday,follow:followTask,vault:openVaultRecord,copy:copyText,
+        save:()=>window.HeraldImprovements?.persist()??save()});
+    }
     if(location.hash==='#follow-up'&&window.HeraldFollowup){
       return window.HeraldFollowup.view({videos:campaigns(),head,button,option,pair,box,note,actions,disclosure,html,approved,invalidate,
         today:todayISO,copy:copyText,render:renderAll,save:()=>window.HeraldImprovements?.persist()??save()});
@@ -1011,7 +1031,7 @@
     return '<div id="hc">'+head('Campaign studio',v.title,summary(v),button('all','All campaigns','hc-inverse'))+
       '<nav class="hc-nav" aria-label="Campaign sections">'+groups.map((name,i)=>button('page',name,'','data-index="'+i+'" aria-pressed="'+(page===i)+'"')).join('')+'</nav>'+
       '<p id="hc-message" role="status"></p><div id="hc-section">'+[brief,hooks,scripts,review,results][page](v)+'</div>'+
-      (activeVariant===null?actions(button('back','Script Vault'),page<4?button('page','Next · '+groups[page+1],'hc-primary','data-index="'+(page+1)+'"'):''):'')+'</div>';
+      (activeVariant===null?actions(button('back','Script Vault'),button('week','Weekly plan'),page<4?button('page','Next · '+groups[page+1],'hc-primary','data-index="'+(page+1)+'"'):''):'')+'</div>';
   }
   const nodes=()=>document.getElementById('hc');
   const val=k=>nodes()?.querySelector('[data-hc-field="'+k+'"]')?.value||'';
@@ -1082,6 +1102,8 @@
     const btn=e.target.closest?.('[data-hc]');if(!btn)return;
     const act=btn.dataset.hc,i=Number(btn.dataset.index),v=current(),c=v?.campaign;
     switch(act){
+      case 'week':return openWeek();
+      case 'weekSession':return followTask(vById(btn.dataset.vid),{tab:2,target:'hc-session'});
       case 'followUp':return openFollow(v||campaigns().find(x=>x.id===btn.dataset.vid),btn.dataset.tab||'offer');
       case 'followPilot':{
         const campaign=make(pilot);
@@ -1312,7 +1334,7 @@
       const target=[1,2,1][i];
       return '<div><strong>'+total+' / '+target+'</strong><span>'+labels[i]+'</span><i aria-hidden="true" style="--progress:'+Math.min(100,100*total/target)+'%"></i></div>';
     }).join('');
-    return '<div class="hc-week"><div class="hc-week-head"><h2>Published this week</h2>'+button('all','Campaigns')+
+    return '<div class="hc-week"><div class="hc-week-head">'+button('week','Weekly plan','hc-week-link')+button('all','Campaigns')+
       '</div><div class="hc-week-totals">'+cells+'</div>'+
       (next?'<button type="button" class="hc-latest" data-hc="resume" data-vid="'+html(next.v.id)+'"><span>'+html(next.task.label)+'</span><strong>'+html(next.v.title)+'</strong><small>'+html(next.task.detail)+'</small></button>':empty)+discoveryLink()+'</div>';
   }
@@ -1323,7 +1345,7 @@
       '<h2>Published this week</h2><div class="hc-stats">'+['Episode','Clips','LinkedIn'].map((label,i)=>'<div><strong>'+m.totals[i]+' / '+[1,2,1][i]+'</strong><span>'+label+'</span></div>').join('')+'</div>'+
       (m.lines.map(l=>note(fmtSched(l.day)+' · '+l.name+' · '+l.title)).join('')||note('Confirm a publication date to count a piece here.'))+
       (pending?note(pending+' published without an actual date. Add dates in the Vault to include them.'):'')+
-      actions(button('all','Campaigns','hc-primary'))+'</div>';
+      actions(button('week','Weekly plan','hc-primary'),button('all','Campaigns'))+'</div>';
   }
   function metrics(){
     const list=campaigns();
