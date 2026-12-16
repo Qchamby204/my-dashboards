@@ -288,7 +288,7 @@
   const campaigns=()=>S.videos.filter(hasCampaign).reverse();
   const current=()=>campaigns().find(v=>v.id===focusId);
   const html=x=>esc(x);
-  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up','#week','#editorial'].includes(location.hash),activeVariant=null;
+  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up','#week','#editorial','#studio'].includes(location.hash),activeVariant=null;
   const safeURL=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:'';}catch{return '';}};
   function visit(v,step=0){
     const oldToast=document.getElementById('toast');
@@ -300,6 +300,14 @@
     if(location.hash!=='#campaigns')history.pushState(null,'','#campaigns');
     renderAll();window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('#hc h1')?.focus({preventScroll:true});
+  }
+  function openStudio(v){
+    if(!window.HeraldStudio)return warn('Reload Herald to open Script Studio.');
+    pauseFilm();activeVariant=null;focusId='';open=true;cur='vault';
+    window.HeraldStudio.select(v?.id);
+    if(location.hash!=='#studio')history.pushState(null,'','#studio');
+    renderAll();window.scrollTo({top:0,behavior:'instant'});
+    document.querySelector('#hs h1')?.focus({preventScroll:true});
   }
   function openEditorial(){
     if(!window.HeraldEditorial)return warn('Reload Herald to open the six-week plan.');
@@ -343,10 +351,10 @@
   function leave(){
     pauseFilm();activeVariant=null;
     open=false;focusId='';
-    if(['#campaigns','#ideas','#performance','#follow-up','#week','#editorial'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(['#campaigns','#ideas','#performance','#follow-up','#week','#editorial','#studio'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   }
   window.addEventListener('hashchange',()=>{
-    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up','#week','#editorial'].includes(location.hash);focusId='';
+    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up','#week','#editorial','#studio'].includes(location.hash);focusId='';
     if(open)cur='vault';
     else if(location.hash==='#performance')cur='metrics';
     renderAll();if(location.hash==='#performance')performanceView?.focus();
@@ -500,11 +508,11 @@
     const pilotBox=existing?'':box('Try the CPP pilot','<blockquote>'+html(pilot.hooks[0])+'</blockquote>'+note('One episode, two clips, nine openings and a LinkedIn post. Save a sample draft to your Vault to try the workflow.')+actions(button('pilot','Start CPP pilot'),link(pilot.source,'Source video')));
     const row=({v,task})=>'<button class="hc-record" type="button" data-hc="resume" data-vid="'+html(v.id)+'"><strong>'+html(v.title)+'</strong><small>'+html(task.label)+' · '+livesOf(v).filter(Boolean).length+' of 4 published</small></button>';
     const backlog=top?box('Your campaigns',ranked.map(row).join('')+
-      (performanceView?actions(button('editorial','Six-week plan'),button('performance','What to record next'),button('followUp','Lead follow-up')):'')):'';
+      (performanceView?actions(button('studio','Script Studio'),button('editorial','Six-week plan'),button('performance','What to record next'),button('followUp','Lead follow-up')):'')):'';
     return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('week','Weekly plan','hc-inverse'))+
       '<div class="hc-strip">'+(top?button('resume',top.task.label,'hc-primary','data-vid="'+html(top.v.id)+'"')+'<span>'+summary(top.v)+'</span>':
         '<span>Brief</span><span>Hooks</span><span>Scripts</span><span>Review</span><span>Results</span>')+'</div>'+
-      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+libraryBox()+pilotBox+watch+'</div></div>'+actions(button('back','Script Vault'));
+      discoveryLink()+'<div class="hc-columns"><div>'+backlog+start+'</div><div>'+libraryBox()+pilotBox+watch+'</div></div>'+actions(button('back','Script Vault'),!top?button('studio','Preview Script Studio'):'');
   }
   function summary(v){
     return (approved(v)?'Review recorded':v.campaign.review?.outdated?'Review needed':'Draft')+' · '+picked(v.campaign).length+' of 3 hooks · '+[v.publishedDay,...v.campaign.live].filter(Boolean).length+' of 4 published';
@@ -1029,6 +1037,13 @@
       box('Trial guidelines',note('If trials are approved, space spoken variants at least one hour apart and keep to four or fewer per day for one idea. Leave automatic sharing off. Compare the same 72-hour window for every variant.'))+'</div></div>';
   }
   function workspace(){
+    if(location.hash==='#studio'&&window.HeraldStudio){
+      return window.HeraldStudio.view({videos:S.videos,list:campaigns(),campaigns,sample:campaignRecord(pilot),
+        logic,html,head,button,note,box,actions,disclosure,sources,visit,create:campaignRecord,copy:copyText,
+        save:()=>save(),reader:story=>{visit(story,2);filmAction('read',story,{dataset:{}});},
+        fits:videos=>new TextEncoder().encode(JSON.stringify({...S,videos})).length<=1500000,
+        current(){return S.videos===this.videos&&store.getItem(KEY)===heraldLoadedRaw;}});
+    }
     if(location.hash==='#editorial'&&window.HeraldEditorial){
       return window.HeraldEditorial.view({videos:S.videos,logic,html,button,option,box,note,actions,disclosure,head,visit,
         today:todayISO,week:openWeek,create:campaignRecord,copy:copyText,save:()=>save(),
@@ -1050,7 +1065,9 @@
     if(!v)return '<div id="hc">'+indexPage()+'<p id="hc-message" role="status"></p></div>';
     return '<div id="hc">'+head('Campaign studio',v.title,summary(v),button('all','All campaigns','hc-inverse'))+
       '<nav class="hc-nav" aria-label="Campaign sections">'+groups.map((name,i)=>button('page',name,'','data-index="'+i+'" aria-pressed="'+(page===i)+'"')).join('')+'</nav>'+
-      '<p id="hc-message" role="status"></p><div id="hc-section">'+[brief,hooks,scripts,review,results][page](v)+'</div>'+
+      '<p id="hc-message" role="status"></p>'+
+      (page<=3&&activeVariant===null?'<div class="hs-entry">'+button('studio','Script Studio')+'<span>Try hooks, refine your bridge and rehearse.</span></div>':'')+
+      '<div id="hc-section">'+[brief,hooks,scripts,review,results][page](v)+'</div>'+
       (activeVariant===null?actions(button('back','Script Vault'),button('week','Weekly plan'),page<4?button('page','Next · '+groups[page+1],'hc-primary','data-index="'+(page+1)+'"'):''):'')+'</div>';
   }
   const nodes=()=>document.getElementById('hc');
@@ -1122,6 +1139,7 @@
     const btn=e.target.closest?.('[data-hc]');if(!btn)return;
     const act=btn.dataset.hc,i=Number(btn.dataset.index),v=current(),c=v?.campaign;
     switch(act){
+      case 'studio':return openStudio(v||vById(btn.dataset.vid));
       case 'editorial':return openEditorial();
       case 'week':return openWeek();
       case 'weekSession':return followTask(vById(btn.dataset.vid),{tab:2,target:'hc-session'});
