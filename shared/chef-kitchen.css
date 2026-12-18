@@ -297,7 +297,7 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-menu>summary {min-hei
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #cook-steps label {line-height:1.55}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-menu-date strong {font-size:1rem}
 @media(max-width:480px) {
-  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-shelf-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-shelf-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
   html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .k-shelf-filters button {border-radius:9px!important;font-size:.9rem;padding:8px!important}
   html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] #grocery .chef-grocery-group {padding:12px}
 }

@@ -112,7 +112,7 @@ footer .row{justify-content:center}
 <link rel="stylesheet" href="shared/chef-hud.css?v=5a31a795394a">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/chef-hud.js?v=94c47792747a" defer></script>
-<link rel="stylesheet" href="shared/chef-kitchen.css?v=9f36f9a2c98c">
+<link rel="stylesheet" href="shared/chef-kitchen.css?v=f9cbb0458899">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=b935873a76d5">
@@ -151,7 +151,7 @@ footer .row{justify-content:center}
 
     <details class="k-filters"><summary>All filters</summary><div class="chips" id="meal-chips"></div>      <div class="filters">
         <label id="k-meal-label">Meal type <select id="f-meal" aria-label="All meal types"></select></label>
-        <label>Cookbook <select id="f-source"><option value="all">All cookbooks</option><option value="kitchen">Weeknight collection</option><option value="sweets">Dessert collection</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
+        <label>Cookbook <select id="f-source"><option value="all">All cookbooks</option><option value="kitchen">Weeknight collection</option><option value="sweets">Dessert classics</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
         <label>Time <select id="f-time"><option value="0">Any</option><option value="20">20 min or less</option><option value="35">35 min or less</option><option value="60">60 min or less</option></select></label>
         <label>Sort <select id="f-sort"><option value="name">Alphabetical (A–Z)</option><option value="category">Category</option><option value="match">Best match</option><option value="rating">My rating</option><option value="protein">Protein</option><option value="time">Fastest</option><option value="shuffle">Shuffle</option></select></label>
       </div>
@@ -298,8 +298,8 @@ const MOODS = [
 
 /* ---------- recipe library ---------- */
 const RECIPES = [];
-function r(id,name,meal,time,servings,protein,cal,tags,ingredients,steps){
-  RECIPES.push({id,name,meal,time,servings,protein,cal,tags,steps,
+function r(id,name,meal,time,servings,protein,cal,tags,ingredients,steps,details={}){
+  RECIPES.push({id,name,meal,time,servings,protein,cal,tags,steps,...details,
     ingredients:ingredients.map(([q,n,c,detail])=>({q,n,c,...detail}))});
 }
 /* breakfast */
@@ -786,18 +786,37 @@ r('d76','Firecracker Chicken Meatballs','dinner',35,5,40,520,['batch','quick','t
  [['2 lb','ground chicken','protein'],['1/2 cup','panko','pantry'],['1','eggs','protein'],['3','green onions','veg'],['1/2 cup','hot sauce','pantry'],['1/3 cup','honey','pantry'],['2 tbsp','soy sauce','pantry'],['2 tbsp','butter','dairy'],['2 cups','rice','starch'],['4 cups','broccoli','veg']],
  ['Mix chicken, panko, egg, green onion, salt. Roll 20 balls, bake at 425F for 18 minutes.','Simmer hot sauce, honey, soy and butter 3 minutes, toss meatballs through.','Rice and steamed broccoli.']);
 /* dessert */
-r('s01','Brown Butter Chocolate Chip Cookies','dessert',40,24,3,190,['treat','batch','freezer','weekend'],
- [['1 cup','butter','dairy'],['1 cup','brown sugar','baking'],['1/2 cup','sugar','baking'],['2','eggs','protein'],['2 tsp','vanilla','baking'],['2.25 cups','flour','baking'],['1 tsp','baking soda','baking'],['2 cups','chocolate chips','baking']],
- ['Brown the butter until nutty, cool 10 minutes.','Beat with sugars, then eggs and vanilla. Fold in flour, soda, salt and chips.','Chill dough 30 minutes. Bake at 350F for 11 minutes. Freeze scooped dough balls for later.']);
+r('s01',"Brown butter chocolate chip cookies",'dessert',110,24,3,190,['treat','batch','freezer','weekend'],
+ [['1 cup','butter','dairy'],['1 cup','brown sugar','baking'],['1/2 cup','sugar','baking'],['2','eggs','protein',{part:'whole'}],['2 tsp','vanilla','baking'],['2.25 cups','flour','baking'],['1 tsp','baking soda','baking'],['2 cups','chocolate chips','baking']],
+ [
+   "Melt the butter in a light-coloured saucepan over medium heat. Stir and scrape the base as the butter foams. When the flecks at the bottom turn amber and smell nutty, immediately pour the butter and every browned bit into a large heatproof bowl. Allow 5–8 minutes for a full batch.",
+   "Let the butter cool for 15–20 minutes until barely warm. Stir in both sugars. Beat in the eggs gradually, then the vanilla, until the mixture looks thick and glossy.",
+   "Whisk the flour and baking soda together in a separate bowl. Fold into the butter mixture just until a few streaks of flour remain. Fold in the chocolate chips to finish mixing.",
+   "Divide the dough into equal balls, about 50 g each, one per cookie. Cover and chill for at least 30 minutes. Heat the oven to 350°F (175°C) and line baking sheets with parchment.",
+   "Arrange the chilled dough balls about 7 cm apart on a cool sheet. Bake one sheet at a time on the centre rack for 10–13 minutes, until the edges are golden and the centres look soft with a matte surface. Keep the remaining dough chilled between batches.",
+   "Leave the cookies on the sheet for 5 minutes so the centres firm up. Transfer to a rack to cool. Let the sheet cool before adding another batch."
+ ],{
+   intro:"Brown butter gives these cookies a toffee flavour. The edges turn crisp while the middles stay soft and full of melted chocolate.",
+   stepTitles:["Brown the butter","Let it cool","Mix the dough","Portion and chill","Bake in batches","Cool on the tray"]
+ });
 r('s02','Greek Yogurt Berry Parfaits','dessert',5,2,18,260,['quick','light','baby'],
  [['1.5 cups','greek yogurt','dairy'],['1 cup','berries','fruit'],['1/3 cup','granola','pantry'],['2 tbsp','honey','pantry']],
  ['Layer yogurt, berries and granola in a glass.','Honey over the top.']);
 r('s03','Peanut Butter Protein Balls','dessert',15,16,6,150,['batch','quick','grabgo','baby'],
  [['1 cup','oats','starch'],['2/3 cup','peanut butter','pantry'],['1/3 cup','honey','pantry'],['1 scoop','protein powder','pantry'],['1/3 cup','chocolate chips','baking'],['2 tbsp','chia seeds','pantry']],
  ['Stir everything together.','Roll into 16 balls, chill. Fridge for two weeks.']);
-r('s04','Skillet Apple Crisp','dessert',45,6,4,380,['comfort','weekend','treat'],
+r('s04',"Skillet apple crisp",'dessert',60,6,4,380,['comfort','weekend','treat'],
  [['5','apples','fruit'],['1 cup','oats','starch'],['3/4 cup','flour','baking'],['3/4 cup','brown sugar','baking'],['1/2 cup','butter','dairy'],['2 tsp','cinnamon','baking'],['1','lemon','fruit'],['4 scoops','ice cream','dairy']],
- ['Toss sliced apples with lemon, cinnamon and a spoon of sugar in a skillet.','Rub butter into oats, flour and brown sugar, crumble over.','Bake at 375F for 35 minutes. Ice cream on top.']);
+ [
+   "Heat the oven to 375°F (190°C). Peel and core the apples, then slice them about 5 mm thick so they cook evenly. Use a 25 cm (10-inch) ovenproof skillet for six servings.",
+   "Finely grate the yellow zest of the lemon and squeeze the juice. Toss the apples in the skillet with the zest, a squeeze of juice, the cinnamon and about a quarter of the brown sugar. Add a little more juice if the apples are very sweet. Spread the fruit evenly.",
+   "Mix the oats, flour and remaining brown sugar in a bowl. Dice the cold butter and rub it into the dry ingredients until the mixture holds together when squeezed. Break handfuls over the apples, leaving the topping loose.",
+   "Bake for 30–40 minutes until the oats are deep golden, the juices bubble near the centre and a knife slips easily through the apples. If the top browns early, cover loosely with foil and bake until tender.",
+   "Let the crisp stand for 10 minutes to thicken the juices. Spoon into bowls and divide the ice cream over the warm fruit."
+ ],{
+   intro:"Thin slices of apple soften into cinnamon syrup under a golden oat topping. Leave a few larger clumps for the crunchiest spoonfuls.",
+   stepTitles:["Slice the apples","Season the fruit","Make the crumble","Bake until bubbling","Rest and serve"]
+ });
 r('s05','Molten Chocolate Lava Cakes','dessert',25,2,8,520,['datenight','treat','quick'],
  [['4 oz','dark chocolate','baking'],['1/2 cup','butter','dairy'],['2','eggs','protein'],['1/2 cup','powdered sugar','baking'],['3 tbsp','flour','baking'],['1 tsp','vanilla','baking']],
  ['Melt chocolate and butter. Whisk in sugar, eggs, vanilla, then flour.','Pour into two buttered ramekins.','Bake at 425F for 12 minutes. Edges set, middle soft. Invert onto plates.']);
@@ -813,9 +832,18 @@ r('s08','Chocolate Protein Mug Cake','dessert',5,1,24,280,['quick','treat','baby
 r('s09','Blackstone Grilled Peaches with Ice Cream','dessert',15,4,4,260,['blackstone','weekend','light','quick'],
  [['4','peaches','fruit'],['2 tbsp','butter','dairy'],['2 tbsp','brown sugar','baking'],['1 tsp','cinnamon','baking'],['4 scoops','ice cream','dairy'],['1 tbsp','honey','pantry']],
  ['Halve and pit peaches, brush cut side with butter, sugar and cinnamon.','Griddle cut side down 4 minutes until caramelised.','Ice cream in the hollow, honey drizzle.']);
-r('s10','Fudgy Brownies','dessert',45,16,4,240,['treat','batch','comfort'],
- [['1 cup','butter','dairy'],['8 oz','dark chocolate','baking'],['1.25 cups','sugar','baking'],['3','eggs','protein'],['1 tsp','vanilla','baking'],['3/4 cup','flour','baking'],['1/4 cup','cocoa powder','baking']],
- ['Melt butter and chocolate. Whisk in sugar, eggs one at a time, vanilla.','Fold in flour, cocoa and salt. Do not overmix.','Bake in a lined 9x9 at 350F for 28 minutes. Cool fully before cutting.']);
+r('s10',"Fudgy brownies",'dessert',120,16,4,240,['treat','batch','comfort'],
+ [['1 cup','butter','dairy'],['8 oz','dark chocolate','baking'],['1.25 cups','sugar','baking'],['3','eggs','protein',{part:'whole'}],['1 tsp','vanilla','baking'],['3/4 cup','flour','baking'],['1/4 cup','cocoa powder','baking']],
+ [
+   "Heat the oven to 350°F (175°C). Line a 23 cm (9-inch) square metal pan for 16 brownies with parchment, leaving enough overhang to lift the brownies out.",
+   "Chop the chocolate finely. Melt the butter in a saucepan over low heat. Remove from the heat, stir in the chocolate and let stand for 2 minutes. Stir until smooth and cool until just warm.",
+   "Whisk the eggs, sugar and vanilla in a large bowl for 2–3 minutes until thick and glossy. Slowly whisk in the warm chocolate mixture.",
+   "Sift the flour and cocoa over the bowl. Use a spatula to fold from the bottom just until the last dry streaks disappear. Spread the thick batter into the corners of the pan.",
+   "Bake for 25–30 minutes. The edges should be set and a toothpick near the centre should pick up moist crumbs without liquid batter. Cool completely in the pan on a rack, about 75 minutes. Lift out by the parchment and cut into squares."
+ ],{
+   intro:"These dark chocolate brownies have a paper-thin, crackly top and a dense, fudgy middle. A corner piece gives you two chewy edges.",
+   stepTitles:["Line the pan","Melt the chocolate","Whisk the eggs","Fold in the flour","Bake and cool"]
+ });
 r('s11','Lemon Posset','dessert',15,4,3,420,['datenight','light','quick'],
  [['2 cups','heavy cream','dairy'],['2/3 cup','sugar','baking'],['3','lemon','fruit'],['1/2 cup','berries','fruit']],
  ['Boil cream and sugar 3 minutes.','Off heat, stir in the juice of the lemons and the zest of one.','Pour into glasses, chill 3 hours. Berries on top.']);
@@ -825,15 +853,37 @@ r('s12','Cinnamon Sugar Air Fryer Donuts','dessert',15,4,3,220,['quick','treat',
 r('s13','Chocolate Chia Pudding','dessert',10,4,12,240,['batch','light','grabgo','baby'],
  [['1/2 cup','chia seeds','pantry'],['2 cups','milk','dairy'],['3 tbsp','cocoa powder','baking'],['3 tbsp','maple syrup','pantry'],['1 tsp','vanilla','baking'],['1/2 cup','greek yogurt','dairy']],
  ['Whisk everything except the yogurt until no clumps.','Chill overnight, stir once after an hour.','Swirl in yogurt before eating.']);
-r('s14','Strawberry Shortcakes','dessert',35,6,6,410,['weekend','treat','datenight'],
+r('s14',"Strawberry shortcakes",'dessert',45,6,6,410,['weekend','treat','datenight'],
  [['2 cups','flour','baking'],['1 tbsp','baking powder','baking'],['3 tbsp','sugar','baking'],['1/2 cup','butter','dairy'],['3/4 cup','heavy cream','dairy'],['1 lb','strawberries','fruit'],['1 cup','heavy cream','dairy'],['2 tbsp','powdered sugar','baking']],
- ['Rub butter into flour, baking powder, sugar and salt. Stir in cream, pat out, cut rounds, bake at 425F for 14 minutes.','Macerate sliced strawberries with a spoon of sugar.','Whip cream with powdered sugar. Split, fill, stack.']);
+ [
+   "Heat the oven to 425°F (220°C). Line a baking sheet with parchment. Hull and slice the strawberries. Toss with a third of the granulated sugar from the biscuit list and leave to soften while you bake.",
+   "Whisk the flour, baking powder and remaining granulated sugar together. Cut the cold butter into small cubes and rub it into the flour with your fingertips, leaving some pea-sized pieces.",
+   "Pour in the cold cream from the biscuit list. Stir with a fork until the dough starts to clump. Tip onto parchment and press gently together. Pat about 2.5 cm thick and cut one equal square per person. Leave 5 cm between biscuits on the baking sheet.",
+   "Bake for 13–16 minutes until risen and golden on top and underneath. Transfer to a rack and cool for 10 minutes so the cream stays fluffy inside.",
+   "Whip the cold cream from the topping list with the powdered sugar until soft peaks hold their shape. Stir the strawberries to coat them in their juices.",
+   "Split each biscuit across the middle. Spoon a little berry juice onto each base, then add the strawberries and whipped cream. Set the tops on lightly and serve right away."
+ ],{
+   intro:"A little sugar draws out the strawberry juices. Spoon them over the split biscuits before adding the berries and soft whipped cream.",
+   stepTitles:["Soften the berries","Cut in the butter","Shape the biscuits","Bake until golden","Whip the cream","Fill the shortcakes"],
+   groups:{"0":"Cream biscuits","5":"Strawberries","6":"Whipped cream"}
+ });
 r('s15','Peanut Butter Chocolate Bark','dessert',15,12,4,200,['quick','treat','batch','freezer'],
  [['12 oz','dark chocolate','baking'],['1/3 cup','peanut butter','pantry'],['1/4 cup','peanuts','pantry'],['1 tsp','flaky salt','pantry']],
  ['Melt chocolate, spread on parchment.','Warm peanut butter, drizzle and swirl through.','Peanuts and salt over the top. Freeze 20 minutes, break up.']);
-r('s16','Sticky Toffee Pudding','dessert',60,8,5,480,['comfort','treat','weekend','datenight'],
- [['1.5 cups','dates','fruit'],['1 tsp','baking soda','baking'],['1/3 cup','butter','dairy'],['3/4 cup','brown sugar','baking'],['2','eggs','protein'],['1.25 cups','flour','baking'],['1 tsp','baking powder','baking'],['1 cup','heavy cream','dairy'],['1/2 cup','butter','dairy'],['3/4 cup','brown sugar','baking'],['4 scoops','ice cream','dairy']],
- ['Simmer chopped dates in a cup of water, add soda, cool.','Cream butter and sugar, beat in eggs, fold in flour, baking powder and dates. Bake at 350F for 30 minutes.','Toffee sauce: melt butter, sugar and cream, simmer 4 minutes. Pour over the warm pudding.']);
+r('s16',"Sticky toffee pudding",'dessert',75,8,5,480,['comfort','treat','weekend','datenight'],
+ [['1.5 cups','dates','fruit'],['1 tsp','baking soda','baking'],['1/3 cup','butter','dairy'],['3/4 cup','brown sugar','baking'],['2','eggs','protein',{part:'whole'}],['1.25 cups','flour','baking'],['1 tsp','baking powder','baking'],['1 cup','heavy cream','dairy'],['1/2 cup','butter','dairy'],['3/4 cup','brown sugar','baking'],['4 scoops','ice cream','dairy']],
+ [
+   "Pit and chop the dates. For every 1 1/2 cups of chopped dates, use 1 cup of water. Bring both to a simmer in a saucepan and cook for 3–4 minutes until soft. Take off the heat, stir in the baking soda and let the foam subside. Mash lightly and cool until lukewarm.",
+   "Heat the oven to 350°F (175°C). Line a 20 cm (8-inch) square pan for eight servings with parchment, leaving an overhang. Whisk the flour and baking powder together.",
+   "Beat the softened butter and brown sugar from the sponge list for 2–3 minutes until fluffy. Beat in the eggs gradually. If you need half an egg, beat one and use 25 g. Fold in half the flour mixture, then the dates with all their liquid, then the remaining flour. Stop as soon as the last streaks disappear.",
+   "Spread the batter evenly in the pan. Bake for 30–35 minutes, until the centre springs back and a skewer comes out with a few moist crumbs. Start the sauce during the last 10 minutes.",
+   "Combine the cream, butter and brown sugar from the sauce list in a deep saucepan. Stir over medium heat until the butter melts and the sugar dissolves. Bring to a gentle bubble and cook for 4–5 minutes, stirring often, until the sauce coats a spoon.",
+   "Pierce the warm sponge all over with a skewer. Slowly pour a third of the sauce over the top and wait 5 minutes. Cut into portions, divide the ice cream among them and spoon over the remaining warm sauce."
+ ],{
+   intro:"Warm date sponge soaks up the first pour of buttery toffee sauce. Spoon the rest over the cake as the ice cream starts to melt.",
+   stepTitles:["Soften the dates","Prepare the pan","Mix the sponge","Bake until springy","Simmer the sauce","Soak and serve"],
+   groups:{"0":"Date sponge","7":"Toffee sauce","10":"To serve"}
+ });
 r('s17','Apple Cinnamon Baked Oatmeal Bars','dessert',45,9,8,240,['batch','grabgo','light','baby'],
  [['2.5 cups','oats','starch'],['2','apples','fruit'],['2','eggs','protein'],['1.5 cups','milk','dairy'],['1/3 cup','maple syrup','pantry'],['2 tsp','cinnamon','baking'],['1 tsp','baking powder','baking'],['1/2 cup','walnuts','pantry']],
  ['Whisk eggs, milk, maple and cinnamon.','Stir in oats, baking powder, diced apple and walnuts.','Bake in an 8x8 at 350F for 40 minutes. Cut into 9 bars.']);
@@ -861,9 +911,19 @@ r('s24','Berry Crumble Bars','dessert',50,12,4,260,['batch','treat','grabgo'],
 r('s25','Chocolate Peanut Butter Protein Bars','dessert',15,12,14,230,['batch','grabgo','quick','baby'],
  [['1 cup','peanut butter','pantry'],['1/3 cup','honey','pantry'],['3 scoops','protein powder','pantry'],['1 cup','oats','starch'],['1/2 cup','chocolate chips','baking'],['1 tsp','coconut oil','pantry']],
  ['Warm peanut butter and honey, stir in protein and oats.','Press into a lined loaf tin.','Melt chocolate with coconut oil, spread over, chill 1 hour, cut into 12.']);
-r('s26','Tiramisu Cups','dessert',25,6,7,380,['datenight','treat','weekend'],
+r('s26',"Tiramisu cups",'dessert',275,6,7,380,['datenight','treat','weekend'],
  [['8 oz','mascarpone','dairy'],['1 cup','heavy cream','dairy'],['1/3 cup','sugar','baking'],['1 tsp','vanilla','baking'],['1 cup','coffee','pantry'],['24','ladyfingers','starch'],['2 tbsp','cocoa powder','baking']],
- ['Whip cream, sugar and vanilla, fold into mascarpone.','Dip ladyfingers briefly in cooled coffee, layer with cream in six glasses.','Dust with cocoa, chill 4 hours.']);
+ [
+   "Brew strong coffee and pour it into a shallow dish. Set the dish over a bowl of ice water to cool while you prepare the filling. Set out one 300 ml glass per person.",
+   "Whip the cold cream, sugar and vanilla until the cream holds a soft peak with a tip that curls over.",
+   "Stir the mascarpone briefly with a spatula to smooth it. Fold in a third of the whipped cream to loosen the cheese. Gently fold in the rest until no streaks remain.",
+   "Allow four ladyfingers per glass. Break them to fit before dipping. Once the coffee is cool, dip each biscuit for about a second in total. Arrange two in the bottom of each glass and cover with half the cream mixture, divided evenly. Repeat with the remaining biscuits and cream.",
+   "Cover the glasses and refrigerate for at least 4 hours, until a spoon slides easily through the layers. Sift the cocoa evenly over the tops just before serving."
+ ],{
+   intro:"Coffee-soaked ladyfingers, thick mascarpone cream and a dusting of cocoa. Make the cups the night before and the layers will be soft enough to scoop straight through.",
+   stepTitles:["Cool the coffee","Whip the cream","Fold in the mascarpone","Build the layers","Chill and finish"],
+   groups:{"0":"Mascarpone cream","4":"Coffee layers and topping"}
+ });
 r('s27','Carrot Cake Loaf','dessert',75,10,5,340,['weekend','comfort','batch'],
  [['2 cups','carrots','veg'],['1.5 cups','flour','baking'],['1 cup','sugar','baking'],['3/4 cup','olive oil','pantry'],['3','eggs','protein'],['2 tsp','cinnamon','baking'],['1 tsp','baking soda','baking'],['1/2 cup','walnuts','pantry'],['8 oz','cream cheese','dairy'],['1/4 cup','butter','dairy'],['1.5 cups','powdered sugar','baking']],
  ['Whisk oil, sugar and eggs, stir in flour, cinnamon, soda, salt, grated carrot and walnuts.','Bake in a loaf tin at 350F for 60 minutes. Cool.','Beat cream cheese, butter and powdered sugar, spread thick.']);
@@ -1818,6 +1878,301 @@ const newDinners = [
 kitchenRecipes.unshift(...newDinners);
 const dessertRecipes = [
   {
+    id:"sweet-skillet-cookie", name:"Chocolate chip skillet cookie", meal:"dessert", time:40, servings:2,
+    intro:"The skillet gives this cookie a crisp buttery edge and a soft centre. Leave a few chocolate chips on top so the vanilla ice cream melts right into them.",
+    tags:["comfort","treat","datenight"],
+    ingredients:[
+      ["45 g","unsalted butter","dairy"],
+      ["35 g","light brown sugar","baking"],
+      ["15 g","granulated sugar","baking"],
+      ["1","large eggs","dairy",{"part":"yolk"}],
+      ["1/2 tsp","vanilla extract","baking"],
+      ["70 g","all-purpose flour","baking"],
+      ["1/8 tsp","baking soda","baking"],
+      ["1/8 tsp","fine salt","pantry"],
+      ["50 g","semi-sweet chocolate chips","baking"],
+      ["150 ml","vanilla ice cream","dairy"]
+    ],
+    groups:{"0":"Skillet cookie","9":"To serve"},
+    stepTitles:["Choose the skillet","Melt the butter","Mix the dough","Press into the skillet","Bake until golden","Add the ice cream"],
+    steps:[
+      "Heat the oven to 350°F (175°C). Use one 15 cm ovenproof skillet for every two portions. For a single portion, use a 10 cm skillet and start checking the cookie a few minutes early.",
+      "Melt the butter in the skillet over low heat. Swirl to coat the base and sides. Pour the butter into a mixing bowl, leaving a thin film in the skillet. Let both cool for 5 minutes.",
+      "Whisk the brown and granulated sugars into the warm butter. Whisk in the yolk and vanilla until glossy. For half a yolk, whisk one and use about 9 g. Stir the flour, baking soda and salt together, then fold into the butter mixture.",
+      "Set aside a few chocolate chips and fold the rest into the dough. Press the dough into an even layer in the skillet and scatter the reserved chips on top.",
+      "Bake for 16–20 minutes until the edges are golden, the centre looks set and a pick between the chips comes out with moist crumbs. Set the skillet on a heatproof trivet and let the cookie rest for 5 minutes.",
+      "Scoop the vanilla ice cream over the warm cookie. Spoon into bowls, making sure each person gets some of the crisp edge. The metal handle will still be hot."
+    ]
+  },
+  {
+    id:"sweet-fudge-cake", name:"Hot fudge pudding cake", meal:"dessert", time:45, servings:2,
+    intro:"A layer of cocoa and brown sugar turns into warm fudge sauce as the chocolate sponge rises. Dig all the way to the bottom for the first spoonful.",
+    tags:["treat","comfort","weekend"],
+    ingredients:[
+      ["50 g","all-purpose flour","baking"],
+      ["30 g","granulated sugar","baking"],
+      ["10 g","unsweetened cocoa powder","baking"],
+      ["1/2 tsp","baking powder","baking"],
+      ["1/8 tsp","fine salt","pantry"],
+      ["60 ml","whole milk","dairy"],
+      ["20 g","unsalted butter","dairy"],
+      ["1/2 tsp","vanilla extract","baking"],
+      ["45 g","light brown sugar","baking"],
+      ["10 g","unsweetened cocoa powder","baking"],
+      ["135 ml","boiling water","pantry",{"prepared":true}]
+    ],
+    groups:{"0":"Chocolate sponge","8":"Hot fudge sauce"},
+    stepTitles:["Prepare the ramekins","Make the batter","Layer the cocoa","Pour over the water","Bake the cakes","Spoon out the sauce"],
+    steps:[
+      "Heat the oven to 350°F (175°C). Set one 300 ml ovenproof ramekin per person on a rimmed baking sheet. Melt the butter and brush a little inside each ramekin.",
+      "Whisk the flour, granulated sugar, cocoa for the sponge, baking powder and salt in a bowl. Stir in the milk, remaining melted butter and vanilla just until the flour disappears. Divide the thick batter evenly among the ramekins and smooth the tops.",
+      "Break up any lumps in the brown sugar. Mix it with the cocoa for the sauce and sprinkle evenly over the batter, right to the edges.",
+      "Boil the kettle and measure the water. Hold a spoon just above each cake and slowly pour an equal share of boiling water over its back so the sugar layer stays in place. Leave the layers undisturbed.",
+      "Bake for 20–25 minutes until the tops spring back lightly when touched and dark sauce bubbles around the edges. The sauce below the sponge will still be liquid.",
+      "Rest for 8 minutes to let the sauce thicken. Set each ramekin on a small plate. Break through the sponge and spoon some hot fudge from underneath over the top."
+    ]
+  },
+  {
+    id:"sweet-creme-brulee", name:"Vanilla crème brûlée", meal:"dessert", time:240, servings:2,
+    intro:"A thin sheet of caramel cracks under the spoon to reveal cool, silky vanilla custard. Caramelize the sugar just before dessert.",
+    tags:["treat","datenight","weekend"],
+    ingredients:[
+      ["180 ml","whipping cream","dairy"],
+      ["2","large eggs","dairy",{"part":"yolk"}],
+      ["22 g","granulated sugar","baking"],
+      ["1 tsp","vanilla extract","baking"],
+      ["2 tsp","granulated sugar","baking"]
+    ],
+    groups:{"0":"Vanilla custard","4":"Caramel crust"},
+    stepTitles:["Set up the water bath","Warm the cream","Temper the yolks","Fill the ramekins","Bake gently","Chill the custards","Caramelize the tops"],
+    steps:[
+      "Heat the oven to 300°F (150°C). Set one shallow 150 ml ovenproof ramekin per person in a roasting pan, leaving room between them. Bring a kettle of water to a boil. Have a kitchen torch ready for the final step.",
+      "Heat the cream in a small saucepan over medium-low heat until it steams and tiny bubbles appear at the edges. Remove from the heat.",
+      "Gently whisk the yolks with the sugar for the custard. Slowly pour in the warm cream, whisking constantly and keeping the whisk low to avoid foam. Stir in the vanilla.",
+      "Strain through a fine sieve into a jug. Divide among the ramekins and skim off any bubbles. Place the roasting pan on the oven rack, then pour hot water into the pan until it reaches halfway up the ramekins.",
+      "Bake for 25–35 minutes. The edges should be set and the centre should tremble as one piece when nudged. Check that the centre has reached 175°F (80°C).",
+      "Lift the ramekins out of the water bath and cool on a rack for 20 minutes. Refrigerate for at least 2½ hours until cold throughout.",
+      "Blot any moisture from the tops and sprinkle the remaining sugar in a thin, even layer. Set the ramekins on a metal tray. Sweep a kitchen torch across the sugar until it melts and turns amber. Let the crust harden for 2 minutes before serving."
+    ]
+  },
+  {
+    id:"sweet-ny-cheesecake", name:"New York cheesecake with strawberries", meal:"dessert", time:235, servings:2,
+    intro:"A buttery graham crust holds a rich cream cheese filling with a little tang from sour cream. Sliced strawberries make their own bright sauce while the cheesecakes chill.",
+    tags:["treat","weekend","datenight"],
+    ingredients:[
+      ["35 g","graham cracker crumbs","baking"],
+      ["15 g","unsalted butter","dairy"],
+      ["150 g","full-fat brick cream cheese","dairy"],
+      ["35 g","granulated sugar","baking"],
+      ["30 g","sour cream","dairy"],
+      ["1/2 tsp","vanilla extract","baking"],
+      ["1","large eggs","dairy",{"part":"whole"}],
+      ["120 g","fresh strawberries","fruit"],
+      ["1 tsp","granulated sugar","baking"]
+    ],
+    groups:{"0":"Graham crust","2":"Cheesecake filling","7":"Strawberry topping"},
+    stepTitles:["Prepare the ramekins","Bake the crusts","Mix the filling","Bake until just set","Cool and chill","Dress the berries","Finish the cheesecakes"],
+    steps:[
+      "Heat the oven to 350°F (175°C). Place one 200 ml ovenproof ramekin per person on a baking sheet. Cut the cream cheese into small cubes and leave to soften while you make the crusts.",
+      "Melt the butter and stir it into the graham crumbs. Divide among the ramekins and press firmly into a flat layer with the bottom of a small glass. Bake for 6–8 minutes until fragrant. Set aside and reduce the oven to 325°F (160°C).",
+      "Beat the softened cream cheese and filling sugar on low speed until smooth, scraping the bowl. Stir in the sour cream and vanilla. Lightly beat the egg and mix it in just until blended. For half an egg, use 25 g of beaten egg.",
+      "Spoon the filling onto the crusts and tap the ramekins lightly on the tray to release air bubbles. Bake for 22–28 minutes until the edges are firm and a small circle in the centre still jiggles gently. The centre should reach at least 165°F (74°C).",
+      "Cool on a rack for 30 minutes. Refrigerate for at least 2½ hours until the filling is cold and firm.",
+      "About 15 minutes before serving, hull and slice the strawberries. Toss with the topping sugar and lightly crush a few slices with a fork. Leave to stand until syrupy.",
+      "Spoon the strawberries and their juices over the chilled cheesecakes. Serve in the ramekins with small spoons."
+    ]
+  },
+  {
+    id:"sweet-banana-pudding", name:"Banana pudding with vanilla wafers", meal:"dessert", time:165, servings:2,
+    intro:"Homemade vanilla custard softens the wafers into cake-like layers around slices of ripe banana. Save a couple of cookies for a crunchy finish.",
+    tags:["comfort","treat","batch"],
+    ingredients:[
+      ["30 g","granulated sugar","baking"],
+      ["12 g","cornstarch","baking"],
+      ["1/8 tsp","fine salt","pantry"],
+      ["250 ml","whole milk","dairy"],
+      ["2","large eggs","dairy",{"part":"yolk"}],
+      ["10 g","unsalted butter","dairy"],
+      ["1 tsp","vanilla extract","baking"],
+      ["1","ripe banana","fruit"],
+      ["50 g","vanilla wafer cookies","baking"],
+      ["60 ml","whipping cream","dairy"]
+    ],
+    groups:{"0":"Vanilla custard","7":"Banana and wafer layers","9":"Whipped cream"},
+    stepTitles:["Whisk the custard base","Cook until thick","Add butter and vanilla","Layer the pudding","Chill the cups","Finish with wafer crumbs"],
+    steps:[
+      "Whisk the sugar, cornstarch and salt together in a cold saucepan. Whisk in a splash of the milk to make a smooth paste. Add the yolks, then gradually whisk in the remaining milk.",
+      "Cook over medium heat for 5–8 minutes, whisking across the base and into the corners. Once thick bubbles break the surface, reduce the heat and keep whisking at a gentle bubble for 1 full minute.",
+      "Remove from the heat and stir in the butter and vanilla. Scrape into a shallow bowl. Press food wrap directly onto the custard to prevent a skin and let cool for 15 minutes.",
+      "Set out one 300 ml dessert cup per person. Reserve one wafer per cup for the top. Slice the banana into thin rounds. Spoon a little custard into each cup, then add alternating layers of wafers, banana and custard. Cover the last banana slices completely with custard.",
+      "Cover the cups and refrigerate for at least 2 hours. The custard will set and the wafers will soften enough to cut with a spoon.",
+      "Whip the cold cream until it holds soft peaks. Spoon it over the chilled puddings. Crush the reserved wafers into coarse crumbs and scatter them over the cream just before serving."
+    ]
+  },
+  {
+    id:"sweet-chocolate-cream", name:"Chocolate cream pie", meal:"dessert", time:225, servings:2,
+    intro:"Each mini pie has a crisp chocolate crumb shell, a glossy stovetop chocolate filling and a generous swirl of softly whipped cream.",
+    tags:["treat","datenight","weekend"],
+    ingredients:[
+      ["65 g","chocolate cookie crumbs","baking"],
+      ["25 g","unsalted butter","dairy"],
+      ["40 g","semi-sweet chocolate","baking"],
+      ["20 g","granulated sugar","baking"],
+      ["12 g","cornstarch","baking"],
+      ["8 g","unsweetened cocoa powder","baking"],
+      ["1/8 tsp","fine salt","pantry"],
+      ["180 ml","whole milk","dairy"],
+      ["1","large eggs","dairy",{"part":"yolk"}],
+      ["1/2 tsp","vanilla extract","baking"],
+      ["80 ml","whipping cream","dairy"],
+      ["1 tsp","icing sugar","baking"]
+    ],
+    groups:{"0":"Chocolate crumb shells","2":"Chocolate filling","10":"Whipped cream"},
+    stepTitles:["Shape the shells","Chill the crusts","Mix the filling","Cook the pudding","Melt in the chocolate","Fill and chill","Whip the cream"],
+    steps:[
+      "Use one 10 cm mini pie dish per person, about 3 cm deep. Melt the butter and mix with the chocolate cookie crumbs until evenly damp. Divide among the dishes. Press firmly over the base and up the sides with the back of a spoon.",
+      "Refrigerate the shells for 20 minutes. Meanwhile, shave a few curls from the chocolate bar for the tops and finely chop the remaining chocolate.",
+      "In a cold saucepan, whisk together the sugar for the filling, cornstarch, cocoa and salt. Stir in a splash of the milk to make a smooth paste. Whisk in the yolk and gradually add the rest of the milk. For half a yolk, beat one and use about 9 g.",
+      "Cook over medium heat for 5–7 minutes, whisking constantly, until thick bubbles rise to the surface. Reduce the heat and keep whisking at a gentle bubble for 1 minute.",
+      "Remove from the heat and stir in the chopped chocolate and vanilla until glossy. Scrape into a bowl, press food wrap against the surface and let cool for 15 minutes so the filling will hold its shape in the shells.",
+      "Stir the pudding until smooth and divide among the cold crusts. Smooth the tops, cover and refrigerate for at least 2½ hours until cold and set.",
+      "Whisk the cold cream with the icing sugar until the peaks curl gently at the tips. Spoon onto the pies and finish with the reserved chocolate curls. Serve in the individual dishes."
+    ]
+  },
+  {
+    id:"sweet-hot-fudge", name:"Hot fudge sundaes", meal:"dessert", time:15, servings:2,
+    intro:"A spoonful of homemade hot fudge under the first scoop gives you thick chocolate sauce all the way to the bottom.",
+    tags:["treat","quick"],
+    ingredients:[
+      ["60 ml","whipping cream","dairy"],
+      ["15 g","light brown sugar","baking"],
+      ["1 tbsp","unsweetened cocoa powder","baking"],
+      ["40 g","semi-sweet chocolate","baking"],
+      ["10 g","unsalted butter","dairy"],
+      ["375 ml","vanilla ice cream","dairy"],
+      ["80 ml","whipping cream","dairy"],
+      ["2","maraschino cherries","pantry"]
+    ],
+    groups:{"0":"Hot fudge","5":"Sundaes"},
+    stepTitles:["Start the fudge","Melt the chocolate","Whip the cream","Layer the sundaes"],
+    steps:[
+      "Finely chop the chocolate. Mix the brown sugar and cocoa in a small saucepan. Gradually whisk in the cream for the fudge until smooth.",
+      "Bring to a gentle simmer over medium-low heat, stirring for 1 minute once it bubbles. Take off the heat and stir in the chocolate and butter until glossy. Let the sauce thicken for 3–4 minutes.",
+      "While the fudge cools slightly, whisk the cold sundae cream in a narrow bowl until it holds soft peaks. Drain the cherries.",
+      "Spoon a little warm fudge into each dish. Add the vanilla ice cream, pour the remaining fudge over the scoops and finish each sundae with whipped cream and a cherry."
+    ]
+  },
+  {
+    id:"sweet-banana-split", name:"Classic banana splits", meal:"dessert", time:10, servings:2,
+    intro:"A ripe banana, three flavours of ice cream and two generous drizzles of sauce make a proper ice cream parlour split.",
+    tags:["treat","quick"],
+    ingredients:[
+      ["2","bananas","fruit"],
+      ["120 ml","chocolate ice cream","dairy"],
+      ["120 ml","vanilla ice cream","dairy"],
+      ["120 ml","strawberry ice cream","dairy"],
+      ["2 tbsp","chocolate sauce","pantry"],
+      ["2 tbsp","strawberry sauce","pantry"],
+      ["100 ml","whipping cream","dairy"],
+      ["6","maraschino cherries","pantry"]
+    ],
+    groups:{"0":"Banana splits","4":"Toppings"},
+    stepTitles:["Whip the cream","Split the bananas","Add the scoops","Finish with cherries"],
+    steps:[
+      "Whisk the cold cream in a small bowl until it forms soft peaks. Drain the cherries and set out the sauces.",
+      "Peel and halve each banana lengthwise. Set the halves cut side up along opposite sides of a long, shallow dish, leaving a gap down the middle.",
+      "Nestle a scoop each of chocolate, vanilla and strawberry ice cream in a row between the banana halves.",
+      "Drizzle chocolate sauce over the chocolate and vanilla scoops. Spoon strawberry sauce over the strawberry scoop and banana. Top each scoop with a dollop of whipped cream and a cherry."
+    ]
+  },
+  {
+    id:"sweet-oreo-shake", name:"Oreo milkshakes", meal:"dessert", time:10, servings:2,
+    intro:"A thick vanilla shake with chunks of Oreo in every sip and a cap of whipped cream covered in crunchy cookie crumbs.",
+    tags:["treat","quick"],
+    ingredients:[
+      ["500 ml","vanilla ice cream","dairy"],
+      ["120 ml","whole milk","dairy"],
+      ["8","Oreo cookies","pantry"],
+      ["80 ml","whipping cream","dairy"]
+    ],
+    stepTitles:["Crush the topping","Whip the cream","Blend the shakes","Top with crumbs"],
+    steps:[
+      "Set aside one Oreo per person. Crush these cookies in a small bag with the bottom of a mug. Break the rest into quarters.",
+      "Whisk the cold cream in a narrow bowl until it holds soft peaks.",
+      "Pour the milk into a blender and add the ice cream. Blend briefly until smooth. Add the quartered cookies and pulse two or three times so little pieces still show.",
+      "Pour into tall glasses. Spoon the whipped cream over each shake and scatter the reserved crumbs on top. Serve with wide straws or long spoons."
+    ]
+  },
+  {
+    id:"sweet-smores-dip", name:"S’mores skillet dip", meal:"dessert", time:15, servings:2,
+    intro:"Crack through a golden lid of toasted marshmallows with a graham cracker and scoop up the melted milk chocolate underneath.",
+    tags:["treat","quick"],
+    ingredients:[
+      ["100 g","milk chocolate","baking"],
+      ["30 ml","whipping cream","dairy"],
+      ["50 g","mini marshmallows","baking"],
+      ["8","graham crackers","baking"]
+    ],
+    stepTitles:["Heat the broiler","Melt the chocolate","Toast the marshmallows","Serve the dip"],
+    steps:[
+      "Set a rack 15 cm below the broiler and preheat the broiler for 5 minutes. Meanwhile, finely chop the chocolate and break the graham crackers into dipping pieces.",
+      "Warm the cream in a 15 cm cast-iron skillet over low heat until steaming. Remove from the heat, add the chocolate and let stand for 1 minute. Stir until smooth, returning to low heat briefly if needed.",
+      "Cover the chocolate with an even layer of mini marshmallows. Broil for 30–90 seconds, watching constantly. Use oven mitts to lift out the skillet as soon as the tops are golden.",
+      "Set the hot skillet on a trivet and let it stand for 2 minutes. Dip the graham crackers through both layers, taking care around the hot handle."
+    ]
+  },
+  {
+    id:"sweet-butter-tarts", name:"Old-fashioned butter tarts", meal:"dessert", time:60, servings:6,
+    intro:"The filling bakes up with a thin, crackly top and a soft brown sugar centre. Use deep pastry shells to leave plenty of room for the good part.",
+    tags:["comfort","treat","weekend"],
+    ingredients:[
+      ["6","unbaked 8 cm deep-dish tart shells","baking"],
+      ["35 g","unsalted butter","dairy"],
+      ["65 g","light brown sugar","baking"],
+      ["60 ml","golden corn syrup","baking"],
+      ["1","large eggs","dairy",{"part":"whole"}],
+      ["1 tsp","vanilla extract","baking"],
+      ["1 tsp","white vinegar","pantry"],
+      ["1/4 tsp","fine salt","pantry"]
+    ],
+    groups:{"0":"Pastry","1":"Butter tart filling"},
+    stepTitles:["Chill the shells","Stir the filling","Fill the tarts","Bake until golden","Let the centres settle"],
+    steps:[
+      "Set an oven rack in the lower third and heat the oven to 400°F (200°C). Keep the unbaked shells cold in their foil cups. If using frozen shells, follow the package directions for thawing.",
+      "Melt the butter in a small saucepan. Remove from the heat and stir in the brown sugar and syrup. Let cool until lukewarm. Lightly beat the egg in a jug (17 g of beaten egg for two tarts), then stir in the butter mixture, vanilla, vinegar and salt. Stir gently so the filling stays smooth.",
+      "Place the shells on a rimmed metal baking sheet. Stir the filling once more to lift any sugar from the bottom. Divide among the shells, filling each no more than three quarters full.",
+      "Bake for 16–21 minutes, until the pastry edges are deep golden, the filling has puffed and the centres reach at least 165°F (74°C). The middle should still wobble slightly.",
+      "Cool on the sheet for 10 minutes. Move the tarts in their foil cups to a rack for another 15 minutes. Let the hot filling settle before you slip them out of the cups."
+    ]
+  },
+  {
+    id:"sweet-nanaimo-bars", name:"Nanaimo bars", meal:"dessert", time:115, servings:4,
+    intro:"A chewy chocolate coconut base, a thick layer of vanilla custard buttercream and a smooth chocolate top. Chill the bars, then cut them into generous squares.",
+    tags:["treat","comfort","batch"],
+    ingredients:[
+      ["30 g","unsalted butter","dairy"],
+      ["30 g","semi-sweet chocolate","baking"],
+      ["45 g","graham cracker crumbs","baking"],
+      ["25 g","unsweetened shredded coconut","baking"],
+      ["15 g","finely chopped walnuts","pantry"],
+      ["30 g","unsalted butter","dairy"],
+      ["8 g","vanilla custard powder","baking"],
+      ["2 tsp","whipping cream","dairy"],
+      ["65 g","icing sugar","baking"],
+      ["45 g","semi-sweet chocolate","baking"],
+      ["8 g","unsalted butter","dairy"]
+    ],
+    groups:{"0":"Chocolate coconut base","5":"Custard buttercream","9":"Chocolate topping"},
+    stepTitles:["Line the pan","Press in the base","Beat the filling","Add the chocolate","Slice the bars"],
+    steps:[
+      "For four squares, line a 10 cm square tin with parchment, leaving enough to lift the bars out. A 20 × 10 cm loaf pan works for eight. Set out the butter for the filling to soften.",
+      "Chop the chocolate for the base. Melt it with the butter for the base in a small bowl over barely simmering water. Keep the bowl above the water. Stir in the crumbs, coconut and walnuts. Press the mixture firmly into the tin with a flat-bottomed glass. Chill for 15 minutes.",
+      "Beat the softened butter with the custard powder and cream until smooth. Add the icing sugar in two additions and beat until fluffy. Drop small spoonfuls over the cold base and smooth to the edges. Refrigerate for 25 minutes.",
+      "Melt the remaining chocolate and butter together over barely simmering water. Stir until glossy, then let cool for 5 minutes. Spread evenly over the cold buttercream. Chill for about 10 minutes, until the shine fades but the chocolate is still soft.",
+      "Lightly score one square per serving through just the chocolate. Chill for 30 minutes more. Lift the slab out and slice along the lines with a warm, dry knife."
+    ]
+  },
+  {
     id:"sweet-brioche-anglaise", name:"Brioche bread pudding with vanilla crème anglaise", meal:"dessert", time:70, servings:2,
     intro:"A thin demerara crust gives way to soft, custardy brioche. Pour warm vanilla crème anglaise around the pudding so the buttery tips stay crisp.",
     tags:["treat","comfort","datenight"],
@@ -1961,6 +2316,7 @@ const dessertRecipes = [
       ["60 g","dark chocolate","baking"],
       ["100 ml","whipping cream","dairy"]
     ],
+    stepTitles:["Simmer the cherries","Mix the cocoa and milk","Thicken the pudding","Chill until set","Finish with whipped cream"],
     steps:[
       "Simmer the frozen cherries with a third of the sugar in a small saucepan over medium heat. Stir often for 6–8 minutes, crushing a few cherries, until the juices turn syrupy. Transfer to a shallow bowl and chill.",
       "Shave a little chocolate for garnish and chop the rest finely. In a separate cold saucepan, whisk together the remaining sugar, cocoa, cornstarch and salt. Whisk in a splash of the milk to form a smooth paste, then gradually whisk in the rest.",
@@ -1970,8 +2326,8 @@ const dessertRecipes = [
     ]
   },
   {
-    id:"sweet-maple-chomeur", name:"Maple pouding chômeur", meal:"dessert", time:50, servings:4,
-    intro:"As the little cakes rise, a hot maple and cream sauce sinks to the bottom. Push a spoon through the golden crust to find it.",
+    id:"sweet-maple-chomeur", name:"Warm maple pudding cake", meal:"dessert", time:50, servings:4,
+    intro:"This Québec favourite, pouding chômeur, bakes in its own maple cream sauce. Break through the golden top and spoon the warm syrup over the sponge.",
     tags:["comfort","treat","weekend"],
     ingredients:[
       ["140 ml","maple syrup","pantry"],
@@ -1984,6 +2340,8 @@ const dessertRecipes = [
       ["90 ml","whole milk","dairy"],
       ["1 tsp","vanilla extract","baking"]
     ],
+    groups:{"0":"Maple cream sauce","2":"Cake"},
+    stepTitles:["Prepare the ramekins","Heat the sauce","Mix the batter","Pour over the maple cream","Bake and rest"],
     steps:[
       "Heat the oven to 350°F (175°C). Set one 250 ml ovenproof ramekin per person on a rimmed baking sheet. Lightly coat each with a little of the butter and melt the rest.",
       "Warm the maple syrup and cream in a small saucepan over medium heat. As soon as bubbles form around the edge, remove from the heat.",
@@ -2015,8 +2373,8 @@ const dessertRecipes = [
     ]
   },
   {
-    id:"sweet-prairie-crumble", name:"Saskatoon berry and oat crumbles", meal:"dessert", time:55, servings:4,
-    intro:"The almond-like flavour of Saskatoon berries shines through a buttery oat crust. Lemon gives the thick purple filling a little lift.",
+    id:"sweet-prairie-crumble", name:"Saskatoon berry crumble", meal:"dessert", time:55, servings:4,
+    intro:"Juicy Saskatoon berries bubble up through a thick layer of buttery brown sugar and oats. The topping stays crisp as the fruit cools.",
     tags:["comfort","treat","weekend"],
     ingredients:[
       ["400 g","frozen Saskatoon berries","fruit"],
@@ -2029,6 +2387,8 @@ const dessertRecipes = [
       ["1/4 tsp","salt","pantry"],
       ["55 g","unsalted butter","dairy"]
     ],
+    groups:{"0":"Berry filling","4":"Oat crumble"},
+    stepTitles:["Heat the oven","Toss the berries","Make the topping","Bake until bubbling","Let the juices thicken"],
     steps:[
       "Heat the oven to 375°F (190°C). Place one 250 ml ovenproof ramekin per person on a rimmed sheet pan.",
       "Mix the granulated sugar and cornstarch to break up lumps. Toss the frozen berries with the lemon juice and sugar mixture. Divide the fruit and any loose sugar among the ramekins.",
@@ -2104,6 +2464,24 @@ for(const dish of [...kitchenRecipes,...dessertRecipes]){
 }
 
 const kitchenNotes = {
+  "s16":["sticky-toffee","Oven","Serve warm","For two, use 25 g of beaten egg and two buttered 250 ml ramekins. Fill no more than two thirds full and start checking after 18 minutes. Use 1/4 cup of water for the dates."],
+  "s04":["apple-crisp","Oven","Warm with ice cream","For two, use a 15 cm (6-inch) skillet or two 300 ml ovenproof dishes. Set them on a tray and start checking the apples after 22 minutes."],
+  "s10":["fudge-brownies","Oven","Cool before slicing","For eight brownies, use a 23 × 13 cm (9 × 5-inch) loaf pan and 75 g of beaten egg. Start checking at 22 minutes. For just two, divide the scaled batter between two lined muffin cups, using 19 g of beaten egg in total. Check at 14 minutes."],
+  "s26":["tiramisu","No bake","Chill for 4 hours","For two, whip the smaller amount of cream in a narrow jug so the whisk reaches it. Use eight ladyfingers in total. Assemble the cups the night before and leave the cocoa until serving."],
+  "s14":["shortcakes","Oven","Assemble at the table","For two, shape the dough into a small rectangle and cut it in half. Keep the biscuits 2.5 cm thick so they bake in the same time. Use a narrow bowl to whip the smaller amount of cream."],
+  "s01":["chocolate-chip","Oven","Soft and chewy","For six cookies, use a small saucepan and 25 g of beaten egg. For two cookies, use 8 g of beaten egg. You can also freeze extra dough balls on a tray, then bag them. Bake from frozen, allowing another 2–3 minutes."],
+  "sweet-skillet-cookie":["skillet-cookie","Oven","Serve warm","No small skillet? Use a 15 cm round metal cake tin for two. Melt the butter separately, brush a little around the tin and start checking the cookie at 15 minutes."],
+  "sweet-fudge-cake":["fudge-cake","Oven","Self-saucing cake","For one shared cake, use a 700 ml ovenproof dish for two. Start checking at 25 minutes. A pick pushed to the bottom will always come out wet from the sauce."],
+  "sweet-creme-brulee":["creme-brulee","Oven","Chill before torching","The custards can chill overnight, covered once cold. Add the sugar just before torching so it forms a crisp shell."],
+  "sweet-ny-cheesecake":["ny-cheesecake","Oven","Serve chilled","For a smooth filling, press out any lumps of cream cheese before adding the egg. Beating hard after the egg goes in can make the tops puff and crack."],
+  "sweet-banana-pudding":["banana-pudding","Stovetop","Chill for 2 hours","Choose a yellow banana with a few brown freckles. Slice it just before layering and keep the slices under the custard so the edges stay pale."],
+  "sweet-chocolate-cream":["chocolate-cream","Stovetop","Serve chilled","Use finely ground chocolate baking crumbs without a cream filling. If the sides slide while you press them in place, chill for 5 minutes and press again."],
+  "sweet-hot-fudge":["hot-fudge","Stovetop","Serve straight away","If the fudge gets too thick to pour, stir it over low heat for a few seconds. It will thicken again as soon as it hits the ice cream."],
+  "sweet-banana-split":["banana-split","No bake","Serve cold","For a crowd, portion the scoops onto a lined tray and keep them in the freezer until the bananas and toppings are ready."],
+  "sweet-oreo-shake":["oreo-shake","No bake","Serve cold","For an extra-thick shake, hold back half the milk at first. Add it a spoonful at a time until the blender catches and the shake pours slowly."],
+  "sweet-smores-dip":["smores-dip","Oven","Serve warm","For four servings, use a 20 cm cast-iron skillet so the marshmallows toast in a single layer. Keep the same broiling time and watch for golden tops."],
+  "sweet-butter-tarts":["butter-tarts","Oven","Makes one tart per serving","For two tarts, beat one large egg and use 17 g. For three, use 25 g. If you like a firmer centre, let the tarts cool completely."],
+  "sweet-nanaimo-bars":["nanaimo-bars","No bake","Serve chilled","For two, line two muffin cups and divide each layer between them. Let the bars sit at room temperature for 5 minutes before peeling back the paper."],
   "sweet-brioche-anglaise":["brioche-anglaise","Oven","Serve warm","For two, try one buttered 600 ml baking dish. Keep the same depth and check the centre before serving. Spoon the pudding into bowls so each person gets a crisp corner."],
   "kitchen-gochujang-pork":["gochujang-pork","Pot + skillet","Hot bowl","Chill the rice and pork promptly in shallow containers. Pack the slaw separately. Add a spoonful of water to the rice and reheat the bowl to 165°F (74°C) before piling on the slaw."],
   "kitchen-kimchi-rice":["kimchi-rice","Skillet","Hot bowl","Spread extra fried rice in shallow containers and refrigerate promptly. Pack the eggs separately. Reheat both to 165°F (74°C), stirring the rice halfway through, and add the reserved sesame seeds."],
@@ -2185,6 +2563,15 @@ const dinnerMenus = [
 ];
 
 const BY_ID = Object.fromEntries(RECIPES.map(x=>[x.id,x]));
+// The shelf is a selection. All other desserts stay in search, saved recipes and existing plans.
+const classicDessertIds=new Set([
+  'sweet-brioche-anglaise','sweet-fudge-cake','sweet-ny-cheesecake','s04',
+  'sweet-skillet-cookie','sweet-creme-brulee','s10','sweet-butter-tarts',
+  'sweet-chocolate-cream','s14','sweet-hot-fudge','sweet-banana-pudding',
+  'sweet-nanaimo-bars','s26','sweet-maple-chomeur','s16','sweet-oreo-shake',
+  'sweet-prairie-crumble','s01','sweet-banana-split','sweet-cherry-pudding','sweet-smores-dip'
+]);
+const dessertClassics=Array.from(classicDessertIds,id=>BY_ID[id]);
 const INGREDIENT_INDEX = (()=>{
   const m = {};
   RECIPES.forEach(x=>x.ingredients.forEach(i=>{
@@ -2572,7 +2959,7 @@ function clearPlannedWeek(){
 function timeOk(x){return !ui.time || (Number.isFinite(x.time)&&x.time<=ui.time);}
 function sourceOk(x){
   if(ui.source==='kitchen')return !!x.intro&&x.meal==='dinner';
-  if(ui.source==='sweets')return !!x.intro&&x.meal==='dessert';
+  if(ui.source==='sweets')return classicDessertIds.has(x.id);
   return ui.source==='all'||x.tags.includes(ui.source);
 }
 function recipeTime(x){
@@ -2599,9 +2986,14 @@ function plannerRecipes(meal,filters=pickerDefaults()){
     if(filters.style!=='all'&&!(x.tags.includes(filters.style)||filters.style==='quick'&&Number.isFinite(x.time)&&x.time<=30))return false;
     if(filters.time&&(!Number.isFinite(x.time)||x.time>filters.time))return false;
     if(filters.favourites&&!state.favourites[x.id])return false;
-    const text=recipeSearchText([x.name,...x.ingredients.map(i=>i.n),...x.steps,x.source?.title,x.source?.author,recipeCategory(x)].join(' '));
+    const text=recipeSearchText([x.name,x.intro,...x.ingredients.map(i=>i.n),...x.steps,x.source?.title,x.source?.author,recipeCategory(x)].join(' '));
     return terms.every(term=>text.includes(term));
-  }).sort(recipeNameOrder);
+  }).sort((a,b)=>{
+    if(meal==='dessert'||(meal==='all'&&filters.meal==='dessert')){
+      return Number(classicDessertIds.has(b.id))-Number(classicDessertIds.has(a.id))||recipeNameOrder(a,b);
+    }
+    return recipeNameOrder(a,b);
+  });
 }
 function plannedRecipes(){
   const selected=new Map();
@@ -2627,15 +3019,39 @@ function ingredientLabel(i,factor=1){
   return (i.section?i.section+' · ':'')+i.n;
 }
 function ingredientFactor(i,factor){return i.fixedBatch?1:factor;}
-function ingredientText(i,factor=1){return i.raw&&ingredientFactor(i,factor)===1?i.raw:[scaledQty(i.q,ingredientFactor(i,factor)),ingredientLabel(i,factor)].filter(Boolean).join(' ');}
+// Translate small cup measures only when they fit the spoons exactly.
+function spoonMeasure(cups){
+  if(cups<=0||cups>=0.5||cups===0.25||Math.abs(cups-1/3)<1e-8)return '';
+  const teaspoons=cups*48;
+  if(Math.abs(teaspoons*4-Math.round(teaspoons*4))>1e-8)return '';
+  if(teaspoons>=3&&Number.isInteger(teaspoons/3))return fmtNum(teaspoons/3)+' tbsp';
+  const tbsp=teaspoons>=6?Math.floor(teaspoons/3):0;
+  return (tbsp?tbsp+' tbsp + ':'')+fmtNum(teaspoons-3*tbsp)+' tsp';
+}
+function measuredIngredient(i,scale,classic=false){
+  if(classic&&scale<1&&/ cups?$/.test(i.q)){
+    const cups=parseQty(i.q).n*scale;
+    return [spoonMeasure(cups)||fmtNum(cups)+(cups<=1?' cup':' cups'),ingredientLabel(i,scale)];
+  }
+  if(i.part==='whole'){
+    const eggs=parseQty(i.q).n*scale;
+    if(eggs<1&&eggs!==0.5)return [Math.round(eggs*50)+' g','beaten egg'];
+  }
+  return [scaledQty(i.q,scale),ingredientLabel(i,scale)];
+}
+function ingredientText(i,factor=1,classic=false){
+  const scale=ingredientFactor(i,factor);
+  return i.raw&&scale===1?i.raw:measuredIngredient(i,scale,classic).filter(Boolean).join(' ');
+}
 // Keep the same sections and quantities in the recipe, checklist and meal planner.
 function ingredientRows(recipe,view,factor=1,showMatch=false){
+  const classic=classicDessertIds.has(recipe.id);
   return recipe.ingredients.map((i,n)=>{
     const group=recipe.groups?.[n],heading=group?'<strong class="k-ingredient-group">'+esc(group)+'</strong>':'';
-    if(view==='prep')return i.prepared?'':'<li>'+heading+esc(ingredientText(i,factor))+'</li>';
-    const scale=ingredientFactor(i,factor),qty=scaledQty(i.q,scale);
-    const line=(i.raw&&scale===1)||!qty?'<span class="k-ing-raw">'+esc(ingredientText(i,factor))+'</span>':
-      '<span class="k-ing-qty">'+esc(qty)+'</span> <span>'+esc(ingredientLabel(i,scale))+'</span>';
+    if(view==='prep')return i.prepared?'':'<li>'+heading+esc(ingredientText(i,factor,classic))+'</li>';
+    const scale=ingredientFactor(i,factor),[qty,name]=measuredIngredient(i,scale,classic);
+    const line=(i.raw&&scale===1)||!qty?'<span class="k-ing-raw">'+esc(ingredientText(i,factor,classic))+'</span>':
+      '<span class="k-ing-qty">'+esc(qty)+'</span> <span>'+esc(name)+'</span>';
     if(view==='cook')return heading+'<label><input type="checkbox" data-cook-ingredient="'+n+'"'+(cookSession.checked[n]?' checked':'')+'><span class="k-ing-line">'+line+'</span></label>';
     const cls=showMatch&&ui.picks.size?(ui.picks.has(i.n)?'have':'need'):'';
     return '<li class="'+cls+'">'+heading+'<span class="k-ing-line">'+line+'</span></li>';
@@ -2654,7 +3070,7 @@ function searchOk(x){
   const q = recipeSearchText(ui.search.trim()); if(!q) return true;
   const source=x.source;
   const food=recipeSearchText([x.name,x.meal,...x.ingredients.map(i=>i.n)].join(' '));
-  const details=recipeSearchText([...x.steps,source?.title,source?.category,source?.author,source?.recipeBookCategory,...(source?.references||[]).map(r=>r.author)].join(' '));
+  const details=recipeSearchText([x.intro,...x.steps,source?.title,source?.category,source?.author,source?.recipeBookCategory,...(source?.references||[]).map(r=>r.author)].join(' '));
   return details.includes(q)||q.split(/\s+/).every(term=>food.includes(term));
 }
 function reshuffle(){ui.shuffleKeys={};RECIPES.forEach(x=>ui.shuffleKeys[x.id]=Math.random());}
@@ -2814,6 +3230,7 @@ function groceryList(){
       // A menu can call for both a single lime and several whole limes.
       const k=i.c+'|'+(i.c==='fruit'&&i.n==='limes'?'lime':i.n);
       if(!agg[k])agg[k]={c:i.c,n:i.n,qs:[]};
+      if(classicDessertIds.has(x.id))agg[k].classic=true;
       const p=parseQty(i.q);
       agg[k].qs.push(p?{...p,n:p.n*multiplier}:scaledQty(i.q,multiplier));
     });
@@ -2839,8 +3256,12 @@ function shoppingGroups(){
 }
 function itemChecked(item,checks){return item.extraId?item.checked:!!checks[item.n];}
 function groceryQuantity(item){
+  if(item.classic&&item.qs?.every(p=>p.key==='cup')){
+    const measure=spoonMeasure(item.qs.reduce((sum,p)=>sum+p.n,0));
+    if(measure)return measure;
+  }
   // A recipe can use half a beaten egg. Buy whole eggs after combining batches.
-  if(!item.extraId&&item.n==='large eggs'&&item.qs?.every(p=>typeof p==='object'&&!p.unit)){
+  if(!item.extraId&&(item.n==='large eggs'||(item.classic&&item.n==='eggs'))&&item.qs?.every(p=>typeof p==='object'&&!p.unit)){
     return String(Math.ceil(item.qs.reduce((sum,p)=>sum+p.n,0)));
   }
   return item.q.trim()||'Quantity not specified — confirm';
@@ -2881,6 +3302,12 @@ function groceryExport(scope='needed',format='agent'){
   if(estimates.length)brief.push('Portion estimates used: '+estimates.join('; ')+'.');
   return brief.join('\n\n')+'\n\n'+lines;
 }
+function dessertSuggestions(pool){
+  // Honour explicit favourites, but keep the everyday suggestions familiar.
+  const allowed=pool.filter(x=>trustedRank(x)>=0);
+  const preferred=allowed.filter(x=>classicDessertIds.has(x.id)||state.favourites[x.id]||trustedRank(x)>0);
+  return preferred.length?preferred:allowed;
+}
 function fillWeek(plan){
   const used = new Set(Object.values(plan).flatMap(d=>Object.values(d)));
   const weight = x=>1+(state.favourites[x.id]?2:0)+Math.max(0,(state.ratings[x.id]||0)-2);
@@ -2897,6 +3324,7 @@ function fillWeek(plan){
     MEALS.forEach(m=>{
       if(next[k][m]) return;
       let pool = availableRecipes().filter(x=>x.meal===m&&!used.has(x.id));
+      if(m==='dessert')pool=dessertSuggestions(pool);
       if(!weekend) pool = pool.filter(x=>x.time<=45) .length ? pool.filter(x=>x.time<=45) : pool;
       if(!pool.length) return;
       const x = pickFrom(pool); next[k][m]=x.id; used.add(x.id);
@@ -2944,7 +3372,7 @@ function kitchenPhoto(id){
 }
 function featureChoices(meal){
   const scheduled=new Set(visiblePreparations().map(p=>p.recipeId));
-  const eligible=(meal==='dessert'?dessertRecipes:kitchenRecipes).map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&trustedRank(d)>=0);
+  const eligible=(meal==='dessert'?dessertClassics:kitchenRecipes.map(d=>BY_ID[d.id])).filter(d=>!recipeDeleted(d.id)&&trustedRank(d)>=0);
   const unplanned=eligible.filter(d=>!scheduled.has(d.id));
   return unplanned.length?unplanned:eligible;
 }
@@ -2995,7 +3423,7 @@ function renderChefOpening(){
   }
   root.replaceChildren(feature);
   if(sweets){
-    const quick=dessertRecipes.map(d=>BY_ID[d.id]).filter(x=>x.id!==dish?.id&&x.time<=20&&!recipeDeleted(x.id)&&trustedRank(x)>=0);
+    const quick=dessertClassics.filter(x=>x.id!==dish?.id&&x.time<=20&&!recipeDeleted(x.id)&&trustedRank(x)>=0);
     if(!quick.length)return;
     const side=document.createElement('details');
     side.className='k-menu';
@@ -3157,10 +3585,14 @@ const dinnerFilters={
   tray:['Sheet pan',d=>kitchenNotes[d.id]?.[1]==='Sheet pan'],
   freezer:['Freezer friendly',d=>d.tags.includes('freezer')]
 };
+const warmDesserts=new Set(['sweet-brioche-anglaise','sweet-fudge-cake','s04','sweet-skillet-cookie','sweet-maple-chomeur','s16','sweet-prairie-crumble','sweet-smores-dip']);
+const chocolateDesserts=new Set(['sweet-fudge-cake','sweet-skillet-cookie','s10','sweet-chocolate-cream','sweet-hot-fudge','sweet-nanaimo-bars','sweet-oreo-shake','s01','sweet-cherry-pudding','sweet-smores-dip']);
 const dessertFilters={
-  all:['Featured',()=>true],
+  all:['All classics',()=>true],
   quick:['20 min or less',d=>d.time<=20],
-  cold:['No bake',d=>kitchenNotes[d.id]?.[1]==='No bake'],
+  warm:['Serve warm',d=>warmDesserts.has(d.id)],
+  chocolate:['Chocolate',d=>chocolateDesserts.has(d.id)],
+  cold:['No oven needed',d=>kitchenNotes[d.id]?.[1]!=='Oven'],
   oven:['From the oven',d=>kitchenNotes[d.id]?.[1]==='Oven']
 };
 function renderCards(){
@@ -3170,7 +3602,7 @@ function renderCards(){
   filters.hidden=!curated;
   filters.setAttribute('aria-label',sweets?'Dessert filters':'Weeknight filters');
   if(curated)filters.innerHTML=Object.entries(quickFilters).map(([key,[label]])=>'<button data-shelf="'+key+'" aria-pressed="'+(shelfFilter===key)+'">'+label+'</button>').join('');
-  const picks=sweets?dessertRecipes:kitchenRecipes;
+  const picks=sweets?dessertClassics:kitchenRecipes;
   const list=curated?picks.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&quickFilters[shelfFilter][1](d)):discoverList();
   if(curated){
     const meal=sweets?'dessert':'dinner';
@@ -3178,9 +3610,9 @@ function renderCards(){
     list.sort((a,b)=>Number(a.id===featured)-Number(b.id===featured));
   }
   $('#k-reset').hidden=curated||collection==='cookbook'&&!ui.picks.size&&!ui.search&&!ui.mood&&ui.meal==='all'&&!ui.time&&ui.source==='all'&&ui.sort==='name';
-  $('#k-reset').textContent=sweets?'Back to featured':collection==='cookbook'?'Clear filters':'Back to weeknights';
+  $('#k-reset').textContent=sweets?'Back to classics':collection==='cookbook'?'Clear filters':'Back to weeknights';
   const visible=curated?list:list.slice(0,ui.cardLimit);
-  $('#shelf-heading').textContent=sweets?(curated?'Dessert collection':'Desserts'):curated?'Weeknight collection':'Cookbook';
+  $('#shelf-heading').textContent=sweets?(curated?'Dessert classics':'Desserts'):curated?'Weeknight collection':'Cookbook';
   $('#count').textContent=list.length+' recipe'+(list.length===1?'':'s');
   $('#cards').innerHTML=list.length?recipeCardsHtml(visible,true,!curated&&ui.sort==='category'):'<p class="empty">No matching recipes. Try another ingredient or clear a filter.</p>';
   const more=$('#k-more');
@@ -3366,6 +3798,7 @@ function fillPreparationWeek(){
     const date=datePlus(ui.weekStart,i);if(occupied.has(date+'|'+meal))continue;
     let run=1;while(i+run<7&&!occupied.has(datePlus(date,run)+'|'+meal))run++;
     let pool=availableRecipes().filter(x=>x.meal===meal&&x.portionUnit!=='batch'&&!used.has(x.id));
+    if(meal==='dessert')pool=dessertSuggestions(pool);
     if(!pool.length)continue;
     if(i<5){const quick=pool.filter(x=>Number.isFinite(x.time)&&x.time<=45);if(quick.length)pool=quick;}
     const weight=x=>1+(state.favourites[x.id]?2:0)+Math.max(0,(state.ratings[x.id]||0)-2);

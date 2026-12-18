@@ -440,11 +440,11 @@ test('Fit Foodie imports every recipe page once and retains all 200 existing rec
   const separators=new Set([14,24,29,33,37,43,46,68,74,78,82,94,97,103,108]);
   const expected=Array.from({length:109},(_,i)=>i+2).filter(p=>!separators.has(p));
   assert.deepEqual(a.json('RECIPES.filter(x=>x.tags.includes("fitfoodie")).map(x=>x.source.page)'),expected);
-  assert.equal(a.run('RECIPES.length'),510);
-  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),510);
+  assert.equal(a.run('RECIPES.length'),522);
+  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),522);
   assert.equal(a.run('RECIPES.filter(x=>x.source).every(x=>x.steps.every(s=>!/^Page\\b/i.test(s)))'),true);
   assert.equal(a.run('BY_ID["ff-002"].steps.length'),6);
-  assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
+  assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.id.startsWith("sweet-")&&!x.id.startsWith("kitchen-")).length'),200);
   assert.equal(a.run('RECIPES.every(x=>x.ingredients.length&&x.steps.length&&validServings(x.servings))'),true);
   assert.equal(a.writes.length,0);
   assert.deepEqual(a.json('state.plan'),chefState().plan);
@@ -568,7 +568,7 @@ test('Chef loads legacy plans without changing recipes, favourites or records',(
   const saved=chefState(),a=app('chef',saved);
   assert.deepEqual(a.json('state.plan'),saved.plan);assert.deepEqual(a.json('state.favourites'),saved.favourites);
   assert.equal(a.writes.length,0);assert.equal(a.run('slotServings("mon","breakfast",BY_ID.b01)'),4);
-  assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
+  assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.id.startsWith("sweet-")&&!x.id.startsWith("kitchen-")).length'),200);
   assert.equal(a.run('RECIPES.every(x=>cardHtml(x,false).includes("data-cook"))'),true);
 });
 test('Declining replacement leaves the plan and servings unchanged',()=>{
@@ -779,8 +779,8 @@ test('New menus consolidate shared ingredients and scale down without lunches',(
 test('The dessert shelf keeps new dishes out of dinner picks and packed lunches',()=>{
   const a=app('chef',chefState());
   const sweets=a.json('dessertRecipes');
-  assert.equal(sweets.length,13);
-  assert.equal(new Set(a.json('[...dessertRecipes,...kitchenRecipes].map(d=>kitchenPhoto(d.id))')).size,61);
+  assert.equal(sweets.length,25);
+  assert.equal(new Set(a.json('[...dessertRecipes,...kitchenRecipes].map(d=>kitchenPhoto(d.id))')).size,73);
   assert.equal(a.run('featureChoices("dinner").every(x=>x.meal==="dinner")'),true);
   assert.equal(a.run('featureChoices("dessert").every(x=>x.meal==="dessert")'),true);
   assert.equal(a.run('newDinners.length'),24);
@@ -793,7 +793,7 @@ test('The dessert shelf keeps new dishes out of dinner picks and packed lunches'
   }
   assert.equal(a.run('[...newDinners,...dessertRecipes].every(d=>BY_ID[d.id].ingredients.every(i=>CATS.some(([c])=>c===i.c)&&parseQty(i.q)?.n>0))'),true);
   a.run('ui.source="kitchen"');assert.equal(a.run('discoverList().length'),48);
-  a.run('ui.source="sweets"');assert.equal(a.run('discoverList().length'),13);
+  a.run('ui.source="sweets"');assert.equal(a.run('discoverList().length'),22);
   assert.equal(a.writes.length,0);
 });
 
@@ -833,4 +833,44 @@ test('Brioche pudding and anglaise scale separately and share groceries',()=>{
   assert.match(list,/3 large eggs|large eggs[^\n]*3/);
   assert.match(list,/220 ml whole milk|whole milk[^\n]*220 ml/);
   assert.match(list,/100 ml whipping cream|whipping cream[^\n]*100 ml/);
+});
+
+test('Dessert classics lead suggestions without removing previous desserts or saved plans',()=>{
+  const saved={...chefState(),plan:{mon:{dessert:'sweet-banana-miso'}},favourites:{'sweet-banana-miso':true,s16:true}};
+  const a=app('chef',saved);
+  const classics=a.json('dessertClassics');
+  assert.equal(classics.length,22);
+  assert.equal(a.run('RECIPES.filter(x=>x.meal==="dessert").length'),115);
+  assert.equal(a.run('new Set(dessertClassics.map(d=>kitchenPhoto(d.id))).size'),22);
+  assert.deepEqual(a.json('state.plan'),saved.plan);
+  assert.deepEqual(a.json('state.favourites'),saved.favourites);
+  assert.ok(a.run('classicDessertIds.has("sweet-brioche-anglaise")&&classicDessertIds.has("s16")'));
+  assert.ok(a.run('featureChoices("dessert").every(x=>classicDessertIds.has(x.id))'));
+  for(const d of classics){
+    assert.equal(d.meal,'dessert');
+    assert.equal(d.steps.length,d.stepTitles.length,d.name);
+    assert.ok(d.intro&&d.ingredients.length&&d.time>=5&&d.servings>=2,d.name);
+    const path=a.run('kitchenPhoto('+JSON.stringify(d.id)+')');
+    assert.equal(readFileSync(new URL('../../'+path,import.meta.url)).subarray(8,12).toString(),'WEBP');
+  }
+  assert.ok(a.run('plannerRecipes("dessert").slice(0,22).every(x=>classicDessertIds.has(x.id))'));
+  assert.ok(a.run('plannerRecipes("dessert",{...pickerDefaults(),search:"miso caramel"}).some(x=>x.id==="sweet-banana-miso")'));
+  a.run('ui.meal="dessert";ui.search="pouding chomeur"');
+  assert.ok(a.run('discoverList().some(x=>x.id==="sweet-maple-chomeur")'));
+  assert.equal(a.writes.length,0);
+});
+
+test('Classic recipes scale for two and keep water off the grocery list',()=>{
+  const a=app('chef',{...chefState(),plan:{}});
+  const toffee=a.run('ingredientRows(BY_ID.s16,"prep",2/8)');
+  assert.match(toffee,/6 tbsp dates/);
+  assert.match(toffee,/4 tsp butter/);
+  assert.match(toffee,/5 tbsp flour/);
+  assert.match(a.run('ingredientRows(BY_ID.s10,"prep",2/16)'),/19 g beaten egg/);
+  assert.match(a.run('ingredientRows(BY_ID["sweet-butter-tarts"],"prep",2/6)'),/17 g beaten egg/);
+  a.run('savePreparation(daysPlan("sweet-fudge-cake",planningStart(),1,2))');
+  assert.match(a.run('cardHtml(BY_ID["sweet-fudge-cake"],false)'),/boiling water/);
+  assert.doesNotMatch(a.run('groceryExport()'),/boiling water/);
+  assert.match(a.run('groceryExport()'),/cocoa powder/);
+  assert.ok(a.run('Object.values(fillWeek({})).every(day=>classicDessertIds.has(day.dessert))'));
 });
