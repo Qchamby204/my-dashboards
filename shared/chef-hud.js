@@ -1,4 +1,4 @@
-/* The Chef HUD. Decorative layer only: it reads the rendered page and never
+/* Le Chef HUD. Decorative layer only: it reads the rendered page and never
    touches recipes, picks or plans. Everything it adds is aria-hidden and pointer-transparent,
    pauses when the page is hidden, and holds still under reduced motion.
    Shares its engine with shared/hud-core.js. */
@@ -8,7 +8,7 @@
   if (!root || root.dataset?.atlasApp !== 'the-chef' || !window.AtlasHUDCore || window.ChefHUD) return;
   window.ChefHUD = {replayBoot: () => boot(true)};
 
-  const hud = window.AtlasHUDCore.engine({title: 'The Chef', tagline: 'OS 5.0 // Kitchen online', bootKey: 'chef:hud-boot', bootLines: ['Stocking the pantry', 'Loading recipe library', 'Warming up the planner', 'All systems nominal'], accentVars: ['--neo-accent'], tilt: '#chef-opening'});
+  const hud = window.AtlasHUDCore.engine({title: 'Le Chef', tagline: 'OS 5.0 // Kitchen online', bootKey: 'chef:hud-boot', bootLines: ['Stocking the pantry', 'Loading recipe library', 'Warming up the planner', 'All systems nominal'], accentVars: ['--neo-accent'], tilt: '#chef-opening'});
   const {node, svgNode, still, pad, started, startExtras, startField, startFrame, frameTick, buildReactor, paintArcs, burstAt, boot} = hud;
 
   /* ── Reactor behind the opening illustration ─────────────────────────────── */

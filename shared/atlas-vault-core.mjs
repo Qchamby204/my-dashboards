@@ -26,7 +26,7 @@ export const TOOLS = [
   { id: 'summit', name: 'The Summit and The Waterfall', loose: true, keys: ['summit:v1', 'waterfall:v1'] },
   { id: 'household', name: 'Aqueduct Household', loose: true, keys: ['aqueduct-offline-v1'] },
   { id: 'library', name: 'The Library', loose: true, keys: ['atlas.library.v1'] },
-  { id: 'chef', name: 'The Chef', loose: true, keys: ['chef:state', 'chef:schema-version'] },
+  { id: 'chef', name: 'Le Chef', loose: true, keys: ['chef:state', 'chef:schema-version'] },
   { id: 'crucible', name: 'Communicator training and seasons', loose: true, keys: ['crucible:state', 'crucible:schema-version', 'mc_topicBank', 'mc_season'] },
   { id: 'reminders', name: 'Reminders', loose: true, keys: ['atlas.reminders.v1'] },
   { id: 'compass', name: 'Strengths Compass', loose: true, keys: ['quinton.compass.v2'] },

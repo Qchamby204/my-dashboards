@@ -440,8 +440,8 @@ test('Fit Foodie imports every recipe page once and retains all 200 existing rec
   const separators=new Set([14,24,29,33,37,43,46,68,74,78,82,94,97,103,108]);
   const expected=Array.from({length:109},(_,i)=>i+2).filter(p=>!separators.has(p));
   assert.deepEqual(a.json('RECIPES.filter(x=>x.tags.includes("fitfoodie")).map(x=>x.source.page)'),expected);
-  assert.equal(a.run('RECIPES.length'),473);
-  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),473);
+  assert.equal(a.run('RECIPES.length'),509);
+  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),509);
   assert.equal(a.run('RECIPES.filter(x=>x.source).every(x=>x.steps.every(s=>!/^Page\\b/i.test(s)))'),true);
   assert.equal(a.run('BY_ID["ff-002"].steps.length'),6);
   assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
@@ -732,8 +732,8 @@ test('A dinner menu saves once, skips occupied nights, and counts lunch grocerie
 test('Each weeknight dinner has a distinct photo, instructions and a packed lunch plan',()=>{
   const a=app('chef',chefState());
   const dishes=a.json('kitchenRecipes.map(({id})=>({id,meal:BY_ID[id].meal,steps:BY_ID[id].steps.length,photo:kitchenPhoto(id),lunch:kitchenNotes[id][3]}))');
-  assert.equal(dishes.length,24);
-  assert.equal(new Set(dishes.map(d=>d.photo)).size,24);
+  assert.equal(dishes.length,48);
+  assert.equal(new Set(dishes.map(d=>d.photo)).size,48);
   for(const dish of dishes){
     assert.equal(dish.meal,'dinner');
     assert.ok(dish.steps>=3&&dish.lunch.trim(),dish.id);
@@ -747,13 +747,21 @@ test('New menus consolidate shared ingredients and scale down without lunches',(
     ['Lime & chipotle','frozen corn','500 g','250 g'],
     ['Thai basil & lime','green beans','500 g','250 g'],
     ['Bistro nights','baby potatoes','1500 g','750 g'],
-    ['Italian favourites','fresh basil','30 g','15 g']
+    ['Italian favourites','fresh basil','30 g','15 g'],
+    ['Gochujang & sesame','gochujang','3 tbsp','1 1/2 tbsp'],
+    ['Harissa & mint','small flatbreads','8','4'],
+    ['Dijon & sourdough','sourdough bread','440 g','220 g'],
+    ['Cilantro & lime','small corn tortillas','20','10'],
+    ['Mint, lime & masala','plain Greek yoghurt','500 g','250 g'],
+    ['Spanish pantry','drained roasted red peppers','500 g','250 g'],
+    ['Miso, katsu & trout','dry jasmine rice','480 g','240 g'],
+    ['Dill & lemon','feta','250 g','125 g']
   ];
   const additions=new Set();
   for(const [name,ingredient,full,half] of menus){
     const a=app('chef',{...chefState(),plan:{},checked:{}});
     a.run('const menu=dinnerMenus.find(m=>m.name==='+JSON.stringify(name)+'),dates=planningDays().slice(0,3).map(d=>d.date)');
-    assert.equal(a.run('dinnerMenus.length'),7);
+    assert.equal(a.run('dinnerMenus.length'),15);
     for(const id of a.json('menu.ids'))additions.add(id);
     for(const lunches of [true,false]){
       assert.equal(a.run('saveDinnerMenu(menu,dates,'+lunches+')'),true);
@@ -765,5 +773,43 @@ test('New menus consolidate shared ingredients and scale down without lunches',(
       assert.equal(a.run('undoPlan()'),true);
     }
   }
-  assert.equal(additions.size,12);
+  assert.equal(additions.size,36);
+});
+
+test('The dessert shelf keeps new dishes out of dinner picks and packed lunches',()=>{
+  const a=app('chef',chefState());
+  const sweets=a.json('dessertRecipes');
+  assert.equal(sweets.length,12);
+  assert.equal(new Set(a.json('[...dessertRecipes,...kitchenRecipes].map(d=>kitchenPhoto(d.id))')).size,60);
+  assert.equal(a.run('featureChoices("dinner").every(x=>x.meal==="dinner")'),true);
+  assert.equal(a.run('featureChoices("dessert").every(x=>x.meal==="dessert")'),true);
+  assert.equal(a.run('newDinners.length'),24);
+  assert.equal(a.run('newDinners.every(x=>x.servings===4&&dinnerMenus.filter(m=>m.ids.includes(x.id)).length===1)'),true);
+  for(const d of sweets){
+    assert.equal(d.meal,'dessert');
+    assert.ok(d.steps.length>=3&&d.intro&&d.servings>=2&&d.time>0);
+    const photo=a.run('kitchenPhoto('+JSON.stringify(d.id)+')');
+    assert.equal(readFileSync(new URL('../../'+photo,import.meta.url)).subarray(8,12).toString(),'WEBP');
+  }
+  assert.equal(a.run('[...newDinners,...dessertRecipes].every(d=>BY_ID[d.id].ingredients.every(i=>CATS.some(([c])=>c===i.c)&&parseQty(i.q)?.n>0))'),true);
+  a.run('ui.source="kitchen"');assert.equal(a.run('discoverList().length'),48);
+  a.run('ui.source="sweets"');assert.equal(a.run('discoverList().length'),12);
+  assert.equal(a.writes.length,0);
+});
+
+test('Plan dessert beside dinner, halve it for two, then undo only the dessert',()=>{
+  const controls=chefControls(),a=app('chef',{...chefState(),plan:{}},{document:controls.document});
+  a.run('wireEvents();savePreparation({...daysPlan("kitchen-gochujang-pork",planningStart(),1,2),lunchPortions:2});openPreparationEditor("sweet-maple-chomeur",planningStart(),null)');
+  assert.equal(controls.nodes.get('#prep-lunch-field').hidden,true);
+  assert.equal(controls.nodes.get('#prep-with-lunch').hidden,true);
+  assert.equal(a.run('preparationFactor(preparationDraft())'),0.5);
+  controls.nodes.get('#prep-form').emit('submit');
+  assert.equal(a.run('mealAt(ui.weekStart,"dessert").recipe.id'),'sweet-maple-chomeur');
+  assert.equal(a.run('cookingPortions(mealAt(ui.weekStart,"dinner").prep)'),4);
+  assert.equal(a.run('cookingPortions(mealAt(ui.weekStart,"dessert").prep)'),2);
+  assert.match(a.run('groceryExport()'),/pork tenderloin/);
+  assert.match(a.run('groceryExport()'),/maple syrup/);
+  assert.equal(a.run('undoPlan()'),true);
+  assert.equal(a.run('mealAt(ui.weekStart,"dessert")'),null);
+  assert.equal(a.run('mealAt(ui.weekStart,"dinner").recipe.id'),'kitchen-gochujang-pork');
 });

@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Chef</title>
+<title>Le Chef</title>
 <style>
 :root{
   --bg:#0e0d12;--panel:#17151d;--panel2:#1f1c27;--line:#2c2833;
@@ -111,8 +111,8 @@ footer .row{justify-content:center}
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4">
 <link rel="stylesheet" href="shared/chef-hud.css?v=5a31a795394a">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
-<script src="shared/chef-hud.js?v=8f0b0a031fd0" defer></script>
-<link rel="stylesheet" href="shared/chef-kitchen.css?v=a026c9068de2">
+<script src="shared/chef-hud.js?v=94c47792747a" defer></script>
+<link rel="stylesheet" href="shared/chef-kitchen.css?v=83d459a6511c">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=b935873a76d5">
@@ -126,18 +126,23 @@ footer .row{justify-content:center}
 <a class="cc-skip" href="#main-content">Skip to content</a>
 <header>
   <div class="bar"><a class="cc-home" href="index.html" aria-label="Back to Atlas"><span aria-hidden="true">‹</span> Atlas</a></div>
-  <h1>The Chef</h1>
+  <h1>Le Chef</h1>
 
 </header>
 <main class="wrap" id="main-content">
-  <div id="storage-warn" class="warn hidden" role="alert" hidden><p data-record-message></p><button id="record-recovery">Download recovery copy</button><button id="record-retry">Retry saving</button><button id="record-review">Reload saved record</button><p>Export this tab’s work before reloading. Use Import to restore a valid Chef backup.</p></div>
-  <nav class="tabs" aria-label="Chef sections">
+  <div id="storage-warn" class="warn hidden" role="alert" hidden><p data-record-message></p><button id="record-recovery">Download recovery copy</button><button id="record-retry">Retry saving</button><button id="record-review">Reload saved record</button><p>Export this tab’s work before reloading. Use Import to restore a valid Le Chef backup.</p></div>
+  <nav class="tabs" aria-label="Le Chef sections">
     <button data-tab="ingredients">Recipes</button>
     <button data-tab="planner">Plan</button>
     <button data-tab="shop">Shop</button>
     <button data-tab="favourites">Saved</button>
   </nav>
 
+  <div id="k-collections" role="group" aria-label="Recipe collections">
+    <button data-collection="recipes">Weeknights</button>
+    <button data-collection="desserts">Desserts</button>
+    <button data-collection="cookbook">Cookbook</button>
+  </div>
   <section id="chef-opening" aria-label="Kitchen overview"></section>
 
   <section id="discover" aria-label="Find a recipe"><div class="panel k-catalogue">
@@ -145,8 +150,8 @@ footer .row{justify-content:center}
     <label class="k-search"><span aria-hidden="true">⌕</span><input id="f-search" type="search" placeholder="Search by dish or ingredient" aria-label="Search recipes by name, ingredient or cookbook section"></label>
 
     <details class="k-filters"><summary>All filters</summary><div class="chips" id="meal-chips"></div>      <div class="filters">
-        <label>Meal type <select id="f-meal" aria-label="All meal types"></select></label>
-        <label>Cookbook <select id="f-source"><option value="all">All cookbooks</option><option value="kitchen">Weeknight collection</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
+        <label id="k-meal-label">Meal type <select id="f-meal" aria-label="All meal types"></select></label>
+        <label>Cookbook <select id="f-source"><option value="all">All cookbooks</option><option value="kitchen">Weeknight collection</option><option value="sweets">Dessert collection</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
         <label>Time <select id="f-time"><option value="0">Any</option><option value="20">20 min or less</option><option value="35">35 min or less</option><option value="60">60 min or less</option></select></label>
         <label>Sort <select id="f-sort"><option value="name">Alphabetical (A–Z)</option><option value="category">Category</option><option value="match">Best match</option><option value="rating">My rating</option><option value="protein">Protein</option><option value="time">Fastest</option><option value="shuffle">Shuffle</option></select></label>
       </div>
@@ -164,7 +169,7 @@ footer .row{justify-content:center}
       <button data-week-view="recipes" aria-pressed="false">Planned recipes</button>
     </nav>
     <div class="panel" id="week-view">
-      <div class="k-plan-actions"><details class="cc-help"><summary aria-label="About days and automatic meal planning"><span aria-hidden="true">i</span></summary><p>Plan from today across the next seven days. Choose a recipe, days to cover and people eating. Chef fills consecutive days and calculates the ingredients automatically. Tap a later day to start another meal there. Editing a saved meal plan updates all its linked days.</p></details>
+      <div class="k-plan-actions"><details class="cc-help"><summary aria-label="About days and automatic meal planning"><span aria-hidden="true">i</span></summary><p>Plan from today across the next seven days. Choose a recipe, days to cover and people eating. Le Chef fills consecutive days and calculates the ingredients automatically. Tap a later day to start another meal there. Editing a saved meal plan updates all its linked days.</p></details>
       <div id="chef-plan-action-home"><button id="plan-add" class="primary chef-plan-add">Add a meal</button> <a class="k-shop-shortcut" href="#groceries">Grocery list</a></div></div>
       <div class="summary" id="plan-summary"></div>
       <div class="cc-undo" id="plan-undo-bar" hidden><span id="plan-undo-message" role="status"></span><button id="plan-undo">Undo</button></div>
@@ -230,7 +235,7 @@ footer .row{justify-content:center}
     <label id="picker-meal-field">Meal <select id="picker-meal"><option value="all">Any meal</option><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="dessert">Dessert</option></select></label>
     <label>Category <select id="picker-category"><option value="all">All categories</option></select></label>
     <label>Ingredient <select id="picker-ingredient"><option value="all">Any ingredient</option><option value="chicken">Chicken</option><option value="beef">Beef</option><option value="pork">Pork</option><option value="turkey">Turkey</option><option value="seafood">Fish & seafood</option><option value="eggs">Eggs</option><option value="beans">Beans & lentils</option></select></label>
-    <label>Cookbook <select id="picker-source"><option value="all">All recipes</option><option value="original">Chef originals</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
+    <label>Cookbook <select id="picker-source"><option value="all">All recipes</option><option value="original">Le Chef originals</option><option value="fitfoodie">Fit Foodie</option><option value="recipebook">Recipe Book</option></select></label>
     <label>Style <select id="picker-style"><option value="all">Any style</option><option value="quick">Quick meals</option><option value="batch">Batch prep</option><option value="freezer">Freezer friendly</option><option value="blackstone">Blackstone</option><option value="comfort">Comfort food</option><option value="light">Light and fresh</option><option value="datenight">Date night</option></select></label>
     <label>Time <select id="picker-time"><option value="0">Any time</option><option value="20">20 min or less</option><option value="35">35 min or less</option><option value="60">60 min or less</option></select></label>
   </div>
@@ -247,10 +252,10 @@ footer .row{justify-content:center}
     <div class="chef-prep-fields">
       <label>Days to cover <input id="prep-days" aria-describedby="prep-coverage prep-error" type="number" inputmode="numeric" min="1" max="7" step="1" value="5" required></label>
       <label>People eating <input id="prep-per-day" aria-describedby="prep-coverage prep-error" type="number" inputmode="numeric" min="1" max="500" step="1" value="1" required></label>
-      <label>Extra lunch portions <input id="prep-lunch" type="number" inputmode="numeric" min="0" max="499" value="0" required></label>
+      <label id="prep-lunch-field">Extra lunch portions <input id="prep-lunch" type="number" inputmode="numeric" min="0" max="499" value="0" required></label>
     </div>
     <p id="prep-original-yield" class="summary"></p>
-    <details class="cc-help"><summary aria-label="How Chef calculates portions"><span aria-hidden="true">i</span></summary><p id="prep-yield-basis"></p></details>
+    <details class="cc-help"><summary aria-label="How Le Chef calculates portions"><span aria-hidden="true">i</span></summary><p id="prep-yield-basis"></p></details>
     <p id="prep-coverage" role="status" aria-live="polite"></p>
     <details id="prep-ingredients-preview" class="chef-portion-settings"><summary>Scaled ingredients</summary><ul id="prep-ingredients"></ul></details>
     <div id="prep-error" role="alert"></div>
@@ -1216,12 +1221,889 @@ const kitchenRecipes = [
       'Spoon the chickpeas and peppers over the couscous. Crumble the feta on top and finish with the remaining lemon juice. For lunch, pack the lemony couscous and chickpeas together and add the feta just before eating.']
   }
 ];
-for(const dish of kitchenRecipes){
+const newDinners = [
+  {
+    id:"kitchen-gochujang-pork", name:"Sticky gochujang pork with pear slaw", time:30, servings:4,
+    intro:"Brown the pork before the gochujang hits the pan so the spicy glaze stays glossy. Tart pear slaw cuts through the heat.",
+    tags:["quick","batch"],
+    ingredients:[
+      ["250 g","dry jasmine rice","starch"],
+      ["500 g","pork tenderloin","protein"],
+      ["1","firm pear","fruit"],
+      ["200 g","cabbage slaw mix","veg"],
+      ["3","green onions","veg"],
+      ["2 cloves","garlic","veg"],
+      ["2 tbsp","gochujang","pantry"],
+      ["1 tbsp","soy sauce","pantry"],
+      ["1 tbsp","honey","pantry"],
+      ["3 tbsp","rice vinegar","pantry"],
+      ["2 tsp","toasted sesame oil","pantry"],
+      ["1 tbsp","neutral oil","pantry"]
+    ],
+    steps:[
+      "Cook the rice according to the package. Slice the green onions, keeping the whites and greens separate. Core the pear and cut into thin matchsticks.",
+      "Toss the pear, cabbage and half the green tops with two thirds of the vinegar and half the sesame oil. In a cup, mix the remaining vinegar and sesame oil with the gochujang, honey, soy sauce and minced garlic. Thin with a splash of water.",
+      "Trim the silvery skin from the pork. Cut across the grain into 1 cm rounds, then into strips. Heat the neutral oil in a wide skillet over medium-high. Sear the strips in batches for 2–3 minutes, turning once. Transfer to a plate.",
+      "Lower the heat to medium. Soften the onion whites for 30 seconds. Return the pork and its juices and pour in the glaze. Toss for 2–4 minutes until glossy and the thickest strip reaches 160°F (71°C). Spoon over rice with the slaw and remaining green tops."
+    ]
+  },
+  {
+    id:"kitchen-kimchi-rice", name:"Kimchi fried rice with sesame and crisp eggs", time:25, servings:4,
+    intro:"Frying the kimchi first mellows its tang and concentrates the juices. Let the rice sit against the pan long enough to get crisp patches under the eggs.",
+    tags:["quick","comfort"],
+    ingredients:[
+      ["500 g","ready-cooked rice","starch"],
+      ["250 g","kimchi with juice","veg"],
+      ["250 g","frozen shelled edamame","protein"],
+      ["4","large eggs","dairy"],
+      ["3","green onions","veg"],
+      ["1 tbsp","gochujang","pantry"],
+      ["2 tsp","toasted sesame oil","pantry"],
+      ["2 tbsp","neutral oil","pantry"],
+      ["2 tsp","sesame seeds","pantry"]
+    ],
+    steps:[
+      "Cook the edamame according to the package and drain well. Slice the green onions, keeping the whites and greens separate. Snip the kimchi into bite-size pieces over a bowl to catch the juice. Stir the juice into the gochujang.",
+      "Toast the sesame seeds in a large dry nonstick skillet over medium heat until golden, about 2 minutes. Tip into a bowl, setting some aside for any lunch portions. Add half the neutral oil, the kimchi and onion whites. Raise the heat to medium-high and fry for 3 minutes until the pan looks dry.",
+      "Break up the rice and stir it into the kimchi with the edamame and gochujang mixture. Press flat for 2 minutes, then turn in sections and fry for another 2–3 minutes until crisp underneath and hot throughout, following the rice packet’s heating instructions. Stir through the sesame oil. Divide among bowls and cover.",
+      "Wipe out the pan, add the remaining neutral oil and crack in the eggs. Fry over medium heat until the edges crisp. Cover and cook until both whites and yolks are firm, about 4–6 minutes total. Set an egg on each bowl and finish with greens and sesame seeds."
+    ]
+  },
+  {
+    id:"kitchen-sesame-soba", name:"Sesame soba with seared steak and cucumber", time:30, servings:4,
+    intro:"Shave cucumber into long ribbons so every forkful of cool buckwheat noodles catches a little crunch. The sesame dressing doubles as a finishing sauce for the beef.",
+    tags:["quick","light","datenight"],
+    ingredients:[
+      ["500 g","top sirloin steak","protein"],
+      ["280 g","dry soba noodles","starch"],
+      ["1","English cucumber","veg"],
+      ["3","green onions","veg"],
+      ["10 g","fresh ginger","veg"],
+      ["3 tbsp","rice vinegar","pantry"],
+      ["3 tbsp","soy sauce","pantry"],
+      ["1 tbsp","honey","pantry"],
+      ["3 tsp","toasted sesame oil","pantry"],
+      ["3 tsp","sesame seeds","pantry"],
+      ["1 tbsp","neutral oil","pantry"],
+      ["1/4 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Bring a pot of water to a boil. Grate the ginger and whisk with the rice vinegar, soy sauce, honey and sesame oil. Thinly slice the green onions. Use a peeler to shave the cucumber into ribbons, stopping at the watery centre.",
+      "Toast the sesame seeds in a dry skillet over medium heat for about 2 minutes. Tip into the dressing. Pat the steak dry and season with the salt. Heat the neutral oil in the skillet over medium-high.",
+      "Sear the steak, turning every 2 minutes, until the centre reaches at least 145°F (63°C), about 6–10 minutes for a 2 cm steak. Transfer to a clean board and rest for 5 minutes.",
+      "Meanwhile, boil the soba according to the package. Drain, rinse under cold water and shake dry. Toss with the cucumber, green onions and half the dressing. Slice the rested steak thinly across the grain and lay over the noodles. Spoon over the rest of the dressing."
+    ]
+  },
+  {
+    id:"kitchen-harissa-trout", name:"Harissa honey trout with roast cauliflower", time:40, servings:4,
+    intro:"A head start in a hot oven gives the cauliflower dark, nutty edges. The trout needs just a few minutes beside it for the honey and harissa to turn glossy.",
+    tags:["batch","light","datenight"],
+    ingredients:[
+      ["600 g","rainbow trout fillets","protein"],
+      ["650 g","cauliflower","veg"],
+      ["4","small flatbreads","starch"],
+      ["1","lemon","fruit"],
+      ["180 g","plain Greek yoghurt","dairy"],
+      ["1 tbsp","harissa paste","pantry"],
+      ["2 tsp","honey","pantry"],
+      ["2 tbsp","olive oil","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["1/2 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 425°F (220°C). Cut the cauliflower into small florets with a flat side on each. Toss with the olive oil, cumin and half the salt. Spread cut sides down on a large rimmed pan and roast for 18 minutes.",
+      "Zest and juice the lemon. Mix the yoghurt with the zest and half the juice. In another bowl stir together the harissa, honey and remaining juice. Wrap the flatbreads in foil.",
+      "Push the cauliflower to the edges. Pat the trout dry, remove any pin bones and lay skin side down in the centre. Season with the remaining salt and brush with all the harissa mixture.",
+      "Roast for 8–12 minutes until the thickest part of the trout reaches 158°F (70°C). Warm the foil parcel on another rack for the last 4 minutes. Swipe the lemon yoghurt across the plates, add trout and cauliflower, and tear the warm bread alongside."
+    ]
+  },
+  {
+    id:"kitchen-apricot-tagine", name:"Apricot chicken with olives and couscous", time:35, servings:4,
+    intro:"A few chopped apricots melt into the pan juices while the rest stay plump. Green olives and a last squeeze of lemon keep the sauce bright.",
+    tags:["comfort","batch","freezer"],
+    ingredients:[
+      ["600 g","boneless skinless chicken thighs","protein"],
+      ["250 g","dry couscous","starch"],
+      ["90 g","dried apricots","fruit"],
+      ["80 g","pitted green olives","pantry"],
+      ["1","onion","veg"],
+      ["2 cloves","garlic","veg"],
+      ["1","lemon","fruit"],
+      ["10 g","fresh mint","veg"],
+      ["350 ml","low-sodium chicken broth","pantry"],
+      ["1 tbsp","olive oil","pantry"],
+      ["2 tsp","ground cumin","pantry"],
+      ["1 tsp","ground ginger","pantry"],
+      ["1/4 tsp","ground cinnamon","baking"],
+      ["1/4 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Slice the onion and mince the garlic. Finely chop half the apricots and halve the rest. Halve the olives. Cut the chicken into 3 cm pieces and season with the salt.",
+      "Heat the oil in a wide, deep skillet over medium-high. Spread out the chicken and brown for 3 minutes without moving it. Turn and add the onion. Cook for 4 minutes more until the onion softens.",
+      "Stir in the garlic, cumin, ginger and cinnamon for 30 seconds. Pour in the broth, scrape up the browned bits and add the apricots and olives. Simmer uncovered for 12–15 minutes until the sauce lightly coats a spoon and the chicken reaches 165°F (74°C) in the centre.",
+      "While the chicken simmers, prepare the couscous with boiling water according to the package. Zest the lemon and chop the mint. Fluff the couscous with the zest and half the mint. Squeeze lemon juice into the stew to taste and serve over the grains with the rest of the mint."
+    ]
+  },
+  {
+    id:"kitchen-spiced-lamb", name:"Spiced lamb flatbreads with mint and cucumber", time:25, servings:4,
+    intro:"Press the lamb into a hot skillet and wait for a deep brown crust before breaking it up. A cool layer of mint yoghurt catches the spiced juices.",
+    tags:["quick","batch"],
+    ingredients:[
+      ["500 g","lean ground lamb","protein"],
+      ["4","small flatbreads","starch"],
+      ["200 g","plain Greek yoghurt","dairy"],
+      ["1","English cucumber","veg"],
+      ["10 g","fresh mint","veg"],
+      ["1","lemon","fruit"],
+      ["1/2","red onion","veg"],
+      ["2 cloves","garlic","veg"],
+      ["1 tbsp","harissa paste","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["1/2 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Zest and juice the lemon. Thinly slice the onion and toss with half the juice and half the salt. Dice the cucumber and finely chop half the mint. Mix the chopped mint, zest and remaining juice into the yoghurt.",
+      "Warm the flatbreads in a dry skillet over medium heat for about 30 seconds per side. Wrap in a clean tea towel. Mince the garlic.",
+      "Raise the heat to medium-high. Press the lamb into a single layer and leave it for 3 minutes to brown. Turn in sections, break into small chunks and spoon off excess fat.",
+      "Add the garlic, cumin, harissa, remaining salt and a splash of water. Cook for 3–5 minutes until the lamb reaches 160°F (71°C) and the sauce clings. Spread yoghurt on the flatbreads and top with lamb, cucumber, drained onion and the remaining mint leaves."
+    ]
+  },
+  {
+    id:"kitchen-tarragon-beans", name:"Tarragon butter beans with garlicky toast", time:25, servings:4,
+    intro:"Crushing a spoonful of beans into the broth makes a silky sauce for the soft leeks. Rub the toast with garlic while the crust is still hot.",
+    tags:["quick","comfort","batch"],
+    ingredients:[
+      ["750 g","drained canned butter beans","protein"],
+      ["250 g","trimmed leeks","veg"],
+      ["240 g","sourdough bread","starch"],
+      ["2 cloves","garlic","veg"],
+      ["20 g","unsalted butter","dairy"],
+      ["250 ml","vegetable broth","pantry"],
+      ["100 ml","whipping cream","dairy"],
+      ["1 tbsp","grainy Dijon mustard","pantry"],
+      ["1","lemon","fruit"],
+      ["5 g","fresh tarragon","veg"],
+      ["1/4 tsp","black pepper","pantry"]
+    ],
+    steps:[
+      "Split the leeks lengthwise, rinse the grit from between the layers and slice thinly. Melt the butter in a wide pot over medium heat. Stir in the leeks and soften for 6–8 minutes, stirring often. Lower the heat if they start to colour.",
+      "Mince half the garlic and stir it into the leeks for 30 seconds. Add the beans and broth. Crush about a quarter of the beans against the side of the pot, then simmer uncovered for 5 minutes.",
+      "Stir in the cream, mustard and pepper. Simmer gently for 3–4 minutes until the sauce coats the beans. Meanwhile slice and toast the sourdough, then rub each hot slice with the cut side of the remaining garlic.",
+      "Chop the tarragon leaves and zest the lemon. Take the pot off the heat. Stir in the zest, half the tarragon and a squeeze of lemon juice to taste. Scatter the remaining tarragon over the bowls and serve with the toast for dipping."
+    ]
+  },
+  {
+    id:"kitchen-dijon-salmon", name:"Dijon salmon with asparagus and crisp potatoes", time:45, servings:4,
+    intro:"The potatoes roast cut side down while you stir together a coarse mustard glaze. Slip the asparagus onto the hot tray with the salmon so the tips stay crisp.",
+    tags:["batch","datenight"],
+    ingredients:[
+      ["600 g","salmon fillets","protein"],
+      ["700 g","baby potatoes","veg"],
+      ["300 g","asparagus","veg"],
+      ["1","lemon","fruit"],
+      ["2 tbsp","grainy Dijon mustard","pantry"],
+      ["2 tsp","honey","pantry"],
+      ["3 tbsp","olive oil","pantry"],
+      ["1/2 tsp","salt","pantry"],
+      ["1/4 tsp","black pepper","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 450°F (230°C). Halve the baby potatoes, quartering larger ones to keep the pieces around 2 cm thick. Toss with a third of the oil and half the salt on a large rimmed pan. Turn cut sides down and roast for 20 minutes.",
+      "Zest and juice the lemon. Stir the mustard, zest, honey and half the remaining oil together. Snap the woody ends off the asparagus and toss the spears with the last of the oil. Pat the salmon dry and remove any pin bones.",
+      "Leave the potatoes cut side down and nudge them to one end. Lay the salmon skin side down in the middle and spread the asparagus at the other end. Season fish and asparagus with the rest of the salt and all the pepper. Coat the top of each fillet with mustard glaze.",
+      "Roast for 9–13 minutes, lifting out thin spears as soon as they turn bright green and tender. Check that the centre of the salmon reaches 158°F (70°C). Slide a thin spatula under the potatoes to lift the crust and finish the tray with lemon juice to taste."
+    ]
+  },
+  {
+    id:"kitchen-chicken-grapes", name:"Roast chicken salad with grapes and toasted almonds", time:20, servings:4,
+    intro:"Warm toasted almonds and crisp little slices of sourdough give this salad its crunch. A tarragon and Dijon dressing brings out the sweetness of the grapes.",
+    tags:["quick","light","batch"],
+    ingredients:[
+      ["450 g","cooked rotisserie chicken","protein"],
+      ["200 g","seedless red grapes","fruit"],
+      ["2 stalks","celery","veg"],
+      ["160 g","red leaf lettuce","veg"],
+      ["5 g","fresh tarragon","veg"],
+      ["50 g","sliced almonds","pantry"],
+      ["200 g","sourdough bread","starch"],
+      ["1 tbsp","grainy Dijon mustard","pantry"],
+      ["2 tbsp","apple cider vinegar","pantry"],
+      ["4 tbsp","olive oil","pantry"],
+      ["1 tsp","honey","pantry"],
+      ["1/4 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Toast the almonds in a dry wide skillet over medium heat, stirring for 2–3 minutes until golden at the edges. Tip onto a plate right away.",
+      "Cut the sourdough into small thin slices. Brush with a quarter of the oil and toast in the same pan for 1–2 minutes per side, in batches if needed.",
+      "Finely chop the tarragon leaves. Whisk the mustard, vinegar, honey and salt in a large bowl, then whisk in the remaining oil and the tarragon. Halve the grapes and slice the celery thinly on the diagonal.",
+      "Slice the chicken and turn it through the dressing with the grapes and celery. Tear the washed, well-dried lettuce onto plates. Spoon the chicken and dressing over the leaves, then add the almonds and sourdough toasts."
+    ]
+  },
+  {
+    id:"kitchen-verde-enchiladas", name:"Salsa verde chicken enchiladas", time:40, servings:4,
+    intro:"Warm tortillas roll neatly around lime-scented chicken. Keep the ends clear of sauce so a few crisp corners peek out from under the melted Monterey Jack.",
+    tags:["comfort","batch"],
+    ingredients:[
+      ["400 g","cooked rotisserie chicken","protein"],
+      ["12","small corn tortillas","starch"],
+      ["500 ml","salsa verde","pantry"],
+      ["160 g","Monterey Jack cheese","dairy"],
+      ["1","lime","fruit"],
+      ["10 g","fresh cilantro","veg"],
+      ["100 g","radishes","veg"],
+      ["1 tsp","ground cumin","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 425°F (220°C). Shred the chicken and grate the cheese. Chop the cilantro, keeping stems and leaves separate. Zest the lime and cut it into wedges. Spread a quarter of the salsa verde across a baking dish just large enough to fit the rolls snugly.",
+      "Toss the chicken with another quarter of the salsa, half the cheese, the cumin, chopped stems and lime zest. Wrap the tortillas in a damp paper towel and microwave in small stacks for 30–45 seconds until flexible.",
+      "Divide the filling evenly among the tortillas, roll and tuck seam side down in the dish. Spoon the remaining salsa along the centres and scatter the rest of the cheese over it.",
+      "Bake for 15–20 minutes until bubbling and the centre reaches 165°F (74°C). Rest for 5 minutes while you thinly slice the radishes. Finish with the radishes, cilantro leaves and a squeeze of lime."
+    ]
+  },
+  {
+    id:"kitchen-lime-steak", name:"Ancho steak with lime rice and grilled pineapple", time:30, servings:4,
+    intro:"Smoky ancho and sweet pineapple make a good pair in a hot grill pan. Chop the cilantro stems finely and stir them through the steaming rice to soften their bite.",
+    tags:["quick","datenight"],
+    ingredients:[
+      ["250 g","dry jasmine rice","starch"],
+      ["550 g","top sirloin steak","protein"],
+      ["350 g","fresh pineapple spears","fruit"],
+      ["2","limes","fruit"],
+      ["10 g","fresh cilantro","veg"],
+      ["2 tsp","ground ancho chile","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["1 tbsp","neutral oil","pantry"],
+      ["3/4 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Start the rice according to the package. Zest half the limes and cut all the limes into wedges. Finely chop the cilantro stems and roughly chop the leaves.",
+      "Heat a grill pan or heavy skillet over medium-high. Pat the pineapple spears dry and coat with half the oil. Grill for 2–3 minutes per side until marked and caramelized. Transfer to a clean plate.",
+      "Pat the steak dry, rub with the remaining oil and season with ancho, cumin and two thirds of the salt. Sear, turning every 2 minutes, until the centre reaches at least 145°F (63°C), about 6–10 minutes for a 2 cm steak. Rest on a clean board for 5 minutes.",
+      "Fold the lime zest, cilantro stems, half the leaves and the remaining salt into the hot rice. Squeeze over half the lime wedges. Slice the steak thinly across the grain. Serve over the rice with its juices, the grilled pineapple, remaining cilantro and lime wedges."
+    ]
+  },
+  {
+    id:"kitchen-poblano-tostadas", name:"Poblano and pinto bean tostadas", time:30, servings:4,
+    intro:"Baking corn tortillas on both sides turns them into sturdy shells. A thick swipe of cumin-scented beans holds the blistered strips of poblano in place.",
+    tags:["quick","batch"],
+    ingredients:[
+      ["8","small corn tortillas","starch"],
+      ["500 g","drained canned pinto beans","protein"],
+      ["2","poblano peppers","veg"],
+      ["100 g","radishes","veg"],
+      ["10 g","fresh cilantro","veg"],
+      ["1","lime","fruit"],
+      ["100 g","feta","dairy"],
+      ["2 cloves","garlic","veg"],
+      ["1 tsp","ground cumin","pantry"],
+      ["2 tbsp","neutral oil","pantry"],
+      ["1/4 tsp","salt","pantry"],
+      ["120 ml","vegetable broth","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 425°F (220°C). Brush both sides of the tortillas lightly with half the oil. Arrange in one layer on baking sheets. Bake for 8–12 minutes, turning halfway, until crisp and golden. Set on a rack.",
+      "While the oven heats, seed and thinly slice the poblanos. Thinly slice the radishes and toss with half the lime juice. Chop the cilantro and mince the garlic.",
+      "Heat the remaining oil in a skillet over medium-high. Sear the poblano strips with half the salt for 5–6 minutes until soft with blistered edges. Lift out. Reduce the heat to medium and stir in the garlic and cumin for 30 seconds.",
+      "Add the beans, broth and remaining salt. Mash most of the beans and simmer for 4–5 minutes until spreadable. Stir in the remaining lime juice. Spread over the crisp tortillas and finish with poblanos, drained radishes, crumbled feta and cilantro."
+    ]
+  },
+  {
+    id:"kitchen-tikka-paneer", name:"Paneer tikka wraps with mint yoghurt", time:35, servings:4,
+    intro:"A thin coat of spiced yoghurt turns golden around the edges of the paneer. Tuck the hot cubes into soft naan with mint sauce and lime-pickled onion.",
+    tags:["batch","comfort"],
+    ingredients:[
+      ["400 g","paneer","dairy"],
+      ["4","naan breads","starch"],
+      ["2","red bell peppers","veg"],
+      ["1/2","red onion","veg"],
+      ["1","lime","fruit"],
+      ["200 g","plain Greek yoghurt","dairy"],
+      ["10 g","fresh mint","veg"],
+      ["10 g","fresh ginger","veg"],
+      ["2 cloves","garlic","veg"],
+      ["1 tbsp","neutral oil","pantry"],
+      ["2 tsp","garam masala","pantry"],
+      ["2 tsp","paprika","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["1/2 tsp","salt","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 450°F (230°C). Slice the onion into thin crescents. Toss with half the lime juice and a pinch of the salt. Scrunch gently with your fingers and set aside.",
+      "Grate the ginger and garlic into a bowl. Stir in a quarter of the yoghurt, the oil, garam masala, paprika, cumin and most of the remaining salt. Cut the paneer into 2 cm cubes and the peppers into wide strips. Turn both gently through the marinade.",
+      "Spread everything in one layer on a foil-lined sheet pan, leaving space between pieces. Roast for 14–18 minutes, turning once, until the pepper tips blister and the paneer has golden edges.",
+      "Chop the mint and stir it into the remaining yoghurt with the rest of the lime juice and salt. Wrap the naan in foil and warm in the oven for the last 3 minutes. Spoon the mint yoghurt down the middle, pile on the paneer, peppers and drained onion, then roll up."
+    ]
+  },
+  {
+    id:"kitchen-pea-keema", name:"Ginger beef keema with peas and basmati", time:30, servings:4,
+    intro:"Let the beef brown in a thin layer before breaking it up. Grated ginger and a final pinch of garam masala keep the rich tomato gravy fragrant.",
+    tags:["quick","batch","freezer","comfort"],
+    ingredients:[
+      ["500 g","lean ground beef","protein"],
+      ["240 g","dry basmati rice","starch"],
+      ["200 g","frozen peas","veg"],
+      ["1","onion","veg"],
+      ["20 g","fresh ginger","veg"],
+      ["3 cloves","garlic","veg"],
+      ["15 g","fresh cilantro","veg"],
+      ["1","lime","fruit"],
+      ["1 tbsp","neutral oil","pantry"],
+      ["2 tsp","garam masala","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["1/2 tsp","ground turmeric","pantry"],
+      ["1/2 tsp","salt","pantry"],
+      ["3 tbsp","tomato paste","pantry"],
+      ["200 ml","low-sodium chicken broth","pantry"]
+    ],
+    steps:[
+      "Start the basmati according to its package. Finely dice the onion and grate the ginger and garlic. Chop the cilantro, keeping stems and leaves in separate piles.",
+      "Heat the oil in a large skillet over medium-high. Press the beef into a thin layer and let it brown for 3 minutes. Flip in sections, then crumble it with a wooden spoon. Add the onion and salt and cook for 5 minutes, stirring, until the onion softens.",
+      "Clear a space in the middle of the pan. Stir the ginger, garlic, cilantro stems, cumin, turmeric and half the garam masala into the hot fat for 30 seconds. Add the tomato paste and stir for a minute until it turns brick red.",
+      "Pour in the broth and scrape up the browned bits. Stir in the peas and simmer uncovered for 5–7 minutes, until the gravy clings to the beef, the peas are cooked through and the beef reaches 160°F (71°C). Finish with the remaining garam masala, a squeeze of lime and the cilantro leaves. Spoon over the rice."
+    ]
+  },
+  {
+    id:"kitchen-chana-chaat", name:"Crispy potato and chickpea chaat", time:40, servings:4,
+    intro:"Crackly potatoes meet cool cucumber and sweet bursts of pomegranate. A sharp tamarind drizzle catches in the ridges of the roasted chickpeas.",
+    tags:["batch","light"],
+    ingredients:[
+      ["600 g","baby potatoes","veg"],
+      ["500 g","drained canned chickpeas","protein"],
+      ["2 tbsp","neutral oil","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["2 tsp","chaat masala","pantry"],
+      ["1/2","red onion","veg"],
+      ["1","cucumber","veg"],
+      ["100 g","pomegranate seeds","fruit"],
+      ["1","lime","fruit"],
+      ["10 g","fresh mint","veg"],
+      ["15 g","fresh cilantro","veg"],
+      ["300 g","plain Greek yoghurt","dairy"],
+      ["3 tbsp","sweet tamarind chutney","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 450°F (230°C). Cut the potatoes into 1.5 cm cubes, pat dry and toss with half the oil. Spread on a large rimmed sheet pan and roast for 12 minutes.",
+      "Rinse the chickpeas and dry them well in a clean towel. Toss with the remaining oil and the cumin. Turn the potatoes and add the chickpeas, using another pan if crowded. Roast for 15–18 minutes more, until the potatoes are tender inside with a crisp golden crust.",
+      "Meanwhile, finely dice the onion and cucumber and chop the mint and cilantro. Toss the onion with half the lime juice. Whisk the remaining juice into the yoghurt with a splash of water to make it pourable.",
+      "Toss the hot potatoes and chickpeas with most of the chaat masala. Spoon onto plates and add the cucumber, onion and herbs. Drizzle with yoghurt and chutney. Finish with pomegranate and the rest of the chaat masala."
+    ]
+  },
+  {
+    id:"kitchen-saffron-prawns", name:"Saffron shrimp rice with roasted peppers", time:40, servings:4,
+    intro:"Steep the saffron in hot broth to colour every grain. The shrimp steam on top of the rice, leaving their juices in the pan.",
+    tags:["datenight","batch"],
+    ingredients:[
+      ["500 g","raw peeled and deveined shrimp","protein"],
+      ["260 g","dry long-grain white rice","starch"],
+      ["600 ml","low-sodium chicken broth","pantry"],
+      ["1/4 tsp","saffron threads","pantry"],
+      ["150 g","drained roasted red peppers","veg"],
+      ["1","onion","veg"],
+      ["3 cloves","garlic","veg"],
+      ["1 tbsp","olive oil","pantry"],
+      ["2 tbsp","tomato paste","pantry"],
+      ["1 tsp","smoked paprika","pantry"],
+      ["1/2 tsp","salt","pantry"],
+      ["1","lemon","fruit"],
+      ["15 g","fresh parsley","veg"]
+    ],
+    steps:[
+      "Heat the broth until steaming. Crumble the saffron into it, cover and set aside. Finely chop the onion and garlic, slice the peppers into ribbons and roughly chop the parsley. Start with thawed shrimp, remove the tails and pat dry.",
+      "Warm the oil in a wide, deep skillet with a snug lid over medium heat. For two servings, use a smaller skillet so the broth covers the rice. Soften the onion for 4–5 minutes. Stir in the garlic, tomato paste and paprika for 1 minute. Add the rice and salt and stir until the grains are coated.",
+      "Pour in the saffron broth, stir once and bring to a simmer. Cover, turn the heat to low and cook for 13–15 minutes, until small holes appear across the rice and a little broth remains below the surface.",
+      "Scatter the pepper ribbons and shrimp over the rice. Cover and cook for 5–8 minutes, until the shrimp reach 165°F (74°C). If the rice needs longer, lift the shrimp to a clean plate and give the rice a splash of hot water and a few more minutes under the lid.",
+      "Rest off the heat for 3 minutes. Fold in the parsley and grated lemon zest, return any reserved shrimp and serve with lemon wedges."
+    ]
+  },
+  {
+    id:"kitchen-chorizo-beans", name:"Smoky chorizo and butter bean stew", time:25, servings:4,
+    intro:"Crisp a few slices of Spanish chorizo for the top. The rest flavours a thick tomato broth made creamy with crushed butter beans.",
+    tags:["quick","comfort","freezer"],
+    ingredients:[
+      ["180 g","ready-to-eat Spanish chorizo","protein"],
+      ["600 g","drained canned butter beans","protein"],
+      ["1","onion","veg"],
+      ["3 cloves","garlic","veg"],
+      ["150 g","drained roasted red peppers","veg"],
+      ["400 ml","canned crushed tomatoes","veg"],
+      ["300 ml","low-sodium chicken broth","pantry"],
+      ["1 tsp","smoked paprika","pantry"],
+      ["120 g","baby spinach","veg"],
+      ["1 tbsp","sherry vinegar","pantry"],
+      ["10 g","fresh parsley","veg"],
+      ["4 slices","sourdough bread","starch"]
+    ],
+    steps:[
+      "Remove any tough casing and thinly slice the chorizo. Start it in a cold, heavy pot and raise the heat to medium. Cook for 4–5 minutes, turning, until the edges curl and the oil runs red. Meanwhile dice the onion and peppers, mince the garlic and chop the parsley.",
+      "Lift a third of the chorizo onto a plate. Stir the onion into the pot and soften for 4 minutes. Add the garlic, paprika and peppers and cook for 30 seconds, scraping the bottom.",
+      "Add the beans, tomatoes and broth. Crush a ladleful of beans against the side of the pot and stir them back in. Bring to a lively simmer and cook uncovered for 7–8 minutes, until the broth thickens enough to coat a spoon.",
+      "Toast the sourdough. Stir the spinach into the stew until just wilted, then take the pot off the heat and add the vinegar. Ladle into bowls and scatter the crisp chorizo and parsley over the top. Serve with the toast for dipping."
+    ]
+  },
+  {
+    id:"kitchen-tuna-romesco", name:"Tuna and green beans with romesco potatoes", time:30, servings:4,
+    intro:"Warm baby potatoes soak up a smoky red pepper and almond dressing. Leave the tuna in big flakes and save a few almonds for crunch.",
+    tags:["quick","light","batch"],
+    ingredients:[
+      ["700 g","baby potatoes","veg"],
+      ["300 g","green beans","veg"],
+      ["360 g","drained canned tuna","protein"],
+      ["200 g","drained roasted red peppers","veg"],
+      ["65 g","roasted unsalted almonds","pantry"],
+      ["1 clove","garlic","veg"],
+      ["2 tbsp","olive oil","pantry"],
+      ["1 tbsp","sherry vinegar","pantry"],
+      ["1 tsp","smoked paprika","pantry"],
+      ["1/2 tsp","salt","pantry"],
+      ["15 g","fresh parsley","veg"],
+      ["1","lemon","fruit"]
+    ],
+    steps:[
+      "Halve the baby potatoes, quartering any large ones. Cover with cold water in a pot and bring to a boil. Lower to a steady simmer and cook for 9–12 minutes, until a fork just starts to slip through the centres.",
+      "While they cook, trim and halve the green beans and chop the parsley. Roughly chop a quarter of the almonds for serving. Pulse the remaining almonds with the peppers, garlic, oil, vinegar, paprika and salt in a food processor until the sauce is thick and slightly coarse.",
+      "Add the green beans to the almost-tender potatoes and cook for 3 more minutes. When the beans are bright green and the potatoes are tender, drain well. Let the steam escape for a minute, then toss with two thirds of the romesco while still warm.",
+      "Spread the remaining sauce on plates. Pile on the potatoes and beans, then flake the tuna over them. Scatter with chopped almonds, parsley and a squeeze of lemon."
+    ]
+  },
+  {
+    id:"kitchen-miso-soba", name:"Miso soba salad with edamame and snap peas", time:25, servings:4,
+    intro:"Rinse the buckwheat noodles until silky and cold. A ginger and white miso dressing slips between the strands, with crisp radishes in every forkful.",
+    tags:["quick","light","batch"],
+    ingredients:[
+      ["280 g","dry soba noodles","starch"],
+      ["350 g","frozen shelled edamame","protein"],
+      ["200 g","sugar snap peas","veg"],
+      ["100 g","radishes","veg"],
+      ["3","green onions","veg"],
+      ["15 g","fresh ginger","veg"],
+      ["2 tbsp","white miso","pantry"],
+      ["3 tbsp","rice vinegar","pantry"],
+      ["3 tsp","soy sauce","pantry"],
+      ["3 tsp","maple syrup","pantry"],
+      ["3 tsp","toasted sesame oil","pantry"],
+      ["1 tbsp","sesame seeds","pantry"]
+    ],
+    steps:[
+      "Bring a large pot of water to a boil. Snap off the tough ends of the peas and pull away any strings. Thinly slice the radishes and green onions. Grate the ginger into a large bowl.",
+      "Whisk the miso into the ginger with the rice vinegar until smooth. Whisk in the soy sauce, maple syrup and sesame oil. Reserve a third of the dressing for finishing.",
+      "Cook the edamame according to its package, adding the snap peas for the last minute. Lift both into a colander, rinse under cold water and drain. Bring the water back to a boil. Cook the soba according to the package until tender.",
+      "Drain the soba and rinse under cold running water, gently rubbing the strands to remove surface starch. Shake off excess water. Toss in the dressing, then fold in the vegetables and green onions. Spoon over the reserved dressing and sprinkle with sesame seeds."
+    ]
+  },
+  {
+    id:"kitchen-katsu-chicken", name:"Crispy chicken katsu with sesame slaw", time:40, servings:4,
+    intro:"Toast the panko before baking for an even golden crust. A thin swipe of mayonnaise holds the crumbs in place, and tangy sesame slaw cuts through the richness.",
+    tags:["comfort","batch"],
+    ingredients:[
+      ["600 g","chicken breast cutlets","protein"],
+      ["240 g","dry jasmine rice","starch"],
+      ["100 g","panko breadcrumbs","starch"],
+      ["6 tsp","neutral oil","pantry"],
+      ["3 tbsp","mayonnaise","pantry"],
+      ["1/2 tsp","salt","pantry"],
+      ["300 g","cabbage slaw mix","veg"],
+      ["2 tbsp","rice vinegar","pantry"],
+      ["2 tsp","toasted sesame oil","pantry"],
+      ["1 tbsp","sesame seeds","pantry"],
+      ["2 tsp","maple syrup","pantry"],
+      ["4 tbsp","ketchup","pantry"],
+      ["1 tbsp","Worcestershire sauce","pantry"],
+      ["2 tsp","soy sauce","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 425°F (220°C) and start the rice according to its package. Toss the panko with the oil on a sheet pan. Toast for 3–5 minutes, stirring once and watching for a pale gold colour. Tip onto a plate and let cool slightly.",
+      "Pat the cutlets dry and gently pound any thick sections to about 1.5 cm. Season with salt, brush both sides lightly with mayonnaise and press firmly into the crumbs. Space the cutlets out on a parchment-lined baking sheet. Discard any crumbs and mayonnaise that touched raw chicken.",
+      "Bake for 14–18 minutes, turning once, until the thickest part of each cutlet reaches 165°F (74°C). Meanwhile toss the slaw with vinegar, sesame oil, sesame seeds and half the maple syrup.",
+      "Stir the ketchup, Worcestershire, soy sauce and remaining maple syrup together. Rest the chicken for 3 minutes, then cut across into thick strips. Serve beside the rice and slaw. Drizzle the dark sauce over the chicken just before eating."
+    ]
+  },
+  {
+    id:"kitchen-ginger-trout", name:"Soy ginger trout with sesame asparagus", time:30, servings:4,
+    intro:"A maple and ginger glaze bubbles at the edges of the trout. Save a little before brushing the fish so you can spoon it over the rice.",
+    tags:["quick","light","datenight"],
+    ingredients:[
+      ["600 g","rainbow trout fillets","protein"],
+      ["240 g","dry jasmine rice","starch"],
+      ["500 g","asparagus","veg"],
+      ["3","green onions","veg"],
+      ["15 g","fresh ginger","veg"],
+      ["6 tsp","soy sauce","pantry"],
+      ["3 tsp","maple syrup","pantry"],
+      ["1 tbsp","rice vinegar","pantry"],
+      ["2 tsp","toasted sesame oil","pantry"],
+      ["2 tsp","neutral oil","pantry"],
+      ["1 tbsp","sesame seeds","pantry"]
+    ],
+    steps:[
+      "Heat the oven to 425°F (220°C). Start the jasmine rice according to the package. Trim the woody bases from the asparagus and split thick spears lengthwise. Thinly slice the green onions.",
+      "Grate the ginger and whisk it with the soy sauce, maple syrup, rice vinegar and half the sesame oil. Pour half into a clean serving bowl before touching the fish. Toss the asparagus with the neutral oil and spread along one side of a foil-lined sheet pan.",
+      "Pat the trout dry, check for pin bones and cut into serving-sized pieces. Place skin down beside the asparagus and brush with the cooking glaze. Discard any of that glaze left in the bowl. Roast for 10–14 minutes, until the thickest part of each fillet reaches 158°F (70°C). Lift the asparagus out sooner if tender.",
+      "Drizzle the remaining sesame oil over the asparagus and scatter with sesame seeds. Fluff the rice and spoon the reserved dressing over it. Top with trout, asparagus and sliced green onions."
+    ]
+  },
+  {
+    id:"kitchen-lamb-kofta", name:"Oregano lamb kofta with lemon bulgur", time:30, servings:4,
+    intro:"Grated onion keeps these little lamb patties juicy. Use the lemon twice, with zest in the lamb and juice in the cucumber and herb salad.",
+    tags:["quick","batch","datenight"],
+    ingredients:[
+      ["500 g","ground lamb","protein"],
+      ["240 g","medium bulgur wheat","starch"],
+      ["1/2","red onion","veg"],
+      ["2 cloves","garlic","veg"],
+      ["1","lemon","fruit"],
+      ["2 tsp","dried oregano","pantry"],
+      ["1 tsp","ground cumin","pantry"],
+      ["1/2 tsp","salt","pantry"],
+      ["1","cucumber","veg"],
+      ["10 g","fresh mint","veg"],
+      ["10 g","fresh dill","veg"],
+      ["2 tbsp","olive oil","pantry"],
+      ["100 g","feta","dairy"]
+    ],
+    steps:[
+      "Cook the bulgur according to the package. Dice the cucumber, chop the mint and dill, and zest and juice the lemon. Grate the onion into a sieve and press out the excess liquid.",
+      "Gently mix the lamb with the grated onion, crushed garlic, lemon zest, oregano, cumin and salt. With damp hands, shape into two short oval patties per person, about 2 cm thick. Wash your hands before handling the salad.",
+      "Heat half the oil in a wide skillet over medium-high. Cook the patties for 4–5 minutes per side until browned and the centres reach 160°F (71°C). Check through the side with a thermometer and move to a clean plate.",
+      "Fluff the bulgur and toss with the lemon juice and remaining oil. Fold in the cucumber, mint and dill. Crumble the feta over the salad and set the hot kofta on top."
+    ]
+  },
+  {
+    id:"kitchen-saganaki-beans", name:"Tomato baked butter beans with feta and dill", time:30, servings:4,
+    intro:"Simmer the beans in a garlicky tomato sauce, then slide the skillet under the broiler. Big pieces of feta turn golden on top and stay soft inside.",
+    tags:["quick","comfort","batch"],
+    ingredients:[
+      ["650 g","drained canned butter beans","protein"],
+      ["500 ml","tomato passata","veg"],
+      ["1/2","red onion","veg"],
+      ["3 cloves","garlic","veg"],
+      ["2 tbsp","olive oil","pantry"],
+      ["1 tsp","dried oregano","pantry"],
+      ["1/2 tsp","chili flakes","pantry"],
+      ["150 g","feta","dairy"],
+      ["15 g","fresh dill","veg"],
+      ["1","lemon","fruit"],
+      ["4","pitas","starch"]
+    ],
+    steps:[
+      "Set an oven rack about 15 cm below the broiler. Finely dice the onion and thinly slice the garlic. Warm half the olive oil in a deep, broiler-safe skillet over medium heat. Cook the onion for 4–5 minutes, until soft.",
+      "Add the garlic, oregano and chili flakes and stir for 30 seconds. Pour in the passata and a splash of water. Fold in the rinsed butter beans. Simmer uncovered for 10–12 minutes, stirring occasionally, until you can draw a path through the sauce with a spoon.",
+      "Meanwhile heat the broiler on high. Chop the dill and cut the lemon into wedges. Take the skillet off the heat and stir in half the dill. Crumble the feta in large chunks over the beans and drizzle with the remaining oil.",
+      "Broil for 2–4 minutes, watching closely, until the cheese has toasted edges. Use oven mitts to lift the hot skillet out. Warm the pitas in the switched-off oven for a minute, then tear into strips. Finish the beans with the remaining dill and a squeeze of lemon. Scoop up the sauce with the pita."
+    ]
+  },
+  {
+    id:"kitchen-halloumi-melon", name:"Seared halloumi with watermelon and farro", time:25, servings:4,
+    intro:"Hot, salty halloumi and cold watermelon make a lively pair. Chewy farro catches the lemon dressing and the sweet juices from the melon.",
+    tags:["quick","light","batch"],
+    ingredients:[
+      ["250 g","halloumi","dairy"],
+      ["240 g","quick-cooking farro","starch"],
+      ["500 g","seedless watermelon flesh","fruit"],
+      ["1","cucumber","veg"],
+      ["1","lemon","fruit"],
+      ["15 g","fresh mint","veg"],
+      ["10 g","fresh dill","veg"],
+      ["2 tbsp","olive oil","pantry"],
+      ["1 tsp","honey","pantry"],
+      ["1/4 tsp","black pepper","pantry"],
+      ["40 g","roasted pistachios","pantry"]
+    ],
+    steps:[
+      "Use farro marked for a 10-minute cook. Bring a pot of water to a boil and cook the farro according to the package, until tender with a slight chew. Drain, rinse briefly under cool water and shake dry.",
+      "Meanwhile cut the cold watermelon and cucumber into bite-size cubes. Roughly chop the pistachios and dill and tear the mint. Whisk the lemon zest and juice with the oil, honey and black pepper. Toss the farro with half the dressing.",
+      "Slice the halloumi about 1 cm thick and pat dry. Heat a wide nonstick skillet over medium-high heat. Sear in a single layer for 1–2 minutes per side, until a deep golden crust forms.",
+      "Fold the cucumber, watermelon, mint and dill through the grains. Divide among plates and add the hot halloumi. Drizzle with the rest of the dressing and scatter over the pistachios."
+    ]
+  }
+];
+kitchenRecipes.unshift(...newDinners);
+const dessertRecipes = [
+  {
+    id:"sweet-hazelnut-affogato", name:"Dark chocolate and hazelnut affogato", meal:"dessert", time:10, servings:2,
+    intro:"A shot of espresso melts a pocket of chocolate beneath the ice cream. Toasted hazelnuts give the last spoonful a little crunch.",
+    tags:["quick","treat","datenight"],
+    ingredients:[
+      ["250 ml","vanilla ice cream","dairy"],
+      ["20 g","dark chocolate","baking"],
+      ["20 g","roasted hazelnuts","pantry"],
+      ["2","espresso capsules","pantry"]
+    ],
+    steps:[
+      "Roughly chop the hazelnuts. Use a vegetable peeler on the edge of the chocolate bar to make curls, then finely chop any pieces that break off.",
+      "Divide half the chocolate between small, room-temperature heatproof cups. Have the ice cream and a scoop ready.",
+      "Brew a short espresso of about 30 ml per person. A shot from a manual machine or a moka pot works just as well as a capsule. Add a scoop of ice cream to each cup just before pouring.",
+      "Pour the hot coffee down one side of each scoop. Scatter the hazelnuts and remaining chocolate over the still-frozen side. Serve straight away with small spoons."
+    ]
+  },
+  {
+    id:"sweet-lemon-eton", name:"Raspberry and lemon Eton mess", meal:"dessert", time:15, servings:2,
+    intro:"A spoon dragged through the glass catches tart raspberries, lemon curd and little pockets of crisp meringue.",
+    tags:["quick","treat","datenight"],
+    ingredients:[
+      ["150 g","fresh raspberries","fruit"],
+      ["100 ml","whipping cream","dairy"],
+      ["40 g","lemon curd","pantry"],
+      ["35 g","meringue kisses","baking"]
+    ],
+    steps:[
+      "Set aside a few raspberries for the top. Crush the rest lightly with a fork until the juices run but some fruit is still whole.",
+      "Whisk the cold cream in a chilled bowl until it forms soft peaks that curl over when you lift the whisk. Stir the curd in a separate cup to loosen it.",
+      "Break the meringues into bite-size chunks. Save a few for the top, then fold the rest into the cream. Add the crushed berries and curd and fold just twice to leave bright ribbons.",
+      "Spoon into glasses and finish with the whole berries and reserved meringue. Serve while the little pieces still crunch."
+    ]
+  },
+  {
+    id:"sweet-banana-miso", name:"Miso caramel banana splits", meal:"dessert", time:15, servings:2,
+    intro:"The bananas caramelize against the pan while a spoonful of white miso gives the warm brown sugar sauce a salty edge.",
+    tags:["quick","treat","comfort"],
+    ingredients:[
+      ["2","firm ripe bananas","fruit"],
+      ["15 g","unsalted butter","dairy"],
+      ["30 g","brown sugar","baking"],
+      ["50 ml","whipping cream","dairy"],
+      ["1 tsp","white miso","pantry"],
+      ["250 ml","vanilla ice cream","dairy"],
+      ["20 g","roasted peanuts","pantry"]
+    ],
+    steps:[
+      "Whisk the miso into the cream until smooth. Chop the peanuts. Peel the bananas and halve them lengthwise.",
+      "Melt the butter in a wide skillet over medium heat. Lay the bananas cut side down in a single layer. Leave them for 2–3 minutes until golden, then gently lift them onto plates cut side up.",
+      "Reduce the heat to medium-low. Stir the brown sugar into the butter, then slowly add the miso cream. Bubble gently for 1–2 minutes, stirring until the sauce coats the back of a spoon.",
+      "Spoon the caramel over the bananas. Nestle a scoop of ice cream between each pair of halves and shower with chopped peanuts."
+    ]
+  },
+  {
+    id:"sweet-mango-lassi", name:"Mango lassi fool with pistachios", meal:"dessert", time:15, servings:2,
+    intro:"A little cardamom perfumes ripe mango. Tangy yoghurt folded into soft whipped cream gives this spoonable lassi its airy texture.",
+    tags:["quick","treat","light"],
+    ingredients:[
+      ["200 g","ripe mango flesh","fruit"],
+      ["1/2","lime","fruit"],
+      ["1/4 tsp","ground cardamom","pantry"],
+      ["2 tsp","honey","pantry"],
+      ["80 ml","whipping cream","dairy"],
+      ["100 g","plain Greek yoghurt","dairy"],
+      ["20 g","shelled pistachios","pantry"]
+    ],
+    steps:[
+      "Dice the mango and set aside a quarter for the top. Blend the rest with the cardamom, honey and a squeeze of lime juice until smooth. Taste and add more of the lime if the mango is very sweet.",
+      "Chop the pistachios. Whisk the cold cream in a chilled bowl until it falls into soft peaks. Stir the yoghurt until smooth and gently fold it into the whipped cream.",
+      "Spoon alternating layers of mango purée and yoghurt cream into short glasses. Draw a teaspoon up through each glass once to marble the layers.",
+      "Top with the reserved mango and a generous sprinkle of pistachios. Serve cold."
+    ]
+  },
+  {
+    id:"sweet-pepper-berries", name:"Balsamic strawberries on whipped ricotta", meal:"dessert", time:20, servings:2,
+    intro:"Juicy strawberries leave a ruby syrup on the ricotta. Buttery crumbs, basil and a little black pepper keep the finish bright.",
+    tags:["quick","treat","datenight"],
+    ingredients:[
+      ["250 g","fresh strawberries","fruit"],
+      ["2 tsp","balsamic vinegar","pantry"],
+      ["3 tsp","honey","pantry"],
+      ["1/8 tsp","ground black pepper","pantry"],
+      ["10 g","unsalted butter","dairy"],
+      ["20 g","panko breadcrumbs","starch"],
+      ["160 g","ricotta","dairy"],
+      ["2 tbsp","whipping cream","dairy"],
+      ["3 g","fresh basil","veg"]
+    ],
+    steps:[
+      "Hull and slice the strawberries. Toss with the vinegar, a third of the honey and the pepper. Leave for 10 minutes, stirring once, to draw out the juices.",
+      "Melt the butter over medium heat in a small skillet. Stir in the panko and toast for 2–3 minutes until evenly golden. Tip onto a plate to cool.",
+      "Whip the ricotta, cream and remaining honey in a small food processor for 45–60 seconds. Scrape the sides once and blend until fluffy. A vigorous whisk also works for a slightly grainier texture.",
+      "Sweep the ricotta across shallow bowls with the back of a spoon. Pile the strawberries in the centre, drizzle over the juices and scatter with torn basil and crisp crumbs."
+    ]
+  },
+  {
+    id:"sweet-cherry-pudding", name:"Black Forest chocolate pudding", meal:"dessert", time:155, servings:4,
+    intro:"Sour cherries cut through a silky cocoa pudding. A cool spoonful of cream and a few dark chocolate curls bring it all together.",
+    tags:["batch","treat","datenight"],
+    ingredients:[
+      ["200 g","frozen pitted sour cherries","fruit"],
+      ["60 g","granulated sugar","baking"],
+      ["20 g","cornstarch","baking"],
+      ["20 g","unsweetened cocoa powder","baking"],
+      ["450 ml","whole milk","dairy"],
+      ["1/8 tsp","salt","pantry"],
+      ["60 g","dark chocolate","baking"],
+      ["100 ml","whipping cream","dairy"]
+    ],
+    steps:[
+      "Simmer the frozen cherries with a third of the sugar in a small saucepan over medium heat. Stir often for 6–8 minutes, crushing a few cherries, until the juices turn syrupy. Transfer to a shallow bowl and chill.",
+      "Shave a little chocolate for garnish and chop the rest finely. In a separate cold saucepan, whisk together the remaining sugar, cocoa, cornstarch and salt. Whisk in a splash of the milk to form a smooth paste, then gradually whisk in the rest.",
+      "Cook over medium heat for 5–8 minutes, whisking into the corners, until thick bubbles break the surface. Keep whisking at a gentle bubble for 1 minute, then take off the heat. Stir in the chopped chocolate until glossy.",
+      "Divide among heatproof dessert cups. Press food wrap directly against each surface to prevent a skin. Refrigerate for at least 2 hours until cold and set.",
+      "Whisk the cold cream to soft peaks. Remove the wrap and spoon the cherries and their juices over each pudding. Finish with the cream and chocolate shavings."
+    ]
+  },
+  {
+    id:"sweet-maple-chomeur", name:"Maple pouding chômeur", meal:"dessert", time:50, servings:4,
+    intro:"As the little cakes rise, a hot maple and cream sauce sinks to the bottom. Push a spoon through the golden crust to find it.",
+    tags:["comfort","treat","weekend"],
+    ingredients:[
+      ["140 ml","maple syrup","pantry"],
+      ["120 ml","whipping cream","dairy"],
+      ["100 g","all-purpose flour","baking"],
+      ["1 tsp","baking powder","baking"],
+      ["1/4 tsp","salt","pantry"],
+      ["30 g","granulated sugar","baking"],
+      ["40 g","unsalted butter","dairy"],
+      ["90 ml","whole milk","dairy"],
+      ["1 tsp","vanilla extract","baking"]
+    ],
+    steps:[
+      "Heat the oven to 350°F (175°C). Set one 250 ml ovenproof ramekin per person on a rimmed baking sheet. Lightly coat each with a little of the butter and melt the rest.",
+      "Warm the maple syrup and cream in a small saucepan over medium heat. As soon as bubbles form around the edge, remove from the heat.",
+      "Whisk the flour, baking powder, salt and sugar in a bowl. Stir the milk, melted butter and vanilla together, then fold into the flour just until no dry patches remain.",
+      "Divide the batter among the ramekins. Gently pour the hot maple cream over the back of a spoon onto each cake in equal shares. Leave the layers undisturbed.",
+      "Bake for 22–27 minutes until the tops are golden, the edges bubble and a pick in the cake layer comes out clean. Let stand for 8 minutes so the sauce thickens. Serve warm in the ramekins."
+    ]
+  },
+  {
+    id:"sweet-pear-galettes", name:"Brown sugar pear and almond galettes", meal:"dessert", time:50, servings:2,
+    intro:"Thin slices of pear fan out over a layer of ground almonds. The almonds catch the pear juices and keep the pastry crisp.",
+    tags:["weekend","treat","datenight"],
+    ingredients:[
+      ["150 g","thawed all-butter puff pastry","baking"],
+      ["1","firm ripe pear","fruit"],
+      ["1 tsp","lemon juice","fruit"],
+      ["20 g","ground almonds","baking"],
+      ["20 g","brown sugar","baking"],
+      ["1/4 tsp","ground cinnamon","pantry"],
+      ["10 g","unsalted butter","dairy"],
+      ["15 g","sliced almonds","baking"]
+    ],
+    steps:[
+      "Start with thawed, cold pastry. Heat the oven to 400°F (205°C). Divide the pastry into one piece per person. Roll each piece between parchment sheets into a roughly 15 cm circle about 3 mm thick. Place on a lined sheet pan and chill while preparing the fruit.",
+      "Halve and core the pear, leaving the skin on. Cut each half lengthwise into 2–3 mm slices, keeping the slices together. Brush with lemon juice.",
+      "Mix the ground almonds, cinnamon and half the sugar. Spread over the pastry rounds, leaving a 2 cm border. Fan a half pear over each centre. Pleat the bare pastry up around the fruit, pressing lightly to seal.",
+      "Melt the butter and brush over the edges and fruit. Sprinkle with the remaining sugar. Bake for 15 minutes, then scatter the sliced almonds over the pears. Bake for another 7–10 minutes until the underside is golden and the pears yield to a knife.",
+      "Cool on the tray for 8 minutes before lifting onto plates. Serve while the edges still crackle."
+    ]
+  },
+  {
+    id:"sweet-prairie-crumble", name:"Saskatoon berry and oat crumbles", meal:"dessert", time:55, servings:4,
+    intro:"The almond-like flavour of Saskatoon berries shines through a buttery oat crust. Lemon gives the thick purple filling a little lift.",
+    tags:["comfort","treat","weekend"],
+    ingredients:[
+      ["400 g","frozen Saskatoon berries","fruit"],
+      ["2 tbsp","lemon juice","fruit"],
+      ["40 g","granulated sugar","baking"],
+      ["12 g","cornstarch","baking"],
+      ["55 g","rolled oats","starch"],
+      ["40 g","all-purpose flour","baking"],
+      ["35 g","brown sugar","baking"],
+      ["1/4 tsp","salt","pantry"],
+      ["55 g","unsalted butter","dairy"]
+    ],
+    steps:[
+      "Heat the oven to 375°F (190°C). Place one 250 ml ovenproof ramekin per person on a rimmed sheet pan.",
+      "Mix the granulated sugar and cornstarch to break up lumps. Toss the frozen berries with the lemon juice and sugar mixture. Divide the fruit and any loose sugar among the ramekins.",
+      "Combine the oats, flour, brown sugar and salt. Dice the cold butter and rub it into the oats with your fingertips until you have a mixture of fine crumbs and pea-size clumps. Squeeze handfuls together, then break them over the berries.",
+      "Bake for 30–35 minutes until the topping is golden and purple juices bubble up through the middle. If the crust browns first, cover loosely with foil and keep baking until the fruit bubbles.",
+      "Rest for 10 minutes before serving so the juices thicken enough to cling to a spoon."
+    ]
+  },
+  {
+    id:"sweet-orange-pots", name:"Orange and dark chocolate pots", meal:"dessert", time:145, servings:4,
+    intro:"Orange zest steeps in warm cream before it meets the dark chocolate. A few flakes of salt bring out the citrus in each small, rich spoonful.",
+    tags:["batch","treat","datenight"],
+    ingredients:[
+      ["1","orange","fruit"],
+      ["200 ml","whipping cream","dairy"],
+      ["120 g","dark chocolate","baking"],
+      ["2 tsp","honey","pantry"],
+      ["1/8 tsp","flaky sea salt","pantry"]
+    ],
+    steps:[
+      "Peel the coloured zest from the orange in thin strips, leaving the bitter white pith behind. Slice a little into fine threads for garnish. Finely chop the chocolate and put it in a heatproof bowl. A bar around 65% cocoa works well.",
+      "Heat the cream, honey and remaining orange strips in a small saucepan until steaming. Cover, remove from the heat and let the zest infuse the cream for 8 minutes.",
+      "Bring the cream back to a gentle simmer and strain it over the chocolate. Wait 2 minutes, then stir from the centre in small circles until the cream and chocolate form a smooth, glossy pool.",
+      "Divide among 90–120 ml espresso cups. Refrigerate for at least 2 hours until the centres are softly set. Finish with the fine threads of zest and a few flakes of sea salt."
+    ]
+  },
+  {
+    id:"sweet-coconut-pineapple", name:"Lime-roasted pineapple with coconut crunch", meal:"dessert", time:35, servings:2,
+    intro:"The edges of the pineapple turn sticky and golden in a hot oven. Cool lime yoghurt and crisp coconut flakes balance the warm fruit.",
+    tags:["light","treat","weekend"],
+    ingredients:[
+      ["320 g","peeled and cored pineapple","fruit"],
+      ["1","lime","fruit"],
+      ["2 tbsp","maple syrup","pantry"],
+      ["1 tsp","neutral oil","pantry"],
+      ["20 g","unsweetened coconut flakes","baking"],
+      ["150 g","plain Greek yoghurt","dairy"]
+    ],
+    steps:[
+      "Heat the oven to 425°F (220°C). Finely zest the lime, then juice it. Cut the pineapple into spears about 2 cm thick and pat them dry.",
+      "Toss the fruit with the oil, half the maple syrup and a third of the lime juice. Spread on a metal sheet pan with room between the pieces. Roast for 18–22 minutes, turning halfway, until the edges caramelize.",
+      "Meanwhile, toast the coconut flakes in a dry skillet over medium-low heat for 2–3 minutes. Stir constantly and transfer to a plate the moment the edges turn golden.",
+      "Stir most of the zest and the remaining maple syrup into the yoghurt. Sprinkle the hot pineapple with the remaining lime juice to taste. Serve beside the yoghurt and finish with coconut and the reserved zest."
+    ]
+  },
+  {
+    id:"sweet-chai-pudding", name:"Chai croissant bread puddings", meal:"dessert", time:60, servings:2,
+    intro:"Chai brewed in milk flavours the custard all the way through. Leave a few croissant tips poking out so they toast into crisp little peaks.",
+    tags:["comfort","treat","weekend"],
+    ingredients:[
+      ["100 g","day-old butter croissants","starch"],
+      ["180 ml","whole milk","dairy"],
+      ["1","chai tea bag","pantry"],
+      ["1","large egg","dairy"],
+      ["2 tbsp","maple syrup","pantry"],
+      ["1/4 tsp","ground cinnamon","pantry"],
+      ["5 g","unsalted butter","dairy"]
+    ],
+    steps:[
+      "Heat the oven to 350°F (175°C). Butter one 250 ml ovenproof ramekin per person and place on a sheet pan. Warm the milk until steaming, take off the heat and steep the chai in it, covered, for 6 minutes.",
+      "Lift out the tea bag and gently press out the milk. Tear the croissants into 3 cm pieces. In a bowl, whisk the egg with half the maple syrup and half the cinnamon. Slowly pour the warm chai milk into the egg, whisking constantly.",
+      "Fold the croissant pieces through the custard. Divide the pieces and any loose custard among the ramekins. Press the centres down lightly, leaving a few tips exposed. Let soak for 10 minutes.",
+      "Dust with remaining cinnamon and bake for 22–27 minutes until puffed and golden. The centre should be set and reach at least 165°F (74°C). Rest for 5 minutes, then drizzle with the remaining maple syrup."
+    ]
+  }
+];
+for(const dish of [...kitchenRecipes,...dessertRecipes]){
   r(dish.id,dish.name,dish.meal||'dinner',dish.time,dish.servings,null,null,dish.tags,dish.ingredients,dish.steps);
   RECIPES[RECIPES.length-1].intro=dish.intro;
 }
 
 const kitchenNotes = {
+  "kitchen-gochujang-pork":["gochujang-pork","Pot + skillet","Hot bowl","Chill the rice and pork promptly in shallow containers. Pack the slaw separately. Add a spoonful of water to the rice and reheat the bowl to 165°F (74°C) before piling on the slaw."],
+  "kitchen-kimchi-rice":["kimchi-rice","Skillet","Hot bowl","Spread extra fried rice in shallow containers and refrigerate promptly. Pack the eggs separately. Reheat both to 165°F (74°C), stirring the rice halfway through, and add the reserved sesame seeds."],
+  "kitchen-sesame-soba":["sesame-soba","Pot + skillet","Eat cold","Coat the drained noodles with a little dressing to keep them loose. Chill the sliced steak alongside them. Pack cucumber ribbons and the remaining dressing separately, then toss at lunch."],
+  "kitchen-harissa-trout":["harissa-trout","Sheet pan","Assemble cold","Flake the trout away from its skin, check for bones and chill with the cauliflower. Carry the flatbreads dry and pack the lemon yoghurt in a small tub. Spread and fill just before eating."],
+  "kitchen-apricot-tagine":["apricot-tagine","Stovetop","Freezer friendly","Portion the chicken with plenty of sauce in small containers. Freeze any extra stew without the couscous. Reheat to 165°F (74°C), adding a little water to loosen the sauce, and fluff the grains with a fork."],
+  "kitchen-spiced-lamb":["spiced-lamb","Skillet","Build at lunch","Pack the lamb, cucumber and yoghurt in separate compartments. Reheat the lamb to 165°F (74°C) and spoon it over the flatbread with the cold toppings just before eating."],
+  "kitchen-tarragon-beans":["tarragon-beans","One pot","Hot bowl","Box the beans and leeks together, with the toast in a separate bag. Loosen the sauce with a splash of water and reheat to 165°F (74°C). Toast the bread again if you can."],
+  "kitchen-dijon-salmon":["dijon-salmon","Sheet pan","Eat cold","Flake the salmon over the potatoes and cut the asparagus into short lengths. Dress with a little reserved lemon juice and chill promptly. Lay the asparagus on top to protect the tips."],
+  "kitchen-chicken-grapes":["chicken-grapes","Skillet","Eat cold","Chill the dressed chicken, grapes and celery together. Pack the dry leaves above them and keep the almonds and toasts in a separate bag. Toss just before eating."],
+  "kitchen-verde-enchiladas":["verde-enchiladas","Oven","Hot plate","Lift the rolls into a shallow container with a spoonful of sauce underneath. Reheat covered to 165°F (74°C) in the centre. Carry the sliced radishes and cilantro separately for crunch."],
+  "kitchen-lime-steak":["lime-steak","Pot + skillet","Hot bowl","Chill the rice promptly in shallow containers with the sliced steak and its juices. Reheat covered to 165°F (74°C) with a splash of water. Add the pineapple and a fresh squeeze of lime at lunch."],
+  "kitchen-poblano-tostadas":["poblano-tostadas","Oven + skillet","Build at lunch","Carry the tostadas in a dry, rigid container. Reheat the beans and peppers together to 165°F (74°C). Spread over the shells and add the chilled feta, radishes and cilantro just before eating."],
+  "kitchen-tikka-paneer":["tikka-paneer","Sheet pan","Build at lunch","Keep the naan dry and box the pickled onion and mint sauce separately. Reheat the paneer and peppers covered to 165°F (74°C), then fill the naan while the cheese is soft."],
+  "kitchen-pea-keema":["pea-keema","Pot + skillet","Freezer friendly","Chill the rice and keema promptly in shallow portions. Freeze the keema on its own or pack it over rice for tomorrow. Stir halfway through reheating to 165°F (74°C), then add fresh lime."],
+  "kitchen-chana-chaat":["chana-chaat","Sheet pan","Assemble cold","Chill the roasted vegetables and chickpeas separately from the cucumber and herbs. Pack the yoghurt and chutney in small jars. Shake and drizzle them over the salad just before lunch."],
+  "kitchen-saffron-prawns":["saffron-prawns","One skillet","Hot bowl","Spread rice and shrimp in shallow lunch boxes and chill promptly. Add a splash of water, cover loosely and reheat to 165°F (74°C), stirring partway through. Finish with a fresh lemon wedge."],
+  "kitchen-chorizo-beans":["chorizo-beans","One pot","Freezer friendly","Pack the stew in a leakproof container and keep the bread dry. Add a little water and bring the stew back to a rolling boil, stirring to heat it evenly. Toast the bread while it warms."],
+  "kitchen-tuna-romesco":["tuna-romesco","Stovetop","Eat cold","Chill the dressed potatoes and beans in a shallow box. Layer the tuna on top. Pack the chopped almonds separately and add them with a squeeze of lemon at lunch."],
+  "kitchen-miso-soba":["miso-soba","One pot","Eat cold","Coat the lunch noodles lightly before chilling to keep them loose. Box the vegetables on top and pack the finishing dressing in a jar. Shake well and toss through at lunch."],
+  "kitchen-katsu-chicken":["katsu-chicken","Sheet pan","Hot plate","Pack slaw and sauce apart from the chicken. Re-crisp the cutlet in a 375°F (190°C) oven and reheat the rice covered with a splash of water. Heat both to 165°F (74°C), then slice and sauce the chicken."],
+  "kitchen-ginger-trout":["ginger-trout","Sheet pan","Eat cold","Flake the cooked trout off the skin. Chill it and the rice promptly in shallow containers. Keep chilled and serve as a cold rice salad with chopped asparagus, green onions and a little of the clean dressing."],
+  "kitchen-lamb-kofta":["lamb-kofta","Pot + skillet","Hot plate","Keep the bulgur salad and feta chilled in a separate compartment. Reheat the lamb covered to 165°F (74°C), then break it into the cool lemony grains."],
+  "kitchen-saganaki-beans":["saganaki-beans","Skillet + oven","Hot bowl","Pack the beans with their tomato sauce and wrap the pita separately. Loosen with a splash of water and stir while reheating until bubbling and at least 165°F (74°C) throughout. Add the dill and lemon last."],
+  "kitchen-halloumi-melon":["halloumi-melon","Pot + skillet","Assemble cold","Cut the extra halloumi into small bites while still soft. Chill it with the farro. Pack the melon separately so the grains stay chewy. Drain the melon and toss everything with the pistachios at lunch."],
+  "sweet-hazelnut-affogato":["hazelnut-affogato","No bake","Hot and cold","For a dinner party, freeze individual scoops on a lined tray. Drop one into each cup as soon as the espresso is ready."],
+  "sweet-lemon-eton":["lemon-eton","No bake","Best freshly layered","Chill the whipped cream and crushed berries separately. Keep the meringue dry and fold everything together just before serving."],
+  "sweet-banana-miso":["banana-miso","Stovetop","Serve warm","Choose yellow bananas with just a few freckles. If the sauce thickens while you scoop the ice cream, loosen it over low heat with a splash of water."],
+  "sweet-mango-lassi":["mango-lassi","No bake","Serve chilled","The mango purée and yoghurt cream can wait in separate covered bowls in the fridge through dinner. Layer them and add the pistachios just before serving."],
+  "sweet-pepper-berries":["pepper-berries","Stovetop","Fresh fruit","Chill the ricotta and keep the cooled crumbs in a sealed jar. Dress the berries shortly before serving so they hold their shape."],
+  "sweet-cherry-pudding":["cherry-pudding","Stovetop","Chill for 2 hours","Make the pudding and cherries the night before and refrigerate separately. Whip the cream just before serving so it stays billowy."],
+  "sweet-maple-chomeur":["maple-chomeur","Oven","Serve warm","Set each ramekin on a small plate. Break open the centre of the cake with a spoon and bring a little maple sauce up over the crust."],
+  "sweet-pear-galettes":["pear-galettes","Oven","Flaky pastry","Thaw the pastry in the fridge overnight. For extra portions, use another sheet pan and leave the same space between the tarts."],
+  "sweet-prairie-crumble":["prairie-crumble","Oven","Serve warm","Make the oat topping ahead and freeze it loose in a sealed bag. Scatter it straight from frozen over the berries. Frozen wild blueberries work well when Saskatoons are hard to find."],
+  "sweet-orange-pots":["orange-pots","Stovetop","Chill for 2 hours","Cover and chill the cups overnight if you like. Let them sit out for 10 minutes before serving to soften the chocolate, then add the salt."],
+  "sweet-coconut-pineapple":["coconut-pineapple","Oven","Hot and cold","Cut the pineapple and mix the yoghurt earlier in the day. Refrigerate them separately and pat the fruit dry again before roasting so it browns quickly."],
+  "sweet-chai-pudding":["chai-pudding","Oven","Serve warm","For one portion, beat a large egg and use half, about 25 g. If your croissants are fresh, tear them up and dry them on a tray for 5 minutes while the oven heats."],
   'kitchen-chipotle-beef':['chipotle-beef','Oven + skillet','Hot bowl','Pack the beef, corn and potatoes together. Reheat uncovered to keep the edges firm, then add the cold lime crema and cilantro.'],
   'kitchen-mango-shrimp':['mango-shrimp','Skillet','Assemble cold','Keep the cooked shrimp chilled in one compartment and drain the mango slaw into another. Wrap the tortillas separately and fill them at lunch.'],
   'kitchen-salsa-soup':['salsa-soup','One pot','Freezer friendly','Pack the soup in a leakproof container. Keep the crisp ribbons dry and take the avocado and cilantro separately. Freeze any extra soup without toppings.'],
@@ -1254,7 +2136,15 @@ const dinnerMenus = [
   {name:'Lime & chipotle',note:'Split the corn between the beef bowls and soup. Use most of the tortillas for shrimp tacos and crisp the rest for the soup.',ids:['kitchen-chipotle-beef','kitchen-mango-shrimp','kitchen-salsa-soup']},
   {name:'Thai basil & lime',note:'Share the beans, jasmine rice and Thai basil between the stir-fry and curry. Save half the limes for the carrot pickles and noodle dressing.',ids:['kitchen-basil-beef','kitchen-coconut-curry','kitchen-tofu-vermicelli']},
   {name:'Bistro nights',note:'Roast half the potatoes with pork and mash the rest for the chicken. Use the same fresh thyme and grainy mustard in all three dinners.',ids:['kitchen-cider-pork','kitchen-mushroom-chicken','kitchen-carrot-lentils']},
-  {name:'Italian favourites',note:'Divide the cherry tomatoes between the spaghetti and tortellini. Use a third of the fresh basil each night, including in the meatball sauce.',ids:['kitchen-caper-cod','kitchen-ricotta-melts','kitchen-pesto-tortellini']}
+  {name:'Italian favourites',note:'Divide the cherry tomatoes between the spaghetti and tortellini. Use a third of the fresh basil each night, including in the meatball sauce.',ids:['kitchen-caper-cod','kitchen-ricotta-melts','kitchen-pesto-tortellini']},
+  {"name":"Gochujang & sesame","note":"Slice the green onions as you go, using the whites in the hot pan and the greens at the table. A small tub of gochujang covers the pork glaze and the kimchi rice.","ids":["kitchen-gochujang-pork","kitchen-kimchi-rice","kitchen-sesame-soba"]},
+  {"name":"Harissa & mint","note":"Use half the flatbreads with the honey-glazed trout and save the rest for lamb. Split a bunch of mint between the couscous and the cool yoghurt topping.","ids":["kitchen-harissa-trout","kitchen-apricot-tagine","kitchen-spiced-lamb"]},
+  {"name":"Dijon & sourdough","note":"One loaf covers garlic toast for the beans and crostini for the chicken salad. Keep the Dijon handy for the creamy beans, salmon glaze and salad dressing.","ids":["kitchen-tarragon-beans","kitchen-dijon-salmon","kitchen-chicken-grapes"]},
+  {"name":"Cilantro & lime","note":"A pack of 20 small corn tortillas gives you 12 enchiladas and 8 tostadas when cooking four portions each. Use the radishes on both and split the cilantro across all three nights.","ids":["kitchen-verde-enchiladas","kitchen-lime-steak","kitchen-poblano-tostadas"]},
+  {"name":"Mint, lime & masala","note":"Split a red onion between the paneer wraps and the chaat. Use the same tub of yoghurt for both sauces. Share a bunch of cilantro between the keema and the chaat.","ids":["kitchen-tikka-paneer","kitchen-pea-keema","kitchen-chana-chaat"]},
+  {"name":"Spanish pantry","note":"Buy roasted peppers by drained weight. Slice some for the rice, dice the next portion for the stew and blend the rest into romesco. One bunch of parsley finishes all three.","ids":["kitchen-saffron-prawns","kitchen-chorizo-beans","kitchen-tuna-romesco"]},
+  {"name":"Miso, katsu & trout","note":"Split the ginger and green onions between the soba and the trout. Use the same sesame oil, rice vinegar and maple syrup for the noodle dressing, katsu slaw and trout glaze.","ids":["kitchen-miso-soba","kitchen-katsu-chicken","kitchen-ginger-trout"]},
+  {"name":"Dill & lemon","note":"Divide a block of feta and a red onion between the kofta and baked beans. Keep the dill for all three nights and save the last mint leaves for the watermelon salad.","ids":["kitchen-lamb-kofta","kitchen-saganaki-beans","kitchen-halloumi-melon"]}
 ];
 
 const BY_ID = Object.fromEntries(RECIPES.map(x=>[x.id,x]));
@@ -1290,8 +2180,8 @@ function loadState(){
   return withoutDeletedRecipes({...defaultState(),...data});
 }
 function validChefRecord(v){
-  if(!window.AtlasRecords.plain(v))throw Error('Invalid Chef record.');
-  for(const k of Object.keys(defaultState()).filter(k=>!['deletedRecipes','legacyWeekStart','shoppingNotes'].includes(k)))if(v[k]!==undefined&&!window.AtlasRecords.plain(v[k]))throw Error('Invalid Chef '+k+'.');
+  if(!window.AtlasRecords.plain(v))throw Error('Invalid Le Chef record.');
+  for(const k of Object.keys(defaultState()).filter(k=>!['deletedRecipes','legacyWeekStart','shoppingNotes'].includes(k)))if(v[k]!==undefined&&!window.AtlasRecords.plain(v[k]))throw Error('Invalid Le Chef '+k+'.');
   if(v.shoppingNotes!==undefined&&(typeof v.shoppingNotes!=='string'||v.shoppingNotes.length>1200))throw Error('Invalid shopping instructions.');
   for(const [id,item] of Object.entries(v.shoppingExtras||{})){
     if(!/^extra-[a-z0-9-]+$/.test(id)||!window.AtlasRecords.plain(item)||typeof item.n!=='string'||!item.n.trim()||item.n.length>100||typeof item.q!=='string'||item.q.length>70||typeof item.checked!=='boolean')throw Error('Invalid extra grocery item.');
@@ -1343,7 +2233,9 @@ function deleteRecipe(id){
 
 /* session-only UI state */
 const ui = {tab:'ingredients',meal:'all',time:0,sort:'name',source:'all',picks:new Set(),mood:null,search:'',shuffleKeys:{},weekView:'week',groceryScope:'needed',cardLimit:12,browseAll:false,weekStart:localDateKey()};
-let menuIndex=0, shelfFilter='all', pickId=null;
+let menuIndex=0, shelfFilter='all', collection='recipes';
+const pickIds={dinner:null,dessert:null};
+const newDinnerIds=new Set(newDinners.map(d=>d.id));
 let mealPicker=null;
 let prepEditor=null;
 function pickerDefaults(){return {search:'',meal:'all',category:'all',ingredient:'all',source:'all',style:'all',time:0,favourites:false};}
@@ -1637,9 +2529,17 @@ function clearPlannedWeek(){
 
 /* ---------- pure functions ---------- */
 function timeOk(x){return !ui.time || (Number.isFinite(x.time)&&x.time<=ui.time);}
-function sourceOk(x){return ui.source==='all'||(ui.source==='kitchen'?!!x.intro:x.tags.includes(ui.source));}
-function recipeTime(x){return Number.isFinite(x.time)?x.time+' min':x.portionUnit==='batch'?'Total time not listed':'Timing varies';}
-function recipeYield(x){return x.yieldLabel||x.servings+' serv';}
+function sourceOk(x){
+  if(ui.source==='kitchen')return !!x.intro&&x.meal==='dinner';
+  if(ui.source==='sweets')return !!x.intro&&x.meal==='dessert';
+  return ui.source==='all'||x.tags.includes(ui.source);
+}
+function recipeTime(x){
+  if(!Number.isFinite(x.time))return x.portionUnit==='batch'?'Total time not listed':'Timing varies';
+  if(x.time>=90&&x.intro)return Math.floor(x.time/60)+' hr'+(x.time%60?' '+(x.time%60)+' min':'');
+  return x.time+' min';
+}
+function recipeYield(x){return x.yieldLabel||x.servings+(x.servings===1?' serving':' servings');}
 function fullYield(x){return x.yieldLabel||x.servings+' servings';}
 function recipeCategory(x){return cap(x.source?.category||x.meal);}
 function pickerCategories(meal){return [...new Set(availableRecipes().filter(x=>MEALS.includes(x.meal)&&(meal==='all'||x.meal===meal)).map(recipeCategory))].sort((a,b)=>a.localeCompare(b));}
@@ -1685,7 +2585,7 @@ function mealOk(x){return ui.meal==='all' || x.meal===ui.meal;}
 function searchOk(x){
   const q = ui.search.trim().toLowerCase(); if(!q) return true;
   const source=x.source;
-  const food=[x.name,...x.ingredients.map(i=>i.n)].join(' ').toLowerCase();
+  const food=[x.name,x.meal,...x.ingredients.map(i=>i.n)].join(' ').toLowerCase();
   const details=[...x.steps,source?.title,source?.category,source?.author,source?.recipeBookCategory,...(source?.references||[]).map(r=>r.author)].join(' ').toLowerCase();
   return details.includes(q)||q.split(/\s+/).every(term=>food.includes(term));
 }
@@ -1799,11 +2699,11 @@ function openCook(id,slot,trigger){
   document.getElementById('cook-servings').readOnly=!!prep;
   document.getElementById('cook-edit-prep').hidden=!prep;
   const plan=document.getElementById('cook-plan');
-  if(plan)plan.hidden=!!slot||!MEALS.includes(recipe.meal);
+  if(plan){plan.hidden=!!slot||!MEALS.includes(recipe.meal);plan.textContent=recipe.meal==='dessert'?'Plan dessert':'Plan this meal';}
   document.getElementById('cook-edit-prep').textContent='Edit days & portions';
-  document.getElementById('cook-yield').textContent=prep&&recipe.intro?`${prep.perDay} per dinner · ${prep.days} night${prep.days===1?'':'s'}${lunchLabel(prep)}`:prep?`${preparationDays(prep).length} days · ${prep.perDay} portion${prep.perDay===1?'':'s'} per day · ${preparationCoverage(prep)}. Make ${cookingPortions(prep)} portions${lunchLabel(prep)} using ${fmtNum(preparationFactor(prep))}× the original recipe. The ingredient list below covers all linked days.${prep.days!==undefined?' '+planningYieldText(recipe)+(planningYield(recipe).estimated?' · Chef estimate.':'.'):''}`:'Original recipe: '+fullYield(recipe)+'.'+(slot?' This amount is saved in your week plan.':'');
+  document.getElementById('cook-yield').textContent=prep&&recipe.intro&&recipe.meal==='dinner'?`${prep.perDay} per dinner · ${prep.days} night${prep.days===1?'':'s'}${lunchLabel(prep)}`:prep?`${preparationDays(prep).length} day${preparationDays(prep).length===1?'':'s'} · ${prep.perDay} portion${prep.perDay===1?'':'s'} per day · ${preparationCoverage(prep)}. Make ${cookingPortions(prep)} portions${lunchLabel(prep)} using ${fmtNum(preparationFactor(prep))}× the original recipe. The ingredient list below covers all linked days.${prep.days!==undefined?' '+planningYieldText(recipe)+(planningYield(recipe).estimated?' · Le Chef estimate.':'.'):''}`:'Original recipe: '+fullYield(recipe)+'.'+(slot?' This amount is saved in your week plan.':'');
   const lunch=document.getElementById('cook-lunch');
-  if(lunch){lunch.open=false;const note=kitchenNotes[id];lunch.hidden=!note;lunch.innerHTML=note?'<summary>Tomorrow’s lunch</summary><p>'+esc(note[3])+'</p>':'';}
+  if(lunch){lunch.open=false;const note=kitchenNotes[id];lunch.hidden=!note;lunch.innerHTML=note?'<summary>'+(recipe.meal==='dessert'?'Serving tip':'Tomorrow’s lunch')+'</summary><p>'+esc(note[3])+'</p>':'';}
   renderCookIngredients();
   document.getElementById('cook-steps').innerHTML=recipe.steps.map((step,n)=>'<li><label><input type="checkbox" aria-label="Step '+(n+1)+' complete"><span>'+esc(step)+'</span></label></li>').join('');
   updateCookingProgress();
@@ -1927,16 +2827,25 @@ const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 
 /* Presentation only: keep the original planning and grocery buttons mounted. */
-const kitchenRoutes={recipes:['ingredients','week'],planner:['planner','week'],planned:['planner','recipes'],groceries:['planner','groceries'],saved:['favourites','week']};
-function readKitchenRoute(){
-  const key=location.hash.slice(1);
-  [ui.tab,ui.weekView]=Object.hasOwn(kitchenRoutes,key)?kitchenRoutes[key]:kitchenRoutes.recipes;
+const kitchenRoutes={desserts:['ingredients','week'],cookbook:['ingredients','week'],recipes:['ingredients','week'],planner:['planner','week'],planned:['planner','recipes'],groceries:['planner','groceries'],saved:['favourites','week']};
+function resetCollection(key){
+  collection=key;
+  shelfFilter='all';
+  Object.assign(ui,{browseAll:key==='cookbook',picks:new Set(),search:'',meal:key==='desserts'?'dessert':'all',source:'all',time:0,sort:'name',mood:null,cardLimit:12});
+  const panel=document.querySelector('.k-filters');
+  if(panel)panel.open=false;
+}
+function readKitchenRoute(){applyKitchenRoute(location.hash.slice(1));}
+function applyKitchenRoute(key){
+  const target=Object.hasOwn(kitchenRoutes,key)?key:'recipes';
+  [ui.tab,ui.weekView]=kitchenRoutes[target];
+  if(ui.tab==='ingredients'&&collection!==target)resetCollection(target);
   render();
 }
 function goKitchen(key){
   if(!Object.hasOwn(kitchenRoutes,key))return;
   if(location.hash!=='#'+key)window.history.pushState(null,'','#'+key);
-  [ui.tab,ui.weekView]=kitchenRoutes[key];render();
+  applyKitchenRoute(key);
   window.scrollTo?.({top:0,behavior:'instant'});
 }
 function menuAvailable(menu){
@@ -1949,15 +2858,15 @@ function kitchenPhoto(id){
   const file=kitchenNotes[id]?.[0];
   return file?'shared/chef-'+file+'.webp':'';
 }
-function dinnerPicks(){
+function featureChoices(meal){
   const scheduled=new Set(visiblePreparations().map(p=>p.recipeId));
-  const eligible=kitchenRecipes.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&trustedRank(d)>=0);
+  const eligible=(meal==='dessert'?dessertRecipes:kitchenRecipes).map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&trustedRank(d)>=0);
   const unplanned=eligible.filter(d=>!scheduled.has(d.id));
   return unplanned.length?unplanned:eligible;
 }
-function dinnerPick(){
-  const choices=dinnerPicks();
-  const picked=choices.find(d=>d.id===pickId);
+function featurePick(meal){
+  const choices=featureChoices(meal);
+  const picked=choices.find(d=>d.id===pickIds[meal]);
   if(picked||!choices.length)return picked;
   const day=Math.floor(Date.parse(localDateKey()+'T00:00:00Z')/86400000);
   return choices[day%choices.length];
@@ -1977,29 +2886,43 @@ function renderChefOpening(){
     root.innerHTML='<div class="k-page-title"><div><small>'+esc(dateLabel)+'</small><h2>'+titles[kind]+'</h2><p>'+subtitles[kind]+'</p></div>'+meter+'</div>';
     return;
   }
-  const menu=activeMenu(),dinner=mealAt(today,'dinner');
-  const dish=dinner?.recipe||dinnerPick();
+  const sweets=collection==='desserts',meal=sweets?'dessert':'dinner';
+  const menu=activeMenu(),planned=mealAt(today,meal);
+  const dish=planned?.recipe||featurePick(meal);
   const feature=document.createElement('article');
   feature.className='k-feature';
   if(dish){
     const photo=kitchenPhoto(dish.id),note=kitchenNotes[dish.id];
-    const another=!dinner&&dinnerPicks().length>1?'<button type="button" id="k-next-pick">Another pick</button>':'<span>'+esc(dateLabel)+'</span>';
-    const slot=dinner?(dinner.prep?today:dinner.legacy)+'|dinner':'';
-    const portions=dinner?.prep?cookingPortions(dinner.prep):dinner?.amount;
-    const fact=portions?fmtNum(portions)+' portions'+(dinner.prep?.lunchPortions?' incl. '+dinner.prep.lunchPortions+' for lunch':''):note?.[1]||recipeYield(dish);
+    const another=!planned&&featureChoices(meal).length>1?'<button type="button" id="k-next-pick">Another pick</button>':'<span>'+esc(dateLabel)+'</span>';
+    const slot=planned?(planned.prep?today:planned.legacy)+'|'+meal:'';
+    const portions=planned?.prep?cookingPortions(planned.prep):planned?.amount;
+    const fact=portions?fmtNum(portions)+' portions'+(planned.prep?.lunchPortions?' incl. '+planned.prep.lunchPortions+' for lunch':''):note?.[1]||recipeYield(dish);
     feature.innerHTML=(photo?'<img src="'+photo+'" alt="" fetchpriority="high" width="765" height="510">':'')+
-      '<div class="k-feature-copy"><div class="k-feature-rail"><span class="k-kicker">'+(dinner?'Tonight’s dinner':'Dinner pick')+'</span>'+another+'</div><div class="k-feature-text"><div class="k-feature-time">'+esc(recipeTime(dish))+' <span> / </span> '+esc(fact)+'</div><h2>'+esc(dish.name)+'</h2><p>'+esc(dish.intro||note?.[3]||'Open the recipe for ingredients and cooking steps.')+'</p><div class="k-feature-actions"><button class="primary" data-cook="'+dish.id+'" data-cook-slot="'+esc(slot)+'">'+(dinner?'Start cooking':'Open recipe')+'</button><button id="k-feature-plan">'+(dinner?'Edit meal':'Plan this meal')+'</button></div></div></div>';
+      '<div class="k-feature-copy"><div class="k-feature-rail"><span class="k-kicker">'+(planned?'Tonight’s '+meal:sweets?'Dessert pick':'Dinner pick')+'</span>'+another+'</div><div class="k-feature-text"><div class="k-feature-time">'+esc(recipeTime(dish))+' <span> / </span> '+esc(fact)+'</div><h2>'+esc(dish.name)+'</h2><p>'+esc(dish.intro||note?.[3]||'Open the recipe for ingredients and cooking steps.')+'</p><div class="k-feature-actions"><button class="primary" data-cook="'+dish.id+'" data-cook-slot="'+esc(slot)+'">'+(planned?'Start cooking':'Open recipe')+'</button><button id="k-feature-plan">'+(planned?'Edit plan':sweets?'Plan dessert':'Plan this meal')+'</button></div></div></div>';
     const next=feature.querySelector('#k-next-pick');
     if(next)next.onclick=()=>{
-      const choices=dinnerPicks(),index=choices.findIndex(d=>d.id===dish.id);
-      pickId=choices[(index+1)%choices.length].id;
+      const choices=featureChoices(meal),index=choices.findIndex(d=>d.id===dish.id);
+      pickIds[meal]=choices[(index+1)%choices.length].id;
       renderChefOpening();root.querySelector('#k-next-pick')?.focus({preventScroll:true});
     };
-    feature.querySelector('#k-feature-plan').onclick=e=>dinner?editMealPreparation(today+'|dinner',e.currentTarget):openPreparationEditor(dish.id,today,e.currentTarget);
+    feature.querySelector('#k-feature-plan').onclick=e=>planned?editMealPreparation(today+'|'+meal,e.currentTarget):openPreparationEditor(dish.id,today,e.currentTarget);
   }else{
-    feature.innerHTML='<div class="k-page-title"><h2>Pick tonight’s dinner</h2><p>Search your cookbook below to find a dish.</p></div>';
+    feature.innerHTML='<div class="k-page-title"><h2>Pick tonight’s '+meal+'</h2><p>Search your cookbook below to find a dish.</p></div>';
   }
   root.replaceChildren(feature);
+  if(sweets){
+    const quick=dessertRecipes.map(d=>BY_ID[d.id]).filter(x=>x.id!==dish?.id&&x.time<=20&&!recipeDeleted(x.id)&&trustedRank(x)>=0);
+    if(!quick.length)return;
+    const side=document.createElement('details');
+    side.className='k-menu';
+    side.open=ui.quickOpen??!window.matchMedia('(max-width:760px)').matches;
+    side.ontoggle=()=>{if(side.isConnected)ui.quickOpen=side.open;};
+    side.innerHTML='<summary><span>Desserts in 20 minutes or less</span></summary><div class="k-menu-content"><ul class="k-menu-list k-sweets-list">'+quick.map(x=>
+      '<li><button type="button" data-cook="'+x.id+'"><img src="'+kitchenPhoto(x.id)+'" alt="" width="48" height="48"><span>'+esc(x.name)+'</span><small>'+esc(recipeTime(x))+'</small></button></li>'
+    ).join('')+'</ul></div>';
+    root.append(side);
+    return;
+  }
   if(!menu)return;
   const side=document.createElement('details');side.className='k-menu';
   side.open=ui.menuOpen??!window.matchMedia('(max-width:760px)').matches;
@@ -2009,7 +2932,7 @@ function renderChefOpening(){
     const x=BY_ID[id];return '<li><button type="button" data-cook="'+id+'"><span>'+esc(x.name)+'</span><small>'+x.time+' min</small></button></li>';
   }).join('')+'</ol><button type="button" id="menu-preview">Choose nights</button></div>';
   root.append(side);
-  side.querySelector('select').onchange=e=>{menuIndex=Number(e.target.value);pickId=activeMenu()?.ids[0];ui.menuOpen=true;renderChefOpening();root.querySelector('.k-menu select')?.focus({preventScroll:true});};
+  side.querySelector('select').onchange=e=>{menuIndex=Number(e.target.value);pickIds.dinner=activeMenu()?.ids[0];ui.menuOpen=true;renderChefOpening();root.querySelector('.k-menu select')?.focus({preventScroll:true});};
   side.querySelector('#menu-preview').onclick=openMenuPlanner;
 }
 function openMenuPlanner(){
@@ -2052,6 +2975,8 @@ function saveDinnerMenu(menu,dates,lunches){
 function renderTabs(){
   const current=ui.tab==='planner'&&ui.weekView==='groceries'?'shop':ui.tab==='mood'?'ingredients':ui.tab;
   document.querySelectorAll('nav.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===current);b.setAttribute('aria-pressed',String(b.dataset.tab===current));});
+  $('#k-collections').hidden=current!=='ingredients';
+  document.querySelectorAll('[data-collection]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.collection===collection)));
   $('#discover').classList.toggle('hidden',!(ui.tab==='ingredients'||ui.tab==='mood'));
   $('#tab-planner').classList.toggle('hidden',ui.tab!=='planner');
   $('#tab-favourites').classList.toggle('hidden',ui.tab!=='favourites');
@@ -2070,8 +2995,12 @@ function renderMoods(){
   $('#moods').innerHTML = MOODS.map(([k,label])=>`<button class="chip ${ui.mood===k?'on':''}" data-mood="${k}">${label}</button>`).join('');
 }
 function renderFilters(){
+  const sweets=collection==='desserts';
+  $('#k-meal-label').hidden=$('#meal-chips').hidden=sweets;
+  $('#f-search').placeholder=sweets?'Search all desserts':'Search by dish or ingredient';
+  $('#f-source').querySelector('option[value="kitchen"]').hidden=sweets;
   $('#f-meal').innerHTML=['all',...RECIPE_TYPES].map(m=>`<option value="${m}">${cap(m)}</option>`).join('');$('#f-meal').value=ui.meal;
-  $('#meal-chips').innerHTML = ['all','breakfast','lunch','dinner',...(!['all','breakfast','lunch','dinner'].includes(ui.meal)?[ui.meal]:[])].map(m=>`<button class="chip ${ui.meal===m?'on':''}" data-meal="${m}">${cap(m)}</button>`).join('');
+  $('#meal-chips').innerHTML = ['all',...MEALS,...(ui.meal!=='all'&&!MEALS.includes(ui.meal)?[ui.meal]:[])].map(m=>`<button class="chip ${ui.meal===m?'on':''}" data-meal="${m}">${cap(m)}</button>`).join('');
   $('#f-source').value = ui.source;
   $('#f-time').value = String(ui.time);
   $('#f-sort').value = ui.sort;
@@ -2107,10 +3036,10 @@ function cardHtml(x,showMatch){
     ${x.intro?`<p class="k-recipe-intro">${esc(x.intro)}</p>`:''}
     ${x.source?`<div class="notice">${sourceNotice(x)}</div>`:''}
     ${match}
-    ${lunch?'<div class="k-lunch-style">Lunch · '+esc(lunch[2])+'</div>':''}
+    ${lunch?'<div class="k-lunch-style">'+(x.meal==='dessert'?'Dessert':'Lunch')+' · '+esc(lunch[2])+'</div>':''}
     <div class="tags" ${lunch?'hidden':''}>${x.tags.slice(0,3).map(t=>`<span class="tag">${TAG_LABELS[t]||t}</span>`).join('')}</div>
     <div class="recipe-main-actions"><button class="primary cc-cook-open" data-cook="${x.id}">Cook</button>
-    ${MEALS.includes(x.meal)?'<button class="chef-card-plan" data-add>Plan meal</button>':''}
+    ${MEALS.includes(x.meal)?'<button class="chef-card-plan" data-add>'+(x.meal==='dessert'?'Plan dessert':'Plan meal')+'</button>':''}
     <button class="heart ${fav?'on':''}" data-fav aria-label="Favourite ${esc(x.name)}" aria-pressed="${!!fav}" title="Favourite">♥</button></div>
     <details class="more cc-recipe-options"><summary>Recipe options${fav?' · Saved':''}${rating?' · '+rating+'/5':''}</summary>
     <button data-cooked>I've cooked this · ${state.recipeFeedback?.[x.id]?.verdict==='again'?'In our rotation':state.recipeFeedback?.[x.id]?.verdict==='not-again'?'Not again':'Make again?'}</button>
@@ -2140,28 +3069,46 @@ function recipeCardsHtml(list,showMatch,grouped=false){
     return recipes.length?`<h2 class="recipe-category">${cap(meal)} <span>${recipes.length} recipe${recipes.length===1?'':'s'}</span></h2>`+recipes.map(x=>cardHtml(x,showMatch)).join(''):'';
   }).join('');
 }
+const dinnerFilters={
+  all:['All dinners',()=>true],
+  new:['New dinners',d=>newDinnerIds.has(d.id)],
+  quick:['30 min or less',d=>d.time<=30],
+  cold:['Packs cold',d=>['Eat cold','Assemble cold'].includes(kitchenNotes[d.id]?.[2])],
+  tray:['Sheet pan',d=>kitchenNotes[d.id]?.[1]==='Sheet pan'],
+  freezer:['Freezer friendly',d=>d.tags.includes('freezer')]
+};
+const dessertFilters={
+  all:['Featured',()=>true],
+  quick:['20 min or less',d=>d.time<=20],
+  cold:['No bake',d=>kitchenNotes[d.id]?.[1]==='No bake'],
+  oven:['From the oven',d=>kitchenNotes[d.id]?.[1]==='Oven']
+};
 function renderCards(){
-  const curated=kitchenShelf();
-  const quickFilters={all:['All dinners',()=>true],quick:['30 min or less',d=>d.time<=30],cold:['Packs cold',d=>['Eat cold','Assemble cold'].includes(kitchenNotes[d.id]?.[2])],tray:['Sheet pan',d=>kitchenNotes[d.id]?.[1]==='Sheet pan']};
+  const curated=kitchenShelf(),sweets=collection==='desserts';
+  const quickFilters=sweets?dessertFilters:dinnerFilters;
   const filters=$('#k-shelf-filters');
   filters.hidden=!curated;
+  filters.setAttribute('aria-label',sweets?'Dessert filters':'Weeknight filters');
   if(curated)filters.innerHTML=Object.entries(quickFilters).map(([key,[label]])=>'<button data-shelf="'+key+'" aria-pressed="'+(shelfFilter===key)+'">'+label+'</button>').join('');
-  const list=curated?kitchenRecipes.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&quickFilters[shelfFilter][1](d)):discoverList();
+  const picks=sweets?dessertRecipes:kitchenRecipes;
+  const list=curated?picks.map(d=>BY_ID[d.id]).filter(d=>!recipeDeleted(d.id)&&quickFilters[shelfFilter][1](d)):discoverList();
   if(curated){
-    const featured=mealAt(localDateKey(),'dinner')?.recipe.id||dinnerPick()?.id;
+    const meal=sweets?'dessert':'dinner';
+    const featured=mealAt(localDateKey(),meal)?.recipe.id||featurePick(meal)?.id;
     list.sort((a,b)=>Number(a.id===featured)-Number(b.id===featured));
   }
-  $('#k-reset').hidden=curated;
+  $('#k-reset').hidden=curated||collection==='cookbook'&&!ui.picks.size&&!ui.search&&!ui.mood&&ui.meal==='all'&&!ui.time&&ui.source==='all'&&ui.sort==='name';
+  $('#k-reset').textContent=sweets?'Back to featured':collection==='cookbook'?'Clear filters':'Back to weeknights';
   const visible=curated?list:list.slice(0,ui.cardLimit);
-  $('#shelf-heading').textContent=curated?'Weeknight collection':'Cookbook';
-  $('#count').textContent=`${list.length} recipe${list.length===1?'':'s'}`;
+  $('#shelf-heading').textContent=sweets?(curated?'Dessert collection':'Desserts'):curated?'Weeknight collection':'Cookbook';
+  $('#count').textContent=list.length+' recipe'+(list.length===1?'':'s');
   $('#cards').innerHTML=list.length?recipeCardsHtml(visible,true,!curated&&ui.sort==='category'):'<p class="empty">No matching recipes. Try another ingredient or clear a filter.</p>';
   const more=$('#k-more');
   more.hidden=!curated&&visible.length===list.length;
-  more.textContent=curated?'Browse all '+availableRecipes().length+' recipes':'Show more recipes ('+(list.length-visible.length)+' left)';
+  more.textContent=curated?(sweets?'Browse all '+availableRecipes().filter(x=>x.meal==='dessert').length+' desserts':'Browse all '+availableRecipes().length+' recipes'):'Show more recipes ('+(list.length-visible.length)+' left)';
 }
 function kitchenShelf(){
-  return !ui.browseAll&&!ui.picks.size&&!ui.mood&&!ui.search.trim()&&ui.meal==='all'&&!ui.time&&ui.source==='all'&&ui.sort==='name';
+  return !ui.browseAll&&!ui.picks.size&&!ui.mood&&!ui.search.trim()&&ui.meal===(collection==='desserts'?'dessert':'all')&&!ui.time&&ui.source==='all'&&ui.sort==='name';
 }
 function mealArtwork(recipe){
   const photo=kitchenPhoto(recipe.id);
@@ -2266,7 +3213,7 @@ function renderPickerResults(){
   const list=plannerRecipes(mealPicker.meal,mealPicker.filters);
   $('#picker-count').textContent=list.length+' matching recipe'+(list.length===1?'':'s');
   const groups=[...new Set(list.map(recipeCategory))].sort((a,b)=>a.localeCompare(b));
-  $('#picker-results').innerHTML=list.length?groups.map(category=>`<section class="chef-picker-group"><h3>${esc(category)}</h3>${list.filter(x=>recipeCategory(x)===category).map(x=>`<button class="chef-picker-recipe" data-picker-id="${x.id}" ${mealAt(mealPicker.day,mealPicker.meal)?.recipe.id===x.id?'aria-current="true"':''}><strong>${esc(x.name)}</strong><span>${esc(x.source?.title||'Chef originals')} · ${esc(recipeTime(x))} · ${esc(planningYieldText(x))}${state.favourites[x.id]?' · ♥ Favourite':''}</span></button>`).join('')}</section>`).join(''):'<div class="empty">No recipes match these filters. Clear a filter or try another search.</div>';
+  $('#picker-results').innerHTML=list.length?groups.map(category=>`<section class="chef-picker-group"><h3>${esc(category)}</h3>${list.filter(x=>recipeCategory(x)===category).map(x=>`<button class="chef-picker-recipe" data-picker-id="${x.id}" ${mealAt(mealPicker.day,mealPicker.meal)?.recipe.id===x.id?'aria-current="true"':''}><strong>${esc(x.name)}</strong><span>${esc(x.source?.title||'Le Chef originals')} · ${esc(recipeTime(x))} · ${esc(planningYieldText(x))}${state.favourites[x.id]?' · ♥ Favourite':''}</span></button>`).join('')}</section>`).join(''):'<div class="empty">No recipes match these filters. Clear a filter or try another search.</div>';
 }
 function openPreparationEditor(recipeId,date,trigger,options={}){
   const recipe=BY_ID[recipeId];if(!recipe||recipeDeleted(recipeId)||!MEALS.includes(recipe.meal))return;
@@ -2276,7 +3223,10 @@ function openPreparationEditor(recipeId,date,trigger,options={}){
   const offset=Math.round((Date.parse(startDate+'T12:00:00Z')-Date.parse(ui.weekStart+'T12:00:00Z'))/86400000);
   const maxDays=sameRecipe?Math.max(Math.min(7,Math.max(1,7-offset)),preparationDays(existing).length):7-Math.max(0,offset);
   prepEditor={recipeId,trigger,startDate,maxDays,id:existing?.id||null,legacySlot:options.legacySlot||null};
-  $('#prep-title').textContent=existing?'Edit meal plan':'Plan this meal';
+  const dessert=recipe.meal==='dessert';
+  $('#prep-title').textContent=existing?'Edit meal plan':dessert?'Plan dessert':'Plan this meal';
+  $('#prep-for-two').textContent=dessert?'Dessert for two':'Meal for two';
+  $('#prep-lunch-field').hidden=dessert&&!existing?.lunchPortions;
   $('#prep-save').textContent=existing?'Save changes':'Save meal plan';
   $('#prep-recipe-name').textContent=recipe.name;
   const dateSelect=$('#prep-start');
@@ -2286,12 +3236,12 @@ function openPreparationEditor(recipeId,date,trigger,options={}){
   $('#prep-for-two').hidden=!!existing;
   $('#prep-with-lunch').hidden=!!existing||recipe.meal!=='dinner';
   $('#prep-days').max=String(maxDays);
-  $('#prep-days').value=sameRecipe?preparationDays(existing).length:recipe.intro?1:Math.min(5,maxDays);
-  $('#prep-per-day').value=existing?.perDay||(recipe.intro?2:1);
+  $('#prep-days').value=sameRecipe?preparationDays(existing).length:(recipe.intro||dessert)?1:Math.min(5,maxDays);
+  $('#prep-per-day').value=existing?.perDay||(recipe.intro||dessert?2:1);
   $('#prep-lunch').value=existing||options.legacySlot?(existing?.lunchPortions||0):(recipe.intro&&recipe.meal==='dinner'?2:0);
   const yieldInfo=planningYield(recipe);
-  $('#prep-original-yield').textContent=planningYieldText(recipe)+(yieldInfo.estimated?' · Chef estimate':' · from recipe');
-  $('#prep-yield-basis').textContent=yieldInfo.basis+' One portion per person, per day. Chef calculates days × people, then scales the original ingredients to that total. '+(yieldInfo.estimated?'This is a planning estimate, not a confirmed serving count. ':'')+'Amounts missing from the source remain marked for confirmation in the shopping list.';
+  $('#prep-original-yield').textContent=planningYieldText(recipe)+(yieldInfo.estimated?' · Le Chef estimate':' · from recipe');
+  $('#prep-yield-basis').textContent=yieldInfo.basis+' One portion per person, per day. Le Chef calculates days × people, then scales the original ingredients to that total. '+(yieldInfo.estimated?'This is a planning estimate, not a confirmed serving count. ':'')+'Amounts missing from the source remain marked for confirmation in the shopping list.';
   $('#prep-replace').checked=false;
   $('#prep-ingredients-preview').open=false;
   $('#prep-remove').hidden=!existing;
@@ -2314,7 +3264,11 @@ function updatePreparationPreview(){
     $('#prep-save').disabled=true;return;
   }
   const factor=preparationFactor(draft);
-  $('#prep-coverage').textContent=`${windowDayLabel(draft.startDate)} · ${days.length} days to cover. ${draft.perDay} ${draft.perDay===1?'person':'people'} × ${days.length} days = ${draft.portionCount} ${draft.lunchPortions?'planned portions + '+draft.lunchPortions+' packed lunches = '+cookingPortions(draft)+' portions to make':'portions to make'}. Groceries calculated once for all days.`;
+  const people=draft.perDay+(draft.perDay===1?' person':' people');
+  const span=days.length+(days.length===1?' day':' days');
+  const portions=cookingPortions(draft)+(cookingPortions(draft)===1?' portion':' portions');
+  const extras=draft.lunchPortions?' + '+draft.lunchPortions+(draft.lunchPortions===1?' packed lunch':' packed lunches'):'';
+  $('#prep-coverage').textContent=windowDayLabel(draft.startDate)+' · '+(days.length===1?people:span+' to cover. '+people+' × '+span)+extras+' = '+portions+' to make. Groceries calculated once.';
   $('#prep-ingredients').innerHTML=BY_ID[draft.recipeId].ingredients.filter(i=>!i.prepared).map(i=>'<li>'+esc(ingredientText(i,factor))+'</li>').join('');
   const conflict=preparationConflict(draft,prepEditor.legacySlot);
   $('#prep-error').textContent=conflict;$('#prep-replace-field').hidden=!conflict;
@@ -2371,9 +3325,9 @@ function importState(file){
   reader.onload = ()=>{
     let p; try{p=JSON.parse(reader.result);}catch(e){alert('That file is not valid JSON.');return;}
     if(p.tool!==TOOL){alert(`That file is from ${p.tool||'another tool'}, not ${TOOL}.`);return;}
-    if(p.recoveryOnly){alert('This is a recovery copy. Keep it safe and choose a known valid Chef backup to restore.');return;}
-    try{window.AtlasRecords.safe(p.state);validChefRecord(p.state);}catch{alert('That file has no valid Chef state.');return;}
-    if(!confirm('This replaces everything currently saved in The Chef. Continue?')) return;
+    if(p.recoveryOnly){alert('This is a recovery copy. Keep it safe and choose a known valid Le Chef backup to restore.');return;}
+    try{window.AtlasRecords.safe(p.state);validChefRecord(p.state);}catch{alert('That file has no valid Le Chef state.');return;}
+    if(!confirm('This replaces everything currently saved in Le Chef. Continue?')) return;
     if((p.schemaVersion||1)!==SCHEMA_VERSION){alert('This backup version is not supported.');return;}
     if(!setState({...defaultState(),...p.state,deletedRecipes:[...state.deletedRecipes,...(Array.isArray(p.state.deletedRecipes)?p.state.deletedRecipes:[])]},true))return;
     undoChange=null;renderUndo();
@@ -2381,7 +3335,7 @@ function importState(file){
   reader.readAsText(file);
 }
 function resetTool(){
-  if(!confirm('Clear favourites, ratings, the week plan and the grocery checks? Permanently deleted recipes stay deleted. This only touches The Chef.')) return;
+  if(!confirm('Clear favourites, ratings, the week plan and the grocery checks? Permanently deleted recipes stay deleted. This only touches Le Chef.')) return;
   if(!setState({...defaultState(),deletedRecipes:state.deletedRecipes}))return;
   undoChange=null;renderUndo();
 }
@@ -2399,6 +3353,12 @@ function wireEvents(){
       updateMenuPreview();if(!$('#menu-error').textContent)$('#menu-error').textContent='Could not save the menu. Review your plan and try again.';
     }
   });
+  $('#k-collections').addEventListener('click',e=>{
+    const b=e.target.closest('[data-collection]');if(!b)return;
+    const key=b.dataset.collection;
+    if(key===collection)resetCollection(key);
+    goKitchen(key);
+  });
   $('#k-shelf-filters').addEventListener('click',e=>{
     const b=e.target.closest('[data-shelf]');if(!b)return;
     shelfFilter=b.dataset.shelf;renderCards();$('#k-shelf-filters').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -2406,7 +3366,7 @@ function wireEvents(){
 
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPlanningWindow();});
   window.addEventListener?.('focus',refreshPlanningWindow);
-  document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goKitchen({ingredients:'recipes',planner:'planner',shop:'groceries',favourites:'saved'}[b.dataset.tab]);});
+  document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goKitchen({ingredients:collection,planner:'planner',shop:'groceries',favourites:'saved'}[b.dataset.tab]);});
   $('#ing-cats').addEventListener('click',e=>{
     const b=e.target.closest('[data-pick]'); if(!b) return;
     const n=b.dataset.pick; ui.picks.has(n)?ui.picks.delete(n):ui.picks.add(n);
@@ -2440,12 +3400,13 @@ function wireEvents(){
     }
   };
   $('#k-reset').addEventListener('click',()=>{
-    Object.assign(ui,{browseAll:false,picks:new Set(),search:'',meal:'all',source:'all',time:0,sort:'name',mood:null,cardLimit:12});
-    shelfFilter='all';document.querySelector('.k-filters').open=false;render();$('#f-search').focus({preventScroll:true});
+    resetCollection(collection);render();$('#f-search').focus({preventScroll:true});
   });
   $('#k-more').addEventListener('click',()=>{
-    if(kitchenShelf())ui.browseAll=true;else ui.cardLimit+=12;
+    const browse=kitchenShelf();
+    if(browse){ui.browseAll=true;ui.cardLimit=12;}else ui.cardLimit+=12;
     renderCards();
+    if(browse)$('#shelf-heading').scrollIntoView({block:'center'});
   });
   $('#cards').addEventListener('click',cardClick);
   $('#fav-cards').addEventListener('click',cardClick);

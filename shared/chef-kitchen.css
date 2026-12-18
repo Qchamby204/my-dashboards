@@ -308,3 +308,40 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening #k-ne
 .k-feature-text {text-shadow:0 1px 9px #06100d}
 .k-feature-actions {text-shadow:none}
 .k-feature::before {background:linear-gradient(0deg,#06100efa 1%,#07130fce 36%,#07120d40 78%,#06110f30),linear-gradient(90deg,#06120d55,transparent)}
+
+/* A single collection switch above the featured dish. */
+#k-collections {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.65rem),1fr));gap:3px;
+  width:min(100%,28rem);margin-top:12px;padding:3px;border:1px solid var(--neo-line);
+  background:var(--neo-inset);border-radius:14px;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #k-collections button {
+  min-height:44px;min-width:0;padding:6px 2px!important;text-align:center;
+  font:600 .97rem/1.22 var(--k-display)!important;white-space:normal!important;overflow-wrap:anywhere;
+  color:var(--neo-muted)!important;background:transparent!important;border:1px solid transparent!important;
+  box-shadow:none!important;border-radius:11px!important;clip-path:none!important;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #k-collections button[aria-pressed=true] {
+  background:var(--neo-content-surface)!important;color:var(--neo-ink)!important;
+  border-color:var(--neo-accent)!important;
+}
+#k-collections button:focus-visible {outline:2px solid var(--neo-accent);outline-offset:1px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #k-collections:not([hidden])+#chef-opening {margin-top:12px!important}
+.k-sweets-list img {border-radius:8px;object-fit:cover;flex:none}
+.k-sweets-list span {flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:360px){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #k-collections button {font-size:.87rem!important}
+  .k-sweets-list img {display:none}
+}
+@media(max-width:480px){.k-sweets-list button {flex-wrap:wrap}}
+
+.k-feature-rail {flex-wrap:wrap}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-feature h2 {overflow-wrap:anywhere}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #k-collections button {hyphens:none}
+@media(max-width:480px){
+  .k-sweets-list span {flex-basis:7rem}
+  .k-menu-list small {white-space:normal}
+}
+@media(max-width:480px){
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] main #chef-opening .k-feature h2 {font-size:min(1.95rem,13vw)!important}
+}

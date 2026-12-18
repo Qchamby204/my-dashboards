@@ -4,7 +4,7 @@ export const APPS = Object.freeze({
   ledger: {name:'Life Ledger',file:'life-ledger.html'},
   forge: {name:'Forge',file:'workout-forge.html'},
   communicator: {name:'Communicator',file:'communication-trainer.html'},
-  chef: {name:'Chef',file:'the-chef.html'}
+  chef: {name:'Le Chef',file:'the-chef.html'}
 });
 export function defaults(){return {version:1,timezone:'America/Winnipeg',paused:false,quietStart:'21:30',quietEnd:'07:30',reminders:[
   {id:'morning',app:'life-map',title:'Choose what matters today',time:'08:00',days:[0,1,2,3,4,5,6],date:'',enabled:true},
