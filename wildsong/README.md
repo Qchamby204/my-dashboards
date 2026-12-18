@@ -4,6 +4,12 @@
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
 
+## Play Showdown
+
+[Open Showdown](https://qchamby204.github.io/my-dashboards/wildsong/showdown.html) or go to **Arena → Showdown**. Eleven duels pair the six starter evolutions with sixteen featured wildlings. Swipe to browse, tap the counter to pick a match, or swap sides to try the rival. You start with two sparks and the rival opens with a heavy hit. Trade signatures for a fast start or guard to counter and build a full charge. Each fighter has 150 HP. Your tally lasts until you leave Showdown. Neither save slot is used.
+
+The gallery’s **Play attack** button shows the same moves you see in battle. The 22 Showdown fighters have individual choreography and 44 additional drawings across their forms. The other 257 non-starters combine their own illustrations with movements and effects based on species, element, move and evolution. The original three partners keep their First Clash attacks. If artwork is still loading, the game uses the shorter animation and lets the turn continue.
+
 ## Try the three starters
 
 [First Clash](https://qchamby204.github.io/my-dashboards/wildsong/spar.html) is also available from **Starters → First Clash** on the title screen. Pick a partner, use **Signature** right away and watch for the move outlined in gold. Mira and Chirrup have a different plan against each starter. Try to win with all three before you leave the challenge. No campaign save is required or changed. The same moves appear in the adventure and Arena. Quick play and reduced motion shorten the action.

@@ -22,7 +22,9 @@ file.write_text(source)
     '<a href="./">Open the game', '<a href="./#playtime">Open Playtime'))
 (here/'spar.html').write_text((here/'play.html').read_text().replace(
     '<a href="./">Open the game', '<a href="./#spar">Try First Clash'))
-names=['index.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
+(here/'showdown.html').write_text((here/'play.html').read_text().replace(
+    '<a href="./">Open the game', '<a href="./#showdown">Enter Showdown'))
+names=['index.html','showdown.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):

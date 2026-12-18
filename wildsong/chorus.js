@@ -94,6 +94,7 @@ function crownPicture(id,show=true,tag=''){
 }
 function crownedView(id){
  if(!mythicArt(id)||!bookOwn(id))return;
+ wildRush.warm(id,true);
  const view=secretId(id)?lairArt(id):guideBackdrop(id);
  const action=motionLow?`<button aria-pressed="false" onclick="firstStrike(this,${id})">${ico('volt')} Attack</button>`
   :`<button onclick="trialStrike(this.closest('.firstScene'),this,${id})">${ico('volt')} Play attack</button>`;

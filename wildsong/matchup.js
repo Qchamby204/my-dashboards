@@ -59,7 +59,8 @@ function arenaDesk(lead=276,returnTo=null){
    <header class="matchTop">
     <button id="matchHelp" aria-label="How to battle">${ico('help')}</button>
     <div class="matchModes"><h1>Wildfront Arena</h1>
-     <button id="matchCup"><img src="dawn/crown-cup.webp" alt=""> Crown Cup <b>3v3</b></button></div>
+     <div class="matchExtras"><button id="matchShowdown">${ico('volt')} Showdown</button>
+     <button id="matchCup"><img src="dawn/crown-cup.webp" alt=""> Crown Cup <b>3v3</b></button></div></div>
     <button id="matchClose" aria-label="${returnTo?'Return to wildling':'Return to title'}">${ico('close')}</button>
    </header>
    <div class="matchPair">
@@ -83,6 +84,7 @@ function arenaDesk(lead=276,returnTo=null){
   $('matchLead').onclick=()=>pick(true);$('matchFoe').onclick=()=>pick(false);
   $('matchSwap').onclick=switchPair;
   $('matchPrev').onclick=()=>changeVenue(-1);$('matchNext').onclick=()=>changeVenue(1);
+  $('matchShowdown').onclick=()=>openShowdown(()=>draw('matchShowdown'));
   $('matchCup').onclick=()=>crownCup.open(id,()=>draw('matchCup'));
   $('matchPlay').onclick=()=>exhibitionBattle({id,foe,i,back:()=>draw()});
   $('matchDesk').onkeydown=e=>{

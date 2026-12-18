@@ -22,6 +22,7 @@ let leaveFirst=null;
 function showFirst(root,j,backTo=leaveFirst){
  leaveFirst=backTo;
  const id=root+Math.min(j,2),final=root+2,t=affinity[id],awake=j===3;
+ wildRush.warm(id,awake);
  const all=starters.map(k=>'<button aria-pressed="'+(k===root)+'" onclick="showFirst('+k+','+j+')">'+ico(jewelIcons[affinity[k]])+types[affinity[k]]+'</button>').join('');
  const stages=Array.from({length:4},(_,k)=>{
   const n=root+Math.min(k,2),picture=k===3?awakeImg(final):wildlingSrc(n);
@@ -56,7 +57,7 @@ function firstStrike(btn,id){
 // The title gallery has no battle state. Play from the same illustrations
 // and element drawing as the match without a turn, a save or a hit roll.
 async function trialStrike(frame,btn,id){
- if(btn.disabled)return;
+ if(btn.disabled||wildRush.preview(frame,btn,id))return;
  const coil=frame.querySelector('.firstCoil')||frame.querySelector('.firstPortrait'),hit=frame.querySelector('.firstStrike');
  const canvas=frame.querySelector('.firstSpark');
  if(!coil||!hit||!canvas)return;

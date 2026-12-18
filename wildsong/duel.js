@@ -39,7 +39,8 @@ function updateBattle(){
  $('field').classList.toggle('ccDusk',!!B.descent);
  $('field').classList.toggle('mythAwake',!!B.lowCall);
  let a=ally(),e=opponent();
- firstStrikes.warm(a.id);firstStrikes.warm(e.id);
+ wildRush.warm(a.id,!!(mythicArt(a.id)||isAscended(a)));
+ wildRush.warm(e.id,!!(mythicArt(e.id)&&B.lowCall));
  $('match').innerHTML=duelStageArt.heading(e);
  $('allyBox').innerHTML=healthBox(a,B.us,true)+(isAscended(a)?burstBadge():'');$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+keeperLabel()+'</button>':'')+duelStageArt.outlook();
  if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML='<div class="groundMark" id="scarfriend"></div>'+figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}

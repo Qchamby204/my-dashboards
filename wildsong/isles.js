@@ -44,6 +44,7 @@ function exhibitionIntent({id,foe,round}){
 function trialIntent(s){
  if(s.cup)return relayIntent(s);
  if(s.practice)return sparIntent(s);
+ if(s.showdown&&!s.round)return {heavy:true,ward:false,heal:0,damage:48+exhibitionBonus(s.foe,s.id)};
  if(s.custom)return exhibitionIntent(s);
  const {i,round,rival,max}=s,cycle=islandTrials[i][2],move=cycle[round%cycle.length];
  const heavy=move==='h',ward=move==='w',awake=rival*2<=max;
@@ -84,7 +85,7 @@ function islandTour(start=0,match=null){
  }
  function put(name,html,leave,focus){
   current=null;view=name;esc=leave;focusOverlay(true);
-  over.innerHTML=`<section class="isleRoot fill ${motionLow?'still':''}" id="isleRoot" role="dialog" aria-modal="true" aria-label="${cup?'Crown Cup battle':match?'Exhibition battle':'Keeper trials'}" style="--light:${accents[areas[i].t]}">${html}</section>`;
+  over.innerHTML=`<section class="isleRoot fill ${motionLow?'still':''}" id="isleRoot" role="dialog" aria-modal="true" aria-label="${cup?'Crown Cup battle':match?.showdown?'Showdown battle':match?'Exhibition battle':'Keeper trials'}" style="--light:${accents[areas[i].t]}">${html}</section>`;
   $('isleExit').onclick=leave;
   $('isleRoot').onkeydown=e=>{
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
@@ -177,11 +178,12 @@ function islandTour(start=0,match=null){
   const s=cup||(match?exhibitionState(i,id,match.foe):circuitState(i,id));
   if(match?.practice)Object.assign(s,{practice:true,max:108,hp:108,rival:108,sparks:2});
   if(cup)s.lock=false;
-  firstStrikes.warm(s.id);firstStrikes.warm(s.foe);
+  if(match?.showdown)Object.assign(s,{showdown:true,sparks:2});
+  for(const n of [s.id,s.foe])wildRush.warm(n,!!match&&hasCoilPose(n));
   const actor=(n,own)=>match?exhibitionFigure(n,own,own?s.usRaised:s.themRaised):figure({id:n},own);
   put('fight',`<div class="fight fill trialFight${match?' freeFight':''}${cup?' relayFight':''}">
    <div id="field" class="arenaPreview ${motionLow?'stageStill':''}" style="background-image:url(${islandArena(i)})">
-    ${arenaScenery(i)}<div class="trialBoard">${meter(id,true)}${menu(cup?'Leave Cup battle':match?'Return to matchup':'Leave trial')}${meter(s.foe,false)}</div>
+    ${arenaScenery(i)}<div class="trialBoard">${meter(id,true)}${menu(cup?'Leave Cup battle':match?.showdown?'Return to Showdown':match?'Return to matchup':'Leave trial')}${meter(s.foe,false)}</div>
     <div id="duelPlane"><div class="fighter" id="enemy">${actor(s.foe,false)}</div><div class="fighter" id="friend">${actor(id,true)}</div><div id="vfx"></div></div>
     <div class="trialTell" id="trialTell" aria-live="polite"></div>
    </div>
@@ -218,6 +220,10 @@ function islandTour(start=0,match=null){
   $('trialHint2').textContent=s.sparks<2?'Need 2 sparks':trialOutcome(s,2).dealt+' damage';
   for(let k=0;k<3;k++)$('trialAction'+k).disabled=k===2&&s.sparks<2;
   if(s.practice)sparHint(s);
+  if(s.showdown&&!s.round){
+   $('trialTell').textContent='Heavy hit · '+damage+' damage. Guard or trade signatures.';
+   $('trialAction2').classList.add('sparGuide')
+  }else if(s.showdown)$('trialAction2').classList.remove('sparGuide');
   if(cup)relayHUD(s)
  }
  async function transformFighter(s,own,id,src){
@@ -247,7 +253,7 @@ function islandTour(start=0,match=null){
   if(guard)guard.classList.add('braced');
   if(s.custom)$('trialTell').className='trialTell';
   $('trialTell').textContent=(s.custom?(own?'You':'Rival'):names[id])+' · '+(burst?(m.name||'Signature'):'Strike');
-  const special=big&&firstStrikes.play(own,id,targetId,block,true);
+  const special=big&&wildRush.play(own,id,targetId,block,true);
   if(special)await special;
   else if(big){
    battleMotion.pose(src,305,844,id);
@@ -332,7 +338,7 @@ function islandTour(start=0,match=null){
   $('trialOther').onclick=leaveMatch
  }
  function result(s){
-  if(s.practice){current=null;esc=null;return match.complete(s)}
+  if(s.practice||s.showdown){current=null;esc=null;return match.complete(s)}
   if(s.custom)return exhibitionResult(s);
   const won=s.rival===0;
   if(won)circuitWins.add(i);

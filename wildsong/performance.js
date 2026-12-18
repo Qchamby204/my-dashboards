@@ -100,8 +100,8 @@ async function fx(own,m){
  }
  const heavy=own?B.powered:heavyTurn();
  const blocked=!own&&B.guarding;
- if(!m.finale&&m.key==='s'+actor.id){
-  const special=firstStrikes.play(own,actor.id,other.id,blocked,heavy);
+ if(m.key==='s'+actor.id||!own&&legendFight()&&heavy&&hasCoilPose(actor.id)){
+  const special=wildRush.play(own,actor.id,other.id,blocked,heavy,!!m.finale);
   if(special)return special
  }
  const cinematic=!!m.finale||(!own&&legendFight()&&heavy)||

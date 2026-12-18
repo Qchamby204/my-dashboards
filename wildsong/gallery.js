@@ -73,6 +73,7 @@ function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
   if(n!==index||!playback.paused)playback.pose=0;
   index=(n+ids.length)%ids.length;
   const id=ids[index],t=affinity[id],rare=mythicArt(id);
+  wildRush.warm(id,alternate);
   const other=rare?radianceArt(id):finalStarter(id)?awakeImg(id):null;
   const label=rare?'Crowned':'Awakened',title=alternate&&finalStarter(id)?awakenedTitle(id):names[id];
   const bg=secretId(id)?lairArt(id):guideBackdrop(id);

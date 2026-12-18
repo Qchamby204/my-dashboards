@@ -23,14 +23,15 @@ async function verify(){
  send(root+'legends.html');await active;assert.equal(skipped,2);
  send(root+'arena.html');await active;assert.equal(skipped,3);
  send(root+'cup.html');await active;assert.equal(skipped,4);
- send(root+'sub/playtime.html');send(root+'sub/spar.html');send(root+'sub/legends.html');send('https://example.org/legends.html');send(root+'sub/arena.html');send(root+'sub/cup.html');assert.equal(skipped,4);
+ send(root+'sub/playtime.html');send(root+'sub/showdown.html');send(root+'sub/spar.html');send(root+'sub/legends.html');send('https://example.org/legends.html');send(root+'sub/arena.html');send(root+'sub/cup.html');assert.equal(skipped,4);
  send(root+'playtime.html');await active;assert.equal(skipped,5);
  send(root+'spar.html');await active;assert.equal(skipped,6);
+ send(root+'showdown.html');await active;assert.equal(skipped,7);
  events.activate({waitUntil:p=>active=p});await active;
  assert.equal(claimed,1);assert.deepEqual(removed,['wildsong:/my-dashboards/wildsong/:old']);
  assert.deepEqual([...cache.keys()],assets.slice(0,2).map(k=>root+k));
  const page=read('play.html').split('<script>')[1].split('</script>')[0];
- for(const launcher of ['play.html','legends.html','arena.html','cup.html','playtime.html','spar.html'])for(const state of ['no-worker','installed','waiting','offline']){
+ for(const launcher of ['play.html','legends.html','arena.html','cup.html','playtime.html','spar.html','showdown.html'])for(const state of ['no-worker','installed','waiting','offline']){
   let target='',applied=false;
   const latest={state:'installed',addEventListener:(event,fn)=>latest.onchange=fn,postMessage(msg){
    assert.equal(msg.type,'wildfront-launch');applied=true;latest.state='activated';latest.onchange()
@@ -39,7 +40,7 @@ async function verify(){
   const sw={controller:state!=='no-worker',getRegistration:async()=>reg};
   vm.runInNewContext(page,{URL,navigator:{serviceWorker:sw,onLine:state!=='offline'},setTimeout:()=>{},location:{href:root+launcher,replace:x=>target=x}});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(target,launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='play.html'?'./':launcher==='cup.html'?'./#cup':launcher==='arena.html'?'./#arena':'./#legends/276');assert.equal(applied,state==='waiting')
+  assert.equal(target,launcher==='showdown.html'?'./#showdown':launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='play.html'?'./':launcher==='cup.html'?'./#cup':launcher==='arena.html'?'./#arena':'./#legends/276');assert.equal(applied,state==='waiting')
  }
  console.log('Fresh start, cached launch, update, scoped resource reuse and offline return passed.')
 }
