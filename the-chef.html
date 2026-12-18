@@ -112,7 +112,7 @@ footer .row{justify-content:center}
 <link rel="stylesheet" href="shared/chef-hud.css?v=5a31a795394a">
 <script src="shared/hud-core.js?v=216f0fc60def" defer></script>
 <script src="shared/chef-hud.js?v=94c47792747a" defer></script>
-<link rel="stylesheet" href="shared/chef-kitchen.css?v=83d459a6511c">
+<link rel="stylesheet" href="shared/chef-kitchen.css?v=9f36f9a2c98c">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=b935873a76d5">
@@ -244,7 +244,7 @@ footer .row{justify-content:center}
   <div id="picker-results"></div>
 </dialog>
 <dialog id="prep-dialog" aria-labelledby="prep-title">
-  <div class="cc-cook-heading"><h2 id="prep-title">How many days?</h2><button id="prep-close" class="ghost">Cancel</button></div>
+  <div class="cc-cook-heading"><h2 id="prep-title">How many days?</h2><button id="prep-close" class="ghost" aria-label="Cancel meal plan">×</button></div>
   <form id="prep-form">
     <p id="prep-recipe-name"></p>
     <label class="k-start-field" id="prep-start-field">Start on <select id="prep-start"></select></label>
@@ -254,8 +254,7 @@ footer .row{justify-content:center}
       <label>People eating <input id="prep-per-day" aria-describedby="prep-coverage prep-error" type="number" inputmode="numeric" min="1" max="500" step="1" value="1" required></label>
       <label id="prep-lunch-field">Extra lunch portions <input id="prep-lunch" type="number" inputmode="numeric" min="0" max="499" value="0" required></label>
     </div>
-    <p id="prep-original-yield" class="summary"></p>
-    <details class="cc-help"><summary aria-label="How Le Chef calculates portions"><span aria-hidden="true">i</span></summary><p id="prep-yield-basis"></p></details>
+    <details id="prep-help" class="k-yield-info"><summary id="prep-original-yield"></summary><p id="prep-yield-basis"></p></details>
     <p id="prep-coverage" role="status" aria-live="polite"></p>
     <details id="prep-ingredients-preview" class="chef-portion-settings"><summary>Scaled ingredients</summary><ul id="prep-ingredients"></ul></details>
     <div id="prep-error" role="alert"></div>
@@ -266,8 +265,8 @@ footer .row{justify-content:center}
 <dialog id="cook-dialog" aria-labelledby="cook-title">
   <div class="cc-cook-heading"><h2 id="cook-title"></h2><button id="cook-close" aria-label="Close cooking view">×</button></div>
   <div class="cc-cook-controls"><label for="cook-servings">Servings</label><input id="cook-servings" type="number" min="1" max="500" step="1"><span id="cook-time"></span></div>
-  <p id="cook-yield" class="summary"></p><button id="cook-edit-prep" class="ghost" hidden>Edit preparation</button><button type="button" id="cook-plan" hidden>Plan this meal</button>
-  <details class="cc-help"><summary aria-label="About serving adjustments"><span aria-hidden="true">i</span></summary><p>Servings are total recipe portions, including any you want left over; some baked goods count individual pieces. Batches are full copies of recipes with unknown portion yield. Ingredient quantities follow the chosen amount. Per-item references and alternatives stay as written. Method quantities, timings, and temperatures stay as written; use the scaled ingredient list and check doneness. Changing the amount for a planned meal also updates its groceries. Checklist ticks last for this cooking session.</p></details>
+  <details id="cook-help" class="k-yield-info"><summary id="cook-yield"></summary><p>Changing servings updates ingredient quantities and any planned groceries. For recipes with no serving count, choose a number of whole batches. The method keeps the original amounts, times and temperatures. Use the scaled list and check for doneness. Checkmarks last until you close this recipe.</p></details>
+  <div class="k-cook-tools"><button id="cook-edit-prep" class="ghost" hidden>Edit preparation</button><button type="button" id="cook-plan" hidden>Plan this meal</button></div>
   <div id="cook-source"></div><details id="cook-lunch" class="k-lunch-note" hidden></details>
   <nav id="cook-nav" aria-label="Cooking view"><button data-cook-view="ingredients" aria-pressed="true">Ingredients</button><button data-cook-view="method" aria-pressed="false">Method</button></nav>
   <section id="cook-pantry" aria-label="Ingredients"><div id="cook-ingredients" class="cc-cook-checks"></div><button type="button" id="cook-start-method" class="primary">Start method</button></section>
@@ -301,7 +300,7 @@ const MOODS = [
 const RECIPES = [];
 function r(id,name,meal,time,servings,protein,cal,tags,ingredients,steps){
   RECIPES.push({id,name,meal,time,servings,protein,cal,tags,steps,
-    ingredients:ingredients.map(([q,n,c])=>({q,n,c}))});
+    ingredients:ingredients.map(([q,n,c,detail])=>({q,n,c,...detail}))});
 }
 /* breakfast */
 r('b01','Steak and Egg Breakfast Hash','breakfast',30,4,38,540,['weekend','blackstone','comfort'],
@@ -1819,6 +1818,40 @@ const newDinners = [
 kitchenRecipes.unshift(...newDinners);
 const dessertRecipes = [
   {
+    id:"sweet-brioche-anglaise", name:"Brioche bread pudding with vanilla crème anglaise", meal:"dessert", time:70, servings:2,
+    intro:"A thin demerara crust gives way to soft, custardy brioche. Pour warm vanilla crème anglaise around the pudding so the buttery tips stay crisp.",
+    tags:["treat","comfort","datenight"],
+    ingredients:[
+      ["110 g","day-old brioche","starch"],
+      ["10 g","unsalted butter","dairy"],
+      ["1","large eggs","dairy",{part:"whole"}],
+      ["20 g","light brown sugar","baking"],
+      ["120 ml","whole milk","dairy"],
+      ["50 ml","whipping cream","dairy"],
+      ["1/2 tsp","vanilla bean paste","baking"],
+      ["1/4 tsp","ground cinnamon","baking"],
+      ["1/8 tsp","fine salt","pantry"],
+      ["2 tsp","demerara sugar","baking"],
+      ["100 ml","whole milk","dairy"],
+      ["50 ml","whipping cream","dairy"],
+      ["1/2 tsp","vanilla bean paste","baking"],
+      ["2","large eggs","dairy",{part:"yolk"}],
+      ["20 g","granulated sugar","baking"]
+    ],
+    groups:{0:"Bread pudding",10:"Vanilla crème anglaise"},
+    stepTitles:["Toast the brioche","Mix the custard","Soak the bread","Bake until golden","Warm the vanilla cream","Temper the yolks","Thicken the anglaise","Serve warm"],
+    steps:[
+      "Heat the oven to 325°F (160°C). Tear the brioche into 3 cm pieces. Spread on a tray and toast for 7–9 minutes, until dry at the edges but still pale. Raise the oven to 350°F (175°C).",
+      "Use half the butter to grease one 300 ml ramekin per person. Whisk the whole egg with the brown sugar. If you need half an egg, beat one and weigh out 25 g. Whisk in the pudding milk, cream, vanilla, cinnamon and salt.",
+      "Fold the toasted brioche into the custard. Let it soak for 15 minutes, turning gently halfway through. Divide the bread and any custard between the ramekins. Leave a few corners poking up.",
+      "Dot the tops with the remaining butter and scatter over the demerara. Bake on the tray for 25–30 minutes. Set a timer for 15 minutes to start the sauce. The puddings are ready when puffed and golden with a centre temperature of 165°F (74°C). Rest for 5 minutes.",
+      "While the pudding bakes, set a fine sieve over a jug. Warm the milk, cream and vanilla for the anglaise in a small saucepan over medium-low heat until steaming.",
+      "Whisk the egg yolks and granulated sugar together in a heatproof bowl. Slowly pour in half the hot vanilla cream, whisking constantly. Stir the mixture back into the pan.",
+      "Cook over low heat for 3–6 minutes, sweeping the base and corners with a spatula. At 180°F (82°C), the sauce should coat the spatula and hold a clean line drawn through it. Strain straight into the jug. Do not let it boil.",
+      "Run a small knife around each pudding and lift it into a shallow bowl, crisp side up. Pour the warm anglaise around the base and bring the rest to the table."
+    ]
+  },
+  {
     id:"sweet-hazelnut-affogato", name:"Dark chocolate and hazelnut affogato", meal:"dessert", time:10, servings:2,
     intro:"A shot of espresso melts a pocket of chocolate beneath the ice cream. Toasted hazelnuts give the last spoonful a little crunch.",
     tags:["quick","treat","datenight"],
@@ -2064,10 +2097,14 @@ const dessertRecipes = [
 ];
 for(const dish of [...kitchenRecipes,...dessertRecipes]){
   r(dish.id,dish.name,dish.meal||'dinner',dish.time,dish.servings,null,null,dish.tags,dish.ingredients,dish.steps);
-  RECIPES[RECIPES.length-1].intro=dish.intro;
+  const recipe=RECIPES.at(-1);
+  recipe.intro=dish.intro;
+  if(dish.groups)recipe.groups=dish.groups;
+  if(dish.stepTitles)recipe.stepTitles=dish.stepTitles;
 }
 
 const kitchenNotes = {
+  "sweet-brioche-anglaise":["brioche-anglaise","Oven","Serve warm","For two, try one buttered 600 ml baking dish. Keep the same depth and check the centre before serving. Spoon the pudding into bowls so each person gets a crisp corner."],
   "kitchen-gochujang-pork":["gochujang-pork","Pot + skillet","Hot bowl","Chill the rice and pork promptly in shallow containers. Pack the slaw separately. Add a spoonful of water to the rice and reheat the bowl to 165°F (74°C) before piling on the slaw."],
   "kitchen-kimchi-rice":["kimchi-rice","Skillet","Hot bowl","Spread extra fried rice in shallow containers and refrigerate promptly. Pack the eggs separately. Reheat both to 165°F (74°C), stirring the rice halfway through, and add the reserved sesame seeds."],
   "kitchen-sesame-soba":["sesame-soba","Pot + skillet","Eat cold","Coat the drained noodles with a little dressing to keep them loose. Chill the sliced steak alongside them. Pack cucumber ribbons and the remaining dressing separately, then toss at lunch."],
@@ -2251,6 +2288,10 @@ function planningStart(){ui.weekStart=localDateKey();return ui.weekStart;}
 function weekdayName(date){return DAYS[(new Date(date+'T12:00:00').getDay()+6)%7][1];}
 function windowDayLabel(date){return date===ui.weekStart?'Today':date===datePlus(ui.weekStart,1)?'Tomorrow':date<ui.weekStart?'Started earlier':weekdayName(date);}
 function planningDays(){return Array.from({length:7},(_,i)=>{const date=datePlus(ui.weekStart,i),[key]=DAYS[(new Date(date+'T12:00:00').getDay()+6)%7];return {date,key,label:windowDayLabel(date),weekday:weekdayName(date),number:i+1};});}
+function planningDateLabel(d){
+  if(d.date===ui.weekStart||d.date===datePlus(ui.weekStart,1))return d.label;
+  return new Date(d.date+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+}
 function inPlanningWindow(date){return date>=ui.weekStart&&date<datePlus(ui.weekStart,7);}
 function visiblePreparations(){return allPreparations().filter(p=>preparationDays(p).some(d=>inPlanningWindow(d.date)));}
 function preparationCoverage(p){const days=preparationDays(p).filter(d=>inPlanningWindow(d.date));return days.length?windowDayLabel(days[0].date)+(days.length>1?'–'+windowDayLabel(days.at(-1).date):''):'Outside this plan';}
@@ -2549,7 +2590,7 @@ function pickerIngredient(x,key){
   return !!patterns[key]&&x.ingredients.some(i=>!(/\b(?:stock|broth|bouillon)\b/i.test(i.n))&&patterns[key].test(i.n.toLowerCase()));
 }
 function plannerRecipes(meal,filters=pickerDefaults()){
-  const terms=filters.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms=recipeSearchText(filters.search.trim()).split(/\s+/).filter(Boolean);
   return availableRecipes().filter(x=>{
     if(!MEALS.includes(x.meal)||(meal==='all'?filters.meal&&filters.meal!=='all'&&x.meal!==filters.meal:x.meal!==meal))return false;
     if(filters.category!=='all'&&recipeCategory(x)!==filters.category)return false;
@@ -2558,7 +2599,7 @@ function plannerRecipes(meal,filters=pickerDefaults()){
     if(filters.style!=='all'&&!(x.tags.includes(filters.style)||filters.style==='quick'&&Number.isFinite(x.time)&&x.time<=30))return false;
     if(filters.time&&(!Number.isFinite(x.time)||x.time>filters.time))return false;
     if(filters.favourites&&!state.favourites[x.id])return false;
-    const text=[x.name,...x.ingredients.map(i=>i.n),...x.steps,x.source?.title,x.source?.author,recipeCategory(x)].join(' ').toLowerCase();
+    const text=recipeSearchText([x.name,...x.ingredients.map(i=>i.n),...x.steps,x.source?.title,x.source?.author,recipeCategory(x)].join(' '));
     return terms.every(term=>text.includes(term));
   }).sort(recipeNameOrder);
 }
@@ -2578,15 +2619,42 @@ function plannedRecipes(){
   }
   return [...selected.values()].sort((a,b)=>recipeNameOrder(a.recipe,b.recipe));
 }
-function ingredientLabel(i){return (i.section?i.section+' · ':'')+i.n;}
+function ingredientLabel(i,factor=1){
+  if(i.part==='whole'||i.part==='yolk'){
+    const singular=parseQty(i.q).n*factor<=1;
+    return (i.part==='whole'?'large egg':'large egg yolk')+(singular?'':'s');
+  }
+  return (i.section?i.section+' · ':'')+i.n;
+}
 function ingredientFactor(i,factor){return i.fixedBatch?1:factor;}
-function ingredientText(i,factor=1){return i.raw&&ingredientFactor(i,factor)===1?i.raw:[scaledQty(i.q,ingredientFactor(i,factor)),ingredientLabel(i)].filter(Boolean).join(' ');}
+function ingredientText(i,factor=1){return i.raw&&ingredientFactor(i,factor)===1?i.raw:[scaledQty(i.q,ingredientFactor(i,factor)),ingredientLabel(i,factor)].filter(Boolean).join(' ');}
+// Keep the same sections and quantities in the recipe, checklist and meal planner.
+function ingredientRows(recipe,view,factor=1,showMatch=false){
+  return recipe.ingredients.map((i,n)=>{
+    const group=recipe.groups?.[n],heading=group?'<strong class="k-ingredient-group">'+esc(group)+'</strong>':'';
+    if(view==='prep')return i.prepared?'':'<li>'+heading+esc(ingredientText(i,factor))+'</li>';
+    const scale=ingredientFactor(i,factor),qty=scaledQty(i.q,scale);
+    const line=(i.raw&&scale===1)||!qty?'<span class="k-ing-raw">'+esc(ingredientText(i,factor))+'</span>':
+      '<span class="k-ing-qty">'+esc(qty)+'</span> <span>'+esc(ingredientLabel(i,scale))+'</span>';
+    if(view==='cook')return heading+'<label><input type="checkbox" data-cook-ingredient="'+n+'"'+(cookSession.checked[n]?' checked':'')+'><span class="k-ing-line">'+line+'</span></label>';
+    const cls=showMatch&&ui.picks.size?(ui.picks.has(i.n)?'have':'need'):'';
+    return '<li class="'+cls+'">'+heading+'<span class="k-ing-line">'+line+'</span></li>';
+  }).join('');
+}
+function methodRows(recipe,checklist=false){
+  return recipe.steps.map((step,n)=>{
+    const title=recipe.stepTitles?.[n];
+    const text=(title?'<strong class="k-step-title">'+esc(title)+'</strong>':'')+esc(step);
+    return checklist?'<li><label><input type="checkbox" aria-label="Step '+(n+1)+' complete"><span>'+text+'</span></label></li>':'<li>'+text+'</li>';
+  }).join('');
+}
+function recipeSearchText(value){return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function mealOk(x){return ui.meal==='all' || x.meal===ui.meal;}
 function searchOk(x){
-  const q = ui.search.trim().toLowerCase(); if(!q) return true;
+  const q = recipeSearchText(ui.search.trim()); if(!q) return true;
   const source=x.source;
-  const food=[x.name,x.meal,...x.ingredients.map(i=>i.n)].join(' ').toLowerCase();
-  const details=[...x.steps,source?.title,source?.category,source?.author,source?.recipeBookCategory,...(source?.references||[]).map(r=>r.author)].join(' ').toLowerCase();
+  const food=recipeSearchText([x.name,x.meal,...x.ingredients.map(i=>i.n)].join(' '));
+  const details=recipeSearchText([...x.steps,source?.title,source?.category,source?.author,source?.recipeBookCategory,...(source?.references||[]).map(r=>r.author)].join(' '));
   return details.includes(q)||q.split(/\s+/).every(term=>food.includes(term));
 }
 function reshuffle(){ui.shuffleKeys={};RECIPES.forEach(x=>ui.shuffleKeys[x.id]=Math.random());}
@@ -2629,7 +2697,7 @@ function parseQty(q){
   const unit = m[2].trim();
   return {n,unit,key:unit.toLowerCase().replace(/s$/,'')};
 }
-const FRACTIONS = [[0.25,'1/4'],[1/3,'1/3'],[0.5,'1/2'],[2/3,'2/3'],[0.75,'3/4']];
+const FRACTIONS = [[1/16,'1/16'],[1/8,'1/8'],[0.25,'1/4'],[1/3,'1/3'],[0.5,'1/2'],[2/3,'2/3'],[0.75,'3/4']];
 function fmtNum(n){
   const whole = Math.floor(n), rem = n-whole;
   if(Math.abs(rem)<1e-8) return String(whole);
@@ -2704,8 +2772,10 @@ function openCook(id,slot,trigger){
   document.getElementById('cook-yield').textContent=prep&&recipe.intro&&recipe.meal==='dinner'?`${prep.perDay} per dinner · ${prep.days} night${prep.days===1?'':'s'}${lunchLabel(prep)}`:prep?`${preparationDays(prep).length} day${preparationDays(prep).length===1?'':'s'} · ${prep.perDay} portion${prep.perDay===1?'':'s'} per day · ${preparationCoverage(prep)}. Make ${cookingPortions(prep)} portions${lunchLabel(prep)} using ${fmtNum(preparationFactor(prep))}× the original recipe. The ingredient list below covers all linked days.${prep.days!==undefined?' '+planningYieldText(recipe)+(planningYield(recipe).estimated?' · Le Chef estimate.':'.'):''}`:'Original recipe: '+fullYield(recipe)+'.'+(slot?' This amount is saved in your week plan.':'');
   const lunch=document.getElementById('cook-lunch');
   if(lunch){lunch.open=false;const note=kitchenNotes[id];lunch.hidden=!note;lunch.innerHTML=note?'<summary>'+(recipe.meal==='dessert'?'Serving tip':'Tomorrow’s lunch')+'</summary><p>'+esc(note[3])+'</p>':'';}
+  const help=document.querySelector('#cook-help');
+  if(help)help.open=false;
   renderCookIngredients();
-  document.getElementById('cook-steps').innerHTML=recipe.steps.map((step,n)=>'<li><label><input type="checkbox" aria-label="Step '+(n+1)+' complete"><span>'+esc(step)+'</span></label></li>').join('');
+  document.getElementById('cook-steps').innerHTML=methodRows(recipe,true);
   updateCookingProgress();
   showCookView('ingredients');
   document.getElementById('cook-dialog').showModal();
@@ -2718,13 +2788,21 @@ function showCookView(view){
   pantry.hidden=view!=='ingredients';method.hidden=view!=='method';
   document.querySelectorAll('[data-cook-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cookView===view)));
 }
+function switchCookView(view){
+  const dialog=$('#cook-dialog'),nav=$('#cook-nav');
+  showCookView(view);
+  // A sticky tab keeps its screen position even when the previous list was scrolled.
+  dialog.scrollTop=0;
+  dialog.scrollTop=Math.max(0,nav.getBoundingClientRect().top-dialog.getBoundingClientRect().top-10);
+  nav.querySelector('[data-cook-view="'+view+'"]').focus({preventScroll:true});
+}
 function updateCookingProgress(){
   const steps=[...document.querySelectorAll('#cook-steps input')],done=steps.filter(s=>s.checked).length;
   document.getElementById('cook-step-progress').textContent=done===steps.length&&steps.length?'All steps checked · enjoy your meal':done+' of '+steps.length+' steps checked';
 }
 function renderCookIngredients(){
   const recipe=BY_ID[cookSession.id],factor=cookSession.factor??cookSession.servings/recipe.servings;
-  document.getElementById('cook-ingredients').innerHTML=recipe.ingredients.map((i,n)=>'<label><input type="checkbox" data-cook-ingredient="'+n+'"'+(cookSession.checked[n]?' checked':'')+'><span>'+esc(ingredientText(i,factor))+'</span></label>').join('');
+  document.getElementById('cook-ingredients').innerHTML=ingredientRows(recipe,'cook',factor);
 }
 function groceryList(){
   const agg = {};
@@ -2760,7 +2838,13 @@ function shoppingGroups(){
   return groups;
 }
 function itemChecked(item,checks){return item.extraId?item.checked:!!checks[item.n];}
-function groceryQuantity(item){return item.q.trim()||'Quantity not specified — confirm';}
+function groceryQuantity(item){
+  // A recipe can use half a beaten egg. Buy whole eggs after combining batches.
+  if(!item.extraId&&item.n==='large eggs'&&item.qs?.every(p=>typeof p==='object'&&!p.unit)){
+    return String(Math.ceil(item.qs.reduce((sum,p)=>sum+p.n,0)));
+  }
+  return item.q.trim()||'Quantity not specified — confirm';
+}
 function groceryCheckKey(){
   // Checks follow the actual preparations while the seven-day window moves forward.
   // A changed quantity or newly selected preparation gets a fresh shopping list.
@@ -2941,7 +3025,7 @@ function openMenuPlanner(){
   const dates=planningDays().filter(d=>!mealAt(d.date,'dinner'));
   $('#menu-title').textContent=menu.name;
   $('#menu-note').textContent=dates.length<3?'You have '+dates.length+' open dinner nights. Free up three nights in Plan, or add one meal from Recipes.':menu.note;
-  $('#menu-dates').innerHTML=menu.ids.map((id,i)=>'<label class="k-menu-date"><strong>'+esc(BY_ID[id].name)+'</strong><select aria-label="Night for '+esc(BY_ID[id].name)+'"><option value="">Choose a night</option>'+dates.map((d,n)=>'<option value="'+d.date+'" '+(i===n?'selected':'')+'>'+esc(d.label)+' · '+new Date(d.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+'</option>').join('')+'</select></label>').join('');
+  $('#menu-dates').innerHTML=menu.ids.map((id,i)=>'<label class="k-menu-date"><strong>'+esc(BY_ID[id].name)+'</strong><select aria-label="Night for '+esc(BY_ID[id].name)+'"><option value="">Choose a night</option>'+dates.map((d,n)=>'<option value="'+d.date+'" '+(i===n?'selected':'')+'>'+esc(planningDateLabel(d))+'</option>').join('')+'</select></label>').join('');
   $('#menu-lunch').checked=true;
   updateMenuPreview();
   $('#menu-dialog').showModal();
@@ -3026,10 +3110,6 @@ function cardHtml(x,showMatch){
   const fav = !!state.favourites[x.id];
   const mi = matchInfo(x);
   const match = showMatch && ui.picks.size ? `<span class="match ${mi.pct<0.34?'low':''}">${mi.have} of ${mi.total} on hand</span>` : '';
-  const ing = x.ingredients.map(i=>{
-    const cls = showMatch && ui.picks.size ? (ui.picks.has(i.n)?'have':'need') : '';
-    return `<li class="${cls}">${i.raw?esc(i.raw):`<span class="mono" style="font-size:11px;color:var(--muted)">${esc(i.q)}</span> ${esc(ingredientLabel(i))}`}</li>`;
-  }).join('');
   return `<article class="card recipe-card" data-id="${x.id}" aria-label="${esc(x.name)}">
     <div class="k-card-head"><div class="top"><span class="badge">${esc(lunch?.[1]||x.meal)}</span><h3>${esc(x.name)}</h3></div>${photo?'<img class="k-thumb" src="'+photo+'" width="110" height="95" loading="lazy" alt="">':''}</div>
     <div class="meta recipe-facts"><span><small>Time</small><strong>${esc(recipeTime(x))}</strong></span><span><small>Yield</small><strong>${esc(recipeYield(x))}</strong></span>${Number.isFinite(x.protein)?`<span><small>Protein</small><strong>${x.protein} g</strong></span>`:''}</div>
@@ -3041,6 +3121,10 @@ function cardHtml(x,showMatch){
     <div class="recipe-main-actions"><button class="primary cc-cook-open" data-cook="${x.id}">Cook</button>
     ${MEALS.includes(x.meal)?'<button class="chef-card-plan" data-add>'+(x.meal==='dessert'?'Plan dessert':'Plan meal')+'</button>':''}
     <button class="heart ${fav?'on':''}" data-fav aria-label="Favourite ${esc(x.name)}" aria-pressed="${!!fav}" title="Favourite">♥</button></div>
+    <details class="more k-instructions"><summary>Ingredients and method</summary>
+      <h4>Ingredients</h4><ul>${ingredientRows(x,'card',1,showMatch)}</ul>
+      <h4>Method</h4><ol>${methodRows(x)}</ol>
+    </details>
     <details class="more cc-recipe-options"><summary>Recipe options${fav?' · Saved':''}${rating?' · '+rating+'/5':''}</summary>
     <button data-cooked>I've cooked this · ${state.recipeFeedback?.[x.id]?.verdict==='again'?'In our rotation':state.recipeFeedback?.[x.id]?.verdict==='not-again'?'Not again':'Make again?'}</button>
     <div class="actions">
@@ -3050,10 +3134,6 @@ function cardHtml(x,showMatch){
       </div>
     </div><button class="cc-delete-recipe" data-delete-recipe aria-label="Permanently delete ${esc(x.name)}">Permanently delete recipe</button></details>
     ${sourceDetails(x)}
-    <details class="more"><summary>Ingredients and method</summary>
-      <h4>INGREDIENTS</h4><ul>${ing}</ul>
-      <h4>METHOD</h4><ol>${x.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-    </details>
   </article>`;
 }
 function recipeFeedback(id){
@@ -3230,7 +3310,7 @@ function openPreparationEditor(recipeId,date,trigger,options={}){
   $('#prep-save').textContent=existing?'Save changes':'Save meal plan';
   $('#prep-recipe-name').textContent=recipe.name;
   const dateSelect=$('#prep-start');
-  dateSelect.innerHTML=planningDays().map(d=>`<option value="${d.date}">${esc(d.label)} · ${d.date}</option>`).join('');
+  dateSelect.innerHTML=planningDays().map(d=>`<option value="${d.date}">${esc(planningDateLabel(d))}</option>`).join('');
   dateSelect.value=startDate;
   $('#prep-start-field').hidden=!!existing||!!options.legacySlot;
   $('#prep-for-two').hidden=!!existing;
@@ -3243,6 +3323,8 @@ function openPreparationEditor(recipeId,date,trigger,options={}){
   $('#prep-original-yield').textContent=planningYieldText(recipe)+(yieldInfo.estimated?' · Le Chef estimate':' · from recipe');
   $('#prep-yield-basis').textContent=yieldInfo.basis+' One portion per person, per day. Le Chef calculates days × people, then scales the original ingredients to that total. '+(yieldInfo.estimated?'This is a planning estimate, not a confirmed serving count. ':'')+'Amounts missing from the source remain marked for confirmation in the shopping list.';
   $('#prep-replace').checked=false;
+  const help=$('#prep-help');
+  if(help)help.open=false;
   $('#prep-ingredients-preview').open=false;
   $('#prep-remove').hidden=!existing;
   updatePreparationPreview();$('#prep-dialog').showModal();$('#prep-dialog').scrollTop=0;$('#prep-close').focus();
@@ -3269,7 +3351,7 @@ function updatePreparationPreview(){
   const portions=cookingPortions(draft)+(cookingPortions(draft)===1?' portion':' portions');
   const extras=draft.lunchPortions?' + '+draft.lunchPortions+(draft.lunchPortions===1?' packed lunch':' packed lunches'):'';
   $('#prep-coverage').textContent=windowDayLabel(draft.startDate)+' · '+(days.length===1?people:span+' to cover. '+people+' × '+span)+extras+' = '+portions+' to make. Groceries calculated once.';
-  $('#prep-ingredients').innerHTML=BY_ID[draft.recipeId].ingredients.filter(i=>!i.prepared).map(i=>'<li>'+esc(ingredientText(i,factor))+'</li>').join('');
+  $('#prep-ingredients').innerHTML=ingredientRows(BY_ID[draft.recipeId],'prep',factor);
   const conflict=preparationConflict(draft,prepEditor.legacySlot);
   $('#prep-error').textContent=conflict;$('#prep-replace-field').hidden=!conflict;
   $('#prep-save').disabled=!!conflict&&!$('#prep-replace').checked;
@@ -3482,8 +3564,8 @@ function wireEvents(){
   });
   $('#plan-undo').addEventListener('click',undoPlan);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-cook]');if(b)openCook(b.dataset.cook,b.dataset.cookSlot||null,b);});
-  $('#cook-nav').addEventListener('click',e=>{const b=e.target.closest('[data-cook-view]');if(b)showCookView(b.dataset.cookView);});
-  $('#cook-start-method').addEventListener('click',()=>{showCookView('method');document.querySelector('[data-cook-view="method"]').focus();});
+  $('#cook-nav').addEventListener('click',e=>{const b=e.target.closest('[data-cook-view]');if(b)switchCookView(b.dataset.cookView);});
+  $('#cook-start-method').addEventListener('click',()=>switchCookView('method'));
   $('#cook-steps').addEventListener('change',updateCookingProgress);
   $('#cook-close').addEventListener('click',()=>$('#cook-dialog').close());
   $('#cook-dialog').addEventListener('close',()=>{
@@ -3556,7 +3638,18 @@ function wireEvents(){
 function init(){
   storageFeedback();
   wireEvents();
+  const url=new URL(location.href),id=url.searchParams.get('recipe');
+  const linked=id&&Object.hasOwn(BY_ID,id)&&!recipeDeleted(id)?BY_ID[id]:null;
+  if(linked&&Object.hasOwn(pickIds,linked.meal))pickIds[linked.meal]=id;
   readKitchenRoute();
+  if(linked){
+    openCook(id,null,document.querySelector('.k-feature [data-cook]')||$('#f-search'));
+    $('#cook-dialog').addEventListener('close',()=>{
+      const current=new URL(location.href);
+      current.searchParams.delete('recipe');
+      history.replaceState(history.state,'',current);
+    },{once:true});
+  }
   window.addEventListener('hashchange',readKitchenRoute);
 }
 document.addEventListener('DOMContentLoaded',init);

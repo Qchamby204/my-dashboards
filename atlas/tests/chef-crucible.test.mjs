@@ -440,8 +440,8 @@ test('Fit Foodie imports every recipe page once and retains all 200 existing rec
   const separators=new Set([14,24,29,33,37,43,46,68,74,78,82,94,97,103,108]);
   const expected=Array.from({length:109},(_,i)=>i+2).filter(p=>!separators.has(p));
   assert.deepEqual(a.json('RECIPES.filter(x=>x.tags.includes("fitfoodie")).map(x=>x.source.page)'),expected);
-  assert.equal(a.run('RECIPES.length'),509);
-  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),509);
+  assert.equal(a.run('RECIPES.length'),510);
+  assert.equal(a.run('new Set(RECIPES.map(x=>x.id)).size'),510);
   assert.equal(a.run('RECIPES.filter(x=>x.source).every(x=>x.steps.every(s=>!/^Page\\b/i.test(s)))'),true);
   assert.equal(a.run('BY_ID["ff-002"].steps.length'),6);
   assert.equal(a.run('RECIPES.filter(x=>!x.source&&!x.intro).length'),200);
@@ -779,8 +779,8 @@ test('New menus consolidate shared ingredients and scale down without lunches',(
 test('The dessert shelf keeps new dishes out of dinner picks and packed lunches',()=>{
   const a=app('chef',chefState());
   const sweets=a.json('dessertRecipes');
-  assert.equal(sweets.length,12);
-  assert.equal(new Set(a.json('[...dessertRecipes,...kitchenRecipes].map(d=>kitchenPhoto(d.id))')).size,60);
+  assert.equal(sweets.length,13);
+  assert.equal(new Set(a.json('[...dessertRecipes,...kitchenRecipes].map(d=>kitchenPhoto(d.id))')).size,61);
   assert.equal(a.run('featureChoices("dinner").every(x=>x.meal==="dinner")'),true);
   assert.equal(a.run('featureChoices("dessert").every(x=>x.meal==="dessert")'),true);
   assert.equal(a.run('newDinners.length'),24);
@@ -793,7 +793,7 @@ test('The dessert shelf keeps new dishes out of dinner picks and packed lunches'
   }
   assert.equal(a.run('[...newDinners,...dessertRecipes].every(d=>BY_ID[d.id].ingredients.every(i=>CATS.some(([c])=>c===i.c)&&parseQty(i.q)?.n>0))'),true);
   a.run('ui.source="kitchen"');assert.equal(a.run('discoverList().length'),48);
-  a.run('ui.source="sweets"');assert.equal(a.run('discoverList().length'),12);
+  a.run('ui.source="sweets"');assert.equal(a.run('discoverList().length'),13);
   assert.equal(a.writes.length,0);
 });
 
@@ -812,4 +812,25 @@ test('Plan dessert beside dinner, halve it for two, then undo only the dessert',
   assert.equal(a.run('undoPlan()'),true);
   assert.equal(a.run('mealAt(ui.weekStart,"dessert")'),null);
   assert.equal(a.run('mealAt(ui.weekStart,"dinner").recipe.id'),'kitchen-gochujang-pork');
+});
+
+test('Brioche pudding and anglaise scale separately and share groceries',()=>{
+  const a=app('chef',{...chefState(),plan:{}});
+  a.run('ui.search="creme anglaise"');
+  assert.ok(a.run('discoverList().some(x=>x.id==="sweet-brioche-anglaise")'));
+  const dish='BY_ID["sweet-brioche-anglaise"]';
+  const html=a.run('ingredientRows('+dish+',"prep",2)');
+  assert.match(html,/Bread pudding.*220 g day-old brioche.*2 large eggs.*240 ml whole milk/);
+  assert.match(html,/Vanilla crème anglaise.*200 ml whole milk.*4 large egg yolks/);
+  assert.match(a.run('ingredientRows('+dish+',"prep",0.5)'),/1 large egg yolk</);
+  a.run('savePreparation(daysPlan("sweet-brioche-anglaise",planningStart(),1,2))');
+  const list=a.run('groceryExport()');
+  for(const item of ['large eggs','whole milk','whipping cream','vanilla bean paste']){
+    assert.equal(list.split(item).length,2);
+  }
+  assert.match(list,/fine salt . 1\/8 tsp/);
+  assert.equal(a.run('groceryQuantity({n:"large eggs",qs:[{n:0.5},{n:1}],q:"1 1/2"})'),'2');
+  assert.match(list,/3 large eggs|large eggs[^\n]*3/);
+  assert.match(list,/220 ml whole milk|whole milk[^\n]*220 ml/);
+  assert.match(list,/100 ml whipping cream|whipping cream[^\n]*100 ml/);
 });
