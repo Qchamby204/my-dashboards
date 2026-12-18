@@ -142,6 +142,7 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  requestAnimationFrame(drawEffect)
 }
 async function fx(own,m){
+ mythicAwaken(own,m);
  const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend'),d=own?1:-1;
  const actor=own?ally():opponent(),other=own?opponent():ally();
  if(!m.p){

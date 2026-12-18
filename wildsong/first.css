@@ -187,9 +187,9 @@
  .nightSky:has(.hasGame) .skyScript .chapterMark{font-size:11px}
 }
 
-/* Three separately illustrated phases for the final starters. */
+/* Windup, strike and recovery share one frame on stage and in the galleries. */
 .actor .coilPose{position:absolute;inset:0;visibility:hidden}
-.actor.coiling .idle,.firstScene.winding .firstPortrait,.firstScene .firstCoil{visibility:hidden}
+.actor.coiling .idle,.firstScene.winding:has(.firstCoil) .firstPortrait,.firstScene .firstCoil{visibility:hidden}
 .actor.coiling .coilPose,.firstScene.winding .firstCoil{visibility:visible}
 .firstScene .firstCoil,.firstScene .firstStrike{animation:none}
 .firstSpark{position:absolute;inset:0 0 52px;width:100%;height:calc(100% - 52px);pointer-events:none}
@@ -201,3 +201,9 @@
  .firstCaption button:not(.icon){padding-inline:7px;gap:4px;font-size:13px}
  .firstCaption button:not(.icon) svg{display:none}
 }
+
+/* A fourth title action must fit alongside the save controls on small phones. */
+.hasGame .logLinks button{font-size:clamp(12px,3.6vw,15px);gap:3px;padding-inline:3px;white-space:nowrap}
+@media (min-aspect-ratio:92/100) and (max-width:1030px){.hasGame .logLinks svg{display:none}}
+@media (max-width:365px){.logLinks button{padding-inline:2px;font-size:13px;gap:3px}}
+@media (max-height:490px) and (max-width:665px){.hasGame .logLinks button{font-size:12px;padding-inline:2px}}

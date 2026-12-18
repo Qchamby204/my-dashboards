@@ -87,7 +87,7 @@ function drawIndex(){
  const ids=names.map((_,i)=>i).slice(1).filter(id=>(filter==='all'||(filter==='here'?trackable(id):filter==='own'?bookOwn(id):!bookOwn(id)))&&(!findType||affinity[id]===findType)&&(findIsland===-1||regionsOf(id).includes(findIsland))&&(!q||bookId(id).includes(q)||(bookSeen(id)&&names[id].toLowerCase().includes(q))));
  $('bookTabs').innerHTML=['All','Recorded','Missing','Nearby'].map((n,j)=>'<button class="'+(filter===['all','own','miss','here'][j]?'selected':'')+'" onclick="setFilter(\''+['all','own','miss','here'][j]+'\')">'+n+'</button>').join('');
  $('nFound').innerHTML=grassStatus()||ids.length+' shown';
- $('guideGrid').innerHTML=ids.map(id=>`<button onclick="entry(${id})" class="entry ${bookSeen(id)?'':'unknown'} ${bookOwn(id)?'owned':''}" style="--tone:${cols[affinity[id]]}"><div class="line"><small>${bookId(id)}</small>${bookOwn(id)?ico('check'):''}</div><img src="${wildlingSrc(id)}" alt="" loading="lazy"><div>${bookSeen(id)?names[id]:'???'}</div></button>`).join('');
+ $('guideGrid').innerHTML=ids.map(id=>`<button onclick="entry(${id})" class="entry ${bookSeen(id)?'':'unknown'} ${bookOwn(id)?'owned':''}" style="--tone:${cols[affinity[id]]}"><div class="line"><small>${bookId(id)}</small>${bookOwn(id)?ico('check'):''}</div><img src="${wildlingThumb(id)}" alt="" loading="lazy"><div>${bookSeen(id)?names[id]:'???'}</div></button>`).join('');
  $('emptyGuide').innerHTML=ids.length?'':'<p class="center">'+(filter==='here'&&vaultMode?'Return to the coast to look for wildlings.':'No matches in this view.')+'</p>'+btn('Clear filters','guideUI()','small wide mt');
  over.querySelector('.scroll').scrollTop=0
 }

@@ -19,7 +19,7 @@ function initWorld(){
   deferArt(objs,i+16,'scenery/'+(i+1)+'.webp');deferArt(folk,i+16,'cast/'+(i+1)+'.webp');
   deferArt(objs,i+32,'rail/'+(i+1)+'.webp');deferArt(folk,i+32,'people/'+(i+1)+'.webp')
  }
- for(let i=1;i<=speciesTotal;i++)deferArt(wildArt,i,wildlingSrc(i))
+ for(let i=1;i<=speciesTotal;i++)deferArt(wildArt,i,wildlingThumb(i))
  window.addEventListener('resize',()=>{sizeMap();if(reel)positionCast(reel)});bindStick();
  document.addEventListener('keydown',onKey);document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
  window.addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{keys.clear();if(document.hidden&&!busy&&(mode==='map'||mode==='battle'))save()});

@@ -177,7 +177,7 @@ function finishLastVerse(){
 }
 function finale(){
  reelStart('The last crossing',8,[
-  ['The last crossing','The chain catches. Orison eases out from under the gate. For the first time in twelve years it folds both wings.',{focus:[wildlingSrc(49),wildlingSrc(50)],wideShot:true,notes:[220,330,440,494,659,784,988]}],
+  ['The last crossing','The chain catches. Orison eases out from under the gate. For the first time in twelve years it folds both wings.',{focus:[wildlingSrc(49),radianceArt(50)],wideShot:true,notes:[220,330,440,494,659,784,988]}],
   [4,()=>S.firstPassage===1?'You should have seen the first chick. It climbed onto Orison’s back and refused to get off.':'That little Bubbler led the boats home. Even the ones with engines.',{partner:originalMate(),expression:'resolved'}],
   ['Bellhaven','A line of wet footprints runs from the pier to the bakery. Beside each little print is a big one.',{bg:2}],
   [5,'I wrote “all safe” while your mother was still out there. I took her call out of the log because I’d told the fleet to turn back.',{bg:2,pair:[4,5],reaction:2,expression:'hurt'}],

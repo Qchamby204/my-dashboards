@@ -3,7 +3,7 @@
 // separate moving part, its pivot, travel, and outline in the painted sprite.
 // The body and limbs share one texture. Clipping happens before rotation, so
 // no body-sized stretch or squash is needed to bend an ear or raise a paw.
-const voiceSheets=[4,5,12,13,164,165,206,207,208,209,271,272];
+const voiceSheets=[4,5];
 const voiceRedrawn=id=>voiceSheets.includes(+id);
 const voiceRigs={
  1:['leaf',68,28,[
@@ -48,7 +48,7 @@ const voiceRigs={
 const voiceMarks=['#64ceff','#78fff5','#acff6d','#ffd665','#ff7d43','#dc9cff'];
 function voiceTag(id,act='idle'){
  // The old hinged masks do not fit separately drawn cels.
- if(finalStarter(+id)||(act==='attack'&&hasStrikePose(+id)))return '';
+ if(+id>=10||finalStarter(+id)||act==='attack')return '';
  return voiceRigs[id]?' data-voice="'+id+'" data-part="'+act+'"':''
 }
 const voiceTextures=new Map(),voiceFrames=new Map();

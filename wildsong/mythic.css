@@ -1,0 +1,44 @@
+/* Keep the sigil behind the artwork and inside its own coordinate system.
+   The stage's travel, stance and knockback can all move independently. */
+.mythSeal{
+ position:absolute;pointer-events:none;left:-9%;top:-9%;width:118%;height:118%;
+ color:var(--mythLight);opacity:.82;filter:drop-shadow(0 1px 2px #0614378c) drop-shadow(0 0 4px currentColor)
+}
+.mythOrbit{transform-origin:center;animation:mythTurn var(--period) linear var(--spin) infinite}
+@keyframes mythTurn{to{transform:rotate(1turn)}}
+.ccPortrait .mythSeal{left:0;top:-4%;width:100%;height:100%}
+.firstScene .mythSeal{color:var(--mythCrown);top:0;left:0;width:100%;height:calc(100% - 52px)}
+.firstScene.mythBook{grid-area:auto;min-height:207px;height:clamp(207px,43vh,430px)}
+.mythBook img{object-position:center}
+#game .mythBook .firstCaption h2{font-size:clamp(16px,4.7vw,22px)}
+.ccActor .mythSeal{
+ top:auto;bottom:-6%;width:122%;height:122%;left:-11%;
+ opacity:.58;filter:drop-shadow(0 0 3px currentColor);transition:color .35s,opacity .23s,scale .4s ease-out
+}
+#game #field .fighter .ccActor img{
+ scale:1.075;transform-origin:50% 100%;
+ filter:drop-shadow(0 5px 3px #091c3478) drop-shadow(0 0 5px var(--spark))
+}
+#game #field .fighter .ccActor.starTide img{filter:hue-rotate(-58deg) saturate(1.35) drop-shadow(0 0 11px #62edd6)}
+/* Switch only once the radiant cel has arrived. A slow or missing image
+   leaves the ordinary pose visible. Both give way to wind-up and attack. */
+.ccActor img.mythRadiance{position:absolute;inset:0;visibility:hidden}
+#game #field .fighter .ccActor img.mythRadiance{scale:1.12}
+#field.mythAwake #enemy .ccActor .mythSeal,
+#field .ccActor.mythRaised .mythSeal{color:var(--mythCrown);opacity:.9;scale:1.12}
+#field[data-legend=strike] #enemy .ccActor .mythSeal{opacity:.5}
+#game #field .ccActor.coiling .mythSeal{scale:.85;transition-duration:.17s}
+#game #field .ccActor.strike .mythSeal{opacity:.28}
+:is(#field.mythAwake #enemy .ccActor,#field .ccActor.mythRaised).mythDecoded .idle{visibility:hidden}
+:is(#field.mythAwake #enemy .ccActor,#field .ccActor.mythRaised).mythDecoded:not(.coiling,.strike) .mythRadiance{
+ visibility:visible;animation:mythDawn .37s ease-out
+}
+@keyframes mythDawn{
+ 0%{scale:.96;filter:brightness(1.42) drop-shadow(0 0 10px var(--spark))}
+ 58%{scale:1.11}
+}
+.mythSeal.still,.mythSeal.still .mythOrbit,.mythSeal.still ~ img,
+.stageStill .mythSeal,.stageStill .mythOrbit,.stageStill .mythRadiance{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ .mythSeal,.mythOrbit,.mythRadiance,.legendFig img,.summonDust i{animation:none!important;transition:none!important}
+}

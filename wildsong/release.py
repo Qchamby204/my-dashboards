@@ -16,8 +16,16 @@ for item in re.findall(r'(?:src|href)="([^"]+)"',source):
 for item in sorted(here.rglob('*')):
     if item.suffix not in ('.svg','.ttf','.webp','.png','.mp3'): continue
     name=item.relative_to(here).as_posix()
+    if name.startswith('front/') and not re.fullmatch(r'front/[369](?:-attack|-awake|-coil)?\.webp',name):continue
+    if name.startswith('voices/') and not re.fullmatch(r'voices/[45](?:-attack)?\.webp',name):continue
     if name not in [n.split('?')[0] for n in names]:names.append(name)
 data=json.loads((here/'art-index.json').read_text())
+# Keep historic packs in source, but skip retired drawings on device.
+if 'roster/282.webp' in data['art']:
+    retired=re.compile(r'(?:(?:pose|mon|formed|chorus)/[0-9]+|(?:fern|coral|cinder|haven)/a[0-9]+)\.webp')
+    data['art']={p:v for p,v in data['art'].items() if not retired.fullmatch(p)}
+    active={v[0] for v in data['art'].values()}
+    data['packs']={p:v for p,v in data['packs'].items() if p in active}
 data['files']=names
 version=''.join(digest(p.split('?')[0]) for p in names+['sw.js','art-index.json'])
 data['version']=hashlib.sha256(version.encode()).hexdigest()[:16]

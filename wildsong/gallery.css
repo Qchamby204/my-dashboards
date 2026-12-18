@@ -1,0 +1,105 @@
+/* A fixed frame keeps the collection controls in reach while the cards scroll. */
+#game .wildBook{height:min(100%,790px)}
+#game .wildBook .modalHead{padding:8px 14px}
+#game .wildBook .modalHead .icon{width:44px;height:44px}
+#game .wildBook .scroll{flex:1;min-height:0;padding:clamp(11px,2.2vmin,18px)}
+#wildGallery,#wildBrowse,#wildDetail{height:100%;min-height:0}
+#wildGallery [hidden]{display:none}
+#wildBrowse,#wildDetail{display:grid;gap:10px}
+#wildBrowse{grid-template-rows:auto auto minmax(80px,1fr)}
+#wildBrowse .firstTabs{grid-template-columns:1fr 1.5fr;--shine:#ffd482}
+#wildBrowse .firstTabs button{min-height:44px;font-size:clamp(14px,4vw,17px)}
+#wildFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,.52fr);gap:8px}
+#wildFilters input,#wildFilters select{
+ width:100%;min-width:0;min-height:44px;border:1px solid #c1cfd1;
+ border-radius:13px;padding:6px 10px;color:#133554;background:#fff;font-size:16px;
+ -webkit-user-select:text;user-select:text
+}
+#wildFilters input::placeholder{color:#52677c}
+#wildCount{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#wildGrid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,126px),1fr));gap:9px;align-content:start;
+ overflow:auto;overscroll-behavior:contain;scroll-padding:4px;padding:3px 1px 8px
+}
+#game #wildGallery button:focus-visible{outline:3px solid #d68d12;outline-offset:-3px}
+#game #wildGallery button:enabled:active{transform:scale(.97)}
+.wildEmpty{grid-column:1/-1;text-align:center;padding:24px 0}
+.wildEmpty p{margin-bottom:12px}
+.wildCard,.wildNeighbor{min-width:0;grid-template-columns:minmax(0,1fr)}
+.wildCard{
+ display:grid;justify-items:center;container-type:inline-size;padding:6px 3px 9px;gap:2px;
+ border-radius:16px;color:#fffbeb;border:1px solid #254969;
+ background:radial-gradient(ellipse at 50% 44%,var(--tone),#112e4a 78%);
+ box-shadow:inset 0 1px #fff3cf38,0 2px 3px #08173329
+}
+.wildCard.wildRare{border-color:#a8762e;box-shadow:inset 0 0 0 1px #ffe199,0 2px 3px #08173329}
+.wildCard span{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 5px;color:#e4f0fa;font-size:12px;font-variant-numeric:tabular-nums}
+.wildCard span svg{color:var(--shine);width:16px;height:16px}
+.wildRare span{color:#ffe3a5}
+.wildCard img{width:100%;height:clamp(78px,24vw,116px);filter:drop-shadow(0 3px 3px #0516318c)}
+.wildCard b{font-size:clamp(12px,14.7cqw,16px);line-height:1.15;letter-spacing:-.02em}
+
+/* The starter stage also drives wind-up, attack and recovery in this view. */
+#wildDetail{grid-template-rows:minmax(185px,1fr) auto auto}
+#wildScene{grid-area:1/1;height:100%;min-height:0;background-color:#132941}
+#wildScene img{height:calc(96% - 58px);object-position:center}
+#wildScene .firstSpark{height:calc(100% - 58px)}
+.wildCaption{
+ position:absolute;bottom:0;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;
+ padding:30px 5% 13px;gap:6px;
+ background:linear-gradient(transparent,#06132ec7 43%,#04122ced);
+ color:#fff;text-shadow:0 2px 5px #041426
+}
+#game .wildCaption h2{font-size:clamp(23px,6.3vmin,34px);line-height:1.12}
+.wildCaption small{color:#ffe1a7;font-size:clamp(13px,3.4vmin,16px);margin-top:2px}
+.wildCaption .type{border:1px solid #fff7dba8;border-radius:22px;flex:none;padding:6px 10px}
+.wildActions,.wildActions button,.wildPages{display:flex;align-items:center;justify-content:center;gap:8px}
+#game .wildActions button{height:48px;min-height:44px;font-size:16px;padding:6px 9px;gap:5px}
+#wildPlay{flex:1}
+#game #wildPlay[aria-pressed=true]{background:var(--veil);color:#ffde94}
+#wildForm,#wildCall{border-radius:14px;background:#e3edef;border:1px solid #bdd0d4;color:#173855}
+#wildForm[aria-pressed=true]{background:#12324f;color:#ffde94;border-color:#e1b25e}
+#wildCall{width:48px;flex:none}
+.wildPages{display:grid;grid-template-columns:1fr .8fr 1fr}
+.wildPages button{height:68px;border-radius:14px;color:#1a3854}
+.wildNeighbor{display:grid;align-content:center;justify-items:center;position:relative;background:#e8eff0;border:1px solid #cadae0;container-type:inline-size}
+.wildNeighbor img{width:66%;height:44px}
+.wildNeighbor b{font-size:clamp(12px,14cqw,15px);letter-spacing:-.02em}
+.wildNeighbor svg{position:absolute;top:calc(50% - 16px);width:16px;height:16px;color:#466886}
+#wildPrev svg{left:8px;transform:rotate(180deg)}
+#wildNext svg{right:8px}
+#wildBack{font-size:16px;background:#faf3e4;border:1px solid #e2d0ac}
+#wildBack small{font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
+#wildBack:only-child{grid-column:1/-1;height:48px}
+#wildBack:only-child small{display:none}
+@media(max-width:460px){
+ #wildGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #game .wildBook{height:min(100%,calc(100vw + 320px))}
+ #game .wildActions button{padding:5px 7px;font-size:15px}
+}
+@media(max-width:355px){
+ #wildGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #wildBrowse .firstTabs svg,#wildForm svg,#wildPlay svg{display:none}
+ .wildCaption{padding-inline:10px}
+ .wildCaption .type{padding:5px 7px}
+ #wildPrev svg{left:3px}#wildNext svg{right:3px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #game .wildBook .modalHead{padding-block:3px}
+ #wildBrowse{grid-template-columns:1.1fr 1fr;grid-template-rows:auto minmax(80px,1fr);gap:7px}
+ #wildGrid{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+ .wildCard img{height:77px}
+ #wildDetail{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr}
+ #wildScene{grid-area:1/1/3/2;min-height:180px}
+ .wildCaption{padding:24px 10px 7px}
+ .wildActions{align-self:end;flex-wrap:wrap}
+ .wildPages{align-self:start}
+ #game .wildActions button{font-size:15px;padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ #game #wildGallery button{transition:none;transform:none!important}
+}
+@media(prefers-contrast:more){
+ .wildCaption{background:#06132e}
+ .wildCard{background:#112e4a}
+}

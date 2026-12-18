@@ -84,6 +84,7 @@ function lastPartner(own=false){
 // Each signature is keyed to the move, even if an evolved partner uses an older
 // signature. The shape follows its effect, with the species setting flight and spin.
 function signatureStrike(z,id,x,y,r,phase){
+ if(mythicArt(id))return mythicImpact(z,id,x,y,r,phase);
  if([3,6,9].includes(id))return firstImpact(z,id,x,y,r,phase);
  if(phase<=0||phase>=1||!moves['s'+id])return;
  const m=moves['s'+id],ink=accents[m.t],n=4+id%7,p=1-(1-phase)**3,turn=id*2.4+phase*(id%2?-1:1)*(1.4+id%11*.12);

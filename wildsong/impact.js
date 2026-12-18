@@ -88,7 +88,6 @@ const battleMotion=(()=>{
  function pose(src,release,end,id){
   const actor=src.querySelector?.('.actor');
   if(!actor?.classList||actor.classList.contains?.('sunCrown')||motionLow)return;
-  if(voiceRedrawn(id)&&typeof hasStrikePose==='function'&&!hasStrikePose(id))return;
   const ready=cls=>actor.querySelector?.(cls)?.naturalWidth>0;
   if(!ready('.attackPose'))return;
   const token=seq,ms=rate();

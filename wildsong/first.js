@@ -1,14 +1,13 @@
 'use strict';
 // Explicit art manifest. Only finished illustrations should override earlier poses.
 const finalStarter=id=>id===3||id===6||id===9;
-const strikeSheets=new Set([
- 57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,
- 145,149,153,157,161,165,169,173,177,181,185,189,193,197,201,205,209,213,217,221,
- 224,227,230,233,236,239,242,245,248,251,254,257,260,263,266,269,272,275
-]);
-const hasStrikePose=id=>finalStarter(id)||strikeSheets.has(id);
-const coilArt=id=>'front/'+id+'-coil.webp';
-const attackArt=id=>hasStrikePose(id)?'front/'+id+'-attack.webp':voiceRedrawn(id)?wildlingSrc(id):id<=9?'first/'+id+'-pose.webp':'pose/'+id+'.webp';
+// The two guardians share the legendary presentation without changing encounter rules.
+const mythicArt=id=>id===49||id===50||secretId(id);
+const hasCoilPose=id=>finalStarter(id)||mythicArt(id);
+const hasStrikePose=id=>Number.isInteger(id)&&id>0&&id<=speciesTotal;
+const coilArt=id=>(finalStarter(id)?'front/':'roster/')+id+'-coil.webp';
+const radianceArt=id=>'roster/'+id+'-radiance.webp';
+const attackArt=id=>id>=10?'roster/'+id+'-attack.webp':finalStarter(id)?'front/'+id+'-attack.webp':voiceRedrawn(id)?'voices/'+id+'-attack.webp':'first/'+id+'-pose.webp';
 const firstTales=[
  ['A leaf-eared cub that plants acorns in its sleep.','Its striped tail marks the path through the brambles.','The first flower on its antlers opens the day a lost cub finds its way home.'],
  ['The sparks in its sneeze light the workshop lamps.','It curls its burning tail around the eggs in a cold kiln.','When its shoulder blades glow white, even the volcano falls silent.'],
@@ -40,7 +39,7 @@ function showFirst(root,j,backTo=leaveFirst){
  modal('Starter evolutions',`<article class="firstBook" style="--shine:${accents[t]};--vista:url(first/vista${final}.webp)">
  <div class="firstTabs">${all}</div>
  <section class="firstScene"><div class="firstMist"></div> <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${awake?'':voiceTag(id)}>
- ${!awake?'<img class="firstStrike"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'">':''}${trial}
+ ${!awake?'<img class="firstStrike" alt="" src="'+attackArt(id)+'">':''}${trial}
  <div class="firstCaption"><h2>${title}</h2>${action}${call}</div></section>
  <div class="firstRow">${stages}</div>
  <div class="firstWords" aria-live="polite"><b>${move}</b><p>${details}</p></div>${select}</article>`,backTo)
@@ -59,7 +58,7 @@ function firstStrike(btn,id){
 // and element drawing as the match without a turn, a save or a hit roll.
 async function trialStrike(frame,btn,id){
  if(btn.disabled)return;
- const coil=frame.querySelector('.firstCoil'),hit=frame.querySelector('.firstStrike');
+ const coil=frame.querySelector('.firstCoil')||frame.querySelector('.firstPortrait'),hit=frame.querySelector('.firstStrike');
  const canvas=frame.querySelector('.firstSpark');
  if(!coil||!hit||!canvas)return;
  btn.disabled=true;
@@ -101,7 +100,7 @@ async function trialStrike(frame,btn,id){
   if(ms>=785)frame.classList.remove('winding');
   if(z){
    z.clearRect(0,0,w,h);
-   if(ms>=355)firstImpact(z,id,x,y,r*.155,(ms-355)/670)
+   if(ms>=355)signatureStrike(z,id,x,y,r*.155,(ms-355)/670)
   }
   if(ms<1025)requestAnimationFrame(draw);
   else reset()

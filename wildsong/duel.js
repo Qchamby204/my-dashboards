@@ -39,6 +39,7 @@ function updateBattle(){
  planning=false;plannedMove='';
  paintEra();turnRibbon();
  $('field').classList.toggle('ccDusk',!!B.descent);
+ $('field').classList.toggle('mythAwake',!!B.lowCall);
  let a=ally(),e=opponent();
  $('match').innerHTML='<div class="label">'+B.title+'</div><div class="line"><span>'+(B.current?(waveType()===3?'Tide ↑ • ':'Gale ↑ • '):B.shower?'Tide ↑ • ':'')+(B.veteran?'Vet • ':B.standard?'Std • ':'')+'Turn '+B.turn+'</span>'+(wild()?'<span>'+(S.caught.includes(e.id)?'Recorded':'New species')+'</span>':'<span>'+B.foes.map((f,i)=>f.hp?'◆':'◇').join(' ')+'</span>')+'</div>';
  $('match').innerHTML+='<button class="forecast" title="See battle plan" aria-label="Battle plan and damage estimates" onclick="tacticsMenu()">'+practiceHint()+'</button>'+

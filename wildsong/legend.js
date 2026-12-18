@@ -191,7 +191,7 @@ function summon(id,again){
  over.innerHTML=`<div class="fill advent ${again?'known':''}" style="--gem:${z.ink};background-image:url(${lairArt(id)})">
  <div class="summonDust">${stars}</div>
  <div class="taleTitle"><div class="tiny gold">Legendary • ${z.place}</div><h1>${names[id]}</h1></div>
- <div class="legendFig">${img(id)}</div>
+ <div class="legendFig">${mythicHalo(id)}${img(id)}</div>
  <div class="oath box"><p>${again?z.power:z.reveal}</p><div class="line">${type(affinity[id])}<b>Lv. ${level}</b><span>${ico('chime')}${S.items.chime+S.items.prism}</span></div>
  <small>${!again?'Two prism chimes found. ':''}Guard a heavy hit or reach half HP to sing together.</small>
  <div class="actions">${btn('Leave','closeUI()','small')}${btn('Challenge','challengeLegend('+id+')','primary')}</div></div></div>`;

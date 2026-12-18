@@ -107,7 +107,7 @@ async function test(){
   assert.equal(marks.some(([,k,v])=>k==='coiling'&&v),loaded);
   assert.equal(motions.some(a=>a.id===target+'.guardShell'),guard)
  }
- for(const key of ['s3','s6','s9','s11','s120','tap','soft','lesson_mirror','a3','a1','b5','b6','a7','v2','b8','b9','a4']){
+ for(const key of ['s3','s4','s5','s6','s9','s11','s120','s52','s132','s276','s280','s282','tap','soft','lesson_mirror','a3','a1','b5','b6','a7','v2','b8','b9','a4']){
   await run(key,true,false,false,false);await run(key,false,true,true,false)
  }
  loaded=false;await run('s9',true,false,false,false);await run('tap',false,false,false,true);

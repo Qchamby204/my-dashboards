@@ -13,7 +13,7 @@ function theatreTitle(){
  const start=S?'Continue':readJourney(key).bad?'Review save':'New adventure';
  const link=(icon,label,act)=>'<button onclick="'+act+'">'+ico(icon)+label+'</button>';
  const slots=link('save','Save files','slotMenu()');
- const meet=link('team','Starters','starterLook()');
+ const meet=link('team','Starters','starterLook()')+link('book','Wildlings','wildlingGallery()');
  const second=S?link('newFile','New game','newStory()')+slots+meet:slots+meet;
  const more=S?link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
  return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/wildfront.svg" alt="Wildfront" fetchpriority="high">${chapterMark('The Last Crossing')}</div>

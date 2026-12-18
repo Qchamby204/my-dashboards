@@ -49,6 +49,6 @@ for(let i=0;i<8;i++){
  console.log(z.n,'caught •',taps,'notes •',trail.length,'steps')
 }
 assert.ok(S.flags.sevenLights);const total=S.items.prism;signalEnd();through();assert.equal(S.items.prism,total);
-for(const id of [51,52,53,54,123,132,141]){register(id);assert.ok(spiritFigure(make(id,30),true).includes('chorus/'));crownedView(id)}
+for(const id of [51,52,53,54,123,132,141]){register(id);assert.ok(spiritFigure(make(id,30),true).includes('roster/'+id+'.webp'));crownedView(id)}
 assert.equal(legendTotal(),14);assert.equal(taleCount(),4);
 console.log('Seven Crowns passed, 38 habitats, puzzle and phase saves, 7 repeat challenges, 7 captures, epilogue, 14 bonds.')

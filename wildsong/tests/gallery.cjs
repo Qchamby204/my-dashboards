@@ -12,11 +12,23 @@ const elements={},context=vm.createContext({console,assert,performance,setTimeou
  document:{getElementById:id=>elements[id]??=node(),createElement:node}});
 for(const mod of scripts)vm.runInContext(read(mod),context,{filename:mod});
 const manifest=vm.runInNewContext(read('catalog.js')+';GAME');
-const pics=manifest.files.filter(f=>f.startsWith('front/'));
-assert.equal(pics.length,68);
-assert.equal(new Set(pics.map(p=>require('node:crypto').createHash('sha256').update(bytes(p)).digest('hex'))).size,68);
+const roster=Object.keys(manifest.art).filter(f=>f.startsWith('roster/'));
+assert.equal(roster.length,578);
+const portraits=Object.keys(manifest.art).filter(f=>/^first\/[1278](-pose)?\.webp$/.test(f));
+const cards=Object.keys(manifest.art).filter(f=>f.startsWith('cards/'));
+assert.equal(cards.length,282);
+const pics=manifest.files.filter(f=>/^(front|voices)\//.test(f)).concat(roster,portraits,cards);
+assert.equal(pics.length,884);
+const archives=new Map();
+function artBytes(p){
+ if(!manifest.art[p])return bytes(p);
+ const [file,start,size]=manifest.art[p];
+ if(!archives.has(file))archives.set(file,bytes(file));
+ return archives.get(file).subarray(start,start+size)
+}
+assert.equal(new Set(pics.map(p=>require('node:crypto').createHash('sha256').update(artBytes(p)).digest('hex'))).size,884);
 for(const p of pics){
- const buf=bytes(p);
+ const buf=artBytes(p);
  assert.equal(buf.toString('ascii',0,4),'RIFF');
  assert.equal(buf.toString('ascii',8,12),'WEBP');
  assert.equal(buf.toString('ascii',12,16),'VP8X');
@@ -31,7 +43,10 @@ async function exercise(){
  cry=()=>roars++;
  requestAnimationFrame=f=>{assert(!pending);pending=f};
  function step(ms){const f=pending;pending=null;f(ms*(fast?.62:1))}
- for(let id=1;id<=speciesTotal;id++)if(hasStrikePose(id))assert(pics.includes(attackArt(id)));
+ for(let id=1;id<=speciesTotal;id++)if(hasStrikePose(id)){
+  for(const art of [wildlingSrc(id),attackArt(id),wildlingThumb(id)])assert(pics.includes(art),art);
+  if(mythicArt(id))for(const art of [coilArt(id),radianceArt(id)])assert(pics.includes(art),art)
+ }
  for(const id of [3,6,9]){
   const root=id-2;
   for(const n of [wildlingSrc(id),coilArt(id),attackArt(id),awakeImg(id)])assert(pics.includes(n));
@@ -62,6 +77,6 @@ async function exercise(){
   }
  }
  assert.equal(JSON.stringify(S),prior);
- console.log('All 68 frames, three live previews, replay, cancellation, quick mode, reduced motion and save isolation passed.');
+ console.log('All 602 illustrations and 282 thumbnails, three live previews, replay, cancellation, quick mode, reduced motion and save isolation passed.');
 }
 vm.runInContext('('+exercise.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1});

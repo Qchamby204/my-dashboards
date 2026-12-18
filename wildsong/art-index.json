@@ -207,6 +207,374 @@
   "art/players-2-983ec0cd60.zip": [
    430628,
    "983ec0cd604bd6f77cbcd6561e6b4aa003a218941839a263708e90787b67f601"
+  ],
+  "art/roster-02053fd01b5292d2.zip": [
+   360122,
+   "02053fd01b5292d27c38bdf53e26fc5901f70ac1790ee86ca83096ef33cc3b61"
+  ],
+  "art/roster-16926d8bd5c4fe49.zip": [
+   438102,
+   "16926d8bd5c4fe49201e906fc8f07398cf2cb9c322802912f7f097b18a6bcc50"
+  ],
+  "art/roster-859a9b7f878b3b01.zip": [
+   367658,
+   "859a9b7f878b3b015f2cd6a194dee59dd146e7a78f978094126419e33a3147e6"
+  ],
+  "art/roster-b631ee958fd7449f.zip": [
+   393688,
+   "b631ee958fd7449fd058927f4d1d951592d66df00f5f5b3ccd8523cf2ebfffe8"
+  ],
+  "art/roster-eeeb228d21edb238.zip": [
+   388666,
+   "eeeb228d21edb2389e43821ce65cb46bde04886b695d33b32e758371dc972401"
+  ],
+  "art/roster-31e6219070c286ec.zip": [
+   504112,
+   "31e6219070c286ecc029994dd9c4432ae85d33c9f426d7fbff9bcab45208c781"
+  ],
+  "art/roster-a61ee1b657a3ab70.zip": [
+   386268,
+   "a61ee1b657a3ab708127dcf5c996b13290427e61920012eae05d61d41527bc0e"
+  ],
+  "art/roster-ad9b9d52336f1c38.zip": [
+   505632,
+   "ad9b9d52336f1c38098a9b6f5cb42d114bcf2b5d58fb29c0a3dc79521bbd2782"
+  ],
+  "art/roster-bf72de836343e8bf.zip": [
+   482576,
+   "bf72de836343e8bf45cdfcdc8dba69263749cdb6693eb5c55d84005c5d04991e"
+  ],
+  "art/roster-2a388aac010464cf.zip": [
+   442054,
+   "2a388aac010464cfa494867268ac847296f4230bf8d27f8ca4f5fdad3fe1aef2"
+  ],
+  "art/roster-c22b6041ff761587.zip": [
+   491402,
+   "c22b6041ff761587496d5d417442f109537cb1b0c97defcb11a43c94f3312dca"
+  ],
+  "art/roster-161fa10ce1ac6870.zip": [
+   484748,
+   "161fa10ce1ac68709e8cb50167f7dc7c32c690b684ecdcd74c849d224ddef188"
+  ],
+  "art/roster-6bc44b9d26f7dfae.zip": [
+   481854,
+   "6bc44b9d26f7dfaee151842096fed6666d9803dc6cd2155b5726cf6e518574cb"
+  ],
+  "art/roster-be9873d9710e032d.zip": [
+   484792,
+   "be9873d9710e032da0a6c2c63312c387ae75a8fa959e63487f9a81da5dd91418"
+  ],
+  "art/roster-3b2cdba9531be2c3.zip": [
+   463640,
+   "3b2cdba9531be2c3e6537780c425f58e83318f1d92f5cbf20c198442707dd197"
+  ],
+  "art/roster-474f0478d72a2dfb.zip": [
+   436844,
+   "474f0478d72a2dfb4ffe058997f77505d3d0235724ad2e8d8f7ed84516a27e49"
+  ],
+  "art/roster-e25ed247833074dc.zip": [
+   443990,
+   "e25ed247833074dceba77602070595fd765dae2a148caf09d45cac86ca168e3c"
+  ],
+  "art/roster-b66d6cb0606dbdc5.zip": [
+   521582,
+   "b66d6cb0606dbdc5838de6bec8a2d05993db4645304bde68e91981cd1309e58b"
+  ],
+  "art/roster-0cb677ce8c4288d4.zip": [
+   394146,
+   "0cb677ce8c4288d4dd789939a3bc6137982b58b91320a33dec115a24dfa371ca"
+  ],
+  "art/roster-309c5a2276acaadb.zip": [
+   496778,
+   "309c5a2276acaadbdb3251823e9a952946dfdead588caecfcb241cf953700793"
+  ],
+  "art/roster-bcbdc7caeb15dc9f.zip": [
+   494214,
+   "bcbdc7caeb15dc9fa3f580e0c78575faff747d011375a7e57ec1dc468d483074"
+  ],
+  "art/roster-717f5542ed4008b7.zip": [
+   457102,
+   "717f5542ed4008b70832fc9005c2e6a6b4d1cf8199ff547c296bd0c888ce9122"
+  ],
+  "art/roster-b72aa21f1999a9e1.zip": [
+   386880,
+   "b72aa21f1999a9e130c33776a05ac68b9adbef78477cef3f02c8a3ae193288cf"
+  ],
+  "art/roster-eb9c053730f6c7b6.zip": [
+   473548,
+   "eb9c053730f6c7b66aeaf3badfc0b9b68872498e1e2897250eaee5a92bd72602"
+  ],
+  "art/roster-3ea731b8e77de4fa.zip": [
+   472022,
+   "3ea731b8e77de4fa7f184811f78e7f8f8fa1d479c1bf746a320acd711faed702"
+  ],
+  "art/roster-e3e0bf74385e9252.zip": [
+   495002,
+   "e3e0bf74385e92523ff6417cb325a053fda0535d93ae00676626bd11edc51f12"
+  ],
+  "art/roster-bb3c8a651da0b294.zip": [
+   537702,
+   "bb3c8a651da0b294f812921bd5277dfff80dcabba37032162d1e59ef9a1521bc"
+  ],
+  "art/roster-383f9b1070c92830.zip": [
+   519262,
+   "383f9b1070c9283081895db7478cf594c1ae88800286eea94f4ea703edabd4e6"
+  ],
+  "art/roster-c9a4674760bf5c2d.zip": [
+   539260,
+   "c9a4674760bf5c2d46eeed2ce3361636200f80a5db9190221874edc8d6652ff0"
+  ],
+  "art/roster-91e077b389343a11.zip": [
+   380200,
+   "91e077b389343a118c47a76c5a825c3993d36eba09541239b9a110c8dc8c12ca"
+  ],
+  "art/roster-84375b59bbe9d985.zip": [
+   508052,
+   "84375b59bbe9d985c45d5db26da6b649a84cc88c9e322a64affa7c7c1ef920bd"
+  ],
+  "art/roster-17b70627aa6dc5a5.zip": [
+   459924,
+   "17b70627aa6dc5a5e97cfebb292a8df3a0383060d18e08357820a6e2850754f6"
+  ],
+  "art/roster-46d9da7dc5018d2f.zip": [
+   500370,
+   "46d9da7dc5018d2f1b0b64ba29ba13995ce0719615b509807e0c1c08c37a5ee5"
+  ],
+  "art/roster-dc389dc7ab5a27ef.zip": [
+   482964,
+   "dc389dc7ab5a27ef1a9ebcbf9c7a9b064664f6aee1d13f86cfae7b3f2e8ca9f0"
+  ],
+  "art/roster-75c83948f41011fe.zip": [
+   502572,
+   "75c83948f41011fec097e9314db81b14580b163616d6ba6412760ee27dd79264"
+  ],
+  "art/roster-0fda935fcb7586d3.zip": [
+   486184,
+   "0fda935fcb7586d37f52e62f19ac8138377c14a6cf96d39116f1cd7ed27a2495"
+  ],
+  "art/roster-e6d99d85adeb5d9a.zip": [
+   523224,
+   "e6d99d85adeb5d9aa2314aa58fda896d81b61ee10db9afc45e3c988fc96daa92"
+  ],
+  "art/roster-f98ac7a22c4c2b3a.zip": [
+   440518,
+   "f98ac7a22c4c2b3a4732a8b47cde97e98162826d73d775b38be84dfa1ca23b18"
+  ],
+  "art/roster-3802ae30458ad9b6.zip": [
+   512628,
+   "3802ae30458ad9b617da64aea225ad6a69508ec6e81bf3a7a2241e48de48a54b"
+  ],
+  "art/roster-bdb5febc271c842e.zip": [
+   462346,
+   "bdb5febc271c842e8a17df4cfb65374a80879b799edf973e49c8003e2d6e0068"
+  ],
+  "art/roster-fcc8f9f35c0b7bde.zip": [
+   470234,
+   "fcc8f9f35c0b7bde7bbb0fd5cc0691fe6d0d4afc60a02c6e163201b597d80379"
+  ],
+  "art/roster-0b816f6ad4e17a3a.zip": [
+   501848,
+   "0b816f6ad4e17a3a73fb4f704043f384721ed25afdb06be968a434983359a7bf"
+  ],
+  "art/roster-c8db7df70e0b8242.zip": [
+   508744,
+   "c8db7df70e0b82426ee1d90fc2fda00a3a781f92b2dea991475a1050f34c8cfb"
+  ],
+  "art/roster-50617c83d2ef995a.zip": [
+   523784,
+   "50617c83d2ef995a8ae09c98bcbd82c4af6b9cb3f785e100310871c1b85a3345"
+  ],
+  "art/roster-0f7fda085b077455.zip": [
+   500386,
+   "0f7fda085b0774559bc409fc5ddc5e0d2b67d589245f35bf48f8d34878ae721d"
+  ],
+  "art/roster-f3929754655cc636.zip": [
+   497790,
+   "f3929754655cc6362178dd45bee2f3761506f161a04744313701427785301f95"
+  ],
+  "art/roster-cf0861d75c3d9c00.zip": [
+   518324,
+   "cf0861d75c3d9c002eab82fc818792d150333e909d585006503b3f2908695ae2"
+  ],
+  "art/roster-dad7f6fd96d47264.zip": [
+   516638,
+   "dad7f6fd96d472645ef2e4211789c8e88117becfa154fe98347d2922fc2ea9fa"
+  ],
+  "art/roster-71defd61e062bd47.zip": [
+   486350,
+   "71defd61e062bd477ed26e3de820efb7b20758c13b9213da52bc82fdf1312d43"
+  ],
+  "art/roster-647fb84e45833167.zip": [
+   509214,
+   "647fb84e45833167f48dc6341c3795a0d26d9c2e4e4641732498bbe122bb747e"
+  ],
+  "art/roster-7b0d1cf3cc4dd5de.zip": [
+   403418,
+   "7b0d1cf3cc4dd5de3655c9f987e6d513dc76e7d38e1cf9df680e911df274361d"
+  ],
+  "art/roster-0ed4416030987a3c.zip": [
+   142634,
+   "0ed4416030987a3c8e00f2345e44b41b1174b3b7bb24fa3e5566db32b8ef3ee8"
+  ],
+  "art/roster-042f9e8715867dc6.zip": [
+   458340,
+   "042f9e8715867dc6d7de1f3b22cccaa7da0bedb56c5fde590246fb55858444e4"
+  ],
+  "art/roster-d3302857420bb1ea.zip": [
+   446496,
+   "d3302857420bb1eaad08e44a99562f2be1f00c7869ad4aa222f9a093e07e33bf"
+  ],
+  "art/roster-3fa776e5f3b976fd.zip": [
+   458024,
+   "3fa776e5f3b976fdbfb0ceab91aad626c42e3d57ddf578a8e2a655e02a593a20"
+  ],
+  "art/roster-7faacec3d9c9b3a3.zip": [
+   516238,
+   "7faacec3d9c9b3a3e5f7c030f2998d6f83acd4a235d69097388ce4ce9f68080e"
+  ],
+  "art/roster-7e840581a79c4b66.zip": [
+   511696,
+   "7e840581a79c4b6662c6bcfdd51aa8f6b9132be8d8aa73c0f13ac6f77f369c0c"
+  ],
+  "art/roster-32de2848ee80938f.zip": [
+   451820,
+   "32de2848ee80938fb3f123230323bffdcb26b3042386d0b8630b81616c82ad19"
+  ],
+  "art/roster-a0211e066f6724d9.zip": [
+   450946,
+   "a0211e066f6724d95aecb4585e5601fe3f9f826bc9f8e71c921d83a642948215"
+  ],
+  "art/roster-7e8c3b43d1ecfba0.zip": [
+   436570,
+   "7e8c3b43d1ecfba02d58d6bf483c264b9b7c380a7ef4ae2b109738d8e6ac2098"
+  ],
+  "art/roster-6a9e8e27459e7c46.zip": [
+   346740,
+   "6a9e8e27459e7c466861860a952b30f7e2b6ff0ee804849cedce5261e4dea956"
+  ],
+  "art/roster-f83f40d074671f63.zip": [
+   500396,
+   "f83f40d074671f6329e4bf9fcc5f99d97134eb88c32406cb672f90eab34a24df"
+  ],
+  "art/roster-689e5d4b3356d2a6.zip": [
+   525554,
+   "689e5d4b3356d2a682176f0d009f80291a3ae9bbff3a2ebd25664eb07ef1d39a"
+  ],
+  "art/roster-156444dc83981311.zip": [
+   430592,
+   "156444dc8398131156d941622fdded50cc28e78cb40db5754c6adb29d19f4f2d"
+  ],
+  "art/roster-c6408eb2e0960faf.zip": [
+   393146,
+   "c6408eb2e0960faf96abeb61169bca9196eea841b3911a433cdfbd0b2c7f725b"
+  ],
+  "art/roster-f7f690d3739f5f42.zip": [
+   417442,
+   "f7f690d3739f5f426a69430535dc062ac67ff1e127a0fe42b27b5bf8f09b3510"
+  ],
+  "art/roster-130f159f9fe47387.zip": [
+   543218,
+   "130f159f9fe47387cf2f9b0f4a03cfdc7b596ff91ad3e07c865d1d282dbcf06f"
+  ],
+  "art/roster-9fdd2fa582616e0f.zip": [
+   524678,
+   "9fdd2fa582616e0fb2b650ea4c12a99804c818368b99f2fa80205dcf2a1bde5a"
+  ],
+  "art/roster-c5107c2527fb56c5.zip": [
+   542446,
+   "c5107c2527fb56c570b3f9f6239938604729008f2f2cd0f854c7441e9612b334"
+  ],
+  "art/roster-619658c3acbfcd86.zip": [
+   487616,
+   "619658c3acbfcd86a3a928f821b075292785f990ce3fe6385cb734486b9ac987"
+  ],
+  "art/roster-ec3fcbed13f7742e.zip": [
+   504324,
+   "ec3fcbed13f7742edc4551790790cf909a9558a978050d152438740679d85039"
+  ],
+  "art/roster-d27412d8a8f0fd69.zip": [
+   484250,
+   "d27412d8a8f0fd6923190ab2874ac1c505fffb59b07c32333364a5fcafe5bd44"
+  ],
+  "art/roster-c08947203890df59.zip": [
+   542288,
+   "c08947203890df591a9193dc12b4825367b67ca1b7bfe1d81f8d56775b2a5c58"
+  ],
+  "art/roster-5195d8e49e5949b0.zip": [
+   483476,
+   "5195d8e49e5949b0be7482608f33640c682885e13e7c4826bf190408b4401bdb"
+  ],
+  "art/roster-112549abfac6b369.zip": [
+   470220,
+   "112549abfac6b369826a2ba18aa45e01fadd67fcf8c5b2c11ac9ac5675ff9d8f"
+  ],
+  "art/roster-a3d1124026df7865.zip": [
+   371404,
+   "a3d1124026df78654a041126851e394270f239c23831d1cbf70c71ab29cb17ec"
+  ],
+  "art/roster-dfb0579508bc3ca8.zip": [
+   383734,
+   "dfb0579508bc3ca8fa675ff20e1a224313067d8050426094bb0590789a62e2e2"
+  ],
+  "art/roster-be9072d7adc9da21.zip": [
+   400742,
+   "be9072d7adc9da21a8d3593a7ed55beef31ec20de8488895e5523a2083892e21"
+  ],
+  "art/roster-9a7e20e599523a0a.zip": [
+   424874,
+   "9a7e20e599523a0ad8c35c543101d6516a5636471914e71759ab94ac6e0af316"
+  ],
+  "art/roster-84336e9ed8df53d0.zip": [
+   213690,
+   "84336e9ed8df53d089c207b465022dc223b6c9935bd6111c9c8f5872f961ad4a"
+  ],
+  "art/cards-1ab700b0f050f981.zip": [
+   416928,
+   "1ab700b0f050f981a828691c09502d92beee550cf4c25ab94e343e9832ae3de3"
+  ],
+  "art/cards-b4e0bb4eda0d71ad.zip": [
+   534332,
+   "b4e0bb4eda0d71addd6c5ad9b146be643af65f48c47c47656003eacaaf6318b3"
+  ],
+  "art/cards-9cbd2fac063ceeba.zip": [
+   527134,
+   "9cbd2fac063ceeba2951828e491e9a15f006d8e79c2c366785c7dd5f64e0a88d"
+  ],
+  "art/cards-3088442f6c6c0c17.zip": [
+   538492,
+   "3088442f6c6c0c178f260e7c96b3765cadf24b08a7a9b965b33247694cc14451"
+  ],
+  "art/cards-ff2ac9a6fcdfa267.zip": [
+   539164,
+   "ff2ac9a6fcdfa26771333e70e9530cf16f7b3922746e36513f97b680481fe9bd"
+  ],
+  "art/cards-f24c07644385c2e9.zip": [
+   525076,
+   "f24c07644385c2e98bafb24ced53cce54f419a3d3928a5b039ee4d9c77bf5c13"
+  ],
+  "art/cards-9a34d9aad00558a9.zip": [
+   530574,
+   "9a34d9aad00558a9b632c471dffb327543976f51555b41393b8ba3a8f707bf2a"
+  ],
+  "art/cards-919c05a279df9ae9.zip": [
+   541836,
+   "919c05a279df9ae9c09c29d920e1c78e5de72b7faeb0619b6cdc833364aa2487"
+  ],
+  "art/cards-51ca81fc7098327b.zip": [
+   528098,
+   "51ca81fc7098327bd50f80e039f0ba16c2a42b350a8869ede248afc1e9575ff1"
+  ],
+  "art/cards-3593926d4bf9ab85.zip": [
+   531306,
+   "3593926d4bf9ab85ad6e90bdbe6b98b0dac3c952de8b5dcd885679032858f929"
+  ],
+  "art/cards-96ce548738103ba4.zip": [
+   544226,
+   "96ce548738103ba4e7256430f6d069e9773de1776576383319cf43ddc1b772c7"
+  ],
+  "art/cards-b2632dab8db72096.zip": [
+   25706,
+   "b2632dab8db7209605517c64d4a27095911296807e6df508eb3858802029ade0"
   ]
  },
  "art": {
@@ -5109,6 +5477,4306 @@
    "art/players-2-983ec0cd60.zip",
    335332,
    94420
+  ],
+  "roster/49.webp": [
+   "art/roster-02053fd01b5292d2.zip",
+   44,
+   97482
+  ],
+  "roster/49-coil.webp": [
+   "art/roster-02053fd01b5292d2.zip",
+   97575,
+   71610
+  ],
+  "roster/49-attack.webp": [
+   "art/roster-02053fd01b5292d2.zip",
+   169236,
+   91314
+  ],
+  "roster/49-radiance.webp": [
+   "art/roster-02053fd01b5292d2.zip",
+   260603,
+   99236
+  ],
+  "roster/50.webp": [
+   "art/roster-16926d8bd5c4fe49.zip",
+   44,
+   113866
+  ],
+  "roster/50-coil.webp": [
+   "art/roster-16926d8bd5c4fe49.zip",
+   113959,
+   98828
+  ],
+  "roster/50-attack.webp": [
+   "art/roster-16926d8bd5c4fe49.zip",
+   212838,
+   110316
+  ],
+  "roster/50-radiance.webp": [
+   "art/roster-16926d8bd5c4fe49.zip",
+   323207,
+   114612
+  ],
+  "roster/51.webp": [
+   "art/roster-859a9b7f878b3b01.zip",
+   44,
+   94380
+  ],
+  "roster/51-coil.webp": [
+   "art/roster-859a9b7f878b3b01.zip",
+   94473,
+   76666
+  ],
+  "roster/51-attack.webp": [
+   "art/roster-859a9b7f878b3b01.zip",
+   171190,
+   98280
+  ],
+  "roster/51-radiance.webp": [
+   "art/roster-859a9b7f878b3b01.zip",
+   269523,
+   97852
+  ],
+  "roster/52.webp": [
+   "art/roster-b631ee958fd7449f.zip",
+   44,
+   99434
+  ],
+  "roster/52-coil.webp": [
+   "art/roster-b631ee958fd7449f.zip",
+   99527,
+   87416
+  ],
+  "roster/52-attack.webp": [
+   "art/roster-b631ee958fd7449f.zip",
+   186994,
+   98160
+  ],
+  "roster/52-radiance.webp": [
+   "art/roster-b631ee958fd7449f.zip",
+   285207,
+   108198
+  ],
+  "roster/53.webp": [
+   "art/roster-eeeb228d21edb238.zip",
+   44,
+   102912
+  ],
+  "roster/53-coil.webp": [
+   "art/roster-eeeb228d21edb238.zip",
+   103005,
+   79116
+  ],
+  "roster/53-attack.webp": [
+   "art/roster-eeeb228d21edb238.zip",
+   182172,
+   91640
+  ],
+  "roster/53-radiance.webp": [
+   "art/roster-eeeb228d21edb238.zip",
+   273865,
+   114518
+  ],
+  "roster/54.webp": [
+   "art/roster-31e6219070c286ec.zip",
+   44,
+   132116
+  ],
+  "roster/54-coil.webp": [
+   "art/roster-31e6219070c286ec.zip",
+   132209,
+   102652
+  ],
+  "roster/54-attack.webp": [
+   "art/roster-31e6219070c286ec.zip",
+   234912,
+   126922
+  ],
+  "roster/54-radiance.webp": [
+   "art/roster-31e6219070c286ec.zip",
+   361887,
+   141942
+  ],
+  "roster/123.webp": [
+   "art/roster-a61ee1b657a3ab70.zip",
+   45,
+   102940
+  ],
+  "roster/123-coil.webp": [
+   "art/roster-a61ee1b657a3ab70.zip",
+   103035,
+   87080
+  ],
+  "roster/123-attack.webp": [
+   "art/roster-a61ee1b657a3ab70.zip",
+   190167,
+   91834
+  ],
+  "roster/123-radiance.webp": [
+   "art/roster-a61ee1b657a3ab70.zip",
+   282055,
+   103926
+  ],
+  "roster/132.webp": [
+   "art/roster-ad9b9d52336f1c38.zip",
+   45,
+   139008
+  ],
+  "roster/132-coil.webp": [
+   "art/roster-ad9b9d52336f1c38.zip",
+   139103,
+   99162
+  ],
+  "roster/132-attack.webp": [
+   "art/roster-ad9b9d52336f1c38.zip",
+   238317,
+   130246
+  ],
+  "roster/132-radiance.webp": [
+   "art/roster-ad9b9d52336f1c38.zip",
+   368617,
+   136728
+  ],
+  "roster/141.webp": [
+   "art/roster-bf72de836343e8bf.zip",
+   45,
+   124788
+  ],
+  "roster/141-coil.webp": [
+   "art/roster-bf72de836343e8bf.zip",
+   124883,
+   112646
+  ],
+  "roster/141-attack.webp": [
+   "art/roster-bf72de836343e8bf.zip",
+   237581,
+   119054
+  ],
+  "roster/141-radiance.webp": [
+   "art/roster-bf72de836343e8bf.zip",
+   356689,
+   125600
+  ],
+  "roster/276.webp": [
+   "art/roster-2a388aac010464cf.zip",
+   45,
+   118602
+  ],
+  "roster/276-coil.webp": [
+   "art/roster-2a388aac010464cf.zip",
+   118697,
+   99354
+  ],
+  "roster/276-attack.webp": [
+   "art/roster-2a388aac010464cf.zip",
+   218103,
+   105658
+  ],
+  "roster/276-radiance.webp": [
+   "art/roster-2a388aac010464cf.zip",
+   323815,
+   117952
+  ],
+  "roster/277.webp": [
+   "art/roster-c22b6041ff761587.zip",
+   45,
+   129786
+  ],
+  "roster/277-coil.webp": [
+   "art/roster-c22b6041ff761587.zip",
+   129881,
+   90640
+  ],
+  "roster/277-attack.webp": [
+   "art/roster-c22b6041ff761587.zip",
+   220573,
+   126388
+  ],
+  "roster/277-radiance.webp": [
+   "art/roster-c22b6041ff761587.zip",
+   347015,
+   144100
+  ],
+  "roster/278.webp": [
+   "art/roster-161fa10ce1ac6870.zip",
+   45,
+   129988
+  ],
+  "roster/278-coil.webp": [
+   "art/roster-161fa10ce1ac6870.zip",
+   130083,
+   89642
+  ],
+  "roster/278-attack.webp": [
+   "art/roster-161fa10ce1ac6870.zip",
+   219777,
+   118454
+  ],
+  "roster/278-radiance.webp": [
+   "art/roster-161fa10ce1ac6870.zip",
+   338285,
+   146176
+  ],
+  "roster/279.webp": [
+   "art/roster-6bc44b9d26f7dfae.zip",
+   45,
+   133810
+  ],
+  "roster/279-coil.webp": [
+   "art/roster-6bc44b9d26f7dfae.zip",
+   133905,
+   94810
+  ],
+  "roster/279-attack.webp": [
+   "art/roster-6bc44b9d26f7dfae.zip",
+   228767,
+   114032
+  ],
+  "roster/279-radiance.webp": [
+   "art/roster-6bc44b9d26f7dfae.zip",
+   342853,
+   138714
+  ],
+  "roster/280.webp": [
+   "art/roster-be9873d9710e032d.zip",
+   45,
+   122552
+  ],
+  "roster/280-coil.webp": [
+   "art/roster-be9873d9710e032d.zip",
+   122647,
+   112194
+  ],
+  "roster/280-attack.webp": [
+   "art/roster-be9873d9710e032d.zip",
+   234893,
+   119088
+  ],
+  "roster/280-radiance.webp": [
+   "art/roster-be9873d9710e032d.zip",
+   354035,
+   130470
+  ],
+  "roster/281.webp": [
+   "art/roster-3b2cdba9531be2c3.zip",
+   45,
+   126070
+  ],
+  "roster/281-coil.webp": [
+   "art/roster-3b2cdba9531be2c3.zip",
+   126165,
+   87482
+  ],
+  "roster/281-attack.webp": [
+   "art/roster-3b2cdba9531be2c3.zip",
+   213699,
+   116250
+  ],
+  "roster/281-radiance.webp": [
+   "art/roster-3b2cdba9531be2c3.zip",
+   330003,
+   133350
+  ],
+  "roster/282.webp": [
+   "art/roster-474f0478d72a2dfb.zip",
+   45,
+   122482
+  ],
+  "roster/282-coil.webp": [
+   "art/roster-474f0478d72a2dfb.zip",
+   122577,
+   86188
+  ],
+  "roster/282-attack.webp": [
+   "art/roster-474f0478d72a2dfb.zip",
+   208817,
+   97344
+  ],
+  "roster/282-radiance.webp": [
+   "art/roster-474f0478d72a2dfb.zip",
+   306215,
+   130342
+  ],
+  "roster/55.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   44,
+   38550
+  ],
+  "roster/55-attack.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   38645,
+   37120
+  ],
+  "roster/56.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   75809,
+   68392
+  ],
+  "roster/56-attack.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   144252,
+   66088
+  ],
+  "roster/57.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   210384,
+   78422
+  ],
+  "roster/57-attack.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   288857,
+   78336
+  ],
+  "roster/58.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   367237,
+   37258
+  ],
+  "roster/58-attack.webp": [
+   "art/roster-e25ed247833074dc.zip",
+   404546,
+   38914
+  ],
+  "roster/59.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   44,
+   63012
+  ],
+  "roster/59-attack.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   63107,
+   67950
+  ],
+  "roster/60.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   131101,
+   90464
+  ],
+  "roster/60-attack.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   221616,
+   96642
+  ],
+  "roster/61.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   318302,
+   42022
+  ],
+  "roster/61-attack.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   360375,
+   40996
+  ],
+  "roster/62.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   401415,
+   58628
+  ],
+  "roster/62-attack.webp": [
+   "art/roster-b66d6cb0606dbdc5.zip",
+   460094,
+   60958
+  ],
+  "roster/63.webp": [
+   "art/roster-0cb677ce8c4288d4.zip",
+   44,
+   74676
+  ],
+  "roster/63-attack.webp": [
+   "art/roster-0cb677ce8c4288d4.zip",
+   74771,
+   80996
+  ],
+  "roster/64.webp": [
+   "art/roster-0cb677ce8c4288d4.zip",
+   155811,
+   48214
+  ],
+  "roster/64-attack.webp": [
+   "art/roster-0cb677ce8c4288d4.zip",
+   204076,
+   51872
+  ],
+  "roster/65.webp": [
+   "art/roster-0cb677ce8c4288d4.zip",
+   255992,
+   65332
+  ],
+  "roster/65-attack.webp": [
+   "art/roster-0cb677ce8c4288d4.zip",
+   321375,
+   72368
+  ],
+  "roster/66.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   44,
+   93240
+  ],
+  "roster/66-attack.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   93335,
+   95532
+  ],
+  "roster/67.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   188911,
+   30648
+  ],
+  "roster/67-attack.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   219610,
+   33386
+  ],
+  "roster/68.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   253040,
+   48516
+  ],
+  "roster/68-attack.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   301607,
+   49970
+  ],
+  "roster/69.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   351621,
+   71996
+  ],
+  "roster/69-attack.webp": [
+   "art/roster-309c5a2276acaadb.zip",
+   423668,
+   72580
+  ],
+  "roster/70.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   44,
+   38454
+  ],
+  "roster/70-attack.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   38549,
+   41338
+  ],
+  "roster/71.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   79931,
+   72368
+  ],
+  "roster/71-attack.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   152350,
+   73010
+  ],
+  "roster/72.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   225404,
+   84888
+  ],
+  "roster/72-attack.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   310343,
+   95818
+  ],
+  "roster/73.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   406205,
+   44970
+  ],
+  "roster/73-attack.webp": [
+   "art/roster-bcbdc7caeb15dc9f.zip",
+   451226,
+   42458
+  ],
+  "roster/74.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   44,
+   63002
+  ],
+  "roster/74-attack.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   63097,
+   58172
+  ],
+  "roster/75.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   121313,
+   71294
+  ],
+  "roster/75-attack.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   192658,
+   71824
+  ],
+  "roster/76.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   264526,
+   43470
+  ],
+  "roster/76-attack.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   308047,
+   39838
+  ],
+  "roster/77.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   347929,
+   56388
+  ],
+  "roster/77-attack.webp": [
+   "art/roster-717f5542ed4008b7.zip",
+   404368,
+   52204
+  ],
+  "roster/78.webp": [
+   "art/roster-b72aa21f1999a9e1.zip",
+   44,
+   67548
+  ],
+  "roster/78-attack.webp": [
+   "art/roster-b72aa21f1999a9e1.zip",
+   67643,
+   67450
+  ],
+  "roster/79.webp": [
+   "art/roster-b72aa21f1999a9e1.zip",
+   135137,
+   47570
+  ],
+  "roster/79-attack.webp": [
+   "art/roster-b72aa21f1999a9e1.zip",
+   182758,
+   51698
+  ],
+  "roster/80.webp": [
+   "art/roster-b72aa21f1999a9e1.zip",
+   234500,
+   74950
+  ],
+  "roster/80-attack.webp": [
+   "art/roster-b72aa21f1999a9e1.zip",
+   309501,
+   76976
+  ],
+  "roster/81.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   44,
+   85292
+  ],
+  "roster/81-attack.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   85387,
+   87004
+  ],
+  "roster/82.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   172435,
+   34536
+  ],
+  "roster/82-attack.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   207022,
+   30032
+  ],
+  "roster/83.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   237098,
+   54108
+  ],
+  "roster/83-attack.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   291257,
+   52352
+  ],
+  "roster/84.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   343653,
+   65900
+  ],
+  "roster/84-attack.webp": [
+   "art/roster-eb9c053730f6c7b6.zip",
+   409604,
+   63414
+  ],
+  "roster/85.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   44,
+   41076
+  ],
+  "roster/85-attack.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   41171,
+   37416
+  ],
+  "roster/86.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   78631,
+   67850
+  ],
+  "roster/86-attack.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   146532,
+   63406
+  ],
+  "roster/87.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   209982,
+   86952
+  ],
+  "roster/87-attack.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   296985,
+   85140
+  ],
+  "roster/88.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   382169,
+   45742
+  ],
+  "roster/88-attack.webp": [
+   "art/roster-3ea731b8e77de4fa.zip",
+   427962,
+   43530
+  ],
+  "roster/89.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   44,
+   64008
+  ],
+  "roster/89-attack.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   64103,
+   67806
+  ],
+  "roster/90.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   131953,
+   80802
+  ],
+  "roster/90-attack.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   212806,
+   88504
+  ],
+  "roster/91.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   301354,
+   40806
+  ],
+  "roster/91-attack.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   342211,
+   37184
+  ],
+  "roster/92.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   379439,
+   57774
+  ],
+  "roster/92-attack.webp": [
+   "art/roster-e3e0bf74385e9252.zip",
+   437264,
+   57208
+  ],
+  "roster/93.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   44,
+   76444
+  ],
+  "roster/93-attack.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   76539,
+   75308
+  ],
+  "roster/94.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   151891,
+   36938
+  ],
+  "roster/94-attack.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   188880,
+   38496
+  ],
+  "roster/95.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   227420,
+   60632
+  ],
+  "roster/95-attack.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   288103,
+   61484
+  ],
+  "roster/96.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   349631,
+   89130
+  ],
+  "roster/96-attack.webp": [
+   "art/roster-bb3c8a651da0b294.zip",
+   438812,
+   98360
+  ],
+  "roster/97.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   44,
+   30918
+  ],
+  "roster/97-attack.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   31013,
+   29864
+  ],
+  "roster/98.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   60921,
+   54636
+  ],
+  "roster/98-attack.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   115608,
+   59360
+  ],
+  "roster/99.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   175012,
+   81200
+  ],
+  "roster/99-attack.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   256263,
+   84776
+  ],
+  "roster/100.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   341084,
+   35812
+  ],
+  "roster/100-attack.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   376948,
+   32398
+  ],
+  "roster/101.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   409391,
+   54648
+  ],
+  "roster/101-attack.webp": [
+   "art/roster-383f9b1070c92830.zip",
+   464091,
+   54510
+  ],
+  "roster/102.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   45,
+   76746
+  ],
+  "roster/102-attack.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   76843,
+   87812
+  ],
+  "roster/103.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   164700,
+   34666
+  ],
+  "roster/103-attack.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   199418,
+   33766
+  ],
+  "roster/104.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   233229,
+   63358
+  ],
+  "roster/104-attack.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   296639,
+   65312
+  ],
+  "roster/105.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   361996,
+   88098
+  ],
+  "roster/105-attack.webp": [
+   "art/roster-c9a4674760bf5c2d.zip",
+   450146,
+   88576
+  ],
+  "roster/106.webp": [
+   "art/roster-91e077b389343a11.zip",
+   45,
+   43432
+  ],
+  "roster/106-attack.webp": [
+   "art/roster-91e077b389343a11.zip",
+   43529,
+   42174
+  ],
+  "roster/107.webp": [
+   "art/roster-91e077b389343a11.zip",
+   85748,
+   60568
+  ],
+  "roster/107-attack.webp": [
+   "art/roster-91e077b389343a11.zip",
+   146368,
+   60632
+  ],
+  "roster/108.webp": [
+   "art/roster-91e077b389343a11.zip",
+   207045,
+   87822
+  ],
+  "roster/108-attack.webp": [
+   "art/roster-91e077b389343a11.zip",
+   294919,
+   84872
+  ],
+  "roster/142.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   45,
+   39784
+  ],
+  "roster/142-attack.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   39881,
+   34856
+  ],
+  "roster/143.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   74782,
+   44026
+  ],
+  "roster/143-attack.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   118860,
+   34508
+  ],
+  "roster/144.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   153413,
+   51054
+  ],
+  "roster/144-attack.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   204519,
+   38806
+  ],
+  "roster/145.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   243370,
+   64840
+  ],
+  "roster/145-attack.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   308262,
+   41934
+  ],
+  "roster/146.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   350241,
+   35956
+  ],
+  "roster/146-attack.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   386249,
+   37400
+  ],
+  "roster/147.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   423694,
+   42968
+  ],
+  "roster/147-attack.webp": [
+   "art/roster-84375b59bbe9d985.zip",
+   466714,
+   40542
+  ],
+  "roster/148.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   45,
+   48810
+  ],
+  "roster/148-attack.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   48907,
+   38772
+  ],
+  "roster/149.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   87724,
+   71742
+  ],
+  "roster/149-attack.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   159518,
+   55278
+  ],
+  "roster/150.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   214841,
+   37832
+  ],
+  "roster/150-attack.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   252725,
+   34828
+  ],
+  "roster/151.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   287598,
+   42598
+  ],
+  "roster/151-attack.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   330248,
+   36294
+  ],
+  "roster/152.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   366587,
+   49260
+  ],
+  "roster/152-attack.webp": [
+   "art/roster-17b70627aa6dc5a5.zip",
+   415899,
+   43358
+  ],
+  "roster/153.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   45,
+   67468
+  ],
+  "roster/153-attack.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   67565,
+   50588
+  ],
+  "roster/154.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   118198,
+   38546
+  ],
+  "roster/154-attack.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   156796,
+   36090
+  ],
+  "roster/155.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   192931,
+   46840
+  ],
+  "roster/155-attack.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   239823,
+   35682
+  ],
+  "roster/156.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   275550,
+   54902
+  ],
+  "roster/156-attack.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   330504,
+   42128
+  ],
+  "roster/157.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   372677,
+   73060
+  ],
+  "roster/157-attack.webp": [
+   "art/roster-46d9da7dc5018d2f.zip",
+   445789,
+   53914
+  ],
+  "roster/158.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   45,
+   38882
+  ],
+  "roster/158-attack.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   38979,
+   37954
+  ],
+  "roster/159.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   76978,
+   48390
+  ],
+  "roster/159-attack.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   125420,
+   41130
+  ],
+  "roster/160.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   166595,
+   59426
+  ],
+  "roster/160-attack.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   226073,
+   47574
+  ],
+  "roster/161.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   273692,
+   77282
+  ],
+  "roster/161-attack.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   351026,
+   58820
+  ],
+  "roster/162.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   409891,
+   37206
+  ],
+  "roster/162-attack.webp": [
+   "art/roster-dc389dc7ab5a27ef.zip",
+   447149,
+   35148
+  ],
+  "roster/163.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   45,
+   44708
+  ],
+  "roster/163-attack.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   44805,
+   36920
+  ],
+  "roster/164.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   81770,
+   52792
+  ],
+  "roster/164-attack.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   134614,
+   42756
+  ],
+  "roster/165.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   177415,
+   62988
+  ],
+  "roster/165-attack.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   240455,
+   46420
+  ],
+  "roster/166.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   286920,
+   28280
+  ],
+  "roster/166-attack.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   315252,
+   30904
+  ],
+  "roster/167.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   346201,
+   34804
+  ],
+  "roster/167-attack.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   381057,
+   37110
+  ],
+  "roster/168.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   418212,
+   42290
+  ],
+  "roster/168-attack.webp": [
+   "art/roster-75c83948f41011fe.zip",
+   460554,
+   41222
+  ],
+  "roster/169.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   45,
+   57188
+  ],
+  "roster/169-attack.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   57285,
+   51200
+  ],
+  "roster/170.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   108530,
+   32110
+  ],
+  "roster/170-attack.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   140692,
+   32982
+  ],
+  "roster/171.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   173719,
+   41860
+  ],
+  "roster/171-attack.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   215631,
+   40928
+  ],
+  "roster/172.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   256604,
+   56268
+  ],
+  "roster/172-attack.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   312924,
+   46546
+  ],
+  "roster/173.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   359515,
+   72118
+  ],
+  "roster/173-attack.webp": [
+   "art/roster-0fda935fcb7586d3.zip",
+   431685,
+   53832
+  ],
+  "roster/174.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   45,
+   38670
+  ],
+  "roster/174-attack.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   38767,
+   28814
+  ],
+  "roster/175.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   67626,
+   50320
+  ],
+  "roster/175-attack.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   117998,
+   34166
+  ],
+  "roster/176.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   152209,
+   56046
+  ],
+  "roster/176-attack.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   208307,
+   39008
+  ],
+  "roster/177.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   247360,
+   70126
+  ],
+  "roster/177-attack.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   317538,
+   45576
+  ],
+  "roster/178.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   363159,
+   39508
+  ],
+  "roster/178-attack.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   402719,
+   33714
+  ],
+  "roster/179.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   436478,
+   46348
+  ],
+  "roster/179-attack.webp": [
+   "art/roster-e6d99d85adeb5d9a.zip",
+   482878,
+   39550
+  ],
+  "roster/180.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   45,
+   51388
+  ],
+  "roster/180-attack.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   51485,
+   43600
+  ],
+  "roster/181.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   95130,
+   55312
+  ],
+  "roster/181-attack.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   150494,
+   46544
+  ],
+  "roster/182.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   197083,
+   31502
+  ],
+  "roster/182-attack.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   228637,
+   31794
+  ],
+  "roster/183.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   260476,
+   45990
+  ],
+  "roster/183-attack.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   306518,
+   40568
+  ],
+  "roster/184.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   347131,
+   48724
+  ],
+  "roster/184-attack.webp": [
+   "art/roster-f98ac7a22c4c2b3a.zip",
+   395907,
+   43944
+  ],
+  "roster/185.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   45,
+   64166
+  ],
+  "roster/185-attack.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   64263,
+   47284
+  ],
+  "roster/186.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   111592,
+   37530
+  ],
+  "roster/186-attack.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   149174,
+   33720
+  ],
+  "roster/187.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   182939,
+   51594
+  ],
+  "roster/187-attack.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   234585,
+   44686
+  ],
+  "roster/188.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   279316,
+   63628
+  ],
+  "roster/188-attack.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   342996,
+   44218
+  ],
+  "roster/189.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   387259,
+   77688
+  ],
+  "roster/189-attack.webp": [
+   "art/roster-3802ae30458ad9b6.zip",
+   464999,
+   46962
+  ],
+  "roster/190.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   45,
+   28516
+  ],
+  "roster/190-attack.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   28613,
+   28052
+  ],
+  "roster/191.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   56710,
+   35798
+  ],
+  "roster/191-attack.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   92560,
+   30900
+  ],
+  "roster/192.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   123505,
+   50170
+  ],
+  "roster/192-attack.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   173727,
+   42412
+  ],
+  "roster/193.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   216184,
+   63228
+  ],
+  "roster/193-attack.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   279464,
+   48468
+  ],
+  "roster/194.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   327977,
+   31566
+  ],
+  "roster/194-attack.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   359595,
+   30406
+  ],
+  "roster/195.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   390046,
+   38098
+  ],
+  "roster/195-attack.webp": [
+   "art/roster-bdb5febc271c842e.zip",
+   428196,
+   33354
+  ],
+  "roster/196.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   45,
+   54438
+  ],
+  "roster/196-attack.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   54535,
+   42348
+  ],
+  "roster/197.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   96928,
+   67686
+  ],
+  "roster/197-attack.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   164666,
+   49548
+  ],
+  "roster/198.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   214259,
+   36058
+  ],
+  "roster/198-attack.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   250369,
+   33264
+  ],
+  "roster/199.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   283678,
+   47348
+  ],
+  "roster/199-attack.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   331078,
+   41822
+  ],
+  "roster/200.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   372945,
+   54324
+  ],
+  "roster/200-attack.webp": [
+   "art/roster-fcc8f9f35c0b7bde.zip",
+   427321,
+   42246
+  ],
+  "roster/201.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   45,
+   68624
+  ],
+  "roster/201-attack.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   68721,
+   53474
+  ],
+  "roster/202.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   122240,
+   30618
+  ],
+  "roster/202-attack.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   152910,
+   34358
+  ],
+  "roster/203.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   187313,
+   41726
+  ],
+  "roster/203-attack.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   229091,
+   36472
+  ],
+  "roster/204.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   265608,
+   60376
+  ],
+  "roster/204-attack.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   326036,
+   41492
+  ],
+  "roster/205.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   367573,
+   79034
+  ],
+  "roster/205-attack.webp": [
+   "art/roster-0b816f6ad4e17a3a.zip",
+   446659,
+   54522
+  ],
+  "roster/10.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   44,
+   46746
+  ],
+  "roster/10-attack.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   46841,
+   45504
+  ],
+  "roster/11.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   92389,
+   74818
+  ],
+  "roster/11-attack.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   167258,
+   69898
+  ],
+  "roster/12.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   237200,
+   41454
+  ],
+  "roster/12-attack.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   278705,
+   40918
+  ],
+  "roster/13.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   319667,
+   56712
+  ],
+  "roster/13-attack.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   376430,
+   42052
+  ],
+  "roster/14.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   418526,
+   48004
+  ],
+  "roster/14-attack.webp": [
+   "art/roster-c8db7df70e0b8242.zip",
+   466581,
+   41506
+  ],
+  "roster/15.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   44,
+   62742
+  ],
+  "roster/15-attack.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   62837,
+   53762
+  ],
+  "roster/16.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   116643,
+   53930
+  ],
+  "roster/16-attack.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   170624,
+   48110
+  ],
+  "roster/17.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   218778,
+   68098
+  ],
+  "roster/17-attack.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   286927,
+   50380
+  ],
+  "roster/18.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   337351,
+   40168
+  ],
+  "roster/18-attack.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   377570,
+   35850
+  ],
+  "roster/19.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   413464,
+   59620
+  ],
+  "roster/19-attack.webp": [
+   "art/roster-50617c83d2ef995a.zip",
+   473135,
+   49992
+  ],
+  "roster/20.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   44,
+   42708
+  ],
+  "roster/20-attack.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   42803,
+   45646
+  ],
+  "roster/21.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   88493,
+   67926
+  ],
+  "roster/21-attack.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   156470,
+   51506
+  ],
+  "roster/22.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   208020,
+   47462
+  ],
+  "roster/22-attack.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   255533,
+   41080
+  ],
+  "roster/23.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   296657,
+   61072
+  ],
+  "roster/23-attack.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   357780,
+   56428
+  ],
+  "roster/24.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   414252,
+   45544
+  ],
+  "roster/24-attack.webp": [
+   "art/roster-0f7fda085b077455.zip",
+   459847,
+   39882
+  ],
+  "roster/25.webp": [
+   "art/roster-f3929754655cc636.zip",
+   44,
+   69092
+  ],
+  "roster/25-attack.webp": [
+   "art/roster-f3929754655cc636.zip",
+   69187,
+   58320
+  ],
+  "roster/26.webp": [
+   "art/roster-f3929754655cc636.zip",
+   127551,
+   49124
+  ],
+  "roster/26-attack.webp": [
+   "art/roster-f3929754655cc636.zip",
+   176726,
+   77084
+  ],
+  "roster/27.webp": [
+   "art/roster-f3929754655cc636.zip",
+   253854,
+   67512
+  ],
+  "roster/27-attack.webp": [
+   "art/roster-f3929754655cc636.zip",
+   321417,
+   77862
+  ],
+  "roster/28.webp": [
+   "art/roster-f3929754655cc636.zip",
+   399323,
+   42866
+  ],
+  "roster/28-attack.webp": [
+   "art/roster-f3929754655cc636.zip",
+   442240,
+   55020
+  ],
+  "roster/29.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   44,
+   56460
+  ],
+  "roster/29-attack.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   56555,
+   69410
+  ],
+  "roster/30.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   126009,
+   65526
+  ],
+  "roster/30-attack.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   191586,
+   73950
+  ],
+  "roster/31.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   265580,
+   79686
+  ],
+  "roster/31-attack.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   345317,
+   80972
+  ],
+  "roster/32.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   426333,
+   42544
+  ],
+  "roster/32-attack.webp": [
+   "art/roster-cf0861d75c3d9c00.zip",
+   468928,
+   48866
+  ],
+  "roster/33.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   44,
+   71524
+  ],
+  "roster/33-attack.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   71619,
+   75512
+  ],
+  "roster/34.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   147175,
+   54564
+  ],
+  "roster/34-attack.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   201790,
+   70224
+  ],
+  "roster/35.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   272058,
+   73646
+  ],
+  "roster/35-attack.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   345755,
+   78602
+  ],
+  "roster/36.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   424401,
+   39224
+  ],
+  "roster/36-attack.webp": [
+   "art/roster-dad7f6fd96d47264.zip",
+   463676,
+   52432
+  ],
+  "roster/37.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   44,
+   58912
+  ],
+  "roster/37-attack.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   59007,
+   74568
+  ],
+  "roster/38.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   133619,
+   46700
+  ],
+  "roster/38-attack.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   180370,
+   53522
+  ],
+  "roster/39.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   233936,
+   70916
+  ],
+  "roster/39-attack.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   304903,
+   75986
+  ],
+  "roster/40.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   380933,
+   48246
+  ],
+  "roster/40-attack.webp": [
+   "art/roster-71defd61e062bd47.zip",
+   429230,
+   56590
+  ],
+  "roster/41.webp": [
+   "art/roster-647fb84e45833167.zip",
+   44,
+   65726
+  ],
+  "roster/41-attack.webp": [
+   "art/roster-647fb84e45833167.zip",
+   65821,
+   65978
+  ],
+  "roster/42.webp": [
+   "art/roster-647fb84e45833167.zip",
+   131843,
+   66840
+  ],
+  "roster/42-attack.webp": [
+   "art/roster-647fb84e45833167.zip",
+   198734,
+   63184
+  ],
+  "roster/43.webp": [
+   "art/roster-647fb84e45833167.zip",
+   261962,
+   71040
+  ],
+  "roster/43-attack.webp": [
+   "art/roster-647fb84e45833167.zip",
+   333053,
+   64118
+  ],
+  "roster/44.webp": [
+   "art/roster-647fb84e45833167.zip",
+   397215,
+   61252
+  ],
+  "roster/44-attack.webp": [
+   "art/roster-647fb84e45833167.zip",
+   458518,
+   50166
+  ],
+  "roster/45.webp": [
+   "art/roster-7b0d1cf3cc4dd5de.zip",
+   44,
+   73660
+  ],
+  "roster/45-attack.webp": [
+   "art/roster-7b0d1cf3cc4dd5de.zip",
+   73755,
+   64256
+  ],
+  "roster/46.webp": [
+   "art/roster-7b0d1cf3cc4dd5de.zip",
+   138055,
+   63194
+  ],
+  "roster/46-attack.webp": [
+   "art/roster-7b0d1cf3cc4dd5de.zip",
+   201300,
+   56060
+  ],
+  "roster/47.webp": [
+   "art/roster-7b0d1cf3cc4dd5de.zip",
+   257404,
+   75970
+  ],
+  "roster/47-attack.webp": [
+   "art/roster-7b0d1cf3cc4dd5de.zip",
+   333425,
+   69590
+  ],
+  "roster/48.webp": [
+   "art/roster-0ed4416030987a3c.zip",
+   44,
+   79632
+  ],
+  "roster/48-attack.webp": [
+   "art/roster-0ed4416030987a3c.zip",
+   79727,
+   62758
+  ],
+  "roster/109.webp": [
+   "art/roster-042f9e8715867dc6.zip",
+   45,
+   60972
+  ],
+  "roster/109-attack.webp": [
+   "art/roster-042f9e8715867dc6.zip",
+   61069,
+   57884
+  ],
+  "roster/110.webp": [
+   "art/roster-042f9e8715867dc6.zip",
+   118998,
+   97106
+  ],
+  "roster/110-attack.webp": [
+   "art/roster-042f9e8715867dc6.zip",
+   216156,
+   76718
+  ],
+  "roster/111.webp": [
+   "art/roster-042f9e8715867dc6.zip",
+   292919,
+   91966
+  ],
+  "roster/111-attack.webp": [
+   "art/roster-042f9e8715867dc6.zip",
+   384937,
+   72994
+  ],
+  "roster/112.webp": [
+   "art/roster-d3302857420bb1ea.zip",
+   45,
+   80330
+  ],
+  "roster/112-attack.webp": [
+   "art/roster-d3302857420bb1ea.zip",
+   80427,
+   63626
+  ],
+  "roster/113.webp": [
+   "art/roster-d3302857420bb1ea.zip",
+   144098,
+   63960
+  ],
+  "roster/113-attack.webp": [
+   "art/roster-d3302857420bb1ea.zip",
+   208110,
+   54282
+  ],
+  "roster/114.webp": [
+   "art/roster-d3302857420bb1ea.zip",
+   262437,
+   98534
+  ],
+  "roster/114-attack.webp": [
+   "art/roster-d3302857420bb1ea.zip",
+   361023,
+   85064
+  ],
+  "roster/115.webp": [
+   "art/roster-3fa776e5f3b976fd.zip",
+   45,
+   69210
+  ],
+  "roster/115-attack.webp": [
+   "art/roster-3fa776e5f3b976fd.zip",
+   69307,
+   70846
+  ],
+  "roster/116.webp": [
+   "art/roster-3fa776e5f3b976fd.zip",
+   140198,
+   100256
+  ],
+  "roster/116-attack.webp": [
+   "art/roster-3fa776e5f3b976fd.zip",
+   240506,
+   80798
+  ],
+  "roster/117.webp": [
+   "art/roster-3fa776e5f3b976fd.zip",
+   321349,
+   71080
+  ],
+  "roster/117-attack.webp": [
+   "art/roster-3fa776e5f3b976fd.zip",
+   392481,
+   65134
+  ],
+  "roster/118.webp": [
+   "art/roster-7faacec3d9c9b3a3.zip",
+   45,
+   89668
+  ],
+  "roster/118-attack.webp": [
+   "art/roster-7faacec3d9c9b3a3.zip",
+   89765,
+   82094
+  ],
+  "roster/119.webp": [
+   "art/roster-7faacec3d9c9b3a3.zip",
+   171904,
+   78218
+  ],
+  "roster/119-attack.webp": [
+   "art/roster-7faacec3d9c9b3a3.zip",
+   250174,
+   74618
+  ],
+  "roster/120.webp": [
+   "art/roster-7faacec3d9c9b3a3.zip",
+   324837,
+   104514
+  ],
+  "roster/120-attack.webp": [
+   "art/roster-7faacec3d9c9b3a3.zip",
+   429403,
+   86426
+  ],
+  "roster/121.webp": [
+   "art/roster-7e840581a79c4b66.zip",
+   45,
+   92240
+  ],
+  "roster/121-attack.webp": [
+   "art/roster-7e840581a79c4b66.zip",
+   92337,
+   75816
+  ],
+  "roster/122.webp": [
+   "art/roster-7e840581a79c4b66.zip",
+   168198,
+   145864
+  ],
+  "roster/122-attack.webp": [
+   "art/roster-7e840581a79c4b66.zip",
+   314114,
+   104686
+  ],
+  "roster/124.webp": [
+   "art/roster-7e840581a79c4b66.zip",
+   418845,
+   50342
+  ],
+  "roster/124-attack.webp": [
+   "art/roster-7e840581a79c4b66.zip",
+   469239,
+   42048
+  ],
+  "roster/125.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   45,
+   67594
+  ],
+  "roster/125-attack.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   67691,
+   52384
+  ],
+  "roster/126.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   120120,
+   55976
+  ],
+  "roster/126-attack.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   176148,
+   50792
+  ],
+  "roster/127.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   226985,
+   72156
+  ],
+  "roster/127-attack.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   299193,
+   63978
+  ],
+  "roster/128.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   363216,
+   46238
+  ],
+  "roster/128-attack.webp": [
+   "art/roster-32de2848ee80938f.zip",
+   409506,
+   41776
+  ],
+  "roster/129.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   45,
+   70362
+  ],
+  "roster/129-attack.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   70459,
+   64992
+  ],
+  "roster/130.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   135496,
+   48108
+  ],
+  "roster/130-attack.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   183656,
+   41376
+  ],
+  "roster/131.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   225077,
+   74440
+  ],
+  "roster/131-attack.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   299569,
+   61934
+  ],
+  "roster/133.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   361548,
+   46916
+  ],
+  "roster/133-attack.webp": [
+   "art/roster-a0211e066f6724d9.zip",
+   408516,
+   41892
+  ],
+  "roster/134.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   45,
+   58104
+  ],
+  "roster/134-attack.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   58201,
+   51664
+  ],
+  "roster/135.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   109910,
+   58098
+  ],
+  "roster/135-attack.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   168060,
+   52884
+  ],
+  "roster/136.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   220989,
+   74230
+  ],
+  "roster/136-attack.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   295271,
+   63066
+  ],
+  "roster/137.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   358382,
+   43422
+  ],
+  "roster/137-attack.webp": [
+   "art/roster-7e8c3b43d1ecfba0.zip",
+   401856,
+   34176
+  ],
+  "roster/138.webp": [
+   "art/roster-6a9e8e27459e7c46.zip",
+   45,
+   77238
+  ],
+  "roster/138-attack.webp": [
+   "art/roster-6a9e8e27459e7c46.zip",
+   77335,
+   54906
+  ],
+  "roster/139.webp": [
+   "art/roster-6a9e8e27459e7c46.zip",
+   132286,
+   51114
+  ],
+  "roster/139-attack.webp": [
+   "art/roster-6a9e8e27459e7c46.zip",
+   183452,
+   42288
+  ],
+  "roster/140.webp": [
+   "art/roster-6a9e8e27459e7c46.zip",
+   225785,
+   65770
+  ],
+  "roster/140-attack.webp": [
+   "art/roster-6a9e8e27459e7c46.zip",
+   291607,
+   54724
+  ],
+  "roster/206.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   45,
+   35460
+  ],
+  "roster/206-attack.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   35557,
+   22864
+  ],
+  "roster/207.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   58466,
+   44882
+  ],
+  "roster/207-attack.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   103400,
+   32320
+  ],
+  "roster/208.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   135765,
+   53526
+  ],
+  "roster/208-attack.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   189343,
+   35060
+  ],
+  "roster/209.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   224448,
+   61642
+  ],
+  "roster/209-attack.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   286142,
+   48702
+  ],
+  "roster/210.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   334889,
+   42514
+  ],
+  "roster/210-attack.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   377455,
+   29990
+  ],
+  "roster/211.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   407490,
+   53136
+  ],
+  "roster/211-attack.webp": [
+   "art/roster-f83f40d074671f63.zip",
+   460678,
+   38922
+  ],
+  "roster/212.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   45,
+   60276
+  ],
+  "roster/212-attack.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   60373,
+   49052
+  ],
+  "roster/213.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   109470,
+   85530
+  ],
+  "roster/213-attack.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   195052,
+   63944
+  ],
+  "roster/214.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   259041,
+   36076
+  ],
+  "roster/214-attack.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   295169,
+   28082
+  ],
+  "roster/215.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   323296,
+   51276
+  ],
+  "roster/215-attack.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   374624,
+   35408
+  ],
+  "roster/216.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   410077,
+   71576
+  ],
+  "roster/216-attack.webp": [
+   "art/roster-689e5d4b3356d2a6.zip",
+   481705,
+   43182
+  ],
+  "roster/217.webp": [
+   "art/roster-156444dc83981311.zip",
+   45,
+   83086
+  ],
+  "roster/217-attack.webp": [
+   "art/roster-156444dc83981311.zip",
+   83183,
+   55192
+  ],
+  "roster/218.webp": [
+   "art/roster-156444dc83981311.zip",
+   138420,
+   44420
+  ],
+  "roster/218-attack.webp": [
+   "art/roster-156444dc83981311.zip",
+   182892,
+   28438
+  ],
+  "roster/219.webp": [
+   "art/roster-156444dc83981311.zip",
+   211375,
+   59684
+  ],
+  "roster/219-attack.webp": [
+   "art/roster-156444dc83981311.zip",
+   271111,
+   38450
+  ],
+  "roster/220.webp": [
+   "art/roster-156444dc83981311.zip",
+   309606,
+   73498
+  ],
+  "roster/220-attack.webp": [
+   "art/roster-156444dc83981311.zip",
+   383156,
+   46898
+  ],
+  "roster/221.webp": [
+   "art/roster-c6408eb2e0960faf.zip",
+   45,
+   83660
+  ],
+  "roster/221-attack.webp": [
+   "art/roster-c6408eb2e0960faf.zip",
+   83757,
+   56736
+  ],
+  "roster/222.webp": [
+   "art/roster-c6408eb2e0960faf.zip",
+   140538,
+   60646
+  ],
+  "roster/222-attack.webp": [
+   "art/roster-c6408eb2e0960faf.zip",
+   201236,
+   47562
+  ],
+  "roster/223.webp": [
+   "art/roster-c6408eb2e0960faf.zip",
+   248843,
+   80790
+  ],
+  "roster/223-attack.webp": [
+   "art/roster-c6408eb2e0960faf.zip",
+   329685,
+   63052
+  ],
+  "roster/224.webp": [
+   "art/roster-f7f690d3739f5f42.zip",
+   45,
+   99880
+  ],
+  "roster/224-attack.webp": [
+   "art/roster-f7f690d3739f5f42.zip",
+   99977,
+   83388
+  ],
+  "roster/225.webp": [
+   "art/roster-f7f690d3739f5f42.zip",
+   183410,
+   58604
+  ],
+  "roster/225-attack.webp": [
+   "art/roster-f7f690d3739f5f42.zip",
+   242066,
+   41680
+  ],
+  "roster/226.webp": [
+   "art/roster-f7f690d3739f5f42.zip",
+   283791,
+   76538
+  ],
+  "roster/226-attack.webp": [
+   "art/roster-f7f690d3739f5f42.zip",
+   360381,
+   56652
+  ],
+  "roster/227.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   45,
+   91074
+  ],
+  "roster/227-attack.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   91171,
+   68110
+  ],
+  "roster/228.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   159326,
+   49372
+  ],
+  "roster/228-attack.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   208750,
+   30444
+  ],
+  "roster/229.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   239239,
+   72502
+  ],
+  "roster/229-attack.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   311793,
+   49210
+  ],
+  "roster/230.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   361048,
+   119588
+  ],
+  "roster/230-attack.webp": [
+   "art/roster-130f159f9fe47387.zip",
+   480688,
+   61992
+  ],
+  "roster/231.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   45,
+   58692
+  ],
+  "roster/231-attack.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   58789,
+   39824
+  ],
+  "roster/232.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   98658,
+   95670
+  ],
+  "roster/232-attack.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   194380,
+   65030
+  ],
+  "roster/233.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   259455,
+   107538
+  ],
+  "roster/233-attack.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   367045,
+   71176
+  ],
+  "roster/234.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   438266,
+   51592
+  ],
+  "roster/234-attack.webp": [
+   "art/roster-9fdd2fa582616e0f.zip",
+   489910,
+   34230
+  ],
+  "roster/235.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   45,
+   78480
+  ],
+  "roster/235-attack.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   78577,
+   56248
+  ],
+  "roster/236.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   134870,
+   106930
+  ],
+  "roster/236-attack.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   241852,
+   81828
+  ],
+  "roster/237.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   323725,
+   59028
+  ],
+  "roster/237-attack.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   382805,
+   34376
+  ],
+  "roster/238.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   417226,
+   73556
+  ],
+  "roster/238-attack.webp": [
+   "art/roster-c5107c2527fb56c5.zip",
+   490834,
+   51074
+  ],
+  "roster/239.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   45,
+   88662
+  ],
+  "roster/239-attack.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   88759,
+   64392
+  ],
+  "roster/240.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   153196,
+   49690
+  ],
+  "roster/240-attack.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   202938,
+   34778
+  ],
+  "roster/241.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   237761,
+   62676
+  ],
+  "roster/241-attack.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   300489,
+   43108
+  ],
+  "roster/242.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   343642,
+   85878
+  ],
+  "roster/242-attack.webp": [
+   "art/roster-619658c3acbfcd86.zip",
+   429572,
+   57506
+  ],
+  "roster/243.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   45,
+   54056
+  ],
+  "roster/243-attack.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   54153,
+   46648
+  ],
+  "roster/244.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   100846,
+   78238
+  ],
+  "roster/244-attack.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   179136,
+   57876
+  ],
+  "roster/245.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   237057,
+   107620
+  ],
+  "roster/245-attack.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   344729,
+   70954
+  ],
+  "roster/246.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   415728,
+   50010
+  ],
+  "roster/246-attack.webp": [
+   "art/roster-ec3fcbed13f7742e.zip",
+   465790,
+   37996
+  ],
+  "roster/247.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   45,
+   75184
+  ],
+  "roster/247-attack.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   75281,
+   45824
+  ],
+  "roster/248.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   121150,
+   94332
+  ],
+  "roster/248-attack.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   215534,
+   65430
+  ],
+  "roster/249.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   281009,
+   53210
+  ],
+  "roster/249-attack.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   334271,
+   39356
+  ],
+  "roster/250.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   373672,
+   60962
+  ],
+  "roster/250-attack.webp": [
+   "art/roster-d27412d8a8f0fd69.zip",
+   434686,
+   49026
+  ],
+  "roster/251.webp": [
+   "art/roster-c08947203890df59.zip",
+   45,
+   91508
+  ],
+  "roster/251-attack.webp": [
+   "art/roster-c08947203890df59.zip",
+   91605,
+   58668
+  ],
+  "roster/252.webp": [
+   "art/roster-c08947203890df59.zip",
+   150318,
+   59118
+  ],
+  "roster/252-attack.webp": [
+   "art/roster-c08947203890df59.zip",
+   209488,
+   41662
+  ],
+  "roster/253.webp": [
+   "art/roster-c08947203890df59.zip",
+   251195,
+   73442
+  ],
+  "roster/253-attack.webp": [
+   "art/roster-c08947203890df59.zip",
+   324689,
+   52224
+  ],
+  "roster/254.webp": [
+   "art/roster-c08947203890df59.zip",
+   376958,
+   95370
+  ],
+  "roster/254-attack.webp": [
+   "art/roster-c08947203890df59.zip",
+   472380,
+   69370
+  ],
+  "roster/255.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   45,
+   62164
+  ],
+  "roster/255-attack.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   62261,
+   43236
+  ],
+  "roster/256.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   105542,
+   78500
+  ],
+  "roster/256-attack.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   184094,
+   51986
+  ],
+  "roster/257.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   236125,
+   97974
+  ],
+  "roster/257-attack.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   334151,
+   68860
+  ],
+  "roster/258.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   403056,
+   50774
+  ],
+  "roster/258-attack.webp": [
+   "art/roster-5195d8e49e5949b0.zip",
+   453882,
+   29056
+  ],
+  "roster/259.webp": [
+   "art/roster-112549abfac6b369.zip",
+   45,
+   61824
+  ],
+  "roster/259-attack.webp": [
+   "art/roster-112549abfac6b369.zip",
+   61921,
+   37254
+  ],
+  "roster/260.webp": [
+   "art/roster-112549abfac6b369.zip",
+   99220,
+   93762
+  ],
+  "roster/260-attack.webp": [
+   "art/roster-112549abfac6b369.zip",
+   193034,
+   55142
+  ],
+  "roster/261.webp": [
+   "art/roster-112549abfac6b369.zip",
+   248221,
+   59356
+  ],
+  "roster/261-attack.webp": [
+   "art/roster-112549abfac6b369.zip",
+   307629,
+   31272
+  ],
+  "roster/262.webp": [
+   "art/roster-112549abfac6b369.zip",
+   338946,
+   82306
+  ],
+  "roster/262-attack.webp": [
+   "art/roster-112549abfac6b369.zip",
+   421304,
+   48378
+  ],
+  "roster/263.webp": [
+   "art/roster-a3d1124026df7865.zip",
+   45,
+   100952
+  ],
+  "roster/263-attack.webp": [
+   "art/roster-a3d1124026df7865.zip",
+   101049,
+   63144
+  ],
+  "roster/264.webp": [
+   "art/roster-a3d1124026df7865.zip",
+   164238,
+   49444
+  ],
+  "roster/264-attack.webp": [
+   "art/roster-a3d1124026df7865.zip",
+   213734,
+   26688
+  ],
+  "roster/265.webp": [
+   "art/roster-a3d1124026df7865.zip",
+   240467,
+   84190
+  ],
+  "roster/265-attack.webp": [
+   "art/roster-a3d1124026df7865.zip",
+   324709,
+   46286
+  ],
+  "roster/266.webp": [
+   "art/roster-dfb0579508bc3ca8.zip",
+   45,
+   110040
+  ],
+  "roster/266-attack.webp": [
+   "art/roster-dfb0579508bc3ca8.zip",
+   110137,
+   63818
+  ],
+  "roster/267.webp": [
+   "art/roster-dfb0579508bc3ca8.zip",
+   174000,
+   49304
+  ],
+  "roster/267-attack.webp": [
+   "art/roster-dfb0579508bc3ca8.zip",
+   223356,
+   36560
+  ],
+  "roster/268.webp": [
+   "art/roster-dfb0579508bc3ca8.zip",
+   259961,
+   73110
+  ],
+  "roster/268-attack.webp": [
+   "art/roster-dfb0579508bc3ca8.zip",
+   333123,
+   50202
+  ],
+  "roster/269.webp": [
+   "art/roster-be9072d7adc9da21.zip",
+   45,
+   95300
+  ],
+  "roster/269-attack.webp": [
+   "art/roster-be9072d7adc9da21.zip",
+   95397,
+   69102
+  ],
+  "roster/270.webp": [
+   "art/roster-be9072d7adc9da21.zip",
+   164544,
+   49784
+  ],
+  "roster/270-attack.webp": [
+   "art/roster-be9072d7adc9da21.zip",
+   214380,
+   39556
+  ],
+  "roster/271.webp": [
+   "art/roster-be9072d7adc9da21.zip",
+   253981,
+   85688
+  ],
+  "roster/271-attack.webp": [
+   "art/roster-be9072d7adc9da21.zip",
+   339721,
+   60612
+  ],
+  "roster/272.webp": [
+   "art/roster-9a7e20e599523a0a.zip",
+   45,
+   105658
+  ],
+  "roster/272-attack.webp": [
+   "art/roster-9a7e20e599523a0a.zip",
+   105755,
+   73104
+  ],
+  "roster/273.webp": [
+   "art/roster-9a7e20e599523a0a.zip",
+   178904,
+   58626
+  ],
+  "roster/273-attack.webp": [
+   "art/roster-9a7e20e599523a0a.zip",
+   237582,
+   39752
+  ],
+  "roster/274.webp": [
+   "art/roster-9a7e20e599523a0a.zip",
+   277379,
+   90500
+  ],
+  "roster/274-attack.webp": [
+   "art/roster-9a7e20e599523a0a.zip",
+   367931,
+   56534
+  ],
+  "roster/275.webp": [
+   "art/roster-84336e9ed8df53d0.zip",
+   45,
+   124242
+  ],
+  "roster/275-attack.webp": [
+   "art/roster-84336e9ed8df53d0.zip",
+   124339,
+   89200
+  ],
+  "cards/49.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   43,
+   21806
+  ],
+  "cards/50.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   21892,
+   25918
+  ],
+  "cards/51.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   47853,
+   22204
+  ],
+  "cards/52.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   70100,
+   22820
+  ],
+  "cards/53.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   92963,
+   22630
+  ],
+  "cards/54.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   115636,
+   27914
+  ],
+  "cards/123.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   143594,
+   23400
+  ],
+  "cards/132.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   167038,
+   28514
+  ],
+  "cards/141.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   195596,
+   29914
+  ],
+  "cards/276.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   225554,
+   25524
+  ],
+  "cards/277.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   251122,
+   28324
+  ],
+  "cards/278.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   279490,
+   27834
+  ],
+  "cards/279.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   307368,
+   28840
+  ],
+  "cards/280.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   336252,
+   26266
+  ],
+  "cards/281.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   362562,
+   27206
+  ],
+  "cards/282.webp": [
+   "art/cards-1ab700b0f050f981.zip",
+   389812,
+   26140
+  ],
+  "cards/1.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   42,
+   15264
+  ],
+  "cards/2.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   15348,
+   15030
+  ],
+  "cards/3.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   30420,
+   20486
+  ],
+  "cards/4.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   50948,
+   18878
+  ],
+  "cards/5.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   69868,
+   16698
+  ],
+  "cards/6.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   86608,
+   20322
+  ],
+  "cards/7.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   106972,
+   16566
+  ],
+  "cards/8.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   123580,
+   17390
+  ],
+  "cards/9.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   141012,
+   20754
+  ],
+  "cards/10.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   161809,
+   19032
+  ],
+  "cards/11.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   180884,
+   26534
+  ],
+  "cards/12.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   207461,
+   16336
+  ],
+  "cards/13.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   223840,
+   20098
+  ],
+  "cards/14.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   243981,
+   19604
+  ],
+  "cards/15.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   263628,
+   21626
+  ],
+  "cards/16.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   285297,
+   21290
+  ],
+  "cards/17.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   306630,
+   23644
+  ],
+  "cards/18.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   330317,
+   14748
+  ],
+  "cards/19.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   345108,
+   20320
+  ],
+  "cards/20.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   365471,
+   16506
+  ],
+  "cards/21.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   382020,
+   25066
+  ],
+  "cards/22.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   407129,
+   17900
+  ],
+  "cards/23.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   425072,
+   21034
+  ],
+  "cards/24.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   446149,
+   17638
+  ],
+  "cards/25.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   463830,
+   24598
+  ],
+  "cards/26.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   488471,
+   20282
+  ],
+  "cards/27.webp": [
+   "art/cards-b4e0bb4eda0d71ad.zip",
+   508796,
+   23930
+  ],
+  "cards/28.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   43,
+   17702
+  ],
+  "cards/29.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   17788,
+   20452
+  ],
+  "cards/30.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   38283,
+   25904
+  ],
+  "cards/31.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   64230,
+   26364
+  ],
+  "cards/32.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   90637,
+   17328
+  ],
+  "cards/33.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   108008,
+   24004
+  ],
+  "cards/34.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   132055,
+   22138
+  ],
+  "cards/35.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   154236,
+   26906
+  ],
+  "cards/36.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   181185,
+   15540
+  ],
+  "cards/37.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   196768,
+   21254
+  ],
+  "cards/38.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   218065,
+   17572
+  ],
+  "cards/39.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   235680,
+   23978
+  ],
+  "cards/40.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   259701,
+   19298
+  ],
+  "cards/41.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   279042,
+   22726
+  ],
+  "cards/42.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   301811,
+   21496
+  ],
+  "cards/43.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   323350,
+   21770
+  ],
+  "cards/44.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   345163,
+   17616
+  ],
+  "cards/45.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   362822,
+   21898
+  ],
+  "cards/46.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   384763,
+   20928
+  ],
+  "cards/47.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   405734,
+   23312
+  ],
+  "cards/48.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   429089,
+   22520
+  ],
+  "cards/55.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   451652,
+   18514
+  ],
+  "cards/56.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   470209,
+   19986
+  ],
+  "cards/57.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   490238,
+   20962
+  ],
+  "cards/58.webp": [
+   "art/cards-9cbd2fac063ceeba.zip",
+   511243,
+   14394
+  ],
+  "cards/59.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   43,
+   18848
+  ],
+  "cards/60.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   18934,
+   23044
+  ],
+  "cards/61.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   42021,
+   18324
+  ],
+  "cards/62.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   60388,
+   20118
+  ],
+  "cards/63.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   80549,
+   22484
+  ],
+  "cards/64.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   103076,
+   20928
+  ],
+  "cards/65.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   124047,
+   22054
+  ],
+  "cards/66.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   146144,
+   24796
+  ],
+  "cards/67.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   170983,
+   13450
+  ],
+  "cards/68.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   184476,
+   16416
+  ],
+  "cards/69.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   200935,
+   21558
+  ],
+  "cards/70.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   222536,
+   17264
+  ],
+  "cards/71.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   239843,
+   24960
+  ],
+  "cards/72.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   264846,
+   24694
+  ],
+  "cards/73.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   289583,
+   17558
+  ],
+  "cards/74.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   307184,
+   19340
+  ],
+  "cards/75.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   326567,
+   20422
+  ],
+  "cards/76.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   347032,
+   15114
+  ],
+  "cards/77.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   362189,
+   19470
+  ],
+  "cards/78.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   381702,
+   18972
+  ],
+  "cards/79.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   400717,
+   17770
+  ],
+  "cards/80.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   418530,
+   23316
+  ],
+  "cards/81.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   441889,
+   24792
+  ],
+  "cards/82.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   466724,
+   14796
+  ],
+  "cards/83.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   481563,
+   18618
+  ],
+  "cards/84.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   500224,
+   18502
+  ],
+  "cards/85.webp": [
+   "art/cards-3088442f6c6c0c17.zip",
+   518769,
+   18108
+  ],
+  "cards/86.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   43,
+   22542
+  ],
+  "cards/87.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   22628,
+   25768
+  ],
+  "cards/88.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   48439,
+   19274
+  ],
+  "cards/89.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   67756,
+   21970
+  ],
+  "cards/90.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   89769,
+   22584
+  ],
+  "cards/91.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   112396,
+   18046
+  ],
+  "cards/92.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   130485,
+   19930
+  ],
+  "cards/93.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   150458,
+   22456
+  ],
+  "cards/94.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   172957,
+   16372
+  ],
+  "cards/95.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   189372,
+   21080
+  ],
+  "cards/96.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   210495,
+   25190
+  ],
+  "cards/97.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   235728,
+   11362
+  ],
+  "cards/98.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   247133,
+   17042
+  ],
+  "cards/99.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   264218,
+   24586
+  ],
+  "cards/100.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   288848,
+   13930
+  ],
+  "cards/101.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   302822,
+   15586
+  ],
+  "cards/102.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   318452,
+   21236
+  ],
+  "cards/103.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   339732,
+   13904
+  ],
+  "cards/104.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   353680,
+   21300
+  ],
+  "cards/105.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   375024,
+   27102
+  ],
+  "cards/106.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   402170,
+   17538
+  ],
+  "cards/107.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   419752,
+   20752
+  ],
+  "cards/108.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   440548,
+   25366
+  ],
+  "cards/109.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   465958,
+   17688
+  ],
+  "cards/110.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   483690,
+   27920
+  ],
+  "cards/111.webp": [
+   "art/cards-ff2ac9a6fcdfa267.zip",
+   511654,
+   25942
+  ],
+  "cards/112.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   44,
+   21514
+  ],
+  "cards/113.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   21602,
+   18608
+  ],
+  "cards/114.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   40254,
+   24308
+  ],
+  "cards/115.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   64606,
+   17474
+  ],
+  "cards/116.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   82124,
+   21680
+  ],
+  "cards/117.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   103848,
+   19448
+  ],
+  "cards/118.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   123340,
+   18576
+  ],
+  "cards/119.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   141960,
+   17374
+  ],
+  "cards/120.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   159378,
+   19554
+  ],
+  "cards/121.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   178976,
+   19896
+  ],
+  "cards/122.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   198916,
+   25686
+  ],
+  "cards/124.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   224646,
+   19798
+  ],
+  "cards/125.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   244488,
+   22790
+  ],
+  "cards/126.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   267322,
+   22282
+  ],
+  "cards/127.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   289648,
+   25622
+  ],
+  "cards/128.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   315314,
+   17872
+  ],
+  "cards/129.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   333230,
+   21362
+  ],
+  "cards/130.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   354636,
+   19516
+  ],
+  "cards/131.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   374196,
+   25116
+  ],
+  "cards/133.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   399356,
+   17306
+  ],
+  "cards/134.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   416706,
+   19594
+  ],
+  "cards/135.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   436344,
+   22842
+  ],
+  "cards/136.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   459230,
+   24910
+  ],
+  "cards/137.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   484184,
+   15108
+  ],
+  "cards/138.webp": [
+   "art/cards-f24c07644385c2e9.zip",
+   499336,
+   24218
+  ],
+  "cards/139.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   44,
+   19792
+  ],
+  "cards/140.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   19880,
+   20012
+  ],
+  "cards/142.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   39936,
+   19596
+  ],
+  "cards/143.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   59576,
+   17738
+  ],
+  "cards/144.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   77358,
+   20902
+  ],
+  "cards/145.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   98304,
+   21142
+  ],
+  "cards/146.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   119490,
+   16344
+  ],
+  "cards/147.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   135878,
+   19200
+  ],
+  "cards/148.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   155122,
+   19536
+  ],
+  "cards/149.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   174702,
+   22146
+  ],
+  "cards/150.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   196892,
+   18514
+  ],
+  "cards/151.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   215450,
+   19034
+  ],
+  "cards/152.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   234528,
+   20618
+  ],
+  "cards/153.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   255190,
+   21528
+  ],
+  "cards/154.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   276762,
+   18932
+  ],
+  "cards/155.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   295738,
+   19398
+  ],
+  "cards/156.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   315180,
+   20544
+  ],
+  "cards/157.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   335768,
+   24846
+  ],
+  "cards/158.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   360658,
+   18774
+  ],
+  "cards/159.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   379476,
+   21756
+  ],
+  "cards/160.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   401276,
+   23116
+  ],
+  "cards/161.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   424436,
+   27516
+  ],
+  "cards/162.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   451996,
+   17258
+  ],
+  "cards/163.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   469298,
+   18146
+  ],
+  "cards/164.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   487488,
+   20208
+  ],
+  "cards/165.webp": [
+   "art/cards-9a34d9aad00558a9.zip",
+   507740,
+   21252
+  ],
+  "cards/166.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   44,
+   14006
+  ],
+  "cards/167.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   14094,
+   14324
+  ],
+  "cards/168.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   28462,
+   15940
+  ],
+  "cards/169.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   44446,
+   19518
+  ],
+  "cards/170.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   64008,
+   15550
+  ],
+  "cards/171.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   79602,
+   18512
+  ],
+  "cards/172.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   98158,
+   21064
+  ],
+  "cards/173.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   119266,
+   23694
+  ],
+  "cards/174.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   143004,
+   16506
+  ],
+  "cards/175.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   159554,
+   20584
+  ],
+  "cards/176.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   180182,
+   21246
+  ],
+  "cards/177.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   201472,
+   24608
+  ],
+  "cards/178.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   226124,
+   17394
+  ],
+  "cards/179.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   243562,
+   18092
+  ],
+  "cards/180.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   261698,
+   19058
+  ],
+  "cards/181.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   280800,
+   18782
+  ],
+  "cards/182.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   299626,
+   14214
+  ],
+  "cards/183.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   313884,
+   17002
+  ],
+  "cards/184.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   330930,
+   17398
+  ],
+  "cards/185.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   348372,
+   20360
+  ],
+  "cards/186.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   368776,
+   17432
+  ],
+  "cards/187.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   386252,
+   21652
+  ],
+  "cards/188.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   407948,
+   21812
+  ],
+  "cards/189.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   429804,
+   24014
+  ],
+  "cards/190.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   453862,
+   15456
+  ],
+  "cards/191.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   469362,
+   17294
+  ],
+  "cards/192.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   486700,
+   18084
+  ],
+  "cards/193.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   504828,
+   19330
+  ],
+  "cards/194.webp": [
+   "art/cards-919c05a279df9ae9.zip",
+   524202,
+   15872
+  ],
+  "cards/195.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   44,
+   17224
+  ],
+  "cards/196.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   17312,
+   20816
+  ],
+  "cards/197.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   38172,
+   21650
+  ],
+  "cards/198.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   59866,
+   18198
+  ],
+  "cards/199.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   78108,
+   21630
+  ],
+  "cards/200.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   99782,
+   20200
+  ],
+  "cards/201.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   120026,
+   21552
+  ],
+  "cards/202.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   141622,
+   15622
+  ],
+  "cards/203.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   157288,
+   16692
+  ],
+  "cards/204.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   174024,
+   21030
+  ],
+  "cards/205.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   195098,
+   22578
+  ],
+  "cards/206.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   217720,
+   16546
+  ],
+  "cards/207.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   234310,
+   18760
+  ],
+  "cards/208.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   253114,
+   21316
+  ],
+  "cards/209.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   274474,
+   20548
+  ],
+  "cards/210.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   295066,
+   20804
+  ],
+  "cards/211.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   315914,
+   21974
+  ],
+  "cards/212.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   337932,
+   23758
+  ],
+  "cards/213.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   361734,
+   27548
+  ],
+  "cards/214.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   389326,
+   17078
+  ],
+  "cards/215.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   406448,
+   21464
+  ],
+  "cards/216.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   427956,
+   26146
+  ],
+  "cards/217.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   454146,
+   26444
+  ],
+  "cards/218.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   480634,
+   20424
+  ],
+  "cards/219.webp": [
+   "art/cards-51ca81fc7098327b.zip",
+   501102,
+   25474
+  ],
+  "cards/220.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   44,
+   24502
+  ],
+  "cards/221.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   24590,
+   23014
+  ],
+  "cards/222.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   47648,
+   19426
+  ],
+  "cards/223.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   67118,
+   21472
+  ],
+  "cards/224.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   88634,
+   23810
+  ],
+  "cards/225.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   112488,
+   19024
+  ],
+  "cards/226.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   131556,
+   22120
+  ],
+  "cards/227.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   153720,
+   21040
+  ],
+  "cards/228.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   174804,
+   14312
+  ],
+  "cards/229.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   189160,
+   18908
+  ],
+  "cards/230.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   208112,
+   26648
+  ],
+  "cards/231.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   234804,
+   15926
+  ],
+  "cards/232.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   250774,
+   25268
+  ],
+  "cards/233.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   276086,
+   23770
+  ],
+  "cards/234.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   299900,
+   16028
+  ],
+  "cards/235.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   315972,
+   19498
+  ],
+  "cards/236.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   335514,
+   22394
+  ],
+  "cards/237.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   357952,
+   17216
+  ],
+  "cards/238.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   375212,
+   17472
+  ],
+  "cards/239.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   392728,
+   16930
+  ],
+  "cards/240.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   409702,
+   14978
+  ],
+  "cards/241.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   424724,
+   14782
+  ],
+  "cards/242.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   439550,
+   20432
+  ],
+  "cards/243.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   460026,
+   14794
+  ],
+  "cards/244.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   474864,
+   18500
+  ],
+  "cards/245.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   493408,
+   22802
+  ],
+  "cards/246.webp": [
+   "art/cards-3593926d4bf9ab85.zip",
+   516254,
+   13410
+  ],
+  "cards/247.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   44,
+   17642
+  ],
+  "cards/248.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   17730,
+   21384
+  ],
+  "cards/249.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   39158,
+   15960
+  ],
+  "cards/250.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   55162,
+   15740
+  ],
+  "cards/251.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   70946,
+   21304
+  ],
+  "cards/252.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   92294,
+   19550
+  ],
+  "cards/253.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   111888,
+   18024
+  ],
+  "cards/254.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   129956,
+   21108
+  ],
+  "cards/255.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   151108,
+   18796
+  ],
+  "cards/256.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   169948,
+   18922
+  ],
+  "cards/257.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   188914,
+   21148
+  ],
+  "cards/258.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   210106,
+   15216
+  ],
+  "cards/259.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   225366,
+   16084
+  ],
+  "cards/260.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   241494,
+   20546
+  ],
+  "cards/261.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   262084,
+   19530
+  ],
+  "cards/262.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   281658,
+   21592
+  ],
+  "cards/263.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   303294,
+   21342
+  ],
+  "cards/264.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   324680,
+   16870
+  ],
+  "cards/265.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   341594,
+   21394
+  ],
+  "cards/266.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   363032,
+   24086
+  ],
+  "cards/267.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   387162,
+   16814
+  ],
+  "cards/268.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   404020,
+   18226
+  ],
+  "cards/269.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   422290,
+   20358
+  ],
+  "cards/270.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   442692,
+   15158
+  ],
+  "cards/271.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   457894,
+   19430
+  ],
+  "cards/272.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   477368,
+   24990
+  ],
+  "cards/273.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   502402,
+   17818
+  ],
+  "cards/274.webp": [
+   "art/cards-96ce548738103ba4.zip",
+   520264,
+   22260
+  ],
+  "cards/275.webp": [
+   "art/cards-b2632dab8db72096.zip",
+   44,
+   25580
   ]
  }
 }

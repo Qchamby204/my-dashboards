@@ -45,8 +45,13 @@ function crownStrike(){
  return ' '+z.n+' '+z.threat+'.'
 }
 function crownFigure(m,own){
- const ink=legendById(m.id).ink||accents[affinity[m.id]];
- return '<div class="actor soar ccActor" style="--spark:'+ink+';--shade:'+ink+';--speed:2.7s"><div class="ccHalo"></div><img src="chorus/'+m.id+'.webp" alt="'+names[m.id]+'" class="idle '+(own?'mirror':'')+'"><div class="guardShell"></div></div>'
+ const id=m.id,[ink,shade,crowned]=mythSeals[id];
+ const raised=own&&mythicRaised(id,B?.us?.prior);
+ const actor='actor soar ccActor'+(raised?' mythRaised':'')+(m.starTide?' starTide':'')+(m.glow?' shiny':'');
+ return `<div class="${actor}" style="--spark:${ink};--shade:${shade};--speed:2.7s">
+ ${mythicHalo(id)}${battleCels(id,own)}
+ <img class="mythRadiance${own?' mirror':''}" style="--spark:${crowned}" alt="${names[id]}, Crowned form" onload="this.parentElement?.classList.add('mythDecoded')" src="${radianceArt(id)}">
+ <div class="guardShell"></div></div>`
 }
 
 function longStrip(id,clickable=true,preview=false,selected=true){
@@ -83,11 +88,26 @@ function crownBook(){
  modal('The Seven Crowns','<div class="stack ccJournal"><p>Seven lights crossed the sea the night the Lark went down. Each island keeper has a piece of the story.</p>'+cards+finale+btn('All legends','tales()','small')+'</div>',tales)
 }
 function crownPicture(id,show=true,tag=''){
- return '<div class="ccPortrait" style="--ink:'+(legendById(id).ink||accents[affinity[id]])+';--view:url('+lairArt(id)+')">'+(show?'<div class="ccHalo"></div><img alt="'+names[id]+'" src="chorus/'+id+'.webp">':'')+(tag?'<b>'+tag+'</b>':'')+'</div>'
+ const view=secretId(id)?lairArt(id):guideBackdrop(id);
+ const portrait=show?mythicHalo(id)+'<img alt="'+names[id]+'" src="'+wildlingSrc(id)+'">':'';
+ return '<div class="ccPortrait" style="--view:url('+view+')">'+portrait+(tag?'<b>'+tag+'</b>':'')+'</div>'
 }
 function crownedView(id){
- if(!bookOwn(id)||!secretId(id))return;
- modal(names[id],'<div class="stack">'+crownPicture(id,true,'Crowned form')+'<h3>'+moves['s'+id].name+'</h3><p>'+lore[id]+'</p>'+btn('Hear call','cry('+id+',true)','sea')+btn('Field guide','entry('+id+',true)','small')+'</div>',()=>entry(id,true))
+ if(!mythicArt(id)||!bookOwn(id))return;
+ const view=secretId(id)?lairArt(id):guideBackdrop(id);
+ const action=motionLow?`<button aria-pressed="false" onclick="firstStrike(this,${id})">${ico('volt')} Attack</button>`
+  :`<button onclick="trialStrike(this.closest('.firstScene'),this,${id})">${ico('volt')} Play attack</button>`;
+ modal(names[id],`<div class="stack">
+ <section class="firstScene mythBook" style="--vista:url(${view})">
+ ${mythicHalo(id)}
+ <img class="firstPortrait" src="${radianceArt(id)}" alt="${names[id]}">
+ <img class="firstCoil" src="${coilArt(id)}" alt="">
+ <img class="firstStrike" src="${attackArt(id)}" alt="">
+ <canvas class="firstSpark" aria-hidden="true"></canvas>
+ <div class="firstCaption"><h2>Crowned form</h2>${action}${ib('sound','cry('+id+',true)','Hear '+names[id]+' call')}</div>
+ </section>
+ <h3>${moves['s'+id].name}</h3><p>${lore[id]}</p>
+ ${btn('Field guide','entry('+id+',true)','small')}</div>`,()=>entry(id,true))
 }
 function crownPage(id,hint=false){
  const z=legendById(id),own=pact(id),known=foundLair(id),local=onMainland()&&z.isle===S.i;

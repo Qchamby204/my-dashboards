@@ -2,11 +2,11 @@ start(1);
 assert.equal(Object.keys(ev).length,166);
 for(const k of Object.keys(ev)){
  const id=Number(k)+1;
- assert.equal(wildlingSrc(id),[3,6,9].includes(id)?'front/'+id+'.webp':[5,13,164,165,207,208,209,271,272].includes(id)?'voices/'+id+'.webp':id<=9?'first/'+id+'.webp':id>=142?'chorus/'+id+'.webp':id>=133?'fern/a'+(id-133)+'.webp':id>123?'cinder/a'+(id-124)+'.webp':id>114?'coral/a'+(id-115)+'.webp':'formed/'+id+'.webp');
+ assert.equal(wildlingSrc(id),[3,6,9].includes(id)?'front/'+id+'.webp':id===5?'voices/5.webp':id<=9?'first/'+id+'.webp':'roster/'+id+'.webp');
  assert.ok(bursts[affinity[id]]);
  showEvolution({from:id-1,id},()=>{});
  assert.match(over.innerHTML,/riseAfter/);evolutionNext();
- assert.equal(spiritFigure({id},true).includes('attackPose'),id<=9||!!(ev[id-2]&&ev[id-1]&&!ev[id]))
+ assert.ok(spiritFigure({id},true).includes('attackPose'));
 }
 const saved=JSON.stringify(S);
 for(let branch=0;branch<2;branch++){
@@ -63,30 +63,40 @@ console.log('Watch passed • both choices, 4 charts, 4 matches, retry and resum
 // Voice art is an independent presentation layer. All named poses must be
 // valid for both normal and over-the-shoulder views, without touching a save.
 const beforeVoice=JSON.stringify(S);
-for(const id of [4,5,12,13,164,165,206,207,208,209,271,272]){
+for(const id of [4,5]){
  assert.equal(wildlingSrc(id),'voices/'+id+'.webp');
- assert.equal(attackArt(id),[165,209,272].includes(id)?'front/'+id+'-attack.webp':wildlingSrc(id));
+ assert.equal(attackArt(id),'voices/'+id+'-attack.webp');
  assert(spiritFigure({id},true).includes('data-voice="'+id+'"'))
 }
-let dedicated=0;
+let dedicated=0,legends=0;
 for(let id=1;id<=speciesTotal;id++){
- const final=!!(ev[id-2]&&ev[id-1]&&!ev[id]);
- assert.equal(hasStrikePose(id),final,'attack art manifest #'+id);
- if(!final)continue;
+ const starter=[3,6,9].includes(id),rare=[49,50,51,52,53,54,123,132,141,276,277,278,279,280,281,282].includes(id);
+ assert.equal(hasStrikePose(id),true,'attack art manifest #'+id);
+ assert.equal(mythicArt(id),rare);
+ assert.equal(hasCoilPose(id),starter||rare);
+ if(rare)legends++;
+ if(id<10&&!starter){
+  for(const own of [true,false])assert(spiritFigure({id},own).includes(attackArt(id)));
+  assert.notEqual(attackArt(id),wildlingSrc(id));
+  continue
+ }
  dedicated++;
- assert.equal(attackArt(id),'front/'+id+'-attack.webp');
+ const dir=starter?'front/':'roster/';
+ assert.equal(attackArt(id),dir+id+'-attack.webp');
+ assert.equal(wildlingSrc(id),dir+id+'.webp');
  for(const own of [true,false]){
   const actor=spiritFigure({id},own);
-  assert(actor.includes(attackArt(id))&&actor.includes(wildlingSrc(id)));
-  assert.equal(actor.includes('coilPose'),id<=9);
-  if(id<=9){
-   assert(actor.includes(coilArt(id))&&!actor.includes('data-voice'));
-   assert(risenFigure({id}).includes(awakeImg(id)));
-   assert.equal(new Set([wildlingSrc(id),coilArt(id),attackArt(id),awakeImg(id)]).size,4)
+  assert(actor.includes(attackArt(id))&&actor.includes(wildlingSrc(id))&&!actor.includes('data-voice'));
+  assert.equal(actor.includes('coilPose'),starter||rare);
+  if(starter||rare){
+   assert(actor.includes(coilArt(id)));
+   const fourth=starter?awakeImg(id):radianceArt(id);
+   assert((starter?risenFigure({id}):actor).includes(fourth));
+   assert.equal(new Set([wildlingSrc(id),coilArt(id),attackArt(id),fourth]).size,4)
   }
  }
 }
-assert.equal(dedicated,59);
+assert.equal(dedicated,276);assert.equal(legends,16);
 assert(Object.keys(voiceRigs).filter(id=>/^\d+$/.test(id)).length>=40);
 for(const id of Object.keys(voiceRigs)){
  const poses=['idle','attack','sing','hit'].map(a=>voiceDrawing(id,a,4,'data:image/webp;base64,AA==',300,282));
