@@ -16,7 +16,11 @@ const roster=Object.keys(manifest.art).filter(f=>f.startsWith('roster/'));
 assert.equal(roster.length,578);
 const portraits=Object.keys(manifest.art).filter(f=>/^first\/[1278](-pose)?\.webp$/.test(f));
 const cards=Object.keys(manifest.art).filter(f=>f.startsWith('cards/'));
+const sheets=Object.keys(manifest.art).filter(f=>f.startsWith('presence/'));
 assert.equal(cards.length,282);
+const required=Array.from({length:282},(_,i)=>'presence/'+(i+1)+'.webp');
+for(const id of [3,6,9,49,50,51,52,53,54,123,132,141,276,277,278,279,280,281,282])required.push('presence/'+id+'-crown.webp');
+assert.deepEqual(sheets.slice().sort(),required.sort(),'Complete normal, Crowned and Awakened coverage');
 const pics=manifest.files.filter(f=>/^(front|voices)\//.test(f)).concat(roster,portraits,cards);
 assert.equal(pics.length,884);
 const archives=new Map();
@@ -26,6 +30,20 @@ function artBytes(p){
  if(!archives.has(file))archives.set(file,bytes(file));
  return archives.get(file).subarray(start,start+size)
 }
+// The gallery should be able to cut four equally sized square paintings
+// from each packed sheet without crossing an adjacent pose.
+for(const p of sheets){
+ const buf=artBytes(p);
+ const signature=buf.toString('ascii',12,16);
+ assert(['VP8X','VP8L'].includes(signature),p);
+ const bits=buf.readUInt32LE(21);
+ const w=1+(signature==='VP8X'?buf.readUIntLE(24,3):bits&16383);
+ const h=1+(signature==='VP8X'?buf.readUIntLE(27,3):(bits>>14)&16383);
+ assert.equal(w,h,p);assert.equal(w%2,0,p);
+ assert(signature==='VP8X'?buf[20]&16:bits&(1<<28),p+' needs transparency')
+}
+assert.equal(new Set(sheets.map(p=>require('node:crypto').createHash('sha256').update(artBytes(p)).digest('hex'))).size,301);
+context.sheetCount=sheets.length;
 assert.equal(new Set(pics.map(p=>require('node:crypto').createHash('sha256').update(artBytes(p)).digest('hex'))).size,884);
 for(const p of pics){
  const buf=artBytes(p);
@@ -77,6 +95,6 @@ async function exercise(){
   }
  }
  assert.equal(JSON.stringify(S),prior);
- console.log('All 602 illustrations and 282 thumbnails, three live previews, replay, cancellation, quick mode, reduced motion and save isolation passed.');
+ console.log('Checked '+sheetCount+' motion sheets, 602 standalone illustrations and 282 thumbnails. Starter previews, replay, cancellation, quick mode, reduced motion and save isolation passed.');
 }
 vm.runInContext('('+exercise.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1});

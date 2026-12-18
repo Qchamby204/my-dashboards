@@ -20,20 +20,22 @@ async function verify(){
  const send=url=>events.message({source:{url},ports:[],data:{type:'wildfront-launch'},waitUntil:p=>active=p});
  send('https://example.org/different-app/play.html');send(root);assert.equal(skipped,0);
  send(root+'play.html');await active;assert.equal(skipped,1);
+ send(root+'legends.html');await active;assert.equal(skipped,2);
+ send(root+'sub/legends.html');send('https://example.org/legends.html');assert.equal(skipped,2);
  events.activate({waitUntil:p=>active=p});await active;
  assert.equal(claimed,1);assert.deepEqual(removed,['wildsong:/my-dashboards/wildsong/:old']);
  assert.deepEqual([...cache.keys()],assets.slice(0,2).map(k=>root+k));
  const page=read('play.html').split('<script>')[1].split('</script>')[0];
- for(const state of ['no-worker','installed','waiting','offline']){
+ for(const launcher of ['play.html','legends.html'])for(const state of ['no-worker','installed','waiting','offline']){
   let target='',applied=false;
   const latest={state:'installed',addEventListener:(event,fn)=>latest.onchange=fn,postMessage(msg){
    assert.equal(msg.type,'wildfront-launch');applied=true;latest.state='activated';latest.onchange()
   }};
   const reg={active:{scriptURL:root+'sw.js'},scope:root,update:async()=>{},waiting:state==='waiting'?latest:null};
   const sw={controller:state!=='no-worker',getRegistration:async()=>reg};
-  vm.runInNewContext(page,{URL,navigator:{serviceWorker:sw,onLine:state!=='offline'},setTimeout:()=>{},location:{href:root+'play.html',replace:x=>target=x}});
+  vm.runInNewContext(page,{URL,navigator:{serviceWorker:sw,onLine:state!=='offline'},setTimeout:()=>{},location:{href:root+launcher,replace:x=>target=x}});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(target,'./');assert.equal(applied,state==='waiting')
+  assert.equal(target,launcher==='play.html'?'./':'./#legends/276');assert.equal(applied,state==='waiting')
  }
  console.log('Fresh start, cached launch, update, scoped resource reuse and offline return passed.')
 }

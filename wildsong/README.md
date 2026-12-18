@@ -16,6 +16,10 @@ Pick Grovarch for healing, Pyroclast for stronger strikes or Tidalis for a head 
 
 ## Browse the wildlings
 
+[See Heliovar in motion](https://qchamby204.github.io/my-dashboards/wildsong/legends.html). Use **Crowned** to see his other form, or use **Gallery** to browse the other legends. These previews leave both save slots alone.
+
+All 282 wildlings have four illustrated poses. The 16 Crowned forms and three Awakened starter forms have their own sets. Choose any frame to pause it and **Resume** to play the loop. If your device uses reduced motion, you can still pick each pose. Outside the gallery, the drawings appear during battles, beside you on the trail and on nearby wildlife.
+
 On the title screen, choose **Wildlings** to see all 282 species, including ones you have yet to discover in the story. You can search by name or number and filter by type. Select a portrait and use **Play attack**, or **Attack pose** with reduced motion. The speaker plays the creature’s call. Browsing the gallery leaves your save and discovery records alone.
 
 Open [Legends + Orison](https://qchamby204.github.io/my-dashboards/wildsong/#legends) to jump to the 16 featured creatures. Select **Crowned** to see a creature’s alternate form. In a legendary encounter, the boss changes at half health. A bonded legendary can show its Crowned form after its signature or finale. These changes are visual and leave battle stats intact.
@@ -43,7 +47,7 @@ Choose **Sound on** or **Quiet** at the title. The speaker button changes this a
 
 1. Open the game link in Safari. Use **Share** and **Add to Home Screen**. Enable **Open as Web App** and tap **Add**.
 2. Launch Wildfront from the new icon while online.
-3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 127 MB of data plus space for the browser cache.
+3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 194 MB of data plus space for the browser cache.
 4. To pick up an update, open the [launch page](https://qchamby204.github.io/my-dashboards/wildsong/play.html) online. It checks for a waiting release and returns to the original game URL. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
 
 ## Bring an existing adventure
@@ -58,6 +62,7 @@ Serve the repository at localhost over HTTP or use HTTPS. The service worker nee
 - `score.js` contains the music and `score-bank.mp3` holds sixteen synthesized instrument samples. `tests/score.cjs` checks scheduling and settings with a mock audio context. Check actual sound and touch response on a phone before judging the mix.
 - The art directory contains standard uncompressed ZIP files. Every WebP retains its original path and bytes. The worker uses the index to load a scene on demand, checks each pack with SHA-256 and serves the matching byte ranges as WebP. It never needs access to another app’s cache.
 - To update the creature packs, extract the current `art/roster-*.zip` and `art/cards-*.zip` outside the game directory. Replace the matching full-size art in `roster/` and its small portrait in `cards/` (196 pixels on the long edge). Run `python3 pack-roster.py /path/to/roster /path/to/cards` from this directory. The packer checks transparency, duplicate images and byte ranges. It updates the index while preserving unrelated packs.
+- To update the new pose sets, run `python3 pack-presence.py /path/to/sheets`. Supply 2 × 2 transparent WebPs named `10.webp` through `282.webp` and 19 alternate sheets such as `276-crown.webp`. The nine original starter sheets remain in the world packs.
 - After any changes, run `python3 release.py` here to version asset references and regenerate the worker catalogue. Commit the generated files along with the edits.
 - Run `node tests/bestiary.cjs`, `node tests/mythic.cjs`, `node tests/gallery.cjs`, `node tests/impact.cjs`, `node tests/evolution.cjs`, `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
 

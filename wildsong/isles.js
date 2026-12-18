@@ -101,13 +101,18 @@ function islandTour(start=0){
    if(Math.abs(dx)>55)go(i-Math.sign(dx))
   }
  }
+ // Preview the same illustrations used in combat. The static portrait stays
+ // in place until the entire sequence arrives, including on a cold launch.
+ function trialPortrait(id){
+  return `<span class="trialPortrait celHost" aria-hidden="true" style="--phase:-${id*293%2610}ms"><img class="trialStill" src="${wildlingSrc(id)}" alt="">${battlePresence.cels(id,false)}</span>`
+ }
  function choosePartner(){
   const [id,,,,line]=islandTrials[i];
   put('select',`${scene()}<div class="trialCentre"><article class="islePanel">
    <header>${menu('Back to islands')}<span class="isleCode">${areas[i].n} · Keeper trial</span></header>
-   <div class="trialPair"><img src="${face('resolved')}" alt=""><div><strong>${areas[i].keeper} &amp; ${names[id]}</strong><p>“${line}”</p></div><img src="${wildlingSrc(id)}" alt=""></div>
+   <div class="trialPair"><img src="${face('resolved')}" alt=""><div><strong>${areas[i].keeper} &amp; ${names[id]}</strong><p>“${line}”</p></div>${trialPortrait(id)}</div>
    <h2>Choose your partner</h2>
-   <div class="trialPicks">${[3,6,9].map((n,k)=>`<button style="--gem:${accents[affinity[n]]}" id="trial${n}"><img src="${wildlingSrc(n)}" alt=""><b>${names[n]}</b><span>${['Heal 14 on signature','+4 strike damage','Start with 1 spark'][k]}</span></button>`).join('')}</div>
+   <div class="trialPicks">${[3,6,9].map((n,k)=>`<button style="--gem:${accents[affinity[n]]}" id="trial${n}">${trialPortrait(n)}<b>${names[n]}</b><span>${['Heal 14 on signature','+4 strike damage','Start with 1 spark'][k]}</span></button>`).join('')}</div>
    <small>Strike or guard to earn sparks. Spend two on a signature or save three for extra power.</small>
    </article></div>`,()=>go(i),'trial3');
   for(const n of [3,6,9])$('trial'+n).onclick=()=>begin(n)
@@ -142,6 +147,8 @@ function islandTour(start=0){
  }
  function update(s){
   const {heavy,ward,awake,damage,heal}=trialIntent(s);
+  // Ward and drain can lift the opponent back above half health.
+  s.stage.classList.toggle('mythAwake',awake);
   health(s);
   $('trialTell').innerHTML=`${awake?'Crowned · ':''}${ward?'Ward · Blocks strikes & heals '+heal:heavy?'Heavy hit · '+damage+' damage':'Quick hit · '+damage+' damage'+(i===5?' & spark theft':i===6?' & drain':'')}`;
   $('trialTell').className='trialTell'+(heavy?' trialDanger':'');
@@ -157,7 +164,8 @@ function islandTour(start=0){
   const id=own?s.id:s.foe,targetId=own?s.foe:s.id;
   const m={...(burst?moves['s'+id]:moves.tap),key:burst?'s'+id:'tap',t:affinity[id],p:burst?78:40};
   const big=burst&&!quick&&!motionLow&&typeof requestAnimationFrame==='function'&&src.getBoundingClientRect;
-  if(block)dst.classList.add('trialGuard');
+  const guard=block&&dst.querySelector('.actor');
+  if(guard)guard.classList.add('braced');
   $('trialTell').textContent=names[id]+' · '+(burst?(m.name||'Signature'):'Strike');
   if(big){
    battleMotion.pose(src,305,844,id);
@@ -178,7 +186,7 @@ function islandTour(start=0){
   const pop=document.createElement('div');pop.className='trialPop';pop.textContent=block&&!delta?'Guard':delta>0?'−'+delta:'+'+(-delta);
   dst.append(pop);tone(block?660:135,.19,.044);
   await wait(big?555:battleMotion.duration-battleMotion.hit+115);
-  pop.remove();dst.classList.remove('trialGuard')
+  pop.remove();if(guard)guard.classList.remove('braced')
  }
  async function turn(s,k){
   if(!usable(s)||s.lock||k===2&&s.sparks<2)return;
@@ -189,7 +197,8 @@ function islandTour(start=0){
    await hit(s,true,out.burst,ward&&!out.burst,()=>{s.rival=out.enemy});
    if(!usable(s))return
   }
-  if(out.enemy&&!ward){
+  // The rival still hits the guard before a finishing counter lands.
+  if((out.enemy||out.counter)&&!ward){
    await hit(s,false,heavy,out.guard,()=>{s.hp=out.hp});
    if(!usable(s))return
   }
@@ -199,10 +208,11 @@ function islandTour(start=0){
   }
   if(ward&&!out.burst){
    $('trialTell').textContent=names[s.foe]+' · Ward restored HP';
-   $('enemy').classList.add('trialGuard');tone(730,.35);
+   const actor=$('enemy').querySelector('.actor');
+   actor.classList.add('braced');tone(730,.35);
    s.rival=out.rival;health(s);await wait(550);
    if(!usable(s))return;
-   $('enemy').classList.remove('trialGuard')
+   actor.classList.remove('braced')
   }
   s.round++;s.sparks=out.sparks;s.rival=out.rival;s.hp=out.hp;health(s);
   if(!s.rival||!s.hp)return result(s);

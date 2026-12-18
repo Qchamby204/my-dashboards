@@ -70,7 +70,7 @@ function battleCels(id,own){
  const idle=img(id,'idle '+mirror);
  const coil=hasCoilPose(id)?'<img class="coilPose '+mirror+'" alt="" src="'+coilArt(id)+'">':'';
  const strike='<img alt="" class="attackPose '+mirror+'" src="'+attackArt(id)+'">';
- return idle+coil+strike+battlePresence.cels(id,own)
+ return idle+coil+strike+battlePresence.cels(id,own)+(mythicArt(id)?battlePresence.cels(id,own,true):'')
 }
 function spiritFigure(m,own){
  return battlePresence.body(m.id,own,standingFigure(m,own))

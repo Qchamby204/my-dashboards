@@ -6,7 +6,7 @@ const session={
  document:{createElement(){return {getContext(){return {drawImage(el,...args){calls.push(args)}}}}}},
  assert,calls,console,Math,c:{drawImage:noop},wideView:false,onMainland:()=>true,
  camX:32,camY:42,innerWidth:393,innerHeight:852,dpr:2,unit:45,
- motionLow:false,clock:0,artLoad:()=>({naturalWidth:840,complete:true}),hitSigns:[],active:()=>true,landmarks:[]
+ speciesTotal:282,motionLow:false,clock:0,artLoad:src=>({src,naturalWidth:840,naturalHeight:840,complete:true}),hitSigns:[],active:()=>true,landmarks:[]
 };
 const test=()=>{
  const camera=coastlineCamera;
@@ -39,9 +39,27 @@ const test=()=>{
  hitSigns.push({p:far,left:102,top:416,w:60,h:28});
  assert.equal(findTap({clientX:110,clientY:425},32,41,v,near),far);
  assert(!v.tap(0,0));
- assert(paintPartner(4,1210,0,0,55,55));assert(!paintPartner(13,123,0,0,55,55));
+ c.drawImage=(...args)=>calls.push(args);
+ assert.equal(fieldSheets.size,0);
+ assert(!paintPartner(0,50,0,0,55,55));assert(!paintPartner(283,330,0,0,55,55));
+ for(let id=1;id<=speciesTotal;id++){
+  const cells=new Set();
+  for(let j=1;j<=100;j++){
+   const time=Math.round(j*battlePresence.period(id)/100);
+   assert(paintPartner(id,time,0,0,55,55));
+   const [im,x,y]=calls.at(-1);assert.equal(im.src,'presence/'+id+'.webp');
+   cells.add((x+2*y)/420)
+  }
+  assert.equal(cells.size,4,'Missing companion frames for '+id);
+  assert(fieldSheets.size<=12)
+ }
+ const last=fieldSheets.get(282);
+ last.complete=false;assert(!paintPartner(282,11,0,0,40,40));last.complete=true;
+ last.naturalWidth=843;assert(!paintPartner(282,33,0,0,40,40));last.naturalWidth=840;
+ assert(fieldCel(282,810,0,0,55,55,1));assert.equal(calls.at(-1)[1],420);
+ assert.equal(calls.at(-1)[2],0);
  motionLow=true;assert(!paintPartner(4,123,0,0,55,55));
  wideView=true;assert.equal(camera.view(),null);assert.equal(camera.active,null);
  console.log('Perspective, seven viewport shapes, tile cache, label and sprite taps, companion poses and overhead lens passed.')
 };
-vm.runInNewContext(read('horizon.js')+'\n'+read('field.js').slice(read('field.js').indexOf('function findTap('))+'\n('+test.toString()+')()',session);
+vm.runInNewContext(read('presence.js')+'\n'+read('horizon.js')+'\n'+read('field.js').slice(read('field.js').indexOf('function findTap('))+'\n('+test.toString()+')()',session);

@@ -10,7 +10,11 @@ source=file.read_text()
 source=re.sub(r'(?:src|href)="([\w./-]+\.(?:js|css|webmanifest|png))(?:\?[^"]*)?"',
               lambda m:m[0].split('=')[0]+'="'+m[1]+'?v='+digest(m[1])[:12]+'"', source)
 file.write_text(source)
-names=['index.html','play.html']
+# The same upgrade page can open a featured legendary immediately,
+# including on devices still running the previous cached launcher.
+(here/'legends.html').write_text((here/'play.html').read_text().replace(
+    '<a href="./">Open the game', '<a href="./#legends/276">View legends'))
+names=['index.html','play.html','legends.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):

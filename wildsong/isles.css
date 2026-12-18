@@ -50,16 +50,25 @@
 .islePanel{margin:auto;text-align:center;background:radial-gradient(ellipse at 0 4%,#224469f2,#08182ff7 85%);box-shadow:0 0 0 3px #101b37,0 18px 46px #030f26a6,inset 0 0 0 4px #0c1b32,inset 0 0 0 5px #b6d7fa47;border:1px solid #ffda92;border-radius:28px;width:min(760px,100%);padding:clamp(16px,3.4vmin,34px)}
 .islePanel header{display:flex;flex-direction:row-reverse;align-items:center}
 .trialPair{gap:14px}
-.trialPair img{width:24%;height:clamp(106px,20vh,205px);object-fit:contain}
-.trialPair img:first-child{mask-image:linear-gradient(#000 82%,transparent)}
+.trialPair>img,.trialPair>.trialPortrait{width:24%;height:clamp(106px,20vh,205px);flex:none}
+.trialPair>img{mask-image:linear-gradient(#000 82%,transparent)}
 .trialPair strong{font:800 clamp(18px,3.4vmin,26px) var(--face);color:#ffdf91}
 #isleRoot .trialPair p{margin-top:6px;font-size:clamp(15px,2.6vmin,18px)}
 #isleRoot h2{font:800 clamp(26px,4.1vmin,38px)/1.1 var(--face);margin:2vh auto}
 .trialPicks,.trialButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2vw,13px)}
 .trialPicks button{flex-direction:column;justify-content:flex-start;gap:5px;border-radius:17px;padding:clamp(6px,1.8vmin,17px) 4px;border:1px solid var(--gem);background:radial-gradient(ellipse at top,color-mix(in srgb,var(--gem),transparent 60%),#0a1936 77%)}
-.trialPicks img{width:99%;height:clamp(80px,19vh,180px);object-fit:contain}
+.trialPicks .trialPortrait{width:99%;height:clamp(80px,19vh,180px)}
 .trialPicks b{font:800 clamp(16px,2.6vmin,24px) var(--face)}
-.trialPicks span{color:var(--gem);font-size:clamp(13px,1.9vmin,16px)}
+.trialPicks button>span:last-child{color:var(--gem);font-size:clamp(13px,1.9vmin,16px)}
+.trialPortrait{display:block;position:relative;pointer-events:none}
+.trialPortrait .trialStill{width:100%;height:100%;object-fit:contain}
+@supports (width:1cqmin) and (container-type:size){
+ .trialPortrait{container-type:size}
+ .trialPortrait.restDrawn .trialStill{visibility:hidden}
+ .trialPortrait.restDrawn .restWindow{display:block;position:absolute;width:100cqmin;height:100cqmin;top:50%;left:50%;translate:-50% -50%;filter:drop-shadow(0 3px 2px #04112182)}
+ .trialPortrait .restAperture{position:absolute;inset:0;overflow:hidden}
+ .trialPortrait .restFrames{display:block;width:200%;height:200%;max-width:none;object-fit:fill;animation:var(--sequence) var(--period) steps(1,end) var(--phase,0ms) infinite}
+}
 .islePanel>small{margin:2vh auto 3px;max-width:485px;font-size:16px}
 .trialEnd{max-width:500px}
 .trialEnd>img{width:min(74%,33vh);height:30vh;object-fit:contain;mask-image:linear-gradient(#000 85%,transparent)}
@@ -92,7 +101,6 @@
 .trialButtons b{font:800 clamp(18px,2.5vmin,22px)/1.2 var(--face)}
 .trialPop{position:absolute;top:10%;left:50%;translate:-50%;color:#fffae4;font:900 clamp(24px,5vmin,56px) var(--face);paint-order:stroke;-webkit-text-stroke:4px #131d38;text-shadow:0 4px 6px #071932;animation:trialPop .5s ease-out both;z-index:11}
 @keyframes trialPop{to{translate:-50% -60%;opacity:.1}}
-#isleRoot #field .trialGuard:after{content:'';position:absolute;inset:-5%;border-radius:50%;background:radial-gradient(closest-side,transparent 65%,#68eff886 88%,#e7ffff 95%,transparent 98%);z-index:3}
 @media(hover:hover){#isleRoot button:enabled:hover{filter:brightness(1.19);transform:translateY(-2px)}}
 @media(max-width:760px){
  .isleRoot{--pad:max(18px,env(safe-area-inset-left))}
@@ -107,7 +115,7 @@
  .trialTell{width:max-content;padding:7px 14px}
  .trialRow{font-size:15px}
  .trialPair{gap:5px}
- .trialPair img{width:21%}
+ .trialPair>img,.trialPair>.trialPortrait{width:21%}
  .isleTabs{padding-inline:10px}
  .isleTabs>button{width:39px;height:43px}
  .isleStrip button{min-width:80px}
@@ -130,8 +138,7 @@
  .trialButtons small{font-size:13px}
  .trialMenu{padding-inline:12px}
  .trialLife .trialGem{display:none}
- .trialPicks img{height:clamp(78px,22vw,155px)}
- .trialPair img{width:24%}
+ .trialPicks .trialPortrait{height:clamp(78px,22vw,155px)}
  .trialPicks b{font-size:clamp(14px,3.8vw,20px)}
  .islePanel>small{font-size:14px}
  #trialEnergy{gap:4px;font-size:13px}
@@ -155,11 +162,19 @@
  .trialLife b{font-size:15px}
  .trialTrack{height:6px;margin-top:3px}
  .trialTell{font-size:13px;padding:5px 14px;bottom:3%;width:max-content}
- .trialPair img{height:85px}
- .trialPicks img{height:77px}
+ .trialPair>img,.trialPair>.trialPortrait{height:85px}
+ .trialPicks .trialPortrait{height:77px}
  .islePanel{padding-block:10px}
  .islePanel>small{font-size:14px}
  #isleRoot h2{margin:8px 0}
 }
-@media(max-width:365px){.trialButtons b{font-size:16px}.trialLife b{font-size:14px}.trialRow{font-size:13px}.trialPicks{gap:4px}.isleCode{font-size:11px}.trialPair img:last-child{display:none}}
+@media(max-width:560px){
+ .trialPair{display:grid;grid-template-columns:1fr minmax(0,1.65fr) 1fr;gap:1px 5px}
+ .trialPair>div{display:contents}
+ .trialPair strong{grid-column:2;grid-row:1}
+ .trialPair p{grid-column:1/-1;grid-row:2}
+ .trialPair>img,.trialPair>.trialPortrait{grid-row:1;width:100%;height:clamp(78px,23vw,125px)}
+ .trialPair>.trialPortrait{grid-column:3}
+}
+@media(max-width:365px){.trialButtons b{font-size:16px}.trialLife b{font-size:14px}.trialRow{font-size:13px}.trialPicks{gap:4px}.isleCode{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.isleRoot *{animation:none!important;transition:none!important}}

@@ -44,6 +44,39 @@
 #wildScene{grid-area:1/1;height:100%;min-height:0;background-color:#132941}
 #wildScene img{height:calc(96% - 58px);object-position:center}
 #wildScene .firstSpark{height:calc(100% - 58px)}
+/* The original portrait and the painted sequence share the same stage.
+   During a strike the existing wind-up, impact and recovery take over. */
+#wildPainting{
+ position:absolute;left:2%;top:2.5%;width:96%;height:calc(96% - 58px);object-fit:contain;
+ visibility:hidden;pointer-events:none;filter:drop-shadow(0 7px 6px #04173099) drop-shadow(0 0 6px #fff2b366)
+}
+#wildScene.hasPainting:not(.winding,.striking) #wildPainting{visibility:visible}
+#wildScene.hasPainting:not(.winding,.striking) .firstPortrait{visibility:hidden}
+#wildScene[data-paused=true] .mythOrbit,#wildScene[data-paused=true] .firstMist:before,
+#wildScene[data-paused=true] .firstMist:after{animation-play-state:paused}
+.wildPlayback{display:grid;min-width:0;gap:8px}
+#wildPoses{
+ display:grid;grid-template-columns:minmax(60px,1.1fr) repeat(4,minmax(0,1fr));align-items:stretch;
+ gap:clamp(3px,1vw,7px);padding:4px;visibility:hidden;min-width:0;
+ background:linear-gradient(95deg,#132f4c,#071b34);border:1px solid #183655;border-radius:15px;
+ box-shadow:inset 0 1px #fff3c64d,0 2px 3px #0817331a
+}
+#wildPoses.ready{visibility:visible}
+#wildPoses button,#wildPoses span{
+ min-width:0;height:clamp(44px,7vmin,62px);display:grid;place-items:center;align-content:center;
+ color:#fff0c6;font-size:14px;border-radius:10px
+}
+#wildPause{gap:4px;line-height:1}
+#wildPause:before{content:'';width:13px;height:13px;background:linear-gradient(90deg,currentColor 32%,transparent 32% 68%,currentColor 68%)}
+#wildPause[data-paused=true]:before{background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+#wildPoses button:not(#wildPause){position:relative;background:radial-gradient(ellipse at 50% 70%,var(--tone),#102842 85%);box-shadow:inset 0 0 0 1px #e4f8ff42}
+#wildPoses canvas{height:calc(100% - 3px);width:100%;object-fit:contain;position:absolute;inset:1px 0 auto;pointer-events:none;filter:drop-shadow(0 1px 2px #04132c)}
+#game #wildPoses button[data-current=true]{box-shadow:inset 0 0 0 2px #ffe0a0,inset 0 -5px 14px -5px var(--shine)}
+#game #wildPoses button[aria-pressed=true]:after{
+ content:'';position:absolute;right:5px;bottom:5px;width:7px;height:7px;
+ background:#fff2bf;transform:rotate(45deg);box-shadow:0 0 0 1px #7e4b19
+}
+#game #wildPoses button:focus-visible{outline-color:#fff;outline-offset:0}
 .wildCaption{
  position:absolute;bottom:0;left:0;width:100%;display:flex;align-items:center;justify-content:space-between;
  padding:30px 5% 13px;gap:6px;
@@ -89,10 +122,11 @@
  #wildBrowse{grid-template-columns:1.1fr 1fr;grid-template-rows:auto minmax(80px,1fr);gap:7px}
  #wildGrid{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
  .wildCard img{height:77px}
- #wildDetail{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr 1fr}
+ #wildDetail{grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(min-content,1.55fr) minmax(min-content,1fr)}
  #wildScene{grid-area:1/1/3/2;min-height:180px}
  .wildCaption{padding:24px 10px 7px}
- .wildActions{align-self:end;flex-wrap:wrap}
+ .wildPlayback{align-self:end}
+ .wildActions{flex-wrap:wrap}
  .wildPages{align-self:start}
  #game .wildActions button{font-size:15px;padding-inline:6px}
 }

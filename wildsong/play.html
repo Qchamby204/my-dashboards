@@ -13,6 +13,7 @@ img{margin:auto;width:min(76vw,360px)}a{color:#ffdc87;padding:14px}
 <img src="dawn/wildfront.svg" alt="Wildfront">
 <p>Setting sail…</p><a href="./">Open the game</a>
 <script>
+const destination = new URL(location.href).pathname.endsWith('/legends.html') ? './#legends/276' : './';
 // A previous release may still be controlling the installed game in another
 // tab. Only this entry page asks a waiting worker to activate immediately.
 // No running session is navigated and no save information is touched.
@@ -36,8 +37,8 @@ img{margin:auto;width:min(76vw,360px)}a{color:#ffdc87;padding:14px}
   }
   worker.addEventListener('statechange',check);check()
  })
-})().catch(()=>{}).finally(()=>location.replace('./'));
-setTimeout(()=>location.replace('./'),12000);
+})().catch(()=>{}).finally(()=>location.replace(destination));
+setTimeout(()=>location.replace(destination),12000);
 </script>
 </body>
 </html>

@@ -200,19 +200,26 @@ function hangBunting(p,t,v){
  c.restore()
 }
 
-// Reuse the battle art at field scale. Only load the current partner's
-// sheet and leave its normal portrait visible while the pixels arrive.
-let walkingPartnerId=0,walkingPartnerArt;
-function paintPartner(id,t,x,y,w,h){
- if(id<1||id>9||!t||motionLow)return false;
- if(walkingPartnerId!==id){
-  walkingPartnerId=id;walkingPartnerArt=artLoad('presence/'+id+'.webp')
+// Use the same cels and exposure times as battle. A bounded set keeps the
+// active party member and nearby wildlife available while crossing districts.
+// The portrait underneath is also the offline and reduced-motion fallback.
+const fieldSheets=new Map();
+function fieldCel(id,t,x,y,w,h,pose){
+ if(motionLow||!t||!Number.isInteger(id)||id<1||id>speciesTotal)return false;
+ let a=fieldSheets.get(id);
+ if(!a){
+  a=artLoad('presence/'+id+'.webp');
+  if(fieldSheets.size>=12)fieldSheets.delete(fieldSheets.keys().next().value);
+  fieldSheets.set(id,a)
+ }else if(fieldSheets.size>=10){
+  fieldSheets.delete(id);fieldSheets.set(id,a)
  }
- const a=walkingPartnerArt,n=a.naturalWidth/2;
- if(!n||!a.complete)return false;
- const phase=t/(id%3===0?4410:3270)%1;
- const frame=clock?1:phase<.3||phase>.72?0:phase<.43||phase>.63?1:phase<.5||phase>.55?2:3;
+ if(!a.complete||!a.naturalWidth||a.naturalHeight!==a.naturalWidth||a.naturalWidth%2)return false;
+ const n=a.naturalWidth/2,frame=pose??battlePresence.frame(id,t);
  const side=Math.max(w,h);
  c.drawImage(a,(frame%2)*n,(frame>>1)*n,n,n,x-side*.5,y-side,side,side);
  return true
+}
+function paintPartner(id,t,x,y,w,h){
+ return fieldCel(id,t,x,y,w,h)
 }

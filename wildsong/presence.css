@@ -1,4 +1,4 @@
-/* Four painted exposures per starter form. The square aperture follows
+/* Four painted exposures per form. The square aperture follows
    the smaller dimension of the existing figure, anchored to the same paw
    line as the original portrait. Never interpolate across atlas cells. */
 .bodyTrack{position:absolute;inset:0;pointer-events:none}
@@ -7,13 +7,25 @@
  #duelPlane .restWindow{position:absolute;inset:0;container-type:size;pointer-events:none;filter:drop-shadow(0 4px 3px #16112a66)}
  #duelPlane .restWindow.faceRight{transform:scaleX(-1)}
  #duelPlane .restAperture{position:absolute;width:100cqmin;height:100cqmin;left:50%;bottom:0;transform:translateX(-50%);overflow:hidden}
- #game #field #duelPlane .fighter .actor .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;scale:none;object-fit:fill;filter:none;animation:restRoar var(--period) steps(1,end) var(--phase) infinite}
- #game #field #duelPlane .fighter .actor .bow .restFrames{animation-name:restBow}
- #game #field #duelPlane .fighter .actor .stamp .restFrames{animation-name:restStamp}
+ #game #field #duelPlane .fighter .actor .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;scale:none;object-fit:fill;filter:none;animation:var(--sequence) var(--period) steps(1,end) var(--phase) infinite}
  #duelPlane .actor:is(.line3,.line6,.line9) .restWindow{scale:1.085;transform-origin:50% 100%}
+ #duelPlane .ccActor .restWindow{scale:1.075;transform-origin:50% 100%;filter:drop-shadow(0 5px 3px #091c3478) drop-shadow(0 0 5px var(--spark))}
+ #duelPlane .actor .crownedFrames{scale:1.12;transform-origin:50% 100%}
+ #duelPlane .sunCrown .restWindow{filter:drop-shadow(0 0 9px var(--spark)) drop-shadow(0 5px 3px #07173a77)}
  #duelPlane .actor.starTide .restWindow{filter:hue-rotate(-58deg) saturate(1.35) drop-shadow(0 0 11px #62edd6)}
- #field:not(.stageStill) #duelPlane .actor.restDrawn:not(.coiling,.strike) .restWindow{display:block}
- #field:not(.stageStill) #duelPlane .actor.restDrawn:not(.coiling,.strike) .idle{visibility:hidden}
+ /* Never turn off one form until the next one has loaded. Either the
+    Crowned portrait or its sequence can arrive first, or fail alone. */
+ #field:not(.stageStill) #duelPlane :where(.actor.restDrawn) .restWindow:not(.crownedFrames){display:block}
+ #field:not(.stageStill) #duelPlane .actor.restDrawn .idle{visibility:hidden}
+ :is(#field.mythAwake #enemy .ccActor,#field .ccActor.mythRaised):is(.mythDecoded,.crownDrawn) .restWindow:not(.crownedFrames){display:none}
+ :is(#field.mythAwake #enemy .ccActor,#field .ccActor.mythRaised,#field .sunCrown).crownDrawn:not(.stageStill *) .crownedFrames{display:block}
+ :is(#field.mythAwake #enemy .ccActor,#field .ccActor.mythRaised,#field .sunCrown).crownDrawn:not(.stageStill *) :is(.idle,.mythRadiance){visibility:hidden;animation:none}
+ /* Hide the loop during attacks without restarting the reveal every turn. */
+ #duelPlane .actor:is(.coiling,.strike) .restWindow{visibility:hidden}
+ #game #field #duelPlane .fighter.onStrike .actor .restFrames{animation-play-state:paused}
+ @media(prefers-reduced-motion:no-preference){
+  #duelPlane .ccActor .mythSeal:not(.still) ~ .crownedFrames{animation:mythDawn .37s ease-out}
+ }
 }
 @keyframes restRoar{
  0%,57%,100%{transform:none}
@@ -24,7 +36,7 @@
 @keyframes restStamp{
  0%,56%,100%{transform:none}
  19%,49%{transform:translateX(-50%)}
- 25%{transform:translateY(-50%)}
+ 25%,43%{transform:translateY(-50%)}
  33%{transform:translate(-50%,-50%)}
 }
 @keyframes restBow{
@@ -32,6 +44,18 @@
  14%,55%{transform:translateX(-50%)}
  30%,48%{transform:translateY(-50%)}
  38%{transform:translate(-50%,-50%)}
+}
+@keyframes restGlide{
+ 0%,78%,100%{transform:none}
+ 10%,65%{transform:translateX(-50%)}
+ 23%,52%{transform:translateY(-50%)}
+ 36%{transform:translate(-50%,-50%)}
+}
+@keyframes restBeat{
+ 0%,59%,100%{transform:none}
+ 12%,47%{transform:translateX(-50%)}
+ 19%,39%{transform:translateY(-50%)}
+ 28%{transform:translate(-50%,-50%)}
 }
 /* Separate the floor, center of mass and airborne silhouette. Rotate
    against the paw line for planted stances, and the shoulders for flight. */
@@ -139,6 +163,5 @@
  #game .pickScreen .petHero.restDrawn .firstArt{visibility:hidden}
  #game .pickScreen .restDrawn .restWindow{display:block;position:absolute;inset:0;container-type:size;pointer-events:none;filter:drop-shadow(0 8px 4px #07172855)}
  #game .pickScreen .restAperture{position:absolute;width:98cqmin;height:98cqmin;overflow:hidden;left:50%;bottom:0;transform:translateX(-50%)}
- #game .pickScreen .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;animation:restBow var(--period) steps(1,end) infinite}
- #game .pickScreen .stamp .restFrames{animation-name:restStamp}
+ #game .pickScreen .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;animation:var(--sequence) var(--period) steps(1,end) infinite}
 }

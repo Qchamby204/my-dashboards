@@ -315,7 +315,11 @@ function wildPose(p,t,x,y,u){
  if(flip)c.scale(-1,1);
  c.rotate(bounce*(flip?-1:1)-dip*.245);if(doze)c.scale(1,.81);else if(feeding)c.scale(1+.03*dip,1-.105*dip);
  if(ferryGlow(n))c.filter='hue-rotate(105deg)';
- c.drawImage(im,-w/2,-h,w,h);c.restore();
+ // The animal keeps its own cadence. Its shy and sleeping behaviours
+ // retain priority over a raised head, even in the middle of a cycle.
+ const rest=doze||shy?1:undefined;
+ if(Math.max(w,h)<21||!fieldCel(p.mon,t?t+Math.abs(p.x*113+p.y*47):0,0,0,w,h,rest))c.drawImage(im,-w/2,-h,w,h);
+ c.restore();
  if(doze||looks&&!spot){
   c.save();c.fillStyle='#fffae2';c.strokeStyle='#132747';c.lineWidth=2.6;c.font='bold '+Math.max(13,u*.48)+'px Nunito, sans-serif';
   const mark=doze?'z':shy?'!':'♪',bx=px+w*.4,by=py-h*.9;

@@ -2,8 +2,10 @@
 
 // An opt-in art book on the title screen. Keep the selection and filters local
 // to this dialog. Neither the field guide nor a save is needed to browse it.
-function wildlingGallery(legendsOnly=false){
+function wildlingGallery(legendsOnly=false,initialId=0){
  const origin=document.activeElement;
+ const playback={paused:motionLow,pose:0};
+ let stopPlayback;
  const roster=Array.from({length:speciesTotal},(_,i)=>i+1);
  const elements=types.slice(1).map((name,i)=>`<option value="${i+1}">${name}</option>`).join('');
  modal('Wildlings',`<div id="wildGallery">
@@ -20,7 +22,7 @@ function wildlingGallery(legendsOnly=false){
    <div id="wildGrid"></div>
   </section>
   <article id="wildDetail" aria-label="Wildling portrait" hidden></article>
- </div>`,()=>{closeUI();origin?.focus({preventScroll:true})},true);
+ </div>`,()=>{stopPlayback?.();closeUI();origin?.focus({preventScroll:true})},true);
 
  const root=$('wildGallery'),browse=$('wildBrowse'),grid=$('wildGrid'),detail=$('wildDetail');
  const search=$('wildSearch'),element=$('wildType'),all=$('wildAll'),legends=$('wildLegends');
@@ -59,12 +61,15 @@ function wildlingGallery(legendsOnly=false){
  };
  function toGrid(){
   // Detach the scene immediately so a pending decode or strike cancels.
+  stopPlayback?.();stopPlayback=null;
   detail.hidden=true;detail.innerHTML='';browse.hidden=false;
   const card=$('wildCard'+ids[index]);
   index=-1;
   card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'})
  }
  function show(n,alternate=false,focus='wildPlay'){
+  stopPlayback?.();
+  if(n!==index||!playback.paused)playback.pose=0;
   index=(n+ids.length)%ids.length;
   const id=ids[index],t=affinity[id],rare=mythicArt(id);
   const other=rare?radianceArt(id):finalStarter(id)?awakeImg(id):null;
@@ -82,16 +87,24 @@ function wildlingGallery(legendsOnly=false){
   browse.hidden=true;detail.hidden=false;
   detail.innerHTML=`<section class="firstScene" id="wildScene" style="--shine:${accents[t]};--vista:url(${bg})">
    <div class="firstMist"></div>${alternate&&rare?mythicHalo(id):''}
-   <img class="firstPortrait" src="${alternate?other:wildlingSrc(id)}" alt="${title}"${alternate?'':voiceTag(id)}>
+   <img class="firstPortrait" src="${alternate?other:wildlingSrc(id)}" alt="${title}">
+   <canvas id="wildPainting" aria-hidden="true"></canvas>
    ${coil}<img class="firstStrike" src="${attackArt(id)}" alt="">
    <canvas class="firstSpark" aria-hidden="true"></canvas>
    <div class="wildCaption" aria-live="polite">
     <div><h2>${title}</h2><small>${bookId(id)} · ${moves['s'+id].name}</small></div>${type(t)}
    </div>
   </section>
-  <div class="wildActions">
-   <button id="wildPlay" class="btn primary" ${motionLow?'aria-pressed="false"':''}>${ico('volt')}${motionLow?'Attack pose':'Play attack'}</button>
-   ${form}<button id="wildCall" aria-label="Hear ${names[id]} call">${ico('sound')}</button>
+  <div class="wildPlayback">
+   <img id="wildSheet" src="presence/${id}${alternate?'-crown':''}.webp" alt="" decoding="async" hidden>
+   <div id="wildPoses" role="group" aria-label="${title} poses" style="--tone:${cols[t]};--shine:${accents[t]}">
+    ${motionLow?'<span>Poses</span>':'<button id="wildPause"></button>'}
+    ${[0,1,2,3].map(k=>`<button id="wildPose${k}" aria-label="View pose ${k+1} of 4" aria-pressed="false"><canvas width="128" height="128" aria-hidden="true"></canvas></button>`).join('')}
+   </div>
+   <div class="wildActions">
+    <button id="wildPlay" class="btn primary" ${motionLow?'aria-pressed="false"':''}>${ico('volt')}${motionLow?'Attack pose':'Play attack'}</button>
+    ${form}<button id="wildCall" aria-label="Hear ${names[id]} call">${ico('sound')}</button>
+   </div>
   </div>
   <nav class="wildPages" aria-label="Browse results">
    ${neighbor(-1)}
@@ -99,6 +112,7 @@ function wildlingGallery(legendsOnly=false){
    ${neighbor(1)}
   </nav>`;
   const scene=$('wildScene'),play=$('wildPlay');
+  stopPlayback=galleryPoses(id,alternate,playback);
   play.onclick=()=>{
    if(!motionLow)return trialStrike(scene,play,id);
    const pose=scene.classList.toggle('striking');
@@ -123,5 +137,79 @@ function wildlingGallery(legendsOnly=false){
    show(index+dir,false,dir<0?'wildPrev':'wildNext')
   }
  };
- collection(legendsOnly);(legendsOnly?legends:all).focus({preventScroll:true})
+ collection(legendsOnly);
+ if(initialId&&ids.includes(initialId))show(ids.indexOf(initialId));
+ else (legendsOnly?legends:all).focus({preventScroll:true})
+}
+
+// Decode only the selected wildling. One transparent sheet supplies both the
+// large painting and the four stills. Keep the original portrait if offline.
+function galleryPoses(id,alternate,state){
+ const sheet=$('wildSheet'),stage=$('wildScene'),canvas=$('wildPainting');
+ const group=$('wildPoses'),pause=motionLow?null:$('wildPause'),attack=$('wildPlay');
+ const choices=[0,1,2,3].map(k=>$('wildPose'+k));
+ const stills=choices.map(choice=>choice.querySelector('canvas'));
+ const order=[0,1,2,3,2,1,0];
+ const period=battlePresence.period(id,alternate),ends=battlePresence.thresholds(id);
+ let timer,stopped=false,step=state.pose;
+ function paint(target,k){
+  const size=sheet.naturalWidth/2,ctx=target.getContext('2d');
+  ctx.clearRect(0,0,target.width,target.height);
+  ctx.drawImage(sheet,(k%2)*size,(k>>1)*size,size,size,0,0,target.width,target.height)
+ }
+ function display(){
+  if(stopped||!stage.isConnected)return;
+  state.pose=order[step];
+  paint(canvas,state.pose);
+  for(const [i,choice] of choices.entries()){
+   choice.setAttribute('aria-pressed',String(state.paused&&state.pose===i));
+   choice.dataset.current=String(i===state.pose)
+  }
+  if(!state.paused&&!motionLow){
+   const ms=(ends[step]-(ends[step-1]||0))*period/100;
+   timer=setTimeout(()=>{step=(step+1)%order.length;display()},ms)
+  }
+ }
+ function select(held,next){
+  clearTimeout(timer);
+  state.paused=held||motionLow;
+  step=next;
+  stage.dataset.paused=String(state.paused);
+  if(pause){
+   pause.textContent=state.paused?'Resume':'Pause';
+   pause.setAttribute('aria-label',pause.textContent+' poses');
+   pause.dataset.paused=String(state.paused)
+  }
+  display()
+ }
+ function ready(){
+  if(stopped||!stage.isConnected)return;
+  sheet.onload=sheet.onerror=null;
+  const w=sheet.naturalWidth;
+  if(!w||w!==sheet.naturalHeight||w%2){group.hidden=true;return}
+  canvas.width=canvas.height=w/2;
+  if(![canvas,...stills].every(target=>target.getContext('2d'))){group.hidden=true;return}
+  for(const [i,choice] of choices.entries()){
+   paint(stills[i],i);
+   choice.onclick=()=>{
+    if(motionLow){
+     stage.classList.remove('striking');
+     attack.setAttribute('aria-pressed','false')
+    }
+    select(true,i)
+   }
+  }
+  if(pause)pause.onclick=()=>select(!state.paused,step);
+  select(state.paused,step);
+  stage.classList.add('hasPainting');
+  group.classList.add('ready')
+ }
+ sheet.onload=sheet.onerror=ready;
+ if(sheet.complete)ready();
+ return ()=>{
+  stopped=true;clearTimeout(timer);
+  sheet.onload=sheet.onerror=null;
+  // Release the canvas backing stores before allocating the next page on iOS.
+  for(const target of [canvas,...stills])target.width=target.height=0
+ }
 }

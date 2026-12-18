@@ -246,7 +246,8 @@ function renderMap(t){
    c.globalAlpha*=lim(.17+.72*((view.centre+u*.28-y+h)/u<.32?1-(view.centre+u*.28-y+h)/u/.32:0),.17,1)
   }
  }else if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
- if(!p.buddy||!paintPartner(p.mon,t,x,y,w,h))c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
+ const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
+ if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
  c.restore();
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.id==='villager'&&onMainland())residentProp(p,x,y,u,t);

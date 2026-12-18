@@ -9,7 +9,7 @@ function node(id){
  const classes=new Set();
  return {id,value:'',dataset:{},style:{setProperty(){}},isConnected:true,
   classList:{add:k=>classes.add(k),remove:(...keys)=>keys.forEach(k=>classes.delete(k)),
-   contains:k=>classes.has(k),toggle(k){if(classes.delete(k))return false;classes.add(k);return true}},
+   contains:k=>classes.has(k),toggle(k,set=!classes.has(k)){if(set)classes.add(k);else classes.delete(k);return set}},
   set innerHTML(markup){
    this.markup=markup
   },
@@ -27,6 +27,7 @@ for(const [,src] of html.matchAll(/<script src="([^"?]+)/g))vm.runInContext(read
 
 async function exercise(){
  const click=id=>$(id).onclick();
+ const hasSheet=id=>over.innerHTML.includes('src="presence/'+id+'.webp"');
  assert.equal(mode,'title');
  assert(theatreTitle().includes('islandTour()'));
  islandTour();assert.match(over.innerHTML,/Bellhaven/);back();
@@ -36,20 +37,32 @@ async function exercise(){
  for(const i of [0,1,2,3,4,5,6,7]){
   for(const id of [3,6,9]){
    const s=circuitState(i,id);
-   motionLow=id===9;quick=id===6;
+   motionLow=id===9&&i%2===0;quick=id===6&&i%2===1;
    islandTour();click('isle'+i);
    assert(over.innerHTML.includes(areas[i].n));
    assert(over.innerHTML.includes('bg/'+(i+1)+'.webp'));
    click('islePlay');assert(over.innerHTML.includes(names[s.foe]));
+   for(const pick of [3,6,9,s.foe]){
+    assert.equal(hasSheet(pick),!motionLow);
+    assert(over.innerHTML.includes('src="'+wildlingSrc(pick)+'"'))
+   }
+   assert(!hasSheet(s.foe+'-crown'));
    click('trial'+id);assert(over.innerHTML.includes(islandArena(i)));
+   for(const actor of [id,s.foe,s.foe+'-crown'])assert.equal(hasSheet(actor),!motionLow);
+   assert(over.innerHTML.includes('src="'+coilArt(s.foe)+'"'));
+   assert(over.innerHTML.includes('src="'+attackArt(s.foe)+'"'));
+   assert(!$('field').classList.contains('mythAwake'));
    assert.equal($('trialAction2').disabled,true);
    while(s.rival>0&&s.hp>0&&s.round<20){
     const {heavy,ward}=trialIntent(s);
     const action=heavy?1:s.sparks>=2?2:ward||i===5&&s.sparks===0?1:0;
     const out=trialOutcome(s,action);
     const work=click('trialAction'+action);
+    if(action===1&&!ward)assert($('friend').querySelector('.actor').classList.contains('braced'));
     await click('trialAction'+action);await work;
     s.rival=out.rival;s.hp=out.hp;s.sparks=out.sparks;s.round++;
+    if(s.rival&&s.hp)assert.equal($('field').classList.contains('mythAwake'),trialIntent(s).awake);
+    for(const side of ['friend','enemy'])assert(!$(side).querySelector('.actor').classList.contains('braced'));
     assert.equal($('trialNumUs').textContent,s.hp+' / 100');
     assert.equal($('trialNumThem').textContent,s.rival+' / '+s.max)
    }
@@ -60,6 +73,14 @@ async function exercise(){
   }
  }
  assert.equal(circuitWins.size,8);
+ // One ward takes the rival from 60/135 to 68/135 and restores the normal sheet.
+ motionLow=quick=false;
+ islandTour(2);click('islePlay');click('trial3');
+ for(const move of [0,0,0,1])await click('trialAction'+move);
+ assert($('field').classList.contains('mythAwake'));
+ await click('trialAction0');
+ assert(!$('field').classList.contains('mythAwake'));
+ back();back();
  islandTour(7);click('islePlay');click('trial3');
  for(let k=0;k<12&&over.innerHTML.includes('trialFight');k++)await click('trialAction0');
  assert.match(over.innerHTML,/Rematch/);
@@ -67,6 +88,6 @@ async function exercise(){
  const strike=click('trialAction0');back();await strike;
  assert.match(over.innerHTML,/islePage/);back();
  assert.equal(over.innerHTML,'');assert.equal(B,null);assert.equal(JSON.stringify(S),saved);
- console.log('All eight island exhibitions passed for all three starters, defeat, rematch, cancellation and save isolation.')
+ console.log('All eight island exhibitions passed for three starters, portrait and Crowned sheets, guards, reduced motion, defeat, rematch, cancellation and save isolation.')
 }
 vm.runInContext('('+exercise.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1});

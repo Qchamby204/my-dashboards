@@ -111,7 +111,8 @@ function boot(){
  try{musicOnlyOff=localStorage.getItem('ws.noMusic')==='on';wideView=localStorage.getItem('ws.wide')==='on';slot=localStorage.getItem('ws.slot')==='1'?1:0;key='wildsong.sea.v1'+(slot?'.second':'');sound=localStorage.getItem('ws.sound')==='on';quick=localStorage.getItem('ws.fast')==='on'}catch{}
  window.addEventListener('storage',syncVoyage);
  document.addEventListener('pointerdown',e=>{if(sound){audioInit();if(e.target.closest('button'))tone(650,.075,.027)}});titleScreen();music();initWorld();playClock();
- if(window.location?.hash==='#legends')wildlingGallery(true)
+ const feature=/^#legends(?:\/(\d{1,3}))?$/.exec(window.location?.hash||'');
+ if(feature)wildlingGallery(true,Number(feature[1])||0)
  if(window.location?.hash==='#islands')islandTour()
 }
 
