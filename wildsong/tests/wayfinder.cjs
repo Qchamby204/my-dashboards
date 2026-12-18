@@ -43,6 +43,18 @@ function checkTrail(){
  S.x=33;S.y=40;flag('meet');showMap();
  assert(firstWalk());assert.equal(taskId(),'site');assert(!renderMap(400));
  quickGo();assert(guiding);assert(!path.length);assert(renderMap(500));
+ // Trees stay behind the route, moving faces stay in front of it.
+ const v=coastlineCamera.active;
+ const face={x:v.X(tx,ty+.2),y:v.Y(ty+.2)+23.2,w:50,h:40};
+ function clips(p){
+  record.length=0;v.hit=[{...face,p}];
+  wayfinder.draw(500,v.X,v.Y,unit,v,walkingTarget());
+  return record.filter(op=>op[0]==='clip').length
+ }
+ assert.equal(clips({id:'shop'}),1);
+ assert.equal(clips({mon:4}),2);
+ assert.equal(clips({who:true}),2);
+ assert(renderMap(500));
  const label=marker();
  hitSigns.push({left:label.clientX-10,top:label.clientY-10,w:40,h:20,p:thingsMap.get('shop')});
  mapTap(label);assert.equal(onArrival,'shop');quickGo();hitSigns=[];

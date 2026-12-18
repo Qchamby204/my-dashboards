@@ -83,6 +83,15 @@ const wayfinder=(()=>{
   const rider=mount(),scale=view?view.scale(ty+.43):u;
   const head={x:X(tx,ty+.43),y:Y(ty+.43)-scale*(rider==='fly'?2.23:rider?1.57:1.2),rx:.48*scale,ry:.74*scale};
   c.moveTo(head.x+head.rx,head.y);c.ellipse(head.x,head.y,head.rx,head.ry,0,0,2*Math.PI);c.clip('evenodd');
+  // Use the same perspective as the tap targets. Clip one face at a
+  // time so overlapping characters don't make a hole in each other.
+  for(const {p,x,y,w,h} of view?.hit||[]){
+   if(p.hero||!(p.mon||p.buddy||p.who))continue;
+   const cy=y-h*(p.who?.69:.58),rx=w*(p.who?.34:.47),ry=h*(p.who?.29:.4);
+   if(!dots.some(dot=>Math.abs(dot.x-x)<rx+scale*.67&&Math.abs(dot.y-cy)<ry+scale*.67))continue;
+   c.beginPath();c.rect(0,0,innerWidth,innerHeight);c.moveTo(x+rx,cy);
+   c.ellipse(x,cy,rx,ry,0,0,Math.PI*2);c.clip('evenodd')
+  }
   thread(dots,t,u);c.restore();
   waypoint(a,end,exit,t);
   if(!onArrival&&!clock&&!path.length){

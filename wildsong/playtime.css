@@ -66,6 +66,7 @@
 #pfHint{font-size:clamp(14px,2.12vmin,21px);text-wrap:balance;color:#fff5db}
 #pfHearts{display:flex;align-items:center;gap:3px}
 #playGarden #pfHearts svg{width:clamp(18px,3vmin,27px);height:auto;fill:#091c34;color:#d0e1f0}
+#playGarden #pfHearts path{fill:inherit}
 #playGarden #pfHearts svg.full{color:#ffdac8;fill:#ff5070;filter:drop-shadow(0 0 5px #ff649183)}
 .pfRow{display:flex;align-items:center;gap:clamp(6px,1.5vw,14px);width:min(100%,660px)}
 #playGarden .pfRow :is(button:not(.pfOrb),a){
@@ -80,7 +81,7 @@
 #playGarden .pfRow svg{width:clamp(20px,3.22vmin,28px);height:auto}
 #pfPrint{position:absolute;inset:0;background:#031531f5;display:grid;justify-items:center;align-items:center;
  padding:var(--top) var(--side) var(--bottom);gap:12px;grid-template-rows:minmax(0,1fr) auto;z-index:3}
-#pfPrint img{height:100%;width:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#pfPrint img{pointer-events:auto;height:100%;width:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 #pfPrint .pfRow{max-width:450px}
 @media(max-width:680px){
  #playGarden .pfCycle img{display:none}
