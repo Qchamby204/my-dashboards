@@ -81,7 +81,7 @@ function openHoist(id){
  const out=id==='dockLift';
  liftDraft={id,save:S,mask:0,dest:out?'copperLift':'dockLift',label:out?'Copperbend':'the harbour'};
  modal('Kiln lift','<div class="liftShop">'+
-  '<div class="kilnWindow" aria-hidden="true"><div class="kilnBeam" id="kilnBeam"><div class="coalTray"><img src="cinder/a0.webp" alt=""></div><div class="ironTray"><i></i></div></div></div>'+
+  '<div class="kilnWindow" aria-hidden="true"><div class="kilnBeam" id="kilnBeam"><div class="coalTray"><img src="'+wildlingSrc(124)+'" alt=""></div><div class="ironTray"><i></i></div></div></div>'+
   '<div id="weigh"></div></div>',closeUI);
  setLift()
 }

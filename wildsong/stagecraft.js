@@ -85,12 +85,53 @@ function codaImpact(z,t,id,p,blocked){
  }
  z.restore()
 }
+// A Finale's first third is a diagonal, illustrated cut-in. It draws the
+// already-decoded attack cel once per frame with its native aspect intact.
+// The rail edges open and the scene reveals the attacker at release.
+function cutIn(z,s,v){
+ const {w,h,t,id,d,art}=s;
+ if(!art?.naturalWidth||!art.naturalHeight||v<=0||v>=.4)return;
+ const e=phrase(v/.081),away=phrase((v-.226)/.174);
+ const reveal=(1-(1-e)**3)*(1-away*away);
+ const size=Math.min(w*.79,h*.91),mid=h*.61,band=Math.min(h*.286,size*.36)*reveal;
+ const slope=Math.min(h*.089,w*.084);
+ const ink=accents[t],dark=cols[t];
+ z.save();z.translate(w*.5,mid);z.scale(d,1);
+ z.globalAlpha=phrase(reveal*3);
+ z.beginPath();z.moveTo(-w*.55,slope-band*.86);z.lineTo(w*.55,-slope-band);
+ z.lineTo(w*.55,-slope+band*.82);z.lineTo(-w*.55,slope+band);z.closePath();
+ z.fillStyle='#07132c';z.fill();z.lineJoin='bevel';z.lineWidth=6;z.strokeStyle=dark;z.stroke();
+ z.lineWidth=2.1;z.strokeStyle=ink;z.stroke();z.clip();
+ const g=z.createLinearGradient(-w*.54,0,w*.49,0);
+ g.addColorStop(0,dark);g.addColorStop(.53,'#1b2347');g.addColorStop(1,ink+'b0');
+ z.fillStyle=g;z.fillRect(-w*.53,-h*.5,1.06*w,h);
+ for(let j=0;j<51;j++){
+  const y=(rd(j,id)-.5)*(band*2.12+slope*2),ratio=(rd(3,j)+v*1.3)%1;
+  const x=w*(.9-ratio*1.8),height=Math.max(.71,h*.013*rd(j,19)**3);
+  z.beginPath();z.moveTo(x,y);z.lineTo(x-w*.47,y+slope*.88-height);
+  z.lineTo(x-w*.42,y+slope*.79+height);z.closePath();
+  z.fillStyle=j%5===0?'#fffabc96':j%3===0?ink+'9e':'#0c164858';z.fill()
+ }
+ const ratio=size/Math.max(art.naturalWidth,art.naturalHeight*.87);
+ const iw=ratio*art.naturalWidth,ih=ratio*art.naturalHeight;
+ const dx=-((1-e)**2)*w*.44+(v-.205)*w*.31+away*away*w*.25;
+ glowDisc(z,dx,0,size*.51,ink);
+ for(let j=0;j<9;j++){
+  const x=(rd(j,id)-.5)*w,y=(rd(j,16)-.5)*band*2;
+  battleCoda.shard(z,t,x-v*size*.46,y,size*(.024+rd(j,14)*.029),-.23)
+ }
+ // All atlas art faces left. Reflect the cut-in locally to face the target.
+ z.scale(-1,1);
+ z.drawImage(art,-dx-iw*.5,-ih*.47,iw,ih);
+ z.restore()
+}
 function paintFinale(z,s,v){
  if(v<=0||v>=1)return;
  const {x0,y0,x1,y1,w,h,r,t,id,blocked}=s,ink=accents[t];
  const charge=phrase(v/.25),u=phrase((v-.25)/.34),p=phrase((v-.59)/.41);
  z.save();z.fillStyle='rgba(5,10,40,'+.46*charge*(1-p)+')';z.fillRect(0,0,w,h);
  z.lineCap='round';z.lineJoin='round';
+ battleCoda.focus(z,s,phrase((v-.11)/.87),true);
  if(v<.48){
   // Begin with this species' signature. Its element carries the answer.
   signatureStrike(z,id,x0,y0,r*.77,v/.48);
@@ -102,49 +143,45 @@ function paintFinale(z,s,v){
   }
   glowDisc(z,0,0,charge*.7,ink);z.restore()
  }
- if(u>0&&p<.58){
-  const bend=[0,.22,1.25,-.18,.9,.19,-.35,.61,.77,.35][t],angle=id*.93;
-  const point=(q,j)=>{const f=Math.sin(q*Math.PI),a=q*9+angle+v*7+j*Math.PI*.81;
-   return [x0+(x1-x0)*q+r*f*(.22*Math.cos(a)+(t===5?.16*(rd(Math.floor(q*20),id)-.5):0)),
-    y0+(y1-y0)*q+r*f*(.32*Math.sin(a)-bend)]};
-  z.save();z.globalAlpha=phrase(1-p*1.72);
-  for(let j=0;j<3;j++){
-   z.beginPath();for(let i=0;i<=28;i++){const q=Math.max(0,u-(1-i/28)*.65*(1-p));z.lineTo(...point(q,j))}
-   z.strokeStyle=ink+'48';z.lineWidth=r*.145;z.stroke();z.strokeStyle=j?ink:'#fff8cb';z.lineWidth=r*(j?.029:.075);z.stroke()
-  }
-  const [x,y]=point(u,0);glowDisc(z,x,y,r*.66,ink);songStar(z,x,y,r*.36,v*5,'#ffffee');z.restore()
- }
+ if(u>0&&p<.42)battleCoda.flight(z,s,u,p,r*1.17,true);
+ if(blocked)battleCoda.barrier(z,s,(v-.59)/.41,r*.88);
  if(p>0){
-  z.translate(x1,y1);z.scale(r,r);codaImpact(z,t,id,p,blocked)
+  battleCoda.impact(z,s,p,r,true);
+  z.save();z.translate(x1,y1);z.scale(r,r);codaImpact(z,t,id,p,blocked);z.restore()
  }
+ cutIn(z,s,v);
  z.restore()
 }
-async function playFinale(own,m,blocked){
+async function playFinale(own,m,blocked,exhibit=null){
  const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend'),d=own?1:-1;
- const id=(own?ally():opponent()).id,t=m.t||affinity[id],battle=B;
- if(!src.getBoundingClientRect)return;
- const field=$('field').getBoundingClientRect(),a=src.getBoundingClientRect(),b=dst.getBoundingClientRect();
- const w=field.width,h=field.height,res=Math.min(1.5,devicePixelRatio);
- if(!w||!h)return;
- const spec={w,h,x0:a.x+a.width*.5-field.x,y0:a.y+a.height*.57-field.y,x1:b.x+b.width*.5-field.x,y1:b.y+b.height*.57-field.y,
-  r:Math.max(24,Math.min(b.width*.49,b.height*.46,145)),t,id,blocked};
+ const id=exhibit?.id??(own?ally():opponent()).id,t=m.t??affinity[id],battle=B;
+ if(!src?.getBoundingClientRect||!dst?.getBoundingClientRect)return;
+ const field=$('field').getBoundingClientRect();
+ const a=battleMotion.anchor(src.getBoundingClientRect(),field),b=battleMotion.anchor(dst.getBoundingClientRect(),field);
+ const w=field.width,h=field.height,res=Math.min(1.5,devicePixelRatio,Math.sqrt(1350000/(w*h)));
+ if(!w||!h||!a.size||!b.size)return;
+ const art=src.querySelector?.('.attackPose')||src.querySelector?.('.idle');
+ const kind=['beam','spiral','beam','wave','spiral','bolt','lob','lob','spiral','beam'][t];
+ const spec={w,h,x0:a.x,y0:a.y,x1:b.x-(blocked?d*b.size*.37:0),y1:b.y,
+  r:Math.max(24,Math.min(b.size*.46,145)),t,id,blocked,m:{t},kind,d,art,heavy:true,a,b};
+ const token=seq;
  const canvas=document.createElement('canvas');canvas.className='castEffect';canvas.width=w*res;canvas.height=h*res;
- const z=canvas.getContext('2d');z.scale(res,res);$('vfx').append(canvas);
+ const z=canvas.getContext('2d');if(!z)return;z.scale(res,res);$('vfx').append(canvas);
  const start=performance.now(),base=196*2**((ancestry(id)[0]%8)/12);
  function play(now){
   const v=(now-start)/1320;
-  if(v>=1||!canvas.isConnected||B!==battle||motionLow){canvas.remove();return}
+  if(v>=1||!canvas.isConnected||B!==battle||motionLow||token!==seq){canvas.remove();return}
   z.clearRect(0,0,w,h);paintFinale(z,spec,v);requestAnimationFrame(play)
  }
- requestAnimationFrame(play);playStride(src,id,d,strideFor(id),950,1.13);
+ battleCoda.pan(spec,true);requestAnimationFrame(play);playStride(src,id,d,strideFor(id),950,1.13);
  [0,7,12,15+id%3,19].forEach((n,j)=>tone(base*2**(n/12),.26,.036,'triangle',j*.123));
  await wait(780);
- if(B!==battle)return;
+ if(B!==battle||token!==seq||!canvas.isConnected)return;
  tone(blocked?880:base*.5,.35,.062,'triangle');tone(blocked?1175:base*1.5,.26,.045,'sine',.046);
  if(!motionLow){
-  if(!blocked)voiceMotion(dst,'hit',365);
-  animate(dst,recoilFrames((own?opponent():ally()).id,d,true,blocked),blocked?240:365);
-  if(!blocked)followMove(own,true)
+  const target=exhibit?.targetId??(own?opponent():ally()).id;
+  if(dst.querySelector?.('.fightTravel')?.animate)battleMotion.respond(dst,target,spec);
+  else animate(dst,recoilFrames(target,d,true,blocked),blocked?240:365)
  }
 }
 // Ground damage belongs to a side of the arena. Switching leaves the mark

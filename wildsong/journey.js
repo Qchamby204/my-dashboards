@@ -30,7 +30,7 @@ function selectHarbour(i,sfx=true){
  if(sfx)tone(locked?165:sealSong[i][0],.18,.032);
  let desc=locked?'Earn the '+areas[i-1].crest+' Crest on '+areas[i-1].n+'.':i<S.crests?'Crest won • '+a.keeper+' accepts rematches':a.keeper+'’s Hall • Lv. '+(i===7?valeLevel:a.l+3);
  let action=locked?btn(ico('padlock')+' Locked','','small',true):here?btn('Local map','islandMap()','small sea'):btn('Set sail','sailTo('+i+')','small primary');
- $('harbourCard').innerHTML=`<div class="harbourInfo"><img src="${portrait(8+i)}" alt=""><div class="grow"><h3>${a.n}${here?' • Here':''}</h3><small>${desc}</small></div>${action}</div>`;
+ $('harbourCard').innerHTML=`<div class="harbourInfo" style="--port-art:url(bg/${i+1}.webp)"><img src="${portrait(8+i)}" alt=""><div class="grow"><h3>${a.n}${here?' • Here':''}</h3><small>${desc}</small></div>${action}</div>`;
 }
 function sailTo(i){
  if(i>S.crests||vaultMode)return;
@@ -41,8 +41,8 @@ function sailTo(i){
  else toast('Welcome to '+areas[i].n)
 }
 function voyageBanner(i,from){
- const banner=document.createElement('div');banner.className='voyage';
- banner.innerHTML='<img src="obj/12.webp" alt=""><div><small>From '+areas[from].n+'</small><h2>'+areas[i].n+'</h2><span>'+chapterTitles[i]+'</span></div>';
+ const banner=document.createElement('div');banner.className='voyage voyageArt';banner.style.setProperty('--port-art','url(bg/'+(i+1)+'.webp)');
+ banner.innerHTML='<img src="'+islandArt(i)+'" alt=""><div><small>From '+areas[from].n+'</small><h2>'+areas[i].n+'</h2><span>'+chapterTitles[i]+'</span></div>';
  screenEl.append(banner);setTimeout(()=>banner.remove(),2300)
 }
 const crestLines=[

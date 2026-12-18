@@ -1,6 +1,6 @@
 'use strict';
 const castNames=['You','','','','Mira','Captain Orlo','Collector','Fisher Finn','Piper','Neri','Bram','Yara','Rook','Neve','Senna','Director Vale','Nell','Harbourmaster Inez','Kit','Lio','Alder','Wren','Violinist Rhea','Captain Moss','Pia','Flint','Commander Sable','Apprentice Fenn','Perry','Zev','Marin','Orrin'];
-const portrait=n=>n>=75?'fern/c'+(n-75)+'.webp':n>=66?'cinder/c'+(n-66)+'.webp':n>=57?'coral/c'+(n-57)+'.webp':n>=48?'haven/c'+(n-48)+'.webp':n>=32?'people/'+(n-31)+'.webp':n<16?'p/'+n+'.webp':'cast/'+(n-15)+'.webp';
+const portrait=n=>n>0&&n<4?travellerSrc(n):castPortrait(n,'',{expression:'open'})||'faces/'+n+'-0.webp';
 const backdrop=bg=>typeof bg==='number'?'story/'+bg+'.webp':bg;
 const chapterTitles=['The wrong shore','A tide in reverse','Six hours early','The severed root','A light in the valley','The last lifeboat','The road below','The last crossing'];
 const letters=[

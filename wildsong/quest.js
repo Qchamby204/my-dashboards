@@ -69,7 +69,7 @@ function islandNotes(){
  <p><b>Log pages • ${lost}/8</b><br>${has('verse')?verses[i]:'Look for a glass bottle inside '+b.vault+'.'} ${has('bonus',0)?'You read the log with Orlo and Mira at Bellhaven.':lost===8?'All eight pages recovered. Visit Captain Orlo at Bellhaven’s beacon.':''}</p>
  </div></details></div>`,journal)
 }
-function thingsJob(){return ['Fenn, Kip’s apprentice','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][S.i]}
+function thingsJob(){return ['Fenn, Kip’s apprentice','Marin','Perry','Pia','Zev','Orrin','Sonata','Flint'][S.i]}
 function sealsUI(){
  return '<div class="actions">'+sealOrder().map(j=>'<span class="seal '+(has('seal'+j+'-')?'litSeal':'')+'">'+ico(has('seal'+j+'-')?'check':['sun','drop','leaf','moon'][j])+sealNames[j]+'</span>').join('')+'</div>'
 }

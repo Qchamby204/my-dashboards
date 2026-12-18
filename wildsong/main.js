@@ -111,5 +111,6 @@ function boot(){
  window.addEventListener('storage',syncVoyage);
  document.addEventListener('pointerdown',e=>{if(sound){audioInit();if(e.target.closest('button'))tone(650,.075,.027)}});titleScreen();music();initWorld();playClock();
  if(window.location?.hash==='#legends')wildlingGallery(true)
+ if(window.location?.hash==='#islands')islandTour()
 }
 

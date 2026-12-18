@@ -21,7 +21,7 @@ function visitRoom(n){
  const backTo=n===1?0:n>4?n-1:null;
  modal(label,'<div class="roomGrid"><div id="chamber" class="chamber" style="background-image:url('+roomPic(n)+')" onclick="roomPoint(event)">'+
  (n===1&&s.decor?'<div class="loftRug rug'+s.decor+'">'+ico(['','leaf','moon','fire'][s.decor])+'</div>':'')+
- (guest?'<button class="hostFig" aria-label="'+castNames[guest]+'" onclick="event.stopPropagation();walkSpot('+[1,0,1,2,0,1,2][n]+')">'+person(guest)+'</button>':'')+
+ (guest?'<button class="hostFig" aria-label="'+castNames[guest]+'" onclick="event.stopPropagation();walkSpot('+[1,0,1,2,0,1,2][n]+')">'+roomFigure(guest)+'</button>':'')+
  '<img alt="You" id="insideHero" src="walk/1.webp">'+pins+'</div><div class="stack roomActs">'+(n===0?roofLink(true):'')+'<p>'+prompts[n]+'</p><div class="roomKeys">'+actions+'</div><small>Tap to walk or pick a numbered spot.</small>'+
  (backTo!==null?btn('Back to '+rooms[backTo][0],'visitRoom('+backTo+')','small'):'')+
  btn('Return outside','closeUI()','sea small')+'</div></div>',closeUI,true)

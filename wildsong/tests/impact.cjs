@@ -5,6 +5,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const scripts=Array.from(read('index.html').matchAll(/<script src="([^"?]+)/g),m=>m[1]);
 assert(scripts.includes('impact.js'));
+assert(scripts.includes('choreography.js'));
 const node=()=>({style:{setProperty(){}},dataset:{},classList:{toggle(){}},append(){},setAttribute(){},
  getContext(){return this},fillRect(){},drawImage(){},remove(){},animate(){return {}},querySelector(){return this}});
 const elements={},context=vm.createContext({console,assert,performance,setTimeout:f=>f(),clearTimeout(){},
@@ -57,11 +58,15 @@ async function test(){
  globalThis.requestAnimationFrame=fn=>frames.push(fn);
  globalThis.setTimeout=(fn,delay)=>timers.push({fn,at:now+delay});
  function record(...args){draws++;for(const arg of args)if(typeof arg==='number')assert(Number.isFinite(arg))}
- const z=new Proxy({save(){depth++},restore(){assert(--depth>=0)},createRadialGradient(...args){record(...args);return {addColorStop:record}}},{get:(obj,k)=>obj[k]??record});
+ function gradient(...args){record(...args);return {addColorStop:record}}
+ const z=new Proxy({save(){depth++},restore(){assert(--depth>=0)},
+  arc(...args){assert(args[2]>=0);record(...args)},ellipse(...args){assert(args[2]>=0&&args[3]>=0);record(...args)},
+  createRadialGradient:gradient,createLinearGradient:gradient},{get:(obj,k)=>obj[k]??record});
  function element(id){
   const sub={};
   return {id,dataset:{},classList:{toggle(k,v){marks.push([id,k,v,now])},contains(){return false}},
    get naturalWidth(){return loaded?360:0},
+   get naturalHeight(){return loaded?300:0},
    querySelector:k=>sub[k]??=element(id+k),
    animate(f,opt){
     const o={};motions.push({id,f,opt,now});
@@ -106,6 +111,7 @@ async function test(){
   assert.equal(marks.some(([,k,v])=>k==='strike'&&v),loaded);
   assert.equal(marks.some(([,k,v])=>k==='coiling'&&v),loaded);
   assert.equal(motions.some(a=>a.id===target+'.guardShell'),guard)
+  assert.equal(motions.some(a=>a.id==='duelPlane'),!fast&&rig.style(moves[k])!=='tap')
  }
  for(const key of ['s3','s4','s5','s6','s9','s11','s120','s52','s132','s276','s280','s282','tap','soft','lesson_mirror','a3','a1','b5','b6','a7','v2','b8','b9','a4']){
   await run(key,true,false,false,false);await run(key,false,true,true,false)
@@ -119,7 +125,59 @@ async function test(){
   assert(draws>0&&!frames.length&&!timers.length&&depth===0);
   assert.equal(motions[0].id,'friend.fightTravel');assert.equal(motions.length,1)
  }
- now=0;draws=0;motions.length=0;loaded=true;
+ loaded=true;motionLow=false;quick=false;
+ const before=JSON.stringify(B),field=$('field').getBoundingClientRect();
+ const left=rig.anchor($('friend').getBoundingClientRect(),field),right=rig.anchor($('enemy').getBoundingClientRect(),field);
+ for(let t=0;t<10;t++)for(const d of [1,-1])for(const blocked of [true,false]){
+  const a=d===1?left:right,b=d===1?right:left;
+  const spec={w,h,x0:a.x,y0:a.y,x1:b.x,y1:b.y,r:b.size*.46,d,t,id:3,art:element('cutIn'),a,b,heavy:true,m:{t},blocked};
+  for(const v of [.01,.2,.32,.44,.53,.59,.601,.72,.85,.99])paintFinale(z,spec,v);
+  assert.equal(depth,0)
+ }
+ for(const own of [true,false]){
+  now=0;draws=motions.length=surfaces.length=0;
+  const pending=fx(own,{...moves[own?'s3':'s6'],finale:true});
+  for(const ms of [0,60,204,305,500,647,780,810,884,967,1252,1325,1600])await step(ms);
+  await pending;
+  assert(motions.some(a=>a.id==='duelPlane'&&a.opt.duration===1320));
+  assert(motions.some(a=>a.id===(own?'enemy':'friend')+'.fightTravel'&&a.now===780));
+  assert(draws>0&&!frames.length&&!timers.length&&depth===0);
+  assert.equal(surfaces.length,1);
+  assert(!surfaces[0].isConnected&&surfaces[0].width*surfaces[0].height<1355000);
+ }
+ const outcomes=[];
+ for(const caught of [true,false]){
+  now=0;draws=surfaces.length=0;
+  fieldEffect($('enemy'),$('enemy'),9,false,false,true,0,null,caught);
+  for(const ms of [0,200,525,820,941,1059,1061])await step(ms);
+  assert(draws>0&&!frames.length&&!surfaces.at(-1).isConnected&&depth===0);
+  outcomes.push(draws)
+ }
+ assert.notEqual(outcomes[0],outcomes[1]);
+ now=0;draws=0;
+ battleCoda.down(false,6,1);await step(101);await step(590);
+ assert(draws>0&&!frames.length&&!surfaces.at(-1).isConnected&&depth===0);
+ motionLow=true;battleCoda.down(true,3,2);assert(!frames.length);
+ motionLow=false;
+ assert.equal(JSON.stringify(B),before);
+ const originalBattle=B,originalSave=S;
+ B=null;S=null;now=0;draws=motions.length=0;
+ const p=rig.windup($('friend'),$('enemy'),3,moves.s3,true,true,false);
+ fieldEffect($('friend'),$('enemy'),1,true,false,false,3,p);
+ for(const ms of [1,135,306,555,670,708])await step(ms);
+ assert(draws>0&&!frames.length&&!surfaces.at(-1).isConnected&&depth===0);
+ const exhibition=playFinale(false,moves.s282,false,{id:282,targetId:3});
+ for(const ms of [805,910,1200,1488,1734,2099])await step(ms);
+ await exhibition;
+ assert(motions.some(a=>a.id==='friend.fightTravel'&&a.now===1488));
+ assert(!frames.length&&!timers.length&&!surfaces.at(-1).isConnected&&depth===0);
+ const cancelled=playFinale(true,moves.s3,false,{id:3,targetId:282});
+ await step(2330);seq++;await step(2470);await step(3450);await cancelled;
+ assert(!frames.length&&!timers.length&&!surfaces.at(-1).isConnected&&depth===0);
+ assert(!motions.some(a=>a.id==='enemy.fightTravel'));
+ assert(!B&&!S);B=originalBattle;S=originalSave;
+ console.log('Finale geometry, camera, capture outcomes and knockout effects passed.');
+ now=0;draws=0;motions.length=0;
  rig.brace();assert.equal(motions[0].id,'friend.fightTravel');await step(390);
  const pending=fx(true,moves.s6);
  await step(432);assert(draws>0);

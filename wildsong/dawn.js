@@ -14,8 +14,8 @@ function theatreTitle(){
  const link=(icon,label,act)=>'<button onclick="'+act+'">'+ico(icon)+label+'</button>';
  const slots=link('save','Save files','slotMenu()');
  const meet=link('team','Starters','starterLook()')+link('book','Wildlings','wildlingGallery()');
- const second=S?link('newFile','New game','newStory()')+slots+meet:slots+meet;
- const more=S?link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
+ const second=slots+meet+link('map','Islands','islandTour()');
+ const more=S?link('newFile','New game','newStory()')+link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
  return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/wildfront.svg" alt="Wildfront" fetchpriority="high">${chapterMark('The Last Crossing')}</div>
  <div class="journeyStart logStart${S?' hasGame':''}">${card}<button class="beginStory" onclick="titleAction()">${flare}<span>${start}</span>${flare}</button>
  <div class="logLinks">${second}</div>${more?'<div class="logExtra">'+more+'</div>':''}</div></div>`
@@ -37,29 +37,32 @@ function dawnHud(m){
  const health='<span class="pocketArt">'+img(m.id,'','')+'</span><div><b>'+name(m)+'</b><small>Lv. '+m.lv+'</small>'+hpbar(m)+'<small class="countHP">Party  '+m.hp+'/'+maxhp(m)+'</small></div>';
  const nav=[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']].map(([icon,label,action])=>'<button class="quickIcon" onclick="'+action+'">'+insignia(icon)+label+'</button>').join('');
  const rideBtn=ridable()?'<button class="quickIcon" onclick="mountPanel()" aria-label="Choose a mount">'+(mount()?'<img src="rides/'+mount()+'-1.webp" class="insignia" alt="">':insignia('ride'))+(mountRoster.find(a=>a[0]===mount())?.[3]||'Ride')+'</button>':'';
- return '<div class="fill hud coastHud"><div class="whereTo"><button class="openJournal" title="Open journal" onclick="journal()"><span class="portRose"></span><div class="portText">'+zone+task+notes+'</div></button><button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button></div>'+
+ return '<div class="fill hud coastHud"><div class="whereTo"><button class="openJournal" title="Open journal" onclick="journal()"><span class="portRose" style="background-image:url('+crestArt(S.i)+')"></span><div class="portText">'+zone+task+notes+'</div></button><button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button></div>'+
  (bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools())+(onMainland()?surveyHud():'')+'<button class="lens" aria-label="'+(wideView?'Zoom in':'Zoom out')+'" onclick="changeLens()">'+ico(wideView?'closer':'wider')+'</button>'+
  (guiding?'<button id="trail" onclick="guidePath()">Hide trail</button>':'')+
  '<div class="deckBar"><button class="leadTab" aria-label="Party, '+S.team.length+' of 6. '+name(m)+' level '+m.lv+'" onclick="teamUI()">'+health+'</button><div id="prompt"></div>'+rideBtn+nav+'</div></div>'
 }
 function duelStage(){
  if(B?.sight!=null&&ferryStops[B.sight])return ferryStops[B.sight].art;
+ if(B.starTide||((legendFight()||B.kind==='wild')&&opponent().id===49))return islandArena(11);
  if(legendFight()&&opponent().id>=276)return lairArt(opponent().id);
- if(B?.fernView!=null)return canopyArt(B.fernView);
- if(B?.coalView!=null)return coalArt(B.coalView,'r');
- if(B?.reefView!=null)return keyArt(B.reefView,'r');
- if(B?.vista!=null)return roomPic(B.vista);
- if(B.starTide)return 'stillwater.svg';
- if(B.event||B.kind==='echo')return 'dawn/arena'+B.field+'.webp';
- if(legendFight())return lairArt(opponent().id);
- if(bellCoast()){
-  const sky=B.shower?2:ferryPhase();
-  return sky===3?'surge/sunset.webp':sky===0||sky===4?'dawn/arena0.webp':'bg/1.webp'
+ if(B.kind==='choir')return islandArena(10);
+ if(B.event||B.kind==='echo')return islandArena(B.field);
+ if(B.squall)return inSquall()?canopyArt(6):islandArena(3);
+ // Keeper matches use the island stage. Their optional side routes keep
+ // the local settings, including the submerged and interior rooms.
+ if(B.kind!=='gym'){
+  if(B.fernView!=null)return canopyArt(B.fernView);
+  if(B.coalView!=null)return coalArt(B.coalView,'r');
+  if(B.reefView!=null)return keyArt(B.reefView,'r');
+  if(B.vista!=null)return roomPic(B.vista)
  }
- if(onVoltridgeRoute())return backdrop(voltridgeChoice()===0?7:5);
+ if(legendFight())return lairArt(opponent().id);
+ if(bellCoast())return islandArena(!B.shower&&ferryPhase()>=3?8:0);
+ if(onVoltridgeRoute())return islandArena(darkVoltridge()?9:4);
  if(railMode())return stopArt(S.i);
  if(vaultMode&&!isPassage())return backdrop(ch().art);
- return 'dawn/arena'+S.i+'.webp'
+ return islandArena(S.i)
 }
 function battleAction(icon){
  const key={team:'party',chime:'catch',bag:'bag',crest:'guard',note:'tactics',run:'ride'}[icon];

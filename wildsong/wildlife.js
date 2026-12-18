@@ -2,7 +2,7 @@
 // The Star Ferry. The coast keeps all six anchors, even when their visitors
 // leave. This lets a route survive a change of light or a trainer encounter.
 const ferryStops=[
- {id:55,x:30,y:40,title:'Morning dew',place:'Bell Square',mark:'drop',art:'dawn/arena0.webp',
+ {id:55,x:30,y:40,title:'Morning dew',place:'Bell Square',mark:'drop',art:'arena/0.webp',
   hint:'Tiny wet footprints run from the rest house into the daisies. Look for a pair of whiskers.',
   action:'Tip the leaves from fewest drops to most. Petip is washing its whiskers.',
   note:'Petip saves the fullest leaf for its little sister. In the last drop I saw a star.'},

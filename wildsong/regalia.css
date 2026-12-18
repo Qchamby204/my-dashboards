@@ -1,0 +1,52 @@
+/* The same island and element marks travel from chart to field to battle. */
+#game .logLinks button,#game .logExtra button{white-space:nowrap}
+#game .logLinks button:last-child{color:#ffe2a7}
+#game .logExtra button:first-child{color:#c8eff5}
+#game .logLinks button{padding-inline:5px;gap:4px}
+#game .logExtra button{padding-inline:12px}
+#game .portRose{margin-left:-9px;scale:.92;filter:drop-shadow(0 2px 1px #021127) drop-shadow(0 0 7px #ffcd6d40)}
+#game .pocketArt{background:radial-gradient(ellipse,#56c4ce61,transparent 70%)}
+#game .coastHud .leadTab .hp,#game #field .life .hp{border-radius:12px}
+#game .coastHud .leadTab .hp i,#game #field .life .hp i{background-image:linear-gradient(#fffc 1%,#fff4 22%,transparent 55%,#00304845),repeating-linear-gradient(90deg,transparent 0 14px,#09213b42 14px 16px)!important}
+#game #field .life{background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--affinity),transparent 47%),transparent 84%),linear-gradient(145deg,#0e2841fa,#09172ff2)}
+#game .fight .moveBtn .moveGlyph{border:0;background:none;box-shadow:none}
+#game .elementJewel{height:100%;width:100%;position:absolute;inset:0;object-fit:contain;filter:drop-shadow(0 2px 2px #010d29af)}
+#game .moveBtn.picked .elementJewel,#game .moveBtn:focus-visible .elementJewel{filter:drop-shadow(0 0 5px #fff1a2)}
+#game .fight .moveBtn{background-image:radial-gradient(ellipse at top left,#ffffff26,transparent 56%),repeating-linear-gradient(121deg,#fffae409 0 1px,transparent 1px 11px),linear-gradient(135deg,color-mix(in srgb,var(--tone),#102845 18%),color-mix(in srgb,var(--tone),#071127 68%))}
+#game .moveBtn b{text-shadow:0 1px 4px #05152c91}
+#game .islandPin .seaArt{object-fit:contain;scale:1.12;transform-origin:center bottom}
+#game .islandPin[aria-pressed=true] .seaArt{scale:1.2}
+#game #harbourCard .harbourInfo,#game .regionalChart .routeHead,#game .voyageArt{
+ background:linear-gradient(97deg,#06142bd9 2%,#091c36bf 55%,#04142d85),var(--port-art) center 57%/cover;
+ border:1px solid #edc988;border-radius:18px;text-shadow:0 2px 4px #010e23;color:#fffbe9;box-shadow:0 0 0 2px #08162d4a,0 4px 10px #08163645
+}
+#game .regionalChart .routeHead small,#game #harbourCard .harbourInfo small{color:#d9f4ff}
+#game #harbourCard .harbourInfo{background-image:linear-gradient(0deg,#03122af7 0%,#071934d9 44%,#15244221 76%),var(--port-art);padding:10px 14px 14px;gap:8px}
+#game #harbourCard .harbourInfo h3{color:#ffe2a2}
+#game #harbourCard .harbourInfo img{filter:drop-shadow(0 3px 5px #0616349e);mask-image:linear-gradient(#000 85%,transparent)}
+#game .voyageArt{padding:16px 32px 16px 12px;border-width:2px}
+#game .voyageArt img{width:clamp(69px,12vw,127px);height:clamp(76px,13vw,140px);filter:drop-shadow(0 3px 5px #081e3a);object-fit:contain}
+#game .voyageArt h2{font:800 clamp(26px,4vw,46px)/1.1 var(--face);text-transform:none;letter-spacing:-.04em;margin:2px 0 5px}
+@media(max-width:1020px){
+ #game .logLinks button{font-size:14px;gap:3px;padding-inline:4px}
+ #game .logExtra button{font-size:14px;padding-inline:9px}
+}
+@media(max-width:710px){
+ #game #harbourCard .harbourInfo{padding:7px 9px;background-image:linear-gradient(90deg,#06153155,#071b37e6 33%,#061428dd),var(--port-art)}
+ #game .logExtra svg{display:none}
+ #game .voyageArt{width:92%;padding:13px;gap:9px;font-size:15px}
+}
+@media(max-width:540px) and (orientation:portrait){
+ #game .logLinks button{flex-direction:column;font-size:clamp(12px,3.4vw,14px);min-height:46px;padding:3px 4px}
+ #game .logExtra button{font-size:clamp(12px,3.34vw,14px)}
+}
+@media(max-height:530px){
+ #game .logLinks svg,#game .logExtra svg{display:none}
+ #game .logLinks button,#game .logExtra button{font-size:clamp(12px,1.82vw,14px);padding-inline:5px}
+ #game #harbourCard .harbourInfo{gap:5px;padding:5px 9px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #game .moveBtn .elementJewel{transition:scale .18s ease-out,rotate .22s ease-out}
+ #game .moveBtn:enabled:hover .elementJewel{scale:1.11;rotate:6deg}
+ #game .islandPin:enabled:hover .seaArt{filter:drop-shadow(0 0 5px #fff5ba)}
+}

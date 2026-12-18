@@ -10,7 +10,7 @@ function stageDebut(frame,o,r){
  const plate=$('debutArt');
  if(!plate?.getBoundingClientRect)return true;
  const pics=[artLoad(wildlingSrc(o.debut)),artLoad(crestArt(i))];
- if(duo)pics.push(artLoad(storyPortrait(o.keeper,'',{},r.bg)));
+ if(duo)pics.push(artLoad(storyPortrait(o.keeper,'',{expression:'resolved'},r.bg)));
  const line=r.n,valid=()=>r===reel&&r.n===line&&plate.isConnected;
  let began=null,finished=false;
  const act=t=>{

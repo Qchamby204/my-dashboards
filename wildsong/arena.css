@@ -1,0 +1,166 @@
+/* Backplates and attached light sources share a crop. Keep the skyline in
+   the frame on landscape phones and the play area clear on narrow screens. */
+#game .fight #field[style*="arena/"],.arenaPreview{
+ background-size:cover;background-position:50% 35%;background-repeat:no-repeat
+}
+.arenaDepth{
+ position:absolute;inset:0;pointer-events:none;z-index:0;
+ contain:strict;container-type:size;overflow:hidden;
+ color:#ffe9a0;--air:#fff1c9
+}
+.arenaDepth[data-venue="1"]{color:#fffbc8;--air:#cbfffd}
+.arenaDepth[data-venue="2"]{color:#ff8325;--air:#ff9c4f}
+.arenaDepth[data-venue="3"]{color:#ffea7b;--air:#dcffa6}
+.arenaDepth[data-venue="4"]{color:#96caff;--air:#fff1cc}
+.arenaDepth[data-venue="5"]{color:#9bfffe;--air:#ffeaff}
+.arenaDepth[data-venue="6"]{color:#ffd2ab;--air:#c0a1ff}
+.arenaDepth[data-venue="8"]{color:#ffbc60;--air:#ffb6a1}
+.arenaDepth[data-venue="9"]{color:#55ffef;--air:#68eaff}
+.arenaDepth[data-venue="10"]{color:#ffeb8f;--air:#fff2ba}
+.arenaDepth[data-venue="11"]{color:#ffc282;--air:#baa2ff}
+.arenaLens{
+ position:absolute;top:35%;left:50%;transform:translate(-50%,-35%);
+ width:max(100%,200cqh);aspect-ratio:2
+}
+#field:not([style*="arena/"]) .arenaLens{display:none}
+@supports not (height:1cqh){.arenaLens{display:none}}
+.arenaLens>div{position:absolute;translate:-50% -50%;animation-delay:var(--avDelay)}
+.arenaHaze{
+ position:absolute;inset:41% -10% 32%;opacity:.18;
+ background:radial-gradient(ellipse 41% 24% at 22% 44%,var(--air),transparent),
+  radial-gradient(ellipse 27% 31% at 75% 49%,var(--air),transparent);
+ animation:avMist 13s ease-in-out infinite alternate
+}
+@keyframes avMist{0%{transform:translateX(-9%);opacity:.12}100%{transform:translateX(12%);opacity:.29}}
+/* Fine glints are attached to the painting. Moving elements have no
+   dependency on game time, random rolls, or the battle camera. */
+.arenaDepth .avGlow{
+ aspect-ratio:1;background:radial-gradient(closest-side,currentColor,transparent);
+ opacity:.26;animation:avRadiance 3.8s ease-in-out infinite alternate var(--avDelay)
+}
+@keyframes avRadiance{0%{opacity:.08;transform:scale(.68)}100%{opacity:.5;transform:scale(1.18)}}
+.arenaDepth .avStar{
+ aspect-ratio:1;opacity:0;filter:drop-shadow(0 0 3px currentColor);
+ animation:avGlint 5.5s ease-in-out infinite var(--avDelay)
+}
+.avStar:before,.avStar:after{
+ content:"";position:absolute;inset:0;background:#ffffed;
+ clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%)
+}
+.avStar:after{transform:scale(.47) rotate(45deg)}
+@keyframes avGlint{
+ 0%,41%,100%{opacity:0;transform:scale(.2) rotate(-20deg)}
+ 21%{opacity:1;transform:scale(1) rotate(0deg)}
+ 33%{opacity:.2;transform:scale(.55) rotate(10deg)}
+}
+.arenaDepth .avGull{
+ aspect-ratio:2;color:white;filter:drop-shadow(0 1px 1px #21608e88);
+ animation:avSoar 21s linear infinite var(--avDelay)
+}
+.avGull svg,.avArc svg{display:block;width:100%;height:100%}
+.avGull path{transform-origin:50% 74%;animation:avBeat 2.1s ease-in-out infinite var(--avDelay)}
+.avGull path+path{transform-origin:50% 68%}
+@keyframes avBeat{0%,47%,100%{transform:scaleY(.96)}22%,69%{transform:scaleY(-.48)}36%,86%{transform:scaleY(.58)}}
+@keyframes avSoar{
+ 0%{opacity:0;transform:translate(0,8cqh) rotate(4deg)}
+ 15%{opacity:.84;transform:translate(13cqw,0) rotate(-8deg)}
+ 51%{opacity:.86;transform:translate(50cqw,6cqh) rotate(10deg)}
+ 84%{opacity:.65;transform:translate(82cqw,-5cqh) rotate(-8deg)}
+ 100%{opacity:0;transform:translate(100cqw,0)}
+}
+#field[data-sky="2"] .avGull,#field[data-sky="2"] .avStar{display:none}
+.arenaDepth .avFall{
+ height:19%;translate:-50% 0;overflow:hidden;
+ mask-image:linear-gradient(transparent,#000 20%,#000 82%,transparent)
+}
+.avFall>div{
+ height:200%;background:repeating-linear-gradient(90deg,transparent 0 7%,#fff9 9% 11%,transparent 14% 31%);
+ mask-image:repeating-linear-gradient(150deg,transparent,#000 13%,transparent 25%);
+ animation:avSpill 1.7s linear infinite
+}
+[data-venue="2"] .avFall{height:23%}
+[data-venue="2"] .avFall>div{background:linear-gradient(90deg,#ff852333,#ffde65aa,#ff973f22);animation-duration:2.8s}
+[data-venue="3"] .avFall{height:17%}
+@keyframes avSpill{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.arenaDepth .avPlume,.arenaDepth .avSeed{
+ aspect-ratio:1;opacity:0;border-radius:0 93% 0 97%;background:linear-gradient(45deg,#fff9a4,#ffb827);
+ box-shadow:0 0 6px #ff7e00;animation:avPlume 4.5s ease-out infinite var(--avDelay)
+}
+@keyframes avPlume{
+ 0%{opacity:0;transform:scale(.5)}
+ 20%{opacity:.89;transform:translate(1cqw,-5cqh) rotate(30deg)}
+ 65%{opacity:.5;transform:translate(-2cqw,-12cqh) rotate(106deg)}
+ 100%{opacity:0;transform:translate(4cqw,-24cqh) rotate(175deg) scale(.3)}
+}
+.arenaDepth .avSeed{
+ background:linear-gradient(45deg,#fff6a5,#ec8a28);box-shadow:1px 1px 2px #7b5b2388;
+ animation:avSeed 9s ease-in-out infinite var(--avDelay)
+}
+@keyframes avSeed{
+ 0%{opacity:0;transform:translate(7cqw,0) rotate(0)}
+ 33%{opacity:.94;transform:translate(-7cqw,11cqh) rotate(-125deg) scaleY(.5)}
+ 62%{opacity:.87;transform:translate(1cqw,25cqh) rotate(-220deg)}
+ 100%{opacity:0;transform:translate(-9cqw,42cqh) rotate(-360deg) scaleY(.3)}
+}
+.arenaDepth .avArc{
+ aspect-ratio:230/75;translate:0 -100%;opacity:0;
+ filter:drop-shadow(0 0 3px #96dcff) drop-shadow(0 0 6px #5187ff);
+ animation:avArc 8.8s ease-out infinite
+}
+.avArc svg{fill:none;stroke:#eefbff;stroke-width:1.45;stroke-linejoin:round}
+@keyframes avArc{0%,30%,42%,100%{opacity:0}31%{opacity:.97}35%{opacity:.4}}
+.arenaDepth .avVeil{
+ aspect-ratio:5;rotate:-17deg;transform-origin:70% 60%;
+ background:repeating-linear-gradient(106deg,#b49aff80,transparent 11%,#65ffdaaa 13%,#87ffffa1 15%,transparent 30%);
+ mask-image:radial-gradient(ellipse closest-side,#000,transparent);
+ animation:avAurora 9s ease-in-out infinite alternate
+}
+@keyframes avAurora{0%{opacity:.3;transform:translate(-11%,17%) skewX(-19deg)}100%{opacity:.9;transform:translate(12%,-5%) skewX(22deg)}}
+.arenaDepth .avComet{
+ opacity:0;height:2px;background:linear-gradient(90deg,white,currentColor 6%,transparent);
+ filter:drop-shadow(0 0 3px currentColor);animation:avShooting 10s ease-in-out infinite var(--avDelay)
+}
+@keyframes avShooting{
+ 0%,69%{opacity:0;transform:translate(5cqw,0) rotate(-26deg) scaleX(.1)}
+ 73%{opacity:1;transform:translate(-2cqw,5cqh) rotate(-26deg) scaleX(1)}
+ 81%,100%{opacity:0;transform:translate(-23cqw,22cqh) rotate(-26deg) scaleX(.17)}
+}
+.arenaDepth .avLantern{
+ aspect-ratio:.81;border-radius:30% 30% 40% 40%;opacity:0;
+ background:radial-gradient(ellipse,#fffce3 8%,#ffd777 52%,#fa7747);
+ box-shadow:0 0 4px #ffce77,0 0 10px #ff9a42;
+ animation:avRise 13s ease-in-out infinite var(--avDelay)
+}
+.avLantern:after{content:"";position:absolute;inset:92% 20% -7%;background:#bd6e37}
+@keyframes avRise{
+ 0%{opacity:0;transform:scale(.76)}
+ 23%{opacity:.98;transform:translate(2cqw,-7cqh) rotate(8deg)}
+ 65%{opacity:.96;transform:translate(-1cqw,-20cqh) rotate(-6deg)}
+ 100%{opacity:0;transform:translate(4cqw,-40cqh) rotate(5deg) scale(.61)}
+}
+.arenaDepth .avHalo{
+ aspect-ratio:1;border-radius:50%;
+ background:repeating-conic-gradient(transparent 0deg 7deg,#fff7b99c 7.6deg,transparent 8.7deg 15deg);
+ mask-image:radial-gradient(closest-side,transparent 16%,#000 37%,transparent);
+ animation:avOrbit 32s linear infinite
+}
+[data-venue="11"] .avHalo{mask-image:radial-gradient(closest-side,transparent 76%,#fff 81%,transparent)}
+@keyframes avOrbit{to{transform:rotate(1turn)}}
+.arenaDepth .avBeacon{
+ height:21%;background:linear-gradient(90deg,transparent,#ffe08799 38%,#ffffe8 50%,#ffe08799 62%,transparent);
+ clip-path:polygon(0 0,50% 47%,100% 0,100% 100%,50% 53%,0 100%);
+ animation:avSweep 7.8s ease-in-out infinite
+}
+@keyframes avSweep{0%,50%,100%{opacity:.12;transform:scaleX(.17)}23%,71%{opacity:.75;transform:scaleX(1)}}
+.arenaDepth .avRipple{
+ aspect-ratio:6;border:1px solid #9bfff9;border-radius:50%;opacity:0;
+ animation:avDrip 4.2s ease-out infinite var(--avDelay)
+}
+.avRipple:after{content:"";position:absolute;inset:24%;border:1px solid currentColor;border-radius:50%}
+@keyframes avDrip{
+ 0%{opacity:0;transform:scale(.1)}
+ 12%{opacity:.85;transform:scale(.2)}
+ 85%,100%{opacity:0;transform:scale(1.3)}
+}
+.stageStill .arenaDepth *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.arenaDepth *{animation:none!important}}

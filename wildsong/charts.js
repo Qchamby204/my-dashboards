@@ -1,6 +1,6 @@
 'use strict';
 const districtIcons=['dawn/ship.webp','reach/regionart8.webp','','reach/outposts8.webp','reach/outposts7.webp','dawn/hall.webp'];
-const districtIcon=(j,i=S.i)=>j===2?regionalSprite('regionart'+i):districtIcons[j];
+const districtIcon=(j,i=S.i)=>j===5?'architecture/'+i+'-gym.webp':j===2?'architecture/'+i+'-worksite.webp':j===0?islandArt(i):districtIcons[j];
 const districtLocked=j=>(j===1||j===5)&&!bridgeOpen();
 const openStop=(j,i=S.i)=>j===0||!!S.flags.goldenCompass||has('air'+j+'-',i);
 const stopCount=(i=S.i)=>[0,1,2,3,4,5].filter(j=>openStop(j,i)).length;
@@ -127,7 +127,7 @@ function coastChart(j=wardAt()){
   return '<button class="landPin '+(hiddenWard(n)?'foggy ':'')+(n===j?'selected ':'')+(n===k?'questPin':'')+'" onclick="pickDistrict('+n+')" style="left:'+100*u/W+'%;top:'+100*(n===1?13:n===5?13:y)/H+'%" aria-label="'+w[n]+'"><img alt="" src="'+districtIcon(n)+'"><span>'+w[n]+'</span>'+(districtLocked(n)?ico('padlock'):n===k?ico('star'):'')+'</button>'
  }).join('');
  const best=bestTrail(goal);
- modal(locationData().n,'<div class="regionalChart"><div class="chartLeft"><button class="routeHead" onclick="go(taskId())">'+ico('star')+'<span>'+taskName()+'<small>'+w[k]+'</small></span><b>'+(best?best.length?best.length+' steps':'Here':'Closed')+'</b></button>'+
+ modal(locationData().n,'<div class="regionalChart"><div class="chartLeft"><button class="routeHead" style="--port-art:url('+bgLocal()+')" onclick="go(taskId())">'+ico('star')+'<span>'+taskName()+'<small>'+w[k]+'</small></span><b>'+(best?best.length?best.length+' steps':'Here':'Closed')+'</b></button>'+
  almanacLink()+(bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():'')+'<div class="relief"><canvas id="relief" width="930" height="654"></canvas>'+pins+'</div>'+
  '<div class="transit">'+btn(ico('wind')+' Air stops','openAir()','small')+btn(ico('map')+' Sea chart','mapUI(true)','small')+btn(ico('train')+' Rail','starMap()','small')+'</div></div><div id="districtSheet"></div></div>',closeUI,true);
  paintSurvey($('relief'));pickDistrict(j)

@@ -77,7 +77,8 @@ function generate(){
  spot('port',pier,pierY,12,3.8,3.8,'Ferry');building('heal',cx+rest[1],rest[2],0,'Rest');building('shop',cx+market[1],market[2],1,'Shop');
  npc('friend',cx+friendX,friendY,b.friend,castNames[b.friend].split(' ').at(-1));
  building('home',cx+lodge[1],lodge[2],3,'Lodge');building('studio',cx+studio[1],studio[2],15+[7,6,9,3,2,8,4,5][i],localNames[i]);
- npc('villager',cx+villageX,villageY,[27,30,28,24,29,31,22,25][i],['Fenn','Marin','Perry','Pia','Zev','Orrin','Rhea','Flint'][i]);
+ // Sonata takes the music errand in Gloam. Rhea is already here for the main story.
+ npc('villager',cx+villageX,villageY,[27,30,28,24,29,31,46,25][i],['Fenn','Marin','Perry','Pia','Zev','Orrin','Sonata','Flint'][i]);
  spot('site',ax,35,15+b.prop,3.2,3.4,b.site,false,1);
  npc('guard',gx,32,a.person===4?4:i===7?26:18,a.person===4?'Mira':i===7?'Sable':'Kit');
  npc('bridge',bx+1,28,b.bridge[0],'Crossing');

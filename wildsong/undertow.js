@@ -49,7 +49,7 @@ function taviTalk(){
 
 function raceMenu(){
  const s=reefState(),d=s.dive;
- modal('Jet stream','<div class="stack"><div class="waterBanner"><img src="coral/a3.webp" alt=""><b>Seven rings</b></div>'+
+ modal('Jet stream','<div class="stack"><div class="waterBanner"><img src="'+wildlingSrc(118)+'" alt=""><b>Seven rings</b></div>'+
  (d.race?'<p>Paused at '+d.race.time.toFixed(1)+' seconds. Swim through the gold ring to advance. Your air is safe.</p>'+btn('Keep racing','openDive()','primary')+btn('Retire from race','raceEnd()','small'):'<p>Steer through seven gold rings. Blue currents speed you up. Tap the wind button to dash. There’s no air limit on the course.</p><small>'+(s.bestRace?'Personal best • '+s.bestRace.toFixed(1)+' s':'Earn three pearls for your first finish.')+' • Beat 15 seconds for a bonus.</small>'+btn('Start race','raceStart()','primary')+btn('Keep exploring','openDive()','small'))+'</div>',openDive)
 }
 function raceStart(){
@@ -174,7 +174,7 @@ function starGate(){
  if(bookOwn(123))return msg('Astrava’s arch','The tides carry the sound of your crew back to you. A familiar whistle answers.',openDive,'Swim on');
  if(!s.ending||S.crests<2||starCount()<3){
   const clues=['Northwest of Turtle shelf','Southeast of Jet stream','North of Tea garden'];
-  return modal('Star gate','<div class="stack"><div class="waterBanner"><img src="coral/a8.webp" alt=""><b>'+starCount()+' / 3 stars</b></div><p>Finish the rescue, earn Neri’s Shell Crest and bring three fallen stars here.</p>'+['Rescue Sol','Shell Crest',...clues].map((c,i)=>'<b>'+ico([s.ending,S.crests>=2,s.stars&1,s.stars&2,s.stars&4][i]?'check':'pin')+' '+c+'</b>').join('')+btn('Return to the reef','openDive()','sea')+'</div>',openDive)
+  return modal('Star gate','<div class="stack"><div class="waterBanner"><img src="'+wildlingSrc(123)+'" alt=""><b>'+starCount()+' / 3 stars</b></div><p>Finish the rescue, earn Neri’s Shell Crest and bring three fallen stars here.</p>'+['Rescue Sol','Shell Crest',...clues].map((c,i)=>'<b>'+ico([s.ending,S.crests>=2,s.stars&1,s.stars&2,s.stars&4][i]?'check':'pin')+' '+c+'</b>').join('')+btn('Return to the reef','openDive()','sea')+'</div>',openDive)
  }
  reefStory(7,[
   ['Midnight vault','Three small lights take their places in a sky below the water. Then the entire sky moves.',{notes:[262,330,523,659]}],

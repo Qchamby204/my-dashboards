@@ -1,0 +1,165 @@
+/* A turn around the archipelago, independent of the adventure slot. */
+#over:has(.isleRoot){padding:0;overflow:hidden;background:#0b1934;backdrop-filter:none}
+.isleRoot{--pad:max(5.5vw,env(safe-area-inset-left),18px);--gilt:#ffdf94;overflow:hidden;color:#fff9e7;isolation:isolate}
+.isleRoot button:focus-visible{outline:3px solid #abfffa;outline-offset:3px}
+.isleRoot .isleView,.islePage,.isleDrift,.trialCentre{position:absolute;inset:0}
+.isleView{background-size:cover;background-repeat:no-repeat;z-index:-3}
+.islePage{display:flex;flex-direction:column;isolation:isolate}
+.islePage:before,.islePage:after{position:absolute;inset:0;content:'';pointer-events:none;z-index:-1}
+.islePage:before{background:linear-gradient(180deg,#031532b0 0%,transparent 21%,transparent 35%,#06173196 80%,#05132d 98%),radial-gradient(ellipse 68% 62% at 12% 83%,#06152ee8 18%,#02163499 52%,transparent 100%)}
+.islePage:after{border:1px solid #ffdd9469;inset:9px;mask-image:linear-gradient(black,transparent 38%,black 87%);border-radius:12px}
+.isleHead,.isleCode,.isleGold,.trialBoard,.trialRow,.trialLife,.trialEnergy,.trialButtons button,.trialPair,.trialPicks button{display:flex;align-items:center}
+.isleHead{padding:max(22px,var(--top)) var(--pad) 0;gap:12px;text-shadow:0 2px 8px #04152c,0 1px 1px #04152c}
+.isleHead b{font:800 clamp(18px,2.2vw,26px)/1.15 var(--face);letter-spacing:-.03em}
+.isleRoot small{color:#e0eff9}
+.isleHead .trialGem{width:clamp(38px,5vw,55px);height:auto}
+#isleExit,.isleTabs>button{flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid #ffe4a6bc;background:#091d39cf;color:#ffe7ac;width:44px;height:44px;box-shadow:inset 0 0 0 3px #0a213c85,0 3px 12px #03132b55}
+#isleExit{margin-left:auto}
+#isleExit svg{width:19px;fill:none}
+.isleBody{position:relative;display:flex;align-items:flex-end;flex:1;min-height:0;padding:0 var(--pad);isolation:isolate}
+.isleHost{position:absolute;bottom:0;height:min(63vh,92%);width:48%;right:2%;object-fit:contain;object-position:50% 100%;z-index:-1;mask-image:linear-gradient(black 75%,transparent 99%);filter:drop-shadow(0 3px 12px #101b48b0)}
+.isleWords{width:min(52%,580px);text-shadow:0 2px 7px #01132d,0 2px 2px #021633;padding-bottom:clamp(16px,3.5vh,54px)}
+.isleCode{gap:10px;color:var(--gilt);text-transform:uppercase;letter-spacing:.12em;font:900 clamp(12px,1.12vw,16px)/1.2 Nunito,sans-serif}
+.isleCode i{background:currentColor;height:1px;width:27px}
+.trialGem{object-fit:contain;filter:drop-shadow(0 2px 3px #091631aa);width:30px;height:30px}
+#isleRoot h1,#isleRoot h2{text-transform:none;color:#fff8dc;letter-spacing:-.046em;text-wrap:balance}
+#isleRoot h1{font:800 clamp(50px,min(7.7vw,11vh),112px)/1.1 var(--face);margin:7px 0 10px}
+#isleRoot p{color:#f3fbff;font:700 clamp(16px,1.58vw,21px)/1.42 Nunito,sans-serif;text-wrap:pretty}
+.isleWords p{max-width:27em}
+#isleRoot .isleGold{gap:12px;background:var(--key);color:#32264a;border-radius:40px;min-height:55px;border:1.5px solid #ffedb3;font:800 clamp(18px,1.8vw,24px)/1.08 var(--face);box-shadow:0 0 0 2px #452f2a,0 0 0 3px #ffe0a6,0 6px 15px #05163080,inset 0 -4px 0 #bd702766;text-shadow:0 1px #fff8c8;justify-content:center;padding:7px 26px;margin:clamp(16px,3vh,30px) 3px 12px}
+.isleGold img{height:40px;width:42px;object-fit:contain;margin-left:-8px}
+.isleWords small{font-size:14px;padding-left:5px}
+.isleTabs{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(7px,1.5vw,25px);padding:10px max(3vw,env(safe-area-inset-right)) max(19px,var(--bottom));background:linear-gradient(135deg,#0b2442f2,#08152deb);border-top:1px solid #f1c97ca3}
+.isleStrip{display:flex;gap:6px;max-width:1240px;overflow-x:auto;scrollbar-width:none;padding:5px 2px;scroll-snap-type:x mandatory;min-width:0;flex:1}
+.isleStrip::-webkit-scrollbar{display:none}
+.isleStrip button{position:relative;flex:1;display:grid;justify-items:center;min-width:87px;scroll-snap-align:center;gap:3px;padding:3px 2px 7px;border-radius:14px;font-size:clamp(13px,1.13vw,16px);white-space:nowrap;border:1px solid transparent;color:#dee8fa}
+.isleStrip img{height:clamp(42px,9vh,99px);width:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #0005)}
+.isleStrip .wonIsland{position:absolute;top:3px;right:4px;width:25px;height:25px}
+.isleStrip button[aria-pressed=true]{background:linear-gradient(#ffc56517,#fbc87330);color:var(--gilt);border-color:#ffde8c}
+.isleTabs>button{font-size:35px;line-height:1;padding-bottom:4px}
+.isleDrift{z-index:-1;pointer-events:none}
+.isleDrift i{position:absolute;width:6px;height:6px;background:#fffad2;box-shadow:0 0 7px 3px var(--light);border-radius:72% 6%;animation:isleSpark 7s linear infinite}
+@keyframes isleSpark{0%{opacity:0;transform:translate(-5vw,11vh)}26%,67%{opacity:.88}to{opacity:0;transform:translate(9vw,-9vh) rotate(470deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .isleRoot:not(.still) .isleHost{animation:hostIn .42s ease-out}
+ .isleRoot:not(.still) .isleView{animation:vistaSail 22s ease-in-out alternate infinite}
+ @keyframes hostIn{from{opacity:0;translate:15px 0}}
+ @keyframes vistaSail{to{transform:scale(1.055)}}
+}
+.trialCentre{background:#00133070;display:flex;overflow:auto;padding:var(--top) max(var(--gap),env(safe-area-inset-right)) var(--bottom)}
+.islePanel{margin:auto;text-align:center;background:radial-gradient(ellipse at 0 4%,#224469f2,#08182ff7 85%);box-shadow:0 0 0 3px #101b37,0 18px 46px #030f26a6,inset 0 0 0 4px #0c1b32,inset 0 0 0 5px #b6d7fa47;border:1px solid #ffda92;border-radius:28px;width:min(760px,100%);padding:clamp(16px,3.4vmin,34px)}
+.islePanel header{display:flex;flex-direction:row-reverse;align-items:center}
+.trialPair{gap:14px}
+.trialPair img{width:24%;height:clamp(106px,20vh,205px);object-fit:contain}
+.trialPair img:first-child{mask-image:linear-gradient(#000 82%,transparent)}
+.trialPair strong{font:800 clamp(18px,3.4vmin,26px) var(--face);color:#ffdf91}
+#isleRoot .trialPair p{margin-top:6px;font-size:clamp(15px,2.6vmin,18px)}
+#isleRoot h2{font:800 clamp(26px,4.1vmin,38px)/1.1 var(--face);margin:2vh auto}
+.trialPicks,.trialButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2vw,13px)}
+.trialPicks button{flex-direction:column;justify-content:flex-start;gap:5px;border-radius:17px;padding:clamp(6px,1.8vmin,17px) 4px;border:1px solid var(--gem);background:radial-gradient(ellipse at top,color-mix(in srgb,var(--gem),transparent 60%),#0a1936 77%)}
+.trialPicks img{width:99%;height:clamp(80px,19vh,180px);object-fit:contain}
+.trialPicks b{font:800 clamp(16px,2.6vmin,24px) var(--face)}
+.trialPicks span{color:var(--gem);font-size:clamp(13px,1.9vmin,16px)}
+.islePanel>small{margin:2vh auto 3px;max-width:485px;font-size:16px}
+.trialEnd{max-width:500px}
+.trialEnd>img{width:min(74%,33vh);height:30vh;object-fit:contain;mask-image:linear-gradient(#000 85%,transparent)}
+.trialEnd #trialContinue{margin-inline:auto}
+#trialOther{min-height:44px;padding:0 14px;color:#b5edff}
+#game #isleRoot .trialFight #field{position:relative;isolation:isolate;min-height:0;overflow:hidden}
+#game #isleRoot #field #enemy{width:36%;bottom:22%;right:10%;height:54%}
+#game #isleRoot #field #friend{width:39%;bottom:5%;left:9%;height:60%}
+.trialBoard{position:absolute;top:var(--top);left:50%;translate:-50%;width:min(1100px,93%);gap:12px;justify-content:space-between;z-index:4}
+.trialBoard #isleExit{margin:0}
+.trialLife,.trialTell{background:linear-gradient(155deg,#193754f5,#041635f5);border:1px solid #ffe39c;box-shadow:0 0 0 2px #091731a1,0 3px 9px #07193788;color:#fff5d9}
+.trialLife{width:min(40%,341px);border-radius:18px;gap:10px;padding:11px 15px}
+.trialLife>div{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap}
+.trialLife small{margin-left:auto}
+.trialLife b{font:800 clamp(16px,2vw,22px) var(--face)}
+.trialTrack{width:100%;margin-top:6px;height:10px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #041329;background:#020e25}
+.trialTrack i{display:block;height:100%;background-image:linear-gradient(#ffffff5a,transparent 45%,#00153436);transition:width .33s}
+.trialTell{position:absolute;bottom:3%;left:50%;translate:-50%;border-radius:24px;max-width:96%;text-align:center;z-index:4;padding:8px 22px;font-size:clamp(15px,2.3vmin,20px)}
+.trialTell.trialDanger{background:linear-gradient(160deg,#96382d,#49152a);color:#ffedbd}
+.trialMenu{border-top:2px solid #ffde95;box-shadow:0 -8px 25px #05163259;padding:10px var(--pad) var(--bottom);background:radial-gradient(ellipse at 50% 0%,#163d5c,#07152b)}
+.trialMenu>div{max-width:900px;margin:auto}
+.trialRow{justify-content:space-between;gap:8px;margin-bottom:10px!important;color:#f6e2b6}
+#trialEnergy{display:flex;align-items:center;gap:6px}
+#trialEnergy i{width:12px;height:12px;rotate:45deg;border:1px solid #adc3d2;background:#041126;border-radius:3px}
+#trialEnergy i.lit{background:#ffd569;border-color:#fff7c9;box-shadow:0 0 8px #ffc057}
+.trialButtons button{justify-content:center;gap:12px;border-radius:18px;min-height:clamp(63px,10.5vh,84px);background:linear-gradient(160deg,#286397,#0f2b4c);border:1px solid #94ceeb;padding:6px 0;box-shadow:inset 0 0 0 2px #09162f61}
+.trialButtons button:nth-child(2){background:linear-gradient(160deg,#1c7c84,#09394c)}
+.trialButtons button:nth-child(3){background:linear-gradient(160deg,#89438b,#371e49);border-color:#f9b9ff}
+.trialButtons button:disabled{filter:saturate(.4);opacity:.63}
+.trialButtons b{font:800 clamp(18px,2.5vmin,22px)/1.2 var(--face)}
+.trialPop{position:absolute;top:10%;left:50%;translate:-50%;color:#fffae4;font:900 clamp(24px,5vmin,56px) var(--face);paint-order:stroke;-webkit-text-stroke:4px #131d38;text-shadow:0 4px 6px #071932;animation:trialPop .5s ease-out both;z-index:11}
+@keyframes trialPop{to{translate:-50% -60%;opacity:.1}}
+#isleRoot #field .trialGuard:after{content:'';position:absolute;inset:-5%;border-radius:50%;background:radial-gradient(closest-side,transparent 65%,#68eff886 88%,#e7ffff 95%,transparent 98%);z-index:3}
+@media(hover:hover){#isleRoot button:enabled:hover{filter:brightness(1.19);transform:translateY(-2px)}}
+@media(max-width:760px){
+ .isleRoot{--pad:max(18px,env(safe-area-inset-left))}
+ .isleLife{gap:4px}
+ .trialLife{width:44%;padding:8px 10px;gap:6px}
+ .trialLife .trialGem{width:21px;height:25px}
+ .trialLife>div{display:grid}
+ .trialLife small{margin:0;font-size:12px}
+ .trialBoard{gap:7px}
+ .trialButtons button{gap:5px}
+ .trialButtons .trialGem{width:24px}
+ .trialTell{width:max-content;padding:7px 14px}
+ .trialRow{font-size:15px}
+ .trialPair{gap:5px}
+ .trialPair img{width:21%}
+ .isleTabs{padding-inline:10px}
+ .isleTabs>button{width:39px;height:43px}
+ .isleStrip button{min-width:80px}
+}
+@media(max-aspect-ratio:4/5),(max-width:560px) and (orientation:portrait){
+ .isleHead{padding-top:max(18px,var(--top))}
+ .isleHost{width:55%;height:52%;right:-6%;bottom:14%}
+ .isleWords{width:100%;padding-bottom:14px}
+ .islePage:before{background:linear-gradient(#05152dc4,transparent 21%,transparent 34%,#06152d99 73%,#05132e 90%),radial-gradient(ellipse 71% 46% at 5% 81%,#061634ec 33%,#0218327e 77%,transparent)}
+ #isleRoot h1{font-size:clamp(41px,10.7vw,65px)}
+ #isleRoot .isleWords p{font-size:clamp(15px,3.7vw,20px);max-width:57%;line-height:1.31}
+ .isleCode{letter-spacing:.04em;gap:6px;font-size:12px}
+ .isleCode .trialGem{width:22px;height:22px}
+ .isleCode i{width:14px}
+ #isleRoot .isleWords .isleGold{margin-top:17px;min-height:48px;gap:8px;padding:4px 18px}
+ .isleWords small{font-size:13px}
+ #game #isleRoot #field #friend{width:54%;left:1%;bottom:11%;height:47%}
+ #game #isleRoot #field #enemy{width:51%;right:2%;bottom:43%;height:39%}
+ .trialButtons button{flex-direction:column;gap:2px;padding:8px 0;min-height:82px}
+ .trialButtons small{font-size:13px}
+ .trialMenu{padding-inline:12px}
+ .trialLife .trialGem{display:none}
+ .trialPicks img{height:clamp(78px,22vw,155px)}
+ .trialPair img{width:24%}
+ .trialPicks b{font-size:clamp(14px,3.8vw,20px)}
+ .islePanel>small{font-size:14px}
+ #trialEnergy{gap:4px;font-size:13px}
+}
+@media(max-height:600px){
+ .isleHead{padding-top:var(--top)}
+ .isleTabs{padding-block:1px var(--bottom)}
+ .isleStrip button{min-width:67px;padding-bottom:2px}
+ .isleStrip button>span,.isleHead small,.isleWords p{display:none}
+ .isleWords{padding-bottom:13px}
+ #isleRoot h1{font-size:clamp(32px,8vh,48px);margin:3px 0}
+ #isleRoot .isleGold{min-height:42px;font-size:17px;padding:3px 15px;margin-block:8px}
+ .isleGold img{height:31px;width:34px}
+ .isleWords small{font-size:12px}
+ .trialMenu{padding-top:5px}
+ .trialMenu .trialRow{font-size:13px;margin-bottom:4px!important}
+ .trialButtons button{min-height:46px;padding:3px}
+ .trialLife{padding:5px 11px;border-radius:14px}
+ .trialLife>div{display:flex;align-items:center}
+ .trialLife small{margin-left:auto}
+ .trialLife b{font-size:15px}
+ .trialTrack{height:6px;margin-top:3px}
+ .trialTell{font-size:13px;padding:5px 14px;bottom:3%;width:max-content}
+ .trialPair img{height:85px}
+ .trialPicks img{height:77px}
+ .islePanel{padding-block:10px}
+ .islePanel>small{font-size:14px}
+ #isleRoot h2{margin:8px 0}
+}
+@media(max-width:365px){.trialButtons b{font-size:16px}.trialLife b{font-size:14px}.trialRow{font-size:13px}.trialPicks{gap:4px}.isleCode{font-size:11px}.trialPair img:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){.isleRoot *{animation:none!important;transition:none!important}}

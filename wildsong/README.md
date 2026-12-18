@@ -4,6 +4,12 @@
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
 
+## Visit the islands
+
+Choose **Islands** on the title screen, or open [the eight Keeper trials](https://qchamby204.github.io/my-dashboards/wildsong/#islands). Tap an island, swipe the view or use the arrow keys. Each Keeper offers an exhibition with a legendary wildling. Trial wins last until you reload. These battles never spend items, unlock story crests or change your campaign.
+
+Pick Grovarch for healing, Pyroclast for stronger strikes or Tidalis for a head start on charge. Watch the opponent’s intent. Guard heavy hits for a counter and two sparks. A signature costs at least two sparks and cuts through a ward. Save three for a stronger hit. At half health the rival takes its Crowned form and hits harder.
+
 ## Browse the wildlings
 
 On the title screen, choose **Wildlings** to see all 282 species, including ones you have yet to discover in the story. You can search by name or number and filter by type. Select a portrait and use **Play attack**, or **Attack pose** with reduced motion. The speaker plays the creature’s call. Browsing the gallery leaves your save and discovery records alone.
@@ -33,7 +39,7 @@ Choose **Sound on** or **Quiet** at the title. The speaker button changes this a
 
 1. Open the game link in Safari. Use **Share** and **Add to Home Screen**. Enable **Open as Web App** and tap **Add**.
 2. Launch Wildfront from the new icon while online.
-3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 87 MB of data plus space for the browser cache.
+3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 116 MB of data plus space for the browser cache.
 4. To pick up an update, open the game online, then close all game tabs and reopen it. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
 
 ## Bring an existing adventure

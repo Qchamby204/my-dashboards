@@ -162,6 +162,6 @@ function shiftWeather(){
 }
 function paintEra(){
  if(!B?.squall)return;
- const pic=canopyArt(inSquall()?6:B.fernView);
+ const pic=duelStage();
  if($('field').dataset.era!==pic){$('field').dataset.era=pic;$('field').style.backgroundImage='url('+pic+')'}
 }

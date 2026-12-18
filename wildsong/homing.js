@@ -75,7 +75,7 @@ function refreshBreeze(){
  $('glideText').textContent=(s.hint>=0?'Try '+breezeWords[s.hint].toLowerCase()+' · ':'')+'Row '+row+', column '+column+' · '+s.steps.length+' gust'+(s.steps.length===1?'':'s');
  if(!s.board.getBoundingClientRect)return;
  if(!s.pics){
-  s.pics=[artLoad('dawn/arena'+s.i+'.webp'),artLoad(regionalSprite('biomes'+[0,2,4,7,9,11,13,15][s.i])),artLoad(wildlingSrc(s.id))];
+  s.pics=[artLoad(islandArena(s.i)),artLoad(regionalSprite('biomes'+[0,2,4,7,9,11,13,15][s.i])),artLoad(wildlingSrc(s.id))];
   for(const pic of s.pics)pic.onload=()=>{if(nestTrip===s&&!s.sliding)paintGust(s)}
  }
  paintGust(s)
@@ -121,7 +121,7 @@ function sendBreeze(d){
 }
 function nestReunion(fresh,count){
  const i=S.i,id=sideJobs[i][2];
- modal('Together again','<div class="weatherBook"><div class="kinPair" style="background-image:url(dawn/arena'+i+'.webp)">'+img(id)+img(id)+'</div><h3>'+names[id]+' · '+skyName(nestHours[i])+'</h3><p>'+familyLines[i]+'</p>'+
+ modal('Together again','<div class="weatherBook"><div class="kinPair" style="background-image:url('+islandArena(i)+')">'+img(id)+img(id)+'</div><h3>'+names[id]+' · '+skyName(nestHours[i])+'</h3><p>'+familyLines[i]+'</p>'+
  (fresh?'<b>+1 Prism chime · '+nestTotal()+' of 8 families</b>':'')+
  (count?'<small>'+count+' gusts · '+(count===glideHint(i,15).length?'Shortest route!':'Try for '+glideHint(i,15).length)+'</small>':'')+
  (nestTotal()===8?btn('Hear the island chorus','islandChorus()','sea'):'')+

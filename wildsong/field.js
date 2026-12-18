@@ -2,7 +2,7 @@
 // Weighted routes favour worn paths. Only automatic navigation uses this policy.
 let trailCache,stepMs=116,footfall=0,walkingFrames=[],hitSigns=[],motionLow=false;
 function prepareWalk(){
- for(let k=0;k<9;k++)walkingFrames.push(artLoad('walk/'+k+'.webp'))
+ for(let k=0;k<9;k++)walkingFrames[k]=artLoad(travellerSrc('w'+k))
 }
 function bestTrail(p){
  if(!p)return null;
@@ -36,10 +36,16 @@ function rememberPath(p,steps,tag){
  let d=dirs[steps[0]],follow=d?[S.x+d[0],S.y+d[1],p.id,p.x,p.y,S.quiet>0,mount()].join('.'):null;
  trailCache={board:map,steps,tag,follow}
 }
-function walkFrame(){
- const r=rideFrames[mount()]?.[dir===3?1:dir];if(r?.naturalWidth)return r;
- let k=dir===3?1:dir,step=clock&&!motionLow&&clock/stepMs<.87&&clock/stepMs>.13?(S.steps%2)*2:1;
- let f=walkingFrames[k*3+step];return f?.naturalWidth?f:folk[dir]
+function walkFrame(t=performance.now()){
+ const k=dir===3?1:dir,ride=mount();
+ if(ride){
+  const rider=ridingFrame(ride,k,t);
+  if(rider?.naturalWidth)return rider
+ }
+ const phase=clock/stepMs;
+ const step=!motionLow&&phase<.82&&phase>.18?(S.steps%2)*2:1;
+ const sprite=walkingFrames[k*3+step],standing=walkingFrames[k*3+1];
+ return sprite?.naturalWidth?sprite:standing?.naturalWidth?standing:folk[dir]
 }
 function footstep(){
  footfall=performance.now();

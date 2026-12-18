@@ -2,12 +2,12 @@
 function guideBackdrop(id){
  if(id>0&&id<=9)return 'first/vista'+Math.ceil(id/3)*3+'.webp';
  if(id>=276)return lairArt(id);
- if(id>=142)return 'dawn/arena'+freshDex[id-142].isle+'.webp';
+ if(id>=142)return islandArena(freshDex[id-142].isle);
  if(id>=133)return canopyArt([2,5,1,1,3,3,4,4,7][id-133]);
  if(id>=124)return coalArt([0,6,1,4,3,3,2,2,7][id-124],'r');
  if(id>=115)return keyArt([1,5,2,5,2,6,5,7,7][id-115],'r');
  const n=[0,3,2,1,0,4,2,5,6,7][affinity[id]];
- return n===0?'surge/sunset.webp':'dawn/arena'+n+'.webp'
+ return islandArena(n===0?8:n)
 }
 function openFolio({id,seen,t,s,f,i,bg,jump}){
  const location=habitat(id)||(starters.includes(id)?'Bellhaven workshop':'Follow the island trails');

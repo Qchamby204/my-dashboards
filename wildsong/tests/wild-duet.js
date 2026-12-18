@@ -27,7 +27,7 @@ function wildTest(id=12,rare=false,level=4){
  assert.match($('commands').innerHTML,/openWildDuet\(\)/);assert.equal(catchLabel(),'Duet')
 }
 wildTest();
-for(const [index,scene] of ['dawn/arena0.webp','bg/1.webp','bg/1.webp','surge/sunset.webp','dawn/arena0.webp'].entries()){
+for(const [index,scene] of ['arena/0.webp','arena/0.webp','arena/0.webp','arena/8.webp','arena/8.webp'].entries()){
  portState().offset=index*165;assert.equal(duelStage(),scene)
 }
 portState().offset=0;

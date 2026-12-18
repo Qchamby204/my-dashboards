@@ -7,11 +7,12 @@ let W=67,H=53;const R=32,rd=(x,y)=>(Math.sin(x*45.37+y*21.85)*23245%1+1)%1;
 const artLoad=src=>{const im=new Image;im.src=src;return im};
 // Wait until the player sees a character, landmark or train before fetching its sprite.
 function deferArt(list,index,url){
+ if(list===folk&&index>=4&&index<=83)url=travellerSrc(index);
  let cached;
  Object.defineProperty(list,index,{get(){return cached??=artLoad(url)}})
 }
 function initWorld(){
- loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();prepareCoastArt();loadHarbourArt();prepareWalk();loadRides();
+ loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();prepareCoastArt();islandLandscape.prepare(0);loadHarbourArt();prepareWalk();loadRides();
  const objects=['rest','shop','hall','lodge','tree','pine','bloom','palm','meadow','flowers',null,'chest','ship',null,'lamp','beacon'];
  for(let i=0;i<16;i++){
   objs[i]=townArt[objects[i]]||artLoad('obj/'+i+'.webp');
@@ -42,6 +43,7 @@ const vaultColours=[
  ['#636489','#4a486c','#777aa2','#a89aae','#161833'],['#a6897f','#846579','#c79c80','#efc38a','#372350']
 ];
 function paint(i){
+ if(onMainland())islandLandscape.prepare(i);else islandLandscape.release();
  const surface=paintedIsland(i);
  if(onSounding()&&S.soundings.floor)carveChamber(surface.getContext('2d'),S.soundings.index);
  return surface
@@ -144,8 +146,12 @@ function renderMap(t){
  if(motionLow)t=0;
  camX=tx;camY=ty;const ww=innerWidth,hh=innerHeight,u=unit;
  const X=x=>Math.round(ww*.5+(x-camX)*u),Y=y=>Math.round(hh*.5+(y-camY)*u);
- seaFloor(motionLow?0:t,X,Y,u);
- c.imageSmoothingEnabled=true;c.drawImage(ground,X(-.5),Y(-.5),Math.ceil(u*W),Math.ceil(u*H));
+ c.imageSmoothingEnabled=true;
+ if(onMainland())islandLandscape.draw(t,X,Y,u,ground);
+ else{
+  seaFloor(t,X,Y,u);
+  c.drawImage(ground,X(-.5),Y(-.5),Math.ceil(u*W),Math.ceil(u*H))
+ }
  const focus=walkingTarget();
  if(S.area==='vault')vaultFloor(t,X,Y,u);
  if(targetTile){c.beginPath();c.strokeStyle='#fffcc9';c.lineWidth=3;c.ellipse(X(targetTile[0]),Y(targetTile[1]),u*.32,u*.19,0,0,7);c.stroke()}
@@ -176,7 +182,8 @@ function renderMap(t){
  drawRelic(p,x,y,u,t);
  if(foundLair(p.legend))tags.push([p,x,y-1.35*u]);continue
  }
- let im=coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame():p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
+ const illustration=islandArchitecture(p);
+ let im=illustration||coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame(t):p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
  if(p.who||p.buddy){
   c.save();c.translate(x,y-u*.075);c.scale(1,.25);
   poolLight(0,0,w*.49,'#17213e',.63);c.restore()
@@ -201,18 +208,21 @@ function renderMap(t){
  if(p.hero&&!motionLow)y-=clock?Math.sin(Math.PI*clock/stepMs)*u*.073:Math.sin(t*.004)*u*.018
  c.save();
  if((p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||p.mon&&(p.buddy?tx>=p.x:p.x<16)){c.translate(x*2,0);c.scale(-1,1)}
- if(grass){
+ if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
   if(hue)c.filter='hue-rotate('+hue+'deg) saturate('+(S.i===5?.68:1.1)+') brightness('+(S.i===5?1.55:1.04)+')'
  }
  if(p.buddy&&lead().glow)c.filter='hue-rotate(105deg)';
- if(!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
+ if(!illustration&&!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!illustration&&!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
  if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));c.restore();
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.id==='villager'&&onMainland())residentProp(p,x,y,u,t);
  if(p.buddy)trailTell(x,y-h,u);
- if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'&&objs[8].naturalWidth)c.drawImage(objs[8],x-u*.52,y-u*.32,u*1.04,u*.41);
+ if(p.hero&&mount()!=='fly'&&terrain(S.x,S.y)==='g'){
+  const blades=islandArchitecture({x:S.x,y:S.y,obj:8})||objs[8];
+  if(blades.naturalWidth)c.drawImage(blades,x-u*.52,y-u*.32,u*1.04,u*.41)
+ }
  if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6-(p.id==='villager'&&p.shift===2?.46*u:0)])
  }
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);

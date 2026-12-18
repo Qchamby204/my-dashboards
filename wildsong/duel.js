@@ -18,7 +18,7 @@ function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
  screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
- <div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
+ ${arenaScenery()}<div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
  updateBattle();promptLead()
@@ -57,7 +57,7 @@ function updateBattle(){
  $('commands').innerHTML=`<div class="grid moveGrid">${moveChoices().map((k,j)=>{
  const m=moves[k],eff=strong(m.t,affinity[e.id]),count=useLeft(a,k);
  return `<button class="moveBtn" style="--tone:${cols[m.t]};--flare:${accents[m.t]}" ${busy||!count?'disabled':''} data-move="${k}" onpointerenter="if(event.pointerType==='mouse')hintMove(this.dataset.move)" onpointerleave="hintMove()" onfocus="hintMove(this.dataset.move)" onblur="hintMove()" onclick="pickMove(this.dataset.move)">
- <span class="moveGlyph">${ico(jewelIcons[m.t])}</span><div class="line"><b>${m.name}</b><small>${k==='last'?'∞':count+'/'+m.pp}</small></div>
+ <span class="moveGlyph"><img class="elementJewel" src="enamel/${m.t}.webp" alt=""></span><div class="line"><b>${m.name}</b><small>${k==='last'?'∞':count+'/'+m.pp}</small></div>
  <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
  }).join('')}</div>
  <div class="grid actGrid">${battleCommands(cue)}</div>`;
@@ -159,6 +159,7 @@ async function attack(own,k,closing=false){
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
+ if(!b.hp)battleCoda.down(!own,b.id,m.t);
  if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))strikeMark(own,m);
  if(powered){text=closing?m.name+'!':'Harmony! '+text;B.sang=true}
  if(crit)effect=' Critical hit!';else if(strong(m.t,affinity[b.id])>1)effect=' Strong hit!';
@@ -231,9 +232,13 @@ async function turn(action,value,i){
  }else if(action==='catch'){
  S.items[value]--;const caught=Math.random()*100<chance(value);if(B.h>=4)B.h=0;
  tell('Your '+things[value][0].toLowerCase()+' rings out…');
- let f=$('enemy');fieldEffect(f,f,value==='chime'?9:4,false,false,true);song([440,554,659]);animate(f,[{filter:'brightness(1)'},{filter:'brightness(4)',scale:.75},{filter:'brightness(1)',scale:1}],710);
- let orb=document.createElement('div');orb.className='call';orb.innerHTML=ico('chime');$('vfx').append(orb);
- animate(orb,[{scale:.1,opacity:0},{scale:1.4,opacity:1,rotate:'180deg'},{scale:1,opacity:1,rotate:'360deg'}],750);await wait(820);orb.remove();
+ let f=$('enemy');fieldEffect(f,f,value==='chime'?9:4,false,false,true,0,null,caught);song([440,554,659]);if(!motionLow)animate(f,[{filter:'brightness(1)'},{filter:'brightness(4)',scale:.75},{filter:'brightness(1)',scale:1}],710);
+ let orb=document.createElement('div');orb.className='call';orb.innerHTML=battleAction('chime');$('vfx').append(orb);
+ if(f.getBoundingClientRect&&$('field').getBoundingClientRect){
+  const mark=battleMotion.anchor(f.getBoundingClientRect(),$('field').getBoundingClientRect());
+  orb.style.left=mark.x+'px';orb.style.top=mark.y+'px';orb.style.right='auto';orb.style.translate='-50% -50%'
+ }
+ if(!motionLow)animate(orb,[{scale:.1,opacity:0},{scale:1.4,opacity:1,rotate:'180deg'},{scale:1,opacity:1,rotate:'360deg'}],750);await wait(820);orb.remove();
  if(caught){if(!motionLow){animate(f,[{opacity:1},{opacity:0,scale:.26,filter:'brightness(2)'}],265);await wait(235)}finish('caught');return}tell(name(opponent())+' resisted the call.');await wait(700)
  }else if(action==='swap'){
  const forced=free||ally().hp<=0;swapTo(value);if(forced){busy=false;save();updateBattle();return}await wait(550)
@@ -254,6 +259,8 @@ async function turn(action,value,i){
  }else await attack(false,their);
  if(ally().hp&&opponent().hp){
  tideHeal();orreryTurn();let a=hitBurn(ally(),B.us),b=hitBurn(opponent(),B.them);
+ if(a&&!ally().hp)battleCoda.down(true,ally().id,2);
+ if(b&&!opponent().hp)battleCoda.down(false,opponent().id,2);
  if(a||b){tell('The flames dealt lingering damage.');await wait(560)}
  }
  if(B.descent)opponent().hp=Math.min(opponent().hp,Math.floor(maxhp(opponent())/2));

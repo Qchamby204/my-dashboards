@@ -25,4 +25,32 @@
 }
 #game .castPair .sewnPortrait{animation:enterCast .35s ease-out both}
 #game .castPair .sceneRight .sewnPortrait{scale:-1 1}
+#game .cinema #castFrame img[data-west]{scale:-1 1}
+#game .cinema #castFrame .sceneRight img[data-west]{scale:none}
+/* Let the light follow the voice. The storm and the clear harbour cast
+   different highlights. The speaker's partner keeps its own lighting. */
+#game .cinema #castFrame{--rim:#ffe5b394;--bounce:#ffc78642}
+#game .cinema #panorama.storm~#castFrame{--rim:#bedfffbb;--bounce:#7fc9ff50}
+#game .cinema #castFrame.closeup>.speaking,
+#game .cinema #castFrame.castPair>[data-speaking=true]{
+ filter:drop-shadow(0 -1px 1px var(--rim)) drop-shadow(0 9px 9px #05143188)
+}
+#game .cinema #castFrame.closeup::before,
+#game .cinema #castFrame.castPair>[data-speaking]::before{
+ content:"";position:absolute;inset:-4% -8% 0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 50% 56% at 50% 55%,var(--bounce) 30%,transparent);
+}
+#game .cinema #castFrame.closeup.withPartner::before{right:22%}
+#game .cinema #castFrame.castPair>[data-speaking=false]::before{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ #game .cinema #castFrame.castPair>[data-speaking]::before{transition:opacity .32s}
+}
+/* Portraits in the journal and on the ferry map share the same brass trim. */
+#game :is(.rivalCard,.dayVoice,.awardHeader,.harbourInfo)>img{
+ object-position:center bottom;object-fit:contain;
+ border-radius:42% 42% 12% 12% / 32% 32% 9% 9%;
+ background:radial-gradient(ellipse at 52% 75%,#82cac5 0%,#2d6983 45%,#132740 83%);
+ box-shadow:0 0 0 1px #0c2642,0 0 0 2px #f4ce82,0 4px 7px #172d4233
+}
+#game :is(.hostFig,.dockVista)>img{object-position:center bottom}
 @media(prefers-reduced-motion:reduce){#game .cinema .sewnPortrait{animation:none}}

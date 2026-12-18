@@ -100,6 +100,7 @@ async function trialStrike(frame,btn,id){
   if(ms>=785)frame.classList.remove('winding');
   if(z){
    z.clearRect(0,0,w,h);
+   battleCoda.preview(z,id,x,y,r*.155,ms,w,h);
    if(ms>=355)signatureStrike(z,id,x,y,r*.155,(ms-355)/670)
   }
   if(ms<1025)requestAnimationFrame(draw);

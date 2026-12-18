@@ -55,7 +55,7 @@ function syncBranches(old,phrase){
   const found=item>=0&&(r.bits&1<<item),faded=item>=0&&skyTrails[k][2][item]!==p;
   const label=item<0||found?'':(faded?(r.era?'Day ':'Storm '):'')+['Linn','Kit',k===4?'Seed':'Petal'][item];
   let visit='';
-  if(label)visit='<div class="isleGuest '+(faded?'faded':'')+'">'+(item===2?k<4?petalIcon():'<span class="skyStar">'+ico('star')+'</span>':person(81+item))+(faded?ico(r.era?'sun':'volt'):'')+'</div>';
+  if(label)visit='<div class="isleGuest '+(faded?'faded':'')+'">'+(item===2?k<4?petalIcon():'<span class="skyStar">'+ico('star')+'</span>':roomFigure(81+item))+(faded?ico(r.era?'sun':'volt'):'')+'</div>';
   const classes=['branch',active?'here':'',choice?'reach':'',hint?'wanted':'',tile===1?'timeStump':'',j===1?'skyHouse':''].join(' ');
   return '<button class="'+classes+'" aria-label="'+(label||name)+' • '+(j+1)+(active?' • You are here':'')+'" onclick="tapLand('+j+')" style="--foot:'+(100*landY[tile])+'%"><img alt="" class="treeRock" src="fern/i'+tile+'.webp"><i class="landing"></i>'+visit+(tile===1&&!active?'<span class="clockStone">'+ico('tune')+'</span>':'')+(j===1&&!active?'<span class="goalHouse">'+ico((r.bits&3)===3?'check':'padlock')+'</span>':'')+'</button>'
  }).join('');

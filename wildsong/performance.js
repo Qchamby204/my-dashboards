@@ -38,7 +38,7 @@ function showRival(kind){
  $('field').append(el);setTimeout(()=>el.remove(),1410)
 }
 // Paint projectiles in field coordinates so their impact point stays on the opponent in both orientations.
-function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0,plan=null){
+function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0,plan=null,caught=false){
  if(motionLow||typeof requestAnimationFrame!=='function')return;
  const field=plan?null:$('field').getBoundingClientRect();
  const a=plan?.a||battleMotion.anchor(src.getBoundingClientRect(),field);
@@ -50,24 +50,17 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  const z=surface.getContext('2d');if(!z)return;
  z.scale(res,res);$('vfx').append(surface);
  const x0=plan?.x0??a.x,y0=plan?.y0??a.y,x1=plan?.x1??b.x,y1=plan?.y1??b.y;
- const caster=!support&&!catching&&B?(src.id==='friend'?ally():opponent()).id:0;
+ const caster=plan?.id??(!support&&!catching&&B?(src.id==='friend'?ally():opponent()).id:0);
  const started=performance.now(),length=(catching?1060:support?490:battleMotion.duration)*(quick?.31:1);
  const radius=Math.max(1,Math.min(118,b.size*.42))*(superHit?1.17:plan?.gentle ? .6 : 1);
  const contact=battleMotion.hit/battleMotion.duration,release=plan?plan.charge/battleMotion.duration:.125;
  const tone=accents[t],dark=cols[t],tau=Math.PI*2,token=seq;
- function round(x,y,r,colour){z.fillStyle=colour;z.beginPath();z.arc(x,y,Math.max(.1,r),0,tau);z.fill()}
+ const shot=plan||{a,b,x0,y0,x1,y1,w,h,id:caster,d:x1>=x0?1:-1,m:{t},kind:'cast',heavy:superHit};
  function stroke(pts,colour,width){
  z.lineCap='round';z.lineJoin='round';z.lineWidth=width;z.strokeStyle=colour;z.beginPath();pts.forEach(([x,y],j)=>j?z.lineTo(x,y):z.moveTo(x,y));z.stroke()
  }
  function ring(x,y,r,colour,line,ratio=1,angle=0){
  z.strokeStyle=colour;z.lineWidth=line;z.beginPath();z.ellipse(x,y,Math.max(.2,r),Math.max(.2,r*ratio),angle,0,tau);z.stroke()
- }
- function crystal(x,y,r,angle,colour){
- z.save();z.translate(x,y);z.rotate(angle);z.beginPath();z.moveTo(0,-r);z.lineTo(r*.45,0);z.lineTo(0,r);z.lineTo(-r*.45,0);z.closePath();z.fillStyle=colour;z.fill();
- stroke([[0,-r*.8],[r*.16,0],[0,r*.7]],'#ffffe8',Math.max(1,r*.11));z.restore()
- }
- function plume(x,y,r){
- const g=z.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fffffd');g.addColorStop(.19,tone);g.addColorStop(.6,tone+'7b');g.addColorStop(1,tone+'00');round(x,y,r,g)
  }
  function drawEffect(now){
  let v=Math.max(0,(now-started)/length);
@@ -75,68 +68,23 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  z.clearRect(0,0,w,h);z.save();
  const r=radius;
  if(support||catching){
- let f=Math.sin(Math.PI*v),s=catching?1.3-v:.32+v;
- z.globalAlpha=Math.min(1,f*1.65);
- for(let j=0;j<3;j++){
- let a=j*Math.PI/3+v*3;ring(x1,y1,r*s*(1+j*.12),j===1?'#fff':tone,2.4,.38,a);
- let phi=a+v*4;crystal(x1+Math.sin(phi)*r*s,y1+Math.cos(phi)*r*s,r*.15,phi,tone)
- }
- if(catching)plume(x1,y1,r*Math.max(.1,v*1.04));
- for(let j=0;j<13;j++){let a=(j/13+v*.25)*tau;round(x1+Math.cos(a)*r*s,y1+Math.sin(a)*r*s,1.5+j%3,'#fffddb')}
+  battleCoda.bond(z,b,t,v,r,catching,caught)
  }else{
- if(caster)launchTrace(z,caster,a.x,a.floor,a.size*.49,src.id==='friend'?1:-1,v/.72);
- if(plan)battleMotion.paintLaunch(z,plan,v,r,tone,dark,stroke,ring);
- const prog=lim((v-release)/(contact-release),0,1),fade=1-Math.max(0,(v-contact)/(1-contact)),impact=1-fade,arc=Math.min(80,h*.15);
- const pos=(p,n=0)=>plan?battleMotion.position(plan,p,n):[x0+(x1-x0)*p+Math.sin(p*Math.PI)*n*.22,y0+(y1-y0)*p+(n-arc)*Math.sin(p*Math.PI)];
- const [x,y]=pos(prog);
- z.globalAlpha=fade;
- if(!plan?.melee&&v>release&&v<.65&&(!plan||!battleMotion.terra(z,plan,prog,impact,r,stroke))){
- if(!plan&&src.id==="friend")drawStave(z,pos,prog,fade,r,tone);
- if(t===5){
- let line=Array.from({length:12},(_,j)=>{let p=j/11*prog;return [x0+(x1-x0)*p,y0+(y1-y0)*p+(j%2?1:-1)*rd(j,Math.floor(v*27)+1)*r*.43*Math.sin(p*Math.PI)]});
- stroke(line,'#b76a00',11);stroke(line,tone,7);stroke(line,'#fff',3);
- [3,6,8].forEach((n,j)=>{let [a,b]=line[n];stroke([[a,b],[a+12,b+16],[a-4,b+27],[a+17,b+37]],j%2?tone:'#fff',2)})
- }else if(t===7||t===6){
- for(let j=0;j<6;j++){
- let p=Math.max(0,prog-j*.061+impact*.94),[a,b]=pos(Math.min(1,p),(j-3)*r*.27);
- if(t===6){
- const size=r*(.16+.048*(j%3));
- z.save();z.translate(a,b);z.rotate(p*7+j);z.scale(size,size);
- z.fillStyle='#884434';z.beginPath();z.moveTo(-.89,-.45);z.lineTo(.13,-1);z.lineTo(.89,-.26);z.lineTo(.51,.82);z.lineTo(-.51,.63);z.closePath();z.fill();
- z.fillStyle='#dc965c';z.beginPath();z.moveTo(-.84,-.45);z.lineTo(.13,-1);z.lineTo(.82,-.26);z.lineTo(0,.13);z.lineTo(-.43,.52);z.closePath();z.fill();
- stroke([[-.77,-.44],[.12,-.91],[.57,-.45]],'#ffe0a3',.16);z.restore()
- }else crystal(a,b,r*.25,Math.atan2(y1-y0,x1-x0)+Math.PI/2,tone)
+  const prog=phrase((v-release)/(contact-release)),impact=phrase((v-contact)/(1-contact));
+  battleCoda.focus(z,shot,phrase((v-.04)/.82));
+  if(caster)launchTrace(z,caster,a.x,a.floor,a.size*.49,src.id==='friend'?1:-1,v/.72);
+  if(plan)battleMotion.paintLaunch(z,plan,v,r,tone,dark,stroke,ring);
+  if(!plan?.melee&&v>release&&v<.69&&(!plan||!battleMotion.terra(z,plan,prog,impact,r,stroke))){
+   if(!plan&&src.id==='friend')drawStave(z,k=>battleMotion.position(shot,k),prog,1-impact,r,tone);
+   battleCoda.flight(z,shot,prog,impact,r)
+  }
+  if(shot.blocked)battleCoda.barrier(z,shot,(v-contact)/(1-contact),r);
+  if(impact>0){
+   battleCoda.impact(z,shot,impact,r);
+   if(plan)battleMotion.paintHit(z,plan,impact,r,tone,dark,stroke,ring);
+   if(signature&&!shot.blocked)signatureStrike(z,signature,b.x,b.y,r,impact)
+  }
  }
- }else if(t===4||t===3||t===0){
- for(let n=-1;n<=1;n++){
- let trail=Array.from({length:17},(_,j)=>{let p=Math.max(0,prog-j*.028);return pos(p,(n+Math.sin(p*12)*.24)*r*.37+(t===0&&!plan?arc:0))});
- stroke(trail,dark+'88',t===3?15:9);stroke(trail,tone,t===3?10:5);stroke(trail,'white',2);
- if(t===3){let [a,b]=trail[0];round(a,b,r*.15,'#48dfff');ring(a,b,r*.15,'#dffaff',2)}
- }
- }else{
- for(let j=21;j>=0;j--){
- let p=Math.max(0,prog-j*.017),[a,b]=pos(p,r*.48*Math.sin(j*1.26+v*14)),l=r*(.04+.19*(1-j/23));
- if(t===1){z.beginPath();z.ellipse(a,b,l*1.3,l*.55,v*14+j,0,tau);z.fillStyle=j%2?'#97e349':'#448924';z.fill();stroke([[a-l*.65,b],[a+l*.65,b]],'#e3ffaa',1.7)}
- else if(t===9)crystal(a,b,l*1.17,v*4+j,tone);
- else{round(a,b,l*1.25,j%2?dark:tone);round(a,b,l*.56,t===8?'#301452':'#fff4a2')}
- }
- if(t===8)ring(x,y,r*.34,tone,4,.7,v*9);
- plume(x,y,r*.55)
- }
- }
- if(impact>0){
- z.save();
- z.globalCompositeOperation='lighter';
- plume(x1,y1,r*(plan?.blocked ? .36 : .53+.52*impact));
- if(!plan?.blocked)for(let j=0;j<(superHit?16:9);j++){
- let theta=tau*j/(superHit?16:9)+.32,l=r*(.29+1.1*Math.sqrt(impact));
- stroke([[x1+Math.cos(theta)*l*.78,y1+Math.sin(theta)*l*.78],[x1+Math.cos(theta)*l,y1+Math.sin(theta)*l]],j%2?tone:'white',2+j%4)
- }
- if(!plan?.blocked)ring(x1,y1,r*(.12+impact),tone,4*fade);
- z.restore();
- if(plan)battleMotion.paintHit(z,plan,impact,r,tone,dark,stroke,ring)
- }}
- if(signature&&!plan?.blocked)signatureStrike(z,signature,b.x,b.y,r,(v-.38)/.62);
  z.restore();requestAnimationFrame(drawEffect)
  }
  requestAnimationFrame(drawEffect)

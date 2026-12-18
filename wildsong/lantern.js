@@ -3,7 +3,7 @@
 let fishing;
 function fishingDock(){
  const s=portState();fishing=null;
- modal('Sal’s pier','<div class="stack"><div class="dockVista">'+person(s.choice===2?53:55)+'<img src="haven/p5.webp" alt=""></div><p>'+(s.choice===2?'Ivo has tied a lantern to each post. He points out a shadow just beneath the waves.':s.hook?'Sal has fresh bait. A silver ripple cuts through the shallows.':'“You see that bit of brass under the pier? Something’s made off with the third bell tag.”')+'</p>'+
+ modal('Sal’s pier','<div class="stack"><div class="dockVista">'+roomFigure(s.choice===2?53:55)+'<img src="haven/p5.webp" alt=""></div><p>'+(s.choice===2?'Ivo has tied a lantern to each post. He points out a shadow just beneath the waves.':s.hook?'Sal has fresh bait. A silver ripple cuts through the shallows.':'“You see that bit of brass under the pier? Something’s made off with the third bell tag.”')+'</p>'+
  btn('Cast a line','castLine()','primary')+(s.choice===2?btn('Talk to Ivo','pierStory()','sea'):'')+btn('Festival journal','portBoard()','small')+'</div>')
 }
 function pierStory(){festivalSceneAt(4,[[53,'My sister reads to me from the pier now. She thinks I can’t tell when she’s skipping the boring bits.'],[53,'Do me a favour? Tell her I like hearing about the weather.']],fishingDock,'Sit with Ivo')}
