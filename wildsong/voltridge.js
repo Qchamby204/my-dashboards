@@ -178,7 +178,7 @@ function voltLight(t,X,Y,u){
  const lights=onVoltridgeRoute()?landmarks:dark?landmarks.filter(p=>p.mon&&!p.buddy):[...landmarks.filter(p=>['friend','worksite','inn','gym','bridge','studio','home'].includes(p.id)),...trees.filter(p=>p.dressing==='lamp')];
  if(dark&&onVoltridgeRoute())lights.push({x:tx,y:ty});
  for(const p of lights){
-  const x=X(p.x),y=Y(p.y-.4);if(x< -u*4||x>w+u*4||y< -u*4||y>h+u*4)continue;
+  const x=X(p.x,p.y),y=Y(p.y-.4);if(x< -u*4||x>w+u*4||y< -u*4||y>h+u*4)continue;
   const r=u*(dark?2.1:2.7),g=c.createRadialGradient(x,y,0,x,y,r);
   g.addColorStop(0,dark?'#43edbc98':'#ffcb6eae');g.addColorStop(1,'#0000');
   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)

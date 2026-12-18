@@ -1,0 +1,315 @@
+/* The adventure arena. The gallery and trial stages have their own geometry.
+   All percentages refer to the visible field, never the phone's outer screen. */
+#game .campaignDuel {
+ --rimshine:#ffdb8c;
+ --sidelight:0 4px 16px #05103048,0 1px 2px #04112dcf;
+ --edgepad:max(12px,min(3.6vw,56px),env(safe-area-inset-left),env(safe-area-inset-right));
+ --stageBlack:#061328;
+ --vs-blend:cubic-bezier(.18,.66,.23,1);
+}
+#game .campaignDuel #field{min-height:0;container:stage / size;isolation:isolate}
+#game .campaignDuel #field:before{
+ pointer-events:none;background:linear-gradient(180deg,#02132ba8,transparent 22%,transparent 81%,#05122e73),radial-gradient(ellipse 74% 70% at center,#17244000 50%,#01102a4a);
+ z-index:1
+}
+#game .campaignDuel #duelPlane{z-index:2}
+#game #screen .campaignDuel #field #duelPlane #friend{width:42%;height:57%;bottom:5%;left:8%}
+#game #screen .campaignDuel #field #duelPlane #enemy{width:40%;height:59%;bottom:22%;right:9%}
+#game .campaignDuel #field #match {
+ top:var(--top);left:var(--edgepad);z-index:3;display:flex;align-items:center;gap:10px;
+ color:#fff9e9;border:none;box-shadow:none;border-radius:0;background:none;backdrop-filter:none;
+ padding:0;max-width:calc(100% - var(--edgepad) - 125px);
+ text-shadow:0 1px 3px #02112a,0 0 8px #041431ba,0 2px 16px #091c37
+}
+.stageSeal{width:48px;height:48px;flex:none;filter:drop-shadow(0 2px 3px #07122498)}
+.stageMeet{min-width:0}
+.stageMeet strong{display:block;font:800 clamp(19px,2.4vw,27px)/1.05 var(--face);letter-spacing:-.032em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stageMeet>div{display:flex;align-items:center;gap:9px;color:#fff4cf;font-size:15px;line-height:1.3}
+.stagePips{display:inline-flex;gap:3px;align-items:center;height:12px;padding:1px 4px}
+.stagePips i{width:9px;height:9px;border-radius:50%;border:1px solid #fff5dc;background:#152749c2;box-shadow:0 0 0 1px #0c143577}
+.stagePips .active{background:linear-gradient(160deg,#fffbd3 12%,#f2b745 80%)}
+#game .campaignDuel #field .combatant{width:clamp(226px,25vw,358px);z-index:3;display:flex;flex-direction:column;align-items:stretch;gap:5px;color:#fff7db;pointer-events:none}
+#game .campaignDuel #field #allyBox{right:var(--edgepad);left:auto;bottom:5%;top:auto;flex-direction:column-reverse}
+#game .campaignDuel #field #foeBox{left:var(--edgepad);right:auto;top:calc(var(--top) + 65px);bottom:auto}
+#game .campaignDuel #field .combatant button{pointer-events:auto}
+#game .campaignDuel #field .life{
+ width:100%;position:relative;isolation:isolate;padding:10px 16px 11px;
+ border-radius:5px 22px 5px 22px;border:1px solid #ffeab985;
+ background:linear-gradient(113deg,color-mix(in srgb,var(--affinity),#041735 64%),#071a34ec 69%,#132945f5);
+ color:white;box-shadow:var(--sidelight),inset 0 0 0 2px #041731b5;backdrop-filter:blur(10px)
+}
+#game .campaignDuel #field #allyBox .life{border-radius:22px 5px 22px 5px}
+#game .campaignDuel .stageVitals,.stageNumbers{display:flex;gap:7px;align-items:center}
+.stageVitals{position:relative}
+.stageGem{width:25px;height:25px;flex:none;filter:drop-shadow(0 2px 3px #08162dd6)}
+#game .campaignDuel #field .life b{flex:1;min-width:0;font:800 clamp(18px,2.1vw,24px)/1.13 var(--face);letter-spacing:-.035em;text-shadow:0 2px 3px #051933}
+#game .campaignDuel #field .life .lv{font-size:14px;color:var(--rimshine);white-space:nowrap}
+#game .campaignDuel #field .life .hp{margin:6px 0 5px;height:10px;border:0;box-shadow:0 0 0 2px #031128bf;background:#041132cf}
+#game .campaignDuel #field .life .exp{height:3px;border:0;margin:4px 0 -1px;opacity:.92}
+#game .campaignDuel .stageNumbers{font-size:14px;color:#f4f8ff;line-height:1.16;justify-content:space-between}
+#game .campaignDuel #field .life .num{font-size:inherit;font-variant-numeric:tabular-nums}
+#game .campaignDuel #field .stageOutlook{display:flex;flex-wrap:wrap;gap:4px}
+#game .campaignDuel #field .stageOutlook button,
+#game .campaignDuel #field .combatant .statusPill{
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ max-width:100%;min-width:0;width:fit-content;white-space:normal;text-wrap:balance;text-align:center;
+ padding:5px 11px;margin:0;border-radius:10px;border:1px solid #a9daff70;
+ box-shadow:var(--sidelight);font:800 14px/1.15 Nunito,sans-serif
+}
+#game .campaignDuel #field .combatant .statusPill{align-self:center}
+#game .campaignDuel #field .combatant button{min-height:34px}
+#game .campaignDuel #field .stageOutlook .forecast{background:linear-gradient(110deg,#113958eb,#061630f5);color:#d3fbff}
+#game .campaignDuel #field .forecast .intent{font:inherit;color:inherit}
+#game .campaignDuel #field .forecast svg{width:.77em;height:.77em;color:#ffe5b7}
+#game .campaignDuel #field .forecast:has(.danger){background:linear-gradient(120deg,#bb412f,#631930);border-color:#ffdb8c;color:#fff6e6}
+#game .campaignDuel #field .stageOutlook .windTell{border-color:#ffdf99;background:linear-gradient(120deg,#95363a,#702349);color:#fff5dd}
+#game .campaignDuel #field[data-wind=gust] .stageOutlook .windTell{color:#491928;background:#ffdd8e}
+#game .campaignDuel #field .stageOutlook .passReady,#game .campaignDuel #field[data-wind=reverse] .stageOutlook .windTell{color:#e5fff4;background:#056061;border-color:#91f4e0}
+#game .campaignDuel #field .stageOutlook button:not(.forecast){flex:1 0 auto}
+#game .campaignDuel #field #allyBox .burstPin{position:static;align-self:flex-end;margin:0;min-height:32px}
+/* A single short, readable status row above the action cards. */
+#game .campaignDuel .console{
+ border:0;border-radius:0;padding:9px var(--edgepad) max(14px,env(safe-area-inset-bottom));margin:0;
+ background:radial-gradient(ellipse at 4% 160%,#205283a3,transparent 59%),linear-gradient(155deg,#112744,#07132b 82%);
+ box-shadow:0 -6px 22px #05132b47;z-index:1
+}
+#game .campaignDuel .console:before{content:'';position:absolute;top:0;left:0;right:0;translate:none;rotate:0;box-shadow:none;width:auto;height:2px;border:0;background:linear-gradient(90deg,#efc57330,#ffde96 22%,#fff4bf 52%,#eac070 79%,#efc57330)}
+#game .campaignDuel .consoleIn{max-width:1200px}
+#game .campaignDuel #statusline{display:flex;gap:12px;min-height:42px;margin:0 0 9px}
+#game .campaignDuel #log{font-size:clamp(15px,1.5vw,19px);line-height:1.21;color:#fff9e8;overflow-wrap:anywhere}
+#game .campaignDuel #commands{position:relative;grid-template-columns:minmax(0,1.94fr) minmax(0,1fr);gap:13px;align-items:stretch;isolation:isolate}
+#game .campaignDuel #commands .grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#game .campaignDuel #commands .moveGrid .moveBtn:nth-child(odd):last-child{grid-column:1/-1}
+#game .campaignDuel #commands .moveBtn{
+ position:relative;overflow:hidden;min-height:clamp(64px,8.5vh,82px);padding:9px 14px 9px 60px;border-radius:8px 18px 8px 18px;
+ color:#fff;background:linear-gradient(105deg,color-mix(in srgb,var(--tone),#061229 67%) 2%,#031429b5 49%,#07132733 90%),linear-gradient(0deg,#05142ab0 2%,transparent 65%),var(--tech) right center/cover no-repeat,var(--tone);
+ border:1px solid color-mix(in srgb,var(--flare),#fffbec 24%);
+ box-shadow:0 2px 5px #02122f,inset 0 0 0 2px #02122c88,inset 0 3px 1px #fff3;
+ text-shadow:0 1px 2px #001128,0 0 5px #031127
+}
+#game .campaignDuel #commands .moveBtn .moveGlyph{left:12px;top:50%;width:39px;height:39px}
+#game .campaignDuel #commands .moveBtn .line{position:relative;gap:4px;padding:0}
+#game .campaignDuel #commands .moveBtn .line+.line{margin-top:5px}
+#game .campaignDuel #commands .moveBtn b{color:white;font:800 clamp(17px,1.6vw,23px)/1.09 var(--face);letter-spacing:-.027em;text-shadow:0 1px 4px #04122b,0 1px 2px #010920,0 0 9px #05162ddd}
+#game .campaignDuel #commands .moveBtn .line small{font-size:14px;line-height:1.14;color:#eef8ff}
+#game .campaignDuel #commands .moveBtn .line:nth-child(2) small{font-size:13px;padding:2px 6px;background:#041532cc;border-radius:14px}
+#game .campaignDuel #commands .moveBtn .line .strongMove{color:#8affc6}
+#game .campaignDuel #commands .moveBtn .line .weakMove{color:#ffc1a9}
+#game .campaignDuel #commands .moveBtn.picked{box-shadow:0 0 0 1px #ffc26d,inset 0 0 0 2px #ffe4a0,0 0 10px #fdb2477a;filter:brightness(1.15)}
+#game .campaignDuel #commands .actGrid .btn{
+ min-width:0;min-height:50px;gap:8px;padding:5px;
+ background:linear-gradient(145deg,#29456890,#142948a8);border:1px solid #a3c7ff54;border-radius:13px;
+ color:#fff7e7;font:800 clamp(15px,1.4vw,19px)/1.04 var(--face);letter-spacing:-.02em
+}
+#game .campaignDuel #commands .actGrid .btn:is(.sea,.primary){border-color:#71ead9;background:linear-gradient(140deg,#126d71,#0d4159)}
+#game .campaignDuel #commands .actGrid .btn.cued{color:#262440;background:var(--key);border-color:#fff5c4;box-shadow:0 0 10px #ffd48469,inset 0 -3px #cd791b55}
+#game .campaignDuel .actGrid .insignia{width:clamp(28px,4.6vh,43px);height:clamp(28px,4.6vh,43px)}
+#game .campaignDuel .planToggle,#game .campaignDuel .commitMove{min-height:37px;border-radius:19px}
+#game .campaignDuel .harmony{padding-inline:6px}
+#game .campaignDuel .harmony i{border-radius:4px;rotate:0deg}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #game .campaignDuel #commands .moveBtn:enabled:hover{background-position:0 0,0 0,90% 45%;filter:brightness(1.2)}
+}
+
+/* Opposite corners on handhelds leave the middle clear for an impact.
+   Bonuses stack towards the centre rather than displacing the base gauges. */
+@media(max-width:860px),(max-height:620px){
+ #game .campaignDuel{--edgepad:max(9px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #game .campaignDuel #field #match{gap:7px}
+ .stageSeal{width:38px;height:38px}
+ .stageMeet strong{font-size:18px}
+ .stageMeet>div{font-size:13px}
+ #game .campaignDuel #field .combatant{width:43%;gap:4px}
+ #game .campaignDuel #field #foeBox{top:calc(var(--top) + 51px)}
+ #game .campaignDuel #field #allyBox{bottom:4%}
+ #game .campaignDuel #field .life{padding:7px 10px 8px;border-radius:5px 15px 5px 15px}
+ #game .campaignDuel #field #allyBox .life{border-radius:15px 5px 15px 5px}
+ #game .campaignDuel #field .stageVitals{gap:5px}
+ #game .campaignDuel #field .life b{font-size:clamp(15px,4vw,20px)}
+ #game .campaignDuel #field .stageGem{width:18px;height:18px}
+ #game .campaignDuel #field .life .lv,#game .campaignDuel #field .stageNumbers{font-size:12px}
+ #game .campaignDuel #field .life .hp{height:7px;margin:5px 0}
+ #game .campaignDuel #field .stageOutlook button,#game .campaignDuel #field .combatant .statusPill{font-size:12px;line-height:1.13;padding:4px 6px}
+ #game .campaignDuel #field .stageOutlook .forecast{font-size:13px}
+ #game .campaignDuel #field .combatant button{min-height:29px}
+ #game #screen .campaignDuel #field #duelPlane #friend{width:53%;height:44%;bottom:5%;left:1%}
+ #game #screen .campaignDuel #field #duelPlane #enemy{width:51%;height:min(43%,calc(57% - var(--top) - 47px));bottom:43%;right:1.4%}
+ #game .campaignDuel .console{padding:7px var(--edgepad) max(9px,env(safe-area-inset-bottom))}
+ #game .campaignDuel #commands{display:flex;flex-direction:column;gap:7px}
+ #game .campaignDuel #commands .grid{gap:7px}
+ #game .campaignDuel #commands .actGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #game .campaignDuel #commands .moveBtn{padding:7px 9px 8px;min-height:62px;border-radius:6px 14px 6px 14px}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{width:20px;height:20px;left:8px;top:17px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2){padding-left:23px;gap:2px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2) small{font-size:11px;padding:2px 4px}
+ #game .campaignDuel #commands .moveBtn .line+.line{margin-top:5px}
+ #game .campaignDuel #commands .moveBtn b{font-size:clamp(15px,3.95vw,20px)}
+ #game .campaignDuel #commands .moveBtn .line small{font-size:clamp(12px,3.25vw,15px)}
+ #game .campaignDuel #commands .actGrid .btn{flex-direction:column;padding:3px 1px 5px;gap:2px;font-size:clamp(13px,3.5vw,17px);min-height:54px}
+ #game .campaignDuel .actGrid .btn img.insignia{width:29px;height:29px}
+ #game .campaignDuel #statusline{gap:7px;margin:0 0 6px;min-height:41px}
+ #game .campaignDuel #log{font-size:14px}
+ #game .campaignDuel .planToggle,#game .campaignDuel .commitMove{min-height:35px;font-size:13px;min-width:54px;padding:0 8px;border-radius:11px}
+ #game .campaignDuel #statusline .harmony{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 3px;min-height:36px;padding:2px 5px 5px;justify-items:center;align-content:center}
+ #game .campaignDuel #statusline .harmony span{grid-column:1/-1;font-size:12px;margin:0;line-height:1;display:inline}
+ #game .campaignDuel #statusline .harmony i{height:10px;width:10px;margin:0;border-radius:3px}
+ #game .campaignDuel #statusline .harmony svg{display:none}
+}
+@media(max-width:380px),(max-height:703px){
+ #game .campaignDuel #field .life{padding:6px 8px}
+ #game .campaignDuel #field .life b{font-size:15px}
+ #game .campaignDuel #field .stageVitals{gap:4px}
+ #game .campaignDuel #field .stageGem{width:16px;height:16px}
+ #game .campaignDuel #field .stageNumbers,#game .campaignDuel #field .life .lv{font-size:11px}
+ #game .campaignDuel #field .life .hp{height:6px;margin:4px 0}
+ #game .campaignDuel #commands .moveBtn{min-height:54px;padding:6px 7px}
+ #game .campaignDuel #commands .moveBtn .line+.line{margin-top:4px;gap:2px}
+ #game .campaignDuel #commands .moveBtn .line small{font-size:12px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2) small{font-size:11px;padding:1px 3px}
+ #game .campaignDuel #commands .moveBtn b{font-size:15px}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{width:17px;height:17px;top:16px;left:6px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2){padding-left:18px}
+ #game .campaignDuel #statusline{min-height:35px;margin-bottom:4px}
+ #game .campaignDuel #log{font-size:13px}
+ #game .campaignDuel #commands .actGrid .btn{min-height:46px;font-size:13px}
+ #game .campaignDuel #commands .actGrid img.insignia{height:23px;width:23px}
+ #game .campaignDuel #commands,#game .campaignDuel #commands .grid{gap:5px}
+}
+@media(max-width:354px){
+ #game .campaignDuel #field .stageGem{display:none}
+ #game .campaignDuel #commands .moveBtn b{font-size:14px}
+ #game .campaignDuel #commands .moveBtn .line small{font-size:11px}
+ #game .campaignDuel #commands .actGrid .btn{font-size:12px}
+ #game .campaignDuel #field .stageMeet strong{font-size:16px}
+ #game .campaignDuel #field .stageMeet>div{font-size:11px}
+ #game .campaignDuel #field .stageSeal{width:31px;height:31px}
+}
+@container stage (min-width:861px) and (min-height:421px) and (max-height:590px){
+ #game #screen .campaignDuel #field:has(#foeBox .statusPill) #duelPlane #friend{left:15%;width:35%;height:52%}
+ #game #screen .campaignDuel #field:has(#allyBox .statusPill) #duelPlane #enemy{right:14%;width:34%;bottom:31%;height:53%}
+}
+/* On a shallow display use the middle of the stage for both combatants
+   and leave the gauges at the edges. Short phones retain all commands. */
+@media(min-width:535px) and (max-height:620px){
+ #game .campaignDuel #commands{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px}
+ #game .campaignDuel #commands .actGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game .campaignDuel #commands .actGrid .btn{flex-direction:row;min-height:40px;gap:4px;padding:2px;font-size:14px}
+ #game .campaignDuel #commands .actGrid img.insignia{width:23px;height:23px}
+ #game .campaignDuel #commands .moveBtn{min-height:43px;padding:4px 7px}
+ #game .campaignDuel #commands .moveBtn .line+.line{margin-top:2px}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{top:12px}
+ #game .campaignDuel #statusline{margin:0 0 3px;min-height:30px}
+ #game .campaignDuel #statusline .harmony{display:flex;min-height:30px;gap:5px;padding:0 3px}
+ #game .campaignDuel #statusline .harmony span{font-size:13px}
+ #game .campaignDuel #statusline button{min-height:30px;font-size:13px}
+ #game .campaignDuel .console{padding-block:4px max(6px,env(safe-area-inset-bottom))}
+}
+@container stage (min-width:535px) and (max-height:420px){
+ #game .campaignDuel #field .combatant{width:min(27%,245px);gap:3px}
+ #game .campaignDuel #field #allyBox{right:var(--edgepad);bottom:6%}
+ #game .campaignDuel #field #foeBox{top:calc(var(--top) + 44px)}
+ #game #screen .campaignDuel #field #duelPlane #friend{left:26%;width:24%;height:77%;bottom:8%}
+ #game #screen .campaignDuel #field #duelPlane #enemy{right:26%;width:23%;height:72%;bottom:19%}
+ #game .campaignDuel #field .stageMeet strong{font-size:17px}
+ #game .campaignDuel #field .stageMeet>div{font-size:12px}
+ #game .campaignDuel #field .stageSeal{width:34px;height:34px}
+ #game .campaignDuel #field .life{padding:5px 9px}
+ #game .campaignDuel #field .life b{font-size:15px}
+ #game .campaignDuel #field .stageOutlook button,#game .campaignDuel #field .combatant .statusPill{font-size:12px;padding:3px 6px}
+ #game .campaignDuel #field .combatant button{min-height:24px}
+ #game .campaignDuel #field .stageOutlook .forecast{font-size:12px}
+}
+@container stage (max-height:300px){
+ #game .campaignDuel #field #foeBox{max-height:calc(100% - var(--top) - 48px);overflow-y:auto;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #game .campaignDuel #field .combatant>*{flex:none}
+}
+
+
+/* Battle openings. The portraits slide in on two contrasting elemental
+   paintings. The same treatment marks each move in the command area. */
+#game .campaignDuel .versus{background:#03112682;z-index:5;pointer-events:none}
+#game .campaignDuel .duelStrip{
+ height:min(58%,39vw);border-block:2px solid #ffecb8;isolation:isolate;
+ background:linear-gradient(112deg,#0877ab55,#081832 40%,#101832 62%,#a1324755),#082144;
+ box-shadow:0 0 0 4px #031229,0 0 30px #0108179e
+}
+.campaignDuel .duelStrip:before,.campaignDuel .duelStrip:after{
+ content:'';position:absolute;inset:0;z-index:-1;
+ clip-path:polygon(0 0,58% 0,44% 100%,0 100%);background:linear-gradient(90deg,#08245020,#0b1d40 97%),var(--left-art) left/cover;
+ background-size:54% 100%;background-repeat:no-repeat
+}
+.campaignDuel .duelStrip:after{
+ clip-path:polygon(58% 0,100% 0,100% 100%,44% 100%);background-image:linear-gradient(90deg,#170f31 5%,#23062c15),var(--right-art);background-position:right;background-size:56% 100%
+}
+#game .campaignDuel .duelFaces{width:32%;height:119%;justify-content:flex-end}
+#game .campaignDuel .duelFaces.other{justify-content:flex-start}
+#game .campaignDuel .duelFaces img{height:100%;width:100%;max-width:none;filter:drop-shadow(0 0 9px #feead57a) drop-shadow(0 4px 4px #07142b);object-position:50% 100%}
+#game .campaignDuel .duelFaces img+img{height:49%;width:61%;right:-3%;bottom:0}
+#game .campaignDuel .challengeTitle{width:36%;z-index:1;position:relative;text-shadow:0 2px 4px #030f21,0 0 10px #030f21;color:#fffef3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+#game .campaignDuel .challengeTitle h2{font:900 clamp(24px,min(5.2cqh,4vw),60px)/1.04 var(--face);letter-spacing:-.036em;text-transform:none;text-wrap:balance}
+#game .campaignDuel .challengeTitle small{font:900 clamp(13px,1.6vw,20px)/1.1 Nunito,sans-serif;text-wrap:balance;color:#ffe9a1}
+#game .campaignDuel .challengeTitle span{font-size:clamp(12px,1.4vw,18px)}
+#game .campaignDuel .challengerBadge{width:70%;height:33%;min-height:0;flex-shrink:1;filter:drop-shadow(0 0 10px #ffe9a573)}
+#game .campaignDuel .stageWild{animation:duelFlashIn .94s both}
+#game .campaignDuel .stageWild.grand{animation-duration:1.53s}
+.wildSlice{
+ display:flex;justify-content:center;align-items:center;position:relative;gap:min(6vw,68px);
+ height:40%;width:100%;rotate:-3deg;isolation:isolate;color:white;
+ text-shadow:0 2px 12px #041330,0 2px 1px #030e21
+}
+.wildSlice:before{
+ content:'';position:absolute;inset:0 -8%;z-index:-1;
+ background:linear-gradient(103deg,color-mix(in srgb,var(--tone),#020d2b 63%) 10%,#060e2abf 40%,#020c2221),var(--tech) center 45%/cover,var(--tone);
+ border-block:2px solid var(--flare);box-shadow:0 0 0 3px #011234,0 4px 17px #051525bf;
+ animation:sliceIn .27s var(--vs-blend) both
+}
+.wildCall{z-index:1;max-width:51%;display:grid;gap:7px;animation:meetLeft .3s var(--vs-blend)}
+.wildCall small{font:900 clamp(13px,1.65vw,22px)/1.15 Nunito,sans-serif;color:#ffe69c;text-transform:uppercase;letter-spacing:.1em}
+.wildCall strong{font:900 clamp(26px,min(6.2vw,11cqh),80px)/1.06 var(--face);letter-spacing:-.04em;overflow-wrap:anywhere}
+.wildCall span,.stageTechnique span{display:flex;align-items:center;gap:8px}
+.wildRush{width:39%;height:138%;object-fit:contain;filter:drop-shadow(0 0 14px var(--flare)) drop-shadow(1px 4px 4px #030d26);animation:wildRushIn .41s var(--vs-blend) both}
+.stageBank{position:relative;isolation:isolate}
+.stageCast{pointer-events:none;position:absolute;inset:0;z-index:2;overflow:hidden;background:#081934;border-radius:16px;border:1px solid #fff3c1;box-shadow:0 3px 12px #020d27;animation:duelCardIn .16s ease-out both}
+.stagePlate{
+ display:flex;align-items:center;justify-content:center;gap:2%;height:100%;position:relative;isolation:isolate;
+ color:white;background:linear-gradient(77deg,#030d2136 12%,#040e27bb 55%,#051438d4),var(--tech) left 50%/cover,var(--tone)
+}
+.stagePlate:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 34%,#fff2 50%,transparent 66%);animation:sliceIn .6s ease-out}
+.stageCut{height:121%;width:35%;object-position:center 37%;object-fit:contain;filter:drop-shadow(0 3px 4px #04132f) drop-shadow(0 0 6px var(--flare));animation:meetLeft .21s var(--vs-blend);transform:scaleX(-1)}
+.stageTechnique{display:grid;gap:5px;width:54%;text-shadow:0 2px 6px #05122b,0 1px 2px #06152c}
+.stageTechnique span{font-size:clamp(13px,1.5vw,19px);color:#ffeeb8}
+.stageTechnique strong{font:900 clamp(23px,min(4.8vw,6.4vh),52px)/1.05 var(--face);letter-spacing:-.025em;overflow-wrap:anywhere}
+.fromThem .stagePlate{flex-direction:row-reverse;background-image:linear-gradient(103deg,#051328ef 15%,#0e122ca6 61%,#0717311c),var(--tech)}
+.fromThem .stageCut{transform:none;animation-name:meetRight}
+.fromThem .stageTechnique{text-align:right}
+.fromThem .stageTechnique span{justify-content:flex-end}
+@keyframes duelCardIn{from{opacity:0;translate:0 12px}}
+@keyframes sliceIn{from{translate:-100%}}
+@keyframes duelFlashIn{0%,100%{opacity:0}10%,80%{opacity:1}}
+@keyframes wildRushIn{from{translate:100%;opacity:0}to{translate:0;opacity:1}}
+@media(max-width:630px){
+ #game .campaignDuel .duelStrip{height:44%}
+ #game .campaignDuel .duelFaces{width:31%;height:102%}
+ #game .campaignDuel .duelFaces img{width:154%;max-height:100%;object-position:50% 100%}
+ #game .campaignDuel .challengeTitle{width:38%}
+ #game .campaignDuel .challengeTitle h2{font-size:clamp(21px,5.5vw,31px)}
+ #game .campaignDuel .challengeTitle small{font-size:13px;letter-spacing:0}
+ #game .campaignDuel .challengeTitle span{line-height:1.2}
+ .wildSlice{height:33%;gap:0}
+ .wildCall{max-width:54%;padding-left:10px}
+ .wildCall small{font-size:12px;letter-spacing:.06em}
+ .wildCall strong{font-size:clamp(22px,7.2vw,34px)}
+ .wildCall span{font-size:14px}
+ .wildRush{width:49%}
+ .stageTechnique{width:56%}
+ .stageCut{width:40%}
+ .stagePlate .stageGem{width:21px;height:21px}
+}
+@container stage (max-height:320px){
+ #game .campaignDuel .challengeTitle .challengerBadge{display:none}
+ #game .campaignDuel .challengeTitle h2{font-size:21px}
+ #game .campaignDuel .challengeTitle small{font-size:12px}
+ #game .campaignDuel .wildSlice{height:56%}
+}
+@media(prefers-reduced-motion:reduce){.campaignDuel .versus,.campaignDuel .stageCast{display:none!important}}
+

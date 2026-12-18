@@ -692,6 +692,10 @@
    305854,
    "e7789ae03fc1fb88643742ce5453324f9b142e245905dcf3f7738e2b375f6e1f"
   ],
+  "art/world-battle-70dda6d30a618e5c.zip": [
+   398246,
+   "70dda6d30a618e5c0d5923289177b4ee4f45d51a12f25d650ddded8f98fba0e0"
+  ],
   "art/world-bg-ecf7ab2fdb92beb8.zip": [
    512014,
    "ecf7ab2fdb92beb8a2fbd3b85bd7d40e751a39341eeeee6a2edbf2dc339fb667"
@@ -723,6 +727,14 @@
   "art/world-bg-4231d6f6eff7a72e.zip": [
    469134,
    "4231d6f6eff7a72e5c76ab194e9304bbd021d7f0ab1ad0b036adfc3b3c921c44"
+  ],
+  "art/world-director-4ebf14d281f7518c.zip": [
+   499548,
+   "4ebf14d281f7518ceda7c0ace82ad320c2d80083f1d4ea9c63a53659896eb097"
+  ],
+  "art/world-director-3e9cedf59eb96443.zip": [
+   496054,
+   "3e9cedf59eb9644334f8c8dde7b0ecf1bf39bc53921a2dff2c58c726da414b9f"
   ],
   "art/world-enamel-7f11aad66bd89ad2.zip": [
    103116,
@@ -800,6 +812,58 @@
    509284,
    "c9b22aeeb918d88dcd96562d35d046f4e047be6dff477f640f5581d09716c0a3"
   ],
+  "art/world-horizon-27eb23c92aef219a.zip": [
+   492922,
+   "27eb23c92aef219a2e87a0a32fb207cff65e390efd25a6a78abaabff1a147319"
+  ],
+  "art/world-horizon-e89afab3a44f97d8.zip": [
+   440486,
+   "e89afab3a44f97d84e7118e62f2bcb8dc1eab81bcbe234f14ba03fe5a0cf9210"
+  ],
+  "art/world-horizon-f6e128952f24a8ad.zip": [
+   432818,
+   "f6e128952f24a8added37b79a790eebc0c2a974b522468c1aa19711b31a9ef39"
+  ],
+  "art/world-horizon-71960a74a9b0bd5c.zip": [
+   359136,
+   "71960a74a9b0bd5c5d2c5d3acd586c6a9e2f72dc73d9d06b579a9b455c42f649"
+  ],
+  "art/world-land-4989d345c8242e8e.zip": [
+   485716,
+   "4989d345c8242e8e05b7135c53b9244a3ea6f527d830a0569a6c94855c1efe88"
+  ],
+  "art/world-land-c44524c7f1baed9b.zip": [
+   457200,
+   "c44524c7f1baed9bd8c37d547735e6d2f7078c8d17e108faed23b1a55b95a41c"
+  ],
+  "art/world-land-4ad299551f574e8a.zip": [
+   533874,
+   "4ad299551f574e8a3f887ca9b6455e389dfd4239c76479dee9c1ffd1ea3f7b7f"
+  ],
+  "art/world-land-319e017dd2ed1b58.zip": [
+   481318,
+   "319e017dd2ed1b5818a0b77714bcf421e7903bd69f4de407cd03e140a37fa3a6"
+  ],
+  "art/world-land-bcd149bbee4e45c7.zip": [
+   146852,
+   "bcd149bbee4e45c771765d73560d431d1c5d57716e91a9188c46888e02f900e9"
+  ],
+  "art/world-land-cf3351e2182dc831.zip": [
+   446072,
+   "cf3351e2182dc8319e21325e36767a457239ffb35ab8f3cd8d99b234449b1abf"
+  ],
+  "art/world-opening-c30bd7b45d834e85.zip": [
+   512586,
+   "c30bd7b45d834e858582b00a0e0c4cb1f68407fe0d9084f66114e818edceed54"
+  ],
+  "art/world-opening-7313b30826aa9792.zip": [
+   252302,
+   "7313b30826aa97929eee45e92ce7ccf77c9eec122af2febfe5ba9aa6982977d1"
+  ],
+  "art/world-opening-443aaaf5ef8608a5.zip": [
+   513624,
+   "443aaaf5ef8608a5ca162ddf989c3ce33692f1f8eaf14d2bd9e25572ff376974"
+  ],
   "art/world-players-c3af513c35f4a784.zip": [
    474312,
    "c3af513c35f4a784ad9a02bad39499a82c01f366667961d7ef6edce4dcf6bff4"
@@ -835,6 +899,42 @@
   "art/world-players-c4088aa8c30b9507.zip": [
    319380,
    "c4088aa8c30b9507cc28cc29c7277bb39469893147436d758a01f4c496964c5c"
+  ],
+  "art/world-presence-4b2467a9612ce3c9.zip": [
+   362020,
+   "4b2467a9612ce3c96edb90d9eedcdac18f38d3fe21bc2985fcb25284b65f603d"
+  ],
+  "art/world-presence-3f07ea3957a091cc.zip": [
+   429838,
+   "3f07ea3957a091cc2773d5b5a4c2ca49a255d398372ec1453683f9ba48f2e858"
+  ],
+  "art/world-presence-ed479b528d9824fe.zip": [
+   456152,
+   "ed479b528d9824feb48a39c91683062d3f85ce39e6756a606a9eb49f4760cab4"
+  ],
+  "art/world-presence-6c48d410cea6a2ed.zip": [
+   430688,
+   "6c48d410cea6a2edba1a36dbf9f604d593100a8e9503506e2f6d1315adb21d64"
+  ],
+  "art/world-presence-a5ab5bff7f45e1de.zip": [
+   406490,
+   "a5ab5bff7f45e1dea9fba326a36370f7b48971a1717be10676783237d62485da"
+  ],
+  "art/world-presence-e1d343dec61dfdc5.zip": [
+   437840,
+   "e1d343dec61dfdc5391b09db88c69792f6a053caea0b5fbf257a3c20be873008"
+  ],
+  "art/world-presence-e3283fcafa7db149.zip": [
+   331942,
+   "e3283fcafa7db149a027058d4f3cc9276900e0c94b763bca09ef4ca58bff11f2"
+  ],
+  "art/world-presence-8a57ff00257d886f.zip": [
+   392310,
+   "8a57ff00257d886f68fa44ca41c9fcf2a4f10da319f111772fea5e4557d42a0a"
+  ],
+  "art/world-presence-5b5b7f8b9e4e26bd.zip": [
+   421280,
+   "5b5b7f8b9e4e26bd62555b15e7fcba06cf58305216be20e5f6cdf790c90797c9"
   ],
   "art/world-sea-2d78ee81414ae615.zip": [
    494422,
@@ -5088,31 +5188,6 @@
    "art/village-1-d52c0138cd.zip",
    1282596,
    96624
-  ],
-  "players/45.webp": [
-   "art/world-players-df51f4bbaa792070.zip",
-   257301,
-   95276
-  ],
-  "players/46.webp": [
-   "art/world-players-df51f4bbaa792070.zip",
-   352622,
-   94418
-  ],
-  "players/47.webp": [
-   "art/world-players-c4088aa8c30b9507.zip",
-   45,
-   94886
-  ],
-  "players/48.webp": [
-   "art/world-players-c4088aa8c30b9507.zip",
-   94976,
-   114350
-  ],
-  "players/49.webp": [
-   "art/world-players-c4088aa8c30b9507.zip",
-   209371,
-   109804
   ],
   "roster/49.webp": [
    "art/roster-02053fd01b5292d2.zip",
@@ -10314,6 +10389,56 @@
    43,
    305730
   ],
+  "battle/0.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   43,
+   36682
+  ],
+  "battle/1.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   36768,
+   45592
+  ],
+  "battle/2.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   82403,
+   42512
+  ],
+  "battle/3.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   124958,
+   44676
+  ],
+  "battle/4.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   169677,
+   39458
+  ],
+  "battle/5.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   209178,
+   33330
+  ],
+  "battle/6.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   242551,
+   41630
+  ],
+  "battle/7.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   284224,
+   43378
+  ],
+  "battle/8.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   327645,
+   35332
+  ],
+  "battle/9.webp": [
+   "art/world-battle-70dda6d30a618e5c.zip",
+   363020,
+   34614
+  ],
   "bg/1.webp": [
    "art/world-bg-ecf7ab2fdb92beb8.zip",
    39,
@@ -10353,6 +10478,16 @@
    "art/world-bg-4231d6f6eff7a72e.zip",
    39,
    469018
+  ],
+  "director/bell.webp": [
+   "art/world-director-4ebf14d281f7518c.zip",
+   48,
+   499414
+  ],
+  "director/mira.webp": [
+   "art/world-director-3e9cedf59eb96443.zip",
+   48,
+   495920
   ],
   "enamel/0.webp": [
    "art/world-enamel-7f11aad66bd89ad2.zip",
@@ -10974,6 +11109,186 @@
    421530,
    87366
   ],
+  "horizon/0.webp": [
+   "art/world-horizon-27eb23c92aef219a.zip",
+   44,
+   242314
+  ],
+  "horizon/1.webp": [
+   "art/world-horizon-27eb23c92aef219a.zip",
+   242402,
+   250378
+  ],
+  "horizon/2.webp": [
+   "art/world-horizon-e89afab3a44f97d8.zip",
+   44,
+   176458
+  ],
+  "horizon/3.webp": [
+   "art/world-horizon-e89afab3a44f97d8.zip",
+   176546,
+   263798
+  ],
+  "horizon/4.webp": [
+   "art/world-horizon-f6e128952f24a8ad.zip",
+   44,
+   211262
+  ],
+  "horizon/5.webp": [
+   "art/world-horizon-f6e128952f24a8ad.zip",
+   211350,
+   221326
+  ],
+  "horizon/6.webp": [
+   "art/world-horizon-71960a74a9b0bd5c.zip",
+   44,
+   173576
+  ],
+  "horizon/7.webp": [
+   "art/world-horizon-71960a74a9b0bd5c.zip",
+   173664,
+   185330
+  ],
+  "land/blooms.webp": [
+   "art/world-land-4989d345c8242e8e.zip",
+   46,
+   266932
+  ],
+  "land/dig.webp": [
+   "art/world-land-4989d345c8242e8e.zip",
+   267021,
+   76084
+  ],
+  "land/duets.webp": [
+   "art/world-land-4989d345c8242e8e.zip",
+   343150,
+   68862
+  ],
+  "land/guild.webp": [
+   "art/world-land-4989d345c8242e8e.zip",
+   412057,
+   73394
+  ],
+  "land/inlays.webp": [
+   "art/world-land-c44524c7f1baed9b.zip",
+   46,
+   316524
+  ],
+  "land/lowpool.webp": [
+   "art/world-land-c44524c7f1baed9b.zip",
+   316617,
+   63082
+  ],
+  "land/machine0.webp": [
+   "art/world-land-c44524c7f1baed9b.zip",
+   379747,
+   77242
+  ],
+  "land/machine1.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   48,
+   84152
+  ],
+  "land/machine2.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   84248,
+   58182
+  ],
+  "land/machine3.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   142478,
+   94934
+  ],
+  "land/machine4.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   237460,
+   73416
+  ],
+  "land/machine5.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   310924,
+   74518
+  ],
+  "land/machine6.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   385490,
+   69406
+  ],
+  "land/machine7.webp": [
+   "art/world-land-4ad299551f574e8a.zip",
+   454944,
+   78460
+  ],
+  "land/shed0.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   45,
+   57280
+  ],
+  "land/shed1.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   57370,
+   80388
+  ],
+  "land/shed2.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   137803,
+   67516
+  ],
+  "land/shed3.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   205364,
+   72656
+  ],
+  "land/shed4.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   278065,
+   63498
+  ],
+  "land/shed5.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   341608,
+   64622
+  ],
+  "land/shed6.webp": [
+   "art/world-land-319e017dd2ed1b58.zip",
+   406275,
+   74594
+  ],
+  "land/shed7.webp": [
+   "art/world-land-bcd149bbee4e45c7.zip",
+   45,
+   70748
+  ],
+  "land/spices.webp": [
+   "art/world-land-bcd149bbee4e45c7.zip",
+   70839,
+   75868
+  ],
+  "land/surfaces.webp": [
+   "art/world-land-cf3351e2182dc831.zip",
+   48,
+   399206
+  ],
+  "land/watch.webp": [
+   "art/world-land-cf3351e2182dc831.zip",
+   399299,
+   46626
+  ],
+  "opening/bow.webp": [
+   "art/world-opening-c30bd7b45d834e85.zip",
+   46,
+   512456
+  ],
+  "opening/dragon.webp": [
+   "art/world-opening-7313b30826aa9792.zip",
+   49,
+   252166
+  ],
+  "opening/sky.webp": [
+   "art/world-opening-443aaaf5ef8608a5.zip",
+   46,
+   513494
+  ],
   "players/1.webp": [
    "art/world-players-c3af513c35f4a784.zip",
    44,
@@ -11193,6 +11508,76 @@
    "art/world-players-df51f4bbaa792070.zip",
    192594,
    64662
+  ],
+  "players/45.webp": [
+   "art/world-players-df51f4bbaa792070.zip",
+   257301,
+   95276
+  ],
+  "players/46.webp": [
+   "art/world-players-df51f4bbaa792070.zip",
+   352622,
+   94418
+  ],
+  "players/47.webp": [
+   "art/world-players-c4088aa8c30b9507.zip",
+   45,
+   94886
+  ],
+  "players/48.webp": [
+   "art/world-players-c4088aa8c30b9507.zip",
+   94976,
+   114350
+  ],
+  "players/49.webp": [
+   "art/world-players-c4088aa8c30b9507.zip",
+   209371,
+   109804
+  ],
+  "presence/1.webp": [
+   "art/world-presence-4b2467a9612ce3c9.zip",
+   45,
+   361892
+  ],
+  "presence/2.webp": [
+   "art/world-presence-3f07ea3957a091cc.zip",
+   45,
+   429710
+  ],
+  "presence/3.webp": [
+   "art/world-presence-ed479b528d9824fe.zip",
+   45,
+   456024
+  ],
+  "presence/4.webp": [
+   "art/world-presence-6c48d410cea6a2ed.zip",
+   45,
+   430560
+  ],
+  "presence/5.webp": [
+   "art/world-presence-a5ab5bff7f45e1de.zip",
+   45,
+   406362
+  ],
+  "presence/6.webp": [
+   "art/world-presence-e1d343dec61dfdc5.zip",
+   45,
+   437712
+  ],
+  "presence/7.webp": [
+   "art/world-presence-e3283fcafa7db149.zip",
+   45,
+   331814
+  ],
+  "presence/8.webp": [
+   "art/world-presence-8a57ff00257d886f.zip",
+   45,
+   392182
+  ],
+  "presence/9.webp": [
+   "art/world-presence-5b5b7f8b9e4e26bd.zip",
+   45,
+   421152
   ],
   "sea/1.webp": [
    "art/world-sea-2d78ee81414ae615.zip",

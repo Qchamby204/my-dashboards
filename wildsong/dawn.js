@@ -6,41 +6,78 @@ const flare='<svg viewBox="0 0 34 34" aria-hidden="true" class="northStar"><path
 const scrollWing='<svg viewBox="0 0 55 24" fill="none" class="scrollWing" aria-hidden="true"><path d="M2 11h50M21 6c13 1 12 12 28 12M29 4c7 2 7 6 19 7" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M0 11l5-3 5 3-5 3zm9-2Q20 0 27 9Q22 6 9 9zm18 6q-11 8-16-1z" fill="currentColor"/></svg>';
 const chapterMark=label=>'<div class="chapterMark">'+scrollWing+'<span>'+label+'</span>'+scrollWing+'</div>';
 function theatreTitle(){
+ // Three separately painted depths. Keep the title independent of the map,
+ // including when the active slot holds a suspended battle.
+ const stage=`<img class="openOcean" fetchpriority="high" alt="" src="opening/sky.webp"><div class="openHaze"></div>
+ <div class="openFlight" aria-hidden="true">
+ <div class="openWake">${Array.from({length:9},(_,k)=>'<i style="--delay:-'+(k*1.72)+'s;--across:'+(8+23*k%85)+'%;--down:'+(8+47*k%84)+'%"></i>').join('')}</div>
+ <img class="openDragon" alt="" src="opening/dragon.webp">
+ <img class="openBow" fetchpriority="high" alt="" src="opening/bow.webp">
+ </div>`;
  const chosen=S?.team.concat(S.reserve||[]).find(m=>m.first&&[3,6,9].includes(m.id))?.id;
- const stage=chosen?`<div class="firstLandscape" style="--vista:url(first/vista${chosen}.webp);--shine:${accents[affinity[chosen]]}"><div class="firstMist"></div>${img(chosen,'homePartner')}</div>`:'<picture><source media="(max-aspect-ratio: 91/100)" srcset="dawn/cover-tall.webp"><img fetchpriority="high" class="panorama" alt="" src="dawn/cover-wide.webp"></picture>';
- const card=S?'<button class="logContinue" onclick="slotMenu()" aria-label="Manage save '+(slot+1)+'">'+saveRibbon(S,slot)+'</button>':'';
+ const badge=chosen?'<span class="openBadge">'+img(chosen,'homePartner')+'</span>':'';
+ const card=S?'<button class="openProfile" onclick="slotMenu()" aria-label="Manage save '+(slot+1)+'">'+badge+saveRibbon(S,slot)+'</button>':'';
  const hasBackup=readJourney(undoKey(slot)).d;
  const start=S?'Continue':readJourney(key).bad?'Review save':'New adventure';
  const link=(icon,label,act)=>'<button onclick="'+act+'">'+ico(icon)+label+'</button>';
- const slots=link('save','Save files','slotMenu()');
- const meet=link('team','Starters','starterLook()')+link('book','Wildlings','wildlingGallery()');
- const second=slots+meet+link('map','Islands','islandTour()');
+ const place=(icon,label,act)=>'<button onclick="'+act+'"><img alt="" src="'+icon+'"><span>'+label+'</span></button>';
+ const second=place('architecture/chest.webp','Save files','slotMenu()')+
+  place(wildlingThumb(4),'Starters','starterLook()')+place('dawn/ic-guide.webp','Wildlings','wildlingGallery()')+
+  place(islandArt(0),'Islands','islandTour()');
  const more=S?link('newFile','New game','newStory()')+link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
- return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/wildfront.svg" alt="Wildfront" fetchpriority="high">${chapterMark('The Last Crossing')}</div>
- <div class="journeyStart logStart${S?' hasGame':''}">${card}<button class="beginStory" onclick="titleAction()">${flare}<span>${start}</span>${flare}</button>
- <div class="logLinks">${second}</div>${more?'<div class="logExtra">'+more+'</div>':''}</div></div>`
+ return `<div class="fill nightSky openSky${motionLow?' openStill':''}">
+ ${stage}
+ <div class="openMark"><img class="calligraphy" src="dawn/wildfront.svg" alt="Wildfront" fetchpriority="high">${chapterMark('The Last Crossing')}</div>
+ <div class="journeyStart openMenu">
+ ${card}<button class="beginStory" onclick="titleAction()">${flare}<span>${start}</span>${flare}</button>
+ <nav class="openPorts" aria-label="Explore Wildfront">${second}</nav>
+ ${more?'<div class="openOther">'+more+'</div>':''}
+ </div></div>`
 }
 function selectHero(id,roles,desc){
  const j=starters.indexOf(id),a=affinity[id];
  const call=ib('note','playFirstSong()','Try a call')+btn('Evolutions','starterLook('+id+')','sea');
  const chooseButton=btn('Pick '+names[id],'newAdventure()','primary');
  const ring=starters.map(m=>'<button class="pickSpirit '+(id===m?'chosen':'')+'" aria-pressed="'+(id===m)+'" onclick="choose('+m+')" style="--gem:'+cols[affinity[m]]+'"><span>'+img(m,'','')+'</span><b>'+names[m]+'</b></button>').join('');
- return '<section class="pickScreen fill" style="--gem:'+cols[a]+';--lightGem:'+accents[a]+'">'+
+ return '<section class="pickScreen fill" style="--habitat:url('+islandArena([3,2,1][j])+');--gem:'+cols[a]+';--lightGem:'+accents[a]+'">'+
  '<header>'+chapterMark('First light')+'<h1>Choose your companion</h1></header>'+
- '<div class="pickStage"><div class="petSun"></div><div class="petHero">'+img(id,'firstArt')+'</div></div>'+
+ '<div class="pickStage"><div class="petSun"></div><div class="petHero">'+img(id,'firstArt')+battlePresence.cels(id,false)+'</div></div>'+
  '<div class="pickDesk"><div class="compassRing">'+ring+'</div><div class="starBio"><div class="bioHead"><h2>'+names[id]+'</h2>'+type(a)+'<span>'+roles[j].split(' • ')[1]+'</span></div><p>'+desc[j]+'</p><div class="firstActions">'+call+chooseButton+'</div></div></div></section>'
 }
 function dawnHud(m){
- const zone='<div class="portName"><b>'+(onSounding()?survey().name:locationData().n)+'</b><span>'+ico('crest')+S.crests+'/8</span></div>';
- const task='<div class="todayGoal">'+ico('star')+'<span id="goalName">'+walkingGoal()+'</span></div>';
- const notes='<div class="compassRow"><span id="zone"></span><span><i id="compass">➤</i><b id="range"></b></span></div>';
- const health='<span class="pocketArt">'+img(m.id,'','')+'</span><div><b>'+name(m)+'</b><small>Lv. '+m.lv+'</small>'+hpbar(m)+'<small class="countHP">Party  '+m.hp+'/'+maxhp(m)+'</small></div>';
- const nav=[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']].map(([icon,label,action])=>'<button class="quickIcon" onclick="'+action+'">'+insignia(icon)+label+'</button>').join('');
- const rideBtn=ridable()?'<button class="quickIcon" onclick="mountPanel()" aria-label="Choose a mount">'+(mount()?'<img src="rides/'+mount()+'-1.webp" class="insignia" alt="">':insignia('ride'))+(mountRoster.find(a=>a[0]===mount())?.[3]||'Ride')+'</button>':'';
- return '<div class="fill hud coastHud"><div class="whereTo"><button class="openJournal" title="Open journal" onclick="journal()"><span class="portRose" style="background-image:url('+crestArt(S.i)+')"></span><div class="portText">'+zone+task+notes+'</div></button><button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button></div>'+
- (bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools())+(onMainland()?surveyHud():'')+'<button class="lens" aria-label="'+(wideView?'Zoom in':'Zoom out')+'" onclick="changeLens()">'+ico(wideView?'closer':'wider')+'</button>'+
- (guiding?'<button id="trail" onclick="guidePath()">Hide trail</button>':'')+
- '<div class="deckBar"><button class="leadTab" aria-label="Party, '+S.team.length+' of 6. '+name(m)+' level '+m.lv+'" onclick="teamUI()">'+health+'</button><div id="prompt"></div>'+rideBtn+nav+'</div></div>'
+ const place=onSounding()?survey().name:locationData().n;
+ const district=bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools();
+ const ride=mount(),count=S.team.length;
+ const rideButton=ridable()?'<button class="fieldLinkIcon" onclick="mountPanel()" aria-label="Choose a mount">'+
+  (ride?'<img alt="" src="rides/'+ride+'-1.webp">':insignia('ride'))+'<span>'+(mountRoster.find(a=>a[0]===ride)?.[3]||'Ride')+'</span></button>':'';
+ const links=[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']]
+  .map(([id,label,action])=>'<button class="fieldLinkIcon" onclick="'+action+'">'+insignia(id)+'<span>'+label+'</span></button>').join('');
+ // Keep the live hooks for guidance, the weather survey and nearby interactions
+ // even in small-screen layouts. Only their placement changes while walking.
+ return `<div class="fill hud" id="expeditionHUD">
+  <div class="fieldCompass"><div class="fieldRoute">
+   <button class="fieldJournal" onclick="journal()" title="Open journal">
+    <span class="fieldRegion"><img alt="" src="${crestArt(S.i)}"><span><b>${place}</b><span id="zone"></span></span>
+     <span class="fieldCrests" title="Crests">${ico('crest')}${S.crests}/8</span></span>
+    <span class="fieldMission"><span class="fieldSteps" title="Direction and distance"><i id="compass">➤</i><span id="range"></span></span><span id="goalName">${walkingGoal()}</span></span>
+   </button>
+   <button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button>
+  </div>
+  ${guiding?'<button id="trail" onclick="guidePath()" title="Hide trail">Hide trail</button>':''}
+  </div>
+  <button class="fieldLens" aria-label="${wideView?'Zoom in':'Zoom out'}" onclick="changeLens()">${ico(wideView?'closer':'wider')}</button>
+  ${onMainland()?surveyHud():''}
+  <div class="fieldBelt">
+   <button class="fieldParty" aria-label="Party, ${count} of 6. ${name(m)} level ${m.lv}, ${m.hp} of ${maxhp(m)} HP" onclick="teamUI()">
+    <span class="fieldPet" style="--gleam:${accents[affinity[m.id]]}">${img(m.id,'','')}</span>
+    <div class="fieldVitals"><span><b>${name(m)}</b><span class="fieldPartyLabel">Party</span><small>Lv. ${m.lv}</small></span>${hpbar(m)}
+     <span><small>Party ${count}/6</small><span class="fieldHP">${m.hp}/${maxhp(m)}<span> HP</span></span></span>
+    </div>
+   </button>
+   <div id="prompt" aria-live="polite"></div>
+   <nav aria-label="Field actions">${district}${rideButton}${links}</nav>
+  </div>
+ </div>`
 }
 function duelStage(){
  if(B?.sight!=null&&ferryStops[B.sight])return ferryStops[B.sight].art;

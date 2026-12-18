@@ -128,7 +128,7 @@ function threadOnRoof(t,X,Y,u){
  const p=thingsMap.get(arch?'site':'studio');if(!p)return;
  const a=wildArt[arch?10:146],phase=motionLow?0:t*.004;
  if(!a?.naturalWidth||Math.abs(camX-p.x)>14||Math.abs(camY-p.y)>15)return;
- const x=X(p.x+.62),y=Y(p.y-1.1)-u*Math.sin(phase)*.065;
+ const x=X(p.x+.62,p.y),y=Y(p.y-1.1)-u*Math.sin(phase)*.065;
  c.save();c.translate(x,y);c.lineCap='round';c.beginPath();c.moveTo(0,0);
  c.bezierCurveTo(0,u*.65,u*.8,u*.3+Math.sin(phase)*u*.2,u*.9,u*.8);
  c.strokeStyle='#ffead2';c.lineWidth=4;c.stroke();c.lineWidth=2.5;c.strokeStyle='#cc2345';c.stroke();

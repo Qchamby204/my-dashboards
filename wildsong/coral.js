@@ -107,9 +107,9 @@ function coralSky(t,X,Y,u){
  g.addColorStop(0,['#ffeebc25','#41e8fa2a','#20187064'][phase]);g.addColorStop(.66,phase===2?'#0c17574a':'#00747503');g.addColorStop(1,phase===2?'#060f5790':'#0c69741c');c.fillStyle=g;c.fillRect(0,0,w,h);
  if(phase===2)for(let p of landmarks){
   if(p.w<3||Math.abs(S.x-p.x)>20||Math.abs(S.y-p.y)>20)continue;
-  const x=X(p.x),y=Y(p.y-1.5),r=u*2.5;g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffd3739c');g.addColorStop(1,'#ffd56f00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+  const x=X(p.x,p.y),y=Y(p.y-1.5),r=u*2.5;g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffd3739c');g.addColorStop(1,'#ffd56f00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
- for(const [x,y,n] of [[21,46,8],[28,46,8],[27,67,8],[78,53,8],[125,72.4,8],[62,74,8]]){
+ if(!coastlineCamera.active)for(const [x,y,n] of [[21,46,8],[28,46,8],[27,67,8],[78,53,8],[125,72.4,8],[62,74,8]]){
   if(Math.abs(S.x-x)>22||Math.abs(S.y-y)>20)continue;
   const py=i=>Y(y+Math.sin(i*Math.PI/n)*.66);
   c.lineWidth=Math.max(1,.038*u);c.strokeStyle='#66392e';c.beginPath();
@@ -120,7 +120,7 @@ function coralSky(t,X,Y,u){
   }
  }
  if(Math.abs(S.x-66)<28&&Math.abs(S.y-77)<18){
-  c.translate(X(66),Y(72));c.rotate(Math.sin(t*.00074)*1.9-1.57);
+  c.translate(X(66,72),Y(72));c.rotate(Math.sin(t*.00074)*1.9-1.57);
   let ray=c.createLinearGradient(0,0,0,u*15);ray.addColorStop(0,phase===2?'#fff1a9c0':'#ffffff56');ray.addColorStop(1,'#fff0aa00');
   c.fillStyle=ray;c.beginPath();c.moveTo(0,0);c.lineTo(u*2.6,u*15);c.lineTo(-u*2.6,u*15);c.fill()
  }

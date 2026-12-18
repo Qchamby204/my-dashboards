@@ -28,7 +28,7 @@ function initWorld(){
 }
 function sizeMap(){
  dpr=Math.min(devicePixelRatio,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
- unit=Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1);
+ unit=onMainland()&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1);
  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true
 }
 function terrain(x,y){return map[y]?.[x]||'~'}
@@ -43,7 +43,7 @@ const vaultColours=[
  ['#636489','#4a486c','#777aa2','#a89aae','#161833'],['#a6897f','#846579','#c79c80','#efc38a','#372350']
 ];
 function paint(i){
- if(onMainland())islandLandscape.prepare(i);else islandLandscape.release();
+ if(onMainland()){islandLandscape.prepare(i);coastlineCamera.prepare(i)}else islandLandscape.release();
  const surface=paintedIsland(i);
  if(onSounding()&&S.soundings.floor)carveChamber(surface.getContext('2d'),S.soundings.index);
  return surface
@@ -62,9 +62,13 @@ function arrive(){let id=onArrival;onArrival=null;targetTile=null;routeFeedback(
 function mapTap(e){
  if(mode!=='map'||busy||over.innerHTML)return;
  let x=(e.clientX-innerWidth/2)/unit+camX,y=(e.clientY-innerHeight/2)/unit+camY;
- let p=findTap(e,x,y);
+ const view=coastlineCamera.active;
+ if(view)[x,y]=view.inverse(e.clientX,e.clientY);
+ const hit=view?.tap(e.clientX,e.clientY);
+ let p=findTap(e,x,y,view,hit);
  if(p){go(p.id,true);return}
- if(!mount()&&!clock&&Math.abs(x-buddyX)<Math.max(.62,19/unit)&&Math.abs(y-(buddyY-.24))<Math.max(.66,20/unit))return checkIn();
+ if(!mount()&&!clock&&(hit?.buddy||Math.abs(x-buddyX)<Math.max(.62,19/unit)&&Math.abs(y-(buddyY-.24))<Math.max(.66,20/unit)))return checkIn();
+ if(view&&e.clientY<view.edge)return;
  onArrival=null;routeFeedback();
  let u=Math.round(x),v=Math.round(y),r=route(S.x,S.y,u,v);if(!r)r=route(S.x,S.y,u,v,true);
  path=r||[];targetTile=path.length?[u,v]:null;
@@ -145,25 +149,40 @@ function draw(t){
 function renderMap(t){
  if(motionLow)t=0;
  camX=tx;camY=ty;const ww=innerWidth,hh=innerHeight,u=unit;
- const X=x=>Math.round(ww*.5+(x-camX)*u),Y=y=>Math.round(hh*.5+(y-camY)*u);
+ const view=coastlineCamera.view();
+ const X=view?.X||(x=>Math.round(ww*.5+(x-camX)*u)),Y=view?.Y||(y=>Math.round(hh*.5+(y-camY)*u));
  c.imageSmoothingEnabled=true;
- if(onMainland())islandLandscape.draw(t,X,Y,u,ground);
+ if(onMainland())islandLandscape.draw(t,X,Y,u,ground,view);
  else{
   seaFloor(t,X,Y,u);
   c.drawImage(ground,X(-.5),Y(-.5),Math.ceil(u*W),Math.ceil(u*H))
  }
  const focus=walkingTarget();
  if(S.area==='vault')vaultFloor(t,X,Y,u);
- if(targetTile){c.beginPath();c.strokeStyle='#fffcc9';c.lineWidth=3;c.ellipse(X(targetTile[0]),Y(targetTile[1]),u*.32,u*.19,0,0,7);c.stroke()}
+ if(targetTile&&(!view||view.visible(targetTile[1]))){c.beginPath();c.strokeStyle='#fffcc9';c.lineWidth=3;c.ellipse(X(...targetTile),Y(targetTile[1]),u*.32,u*.19,0,0,7);c.stroke()}
  if(railMode()&&!motionLow)railWeather(t,X,Y,u);
- if(guiding||path.length)pathLight(t,X,Y,u,path.length?path:bestTrail(focus));
+ if(guiding||path.length){
+  c.save();
+  if(view){c.beginPath();c.rect(0,view.edge,ww,hh);c.clip()}
+  pathLight(t,X,Y,u,path.length?path:bestTrail(focus));c.restore()
+ }
  if(focus&&active(focus)&&(!focus.legend||foundLair(focus.legend))&&Math.abs(focus.x-tx)*u<ww/2+u*2&&Math.abs(focus.y-ty)*u<hh/2+u*2)
-  trailFocus(focus,t,X(focus.x),Y(focus.y+.43),u);
- const drawables=[...trees.filter(p=>Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...(bellCoast()?portWalkers(t):keyCoast()?reefWalkers(t):cinderCoast()?cinderWalkers(t):atFern()?fernFolk(t):[]),...(mount()?[]:[{x:buddyX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
- const tags=[];
+  trailFocus(focus,t,X(focus.x,focus.y+.43),Y(focus.y+.43),view?view.scale(focus.y+.43):u);
+ const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...(bellCoast()?portWalkers(t):keyCoast()?reefWalkers(t):cinderCoast()?cinderWalkers(t):atFern()?fernFolk(t):[]),...(mount()?[]:[{x:buddyX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
+ if(view)drawables.push(...streetBanners());
+ const tags=[],baseUnit=u;
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
- let x=X(p.x),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
+ if(view&&!view.visible(p.y))continue;
+ if(p.streamer){hangBunting(p,t,view);continue}
+ const u=view?view.scale(p.y+.43):baseUnit;
+ let x=X(p.x,p.y+.43),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
+ if(view){
+  if(y<view.edge+hh*.03)continue;
+  c.globalAlpha=lim((y-view.edge-hh*.035)/(hh*.107),.01,1);
+  if(!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
+ }
+ if(p.nest||p.kite||p.legend||p.mon&&p.id)view?.mark(p,x,y,w,h);
  if(p.nest){
   paintNest(p,t,x,y,u);
   if(showTag(p)||p===focus)tags.push([p,x,y-h-6]);continue
@@ -191,7 +210,9 @@ function renderMap(t){
  if(!vaultMode&&!railMode()){
   if(grass){w=u*1.27;h=u*.86}
   if(!p.id&&p.obj===14){w=1.15*u;h=2.15*u;x+=u*.21}
-  if(p.hero||p.who||p.mon){w*=1.09;h*=1.09}
+  if(p.hero||p.who||p.mon){
+   const lift=view?(p.hero?1.17:p.buddy?1.21:1.05):1.09;w*=lift;h*=lift
+  }
   if(p.id==='port'){w*=1.17;h*=1.17}
  }
  let scale=Math.min(w/im.naturalWidth,h/im.naturalHeight);w=im.naturalWidth*scale;h=im.naturalHeight*scale;
@@ -203,6 +224,10 @@ function renderMap(t){
  
  if(p.pad&&!motionLow)y-=u*(.18+Math.sin(t*.0028+p.pad)*.16);
  if(p.id==='port'&&!motionLow)y+=Math.sin(t*.002)*u*.06;
+ if(view){
+  view.mark(p,x,y,w,h);
+  if(!grass&&!p.pad&&p.id!=='port'&&!p.dressing&&(!p.hero||mount()!=='fly'))view.shadow(im,x,Y(p.y+.43),w,h,(p.hero||p.who||p.buddy)?.32:.19)
+ }
  if((p.hero||p.buddy)&&!motionLow)silkTrail(t,x,y,u);
  if(p.hero&&mount()){rideWake(motionLow?0:t,x,y,u);if(mount()==='fly')y-=u*(.58+(motionLow?0:.09*Math.sin(t*.005)))}
  if(p.hero&&!motionLow)y-=clock?Math.sin(Math.PI*clock/stepMs)*u*.073:Math.sin(t*.004)*u*.018
@@ -214,8 +239,15 @@ function renderMap(t){
  }
  if(p.buddy&&lead().glow)c.filter='hue-rotate(105deg)';
  if(!illustration&&!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!illustration&&!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
- if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
- c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));c.restore();
+ if(view){
+  const bx=X(buddyX,buddyY+.43);
+  if(!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<view.centre+u*.28&&
+   (Math.abs(x-ww*.5)<w*.43+baseUnit*.39||!mount()&&Math.abs(x-bx)<w*.42+baseUnit*.28)){
+   c.globalAlpha*=lim(.17+.72*((view.centre+u*.28-y+h)/u<.32?1-(view.centre+u*.28-y+h)/u/.32:0),.17,1)
+  }
+ }else if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
+ if(!p.buddy||!paintPartner(p.mon,t,x,y,w,h))c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
+ c.restore();
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.id==='villager'&&onMainland())residentProp(p,x,y,u,t);
  if(p.buddy)trailTell(x,y-h,u);
@@ -225,6 +257,7 @@ function renderMap(t){
  }
  if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6-(p.id==='villager'&&p.shift===2?.46*u:0)])
  }
+ c.globalAlpha=1;
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);

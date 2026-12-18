@@ -345,7 +345,7 @@ function skyVisitors(t,X,Y,u){
    const ground=terrain(Math.round(px),Math.round(py));
    if(k===2&&ground!=='~'||k===1&&ground!=='g'&&ground!=='.'||ground==='X')continue;
    const w=u*(j?.68:.92),h=w*im.naturalHeight/im.naturalWidth;
-   const ox=X(px),oy=Y(py)-(k===1?Math.max(0,Math.sin(a*5))*u*.3:0);
+   const ox=X(px,py),oy=Y(py)-(k===1?Math.max(0,Math.sin(a*5))*u*.3:0);
    if(ox< -w||ox>innerWidth+w||oy< -h||oy>innerHeight+h)continue;
    c.globalAlpha=Math.min(1,f*8,(1-f)*8)*.85;
    if(k>=3)watchSpark(ox-w*.6,oy,u*.13,'#ffdd6a');

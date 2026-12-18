@@ -13,24 +13,22 @@ function encounter(id,first=false){
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
  S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or reach half HP to sing.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Tap Duet to answer '+names[ids[0]]+'’s song.':title+' sent out '+names[ids[0]]+'!'};
- S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();showRival(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else entranceMusic()
+ S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
- screenEl.innerHTML=`<div class="fight fill ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
+ screenEl.innerHTML=`<div class="fight fill campaignDuel ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
  ${arenaScenery()}<div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
- </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div id="commands"></div></div></div></div>`;
+ </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div class="stageBank" id="stageBank"><div id="commands"></div></div></div></div></div>`;
  updateBattle();promptLead()
 }
 const ally=()=>party()[B.ally],opponent=()=>B.foes[B.index],wild=()=>B.kind==='wild'||legendFight();
 const useLeft=(m,k)=>moves[k].pp-(m.used[k]||0);
 function healthBox(m,s,own){
  const status=[m.ace?'Ace':'',s.burn?'Burn':'',s.slow?'Slow':'',s.stun?'Dazed':'',s.sail?'Speed +30%':s.tailwind?'Tailwind':'',s.screen?'Shield '+Math.round(100*s.screen)+'%':'',s.charge?'Hit +'+Math.round(100*s.charge)+'%':'',s.stoke?'Spark':'',s.atk?'Atk +'+s.atk:'',s.def?'Def '+(s.def>0?'+':'')+s.def:''].filter(Boolean);
- return `<div class="box life" style="--affinity:${cols[affinity[m.id]]}"><div class="line"><b>${name(m)}</b><span class="lv">Lv. ${m.lv}</span></div>${reportHP(m,own)}
- <div class="line">${type(affinity[m.id])}<span class="num">${m.hp} / ${maxhp(m)} HP</span></div>
- ${own?'<div class="exp"><i style="width:'+m.xp+'%"></i></div>':''}</div>
- ${status.length?'<div class="statusPill">'+status.join(' • ')+'</div>':''}`
+ return duelStageArt.life(m,own)+
+ (status.length?'<div class="statusPill">'+status.join(' • ')+'</div>':'')
 }
 function figure(m,own){
  return '<div class="fightShadow" aria-hidden="true"></div><div class="fightTravel">'+spiritFigure(m,own)+'</div>'
@@ -41,11 +39,8 @@ function updateBattle(){
  $('field').classList.toggle('ccDusk',!!B.descent);
  $('field').classList.toggle('mythAwake',!!B.lowCall);
  let a=ally(),e=opponent();
- $('match').innerHTML='<div class="label">'+B.title+'</div><div class="line"><span>'+(B.current?(waveType()===3?'Tide ↑ • ':'Gale ↑ • '):B.shower?'Tide ↑ • ':'')+(B.veteran?'Vet • ':B.standard?'Std • ':'')+'Turn '+B.turn+'</span>'+(wild()?'<span>'+(S.caught.includes(e.id)?'Recorded':'New species')+'</span>':'<span>'+B.foes.map((f,i)=>f.hp?'◆':'◇').join(' ')+'</span>')+'</div>';
- $('match').innerHTML+='<button class="forecast" title="See battle plan" aria-label="Battle plan and damage estimates" onclick="tacticsMenu()">'+practiceHint()+'</button>'+
- (windTell()?'<button class="windTell" onclick="tacticsMenu()">'+windTell()+'</button>':'')+
- (livePass()?'<button class="windTell passReady" onclick="teamUI()">'+passNames[livePass()]+' · Switch now</button>':'');
- $('allyBox').innerHTML=healthBox(a,B.us,true)+(isAscended(a)?burstBadge():'');$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+keeperLabel()+'</button>':'');
+ $('match').innerHTML=duelStageArt.heading(e);
+ $('allyBox').innerHTML=healthBox(a,B.us,true)+(isAscended(a)?burstBadge():'');$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+keeperLabel()+'</button>':'')+duelStageArt.outlook();
  if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML='<div class="groundMark" id="scarfriend"></div>'+figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
  if($('enemy').dataset.id!==B.index+'-'+e.id){$('enemy').innerHTML='<div class="groundMark" id="scarenemy"></div>'+figure(e,false);$('enemy').dataset.id=B.index+'-'+e.id}
  battleScene();
@@ -56,7 +51,7 @@ function updateBattle(){
  $('enemy').dataset.ready=String(!busy&&duetReady());
  $('commands').innerHTML=`<div class="grid moveGrid">${moveChoices().map((k,j)=>{
  const m=moves[k],eff=strong(m.t,affinity[e.id]),count=useLeft(a,k);
- return `<button class="moveBtn" style="--tone:${cols[m.t]};--flare:${accents[m.t]}" ${busy||!count?'disabled':''} data-move="${k}" onpointerenter="if(event.pointerType==='mouse')hintMove(this.dataset.move)" onpointerleave="hintMove()" onfocus="hintMove(this.dataset.move)" onblur="hintMove()" onclick="pickMove(this.dataset.move)">
+ return `<button class="moveBtn" style="${duelStageArt.card(m.t)}" ${busy||!count?'disabled':''} data-move="${k}" onpointerenter="if(event.pointerType==='mouse')hintMove(this.dataset.move)" onpointerleave="hintMove()" onfocus="hintMove(this.dataset.move)" onblur="hintMove()" onclick="pickMove(this.dataset.move)">
  <span class="moveGlyph"><img class="elementJewel" src="enamel/${m.t}.webp" alt=""></span><div class="line"><b>${m.name}</b><small>${k==='last'?'∞':count+'/'+m.pp}</small></div>
  <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
  }).join('')}</div>
@@ -155,6 +150,7 @@ async function attack(own,k,closing=false){
  if(own)answerKeeper('move',m,powered);
  if(own&&pinOn(a,4)&&once('coil'))B.h=Math.min(4,B.h+1);
  let text=name(a)+(!own&&heavyTurn()?' unleashed ':' used ')+m.name+'!';tell(text);
+ const plate=duelStageArt.cast(own,a,m);
  await fx(own,m);let effect='';
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
@@ -192,7 +188,7 @@ async function attack(own,k,closing=false){
  s.prior=k;
  if(B.rival!=null)rememberMatch(own,m);
  if(B.shattered){text='Break! '+name(opponent())+' is exposed.';effect='';B.shattered=false}
- tell(text+effect);await wait(635)
+ tell(text+effect);await wait(635);plate?.remove()
 }
 function hitBurn(m,s){if(!m.hp||!s.burn)return false;s.burn--;m.hp=Math.max(0,m.hp-Math.ceil(maxhp(m)*.07));return true}
 function swapTo(i){

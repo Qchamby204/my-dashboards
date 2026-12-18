@@ -116,7 +116,7 @@ function fieldLife(t,X,Y,u){
  let p=thingsMap.get('heal');
  if(p)for(let j=0;j<6;j++){
  let f=(t*.00047+j/6)%1;
- c.fillStyle='rgba(255,255,242,'+(.6*(1-f))+')';c.beginPath();c.arc(X(p.x+.81+f*.56+Math.sin(f*7)*.13),Y(p.y-2.59-f*2.1),u*(.065+.23*f),0,7);c.fill()
+ c.fillStyle='rgba(255,255,242,'+(.6*(1-f))+')';c.beginPath();c.arc(X(p.x+.81+f*.56+Math.sin(f*7)*.13,p.y),Y(p.y-2.59-f*2.1),u*(.065+.23*f),0,7);c.fill()
  }
  }
  const elapsed=t-footfall;
@@ -124,7 +124,7 @@ function fieldLife(t,X,Y,u){
  let g=terrain(S.x,S.y)==='g',a=elapsed/310;
  for(let j=0;j<5;j++){
  c.fillStyle=g?j%2?'#7cbd35':'#d2ff68':vaultMode?'#cbecff':j%2?'#fff1a3':'#f6e1a2';
- c.globalAlpha=(1-a)*.67;c.fillRect(X(oldX+(j-2)*a*.23),Y(oldY+.35-Math.sin(a*Math.PI)*(j%3+1)*.095),u*.064,u*.047)
+ c.globalAlpha=(1-a)*.67;c.fillRect(X(oldX+(j-2)*a*.23,oldY),Y(oldY+.35-Math.sin(a*Math.PI)*(j%3+1)*.095),u*.064,u*.047)
  }}
  if(!vaultMode&&[0,1,3].includes(S.i)){
  for(let j=0;j<21;j++){
@@ -146,9 +146,10 @@ function signLabel(p,x,y,s,w,h,main){
  }
  // Keep the rider and their companion visible when approaching a marker from above.
  const riding=mount();
- const top=innerHeight*.5-unit*(riding==='fly'?3.05:riding?2.34:1.57);
+ const mid=coastlineCamera.active?.centre??innerHeight*.5;
+ const top=mid-unit*(coastlineCamera.active?.27:0)-unit*(riding==='fly'?3.05:riding?2.34:1.57);
  const coversPlayer=Math.abs(x-innerWidth*.5)<w*.5+unit*(riding?1.23:1.5);
- if(coversPlayer&&y>top-6&&box.top<innerHeight*.5+unit*.56)box.top=top-h-7;
+ if(coversPlayer&&y>top-6&&box.top<mid+unit*.56)box.top=top-h-7;
  const overlaps=()=>hitSigns.some(b=>Math.abs(b.left+b.w/2-x)<(b.w+w)/2+3&&Math.abs(b.top+b.h/2-(box.top+h/2))<(b.h+h)/2+4);
  if(overlaps())box.top-=h+6;
  if(overlaps()&&!main)return;
@@ -170,8 +171,13 @@ function signLabel(p,x,y,s,w,h,main){
  }
  c.fillStyle=main?'#392137':'#fff9e8';c.fillText(s,x+(main?10:0),y-h*.48);c.restore()
 }
-function findTap(e,x,y){
+function findTap(e,x,y,view=null,hit=null){
  const label=hitSigns.find(b=>e.clientX>=b.left-3&&e.clientX<=b.left+b.w+3&&e.clientY>=b.top-3&&e.clientY<=b.top+b.h+3);
  if(label&&active(label.p))return label.p;
+ if(view){
+  if(hit?.id&&active(hit))return hit;
+  if(hit?.buddy||e.clientY<view.edge)return;
+  return landmarks.find(p=>active(p)&&Math.abs(x-p.x)<.51&&Math.abs(y-p.y)<.47)
+ }
  return landmarks.filter(p=>active(p)&&Math.abs(x-p.x)<=Math.max(.72,p.w*.47)&&y<=p.y+.6&&y>=p.y+.5-p.h).sort((p,q)=>q.y-p.y)[0]
 }

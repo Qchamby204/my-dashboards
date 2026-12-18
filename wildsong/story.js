@@ -19,7 +19,7 @@ let reel=null,heroName='Rowan',slot=0,chapterSound=false;
 function reelStart(title,bg,rows,end,opts={}){
  clearToast();closeUI();focusOverlay(true);keys.clear();path=[];onArrival=null;targetTile=null;
  reel={title,bg,rows,end,opts,n:0};chapterSound=true;
- over.innerHTML='<div class="cinema fill"><div id="panorama" class="fill"></div><div class="vignette fill"></div><div id="castFrame"></div><div id="chapter" class="label"></div><div class="sceneTools">'+ib(sound?'sound':'mute','sceneSound()','Toggle sound')+(opts.skip?(departure?.before?ib('close','cancelDeparture()','Cancel reset'):'')+btn('Skip','skipReel()','small'):opts.exit?ib('close','exitReel()','Leave scene'):'')+'</div><div id="speech"></div></div>';
+ over.innerHTML='<div class="cinema fill" id="scriptStage" role="dialog" aria-label="Story"><div id="panorama" class="fill"></div><div class="vignette fill"></div><div id="castFrame"></div><div id="quayAir"></div><div id="chapter" class="label"></div><div class="sceneTools">'+ib(sound?'sound':'mute','sceneSound()','Toggle sound')+(opts.skip?(departure?.before?ib('close','cancelDeparture()','Cancel reset'):'')+btn('Skip','skipReel()','small'):opts.exit?ib('close','exitReel()','Leave scene'):'')+'</div><div id="speech"></div></div>';
  renderLine()
 }
 function sceneSound(){toggleSound();over.querySelector('.sceneTools button').innerHTML=ico(sound?'sound':'mute')}
@@ -28,18 +28,18 @@ function skipReel(){let cb=reel.opts.skip;if(!cb)return;reel=null;chapterSound=f
 function renderLine(){
  let r=reel,[who,sentence,opts={}]=r.rows[r.n];
  let bg=opts.bg||r.bg;
- const art=paintedTitle(r,bg),speech=$('speech');
+ const art=scenePainting(r,bg,opts),speech=$('speech');
  if(r.art!==art){r.art=art;$('panorama').style.backgroundImage='url('+art+')';$('panorama').className='fill '+(bg===1?'storm':'');if(!motionLow)$('panorama').animate([{opacity:.4},{opacity:1}],{duration:410})}
  skyWeather(r,bg);
  if(opts.chapter)r.title=opts.chapter;
- $('chapter').innerHTML=r.title;
+ $('chapter').innerHTML=sceneChapter(r.title,r.opts.opening?0:S?.i||0);
  let face=typeof who==='number'?who:null;
  let name=opts.by|| (face===null?who:face===0?(r.opts.opening&&!S?safeText(heroName):player()):castNames[face]);
  let line=typeof sentence==='function'?sentence():sentence;
  if(opts.playCall)line+=whistleKeys();
  let acts=opts.choices?opts.choices.map(([label],i)=>btn(safeText(label),'nextLine('+i+')',i?'':'primary')).join(''):btn(opts.ok||(r.n===r.rows.length-1?r.opts.ok||'Continue':'Next'),'nextLine()','primary');
  speech.innerHTML=`<div class="byline pix">${flare}<span>${name}</span><i></i></div><div class="sceneBody"><p aria-live="polite">${line}</p>${opts.input?'<label class="nameform">Your name <input maxlength="16" value="'+safeText(heroName)+'" id="heroInput" autocomplete="off" autocapitalize="words"></label>':opts.pet?'<label class="nameform crewName">Nickname<input id="starterName" maxlength="12" placeholder="'+names[S.starter]+'" autocomplete="off"></label>':''}<div class="sceneFoot"><div class="pips">${r.rows.map((v,i)=>'<i class="'+(i<=r.n?'lit':'')+'"></i>').join('')}</div><div class="replies">${acts}</div></div></div>`;
- stageFaces(face,opts,bg,line,r);stageCues(r,bg,opts);speech.scrollTop=0;
+ stageFaces(face,opts,bg,line,r);stageCues(r,bg,opts);directScene(r,bg,opts,art);speech.scrollTop=0;
  if(opts.notes)song(opts.notes,.09);
  if(opts.shake&&!motionLow)$('panorama').animate([{translate:'0 0'},{translate:'5px -8px',filter:'brightness(1.7)'},{translate:'-4px 0'},{translate:'0 0'}],{duration:470});
 }

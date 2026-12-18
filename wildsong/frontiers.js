@@ -299,9 +299,9 @@ function districtLife(t,X,Y,u){
  const colour=['#ff9198','#8ff3ff','#ff923d','#9bffb6','#ffd752','#caf4ff','#d5a2ff','#ffe59c'][i];
  for(let [idx,[cx,cy]] of [v,a,b,peak].entries()){
   if(Math.abs(cx-S.x)>16||Math.abs(cy-S.y)>17)continue;
-  const x=X(cx),y=Y(cy);
+  const x=X(cx,cy),y=Y(cy);
   c.save();
-  for(const side of [-1,1]){
+  if(!coastlineCamera.active)for(const side of [-1,1]){
    const start=x+side*3.3*u,end=x+side*7*u;
    c.beginPath();c.moveTo(start,y-3.2*u);c.quadraticCurveTo((start+end)/2,y-2.55*u,end,y-3.85*u);c.strokeStyle='#583223';c.lineWidth=1.4;c.stroke();
    for(let j=1;j<7;j++){

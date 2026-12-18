@@ -117,12 +117,12 @@ function emberSky(t,X,Y,u){
  c.fillStyle=wash;c.fillRect(0,0,w,h);
  for(let [i,[,,x,y]] of coalStops.entries()){
   if(Math.abs(x-S.x)>23||Math.abs(y-S.y)>24)continue;
-  const a=X(x),b=Y(y-.84);
+  const a=X(x,y),b=Y(y-.84);
   const halo=c.createRadialGradient(a,b,1,a,b,u*3.8);halo.addColorStop(0,night?'#ffac45a6':'#ffbf552d');halo.addColorStop(1,'#ff700000');c.fillStyle=halo;c.fillRect(a-4*u,b-4*u,8*u,8*u);
   if([0,1,5].includes(i)){
    for(let k=0;k<7;k++){
     const d=(k/7+t*.00038)%1;
-    c.fillStyle='rgba(255,233,194,'+(.41*(1-d))+')';c.beginPath();c.arc(X(x+.94+i*.11+d),Y(y-(i===0?4.6:3.4)-d*2.4),u*(.17+.45*d),0,7);c.fill()
+    c.fillStyle='rgba(255,233,194,'+(.41*(1-d))+')';c.beginPath();c.arc(X(x+.94+i*.11+d,y),Y(y-(i===0?4.6:3.4)-d*2.4),u*(.17+.45*d),0,7);c.fill()
    }
   }
  }

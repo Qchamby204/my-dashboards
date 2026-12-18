@@ -67,14 +67,15 @@ function forecastSlot(k,count,eff){
 }
 function battleCels(id,own){
  const mirror=own?'mirror':'';
- const idle=own&&starters.includes(id)&&!voiceRedrawn(id)
-  ?'<img'+voiceTag(id+'b')+' alt="'+names[id]+'" class="idle overShoulder" src="first/'+id+'-back.webp">'
-  :img(id,'idle '+mirror);
+ const idle=img(id,'idle '+mirror);
  const coil=hasCoilPose(id)?'<img class="coilPose '+mirror+'" alt="" src="'+coilArt(id)+'">':'';
  const strike='<img alt="" class="attackPose '+mirror+'" src="'+attackArt(id)+'">';
- return idle+coil+strike
+ return idle+coil+strike+battlePresence.cels(id,own)
 }
 function spiritFigure(m,own){
+ return battlePresence.body(m.id,own,standingFigure(m,own))
+}
+function standingFigure(m,own){
  if(mythicArt(m.id))return crownFigure(m,own);
  if(own&&isAscended(m))return risenFigure(m);
  const n=affinity[m.id],aura=accents[n];
@@ -187,7 +188,7 @@ function playFirstSong(){
  const tune=tunes[starters.indexOf(choice)],original=choice;
  whistle(tune,true);const current=screenEl.querySelector('.firstArt');
  voiceMotion(current,'sing',1050,tune[2]);
- if(!motionLow)current.animate([{translate:'0 0'},{translate:'0 -13%'},{translate:'0 0'}],{duration:480,delay:540});
+ if(!motionLow)(current.parentElement||current).animate([{translate:'0 0'},{translate:'0 -13%'},{translate:'0 0'}],{duration:480,delay:540});
  setTimeout(()=>{if(mode==='choose'&&original===choice)cry(choice,true)},700)
 }
 function stormLights(){

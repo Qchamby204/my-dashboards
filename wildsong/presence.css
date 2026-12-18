@@ -1,0 +1,144 @@
+/* Four painted exposures per starter form. The square aperture follows
+   the smaller dimension of the existing figure, anchored to the same paw
+   line as the original portrait. Never interpolate across atlas cells. */
+.bodyTrack{position:absolute;inset:0;pointer-events:none}
+.restWindow{display:none}
+@supports (width:1cqmin) and (container-type:size){
+ #duelPlane .restWindow{position:absolute;inset:0;container-type:size;pointer-events:none;filter:drop-shadow(0 4px 3px #16112a66)}
+ #duelPlane .restWindow.faceRight{transform:scaleX(-1)}
+ #duelPlane .restAperture{position:absolute;width:100cqmin;height:100cqmin;left:50%;bottom:0;transform:translateX(-50%);overflow:hidden}
+ #game #field #duelPlane .fighter .actor .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;scale:none;object-fit:fill;filter:none;animation:restRoar var(--period) steps(1,end) var(--phase) infinite}
+ #game #field #duelPlane .fighter .actor .bow .restFrames{animation-name:restBow}
+ #game #field #duelPlane .fighter .actor .stamp .restFrames{animation-name:restStamp}
+ #duelPlane .actor:is(.line3,.line6,.line9) .restWindow{scale:1.085;transform-origin:50% 100%}
+ #duelPlane .actor.starTide .restWindow{filter:hue-rotate(-58deg) saturate(1.35) drop-shadow(0 0 11px #62edd6)}
+ #field:not(.stageStill) #duelPlane .actor.restDrawn:not(.coiling,.strike) .restWindow{display:block}
+ #field:not(.stageStill) #duelPlane .actor.restDrawn:not(.coiling,.strike) .idle{visibility:hidden}
+}
+@keyframes restRoar{
+ 0%,57%,100%{transform:none}
+ 23%,51%{transform:translateX(-50%)}
+ 28%,47%{transform:translateY(-50%)}
+ 32%{transform:translate(-50%,-50%)}
+}
+@keyframes restStamp{
+ 0%,56%,100%{transform:none}
+ 19%,49%{transform:translateX(-50%)}
+ 25%{transform:translateY(-50%)}
+ 33%{transform:translate(-50%,-50%)}
+}
+@keyframes restBow{
+ 0%,66%,100%{transform:none}
+ 14%,55%{transform:translateX(-50%)}
+ 30%,48%{transform:translateY(-50%)}
+ 38%{transform:translate(-50%,-50%)}
+}
+/* Separate the floor, center of mass and airborne silhouette. Rotate
+   against the paw line for planted stances, and the shoulders for flight. */
+#game #field #duelPlane .fighter .bodyTrack .actor{
+ transform-origin:50% 97%;animation:shiftWeight var(--beat) ease-in-out var(--phase) infinite
+}
+#game #field #duelPlane .fighter .bodyTrack[data-gait=skip] .actor{animation-name:lightHop}
+#game #field #duelPlane .fighter .bodyTrack[data-gait=pounce] .actor{animation-name:stepIn}
+#game #field #duelPlane .fighter .bodyTrack[data-gait=wing] .actor{animation-name:bankFlight;transform-origin:50% 55%}
+#game #field #duelPlane .fighter .bodyTrack[data-gait=drift] .actor{animation-name:lanternDrift;transform-origin:50% 62%}
+#game #field #duelPlane .fighter .bodyTrack[data-gait=tide] .actor{animation-name:turnTide}
+#game #field #duelPlane .fighter .bodyTrack[data-gait=keyed] .actor{animation-name:framePoise}
+#game #field #duelPlane .fighter[data-mood=tired] .bodyTrack .actor{animation-name:lowBreath;animation-duration:1.63s;transform-origin:50% 96%}
+#game #field #duelPlane .fighter.onStrike .actor,#game #field #duelPlane .fighter.ko .actor,
+#game #field #duelPlane .fighter .bodyTrack .actor:is(.braced,.strike,.coiling){animation-play-state:paused}
+#game #field #duelPlane .fighter .bodyTrack .actor.braced .restFrames{animation:none;transform:translateY(-50%)}
+#game #field #duelPlane .fighter .bodyTrack .actor:not(.starTide):before{opacity:.18}
+#game #field .fighter:not(.onStrike):before{left:0;width:100%;height:19%;bottom:-5.8%;background:radial-gradient(ellipse at 51% 52%,#0a1329a8 0,#19132d6e 30%,transparent 70%)}
+#duelPlane .bodyTrack:before{
+ content:'';position:absolute;width:85%;left:7.5%;height:11%;bottom:-3%;background:radial-gradient(ellipse,#101933b8 5%,transparent 69%);pointer-events:none
+}
+#duelPlane .fighter.onStrike .bodyTrack:before{visibility:hidden}
+#duelPlane .bodyTrack:is([data-gait=wing],[data-gait=drift],[data-gait=tide]):before{
+ animation:loftShadow var(--beat) ease-in-out var(--phase) infinite
+}
+#duelPlane .bodyTrack[data-gait=skip]:before{animation:hopShadow var(--beat) ease-in-out var(--phase) infinite}
+@keyframes loftShadow{0%,100%{opacity:.86;scale:1}32%,77%{opacity:.24;scale:.66}}
+@keyframes hopShadow{0%,22%,43%,55%,70%,100%{opacity:1;scale:1}32%,62%{opacity:.35;scale:.78}}
+@keyframes shiftWeight{
+ 0%,100%{transform:none}
+ 31%{transform:rotate(calc(var(--side) * -1.7deg))}
+ 47%{transform:rotate(calc(var(--side) * .35deg))}
+ 64%{transform:rotate(calc(var(--side) * -1deg))}
+ 76%{transform:rotate(calc(var(--side) * 1.25deg))}
+}
+@keyframes framePoise{
+ 0%,22%,50%,100%{transform:none}
+ 35%{transform:rotate(calc(var(--side) * -1deg))}
+ 75%{transform:rotate(calc(var(--side) * -.5deg))}
+}
+@keyframes lightHop{
+ 0%,19%,44%,53%,71%,100%{transform:none}
+ 23%{transform:rotate(calc(var(--side) * 3deg))}
+ 32%{transform:translate(calc(var(--side) * 2%),-7%) rotate(calc(var(--side) * -3deg))}
+ 39%{transform:translate(calc(var(--side) * 2.5%),0) rotate(calc(var(--side) * 1deg))}
+ 62%{transform:translateY(-3.5%) rotate(calc(var(--side) * 2deg))}
+}
+@keyframes stepIn{
+ 0%,22%,71%,100%{transform:none}
+ 30%{transform:translate(calc(var(--side) * -2%),0) rotate(calc(var(--side) * -3deg))}
+ 36%{transform:translate(calc(var(--side) * 3%),-4%) rotate(calc(var(--side) * 4deg))}
+ 43%,54%{transform:translateX(calc(var(--side) * 4%))}
+ 62%{transform:translateY(-2%)}
+}
+@keyframes bankFlight{
+ 0%,100%{transform:translateY(-1%)}
+ 18%{transform:translate(calc(var(--side) * -2%),-5%) rotate(calc(var(--side) * -3deg))}
+ 34%{transform:translate(calc(var(--side) * -1%),-9%) rotate(calc(var(--side) * -4deg))}
+ 58%{transform:translate(calc(var(--side) * 2.5%),-2%) rotate(calc(var(--side) * 4deg))}
+ 77%{transform:translate(calc(var(--side) * 3%),-7%) rotate(calc(var(--side) * -1deg))}
+}
+@keyframes lanternDrift{
+ 0%,100%{transform:translateY(-1%)}
+ 28%{transform:translate(-2%,-6%) rotate(-2deg)}
+ 52%{transform:translateY(-3%)}
+ 78%{transform:translate(2%,-8%) rotate(3deg)}
+}
+@keyframes turnTide{
+ 0%,100%{transform:none}
+ 28%{transform:translate(calc(var(--side) * -2%),-4%) rotate(calc(var(--side) * -2deg))}
+ 47%{transform:translateY(-1%)}
+ 70%{transform:translate(calc(var(--side) * 1.6%),-3%) rotate(calc(var(--side) * 2deg))}
+}
+@keyframes lowBreath{0%,100%{transform:rotate(calc(var(--side) * 2.4deg))}55%{transform:rotate(calc(var(--side) * -.7deg))}}
+/* Kicked dirt leaves a short arc over a fixed contact point. */
+#duelPlane .footBurst{position:absolute;inset:0 auto auto;width:100%;height:100%;pointer-events:none}
+.footBurst i{position:absolute;inset:0;animation:travelChip var(--speed) linear var(--start) both}
+.footBurst i:after{content:'';position:absolute;left:50%;bottom:3%;width:var(--diameter);aspect-ratio:1.3;border-radius:65% 33% 51% 26%;background:var(--chip);animation:tumbleChip var(--speed) linear var(--start) both}
+@keyframes travelChip{
+ 0%{transform:none;opacity:0}
+ 10%{opacity:.94}
+ 40%{transform:translate(calc(var(--dx) * .42),var(--rise));opacity:.9}
+ 65%{transform:translate(calc(var(--dx) * .7),calc(var(--rise) * .65));opacity:.76}
+ 85%{transform:translate(calc(var(--dx) * .9),var(--rest));opacity:.47}
+ 100%{transform:translate(var(--dx),var(--rest));opacity:0}
+}
+@keyframes tumbleChip{to{transform:rotate(var(--roll)) scale(.45)}}
+#duelPlane [data-aura="1"] .spiritFX i{clip-path:none;border-radius:90% 0 95% 12%;rotate:28deg;background:#b8e761}
+#duelPlane [data-aura="2"] .spiritFX i{clip-path:none;border-radius:85% 5% 85% 55%;rotate:-21deg;background:#ffd767;box-shadow:0 0 7px #ff7835}
+#duelPlane [data-aura="3"] .spiritFX i{clip-path:none;border-radius:50%;border:1px solid #adfbff;background:radial-gradient(ellipse at 23% 27%,#fff 9%,#57bff950 32%,#188cceed 80%)}
+#duelPlane .bodyTrack .spiritFX i{width:2.1%;animation-duration:calc(var(--beat) * .94)}
+#game #field.stageStill #duelPlane .bodyTrack :is(.actor,.spiritFX i),#field.stageStill .bodyTrack:before{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ #game #field #duelPlane .bodyTrack :is(.actor,.spiritFX i,.restFrames),#duelPlane .bodyTrack:before,.footBurst i,.footBurst i:after{animation:none!important}
+}
+/* Choosing a partner opens their habitat. Keep the portrait until all
+   four exposures of the selected starter are decoded. */
+#game .pickScreen{background-image:linear-gradient(#001739dc,transparent 28%,transparent 41%,#061932b0 60%,#081731 100%),var(--habitat);background-position:50% 44%;background-size:cover}
+#game .pickScreen .petSun{inset:auto 17% -1%;height:13%;border-color:transparent;background:radial-gradient(ellipse,#12102299 5%,#20352562 47%,transparent 67%);box-shadow:none}
+#game .pickScreen .petSun:after{border:0}
+@media(min-aspect-ratio:115/100){
+ #game .pickScreen{background-image:linear-gradient(103deg,#00172ce8 5%,#07182b86 40%,#031d3600 75%),linear-gradient(0deg,#03163266,transparent 56%),var(--habitat)}
+}
+@supports (width:1cqmin) and (container-type:size){
+ #game .pickScreen .petHero.restDrawn .firstArt{visibility:hidden}
+ #game .pickScreen .restDrawn .restWindow{display:block;position:absolute;inset:0;container-type:size;pointer-events:none;filter:drop-shadow(0 8px 4px #07172855)}
+ #game .pickScreen .restAperture{position:absolute;width:98cqmin;height:98cqmin;overflow:hidden;left:50%;bottom:0;transform:translateX(-50%)}
+ #game .pickScreen .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;animation:restBow var(--period) steps(1,end) infinite}
+ #game .pickScreen .stamp .restFrames{animation-name:restStamp}
+}

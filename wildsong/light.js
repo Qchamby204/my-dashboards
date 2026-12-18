@@ -13,12 +13,12 @@ function poolLight(x,y,r,col,alpha){
 function pathLight(t,X,Y,u,steps){
  if(!steps?.length)return;
  c.save();c.lineCap=c.lineJoin='round';
- const points=[[X(tx),Y(ty+.21)]];
+ const points=[[X(tx,ty+.21),Y(ty+.21)]];
  let x=S.x,y=S.y;
- if(clock)points.push([X(x),Y(y+.21)]);
+ if(clock)points.push([X(x,y+.21),Y(y+.21)]);
  for(const d of steps){
   x+=dirs[d][0];y+=dirs[d][1];
-  points.push([X(x),Y(y+.21)]);
+  points.push([X(x,y+.21),Y(y+.21)]);
   if(points.length>Math.max(innerWidth,innerHeight)/u*2+6)break
  }
  // Round each bend so the line follows the path into the next junction.

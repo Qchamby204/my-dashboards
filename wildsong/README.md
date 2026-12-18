@@ -1,8 +1,12 @@
 # Wildfront · The Last Crossing
 
-[Play Wildfront](https://qchamby204.github.io/my-dashboards/wildsong/)
+[Play Wildfront](https://qchamby204.github.io/my-dashboards/wildsong/play.html)
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
+
+## Walking the coast
+
+The close camera shows each island’s skyline and brings the party forward. Tap a character, a sign or an open path to walk there, or drag to steer. The zoom button switches between this perspective and a wider overhead view. The game remembers the lens you choose. The sea chart, interior maps and underground routes retain their own views.
 
 ## Visit the islands
 
@@ -39,8 +43,8 @@ Choose **Sound on** or **Quiet** at the title. The speaker button changes this a
 
 1. Open the game link in Safari. Use **Share** and **Add to Home Screen**. Enable **Open as Web App** and tap **Add**.
 2. Launch Wildfront from the new icon while online.
-3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 116 MB of data plus space for the browser cache.
-4. To pick up an update, open the game online, then close all game tabs and reopen it. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
+3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 127 MB of data plus space for the browser cache.
+4. To pick up an update, open the [launch page](https://qchamby204.github.io/my-dashboards/wildsong/play.html) online. It checks for a waiting release and returns to the original game URL. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
 
 ## Bring an existing adventure
 

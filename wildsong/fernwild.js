@@ -97,7 +97,7 @@ function fernLight(t,X,Y,u){
  wash.addColorStop(0,night?'#170d5066':'#ffdd6626');wash.addColorStop(.47,'#c7ffe000');wash.addColorStop(1,night?'#18154298':'#06333663');c.fillStyle=wash;c.fillRect(0,0,w,h);
  for(let [,,x,y] of groves){
   if(Math.abs(S.x-x)>22||Math.abs(S.y-y)>20)continue;
-  let a=X(x),b=Y(y-1.25),r=3.7*u;
+  let a=X(x,y),b=Y(y-1.25),r=3.7*u;
   const l=c.createRadialGradient(a,b,0,a,b,r);l.addColorStop(0,night?'#ffae42a1':'#ffc97736');l.addColorStop(1,'#ffb13600');c.fillStyle=l;c.fillRect(a-r,b-r,r*2,r*2)
  }
  for(let i=0;i<48;i++){

@@ -45,6 +45,7 @@ function modal(title,html,leave=closeUI,big=false){
 let nextScene;
 function talk(who,id,text,ok,callback,leave=null){
  nextScene=()=>{closeUI();callback?.()};
+ if(sceneConversation(who,id,text,ok,leave))return;
  modal(who,'<div class="dialogue">'+(typeof id==='string'?id:person(id))+'<p class="grow">'+text+'</p></div><div class="actions mt">'+btn(ok,'nextScene()','primary wide')+'</div>',leave);
 }
 function msg(title,text,act=closeUI,label='Continue'){nextScene=()=>{closeUI();act()};modal(title,'<div class="center">'+text+'</div>'+btn(label,'nextScene()','primary wide mt'),null)}

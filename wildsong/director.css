@@ -1,0 +1,224 @@
+/* Campaign cinematography. Portraits and text share the remaining space
+   below the location mark. A long choice list takes space from the picture. */
+#game #scriptStage{
+ --edge-x:max(5vw,env(safe-area-inset-left),env(safe-area-inset-right),17px);
+ --edge-y:max(var(--bottom),18px);
+ --matte:#051329;
+ --spoken:#fff6df;
+ --voice:#ffe398;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:calc(var(--top) + 56px) minmax(0,1fr) auto;
+ justify-items:center;align-items:end;
+ background:var(--matte);isolation:isolate
+}
+#game #scriptStage #panorama{
+ background-repeat:no-repeat;background-size:cover;background-position:50% 40%;
+ transform-origin:50% 29%;animation:none;
+}
+#game #scriptStage[data-motion=live] #panorama{animation:reelTide 19s ease-in-out alternate infinite}
+@keyframes reelTide{from{scale:1.005}to{scale:1.069}}
+#game #scriptStage .vignette{
+ background:linear-gradient(#0313299c 0,transparent 23%,transparent 55%,#06204466 76%,#061a32 98%),
+  radial-gradient(ellipse at 50% 42%,transparent 44%,#0310214d 100%);
+ z-index:-2
+}
+#game #scriptStage #chapter{
+ display:flex;align-items:center;gap:10px;left:var(--edge-x);max-width:calc(100% - var(--edge-x) * 2 - 175px);
+ border:0;padding:0;border-radius:0;background:transparent;box-shadow:none;
+ text-shadow:0 1px 3px #001128,0 3px 11px #041835;line-height:1.1;letter-spacing:0;
+ text-transform:none;min-height:45px
+}
+#game #scriptStage #chapter img{width:clamp(33px,5vmin,56px);height:clamp(33px,5vmin,56px);object-fit:contain;filter:drop-shadow(0 3px 7px #061637ab)}
+#game #scriptStage #chapter small{font:800 clamp(11px,1.65vmin,15px)/1.3 Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffe9b6}
+#game #scriptStage #chapter b{font:800 clamp(18px,2.7vmin,29px)/1.1 var(--face);letter-spacing:-.018em;color:#fffdec}
+#game #scriptStage .sceneTools{right:var(--edge-x);z-index:5}
+#game #scriptStage .sceneTools .small{min-height:43px;padding-inline:16px;font:800 16px Nunito,sans-serif}
+#game #scriptStage .sceneTools button{background:#031734ce;box-shadow:0 2px 12px #02112842;border:1px solid #ffe5a6ba;color:#fff1d3}
+#game #scriptStage:is([data-blocking=call],[data-blocking=flock]) #castFrame,
+#game #scriptStage[data-blocking=flock] .hushBirds{display:none}
+#game #scriptStage #speech{
+ grid-column:1;grid-row:3;isolation:isolate;z-index:3;
+ padding:2px var(--edge-x) var(--edge-y);width:100%;margin:0;position:relative;
+ max-height:min(63vh,calc(100vh - var(--top) - 80px));overflow:auto;scrollbar-width:thin;
+ scrollbar-color:#ffdd9b80 transparent;overscroll-behavior:contain;
+ background:linear-gradient(0deg,#051329 4%,#051329fa 36%,#051329e3 77%,#051329ae);
+ box-shadow:0 -5px 45px 27px #051329a8
+}
+#game #scriptStage #speech .byline{
+ position:relative;margin:0 auto 8px;display:flex;align-items:center;gap:12px;
+ font:800 clamp(29px,4.5vmin,49px)/1.09 var(--face);text-transform:none;
+ letter-spacing:-.032em;color:var(--voice);text-shadow:0 2px 12px #031325;
+ max-width:1040px;padding:0;max-height:none;border:0;text-wrap:balance
+}
+#game #scriptStage #speech .byline .northStar{height:.65em;width:.65em;flex:none;color:var(--voice);filter:drop-shadow(0 0 7px #ffcb5d5c)}
+#game #scriptStage #speech .byline i{
+ margin:6px 2px 0 4px;position:relative;
+ background:linear-gradient(90deg,#f7c26ea6,#fff1bb8a 66%,#ffcd7f16);height:1px
+}
+#game #scriptStage #speech .byline i:before{
+ content:"";width:6px;height:6px;position:absolute;inset:-2.5px auto auto 0;
+ background:#ffde9c;rotate:45deg
+}
+#game #scriptStage #speech .sceneBody{
+ background:none;border:0;box-shadow:none;padding:0;max-width:1040px;margin:auto;
+ border-radius:0;color:var(--spoken)
+}
+#game #scriptStage #speech .sceneBody p{
+ font:700 clamp(18px,2.55vmin,26px)/1.42 Nunito,system-ui,sans-serif;
+ text-shadow:0 1px 5px #03112591;letter-spacing:.005em;color:#fffefa;
+ min-height:0;text-wrap:pretty
+}
+#game #scriptStage .sceneFoot{gap:14px;margin-top:14px;flex-wrap:wrap;justify-content:space-between}
+#game #scriptStage .replies{margin-left:auto;gap:10px}
+#game #scriptStage .replies .btn{
+ font:800 clamp(16px,2.15vmin,20px)/1.18 Nunito,sans-serif;
+ border:1px solid #f9d69d9c;color:#fff6e1;background:#133450cf;min-height:47px;
+ box-shadow:0 3px 8px #01102b44;padding:10px clamp(14px,2.4vw,28px);
+ text-shadow:none;letter-spacing:0;text-transform:none;text-wrap:balance
+}
+#game #scriptStage .replies .btn.primary{
+ background:linear-gradient(174deg,#fff0be,#ffca72);border-color:#ffedaf;color:#25243d;
+ box-shadow:0 0 0 2px #c573381f,inset 0 -3px 0 #bd702140,0 3px 12px #020e285e
+}
+#game #scriptStage .replies .btn:only-child::after{content:'›';padding-left:.65em;font:800 1.24em/1 Nunito}
+#game #scriptStage .pips{max-width:26%;display:flex;align-items:center;gap:8px}
+#game #scriptStage .pips:has(i:only-child){display:none}
+#game #scriptStage .nameform{margin-top:15px;gap:14px;color:var(--voice);font:800 17px/1.2 Nunito,sans-serif}
+#game #scriptStage .nameform input{
+ flex:1;min-width:0;max-width:310px;min-height:44px;line-height:1.3;
+ border:1px solid #ffe5a4a8;background:#0c2947;box-shadow:inset 0 2px 8px #041832aa;
+ color:#fff8dc;border-radius:12px;padding:8px 14px;caret-color:white;font:700 18px Nunito,sans-serif
+}
+#game #scriptStage .nameform input::placeholder{color:#a8bfd3}
+#game #scriptStage :is(input,button):focus-visible{outline:2px solid #9eefff;outline-offset:2px}
+#game #scriptStage:is([data-blocking=solo],[data-blocking=partner],[data-blocking=pair]) #castFrame{
+ grid-column:1;grid-row:2;position:relative;inset:auto!important;
+ width:min(99vw,93vh);height:100%;max-height:none!important;
+ margin:0;transform:none;translate:0 4%;align-self:end;justify-self:center;
+ pointer-events:none;mask-image:linear-gradient(black 84%,transparent 98%);overflow:visible
+}
+#game #scriptStage[data-blocking=pair] #castFrame{width:min(99vw,137vh)}
+#game #scriptStage[data-blocking=partner] #castFrame{width:min(99vw,113vh)}
+#game #scriptStage[data-blocking=partner] #castFrame .scenePet{right:1%;bottom:8%;height:60%}
+#game #scriptStage #castFrame.wildSpeaker>img{
+ position:absolute;bottom:9%;left:8%;width:84%;height:85%;
+ object-fit:contain;object-position:50% 90%;filter:drop-shadow(0 12px 10px #001a39a6)
+}
+#game #scriptStage[data-motion=live] #castFrame>.speaking{
+ animation:walkOn .35s ease-out both,actorBreath 4.4s .41s ease-in-out alternate infinite;
+ transform-origin:50% 93%
+}
+#game #scriptStage[data-motion=live] #castFrame.castPair [data-speaking=true]>:is(img,.sewnPortrait){
+ animation:walkOn .35s ease-out both,actorBreath 4s .4s ease-in-out alternate infinite;
+ transform-origin:50% 93%
+}
+@keyframes walkOn{from{opacity:.18;translate:-8px 13px}to{opacity:1;translate:0 0}}
+@keyframes actorBreath{from{transform:translateY(0) rotate(0)}to{transform:translateY(-.9%) rotate(.65deg)}}
+#scriptStage #quayAir,#scriptStage .quayBreeze{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#scriptStage #quayAir{z-index:0}
+#scriptStage #chapter{z-index:1}
+.quayBreeze i{position:absolute;top:-4%;width:var(--size);height:calc(var(--size) * .57);background:linear-gradient(123deg,#fffbdd,var(--colour));border-radius:80% 15% 80% 15%;animation:driftOver var(--period) var(--start) linear infinite}
+.quayBreeze i:nth-child(3n){filter:blur(2px);top:-16%}
+.quayBreeze:is(.isle2,.isle4,.isle6) i{top:auto;bottom:12%;animation-name:sparksUp;width:5px;height:5px;border-radius:50%;box-shadow:0 0 5px 3px var(--colour)}
+.quayBreeze:is(.isle1,.isle5) i{border-radius:50%;height:var(--size);filter:blur(1px);background:#fffdf1c9}
+@keyframes driftOver{
+ 0%{transform:translate3d(0,0,0) rotate(60deg);opacity:.15}
+ 27%{transform:translate3d(14vw,26vh,0) rotate(180deg);opacity:.78}
+ 59%{transform:translate3d(9vw,49vh,0) rotate(395deg);opacity:.42}
+ 88%{opacity:.71}
+ to{transform:translate3d(29vw,87vh,0) rotate(580deg);opacity:0}
+}
+@keyframes sparksUp{
+ 0%{transform:translate(0,0);opacity:0}
+ 38%{opacity:.85}
+ 82%{opacity:.5}
+ to{transform:translate(10vw,-73vh);opacity:0}
+}
+@media(min-width:780px) and (min-height:520px){
+ #game #scriptStage[data-blocking=solo]{grid-template-columns:52% 48%;grid-template-rows:calc(var(--top) + 52px) 1fr}
+ #game #scriptStage[data-blocking=solo] #castFrame{
+  grid-column:2;width:min(58vw,87vh);height:min(88vh,90%);translate:-4% 1%;scale:-1 1;
+  mask-image:linear-gradient(black 76%,transparent)
+ }
+ #game #scriptStage[data-blocking=solo] #speech{
+  grid-row:2;grid-column:1;align-self:center;
+  padding:30px 0 30px var(--edge-x);max-height:calc(100vh - var(--top) - 70px);margin-top:7vh;
+  background:transparent;box-shadow:none
+ }
+ #game #scriptStage[data-blocking=solo] .vignette{
+  background:linear-gradient(82deg,#041229ed,#061831cc 37%,#06172a66 59%,transparent 76%),
+   linear-gradient(#031229ad,transparent 26%,transparent 62%,#03142cd1)
+ }
+ #game #scriptStage[data-blocking=solo] #speech .byline{font-size:clamp(38px,6.6vmin,74px);margin-bottom:17px}
+ #game #scriptStage[data-blocking=solo] .sceneFoot{margin-top:26px}
+ #game #scriptStage[data-blocking=solo] .replies:only-child,
+ #game #scriptStage[data-blocking=solo] .pips:has(i:only-child)+.replies{margin-left:0}
+ #game #scriptStage[data-blocking=call] .sceneBody,
+ #game #scriptStage .sceneBody:has(.crewName){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px}
+ #game #scriptStage .sceneBody:has(.nameform) p{grid-column:1/-1}
+ #game #scriptStage .sceneBody:has(.nameform) .nameform{margin-top:12px}
+}
+@media(max-aspect-ratio:4/5){
+ #game #scriptStage:is([data-blocking=call],[data-blocking=flock]) #panorama{
+  height:78%;background-position:49% 14%;transform-origin:49% 34%
+ }
+ #game #scriptStage[data-blocking=call] #panorama{background-position:47% 28%}
+ #game #scriptStage:is([data-blocking=call],[data-blocking=flock]) .vignette{
+  background:linear-gradient(#03132b99,transparent 20%,transparent 46%,#0513299c 66%,#051329 77%)
+ }
+ #game #scriptStage #chapter{gap:6px;left:14px;max-width:calc(100% - 177px)}
+ #game #scriptStage #chapter b{font-size:16px;line-height:1.09}
+ #game #scriptStage #chapter small{font-size:11px}
+ #game #scriptStage #chapter img{width:31px;height:34px}
+ #game #scriptStage .sceneTools{right:14px;gap:6px}
+ #game #scriptStage .sceneTools .small{font-size:15px;padding-inline:13px}
+ #game #scriptStage .sceneTools button.icon{width:41px;height:41px}
+ #game #scriptStage #speech .byline{font-size:clamp(25px,7.5vw,35px)}
+ #game #scriptStage #speech .sceneBody p{font-size:clamp(17px,4.7vw,21px);line-height:1.34}
+ #game #scriptStage .sceneFoot{margin-top:12px;gap:8px}
+ #game #scriptStage .replies{gap:7px}
+ #game #scriptStage .replies .btn{font-size:16px;min-height:44px}
+ #game #scriptStage .replies:has(.btn:nth-child(2)){flex:1 0 100%;display:flex}
+ #game #scriptStage .replies:has(.btn:nth-child(2)) .btn{flex:1;min-width:min(110px,34%)}
+ #game #scriptStage .sceneFoot:has(.btn:nth-child(2)) .pips{display:none}
+ #game #scriptStage #castFrame.castPair{width:100%}
+ #game #scriptStage #castFrame.castPair>div{width:67%}
+ #game #scriptStage #castFrame .sceneLeft{left:-10%}
+ #game #scriptStage #castFrame .sceneRight{right:-10%}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #game #scriptStage{--edge-x:max(3.4vw,env(safe-area-inset-left),env(safe-area-inset-right),12px);--edge-y:max(9px,env(safe-area-inset-bottom))}
+ #game #scriptStage:is([data-blocking=call],[data-blocking=solo],[data-blocking=partner],[data-blocking=pair]){
+  grid-template-columns:45% 55%;grid-template-rows:calc(var(--top) + 43px) minmax(0,1fr)
+ }
+ #game #scriptStage[data-blocking=call] #panorama{width:62%;background-position:45% center}
+ #game #scriptStage:is([data-blocking=call],[data-blocking=solo],[data-blocking=partner],[data-blocking=pair]) .vignette{
+  background:linear-gradient(90deg,transparent,transparent 25%,#041632d9 47%,#041632 74%),linear-gradient(#06183286,transparent 34%)
+ }
+ #game #scriptStage #chapter b{font-size:16px}
+ #game #scriptStage #chapter img{width:34px;height:34px}
+ #game #scriptStage #chapter small{font-size:11px}
+ #game #scriptStage .sceneTools .small,#game #scriptStage .sceneTools button.icon{min-height:37px;height:37px;font-size:14px}
+ #game #scriptStage .sceneTools button.icon{width:37px}
+ #game #scriptStage:is([data-blocking=solo],[data-blocking=partner],[data-blocking=pair]) #castFrame{
+  grid-column:1;grid-row:2;width:100%;height:100%;translate:0 0;align-self:end;scale:none
+ }
+ #game #scriptStage:is([data-blocking=call],[data-blocking=solo],[data-blocking=partner],[data-blocking=pair]) #speech{
+  grid-column:2;grid-row:2;max-height:100%;padding:6px var(--edge-x) var(--edge-y) 9px;
+  align-self:center;background:transparent;box-shadow:none;margin:0
+ }
+ #game #scriptStage #speech .sceneBody p{font-size:16px;line-height:1.25}
+ #game #scriptStage #speech .byline{font-size:23px;margin-bottom:5px}
+ #game #scriptStage .sceneFoot{margin-top:9px;gap:6px}
+ #game #scriptStage .replies .btn{font-size:15px;min-height:39px;padding:6px 13px;min-width:90px}
+ #game #scriptStage .nameform{font-size:15px;gap:8px;margin-top:8px}
+ #game #scriptStage .nameform input{min-height:38px;font-size:16px;padding:4px 10px}
+ #game #scriptStage .sceneFoot:has(.btn:nth-child(2)) .pips{display:none}
+}
+@media(max-width:374px){
+ #game #scriptStage #chapter img{display:none}
+ #game #scriptStage #speech .sceneBody p{font-size:16px}
+ #game #scriptStage .sceneFoot .replies .btn{padding:7px 11px;font-size:15px}
+}
+#game #scriptStage[data-motion=still] *,#game #scriptStage[data-motion=still] *:after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#game #scriptStage *,#game #scriptStage *:after{animation:none!important;transition:none!important}}

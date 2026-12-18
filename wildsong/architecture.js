@@ -2,14 +2,15 @@
 // Illustrations follow the existing objects, including those moved by harbour
 // plans and quest flags. Painting them never writes to the collision grid.
 const harbourIllustrations=new Map();
-function islandDrawing(key){
+function islandDrawing(key,directory='architecture'){
  if(!key||typeof Image==='undefined')return null;
- let picture=harbourIllustrations.get(key);
+ const url=directory+'/'+key+'.webp';
+ let picture=harbourIllustrations.get(url);
  if(!picture){
   picture=new Image();
   picture.decoding='async';
-  picture.src='architecture/'+key+'.webp';
-  harbourIllustrations.set(key,picture)
+  picture.src=url;
+  harbourIllustrations.set(url,picture)
  }
  // Render the original sprite until the requested pack has arrived.
  return picture.complete&&picture.naturalWidth?picture:null
@@ -46,9 +47,12 @@ function islandArchitecture(p){
   // Dedicated stations and expedition sites keep their existing equipment.
   if(S.area==='rail'||S.area==='soundings')return null;
   if(id==='lookout')return regionalArt(i,passageTowers[i]);
-  if(id==='light'&&i===7||id==='winch'&&i===4)return regionalArt(i,'spire');
+  if(id==='light'&&i===7)return regionalArt(i,'spire');
   if(id==='heal'&&S.area==='passage')return islandDrawing('spring');
-  if(id==='guild'&&(i===5||i===6))return regionalArt(i,'spire');
+  if(id==='watch'||id==='dig'||id==='duets'||id==='spices'||id==='lowpool')return islandDrawing(id,'land');
+  if(id==='guild')return i===5||i===6?regionalArt(i,'spire'):islandDrawing(id,'land');
+  if(id==='print2')return islandDrawing('shed'+i,'land');
+  if(id==='winch')return islandDrawing('machine'+i,'land');
   if(townDrawings[id])return regionalArt(i,townDrawings[id]);
   if(p.pad)return islandDrawing('balloon');
   if(sharedDrawings[id])return islandDrawing(sharedDrawings[id])

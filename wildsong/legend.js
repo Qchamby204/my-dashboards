@@ -219,7 +219,7 @@ function witnessTrail(t,X,Y,u){
  const beacon=z.id===54;
  const foot=z.id===51?thingsMap.get('port'):beacon?thingsMap.get('light'):z;
  if(!foot||!(beacon||!pact(z.id)))return;
- const x=X(foot.x),y=Y(foot.y);
+ const x=X(foot.x,foot.y),y=Y(foot.y);
  if(x< -u*6||y< -u*5||x>innerWidth+u*6||y>innerHeight+u*6)return;
  c.save();c.translate(x,y);c.scale(u/24,u/24);
  const circle=(x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};

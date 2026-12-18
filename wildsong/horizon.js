@@ -1,0 +1,218 @@
+'use strict';
+// The walkable islands are projected onto a receding plane. The simulation,
+// pathfinder, world clock and saves continue to use the original tile grid.
+const coastlineCamera=(()=>{
+ const skyline=[],cutouts=new WeakMap();
+ let activeView=null,plate=null,prior=[],key='',currentSky=null;
+ const colours=['#d6f3ff','#adf6ff','#e79365','#c2f8d8','#ffd593','#d4f4ff','#a794e6','#fff1c2'];
+ const clamp=(low,x,high)=>Math.max(low,Math.min(x,high));
+ function canvasOf(w,h){
+  const el=document.createElement('canvas');el.width=Math.ceil(w);el.height=Math.ceil(h);return el
+ }
+ function measure(w,h){
+  return Math.min(Math.max(w/16.1,h/12.4),w/8.35,h/8.85,134)
+ }
+ function optics(w,h,unit,cx,cy){
+  // y is positive towards the viewer. Forward projection and the inverse
+  // used for taps share the same focal length and vanishing point.
+  const mid=w/2,centre=h*(w<h?.593:.61),line=-h*.032;
+  const depth=centre-line,pitch=unit*.752/depth;
+  const ratio=y=>1/Math.max(.202,1-(y-cy)*pitch);
+  const scale=y=>unit*ratio(y);
+  const X=(x,y=cy)=>mid+(x-cx)*scale(y);
+  const Y=y=>line+depth*ratio(y);
+  const row=sy=>cy+(1-depth/Math.max(1,sy-line))/pitch;
+  const inverse=(sx,sy)=>{
+   const y=row(sy);
+   return [(sx-mid)/scale(y)+cx,y]
+  };
+  const edge=Math.max(h*.215,Y(cy-24));
+  const top=row(edge),bottom=row(h),left=cx-mid/scale(top)-.5,right=2*cx-left;
+  return {scale,X,Y,row,inverse,edge,top,bottom,left,right,mid,centre,w,h,cx,cy,unit}
+ }
+ function prepare(i){
+  if(typeof Image==='undefined')return;
+  if(!skyline[i])skyline[i]=artLoad('horizon/'+i+'.webp')
+ }
+ function sky(t){
+  const {w,h,cx,cy,edge}=this,i=S.i;
+  prepare(i);
+  const im=skyline[i];
+  const colour=colours[i];
+  const height=edge+h*.089;
+  const width=Math.max(w*1.06,height*3.69);
+  // The skyline slides much more slowly than the town. The landmark stays
+  // visible on narrow devices even at the edges of the island.
+  const landmark=[.588,.5,.53,.51,.516,.5,.557,.517][i];
+  const pan=Math.tanh((cx-south())/26)*Math.min(w*.21,width*.16);
+  const sx=clamp(w-width,w*.522-landmark*width-pan,0);
+  const sy=height*(.018+.026*Math.sin(cy*.064));
+  if(!currentSky||currentSky.index!==i||currentSky.ready!==!!im?.naturalWidth||currentSky.height!==height||currentSky.width!==width){
+   const board=canvasOf(Math.min(1880,width*1.7),Math.min(700,height*1.75));
+   const z=board.getContext('2d'),a=board.width,b=board.height;
+   const bg=z.createLinearGradient(0,0,0,b);bg.addColorStop(0,'#3d88ce');bg.addColorStop(.6,colour);bg.addColorStop(1,'#fff6d9');z.fillStyle=bg;z.fillRect(0,0,a,b);
+   if(im?.naturalWidth)z.drawImage(im,0,0,a,b);
+   const fade=z.createLinearGradient(0,0,0,b);
+   fade.addColorStop(0,'#fff');fade.addColorStop(edge/height+.008,'#fff');fade.addColorStop(.80,'#ffffff83');fade.addColorStop(.92,'#ffffff16');fade.addColorStop(1,'#ffffff00');
+   z.globalCompositeOperation='destination-in';z.fillStyle=fade;z.fillRect(0,0,a,b);
+   currentSky={board,index:i,ready:!!im?.naturalWidth,height,width}
+  }
+  const mist=c.createLinearGradient(0,edge-2,0,edge+h*.23);
+  mist.addColorStop(0,colour+'ff');mist.addColorStop(.24,colour+'db');mist.addColorStop(.56,colour+'28');mist.addColorStop(1,colour+'00');
+  c.fillStyle=mist;c.fillRect(0,edge-2,w,h*.24);
+  c.drawImage(currentSky.board,sx,Math.min(-1,-sy),width,height+Math.max(1,sy));
+  if(!im?.naturalWidth||!t)return;
+  // Beacons, distant birds, and a moving glint on the water.
+  if(i===0||i===4||i===7){
+   const x=sx+landmark*width,y=height*[.187,0,0,0,.108,0,0,.211][i]-sy;
+   const r=height*(.045+.04*(.5+.5*Math.cos(.0027*t)));
+   c.save();c.globalCompositeOperation='screen';poolLight(x,y,r,'#fff2a5',.8);
+   if(i===0)watchSpark(x,y,r*.57,'#fff7be');
+   c.restore()
+  }
+  if([0,1,3,5,7].includes(i)){
+   const cycle=t*.000036%1;
+   for(let j=0;j<4;j++){
+    const x=cycle*(w+156)-64+j*14,y=h*(.143+.019*Math.sin(cycle*8+j*.4))+j*3;
+    const b=3.4+j*.64,wing=b*(.39+.56*Math.sin(t*.011+j*5));
+    c.beginPath();c.moveTo(x-b,y-wing);c.quadraticCurveTo(x-2,y-wing,x,y);c.quadraticCurveTo(x+1,y-wing,x+b,y-wing*.72);
+    c.lineWidth=1.4;c.strokeStyle='#0e3a60a8';c.stroke()
+   }
+  }
+ }
+ function ground(get,span,px){
+  const {cx,cy,w,h,edge,top,bottom,mid,row,scale}=this;
+  const d=Math.min(1.65,dpr,Math.sqrt(2550000/(w*h)));
+  const first=Math.floor((top+.5)/span)*span,entries=[];
+  for(let y=first;y<bottom+.5;y+=span){
+   const dx=mid/scale(Math.max(top,y-.5))+1;
+   for(let x=Math.floor((cx+.5-dx)/span)*span;x<cx+.5+dx;x+=span){
+    entries.push({el:get(x,y),x,y})
+   }
+  }
+  this.sections=entries.length;
+  const scene=[cx,cy,w,h,d,this.unit].join('|');
+  // Reuse the completed floor when the player stops. New art and changes
+  // to a bridge invalidate a section even when the camera does not move.
+  if(!plate||scene!==key||entries.length!==prior.length||entries.some((e,n)=>prior[n]!==e.el)){
+   key=scene;prior=entries.map(e=>e.el);
+   const pw=Math.ceil(w*d),ph=Math.ceil(h*d);
+   if(!plate||plate.width!==pw||plate.height!==ph)plate=canvasOf(pw,ph);
+   const z=plate.getContext('2d');
+   z.imageSmoothingEnabled=true;
+   // Short horizontal spans keep terrain projected without deforming scenery.
+   const limit=Math.max(2,Math.round(2*d));
+   for(const {el,x,y} of entries){
+    const start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y-.5)*d)),end=Math.min(ph,Math.round(this.Y(y+span-.5)*d));
+    for(let sy=start;sy<end;sy+=limit){
+     const ey=Math.min(end,sy+limit);
+     const v0=row(sy/d),v1=row(ey/d),s=scale((v0+v1)/2);
+     const l=Math.round((mid+(x-.5-cx)*s)*d),r=Math.round((mid+(x-.5+span-cx)*s)*d);
+     if(r<=0||l>=pw)continue;
+     const a=clamp(0,(v0+.5-y)*px,span*px-.05),b=clamp(a+.05,(v1+.5-y)*px,span*px);
+     z.drawImage(el,0,a,px*span,b-a,l,sy,r-l,ey-sy)
+    }
+   }
+  }
+  c.drawImage(plate,0,0,w,h)
+ }
+ function visible(y){
+  return y>=this.top-.48&&y<=this.bottom+6.2
+ }
+ function tap(sx,sy){
+  for(let j=this.hit.length-1;j>=0;j--){
+   const {p,x,y,w,h}=this.hit[j];
+   if(Math.abs(sx-x)<Math.max(13,w*.445)&&sy>=y-h*.94&&sy<y+5)return p
+  }
+  return null
+ }
+ function mark(p,x,y,w,h){
+  if((p.id||p.buddy)&&y>=this.edge+6&&h>10)this.hit.push({p,x,y,w,h})
+ }
+ function shadow(img,x,y,w,h,alpha){
+  if(!img.naturalWidth||h<15||w<12||y<this.h*.28)return;
+  let mask=cutouts.get(img);
+  if(!mask){
+   const s=Math.min(1,96/Math.max(img.naturalWidth,img.naturalHeight));
+   mask=canvasOf(img.naturalWidth*s,img.naturalHeight*s);
+   const z=mask.getContext('2d');
+   z.drawImage(img,0,0,mask.width,mask.height);
+   z.globalCompositeOperation='source-in';z.fillStyle='#141738';z.fillRect(0,0,mask.width,mask.height);
+   cutouts.set(img,mask)
+  }
+  c.save();c.translate(x,y-h*.038);c.transform(1,0,.34,-.245,0,0);c.globalAlpha*=alpha;
+  c.drawImage(mask,-w/2,-h,w,h);c.restore()
+ }
+ function view(){
+  if(!onMainland()||wideView){
+   if(activeView){prior=[];key='';plate=null;currentSky=null}
+   return activeView=null
+  }
+  const v=optics(innerWidth,innerHeight,unit,camX,camY);
+  return activeView=Object.assign(v,{ground,sky,visible,shadow,mark,hit:[],tap})
+ }
+ return {optics,measure,prepare,view,get active(){return activeView&&!wideView&&onMainland()?activeView:null}}
+})();
+
+// Treat the strings of lights as objects in the street. Depth sorting lets
+// travellers step in front of them, instead of painting flags over faces.
+function streetBanners(){
+ const rows=bellCoast()?[[27,37,39.2],[29,35,45.8],[43,57,48.1],[43,57,57.8],[15,22,50.1],[73,87,81.2]]:[[south()-5,south()+5,38.1]];
+ if(keyCoast())for(const [x,y] of [[21,46],[28,46],[27,67],[78,53],[125,72.4],[62,74]])rows.push([x,x+8,y]);
+ const [v,,a,b,peak]=islandPlans[S.i];
+ for(const [cx,cy] of [v,a,b,peak]){
+  rows.push([cx-7,cx-3,cy-.7],[cx+3,cx+7,cy-.7])
+ }
+ return rows.map(([x,end,y],j)=>({x,end,y,streamer:true,lamps:bellCoast()&&j<6,high:j===0}))
+}
+function hangBunting(p,t,v){
+ const u=v.scale(p.y),base=v.Y(p.y),left=v.X(p.x,p.y),right=v.X(p.end,p.y);
+ const y=base-u*(p.high?3.28:2.78),sag=Math.min((right-left)*.088,u*.68);
+ if(right<0||left>v.w||base<v.edge+v.h*.08||y>v.h||y<v.edge*.72)return;
+ const distance=v.cy-p.y;
+ // The near strings dissolve when the party passes underneath.
+ const visible=lim((distance+.9)*.76,0,1);
+ if(!visible)return;
+ const flag=['#ca3829','#0e9fa6','#d55128','#269346','#c68a15','#439bd9','#9153bd','#2249b7'][S.i];
+ c.save();c.globalAlpha=visible;
+ c.lineWidth=Math.max(1,u*.034);c.strokeStyle='#532421';
+ c.beginPath();c.moveTo(left,y);c.quadraticCurveTo((left+right)*.5,y+2*sag,right,y);c.stroke();
+ for(const post of [left,right]){
+  c.fillStyle='#54362c';c.fillRect(post-.06*u,y-.13*u,.12*u,base-y+.13*u);
+  c.fillStyle='#fbcd70';c.fillRect(post-.05*u,y-.09*u,.035*u,base-y);
+  c.beginPath();c.arc(post,y-.1*u,.093*u,0,2*Math.PI);c.fill()
+ }
+ const count=Math.max(5,Math.round((p.end-p.x)*(p.lamps?1:1.25)));
+ for(let k=0;k<count;k++){
+  const q=(k+.5)/count,x=left+(right-left)*q,h=y+sag*4*q*(1-q);
+  c.save();c.translate(x,h);c.rotate(Math.sin(t*.002+x*.012)*.096);
+  if(p.lamps){
+   if(festivalNight())poolLight(0,u*.32,u*.66,'#ffbe59',.63);
+   lanternPaper(u*.184,k%3===1,festivalNight())
+  }else{
+   const w=u*.22,d=u*.43;
+   c.fillStyle=k%2===0?flag:'#ffe8a0';c.strokeStyle='#52272a94';c.lineWidth=.8;
+   c.beginPath();c.moveTo(-w,0);c.lineTo(w,0);c.lineTo(w*.18,d);c.closePath();c.fill();c.stroke();
+   c.fillStyle=k%2===0?'#ffefaa':flag;c.fillRect(-w,.045*u,w*2,.041*u)
+  }
+  c.restore()
+ }
+ c.restore()
+}
+
+// Reuse the battle art at field scale. Only load the current partner's
+// sheet and leave its normal portrait visible while the pixels arrive.
+let walkingPartnerId=0,walkingPartnerArt;
+function paintPartner(id,t,x,y,w,h){
+ if(id<1||id>9||!t||motionLow)return false;
+ if(walkingPartnerId!==id){
+  walkingPartnerId=id;walkingPartnerArt=artLoad('presence/'+id+'.webp')
+ }
+ const a=walkingPartnerArt,n=a.naturalWidth/2;
+ if(!n||!a.complete)return false;
+ const phase=t/(id%3===0?4410:3270)%1;
+ const frame=clock?1:phase<.3||phase>.72?0:phase<.43||phase>.63?1:phase<.5||phase>.55?2:3;
+ const side=Math.max(w,h);
+ c.drawImage(a,(frame%2)*n,(frame>>1)*n,n,n,x-side*.5,y-side,side,side);
+ return true
+}

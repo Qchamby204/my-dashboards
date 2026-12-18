@@ -116,6 +116,7 @@ const battleMotion=(()=>{
   })),options);
   anim.onfinish=anim.oncancel=()=>src.classList.toggle('onStrike',false);
   battleCoda.pan(p);
+  if(p.melee&&!p.gentle)battlePresence.print(src,id,-p.d,heavy,p.charge-20);
   pose(src,p.charge*.88,p.melee?448:402,id);
   voiceMotion(src,'attack',486);
   return p
@@ -141,6 +142,7 @@ const battleMotion=(()=>{
   const relief=dst.querySelector(blocked?'.guardShell':'.actor');
   if(relief?.animate)relief.animate([{filter:'brightness(1)'},{filter:'brightness('+(blocked?1.95:1.58)+')',offset:.2},{filter:'brightness(1)'}],{duration:Math.min(ms,178)*rate()});
   if(!blocked)voiceMotion(dst,'hit',ms);
+  if(blocked||heavy||p.melee)battlePresence.print(dst,id,d,heavy,blocked?8:Math.round(ms*.61));
  }
  function brace(){
   if(motionLow)return;

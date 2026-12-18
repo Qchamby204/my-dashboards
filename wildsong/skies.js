@@ -15,8 +15,8 @@ function coastAtmosphere(t,X,Y,u){
  if((late||dusk||sky==='rain')&&!dark){
   for(const key of ['shop','heal','home','studio','station','inn','worksite','gym','camp','port','bazaar']){
    const p=thingsMap.get(key);if(!p)continue;
-   poolLight(X(p.x),Y(p.y-.77),u*1.83,'#ffb24f',late?.39:.22);
-   poolLight(X(p.x),Y(p.y-.45),u*.44,'#fff0a2',late?.46:.19)
+   poolLight(X(p.x,p.y),Y(p.y-.77),u*1.83,'#ffb24f',late?.39:.22);
+   poolLight(X(p.x,p.y),Y(p.y-.45),u*.44,'#fff0a2',late?.46:.19)
   }
  }
  if(sky==='rain'){

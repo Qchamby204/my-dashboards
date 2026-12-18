@@ -257,12 +257,12 @@ function regionalLight(t,X,Y,u){
  if(i===6){
   c.fillStyle=i===6?'#1d0d4345':'#25223c44';c.fillRect(0,0,w,h);
   for(let p of landmarks.filter(a=>!a.mon&&!a.who)){
-   let x=X(p.x),y=Y(p.y-.7);if(x< -160||x>w+160||y< -160||y>h+160)continue;
+   let x=X(p.x,p.y),y=Y(p.y-.7);if(x< -160||x>w+160||y< -160||y>h+160)continue;
    let r=u*(1.95+.12*Math.sin(t*.004+p.x)),g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffc57178');g.addColorStop(1,'#ffc57100');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
   }
  }
  // Kite flags and harbour bunting over the village and each trailhead.
- if(!bellCoast()&&(!isPassage()||site)){
+ if(!coastlineCamera.active&&!bellCoast()&&(!isPassage()||site)){
   const x=isPassage()?mirrorX(14):south(),y=isPassage()?40.5:37.2;
   const col=['#e0454d','#14b5bd','#ff782c','#76ca54','#f2a820','#3b91ed','#bb6bdf','#feb321'][i];
   for(let a=0;a<2;a++){
@@ -277,7 +277,7 @@ function regionalLight(t,X,Y,u){
  }
  if(restored&&site){
   for(let j=0;j<4;j++){
-   let a=t*.00065+1.58*j,x=X(site.x+Math.sin(a)*3.4),y=Y(site.y-2.75+Math.cos(a)*1.1+j%2*.57);
+   let a=t*.00065+1.58*j,x=X(site.x+Math.sin(a)*3.4,site.y),y=Y(site.y-2.75+Math.cos(a)*1.1+j%2*.57);
    let im=wildArt[locationData().w[0]];if(im?.naturalWidth)c.drawImage(im,x,y,u*.67,u*.67)
   }
  }

@@ -10,6 +10,24 @@ const index = absolute('index.html');
 const pending = new Map(), recent = new Map();
 const disk = () => caches.open(cacheName).catch(() => null);
 self.addEventListener('activate', event => event.waitUntil((async () => {
+  // Keep immutable packs and versioned resources already downloaded, even
+  // when a player has another session open. A changed or unversioned shell
+  // (including index.html) is always fetched for the new version.
+  try {
+    const old = (await caches.keys()).filter(s => s.startsWith(prefix) && s !== cacheName);
+    const allowed = new Set([...Object.keys(GAME.packs),...GAME.files.filter(p=>p.includes('?v='))].map(absolute));
+    if (old.length) {
+      const dest=await disk();
+      for(const name of old) {
+        const src=await caches.open(name);
+        const keys=(await src.keys()).filter(k=>allowed.has(k.url));
+        for(let n=0;n<keys.length;n+=4)await Promise.all(keys.slice(n,n+4).map(async req=>{
+          const entry=await src.match(req);
+          if(entry)await dest.put(req,entry)
+        }))
+      }
+    }
+  } catch {}
   await self.clients.claim();
   try {
     const old = (await caches.keys()).filter(s => s.startsWith(prefix) && s !== cacheName);
@@ -112,6 +130,9 @@ async function download(store, remaining) {
 }
 self.addEventListener('message', event => {
   const action = event.data?.type;
+  if (action==='wildfront-launch' && event.source?.url.split(/[?#]/)[0]===absolute('play.html')) {
+    event.waitUntil(self.skipWaiting());return
+  }
   if (!event.source?.url.startsWith(root) || !event.ports[0] ||
       !['wildsong-check','wildsong-install'].includes(action)) return;
   event.waitUntil((async () => {
