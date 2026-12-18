@@ -65,9 +65,11 @@ function mapTap(e){
  const view=coastlineCamera.active;
  if(view)[x,y]=view.inverse(e.clientX,e.clientY);
  const hit=view?.tap(e.clientX,e.clientY);
- let p=findTap(e,x,y,view,hit);
+ const p=findTap(e,x,y,view,hit);
+ const buddy=!mount()&&!clock&&(hit?.buddy||Math.abs(x-buddyX)<Math.max(.62,19/unit)&&Math.abs(y-(buddyY-.24))<Math.max(.66,20/unit));
+ if(wayfinder.tap(e,p||buddy))return;
  if(p){go(p.id,true);return}
- if(!mount()&&!clock&&(hit?.buddy||Math.abs(x-buddyX)<Math.max(.62,19/unit)&&Math.abs(y-(buddyY-.24))<Math.max(.66,20/unit)))return checkIn();
+ if(buddy)return checkIn();
  if(view&&e.clientY<view.edge)return;
  onArrival=null;routeFeedback();
  let u=Math.round(x),v=Math.round(y),r=route(S.x,S.y,u,v);if(!r)r=route(S.x,S.y,u,v,true);
@@ -161,10 +163,10 @@ function renderMap(t){
  if(S.area==='vault')vaultFloor(t,X,Y,u);
  if(targetTile&&(!view||view.visible(targetTile[1]))){c.beginPath();c.strokeStyle='#fffcc9';c.lineWidth=3;c.ellipse(X(...targetTile),Y(targetTile[1]),u*.32,u*.19,0,0,7);c.stroke()}
  if(railMode()&&!motionLow)railWeather(t,X,Y,u);
- if(guiding||path.length){
+ if(!onArrival&&path.length&&targetTile){
   c.save();
   if(view){c.beginPath();c.rect(0,view.edge,ww,hh);c.clip()}
-  pathLight(t,X,Y,u,path.length?path:bestTrail(focus));c.restore()
+  pathLight(t,X,Y,u,path);c.restore()
  }
  if(focus&&active(focus)&&(!focus.legend||foundLair(focus.legend))&&Math.abs(focus.x-tx)*u<ww/2+u*2&&Math.abs(focus.y-ty)*u<hh/2+u*2)
   trailFocus(focus,t,X(focus.x,focus.y+.43),Y(focus.y+.43),view?view.scale(focus.y+.43):u);
@@ -262,8 +264,9 @@ function renderMap(t){
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
+ const showingRoute=wayfinder.draw(t,X,Y,u,view,focus);
  drawFieldLabels(tags,focus,t,u);
- coastBearing(focus,X,Y,u);
+ if(!showingRoute)coastBearing(focus,X,Y,u);
  if(!onMainland()&&!vaultMode&&!motionLow&&[2,4,5,6,7].includes(S.i))for(let l=0;l<70;l++){
  c.fillStyle=['','','#ffc477b0','','#b5d2f055','#ffffffbc','#c6b6ff90','#ffe7a0ba'][S.i];
  c.fillRect((rd(l,24)*ww+t*.015)%ww,(rd(l,11)*hh+t*(S.i===4?.43:.037))%hh,3,S.i===4?13:3)}

@@ -24,7 +24,11 @@ function reelStart(title,bg,rows,end,opts={}){
 }
 function sceneSound(){toggleSound();over.querySelector('.sceneTools button').innerHTML=ico(sound?'sound':'mute')}
 function exitReel(){let cb=reel.opts.exit;reel=null;chapterSound=false;closeUI();cb?.()}
-function skipReel(){let cb=reel.opts.skip;if(!cb)return;reel=null;chapterSound=false;closeUI();cb()}
+function captureSceneInput(o={}){
+ if(o.pet){const nick=nickText($('starterName')?.value);if(nick){S.team[0].nick=nick;save();hud()}}
+ if(o.input)heroName=Array.from(($('heroInput')?.value||'').replace(/[^\p{L}\p{M}0-9 '’\-]/gu,'').trim()).slice(0,16).join('')||'Rowan';
+}
+function skipReel(){let cb=reel.opts.skip;if(!cb)return;captureSceneInput(reel.rows[reel.n][2]);reel=null;chapterSound=false;closeUI();cb()}
 function renderLine(){
  let r=reel,[who,sentence,opts={}]=r.rows[r.n];
  let bg=opts.bg||r.bg;
@@ -47,8 +51,7 @@ function nextLine(j){
  if(!reel)return;
  let r=reel,o=r.rows[r.n][2]||{};
  if(o.choices&&j===undefined)return;
- if(o.pet){const nick=nickText($('starterName')?.value);if(nick){S.team[0].nick=nick;save();hud()}}
- if(o.input)heroName=$('heroInput').value.trim().replace(/[^\p{L}0-9 '\-]/gu,'').slice(0,16)||'Rowan';
+ captureSceneInput(o);
  if(o.choices&&o.choices[j]?.[1]()===false)return;
  if(++r.n<r.rows.length)return renderLine();
  reel=null;chapterSound=false;closeUI();r.end()

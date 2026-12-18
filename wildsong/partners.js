@@ -217,7 +217,7 @@ function checkIn(){
  const clue=!find?'':find.mon?'An unfamiliar call in the grass.':find.id==='verse'?'A bottle is glinting in the dark.':find.id==='skiff'?'A light is blinking beside the pier.':'Something is shining off the path.';
  const info=nearby?'<div class="followHint"><div>'+clue+'<small>'+nearby.steps.length+' steps away</small></div>'+btn('Follow',"go('"+find.id+"')",'small primary')+'</div>':'';
  const bg=isPassage()?routeArt(S.i):railMode()?stopArt(S.i):vaultMode?backdrop(ch().art):bgLocal();
- modal(name(m),'<div class="stack"><button class="petPortrait petTalk" aria-label="Whistle to your partner" style="background-image:linear-gradient(#13284428,#13284488),url('+bg+')" onclick="callBack()">'+img(m.id,m.glow?'prismatic':'')+'<span>'+ico('note')+' Whistle</span></button>'+band(m)+'<p>'+reaction(m)+'</p>'+info+btn('Companions','companions('+index+')','sea')+'<div class="grid">'+btn('Memories','logbook('+index+')','small')+btn('Party','teamUI()','small')+'</div></div>');cry(m.id)
+ modal(name(m),'<div class="stack"><button class="petPortrait petTalk" aria-label="Whistle to your partner" style="background-image:linear-gradient(#13284428,#13284488),url('+bg+')" onclick="callBack()">'+img(m.id,m.glow?'prismatic':'')+'<span>'+ico('note')+' Whistle</span></button>'+band(m)+'<p>'+reaction(m)+'</p>'+info+btn(ico('heart')+' Play together','playWithFriend('+index+',checkIn)','primary')+btn('Companions','companions('+index+')','sea')+'<div class="grid">'+btn('Memories','logbook('+index+')','small')+btn('Party','teamUI()','small')+'</div></div>');cry(m.id)
 }
 function callBack(){
  const m=lead(),el=over.querySelector('.petTalk img');

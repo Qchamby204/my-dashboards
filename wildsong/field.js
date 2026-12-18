@@ -172,7 +172,7 @@ function signLabel(p,x,y,s,w,h,main){
  c.fillStyle=main?'#392137':'#fff9e8';c.fillText(s,x+(main?10:0),y-h*.48);c.restore()
 }
 function findTap(e,x,y,view=null,hit=null){
- const label=hitSigns.find(b=>e.clientX>=b.left-3&&e.clientX<=b.left+b.w+3&&e.clientY>=b.top-3&&e.clientY<=b.top+b.h+3);
+ const label=fieldLabelAt(e);
  if(label&&active(label.p))return label.p;
  if(view){
   if(hit?.id&&active(hit))return hit;
@@ -180,4 +180,7 @@ function findTap(e,x,y,view=null,hit=null){
   return landmarks.find(p=>active(p)&&Math.abs(x-p.x)<.51&&Math.abs(y-p.y)<.47)
  }
  return landmarks.filter(p=>active(p)&&Math.abs(x-p.x)<=Math.max(.72,p.w*.47)&&y<=p.y+.6&&y>=p.y+.5-p.h).sort((p,q)=>q.y-p.y)[0]
+}
+function fieldLabelAt(e){
+ return hitSigns.find(b=>e.clientX>=b.left-3&&e.clientX<=b.left+b.w+3&&e.clientY>=b.top-3&&e.clientY<=b.top+b.h+3)
 }

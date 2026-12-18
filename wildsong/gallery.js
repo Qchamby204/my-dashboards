@@ -92,6 +92,7 @@ function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
    <canvas id="wildPainting" aria-hidden="true"></canvas>
    ${coil}<img class="firstStrike" src="${attackArt(id,alternate)}" alt="">
    <canvas class="firstSpark" aria-hidden="true"></canvas>
+   <button id="wildPet" aria-label="Play with ${names[id]}">${ico('heart')} Play</button>
    <button id="wildFight" aria-label="Battle with ${names[id]}">${ico('crest')} Battle</button>
    <div class="wildCaption" aria-live="polite">
     <div><h2>${title}</h2><small>${bookId(id)} · ${moves['s'+id].name}</small></div>${type(t)}
@@ -127,13 +128,15 @@ function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
    $('wildNext').onclick=()=>show(index+1,false,'wildNext')
   }
   $('wildBack').onclick=toGrid;
-  $('wildFight').onclick=()=>{
+  $('wildPet').onclick=()=>visit('wildPet',wildPlaytime);
+  $('wildFight').onclick=()=>visit('wildFight',arenaDesk);
+  function visit(button,open){
    // Restore the exact search, paused pose and chosen form after an exhibition.
    const book=root.closest('.modal'),leave=esc;
    stopPlayback?.();stopPlayback=null;
-   arenaDesk(id,()=>{
+   open(id,()=>{
     over.replaceChildren(book);esc=leave;focusOverlay(true);
-    show(index,alternate,'wildFight')
+    show(index,alternate,button)
    })
   };
   $(focus).focus({preventScroll:true})

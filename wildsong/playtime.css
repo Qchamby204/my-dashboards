@@ -1,0 +1,109 @@
+/* Let the full portrait double as the invitation to play. */
+#game .pickTime{position:absolute;inset:0;display:flex;justify-content:center;align-items:end;width:100%;height:100%;z-index:2}
+#game .pickTime span,#game #wildPet{
+ display:flex;align-items:center;justify-content:center;gap:5px;color:#fff4c9;background:#081d37e8;
+ border:1px solid #ffde95;box-shadow:var(--rim);border-radius:25px;font:800 15px Nunito,system-ui;
+ padding:6px 14px;min-height:40px
+}
+#game #wildPet{position:absolute;top:9px;left:9px;min-height:44px}
+#game #wildPet svg,#game .pickTime svg{width:18px;height:18px;color:#ffaaa3}
+#game .openPorts{container-type:inline-size}
+#game .openPorts button{font-size:clamp(10px,2.99cqw,16px)}
+@media(max-width:355px){#game .openPorts button span{letter-spacing:-.04em}}
+#game #over:has(#playGarden){padding:0;backdrop-filter:none;background:#091c32}
+#playGarden{
+ --side:max(12px,env(safe-area-inset-left),env(safe-area-inset-right),2.5vw);
+ --orb:clamp(44px,6.4vmin,56px);--line:#f6d78e98;--inner:#ffffff21;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ color:#fff3cc;background:linear-gradient(130deg,#123863,#091a39 46%,#112d4c);overflow:hidden;
+ isolation:isolate;touch-action:manipulation;text-align:center
+}
+#playGarden [hidden]{display:none!important}
+#playGarden button,#playGarden a{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+#playGarden svg{width:22px;height:22px;fill:none}
+#playGarden :is(button,canvas,a):focus-visible{outline:3px solid #82ffe8;outline-offset:-3px}
+#playGarden header{
+ display:grid;grid-template-columns:var(--orb) 1fr var(--orb);align-items:center;
+ padding:max(9px,env(safe-area-inset-top)) var(--side) 9px;
+ border-bottom:2px solid var(--brass);position:relative;
+ background:radial-gradient(ellipse at bottom,#27557c9e,transparent 70%);z-index:1;box-shadow:0 4px 13px #00112d40
+}
+#playGarden .pfOrb,#playGarden .pfCycle{
+ border:1px solid var(--line);border-radius:100px;color:var(--lemon);box-shadow:var(--rim);
+ width:var(--orb);height:var(--orb);background:linear-gradient(165deg,#1a4467ee,#06152eeb)
+}
+.pfHeading{display:grid;justify-items:center;gap:1px;min-width:0}
+#pfName,#pfIsle{display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%;min-width:0}
+#playGarden #pfName{font:800 clamp(23px,4.1vmin,40px)/1.13 var(--face);letter-spacing:-.03em;text-shadow:0 2px 4px #030e2b;min-height:36px}
+#pfName span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playGarden #pfName svg:first-child{color:#ffc974}
+#playGarden #pfName svg:last-child{width:14px;rotate:90deg;fill:var(--lemon)}
+#playGarden #pfIsle{min-height:30px;color:#c6e3ee;font:800 clamp(14px,1.92vmin,19px)/1 Nunito,system-ui;padding:0 12px}
+#playGarden #pfIsle svg{width:15px;height:15px;color:var(--brass)}
+.pfStage{position:relative;min-height:0;overflow:hidden}
+#pfCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:pointer;outline-offset:-5px}
+#playGarden .pfCycle{position:absolute;gap:0;top:43%;margin-top:calc(var(--orb)*-.5);width:auto;min-width:44px;padding:2px 7px}
+#pfPrev{left:var(--side)}
+#pfNext{right:var(--side)}
+#playGarden .pfCycle img{width:calc(var(--orb) - 2px);height:calc(var(--orb) - 2px);object-fit:contain}
+#playGarden .pfCycle svg{width:17px;height:17px;fill:#ffdb89}
+#pfPrev svg{rotate:180deg}
+#pfScore,#pfReward{
+ pointer-events:none;position:absolute;padding:6px 14px;border-radius:26px;
+ font:800 clamp(14px,2.1vmin,20px)/1.24 Nunito,system-ui;
+ color:#fff6cf;background:#0a223be8;border:1px solid #ffe1a2b8;box-shadow:var(--rim);
+ white-space:nowrap;left:50%;translate:-50% 0
+}
+#pfScore{bottom:2.2%;font-variant-numeric:tabular-nums;white-space:pre}
+#pfReward{top:2.2%;background:var(--key);color:#392335}
+#playGarden footer{
+ position:relative;display:grid;justify-items:center;gap:clamp(6px,1.3vh,14px);
+ background:radial-gradient(ellipse at top,#224867 0,transparent 75%);border-top:2px solid var(--brass);
+ box-shadow:0 -4px 15px #0e224742;
+ padding:clamp(8px,1.5vh,17px) var(--side) max(14px,env(safe-area-inset-bottom),2vh)
+}
+.pfStatus{display:flex;gap:13px;align-items:center;justify-content:center;line-height:1.15;min-height:28px}
+#pfHint{font-size:clamp(14px,2.12vmin,21px);text-wrap:balance;color:#fff5db}
+#pfHearts{display:flex;align-items:center;gap:3px}
+#playGarden #pfHearts svg{width:clamp(18px,3vmin,27px);height:auto;fill:#091c34;color:#d0e1f0}
+#playGarden #pfHearts svg.full{color:#ffdac8;fill:#ff5070;filter:drop-shadow(0 0 5px #ff649183)}
+.pfRow{display:flex;align-items:center;gap:clamp(6px,1.5vw,14px);width:min(100%,660px)}
+#playGarden .pfRow :is(button:not(.pfOrb),a){
+ flex:1;min-width:0;font:800 clamp(15px,2.38vmin,23px)/1 Nunito,system-ui;
+ height:clamp(50px,7.8vh,68px);border-radius:24px;background:linear-gradient(#2b577b,#12345b 80%,#0d2747);
+ box-shadow:0 3px 0 #04112e,inset 0 2px var(--inner);color:#fff4d8;border:1px solid #83b4ce9c
+}
+#playGarden .pfRow button.current,#playGarden .pfRow a#pfSave{
+ color:#382536;background:var(--key);border-color:#ffc674;box-shadow:0 3px 0 #93551d,inset 0 2px #fff7d9
+}
+#playGarden .pfRow button.ready{background:linear-gradient(#ffffc4,#84ffd9);border-color:#ebffd1;box-shadow:0 0 16px #86ffe7a1}
+#playGarden .pfRow svg{width:clamp(20px,3.22vmin,28px);height:auto}
+#pfPrint{position:absolute;inset:0;background:#031531f5;display:grid;justify-items:center;align-items:center;
+ padding:var(--top) var(--side) var(--bottom);gap:12px;grid-template-rows:minmax(0,1fr) auto;z-index:3}
+#pfPrint img{height:100%;width:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#pfPrint .pfRow{max-width:450px}
+@media(max-width:680px){
+ #playGarden .pfCycle img{display:none}
+ #playGarden .pfCycle{padding:0;width:44px;top:47%}
+ #playGarden header{padding-top:max(6px,env(safe-area-inset-top))}
+ #playGarden .pfRow button:not(.pfOrb){height:62px;flex-direction:column;gap:4px;border-radius:18px}
+ .pfStatus{gap:8px;min-height:34px}
+ #playGarden #pfHearts{gap:1px}
+ #playGarden #pfIsle{min-height:34px}
+ #pfScore{bottom:1.6%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #playGarden header{padding-block:max(3px,env(safe-area-inset-top)) 3px}
+ #playGarden .pfHeading{display:flex;align-items:center;justify-content:center;gap:4px}
+ #playGarden footer{padding-block:4px max(7px,env(safe-area-inset-bottom));gap:3px}
+ #playGarden .pfRow button:not(.pfOrb),#playGarden .pfRow a{height:44px;flex-direction:row}
+ #playGarden .pfRow{max-width:510px}
+ #playGarden .pfStatus{min-height:20px}
+ #pfScore,#pfReward{left:var(--side);translate:0;max-width:28%;white-space:normal;padding:4px 9px}
+ #pfScore{bottom:5%}
+ #pfReward{top:5%}
+ #game .pickTime span{min-height:33px;font-size:13px}
+}
+@media(max-height:365px) and (min-width:635px){
+ #playGarden footer{grid-template-columns:1fr 1.7fr;gap:8px}
+}

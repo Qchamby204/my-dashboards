@@ -356,7 +356,7 @@ function finish(result){
  if(fresh&&m.id===10&&i===0){
  let toRoof=false;
  button='Follow the thread';after=()=>fieldScene([[4,'Look under its wing. There’s a little loop in the thread. I know that knot.',{partner:10}],[4,'Mum called it the little rabbit. She used to tie my shoes with it.',{partner:10,mood:2}],
- ...(bellCoast()&&!S.flags.roofNest?[[4,'There it goes! The other end just slipped under Kip’s bakery door. We can follow it now or come back later.',{choices:[['Follow it to Kip’s',()=>{toRoof=true}],['Stay on the trail',()=>{}]]}]]:[])],()=>{if(toRoof)go('studio');else if(destination&&thingsMap.has(destination))go(destination)},'Stay with Mira',2,false)
+ ...(bellCoast()&&!S.flags.roofNest?[[4,'There it goes! The other end just slipped under Kip’s bakery door. We can follow it now or come back later.',{choices:[['Follow it to Kip’s',()=>{toRoof=true}],['Stay on the trail',()=>{}]]}]]:[])],()=>{if(toRoof)go('studio');else if(destination&&thingsMap.has(destination))go(destination,true)},'Stay with Mira',2,false)
  }
  if(legendFight()&&m.id===132){title='A song for the road';button='Hear Cantara';after=cantaraCoda}
  if(legendFight()&&m.id===141){title='The flowering crown';button='Hear three taps';after=stagEnd}
@@ -443,12 +443,12 @@ function finish(result){
  const lesson=reserveLesson(result);
  let destination=B.resumeWalk,gained=recoverAfterWild(result)+gainBars(B.gains)+(lesson?.text||''),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
  S.safe=4;S.battle=null;B=null;save();showMap();
- if(result==='run'){if(kind==='legend'&&m.id===141)return fernRoom(5);if(under)return openDive();if(after===coveIntro)return coveIntro();if(destination&&thingsMap.has(destination))go(destination);toast(kind==='legend'?'The legend will wait at the altar.':'Slipped away safely.');return}
+ if(result==='run'){if(kind==='legend'&&m.id===141)return fernRoom(5);if(under)return openDive();if(after===coveIntro)return coveIntro();if(destination&&thingsMap.has(destination))go(destination,true);toast(kind==='legend'?'The legend will wait at the altar.':'Slipped away safely.');return}
  let levels=rewards.filter(r=>r.lv).map(r=>'<div>'+names[r.id]+' reached Lv. '+r.lv+(r.skill?' • Unlocked '+moves[r.skill].name:'')+'</div>').join('');
  function results(){
  if(destination&&thingsMap.has(destination)&&result!=='loss'&&after===closeUI){
  let place=thingsMap.get(destination).label||'treasure';
- button='Continue to '+place;after=()=>go(destination);
+ button='Continue to '+place;after=()=>go(destination,true);
  gained+=btn('Stay here','closeUI()','small wide mt')
  }
  msg(title,extra+'<p class="mt">'+story+'</p>'+bondNotes+gained+(levels?'<div class="gains mt">'+levels+'</div>':''),after,button)}

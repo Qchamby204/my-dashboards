@@ -116,5 +116,6 @@ function boot(){
  if(window.location?.hash==='#islands')islandTour()
  if(window.location?.hash==='#arena')arenaDesk()
  if(window.location?.hash==='#cup')crownCup.open()
+ if(window.location?.hash==='#playtime')wildPlaytime()
 }
 

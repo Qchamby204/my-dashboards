@@ -5,7 +5,12 @@ assert(!firstShoreStep());S.steps++;assert(firstShoreStep());
 tapCall(4);tapCall(3);tapCall(1);through();assert.equal(opponent().id,10);finish('run');
 assert.deepEqual(motif(),[4,3,1]);assert.deepEqual(loadGame().tune,[4,3,1]);
 opening(true);through();assert.deepEqual(motif(),[4,3,1]);closeUI();
-assert(!roofAvailable());S.caught.push(10);
+// Catch Chirrup west of the landing, where the ordinary goal button only hints.
+assert(!roofAvailable());S.x-=2;
+const friendTrail=bestTrail(thingsMap.get('friend'));
+assert(firstWalk()&&friendTrail.length>4);
+go('friend',true);encounter(10);fm('caught');nextScene();through(1);
+assert.equal(onArrival,'friend');assert.deepEqual(path,friendTrail);
 assert(roofAvailable());interact('studio');assert(over.innerHTML.includes('A thread under the door'));
 roofStory();through();assert(flight);const chimes=S.items.prism;
 steerFlight(2);assert.equal(flight.step,0);assert(flight.miss);

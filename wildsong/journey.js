@@ -84,14 +84,14 @@ function recents(){
  if(onVoltridgeRoute())return voltJournal();
  if(d.area!=='coast'){
   const target=vaultMode?'spring':'heal',bg=isPassage()?routeArt(S.i):railMode()?stopArt(S.i):backdrop(ch().art);
-  return modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#061b35e8,transparent),url('+bg+')"><h2>'+zoneName()+'</h2></div><h3>'+taskName()+'</h3><p>'+clue()+'</p>'+btn('Walk there','go(taskId())','primary')+btn('Find a rest stop',"go('"+target+"')",'small')+'</div>')
+  return modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#061b35e8,transparent),url('+bg+')"><h2>'+zoneName()+'</h2></div><h3>'+taskName()+'</h3><p>'+clue()+'</p>'+btn('Walk there','go(taskId(),true)','primary')+btn('Find a rest stop',"go('"+target+"')",'small')+'</div>')
  }
  const n=d.i,book=ch();
  const summary=n===7&&d.flags.coda?'Orison is free. The flocks and shoals can cross again.':n===7&&d.choir===4&&d.crests===7?'Mira gave you the last key to the mirror. Vale is waiting in his hall.':stage()==='clear'?'You won the '+areas[n].crest+' Crest from '+areas[n].keeper+'. '+book.finale[0]:
   has('deep')?letters[n]:has('span')?book.bridge[4]:has('trace')?book.answer[chapterState().choice===1?1:0]:
   has('meet')?book.first[0]:n?letters[n-1]:'Mira heard her mother’s distress call when the chain snapped.';
  const hint=objective()==='port'?(S.crests===8?'Every ferry is running. Explore the islands or return to Sunspire.':'Your ferry pass now reaches '+areas[S.crests].n+'.'):clue();
- modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#0c2347e3,transparent),url('+bgLocal()+')"><div class="label gold">'+locationData().n+'</div><h2>'+chapterTitles[n]+'</h2></div><p>'+summary+'</p><h3>'+taskName()+'</h3><p>'+hint+'</p>'+btn('Continue exploring','closeUI()','primary')+btn('Walk there','go(taskId())','small')+btn('Find a rest stop',"go('"+(S.y<23&&bridgeOpen()?'camp':'heal')+"')",'small')+'</div>')
+ modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#0c2347e3,transparent),url('+bgLocal()+')"><div class="label gold">'+locationData().n+'</div><h2>'+chapterTitles[n]+'</h2></div><p>'+summary+'</p><h3>'+taskName()+'</h3><p>'+hint+'</p>'+btn('Continue exploring','closeUI()','primary')+btn('Walk there','go(taskId(),true)','small')+btn('Find a rest stop',"go('"+(S.y<23&&bridgeOpen()?'camp':'heal')+"')",'small')+'</div>')
 }
 
 

@@ -147,25 +147,46 @@ function companions(i=S.team.indexOf(lead()),j=-1,line='',act=''){
   '<div class="line"><div><h3>'+name(m)+'</h3><small>'+t.trait+' · '+bondNames[bondLevel(m)]+'</small></div>'+
   (others.length?btn('Next partner '+ico('arrow'),'companions('+cycled+')','small'):'')+'</div>'+
   '<p role="status">'+(line||friendReaction(m))+'</p>'+
+  btn(ico('heart')+' Playtime','playWithFriend('+i+',()=>companions('+i+','+j+'))','primary')+
   (h.returned?btn(ico('pin')+' Where we met','friendHome('+i+','+j+')','small sea'):'')+
   (p?'<div class="friendStrip" aria-label="Choose a teammate">'+S.team.map((u,k)=>k===i?'':'<button aria-label="'+name(u)+'" aria-pressed="'+(k===j)+'" onclick="companions('+i+','+k+')">'+img(u.id)+'</button>').join('')+'</div>'+
    '<div class="line"><small>'+name(p)+' · '+(score>=30?'Inseparable':score>=12?'Friends':'Getting closer')+'</small><small>'+score+' / 30</small></div>':'')+
-  btn((p?'Trade calls with '+name(p):'Sing together'),'playAtCamp('+i+','+j+')','primary')+
+  btn((p?'Trade calls with '+name(p):'Sing together'),'playAtCamp('+i+','+j+')','sea')+
   storyLink(m,i,j)+'<small>'+(p?(score>=12?'Switch between these friends for an extra Harmony note once per battle.':'Travel, play or fight together. At 12 friendship, switching between them adds a Harmony note once per battle.'):'Invite a second wildling to build a friendship.')+'</small>'+
   '<div class="grid">'+btn('Memories','logbook('+i+')','small')+btn('Back to trail','closeUI()','small')+'</div></div>')
 }
+// Playtime and singing at camp share one rest period per individual.
+function campRemaining(m){
+ const h=m?.heart;
+ return !S||!Number.isFinite(h?.rest)||S.won>h.restWins?0:lim(h.rest+24-S.steps,0,24)
+}
+function campBond(m){
+ const h=heartOf(m),before=m.bond||0;
+ h.rest=S.steps;h.restWins=S.won;
+ growBond(m,4);
+ return m.bond-before
+}
+function playtimeBond(m){
+ if(mode!=='map'||B||saveChangedElsewhere||!m||!S?.team.includes(m)||S.battle)return '';
+ if(bondLevel(m)===bondStages.length-1)return 'Best friends';
+ const steps=campRemaining(m);
+ if(steps)return 'Walk '+steps+(steps===1?' step':' steps')+' or win a battle';
+ const gain=campBond(m);
+ save();return '+'+gain+' bond'
+}
 function playAtCamp(i,j){
- if(B||mode!=='map'||!S.team[i])return;
- const m=S.team[i],p=S.team[j],h=heartOf(m),t=temperament(m);
+ if(B||mode!=='map'||saveChangedElsewhere||!S?.team[i])return;
+ const m=S.team[i],p=S.team[j];
  if(p===m)return;
- const remaining=u=>!Number.isFinite(heartOf(u).rest)||S.won>u.heart.restWins?0:lim(u.heart.rest+24-S.steps,0,24);
- const steps=Math.max(remaining(m),p?remaining(p):0);
+ const steps=Math.max(campRemaining(m),campRemaining(p));
  let line=name(m)+' '+instrumentAction(m.id);
  if(p)line+=' '+name(p)+' '+instrumentAction(p.id);
- if(!steps){
-  for(const u of p?[m,p]:[m]){u.heart.rest=S.steps;u.heart.restWins=S.won;growBond(u,4)}
-  const note=p&&connectFriends(m,p,4);
-  line+=' '+(note|| (p?'+4 bond each · +4 friendship':'+4 bond'));save()
+ if(!p)line+=' '+playtimeBond(m);
+ else if(!steps){
+  const a=campBond(m),b=campBond(p),before=friendScore(m,p);
+  const note=connectFriends(m,p,4),gain=friendScore(m,p)-before;
+  const bond=a===b?(a?'+'+a+' bond each':'Best friends'):name(m)+' +'+a+' bond · '+name(p)+' +'+b+' bond';
+  line+=' '+(note||bond+(gain?' · +'+gain+' friendship':''));save()
  }else line+=' Walk '+steps+(steps===1?' more step':' more steps')+' or win a battle to build more trust.';
  whistle(familyCall(m.id));if(p)whistle(familyCall(p.id),false,.66);
  companions(i,j,line,'sing')

@@ -130,7 +130,7 @@ async function download(store, remaining) {
 }
 self.addEventListener('message', event => {
   const action = event.data?.type;
-  if (action==='wildfront-launch' && [absolute('play.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
+  if (action==='wildfront-launch' && [absolute('play.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
     event.waitUntil(self.skipWaiting());return
   }
   if (!event.source?.url.startsWith(root) || !event.ports[0] ||

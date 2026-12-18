@@ -91,7 +91,7 @@ const battlePresence=(()=>{
   const host=img.closest('.actor,.petHero,.ccActor,.celHost');
   host?.classList.add(img.closest('.crownedFrames')?'crownDrawn':'restDrawn')
  },true);
- return {cels,body,print,period,thresholds,frame}
+ return {cels,body,print,period,thresholds,frame,gait}
 })();
 
 // Keep the standard and transformed drawings separate. A late image load

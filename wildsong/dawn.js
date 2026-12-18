@@ -23,7 +23,8 @@ function theatreTitle(){
  const place=(icon,label,act)=>'<button onclick="'+act+'"><img alt="" src="'+icon+'"><span>'+label+'</span></button>';
  const second=place('architecture/chest.webp','Save files','slotMenu()')+
   place(wildlingThumb(4),'Starters','starterLook()')+place('dawn/ic-guide.webp','Wildlings','wildlingGallery()')+
-  place(islandArt(0),'Islands','islandTour()')+place(wildlingThumb(276),'Arena','arenaDesk()');
+  place(islandArt(0),'Islands','islandTour()')+place(wildlingThumb(276),'Arena','arenaDesk()')+
+  place('playtime/7-joy.webp','Playtime','wildPlaytime()');
  const more=S?link('newFile','New game','newStory()')+link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
  return `<div class="fill nightSky openSky${motionLow?' openStill':''}">
  ${stage}
@@ -41,7 +42,7 @@ function selectHero(id,roles,desc){
  const ring=starters.map(m=>'<button class="pickSpirit '+(id===m?'chosen':'')+'" aria-pressed="'+(id===m)+'" onclick="choose('+m+')" style="--gem:'+cols[affinity[m]]+'"><span>'+img(m,'','')+'</span><b>'+names[m]+'</b></button>').join('');
  return '<section class="pickScreen fill" style="--habitat:url('+islandArena([3,2,1][j])+');--gem:'+cols[a]+';--lightGem:'+accents[a]+'">'+
  '<header>'+chapterMark('First light')+'<h1>Choose your companion</h1></header>'+
- '<div class="pickStage"><div class="petSun"></div><div class="petHero">'+img(id,'firstArt')+battlePresence.cels(id,false)+'</div></div>'+
+ '<div class="pickStage"><div class="petSun"></div><div class="petHero">'+img(id,'firstArt')+battlePresence.cels(id,false)+'</div><button class="pickTime" onclick="wildPlaytime('+id+',null,null,true)"><span>'+ico('heart')+' Play together</span></button></div>'+
  '<div class="pickDesk"><div class="compassRing">'+ring+'</div><div class="starBio"><div class="bioHead"><h2>'+names[id]+'</h2>'+type(a)+'<span>'+roles[j].split(' • ')[1]+'</span></div><p>'+desc[j]+'</p><div class="firstActions">'+call+chooseButton+'</div></div></div></section>'
 }
 function dawnHud(m){
