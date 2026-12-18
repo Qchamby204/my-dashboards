@@ -58,4 +58,4 @@ let depth=0,inked=0;
 const pen=new Proxy({save(){depth++},restore(){depth--},stroke(){inked++},fill(){inked++}},{get(o,p){return o[p]||((...args)=>{for(const v of args)assert(Number.isFinite(v))})}});
 for(const final of [3,6,9])for(const phase of [0,.1,.4,.76,.99,1])firstImpact(pen,final,120,140,75,phase);
 assert.equal(depth,0);assert(inked>100);
-console.log('Verified Root choir, Caldera and Ocean hymn impact frames.');
+console.log('Verified Briar cleave, Caldera rush and Riptide surge impact frames.');

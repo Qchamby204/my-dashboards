@@ -14,7 +14,7 @@
       busy:'Downloading · ' + progress + '%', storage:'Check again', retry:'Resume download'
     })[state];
     status.textContent = ({
-      checking:'Checking this device.', online:'All islands and spirits · about 65 MB',
+      checking:'Checking this device.', online:'All islands and spirits · about 70 MB',
       ready:'All eight islands are on this device. Export saves separately.',
       busy:'Keep Wildfront open until the download finishes.',
       storage:'Some files could not be saved. Free up space or allow website storage and try again.',

@@ -38,16 +38,22 @@ function showRival(kind){
  $('field').append(el);setTimeout(()=>el.remove(),1410)
 }
 // Paint projectiles in field coordinates so their impact point stays on the opponent in both orientations.
-function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0){
+function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0,plan=null){
  if(motionLow||typeof requestAnimationFrame!=='function')return;
- const field=$('field').getBoundingClientRect(),a=src.getBoundingClientRect(),b=dst.getBoundingClientRect();
- const surface=document.createElement('canvas'),w=field.width,h=field.height,res=Math.min(1.5,devicePixelRatio);
+ const field=plan?null:$('field').getBoundingClientRect();
+ const a=plan?.a||battleMotion.anchor(src.getBoundingClientRect(),field);
+ const b=plan?.b||battleMotion.anchor(dst.getBoundingClientRect(),field);
+ const w=plan?.w||field.width,h=plan?.h||field.height;
  if(!w||!h)return;
+ const surface=document.createElement('canvas'),res=Math.min(1.5,devicePixelRatio,Math.sqrt(1350000/(w*h)));
  surface.className='castEffect';surface.width=w*res;surface.height=h*res;
- const z=surface.getContext('2d');z.scale(res,res);$('vfx').append(surface);
- const x0=a.x+a.width*.5-field.x,y0=a.y+a.height*.57-field.y,x1=b.x+b.width*.5-field.x,y1=b.y+b.height*.57-field.y;
+ const z=surface.getContext('2d');if(!z)return;
+ z.scale(res,res);$('vfx').append(surface);
+ const x0=plan?.x0??a.x,y0=plan?.y0??a.y,x1=plan?.x1??b.x,y1=plan?.y1??b.y;
  const caster=!support&&!catching&&B?(src.id==='friend'?ally():opponent()).id:0;
- const started=performance.now(),length=(catching?1060:support?490:680)*(quick?.31:1),radius=Math.min(118,b.width*.42,b.height*.43)*(superHit?1.17:1);
+ const started=performance.now(),length=(catching?1060:support?490:battleMotion.duration)*(quick?.31:1);
+ const radius=Math.max(1,Math.min(118,b.size*.42))*(superHit?1.17:plan?.gentle ? .6 : 1);
+ const contact=battleMotion.hit/battleMotion.duration,release=plan?plan.charge/battleMotion.duration:.125;
  const tone=accents[t],dark=cols[t],tau=Math.PI*2,token=seq;
  function round(x,y,r,colour){z.fillStyle=colour;z.beginPath();z.arc(x,y,Math.max(.1,r),0,tau);z.fill()}
  function stroke(pts,colour,width){
@@ -65,7 +71,7 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  }
  function drawEffect(now){
  let v=Math.max(0,(now-started)/length);
- if(v>=1||seq!==token||!surface.isConnected){surface.remove();return}
+ if(v>=1||seq!==token||!surface.isConnected||motionLow){surface.remove();return}
  z.clearRect(0,0,w,h);z.save();
  const r=radius;
  if(support||catching){
@@ -78,27 +84,32 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  if(catching)plume(x1,y1,r*Math.max(.1,v*1.04));
  for(let j=0;j<13;j++){let a=(j/13+v*.25)*tau;round(x1+Math.cos(a)*r*s,y1+Math.sin(a)*r*s,1.5+j%3,'#fffddb')}
  }else{
- if(caster)launchTrace(z,caster,x0,a.y+a.height*.96-field.y,Math.min(a.width,a.height)*.49,src.id==='friend'?1:-1,v/.72);
- const prog=lim((v-.125)/.335,0,1),fade=1-Math.max(0,(v-.46)/.54),impact=1-fade,arc=Math.min(80,h*.15);
- const pos=(p,n=0)=>[x0+(x1-x0)*p+Math.sin(p*Math.PI)*n*.22,y0+(y1-y0)*p+(n-arc)*Math.sin(p*Math.PI)];
+ if(caster)launchTrace(z,caster,a.x,a.floor,a.size*.49,src.id==='friend'?1:-1,v/.72);
+ if(plan)battleMotion.paintLaunch(z,plan,v,r,tone,dark,stroke,ring);
+ const prog=lim((v-release)/(contact-release),0,1),fade=1-Math.max(0,(v-contact)/(1-contact)),impact=1-fade,arc=Math.min(80,h*.15);
+ const pos=(p,n=0)=>plan?battleMotion.position(plan,p,n):[x0+(x1-x0)*p+Math.sin(p*Math.PI)*n*.22,y0+(y1-y0)*p+(n-arc)*Math.sin(p*Math.PI)];
  const [x,y]=pos(prog);
  z.globalAlpha=fade;
- if(v>.125&&v<.65){
- if(src.id==="friend")drawStave(z,pos,prog,fade,r,tone);
+ if(!plan?.melee&&v>release&&v<.65&&(!plan||!battleMotion.terra(z,plan,prog,impact,r,stroke))){
+ if(!plan&&src.id==="friend")drawStave(z,pos,prog,fade,r,tone);
  if(t===5){
  let line=Array.from({length:12},(_,j)=>{let p=j/11*prog;return [x0+(x1-x0)*p,y0+(y1-y0)*p+(j%2?1:-1)*rd(j,Math.floor(v*27)+1)*r*.43*Math.sin(p*Math.PI)]});
  stroke(line,'#b76a00',11);stroke(line,tone,7);stroke(line,'#fff',3);
  [3,6,8].forEach((n,j)=>{let [a,b]=line[n];stroke([[a,b],[a+12,b+16],[a-4,b+27],[a+17,b+37]],j%2?tone:'#fff',2)})
  }else if(t===7||t===6){
  for(let j=0;j<6;j++){
- let p=Math.min(1,Math.max(0,prog*1.33-j*.061)),[a,b]=pos(p,(j-3)*r*.27);
+ let p=Math.max(0,prog-j*.061+impact*.94),[a,b]=pos(Math.min(1,p),(j-3)*r*.27);
  if(t===6){
- z.save();z.translate(a,b);z.rotate(p*7+j);z.fillStyle='#7a4134';z.fillRect(-9,-12,23,23);z.fillStyle='#e2a16a';z.fillRect(-8,-12,17,14);z.fillStyle='#ffcb87';z.fillRect(-6,-11,10,6);z.restore()
+ const size=r*(.16+.048*(j%3));
+ z.save();z.translate(a,b);z.rotate(p*7+j);z.scale(size,size);
+ z.fillStyle='#884434';z.beginPath();z.moveTo(-.89,-.45);z.lineTo(.13,-1);z.lineTo(.89,-.26);z.lineTo(.51,.82);z.lineTo(-.51,.63);z.closePath();z.fill();
+ z.fillStyle='#dc965c';z.beginPath();z.moveTo(-.84,-.45);z.lineTo(.13,-1);z.lineTo(.82,-.26);z.lineTo(0,.13);z.lineTo(-.43,.52);z.closePath();z.fill();
+ stroke([[-.77,-.44],[.12,-.91],[.57,-.45]],'#ffe0a3',.16);z.restore()
  }else crystal(a,b,r*.25,Math.atan2(y1-y0,x1-x0)+Math.PI/2,tone)
  }
  }else if(t===4||t===3||t===0){
  for(let n=-1;n<=1;n++){
- let trail=Array.from({length:17},(_,j)=>{let p=Math.max(0,prog-j*.028);return pos(p,(n+Math.sin(p*12)*.24)*r*.37+(t===0?arc:0))});
+ let trail=Array.from({length:17},(_,j)=>{let p=Math.max(0,prog-j*.028);return pos(p,(n+Math.sin(p*12)*.24)*r*.37+(t===0&&!plan?arc:0))});
  stroke(trail,dark+'88',t===3?15:9);stroke(trail,tone,t===3?10:5);stroke(trail,'white',2);
  if(t===3){let [a,b]=trail[0];round(a,b,r*.15,'#48dfff');ring(a,b,r*.15,'#dffaff',2)}
  }
@@ -114,45 +125,59 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
  }
  }
  if(impact>0){
+ z.save();
  z.globalCompositeOperation='lighter';
- plume(x1,y1,r*(.7+.65*impact));
- for(let j=0;j<(superHit?16:9);j++){
+ plume(x1,y1,r*(plan?.blocked ? .36 : .53+.52*impact));
+ if(!plan?.blocked)for(let j=0;j<(superHit?16:9);j++){
  let theta=tau*j/(superHit?16:9)+.32,l=r*(.29+1.1*Math.sqrt(impact));
  stroke([[x1+Math.cos(theta)*l*.78,y1+Math.sin(theta)*l*.78],[x1+Math.cos(theta)*l,y1+Math.sin(theta)*l]],j%2?tone:'white',2+j%4)
  }
- ring(x1,y1,r*(.12+impact),tone,4*fade)
+ if(!plan?.blocked)ring(x1,y1,r*(.12+impact),tone,4*fade);
+ z.restore();
+ if(plan)battleMotion.paintHit(z,plan,impact,r,tone,dark,stroke,ring)
  }}
- if(signature)signatureStrike(z,signature,x1,y1,r,(v-.30)/.70);
+ if(signature&&!plan?.blocked)signatureStrike(z,signature,b.x,b.y,r,(v-.38)/.62);
  z.restore();requestAnimationFrame(drawEffect)
  }
  requestAnimationFrame(drawEffect)
 }
 async function fx(own,m){
  const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend'),d=own?1:-1;
- stance(own,m);
  const actor=own?ally():opponent(),other=own?opponent():ally();
- if(!m.p){playStride(src,actor.id,d,'sing',480);tone(784,.4);fieldEffect(src,src,m.fx==='heal'?1:9,false,true);await wait(250);return}
+ if(!m.p){
+  battleMotion.assist(src,actor.id,d,m.fx);tone(784,.4);
+  fieldEffect(src,src,({heal:1,clean:4,focus:2,ward:7})[m.fx]||9,false,true);
+  await wait(250);return
+ }
  const heavy=own?B.powered:heavyTurn();
  const blocked=!own&&B.guarding;
  const cinematic=!!m.finale||(!own&&legendFight()&&heavy);
  if(cinematic&&!motionLow&&!quick&&typeof requestAnimationFrame==='function'){
+  battleMotion.pose(src,305,844,actor.id);
   await playFinale(own,m,blocked);
   return
  }
- playStride(src,actor.id,d,strideFor(actor.id),540,heavy?1.12:m.fx==='mercy'?.6:1);
+ const plan=battleMotion.windup(src,dst,actor.id,m,own,heavy,blocked);
+ if(!plan){
+  stance(own,m);
+  playStride(src,actor.id,d,strideFor(actor.id),540,heavy?1.12:m.fx==='mercy'?.6:1)
+ }
  const base=[185,390,145,291,494,659,110,587,155,523][m.t];
  tone(base,.24,.05);tone(base*1.5,.21,.04,'sine',.07);
  if(heavy){tone(base*2,.31,.037,'triangle',.12);tone(base*.5,.24,.05,'sine',.11)}
  const signature=/^s[0-9]+$/.test(m.key)?Number(m.key.slice(1)):0;
- fieldEffect(src,dst,m.t,heavy,false,false,signature);
- followMove(own,!blocked&&(heavy||signature>0));
- await wait(305);
+ fieldEffect(src,dst,m.t,heavy,false,false,signature,plan);
+ if(!plan)followMove(own,!blocked&&(heavy||signature>0));
+ await wait(battleMotion.hit);
  tone(m.t===7?660:heavy?75:105,.16,.05,m.t===7?'triangle':'sawtooth');
  if(motionLow){animate(dst,[{outline:'2px solid #fff'},{outline:'2px solid transparent'}],145)}else{
- if(!blocked)voiceMotion(dst,'hit',heavy?358:285);
- animate(dst,recoilFrames(other.id,d,heavy,blocked),blocked?265:heavy?358:285);
+ if(plan)battleMotion.respond(dst,other.id,plan);
+ else{
+  if(!blocked)voiceMotion(dst,'hit',heavy?358:285);
+  animate(dst,recoilFrames(other.id,d,heavy,blocked),blocked?265:heavy?358:285)
+ }
  if(blocked)tone(440,.11,.025,'triangle',.055);
- if(heavy&&!blocked)animate($('field'),[{translate:'0 0'},{translate:'4px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],185)
+ if(!plan&&heavy&&!blocked)animate($('duelPlane'),[{translate:'0 0'},{translate:'4px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],185)
  }
 }
 

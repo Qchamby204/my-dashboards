@@ -1,9 +1,18 @@
 'use strict';
-const attackArt=id=>voiceRedrawn(id)?wildlingSrc(id):id<=9?'first/'+id+'-pose.webp':'pose/'+id+'.webp';
+// Explicit art manifest. Only finished illustrations should override earlier poses.
+const finalStarter=id=>id===3||id===6||id===9;
+const strikeSheets=new Set([
+ 57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,
+ 145,149,153,157,161,165,169,173,177,181,185,189,193,197,201,205,209,213,217,221,
+ 224,227,230,233,236,239,242,245,248,251,254,257,260,263,266,269,272,275
+]);
+const hasStrikePose=id=>finalStarter(id)||strikeSheets.has(id);
+const coilArt=id=>'front/'+id+'-coil.webp';
+const attackArt=id=>hasStrikePose(id)?'front/'+id+'-attack.webp':voiceRedrawn(id)?wildlingSrc(id):id<=9?'first/'+id+'-pose.webp':'pose/'+id+'.webp';
 const firstTales=[
- ['A leaf-eared cub that plants acorns in its sleep.','Its striped tail marks the path through the brambles.','It lowers a flowering crown so the smallest wildlings can pick fruit.'],
- ['The sparks in its sneeze light the workshop lamps.','The eggs in the kiln hatch to the hum of its glass belly.','Three pipes sound the warning before the mountain wakes.'],
- ['It can hear you whistle from the other side of the sea.','It weaves a lace of bubbles around sleeping shoals.','It digs its claws into the seabed and holds back the tide.']
+ ['A leaf-eared cub that plants acorns in its sleep.','Its striped tail marks the path through the brambles.','The first flower on its antlers opens the day a lost cub finds its way home.'],
+ ['The sparks in its sneeze light the workshop lamps.','It curls its burning tail around the eggs in a cold kiln.','When its shoulder blades glow white, even the volcano falls silent.'],
+ ['It can hear you whistle from the other side of the sea.','It weaves a lace of bubbles around sleeping shoals.','It catches a breaking wave in the curl of its tail and carries stranded boats out to sea.']
 ];
 function starterLook(id=3){
  const backTo=mode==='map'?()=>entry(id,true):closeUI;
@@ -22,24 +31,82 @@ function showFirst(root,j,backTo=leaveFirst){
  const call=ib('sound','cry('+id+',true)','Hear '+names[id]+' call');
  const select=mode==='choose'?btn('Return with '+names[root],'returnToChoice('+root+')','primary wide'):'';
  const title=awake?awakenedTitle(id):names[id];
- const skill=moves['s'+id];
+ const skill=moves['s'+id],demo=finalStarter(id)&&!awake;
+ const trial=demo?'<img class="firstCoil" src="'+coilArt(id)+'" alt=""><canvas class="firstSpark" aria-hidden="true"></canvas>':'';
+ const attackAction=demo&&!motionLow?'Play attack':'Attack';
+ const action=awake?'':'<button onclick="firstStrike(this,'+id+')" '+(demo&&!motionLow?'':'aria-pressed="false"')+'>'+ico('volt')+' '+attackAction+'</button>';
  const details=awake?'Win the Last Lantern in Bellhaven. Use four Harmony notes for three turns of extra power.':firstTales[(root-1)/3][j];
  const move=awake?names[id]+' · Awakening':skill.name+' · '+fxInfo[skill.fx];
  modal('Starter evolutions',`<article class="firstBook" style="--shine:${accents[t]};--vista:url(first/vista${final}.webp)">
  <div class="firstTabs">${all}</div>
- <section class="firstScene"><div class="firstMist"></div>
- <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${!awake||id===6?voiceTag(id,awake?'sing':'idle'):''}>${!awake?'<img class="firstStrike"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'">':''}
- <div class="firstCaption"><h2>${title}</h2>${awake?'':`<button onclick="firstStrike(this,${id})" aria-pressed="false">${ico('volt')} Attack</button>`}${call}</div></section>
+ <section class="firstScene"><div class="firstMist"></div> <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${awake?'':voiceTag(id)}>
+ ${!awake?'<img class="firstStrike"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'">':''}${trial}
+ <div class="firstCaption"><h2>${title}</h2>${action}${call}</div></section>
  <div class="firstRow">${stages}</div>
  <div class="firstWords" aria-live="polite"><b>${move}</b><p>${details}</p></div>${select}</article>`,backTo)
 }
 function returnToChoice(id){if(mode!=='choose')return;closeUI();choose(id)}
 function firstStrike(btn,id){
  const frame=btn.closest('.firstScene');
+ if(finalStarter(id)&&!motionLow)return trialStrike(frame,btn,id);
  const on=frame.classList.toggle('striking');
  btn.setAttribute('aria-pressed',String(on));
  btn.innerHTML=on?ico('heart')+' Rest':ico('volt')+' Attack';
  if(on){cry(id);if(!motionLow)frame.querySelector('.firstStrike').animate([{scale:.88,translate:'9% 4%'},{scale:1.08,translate:'-3% 0',offset:.53},{scale:1,translate:'0 0'}],{duration:430})}
+}
+
+// The title gallery has no battle state. Play from the same illustrations
+// and element drawing as the match without a turn, a save or a hit roll.
+async function trialStrike(frame,btn,id){
+ if(btn.disabled)return;
+ const coil=frame.querySelector('.firstCoil'),hit=frame.querySelector('.firstStrike');
+ const canvas=frame.querySelector('.firstSpark');
+ if(!coil||!hit||!canvas)return;
+ btn.disabled=true;
+ const reset=()=>{
+  frame.classList.remove('winding','striking');
+  btn.disabled=false
+ };
+ try{
+  if(!coil.naturalWidth||!hit.naturalWidth){
+   await Promise.all([coil,hit].map(el=>el.decode()))
+  }
+ }catch{reset();if(frame.isConnected)toast('Reopen the gallery when the artwork has loaded.');return}
+ if(!frame.isConnected||motionLow){reset();return}
+ const z=canvas.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+ const w=canvas.width=Math.ceil(canvas.clientWidth*dpr),h=canvas.height=Math.ceil(canvas.clientHeight*dpr);
+ const r=Math.min(w,h),speed=quick?0.62:1;
+ const x=w*.5-r*.32,y=h*(id===9?.7:.67);
+ let start;
+ frame.classList.add('winding');
+ const wind=coil.animate([{translate:'0 0'},{translate:'2% 0'}],{duration:225*speed,easing:'ease-out',fill:'both'});
+ let strike,recovery;
+ function draw(now){
+  if(!frame.isConnected||motionLow){
+   wind.cancel();strike?.cancel();recovery?.cancel();
+   z?.clearRect(0,0,w,h);reset();return
+  }
+  start??=now;
+  const ms=(now-start)/speed;
+  if(ms>=225&&!strike){
+   wind.cancel();
+   frame.classList.remove('winding');frame.classList.add('striking');
+   strike=hit.animate([{translate:'2% 0'},{translate:'-2% -2%',offset:.26},{translate:'-1% 0',offset:.52},{translate:'0 0'}],{duration:445*speed,easing:'ease-out'});
+   cry(id)
+  }
+  if(ms>=670&&!recovery){
+   frame.classList.remove('striking');frame.classList.add('winding');
+   recovery=coil.animate([{translate:'-1% -1%'},{translate:'0 0'}],{duration:115*speed})
+  }
+  if(ms>=785)frame.classList.remove('winding');
+  if(z){
+   z.clearRect(0,0,w,h);
+   if(ms>=355)firstImpact(z,id,x,y,r*.155,(ms-355)/670)
+  }
+  if(ms<1025)requestAnimationFrame(draw);
+  else reset()
+ }
+ requestAnimationFrame(draw)
 }
 
 // Each final form has a distinct impact on the same clock as its signature move.
@@ -58,7 +125,7 @@ function firstImpact(z,id,x,y,size,phase){
   z.beginPath();z.ellipse(cx,cy,r,r*.44,angle,0,tau);z.fillStyle=col;z.fill()
  }
  if(id===3){
-  // Root choir rises in branching pairs. Pink blossom clusters break into petals.
+  // Briar cleave rises in branching pairs. Pink blossom clusters break into petals.
   for(const flip of [-1,1]){
    z.save();z.scale(flip,1);
    for(let j=0;j<3;j++){
@@ -83,7 +150,7 @@ function firstImpact(z,id,x,y,size,phase){
   }
   z.restore()
  }else{
-  // Ocean hymn curls two matching wave crests over the opposing wildling.
+  // Riptide surge curls two matching wave crests over the opposing wildling.
   for(const flip of [-1,1]){
    z.save();z.scale(flip,1);z.translate(0,.84);z.scale(.9,p);
    z.beginPath();z.moveTo(-.3,.03);z.bezierCurveTo(1.13,-.12,.35,-1.58,1.42,-1.65);

@@ -1,0 +1,77 @@
+/* The two forms share a baseline in a square stage. The canvases extend
+   8% on each edge so highlights and the landing wave can leave the stage. */
+.riseStage{
+ display:grid;grid-template-rows:auto minmax(126px,1fr) auto;grid-template-columns:minmax(0,1fr);
+ justify-items:center;isolation:isolate;overflow:hidden auto;overscroll-behavior:contain;
+ padding:var(--top) max(12px,env(safe-area-inset-right)) var(--bottom) max(12px,env(safe-area-inset-left));
+ background:#07162d;color:white;text-align:center
+}
+.riseStage::before{
+ position:absolute;content:"";inset:0;z-index:-1;
+ background:linear-gradient(#051327ec,#08163255 32%,#07132a9c 57%,#061428f7 79%,#051124),var(--habitat) center/cover
+}
+.riseTop,.riseFoot{position:relative;z-index:1;min-width:0;text-shadow:0 2px 5px #02132b;overflow-wrap:anywhere}
+.riseTop{width:100%;padding:5px 64px 2px}
+.riseStage small{font:800 clamp(11px,1.65vh,14px)/1.24 Nunito,system-ui;color:#ffe4aa;letter-spacing:.1em;text-transform:uppercase}
+.riseTop h2{margin:4px auto;font-size:clamp(20px,4.1vh,34px);line-height:1.08}
+.riseTop span{font-size:13px;color:#f3f7ff;display:block}
+.riseTheatre{
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ width:100%;min-width:0;min-height:0;container-type:size
+}
+.riseWorld{
+ position:relative;width:min(88vw,42vh,690px);width:min(100cqi,100cqb,690px);aspect-ratio:1;
+ transform:translateY(0);pointer-events:none
+}
+.riseWorld::before,.riseWorld::after{
+ position:absolute;content:"";inset:-18%;
+ background:radial-gradient(closest-side,#fff4c7bf,var(--gem) 38%,transparent 94%);mix-blend-mode:screen;opacity:.64
+}
+.riseWorld::after{inset:84% 12% 2%;background:radial-gradient(closest-side,#020c21 25%,transparent);mix-blend-mode:normal;z-index:-1}
+.riseWorld canvas{position:absolute;inset:-8%;width:116%;height:116%;display:block}
+.riseForms,.riseFrom,.riseTo{position:absolute;inset:0}
+.riseForms{will-change:transform}
+.riseForms img{position:absolute;left:4%;bottom:9%;width:92%;height:87%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 6px #02081894)}
+.riseForms img.riseBefore{left:13%;width:74%;height:70%}
+.riseTo{clip-path:inset(100% 0 0);filter:brightness(0) drop-shadow(0 0 10px var(--glow))}
+.riseStage.unveiled .riseTo{filter:none;transition:filter .29s ease-out}
+.risen .riseForms{transform:none!important;will-change:auto}
+.risen .riseTo{clip-path:none!important;filter:none;transition:none!important}
+.risen .riseFrom,.risen .riseFront,.risen .skipRise,.still .riseWorld canvas{display:none}
+.riseFoot{display:grid;justify-items:center;gap:5px;width:min(100%,500px);opacity:0;visibility:hidden}
+.riseFoot>small{display:flex;align-items:center;gap:6px;color:var(--glow)}
+.riseFoot>small svg{width:16px;height:16px}
+.riseFoot h1{color:#fff1cb;font-size:clamp(28px,min(10vw,6vh),63px);line-height:1.04}
+.riseAnnounce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.riseGifts{display:flex;width:100%;padding:8px 0;margin-top:2px;border-block:1px solid #eac78a57;background:linear-gradient(90deg,transparent,#061632b5,transparent)}
+.riseGifts>div{flex:1;padding:0 7px;min-width:0}
+.riseGifts>div+div{border-left:1px solid #ffda936e}
+.riseGifts small{font-size:11px;letter-spacing:.08em}
+.riseGifts b{display:block;font:700 clamp(15px,4.2vw,20px)/1.14 var(--face);text-wrap:balance}
+.riseFoot p{margin:2px auto 4px;color:#e8f4ff;font-size:14px;line-height:1.25;text-wrap:balance}
+.riseFoot .primary{width:min(100%,242px)}
+#game .skipRise{position:absolute;top:var(--top);right:max(var(--gap),env(safe-area-inset-right));z-index:2;min-width:58px;min-height:44px}
+.risen .riseFoot{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .riseStage:not(.still) .riseWorld{transition:transform .47s cubic-bezier(.17,.72,.18,1)}
+ .riseStage:not(.still):not(.risen) .riseWorld{transform:translateY(min(29%,12vh))}
+ .riseStage.risen:not(.still) .riseFoot{animation:riseGift .39s cubic-bezier(.17,.72,.18,1) both}
+ @keyframes riseGift{from{transform:translateY(10px);opacity:0}}
+}
+@media(orientation:landscape) and (max-height:680px),(min-aspect-ratio:3/2){
+ .riseStage{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:6px}
+ .riseStage::before{background:linear-gradient(105deg,#06142951,#06142cbd 45%,#07132afa 83%),var(--habitat) center/cover}
+ .riseStage .riseTheatre{position:absolute;inset:0 auto 0 0;width:52%;height:100%;padding:var(--top) 8px var(--bottom) max(10px,env(safe-area-inset-left))}
+ .riseTop,.riseFoot{grid-column:2}
+ .riseTop{padding:0 59px}
+ .riseTop span{display:none}
+ .riseStage:not(.still):not(.risen) .riseWorld{transform:translateX(min(23%,10vw))}
+}
+@media(max-height:680px){
+ .riseFoot{gap:3px}.riseFoot p{font-size:13px}.riseGifts{padding:5px 0}
+ .riseTop{padding-block:0}.riseTop span{display:none}
+}
+@media(max-height:480px){
+ .riseTop h2{margin-bottom:0}.riseFoot{gap:2px}.riseFoot h1{font-size:clamp(24px,4.6vw,31px)}
+ .riseFoot p{margin:1px auto 3px}.riseGifts b{font-size:15px}.riseGifts small{letter-spacing:.03em}
+}

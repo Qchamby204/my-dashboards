@@ -2,7 +2,7 @@
 
 [Play Wildfront](https://qchamby204.github.io/my-dashboards/wildsong/)
 
-Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings. Use **Starters** on the title screen to see each evolution and awakened form.
+Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings. Use **Starters** on the title screen to see each evolution and awakened form. Select Grovarch, Pyroclast or Tidalis and tap **Play attack** to see its signature in motion without leaving the title screen. With Reduce Motion enabled, tap **Attack** to view the strike pose and **Rest** to switch back.
 
 ## Your first walk
 
@@ -25,7 +25,7 @@ Choose **Sound on** or **Quiet** at the title. The speaker button changes this a
 
 1. Open the game link in Safari. Use **Share** and **Add to Home Screen**. Enable **Open as Web App** and tap **Add**.
 2. Launch Wildfront from the new icon while online.
-3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 65 MB of data plus space for the browser cache.
+3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 70 MB of data plus space for the browser cache.
 4. To pick up an update, open the game online, then close all game tabs and reopen it. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
 
 ## Bring an existing adventure
@@ -36,11 +36,11 @@ Existing Wildsong saves work directly. Both slots use the same storage keys and 
 
 Serve the repository at localhost over HTTP or use HTTPS. The service worker needs a secure context and is confined to this directory. To run locally, use `python3 -m http.server 8000` at the repository root and visit `http://localhost:8000/wildsong/`. No package install is needed.
 
-- The game scripts, CSS, fonts, icons and cover art are ordinary static files. The redesigned wildlings in `voices/` are also ordinary WebPs. The existing species IDs and both save slots are unchanged.
+- The game scripts, CSS, fonts, icons and cover art are ordinary static files. The `front/` directory contains 59 attack frames for the final forms of all three- and four-stage families, plus three sets of ready, windup and awakened illustrations. The `voices/` files hold earlier character art. Keep these WebPs separate from the numbered packs. The existing species IDs and both save slots are unchanged.
 - `score.js` contains the music and `score-bank.mp3` holds sixteen synthesized instrument samples. `tests/score.cjs` checks scheduling and settings with a mock audio context. Check actual sound and touch response on a phone before judging the mix.
 - The art directory contains standard uncompressed ZIP files. Every WebP retains its original path and bytes. The worker uses the index to load a scene on demand, checks each pack with SHA-256 and serves the matching byte ranges as WebP. It never needs access to another app’s cache.
 - To edit artwork, extract the packs into a temporary directory, edit the images there and run `python3 pack.py /path/to/temporary-directory .` from this directory. The input must contain the full collection of extracted images. The output replaces the generated packs and index. Keep a backup.
 - After any changes, run `python3 release.py` here to version asset references and regenerate the worker catalogue. Commit the generated files along with the edits.
-- Run `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
+- Run `node tests/gallery.cjs`, `node tests/impact.cjs`, `node tests/evolution.cjs`, `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
 
 Font licence notices are in OFL.txt and dawn/Fraunces-OFL.txt.

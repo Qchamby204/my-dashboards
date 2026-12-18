@@ -186,3 +186,18 @@
  .logStart.hasGame{gap:7px}
  .nightSky:has(.hasGame) .skyScript .chapterMark{font-size:11px}
 }
+
+/* Three separately illustrated phases for the final starters. */
+.actor .coilPose{position:absolute;inset:0;visibility:hidden}
+.actor.coiling .idle,.firstScene.winding .firstPortrait,.firstScene .firstCoil{visibility:hidden}
+.actor.coiling .coilPose,.firstScene.winding .firstCoil{visibility:visible}
+.firstScene .firstCoil,.firstScene .firstStrike{animation:none}
+.firstSpark{position:absolute;inset:0 0 52px;width:100%;height:calc(100% - 52px);pointer-events:none}
+.firstCaption button:disabled{opacity:.8}
+.firstCaption h2{min-width:0}
+.firstCaption button:not(.icon){flex-shrink:0;white-space:nowrap}
+@media(max-width:385px){
+ #game .firstCaption h2{font-size:17px}
+ .firstCaption button:not(.icon){padding-inline:7px;gap:4px;font-size:13px}
+ .firstCaption button:not(.icon) svg{display:none}
+}

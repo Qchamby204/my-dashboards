@@ -16,7 +16,7 @@ function theatreTitle(){
  const meet=link('team','Starters','starterLook()');
  const second=S?link('newFile','New game','newStory()')+slots+meet:slots+meet;
  const more=S?link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
- return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/logo.webp" alt="Wildsong" fetchpriority="high">${chapterMark('Wildfront')}</div>
+ return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/wildfront.svg" alt="Wildfront" fetchpriority="high">${chapterMark('The Last Crossing')}</div>
  <div class="journeyStart logStart${S?' hasGame':''}">${card}<button class="beginStory" onclick="titleAction()">${flare}<span>${start}</span>${flare}</button>
  <div class="logLinks">${second}</div>${more?'<div class="logExtra">'+more+'</div>':''}</div></div>`
 }

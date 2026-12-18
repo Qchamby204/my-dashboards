@@ -47,31 +47,34 @@ function replayRise(id){
 let evolutionNext=null,finishRise=null;
 function skipRise(){if(finishRise)finishRise();else evolutionNext?.()}
 function showEvolution(e,done){
- const t=affinity[e.id],final=!ev[e.id],power=bursts[t],low=motionLow;
- const family=ancestry(e.id),count='Stage '+(family.indexOf(e.id)+1)+' of '+family.length;
+ const t=affinity[e.id],family=ancestry(e.id),power=bursts[t];
+ const step=family.indexOf(e.id)+1,final=step===family.length;
  const old=nickText(e.nick)||names[e.from],origin=e.origin==='Earlier voyage'?'Together since an earlier voyage':e.origin?'First met in '+safeText(String(e.origin).slice(0,42)):'';
- const sparks=Array.from({length:52},(_,j)=>'<i style="--a:'+j*137.51+'deg;--l:'+(30+j%9*4)+'%;--delay:'+(j%13*.041)+'s;--size:'+(2+j%5)+'px"><b></b></i>').join('');
- const marks=Array.from({length:8},(_,j)=>'<i style="--a:'+j*45+'deg">'+(j%2?'✦':ico(jewelIcons[t]))+'</i>').join('');
- const cb=evolutionNext=()=>{if(cb!==evolutionNext)return;evolutionNext=finishRise=null;chapterSound=false;closeUI();done()};
+ const still=motionLow||quick||typeof requestAnimationFrame!=='function';
+ let cancel=()=>{};
+ const cb=evolutionNext=()=>{
+  if(cb!==evolutionNext)return;
+  evolutionNext=finishRise=null;cancel();chapterSound=false;closeUI();done()
+ };
  chapterSound=true;focusOverlay(true);keys.clear();esc=skipRise;
- over.innerHTML='<section class="fill riseStage'+(low||quick?' still':'')+'" role="dialog" aria-label="Evolution" style="--glow:'+accents[t]+';--gem:'+cols[t]+';--habitat:url('+guideBackdrop(e.id)+')">'+
- '<div class="riseTop"><small>'+(count|| (e.replay?'Evolution memory':final?'Final evolution':'Evolution'))+'</small><h2>'+old+'</h2><span>'+origin+'</span></div>'+
- '<div class="riseTheatre"><div class="riseDial"><div class="rose"></div><div class="astrolabe">'+marks+'</div></div><div class="skyBeam"></div><div class="corona">'+sparks+'</div>'+
- familyOverture(family,e.id,final)+img(e.from,'riseBefore')+img(e.id,'riseAfter')+'<canvas class="riseCurrent" aria-hidden="true"></canvas><div class="waveRing"></div></div>'+
- '<div class="riseFoot"><small>'+ico(jewelIcons[t])+' '+types[t]+' • '+names[e.from]+' evolved into</small><h1>'+names[e.id]+'</h1>'+
+ over.innerHTML='<section class="fill riseStage'+(still?' still':'')+'" role="dialog" aria-modal="true" aria-label="Evolution" style="--glow:'+accents[t]+';--gem:'+cols[t]+';--habitat:url('+guideBackdrop(e.id)+')">'+
+ '<header class="riseTop"><small>'+(e.replay?'Replay · ':'')+'Stage '+step+' of '+family.length+'</small><h2>'+old+'</h2>'+(origin?'<span>'+origin+'</span>':'')+'</header>'+
+ '<div class="riseTheatre" aria-hidden="true"><div class="riseWorld">'+
+ '<canvas class="riseBehind"></canvas><div class="riseForms"><div class="riseFrom">'+img(e.from,'riseBefore')+'</div><div class="riseTo">'+img(e.id,'riseAfter')+'</div></div><canvas class="riseFront"></canvas></div></div>'+
+ '<div class="riseFoot"><small>'+ico(jewelIcons[t])+' '+types[t]+' · '+(final?'Final evolution':'Evolution')+'</small><h1 aria-live="polite"><span class="riseAnnounce">'+names[e.from]+' evolved into </span>'+names[e.id]+'</h1>'+
  '<div class="riseGifts"><div><small>Signature move</small><b>'+moves['s'+e.id].name+'</b></div><div><small>Battle Burst</small><b>'+power[0]+'</b></div></div>'+
  familyStrip(family,e.id)+'<p>'+safeText(e.memory||power[1])+'</p>'+btn(e.replay?'Back':'Continue','evolutionNext?.()','primary')+'</div>'+
  '<button class="btn small skipRise" onclick="skipRise()">Skip</button></section>';
  const stage=over.querySelector('.riseStage');
- finishRise=()=>{if(cb!==evolutionNext||!finishRise)return;finishRise=null;stage.classList.toggle('risen',true);cry(e.id)};
- if(low||quick){finishRise();return}
- evolutionChords(stage,e);
- riseCurrent(stage,t);
- song([220,330,440,494,587,659,784,880]);
- for(const [ms,notes] of [[930,[294,440,587,659,784,880,988,1175]],[2080,[392,494,587,784,988,1175,1568]]]){
-  setTimeout(()=>{if(cb===evolutionNext&&finishRise){song(notes);if(ms===2080)whistle(motif(),false,.61)}},ms)
- }
- setTimeout(()=>{if(cb===evolutionNext)finishRise?.()},3180)
+ const reveal=finishRise=()=>{
+  if(cb!==evolutionNext||finishRise!==reveal)return;
+  finishRise=null;cancel();stage.classList.toggle('risen',true);
+  stage.querySelector('.riseFoot .primary')?.focus?.({preventScroll:true});
+  cry(e.id)
+ };
+ if(still){reveal();return}
+ stage.querySelector('.skipRise')?.focus?.({preventScroll:true});
+ cancel=playEvolution(stage,e,family,reveal)
 }
 
 // An optional watch route lives on the southern bank, independent of chapter gates.
@@ -347,58 +350,4 @@ function valeAfter(){
  return S.valeVisit?
   [[15,S.keptSound?'Your friend sneezed in the galley. I dropped an entire stack of plates. We heard what comes after the sneeze, though. The cook’s got a lovely laugh.':'The cook let me wash the pots again. He’s forgotten the same two words as ever. This morning I sang them for him.',{bg:2,changed:true,expression:'open',by:'Elias Vale · Morning ferry'}]]:
   [[15,'My name is Elias Vale. I ordered the first test six hours before the Squall. I’m going to read the name of every family I owe an answer.',{bg:2,changed:true,expression:'hurt',by:'Elias Vale · Public horn'}]]
-}
-
-// A projected spiral sweeps behind the partner, across the foreground and
-// out over the horizon. Each element has its own arc and particle geometry.
-function riseCurrent(stage,t){
- if(motionLow||typeof requestAnimationFrame!=='function')return;
- const surface=stage.querySelector('.riseCurrent'),z=surface.getContext('2d'),start=performance.now();
- const bright=accents[t],base=cols[t],tau=2*Math.PI;
- surface.width=surface.height=800;
- function particle(j,a,r,front,s){
-  const x=Math.cos(a)*r,y=Math.sin(a)*r*.42;
-  if((y>0)!==front)return;
-  const edge=j%3===0?'#fff9dd':bright;
-  z.save();z.translate(400+x,400+y+(j%3-1)*65*Math.cos(a*.8)-s*165+77);z.rotate(a*.53+1.3*j);
-  const scale=(.68+Math.sin(a)*.3)*(j%4*.21+.73);
-  z.scale(scale,scale);z.strokeStyle=edge;z.lineWidth=2;z.fillStyle=bright;
-  z.beginPath();
-  switch(t){
-   case 1:
-    z.moveTo(0,-20);z.quadraticCurveTo(18,-2,0,19);z.quadraticCurveTo(-19,0,0,-20);z.fill();
-    z.strokeStyle='#538435';z.moveTo(0,20);z.lineTo(0,-10);break;
-   case 2:
-    z.rotate(-a*.53-1.3*j);z.moveTo(-7,0);z.bezierCurveTo(-6,-12,7,-16,1,-33);z.bezierCurveTo(19,-16,9,14,-3,10);z.fill();z.fillStyle='#fff3a6';z.beginPath();z.ellipse(0,0,4,9,.2,0,tau);z.fill();break;
-   case 3:
-    z.arc(0,0,11,0,tau);z.stroke();z.fillStyle='#59dbff4a';z.fill();z.beginPath();z.arc(-2,-2,6,3.3,4.7);z.strokeStyle='#fff';break;
-   case 4:
-    z.moveTo(-32,5);z.quadraticCurveTo(22,-25,27,1);z.bezierCurveTo(25,13,12,11,14,0);z.lineWidth=4;break;
-   case 5:
-    z.moveTo(12,-31);z.lineTo(-10,-1);z.lineTo(0,0);z.lineTo(-13,29);z.lineTo(10,-3);z.lineTo(0,-5);z.fill();break;
-   case 6:
-    z.moveTo(-12,-5);z.lineTo(-2,-15);z.lineTo(9,-10);z.lineTo(11,3);z.lineTo(0,13);z.lineTo(-10,6);z.fillStyle=base;z.fill();z.lineTo(-12,-5);z.lineTo(0,0);z.lineTo(10,-9);break;
-   case 7:
-    for(let k=0;k<6;k++){z.rotate(tau/6);z.moveTo(0,0);z.lineTo(0,17);z.moveTo(-5,13);z.lineTo(0,9);z.lineTo(5,13)}break;
-   case 8:
-    z.arc(0,0,14,-1.1,1.1,true);z.bezierCurveTo(-8,7,-8,-7,6,-13);z.fillStyle=j%2?base:bright;z.fill();break;
-   case 9:
-    for(let k=0;k<4;k++){z.rotate(tau/4);z.moveTo(0,-23);z.lineTo(-5,0);z.lineTo(5,0);z.fill()}break;
-  }
-  z.stroke();z.restore()
- }
- function frame(now){
-  if(!surface.isConnected||!finishRise)return;
-  const seconds=(now-start)/1000;
-  if(seconds>3.16)return;
-  const s=seconds/3.16,rise=Math.min(1,seconds/2.12);
-  const r=seconds<2.12?335*(1-rise**4):Math.min(640,Math.pow(seconds-2.12,.65)*690);
-  z.clearRect(0,0,800,800);
-  z.globalAlpha=Math.min(1,s*10,Math.max(0,5-5*s));
-  for(let j=0;j<27;j++)particle(j,j*tau/27+rise*rise*9+s*4,r*(.81+j%6*.062),true,s);
-  z.globalAlpha*=.64;
-  for(let j=0;j<27;j++)particle(j,j*tau/27+rise*rise*9+s*4,r*(.81+j%6*.062),false,s);
-  requestAnimationFrame(frame)
- }
- requestAnimationFrame(frame)
 }

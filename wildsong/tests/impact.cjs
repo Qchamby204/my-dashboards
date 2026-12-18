@@ -1,0 +1,131 @@
+// Run with node tests/impact.cjs. Deterministic stage geometry and a mock
+// frame clock exercise the real movement, paint and battle-effect functions.
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const scripts=Array.from(read('index.html').matchAll(/<script src="([^"?]+)/g),m=>m[1]);
+assert(scripts.includes('impact.js'));
+const node=()=>({style:{setProperty(){}},dataset:{},classList:{toggle(){}},append(){},setAttribute(){},
+ getContext(){return this},fillRect(){},drawImage(){},remove(){},animate(){return {}},querySelector(){return this}});
+const elements={},context=vm.createContext({console,assert,performance,setTimeout:f=>f(),clearTimeout(){},
+ innerWidth:390,innerHeight:844,devicePixelRatio:3,localStorage:{setItem(){}},
+ document:{getElementById:id=>elements[id]??=node(),createElement:node}});
+for(const mod of scripts)vm.runInContext(read(mod),context,{filename:mod});
+async function test(){
+ const rig=battleMotion,{hit,duration}=rig;
+ const layouts=[
+  [390,481,[.02,.53,.48,.44],[.55,.37,.39,.30]],
+  [320,287,[0,.53,.51,.44],[.53,.49,.32,.24]],
+  [844,190,[.26,.27,.23,.67],[.52,.17,.21,.62]],
+  [1728,680,[.16,.45,.22,.52],[.62,.36,.17,.4]]
+ ];
+ const rect=(w,h,[x,y,dx,dy])=>({left:x*w,top:y*h,bottom:(y+dy)*h,width:dx*w,height:dy*h});
+ const styles=new Set(),all=Object.values(moves).filter(m=>m.p);
+ let count=0;
+ for(const [w,h,left,right] of layouts){
+  const field={left:0,top:0,width:w,height:h};
+  const a=rig.anchor(rect(w,h,left),field),b=rig.anchor(rect(w,h,right),field);
+  for(const own of [true,false])for(const m of all)for(const blocked of [false,true]){
+   const id=/^s\d+$/.test(m.key)?+m.key.slice(1):4;
+   const p=rig.plan(id,m,own,true,blocked,field,own?a:b,own?b:a);
+   count++;styles.add(p.kind);
+   const first=p.frames[0],last=p.frames.at(-1);
+   assert.equal(first.ms,0);assert.equal(last.ms,duration);assert(!last.x&&!last.y&&!(last.turn%360));
+   let prior=-1;
+   for(const f of p.frames){
+    assert(f.ms>prior);prior=f.ms;
+    for(const v of Object.values(f))assert(Number.isFinite(v));
+    assert(f.x+p.a.x>=.48*p.a.size&&f.x+p.a.x<=w-.48*p.a.size);
+    assert(f.y+p.a.floor>=.96*p.a.size&&f.y+p.a.floor<=h)
+   }
+   const [x,y]=rig.sample(p,hit);
+   if(p.melee){
+    assert(Math.abs(x-p.x1)<p.a.size*.39,m.key+' stopped short');
+    assert(Math.abs(y-p.y1)<p.a.size*.26,m.key+' missed the body')
+   }else{
+    const end=rig.position(p,1);
+    assert(Math.abs(end[0]-p.x1)<.001&&Math.abs(end[1]-p.y1)<.001)
+   }
+  }
+ }
+ assert.equal(styles.size,14);
+ assert.equal(rig.style(moves.s3),'roots');assert.equal(rig.style(moves.s6),'fault');assert.equal(rig.style(moves.s9),'breaker');
+ console.log(count,'attack paths on four stage sizes, including all signatures, both sides and blocks.');
+ const frames=[],timers=[],motions=[],marks=[],surfaces=[];
+ let now=0,depth=0,draws=0,loaded=true;
+ performance={now:()=>now};
+ globalThis.requestAnimationFrame=fn=>frames.push(fn);
+ globalThis.setTimeout=(fn,delay)=>timers.push({fn,at:now+delay});
+ function record(...args){draws++;for(const arg of args)if(typeof arg==='number')assert(Number.isFinite(arg))}
+ const z=new Proxy({save(){depth++},restore(){assert(--depth>=0)},createRadialGradient(...args){record(...args);return {addColorStop:record}}},{get:(obj,k)=>obj[k]??record});
+ function element(id){
+  const sub={};
+  return {id,dataset:{},classList:{toggle(k,v){marks.push([id,k,v,now])},contains(){return false}},
+   get naturalWidth(){return loaded?360:0},
+   querySelector:k=>sub[k]??=element(id+k),
+   animate(f,opt){
+    const o={};motions.push({id,f,opt,now});
+    setTimeout(()=>o.onfinish?.(),opt.duration);return o
+   },append(canvas){canvas.isConnected=true;surfaces.push(canvas)}
+  }
+ }
+ const [w,h,ownBox,foeBox]=layouts[0];
+ const dom={};document.getElementById=id=>dom[id]??=element(id);
+ document.createElement=tag=>({tag,getContext:()=>z,remove(){this.isConnected=false}});
+ $('field').getBoundingClientRect=()=>({left:0,top:0,width:w,height:h});
+ $('friend').getBoundingClientRect=()=>rect(w,h,ownBox);
+ $('enemy').getBoundingClientRect=()=>rect(w,h,foeBox);
+ Math.random=()=>{throw Error('Motion consumed a combat roll')};
+ const friend={id:3},foe={id:6};
+ tone=()=>{};heavyTurn=()=>true;
+ B={kind:'wild',powered:true,ally:0,index:0,foes:[foe]};S={team:[friend]};
+ async function step(ms){
+  now=ms;
+  for(const f of frames.splice(0))f(now);
+  for(let i=timers.length-1;i>=0;i--)if(timers[i].at<=ms)timers.splice(i,1)[0].fn();
+  await Promise.resolve();
+ }
+ async function run(k,own,guard,fast,still){
+  now=0;motions.length=marks.length=surfaces.length=draws=0;
+  quick=fast;motionLow=still;B.guarding=guard;
+  const before=JSON.stringify(B),actor=own?'friend':'enemy',target=own?'enemy':'friend';
+  const clock=quick?.31:1;
+  const pending=fx(own,moves[k]);
+  for(const ms of [0,56,120,180,234,288,304,305,327,350,400,430,480,550,610,670,700,860])await step(ms*clock);
+  assert.equal(timers.length,0);await pending;
+  assert.equal(frames.length,0);assert.equal(depth,0);assert.equal(JSON.stringify(B),before);
+  if(still){
+   assert.equal(draws,0);assert.equal(motions.length,1);assert(motions[0].f[0].outline);return
+  }
+  assert(draws>0);assert.equal(surfaces.length,1);
+  assert(!surfaces[0].isConnected&&surfaces[0].width*surfaces[0].height<1355000);
+  const flight=motions.find(a=>a.id===actor+'.fightTravel'),recoil=motions.find(a=>a.id===target+'.fightTravel');
+  assert.equal(flight.opt.duration,duration*clock);
+  assert.equal(recoil.now,hit*clock);
+  assert(marks.some(([id,k,v])=>id===actor&&k==='onStrike'&&!v));
+  assert.equal(marks.some(([,k,v])=>k==='strike'&&v),loaded);
+  assert.equal(marks.some(([,k,v])=>k==='coiling'&&v),loaded);
+  assert.equal(motions.some(a=>a.id===target+'.guardShell'),guard)
+ }
+ for(const key of ['s3','s6','s9','s11','s120','tap','soft','lesson_mirror','a3','a1','b5','b6','a7','v2','b8','b9','a4']){
+  await run(key,true,false,false,false);await run(key,false,true,true,false)
+ }
+ loaded=false;await run('s9',true,false,false,false);await run('tap',false,false,false,true);
+ for(const key of ['rest','clean','aegis','power']){
+  now=0;motions.length=draws=0;motionLow=false;
+  const pending=fx(true,moves[key]);
+  for(const ms of [70,160,250,320,510])await step(ms);
+  await pending;
+  assert(draws>0&&!frames.length&&!timers.length&&depth===0);
+  assert.equal(motions[0].id,'friend.fightTravel');assert.equal(motions.length,1)
+ }
+ now=0;draws=0;motions.length=0;loaded=true;
+ rig.brace();assert.equal(motions[0].id,'friend.fightTravel');await step(390);
+ const pending=fx(true,moves.s6);
+ await step(432);assert(draws>0);
+ seq++;await step(600);assert(!surfaces.at(-1).isConnected);
+ await step(695);await step(1500);await pending;
+ assert(!frames.length&&!timers.length&&depth===0);
+ console.log('Contact timing, painted effects, shields, support, scene changes, poses, missing images, quick mode and reduced motion passed.')
+}
+vm.runInContext('('+test.toString()+')()',context).catch(err=>{console.error(err);process.exitCode=1});

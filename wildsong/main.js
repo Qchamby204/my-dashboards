@@ -27,7 +27,7 @@ function ico(n){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+a
 function ib(n,act,title){return '<button class="icon" aria-label="'+title+'" title="'+title+'" onclick="'+act+'">'+ico(n)+'</button>'}
 function btn(text,act,cls='',disabled=false){return '<button class="btn '+cls+'" onclick="'+act+'" '+(disabled?'disabled':'')+'>'+text+'</button>'}
 function type(t){return '<span class="type" style="--tone:'+cols[t]+'">'+ico(['star','leaf','fire','drop','wind','volt','stone','ice','moon','sun'][t])+types[t]+'</span>'}
-function wildlingSrc(id){return voiceRedrawn(id)?'voices/'+id+'.webp':id>=142?'chorus/'+id+'.webp': id>=133?'fern/a'+(id-133)+'.webp':id>=124?'cinder/a'+(id-124)+'.webp':id>=115?'coral/a'+(id-115)+'.webp':id>=109?'haven/a'+(id-106)+'.webp':id>=1&&id<=9?'first/'+id+'.webp':(ev[id-1]?'formed/':'mon/')+id+'.webp'}
+function wildlingSrc(id){return finalStarter(id)?'front/'+id+'.webp':voiceRedrawn(id)?'voices/'+id+'.webp':id>=142?'chorus/'+id+'.webp': id>=133?'fern/a'+(id-133)+'.webp':id>=124?'cinder/a'+(id-124)+'.webp':id>=115?'coral/a'+(id-115)+'.webp':id>=109?'haven/a'+(id-106)+'.webp':id>=1&&id<=9?'first/'+id+'.webp':(ev[id-1]?'formed/':'mon/')+id+'.webp'}
 function img(id,cls='',alt=names[id]){return '<img class="'+cls+'"'+voiceTag(id,cls.includes('singing')?'sing':'idle')+' src="'+wildlingSrc(id)+'" draggable="false" alt="'+alt+'">'}
 function person(id){return '<img src="'+portrait(id)+'" alt="">'}
 function name(m){return (m.glow?'✦ ':'')+(nickText(m.nick)||names[m.id])}

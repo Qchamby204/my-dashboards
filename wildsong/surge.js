@@ -12,7 +12,7 @@ function guideBackdrop(id){
 function openFolio({id,seen,t,s,f,i,bg,jump}){
  const location=habitat(id)||(starters.includes(id)?'Bellhaven workshop':'Follow the island trails');
  const title=seen?names[id]:'Unknown';
- const pose=seen&&id>=109&&!voiceRedrawn(id)?'<button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':seen?'<img class="displayPose"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'"><button class="changePose" aria-pressed="false" onclick="showPose(this,'+id+')">'+ico('volt')+(ev[id-1]&&id>9&&!voiceRedrawn(id)?' Early sketch':' Attack pose')+'</button><button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':'';
+ const pose=seen&&id>=109&&!voiceRedrawn(id)&&!hasStrikePose(id)?'<button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':seen?'<img class="displayPose"'+(voiceRedrawn(id)?voiceTag(id,'attack'):'')+' alt="" src="'+attackArt(id)+'"><button class="changePose" aria-pressed="false" onclick="showPose(this,'+id+')">'+ico('volt')+(ev[id-1]&&id>9&&!voiceRedrawn(id)&&!hasStrikePose(id)?' Early sketch':' Attack pose')+'</button><button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':'';
  const demo=seen&&!motionLow?'<button class="demoStride" onclick="guideStride(this,'+id+')">'+ico('run')+' See movement</button>':'';
  const related=ancestry(id);
  const familyLine=bloomIndex[id]?longStrip(id):id>=109&&id<=111?owlLine(id,true):related.length===1?'':'<div class="familyChain">'+related.map((k,j)=>

@@ -1,0 +1,12 @@
+/* The floor mark and status boxes remain at home during a lunge. */
+#duelPlane{isolation:isolate}
+#duelPlane .fightTravel{position:absolute;inset:0;transform-origin:50% 62%;pointer-events:none}
+#duelPlane .fightShadow{display:none;position:absolute;bottom:-6%;left:2%;width:96%;height:24%;background:radial-gradient(ellipse,#111d3c95 4%,#14204261 43%,transparent 68%);pointer-events:none}
+#duelPlane .fighter.onStrike{z-index:1}
+#duelPlane .fighter.onStrike:before{visibility:hidden}
+#duelPlane .fighter.onStrike .fightShadow{display:block}
+#duelPlane .fighter.onStrike .actor{animation-play-state:paused}
+#duelPlane .fighter.onStrike .actor:before{visibility:hidden}
+#duelPlane .actor.braced .guardShell{border-color:#cefffe;outline:1px solid #5cf2ffad;outline-offset:4px;box-shadow:inset 0 0 20px #7bfaff77,0 0 10px #33ffff99}
+#field.stageStill .guardShell{animation:none}
+@media(prefers-reduced-motion:reduce){#duelPlane .guardShell{animation:none}}

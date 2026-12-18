@@ -2,11 +2,11 @@ start(1);
 assert.equal(Object.keys(ev).length,166);
 for(const k of Object.keys(ev)){
  const id=Number(k)+1;
- assert.equal(wildlingSrc(id),[5,6,13,164,165,207,208,209,271,272].includes(id)?'voices/'+id+'.webp':id<=9?'first/'+id+'.webp':id>=142?'chorus/'+id+'.webp':id>=133?'fern/a'+(id-133)+'.webp':id>123?'cinder/a'+(id-124)+'.webp':id>114?'coral/a'+(id-115)+'.webp':'formed/'+id+'.webp');
+ assert.equal(wildlingSrc(id),[3,6,9].includes(id)?'front/'+id+'.webp':[5,13,164,165,207,208,209,271,272].includes(id)?'voices/'+id+'.webp':id<=9?'first/'+id+'.webp':id>=142?'chorus/'+id+'.webp':id>=133?'fern/a'+(id-133)+'.webp':id>123?'cinder/a'+(id-124)+'.webp':id>114?'coral/a'+(id-115)+'.webp':'formed/'+id+'.webp');
  assert.ok(bursts[affinity[id]]);
  showEvolution({from:id-1,id},()=>{});
  assert.match(over.innerHTML,/riseAfter/);evolutionNext();
- assert.equal(spiritFigure({id},true).includes('attackPose'),id<=9)
+ assert.equal(spiritFigure({id},true).includes('attackPose'),id<=9||!!(ev[id-2]&&ev[id-1]&&!ev[id]))
 }
 const saved=JSON.stringify(S);
 for(let branch=0;branch<2;branch++){
@@ -63,11 +63,30 @@ console.log('Watch passed • both choices, 4 charts, 4 matches, retry and resum
 // Voice art is an independent presentation layer. All named poses must be
 // valid for both normal and over-the-shoulder views, without touching a save.
 const beforeVoice=JSON.stringify(S);
-for(const id of [4,5,6,12,13,164,165,206,207,208,209,271,272]){
+for(const id of [4,5,12,13,164,165,206,207,208,209,271,272]){
  assert.equal(wildlingSrc(id),'voices/'+id+'.webp');
- assert.equal(attackArt(id),wildlingSrc(id));
+ assert.equal(attackArt(id),[165,209,272].includes(id)?'front/'+id+'-attack.webp':wildlingSrc(id));
  assert(spiritFigure({id},true).includes('data-voice="'+id+'"'))
 }
+let dedicated=0;
+for(let id=1;id<=speciesTotal;id++){
+ const final=!!(ev[id-2]&&ev[id-1]&&!ev[id]);
+ assert.equal(hasStrikePose(id),final,'attack art manifest #'+id);
+ if(!final)continue;
+ dedicated++;
+ assert.equal(attackArt(id),'front/'+id+'-attack.webp');
+ for(const own of [true,false]){
+  const actor=spiritFigure({id},own);
+  assert(actor.includes(attackArt(id))&&actor.includes(wildlingSrc(id)));
+  assert.equal(actor.includes('coilPose'),id<=9);
+  if(id<=9){
+   assert(actor.includes(coilArt(id))&&!actor.includes('data-voice'));
+   assert(risenFigure({id}).includes(awakeImg(id)));
+   assert.equal(new Set([wildlingSrc(id),coilArt(id),attackArt(id),awakeImg(id)]).size,4)
+  }
+ }
+}
+assert.equal(dedicated,59);
 assert(Object.keys(voiceRigs).filter(id=>/^\d+$/.test(id)).length>=40);
 for(const id of Object.keys(voiceRigs)){
  const poses=['idle','attack','sing','hit'].map(a=>voiceDrawing(id,a,4,'data:image/webp;base64,AA==',300,282));

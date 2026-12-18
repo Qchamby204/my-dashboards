@@ -65,13 +65,13 @@ function forecastSlot(k,count,eff){
  let txt=(m.fx==='mercy'?'Safe · ':'')+damageLabel(true,k);
  return '<small class="'+(eff>1?'strongMove':eff<1?'weakMove':'')+'">'+txt+'</small><small>'+(ko?ko+' · ':'')+turnOrder(k)+'</small>'
 }
-const hasPose=id=>Number.isInteger(id)&&id>0&&id<=108;
+const hasPose=id=>hasStrikePose(id)||(Number.isInteger(id)&&id>0&&id<=108&&(id<=9||!ev[id-1]));
 function spiritFigure(m,own){
  if(secretId(m.id))return crownFigure(m,own);
  if(own&&isAscended(m))return risenFigure(m);
- const n=affinity[m.id],variant=hasPose(m.id)&&(m.id<=9||!ev[m.id-1]),mirror=own?'mirror':'',aura=accents[n];
+ const n=affinity[m.id],variant=hasPose(m.id),mirror=own?'mirror':'',aura=accents[n];
  const style=[0,4,8,9].includes(n)?'soar':n===3?'float':n===6?'solid':'lively';
- return '<div class="actor '+style+(m.starTide?' starTide':'')+(m.id<=9?' firstFighter line'+m.id:'')+(m.glow?' shiny':'')+'" style="--spark:'+aura+';--shade:'+cols[n]+';--speed:'+(1.75+m.id%7*.12)+'s"><div class="spiritFX">'+Array.from({length:7},(_,j)=>'<i style="--i:'+j+';--x:'+(8+rd(j,m.id)*82)+'%"></i>').join('')+'</div>'+(own&&starters.includes(m.id)&&!voiceRedrawn(m.id)?'<img'+voiceTag(m.id+'b')+' alt="'+names[m.id]+'" class="idle overShoulder" src="first/'+m.id+'-back.webp">':img(m.id,'idle '+mirror))+(variant?'<img alt="" class="attackPose '+mirror+'"'+(voiceRedrawn(m.id)?voiceTag(m.id,'attack'):'')+' src="'+attackArt(m.id)+'">':'')+'<div class="guardShell"></div></div>'
+ return '<div class="actor '+style+(m.starTide?' starTide':'')+(m.id<=9?' firstFighter line'+m.id:'')+(m.glow?' shiny':'')+'" style="--spark:'+aura+';--shade:'+cols[n]+';--speed:'+(1.75+m.id%7*.12)+'s"><div class="spiritFX">'+Array.from({length:7},(_,j)=>'<i style="--i:'+j+';--x:'+(8+rd(j,m.id)*82)+'%"></i>').join('')+'</div>'+(own&&starters.includes(m.id)&&!voiceRedrawn(m.id)?'<img'+voiceTag(m.id+'b')+' alt="'+names[m.id]+'" class="idle overShoulder" src="first/'+m.id+'-back.webp">':img(m.id,'idle '+mirror))+(finalStarter(m.id)?'<img class="coilPose '+mirror+'" alt="" src="'+coilArt(m.id)+'">':'')+(variant?'<img alt="" class="attackPose '+mirror+'"'+(voiceRedrawn(m.id)?voiceTag(m.id,'attack'):'')+' src="'+attackArt(m.id)+'">':'')+'<div class="guardShell"></div></div>'
 }
 function stance(own,m){
  if(motionLow)return;
@@ -79,7 +79,7 @@ function stance(own,m){
  const actor=f.querySelector('.actor');
  if(!actor?.classList)return;
  const targetPose=actor.querySelector?.('.attackPose');if(targetPose&&!targetPose.naturalWidth)return;
- if(!voiceRedrawn(n)&&hasPose(n)&&!secretId(n)&&(n<=9||!ev[n-1])&&!(own&&isAscended(ally()))&&m.p){
+ if((!voiceRedrawn(n)||hasStrikePose(n))&&hasPose(n)&&!secretId(n)&&!(own&&isAscended(ally()))&&m.p){
   actor.classList.toggle('strike',true);
   setTimeout(()=>actor.classList.toggle('strike',false),quick?120:390)
  }
@@ -264,7 +264,7 @@ function showPose(button,id){
  }
  const active=frame.classList.toggle('showPose');
  button.setAttribute('aria-pressed',String(active));
- button.innerHTML=active?ico('heart')+' At rest':ico('volt')+(ev[id-1]&&id>9&&!voiceRedrawn(id)?' Early sketch':' Attack pose');
+ button.innerHTML=active?ico('heart')+' At rest':ico('volt')+(ev[id-1]&&id>9&&!voiceRedrawn(id)&&!hasStrikePose(id)?' Early sketch':' Attack pose');
  if(active){
   cry(id);
   if(!motionLow)picture.animate?.([{translate:'13% 0',scale:'.93'},{translate:'-6% 0',scale:'1.04',offset:.58},{translate:'0 0',scale:'1'}],{duration:390,easing:'ease-out'})

@@ -32,7 +32,9 @@ function healthBox(m,s,own){
  ${own?'<div class="exp"><i style="width:'+m.xp+'%"></i></div>':''}</div>
  ${status.length?'<div class="statusPill">'+status.join(' • ')+'</div>':''}`
 }
-function figure(m,own){return spiritFigure(m,own)}
+function figure(m,own){
+ return '<div class="fightShadow" aria-hidden="true"></div><div class="fightTravel">'+spiritFigure(m,own)+'</div>'
+}
 function updateBattle(){
  planning=false;plannedMove='';
  paintEra();turnRibbon();
@@ -220,6 +222,7 @@ async function turn(action,value,i){
  const free=swapFree();B.handoff=false;
  busy=true;closeUI();updateBattle();let their=B.intent||enemyMove();
  if(extraCommand(action,value))return;
+ if(action==='guard')battleMotion.brace();
  if(action==='guard'||action==='rally')await wait(410);
  if(action==='run'){finish('run');return}
  if(action==='duet'){
