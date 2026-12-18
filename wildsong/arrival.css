@@ -1,0 +1,83 @@
+/* Use the last view down the trail as a bridge to the field. Everything
+   here belongs to one .versus, so a move cuts straight to the action. */
+#game .campaignDuel .versus.fromCoast{
+ --arrival:1.38s;animation:throughCanopy var(--arrival) both;overflow:hidden
+}
+#game .campaignDuel .versus.fromCoast.stageWild{--arrival:.94s}
+#game .campaignDuel .versus.fromCoast.stageWild.grand{--arrival:1.53s}
+@keyframes throughCanopy{0%,78%{opacity:1}100%{opacity:0}}
+.arrivalWorld,.arrivalBreeze,.arrivalGrass{position:absolute;pointer-events:none}
+.arrivalWorld{
+ top:0;left:0;width:100%;height:auto;z-index:-3;transform-origin:50% 55%;
+ animation:crossGrass .39s cubic-bezier(.22,.57,.47,1) both
+}
+@keyframes crossGrass{
+ 0%{opacity:1;translate:0 0;transform:scale(1)}
+ 42%{opacity:.94;translate:0 var(--track-y)}
+ 100%{opacity:0;translate:0 var(--track-y);transform:scale(1.37)}
+}
+.arrivalGrass{
+ bottom:-28%;width:73%;height:99%;object-fit:contain;object-position:center bottom;z-index:-2;
+ animation:partGrass .42s ease-out both
+}
+.arrivalGrass.driftWest{left:-8%;--sweep:-76%;--bend:-19deg;transform-origin:15% 100%}
+.arrivalGrass.driftEast{right:-8%;--sweep:76%;--bend:19deg;transform-origin:85% 100%;scale:-1 1}
+@keyframes partGrass{
+ 0%{opacity:0;translate:0 12%}
+ 23%{opacity:.95;translate:0 -5%}
+ 100%{opacity:0;translate:var(--sweep) 13%;rotate:var(--bend)}
+}
+.arrivalBreeze{inset:0;z-index:-1}
+.arrivalBreeze i{
+ position:absolute;inset:0;animation:catchWind .49s ease-out var(--lag) both
+}
+.arrivalBreeze i:after{
+ content:'';position:absolute;top:54%;left:50%;height:clamp(7px,1.6cqh,12px);
+ aspect-ratio:2.4;border-radius:100% 0 100% 0;
+ background:linear-gradient(155deg,#fffbc2,#ffec9a 47%,#ffbd50 49%,#f58437);
+ box-shadow:0 1px 7px #ffc36b99;animation:turnPetal .49s ease-out var(--lag) both
+}
+@keyframes catchWind{
+ 0%{opacity:0;translate:0 1%}19%{opacity:1}
+ 100%{opacity:0;translate:var(--dx) var(--rise)}
+}
+@keyframes turnPetal{to{rotate:var(--turn)}}
+#game .campaignDuel .versus.fromCoast :is(.wildSlice,.duelStrip){
+ animation:breakCover .24s .062s var(--vs-blend) both
+}
+@keyframes breakCover{
+ 0%{opacity:0;translate:0 16%}100%{opacity:1;translate:0 0}
+}
+#game .campaignDuel .versus.fromCoast .wildSlice:before,
+#game .campaignDuel .versus.fromCoast .wildCall{animation:none}
+#game .campaignDuel .versus.fromCoast .duelFaces{animation-delay:.065s;animation-fill-mode:both}
+#game .campaignDuel .wildRush{
+ position:relative;display:grid;place-items:center;
+ animation:outOfCover .38s var(--vs-blend) .06s both;
+ filter:drop-shadow(0 5px 5px #030d26) drop-shadow(0 0 7px var(--flare))
+}
+@keyframes outOfCover{
+ 0%{opacity:0;translate:12% 20%;scale:.7}
+ 46%{opacity:1;translate:1% -7%;scale:1.04}
+ 100%{opacity:1;translate:0;scale:1}
+}
+.wildRush img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+.arrivalSeal{
+ display:grid;place-items:center;aspect-ratio:1;height:min(75%,24vw);border-radius:50%;color:#fff4cc;
+ border:2px solid #ffe4a2;background:radial-gradient(var(--tone),#0f1a39);box-shadow:inset 0 0 0 4px #091736
+}
+.arrivalSeal svg{width:54%;height:54%}
+.wildRush[data-portrait] .arrivalSeal{visibility:hidden}
+.wildRush[data-portrait="0"] .arrivalThumb,
+.wildRush[data-portrait="1"] .arrivalStrike{visibility:visible}
+#game .campaignDuel .duelFaces.other img.arrivalRival{
+ position:absolute;inset:0;margin:auto;width:88%;height:90%;transform:none;
+ object-fit:contain;object-position:center;visibility:hidden
+}
+#game .campaignDuel .duelFaces.other[data-portrait="0"] img.arrivalRival{visibility:visible}
+#game .campaignDuel .duelFaces.other[data-portrait="0"] img:first-child:not(.arrivalRival){visibility:hidden}
+#game #field #duelPlane .actor img.arrivalStand{position:absolute;inset:0;object-fit:contain}
+#game #field #duelPlane .actor:is(.restDrawn,.crownDrawn,.coiling,.strike,.mythDecoded) img.arrivalStand{display:none}
+@media(prefers-reduced-motion:reduce){
+ #game .campaignDuel .versus.fromCoast{display:none!important}
+}

@@ -51,6 +51,7 @@ function journalMemories(){
 function islandNotes(){
  const i=S.i,b=ch(),lost=books.filter((_,j)=>has('verse',j)).length;
  modal(locationData().n,`<div class="stack">
+ ${pocketLight.link()}
  ${S.flags.coda?'<p>'+passageReport()+'</p>':''}
  <p><b>Families guided · ${guidedFamilies()}/8</b><br>${has('familySafe')?familyRoutes[i].home:has('deep')||S.crests>i?familyRoutes[i].start:'Wake all the seals in '+b.vault+' to find the stranded family.'}</p>
  ${has('trace')?'<div class="row">'+b.answer[chapterState().choice===1?1:0]+'<small class="mt">'+choicePerk(chapterState().choice)+'</small></div>':''}
@@ -123,9 +124,11 @@ function storyAction(id){
  case 'friend':
  if(!i&&!done&&!has('meet')&&!S.flags.rangBell)return festivalBell();
  if(has('meet')||done){
- fieldScene([[b.friend,done?['The gate is moving again. A Chirrup tried to ride it this morning.','The fish are back in the water. I still find scales in my kitchen.','Dad stays up every night to count the herd coming home.','The old stump put out a new branch.','The goats have eaten the copper tape. I have questions.','I think I’ll speak forwards for a while.','I can tell the real moon from its reflection now.','When we get home I’m going to make glasses. I’ve had enough of uniforms.'][i]:has('trace')?b.answer[c.choice===1?1:0]:b.first[1]],[b.friend,()=>S.flags.coda?'I heard it, '+player()+'. Both of them. For once, nobody in town had anything to say.':clue()]],closeUI,'See you');break}
+ let lamp=false;
+ const extra=!i&&onMainland()?{choices:[['See you',()=>{}],['Pocket lighthouse',()=>{lamp=true}]]}:{};
+ fieldScene([[b.friend,done?['The gate is moving again. A Chirrup tried to ride it this morning.','The fish are back in the water. I still find scales in my kitchen.','Dad stays up every night to count the herd coming home.','The old stump put out a new branch.','The goats have eaten the copper tape. I have questions.','I think I’ll speak forwards for a while.','I can tell the real moon from its reflection now.','When we get home I’m going to make glasses. I’ve had enough of uniforms.'][i]:has('trace')?b.answer[c.choice===1?1:0]:b.first[1]],[b.friend,()=>S.flags.coda?'I heard it, '+player()+'. Both of them. For once, nobody in town had anything to say.':clue(),extra]],()=>lamp?pocketLight.open():closeUI(),'See you');break}
  if(stage()!=='meet'){hint(b.friend,clue());break}
- fieldScene([[b.friend,b.first[0],{pair:[b.friend,0]}],[b.friend,harbourTestimony(),{pair:[b.friend,0]}],...(voltAftermath()?[[b.friend,voltAftermath()]]:[])],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
+ fieldScene([[b.friend,b.first[0],{pair:[b.friend,0]}],[b.friend,harbourTestimony()+(i===0?'<small class="mt">Nell has a favour to ask. See Island notes in your journal.</small>':''),{pair:[b.friend,0]}],...(voltAftermath()?[[b.friend,voltAftermath()]]:[])],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
  case 'site':
  if(!i&&has('meet')&&!S.flags.firstWild&&!S.flags.taught){S.flags.firstWild=true;save();encounter(null,true);return true}
  if(!pred('trace')&&stage()!=='trace'){hint(b.friend,clue());break}

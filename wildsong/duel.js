@@ -2,10 +2,10 @@
 const wait=ms=>new Promise(r=>setTimeout(r,quick?ms*.31:ms));
 const side=()=>({def:0,atk:0,slow:false,burn:0,stun:false});
 let B=null;
-function encounter(id,first=false){
+function encounter(id,first=false,preview=null){
  if(id===50)return beginLastVerse();
  let a=locationData(),legend=id===49,rare=!!id;
- if(first)id=10;if(!id)id=grassRoll(stepPool());
+ if(first)id=10;if(!id)id=preview||grassRoll(stepPool());
  let lv=first?3:legend?45:rare?a.l+2:Math.max(2,a.l-2+Math.floor(Math.random()*4));
  if(first&&!S.flags.taught&&S.i===0){fieldScene([[50,'This little bread thief got separated from its flock. Try Duet and copy its call. You can earn its trust without a fight.',{partner:10}]],()=>{S.flags.firstWild=true;startBattle('wild',[10],3,'A curious Chirrup')},'Meet Chirrup',2,false);return}
  startBattle('wild',[id],lv,legend?'Ancient duet':rare?'Echo encounter':'Wild encounter',rare)
@@ -13,7 +13,7 @@ function encounter(id,first=false){
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
  S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or reach half HP to sing.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Tap Duet to answer '+names[ids[0]]+'’s song.':title+' sent out '+names[ids[0]]+'!'};
- S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(!motionLow)flash();if(kind==='wild')cry(ids[0]);else entranceMusic()
+ S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
@@ -39,6 +39,7 @@ function updateBattle(){
  $('field').classList.toggle('ccDusk',!!B.descent);
  $('field').classList.toggle('mythAwake',!!B.lowCall);
  let a=ally(),e=opponent();
+ firstStrikes.warm(a.id);firstStrikes.warm(e.id);
  $('match').innerHTML=duelStageArt.heading(e);
  $('allyBox').innerHTML=healthBox(a,B.us,true)+(isAscended(a)?burstBadge():'');$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+keeperLabel()+'</button>':'')+duelStageArt.outlook();
  if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML='<div class="groundMark" id="scarfriend"></div>'+figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
@@ -135,9 +136,7 @@ function enemyMove(){
 }
 function tell(t){B.log=t;updateBattle()}
 function animate(el,frames,ms){return el.animate(frames,{duration:quick?ms*.34:ms,easing:'ease-out'})}
-function popup(text,own,color){
- let el=document.createElement('div');el.className='numPop'+(own?' ours':'');el.textContent=text;el.style.color=color||'#fffbc5';$('vfx').append(el);animate(el,[{opacity:0,translate:'0 20px'},{opacity:1,translate:'0 -5px',offset:.15},{opacity:1,translate:'0 -22px',offset:.7},{opacity:0,translate:'0 -42px'}],820).onfinish=()=>el.remove()
-}
+function popup(text,own,color){battleFeedback(text,own,color)}
 async function attack(own,k,closing=false){
  const a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us,m=closing?finaleMove(a.id):moves[k];
  if(!a.hp||!b.hp)return;
@@ -217,6 +216,7 @@ async function turn(action,value,i){
  if(action==='rally'&&B.h<rallyCost()||action==='relay'&&B.h<relayCost())return;
  if((action==='swap'||action==='relay')&&(!party()[value]?.hp||value===B.ally))return;
  $('field')?.querySelector('.versus')?.remove();
+ endLastPartner();
  const free=swapFree();B.handoff=false;
  busy=true;closeUI();updateBattle();let their=B.intent||enemyMove();
  if(extraCommand(action,value))return;

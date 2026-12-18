@@ -43,6 +43,7 @@ function exhibitionIntent({id,foe,round}){
 }
 function trialIntent(s){
  if(s.cup)return relayIntent(s);
+ if(s.practice)return sparIntent(s);
  if(s.custom)return exhibitionIntent(s);
  const {i,round,rival,max}=s,cycle=islandTrials[i][2],move=cycle[round%cycle.length];
  const heavy=move==='h',ward=move==='w',awake=rival*2<=max;
@@ -174,7 +175,9 @@ function islandTour(start=0,match=null){
  }
  function begin(id){
   const s=cup||(match?exhibitionState(i,id,match.foe):circuitState(i,id));
+  if(match?.practice)Object.assign(s,{practice:true,max:108,hp:108,rival:108,sparks:2});
   if(cup)s.lock=false;
+  firstStrikes.warm(s.id);firstStrikes.warm(s.foe);
   const actor=(n,own)=>match?exhibitionFigure(n,own,own?s.usRaised:s.themRaised):figure({id:n},own);
   put('fight',`<div class="fight fill trialFight${match?' freeFight':''}${cup?' relayFight':''}">
    <div id="field" class="arenaPreview ${motionLow?'stageStill':''}" style="background-image:url(${islandArena(i)})">
@@ -214,6 +217,7 @@ function islandTour(start=0,match=null){
   $('trialHint1').textContent=heavy?'Counter 12':ward?'+1 spark':'Take 3';
   $('trialHint2').textContent=s.sparks<2?'Need 2 sparks':trialOutcome(s,2).dealt+' damage';
   for(let k=0;k<3;k++)$('trialAction'+k).disabled=k===2&&s.sparks<2;
+  if(s.practice)sparHint(s);
   if(cup)relayHUD(s)
  }
  async function transformFighter(s,own,id,src){
@@ -243,7 +247,9 @@ function islandTour(start=0,match=null){
   if(guard)guard.classList.add('braced');
   if(s.custom)$('trialTell').className='trialTell';
   $('trialTell').textContent=(s.custom?(own?'You':'Rival'):names[id])+' · '+(burst?(m.name||'Signature'):'Strike');
-  if(big){
+  const special=big&&firstStrikes.play(own,id,targetId,block,true);
+  if(special)await special;
+  else if(big){
    battleMotion.pose(src,305,844,id);
    await playFinale(own,m,block,{id,targetId})
   }else{
@@ -271,6 +277,7 @@ function islandTour(start=0,match=null){
   const restoreFocus=s.custom&&document.activeElement===$('trialAction'+k);
   for(let n=0;n<3;n++)$('trialAction'+n).disabled=true;
   const {ward,heavy,awake}=trialIntent(s),out=trialOutcome(s,k);
+  if(s.practice&&out.burst)s.usedSignature=true;
   if(!out.guard){
    await hit(s,true,out.burst,ward&&!out.burst,()=>{s.rival=out.enemy});
    if(!usable(s))return
@@ -325,6 +332,7 @@ function islandTour(start=0,match=null){
   $('trialOther').onclick=leaveMatch
  }
  function result(s){
+  if(s.practice){current=null;esc=null;return match.complete(s)}
   if(s.custom)return exhibitionResult(s);
   const won=s.rival===0;
   if(won)circuitWins.add(i);

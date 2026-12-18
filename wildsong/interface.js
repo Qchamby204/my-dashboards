@@ -183,8 +183,9 @@ function ringOption(k){
 }
 function reportHP(m,own){
  let key=own?'leadGauge':'rivalGauge',last=B[key],ratio=m.hp/maxhp(m)*100;
- B[key]={id:m.id,ratio};
- let prev=last?.id===m.id?last.ratio:ratio;
+ const slot=own?B.ally:B.index;
+ B[key]={id:m.id,ratio,slot};
+ let prev=last?.id===m.id&&last.slot===slot?last.ratio:ratio;
  return hpbar(m).replace('<i style="','<i class="'+(prev===ratio?'':'shiftHP')+'" style="--old:'+prev+'%;')
 }
 

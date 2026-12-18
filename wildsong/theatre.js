@@ -71,14 +71,25 @@ function followMove(own,heavy){
  plane.animate([{transform:'none'},{transform:'scale(1.035) translateX('+d*1.1+'%)',offset:.29},
   {transform:'scale('+(heavy?1.095:1.055)+') translateX('+(-d*1.85)+'%)',offset:.53},{transform:'none'}],{duration:635,easing:'ease-in-out'})
 }
+// The last fighter can enter during a free swap. Stop only that fighter's
+// introduction before measuring the next attack, preserving other effects.
+let lastEntrance=null;
+function endLastPartner(){
+ if(!lastEntrance)return;
+ lastEntrance.animation?.cancel?.();lastEntrance.intro.remove();lastEntrance=null
+}
 function lastPartner(own=false){
  const id=own?'friend':'enemy',m=own?ally():opponent();
  if(motionLow||quick)return;
  const intro=document.createElement('div');
  intro.className='finalCallout';intro.style.setProperty('--light',accents[affinity[m.id]]);
  intro.innerHTML='<small>'+(own?'Your last partner':'Last partner')+'</small><b>'+name(m)+'</b>';
- $('field').append(intro);setTimeout(()=>intro.remove(),1100);
- animate($(id),[{scale:.68,opacity:.25},{scale:1.12,opacity:1,offset:.56},{scale:1,opacity:1}],605);
+ endLastPartner();
+ $('field').append(intro);
+ const art=$(id).querySelector?.('.fightTravel')||$(id);
+ const animation=animate(art,[{scale:.68,opacity:.25},{scale:1.12,opacity:1,offset:.56},{scale:1,opacity:1}],605);
+ lastEntrance={animation,intro};
+ setTimeout(()=>{if(lastEntrance?.intro===intro)endLastPartner()},1100);
  song(own?[392,494,587,784]:[196,294,392,587],.035)
 }
 // Each signature is keyed to the move, even if an evolved partner uses an older

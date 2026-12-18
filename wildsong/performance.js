@@ -100,6 +100,10 @@ async function fx(own,m){
  }
  const heavy=own?B.powered:heavyTurn();
  const blocked=!own&&B.guarding;
+ if(!m.finale&&m.key==='s'+actor.id){
+  const special=firstStrikes.play(own,actor.id,other.id,blocked,heavy);
+  if(special)return special
+ }
  const cinematic=!!m.finale||(!own&&legendFight()&&heavy)||
   (hasCoilPose(actor.id)&&m.key==='s'+actor.id);
  if(cinematic&&!motionLow&&!quick&&typeof requestAnimationFrame==='function'){

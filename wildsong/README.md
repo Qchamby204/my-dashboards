@@ -4,6 +4,18 @@
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
 
+## Try the three starters
+
+[First Clash](https://qchamby204.github.io/my-dashboards/wildsong/spar.html) is also available from **Starters → First Clash** on the title screen. Pick a partner, use **Signature** right away and watch for the move outlined in gold. Mira and Chirrup have a different plan against each starter. Try to win with all three before you leave the challenge. No campaign save is required or changed. The same moves appear in the adventure and Arena. Quick play and reduced motion shorten the action.
+
+[Playtime](https://qchamby204.github.io/my-dashboards/wildsong/playtime.html) lets you spend time with a wildling outside of battle.
+
+## Out on the islands
+
+After your first wild encounter, look for wildlings moving in the grass. Tap one to approach or walk up and choose **Meet**. Ordinary surprise encounters continue. Safe steps, mounts and active tracking keep the extra encounters out of the way.
+
+After meeting Nell in Bellhaven, speak to her again or open **Journal → Island notes → A favour for Nell**. Choose the paw to track wildlings or the key to find lost cargo. Check back in Island notes after each find on three different islands. Both lenses unlock at the end.
+
 ## Enter the Crown Cup
 
 [Play the Crown Cup](https://qchamby204.github.io/my-dashboards/wildsong/cup.html) or choose **Arena → Crown Cup**. Sun and Moon each have three battles against teams of three. Pick from all 282 wildlings by tapping any member of your trio. The first one leads. Pick an existing teammate to trade places. The other team shows its lineup before the battle.

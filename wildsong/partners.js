@@ -153,7 +153,7 @@ function partnersHit(own,dmg,m,preview){
 }
 function perkHeal(m,amount,label){
  const gain=Math.min(Math.ceil(amount),maxhp(m)-m.hp);
- if(gain>0&&m.hp){m.hp+=gain;popup(label+' +'+gain,true,'#7dffd2')}
+ if(gain>0&&m.hp){m.hp+=gain;popup(label+' +'+gain,B?m===ally():true,'#7dffd2')}
 }
 function onSwitch(i){
  B.participants??=[];perm(B.participants,i);

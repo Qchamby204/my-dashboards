@@ -71,10 +71,11 @@ function mapTap(e){
  if(p){go(p.id,true);return}
  if(buddy)return checkIn();
  if(view&&e.clientY<view.edge)return;
+ if(wildMeadow.tap(e))return;
  onArrival=null;routeFeedback();
  let u=Math.round(x),v=Math.round(y),r=route(S.x,S.y,u,v);if(!r)r=route(S.x,S.y,u,v,true);
  path=r||[];targetTile=path.length?[u,v]:null;
- if(!path.length&&near&&Math.abs(S.x-u)+Math.abs(S.y-v)<=1)go(near.id)
+ if(!path.length&&near&&Math.abs(S.x-u)+Math.abs(S.y-v)<=1)near.peek?wildMeadow.meet():go(near.id)
 }
 function active(p){if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
@@ -91,8 +92,9 @@ function hud(){
 }
 function nearby(){
  let p=landmarks.filter(p=>active(p)&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1).sort((a,b)=>(b.id===taskId())-(a.id===taskId()))[0];
+ p??=wildMeadow.nearest();
  if(p===near)return;near=p;
- if($('prompt'))$('prompt').innerHTML=p?btn(p.nest?'Song nest':p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',"go('"+p.id+"')",'primary'):''
+ if($('prompt'))$('prompt').innerHTML=p?btn(p.nest?'Song nest':p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest',p.peek?"wildMeadow.meet()":"go('"+p.id+"')",'primary'):''
 }
 function onKey(e){
  if(typeof roomKey==='function'&&roomKey(e))return;
@@ -112,7 +114,7 @@ function onKey(e){
  if(e.target.matches('button')&&(k===' '||k==='enter'))return;
  if(mode==='map'){
  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys.add(k);path=[];onArrival=null;targetTile=null;routeFeedback();e.preventDefault()}
- else if(!e.repeat){if(k===' '||k==='e'||k==='enter'){e.preventDefault();if(near)go(near.id);else if(terrain(S.x,S.y)==='g')encounter();else toast('Walk up to a person, door or chest.')}
+ else if(!e.repeat){if(k===' '||k==='e'||k==='enter'){e.preventDefault();if(near?.peek)wildMeadow.meet();else if(near)go(near.id);else if(terrain(S.x,S.y)==='g')encounter();else toast('Walk up to a person, door or chest.')}
  else if(k==='v')mountPanel();else if(k==='z')changeLens();else if(k==='r'&&!vaultMode&&!onVoltridgeRoute())starMap();else if(k==='j')journal();else if(k==='m')mapUI();else if(k==='b')bagUI();else if(k==='p')teamUI();else if(k==='g')guideUI()}
  }else if(mode==='title'&&k==='enter'&&!e.repeat){e.preventDefault();titleAction()}
  else if(mode==='battle'&&+k>=1&&+k<=4){document.querySelectorAll('.moveBtn')[+k-1]?.click()}
@@ -135,11 +137,12 @@ function draw(t){
  if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland()){discoverTrail();visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
  if(firstShoreStep())return;
  if(trainerIntercept())return;
+ if(wildMeadow.arrive())return;
  if(terrain(S.x,S.y)==='g'&&mount()!=='fly'&&!S.quiet&&!onArrival?.startsWith('roamer')&&!S.safe&&(Math.random()<(isPassage()?.093:.135)||!railMode()&&!S.flags.firstWild)){
  let first=!S.flags.firstWild;if(!railMode())S.flags.firstWild=true;
  const lesson=first&&!railMode()&&S.i===0&&!S.flags.taught;
  if(lesson)chapterState().continueTo=onArrival||null;
- encounter(null,lesson);return}
+ encounter(null,lesson,lesson?null:wildMeadow.preview());return}
  if(!path.length)arrive()
  }}
  if(!clock&&!busy&&mode==='map'&&!over.innerHTML){
@@ -171,6 +174,7 @@ function renderMap(t){
  if(focus&&active(focus)&&(!focus.legend||foundLair(focus.legend))&&Math.abs(focus.x-tx)*u<ww/2+u*2&&Math.abs(focus.y-ty)*u<hh/2+u*2)
   trailFocus(focus,t,X(focus.x,focus.y+.43),Y(focus.y+.43),view?view.scale(focus.y+.43):u);
  const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...(bellCoast()?portWalkers(t):keyCoast()?reefWalkers(t):cinderCoast()?cinderWalkers(t):atFern()?fernFolk(t):[]),...(mount()?[]:[{x:buddyX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
+ wildMeadow.populate(drawables,view,u,ww,hh);
  if(view)drawables.push(...streetBanners());
  const tags=[],baseUnit=u;
  for(let p of drawables.sort((a,b)=>a.y-b.y)){
@@ -184,6 +188,7 @@ function renderMap(t){
   c.globalAlpha=lim((y-view.edge-hh*.035)/(hh*.107),.01,1);
   if(!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
+ if(p.peek){wildMeadow.draw(p,t,x,y,u);continue}
  if(p.nest||p.kite||p.legend||p.mon&&p.id)view?.mark(p,x,y,w,h);
  if(p.nest){
   paintNest(p,t,x,y,u);

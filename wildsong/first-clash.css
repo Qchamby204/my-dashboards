@@ -1,0 +1,91 @@
+/* Only the hand-drawn cels travel during a starter attack. Leave the
+   permanent stage mark at the original feet. */
+#game #field .fighter.castingFirst .fightTravel,#game #field .fighter.castingFirst:before,
+#game #field .fighter.castingFirst .fightShadow{opacity:0!important}
+#game .trialButtons button.sparGuide:not(:disabled){outline:2px solid #ffdf8d;outline-offset:2px;box-shadow:0 0 19px #ffd66366}
+#game #over:has(#sparCove){padding:0;background:#0b2039;backdrop-filter:none}
+#game .sparOpen,#game .sparStage header button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid #ffdd90;
+ background:#102948ed;box-shadow:var(--rim);border-radius:24px;color:#fff3c7;padding:6px 14px;font:800 15px Nunito,system-ui
+}
+#game .sparOpen{position:absolute;z-index:3;top:9px;left:9px}
+#game .sparOpen svg{width:18px;height:18px}
+#game .pickStage .sparOpen{top:auto;left:calc(50% + 4px);bottom:0;min-height:40px;white-space:nowrap}
+#game .pickStage .pickTime span{position:relative;right:74px}
+#sparCove{
+ --pad:max(15px,env(safe-area-inset-left),env(safe-area-inset-right),3vw);
+ --gapS:clamp(10px,2vh,20px);padding:var(--top) var(--pad) var(--bottom);
+ color:#fff5ce;isolation:isolate;overflow:auto;background:#0a1b32;
+ background-image:linear-gradient(180deg,#00163571,#06224943 31%,#122e4ce3 61%,#071832 92%),url(arena/0.webp);
+ background-size:cover;background-position:center;display:flex;justify-content:center
+}
+.sparStage{width:min(100%,1080px);display:flex;flex-direction:column;margin:auto;gap:var(--gapS)}
+.sparStage header,.sparStage header span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sparStage header span{font:800 clamp(16px,2.6vmin,24px) var(--face);text-shadow:0 2px 6px #00142d}
+#game .sparStage header button{width:44px;height:44px;padding:0}
+.sparCoach{display:flex;align-items:center;gap:3%;max-width:950px;width:100%;align-self:center;position:relative;isolation:isolate}
+.sparCoach:before{content:"";position:absolute;inset:10% -1% 1% 10%;border-radius:36px 36px 36px 5px;z-index:-1;
+ background:linear-gradient(95deg,#0e355629,#0d2b50f5 38%,#071e39ee);border:1px solid #ffeeaf9c;box-shadow:0 9px 24px #00113435}
+.sparCoach>div+div{padding:4% 4% 1% 0;flex:1;min-width:0}
+#game .sparCoach h1{font:800 clamp(32px,6.8vmin,66px)/1.07 var(--face);text-shadow:0 2px 5px #02132a;text-wrap:balance}
+.sparCoach p{color:#fff8e8;font-size:clamp(17px,2.64vmin,24px);line-height:1.32;margin-top:9px;text-wrap:pretty}
+.sparPair{width:37%;height:clamp(190px,31vh,330px);position:relative}
+#game .sparPair img{position:absolute;left:0;bottom:0;width:95%;height:100%;object-position:center bottom;filter:drop-shadow(0 4px 5px #081e3b72)}
+#game .sparPair img+img{left:auto;right:0;bottom:0;height:51%;width:51%}
+.sparBody{display:grid;gap:var(--gapS)}
+.sparLine{text-align:center;text-wrap:balance;font-size:clamp(15px,2.24vmin,22px);text-shadow:0 1px 6px #071932}
+.sparLine.sparNote{font-size:clamp(13px,1.76vmin,16px);color:#c5dfee}
+.sparTrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.2vw,20px)}
+#game .sparCard{
+ isolation:isolate;position:relative;overflow:hidden;border-radius:24px;border:1.5px solid #f9e1acbb;box-shadow:var(--rim);
+ display:grid;align-items:center;justify-items:center;width:100%;grid-template-rows:auto minmax(0,1fr) auto;
+ background:linear-gradient(#07193599,transparent 37%,#0320453d 54%,#061a39f2 82%),var(--home) center/cover;
+ height:clamp(238px,38vh,414px);padding:10px 6px 16px
+}
+#game .sparCard:hover{border-color:#ffefa9;filter:brightness(1.12)}
+#game .sparCard:focus-visible{outline:3px solid #ffe29a}
+.sparPlace{font-size:clamp(13px,1.94vmin,19px);text-shadow:0 1px 6px #021433}
+#game .sparCard .sparPet{position:relative;inset:auto;display:block;width:90%;height:100%;min-height:0;overflow:visible;filter:drop-shadow(0 7px 5px #0415276b)}
+.sparName{display:grid;gap:3px;text-align:center;text-shadow:0 2px 4px #071128}
+.sparName b{font:800 clamp(20px,3.8vmin,36px)/1.06 var(--face)}
+.sparName span{font:800 clamp(14px,2.08vmin,19px)/1.2 Nunito,system-ui;color:var(--glint)}
+.sparGem{position:absolute;right:7%;top:8px;display:grid;place-items:center;width:clamp(26px,4.5vmin,42px);aspect-ratio:1;background:#071938cf;border:1px solid var(--glint);border-radius:50%}
+.sparGem img{width:83%;height:83%}
+@media(max-width:620px) and (orientation:portrait){
+ #sparCove{--gapS:clamp(7px,1.7vh,16px)}
+ .sparCoach:before{inset:0 0 0 5%;border-radius:24px}
+ #game .sparCoach h1{font-size:clamp(24px,6.7vw,33px)}
+ .sparCoach p{font-size:clamp(14px,3.7vw,19px);margin-top:5px;line-height:1.19}
+ .sparCoach>div+div{padding:14px 12px 14px 0}
+ .sparPair{height:clamp(130px,22vh,212px);width:34%;align-self:flex-end}
+ #game .sparPair img{width:125%;left:-16%}
+ #game .sparPair img+img{width:68%;right:-7%}
+ .sparTrio{grid-template-columns:1fr;gap:10px}
+ #game .sparCard{height:clamp(85px,14.7vh,148px);grid-template-columns:38% 1fr 14%;grid-template-rows:auto auto;padding:3px 8px;justify-items:start;
+  background:linear-gradient(92deg,transparent 0,#061d3c4a 27%,#081b39ec 51%,#071937e8),var(--home) center/cover}
+ #game .sparCard .sparPet{grid-area:1/1/3/2}
+ .sparPlace{grid-area:1/2;align-self:end;font-size:13px;color:#d7edff}
+ .sparName{grid-area:2/2;align-self:start;text-align:left;gap:1px}
+ .sparName b{font-size:clamp(22px,6.7vw,29px)}
+ .sparName span{font-size:15px}
+ .sparGem{position:relative;grid-area:1/3/3/4;right:0;top:0;width:33px}
+}
+@media(max-height:568px) and (orientation:landscape){
+ #sparCove{padding-block:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom));--gapS:5px}
+ .sparStage{display:grid;grid-template-columns:minmax(174px,29%) minmax(0,1fr);grid-template-rows:44px 1fr;column-gap:12px}
+ .sparStage header span{font-size:14px}
+ .sparStage header svg{width:16px;height:16px}
+ .sparCoach{display:flex;flex-direction:column;justify-content:flex-end}
+ .sparCoach:before{inset:18% 0 0;border-radius:21px}
+ .sparCoach>div+div{padding:4px 8px 12px;text-align:center}
+ #game .sparCoach h1{font-size:23px}
+ .sparCoach p{margin-top:5px;font-size:14px}
+ .sparPair{height:clamp(85px,31vh,145px);width:95%}
+ .sparBody{grid-area:1/2/3/3;align-content:center}
+ #game .sparCard{height:clamp(167px,73vh,340px);padding:6px 2px 10px;border-radius:16px}
+ .sparGem{display:none}
+ .sparPlace,.sparName span,.sparNote{font-size:12px}
+ .sparName b{font-size:clamp(16px,2.95vw,24px)}
+ .sparLine:not(.sparNote){font-size:14px}
+ #game .pickStage .sparOpen{min-height:33px;font-size:13px}
+}

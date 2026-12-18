@@ -37,7 +37,7 @@ function showFirst(root,j,backTo=leaveFirst){
  const move=awake?names[id]+' · Awakening':skill.name+' · '+fxInfo[skill.fx];
  modal('Starter evolutions',`<article class="firstBook" style="--shine:${accents[t]};--vista:url(first/vista${final}.webp)">
  <div class="firstTabs">${all}</div>
- <section class="firstScene bookMotion celHost"><div class="firstMist"></div>${battlePresence.cels(id,false,awake)} <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${awake?'':voiceTag(id)}>
+ <section class="firstScene bookMotion celHost">${mode==='title'||mode==='choose'?'<button class="sparOpen" onclick="firstClash('+root+',()=>showFirst('+root+','+j+'))">'+ico('crest')+' First Clash</button>':''}<div class="firstMist"></div>${battlePresence.cels(id,false,awake)} <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${awake?'':voiceTag(id)}>
  <img class="firstStrike" alt="" src="${attackArt(id,awake)}">${trial}
  <div class="firstCaption"><h2>${title}</h2>${action}${call}</div></section>
  <div class="firstRow">${stages}</div>

@@ -1,0 +1,28 @@
+/* These sit outside #duelPlane so the contact zoom cannot clip the number. */
+#game #field .hitReadout{
+ position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;
+ contain:layout paint;isolation:isolate
+}
+.hitReadout .hitWord{
+ position:absolute;translate:-50% -50%;text-align:center;
+ font:900 18px/1 Nunito,system-ui,sans-serif;white-space:nowrap;
+ letter-spacing:-.015em;border-radius:999px;border:1px solid currentColor;
+ background:linear-gradient(#172746f7,#07152ff7);
+ padding:.2em .56em;box-shadow:0 2px 5px #04102888,inset 0 1px #ffffff2e;
+ text-shadow:0 1px 2px #05132d;
+ animation:hitReading var(--linger) ease-out both
+}
+.hitReadout .hitWord.amount{
+ font-family:var(--face);font-variant-numeric:tabular-nums;
+ padding:0;background:none;border:none;box-shadow:none;
+ paint-order:stroke fill;-webkit-text-stroke:.17em #111833;
+ text-shadow:0 .1em .13em #051226,0 0 .28em #101535a6
+}
+@keyframes hitReading{
+ 0%{opacity:.65;scale:.82}
+ 14%{opacity:1;scale:1.04}
+ 27%,78%{scale:1;opacity:1}
+ 100%{opacity:0;scale:.97}
+}
+.hitReadout .hitWord.still{animation:none}
+@media(prefers-reduced-motion:reduce){.hitReadout .hitWord{animation:none}}
