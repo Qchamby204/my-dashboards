@@ -85,7 +85,7 @@ function generate(){
  npc('extra',fx,38,7,'Fisher Finn');spot('chest',rx,38,11,1.26,1.05);
  building('vault',dx,18,b.door+15,b.vault,4);
  building('gym',kx,9,2,a.keeper+'’s Hall',4.6);
- building('light',lx,15,15,i===7?'High Choir':'Beacon',3.4);
+ building('light',lx,15,15,i===7?'Crest League':'Beacon',3.4);
  let sx=kx<32?58:8;
  spot('stone',sx,10,13,1.47,1.96,'Echo stone');spot('relic',sx===58?8:58,10,11,1.28,1.13);
  const other=dx>32?11:55; npc('trial',Math.abs(lx-other)<3?other+(other<32?5:-5):other,16,[23,30,27,20,16,21,31,25][i],'Trail duel');
@@ -122,7 +122,7 @@ function generate(){
  spot('heart',17,4,13,2.2,2.6,'Guardian');thingsMap.get('heart').boss=b.boss;
  spot('exit',17,25,19,2.2,1.8,'Exit');
  spot('spring',20,21,20,2.4,2.22,'Spring');
- spot('verse',alt?5:29,5,26,1.13,1.4,'Lost verse');
+ spot('verse',alt?5:29,5,26,1.13,1.4,'Log page');
  roamers=[[8,12],[26,12],[12,18],[22,18]]
  }
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
@@ -162,14 +162,14 @@ function generate(){
  if(!passable(S.x,S.y)||!route(S.x,S.y,...here)&&(!v&&bridgeOpen()||v)){[S.x,S.y]=here}
  ground=paint(i);loadedAtlas={owner:S,areaKey,layout:map};water=[];for(let n=0;n<580;n++)water.push([roll()*(W+12)-6,roll()*(H+10)-5,roll()*50]);
 }
-function route(sx,sy,ex,ey,adj=false){
+function route(sx,sy,ex,ey,adj=false,match=null){
  if(sx<0||sy<0||sx>=W||sy>=H)return null;
  const simple=!mount();
  let start=sy*W+sx,tail=1,q=new Int32Array(W*H),prev=new Int32Array(W*H).fill(-1),deltas=[W,-1,-W,1];
  q[0]=start;prev[start]=5;
  for(let j=0;j<tail;j++){
  let cell=q[j],x=cell%W,y=Math.floor(cell/W);
- if(Math.abs(x-ex)+Math.abs(y-ey)<=(adj?1:0)){
+ if(match?match(x,y):Math.abs(x-ex)+Math.abs(y-ey)<=(adj?1:0)){
  const out=[];while(cell!==start){let d=prev[cell];out.push(d);cell-=deltas[d]}return out.reverse()
  }
  for(let d=0;d<4;d++){

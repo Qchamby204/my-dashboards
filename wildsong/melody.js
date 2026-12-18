@@ -65,8 +65,8 @@ function music(){
  if(saved==='on'||saved==='off')return;
  focusOverlay(true);
  over.innerHTML='<section class="journeyStart" id="scoreGate" role="dialog" aria-modal="true" aria-labelledby="scoreTitle" aria-describedby="scoreHint">'+
-  '<div class="airStaff" aria-hidden="true">'+ico('note')+'</div><h2 id="scoreTitle">Wildsong is best heard</h2>'+
-  '<p id="scoreHint">Listen for each wildling’s song. You can also follow the notes on screen.</p>'+
+  '<div class="airStaff" aria-hidden="true">'+ico('note')+'</div><h2 id="scoreTitle">Welcome to Wildfront</h2>'+
+  '<p id="scoreHint">Listen for wildling calls or play in quiet mode. Every signal has an on-screen cue.</p>'+
   '<div class="scoreChoices"><button onclick="beginSound(true)">'+ico('sound')+' Sound on</button>'+
   '<button onclick="beginSound(false)">'+ico('mute')+' Quiet</button></div></section>'
 }

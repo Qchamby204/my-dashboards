@@ -1,5 +1,5 @@
 for(let s of [1,4,7]){
- start(s);S.veteran=veteranRun;let losses=0;
+ start(s);S.veteran=veteranRun;S.standard=!!globalThis.standardRun;let losses=0;
  async function duel(id,kind=id){
  let n=0;
  do{
@@ -72,5 +72,5 @@ for(let s of [1,4,7]){
  for(const note of motif())singToOrison(note);
  assert(S.flags.orisonFreed);finishLastVerse();through();assert(S.flags.coda);
  assert(!S.caught.includes(50));assert(bookOwn(50));assert.equal(S.team.length+S.reserve.length,crewBefore);
- console.log(names[s],S.crests,'crests',S.choir,'choir battles',losses,'losses, party levels',S.team.map(m=>m.lv),'turns',hits);hits=0;
+ console.log(S.veteran?'Veteran':S.standard?'Standard':'Story',names[s],S.crests,'crests',S.choir,'choir battles',losses,'losses, party levels',S.team.map(m=>m.lv),'turns',hits);hits=0;
 }

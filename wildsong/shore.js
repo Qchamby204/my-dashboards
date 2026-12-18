@@ -13,31 +13,31 @@ function firstShoreStep(){
   save();encounter(null,true)
  };
  const rows=[
-  [15,'Here. Your whistle had a grain of sand in it. Play three notes for your friend. Leave a space. That’s how they know it’s their turn.',
+  [15,'Sand in your whistle. There. Give your partner a three-note rescue call. Leave a gap for an answer.',
    {by:'A man on the quay',partner:S.starter,expression:'open',playCall:true,choices:[['Play my call',()=>{
      if(firstNotes.length!==3){toast('Choose three notes first.');return false}
      S.tune=firstNotes.slice();S.call=0
     }],['Borrow his tune',()=>{firstNotes=[5,4,1];S.tune=firstNotes.slice();S.call=1;whistle(firstNotes)}]]}],
-  [0,()=>firstAnswer()+' The man ties your scarf in a bow with one gloved hand. Someone in the rafters whistles back.',
+  [0,()=>firstAnswer()+' The man knots your scarf with one gloved hand. A stranded chick answers from the rafters.',
    {partner:S.starter,pet:true,expression:'laughing',ok:'Look up'}]
  ];
- reelStart('Bellhaven   /   A space to answer',2,rows,start,{opening:true,skip:start});return true
+ reelStart('Bellhaven   /   The first rescue',2,rows,start,{opening:true,skip:start});return true
 }
 function wreckRows(){
  return [
-  ['Twelve years ago','Eight warning bells rang along the cliffs. A ninth answered from a boat with no bell.',{bg:1,chimes:true,chapter:'The Great Squall'}],
+  ['Twelve years ago','Eight floodgates slammed shut. Captain Ada turned the Lark across the gap to keep the last one open.',{bg:1,chimes:true,chapter:'The Great Squall'}],
   [5,'Ada! Cut the line! If you keep towing us, you’ll go under too!',{bg:1,expression:'hurt'}],
-  ['A voice through the rain','Orlo, when you see my little girl, tell her I heard her whistle. Tell her I whistled back.',{bg:1,shake:true,notes:[784,659,440]}]
+  ['A voice through the rain','Orlo, take Mira home. Keep the red channel clear. There are still young ones in the water.',{bg:1,shake:true,notes:[784,659,440]}]
  ]
 }
 function bellRows(){
  return [
-  [4,'You get the end with the knot. Same as last year. Ready?',{pull:true,expression:'laughing',ok:'Ring the bell'}],
-  ['Bell Square','The bronze swings. Nothing. Every bird in the rafters opens its beak at once. You can hear the wind moving through their feathers.',{hush:true,shake:true}],
-  [0,()=> 'You try to sing your name, the way you do every year. Only air comes out. You can still whistle.',{partner:originalMate(),expression:'guarded',ok:'Whistle'}],
-  [4,()=>{whistle();return 'I heard you. Wait. There’s another tune inside the bell. Mum used to play that one.'},{expression:'hurt',ok:'Put your ear to the bell'}],
+  [4,'One pull opens the gate. The adults are circling out there. Give it everything you’ve got.',{pull:true,expression:'laughing',ok:'Ring the bell'}],
+  ['Bell Square','The bell swings. The chain snaps. On the far bank a flock lifts off without its chicks.',{hush:true,shake:true}],
+  [0,()=> 'Your partner digs at a brass plate under the rope. A wire runs from it to a battered distress recorder.',{partner:originalMate(),expression:'guarded',ok:'Whistle'}],
+  [4,()=>{whistle();return 'Wait. That’s Mum’s rescue call. I was a baby the night her boat went down.'},{expression:'hurt',ok:'Play the recording'}],
   ...wreckRows(),
-  [4,()=> 'Under the rope. An empty brass nameplate. See that nick? It fits your scarf pin, '+player()+'. We’ll find your voice too. I promise.',{bg:2,chapter:'Bellhaven   /   The empty plate',pair:[4,0],expression:'resolved'}]
+  [4,()=> 'This brass nameplate fits your scarf pin, '+player()+'. Eight little gates. Every last one is stuck. Let’s start with ours.',{bg:2,chapter:'Bellhaven   /   Eight closed gates',pair:[4,0],expression:'resolved'}]
  ]
 }
 function festivalBell(){
@@ -45,18 +45,18 @@ function festivalBell(){
   S.flags.rangBell=1;S.flags.emptyPlate=1;save();
   interact('friend')
  };
- reelStart('Bellhaven   /   Festival morning',2,bellRows(),done,{opening:true,skip:done,ok:'Show Nell'});
+ reelStart('Bellhaven   /   High water',2,bellRows(),done,{opening:true,skip:done,ok:'Show Nell'});
  return true
 }
 function recallBell(){
  const end=()=>mode==='title'?titleScreen():journal();
- reelStart('Bellhaven   /   Festival morning',2,bellRows(),end,{opening:true,skip:end,ok:'Return'})
+ reelStart('Bellhaven   /   High water',2,bellRows(),end,{opening:true,skip:end,ok:'Return'})
 }
 function recogniseVale(){
  return [
-  [18,'I have to hand it over. He checks every jar himself. Director Vale, these are the two I told you about.',{expression:'guarded'}],
+  [18,'He checks every salvaged chart himself. Director Vale, these are the two I told you about.',{expression:'guarded'}],
   [15,'Hello again. The knot’s holding, I see.',{expression:'open'}],
-  [4,'You fixed the whistle. You showed us how to listen. Then you took the one voice we needed you to hear.',{pair:[4,15],expression:'angry'}],
-  [15,'When the sea took my crew, I could still hear them calling for a week. The day I couldn’t was worse.',{pair:[4,15],expression:'hurt'}]
+  [4,'You fixed the whistle. You knew those chicks were stranded. Why are your crews bolting the gates shut?',{pair:[4,15],expression:'angry'}],
+  [15,'You saw a flock on the wrong bank. I saw the water reach the second step of your pier. Last time, we lost a ship.',{pair:[4,15],expression:'hurt'}]
  ]
 }

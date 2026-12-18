@@ -50,7 +50,7 @@ function ancestry(id){
  return ids
 }
 function regionsOf(id){
- if(id>=142)return [freshDex[id-142].isle];
+ if(id>=142)return [freshDex[id-142].isle,...(S?.flags?.coda?areas.flatMap((_,i)=>migratingGuest(i)===id?[i]:[]):[])];
  if(id>=133)return [3];
  if(id>=124)return [2];
  if(id>=115)return [1];
@@ -62,6 +62,7 @@ function regionsOf(id){
  return areas.flatMap((a,i)=>a.w.includes(id)||a.rare===id||a.w.includes(base)||a.rare===base?[i]:[])
 }
 function trackable(id){
+ if(onMainland()&&id>0&&id===migratingGuest())return true;
  if(id>=142)return onMainland()&&freshDex[id-142].isle===S.i&&(id>=276?eligible(legendById(id))&&!pact(id):bloomIndex[id].first===id);
  if(id>=133)return atFern()&&(id===141?canMeetStag():id%2===1||!!S.fern?.ending&&S.crests>=4);
  if(id>=124)return cinderCoast()&&(id===132?!!S.cinder?.ending&&S.crests>=3&&!bookOwn(id)&&hasGlassNotes():id%2===0||!!S.cinder?.ending&&S.crests>=3);
@@ -85,7 +86,7 @@ function drawIndex(){
  const q=findWord.trim().toLowerCase().replace(/^#/,'');
  const ids=names.map((_,i)=>i).slice(1).filter(id=>(filter==='all'||(filter==='here'?trackable(id):filter==='own'?bookOwn(id):!bookOwn(id)))&&(!findType||affinity[id]===findType)&&(findIsland===-1||regionsOf(id).includes(findIsland))&&(!q||bookId(id).includes(q)||(bookSeen(id)&&names[id].toLowerCase().includes(q))));
  $('bookTabs').innerHTML=['All','Recorded','Missing','Nearby'].map((n,j)=>'<button class="'+(filter===['all','own','miss','here'][j]?'selected':'')+'" onclick="setFilter(\''+['all','own','miss','here'][j]+'\')">'+n+'</button>').join('');
- $('nFound').textContent=ids.length+' shown';
+ $('nFound').innerHTML=grassStatus()||ids.length+' shown';
  $('guideGrid').innerHTML=ids.map(id=>`<button onclick="entry(${id})" class="entry ${bookSeen(id)?'':'unknown'} ${bookOwn(id)?'owned':''}" style="--tone:${cols[affinity[id]]}"><div class="line"><small>${bookId(id)}</small>${bookOwn(id)?ico('check'):''}</div><img src="${wildlingSrc(id)}" alt="" loading="lazy"><div>${bookSeen(id)?names[id]:'???'}</div></button>`).join('');
  $('emptyGuide').innerHTML=ids.length?'':'<p class="center">'+(filter==='here'&&vaultMode?'Return to the coast to look for wildlings.':'No matches in this view.')+'</p>'+btn('Clear filters','guideUI()','small wide mt');
  over.querySelector('.scroll').scrollTop=0
@@ -101,7 +102,7 @@ function entry(id,keep=false){
  const seen=bookSeen(id),t=affinity[id],s=moves['s'+id],f=family(id),i=regionsOf(id)[0],native=Number.isInteger(i);
  const bg=f?stopArt(i):secretId(id)&&seen?lairArt(id):guideBackdrop(id);
  const jump=id>=276?btn('Seven Crowns','crownPage('+id+')','sea'):id>=142?btn('Find family','familyGuide('+i+','+id+')','sea'):id>=133?(atFern()?btn('Fernwild grove','fernBook()','sea'):''):id>=124?(cinderCoast()?btn('Glassbird Express','cinderBook()','sea'):''):id>=115?(keyCoast()?btn('Coral Key','keyBook()','sea'):''):id>=109&&bellCoast()?btn('Bellhaven','portBoard()','sea'):isPassage()?btn('Trail map','islandMap()','small'):!vaultMode&&!railMode()&&shoals[S.i].includes(id)?btn('Lantern Run','coveIntro()','small sea'):!vaultMode&&!railMode()&&locationData().w.includes(id)?btn('Track on coast','trackShore('+id+')','small sea'):!vaultMode&&!railMode()&&locationData().rare===id?btn('Echo stone',"go('stone')",'small sea'):f&&i<=S.crests&&!vaultMode?railMode()&&S.i===i?btn('Track '+(bookSeen(familyStart(id))?names[familyStart(id)]:'the first form'),'trackLocal('+familyStart(id)+')','sea small'):btn(ico('train')+' '+stops[i].name,'boardFromBook('+i+')','sea small'):secretId(id)?btn('Legend clues','tale('+id+')','small'):'';
- openFolio({id,seen,t,s,f,i,bg,jump})
+ openFolio({id,seen,t,s,f,i,bg,jump:grassLink(id)+jump})
 }
 function boardFromBook(i){if(!S.flags.mailbag)return starMap();travelRail(i)}
 function bestMatchup(m){

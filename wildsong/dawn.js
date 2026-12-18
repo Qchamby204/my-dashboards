@@ -16,7 +16,7 @@ function theatreTitle(){
  const meet=link('team','Starters','starterLook()');
  const second=S?link('newFile','New game','newStory()')+slots+meet:slots+meet;
  const more=S?link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
- return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/logo.webp" alt="Wildsong" fetchpriority="high">${chapterMark('The Singing Sea')}</div>
+ return `<div class="fill nightSky${chosen?' grownSky':''}">${stage}<div class="titleHalo"></div><div class="skyScript"><img class="calligraphy" src="dawn/logo.webp" alt="Wildsong" fetchpriority="high">${chapterMark('Wildfront')}</div>
  <div class="journeyStart logStart${S?' hasGame':''}">${card}<button class="beginStory" onclick="titleAction()">${flare}<span>${start}</span>${flare}</button>
  <div class="logLinks">${second}</div>${more?'<div class="logExtra">'+more+'</div>':''}</div></div>`
 }
@@ -66,7 +66,7 @@ function battleAction(icon){
  return key?insignia(key):ico(icon)
 }
 function paintedTitle(r,bg){
- const scene=r.opts.opening||bg===2&&r.title==='The last verse';
+ const scene=r.opts.opening||bg===2&&r.title==='The last crossing';
  return scene&&[1,2,3].includes(bg)?'dawn/'+['','squall','festival','study'][bg]+'.webp':backdrop(bg)
 }
 function skyWeather(r,bg){

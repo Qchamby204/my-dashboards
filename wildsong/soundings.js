@@ -23,7 +23,7 @@ const surveys=[
  {name:'Sunspire',title:'The glass orchard',icon:'sun',face:26,host:'Sable',levels:['Prism terraces','The glassworks','Seed vault'],
   sky:['Sun glare','Eclipse'],gate:'Shadow well',engine:'Heliostat',end:'The last seed',wild:[48,267,273],young:26,
   intro:'They grew glass here. A bell on every branch. Vale bought the whole harvest, but one seed fell through a grate.',
-  finds:[['Glass nursery','The rows are numbered like seats at the High Choir. Every ninth pot is empty. The brass dial is stamped with a rising sun.'],['Kiln ruins','Beneath a layer of ash you find a lens. The words “noon” and “dusk” are etched on opposite sides.']],
+  finds:[['Glass nursery','The rows are numbered like seats at the Crest League. Every ninth pot is empty. The brass dial is stamped with a rising sun.'],['Kiln ruins','Beneath a layer of ash you find a lens. The words “noon” and “dusk” are etched on opposite sides.']],
   depth:'The kiln holds the hollow shell of an enormous seed. Tiny holes in the glass project a map of the sea.',
   ask:'A single seed is still alive. The glass crackles in your hand. It will take root wherever the first light hits it.',
   choices:['Plant it above the harbour','Give it to the wildlings'],
@@ -329,7 +329,7 @@ function firstSongEnding(){
  reelStart('Before the first bell','stillwater.svg',[
   [4,survey().results[a[3].choice],{partner:lead().id}],
   ['The first crossing','An island breaks apart. On one shore, a child beats a spoon against a bowl. From the other side a wildling answers. They keep it up until every last swimmer is across.',{partner:49}],
-  [4,'Those are the two voices in the Wildsong. A lost child asking “Where are you?” and a friend saying “I’m here.” Every island added a verse.'],
+  [4,'Two calls every pilot on the Wildfront knows. A lost child asking “Where are you?” and a friend saying “I’m here.”'],
   [4,(finishedSurvey(a[0])?['Wren’s little post carrier brings us a letter.','A warm current brings us a letter.'][a[0].choice]:'A letter floats up in a glass jar.')+' Mum’s handwriting. “When you find this, make up your own ending.”'],
   ['Stillwater',(finishedSurvey(a[1])?['The lights of Wick Row','A lamp far out at sea'][a[1].choice]:'The old lamps')+' flicker in time with '+(finishedSurvey(a[2])?['the new bell at Sunspire.','the seedlings on the water.'][a[2].choice]:'a distant bell.')+' '+m+' sings the next verse.',{partner:lead().id}],
   [4,'I think we should send it home. Together this time.',{notes:sealSong[7]}]

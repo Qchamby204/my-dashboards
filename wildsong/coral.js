@@ -15,7 +15,7 @@ const reefLandmarks=[
 ];
 const keyWaters=['Low tide','High tide','Starlight'];
 const tideTurn=()=>Math.floor((S.steps+(S.coral?.phase||0))/135)%3;
-const keyPool=()=>nativePool(1,wardAt()).concat([[119,119,115],[117,117,115],[121,121,119]][tideTurn()]);
+const keyPool=(x=S.x,y=S.y)=>nativePool(1,wardAt(x,y)).concat([[119,119,115],[117,117,115],[121,121,119]][tideTurn()]);
 function loadCoralArt(){
  for(let k=0;k<9;k++){deferArt(townArt,'atoll'+k,keyArt(k));deferArt(folk,k+57,keyArt(k,'c'))}
 }

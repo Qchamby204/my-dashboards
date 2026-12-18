@@ -69,7 +69,7 @@ const roadVoices=[
  ['Don’t be the tallest thing on the road when the storm rolls in.','Pick a woolly partner and every fence is a challenge.','Lightning never strikes twice? Watch this.','Guard the heavy hit or you’ll lose your charge.','My kite’s halfway to Snowcap.','A compass just spins in this tunnel.'],
  ['The blue snow squeaks. The white snow crunches.','I’ve been following my own tracks for an hour.','I can see your next move in the ice.','A slow team is a cold team. Keep moving.','I knit these scarves myself. Please don’t burn them.','My last opponent is still sliding.'],
  ['Watch the shadows. They announce us a second early.','We practise in silence until the moths land.','The fog steals your first hit. I take my time.','The moon can see both sides of this fight.','No one else takes this road after dark.','How many of those footsteps belong to us?'],
- ['One last coast. Show me what you brought.','The gardeners have a league of their own.','No shadows at noon. No place to hide.','There’s a bench at the summit. We’ll share it when we’re done.','I can see the old road all the way from here.','I trained for the High Choir in this chamber.']
+ ['One last coast. Show me what you brought.','The gardeners have a league of their own.','No shadows at noon. No place to hide.','There’s a bench at the summit. We’ll share it when we’re done.','I can see the old road all the way from here.','I trained for the Crest League in this chamber.']
 ];
 function districtTrainer(n,i){
  const j=n-8,actor=[24,25,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47][(j*4+i*3)%23];

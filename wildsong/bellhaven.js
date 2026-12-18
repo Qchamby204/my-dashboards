@@ -175,9 +175,9 @@ function setTide(n){
  if(!bellCoast())return;
  setHavenHour(n);save();hud();song([392,587,784]);portBoard()
 }
-function havenPool(){
- const pool=nativePool(0,wardAt()),phase=S.haven?.storm?2:portTime();
- if(havenZone(S.x,S.y)==='Cider farm')return [113,113,55,14,10];
+function havenPool(x=S.x,y=S.y){
+ const pool=nativePool(0,wardAt(x,y)),phase=S.haven?.storm?2:portTime();
+ if(havenZone(x,y)==='Cider farm')return [113,113,55,14,10];
  return pool.concat(phase===2?[20,12,7]:phase===4?[16,109,61]:phase===3?[109,58]:[10,55])
 }
 function portBadge(){

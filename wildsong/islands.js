@@ -237,6 +237,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(vaultMode&&atFamilyStop(id))return familyProblem();
  if(onMainland()&&id==='pierGuest')return talkAtPier();
  if(onMainland()&&id==='weatherSong')return visitNest();
  if(bellCoast()&&thingsMap.get(id)?.sight!==undefined)return visitSight(thingsMap.get(id).sight);
@@ -282,7 +283,7 @@ function interact(id){
  case 'port':mapUI(true);break;
  case 'light':
  if(i===7)visitLantern();
- else talk('Beacon keeper',5,'At Sunspire, the guardian in the Prism vault opens the way to the High Choir. Its four keys will get you into Vale’s hall.','Got it');
+ else talk('Beacon keeper',5,'At Sunspire, the guardian in the Prism vault opens the way to the Crest League. Its four keys will get you into Vale’s hall.','Got it');
  break
  }
 }

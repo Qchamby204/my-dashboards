@@ -35,15 +35,24 @@ function nativePool(i,ward){
  const herds=[a.w,a.w,[a.w[1],a.w[2],f[0],a.w[0]],[f[0],f[0],a.w[4],a.w[1],a.w[0]],[f.at(-1),a.w[3],a.w[2],f.at(-1)],[a.w[0],a.w[2],a.w[4],f[1]||f[0]]];
  return herds[ward]
 }
-function stepPool(){
- const base=classicPool();
+// Ask about a remote tile without moving the player or advancing the tide.
+function stepPool(x=S.x,y=S.y){
+ const base=classicPool(x,y);
  if(!onMainland())return base;
- const roots=longLines.filter(f=>f.isle===S.i),j=wardAt()%roots.length;
+ const roots=longLines.filter(f=>f.isle===S.i),j=wardAt(x,y)%roots.length;
  const visitor=weatherVisitor();
  const guest=harbourGuest();
- return [...base,...(guest&&wardAt()===0?[guest[1],guest[1]]:[]),visitor,visitor,roots[j].first,roots[(j+roots.length-1)%roots.length].first]
+ const family=has('familySafe')&&wardAt(x,y)===0?familyRoutes[S.i].id:0;
+ const guestId=wardAt(x,y)===0?migratingGuest():0;
+ return [...base,...(guestId?[guestId,guestId]:[]),...(family?[family,family]:[]),...(guest&&wardAt(x,y)===0?[guest[1],guest[1]]:[]),visitor,visitor,roots[j].first,roots[(j+roots.length-1)%roots.length].first]
 }
-function classicPool(){if(atFern())return fernPool();if(cinderCoast())return coalPool();if(keyCoast())return keyPool();if(bellCoast())return havenPool();return railMode()?starBases(S.i):onMainland()?nativePool(S.i,wardAt()):locationData().w}
+function classicPool(x=S.x,y=S.y){
+ if(atFern())return fernPool(x,y);
+ if(cinderCoast())return coalPool(x,y);
+ if(keyCoast())return keyPool(x,y);
+ if(bellCoast())return havenPool(x,y);
+ return railMode()?starBases(S.i):onMainland()?nativePool(S.i,wardAt(x,y)):locationData().w
+}
 function expandWorld(){
  const oldW=W,oldH=H,i=S.i,v=vaultMode,seed=13*i+7,R=(x,y)=>rd(x+seed,3*y+seed);
  W=v?caveW:coastW;H=v?caveH:coastH;

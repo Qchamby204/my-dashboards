@@ -19,13 +19,27 @@ function learnUI(i,j){
  let m=party()[i],possible=learn(m).filter(([k,l])=>l<=m.lv&&!m.skills.includes(k));
  modal('Replace '+moves[m.skills[j]].name,'<div class="stack">'+(possible.length?possible.map(([k])=>moveRow(m,k,"equip("+i+","+j+",'"+k+"')")).join(''):'<p>No spare moves yet. Train to unlock more.</p>')+'<small>Choose a move to equip it. Your old move stays here. Swapping preserves remaining uses.</small>'+learn(m).filter(([k,l])=>l>m.lv).map(([k,l])=>'<small>Lv. '+l+' • '+moves[k].name+'</small>').join('')+btn('Cancel','detail('+i+')','small')+'</div>',()=>detail(i))
 }
-function equip(i,j,k){let m=party()[i];if(B||!m||m.skills.includes(k)||!learn(m).some(([v,l])=>v===k&&m.lv>=l))return;m.skills[j]=k;m.pending=m.pending?.filter(v=>v!==k);m.custom=true;save();detail(i)}
-function makeLead(i){let m=party().splice(i,1)[0];party().unshift(m);save();hud();teamUI()}
-function storeMon(i){S.reserve.push(party().splice(i,1)[0]);save();hud();teamUI()}
+function equip(i,j,k){
+ const m=S.team[i];
+ if(B||mode!=='map'||!m||!Number.isInteger(j)||j<0||j>=4||m.skills.includes(k)||!learn(m).some(([v,l])=>v===k&&m.lv>=l))return;
+ m.skills[j]=k;m.pending=m.pending?.filter(v=>v!==k);m.custom=true;save();detail(i)
+}
+function makeLead(i){
+ if(B||mode!=='map'||!Number.isInteger(i)||!S.team[i]?.hp||!i)return;
+ S.team.unshift(S.team.splice(i,1)[0]);save();hud();teamUI()
+}
+function storeMon(i){
+ if(B||mode!=='map'||!Number.isInteger(i)||!S.team[i]||!S.team.some((s,j)=>j!==i&&s.hp))return;
+ S.reserve.push(S.team.splice(i,1)[0]);save();hud();teamUI()
+}
 function withdraw(i,j){
+ if(B||mode!=='map'||!Number.isInteger(i)||!S.reserve[i])return;
  let m=S.reserve[i];if(party().length===6&&j===undefined){
  modal('Swap with '+names[m.id],'<div class="teamRows">'+party().map((u,n)=>teamRow(u,n,'withdraw('+i+','+n+')',!m.hp&&!party().some((z,v)=>v!==n&&z.hp))).join('')+'</div>',()=>reserveUI(true),true);return}
- if(j===undefined)party().push(S.reserve.splice(i,1)[0]);else{S.reserve[i]=party()[j];party()[j]=m}save();hud();teamUI()
+ if(j!==undefined&&(!Number.isInteger(j)||!S.team[j]||!m.hp&&!S.team.some((s,n)=>n!==j&&s.hp)))return;
+ if(m===trainingPartner())delete S.trainee;
+ if(j===undefined)S.team.push(S.reserve.splice(i,1)[0]);else{S.reserve[i]=S.team[j];S.team[j]=m}
+ save();hud();teamUI()
 }
 function shopUI(){bagUI(true)}
 function bagUI(shop=false){
@@ -68,7 +82,7 @@ function habitat(id){
  }
  shoals.forEach((pair,i)=>{if(pair.includes(id))list.push(tideNames[i]+' • Lantern Run at '+(pair[0]===id?'dawn':'dusk'))});
  if(ev[id-1])list.push('Evolve '+names[id-1]+' at Lv. '+ev[id-1]);
- if(id===50)list.push('Sing your whistle at Sunspire lighthouse after the High Choir and Vale.');return list.join(' • ')
+ if(id===50)list.push('Call Orison at Sunspire lighthouse after the Crest League and Vale.');return list.join(' • ')
 }
 function matchups(leave=menu){modal('Type matchups','<div class="stack"><p>Match the move on the left to a target on the right for 1.6× damage. Same-type moves gain a 14% bonus from the user.</p>'+types.slice(1).map((n,j)=>'<div class="line">'+type(j+1)+'<span>'+wins[j+1].map(type).join(' ')+'</span></div>').join('')+'<small>Plain moves deal neutral damage. Same-element targets resist attacks. A move is also resisted if the target is strong against its type, except when both have an advantage.</small></div>',leave)}
 function menu(){
@@ -76,7 +90,7 @@ function menu(){
  if(mode!=='map')return gameOptions();
  const n=guideCount();
  const actions=[['book','Journal','journal()'],['map','Map','mapUI()'],['team','Party','teamUI()'],['bag','Bag','bagUI()'],['heart','Companions','companions()'],['leaf','Field guide','guideUI()'],['crest','Records','voyageRecords()'],['tune','Settings','gameOptions()']];
- modal('Wildsong',`<div class="stack shorePage">
+ modal('Wildfront',`<div class="stack shorePage">
  <div class="flex">${img(lead().id,'mini')}<div class="grow"><h3>${onSounding()?survey().name:locationData().n}</h3><small>${S.crests} crests · ${n}/${speciesTotal} found · ${S.won} wins</small>${storyReturn()}</div></div>
  <div class="grid shoreMenu">${actions.map(([i,t,a])=>btn(ico(i)+t,a,'small')).join('')}</div>
  <div class="line"><small>${canSave?'Autosaved here':'Storage unavailable'}</small>${btn('Save and quit','quitGame()','small primary')}</div></div>`)
@@ -96,7 +110,7 @@ function gameOptions(){
  ${!map&&S?btn('New game','newStory()','small'):''}</div>`,map?menu:closeUI)
 }
 function instructions(){
- modal('Traveller’s notes','<div class="stack"><p>Earn eight crests and follow the missing voices to the lighthouse. Tap the gold star to read the journal, follow a trail or walk to the next objective. Explore beyond town on foot to unlock Go. Map opens a local chart. Choose Sea chart on the coast to sail between islands.</p><p>Tap Ride or press V to mount Rimefang. The Breeze Crest unlocks swimming and the Forge Crest unlocks flight. Return to the Windways to find tide pools and cloud nests.</p><p>Tap Starline to carry eight letters across the islands. The train returns to your previous spot on the coast. At each stop, check the journal to track wandering wildlings.</p><p>Walk in tall grass to meet wildlings. Choose Duet and answer the notes you hear or see. Each family keeps the same opening phrase. You can also weaken a wildling and ring a chime. Gentle tap leaves at least 1 HP. Echo stones attract rare species. Glistening wildlings marked ✦ are rare colour variants.</p><p>Each wildling has its own instinct. Pick a partner in Party to give it a nickname, see your memories or equip a keepsake. On the coast, open Map and choose Lantern Run to find gear and special wildlings.</p><p>On Cinder Cay, tap Express to find Jun at the clock station. You can stop at each railway switch or play in real time. Pick a track with the three route buttons or keys 1 to 3.</p><p>On Coral Key, tap Dive to meet Tavi. Swim by tapping the water, dragging or pressing the arrow keys. Open the reef chart with M, use E to interact, or press Escape to surface. Follow the gold marker, collect pearls and swim through bubbles to refill air.</p><p>Tap your partner on the trail to whistle together and scout nearby discoveries. Tap your party to swap leads, change moves or visit your reserve. Guard heavy attacks to break a shield. Use Harmony to rally or switch. Save four notes for a Finale. Your whole party earns XP. Fainted wildlings earn less. A red roof restores HP and move uses for free.</p><p>Tap the ground to walk, drag anywhere on the field to steer, or use WASD / arrow keys. Space interacts nearby or searches the grass. P opens Party, B Bag, M Map and G Guide. Z changes the zoom. R opens the Starline outside vaults. Use 1 to 4 for moves.</p><small>Progress saves on this browser. Export a save from the menu to move devices.</small></div>',menu)
+ modal('Traveller’s notes','<div class="stack"><p>Reopen the island crossings and earn eight crests. Reach Orison at Sunspire. Tap the gold star to read the journal, follow a trail or walk to the next objective. Explore beyond town on foot to unlock Go. Map opens a local chart. Choose Sea chart on the coast to sail between islands.</p><p>Tap Ride or press V to mount Rimefang. The Breeze Crest unlocks swimming and the Forge Crest unlocks flight. Return to the Windways to find tide pools and cloud nests.</p><p>Tap Starline to carry eight letters across the islands. The train returns to your previous spot on the coast. At each stop, check the journal to track wandering wildlings.</p><p>When you wake the last vault seal, guide a stranded family for a head start against the guardian. Visit the vault journal to resume or pause. In Party, open Reserve to train one partner on wins and catches.</p><p>Walk in tall grass to meet wildlings. Choose a missing species in Field guide → Nearby and use Search grass to find it within three eligible encounters. Choose Duet and answer the notes you hear or see. Each family keeps the same opening phrase. You can also weaken a wildling and ring a chime. Gentle tap leaves at least 1 HP. Echo stones attract rare species. Glistening wildlings marked ✦ are rare colour variants.</p><p>Each wildling has its own instinct. Pick a partner in Party to give it a nickname, see your memories or equip a keepsake. On the coast, open Map and choose Lantern Run to find gear and special wildlings.</p><p>On Cinder Cay, tap Express to find Jun at the clock station. You can stop at each railway switch or play in real time. Pick a track with the three route buttons or keys 1 to 3.</p><p>On Coral Key, tap Dive to meet Tavi. Swim by tapping the water, dragging or pressing the arrow keys. Open the reef chart with M, use E to interact, or press Escape to surface. Follow the gold marker, collect pearls and swim through bubbles to refill air.</p><p>Tap your partner on the trail to whistle together and scout nearby discoveries. Tap your party to swap leads, change moves or visit your reserve. Guard heavy attacks to break a shield. Use Harmony to rally or switch. Save four notes for a Finale. Your whole party earns XP. Fainted wildlings earn less. A red roof restores HP and move uses for free.</p><p>Tap the ground to walk, drag anywhere on the field to steer, or use WASD / arrow keys. Space interacts nearby or searches the grass. P opens Party, B Bag, M Map and G Guide. Z changes the zoom. R opens the Starline outside vaults. Use 1 to 4 for moves.</p><small>Progress saves on this browser. Export a save from the menu to move devices.</small></div>',menu)
 }
 function difficultyMenu(){
  modal('Battle difficulty','<div class="stack"><p><b>Story</b> • Your team hits harder and takes less damage in everyday battles. Defeat or catch a wildling to recover HP lost in that fight, up to 15% of max HP. No item limit.</p><p><b>Standard</b> • Rivals have 12% more HP, hit 10% harder and choose their next partner by matchup.</p><p><b>Veteran</b> • Trainers and vault guardians have 28% more HP and hit 22% harder. Two items per fight. The same wildlings can be caught in every mode.</p><small>Switch between battles. Your journey and party stay intact.</small>'+btn('Choose Story','setDifficulty(false)',S.veteran||S.standard?'':'primary')+btn('Choose Standard',"setDifficulty('standard')",S.standard?'primary':'')+btn('Choose Veteran','setDifficulty(true)',S.veteran?'primary':'')+'</div>',menu)
@@ -106,7 +120,7 @@ function speedChange(){quick=!quick;try{localStorage.setItem('ws.fast',quick?'on
 function quitGame(){save();if(!canSave){toast('Export your save before quitting.');return}titleScreen()}
 function downloadJourney(raw,tag){
  const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');
- a.href=url;a.download='Wildsong-'+tag+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+ a.href=url;a.download='Wildfront-'+tag+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 }
 function backup(data=S,tag='Save-'+(slot+1)){downloadJourney(JSON.stringify(data),tag+'-'+data.crests+'-crests')}
 async function restoreFile(file,n=slot){
@@ -117,6 +131,6 @@ async function restoreFile(file,n=slot){
  function valid(m){return num(m.id,speciesTotal)&&m.id>0&&num(m.lv,60)&&m.lv>0&&num(m.hp,maxhp(m))&&num(m.xp,99)&&typeof m.used==='object'&&typeof m.glow==='boolean'&&Array.isArray(m.skills)&&Object.values(m.used).every(n=>num(n,50))&&m.skills.length===4&&m.skills.every(k=>typeof k==='string'&&Object.hasOwn(moves,k))}
  if(d.team?.some?.(m=>m?.boss||m?.ace||m?.veteran)||d.reserve?.some?.(m=>m?.boss||m?.ace||m?.veteran)||!Array.isArray(d.reserve)||!num(d.steps,1e9)||!num(d.quiet,60)||!num(d.safe,9)||d.v!==1||!num(d.i,7)||!num(d.crests,8)||!num(d.choir,4)||d.i>d.crests||!num(d.coins)||!num(d.won)||!num(d.x,d.area==='passage'?108:d.area==='vault'?caveW-1:d.area==='rail'?66:coastW-1)||!num(d.y,d.area==='passage'?64:d.area==='vault'?caveH-1:d.area==='rail'?52:coastH-1)||!starters.includes(d.starter)||!Array.isArray(d.team)||!d.team.length||d.team.length>6||!d.team.some(m=>m.hp)||!d.team.concat(d.reserve).every(valid)||!Object.keys(things).every(k=>num(d.items[k]))||![d.caught,d.seen].every(a=>Array.isArray(a)&&a.every(v=>num(v,speciesTotal)&&v>0))||!d.flags||typeof d.flags!=='object'||d.battle||d.atlas&&(!Array.isArray(d.charms)||!d.charms.every(n=>num(n,7))||!(d.charm===''||num(d.charm,7))||!d.chapter||typeof d.chapter!=='object'||Object.values(d.chapter).some(v=>!v||typeof v!=='object')))throw Error();
  offerImport(d,n);
- }catch{toast('Choose a valid Wildsong save exported from the island menu.')}
+ }catch{toast('Choose a valid Wildfront or Wildsong save exported from the island menu.')}
 }
 

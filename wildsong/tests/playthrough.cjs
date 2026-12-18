@@ -73,6 +73,7 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
  for(const sprite of [1,2,3,4,5,6,7,8,9,...Array.from({length:9},(_,j)=>1+j+'-pose'),'1-back','4-back','7-back','awake3','awake6','awake9','vista3','vista6','vista9','swim-0','swim-1','swim-2']){
   assert.equal(contents('first/'+sprite+'.webp').slice(0,4),'RIFF','first '+sprite)
  }
+ await play('family-rescues');
  await play('last-verse',battles);
  await play('island-life',battles);
  await play('shore',battles);
@@ -110,7 +111,8 @@ const battles=fs.readFileSync(path.join(__dirname,'battle-runner.js'),'utf8');
  await play('railway');
  await play('legends');
  await play('journey',battles+'\n'+voltridgeRun,{veteranRun:false});
+ await play('journey',battles+'\n'+voltridgeRun,{veteranRun:false,standardRun:true});
  await play('journey',battles+'\n'+voltridgeRun,{veteranRun:true});
  await play('platforms',battles);
- console.log('All Wildsong scenarios passed.');
+ console.log('All Wildfront scenarios passed.');
 })().catch(err=>{console.error(err);process.exitCode=1});

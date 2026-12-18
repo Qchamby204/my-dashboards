@@ -18,7 +18,7 @@ function seaChart(i){
  }).join('');
  const path=pts.slice(1).map(([x,y],j)=>'<line x1="'+pts[j][0]+'" y1="'+pts[j][1]+'" x2="'+x+'" y2="'+y+'" stroke="'+(j<S.crests?'#fff8be':'#c9eeef76')+'"/>').join('');
  let stars=Array.from({length:34},(_,n)=>'<i style="left:'+rd(n,9)*97+'%;top:'+rd(6,n)*97+'%;animation-delay:'+(-n*.3)+'s"></i>').join('');
- modal('The Singing Sea',`<div class="chartPanel"><div class="oceanChart">
+ modal('The Wildfront Isles',`<div class="chartPanel"><div class="oceanChart">
  ${stars}<svg viewBox="0 0 100 100" preserveAspectRatio="none" stroke-linecap="round" stroke-width=".9" stroke-dasharray="1.4 2">${path}</svg>${rows}${onMainland()&&canSurvey(3)?'<button class="stillPin" aria-label="Island IX · Stillwater" onclick="surveyBrief(3)"><img src="stillwater.svg" alt=""><span>Stillwater</span></button>':''}</div>
  <div class="portSheet"><div id="harbourCard"></div>${surveyLink(3)}<div class="grid">${btn(ico('crest')+' Crests '+S.crests+'/8','passport()','small')}${btn(ico('train')+' Starline','starMap()','small')}</div></div></div>`,closeUI,true);
  selectHarbour(i,false)
@@ -67,8 +67,8 @@ function viewCrest(i,sfx=true){
  const a=areas[i],earned=i<S.crests;
  for(let j=0;j<8;j++)$('award'+j).setAttribute?.('aria-pressed',String(j===i));
  if(sfx){if(earned)song(sealSong[i],.034);else tone(220,.18,.03)}
- const list=[['Lost verse',has('verse',i)],['Camp',has('fire',i)],['Letter',has('posted',i)],['Local favour',has('villager',i)],['Field study',has('home',i)],['Trail duel',has('trial',i)],['Lantern Run',has('lantern',i)]];
- $('awardDetails').innerHTML=`<div class="awardHeader"><img alt="" src="${portrait(i+8)}"><div><h3>${a.keeper} • ${a.n}</h3><p>${earned?'“'+crestLines[i]+'”':i===7&&S.crests===7?'Win the four keys from the High Choir, then face Vale.':i===S.crests?'Bring the memory from '+books[i].vault+' to the hall.':'Win the '+areas[i-1].crest+' Crest to open the ferry.'}</p></div></div>
+ const list=[['Family guided',has('familySafe',i)],['Log page',has('verse',i)],['Camp',has('fire',i)],['Letter',has('posted',i)],['Local favour',has('villager',i)],['Field study',has('home',i)],['Trail duel',has('trial',i)],['Lantern Run',has('lantern',i)]];
+ $('awardDetails').innerHTML=`<div class="awardHeader"><img alt="" src="${portrait(i+8)}"><div><h3>${a.keeper} • ${a.n}</h3><p>${earned?'“'+crestLines[i]+'”':i===7&&S.crests===7?'Win the four keys from the Crest League, then face Vale.':i===S.crests?'Bring the route chart from '+books[i].vault+' to the hall.':'Win the '+areas[i-1].crest+' Crest to open the ferry.'}</p></div></div>
  <div class="awardChecks">${list.map(([label,yes])=>'<span class="'+(yes?'yes':'')+'">'+ico(yes?'check':'star')+label+'</span>').join('')}</div>${reflectionLink(i)}`
 }
 function linkCrests(){return '<button class="keycase" onclick="passport()"><span>'+ico('crest')+' Crest case</span><div>'+areas.map((a,j)=>'<img class="'+(j<S.crests?'':'unwon')+'" src="'+crestArt(j)+'" alt="">').join('')+'</div></button>'}
@@ -87,9 +87,9 @@ function recents(){
   return modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#061b35e8,transparent),url('+bg+')"><h2>'+zoneName()+'</h2></div><h3>'+taskName()+'</h3><p>'+clue()+'</p>'+btn('Walk there','go(taskId())','primary')+btn('Find a rest stop',"go('"+target+"')",'small')+'</div>')
  }
  const n=d.i,book=ch();
- const summary=n===7&&d.flags.coda?'Orison and Umbrelune sing together again. Your name is in the song.':n===7&&d.choir===4&&d.crests===7?'Mira gave you the last key to the mirror. Vale is waiting in his hall.':stage()==='clear'?'You won the '+areas[n].crest+' Crest from '+areas[n].keeper+'. '+book.finale[0]:
+ const summary=n===7&&d.flags.coda?'Orison is free. The flocks and shoals can cross again.':n===7&&d.choir===4&&d.crests===7?'Mira gave you the last key to the mirror. Vale is waiting in his hall.':stage()==='clear'?'You won the '+areas[n].crest+' Crest from '+areas[n].keeper+'. '+book.finale[0]:
   has('deep')?letters[n]:has('span')?book.bridge[4]:has('trace')?book.answer[chapterState().choice===1?1:0]:
-  has('meet')?book.first[0]:n?letters[n-1]:'Mira heard her mother’s whistle the morning the bells went quiet.';
+  has('meet')?book.first[0]:n?letters[n-1]:'Mira heard her mother’s distress call when the chain snapped.';
  const hint=objective()==='port'?(S.crests===8?'Every ferry is running. Explore the islands or return to Sunspire.':'Your ferry pass now reaches '+areas[S.crests].n+'.'):clue();
  modal('Last time…','<div class="stack"><div class="journalArt" style="background-image:linear-gradient(0deg,#0c2347e3,transparent),url('+bgLocal()+')"><div class="label gold">'+locationData().n+'</div><h2>'+chapterTitles[n]+'</h2></div><p>'+summary+'</p><h3>'+taskName()+'</h3><p>'+hint+'</p>'+btn('Continue exploring','closeUI()','primary')+btn('Walk there','go(taskId())','small')+btn('Find a rest stop',"go('"+(S.y<23&&bridgeOpen()?'camp':'heal')+"')",'small')+'</div>')
 }
@@ -100,16 +100,19 @@ function reserveUI(restore=false){
  if(!restore){boxName='';boxType=0}
  const group=types.map((t,i)=>'<option value="'+i+'" '+(i===boxType?'selected':'')+'>'+(i?t:'All types')+'</option>').join('');
  const sort=[['recent','Newest first'],['level','Level'],['name','Name'],['number','Guide no.']].map(([key,title])=>'<option value="'+key+'" '+(boxSort===key?'selected':'')+'>'+title+'</option>').join('');
- modal('Reserve • '+S.reserve.length,'<div class="stack"><div class="indexTools"><input aria-label="Search reserve" value="'+safeText(boxName)+'" type="search" oninput="boxName=this.value;drawReserve()" placeholder="Find a wildling"><select aria-label="Reserve type" onchange="boxType=+this.value;drawReserve()">'+group+'</select><select aria-label="Sort reserve" onchange="boxSort=this.value;drawReserve()">'+sort+'</select></div><small>'+(S.team.length===6?'Party full. Select a wildling, then choose who takes its place.':'Choose a wildling to bring into your party.')+'</small>'+(S.crests>=5&&S.reserve.length?'<small>Visit a camp on any island where you’ve earned the crest to train reserve partners.</small>':'')+'<div id="inReserve" class="teamRows"></div>'+btn('Back to party','teamUI()','small')+'</div>',teamUI,true);
+ modal('Reserve • '+S.reserve.length,'<div class="stack"><div class="indexTools"><input aria-label="Search reserve" value="'+safeText(boxName)+'" type="search" oninput="boxName=this.value;drawReserve()" placeholder="Find a wildling"><select aria-label="Reserve type" onchange="boxType=+this.value;drawReserve()">'+group+'</select><select aria-label="Sort reserve" onchange="boxSort=this.value;drawReserve()">'+sort+'</select></div><small>'+(S.team.length===6?'Party full. Select a wildling, then choose who takes its place.':'Choose a wildling to bring into your party.')+'</small>'+(S.crests>=5&&S.reserve.length?'<small>Visit a camp on any island where you’ve earned the crest to train reserve partners.</small>':'')+trainingLink()+'<div id="inReserve" class="teamRows"></div>'+btn('Back to party','teamUI()','small')+'</div>',teamUI,true);
  drawReserve()
 }
-function drawReserve(){
+function reserveMatches(){
  const q=boxName.trim().toLowerCase();
  let ids=S.reserve.map((m,i)=>i).filter(i=>{let m=S.reserve[i];return (!boxType||affinity[m.id]===boxType)&&(!q||(names[m.id]+' '+(m.nick||'')).toLowerCase().includes(q)||bookId(m.id).includes(q))});
  ids.sort((a,b)=>{
  let x=S.reserve[a],y=S.reserve[b];
  return (boxSort==='number'?x.id-y.id:boxSort==='name'?names[x.id].localeCompare(names[y.id]):boxSort==='level'?y.lv-x.lv:b-a)||b-a
  });
- $('inReserve').innerHTML=ids.map(i=>teamRow(S.reserve[i],i,'withdraw('+i+')')).join('')||'<p>No matches.</p>'+btn('Reset filters','reserveUI()','small')
+ return ids
+}
+function drawReserve(){
+ $('inReserve').innerHTML=reserveMatches().map(i=>teamRow(S.reserve[i],i,'withdraw('+i+')')).join('')||'<p>No matches.</p>'+btn('Reset filters','reserveUI()','small')
 }
 

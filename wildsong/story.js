@@ -2,16 +2,16 @@
 const castNames=['You','','','','Mira','Captain Orlo','Collector','Fisher Finn','Piper','Neri','Bram','Yara','Rook','Neve','Senna','Director Vale','Nell','Harbourmaster Inez','Kit','Lio','Alder','Wren','Violinist Rhea','Captain Moss','Pia','Flint','Commander Sable','Apprentice Fenn','Perry','Zev','Marin','Orrin'];
 const portrait=n=>n>=75?'fern/c'+(n-75)+'.webp':n>=66?'cinder/c'+(n-66)+'.webp':n>=57?'coral/c'+(n-57)+'.webp':n>=48?'haven/c'+(n-48)+'.webp':n>=32?'people/'+(n-31)+'.webp':n<16?'p/'+n+'.webp':'cast/'+(n-15)+'.webp';
 const backdrop=bg=>typeof bg==='number'?'story/'+bg+'.webp':bg;
-const chapterTitles=['The ninth bell','A voice in glass','Borrowed lullabies','Names in the rings','The wrong way round','Under the mirror','Half a shadow','The silent sun'];
+const chapterTitles=['The wrong shore','A tide in reverse','Six hours early','The severed root','A light in the valley','The last lifeboat','The road below','The last crossing'];
 const letters=[
- 'The ninth toll came from a sunken boat. Someone edited the last page of its log.',
- 'The jars are full of stolen voices. Kit found a serial number from a kiln on Cinder Cay.',
- 'The beacon ran before the wreck. Someone was testing it during the Great Squall.',
- 'Two creatures sang the storm to sleep. The tower has been separating them.',
- 'The mills carry every voice to the tower. One small signal is travelling back.',
- 'The voice belonged to Captain Ada. She steered the storm away from Bellhaven.',
- 'Orison is inside the lantern. Umbrelune has spent twelve years answering it.',
- 'Your missing song is in a jar behind the mirror. The four voices of the High Choir hold its keys.'
+ 'The tide gates stranded Bellhaven’s flock. Ada’s chart shows eight linked crossings and a route that someone cut out of the log.',
+ 'The tide runs backwards when the tower flashes. Kiln 3 on Cinder Cay made the glass that steers it.',
+ 'Vale fired the tower six hours before the wreck. The gates shut on the migrating herds before the storm hit.',
+ 'Orison once led the high route while a second guardian kept the sea road open below. The tower split them apart.',
+ 'Ada warned the tower before the test. The rest of her distress call lies frozen under Snowcap.',
+ 'Ada turned the Lark to give six boats time to escape. Something with crescent horns carried the last one to safety.',
+ 'Umbrelune still patrols the lower road. Orison has spent twelve years holding the last crossing open above it.',
+ 'Four keys release the storm locks. The Dawn Crest lets us open the gates without dropping the sea wall.'
 ];
 const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const player=()=>safeText(S?.hero||'Rowan');
@@ -57,8 +57,8 @@ function opening(replay=false){
  firstNotes=[];heroName=replay?S.hero||'Rowan':'Rowan';
  if(replay)return recallBell();
  const end=()=>choose(4);
- reelStart('Bellhaven   /   Festival morning',2,[
-  [4,'I saved you the end of the bell rope. What name shall I stitch on your scarf?',{input:true,expression:'open'}]
+ reelStart('Bellhaven   /   High water',2,[
+  [4,'The tide gates just slammed shut. There are chicks trapped on the wrong side. I’m signing us up for the rescue. What’s your name?',{input:true,expression:'open'}]
  ],end,{opening:true,skip:end,ok:'Choose a partner'})
 }
 function newSaveExtras(){

@@ -5,14 +5,17 @@ function arenaText(i){return fields[i]+' raises '+types[areas[i].t]+' damage by 
 const gauntlet=()=>!!B.event||['seedkeeper','road','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
 // Keep the first tell predictable, then give each leader a distinct rhythm.
 const rhythms=[[3],[3,4],[3,2,4],[4,2],[2,3,2,4],[4,3,2],[3,2,2,4],[2,4,3,2]];
+function turnsToHeavy(){
+ const beats=rhythms[fieldId()];
+ let n=(B.turn-1)%beats.reduce((a,b)=>a+b,0)+1;
+ for(const beat of beats){n-=beat;if(n<=0)return -n}
+}
 function heavyTurn(){
  if(B.them.arrival!=null)return windBeat()==='gust';
  if(legendFight())return B.turn%legendById(opponent().id).beat===0;
  if(wild())return false;
  if(!gauntlet())return B.turn%3===0;
- let beats=rhythms[fieldId()],n=(B.turn-1)%beats.reduce((a,b)=>a+b,0)+1;
- for(let k of beats){n-=k;if(n<=0)return n===0}
- return false
+ return turnsToHeavy()===0
 }
 const fieldRules=[
  'Quick moves hit 40% harder. Try Quickstep.',
@@ -37,11 +40,11 @@ function arenaHit(own,dmg,powered,m,preview=false){
  const n=fieldId(),f=own?ally():opponent(),v=own?B.them:B.us;
  if(m.t===areas[n].t)dmg*=1.25;
  if(n===0&&m.fx==='swift')dmg*=1.4;
- if(n===2&&f.hp<maxhp(f)*.5)dmg*=1.25;
- if(n===3&&(own?B.us:B.them).prior===m.key)dmg*=.5;
- if(!preview&&n===4&&!own&&heavyTurn()&&!B.guarding)B.h=Math.max(0,B.h-2);
+ if(n===2&&f.hp<maxhp(f)*.5&&(own||!B.them.countered))dmg*=1.25;
+ if(n===3&&(own?B.us:B.them).prior===m.key&&(!own||!B.them.countered))dmg*=.5;
+ if(!preview&&n===4&&!own&&heavyTurn()&&!B.guarding&&!B.them.countered)B.h=Math.max(0,B.h-2);
  if(n===5&&v.slow)dmg*=1.3;
- if(n===6&&v.fresh)dmg*=.5;
+ if(n===6&&v.fresh&&!(own&&keeperDuel()&&m.fx==='swift'))dmg*=.5;
  if(!preview&&n===7&&powered)f.hp=Math.min(maxhp(f),f.hp+Math.ceil(maxhp(f)*.15));
  if(own&&!preview)v.fresh=false;
  return dmg
@@ -49,7 +52,7 @@ function arenaHit(own,dmg,powered,m,preview=false){
 function tideHeal(){
  if(!gauntlet()||fieldId()!==1||B.turn%3)return;
  for(let m of [ally(),opponent()]){
- if(affinity[m.id]!==3||!m.hp)continue;
+ if(affinity[m.id]!==3||!m.hp||m===opponent()&&B.them.countered)continue;
  let gain=Math.min(maxhp(m)-m.hp,Math.ceil(maxhp(m)*.1));m.hp+=gain;
  if(gain)popup('+'+gain,m===ally(),'#54ffcc')
  }
@@ -108,7 +111,7 @@ function startTactics(){
   B.h=4;B.log='Your first whistle comes back from the pier. Harmony is full!';whistle()
  }
  if(B.kind==='choir'&&S.choir===3&&S.flags.coda)for(let f of B.foes){f.lv=60;f.hp=maxhp(f)}
- portFight();keyFight();coalFight();forestBattle();predict();
+ portFight();keyFight();coalFight();forestBattle();familySupport();predict();
  if(learningFight())B.log=keeperPrompt()
 }
 // The trail match teaches one action. In the hall the same action
@@ -126,28 +129,19 @@ const keeperLessons=[
 ];
 function learningFight(){return B.kind==='guard'||B.kind==='gym'}
 function keeperLabel(){
- return B.kind==='gym'&&!B.lessonDone?keeperLessons[S.i][1]:fieldLabel()
+ return keeperDuel()?keeperHint():fieldLabel()
 }
 function keeperPrompt(){
  if(!learningFight()||B.lessonDone)return '';
- return (B.kind==='guard'?'Practice · ':'Break defence · ')+keeperLessons[S.i][0]
+ return (B.kind==='guard'?'Practice · ':'Break defence · ')+keeperInstruction()
 }
 function answersKeeper(action,m,powered){
- if(!learningFight()||B.lessonDone)return false;
- const hit=action==='move',guard=action==='guard',swap=action==='swap',prior=moves[B.us.prior];
- switch(S.i){
-  case 0:return guard&&heavyTurn()||swap&&windBeat()==='gust';
-  case 1:return hit&&m.p>0&&(strong(m.t,affinity[opponent().id])>1||!!prior&&prior.t!==m.t);
-  case 2:return hit&&powered||guard&&opponent().hp*2<maxhp(opponent());
-  case 3:return hit&&!!prior&&prior.key!==m.key;
-  case 4:return guard&&heavyTurn();
-  case 5:return swap||hit&&['slow','trail'].includes(m.fx);
-  case 6:return hit&&(!m.p||m.fx==='swift');
-  case 7:return hit&&(powered||['purge','hook','invert'].includes(m.fx))
- }
+ return (B.kind==='guard'?!B.lessonDone:keeperDuel()&&!B.them.countered)&&keeperAnswer(action,m,powered)
 }
 function answerKeeper(action,m,powered){
  if(!answersKeeper(action,m,powered))return;
+ if(keeperDuel())resolveKeeperCounter();
+ if(!learningFight()||B.lessonDone)return;
  B.lessonDone=true;
  const practice=B.kind==='guard';
  if(practice)B.h=Math.min(4,B.h+1);
@@ -156,7 +150,7 @@ function answerKeeper(action,m,powered){
 }
 function tacticsMenu(){
  if(busy||!B)return;
- const ability=legendFight()?'<p>'+legendById(opponent().id).power+' Guard a heavy attack to sing, even at full health. At half HP you can sing or use a chime.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+'</p>':'';
+ const ability=legendFight()?'<p>'+legendById(opponent().id).power+' Guard a heavy attack to sing, even at full health. At half HP you can sing or use a chime.</p>':gauntlet()?'<p><b>'+fields[fieldId()]+'</b> • '+arenaText(fieldId())+keeperPlan()+'</p>':'';
  const lesson=keeperPrompt();
  modal('Battle plan',`<div class="stack">
  ${lesson?'<p><b>'+lesson+'</b> '+(B.kind==='gym'?'Until then, the keeper’s team takes 35% less damage.':'Earn one extra note for practising. The keeper will test you on this.')+'</p>':''}

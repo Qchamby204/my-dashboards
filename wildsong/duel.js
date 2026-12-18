@@ -5,9 +5,9 @@ let B=null;
 function encounter(id,first=false){
  if(id===50)return beginLastVerse();
  let a=locationData(),legend=id===49,rare=!!id;
- if(first)id=10;if(!id){const pool=stepPool();id=pool[Math.floor(Math.random()*pool.length)]}
+ if(first)id=10;if(!id)id=grassRoll(stepPool());
  let lv=first?3:legend?45:rare?a.l+2:Math.max(2,a.l-2+Math.floor(Math.random()*4));
- if(first&&!S.flags.taught&&S.i===0){fieldScene([[50,'My little bread thief! Yesterday it paid me with a nail. Today it’s brought a red thread. Hear that? Sing it back.',{partner:10}]],()=>{S.flags.firstWild=true;startBattle('wild',[10],3,'A curious Chirrup')},'Meet Chirrup',2,false);return}
+ if(first&&!S.flags.taught&&S.i===0){fieldScene([[50,'This little bread thief got separated from its flock. Try Duet and copy its call. You can earn its trust without a fight.',{partner:10}]],()=>{S.flags.firstWild=true;startBattle('wild',[10],3,'A curious Chirrup')},'Meet Chirrup',2,false);return}
  startBattle('wild',[id],lv,legend?'Ancient duet':rare?'Echo encounter':'Wild encounter',rare)
 }
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
@@ -176,6 +176,7 @@ async function attack(own,k,closing=false){
  if(m.fx==='hex')t.def=Math.max(-2,t.def-1);
  const consequence=closing?resolveFinale(a):setTechnique(own,m,s,t,beforeNotes);
  if(consequence)effect=consequence;
+ if(B.them.countered)effect=afterKeeperHit(own,effect);
  if(m.key.startsWith('lesson_')||m.fx in passNames)relayLight(m.fx in passNames||['brace','stoke','peal'].includes(m.fx)?own:!own,accents[m.t])
  }
  }else if(m.fx==='clean'){s.slow=false;s.burn=0;perkHeal(a,maxhp(a)*.25,'Fresh air')}
@@ -192,8 +193,8 @@ async function attack(own,k,closing=false){
 function hitBurn(m,s){if(!m.hp||!s.burn)return false;s.burn--;m.hp=Math.max(0,m.hp-Math.ceil(maxhp(m)*.07));return true}
 function swapTo(i){
  const out=ally(),pass=out.hp&&livePass(),gift=out.hp&&lineGift(out)&&once('gift')?lineGift(out):null;
- if(out.hp)answerKeeper('swap');
  B.ally=i;B.us=side();B.us.fresh=true;onSwitch(i);
+ if(out.hp)answerKeeper('swap');
  const friend=friendshipSwitch(out),transfer=pass&&passTurn(out,pass);
  const gust=out.hp&&catchWind();
  if(gift){gift[3](out);if(!gust)popup(gift[1],true,'#fff1ae')}
@@ -289,6 +290,8 @@ async function turn(action,value,i){
  save();promptLead()
 }
 function growOne(m,rewards){
+ // Older saves know Tollit’s prior form but not its exact branch level.
+ if(m.metAs===109&&m.id!==109&&!Number.isInteger(m.wingLv))m.wingLv=m.lv;
  let old=m.id,oldHP=maxhp(m);m.lv++;
  if(m.lv>=ev[old]){m.metAs??=old;m.id++;register(m.id);rewards.push({id:m.id,from:old,nick:nickText(m.nick),origin:m.origin,memory:evolutionLine(m)});offerMove(m,'s'+m.id)}
  const skill=learn(m).find(([k,l])=>m.lv===l)?.[0];if(skill)offerMove(m,skill);
@@ -384,7 +387,7 @@ function finish(result){
  if(kind==='guard'&&first){story+=' The trail match is yours.'}
  if(kind==='trial'&&first){perm(S.charms,i);S.charm=i;title=charms[i][0];story+=' New charm equipped. '+charms[i][1]}
  if(kind==='warden'){story+=' The vault guardian is awake.'}
- if(kind==='deep'){title='Memory recovered';story=letters[i]+'<br><small>+'+reward+' coins • '+(i===7&&S.choir<4?'High Choir':'Keeper’s hall')+' unlocked</small>';button='Leave the vault';after=()=>{healAll();leaveVault()}}
+ if(kind==='deep'){title='Crossing secured';story=letters[i]+'<br><small>+'+reward+' coins • '+(i===7&&S.choir<4?'Crest League':'Keeper’s hall')+' unlocked</small>';button='Leave the vault';after=()=>{healAll();leaveVault()}}
  if(kind==='extra'&&first){S.items.prism++;story+=' Finn gave you a prism chime.'}
  if(kind==='gym'&&S.crests>i&&!S.fleet?.[i]?.length){rememberTeam(i);story+=' New portrait saved in your victory album.'}
  if(kind==='gym'&&S.crests===i){
@@ -393,7 +396,7 @@ function finish(result){
  after=()=>afterCrest(i)
  }
  if(kind==='choir'){
- delete S.flags.miraRehearsals;S.choir++;if(S.choir===4){rememberTeam(8);title='High Choir Champion';story=S.crests<8?'Mira gives you the key to Vale’s hall. The eighth crest is still waiting.':'Mira hands you the lantern key. Beyond the glass, a vast golden eye opens.'}else story+=' The next voice awaits at the lighthouse.'
+ delete S.flags.miraRehearsals;S.choir++;if(S.choir===4){rememberTeam(8);title='Crest League Champion';story=S.crests<8?'Mira gives you the key to Vale’s hall. The eighth crest is still waiting.':'Mira hands you the lantern key. Beyond the glass, a vast golden eye opens.'}else story+=' Your next challenger awaits at the lighthouse.'
  }
  song(kind==='gym'&&first?[...sealSong[i],988,1175,1568]:[392,494,587,784])
  }
@@ -430,7 +433,8 @@ function finish(result){
  if(B.event){
   story+='<p>'+settleExhibition(result)+'</p>';after=pavilion;button='Back to the Pavilion'
  }
- let destination=B.resumeWalk,gained=recoverAfterWild(result)+gainBars(B.gains),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
+ const lesson=reserveLesson(result);
+ let destination=B.resumeWalk,gained=recoverAfterWild(result)+gainBars(B.gains)+(lesson?.text||''),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
  S.safe=4;S.battle=null;B=null;save();showMap();
  if(result==='run'){if(kind==='legend'&&m.id===141)return fernRoom(5);if(under)return openDive();if(after===coveIntro)return coveIntro();if(destination&&thingsMap.has(destination))go(destination);toast(kind==='legend'?'The legend will wait at the altar.':'Slipped away safely.');return}
  let levels=rewards.filter(r=>r.lv).map(r=>'<div>'+names[r.id]+' reached Lv. '+r.lv+(r.skill?' • Unlocked '+moves[r.skill].name:'')+'</div>').join('');
@@ -442,7 +446,7 @@ function finish(result){
  }
  msg(title,extra+'<p class="mt">'+story+'</p>'+bondNotes+gained+(levels?'<div class="gains mt">'+levels+'</div>':''),after,button)}
  function evolve(){
- let e=evos.shift();if(!e){reviewUnlocks(results);return}
+ let e=evos.shift();if(!e){reviewUnlocks(lesson?.review?()=>reviewUnlocks(results,lesson.review):results);return}
  showEvolution(e,evolve)
  }
  evolve()

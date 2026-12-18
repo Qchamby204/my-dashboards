@@ -26,10 +26,26 @@ assert.equal(S.i,0);assert.equal(S.team.length+S.reserve.length,partySize);
 for(const k of [51,52,53])register(k);assert(skyKey());
 travel(7);assert.equal(objective(),'stone');
 const replay=JSON.stringify(S);beginLastVerse();motif().forEach(singToOrison);finishLastVerse();assert.equal(JSON.stringify(S),replay);
-interact('light');assert(over.innerHTML.includes('Replay High Choir'));choirEncore();pass();assert.equal(B.kind,'choir');
+interact('light');assert(over.innerHTML.includes('Replay Crest League'));choirEncore();pass();assert.equal(B.kind,'choir');
 S=JSON.parse(prior);B=null;S.choir=2;resume();assert.equal(objective(),'light');interact('light');pass();assert.equal(B.kind,'choir');
 S=JSON.parse(prior);B=null;showMap();startBattle('wild',[50],58,'Ancient duet',true);
 S=loadGame();B=null;resume();pass();assert(!S.battle&&lanternSong);leaveLantern();
 S=JSON.parse(prior);S.reserve.push(make(50,58));register(50);save();S=loadGame();resume();pass();
 assert(S.flags.coda);assert.equal(S.reserve.at(-1).id,50);assert.equal(guideCount(),S.caught.length);
-console.log('High Choir before Vale, last verse, song retry, reserve chorus, replay, guide, postgame and old saves passed.');
+console.log('Crest League before Vale, last verse, song retry, reserve chorus, replay, guide, postgame and old saves passed.');
+// Existing champions can join either migration patrol without replaying the game.
+travel(7);assert(!migratingGuest());
+const original=JSON.stringify(S.team.concat(S.reserve));
+for(const route of [1,0]){
+ interact('light');changePassage();setPassage(route);nextScene();S=loadGame();resume();
+ assert.equal(S.patrolRoute,route);assert.equal(original,JSON.stringify(S.team.concat(S.reserve)));
+ for(let i=0;i<8;i++){
+  travel(i);let id=migratingGuest();
+  assert(id>=142&&id<276&&bloomIndex[id].first===id);
+  assert.notEqual(bloomIndex[id].isle,i);assert(trackable(id)&&regionsOf(id).includes(i));
+  assert(stepPool(south(),37).includes(id));assert(!stepPool(40,12).includes(id));
+  if(!bookOwn(id))assert(!!grassPatch(id));
+  assert(!secretId(id));islandNotes();assert(over.innerHTML.includes(passageLabel()));closeUI()
+ }
+}
+console.log('Both patrols passed with 16 harbour visits and no change to the party.');

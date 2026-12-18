@@ -14,7 +14,7 @@ const coalStops=[
  ['supper','Noodle bar',64,58,5.2,4.7,2]
 ];
 const coalCast=[66,68,69,70,67,74],coalFolk=['junKeeper','saffron','pipFruit','della','oldOren','chefAn'];
-const coalPool=()=>nativePool(2,wardAt()).concat(S.x<32?[126,124,126]:S.x<58&&S.y>=60?[130,130,124]:S.x>70?[128,126,128]:[124,124,130]);
+const coalPool=(x=S.x,y=S.y)=>nativePool(2,wardAt(x,y)).concat(x<32?[126,124,126]:x<58&&y>=60?[130,130,124]:x>70?[128,126,128]:[124,124,130]);
 function loadCinderArt(){
  for(let k=0;k<9;k++){deferArt(townArt,'kiln'+k,coalArt(k));deferArt(folk,k+66,coalArt(k,'c'))}
 }

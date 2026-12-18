@@ -1,8 +1,8 @@
-# Wildsong · The Singing Sea
+# Wildfront · The Last Crossing
 
-[Play Wildsong](https://qchamby204.github.io/my-dashboards/wildsong/)
+[Play Wildfront](https://qchamby204.github.io/my-dashboards/wildsong/)
 
-Explore eight islands, choose one of three partners and discover 282 wildlings. Use **Starters** on the title screen to see each evolution and awakened form.
+Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings. Use **Starters** on the title screen to see each evolution and awakened form.
 
 ## Your first walk
 
@@ -12,16 +12,25 @@ Choose **Sound on** or **Quiet** at the title. The speaker button changes this a
 - **Trail** highlights the route while you get to know an island. Once you walk beyond town, **Go** can take you to the next goal. For help earlier, choose **Journal → Stuck? → Assist my walk**.
 - Look for visitors at the ferry landing after making your decision on each island. The journal has your next goal, one rumour and a friend. **Island notes** and **Memories** hold the details.
 
+## Rescue runs and training
+
+- Once all the seals in a vault are awake, choose **Guide** to lead a family through two stops. Follow **Go** and use the clues at each stop. A wrong turn costs nothing. The vault journal lets you pause or resume. You can still guide a family after beating the game.
+- Each rescue earns a wake seed, improves your bond with your lead and brings more members of that family to the harbour grass. Complete it before the guardian fight for an extra Harmony note. The eight families together earn eight prism chimes.
+- In **Field guide → Nearby**, open a missing species and choose **Search grass** when available. Look in matching grass on that island to find the species within three eligible encounters. A catch still takes a duet or a chime. Follow the pinned number to resume or stop the search.
+- In **Party → Reserve**, choose one partner to earn extra XP from wins and catches. Training pauses when it reaches your lead’s level. Withdrawing your trainee ends the assignment. Move choices stay yours.
+- Open the battle plan in a Keeper match to see the local counter. For example, switch moves to clear Fernwild’s roots, or Guard a heavy hit in Voltridge to fill Harmony. Each new opponent gives you a fresh chance.
+- Win the four Crest League keys before challenging Vale. Your final rescue puts you in charge of a migration route. Return to the Sunspire lighthouse to switch patrols and see which visitors to look for at each harbour. The other route stays safe with Mira.
+
 ## Install on iPhone
 
 1. Open the game link in Safari. Use **Share** and **Add to Home Screen**. Enable **Open as Web App** and tap **Add**.
-2. Launch Wildsong from the new icon while online.
+2. Launch Wildfront from the new icon while online.
 3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 65 MB of data plus space for the browser cache.
-4. To pick up an update, open the game online, then close all Wildsong tabs and reopen it. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
+4. To pick up an update, open the game online, then close all game tabs and reopen it. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
 
 ## Bring an existing adventure
 
-Progress stays in local storage. An installation, a browser and a different game URL may each have separate saves. On the device and site with your progress, finish any active battle, return to the title and select **Save files → Export**. Save the JSON file in Files. Open the new app from its Home Screen icon, choose **Save files → Import** in an empty slot and confirm the adventure. Check your team before removing the original. Keep a separate export as a backup.
+Existing Wildsong saves work directly. Both slots use the same storage keys and the game keeps its original URL. Progress stays in local storage. An installation, a browser and a different game URL may each have separate saves. On the device and site with your progress, finish any active battle, return to the title and select **Save files → Export**. Save the JSON file in Files. Open the new app from its Home Screen icon, choose **Save files → Import** in an empty slot and confirm the adventure. Check your team before removing the original. Keep a separate export as a backup.
 
 ## Development
 
@@ -32,6 +41,6 @@ Serve the repository at localhost over HTTP or use HTTPS. The service worker nee
 - The art directory contains standard uncompressed ZIP files. Every WebP retains its original path and bytes. The worker uses the index to load a scene on demand, checks each pack with SHA-256 and serves the matching byte ranges as WebP. It never needs access to another app’s cache.
 - To edit artwork, extract the packs into a temporary directory, edit the images there and run `python3 pack.py /path/to/temporary-directory .` from this directory. The input must contain the full collection of extracted images. The output replaces the generated packs and index. Keep a backup.
 - After any changes, run `python3 release.py` here to version asset references and regenerate the worker catalogue. Commit the generated files along with the edits.
-- Run `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story and Veteran modes.
+- Run `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
 
 Font licence notices are in OFL.txt and dawn/Fraunces-OFL.txt.

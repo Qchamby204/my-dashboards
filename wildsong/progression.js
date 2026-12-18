@@ -38,8 +38,8 @@ function repairProgress(d){
 }
 const checkpointKey=n=>saveKey(n)+'.checkpoint';
 const checkpointId=d=>JSON.stringify([
- d.i,d.area,d.crests,d.choir,d.intro,voltridgeChoice(d),d.soundings,
- Object.keys(d.flags).filter(k=>/^(meet|trace|guard|span|deep|warden|seal|gym|tune|fork|trailHelp|lookout|pupil|signal[A-B]|rescue|volt|coda)/.test(k)&&d.flags[k]).sort()
+ d.i,d.area,d.crests,d.choir,d.intro,voltridgeChoice(d),d.soundings,d.patrolRoute,
+ Object.keys(d.flags).filter(k=>/^(meet|trace|guard|span|deep|warden|seal|gym|tune|fork|trailHelp|lookout|pupil|signal[A-B]|rescue|family|volt|coda)/.test(k)&&d.flags[k]).sort()
 ]);
 let lastCheckpointOwner=null,lastCheckpointId='';
 function recordCheckpoint(d,raw){
@@ -55,13 +55,14 @@ function checkpointDescription(d){
  if(d.area==='soundings'&&surveys[d.soundings?.index])return surveys[d.soundings.index].levels[d.soundings.floor]+' · Expedition';
  if(d.area==='voltridge')return d.flags.voltEvidence4?'Voltridge evidence secured':d.flags.voltSignal4?'Voltridge route challenge solved':d.flags.voltGuide4?'Voltridge guide met':'Voltridge route entered';
  if(d.area==='vault'){
+  if(d.flags['familyGuide'+d.i])return 'Guiding '+names[familyRoutes[d.i].id]+' · '+(d.flags['familyFound'+d.i]?2:1)+'/2';
   const seals=chapterSeals(d.i),lit=seals.filter(n=>d.flags['seal'+n+'-'+d.i]).length;
   return d.flags['deep'+d.i]?'Guardian calmed':d.flags['warden'+d.i]?'Vault warden defeated':lit+' of '+seals.length+' vault seals awake'
  }
  if(d.area==='passage')return d.flags['rescue'+d.i]?'Windways rescue complete':'Windways trail';
  if(d.area==='rail')return 'Starline platform';
  if(d.crests>d.i)return areas[d.i].crest+' Crest earned';
- if(d.flags['deep'+d.i])return 'Memory recovered';
+ if(d.flags['deep'+d.i])return 'Crossing secured';
  if(d.flags['span'+d.i])return 'Crossing open';
  if(d.flags['guard'+d.i])return 'Trail match won';
  if(d.flags['trace'+d.i])return 'Evidence collected';
@@ -91,7 +92,7 @@ function progressHelp(){
 function resetQuestRoute(){
  if(mode!=='map'||B||busy||saveChangedElsewhere)return;
  repairProgress(S);
- delete S.platform;delete S.flags['fieldTrail'+S.i];if(S.haven)delete S.haven.bearing;
+ delete S.platform;delete S.flags['fieldTrail'+S.i];delete S.flags['familyGuide'+S.i];if(S.haven)delete S.haven.bearing;
  S.ride='';guiding=false;
  if(onSounding()){
   [S.x,S.y]=surveyStart(S.soundings.floor)

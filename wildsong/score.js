@@ -131,7 +131,7 @@ const seaScore=(()=>{
   voice.stop(begin+length+.005)
  }
  function cue(){
-  if(reel?.title==='The last verse'||$('lastVerse'))return 11;
+  if(reel?.title==='The last crossing'||$('lastVerse'))return 11;
   if(chapterSound)return -1;
   if(mode==='battle'&&B){
    if(B.kind==='gym'&&S.i===7)return 10;

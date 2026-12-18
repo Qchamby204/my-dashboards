@@ -35,7 +35,7 @@ const context=vm.createContext({console,assert,setTimeout,clearTimeout,innerWidt
 const run=code=>vm.runInContext(code,context);
 for(const file of modfiles)vm.runInContext(readLocal(file).toString(),context,{filename:file});
 run('document.body={};music()');
-assert(nodes.over.innerHTML.includes('Wildsong is best heard'));
+assert(nodes.over.innerHTML.includes('Welcome to Wildfront'));
 run('beginSound(false)');assert.equal(storage['ws.sound'],'off');
 run('music()');assert(!nodes.over.innerHTML.includes('scoreGate'));
 run('document.body=null;setSound(true)');
@@ -47,7 +47,7 @@ setImmediate(()=>{
  run('S={i:0,crests:0,chapter:{},flags:{},tune:[1,3,0]};mode="map"');
  let total=0;
  for(let id=0;id<13;id++){
-  run(`if(${id}<8){S.i=${id}}else if(${id}===11){reel={title:'The last verse'};chapterSound=true;B=null;mode='map'}
+  run(`if(${id}<8){S.i=${id}}else if(${id}===11){reel={title:'The last crossing'};chapterSound=true;B=null;mode='map'}
    else if(${id}===12){reel=null;chapterSound=false;B=null;mode='title'}
    else {mode='battle';B={kind:${id}===8?'wild':'gym',foes:[{id:10}],index:0};S.i=${id}===10?7:0}
    S.chapter[S.i]={choice:${id}%2};`);

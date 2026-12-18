@@ -56,7 +56,7 @@ const lore=['',
 'Collects the last word of every conversation it hears.',
 'The sun seems to stand still when it opens its golden eyes.',
 'It swallowed the storm to keep the young of the sea safe.',
-'All the songs of the archipelago began as a single breath in its heart.',
+'For twelve years it braced the last crossing with one wing. It waits for the smallest chick before moving on.',
 'It carries a lantern pearl under each wing. A sailor who sees both is already safe inside the reef.',
 'Where its horns strike the rock, molten glass sets into steps. A whole village once climbed them to safety.',
 'Its two tails write paths in the northern lights. Lost sailors called them the green roads.',
@@ -139,7 +139,7 @@ const signatures=[
  ['Snow nose',45,'slow'],['Pack howl',57,'rally'],
  ['Rose waltz',57,'swift'],['Ink cloud',53,'hex'],['Landfall',58,'guard'],
  ['Sky crown',61,'lucky'],['Coil flash',58,'stun'],['Last word',62,'bold'],
- ['Sun roar',63,'burn'],['Black tide',70,'drain'],['Wildsong',76,'mend'],
+ ['Sun roar',63,'burn'],['Black tide',70,'drain'],['Open horizon',76,'mend'],
  ['Pearl surge',76,'mend'],['Kiln rush',80,'bold'],['Polar veil',77,'slow'],['Storm aria',81,'purge']
 ];
 signatures.push(...additions.map(m=>m.slice(1,4)),['Little peal',42,'mend'],['Crown of dawn',73,'swift'],['Moonlit veil',76,'drain'],['Amber fault',72,'guard'],['Cider tumble',44,'slow'],['Tide requiem',77,'purge']);
@@ -152,7 +152,16 @@ const cross=id=>[0,6,4,7,3,2,1,8,5,4][affinity[id]];
 function learn(m){
  const t=affinity[m.id],familyTree=ancestry(m.id),original=familyTree.includes(m.metAs)?m.metAs:m.id;
  const history=ancestry(m.id).filter(n=>n<m.id).map(n=>['s'+n,1]);
- return [['s'+m.id,1],['tap',1],['soft',1],[original%2?'rest':'power',1],['b'+t,7],['a'+cross(m.id),11],['c'+t,18],['b'+cross(m.id),24],[original%2?'power':'rest',28],['v'+t,32],['clean',36],['c'+cross(m.id),40],['dash',44],['chorus',48],['aegis',52],['reprise',56],['o'+t,60],...lessonSet(familyTree[0]),...history]
+ const pool=[['s'+m.id,1],['tap',1],['soft',1],[original%2?'rest':'power',1],['b'+t,7],['a'+cross(m.id),11],['c'+t,18],['b'+cross(m.id),24],[original%2?'power':'rest',28],['v'+t,32],['clean',36],['c'+cross(m.id),40],['dash',44],['chorus',48],['aegis',52],['reprise',56],['o'+t,60],...lessonSet(familyTree[0]),...history]
+ // Tollit changes affinity on either branch. Keep its unlocked moves even
+ // after the player swaps one out, without granting the other branch.
+ if(original===109&&m.id!==109){
+  const limit=Number.isInteger(m.wingLv)?m.wingLv:m.lv;
+  for(const [key,level] of learn({id:109})){
+   if(level<=limit&&!pool.some(([k])=>k===key))pool.push([key,level])
+  }
+ }
+ return pool
 }
 Object.assign(fxInfo,{clean:'Clear ailments and heal 25%',ward:'Raise defence two stages',duet:'Gain a bonus note',echo:'Stronger after a switch',concert:'Spend Harmony to heal 30%'});
 skill('clean','Fresh air',0,0,5,'clean');
@@ -184,41 +193,41 @@ lure:['Whistle',40,'Call a wildling now, anywhere on the island.','note'],
 repel:['Quiet bell',30,'Walk 60 steps without a surprise encounter.','bell']};
 const areas=[
 {n:'Bellhaven',route:'Piper’s Meadow',keeper:'Piper',crest:'Breeze',t:4,l:4,w:[10,14,12,18,16],rare:26,team:[10,146],guard:[14,10],extra:[12,18],person:4,
-pre:'The bells fell silent three mornings ago. My compass still points to the sound. Straight at your new friend! Let’s hear what you can do.',
+pre:'My compass points straight at your new friend. Let’s see what the two of you can do.',
 say:'I learnt to read the wind on Kip’s roof. Watch Foldit. Even the lighthouse keeper trusts those little wings.',
-end:'One clear note! But look at the tide. It’s flowing uphill towards Coral Key. Take my crest and follow it.'},
+end:'Look at the tide. It’s flowing uphill towards Coral Key. Take my crest and follow it.'},
 {n:'Coral Key',route:'Pearl Strand',keeper:'Neri',crest:'Shell',t:3,l:8,w:[20,18,10,26,7],rare:43,team:[64,158],guard:[18,20],extra:[14,12],person:6,
-pre:'The tower ordered us to bottle the sound of the surf. We need every last note for the lighthouse. You’ll have to turn back.',
-say:'I found a jar of waves in a fishing net. When I opened it, the whole sea answered. Show me you can handle a current like that.',
-end:'The music is being carried away in glass. These jars came from the kilns on Cinder Cay. Find the smith who made them.'},
+pre:'The tower ordered us to recover every float in the shallows. You’ll have to turn back.',
+say:'The tide swept my anchor uphill. It landed in a fruit stand. Show me you can handle a current like that.',
+end:'These floats came from the kilns on Cinder Cay. Find the smith who made them.'},
 {n:'Cinder Cay',route:'Glassworks',keeper:'Bram',crest:'Forge',t:2,l:12,w:[22,38,36,34,4],rare:44,team:[182,5,174],guard:[36,34],extra:[20,19],person:4,
 pre:'I followed a wagon from the kilns. Every jar has a little storm inside it. Let’s practise before we take on the smith!',
-say:'Vale said the jars would hold back the Great Squall. I put my own daughter’s lullaby in one. Now she can’t remember the tune.',
+say:'Vale said the jars would hold back the Great Squall. My daughter spotted the first crack. I told her it was nothing.',
 end:'I broke the mould. Take this crest to Fernwild. The oldest trees remember the night that storm came.'},
 {n:'Fernwild',route:'Whispering Wood',keeper:'Yara',crest:'Grove',t:1,l:16,w:[30,14,1,24,42],rare:15,team:[190,2,186],guard:[17,23,32],extra:[25,21],person:6,
 pre:'Don’t touch those roots. They hold a hundred years of thunder, and the Director means to draw it all out tonight.',
-say:'Listen to the rings of this old stump. Hear the low note beneath the thunder? A creature was singing the storm to sleep.',
+say:'Listen to the rings of this old stump. Hear the low note beneath the thunder? A guardian was guiding the herd across the flooded valley.',
 end:'Its name is Orison. The current that woke it came from the windmills on Voltridge. Stop them before the next surge.'},
 {n:'Voltridge',route:'Copper Heights',keeper:'Rook',crest:'Spark',t:5,l:20,w:[34,12,46,25,36],rare:45,team:[35,202,198],guard:[25,39,35],extra:[26,37],person:4,
-pre:'I got the mills to stop. They were pulling voices out of the clouds! Race you to Rook’s hall after a friendly match?',
+pre:'I got the mills to stop. The warning circuit is still live! Race you to Rook’s hall after a friendly match?',
 say:'The mills were meant to send a warning when the storm returned. Vale turned them around. Now the signal points out to sea.',
 end:'I have a recording of that signal. Under the ice at Snowcap there’s a creature that knows how to play it backwards.'},
 {n:'Snowcap',route:'Mirror Glacier',keeper:'Neve',crest:'Rime',t:7,l:24,w:[28,40,27,21,37],rare:41,team:[29,41,166],guard:[31,32,37],extra:[35,42],person:6,
 pre:'I heard your recording. The Director lost his ship in that first storm. He swore the sea would never take another. Let me defend that promise.',
 say:'My pack heard the recording. They howled it backwards all night. It wasn’t a warning. It was a call for help.',
-end:'A second voice answered from Gloam Isle. Orison has a twin. Someone has cut their song in two.'},
+end:'A second call came from Gloam Isle. The tower split Orison from its twin.'},
 {n:'Gloam Isle',route:'Lantern Hollow',keeper:'Senna',crest:'Veil',t:8,l:28,w:[32,16,47,33,17],rare:49,team:[47,211,215,49],guard:[39,46,44],extra:[41,27],person:4,
 pre:'I saw a shadow as long as the island. Every time the lighthouse flashed, it cried out. Can we really trust the last keeper?',
-say:'Umbrelune is guarding its sleeping twin. The Squall is their duet, broken and twisted by the tower. Earn its trust in my hall.',
-end:'The tower is on Sunspire. Its keeper is Director Vale himself. He loves this sea so much he would silence it forever.'},
-{n:'Sunspire',route:'The High Choir',keeper:'Vale',crest:'Dawn',t:9,l:32,w:[48,45,42,27,44],rare:48,team:[267,218,273,48],guard:[47,41,35,23],extra:[9,3,6],person:6,
-pre:'The lantern is full. At sunset it will burn every song we’ve collected. If you have another way to save us, prove it now.',
-say:'I heard a terrible roar before my ship went down. I thought if I could silence it, no one else would have to hear it. What have you heard?',
-end:'Two voices reaching for each other. How did I miss it? Take my crest to the lantern.'}];
+say:'Umbrelune has patrolled this coast alone since the tower split the migration route. Earn its trust in my hall.',
+end:'The tower is on Sunspire. Its keeper is Director Vale himself. He means to seal the last gate forever.'},
+{n:'Sunspire',route:'The Crest League',keeper:'Vale',crest:'Dawn',t:9,l:32,w:[48,45,42,27,44],rare:48,team:[267,218,273,48],guard:[47,41,35,23],extra:[9,3,6],person:6,
+pre:'The tower locks down at sunset. Every wildling on the other side will have to wait out the winter. If you have another way to save us, prove it now.',
+say:'I closed those gates to keep the sea out. Show me a crew strong enough to stand watch when I open them.',
+end:'Two roads. I never saw the lower one. Take my crest to the lantern.'}];
 const league=[
-['First voice • Bram',10,[23,180,177,6],'We’ll give you the rhythm of the earth. Hold your ground.'],
-['Second voice • Neri',9,[161,43,165,9],'You’ll need the sea’s melody. Let it carry you.'],
-['Final voice • Senna',14,[33,213,216,49],'Now for the hardest part of any song. Knowing when to leave space for another voice.'],
+['First key • Bram',10,[23,180,177,6],'The forge burns hotter as my team tires. Watch their health bars.'],
+['Second key • Neri',9,[161,43,165,9],'My team recovers with the tide. Plan around the third turn.'],
+['Third key • Senna',14,[33,213,216,49],'Every fresh opponent can shrug off the first hit here. Make the second count.'],
 ['Champion Mira',4,[200,188,208,149,48,6],'I’ve got the last key. Beat me fair and square. I want us both to know we can stand up to whatever’s on the other side.']];
 const starters=[1,4,7];
 const rivalId=(s,lv)=>({1:4,4:7,7:1})[s]+(lv>=24?2:lv>=10?1:0);

@@ -180,6 +180,6 @@ function signalEnd(){
   [4,'There was a name scratched under the seat of that little boat. I always thought it belonged to the builder.'],
   ['A child’s handwriting','“If you see a light, shine yours back.”'],
   [0,'I think somebody was trying to tell them the boat made it home.'],
-  ['Across the Singing Sea','You shade the lantern with your hand. One long flash. Seven lights answer, all the way back to Bellhaven.',{notes:[294,330,370,440,494,554,659,880]}]
+  ['Across the Wildfront Isles','You shade the lantern with your hand. One long flash. Seven lights answer, all the way back to Bellhaven.',{notes:[294,330,370,440,494,554,659,880]}]
  ],()=>{if(!S.flags.sevenLights){S.flags.sevenLights=1;S.items.prism+=7;save();toast('Seven prism chimes received')}crownBook()},{ok:first?'Collect 7 prism chimes':'Back to the Crowns'})
 }

@@ -20,9 +20,9 @@ function echoTeam(i){
 function album(i=S.flags.coda?8:Math.max(0,S.crests-1)){
  const won=i===8?S.choir===4||!!S.fleet?.[8]:i<S.crests,mine=!!S.fleet?.[i]?.length;
  const a=areas[Math.min(i,7)],team=won?echoTeam(i):[];
- const label=i===8?'High Choir':a.crest+' Crest';
+ const label=i===8?'Crest League':a.crest+' Crest';
  let cards=team.map(m=>'<div>'+img(m.id,m.glow?'prismatic':'')+'<b>'+name(m)+'</b><small>Lv. '+m.lv+'</small></div>').join('');
- const tabs=Array.from({length:9},(_,n)=>'<button aria-label="'+(n===8?'High Choir':areas[n].crest+' Crest')+'" aria-pressed="'+(n===i)+'" onclick="album('+n+')" '+(n>=S.crests&&(n!==8||!S.fleet?.[8])?'disabled':'')+'>'+(n===8?ico('star'):'<img alt="" src="'+crestArt(n)+'">')+(has('echo',n)?'<i>'+ico('check')+'</i>':'')+'</button>').join('');
+ const tabs=Array.from({length:9},(_,n)=>'<button aria-label="'+(n===8?'Crest League':areas[n].crest+' Crest')+'" aria-pressed="'+(n===i)+'" onclick="album('+n+')" '+(n>=S.crests&&(n!==8||!S.fleet?.[8])?'disabled':'')+'>'+(n===8?ico('star'):'<img alt="" src="'+crestArt(n)+'">')+(has('echo',n)?'<i>'+ico('check')+'</i>':'')+'</button>').join('');
  modal('Victory album','<div class="stack"><div class="line"><h3>'+label+'</h3><small>'+(S.flags.coda?'Echo Cup • '+echoCount()+'/9':a.n)+'</small></div><div class="albumFrame" style="--frame:url(bg/'+(Math.min(i,7)+1)+'.webp)">'+(won?'<div class="photoTitle">'+(mine?i===8&&S.latePhoto?'Reunion portrait':player()+' • '+a.n:a.keeper+'’s team')+'</div><div class="photoCast">'+cards+'</div>':person(8)+'<p>Win your first crest to record your team here.</p>')+'</div><div class="albumTabs">'+tabs+'</div>'+(S.flags.coda?'<small>'+(mine?albumChange(team)+' Battle your recorded team in the Echo Cup. The first three return with the moves they knew then.':'This win predates your album. Face the keeper’s team instead, or win a rematch to add your own team.')+'</small>'+btn(has('echo',i)?'Rematch • '+Number(S.flags['echoBest'+i])+' turns':'Enter the Echo Cup','draftEcho('+i+')','primary'):'<p>Every first hall victory saves a portrait of your crew and their moves. After the last verse, you can challenge them.</p>')+(echoCount()===9?'<div class="bondUp">Echo Cup champion • 9 of 9</div>':'')+'</div>',closeUI)
 }
 let echoPick=[],echoPage=0;

@@ -16,7 +16,7 @@
     status.textContent = ({
       checking:'Checking this device.', online:'All islands and spirits · about 65 MB',
       ready:'All eight islands are on this device. Export saves separately.',
-      busy:'Keep Wildsong open until the download finishes.',
+      busy:'Keep Wildfront open until the download finishes.',
       storage:'Some files could not be saved. Free up space or allow website storage and try again.',
       retry:'The download stopped. Reconnect and resume to get the remaining files.'
     })[state];
@@ -53,7 +53,7 @@
   const waitDOM = new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
   async function launch() {
     const offline = !navigator.onLine;
-    if (!sw) throw Error('Open Wildsong in Safari or another browser that supports web apps.');
+    if (!sw) throw Error('Open Wildfront in Safari or another browser that supports web apps.');
     sw.addEventListener('message', event => {
       if (event.source?.scriptURL === script && event.data?.type === 'wildsong-progress' && state === 'busy')
         window.wildsongProgress(event.data.percent);
@@ -81,7 +81,7 @@
   launch().catch(async error => {
     await waitDOM;
     const note = document.getElementById('launchNote');
-    note.textContent = !sw ? error.message : 'Reconnect to the internet and reopen Wildsong. If you’re in another app, open this page in Safari.';
+    note.textContent = !sw ? error.message : 'Reconnect to the internet and reopen Wildfront. If you’re in another app, open this page in Safari.';
     document.getElementById('launchRetry').hidden = false;
     console.error(error);
   });

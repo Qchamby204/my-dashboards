@@ -14,8 +14,8 @@ const pierStories=[
   [12,150,'Lift repairs','I ran the lift all night. Most passengers got in for a second ride.','barrels']],
  [[13,28,'Warm benches','Mira stayed so long that we put out chairs. Nobody has asked what she heard.','camp'],
   [5,40,'Thread line','That red thread ran all the way to my door. I’ll say it to her face this time.','lamp']],
- [[54,32,'Moon singers','Mira left us a rest in the middle of each verse. Something sings from under the floor.','lamp'],
-  [38,16,'Quiet steps','When you played the low part a second set of feet joined the dance. I’ve left them my shoes.','flowers']],
+ [[54,32,'Moon watch','Mira showed us when to dim the lanterns. You can see the crossing now.','lamp'],
+  [38,16,'Quiet steps','You led a dozen little shadows right to our doorstep. I’ve left them my shoes.','flowers']],
  [[23,45,'Orange fleet','Mira called for one spare pair of hands. I had to send a second boat.','barrels'],
   [16,34,'Spring workshop','Kit opened the lock. Now we’re making sure it can never be shut again.','lamp']]
 ];
@@ -81,7 +81,7 @@ const harbourOrders=[
 function harbourTestimony(){
  if(!has('trace'))return ch().first[1];
  switch(S.i){
- case 1:return 'So that was Kit shouting from the crane. I’ll go down to the crossing. Follow the jars. The ones that are still singing float the wrong way.';
+ case 1:return 'So that was Kit shouting from the crane. I’ll go down to the crossing. Follow the glass floats. The cracked ones still drift out to sea.';
  case 3:return 'The deep ring belongs to the roots. When a branch reaches out over the water, send a root up to meet it. I’ll hold this end.';
  case 5:return 'The spring gives you the end of the tune first. Turn it round at the crossing and the ice should remember how to join up.';
  default:return ch().first[1]
@@ -93,11 +93,11 @@ function trailChallenge(){
  return ch().duel
 }
 function bridgeClue(){
- return ['Answer the bell rope with Ada’s three notes.','Turn the sluices to carry the jars inland.','Set Bram’s kiln clock to the hour of the first test.','Weave the roots and branches together.','Follow the blue signal at the crossing.','Turn the tune in the ice around.','Conduct the spaces in Mira’s part.','Turn the prisms to free the moonlight.'][S.i]
+ return ['Answer the bell rope with Ada’s three notes.','Turn the sluices to bring the floats ashore.','Set Bram’s kiln clock to the hour of the first test.','Weave the roots and branches together.','Follow the blue signal at the crossing.','Turn the tune in the ice around.','Raise your lamp when Mira’s goes dark.','Turn the prisms to free the moonlight.'][S.i]
 }
 const bridgeActs=[
  {title:'Ada’s whistle',line:'A skiff is caught under the bridge. Play the three notes down the rope so the pilot knows to duck.',keys:['A','E','G⁺'],pitches:[1,4,5],phrase:[2,1,0],success:'The pilot ducks. The pulley rattles and her little skiff slips through.'},
- {title:'The inland tide',line:'Each tap turns one sluice a quarter turn. Line up all three currents toward the beach ↑.',keys:['Reef','Strand','Pier'],start:[2,1,3],target:[0,0,0],symbols:['↑','→','↓','←'],success:'The empty jars run uphill, necks clinking like a pocketful of change.'},
+ {title:'The inland tide',line:'Each tap turns one sluice a quarter turn. Line up all three currents toward the beach ↑.',keys:['Reef','Strand','Pier'],start:[2,1,3],target:[0,0,0],symbols:['↑','→','↓','←'],success:'The floats roll ashore. A length of rescue line trails behind the last one.'},
  {title:'Bram’s kiln clock',line:'The ledger marks the first test at sunset. Wind the clock there and pull the drain.',keys:['−1 hour','+1 hour','Drain'],start:[1],target:[4],symbols:['Dawn','Morning','Noon','Afternoon','Sunset','Midnight'],success:'The shadow of the hand touches the little sun. The channel runs dry.'},
  {title:'Living bridge',line:'The boughs reach high, low, low, high. Match each with a root from the opposite side.',keys:['Low root','High root'],pitches:[0,5],phrase:[0,1,1,0],success:'Each new leaf has a footprint on it. One of them fits the sole of your shoe.'},
  null, // Voltridge has two playable routes in place of the bridge.

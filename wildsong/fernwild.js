@@ -13,7 +13,7 @@ const groves=[
  ['caplight','Caplight',107,61,6.5,5.6,79],
  ['hollowCrown','Hollow Crown',138,49,7.3,6.7,80]
 ];
-const fernPool=()=>nativePool(3,wardAt()).concat(S.x<=25&&S.y>51?[135,135,133]:S.x<60?[133,133,135]:S.x<98?[137,135,137]:[139,139,137]);
+const fernPool=(x=S.x,y=S.y)=>nativePool(3,wardAt(x,y)).concat(x<=25&&y>51?[135,135,133]:x<60?[133,133,135]:x<98?[137,135,137]:[139,139,137]);
 function loadFern(){
  for(let n=0;n<9;n++){deferArt(townArt,'fern'+n,canopyArt(n,'p'));deferArt(folk,n+75,canopyArt(n,'c'))}
 }
