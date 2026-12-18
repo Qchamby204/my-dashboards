@@ -17,7 +17,32 @@ function circuitState(i,id){
  const [foe,max]=islandTrials[i];
  return {i,id,foe,max,hp:100,rival:max,round:0,sparks:id===9?1:0}
 }
+// Free matches share the Keeper stage and controls, but neither its rewards
+// nor its island rules. A type edge only changes signature damage.
+function exhibitionBonus(id,foe){
+ return 6*Math.sign(strong(affinity[id],affinity[foe])-1)
+}
+function exhibitionState(i,id,foe){
+ const max=150;
+ return {custom:true,i,id,foe,max,hp:max,rival:max,round:0,sparks:0}
+}
+function exhibitionBattle({id,foe,i,back}){
+ if(![id,foe].every(n=>Number.isInteger(n)&&n>=1&&n<=speciesTotal)||
+    !Number.isInteger(i)||i<0||i>=islandTrials.length||typeof back!=='function')return;
+ islandTour(i,{id,foe,back})
+}
+function exhibitionIntent({id,foe,round}){
+ // The first heavy arrives on turn three, so either side can transform
+ // first. Defensive rivals ward sooner and aggressive ones strike more.
+ const fx=moves['s'+foe].fx;
+ const cycle=['guard','mend','drain'].includes(fx)?'qwhqwqh':
+  ['swift','burn','stun'].includes(fx)?'qqhqqhw':'qqhwqh';
+ const move=cycle[round%cycle.length],heavy=move==='h',ward=move==='w';
+ const damage=ward?0:heavy?48+exhibitionBonus(foe,id):21;
+ return {heavy,ward,damage,heal:ward?10:0}
+}
 function trialIntent(s){
+ if(s.custom)return exhibitionIntent(s);
  const {i,round,rival,max}=s,cycle=islandTrials[i][2],move=cycle[round%cycle.length];
  const heavy=move==='h',ward=move==='w',awake=rival*2<=max;
  const damage=ward?0:(heavy?(i===4?52:38):13)+Math.floor(i/2)+(i===2?2*round:0)+(awake?(i===7?10:3):0);
@@ -28,11 +53,14 @@ function trialIntent(s){
 function trialOutcome(s,action){
  const {i,id,rival,hp,sparks}=s,{heavy,ward,damage,heal}=trialIntent(s);
  const guard=action===1,burst=action===2,counter=guard&&heavy;
- const force=burst?54+(sparks===3?21:0):21+(id===6?4:0);
+ const force=s.custom?(burst?48+exhibitionBonus(id,s.foe)+(sparks===3?18:0):21)
+                     :(burst?54+(sparks===3?21:0):21+(id===6?4:0));
  const dealt=guard?(counter?12:0):ward&&!burst?0:force;
  let charge=burst?0:Math.min(3,sparks+(counter?2:1));
  const enemy=Math.max(0,rival-dealt);
  const taken=enemy===0?0:guard?(heavy||ward?0:3):damage;
+ if(s.custom)return {dealt,taken,enemy,hp:Math.max(0,hp-taken),
+  rival:Math.min(s.max,enemy+(ward&&!burst?heal:0)),sparks:charge,counter,guard,burst};
  const steal=!guard&&enemy&&!ward&&!heavy;
  if(steal&&i===5)charge=Math.max(0,charge-1);
  const recovered=(ward&&!burst?heal:0)+(steal&&i===6?8:0);
@@ -40,7 +68,7 @@ function trialOutcome(s,action){
  return {dealt,taken,enemy,hp:Math.max(0,Math.min(100,hp+restored)-taken),
   rival:Math.min(s.max,enemy+recovered),sparks:charge,counter,guard,burst}
 }
-function islandTour(start=0){
+function islandTour(start=0,match=null){
  const origin=document.activeElement;
  let current=null,i=start,view='chart',touch;
  const jewel=t=>`<img class="trialGem" src="enamel/${t}.webp" alt="">`;
@@ -49,9 +77,12 @@ function islandTour(start=0){
  const dust=()=>motionLow?'':`<div class="isleDrift" aria-hidden="true">${Array.from({length:16},(_,k)=>`<i style="left:${(k*37+5)%100}%;top:${(k*23+11)%83}%;animation-delay:-${k*1.7}s;animation-duration:${5+k%7}s"></i>`).join('')}</div>`;
  const menu=(label='Close')=>`<button id="isleExit" aria-label="${label}">${ico('close')}</button>`;
  const usable=s=>current===s&&s.stage.isConnected;
+ function leaveMatch(){
+  current=null;esc=null;match.back()
+ }
  function put(name,html,leave,focus){
   current=null;view=name;esc=leave;focusOverlay(true);
-  over.innerHTML=`<section class="isleRoot fill ${motionLow?'still':''}" id="isleRoot" role="dialog" aria-modal="true" aria-label="Keeper trials" style="--light:${accents[areas[i].t]}">${html}</section>`;
+  over.innerHTML=`<section class="isleRoot fill ${motionLow?'still':''}" id="isleRoot" role="dialog" aria-modal="true" aria-label="${match?'Exhibition battle':'Keeper trials'}" style="--light:${accents[areas[i].t]}">${html}</section>`;
   $('isleExit').onclick=leave;
   $('isleRoot').onkeydown=e=>{
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
@@ -103,8 +134,9 @@ function islandTour(start=0){
  }
  // Preview the same illustrations used in combat. The static portrait stays
  // in place until the entire sequence arrives, including on a cold launch.
- function trialPortrait(id){
-  return `<span class="trialPortrait celHost" aria-hidden="true" style="--phase:-${id*293%2610}ms"><img class="trialStill" src="${wildlingSrc(id)}" alt="">${battlePresence.cels(id,false)}</span>`
+ function trialPortrait(id,alternate=false){
+  const src=alternate?(mythicArt(id)?radianceArt(id):awakeImg(id)):wildlingSrc(id);
+  return `<span class="trialPortrait celHost" aria-hidden="true" style="--phase:-${id*293%2610}ms"><img class="trialStill" src="${src}" alt="">${battlePresence.cels(id,false,alternate)}</span>`
  }
  function choosePartner(){
   const [id,,,,line]=islandTrials[i];
@@ -119,27 +151,44 @@ function islandTour(start=0){
  }
  function meter(id,own){
   const key=own?'Us':'Them';
-  return `<div class="trialLife ${own?'trialLeft':'trialRight'}">${jewel(affinity[id])}<div><b>${names[id]}</b><small id="trialNum${key}"></small><div class="trialTrack"><i id="trialHP${key}"></i></div></div></div>`
+  const tag=match?`<span class="trialTag" id="trialTag${key}">${own?'You':'Rival'} · ${types[affinity[id]]}</span>`:'';
+  return `<div class="trialLife ${own?'trialLeft':'trialRight'}">${jewel(affinity[id])}<div>${tag}<b>${names[id]}</b><small id="trialNum${key}"></small><div class="trialTrack"><i id="trialHP${key}"></i></div></div></div>`
+ }
+ function warmForms(s){
+  // Load just these alternates in the background. A slow connection must
+  // never postpone a turn or hold up the initial pair of fighters.
+  if(typeof Image==='undefined')return;
+  s.preload=[];
+  for(const id of new Set([s.id,s.foe])){
+   if(!mythicArt(id)&&!finalStarter(id))continue;
+   const files=[mythicArt(id)?radianceArt(id):awakeImg(id)];
+   if(!motionLow)files.push('presence/'+id+'-crown.webp',coilArt(id,true),attackArt(id,true));
+   for(const src of files){
+    const img=new Image();img.fetchPriority='low';img.src=src;s.preload.push(img)
+   }
+  }
  }
  function begin(id){
-  const s=circuitState(i,id);
-  put('fight',`<div class="fight fill trialFight">
+  const s=match?exhibitionState(i,id,match.foe):circuitState(i,id);
+  const actor=(n,own)=>match?exhibitionFigure(n,own,false):figure({id:n},own);
+  put('fight',`<div class="fight fill trialFight${match?' freeFight':''}">
    <div id="field" class="arenaPreview ${motionLow?'stageStill':''}" style="background-image:url(${islandArena(i)})">
-    ${arenaScenery(i)}<div class="trialBoard">${meter(id,true)}${menu('Leave trial')}${meter(s.foe,false)}</div>
-    <div id="duelPlane"><div class="fighter" id="enemy">${figure({id:s.foe},false)}</div><div class="fighter" id="friend">${figure({id},true)}</div><div id="vfx"></div></div>
+    ${arenaScenery(i)}<div class="trialBoard">${meter(id,true)}${menu(match?'Return to matchup':'Leave trial')}${meter(s.foe,false)}</div>
+    <div id="duelPlane"><div class="fighter" id="enemy">${actor(s.foe,false)}</div><div class="fighter" id="friend">${actor(id,true)}</div><div id="vfx"></div></div>
     <div class="trialTell" id="trialTell" aria-live="polite"></div>
    </div>
    <footer class="trialMenu">
     <div class="trialRow"><b id="trialRound"></b><span id="trialEnergy"></span></div>
     <div class="trialButtons">${['Strike','Guard','Signature'].map((label,k)=>`<button id="trialAction${k}">${jewel([0,7,affinity[id]][k])}<div><b>${label}</b><small id="trialHint${k}"></small></div></button>`).join('')}</div>
    </footer>
-  </div>`,()=>go(i),'trialAction0');
+  </div>`,match?leaveMatch:()=>go(i),'trialAction0');
   current=s;s.stage=$('field');
   for(let k=0;k<3;k++)$('trialAction'+k).onclick=()=>turn(s,k);
+  if(match)warmForms(s);
   update(s)
  }
  function health(s){
-  for(const [key,n,max] of [['Us',s.hp,100],['Them',s.rival,s.max]]){
+  for(const [key,n,max] of [['Us',s.hp,s.custom?s.max:100],['Them',s.rival,s.max]]){
    $('trialNum'+key).textContent=n+' / '+max;
    const hp=$('trialHP'+key).style;
    hp.width=n*100/max+'%';hp.backgroundColor=n*4<=max?'#ff765a':n*2<=max?'#ffc362':'#5be4b8'
@@ -148,9 +197,10 @@ function islandTour(start=0){
  function update(s){
   const {heavy,ward,awake,damage,heal}=trialIntent(s);
   // Ward and drain can lift the opponent back above half health.
-  s.stage.classList.toggle('mythAwake',awake);
+  if(!s.custom)s.stage.classList.toggle('mythAwake',awake);
   health(s);
-  $('trialTell').innerHTML=`${awake?'Crowned · ':''}${ward?'Ward · Blocks strikes & heals '+heal:heavy?'Heavy hit · '+damage+' damage':'Quick hit · '+damage+' damage'+(i===5?' & spark theft':i===6?' & drain':'')}`;
+  const hazard=s.custom?'':i===5?' & spark theft':i===6?' & drain':'';
+  $('trialTell').textContent=`${awake?'Crowned · ':''}${ward?'Ward · Blocks strikes & heals '+heal:heavy?'Heavy hit · '+damage+' damage':'Quick hit · '+damage+' damage'+hazard}`;
   $('trialTell').className='trialTell'+(heavy?' trialDanger':'');
   $('trialRound').textContent=areas[i].n+' · Round '+(s.round+1);
   $('trialEnergy').innerHTML=`Sparks ${s.sparks}/3 ${[1,2,3].map(n=>`<i class="${n<=s.sparks?'lit':''}"></i>`).join('')}`;
@@ -159,14 +209,33 @@ function islandTour(start=0){
   $('trialHint2').textContent=s.sparks<2?'Need 2 sparks':trialOutcome(s,2).dealt+' damage';
   for(let k=0;k<3;k++)$('trialAction'+k).disabled=k===2&&s.sparks<2
  }
+ async function transformFighter(s,own,id,src){
+  const key=own?'usRaised':'themRaised',form=mythicArt(id)?'Crowned':'Awakened';
+  s[key]=true;
+  $('trialTag'+(own?'Us':'Them')).textContent=(own?'You':'Rival')+' · '+form;
+  $('trialTell').textContent=names[id]+' takes its '+form+' form!';
+  src.innerHTML=exhibitionFigure(id,own,true);
+  if(!quick&&!motionLow){
+   src.style.setProperty('--formInk',accents[affinity[id]]);
+   src.classList.add('trialRise')
+  }
+  song(own?[392,523,659,784]:[330,440,554,659]);
+  await wait(motionLow?380:680);
+  src.classList.remove('trialRise')
+ }
  async function hit(s,own,burst,block,change){
   const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend');
   const id=own?s.id:s.foe,targetId=own?s.foe:s.id;
+  if(s.custom&&burst&&!(own?s.usRaised:s.themRaised)&&(mythicArt(id)||finalStarter(id))){
+   await transformFighter(s,own,id,src);
+   if(!usable(s))return
+  }
   const m={...(burst?moves['s'+id]:moves.tap),key:burst?'s'+id:'tap',t:affinity[id],p:burst?78:40};
   const big=burst&&!quick&&!motionLow&&typeof requestAnimationFrame==='function'&&src.getBoundingClientRect;
   const guard=block&&dst.querySelector('.actor');
   if(guard)guard.classList.add('braced');
-  $('trialTell').textContent=names[id]+' · '+(burst?(m.name||'Signature'):'Strike');
+  if(s.custom)$('trialTell').className='trialTell';
+  $('trialTell').textContent=(s.custom?(own?'You':'Rival'):names[id])+' · '+(burst?(m.name||'Signature'):'Strike');
   if(big){
    battleMotion.pose(src,305,844,id);
    await playFinale(own,m,block,{id,targetId})
@@ -191,6 +260,7 @@ function islandTour(start=0){
  async function turn(s,k){
   if(!usable(s)||s.lock||k===2&&s.sparks<2)return;
   s.lock=true;
+  const restoreFocus=s.custom&&document.activeElement===$('trialAction'+k);
   for(let n=0;n<3;n++)$('trialAction'+n).disabled=true;
   const {ward,heavy,awake}=trialIntent(s),out=trialOutcome(s,k);
   if(!out.guard){
@@ -216,15 +286,33 @@ function islandTour(start=0){
   }
   s.round++;s.sparks=out.sparks;s.rival=out.rival;s.hp=out.hp;health(s);
   if(!s.rival||!s.hp)return result(s);
-  if(!awake&&trialIntent(s).awake){
+  if(!s.custom&&!awake&&trialIntent(s).awake){
    s.stage.classList.add('mythAwake');
    $('trialTell').textContent=names[s.foe]+' takes its Crowned form!';
    song([392,494,587,784]);await wait(1050);
    if(!usable(s))return
   }
-  s.lock=false;update(s)
+  s.lock=false;update(s);
+  if(restoreFocus&&document.activeElement===document.body)$('trialAction'+(k===2?0:k)).focus({preventScroll:true})
+ }
+ function exhibitionResult(s){
+  const won=s.rival===0,winner=won?s.id:s.foe,remaining=won?s.hp:s.rival;
+  if(won)song([392,494,587,784,988]);
+  const summary=(won?'Your ':'Rival ')+names[winner]+' finished with '+remaining+' HP after '+s.round+' rounds.';
+  put('result',`${scene()}${dust()}<div class="trialCentre"><article class="islePanel trialEnd freeResult">
+   <header>${menu('Return to matchup')}<span class="isleCode">${areas[i].n} · Exhibition</span></header>
+   ${trialPortrait(winner,won?s.usRaised:s.themRaised)}
+   <h2>${won?'Victory':'Defeat'}</h2>
+   <p>${summary}</p>
+   ${won?'':'<small>Guard heavy hits to counter and earn two sparks. A signature breaks through a ward.</small>'}
+   <button id="trialContinue" class="isleGold">Rematch</button>
+   <button id="trialOther">Change matchup</button>
+  </article></div>`,leaveMatch,'trialContinue');
+  $('trialContinue').onclick=()=>begin(s.id);
+  $('trialOther').onclick=leaveMatch
  }
  function result(s){
+  if(s.custom)return exhibitionResult(s);
   const won=s.rival===0;
   if(won)circuitWins.add(i);
   if(won)song([392,494,587,784,988]);
@@ -239,5 +327,6 @@ function islandTour(start=0){
   $('trialContinue').onclick=()=>won?go(i+1):begin(s.id);
   $('trialOther').onclick=choosePartner
  }
- go(start)
+ if(match)begin(match.id);
+ else go(start)
 }

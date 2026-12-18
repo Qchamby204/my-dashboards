@@ -1627,6 +1627,82 @@
   "art/presence-048a0e6e25ac5cee.zip": [
    210894,
    "048a0e6e25ac5ceed237eaa9bbf638a7457879397e9afcea598e69e2fec24770"
+  ],
+  "art/surge-poses-094b46965f8b0855.zip": [
+   157498,
+   "094b46965f8b08552d3e3062fe28035fa0220016cacc962e3a2d063aa8abe7bd"
+  ],
+  "art/surge-poses-1ceca81e965a3736.zip": [
+   155606,
+   "1ceca81e965a37368028384efa98d1bd219555717dd18b66861e893506eabc82"
+  ],
+  "art/surge-poses-36b2773362e4b220.zip": [
+   154436,
+   "36b2773362e4b220e25b440db79539c1559d3bbffe51597aad06cd8fe31ba44e"
+  ],
+  "art/surge-poses-2294c7bd8b0a01ae.zip": [
+   98372,
+   "2294c7bd8b0a01aef199b646ff342bf93eb312412c990f6ce8032c46f55e2ea4"
+  ],
+  "art/surge-poses-364524c378e21896.zip": [
+   117966,
+   "364524c378e21896861331284e68b9bb3ff683503ff5afa479ac61515c0d1e4a"
+  ],
+  "art/surge-poses-bd6f268b161efc79.zip": [
+   119420,
+   "bd6f268b161efc794f922bc11924e313df9ff2fa166996745a6f2d995bca7ac4"
+  ],
+  "art/surge-poses-eb5a169e5c964dd6.zip": [
+   118620,
+   "eb5a169e5c964dd6e75c0d951286495d715e93ad9541660f4b03c24d0d214b01"
+  ],
+  "art/surge-poses-c1cd233a83400049.zip": [
+   113494,
+   "c1cd233a83400049c07fbf02fd803bc4531f66a54f03a5ed9b6054174601c3e0"
+  ],
+  "art/surge-poses-e978a05ca0c5cf49.zip": [
+   163104,
+   "e978a05ca0c5cf4952b5c55ad5597dac2b7cbe97f939501bbf4b390affe17229"
+  ],
+  "art/surge-poses-679102e0652507d9.zip": [
+   130316,
+   "679102e0652507d97b0b1d79ed83449af541aba12828ebcd33635d485a30dbba"
+  ],
+  "art/surge-poses-9d84e2e387212632.zip": [
+   156576,
+   "9d84e2e387212632273f91c68ea9e22e9703e3f0b2bb77b7f6eeebb6c50542d3"
+  ],
+  "art/surge-poses-bc674324c0343e79.zip": [
+   150278,
+   "bc674324c0343e790669ec927c9311c478f58650d4919af6059faea5b89b1d64"
+  ],
+  "art/surge-poses-b5ed6143a2d2269a.zip": [
+   133170,
+   "b5ed6143a2d2269a366a992f1e9855d07562549e70b6731a448760a0053c5141"
+  ],
+  "art/surge-poses-99fb18029a905520.zip": [
+   116990,
+   "99fb18029a905520bd0a652f925de8321f41e9d1cde2565957eea24f097d3c98"
+  ],
+  "art/surge-poses-ef9f7f6a65f5e8fa.zip": [
+   122552,
+   "ef9f7f6a65f5e8fa817588be2ea3d315cb03ff88a3ddd67be419fdf054857d0b"
+  ],
+  "art/surge-poses-a52f3ab6650b2203.zip": [
+   109008,
+   "a52f3ab6650b22039170976da8ce44edfb24b61354220e3ada8484f6514eb288"
+  ],
+  "art/surge-poses-8d21f12f5cad220d.zip": [
+   117124,
+   "8d21f12f5cad220db15803d24c58cb6b2842c529ba567c8ae7e2c1375d2f0610"
+  ],
+  "art/surge-poses-3083283f43a3eefb.zip": [
+   134826,
+   "3083283f43a3eefbedbea9b6fa44cf783ef484fda6db52798783000f3534ad79"
+  ],
+  "art/surge-poses-13ba797c2fb14dea.zip": [
+   163206,
+   "13ba797c2fb14dea2a93ed2cb9ccd9e93a1fe43549446d3685de232b2e8bd6c6"
   ]
  },
  "art": {
@@ -14419,6 +14495,196 @@
    "art/presence-048a0e6e25ac5cee.zip",
    47,
    210762
+  ],
+  "surge-poses/3-coil.webp": [
+   "art/surge-poses-094b46965f8b0855.zip",
+   53,
+   76808
+  ],
+  "surge-poses/3-attack.webp": [
+   "art/surge-poses-094b46965f8b0855.zip",
+   76916,
+   80420
+  ],
+  "surge-poses/6-coil.webp": [
+   "art/surge-poses-1ceca81e965a3736.zip",
+   53,
+   73858
+  ],
+  "surge-poses/6-attack.webp": [
+   "art/surge-poses-1ceca81e965a3736.zip",
+   73966,
+   81478
+  ],
+  "surge-poses/9-coil.webp": [
+   "art/surge-poses-36b2773362e4b220.zip",
+   53,
+   77340
+  ],
+  "surge-poses/9-attack.webp": [
+   "art/surge-poses-36b2773362e4b220.zip",
+   77448,
+   76826
+  ],
+  "surge-poses/49-coil.webp": [
+   "art/surge-poses-2294c7bd8b0a01ae.zip",
+   54,
+   42946
+  ],
+  "surge-poses/49-attack.webp": [
+   "art/surge-poses-2294c7bd8b0a01ae.zip",
+   43056,
+   55152
+  ],
+  "surge-poses/50-coil.webp": [
+   "art/surge-poses-364524c378e21896.zip",
+   54,
+   51024
+  ],
+  "surge-poses/50-attack.webp": [
+   "art/surge-poses-364524c378e21896.zip",
+   51134,
+   66668
+  ],
+  "surge-poses/51-coil.webp": [
+   "art/surge-poses-bd6f268b161efc79.zip",
+   54,
+   52276
+  ],
+  "surge-poses/51-attack.webp": [
+   "art/surge-poses-bd6f268b161efc79.zip",
+   52386,
+   66870
+  ],
+  "surge-poses/52-coil.webp": [
+   "art/surge-poses-eb5a169e5c964dd6.zip",
+   54,
+   53372
+  ],
+  "surge-poses/52-attack.webp": [
+   "art/surge-poses-eb5a169e5c964dd6.zip",
+   53482,
+   64974
+  ],
+  "surge-poses/53-coil.webp": [
+   "art/surge-poses-c1cd233a83400049.zip",
+   54,
+   50026
+  ],
+  "surge-poses/53-attack.webp": [
+   "art/surge-poses-c1cd233a83400049.zip",
+   50136,
+   63194
+  ],
+  "surge-poses/54-coil.webp": [
+   "art/surge-poses-e978a05ca0c5cf49.zip",
+   54,
+   76340
+  ],
+  "surge-poses/54-attack.webp": [
+   "art/surge-poses-e978a05ca0c5cf49.zip",
+   76450,
+   86490
+  ],
+  "surge-poses/123-coil.webp": [
+   "art/surge-poses-679102e0652507d9.zip",
+   55,
+   64170
+  ],
+  "surge-poses/123-attack.webp": [
+   "art/surge-poses-679102e0652507d9.zip",
+   64282,
+   65868
+  ],
+  "surge-poses/132-coil.webp": [
+   "art/surge-poses-9d84e2e387212632.zip",
+   55,
+   61752
+  ],
+  "surge-poses/132-attack.webp": [
+   "art/surge-poses-9d84e2e387212632.zip",
+   61864,
+   94546
+  ],
+  "surge-poses/141-coil.webp": [
+   "art/surge-poses-bc674324c0343e79.zip",
+   55,
+   68450
+  ],
+  "surge-poses/141-attack.webp": [
+   "art/surge-poses-bc674324c0343e79.zip",
+   68562,
+   81550
+  ],
+  "surge-poses/276-coil.webp": [
+   "art/surge-poses-b5ed6143a2d2269a.zip",
+   55,
+   60494
+  ],
+  "surge-poses/276-attack.webp": [
+   "art/surge-poses-b5ed6143a2d2269a.zip",
+   60606,
+   72398
+  ],
+  "surge-poses/277-coil.webp": [
+   "art/surge-poses-99fb18029a905520.zip",
+   55,
+   45682
+  ],
+  "surge-poses/277-attack.webp": [
+   "art/surge-poses-99fb18029a905520.zip",
+   45794,
+   71030
+  ],
+  "surge-poses/278-coil.webp": [
+   "art/surge-poses-ef9f7f6a65f5e8fa.zip",
+   55,
+   54686
+  ],
+  "surge-poses/278-attack.webp": [
+   "art/surge-poses-ef9f7f6a65f5e8fa.zip",
+   54798,
+   67588
+  ],
+  "surge-poses/279-coil.webp": [
+   "art/surge-poses-a52f3ab6650b2203.zip",
+   55,
+   48786
+  ],
+  "surge-poses/279-attack.webp": [
+   "art/surge-poses-a52f3ab6650b2203.zip",
+   48898,
+   59944
+  ],
+  "surge-poses/280-coil.webp": [
+   "art/surge-poses-8d21f12f5cad220d.zip",
+   55,
+   50198
+  ],
+  "surge-poses/280-attack.webp": [
+   "art/surge-poses-8d21f12f5cad220d.zip",
+   50310,
+   66648
+  ],
+  "surge-poses/281-coil.webp": [
+   "art/surge-poses-3083283f43a3eefb.zip",
+   55,
+   57460
+  ],
+  "surge-poses/281-attack.webp": [
+   "art/surge-poses-3083283f43a3eefb.zip",
+   57572,
+   77088
+  ],
+  "surge-poses/282-coil.webp": [
+   "art/surge-poses-13ba797c2fb14dea.zip",
+   55,
+   77548
+  ],
+  "surge-poses/282-attack.webp": [
+   "art/surge-poses-13ba797c2fb14dea.zip",
+   77660,
+   85380
   ]
  }
 }

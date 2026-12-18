@@ -87,15 +87,24 @@ const battleMotion=(()=>{
  // sprite for an undecoded image, or swap an awakened creature for a normal one.
  function pose(src,release,end,id){
   const actor=src.querySelector?.('.actor');
-  if(!actor?.classList||actor.classList.contains?.('sunCrown')||motionLow)return;
-  const ready=cls=>actor.querySelector?.(cls)?.naturalWidth>0;
-  if(!ready('.attackPose'))return;
-  const token=seq,ms=rate();
-  const show=(coil,strike)=>{
-   actor.classList.toggle('coiling',coil);actor.classList.toggle('strike',strike)
-  };
-  show(ready('.coilPose'),false);
-  setTimeout(()=>show(false,token===seq&&!motionLow&&ready('.attackPose')),release*ms);
+  if(!actor?.classList||motionLow)return;
+  const alt=surgeActive(actor),ready=cls=>actor.querySelector?.(cls)?.naturalWidth>0;
+  const hitPose=alt?'.surgeAttack':'.attackPose',coilPose=alt?'.surgeCoil':'.coilPose';
+  const token=seq,ms=rate(),stamp=Symbol();
+  // A late decode can still make the release. Keep the correct resting
+  // form until its own drawing is ready, even on the first attack.
+  actor.poseStamp=stamp;
+  function show(coil,strike){
+   if(actor.poseStamp!==stamp)return;
+   const live=seq===token&&!motionLow&&surgeActive(actor)===alt;
+   const brace=live&&coil&&ready(coilPose);
+   actor.classList.toggle('surgeMove',alt&&live&&(coil||strike));
+   actor.classList.toggle('anticipate',live&&coil&&!brace&&!alt&&!!actor.classList.contains?.('restDrawn'));
+   actor.classList.toggle('coiling',brace);
+   actor.classList.toggle('strike',live&&strike&&ready(hitPose))
+  }
+  show(true,false);
+  setTimeout(()=>show(false,true),release*ms);
   setTimeout(()=>show(false,false),end*ms)
  }
  function windup(src,dst,id,m,own,heavy,blocked){

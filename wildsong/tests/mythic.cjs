@@ -59,7 +59,7 @@ async function run(){
   if(id===50)S.flags.orisonFreed=true;else S.caught.push(id);
   const snapshot=JSON.stringify(S);crownedView(id);
   const html=over.innerHTML;
-  for(const part of [radianceArt(id),attackArt(id),coilArt(id),moves['s'+id].name,'trialStrike'])assert(html.includes(part),part);
+  for(const part of [radianceArt(id),attackArt(id,true),coilArt(id,true),moves['s'+id].name,'trialStrike'])assert(html.includes(part),part);
   motionLow=true;crownedView(id);
   assert.match(over.innerHTML,/aria-pressed="false"/);assert.doesNotMatch(over.innerHTML,/trialStrike/);
   assert.match(mythicHalo(id),/mythSeal still/);motionLow=false;

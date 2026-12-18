@@ -14,7 +14,9 @@ file.write_text(source)
 # including on devices still running the previous cached launcher.
 (here/'legends.html').write_text((here/'play.html').read_text().replace(
     '<a href="./">Open the game', '<a href="./#legends/276">View legends'))
-names=['index.html','play.html','legends.html']
+(here/'arena.html').write_text((here/'play.html').read_text().replace(
+    '<a href="./">Open the game', '<a href="./#arena">Enter the arena'))
+names=['index.html','play.html','legends.html','arena.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):

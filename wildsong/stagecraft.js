@@ -160,7 +160,10 @@ async function playFinale(own,m,blocked,exhibit=null){
  const a=battleMotion.anchor(src.getBoundingClientRect(),field),b=battleMotion.anchor(dst.getBoundingClientRect(),field);
  const w=field.width,h=field.height,res=Math.min(1.5,devicePixelRatio,Math.sqrt(1350000/(w*h)));
  if(!w||!h||!a.size||!b.size)return;
- const art=src.querySelector?.('.attackPose')||src.querySelector?.('.idle');
+ const performer=src.querySelector?.('.actor');
+ const alt=surgeActive(performer);
+ const contact=src.querySelector?.(alt?'.surgeAttack':'.attackPose');
+ const art=contact?.naturalWidth?contact:src.querySelector?.(alt&&mythicArt(id)?'.mythRadiance':'.idle');
  const kind=['beam','spiral','beam','wave','spiral','bolt','lob','lob','spiral','beam'][t];
  const spec={w,h,x0:a.x,y0:a.y,x1:b.x-(blocked?d*b.size*.37:0),y1:b.y,
   r:Math.max(24,Math.min(b.size*.46,145)),t,id,blocked,m:{t},kind,d,art,heavy:true,a,b};

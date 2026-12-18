@@ -2,13 +2,13 @@
 
 // An opt-in art book on the title screen. Keep the selection and filters local
 // to this dialog. Neither the field guide nor a save is needed to browse it.
-function wildlingGallery(legendsOnly=false,initialId=0){
+function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
  const origin=document.activeElement;
  const playback={paused:motionLow,pose:0};
  let stopPlayback;
  const roster=Array.from({length:speciesTotal},(_,i)=>i+1);
  const elements=types.slice(1).map((name,i)=>`<option value="${i+1}">${name}</option>`).join('');
- modal('Wildlings',`<div id="wildGallery">
+ modal(picker?.title||'Wildlings',`<div id="wildGallery">
   <section id="wildBrowse" aria-label="Browse wildlings">
    <div class="firstTabs" role="group" aria-label="Collection">
     <button id="wildAll" aria-pressed="true">All ${speciesTotal}</button>
@@ -22,7 +22,7 @@ function wildlingGallery(legendsOnly=false,initialId=0){
    <div id="wildGrid"></div>
   </section>
   <article id="wildDetail" aria-label="Wildling portrait" hidden></article>
- </div>`,()=>{stopPlayback?.();closeUI();origin?.focus({preventScroll:true})},true);
+ </div>`,()=>{stopPlayback?.();if(picker)return picker.cancel();closeUI();origin?.focus({preventScroll:true})},true);
 
  const root=$('wildGallery'),browse=$('wildBrowse'),grid=$('wildGrid'),detail=$('wildDetail');
  const search=$('wildSearch'),element=$('wildType'),all=$('wildAll'),legends=$('wildLegends');
@@ -68,6 +68,7 @@ function wildlingGallery(legendsOnly=false,initialId=0){
   card.focus({preventScroll:true});card.scrollIntoView({block:'nearest'})
  }
  function show(n,alternate=false,focus='wildPlay'){
+  if(picker)return picker.select(ids[n]);
   stopPlayback?.();
   if(n!==index||!playback.paused)playback.pose=0;
   index=(n+ids.length)%ids.length;
@@ -75,7 +76,7 @@ function wildlingGallery(legendsOnly=false,initialId=0){
   const other=rare?radianceArt(id):finalStarter(id)?awakeImg(id):null;
   const label=rare?'Crowned':'Awakened',title=alternate&&finalStarter(id)?awakenedTitle(id):names[id];
   const bg=secretId(id)?lairArt(id):guideBackdrop(id);
-  const coil=hasCoilPose(id)?`<img class="firstCoil" src="${coilArt(id)}" alt="">`:'';
+  const coil=hasCoilPose(id)?`<img class="firstCoil" src="${coilArt(id,alternate)}" alt="">`:'';
   const form=other?`<button id="wildForm" aria-pressed="${alternate}">${ico('star')}${label}</button>`:'';
   function neighbor(delta){
    if(ids.length===1)return '';
@@ -89,8 +90,9 @@ function wildlingGallery(legendsOnly=false,initialId=0){
    <div class="firstMist"></div>${alternate&&rare?mythicHalo(id):''}
    <img class="firstPortrait" src="${alternate?other:wildlingSrc(id)}" alt="${title}">
    <canvas id="wildPainting" aria-hidden="true"></canvas>
-   ${coil}<img class="firstStrike" src="${attackArt(id)}" alt="">
+   ${coil}<img class="firstStrike" src="${attackArt(id,alternate)}" alt="">
    <canvas class="firstSpark" aria-hidden="true"></canvas>
+   <button id="wildFight" aria-label="Battle with ${names[id]}">${ico('crest')} Battle</button>
    <div class="wildCaption" aria-live="polite">
     <div><h2>${title}</h2><small>${bookId(id)} · ${moves['s'+id].name}</small></div>${type(t)}
    </div>
@@ -125,9 +127,21 @@ function wildlingGallery(legendsOnly=false,initialId=0){
    $('wildNext').onclick=()=>show(index+1,false,'wildNext')
   }
   $('wildBack').onclick=toGrid;
+  $('wildFight').onclick=()=>{
+   // Restore the exact search, paused pose and chosen form after an exhibition.
+   const book=root.closest('.modal'),leave=esc;
+   stopPlayback?.();stopPlayback=null;
+   arenaDesk(id,()=>{
+    over.replaceChildren(book);esc=leave;focusOverlay(true);
+    show(index,alternate,'wildFight')
+   })
+  };
   $(focus).focus({preventScroll:true})
  }
  root.onkeydown=e=>{
+  if(picker&&e.key==='Escape'){
+   e.preventDefault();e.stopPropagation();picker.cancel();return
+  }
   if(index<0||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.key==='Escape'){
    e.preventDefault();e.stopPropagation();toGrid()
@@ -151,7 +165,7 @@ function galleryPoses(id,alternate,state){
  const stills=choices.map(choice=>choice.querySelector('canvas'));
  const order=[0,1,2,3,2,1,0];
  const period=battlePresence.period(id,alternate),ends=battlePresence.thresholds(id);
- let timer,stopped=false,step=state.pose;
+ let timer,stopped=false,step=state.pose,held=false;
  function paint(target,k){
   const size=sheet.naturalWidth/2,ctx=target.getContext('2d');
   ctx.clearRect(0,0,target.width,target.height);
@@ -160,7 +174,7 @@ function galleryPoses(id,alternate,state){
  function display(){
   if(stopped||!stage.isConnected)return;
   state.pose=order[step];
-  paint(canvas,state.pose);
+  paint(canvas,held?1:state.pose);
   for(const [i,choice] of choices.entries()){
    choice.setAttribute('aria-pressed',String(state.paused&&state.pose===i));
    choice.dataset.current=String(i===state.pose)
@@ -200,6 +214,13 @@ function galleryPoses(id,alternate,state){
    }
   }
   if(pause)pause.onclick=()=>select(!state.paused,step);
+  if(!hasCoilPose(id)){
+   stage.holdPose=on=>{
+    if(stopped||held===on)return;
+    held=on;paint(canvas,held?1:state.pose)
+   };
+   held=stage.classList.contains('winding')
+  }
   select(state.paused,step);
   stage.classList.add('hasPainting');
   group.classList.add('ready')
@@ -207,7 +228,7 @@ function galleryPoses(id,alternate,state){
  sheet.onload=sheet.onerror=ready;
  if(sheet.complete)ready();
  return ()=>{
-  stopped=true;clearTimeout(timer);
+  stopped=true;clearTimeout(timer);stage.holdPose=null;
   sheet.onload=sheet.onerror=null;
   // Release the canvas backing stores before allocating the next page on iOS.
   for(const target of [canvas,...stills])target.width=target.height=0

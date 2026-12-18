@@ -1,0 +1,124 @@
+/* A single island painting under both combatants. Keep island controls
+   and both names outside the space the illustrated wings need to move. */
+#game .openPorts button{font-size:clamp(12px,min(3.38vw,1.37vw + 6px),16px)}
+#game .openPorts button:first-child{flex:1.12}
+@media(max-width:710px) and (orientation:landscape){
+ #game .openPorts button{font-size:clamp(10px,1.85vw,12px)}
+ #game .openPorts button span{white-space:normal}
+}
+#game #wildFight{
+ position:absolute;top:9px;right:9px;display:flex;align-items:center;justify-content:center;gap:5px;
+ min-height:44px;padding:4px 12px;border-radius:24px;background:#071b37e8;border:1px solid #fee2a6;color:#ffecbc;
+ font:800 15px Nunito,system-ui;box-shadow:var(--rim)
+}
+#wildFight svg{height:19px;width:19px}
+#game #over:has(#matchDesk){padding:0;backdrop-filter:none;background:#081832}
+#matchDesk{
+ --gold:#ffdf9a;--side:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right),14px);
+ padding:max(16px,var(--top)) var(--side) max(16px,var(--bottom));
+ display:grid;grid-template-rows:auto minmax(250px,1fr) auto;justify-items:center;isolation:isolate;
+ overflow:auto;overscroll-behavior:contain;color:#fff5d9;text-align:center;
+ gap:clamp(8px,2.2vh,24px);background:#0a1c34
+}
+#matchGround,#matchGround:after{position:absolute;inset:0;pointer-events:none}
+#matchGround{z-index:-2;background-position:50% 42%;background-size:cover;overflow:hidden}
+#matchGround:after{
+ content:'';background:linear-gradient(180deg,#031632e0,transparent 30%,transparent 44%,#061832cf 63%,#041226 97%),
+ linear-gradient(92deg,#0a1b324a,transparent 50%,#230c2344)
+}
+.matchTop,.matchPair,.matchFoot{width:100%;max-width:1130px;position:relative}
+.matchTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#game #matchDesk h1{font:800 clamp(24px,4.6vmin,47px)/1.12 var(--face);letter-spacing:-.04em;color:#fff4d1;text-shadow:0 3px 9px #021532}
+.matchTop button,.matchVenue button{
+ flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#09203cc9;
+ border:1px solid #ffdb96a3;color:var(--gold);box-shadow:var(--rim)
+}
+.matchTop svg{width:22px;height:22px}
+#matchDesk button:focus-visible{outline:3px solid #a2fff1;outline-offset:2px}
+.matchPair{display:grid;grid-template-columns:1fr 1fr;min-height:0;gap:clamp(16px,4vw,52px)}
+.matchPick{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;border-radius:24px;
+ color:inherit;text-shadow:0 2px 4px #071326,0 0 10px #03112e;container-type:inline-size
+}
+.matchSide{margin:0 auto;padding:6px 15px;border:1px solid var(--light);background:#09192fc9;font-size:clamp(12px,8cqw,16px);
+ letter-spacing:.075em;text-transform:uppercase;color:#fff7e2;border-radius:40px}
+.matchCanvas{position:relative;isolation:isolate;min-height:0;margin:0 -5%;pointer-events:none}
+.matchCanvas:before,.matchCanvas:after{position:absolute;inset:0;content:'';z-index:-1}
+.matchCanvas:before{background:radial-gradient(ellipse closest-side,var(--light),transparent);opacity:.6;inset:-10%}
+.matchCanvas:after{inset:85% 2% -2%;background:radial-gradient(ellipse closest-side,#06132ac7,transparent)}
+.matchCanvas .trialPortrait{width:100%;height:100%;filter:drop-shadow(0 6px 4px #030f28ab)}
+#matchLead .trialPortrait{transform:scaleX(-1)}
+.matchInfo{display:grid;justify-items:center;gap:4px;pointer-events:none}
+.matchInfo strong{font:800 clamp(18px,15cqw,39px)/1.12 var(--face);letter-spacing:-.04em}
+.matchType,.matchChange{display:flex;align-items:center;gap:5px;justify-content:center;color:#f6f9ff}
+.matchType{font-size:clamp(13px,8.2cqw,17px)}
+.matchType img{width:1.55em;height:1.55em}
+.matchMove{font-size:clamp(13px,8cqw,18px);min-height:1.3em;color:var(--gold);text-wrap:balance}
+.matchMove b{color:var(--light);font-variant-numeric:tabular-nums}
+.matchChange{border:1px solid #f7dda876;padding:6px 15px;border-radius:24px;background:#071e3cc4;margin-top:4px;color:#fff5db;
+ font-size:clamp(14px,8.6cqw,17px);min-height:38px;box-shadow:inset 0 1px #fff2}
+.matchChange svg{width:14px;height:14px}
+#game #matchSwap{
+ position:absolute;left:50%;top:39%;translate:-50% -50%;z-index:2;
+ display:grid;align-content:center;justify-items:center;gap:3px;
+ width:clamp(48px,8.5vmin,94px);aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#22456a,#081b38 75%);
+ font:800 italic clamp(18px,3.2vmin,33px)/1 var(--face);border:1px solid #ffdf94;
+ box-shadow:0 0 0 3px #07182f,0 0 0 4px #ffe4a486,0 7px 26px #031428b8,inset 0 1px #fff3;color:#ffe9ac
+}
+#matchSwap svg{width:1em;height:.59em}
+.matchFoot{display:grid;gap:clamp(6px,1.15vh,14px);justify-items:center;align-items:center;padding:0 6px}
+.matchVenue{display:flex;gap:9px;justify-content:center;align-items:center;width:min(100%,372px)}
+.matchVenue button{flex:none}
+#matchPrev svg{transform:rotate(180deg)}
+.matchVenue svg{width:18px;height:18px}
+#matchCrest{width:39px;height:39px;margin-left:auto}
+#matchPlace{font:800 clamp(19px,3.3vmin,26px)/1.08 var(--face);margin-right:auto;color:var(--gold)}
+.matchFoot p,.matchFoot small{color:#e6f4fe;text-shadow:0 1px 4px #05132c;font-size:clamp(14px,2vmin,17px)}
+.matchFoot small{font-size:clamp(13px,1.7vmin,15px);color:#c0d7ef}
+#game #matchPlay{
+ margin:3px 0;display:flex;justify-content:space-between;align-items:center;gap:15px;background:var(--key);
+ color:#382945;text-shadow:0 1px #fff7da;min-height:clamp(49px,7.5vh,68px);border:1px solid #fff2b8;border-radius:48px;
+ font:800 clamp(22px,3.2vmin,30px)/1.1 var(--face);letter-spacing:-.025em;padding:8px 8%;width:min(100%,428px);
+ box-shadow:0 0 0 2px #36243b,0 0 0 3px #ffdb8c,0 6px 14px #0004,inset 0 -4px #ac5e2c5c
+}
+#matchPlay .northStar{width:20px;height:20px;color:#815130}
+.matchNotes p{font-size:16px;margin:0}
+@media(orientation:portrait){
+ #matchDesk{gap:clamp(6px,2vh,18px)}
+ .matchCanvas{margin:0 -9%}
+ .matchSide{font-size:clamp(11px,7.2cqw,15px);letter-spacing:.05em;padding:6px 10px}
+ .matchInfo strong{font-size:clamp(17px,13.5cqw,32px)}
+ .matchMove{display:block;min-height:2.35em}
+ .matchFoot{gap:clamp(6px,1.6vh,15px)}
+ #matchDesk #matchSwap{top:34%}
+}
+@media(max-height:700px) and (orientation:portrait){
+ #matchDesk{gap:6px;padding-block:var(--top) var(--bottom)}
+ .matchFoot{gap:5px}
+ .matchInfo{gap:1px}
+ .matchChange{min-height:32px;margin-top:1px}
+ .matchSide{padding-block:4px}
+}
+@media(max-height:640px) and (orientation:landscape){
+ #matchDesk{grid-template-rows:auto minmax(220px,1fr);grid-template-columns:minmax(0,1fr) minmax(220px,33%);
+  padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));gap:7px 2vw}
+ .matchTop{grid-column:1/-1}
+ .matchSide{font-size:11px;padding:4px 9px}
+ .matchInfo{gap:2px}
+ .matchInfo strong{font-size:clamp(17px,min(12cqw,5vh),25px)}
+ .matchMove,.matchType,.matchChange{font-size:13px}
+ .matchChange{min-height:30px;margin-top:2px}
+ .matchFoot{align-self:center;gap:12px}
+ .matchVenue{gap:3px}
+ #matchCrest{display:none}
+ #matchPlace{margin-inline:auto;font-size:17px}
+ #game #matchPlay{padding-inline:12px;font-size:19px}
+ .matchFoot small{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .matchCanvas{animation:matchIn .32s ease-out}
+ @keyframes matchIn{from{opacity:.25;translate:0 9px}}
+}
+@media(prefers-reduced-motion:reduce){
+ #matchDesk *,#matchDesk button:hover{animation:none!important;transition:none!important}
+}

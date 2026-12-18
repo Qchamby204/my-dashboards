@@ -30,9 +30,71 @@
 #game .modal:has(.folio) .scroll{padding:0}
 #game .modal:has(.folio) .modalHead{padding-block:9px}
 #game .folio .entryScene{height:clamp(212px,39dvh,385px);padding:44px 6px 12px;border:0;border-radius:0;background-position:50% 56%;box-shadow:none}
-#game .folio .entryScene img{height:100%;width:100%;max-width:91%;object-fit:contain}
-#game .folio .entryScene .displayPose{height:calc(100% - 56px)}
+#game .folio .entryScene.unknown img{height:100%;width:100%;max-width:91%;object-fit:contain;animation:none}
 #game .folio .entryScene button{border:1px solid #f7c875;box-shadow:0 2px 4px #14345567}
+/* Reserve a separate row for the controls, including wrapped move names.
+   The effect canvas stays in the same grid cell as the illustrated animal. */
+#game .folio .entryScene.folioTheatre{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ padding:8px 8px 17px;gap:4px
+}
+.folioTheatre.entryScene:before{background:linear-gradient(#04142c28,transparent 38%,#081c3566 74%,#061831ed)}
+.folioTheatre>.folioActor,.folioTheatre>.firstSpark{
+ position:relative;grid-area:1/1;inset:auto;width:100%;height:100%;min-height:0;min-width:0;pointer-events:none
+}
+.folioTheatre>.folioActor{container-type:size;transform-origin:50% 94%;filter:drop-shadow(0 5px 4px #0714327d)}
+.folioTheatre>.folioActor:before{
+ content:'';position:absolute;bottom:-2%;left:50%;translate:-50%;width:76cqmin;height:13%;
+ background:radial-gradient(ellipse,#08162d99,transparent 70%)
+}
+.folioActor>.resting,.folioActor .firstPortrait,.folioActor .firstCoil,.folioActor img.displayPose{
+ position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom
+}
+.folioActor .firstCoil,.folioTheatre.striking .resting,
+.folioTheatre.winding .folioActor:has(.firstCoil) .resting{visibility:hidden}
+.folioTheatre.winding:not(.showPose) .firstCoil,.folioTheatre.striking .firstStrike{visibility:visible}
+@supports (width:1cqmin) and (container-type:size){
+ .folioActor.restDrawn .firstPortrait{visibility:hidden}
+ .folioActor.restDrawn .restWindow{
+  display:block;position:absolute;bottom:0;left:50%;translate:-50%;width:100cqmin;height:100cqmin
+ }
+ .folioActor .restAperture{position:absolute;inset:0;overflow:hidden}
+ .folioActor .restFrames{
+  display:block;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;
+  animation:var(--sequence) var(--period) steps(1,end) infinite
+ }
+ /* Without a separate wind-up illustration, use the crouch on the sheet. */
+ .folioTheatre.winding .folioActor:not(:has(.firstCoil)) .restFrames{animation:none;transform:translateX(-50%)}
+}
+.folioTheatre>.folioControls{
+ position:relative;inset:auto;display:flex;gap:6px;align-items:stretch;justify-content:center;
+ width:min(100%,390px);margin:auto
+}
+#game .folio .folioControls button{
+ position:static;display:flex;align-items:center;justify-content:center;gap:6px;
+ min-height:46px;padding:5px 10px;border-radius:14px;color:#ffedba;background:#081d38f2;
+ font:800 14px/1.1 Nunito,sans-serif
+}
+#game .folio .folioControls .folioPlay{
+ flex:1;min-width:0;gap:9px;color:#192745;
+ background:linear-gradient(#fff2ba,#ffc35e);box-shadow:inset 0 -3px #dc953e,0 2px 6px #06173677
+}
+#game .folio .folioControls .folioPlay:disabled{opacity:1;filter:none}
+.folioPlay svg{width:19px;height:19px}
+.folioPlay span{text-align:left;min-width:0;overflow-wrap:anywhere}
+.folioPlay small{display:block;font:800 12px/1.1 Nunito,sans-serif;color:#543516}
+.folioPlay b{display:block;font:800 clamp(15px,3.9vw,18px)/1.12 var(--face);letter-spacing:-.025em}
+#game .folio .folioControls .voice{width:46px;flex:none;aspect-ratio:auto}
+#game .folio .folioControls .changePose{width:124px;flex:none}
+#game .folio .folioControls .changePose[aria-pressed=true]{background:#144960;color:#fff}
+@media(max-width:380px){
+ #game .folio .folioControls .changePose{width:70px;padding-inline:5px}
+ .folioControls .changePose svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .folioActor .restFrames{animation:none}
+ #game .folio .folioControls button{transition:none;transform:none}
+}
 .folioBody{position:relative;color:#122c44;background:radial-gradient(ellipse at 50% 38%,#fffdf2,#ffefd1 83%,#ebcb97);padding:15px clamp(13px,4vw,30px) 20px;text-align:center;isolation:isolate}
 .folioBody:before{content:'';position:absolute;top:-12px;left:0;right:0;height:14px;background:linear-gradient(90deg,#f5ddaf,#fff3d7,#f5ddaf);clip-path:polygon(0 43%,6% 16%,14% 35%,22% 10%,32% 39%,41% 17%,50% 40%,59% 28%,63% 44%,74% 8%,84% 25%,94% 17%,100% 39%,100% 100%,0 100%)}
 .folioName,.folioMeta,.familyChain,.folioButtons,.folioWhere b,.folioMeta>span:last-child{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -60,10 +122,17 @@
 @media(orientation:landscape) and (min-width:820px){
  #game .modal:has(.folio){width:min(920px,96vw)}
  .folio{display:grid;grid-template-columns:44% 1fr}
- #game .folio .entryScene{height:100%;min-height:390px}
+ /* Keep the animal in view while scrolling the notes. */
+ #game .folio .entryScene{
+  --folio-height:max(184px,100dvh - var(--top) - var(--bottom) - 60px);
+  position:sticky;top:0;align-self:start;height:100%;
+  min-height:min(390px,var(--folio-height));max-height:var(--folio-height)
+ }
  .folioBody:before{display:none}
 }
-@media(max-height:530px){#game .folio .entryScene{height:175px;min-height:175px}}
+@media(max-height:530px) and (max-width:819px){
+ #game .folio .entryScene{height:clamp(184px,59dvh,235px);min-height:184px}
+}
 /* Battle stage */
 #game #field .life{background:var(--midnight);border:1.3px solid #ffd68c;box-shadow:var(--chase);border-radius:18px 24px 12px 24px}
 #game #field #match{background:var(--midnight);border-color:#f3c972;border-radius:18px 10px 24px 10px}

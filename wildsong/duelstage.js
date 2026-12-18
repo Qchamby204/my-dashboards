@@ -51,10 +51,12 @@ const duelStageArt=(()=>{
  function cast(own,actor,m){
   if(!busy||quick||motionLow||!B||typeof requestAnimationFrame!=='function')return;
   const strip=document.createElement('div'),t=m.t??affinity[actor.id];
+  // cast runs just before fx applies the signature's Crowned state.
+  const alternate=mythicArt(actor.id)?(own?!!m.finale||mythicRaised(actor.id,m.key):!!B.lowCall):own&&isAscended(actor);
   strip.className='stageCast '+(own?'fromUs':'fromThem');
   strip.setAttribute('aria-hidden','true');
   strip.innerHTML=`<div class="stagePlate" style="${card(t)}">
-   <img class="stageCut" src="${attackArt(actor.id)}" alt="">
+   <img class="stageCut" src="${attackArt(actor.id,alternate)}" alt="">
    <div class="stageTechnique"><span>${gem(t)}${name(actor)}${m.finale?' · Finale':''}</span>
    <strong>${m.name}</strong></div></div>`;
   $('stageBank').append(strip);return strip

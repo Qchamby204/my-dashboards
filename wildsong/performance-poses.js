@@ -48,12 +48,18 @@ function playStride(el,id,d,style,ms,force=1){
  voiceMotion(el,style==='sing'?'sing':'attack',ms);
  return el.animate(motionFrames(id,d,style,force),{easing:'linear',duration:quick?ms*.31:ms})
 }
-function guideStride(button,id){
- const box=button.closest('.entryScene'),figure=box.querySelector('.showPose .displayPose')||box.querySelector('.resting');
- if(!figure||motionLow)return;
- figure._demo?.cancel();
- figure._demo=playStride(figure,id,-1,strideFor(id),780,.68);
- cry(id)
+async function guideStride(button,id){
+ if(motionLow||button.disabled||!bookSeen(id))return;
+ const stage=button.closest('.folioTheatre');
+ if(!stage?.isConnected)return;
+ if(stage.classList.contains('showPose'))showPose(stage.querySelector('.changePose'),id);
+ // The shared preview waits for the strike to decode. Move the entire body
+ // on the same clock, with shorter strides to keep wings inside the folio.
+ await trialStrike(stage,button,id);
+ if(!stage.isConnected||motionLow||!stage.classList.contains('winding'))return;
+ stage.querySelector('.folioActor').animate?.(motionFrames(id,-1,strideFor(id),.32),{
+  duration:785*(quick?.62:1),easing:'linear'
+ })
 }
 // Seed particles by species. A performance must not change the next hit roll.
 function launchTrace(z,id,x,y,r,d,p){

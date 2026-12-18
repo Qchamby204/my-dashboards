@@ -165,3 +165,41 @@
  #game .pickScreen .restAperture{position:absolute;width:98cqmin;height:98cqmin;overflow:hidden;left:50%;bottom:0;transform:translateX(-50%)}
  #game .pickScreen .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;animation:var(--sequence) var(--period) steps(1,end) infinite}
 }
+
+/* Alternate poses have independent silhouettes. Only the pose track can
+   expose them, after checking the matching drawing has decoded. */
+.actor :is(.surgeCoil,.surgeAttack){position:absolute;inset:0;visibility:hidden}
+.actor .toRight{transform:scaleX(-1)}
+#field .actor.surgeMove:is(.coiling,.strike) :is(.attackPose,.coilPose,.idle,.mythRadiance){visibility:hidden}
+#field .actor.surgeMove.coiling .surgeCoil,#field .actor.surgeMove.strike .surgeAttack{visibility:visible}
+#game #field #duelPlane .fighter .actor.surgeMove .surgeAttack{
+ scale:1.19;transform-origin:50% 83%;object-position:center 73%
+}
+#game #field #duelPlane .fighter .actor.anticipate .restFrames{animation:none;transform:translateX(-50%)}
+#game #field #duelPlane .fighter .actor.anticipate{animation-play-state:paused}
+
+/* The starter and Crowned books share the same painted motion as the
+   gallery. On older browsers the original art and strike still work. */
+@supports (width:1cqmin) and (container-type:size){
+ .firstScene.bookMotion:is(.restDrawn,.crownDrawn):not(.winding:has(.firstCoil),.striking) .firstPortrait{visibility:hidden}
+ .firstScene.bookMotion:is(.restDrawn,.crownDrawn):not(.winding:has(.firstCoil),.striking) .restWindow{
+  display:block;position:absolute;inset:1% 2% 53px;container-type:size;pointer-events:none;
+  filter:drop-shadow(0 6px 6px #04163277) drop-shadow(0 0 7px #fff1bd66)
+ }
+ .firstScene.bookMotion .restAperture{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);overflow:hidden;width:100cqmin;height:100cqmin
+ }
+ #game .firstScene.bookMotion .restFrames{
+  inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;filter:none;
+  animation:var(--sequence) var(--period) steps(1,end) infinite
+ }
+}
+@media(max-width:400px){
+ #game .bookMotion .firstCaption h2{font-size:clamp(14px,4.5vw,18px)}
+ #game .bookMotion .firstCaption button:not(.icon){padding-inline:9px}
+ #game .bookMotion .firstCaption button:not(.icon) svg{display:none}
+}
+/* Use the sheet's anticipation drawing when no separate coil exists. */
+#wildScene.hasPainting.winding:not(:has(.firstCoil)) #wildPainting{visibility:visible}
+#wildScene.hasPainting.winding:not(:has(.firstCoil)) .firstPortrait{visibility:hidden}
+#game .firstScene.bookMotion.winding:not(:has(.firstCoil)) .restFrames{animation:none;transform:translateX(-50%)}

@@ -92,6 +92,8 @@ async function exercise(){
    showFirst(root,2,()=>{});assert(!over.innerHTML.includes('Play attack'));
    firstStrike(btn,id);assert(classes.has('striking')&&!pending);firstStrike(btn,id);assert(!classes.size);
    showFirst(root,3,()=>{});assert(over.innerHTML.includes(awakeImg(id)));
+   assert(over.innerHTML.includes(attackArt(id,true))&&over.innerHTML.includes(coilArt(id,true)));
+   assert(!over.innerHTML.includes('src="'+attackArt(id)+'"'));
   }
  }
  assert.equal(JSON.stringify(S),prior);

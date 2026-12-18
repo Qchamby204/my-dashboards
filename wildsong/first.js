@@ -5,9 +5,9 @@ const finalStarter=id=>id===3||id===6||id===9;
 const mythicArt=id=>id===49||id===50||secretId(id);
 const hasCoilPose=id=>finalStarter(id)||mythicArt(id);
 const hasStrikePose=id=>Number.isInteger(id)&&id>0&&id<=speciesTotal;
-const coilArt=id=>(finalStarter(id)?'front/':'roster/')+id+'-coil.webp';
+const coilArt=(id,alternate=false)=>alternate&&hasCoilPose(id)?'surge-poses/'+id+'-coil.webp':(finalStarter(id)?'front/':'roster/')+id+'-coil.webp';
 const radianceArt=id=>'roster/'+id+'-radiance.webp';
-const attackArt=id=>id>=10?'roster/'+id+'-attack.webp':finalStarter(id)?'front/'+id+'-attack.webp':voiceRedrawn(id)?'voices/'+id+'-attack.webp':'first/'+id+'-pose.webp';
+const attackArt=(id,alternate=false)=>alternate&&hasCoilPose(id)?'surge-poses/'+id+'-attack.webp':id>=10?'roster/'+id+'-attack.webp':finalStarter(id)?'front/'+id+'-attack.webp':voiceRedrawn(id)?'voices/'+id+'-attack.webp':'first/'+id+'-pose.webp';
 const firstTales=[
  ['A leaf-eared cub that plants acorns in its sleep.','Its striped tail marks the path through the brambles.','The first flower on its antlers opens the day a lost cub finds its way home.'],
  ['The sparks in its sneeze light the workshop lamps.','It curls its burning tail around the eggs in a cold kiln.','When its shoulder blades glow white, even the volcano falls silent.'],
@@ -30,16 +30,15 @@ function showFirst(root,j,backTo=leaveFirst){
  const call=ib('sound','cry('+id+',true)','Hear '+names[id]+' call');
  const select=mode==='choose'?btn('Return with '+names[root],'returnToChoice('+root+')','primary wide'):'';
  const title=awake?awakenedTitle(id):names[id];
- const skill=moves['s'+id],demo=finalStarter(id)&&!awake;
- const trial=demo?'<img class="firstCoil" src="'+coilArt(id)+'" alt=""><canvas class="firstSpark" aria-hidden="true"></canvas>':'';
- const attackAction=demo&&!motionLow?'Play attack':'Attack';
- const action=awake?'':'<button onclick="firstStrike(this,'+id+')" '+(demo&&!motionLow?'':'aria-pressed="false"')+'>'+ico('volt')+' '+attackAction+'</button>';
+ const skill=moves['s'+id];
+ const trial=(hasCoilPose(id)?'<img class="firstCoil" src="'+coilArt(id,awake)+'" alt="">':'')+'<canvas class="firstSpark" aria-hidden="true"></canvas>';
+ const action='<button onclick="firstStrike(this,'+id+')" '+(motionLow?'aria-pressed="false"':'')+'>'+ico('volt')+' '+(motionLow?'Attack':'Play attack')+'</button>';
  const details=awake?'Win the Last Lantern in Bellhaven. Use four Harmony notes for three turns of extra power.':firstTales[(root-1)/3][j];
  const move=awake?names[id]+' · Awakening':skill.name+' · '+fxInfo[skill.fx];
  modal('Starter evolutions',`<article class="firstBook" style="--shine:${accents[t]};--vista:url(first/vista${final}.webp)">
  <div class="firstTabs">${all}</div>
- <section class="firstScene"><div class="firstMist"></div> <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${awake?'':voiceTag(id)}>
- ${!awake?'<img class="firstStrike" alt="" src="'+attackArt(id)+'">':''}${trial}
+ <section class="firstScene bookMotion celHost"><div class="firstMist"></div>${battlePresence.cels(id,false,awake)} <img src="${awake?awakeImg(id):wildlingSrc(id)}" alt="${title}" class="firstPortrait${awake?' sunfire':''}"${awake?'':voiceTag(id)}>
+ <img class="firstStrike" alt="" src="${attackArt(id,awake)}">${trial}
  <div class="firstCaption"><h2>${title}</h2>${action}${call}</div></section>
  <div class="firstRow">${stages}</div>
  <div class="firstWords" aria-live="polite"><b>${move}</b><p>${details}</p></div>${select}</article>`,backTo)
@@ -47,11 +46,11 @@ function showFirst(root,j,backTo=leaveFirst){
 function returnToChoice(id){if(mode!=='choose')return;closeUI();choose(id)}
 function firstStrike(btn,id){
  const frame=btn.closest('.firstScene');
- if(finalStarter(id)&&!motionLow)return trialStrike(frame,btn,id);
+ if(!motionLow)return trialStrike(frame,btn,id);
  const on=frame.classList.toggle('striking');
  btn.setAttribute('aria-pressed',String(on));
  btn.innerHTML=on?ico('heart')+' Rest':ico('volt')+' Attack';
- if(on){cry(id);if(!motionLow)frame.querySelector('.firstStrike').animate([{scale:.88,translate:'9% 4%'},{scale:1.08,translate:'-3% 0',offset:.53},{scale:1,translate:'0 0'}],{duration:430})}
+ if(on)cry(id)
 }
 
 // The title gallery has no battle state. Play from the same illustrations
@@ -64,13 +63,14 @@ async function trialStrike(frame,btn,id){
  btn.disabled=true;
  const reset=()=>{
   frame.classList.remove('winding','striking');
+  frame.holdPose?.(false);
   btn.disabled=false
  };
  try{
   if(!coil.naturalWidth||!hit.naturalWidth){
    await Promise.all([coil,hit].map(el=>el.decode()))
   }
- }catch{reset();if(frame.isConnected)toast('Reopen the gallery when the artwork has loaded.');return}
+ }catch{reset();if(frame.isConnected)toast('The attack artwork is unavailable. Check your connection and try again.');return}
  if(!frame.isConnected||motionLow){reset();return}
  const z=canvas.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
  const w=canvas.width=Math.ceil(canvas.clientWidth*dpr),h=canvas.height=Math.ceil(canvas.clientHeight*dpr);
@@ -78,6 +78,7 @@ async function trialStrike(frame,btn,id){
  const x=w*.5-r*.32,y=h*(id===9?.7:.67);
  let start;
  frame.classList.add('winding');
+ frame.holdPose?.(true);
  const wind=coil.animate([{translate:'0 0'},{translate:'2% 0'}],{duration:225*speed,easing:'ease-out',fill:'both'});
  let strike,recovery;
  function draw(now){
@@ -97,7 +98,7 @@ async function trialStrike(frame,btn,id){
    frame.classList.remove('striking');frame.classList.add('winding');
    recovery=coil.animate([{translate:'-1% -1%'},{translate:'0 0'}],{duration:115*speed})
   }
-  if(ms>=785)frame.classList.remove('winding');
+  if(ms>=785){frame.classList.remove('winding');frame.holdPose?.(false)}
   if(z){
    z.clearRect(0,0,w,h);
    battleCoda.preview(z,id,x,y,r*.155,ms,w,h);

@@ -178,3 +178,44 @@
 }
 @media(max-width:365px){.trialButtons b{font-size:16px}.trialLife b{font-size:14px}.trialRow{font-size:13px}.trialPicks{gap:4px}.isleCode{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.isleRoot *{animation:none!important;transition:none!important}}
+
+/* Side labels disambiguate mirror matches and stay visible during cut-ins. */
+.freeFight .trialLife>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.freeFight .trialTag,.freeFight .trialTrack{grid-column:1/-1}
+.freeFight .trialTag{font-size:13px;line-height:1.2;color:#96fff0}
+.freeFight .trialRight .trialTag{color:#ffdc9d}
+.freeFight .trialLife small{font-variant-numeric:tabular-nums}
+.freeFight .trialTell{width:max-content;text-wrap:balance}
+.freeFight #trialAction2:enabled{background:linear-gradient(150deg,#803577,#452456);box-shadow:inset 0 0 10px #f9cbff47,0 0 10px #e897ff48}
+.freeResult .trialPortrait{margin:0 auto;width:min(100%,35vh);height:28vh;filter:drop-shadow(0 6px 10px #010e2777)}
+@supports (width:1cqmin) and (container-type:size){
+ .freeResult .trialPortrait.crownDrawn .trialStill{visibility:hidden}
+ .freeResult .trialPortrait.crownDrawn .restWindow{display:block;position:absolute;width:100cqmin;height:100cqmin;inset:50% auto auto 50%;translate:-50% -50%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .freeFight .trialRise .fightTravel{animation:trialLift .63s ease-out}
+ .freeFight .trialRise:after{content:'';position:absolute;pointer-events:none;inset:auto 0 0;aspect-ratio:1;border-radius:50%;border:3px solid #fff9d8;box-shadow:0 0 14px var(--formInk),inset 0 0 18px var(--formInk);animation:trialRing .62s ease-out both}
+ @keyframes trialLift{
+  0%{scale:.82;filter:brightness(1.7) drop-shadow(0 0 26px var(--formInk))}
+  46%{scale:1.07;filter:brightness(1.24) drop-shadow(0 0 11px var(--formInk))}
+  100%{scale:1;filter:none}
+ }
+ @keyframes trialRing{from{scale:.28;opacity:.95}to{scale:1.23;opacity:0}}
+}
+@media(max-width:880px){
+ .freeFight .trialLife>div{grid-template-columns:minmax(0,1fr);align-items:center;line-height:1.1}
+ .freeFight .trialTag{font-size:12px;letter-spacing:-.02em}
+ .freeFight .trialLife small,.freeFight .trialTrack{grid-area:3/1;margin:4px 0 0}
+ .freeFight .trialTrack{height:16px}
+ .freeFight .trialLife small{z-index:1;text-shadow:0 1px 2px #011430,0 -1px 2px #011430;color:#fff;-webkit-text-stroke:2px #061d3d;paint-order:stroke;text-align:center;font-size:12px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #game #isleRoot .freeFight #field #enemy{bottom:18%;height:45%}
+ .freeFight .trialBoard{top:max(5px,env(safe-area-inset-top))}
+ .freeFight .trialLife>div{display:flex;align-items:center}
+ .freeFight .trialLife small{margin:0 0 0 auto;font-size:12px}
+ .freeFight .trialTag{width:100%;font-size:11px}
+ .freeFight .trialLife b{font-size:14px}
+ .freeFight .trialTrack{height:5px;margin-top:3px}
+ .freeResult .trialPortrait{height:23vh}
+}

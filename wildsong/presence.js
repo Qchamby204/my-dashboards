@@ -93,3 +93,24 @@ const battlePresence=(()=>{
  },true);
  return {cels,body,print,period,thresholds,frame}
 })();
+
+// Keep the standard and transformed drawings separate. A late image load
+// should never put a transformed fighter back into its ordinary colours.
+function surgeCels(id,own){
+ if(motionLow)return '';
+ const facing=own?' toRight':'';
+ return '<img alt="" class="surgeCoil'+facing+'" src="'+coilArt(id,true)+'">'+
+  '<img alt="" class="surgeAttack'+facing+'" src="'+attackArt(id,true)+'">'
+}
+function surgeActive(actor){
+ return !!(actor?.classList?.contains?.('sunCrown')||actor?.classList?.contains?.('mythRaised')||
+  actor?.matches?.('#field.mythAwake #enemy .ccActor'))
+}
+// Exhibitions don't install an active campaign battle. Each side can change
+// independently, including two opponents of the same species.
+function exhibitionFigure(id,own,alternate=false){
+ const m={id};
+ const art=mythicArt(id)?crownFigure(m,own,alternate):
+  alternate&&finalStarter(id)?risenFigure(m,own):standingFigure(m,own);
+ return '<div class="fightShadow" aria-hidden="true"></div><div class="fightTravel">'+battlePresence.body(id,own,art)+'</div>'
+}

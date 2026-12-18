@@ -44,12 +44,12 @@ function crownStrike(){
  }
  return ' '+z.n+' '+z.threat+'.'
 }
-function crownFigure(m,own){
+function crownFigure(m,own,alternate){
  const id=m.id,[ink,shade,crowned]=mythSeals[id];
- const raised=own&&mythicRaised(id,B?.us?.prior);
+ const raised=alternate??(own&&mythicRaised(id,B?.us?.prior));
  const actor='actor soar ccActor'+(raised?' mythRaised':'')+(m.starTide?' starTide':'')+(m.glow?' shiny':'');
  return `<div class="${actor}" style="--spark:${ink};--shade:${shade};--speed:2.7s">
- ${mythicHalo(id)}${battleCels(id,own)}
+ ${mythicHalo(id)}${battleCels(id,own)}${surgeCels(id,own)}
  <img class="mythRadiance${own?' mirror':''}" style="--spark:${crowned}" alt="${names[id]}, Crowned form" onload="this.parentElement?.classList.add('mythDecoded')" src="${radianceArt(id)}">
  <div class="guardShell"></div></div>`
 }
@@ -98,11 +98,11 @@ function crownedView(id){
  const action=motionLow?`<button aria-pressed="false" onclick="firstStrike(this,${id})">${ico('volt')} Attack</button>`
   :`<button onclick="trialStrike(this.closest('.firstScene'),this,${id})">${ico('volt')} Play attack</button>`;
  modal(names[id],`<div class="stack">
- <section class="firstScene mythBook" style="--vista:url(${view})">
- ${mythicHalo(id)}
+ <section class="firstScene mythBook bookMotion celHost" style="--vista:url(${view})">
+ ${mythicHalo(id)}${battlePresence.cels(id,false,true)}
  <img class="firstPortrait" src="${radianceArt(id)}" alt="${names[id]}">
- <img class="firstCoil" src="${coilArt(id)}" alt="">
- <img class="firstStrike" src="${attackArt(id)}" alt="">
+ <img class="firstCoil" src="${coilArt(id,true)}" alt="">
+ <img class="firstStrike" src="${attackArt(id,true)}" alt="">
  <canvas class="firstSpark" aria-hidden="true"></canvas>
  <div class="firstCaption"><h2>Crowned form</h2>${action}${ib('sound','cry('+id+',true)','Hear '+names[id]+' call')}</div>
  </section>

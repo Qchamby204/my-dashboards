@@ -9,11 +9,32 @@ function guideBackdrop(id){
  const n=[0,3,2,1,0,4,2,5,6,7][affinity[id]];
  return islandArena(n===0?8:n)
 }
+// Only the selected, already discovered entry requests a motion sheet.
+// Keep the original portrait underneath while the sheet is loading.
+function folioPortrait(id,seen,bg){
+ const scene='style="background-image:url('+bg+')"';
+ if(!seen)return `<div class="entryScene unknown" ${scene}><img src="${wildlingSrc(id)}" alt=""></div>`;
+ const move=moves['s'+id].name;
+ const coil=!motionLow&&hasCoilPose(id)?`<img class="firstCoil" src="${coilArt(id)}" alt="">`:'';
+ const preview=motionLow?'':`<button class="folioPlay" onclick="guideStride(this,${id})" aria-label="Play attack, ${move}">
+    ${ico('arrow')}<span><small>Play attack</small><b>${move}</b></span>
+   </button>`;
+ return `<div class="entryScene folioTheatre" ${scene}>
+  <div class="folioActor celHost" aria-hidden="true">
+   <div class="resting"><img class="firstPortrait" src="${wildlingSrc(id)}" alt="">${battlePresence.cels(id,false)}</div>
+   ${coil}<img class="displayPose firstStrike" src="${attackArt(id)}" alt="">
+  </div>
+  ${motionLow?'':'<canvas class="firstSpark" aria-hidden="true"></canvas>'}
+  <div class="folioControls" role="group" aria-label="${names[id]} preview">
+   ${preview}
+   <button class="changePose" aria-pressed="false" onclick="showPose(this,${id})" disabled>${ico('volt')} Attack pose</button>
+   <button class="voice" aria-label="Hear ${names[id]} call" onclick="cry(${id},true)">${ico('sound')}</button>
+  </div>
+ </div>`
+}
 function openFolio({id,seen,t,s,f,i,bg,jump}){
  const location=habitat(id)||(starters.includes(id)?'Bellhaven workshop':'Follow the island trails');
  const title=seen?names[id]:'Unknown';
- const pose=seen?'<img class="displayPose" alt="" src="'+attackArt(id)+'"><button class="changePose" aria-pressed="false" onclick="showPose(this,'+id+')">'+ico('volt')+' Attack pose</button><button class="voice" aria-label="Hear call" onclick="cry('+id+',true)">'+ico('sound')+'</button>':'';
- const demo=seen&&!motionLow?'<button class="demoStride" onclick="guideStride(this,'+id+')">'+ico('run')+' See movement</button>':'';
  const related=ancestry(id);
  const familyLine=bloomIndex[id]?longStrip(id):id>=109&&id<=111?owlLine(id,true):related.length===1?'':'<div class="familyChain">'+related.map((k,j)=>
   (j?'<span><b>Lv. '+ev[k-1]+'</b></span>':'')+'<button class="'+(k===id?'selected ':'')+(bookSeen(k)?'':'unknown')+'" onclick="entry('+k+',true)" aria-pressed="'+(k===id)+'">'+img(k,'','')+'<small>'+(bookSeen(k)?names[k]:bookId(k))+'</small></button>').join('')+'</div>';
@@ -26,7 +47,14 @@ function openFolio({id,seen,t,s,f,i,bg,jump}){
  '<p>'+(seen?lore[id]:'Encounter this wildling to record its name and story.')+'</p>'+(seen?instrumentPanel(id):'')+familyLine+
  '<div class="folioButtons">'+movesLink+guideRise(id)+(id<=9&&seen?btn('Starter forms','starterLook('+id+')','sea'):'')+(mythicArt(id)&&bookOwn(id)?btn("Crowned form","crownedView("+id+")","sea"):"")+jump+(onMainland()&&starBases(S.i).includes(id)?btn('Local habitat','coastChart('+(starBases(S.i)[0]===id?3:starBases(S.i).at(-1)===id?4:5)+')','small sea'):'')+'</div><div class="folioWhere"><b>'+ico('map')+' Habitat</b><p>'+location+'</p>'+extra+'</div>'+
  '<small>Strong against '+wins[t].map(n=>types[n]).join(' and ')+'.</small></article>';
- modal('Field guide','<div class="folio"><div class="entryScene '+(seen?'':'unknown')+'" style="background-image:url('+bg+')">'+img(id,'resting','')+pose+demo+'</div>'+info+'</div>',()=>guideUI(true))
+ modal('Field guide','<div class="folio">'+folioPortrait(id,seen,bg)+info+'</div>',()=>guideUI(true));
+ if(seen){
+  const stage=over.querySelector('.folioTheatre'),hit=stage?.querySelector('.displayPose');
+  if(hit){
+   const show=()=>{if(hit.naturalWidth&&stage.isConnected)stage.querySelector('.changePose').disabled=false};
+   if(hit.complete)show();else hit.onload=show
+  }
+ }
 }
 function bookMoves(id){
  if(!bookSeen(id))return;

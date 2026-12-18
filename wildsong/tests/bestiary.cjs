@@ -129,6 +129,8 @@ async function exercise(){
    assert(markup.includes(coilArt(id)));click('wildForm');
    assert(detail.innerHTML.includes(finalStarter(id)?awakeImg(id):radianceArt(id)));
    assert.equal(detail.innerHTML.includes('mythSeal'),featured.includes(id));
+   assert(detail.innerHTML.includes(attackArt(id,true))&&detail.innerHTML.includes(coilArt(id,true)));
+   assert(!detail.innerHTML.includes('src="'+attackArt(id)+'"'));
    cycle(id,true);
    click('wildForm');assert.equal(detail.innerHTML,markup)
   }

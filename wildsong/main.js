@@ -114,5 +114,6 @@ function boot(){
  const feature=/^#legends(?:\/(\d{1,3}))?$/.exec(window.location?.hash||'');
  if(feature)wildlingGallery(true,Number(feature[1])||0)
  if(window.location?.hash==='#islands')islandTour()
+ if(window.location?.hash==='#arena')arenaDesk()
 }
 

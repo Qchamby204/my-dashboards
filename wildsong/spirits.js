@@ -87,11 +87,7 @@ function stance(own,m){
  const f=$(own?'friend':'enemy'),n=own?ally().id:opponent().id;
  const actor=f.querySelector('.actor');
  if(!actor?.classList)return;
- const targetPose=actor.querySelector?.('.attackPose');if(targetPose&&!targetPose.naturalWidth)return;
- if(hasStrikePose(n)&&!(own&&isAscended(ally()))&&m.p){
-  actor.classList.toggle('strike',true);
-  setTimeout(()=>actor.classList.toggle('strike',false),quick?120:390)
- }
+ if(hasStrikePose(n)&&m.p)battleMotion.pose(f,0,390,n)
 }
 function storyPortrait(face,line,opts,bg){
  if(face===null)return '';

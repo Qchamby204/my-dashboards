@@ -27,8 +27,8 @@ function evolveOwl(i,id){
 function isAscended(m){
  return !!(B?.ascend&&B.ascend.slot===B.ally&&B.ascend.id===m.id&&B.turn<B.ascend.until)
 }
-function risenFigure(m){
- return '<div class="actor soar sunCrown" style="--speed:2s;--spark:'+accents[affinity[m.id]]+';--shade:'+cols[affinity[m.id]]+'"><img class="idle mirror"'+voiceTag(m.id,'sing')+' alt="Awakened '+names[m.id]+'" src="'+awakeImg(m.id)+'">'+battlePresence.cels(m.id,true,true)+'<div class="guardShell"></div></div>'
+function risenFigure(m,own=true){
+ return '<div class="actor soar sunCrown" style="--speed:2s;--spark:'+accents[affinity[m.id]]+';--shade:'+cols[affinity[m.id]]+'"><img class="idle'+(own?' mirror':'')+'"'+voiceTag(m.id,'sing')+' alt="Awakened '+names[m.id]+'" src="'+awakeImg(m.id)+'">'+battlePresence.cels(m.id,own,true)+surgeCels(m.id,own)+'<div class="guardShell"></div></div>'
 }
 function wakePanel(){
  if(!canWake(ally()))return '';

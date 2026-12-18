@@ -23,7 +23,7 @@ function theatreTitle(){
  const place=(icon,label,act)=>'<button onclick="'+act+'"><img alt="" src="'+icon+'"><span>'+label+'</span></button>';
  const second=place('architecture/chest.webp','Save files','slotMenu()')+
   place(wildlingThumb(4),'Starters','starterLook()')+place('dawn/ic-guide.webp','Wildlings','wildlingGallery()')+
-  place(islandArt(0),'Islands','islandTour()');
+  place(islandArt(0),'Islands','islandTour()')+place(wildlingThumb(276),'Arena','arenaDesk()');
  const more=S?link('newFile','New game','newStory()')+link('restart','Reset game','askSave('+slot+',0)')+link('trash','Delete save','askSave('+slot+',1)'):hasBackup?link('undo','Restore backup','askSave('+slot+',2)'):readJourney(saveKey(1-slot)).d?link('save','Continue save '+(2-slot),'playSlot('+(1-slot)+')'):'';
  return `<div class="fill nightSky openSky${motionLow?' openStill':''}">
  ${stage}
