@@ -100,7 +100,8 @@ async function fx(own,m){
  }
  const heavy=own?B.powered:heavyTurn();
  const blocked=!own&&B.guarding;
- const cinematic=!!m.finale||(!own&&legendFight()&&heavy);
+ const cinematic=!!m.finale||(!own&&legendFight()&&heavy)||
+  (hasCoilPose(actor.id)&&m.key==='s'+actor.id);
  if(cinematic&&!motionLow&&!quick&&typeof requestAnimationFrame==='function'){
   battleMotion.pose(src,305,844,actor.id);
   await playFinale(own,m,blocked);

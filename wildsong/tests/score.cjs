@@ -46,8 +46,9 @@ setImmediate(()=>{
  };
  run('S={i:0,crests:0,chapter:{},flags:{},tune:[1,3,0]};mode="map"');
  let total=0;
- for(let id=0;id<13;id++){
+ for(let id=0;id<14;id++){
   run(`if(${id}<8){S.i=${id}}else if(${id}===11){reel={title:'The last crossing'};chapterSound=true;B=null;mode='map'}
+   else if(${id}===13){mode='title';B=null;document.querySelector=s=>s.includes('relayFight')}
    else if(${id}===12){reel=null;chapterSound=false;B=null;mode='title'}
    else {mode='battle';B={kind:${id}===8?'wild':'gym',foes:[{id:10}],index:0};S.i=${id}===10?7:0}
    S.chapter[S.i]={choice:${id}%2};`);
@@ -62,6 +63,7 @@ setImmediate(()=>{
   console.log('theme',id,events.length,'events');
   total+=events.length;
  }
+ run('document.querySelector=()=>null');assert.equal(run('seaScore.cue()'),12);
  events=[];run('for(let id=1;id<=speciesTotal;id++)cry(id);');
  assert.equal(events.length,282*4);
  run('setSound(false);whistle([0,1,2],true);cry(1,true);song([392,440,494])');

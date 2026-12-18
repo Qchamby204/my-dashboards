@@ -148,6 +148,14 @@ function paintFinale(z,s,v){
   }
   glowDisc(z,0,0,charge*.7,ink);z.restore()
  }
+ // Each of the 19 alternate-form wildlings has its own path and impact.
+ // A blocked attack always shows the shared defensive barrier instead.
+ if(!blocked&&hasCoilPose(id)){
+  const paint=id>=276||id===49||id===50?starStrike:primalStrike;
+  paint(z,s,v);
+  cutIn(z,s,v);
+  z.restore();return
+ }
  if(u>0&&p<.42)battleCoda.flight(z,s,u,p,r*1.17,true);
  if(blocked)battleCoda.barrier(z,s,(v-.59)/.41,r*.88);
  if(p>0){

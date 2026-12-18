@@ -4,6 +4,16 @@
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
 
+## Enter the Crown Cup
+
+[Play the Crown Cup](https://qchamby204.github.io/my-dashboards/wildsong/cup.html) or choose **Arena → Crown Cup**. Sun and Moon each have three battles against teams of three. Pick from all 282 wildlings by tapping any member of your trio. The first one leads. Pick an existing teammate to trade places. The other team shows its lineup before the battle.
+
+- Each wildling on your side starts with 120 HP. Switch once before a move or choose a fighter after a knockout. The team shares sparks. Each fighter keeps its health and form when it returns to the bench.
+- The rival's next attack appears above your controls. Guard a heavy hit for a counter and two sparks. A signature goes through a ward. Look for the damage preview before switching.
+- Teams heal between matches. Retry a loss or leave a fight to start that match again. Completed matches and lineups stay in this tab when storage is available. Each Cup tracks your best winning turn count on this device. Neither Cup changes your campaign or your Keeper records.
+
+The three final starters and all 16 featured wildlings have individual signature effects in the Cup, Arena and campaign. Sound includes a battle theme for the Cup. Quick play shortens effects and reduced motion skips the cinematics.
+
 ## Fight in the Arena
 
 [Open Wildfront Arena](https://qchamby204.github.io/my-dashboards/wildsong/arena.html) from the title or tap **Battle** on any gallery portrait. Choose either side to search all 282 wildlings by name, number or element. Tap **VS** to swap sides and use the arrows to choose one of the eight islands. Both fighters start with 150 HP. You can use undiscovered wildlings without adding them to your collection. Matches leave both saves and Keeper records untouched.
@@ -73,6 +83,6 @@ Serve the repository at localhost over HTTP or use HTTPS. The service worker nee
 - To update the new pose sets, run `python3 pack-presence.py /path/to/sheets`. Supply 2 × 2 transparent WebPs named `10.webp` through `282.webp` and 19 alternate sheets such as `276-crown.webp`. The nine original starter sheets remain in the world packs.
 - For transformed attacks, run `python3 pack-surge.py /path/to/drawings` with two transparent WebPs per form, for example `276-coil.webp` and `276-attack.webp`. Each pair loads together.
 - After any changes, run `python3 release.py` here to version asset references and regenerate the worker catalogue. Commit the generated files along with the edits.
-- Run `node tests/matchup.cjs`, `node tests/exhibition.cjs`, `node tests/folio-motion.cjs`, `node tests/bestiary.cjs`, `node tests/mythic.cjs`, `node tests/gallery.cjs`, `node tests/impact.cjs`, `node tests/evolution.cjs`, `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
+- Run `node tests/cup.cjs`, `node tests/relay.cjs`, `node tests/impact.cjs`, `node tests/matchup.cjs`, `node tests/exhibition.cjs`, `node tests/folio-motion.cjs`, `node tests/bestiary.cjs`, `node tests/mythic.cjs`, `node tests/gallery.cjs`, `node tests/impact.cjs`, `node tests/evolution.cjs`, `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
 
 Font licence notices are in OFL.txt and dawn/Fraunces-OFL.txt.

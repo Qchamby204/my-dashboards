@@ -96,6 +96,18 @@ async function test(){
   const before=JSON.stringify(B),actor=own?'friend':'enemy',target=own?'enemy':'friend';
   const clock=quick?.31:1;
   const pending=fx(own,moves[k]);
+  // Personal signatures share the finale's longer wind-up. Inspect both
+  // the contact frame and recovery rather than assuming a normal lunge.
+  if(!fast&&!still&&k===(own?'s3':'s6')){
+   for(const ms of [0,120,305,520,690,750,780,844,1000,1180,1325,1600])await step(ms);
+   await pending;
+   assert(motions.some(a=>a.id===target+'.fightTravel'&&a.now===780));
+   assert(motions.some(a=>a.id==='duelPlane'&&a.opt.duration===1320));
+   assert(draws>0&&surfaces.length===1&&!surfaces[0].isConnected);
+   assert(!timers.length&&!frames.length&&depth===0);
+   assert.equal(JSON.stringify(B),before);
+   return
+  }
   for(const ms of [0,56,120,180,234,288,304,305,327,350,400,430,480,550,610,670,700,860])await step(ms*clock);
   assert.equal(timers.length,0);await pending;
   assert.equal(frames.length,0);assert.equal(depth,0);assert.equal(JSON.stringify(B),before);
@@ -116,6 +128,7 @@ async function test(){
  for(const key of ['s3','s4','s5','s6','s9','s11','s120','s52','s132','s276','s280','s282','tap','soft','lesson_mirror','a3','a1','b5','b6','a7','v2','b8','b9','a4']){
   await run(key,true,false,false,false);await run(key,false,true,true,false)
  }
+ await run('s6',false,false,false,false);await run('s3',true,false,true,false);
  loaded=false;await run('s9',true,false,false,false);await run('tap',false,false,false,true);
  for(const key of ['rest','clean','aegis','power']){
   now=0;motions.length=draws=0;motionLow=false;
@@ -145,6 +158,22 @@ async function test(){
   assert.equal(surfaces.length,1);
   assert(!surfaces[0].isConnected&&surfaces[0].width*surfaces[0].height<1355000);
  }
+ // Cover both on-screen directions and short, wide battlefields. The
+ // canvas mock checks for infinite coordinates, negative radii and leaks.
+ const featured=Array.from({length:speciesTotal},(_,j)=>j+1).filter(hasCoilPose);
+ assert.equal(featured.length,19);
+ for(const [w,h,l,r] of layouts)for(const id of featured)for(const d of [-1,1]){
+  const field={left:0,top:0,width:w,height:h};
+  const a=rig.anchor(rect(w,h,d>0?l:r),field),b=rig.anchor(rect(w,h,d>0?r:l),field);
+  const spec={id,w,h,t:affinity[id],r:Math.min(145,b.size*.46),a,b,d,x0:a.x,y0:a.y,x1:b.x,y1:b.y};
+  const render=id>=276||id===49||id===50?starStrike:primalStrike;
+  for(const v of [.25,.35,.46,.55,.59,.61,.66,.71,.85,.98]){
+   const start=draws;
+   render(z,spec,v);
+   assert.equal(depth,0);assert(draws>start,'missing signature '+id+' at '+v)
+  }
+ }
+ console.log('19 special signatures in both directions at four viewport sizes passed.');
  const outcomes=[];
  for(const caught of [true,false]){
   now=0;draws=surfaces.length=0;

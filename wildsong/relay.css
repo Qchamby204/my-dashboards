@@ -1,0 +1,90 @@
+/* Cup battles share the Keeper battlefield, hand and focus styles. */
+.relayFight .trialMenu{padding-top:5px}
+.relayFight .trialRow{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;margin-bottom:6px!important}
+.relayFight #trialRound{color:#fff4cb;font-size:clamp(13px,1.8vmin,17px);font-variant-numeric:tabular-nums}
+.relayFight #trialEnergy{justify-self:end}
+.relayFight .trialLife b{max-width:100%;overflow-wrap:anywhere;line-height:1.08}
+#relaySwap{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 clamp(15px,2vmin,18px)/1 var(--face);padding:4px 17px;border-radius:25px;background:linear-gradient(155deg,#233c61,#121d42);box-shadow:inset 0 -3px 1px #08153383,0 2px 7px #06132660;color:#ffe7ab;border:1px solid #fbd890}
+#relaySwap span{display:flex;align-items:center}
+#relaySwap img{display:block;width:32px;height:32px;object-fit:contain;border-radius:50%;background:#0d1d37;border:1px solid #8cbcd5}
+#relaySwap img+img{margin-left:-6px}
+.relayFight #trialAction2 small[aria-label$="advantage"]{color:#a3ffe0}
+.relayFight #trialAction2 small[aria-label$="resisted"]{color:#ffdda5}
+.relayCentre{background:linear-gradient(#0e21416e,#051029b3)}
+#isleRoot .relayPanel h2{font-size:clamp(22px,3.8vmin,34px);margin:clamp(6px,1.5vh,15px) 0}
+.relayPanel{max-width:735px;padding:clamp(14px,2.4vmin,23px)}
+.relayNext{display:flex;align-items:center;justify-content:center;gap:9px;line-height:1.25;font-size:clamp(14px,2vmin,17px);margin:0 0 14px}
+.relayNext b{color:#ffe1a0}
+.relayNext img{width:43px;height:43px;border:1px solid #e4c997;background:#08142a;border-radius:50%;flex:none}
+.relayPicks .relayPick{padding:clamp(7px,1.3vmin,14px) 4px 6px;gap:5px;font-size:clamp(14px,2vmin,17px);line-height:1.15;min-width:0}
+.relayPick .trialPortrait{height:clamp(85px,18vh,160px);margin:0}
+.relayPick b{max-width:100%;overflow-wrap:anywhere;line-height:1.05;font-size:clamp(13px,min(3.5vw,2.7vmin),22px)}
+.relayPickType{color:var(--gem);font-size:.9em}
+.relayHP{display:block;width:82%;height:6px;background:#041531;box-shadow:0 0 0 1px #55799a;border-radius:9px;overflow:hidden;margin:4px 0 0}
+.relayHP i{display:block;height:100%;border-radius:inherit;background:linear-gradient(#adffe6,#2acb9f)}
+.relayPower{margin-top:4px;color:#fff0ca}
+.relayPower.edge{color:#92ffcc}
+.relayPower.weak{color:#ffb395}
+.relayIncoming{color:#c9e6ff;margin-bottom:6px}
+.relayPicks .relayPick .relayTake{display:block;width:95%;border-radius:18px;border:1px solid #eec682;background:#213454;color:#ffe3a6;margin-top:auto;padding:7px 1px}
+.relayPicks .relayPick:disabled{opacity:.62}
+.relayPanel>small{display:block;max-width:43ch;text-wrap:balance;line-height:1.25;margin:clamp(8px,2vh,18px) auto 1px}
+@supports (width:1cqmin) and (container-type:size){
+ .relayPick .trialPortrait.crownDrawn .trialStill{visibility:hidden}
+ .relayPick .trialPortrait.crownDrawn .restWindow{display:block;position:absolute;width:100cqmin;height:100cqmin;top:50%;left:50%;translate:-50% -50%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .isleRoot:not(.still) .relayPanel{animation:relayAppears .21s ease-out}
+ @keyframes relayAppears{from{opacity:.3;translate:0 12px}}
+}
+@media(max-width:530px){
+ .relayFight .trialMenu{padding-inline:10px}
+ .relayFight .trialMenu .trialRow{gap:4px}
+ .relayFight #trialEnergy{font-size:13px;gap:4px}
+ .relayFight #trialEnergy i{width:9px;height:9px}
+ #relaySwap{padding:4px 9px;gap:5px}
+ #relaySwap img{width:25px;height:25px}
+ .relayPicks .relayPick{font-size:clamp(12px,3.45vw,16px);gap:4px}
+ .relayPicks .trialPortrait{height:clamp(73px,24vw,120px)}
+ .relayPanel .isleCode{letter-spacing:.04em}
+ .relayFight .trialLife b{font-size:clamp(13px,4vw,17px)}
+ .relayFight .trialLife{padding-inline:7px}
+ .relayFight .trialTag{font-size:clamp(10px,2.85vw,12px)}
+}
+@media(max-width:370px){
+ #relaySwap span,.relayFight #trialEnergy i{display:none}
+ #relaySwap{padding-inline:13px}
+ .relayPicks{gap:4px}
+ .relayCentre{padding-inline:7px}
+ .relayPanel{padding-inline:10px}
+ .relayFight .trialButtons small{font-size:12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .relayFight .trialMenu{padding:2px max(var(--pad),env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom))}
+ .relayFight .trialMenu .trialRow{margin-bottom:2px!important}
+ #relaySwap{min-height:37px;padding-block:2px;font-size:14px}
+ #relaySwap img{width:26px;height:26px}
+ .relayFight .trialButtons button{min-height:44px;flex-direction:row}
+ .relayFight .trialButtons .trialGem{width:20px;height:25px}
+ .relayFight .trialButtons b{font-size:16px}
+ .relayFight .trialButtons small{font-size:12px}
+ .relayFight .trialTag{font-size:10.5px}
+ .relayFight .trialTell{bottom:2%;font-size:12px}
+ #game #isleRoot .relayFight #field #friend{bottom:9%;height:53%}
+ .relayCentre{padding:max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-left),env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom))}
+ .relayPanel{padding:7px 13px 9px}
+ .relayPanel header{position:relative}
+ .relayPanel #isleExit{position:absolute;right:0;top:0}
+ #isleRoot .relayPanel h2{font-size:18px;margin:3px 42px 2px}
+ .relayPanel .isleCode{font-size:11px;margin-right:auto}
+ .relayPanel .relayNext{margin-bottom:5px;font-size:13px}
+ .relayNext img{width:28px;height:28px}
+ .relayPicks .relayPick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-content:start;gap:3px 4px;padding:6px;font-size:12px;line-height:1.08}
+ .relayPick .trialPortrait{grid-area:1/1/6/2;width:100%;height:min(20vh,95px)}
+ .relayPick b{grid-area:1/2;font-size:14px}
+ .relayPick .relayHP{margin:2px auto 0;grid-area:3/2}
+ .relayPick .relayPower{margin:0}
+ .relayPick .relayIncoming{grid-column:1/-1;margin-bottom:1px}
+ .relayPicks .relayPick .relayTake{grid-column:1/-1;margin:0 auto;padding-block:5px}
+ .relayPanel>small{font-size:12px;margin:5px auto 0;max-width:90%}
+}

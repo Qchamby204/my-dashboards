@@ -115,5 +115,6 @@ function boot(){
  if(feature)wildlingGallery(true,Number(feature[1])||0)
  if(window.location?.hash==='#islands')islandTour()
  if(window.location?.hash==='#arena')arenaDesk()
+ if(window.location?.hash==='#cup')crownCup.open()
 }
 

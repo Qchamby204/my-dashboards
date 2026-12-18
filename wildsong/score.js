@@ -59,6 +59,10 @@ const seaScore=(()=>{
   pluck:[8,110],drum:[9,0],block:[10,0],sand:[11,0],anvil:[12,0],
   water:[13,0],marimba:[14,392],clash:[15,0]
  };
+ // A quick call and response over a moving bass for team battles.
+ write('Wing and Crown',174,'reed','harp','strings','afcgadeaafcgafga',
+  '47.9b-97 5-87.5-4 2689a-86 4.6764.. 479bcb97 865.4568 9-78.68a b-7-4-.. 7b.dcb97 58.aba85 6a.cb986 9-74.67- b-cb9742 58.7a-85 647.69-8 7---4-..',
+  '02.142.3','k.hskwh.',.009);
  const drumSet={k:['drum',.102],w:['block',.048],s:['sand',.067],a:['anvil',.052],h:['sand',.032]};
  const pitch=(n)=>220*2**((Math.floor(n/7)*12+[0,2,3,5,7,8,10][(n%7+7)%7])/12);
  let master,room,scoreBus,bankAudio,nowPlaying='',nextAt=0,tick=0,clock,enabled=false;
@@ -133,6 +137,7 @@ const seaScore=(()=>{
  function cue(){
   if(reel?.title==='The last crossing'||$('lastVerse'))return 11;
   if(chapterSound)return -1;
+  if(document.querySelector?.('#isleRoot .relayFight,#isleRoot .relayPanel'))return 13;
   if(mode==='battle'&&B){
    if(B.kind==='gym'&&S.i===7)return 10;
    return B.event||['gym','returnHall','choir','deep','echo','spectre','undertow','silas','penn'].includes(B.kind)||legendFight()?9:8
@@ -170,7 +175,7 @@ const seaScore=(()=>{
   const root=roots.charCodeAt(b)-97,degree=steps[j];
   const path=id<8?S.chapter?.[id]?.choice:null;
   const released=id===11||id===12||id<8&&(S.crests>id||S.flags?.['rescue'+id]||S.flags?.['deep'+id]);
-  const busy=id>=8&&id<=10;
+  const busy=(id>=8&&id<=10)||id===13;
   const time=at+(j%2?swing:0);
   const put=(part,f,count,v,pan=0,delay=0)=>play(part,f,time+delay,count*dt,v,scoreBus,pan);
   // Pizzicato foundation, a delayed answer from the other shore, then
