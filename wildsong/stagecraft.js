@@ -93,11 +93,12 @@ function cutIn(z,s,v){
  if(!art?.naturalWidth||!art.naturalHeight||v<=0||v>=.4)return;
  const e=phrase(v/.081),away=phrase((v-.226)/.174);
  const reveal=(1-(1-e)**3)*(1-away*away);
- const size=Math.min(w*.79,h*.91),mid=h*.61,band=Math.min(h*.286,size*.36)*reveal;
+ const size=Math.min(w*.79,h*.91),mid=h*.545,band=Math.min(h*.286,size*.36)*reveal;
  const slope=Math.min(h*.089,w*.084);
  const ink=accents[t],dark=cols[t];
  z.save();z.translate(w*.5,mid);z.scale(d,1);
  z.globalAlpha=phrase(reveal*3);
+ z.save();
  z.beginPath();z.moveTo(-w*.55,slope-band*.86);z.lineTo(w*.55,-slope-band);
  z.lineTo(w*.55,-slope+band*.82);z.lineTo(-w*.55,slope+band);z.closePath();
  z.fillStyle='#07132c';z.fill();z.lineJoin='bevel';z.lineWidth=6;z.strokeStyle=dark;z.stroke();
@@ -112,7 +113,8 @@ function cutIn(z,s,v){
   z.lineTo(x-w*.42,y+slope*.79+height);z.closePath();
   z.fillStyle=j%5===0?'#fffabc96':j%3===0?ink+'9e':'#0c164858';z.fill()
  }
- const ratio=size/Math.max(art.naturalWidth,art.naturalHeight*.87);
+ // Keep wide wings and low-set faces visible outside the slanted banner.
+ const ratio=Math.min(size/art.naturalWidth,h*.635/art.naturalHeight);
  const iw=ratio*art.naturalWidth,ih=ratio*art.naturalHeight;
  const dx=-((1-e)**2)*w*.44+(v-.205)*w*.31+away*away*w*.25;
  glowDisc(z,dx,0,size*.51,ink);
@@ -120,9 +122,12 @@ function cutIn(z,s,v){
   const x=(rd(j,id)-.5)*w,y=(rd(j,16)-.5)*band*2;
   battleCoda.shard(z,t,x-v*size*.46,y,size*(.024+rd(j,14)*.029),-.23)
  }
- // All atlas art faces left. Reflect the cut-in locally to face the target.
+ z.restore();
+ // All atlas art faces left. Let the silhouette cross the edge of the banner.
+ z.globalAlpha=phrase((reveal-.12)*1.6);
+ z.shadowColor='#071023c9';z.shadowBlur=Math.min(14,size*.024);z.shadowOffsetY=size*.012;
  z.scale(-1,1);
- z.drawImage(art,-dx-iw*.5,-ih*.47,iw,ih);
+ z.drawImage(art,-dx-iw*.5,-ih*.5,iw,ih);
  z.restore()
 }
 function paintFinale(z,s,v){
