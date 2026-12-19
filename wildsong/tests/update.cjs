@@ -1,6 +1,7 @@
 // A launch from a previous cached release can update without closing a save.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const entry='./?v='+require('node:crypto').createHash('sha256').update(read('index.html')).digest('hex').slice(0,12);
 const root='https://example.org/my-dashboards/wildsong/';
 const events={},prior=new Map(),cache=new Map(),removed=[];
 const assets=['art/world-old.zip','main.js?v=f00ba4','index.html','main.js?v=old','unused.webp'];
@@ -52,7 +53,7 @@ async function verify(){
   const sw={controller:state!=='no-worker',getRegistration:async()=>reg};
   vm.runInNewContext(page,{URL,navigator:{serviceWorker:sw,onLine:state!=='offline'},setTimeout:()=>{},location:{href:root+launcher,replace:x=>target=x}});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(target,launcher==='trailrun.html'?'./#trailrun':launcher==='captains.html'?'./#captains':launcher==='camp.html'?'./#camp':launcher==='harbour.html'?'./#harbour':launcher==='cinema.html'?'./#cinema':launcher==='squall.html'?'./#squall':launcher==='showdown.html'?'./#showdown':launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='play.html'?'./':launcher==='cup.html'?'./#cup':launcher==='arena.html'?'./#arena':'./#legends/276');assert.equal(applied,state==='waiting')
+  assert.equal(target,launcher==='trailrun.html'?entry+'#trailrun':launcher==='captains.html'?entry+'#captains':launcher==='camp.html'?'./#camp':launcher==='harbour.html'?'./#harbour':launcher==='cinema.html'?'./#cinema':launcher==='squall.html'?'./#squall':launcher==='showdown.html'?'./#showdown':launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='play.html'?'./':launcher==='cup.html'?'./#cup':launcher==='arena.html'?'./#arena':'./#legends/276');assert.equal(applied,state==='waiting')
  }
  console.log('Fresh start, cached launch, update, scoped resource reuse and offline return passed.')
 }
