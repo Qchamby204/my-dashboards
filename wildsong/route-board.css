@@ -1,0 +1,53 @@
+/* Route journal · current island and passage */
+#game .modal:has(#routeBoard) .modalHead{padding:7px 14px}
+#game .modal:has(#routeBoard) .icon{width:44px;height:44px;flex:none}
+#game .scroll:has(#routeBoard){padding:0}
+#routeBoard{--pad:clamp(10px,2vw,16px);font-size:15px;line-height:1.3;padding-bottom:var(--pad);overflow-wrap:anywhere}
+#routeBoard button{min-height:44px}
+#routeBoard button:focus-visible{outline-offset:1px;box-shadow:0 0 0 5px #17365c}
+.rbBanner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px var(--pad);color:#fff9ea;background:linear-gradient(105deg,#0c2342fa,#123e55e0 55%,#112e5040),var(--rb-land) 50% 48%/cover,#17395a}
+.rbBanner>div{display:grid;gap:3px;text-shadow:0 1px 4px #08152e}
+.rbBanner b{font:800 clamp(19px,3vw,24px)/1.18 var(--face)}
+.rbBanner span:last-child{color:#ffe19d;font-size:14px}
+.rbBanner svg{margin-right:5px;width:1em;height:1em}
+#routeBoard .rbBanner .btn{border:1px solid #f7d89e96;font-size:15px;gap:3px}
+.rbControls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px var(--pad);position:sticky;top:0;z-index:1;background:#fff9ec;border-bottom:1px solid #d7c39f}
+.rbFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;gap:4px;background:#e9e6da;border-radius:13px;padding:3px}
+.rbFilters button{border-radius:10px;color:#28405c}
+.rbFilters [aria-pressed=true]{color:#fff9e9;background:linear-gradient(#285077,#142e50);box-shadow:0 1px 4px #081a3659}
+.rbControls nav{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;color:#374e67;font-variant-numeric:tabular-nums}
+.rbControls nav button{display:grid;place-items:center;border:1px solid #bac5c6;border-radius:12px;background:#fffefa;color:#12535f;width:44px;flex:none}
+#rbPrev svg{transform:rotate(180deg)}
+#rbRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:var(--pad)}
+#rbRows>p{grid-column:1/-1;text-align:center;padding:2em 1em}
+.rbCard{display:grid;grid-template-columns:31% minmax(0,1fr);border:1px solid #d6c5a2;border-radius:16px;background:linear-gradient(110deg,#f9efdb,#fffdf7 62%);box-shadow:0 2px 6px #18365514}
+.rbPortrait{position:relative;overflow:hidden;border-radius:15px 0 0 15px;background:radial-gradient(ellipse at 50% 40%,#fff3c5a1,#14394947),var(--rb-land) 50% 50%/cover,#57838b;border-right:1px solid #c4ad82}
+.rbPortrait img{position:absolute;top:1%;left:50%;transform:translateX(-50%);height:143%;width:auto;filter:drop-shadow(0 2px 3px #0e27397a)}
+.rbInfo{display:grid;grid-template-columns:minmax(0,1fr);align-content:space-between;gap:4px;padding:9px 10px}
+.rbStatus{font-size:14px;color:#0d635f}
+.rbWon .rbStatus{color:#85500b}
+.rbWon .rbStatus svg{width:1.1em;height:1.1em;margin-right:3px}
+.rbInfo b{font:800 clamp(18px,2.15vw,20px)/1.13 var(--face);text-wrap:pretty}
+.rbTeam{display:flex;align-items:center;gap:2px;min-width:0}
+.rbTeam img{width:clamp(36px,5vw,44px);height:42px;min-width:0;filter:drop-shadow(0 2px 2px #25334e21)}
+.rbTeam span{margin-left:auto;font-size:14px;white-space:nowrap;color:#38485e}
+.rbInfo button{display:flex;gap:6px;align-items:center;justify-content:center;border-radius:11px;color:#fff7e0;background:linear-gradient(155deg,#176e78,#064d61);border:1px solid #0a4857;box-shadow:inset 0 1px #ffffff42}
+.rbInfo button:disabled{opacity:1;background:#e0ded5;border-color:#c5bdb1;color:#4a535f}
+#routeBoard>p,#routeBoard>small{padding:0 var(--pad)}
+#routeBoard>small{margin-top:5px}
+@media(max-width:720px){
+ .rbBanner,.rbControls{display:grid;grid-template-columns:minmax(0,1fr)}
+ .rbControls{gap:2px;padding-block:6px}
+ .rbControls nav{padding:0 3px}
+ #rbRows{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media(max-width:370px){
+ #routeBoard,.rbBanner span,.rbFilters button{font-size:14px}
+ .rbInfo{padding:8px}
+ .rbCard{grid-template-columns:28% minmax(0,1fr)}
+ #game .modal:has(#routeBoard) .modalHead h2:before{display:none}
+}
+@media(max-height:500px){.rbControls{position:static}}
+@media(prefers-reduced-motion:reduce){
+ #game .modal:has(#routeBoard),#game .modal:has(#routeBoard) button{animation:none;transform:none;transition:none}
+}

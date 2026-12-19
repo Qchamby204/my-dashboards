@@ -49,6 +49,7 @@ function captureSceneInput(o={}){
 function skipReel(){let cb=reel.opts.skip;if(!cb)return;captureSceneInput(reel.rows[reel.n][2]);reel=null;chapterSound=false;closeUI();cb()}
 function renderLine(answer){
  let r=reel,[who,sentence,opts={}]=r.rows[r.n];
+ if(opts.routePrep)return routeReady.show(r,opts.routePrep);
  let bg=opts.bg||r.bg;
  const art=scenePainting(r,bg,opts),speech=$('speech');
  if(r.art!==art){r.art=art;$('panorama').style.backgroundImage='url('+art+')';$('panorama').className='fill '+(bg===1?'storm':'');if(!motionLow)$('panorama').animate([{opacity:.4},{opacity:1}],{duration:410})}

@@ -115,6 +115,8 @@ function boot(){
  if(window.location?.hash==='#squall')crossingCinema.open(null,true);
  if(feature)wildlingGallery(true,Number(feature[1])||0)
  if(window.location?.hash==='#islands')islandTour()
+ if(window.location?.hash==='#trailrun')trailRun.open();
+ if(window.location?.hash==='#captains')trailCircuit.gallery();
  if(window.location?.hash==='#wayhouses')frontierLife.gallery()
  if(window.location?.hash==='#arena')arenaDesk()
  if(window.location?.hash==='#cup')crownCup.open()

@@ -12,7 +12,7 @@ function encounter(id,first=false,preview=null){
 }
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
- S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or lower its HP to half to befriend it.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Choose Befriend to earn '+names[ids[0]]+'’s trust.':title+' sent out '+names[ids[0]]+'!'};
+ S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:kind==='road'&&Number.isInteger(match.openingSlot)&&S.team[match.openingSlot]?.hp>0?match.openingSlot:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or lower its HP to half to befriend it.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Choose Befriend to earn '+names[ids[0]]+'’s trust.':title+' sent out '+names[ids[0]]+'!'};
  S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
@@ -163,6 +163,7 @@ async function attack(own,k,closing=false){
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
+ if(B.kind==='trailCaptain')trailCircuit.observe(own,m,powered,dmg);
  if(typeof frontierLife!=='undefined')frontierLife.impact(own,m,dmg,crit||powered||m.p>=60);
  if(!b.hp)battleCoda.down(!own,b.id,m.t);
  if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))strikeMark(own,m);
@@ -194,6 +195,7 @@ async function attack(own,k,closing=false){
  let n=Math.min(maxhp(a)-a.hp,Math.ceil(maxhp(a)*.45));a.hp+=n;popup('+'+n,own,'#71ffc2')
  }else if(m.fx==='focus'){s.atk=Math.min(2,s.atk+1);effect=' Attack rose!'}
  if(!own&&B.descent&&heavyTurn()&&!B.guarding&&m.p&&b.hp)effect=crownStrike();
+ if(B.kind==='trailCaptain'&&!m.p)trailCircuit.observe(own,m,false,0);
  s.prior=k;
  if(B.rival!=null)rememberMatch(own,m);
  if(B.shattered){text='Break! '+name(opponent())+' is exposed.';effect='';B.shattered=false}
@@ -349,8 +351,16 @@ function finish(result){
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(B.rangerBonus===i+1&&(result==='caught'||result==='win'))flag('rangerBonus-');
  if(result==='loss'){
- title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
+ title='Back to safety';if(kind!=='trailCaptain'&&!(kind==='road'&&B.advanced)){S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22]}for(let u of S.team){u.hp=maxhp(u);u.used={}}
  story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';battleSfx.settle();
+ if(kind==='road'&&B.advanced){
+  title='Training break';story=B.title+' helped your party recover. Your earlier win still stands.';
+  button='Return to trail'
+ }
+ if(kind==='trailCaptain'){
+  title='Training break';story=trailCircuit.data().name+' helped your party recover. You kept your coins and experience.';
+  button='Trail captains';after=trailCircuit.journal
+ }
  if(kind==='choir'&&S.choir===3){
   if(!B.veteran)S.flags.miraRehearsals=Math.min(2,(Number(S.flags.miraRehearsals)||0)+1);
   story+='<p>Mira’s tip · “Watch my last partner. Save a move that clears boosts for it. Charged attacks also heal you in Daybreak.”</p>';
@@ -395,6 +405,10 @@ function finish(result){
  }
  if(kind==='watch'&&watchStep()===i){
   finishWatch(i);title=watchTitles[i];story+=' '+watchPrize(i);button='Follow the red thread';after=()=>watchScene(i)
+ }
+ if(kind==='trailCaptain'){
+  const outcome=trailCircuit.settle(first);
+  title=outcome.title;story+=outcome.note;extra=outcome.extra;button='Trail captains';after=trailCircuit.journal
  }
  if(kind==='road'){
   const summary=trailVictory();title=summary.title;story+=' '+summary.story;after=summary.after;button=summary.button

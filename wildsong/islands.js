@@ -183,6 +183,23 @@ function draw(t){
  const settling=mode==='map'&&fieldStride.advance(t);
  if(mode==='map'&&(t-frame>32||clock||keys.size||settling||fieldHands.aiming()||fieldHands.preview())){frame=t;renderMap(t)}
 }
+// Static decorations are generated in world space and never move during a
+// board's lifetime. Index by depth once, then only test rows near the camera.
+// Stable ordering within equal depths preserves all occlusion and hit priority.
+let sceneryIndex;
+function visibleScenery(source,view,u,ww,hh){
+ if(sceneryIndex?.source!==source||sceneryIndex.size!==source.length)sceneryIndex={source,size:source.length,rows:source.slice().sort((a,b)=>a.y-b.y)};
+ const {rows}=sceneryIndex;
+ const low=view?view.top-.48:ty-hh/(2*u)-4-1e-8,high=view?view.bottom+6.2:ty+hh/(2*u)+4+1e-8;
+ let a=0,b=rows.length;
+ while(a<b){const mid=(a+b)>>>1;if(rows[mid].y<low)a=mid+1;else b=mid}
+ const out=[];
+ for(let j=a;j<rows.length&&rows[j].y<=high;j++){
+  const p=rows[j];
+  if(view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4)out.push(p)
+ }
+ return out
+}
 function renderMap(t){
  if(motionLow)t=0;
  fieldStride.frameCamera(t);const ww=innerWidth,hh=innerHeight,u=unit;
@@ -213,7 +230,7 @@ function renderMap(t){
  if(typeof frontierLife!=='undefined')frontierLife.weather(t,X,Y,u,view);
  if(typeof roadPatrol!=='undefined')roadPatrol.paint(t,X,Y,u,view);
  const palX=trailMotion.followerX();
- const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):typeof frontierLife!=='undefined'?frontierLife.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
+ const drawables=[...visibleScenery(trees,view,u,ww,hh),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):typeof frontierLife!=='undefined'?frontierLife.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
  if(typeof rangerExpeditions!=='undefined')drawables.push(...rangerExpeditions.animals(t));

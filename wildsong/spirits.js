@@ -117,7 +117,7 @@ function keeperAdvice(i){
  ][i]
 }
 function coachRivals(){
- if(!['gym','road','warden','returnHall','frontier'].includes(B.kind))return;
+ if(!['gym','road','trailCaptain','warden','returnHall','frontier'].includes(B.kind))return;
  const n=fieldId();
  B.foes.forEach((m,j)=>{
   let t=affinity[m.id],k='b'+t;
@@ -141,7 +141,7 @@ function coachRivals(){
  }
 }
 function playbook(keys,hits){
- if(!['gym','road','warden','returnHall','frontier'].includes(B.kind))return;
+ if(!['gym','road','trailCaptain','warden','returnHall','frontier'].includes(B.kind))return;
  const planned=beatChoice(keys,hits);if(planned)return planned;
  const n=fieldId(),a=opponent(),b=ally();
  const score=k=>{

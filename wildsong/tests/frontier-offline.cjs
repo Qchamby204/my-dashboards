@@ -13,16 +13,13 @@ async function check(branded){
  const env=vm.createContext({self:{registration:{scope:root},addEventListener:(n,f)=>events[n]=f,clients:{claim:async()=>{}}},fetch:async url=>{if(!online)throw Error('offline');return new Response(read(local(url)))},crypto:webcrypto,Response,URL,Blob,console,caches:{open:async()=>storage,keys:async()=>[],delete:async()=>{}},importScripts:f=>vm.runInContext(read(local(f)).toString(),env)});
  vm.runInContext(read(local('sw.js')).toString(),env);
  function cache(file){let resp;events.fetch({request:{url:new URL(file,root).href,method:'GET'},respondWith:p=>resp=p});assert(resp,file);return resp}
- const html=read(local('index.html')).toString(),paths=[...html.matchAll(/(?:src|href)="([^"]*(?:frontier-life\.(?:js|css)|mobile-shell\.css)\?v=[\w]+)"/g)].map(m=>m[1]);
- assert.equal(paths.length,2);
- if(branded){
-  assert(paths.some(p=>p.includes('mobile-shell.css')));
-  assert(read('mobile-shell.css').toString().includes('/* frontier-life.css */\n'+read('frontier-life.css').toString().trimEnd()+'\n'));
- }else assert(paths.some(p=>p.includes('frontier-life.css')));const data=vm.runInContext('GAME',env);
+ const html=read(local('index.html')).toString(),paths=[...html.matchAll(/(?:src|href)="([^"]*(?:(?:frontier-life|trail-circuit|route-ready|route-rematch|route-board|trail-run)\.(?:js|css)|mobile-shell\.css)\?v=[\w]+)"/g)].map(m=>m[1]);
+ assert.equal(paths.length,branded?7:11);const data=vm.runInContext('GAME',env);
+ if(branded){assert(paths.some(p=>p.includes('mobile-shell.css')));for(const css of ['frontier-life.css','trail-circuit.css','route-ready.css','route-board.css','trail-run.css'])assert(read('mobile-shell.css').toString().includes('/* '+css+' */\n'+read(css).toString().trimEnd()+'\n'))}
  assert.equal(Object.keys(data.art).length,2726);
  for(const p of paths){const name=p.replace('../wildsong/','');assert((branded?data.wildfrontFiles:data.files).includes(name));const buf=read(local(p));assert.equal(sha('sha256').update(buf).digest('hex').slice(0,12),p.split('=')[1]);assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),buf)}
- const art=data.files.filter(p=>/^wayhouses\/\d\.webp\?v=/.test(p));
- assert.equal(art.length,8,'all new rooms in offline catalog');
+ const art=data.files.filter(p=>/^(?:wayhouses|captains)\/\d\.webp\?v=/.test(p));
+ assert.equal(art.length,16,'all captain portraits and rooms in offline catalog');
  for(const p of art){
   const original=read('../wildsong/'+p.split('?')[0]);
   assert.equal(sha('sha256').update(original).digest('hex').slice(0,12),p.split('=')[1]);
@@ -33,6 +30,6 @@ async function check(branded){
  online=false;
  for(const p of art)assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),read('../wildsong/'+p.split('?')[0]));
  for(const p of paths)assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),read(local(p)));
- console.log(branded?'Wildfront':'Legacy game','new shell and eight original room illustrations load and remain available offline');
+ console.log(branded?'Wildfront':'Legacy game','new shell and all room and captain illustrations load and remain available offline');
 }
 (async()=>{await check(false);await check(true)})().catch(e=>{console.error(e);process.exitCode=1});

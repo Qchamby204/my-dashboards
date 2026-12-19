@@ -28,6 +28,11 @@ node wildsong/tests/mobile-review/profile.cjs 8765 3
 node wildsong/tests/mobile-review/profile.cjs 8766 3
 node wildsong/tests/mobile-review/touch.cjs 8765 8766
 node wildsong/tests/mobile-review/weighted-trail.cjs 8765 8766
+node wildsong/tests/mobile-review/overworld.cjs 8765 8766 3
+node wildsong/tests/mobile-review/terrain-visual.cjs 8765 8766 /tmp/wildfront-visual
+node wildsong/tests/terrain-projection.cjs
+node wildsong/tests/terrain-render-cache.cjs
+node wildsong/tests/survey-render-cache.cjs
 node wildsong/tests/mobile-review/visual-memory.cjs 8765 8766
 node wildsong/tests/mobile-review/offline-save.cjs 8765 8766
 ```
@@ -35,6 +40,8 @@ node wildsong/tests/mobile-review/offline-save.cjs 8765 8766
 Profile uses a 390×844 CSS-pixel touchscreen viewport, DPR 3, fresh contexts, 4× CDP CPU throttling and simulated 40 ms latency / 10 Mbit/s for startup; it resets throttling for the fixed Bell Square field and First Clash rendering samples. It reports medians/p95 per sample, not a real iPhone benchmark. Title resources are counted 2.5 seconds after boot. Route planning probes exercise 80 deterministic map targets. The repeated-tap lab measures pointer-handler work and pointerup-to-first-step scheduling, not screen presentation latency.
 
 The weighted-trail comparison runs three alternating trials on the real initial Bellhaven map, using a blocked north-bank objective and a reachable destination. It separately measures 60 repeated closed-route queries, 30 forced fresh reachable searches (at 4× CPU throttling), and a 2.4-second closed-guide render sample without throttling. A result of 0 ms means below the browser timer's resolution, not zero work. Frame pacing can be GPU/scheduling limited even when the measured render calls become cheaper. The Node weighted-trail-cache test checks 100 exact choices against the earlier weighted search, plus invalidation and result copying.
+
+The overworld comparison alternates three fresh 390×844 DPR 3 Chromium sessions on the same reconciled game. It checks real scenery identity/order and counts the visibility predicates in 400 stable-camera selections; it separately measures idle and 29-tile ground-route frame pacing, normal animation and the number of actual logical steps. This is not an iPhone GPU benchmark. Terrain projection compares every original-resolution strip and its order to the previous geometry in 24 viewport/camera configurations; the scenery test compares 300 exact selections. The mini chart cache test checks background rebuilds only when the relief or canvas size changes. The terrain visual harness exports 16 fixed-clock full-game-canvas PNGs per build (all eight coast maps in both lenses) for pixel comparison. It does not write a real player's save.
 
 The visual test compares nine fixed-clock full-resolution pose rasterizations under a mirrored/rotated transform, allowing a small rounding tolerance (0.1% pixels and 16 maximum channel units). It also loads the same 8-island illustrations and reports retained cache entries and width × height × 4 decoded RGBA estimates. JS heap is not total process memory. The offline-save test downloads all packs, transfers a disposable baseline save fixture containing both slots and associated records, starts the candidate offline, checks byte equality before resume, and loads a packaged legendary image.
 

@@ -10,7 +10,7 @@ const duelStageArt=(()=>{
   const line=[B.veteran?'Vet':B.standard?'Std':'','Turn '+B.turn,weather,
    wild()?S.caught.includes(e.id)?'Recorded':'New species':''].filter(Boolean).join(' · ');
   const partyMark=wild()?'':`<span class="stagePips" aria-label="${B.foes.filter(f=>f.hp).length} of ${B.foes.length} remaining">${B.foes.map(f=>'<i class="'+(f.hp?'active':'')+'"></i>').join('')}</span>`;
-  return `<img class="stageSeal" alt="" src="${crestArt(place)}"><div class="stageMeet"><strong>${B.title}</strong><div>${line}${partyMark}</div></div>`
+  return `<img class="stageSeal${B.kind==='trailCaptain'?' tcSeal':''}" alt="" src="${B.kind==='trailCaptain'?trailCircuit.portrait(place):crestArt(place)}"><div class="stageMeet"><strong>${B.title}</strong><div>${line}${partyMark}</div></div>`
  }
  function life(m,own){
   const t=affinity[m.id];

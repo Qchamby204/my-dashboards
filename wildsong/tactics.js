@@ -2,7 +2,7 @@
 const fields=['Updraft','High tide','Heat haze','Thick roots','Live wire','First snow','Long dusk','Daybreak'];
 areas.forEach((a,i)=>{a.l=5+6*i});
 function arenaText(i){return fields[i]+' raises '+types[areas[i].t]+' damage by 25% for both teams. '+fieldRules[i]}
-const gauntlet=()=>!!B.event||['seedkeeper','road','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
+const gauntlet=()=>!!B.event||['seedkeeper','road','trailCaptain','gym','choir','warden','deep','trial','rail','echo','watch'].includes(B.kind);
 // Keep the first tell predictable, then give each leader a distinct rhythm.
 const rhythms=[[3],[3,4],[3,2,4],[4,2],[2,3,2,4],[4,3,2],[3,2,2,4],[2,4,3,2]];
 function turnsToHeavy(){
@@ -78,7 +78,7 @@ function storyBalance(){
   // The two ancient wildlings use the wild encounter screen.
   const id=opponent().id;
   if(id!==49&&id!==50&&!secretId(id))return storyWild;
- }else if(['guard','road','extra','trial','warden','nix','tavi','jun','linn'].includes(B.kind)||
+ }else if(['guard','road','trailCaptain','extra','trial','warden','nix','tavi','jun','linn'].includes(B.kind)||
           (B.kind==='rail'&&!S.flags.lastRun))return storyTrainer
 }
 function startTactics(){
@@ -154,6 +154,7 @@ function tacticsMenu(){
  const lesson=keeperPrompt();
  modal('Battle plan',`<div class="stack">
  ${lesson?'<p><b>'+lesson+'</b> '+(B.kind==='gym'?'Until then, the keeper’s team takes 35% less damage.':'Earn +1 charge for practising. The keeper will test you on this.')+'</p>':''}
+ ${B.kind==='trailCaptain'?trailCircuit.objective():''}
  ${windPlan()}${scout()}${switchPlan()}
  ${B.barrier?'<p>Break the shield by guarding a heavy hit or landing a charged attack.</p>':''}
  ${B.kind==='undertow'?btn('Tavi’s tide valve','valvePanel()','sea small'):''}${ability}${B.squall?btn('Change the weather','eraDesk()','sea small'):''}${B.boiler?steamRules():''}${B.current?waveRule():''}${B.shower?'<p>Rain strengthens both teams’ Tide attacks by 12%.</p>':''}${B.veteran?'<p><b>Veteran</b> • Rivals have 28% more HP and hit 22% harder.</p>':''}

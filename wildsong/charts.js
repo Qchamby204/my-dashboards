@@ -46,10 +46,10 @@ function surveyHud(){
  return '<button id="survey" aria-label="Open district map and weather forecast" onclick="coastChart()"><canvas id="surveyMini" width="284" height="200"></canvas><span id="skyClock" data-hour="'+coastHour()+'">'+skyClockLabel()+'</span><img alt="" src="surge/rose.svg"></button><div id="areaTitle" role="status"></div>'
 }
 // The HUD and chart use one offscreen rendering of the actual walkable ground.
-let relief=null,reliefMap=null;
+let relief=null,reliefMap=null,reliefGround=null,miniRelief=null;
 function contour(){
- if(relief&&reliefMap===map)return relief;
- relief=document.createElement('canvas');reliefMap=map;
+ if(relief&&reliefMap===map&&reliefGround===ground)return relief;
+ relief=document.createElement('canvas');reliefMap=map;reliefGround=ground;miniRelief=null;
  const a=6;relief.width=W*a;relief.height=H*a;
  let z=relief.getContext('2d');
  let g=z.createLinearGradient(0,0,relief.width,relief.height);
@@ -73,11 +73,25 @@ function contour(){
  }
  return relief
 }
+// The mini chart never changes size while walking. Avoid scaling the
+// entire island relief on each footfall; keep its exact device-independent
+// backing dimensions and repaint the route, fog and markers as before.
+function surveyBase(canvas,mini){
+ const source=contour();
+ if(!mini)return source;
+ if(!miniRelief||miniRelief.source!==source||miniRelief.image.width!==canvas.width||miniRelief.image.height!==canvas.height){
+  const image=document.createElement('canvas');image.width=canvas.width;image.height=canvas.height;
+  const z=image.getContext('2d');if(!z?.drawImage)return source;
+  z.drawImage(source,0,0,image.width,image.height);
+  miniRelief={source,image}
+ }
+ return miniRelief.image
+}
 function paintSurvey(canvas,mini=false){
  if(!canvas?.getContext||!canvas.width||!onMainland())return;
  let z=canvas.getContext('2d');if(!z?.drawImage)return;
  let s=canvas.width/W;
- z.drawImage(contour(),0,0,canvas.width,canvas.height);
+ z.drawImage(surveyBase(canvas,mini),0,0,canvas.width,canvas.height);
  z.save();z.scale(s,s);z.lineJoin=z.lineCap='round';
  const goal=walkingTarget();
  let x=S.x+.5,y=S.y+.5;

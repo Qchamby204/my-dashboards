@@ -1,5 +1,4 @@
 'use strict';
-// Frontier life release ea5e9c790bbf7423
 // Two launch locations, one versioned asset collection. Each installation
 // owns only its own pages and cache. Older home-screen icons still work.
 const root = self.registration.scope;
@@ -9,7 +8,7 @@ importScripts(branded ? '../wildsong/catalog.js' : './catalog.js');
 const prefix = (branded ? 'wildfront:' : 'wildsong:') + new URL(root).pathname + ':';
 const cacheName = prefix + GAME.version;
 const absolute = path => new URL(path, /^(?:[^/]+\.html|app\.webmanifest)(?:\?|$)/.test(path) ? root : base).href;
-const files = branded ? (GAME.wildfrontFiles || GAME.files).filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html') : GAME.files;
+const files = branded ? (GAME.wildfrontFiles || GAME.files).filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html' || p==='captains.html' || p==='trailrun.html') : GAME.files;
 // Old open tabs can still request individual styles after activation.
 const shell = new Map([...files,...(branded?GAME.files.filter(p=>/\.css\?/.test(p)):[])].map(path => [absolute(path).split('?')[0], absolute(path)]));
 const index = absolute('index.html');
@@ -103,7 +102,11 @@ async function picture([name, start, size]) {
 async function asset(url, store) {
   const cached = await store?.match(url);
   if (cached) return cached;
-  const result = await fetch(url, {cache:'no-cache'});
+  // Both HTML launch paths are packaged with this worker's script list.
+  // A CDN can briefly serve the previous HTML after an update.
+  const result = url===index ? new Response(GAME.entry[Number(branded)], {
+    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
+  }) : await fetch(url, {cache:'no-cache'});
   if (!result.ok || result.redirected) throw Error(url);
   try { await store?.put(url, result.clone()) } catch {}
   return result;
@@ -158,7 +161,7 @@ async function download(store, remaining) {
 self.addEventListener('message', event => {
   const type = event.data?.type;
   const action = !branded && typeof type==='string' ? type.replace(/^wildsong-/, 'wildfront-') : type;
-  if (action==='wildfront-launch' && [absolute('play.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html'),absolute('showdown.html'),absolute('spar.html'),absolute('cinema.html'),absolute('harbour.html'),absolute('camp.html'),absolute('squall.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
+  if (action==='wildfront-launch' && [absolute('play.html'),absolute('captains.html'),absolute('trailrun.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html'),absolute('showdown.html'),absolute('spar.html'),absolute('cinema.html'),absolute('harbour.html'),absolute('camp.html'),absolute('squall.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
     event.waitUntil(self.skipWaiting());return
   }
   if (!event.source?.url.startsWith(root) || !event.ports[0] ||
