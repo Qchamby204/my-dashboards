@@ -55,10 +55,20 @@ const wildfrontVisual=(()=>{
   if(facing===1||facing===3)return step?fieldPersonUrl(id,facing):'people-motion/'+id+'-side-idle.webp';
   return step?'people-motion/'+id+'-front-step.webp':fieldPersonUrl(id)
  }
- function fieldPose(id,facing=0,pace=0,stride=0){
+ function fieldPose(id,facing=0,pace=0,stride=0,p,t){
   const get=step=>{const url=fieldPoseUrl(id,facing,step);if(!url)return null;
    const [folder,file]=url.split('/');return islandDrawing(file.slice(0,-5),folder)};
-  const idle=get(false),step=pace>.035&&!motionLow&&!quick?get(true):null;
+  const idle=get(false),animated=!motionLow&&!quick;
+  if(animated&&p&&pace<=.035){
+   const g=greetings.get(p);
+   // A real painted step through the turn. The normal standing view
+   // remains available while this particular costume is still loading.
+   if(g?.near&&g.step&&t>=g.start&&t<g.start+204){
+    const plant=get(true);
+    if(plant&&t>=g.start+56)return plant
+   }
+  }
+  const step=pace>.035&&animated?get(true):null;
   return (step&&Math.abs(Math.sin(stride))>.38?step:idle)||step||fieldPerson(id,facing)
  }
  function look(x,y,px,py,fallback=0){
@@ -70,10 +80,45 @@ const wildfrontVisual=(()=>{
   const pace=motionLow?0:Math.min(1,Math.hypot(vx,vy)*1.15);
   return {facing:look(0,0,vx,vy),pace,stride:t*.008+id*.77}
  }
- function facing(p){
-  if(p.roadWatch||p.visitor||p.pace>.035)return p.facing??0;
-  if(p.id&&Math.hypot(p.x-S.x,p.y-S.y)<2.1)return look(p.x,p.y,S.x,S.y,p.facing??0);
-  return p.facing??0
+ // Identity belongs to the current board. Drop a reaction with its actor
+ // when sailing, with no timers, saved flags or references to artwork.
+ const greetings=new WeakMap();
+ function manner(p){
+  if(p.trainer!==undefined||p.id==='guard')return 'brace';
+  if(p.met||[5,17,23,26,41,43,46,57,71].includes(p.obj))return 'bow';
+  if(p.id==='friend'||[18,19,32,35,40,42].includes(p.obj))return 'spring';
+  if(p.id==='villager'||p.local)return 'offer';
+  return ['bow','brace','offer','spring'][p.obj%4]||'bow'
+ }
+ function facing(p,t){
+  const resting=p.local?(p.face>0?3:1):p.facing??0;
+  // Never turn a patrol away from its visible sight line or override
+  // an encounter, a moving pedestrian, or a scripted festival dance.
+  if(!p.id||p.roadWatch||p.visitor||p.challenge||!p.local&&p.pace>.035)return resting;
+  if(!t||motionLow||quick||p.id==='villager'&&S.i===6){
+   greetings.delete(p);
+   if(p.local)return p.near?look(p.x,p.y,tx,ty,resting):resting;
+   return Math.hypot(p.x-S.x,p.y-S.y)<2.1?look(p.x,p.y,S.x,S.y,resting):resting
+  }
+  const dx=tx-p.x,dy=ty-p.y,d2=dx*dx+dy*dy;
+  let g=greetings.get(p);
+  if(d2>9){if(g)greetings.delete(p);return resting}
+  const near=p.local?p.near:d2<(g?.near?6.25:4.41);
+  if(!near){if(g)g.near=false;return resting}
+  const face=look(p.x,p.y,tx,ty,g?.face??resting);
+  if(!g){
+   const style=manner(p);
+   g={face,style,start:t,side:dx<0?-1:1,step:face!==resting||style==='spring'};
+   greetings.set(p,g);
+   // Reverse through the appropriate quarter view, never directly
+   // between a front and a back or between opposing profiles.
+   if(Math.abs(face-resting)===2)g.via=resting%2?0:dx<0?1:3
+  }
+  g.near=true;
+  // A narrow diagonal dead band stops left/front flicker on turns.
+  if(Math.abs(Math.abs(dx)-Math.abs(dy))>.12)g.face=face;
+  if(g.via!==undefined&&t-g.start<108)return g.via;
+  return g.face
  }
  function hero(k,step){return islandDrawing('hero-'+(k*3+step),'premium')}
  function warmHero(){for(let i=0;i<9;i++)islandDrawing('hero-'+i,'premium')}
@@ -112,15 +157,35 @@ const wildfrontVisual=(()=>{
   }
   c.restore()
  }
- function actor(p,t,x,y,w,h,u){
-  // All stationary story characters have a subtle weight shift, in
-  // addition to the existing separate limb cycles for wandering residents.
-  if(motionLow||quick||p.hero||!p.who||p.local)return;
-  const age=[5,17,23,41,46,57,71].includes(p.obj),phase=(p.obj||0)*1.7;
-  const close=!p.roadWatch&&!p.visitor&&p.id&&Math.hypot(p.x-S.x,p.y-S.y)<2.1;
-  const g=Math.sin(t*(age?.0015:.0022)+phase);
-  const nod=close?Math.pow(Math.max(0,Math.sin(t*.0032+phase)),8):0;
-  c.translate(x,y);c.rotate(g*(age?.007:.012)+nod*.024);c.scale(1+g*.008,1-g*.013-nod*.024);c.translate(-x,-y)
+ function beat(ms,start,peak,end){
+  if(ms<=start||ms>=end)return 0;
+  const f=ms<peak?(ms-start)/(peak-start):(end-ms)/(end-peak);
+  return f*f*(3-2*f)
+ }
+ function actor(p,t,x,y,w,h,u,face){
+  if(!t||motionLow||quick||!p.who||p.hero||h<28)return;
+  const g=greetings.get(p);
+  if(!g?.near)return;
+  const a=t-g.start;
+  if(a<0||a>=960)return;
+  // Translate weight towards the listener, maintaining the entire sole
+  // line. The character rig supplies the breath and sleeve follow-through.
+  const side=face===1?-1:face===3?1:g.side;
+  let dip=0,lean=0;
+  if(g.style==='bow'){
+   dip=.102*beat(a,126,392,872);lean=.056*beat(a,154,424,900)
+  }else if(g.style==='spring'){
+   dip=.058*beat(a,0,93,212)-.05*beat(a,112,252,398)+.049*beat(a,307,438,642);
+   lean=.054*beat(a,92,330,724)
+  }else if(g.style==='offer'){
+   dip=.063*beat(a,94,268,510)+.034*beat(a,473,598,822);
+   lean=.067*beat(a,164,368,936)
+  }else{
+   dip=-.037*beat(a,0,130,263)+.057*beat(a,155,314,608);
+   lean=-.031*beat(a,0,98,250)+.042*beat(a,160,292,704)
+  }
+  if(!dip&&!lean)return;
+  c.translate(x,y);c.transform(1+.21*dip,0,-side*lean,1-dip,0,0);c.translate(-x,-y)
  }
  function battleLayers(i){
   // CSS paints static scenery immediately. The old arena remains underneath

@@ -2119,6 +2119,22 @@
   "art/enclaves-829530b3c0820665.zip": [
    303954,
    "829530b3c08206650be7830693c936c953e03b5619407300ec119b447a627597"
+  ],
+  "art/trail-runner-7ec6b1144e28d8bf.zip": [
+   234258,
+   "7ec6b1144e28d8bfed5bd8c8a8303bedb175c903ae82b774545d1bb3dacac7c7"
+  ],
+  "art/trail-leaf-08a5fd57fc1c320d.zip": [
+   105710,
+   "08a5fd57fc1c320df43a106be2b24024ac6ee2a4462a7ca56d01125fc6591369"
+  ],
+  "art/trail-ember-0c6df1952766f115.zip": [
+   106512,
+   "0c6df1952766f1157d0118f05cafd571e5ebe96443cb7dbd29dd14b547de965f"
+  ],
+  "art/trail-tide-62a64374c7f7bbd4.zip": [
+   134028,
+   "62a64374c7f7bbd43e4db35447f847f2d11432a7d651e2d872da1a343f707959"
   ]
  },
  "art": {
@@ -18046,6 +18062,346 @@
    "art/enclaves-829530b3c0820665.zip",
    269310,
    33986
+  ],
+  "trail-cels/angle-0.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   53,
+   7852
+  ],
+  "trail-cels/angle-1.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   7958,
+   6304
+  ],
+  "trail-cels/angle-2.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   14315,
+   6958
+  ],
+  "trail-cels/angle-3.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   21326,
+   6640
+  ],
+  "trail-cels/angle-4.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   28019,
+   7318
+  ],
+  "trail-cels/angle-5.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   35390,
+   6004
+  ],
+  "trail-cels/angle-6.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   41447,
+   7532
+  ],
+  "trail-cels/angle-7.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   49032,
+   6368
+  ],
+  "trail-cels/axial-0.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   55453,
+   6698
+  ],
+  "trail-cels/axial-1.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   62204,
+   7356
+  ],
+  "trail-cels/axial-2.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   69613,
+   6756
+  ],
+  "trail-cels/axial-3.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   76422,
+   7254
+  ],
+  "trail-cels/axial-4.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   83729,
+   6784
+  ],
+  "trail-cels/axial-5.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   90566,
+   7068
+  ],
+  "trail-cels/axial-6.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   97687,
+   6336
+  ],
+  "trail-cels/axial-7.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   104076,
+   7152
+  ],
+  "trail-cels/idle-0.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   111280,
+   7224
+  ],
+  "trail-cels/idle-1.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   118556,
+   7090
+  ],
+  "trail-cels/idle-2.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   125698,
+   7484
+  ],
+  "trail-cels/idle-3.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   133234,
+   6832
+  ],
+  "trail-cels/idle-4.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   140118,
+   6526
+  ],
+  "trail-cels/idle-5.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   146696,
+   6450
+  ],
+  "trail-cels/idle-6.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   153198,
+   7210
+  ],
+  "trail-cels/idle-7.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   160460,
+   6988
+  ],
+  "trail-cels/side-0.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   167500,
+   8466
+  ],
+  "trail-cels/side-1.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   176018,
+   7742
+  ],
+  "trail-cels/side-2.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   183812,
+   7368
+  ],
+  "trail-cels/side-3.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   191232,
+   8332
+  ],
+  "trail-cels/side-4.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   199616,
+   8646
+  ],
+  "trail-cels/side-5.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   208314,
+   7736
+  ],
+  "trail-cels/side-6.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   216102,
+   7134
+  ],
+  "trail-cels/side-7.webp": [
+   "art/trail-runner-7ec6b1144e28d8bf.zip",
+   223288,
+   8756
+  ],
+  "trail-cels/pal-1-0.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   53,
+   7444
+  ],
+  "trail-cels/pal-1-1.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   7550,
+   8302
+  ],
+  "trail-cels/pal-1-2.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   15905,
+   6928
+  ],
+  "trail-cels/pal-1-3.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   22886,
+   7576
+  ],
+  "trail-cels/pal-2-0.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   30515,
+   8278
+  ],
+  "trail-cels/pal-2-1.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   38846,
+   9454
+  ],
+  "trail-cels/pal-2-2.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   48353,
+   8168
+  ],
+  "trail-cels/pal-2-3.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   56574,
+   8850
+  ],
+  "trail-cels/pal-3-0.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   65477,
+   9772
+  ],
+  "trail-cels/pal-3-1.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   75302,
+   10350
+  ],
+  "trail-cels/pal-3-2.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   85705,
+   8922
+  ],
+  "trail-cels/pal-3-3.webp": [
+   "art/trail-leaf-08a5fd57fc1c320d.zip",
+   94680,
+   10180
+  ],
+  "trail-cels/pal-4-0.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   53,
+   7660
+  ],
+  "trail-cels/pal-4-1.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   7766,
+   7630
+  ],
+  "trail-cels/pal-4-2.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   15449,
+   6968
+  ],
+  "trail-cels/pal-4-3.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   22470,
+   7716
+  ],
+  "trail-cels/pal-5-0.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   30239,
+   8510
+  ],
+  "trail-cels/pal-5-1.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   38802,
+   8708
+  ],
+  "trail-cels/pal-5-2.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   47563,
+   8224
+  ],
+  "trail-cels/pal-5-3.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   55840,
+   9110
+  ],
+  "trail-cels/pal-6-0.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   65003,
+   10184
+  ],
+  "trail-cels/pal-6-1.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   75240,
+   9944
+  ],
+  "trail-cels/pal-6-2.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   85237,
+   9680
+  ],
+  "trail-cels/pal-6-3.webp": [
+   "art/trail-ember-0c6df1952766f115.zip",
+   94970,
+   10692
+  ],
+  "trail-cels/pal-7-0.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   53,
+   9428
+  ],
+  "trail-cels/pal-7-1.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   9534,
+   9992
+  ],
+  "trail-cels/pal-7-2.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   19579,
+   8670
+  ],
+  "trail-cels/pal-7-3.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   28302,
+   10682
+  ],
+  "trail-cels/pal-8-0.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   39037,
+   11500
+  ],
+  "trail-cels/pal-8-1.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   50590,
+   12036
+  ],
+  "trail-cels/pal-8-2.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   62679,
+   10250
+  ],
+  "trail-cels/pal-8-3.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   72982,
+   12198
+  ],
+  "trail-cels/pal-9-0.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   85233,
+   12062
+  ],
+  "trail-cels/pal-9-1.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   97348,
+   12408
+  ],
+  "trail-cels/pal-9-2.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   109809,
+   10030
+  ],
+  "trail-cels/pal-9-3.webp": [
+   "art/trail-tide-62a64374c7f7bbd4.zip",
+   119892,
+   13286
   ]
  }
 }

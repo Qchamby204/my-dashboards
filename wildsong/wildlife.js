@@ -264,27 +264,104 @@ function renderSight(){
  '</div></div></div>',()=>{watching=null;closeUI()})
 }
 
+// Visual memory belongs to the actual sighting object, so a change of
+// island, meadow or visitor cannot carry an old response into a new one.
+// A wider exit radius keeps small direction changes from replaying a call.
+const wildResponse=(()=>{
+ const seen=new WeakMap();
+ const arch=q=>q<=0||q>=1?0:4*q*(1-q);
+ // Time from compression to landing, arc height, forward reach and bank.
+ const actions={
+  wing:[92,585,.30,.085,.10],tide:[130,565,.16,.16,.15],
+  drift:[168,740,.23,-.11,-.10],skip:[148,345,.24,.095,.059],
+  pounce:[236,278,.076,.15,.054],weight:[217,258,.038,.035,.017],
+  keyed:[192,357,.14,.09,.055]
+ };
+ function sample(p,t,dist,shy=false,doze=false){
+  if(!t||motionLow||quick||doze||dist>5||typeof battlePresence==='undefined'){
+   seen.delete(p);return null
+  }
+  let a=seen.get(p);
+  if(a&&(p.mon!==a.id||t<a.last||t-a.last>2000)){seen.delete(p);a=null}
+  if(!a){
+   if(dist>3.18)return null;
+   const gait=battlePresence.gait(p.mon);
+   a={id:p.mon,gait,since:t,last:t,leave:0,facing:tx>=p.x,shy,
+    blink:3900+(p.mon*83)%1600};
+   seen.set(p,a)
+  }
+  a.last=t;
+  if(!a.leave&&dist>3.92)a.leave=t;
+  if(a.leave&&dist<3.18){
+   if(t-a.leave>780)a.since=t;
+   a.leave=0
+  }
+  // Avoid flipping every frame when the traveller passes straight overhead.
+  if(Math.abs(tx-p.x)>.23)a.facing=tx>p.x;
+  if(shy!==a.shy){a.shy=shy;a.since=t}
+  const elapsed=t-a.since;
+  a.lift=a.reach=a.bank=a.wake=0;a.frame=0;
+  if(a.leave){
+   const f=(t-a.leave)/580;
+   if(f>=1){seen.delete(p);return null}
+   // Watch the departing traveller, turn, then relax.
+   a.frame=f<.27?2:f<.56?1:0;
+   a.reach=-.068*arch(f);a.bank=-.045*arch(f)
+  }else if(shy){
+   a.frame=1;a.reach=-.15*arch(elapsed/570)
+  }else if(elapsed<1190){
+   const [start,duration,height,reach,bank]=actions[a.gait]||actions.weight;
+   const q=(elapsed-start)/duration,rise=arch(q),landing=arch((q-1)/.43);
+   a.lift=height*rise;
+   a.reach=reach*rise;
+   a.bank=bank*(rise*(2*q-1)-.47*landing);
+   a.frame=q<0?1:q<.22?2:q<.77?3:q<1?2:landing>.2?1:0;
+   if(a.gait==='wing'&&q>.39&&q<.55)a.frame=2;
+   if(a.gait==='tide'&&q>0&&q<1.65)a.wake=q/1.65
+  }else{
+   // A quiet animal blinks and looks up between long holds.
+   const time=(elapsed-1190)%a.blink;
+   a.frame=time<1500?0:time<1650?1:time<2530?0:time<2910?2:0
+  }
+  // Frame three is reserved for a full attack on the alternate art sheets.
+  if(a.frame===3&&typeof ascendantArt!=='undefined'&&ascendantArt.has(p.mon))a.frame=2;
+  return a
+ }
+ function ripple(a,u){
+  if(!a?.wake)return;
+  const f=a.wake;
+  c.save();c.globalAlpha*=.85*arch(f);
+  c.strokeStyle='#bdfaff';c.lineWidth=Math.max(1,u*.034);
+  c.beginPath();c.ellipse(0,-u*.024,u*(.25+.54*f),u*(.08+.15*f),0,0,Math.PI*2);c.stroke();
+  c.restore()
+ }
+ return {sample,ripple}
+})();
+
 // Draw close to the pathfinding anchor, keeping the visible sprite inside its
 // tap target. A party walking up gets a different response from a rider.
 function wildPose(p,t,x,y,u){
  const n=p.sight,spot=n!==undefined,phase=ferryPhase();
+ const live=!!t&&!motionLow&&!quick;
+ if(!live)t=0;
  const beat=t*.001+p.x*.62+p.y,dist=Math.hypot(p.x-tx,p.y-ty);
- const shy=!!mount()&&dist<3,looks=dist<2.6;
+ const shy=!!mount()&&dist<3;
  const roaming=onMainland()&&!spot&&p.id?.startsWith('roamer');
  const sky=roaming?currentSky():'',awakened=roaming&&weatherVisitor()===p.mon;
  const doze=roaming&&!awakened&&(bellCoast()?((phase===4&&![16,61,109].includes(p.mon))||(phase<2&&[16,109].includes(p.mon))):coastHour()===4&&![4,8].includes(affinity[p.mon]));
+ const reaction=wildResponse.sample(p,t,dist,shy,doze);
+ const looks=!!reaction||dist<2.6;
  const flying=spot?n>=3:affinity[p.mon]===4||[10,16,58,61,109,146].includes(p.mon);
- const feeding=roaming&&!looks&&!doze&&!motionLow&&!flying;
- const dip=feeding?Math.pow(Math.max(0,Math.cos(beat*2.6)),4):0;
- const drift=motionLow||looks||doze?0:Math.sin(beat*1.37);
- const skip=Math.pow(Math.max(0,Math.cos(beat*3.3)),2);
- const lift=motionLow||doze?0:flying?.09+.08*Math.sin(beat*3):n===2?.08*Math.sin(beat*3.7):n===1?.14*skip:looks?.055*skip:.1*skip;
- const dx=shy?.29*Math.sign(p.x-tx):drift*(spot?.54:.37);
- const bounce=spot&&n===1&&!motionLow?.26*drift:doze?.18:!flying&&Math.cos(beat*2)>.64&&!looks?.1:0;
- const flip=looks?tx>=p.x:Math.cos(beat*1.37)>0;
+ const feeding=roaming&&!looks&&!doze&&live&&!flying;
+ const dip=feeding?Math.max(0,Math.cos(beat*1.34))**6:0;
+ const drift=!live||looks||doze?0:Math.min(1,(dist-2.6)*.57)*Math.sin(beat*.84);
+ const lift=reaction?.lift||(!live||doze||looks?0:flying?.09+.07*Math.sin(beat*2.5):n===2?.06*Math.sin(beat*2):0);
+ const flip=reaction?.facing??(looks?tx>=p.x:Math.cos(beat*.84)>0);
+ const dx=(shy?.18*Math.sign(p.x-tx):drift*(spot?.42:.27))+(reaction?.reach||0)*(flip?1:-1);
+ const bounce=spot&&n===1?.26*drift:doze?.18:0;
  if(spot&&n===5&&!ferryDone(5)){
   touchpoints.mark(p,x,y,p.w*u,p.h*u);
-  const flick=motionLow?0:Math.sin(beat*2.2);
+  const flick=!live?0:Math.sin(beat*2.2);
   for(let j=0;j<5;j++)watchSpark(x+(j-2)*u*.48,y-u*(.43+.39*Math.sin(j*.85)+.062*flick),u*.23,'#fff3b2');
   return
  }
@@ -295,6 +372,7 @@ function wildPose(p,t,x,y,u){
  touchpoints.mark(p,px,py,w,doze?h*.81:h);
  c.save();c.translate(px,y-u*.09);
  c.beginPath();c.ellipse(0,0,w*.37,u*.134,0,0,7);c.fillStyle='#16274159';c.fill();
+ wildResponse.ripple(reaction,u);
  if(roaming)forage(p,sky,beat,u,h,flip,looks,doze,awakened);
  if(spot){
   const bright=['#beffbf','#ffdc64','#94f7ff','#ffab3b','#95cdfc','#fff0a2'][n];
@@ -302,7 +380,7 @@ function wildPose(p,t,x,y,u){
   glow.addColorStop(0,bright+'e0');glow.addColorStop(1,bright+'00');c.fillStyle=glow;c.fillRect(-u*1.3,-h*.4-u*1.3,u*2.6,u*2.6);
   c.strokeStyle=bright;c.lineWidth=1.8;
   for(let j=0;j<2;j++){
-   const wave=motionLow?j*.48:(t*.0006+1+j*.5)%1;
+   const wave=!live?j*.48:(t*.0006+1+j*.5)%1;
    c.globalAlpha=1-wave;c.beginPath();c.ellipse(0,0,u*(.65+.67*wave),u*(.21+.2*wave),0,0,7);c.stroke()
   }
   c.globalAlpha=1;
@@ -320,14 +398,14 @@ function wildPose(p,t,x,y,u){
  c.restore();
  c.save();c.translate(px,py);
  if(flip)c.scale(-1,1);
- c.rotate(bounce*(flip?-1:1)-dip*.245);if(doze)c.scale(1,.81);else if(feeding)c.scale(1+.03*dip,1-.105*dip);
+ c.rotate(bounce*(flip?-1:1)-dip*.245+(reaction?.bank||0));if(doze)c.scale(1,.81);else if(feeding)c.scale(1+.03*dip,1-.105*dip);
  if(ferryGlow(n))c.filter='hue-rotate(105deg)';
  // The animal keeps its own cadence. Its shy and sleeping behaviours
  // retain priority over a raised head, even in the middle of a cycle.
- const rest=doze||shy?1:undefined;
+ const rest=doze||shy?1:reaction?.frame;
  if(Math.max(w,h)<21||!fieldCel(p.mon,t?t+Math.abs(p.x*113+p.y*47):0,0,0,w,h,rest))c.drawImage(im,-w/2,-h,w,h);
  c.restore();
- if(doze||looks&&!spot){
+ if(doze||!spot&&(shy||looks&&(!reaction||t-reaction.since<780))){
   c.save();c.fillStyle='#fffae2';c.strokeStyle='#132747';c.lineWidth=2.6;c.font='bold '+Math.max(13,u*.48)+'px Nunito, sans-serif';
   const mark=doze?'z':shy?'!':'?',bx=px+w*.4,by=py-h*.9;
   c.strokeText(mark,bx,by);c.fillText(mark,bx,by);c.restore()

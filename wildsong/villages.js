@@ -188,8 +188,8 @@ const villages=(()=>{
  }
  function draw(p,t,x,y,u,view){
   const facing=p.face>0?3:1;
-  const face=typeof wildfrontVisual!=='undefined'&&p.near?wildfrontVisual.look(p.x,p.y,tx,ty,facing):facing;
-  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPose(p.obj,face,p.pace,p.stride);
+  const face=typeof wildfrontVisual!=='undefined'?wildfrontVisual.facing(p,t):facing;
+  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPose(p.obj,face,p.pace,p.stride,p,t);
   const im=premium||folk[p.obj];
   if(!im?.naturalWidth)return;
   const iw=im.naturalWidth,ih=im.naturalHeight;
@@ -202,7 +202,12 @@ const villages=(()=>{
   view?.shadow(im,x,y,w,h,.28);
   c.save();c.translate(x,y-.062*u);c.scale(1,.25);
   poolLight(0,0,w*.5,'#17213e',.61);c.restore();
-  c.translate(x,y);c.scale(premium?(face===3?-1:1):p.face,1);
+  // Keep the existing thought bubble and its touch target fixed while
+  // the walker turns and acknowledges the passing player below it.
+  const bubble=p.near&&p.opacity>.92&&h>=34,mirror=premium?(face===3?-1:1):p.face;
+  if(bubble)c.save();
+  if(premium&&p.near)wildfrontVisual.actor(p,t,x,y,w,h,u,face);
+  c.translate(x,y);c.scale(mirror,1);
   if(premium&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,0,0,w,h,t,p.obj,p.pace,p.stride);
   else if(p.pace){
    c.rotate(.02*p.pace+.026*swing);
@@ -217,14 +222,17 @@ const villages=(()=>{
    const breath=motionLow?0:Math.sin(t*.003+p.obj)*.009*h;
    c.drawImage(im,-w*.5,-h-breath,w,h+breath)
   }
-  if(p.near&&p.met&&p.opacity>.92&&h>=34)thought(p,t,u,h,x,y);
-  if(p.near&&!p.met&&p.opacity>.92&&h>=34){
-   touchpoints.bubble(p,x,y-h-.25*u,.29*u,.19*u);
-   c.translate(0,-h-.25*u);c.scale(u,u);
-   c.fillStyle='#fff9df';c.strokeStyle='#49334a';c.lineWidth=.037;
-   c.beginPath();c.ellipse(0,0,.29,.19,0,0,Math.PI*2);c.fill();c.stroke();
-   c.fillStyle='#49334a';
-   for(const a of [-.13,0,.13]){c.beginPath();c.arc(a,0,.038,0,Math.PI*2);c.fill()}
+  if(bubble){
+   c.restore();c.translate(x,y);c.scale(mirror,1);
+   if(p.met)thought(p,t,u,h,x,y);
+   else{
+    touchpoints.bubble(p,x,y-h-.25*u,.29*u,.19*u);
+    c.translate(0,-h-.25*u);c.scale(u,u);
+    c.fillStyle='#fff9df';c.strokeStyle='#49334a';c.lineWidth=.037;
+    c.beginPath();c.ellipse(0,0,.29,.19,0,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle='#49334a';
+    for(const a of [-.13,0,.13]){c.beginPath();c.arc(a,0,.038,0,Math.PI*2);c.fill()}
+   }
   }
   c.restore()
  }

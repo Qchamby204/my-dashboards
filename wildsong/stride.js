@@ -150,11 +150,23 @@ const fieldStride=(()=>{
    if(!effort)phase=S.steps%2;
    phase=(phase+travel/1.28)%2;
    effort=Math.min(1,effort+travel/.27);
-   if(travel>.001)gait.lean+=(dx/travel-gait.lean)*(1-Math.exp(-travel/.29))
+   if(travel>.001){
+    gait.lean+=(dx/travel-gait.lean)*(1-Math.exp(-travel/.29));
+    // Visual bearing only. On a bend use the actual tangent, not the
+    // cardinal grid step. A guided diagonal has a constant heading.
+    const f=gait.vx===undefined||leg.guide?1:1-Math.exp(-travel/.13);
+    const x=leg.guide?leg.headingX:dx/travel,y=leg.guide?leg.headingY:dy/travel;
+    gait.vx=(gait.vx??x)*(1-f)+x*f;gait.vy=(gait.vy??y)*(1-f)+y*f
+   }
   }else{
    effort=Math.max(0,effort-dt/108);
    if(!effort)gait.lean=0
   }
+ }
+ // Renderer reads this once per frame. No second movement timer.
+ function cycle(){
+  if(!active()||!effort)return null;
+  return {phase,effort,dx:gait.vx??leg.headingX,dy:gait.vy??leg.headingY}
  }
  function beat(lag=0){
   return active()?Math.abs(Math.sin((phase-lag)*Math.PI))*effort:Math.sin(Math.PI*clock/stepMs)
@@ -233,5 +245,5 @@ const fieldStride=(()=>{
   const mix=Math.min(.54,.32/gap);
   camX=tx+(anchor.x-tx)*mix;camY=ty+(anchor.y-ty)*mix
  }
- return {reset,active,advance,contact,trail,beat,side,pose,lift,lean,frameCamera}
+ return {reset,active,advance,contact,trail,cycle,beat,side,pose,lift,lean,frameCamera}
 })();

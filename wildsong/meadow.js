@@ -103,24 +103,29 @@ const wildMeadow=(()=>{
  ];
  function draw(p,t,x,y,u){
   const im=wildArt[p.mon];if(!im?.naturalWidth)return;
-  const beat=(motionLow?0:t*.0018)+p.phase,dist=Math.hypot(tx-p.x,ty-p.y);
+  if(motionLow||quick)t=0;
+  const beat=t*.0018+p.phase,dist=Math.hypot(tx-p.x,ty-p.y);
+  const reaction=wildResponse.sample(p,t,dist);
   const curious=Math.min(1,Math.max(0,(4.5-dist)/2.4)),away=1-curious;
-  const hop=motionLow?0:Math.max(0,Math.sin(beat*1.7))**9;
-  const paw=motionLow?0:Math.sin(beat*3.4);
-  const gust=motionLow?0:Math.sin(beat*.88)*.5+hop;
+  const hop=reaction?reaction.lift*3:0;
+  const paw=!t?0:Math.sin(beat*3.4);
+  const gust=!t?0:Math.sin(beat*.88)*.5+hop;
   // Part the grass and edge out of the traveller's way as they approach.
   const dx=p.x-tx,dy=ty-p.y;
   const close=Math.max(0,1-Math.abs(dx))*Math.max(0,Math.min(1,2.6-dy,1+dy));
   const side=dy<.65&&Math.abs(buddyX-p.x)>.42?(buddyX<p.x?1:-1):p.side;
-  const px=x+u*(side*close*1.13+away*paw*.08),py=y+u*(.07*away-.14*hop);
+  const reach=(reaction?.reach||0)*(reaction?.facing?1:-1)*(1-close);
+  const px=x+u*(side*close*1.13+away*paw*.08+reach),py=y+u*(.07*away-(reaction?.lift||0));
 
   const size=u*(1.04+.23*curious),k=size/Math.max(im.naturalWidth,im.naturalHeight);
   const w=im.naturalWidth*k,h=im.naturalHeight*k;
   const palette=stalks[S.i];
   c.save();c.translate(px,y);
   c.fillStyle='#14213b69';c.beginPath();c.ellipse(0,-u*.045,size*.44,u*.117,0,0,Math.PI*2);c.fill();
+  wildResponse.ripple(reaction,u);
   c.save();if(px<innerWidth/2)c.scale(-1,1);
-  if(!fieldCel(p.mon,t,0,py-y,w,h))c.drawImage(im,-w*.5,py-y-h,w,h);
+  if(reaction?.bank)c.rotate?.(reaction.bank);
+  if(!fieldCel(p.mon,t,0,py-y,w,h,reaction?.frame))c.drawImage(im,-w*.5,py-y-h,w,h);
   c.restore();
   for(const sign of [-1,1]){
    for(let j=0;j<7;j++){

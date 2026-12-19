@@ -254,6 +254,7 @@ function renderMap(t){
  if(typeof frontierLife!=='undefined')frontierLife.weather(t,X,Y,u,view);
  if(typeof roadPatrol!=='undefined')roadPatrol.paint(t,X,Y,u,view);
  const palX=trailMotion.followerX();
+ const acting=typeof fieldActing!=='undefined'?fieldActing.sample(t,palX,standoff):null;
  const drawables=[...visibleScenery(trees,view,u,ww,hh),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):typeof frontierLife!=='undefined'?frontierLife.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
@@ -316,9 +317,10 @@ function renderMap(t){
  const garden=landscape&&p.y===38.4&&landscape.garden(p,S.i);
  const illustration=islandArchitecture(p);
  const human=p.who&&!p.hero&&typeof wildfrontVisual!=='undefined';
- const facing=human?wildfrontVisual.facing(p):0;
- const character=human&&wildfrontVisual.fieldPose(p.obj,facing,p.pace||0,p.stride||0);
- let im=illustration||character||coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame(t):p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
+ const facing=human?wildfrontVisual.facing(p,t):0;
+ const character=human&&wildfrontVisual.fieldPose(p.obj,facing,p.pace||0,p.stride||0,p,t);
+ const animatedHero=p.hero&&acting?.hero,animPal=p.buddy&&acting?.pal;
+ let im=animatedHero||illustration||character||coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame(t):p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
  if(character&&!illustration){w=1.75*u;h=1.76*u}
  if(p.who||p.buddy){
   c.save();c.translate(x,y-u*.075);c.scale(1,.25);
@@ -337,7 +339,9 @@ function renderMap(t){
   x+=(rd(p.x,p.y)-.5)*u*.22+(motionLow?0:Math.sin(t*.003+p.x)*u*.023);y-=.11*u*rd(p.y,p.x);
   const scale=.82+rd(p.x+1,p.y)*.35;w*=1.16*scale;h*=1.35*scale
  }
- if(p.mon||p.boss){y-=p.buddy?companionGait(t)*u:u*(.16+Math.sin(p.x+t*.004)*.086)}
+ // Move the painted companion, its shadow and the tap target together.
+ if(animPal?.nuzzle)x+=(animPal.flip?1:-1)*Math.max(w,h)*animPal.nuzzle;
+ if(p.mon||p.boss){y-=p.buddy?(animPal?.lift??companionGait(t))*u:u*(.16+Math.sin(p.x+t*.004)*.086)}
  
  if(p.pad&&!motionLow)y-=u*(.18+Math.sin(t*.0028+p.pad)*.16);
  if(p.id==='port'&&!motionLow)y+=Math.sin(t*.002)*u*.06;
@@ -346,12 +350,12 @@ function renderMap(t){
  }
  if((p.hero||p.buddy)&&!motionLow)silkTrail(t,x,y,u);
  if(p.hero&&mount()){rideWake(motionLow?0:t,x,y,u);if(mount()==='fly')y-=u*(.58+(motionLow?0:.09*Math.sin(t*.005)))}
- if(p.hero&&!motionLow)y-=fieldStride.lift(t)*u;
+ if(p.hero&&!motionLow)y-=(animatedHero?acting.lift:fieldStride.lift(t))*u;
  c.save();
- if(grass||p.hero||p.buddy)trailMotion.pose(p,t,x,y,u);
- if(p.who&&p.id)harbourLife.greet(p,t,x,y);
- if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u);
- const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||(character&&facing===3)||p.mon&&(p.buddy?tx>=p.x:p.x<16);
+ if(grass||p.hero&&!animatedHero||p.buddy&&!animPal)trailMotion.pose(p,t,x,y,u);
+ if(p.who&&p.id&&(!human||p.id==='villager'&&S.i===6))harbourLife.greet(p,t,x,y);
+ if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u,facing);
+ const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&(animatedHero?acting.flip:dir===3&&im!==folk[dir]))||(character&&facing===3)||p.mon&&(p.buddy?(animPal?.flip??tx>=p.x):p.x<16);
  if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
@@ -368,7 +372,7 @@ function renderMap(t){
  }else if(!p.challenge&&!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
  if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h,p.mon||p.buddy?null:im,mirrored);
- const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
+ const drawn=p.buddy?(animPal?fieldActing.paint(animPal,p.mon,t,x,y,w,h):paintPartner(p.mon,t,x,y,w,h)):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
  if(garden)landscape.terrace(c,t,x,y,u,S.i);
  else if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,x,y,w,h,t,p.obj,p.pace||0,p.stride||0);
  else if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
