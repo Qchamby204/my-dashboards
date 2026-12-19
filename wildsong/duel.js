@@ -15,8 +15,23 @@ function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:kind==='road'&&Number.isInteger(match.openingSlot)&&S.team[match.openingSlot]?.hp>0?match.openingSlot:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or lower its HP to half to befriend it.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Choose Befriend to earn '+names[ids[0]]+'’s trust.':title+' sent out '+names[ids[0]]+'!'};
  S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
+// Old trainer checkpoints could be saved after the last KO and XP, while
+// settling the walk back to the map. Never replay the move or the XP.
+function completedTrainerWin(save){
+ const b=save?.battle;
+ return b?.kind==='road'&&Number.isInteger(b.routeId)&&b.foes?.length>0&&
+  b.index===b.foes.length-1&&b.foes.every(m=>m.hp===0)&&save.team.some(m=>m.hp>0)
+}
+function recoverTrainerWin(){
+ if(!B||S.battle!==B||!completedTrainerWin(S))return false;
+ const paid=has('trainer'+B.routeId+'-');
+ finish('win',paid);
+ return true
+}
 function showBattle(){
- playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
+ playMode('battle');B=S.battle;vaultMode=S.area==='vault';busy=false;
+ if(recoverTrainerWin())return;
+ predict();toolsUI();
  // Old checkpoints include the instructions that were on screen at save
  // time. Replace only those stale prompts, leaving turn state untouched.
  if(wild()&&(/Tap Duet to /.test(B.log)||B.log==='Guard a heavy hit or reach half HP to sing.')){
@@ -214,7 +229,7 @@ function swapTo(i){
  if(gift||transfer||gust)relayLight(true,gust?'#68ffdf':accents[affinity[ally().id]])
 }
 async function turn(action,value,i){
- if(busy||mode!=='battle')return;
+ if(busy||mode!=='battle'||recoverTrainerWin())return;
  if(action==='finale'&&(!canFinishSong()||value!==ally().id||i!==B.turn))return;
  const reply=action==='duet'?submitDuet():null;
  if(action==='duet'&&!reply)return;
@@ -343,14 +358,31 @@ function recoverAfterWild(result){
  }
  return notes.length?'<div class="bondUp">'+notes.join(' · ')+'</div>':''
 }
-function finish(result){
+function finish(result,paid=false){
+ if(!B)return;
  if(B.kind==='echo')return finishEcho(result);
- busy=false;let i=S.i,a=locationData(),kind=B.kind,w=wild(),m=opponent(),first=!S.flags[kind+i],reward=0,story='',title='',extra='',button=railMode()?'Back to the line':'Back to island',after=closeUI;
- const bondNotes=battleBonds(result)+settleRival(result);
+ busy=B.kind==='road';let i=S.i,a=locationData(),kind=B.kind,w=wild(),m=opponent(),first=!S.flags[kind+i],reward=0,story='',title='',extra='',button=railMode()?'Back to the line':'Back to island',after=closeUI;
+ const roadWin=kind==='road'&&result==='win';
+ // Patrols 20+ also remember ground coordinates and manage their own route.
+ const walking=roadWin&&B.routeId<20;
+ const routeGoal=walking?chapterState().resumeRoute:null;
+ const interruptedWalk=paid&&walking&&!!routeGoal;
+ const bondNotes=paid?'':battleBonds(result)+settleRival(result);
  if(w&&result==='caught'&&(B.sight==null||S.flags.firstWild))S.flags.taught=1;
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(B.rangerBonus===i+1&&(result==='caught'||result==='win'))flag('rangerBonus-');
- if(result==='loss'){
+ if(paid){
+  title=B.title+' • Victory';story='Your win and rewards were already saved.';button='Return to trail';
+  // These two regions used to check the walk before granting their local
+  // prize. A rematch always has an extra foe and earns no first-win prize.
+  if(interruptedWalk&&B.routeId>=14&&(i===2||i===3)){
+   const d=trainerData(B.routeId);
+   if(B.foes.length===d.ids.length){
+    const local=i===2?coalWin:fernWin;
+    story=local(B.routeId,d,true).story
+   }
+  }
+ }else if(result==='loss'){
  title='Back to safety';if(kind!=='trailCaptain'&&!(kind==='road'&&B.advanced)){S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22]}for(let u of S.team){u.hp=maxhp(u);u.used={}}
  story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';battleSfx.settle();
  if(kind==='road'&&B.advanced){
@@ -465,12 +497,23 @@ function finish(result){
  if(B.event){
   story+='<p>'+settleExhibition(result)+'</p>';after=pavilion;button='Back to the Pavilion'
  }
- const lesson=reserveLesson(result);
- let destination=B.resumeWalk,gained=recoverAfterWild(result)+gainBars(B.gains)+(lesson?.text||''),rewards=B.rewards.slice(),evos=rewards.filter(r=>r.from);
- S.safe=4;S.battle=null;B=null;save();showMap();
+ // An interrupted walk stopped before the reserve partner's lesson.
+ const lesson=!paid||interruptedWalk?reserveLesson(result):null;
+ let destination=B.resumeWalk,gained=(paid?'':recoverAfterWild(result))+gainBars(B.gains)+(lesson?.text||''),rewards=(B.rewards||[]).slice(),evos=rewards.filter(r=>r.from);
+ const summary=roadWin?{title:B.title,turn:B.turn,ko:B.foes.map(f=>f.id),winner:ally().id}:null;
+ const resumeGoal=typeof routeGoal==='string'&&routeGoal!=='coach'+B.routeId?routeGoal:null;
+ if(walking)chapterState().resumeRoute=null;
+ S.safe=4;S.battle=null;B=null;busy=false;save();showMap();
  if(result==='run'){if(kind==='legend'&&m.id===141)return fernRoom(5);if(under)return openDive();if(after===coveIntro)return coveIntro();if(destination&&thingsMap.has(destination))go(destination,true);toast(kind==='legend'?'The legend will wait at the altar.':'Slipped away safely.');return}
  let levels=rewards.filter(r=>r.lv).map(r=>'<div>'+names[r.id]+' reached Lv. '+r.lv+(r.skill?' • Unlocked '+moves[r.skill].name:'')+'</div>').join('');
  function results(){
+ // A cold battle resume has no map until showMap() generates this island.
+ if(resumeGoal&&thingsMap.has(resumeGoal)){
+  button='Resume walk';after=()=>go(resumeGoal,true)
+ }
+ if(summary&&typeof battleReport!=='undefined'){
+  return battleReport.show({title,story,bondNotes,gained,levels,extra,after,button,summary})
+ }
  if(destination&&thingsMap.has(destination)&&result!=='loss'&&after===closeUI){
  let place=thingsMap.get(destination).label||'treasure';
  button='Continue to '+place;after=()=>go(destination,true);

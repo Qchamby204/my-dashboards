@@ -23,6 +23,7 @@ function saveDuration(d){
  return m>=60?Math.floor(m/60)+' h '+m%60+' min':m?m+' min':'<1 min'
 }
 function savePlace(d){
+ if(completedTrainerWin(d))return 'Victory ready';
  return d.battle?'In battle':d.area==='soundings'&&surveys[d.soundings?.index]?surveys[d.soundings.index].name:d.area==='rail'?stops[d.i].name:areas[d.i].n
 }
 function saveRibbon(d,n){

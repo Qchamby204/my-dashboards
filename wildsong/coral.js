@@ -66,12 +66,11 @@ function pearlTrainer(n){
  return {actor,title,ids,line}
 }
 const reefWins=()=>[14,15,16].filter(n=>has('trainer'+n+'-',1)).length;
-function pearlWin(n,d,fresh,dest){
+function pearlWin(n,d,fresh){
  const count=reefWins(),s=reefState();
  if(fresh)s.pearls=(s.pearls||0)+3;
  if(fresh&&count===3){s.fins=true;S.items.prism+=2}
- const walk=dest&&thingsMap.has(dest)&&dest!=='coach'+n;
- return {title:d.title+' • Victory',story:(fresh?'Two nectars, a moon nectar and three pearls. ':'')+count+' / 3 reef trainers.'+(fresh&&count===3?' Two Prism crystals and silver fins! Your dive speed is up by 25%.':''),button:walk?'Resume walk':'Return to the coast',after:walk?()=>go(dest):closeUI}
+ return {title:d.title+' • Victory',story:(fresh?'Two nectars, a moon nectar and three pearls. ':'')+count+' / 3 reef trainers.'+(fresh&&count===3?' Two Prism crystals and silver fins! Your dive speed is up by 25%.':''),button:'Return to the coast',after:closeUI}
 }
 function keyZone(){
  for(const [,label,,x,y] of reefLandmarks)if(Math.hypot(S.x-x,S.y-y)<5.6)return label;

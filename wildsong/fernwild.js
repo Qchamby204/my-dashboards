@@ -61,10 +61,10 @@ function fernCoach(n){
  return {actor,title,room,ids,line}
 }
 const fernWins=()=>[14,15,16,17,18].filter(n=>has('trainer'+n+'-',3)).length;
-function fernWin(n,d,fresh,dest){
- const f=grove(),wins=fernWins(),resume=dest&&dest!=='coach'+n&&thingsMap.has(dest);
+function fernWin(n,d,fresh){
+ const f=grove(),wins=fernWins();
  if(fresh){f.seeds=(f.seeds||0)+3;if(wins===5){f.medal=true;S.items.prism+=3}}
- return {title:d.title+' • Victory',story:wins+'/5 woodland trainers.'+(fresh?' You earned three sunseeds, two nectars and a moon nectar.':'')+(fresh&&wins===5?' You earned the Branch Medal, three Prism crystals and access to the secret fifth trail.':''),button:resume?'Keep walking':'Back to Fernwild',after:resume?()=>go(dest):closeUI}
+ return {title:d.title+' • Victory',story:wins+'/5 woodland trainers.'+(fresh?' You earned three sunseeds, two nectars and a moon nectar.':'')+(fresh&&wins===5?' You earned the Branch Medal, three Prism crystals and access to the secret fifth trail.':''),button:'Back to Fernwild',after:closeUI}
 }
 const fernZone=()=>groves.find(([,,x,y])=>Math.hypot(x-S.x,y-S.y)<6)?.[1]||(S.x>=26&&S.x<45&&S.y>46&&S.y<60?'Petal Lane':'');
 function fernFolk(t){
