@@ -278,6 +278,7 @@ function wildPose(p,t,x,y,u){
  const bounce=spot&&n===1&&!motionLow?.26*drift:doze?.18:!flying&&Math.cos(beat*2)>.64&&!looks?.1:0;
  const flip=looks?tx>=p.x:Math.cos(beat*1.37)>0;
  if(spot&&n===5&&!ferryDone(5)){
+  touchpoints.mark(p,x,y,p.w*u,p.h*u);
   const flick=motionLow?0:Math.sin(beat*2.2);
   for(let j=0;j<5;j++)watchSpark(x+(j-2)*u*.48,y-u*(.43+.39*Math.sin(j*.85)+.062*flick),u*.23,'#fff3b2');
   return
@@ -286,6 +287,7 @@ function wildPose(p,t,x,y,u){
  const scale=Math.min(p.w/im.naturalWidth,p.h/im.naturalHeight)*u;
  const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
  const px=x+dx*u,py=y-u*(.06+lift);
+ touchpoints.mark(p,px,py,w,doze?h*.81:h);
  c.save();c.translate(px,y-u*.09);
  c.beginPath();c.ellipse(0,0,w*.37,u*.134,0,0,7);c.fillStyle='#16274159';c.fill();
  if(roaming)forage(p,sky,beat,u,h,flip,looks,doze,awakened);

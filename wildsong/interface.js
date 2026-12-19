@@ -1,30 +1,4 @@
 'use strict';
-let stick=null,stickDirection=-1;
-function stopStick(){
- if(stick?.ring)stick.ring.remove();
- stick=null;stickDirection=-1
-}
-function bindStick(){
- canvas.addEventListener('pointerdown',e=>{
- if(mode!=='map'||over.innerHTML||busy||stick||e.button!==0)return;
- canvas.setPointerCapture?.(e.pointerId);
- stick={x:e.clientX,y:e.clientY,id:e.pointerId};path=[];targetTile=null;onArrival=null;routeFeedback()
- });
- canvas.addEventListener('pointermove',e=>{
- if(!stick||stick.id!==e.pointerId)return;
- if(over.innerHTML||mode!=='map'||busy)return stopStick();
- const dx=e.clientX-stick.x,dy=e.clientY-stick.y,d=Math.hypot(dx,dy);
- if(!stick.ring&&d<11)return;
- if(!stick.ring){
- const el=stick.ring=document.createElement('div');el.className='steer';el.innerHTML='<i></i>';
- el.style.left=stick.x+'px';el.style.top=stick.y+'px';$('sparks').append(el)
- }
- stickDirection=d<10?-1:Math.abs(dx)>Math.abs(dy)?dx>0?3:1:dy>0?0:2;
- const f=Math.min(1,32/(d||1));stick.ring.firstChild.style.transform='translate('+dx*f+'px,'+dy*f+'px)'
- });
- canvas.addEventListener('pointerup',e=>{if(stick?.id!==e.pointerId)return;let tap=!stick.ring;stopStick();if(tap)mapTap(e)});
- canvas.addEventListener('pointercancel',stopStick);canvas.addEventListener('lostpointercapture',stopStick);window.addEventListener('blur',stopStick)
-}
 function railWeather(t,X,Y,u){
  c.save();
  for(let j=0;j<6;j++){

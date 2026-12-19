@@ -127,7 +127,7 @@ const coastlineCamera=(()=>{
   return null
  }
  function mark(p,x,y,w,h){
-  if((p.id||p.buddy)&&y>=this.edge+6&&h>10)this.hit.push({p,x,y,w,h})
+  if((p.id||p.buddy||p.hero||p.peek)&&y>=this.edge+6&&h>10)this.hit.push({p,x,y,w,h})
  }
  function shadow(img,x,y,w,h,alpha){
   if(!img.naturalWidth||h<15||w<12||y<this.h*.28)return;

@@ -1,0 +1,155 @@
+/* The same stitched pennant carries the island crest in every scene. */
+#game #scriptStage{outline:0;--glint:#ffdf8d;--edge-light:#ffe08036}
+#game #scriptStage[data-actor="0"]{--voice:#a1f4e4;--glint:#7fe4d7;--edge-light:#53ffd038}
+#game #scriptStage[data-actor="4"]{--voice:#ffe29c;--glint:#ffbd79;--edge-light:#ffaf5447}
+#game #scriptStage:is([data-actor="5"],[data-actor="18"]){--voice:#b4e7ff;--glint:#8ddafb;--edge-light:#79bcff44}
+#game #scriptStage[data-actor="15"]{--voice:#ded0ff;--glint:#c2abff;--edge-light:#c18df049}
+#game #scriptStage #chapter{isolation:isolate;pointer-events:none}
+#game #scriptStage #chapter::before,#game #scriptStage #chapter::after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ inset:-7px -36px -8px calc(-1 * var(--edge-x) - 8px);
+ clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%);
+ background:linear-gradient(94deg,#ae7937,#fff0b7 63%,#de9948)
+}
+#game #scriptStage #chapter::after{
+ inset:-6px -33px -7px calc(-1 * var(--edge-x) - 8px);
+ background:linear-gradient(90deg,#081730,#16385a 60%,#0c233f),
+  linear-gradient(#234065,#091933);
+ box-shadow:inset 0 3px #07152e,inset 0 4px #ffda8333,inset 0 -3px #07152e,inset 0 -4px #ffda8333
+}
+#game #scriptStage #chapter b{display:block;overflow-wrap:anywhere}
+#game #scriptStage #chapter img{filter:drop-shadow(0 2px 3px #0008)}
+#game #scriptStage #speech .byline i{
+ background:linear-gradient(90deg,var(--glint),#ffe29b55 70%,transparent)
+}
+#game #scriptStage #speech .byline i:before{background:var(--glint);box-shadow:7px -7px 0 -1px var(--glint)}
+#game #scriptStage #speech .byline span{overflow-wrap:anywhere}
+#game #scriptStage #speech .sceneBody small{
+ font-size:clamp(15px,2.02vmin,20px);line-height:1.3;text-wrap:pretty
+}
+#game #scriptStage[data-reading=line]{cursor:pointer;touch-action:manipulation}
+#game #scriptStage[data-reading=line] .sceneTools{cursor:default}
+#game #scriptStage #speech .pips{max-width:43%;gap:clamp(5px,1.5vw,10px)}
+#game #scriptStage #speech .pips .lit{color:var(--glint)}
+#game #scriptStage #speech .pips .lit:not(:has(+.lit)){
+ background:#fff7df;box-shadow:0 0 0 2px #0b1e37,0 0 0 3px var(--glint),0 0 12px 1px var(--glint)
+}
+#game #scriptStage[data-motion=live][data-reading=line] .btn:only-child::after{
+ display:inline-block;animation:readAlong 1.8s ease-in-out infinite
+}
+@keyframes readAlong{0%,55%,100%{translate:0 0}75%{translate:4px 0}}
+
+/* Pan into the closed gates and pull back when the chain gives way. */
+#game #scriptStage[data-blocking=call] #panorama{transform-origin:45% 31%;background-position:46% 20%}
+#game #scriptStage[data-blocking=flock] #panorama{transform-origin:49% 32%;background-position:49% 14%}
+#game #scriptStage[data-motion=live]:is([data-blocking=call],[data-blocking=flock]) #panorama{
+ animation:quayReveal 1.1s cubic-bezier(.16,.74,.21,1) both,reelTide 19s ease-in-out 1.1s alternate infinite
+}
+@keyframes quayReveal{from{transform:scale(1.1)}to{transform:scale(1.005)}}
+#game #scriptStage[data-blocking=call] .nameform input:focus{
+ border-color:#fff0aa;box-shadow:0 0 0 3px #5cd4ee57,inset 0 2px 8px #041832ab;background:#10334f
+}
+#game #scriptStage[data-blocking=call] .nameform input{border-radius:9px}
+#game #scriptStage[data-blocking=call] .replies .btn.primary{
+ min-height:49px;box-shadow:0 0 0 2px #432514,0 0 0 3px #ffd888bb,inset 0 -4px #bd70212e,0 5px 18px #0005
+}
+/* Keep the full painted figure and the two chicks in view above the text. */
+@media(min-aspect-ratio:5/3) and (min-height:531px){
+ #game #scriptStage:is([data-blocking=call],[data-blocking=flock]) #panorama{
+  height:96%;background-position-y:30%
+ }
+}
+@media(max-aspect-ratio:4/5){
+ #game #scriptStage[data-blocking=call] #panorama{height:73%;background-position:45% 23%}
+ #game #scriptStage[data-blocking=flock] #panorama{height:77%;background-position:52% 15%}
+ #game #scriptStage[data-blocking=call] #speech .nameform{margin-top:12px}
+ #game #scriptStage[data-blocking=call] #speech .nameform input{max-width:none}
+ #game #scriptStage[data-blocking=call] .replies,#game #scriptStage[data-blocking=call] .btn{width:100%}
+}
+@media(max-width:520px){
+ #game #scriptStage #chapter{max-width:calc(100% - 174px);gap:5px}
+ #game #scriptStage #chapter:has(+.sceneTools button:nth-child(3)){max-width:calc(100% - 226px)}
+ #game #scriptStage #chapter::before{right:-25px}
+ #game #scriptStage #chapter::after{right:-22px}
+ #game #scriptStage #chapter b{font-size:15px}
+ #game #scriptStage #chapter small{font-size:10px;letter-spacing:.07em}
+ #game #scriptStage #chapter b,#game #scriptStage #chapter small{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden
+ }
+ #game #scriptStage #chapter small{-webkit-line-clamp:1}
+ #game #scriptStage .sceneTools button.icon{width:42px;height:43px}
+}
+
+/* One key light follows the speaker across a two-shot. Keep both faces
+   visible when space is tight and align their eyelines in a handoff. */
+#game #scriptStage[data-blocking=pair] #castFrame{--bounce:var(--edge-light)}
+#game #scriptStage[data-blocking=pair] #castFrame [data-speaking=false]{
+ transform:translateY(1%) scale(.92);filter:brightness(.78) saturate(.78) drop-shadow(0 7px 9px #031533a6)
+}
+#game #scriptStage[data-blocking=pair] #castFrame [data-speaking=true]::before{inset:-13% -22% -4%}
+#game #scriptStage[data-motion=live][data-blocking=pair] #castFrame [data-speaking]>:is(img,.sewnPortrait){
+ animation:actorBreath 4.7s ease-in-out alternate infinite;transform-origin:50% 95%
+}
+#game #scriptStage[data-motion=live][data-blocking=pair] #castFrame [data-speaking=true]>:is(img,.sewnPortrait){
+ animation:actorBreath 3.8s ease-in-out alternate infinite
+}
+#game #scriptStage[data-motion=live][data-blocking=pair] #castFrame{
+ transition:translate .52s cubic-bezier(.18,.77,.3,1)
+}
+#game #scriptStage[data-blocking=pair][data-speaker=left] #castFrame{translate:2.5% 4%}
+#game #scriptStage[data-blocking=pair][data-speaker=right] #castFrame{translate:-2.5% 4%}
+#game #scriptStage[data-blocking=solo] #castFrame{--bounce:var(--edge-light)}
+#game #scriptStage[data-mood=hurt][data-blocking=solo] #panorama{
+ filter:saturate(.63) brightness(.77)
+}
+#game #scriptStage[data-blocking=solo]:is([data-mood=angry],[data-mood=resolved]) #castFrame{
+ transform:scale(1.055);transform-origin:50% 75%
+}
+#game #scriptStage[data-blocking=solo][data-response=yes] #speech small{
+ border-left:2px solid var(--glint);padding-left:.72em;margin-top:.75em;color:#bcece9
+}
+#game #scriptStage[data-blocking=solo][data-response=yes] #speech small+small{
+ border:0;padding-left:0;color:#ffe6b4
+}
+#game #scriptStage[data-response=yes][data-motion=live] #castFrame>.speaking{
+ animation:listenIn .48s cubic-bezier(.2,.76,.29,1) both,actorBreath 4.5s .5s ease-in-out alternate infinite
+}
+@keyframes listenIn{from{opacity:.26;translate:4% 4%;transform:scale(.89)}to{opacity:1;translate:0 0;transform:none}}
+
+/* No preselected answer. Each row is a full target with a small diamond
+   pointer which lights on keyboard focus and press. */
+#game #scriptStage[data-reading=choice] .sceneFoot .pips{display:none}
+#game #scriptStage[data-reading=choice] .sceneFoot .replies{
+ flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px
+}
+#game #scriptStage[data-reading=choice] .replies .btn{
+ display:flex;align-items:center;gap:.85em;justify-content:flex-start;
+ margin:0;min-height:53px;width:100%;min-width:0;
+ padding:10px 18px;border-radius:8px 21px 8px 21px;border:1px solid #dcbb7d;
+ color:#fff5da;text-align:left;text-transform:none;
+ background:linear-gradient(114deg,#144569,#102745 75%);
+ box-shadow:inset 0 0 0 3px #0d2240,inset 0 0 0 4px #fff5ae22,0 4px 9px #020d2066
+}
+#game #scriptStage[data-reading=choice] .replies .btn:before{
+ content:"";width:.55em;height:.55em;flex:none;rotate:45deg;border:1px solid #ffdb91;background:#ffdf883b
+}
+#game #scriptStage[data-reading=choice] .replies .btn:is(:focus-visible,:active){
+ background:linear-gradient(114deg,#fff4bc,#ffbd68);color:#14243b;
+ box-shadow:inset 0 0 0 3px #ffe6a8,inset 0 0 0 4px #94573487
+}
+#game #scriptStage[data-reading=choice] .replies .btn:is(:focus-visible,:active):before{background:#0d3857;border-color:#0d3857}
+@media(hover:hover){
+ #game #scriptStage[data-reading=choice] .replies .btn:hover{border-color:#fff2bd;filter:brightness(1.19)}
+}
+@media(max-width:560px),(max-height:530px) and (orientation:landscape){
+ #game #scriptStage[data-reading=choice] .sceneFoot .replies{grid-template-columns:1fr;gap:8px}
+ #game #scriptStage[data-reading=choice] .replies .btn{min-height:46px;padding:9px 16px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #game #scriptStage[data-blocking=pair] #castFrame{translate:0 0}
+ #game #scriptStage[data-blocking=call] #panorama{background-position:38% 35%}
+ #game #scriptStage[data-blocking=call] .replies .btn.primary{min-height:41px}
+ #game #scriptStage #chapter{min-height:37px}
+ #game #scriptStage #chapter::before{top:-4px;bottom:-4px}
+ #game #scriptStage #chapter::after{top:-3px;bottom:-3px}
+}

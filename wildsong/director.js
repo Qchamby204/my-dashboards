@@ -39,8 +39,7 @@ function directScene(r,bg,opts,art){
   effects.innerHTML=sceneBreeze(i,bg);
   r.light=art
  }
- // Repeated lines keep their current pose. Briefly draw focus to the new
- // speaker after the portrait is decoded, with no typewriter delay.
+ // Keep text immediately readable when the voice changes.
  if(!motionLow){
   const by=$('speech').querySelector?.('.byline');
   by?.animate?.([{opacity:.3,translate:'-7px 0'},{opacity:1,translate:'none'}],{duration:225,easing:'ease-out'});
@@ -62,7 +61,7 @@ function sceneConversation(who,id,text,ok,leave){
  const face=wild?id:actorPicture(id,storyPortrait(id,text,{},art),true);
  const title=railMode()?stops[i].name:vaultMode?ch().vault:chapterTitles[i];
  clearToast();stopStick();focusOverlay(true);esc=leave;keys.clear();path=[];onArrival=null;targetTile=null;
- over.innerHTML='<div class="cinema fill" role="dialog" aria-label="'+safeText(who)+'" id="scriptStage" data-blocking="solo" data-motion="'+(motionLow?'still':'live')+'">'+
+ over.innerHTML='<div class="cinema fill" role="dialog" tabindex="-1" aria-label="'+safeText(who)+'" id="scriptStage" data-blocking="solo" data-motion="'+(motionLow?'still':'live')+'">'+
   '<div id="panorama" class="fill" style="background-image:url('+art+')"></div><div class="vignette fill"></div>'+
   '<div id="castFrame" class="closeup'+(wild?' wildSpeaker':'')+'">'+face+'</div>'+
   '<div id="quayAir">'+sceneBreeze(i,art)+'</div>'+
@@ -70,5 +69,7 @@ function sceneConversation(who,id,text,ok,leave){
   (leave?'<div class="sceneTools">'+ib('close','back()','Close')+'</div>':'')+
   '<div id="speech"><div class="byline pix">'+flare+'<span>'+who+'</span><i></i></div>'+
   '<div class="sceneBody"><p aria-live="polite">'+text+'</p><div class="sceneFoot"><div class="replies">'+btn(ok,'nextScene()','primary')+'</div></div></div></div></div>';
+ const shot=storyDirection.shot(wild?null:id,text,{},art);
+ storyDirection.frame(shot,ok,text,true,nextScene);
  return true
 }

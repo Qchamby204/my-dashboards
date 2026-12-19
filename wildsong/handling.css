@@ -1,0 +1,85 @@
+/* The stick and action share a baseline above the field shortcuts. Their
+   parent is transparent to hit testing so the path between them stays open. */
+#fieldControls{
+ --diameter:clamp(120px,33vw,158px);--action:clamp(76px,21vw,96px);
+ --raise:clamp(25px,4.9vh,54px);
+ display:none;position:absolute;z-index:3;pointer-events:none;align-items:center;justify-content:space-between;
+ left:calc(var(--west) + 6px);right:calc(var(--east) + 6px);
+ bottom:calc(var(--south) + var(--fieldFloor) + var(--raise));
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+#fieldControls[data-layout=right]{flex-direction:row-reverse}
+#fieldControls:is([data-layout=left],[data-layout=right]):not([hidden]){display:flex}
+#game:has(#fieldControls:is([data-layout=left],[data-layout=right])){--hasStick:none}
+@media(any-pointer:coarse),(max-width:710px),(max-height:530px){
+ #fieldControls[data-layout=auto]:not([hidden]){display:flex}
+ #game:has(#fieldControls[data-layout=auto]){--hasStick:none}
+}
+#game #expeditionHUD #prompt{display:var(--hasStick,block)}
+#game #thumbPad,#game #fieldAction{
+ flex:none;position:relative;pointer-events:auto;border-radius:50%;color:#fff6cf;
+ width:var(--diameter);height:var(--diameter);touch-action:none;
+ background:radial-gradient(closest-side,#07192f8f 50%,#0f345e79 80%,#102945ad 99%);
+ border:1.5px solid #fff3cbbb;box-shadow:0 0 0 2px #0c203955,0 5px 12px #08234442,inset 0 0 8px #0518316b
+}
+#game #thumbPad:before{
+ content:'';position:absolute;inset:19%;border-radius:50%;
+ border:1px solid #ffe6a265;background:#0b243955;box-shadow:inset 0 3px 6px #010f2480;pointer-events:none
+}
+#game #thumbGrip,.handFloat i{
+ position:absolute;inset:30%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse 90% 90% at 43% 18%,#ffffe8 0%,#ffe9a9 41%,#efac50 88%);
+ box-shadow:0 0 0 2px #142139d6,inset 0 -4px #a1583157,0 4px 5px #0e183c75;
+ border:1.5px solid #fff6c7
+}
+#thumbGrip:before{content:'';position:absolute;inset:22%;background:#7649248c;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#game #thumbPad button{
+ display:grid;place-items:center;position:absolute;width:36%;height:36%;touch-action:none;
+ transform:none;box-shadow:none;background:none;outline-offset:-2px;margin:0;padding:0;border:0;border-radius:44%;
+ color:#fff7d8;filter:drop-shadow(0 1px 2px #021531cc)
+}
+#thumbPad button:before{content:'';width:37%;height:24%;background:currentColor;clip-path:polygon(0 3%,50% 31%,100% 3%,50% 100%);rotate:var(--angle,0deg)}
+#thumbPad [data-dir="0"]{left:32%;bottom:-1%}
+#thumbPad [data-dir="1"]{top:32%;left:-1%;--angle:90deg}
+#thumbPad [data-dir="2"]{left:32%;top:-1%;--angle:180deg}
+#thumbPad [data-dir="3"]{top:32%;right:-1%;--angle:270deg}
+#game #thumbPad[data-held]{border-color:#fff6d6;background-color:#11365866}
+#thumbPad[data-facing~="0"] [data-dir="0"]:before,#thumbPad[data-facing~="1"] [data-dir="1"]:before,
+#thumbPad[data-facing~="2"] [data-dir="2"]:before,#thumbPad[data-facing~="3"] [data-dir="3"]:before{background:#ffcb58;scale:1.21}
+#game #fieldAction{
+ width:var(--action);height:var(--action);display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:3px;margin:0 9px;font:800 clamp(14px,3.7vw,17px)/1 var(--face);letter-spacing:-.02em;
+ color:#1b2d46;background:linear-gradient(#ffefbc,#ffcb60);
+ outline:2px solid #ffe69a;outline-offset:3px;border:2px solid #ffe9bb;
+ box-shadow:0 0 0 4px #0f243cef,inset 0 -5px 0 #ad612f59,0 6px 13px #0928437d
+}
+#game #fieldAction:focus-visible{outline:4px solid white}
+#game #fieldAction svg{width:34%;height:34%}
+#game #fieldAction[data-kind=heart]{background:linear-gradient(#234b6ddd,#0e243edb);color:#fff5d9;border-color:#285077;outline-color:#fff3ccc4}
+#game #fieldAction[data-kind=heart] svg{color:#ff9b80}
+#game #fieldAction[data-kind=stop]{color:#fff9e4;background:linear-gradient(#ef7259,#ab354a)}
+#game #fieldAction small{
+ position:absolute;top:calc(100% + 7px);width:max-content;max-width:min(39vw,221px);
+ font:800 14px/1.12 var(--face);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ padding:3px 9px;border-radius:16px;color:#fff4ca;background:#0a203de6;pointer-events:none;right:-10px
+}
+#game #fieldControls[data-layout=right] #fieldAction small{right:auto;left:-10px}
+#game #fieldControls[data-layout=right] #fieldAction{margin:0 9px}
+#world{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#sparks .handFloat i{position:static;width:43%;height:43%}
+.handPrefs .handSpeeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#game .handPrefs button{min-height:46px;padding:8px 4px}
+#game .handPrefs p{font-size:16px;line-height:1.3;margin:0}
+#game .handPrefs h3{margin-top:5px}
+@media(max-height:615px){
+ #fieldControls{--diameter:clamp(102px,29vh,128px);--action:clamp(66px,19vh,80px);--raise:19px}
+ #game #fieldAction{font-size:14px}
+ #game #fieldAction small{top:calc(100% + 6px);font-size:13px}
+}
+@media(max-height:345px){
+ #fieldControls{--diameter:98px;--action:64px;--raise:15px}
+ #game #fieldAction{font-size:13px}
+}
+@media(max-width:380px){
+ #game .handPrefs .handSpeeds button{font-size:14px;letter-spacing:-.04em}
+}

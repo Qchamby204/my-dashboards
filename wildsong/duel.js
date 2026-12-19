@@ -21,7 +21,7 @@ function showBattle(){
  ${arenaScenery()}<div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
  </div><div class="console"><div class="consoleIn"><div id="statusline"></div><div class="stageBank" id="stageBank"><div id="commands"></div></div></div></div></div>`;
- updateBattle();promptLead()
+ battleHands.attach();updateBattle();promptLead()
 }
 const ally=()=>party()[B.ally],opponent=()=>B.foes[B.index],wild=()=>B.kind==='wild'||legendFight();
 const useLeft=(m,k)=>moves[k].pp-(m.used[k]||0);
@@ -51,13 +51,9 @@ function updateBattle(){
  const cue=battleCue();
  $('friend').dataset.ready=String(!busy&&releaseReady());
  $('enemy').dataset.ready=String(!busy&&duetReady());
- $('commands').innerHTML=`<div class="grid moveGrid">${moveChoices().map((k,j)=>{
- const m=moves[k],eff=strong(m.t,affinity[e.id]),count=useLeft(a,k);
- return `<button class="moveBtn" style="${duelStageArt.card(m.t)}" ${busy||!count?'disabled':''} data-move="${k}" onpointerenter="if(event.pointerType==='mouse')hintMove(this.dataset.move)" onpointerleave="hintMove()" onfocus="hintMove(this.dataset.move)" onblur="hintMove()" onclick="pickMove(this.dataset.move)">
- <span class="moveGlyph"><img class="elementJewel" src="enamel/${m.t}.webp" alt=""></span><div class="line"><b>${m.name}</b><small>${k==='last'?'∞':count+'/'+m.pp}</small></div>
- <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
- }).join('')}</div>
- <div class="grid actGrid">${battleCommands(cue)}</div>`;
+ $('commands').innerHTML=`<div class="grid moveGrid" role="group" aria-label="Moves">${moveChoices().map(battleHands.move).join('')}</div>
+ <div class="grid actGrid" role="group" aria-label="Battle actions">${battleCommands(cue)}</div>`;
+ battleHands.draw()
 }
 function battleCommands(cue){
  const swap=swapFree()||windBeat()==='gust'||livePass();
@@ -72,19 +68,18 @@ function battleCommands(cue){
  }else{
   buttons.push(guard,['note',B.h===4&&!B.finaleId?'Finale':'Harmony','harmonyAction()',B.h===4?'primary':''])
  }
- return buttons.map(([icon,label,act,cls,disabled])=>btn(
-  (icon==='duet'?ico('note'):battleAction(icon))+label,act,icon===cue?'cued':cls,busy||disabled
- )).join('')
+ return buttons.map(([icon,label,act,cls,disabled])=>battleHands.action(icon,label,act,icon===cue?'cued':cls,disabled)).join('')
 }
 function battleHelp(){
  if(busy)return;
  modal('Battle guide','<div class="stack">'+
   (wild()?'<p><b>Duet.</b> Listen or follow the notes to make a friend. Legends listen after you Guard a heavy hit or bring them to half HP. Chimes are optional. Gentle tap leaves at least 1 HP.</p>':'')+
-  '<p><b>Moves.</b> Preview a move before committing. The striped HP bar shows the damage range before critical hits. Green means a strong matchup. Tap the enemy’s next move for a full forecast.</p>'+
+  '<p><b>Moves.</b> Tap a move to use it. Slide off to cancel a tap. Hold a move or tap Preview to compare attacks, then choose Use or Cancel. The striped HP bar shows the damage range before critical hits. Green means a strong matchup. Tap the enemy’s next move for a full forecast.</p>'+
   '<p><b>Guard.</b> Block 80% of an incoming hit. Guard a heavy attack for two notes. The first perfect block staggers each foe. Guard rests for one turn.</p>'+
   '<p><b>Harmony.</b> Earn a note per move, two when you change moves. Tap the meter to spend notes on healing, switching or your partner’s special ability. Four notes boost your next hit by 65% unless you choose Hold.</p>'+
   '<p><b>Finale.</b> Spend all four notes to strike first and gain a special effect. Once per fight. A wild opponent keeps at least 1 HP.</p>'+
   '<p><b>Party.</b> Switch for free after a knockout in Story and Standard trainer matches. Other switches and items normally cost a turn. You decide which new moves to learn.</p>'+
+  '<p><b>Keyboard.</b> Arrow keys move between commands. Enter selects. Use 1–4 for moves, V to preview and Esc to cancel. P opens Party, B opens Bag and H opens Harmony. D starts a Duet and G guards when available.</p>'+
   btn('Battle plan','tacticsMenu()','sea')+btn('Back to battle','closeUI()','primary')+'</div>')
 }
 function chance(k){

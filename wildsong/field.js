@@ -1,6 +1,6 @@
 'use strict';
 // Weighted routes favour worn paths. Only automatic navigation uses this policy.
-let trailCache,stepMs=116,footfall=0,walkingFrames=[],hitSigns=[],motionLow=false;
+let trailCache,stepMs=116,walkingFrames=[],hitSigns=[],motionLow=false;
 function prepareWalk(){
  for(let k=0;k<9;k++)walkingFrames[k]=artLoad(travellerSrc('w'+k))
 }
@@ -48,7 +48,7 @@ function walkFrame(t=performance.now()){
  return sprite?.naturalWidth?sprite:standing?.naturalWidth?standing:folk[dir]
 }
 function footstep(){
- footfall=performance.now();
+ trailMotion.land(performance.now());
  if(!sound||quick||S.steps%2!==0)return;
  let k=terrain(S.x,S.y);
  tone(k==='='?138:k==='g'?355:189,.058,.012,k==='g'?'sine':'triangle')
@@ -60,15 +60,16 @@ function walkingGoal(){
 }
 function routeFeedback(){
  if(mode==='map'&&thingsMap&&screenEl.innerHTML){redrawCompass();pointGuide()}
- let p=onArrival&&thingsMap.get(onArrival),goButton=$('goKey');
+ fieldHands.refresh();
+ let goButton=$('goKey');
  if(!goButton)return;
- let running=!!p&&!!(path.length||clock);
+ let running=walkingRoute();
  goButton.innerHTML=running?ico('stop')+' Stop':firstWalk()?ico('pin')+' Trail':ico('run')+' Go';
  goButton.setAttribute?.('aria-label',running?'Stop walking':firstWalk()?'Show the trail to your goal':'Walk to objective');
  goButton.classList?.toggle('halt',running)
 }
 function quickGo(){
- if(onArrival&&(path.length||clock)){onArrival=null;targetTile=null;path=[];routeFeedback();return}
+ if(walkingRoute())return haltRoute();
  if(firstWalk()&&!portBearing()&&bestTrail(thingsMap.get(taskId()))?.length)return pointToGoal();
  go(portBearing()?.id||taskId())
 }
@@ -119,13 +120,6 @@ function fieldLife(t,X,Y,u){
  c.fillStyle='rgba(255,255,242,'+(.6*(1-f))+')';c.beginPath();c.arc(X(p.x+.81+f*.56+Math.sin(f*7)*.13,p.y),Y(p.y-2.59-f*2.1),u*(.065+.23*f),0,7);c.fill()
  }
  }
- const elapsed=t-footfall;
- if(elapsed>=0&&elapsed<310){
- let g=terrain(S.x,S.y)==='g',a=elapsed/310;
- for(let j=0;j<5;j++){
- c.fillStyle=g?j%2?'#7cbd35':'#d2ff68':vaultMode?'#cbecff':j%2?'#fff1a3':'#f6e1a2';
- c.globalAlpha=(1-a)*.67;c.fillRect(X(oldX+(j-2)*a*.23,oldY),Y(oldY+.35-Math.sin(a*Math.PI)*(j%3+1)*.095),u*.064,u*.047)
- }}
  if(!vaultMode&&[0,1,3].includes(S.i)){
  for(let j=0;j<21;j++){
  let phase=t*.00042+j*5,px=(rd(j+5,57)*innerWidth+t*.016)%(innerWidth+32)-16,py=(rd(814,j)*innerHeight+t*.023)%(innerHeight+32)-16;

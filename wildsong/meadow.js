@@ -4,14 +4,14 @@
 // belongs to the rendered island. Looking at a creature never registers it,
 // moves a quest marker, edits a save or consumes an encounter roll.
 const wildMeadow=(()=>{
- let board,owner,island,spots=[],hits=[],approach;
+ let board,owner,island,spots=[],approach;
  const free=()=>coastFree()&&!S.intro&&!S.quiet&&!S.safe&&!mount()&&!onArrival&&
   !!(S.flags.firstWild||S.crests)&&S.i<=S.crests&&grassFocus()?.i!==S.i&&
   !fieldTracking()&&S.scent?.i!==S.i&&!over.firstElementChild;
  const distance=p=>Math.abs(S.x-p.x)+Math.abs(S.y-p.y);
  function prepare(){
   if(board===map&&owner===S&&island===S.i)return;
-  board=map;owner=S;island=S.i;hits=[];spots=[];approach=null;
+  board=map;owner=S;island=S.i;spots=[];approach=null;
   // Draw candidates from ordinary native species only. The intersection
   // with the tile pool excludes weather guests, rescues and local surprises.
   const native=areas[island].w.filter(id=>!starters.includes(id)&&!mythicArt(id)&&!areas.some(a=>a.rare===id));
@@ -74,11 +74,10 @@ const wildMeadow=(()=>{
   const p=approach.p;approach=null;
   return meet(p)
  }
- function tap(e){
+ function tap(p){
   if(!free()||board!==map||owner!==S||island!==S.i)return false;
-  const h=hits.findLast(v=>Math.abs(e.clientX-v.x)<=v.rx&&Math.abs(e.clientY-v.y)<=v.ry);
-  if(!h||!present(h.p))return false;
-  const p=h.p,steps=route(S.x,S.y,p.x,p.y,true);
+  if(!spots.includes(p)||!present(p))return false;
+  const steps=route(S.x,S.y,p.x,p.y,true);
   if(!steps||steps.length>Math.max(12,distance(p)*2)){
    toast('Find a path closer to the grass.');return true
   }
@@ -88,7 +87,6 @@ const wildMeadow=(()=>{
   return true
  }
  function populate(list,view,u,w,h){
-  hits=[];
   if(!free())return;
   prepare();
   for(const p of spots){
@@ -142,7 +140,7 @@ const wildMeadow=(()=>{
    }
   }
   c.restore();
-  if(!(c.globalAlpha<.34))hits.push({p,x:px,y:py-h*.45,rx:Math.max(19,w*.53),ry:Math.max(19,h*.54)})
+  if(!(c.globalAlpha<.34))touchpoints.mark(p,px,py,w,h)
  }
  return {populate,draw,tap,nearest,meet,arrive,preview:()=>reveal(nearest(0))}
 })();

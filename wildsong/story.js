@@ -19,7 +19,7 @@ let reel=null,heroName='Rowan',slot=0,chapterSound=false;
 function reelStart(title,bg,rows,end,opts={}){
  clearToast();closeUI();focusOverlay(true);keys.clear();path=[];onArrival=null;targetTile=null;
  reel={title,bg,rows,end,opts,n:0};chapterSound=true;
- over.innerHTML='<div class="cinema fill" id="scriptStage" role="dialog" aria-label="Story"><div id="panorama" class="fill"></div><div class="vignette fill"></div><div id="castFrame"></div><div id="quayAir"></div><div id="chapter" class="label"></div><div class="sceneTools">'+ib(sound?'sound':'mute','sceneSound()','Toggle sound')+(opts.skip?(departure?.before?ib('close','cancelDeparture()','Cancel reset'):'')+btn('Skip','skipReel()','small'):opts.exit?ib('close','exitReel()','Leave scene'):'')+'</div><div id="speech"></div></div>';
+ over.innerHTML='<div class="cinema fill" id="scriptStage" tabindex="-1" role="dialog" aria-label="Story"><div id="panorama" class="fill"></div><div class="vignette fill"></div><div id="castFrame"></div><div id="quayAir"></div><div id="chapter" class="label"></div><div class="sceneTools">'+ib(sound?'sound':'mute','sceneSound()','Toggle sound')+(opts.skip?(departure?.before?ib('close','cancelDeparture()','Cancel reset'):'')+btn('Skip','skipReel()','small'):opts.exit?ib('close','exitReel()','Leave scene'):'')+'</div><div id="speech"></div></div>';
  renderLine()
 }
 function sceneSound(){toggleSound();over.querySelector('.sceneTools button').innerHTML=ico(sound?'sound':'mute')}
@@ -29,7 +29,7 @@ function captureSceneInput(o={}){
  if(o.input)heroName=Array.from(($('heroInput')?.value||'').replace(/[^\p{L}\p{M}0-9 '’\-]/gu,'').trim()).slice(0,16).join('')||'Rowan';
 }
 function skipReel(){let cb=reel.opts.skip;if(!cb)return;captureSceneInput(reel.rows[reel.n][2]);reel=null;chapterSound=false;closeUI();cb()}
-function renderLine(){
+function renderLine(answer){
  let r=reel,[who,sentence,opts={}]=r.rows[r.n];
  let bg=opts.bg||r.bg;
  const art=scenePainting(r,bg,opts),speech=$('speech');
@@ -41,19 +41,23 @@ function renderLine(){
  let name=opts.by|| (face===null?who:face===0?(r.opts.opening&&!S?safeText(heroName):player()):castNames[face]);
  let line=typeof sentence==='function'?sentence():sentence;
  if(opts.playCall)line+=whistleKeys();
- let acts=opts.choices?opts.choices.map(([label],i)=>btn(safeText(label),'nextLine('+i+')',i?'':'primary')).join(''):btn(opts.ok||(r.n===r.rows.length-1?r.opts.ok||'Continue':'Next'),'nextLine()','primary');
+ const action=opts.ok||(r.n===r.rows.length-1?r.opts.ok||'Continue':'Next');
+ let acts=opts.choices?opts.choices.map(([label],i)=>btn(safeText(label),'nextLine('+i+')',i?'':'primary')).join(''):btn(action,'nextLine()','primary');
  speech.innerHTML=`<div class="byline pix">${flare}<span>${name}</span><i></i></div><div class="sceneBody"><p aria-live="polite">${line}</p>${opts.input?'<label class="nameform">Your name <input maxlength="16" value="'+safeText(heroName)+'" id="heroInput" autocomplete="off" autocapitalize="words"></label>':opts.pet?'<label class="nameform crewName">Nickname<input id="starterName" maxlength="12" placeholder="'+names[S.starter]+'" autocomplete="off"></label>':''}<div class="sceneFoot"><div class="pips">${r.rows.map((v,i)=>'<i class="'+(i<=r.n?'lit':'')+'"></i>').join('')}</div><div class="replies">${acts}</div></div></div>`;
- stageFaces(face,opts,bg,line,r);stageCues(r,bg,opts);directScene(r,bg,opts,art);speech.scrollTop=0;
+ const shot=storyDirection.shot(face,line,opts,bg,r,answer);
+ stageFaces(shot.face,shot.opts,bg,line,r);stageCues(r,bg,opts);directScene(r,bg,opts,art);
+ storyDirection.frame(shot,action,line,r.n===0,nextLine);
+ speech.scrollTop=0;
  if(opts.notes)song(opts.notes,.09);
  if(opts.shake&&!motionLow)$('panorama').animate([{translate:'0 0'},{translate:'5px -8px',filter:'brightness(1.7)'},{translate:'-4px 0'},{translate:'0 0'}],{duration:470});
 }
 function nextLine(j){
  if(!reel)return;
  let r=reel,o=r.rows[r.n][2]||{};
- if(o.choices&&j===undefined)return;
+ if(o.choices&&!o.choices[j])return;
  captureSceneInput(o);
  if(o.choices&&o.choices[j]?.[1]()===false)return;
- if(++r.n<r.rows.length)return renderLine();
+ if(++r.n<r.rows.length)return renderLine(o.choices?j:undefined);
  reel=null;chapterSound=false;closeUI();r.end()
 }
 function opening(replay=false){
@@ -113,5 +117,5 @@ function separateStory(){
 }
 function intro(){
  // Keep the map live on first arrival. The name can also be changed in Party.
- S.intro=false;save();hud();toast('Tap the square to walk, or drag to steer.')
+ S.intro=false;save();hud();toast('Tap to walk. Hold to aim. Drag to steer.')
 }

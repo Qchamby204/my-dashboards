@@ -1,0 +1,113 @@
+/* Keep the action deck anchored while a move is inspected or a long
+   combat message arrives. The field and its effects keep their own space. */
+#game .campaignDuel #statusline{min-height:48px}
+#game .campaignDuel #statusline #log{max-height:3.65em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#game .campaignDuel #statusline :is(.planToggle,.commitMove,.harmony){
+ min-height:44px;min-width:70px;flex-shrink:0;border-radius:13px
+}
+#game .campaignDuel #statusline .harmony{
+ padding-inline:10px;background:linear-gradient(#312e4aaa,#121d39cc);border:1px solid #ffcf744d
+}
+#game .campaignDuel #statusline .harmony i{transform:none;margin:0}
+#game .campaignDuel #statusline .harmony.fullChord{border-color:#ffdc87;background:linear-gradient(#5a3d2f,#352337)}
+#game .campaignDuel #statusline .planToggle[aria-pressed=true]{background:#103b50;border-color:#99e8e0}
+#game .campaignDuel #commands .moveBtn{
+ touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+ text-shadow:0 1px 2px #001128,0 0 6px #001128,0 0 12px #001128;
+}
+#game .campaignDuel #commands .moveBtn:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(110deg,#071c3866 15%,#07173138 76%,transparent 100%)
+}
+#game .campaignDuel #commands .moveBtn .moveGlyph kbd{display:none}
+#game .campaignDuel #commands .moveBtn .moveReading{font-variant-numeric:tabular-nums}
+#game .campaignDuel #commands .moveBtn .moveReading small{font-weight:900}
+#game .campaignDuel #commands .moveBtn .moveReading .strongMove:before{content:'↑ ';font-weight:900}
+#game .campaignDuel #commands .moveBtn .moveReading .weakMove:before{content:'↓ ';font-weight:900}
+#game .campaignDuel #commands .moveBtn .line:nth-child(2) small{flex-shrink:0}
+#game .campaignDuel #commands .actGrid .btn{display:flex;align-items:center;justify-content:center}
+#game .campaignDuel #commands .actGrid .btn[data-action=run]{
+ border-color:#ffc0aa50;color:#ffe6da;background:linear-gradient(140deg,#3c344a,#24263d)
+}
+#game .campaignDuel #commands .actGrid .btn svg{width:1.6em;height:1.6em}
+#game .campaignDuel #commands button img{pointer-events:none}
+#game .campaignDuel button:focus-visible{outline:3px solid #fff6bc;outline-offset:1px;z-index:1}
+#game .campaignDuel #commands .grid button:enabled:active{
+ transform:scale(.975);filter:brightness(1.2);box-shadow:inset 0 0 0 2px #fff5c1
+}
+#game .campaignDuel #commands[aria-busy=true] button:disabled,
+#game .campaignDuel #field .combatant button:disabled,
+#game .campaignDuel #statusline button:disabled{opacity:.73;filter:saturate(.59)}
+#game .campaignDuel #field .life b{overflow-wrap:anywhere}
+#game .campaignDuel #field .life .num{white-space:nowrap;font-weight:900;color:#fff}
+#game .campaignDuel #field .stageOutlook .forecast{min-height:42px}
+@media(min-width:861px) and (min-height:621px) and (any-hover:hover){
+ #game .campaignDuel #commands .moveBtn .moveGlyph kbd{
+  display:grid;place-items:center;position:absolute;inset:auto auto -5px -6px;min-width:19px;height:19px;
+  font:900 12px/1 Nunito,sans-serif;color:#fff8df;border:1px solid #ffebc2aa;border-radius:6px;
+  background:#0a1a37;box-shadow:0 2px 3px #02081255
+ }
+}
+@media(max-width:860px),(max-height:620px){
+ #game .campaignDuel #statusline{gap:6px}
+ #game .campaignDuel #statusline #log{font-size:14px;line-height:1.2;min-width:0}
+ #game .campaignDuel #statusline :is(.planToggle,.commitMove,.harmony){
+  min-width:66px;padding-inline:6px;font-size:14px
+ }
+ #game .campaignDuel #statusline .harmony span{font-size:13px}
+ #game .campaignDuel #commands .actGrid .btn{font-weight:800}
+ #game .campaignDuel #field .life .hp{height:8px}
+ #game .campaignDuel #field .life .lv,#game .campaignDuel #field .stageNumbers{font-size:12px}
+ #game .campaignDuel #field .stageOutlook .forecast{width:100%}
+}
+/* Portrait. Keep all four utility positions constant even on the first
+   turn, when the partner may only know two or three moves. */
+@media(max-width:534px),(max-width:860px) and (min-height:621px){
+ #game .campaignDuel #commands .moveBtn{padding:7px 8px;min-height:65px}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{top:18px;left:8px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2) small span{display:none}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2) small{font-size:12px;min-width:20px;text-align:center}
+ #game .campaignDuel #commands .moveBtn .line+.line{margin-top:7px}
+ #game .campaignDuel #commands .moveBtn .moveReading small{font-size:clamp(12px,3.35vw,15px)}
+ #game .campaignDuel #commands .actGrid .btn{min-height:56px;flex-direction:column;padding:3px 1px 5px;gap:3px}
+ #game .campaignDuel #commands .actGrid .btn img.insignia{width:27px;height:27px}
+ #game .campaignDuel #commands .actGrid .btn svg{width:26px;height:26px}
+}
+@media(max-width:375px){
+ #game .campaignDuel #commands .moveBtn{padding-inline:6px}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{left:6px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2) small{font-size:11px;min-width:18px}
+ #game .campaignDuel #commands .moveBtn .moveReading small{font-size:11.5px}
+ #game .campaignDuel #field .stageNumbers{gap:3px}
+ #game .campaignDuel #statusline :is(.planToggle,.commitMove,.harmony){min-width:60px;font-size:13px;padding-inline:4px}
+}
+@media(max-width:534px) and (max-height:690px){
+ #game .campaignDuel #commands .moveBtn{padding-block:5px;min-height:55px}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{top:15px}
+ #game .campaignDuel #commands .moveBtn .line+.line{margin-top:4px}
+ #game .campaignDuel #commands .actGrid .btn{min-height:48px;padding-block:2px;gap:1px}
+ #game .campaignDuel #commands .actGrid .btn :is(img.insignia,svg){width:24px;height:24px}
+ #game .campaignDuel #statusline{min-height:44px}
+ #game .campaignDuel #statusline #log{font-size:13px}
+}
+/* In landscape keep both rows compact without shrinking input targets. */
+@media(min-width:535px) and (max-height:620px){
+ #game .campaignDuel #commands .moveBtn,#game .campaignDuel #commands .actGrid .btn{min-height:46px}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2) small span{display:none}
+ #game .campaignDuel #commands .moveBtn .moveGlyph{top:13px}
+ #game .campaignDuel #statusline{min-height:42px}
+ #game .campaignDuel #statusline :is(.planToggle,.commitMove,.harmony){min-height:42px}
+ #game .campaignDuel #commands .actGrid .btn :is(img.insignia,svg){height:23px;width:23px}
+ #game .campaignDuel #statusline #log{max-height:2.4em}
+}
+@media(min-width:535px) and (max-width:650px) and (max-height:620px){
+ #game .campaignDuel #commands .moveBtn .moveGlyph{display:none}
+ #game .campaignDuel #commands .moveBtn .line:nth-child(2){padding-left:0}
+ #game .campaignDuel #commands .moveBtn b{font-size:14px}
+ #game .campaignDuel #commands .moveBtn .line small{font-size:11px}
+ #game .campaignDuel #commands .actGrid .btn{font-size:13px}
+ #game .campaignDuel #commands .actGrid .btn :is(img.insignia,svg){width:18px;height:18px}
+}
+@container stage (max-height:300px){
+ #game .campaignDuel #field .stageOutlook .forecast{min-height:34px}
+}

@@ -73,7 +73,8 @@ function trialOutcome(s,action){
 }
 function islandTour(start=0,match=null){
  const origin=document.activeElement,cup=match?.relay;
- let current=null,i=start,view='chart',touch;
+ let current=null,i=start,view='chart',touch,press,forecast;
+ const commands=['Strike','Guard','Signature'];
  const jewel=t=>`<img class="trialGem" src="enamel/${t}.webp" alt="">`;
  const face=m=>storyPortrait(8+i,'',{expression:m},i);
  const scene=()=>`<div class="isleView" style="background-image:url(bg/${i+1}.webp);background-position:${[63,51,47,61,49,53,62,59][i]}% 50%"></div>`;
@@ -81,14 +82,17 @@ function islandTour(start=0,match=null){
  const menu=(label='Close')=>`<button id="isleExit" aria-label="${label}">${ico('close')}</button>`;
  const usable=s=>current===s&&s.stage.isConnected;
  function leaveMatch(){
-  current=null;esc=null;match.back()
+  clearPreview();current=null;esc=null;match.back()
  }
  function put(name,html,leave,focus){
-  current=null;view=name;esc=leave;focusOverlay(true);
+  clearPreview();current=null;view=name;esc=leave;focusOverlay(true);
   over.innerHTML=`<section class="isleRoot fill ${motionLow?'still':''}" id="isleRoot" role="dialog" aria-modal="true" aria-label="${cup?'Crown Cup battle':match?.showdown?'Showdown battle':match?'Exhibition battle':'Keeper trials'}" style="--light:${accents[areas[i].t]}">${html}</section>`;
   $('isleExit').onclick=leave;
   $('isleRoot').onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+   if(e.repeat&&['Enter',' ','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();return}
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
+   if(view==='fight'&&fightKey(e))return;
    if(view==='chart'&&['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();e.stopPropagation();go(i+(e.key==='ArrowLeft'?-1:1))
    }
@@ -129,10 +133,15 @@ function islandTour(start=0,match=null){
   $('isleNext').onclick=()=>go(i+1);
   for(let j=0;j<8;j++)$('isle'+j).onclick=()=>go(j);
   $('isle'+i).scrollIntoView?.({inline:'center',block:'nearest'});
-  $('isleBody').ontouchstart=e=>{touch=e.touches[0].clientX};
+  $('isleBody').ontouchstart=e=>{
+   touch=e.touches.length===1&&!e.target.closest('button')?e.touches[0]:null
+  };
+  $('isleBody').ontouchcancel=()=>{touch=null};
   $('isleBody').ontouchend=e=>{
-   const dx=e.changedTouches[0].clientX-touch;
-   if(Math.abs(dx)>55)go(i-Math.sign(dx))
+   const a=touch,b=e.changedTouches[0];touch=null;
+   if(!a||a.identifier!==b.identifier||e.touches.length)return;
+   const dx=b.clientX-a.clientX,dy=b.clientY-a.clientY;
+   if(Math.abs(dx)>Math.max(55,Math.abs(dy)*1.25))go(i-Math.sign(dx))
   }
  }
  // Preview the same illustrations used in combat. The static portrait stays
@@ -174,6 +183,69 @@ function islandTour(start=0,match=null){
  function bench(s){
   relayChoice(s,{put,menu,leave:leaveMatch,begin,portrait:trialPortrait})
  }
+ function fightKey(e){
+  const k=e.key;
+  if(e.shiftKey||!['ArrowLeft','ArrowRight','1','2','3'].includes(k)&&!(cup&&k==='4'))return false;
+  e.preventDefault();e.stopPropagation();
+  if(!current||current.lock||e.repeat)return true;
+  const buttons=commands.map((_,n)=>$('trialAction'+n));
+  if(k.startsWith('Arrow')){
+   const choices=buttons.filter(b=>!b.disabled);
+   const last=choices.indexOf(document.activeElement);
+   const index=last===-1?0:(last+(k==='ArrowLeft'?-1:1)+choices.length)%choices.length;
+   choices[index].focus({preventScroll:true})
+  }else{
+   const b=k==='4'?$('relaySwap'):buttons[Number(k)-1];
+   if(!b.disabled){b.focus({preventScroll:true});b.click()}
+  }
+  return true
+ }
+ // Forecast the actual end of the round, including wards, counters and
+ // healing. A long press can never commit the move on release.
+ function clearPreview(){
+  if(press){
+   clearTimeout(press.timer);press.button.dataset.miss='1';press=null
+  }
+  if(forecast){
+   const {timer,box,label,style,button}=forecast;
+   clearTimeout(timer);box.textContent=label;box.className=style;
+   button.classList.remove('trialMarked');forecast=null
+  }
+ }
+ function commandButton(s,k){
+  const button=$('trialAction'+k);
+  function inside(e){
+   const {left,top,right,bottom}=button.getBoundingClientRect();
+   return e.clientX>=left&&e.clientX<right&&e.clientY>=top&&e.clientY<bottom
+  }
+  button.oncontextmenu=e=>e.preventDefault();
+  button.onpointerdown=e=>{
+   if(!usable(s)||s.lock||button.disabled||e.button!==0||e.isPrimary===false)return;
+   clearPreview();delete button.dataset.miss;
+   button.setPointerCapture?.(e.pointerId);
+   const p=press={id:e.pointerId,button};
+   p.timer=setTimeout(()=>{
+    if(press!==p||!usable(s)||s.lock||!button.isConnected)return;
+    const box=$('trialTell'),{hp,rival,sparks}=trialOutcome(s,k);
+    forecast={box,button,label:box.textContent,style:box.className};
+    button.dataset.miss='1';button.classList.add('trialMarked');
+    box.className='trialTell trialForecast';
+    box.textContent=`You ${hp} HP · Rival ${rival} HP · ${sparks} spark${sparks===1?'':'s'}`
+   },360)
+  };
+  button.onpointermove=e=>{if(press?.id===e.pointerId&&!inside(e))clearPreview()};
+  button.onpointercancel=button.onlostpointercapture=e=>{if(press?.id===e.pointerId)clearPreview()};
+  button.onpointerup=e=>{
+   if(press?.id!==e.pointerId)return;
+   if(!inside(e))return clearPreview();
+   clearTimeout(press.timer);press=null;
+   if(forecast)forecast.timer=setTimeout(clearPreview,2300)
+  };
+  button.onclick=e=>{
+   if(!button.isConnected||button.disabled||e?.detail&&button.dataset.miss)return;
+   clearPreview();return turn(s,k)
+  }
+ }
  function begin(id){
   const s=cup||(match?exhibitionState(i,id,match.foe):circuitState(i,id));
   if(match?.practice)Object.assign(s,{practice:true,max:108,hp:108,rival:108,sparks:2});
@@ -188,12 +260,13 @@ function islandTour(start=0,match=null){
     <div class="trialTell" id="trialTell" aria-live="polite"></div>
    </div>
    <footer class="trialMenu">
-    <div class="trialRow"><b id="trialRound"></b>${cup?'<button id="relaySwap">Switch</button>':''}<span id="trialEnergy"></span></div>
-    <div class="trialButtons">${['Strike','Guard','Signature'].map((label,k)=>`<button id="trialAction${k}">${jewel([0,7,affinity[id]][k])}<div><b>${label}</b><small id="trialHint${k}"></small></div></button>`).join('')}</div>
+    <div class="trialRow"><b id="trialRound"></b>${cup?'<button id="relaySwap" aria-keyshortcuts="4">Switch</button>':'<span class="trialTip">Hold to preview</span>'}<span id="trialEnergy"></span></div>
+    <div class="trialButtons">${commands.map((label,k)=>`<button id="trialAction${k}" aria-keyshortcuts="${k+1}"><kbd aria-hidden="true">${k+1}</kbd>${jewel([0,7,affinity[id]][k])}<div><b>${label}</b><small id="trialHint${k}"></small></div></button>`).join('')}</div>
    </footer>
   </div>`,match?leaveMatch:()=>go(i),'trialAction0');
   current=s;s.stage=$('field');
-  for(let k=0;k<3;k++)$('trialAction'+k).onclick=()=>turn(s,k);
+  $('isleRoot').tabIndex=-1;
+  for(let k=0;k<3;k++)commandButton(s,k);
   if(cup)$('relaySwap').onclick=()=>{if(usable(s)&&relayCanSwitch(s))bench(s)};
   if(match)warmForms(s);
   update(s)
@@ -216,8 +289,8 @@ function islandTour(start=0,match=null){
   $('trialRound').textContent=areas[i].n+' · Round '+(s.round+1);
   $('trialEnergy').innerHTML=`Sparks ${s.sparks}/3 ${[1,2,3].map(n=>`<i class="${n<=s.sparks?'lit':''}"></i>`).join('')}`;
   $('trialHint0').textContent=ward?'Blocked':trialOutcome(s,0).dealt+' damage';
-  $('trialHint1').textContent=heavy?'Counter 12':ward?'+1 spark':'Take 3';
-  $('trialHint2').textContent=s.sparks<2?'Need 2 sparks':trialOutcome(s,2).dealt+' damage';
+  $('trialHint1').textContent=heavy?'Counter 12':ward?s.sparks===3?'At full charge':'+1 spark':'Lose 3 HP';
+  $('trialHint2').textContent=s.sparks<2?s.sparks===1?'Need 1 spark':'Need 2 sparks':trialOutcome(s,2).dealt+' damage';
   for(let k=0;k<3;k++)$('trialAction'+k).disabled=k===2&&s.sparks<2;
   if(s.practice)sparHint(s);
   if(s.showdown&&!s.round){
@@ -280,7 +353,8 @@ function islandTour(start=0,match=null){
   if(!usable(s)||s.lock||k===2&&s.sparks<2)return;
   s.lock=true;
   if(cup)$('relaySwap').disabled=true;
-  const restoreFocus=s.custom&&document.activeElement===$('trialAction'+k);
+  const root=$('isleRoot'),restoreFocus=document.activeElement===$('trialAction'+k);
+  if(restoreFocus)root.focus({preventScroll:true});
   for(let n=0;n<3;n++)$('trialAction'+n).disabled=true;
   const {ward,heavy,awake}=trialIntent(s),out=trialOutcome(s,k);
   if(s.practice&&out.burst)s.usedSignature=true;
@@ -319,7 +393,7 @@ function islandTour(start=0,match=null){
    if(!usable(s))return
   }
   s.lock=false;update(s);
-  if(restoreFocus&&document.activeElement===document.body)$('trialAction'+(k===2?0:k)).focus({preventScroll:true})
+  if(restoreFocus&&[document.body,root].includes(document.activeElement))$('trialAction'+(k===2?0:k)).focus({preventScroll:true})
  }
  function exhibitionResult(s){
   const won=s.rival===0,winner=won?s.id:s.foe,remaining=won?s.hp:s.rival;
