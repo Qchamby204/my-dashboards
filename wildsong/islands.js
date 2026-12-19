@@ -3,6 +3,24 @@ const canvas=$('world'),c=canvas.getContext('2d'),keys=new Set(),dirs=[[0,1],[-1
 const objs=[],folk=[],wildArt=[];
 let buddyX=0,buddyY=0,fromX=0,fromY=0;
 let map,ground,water,thingsMap,trees,landmarks,path=[],onArrival=null,tx=0,ty=0,camX,camY,unit,clock=0,dir=0,oldX,oldY,dpr,frame=0,prev,near=null,targetTile=null;
+// Keep one animation chain, only while the field can actually draw.
+let fieldFramePending=false;
+function fieldCanDraw(){return mode==='map'&&!over.firstElementChild&&!document.hidden}
+function queueFieldFrame(){
+ if(fieldFramePending||!fieldCanDraw()||typeof requestAnimationFrame!=='function')return;
+ fieldFramePending=true;requestAnimationFrame(fieldTick)
+}
+function wakeField(){
+ if(!fieldCanDraw())return;
+ // A sleeping field must not spend time behind a menu moving the player.
+ if(!fieldFramePending)prev=performance.now();
+ queueFieldFrame()
+}
+function fieldTick(t){
+ fieldFramePending=false;
+ if(!fieldCanDraw())return;
+ try{draw(t)}finally{queueFieldFrame()}
+}
 let W=67,H=53;const R=32,rd=(x,y)=>(Math.sin(x*45.37+y*21.85)*23245%1+1)%1;
 const artLoad=src=>{const im=new Image;im.src=src;return im};
 // Wait until the player sees a character, landmark or train before fetching its sprite.
@@ -36,8 +54,11 @@ function initWorld(){
  for(let i=1;i<=speciesTotal;i++)deferArt(wildArt,i,wildlingThumb(i))
  window.addEventListener('resize',()=>{stopStick();sizeMap();if(reel)positionCast(reel)});bindStick();
  document.addEventListener('keydown',onKey);document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
- window.addEventListener('blur',fieldHands.pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)fieldHands.pause();if(document.hidden&&!busy&&(mode==='map'||mode==='battle'))save()});
- requestAnimationFrame(draw)
+ window.addEventListener('blur',fieldHands.pause);document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){fieldHands.pause();if(!busy&&(mode==='map'||mode==='battle'))save()}
+  else{prev=performance.now();wakeField()}
+ });
+ wakeField()
 }
 function sizeMap(){
  dpr=Math.min(devicePixelRatio,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
@@ -158,7 +179,6 @@ function beginTapRoute(){
  }
 }
 function draw(t){
- requestAnimationFrame(draw);
  const dt=Math.max(0,Math.min(stepMs,t-(prev??t)));prev=t;
  if(mode!=='map'||over.firstElementChild)return;
  if(typeof trainerStandoff!=='undefined'&&trainerStandoff.active()){trainerStandoff.advance(t);if(trainerStandoff.active())renderMap(t);return}

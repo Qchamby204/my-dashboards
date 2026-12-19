@@ -203,3 +203,38 @@ is deleted, compressed further or resized. The real same-origin offline
 upgrade compares original-size pixel hashes of an evicted set and launches
 a real painted nonstarter attack, verifies exactly one turn and PP use,
 and checks all cache and save records before the disposable test battle.
+
+## Phase 8: sleep the inactive overworld frame loop
+
+Baseline: published Phase 7 (b52f4d5, release 17d86b615d0564c5).
+Candidate: b511928dcd27569a. The map owns at most one pending frame.
+The chain stops when the document is hidden, a menu/story/result covers
+the map, or another mode takes over. Closing the overlay, entering the
+map or returning to the page wakes it with a fresh movement clock.
+The scheduler does not change any world draw calls, rig poses, canvas
+size, movement speed, battle rules or persistence format.
+
+```sh
+node wildsong/tests/field-scheduling.cjs
+# Serve baseline on 8830 and candidate on 8831 using serve.py, then:
+node wildsong/tests/mobile-review/field-scheduling.cjs 8830 8831
+node wildsong/tests/mobile-review/in-place-update.cjs 8832 /tmp/wildfront-baseline "$PWD" /tmp/wildfront-update-root --skyline
+```
+
+In three approximately one-second samples per state, mobile Chromium
+(390×844 CSS pixels, DPR 3, touch enabled) invoked the old field callback
+128 times on the title screen, 178 times behind a map overlay, and 178
+times in battle. The candidate invoked it zero times in all nine windows
+after settling. Both builds rendered and resumed the active map, moved
+exactly one logical tile with a touchscreen tap, and advanced a real
+battle by one turn and one move use with two articulated rigs ready.
+Twenty immediate modal open/close cycles did not multiply scheduling.
+These are actual callbacks, not CPU utilization, battery or total FPS.
+Active-map frame timing in separate contexts is noisy; no speedup is
+claimed for the active map. No iPhone Safari trace was collected.
+
+Same-origin offline update in Chromium from the previous release
+reused all 509 cached artwork packs and retained all four save/checkpoint
+records. The evicted skyline was rebuilt offline with the identical
+pixel hash. No artwork, attack animation or service-worker cache policy
+was changed.
