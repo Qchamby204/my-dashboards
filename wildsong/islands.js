@@ -90,6 +90,7 @@ function nearby(){
 function onKey(e){
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
  if(typeof trainerStandoff!=='undefined'&&trainerStandoff.active()){e.preventDefault();return}
+ if(typeof enclaves!=='undefined'&&enclaves.keyPress(e))return;
  if(typeof roomKey==='function'&&roomKey(e))return;
  let k=e.key.toLowerCase();
  if(nestTrip){const d=["arrowdown","arrowleft","arrowup","arrowright"].indexOf(k);if(d>=0){e.preventDefault();if(!e.repeat)sendBreeze(d);return}}

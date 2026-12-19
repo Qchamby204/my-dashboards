@@ -224,7 +224,7 @@ const livingWorld=(()=>{
   const d=sites[S.i][j],fresh=!done(j);
   if(fresh){flag(key(j));for(const m of d[3])register(m,false);growBond(lead(),1);save()}
   const creatures=d[3].map(m=>'<div>'+img(m)+'<small>'+names[m]+'</small></div>').join('');
-  modal(d[0],'<div class="livingDetail"><div class="livingPlate'+(motionLow||quick?' lifeStill':'')+'" style="--life-ink:'+colors[S.i]+'"><img class="livingRest" src="'+art(S.i,j)+'" alt=""><img class="livingActive" src="'+art(S.i,j,true)+'" alt=""><span>'+d[1]+'</span></div><div class="livingSeen">'+creatures+'</div><p>'+d[4]+'</p><div class="livingNote">'+(fresh?'Discovery recorded · +1 companion bond':'Discovery recorded')+' · '+count()+'/3 on '+areas[S.i].n+'</div>'+btn('Return to island','closeUI()','primary')+'</div>',closeUI);
+  modal(d[0],'<div class="livingDetail"><div class="livingPlate'+(motionLow||quick?' lifeStill':'')+'" style="--life-ink:'+colors[S.i]+'"><img class="livingRest" src="'+art(S.i,j)+'" alt=""><img class="livingActive" src="'+art(S.i,j,true)+'" alt=""><span>'+d[1]+'</span></div><div class="livingSeen">'+creatures+'</div><p>'+d[4]+'</p><div class="livingNote">'+(fresh?'Discovery recorded · +1 companion bond':'Discovery recorded')+' · '+count()+'/3 on '+areas[S.i].n+'</div>'+(typeof enclaves!=='undefined'?enclaves.entry(j):'')+btn('Return to island','closeUI()','small')+'</div>',closeUI);
   fieldCue('water');return true
  }
  function journal(){

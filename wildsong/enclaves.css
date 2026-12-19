@@ -1,0 +1,69 @@
+/* Interactive rooms use their own painterly scenes and layered floor pieces. */
+.enclaveRoom{display:grid;gap:11px;max-width:760px;margin:auto;--room-accent:#ffdc8d}
+.enclaveStage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.5;min-height:310px;max-height:490px;background-color:#283b4a;background-size:cover;background-position:center;border:1px solid #edcf947d;border-radius:13px;box-shadow:inset 0 0 28px #120e1b80,0 10px 24px #0d172a30;touch-action:manipulation}
+.enclaveShade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,transparent 30%,#15223924 65%,#101a303d 100%)}
+.enclaveFloor{position:absolute;inset:0;z-index:2}
+.enclaveTile{position:absolute;transform:translate(-50%,-50%);width:12.2%;height:12%;border:0!important;border-radius:7px;background:transparent;color:#fff1d0;box-shadow:none;padding:0;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;min-height:0;animation:none;line-height:1}
+.enclaveTile:not(.roomObject):hover,.enclaveTile:focus-visible{background:color-mix(in srgb,var(--room-accent) 23%,transparent);outline:1px solid color-mix(in srgb,var(--room-accent) 80%,transparent);outline-offset:-2px}
+.enclaveTile:focus-visible{z-index:4}
+.enclaveTile.roomHere:not(.roomObject){background:radial-gradient(ellipse at 50% 70%,#fef0cc36 0%,transparent 64%)}
+.enclaveTile.roomObject{color:#ffe7b1;display:grid;place-items:center;filter:drop-shadow(0 4px 3px #10132295)}
+.enclaveTile.roomObject svg{width:clamp(19px,4.7vw,31px);height:clamp(19px,4.7vw,31px);position:relative;padding:4px;box-sizing:content-box;color:inherit;background:linear-gradient(145deg,#7d6646,#302c2d);border:2px solid #e1bd82;border-radius:8px;box-shadow:0 3px 0 #211d23,inset 0 0 5px #e4cc9e70}
+.enclaveTile.roomObject.roomOn svg{color:var(--room-accent);background:radial-gradient(ellipse,#163a38,#244544);border-color:var(--room-accent);box-shadow:0 0 12px var(--room-accent),inset 0 0 7px #203532}
+.enclaveTile.roomControl svg{border-radius:50%;background:linear-gradient(135deg,#766e61,#25323b);box-shadow:0 4px 0 #182028,0 0 0 3px #bc93575e}
+.enclaveTile.roomWall{cursor:default;pointer-events:auto;background:linear-gradient(140deg,#a6a2a3,#565a66 40%,#43404f 75%);width:10.3%;height:10.5%;border:1px solid #c4b5a08a!important;border-radius:4px;box-shadow:0 5px 0 #2a2936,0 8px 7px #10162288}
+.enclaveTile.roomWall svg{opacity:.38;background:none;border:0;box-shadow:none;padding:0;width:19px;height:19px}
+.enclaveTile.roomWall:has(.roomLabel){pointer-events:auto}
+.enclaveTile.roomCrate{background:linear-gradient(145deg,#9f8461,#735439 40%,#352d28);width:11%;height:11%;border:2px solid #dab47d!important;border-radius:5px;box-shadow:0 4px 0 #332218,0 6px 8px #101421a8}
+.enclaveTile.roomCrate svg{padding:0;background:none;border:0;box-shadow:none;color:#ffd78b}
+.enclaveTile.roomCrate.roomOn{border-color:var(--room-accent)!important;box-shadow:0 0 12px var(--room-accent),0 4px 0 #332218}
+.roomTarget{width:77%;height:68%;border:2px dashed var(--room-accent);border-radius:7px;background:#101b2b7d;box-shadow:inset 0 0 10px var(--room-accent)}
+.enclaveTile.roomChest svg{background:linear-gradient(145deg,#d5a153,#644323);border:2px solid #e3c489;border-radius:5px;color:#fff3c9}
+.enclaveTile.roomChest.roomOn svg{animation:enclaveGlint 2.4s ease-in-out infinite}
+.roomLabel{position:absolute;top:87%;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,2.35vw,12px);font-weight:900;color:#fff5d3;text-shadow:0 1px 2px #101522,1px 1px 2px #101522,-1px -1px 2px #101522;pointer-events:none}
+.enclaveKeeper,.enclaveHero{position:absolute;object-fit:contain;object-position:bottom center;pointer-events:none;filter:drop-shadow(0 4px 2px #10152686)}
+.enclaveKeeper{width:18%;height:28%;left:41%;top:11%;z-index:1}
+.enclaveHero{width:15%;height:24%;left:50%;top:92%;z-index:12;transform:translate(-50%,-100%);transition:left .126s linear,top .126s linear;filter:drop-shadow(0 5px 3px #101526a0)}
+.enclaveGateAura{position:absolute;top:10%;left:38%;width:24%;height:27%;pointer-events:none;opacity:0;background:radial-gradient(ellipse,var(--room-accent),transparent 65%);mix-blend-mode:screen;transition:opacity .6s}
+.enclaveGateAura.open{opacity:.7;animation:enclaveGlint 2.4s ease-in-out infinite}
+.enclaveProgress{position:absolute;left:9px;top:9px;background:#0f2235d9;border:1px solid #f3dcb47c;border-radius:30px;padding:6px 11px;font-size:12px;color:#fff3d3;font-weight:900;z-index:20;pointer-events:none}
+.enclaveInfo{padding:11px 13px;background:#f4f0e8;border:1px solid #cbbc9b;border-radius:12px;display:grid;gap:8px;min-height:96px}
+.enclaveInfo p{margin:0;font-size:14px;line-height:1.45;color:#25364b;font-weight:700}
+#enclaveActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#546279}
+#enclaveActions .btn{margin:0;min-height:35px}
+.enclaveFoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.enclaveDpad{display:flex;gap:5px}
+.enclaveDpad button,.enclaveExit{min-width:38px;min-height:38px;border:1px solid #c1b38f;border-radius:9px;background:#fff8e8;color:#3c4b55;font-weight:900;font-size:19px;padding:4px 8px}
+.enclaveExit{font-size:12px;padding:6px 13px}
+.enclaveJournalProgress{display:flex;align-items:center;justify-content:space-between;gap:7px;color:#2e4959}
+.enclaveVisit{display:grid;grid-template-columns:36% 1fr;align-items:center;text-align:left;overflow:hidden;gap:12px;min-height:98px;border:1px solid #cbbb9a;border-radius:11px;background:#fdf9ef;color:#253c4c;padding:0 10px 0 0}
+.enclaveVisit img{width:100%;height:100px;object-fit:cover}
+.enclaveVisit span{display:grid;gap:4px}.enclaveVisit small{color:#536578}
+.enclaveCollection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.enclaveCollection>div{min-height:55px;display:grid;grid-template-columns:22px 1fr;grid-template-rows:auto auto;column-gap:7px;border:1px solid #bcae9270;border-radius:8px;background:#f3efe6;padding:8px}
+.enclaveCollection>div.found{border-color:#4c8f7f;background:#e1f4e7}
+.enclaveCollection span{grid-row:span 2;align-self:center;color:#978867}.enclaveCollection .found span{color:#207d62}
+.enclaveCollection svg{width:20px}.enclaveCollection small{font-size:11px;color:#5a6877}
+@keyframes enclaveGlint{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.noRoomMotion .enclaveHero{transition:none}
+.noRoomMotion .enclaveGateAura,.noRoomMotion .roomChest svg{animation:none!important;transition:none}
+@media(prefers-reduced-motion:reduce){.enclaveHero,.enclaveGateAura{transition:none}.enclaveGateAura,.roomChest svg{animation:none!important}}
+@media(max-width:440px){.enclaveStage{aspect-ratio:1.15;min-height:300px}.enclaveRoom{gap:8px}.enclaveInfo{min-height:83px;padding:9px}.enclaveInfo p{font-size:13px}.roomLabel{font-size:9px}.enclaveTile.roomObject svg{padding:3px}.enclaveDpad button{min-width:36px}.enclaveKeeper{height:25%}}
+.enclaveTile.roomObject .enclaveProp{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:115%;height:150%;object-fit:contain;object-position:bottom center;pointer-events:none;filter:drop-shadow(0 3px 2px #0a13288a)}
+.enclaveTile.roomObject.roomWall,.enclaveTile.roomObject.roomCrate{background:transparent!important;border:0!important;box-shadow:none;width:12.2%;height:12%}
+.enclaveTile.roomObject .prop-pillar,.enclaveTile.roomObject .prop-capacitor{height:160%;width:125%}
+.enclaveTile.roomObject .prop-plate,.enclaveTile.roomObject .prop-seal{height:105%;width:110%}
+.enclaveTile.roomObject .prop-bench,.enclaveTile.roomObject .prop-lectern{height:155%;width:128%}
+.enclaveTile.roomObject .prop-chest{height:141%;width:120%}
+.enclaveTile.roomObject.roomOn .enclaveProp{filter:drop-shadow(0 0 7px var(--room-accent)) drop-shadow(0 2px 2px #101d30);animation:enclaveGlint 2.4s ease-in-out infinite}
+.enclaveTile.roomObject.roomDock .enclaveProp{filter:drop-shadow(0 0 4px var(--room-accent));opacity:.9}
+.enclaveTile.roomObject.roomCrate:not(.roomOn) .enclaveProp{filter:drop-shadow(0 4px 2px #121d30b0)}
+.enclaveTile .sealGlyph{position:absolute;top:18%;left:50%;transform:translateX(-50%);pointer-events:none}
+.enclaveTile .sealGlyph svg{width:13px;height:13px;padding:2px;box-shadow:0 0 5px #152534;background:#3c3228c9;border:1px solid #ffe0a7;border-radius:50%}
+.enclaveKeeper{animation:enclaveBreathe 3.6s ease-in-out infinite;transform-origin:50% 90%}
+.enclaveBuddy{position:absolute;width:11%;height:16%;left:44%;top:92%;transform:translate(-50%,-100%);object-fit:contain;object-position:bottom center;pointer-events:none;filter:drop-shadow(0 4px 2px #111a2ba0);transition:left .126s linear,top .126s linear}
+.enclaveBuddy.walking{animation:enclaveBuddyHop .252s ease-in-out infinite}
+@keyframes enclaveBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015,1.025)}}
+@keyframes enclaveBuddyHop{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.noRoomMotion .enclaveProp,.noRoomMotion .enclaveKeeper,.noRoomMotion .enclaveBuddy{animation:none!important;transition:none}
+@media(prefers-reduced-motion:reduce){.enclaveProp,.enclaveKeeper,.enclaveBuddy{animation:none!important;transition:none}}

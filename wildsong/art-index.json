@@ -2079,6 +2079,46 @@
   "art/living-world-f5a5f3e77fa9ba33.zip": [
    178098,
    "f5a5f3e77fa9ba33c0ceede3cd69e3a83e833c4596392aaba6a5e95f83fb778d"
+  ],
+  "art/enclaves-00ab2d8796f3e26e.zip": [
+   242774,
+   "00ab2d8796f3e26e48fd79ba19c778daa003cbe7b76c57b6a86e00267a79f7cf"
+  ],
+  "art/enclaves-72fa51510ca15953.zip": [
+   240954,
+   "72fa51510ca159537b5debded5a4150625262b49fc51854fd1c9971b76056c54"
+  ],
+  "art/enclaves-54cc527ce6f1cf34.zip": [
+   439144,
+   "54cc527ce6f1cf34cee120e01d5d7162632fca2eb234bcc93d27ff82feb1c96b"
+  ],
+  "art/enclaves-6e18f03005f4a093.zip": [
+   329542,
+   "6e18f03005f4a0930b7e122c1fec4cd147ad63019ba33391b54dd7c41023b86a"
+  ],
+  "art/enclaves-ac70c1c0681dcc33.zip": [
+   371192,
+   "ac70c1c0681dcc3324179ce75ce75c418a5e73542bd630fa02f5f7151f21d0b9"
+  ],
+  "art/enclaves-1c0fb73647cf981a.zip": [
+   423164,
+   "1c0fb73647cf981a9ab16b913f50cecca2a6c1cd91bc02b23504d7e80caab6f9"
+  ],
+  "art/enclaves-af7bc76f320a2a57.zip": [
+   434058,
+   "af7bc76f320a2a571b2737fc5fb4685ccec6ccf7e4c1869d39ff44ee6f41a9c1"
+  ],
+  "art/enclaves-656feeb43619653c.zip": [
+   312570,
+   "656feeb43619653c3a1ae394b7d03375aa1e239c6a0bb1cb67d3c5aac8b35d43"
+  ],
+  "art/enclaves-c4912b9ed8cdab40.zip": [
+   444046,
+   "c4912b9ed8cdab40f04d6582ecb490ecfca3259f73100267d18ef3783c50ae53"
+  ],
+  "art/enclaves-829530b3c0820665.zip": [
+   303954,
+   "829530b3c08206650be7830693c936c953e03b5619407300ec119b447a627597"
   ]
  },
  "art": {
@@ -17881,6 +17921,131 @@
    "art/living-world-f5a5f3e77fa9ba33.zip",
    87886,
    90064
+  ],
+  "enclaves/0-0.webp": [
+   "art/enclaves-00ab2d8796f3e26e.zip",
+   47,
+   242642
+  ],
+  "enclaves/0-1.webp": [
+   "art/enclaves-72fa51510ca15953.zip",
+   47,
+   240822
+  ],
+  "enclaves/1-0.webp": [
+   "art/enclaves-54cc527ce6f1cf34.zip",
+   47,
+   224686
+  ],
+  "enclaves/1-1.webp": [
+   "art/enclaves-54cc527ce6f1cf34.zip",
+   224780,
+   214216
+  ],
+  "enclaves/2-0.webp": [
+   "art/enclaves-6e18f03005f4a093.zip",
+   47,
+   168478
+  ],
+  "enclaves/2-1.webp": [
+   "art/enclaves-6e18f03005f4a093.zip",
+   168572,
+   160822
+  ],
+  "enclaves/3-0.webp": [
+   "art/enclaves-ac70c1c0681dcc33.zip",
+   47,
+   205402
+  ],
+  "enclaves/3-1.webp": [
+   "art/enclaves-ac70c1c0681dcc33.zip",
+   205496,
+   165548
+  ],
+  "enclaves/4-0.webp": [
+   "art/enclaves-1c0fb73647cf981a.zip",
+   47,
+   225770
+  ],
+  "enclaves/4-1.webp": [
+   "art/enclaves-1c0fb73647cf981a.zip",
+   225864,
+   197152
+  ],
+  "enclaves/5-0.webp": [
+   "art/enclaves-af7bc76f320a2a57.zip",
+   47,
+   220144
+  ],
+  "enclaves/5-1.webp": [
+   "art/enclaves-af7bc76f320a2a57.zip",
+   220238,
+   213672
+  ],
+  "enclaves/6-0.webp": [
+   "art/enclaves-656feeb43619653c.zip",
+   47,
+   156268
+  ],
+  "enclaves/6-1.webp": [
+   "art/enclaves-656feeb43619653c.zip",
+   156362,
+   156060
+  ],
+  "enclaves/7-0.webp": [
+   "art/enclaves-c4912b9ed8cdab40.zip",
+   47,
+   216294
+  ],
+  "enclaves/7-1.webp": [
+   "art/enclaves-c4912b9ed8cdab40.zip",
+   216388,
+   227510
+  ],
+  "enclaves/prop-lever.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   54,
+   27904
+  ],
+  "enclaves/prop-valve.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   28012,
+   40652
+  ],
+  "enclaves/prop-plate.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   68718,
+   25938
+  ],
+  "enclaves/prop-capacitor.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   94714,
+   35650
+  ],
+  "enclaves/prop-pillar.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   130419,
+   37170
+  ],
+  "enclaves/prop-chest.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   167643,
+   32500
+  ],
+  "enclaves/prop-lectern.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   200199,
+   29440
+  ],
+  "enclaves/prop-bench.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   229693,
+   39564
+  ],
+  "enclaves/prop-seal.webp": [
+   "art/enclaves-829530b3c0820665.zip",
+   269310,
+   33986
   ]
  }
 }
