@@ -276,7 +276,8 @@ function renderMap(t){
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
  if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h,p.mon||p.buddy?null:im,mirrored);
  const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
- if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
+ if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,x,y,w,h,t,p.obj);
+ else if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
  c.restore();
  if(!p.id&&!p.who&&!p.mon)fieldNature.plant(p,t,x,y,w,h,u);
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);

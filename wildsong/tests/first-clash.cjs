@@ -80,10 +80,10 @@ async function exercise(){
    assert.equal(used.size,3)
   }
  }
- assert.equal(calls,1224);assert.equal(firstStrikes.warm(6),undefined);
+ assert.equal(calls,1224*12);assert.equal(firstStrikes.warm(6),undefined);
  quick=true;assert.equal(firstStrikes.warm(4),undefined);
  assert.equal(JSON.stringify(S),before);assert.equal(B,null);assert.equal(mode,'title');
  assert.equal(circuitWins.size,0);
- console.log('Three guided wins, retry, exits, save isolation and 1,224 starter animation frames passed.')
+ console.log('Three guided wins, retry, exits, save isolation and 1,224 starter animation frames with articulated silhouettes passed.')
 }
 vm.runInContext('('+exercise.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1});

@@ -60,12 +60,13 @@ const wildRush=(()=>{
   }
   z.restore()
  }
- function inkActor(z,s,p,r,frames){
+ function inkActor(z,s,p,r,frames,v){
   const f=frames[p.n],tile=p.n===1&&!feature(s.id),q=tile?2:1;
   const sw=(f.naturalWidth||f.width)/q,sh=(f.naturalHeight||f.height)/q;
   const k=r*.975/Math.max(sw,sh),ww=sw*k,hh=sh*k;
   z.save();z.translate(p.x,p.y-hh/2);z.rotate(p.rot);z.scale(-s.d,1);
-  z.drawImage(f,tile?sw:0,tile?sh:0,sw,sh,-ww/2,-hh/2,ww,hh);
+  if(typeof creatureMotion!=='undefined')creatureMotion.draw(z,f,tile?sw:0,tile?sh:0,sw,sh,-ww/2,-hh/2,ww,hh,s.id,1+v*1900,p.n===3?'strike':p.n===1?'coil':'idle',1.15);
+  else z.drawImage(f,tile?sw:0,tile?sh:0,sw,sh,-ww/2,-hh/2,ww,hh);
   z.restore()
  }
  function paint(z,s,v,frames){
@@ -90,7 +91,7 @@ const wildRush=(()=>{
    }
    if(middle(id))cubStrike(z,s,p,v,false)
   }else lineStrikes.paint(z,s,v,p,'behind');
-  inkActor(z,s,p,r,frames);
+  inkActor(z,s,p,r,frames,v);
   if(!special)lineStrikes.paint(z,s,v,p,'front');
   else{
    if(middle(id))cubStrike(z,s,p,v,true);

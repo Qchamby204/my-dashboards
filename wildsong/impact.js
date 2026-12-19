@@ -101,7 +101,11 @@ const battleMotion=(()=>{
    actor.classList.toggle('surgeMove',alt&&live&&(coil||strike));
    actor.classList.toggle('anticipate',live&&coil&&!brace&&!alt&&!!actor.classList.contains?.('restDrawn'));
    actor.classList.toggle('coiling',brace);
-   actor.classList.toggle('strike',live&&strike&&ready(hitPose))
+   actor.classList.toggle('strike',live&&strike&&ready(hitPose));
+   if(typeof creatureMotion!=='undefined'&&live){
+    if(brace)creatureMotion.accent(actor.querySelector(coilPose),id,release*ms,true);
+    if(strike&&ready(hitPose))creatureMotion.accent(actor.querySelector(hitPose),id,(end-release)*ms)
+   }
   }
   show(true,false);
   setTimeout(()=>show(false,true),release*ms);

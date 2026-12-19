@@ -26,11 +26,18 @@ for(let i=0;i<8;i++){
 }
 for(let i=0;i<9;i++){assert(catalog.includes('"premium/hero-'+i+'.webp"'));assert.equal(visual.hero(Math.floor(i/3),i%3),'hero-'+i)}
 assert(!visual.battleLayers(9).includes('cinemaIsland'));
-assert.equal(visual.person(16),null);
+for(const id of [4,5,6,7,...Array.from({length:68},(_,i)=>i+16)]){
+ const file='premium/cast-'+id+'.webp';
+ assert.equal(visual.person(id),'cast-'+id);
+ assert.equal(visual.personUrl(id),file);
+ assert(catalog.includes(JSON.stringify(file)),file);
+ assert.equal(fs.readFileSync(path.join(root,file)).subarray(8,12).toString(),'WEBP')
+}
+assert.equal(visual.person(84),null);
 context.S.area='vault';assert.equal(visual.prop({id:'gym'},0),null);
 const before=JSON.stringify(context.S);
 visual.battlePan({d:1,heavy:true,blocked:false},true);
 assert.equal(animated.length,3);assert(animated.every(([,frames,options])=>frames.length>=4&&options.duration===1320));
 assert.equal(JSON.stringify(context.S),before);
 context.motionLow=true;visual.battlePan({d:1,heavy:true},false);assert.equal(animated.length,3);
-console.log('49 illustrated visual assets, all eight islands, Keeper and walk cycles, fallback and reduced-motion battle camera passed.');
+console.log('121 illustrated visual assets, all eight islands, complete cast and walk cycles, fallback and reduced-motion battle camera passed.');

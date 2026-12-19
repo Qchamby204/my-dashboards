@@ -146,7 +146,8 @@ const firstStrikes=(()=>{
   const frame=frames[actor.n],unit=r*[.95,.90,.94][actor.n]/Math.max(frame.width,frame.height);
   const iw=frame.width*unit,ih=frame.height*unit;
   z.save();z.translate(actor.x,actor.y-ih*.5);z.rotate(actor.rot);z.scale(-d,1);
-  z.drawImage(frame,-iw*.5,-ih*.5,iw,ih);z.restore();
+  if(typeof creatureMotion!=='undefined')creatureMotion.draw(z,frame,0,0,frame.width,frame.height,-iw*.5,-ih*.5,iw,ih,id,1+v*1900,actor.n===2?'strike':actor.n===1?'coil':'idle',1.1);
+  else z.drawImage(frame,-iw*.5,-ih*.5,iw,ih);z.restore();
   if(blocked)battleCoda.barrier(z,s,up,r*.42);
   if(f>0&&f<1){
    const surge=Math.sin(pi*Math.sqrt(f)),R=b.size*(blocked?.32:.54);

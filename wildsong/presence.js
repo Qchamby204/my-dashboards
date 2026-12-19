@@ -1,4 +1,127 @@
 'use strict';
+// Painted-cel articulation. Stitch adjacent source bands with a continuous
+// affine map rather than scaling the complete sprite. Feet stay on the
+// contact line, upper silhouettes flex, and flight has separate wing tips.
+// This layer changes pixels only: it does not own collision or battle time.
+const creatureMotion=(()=>{
+ const tau=2*Math.PI,active=new Map();let running=false,last=0;
+ const low=()=>typeof motionLow!=='undefined'&&motionLow;
+ function strip(z,im,sx,sy,sw,sh,x,y,w,h,vertical,shape,count=12){
+  // Compute shared boundaries once. The tiny overlap avoids hairline
+  // seams from subpixel sampling without leaving gaps in the silhouette.
+  if(!z.transform||!z.save||!z.restore){z.drawImage(im,sx,sy,sw,sh,x,y,w,h);return}
+  let a=shape(0);
+  for(let i=0;i<count;i++){
+   const m=i/count,n=(i+1)/count,b=shape(n),f=n-m;
+   z.save();
+   if(vertical){
+    const dx=w*f+b[0]-a[0],dy=b[1]-a[1];
+    z.transform(dx/(w*f),dy/(w*f),0,1,x+w*m+a[0],y+a[1]);
+    const over=i<count-1?Math.min(.28,w*f*.05):0;
+    z.drawImage(im,sx+sw*m,sy,sw*f+over*sw/w,sh,0,0,w*f+over,h)
+   }else{
+    const dx=b[0]-a[0],dy=h*f+b[1]-a[1];
+    z.transform(1,0,dx/(h*f),dy/(h*f),x+a[0],y+h*m+a[1]);
+    const over=i<count-1?Math.min(.26,h*f*.045):0;
+    z.drawImage(im,sx,sy+sh*m,sw,sh*f+over*sh/h,0,0,w,h*f+over)
+   }
+   z.restore();a=b
+  }
+ }
+ function draw(z,im,sx,sy,sw,sh,x,y,w,h,id,t,pose='idle',strength=1){
+  if(low()||!t||w<18||h<18||!z?.drawImage||typeof battlePresence==='undefined'){
+   z.drawImage(im,sx,sy,sw,sh,x,y,w,h);return
+  }
+  const gait=battlePresence.gait(id),period=battlePresence.period(id),p=t/period*tau+(id%19)*.53;
+  const exert=pose==='strike'?1.65:pose==='coil'?1.25:1;
+  const a=strength*exert;
+  if(gait==='wing'){
+   strip(z,im,sx,sy,sw,sh,x,y,w,h,true,u=>{
+    const wing=2*u-1,tip=Math.abs(wing)**1.65;
+    return [w*.012*a*wing* Math.sin(p),h*a*(.044*tip*Math.sin(p*1.65-wing*.48)-.013*Math.sin(p))]
+   },14);return
+  }
+  // The contact plane is invariant at u=1. Long-bodied creatures
+  // undulate through a travelling wave; quadrupeds compress their torso;
+  // ghosts flex through their entire silhouette, not a rigid hover.
+  const flex={weight:.019,keyed:.027,skip:.044,pounce:.046,tide:.061,drift:.046}[gait]||.03;
+  const bend={weight:.022,keyed:.026,skip:.035,pounce:.04,tide:.022,drift:.027}[gait]||.028;
+  strip(z,im,sx,sy,sw,sh,x,y,w,h,false,u=>{
+   const anchored=1-u,core=Math.sin(Math.PI*u),wave=Math.sin(p*1.28-u*(gait==='tide'?tau:2.55));
+   const dx=w*a*flex*(.58*anchored*Math.sin(p-u*.7)+.62*core*wave);
+   const dy=h*a*bend*anchored*(.8*Math.sin(p)+.2*Math.sin(p-u*4.5));
+   return [dx,dy]
+  },12)
+ }
+ function person(z,im,x,y,w,h,t,id,pace=0,stride=0){
+  const sw=im.naturalWidth,sh=im.naturalHeight;
+  if(low()||w<16||h<27||!t){z.drawImage(im,x-w*.5,y-h,w,h);return true}
+  const phi=t*.0024+id*.67,swing=Math.sin(stride)*pace;
+  // A chest inhale, shoulder counter-shift and a planted pelvis;
+  // cloth and hair lag the step. The lower stride tapers to the cuffs.
+  const shape=u=>{
+   const top=1-u,body=Math.sin(Math.PI*u)*Math.sin(phi);
+   const dx=w*(.022*top*Math.sin(phi-.7)+.014*body+.040*swing*Math.sin(Math.PI*u*1.5)*top);
+   const dy=h*(.012*top*Math.sin(phi)+.022*pace*top*Math.abs(swing));
+   return [dx,dy]
+  };
+  if(pace>.03&&!low()){
+   // The articulated cuff is separate from the torso. One boot lifts
+   // on each half cycle while the other stays on the contact plane.
+   // Long coats finish at the same shared seam without a hard cut.
+   const cuff=.82,top=sh*cuff,base=shape(cuff),half=w*.5;
+   strip(z,im,0,0,sw,top,x-half,y-h,w,h*cuff,false,u=>shape(u*cuff),10);
+   for(const sign of [-1,1]){
+    const foot=Math.max(0,swing*sign),left=sign<0?0:sw*.5;
+    strip(z,im,left,top,sw*.5,sh-top,x-half+(sign<0?0:half),y-h*(1-cuff),half,h*(1-cuff),false,u=>{
+     const ease=u*u*(3-2*u);
+     return [base[0]*(1-ease)+w*.022*sign*swing*ease,base[1]*(1-ease)-h*.047*foot*ease]
+    },4)
+   }
+  }else strip(z,im,0,0,sw,sh,x-w*.5,y-h,w,h,false,shape,12);
+  return true
+ }
+ function mount(img,id,crowned){
+  if(low()||typeof requestAnimationFrame!=='function'||!img?.parentElement?.append||!img.naturalWidth)return;
+  const box=img.parentElement;if(active.has(img))return;
+  const cv=document.createElement('canvas'),z=cv?.getContext?.('2d');if(!z?.clearRect||!cv.classList)return;
+  cv.className='motionRig';cv.setAttribute('aria-hidden','true');cv.width=cv.height=320;box.append(cv);
+  active.set(img,{cv,z,box,id,crowned});if(!running){running=true;requestAnimationFrame(tick)}
+ }
+ function tick(t){
+  if(t-last<30){requestAnimationFrame(tick);return}last=t;
+  for(const [im,r] of active){
+   const {cv,z,box,id,crowned}=r;
+   if(!im.isConnected||!cv.isConnected){active.delete(im);continue}
+   if(low()||document.hidden){box.classList.remove('motionRigReady');continue}
+   // Hidden alternate forms and inactive pages never draw. The CSS
+   // exposure remains available if the canvas cannot produce a frame.
+   if(!box.getClientRects?.().length||box.clientWidth===0)continue;
+   const actor=im.closest('.actor'),fighter=actor?.closest('.fighter');
+   if(actor?.classList.contains('coiling')||actor?.classList.contains('strike')||fighter?.classList.contains('castingFirst'))continue;
+   const braced=actor?.classList.contains('braced'),anticipate=actor?.classList.contains('anticipate')||im.closest('.winding');
+   const local=t+id*97,frame=braced?2:anticipate?1:battlePresence.frame(id,local,crowned);
+   const size=im.naturalWidth/2;
+   if(!size)continue;
+   z.clearRect(0,0,cv.width,cv.height);
+   draw(z,im,(frame%2)*size,(frame>>1)*size,size,size,0,0,cv.width,cv.height,id,local,anticipate?'coil':'idle',braced?.25:1);
+   box.classList.add('motionRigReady')
+  }
+  if(active.size){requestAnimationFrame(tick)}else{running=false;last=0}
+ }
+ // Ordinary attacks still use their independently painted key poses.
+ // Add an anatomy-specific compress/release/follow-through track without
+ // replacing the actor travel transform, mirror, or reduced-motion mode.
+ function accent(img,id,duration,coil=false){
+  if(low()||!img?.animate)return;
+  const g=battlePresence.gait(id),wing=g==='wing',fluid=['tide','drift'].includes(g);
+  const wide=wing?1.065:fluid?1.045:1.025,flat=wing?.98:fluid?.955:.928;
+  img.animate(coil?[{scale:'1 1'},{scale:wide+' '+flat,offset:.72},{scale:'1.015 .98'}]:
+   [{scale:wide+' '+flat},{scale:(1/wide)+' '+(1+(1-flat)*.9),offset:.29},{scale:'1.028 .98',offset:.63},{scale:'1 1'}],
+   {duration:Math.max(65,duration),easing:'ease-out'})
+ }
+ return {draw,person,mount,accent}
+})();
 // Body motion is independent of the travel, recoil and camera tracks.
 // A grounded animal keeps its feet on the contact plane. Lifted animals
 // can bank and change altitude. The field still owns every battle timer.
@@ -56,7 +179,7 @@ const battlePresence=(()=>{
   const sequence=cycle(id);
   const classes='restWindow '+sequence.toLowerCase()+(own?' faceRight':'')+(crowned?' crownedFrames':'');
   const src='presence/'+id+(crowned?'-crown':'')+'.webp';
-  return `<span aria-hidden="true" class="${classes}" style="--period:${period(id,crowned)}ms;--sequence:rest${sequence}"><span class="restAperture"><img src="${src}" alt="" draggable="false" class="restFrames" decoding="async"></span></span>`
+  return `<span aria-hidden="true" class="${classes}" style="--period:${period(id,crowned)}ms;--sequence:rest${sequence}"><span class="restAperture"><img src="${src}" alt="" draggable="false" class="restFrames" data-species="${id}" data-crowned="${crowned?1:0}" decoding="async"></span></span>`
  }
  function body(id,own,html){
   const length=period(id);
@@ -89,7 +212,8 @@ const battlePresence=(()=>{
   if(!img?.classList?.contains?.('restFrames')||!img.isConnected||motionLow)return;
   if(!img.naturalWidth||img.naturalWidth!==img.naturalHeight||img.naturalWidth%2)return;
   const host=img.closest('.actor,.petHero,.ccActor,.celHost');
-  host?.classList.add(img.closest('.crownedFrames')?'crownDrawn':'restDrawn')
+  host?.classList.add(img.closest('.crownedFrames')?'crownDrawn':'restDrawn');
+  const id=Number(img.dataset?.species);if(id>0)creatureMotion.mount(img,id,img.dataset.crowned==='1')
  },true);
  return {cels,body,print,period,thresholds,frame,gait}
 })();

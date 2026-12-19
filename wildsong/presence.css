@@ -203,3 +203,13 @@
 #wildScene.hasPainting.winding:not(:has(.firstCoil)) #wildPainting{visibility:visible}
 #wildScene.hasPainting.winding:not(:has(.firstCoil)) .firstPortrait{visibility:hidden}
 #game .firstScene.bookMotion.winding:not(:has(.firstCoil)) .restFrames{animation:none;transform:translateX(-50%)}
+/* Render each painted exposure with continuous, anatomy-aware flex.
+   The image underneath remains the immediate-loading and static fallback. */
+.motionRig{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;visibility:hidden}
+.motionRigReady .motionRig{visibility:visible}
+.motionRigReady .restFrames{visibility:hidden!important}
+#field .actor:is(.coiling,.strike) .motionRig,#field .fighter.castingFirst .motionRig{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+ .motionRigReady .motionRig{visibility:hidden}
+ .motionRigReady .restFrames{visibility:visible!important}
+}

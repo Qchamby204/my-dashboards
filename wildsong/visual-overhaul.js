@@ -32,7 +32,8 @@ const wildfrontVisual=(()=>{
   for(const key of ['landmark','nature','village','keeper'])islandDrawing(key+'-'+i,'premium')
  }
  function keeperUrl(id){return Number.isInteger(id)&&id>=8&&id<=15?'premium/keeper-'+(id-8)+'.webp':null}
- function person(id){return keeperUrl(id)?islandDrawing('keeper-'+(id-8),'premium'):null}
+ function personUrl(id){return keeperUrl(id)||(Number.isInteger(id)&&id>=4&&id<=83?'premium/cast-'+id+'.webp':null)}
+ function person(id){const url=personUrl(id);return url?islandDrawing(url.slice(8,-5),'premium'):null}
  function hero(k,step){return islandDrawing('hero-'+(k*3+step),'premium')}
  function warmHero(){for(let i=0;i<9;i++)islandDrawing('hero-'+i,'premium')}
  // Lighting is screen-space but kept low-opacity, with depth in the
@@ -106,5 +107,5 @@ const wildfrontVisual=(()=>{
    impact.animate([{opacity:0},{opacity:0,offset:.46},{opacity:p.blocked?.16:.58*force,offset:.56},{opacity:0,offset:.88},{opacity:0}],{duration,easing:'linear'})
   }
  }
- return {prop,warm,hero,warmHero,keeperUrl,person,atmosphere,actor,battleLayers,battlePan}
+ return {prop,warm,hero,warmHero,keeperUrl,personUrl,person,atmosphere,actor,battleLayers,battlePan}
 })();

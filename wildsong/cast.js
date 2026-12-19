@@ -1,7 +1,7 @@
 'use strict';
 // Use the same close-ups for conversations, menus and battle introductions.
 // Only stage a full figure when the character occupies the walkable scene.
-const roomFigure=id=>'<img src="'+travellerSrc(id)+'" alt="">';
+const roomFigure=id=>'<img src="'+((typeof wildfrontVisual!=='undefined'&&wildfrontVisual.personUrl(id))||travellerSrc(id))+'" alt="">';
 const actingNotes=['open','guarded','hurt','angry','laughing','resolved'];
 const closeups={
  0:['0-0','0-1',1,2,3,4],

@@ -187,7 +187,8 @@ const villages=(()=>{
   }
  }
  function draw(p,t,x,y,u,view){
-  const im=(typeof wildfrontVisual!=='undefined'&&wildfrontVisual.person(p.obj))||folk[p.obj];
+  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.person(p.obj);
+  const im=premium||folk[p.obj];
   if(!im?.naturalWidth)return;
   const iw=im.naturalWidth,ih=im.naturalHeight;
   const scale=u*Math.min(p.w/iw,p.h/ih),w=iw*scale,h=ih*scale;
@@ -200,7 +201,8 @@ const villages=(()=>{
   c.save();c.translate(x,y-.062*u);c.scale(1,.25);
   poolLight(0,0,w*.5,'#17213e',.61);c.restore();
   c.translate(x,y);c.scale(p.face,1);
-  if(p.pace){
+  if(premium&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,0,0,w,h,t,p.obj,p.pace,p.stride);
+  else if(p.pace){
    c.rotate(.02*p.pace+.026*swing);
    const cuff=Math.round(ih*.86),mid=Math.round(iw*.5),rise=Math.abs(swing)*u*.041;
    c.drawImage(im,0,0,iw,cuff,-w*.5,-h-rise,w,cuff*scale+rise+.3);

@@ -212,7 +212,8 @@ function fieldCel(id,t,x,y,w,h,pose){
  if(!a.complete||!a.naturalWidth||a.naturalHeight!==a.naturalWidth||a.naturalWidth%2)return false;
  const n=a.naturalWidth/2,frame=pose??battlePresence.frame(id,t);
  const side=Math.max(w,h);
- c.drawImage(a,(frame%2)*n,(frame>>1)*n,n,n,x-side*.5,y-side,side,side);
+ if(typeof creatureMotion!=='undefined')creatureMotion.draw(c,a,(frame%2)*n,(frame>>1)*n,n,n,x-side*.5,y-side,side,side,id,t,pose==null?'idle':'coil');
+ else c.drawImage(a,(frame%2)*n,(frame>>1)*n,n,n,x-side*.5,y-side,side,side);
  return true
 }
 function paintPartner(id,t,x,y,w,h){
