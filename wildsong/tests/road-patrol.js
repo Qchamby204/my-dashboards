@@ -6,7 +6,8 @@ for(let i=0;i<8;i++){
  for(const phase of ['coast','passage']){
   if(phase==='coast'){flag('span');showMap()}
   else {S.area='passage';resetTrailPosition();showMap()}
-  const patrols=landmarks.filter(p=>p.roadWatch);
+  // This suite checks fixed posts. Roaming routes are covered by frontier-life.cjs.
+  const patrols=landmarks.filter(p=>p.roadWatch&&!p.roaming);
   console.log(areas[i].n,phase,patrols.length,patrols.map(p=>p.trainer+':'+p.x+','+p.y).join(' '));
   assert.equal(patrols.length,phase==='coast'?14:8);
   assert.equal(new Set(patrols.map(p=>p.trainer)).size,patrols.length);

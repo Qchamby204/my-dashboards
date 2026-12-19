@@ -73,6 +73,23 @@ async function exercise(){
   }
  }
  assert.equal(circuitWins.size,8);
+ // Play every captain matchup through the same buttons as the title menu.
+ for(let i=0;i<8;i++)for(const id of [3,6,9]){
+   const d=trailCircuit.data(i);
+   islandTour(i);click('captainPreview');assert(over.innerHTML.includes(d.name));click('tcPick'+id);
+   const s={...exhibitionState(i,id,d.ids[0]),captain:true};
+   assert.equal($('trialTagThem').textContent,d.name+' · '+types[affinity[s.foe]]);
+   while(s.rival&&s.hp&&s.round<20){
+     const {heavy,ward}=trialIntent(s);
+     const action=heavy?1:s.sparks>=2?2:ward?1:0;
+     const out=trialOutcome(s,action);
+     await click('trialAction'+action);
+     Object.assign(s,{rival:out.rival,hp:out.hp,sparks:out.sparks,round:s.round+1})
+   }
+   assert.equal(s.rival,0);assert.match(over.innerHTML,/wins in/);
+   assert.equal(JSON.stringify(S),saved);assert.equal(B,null);back();back()
+ }
+ console.log('All 24 captain practice pairings won without changing the suspended save.');
  // One ward takes the rival from 60/135 to 68/135 and restores the normal sheet.
  motionLow=quick=false;
  islandTour(2);click('islePlay');click('trial3');

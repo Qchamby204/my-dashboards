@@ -27,14 +27,15 @@ function showRival(kind){
  if(motionLow||quick||['wild','legend'].includes(kind)||!B)return;
  const i=B.event?B.field:S.i,face=B.face??({seedkeeper:26,linn:75,penn:80,jun:66,silas:71,tavi:64,undertow:62,nix:48,watch:watchFaces[i],road:B.coach,echo:S.fleet?.[B.page]?.length?0:8+B.field,guard:locationData().person===4?4:i===7?26:18,trial:thingsMap?.get('trial')?.obj??7,warden:ch().warden,rail:40+i,gym:i+8,extra:7,choir:league[S.choir]?.[1]})[kind];
  const badge=(kind==='gym'||kind==='returnHall')?'<img class="challengerBadge" src="'+crestArt(i)+'" alt="">':'';
- const portraitArt=B.rival!=null?rivalImage(B.rival):kind==='deep'||kind==='spectre'?img(opponent().id):Number.isInteger(face)?versusArt(face):'';
+ const captain=kind==='trailCaptain';
+ const portraitArt=captain?'<img class="tcVersus" src="'+trailCircuit.portrait(i)+'" alt="">':B.rival!=null?rivalImage(B.rival):kind==='deep'||kind==='spectre'?img(opponent().id):Number.isInteger(face)?versusArt(face):'';
  const trail=kind==='road'&&B.routeId>=20;
  const el=document.createElement('div');el.className='versus'+(trail?' trailVersus':'');el.style.setProperty('--tint',cols[affinity[opponent().id]]);
  if((kind==='gym'||kind==='returnHall')){
   const [x,y,s]=[[75,-40,.75],[80,28,.96],[0,50,1.4],[12,60,.62],[-50,0,1.18],[0,-52,.78],[28,0,1.62],[0,0,.28]][i];
   el.className+=' keeper';el.style.setProperty('--inX',x+'%');el.style.setProperty('--inY',y+'%');el.style.setProperty('--inSize',s);el.style.setProperty('--tint',accents[areas[i].t])
  }
- const event=trail?'Route challenge · '+areas[i].n:(kind==='gym'||kind==='returnHall')?keeperParts[i][0]:B.rival!=null?rivals[B.rival].style:({linn:'Forest ranger',penn:'The mapmaker',jun:'Driver’s test',silas:'The last conductor',tavi:'Glassfin drill',undertow:'The last bottle',nix:'Lantern rival',spectre:'Spirit of the Lark',watch:'The Twelfth Seat',echo:'Echo Cup',gym:'Keeper match',deep:'Vault guardian',rail:'Platform match',choir:'Crest League'})[kind]||'Trainer match';
+ const event=captain?'Trail captain · '+areas[i].n:trail?'Route challenge · '+areas[i].n:(kind==='gym'||kind==='returnHall')?keeperParts[i][0]:B.rival!=null?rivals[B.rival].style:({linn:'Forest ranger',penn:'The mapmaker',jun:'Driver’s test',silas:'The last conductor',tavi:'Glassfin drill',undertow:'The last bottle',nix:'Lantern rival',spectre:'Spirit of the Lark',watch:'The Twelfth Seat',echo:'Echo Cup',gym:'Keeper match',deep:'Vault guardian',rail:'Platform match',choir:'Crest League'})[kind]||'Trainer match';
  el.innerHTML='<div class="duelStrip"><div class="duelFaces">'+versusArt(0)+img(ally().id)+'</div><div class="challengeTitle">'+badge+'<small>'+event+'</small><h2>'+B.title+'</h2><span>Lv. '+opponent().lv+' • '+(kind==='spectre'?'Two phases':B.foes.length+' wildling'+(B.foes.length===1?'':'s'))+'</span></div><div class="duelFaces other">'+portraitArt+(trail?img(opponent().id):'')+'</div></div>';
  $('field').append(el);setTimeout(()=>el.remove(),1410)
 }

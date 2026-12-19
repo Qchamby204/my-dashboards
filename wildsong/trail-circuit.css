@@ -1,0 +1,97 @@
+/* Trail captain campaign journal and title-screen practice */
+.tcLinks{display:flex;align-items:center;gap:clamp(8px,2vw,20px);flex-wrap:wrap}
+#isleRoot .tcLinks button{font:800 clamp(13px,1.25vw,17px)/1.2 Nunito,system-ui;text-shadow:0 1px 4px #07152e;color:#fff3ca;min-height:44px}
+#game .modal:has(.tcGallery){width:min(100%,900px);background:linear-gradient(136deg,#142f4d,#071934);color:#fff3d8}
+#game .modal:has(.tcGallery) .scroll{padding:0}
+.tcGallery,.tcBoard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.tcGallery{--tc-edge:clamp(14px,2vw,24px)}
+.tcHero{isolation:isolate;position:relative;overflow:hidden;min-width:0;background:#17324d}
+.tcGallery .tcHero{height:100%;min-height:clamp(340px,36vw,420px)}
+.tcHero>.tcFace{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%;z-index:-2}
+.tcHero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#06152efc,#06152ebd 12%,transparent 48%)}
+.tcName{position:absolute;bottom:0;left:0;right:0;padding:var(--tc-edge,16px);color:#fff7df;text-shadow:0 2px 7px #06152e}
+.tcName span{display:flex;align-items:center;gap:7px;font-size:15px;color:#ffe199}
+.tcGem{width:23px;height:23px}
+#game .tcName h3{font-size:clamp(30px,4.3vw,47px);color:#fff8e6;line-height:1.16;margin:3px 0}
+.tcName b{font-size:15px}
+.tcBio,.tcInfo,.tcNotes,.tcTeam,.tcPosts,.tcCollection{display:grid;min-width:0;gap:11px;align-content:center}
+.tcBio{padding:var(--tc-edge);gap:clamp(10px,1.2vw,16px)}
+.tcGallery small{color:#c7d7e8;font-size:13px}
+.tcTaunt{font:700 clamp(17px,1.55vw,21px)/1.35 var(--face);text-wrap:pretty}
+.tcRival,.tcTeam>div,.tcFinish{display:flex;gap:12px;align-items:center}
+.tcRival{padding:5px 0 10px;border-bottom:1px solid #f9da9a40}
+.tcRival img{width:clamp(66px,7vw,104px);height:clamp(66px,7vw,104px);filter:drop-shadow(0 4px 5px #04132b9c)}
+.tcRival b{font-size:1.2em;color:#ffe3a2}
+.tcPicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tcPicks button{background:radial-gradient(ellipse at 50% 30%,#375c72,#122b4c 73%);color:#fff6e1;display:grid;justify-items:center;gap:5px;padding:6px 1px 10px;border-radius:14px;border:1px solid #e9c77fa1;min-width:0}
+.tcPicks b{font-size:clamp(12px,1.05vw,15px);overflow-wrap:anywhere}
+.tcPicks img{width:100%;height:clamp(68px,6vw,92px);filter:drop-shadow(0 3px 2px #07153066)}
+.tcStrip{position:relative;grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:14px var(--tc-edge);background:#081a31;border-top:1px solid #edc98847}
+.tcStrip button{position:relative;overflow:hidden;border-radius:11px;border:2px solid transparent;min-height:44px}
+.tcStrip img{display:block;width:100%;aspect-ratio:1.15;object-fit:cover;object-position:50% 20%;opacity:.72}
+.tcStrip [aria-pressed=true]{border-color:#ffe39e;box-shadow:0 0 9px #ffc66040}
+.tcStrip [aria-pressed=true] img,.tcStrip button:hover img{opacity:1}
+.tcStrip i{position:absolute;bottom:2px;right:2px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#07574c;color:#fff6dd;border:1px solid #fbe7b6;font-style:normal}
+.tcResult{color:#ffdc93}
+.tcBoard{gap:15px 20px}
+.tcBoard .tcHero{aspect-ratio:1;border-radius:16px}
+.tcBoard .tcName h3{font-size:32px}
+.tcBoard .tcNotes{gap:3px}
+.tcNotes b,.tcPosts>b,.tcCollection>b{font:800 19px/1.25 var(--face)}
+.tcBoard .tcInfo{font-size:15px;gap:9px}
+.tcInfo details summary{cursor:pointer;color:#216073;line-height:2.7;min-height:44px}
+.tcTeam{gap:4px}
+.tcTeam img{width:45px;height:45px}
+.tcTeam>div{gap:9px}
+.tcTeam span{flex:1}
+.tcTeam small{display:inline-block;margin-left:8px}
+.tcFlagRow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.tcFlagRow span{display:grid;justify-items:center;padding:6px 0 15px;background:#d7d5cd;clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%)}
+.tcFlagRow .tcGem{width:min(100%,32px);height:auto;aspect-ratio:1}
+.tcFlagRow span:not(.won,.goldWin) img{opacity:.55;filter:grayscale(1)}
+.tcFlagRow .won{background:linear-gradient(90deg,#19334d,#2a566f,#19334d)}
+.tcFlagRow .goldWin{background:linear-gradient(90deg,#b76814,#ffde89,#c57414)}
+.tcPosts,.tcCollection,.tcBoard>.btn{grid-column:1/-1}
+.tcPosts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tcPosts>b{grid-column:1/-1}
+.tcPosts button{display:flex;align-items:center;gap:6px;text-align:left;border-radius:13px;padding:9px;min-height:60px;background:#fffdf6;border:1px solid #ddcda9;font-size:14px;color:#143457}
+.tcPosts span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tcPosts img{width:39px;height:39px}
+.tcPosts small{font-size:12px}
+.tcPosts svg{width:15px;color:#397276}
+.tcFinish{text-align:left}
+.tcFinish .tcFace{width:28%;max-width:116px;aspect-ratio:1;border-radius:13px}
+.tcFinish b{display:block;color:#1b5662}
+#game .campaignDuel .duelFaces.other .tcVersus{height:90%;width:100%;object-fit:cover;object-position:center 30%;border-radius:16px;border:2px solid #e6c686;align-self:center}
+#game .campaignDuel #match .tcSeal{object-fit:cover;border-radius:50%;border:1px solid #edc988}
+#game #scriptStage[data-captain] #castFrame{display:none}
+#game #scriptStage[data-captain] #panorama{background-position:center 24%;animation:none;transform:none}
+#game #scriptStage[data-captain] #chapter{max-width:calc(100% - var(--edge-x) * 2 - 105px)}
+@media(min-aspect-ratio:3/2){#game #scriptStage[data-captain] #panorama{background-size:auto 145%;background-position:50% 30%;mask-image:linear-gradient(90deg,transparent,black 28%,black 72%,transparent)}}
+@media(max-width:680px){
+ .tcGallery,.tcBoard{grid-template-columns:minmax(0,1fr)}
+ .tcGallery .tcHero,.tcBoard .tcHero{height:clamp(180px,32dvh,305px);min-height:0;aspect-ratio:auto}
+ .tcHero>.tcFace{object-position:center 23%}
+ .tcName{padding:10px 14px}
+ .tcName span,.tcName b{font-size:13px}
+ .tcName .tcGem{width:18px;height:18px}
+ .tcBio{gap:8px;padding-block:12px}
+ .tcTaunt{font-size:16px}
+ .tcRival{padding:0 0 7px}
+ .tcRival img{width:57px;height:57px}
+ .tcPicks img{height:60px}
+ .tcGallery small{font-size:12px}
+ .tcStrip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:6px;padding-block:10px}
+ .tcStrip button{flex:0 0 clamp(51px,15vw,80px);scroll-snap-align:center}
+ .tcStrip img{aspect-ratio:1}
+ .tcPosts{grid-template-columns:1fr}
+ .tcBoard{gap:12px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .tcGallery .tcHero{min-height:230px}.tcPicks img{height:50px}.tcRival img{height:51px;width:51px}
+ .tcBio{gap:6px;padding:12px}.tcTaunt{font-size:16px}.tcBoard .tcHero{aspect-ratio:1}
+}
+@media(prefers-reduced-motion:reduce){
+ #game .modal:has(.tcGallery,.tcBoard),#game .tcStrip button,#game .tcPicks button{animation:none;transition:none;transform:none}
+}
+@media(prefers-contrast:more){.tcStrip img{opacity:1}.tcHero:after{background:linear-gradient(0deg,#06152e 15%,transparent 65%)}.tcGallery small{color:white}}

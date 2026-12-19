@@ -9,7 +9,7 @@ importScripts(branded ? '../wildsong/catalog.js' : './catalog.js');
 const prefix = (branded ? 'wildfront:' : 'wildsong:') + new URL(root).pathname + ':';
 const cacheName = prefix + GAME.version;
 const absolute = path => new URL(path, /^(?:[^/]+\.html|app\.webmanifest)(?:\?|$)/.test(path) ? root : base).href;
-const files = branded ? GAME.files.filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html') : GAME.files;
+const files = branded ? GAME.files.filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html' || p==='captains.html') : GAME.files;
 const shell = new Map(files.map(path => [absolute(path).split('?')[0], absolute(path)]));
 const index = absolute('index.html');
 const pending = new Map(), recent = new Map();
@@ -144,7 +144,7 @@ async function download(store, remaining) {
 self.addEventListener('message', event => {
   const type = event.data?.type;
   const action = !branded && typeof type==='string' ? type.replace(/^wildsong-/, 'wildfront-') : type;
-  if (action==='wildfront-launch' && [absolute('play.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html'),absolute('showdown.html'),absolute('spar.html'),absolute('cinema.html'),absolute('harbour.html'),absolute('camp.html'),absolute('squall.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
+  if (action==='wildfront-launch' && [absolute('play.html'),absolute('captains.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html'),absolute('showdown.html'),absolute('spar.html'),absolute('cinema.html'),absolute('harbour.html'),absolute('camp.html'),absolute('squall.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
     event.waitUntil(self.skipWaiting());return
   }
   if (!event.source?.url.startsWith(root) || !event.ports[0] ||

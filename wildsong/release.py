@@ -32,7 +32,10 @@ file.write_text(source)
     '<a href="./">Open the game', '<a href="./#harbour">Open Harbour tales'))
 (here/'camp.html').write_text((here/'play.html').read_text().replace(
     '<a href="./">Open the game', '<a href="./#camp">Open Campfire stories'))
-names=['index.html','camp.html','harbour.html','cinema.html','squall.html','showdown.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
+(here/'captains.html').write_text((here/'play.html').read_text().replace(
+    "const destination = launcher===", "const destination = launcher==='captains.html'?'./#captains':launcher===").replace(
+    '<a href="./">Open the game','<a href="./#captains">Meet the captains'))
+names=['index.html','captains.html','camp.html','harbour.html','cinema.html','squall.html','showdown.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):
@@ -41,7 +44,7 @@ for item in sorted(here.rglob('*')):
     if name.startswith('front/') and not re.fullmatch(r'front/[369](?:-attack|-awake|-coil)?\.webp',name):continue
     if name.startswith('voices/') and not re.fullmatch(r'voices/[45](?:-attack)?\.webp',name):continue
     if name not in [n.split('?')[0] for n in names]:
-        names.append(name+'?v='+digest(name)[:12] if name.startswith('wayhouses/') else name)
+        names.append(name+'?v='+digest(name)[:12] if name.startswith(('wayhouses/','captains/')) else name)
 data=json.loads((here/'art-index.json').read_text())
 # Keep historic packs in source, but skip retired drawings on device.
 if 'roster/282.webp' in data['art']:
@@ -75,7 +78,8 @@ def public_url(m):
 # to the current document. A base tag would break their local references.
 entry=re.sub(r'(src|href)="([^"]+)"',public_url,source)
 (public/'index.html').write_text(entry)
-(public/'play.html').write_text((here/'play.html').read_text().replace(
+for launcher in ['play.html','captains.html']:
+    (public/launcher).write_text((here/launcher).read_text().replace(
     'src="dawn/wildfront.svg"','src="../wildsong/dawn/wildfront.svg"'))
 (public/'sw.js').write_text(
     "'use strict';\n// Wildfront "+data['version']+"\n"

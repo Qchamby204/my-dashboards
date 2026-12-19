@@ -172,6 +172,7 @@ const roadPatrol=(()=>{
   flag('trainer'+n+'-');delete c.resumeGround;c.resumeRoute=null;
   if(first){S.items.tonic+=n<FIRST+4?2:1;growBond(ally(),2)}
   const wins=count(S.i);
+  const invitation=first&&wins===3&&typeof trailCircuit!=='undefined'?' '+trailCircuit.data().name+' invites you to a captain match. Open Trail captain in your journal.':'';
   const resume=()=>{
    closeUI();
    if(dest&&thingsMap.has(dest))return go(dest,true);
@@ -180,7 +181,7 @@ const roadPatrol=(()=>{
     if(steps?.length){path=steps;targetTile=ground.slice();onArrival=null;routeFeedback()}
    }
   };
-  return {title:d.title+' • Victory',story:(first?(n<FIRST+4?'Two':'One')+' trail nectar'+(n<FIRST+4?'s':'')+'. ':'')+wins+' of '+COUNT+' route challengers defeated on '+areas[S.i].n+'.',after:resume,button:dest||ground?'Resume walk':'Return to trail'}
+  return {title:d.title+' • Victory',story:(first?(n<FIRST+4?'Two':'One')+' trail nectar'+(n<FIRST+4?'s':'')+'. ':'')+wins+' of '+COUNT+' route challengers defeated on '+areas[S.i].n+'.'+invitation,after:resume,button:dest||ground?'Resume walk':'Return to trail'}
  }
  // A directional marker on the ground and a clearly visible pending
  // challenge above the character. Nothing changes a movement hit target.
@@ -213,7 +214,7 @@ const roadPatrol=(()=>{
  function total(){return areas.reduce((sum,_,i)=>sum+count(i),0)}
  function openJournal(){
   const available=landmarks.filter(p=>p.roadWatch);
-  modal('Route challengers','<div class="stack"><h3>'+areas[S.i].n+' · '+count()+'/'+COUNT+' defeated</h3><p>Cross an undefeated trainer’s marked line of sight to battle. Roaming trainers patrol short paths. Win once and they will no longer stop you.</p><div class="waypoints">'+available.map(p=>'<button onclick="go(\''+p.id+'\')">'+ico(done(p)?'check':'star')+' '+p.label+' · Lv. '+data(p.trainer).level+'</button>').join('')+'</div><small>'+total()+' / '+(COUNT*8)+' route trainers defeated across all islands.</small></div>',journal);
+  modal('Route challengers','<div class="stack">'+(typeof trailCircuit==='undefined'?'':trailCircuit.link())+'<h3>'+areas[S.i].n+' · '+count()+'/'+COUNT+' defeated</h3><p>Cross an undefeated trainer’s marked line of sight to battle. Roaming trainers patrol short paths. Win once and they will no longer stop you.</p><div class="waypoints">'+available.map(p=>'<button onclick="go(\''+p.id+'\')">'+ico(done(p)?'check':'star')+' '+p.label+' · Lv. '+data(p.trainer).level+'</button>').join('')+'</div><small>'+total()+' / '+(COUNT*8)+' route trainers defeated across all islands.</small></div>',journal);
  }
  return {count,total,journal:openJournal,FIRST,COAST,PASSAGE,COUNT,data,place,sight,intercept,restore,approach,victory,paint,marker}
 })();
