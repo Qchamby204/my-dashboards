@@ -62,8 +62,16 @@ function walkingGoal(){
  const side=onArrival!==taskId()&&thingsMap.get(onArrival);
  return side?.label||portBearing()?.label||taskName()
 }
-function routeFeedback(){
- if(mode==='map'&&thingsMap&&screenEl.innerHTML){redrawCompass();pointGuide()}
+let compassQueued=false;
+function routeFeedback(deferCompass=false){
+ const refreshCompass=()=>{
+  if(mode==='map'&&thingsMap&&screenEl.innerHTML){redrawCompass();pointGuide()}
+ };
+ // Stop/Go and route selection are synchronous; the chart canvas and
+ // weighted compass path are presentation work, drawn on the next frame.
+ if(deferCompass&&typeof requestAnimationFrame==='function'){
+  if(!compassQueued){compassQueued=true;requestAnimationFrame(()=>{compassQueued=false;refreshCompass()})}
+ }else refreshCompass()
  fieldHands.refresh();
  let goButton=$('goKey');
  if(!goButton)return;

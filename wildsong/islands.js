@@ -15,11 +15,20 @@ function deferArt(list,index,url){
   return cached
  }})
 }
+// Title, gallery and exhibition do not draw the overworld. Register its
+// lazy sprites at boot, but request the field-only textures on first entry.
+let fieldArtReady=false;
+function prepareFieldArt(){
+ if(fieldArtReady||typeof Image==='undefined')return;
+ fieldArtReady=true;
+ prepareCoastArt();prepareWalk();
+}
 function initWorld(){
- loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();prepareCoastArt();islandLandscape.prepare(0);loadHarbourArt();prepareWalk();loadRides();
+ loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();loadHarbourArt();loadRides();
  const objects=['rest','shop','hall','lodge','tree','pine','bloom','palm','meadow','flowers',null,'chest','ship',null,'lamp','beacon'];
  for(let i=0;i<16;i++){
-  objs[i]=townArt[objects[i]]||artLoad('obj/'+i+'.webp');
+  let fallback;
+  Object.defineProperty(objs,i,{get(){return townArt[objects[i]]||(fallback??=artLoad('obj/'+i+'.webp'))}});
   deferArt(folk,i,'p/'+i+'.webp');
   deferArt(objs,i+16,'scenery/'+(i+1)+'.webp');deferArt(folk,i+16,'cast/'+(i+1)+'.webp');
   deferArt(objs,i+32,'rail/'+(i+1)+'.webp');deferArt(folk,i+32,'people/'+(i+1)+'.webp')
@@ -69,6 +78,8 @@ function mapTap(e){
 }
 function active(p){if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
+ prepareFieldArt();
+ retainIslandIllustrations(S.i);
  stopStick();
  playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.38;buddyY=fromY=S.y-(passable(S.x-1,S.y)?.22:0);camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
 }
@@ -119,6 +130,32 @@ function walk(d){
  if(!passable(x,y)){nearby();return}
  fromX=buddyX;fromY=buddyY;oldX=S.x;oldY=S.y;S.x=x;S.y=y;stepMs=fieldHands.stepTime();clock=stepMs;S.steps++;S.safe=Math.max(0,S.safe-1);if(S.quiet>0&&!--S.quiet)toast('The scent veil faded.');
 }
+// A deliberate tap can start the same legal step immediately rather than
+// waiting for a busy render frame. Tile completion and encounters still
+// run only in draw(), and a press during an existing stride redirects it.
+function startFieldStep(t,carry=0){
+ if(clock||busy||mode!=='map'||over.innerHTML||reel||
+    typeof trainerStandoff!=='undefined'&&trainerStandoff.active())return false;
+ const d=fieldHands.next(t);
+ if(d<0)return false;
+ walk(d);
+ if(!clock)return false;
+ dir=fieldHands.facing(d);
+ if(carry){
+  clock-=Math.min(clock*.6,carry);
+  if(motionLow){
+   tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;
+   buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs
+  }
+ }
+ return true
+}
+function beginTapRoute(){
+ if(path.length&&startFieldStep(performance.now())){
+  // The tap starts the clock now, not at the previous animation frame.
+  prev=performance.now()
+ }
+}
 function draw(t){
  requestAnimationFrame(draw);
  const dt=Math.max(0,Math.min(stepMs,t-(prev??t)));prev=t;
@@ -141,22 +178,7 @@ function draw(t){
  encounter(null,lesson,lesson?null:wildMeadow.preview());return}
  if(!path.length)arrive()
  }}
- if(!clock&&!busy&&mode==='map'&&!over.innerHTML){
- const d=fieldHands.next(t);
- if(d>=0){
-  walk(d);
-  if(clock){
-   dir=fieldHands.facing(d);
-   if(carry){
-    clock-=Math.min(clock*.6,carry);
-    if(motionLow){
-     tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;
-     buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs
-    }
-   }
-  }
- }
- }
+ startFieldStep(t,carry);
  const settling=mode==='map'&&fieldStride.advance(t);
  if(mode==='map'&&(t-frame>32||clock||keys.size||settling||fieldHands.aiming()||fieldHands.preview())){frame=t;renderMap(t)}
 }
@@ -198,8 +220,7 @@ function renderMap(t){
  const tags=[],baseUnit=u;
  // Challenge actors stay readable when the large scenic overlays cross a
  // walkable lane. Their real ground positions and hit targets are unchanged.
- for(let p of drawables.sort((a,b)=>Number(!!a.challenge)-Number(!!b.challenge)||a.y-b.y)){
- if(view&&!view.visible(p.y))continue;
+ for(let p of (view?drawables.filter(p=>view.visible(p.y)):drawables).sort((a,b)=>Number(!!a.challenge)-Number(!!b.challenge)||a.y-b.y)){
  if(p.streamer){hangBunting(p,t,view);continue}
  const u=view?view.scale(p.y+.43):baseUnit;
  let x=X(p.x,p.y+.43),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;

@@ -24,7 +24,11 @@ function run(){
  function start(){
   choice=4;newAdventure();assert.equal(pocketLight.link(),'');
   S.flags.firstWild=S.flags.taught=1;flag('meet');journal();
-  assert((over.innerHTML.match(/<button/g)||[]).length<=8);
+  // The ranger release adds exactly one new journal entry; retain the
+  // previous limit for the original controls without rejecting the feature.
+  assert.equal((over.innerHTML.match(/onclick="rangerExpeditions.open\(\)"/g)||[]).length,1);
+  assert.equal((over.innerHTML.match(/Wayfarer lodge · /g)||[]).length,Number(thingsMap.has('lodgeWayfarer')));
+  assert((over.innerHTML.match(/<button/g)||[]).length<=9+Number(thingsMap.has('lodgeWayfarer')));
   assert(over.innerHTML.includes('journalMemories()')&&over.innerHTML.includes('islandNotes()'));islandNotes();
   assert(over.innerHTML.includes('A favour for Nell'));closeUI()
  }

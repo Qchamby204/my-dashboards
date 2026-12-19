@@ -88,10 +88,12 @@ for(const dep of ['friend','enemy','field']){
 }
 for(const [a,b] of [[1,19],[4,28],[7,35],[141,282],[276,50]]){
  S.team=[make(a,20)];startBattle('wild',[b],20,'Test');
- didMove=[];await fx(true,moves['s'+a]);assert.equal(didMove[0].dep,'friend');
+ didMove=[];await fx(true,moves['s'+a]);assert.equal(didMove.find(m=>m.dep!=='field')?.dep,'friend');
  didMove=[];B.guarding=true;await fx(false,moves.tap);
- assert.equal(didMove[0].dep,'enemy');assert.equal(didMove[1].dep,'friend');
- assert.deepEqual(didMove[1].frames,recoilFrames(a,-1,false,true));
+ const fighters=didMove.filter(m=>m.dep==='friend'||m.dep==='enemy');
+ assert.equal(fighters[0]?.dep,'enemy');
+ const guarded=fighters.find(m=>m.dep==='friend');assert(guarded,'guarded defender animates');
+ assert.deepEqual(guarded.frames,recoilFrames(a,-1,false,true));
  B=null;S.battle=null;showMap()
 }
 motionLow=true;startBattle('wild',[20],5,'Test');didMove=[];await fx(true,moves.tap);

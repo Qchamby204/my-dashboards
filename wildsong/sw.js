@@ -9,10 +9,13 @@ importScripts(branded ? '../wildsong/catalog.js' : './catalog.js');
 const prefix = (branded ? 'wildfront:' : 'wildsong:') + new URL(root).pathname + ':';
 const cacheName = prefix + GAME.version;
 const absolute = path => new URL(path, /^(?:[^/]+\.html|app\.webmanifest)(?:\?|$)/.test(path) ? root : base).href;
-const files = branded ? GAME.files.filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html') : GAME.files;
-const shell = new Map(files.map(path => [absolute(path).split('?')[0], absolute(path)]));
+const files = branded ? (GAME.wildfrontFiles || GAME.files).filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html') : GAME.files;
+// Old open tabs can still request individual styles after activation.
+const shell = new Map([...files,...(branded?GAME.files.filter(p=>/\.css\?/.test(p)):[])].map(path => [absolute(path).split('?')[0], absolute(path)]));
 const index = absolute('index.html');
 const pending = new Map(), recent = new Map();
+let recentBytes=0;
+const recentLimit=4*1024*1024;
 const disk = () => caches.open(cacheName).catch(() => null);
 self.addEventListener('activate', event => event.waitUntil((async () => {
   // Keep immutable packs and versioned resources already downloaded, even
@@ -70,11 +73,22 @@ async function readPack(name, store) {
   return blob;
 }
 function book(name, store, verifyDisk = false) {
-  if (!verifyDisk && recent.has(name)) return Promise.resolve(recent.get(name));
+  if (!verifyDisk && recent.has(name)) {
+    const blob=recent.get(name);recent.delete(name);recent.set(name,blob);
+    return Promise.resolve(blob)
+  }
   if (pending.has(name)) return pending.get(name);
   const job = retry(() => readPack(name, store)).then(blob => {
-    recent.set(name, blob);
-    if (recent.size > 4) recent.delete(recent.keys().next().value);
+    // Byte budget is for RAM only. The complete verified pack stays in Cache
+    // Storage, including for an offline restart.
+    if(recent.has(name)){recentBytes-=recent.get(name).size;recent.delete(name)}
+    if(blob.size<=recentLimit){
+      recent.set(name,blob);recentBytes+=blob.size;
+      while(recent.size>4||recentBytes>recentLimit){
+        const first=recent.keys().next().value;
+        recentBytes-=recent.get(first).size;recent.delete(first)
+      }
+    }
     return blob;
   }).finally(() => pending.delete(name));
   pending.set(name, job);
