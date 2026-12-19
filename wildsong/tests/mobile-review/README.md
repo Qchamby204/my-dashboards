@@ -55,3 +55,13 @@ node wildsong/tests/mobile-review/in-place-update.cjs 8767 /tmp/wildfront-baseli
 ```
 
 Never point this harness at production or the user's browser. The supplied symlink is replaced atomically during the test and restored in finally. Do not publish from the baseline worktree. Before release, reconcile against the current production branch, regenerate using python wildsong/release.py, rerun tests and use device Safari and installed home-screen checks. The historical campaign assertion assumed the arena field never animates before the fighter; the corrected check independently identifies both fighter actions and checks the guarded defender's actual recoil.
+
+## Phase 5 terrain-section experiment
+
+```sh
+node wildsong/tests/terrain-section-shadows.cjs
+node wildsong/tests/tide-projection.cjs
+node wildsong/tests/mobile-review/terrain-build.cjs 8765 8766
+```
+
+The shadow fixture compares the exact original bounds and order for 357 sections on each actual generated island (plus fractional, negative, boundary and oversized synthetic objects). The tide fixture compares 96 canvas command sequences against the original projection, including all paint properties, geometry, shoals and time-varying crests. The cold-terrain browser bench clears only in-memory terrain sections between paired camera placements and times the original `get` calls and complete landscape draw. It uses disposable Chromium contexts and 390×844/DPR 2, not a physical iPhone. Results describe an experimental candidate, not a proven whole-game FPS gain.
