@@ -37,7 +37,7 @@ function sailTo(i){
  let from=S.i;
  travel(i);
  clearTimeout(tipTimer);$('toast').className='';
- if(!motionLow)voyageBanner(i,from);
+ if(!motionLow){if(!islandLanding.start(i,from))voyageBanner(i,from)}
  else toast('Welcome to '+areas[i].n)
 }
 function voyageBanner(i,from){

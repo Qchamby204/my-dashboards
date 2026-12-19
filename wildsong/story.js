@@ -57,7 +57,10 @@ function nextLine(j){
  if(o.choices&&!o.choices[j])return;
  captureSceneInput(o);
  if(o.choices&&o.choices[j]?.[1]()===false)return;
- if(++r.n<r.rows.length)return renderLine(o.choices?j:undefined);
+ if(++r.n<r.rows.length){
+  if(r.rows[r.n][2]?.transmission&&typeof crossingCinema!=='undefined'&&crossingCinema.recording(r))return;
+  return renderLine(o.choices?j:undefined)
+ }
  reel=null;chapterSound=false;closeUI();r.end()
 }
 function opening(replay=false){

@@ -39,7 +39,7 @@ const touchpoints=(()=>{
    }
    // No padded target can hide a direct hit. Prefer the nearest visible
    // edge between two tiny sprites rather than whichever was drawn last.
-   if(p.buddy||e.pointerType==='mouse')continue;
+   if(p.buddy||p.local||e.pointerType==='mouse')continue;
    const spill=Math.hypot(Math.max(0,dx-rx),Math.max(0,dy-ry));
    if(spill<gap&&spill<=9&&dx<=Math.max(21,rx)&&dy<=Math.max(21,ry)){
     padding=p;gap=spill
@@ -60,6 +60,7 @@ const touchpoints=(()=>{
   return ()=>{
    if(mode!=='map'||busy||reel||over.innerHTML||board!==map||owner!==S||island!==S.i)return;
    if(!label&&still&&wayfinder.tap(e,!padded&&p))return;
+   if(p?.local)return villages.greet(p);
    if(p?.id){if(active(p))go(p.id,true);return}
    if(p?.buddy){if(!mount()&&!clock&&!path.length)checkIn();return}
    if(p?.hero){if(walkingRoute())haltRoute();return}

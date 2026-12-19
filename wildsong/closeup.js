@@ -29,7 +29,8 @@ const storyDirection=(()=>{
     if(reaction)opts={...opts,reaction}
    }
   }
-  return {face,opts,mood,speaker,cut:!!cut}
+  const beats=typeof storyBeats!=='undefined'?storyBeats:null;
+  return {face,opts:beats?beats.establish(opts):opts,mood,speaker,cut:!!cut,evidence:beats?.select(r,answer)}
  }
  function reading(opts,action,line){
   if(opts.playCall||opts.pet||opts.input||opts.pull||opts.chimes)return 'guided';
@@ -94,6 +95,7 @@ const storyDirection=(()=>{
   stage.dataset.speaker=speaker;
   stage.dataset.actor=face??'narrator';
   stage.dataset.response=cut?'yes':'no';
+  if(typeof storyBeats!=='undefined')storyBeats.show(stage,shot.evidence);
   stage.setAttribute?.('aria-description',stage.dataset.reading==='choice'?
    'Use arrow keys to highlight an answer and Enter to choose.':
    stage.dataset.reading==='line'?'Tap anywhere or press Enter or Space to continue.':'');

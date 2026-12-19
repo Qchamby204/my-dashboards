@@ -300,5 +300,5 @@ const fieldHands=(()=>{
   for(const [col,w] of [['#24314a',6],['#fff3bf',3]]){c.strokeStyle=col;c.lineWidth=w;c.stroke()}
   c.fillStyle='#fffbd1';c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fill();c.restore()
  }
- return {facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination}
+ return {intent:()=>queued||press?.vector||keyboard(),facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination}
 })();

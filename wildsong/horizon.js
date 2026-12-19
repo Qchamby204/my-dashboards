@@ -34,10 +34,19 @@ const coastlineCamera=(()=>{
   if(typeof Image==='undefined')return;
   if(!skyline[i])skyline[i]=artLoad('horizon/'+i+'.webp')
  }
+ const decodedSkies=new WeakMap();
  function sky(t){
   const {w,h,cx,cy,edge}=this,i=S.i;
   prepare(i);
   const im=skyline[i];
+  // Some decoders report the dimensions while a draw would still be blank.
+  // Cache the fallback separately until the painted plate can be drawn.
+  if(im?.decode&&!decodedSkies.has(im)){
+   decodedSkies.set(im,false);
+   const settle=()=>decodedSkies.set(im,true);
+   im.decode().then(settle,settle)
+  }
+  const ready=!!im?.naturalWidth&&im.complete!==false&&decodedSkies.get(im)!==false;
   const colour=colours[i];
   const height=edge+h*.089;
   const width=Math.max(w*1.06,height*3.69);
@@ -47,38 +56,23 @@ const coastlineCamera=(()=>{
   const pan=Math.tanh((cx-south())/26)*Math.min(w*.21,width*.16);
   const sx=clamp(w-width,w*.522-landmark*width-pan,0);
   const sy=height*(.018+.026*Math.sin(cy*.064));
-  if(!currentSky||currentSky.index!==i||currentSky.ready!==!!im?.naturalWidth||currentSky.height!==height||currentSky.width!==width){
+  if(!currentSky||currentSky.index!==i||currentSky.ready!==ready||currentSky.height!==height||currentSky.width!==width){
    const board=canvasOf(Math.min(1880,width*1.7),Math.min(700,height*1.75));
    const z=board.getContext('2d'),a=board.width,b=board.height;
    const bg=z.createLinearGradient(0,0,0,b);bg.addColorStop(0,'#3d88ce');bg.addColorStop(.6,colour);bg.addColorStop(1,'#fff6d9');z.fillStyle=bg;z.fillRect(0,0,a,b);
-   if(im?.naturalWidth)z.drawImage(im,0,0,a,b);
+   if(ready)z.drawImage(im,0,0,a,b);
    const fade=z.createLinearGradient(0,0,0,b);
    fade.addColorStop(0,'#fff');fade.addColorStop(edge/height+.008,'#fff');fade.addColorStop(.80,'#ffffff83');fade.addColorStop(.92,'#ffffff16');fade.addColorStop(1,'#ffffff00');
    z.globalCompositeOperation='destination-in';z.fillStyle=fade;z.fillRect(0,0,a,b);
-   currentSky={board,index:i,ready:!!im?.naturalWidth,height,width}
+   currentSky={board,index:i,ready,height,width}
   }
   const mist=c.createLinearGradient(0,edge-2,0,edge+h*.23);
   mist.addColorStop(0,colour+'ff');mist.addColorStop(.24,colour+'db');mist.addColorStop(.56,colour+'28');mist.addColorStop(1,colour+'00');
   c.fillStyle=mist;c.fillRect(0,edge-2,w,h*.24);
-  c.drawImage(currentSky.board,sx,Math.min(-1,-sy),width,height+Math.max(1,sy));
-  if(!im?.naturalWidth||!t)return;
-  // Beacons, distant birds, and a moving glint on the water.
-  if(i===0||i===4||i===7){
-   const x=sx+landmark*width,y=height*[.187,0,0,0,.108,0,0,.211][i]-sy;
-   const r=height*(.045+.04*(.5+.5*Math.cos(.0027*t)));
-   c.save();c.globalCompositeOperation='screen';poolLight(x,y,r,'#fff2a5',.8);
-   if(i===0)watchSpark(x,y,r*.57,'#fff7be');
-   c.restore()
-  }
-  if([0,1,3,5,7].includes(i)){
-   const cycle=t*.000036%1;
-   for(let j=0;j<4;j++){
-    const x=cycle*(w+156)-64+j*14,y=h*(.143+.019*Math.sin(cycle*8+j*.4))+j*3;
-    const b=3.4+j*.64,wing=b*(.39+.56*Math.sin(t*.011+j*5));
-    c.beginPath();c.moveTo(x-b,y-wing);c.quadraticCurveTo(x-2,y-wing,x,y);c.quadraticCurveTo(x+1,y-wing,x+b,y-wing*.72);
-    c.lineWidth=1.4;c.strokeStyle='#0e3a60a8';c.stroke()
-   }
-  }
+  const rect={x:sx,y:Math.min(-1,-sy),width,height:height+Math.max(1,sy)};
+  c.drawImage(currentSky.board,rect.x,rect.y,rect.width,rect.height);
+  if(!ready)return;
+  skylineMotion.paint(c,t,i,rect,{hour:coastHour(),weather:skyHere(),dark:darkVoltridge(),still:motionLow})
  }
  function ground(get,span,px){
   const {cx,cy,w,h,edge,top,bottom,mid,row,scale}=this;

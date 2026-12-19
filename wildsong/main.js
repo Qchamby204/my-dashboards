@@ -87,7 +87,8 @@ function setSound(on){
 function toggleSound(){setSound(!sound);if(sound)song([392,523,659])}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen is unavailable here.'))}
 function toolsUI(){
- $('tools').innerHTML=ib(sound?'sound':'mute','toggleSound()',sound?'Mute music and effects':'Enable music and effects')+(mode==='map'?ib('menu','menu()','Game menu'):mode==='choose'?ib('close','titleScreen()','Return to title'):mode==='title'?(document.fullscreenEnabled?ib('full','fullscreen()','Fullscreen'):'')+ib('tune','menu()','Settings and saves'):mode==='battle'?ib('help','battleHelp()','Battle guide'):'')
+ const ticket=mode==='title'?'<button class="filmTicket" onclick="crossingCinema.open(null,true)">'+ico('arrow')+' Prologue</button>':'';
+ $('tools').innerHTML=ticket+ib(sound?'sound':'mute','toggleSound()',sound?'Mute music and effects':'Enable music and effects')+(mode==='map'?ib('menu','menu()','Game menu'):mode==='choose'?ib('close','titleScreen()','Return to title'):mode==='title'?(document.fullscreenEnabled?ib('full','fullscreen()','Fullscreen'):'')+ib('tune','menu()','Settings and saves'):mode==='battle'?ib('help','battleHelp()','Battle guide'):'')
 }
 function motes(n=20){
  let html='';for(let i=0;i<n;i++)html+='<i class="'+(i%3?'twinkle':'petal')+'" style="left:'+Math.random()*99+'%;top:'+(i%3?8+Math.random()*84:Math.random()*110)+'%;--x:'+(5+Math.random()*19)+'vw;--size:'+(7+Math.random()*15)+'px;animation-delay:-'+Math.random()*10+'s"></i>';$('sparks').innerHTML=html
@@ -112,6 +113,7 @@ function boot(){
  window.addEventListener('storage',syncVoyage);
  document.addEventListener('pointerdown',e=>{if(sound){audioInit();if(e.target.closest('button'))tone(650,.075,.027)}});titleScreen();music();initWorld();playClock();
  const feature=/^#legends(?:\/(\d{1,3}))?$/.exec(window.location?.hash||'');
+ if(window.location?.hash==='#squall')crossingCinema.open(null,true);
  if(feature)wildlingGallery(true,Number(feature[1])||0)
  if(window.location?.hash==='#islands')islandTour()
  if(window.location?.hash==='#arena')arenaDesk()

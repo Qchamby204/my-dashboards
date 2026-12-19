@@ -66,7 +66,7 @@ function mapTap(e){
 function active(p){if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
- playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;toolsUI();hud();renderMap(performance.now())
+ playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
 }
 function lead(){return party().find(m=>m.hp>0)||party()[0]}
 function hpbar(m){return '<div class="hp"><i style="width:'+m.hp/maxhp(m)*100+'%;background:'+(m.hp/maxhp(m)>.5?'#51d799':m.hp/maxhp(m)>.22?'#f7ba49':'#ff6a59')+'"></i></div>'}
@@ -135,7 +135,8 @@ function draw(t){
  const d=fieldHands.next(t);
  if(d>=0){walk(d);if(clock)dir=fieldHands.facing(d)}
  }
- if(mode==='map'&&(t-frame>35||clock||keys.size)){frame=t;renderMap(t)}
+ const settling=mode==='map'&&fieldStride.advance(t);
+ if(mode==='map'&&(t-frame>35||clock||keys.size||settling)){frame=t;renderMap(t)}
 }
 function renderMap(t){
  if(motionLow)t=0;
@@ -162,7 +163,7 @@ function renderMap(t){
   trailFocus(focus,t,X(focus.x,focus.y+.43),Y(focus.y+.43),view?view.scale(focus.y+.43):u);
  trailMotion.ground(t,X,Y,u,view);
  const palX=trailMotion.followerX();
- const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...(bellCoast()?portWalkers(t):keyCoast()?reefWalkers(t):cinderCoast()?cinderWalkers(t):atFern()?fernFolk(t):[]),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
+ const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(view)drawables.push(...streetBanners());
  const tags=[],baseUnit=u;
@@ -177,6 +178,7 @@ function renderMap(t){
   c.globalAlpha=lim((y-view.edge-hh*.035)/(hh*.107),.01,1);
   if(!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
+ if(p.local){villages.draw(p,t,x,y,u,view);continue}
  if(p.peek){wildMeadow.draw(p,t,x,y,u);continue}
  if(p.nest||p.kite||p.legend||S.area==='vault'&&/^seal[0-3]$/.test(p.id))touchpoints.mark(p,x,y,w,h);
  if(p.nest){

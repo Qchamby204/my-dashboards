@@ -18,7 +18,7 @@ const trailMotion=(()=>{
   return flank*('~X^'.includes(terrain(oldX+flank,oldY))?.36:.87)
  }
  function followerX(){
-  if(board!==map)return buddyX;
+  if(board!==map||typeof fieldStride!=='undefined'&&fieldStride.active())return buddyX;
   return buddyX+(clock?lane+(nextLane()-lane)*clamp(1-clock/stepMs):lane)
  }
  function land(t){
@@ -34,7 +34,8 @@ const trailMotion=(()=>{
   const kind=wet?'water':snow?'snow':cell==='g'?'grass':sky==='embers'?'ash':'dust';
   const side=steps%2?1:-1;
   if(marks.length===9)marks.shift();
-  marks.push({x,y,t,dx,dy,side,kind,ride})
+  const sole=typeof fieldStride!=='undefined'&&fieldStride.contact();
+  marks.push({...sole||{x,y,dx,dy},t,side,kind,ride})
  }
  function oval(x,y,a,b,angle=0){
   c.beginPath();c.ellipse(x,y,a,b,angle,0,Math.PI*2);c.fill()

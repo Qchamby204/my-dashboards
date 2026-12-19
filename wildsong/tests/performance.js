@@ -51,7 +51,7 @@ for(let i=0;i<8;i++){
  for(let n=0;n<2;n++){
   S.chapter[i].choice=n;assert(calledBack(i));passport(i);assert($('awardDetails').innerHTML.includes('playReflection('+i+')'));
   const prior=JSON.stringify(S);
-  playReflection(i);assert.equal(panel.className.trim(),'propShot');assert(panel.innerHTML.includes('landmark/'+i+'.webp'));
+  playReflection(i);assert.equal(panel.className.trim(),'propShot');assert(panel.innerHTML.includes('architecture/'+i+'-site.webp'),'Replay the exact site shown on the coast');
   nextLine();assert.equal(panel.className,'castPair');
   words.add(reel.rows[reel.n][1]);assert.equal(left.dataset.speaking,'true');assert.equal(right.dataset.speaking,'false');
   nextLine();assert.equal(left.dataset.speaking,'false');assert.equal(right.dataset.speaking,'true');

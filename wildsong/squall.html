@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1d37">
+<title>Wildfront · Setting sail</title>
+<style>
+html{color:#fff5d5;background:#071a34;height:100%}body{display:grid;place-content:center;margin:0;padding:0 6%;min-height:100%;font:600 16px/1.5 system-ui;text-align:center;background:radial-gradient(ellipse at 50% 25%,#16466b,#07172e)}
+img{margin:auto;width:min(76vw,360px)}a{color:#ffdc87;padding:14px}
+</style>
+</head>
+<body>
+<img src="dawn/wildfront.svg" alt="Wildfront">
+<p>Setting sail…</p><a href="./#squall">Watch The Great Squall</a>
+<script>
+const launcher = new URL(location.href).pathname.split('/').pop();
+const destination = launcher==='squall.html'?'./#squall':launcher==='showdown.html'?'./#showdown':launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='cup.html'?'./#cup':launcher==='legends.html'?'./#legends/276':launcher==='arena.html'?'./#arena':'./';
+// A previous release may still be controlling the installed game in another
+// tab. Only this entry page asks a waiting worker to activate immediately.
+// No running session is navigated and no save information is touched.
+(async()=>{
+ const sw=navigator.serviceWorker;
+ if(!sw||!navigator.onLine||!sw.controller)return;
+ const root=new URL('./',location.href).href;
+ const reg=await sw.getRegistration(root);
+ if(reg?.scope!==root||reg.active?.scriptURL!==root+'sw.js')return;
+ await reg.update();
+ const worker=reg.installing||reg.waiting;
+ if(!worker)return;
+ await new Promise(resolve=>{
+  let sent=false;
+  function check(){
+   if(worker.state==='activated'||worker.state==='redundant')resolve();
+   if(!sent&&worker.state==='installed'){
+    sent=true;
+    worker.postMessage({type:'wildfront-launch'})
+   }
+  }
+  worker.addEventListener('statechange',check);check()
+ })
+})().catch(()=>{}).finally(()=>location.replace(destination));
+setTimeout(()=>location.replace(destination),12000);
+</script>
+</body>
+</html>
