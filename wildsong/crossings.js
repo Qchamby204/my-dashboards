@@ -193,23 +193,22 @@ function trainerIntercept(t=null){
 function trailVictory(){
  const n=B.routeId;
  if(n>=20)return roadPatrol.victory(n);
- const d=trainerData(n),c=chapterState(),dest=c.resumeRoute;
+ const d=trainerData(n);
  let fresh=!has('trainer'+n+'-'),before=totalRoad();
  flag('trainer'+n+'-');
  if(n===0&&has('lookout'))flag('pupil');
  if(n===1&&has('fork')&&!has('trailHelp'))flag('trailHelp');
  if(fresh){S.items.tonic+=2;S.items.brew++;growBond(ally(),3)}
  const all=totalRoad()===40&&before===39;if(all){S.flags.pathMaster=1;S.coins+=2000;S.items.prism+=12}
- if(n>=14&&S.i===3)return fernWin(n,d,fresh,dest);
- if(n>=14&&S.i===2)return coalWin(n,d,fresh,dest);
- if(n>=14&&S.i===1)return pearlWin(n,d,fresh,dest);
- if(n>=8)return districtVictory(n,d,fresh,dest);
+ if(n>=14&&S.i===3)return fernWin(n,d,fresh);
+ if(n>=14&&S.i===2)return coalWin(n,d,fresh);
+ if(n>=14&&S.i===1)return pearlWin(n,d,fresh);
+ if(n>=8)return districtVictory(n,d,fresh);
  const patrol=n>=5&&fresh&&courierCount()===20;if(patrol){S.items.seed+=8;S.flags.watchCaptain=1}
  let title=patrol?'Captain of the watch':all?'Master of the Windways':d.title+' • Victory';
  let story=(fresh&&n===0&&!S.i?'Finn points to a red pennant. “Piper’s bird folds its wings just before a gust. Switch partners when the gust arrives and you’ll sail right over it.”<br>':'')+(fresh?'Two nectars and a moon nectar. ':'')+(all?'All 40 challengers defeated! You earned 2,000 coins and 12 prisms.':roadScore(S.i)+' of 5 challengers on this island.');
  if(n>=5)story=(fresh?'Two nectars and a moon nectar. ':'')+(patrol?'All 20 patrols complete! Eight wake seeds.':courierCount()+' of 20 watch patrols won.');
- const next=dest&&dest!==('coach'+n)&&typeof dest==='string'&&thingsMap.has(dest)?dest:null;
- return {title,story,after:next?()=>go(next):closeUI,button:next?'Resume walk':vaultMode?'Return to vault':'Return to trail'}
+ return {title,story,after:closeUI,button:vaultMode?'Return to vault':'Return to trail'}
 }
 function passageAction(id){
  const c=chapterState(),i=S.i,r=rescueCases[i],p=thingsMap.get(id),done=has('rescue');

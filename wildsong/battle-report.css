@@ -1,0 +1,58 @@
+/* Only the reward sheet scrolls. Both route choices stay above the phone's
+   safe area even with a long list of levels or several bond rewards. */
+#game .modal.battleReport{
+ width:min(100%,560px);
+ max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+}
+.battleReport .modalHead{flex:none}
+.battleReport .modalHead h2{overflow-wrap:anywhere}
+#game .battleReport>.scroll{
+ display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;
+}
+.reportBody{
+ overflow:auto;overscroll-behavior:contain;min-height:0;touch-action:pan-y;
+ scrollbar-color:#8c998f transparent
+}
+.reportBody:focus-visible{outline:3px solid #177063;outline-offset:-3px}
+.reportBanner{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ background:linear-gradient(95deg,#07182ff7 0%,#0d2a47df 34%,#0c284325 94%),var(--landscape) center 58%/cover;
+ color:#fff3c9;padding:6px clamp(14px,4vw,24px);border-bottom:2px solid #d6b576
+}
+.reportBanner strong{font-size:clamp(15px,4.1vw,19px)}
+.reportBanner small{color:#ecf7ff;line-height:1.15}
+.reportHero{width:34%;height:clamp(94px,16vh,140px);filter:drop-shadow(0 4px 4px #05183185)}
+.reportTeam{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.reportTeam img{
+ width:clamp(34px,9vw,45px);aspect-ratio:1;
+ border-radius:50%;background:#fff6d7;border:2px solid #efc979
+}
+.reportRewards{padding:14px 18px;text-align:center;overflow-wrap:anywhere}
+.reportRewards .gains{margin-top:9px}
+.reportRewards .expWrap{margin:10px auto 4px}
+.reportRewards .expBit small{font-variant-numeric:tabular-nums}
+.reportActions{
+ flex:none;display:flex;align-items:stretch;gap:10px;padding:12px 15px 15px;
+ background:#112c47;border-top:2px solid #d6b576
+}
+#game .reportActions .btn{min-width:0;min-height:48px;padding:9px 12px;flex:1}
+#game .reportActions .primary{flex:1.55}
+#game .reportActions .btn:focus-visible{outline:3px solid #9ffae9;outline-offset:2px}
+@media(max-width:380px),(max-height:460px){
+ #game .battleReport .modalHead{padding:7px 12px}
+ #game .battleReport .modalHead h2{font-size:19px}
+ .reportRewards{font-size:15px;padding:10px}
+ .reportRewards .expWrap{gap:3px}
+ .reportRewards .expBit img{height:32px}
+ .reportActions{gap:8px;padding:9px 10px 11px}
+ #game .reportActions .btn{font-size:15px;gap:4px;padding:8px 4px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #game .modal.battleReport{width:min(100%,700px)}
+ .reportBody{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:stretch}
+ .reportBanner{flex-direction:column;text-align:center;justify-content:center;gap:2px;padding:8px;border-bottom:0}
+ .reportTeam{justify-content:center;gap:3px;margin:4px 0}
+ .reportTeam img{width:30px}
+ .reportHero{width:90%;height:clamp(48px,19vh,88px)}
+ .reportRewards{align-self:center}
+}

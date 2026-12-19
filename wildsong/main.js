@@ -93,7 +93,23 @@ function titleScreen(){
  departure=savePrompt=null;saveChangedElsewhere=false;B=null;playMode('title');S=loadGame();toolsUI();
  screenEl.innerHTML=theatreTitle();motes(25)
 }
-function resume(){if(!S)return;upgrade(S);if(resumeLantern())return;S.battle?showBattle():showMap();if(!S.battle&&typeof roadPatrol!=='undefined'&&roadPatrol.restore())return;if(!S.battle&&atFern()&&S.fern?.aloft&&S.fern.route)return reviewUnlocks(openSky);if(!S.battle&&cinderCoast()&&S.cinder?.run)return reviewUnlocks(resumeExpress);if(!S.battle&&keyCoast()&&S.coral?.dive?.active)return reviewUnlocks(openDive);if(S.intro)intro();else if(!S.battle&&S.legacy){delete S.legacy;save();modal('The broken chain','<div class="stack"><p>Your party, crests and inventory are intact. You’re back in town on the new map. Watch the opening or visit the journal to pick up your story.</p>'+btn('Watch prologue','opening(true)','primary')+btn('Open journal','journal()')+'</div>')}else if(!S.battle){if(S.team.some(m=>m.pending?.length))reviewUnlocks(()=>recents());else recents()}}
+function resume(){
+ if(!S)return;
+ upgrade(S);if(resumeLantern())return;
+ // A recovered win can start an evolution or move choice on the map.
+ // Give that sequence sole ownership of the screen.
+ if(S.battle)return showBattle();
+ showMap();
+ if(typeof roadPatrol!=='undefined'&&roadPatrol.restore())return;
+ if(atFern()&&S.fern?.aloft&&S.fern.route)return reviewUnlocks(openSky);
+ if(cinderCoast()&&S.cinder?.run)return reviewUnlocks(resumeExpress);
+ if(keyCoast()&&S.coral?.dive?.active)return reviewUnlocks(openDive);
+ if(S.intro)return intro();
+ if(S.legacy){
+  delete S.legacy;save();modal('The broken chain','<div class="stack"><p>Your party, crests and inventory are intact. You’re back in town on the new map. Watch the opening or visit the journal to pick up your story.</p>'+btn('Watch prologue','opening(true)','primary')+btn('Open journal','journal()')+'</div>')
+ }else if(S.team.some(m=>m.pending?.length))reviewUnlocks(()=>recents());
+ else recents()
+}
 function choose(id){
  const first=mode!=='choose';choice=id;if(first){playMode('choose');toolsUI();motes(15);flash()}else cry(id);
  const roles=['Sprigkin • Steady','Kindrake • Fierce','Pipplash • Nimble'],desc=['Mends your torn pennant with a vine. Drains HP with Bud burst.','Lights the workshop lamp with a sneeze. Coal kick can burn rivals.','Spots lost coins in tide pools. Foam flick slows rivals.'];

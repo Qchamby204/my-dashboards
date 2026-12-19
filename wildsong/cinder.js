@@ -62,11 +62,11 @@ function coalTrainer(n){
  return {actor,title,ids,line,room}
 }
 const lineWins=()=>[14,15,16,17].filter(n=>has('trainer'+n+'-',2)).length;
-function coalWin(n,d,fresh,dest){
- const f=coals(),count=lineWins(),ride=dest&&thingsMap.has(dest)&&dest!=='coach'+n;
+function coalWin(n,d,fresh){
+ const f=coals(),count=lineWins();
  if(fresh)f.brass=(f.brass||0)+4;
  if(fresh&&count===4){f.lining=true;S.items.prism+=2}
- return {title:d.title+' • Victory',story:count+'/4 railway trainers.'+(fresh?' Four brass tokens, two nectars and one moon nectar.':'')+(fresh&&count===4?' Two prism crystals and a reinforced boiler. Start every run with an extra heart.':''),button:ride?'Keep walking':'Back to town',after:ride?()=>go(dest):closeUI}
+ return {title:d.title+' • Victory',story:count+'/4 railway trainers.'+(fresh?' Four brass tokens, two nectars and one moon nectar.':'')+(fresh&&count===4?' Two prism crystals and a reinforced boiler. Start every run with an extra heart.':''),button:'Back to town',after:closeUI}
 }
 function coalZone(){
  const spot=coalStops.find(([,,x,y])=>Math.hypot(S.x-x,S.y-y)<6);

@@ -77,11 +77,10 @@ function districtTrainer(n,i){
  return {actor,title:castNames[actor],ids,line:roadVoices[i][j]}
 }
 function districtScore(i=S.i){return [8,9,10,11,12,13].filter(n=>has('trainer'+n+'-',i)).length}
-function districtVictory(n,d,fresh,dest){
+function districtVictory(n,d,fresh){
  let score=districtScore(),all=fresh&&score===6;
  if(all){S.coins+=380;S.items.prism+=4}
- const again=dest&&thingsMap.has(dest)&&dest!=='coach'+n;
- return {title:all?'Island patrol complete':d.title+' • Victory',story:(fresh?'Two nectars and a moon nectar. ':'')+score+' of 6 district trainers beaten.'+(all?' All six! You earned 380 coins and four Prism crystals.':''),button:again?'Resume walk':'Keep exploring',after:again?()=>go(dest):closeUI}
+ return {title:all?'Island patrol complete':d.title+' • Victory',story:(fresh?'Two nectars and a moon nectar. ':'')+score+' of 6 district trainers beaten.'+(all?' All six! You earned 380 coins and four Prism crystals.':''),button:'Keep exploring',after:closeUI}
 }
 function fieldTracking(){return onMainland()&&has('fieldTrail')&&!has('restored')}
 function trackStage(){
