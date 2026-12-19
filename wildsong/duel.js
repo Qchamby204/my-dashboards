@@ -61,6 +61,16 @@ function healthBox(m,s,own){
 function figure(m,own){
  return '<div class="fightShadow" aria-hidden="true"></div><div class="fightTravel">'+spiritFigure(m,own)+'</div>'
 }
+// During a locked turn, most panels are unchanged between the launch,
+// impact and recovery messages. Keep their existing nodes only if the
+// preceding render was also locked and its complete markup is identical.
+// Idle renders always reset preview highlights, focus and pointer state.
+const lockedBattlePanels=new WeakMap();
+function battlePanel(id,html){
+ const el=$(id),prior=lockedBattlePanels.get(el);
+ if(!busy||prior!==html)el.innerHTML=html;
+ if(busy)lockedBattlePanels.set(el,html);else lockedBattlePanels.delete(el)
+}
 function updateBattle(){
  planning=false;plannedMove='';
  paintEra();turnRibbon();
@@ -69,18 +79,18 @@ function updateBattle(){
  let a=ally(),e=opponent();
  wildRush.warm(a.id,!!(mythicArt(a.id)||isAscended(a)));
  wildRush.warm(e.id,!!(mythicArt(e.id)&&B.lowCall));
- $('match').innerHTML=duelStageArt.heading(e);
- $('allyBox').innerHTML=healthBox(a,B.us,true)+(isAscended(a)?burstBadge():'');$('foeBox').innerHTML=healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+keeperLabel()+'</button>':'')+duelStageArt.outlook();
+ battlePanel('match',duelStageArt.heading(e));
+ battlePanel('allyBox',healthBox(a,B.us,true)+(isAscended(a)?burstBadge():''));battlePanel('foeBox',healthBox(e,B.them,false)+(B.squall?branchPill():B.boiler?steamButton():B.kind==='undertow'?valveButton():legendFight()?legendGauge():B.barrier?'<div class="statusPill">Shield • Guard a heavy hit</div>':gauntlet()?'<button class="statusPill" onclick="tacticsMenu()">'+keeperLabel()+'</button>':'')+duelStageArt.outlook());
  if($('friend').dataset.id!==String(B.ally+a.id*10)+(isAscended(a)?'lit':'')){$('friend').innerHTML='<div class="groundMark" id="scarfriend"></div>'+figure(a,true);$('friend').dataset.id=String(B.ally+a.id*10)+(isAscended(a)?'lit':'')}
  if($('enemy').dataset.id!==B.index+'-'+e.id){$('enemy').innerHTML='<div class="groundMark" id="scarenemy"></div>'+figure(e,false);$('enemy').dataset.id=B.index+'-'+e.id}
  battleScene();
  $('friend').classList.toggle('ko',!a.hp);$('enemy').classList.toggle('ko',!e.hp);
- $('statusline').innerHTML=actionReadout();
+ battlePanel('statusline',actionReadout());
  const cue=battleCue();
  $('friend').dataset.ready=String(!busy&&releaseReady());
  $('enemy').dataset.ready=String(!busy&&duetReady());
- $('commands').innerHTML=`<div class="grid moveGrid" role="group" aria-label="Moves">${moveChoices().map(battleHands.move).join('')}</div>
- <div class="grid actGrid" role="group" aria-label="Battle actions">${battleCommands(cue)}</div>`;
+ battlePanel('commands',`<div class="grid moveGrid" role="group" aria-label="Moves">${moveChoices().map(battleHands.move).join('')}</div>
+ <div class="grid actGrid" role="group" aria-label="Battle actions">${battleCommands(cue)}</div>`);
  battleHands.draw()
 }
 function battleCommands(cue){

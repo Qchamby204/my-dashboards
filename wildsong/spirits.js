@@ -53,7 +53,7 @@ function toggleNotes(menu){
  if(menu)return tacticsMenu();
  tell(S.hold?'Saving a full Charge for later.':'Your next hit will use a full Charge.')
 }
-function forecastSlot(k,count,eff){
+function forecastSlot(k,count,eff,preview){
  let m=moves[k];
  if(!count)return '<small>Spent</small>';
  if(!m.p)return '<small>'+fxInfo[m.fx]+'</small><small>'+turnOrder(k)+'</small>';
@@ -61,8 +61,8 @@ function forecastSlot(k,count,eff){
   const match=strong(m.t,affinity[B.foes[B.switchTo].id]);
   return '<small class="'+(match>1?'strongMove':match<1?'weakMove':'')+'">'+(match>1?'Strong':match<1?'Resisted':'Neutral')+'</small><small>After switch</small>'
  }
- const range=previewDamage(true,k),ko=range[0]>=opponent().hp?'KO':range[1]>=opponent().hp?'KO?':'';
- let txt=(m.fx==='mercy'?'Safe · ':'')+damageLabel(true,k);
+ const range=preview??previewDamage(true,k),ko=range[0]>=opponent().hp?'KO':range[1]>=opponent().hp?'KO?':'';
+ let txt=(m.fx==='mercy'?'Safe · ':'')+damageLabel(true,k,range);
  return '<small class="'+(eff>1?'strongMove':eff<1?'weakMove':'')+'">'+txt+'</small><small>'+(ko?ko+' · ':'')+turnOrder(k)+'</small>'
 }
 function battleCels(id,own){
