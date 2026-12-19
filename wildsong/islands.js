@@ -183,6 +183,7 @@ function renderMap(t){
  fieldNature.begin(t,X,Y,u,view);
  harbourLife.begin();
  trailMotion.ground(t,X,Y,u,view);
+ if(typeof roadPatrol!=='undefined')roadPatrol.paint(t,X,Y,u,view);
  const palX=trailMotion.followerX();
  const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
@@ -225,8 +226,9 @@ function renderMap(t){
  if(foundLair(p.legend))tags.push([p,x,y-1.35*u]);continue
  }
  const illustration=islandArchitecture(p);
- const character=p.who&&!p.hero&&typeof wildfrontVisual!=='undefined'&&wildfrontVisual.person(p.obj);
+ const character=p.who&&!p.hero&&typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPerson(p.obj,p.facing??0);
  let im=illustration||character||coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame(t):p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
+ if(character&&!illustration){w=1.75*u;h=1.76*u}
  if(p.who||p.buddy){
   c.save();c.translate(x,y-u*.075);c.scale(1,.25);
   poolLight(0,0,w*.49,'#17213e',.63);c.restore()
@@ -235,7 +237,7 @@ function renderMap(t){
   if(grass){w=u*1.27;h=u*.86}
   if(!p.id&&p.obj===14){w=1.15*u;h=2.15*u;x+=u*.21}
   if(p.hero||p.who||p.mon){
-   const lift=view?(p.hero?1.27:p.buddy?1.21:1.13):1.09;w*=lift;h*=lift
+   const lift=view?(p.hero||character?1.27:p.buddy?1.21:1.13):1.09;w*=lift;h*=lift
   }
   if(p.id==='port'){w*=1.17;h*=1.17}
  }
@@ -258,7 +260,7 @@ function renderMap(t){
  if(grass||p.hero||p.buddy)trailMotion.pose(p,t,x,y,u);
  if(p.who&&p.id)harbourLife.greet(p,t,x,y);
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u);
- const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||p.mon&&(p.buddy?tx>=p.x:p.x<16);
+ const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||(character&&p.facing===3)||p.mon&&(p.buddy?tx>=p.x:p.x<16);
  if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
@@ -282,11 +284,12 @@ function renderMap(t){
  if(!p.id&&!p.who&&!p.mon)fieldNature.plant(p,t,x,y,w,h,u);
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.id==='villager'&&onMainland())harbourLife.resident(p,t,x,y,u,palX);
+ if(p.roadWatch&&typeof roadPatrol!=='undefined')roadPatrol.marker(p,x,y-h-4,u);
  if(p.buddy)trailTell(x,y-h,u);
  if(p.hero||p.buddy)trailMotion.blades(p,t,x,y,u);
- if(p.label&&(showTag(p)||p===focus)){
+ if(p.label&&(p===focus||!p.roadWatch&&showTag(p))){
   const tag=p.id==='villager'?harbourLife.tag(p,focus):p;
-  tags.push([tag,x,p.id==='watch'?y+u*.97:y-h-6-(p.id==='villager'&&p.shift===2?.46*u:0)])
+  tags.push([tag,x,p.roadWatch?y+u*.36:p.id==='watch'?y+u*.97:y-h-6-(p.id==='villager'&&p.shift===2?.46*u:0)])
  }
  }
  c.globalAlpha=1;

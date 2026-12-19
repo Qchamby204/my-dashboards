@@ -33,6 +33,23 @@ for(const id of [4,5,6,7,...Array.from({length:68},(_,i)=>i+16)]){
  assert(catalog.includes(JSON.stringify(file)),file);
  assert.equal(fs.readFileSync(path.join(root,file)).subarray(8,12).toString(),'WEBP')
 }
+const artIndex=JSON.parse(fs.readFileSync(path.join(root,'art-index.json'))).art;
+const distinct=new Set();
+for(let id=4;id<=83;id++){
+ for(const facing of [0,1,3]){
+  const key=id+(facing===0?'':'-side'),file='people-map/'+key+'.webp';
+  assert.equal(visual.fieldPersonUrl(id,facing),file);
+  assert.equal(visual.fieldPerson(id,facing),key);
+  assert(catalog.includes(JSON.stringify(file)));
+  const [pack,start,len]=artIndex[file];
+  const b=fs.readFileSync(path.join(root,pack)).subarray(start,start+len);
+  assert.equal(b.subarray(0,4).toString(),'RIFF');
+  assert.equal(b.subarray(8,16).toString(),'WEBPVP8X');
+  assert(b[20]&16,'transparent sprite '+file);
+  if(facing!==3)distinct.add(require('node:crypto').createHash('sha256').update(b).digest('hex'))
+ }
+}
+assert.equal(distinct.size,160);
 assert.equal(visual.person(84),null);
 context.S.area='vault';assert.equal(visual.prop({id:'gym'},0),null);
 const before=JSON.stringify(context.S);

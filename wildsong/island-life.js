@@ -161,7 +161,7 @@ function coastBearing(p,X,Y,u){
  if(!onMainland()||!p||!active(p)||innerHeight<470||bellCoast()&&S.haven?.explore||!firstWalk()&&!guiding)return;
  const cx=innerWidth*.5,cy=innerHeight*.5,dx=X(p.x)-cx,dy=Y(p.y)-cy;
  if(Math.abs(dx)<cx+u*.4&&Math.abs(dy)<cy+u*.4)return;
- const asset=islandArchitecture(p)||coastalSprite(p)||(p.landmark?landmarkArt[S.i]:p.who?folk[p.obj]:p.mon?wildArt[p.mon]:objs[p.obj]);
+ const asset=islandArchitecture(p)||coastalSprite(p)||(p.landmark?landmarkArt[S.i]:p.who?((typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPerson(p.obj,p.facing??0))||folk[p.obj]):p.mon?wildArt[p.mon]:objs[p.obj]);
  if(!asset?.naturalWidth)return;
  const limit=Math.min((cx-34)/Math.max(1,Math.abs(dx)),(cy-(dy<0?193:145))/Math.max(1,Math.abs(dy)));
  if(limit<=0)return;

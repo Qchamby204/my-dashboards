@@ -160,6 +160,7 @@ function generate(){
  landmarks.push(p);thingsMap.set(id,p)
  }
  townProps();coastTrainers();if(!v)placeWatch();expandWorld();
+ if(!v&&typeof roadPatrol!=='undefined')roadPatrol.place();
  if(!passable(S.x,S.y)||!route(S.x,S.y,...here)&&(!v&&bridgeOpen()||v)){[S.x,S.y]=here}
  ground=paint(i);loadedAtlas={owner:S,areaKey,layout:map};water=[];for(let n=0;n<580;n++)water.push([roll()*(W+12)-6,roll()*(H+10)-5,roll()*50]);
 }

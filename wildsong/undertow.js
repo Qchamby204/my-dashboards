@@ -4,7 +4,7 @@ const waveType=()=>((B.turn-1+(B.ebb?2:0))%4)<2?3:4;
 const waveRule=()=>'<p><b>'+ (waveType()===3?'Flood • Tide':'Ebb • Gale')+' +30%</b> for both sides. The current changes every two turns. '+(B.turn%2?'One more turn after this one.':'It turns after this move.')+'</p>';
 function keyFight(){
  if(!keyCoast())return;
- if(B.kind==='road'&&B.routeId>=14)B.reefView=[1,2,3][B.routeId-14];
+ if(B.kind==='road'&&B.routeId>=14&&B.routeId<20)B.reefView=[1,2,3][B.routeId-14];
  if(B.kind==='gym')B.reefView=3;
  const dive=S.coral?.dive;
  if(dive?.active){

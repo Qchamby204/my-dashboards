@@ -176,7 +176,7 @@ const firelight=(()=>{
   c.restore()
  }
  function draw(p,t,x,y,u,palX){
-  const i=S.i,host=folk[camps[i][0]],tent=islandDrawing('camp');
+  const i=S.i,host=(typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPerson(camps[i][0]))||folk[camps[i][0]],tent=islandDrawing('camp');
   if(!tent||!host?.naturalWidth)return false;
   const colour=colours[i],near=u>26,visit=has('fire'),sec=motionLow?0:t*.001;
   const size=u*.01,mounted=mount(),shared=c.globalAlpha;

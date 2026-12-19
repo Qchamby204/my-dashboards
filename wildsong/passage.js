@@ -189,6 +189,7 @@ function buildPassage(){
  }
  for(const t of trees)if([4,5,6,7,10].includes(t.obj)&&terrain(t.x,t.y)!=='^'&&rd(t.x,t.y)>.28)t.dressing='biomes'+(t.obj===10?(treeKey(i)^1):treeKey(i));
  flyOver=new Set(trees.filter(p=>p.obj!==8).map(p=>p.y*W+p.x));
+ if(typeof roadPatrol!=='undefined')roadPatrol.place(true);
  if(!passable(S.x,S.y))resetTrailPosition();
  ground=paint(i)
 }

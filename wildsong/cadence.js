@@ -8,7 +8,7 @@ function coalDuel(kind){
 }
 function coalFight(){
  if(!cinderCoast())return;
- if(B.kind==='road'&&B.routeId>=14)B.coalView=coalTrainer(B.routeId).room;
+ if(B.kind==='road'&&B.routeId>=14&&B.routeId<20)B.coalView=coalTrainer(B.routeId).room;
  if(B.kind==='gym')B.coalView=1;
  if(legendFight()&&opponent().id===132)B.coalView=7;
  if(!['jun','silas'].includes(B.kind))return;

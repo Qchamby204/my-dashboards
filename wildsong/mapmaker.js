@@ -124,7 +124,7 @@ function forestDuel(k){
 }
 function forestBattle(){
  if(!atFern())return;
- if(B.kind==='road'&&B.routeId>=14)B.fernView=fernCoach(B.routeId).room;
+ if(B.kind==='road'&&B.routeId>=14&&B.routeId<20)B.fernView=fernCoach(B.routeId).room;
  if(B.kind==='gym')B.fernView=5;
  if(legendFight()&&opponent().id===141)B.fernView=7;
  if(!['linn','penn'].includes(B.kind))return;

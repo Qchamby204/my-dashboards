@@ -158,6 +158,7 @@ const challenges=[
  ['The sun strengthens every newcomer. Save Charge for a hit that heals.','Do you remember our first match? This time I want the whole patrol to see.','I’ve seen the summit through the windows for years. I’d rather see it with you.','There are messages left in the steps. I want to know who put them there.','Three friends, three weather fronts. Pick your lead carefully.']
 ];
 function trainerData(j,i=S.i){
+ if(j>=20)return roadPatrol.data(j,i);
  if(j>=14&&i===3)return fernCoach(j);
  if(j>=14&&i===2)return coalTrainer(j);
  if(j>=14&&i===1)return pearlTrainer(j);
@@ -168,6 +169,7 @@ function trainerData(j,i=S.i){
 function roadScore(i){return [0,1,2,3,4].filter(n=>has('trainer'+n+'-',i)).length}
 function totalRoad(){return areas.reduce((a,_,i)=>a+roadScore(i),0)}
 function trainerApproach(j,forward=null){
+ if(j>=20)return roadPatrol.approach(j,forward);
  const d=trainerData(j),rematch=has('trainer'+j+'-'),i=S.i;
  const level=rematch?lim(Math.max(lead().lv,locationData().l+4),1,60):locationData().l+(j>=14?j-14:j>=8?[0,1,2,3,2,2][j-8]:j===5?-1:j===6?3:j===7?1:j===0?1:j===1?0:j-1);
  const squad=rematch?[...d.ids,starBases(i)[j%starBases(i).length]].map(id=>{while(ev[id]&&ev[id]<=level)id++;return id}):d.ids;
@@ -181,14 +183,17 @@ function trainerApproach(j,forward=null){
 }
 function trainerIntercept(){
  if(railMode()||mount()==='fly')return false;
+ if(typeof roadPatrol!=='undefined'&&roadPatrol.intercept())return true;
  const early=!isPassage()&&!vaultMode&&!has('trace')&&S.crests<=S.i;
  if(early&&!keyCoast()&&!cinderCoast()&&!atFern())return false;
- const p=landmarks.find(v=>v.trainer!==undefined&&(!early||v.trainer>=14)&&Math.abs(S.x-v.x)+Math.abs(S.y-v.y)<=2&&!has('metCoach'+v.trainer+'-')&&!has('trainer'+v.trainer+'-')&&onArrival!==v.id);
+ const p=landmarks.find(v=>v.trainer!==undefined&&v.trainer<20&&(!early||v.trainer>=14)&&Math.abs(S.x-v.x)+Math.abs(S.y-v.y)<=2&&!has('metCoach'+v.trainer+'-')&&!has('trainer'+v.trainer+'-')&&onArrival!==v.id);
  if(!p||p.trainer===0&&!has('lookout')||p.trainer===6&&!has('deep')&&S.crests<=S.i)return false;
  flag('metCoach'+p.trainer+'-');save();trainerApproach(p.trainer,onArrival);return true
 }
 function trailVictory(){
- const n=B.routeId,d=trainerData(n),c=chapterState(),dest=c.resumeRoute;
+ const n=B.routeId;
+ if(n>=20)return roadPatrol.victory(n);
+ const d=trainerData(n),c=chapterState(),dest=c.resumeRoute;
  let fresh=!has('trainer'+n+'-'),before=totalRoad();
  flag('trainer'+n+'-');
  if(n===0&&has('lookout'))flag('pupil');

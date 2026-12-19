@@ -27,7 +27,7 @@ function check(){
  S.flags.firstWild=S.flags.taught=true;S.safe=200;S.crests=8;
  go=(id,direct)=>aim.push([id,direct]);
  const raw=islandDrawing;
- islandDrawing=(k,dir)=>({id:k,naturalWidth:324,naturalHeight:302});
+ islandDrawing=(k,dir)=>dir==='people-map'?{actor:Number(k),naturalWidth:240,naturalHeight:315}:{id:k,naturalWidth:324,naturalHeight:302};
  for(const [id] of camps)folk[id]={actor:id,naturalWidth:203,naturalHeight:240};
  let checks=0;
  for(let i=0;i<8;i++){
@@ -72,7 +72,7 @@ function check(){
    }
    assert.equal(versions.size,3);
    islandDrawing=()=>null;assert(!firelight.draw(p,0,200,300,36,buddyX));
-   islandDrawing=(k,dir)=>({id:k,naturalWidth:324,naturalHeight:302})
+   islandDrawing=(k,dir)=>dir==='people-map'?{actor:Number(k),naturalWidth:240,naturalHeight:315}:{id:k,naturalWidth:324,naturalHeight:302}
   }
   assert.deepEqual(before,bestTrail(p));assert.equal(thingsMap.get('camp'),p)
  }

@@ -187,11 +187,11 @@ const villages=(()=>{
   }
  }
  function draw(p,t,x,y,u,view){
-  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.person(p.obj);
+  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPerson(p.obj,p.pace>.03?1:0);
   const im=premium||folk[p.obj];
   if(!im?.naturalWidth)return;
   const iw=im.naturalWidth,ih=im.naturalHeight;
-  const scale=u*Math.min(p.w/iw,p.h/ih),w=iw*scale,h=ih*scale;
+  const scale=u*(premium?(view?1.27:1.09):1)*Math.min((premium?1.75:p.w)/iw,(premium?1.76:p.h)/ih),w=iw*scale,h=ih*scale;
   const swing=Math.sin(p.stride)*p.pace;
   // Both soles start on the baseline. On each half stride one heel
   // tucks up into the cuff, keeping the other foot planted.
@@ -200,7 +200,7 @@ const villages=(()=>{
   view?.shadow(im,x,y,w,h,.28);
   c.save();c.translate(x,y-.062*u);c.scale(1,.25);
   poolLight(0,0,w*.5,'#17213e',.61);c.restore();
-  c.translate(x,y);c.scale(p.face,1);
+  c.translate(x,y);c.scale(premium&&p.pace>.03?-p.face:p.face,1);
   if(premium&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,0,0,w,h,t,p.obj,p.pace,p.stride);
   else if(p.pace){
    c.rotate(.02*p.pace+.026*swing);
