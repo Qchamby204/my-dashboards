@@ -506,14 +506,23 @@ const islandLandscape=(()=>{
   const u=base;
   const i=S.i,light=palettes[i][5];
   c.save();c.lineCap='round';c.strokeStyle=light;c.lineWidth=.037*u;
+  // The perspective camera supplies a wider bound at its far edge.
+  // Narrow each row to its actual visible interval before reading terrain.
+  // Keep a conservative integer boundary and the original pixel clip, so
+  // fractional cameras, negative coordinates and overhanging waves match.
+  const projected=view&&view.X===X&&Number.isFinite(view.cx)&&Number.isFinite(view.mid);
+  const x0=Math.floor(left);
   for(let y=Math.floor(top);y<=bottom;y++){
    const u=view?view.scale(y):base;
-   for(let x=Math.floor(left);x<=right;x++){
+   const from=projected?Math.max(x0,Math.floor(view.cx-(view.mid+u)/u)):x0;
+   const to=projected?Math.min(right,Math.ceil(view.cx+(innerWidth-view.mid+u)/u)):right;
+   const screenY=Y(y);
+   for(let x=from;x<=to;x++){
    if(terrain(x,y)!=='~')continue;
-   const screenX=X(x,y);
+   const screenX=projected?view.mid+(x-view.cx)*u:X(x,y);
    if(view&&(screenX<-u||screenX>innerWidth+u))continue;
    const r=rd(x+2,y-9),w=t*.0017+r*33;
-   const a=screenX+Math.sin(w)*u*.15,b=Y(y)+Math.cos(w*.87)*u*.08;
+   const a=screenX+Math.sin(w)*u*.15,b=screenY+Math.cos(w*.87)*u*.08;
    if(i!==2&&r<.061&&terrain(x-1,y)==='~'&&terrain(x+1,y)==='~')shoal(a+Math.sin(w*.44)*u*.53,b,u,w*.44);
    const pulse=Math.max(0,Math.sin(w*1.6));
    c.globalAlpha=.13+pulse*.42;

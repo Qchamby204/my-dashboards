@@ -148,3 +148,58 @@ separate Release consistency check fails on three unrelated generated
 dashboard files (Life Ledger, Hourglass, Workout Forge); the exact same
 failure was confirmed on the pre-Phase-5 main. Keep unrelated dashboards
 unchanged.
+
+## Phase 7: perspective water projection and attack artwork retention
+
+Baseline: published Phase 6 (475f5ae, release 476f291b3a50a1f2).
+Candidate: 17d86b615d0564c5. The wave renderer reuses the actual
+camera row's vertical and horizontal projection, bounds the horizontal
+scan conservatively, and keeps the original per-cell clip, wave, shoal,
+crest, alpha, and Canvas command ordering. Non-perspective and arbitrary
+projection callers use their original X function. The 96 existing tide
+fixtures plus 240 real-camera cases (all eight islands, five viewport
+sizes, fractional and negative camera positions, two fixed timestamps)
+compare exact drawing commands to the original oracle.
+
+For controlled movement timing, use a **disposable** checkout (never
+publish its instrumentation). The old and candidate water functions
+alternate ABBA BAAB on the same page and same decoded artwork:
+
+```sh
+git worktree add --detach /tmp/wildfront-water 475f5aef555b919de08b9f55eadb1849fad11209
+node wildsong/tests/mobile-review/paired-water.cjs 8768 /tmp/wildfront-baseline "$PWD" --emit > /tmp/wildfront-water/wildsong/terrain-detail.js
+(cd /tmp/wildfront-water && python wildsong/release.py)
+python wildsong/tests/mobile-review/serve.py 8768 /tmp/wildfront-water
+# Separate terminal:
+node wildsong/tests/mobile-review/paired-water.cjs 8768 /tmp/wildfront-baseline "$PWD"
+```
+
+All eight trials completed 29/29 logical steps. Median of four trial
+medians: complete render 7.35 -> 7.05 ms (-4.1%), landscape 4.90 ->
+4.75 ms (-3.1%). Median of four trial p95s: complete render 16.00 ->
+12.85 ms (-19.7%), landscape 9.60 -> 8.65 ms (-9.9%); water-only
+p95 0.35 -> 0.30 ms, near timer resolution. Median and p95 frame
+intervals were essentially unchanged (33.3 and 66.7 ms). This is a
+small noisy Chromium sample and does not demonstrate an FPS gain.
+
+```sh
+node wildsong/tests/attack-cache.cjs
+node wildsong/tests/tide-projection.cjs
+node wildsong/tests/terrain-projection.cjs
+node wildsong/tests/mobile-review/in-place-update.cjs 8767 /tmp/wildfront-baseline "$PWD" /tmp/wildfront-update-root --skyline --attack-cache
+```
+
+The attack warm cache retains eight instead of twelve original pose sets
+and touches a hit to keep the active partner recent. An ongoing cast owns
+its own image references; the offline worker is unchanged. A real offline
+workload of twelve distinct species (100–111) measured retained source
+dimensions for an estimated 30.30 -> 20.61 MiB (-9.70 MiB, 32% less
+decoded RGBA data strongly referenced by this cache). This is not total
+browser/process/GPU memory. A repeatedly accessed partner survived fifteen
+new foes, whereas the old FIFO lost it. An evicted set can need another
+image decode, so a very rapid attack after a rare revisit may temporarily
+use the existing fallback until the full-size art is ready. No artwork
+is deleted, compressed further or resized. The real same-origin offline
+upgrade compares original-size pixel hashes of an evicted set and launches
+a real painted nonstarter attack, verifies exactly one turn and PP use,
+and checks all cache and save records before the disposable test battle.

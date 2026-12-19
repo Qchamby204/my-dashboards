@@ -29,9 +29,39 @@ function swap(dir){
  const ask=type=>p.evaluate(type=>new Promise((ok,fail)=>{const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();fail(Error('No worker reply: '+type))},180000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();ok(e.data)};navigator.serviceWorker.controller.postMessage({type},[ch.port2])}),type);
  assert.equal(await ask('wildfront-install'),'ready');
  const artwork=async v=>p.evaluate(async v=>{const name=(await caches.keys()).find(k=>k.startsWith('wildfront:')&&k.endsWith(v));assertName(name);return (await (await caches.open(name)).keys()).filter(r=>r.url.endsWith('.zip')).length;function assertName(n){if(!n)throw Error('Cache unavailable: '+v)}},v);
+ // Optional real artwork working-set comparison. The test holds the
+ // returned rows only for identity and byte-estimate calculations; it
+ // measures application cache retention, not process or GPU memory.
+ const attackCache=()=>p.evaluate(async()=>{
+  const priorMode=mode,priorQuick=quick,priorLow=motionLow;mode='title';quick=false;motionLow=false;
+  try{
+   const load=async id=>{const row=wildRush.warm(id);if(!row)throw Error('Missing pose set '+id);await Promise.all(row.filter(Boolean).map(im=>im.decode()));return row};
+   const size=row=>row.filter(Boolean).reduce((n,im)=>n+im.naturalWidth*im.naturalHeight*4,0);
+   const digest=async row=>{
+    const hashes=[];
+    for(const im of row.filter(Boolean)){
+     const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;
+     const z=cv.getContext('2d');z.drawImage(im,0,0);
+     const hash=await crypto.subtle.digest('SHA-256',z.getImageData(0,0,cv.width,cv.height).data);
+     hashes.push([cv.width,cv.height,Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')]);cv.width=cv.height=0;
+    }
+    return hashes;
+   };
+   const rows=[];for(let id=100;id<112;id++)rows.push(await load(id));
+   let retained=0,rgba=0;
+   // Probe most recent first; diagnostic misses cannot change a later hit.
+   for(let i=11;i>=0;i--){const row=wildRush.warm(100+i);if(row===rows[i]){retained++;rgba+=size(row)}}
+   const original=await digest(rows[0]),revisit=await load(100),revisited=await digest(revisit);
+   const partner=await load(10);
+   for(let id=20;id<35;id++){wildRush.warm(10);await load(id)}
+   return {retained,rgbaMiB:rgba/1048576,hotPartner:wildRush.warm(10)===partner,original,revisited};
+  }finally{mode=priorMode;quick=priorQuick;motionLow=priorLow}
+ });
+ let oldAttack,newAttack,attackTurn;
  const before=await artwork(old);
  await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!document.getElementById('launch'));
  assert.equal(await ask('wildfront-check'),'ready');
+ if(process.argv.includes('--attack-cache'))oldAttack=await attackCache();
  await ctx.setOffline(false);
  swap(candidate);
  // The game's supported upgrade path, with a waiting worker, not forced
@@ -84,7 +114,29 @@ function swap(dir){
   assert(skyline.evicted);assert.equal(skyline.original,skyline.revisited,'Offline skyline pixels changed on revisit');
   assert.deepEqual(errors,[]);
  }
- const result={old,next,before,reused,reopened,records:Object.keys(fixture).length,legend,map,skyline,errors};
+ if(process.argv.includes('--attack-cache')){
+  newAttack=await attackCache();
+  assert.equal(oldAttack.retained,12);assert.equal(newAttack.retained,8);
+  assert(newAttack.rgbaMiB<oldAttack.rgbaMiB);assert(!oldAttack.hotPartner);assert(newAttack.hotPartner);
+  assert.deepEqual(newAttack.original,oldAttack.original);
+  assert.deepEqual(newAttack.original,newAttack.revisited,'Evicted pose pixels changed offline');
+  // A real attack with a recently evicted full-size nonstarter set, on the
+  // same offline resumed game, must launch its painted canvas and finish.
+  const initial=await p.evaluate(async()=>{
+   closeUI();motionLow=false;quick=false;S.team=[joinCrew(make(100,20),'Bellhaven')];S.team[0].skills=['tap','soft','b5','s100'];
+   const d=roadPatrol.data(20);chapterState().challenger=20;startBattle('road',d.ids,20,d.title,false,null,{routeId:20});closeUI();B.intent='tap';B.them.stun=true;opponent().trained=2;opponent().hp=maxhp(opponent());updateBattle();
+   await Promise.all(wildRush.warm(100).filter(Boolean).map(im=>im.decode()));
+   window.__paintedAttack=false;
+   const observer=new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.classList?.contains('castEffect')&&$('friend').strikeLayer===n)window.__paintedAttack=true});
+   observer.observe($('vfx'),{childList:true});
+   return {turn:B.turn,used:ally().used.s100||0};
+  });
+  await p.locator('.moveBtn[data-move="s100"]').tap();
+  await p.waitForFunction(n=>mode==='battle'&&B.turn>n&&!busy,initial.turn,{timeout:20000});
+  attackTurn=await p.evaluate(()=>({turn:B.turn,used:ally().used.s100,painted:__paintedAttack}));
+  assert.equal(attackTurn.turn,initial.turn+1);assert.equal(attackTurn.used,initial.used+1);assert(attackTurn.painted,'Full painted attack did not launch offline');assert.deepEqual(errors,[]);
+ }
+ const result={old,next,before,reused,reopened,records:Object.keys(fixture).length,legend,map,skyline,oldAttack,newAttack,attackTurn,errors};
  console.log(JSON.stringify(result));fs.writeFileSync('in-place-update-results.json',JSON.stringify(result,null,2));
  }finally{await browser.close();swap(baseline)}
 })().catch(e=>{console.error(e);process.exit(1)})

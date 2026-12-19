@@ -28,9 +28,9 @@ const oracle=` function original(t,X,Y,base,left,top,right,bottom,view){
   c.restore()
  }
 `;
-const commands=[];let projections=0,scales=0;
+const commands=[];let projections=0,scales=0,reads=0;
 const context=vm.createContext({console,innerWidth:390,S:{i:0},palettes:Array.from({length:8},()=>[0,0,0,0,0,'#ffffff']),
- terrain(x,y){return ((x*x+y*3)%13+13)%13<6?'~':':'},rd(x,y){return ((Math.sin(x*19.3+y*5.1)*9237)%1+1)%1},shoal(...a){commands.push(['shoal',...a])},
+ terrain(x,y){reads++;return ((x*x+y*3)%13+13)%13<6?'~':':'},rd(x,y){return ((Math.sin(x*19.3+y*5.1)*9237)%1+1)%1},shoal(...a){commands.push(['shoal',...a])},
  c:new Proxy({}, {get:(o,k)=>(...a)=>commands.push([k,...a]),set:(o,k,v)=>{commands.push([k,v]);return true}})});
 vm.runInContext(oracle+code,context);
 let before=0,after=0,oldScale=0,newScale=0,draws=0;
@@ -43,3 +43,20 @@ for(let i=0;i<8;i++)for(const [w,h] of [[390,844],[844,390]])for(const perspecti
  projections=scales=0;commands.length=0;context.tide(...args);assert.deepEqual(commands,expected,'identical canvas commands '+[i,w,h,perspective,t]);after+=projections;newScale+=scales;draws+=commands.length;
 }
 assert(after<before);assert(newScale<oldScale);console.log('96 exact tide command sequences: '+JSON.stringify({before,after,oldScale,newScale,draws}));
+
+// Exercise the actual perspective projection, including very wide far bounds,
+// negative water coordinates, portrait/landscape and fractional camera centres.
+const cameraSrc=fs.readFileSync(path.join(__dirname,'..','horizon.js'),'utf8').split('// Treat the strings')[0];
+vm.runInContext(cameraSrc,context);
+const camera=vm.runInContext('coastlineCamera',context);
+let oldReads=0,newReads=0,oldProjection=0,newProjection=0,cases=0;
+for(let i=0;i<8;i++)for(const [width,height] of [[320,568],[390,844],[430,932],[844,390],[1024,768]])for(const [cx,cy] of [[-2.75,1.2],[32.19,42.98],[128.8,85.7]])for(const t of [0,8533]){
+ context.S.i=i;context.innerWidth=width;
+ const view=camera.optics(width,height,camera.measure(width,height),cx,cy);
+ const origX=view.X;view.X=(x,y)=>{projections++;return origX(x,y)};
+ const args=[t,view.X,view.Y,view.unit,view.left,view.top,view.right,view.bottom,view];
+ reads=projections=0;commands.length=0;context.original(...args);const expected=commands.slice();oldReads+=reads;oldProjection+=projections;
+ reads=projections=0;commands.length=0;context.tide(...args);assert.deepEqual(commands,expected,'exact perspective row clip '+[i,width,height,cx,cy,t]);newReads+=reads;newProjection+=projections;cases++;
+}
+assert(newReads<oldReads);assert(newProjection<oldProjection);
+console.log(cases+' exact real-camera wave sequences: '+JSON.stringify({oldReads,newReads,oldProjection,newProjection}));
