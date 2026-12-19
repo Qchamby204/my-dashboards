@@ -74,9 +74,9 @@ const im={parentElement:box,naturalWidth:512,isConnected:true,closest:()=>null};
 const rig=vm.createContext({motionLow:false,speciesTotal:282,ascendantArt:new Set(),document:{createElement:()=>cv},requestAnimationFrame:fn=>frames.push(fn),
  IntersectionObserver:class{constructor(fn){observed=fn}observe(){}unobserve(){unobserved++}}});
 const motion=vm.runInContext(read('presence.js')+'\ncreatureMotion',rig);
-motion.mount(im,10,false);assert.equal(cv.width,320);
-observed([{target:box,isIntersecting:false}]);frames.shift()(100);assert.equal(draws,0);assert.equal(layoutReads,0);
-observed([{target:box,isIntersecting:true}]);frames.shift()(134);assert.equal(draws,14);assert.equal(clears,1);assert(ready.has('motionRigReady'));assert.equal(layoutReads,0);
+motion.mount(im,10,false);assert.equal(cv.width,0);
+observed([{target:box,isIntersecting:false}]);frames.shift()(100);assert.equal(draws,0);assert.equal(layoutReads,0);assert.equal(cv.width,0);
+observed([{target:box,isIntersecting:true}]);frames.shift()(134);assert.equal(draws,14);assert.equal(clears,1);assert.equal(cv.width,320);assert(ready.has('motionRigReady'));assert.equal(layoutReads,0);
 im.isConnected=false;frames.shift()(168);assert.equal(unobserved,1);assert.equal(cv.width,0);assert.equal(frames.length,0);assert(!ready.has('motionRigReady'));
 console.log('Mobile CSS cascade, preserved artwork, 280 identical route searches (+ nested/epoch), cache lifecycle and 14-strip visible rig lifecycle passed.');
 
