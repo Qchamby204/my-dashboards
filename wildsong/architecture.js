@@ -43,6 +43,8 @@ function islandArchitecture(p){
  const i=S?.i;
  if(!Number.isInteger(i)||i<0||i>7)return null;
  const {id,obj,dressing}=p;
+ const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.prop(p,i);
+ if(premium)return premium;
  if(id){
   // Dedicated stations and expedition sites keep their existing equipment.
   if(S.area==='rail'||S.area==='soundings')return null;

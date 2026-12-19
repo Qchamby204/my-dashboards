@@ -11,7 +11,7 @@ const coastlineCamera=(()=>{
  }
  function measure(w,h){
   // Keep at least ten tiles across a phone and eleven down in landscape.
-  return Math.min(Math.max(w/19.5,h/14.4),w/10.9,h/11.65,120)
+  return Math.min(Math.max(w/19.5,h/14.4),w/11.4,h/11.65,120)
  }
  function optics(w,h,unit,cx,cy){
   // y is positive towards the viewer. Forward projection and the inverse
@@ -27,13 +27,13 @@ const coastlineCamera=(()=>{
    const y=row(sy);
    return [(sx-mid)/scale(y)+cx,y]
   };
-  const edge=Math.max(h*(w<h?.104:.115),Y(cy-24));
+  const edge=Math.max(h*(w<h?.082:.093),Y(cy-24));
   const top=row(edge),bottom=row(h),left=cx-mid/scale(top)-.5,right=2*cx-left;
   return {scale,X,Y,row,inverse,edge,top,bottom,left,right,mid,centre,w,h,cx,cy,unit}
  }
  function prepare(i){
   if(typeof Image==='undefined')return;
-  if(!skyline[i])skyline[i]=artLoad('horizon/'+i+'.webp')
+  if(!skyline[i]){skyline[i]=artLoad('horizon/'+i+'.webp');if(typeof wildfrontVisual!=='undefined')wildfrontVisual.warm(i)}
  }
  const decodedSkies=new WeakMap();
  function sky(t){

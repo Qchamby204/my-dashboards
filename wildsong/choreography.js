@@ -92,6 +92,7 @@ const battleCoda=(()=>{
  function pan(p,final=false){
   if(quick||motionLow||p.gentle)return;
   const plane=$('duelPlane');if(!plane?.animate)return;
+  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.battlePan(p,final);
   const {a,b,w,h,d,heavy,blocked}=p;
   const step=(offset,subject,zoom,x=0,y=0)=>{
    // The status panes stay fixed. Only the two actors, shadows and canvas

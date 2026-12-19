@@ -1,0 +1,31 @@
+/* Wildfront art direction: venue, light and depth are separate from simulation. */
+.cinemaBackplate{position:absolute;inset:-2%;background-repeat:no-repeat;background-size:cover;background-position:center 56%;will-change:transform}
+.cinemaIsland0{background-image:url('premium/arena-0.webp')}
+.cinemaIsland1{background-image:url('premium/arena-1.webp')}
+.cinemaIsland2{background-image:url('premium/arena-2.webp')}
+.cinemaIsland3{background-image:url('premium/arena-3.webp')}
+.cinemaIsland4{background-image:url('premium/arena-4.webp')}
+.cinemaIsland5{background-image:url('premium/arena-5.webp')}
+.cinemaIsland6{background-image:url('premium/arena-6.webp')}
+.cinemaIsland7{background-image:url('premium/arena-7.webp')}
+/* The original landmark-attached effects still render in special venues;
+   the regional paintings use their own depth and atmosphere. */
+.arenaDepth:has(.cinemaBackplate) .arenaLens{opacity:0}
+.cinemaLight{position:absolute;inset:0;background:radial-gradient(ellipse 75% 58% at 49% 24%,color-mix(in srgb,var(--scene-light) 20%,transparent),transparent 85%),linear-gradient(0deg,#07152556,transparent 25%);mix-blend-mode:screen;opacity:.58}
+.cinemaAir{position:absolute;inset:0;overflow:hidden;pointer-events:none;will-change:transform}
+.cinemaAir i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:var(--scene-light);box-shadow:0 0 8px var(--scene-light);opacity:0;animation-timing-function:linear;animation-iteration-count:infinite;animation-name:cinemaDrift;animation-duration:var(--dur);animation-delay:var(--delay)}
+.cinemaAir.petal i,.cinemaAir.seed i,.cinemaAir.sand i{width:calc(var(--s)*1.8);border-radius:100% 0 100% 30%;box-shadow:none}
+.cinemaAir.spark i{height:calc(var(--s)*2);border-radius:1px}
+.cinemaAir.ember i,.cinemaAir.spore i{animation-name:cinemaRise}
+@keyframes cinemaDrift{0%{opacity:0;transform:translate(-15px,-25px) rotate(-45deg)}25%{opacity:.64}75%{opacity:.32}100%{opacity:0;transform:translate(35px,75px) rotate(155deg)}}
+@keyframes cinemaRise{0%{opacity:0;transform:translate(-15px,40px) scale(.6)}25%{opacity:.72}75%{opacity:.34}100%{opacity:0;transform:translate(40px,-75px) scale(1.2)}}
+.cinemaImpact{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
+#game .campaignDuel #field:before{background:linear-gradient(180deg,#061120a3,transparent 22%,transparent 76%,#05111f8c),radial-gradient(ellipse at 50% 48%,transparent 48%,#07101e69 100%)}
+#game .campaignDuel #field .life{border-radius:12px;border:1px solid #d9e5f247;background:linear-gradient(120deg,#10243dec,#0a1629ec);box-shadow:0 5px 24px #03101d66,inset 0 1px #fff1}
+#game .campaignDuel #field #allyBox .life{border-radius:12px}
+#game .campaignDuel #field .life .hp{border-radius:6px;box-shadow:0 0 0 1px #c9e0ee21;background:#060f1b}
+#game .campaignDuel .fighter:before{background:radial-gradient(ellipse,#070d15bb,#08182460 42%,transparent 70%)}
+#game .campaignDuel .fightShadow{background:radial-gradient(ellipse,#070d15a6,#08182448 47%,transparent 70%)}
+@media(max-width:620px){.cinemaBackplate{background-position:50% 57%}.cinemaAir i:nth-child(n+9){display:none}}
+@media(prefers-reduced-motion:reduce){.cinemaAir i{animation:none;opacity:.2}.cinemaBackplate,.cinemaAir{will-change:auto}}
+.stageStill .cinemaAir i{animation:none;opacity:.2}

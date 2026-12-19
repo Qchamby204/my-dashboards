@@ -146,7 +146,7 @@ function eveningMist(t,X,Y,u){
  c.save();
  if(vault||S.i===3||S.i===5||S.i===6){
   const light=c.createLinearGradient(w*.24,0,w*.55,h*.74);
-  light.addColorStop(0,accent+(vault?'46':'33'));light.addColorStop(1,accent+'00');
+  light.addColorStop(0,accent+(vault?'46':'18'));light.addColorStop(1,accent+'00');
   c.fillStyle=light;
   for(let j=0;j<4;j++){
    const x=w*[.04,.12,.42,.51][j]+u*Math.sin(.00023*t+.4*j)*.36,r=w*(j%2?.033:.072);
@@ -171,7 +171,7 @@ function drawFieldLabels(tags,focus,t,u){
  const dist=p=>Math.hypot(p.x-tx,p.y-ty);
  const rank=p=>p.id===focus?.id?-20:dist(p)-(p.sight!==undefined||p.print!==undefined?2:0);
  const moving=clock||path.length;
- const max=moving?1:innerHeight<=520||innerWidth<620?3:5;
+ const max=moving?1:innerHeight<=520||innerWidth<620?2:4;
  for(const [p,x,y] of tags.sort((a,b)=>rank(a[0])-rank(b[0]))){
   if(hitSigns.length>=max)break;
   const main=p.id===focus?.id,d=dist(p);

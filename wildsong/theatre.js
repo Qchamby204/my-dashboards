@@ -67,6 +67,7 @@ function followMove(own,heavy){
  if(motionLow||quick)return;
  const plane=$('duelPlane'),d=own?1:-1;
  if(!plane?.animate)return;
+ if(typeof wildfrontVisual!=='undefined')wildfrontVisual.battlePan({d,heavy:!!heavy,blocked:false},false);
  plane.animate([{transform:'none'},{transform:'scale(1.035) translateX('+d*1.1+'%)',offset:.29},
   {transform:'scale('+(heavy?1.095:1.055)+') translateX('+(-d*1.85)+'%)',offset:.53},{transform:'none'}],{duration:635,easing:'ease-in-out'})
 }

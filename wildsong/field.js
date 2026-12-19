@@ -2,7 +2,8 @@
 // Weighted routes favour worn paths. Only automatic navigation uses this policy.
 let trailCache,stepMs=116,walkingFrames=[],hitSigns=[],motionLow=false;
 function prepareWalk(){
- for(let k=0;k<9;k++)walkingFrames[k]=artLoad(travellerSrc('w'+k))
+ for(let k=0;k<9;k++)walkingFrames[k]=artLoad(travellerSrc('w'+k));
+ if(typeof wildfrontVisual!=='undefined')wildfrontVisual.warmHero()
 }
 function bestTrail(p){
  if(!p)return null;
@@ -45,6 +46,8 @@ function walkFrame(t=performance.now()){
  const phase=clock/stepMs;
  const step=typeof fieldStride!=='undefined'&&fieldStride.active()?fieldStride.pose():
   !motionLow&&phase<.82&&phase>.18?(S.steps%2)*2:1;
+ const improved=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.hero(k,step);
+ if(improved)return improved;
  const sprite=walkingFrames[k*3+step],standing=walkingFrames[k*3+1];
  return sprite?.naturalWidth?sprite:standing?.naturalWidth?standing:folk[dir]
 }

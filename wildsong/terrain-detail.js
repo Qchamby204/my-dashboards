@@ -311,6 +311,12 @@ const islandLandscape=(()=>{
   const dark=i===2||i===5||i===6;
   const square=material(z,dark?'basalt':'cobbles',R*5);
   coat(z,town.line,square||paving,palette[2]);
+  // Distinct regional stone and paving materials, retaining the high-detail
+  // underlying illustration. The clipped colour pass cannot paint walkability.
+  const pavingTint=['#dfb88a','#8accca','#6e5860','#819775','#a89772','#bfdcf0','#6c639d','#e8b775'][i];
+  z.save();z.globalCompositeOperation=i===5?'screen':'multiply';z.globalAlpha=i===0?.12:i===2?.61:i===6?.58:.34;
+  z.fillStyle=pavingTint;z.fill(town.line);z.restore();
+
   // A raised stone kerb around plazas. Use world coordinates for the joints:
   // dashes on a closed contour restart wherever a cached section begins.
   stripe(z,town.line,2.6,'#7e4c36ac');

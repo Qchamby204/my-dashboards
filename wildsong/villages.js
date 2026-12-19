@@ -187,7 +187,7 @@ const villages=(()=>{
   }
  }
  function draw(p,t,x,y,u,view){
-  const im=folk[p.obj];
+  const im=(typeof wildfrontVisual!=='undefined'&&wildfrontVisual.person(p.obj))||folk[p.obj];
   if(!im?.naturalWidth)return;
   const iw=im.naturalWidth,ih=im.naturalHeight;
   const scale=u*Math.min(p.w/iw,p.h/ih),w=iw*scale,h=ih*scale;

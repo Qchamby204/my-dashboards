@@ -77,5 +77,6 @@ function arenaScenery(i){
    break
  }
  return '<div class="arenaDepth" data-venue="'+i+'" aria-hidden="true">'+
+  (typeof wildfrontVisual!=='undefined'?wildfrontVisual.battleLayers(i):'')+
   (scene?'<div class="arenaLens">'+scene+'</div>':'')+'<div class="arenaHaze"></div></div>'
 }

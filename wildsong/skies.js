@@ -39,7 +39,7 @@ function coastAtmosphere(t,X,Y,u){
    c.save();c.translate(((t*.016+rd(k,9)*w*1.8)%(w*1.8))-.4*w,y);
    c.scale(1,.19);
    const f=c.createRadialGradient(0,0,0,0,0,.64*w);
-   f.addColorStop(0,'#dfedff54');f.addColorStop(1,'#fff0');c.fillStyle=f;c.fillRect(-w,-w,w*2,w*2);c.restore()
+   f.addColorStop(0,'#dfedff27');f.addColorStop(1,'#fff0');c.fillStyle=f;c.fillRect(-w,-w,w*2,w*2);c.restore()
   }
  }else if(sky==='wind'){
   for(let j=0;j<5;j++){

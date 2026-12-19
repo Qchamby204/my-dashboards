@@ -253,9 +253,9 @@ function regionalLight(t,X,Y,u){
  c.save();
  const w=innerWidth,h=innerHeight;
  const tint=['#ffb653','#5be7fc','#f97730','#1d8753','#f2b164','#4b91d3','#43338b','#ffc34c'][i];
- const grad=c.createLinearGradient(0,0,w*.44,h);grad.addColorStop(0,tint+'44');grad.addColorStop(.53,tint+'00');grad.addColorStop(1,'#0c285c27');c.fillStyle=grad;c.fillRect(0,0,w,h);
+ const grad=c.createLinearGradient(0,0,w*.44,h);grad.addColorStop(0,tint+'25');grad.addColorStop(.53,tint+'00');grad.addColorStop(1,'#0c285c27');c.fillStyle=grad;c.fillRect(0,0,w,h);
  if(i===6){
-  c.fillStyle=i===6?'#1d0d4345':'#25223c44';c.fillRect(0,0,w,h);
+  c.fillStyle=i===6?'#1d0d432c':'#25223c44';c.fillRect(0,0,w,h);
   for(let p of landmarks.filter(a=>!a.mon&&!a.who)){
    let x=X(p.x,p.y),y=Y(p.y-.7);if(x< -160||x>w+160||y< -160||y>h+160)continue;
    let r=u*(1.95+.12*Math.sin(t*.004+p.x)),g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#ffc57178');g.addColorStop(1,'#ffc57100');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)

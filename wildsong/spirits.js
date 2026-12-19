@@ -196,7 +196,7 @@ function closeFace(id){
  return id===0||id>=4&&id<=47
 }
 function versusArt(id){
- const art=storyPortrait(id,'',{expression:[0,4,10,26,48,57,66,75].includes(id)?'resolved':'guarded'});
+ const art=(typeof wildfrontVisual!=='undefined'&&wildfrontVisual.keeperUrl(id))||storyPortrait(id,'',{expression:[0,4,10,26,48,57,66,75].includes(id)?'resolved':'guarded'});
  return '<img class="portraitHit" src="'+art+'" alt="">'
 }
 const ribbonDyes=[

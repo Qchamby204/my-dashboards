@@ -225,7 +225,8 @@ function renderMap(t){
  if(foundLair(p.legend))tags.push([p,x,y-1.35*u]);continue
  }
  const illustration=islandArchitecture(p);
- let im=illustration||coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame(t):p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
+ const character=p.who&&!p.hero&&typeof wildfrontVisual!=='undefined'&&wildfrontVisual.person(p.obj);
+ let im=illustration||character||coastalSprite(p)||(p.landmark&&landmarkArt[S.i]?.naturalWidth?landmarkArt[S.i]:p.hero?walkFrame(t):p.boss?wildArt[p.boss]:p.mon?wildArt[p.mon]:(p.who?folk:objs)[p.obj]);if(!im?.naturalWidth)continue;
  if(p.who||p.buddy){
   c.save();c.translate(x,y-u*.075);c.scale(1,.25);
   poolLight(0,0,w*.49,'#17213e',.63);c.restore()
@@ -234,7 +235,7 @@ function renderMap(t){
   if(grass){w=u*1.27;h=u*.86}
   if(!p.id&&p.obj===14){w=1.15*u;h=2.15*u;x+=u*.21}
   if(p.hero||p.who||p.mon){
-   const lift=view?(p.hero?1.17:p.buddy?1.21:1.05):1.09;w*=lift;h*=lift
+   const lift=view?(p.hero?1.27:p.buddy?1.21:1.13):1.09;w*=lift;h*=lift
   }
   if(p.id==='port'){w*=1.17;h*=1.17}
  }
@@ -256,6 +257,7 @@ function renderMap(t){
  c.save();
  if(grass||p.hero||p.buddy)trailMotion.pose(p,t,x,y,u);
  if(p.who&&p.id)harbourLife.greet(p,t,x,y);
+ if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u);
  const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||p.mon&&(p.buddy?tx>=p.x:p.x<16);
  if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
@@ -291,6 +293,7 @@ function renderMap(t){
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
+ if(typeof wildfrontVisual!=='undefined')wildfrontVisual.atmosphere(t,view);
  const showingRoute=targetTile||fieldHands.preview()||fieldHands.aiming()||wayfinder.draw(t,X,Y,u,view,focus);
  drawFieldLabels(tags,focus,t,u);
  harbourLife.badge(t,focus);
