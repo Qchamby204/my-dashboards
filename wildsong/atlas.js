@@ -167,11 +167,23 @@ function generate(){
  if(!passable(S.x,S.y)||!route(S.x,S.y,...here)&&(!v&&bridgeOpen()||v)){[S.x,S.y]=here}
  ground=paint(i);loadedAtlas={owner:S,areaKey,layout:map};water=[];for(let n=0;n<580;n++)water.push([roll()*(W+12)-6,roll()*(H+10)-5,roll()*50]);
 }
+// One reusable search workspace for normal pointer routes. A custom
+// predicate can call route recursively, so lease a separate buffer then.
+let routeScratch,routeInUse=false;
 function route(sx,sy,ex,ey,adj=false,match=null){
  if(sx<0||sy<0||sx>=W||sy>=H)return null;
  const simple=!mount();
- let start=sy*W+sx,tail=1,q=new Int32Array(W*H),prev=new Int32Array(W*H).fill(-1),deltas=[W,-1,-W,1];
- q[0]=start;prev[start]=5;
+ const allocate=()=>({q:new Int32Array(W*H),prev:new Int8Array(W*H),seen:new Uint32Array(W*H),epoch:0});
+ const nested=routeInUse;
+ const scratch=nested?allocate():routeScratch?.q.length===W*H?routeScratch:(routeScratch=allocate());
+ routeInUse=true;
+ try{
+ const {q,prev,seen}=scratch;
+ scratch.epoch=(scratch.epoch+1)>>>0;
+ if(!scratch.epoch){seen.fill(0);scratch.epoch=1}
+ const stamp=scratch.epoch;
+ let start=sy*W+sx,tail=1,deltas=[W,-1,-W,1];
+ q[0]=start;seen[start]=stamp;
  for(let j=0;j<tail;j++){
  let cell=q[j],x=cell%W,y=Math.floor(cell/W);
  if(match?match(x,y):Math.abs(x-ex)+Math.abs(y-ey)<=(adj?1:0)){
@@ -179,10 +191,11 @@ function route(sx,sy,ex,ey,adj=false,match=null){
  }
  for(let d=0;d<4;d++){
  let u=x+dirs[d][0],v=y+dirs[d][1],n=cell+deltas[d];
- if(prev[n]!==-1||(simple?'X~^'.includes(terrain(u,v)):!passable(u,v)))continue;
- prev[n]=d;q[tail++]=n
+ if(u<0||u>=W||v<0||v>=H||seen[n]===stamp||(simple?'X~^'.includes(terrain(u,v)):!passable(u,v)))continue;
+ seen[n]=stamp;prev[n]=d;q[tail++]=n
  }}
  return null
+ }finally{routeInUse=nested}
 }
 function zoneName(){if(onSounding())return surveyPlace();if(onVoltridgeRoute())return voltridgeChoice()===1?(S.y<11?'Upper workshop':'Mountain lift station'):(S.y<11?'Buried archive':'Lantern tunnels');if(atFern()&&fernZone())return fernZone();if(cinderCoast()&&coalZone())return coalZone();if(keyCoast()&&keyZone())return keyZone();if(bellCoast()&&havenZone(S.x,S.y))return havenZone(S.x,S.y);if(onMainland()&&(S.x>=66||S.y>=53))return wardNames(S.i)[wardAt()];if(vaultMode&&(S.x>=35||S.y>=28))return S.y>27?'Lower galleries':'Inner sanctum';return isPassage()?trailModeName():railMode()?stops[S.i].name:vaultMode?ch().vault:S.y>=39?localNames[S.i]:S.y>26?locationData().route:S.y>14?trailNames[S.i]:locationData().keeper+' Heights'}
 function enterVault(){

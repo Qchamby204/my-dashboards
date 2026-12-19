@@ -21,7 +21,10 @@ const mountRoster=[['run',41,0,'Run','Race along trails on Rimefang.'],['swim',9
 const rideFrames={},landmarkArt=[];
 let flyOver=new Set();
 function loadRides(){
- for(let [key] of mountRoster)rideFrames[key]=[0,1,2].map(d=>artLoad((key==='swim'?'first/':'rides/')+key+'-'+d+'.webp'));
+ for(let [key] of mountRoster){
+  const frames=rideFrames[key]=[];
+  for(let d=0;d<3;d++)deferArt(frames,d,(key==='swim'?'first/':'rides/')+key+'-'+d+'.webp')
+ }
  for(let i=0;i<8;i++)deferArt(landmarkArt,i,'landmark/'+i+'.webp')
 }
 function passable(x,y){

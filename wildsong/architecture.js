@@ -2,6 +2,22 @@
 // Illustrations follow the existing objects, including those moved by harbour
 // plans and quest flags. Painting them never writes to the collision grid.
 const harbourIllustrations=new Map();
+// Scope the decoded field art to the current region. The service worker
+// retains full-resolution bytes in persistent storage, not this JS map.
+// Do not evict mid-frame: a dense scene might otherwise reload its art.
+let illustrationIsland=-1;
+function retainIslandIllustrations(i){
+ if(illustrationIsland===i)return;
+ illustrationIsland=i;
+ // Shared props and the hero stay warm; island-specific portraits,
+ // scenery and region artwork can be decoded again from disk if revisited.
+ for(const url of harbourIllustrations.keys()){
+  if(/^architecture\/\d+-/.test(url)&&!url.startsWith('architecture/'+i+'-')||
+     /^premium\/(?:nature|landmark|village|keeper)-/.test(url)&&!url.endsWith('-'+i+'.webp')||
+     /^premium\/cast-/.test(url)||/^people-(?:map|motion)\//.test(url)||
+     /^living\/\d+-/.test(url)&&!url.startsWith('living/'+i+'-'))harbourIllustrations.delete(url)
+ }
+}
 function islandDrawing(key,directory='architecture'){
  if(!key||typeof Image==='undefined')return null;
  const url=directory+'/'+key+'.webp';

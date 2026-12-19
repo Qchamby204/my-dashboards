@@ -24,7 +24,12 @@ function run(){
  function start(){
   choice=4;newAdventure();assert.equal(pocketLight.link(),'');
   S.flags.firstWild=S.flags.taught=1;flag('meet');journal();
-  assert((over.innerHTML.match(/<button/g)||[]).length<=8);
+  // Explicitly count the ranger and Trail Captain controls added by the
+  // newer releases, while retaining the original controls limit.
+  assert.equal((over.innerHTML.match(/onclick="rangerExpeditions.open\(\)"/g)||[]).length,1);
+  assert.equal((over.innerHTML.match(/Wayfarer lodge · /g)||[]).length,Number(thingsMap.has('lodgeWayfarer')));
+  assert.equal((over.innerHTML.match(/onclick="trailCircuit.journal\(\)"/g)||[]).length,1);
+  assert((over.innerHTML.match(/<button/g)||[]).length<=10+Number(thingsMap.has('lodgeWayfarer')));
   assert(over.innerHTML.includes('journalMemories()')&&over.innerHTML.includes('islandNotes()'));islandNotes();
   assert(over.innerHTML.includes('A favour for Nell'));closeUI()
  }

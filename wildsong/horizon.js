@@ -97,15 +97,24 @@ const coastlineCamera=(()=>{
    z.imageSmoothingEnabled=true;
    // Short horizontal spans keep terrain projected without deforming scenery.
    const limit=Math.max(2,Math.round(4*d));
+   // Neighbouring sections in the same world row share vertical
+   // projection. Calculate strip geometry only once; preserve the exact
+   // original sampling, per-section widths, draw order and strip thickness.
+   let priorY,strips=[];
    for(const {el,x,y} of entries){
-    const start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y-.5)*d)),end=Math.min(ph,Math.round(this.Y(y+span-.5)*d));
-    for(let sy=start;sy<end;sy+=limit){
-     const ey=Math.min(end,sy+limit);
-     const v0=row(sy/d),v1=row(ey/d),s=scale((v0+v1)/2);
+    if(y!==priorY){
+     priorY=y;strips=[];
+     const start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y-.5)*d)),end=Math.min(ph,Math.round(this.Y(y+span-.5)*d));
+     for(let sy=start;sy<end;sy+=limit){
+      const ey=Math.min(end,sy+limit),v0=row(sy/d),v1=row(ey/d),s=scale((v0+v1)/2);
+      const a=clamp(0,(v0+.5-y)*px,span*px-.05),b=clamp(a+.05,(v1+.5-y)*px,span*px);
+      strips.push([sy,ey,s,a,b-a])
+     }
+    }
+    for(const [sy,ey,s,a,depth] of strips){
      const l=Math.round((mid+(x-.5-cx)*s)*d),r=Math.round((mid+(x-.5+span-cx)*s)*d);
      if(r<=0||l>=pw)continue;
-     const a=clamp(0,(v0+.5-y)*px,span*px-.05),b=clamp(a+.05,(v1+.5-y)*px,span*px);
-     z.drawImage(el,0,a,px*span,b-a,l,sy,r-l,ey-sy)
+     z.drawImage(el,0,a,px*span,depth,l,sy,r-l,ey-sy)
     }
    }
   }

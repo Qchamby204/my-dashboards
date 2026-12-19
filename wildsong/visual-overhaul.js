@@ -73,7 +73,7 @@ const wildfrontVisual=(()=>{
  function warmHero(){for(let i=0;i<9;i++)islandDrawing('hero-'+i,'premium')}
  // Lighting is screen-space but kept low-opacity, with depth in the
  // lower corners and a directional highlight away from the interaction HUD.
- let grade=null,gradeKey='';
+ let grade=null,gl=null,gradeKey='';
  function atmosphere(t,view){
   if(!view||!onMainland()||!(S.i>=0&&S.i<=7))return;
   const i=S.i,{w,h,edge}=view,theme=climates[i],key=[w,h,edge,i,darkVoltridge()].join(':');
@@ -81,11 +81,11 @@ const wildfrontVisual=(()=>{
   if(gradeKey!==key){
    const v=c.createRadialGradient(w*.5,h*.47,h*.23,w*.5,h*.47,Math.hypot(w,h)*.69);
    v.addColorStop(0,'#00000000');v.addColorStop(.64,'#00000000');v.addColorStop(1,theme.b+'65');
-   grade=v;gradeKey=key
+   grade=v;gradeKey=key;
+   gl=c.createRadialGradient(w*.14,edge+h*.13,0,w*.14,edge+h*.13,Math.max(w,h)*.68);
+   gl.addColorStop(0,theme.a+'28');gl.addColorStop(.35,theme.a+'0b');gl.addColorStop(1,theme.a+'00')
   }
   c.fillStyle=grade;c.fillRect(0,edge,w,h-edge);
-  const gl=c.createRadialGradient(w*.14,edge+h*.13,0,w*.14,edge+h*.13,Math.max(w,h)*.68);
-  gl.addColorStop(0,theme.a+'28');gl.addColorStop(.35,theme.a+'0b');gl.addColorStop(1,theme.a+'00');
   c.fillStyle=gl;c.fillRect(0,edge,w,h-edge);
   // Distinct atmospheric accents, restrained enough not to bury routes.
   // Weather motion follows time only; it cannot affect simulation.

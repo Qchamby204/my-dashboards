@@ -40,6 +40,8 @@ function exercise(){
  const down=(...a)=>pointer(pad,'down',...a),up=(...a)=>pointer(pad,'up',...a),move=(...a)=>pointer(pad,'move',...a);
  const centre=[86,686],right=[134,686],north=[86,642];
  position();let t=300;
+ // The synthetic animation clock and pointer timestamps share one clock.
+ Object.defineProperty(performance,'now',{value:()=>t,configurable:true});
  function tick(ms=200){draw(t+=ms)}
  const first=S.steps;
  down(...right);up(...right);tick();assert.equal(S.x,33);
@@ -58,9 +60,9 @@ function exercise(){
  down(...right);fieldHands.pause();tick();assert.equal(S.x,35,'no phantom nudge after blur');
  position();
  const at=(x,y)=>[innerWidth/2+(x-camX)*unit,innerHeight/2+(y-camY)*unit];
- const point=at(34,39);
+ const point=at(34,39),beforeTap=S.steps;
  pointer(canvas,'down',...point);pointer(canvas,'up',point[0]+6,point[1]-5);
- assert.deepEqual(targetTile,[34,39]);assert.equal(path.length,5);
+ assert.deepEqual(targetTile,[34,39]);assert.equal(path.length,4);assert(clock>0);assert.equal(S.steps,beforeTap+1);
  assert.equal(action.dataset.kind,'stop');assert.equal($('goKey')['aria-label'],'Stop walking');
  tick();fieldHands.action();tick();assert(!walkingRoute()&&!clock);
  position();pointer(canvas,'down',...point);pointer(canvas,'move',point[0]+40,point[1]);tick();
@@ -97,7 +99,7 @@ function exercise(){
  pointer(canvas,'down',...point);runTimer(310);assert(fieldHands.aiming());
  pointer(canvas,'move',...at(35,39));tick();assert.equal(S.x,32);
  pointer(canvas,'up',...at(35,39));assert(!onArrival);assert.deepEqual(targetTile,[35,39]);
- const sequence=path.slice();
+ const sequence=[dirs.findIndex(([dx,dy])=>dx===S.x-32&&dy===S.y-42),...path];
  assert.equal(sequence.length,6);
  assert(sequence.every((d,i)=>!i||d!==sequence[i-1]),'a diagonal tap should follow a straight line');
  for(let i=0;i<7;i++)tick();
@@ -131,7 +133,7 @@ function exercise(){
  position();path=[3,3];targetTile=[34,42];tick();assert(clock);
  pointer(canvas,'down',...point);tick();camX=tx;runTimer(310);
  pointer(canvas,'move',point[0]+1,point[1]);pointer(canvas,'up',...point);
- assert.deepEqual(targetTile,[34,39]);assert.equal(path.length,4);
+ assert.deepEqual(targetTile,[34,39]);assert.equal(path.length,3);assert(clock>0);
  // An NPC's touch padding should not steal a mid-stride redirection.
  position();path=[3,3];targetTile=[34,42];tick();assert(clock);
  touchpoints.mark(spot,point[0]-14,point[1]+10,16,20);

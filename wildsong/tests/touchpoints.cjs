@@ -117,7 +117,7 @@ function check(){
  wideView=true;coastlineCamera.view();touchpoints.begin();hitSigns=[];
  const shop=thingsMap.get('shop'),img={naturalWidth:80,naturalHeight:80};
  let reads=0;
- document.createElement=()=>({getContext:()=>({drawImage(){},getImageData(x,y,w,h){
+ document.createElement=()=>({getContext:()=>({clearRect(){},drawImage(){},getImageData(x,y,w,h){
   reads++;const data=new Uint8Array(w*h*4);
   for(let i=0;i<w*h;i++)if(i%w>=w/2)data[i*4+3]=255;
   return {data}

@@ -6,12 +6,20 @@ for(let i=0;i<8;i++){
  for(const phase of ['coast','passage']){
   if(phase==='coast'){flag('span');showMap()}
   else {S.area='passage';resetTrailPosition();showMap()}
-  // This suite checks fixed posts. Roaming routes are covered by frontier-life.cjs.
-  const patrols=landmarks.filter(p=>p.roadWatch&&!p.roaming);
+  const all=landmarks.filter(p=>p.roadWatch);
+  const roamers=all.filter(p=>p.roaming);
+  // Roaming patrol movement and saved challenges are covered separately
+  // in frontier-life.cjs. Preserve the original posted-sightline checks.
+  assert.equal(roamers.length,phase==='coast'?4:0);
+  assert.equal(new Set(all.map(p=>p.trainer)).size,all.length);
+  const patrols=all.filter(p=>!p.roaming);
   console.log(areas[i].n,phase,patrols.length,patrols.map(p=>p.trainer+':'+p.x+','+p.y).join(' '));
   assert.equal(patrols.length,phase==='coast'?14:8);
   assert.equal(new Set(patrols.map(p=>p.trainer)).size,patrols.length);
   count+=patrols.length;
+  // Prevent an overlapping roaming sightline from stealing the posted
+  // trainer's challenge in this fixture; real roaming wins are tested.
+  for(const p of roamers)flag('trainer'+p.trainer+'-');
   const original=[S.x,S.y];
   for(let p of patrols){
    const data=trainerData(p.trainer);

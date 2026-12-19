@@ -352,10 +352,10 @@ const fieldHands=(()=>{
   }else if(p.tap)move(e);
   release();
   if(p.precise){
-   if(p.plan?.steps.length)touchpoints.follow(p.plan);
+   if(p.plan?.steps.length)touchpoints.follow(p.plan,true)
    return
   }
-  p.tap?.()
+  if(p.tap){p.tap(true);if(typeof beginTapRoute==='function')beginTapRoute()}
  }
  function bind(){
   controls=$('fieldControls');pad=$('thumbPad');grip=$('thumbGrip');actionButton=$('fieldAction');

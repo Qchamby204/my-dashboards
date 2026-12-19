@@ -5,28 +5,44 @@
 // This layer changes pixels only: it does not own collision or battle time.
 const creatureMotion=(()=>{
  const tau=2*Math.PI,active=new Map();let running=false,last=0;
+ const flexByGait={weight:.019,keyed:.027,skip:.044,pounce:.046,tide:.061,drift:.046};
+ const bendByGait={weight:.022,keyed:.026,skip:.035,pounce:.04,tide:.022,drift:.027};
+ // The observer is optional on older engines. It avoids forcing layout
+ // twice for each rig every animation frame, including hidden forms.
+ const visible=new Map();
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const entry of entries){if(visible.has(entry.target))visible.set(entry.target,entry.isIntersecting)}
+ }):null;
  const low=()=>typeof motionLow!=='undefined'&&motionLow;
  function strip(z,im,sx,sy,sw,sh,x,y,w,h,vertical,shape,count=12){
   // Compute shared boundaries once. The tiny overlap avoids hairline
   // seams from subpixel sampling without leaving gaps in the silhouette.
   if(!z.transform||!z.save||!z.restore){z.drawImage(im,sx,sy,sw,sh,x,y,w,h);return}
+  // Only the transform changes between bands. Real Canvas 2D can keep
+  // the rest of its state intact, avoiding a full save/restore per strip.
+  // Compose with the caller's DPR, mirror, rotation and translation exactly.
+  const base=z.getTransform&&z.setTransform?z.getTransform():null;
+  const {a:A,b:B,c:C,d:D,e:E,f:F}=base||{};
+  const apply=(a,b,c,d,e,f)=>base?
+   z.setTransform(A*a+C*b,B*a+D*b,A*c+C*d,B*c+D*d,A*e+C*f+E,B*e+D*f+F):
+   z.transform(a,b,c,d,e,f);
   let a=shape(0);
-  for(let i=0;i<count;i++){
+  try{for(let i=0;i<count;i++){
    const m=i/count,n=(i+1)/count,b=shape(n),f=n-m;
-   z.save();
+   if(!base)z.save();
    if(vertical){
     const dx=w*f+b[0]-a[0],dy=b[1]-a[1];
-    z.transform(dx/(w*f),dy/(w*f),0,1,x+w*m+a[0],y+a[1]);
+    apply(dx/(w*f),dy/(w*f),0,1,x+w*m+a[0],y+a[1]);
     const over=i<count-1?Math.min(.28,w*f*.05):0;
     z.drawImage(im,sx+sw*m,sy,sw*f+over*sw/w,sh,0,0,w*f+over,h)
    }else{
     const dx=b[0]-a[0],dy=h*f+b[1]-a[1];
-    z.transform(1,0,dx/(h*f),dy/(h*f),x+a[0],y+h*m+a[1]);
+    apply(1,0,dx/(h*f),dy/(h*f),x+a[0],y+h*m+a[1]);
     const over=i<count-1?Math.min(.26,h*f*.045):0;
     z.drawImage(im,sx,sy+sh*m,sw,sh*f+over*sh/h,0,0,w,h*f+over)
    }
-   z.restore();a=b
-  }
+   if(!base)z.restore();a=b
+  }}finally{if(base)z.setTransform(A,B,C,D,E,F)}
  }
  function draw(z,im,sx,sy,sw,sh,x,y,w,h,id,t,pose='idle',strength=1){
   if(low()||!t||w<18||h<18||!z?.drawImage||typeof battlePresence==='undefined'){
@@ -34,35 +50,34 @@ const creatureMotion=(()=>{
   }
   const gait=battlePresence.gait(id),period=battlePresence.period(id),p=t/period*tau+(id%19)*.53;
   const exert=pose==='strike'?1.65:pose==='coil'?1.25:1;
-  const a=strength*exert;
+  const a=strength*exert,sinP=Math.sin(p);
   if(gait==='wing'){
    strip(z,im,sx,sy,sw,sh,x,y,w,h,true,u=>{
     const wing=2*u-1,tip=Math.abs(wing)**1.65;
-    return [w*.012*a*wing* Math.sin(p),h*a*(.044*tip*Math.sin(p*1.65-wing*.48)-.013*Math.sin(p))]
+    return [w*.012*a*wing*sinP,h*a*(.044*tip*Math.sin(p*1.65-wing*.48)-.013*sinP)]
    },14);return
   }
   // The contact plane is invariant at u=1. Long-bodied creatures
   // undulate through a travelling wave; quadrupeds compress their torso;
   // ghosts flex through their entire silhouette, not a rigid hover.
-  const flex={weight:.019,keyed:.027,skip:.044,pounce:.046,tide:.061,drift:.046}[gait]||.03;
-  const bend={weight:.022,keyed:.026,skip:.035,pounce:.04,tide:.022,drift:.027}[gait]||.028;
+  const flex=flexByGait[gait]||.03,bend=bendByGait[gait]||.028;
   strip(z,im,sx,sy,sw,sh,x,y,w,h,false,u=>{
    const anchored=1-u,core=Math.sin(Math.PI*u),wave=Math.sin(p*1.28-u*(gait==='tide'?tau:2.55));
    const dx=w*a*flex*(.58*anchored*Math.sin(p-u*.7)+.62*core*wave);
-   const dy=h*a*bend*anchored*(.8*Math.sin(p)+.2*Math.sin(p-u*4.5));
+   const dy=h*a*bend*anchored*(.8*sinP+.2*Math.sin(p-u*4.5));
    return [dx,dy]
   },12)
  }
  function person(z,im,x,y,w,h,t,id,pace=0,stride=0){
   const sw=im.naturalWidth,sh=im.naturalHeight;
   if(low()||w<16||h<27||!t){z.drawImage(im,x-w*.5,y-h,w,h);return true}
-  const phi=t*.0024+id*.67,swing=Math.sin(stride)*pace;
+  const phi=t*.0024+id*.67,swing=Math.sin(stride)*pace,sinPhi=Math.sin(phi),lean=Math.sin(phi-.7),lift=Math.abs(swing);
   // A chest inhale, shoulder counter-shift and a planted pelvis;
   // cloth and hair lag the step. The lower stride tapers to the cuffs.
   const shape=u=>{
-   const top=1-u,body=Math.sin(Math.PI*u)*Math.sin(phi);
-   const dx=w*(.022*top*Math.sin(phi-.7)+.014*body+.040*swing*Math.sin(Math.PI*u*1.5)*top);
-   const dy=h*(.012*top*Math.sin(phi)+.022*pace*top*Math.abs(swing));
+   const top=1-u,body=Math.sin(Math.PI*u)*sinPhi;
+   const dx=w*(.022*top*lean+.014*body+.040*swing*Math.sin(Math.PI*u*1.5)*top);
+   const dy=h*(.012*top*sinPhi+.022*pace*top*lift);
    return [dx,dy]
   };
   if(pace>.03&&!low()){
@@ -86,17 +101,26 @@ const creatureMotion=(()=>{
   const box=img.parentElement;if(active.has(img))return;
   const cv=document.createElement('canvas'),z=cv?.getContext?.('2d');if(!z?.clearRect||!cv.classList)return;
   cv.className='motionRig';cv.setAttribute('aria-hidden','true');cv.width=cv.height=320;box.append(cv);
-  active.set(img,{cv,z,box,id,crowned});if(!running){running=true;requestAnimationFrame(tick)}
+  active.set(img,{cv,z,box,id,crowned});
+  if(observer&&!visible.has(box)){visible.set(box,null);observer.observe(box)}
+  if(!running){running=true;requestAnimationFrame(tick)}
  }
  function tick(t){
   if(t-last<30){requestAnimationFrame(tick);return}last=t;
   for(const [im,r] of active){
    const {cv,z,box,id,crowned}=r;
-   if(!im.isConnected||!cv.isConnected){active.delete(im);continue}
+   if(!im.isConnected||!cv.isConnected){
+    active.delete(im);
+    if(![...active.values()].some(other=>other.box===box)){observer?.unobserve(box);visible.delete(box)}
+    box.classList.remove('motionRigReady');
+    // Release backing storage promptly rather than waiting for GC.
+    cv.width=cv.height=0;cv.remove?.();continue
+   }
    if(low()||document.hidden){box.classList.remove('motionRigReady');continue}
    // Hidden alternate forms and inactive pages never draw. The CSS
    // exposure remains available if the canvas cannot produce a frame.
-   if(!box.getClientRects?.().length||box.clientWidth===0)continue;
+   const shown=observer?visible.get(box):null;
+   if(shown===false||(shown==null&&(!box.getClientRects?.().length||box.clientWidth===0)))continue;
    const actor=im.closest('.actor'),fighter=actor?.closest('.fighter');
    if(actor?.classList.contains('coiling')||actor?.classList.contains('strike')||fighter?.classList.contains('castingFirst'))continue;
    const braced=actor?.classList.contains('braced'),anticipate=actor?.classList.contains('anticipate')||im.closest('.winding');

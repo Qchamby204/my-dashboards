@@ -99,7 +99,12 @@ function checkTrail(){
  assert(firstWalk());assert(renderMap(t));guidePath();assert(!renderMap(t));
  S.crests=8;
  for(let island=0;island<8;island++){
-  travel(island);assert(!renderMap(t));
+  travel(island);
+  // New coast arrivals can now open mandatory dialogue. Finish it before
+  // checking ordinary movement and stop/retarget behavior.
+  while(reel)nextLine(reel.rows[reel.n][2]?.answer??0);
+  for(const p of landmarks)if(p.trainer!==undefined)flag('trainer'+p.trainer+'-');
+  assert(!renderMap(t));
   quickGo();assert(onArrival);assert(path.length);
   for(const [w,h] of [[320,568],[390,844],[844,390],[1363,936]]){
    innerWidth=w;innerHeight=h;

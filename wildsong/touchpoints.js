@@ -11,6 +11,7 @@ const touchpoints=(()=>{
  // Only sample artwork under an actual press. A small cached silhouette
  // lets open ground show through roof corners and gaps beside a traveller.
  const masks=new WeakMap();
+ let maskCanvas,maskContext;
  function painted(hit,sx,sy){
   const {im,x,y,w,h,flip}=hit;
   if(!im?.naturalWidth||!im.naturalHeight||im.complete===false)return true;
@@ -18,8 +19,11 @@ const touchpoints=(()=>{
   let mask=masks.get(im);
   if(mask===undefined){
    try{
-    const layer=document.createElement('canvas');layer.width=layer.height=n;
-    const z=layer.getContext('2d',{willReadFrequently:true});
+    if(!maskCanvas){
+     maskCanvas=document.createElement('canvas');maskCanvas.width=maskCanvas.height=n;
+     maskContext=maskCanvas.getContext('2d',{willReadFrequently:true})
+    }
+    const z=maskContext;z.clearRect(0,0,n,n);
     z.drawImage(im,0,0,n,n);
     const pixels=z.getImageData(0,0,n,n).data;
     mask=new Uint8Array(n*n);
@@ -132,7 +136,7 @@ const touchpoints=(()=>{
   // Recompute only if game progress or a mount changed during the hold.
   const aimed=!p&&!bead&&tile?plan(Math.round(x),Math.round(y),x,y):null;
   const originX=S.x,originY=S.y,ride=mount();
-  const release=()=>{
+  const release=(immediate=false)=>{
    if(mode!=='map'||busy||reel||over.innerHTML||board!==map||owner!==S||island!==S.i)return;
    if(bead?.())return;
    if(p?.local)return fieldHands.approach(p);
@@ -149,8 +153,8 @@ const touchpoints=(()=>{
    if(p?.hero){if(walkingRoute())haltRoute();return}
    if(p?.peek&&wildMeadow.tap(p))return;
    if(view&&clientY<view.edge)return;
-   if(aimed&&S.x===originX&&S.y===originY&&mount()===ride)follow(aimed);
-   else follow(plan(Math.round(x),Math.round(y),x,y))
+   if(aimed&&S.x===originX&&S.y===originY&&mount()===ride)follow(aimed,immediate);
+   else follow(plan(Math.round(x),Math.round(y),x,y),immediate)
   }
   release.world=tile;
   release.plan=aimed;
@@ -236,11 +240,12 @@ const touchpoints=(()=>{
   }
   return {steps,x,y,blocked}
  }
- function follow(plan){
+ function follow(plan,immediate=false){
   path=plan?.steps||[];onArrival=null;
   targetTile=path.length?[plan.x,plan.y]:null;
   if(!path.length&&(!plan||plan.blocked))toast('No path there. Tap open ground.');
-  routeFeedback()
+  if(immediate&&typeof beginTapRoute==='function')beginTapRoute();
+  routeFeedback(immediate)
  }
  return {plan,follow,begin,mark,bubble,capture,tap:e=>capture(e)()}
 })();
