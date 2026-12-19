@@ -1,4 +1,4 @@
-// Finales share Harmony with catching and normal attacks, but are independent
+// Surges share charge with catching and normal attacks, but are independent
 // of learnt move uses, party swaps, speed, motion settings and reloads.
 choice=1;newAdventure();pass();S.flags.taught=1;S.flags.firstWild=true;
 function concertBattle(kind='wild',ids=[10],lv=16){
@@ -38,7 +38,7 @@ for(const id of [3,6,9,50,278,280]){
 concertBattle();B.h=3;await turn('finale',9,B.turn);assert.equal(B.turn,1);
 B.h=4;B.us.stun=true;await turn('finale',9,B.turn);assert.equal(B.turn,1);
 B.us.stun=false;await turn('finale',3,B.turn);await turn('finale',9,2);assert.equal(B.h,4);
-assert.match(actionReadout(),/fullChord/);harmonyAction();assert.match(over.innerHTML,/Perform Finale/);
+assert.match(actionReadout(),/fullChord/);harmonyAction();assert.match(over.innerHTML,/Use Surge · 4 charge/);
 S.hold=false;toggleNotes(false);assert(S.hold);B.them.burn=2;opponent().hp=6;B.intent='tap';ally().skills=['tap'];ally().used.s9=99;
 harmonyAction();assert.match(over.innerHTML,/Catch now/);assert.equal(chance('chime'),100);
 assert.deepEqual(codaRange(),[5,5]);await turn('finale',9,1);
@@ -80,4 +80,4 @@ for(const [speed,reduced] of [[true,false],[false,true],[false,false]]){
  assert.match(over.innerHTML,/Forest cathedral/);const done=evolutionNext;skipRise();done()
 }
 assert.equal(advances,3);
-console.log('Concert: 282 Finale previews and attacks, team limits, catch safety, switch priority, 15 legends, rival memories, evolution skip.');
+console.log('Charge and Surge: 282 previews and attacks, team limits, catch safety, switch priority, 15 legends, rival memories, evolution skip.');

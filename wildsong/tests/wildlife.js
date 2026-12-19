@@ -19,10 +19,15 @@ for(let n of [0,3,4,2,1,5]){
  portGo(p.id);while(path.length){walk(path.shift());portWalk()}
  if(onArrival)arrive();through();assert(watching&&watching.n===n);
  const before=S.items.prism;
- if(n===4){sightPlay(1);assert.equal(watching.step,0)}
+ if(n===4){
+  assert.match(over.innerHTML,/owlTicket/);assert.doesNotMatch(over.innerHTML,/whistle|song|owlKeys/i);
+  assert.match(over.innerHTML,/sun shaped hole/);sightPlay(1);assert.equal(watching.step,0);
+  assert.match(over.innerHTML,/shape of the hole/);sightHint();assert.equal(watching.hint,2);
+  sightPlay(2);assert.match(over.innerHTML,/moon shaped hole/);sightPlay(0);assert.match(over.innerHTML,/star shaped hole/)
+ }
  let t=0;while(watching&&t++<16){sightHint();assert(Number.isInteger(watching.hint));sightPlay(watching.hint)}
  assert(!watching);through();assert(ferryDone(n));assert.equal(before+1,S.items.prism);assert(S.seen.includes(a.id));
- assert(over.innerHTML.includes('Duet'));
+ assert(over.innerHTML.includes('Befriend '+names[a.id]));
  if(n===0){
   beginSight(0);for(const j of [1,3,0,2])sightPlay(j);assert.equal(before+1,S.items.prism);
   const c=S.items.chime,d=S.items.prism;S.items.chime=0;S.items.prism=0;meetSight(0);assert(duetReady());assert.equal(B.sight,0);finish('run');S.items.chime=c;S.items.prism=d

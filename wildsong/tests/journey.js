@@ -4,7 +4,12 @@ for(let s of [1,4,7]){
  let n=0;
  do{
  healAll();interact(id);
- if(id==='gym'&&!has('tune'))answerOrder.map(n=>pattern[n]).forEach(hitNote);
+ if(id==='gym'&&!has('tune')){
+  assert(currentChart());assert(!routeChart.echo);
+  const plan=routeChart.route.flatMap(n=>Array(chartTurns(n)).fill(n));
+  assert(plan.length);plan.forEach(turnChart);
+  assert(has('tune'));assert(!routeChart)
+ }
  through();assert.equal(B?.kind,kind,'attempting '+id+' at '+S.i+' stage '+stage())
  if(await simulate()==='win')break;
  if(++n>10)throw Error('losses '+S.i+' '+id);
@@ -69,7 +74,7 @@ for(let s of [1,4,7]){
  travel(0);interact('light');through();assert.ok(has('bonus'));travel(7)
  const crewBefore=S.team.length+S.reserve.length;
  assert.equal(objective(),'light');interact('light');through();assert(!B);
- for(const note of motif())singToOrison(note);
+ [0,1,2].forEach(rescueAtGate);
  assert(S.flags.orisonFreed);finishLastVerse();through();assert(S.flags.coda);
  assert(!S.caught.includes(50));assert(bookOwn(50));assert.equal(S.team.length+S.reserve.length,crewBefore);
  console.log(S.veteran?'Veteran':S.standard?'Standard':'Story',names[s],S.crests,'crests',S.choir,'choir battles',losses,'losses, party levels',S.team.map(m=>m.lv),'turns',hits);hits=0;

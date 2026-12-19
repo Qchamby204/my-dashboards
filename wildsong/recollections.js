@@ -58,7 +58,7 @@ const reflections=[
   ['Put it against the trunk. That’s the first time in years the roots have heard the lower voice.','The last person to find that stair left a little brass button. It matches your coat.']],
  ['After the signal',16,12,
   ['During the blackout, I could hear every family in the valley putting kettles on the stove.','The lifts ran all night. We sent the last ferry crew up with a hot pie and three spare coils.'],
-  ['And one small voice on the cylinder. You kept the one sound I couldn’t replace.','The pie came back down untouched. The coils came back playing a little tune.']],
+  ['And one small voice on the cylinder. You kept the one sound I couldn’t replace.','The pie came back down untouched. The coils came back wrapped round a little paw.']],
  ['One more minute',4,21,
   ['We sat there so long the snow filled our footprints. I wanted the whole island to stay still.','We followed her red thread all the way to the edge of the ice. I know her handwriting now.'],
   ['I left your bench where it was. The kettle needs about a minute, too.','Then you know who wrote “Keep going” on the underside of that bench.']],
@@ -82,5 +82,5 @@ function playReflection(i,fromJournal=false){
  ],close,{exit:close,ok:'Return to crest case'})
 }
 function reflectionLink(i,fromJournal=false){
- return calledBack(i)?btn(ico('note')+' '+reflections[i][0],'playReflection('+i+(fromJournal?',true':'')+')','wide sea'):''
+ return calledBack(i)?btn(ico('book')+' '+reflections[i][0],'playReflection('+i+(fromJournal?',true':'')+')','wide sea'):''
 }

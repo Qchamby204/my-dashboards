@@ -26,9 +26,9 @@ const fieldCases=[
  found:'A very serious wildling holds the book over its head to keep the rain off. You offer it a leaf instead. It turns the page for you.',
  repair:'The picture plates are out of order. Match the pairs to print a waterproof copy.',
  end:'We put a shelf down at paw height. By lunch the field guide was out on loan and every cushion in the archive was taken.'},
- {name:'A storm in a jar',actor:16,device:'Circuit tower',tracks:['Copper trail','Singing reeds','Weather hut'],animal:88,
+ {name:'A storm in a jar',actor:16,device:'Circuit tower',tracks:['Copper trail','Copper reeds','Weather hut'],animal:88,
  start:'The dynamo used to send a pulse to every farm before a storm. Yesterday the warning went off inside a jam jar in the pasture.',
- lead:['A shiny wire runs from the spool into the long grass. Each time you touch it, the reeds hum.','The tune leads back uphill. A squat little hut has a different jam jar in every window.'],
+ lead:['A shiny wire runs from the spool into the long grass. Something small moves through the reeds.','The copper trail leads back uphill. A squat little hut has a different jam jar in every window.'],
  found:'The little conductor has trapped the charge in twelve jars. You earth the wire, one jar at a time, until its fur lies flat.',
  repair:'The relay shorts its neighbours when you switch it. Power every coil.',
  end:'The warning came through a full minute ahead of the lightning. Plenty of time to get the washing in. And the goats. Mostly the goats.'},
@@ -64,7 +64,7 @@ const regionTeams=[
 const roadVoices=[
  ['I’ll race the next ferry to the mill. Let’s see how quick your partner is.','My team dug six burrows under the orchard. I fell into five.','We learn balance on the floating boards.','A long way from the bell square, isn’t it? Take a breath before the hall.','My sister left for the lookout with all our food.','Listen to the little stones skitter when we move.'],
  ['One wave in three comes right over the rail.','The shells on this trail are older than the village.','I play to the tides. Take out my diver first.','You can see the entire reef through the glass floor.','My net came up full of sparks today.','The tide gets in through the ceiling here.'],
- ['The glass road sings when you run on it.','I get my partners to warm the roots at night.','The flats stay hot after sunset. Mind your footing.','Bram taught me how to fight from the brink.','We’ve got enough copper to wire the whole coast.','My torch went out. Good thing my partner glows.'],
+ ['Run over the glass road and watch your footprints light up.','I get my partners to warm the roots at night.','The flats stay hot after sunset. Mind your footing.','Bram taught me how to fight from the brink.','We’ve got enough copper to wire the whole coast.','My torch went out. Good thing my partner glows.'],
  ['The toll for this path is a new word. I’ll take a battle instead.','Three trees here know my name.','Those blue mushrooms puff up when we battle.','The roots remember every move. Vary yours.','I’ve got a library book that’s twelve years late.','You can hear the roots drinking down here.'],
  ['Don’t be the tallest thing on the road when the storm rolls in.','Pick a woolly partner and every fence is a challenge.','Lightning never strikes twice? Watch this.','Guard the heavy hit or you’ll lose your charge.','My kite’s halfway to Snowcap.','A compass just spins in this tunnel.'],
  ['The blue snow squeaks. The white snow crunches.','I’ve been following my own tracks for an hour.','I can see your next move in the ice.','A slow team is a cold team. Keep moving.','I knit these scarves myself. Please don’t burn them.','My last opponent is still sliding.'],
@@ -81,7 +81,7 @@ function districtVictory(n,d,fresh,dest){
  let score=districtScore(),all=fresh&&score===6;
  if(all){S.coins+=380;S.items.prism+=4}
  const again=dest&&thingsMap.has(dest)&&dest!=='coach'+n;
- return {title:all?'Island patrol complete':d.title+' • Victory',story:(fresh?'Two nectars and a moon nectar. ':'')+score+' of 6 district trainers beaten.'+(all?' All six! You earned 380 coins and four prism chimes.':''),button:again?'Resume walk':'Keep exploring',after:again?()=>go(dest):closeUI}
+ return {title:all?'Island patrol complete':d.title+' • Victory',story:(fresh?'Two nectars and a moon nectar. ':'')+score+' of 6 district trainers beaten.'+(all?' All six! You earned 380 coins and four Prism crystals.':''),button:again?'Resume walk':'Keep exploring',after:again?()=>go(dest):closeUI}
 }
 function fieldTracking(){return onMainland()&&has('fieldTrail')&&!has('restored')}
 function trackStage(){
@@ -144,7 +144,7 @@ function meetArtisan(){
    S.items.prism+=all?14:4;S.coins+=all?1400:400;
    if(all)S.flags.goldenCompass=1;
    save();showMap();flash();song([392,494,587,784,988,1175]);
-   msg(all?'Golden Compass':mainSpire(i)+' restored','<p>'+ (all?'All eight landmarks restored! The Golden Compass opens every air stop. You earned 1,400 coins and 14 prism chimes.':'You earned 400 coins and four prism chimes.')+'</p><p>A glowing '+names[reserveSpecimen(i)]+' is waiting for you. Come back any time if it gets away.</p>'+btn('Meet it later','closeUI()','wide small mt'),groveEncounter,'Meet '+names[reserveSpecimen(i)])
+   msg(all?'Golden Compass':mainSpire(i)+' restored','<p>'+ (all?'All eight landmarks restored! The Golden Compass opens every air stop. You earned 1,400 coins and 14 Prism crystals.':'You earned 400 coins and four Prism crystals.')+'</p><p>A glowing '+names[reserveSpecimen(i)]+' is waiting for you. Come back any time if it gets away.</p>'+btn('Meet it later','closeUI()','wide small mt'),groveEncounter,'Meet '+names[reserveSpecimen(i)])
   },'Restore the landmark',bgLocal(),false);return
  }
  if(has('fieldStart'))return fieldBook();
@@ -202,7 +202,7 @@ function frontierAction(id){
  case 'oldgate':startPassage();break;
  case 'mural':{
   const first=!has('mural');if(first){S.items.prism+=2;flag('mural');save()}
-  fieldScene([['Wall carving',murals[i]],[4,first?'Two prism chimes were tucked inside the frame. There’s a lift here too. We can use it once we reach the inner chamber.':'I can still feel those grooves on my fingertips.']],closeUI,first?'Take the chimes':'Return',ch().art);break
+  fieldScene([['Wall carving',murals[i]],[4,first?'Two Prism crystals were tucked inside the frame. There’s a lift here too. We can use it once we reach the inner chamber.':'I can still feel those grooves on my fingertips.']],closeUI,first?'Take the crystals':'Return',ch().art);break
  }
  case 'deepLift':case 'tunnel':{
   if(id==='tunnel'&&!has('lift')&&!has('warden')&&!has('deep')){
@@ -222,7 +222,7 @@ const murals=[
  'Under the tree, the roots continue across the floor and turn into the streets of a buried town.',
  'Copper lines braid twelve farms to a single red lamp. A tiny goat has bitten through the last wire.',
  'Each year a family has carved another mark here. The youngest child has finally grown taller than the first snowfall.',
- 'A musician holds a rest for a full bar. Someone has filled the silence with a line of dancing moths.',
+ 'A scout lifts a lantern above the mist. A line of moths follows the light all the way to the next carving.',
  'The first tower was a public observatory. Twelve tiny figures share a single lens, taking turns.'
 ];
 function cacheScore(i=S.i){return [0,1,2,3,4,5].filter(j=>has('satchel'+j+'-',i)).length}

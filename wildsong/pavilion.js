@@ -7,7 +7,7 @@ const frontierHosts=[
  ['The naturalist',21,5,[166,29,41,47]],
  ['Tide runners',7,1,[44,9,21,43,48]],
  ['Night patrol',26,6,[215,33,211,49,47]],
- ['The glass choir',4,7,[48,218,45,267,50]],
+ ['Glassguard',4,7,[48,218,45,267,50]],
  ['Fast friends',18,0,[11,13,136,35,46,45]],
  ['Kiln crew',10,2,[23,39,6,19,37,48]],
  ['The orchard',27,3,[3,31,15,42,27,33]],
@@ -30,7 +30,7 @@ function exhibition(event,i){
  const s=S.soundings;
  if(event==='frontier'){
   const [title,face,field,ids]=frontierHosts[s.streak%frontierHosts.length];
-  return {event,title,face,field,ids,lv:Math.min(60,56+s.streak),label:'Battle Frontier · Match '+(s.streak+1),note:'No bag items. A loss ends the streak. Win a prism chime after every third match.'}
+  return {event,title,face,field,ids,lv:Math.min(60,56+s.streak),label:'Battle Frontier · Match '+(s.streak+1),note:'No bag items. A loss ends the streak. Win a Prism crystal after every third match.'}
  }
  if(event==='returnHall'&&Number.isInteger(i)&&areas[i]){
   const encore=keeperEncore(i,60),ace=encore.pop(),ids=[...new Set([...encore,...frontierHosts.find(a=>a[2]===i)[3]])].filter(n=>n!==ace).slice(0,5);
@@ -64,18 +64,18 @@ function settleExhibition(result){
   if(!win){s.streak=0;return 'Your streak ends here. Your best run was '+s.best+'.'}
   s.best=Math.max(++s.streak,s.best);
   if(s.streak%3===0)S.items.prism++;
-  return 'Frontier streak · '+s.streak+(s.streak%3===0?' · +1 prism chime':'')
+  return 'Frontier streak · '+s.streak+(s.streak%3===0?' · +1 Prism crystal':'')
  }
  if(event==='cup'){
   if(!win){s.round=0;return 'The cup run ends here. Enter again at the quarterfinal.'}
   if(++s.round<3)return cupRounds[s.round-1]+' won. '+rivals[(s.round+s.cups)%3].name+' waits in the '+cupRounds[s.round].toLowerCase()+'.';
   s.round=0;s.cups++;S.coins+=1800;S.items.prism+=4;
-  return 'Stillwater Champion · Title '+s.cups+'! +1,800 coins and 4 prism chimes. Next season opens with '+rivals[s.cups%3].name+'.'
+  return 'Stillwater Champion · Title '+s.cups+'! +1,800 coins and 4 Prism crystals. Next season opens with '+rivals[s.cups%3].name+'.'
  }
  if(!win||s.medals&1<<B.field)return 'Keeper seals · '+medalTotal()+'/8';
  s.medals|=1<<B.field;S.items.prism++;
- if(s.medals===255){S.coins+=3000;return 'All eight seals! +3,000 coins and a prism chime.'}
- return areas[B.field].crest+' seal · '+medalTotal()+'/8 · +1 prism chime'
+ if(s.medals===255){S.coins+=3000;return 'All eight seals! +3,000 coins and a Prism crystal.'}
+ return areas[B.field].crest+' seal · '+medalTotal()+'/8 · +1 Prism crystal'
 }
 function callStarTide(){
  if(!onSounding()||S.soundings.index!==3||S.soundings.floor!==2||notebook().pact||B)return;
@@ -85,5 +85,5 @@ function tuneStarTide(){
  const m=opponent();
  m.glow=true;m.starTide=true;
  m.skills=['s49','v8','b3','chorus'];
- B.log='Star tide · Guard on turn three, then sing.'
+ B.log='Star tide · Guard on turn three, then use Surge.'
 }

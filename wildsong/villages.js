@@ -23,7 +23,7 @@ const villages=(()=>{
   'Bambug has adopted one of my seedlings. I found a tiny umbrella made from a leaf over its pot.',
   'A Coilbug climbed my kite string. Felt like someone up in the clouds was tugging back.',
   'Chillip left a perfect set of tracks in the snow. Three little prints, then one long slide.',
-  'Hushlit knows my whistle. I tried leaving out the last note. It waited, then sang it for me.',
+  'Hushlit waits under my lamp every night. It follows me to the platform, then vanishes into the fog.',
   'I polished the station bell till I could see my face. A Helioryx stood behind me, admiring its horns.'
  ];
  const roadStories=[
@@ -31,9 +31,9 @@ const villages=(()=>{
   'A wave lifted my tea tray clean off the pier. The cups came back in a neat little line.',
   'That plume above Cinder Cay was the first thing I saw from the air. My scarf still smells of toast.',
   'I set a loaf out to cool in Fernwild. By the time I got back, a vine had tied it up like a present.',
-  'I broke a string on Voltridge. The wind in the wires played the rest of the tune for me.',
+  'I found half a kite tangled in the wires on Voltridge. That little tail has a name stitched into it.',
   'The stars over Snowcap are so bright I tried to count them twice. Half of them were ice on my lens.',
-  'I tied bells to my flock so I could find them in the mist. Now I’ve got a whole orchestra following me.',
+  'I tied bells to my flock so I could find them in the mist. I still lose the littlest one.',
   'Hold this shell to your ear. All the way up here on Sunspire and you can still hear the tide.'
  ];
  let board,team=[],lastTime;
@@ -49,8 +49,8 @@ const villages=(()=>{
    if(p.met)return 'Look for '+visitor+' in the grass. When the weather changes, check the island forecast to see who’s out next.';
    return roadStories[S.i]+' '+visitor+' is easier to spot in the grass just now.'
   }
-  const text=p.met?'The song nest is just northwest of the ferry. Listen for '+names[sideJobs[S.i][2]]+'.':nestStories[S.i];
-  if(has('nestSong'))return text+' I hear the whole family singing together again.';
+  const text=p.met?'The wildlife nest is just northwest of the ferry. Listen for '+names[sideJobs[S.i][2]]+'.':nestStories[S.i];
+  if(has('nestSong'))return text+' I saw the whole family curled up together this morning.';
   if(stormLocked())return text+' We’ll check the nest once the Lark is safe.';
   return text+' '+(nestOpen()?'Now’s a good time to visit the nest.':hourName(nestHours[S.i])+' is the best time to visit the nest.')
  }
@@ -108,11 +108,11 @@ const villages=(()=>{
  const keepsakes=[
   [['letter','apple'],['sweet','marble']],
   [['compass','island'],['bubbles','cup']],
-  [['notes','hammer'],['letter','toast']],
+  [['spark','hammer'],['letter','toast']],
   [['leaf','cup'],['jam','toast']],
-  [['kite','spark'],['notes','violin']],
+  [['kite','spark'],['kite','letter']],
   [['tower','sled'],['lamp','star']],
-  [['note','whistle'],['bell','notes']],
+  [['lamp','star'],['bell','leaf']],
   [['bell','cap'],['boat','shell']]
  ];
  function thought(p,t,u,h,x,y){
@@ -152,10 +152,7 @@ const villages=(()=>{
     path(null,-3,4,1,-5);oval(-4,-6,6,3,leaf,-.5);oval(6,-5,6,3,leaf,.6);oval(0,6,11,4,gold);break;
    case 'cup':
     oval(7,0,5,5,cream);path(blue,-11,-5,6,-5,4,7,-7,7);path(null,-3,-8,-1,-11);break;
-   case 'note':case 'notes':
-    if(motif==='notes'){path(null,-5,-6,8,-9,8,4);oval(5,5,5,4,blue,-.52)}
-    else c.translate(5,0);
-    path(red,-5,6,-5,-7,2,-5,-5,-2);oval(-8,6,5,4,red,-.52);break;
+
    case 'hammer':
     c.rotate(.61);path(gold,-2,-4,2,-4,2,11,-2,11);path(blue,-10,-9,10,-9,10,-1,-10,-1);break;
    case 'toast':
@@ -169,8 +166,7 @@ const villages=(()=>{
     path(null,0,6,6,9,10,6);path(red,-10,-3,0,-11,9,-3,0,8);path(gold,0,-11,9,-3,0,8);break;
    case 'spark':
     path(gold,3,-11,-10,1,-2,1,-4,12,10,-2,2,-2);break;
-   case 'violin':
-    path(null,0,2,9,-10);oval(2,-2,6,5,gold);oval(-4,4,7,6,gold);path(null,-3,4,8,-9);break;
+
    case 'tower':
     path(cream,-6,9,-3,-6,4,-6,7,9);path(red,-7,-5,0,-11,7,-5);path(null,-3,1,4,1);break;
    case 'sled':
@@ -179,8 +175,7 @@ const villages=(()=>{
     oval(0,-7,4,4,cream);path(gold,-8,-5,8,-5,6,8,-6,8);path(null,0,-5,0,7);break;
    case 'star':
     path(gold,0,-11,3,-4,11,-3,5,2,7,10,0,6,-7,10,-5,2,-11,-3,-3,-4);break;
-   case 'whistle':
-    oval(-8,0,4,4,cream);path(blue,-7,-5,12,-5,12,1,4,1,1,7,-6,7);path(null,1,-5,1,-1);break;
+
    case 'bell':
     oval(0,6,4,4,red);path(gold,-10,6,-7,1,-5,-7,0,-10,5,-7,7,1,10,6);break;
    case 'cap':

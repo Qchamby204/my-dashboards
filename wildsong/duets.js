@@ -1,19 +1,19 @@
 'use strict';
-// Duets use snapshots. A suspended doubles match never mutates the player's regular party.
+// Doubles battles use snapshots. A suspended doubles match never mutates the player's regular party.
 const pairHome=()=>cinderCoast()?coals():keyCoast()?reefState():portState();
 const pairLeave=()=>cinderCoast()?cinderBook():keyCoast()?openDive():closeUI();
 const rounds=[['Kip & Bea',22,113],['Tolliver & Sal',109,21],['Nix & Lumi',110,111]];
 function duetDesk(){
  const s=pairHome(),open=s.ending&&S.crests>=1;
- modal('Duet court','<div class="stack"><header class="playbill"><small>Two against two</small><h2>Cup of Bells</h2></header><p>Pick both orders before the turn plays out. Partners borrow level 15 for the match and leave with their original HP and moves.</p>'+
+ modal('Doubles court','<div class="stack"><header class="playbill"><small>Two against two</small><h2>Crest Cup</h2></header><p>Pick both orders before the turn plays out. Partners borrow level 15 for the match and leave with their original HP and moves.</p>'+
  (s.pair?btn('Resume • '+safeText(s.pair.title),'duetBoard()','primary'):'')+
- (open?'<div class="cupRounds">'+rounds.map(([name],j)=>'<span class="'+(j<(s.cup||0)?'won':'')+'">'+(j<(s.cup||0)?ico('check'):j+1)+' '+name+'</span>').join('')+'</div>'+btn('Cup round '+((s.cup||0)+1)+' • '+rounds[s.cup||0][0],"duetSetup('cup')",'primary')+'<small>Win three matches to earn a prism chime and 15 tickets. Cups won • '+(s.cups||0)+'</small>':'<small>Finish The Last Lantern and earn Piper’s Breeze Crest to enter the cup.</small>')+
+ (open?'<div class="cupRounds">'+rounds.map(([name],j)=>'<span class="'+(j<(s.cup||0)?'won':'')+'">'+(j<(s.cup||0)?ico('check'):j+1)+' '+name+'</span>').join('')+'</div>'+btn('Cup round '+((s.cup||0)+1)+' • '+rounds[s.cup||0][0],"duetSetup('cup')",'primary')+'<small>Win three matches to earn a prism crystal and 15 tickets. Cups won • '+(s.cups||0)+'</small>':'<small>Finish The Last Lantern and earn Piper’s Breeze Crest to enter the cup.</small>')+
  btn('Practice against Bea & Kip',"duetSetup('practice')",'sea')+'</div>')
 }
 function duetSetup(kind,a=-1){
  const s=pairHome();if(kind==='cup'&&(!s.ending||!S.crests))return;
  if(s.pair&&s.pair.kind===kind)return duetBoard();
- if(s.pair)return modal('A match is paused','<div class="stack"><p>Starting another match will end your duet against '+safeText(s.pair.title)+'. Your cup round is safe.</p>'+btn('Resume match','duetBoard()','sea')+btn('End it and continue',"retirePair('"+kind+"')",'primary')+'</div>',duetDesk);
+ if(s.pair)return modal('A match is paused','<div class="stack"><p>Starting another match will end your match against '+safeText(s.pair.title)+'. Your cup round is safe.</p>'+btn('Resume match','duetBoard()','sea')+btn('End it and continue',"retirePair('"+kind+"')",'primary')+'</div>',duetDesk);
  const coach=kind==='coach',under=kind==='archive',nix=kind==='wreck'||under||coach,caption=coach?'Jun brings Hearthound. Pick one partner for a level 15 doubles match in the dining car.':under?'Tavi brings Marisail. Pick a partner to face Venn and his diver.':nix?'Nix brings Aurifal. Choose your partner.':a<0?'Choose your lead.':'Choose a partner for '+name(S.team[a])+'.';
  modal(coach?'Jun & '+player():under?'Tavi & '+player():nix?'Nix & '+player():'Choose your duo','<div class="stack"><p>'+caption+'</p>'+S.team.map((m,j)=>'<button class="caseLine" '+(a===j?'disabled':'')+' onclick="'+(nix||a>=0?"startPair('"+kind+"',"+(nix?j:a)+','+(nix?-1:j)+")":"duetSetup('"+kind+"',"+j+")")+'">'+img(m.id)+'<span>'+name(m)+'<small>'+moves['s'+m.id].name+'</small></span>'+type(affinity[m.id])+'</button>').join('')+
  (a>=0?btn('Borrow Pomwool',"startPair('"+kind+"',"+a+",-1)",'sea'):'')+'</div>',()=>coach?cinderBook():under?openDive():nix?visitRoom(5):a<0?duetDesk():duetSetup(kind))
@@ -50,14 +50,14 @@ function duetBoard(changes=null){
  const member=(m,j,them)=>{
   const plan=them&&enemyPlan(p,j),current=them?j===p.target:idx===j;
   const loss=changes?.[them?0:1][j];
-  const caption=!m.hp?'Resting':them?(plan.heavy?'Heavy':'Hit')+' → '+p.us[plan.target].name:p.orders[j]?['Strike','Quickstep','Cover','Duet'][p.orders[j].move]+' ✓':current?'Your order':'Waiting';
+  const caption=!m.hp?'Resting':them?(plan.heavy?'Heavy':'Hit')+' → '+p.us[plan.target].name:p.orders[j]?['Strike','Quickstep','Cover','Sweep'][p.orders[j].move]+' ✓':current?'Your order':'Waiting';
   return '<button class="pairMember '+(current?'ring ':'')+(m.hp?'':'down')+'" '+(them&&m.hp?'onclick="aimPair('+j+')"':'disabled')+'>'+(loss?'<i class="duetHit">−'+loss+'</i>':'')+'<span><b>'+safeText(m.name)+'</b><div class="pairMeter"><i style="width:'+100*m.hp/m.max+'%"></i></div><small>'+m.hp+' / '+m.max+' HP</small></span>'+img(m.id)+'<strong class="'+(plan?.heavy?'red':'')+'">'+safeText(caption)+'</strong></button>'
  };
- const rule=p.charge>=3?'Duet ready • Hit both rivals':'Both hit one rival for a bonus. Cover protects both.';
+ const rule=p.charge>=3?'Sweep ready • Hit both rivals':'Both hit one rival for a bonus. Cover protects both.';
  const action=(n,t,x,locked=false)=>'<button onclick="orderPair('+n+')" '+(locked?'disabled':'')+'><b>'+t+'</b><small>'+x+'</small></button>';
- festivalPanel(safeText(p.title),'<div class="pairLayout"><section class="pairArena" style="--duobg:url('+(p.kind==='coach'?coalArt(6,'r'):p.kind==='archive'?keyArt(6,'r'):roomPic(p.kind==='wreck'?5:7))+')"><div class="pairRow">'+p.them.map((m,j)=>member(m,j,true)).join('')+'</div><div class="pairBanner">Turn '+p.turn+' &nbsp; • &nbsp; '+ico('note')+' '+p.charge+'/3</div><div class="pairRow allies">'+p.us.map((m,j)=>member(m,j,false)).join('')+'</div></section><div class="pairPlan stack"><div class="pairReport" role="status">'+safeText(p.report)+'</div>'+
+ festivalPanel(safeText(p.title),'<div class="pairLayout"><section class="pairArena" style="--duobg:url('+(p.kind==='coach'?coalArt(6,'r'):p.kind==='archive'?keyArt(6,'r'):roomPic(p.kind==='wreck'?5:7))+')"><div class="pairRow">'+p.them.map((m,j)=>member(m,j,true)).join('')+'</div><div class="pairBanner">Turn '+p.turn+' &nbsp; • &nbsp; '+ico('volt')+' Charge '+p.charge+'/3</div><div class="pairRow allies">'+p.us.map((m,j)=>member(m,j,false)).join('')+'</div></section><div class="pairPlan stack"><div class="pairReport" role="status">'+safeText(p.report)+'</div>'+
  '<div class="line"><b>'+safeText(a.name)+'</b>'+type(affinity[a.id])+'</div><div class="pairOrders">'+
- action(0,moves['s'+a.id].name,pairPower(a,b)+' damage')+action(1,'Quickstep','18 • Hits first')+action(2,'Cover','Block 65% • +1 note')+action(3,'Duet','48 to both • 3 notes',p.charge<3||p.orders.some(o=>o?.move===3))+'</div><small>'+rule+'</small>'+
+ action(0,moves['s'+a.id].name,pairPower(a,b)+' damage')+action(1,'Quickstep','18 • Hits first')+action(2,'Cover','Block 65% • +1 charge')+action(3,'Sweep','48 to both • 3 charge',p.charge<3||p.orders.some(o=>o?.move===3))+'</div><small>'+rule+'</small>'+
  '<div class="grid">'+btn('Undo order','undoPair()','small',!p.orders.some(Boolean))+btn('Pause','pairLeave()','small sea')+'</div></div></div>',pairLeave,true)
 }
 function undoPair(){const p=pairHome().pair;if(p){p.orders=[];save();duetBoard()}}
@@ -79,7 +79,7 @@ function orderPair(move){
   const team=q.foe?p.them:p.us,rivals=q.foe?p.us:p.them,o=q.order,a=team[q.j],b=rivals[o.target].hp?rivals[o.target]:rivals.find(m=>m.hp);
   if(!a.hp||!b)continue;
   if(q.foe)taken+=hit(b,Math.round(pairPower(a,b)*(o.heavy?1.55:.83)*(cover?.35:1)));
-  else if(o.move===3){notes.push('Duet!');p.charge=0;for(let m of rivals)dealt+=hit(m,48)}
+  else if(o.move===3){notes.push('Sweep!');p.charge=0;for(let m of rivals)dealt+=hit(m,48)}
   else if(o.move!==2)dealt+=hit(b,(o.move===1?18:pairPower(a,b))+(combo?4:0))
  }
  if(combo)notes.push('Chain +8');if(cover)notes.push('Covered');
@@ -88,10 +88,10 @@ function orderPair(move){
  const won=p.target<0,loss=!p.us.some(m=>m.hp);
  if(!won&&!loss){
   const losses=[p.them,p.us].map((side,j)=>side.map((m,k)=>before[j][k]-m.hp));
-  song(combo?[523,659,988]:cover?[349,523]:[392,587]);save();return duetBoard(losses)
+  tone(combo?148:cover?240:181,.07,.038);save();return duetBoard(losses)
  }
  const kind=p.kind;delete s.pair;
- if(loss){save();return msg('One more song','Cover before a heavy hit. Use Quickstep to finish a weakened rival before it can attack.',()=>duetSetup(kind),'Try again')}
+ if(loss){save();return msg('Another round?','Cover before a heavy hit. Use Quickstep to finish a weakened rival before it can attack.',()=>duetSetup(kind),'Try again')}
  if(kind==='coach')return diningVictory();
  if(kind==='archive')return freeArchive();
  if(kind==='wreck'){
@@ -102,6 +102,6 @@ function orderPair(move){
  const champ=cup&&!s.cup;
  if(champ){s.cups=(s.cups||0)+1;S.items.prism++}
  giveTickets(champ?15:cup?5:2);
- msg(champ?'Cup of Bells':'In perfect time',champ?'The square goes wild. Nix presents your cup, 15 tickets and a prism chime.':cup?'Five tickets. Your next rivals are '+rounds[s.cup][0]+'.':'You won two tickets. Your party is ready to go.',duetDesk,'Duet court')
+ msg(champ?'Crest Cup':'Team victory',champ?'The square goes wild. Nix presents your cup, 15 tickets and a prism crystal.':cup?'Five tickets. Your next rivals are '+rounds[s.cup][0]+'.':'You won two tickets. Your party is ready to go.',duetDesk,'Doubles court')
 }
 

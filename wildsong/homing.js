@@ -12,7 +12,7 @@ const familyLines=[
  'Bambug turns a leaf upside down. There’s room under it for two, even with the rain.',
  'Coilbug taps a spark against the rail. A much smaller spark answers from underneath.',
  'Chillip pats down the snow. Two perfect little hollows, one inside the other.',
- 'Hushlit dims its lantern. A tiny light held between two paws carries the tune instead.',
+ 'Hushlit dims its lantern. A smaller pair of paws lifts a light to show the rest the way.',
  'Helioryx bends its head. A second pair of antlers fits perfectly between the first.'
 ];
 const breezeWords=['Down','Left','Up','Right'];
@@ -96,7 +96,7 @@ function sendBreeze(d){
  const s=nestTrip,from=s.space,to=glideEnd(s.i,from,d);
  if(to===from)return;
  s.sliding=true;s.hint=-1;
- tone(sealSong[s.i][d],.27,.047);
+ seaScore.fx('water',0,.25,.04);
  const arrive=()=>{
   if(nestTrip!==s)return;
   s.sliding=false;
@@ -106,7 +106,7 @@ function sendBreeze(d){
    const fresh=!has('nestSong');
    nestTrip=null;
    if(fresh){flag('nestSong');S.items.prism++;save()}
-   song(sealSong[s.i]);nestReunion(fresh,s.steps.length)
+   cry(sideJobs[s.i][2]);nestReunion(fresh,s.steps.length)
   }else refreshBreeze()
  };
  if(motionLow||quick||!s.pics||typeof requestAnimationFrame!=='function')return arrive();
@@ -122,9 +122,9 @@ function sendBreeze(d){
 function nestReunion(fresh,count){
  const i=S.i,id=sideJobs[i][2];
  modal('Together again','<div class="weatherBook"><div class="kinPair" style="background-image:url('+islandArena(i)+')">'+img(id)+img(id)+'</div><h3>'+names[id]+' · '+skyName(nestHours[i])+'</h3><p>'+familyLines[i]+'</p>'+
- (fresh?'<b>+1 Prism chime · '+nestTotal()+' of 8 families</b>':'')+
+ (fresh?'<b>+1 Prism crystal · '+nestTotal()+' of 8 families</b>':'')+
  (count?'<small>'+count+' gusts · '+(count===glideHint(i,15).length?'Shortest route!':'Try for '+glideHint(i,15).length)+'</small>':'')+
- (nestTotal()===8?btn('Hear the island chorus','islandChorus()','sea'):'')+
+ (nestTotal()===8?btn('Revisit all eight families','islandChorus()','sea'):'')+
  btn('Back to the harbour','closeUI()','primary')+btn('Play again','visitNest(true)','small')+'</div>')
 }
 // The visible board and the touch target use a single 850 × 790 space.

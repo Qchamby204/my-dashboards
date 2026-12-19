@@ -7,7 +7,7 @@ const keeperCounters=[
  ['Tide diverted', 'Recover 10% HP and stop this foe from healing at high tide.'],
  ['Fireproof', 'Clear burn. This foe can no longer burn you or hit harder below half HP.'],
  ['Roots cleared', 'You can repeat attacks at full strength. Your foe still loses half damage on repeats.'],
- ['Wire grounded', 'Fill Harmony and stop this foe from draining it.'],
+ ['Wire grounded', 'Fill your charge meter and stop this foe from draining it.'],
  ['Ice broken', 'Clear slow and keep your team safe from this foe’s slowing moves.'],
  ['Veil lifted', 'Bypass the first-hit penalty. A support move lifts the veil before your first attack.'],
  ['Sun shield', 'Remove the foe’s attack boost. Your lead takes 30% less damage on the next hit.']
@@ -93,7 +93,7 @@ function keeperHint(){
  }
  if(i===5&&party().some(m=>m!==ally()&&m.hp))return 'Switch partners';
  if(B.us.stun)return 'Lead dazed';
- if(i===2||i===7)return B.h===4?(B.finaleId?'Release Harmony':'Use Finale'):'Build Harmony';
+ if(i===2||i===7)return B.h===4?(B.finaleId?'Charged hit':'Use Surge'):'Build charge';
  return keeperLessons[i][1]
 }
 function keeperInstruction(){

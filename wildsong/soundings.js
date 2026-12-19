@@ -3,10 +3,10 @@
 // The ninth island shares Sunspire's combat index, never a ninth crest.
 const surveys=[
  {name:'Snowcap',title:'The winter post',icon:'ice',face:21,host:'Wren',levels:['Frostpost','Blue Ice Caves','The thaw room'],
-  sky:['Whiteout','Aurora'],gate:'Ice chimney',engine:'Echo drum',end:'Last mailbag',wild:[41,166,29],young:28,
+  sky:['Whiteout','Aurora'],gate:'Ice chimney',engine:'Frozen postmarks',end:'Last mailbag',wild:[41,166,29],young:28,
   intro:'The postman went south thirty winters ago. This morning a letter slid under my door. The ink was still wet.',
   finds:[['Empty school','Four coats hang low enough for a child to reach. A chalk arrow points down through the ice. Someone drew a bell at the tail.'],['Sorting house','The floor is furred with frost except for a line of warm paw prints. The last stamp shows a star.']],
-  depth:'Inside a parcel you find a brass drum. Press your ear to it. Children are calling the names of wildlings who carried the winter mail.',
+  depth:'The sorter coughs up a parcel. Inside is a class photo. Each child has written the name of the wildling that carried their winter mail.',
   ask:'A deep tremor shakes the mailbag loose. A nest is riding it across the meltwater. Where should Wren anchor the rope?',
   choices:['Pull the nest up to town','Guide the nest to warm springs'],
   results:['A young Chillip curls up in the postbox. By morning a new letter sticks out of its mouth. It is addressed to Gloam Isle.','Below the springs, Chillip pecks a new tunnel into the rock. Warm water begins to run towards Gloam Isle.'],
@@ -29,14 +29,14 @@ const surveys=[
   choices:['Plant it above the harbour','Give it to the wildlings'],
   results:['A bell grows over the pier. Each night its shadow marks a place beyond the chart.','The flock takes it out to sea. In the morning, green shoots trail across the water like a dotted line.'],
   clue:'Find the top row. Dig at its eastern end.',dig:2,treasure:'A cracked glass negative',inscription:'The sun projects a ninth coastline onto your palm.'},
- {name:'Stillwater',title:'Before the first bell',icon:'note',face:4,host:'Mira',levels:['The ninth shore','The sounding caves','Firstsong basin'],
-  sky:['High water','Star tide'],gate:'Moonwell',engine:'The first call',end:'Umbrelune',wild:[45,47,48],
+ {name:'Stillwater',title:'Before the first bell',icon:'drop',face:4,host:'Mira',levels:['The ninth shore','The sounding caves','Tideglass basin'],
+  sky:['High water','Star tide'],gate:'Moonwell',engine:'The shell crossing',end:'Umbrelune',wild:[45,47,48],
   intro:'The chart ends here. Mum drew the rest on the back of her hand. When she closed her fingers the islands touched.',
-  finds:[['Shell beds','Hundreds of shells, each worn smooth on the inside. You hear a low note. Two knocks follow.'],['Stone circle','Eight seats face out to sea. In the middle, a tiny paw print rests inside a much larger one. A mark for silence, then a high note.']],
-  depth:'In the first layer of stone, fins and feet run side by side. The tide rises in a ring around you. Something has been carrying the song down here for centuries.',
-  ask:'Umbrelune lowers its head. Its reflection is a young wildling standing alone on a sandbar. The tide is rising. Who answers first?',
-  choices:['Let your partner answer','Whistle your first call'],
-  results:['The young wildling hears a voice like its own. It takes the first step.','The sandbar answers with the tune you brought from Bellhaven. A light comes on in the dark.'],
+  finds:[['Shell beds','Flat shells bridge the tide pools. A paw print marks the second shell. The third lies in pieces.'],['Stone circle','Eight seats face out to sea. In the middle, a tiny paw print rests inside a much larger one. On the last two stones, the prints are two paces apart.']],
+  depth:'In the first layer of stone, fins and feet run side by side. The tide rises in a ring around you. The two sets of tracks stop side by side at the water’s edge.',
+  ask:'Umbrelune lowers its head. Its reflection is a young wildling standing alone on a sandbar. The tide is rising. How will you reach it?',
+  choices:['Send your partner across','Wade out with a lantern'],
+  results:['Your partner steps onto the sandbar and lies down. The little one climbs onto its back.','You hold your lantern above the waves. The little one follows the light into your arms.'],
   clue:'Directly east of the middle stone, level with the horizon.',dig:5,treasure:'The ninth bell’s clapper',inscription:'The soft wood is lined with tiny tooth marks. The first bell was a toy.'}
 ];
 const onSounding=()=>S?.area==='soundings';
@@ -119,7 +119,7 @@ function soundGoal(){
  if(finishedSurvey(b))return ['up','Back upstairs','Take the stairs up. Your treasure map marks a hidden outcrop.'];
  if(s.floor===1)return b.tuned?['down','Descend to floor II',q.depth]:['device',q.engine,'Study the mechanism and recover the next part of the story.'];
  if(s.index<3&&!b.trial)return ['heart',chamberTests[s.index],['Follow a little Chillip to the edge of the ice. A bundle is drifting away.','Four passengers need to cross the channel before the lantern fades.','Find Sable by the glass tree. Rest at the spring before the match.'][s.index]];
- return ['heart',s.index===3?(b.pact?'Answer the first call':'Find Umbrelune'):q.end,s.index===3&&!b.pact?'Guard a heavy hit, then answer the song.':q.ask]
+ return ['heart',s.index===3?(b.pact?'Cross the sandbar':'Find Umbrelune'):q.end,s.index===3&&!b.pact?'Guard a heavy hit, then choose Befriend.':q.ask]
 }
 function soundJournal(){
  if(!onSounding()||B)return;
@@ -137,7 +137,7 @@ function surveyNotes(){
  modal('Field notes',`<div class="stack">${q.finds.map(([n,t],j)=>b.found&1<<j?`<div><b>${n}</b><p>${t}</p></div>`:'<small>Undiscovered site</small>').join('')}
  ${b.tuned?'<p>'+q.depth+'</p>':''}${finishedSurvey(b)?'<b>'+q.choices[b.choice]+'</b><p>'+q.results[b.choice]+'</p><b>Treasure map</b><p>'+q.clue+'</p>':''}
  ${b.cache?`<p>${q.treasure} · ${q.inscription}</p>`:''}
- ${s.index===3&&finishedSurvey(b)?btn('Hear the origin story','firstSongEnding()','small sea'):''}
+ ${s.index===3&&finishedSurvey(b)?btn('Revisit the first crossing','firstCrossingEnding()','small sea'):''}
  ${btn('Back to expedition log','soundJournal()','small')}</div>`,soundJournal)
 }
 const surveyStart=f=>[[16,22],[6,21],[19,22]][f];
@@ -204,10 +204,10 @@ function buildSounding(){
   trail([[19,20],[30,20],[30,12],[19,12]],true);
   add('up','To floor I',19,25,19);
   if(k===2&&!b.trial)add('heart','Sable',19,8,26,1.98,{who:true});
-  else add('heart',k===3&&b.pact?'The first song':q.end,19,8,k===3&&!b.pact?49:[11,14,6,15][k],3.6,k===3&&!b.pact?{mon:49}:{});
+  else add('heart',k===3&&b.pact?'The first crossing':q.end,19,8,k===3&&!b.pact?49:[11,14,6,15][k],3.6,k===3&&!b.pact?{mon:49}:{});
   add('heal','Warm spring',8,15,20);
   if(q.young)mon('hatchling',q.young,30,15);
-  else add('shop','Chime seller',30,15,7,1.85,{who:true})
+  else add('shop','Crystal seller',30,15,7,1.85,{who:true})
  }
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
   if(terrain(x,y)!=='.'||rd(x+k+2,y)<.68||landmarks.some(p=>Math.hypot(p.x-x,p.y-y)<2.45)||!dirs.some(([a,b])=>terrain(x+a,y+b)==='~'))continue;
@@ -265,10 +265,10 @@ function surveyLight(t,X,Y,u){
 function surveyEcho(){
  const a=S.soundings.books;
  switch(S.soundings.index){
-  case 0:return ['Oda found the same stamp in the buried ledger. The drum reads from right to left.','Ivo isolated three notes on the restored recording. He marked the middle note with a paw print.'][voltridgeChoice()]||'The drum was built to turn backwards.';
+  case 0:return ['Oda found the same stamp in the buried ledger. The bell was on the left.','Ivo thawed a stack of envelopes. A paw print sits in the middle of every stamp.'][voltridgeChoice()]||'The sorting wheels turn in pairs.';
   case 1:return ['A little post carrier brings you Wren’s diagram. The first lamp is already burning.','Warm water has freed the last lamp. It is already burning.'][a[0].choice]||'The two end lamps once guided a ferry.';
   case 2:return ['A boat from Wick Row brought a polished lens. The first dial is set.','A moving light at sea holds the last dial in place.'][a[1].choice]||'Three dials track the course of the sun.';
-  default:return ['A shadow from the glass bell points to the low shell. It sounds by itself.','A green shoot brushes against a shell. The first note sounds.'][a[2].choice]||'Read the shell beds first, then the circle.'
+  default:return ['The shadow of the glass bell marks a safe landing. You’re already on the second shell.','A green shoot steadies the second shell. Your partner carries you to it.'][a[2].choice]||'The marks in the shell beds start two paces from shore.'
  }
 }
 function soundAction(id){
@@ -295,11 +295,11 @@ function soundAction(id){
  if(id==='hole')return surveyFloor(1);
  if(id==='up')return surveyFloor(s.floor-1);
  if(id==='down')return b.tuned?surveyFloor(2):msg('Sealed stair','Restore the '+q.engine.toLowerCase()+' first.',()=>go('device'),'Walk there');
- if(id==='etching')return msg('A message in the wall',q.young?'A young '+names[q.young]+' grows in the light of a hidden stone. The carving shows eight hearts and a mount.':'The carving shows the same two voices, one across the water and one underneath it.');
+ if(id==='etching')return msg('A message in the wall',q.young?'A young '+names[q.young]+' grows in the light of a hidden stone. The carving shows eight hearts and a mount.':'The carving shows a child and a wildling sharing a raft.');
  if(id==='device')return b.tuned?msg(q.engine,q.depth,()=>go('down'),'Go downstairs'):surveyPuzzle();
  if(id==='heart'){
-  if(finishedSurvey(b))return k===3?firstSongEnding():msg(q.end,q.results[b.choice],()=>go('up'),'Return upstairs');
-  if(k===3&&!b.pact)return modal('Star-tide Umbrelune',`<div class="stack">${surveyBanner(3,'A shape in the tide','Legendary expedition')}<div class="dialogue">${img(49)}<p>Guard on the third turn. When Umbrelune listens, sing a duet. A chime also works at half HP.</p></div><small>${S.items.chime} chimes · ${S.items.prism} prism chimes. You can retry here.</small>${btn('Answer the call · Lv. 60','callStarTide()','primary')}${btn('Find chimes',"go('shop')",'small')}</div>`);
+  if(finishedSurvey(b))return k===3?firstCrossingEnding():msg(q.end,q.results[b.choice],()=>go('up'),'Return upstairs');
+  if(k===3&&!b.pact)return modal('Star-tide Umbrelune',`<div class="stack">${surveyBanner(3,'A shape in the tide','Legendary expedition')}<div class="dialogue">${img(49)}<p>Guard on turn three, then choose Befriend. Crystals also work at half HP.</p></div><small>${S.items.chime} Trail crystals · ${S.items.prism} Prism crystals. You can retry here.</small>${btn('Meet Umbrelune · Lv. 60','callStarTide()','primary')}${btn('Find crystals',"go('shop')",'small')}</div>`);
   if(k<3&&!b.trial)return chamberTrial();
   return surveyChoice()
  }
@@ -319,72 +319,74 @@ function finishSurvey(j){
  const q=survey(),b=notebook(),k=S.soundings.index;
  if(finishedSurvey(b)||!b.tuned||(k===3?!b.pact:!b.trial))return;
  b.choice=j;S.items.prism+=2;growBond(lead(),4);save();hud();song(sealSong[S.i]);
- if(k===3)return firstSongEnding();
- msg(q.title,'<p>'+q.results[j]+'</p><small>+2 prism chimes · +4 bond · Treasure map added to Field notes</small>',()=>go('up'),'Head upstairs')
+ if(k===3)return firstCrossingEnding();
+ msg(q.title,'<p>'+q.results[j]+'</p><small>+2 Prism crystals · +4 bond · Treasure map added to Field notes</small>',()=>go('up'),'Head upstairs')
 }
-function firstSongEnding(){
+function firstCrossingEnding(){
  if(!onSounding()||S.soundings.index!==3||!finishedSurvey(notebook()))return;
  const a=S.soundings.books,m=name(lead());
- whistle(motif());
  reelStart('Before the first bell','stillwater.svg',[
   [4,survey().results[a[3].choice],{partner:lead().id}],
-  ['The first crossing','An island breaks apart. On one shore, a child beats a spoon against a bowl. From the other side a wildling answers. They keep it up until every last swimmer is across.',{partner:49}],
-  [4,'Two calls every pilot on the Wildfront knows. A lost child asking “Where are you?” and a friend saying “I’m here.”'],
+  ['The first crossing','An island breaks apart. A child ties a rope around a wildling’s waist. Together they swim the gap. Hand over hand, the whole village follows.',{partner:49}],
+  [4,'Look at the loop in the rope. That’s the little rabbit. Mum taught me that knot when I was five.'],
   [4,(finishedSurvey(a[0])?['Wren’s little post carrier brings us a letter.','A warm current brings us a letter.'][a[0].choice]:'A letter floats up in a glass jar.')+' Mum’s handwriting. “When you find this, make up your own ending.”'],
-  ['Stillwater',(finishedSurvey(a[1])?['The lights of Wick Row','A lamp far out at sea'][a[1].choice]:'The old lamps')+' flicker in time with '+(finishedSurvey(a[2])?['the new bell at Sunspire.','the seedlings on the water.'][a[2].choice]:'a distant bell.')+' '+m+' sings the next verse.',{partner:lead().id}],
-  [4,'I think we should send it home. Together this time.',{notes:sealSong[7]}]
+  ['Stillwater',(finishedSurvey(a[1])?['The lights of Wick Row','A lamp far out at sea'][a[1].choice]:'The old lamps')+' shine all the way to '+(finishedSurvey(a[2])?['the new bell at Sunspire.','the seedlings on the water.'][a[2].choice]:'a distant bell.')+' '+m+' drops a piece of red thread into your hand.',{partner:lead().id}],
+  [4,'Help me tie this to the letter. I want her to know we made it.']
  ],()=>{save();hud();soundJournal()},{ok:'Keep exploring'})
 }
 // Progress inside a puzzle is local. The game records each solved device once.
-const surveyTargets=[[2,1,0],[1,0,0,1],[0,1,2],[0,1,1,2,3]];
+const surveyTargets=[[0,1,2],[1,0,0,1],[0,1,2]];
+// The broken shells remain visible. A missed jump leaves both feet on
+// the last safe shell, even if the previous expedition gave a head start.
+const shellCrossing=['Shore','Water','Shell','Water','Water','Shell','Water','Shell','Water','Bank'];
 function startingDials(){
  const {books,index:k}=S.soundings,prev=books[k-1]?.choice;
- return [[],[+(prev===0),0,0,+(prev===1)],[prev===0?0:2,0,prev===1?2:1],prev==null?[]:[0]][k]
+ return [[2,1,0],[+(prev===0),0,0,+(prev===1)],[prev===0?0:2,0,prev===1?2:1],[prev==null?0:2]][k]
 }
 function surveyPuzzle(dials=startingDials(),hint=false,miss=false){
  if(!onSounding()||S.soundings.floor!==1||notebook().tuned)return;
  const k=S.soundings.index,q=survey();
- const symbols=[['Bell','Paw','Star'],['I','II','III','IV'],['Dawn','Noon','Dusk'],['Low','Knock','Rest','High']][k];
- const target=surveyTargets[k];
- const text=['Ice plays the postmark backwards. The stamp reads Bell, Paw, Star. Tap the notes in reverse.','Each switch flips its lamp and the lamp to its right. Leave only the two end lamps lit.','Turn each lens to follow the sun from morning to evening. The middle lens also turns the last.','Follow the shell beds, then the stone circle. Tap Low, knock twice, leave one rest and finish high.'][k];
- const sequence=k===0||k===3;
- const display=sequence?target.map((_,j)=>symbols[dials[j]]||'·'):k===1?dials.map(v=>v?'On':'Off'):dials.map(v=>symbols[v]);
- const code=JSON.stringify(dials),list=symbols.map((t,i)=>btn(k===2?'Turn '+(i+1):t,`tapDial(${code},${i},${hint})`,'small')).join('');
- const tips=['Star, then Paw, then Bell.','Work left to right. Once a lamp matches the target, leave its switch alone.','Set the left lens to Dawn, the middle to Noon, then the right to Dusk.','A rest takes up one space. If the plant has already played Low, start with Knock.'];
- modal(q.engine,`<div class="stack"><p>${text}</p><small>${surveyEcho()}</small>
- <div class="northDial" aria-live="polite">${display.map((t,i)=>`<span class="${target[i]===dials[i]?'right':''}">${t}</span>`).join('')}</div>
- <div class="northKeys">${list}</div>
- ${miss?'<b>Try again. The last pattern faded.</b>':''}${hint?'<small>'+tips[k]+'</small>':''}
+ const instructions=['Sort the frozen stamps from left to right. Put the bell first, the paw in the middle and the star last. Swap two neighbours at a time.','Each switch flips its lamp and the lamp to its right. Leave only the two end lamps lit.','Turn each lens to follow the sun from morning to evening. The middle lens also turns the last.','Get your partner to the far bank. Jump two or three spaces at a time. Land on shells and avoid open water.'][k];
+ const labels=[['Swap left pair','Swap right pair'],['I','II','III','IV'],['Turn 1','Turn 2','Turn 3'],['Jump 2','Jump 3']][k];
+ const code=JSON.stringify(dials),list=labels.map((t,i)=>btn(t,`tapDial(${code},${i},${hint})`,'small')).join('');
+ const tips=['Move the bell left until it reaches the first spot. Then move the star to the right.','Work left to right. Once a lamp matches the target, leave its switch alone.','Set the left lens to Dawn, the middle to Noon, then the right to Dusk.',dials[0]===2?'Jump three spaces to shell 5.':'The next safe landing is two spaces away.'];
+ const display=k===3?'<div class="shellRoute" aria-live="polite">'+shellCrossing.map((t,i)=>'<span role="img" class="'+(dials[0]===i?'here':t==='Water'?'water':'land')+'" aria-label="'+(dials[0]===i?'You on ':'')+t+' '+i+'">'+(dials[0]===i?ico('team'):t==='Water'?ico('drop'):i===9?ico('star'):i)+'</span>').join('')+'</div>':
+  '<div class="northDial" aria-live="polite">'+dials.map((v,i)=>'<span class="'+(surveyTargets[k][i]===v?'right':'')+'">'+[['Bell','Paw','Star'],['Off','On'],['Dawn','Noon','Dusk']][k][v]+'</span>').join('')+'</div>';
+ modal(q.engine,`<div class="stack"><p>${instructions}</p><small>${surveyEcho()}</small>
+ ${display}<div class="northKeys">${list}</div>
+ ${k===3?'<b role="status">'+(miss?'No footing there. ':'')+'You’re on space '+dials[0]+' of 9.</b>':''}${hint?'<small>'+tips[k]+'</small>':''}
  <div class="grid">${btn('Reset','surveyPuzzle()','small')}${btn('Hint',`surveyPuzzle(${code},true)`,'small')}</div></div>`)
 }
 function tapDial(d,j,hint){
  if(!onSounding()||S.soundings.floor!==1||notebook().tuned)return;
- const s=S.soundings,k=s.index,b=notebook(),q=survey();
- if(k===1){d[j]^=1;if(j<3)d[j+1]^=1}
+ const k=S.soundings.index,b=notebook(),q=survey();
+ if(!Number.isInteger(j)||j<0||j>=[2,4,3,2][k])return;
+ if(k===0)[d[j],d[j+1]]=[d[j+1],d[j]];
+ else if(k===1){d[j]^=1;if(j<3)d[j+1]^=1}
  else if(k===2){d[j]=(d[j]+1)%3;if(j===1)d[2]=(d[2]+1)%3}
- else d.push(j);
- tone([294,392,523,659][j]);
- const target=surveyTargets[k].join('');
- if(d.join('')!==target){
-  const miss=(k===0||k===3)&&d.length===target.length;
-  return surveyPuzzle(miss?startingDials():d,hint,miss)
+ else{
+  const next=d[0]+2+j;
+  if(!shellCrossing[next]||shellCrossing[next]==='Water')return surveyPuzzle(d,hint,true);
+  d[0]=next
  }
+ tone(250,.07,.02);
+ if(k===3?d[0]!==9:d.join('')!==surveyTargets[k].join(''))return surveyPuzzle(d,hint);
  b.tuned=true;if(k===3)S.items.prism+=3;save();hud();song([294,392,523,784]);
- msg(q.engine,'<p>'+q.depth+'</p>'+(k===3?'<small>Mira gives you three prism chimes.</small>':''),()=>go('down'),'Find the stairs')
+ msg(q.engine,'<p>'+q.depth+'</p>'+(k===3?'<small>Mira gives you three Prism crystals.</small>':''),()=>go('down'),'Find the stairs')
 }
 function digChart(n=-1){
  if(!canReachOutcrop()||notebook().cache)return;
  const q=survey();
  if(n===q.dig){
   notebook().cache=true;S.coins+=400;S.items.prism+=2;save();showMap();
-  return msg(q.treasure,'<p>'+q.inscription+'</p><small>+400 coins · +2 prism chimes</small>',outcropStone,'Inspect the stone')
+  return msg(q.treasure,'<p>'+q.inscription+'</p><small>+400 coins · +2 Prism crystals</small>',outcropStone,'Inspect the stone')
  }
  modal('Treasure map',`<div class="stack"><p>${q.clue}</p><div class="northDig">${['NW','N','NE','W','Centre','E','SW','S','SE'].map((t,i)=>btn(t,'digChart('+i+')',i===n?'dug':'',i===n)).join('')}</div><small>${n<0?'Pick a stone to dig under.':'Just sand. Try another stone.'}</small></div>`)
 }
 function outcropStone(){
  if(!canReachOutcrop()||!notebook().cache)return;
  const young=survey().young;
- if(!young)return firstSongEnding();
+ if(!young)return firstCrossingEnding();
  modal('Awakening stone',`<div class="stack"><div class="dialogue">${img(young)}<p>Bring a ${names[young]} from floor II and reach 8 bond. Here it can evolve early into a shining ${names[young+1]}.</p></div>
  ${S.team.map((m,i)=>m.id===young?btn('Evolve '+name(m)+' · '+(m.bond||0)+' bond','stoneChange('+i+')','primary',!(m.bond>=8)):'').join('')}
  <small>Evolution is permanent. A wildling that has already grown can’t change here.</small>${btn('Back to the expedition','soundJournal()','small')}</div>`)

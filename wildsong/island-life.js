@@ -1,16 +1,16 @@
 'use strict';
-// A choice resettles a visitor on the waterfront. Their song calls one
+// A choice resettles a visitor on the waterfront. They bring one
 // family into the harbour grass as well as leaving a guaranteed sighting.
 const pierStories=[
  [[48,146,'Paper flotilla','Mira taught us to fold her rubbing. Mine is on its third crossing.','flowers'],
   [51,154,'Bell foundry','Nell let the smallest one tap the stamp. It rang every bell in town.','barrels']],
- [[57,162,'Spare uniforms','Kit gave me his second coat. I unpicked the lining. Listen to it now.','barrels'],
-  [60,158,'Glass garden','We planted the empty bottles neck up. At low tide the whole beach sings.','flowers']],
+ [[57,162,'Spare uniforms','Kit gave me his second coat. I unpicked the lining. There’s a whole map in there.','barrels'],
+  [60,158,'Glass garden','We planted the empty bottles neck up. At low tide they catch the sun.','flowers']],
  [[28,22,'Birthday kiln','Lio stamped two little suns on every cup that came out of the kiln today.','barrels'],
   [66,36,'Ledger room','Bram left the ledger open. The whole street has brought their receipts.','lamp']],
  [[75,30,'Earring post','Kit’s badge keeps picking up our kettle. Today someone at the other end put the milk in.','flowers'],
   [11,14,'Ring garden','We laid Yara’s map over the roots. The smaller ring had a front door.','bloom']],
- [[31,26,'Night school','Nobody could read the blackboard. Now the letters light up if we sing them.','lamp'],
+ [[31,26,'Night school','Nobody could read the blackboard. Now the letters light up when we trace them.','lamp'],
   [12,150,'Lift repairs','I ran the lift all night. Most passengers got in for a second ride.','barrels']],
  [[13,28,'Warm benches','Mira stayed so long that we put out chairs. Nobody has asked what she heard.','camp'],
   [5,40,'Thread line','That red thread ran all the way to my door. I’ll say it to her face this time.','lamp']],
@@ -55,7 +55,7 @@ function talkAtPier(){
  const g=harbourGuest();if(!g)return;
  const [actor,mon,title,line]=g,first=!has('pierGift');
  fieldScene([[actor,line,{partner:mon,notes:sealSong[S.i].slice(harbourChoice(),harbourChoice()+3)}],
-  [title,names[mon]+' is nesting by the landing. Listen for its song in the grass around '+localNames[S.i]+'.'+(first?' You found a prism chime in the nest.':'')]],
+  [title,names[mon]+' is nesting by the landing. Look for its tracks in the grass around '+localNames[S.i]+'.'+(first?' You found a prism crystal in the nest.':'')]],
   ()=>{if(!has('pierGift')){flag('pierGift');S.items.prism++;save()}closeUI()},'Back to the pier')
 }
 // The first trip into the countryside is player-led. The path still lights
@@ -83,7 +83,7 @@ function harbourTestimony(){
  switch(S.i){
  case 1:return 'So that was Kit shouting from the crane. I’ll go down to the crossing. Follow the glass floats. The cracked ones still drift out to sea.';
  case 3:return 'The deep ring belongs to the roots. When a branch reaches out over the water, send a root up to meet it. I’ll hold this end.';
- case 5:return 'The spring gives you the end of the tune first. Turn it round at the crossing and the ice should remember how to join up.';
+ case 5:return 'The floes are stuck at different heights. A lift under each one can bring them level.';
  default:return ch().first[1]
  }
 }
@@ -93,46 +93,30 @@ function trailChallenge(){
  return ch().duel
 }
 function bridgeClue(){
- return ['Answer the bell rope with Ada’s three notes.','Turn the sluices to bring the floats ashore.','Set Bram’s kiln clock to the hour of the first test.','Weave the roots and branches together.','Follow the blue signal at the crossing.','Turn the tune in the ice around.','Raise your lamp when Mira’s goes dark.','Turn the prisms to free the moonlight.'][S.i]
+ return ['Release the mooring lines under the crossing.','Turn the sluices to bring the floats ashore.','Set Bram’s kiln clock to the hour of the first test.','Weave the roots and branches together.','Follow the blue signal at the crossing.','Level the three ice floes.','Light the gaps in Mira’s lantern trail.','Turn the prisms to free the moonlight.'][S.i]
 }
 const bridgeActs=[
- {title:'Ada’s whistle',line:'A skiff is caught under the bridge. Play the three notes down the rope so the pilot knows to duck.',keys:['A','E','G⁺'],pitches:[1,4,5],phrase:[2,1,0],success:'The pilot ducks. The pulley rattles and her little skiff slips through.'},
- {title:'The inland tide',line:'Each tap turns one sluice a quarter turn. Line up all three currents toward the beach ↑.',keys:['Reef','Strand','Pier'],start:[2,1,3],target:[0,0,0],symbols:['↑','→','↓','←'],success:'The floats roll ashore. A length of rescue line trails behind the last one.'},
+ {title:'A snagged skiff',line:'The bridge is lifting a boat out of the water. Release the two snagged lines. The centre line is already free.',keys:['Bow','Centre','Stern'],start:[0,1,0],target:[1,1,1],symbols:['Snagged','Free'],success:'The skiff drops into the water. The pilot gives you a little bow as she drifts past.'},
+ {title:'The inland tide',line:'Each tap turns one sluice a quarter turn. Point all three currents toward the beach ↑.',keys:['Reef','Strand','Pier'],start:[2,1,3],target:[0,0,0],symbols:['↑','→','↓','←'],success:'The floats roll ashore. A length of rescue line trails behind the last one.'},
  {title:'Bram’s kiln clock',line:'The ledger marks the first test at sunset. Wind the clock there and pull the drain.',keys:['−1 hour','+1 hour','Drain'],start:[1],target:[4],symbols:['Dawn','Morning','Noon','Afternoon','Sunset','Midnight'],success:'The shadow of the hand touches the little sun. The channel runs dry.'},
- {title:'Living bridge',line:'The boughs reach high, low, low, high. Match each with a root from the opposite side.',keys:['Low root','High root'],pitches:[0,5],phrase:[0,1,1,0],success:'Each new leaf has a footprint on it. One of them fits the sole of your shoe.'},
+ {title:'Living bridge',line:'Weave the roots over and under the boughs. Start over the first, then alternate.',keys:['Root 1','Root 2','Root 3','Root 4'],start:[0,1,1,1],target:[1,0,1,0],symbols:['Under','Over'],success:'Each new leaf has a footprint on it. One of them fits the sole of your shoe.'},
  null, // Voltridge has two playable routes in place of the bridge.
- {title:'The ice reel',line:'The spring played A, G⁺, E, E. Start at the end and play the whole phrase backwards.',keys:['A','E','G⁺'],pitches:[1,4,5],phrase:[1,1,2,0],success:'The ice splits. The two halves turn in the current and lock together.'},
- {title:'Leave a little dark',line:'Mira’s lanterns go on, off, off, on, off. Raise your lamp only in the dark. Rest when hers shines.',keys:['Rest','Raise'],pitches:[null,3],phrase:[0,1,1,0,1],success:'Two sets of lanterns make one unbroken path over the water.'},
+ {title:'Drifting ice',line:'A lift sits under each floe. Raise the ice until all three are level. A lift at the top drops back down.',keys:['West lift','Centre','East lift'],start:[0,2,0],target:[1,1,1],symbols:['Low','Level','High'],success:'The two banks of ice meet in the middle. A Chillip slides all the way across on its belly.'},
+ {title:'Lantern watch',line:'Fill the gaps in Mira’s trail. Light every dark lantern to guide the boats through.',keys:['Pier','Jetty','Buoy','Reef'],start:[1,0,0,1],target:[1,1,1,1],symbols:['Dark','Lit'],success:'The fog turns gold, and the first pilot brings her boat safely through.'},
  {title:'Moon in the glass',line:'Turn the three prisms until they all face the moon ☾. Each one also turns the prism to its right.',keys:['West','Crown','East'],start:[1,0,2],target:[2,2,2],symbols:['☀','✦','☾'],success:'A crescent of cold light passes through the lock. Kit puts his spring back in his pocket.'}
 ];
 let bridgeRun=null;
 function crossing(){
  const i=S.i,q=bridgeActs[i];
  if(!onMainland()||!q||bridgeOpen()||stage()!=='span')return;
- bridgeRun={i,owner:S,steps:[],v:q.start?.slice(),message:''};
- drawCrossing();
- if(i===0||i===5)playCrossing()
+ bridgeRun={i,owner:S,v:q.start.slice(),message:''};
+ drawCrossing()
 }
 function atBridge(){
  return !!(bridgeRun&&bridgeRun.owner===S&&bridgeRun.i===S.i&&onMainland()&&mode==='map'&&!bridgeOpen()&&over.innerHTML.includes('id="spanAct"'))
 }
-function playCrossing(){
- if(!atBridge())return;
- const q=bridgeActs[S.i];if(!q.phrase)return;
- const seq=S.i===5?[...q.phrase].reverse():q.phrase;
- const d=bridgeRun;
- seq.forEach((k,j)=>{
-  if(q.pitches[k]!==null)whistle([q.pitches[k]],false,j*.4);
-  setTimeout(()=>{
-   if(d!==bridgeRun||!atBridge()||motionLow)return;
-   const e=$('spanAct').querySelector?.('[data-key="'+k+'"]');
-   e?.animate?.([{backgroundColor:'#e49646',color:'#181d35'},{backgroundColor:'#e49646',color:'#181d35'},{}],{duration:380})
-  },j*400)
- })
-}
 function bridgeAssist(){
  const d=bridgeRun,q=bridgeActs[d.i];
- if(q.phrase)return q.phrase[d.steps.length];
  if(d.i===2)return d.v[0]===4?2:d.v[0]===5?0:1;
  return d.v.findIndex((k,j)=>k!==q.target[j])
 }
@@ -142,35 +126,28 @@ function bridgeHint(){
 }
 function drawCrossing(){
  const d=bridgeRun,i=d.i,q=bridgeActs[i];
- const display=q.phrase?q.phrase.map((k,n)=>n<d.steps.length?q.keys[k]:i===0?q.keys[k]:i===3?(k?'Low':'High'):i===6?(k?'Dark':'Light'):'?'):d.v.map(k=>q.symbols[k]);
- const row=display.map((v,n)=>{
-  const state=q.phrase?n<d.steps.length?'set':n===d.steps.length?'next':'':d.v[n]===q.target[n]?'set':'';
-  return '<span class="'+state+'">'+v+'</span>'
+ const row=d.v.map((v,n)=>'<span class="'+(v===q.target[n]?'set':'')+'">'+q.symbols[v]+'</span>').join('');
+ const keys=q.keys.map((name,n)=>{
+  const label=i===2?name:name+', '+q.symbols[d.v[n]]+(d.v[n]===q.target[n]?', in place':'');
+  return '<button aria-label="'+label+'" onclick="tryBridge('+n+')">'+name+'</button>'
  }).join('');
- const keys=q.keys.map((name,n)=>'<button data-key="'+n+'" onclick="tryBridge('+n+')">'+(q.pitches&&q.pitches[n]!=null?ico('note'):'')+name+'</button>').join('');
- festivalPanel(q.title,'<div class="stack" id="spanAct"><div class="spanVista" style="--land:url('+bgLocal()+')"><b>'+areas[i].n+' • Crossing</b><div class="spanMarks">'+row+'</div></div><p>'+q.line+'</p><div class="spanPads">'+keys+'</div><small role="status">'+(d.message||q.phrase&&d.steps.length+' of '+q.phrase.length+' beats'||'Move the controls to release the bridge.')+'</small><div class="grid">'+(i===0||i===5?btn('Replay call','playCrossing()','small sea'):btn('Reset','crossing()','small'))+btn('Hint','bridgeHint()','small')+'</div></div>',()=>{bridgeRun=null;closeUI()})
+ const status=i===2?d.v[0]===4?'The drain is ready.':'Turn the clock to sunset.':d.v.filter((k,j)=>k===q.target[j]).length+' of '+d.v.length+' in place';
+ festivalPanel(q.title,'<div class="stack" id="spanAct"><p>'+q.line+'</p><div class="spanVista" style="--land:url('+bgLocal()+')"><b>'+areas[i].n+' • Crossing</b><div class="spanMarks">'+row+'</div></div><div class="spanPads">'+keys+'</div><small role="status">'+(d.message||status)+'</small><div class="grid">'+btn('Reset','crossing()','small')+btn('Hint','bridgeHint()','small')+'</div></div>',()=>{bridgeRun=null;closeUI()})
 }
 function tryBridge(j){
  if(!atBridge())return;
  const d=bridgeRun,i=d.i,q=bridgeActs[i];
  if(!Number.isInteger(j)||j<0||j>=q.keys.length)return;
  let done=false;d.message='';
- if(q.phrase){
-  if(q.pitches[j]!=null)whistle([q.pitches[j]]);
-  if(q.phrase[d.steps.length]!==j)d.message='Try this beat again. Your earlier beats still count.';
-  else{d.steps.push(j);done=d.steps.length===q.phrase.length}
+ if(i===2){
+  if(j===2){
+   done=d.v[0]===4;
+   if(!done)d.message='The channel is still hot. Wind to sunset first.'
+  }else d.v[0]=(d.v[0]+(j?1:5))%6
  }else{
-  tone(pipes[j],.18);
-  if(i===2){
-   if(j===2){
-    done=d.v[0]===4;
-    if(!done)d.message='The channel is still hot. Wind to sunset first.'
-   }else d.v[0]=(d.v[0]+(j?1:5))%6
-  }else{
-   d.v[j]=(d.v[j]+1)%q.symbols.length;
-   if(i===7&&j<2)d.v[j+1]=(d.v[j+1]+1)%q.symbols.length;
-   done=d.v.every((v,n)=>v===q.target[n])
-  }
+  d.v[j]=(d.v[j]+1)%q.symbols.length;
+  if(i===7&&j<2)d.v[j+1]=(d.v[j+1]+1)%q.symbols.length;
+  done=d.v.every((v,n)=>v===q.target[n])
  }
  if(!done)return drawCrossing();
  bridgeRun=null;

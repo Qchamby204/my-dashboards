@@ -232,5 +232,5 @@ function scatterStones(target,t,count){
 }
 function familyStrip(family,id){
  const seen=family.slice(0,family.indexOf(id)+1);
- return '<div class="familyStrip"><div>'+seen.map(i=>img(i)).join('<i></i>')+'</div><span><small>Finale</small>'+codaTitle(id)+'</span></div>'
+ return '<div class="familyStrip"><div>'+seen.map(i=>img(i)).join('<i></i>')+'</div><span><small>Surge</small>'+codaTitle(id)+'</span></div>'
 }

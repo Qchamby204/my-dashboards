@@ -27,10 +27,10 @@ function solved(b){
  switch(b.kind){
   case 'pipes':return flowing(b);
   case 'lights':return buttons(b).every(k=>!!(b.lit&(1<<k)));
-  case 'echo':{
-   const score=b.tunes.flat(),played=b.history.length;
+  case 'marks':{
+   const score=b.routes.flat(),played=b.history.length;
    assert.deepEqual(b.history,score.slice(0,played));
-   assert.equal(played,b.tunes.slice(0,b.round).flat().length+b.cursor);
+   assert.equal(played,b.routes.slice(0,b.round).flat().length+b.cursor);
    return played===score.length
   }
   case 'trail':
@@ -46,7 +46,7 @@ function legal(b,k){
  switch(b.kind){
   case 'trail':return b.path.includes(k)||b.open.includes(k)&&distance(b,k,b.path.at(-1))===1&&
    (k!==b.goal||b.path.length===b.open.length-1);
-  case 'echo':return b.tunes.flat()[b.history.length]===k;
+  case 'marks':return b.routes.flat()[b.history.length]===k;
   case 'pipes':return !!b.tiles[k];
   case 'lights':return true
  }
@@ -56,7 +56,7 @@ function transition(b,k){
  assert.equal(ok,legal(b,k),b.kind+' '+state(b)+' button '+k);
  if(!ok){
   assert.equal(snapshot(next),snapshot(b));
-  assert.equal(next.miss,!b.won&&['trail','echo'].includes(b.kind));
+  assert.equal(next.miss,!b.won&&['trail','marks'].includes(b.kind));
   return null
  }
  assert(!next.miss);
@@ -116,7 +116,7 @@ function explore(i,kind,count,wins){
 }
 
 // Seeded sampling covers non-minimal histories too, including repeated
-// rotations, retracing a branch and undoing the end of a tune.
+// rotations, retracing a branch and undoing the end of a route.
 let seed=19452;
 function pick(items){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return items[seed%items.length]}
 function replay(i,boards){
@@ -136,7 +136,7 @@ function replay(i,boards){
   assert.equal(snapshot(restore(i,[...loaded.history,0,1,2])),snapshot(loaded));
   assert.equal(snapshot(restore(i,moves)),snapshot(initial))
  }
- // A mistaken note or blocked tile gives transient feedback. The next
+ // A mistaken mark or blocked tile gives transient feedback. The next
  // legal press clears it, and the failed input never becomes an undo step.
  const fresh=start(i),bad=buttons(fresh).find(k=>!legal(fresh,k));
  if(bad!==undefined){
@@ -149,8 +149,17 @@ function replay(i,boards){
  assert.equal(snapshot(restore(i,{})),snapshot(start(i)));
  assert.equal(snapshot(restore(i,[-1,1.2,'2',null,200])),snapshot(start(i)))
 }
-const cases=[['trail',20,1],['pipes',2048,1],['echo',8,1],['lights',16,1],
- ['pipes',8192,1],['trail',161,4],['echo',10,1],['lights',512,1]];
+// Older saves store only the valid presses made at the kiln and pier.
+for(const [isle,history] of [[2,[0,2,1,1,0,2,2]],[6,[2,0,1,3,1,3,2,0,2]]]){
+ for(let n=0;n<=history.length;n++){
+  const prior=history.slice(0,n),board=restore(isle,prior);
+  assert.deepEqual(Array.from(board.history),prior);
+  assert.equal(board.won,n===history.length);
+  assert.equal(hint(board),history[n]??-1)
+ }
+}
+const cases=[['trail',20,1],['pipes',2048,1],['marks',8,1],['lights',16,1],
+ ['pipes',8192,1],['trail',161,4],['marks',10,1],['lights',512,1]];
 for(const [i,args] of cases.entries())replay(i,explore(i,...args));
 const capped=restore(7,[...Array(512).fill(0),1]);
 assert.equal(capped.history.length,512);assert.equal(capped.lit,start(7).lit);

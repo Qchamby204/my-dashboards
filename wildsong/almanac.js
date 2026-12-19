@@ -49,7 +49,7 @@ const villageHours=[
  ['the seed stall','the market','the awning','the landing','the lantern'],
  ['the wire cart','the market','the awning','the landing','the lantern'],
  ['the sled','the market','the awning','the landing','the lantern'],
- ['the violin case','the market','the awning','the landing','the lantern'],
+ ['the lamp cart','the market','the awning','the landing','the lantern'],
  ['the sail cart','the market','the awning','the landing','the lantern']
 ];
 const villageVoices=[
@@ -59,7 +59,7 @@ const villageVoices=[
  ['I shake the seeds into envelopes before the breeze gets up.','I swapped a whole bag for one blue bean.','Bambug shelters under big leaves. In the rain, look by the ferry.','I’m saving a pink petal for my sister’s letter.','The foxgloves have closed up for the night.'],
  ['That spool of wire is almost as tall as I am.','Everyone needs a new coil on a windy day.','Wet gloves stay on the peg. That’s the rule.','See the sparks? Coilbug follows them down to the ferry.','I can hear a tiny hum under the boards.'],
  ['Fresh tracks. My sled has a passenger again.','A good pair of goggles is worth two coats today.','Chillip rolls downhill in the snow. Listen for it by the ferry.','The wind’s turned my scarf into a flag.','The sky is doing that green dance again.'],
- ['The mist gets inside my violin case.','I trade one tune for a cup of tea.','The rain is keeping very good time today.','I promised the ferry crew a waltz.','Hushlit only answers the quietest note. Try the nest by the ferry.'],
+ ['I’ve gone through three dry wicks already.','I swap a jar of lamp oil for a cup of tea.','The rain washes the soot off my hands.','I promised to mark the pier before dusk.','Hushlit comes out when I shade the lamp. Try the nest by the ferry.'],
  ['I’m stitching a pocket into the sail for our good luck charm.','Helioryx catches the noon light in its horns. Look near the ferry.','Rain shows you every little hole you missed.','That last patch of sun is just big enough for two.','We steer by the brightest star over the quay.']
 ];
 const residentLine=()=>villageVoices[S.i][coastHour()];
@@ -83,7 +83,6 @@ function coastHourStep(){
  }
  if(hourLeft()===165&&!bellCoast()){
   toast(skyName(n)+' · '+names[weatherVisitor()]+' in the grass');
-  if(!quick)tone(sealSong[S.i][n%4],.3,.026)
  }
 }
 function skyClockLabel(){
@@ -91,7 +90,7 @@ function skyClockLabel(){
 }
 function almanacLink(){
  return '<button class="forecastLink" onclick="almanac()">'+ico(skyIcons[currentSky()])+
- '<span>'+hourName(coastHour())+' · '+skyName(coastHour())+'<small>Forecast &amp; song nests · '+nestTotal()+'/8</small></span>'+img(weatherVisitor())+ico('arrow')+'</button>'
+ '<span>'+hourName(coastHour())+' · '+skyName(coastHour())+'<small>Forecast &amp; wildlife nests · '+nestTotal()+'/8</small></span>'+img(weatherVisitor())+ico('arrow')+'</button>'
 }
 function almanac(){
  if(!coastFree())return;
@@ -108,20 +107,20 @@ function almanac(){
  '<div><small>'+areas[i].n+' · '+hourName(h)+'</small><strong>'+skyName(h)+'</strong><span>'+names[weatherVisitor()]+' is more common in grass.</span></div></div>'+
  '<div class="hourTabs">'+tabs+'</div><small>'+journey+'</small>'+
  '<button class="dayVoice" onclick="go(\'villager\')">'+person(thingsMap.get('villager').obj)+'<span><b>'+thingsJob()+' at '+residentAt()+'</b><small>'+residentLine()+'</small></span>'+ico('pin')+'</button>'+
- '<div class="familyNote">'+img(animal)+'<div><b>'+(done?'Family reunited':names[animal]+' needs a ride')+'</b><small>Song nest west of the ferry · '+hourName(n)+' · '+skyName(n)+'</small></div></div>'+
+ '<div class="familyNote">'+img(animal)+'<div><b>'+(done?'Family reunited':names[animal]+' needs a ride')+'</b><small>Wildlife nest west of the ferry · '+hourName(n)+' · '+skyName(n)+'</small></div></div>'+
  (wait&&nestOpen()?'<small>The sky will change before you get there.</small>':'')+
- action+'<div class="nestList">'+areas.map((a,k)=>'<span title="'+a.n+'">'+(has('nestSong',k)?img(sideJobs[k][2]):ico('note'))+'</span>').join('')+'</div>'+
- (nestTotal()===8?btn('Play the island chorus','islandChorus()','sea'):'<small>'+nestTotal()+' of 8 families reunited</small>')+'</div>')
+ action+'<div class="nestList">'+areas.map((a,k)=>'<span title="'+a.n+'">'+(has('nestSong',k)?img(sideJobs[k][2]):ico('team'))+'</span>').join('')+'</div>'+
+ (nestTotal()===8?btn('Revisit all eight families','islandChorus()','sea'):'<small>'+nestTotal()+' of 8 families reunited</small>')+'</div>')
 }
 function waitOnCoast(n){
  if(!coastFree()||stormLocked()||!Number.isInteger(n)||n<0||n>4)return;
  if(bellCoast())setHavenHour(n);
  else S.flags['skyOffset'+S.i]=(n*165-S.steps%825+825)%825;
- moveResident();save();hud();song(sealSong[S.i].slice(0,3),.04);almanac()
+ moveResident();save();hud();almanac()
 }
 function islandChorus(){
  if(!coastFree()||nestTotal()!==8)return;
  const rows=areas.map((a,i)=>[a.n,familyLines[i],{bg:'bg/'+(i+1)+'.webp',focus:[wildlingSrc(sideJobs[i][2])],notes:sealSong[i]}]);
- rows.push([4,'Eight little voices, all trying to be the loudest. Shall we try that one more time?',{mood:3,notes:sealSong.map((a,i)=>a[i%4])}]);
+ rows.push([4,'Eight families back together. Look at the little ones leading the way.',{mood:3,notes:sealSong.map((a,i)=>a[i%4])}]);
  fieldScene(rows,almanac,'Back to the harbour')
 }

@@ -40,8 +40,8 @@ for(let i=0;i<8;i++){
  finish('loss');nextScene();
 }
 assert.equal(projections,128);
-composer();[0,4,2].forEach(blowPipe);keepSong();S=loadGame();assert.equal(motif().join(','),'0,4,2');
-console.log('Passed',routes,'automatic routes,',projections,'damage bounds and player whistle persistence.');
+S.tune=[0,4,2];save();S=loadGame();assert.equal(S.tune.join(','),'0,4,2');
+console.log('Passed',routes,'automatic routes,',projections,'damage bounds and legacy soundtrack persistence.');
 
 S.reserve=[make(11,55),make(2,3),make(107,40),make(85,2)];reserveUI();
 const rowIds=()=>Array.from($('inReserve').innerHTML.matchAll(/withdraw\((\d+)\)/g),m=>+m[1]).join();

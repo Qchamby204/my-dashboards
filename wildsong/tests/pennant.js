@@ -2,9 +2,9 @@
 opening();assert.equal(reel.rows.length,1);nextLine();assert.equal(mode,'choose');
 choice=7;newAdventure();assert.equal(mode,'map');assert(!reel);S.steps=1;
 assert(!firstShoreStep());S.steps++;assert(firstShoreStep());
-tapCall(4);tapCall(3);tapCall(1);through();assert.equal(opponent().id,10);finish('run');
-assert.deepEqual(motif(),[4,3,1]);assert.deepEqual(loadGame().tune,[4,3,1]);
-opening(true);through();assert.deepEqual(motif(),[4,3,1]);closeUI();
+S.tune=[4,3,1];nextLine(1);through();assert.equal(S.flags.shoreRescue,'plank');assert.equal(opponent().id,10);finish('run');
+assert.deepEqual(S.tune,[4,3,1]);assert.deepEqual(loadGame().tune,[4,3,1]);
+opening(true);through();assert.deepEqual(S.tune,[4,3,1]);closeUI();
 // Catch Chirrup west of the landing, where the ordinary goal button only hints.
 assert(!roofAvailable());S.x-=2;
 const friendTrail=bestTrail(thingsMap.get('friend'));

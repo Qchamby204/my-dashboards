@@ -107,7 +107,7 @@ function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
    </div>
    <div class="wildActions">
     <button id="wildPlay" class="btn primary" ${motionLow?'aria-pressed="false"':''}>${ico('volt')}${motionLow?'Attack pose':'Play attack'}</button>
-    ${form}<button id="wildCall" aria-label="Hear ${names[id]} call">${ico('sound')}</button>
+    ${form}<button id="wildCall" aria-label="Hear ${names[id]} in the wild">${ico('sound')}</button>
    </div>
   </div>
   <nav class="wildPages" aria-label="Browse results">

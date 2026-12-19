@@ -64,7 +64,6 @@ function tone(h=650,d=.13,v=.05,w='triangle',delay=0){
  seaScore.fx(part,h,d,v*(part==='clash'?2.9:part==='block'?1:1.65),delay)
 }
 function song(notes,vol=.058){
- if(reel&&notes.length>1)showPitch(notes,.16,0,true);
  notes.forEach((n,i)=>seaScore.fx('bell',n,.57,vol*1.45,i*(reel ? .16 : .092)))
 }
 function audioInit(){
@@ -82,7 +81,7 @@ function setSound(on){
  if(sound)audioInit();
  seaScore.power(sound);toolsUI();
  try{localStorage.setItem('ws.sound',sound?'on':'off')}catch{}
- if(on&&!sound)toast('Audio is unavailable. You can still follow every note on screen.')
+ if(on&&!sound)toast('Audio is unavailable. You can still play with sound off.')
 }
 function toggleSound(){setSound(!sound);if(sound)song([392,523,659])}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen is unavailable here.'))}
@@ -100,7 +99,7 @@ function titleScreen(){
 function resume(){if(!S)return;upgrade(S);if(resumeLantern())return;S.battle?showBattle():showMap();if(!S.battle&&atFern()&&S.fern?.aloft&&S.fern.route)return reviewUnlocks(openSky);if(!S.battle&&cinderCoast()&&S.cinder?.run)return reviewUnlocks(resumeExpress);if(!S.battle&&keyCoast()&&S.coral?.dive?.active)return reviewUnlocks(openDive);if(S.intro)intro();else if(!S.battle&&S.legacy){delete S.legacy;save();modal('The broken chain','<div class="stack"><p>Your party, crests and inventory are intact. You’re back in town on the new map. Watch the opening or visit the journal to pick up your story.</p>'+btn('Watch prologue','opening(true)','primary')+btn('Open journal','journal()')+'</div>')}else if(!S.battle){if(S.team.some(m=>m.pending?.length))reviewUnlocks(()=>recents());else recents()}}
 function choose(id){
  const first=mode!=='choose';choice=id;if(first){playMode('choose');toolsUI();motes(15);flash()}else cry(id);
- const roles=['Sprigkin • Steady','Kindrake • Fierce','Pipplash • Nimble'],desc=['Mends your torn pennant with a vine. Drains HP with Bud burst.','Lights the workshop lamp with a sneeze. Coal kick can burn rivals.','Follows your whistle through a puddle. Foam flick slows rivals.'];
+ const roles=['Sprigkin • Steady','Kindrake • Fierce','Pipplash • Nimble'],desc=['Mends your torn pennant with a vine. Drains HP with Bud burst.','Lights the workshop lamp with a sneeze. Coal kick can burn rivals.','Spots lost coins in tide pools. Foam flick slows rivals.'];
  screenEl.innerHTML=selectHero(id,roles,desc)
 }
 function newAdventure(){

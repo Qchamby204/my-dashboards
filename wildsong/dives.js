@@ -72,12 +72,48 @@ function diveKeyPress(e){
  if(!swimScreen||swimScreen.canvas!==$('depthView'))return false;
  const k=e.key.toLowerCase();
  if(['arrowleft','arrowup','arrowright','arrowdown','a','w','s','d'].includes(k)){
-  keys.add(k);swimScreen.goal=null;e.preventDefault();return true
+  keys.add(k);swimScreen.goal=swimScreen.pan=null;e.preventDefault();return true
  }
  if(e.target.matches('button')&&(k===' '||k==='enter'))return false;
  if(!['m','e',' ','enter','escape'].includes(k))return false;
  e.preventDefault();if(!e.repeat){if(k==='m')reefChart();else if(k==='escape')divePause();else diveUse()}
  return true
+}
+// Snapshot the chosen water on press. A drag beginning on the far side
+// of the screen should never spend air swimming the wrong way first.
+function bindSwimInput(view,d,sail){
+ view.addEventListener('pointerdown',e=>{
+  if(sail.pan||!sail.scale||e.button!==0)return;
+  const x=(e.clientX-sail.left)/sail.scale,y=(e.clientY-sail.top)/sail.scale;
+  view.setPointerCapture(e.pointerId);
+  // The camp has no painted marker. Collected stars also leave bare water.
+  const site=d.race?-1:reefSites.findIndex(([u,v,,kind,index],j)=>{
+   if(!j)return false;
+   if(kind==='star')return !(reefState().stars&(1<<index))&&Math.hypot(u-x,v-y)<29;
+   return Math.hypot(u-x,v-y-12)<53
+  });
+  sail.pan={id:e.pointerId,x:e.clientX,y:e.clientY,site,goal:site<0?[lim(x,52,1484),lim(y,78,949)]:swimApproach(site)};
+  sail.goal=null;keys.clear()
+ });
+ function steer(e){
+  const p=sail.pan;if(p?.id!==e.pointerId)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y,r=Math.hypot(dx,dy);
+  if(!p.drag&&r<11)return;
+  p.drag=true;p.dx=dx;p.dy=dy;
+  // Keep the centre within easy reach after a long swipe.
+  if(r>36){p.x+=dx*(1-36/r);p.y+=dy*(1-36/r)}
+ }
+ view.addEventListener('pointermove',steer);
+ view.addEventListener('pointerup',e=>{
+  const p=sail.pan;if(p?.id!==e.pointerId)return;
+  steer(e);sail.pan=null;
+  if(!p.drag){
+   sail.goal=p.goal;
+   if(p.site>=0)d.dest=p.site
+  }
+ });
+ const cancel=e=>{if(sail.pan?.id===e.pointerId)sail.pan=null};
+ for(const type of ['pointercancel','lostpointercapture'])view.addEventListener(type,cancel)
 }
 function openDive(auto=false){
  const s=reefState(),d=s.dive;
@@ -87,23 +123,7 @@ function openDive(auto=false){
  const view=$('depthView'),sail=swimScreen={canvas:view,goal:auto===true?swimApproach(d.dest):null,face:-1,near:-1,pan:null,boost:0,trail:[],angle:0,stamp:0};
  if(typeof requestAnimationFrame!=='function'||!view.addEventListener)return;
  const z=view.getContext('2d');let last=performance.now(),held=0;
- const point=e=>[(e.clientX-sail.left)/sail.scale,(e.clientY-sail.top)/sail.scale];
- view.addEventListener('pointerdown',e=>{
-  if(sail.pan)return;view.setPointerCapture(e.pointerId);sail.pan={id:e.pointerId,x:e.clientX,y:e.clientY};if(!sail.scale){sail.pan=null;return}
-  sail.goal=point(e);
-  if(!d.race){
-   const [x,y]=sail.goal;
-   const j=reefSites.findIndex(([u,v],k)=>seenStar(k)&&Math.hypot(u-x,v-y-12)<53);
-   if(j!==-1){sail.goal=swimApproach(j);d.dest=j}
-  }
- });
- view.addEventListener('pointermove',e=>{
-  const p=sail.pan;if(p?.id!==e.pointerId)return;
-  const dx=e.clientX-p.x,dy=e.clientY-p.y;
-  if(Math.hypot(dx,dy)>9||p.drag){p.drag=true;p.dx=dx;p.dy=dy;sail.goal=null}
- });
- const lift=e=>{if(sail.pan?.id===e.pointerId)sail.pan=null};
- for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,lift);
+ bindSwimInput(view,d,sail);
  function frame(now){
   if(view!==$('depthView')||swimScreen!==sail||!d.active)return;
   const dt=Math.min(.06,Math.max(0,(now-last)/1000));last=now;
@@ -145,13 +165,15 @@ function diveAdvance(d,z,dt){
  let ix=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),iy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  let dist=Infinity;
  if(p?.drag){ix=p.dx;iy=p.dy;if(Math.hypot(ix,iy)<8)ix=iy=0}
- else if(z.goal){ix=lim(z.goal[0],52,1484)-d.x;iy=lim(z.goal[1],78,949)-d.y;dist=Math.hypot(ix,iy);if(dist<1.2){ix=iy=0;z.goal=null}}
+ else if(z.goal){ix=lim(z.goal[0],52,1484)-d.x;iy=lim(z.goal[1],78,949)-d.y;dist=Math.hypot(ix,iy);if(dist<.001){ix=iy=0;z.goal=null}}
  const norm=Math.hypot(ix,iy),boost=z.boost>2.42;z.boost=Math.max(0,z.boost-dt);z.moving=!!norm;
  if(norm){
   const stream=nearStream(d);
-  const velocity=175*(d.mode==='sub'?1.32:d.mode==='turtle'?.94:1)*(s.fins?1.25:1)*(boost?1.94:1)*(stream?1.42:1);
+  const pressure=p?.drag?lim(norm/32,.36,1):1;
+  const velocity=175*pressure*(d.mode==='sub'?1.32:d.mode==='turtle'?.94:1)*(s.fins?1.25:1)*(boost?1.94:1)*(stream?1.42:1);
   const v=Math.min(dist,dt*velocity),oldX=d.x,oldY=d.y;
   d.x=lim(oldX+ix/norm*v,52,1484);d.y=lim(oldY+iy/norm*v,78,949);
+  if(v===dist)z.goal=null;
   z.angle=Math.atan2(iy,ix);if(Math.abs(ix/norm)>.1)z.face=Math.sign(ix);
   const delta=Math.hypot(d.x-oldX,d.y-oldY);
   if(!d.race)d.air-=delta*(d.mode==='turtle'?.75:1)*(stream?.58:1);

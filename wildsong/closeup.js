@@ -33,7 +33,7 @@ const storyDirection=(()=>{
   return {face,opts:beats?beats.establish(opts):opts,mood,speaker,cut:!!cut,evidence:beats?.select(r,answer)}
  }
  function reading(opts,action,line){
-  if(opts.playCall||opts.pet||opts.input||opts.pull||opts.chimes)return 'guided';
+  if(opts.pet||opts.input||opts.pull||opts.chimes)return 'guided';
   if(opts.choices)return 'choice';
   if(/<(?:button|input|a|select|textarea|canvas)\b|\bonclick\s*=/i.test(line))return 'guided';
   // A custom ending can start a battle, move the party or accept a reward.
@@ -45,7 +45,7 @@ const storyDirection=(()=>{
   // The same click must never land on the following line. Filter a second
   // physical tap on the new page, without slowing keyboard or scripted input.
   let down,lastTap=-Infinity;
-  const controls='button,input,textarea,select,label,a,[role="button"],.sceneTools,.firstNotes,[contenteditable]';
+  const controls='button,input,textarea,select,label,a,[role="button"],.sceneTools,[contenteditable]';
   stage.addEventListener('pointerdown',e=>{
    down={x:e.clientX,y:e.clientY,control:e.target.closest(controls)}
   },true);
@@ -84,7 +84,7 @@ const storyDirection=(()=>{
    if(confirm&&e.target===stage){
     e.preventDefault();e.stopPropagation();
     if(stage.dataset.reading==='line')advance();
-    else stage.querySelector('input,.toneRow button,.replies button')?.focus()
+    else stage.querySelector('input,.replies button')?.focus()
    }
   })
  }

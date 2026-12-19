@@ -43,6 +43,31 @@ function run(){
  assert.equal(fieldHands.next(now),-1,'centring cancels a buffered turn');
  setup();down(108,32);launch();tick(stepMs);const diagonal=launch();
  assert(diagonal<full*.82);up();
+ // Intermediate angles use their actual slope. Repeated visual prediction
+ // must leave the step choice intact on every side of the stick.
+ for(const sx of [-1,1])for(const sy of [-1,1])for(const [x,y] of [[4,1],[2,1],[1,2],[1,4],[1,1]]){
+  setup();
+  const reach=48/Math.max(x,y);
+  down(70+sx*x*reach,70+sy*y*reach);
+  const n=4*(x+y);
+  for(let i=1;i<=n;i++){
+   const prediction=fieldHands.peek();
+   assert.equal(fieldHands.peek(),prediction);
+   launch();assert.equal(S.x-oldX,dirs[prediction][0]);assert.equal(S.y-oldY,dirs[prediction][1]);
+   assert(Math.abs(S.x-sx*i*x/(x+y))<=.501);
+   assert(Math.abs(S.y-sy*i*y/(x+y))<=.501);
+   tick(stepMs)
+  }
+  up();assert.equal(fieldHands.next(now),-1)
+ }
+ setup();down(118,70);launch();
+ move(118,81);tick(stepMs);launch();tick(stepMs);launch();
+ assert.equal(S.y,0,'thumb jitter stays on the road');up();
+ setup();blocked=[1,0];down(118,94);launch();tick(stepMs);
+ assert.equal(S.y,1);launch();tick(stepMs);launch();
+ assert.equal(S.y,2,'no stored sideways drift after sliding clear');up();
+ setup();path=[3,3];targetTile=[2,0];launch();tick(20);down(70,120);tick(stepMs);
+ assert.equal(launch(),full,'switching to the stick keeps running speed');up();
  // A blocked first push is a facing change, not a step. A tiny pivot
  // should still take the open side, even if released between two frames.
  setup();blocked=[1,0];down(121,70);assert.equal(fieldHands.next(now),3);

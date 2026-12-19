@@ -43,7 +43,7 @@ const tideNames=['Wickwater','Coral Steps','Cinder Shelf','The Root Maze','Coppe
 const tideStory=[
  [4,'The night Mum went missing, eight lights came on along the coast. Everyone says it was the tower. But the tower was dark. Help me put the old lanterns back?', 'A little tin boat knocks against the pier. On its keel someone has scratched two letters. M.V. “I made that,” says Mira. “I was five.”'],
  [17,'Every boat in port used to carry a lantern for the ship behind it. The last one in line carried a spare. Nobody ever asked why.', 'Inez fishes the spare out of the surf. Inside the glass is a tightly rolled list of boats. Each has a child’s name beside it.'],
- [19,'Dad keeps a box of old glass under the stairs. Eight round holes in the lid. He’ll tell you it’s a very bad flute.', 'Lio slides a lens into the box. On the wall, pinpricks of light make a little sea. “That one’s our house! And the tiny one’s me.”'],
+ [19,'Dad keeps a box of old glass under the stairs. Eight round holes in the lid. He always told me it was a house for fireflies.', 'Lio slides a lens into the box. On the wall, pinpricks of light make a little sea. “That one’s our house! And the tiny one’s me.”'],
  [20,'I can hear the tide under the roots. Something comes in on it every night, and every morning it goes back out.', 'Eight bits of cork come sailing through the roots. Each has a mast made from a matchstick. One flies a red scrap of ribbon.'],
  [16,'A storm snapped every wire on this headland twelve years ago. Yet all the lights came on in order, starting with the smallest. How?', 'Nell turns a brass key under the lamp. A spring unwinds. “Clockwork! A child could have set the whole thing off with a tug on a string.”'],
  [21,'We cut a window in the ice to watch the stars below our boots. Come closer. One of the stars is moving.', 'A tiny wooden hull breaks the surface, trailing a line of bells. Wren grins. “On the night of the Squall we heard those from three miles out.”'],
@@ -147,16 +147,15 @@ async function rowBoat(d){
  for(let n of step.trace){
   if(crossingRun!==r||!$('seaGrid'))return;
   r.pos=n;const j=r.c.lights.indexOf(n);
-  if(j>=0&&!(r.mask&(1<<j))){r.mask|=1<<j;tone(whistlePitch(r.mask),.38,.065,'sine')}
+  if(j>=0&&!(r.mask&(1<<j))){r.mask|=1<<j;tone(330,.084,.032)}
   if(!motionLow){drawTack();await wait(86)}
  }
  if(crossingRun!==r||!$('seaGrid'))return;
  if(r.mask===7){
-  drawTack('All three lanterns lit!');whistle();await wait(570);
+  drawTack('All three lanterns lit!');await wait(570);
   if(crossingRun===r&&$('seaGrid'))finishRun(r)
  }else{r.moving=false;drawTack(wayHome(r.c,r.pos,r.mask)?'':'Trapped by the current. Undo a move to find another way.')}
 }
-function whistlePitch(mask){return pipes[motif()[mask.toString(2).split('1').length-2]]}
 function finishRun(r){
  crossingRun=null;
  const i=S.i,first=!has('lantern'),par=wayHome(r.c,r.c.start,0).length,score=r.history.length,perfect=score<=par,bonus=perfect&&!has('perfect');
@@ -166,7 +165,7 @@ function finishRun(r){
  if(first&&tideCount()===8){S.items.prism+=8;S.flags.flotilla=true}
  save();song([392,523,659,784,1047]);
  function land(){
-  modal(perfect?'Perfect crossing':'Lights restored','<div class="stack"><div class="coveArt" style="--water:url('+bgLocal()+')">'+img(lead().id)+'<div><small>'+score+' moves • Par '+par+'</small><h2>'+tideCount()+' / 8 lit</h2></div></div>'+(first?'<div class="tideReward">'+medal(i)+'<div><b>'+keepsakes[i][0]+'</b><small>'+keepsakes[i][2]+'</small></div></div><p>Three chimes and a keepsake. Equip it from Party.</p>':'')+(bonus?'<p>A glistening visitor will answer at dawn and dusk until caught.</p>':'')+(first&&tideCount()===8?'<p>All eight lights are shining. Mira left eight prism chimes in your bag.</p>':'')+btn('Meet the visitors','coveIntro()','primary')+btn('Return to shore','closeUI()','small')+'</div>')
+  modal(perfect?'Perfect crossing':'Lights restored','<div class="stack"><div class="coveArt" style="--water:url('+bgLocal()+')">'+img(lead().id)+'<div><small>'+score+' moves • Par '+par+'</small><h2>'+tideCount()+' / 8 lit</h2></div></div>'+(first?'<div class="tideReward">'+medal(i)+'<div><b>'+keepsakes[i][0]+'</b><small>'+keepsakes[i][2]+'</small></div></div><p>Three Trail crystals and a keepsake. Equip it from Party.</p>':'')+(bonus?'<p>A glistening visitor will answer at dawn and dusk until caught.</p>':'')+(first&&tideCount()===8?'<p>All eight lights are shining. Mira left eight Prism crystals in your bag.</p>':'')+btn('Meet the visitors','coveIntro()','primary')+btn('Return to shore','closeUI()','small')+'</div>')
  }
  if(first)fieldScene([[tideNames[i],tideStory[i][2]],...(tideCount()===8?[[4,'Do you see the line they make? Each little boat carries just enough light for the one behind it. Here, come stand where I’m standing. The whole sea is gold.']]:[])],land,'Open the parcel',bgLocal(),false);else land()
 }
@@ -178,13 +177,13 @@ function trackShore(id){
  const match=targets.filter(t=>t.p.mon===id).sort((a,b)=>a.r.length-b.r.length)[0];
  if(match)return go(match.p.id);
  if(!targets.length)return toast('The grass is quiet. Walk a little and check back.');
- if(!S.items.lure)return toast('No tracks yet. Pick up a whistle at the shop.');
+ if(!S.items.lure)return toast('No tracks yet. Find Wild bait at the shop.');
  const closest=targets.sort((a,b)=>a.r.length-b.r.length)[0].p;
- modal('Follow the tracks','<div class="stack"><p>Use one whistle to attract '+(bookSeen(id)?names[id]:'this wildling')+' to a nearby patch of grass?</p>'+btn('Whistle ×'+S.items.lure,'whistleSpot('+id+',&quot;'+closest.id+'&quot;)','primary')+btn('Back','entry('+id+',true)','small')+'</div>',()=>entry(id,true))
+ modal('Follow the tracks','<div class="stack"><p>Use Wild bait to attract '+(bookSeen(id)?names[id]:'this wildling')+' to a nearby patch of grass?</p>'+btn(things.lure[0]+' ×'+S.items.lure,'baitSpot('+id+',&quot;'+closest.id+'&quot;)','primary')+btn('Back','entry('+id+',true)','small')+'</div>',()=>entry(id,true))
 }
-function whistleSpot(id,spot){
+function baitSpot(id,spot){
  const p=thingsMap.get(spot);if(!p?.mon||!S.items.lure||!locationData().w.includes(id))return;
  if(S.scent)delete S.scent;
- S.items.lure--;S.scent={i:S.i,id,spot};decorateMap();save();whistle();go(spot)
+ S.items.lure--;S.scent={i:S.i,id,spot};decorateMap();save();go(spot)
 }
 

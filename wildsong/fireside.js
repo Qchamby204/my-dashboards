@@ -14,7 +14,7 @@ const fireside=(()=>{
    ['A paper lifeboat','I folded our chart into a boat. There’s room for every family, and I saved the best two seats for us.']],
   [['The pocket light','I fixed the compass. It still points to the biscuit tin, but now it does it with absolute precision.'],
    ['A map under glass','Mira found the map. She traced the route with her finger three times. Then she asked if we could walk it together.']],
-  [['A tin whistle','I tried our call into the wind last night. The mountain missed the third note. I waited and it got there in the end.'],
+  [['Two red loops','When I got back to camp, there was a little Chirrup perched in each loop. We’ll need more thread.'],
    ['Two sets of footprints','We left four little dents in the snow where we stood on tiptoe. Someone’s drawn a pair of wings around them.']],
   [['An open jar','I took one of the old jars down to the pier and opened it. A whole kitchen came out. Plates, laughter, somebody dropping a fork.'],
    ['A copper coil','Nell showed me a tiny lamp today. She kept asking why I looked so pleased. I didn’t tell her I knew her first sound.']],
@@ -27,7 +27,7 @@ const fireside=(()=>{
   ['Leave the spoon out. Just in case it wants to answer again.','You got him to laugh. I thought I’d forgotten what it sounded like.'],
   ['I’ll wake you if I need you. You can wake me, too.','Draw two seats up front. I want to see the shore when we come in.'],
   ['You won’t tell Mira about the biscuit test, will you?','It’s a very small map. It took me three tries to draw our front step.'],
-  ['I could pick you out of a whole harbour now.','Don’t you dare grow any taller. I can only just reach it.'],
+  ['Anyone could find the way back now.','I think there’s still snow in my boots.'],
   ['If you ever find one, open it somewhere quiet. Give the person inside a moment.','She still makes that exact sound when she’s cross with a machine.'],
   ['Take this end. There. Now I’ll know where you are.','Keep the compass case. I’ll put the needle back when we get through.']
  ];
@@ -50,7 +50,7 @@ const fireside=(()=>{
    case 2:content=j?jar()+path('M37 49L47 43 66 55 54 66Z',white)+star(51,54,.58):plate()+path('M66 36C55 14 85 6 86 26Q88 35 76 40L61 78Q48 85 54 70Z',steel);break;
    case 3:content=j?path('M9 48L31 52 51 16 71 52 90 46 73 72H24Z',white)+path('M31 52L65 57 12 49 24 72 73 72 91 46 65 57Z',rust):path('M19 14H77L73 69H25Z',sea)+path('M47 15V56M22 33H74','none',white,5)+path('M11 56H86L80 70H16Z M23 70V82H34V70 M64 70V82H74V70',gold);break;
    case 4:content=j?plate()+path('M24 59L39 36 53 54 66 33','none',white,5)+spot(68,32,5,rust):path('M17 82L27 74 36 33H62L73 74 81 82Z',white)+path('M34 43L64 38 67 53 30 61Z',rust)+path('M30 39V18H68V39Z',gold)+path('M23 19L50 5 76 19Z',rust)+star(49,28,.85);break;
-   case 5:content=j?shoe(9,10,'#5d8fba')+shoe(32,50,'#5d8fba')+star(78,24,1):path('M10 61L63 13 83 32 27 79Z',steel)+path('M61 13L71 5 89 24 82 32Z',gold)+spot(32,57,4,sea)+spot(43,46,4,sea)+spot(54,35,4,sea)+star(74,64,.85);break;
+   case 5:content=j?shoe(9,10,'#5d8fba')+shoe(32,50,'#5d8fba')+star(78,24,1):path('M7 68Q55 63 85 18M60 45L77 44 87 32M39 58L32 28', 'none',ink,6)+bow()+star(79,18,.85);break;
    case 6:content=j?path('M83 77H31C-6 75 14 11 52 20C87 28 84 61 51 61C32 61 26 38 51 39','none',ink,14)+path('M83 77H31C-6 75 14 11 52 20C87 28 84 61 51 61C32 61 26 38 51 39','none','#f58f56',8)+star(77,19,.83):jar()+star(53,51,.81)+star(75,11,.71);break;
    case 7:content=j?plate()+path('M66 19L56 54 24 80 35 40Z',white)+path('M66 19L56 54 35 40Z',rust)+spot(46,47,5,gold):path('M34 38L19 86 36 79 44 89 51 46 58 89 66 77 81 85 65 36Z',rust)+spot(49,32,24,gold)+spot(49,32,17,sea)+star(49,32,1);break
   }
@@ -87,7 +87,6 @@ const fireside=(()=>{
    renderLine(j)
   };
   if(crossingCinema.open(show,false,storyCinema.feature(26+i,j)))return false;
-  if(i===5)whistle();
  }
  function after(i,j){return gifts[i][j]}
  function album(){open(false)}

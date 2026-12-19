@@ -28,9 +28,9 @@ const legends=[
  witness:4,line:'All this time we thought Mum sailed alone. Look at the back of the log. She drew three marks and a tiny pair of wings.',
  opening:'Read Ada’s marks in order. The green road guided us to the glass steps. Two lanterns took us out to sea. The wind carried us home.',
  reveal:'The bell swings without a sound. Far above the tower, a dragon draws its wings back and the sky inhales.',
- power:'Storm aria removes your boosts. Guard even turns or be ready to switch.',after:'Mira opens the log. Under “Crew of the Lark” she writes four more names. She draws a little pair of wings beside the last.'}
+ power:'Storm shear removes your boosts. Guard even turns or be ready to switch.',after:'Mira opens the log. Under “Crew of the Lark” she writes four more names. She draws a little pair of wings beside the last.'}
 ];
-const legendById=id=>id===49?{id:49,isle:7,place:'Firstsong basin',beat:3,power:'Star tide strikes every third turn. Guard to collect Harmony.'}:id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Songspire',beat:3,power:'Cantara calls every third beat. A perfect guard earns two notes.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to sing with Astrava.'}:legends.find(z=>z.id===id);
+const legendById=id=>id===49?{id:49,isle:7,place:'Tideglass basin',beat:3,power:'Star tide strikes every third turn. Guard to build Charge.'}:id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Ashspire',beat:3,power:'Cantara strikes every third turn. A perfect guard earns 2 Charge.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to withstand the wave.'}:legends.find(z=>z.id===id);
 const localLegend=i=>legends.find(z=>z.isle===i);
 const foundLair=id=>!!S.flags['lair'+id],awakened=id=>!!S.flags['awake'+id];
 const pact=id=>S.caught.includes(id);
@@ -60,7 +60,7 @@ function tales(){
  modal('Legends',`<div class="stack">${crownBanner()}<div class="loreHead"><div class="tiny gold">The Great Squall</div><h2>Four witnesses • ${taleCount()}/4</h2><p>Four wildlings saved lives the night the Lark went down. Follow the stories to find them.</p></div>
  ${legends.map(z=>{
  const id=z.id,heard=eligible(z),seen=S.seen.includes(id);
- return '<button class="row taleRow" onclick="tale('+id+')" style="--gem:'+z.ink+'"><span class="rune">'+(seen?img(id):ico(z.icon))+'</span><span><b>'+(seen?names[id]:z.title)+'</b><small>'+(pact(id)?'Caught • '+z.place:foundLair(id)?z.place+' • Return':heard?areas[z.isle].n+' • New clue':id===54?'After the finale':'After the '+areas[z.isle].crest+' Crest')+'</small></span>'+(pact(id)?ico('check'):'')+'</button>'
+ return '<button class="row taleRow" onclick="tale('+id+')" style="--gem:'+z.ink+'"><span class="rune">'+(seen?img(id):ico(z.icon))+'</span><span><b>'+(seen?names[id]:z.title)+'</b><small>'+(pact(id)?'Caught • '+z.place:foundLair(id)?z.place+' • Return':heard?areas[z.isle].n+' • New clue':id===54?'After the Last Crossing':'After the '+areas[z.isle].crest+' Crest')+'</small></span>'+(pact(id)?ico('check'):'')+'</button>'
  }).join('')}
  ${taleCount()===4?btn('Read the last page','lastPage()','primary'):''}
  ${reefLegendPage()||'<h3>Coral Key</h3><p>A diver has heard a voice under the reef. Look for Tavi on Coral Key.</p>'}
@@ -84,7 +84,7 @@ function tale(id,hint=false){
  }
  modal(heading,`<div class="stack"><div class="loreHead taleView" style="--gem:${z.ink};${known?'background-image:linear-gradient(0deg,#071935,transparent 95%),url('+lairArt(id)+')':''}">${seen?img(id):ico(z.icon)}<div><div class="tiny gold">${pact(id)?'Caught':known?'Discovered':available?'Rumour':'Unheard'}</div><h3>${known?z.place:available?areas[z.isle].n:'A hidden tale'}</h3></div></div>
  <p>${pact(id)?lore[id]:known?z.power:legendHabitat(id)}</p>
- ${id===54&&!available?'<small>Witnesses caught • '+taleCount()+'/3<br>Finale • '+(S.flags.coda?'Complete':'Unfinished')+'</small>':''}
+ ${id===54&&!available?'<small>Witnesses caught • '+taleCount()+'/3<br>Last Crossing • '+(S.flags.coda?'Complete':'Unfinished')+'</small>':''}
  ${hint&&available&&!known?'<div class="row">'+z.hint+'</div>':''}
  ${available&&!known?'<small>Look for a sparkling rune. Tap it or approach and choose Investigate.</small>':''}
  ${action}${btn('All legends','tales()','small')}</div>`,tales)
@@ -165,7 +165,7 @@ function tryRune(n){
  if(q.at(-1)===n)return;
  q.push(n);let t=q.reduce((a,b)=>a+b,0);
  ok=q.length===3&&t===10;
- if(!ok&&(q.length>=3||t>=10))fail('The forge cooled at '+t+' heat. Try a different rhythm.')
+ if(!ok&&(q.length>=3||t>=10))fail('The forge cooled at '+t+' heat. Try another hammer.')
  }else if(id===53){
  const last=q.at(-1);
  if(q.length===0&&n!==0)trialState.note='Start at the crescent moon.';
@@ -193,7 +193,7 @@ function summon(id,again){
  <div class="taleTitle"><div class="tiny gold">Legendary • ${z.place}</div><h1>${names[id]}</h1></div>
  <div class="legendFig">${mythicHalo(id)}${img(id)}</div>
  <div class="oath box"><p>${again?z.power:z.reveal}</p><div class="line">${type(affinity[id])}<b>Lv. ${level}</b><span>${ico('chime')}${S.items.chime+S.items.prism}</span></div>
- <small>${!again?'Two prism chimes found. ':''}Guard a heavy hit or reach half HP to sing together.</small>
+ <small>${!again?'Two Prism crystals found. ':''}Guard a heavy hit or reach half HP to sing together.</small>
  <div class="actions">${btn('Leave','closeUI()','small')}${btn('Challenge','challengeLegend('+id+')','primary')}</div></div></div>`;
  song([[392,440,523,659,988],[196,294,392,587,784],[330,494,659,740,988],[220,330,440,554,659,880,1108,1320]][id-51])
 }
@@ -204,7 +204,7 @@ function challengeLegend(id){
 }
 function memoryOf(id){
  const z=legendById(id);
- reelStart('The four witnesses   /   '+z.place,lairArt(id),[[names[id],z.after],...(id===54?[[4,'You know what I love about this book? The last time I saw it, all I could see was the name somebody tried to cross out. Now we’re running out of room.']]:[]),['Captain’s journal',id===54?'The Lark’s log is complete. The four witnesses will sail with you.':skyKey()?'A new mark on the log points home. Look for the fourth tale in your Guide.':taleCount()===3?'Three marks on the log. One more will appear when the Singing Sea is whole.':'A mark in the log begins to shine. You’ve met '+taleCount()+' of the four witnesses.']],()=>id===54?lastPage():closeUI(),{ok:id===54?'Read the log':'Return',exit:closeUI})
+ reelStart('The four witnesses   /   '+z.place,lairArt(id),[[names[id],z.after],...(id===54?[[4,'You know what I love about this book? The last time I saw it, all I could see was the name somebody tried to cross out. Now we’re running out of room.']]:[]),['Captain’s journal',id===54?'The Lark’s log is complete. The four witnesses will sail with you.':skyKey()?'A new mark on the log points home. Look for the fourth tale in your Guide.':taleCount()===3?'Three marks on the log. One more will appear once you reach the Last Crossing.':'A mark in the log begins to shine. You’ve met '+taleCount()+' of the four witnesses.']],()=>id===54?lastPage():closeUI(),{ok:id===54?'Read the log':'Return',exit:closeUI})
 }
 function lastPage(){
  modal('The Lark',`<div class="stack center"><div class="loreHead"><div class="tiny gold">The four witnesses</div><h2>All hands home</h2></div><div class="witnesses">${legends.map(z=>img(z.id)).join('')}</div><p>“To the ones who showed us the road, made us a stair, lit us a lantern and held back the wind. We owe you every morning since.”</p><b>Mira and ${player()}</b>${btn('Legends','tales()','primary')}</div>`)

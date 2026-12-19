@@ -70,15 +70,9 @@
 }
 
 
-.songbook{background:linear-gradient(#071c39a3,#142546ca),url(stops/1.webp) center/cover;border-radius:12px;border:3px solid #102442;display:flex;padding:12px 14px;align-items:center;min-height:136px}
-.songbird{width:37%;height:126px;animation:entryBob 2.8s infinite}.songbird img{width:100%;height:100%}
-.staff{display:flex;flex:1;height:72px;justify-content:space-evenly;align-items:end;background:repeating-linear-gradient(#fff9c993 0px 2px,transparent 2px 17px);color:#ffed91;text-shadow:0 3px #183557}
-.staff span{filter:drop-shadow(0 3px 1px #142647);transform:translateY(calc(8px - var(--pitch)*10px));font-size:clamp(19px,6.5vw,29px)}
-.pipeKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.pipeKeys button{color:white;display:grid;justify-items:center;align-content:center;gap:5px;padding:12px 0;background:var(--note);border-radius:10px;border:2px solid #142846;box-shadow:0 3px #14233e, inset 0 2px #ffffff57}
-.pipeKeys button:active{translate:0 2px;filter:brightness(1.35)}
 .partyActions{position:sticky;bottom:-1px;background:#fffbed;box-shadow:0 7px 0 8px #fffbed;z-index:3;padding:4px 0}.partyActions .btn{min-height:45px}
 @media(max-width:700px){.replies .btn,.sceneFoot .replies .btn{font:700 17px Nunito,sans-serif;text-transform:none;text-shadow:none;min-height:43px}.replies:has(.btn:nth-child(3)) .btn{min-height:42px;padding:7px}.sceneFoot .pips{max-width:40%}.sceneFoot .pips i{flex:none;width:6px;height:6px}.sceneFoot .pips{gap:4px}}
-@media(prefers-reduced-motion:reduce){.versus,.voyage,.arrival{display:none!important}.oceanChart svg,.seaArt,.oceanChart i,.newCrest i,.newCrest img,.songbird{animation:none}}
+@media(prefers-reduced-motion:reduce){.versus,.voyage,.arrival{display:none!important}.oceanChart svg,.seaArt,.oceanChart i,.newCrest i,.newCrest img{animation:none}}
 
 .localMap{container-type:inline-size}.localMap .pin{width:clamp(19px,6.45cqw,28px);height:clamp(19px,6.45cqw,28px);font-size:clamp(12px,3.75cqw,15px)}.localMap .pin:disabled{opacity:.78;background:#39465a;color:#ecf0f1}
 .localMap .you{z-index:4}.waypoints button.nextPlace{background:#ffdf81}.waypoints button:disabled{opacity:.78;color:#566175;background:#e6e4d8}.waypoints button:disabled svg{margin-left:auto;width:14px;height:14px;flex:none}

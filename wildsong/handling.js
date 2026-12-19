@@ -12,7 +12,8 @@ const fieldHands=(()=>{
  const layouts=['Auto','Left stick','Right stick','Tap only'];
  const speeds=['Relaxed','Normal','Quick'];
  let layout=0,speed=1,returnTo,press=null,queued=null,lastAxis=-1;
- let repeatAt=0,lastBlocked=-1,lastLabel='',live=false;
+ let lastBlocked=-1,lastLabel='',live=false;
+ let steering=null,carry=0;
  let pad,grip,controls,actionButton;
  let scheduled=0,autoPath,routeScale=1,queuedAction=false,visit=null;
  const ready=()=>mode==='map'&&!busy&&!over.innerHTML&&!reel;
@@ -21,7 +22,7 @@ const fieldHands=(()=>{
   if(controls)controls.hidden=mode!=='map'||covered
  }
  function label(p){
-  return p.nest?'Song nest':p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest'
+  return p.nest?'Wildlife nest':p.sight!==undefined?sightName(p.sight):p.mon&&!onVoltridgeRoute()&&!onSounding()?'Meet '+names[p.mon]:p.legend&&!foundLair(p.legend)?'Investigate':p.label||'Open chest'
  }
  function actionState(){
   if(walkingRoute())return ['stop','Stop','Stop walking'];
@@ -83,10 +84,11 @@ const fieldHands=(()=>{
   try{localStorage.setItem(storageKey,JSON.stringify({layout,speed}))}catch{}
   apply();options()
  }
- function pace(scale=1,routed=walkingRoute()){
-  const ms=mount()==='fly'?69:mount()==='run'?77:mount()==='swim'?91:routed?104:118;
+ function pace(scale=1){
+  const ms=mount()==='fly'?69:mount()==='run'?77:mount()==='swim'?91:110;
   return Math.max(50,Math.round(ms*[1.32,1,.8][speed]*scale))
  }
+ const strideScale=(x,y)=>Math.hypot(x,y)/(Math.abs(x)+Math.abs(y));
  function stepTime(){return scheduled||pace()}
  // An open diagonal covers only √2 tiles over two legal steps. Share the
  // travel time across the route so its last two tiles do not suddenly slow.
@@ -100,10 +102,10 @@ const fieldHands=(()=>{
    autoPath=path;routeScale=1;
    if(targetTile){
     const x=Math.abs(targetTile[0]-S.x),y=Math.abs(targetTile[1]-S.y);
-    if(x+y===path.length)routeScale=Math.max(.76,Math.hypot(x,y)/path.length)
+    if(x+y===path.length)routeScale=strideScale(x,y)
    }
   }
-  scheduled=pace(routeScale,true);
+  scheduled=pace(routeScale);
   return path.shift()
  }
  function release(){
@@ -118,8 +120,11 @@ const fieldHands=(()=>{
   }
   if(p.el.hasPointerCapture?.(p.id))p.el.releasePointerCapture(p.id)
  }
+ function resetHeading(){
+  steering=null;carry=0;lastAxis=lastBlocked=-1
+ }
  function stop(){
-  release();keys.clear();queued=null;queuedAction=false;visit=null;repeatAt=scheduled=0;autoPath=null;lastAxis=lastBlocked=-1
+  release();keys.clear();queued=null;queuedAction=false;visit=null;scheduled=0;autoPath=null;resetHeading()
  }
  function pause(){
   stop();
@@ -129,7 +134,7 @@ const fieldHands=(()=>{
  // previous step. Holding a direction never queues a second step on release.
  function nudge(x,y){
   if(walkingRoute())haltRoute();
-  queuedAction=false;queued=[x,y];repeatAt=0;lastBlocked=-1
+  queuedAction=false;queued=[x,y];lastBlocked=-1
  }
  function keyboard(){
   let x=0,y=0;
@@ -143,16 +148,27 @@ const fieldHands=(()=>{
  function keyDown(k,el){
   if(press)stop();
   if(el?.matches?.('button'))el.blur?.();
+  if(!keys.size)resetHeading();
   keys.add(k);nudge(...keyboard())
  }
  function intent(){return queued||press?.vector||keyboard()}
  // Shared by the movement clock and the visual curve. Looking ahead must
  // never eat a queued turn or mutate the route being followed.
+ // A shallow drag should stay shallow. Share the two axes in proportion
+ // to the thumb angle, accumulating less than half a tile of rounding.
+ // A pivot starts a new line. Never pay back a blocked step after a wall.
+ function horizontalShare(x,y){
+  const same=steering&&x*steering[0]>0&&y*steering[1]>0;
+  return Math.abs(x)/(Math.abs(x)+Math.abs(y))+(same?carry:0)
+ }
  function bearing(x,y){
   const horizontal=x>0?3:1,vertical=y>0?0:2;
-  let d=!x?vertical:!y?horizontal:lastAxis===1?vertical:lastAxis===0?horizontal:Math.abs(x)>Math.abs(y)?horizontal:vertical;
-  if(x&&y&&!free(d))d=d===horizontal?vertical:horizontal;
-  return d
+  if(!x)return vertical;
+  if(!y)return horizontal;
+  const share=horizontalShare(x,y);
+  const across=share>.5||share===.5&&lastAxis===0;
+  const d=across?horizontal:vertical,slide=across?vertical:horizontal;
+  return free(d)||!free(slide)?d:slide
  }
  const free=n=>passable(S.x+dirs[n][0],S.y+dirs[n][1]);
  function peek(){
@@ -184,7 +200,7 @@ const fieldHands=(()=>{
   path=steps;targetTile=[x,y];onArrival=null;
   routeFeedback()
  }
- function next(t){
+ function next(){
   scheduled=0;
   if(visit){
    const {p,x,y}=visit;
@@ -203,31 +219,36 @@ const fieldHands=(()=>{
   const first=!!queued;
   const [x,y]=intent();
   if(!x&&!y)return !press&&path.length?routeStep():-1;
-  if(!first&&t<repeatAt)return -1;
   queued=null;
   const d=bearing(x,y);
   if(!free(d)){
    if(lastBlocked===d)return -1;
    // Turning to face a wall does not count as taking the first step.
-   lastBlocked=d;repeatAt=0;return d
+   resetHeading();lastBlocked=d;return d
   }
   lastBlocked=-1;lastAxis=d%2;
   const diagonal=x&&y&&free(x>0?3:1)&&free(y>0?0:2);
+  carry=diagonal?horizontalShare(x,y)-lastAxis:0;
+  steering=[x,y];
   // Small thumb deflections give deliberate control by doors. At full
   // extension a diagonal covers almost the same distance as a straight run.
-  const scale=(diagonal?.76:1)*(1+.4*(1-(press?.push??1)));
-  scheduled=pace(scale,false);
-  if(press)press.committed=[x,y];
+  const scale=(diagonal?strideScale(x,y):1)*(1+.4*(1-(press?.push??1)));
+  scheduled=pace(scale);
+  if(press)press.committed=steering;
   if(first&&press&&!press.departed){
    // Fold the single-tap grace period into the first moving stride instead
    // of making the character stop at the first tile while the stick is held.
    scheduled=Math.max(scheduled,[158,143,125][speed]);
-   repeatAt=t+scheduled;press.departed=true
-  }else repeatAt=0;
+   press.departed=true
+  }
   return d
  }
  // Keep a lateral running pose across the two halves of a diagonal.
  function facing(d){
+  if(steering&&!walkingRoute()){
+   const [x,y]=steering;
+   if(x&&y&&Math.abs(y)>Math.abs(x)&&passable(S.x,S.y+Math.sign(y)))return y>0?0:2
+  }
   if(d%2)return d;
   const [x,y]=press?.vector||keyboard();
   if(x&&y&&passable(S.x+Math.sign(x),S.y))return x>0?3:1;
@@ -235,13 +256,19 @@ const fieldHands=(()=>{
   return d
  }
  function start(e,fixed){
-  if(!ready()||press||e.button!==0)return;
+  if(!ready()||e.button!==0)return;
+  if(press){
+   // A second thumb can give the other control the lead without waiting
+   // for the original finger to lift. Its late release must do nothing.
+   if(!press.touch||e.pointerType!=='touch'||press.fixed===fixed||press.id===e.pointerId)return;
+   release()
+  }
   const el=fixed?pad:canvas;
   const rect=fixed&&el.getBoundingClientRect();
-  keys.clear();
+  keys.clear();resetHeading();
   queued=null;queuedAction=false;
   const p=press={id:e.pointerId,el,fixed,touch:e.pointerType==='touch',x:fixed?rect.left+rect.width/2:e.clientX,y:fixed?rect.top+rect.height/2:e.clientY,
-   radius:fixed?rect.width*.254:32,vector:null,tap:fixed?null:touchpoints.capture(e)};
+   radius:fixed?rect.width*.254:32,vector:null,departed:!!clock,tap:fixed?null:touchpoints.capture(e)};
   el.setPointerCapture?.(p.id);
   if(walkingRoute())haltRoute();
   if(!fixed)p.timer=setTimeout(()=>{
@@ -279,12 +306,20 @@ const fieldHands=(()=>{
   (p.fixed?grip:p.ring.firstChild).style.transform='translate('+dx*f+'px,'+dy*f+'px)';
   if(r<(p.vector?7:11)){
    if(p.vector)queued=null;
-   p.vector=null;lastAxis=-1;pad.removeAttribute('data-facing');return
+   p.vector=p.committed=null;resetHeading();pad.removeAttribute('data-facing');return
   }
-  // Different entry/exit angles keep the stick steady at a sector edge.
-  const diagonal=p.vector?.[0]&&p.vector[1];
-  const slope=diagonal?.39:.61;
-  const x=Math.abs(dx)>Math.abs(dy)*slope?dx:0,y=Math.abs(dy)>Math.abs(dx)*slope?dy:0;
+  // Lock close to a cardinal or a true diagonal. Between them preserve
+  // the actual drag angle. Slightly wider exits absorb thumb jitter.
+  const ax=Math.abs(dx),ay=Math.abs(dy),major=Math.max(ax,ay);
+  const ratio=Math.min(ax,ay)/major;
+  const straight=p.vector&&(!p.vector[0]||!p.vector[1]);
+  const equal=p.vector&&Math.abs(p.vector[0])===Math.abs(p.vector[1]);
+  let x=dx,y=dy;
+  if(ratio<(straight?.26:.19)){
+   if(ax>ay)y=0;else x=0
+  }else if(ratio>(equal?.67:.77)){
+   x=Math.sign(dx)*major;y=Math.sign(dy)*major
+  }
   p.push=Math.min(1,Math.max(0,(r-10)/(p.radius*.88-10)));
   const old=p.vector,base=p.committed||old;
   // A definite reversal or right-angle flick is a command even when
@@ -299,6 +334,11 @@ const fieldHands=(()=>{
   if(!press||press.id!==e.pointerId)return;
   if(!ready())return stop();
   const p=press;
+  // Some touchscreens coalesce the final motion into pointerup. Honour
+  // that endpoint without resampling a stationary tap after the camera moved.
+  if(p.precise){
+   if(p.sx!==e.clientX||p.sy!==e.clientY)aim(p,e.clientX,e.clientY)
+  }else if(p.tap)move(e);
   release();
   if(p.precise){
    if(p.plan?.steps.length)touchpoints.follow(p.plan);

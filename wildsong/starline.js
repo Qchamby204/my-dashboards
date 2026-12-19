@@ -25,7 +25,7 @@ const stops=[
  to:'Tam, night shift',body:'I took your spare brake shoes. Charge them to me. If you hear the old signal from below the bridge, open the sluice and run.',
  reply:'I did run. All these years I thought I’d left a man under that bridge. He was telling me to get clear of the water.',
  aside:'It’s a good sound, that hammer. I can work nights again.',
- duel:'Pretty bit of quartz you’ve got there. Oh! That’s a chime. Care to put it to use?',team:[76,73,68]},
+ duel:'Pretty bit of quartz you’ve got there. Oh! That’s a Trail crystal. Care to put it to use?',team:[76,73,68]},
  {name:'Lotuswater',title:'The floating nursery',kind:'dial',
  hello:'When the sea came over the bank, I put the seedlings on the seats. Seventeen years of cuttings, each in a paper cup.',
  clue:'Follow the glowing rails on the case. Every rail needs one pass. You can visit the same light more than once.',
@@ -54,7 +54,7 @@ const stops=[
  to:'Vesper, for your first day as conductor',body:'If anyone asks, I cancelled the train and stayed in the office. You know better. I’m trusting you with my whistle. Blow it when you’re ready to come home.',
  reply:'He left a whistle in the envelope. I’ve got three just like it. None of those have my teeth marks on the end.',
  aside:'Dad used to let me call the stops. I made up one called Pudding. He always slowed down for it.',
- duel:'Hear that high note in the rails? Match its pitch and the whole platform vibrates.',team:[80,100,93,96]},
+ duel:'Feel the rails shake? That’s how I know the train is through the tunnel.',team:[80,100,93,96]},
  {name:'Astral Terminal',title:'A seat by the window',kind:'code',
  hello:'Elian, formerly of the Starline. If the board has sent you about the missing train, I’ll tell you what I told them twelve years ago. It never left.',
  clue:'A child’s timetable is wedged into the lock. “Leave the sky wire. Stop at the ice. Pick up the conductor. Home in time for tea.”',
@@ -190,7 +190,7 @@ const keeperLetters=[
  'Lin’s cup seventeen. Every year she asks me to measure that grove. This morning I told her it was finally tall enough to see the train.',
  'Rue’s kite came in through my window this morning. There was a tiny drawing of a train on the tail. Every window was full.',
  'Otis and I took turns keeping that lamp dark. It takes a great deal of courage to be a lighthouse keeper and put out your light.',
- 'Vesper came to my rehearsal with a whistle. One shrill little note brought the entire orchestra to its feet.',
+ 'Vesper came to the lookout with a lamp. A whole flock of Hushlit followed her in.',
  'You found my missing train. I spent years asking how eight empty carriages could leave such deep tracks in the mud. Now I see.'
 ];
 function keeperEncore(i,lv){

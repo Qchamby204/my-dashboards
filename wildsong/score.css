@@ -26,10 +26,6 @@
 .airStaff:before,.airStaff:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffe5acbb)}
 .airStaff:after{transform:rotate(180deg)}
 .airStaff svg{width:28px;height:28px;color:#ffd378}
-#pitchRibbon{position:absolute;pointer-events:none;z-index:10;top:calc(var(--top) + 50px);left:50%;translate:-50% 0;display:flex;gap:6px;
- max-width:94%;flex-wrap:wrap;justify-content:center;align-items:center;background:#07182ee8;border-radius:25px;padding:5px 8px;border:1px solid #ffe7aed9;box-shadow:0 4px 16px #04162ca0}
-#pitchRibbon b{display:flex;align-items:center;justify-content:center;font:700 16px/1.15 Nunito,system-ui;
- min-width:30px;height:30px;border:1px solid #91cce8a8;border-radius:50%;color:#d6f4ff}
 @media(max-aspect-ratio:91/100){
  #game #scoreGate{width:min(90%,420px);top:auto;bottom:max(env(safe-area-inset-bottom),4.3vh);padding:20px 16px}
 }

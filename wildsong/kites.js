@@ -34,7 +34,7 @@ function takeKite(){
 function readKite(i,fresh=false){
  if(!has('paperKite',i))return;
  const [,,,title,note]=kiteFlights[i],final=kitesFound()===8&&!S.flags.nightMail;
- modal('Folded letter • '+(i+1)+'/8','<div class="stack"><article class="kiteLetter"><div class="kiteScape" style="background-image:url('+routeArt(i)+')"><img src="'+crestArt(i)+'" alt=""></div><small>'+areas[i].n+'</small><h3>'+title+'</h3><p>'+note+'</p><b>'+(i%2?'Rue':'Vesper')+'</b></article>'+(fresh?'<small>Two prism chimes • Double the usual chance of glowing wildlings on this coast.</small>':'')+(final?btn('Read the last ticket','nightMail()','primary wide'):'')+btn('Letter album','kiteAlbum()','wide small')+btn('Keep exploring','closeUI()','wide small')+'</div>',fresh?closeUI:kiteAlbum)
+ modal('Folded letter • '+(i+1)+'/8','<div class="stack"><article class="kiteLetter"><div class="kiteScape" style="background-image:url('+routeArt(i)+')"><img src="'+crestArt(i)+'" alt=""></div><small>'+areas[i].n+'</small><h3>'+title+'</h3><p>'+note+'</p><b>'+(i%2?'Rue':'Vesper')+'</b></article>'+(fresh?'<small>Two Prism crystals • Double the usual chance of glowing wildlings on this coast.</small>':'')+(final?btn('Read the last ticket','nightMail()','primary wide'):'')+btn('Letter album','kiteAlbum()','wide small')+btn('Keep exploring','closeUI()','wide small')+'</div>',fresh?closeUI:kiteAlbum)
 }
 function nightMail(){
  if(kitesFound()!==8)return;

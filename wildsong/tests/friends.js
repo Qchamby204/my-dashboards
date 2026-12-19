@@ -67,7 +67,7 @@ for(let i=0;i<3;i++){
  S.team=[3,6,9,11,21,33].map(id=>joinCrew(make(id,48),'Bellhaven'));
  startRival(i);const result=await simulate();assert.ok(['win','loss'].includes(result))
 }
-console.log('Companion identities, camp limits, branch, homecoming, Harmony, weather, three rivals and Kit switch reload passed.');
+console.log('Companion identities, camp limits, branch, homecoming, Charge, weather, three rivals and Kit switch reload passed.');
 // One letter per coast, even if the optional challenge is replayed.
 for(let i=0;i<8;i++){
  S.crests=8;travel(i);const [j]=invitations[i];delete S.flags['rivalLetter'+i];

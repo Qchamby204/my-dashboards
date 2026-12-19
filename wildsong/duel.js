@@ -7,16 +7,22 @@ function encounter(id,first=false,preview=null){
  let a=locationData(),legend=id===49,rare=!!id;
  if(first)id=10;if(!id)id=preview||grassRoll(stepPool());
  let lv=first?3:legend?45:rare?a.l+2:Math.max(2,a.l-2+Math.floor(Math.random()*4));
- if(first&&!S.flags.taught&&S.i===0){fieldScene([[50,'This little bread thief got separated from its flock. Try Duet and copy its call. You can earn its trust without a fight.',{partner:10}]],()=>{S.flags.firstWild=true;startBattle('wild',[10],3,'A curious Chirrup')},'Meet Chirrup',2,false);return}
- startBattle('wild',[id],lv,legend?'Ancient duet':rare?'Echo encounter':'Wild encounter',rare)
+ if(first&&!S.flags.taught&&S.i===0){fieldScene([[50,'This little bread thief lost its flock. Choose Befriend. Watch how it moves and decide how to help.',{partner:10}]],()=>{S.flags.firstWild=true;startBattle('wild',[10],3,'A curious Chirrup')},'Meet Chirrup',2,false);return}
+ startBattle('wild',[id],lv,legend?'Ancient encounter':rare?'Rare encounter':'Wild encounter',rare)
 }
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
- S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or reach half HP to sing.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Tap Duet to answer '+names[ids[0]]+'’s song.':title+' sent out '+names[ids[0]]+'!'};
+ S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or lower its HP to half to befriend it.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Choose Befriend to earn '+names[ids[0]]+'’s trust.':title+' sent out '+names[ids[0]]+'!'};
  S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 function showBattle(){
  playMode('battle');B=S.battle;vaultMode=S.area==='vault';predict();busy=false;toolsUI();
+ // Old checkpoints include the instructions that were on screen at save
+ // time. Replace only those stale prompts, leaving turn state untouched.
+ if(wild()&&(/Tap Duet to /.test(B.log)||B.log==='Guard a heavy hit or reach half HP to sing.')){
+  B.log=duetReady()?'Choose Befriend to earn its trust.':'Guard a heavy hit or lower its HP to half to befriend it.'
+ }
+ if(B.kind==='wild'&&B.title==='Ancient duet')B.title='Ancient encounter';
  screenEl.innerHTML=`<div class="fight fill campaignDuel ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
  ${arenaScenery()}<div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
@@ -66,20 +72,20 @@ function battleCommands(cue){
   buttons.push(['duet',catchLabel(),duetReady()?'openWildDuet()':'captureUI()',duetReady()?'primary':'']);
   buttons.push(legendFight()?guard:['run','Run',"turn('run')"])
  }else{
-  buttons.push(guard,['note',B.h===4&&!B.finaleId?'Finale':'Harmony','harmonyAction()',B.h===4?'primary':''])
+  buttons.push(guard,['charge',B.h===4&&!B.finaleId?'Surge':'Charge','harmonyAction()',B.h===4?'primary':''])
  }
  return buttons.map(([icon,label,act,cls,disabled])=>battleHands.action(icon,label,act,icon===cue?'cued':cls,disabled)).join('')
 }
 function battleHelp(){
  if(busy)return;
  modal('Battle guide','<div class="stack">'+
-  (wild()?'<p><b>Duet.</b> Listen or follow the notes to make a friend. Legends listen after you Guard a heavy hit or bring them to half HP. Chimes are optional. Gentle tap leaves at least 1 HP.</p>':'')+
+  (wild()?'<p><b>Befriend.</b> Watch the wildling and decide how to help. With a legend, Guard a heavy attack or bring it to half HP first. Gentle tap always leaves at least 1 HP.</p>':'')+
   '<p><b>Moves.</b> Tap a move to use it. Slide off to cancel a tap. Hold a move or tap Preview to compare attacks, then choose Use or Cancel. The striped HP bar shows the damage range before critical hits. Green means a strong matchup. Tap the enemy’s next move for a full forecast.</p>'+
-  '<p><b>Guard.</b> Block 80% of an incoming hit. Guard a heavy attack for two notes. The first perfect block staggers each foe. Guard rests for one turn.</p>'+
-  '<p><b>Harmony.</b> Earn a note per move, two when you change moves. Tap the meter to spend notes on healing, switching or your partner’s special ability. Four notes boost your next hit by 65% unless you choose Hold.</p>'+
-  '<p><b>Finale.</b> Spend all four notes to strike first and gain a special effect. Once per fight. A wild opponent keeps at least 1 HP.</p>'+
+  '<p><b>Guard.</b> Block 80% of an incoming hit. Guard a heavy attack for +2 charge. The first perfect block staggers each foe. Guard rests for one turn.</p>'+
+  '<p><b>Charge.</b> Gain 1 per move or 2 when you change moves. Tap the meter to heal, switch or use a special ability. A full meter powers your next attack for 65% more damage. Choose Hold to save your charge.</p>'+
+  '<p><b>Surge.</b> Spend 4 charge to strike first and trigger your partner’s special effect. Usable once per battle. Wild opponents keep at least 1 HP.</p>'+
   '<p><b>Party.</b> Switch for free after a knockout in Story and Standard trainer matches. Other switches and items normally cost a turn. You decide which new moves to learn.</p>'+
-  '<p><b>Keyboard.</b> Arrow keys move between commands. Enter selects. Use 1–4 for moves, V to preview and Esc to cancel. P opens Party, B opens Bag and H opens Harmony. D starts a Duet and G guards when available.</p>'+
+  '<p><b>Keyboard.</b> Arrow keys move between commands. Enter selects. Use 1–4 for moves, V to preview and Esc to cancel. P opens Party, B opens Bag and C opens Charge. F starts Befriend and G guards when available.</p>'+
   btn('Battle plan','tacticsMenu()','sea')+btn('Back to battle','closeUI()','primary')+'</div>')
 }
 function chance(k){
@@ -99,9 +105,9 @@ function captureUI(){
  if(!B||!wild()||busy)return;
  duetDraft=null;
  const m=opponent(),locked=legendFight()&&m.hp>maxhp(m)/2;
- const rings=locked?'<p>Chimes work at '+Math.floor(maxhp(m)/2)+' HP or less.</p>':!S.items.chime&&!S.items.prism?'<p>No chimes left. You can still make a friend by singing.</p>':
+ const rings=locked?'<p>Crystals work at '+Math.floor(maxhp(m)/2)+' HP or less.</p>':!S.items.chime&&!S.items.prism?'<p>You can still earn trust with Befriend.</p>':
   '<div class="catchBars">'+['chime','prism'].map(ringOption).join('')+'</div><small>'+
-  (!S.flags.taught&&!B.rare?'A chime always works on your first weakened wildling.':B.h>=4?'A chime spends all four notes.':'Four notes guarantee a catch at half HP or less.')+'</small>';
+  (!S.flags.taught&&!B.rare?'A crystal always works on your first weakened wildling.':B.h>=4?'Catching this way spends 4 charge.':'Full charge guarantees a catch at half HP or less.')+'</small>';
  modal('Befriend '+name(m),'<div class="stack center">'+duetOffer()+rings+
   btn('Back to battle','closeUI()','small')+(legendFight()?btn('Leave battle',"turn('run')",'small'):'')+'</div>')
 }
@@ -152,11 +158,11 @@ async function attack(own,k,closing=false){
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
  if(!b.hp)battleCoda.down(!own,b.id,m.t);
  if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))strikeMark(own,m);
- if(powered){text=closing?m.name+'!':'Harmony! '+text;B.sang=true}
+ if(powered){text=closing?m.name+'!':'Charged! '+text;B.sang=true}
  if(crit)effect=' Critical hit!';else if(strong(m.t,affinity[b.id])>1)effect=' Strong hit!';
  popup('−'+dmg,!own,crit||powered?'#ffdd54':'#fffbe4');
  if(own&&m.fx==='duet')B.h=Math.min(4,B.h+1);
- if(powered&&m.fx==='concert')perkHeal(a,maxhp(a)*.3,'Finale');
+ if(powered&&m.fx==='concert')perkHeal(a,maxhp(a)*.3,'Charged');
  if(m.fx==='mercy')t.burn=0;
  if(own&&pinOn(a,3)&&dmg)perkHeal(a,dmg*.08,'Seed');
  const sealed=!own&&legendFight()&&a.id>=276&&heavyTurn();
@@ -223,21 +229,21 @@ async function turn(action,value,i){
   if(await resolveDuet(reply)){finish('caught');return}
  }else if(action==='catch'){
  S.items[value]--;const caught=Math.random()*100<chance(value);if(B.h>=4)B.h=0;
- tell('Your '+things[value][0].toLowerCase()+' rings out…');
- let f=$('enemy');fieldEffect(f,f,value==='chime'?9:4,false,false,true,0,null,caught);song([440,554,659]);if(!motionLow)animate(f,[{filter:'brightness(1)'},{filter:'brightness(4)',scale:.75},{filter:'brightness(1)',scale:1}],710);
- let orb=document.createElement('div');orb.className='call';orb.innerHTML=battleAction('chime');$('vfx').append(orb);
+ tell('You offer a '+things[value][0].toLowerCase()+'…');
+ let f=$('enemy');fieldEffect(f,f,value==='chime'?9:4,false,false,true,0,null,caught);tone(310,.074,.04);if(!motionLow)animate(f,[{filter:'brightness(1)'},{filter:'brightness(4)',scale:.75},{filter:'brightness(1)',scale:1}],710);
+ let orb=document.createElement('div');orb.className='call';orb.innerHTML=battleHands.badge(value);$('vfx').append(orb);
  if(f.getBoundingClientRect&&$('field').getBoundingClientRect){
   const mark=battleMotion.anchor(f.getBoundingClientRect(),$('field').getBoundingClientRect());
   orb.style.left=mark.x+'px';orb.style.top=mark.y+'px';orb.style.right='auto';orb.style.translate='-50% -50%'
  }
  if(!motionLow)animate(orb,[{scale:.1,opacity:0},{scale:1.4,opacity:1,rotate:'180deg'},{scale:1,opacity:1,rotate:'360deg'}],750);await wait(820);orb.remove();
- if(caught){if(!motionLow){animate(f,[{opacity:1},{opacity:0,scale:.26,filter:'brightness(2)'}],265);await wait(235)}finish('caught');return}tell(name(opponent())+' resisted the call.');await wait(700)
+ if(caught){if(!motionLow){animate(f,[{opacity:1},{opacity:0,scale:.26,filter:'brightness(2)'}],265);await wait(235)}finish('caught');return}tell(name(opponent())+' backed away.');await wait(700)
  }else if(action==='swap'){
  const forced=free||ally().hp<=0;swapTo(value);if(forced){busy=false;save();updateBattle();return}await wait(550)
  }else if(action==='item'){B.itemsUsed=(B.itemsUsed||0)+1;applyItem(value,i);tell('Used '+things[value][0]+' on '+name(party()[i])+'.');await wait(580)}
  const switched=kitSwitch();
  if(action==='finale'){
-  // Kit's announced switch resolves before a priority attack. The Finale
+  // Kit's announced switch resolves before a priority attack. The Surge
   // has its own team charge and never spends the learnt move's uses.
   if(switched)await wait(540);
   await attack(true,'s'+value,true);
@@ -264,7 +270,7 @@ async function turn(action,value,i){
  if(legendFight()&&opponent().id>=276&&!B.descent&&opponent().hp<=maxhp(opponent())/2){
   B.descent=true;legendBreak();opponent().hp=Math.max(1,opponent().hp);
   const z=legendById(opponent().id);
-  tell('Phase II • Guard! A heavy hit '+z.threat+'.');if(!motionLow&&!quick)flash();song([294,440,587,880,1175]);await wait(1400)
+  tell('Phase II • Guard! A heavy hit '+z.threat+'.');if(!motionLow&&!quick)flash();tone(108,.26,.035,'sawtooth');await wait(1400)
  }
  if(!opponent().hp){
  if(ally().instinct===5)perkHeal(ally(),maxhp(ally())*.12,'Forager');
@@ -285,9 +291,9 @@ async function turn(action,value,i){
  if(B.us.pass&&B.us.pass.until<B.turn)delete B.us.pass;
  B.intent=null;B.guarding=false;predict();busy=false;
  if(B.kind==='gym'&&!B.lessonDone&&!busy&&!swapFree())B.log=keeperPrompt();
- if(battleCue()==='duet'&&!S.flags.taught)B.log='Tap Duet to sing together.';
+ if(battleCue()==='duet'&&!S.flags.taught)B.log='Choose Befriend to earn its trust.';
  if(legendFight()&&duetReady()&&!B.duetInvited){
-  B.duetInvited=true;B.log=name(opponent())+' listens. Tap Duet to sing.'
+  B.duetInvited=true;B.log=name(opponent())+' lowers its guard. Choose Befriend.'
  }
  if(!swapFree())updateBattle();
  save();promptLead()
@@ -335,26 +341,26 @@ function finish(result){
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
  title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
- story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';song([330,294,220]);
+ story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';tone(140,.21,.04);
  if(kind==='choir'&&S.choir===3){
   if(!B.veteran)S.flags.miraRehearsals=Math.min(2,(Number(S.flags.miraRehearsals)||0)+1);
-  story+='<p>Mira’s tip · “Watch my last partner. Save a move that clears boosts for it. A Harmony strike also heals you in Daybreak.”</p>';
-  if(!B.veteran&&S.flags.miraRehearsals>=2)story+='<p>Someone on the pier whistles your call. Start your next attempt with full Harmony.</p>'
+  story+='<p>Mira’s tip · “Watch my last partner. Save a move that clears boosts for it. Charged attacks also heal you in Daybreak.”</p>';
+  if(!B.veteran&&S.flags.miraRehearsals>=2)story+='<p>The dock crew are cheering you on. Your next attempt starts with full charge.</p>'
  }
  }else if(result==='caught'){
  if(B.cove&&m.glow)flag('gleam'+(B.dusk?1:0)+'-');
  if(legendFight()){delete m.standard;delete m.boss;delete m.veteran;delete m.ace}
  joinCrew(m,B.under?'The sunken city':B.cove?tideNames[i]:onVoltridgeRoute()||onSounding()?zoneName():isPassage()?trailModeName():railMode()?stops[i].name:vaultMode?ch().vault:a.n,false,S.team.concat(S.reserve).filter(u=>u.metAs===m.id).length);
- if(m.firstDuet)growBond(m,3);
+ if(m.firstTrust||m.firstDuet)growBond(m,3);
  let fresh=!S.caught.includes(m.id);register(m.id);rewardXP(m,true);m.used={};m.hp=maxhp(m);let room=S.team.length<6;(room?S.team:S.reserve).push(m);
  title=names[m.id]+' joined!';extra=catchCard(m,room);
- story=(m.firstDuet?'You sang together. +3 bond. ':fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');song([523,659,784,1047]);
+ story=(m.firstTrust||m.firstDuet?'You earned its trust. +3 bond. ':fresh?'New field guide entry! ':'')+name(m)+(room?' joined your party.':' is resting in your reserve.');cry(m.id);
  if(fresh&&m.id===10&&i===0){
  let toRoof=false;
  button='Follow the thread';after=()=>fieldScene([[4,'Look under its wing. There’s a little loop in the thread. I know that knot.',{partner:10}],[4,'Mum called it the little rabbit. She used to tie my shoes with it.',{partner:10,mood:2}],
  ...(bellCoast()&&!S.flags.roofNest?[[4,'There it goes! The other end just slipped under Kip’s bakery door. We can follow it now or come back later.',{choices:[['Follow it to Kip’s',()=>{toRoof=true}],['Stay on the trail',()=>{}]]}]]:[])],()=>{if(toRoof)go('studio');else if(destination&&thingsMap.has(destination))go(destination,true)},'Stay with Mira',2,false)
  }
- if(legendFight()&&m.id===132){title='A song for the road';button='Hear Cantara';after=cantaraCoda}
+ if(legendFight()&&m.id===132){title='The glassbird lands';button='Meet Cantara';after=cantaraCoda}
  if(legendFight()&&m.id===141){title='The flowering crown';button='Hear three taps';after=stagEnd}
  if(legendFight()&&m.id>=276){title='A light restored';story+='<br>Seven Crowns • '+crownCount()+'/7';button='Listen to '+names[m.id];after=()=>crownMemory(m.id)}
  if(legendFight()&&m.id>=51&&m.id<=54){title='Legendary bond';story+=' <br>Witnesses • '+taleCount()+'/4';button='Read the memory';after=()=>memoryOf(m.id)}
@@ -391,20 +397,20 @@ function finish(result){
  if(kind==='trial'&&first){perm(S.charms,i);S.charm=i;title=charms[i][0];story+=' New charm equipped. '+charms[i][1]}
  if(kind==='warden'){story+=' The vault guardian is awake.'}
  if(kind==='deep'){title='Crossing secured';story=letters[i]+'<br><small>+'+reward+' coins • '+(i===7&&S.choir<4?'Crest League':'Keeper’s hall')+' unlocked</small>';button='Leave the vault';after=()=>{healAll();leaveVault()}}
- if(kind==='extra'&&first){S.items.prism++;story+=' Finn gave you a prism chime.'}
+ if(kind==='extra'&&first){S.items.prism++;story+=' Finn gave you a prism crystal.'}
  if(kind==='gym'&&S.crests>i&&!S.fleet?.[i]?.length){rememberTeam(i);story+=' New portrait saved in your victory album.'}
  if(kind==='gym'&&S.crests===i){
  rememberTeam(i);S.crests++;title=a.crest+' Crest';extra=crestMoment(i);
- story='You earned the '+a.crest+' Crest from '+a.keeper+'.'+(calledBack(i)?'<br><small>New scene in your crest case · '+reflections[i][0]+'</small>':'');S.items.seed+=2;S.items.prism+=2;story+='<br><small>+'+reward+' coins • 2 wake seeds • 2 prism chimes</small>';button='Hear the keeper';
+ story='You earned the '+a.crest+' Crest from '+a.keeper+'.'+(calledBack(i)?'<br><small>New scene in your crest case · '+reflections[i][0]+'</small>':'');S.items.seed+=2;S.items.prism+=2;story+='<br><small>+'+reward+' coins • 2 wake seeds • 2 prism crystals</small>';button='Hear the keeper';
  after=()=>afterCrest(i)
  }
  if(kind==='choir'){
  delete S.flags.miraRehearsals;S.choir++;if(S.choir===4){rememberTeam(8);title='Crest League Champion';story=S.crests<8?'Mira gives you the key to Vale’s hall. The eighth crest is still waiting.':'Mira hands you the lantern key. Beyond the glass, a vast golden eye opens.'}else story+=' Your next challenger awaits at the lighthouse.'
  }
- song(kind==='gym'&&first?[...sealSong[i],988,1175,1568]:[392,494,587,784])
+ if(!musicOnlyOff&&kind==='gym'&&first)song([...sealSong[i],988,1175,1568]);else tone(540,.076,.046)
  }
  if(rivals.some(r=>r.kind===kind)){button='Rivals';after=rivalBoard}
- if(legendFight()&&m.id===132&&result!=='caught'){story+=' Cantara will return. Play the song at the opera house to try again.'}
+ if(legendFight()&&m.id===132&&result!=='caught'){story+=' Cantara will return. Go back to the Guild Hall to try again.'}
  if(legendFight()&&m.id===141&&result!=='caught'){story+=' The petals are safe. Return to the Hollow Crown to try again.'}
  if(legendFight()&&m.id!==141&&m.id!==132&&result!=='caught'){
  const where=legendById(m.id).place;

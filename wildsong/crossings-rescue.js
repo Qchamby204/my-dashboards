@@ -98,13 +98,13 @@ function familyAnswer(isle,step,n){
  }
  save();hud();redrawCompass();
  const prize=step?'<p>'+name(lead())+' helped the family. You found a wake seed. '+(has('deep')?'':names[f.id]+' will help against the guardian. ')+
-  'Look for '+names[f.id]+' in the grass by the harbour.</p><small>'+guidedFamilies()+'/8 families safe'+(S.flags.familyFleet?' · Eight prism chimes earned':'')+'</small>':'';
+  'Look for '+names[f.id]+' in the grass by the harbour.</p><small>'+guidedFamilies()+'/8 families safe'+(S.flags.familyFleet?' · Eight Prism crystals earned':'')+'</small>':'';
  msg(f.title,'<p>'+stop[5]+'</p>'+prize,step?closeUI:()=>go(familyStop()[0],true),step?'Back to the vault':'Follow the trail')
 }
 function familySupport(){
  if(B.kind!=='deep'||!has('familySafe'))return;
  B.h=Math.min(4,B.h+1);
- B.log=names[familyRoutes[S.i].id]+' lends one Harmony note. Guard a heavy hit!'
+ B.log=names[familyRoutes[S.i].id]+' gives you 1 Charge. Guard a heavy hit!'
 }
 function reunionLine(){
  const count=guidedFamilies();

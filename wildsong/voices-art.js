@@ -121,7 +121,7 @@ function voiceDrawing(key,pose,tone,texture,w,h){
   ornament+=heart(x,y,20)+heart(u,v,21);
  }
  if(sing){
-  for(let n=0;n<3;n++)ornament+='<g transform="translate('+(x+n*12-9)+' '+(y-5)+')"><g class="note" style="animation-delay:-'+n*.52+'s"><path stroke="#182749" stroke-width="2" fill="'+colour+'" d="M0 0v-15q3 6 10 4l-1 5-5-2V0C4 10-11 9-9 3Q-7-2 0 0Z"/></g></g>'
+  for(let n=0;n<3;n++)ornament+='<g transform="translate('+(x+n*12-9)+' '+(y-5)+')"><g class="glint" style="animation-delay:-'+n*.52+'s">'+spark(0,0,.77)+'</g></g>'
  }
  if(attack)ornament+=heart(x,y,24)+spark(x,y,1.15);
  if(hit)ornament+='<g class="impact">'+spark(65,53,1.13)+spark(100,31,.85)+spark(126,61,.53)+'</g>';
@@ -131,7 +131,7 @@ function voiceDrawing(key,pose,tone,texture,w,h){
  .lit{animation:beat ${speed} ease-in-out infinite}
  .habit{animation:habit ${interval*2+1.7}s ease-in-out infinite}
  .resonate{animation:beat .55s ease-in-out infinite}
- .note{animation:reply 1.56s ease-out infinite}.impact{animation:flash .29s ease-out both}
+ .glint{animation:reply 1.56s ease-out infinite}.impact{animation:flash .29s ease-out both}
  @keyframes flash{0%,100%{opacity:0}28%{opacity:1}}
  @keyframes beat{0%,100%{opacity:.44}48%{opacity:1}}
  @keyframes habit{0%,52%,99%,100%{opacity:0}64%,73%{opacity:1}83%{opacity:.25}89%{opacity:.9}}
@@ -189,7 +189,7 @@ function voiceShow(el,pose,note){
  if(!el?.isConnected||!el.naturalWidth||motionLow)return;
  const key=el.dataset.voice;
  if(!voiceRigs[key])return;
- const pitch=note??S?.tune?.[2];
+ const pitch=note;
  const tone=voiceRigs[key][0]==='fire'&&Number.isInteger(pitch)&&voiceMarks[pitch]?pitch:4;
  const slot=[key,pose,tone].join('/');
  const src=el._voiceBase??=el.src;

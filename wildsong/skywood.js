@@ -126,9 +126,9 @@ function finishSky(r){
  if(f.ending===2)f.pink=true;
  if(f.ending===1)f.honey=true;
  f.aloft=false;branchView=null;delete f.route;healAll();addSun(seeds);
- const award=medal?' A perfect trail earned two prism chimes.':'';
+ const award=medal?' A perfect trail earned two Prism crystals.':'';
  const next=first&&k<4?()=>fernStory(6,lostVoices[k],k===3?pennTrial:fernBook,k===3?'Find Penn':'Keep the memory'):skyList;
- let note=petal?k===4?'Golden seed • Petal whistle ready.':'Pink petal kept • '+fernCount(f.petals)+' of 4.':'You can come back for the '+(k===4?'seed':'petal')+'.';
+ let note=petal?k===4?'Golden seed • Bloom seed ready.':'Pink petal kept • '+fernCount(f.petals)+' of 4.':'You can come back for the '+(k===4?'seed':'petal')+'.';
  if(first&&k===4)note+=' Pipkin signs the back of your Branch Medal. “Don’t tell Penn. I borrowed his best pen.”';
  msg(medal?'Perfect crossing':'Home in one piece','<div class="fernCover"><h3>'+skyNames[k]+'</h3></div><p class="mt">'+steps+' steps • '+seeds+' sunseeds. '+note+award+'</p><small>Your team is rested.'+(first?' You can ride between visited groves.':'')+'</small>',next,first&&k<4?'Look through the window':'Back to the trails')
 }

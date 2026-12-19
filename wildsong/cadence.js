@@ -52,7 +52,7 @@ function steamDesk(){
 function fireSteam(n){
  const g=B?.boiler;
  if(!g||g.heat!==3||g.boost||busy)return;
- g.heat=0;g.boost=n===1?'drive':'screen';closeUI();song([392,587,784]);tell(n===1?'Overdrive! Your next hit breaks the recording.':'Steam veil! Your crew is protected for one hit.');save()
+ g.heat=0;g.boost=n===1?'drive':'screen';closeUI();tone(175,.07,.048);tell(n===1?'Overdrive! Your next hit breaks the recording.':'Steam veil! Your crew is protected for one hit.');save()
 }
 function coachRaid(){
  if(coals().pair)return duetBoard();
@@ -60,7 +60,7 @@ function coachRaid(){
   [71,'Take a seat. I’ve booked the whole carriage, but I can make an exception for the family.'],
   [66,'That cylinder on your lap belongs to us.'],
   [71,'It belongs to the tower. Oren signed it over on the night of the storm.'],
-  [67,'The bridge was coming down. Vale offered us enough power to get the train across for one song. I’d have given him every song I knew.'],
+  [67,'The bridge was coming down. Vale wanted the master cylinder in exchange for enough steam to cross. I had forty people on that train.'],
   [73,'And you never told me?'],
   [71,'The rest of this trip is for Collectors only. Gentlemen, show them the door.'],
   [66,'We’re staying. My Hearthound and your partner, together.',{partner:125}]
@@ -72,15 +72,15 @@ function diningVictory(){
  coalScene(6,[
   ['Empty seats','The Collectors climb out at the next signal. A little glass cylinder rolls into the aisle.'],
   [73,'It’s empty. He’s got the real one up front.'],
-  [67,'Your gran handed him the song herself. She made me promise never to play a copy of it in the house.'],
-  [66,'You kept that promise. I never heard you play anything again.'],
+  [67,'Your gran gave him the original. She made me promise I’d never run a copy of that route.'],
+  [66,'You kept that promise. You never drove again.'],
   [67,'I thought that was what she meant.'],
   [66,'Come on. I saved you the seat by the window.']
  ],cinderBook,'Next departure • 7 brass')
 }
 function silenceFight(){
  coalScene(7,[
-  [71,'A perfect performance. Every night at six, the same breath, the same notes. Not a single goodbye.'],
+  [71,'Every night at six, her voice calls out the stops. Every night the train arrives on time. To the second.'],
   [66,'She always sneezed halfway through. Where’s the sneeze?'],
   [71,'I fixed it.'],
   [67,'You took the part that made the baby laugh.'],
@@ -90,87 +90,95 @@ function silenceFight(){
 function silasAfter(){
  healAll();save();
  coalScene(7,[
-  [71,'I have spent twelve years getting rid of the cracks in that song.'],
-  [67,'I spent twelve years listening for one.'],
+  [71,'I spent twelve years cleaning up that recording.'],
+  [67,'I spent twelve years waiting for the bit you cut.'],
   ['The last groove','Under a long hiss of steam, a woman sneezes. A baby shrieks with laughter.'],
   [73,'That’s me. Grandad, that’s me.'],
-  [67,'I know a little girl on the bellows who lost a song too. Let’s bring this back to Bram’s family.'],
-  [72,'There’s a piano in the opera house. Will you help us finish it?']
- ],()=>visitStop(4),'To the opera house')
+  [67,'We’ve got her voice back. Let’s go find the places she asked us to stop.'],
+  [72,'There’s a map table in the Guild Hall. Will you sit next to me?']
+ ],()=>visitStop(4),'To the Guild Hall')
 }
-const coalKeys=[392,440,494,523,587,659,740,784];
-let finalDraft;
-function pianoAudio(){
- toggleSound();
- const b=$('pianoAudio');b.innerHTML=ico(sound?'sound':'mute')+(sound?' Mute':' Listen');
- b.setAttribute('aria-label',sound?'Mute sound':'Enable sound')
+// Each valley has two possible stops. Earlier saves stored four choices
+// from 0–7. Map their parity to the branches so a finished run stays valid.
+const serviceStops=[
+ ['Ridge','stone'],['Quarry','pin'],['Gorge','drop'],['Mine','stone'],
+ ['Orchard','leaf'],['Kiln','fire'],['Market','bag'],['Wharf','wind']
+];
+function savedStops(f=coals()){
+ const path=f.stops??f.tune;
+ if(!Array.isArray(path)||path.length!==4||!path.every(n=>Number.isInteger(n)&&n>=0&&n<8))return [];
+ return path.map((n,j)=>2*j+n%2)
 }
-function playFinalTune(tune=coals().tune,show=false){
- if(!Array.isArray(tune)||tune.length!==4)return;
- const keys=[0,2,4,3,...tune];
- const board=show&&over.querySelector('.pianoKeys');
- if(show&&!sound)pianoAudio();
- if(board?.getAnimations)for(const anim of board.getAnimations({subtree:true}))anim.cancel();
- keys.forEach((n,i)=>{
-  tone(coalKeys[n],.48,.056,'triangle',i*.27);
-  tone(coalKeys[n]*2,.32,.013,'sine',i*.27);
-  if(board?.children?.[n])board.children[n].animate([{background:'#f7c44f'},{background:'#fff8da'}],{duration:258,delay:i*270})
- })
+const serviceLine=path=>path.map(n=>serviceStops[n][0]).join(' → ');
+let serviceDraft=[];
+function serviceDesk(){
+ serviceDraft=savedStops();
+ if(!serviceDraft.length)serviceDraft=Array(4).fill(null);
+ drawService()
 }
-function pianoDesk(){
- finalDraft=[...(coals().tune||[])];pianoView()
-}
-function pianoView(){
- const g=coals(),unlocked=g.boss,slots=[0,2,4,3,...Array.from({length:4},(_,i)=>finalDraft[i])];
- festivalPanel('The last four notes','<div class="stack"><div class="songPaper">'+slots.map((n,j)=>'<i class="'+(j>3?'mine':'')+'" style="--keypos:'+(n??-1)+'">'+(n===undefined?'·':ico('note'))+'</i>').join('')+'</div>'+
- '<p>'+(unlocked?'Oren wrote the opening. Play any four notes to finish the tune.':'Try the keys. Bring the lost pages back on the Express to finish the score.')+'</p><div class="pianoKeys">'+Array.from('GABCDEFG',(key,j)=>'<button onclick="newNote('+j+')">'+key+'</button>').join('')+'</div>'+
- '<div class="shTools">'+btn('Undo','newNote(-1)','small',!finalDraft.length)+'<button class="btn small" id="pianoAudio" onclick="pianoAudio()" aria-label="'+(sound?'Mute sound':'Enable sound')+'">'+ico(sound?'sound':'mute')+(sound?' Mute':' Listen')+'</button>'+btn('Play back','playFinalTune(finalDraft,true)','small sea',finalDraft.length!==4)+'</div>'+
- (unlocked?btn(g.ending?'Keep changes':'Perform with Jun','keepFinalTune()','primary',finalDraft.length!==4):btn('Express journal','cinderBook()','primary'))+'</div>',()=>coalRoom(4))
-}
-function newNote(n){
- if(n<0)finalDraft.pop();else{
-  if(finalDraft.length===4)finalDraft.length=0;
-  finalDraft.push(n);tone(coalKeys[n],.42,.08,'triangle')
+function drawService(){
+ const f=coals(),done=serviceDraft.filter(n=>n!=null).length;
+ const links=[];
+ for(let i=0;i<3;i++)for(let p=0;p<2;p++)for(let q=0;q<2;q++){
+  const on=serviceDraft[i]===i*2+p&&serviceDraft[i+1]===i*2+2+q;
+  const x=12.5+25*i,y=25+p*50,z=25+q*50;
+  links.push('<path class="'+(on?'connected':'')+'" d="M'+x+' '+y+' C'+(x+13)+' '+y+' '+(x+12)+' '+z+' '+(x+25)+' '+z+'"/>')
  }
- pianoView()
+ const stops=serviceStops.map(([label,icon],n)=>{
+  const leg=n>>1,on=serviceDraft[leg]===n;
+  return '<button aria-label="Stop '+(leg+1)+', '+label+'" aria-pressed="'+on+'" onclick="setStop('+n+')">'+ico(on?'check':icon)+label+'</button>'
+ }).join('');
+ const preview=serviceDraft.map((n,j)=>n==null?'Stop '+(j+1):serviceStops[n][0]).join(' → ');
+ festivalPanel('The mountain line','<div class="stack center"><p>'+(f.boss?'Choose one stop in each column. Tap the other station to change your route.':'Try the switches here. Bring back the master cylinder to reopen the line.')+'</p>'+
+  '<div class="serviceMap"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+links.join('')+'</svg>'+stops+'</div>'+
+  '<b class="serviceTicket" role="status">'+preview+'</b>'+
+  (f.boss?btn(done<4?done+' / 4 stops':f.ending?'Save route':'Open the line','saveService()','primary',done<4):btn('Express journal','cinderBook()','primary'))+
+  btn('Back to the Guild Hall','coalRoom(4)','small')+'</div>',()=>coalRoom(4))
 }
-function keepFinalTune(){
- const f=coals();if(!f.boss||finalDraft.length!==4)return;
- f.tune=[...finalDraft];save();playFinalTune();
+function setStop(n){
+ if(!Number.isInteger(n)||n<0||n>=8||serviceDraft.length!==4)return;
+ serviceDraft[n>>1]=n;tone(226,.057,.031);
+ drawService();
+}
+function saveService(){
+ const f=coals();
+ if(!f.boss||serviceDraft.length!==4||!serviceDraft.every((n,i)=>Number.isInteger(n)&&Math.floor(n/2)===i))return;
+ f.stops=serviceDraft.slice();save();
  if(f.ending)return coalRoom(4);
  chooseLine()
 }
 function curtain(){
- if(coals().tune)return chooseLine();
+ if(savedStops().length)return chooseLine();
  coalScene(4,[
-  ['The opera house','Oren has dragged a second stool up to the piano. A whole row of Pomice sits on the lid.'],
-  [19,S.crests>=3?'Dad and I saved you the front row. I brought a pencil. Write the last four notes yourself.':'Dad won’t come in. He says he can hear fine from the steps. He’s right. The steps are humming.'],
-  [67,'Here’s how she used to start. You take it from there.',{notes:[392,494,587,523]}]
- ],pianoDesk,'Take the other stool')
+  ['The Guild Hall','Oren slides a second stool up to the map table. Four brass switches stick up through the paper.'],
+  [19,S.crests>=3?'Dad and I walked the low road. Half the village wants to know if you can stop by the market.':'Dad says he’ll wait on the steps. I can see his nose pressed against the glass.'],
+  [67,'Look out there. Every light in that valley is someone hoping you’ll stop. We can reach four tonight.']
+ ],serviceDesk,'Mark the stops')
 }
 function chooseLine(){
  const f=coals();let result;
+ const route=savedStops();
+ if(route.length!==4)return serviceDesk();
  coalScene(4,[
-  [72,'I like that bit at the end. Do it again.'],
-  [67,'We’ve got enough steam for one regular service. Where do you think the Express belongs?'],
-  [66,'A school run through the villages would give every kid a seat. Or we could take the night shift and carry wildlings across the lava.',{choices:[['School run • Extra brass',()=>{result=1}],['Night rescue • Extra heart',()=>{result=2}]]}]
+  ['Jun’s timetable',serviceLine(route)],
+  [67,'We’ve got enough steam for one regular service. Who do we take first?'],
+  [66,'The school run would give every kid a seat. Or we could take the night shift and carry wildlings across the lava.',{choices:[['School run • Extra brass',()=>{result=1}],['Night rescue • Extra heart',()=>{result=2}]]}]
  ],()=>{
   if(!result||f.ending)return cinderBook();
-  f.ending=result;f.dusk=true;S.items.prism+=4;brass(12);hud();playFinalTune();
-  coalScene(4,[[67,result===1?'The first passenger on Monday was a small boy with no shoes and a bucket of frogs. He asked for a window seat.':'We pulled up by the orchard at midnight. Forty pairs of eyes were waiting. Some of them had little suitcases.'],[72,'Grandad plays every night now. He sneezes in the middle. Every single time.'],[68,'Look at the bird in the window. Three empty spaces. A glass note on each run will fill them. Bring Bram’s Forge Crest and we’ll see what sings.']],cinderBook,'Night mail unlocked')
+  f.ending=result;f.dusk=true;S.items.prism+=4;brass(12);hud();
+  const station=serviceStops[route[0]][0];
+  coalScene(4,[[67,result===1?'First aboard at '+station+' was a boy with no shoes and a bucket of frogs. He asked for a window seat.':'We pulled into '+station+' at midnight. Forty pairs of eyes were waiting. Some of them had little suitcases.'],[72,'Grandad calls out the stops now. He sneezes in the middle. Every single time.'],[68,'Look at the bird in the window. Three empty spaces. There’s a glass feather on each daytime run. Bring them back with Bram’s Forge Crest.']],cinderBook,'Night mail unlocked')
  })
 }
 function callCantara(){
- const f=coals();if(bookOwn(132))return coalScene(4,[[72,'Listen to the whistle. You can hear Cantara above it, a whole octave up.',{partner:132}],[67,'I keep the last seat empty for her.']],pianoDesk,'Play the piano');
+ const f=coals();if(bookOwn(132))return coalScene(4,[[72,'Guess who flies beside the last carriage all the way home?',{partner:132}],[67,'I keep the last seat empty for her.']],serviceDesk,'Check the route');
  if(!f.ending||S.crests<3||!hasGlassNotes()){
-  return modal('The glassbird','<div class="stack"><div class="songBird">'+img(132)+'</div><p>Carry a violet note to the end of each daytime route. Return here with the Forge Crest.</p>'+
+  return modal('The glassbird','<div class="stack"><div class="songBird">'+img(132)+'</div><p>Carry a violet feather to the end of each daytime route. Return here with the Forge Crest.</p>'+
   [...dispatchPlans.slice(0,3).map(row=>row[0]),'Bram’s Forge Crest'].map((t,i)=>'<b>'+ico((i===3?S.crests>=3:f.notes&(1<<i))?'check':'pin')+' '+t+'</b>').join('')+
   btn('Timetable','lineDesk()','primary')+'</div>',()=>coalRoom(4))
  }
- playFinalTune();
- coalScene(7,[['Above Songspire','Your tune comes back down from the summit. The last note lasts so long that you can see it.'],[68,'I always thought the window was a picture. It was a nest.',{partner:132}],[72,'Cantara comes down hard on every third beat. Guard that beat. When she stops to listen, sing her own song back.',{partner:132}]],()=>coalDuel('cantara'),'Meet Cantara')
+ coalScene(7,[['Above Ashspire','As you fit the last feather into the window, a shadow sweeps across the summit. The glass folds outward, one wing at a time.'],[68,'I always thought the window was a picture. It was a nest.',{partner:132}],[72,'Cantara dives every third turn. Guard the dive, then choose Befriend.',{partner:132}]],()=>coalDuel('cantara'),'Meet Cantara')
 }
 function cantaraCoda(){
- playFinalTune();
- coalScene(7,[[72,'She answered your four notes. Did you hear what she added?',{partner:132}],[67,'Bless you, old girl.']],cinderBook,'Back to the line')
+ coalScene(7,[[72,'She’s left a feather on the map. Right where Gran used to wait.',{partner:132}],[67,'Get my coat, Jun. We’re making one more stop.']],cinderBook,'Back to the line')
 }

@@ -38,30 +38,30 @@ const postcards=(()=>{
    ['Two ticks and a buzz','Coilbug’s new clock gains a minute every night. Orrin says he can set it by the stars. What should I ask him to look for?',
     ['The first star above the ridge.','The first star rose and the clock jumped ahead. Turns out Coilbug likes to finish early so it can watch the sky with me.'],
     ['The last star before dawn.','I waited up with the clock. A minute before the last star faded, Coilbug climbed out to wake me. A perfect alarm.']],
-   ['The missing middle','Coilbug played Grandfather’s tune for me again. Orrin remembers hearing it over the ice as a boy. How did the middle go?',
-    ['Hum the high bit twice.','That’s it! The second high bit used to come back off the ridge. Zev’s grandfather always left room for the echo.'],
-    ['Tap a slow beat behind it.','I knew that beat in my boots. We used to stamp it on the ice while he played. I sent Zev a tracing of the steps.']]
+   ['A hole in the roof','Coilbug’s projector throws three stars across the workshop ceiling. I remember Grandfather pointing at a fourth. Where should Orrin look?',
+    ['Check just above the ridge.','The fourth light is right where you said. Zev’s grandfather used to light that window so I could find my way home.'],
+    ['Check the floor.','Coilbug drilled a fourth hole in the base. The smallest star travels across Zev’s boots while he works.']]
   ],[
-   ['Skate marks','The little skaters wore a second star into the ice. Sonata wants to turn their tracks into a dance. How does it begin?',
-    ['Five steps to the five points.','One, two, three, four, slide! We needed the length of the pier for the last step. Hushlit made it look easy.'],
-    ['Start with the tiniest circle.','We drew a little circle around the youngest skater. She waited until we’d all gone quiet, then led us round the big star.']],
-   ['A sail full of sky','Chillip’s sled went so fast the sail started to sing. Sonata wants to learn the tune. What should I send along?',
-    ['Tie a ribbon from the sail.','I tied the ribbon to my bow. Every time the wind pulls it straight, the strings hum. I can hear that sled coming down the hill.'],
-    ['Mark the bumps on a map.','I played one short note for each bump. The final jump took a whole bow. Hushlit landed on both feet.']]
+   ['Skate marks','The little skaters wore a second star into the ice. Sonata wants to mark the route so they can find it after dark. What should we use?',
+    ['Hang a lamp at each point.','We marked five points. Hushlit put a sixth lamp in the middle. That’s where the littlest ones stop for cocoa.'],
+    ['Line the way with snowballs.','We hollowed out each little snowball and tucked a light inside. The whole pier glowed blue.']],
+   ['A sail full of sky','Chillip’s sled vanished in the fog halfway down the hill. Sonata wants to keep track of it next time. What should I send along?',
+    ['Tie a ribbon to the sail.','I gave the other end to Hushlit. We both ended up in the snow up to our ears.'],
+    ['Mark the turns on a map.','We set a lantern at each turn. The sled reached the last one just as the windows began to frost over.']]
   ],[
-   ['A little quiet','Flint asked me to play our lullaby for the night watch. Hushlit can’t come aboard, so who will take the quiet bar?',
-    ['Let the tide have it.','We waited for a wave. It washed right up the steps and sighed back down. Even the old lion lifted one ear.'],
-    ['Ask the crew to breathe together.','Six sailors breathed out together. The seventh was already asleep. We put a coat over him and finished on tiptoe.']],
-   ['The deck turns','Flint says a waltz is easy on dry land. He’d like to see us try it on a rolling deck. Any advice for two nervous dancers?',
-    ['Count the waves, not the steps.','The first wave turned us halfway round. The second one brought us home. I haven’t danced like that since my wedding.'],
-    ['Invite the ship to lead.','We gave the ship the first turn. By the third, the whole crew was leaning in time. Even the compass took a spin.']]
+   ['One more hook','Flint has a lamp to spare for our pier. The hooks are full. Where do we hang it?',
+    ['On the last boat home.','We hung it from the mast. Hushlit spotted us halfway across the bay and met us at the steps.'],
+    ['On a shorter post.','The light reached right under the jetty. A dozen tiny faces peered out. I think they were waiting for us.']],
+   ['The little fleet','Flint says the floating lanterns have reached his ship. How will Hushlit know they made it?',
+    ['Flash the deck lamp twice.','Two flashes from the harbour answered ours. Then two from the next island. Even the lighthouse joined in.'],
+    ['Send a lantern back.','I set a fresh wick in the smallest one. It came back the next night with a little porcelain handprint on the glass.']]
   ],[
    ['A sunny breakfast','Helioryx has claimed every sun on the blanket. I’m still awake, so I’ve promised Fenn a sketch for a new breakfast bun. What should I draw?',
     ['A sleepy sun with a big mane.','I cut the mane with kitchen scissors. It puffed up so beautifully that Kip stood at the oven door and roared.'],
     ['One enormous paw print.','Four little rolls and a big one in the middle. We split the first paw five ways. The next one’s on the ferry to Flint.']],
    ['A table in the shade','The old sail keeps the afternoon sun off our doorstep. Fenn wants to send us something for a picnic under it. Any requests?',
     ['A loaf as long as the bench.','We baked it in sections and joined them with jam. Flint sent back a picture of everyone at the bench, right down to the last paw.'],
-    ['A basket of warm little buns.','I tucked a note under each bun. The one for the lion said “Thank you for keeping watch.” I got the basket back with a golden whisker in it.']]
+    ['A basket of warm little buns.','I tucked a letter under each bun. The one for the lion said “Thank you for keeping watch.” I got the basket back with a golden whisker in it.']]
   ]
  ];
  const valid=n=>n===0||n===1;
@@ -127,7 +127,7 @@ const postcards=(()=>{
   };
   const head='<div class="pc-total">'+mail+'<b>'+cards.length+' / 8 cards</b><span>'+count+' / 8 replies</span></div>';
   modal('Island postcards','<div class="pc-album">'+head+'<div class="pc-grid">'+indices.map(tile).join('')+
-   '</div><p>Leave a gift in each town to collect its postcard. Send a note and meet the next island’s resident to hear back.</p></div>',backTo||closeUI,true)
+   '</div><p>Leave a gift in each town to collect its postcard. Write back and meet the next island’s resident to hear back.</p></div>',backTo||closeUI,true)
  }
  function address(i){
   return '<div class="pc-address" style="--tone:'+ink[i]+'">'+face(i)+'<div><b>'+people[i]+'</b><span>'+areas[i].n+'</span></div></div>'
@@ -174,7 +174,7 @@ const postcards=(()=>{
   if(card!==entry(i)||!earned(i)||sent(i)||!over.innerHTML.includes('data-postcard="'+i+'"'))return;
   card.post=j;card.opened=true;card.received=false;
   if(!ready(i))save(); // An immediate reply saves both halves in show().
-  show(i);song([392,523,659],.04)
+  show(i);tone(330,.072,.033)
  }
  return {open,link,album,show,send,unread,arrival}
 })();

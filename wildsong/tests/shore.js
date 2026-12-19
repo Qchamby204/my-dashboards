@@ -1,23 +1,34 @@
 // Check the real opening transitions, reload and story handoffs. No timers,
-// currency, level thresholds or audio input are needed to learn a call.
+// currency, level thresholds or audio input are needed to rescue Chirrup.
 for(const id of starters){
  titleScreen();opening();assert.equal(reel.rows.length,1);
  const hero=id===4?'D’Arcy':'Piper';
- $('heroInput').value=hero;if(id===4)skipReel();else nextLine();choose(id);newAdventure();
+ $('heroInput').value=hero;if(id===4)skipReel();else nextLine();choose(id);
+ assert.doesNotMatch(screenEl.innerHTML,/whistle|playFirstSong|Try a call|three notes/i);
+ assert.match(screenEl.innerHTML,/Play together/);
+ newAdventure();
  assert.equal(mode,'map');assert.equal(S.hero,hero);assert(!reel&&!S.intro);
  assert(!firstShoreStep());S.steps=2;onArrival='friend';assert(firstShoreStep());
  assert(!($('speech').innerHTML.includes('Director Vale')));
  assert.match($('speech').innerHTML,/A man on the quay/);
- tapCall(0);tapCall(5);nextLine(0);assert.equal(reel.n,0);
- tapCall(1);nextLine(0);assert.match($('castFrame').className,/withPartner/);
- $('starterName').value='Echo';if(id===7)skipReel();else nextLine();through();
+ assert.match($('speech').innerHTML,/Stretch the scarf/);
+ assert.match($('speech').innerHTML,/Lean a plank/);
+ assert.doesNotMatch($('speech').innerHTML+screenEl.innerHTML,/whistle|three notes|playCall|tapCall|playFirstSong|tune/i);
+ nextLine();assert.equal(reel.n,0);
+ const method=id===4?'plank':'scarf';
+ nextLine(id===4?1:0);assert.equal(reel.n,1);
+ assert($('speech').innerHTML.includes(names[id]));
+ assert($('speech').innerHTML.includes(id===4?'wood':'scarf'));
+ $('starterName').value='Echo';if(id===7)skipReel();else nextLine();
+ assert.match($('speech').innerHTML,/Befriend/);assert.doesNotMatch($('speech').innerHTML,/duet|copy its call|notes/i);
+ through();
  assert(B&&duetReady()&&opponent().id===10);assert(S.flags.firstWild);
- assert.deepEqual(motif(),[0,5,1]);assert.equal(firstMate(),'Echo');
+ assert.equal(S.flags.shoreRescue,method);assert.equal(S.tune,undefined);assert.equal(firstMate(),'Echo');
  const chimes=S.items.chime;
- S=loadGame();resume();assert.equal(opponent().id,10);
+ S=loadGame();resume();assert.equal(opponent().id,10);assert.equal(S.flags.shoreRescue,method);
  assert.equal(S.hero,hero);assert.equal(firstMate(),'Echo');
  openWildDuet();assert(duetDraft.guided);
- duetDraft.score.answer.forEach(singPitch);await turn('duet');
+ await approachWild('crumb');
  assert(S.caught.includes(10));assert.equal(S.items.chime,chimes);
  assert(!firstShoreStep());interact('friend');through();
  assert(has('meet')&&S.flags.emptyPlate);assert.equal(objective(),'site');
@@ -52,4 +63,4 @@ for(let i=0;i<8;i++){
  S.crests=i;travel(i);journal();assert.match(over.innerHTML,/Local rumour/);
  assert(!over.innerHTML.includes('undefined'));islandNotes();assert(!over.innerHTML.includes('undefined'));closeUI()
 }
-console.log('Opening, all starters, first duet reload, bell memory, compact journal, options and 114 instrument entries passed.');
+console.log('Opening, all starters, first Befriend reload, bell memory, compact journal, options and 114 wildling habits passed.');

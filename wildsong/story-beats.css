@@ -118,3 +118,26 @@
 @keyframes sbClock{0%{transform:none}60%{transform:rotate(99deg)}100%{transform:rotate(90deg)}}
 @keyframes sbBack{0%{transform:none}60%{transform:rotate(-138deg)}100%{transform:rotate(-120deg)}}
 @keyframes sbSpring{0%{opacity:.2;transform:translate(12px,-104px)}75%{transform:translate(0,5px)}}
+@media(prefers-reduced-motion:no-preference){
+ #scriptStage[data-motion=live] .storyBeat .sbPerch{transform-origin:303px 121px;animation:sbPerch 2.4s ease-in-out infinite}
+ #scriptStage[data-motion=live] .storyBeat :is(.sbHops,.sbLeap,.sbSling){animation-duration:1.24s;animation-timing-function:linear}
+ #scriptStage[data-motion=live] .storyBeat .sbHops{animation-name:sbHops;transform-origin:177px 217px}
+ #scriptStage[data-motion=live] .storyBeat .sbLeap{animation-name:sbLeap;transform-origin:194px 242px}
+ #scriptStage[data-motion=live] .storyBeat .sbSling{animation-name:sbSling;transform-origin:192px 179px}
+}
+@keyframes sbPerch{0%,55%,100%{transform:none}66%,84%{transform:rotate(-6deg)}76%{transform:rotate(1deg)}}
+@keyframes sbHops{
+ 0%,12%{transform:translate(130px,-96px)}23%{transform:translate(109px,-106px) rotate(-8deg)}
+ 38%{transform:translate(88px,-65px)}50%{transform:translate(65px,-71px) rotate(-7deg)}
+ 64%{transform:translate(43px,-32px)}79%{transform:translate(22px,-42px) rotate(-6deg)}
+ 93%{transform:translate(0,3px)}100%{transform:none}
+}
+@keyframes sbLeap{
+ 0%,12%{transform:translate(113px,-121px)}27%{transform:translate(81px,-136px) rotate(-9deg)}
+ 40%{transform:translate(52px,-120px)}58%{transform:translate(20px,-69px) rotate(-4deg)}
+ 69%{transform:translate(4px,-15px)}77%{transform:translate(0,11px) rotate(4deg)}
+ 90%{transform:translate(0,-4px)}100%{transform:none}
+}
+@keyframes sbSling{
+ 0%,69%{transform:scaleY(.75)}77%{transform:scaleY(1.16)}90%{transform:scaleY(.92)}100%{transform:none}
+}

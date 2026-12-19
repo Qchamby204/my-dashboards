@@ -7,9 +7,9 @@
 .harbourBook,.roomGrid,.pairLayout{display:grid;grid-template-columns:1fr 1.07fr;align-items:start;gap:18px}
 .harbourBook>*,.pairLayout>*,.roomGrid>*{min-width:0}
 .billPage{background:#fffdf7;border:1px solid #d6bc92;overflow:hidden;border-radius:18px;box-shadow:0 4px 9px #4b31141a}
-.playbill,.drumSky{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;background:linear-gradient(transparent 5%,#280e3380 49%,#12132ffe 100%),url(haven/r7.webp) center 26%/cover;color:white;min-height:158px;padding:14px 5px;border-radius:15px}
+.playbill{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;background:linear-gradient(transparent 5%,#280e3380 49%,#12132ffe 100%),url(haven/r7.webp) center 26%/cover;color:white;min-height:158px;padding:14px 5px;border-radius:15px}
 #game .playbill h2{color:#fff1bf;font:700 clamp(23px,3.6vw,35px)/1.13 var(--face);text-shadow:0 2px 5px #1b1325;margin-top:3px}
-#game .playbill small,.drumSky b{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffe3a5;text-shadow:0 1px 5px black}
+#game .playbill small{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffe3a5;text-shadow:0 1px 5px black}
 .billPage .playbill{border-radius:0}
 .bellClue{padding:16px;gap:11px}
 #game .bellClue h3{font:700 22px/1.1 var(--face);color:#63243c}
@@ -35,16 +35,16 @@
 .sunCrown img{filter:drop-shadow(0 0 9px var(--spark))}
 #game .caseLine>img{width:51px;height:51px}
 .landPin.foggy img{filter:brightness(0) saturate(0) invert(.25)}
-/* Lantern rhythm */
-.drumSky{min-height:210px;justify-content:space-between;padding:20px 7px}
-.drumSky b{background:#141532dc;border:1px solid #ffdd8a;padding:5px 16px;border-radius:22px}
-.rhythm{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:12px 2px}
-.rhythm i,.drum{display:grid;place-items:center;background:linear-gradient(135deg,var(--hot),var(--cold));border:2px solid #ffe6a3;color:#fff4d7;border-radius:50%;box-shadow:0 4px 0 #421a2c,0 7px 13px #1c1c4040,inset 0 0 0 3px #ffffff35}
-.rhythm i{width:min(11.5%,51px);aspect-ratio:1;font-size:clamp(13px,4vw,19px)}
-.tone0{--hot:#eb7147;--cold:#992537}.tone1{--hot:#46b2d3;--cold:#293680}.tone2{--hot:#4dbb91;--cold:#0d544e}
-.rhythm .hit{opacity:.7}.rhythm .next{transform:translateY(-10px);box-shadow:0 0 20px #ffd458;border-color:white}
-.drum{height:84px;border-radius:40%/23%;padding:12px 4px;gap:4px;margin:0 0 6px;font-size:16px}
-.drum svg{font-size:21px}
+/* Lantern Walk */
+.fairGrid{display:grid;grid-template-columns:repeat(var(--across),1fr);width:min(100%,370px,58vh);min-width:min(100%,218px);align-self:center;margin-inline:auto;padding:8px;background:linear-gradient(#10142f75,#170f2bba),url(haven/r7.webp) center/cover;border-radius:17px}
+.fairGrid button{display:grid;place-items:center;position:relative;aspect-ratio:1;min-width:0;min-height:44px;background:none;color:#fde8a5;border:0}
+.fairGrid button span{display:grid;place-items:center;width:68%;height:75%;border-radius:43% / 37%;background:linear-gradient(90deg,#7c2136,#c1433e,#7c2136);border:2px solid #ffc16e;box-shadow:inset 0 4px #360f26,inset 0 -4px #360f26,0 3px 6px #10052a99}
+.fairGrid button svg{width:62%;height:62%;filter:drop-shadow(0 1px 1px #712135)}
+.fairGrid button[aria-pressed=true] span{background:radial-gradient(#fffee4,#ffd95d 54%,#ec7b26);color:#7a3116;box-shadow:0 0 17px #ffc24c,inset 0 4px #8e4322,inset 0 -4px #8e4322;border-color:#fff6a3}
+.fairGrid button:disabled span{background:#152237;border-color:#847589;color:#cfc3cf;rotate:9deg}
+.fairGrid button:not(:disabled){cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.fairGrid button[aria-pressed=true] span{animation:fairLight .36s ease-out}}
+@keyframes fairLight{from{translate:0 4%;filter:brightness(1.35)}52%{translate:0 -8%}}
 /* Interior exploration */
 .roomGrid{grid-template-columns:minmax(0,1.7fr) 1fr;align-items:center}
 .chamber{aspect-ratio:1;position:relative;overflow:hidden;cursor:crosshair;background:#241d35 center/cover;border-radius:18px;box-shadow:inset 0 0 0 2px #a16a3c,inset 0 0 0 4px #f9da8388,0 5px 13px #31162b38}
@@ -131,7 +131,7 @@
 @media(max-width:355px){
  .portTile{flex-direction:column;text-align:center}
  .portTile img{width:52px}.roomKeys button{font-size:12px}
- .drum{font-size:13px}.pairOrders button{font-size:13px}.pairOrders small{font-size:11px}
+ .pairOrders button{font-size:13px}.pairOrders small{font-size:11px}
  #game .coastHud #prompt .btn{font-size:13px;max-width:51vw;padding:6px}
 }
 @media(max-height:510px) and (orientation:landscape){

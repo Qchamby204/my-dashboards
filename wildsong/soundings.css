@@ -38,3 +38,9 @@
 #game .northEntry:disabled small{color:#516585}
 @media(max-width:380px){.northEntry[aria-pressed]{flex-direction:column;gap:3px;text-align:center}}
 @media(max-height:490px){.iceBoard{width:172px}}
+
+.shellRoute{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:center;gap:3px;background:linear-gradient(#275277,#0d3e59);padding:13px 5px;border-radius:14px}
+.shellRoute span{display:grid;place-items:center;aspect-ratio:1;font-size:15px;border-radius:50%;color:#233757;background:#ffe2ac;box-shadow:0 3px #bd9163}
+.shellRoute span.water{background:none;color:#99cfe7;box-shadow:none}
+.shellRoute span.here{background:#92f1d3;box-shadow:0 3px #248674}
+.shellRoute span svg{width:min(90%,25px);height:auto}

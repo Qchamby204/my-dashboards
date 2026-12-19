@@ -269,7 +269,7 @@ function expandWorld(){
   const port=thingsMap.get('port');
   const nestX=port.x-2,nestY=Math.min(48,port.y-4);
   pave(nestX,nestY,'=');pave(nestX+1,nestY,'=');
-  add('weatherSong',nestX,nestY,'Song nest',0,1.65,1.56,{mon:sideJobs[i][2],nest:true});
+  add('weatherSong',nestX,nestY,'Wildlife nest',0,1.65,1.56,{mon:sideJobs[i][2],nest:true});
   // The resident can leave their doorstep. Keep the square walkable.
   const neighbour=thingsMap.get('villager');
   setCell(neighbour.x,neighbour.y,':');

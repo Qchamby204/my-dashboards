@@ -1,5 +1,5 @@
 'use strict';
-// A two-note decision, shared by the whole party. One use persists if a battle is reloaded.
+// A two-charge ability, shared by the whole party. One use persists if a battle is reloaded.
 const bursts=[null,
  ['Orchard heart','Heal 25% HP and raise defence by one.',(m,a)=>{perkHeal(m,maxhp(m)*.25,'Bloom');a.def=Math.min(2,a.def+1)}],
  ['Solar fang','Raise attack by one and burn the foe for three turns.',(m,a,b)=>{a.atk=Math.min(2,a.atk+1);b.burn=3}],
@@ -21,7 +21,7 @@ function burstPanel(){
  if(!isGrown(ally().id))return '';
  let t=affinity[ally().id],power=bursts[t];
  return wakePanel()+'<div class="burstDetail" style="--glow:'+accents[t]+'"><b>'+ico(jewelIcons[t])+' '+power[0]+'</b><p>'+power[1]+'</p><small>Free action • Once per team each battle</small>'+
- btn(B.h<2?'Needs 2 notes • '+B.h+' held':'Use Burst • 2 notes','useBurst()','primary wide mt',busy||!ally().hp||B.h<2)+'</div>'
+ btn(B.h<2?'Needs 2 charge • '+B.h+' held':'Use Burst • 2 charge','useBurst()','primary wide mt',busy||!ally().hp||B.h<2)+'</div>'
 }
 function burstPreview(){
  if(!B||busy||!ally().hp||!isGrown(ally().id)||B.burstUsed)return;
@@ -34,7 +34,7 @@ function useBurst(){
  const target=[2,5,7,8].includes(t);
  fieldEffect($('friend'),$(target?'enemy':'friend'),t,true,!target);
  if(!motionLow)animate($('friend'),[{filter:'brightness(1)'},{filter:'brightness(1.75) drop-shadow(0 0 24px '+accents[t]+')'},{filter:'brightness(1)'}],650);
- song([392,587,784,1175]);tell(power[0]+'! Choose a move.');save()
+ tone(295,.074,.045);tell(power[0]+'! Choose a move.');save()
 }
 function guideRise(id){
  return isGrown(id)&&bookOwn(id)?btn(ico('star')+' Replay evolution','replayRise('+id+')','sea'):''
@@ -98,7 +98,7 @@ function watchLink(){
 }
 function watchJournal(){
  const n=watchStep();
- let lead=n===8?'The harbour watch is back on duty. Find Wick in your party or reserve. Lead with Wick to start a battle with one extra Harmony note.':n?'A red lantern is waiting at the next harbour. '+(S.watch.share?'Mira shares your lunch. Start each watch match with +1 attack.':'You fed the birds. Start each watch match with one extra Harmony note.'):'Twelve buns. Eleven collected. Follow a red thread from Kip’s bakery and find out who the last one was for.';
+ let lead=n===8?'The harbour watch is back on duty. Find Wick in your party or reserve. Lead with Wick to start a battle with +1 charge.':n?'A red lantern is waiting at the next harbour. '+(S.watch.share?'Mira shares your lunch. Start each watch match with +1 attack.':'You fed the birds. Start each watch match with +1 charge.'):'Twelve buns. Eleven collected. Follow a red thread from Kip’s bakery and find out who the last one was for.';
  const chapters=watchTitles.map((t,i)=>{
   const row='<b>'+(i<n?'✓ ':i+1+' · ')+areas[i].n+'</b><span>'+(i<=n?t:'?')+'</span>';
   return i<n?'<li><button aria-label="Read '+t+'" onclick="watchScene('+i+',true)">'+row+'</button></li>':'<li class="'+(i===n?'here':'')+'">'+row+'</li>'
@@ -135,7 +135,7 @@ function watchIntro(i){
   [50,'I baked twelve buns the night the Lark sailed. Orlo collected eleven. Every morning since, I put one in that window.'],
   [4,'Kip, there are two birds on your sill. One’s pulling your apron string. The little one’s waiting for you to look away.',{partner:10}],
   [50,'That one’s Wick. His mother used to carry the harbour watch’s red thread from lamp to lamp. Now he’s got hold of my chart.'],
-  [4,'There’s one warm bun left. We’ve been up since four. Who gets breakfast?',{choices:[['Feed the birds · +1 note',()=>{S.watch.share=false}],['Split it with Mira · +1 attack',()=>{S.watch.share=true}]]}],
+  [4,'There’s one warm bun left. We’ve been up since four. Who gets breakfast?',{choices:[['Feed the birds · +1 charge',()=>{S.watch.share=false}],['Split it with Mira · +1 attack',()=>{S.watch.share=true}]]}],
   [50,()=>S.watch.share?'That’s a good friend. Here, I’ve got crumbs in my cuffs for those two. Mind the jam on the chart.':'Wick’s saved half for his sister. That’s a first. Now look where his beak poked through the paper.']
  ];
  case 1:return [
@@ -171,7 +171,7 @@ function watchIntro(i){
  case 7:return [
   [4,'I brought a chair all the way up here. Nine hundred steps. Now I see why Alder left it in the tree.'],
   [4,'I’ve got the last watch. I need to know I can hand it over, even when I’m afraid to leave. Will you take it?'],
-  [4,()=>S.watch.share?'I saved half a bun for you, just like you did for me. Eat it first. My whole team starts with extra attack in this light.':'Wick’s been practising your tune. Hear that extra note? You’ll need it. My whole team hits harder at daybreak.',{partner:11}]
+  [4,()=>S.watch.share?'I saved half a bun for you, just like you did for me. Eat it first. My whole team starts with extra attack in this light.':'Wick remembers who brought breakfast. You get a little extra charge. You’ll need it. My whole team hits harder at daybreak.',{partner:11}]
  ]
  }
 }
@@ -188,7 +188,7 @@ function visitWatch(){
  },{exit:closeUI,ok:fight?'Battle • Lv. '+watchLevel(i):'Turn the chart'})
 }
 function watchLevel(i){return Math.min(56,Math.max(areas[i].l+1,Math.min(areas[i].l+6,lead().lv-1)))}
-function watchPrize(i){return i===7?'Wick joined your crew!':i%2?'You received two moon nectars.':'You received two prism chimes.'}
+function watchPrize(i){return i===7?'Wick joined your crew!':i%2?'You received two moon nectars.':'You received two prism crystals.'}
 function finishWatch(i){
  if(watchStep()!==i||S.i!==i||!S.watch)return;
  S.watch.n++;delete S.watch.tiles;
@@ -225,7 +225,7 @@ function watchScene(i,replay=false){
  reelStart(watchTitles[i],'bg/'+(i+1)+'.webp',rows,()=>{
   if(replay)return watchJournal();
   function rewardCard(){
-  const note=i===7?'Wick is in your '+(S.team.some(m=>m.redKnot)?'party':'reserve')+'. Lead with Wick for an extra Harmony note.':'Next stop • '+areas[i+1].n;
+  const note=i===7?'Wick is in your '+(S.team.some(m=>m.redKnot)?'party':'reserve')+'. Lead with Wick for +1 charge.':'Next stop • '+areas[i+1].n;
   msg('The Twelfth Seat • '+(i+1)+'/8','<p>'+watchPrize(i)+'</p><p>'+note+'</p>'+(i<7&&S.crests>i?btn('Follow the thread','findWatch()','wide mt'):''),closeUI,'Back to the island')
   }
   if(i===6)return showEvolution({from:10,id:11,nick:'Wick',origin:'Kip’s bakery'},rewardCard);
@@ -323,18 +323,18 @@ function crossingMemory(i){
    ]}],
    [0,()=>{
     if(S.keptSound){cry(originalMate());return firstMate()+' gives a magnificent cry, sneezes, then stares at you until you promise to keep both.'}
-    return 'You turn the horn towards the galley. The kettle rattles. A cook sings two words, forgets the rest and whistles through the gap.'
+    return 'You turn the horn towards the galley. The kettle rattles. A cook calls “Last one out, leave a…” The lid clatters to the floor.'
    },{partner:originalMate()}],
    [4,'There’s no button to play it back. Hang on. Why does a souvenir machine need a wire that goes all the way up the mast?']
   ]
  }
  if(S.keptSound!==0&&S.keptSound!==1)return [];
  const pet=!!S.keptSound;
- if(i===2)return [[19,pet?'We heard a sneeze come out of the cooling pipes. Your friend sneezes in B flat. Dad checked it on the piano.':'The kiln sings when it cools. This morning it forgot the same two words three times running. Did you teach it that?']];
+ if(i===2)return [[19,pet?'We heard a sneeze in the cooling pipes. Dad spent an hour looking for a wildling. It was your friend, wasn’t it?':'The cooling pipes just told me “Last one out, leave a…” Leave a what? It’s been driving Dad mad.']];
  if(i===4)return [[16,'Found a charge on the ferry bill. One recording, sent to the Director’s private rooms. He’s paid for it to be played every morning.']];
- if(i===6)return [[4,pet?'If Vale has heard that sneeze every morning, he’s going to know we’re here the minute we step off the boat.':'I worked out the missing words in that tune. Let’s see if Vale knows them too.']];
+ if(i===6)return [[4,pet?'If Vale has heard that sneeze every morning, he’s going to know we’re here the minute we step off the boat.':'I know what the cook was trying to say. Let’s see if Vale does too.']];
  if(i===7)return [
-  [15,pet?'Would you mind keeping that little one here another minute? I always wondered what happened after the sneeze.':'“Leave a light.” Those are the words the cook forgets. I grew up washing pots on that ferry.'],
+  [15,pet?'Would you mind keeping that little one here another minute? I always wondered what happened after the sneeze.':'“Leave a light.” I know what he said next. I grew up washing pots on that ferry.'],
   [4,'You took that sound from us. You could have walked down to the dock and asked.'],
   [15,'At first I listened for changes in the wind. Then I started listening while I ate my breakfast. I’ve had the same cup of tea go cold every morning for twelve years.'],
   [4,'We’re taking our recording back. What do we leave him?',{choices:[
@@ -348,6 +348,6 @@ function crossingMemory(i){
 function valeAfter(){
  if(typeof S.valeVisit!=='boolean')return [];
  return S.valeVisit?
-  [[15,S.keptSound?'Your friend sneezed in the galley. I dropped an entire stack of plates. We heard what comes after the sneeze, though. The cook’s got a lovely laugh.':'The cook let me wash the pots again. He’s forgotten the same two words as ever. This morning I sang them for him.',{bg:2,changed:true,expression:'open',by:'Elias Vale · Morning ferry'}]]:
+  [[15,S.keptSound?'Your friend sneezed in the galley. I dropped an entire stack of plates. We heard what comes after the sneeze, though. The cook’s got a lovely laugh.':'The cook let me wash the pots again. Last one out leaves a light. I was last.',{bg:2,changed:true,expression:'open',by:'Elias Vale · Morning ferry'}]]:
   [[15,'My name is Elias Vale. I ordered the first test six hours before the Squall. I’m going to read the name of every family I owe an answer.',{bg:2,changed:true,expression:'hurt',by:'Elias Vale · Public horn'}]]
 }

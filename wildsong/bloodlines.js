@@ -34,9 +34,9 @@ familyRow(4,5,[33,42,54],[
  'Impervolt|Hive tempest|stun|A throne of crackling cells forms around it when the hive is in danger.'
 ]);
 familyRow(0,9,[12,26,42],[
- 'Tinkalf|Tinkle|mend|It can hear its mother ring from three islands away.',
- 'Bellox|Chapel step|guard|Its soft steps sound like the closing bars of a lullaby.',
- 'Carillox|Bronze chorus|rally|A low note in its chest keeps the bell tower from swaying.',
+ 'Tinkalf|Herd warmth|mend|It can follow its mother’s scent across three islands.',
+ 'Bellox|Close ranks|guard|At dusk the herd forms a circle around the youngest calves.',
+ 'Carillox|Bronze charge|rally|The whole herd can shelter behind its great bronze horns.',
  'Aurebull|Jubilee toll|bold|It rang in the first sunrise after the Squall. No one had slept for six nights.'
 ]);
 familyRow(1,3,[15,25,40],[
@@ -48,8 +48,8 @@ familyRow(1,3,[15,25,40],[
 familyRow(1,6,[16,27,43],[
  'Crumbit|Sand scoop|guard|It tries on every stone on the beach before choosing a shell.',
  'Gemmit|Crystal pinch|lucky|It rents its old shell to a smaller crab for a single pebble.',
- 'Forticlaw|Rampart snap|guard|It traded a perfectly good geode for a shell with a deeper note.',
- 'Cragellan|Granite tide|bold|At low tide a whole colony of tiny crabs marches out of its organ pipes.'
+ 'Forticlaw|Rampart snap|guard|It traded a perfectly good geode for a shell with room for two.',
+ 'Cragellan|Granite tide|bold|At low tide a whole colony of tiny crabs marches out of the spires on its back.'
 ]);
 familyRow(5,7,[39,47,56],[
  'Sleeti|Cold nose|slow|One sneeze leaves tiny snowflakes on the inside of the window.',
@@ -89,9 +89,9 @@ familyRow(3,1,[27,37,50],[
 ]);
 familyRow(3,3,[28,38,51],[
  'Plippet|Raindrop|mend|It lives in the last drop of rain caught in a folded leaf.',
- 'Spraypad|Spring leap|swift|Each hop adds a new beat to the morning rain.',
+ 'Spraypad|Spring leap|swift|Each hop fills a new footprint with water.',
  'Mistcroak|Mist chant|slow|It can hold its breath for the length of a summer storm.',
- 'Cascadron|Falls refrain|drain|It sits behind the waterfall, singing the river back to its source.'
+ 'Cascadron|Undercurrent|drain|It hollows a den in the cliff behind a waterfall. The floor is always dry.'
 ]);
 familyRow(3,9,[29,41,53],[
  'Mimibud|Bud light|mend|At night it closes its ears around the brightest petal.',
@@ -138,7 +138,7 @@ familyRow(7,9,[50,55,60],[
 familyRow(0,1,[11,24],[
  'Pipslug|Pip toss|lucky|A berry grows on its back for every garden it visits.',
  'Jamcoil|Sugar trail|slow|Gardeners follow its sticky tracks to the ripest fruit.',
- 'Berricade|Orchard spiral|guard|Its shell houses a tiny orchard. Songbirds nest between the leaves.'
+ 'Berricade|Orchard spiral|guard|Its shell houses a tiny orchard. Finches nest between the leaves.'
 ]);
 familyRow(0,2,[10,22],[
  'Pufflour|Flour sneeze|slow|Bakers dust the floor to see where the paw prints lead.',
@@ -187,8 +187,8 @@ familyRow(4,5,[35,47],[
 ]);
 familyRow(3,1,[28,39],[
  'Skipstem|Spring kick|swift|It can clear a whole pond with one push from a reed.',
- 'Reedillo|Reed scrape|rally|It sharpens its tune on the edge of a leaf.',
- 'Chloricket|Jade overture|bold|A dozen answer each call until the entire valley rings.'
+ 'Reedillo|Reed scrape|rally|It sharpens its forelegs on the edge of a leaf.',
+ 'Chloricket|Jade ambush|bold|Where one lands, a dozen more are waiting in the grass.'
 ]);
 familyRow(5,7,[40,51],[
  'Flurrunt|Snow tumble|lucky|It wraps snow around a secret stash of fruit.',
@@ -201,7 +201,7 @@ familyRow(7,3,[52,59],[
  'Regalure|Blue meridian|purge|Once a year it cuts a shining line from one end of the sea to the other.'
 ]);
 familyRow(5,7,[41,52],[
- 'Yackle|Bell bump|stun|A small bell of ice forms beneath its chin in the night.',
+ 'Yackle|Ice ram|stun|A shield of ice forms beneath its chin in the night.',
  'Wooldrift|Fleece wall|guard|It makes a warm space in the snow for stragglers.',
  'Borealisle|Glacier march|bold|An entire herd walks in one set of footprints to leave the snow untouched.'
 ]);
@@ -218,7 +218,7 @@ familyRow(7,4,[53,59],[
 familyRow(7,6,[52,58],[
  'Rublet|Gem knock|bold|It clicks its shell against bright pebbles to test their tone.',
  'Rosestone|Quartz rampart|guard|Roses of translucent crystal grow in the seams of its shell.',
- 'Coronache|Cathedral rose|mend|At sunset the bells under its rose window ring. A whole courtyard turns the colour of rubies.'
+ 'Coronache|Cathedral rose|mend|When the setting sun shines through its rose window, the whole courtyard turns the colour of rubies.'
 ]);
 familyRow(7,9,[54,60],[
  'Starpurr|Dawn pounce|swift|It chases the points of light cast by a ship’s compass.',
@@ -228,9 +228,9 @@ familyRow(7,9,[54,60],[
 // The seven lights were a single distress signal. Every keeper remembers a different part.
 const crowns=[
  ['Heliovar',9,'The lion of first light','Beacon Steps','#ffcc62','Dawnwheel','rally',3,16,'A beacon flashed inland the night the Lark sank. Look beyond the last houses of the eastern village.','My father kept that lamp for forty years. The night he went to sea, I left the wick unlit.','A paw the size of the lamp room settles on the glass. The light comes from its mane.','I lit the first fire. Someone on the reef answered me.','raises its attack'],
- ['Thalassyr',3,'The sea beneath the stars','Starless Basin','#67ddff','Abyssal tide','slow',3,23,'A pool in the southern woods reflects stars at noon. Its surface moves against the wind.','I used to count seven lights below my boat. Then one blinked, and I stopped counting.','Eight arms lift a patch of night out of the basin. A sunken bell rings between them.','I took the light below the waves. Through the rock I heard a hammer.','slows your lead'],
- ['Pyrovane',2,'The wing beneath the kiln','Ashen Arch','#ff8857','Cinderfall','burn',4,30,'In the far eastern bay, ash rises towards the sky. Follow it past the water’s edge.','We found wet footprints in the furnace. Funny thing was, they were all heading in.','A pair of molten wings unfold. Flakes of black glass fall away like old feathers.','I struck the glass until it sang. The roots caught the sound.','burns your lead'],
- ['Verdelune',1,'The serpent of a thousand springs','Orchid Coil','#66efaf','Orchid spiral','drain',3,36,'A ring of red flowers opens at the edge of the southern woods when everything else goes to seed.','The day after the wreck I planted one cutting from a lifeboat. It grew straight down.','The roots move. Beneath the flowers, an emerald eye opens and looks you over.','I carried the song from root to root. Above me, a wire began to hum.','heals its wounds'],
+ ['Thalassyr',3,'The sea beneath the stars','Starless Basin','#67ddff','Abyssal tide','slow',3,23,'A pool in the southern woods reflects stars at noon. Its surface moves against the wind.','I used to count seven lights below my boat. Then one blinked, and I stopped counting.','Eight arms lift a patch of night out of the basin. A sunken lantern flares between them.','I took the light below the waves. Through the rock I heard a hammer.','slows your lead'],
+ ['Pyrovane',2,'The wing beneath the kiln','Ashen Arch','#ff8857','Cinderfall','burn',4,30,'In the far eastern bay, ash rises towards the sky. Follow it past the water’s edge.','We found wet footprints in the furnace. Funny thing was, they were all heading in.','A pair of molten wings unfold. Flakes of black glass fall away like old feathers.','I struck the glass. A trail of sparks ran down to the roots.','burns your lead'],
+ ['Verdelune',1,'The serpent of a thousand springs','Orchid Coil','#66efaf','Orchid spiral','drain',3,36,'A ring of red flowers opens at the edge of the southern woods when everything else goes to seed.','The day after the wreck I planted one cutting from a lifeboat. It grew straight down.','The roots move. Beneath the flowers, an emerald eye opens and looks you over.','I carried the signal from root to root. Above me, a wire flashed blue.','heals its wounds'],
  ['Voltaurex',5,'The crown of thunder','Tempest Gate','#ffdb5f','Storm antlers','stun',4,43,'Thunder rolls before the flash in the eastern bay. Search for a split in the clouds.','We cut the power at the first sign of trouble. Every lamp on the ridge came on anyway.','Two branches of lightning strike the ground and stay there. A great head lifts between them.','I threw a spark across the gap. Six white wings caught it.','strips your boosts'],
  ['Nivarael',7,'The owl of the polar veil','Aurora Stair','#9bf4ff','Sixfold winter','guard',3,50,'A ribbon of green light hangs low over the eastern village. Look just beyond the roofs.','The snow buried every trail. Then six shadows passed over us and we could see the way.','An owl lands without a sound. Its six wings close like the shutters of a lantern.','I spread the light over the ice. One shadow refused to move.','hardens its guard'],
  ['Nyxara',8,'The last shadow','Nightglass Court','#d8a0ff','Nightglass veil','hex',3,56,'Beyond the southern trees, every shadow points to the same spot. Stand where the tips meet.','I kept the last page out of the log. Nobody wanted to hear that the signal stopped here.','A violet eye opens in the dark. Two wings part to reveal a tiny wooden boat.','I hid the last light under my wings. A child was asleep inside the boat.','curses your lead']

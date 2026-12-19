@@ -1,49 +1,45 @@
 .wildOffer{display:grid;gap:6px;border-bottom:1px solid #d0ba89;padding-bottom:12px}
-.wildScore{display:grid;gap:12px;text-align:center;line-height:1.3}
-.wildScore>p{font-size:16px}
-.duetView{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:8%;background:linear-gradient(100deg,#07183133,#0c2349d9 80%),var(--view) 50% 65%/cover;border:1px solid #947449;border-radius:16px;overflow:hidden;padding:5px 10px;color:#ffefc8}
-.duetView img{height:clamp(80px,16vh,150px);width:42%;filter:drop-shadow(0 4px 4px #0923457a) drop-shadow(0 0 9px var(--aura))}
-.duetView b{font:700 clamp(18px,4.6vw,26px)/1.1 var(--face);display:block;overflow-wrap:anywhere;text-shadow:0 2px 3px #0c1b30}
-.singReplay{margin-top:8px;min-height:44px;padding:6px 14px;font-size:15px;background:#0a1d39cc;border:1px solid #ffe2a2;border-radius:32px;color:#ffefcf}
-.scoreCall,#duetNotes,.duetKeys,.duetSend{display:flex;justify-content:center;align-items:center;gap:clamp(4px,2vw,11px)}
-.scoreCall{background:linear-gradient(140deg,#112847,#17465c);border-radius:13px;position:relative;isolation:isolate;padding:8px 4px;min-height:84px}
-.scoreCall:before{content:'';position:absolute;left:0;right:0;top:50%;height:37px;transform:translateY(-50%);background:linear-gradient(#ffefb635 1px,transparent 1px) 0 0/100% 9px;z-index:-1}
-.wildScore .n0{--inkNote:#0c776c;--haloNote:#a0ffe2}
-.wildScore .n1{--inkNote:#285fa4;--haloNote:#bfe7ff}
-.wildScore .n2{--inkNote:#864073;--haloNote:#ffcede}
-.replyNote{display:flex;align-items:center;justify-content:center;gap:1px;min-width:0;width:min(13.5vw,56px);height:36px;border-radius:50px;font:700 16px Nunito;color:#091d36;background:var(--haloNote);border:1px solid var(--inkNote)}
-.replyNote svg{width:1em}
-.replyNote.empty{border:1px dashed #718398}
-.scoreCall .n0{translate:0 14px}.scoreCall .n2{translate:0 -14px}
-.duetKeys button{flex:1;min-height:55px;border:1px solid var(--inkNote);border-bottom-width:3px;background:var(--haloNote);border-radius:11px;color:#10203e;font-size:15px}
-.duetKeys b{display:block;font:700 21px var(--face)}
-.duetSend button{flex:1;min-height:45px}.duetSend #sendDuet{flex:2;padding:7px;font-size:16px}
-@media(max-height:730px){.wildScore{gap:8px}.duetView img{height:75px}.wildScore>p{font-size:15px}.duetKeys button{min-height:49px}}
-@media(max-height:530px) and (orientation:landscape){.duetView{padding:0}.duetView img{display:none}.duetView>div{display:flex;align-items:center;gap:16px}.singReplay{margin:0;min-height:38px}.wildScore{gap:7px}.scoreCall{min-height:66px}}
-.wildScore .duetAlt{display:flex;justify-content:center;gap:8px}
-#game .wildScore .duetAlt .btn{min-height:42px;padding:6px 12px;background:transparent;box-shadow:none;border:1px solid #92734a87;color:#423057}
-#game .wildScore .duetKeys button.nextPitch{outline:3px solid #075e59;outline-offset:2px}
-.wildScore .duetKeys button:focus-visible{outline:3px solid #3b3291;outline-offset:3px}
-.wildScore .duetView img{object-fit:contain}
-.wildScore #duetHint{min-height:1.4em}
-.wildScore .replyNote{font-variant-numeric:tabular-nums}
-@media(max-height:680px){.wildScore{gap:7px}.wildScore .duetView img{height:60px}.wildScore .scoreCall{min-height:72px}#game .wildScore .duetAlt .btn{min-height:38px}.singReplay{min-height:37px;margin-top:2px}}
-
 #game .fight .actGrid .btn[onclick="openWildDuet()"] svg{width:28px;height:28px;display:block;filter:drop-shadow(0 1px 1px #fff5cf)}
+.wildTrust{display:grid;gap:14px;text-align:center;line-height:1.3}
+.trustVista{position:relative;overflow:hidden;display:grid;align-content:end;border:1px solid #82684e;border-radius:15px;background:linear-gradient(transparent 29%,#0b233b66 60%,#071a32f5 90%),var(--view) 50% 62%/cover}
+.trustVista p{color:#fffaf0;text-shadow:0 1px 4px #0d1d3c;font:700 clamp(16px,2.5vmin,19px)/1.25 Nunito,sans-serif;padding:4px 6% 16px;text-wrap:balance}
+.trustPose{height:clamp(135px,25vh,228px);position:relative;display:grid;place-items:center;padding:12px 0 2px}
+.trustPose:before{content:'';position:absolute;bottom:0;width:35%;height:14%;background:radial-gradient(closest-side,#071422aa,transparent)}
+.trustPose img{position:absolute;bottom:3%;width:96%;height:91%;object-fit:contain;filter:drop-shadow(0 4px 4px #09142b62);transform-origin:center 86%}
+.trustPose.space img{animation:trustWary 4.3s ease-in-out infinite}
+.trustPose.roll img{animation:trustPlay 3.7s ease-in-out infinite}
+.trustPose.crumb img{animation:trustHop 3.5s ease-in-out infinite}
+.trustPose.compass img{animation:trustStudy 4s ease-in-out infinite}
+.trustPose.race img{animation:trustRace 3.8s ease-in-out infinite}
+.trustPose.map img{animation:trustStudy 4.6s ease-in-out infinite reverse}
+@keyframes trustWary{30%,50%{transform:translate(5%,-2%) scale(.92)}}
+@keyframes trustPlay{22%,58%{transform:translateX(4%) rotate(6deg)}44%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes trustHop{10%,31%{transform:translateY(-9%) rotate(-3deg)}20%,42%{transform:scale(1.02,.96)}64%,73%{transform:rotate(-6deg)}}
+@keyframes trustStudy{25%,42%{transform:rotate(8deg)}68%,81%{transform:rotate(-5deg)}}
+@keyframes trustRace{23%,39%{transform:translateX(3%) scale(1.01,.94)}52%{transform:translate(-6%,-2%)}}
+@media(prefers-reduced-motion:reduce){.wildTrust .trustPose img{animation:none}}
+.trustChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.7vw,12px)}
+.trustChoices button{display:grid;align-content:start;justify-items:center;gap:6px;padding:9px 3px 11px;border-radius:15px;border:1px solid #a67b42;background:linear-gradient(#fffef4,#f9e7bf);box-shadow:inset 0 -3px #eac38e,0 2px 3px #57351118;color:#352538;font-size:clamp(15px,2vmin,17px);text-wrap:balance}
+.trustChoices button.suggested{background:linear-gradient(#ccf8e8,#a8ead6);border:2px solid #106057;box-shadow:inset 0 -3px #7fcfba,0 2px 4px #13394c22;padding-top:8px;color:#083e40}
+.trustChoices svg,.trustMemory svg{width:clamp(38px,6vmin,50px);height:clamp(38px,6vmin,50px);filter:drop-shadow(0 2px 1px #5a363025)}
+#game .trustChoices button:focus-visible{outline:3px solid #195e83;outline-offset:2px}
+#trustHint{color:#445978;font-size:15px;text-wrap:balance}
+.trustAlt{display:flex;justify-content:center;gap:8px}
+#game .wildTrust .trustAlt .btn{min-height:44px;padding:7px 12px;background:transparent;box-shadow:none;border:1px solid #92734a87;color:#423057}
+.trustMemory{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid #ddcaa1;border-radius:12px;background:#fff5dd;text-align:left}
+.trustMemory p{font-size:15px}
+@media(max-height:640px){.wildTrust{gap:9px}.trustPose{height:116px}.trustVista p{padding-bottom:10px}.trustChoices button{font-size:14px}}
 @media(max-height:530px) and (orientation:landscape){
- #game .modal:has(.wildScore){width:min(100%,720px)}
- #game .modal:has(.wildScore) .modalHead{padding:4px 13px}
- #game .scroll:has(.wildScore){padding:8px 12px}
- .wildScore{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"profile keys" "call answer" "rule status" "options send";gap:7px 14px;align-items:center}
- .duetView{grid-area:profile;min-height:49px}
- .scoreCall{grid-area:call}
- .wildScore>p{grid-area:rule}
- #duetNotes{grid-area:answer}
- .duetKeys{grid-area:keys}
- .wildScore #duetHint{grid-area:status}
- .duetSend{grid-area:send}
- .wildScore .duetAlt{grid-area:options}
- .wildScore .replyNote{font-size:14px}
- .wildScore .replyNote svg{display:none}
- .wildScore .duetAlt .btn,.wildScore .duetSend .btn{font-size:14px}
+ #game .modal:has(.wildTrust){width:min(100%,780px)}
+ #game .modal:has(.wildTrust) .modalHead{padding:4px 13px}
+ #game .scroll:has(.wildTrust){padding:9px 12px}
+ .wildTrust{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px 14px;align-items:center}
+ .trustVista{grid-row:span 3;align-self:stretch;align-content:stretch;grid-template-rows:1fr auto}
+ .trustPose{height:100%;min-height:86px}
+ .trustVista p{font-size:15px;padding:4px 4% 9px}
+ .trustChoices{gap:6px}
+ .trustChoices button{font-size:14px;padding-block:5px 8px;gap:3px}
+ .trustChoices button.suggested{padding-top:4px}
+ #trustHint{font-size:14px}
+ #game .wildTrust .trustAlt .btn{padding:5px 8px;font-size:14px}
 }

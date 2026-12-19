@@ -42,7 +42,7 @@ console.log('64 conflicting Cinder Cay states, route recovery, automatic checkpo
 S.crests=3;travel(3);S.flags={meet3:1,trace3:1,guard3:1,span3:1,rescue3:1};
 enterVault();interact('seal2');closeUI();interact('seal1');closeUI();
 S.x=31;S.y=39;quitGame();playSlot(0);
-assert.equal(zoneName(),'Lower galleries');assert.equal(taskName(),'Wake Luna');
+assert.equal(zoneName(),'Lower galleries');assert.equal(taskName(),'Light the Luna seal');
 assert.equal(objective(),'seal3');go('seal3');
 assert.match(over.innerHTML,/A tree remembers/);
 assert.deepEqual(Array.from(over.innerHTML.matchAll(/onclick="deviceTap\((\d)\)"/g),m=>Number(m[1])),[0,1,2,3]);
@@ -75,9 +75,9 @@ for(const picks of attempts){
 [1,3,2,0].forEach(deviceTap);
 assert.deepEqual(deviceState.values,[1,3]);
 [0,2].forEach(deviceTap);
-assert.match(over.innerHTML,/All seals awake/);assert.equal(S.items.brew,nectar+1);
+assert.match(over.innerHTML,/All seals lit/);assert.equal(S.items.brew,nectar+1);
 assert.equal(chapterState().lunaPicks,undefined);assert.ok(has('device')&&has('seal3-'));
 nextScene();quitGame();playSlot(0);
 assert.equal(taskName(),'Face Yara');assert.equal(objective(),'warden');assert.ok(bestTrail(thingsMap.get('warden')));
 touchSeal(3);assert.equal(S.items.brew,nectar+1);
-console.log('Wake Luna passed all 24 orders, correction, undo, reset, reload, single reward and onward route to Yara.');
+console.log('The Luna seal passed all 24 orders, correction, undo, reset, reload, single reward and onward route to Yara.');

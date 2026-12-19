@@ -13,6 +13,10 @@ const test=()=>{
  for(const [w,h] of [[320,568],[393,852],[844,390],[1024,768],[1363,936],[1920,1080],[2560,1080]]){
   const unit=camera.measure(w,h),lens=camera.optics(w,h,unit,32.8,42.2);
   assert(lens.scale(40)<unit&&lens.scale(43)>unit);
+  assert(w/unit>=10.8&&h/unit>=11.6,'room to see the next turn');
+  assert(lens.centre>=h*.50&&lens.centre<=h*.55&&lens.edge<h*.12);
+  assert(lens.scale(lens.bottom)/lens.scale(lens.top)<1.25,'keep touch targets comparable at either end');
+  assert((lens.Y(43.2)-lens.Y(42.2))/unit>.9,'vertical and horizontal pace match');
   assert(lens.top<42&&lens.bottom>42&&lens.edge>0);
   for(let x=.1;x<1;x+=.08)for(let y=.26;y<1;y+=.05){
    const [a,b]=lens.inverse(w*x,h*y);

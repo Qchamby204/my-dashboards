@@ -61,8 +61,14 @@ await travelOnFoot(4);assert.equal(lineWins(),4);assert(coals().lining);
 const completion=JSON.stringify(S);
 for(let ending of [0,1]){
  S=retainSlot(JSON.parse(completion));showMap();curtain();pass();
- for(let k of [1,3,5,7])newNote(k);keepFinalTune();through(ending);
- assert.equal(coals().ending,ending+1);assert.equal(coalProgress(),10);assert.equal(coals().tune.join(''),'1357');callCantara();assert(!B);
+ assert.equal((over.innerHTML.match(/aria-pressed="false"/g)||[]).length,8);
+ setStop(0);setStop(1);setStop(10);saveService();
+ assert(!coals().stops);assert.equal(serviceDraft[0],1);
+ for(let k of [3,5,7])setStop(k);
+ assert.equal((over.innerHTML.match(/class="connected"/g)||[]).length,3);
+ saveService();through(ending);
+ assert.equal(savedStops({tune:[5,2,0,7]}).join(''),'1247');
+ assert.equal(coals().ending,ending+1);assert.equal(coalProgress(),10);assert.equal(coals().stops.join(''),'1357');callCantara();assert(!B);
  visitStop(0);assert.equal(inside.n,12)
 }
 S.crests=3;callCantara();pass();assert(legendFight());assert.equal(opponent().id,132);

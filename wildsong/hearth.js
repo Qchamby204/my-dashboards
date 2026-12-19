@@ -3,7 +3,7 @@ const rooms=[
  ['Kip’s bakery',50,[[19,29,'Oven'],[54,35,'Baker Kip'],[85,29,'Upstairs']]],
  ['The attic',48,[[27,36,'Telescope'],[62,21,'Wall map'],[86,47,'Rest']]],
  ['Cider barn',49,[[15,43,'Nursery'],[49,28,'Orchard'],[82,36,'Press']]],
- ['Bell tower',51,[[17,34,'Owl nest'],[50,31,'Bell ropes'],[83,34,'Tolliver']]],
+ ['Bell tower',51,[[17,34,'Owl nest'],[50,31,'Brass tags'],[83,34,'Tolliver']]],
  ['The Lark',48,[[20,38,'Logbook'],[51,19,'Helm'],[77,54,'Hatch']]],
  ['Flooded hold',52,[[17,25,'Bilge pump'],[78,39,'Collectors'],[50,15,'Cabin']]],
  ['Captain’s cabin',53,[[15,36,'Ledger'],[52,20,'Mirror'],[79,47,'Lantern']]]
@@ -14,7 +14,7 @@ function visitRoom(n){
  if(n>=7)return visitKeyRoom(n-7);
  if(!bellCoast()||!rooms[n]||n>=4&&!s.tower||n===5&&!s.deck||n===6&&!s.defended)return;
  const [label,who,spots]=rooms[n],guest=n===1&&s.choice===1?53:n===5&&s.defended?48:n===6&&s.choice?null:who;
- const prompts=['Kip keeps a bun in the window for a ship that never came home.','One lens points straight at the bell tower.','Bea needs a hand in the orchard. The nursery is open to visiting crews.','Three bronze bells hang over a fourth, small and silver.',s.deck?'A ladder leads into the flooded hold.':'Something has jammed the wheel. A page flutters at the rail.',s.defended?'The cabin is open.':s.hold?'Nix has your back. Challenge the Collectors.':'Water sweeps across the planks. Reach the pump to drain the hold.',s.choice?'A pale fin glides past the glass.':s.boss?'Ivo has left a choice in your hands.':'Someone knocks from the other side of the mirror.'];
+ const prompts=['Kip keeps a bun in the window for a ship that never came home.','One lens points straight at the bell tower.','Bea needs a hand in the orchard. The nursery is open to visiting crews.','Three bronze bells hang above a locked panel. A silver glint shines through the crack.',s.deck?'A ladder leads into the flooded hold.':'Something has jammed the wheel. A page flutters at the rail.',s.defended?'The cabin is open.':s.hold?'Nix has your back. Challenge the Collectors.':'Water sweeps across the planks. Reach the pump to drain the hold.',s.choice?'A pale fin glides past the glass.':s.boss?'Ivo has left a choice in your hands.':'Someone knocks from the other side of the mirror.'];
  inside={n,x:46,y:88};
  const pins=spots.map(([x,y,title],j)=>'<button class="brassPin" style="left:'+x+'%;top:'+y+'%" onclick="event.stopPropagation();walkSpot('+j+')" aria-label="'+title+'">'+(j+1)+'</button>').join('');
  const actions=spots.map((spot,j)=>'<button onclick="walkSpot('+j+')"><i>'+(j+1)+'</i>'+spot[2]+'</button>').join('');
@@ -69,7 +69,7 @@ function enterSpot(n,j){
  if(n>=4)return wreckAction(n,j);
  if(n===0){
   if(j===2)return visitRoom(1);
-  if(j===1)return festivalSceneAt(0,[[50,s.ending?'Ivo wants his bun with apples now. It’s the first time in twelve years I’ve had to ask him.':'I baked twelve buns the night the Lark sailed. Orlo came back for eleven. For twelve years I’ve left the last one in the window.'],[50,s.star?'Look for a blue bottle in each vault. Bring all eight verses to my friend at the beacon.':'Nix left the telescope upstairs. Stand on the old sea chest if you need a little height.']],()=>visitRoom(0),'Back to the bakery');
+  if(j===1)return festivalSceneAt(0,[[50,s.ending?'Ivo wants his bun with apples now. It’s the first time in twelve years I’ve had to ask him.':'I baked twelve buns the night the Lark sailed. Orlo came back for eleven. For twelve years I’ve left the last one in the window.'],[50,s.star?'Look for a blue bottle in each vault. Bring all eight messages to my friend at the beacon.':'Nix left the telescope upstairs. Stand on the old sea chest if you need a little height.']],()=>visitRoom(0),'Back to the bakery');
   healAll();
   if(!s.bun){s.bun=true;S.items.tonic+=2;save();return roomMsg(0,'A dozen hot buns','Kip splits one six ways for your party. Everyone has full health and moves again. Two nectars are tucked in the bag.')}
   return roomMsg(0,'Warm by the fire','Hot apple buns and a nap by the oven restored your whole party.')
@@ -78,19 +78,19 @@ function enterSpot(n,j){
   if(j===2)return loftRest();
   if(j===1)return coastChart();
   if(s.choice===1)return festivalSceneAt(1,[[53,'Nix drew a star beside every little boat. See that one by the light? That’s us.'],[48,'He’s started naming the gulls. Apparently the big one’s called Kip.']],()=>visitRoom(1),'Step back');
-  if(s.star)return roomMsg(1,'Through the lens','On the tallest bell, a rising sun catches the light. Ring it first.');
-  return giveClue('star',[[50,'Turn the brass ring. Easy now. See that little figure in the tower?'],['A childhood game','A boy holds a paper sun over his head. Below it he has traced a single line in the dust.'],[48,'Sun first. I used to stand here, and he’d send me messages from the bells.']],1)
+  if(s.star)return roomMsg(1,'Through the lens','The top bell faces east to catch the sunrise. That’s where the sun tag belongs.');
+  return giveClue('star',[[50,'Turn the brass ring. Easy now. See that little figure in the tower?'],['A childhood game','A boy holds a paper sun over his head. Below it he has traced a single line in the dust.'],[48,'There’s a brass sun under the lens. One dent. That means the top bell. Ivo always picked that one.']],1)
  }
  if(n===2){
   if(!j)return nursery();
   if(j===2)return festivalSceneAt(2,[[49,s.farm?'That brass leaf is from the middle bell. Keep it safe.':'I found a bell cord tangled up in the apple press. Then my littlest Pomwool ran off with the brass tag.'],[49,'She’ll go straight for a windfall. Lay a trail from the orchard to the pen, would you?']],()=>visitRoom(2),'Back to the barn');
   if(s.farm)return portWild(113,2);
-  if(!s.race)return roomMsg(2,'A shuttered gate','Bea is helping with the festival drums. Meet Lumi and challenge Nix to bring the family home.');
+  if(!s.race)return roomMsg(2,'A shuttered gate','Bea is hanging lanterns for the festival. Meet Lumi and challenge Nix to bring the family home.');
   herd={at:20,apples:0,moves:0};return orchard()
  }
  if(j===0)return portWild(109,3);
  if(j===1)return bellRopes();
- festivalSceneAt(3,[[51,'I made that silver bell for the boy. He used to ring it when he heard the other three. All the families down on the quay would look up and wave.'],[51,'The high one catches the sky. The middle one looks to the orchard. The low one hangs over the water.']],()=>visitRoom(3),'Back to the ropes')
+ festivalSceneAt(3,[[51,'I made that silver bell for the boy. He used to ring it when he heard the other three. All the families down on the quay would look up and wave.'],[51,'The high one catches the sky. The middle one looks to the orchard. The low one hangs over the water.']],()=>visitRoom(3),'Back to the tags')
 }
 function loftRest(){
  const s=portState();
@@ -138,15 +138,29 @@ function hatchEgg(){
  const room=S.team.length<6;(room?S.team:S.reserve).push(m);save();hud();song([392,494,587,784,1175]);
  festivalSceneAt(2,[[49,'Keep still. The first sound it hears is the one it’ll come running to.',{partner:m.id}],['A new voice',names[m.id]+' hatched with the '+instincts[m.instinct][0]+' instinct and joined your '+(room?'party':'reserve')+'.',{partner:m.id}]],()=>visitRoom(2),'Welcome home')
 }
-function bellRopes(seq=''){
+// The three witnesses identify a tag by its stamp and its number of dents.
+// Match each tag to the physical bell. A wrong answer never loses a tag.
+function bellRopes(placed=0,hint=''){
  const s=portState();
- if(s.tower)return msg('A silver echo','The fourth bell answers you from the Lark.',()=>go('lark'),'Visit the ship');
- const ready=s.star&&s.farm&&s.hook;
- if(seq.length===3&&seq==='012'){
-  s.tower=true;s.storm=true;giveTickets(5);hud();
-  return festivalSceneAt(3,[['Three bells','A sun. A leaf. A moon. On the third note a terrible silence falls over the harbour.',{notes:[523,494,392]}],[53,'Four!',{notes:[1047],shake:true}],[48,'The Lark! Get to the ship before the Collectors. I’ll meet you below deck.']],()=>go('lark'),'Board the Lark')
- }
- festivalPanel('The fourth note','<div class="stack"><div class="witness">'+clueStamps()+'</div><p>'+(ready?(seq.length===3?'The chord fades. Try sky, land, then sea.':'Ring the bells from highest to lowest. The boy will answer the last note.'):'Find the three witnesses before you pull the ropes. Tap a clue above to visit its location.')+'</p>'+(ready?'<div class="padRow">'+[2,0,1].map((k,j)=>'<button class="drum tone'+j+'" onclick="pullRope(\''+(seq.length===3?'':seq)+'\','+k+')">'+ico(['sun','leaf','moon'][k])+['Sun','Leaf','Moon'][k]+'</button>').join('')+'</div><b class="center">'+[0,1,2].map(j=>['Sun','Leaf','Moon'][seq[j]]||'○').join('  •  ')+'</b>':btn('Journal','portBoard()','sea'))+'</div>',()=>visitRoom(3))
+ if(s.tower)return msg('A silver bell','The fourth bell is aboard the Lark.',()=>go('lark'),'Visit the ship');
+ if(!(s.star&&s.farm&&s.hook))return festivalPanel('The fourth bell','<div class="stack"><p>Find the three witnesses to recover the missing tags. Pick a clue to visit its location.</p><div class="witness">'+clueStamps()+'</div>'+btn('Festival journal','portBoard()','sea')+'</div>',()=>visitRoom(3));
+ const marks=['sun','leaf','moon'],names=['Sun','Leaf','Moon'],bells=['Top • Sky','Middle • Orchard','Bottom • Sea'];
+ const tag=[1,2,0].find(i=>!(placed&(1<<i)));
+ const slots=bells.map((v,i)=>{
+  const matched=placed&(1<<i);
+  return btn(ico('bell')+v+' '+ico(matched?marks[i]:'help')+(matched?names[i]:''),'fitBellTag('+placed+','+i+')',matched?'small':'sea',!!matched)
+ }).join('');
+ festivalPanel('The fourth bell','<div class="stack"><div class="playbill"><small>Return the brass tag</small><h2>'+ico(marks[tag])+names[tag]+' • '+'◆'.repeat(tag+1)+'</h2></div>'+
+  '<p>Count the diamonds from the top down. Which bell takes this tag?</p>'+slots+
+  '<small role="status">'+(hint||'Tolliver kept a place for Ivo’s silver bell.')+'</small></div>',()=>visitRoom(3))
 }
-function pullRope(seq,n){tone([523,494,392][n],.36,.09,'triangle');bellRopes(seq+n)}
-
+function fitBellTag(placed,n){
+ const s=portState();
+ if(s.tower||!s.star||!s.farm||!s.hook||![0,2,6].includes(placed))return;
+ const tag=[1,2,0].find(i=>!(placed&(1<<i)));
+ if(n!==tag)return bellRopes(placed,['Look up towards the sky.','Leaves grow beside the orchard.','The moon reflects in the water.'][tag]);
+ placed|=1<<tag;
+ if(placed!==7)return bellRopes(placed,'The tag fits. Try the next one.');
+ s.tower=true;s.storm=true;giveTickets(5);hud();
+ festivalSceneAt(3,[['The last tag','The latch slides open. Behind the bells, a little silver hook hangs empty.'],[53,'You’re missing one!',{shake:true}],[48,'That silver flash on the water… The Lark! Get to the ship before the Collectors. I’ll meet you below deck.']],()=>go('lark'),'Board the Lark')
+}

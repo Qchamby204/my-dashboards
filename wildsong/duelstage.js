@@ -139,7 +139,7 @@ const duelStageArt=(()=>{
   strip.setAttribute('aria-hidden','true');
   strip.innerHTML=`<div class="stagePlate" style="${card(t)}">
    <img class="stageCut" src="${attackArt(actor.id,alternate)}" alt="">
-   <div class="stageTechnique"><span>${gem(t)}${name(actor)}${m.finale?' · Finale':''}</span>
+   <div class="stageTechnique"><span>${gem(t)}${name(actor)}${m.finale?' · Surge':''}</span>
    <strong>${m.name}</strong></div></div>`;
   $('stageBank').append(strip);return strip
  }

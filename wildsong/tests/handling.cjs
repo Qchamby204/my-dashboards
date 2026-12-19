@@ -66,6 +66,32 @@ function exercise(){
  position();pointer(canvas,'down',...point);pointer(canvas,'move',point[0]+40,point[1]);tick();
  assert.equal(S.x,33);assert(!targetTile);
  pointer(canvas,'up',point[0]+40,point[1]);tick();assert.equal(S.x,33);
+ // One finger can hand navigation to the other. A late release on the
+ // original control must neither erase the target nor reopen the lens.
+ position();down(...right);tick();
+ pointer(canvas,'down',...point,2);pointer(canvas,'up',...point,2);
+ up(...right);assert.deepEqual(targetTile,[34,39]);assert.equal(path.length,4);
+ position();pointer(canvas,'down',...point,2);runTimer(310);assert(fieldHands.aiming());
+ down(...right);tick();assert(!fieldHands.aiming());
+ pointer(canvas,'up',...point,2);up(...right);tick();
+ assert.equal(S.x,33);assert(!walkingRoute());
+ // The lift may be the only sample of a short swipe or final aim motion.
+ position();pointer(canvas,'down',...point);pointer(canvas,'up',point[0]+40,point[1]);tick();
+ assert.equal(S.x,33);assert(!targetTile);
+ position();pointer(canvas,'down',...point);runTimer(310);pointer(canvas,'up',...at(35,39));
+ assert.deepEqual(targetTile,[35,39]);
+ position();setCell(32,41,'X');
+ const slide=touchpoints.plan(36,38);
+ assert.equal(slide.steps.length,8);assert.equal(slide.steps[0],3);
+ let a=32,b=42;
+ for(const d of slide.steps){
+  a+=dirs[d][0];b+=dirs[d][1];
+  assert(passable(a,b));assert(Math.abs(a-32+b-42)<=1,'resume the original line past a wall')
+ }
+ position();setCell(36,38,'X');
+ const edge=touchpoints.plan(36,38);
+ assert(edge.blocked);assert.equal(edge.steps.length,7);
+ assert(edge.steps.slice(1).filter((d,i)=>edge.steps[i]!==d).length>=4,'approach a blocked tap along the line');
  position();
  touchpoints.mark(spot,point[0],point[1]+15,60,65);
  pointer(canvas,'down',...point);runTimer(310);assert(fieldHands.aiming());
@@ -153,6 +179,31 @@ function exercise(){
  S.x=spot.x;S.y=spot.y+1;clock=0;setCell(spot.x,spot.y,'X');nearby();
  down(...north);tick();up(...north);assert.equal(opened,null);
  fieldHands.action();assert.equal(opened,'shop');
+ // Use the real landing loop. Changing display cadence must not alter travel
+ // speed or drop the final tile, and a touch must land in the displayed frame.
+ for(const hz of [30,60,90,120]){
+  position();wideView=false;motionLow=false;sizeMap();
+  const start=S.steps,ms=1000/hz;
+  fieldStride.reset();path=Array(6).fill(3);targetTile=[38,42];S.safe=100;
+  const seen=[];
+  renderMap=now=>{
+   fieldStride.frameCamera(now);const v=coastlineCamera.view();
+   assert(Math.hypot(camX-tx,camY-ty)<=.321);
+   const point=v.inverse(v.X(37,43),v.Y(43));
+   assert(Math.abs(point[0]-37)<1e-6&&Math.abs(point[1]-43)<1e-6);
+   seen.push(camX)
+  };
+  tick(ms);
+  const began=t,expected=stepMs*6;
+  while(clock||path.length){tick(ms);assert(t-began<1500)}
+  assert(Math.abs(t-began-expected)<ms+.001,'route time at '+hz+' Hz');
+  assert.equal(S.steps,start+6);assert.equal(S.x,38);
+  for(let i=0;i<hz*.4;i++)tick(ms);
+  assert(seen.every((x,n)=>n===0||x>=seen[n-1]-.001),'camera never backtracks on a straight run');
+  assert.equal(camX,38);assert.equal(camY,42);
+  assert(!walkingRoute())
+ }
+ position();
  const saved=JSON.stringify(S);
  fieldHands.options(menu);assert(controls.hidden);fieldHands.set('layout',2);fieldHands.set('speed',0);
  assert.equal(controls.dataset.layout,'right');const slow=fieldHands.stepTime();fieldHands.set('speed',2);

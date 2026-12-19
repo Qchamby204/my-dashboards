@@ -111,16 +111,19 @@ function onKey(e){
 function walk(d){
  let x=S.x+dirs[d][0],y=S.y+dirs[d][1];dir=d;
  if(!passable(x,y)){nearby();return}
- fromX=buddyX;fromY=buddyY;oldX=S.x;oldY=S.y;S.x=x;S.y=y;stepMs=fieldHands.stepTime();clock=stepMs;S.steps++;S.safe=Math.max(0,S.safe-1);if(S.quiet>0&&!--S.quiet)toast('The quiet bell faded.');
+ fromX=buddyX;fromY=buddyY;oldX=S.x;oldY=S.y;S.x=x;S.y=y;stepMs=fieldHands.stepTime();clock=stepMs;S.steps++;S.safe=Math.max(0,S.safe-1);if(S.quiet>0&&!--S.quiet)toast('The scent veil faded.');
 }
 function draw(t){
  requestAnimationFrame(draw);
- const dt=Math.min(stepMs,t-(prev||t));prev=t;
+ const dt=Math.max(0,Math.min(stepMs,t-(prev??t)));prev=t;
  if(mode!=='map'||over.firstElementChild)return;
+ // Keep fractional time on a continuous path. Long frames can finish
+ // one step, but never skip a tile, a trigger or an opportunity to turn.
+ const carry=clock?Math.min(34,Math.max(0,dt-clock)):0;
  if(clock){
  clock=Math.max(0,clock-dt);tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs;
  if(!clock){
- if(bellCoast())portWalk();if(keyCoast())keyStep();if(cinderCoast())coalStep();if(onMainland()){discoverTrail();visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
+ if(bellCoast())portWalk();if(keyCoast())keyStep();if(onMainland()){discoverTrail();visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
  if(firstShoreStep())return;
  if(trainerIntercept())return;
  if(wildMeadow.arrive())return;
@@ -133,14 +136,26 @@ function draw(t){
  }}
  if(!clock&&!busy&&mode==='map'&&!over.innerHTML){
  const d=fieldHands.next(t);
- if(d>=0){walk(d);if(clock)dir=fieldHands.facing(d)}
+ if(d>=0){
+  walk(d);
+  if(clock){
+   dir=fieldHands.facing(d);
+   if(carry){
+    clock-=Math.min(clock*.6,carry);
+    if(motionLow){
+     tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;
+     buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs
+    }
+   }
+  }
+ }
  }
  const settling=mode==='map'&&fieldStride.advance(t);
  if(mode==='map'&&(t-frame>35||clock||keys.size||settling)){frame=t;renderMap(t)}
 }
 function renderMap(t){
  if(motionLow)t=0;
- camX=tx;camY=ty;const ww=innerWidth,hh=innerHeight,u=unit;
+ fieldStride.frameCamera(t);const ww=innerWidth,hh=innerHeight,u=unit;
  const view=coastlineCamera.view();touchpoints.begin();
  const X=view?.X||(x=>Math.round(ww*.5+(x-camX)*u)),Y=view?.Y||(y=>Math.round(hh*.5+(y-camY)*u));
  c.imageSmoothingEnabled=true;
@@ -176,8 +191,8 @@ function renderMap(t){
  let x=X(p.x,p.y+.43),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
  if(view){
-  if(y<view.edge+hh*.03)continue;
-  c.globalAlpha=lim((y-view.edge-hh*.035)/(hh*.107),.01,1);
+  if(y<view.edge+hh*.012)continue;
+  c.globalAlpha=lim((y-view.edge-hh*.012)/(hh*.084),.01,1);
   if(!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
  if(p.id==='camp'&&onMainland()&&firelight.draw(p,t,x,y,u,palX)){
@@ -246,9 +261,9 @@ function renderMap(t){
  if(!illustration&&!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!illustration&&!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
  if(view){
   const bx=X(palX,buddyY+.43);
-  if(!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<view.centre+u*.28&&
-   (Math.abs(x-ww*.5)<w*.43+baseUnit*.39||!mount()&&Math.abs(x-bx)<w*.42+baseUnit*.28)){
-   c.globalAlpha*=lim(.17+.72*((view.centre+u*.28-y+h)/u<.32?1-(view.centre+u*.28-y+h)/u/.32:0),.17,1)
+  if(!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<Y(ty)+u*.28&&
+   (Math.abs(x-X(tx,ty+.43))<w*.43+baseUnit*.39||!mount()&&Math.abs(x-bx)<w*.42+baseUnit*.28)){
+   c.globalAlpha*=lim(.17+.72*((Y(ty)+u*.28-y+h)/u<.32?1-(Y(ty)+u*.28-y+h)/u/.32:0),.17,1)
   }
  }else if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
@@ -324,16 +339,16 @@ function interact(id){
  case 'shop':shopUI();break;
  case 'heal':healAll();song([393,494,587,784]);msg('Rest house','<h3>Fully rested</h3><div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
  case 'extra':{
- let text=won?'I’ve been working on a new arrangement. How about an encore?':'The best fishing is just before sunrise. Until then, how about a match? I’ll put a prism chime on the line.';
+ let text=won?'Caught a big one yesterday. Think you can still beat me?':'The best fishing is just before sunrise. Until then, how about a match? I’ll put a Prism crystal on the line.';
  if(localLegend(i))finnTale(i,text);else talk('Fisher Finn',7,text,'Battle • Lv. '+a.l,()=>startBattle(id,a.extra,a.l,'Fisher Finn'),closeUI);break}
  case 'chest':case 'relic':
  if(won)return;
  S.flags[id+i]=1;if(id==='chest'){S.items.chime+=4;S.items.brew+=2}else{S.items.prism+=3;S.items.seed+=2}
  S.coins+=60;decorateMap();save();nearby();renderMap(performance.now());song([523,659,784]);
- msg('Hidden treasure','<img src="obj/11.webp" width="94" alt=""><p>You found 60 coins, '+(id==='chest'?'4 chimes and 2 moon nectars.':'3 prism chimes and 2 wake seeds.')+'</p>');break;
+ msg('Hidden treasure','<img src="obj/11.webp" width="94" alt=""><p>You found 60 coins, '+(id==='chest'?'4 Trail crystals and 2 moon nectars.':'3 Prism crystals and 2 wake seeds.')+'</p>');break;
  case 'home':{
  let q=a.w[1];
- if(!won&&S.caught.includes(q)){S.flags[id+i]=1;S.items.prism+=4;S.coins+=110;save();talk('Field researcher',5,'That’s it! Your notes on '+names[q]+' complete my field study. Take these 4 prism chimes and 110 coins.','Thanks');break}
+ if(!won&&S.caught.includes(q)){S.flags[id+i]=1;S.items.prism+=4;S.coins+=110;save();talk('Field researcher',5,'That’s it! Your notes on '+names[q]+' complete my field study. Take these 4 Prism crystals and 110 coins.','Thanks');break}
  talk('Field researcher',5,won?'My field notes are complete. You can find rare wildlings at an echo stone.':'I’m studying '+names[q]+'. Catch one in the grass and come back for a reward. I just need to see your field guide.','Got it');break}
  case 'stone':puzzle('echo');break;
  case 'port':mapUI(true);break;
@@ -343,38 +358,86 @@ function interact(id){
  break
  }
 }
-let pattern=[],progress=0,tuneKind='',answerOrder=[],riddle='';
-const notes=[262,330,392,523],tones=['Dawn','Rain','Leaf','Dusk'];
+// Each hall's chart is a continuous trail from the west arrow to the crest.
+// The legacy "tune" flag still marks a hall that has already been opened.
+const hallRoutes=[
+ [0,3,4,1,2,5], [3,0,1,4,5,2],
+ [0,1,2,5,4,3,6,7,8], [6,7,8,5,4,3,0,1,2],
+ [0,3,6,7,4,1,2,5,8], [6,3,0,1,4,7,8,5,2],
+ [0,1,4,3,6,7,8,5,2], [6,7,4,3,0,1,2,5,8]
+];
+let routeChart=null;
 function puzzle(kind){
- tuneKind=kind;progress=0;
- const echo=kind==='echo',i=S.i;
- pattern=Array.from({length:echo?4:Math.min(6,3+Math.floor(i/2))},(_,j)=>Math.floor(rd(j+3,i+(echo?70:2))*4));
- if(new Set(pattern).size<2)pattern[0]=(pattern[0]+1)%4;
- answerOrder=pattern.map((_,j)=>j);
- riddle='Play the notes from left to right.';
- if(!echo){
- switch(i){
- case 1:riddle='The tide pulls back. Play the notes from right to left.';answerOrder.reverse();break;
- case 2:riddle='The forge echoes twice. Play each note twice before moving right.';answerOrder=answerOrder.flatMap(n=>[n,n]);break;
- case 3:riddle='Follow the tree rings. Start on the left, then the right, and work inwards.';answerOrder=[0,3,1,2];break;
- case 4:riddle='A windmill turns. Start on the third note, play to the right, then finish with the first two.';answerOrder=[2,3,4,0,1];break;
- case 5:riddle='The mirror replies. Play all five notes, then play all five in reverse.';answerOrder=[0,1,2,3,4,4,3,2,1,0];break;
- case 6:riddle='One voice, then the other. Play the odd positions first (1, 3, 5), then the even ones (2, 4, 6).';answerOrder=[0,2,4,1,3,5];break;
- case 7:riddle='Two voices meet. Begin with the middle pair (3, 4), then work outwards (2, 5, 1, 6).';answerOrder=[2,3,1,4,0,5];break;
- }}
- drawNotes();if(sound)playNotes()
+ const i=S.i,echo=kind==='echo';
+ if(!onMainland()||B||mode!=='map')return;
+ if(!echo&&(has('tune')||S.crests<=i&&(!has('deep')||i===7&&S.choir<4)))return;
+ const route=hallRoutes[echo?(i+1)%2:i],tiles=[];
+ route.forEach((n,j)=>{
+  // Endpoints run clockwise from the east. A straight section repeats after two turns.
+  const a=j?[1,3,-1,-3].indexOf(route[j-1]-n):2;
+  const b=j+1<route.length?[1,3,-1,-3].indexOf(route[j+1]-n):0;
+  const straight=Math.abs(a-b)===2;
+  const turns=j===1||j>1&&(j+i)%3===0?-1:j>1&&!echo&&i>3&&j%3===1?-2:0;
+  tiles[n]={a,b,straight,turns}
+ });
+ routeChart={route,tiles,i,echo,owner:S};
+ const squares=tiles.map(({a,b,straight},n)=>{
+  const angle=straight?a:(a+1)%4===b?a:b;
+  const d=straight?'M0 24H48':'M48 24Q24 24 24 48';
+  return '<button id="chartTile'+n+'" onclick="turnChart('+n+')" style="--base:'+angle*90+'deg"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="'+d+'"/><path d="'+d+'" class="chartTrack"/></svg></button>'
+ }).join('');
+ const title=echo?'Echo stone':locationData().crest+' Hall';
+ modal(title,`<div class="stack center" id="routeChart">
+  <p>Tap a tile to turn it. Join every section from the arrow to the ${echo?'paw print to find a rare wildling':'crest to open the hall'}.</p>
+  <div class="chartField" style="--land:url(${bgLocal()})">
+   <div class="chartGrid"><i style="top:${(route[0]+1.5)*100/route.length}%">${ico('arrow')}</i>
+   ${squares}<i style="bottom:${(route.length-route.at(-1)+.5)*100/route.length}%">${ico(echo?'team':'crest')}</i></div>
+  </div>
+  <small id="chartProgress" role="status"></small>
+  ${btn('Hint','chartHint()','small')}
+ </div>`,()=>{routeChart=null;closeUI()});
+ showChart()
 }
-function playNotes(){
- if(!sound){audioInit();sound=true;answerOrder.forEach((n,j)=>tone(notes[pattern[n]],.36,.064,'triangle',j*.39));sound=false;return}
- answerOrder.forEach((n,j)=>tone(notes[pattern[n]],.36,.064,'triangle',j*.39))
+function currentChart(){
+ return routeChart&&routeChart.owner===S&&routeChart.i===S.i&&mode==='map'&&!B&&onMainland()&&over.innerHTML.includes('id="routeChart"')
 }
-function drawNotes(){
- let echo=tuneKind==='echo';
- modal(echo?'Echo stone':'The '+locationData().crest+' Hall','<div class="center stack"><div>'+(echo?'A rare voice answers the stone. ':'')+riddle+'</div><div class="actions notes">'+pattern.map((v,j)=>'<span style="color:'+cols[[2,3,1,8][v]]+'">'+ico(['sun','drop','leaf','moon'][v])+'<small>'+(j+1)+'</small></span>').join('')+'</div><div class="beats">'+answerOrder.map((v,j)=>'<i class="'+(j<progress?'hit':'')+'"></i>').join('')+'</div><div class="grid">'+tones.map((n,j)=>btn(ico(['sun','drop','leaf','moon'][j])+n,'hitNote('+j+')','note'+j)).join('')+'</div><button class="sub" onclick="playNotes()">Listen to the melody</button></div>')
+function chartTurns(n){
+ const {straight,turns}=routeChart.tiles[n],period=straight?2:4;
+ return (period-turns%period)%period
 }
-function hitNote(n){
- tone(notes[n],.35,.08);
- if(n!==pattern[answerOrder[progress]]){progress=0;toast('Try again from the first note.');drawNotes();return}
- if(++progress<answerOrder.length){drawNotes();return}
- closeUI();flash();if(tuneKind==='echo')encounter(locationData().rare);else{S.flags['tune'+S.i]=1;save();interact('gym')}
+function showChart(hint=-1){
+ const {tiles,route}=routeChart;
+ const links=tiles.map(({a,b,turns})=>[(a+turns+4)%4,(b+turns+4)%4]);
+ const lit=new Set();
+ let n=route[0],entry=2,reached=false;
+ // Only a physically connected path lights up. Never wrap through a row edge.
+ while(links[n]?.includes(entry)&&!lit.has(n)){
+  lit.add(n);
+  const exit=links[n].find(k=>k!==entry);
+  if(exit===0&&n===route.at(-1)){reached=true;break}
+  if(exit===0&&n%3===2||exit===2&&n%3===0)break;
+  n+=[1,3,-1,-3][exit];entry=(exit+2)%4
+ }
+ tiles.forEach(({turns},k)=>{
+  const el=$('chartTile'+k);
+  el.style.setProperty('--turn',turns*90+'deg');
+  el.classList.toggle('lit',lit.has(k));el.classList.toggle('chartHint',k===hint);
+  el.setAttribute('aria-label','Row '+(1+Math.floor(k/3))+', column '+(1+k%3)+', '+links[k].map(x=>['right','down','left','up'][x]).join(' and ')+(lit.has(k)?', connected':'')+'. Rotate clockwise.')
+ });
+ const progress=lit.size<tiles.length?lit.size+' of '+tiles.length+' sections connected':'Turn the last tile toward the exit.';
+ $('chartProgress').textContent=hint<0?progress:'Row '+(1+Math.floor(hint/3))+', column '+(1+hint%3)+' • Turn '+chartTurns(hint)+'×';
+ return reached&&lit.size===tiles.length
+}
+function chartHint(){
+ if(!currentChart())return;
+ showChart(routeChart.route.find(n=>chartTurns(n)))
+}
+function turnChart(n){
+ if(!currentChart()||!Number.isInteger(n)||!routeChart.tiles[n])return;
+ const {echo,tiles}=routeChart;
+ tiles[n].turns++;
+ if(!showChart())return;
+ routeChart=null;closeUI();flash();
+ if(echo)return encounter(locationData().rare);
+ flag('tune');save();interact('gym')
 }

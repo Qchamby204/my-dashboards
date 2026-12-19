@@ -44,7 +44,7 @@ function toFern(k){
  if(!atFern())return;
  const f=grove(),[id,,x,y]=groves[k];
  if(!f.clear||!(f.visited&1<<k))return go(id);
- S.x=x;S.y=y+2;S.safe=4;save();showMap();whistle();fernRoom(k)
+ S.x=x;S.y=y+2;S.safe=4;save();showMap();fernRoom(k)
 }
 function fernTrainers(){
  modal('Woodland trainers','<div class="stack"><p>Beat all five to open the hidden fifth trail. Walk between the groves to meet trainers along the way.</p>'+[14,15,16,17,18].map(n=>{
@@ -54,12 +54,12 @@ function fernTrainers(){
 }
 function addSun(n){const f=grove();f.seeds=(f.seeds||0)+n;save();if(n>0)song([392,494,587])}
 const fernItems=[
- ['prism',3,'Prism chime','A stronger chime for wild encounters.','chime'],
+ ['prism',3,'Prism crystal','A stronger crystal for wild encounters.','chime'],
  ['seed',3,'Wake seed','Bring back a fallen partner.','leaf'],
- ['honey',6,'Honey cake','Rest the party. Gain a Harmony note in your next forest duel with Linn or Penn.','heart'],
+ ['honey',6,'Honey cake','Rest the party. Gain 1 Charge in your next forest duel with Linn or Penn.','heart'],
  ['compass',8,'Brass compass','Shows how many steps remain on the shortest route through a trail.','map'],
  ['wisp',9,'Firefly jar','A trail of fireflies follows you in the canopy.','sun'],
- ['pink',12,'Petal whistle','Attract a glowing wildling at any of the four habitats. One call.','star']
+ ['pink',12,'Bloom seed','Attract a glowing wildling at any of the four habitats. One call.','star']
 ];
 function fernShop(){
  const f=grove();
@@ -139,7 +139,7 @@ function fernSpot(k,j){
 function fernHabitat(k){
  const f=grove(),id=[0,135,133,137,139][k],grown=f.ending&&S.crests>=4;
  const choice=(n,glow)=>btn((glow?'Glowing ':'')+names[n],'callFern('+k+','+n+','+glow+')',glow?'primary':'sea');
- modal(groves[k][1],'<div class="stack"><div class="fernHab" style="--wood:url('+canopyArt(k)+')">'+img(id)+(grown?img(id+1):'')+'</div><p>Wait quietly and a wildling will approach.'+(f.pink?' Your petal whistle has one call left.':'')+'</p>'+choice(id,false)+(grown?choice(id+1,false):'')+(f.pink?choice(id,true)+(grown?choice(id+1,true):''):'')+'</div>',()=>fernRoom(k))
+ modal(groves[k][1],'<div class="stack"><div class="fernHab" style="--wood:url('+canopyArt(k)+')">'+img(id)+(grown?img(id+1):'')+'</div><p>Wait quietly and a wildling will approach.'+(f.pink?' Your bloom seed has one call left.':'')+'</p>'+choice(id,false)+(grown?choice(id+1,false):'')+(f.pink?choice(id,true)+(grown?choice(id+1,true):''):'')+'</div>',()=>fernRoom(k))
 }
 function callFern(k,id,glow=false){
  const f=grove();if(!atFern()||B||glow&&!f.pink)return;

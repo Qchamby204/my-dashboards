@@ -95,7 +95,7 @@ function gladeMove(i){
  if(g.hard){
   const fresh=!(f.master&1<<k);f.master=(f.master||0)|1<<k;
   if(fresh)S.items.prism+=2;addSun(fresh?6:2);
-  return msg('A fine piece of work',fresh?'Two prism chimes and six sunseeds. Your second challenge here is complete.':'Two sunseeds for a helping hand.',()=>fernRoom(k+1),'Return')
+  return msg('A fine piece of work',fresh?'Two Prism crystals and six sunseeds. Your second challenge here is complete.':'Two sunseeds for a helping hand.',()=>fernRoom(k+1),'Return')
  }
  f.jobs=(f.jobs||0)|1<<k;addSun(4);
  const lines=[

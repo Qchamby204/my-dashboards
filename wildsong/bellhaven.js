@@ -15,7 +15,7 @@ const havens=[
  ['lark','Ghost ship',4,9,55,7.7,7.6,0],
  ['dig','Amber ruins',7,112,10,5.6,5,5],
  ['games','Prize cart',6,44,52,3.5,3.45,0],
- ['duets','Duet court',8,56,52,3.45,3.65,0],
+ ['duets','Doubles court',8,56,52,3.45,3.65,0],
  ['press','Apple press',3,85,80,3.5,3.6,3]
 ];
 const portSite=id=>havens.find(r=>r[0]===id);

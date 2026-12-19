@@ -41,7 +41,6 @@ function renderLine(answer){
  let face=typeof who==='number'?who:null;
  let name=opts.by|| (face===null?who:face===0?(r.opts.opening&&!S?safeText(heroName):player()):castNames[face]);
  let line=typeof sentence==='function'?sentence():sentence;
- if(opts.playCall)line+=whistleKeys();
  const action=opts.ok||(r.n===r.rows.length-1?r.opts.ok||'Continue':'Next');
  let acts=opts.choices?opts.choices.map(([label],i)=>btn(safeText(label),'nextLine('+i+')',i?'':'primary')).join(''):btn(action,'nextLine()','primary');
  speech.innerHTML=`<div class="byline pix">${flare}<span>${name}</span><i></i></div><div class="sceneBody"><p aria-live="polite">${line}</p>${opts.input?'<label class="nameform">Your name <input maxlength="16" value="'+safeText(heroName)+'" id="heroInput" autocomplete="off" autocapitalize="words"></label>':opts.pet?'<label class="nameform crewName">Nickname<input id="starterName" maxlength="12" placeholder="'+names[S.starter]+'" autocomplete="off"></label>':''}<div class="sceneFoot"><div class="pips">${r.rows.map((v,i)=>'<i class="'+(i<=r.n?'lit':'')+'"></i>').join('')}</div><div class="replies">${acts}</div></div></div>`;
@@ -50,11 +49,10 @@ function renderLine(answer){
  // A complete film may replace line zero. Bind the first line we show.
  storyDirection.frame(shot,action,line,!r.directed,nextLine);
  r.directed=true;
- // Leave space for notes the player needs to hear and repeat.
- r.underscore=opts.notes||opts.playCall||opts.hush||opts.chimes||opts.pull||opts.transmission||opts.pet?
+ // Leave room for dialogue, recorded sequences and interactive cues.
+ r.underscore=opts.hush||opts.chimes||opts.pull||opts.transmission||opts.pet?
   null:{mood:shot.mood,isle:r.opts.opening?0:S?.i||0};
  speech.scrollTop=0;
- if(opts.notes)song(opts.notes,.09);
  if(opts.shake&&!motionLow)$('panorama').animate([{translate:'0 0'},{translate:'5px -8px',filter:'brightness(1.7)'},{translate:'-4px 0'},{translate:'0 0'}],{duration:470});
 }
 function nextLine(j){
@@ -70,7 +68,7 @@ function nextLine(j){
  reel=null;chapterSound=false;closeUI();r.end()
 }
 function opening(replay=false){
- firstNotes=[];heroName=replay?S.hero||'Rowan':'Rowan';
+ heroName=replay?S.hero||'Rowan':'Rowan';
  if(replay)return recallBell();
  const end=()=>choose(4);
  reelStart('Bellhaven   /   High water',2,[
@@ -78,7 +76,7 @@ function opening(replay=false){
  ],end,{opening:true,skip:end,ok:'Choose a partner'})
 }
 function newSaveExtras(){
- S.splitTrails=1;S.windways=1;S.voltRevision=1;S.hero=heroName;S.call=0;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
+ S.splitTrails=1;S.windways=1;S.voltRevision=1;S.hero=heroName;S.atlas=2;S.chapter={};S.area='coast';S.log=[];S.charm='';S.charms=[];S.x=hubs[0];S.y=42;
 }
 function upgrade(d){
  if(!d)return d;
@@ -126,5 +124,5 @@ function separateStory(){
 }
 function intro(){
  // Keep the map live on first arrival. The name can also be changed in Party.
- S.intro=false;save();hud();toast('Tap to walk. Hold to aim. Drag to steer.')
+ S.intro=false;save();hud();toast('Tap to walk. Drag to steer.')
 }

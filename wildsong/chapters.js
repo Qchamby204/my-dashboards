@@ -1,12 +1,12 @@
 'use strict';
-// Each chapter carries a local testimony, a decision, a field deduction and a keeper's verse.
+// Each chapter carries a local testimony, a decision, a field deduction and a keeper's challenge.
 const books=[
  {friend:16,site:'Bell arch',prop:10,vault:'Tide caves',door:1,art:4,warden:26,foes:[18,12],boss:19,
  first:['That chain should have lifted a whale. Look at the break. Someone filed it halfway through.','I took a rubbing of the stamp. Look under the Bell arch across the meadow. Keep an eye out for red thread.'],
  trace:['A tiny ship is stamped inside the bronze. A strand of red thread leads through the grille to a nest of cold eggs.','I scratched that ship into Mum’s wheel. Orlo said the Lark sank in open water. Why did they build our gate out of her wreck?'],
  choice:['Give Mira the rubbing','Show Nell the stamp'],answer:['Mira tucks it inside her jacket. “Let me ask Orlo myself.”','Nell rubs a coal-black thumb across the ship. “The metal came from a wreck.”'],
  duel:'I’ve never battled with anybody watching. Stand over there and pretend you can’t see my hands shake.',
- bridge:[17,'A boat has gone aground under the crossing. The bell rope still runs through one of the pulleys. Which sound do we send down the line?',['The festival march','Ada’s three notes','A warning siren'],1,'The pulley rattles at the sound of that whistle. The bridge swings down. I saw a Collector carrying a lamp into the caves.'],
+ bridge:[17,'Look at the lines on that skiff. Which one is already free?',['Bow','Centre','Stern'],1,'The boat slips clear of the bridge. I saw a Collector carrying a lamp into the caves.'],
  inside:'Follow the trail of red thread through the wreck. Chirrup chicks are hiding among the ribs.',
  fight:'Orlo signed a contract to leave this wreck untouched. I’m here to see he keeps his word.',
  discovery:['The log lists eight crossings. The ninth line has been cut away. Someone has drawn tiny footprints in the margin.','Jewelclaw has wedged itself against the flood door. Get it to back away before the tide rises.'],
@@ -34,9 +34,9 @@ const books=[
  {friend:20,site:'Root well',prop:13,vault:'Heartwood',door:3,art:6,warden:11,foes:[30,2,27],boss:31,
  first:['The little ones used to cross from tree to tree. Now every branch bends towards the tower.','Look in the root well. You can read the oldest migration routes there.'],
  trace:['Two rings widen in the water. A flock passes overhead. Beneath it a much larger shadow moves out to sea.','My badge picks up every tracker the tower sends out. It just found one in the roots. My sister wore the other half.'],
- choice:['Let Kit tune the badge','Copy both rings for Yara'],answer:['Kit slips the badge under his coat. “I’ll keep listening even if they dismiss me.”','Yara’s map fills with gold lines that point towards Voltridge.'],
+ choice:['Let Kit trace the signal','Copy both rings for Yara'],answer:['Kit slips the badge under his coat. “I’ll keep listening even if they dismiss me.”','Yara’s map fills with gold lines that point towards Voltridge.'],
  duel:'If she asks, you took the badge. There’s a patrol on the other bank. They need to see us fight.',
- bridge:[20,'The well answers only when you match the roots to the branches. What came after that high call?',['A lower answer','A higher call','Another bell'],0,'The branches knit together above the river. Step lightly. Some of those leaves are older than my village.'],
+ bridge:[20,'The branches need weaving together. Where does the second root go?',['Under','Over','Around'],0,'The branches knit together above the river. Step lightly. Some of those leaves are older than my village.'],
  inside:'The stump has split right through the nursery. Look for tiny footprints on the bark.',
  fight:'A memory can make you believe anything if you only see one half. Show me you can hold two thoughts at once.',
  discovery:['Two immense creatures lead the herds through a wall of water. A beam from the tower drives a wedge between them.','The first test split the migration route. The guardian has protected the last unbroken root for twelve years.'],
@@ -56,7 +56,7 @@ const books=[
  trace:['A woman’s voice speaks a list of names, backwards. Orlo’s is last. The first belongs to a baby named Mira.','I thought I’d forgotten what she sounded like. Could we stay here for one more minute?'],
  choice:['Sit beside Mira','Follow the red thread'],answer:['For once Mira doesn’t race you anywhere. She takes your hand until the last echo fades.','The thread is tied to the missing line from the ship’s log. You keep it safe until Mira is ready.'],
  duel:'Sable sent me here to melt the last recording. I’ll give it to you instead, but I need a witness who can stand up to her.',
- bridge:[21,'A message trapped in ice. You want the words the way the speaker meant them. How will you play it?',['Twice as fast','Over the bells','Backwards'],2,'Ice plates lock together. I’ll keep this side warm until you get back.'],
+ bridge:[21,'The lifts will hold these floes still. Where do you need them?',['High','Low','Level'],2,'Ice plates lock together. I’ll keep this side warm until you get back.'],
  inside:'A red pennant hangs upside down in the ice. A pair of Chillip circle a frozen air hole.',
  fight:'I promised the family I would protect this memory. I need to know you’re strong enough to carry it out of here.',
  discovery:['“Six boats clear. I can draw the wave north. Orlo, take Mira home. Keep the red channel clear.”','The last lifeboat rode out on the back of something enormous. Rimefang has kept its tracks clear all winter.'],
@@ -66,7 +66,7 @@ const books=[
  trace:['A lantern blinks. In the dark between flashes a long shadow lifts half the sea into the air.','Those horns. It’s been patrolling Mum’s channel all this time. Who do you want to send out with the lamp?'],
  choice:['Give Mira the lantern','Carry it yourself'],answer:['Mira lifts the lantern. The shadow bows. Neither seems quite ready to move.','You shield the lamp. A crescent of light closes around your boots.'],
  duel:'Last practice before the lighthouse. I’m done covering for Vale. Pick your best team.',
- bridge:[22,'The tower shines straight into the pilot’s eyes. When can she see our lantern?',['During the pauses','Before the first note','After the last bell'],0,'The bridge emerges from the mist. A rescue party is waiting across the water.'],
+ bridge:[22,'The tower shines straight into the pilot’s eyes. When can she see our lantern?',['During the pauses','In the glare','At noon'],0,'The bridge emerges from the mist. A rescue party is waiting across the water.'],
  inside:'The false moon has scattered the brood. Follow the little tracks between the lanterns.',
  fight:'It was I who took the ninth name out of the log. I thought forgetting the creature would keep hunters away.',
  discovery:['Umbrelune. The missing name rises from the water. High above, its twin Orison braces the last gate with its wings.','Umbrelune carried the lifeboat to shore. Show it you’re strong enough to relieve its twin.'],
@@ -90,12 +90,12 @@ const layouts=[
 const trailNames=['Kite Hill','Shell Banks','Clinker Pass','Fern Hollow','Turnwind Ridge','Snowdrift','Inkwood','Crown Road'];
 const charms=[
  ['Shell pin','Reduce the first hit taken by each incoming ally by 30%.'],
- ['Reed pipe','Begin a battle with one Harmony note.'],
+ ['Reed band','Begin each battle with +1 Charge.'],
  ['Cinder seal','Deal 20% more damage below half HP.'],
- ['Sap bead','Recover 6% HP on a damaging hit at full Harmony.'],
- ['Brass key','Guard gives a second note even on a quiet turn.'],
+ ['Sap bead','Recover 6% HP on a damaging hit at full Charge.'],
+ ['Brass key','Guard gives +2 Charge even on a normal turn.'],
  ['Frost glass','Your team cannot be slowed.'],
- ['Ghost silk','A free switch costs only one note.'],
+ ['Ghost silk','A free switch costs just 1 Charge.'],
  ['Star brooch','Each victory gives the whole party 15% more XP.']
 ];
 const localNames=['Bell Square','Driftwood Pier','Kiln Row','Mossmarket','Mill Lane','Snowbell Port','Wick End','Sun Terrace'];
@@ -136,7 +136,7 @@ function taskName(){
  if(fieldTracking())return fieldGoal();
  if(isPassage())return windTask();if(objective()==='windgate')return 'Take the Windways';
  if(railMode())return railTask();
- const key=objective();if(key.startsWith('seal'))return 'Wake '+sealNames[+key.slice(4)];
+ const key=objective();if(key.startsWith('seal'))return 'Light the '+sealNames[+key.slice(4)]+' seal';
  return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'Crest League '+(S.choir+1)+'/4':'Free Orison',stone:'Seek rare wildlings'}[key]
 }
 function clue(){
@@ -147,7 +147,7 @@ function clue(){
  if(fieldTracking())return fieldHint();
  if(isPassage())return windHint();if(objective()==='windgate')return 'Follow the sign across the bridge. A rescue party needs help on '+pathNames[S.i][0]+'.';
  if(railMode())return railHint();
- const all={friend:'Look for the gold star in town. Speak to the islander who called for help.',site:has('meet')?ch().first[1]:['','There’s a boy caught in the rigging at the salvage crane. Follow the strand east.','','Two sets of tracks meet by the root well on the western edge of the grove.','','Melt the recording at the frozen spring east of town. The words will come out backwards.'][S.i]||ch().first[1],guard:'Take the east road to '+wardNames(S.i)[2]+'. Look for '+(locationData().person===4?'Mira':S.i===7?'Sable':'Kit')+' beside '+mainSpire(S.i)+'.',bridge:bridgeClue(),vault:ch().inside,warden:'The seals are awake. A challenger waits beyond the inner arch.',heart:'A powerful wildling guards the route chart. Rest at the spring first if your team is hurt.',exit:'The guardian has released the chart. Take it to the keeper.',gym:locationData().keeper+' has opened the hall in '+wardNames(S.i)[5]+'. Follow the north ridge east to challenge the keeper.',light:'Return to the lighthouse on the western ridge. You can rest between challenges.',stone:'The crossing is open. Complete your guide and find the eight lost log pages.',port:S.crests<8?'The ferry to '+areas[S.crests].n+' is open. '+letters[S.crests-1]:S.flags.coda?'Return to a vault to guide a family, or visit the lighthouse to change patrols.':'Return to Sunspire to free Orison.'};
+ const all={friend:'Look for the gold star in town. Speak to the islander who called for help.',site:has('meet')?ch().first[1]:['','There’s a boy caught in the rigging at the salvage crane. Follow the strand east.','','Two sets of tracks meet by the root well on the western edge of the grove.','','Melt the recording at the frozen spring east of town. The words will come out backwards.'][S.i]||ch().first[1],guard:'Take the east road to '+wardNames(S.i)[2]+'. Look for '+(locationData().person===4?'Mira':S.i===7?'Sable':'Kit')+' beside '+mainSpire(S.i)+'.',bridge:bridgeClue(),vault:ch().inside,warden:'All the seals are lit. A challenger waits beyond the inner arch.',heart:'A powerful wildling guards the route chart. Rest at the spring first if your team is hurt.',exit:'The guardian has released the chart. Take it to the keeper.',gym:'Follow the north ridge east to '+wardNames(S.i)[5]+'. '+(has('tune')?'The way to '+locationData().keeper+' is open.':'Reconnect the trail on your chart to open the hall.'),light:'Return to the lighthouse on the western ridge. You can rest between challenges.',stone:'The crossing is open. Complete your guide and find the eight lost log pages.',port:S.crests<8?'The ferry to '+areas[S.crests].n+' is open. '+letters[S.crests-1]:S.flags.coda?'Return to a vault to guide a family, or visit the lighthouse to change patrols.':'Return to Sunspire to free Orison.'};
  if(S.i===7&&['exit','gym','light'].includes(objective()))return sunspireClue(objective());
  return all[objective()]||ch().inside
 }

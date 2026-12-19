@@ -36,6 +36,7 @@ const run=code=>vm.runInContext(code,context);
 for(const file of modfiles)vm.runInContext(readLocal(file).toString(),context,{filename:file});
 run('document.body={};music()');
 assert(nodes.over.innerHTML.includes('Welcome to Wildfront'));
+assert.doesNotMatch(nodes.over.innerHTML,/notes|whistle|tune|wildling calls/i);
 run('beginSound(false)');assert.equal(storage['ws.sound'],'off');
 run('music()');assert(!nodes.over.innerHTML.includes('scoreGate'));
 run('document.body=null;setSound(true)');
@@ -59,14 +60,15 @@ setImmediate(()=>{
    assert((e.length-.005)*e.rate+e.offset%2.5<2.45);
    e.t-=start
   }
-  if(id<8||id===11)assert.ok([440,587.33,392].every(f=>events.some(e=>Math.abs(e.rate*659.255-f)<.02&&Math.floor(e.offset/2.5)===6)), 'motif '+id);
+  assert(events.length>90,'background score plays in area '+id);
+  assert(!events.some(e=>Math.floor(e.offset/2.5)===6),'no stored whistle inserted in theme '+id);
   console.log('theme',id,events.length,'events');
   total+=events.length;
  }
  run('document.querySelector=()=>null');assert.equal(run('seaScore.cue()'),12);
  events=[];run('for(let id=1;id<=speciesTotal;id++)cry(id);');
  assert.equal(events.length,282*4);
- run('setSound(false);whistle([0,1,2],true);cry(1,true);song([392,440,494])');
+ run('setSound(false);cry(1,true);song([392,440,494])');
  assert.equal(events.length,282*4);assert.equal(storage['ws.sound'],'off');
  run('setSound(true);mode="map";S.i=0;S.flags={};S.crests=0;S.chapter={};seaScore.cut()');
  events=[];advance(6);const before=events.length;
@@ -78,6 +80,6 @@ setImmediate(()=>{
   assert(events.length>at);assert(events.every(e=>e.rate>0&&e.rate<5))
  }
  run('reel=null;chapterSound=false');
- const loaded=events.length;run('musicOnlyOff=true');advance(5);assert.equal(events.length,loaded);run('whistle()');assert.equal(events.length,loaded+3);
+ const loaded=events.length;run('musicOnlyOff=true');advance(5);assert.equal(events.length,loaded);run('cry(1,true)');assert.equal(events.length,loaded+4);
  console.log(total,'score events, all cries, mute and layering passed')
 })

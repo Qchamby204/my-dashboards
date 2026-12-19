@@ -9,7 +9,7 @@ const awakeImg=id=>'front/'+id+'-awake.webp';
 const awakenedTitle=id=>['Everblossom','Blue nova','Twin tides'][id/3-1];
 const canWake=m=>S.haven?.ending&&[3,6,9].includes(m.id);
 function bellGrowth(m,i){
- if(canWake(m))return '<div class="wakeNote"><img src="'+awakeImg(m.id)+'" alt=""><span><b>'+awakenedTitle(m.id)+'</b><small>Awaken in battle with four Harmony notes.</small></span></div>';
+ if(canWake(m))return '<div class="wakeNote"><img src="'+awakeImg(m.id)+'" alt=""><span><b>'+awakenedTitle(m.id)+'</b><small>Awaken in battle with a full Charge meter.</small></span></div>';
  if(m.id!==109)return '';
  const target=dawnWing(m);
  return '<div class="stack"><small>When Tollit reaches Lv. 10 and 12 bond, choose its future in Bellhaven. For Aurifal, rest until morning. For Nocturne, wait for dusk. Storms silence the bell.</small>'+btn(target?'Evolve into '+names[target]:'Lv. '+m.lv+' / 10 • Bond '+(m.bond||0)+' / 12','askOwl('+i+')','primary',!target)+'</div>'
@@ -32,7 +32,7 @@ function risenFigure(m,own=true){
 }
 function wakePanel(){
  if(!canWake(ally()))return '';
- return '<div class="wakePanel"><div class="wakeNote"><img alt="" src="'+awakeImg(ally().id)+'"><span><b>'+awakenedTitle(ally().id)+'</b><small>Three turns • Deal 35% more damage and take 20% less. Uses the team’s Burst.</small></span></div>'+btn('Awaken • 4 notes','wakeStarter()','primary wide',busy||B.h<4||!ally().hp)+'</div>'
+ return '<div class="wakePanel"><div class="wakeNote"><img alt="" src="'+awakeImg(ally().id)+'"><span><b>'+awakenedTitle(ally().id)+'</b><small>Three turns • Deal 35% more damage and take 20% less. Uses the team’s Burst.</small></span></div>'+btn('Awaken • 4 Charge','wakeStarter()','primary wide',busy||B.h<4||!ally().hp)+'</div>'
 }
 function wakeStarter(){
  if(!B||busy||!canWake(ally())||B.h<4||B.burstUsed||!ally().hp)return;
@@ -56,7 +56,7 @@ function startHavenDuel(kind){
  }else startBattle('spectre',[114,114],Math.max(4,lv-2),'The ninth voice')
 }
 function portFight(){
- if(B.kind==='nix'){B.vista=7;B.log=portState().race?'Nix planned for your last lead.':'Nix whistles. Tollit answers.'}
+ if(B.kind==='nix'){B.vista=7;B.log=portState().race?'Nix planned for your last lead.':'Nix holds out a glove. Tollit lands on it.'}
  if(B.kind==='spectre'){
   B.vista=6;B.barrier=true;B.log='Veilray hides in a mirror. Guard the heavy hit!';
   B.foes[0].nick='Reflection';B.foes[0].skills=['a3','tap','power','rest'];
@@ -82,6 +82,6 @@ function portNext(){
 function nixAfter(){
  const s=portState();
  if(s.race>1)return msg('Nix',s.race===3?'Front row seats are yours. I saved one for Ivo.':'I’ll remember that lead. See you on the walk!',portBoard,'Festival');
- festivalSceneAt(7,[[48,'You know what to do when things get rough. Good. The ship only surfaces when all three bells sound in the right order.'],[51,'One bell looks up to the sky. Another looks inland. And one looks down into water. Find out what each of them saw.'],[48,'You try the bakery attic, Bea’s barn and Sal’s pier. I’ll get us a boat.']],portBoard,'Open journal')
+ festivalSceneAt(7,[[48,'You know what to do when things get rough. Good. We can signal the ship once all three bell tags are back in place.'],[51,'One bell looks up to the sky. Another looks inland. And one looks down into water. Find out what each of them saw.'],[48,'You try the bakery attic, Bea’s barn and Sal’s pier. I’ll get us a boat.']],portBoard,'Open journal')
 }
 

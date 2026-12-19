@@ -13,8 +13,7 @@
 #game .shoreLinks .btn.small { flex:auto;background:#e7f2f1;border-color:#accdcb;box-shadow:none;text-shadow:none;color:#20566a;min-height:42px;font-size:13px;padding:5px }
 .shoreMenu .btn.small {justify-content:flex-start;padding-inline:12px;min-height:48px;gap:8px}
 .shoreMenu svg {color:#ffdb8c;flex-shrink:0}
-.instrumentNote {background:#84deda0e;padding:10px 12px;border-radius:11px;border-left:3px solid #7bd9ce}
-.instrumentNote p { margin:0 0 9px;font-size:14px;line-height:1.4 }
-.instrumentNote .btn { display:flex;min-height:41px;font-size:14px;justify-content:space-between;align-items:center;gap:6px }
-.instrumentNote b {padding:3px 6px;border-radius:6px;background:#163348;color:#ffe18d;min-width:24px}
-.instrumentNote .lit {background:#ffe18d;color:#163348}
+.fieldHabit{background:#c5e5da66;padding:10px 12px;border-radius:11px;border-left:3px solid #288170;margin:12px 0;text-align:left}
+.fieldHabit small{color:#205d5b;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.fieldHabit p{font-size:15px;line-height:1.4}
+.fieldHabit .btn{min-height:44px;font-size:15px;gap:6px}

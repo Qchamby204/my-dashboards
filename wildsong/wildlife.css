@@ -7,7 +7,7 @@
 #game .modal:has(.starBook){width:min(100%,460px)}
 #game .modal:has(.starBook) .scroll{padding:0}
 .starBook{background:linear-gradient(#fffaf1,#fbefd7);color:#162c4a;overflow:hidden}
-.wildForecast,.lightReward,.sightChoices,.replaySight,.sightPips,.owlNotes>div,.starOrder{display:flex;align-items:center;justify-content:center;gap:6px}
+.wildForecast,.lightReward,.sightChoices,.replaySight,.sightPips,.owlStamps,.starOrder{display:flex;align-items:center;justify-content:center;gap:6px}
 .wildForecast,.lightReward{font-size:14px;line-height:1.25;font-weight:800;color:#155963;padding:10px 6px 0;text-align:center}
 .wildForecast svg,.lightReward svg,.sightChoices svg{width:18px;height:18px;flex-shrink:0}
 .wildTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px 14px 13px}
@@ -77,13 +77,13 @@
 .lampRow span:after{bottom:auto;top:100%;transform:rotate(180deg);height:13px}
 .lampRow svg{width:21px;height:21px}
 .lampRow .lit span{background:radial-gradient(#fff4b3,#ffc653,#c53832);box-shadow:0 0 17px #ffab47bb;border-color:#ffcb7f;color:#9f4422}
-.owlNotes>div{gap:5px}
-.owlNotes b,.owlKeys button{display:grid;place-items:center;border-radius:9px;width:38px;height:32px;background:#183154;color:#fff1d3;border:1px solid #bb975e}
-.owlNotes .sung{background:#157e81}
-.owlNotes button[aria-label="Play your call"]{display:flex;gap:4px;font-size:14px;padding:0 6px}
-.owlNotes svg{width:16px;height:16px}
-.owlKeys button{height:54px;flex:1;background:linear-gradient(#fffef1,#ffd784);box-shadow:inset 0 -4px #c28642;border:1px solid #b87b40;color:#293252;font:800 18px var(--face)}
-.owlKeys .aim{outline-offset:1px}
+.owlTicket{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,228px);margin:2px auto 11px;padding:6px 9px;color:#132b45;background:linear-gradient(140deg,#fff6d5,#f1bd6a);box-shadow:inset 0 0 0 2px #b7804b,0 3px 5px #04091385;border:3px solid #ffda83;border-radius:6px;transform:rotate(-2deg)}
+.owlTicket b{font:700 18px var(--face)}
+.owlTicket span{padding-left:10px;border-left:2px dashed #a46c3a}
+.owlTicket span svg{width:36px;height:36px;fill:currentColor}
+.owlStamps button{flex:1;max-width:88px;background:linear-gradient(#245d6b,#143856);border:1px solid #89b7b7;padding:7px 2px;gap:4px;font-size:14px;text-transform:capitalize}
+.owlStamps button svg{width:28px;height:28px}
+
 .puzzle5 .sightBoard{background:linear-gradient(#0718384d,#041731a1),url(cinder/r7.webp) center/cover;padding:18px 7px 10px}
 .ferrySky{position:absolute;top:8%;left:16%;width:68%;height:74%;filter:drop-shadow(0 0 8px #8befff)}
 .ferrySky>svg,.traceStar>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffdf7b;stroke-width:1.2}

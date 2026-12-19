@@ -29,8 +29,8 @@ function fishTurn(reelIn){
 const cartStock=[['tonic',1],['seed',3],['prism',4],['brew',3]];
 function prizeCart(){
  const s=portState(),tokens=s.tokens||0;
- festivalPanel('Prize cart','<div class="stack"><div class="line"><h3>Lantern fair</h3><b>'+tokens+' tickets</b></div><p>Earn tickets at the drums, on the pier or in a duet.</p>'+cartStock.map(([id,cost],n)=>'<button class="caseLine" onclick="buyPrize('+n+')" '+(tokens<cost?'disabled':'')+'>'+ico(things[id][3])+'<span>'+things[id][0]+'<small>'+things[id][2]+' • Own '+S.items[id]+'</small></span><b>'+cost+'</b></button>').join('')+
- btn(s.crestPin?'Golden bell • Worn':'Golden bell • 15 tickets','buyPrize(4)','primary',s.crestPin||tokens<15)+'<small>The golden bell adds a gold trim to your festival button and doubles tickets won on the drums.</small>'+btn('Play the drums',"go('stage')",'small')+'</div>')
+ festivalPanel('Prize cart','<div class="stack"><div class="line"><h3>Lantern fair</h3><b>'+tokens+' tickets</b></div><p>Earn tickets on Lantern Walk, at the pier or in doubles battles.</p>'+cartStock.map(([id,cost],n)=>'<button class="caseLine" onclick="buyPrize('+n+')" '+(tokens<cost?'disabled':'')+'>'+ico(things[id][3])+'<span>'+things[id][0]+'<small>'+things[id][2]+' • Own '+S.items[id]+'</small></span><b>'+cost+'</b></button>').join('')+
+ btn(s.crestPin?'Golden bell • Worn':'Golden bell • 15 tickets','buyPrize(4)','primary',s.crestPin||tokens<15)+'<small>The golden bell adds a gold trim to your festival button and doubles tickets won on Lantern Walk.</small>'+btn('Light the lanterns',"go('stage')",'small')+'</div>')
 }
 function buyPrize(n){
  const s=portState(),[id,cost]=cartStock[n]||['bell',15];if(!(s.tokens>=cost)||n===4&&s.crestPin)return;
@@ -55,7 +55,7 @@ function dustAmber(k){
  d.tried.push(k);tone(262+d.tried.length*60,.17,.04,'triangle');
  if(k===d.at){
   excavation=null;portState().fossils=(portState().fossils||0)+1;giveTickets(3);
-  return festivalSceneAt(3,[['Back at the belfry','Tolliver turns your find over in his hand. The three amber points give off a low, familiar note.'],[51,'This stone is humming. Here, hold it against the bronze.'],['Under the amber','The bell answers. A tiny hoof strikes the stone from inside. A second tap and the whole hillside rattles.',{partner:112,shake:true,notes:[196,294,392]}]],()=>portWild(112),'Meet Amberhorn')
+  return festivalSceneAt(3,[['Back at the belfry','Tolliver turns your find over in his hand. The three amber points begin to glow.'],[51,'Something’s moving in this stone. Here, hold it against the bronze.'],['Under the amber','The bell answers. A tiny hoof strikes the stone from inside. A second tap and the whole hillside rattles.',{partner:112,shake:true,notes:[196,294,392]}]],()=>portWild(112),'Meet Amberhorn')
  }
  if(d.tried.length>=6){excavation=null;return msg('The light fades','The survey team has marked out a fresh patch of amber.',digAmber,'Try again')}
  digAmber()
@@ -86,7 +86,7 @@ function wreckAction(n,j){
  if(s.choice)return j===1?portWild(114,6):roomMsg(6,'Safe passage','A little brass bell hangs where the lantern used to be.');
  if(s.boss)return chooseLantern();
  if(j===2)return roomMsg(6,'Sea glass','A fin curls around the lantern. Look in the mirror to meet its guardian.');
- festivalSceneAt(6,[[53,'She kept the water off me for twelve years. I think she’s tired.'],[48,'Break the reflection first. Guard when she dives, then use your Harmony. I’ll keep the lantern steady.'],['Veilray','Two fins close around the cabin. All the little nails begin to sing.',{partner:114,shake:true}]],()=>startHavenDuel('spectre'),'Face Veilray')
+ festivalSceneAt(6,[[53,'She kept the water off me for twelve years. I think she’s tired.'],[48,'Break the reflection first. Guard when she dives, then use Surge. I’ll keep the lantern steady.'],['Veilray','Two fins close around the cabin. The nails pull free of the boards.',{partner:114,shake:true}]],()=>startHavenDuel('spectre'),'Face Veilray')
 }
 function helm(seq=''){
  const s=portState();if(s.deck)return visitRoom(5);
@@ -107,7 +107,7 @@ function pumpGame(k=null){
   const wall=walls.includes(n),wet=flooded(n,h.t+1),go=!wall&&!wet&&nearCell(n,h.at,5);
   return '<button class="'+(go?'open ': '')+(wet?'wet':'')+'" '+(go?'onclick="pumpGame('+n+')"':'disabled')+' aria-label="Plank '+(n+1)+'">'+(n===h.at?'<img src="walk/1.webp" alt="You">':wall?ico('stone'):n===4?ico('volt'):wet?ico('drop'):go?'•':'')+'</button>'
  }).join('');
- festivalPanel('Flooded hold','<div class="stack"><div class="line"><b>Reach the pump</b><small>Beat '+(h.t+1)+'</small></div><div class="puzzleTiles bilge">'+tiles+'</div><p>Blue boards will flood on your next step. Tap an open board or wait for the water to turn. Reach the gold bolt.</p><div class="grid">'+btn('Wait a beat','pumpGame('+h.at+')','sea',flooded(h.at,h.t+1))+btn('Reset','pumpGame()','small')+'</div></div>',()=>visitRoom(5))
+ festivalPanel('Flooded hold','<div class="stack"><div class="line"><b>Reach the pump</b><small>Turn '+(h.t+1)+'</small></div><div class="puzzleTiles bilge">'+tiles+'</div><p>Blue boards will flood on your next step. Tap an open board or wait for the water to turn. Reach the gold bolt.</p><div class="grid">'+btn('Wait a turn','pumpGame('+h.at+')','sea',flooded(h.at,h.t+1))+btn('Reset','pumpGame()','small')+'</div></div>',()=>visitRoom(5))
 }
 function chooseLantern(){
  const s=portState();if(!s.boss||s.choice)return;

@@ -64,14 +64,15 @@
 .cartKeys,.railHelp{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cartKeys button{min-height:41px;display:grid;place-items:center;background:linear-gradient(#255576,#172844);border-radius:11px;color:#ffeab5;font-size:20px}
 .cartKeys i{display:flex}
-.songPaper{height:134px;background:repeating-linear-gradient(transparent 0 14px,#805c4763 14px 15px) 10px -7px,#ffedbc;display:flex;gap:3px;border-radius:11px;border:1px solid #cb8b54;box-shadow:inset 0 0 18px #aa431334;padding:0 5px}
-.songPaper i{flex:1;display:grid;place-items:end center;color:#6d3043;position:relative;bottom:calc(25px + var(--keypos)*10px)}
-.songPaper i.mine{color:#0b7c76}
-.pianoKeys{display:flex;gap:2px;border:5px solid #2b1827;border-radius:12px;padding:9px 3px 3px;background:linear-gradient(#a63632 0 5px,#251221 6px)}
-.pianoKeys button{flex:1;position:relative;background:linear-gradient(#e4d9c9,#fffefa);border-radius:0 0 7px 7px;box-shadow:inset 0 -6px #c3a68d;height:clamp(86px,20vh,154px);padding-top:16%;padding-bottom:13px;font-family:var(--face);display:flex;align-items:end;justify-content:center}
-.pianoKeys button:not(:nth-child(3)):not(:nth-child(7)):not(:last-child):after{content:"";position:absolute;right:-25%;top:0;background:linear-gradient(#1d1623,#37283b 85%,#161123);height:52%;width:50%;border-radius:0 0 4px 4px;z-index:1;pointer-events:none}
-.pianoKeys button:active{background:#ffc66a;transform:translateY(3px)}
-
+/* The printed map has paired station buttons over a live route diagram. */
+.serviceMap{display:grid;grid-auto-flow:column;grid-template:repeat(2,1fr)/repeat(4,minmax(0,1fr));position:relative;isolation:isolate;min-height:clamp(180px,36vh,280px);place-items:center;border-radius:17px;border:2px solid #efa751;box-shadow:inset 0 0 27px #a3373444;background:linear-gradient(120deg,#ffe9afeb,#ffd797cc),url(cinder/pass.webp) center / cover}
+.serviceMap>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;fill:none;stroke:#7f58336e;stroke-width:.55;stroke-dasharray:1.2 1.2}
+.serviceMap>svg path.connected{stroke:#007870;stroke-width:1.5;stroke-dasharray:none}
+#game .serviceMap button{display:grid;place-items:center;gap:3px;width:min(92%,90px);padding:7px 0;min-height:57px;background:#fff1c8;border:1.5px solid #946340;border-radius:13px 6px;box-shadow:0 3px 0 #9c633e;color:#45302b;font:800 clamp(11px,3.5vw,15px)/1.22 Nunito,sans-serif}
+#game .serviceMap button svg{width:1.4em;height:1.4em}
+#game .serviceMap button[aria-pressed=true]{background:linear-gradient(#167469,#064640);border-color:#073733;color:#fff5bd;box-shadow:0 3px 0 #273932,0 0 0 3px #fff9d7}
+#game .serviceMap button:focus-visible{outline:3px solid #632a0c;outline-offset:4px}
+.serviceTicket{font-size:clamp(13px,3.5vw,17px);text-wrap:balance;color:#ffe5ad}
 
 /* Cab controls stay off the viaduct, including in landscape. */
 #game #over:has(.expressRun){backdrop-filter:none;background:#331b35}
@@ -110,7 +111,6 @@
  .coalBook .seaStory .stack{gap:8px}
  .coalBook .keyPlace{font-size:13px}
  .coalBook .keyPlace img{height:40px}
- .pianoKeys button{padding-top:35px}
 }
 @media(max-width:380px),(max-height:620px){
  .railBoard{padding:9px 7px;gap:4px;border-radius:16px}

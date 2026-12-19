@@ -51,36 +51,42 @@ function orderCheck(){
  if(a+b+c===r.count&&3*a+b+2*c===r.total&&b===c+2){orders=null;return finishLens(1)}
  r.note=a+b+c!==r.count?'Count the fruit again.':b!==c+2?'The limes should outnumber the guavas by two.':3*a+b+2*c>r.total?'Too heavy. Trade a mango for something lighter.':'Too light. Try adding weight while keeping the same count.';orderDesk()
 }
-let aria;
-const ariaNotes=[330,440,494,659],ariaLabels=['Dune','Tide','Reef','Sky'],ariaIcons=['sun','drop','leaf','wind'];
-function startAria(){
- aria={phrase:[0,2,1,3,1,2,0],round:0,at:0,help:false};hearAria()
+// Reef rescue. The line can run along an open row or column. Tapping a
+// previous square reels it back, so any tangle is reversible.
+let rescueLine;
+const reefPosts=[6,8,16,18],netKnots=[0,12,24];
+function startRescueLine(){
+ rescueLine=[20];showRescueLine()
 }
-function hearAria(){
- const a=aria;if(!a)return;
- a.at=0;a.listening=true;a.tip='Watch the shells light up. Play the notes in the same order.';ariaView();
- const pane=over.querySelector('.ariaKeys');
- const len=a.round*2+3;
- for(let j=0;j<=len;j++)setTimeout(()=>{
-  if(aria!==a||over.querySelector('.ariaKeys')!==pane)return;
-  if(j===len){a.listening=false;a.tip='Your turn. The score can stay open if you like.';return ariaView()}
-  const k=a.phrase[j];tone(ariaNotes[k],.39,.08,'triangle');
-  pane.querySelectorAll?.('button').forEach((b,n)=>b.classList.toggle('ringing',k===n))
- },230+520*j)
+function castRescueLine(to){
+ const line=rescueLine;
+ if(!line||!Number.isInteger(to)||to<0||to>24)return;
+ const old=line.indexOf(to);
+ if(old>=0){line.length=old+1;return showRescueLine()}
+ const from=line.at(-1),span=to-from;
+ const step=Math.sign(span)*(Math.floor(from/5)===Math.floor(to/5)?1:span%5===0?5:0);
+ if(!step)return showRescueLine('Tap along the same row or column.');
+ const next=line.slice();
+ for(let cell=from+step;;cell+=step){
+  if(line.includes(cell)||reefPosts.includes(cell))return showRescueLine('The line would snag. Tap an earlier spot to reel it in.');
+  if(cell===4&&!netKnots.every(n=>next.includes(n)))return showRescueLine('Undo all three knots before swimming out.');
+  next.push(cell);
+  if(cell===to)break
+ }
+ if(to===4){rescueLine=null;return finishLens(2)}
+ rescueLine=next;showRescueLine()
 }
-function ariaView(){
- const a=aria,n=3+2*a.round;
- const marks=a.phrase.slice(0,n).map((v,j)=>'<span class="'+(j<a.at?'sung':'')+'">'+(a.help||j<a.at?ico(ariaIcons[v]):'•')+'</span>').join('');
- const buttons=ariaLabels.map((v,k)=>'<button '+(a.listening?'disabled':'onclick="ariaHit('+k+')"')+'>'+ico(ariaIcons[k])+'<span>'+v+'</span></button>').join('');
- festivalPanel('A song in the shell','<div class="stack"><div class="stageScore"><b>Verse '+(a.round+1)+' of 3</b><div>'+marks+'</div></div><p role="status">'+a.tip+'</p><div class="ariaKeys">'+buttons+'</div><div class="grid">'+btn('Hear again','hearAria()','sea small',a.listening)+btn(a.help?'Hide score':'Show score','scoreHelp()','small',a.listening)+'</div></div>',()=>{aria=null;visitKeyRoom(3)})
-}
-function scoreHelp(){aria.help=!aria.help;ariaView()}
-function ariaHit(k){
- const a=aria;if(!a||a.listening)return;tone(ariaNotes[k],.31,.07,'triangle');
- if(k!==a.phrase[a.at]){a.at=0;a.tip='Try this verse again. Your earlier verses are safe.';return ariaView()}
- if(++a.at<3+2*a.round)return ariaView();
- if(++a.round<3)return hearAria();
- aria=null;finishLens(2)
+function showRescueLine(hint){
+ const line=rescueLine,at=line.at(-1),count=netKnots.filter(n=>line.includes(n)).length;
+ const cells=Array.from({length:25},(_,n)=>{
+  const rock=reefPosts.includes(n),back=line.includes(n),knot=!back&&netKnots.includes(n);
+  const kind=rock?'coralBank':n===at?'nestcell':knot?'turnable':n===4||back?'ocean':'';
+  const label=rock?'Coral':n===at?'Flitfin':knot?'Knot':n===4?'Open sea':back?'Reel back':'Swim';
+  const art=rock?'<img src="coral/p8.webp" alt="">':n===at?img(117):knot?ico('star'):n===4?ico('drop'):back?'●':'';
+  return '<button class="'+kind+'" '+(rock?'disabled':'onclick="castRescueLine('+n+')"')+' aria-label="'+label+', row '+(1+Math.floor(n/5))+', column '+(1+n%5)+'">'+art+'</button>'
+ }).join('');
+ const text=hint||(count===3?'All clear! Guide Flitfin to the blue drop.':'Tap along a row or column. Reach all three gold stars to undo the net, then swim to the blue drop.');
+ festivalPanel('Flitfin in the net','<div class="stack"><div class="line"><b>Knots freed</b><b>'+count+' / 3</b></div><div class="puzzleTiles sandGame">'+cells+'</div><p role="status">'+text+'</p><small>Keep clear of coral. Tap the dotted line to reel it back.</small><div class="grid">'+btn('Undo','castRescueLine('+line.at(-2)+')','small',line.length<2)+btn('Reset','startRescueLine()','small')+'</div></div>',()=>{rescueLine=null;visitKeyRoom(3)})
 }
 let prismWheel;
 function startPrism(){prismWheel=[3,2,5];showPrism()}

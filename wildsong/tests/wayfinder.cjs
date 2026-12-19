@@ -70,7 +70,12 @@ function checkTrail(){
  hitSigns.push({left:label.clientX-10,top:label.clientY-10,w:40,h:20,p:thingsMap.get('shop')});
  mapTap(label);assert.equal(onArrival,'shop');quickGo();hitSigns=[];
  assert(renderMap(500));const old=marker();
- changeLens();assert(!wayfinder.tap(old,false));changeLens();
+ // The edge marker can project onto almost the same pixels in both
+ // lenses. Reject an old press, but allow a fresh tap on the new marker.
+ const priorPress=wayfinder.capture(old,false);
+ assert(priorPress);
+ changeLens();assert(!priorPress());assert(!path.length);
+ assert(wayfinder.tap(marker(),false));haltRoute();changeLens();
  const route=bestTrail(walkingTarget());
  const projected=coastlineCamera.active;
  const oldCheckIn=checkIn;let greeted=false;checkIn=()=>{greeted=true};

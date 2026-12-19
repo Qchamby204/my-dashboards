@@ -1,151 +1,127 @@
 'use strict';
-// A draft lives only while its score is open. Only submitting spends a turn.
+// Keep the battle action ID and save hooks stable. Only an offered gesture
+// commits a turn. Looking, closing and trying the tutorial are free.
 let duetDraft=null;
-function canSingToWild(){
+function canBefriendWild(){
  return !!B&&wild()&&!B.event&&opponent().id!==50&&!!ally().hp&&!!opponent().hp
 }
 function duetReady(){
- // A legend listens after a perfect Guard, even at full health. Chimes
- // still require half HP. Regular and rare wildlings listen immediately.
- return canSingToWild()&&(!legendFight()||B.them.staggered||opponent().hp<=maxhp(opponent())/2)
+ return canBefriendWild()&&(!legendFight()||B.them.staggered||opponent().hp<=maxhp(opponent())/2)
 }
-// There are 6 × 5 × 4 distinct three-note calls on the whistle. Assign
-// one to each family in root-ID order. Changing the player’s whistle or
-// meeting a later evolution never changes the opening notes.
-let familyCalls;
-function familyCall(id){
- if(!familyCalls){
-  familyCalls=new Map();
-  const calls=[];
-  for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)
-   if(a!==b&&b!==c&&a!==c)calls.push([a,b,c]);
-  for(let k=1;k<=speciesTotal;k++){
-   const root=ancestry(k)[0];
-   // 37 and 120 are coprime. Neighbouring families get different contours.
-   if(!familyCalls.has(root))familyCalls.set(root,calls[(familyCalls.size*37+6)%calls.length])
-  }
- }
- return familyCalls.get(ancestry(id)[0]).slice()
-}
-function wildScore(id,level){
- const root=ancestry(id)[0],call=familyCall(root);
- const keys=call.slice().sort((a,b)=>a-b);
- const phrase=call.map(k=>keys.indexOf(k));
- // Older singers add an answering turn to the same tune.
- if(level>=12)phrase.push(phrase[root%2]);
- if(level>=30)phrase.push(phrase[2]);
- const rule=level<12?0:1+root%2;
- const answer=rule===1?[...phrase].reverse():rule===2?phrase.map(x=>2-x):phrase.slice();
- return {keys,phrase,rule,answer}
-}
-const duetRules=[
- ['Echo','Play the notes from left to right.'],
- ['Backwards','Start at the right and play back to the left.'],
- ['Mirror','Swap high and low. Keep the middle note.']
+// The order follows temperaments. A little of the companion you will meet
+// at camp shows through here, before it trusts you enough to join.
+const trustApproaches=[
+ {id:'space',label:'Step back',
+  tells:['It draws away each time you lean in.','It flinches when your shadow falls across it.','It backs up until there’s a whole stride between you.'],
+  act:'You take a slow step back.',reply:'closes the gap all on its own.',hint:'Give it a little more room.',
+  memory:'You gave it room. It came the rest of the way on its own.',
+  art:'<path d="M7 24h14m-6-6-7 6 7 6" fill="none"/><g transform="rotate(20 31 23)"><path fill="#e89953" d="M26 9q6-8 10 0l3 14-14 1z"/><path fill="#885541" d="M25 28h14v6q-1 10-12 5z"/><path d="M26 15h10" stroke="#fff3ba"/></g>'},
+ {id:'roll',label:'Roll a pebble',
+  tells:['It rolls a pebble to your boot and waits.','It nudges the same smooth stone back and forth between you.','It sends a round pebble spinning your way, ready to pounce.'],
+  act:'You roll the pebble back.',reply:'races after it and brings it right back!',hint:'Send the little stone back its way.',
+  memory:'You rolled a pebble back and forth until the sun dipped low.',
+  art:'<path fill="none" d="M5 17h11m-8 7h5m-8 7h10"/><circle cx="30" cy="24" r="13" fill="#7db9cc"/><path d="M20 31q13 2 21-11-1 16-12 16z" stroke="none" fill="#4883a7"/><path d="M23 21q1-4 6-5" fill="none" stroke="#fff9dc"/>'},
+ {id:'crumb',label:'Share a crumb',
+  tells:['It hops after every crumb that falls from your loaf.','It sniffs at your lunch bag. Its stomach growls.','It pushes half a berry your way and eyes your bread.'],
+  act:'You break off a piece of bread.',reply:'saves half for you.',hint:'It’s hungry. Try sharing your bread.',
+  memory:'You shared your lunch. It saved the last bite for you.',
+  art:'<path fill="#c6753b" d="M6 23C0 8 33 3 38 13q8 9 1 13l-17 9-14-1z"/><path fill="#ffd586" d="M6 23C0 11 28 6 25 23l-3 12-14-1z"/><path d="M12 24h.1m5-4h.1m0 8h.1M25 10l4 5m2-5 4 5" stroke="#ce873b"/><path fill="#f5b657" d="M31 34l6-2 3 5-8 3zM25 39l2-1 1 3-3 1z"/>'},
+ {id:'compass',label:'Show compass',
+  tells:['It keeps turning its head to follow the little red needle.','It noses the brass dial hanging from your belt.','It tries to catch the spinning needle in your compass.'],
+  act:'You hold the compass out flat.',reply:'tilts its head until the needle settles.',hint:'Let it inspect the spinning needle.',
+  memory:'You showed it how to find north. It checked twice.',
+  art:'<circle cx="24" cy="7" r="4" fill="#f4bf59"/><circle cx="24" cy="26" r="17" fill="#edac51"/><circle cx="24" cy="26" r="13" fill="#fff7db"/><path d="M16 35l4-12 8 6z" fill="#47b1b8"/><path d="M32 17l-4 12-8-6z" fill="#ef6b4f"/>'},
+ {id:'race',label:'Start a race',
+  tells:['It crouches at a starting line and glances sideways at you.','It sprints ahead, doubles back and waits for you to get ready.','It scratches a starting line in the dirt and takes its mark.'],
+  act:'You take your mark and dash ahead.',reply:'beats you by a whisker!',hint:'It’s challenging you to a race.',
+  memory:'You raced it to the next bend. It let you catch up.',
+  art:'<path d="M9 41l4-34" fill="none" stroke-width="4"/><path d="M13 9c12-8 18 6 29 0l-3 19c-11 5-16-9-28 0z" fill="#f06e4b"/><path d="M14 14l7-1-1 7h-7zm6 6 7 1-1 6-7-1zm8-5 7 1-1 6-7-1zm6 7 5-1-1 6-5 1z" stroke="none" fill="#fffbe2"/>'},
+ {id:'map',label:'Unfold map',
+  tells:['It tugs at the folded map sticking out of your pack.','It traces the trail on the corner of your chart.','It tries to flatten the creases in your map.'],
+  act:'You spread the map on the ground.',reply:'picks out a trail for the two of you.',hint:'Open the map so it can see the whole trail.',
+  memory:'You unfolded your map. It picked your first trail together.',
+  art:'<path d="M6 11l12-4 13 4 11-4v30l-11 4-13-4-12 4z" fill="#ffdf98"/><path d="M18 7v30l13 4V11z" fill="#f6bc76"/><path d="M10 34c4-21 19 2 24-13" stroke-dasharray="3 5" fill="none"/><path d="M31 14l7 6m0-6-7 6" stroke="#c5432a"/>'}
 ];
-const rangeWords=['Low','Mid','High'];
-function replyDots(notes,keys){
- return notes.map(n=>'<span class="replyNote n'+n+'">'+ico('note')+'<b>'+pipeNames[keys[n]]+'</b></span>').join('')
+function wildApproach(m,guided=false){
+ // This is a preview. Don't allocate a companion ID, mutate a save or
+ // advance the battle RNG when the player is just looking.
+ const trait=guided&&m.id===10?2:m.heart?.trait??newFriendTrait(S.nextCompanion||1,m);
+ const answer=trustApproaches[trait];
+ const seed=Math.floor(m.id/6)+m.lv+(S.nextCompanion||1);
+ const tell=answer.tells[guided?0:seed%answer.tells.length];
+ const others=trustApproaches.filter(option=>option!==answer);
+ const offered=[others[seed%5],others[(seed+1+m.lv%4)%5]];
+ offered.splice(guided?1:(m.id+m.lv)%3,0,answer);
+ return {answer,tell,offered}
+}
+function trustIcon(a){
+ return '<svg aria-hidden="true" viewBox="0 0 48 48" stroke="#452d33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+a.art+'</svg>'
 }
 function duetOffer(){
- if(!canSingToWild())return '';
+ if(!canBefriendWild())return '';
  const ready=duetReady();
- return '<div class="wildOffer">'+btn(ico('note')+' Wild duet','openWildDuet()','wide sea',!ready)+
-  '<small>'+(ready?'Match the song to make a friend without using a chime.':'Guard a heavy hit or reach half HP to sing together.')+'</small></div>'
+ return '<div class="wildOffer">'+btn(ico('heart')+' Befriend','openWildDuet()','wide sea',!ready)+
+  '<small>'+(ready?'Watch what it does and choose how to help. No item needed.':'Guard a heavy hit or lower its HP to half to earn its trust.')+'</small></div>'
 }
 function openWildDuet(){
  if(busy||!duetReady())return;
- const m=opponent(),score=wildScore(m.id,m.lv);
- const [title,tip]=duetRules[score.rule];
- const guided=!S.flags.taught&&!legendFight()&&!score.rule;
- duetDraft={battle:B,foe:m,turn:B.turn,score,picked:[],guided};
- modal('Wild duet','<div class="wildScore">'+
-  '<div class="duetView" style="--view:url('+duelStage()+');--aura:'+accents[affinity[m.id]]+'">'+
-  img(m.id,'singing '+(m.glow?'prismatic':''))+'<div><b>'+name(m)+'</b><button class="singReplay" onclick="hearPhrase()">'+ico('note')+' Replay</button></div></div>'+
-  '<div class="scoreCall" role="group" aria-label="Wildling’s notes">'+replyDots(score.phrase,score.keys)+'</div>'+
-  '<p><b>'+title+'</b> · '+tip+'</p>'+
-  '<div id="duetNotes" role="status" aria-label="Your answer"></div>'+
-  '<div class="duetKeys">'+score.keys.map((k,j)=>'<button class="n'+j+'" onclick="singPitch('+j+')"><b>'+pipeNames[k]+'</b> '+rangeWords[j]+'</button>').join('')+'</div>'+
-  '<small id="duetHint" role="status">Match to make a friend. A miss gives '+name(m)+' a turn.</small>'+
-  '<div class="duetSend">'+btn(ico('undo')+' Undo','unsing()','small')+
-  '<button class="btn primary" id="sendDuet" onclick="turn(\'duet\')" disabled>Sing together</button></div>'+
-  '<div class="duetAlt">'+btn(ico('chime')+' Use a chime','captureUI()','small')+
-  (legendFight()?btn('Leave battle',"turn('run')",'small'):'')+'</div></div>');
- writeAnswer();hearPhrase()
+ const m=opponent(),guided=!S.flags.taught&&!legendFight()&&m.lv<12;
+ const d=duetDraft={battle:B,foe:m,turn:B.turn,guided,...wildApproach(m,guided)};
+ const crystal=S.items.chime?things.chime[0]:S.items.prism?things.prism[0]:null;
+ modal('Befriend '+name(m),'<div class="wildTrust">'+
+  '<div class="trustVista" style="--view:url('+duelStage()+')">'+
+   '<div class="trustPose '+(motionLow?'':d.answer.id)+'">'+img(m.id,m.glow?'prismatic':'')+'</div>'+
+   '<p>'+d.tell+'</p></div>'+
+  '<div class="trustChoices" role="group" aria-label="How will you respond?">'+
+   d.offered.map(a=>'<button onclick="approachWild(\''+a.id+'\')"'+(guided&&a===d.answer?' class="suggested"':'')+'>'+trustIcon(a)+'<span>'+a.label+'</span></button>').join('')+'</div>'+
+  '<p id="trustHint" role="status">'+(guided?d.answer.hint:'Earn its trust to gain 3 bond. A wrong guess gives it a turn.')+'</p>'+
+  '<div class="trustAlt">'+(crystal?btn(ico('chime')+' Use '+crystal,'captureUI()','small'):'')+
+  (legendFight()?btn('Leave battle',"turn(\'run\')",'small'):'')+'</div></div>')
 }
 function currentDuet(){
  const d=duetDraft;
- return !busy&&d&&d.battle===B&&duetReady()&&d.turn===B.turn&&d.foe===opponent()&&over.innerHTML.includes('id="duetNotes"')?d:null
+ return !busy&&d&&d.battle===B&&duetReady()&&d.turn===B.turn&&d.foe===opponent()&&over.innerHTML.includes('id="trustHint"')?d:null
 }
-function hearPhrase(){
- const d=currentDuet();if(!d)return;
- const {phrase,keys}=d.score;
- whistle(phrase.map(n=>keys[n]));
- over.querySelectorAll?.('.scoreCall .replyNote').forEach((el,i)=>{
-  el.getAnimations?.().forEach(a=>a.cancel());
-  const glow={filter:'brightness(1.3)',boxShadow:'0 0 0 3px #fff4be,0 0 12px #fff4be'};
-  if(!motionLow)glow.scale=1.1;
-  el.animate?.([{},glow,{}],{duration:280,delay:190*i})
- })
-}
-function writeAnswer(missed=false){
- const d=currentDuet();if(!d)return;
- const remaining=d.score.phrase.length-d.picked.length;
- $('duetNotes').innerHTML=replyDots(d.picked,d.score.keys)+'<span class="replyNote empty" aria-hidden="true"></span>'.repeat(remaining);
- $('sendDuet').disabled=remaining!==0;
- const undo=over.querySelector('.duetSend button');if(undo)undo.disabled=d.picked.length===0;
- const next=d.score.answer[d.picked.length];
- over.querySelectorAll?.('.duetKeys button').forEach((el,j)=>{
-  el.disabled=!remaining;el.classList.toggle('nextPitch',d.guided&&j===next)
- });
- if(d.guided)$('duetHint').textContent=remaining?(missed?'Almost. Try ':'Play ')+pipeNames[d.score.keys[next]]+' next.':'You found the tune! Sing together to make a friend.'
-}
-function singPitch(n){
+function approachWild(id){
  const d=currentDuet();
- if(!d||![0,1,2].includes(n)||d.picked.length>=d.score.answer.length)return;
- whistle([d.score.keys[n]]);
- voiceMotion(over.querySelector('.duetView img'),'sing',500,d.score.keys[n]);
- if(d.guided&&d.score.answer[d.picked.length]!==n)return writeAnswer(true);
- d.picked.push(n);writeAnswer()
-}
-function unsing(){
- const d=currentDuet();if(!d)return;
- d.picked.pop();writeAnswer()
+ if(!d)return;
+ const choice=d.offered.find(a=>a.id===id);
+ if(!choice)return;
+ if(d.guided&&choice!==d.answer){
+  $('trustHint').textContent='Try again. '+d.answer.hint;
+  return
+ }
+ d.choice=choice;
+ return turn('duet')
 }
 function submitDuet(){
- const d=currentDuet();if(!d||d.picked.length!==d.score.answer.length)return;
- const success=d.picked.every((k,i)=>k===d.score.answer[i]);
+ const d=currentDuet();
+ if(!d?.choice)return;
  duetDraft=null;
- return {success,notes:d.picked.map(k=>d.score.keys[k])}
+ return {success:d.choice===d.answer,choice:d.choice,answer:d.answer}
 }
-async function resolveDuet(reply){
+async function resolveDuet({success,choice,answer}){
  const m=opponent();
- whistle(reply.notes);
- tell(name(ally())+' whistles back…');
- if(!motionLow){
-  relayLight(true,accents[affinity[ally().id]]);
-  voiceMotion($('friend'),'sing',reply.notes.length*190+105,reply.notes.at(-1))
+ tell(choice.act);
+ if(!motionLow)animate($('friend'),[{translate:'0 0'},{translate:'5% -3%'},{translate:'0 0'}],500);
+ await wait(600);
+ if(!success){
+  tell(answer.hint);
+  if(!motionLow)animate($('enemy'),[{translate:'0 0'},{translate:'9% 0'},{translate:'0 0'}],460);
+  await wait(940);return false
  }
- // Fast mode can shorten a gesture, but overlapping the two melodies
- // makes it impossible to hear the wildling answering the player.
- if(sound)await new Promise(resolve=>setTimeout(resolve,reply.notes.length*190+105));
- else await wait(reply.notes.length*190+105);
- if(!reply.success){
-  tell(name(m)+' tilts its head. Try the duet again next turn.');await wait(840);return false
- }
- m.firstDuet=reply.notes;
- tell(name(m)+' sings the last note with you!');
+ m.firstTrust=choice.id;
+ tell(name(m)+' '+choice.reply);
  if(!motionLow){
   relayLight(false,accents[affinity[m.id]]);
-  voiceMotion($('enemy'),'sing',795,motif()[2])
+  animate($('enemy'),[{translate:'0 0'},{translate:'-5% -8%'},{translate:'-10% 0'}],560)
  }
- whistle(motif());
- if(sound)await new Promise(resolve=>setTimeout(resolve,795));
- else await wait(795);
+ await wait(940);
  return true
 }
-function duetMemory(m,i){
- if(!Array.isArray(m.firstDuet)||m.firstDuet.length<3||m.firstDuet.length>5||
-  !m.firstDuet.every(n=>Number.isInteger(n)&&pipes[n]))return '';
- return btn(ico('note')+' Our first duet · '+m.firstDuet.map(n=>pipeNames[n]).join(' '),'whistle(party()['+i+'].firstDuet)','small sea')
+function duetMemory(m){
+ const a=trustApproaches.find(a=>a.id===m.firstTrust);
+ // Older saves keep their original keepsake data without a playback control.
+ if(!a&&!Array.isArray(m.firstDuet))return '';
+ return '<div class="trustMemory">'+(a?trustIcon(a):ico('heart'))+'<div><b>When we met</b><p>'+(a?a.memory:'It chose to come with you on the very first day you met.')+'</p></div></div>'
 }

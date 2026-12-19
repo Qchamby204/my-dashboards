@@ -59,7 +59,7 @@ function grassPlan(id){
  else{
   const manual=grassManual(),here=!patch.steps.length;
   clue=here?'You’re in the right grass.':wardNames(S.i)[wardAt(patch.x,patch.y)]+' · '+grassBearing(patch)+'.';
-  if(S.quiet)clue+=' The quiet bell fades in '+S.quiet+' steps.';
+  if(S.quiet)clue+=' The scent veil fades in '+S.quiet+' steps.';
   if(!same||!here||!S.quiet){
    const label=here&&!S.quiet?'Search here':manual||here?'Follow on foot':'Walk to grass · '+patch.steps.length+' steps';
    action=btn(label,'followGrass('+id+')','primary')
@@ -79,7 +79,7 @@ function followGrass(id){
  save();closeUI();
  if(!patch.steps.length){
   if(!S.quiet)return encounter();
-  return toast('Search after the quiet bell fades.')
+  return toast('Search after the scent veil fades.')
  }
  if(grassManual())return toast('Grass · '+grassBearing(patch));
  path=patch.steps;targetTile=[patch.x,patch.y];onArrival=null;routeFeedback();

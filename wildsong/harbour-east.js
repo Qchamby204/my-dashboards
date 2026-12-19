@@ -4,9 +4,9 @@
 const harbourEastFilm=(i,choice=0)=>{
  const j=i-4,alt=+choice===1,id=[29,31,46,25][j],animal=[34,28,32,48][j];
  const person=['Zev','Orrin','Sonata','Flint'][j];
- const title=['A live wire','Northern lights','A single sigh','The last patrol'][j];
+ const title=['A live wire','Northern lights','A light in the mist','The last patrol'][j];
  const assets={
-  actor:'travellers/'+id+'.webp',
+  actor:j===2?'faces/46-0.webp':'travellers/'+id+'.webp',
   friend:'roster/'+animal+'.webp',leap:'roster/'+animal+'-attack.webp',
   garden:'architecture/'+i+'-flowers.webp',
   wide:['dawn/study','bg/6','arena/6','bg/8'][j]+'.webp',
@@ -15,14 +15,14 @@ const harbourEastFilm=(i,choice=0)=>{
  };
  const script=[
   alt?
-   ['One little music box for the night shift.','Coilbug turns the key again. The tune starts over.','We’ve had eleven encores. I’m staying for twelve.']:
+   ['Coilbug, turn the key. Let’s see if we can bring the stars inside.','Three stars climb the wall. They stop just above the clock.','Grandfather used to point those out through the hole in the roof.']:
    ['We’ve made a clock small enough for Coilbug.','One little spark. The second hand starts to tick.','First time I’ve ever had a clock bring its friends to work.'],
   alt?
    ['A sail for the sled, stitched with the colours of the sky.','One puff of wind and Chillip is off!','It came all the way back for me. Make room!']:
    ['Five bright points on the ice. Can you join them, Chillip?','A silver line follows every turn.','I’ve been looking up for years. My favourite star was down here.'],
   alt?
-   ['Let’s write a waltz. Three beats for every turn.','Hushlit circles once, then waits for a partner.','You lead this time. I know the steps now.']:
-   ['Let’s leave one bar of the lullaby empty.','The violin falls quiet. One little sigh fills the silence.','There’s our ending. Sleep well, little one.'],
+   ['The tide’s turning. Shall we send the lights out to meet them?','One lantern turns back against the current. A small face peeks over the rim.','Easy there! I’ve only got two hands. I’ll fetch a towel.']:
+   ['Let’s hang one lamp where they can see it from the water.','Hushlit lights the next one. A second face slips out of the fog.','We’re going to need a much longer pier.'],
   alt?
    ['Let’s patch the old sail. A bit of shade by the door.','Helioryx follows the shadow all the way to the step.','I’ll take the next watch. You’ve earned a rest.']:
    ['A blanket for Helioryx, with a sun in every stitch.','One enormous yawn. Then a paw on the blanket.','I made it big enough for two. I’ve got one corner left.']
@@ -71,12 +71,6 @@ const harbourEastFilm=(i,choice=0)=>{
     for(let n=0;n<10;n++)dot(w*noise(n+l*11),z-4-noise(l+n)*(6+5*l),w*noise(l+n)*.16,'#ffd7933d',1.7)
    }
   }
-  function music(x,y,q,tilt,col){
-   plane(x,y,q,tilt,()=>{
-    orb(0,-12,48,col+'62');dot(-5,0,11,col,8);box(1,-42,5,43,col);
-    poly([[2,-42],[18,-34],[22,-20],[16,-26],[2,-31]],col)
-   })
-  }
   function lanterns(y){
    const height=x=>y+33*cos(x*.014+t*.4);
    const cord=[];
@@ -112,27 +106,32 @@ const harbourEastFilm=(i,choice=0)=>{
     jewel(0,0,11);star(0,46,11);orb(0,46,41,'#ffcf679c')
    })
   }
-  function instrument(x,y,q,spin,open){
+  function projector(x,y,q,spin){
    plane(x,y,q,0,()=>{
-    const rose=grad(-15,124,'#ffa077','#9d344a','#613052','#f49458');
-    const base=-34-153*sin(.36+1.06*open);
-    poly([[-102,-25],[-113,base],[113,base],[102,-25]],rose,ink,6);
-    poly([[-93,-26],[-101,base+10],[101,base+10],[93,-26]],'#294765',gold,4);
-    if(open>.3)for(let l=-1;l<2;l++)star(l*62,base+38,10+3*sin(t*3+l));
-    box(-109,-34,218,119,rose);box(-116,66,232,15,'#7b3740');
-    for(let d of [-1,1]){box(94*d-5,-29,10,93,gold);jewel(81*d,81,14)}
-    ring(0,17,32,gold,4,25);star(0,17,11);dot(0,-29,115,ink,20);ring(0,-29,112,gold,6,20);
-    dot(0,-35,60,gold,13);dot(0,-38,54,'#f78265',9);
-    if(open>.03){
-     const turn=cos(spin);
-     stamp(a.friend,34*sin(spin),-44-42*open,99*(.63+.37*Math.abs(turn))*open,91*open,-.19*sin(spin),turn<0)
+    const brass=grad(-85,93,'#fff6c6','#e7a437','#883a25','#ffb646');
+    const beam=unit(spin*.56);
+    fade(beam,()=>{
+     poly([[-44,-25],[-186,-251],[186,-251],[44,-25]],grad(-248,-25,'#fff8be00','#ffe78244','#ffebafa0'));
+     for(let n=-1;n<=1;n++){
+      const dx=n*77+8*sin(t*1.3+n),dy=-70-beam*(141-42*Math.abs(n));
+      orb(dx,dy,44,'#fffab999');star(dx,dy,13+2*sin(t*2+n))
+     }
+    });
+    dot(0,2,103,ink);dot(0,2,98,grad(-97,110,'#4095a0','#294365','#172540'));
+    ring(0,1,103,gold,5);
+    for(let i=0;i<16;i++){
+     const a=i*tau/16+spin*.46;
+     if(i%4===0)star(74*cos(a),74*sin(a),10,gold);
+     else dot(74*cos(a),74*sin(a),4,gold)
     }
-    const lid=1-open;
-    if(lid>.03)poly([[-117,-32],[-110,-33-lid*72],[110,-33-lid*72],[117,-32]],rose,gold,5)
+    orb(0,3,81,'#ffdd98a6');jewel(0,3,39);star(0,3,24);
+    poly([[-93,64],[93,64],[123,113],[-123,113]],brass,ink,6);
+    box(-124,103,248,13,'#712935');
+    for(let i=-2;i<=2;i++)jewel(i*39,86,9)
    })
   }
   function gift(x,y,q,run){
-   if(alt)instrument(x,y+39*q,q,2*run,part===1?ease(f*1.72):1);else watch(x,y,q*.88,run);
+   if(alt)projector(x,y+9*q,q,part===1?0:run);else watch(x,y,q*.88,run);
    plane(x+109*q,y+27*q,q,0,()=>{
     box(-4,-6,57,13,'#ffac3d');ring(55,0,13,ink,8);ring(55,0,12,gold,5);
     c.scale(1,.18+.82*Math.abs(cos(run*3)));
@@ -178,10 +177,6 @@ const harbourEastFilm=(i,choice=0)=>{
       orb(z,y+29*q,96*k,'#83ffffe2');star(z,y+29*q,18*k,blue);
       poly([[z,y+28*q],[z+60*k,y-17*q],[z+48*k,y+7*q],[m+123*k,340]],null,blue,4)
      })
-    }
-    if(alt)for(let n=0;n<7;n++){
-     const q=fract(p*.43+n/7);
-     fade(sin(q*pi),()=>music(x+114*k*sin(q*5+n),y-(76+134*q)*k,k,.24*sin(t+n),n%2?light:gold))
     }
    }
   }
@@ -295,87 +290,79 @@ const harbourEastFilm=(i,choice=0)=>{
     }
    }
   }
-  function staff(){
-   // Leave a full measure untouched in the lullaby. A small blue note
-   // appears in the blank space as the singer answers the violin.
-   const count=alt?12:9;
-   const x=n=>(n-(count-1)/2)*420/(count-1),y=n=>-14+16*(n%3)+22*cos(n*1.53);
-   poly([[-244,-147],[229,-155],[238,-118],[247,126],[-226,147],[-246,104]],grad(-157,153,'#efbf80','#fffac7','#edb86e'),ink,7);
-   for(let d of [-1,1]){
-    poly([[-225,113*d],[212,113*d]],null,'#b76b3d',2);star(-210,d*113,13,ink);star(202,d*113,13,ink)
-   }
-   for(let n=-2;n<=2;n++)poly([[-219,n*22],[216,n*22]],null,'#925545',3);
-   const progress=(count-1)*ease((p+.23)*.45);
-   for(let n=0;n<count;n++){
-    if(n>progress)continue;
-    if(n%3===2)poly([[x(n)+17,-44],[x(n)+17,44]],null,'#904238',3);
-    if(!alt&&n>=3&&n<6)continue;
-    music(x(n),y(n)+12,.93,-.13,n%3?ink:'#a72c54')
-   }
-   const nib=x(progress),b=y(progress)+14;
-   plane(nib,b,1,.45,()=>{
-    poly([[0,0],[-26,-104],[-19,-177],[0,-198],[21,-158],[23,-94],[0,-26]],grad(-191,-10,'#feadf5','#c23570','#662361'),gold,4);
-    for(let n=1;n<6;n++)poly([[-15,-36-20*n],[0,-21-20*n],[16,-35-20*n]],null,'#fff8bf88',2);
-    poly([[0,0],[0,-163]],null,light,4);star(0,2,9)
-   })
-  }
   function hush(x,y,size,turn=0,mirror=false,fast=false){
    orb(x,y,size*.83,'#4eefffc0');
    stamp(fast?a.leap:a.friend,x,y,size,size,turn,mirror)
   }
-  function violin(x,y,q,sway,playing){
-   plane(x,y,q,sway,()=>{
-    stamp(a.actor,0,0,224,240);
-    if(playing){
-     const pull=sin(t*(alt?6:2.4))*17;
-     poly([[15+pull,27+pull],[90+pull,86+pull]],null,'#5f2228',8);
-     poly([[17+pull,25+pull],[92+pull,84+pull]],null,'#ffdd9d',3)
-    }
+  function lamp(x,y,q,colour,lit=true){
+   plane(x,y,q,.04*sin(t*1.7+x*.01),()=>{
+    ring(0,-62,18,ink,8);ring(0,-62,18,gold,4);
+    const glass=lit?grad(-47,55,colour,light,colour):'#3d4763';
+    if(lit)orb(0,0,142,colour+'9f');
+    poly([[-51,-43],[51,-43],[43,55],[-43,55]],glass,ink,6);
+    poly([[-59,-39],[0,-70],[59,-39]],'#794259',ink,5);
+    box(-59,-43,118,8,gold);box(-51,47,102,9,gold);
+    for(const d of [-1,1])poly([[27*d,-35],[24*d,47]],null,'#a5603a',4);
+    if(lit){orb(0,6,58,colour+'99');star(0,6,18,'#fffff4')}
+    box(-47,56,94,7,ink)
    })
   }
   function gloam(){
-   back(part<2?a.wide:a.near,part===1?'#300b3e74':'#240d4141');
+   back(part<2?a.wide:a.near,'#190e3f70');
    lanterns(44);
-   if(part!==1){
-    const y=320+(part?169:158)*k;
-    dot(m,y+10,286*k,'#371438',42*k);dot(m,y,286*k,'#673466',42*k);
-    ring(m,y,283*k,gold,3,41*k);ring(m,y,247*k,'#eaa0aba8',2,34*k);
-    for(let n=0;n<18;n++)dot(m+268*k*cos(n*pi/9),y+37*k*sin(n*pi/9),3*k,light)
+   const glow=alt?blue:gold;
+   for(let n=0;n<7;n++){
+    const x=fract(noise(n)+.052*t)*(w+440)-220;
+    orb(x,260+140*noise(n+22),279,'#bedbff50',58)
+   }
+   box(0,385,w,h-385,grad(385,h,'#304a75','#192e56','#0d1a38'));
+   for(let n=0;n<63;n++){
+    const x=fract(noise(n+11)+.033*t)*w,y=390+215*noise(n+73);
+    dot(x,y,19+11*sin(t*2+n),'#aff7ff44',1.6)
+   }
+   function pier(x,y,scale){
+    plane(x,y,scale,0,()=>{
+     for(const d of [-1,1])box(128*d-11,-4,22,99,'#3c293c');
+     box(-188,-10,376,25,'#624055');box(-188,-15,376,11,'#d68e5c');
+     for(let n=-3;n<=3;n++)dot(n*50,0,3,gold)
+    })
    }
    if(!part){
-    stamp(a.house,m+101*k,299,k*391,k*391);
-    violin(m-89*k,320,k*1.37,.061*sin(t*3),true);
-    hush(m+(175-68*u)*k,316+19*sin(t*3),166*k,.15*sin(t*4));
-    for(let l=0;l<5;l++){
-     const z=fract(t*.61+noise(l));
-     fade(sin(pi*z),()=>music(m+k*(6+102*z),331-131*z+.12*sin(t),.82*k,.18,light))
+    stamp(a.house,m+123*k,280,335*k,335*k);
+    stamp(a.actor,m-111*k,400-133*k,287*k,287*k);
+    pier(m-62*k,419,k*1.32);
+    lamp(m-19*k,404-67*k,1.25*k,gold);
+    hush(m+(204-63*u)*k,324+13*sin(t*3),169*k,.08*sin(t*2))
+   }else if(part===1){
+    const y=315+7*sin(t*2);
+    if(alt)dot(m,428,181*k,'#a2fcffa8',9);
+    else pier(m,433,1.2*k);
+    lamp(m-50*k,y,k*1.7,glow);
+    hush(m+(171-44*u)*k,308+13*sin(t*2),174*k,-.18+.21*u,true);
+    for(let l=0;l<6;l++){
+     const z=fract(t*.4+l/6);
+     fade(sin(pi*z),()=>star(m-50*k+85*k*cos(l),300-122*z,7*k,light))
     }
-   }else if(part===1)plane(m-8*k,320,k,-.093+.15*u,staff);
-   else if(alt){
-    const dance=part===3,phase=dance?p*2.6:tau*ease(p/2.76);
-    const x=m+(dance?116:151)*k*cos(phase),y=309+k*(sin(phase)<0?172:54)*sin(phase);
-    const z=m+k*(dance?-99*cos(phase):-82);
-    if(sin(phase)<0)hush(x,y,161*k,cos(phase)*.37,x<z,true);
-    violin(z,321-21*Math.abs(sin(t*5)),k*1.49,.124*cos(t*5),true);
-    if(sin(phase)>=0)hush(x,y,174*k,cos(phase)*.37,x<z,true);
-    for(let l=0;l<15;l++){
-     const d=phase-l*.41;music(m+235*k*cos(d),307+125*k*sin(d),k,.31*cos(d),l%3?gold:'#ffacd1')
+   }else if(alt){
+    for(let n=3;n>=0;n--){
+     const r=part===3?1:ease(unit((p-.48*n)/2.47));
+     const x=m+k*((n%2?-1:1)*(202-108*r)+61*Math.cos(n*2.6+t*.37));
+     const y=383+72*r-33*n+5*sin(t*2+n),q=k*(.55+.37*r-.071*n);
+     dot(x,y+18,79*q,'#7dfff888',7);
+     lamp(x,y-68*q,q,blue);
+     if(r>.34)hush(x+40*q,y-47*q,95*q,.12*sin(t+n),n%2===0);
+     poly([[x-83*q,y-27*q],[x+83*q,y-27*q],[x+46*q,y+13*q],[x-51*q,y+13*q]],'#b04e44',ink,4);
+     box(x-82*q,y-29*q,164*q,7*q,gold)
     }
    }else{
-    const quiet=part===3,exhale=ease((p-1.22)*1.2);
-    violin(m-69*k,323,1.56*k,.04*sin(t*2),!quiet&&p<1.32);
-    const x=m+k*(quiet?66:157-36*exhale),y=(quiet?272:308)+(quiet?5:23)*sin(t*2);
-    const z=k*(quiet?120:147+32*sin(pi*exhale));
-    for(let l=0;l<4;l++){
-     const q=fract(t*.54+l*.25);
-     fade((quiet?.58:exhale)*(1-q),()=>ring(x,y,z*(.23+q*.83),blue,3))
+    pier(m,424,1.48*k);
+    for(let n=0;n<5;n++){
+     const x=m+k*(n-2)*106,bright=part===3||p>.49*n;
+     box(x-5*k,322,10*k,91,'#592941');
+     lamp(x,317+12*sin(n),k*.61,gold,bright);
+     if(bright&&n%2===1)hush(x-20*k,382+5*sin(t*2+n),83*k,-.15)
     }
-    hush(x,y,z,(quiet?-.21:0)+.09*sin(t*3));
-    if(!quiet)fade(exhale,()=>music(x-62*k,y-86*k,k*1.42,-.17,blue));
-    else for(let l=0;l<3;l++){
-     const q=fract(t*.22+l/3);
-     fade(sin(pi*q),()=>music(x+58*q*k,y-41-112*q,k*(1-q*.4),.13,light))
-    }
+    hush(m+k*(part===3?3:-216+425*u),252+18*sin(t*3),138*k,.14*sin(t*3),false,part===2)
    }
    flowers()
   }

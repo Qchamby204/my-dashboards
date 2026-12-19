@@ -89,7 +89,7 @@ function familyTable(){
    [18,'We got a letter. It says, “Dear Linn and Kit, please take the kettle off. I can hear it from here.”'],
    [83,'There’s no signature. Just a pink petal.'],
    [20,'Find one on each of the four high trails and take them to the Hollow Crown with Yara’s Grove Crest.'],
-   [75,selection===1?'A warm honey cake will be ready after every trail. Take it to your next rematch.':'Every trail you finish will leave a petal whistle at the door. Call a glowing wildling from any habitat.']
+   [75,selection===1?'A warm honey cake will be ready after every trail. Take it to your next rematch.':'Every trail you finish will leave a bloom seed at the door. Lure a glowing wildling from any habitat.']
   ],fernBook,'Visit the grove')
  },'Decide together')
 }
@@ -109,7 +109,7 @@ function stagCall(){
   return modal('The flowering crown','<div class="stack"><div class="fernHab hiddenStag" style="--wood:url(fern/r7.webp)">'+img(141)+'</div><p>Carry a pink petal home from each story trail. Finish Linn’s story and bring the Grove Crest.</p>'+
   [...skyNames.slice(0,4),'A home for the house','Grove Crest'].map((n,i)=>'<b>'+ico((i===4?f.ending:i===5?S.crests>=4:f.petals&1<<i)?'check':'pin')+' '+n+'</b>').join('')+btn('Treetop trails','skyList()','primary')+'</div>',()=>fernRoom(5))
  }
- fernStory(7,[['Moonwater','The four petals drift into the pool. The reflection of a tree lifts its head.'],[83,'That’s the sound the house made when I tapped the chimney.',{partner:141,notes:[587,587,587]}],[20,'Guard the third beat. Floravelle will listen for your part of the duet.',{partner:141}]],()=>forestDuel(2),'Approach Floravelle')
+ fernStory(7,[['Moonwater','The four petals drift into the pool. The reflection of a tree lifts its head.'],[83,'That’s the sound the house made when I tapped the chimney.',{partner:141,notes:[587,587,587]}],[20,'Guard on turn three. Watch for a gap in Floravelle’s petals.',{partner:141}]],()=>forestDuel(2),'Approach Floravelle')
 }
 function stagEnd(){
  fernStory(7,[[83,'Somebody’s at the door.'],['Three taps','The sound comes from the very top of the house.',{notes:[587,587,587],partner:141}],[18,'We’re going to need a much bigger door.']],fernBook,'Return home')
@@ -152,7 +152,7 @@ function eraDesk(){
  modal('Linn’s earring','<div class="stack"><div class="fernCover '+(rain?'wet':'')+'"><h3>'+(rain?'Night of the Squall':'Present day')+'</h3></div>'+
  '<p>The weather changes every two turns. In the storm, slower wildlings act first and both sides deal 35% more damage. Priority moves still go first.</p>'+
  '<div class="eraStrip">'+Array.from({length:4},(_,i)=>'<div class="'+(inSquall(B.turn+i)?'wet':'')+'">'+ico(inSquall(B.turn+i)?'volt':'sun')+(i?'Turn '+(B.turn+i):'Now')+'</div>').join('')+
- '<small>You can flip the weather without spending a turn. The same two-turn rhythm continues. '+g.charges+' uses left.</small>'+
+ '<small>You can flip the weather without spending a turn. The weather still changes every two turns. '+g.charges+' uses left.</small>'+
  btn(g.ready>B.turn?'Ready on turn '+g.ready:rain?'Bring back sunlight':'Call the storm','shiftWeather()','primary',!g.charges||g.ready>B.turn)+btn('Back to battle','closeUI()','small')+'</div>')
 }
 function shiftWeather(){

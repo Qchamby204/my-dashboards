@@ -52,3 +52,22 @@ for(const [i,chapter] of get('books').entries())for(let j=0;j<2;j++){
 }
 assert.equal(artwork.size,16);
 console.log('Tested 16 live choices and 16 reduced-motion replays, matching landmarks, packed artwork, input, cleanup and unmodified saves.');
+
+// Both approaches to Chirrup need all three starter illustrations.
+const beats=get('storyBeats');
+for(const starter of [1,4,7]){
+ S.starter=starter;
+ for(const [method,answer] of [['post',undefined],['scarf',0],['plank',1]]){
+  const rescue=method==='post'?'post':'landing';
+  const mark=beats.select({rows:[[0,'',{rescue}]],n:0},answer);
+  assert.equal(mark.join('-'),'shore-'+method+'-'+starter);
+  const svg=beats.draw(...mark);
+  assert(svg.includes('roster/10.webp'));
+  assert(svg.includes((starter===4?'voices/':'first/')+starter+'.webp'));
+  assert(svg.includes(({post:'sbPerch',scarf:'sbLeap',plank:'sbHops'})[method]));
+  assert(!/NaN|undefined|onclick|<script/i.test(svg));
+  for(const [,name] of svg.matchAll(/class="(sb\w+)"/g))assert(css.includes('.'+name),name);
+  for(const [,src] of svg.matchAll(/href="([^"]+)"/g))assert(art[src]||fs.existsSync(path.resolve(__dirname,'..',src)),src);
+ }
+}
+console.log('Checked all nine rescue illustrations and their packed assets.');

@@ -1,142 +1,165 @@
 'use strict';
-// One observation for every root. Field guide, camp and combat share the
-// family identity, even when a wildling takes a different evolution branch.
-const instrumentBook={
- 1:'rubs its leaf ears together to make the sound of the first drops of rain.',
- 4:'hums through a little furnace in its throat. The flame changes colour on every note.',
- 7:'cups its feathery gills to catch the tune of a boat beyond the horizon.',
- 10:'taps a floury beak against glass until the baker taps back.',
- 12:'holds its forked ears apart. A thin silver note rings between the prongs.',
- 14:'flicks the gills of its mushroom cap, scattering spores in time.',
- 16:'pulls a strand of shadow between its paws and plucks it like a bass string.',
- 18:'tries pebbles in a hollow under its shell until one rattles in tune.',
- 20:'stretches a bubble across its mouth and drums on it from inside.',
- 22:'blows through the gaps in its ember quills. The ash dances in little rings.',
- 24:'presses its fleece flat and lets out a long, woolly sigh of thunder.',
- 26:'runs one feeler along the other, ticking off the stars in order.',
- 28:'slides a flipper across a ridge of ice to make a little glissando.',
- 30:'knocks its hollow bamboo knees together and waits for an answering woodpecker.',
- 32:'taps a hairline crack in its porcelain cheek. The last note is a sigh.',
- 34:'unwinds the spring beneath its copper shell one bright click at a time.',
+// Families share habits across branches. Keep the lookup names used by the
+// journal and the guide. Individual temperaments are separate from these.
+const fieldHabits={
+ 1:'tucks an acorn into your footprint and pats the soil flat.',
+ 4:'curls its flame around a cold pebble and rolls it into your palm.',
+ 7:'blows a bubble round a stranded shrimp and floats it back to sea.',
+ 10:'taps a floury beak on the bakery window. A heel of bread slides out.',
+ 12:'folds one ear over the other. A spark leaps across the gap.',
+ 14:'shakes a cloud of spores over an old stump. Little red caps push through.',
+ 16:'steps into your shadow and comes out under your pack.',
+ 18:'tries out a bigger shell, then goes back for the pebble in its old one.',
+ 20:'traps the last drops of a shower in a bubble for the walk home.',
+ 22:'rolls in cold ashes until a tiny flame peeks out.',
+ 24:'presses its fleece flat. A little cloud pops out on the other side.',
+ 26:'traces the stars in the dust and leaves a space for the moon.',
+ 28:'slides on its belly and brakes just short of your boots.',
+ 30:'freezes beside a bamboo stem. A sparrow lands on its head.',
+ 32:'tries on the face it sees in a puddle.',
+ 34:'winds the coil on its back by tumbling down a hill.',
  36:'rolls a grain of sand round the stone cup of its belly.',
- 38:'stamps a tune with hot toes. The warmest stone makes the lowest note.',
- 40:'sifts a snowflake through its whiskers, listening for a tiny hiss.',
- 42:'spins until the petals at its ankles sing like the rim of a glass.',
- 43:'presses eight ink cups to the ground, lifting them in pairs with a pop.',
- 44:'plays back a sailor’s footsteps on the great drum of its shell.',
- 45:'turns into the wind and lets it whistle through the tips of its wings.',
- 46:'winds its copper scales into a coil. A low buzz travels up the tower.',
- 47:'flicks the scraps under its chin and repeats the last note it heard.',
- 48:'makes a sunrise chord by breathing across the gold reeds of its mane.',
- 49:'tilts its crescent horns to catch the low part of an offshore storm.',
- 50:'draws the sea into its heart. Every song begins in that one breath.',
- 51:'rings the two pearls under its wings, one for the boat and one for home.',
- 52:'strikes its horns together to hear whether the glass has cooled.',
- 53:'braids its twin tails into a bow and draws it across the northern lights.',
- 54:'folds a pocket of air under one wing and squeezes out a bell note.',
- 55:'combs dew from its whiskers with a daisy stem. Each drop plinks.',
- 58:'ruffles a fringe of soft down to practise the quietest possible drumroll.',
- 61:'clicks the shutters on its lantern twice before the lamps come on.',
- 64:'lets pink sand trickle across its cheek scales in a lazy shuffle.',
- 67:'scrapes the ridges on its shell. Each tide has left a different pitch.',
- 70:'balances a pearl in the curl of its tail and rolls out a lullaby.',
- 73:'holds a pebble under its chin and hums until the stone hums too.',
- 76:'claps its slate plates together once for each skip across a pond.',
- 79:'pinches its beak to copy the last train whistle, even in its sleep.',
- 82:'tilts the leaf on its head until raindrops drum right over each ear.',
- 85:'presses its belly to the floor and whistles under a closed door.',
- 88:'sends steam through its curled spout. The lid hops on the high note.',
- 91:'bows its head to let the herd hear the hum between its horns.',
- 94:'cups its ears round a seed and amplifies the sound of it landing.',
- 97:'knocks an invitation on the ice with its chin, then turns an ear to it.',
- 100:'sings into the warm fold of one wing to hear the echo all to itself.',
- 103:'pipes a ribbon of steam through the notch in its fin.',
- 106:'lights the spots on its coat as its little antlers chime in sequence.',
- 109:'swings inside its bell. It uses the tip of one wing to soften the last toll.',
- 112:'taps its amber crown and listens for birds from a forest long gone.',
- 113:'shakes the apples caught in its fleece. The ripe ones make a deeper sound.',
- 114:'unfolds a pleat of its wing and lets one lost voice slip out.',
- 115:'rings the coral on its back with a passing wave, branch by branch.',
- 117:'runs its fin tips over seven wave crests like the keys of a piano.',
- 119:'balances its cup on a tentacle and taps the rim with another.',
- 121:'pulses its glassy bell to send a bass note down the whole line of lights.',
- 123:'brushes the stars on its back, leaving a rest where a ship came home.',
- 124:'beats out the morning train schedule with warm paw pads on cold rails.',
- 126:'fans its glass wings until each pane catches a different breeze.',
- 128:'lets the spokes of its wheel pluck a blade of grass as it rolls.',
- 130:'nibbles a new finger hole in its apple and blows across the stalk.',
- 132:'runs its beak along the strings of its lyre feathers, looking for a goodbye.',
- 133:'turns its acorn cap upside down and drums with two quick paws.',
- 135:'sticks two feathers together with nectar and pulls them apart with a snap.',
- 137:'rocks a moon pearl in the hollow of its throat, keeping time with the tide.',
- 139:'stands perfectly still under its umbrella until the rain finds a rhythm.',
- 141:'flexes a flowering bough. A hundred small seed pods sound together.',
- 142:'curls up in an apple and purrs through the hollow where the core was.',
- 146:'folds a wing into a paper reed and whistles through the crease.',
- 150:'taps a pattern on its bright abdomen. The light hangs on a beat longer.',
- 154:'mutes its little neck bell against its chest so only its mother can hear.',
- 158:'sways its soft feelers against a coral branch to play a glassy scale.',
- 162:'turns a spiral shell into the wind. The sea plays the pipes inside.',
- 166:'shakes its nose to scatter a row of tiny ice bells across the sill.',
- 170:'stamps an ink spot with a suction cup and listens for the hollow pop.',
- 174:'twangs a sooty whisker against the warm glass of a kitchen window.',
- 178:'tips sand down the tiles of its back like a miniature rain stick.',
- 182:'sets its six clockwork feet ticking in pairs until the gears agree.',
- 186:'saws a foreleg across the joints of its bamboo armour.',
- 190:'flicks the last drop of rain on its leaf into a tiny, ringing dome.',
- 194:'closes its ears around a petal and hums until the flower opens.',
- 198:'pats a wool rug with its charged paws to coax out a crackling beat.',
- 202:'puffs its cheeks and lets a pocket of warm air sing through its teeth.',
- 206:'cups its single broad tail around a friend. Outside sounds fall away.',
- 210:'plucks the silver thread tied to the moon and waits for the long reply.',
- 214:'opens its beak just enough to split its blue flame into two whistling jets.',
- 218:'strikes sparks with its hooves, always a beat ahead of its shadow.',
+ 38:'warms the shady side of a stone and waves a lizard over.',
+ 40:'catches snow on its whiskers. One flake stays frozen until spring.',
+ 42:'spins a ring of petals round a sleeping bee.',
+ 43:'presses its arms into the sand and leaves a perfect blue star.',
+ 44:'lowers one edge of its shell to let a tired sailor climb aboard.',
+ 45:'dives through a break in the clouds and comes up behind its own shadow.',
+ 46:'winds its copper scales into a coil around a leaning tower.',
+ 47:'lets a gull steal a scrap, then steals it straight back.',
+ 48:'turns its golden mane east. The dew dries in a wide arc.',
+ 49:'tilts its crescent horns into a wave and splits it around a boat.',
+ 50:'spreads one wing over the crossing until every chick is safe.',
+ 51:'flashes its pearls in turn to guide a dinghy past the rocks.',
+ 52:'lowers a horn into molten glass and pulls out a shining staircase.',
+ 53:'braids its twin tails into a ribbon of green light over the harbour.',
+ 54:'folds a pocket of calm air around a boat in a squall.',
+ 55:'combs dew from its whiskers with a daisy stem.',
+ 58:'skims a wave and tucks both feet away before the spray can catch them.',
+ 61:'flashes its lantern twice. The street lamps blink on.',
+ 64:'sorts pink sand from white and dusts the pink across its cheeks.',
+ 67:'measures the tide against the newest ridge on its shell.',
+ 70:'balances a pearl in the curl of its tail and offers it to a hatchling.',
+ 73:'hides its hot quills before curling up beside you.',
+ 76:'skips across a pond and unfolds on the opposite bank.',
+ 79:'puffs a cloud of soot and vanishes. Two bright eyes give it away.',
+ 82:'tilts the leaf on its head to fill a thirsty flower.',
+ 85:'slips under a closed door and sends the key back on a breeze.',
+ 88:'blows a ring of steam and catches it on its spout.',
+ 91:'touches horns with the smallest calf and passes on a tiny spark.',
+ 94:'dives into a drift and comes up with a seed.',
+ 97:'nudges a loose piece of ice back into the gap under your boot.',
+ 100:'tucks itself into a coat pocket with one wing still sticking out.',
+ 103:'leaves a warm path through the river for a line of ducklings.',
+ 106:'lights the spots on its coat one by one as the stars come out.',
+ 109:'hides beneath a brass rim. Two round eyes peer out.',
+ 112:'turns its crown towards you. A tiny forest lies frozen in the amber.',
+ 113:'shakes a ripe apple loose and rolls it your way.',
+ 114:'opens its wings beneath the pier and lights the way to shore.',
+ 115:'lifts a coral branch to free a tangled fishing line.',
+ 117:'skips across seven waves and rests in the hollow of the eighth.',
+ 119:'balances a teacup on one arm while the others search for a saucer.',
+ 121:'dims its glow to let a lost member of the shoal catch up.',
+ 123:'brushes out a star on its back as a boat slips into harbour.',
+ 124:'melts the frost from a rail one warm footprint at a time.',
+ 126:'tilts a glass wing and paints your sleeve with squares of colour.',
+ 128:'coasts downhill and tilts into a turn at the last moment.',
+ 130:'nibbles a spyhole in an apple and watches the orchard.',
+ 132:'drops a glass feather where the last wagon left the rails.',
+ 133:'turns its acorn cap upside down and fills it with berries.',
+ 135:'sticks two feathers together with nectar and looks surprised.',
+ 137:'cradles a pearl under its chin until the tide turns.',
+ 139:'balances on its umbrella to keep both feet dry.',
+ 141:'lowers a flowering bough to lift a traveller across the river.',
+ 142:'curls up in an apple and leaves the stalk sticking out like a tail.',
+ 146:'folds a corner of its wing and rides the breeze back to its first roof.',
+ 150:'guides a little swarm away from the road with a flash of light.',
+ 154:'stands on tiptoe to see its mother above the tall grass.',
+ 158:'follows a drifting coral twig until it finds a place to plant it.',
+ 162:'wriggles into a spiral shell and tests the fit with a sideways dash.',
+ 166:'slides downhill on its belly and sends up a wall of snow.',
+ 170:'stamps a tiny ink spot on your map with a suction cup.',
+ 174:'leaves a sooty nose print on the warm glass of a kitchen window.',
+ 178:'sifts sand through the plates on its back in search of blue stones.',
+ 182:'draws its clockwork feet in tight to squeeze between the gears.',
+ 186:'holds a leaf over a small shoot until the downpour passes.',
+ 190:'tips a drop of rain off its leaf and springs through it.',
+ 194:'closes its ears around a petal to keep it warm.',
+ 198:'rubs its paws on a wool rug. Every loose hair stands on end.',
+ 202:'puffs its cheeks and sends a fallen leaf racing down the path.',
+ 206:'wraps its broad tail around a shivering friend.',
+ 210:'chases a silver thread all the way to the edge of the moonlit pool.',
+ 214:'splits a blue flame in two and lights both banks of the marsh.',
+ 218:'races a flash of lightning across the prairie.',
  222:'rolls a strawberry seed through the spiral of its shell before sleep.',
- 225:'shakes flour out of its pastry folds. The crisp edges crackle softly.',
- 228:'tunes its wingbeats to the nearest flower until the pollen lifts.',
- 231:'snaps its tail in a reef crack and listens to the returning echoes.',
- 234:'opens its shell a fraction to let a thread of moonlight ring between the halves.',
- 237:'tips its eggshell helmet forward and taps it with a curious toe.',
- 240:'rubs two coal scales together to keep the engine rhythm after the train leaves.',
- 243:'tilts its wick and whistles through the loop of flame at its tip.',
- 246:'cups its paws over its nose to make a convincing snore. One eye stays open.',
- 249:'rolls a charged acorn from cheek to cheek. The pitch rises with the glow.',
- 252:'plants one foot on a reed and lets the other end beat the pond.',
- 255:'drums on a snowball with a hidden fruit centre. A dull thud means lunch.',
- 258:'sets its sail fin humming in the narrow wake of a ferry rope.',
- 261:'swings the ice bell under its chin, stopping just before the clapper freezes.',
- 264:'taps a loose tooth against the next one, saving the gap for a rest.',
- 267:'crinkles its folded ears to read an old wish aloud.',
- 270:'clicks a ruby edge of its shell against each bright pebble it passes.',
- 273:'follows the compass needle with a whisker until both vibrate as one.',
- 276:'shakes its mane into a blazing fan that roars like a lamp being lit.',
- 277:'passes a sunken bell from arm to arm, counting eight beats under water.',
- 278:'beats its molten wings together and sheds a shower of glass notes.',
- 279:'lowers its roots into the earth to pass a chord from tree to tree.',
- 280:'strikes a fork of lightning between its horns and holds the thunder there.',
- 281:'opens six wing shutters in turn to let the night wind play a scale.',
- 282:'rocks a wooden boat between its wings, singing through the seams in the hull.'
+ 225:'shakes a puff of flour out of its pastry folds.',
+ 228:'hovers over a flower, dusting the next blossom with pollen.',
+ 231:'wedges a claw into a reef crack and pulls out a stranded crab.',
+ 234:'opens its shell just enough to let in a sliver of moonlight.',
+ 237:'tips its eggshell helmet forward and charges a clump of grass.',
+ 240:'rubs its coal scales together until a new tunnel lights up ahead.',
+ 243:'tilts its wick to light the next paper boat before it drifts away.',
+ 246:'cups its paws over its nose to fake a snore. One eye stays open.',
+ 249:'rolls a charged acorn from cheek to cheek. Its whiskers bristle.',
+ 252:'bends a reed to the water and springs off before it snaps back.',
+ 255:'cracks a snowball in half to reveal a frozen plum.',
+ 258:'sets its sail fin to catch the wake of a ferry.',
+ 261:'rests its chin in the sun until the last icicle melts.',
+ 264:'hides a loose tooth under a flat stone and checks on it at dusk.',
+ 267:'unfolds one ear. A wish in faded ink runs along the crease.',
+ 270:'holds a ruby edge of its shell to the sun to check for cracks.',
+ 273:'follows your compass needle with one curious whisker.',
+ 276:'fans its blazing mane until the signal fire catches.',
+ 277:'scoops up a stranded boat and passes it from arm to arm.',
+ 278:'shakes molten glass off its wings. Black feathers land in the ash.',
+ 279:'sends a trail of flowers racing from root to root.',
+ 280:'catches a fork of lightning between its horns and holds it there.',
+ 281:'unfolds six wings and leaves a clear path through the snow.',
+ 282:'rocks a wooden boat between its wings until the last sailor falls asleep.'
+};
+const formHabits={
+ 2:'brushes brambles aside with its striped tail and waits for you to pass.',
+ 3:'lowers a flowering antler so a lost cub can climb down.',
+ 5:'turns a nest of warm eggs one at a time.',
+ 6:'angles a blade over the path to shield you from falling ash.',
+ 8:'stitches a row of bubbles around a sleeping shoal.',
+ 9:'hooks its tail under a stranded hull and lifts with the rising tide.',
+ 11:'ties a stolen red ribbon round the mast of a homebound boat.',
+ 110:'spreads its wings and brings the first light of dawn over the pier.',
+ 111:'lifts its head. Two stars above its eyes lead a boat through the dark.',
+ 164:'turns its stone ramparts into a harbour for a tiny crab.',
+ 165:'kneels in the surf. A colony of crabs streams out of its shell.',
+ 271:'tilts its shell to shade a rose in the hottest part of the day.',
+ 272:'bends its long neck and fills a courtyard with ruby light.'
 };
 function instrumentAction(id){
- switch(id){
-  case 164:return 'lifts one claw to stop a stone pipe. The next note drops an octave.';
-  case 165:return 'leans into the breakers and plays seven stone pipes with a single wave.';
-  case 271:return 'tilts its shell so the wind can play the petals of a crystal rose.';
-  case 272:return 'stretches its long neck to ring the bells beneath its rose window.';
- }
- return instrumentBook[ancestry(id)[0]]
+ return formHabits[id]||fieldHabits[ancestry(id)[0]]
 }
 function instrumentPanel(id){
- const phrase=familyCall(id);
- return '<div class="instrumentNote"><p>'+names[id]+' '+instrumentAction(id)+'</p><button class="btn sea wide" aria-label="Play the family call" onclick="rehearseFamily(this,'+id+')">'+ico('note')+' Family call '+phrase.map(n=>'<b>'+pipeNames[n]+'</b>').join('')+'</button></div>'
+ return '<div class="fieldHabit"><small>In the wild</small><p>'+names[id]+' '+instrumentAction(id)+'</p>'+
+  btn(ico('team')+' Practise befriending','fieldPractice('+id+')','sea wide')+'</div>'
 }
-function rehearseFamily(el,id){
- if(!bookSeen(id))return;
- voiceMotion(document.querySelector?.('.entryScene .resting'),'sing',910,familyCall(id)[2]);
- const phrase=familyCall(id),notes=el.querySelectorAll('b'),take=String(Number(el.dataset.take||0)+1);
- el.dataset.take=take;whistle(phrase);
- notes.forEach((node,i)=>{
-  const light=v=>{if(el.dataset.take===take)node.classList.toggle('lit',v)};
-  light(false);setTimeout(()=>light(true),i*190);setTimeout(()=>light(false),i*190+185)
- })
+// A safe place to learn the very same body language used during a wild
+// encounter. No inventory, battle, progress or random encounter state changes.
+function fieldPractice(id,round=0,choice=-1){
+ if(!bookSeen(id)||B)return;
+ const count=trustApproaches.length;
+ const trait=(newFriendTrait(S.nextCompanion||1,{id})+round*(count-1))%count,approach=trustApproaches[trait];
+ const tell=approach.tells[(id+Math.floor(round/count))%approach.tells.length];
+ const correct=choice===trait,answered=choice>=0;
+ const options=[trait,(trait+1+round%2)%count,(trait+3+round%3)%count];
+ const start=(id+round*2)%options.length;
+ const action=k=>'fieldPractice('+id+','+round+','+k+')';
+ const responses=options.map((_,j)=>{
+  const k=options[(j+start)%options.length],a=trustApproaches[k];
+  return '<button onclick="'+action(k)+'"'+(choice===k?' disabled':'')+'>'+trustIcon(a)+'<span>'+a.label+'</span></button>'
+ }).join('');
+ modal('Befriend practice','<div class="wildTrust">'+
+  '<div class="trustVista" style="--view:url('+guideBackdrop(id)+')">'+
+  '<div class="trustPose '+(motionLow?'':approach.id)+'">'+img(id)+'</div><p>'+
+  (correct?approach.act+' '+names[id]+' '+approach.reply:tell)+'</p></div>'+
+  (correct?btn('Try another encounter','fieldPractice('+id+','+(round+1)+')','primary'):'<div class="trustChoices" role="group" aria-label="How will you respond?">'+responses+'</div>')+
+  '<p role="status">'+(correct?ico('heart')+' '+temperaments[trait].trait+' · '+approach.label:answered?approach.hint:'Practise freely. No items or battle turns needed.')+'</p>'+
+  '<div class="trustAlt">'+btn('Back to entry','entry('+id+',true)','small')+'</div></div>',()=>entry(id,true));
+ if(correct)cry(id,true)
 }

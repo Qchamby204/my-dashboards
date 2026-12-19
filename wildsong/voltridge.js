@@ -80,9 +80,9 @@ function voltPuzzle(id,step=0){
   ['The brake holds. What powers the climb?',['Emergency bell','Traction motor','Open the doors'],1],
   ['The motor answers. How do we call the car?',['Open the brake housing','Kill the main power','Departure bell'],2]
  ]:[
-  ['Which fragment opens Ada’s warning?',['…tell Mira the third note rises.','Tower, this is Ada. Hold the test.','…waves are running north.'],1],
-  ['Which fragment explains why she called?',['…waves are running north.','Tower, this is Ada. Hold the test.','…tell Mira the third note rises.'],0],
-  ['Which line did Ada leave for home?',['Bring the lift down.','The test is ready.','…tell Mira the third note rises.'],2]
+  ['Which fragment opens Ada’s warning?',['…tell Mira I found the red scarf.','Tower, this is Ada. Hold the test.','…waves are running north.'],1],
+  ['Which fragment explains why she called?',['…waves are running north.','Tower, this is Ada. Hold the test.','…tell Mira I found the red scarf.'],0],
+  ['Which line did Ada leave for home?',['Bring the lift down.','The test is ready.','…tell Mira I found the red scarf.'],2]
  ]:[
   ['Flicket is caught under the gate. Its body flashes twice whenever the wheel turns. What should you do?',['Ring the warning bell','Chock the wheel','Pull Flicket free'],1],
   ['The wheel holds. A bypass lever opens the side channel. Where should the water go?',['Into the archive','Down the spillway','Through the wildling nest'],1],
@@ -165,8 +165,8 @@ function voltWitness(){
  const powered=voltridgeChoice()===1,fresh=!has('voltWitness');
  talk(powered?'Ivo, lift mechanic':'Oda, tunnel keeper',powered?12:31,powered?
   'The first lift north carried new coils for the spring. Take these moon nectars. The crew brewed them during the ride.':
-  'We brought up a crate the rescue crew buried in the snow. Their chimes still ring. Take them, and tell Mira their names are back in the ledger.',
-  fresh?(powered?'Take two moon nectars':'Take two prism chimes'):'See you',()=>{
+  'We brought up a crate the rescue crew buried in the snow. The crystals inside still glow. Take them, and tell Mira their names are back in the ledger.',
+  fresh?(powered?'Take two moon nectars':'Take two Prism crystals'):'See you',()=>{
    if(!has('voltWitness')){S.items[powered?'brew':'prism']+=2;flag('voltWitness');save();hud()}
   },closeUI)
 }

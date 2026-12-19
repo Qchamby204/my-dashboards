@@ -9,7 +9,7 @@ const lessons = {
   ridge:  ['Stone brace',6,40,10,'brace','Take 40% less damage from the next hit.'],
   drift:  ['Ice trail',7,46,10,'trail','Slow your rival. A second hit against a slowed rival lowers defence.'],
   slip:   ['Eclipse',8,51,10,'invert','Strip attack and defence boosts. Hits 45% harder against a boosted rival.'],
-  peal:   ['Chime break',9,47,10,'peal','If you have no more than one Harmony note, gain one extra.'],
+  peal:   ['Flash break',9,47,10,'peal','Gain 1 extra charge if you started with 0 or 1.'],
   scorch: ['Afterglow',2,52,10,'cinder','60% more damage against a burned rival.'],
   mirror: ['Prism cut',9,46,10,'mirror','Deal 50% more damage if you have raised defence.'],
   vault:  ['Sky vault',4,46,10,'vault','50% more damage before your first move in the field.'],
@@ -171,7 +171,7 @@ Object.assign(lineGifts,{
  7:['hears the splash of a boat before you see it.','Foam wake','Passes 20% speed and clears the rival’s speed boost.',()=>{B.us.tailwind=true;B.them.tailwind=false;delete B.them.sail}],
  64:['makes a tiny pink bubble around your thumb.','Pink sand','Restores 15% HP to the next lead.',()=>perkHeal(ally(),maxhp(ally())*.15,'Pink sand')],
  146:['holds one wing up to check the wind.','Paper screen','Passes one defence stage and clears enemy attack boosts.',()=>{B.us.def=1;B.them.atk=Math.min(0,B.them.atk)}],
- 158:['draws a silver ring around your boots.','Silver trail','Adds a Harmony note if the next lead has a different affinity.',out=>{if(affinity[out.id]!==affinity[ally().id])B.h=Math.min(4,B.h+1)}]
+ 158:['draws a silver ring around your boots.','Silver trail','Gain 1 charge if the next lead has a different affinity.',out=>{if(affinity[out.id]!==affinity[ally().id])B.h=Math.min(4,B.h+1)}]
 });
 function shieldLead(f){B.us.screen=Math.max(f,B.us.screen||0)}
 function boostLead(f){B.us.charge=Math.max(f,B.us.charge||0)}
@@ -207,7 +207,7 @@ function setTechnique(own,m,s,t,before){
  }
  if(fx==='invert'){t.atk=Math.min(0,t.atk);t.def=Math.min(0,t.def);return ' Boosts cleared.'}
  if(fx==='hook'){t.atk=Math.min(0,t.atk);t.def=Math.max(-2,t.def-1);return ' Defence fell!'}
- if(fx==='peal'&&own&&before<=1){B.h=Math.min(4,B.h+1);return ' Extra note!'}
+ if(fx==='peal'&&own&&before<=1){B.h=Math.min(4,B.h+1);return ' +1 charge!'}
  return ''
 }
 function techniqueDamage(own,dmg,m,preview){
@@ -249,12 +249,12 @@ function windTell(){
 }
 function windPlan(){
  if(!windBeat())return '';
- return '<p class="windPlan"><b>'+windTell()+'</b><br>A folded wing warns of a dive next turn. Guard the gust to earn two notes or change partners as it lands to dodge and gain speed. A fast knockout stops it too.</p>'
+ return '<p class="windPlan"><b>'+windTell()+'</b><br>A folded wing warns of a dive next turn. Guard the gust to gain 2 charge or change partners as it lands to dodge and gain speed. A fast knockout stops it too.</p>'
 }
 function catchWind(){
  if(windBeat()!=='gust'||B.them.stun||B.them.reversed)return false;
  B.them.reversed=B.turn;B.us.tailwind=true;
- popup('Tailwind!',true,'#ffec95');whistle();
+ popup('Tailwind!',true,'#ffec95');tone(445,.15,.04,'sine');
  return true
 }
 function beatChoice(keys,hits){

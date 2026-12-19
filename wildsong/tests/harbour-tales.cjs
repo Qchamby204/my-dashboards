@@ -59,7 +59,17 @@ function check(){
   const coins=S.coins,seeds=S.items.seed;
   journal();assert(over.innerHTML.includes("go('villager',true)"));closeUI();
   interact('villager');assert(has('job'));assert(!has('villager'));
-  click('play');hint();click('undo');hint();click('reset');hint();click('leave');
+  click('play');
+  if(i===6||i===2){
+   const target=i===6?'star':'moon',piece=i===6?'lantern':'pot';
+   assert(dialog.innerHTML.includes('Next mark, '+target));
+   assert(dialog.innerHTML.includes(target+' '+piece));
+   assert(!dialog.innerHTML.includes('data-do="hear"'));
+   click('move',1);
+   assert(dialog.innerHTML.includes('Look for the '+target));
+   assert.equal(S.harbourTales[i].moves.length,0)
+  }
+  hint();click('undo');hint();click('reset');hint();click('leave');
   assert(!dialog.open);assert.equal(over.innerHTML,'');assert.equal(S.coins,coins);
   S=loadGame();assert.equal(S.harbourTales[i].moves.length,1);
   interact('villager');assert(dialog.innerHTML.includes('Continue · '));click('play');solve();

@@ -58,7 +58,7 @@ function clearingGame(id,low,reward=()=>'',speak=()=>{}){
   const which=r?'catch':b<1.84&&b<p?'treat':'pet';
   return {id,low,time,step,p,b,e,a,move,which,joy,hit,active,game,r,done,record,count:hearts(),
    hint:r?.hint||(active?'Here it comes!':e<1.38?'That hit the spot!':p<1.4?
-    ({1:'Those ears are ticklish!',4:'Listen to that purr!',7:'A happy little whistle!'})[id]||'A little more, please!':
+    ({1:'Those ears are ticklish!',4:'Listen to that purr!',7:'A bubble for you!'})[id]||'A little more, please!':
     !flags.has('pet')?'Give your wildling a pat.':!flags.has('treat')?'Try tossing a berry.':
     !flags.has('catch')?'Return a ball to fill the last heart.':'Ready for another round?')}
  }
@@ -222,7 +222,7 @@ function wildPlaytime(id=4,backTo=null,partner=null,picking=false){
  }
  function fx(note){
   if(!sound)return;
-  if(note==='win')return song([523,659,784,1047]);
+  if(note==='win')return cry(id);
   if(note==='pet')return cry(id);
   const f={toss:696,meal:494,bounce:330,catch:590,miss:160,serve:410}[note];
   tone(f,.095,.034);

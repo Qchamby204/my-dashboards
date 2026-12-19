@@ -152,10 +152,37 @@ const storyBeats=(()=>{
    dot(134,207,53,sea,ink,5)+trace('M134 206C115 173 90 219 133 236 C193 241 202 139 123 148 C43 161 56 263 125 264',gold,8,.16,.7))+
    trace('M201 138L241 197L275 136','#fff3a5',5,.93,.45)+glint(270,134,1.8,1.42)
  }
+ // The post and the chick keep their positions across the cut. Both
+ // rescues finish at the partner's feet, even with motion turned off.
+ function shore(method,starter){
+  const post=path('M271 125L274 272Q313 282 348 268L354 122Z',copper,ink,5)+
+   line('M286 154L291 255M301 231L297 172M335 145L329 262M318 217L316 153','#7d3a2b',3)+
+   path('M259 119C259 98 364 98 364 119L364 134C367 154 255 152 259 134Z',paper,ink,5)+
+   line('M260 120Q300 138 362 121','#975727',3)+screw(344,137)+
+   seq(3,k=>place(0,k*10,line('M269 157Q312 170 354 157',ink,14)+line('M269 157Q312 170 354 157','#efb660',9)+
+    line('M269 155Q312 168 354 155','#fff8c2',2)));
+  const foam=seq(3,k=>place(8+k*15,266+k*14,line('M11 0q22 -12 44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0',k?'#48c5dc':'#e1fcff',4)));
+  const friend='<g transform="translate(159 89) scale(-1 1)">'+
+   film(starter===4?'voices/4':starter===7?'first/7':'first/1',0,0,168,175)+'</g>';
+  const dock=path('M4 250L139 233L236 253L232 276L9 293Z',copper,ink,5)+
+   line('M10 263L232 256','#ffc770',5)+screw(28,275)+screw(138,269);
+  const chick=(x,y)=>film('roster/10',x-65,y-108,130,120);
+  const scene=halo(310,100,118)+post+foam+dock+friend;
+  if(method==='post')return scene+group('sbPerch',chick(307,121))+trace('M228 61l-21 -11M237 44l-12 -22','#ffef97',7);
+  if(method==='plank')return scene+
+   path('M125 246L285 119L303 128L150 261Z',paper,ink,5)+
+   line('M159 240L281 139M179 231L173 222M252 168L246 159','#a26c44',3)+
+   group('sbHops',chick(177,217),.08)+stars();
+  return scene+group('sbLeap',chick(194,242),.08)+
+   group('sbSling',path('M117 167Q174 281 276 182L282 213Q180 318 115 183Z','#c3263f',ink,4)+
+    line('M122 182Q178 281 277 193','#ffcc7e',4)+
+    path('M278 201Q301 191 323 238L304 232L300 249L279 217Z','#ec4948',ink,4)+
+    dot(277,199,17,'#b52039',ink,4)+line('M271 212L284 187','#ffb478',4),.08)+stars()
+ }
  const all=[bell,coral,ledger,fern,volt,spring,gloam,summit];
- function draw(i,j){
+ function draw(i,j,starter){
   return '<svg aria-hidden="true" viewBox="0 0 400 338" preserveAspectRatio="xMidYMid meet" fill="none" stroke-linejoin="round" stroke-linecap="round">'+
-   colours+'<ellipse cx="200" cy="177" rx="208" ry="170" fill="url(#sbShade)"/>'+all[i](j)+'</svg>'
+   colours+'<ellipse cx="200" cy="177" rx="208" ry="170" fill="url(#sbShade)"/>'+(i==='shore'?shore(j,starter):all[i](j))+'</svg>'
  }
  function site(opts){
   const src=opts?.focus?.[0];
@@ -170,6 +197,8 @@ const storyBeats=(()=>{
  function select(r,answer){
   if(!r)return;
   const [by,line,opts]=r.rows[r.n];
+  if(opts?.rescue==='post')return ['shore','post',S.starter];
+  if(opts?.rescue==='landing')return ['shore',answer===1?'plank':'scarf',S.starter];
   if(by==='A decision'&&(answer===0||answer===1)&&all[S?.i])return [S.i,answer];
   // Reflection replays are addressed by the evidence's island, not by S.i.
   const i=site(opts);

@@ -2,7 +2,7 @@
 // A move is a button index. A partial game can be reconstructed from the
 // moves alone, without a timer, target positions or a second save format.
 const localGames=(()=>{
- const kinds=['trail','pipes','echo','lights','pipes','trail','echo','lights'];
+ const kinds=['trail','pipes','marks','lights','pipes','trail','marks','lights'];
  const step=(n,b,d)=>{
   const k=n+[1,b.cols,-1,-b.cols][d];
   return k>=0&&k<b.count&&(!((d===0||d===2)&&Math.floor(n/b.cols)!==Math.floor(k/b.cols)))?k:-1
@@ -29,12 +29,12 @@ const localGames=(()=>{
  }
  function start(i){
   const kind=kinds[i],b={i,kind,won:false,history:[],miss:false};
-  b.cols=kind==='trail'?4:i===6?4:3;b.rows=kind==='echo'?1:i===3?2:3;b.count=b.rows*b.cols;
+  b.cols=kind==='trail'?4:i===6?4:3;b.rows=kind==='marks'?1:i===3?2:3;b.count=b.rows*b.cols;
   if(kind==='trail'){
    b.open=i===0?[8,4,0,1,5,6,2,3]:[8,9,10,11,7,6,5,4,0,1,2,3];
    b.path=[8];b.goal=3
-  }else if(kind==='echo'){
-   b.tunes=i===2?[[0,2,1],[1,0,2,2]]:[[2,0,1,3],[1,3,2,0,2]];
+  }else if(kind==='marks'){
+   b.routes=i===2?[[0,2,1],[1,0,2,2]]:[[2,0,1,3],[1,3,2,0,2]];
    b.round=0;b.cursor=0
   }else if(kind==='pipes'){
    b.target=i===1?[5,6,0,3,12,0,9,5,5]:[5,5,6,3,5,12,9,5,5];
@@ -62,10 +62,10 @@ const localGames=(()=>{
   }else if(b.kind==='lights'){
    b.lit^=lightMask(b,k);b.won=b.lit===b.all
   }else{
-   const notes=b.tunes[b.round];
-   if(notes[b.cursor]!==k){b.miss=true;return false}
-   if(++b.cursor===notes.length){
-    if(b.round+1===b.tunes.length)b.won=true;
+   const route=b.routes[b.round];
+   if(route[b.cursor]!==k){b.miss=true;return false}
+   if(++b.cursor===route.length){
+    if(b.round+1===b.routes.length)b.won=true;
     else {b.cursor=0;b.round++}
    }
   }
@@ -85,7 +85,7 @@ const localGames=(()=>{
    const next=trailNext(b,b.path);
    return next===false?b.path.at(-2):next
   }
-  if(b.kind==='echo')return b.tunes[b.round][b.cursor];
+  if(b.kind==='marks')return b.routes[b.round][b.cursor];
   if(b.kind==='pipes')return b.tiles.findIndex((v,k)=>v!==b.target[k]);
   const queue=[[b.lit,-1]],seen=new Set([b.lit]);
   for(const [mask,first] of queue)for(let i=0;i<b.count;i++){

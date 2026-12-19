@@ -17,8 +17,14 @@ for(const pick of [0,1]){
  toggleExplorer();portGo('stage');assert.equal(portBearing().id,'stage');assert(!path.length);
  toggleExplorer();go('stage');assert(path.length>0);
  interact('stage');pass();
- drumHit((drum.sequence[0]+1)%3);assert.equal(drum.at,0);
- while(drum)drumHit(drum.sequence[drum.at]);pass();
+ assert.equal(fairBoard.width,3);
+ placeFirefly(1);placeFirefly(-1);assert.equal(fairBoard.lit.length,0);
+ placeFirefly(0);placeFirefly(2);placeFirefly(6);assert.deepEqual(fairBoard.lit,[0]);
+ placeFirefly(0);assert.equal(fairBoard.lit.length,0);
+ [0,5,7].forEach(placeFirefly);assert(!fairBoard);pass();assert.equal(portState().tokens,5);
+ lanternFair();assert.equal(fairBoard.width,4);
+ [2,4,9,15].forEach(placeFirefly);assert(!fairBoard);assert.equal(portState().tokens,7);nextScene();closeUI();
+ bellRopes();assert(over.innerHTML.includes('three witnesses'));fitBellTag(6,0);assert(!portState().tower);closeUI();
  assert.equal(festivalProgress(),1);
  interact('racer');pass();assert.equal(await simulate(),'win');
  assert.equal(festivalProgress(),2);
@@ -34,8 +40,9 @@ for(const pick of [0,1]){
  pass();assert(portState().hook);
  if(pick)lens();
  assert.equal(festivalProgress(),5);
- interact('belfry');walkSpot(1);bellRopes('021');assert(!portState().tower);
- pullRope('01',2);pass();
+ interact('belfry');walkSpot(1);fitBellTag(0,2);assert(!portState().tower);
+ assert(over.innerHTML.includes('Leaves grow'));fitBellTag(0,1);fitBellTag(2,2);assert(!portState().tower);
+ fitBellTag(6,0);pass();
  assert(portState().storm);assert.equal(festivalProgress(),6);
  interact('lark');walkSpot(0);pass();walkSpot(1);helm('0110');nextScene();
  walkSpot(0);pumpGame(21);assert.equal(bilge.at,20);
@@ -77,5 +84,5 @@ for(let round=0;round<3;round++){
 }
 setDifficulty('standard');startBattle('road',[10,113,20],12,'A test');
 assert(B.standard&&!B.veteran);assert(B.foes.every(m=>m.standard&&m.hp===maxhp(m)));
-console.log('Bellhaven passed • 2 endings, optional clue order, duets, cup, nursery, 2 owl evolutions, 3 awakenings, fossil and mid-turn saves.');
+console.log('Bellhaven passed • 2 endings, fireflies, brass tags, optional clue order, doubles, cup, nursery, 2 owl evolutions, 3 awakenings, fossil and mid-turn saves.');
 

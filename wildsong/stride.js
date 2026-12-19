@@ -3,10 +3,10 @@
 // The tile clock owns every rule of travel. Curved interpolation only changes
 // the centres used for the camera, the two sprites and their tap projections.
 const fieldStride=(()=>{
- let board,owner,leg,pack,last,phase=0,effort=0;
+ let board,owner,leg,pack,last,anchor,phase=0,effort=0;
  const clamp=n=>Math.max(0,Math.min(1,n));
  function reset(){
-  board=map;owner=S;leg=pack=last=null;phase=effort=0
+  board=map;owner=S;leg=pack=last=anchor=null;phase=effort=0
  }
  function active(){return !!leg&&!motionLow&&board===map&&owner===S}
  // The sole print follows the curve the player saw, including its heading.
@@ -44,7 +44,12 @@ const fieldStride=(()=>{
   const sx=incoming?prior.vx:dx*.44,sy=incoming?prior.vy:dy*.44;
   const diagonal=corner&&(path[1]===d||prior?.d===n||!path.length)||
     incoming&&prior.diagonal&&n<0;
-  if(diagonal&&dy)dir=u?u>0?3:1:prior.d;
+  // Manual input already chose a facing from the thumb angle. Never flip
+  // that heading for the brief cross-step of a shallow diagonal.
+  if(!fieldHands.peek||!fieldHands.intent().some(Boolean)){
+   if(diagonal&&dy)dir=u?u>0?3:1:prior.d;
+   if(prior&&prior.d===n&&corner&&path[1]===n)dir=n
+  }
   // A partner takes the outside shoulder, keeping the same flank across
   // both halves of a diagonal. At narrow crossings it falls into single file.
   const hx=dx||(diagonal&&(u||prior?.dx))||0,hy=dy||(diagonal&&(v||prior?.dy))||0;
@@ -137,5 +142,21 @@ const fieldStride=(()=>{
   }
   return follow(dt)||(!clock&&t-l.end<90)
  }
- return {reset,active,advance,contact,beat,side,pose,lift}
+ // Follow the actual interpolated position, including retargets. Blend
+ // with a short damped track to absorb cross-steps without a delayed pan.
+ // All drawing and inverse hit tests share this one frame's centre.
+ function frameCamera(t){
+  if(!active()||wideView||!onMainland()||!anchor||t<anchor.t||t-anchor.t>155||
+      Math.hypot(tx-anchor.x,ty-anchor.y)>2.5){
+   anchor={t,x:tx,y:ty};camX=tx;camY=ty;return
+  }
+  const ease=1-Math.exp(-(t-anchor.t)/(clock?82:25));
+  anchor.t=t;
+  anchor.x+=(tx-anchor.x)*ease;anchor.y+=(ty-anchor.y)*ease;
+  const gap=Math.hypot(tx-anchor.x,ty-anchor.y);
+  if(gap<.008){anchor.x=tx;anchor.y=ty;camX=tx;camY=ty;return}
+  const mix=Math.min(.54,.32/gap);
+  camX=tx+(anchor.x-tx)*mix;camY=ty+(anchor.y-ty)*mix
+ }
+ return {reset,active,advance,contact,beat,side,pose,lift,frameCamera}
 })();

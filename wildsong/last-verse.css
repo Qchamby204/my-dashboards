@@ -16,14 +16,32 @@
 .lanternFriends img{width:100%;height:100%;filter:drop-shadow(0 0 3px #faffea89)}
 #lastVerse [data-answer]{opacity:.21;transition:opacity .6s var(--lag,0s)}
 #lastVerse:not([data-step="0"]) [data-answer="0"],#lastVerse:is([data-step="2"],[data-step="3"]) [data-answer="1"],#lastVerse[data-step="3"] [data-answer="2"]{opacity:1}
-#answeringVoices{font:700 clamp(16px,4.9vw,21px)/1.22 var(--face);color:#163a57;overflow-wrap:anywhere}
-.lanternStaff{display:flex;align-items:center;gap:12px;width:100%;justify-content:center;background:repeating-linear-gradient(transparent 0 9px,#b8995659 9px 10px) center/100% 31px no-repeat}
-.lanternStaff span{width:57px;border-radius:24px;padding:8px 0;background:#edf0ee;border:1px solid #d2c6ab;color:#5d6d79}
-.lanternStaff [data-played="yes"]{color:#fff;background:#0f6564;border-color:#18574d}
-.lanternStaff [data-played="next"]{background:var(--key);color:#172d41;border-color:#9b6928}
-#lanternPlaying,#lanternDone{width:100%;max-width:395px}
-.lanternKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,1.12vw,8px)}
-.lanternKeys button{border-radius:10px 10px 22px 22px;background:linear-gradient(#214773,#112444);color:#fff8da;height:clamp(48px,9dvh,69px);box-shadow:inset 0 -4px #0a1a33,inset 0 -6px #ffa;border:1px solid #08192c;font:700 20px/1 var(--face)}
-.lanternListen{display:inline-flex;margin-inline:6px;font-size:15px;align-items:center;justify-content:center;gap:7px;color:#224a62;min-height:44px;margin-top:8px}
-@media(max-height:640px){#lastVerse{gap:6px}#lastVerse .lanternDawn{height:143px}}
-@media(prefers-reduced-motion:reduce){#lastVerse *{transition:none}.lanternDawn::before{transition:none}}
+#rescueCrew{font:700 clamp(16px,4.9vw,21px)/1.22 var(--face);color:#163a57;overflow-wrap:anywhere}
+#lanternPrompt{min-height:4.2em}
+.lanternFlight{position:absolute;width:16%;height:23%;left:6%;filter:drop-shadow(0 2px 3px #03163c);transition:left .75s ease-in-out,top .65s ease-out,opacity .35s .5s}
+.lanternFlight img{height:100%;width:100%}
+.highRoute{top:5%}.seaRoute{top:54%}
+#lastVerse[data-step="1"] .lanternFlight{left:23%}
+#lastVerse[data-step="1"] .seaRoute{top:48%}
+#lastVerse[data-step="1"] .highRoute{top:14%}
+#lastVerse:is([data-step="2"],[data-step="3"]) .lanternFlight{left:92%;opacity:0}
+#lanternPlaying,#lanternDone{width:100%;max-width:410px}
+#lanternPlaying{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#lanternPlaying button{display:grid;place-items:center;align-content:center;gap:6px;padding:9px 4px;min-height:82px;font-size:clamp(14px,4vw,17px);border-radius:13px;background:linear-gradient(#fff5ae,#ffc451);color:#482d23;box-shadow:inset 0 -3px #c48038;border:2px solid #674022}
+#lanternPlaying button:disabled{opacity:1;background:#eee9dc;color:#6b6c6a;box-shadow:none;border-color:#ddd6bf;filter:none}
+#lanternPlaying button.secured{color:#145451;background:#d8f3ea;border-color:#8bbcb0}
+#lanternPlaying button svg{width:25px;height:25px}
+#routeChart .chartField{background:linear-gradient(#132c46aa,#0e1931d4),var(--land) center/cover;border:2px solid #192a43;border-radius:15px;padding:13px 34px}
+#routeChart .chartGrid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:auto;width:min(100%,max(160px,43dvh),300px);gap:3px}
+#routeChart i{position:absolute;display:grid;place-items:center;left:-31px;width:29px;height:29px;color:#ffdc77;transform:translateY(-50%);filter:drop-shadow(0 2px 1px #132747)}
+#routeChart i:last-child{left:auto;right:-31px;transform:translateY(50%)}
+#routeChart button[id]{aspect-ratio:1;position:relative;border-radius:11px;background:linear-gradient(#456487,#253f5f);box-shadow:inset 0 0 0 1px #ceddea54,inset 0 -3px 0 #0b1c3990;overflow:hidden}
+#routeChart button[id]:hover{transform:none}
+#routeChart button[id].lit{background:linear-gradient(#287e79,#145557)}
+#routeChart button[id].chartHint{outline:3px dashed ivory;outline-offset:-5px}
+#routeChart button[id] svg{width:100%;height:100%;fill:none;stroke:#0e253e;stroke-width:14;transform:rotate(calc(var(--base) + var(--turn)));transition:transform .16s ease-out}
+#routeChart .chartTrack{stroke:#c3d7e2;stroke-width:8}
+#routeChart .lit .chartTrack{stroke:#ffdd76;stroke-width:10}
+#routeChart .btn{min-height:44px}
+@media(max-height:640px){#lastVerse{gap:6px}#lastVerse .lanternDawn{height:143px}#routeChart{gap:6px}}
+@media(prefers-reduced-motion:reduce){#lastVerse *,#routeChart button[id] svg{transition:none}.lanternDawn::before{transition:none}}

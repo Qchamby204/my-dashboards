@@ -18,10 +18,10 @@ const ferryStops=[
   hint:'Watch the lanterns north of the stage. Something flashes a heartbeat before they light.',
   action:'Light all five lamps. Tap a lamp to switch it and its neighbours on or off.',
   note:'Wickbit lights the street before the lamplighter gets here. He still climbs the ladder to say goodnight.'},
- {id:109,x:45,y:39,title:'A backwards song',place:'Belfry garden',mark:'bell',art:'haven/r3.webp',
-  hint:'An owl west of the belfry has learned your whistle. Listen to what it does with the last note.',
-  action:'Tollit sings your call backwards. Answer from the last note to the first.',
-  note:'Tollit sang my call back to front. A voice from the empty ferry answered it the right way round.'},
+ {id:109,x:45,y:39,title:'The ticket thief',place:'Belfry garden',mark:'moon',art:'haven/r3.webp',
+  hint:'An owl west of the belfry has been lining its nest with old ferry tickets.',
+  action:'Tollit has three torn tickets. Find the stamp that fits each hole.',
+  note:'Tollit tucked a ticket under my sleeve. A second hole appeared in it as the empty ferry drew alongside.'},
  {id:26,x:32,y:47,title:'The Star Ferry',place:'Ferry steps',mark:'star',art:'cinder/r7.webp',
   hint:'Five little stars make a trail to the ferry. Mira is waiting on the steps after dark.',
   action:'Trace the lights in the order they wake, from morning dew to the midnight bell.',
@@ -99,7 +99,6 @@ let watching=null;
 function beginSight(n){
  if(!ferryReady(n))return;
  watching={n,step:0,mistakes:0,message:'',lamps:14,turns:[1,2,2,3,1,2,1,3,3],seed:S.steps%3};
- if(n===4)whistle(motif().slice().reverse());
  renderSight()
 }
 function sightResult(n,fresh=false){
@@ -107,8 +106,8 @@ function sightResult(n,fresh=false){
  const next=ferryPick();
  modal(n===5?'The Star Ferry':'Field notes','<div class="starBook">'+starVista(n,false,p.place+' · '+ferryTime(n))+
  '<div class="wildBody"><h3>'+(n===5?'A glowing Lumalip':names[p.id])+'</h3><p>'+p.note+'</p>'+
- (fresh?'<div class="lightReward">'+ico('star')+(n===5?'Star Ferry ticket':ferryCount()+' / 5 lights')+' · +1 Prism chime</div>':'')+
- (!caught?btn('Meet '+names[p.id]+' · Duet','meetSight('+n+')','primary'):'')+
+ (fresh?'<div class="lightReward">'+ico('star')+(n===5?'Star Ferry ticket':ferryCount()+' / 5 lights')+' · +1 '+things.prism[0]+'</div>':'')+
+ (!caught?btn('Befriend '+names[p.id],'meetSight('+n+')','primary'):'')+
  (n===5?btn('Mira’s ticket','ticketStory()','sea'):btn(next===5?'Follow the ferry lights':'Field notes · '+ferryCount()+'/5','fieldNotes()','sea'))+
  '<div class="replaySight">'+btn('Play again','beginSight('+n+')','small')+btn('Return to the trail','closeUI()','small')+'</div></div></div>')
 }
@@ -128,7 +127,7 @@ function sightBattle(n){
  if(!ferryStops[n]||B.kind!=='wild')return;
  B.sight=n;B.h=Math.max(B.h,2);
  if(n===5)opponent().glow=true;
- B.log=names[ferryStops[n].id]+' remembers you. Start with 2 Harmony.'
+ B.log=names[ferryStops[n].id]+' remembers you. Start with 2 Charge.'
 }
 function settleSight(n,m,result){
  if(result!=='caught')return ' Your field note is safe. You can try again in the same light.';
@@ -137,8 +136,10 @@ function settleSight(n,m,result){
  return ' Your new friend starts with 5 extra bond.'
 }
 
-// Each little encounter is turn based. Music, movement and colour are hints,
+// Each little encounter is turn based. Movement and colour are hints,
 // never the only way through. No timers or changes to the combat RNG.
+const ferryStamps=['moon','star','sun','leaf'];
+const ticketStamp=k=>[2,0,1][k];
 const dewLeaves=[3,1,4,2];
 const appleSeat=s=>(s.seed+[0,2,1][s.step])%3;
 const lightFlip=i=>((7<<i)>>1)&31;
@@ -187,9 +188,9 @@ function bubbleHint(s){
 }
 function sightHint(){
  const s=watching;if(!s)return;
- const i=[()=>dewLeaves.indexOf(s.step+1),()=>appleSeat(s),()=>bubbleHint(s),()=>lampSolve(s.lamps),()=>motif()[2-s.step],()=>s.step][s.n]();
+ const i=[()=>dewLeaves.indexOf(s.step+1),()=>appleSeat(s),()=>bubbleHint(s),()=>lampSolve(s.lamps),()=>ticketStamp(s.step),()=>s.step][s.n]();
  s.hint=i;
- s.message=s.n===2?'Turn the marked arrow clockwise.':s.n===3?'Try lamp '+(i+1)+' from the left.':s.n===4?'Play '+pipeNames[i]+' next.':'Try the gold ring.';
+ s.message=s.n===2?'Turn the marked arrow clockwise.':s.n===3?'Try lamp '+(i+1)+' from the left.':s.n===4?'Use the '+ferryStamps[i]+' stamp.':'Try the gold ring.';
  renderSight()
 }
 function sightPlay(i){
@@ -200,20 +201,20 @@ function sightPlay(i){
   if(i===2)return;
   s.turns[i]=(s.turns[i]+1)%4;
   const flow=bubblePath(s.turns);
-  solved=flow.includes(2);s.message='Water reaches '+flow.length+' tiles.';whistle([flow.length%6])
+  solved=flow.includes(2);s.message='Water reaches '+flow.length+' tiles.';tone(290,.076,.02)
  }else if(s.n===3){
-  s.lamps^=lightFlip(i);solved=s.lamps===31;whistle([i]);
+  s.lamps^=lightFlip(i);solved=s.lamps===31;tone(420,.068,.02);
   s.message=s.lamps.toString(2).replace(/0/g,'').length+' of 5 lamps lit.'
  }else{
   const k=s.step;
-  const next=[dewLeaves.indexOf(k+1),appleSeat(s),0,0,motif()[2-k],k][s.n];
+  const next=[dewLeaves.indexOf(k+1),appleSeat(s),0,0,ticketStamp(k),k][s.n];
   if(i!==next){
-   s.mistakes++;s.message=['Look for '+(k+1)+(k?' drops.':' drop.'),'Just a stem. Look for two ears.','','','Start at the right of your call.','Follow the row below from the left.'][s.n];
+   s.mistakes++;s.message=['Look for '+(k+1)+(k?' drops.':' drop.'),'Just a stem. Look for two ears.','','','Check the shape of the hole.','Follow the row below from the left.'][s.n];
    tone(220,.13,.025,'sine');if(s.mistakes>=2)return sightHint()
   }else{
    s.mistakes=0;s.step++;
-   whistle([s.n===4?i:s.step]);solved=s.step===[4,3,0,0,3,5][s.n];
-   s.message=['One clean whisker at a time.','A little sneeze! Piplet rolled away.','','','Tollit nods in time.','A star stirs in the water.'][s.n]
+   tone(360,.075,.02);solved=s.step===[4,3,0,0,3,5][s.n];
+   s.message=['One clean whisker at a time.','A little sneeze! Piplet rolled away.','','','Tollit passes you another ticket.','A star stirs in the water.'][s.n]
   }
  }
  if(!solved)return renderSight();
@@ -228,7 +229,7 @@ function sightPlay(i){
  sightResult(n,fresh)
 }
 function sightControls(s){
- const k=s.step,call=motif();
+ const k=s.step;
  function key(i,label,html,cls='',disabled=false,style=''){
   return '<button class="'+cls+(i===s.hint?' aim':'')+'" aria-label="'+label+'" onclick="sightPlay('+i+')" '+(disabled?'disabled':'')+' style="'+style+'">'+html+'</button>'
  }
@@ -245,7 +246,11 @@ function sightControls(s){
   const lit=!!(s.lamps>>i&1);
   return key(i,'Lamp '+(i+1)+(lit?' lit':' dark'),'<span>'+ico(lit?'sun':'moon')+'</span>',lit?'lit':'')
  }).join('')+'</div>';
- if(s.n===4)return '<div class="owlNotes"><div><button aria-label="Play your call" onclick="whistle()">'+ico('note')+' Your call</button>'+call.map((v,i)=>'<b class="'+(i>=3-k?'sung':'')+'">'+pipeNames[v]+'</b>').join('')+'</div><div class="owlKeys">'+pipes.map((_,i)=>key(i,'Play '+pipeNames[i],pipeNames[i])).join('')+'</div></div>';
+ if(s.n===4){
+  const stamp=ferryStamps[ticketStamp(k)];
+  return '<div class="owlTicket">'+ico('pin')+'<b>Star Ferry</b><span aria-label="'+stamp+' shaped hole" role="img">'+ico(stamp)+'</span></div>'+
+   '<div class="owlStamps">'+ferryStamps.map((mark,i)=>key(i,mark+' stamp',ico(mark)+mark)).join('')+'</div>'
+ }
  return '<div class="traceStar">'+ferryLine(k)+starPoints.map(([x,y],i)=>key(i,names[ferryStops[i].id],img(ferryStops[i].id,'',''),i<k?'sung':'',i<k,'left:'+x+'%;top:'+y+'%')).join('')+'</div><div class="starOrder">'+ferryStops.slice(0,5).map((p,i)=>img(p.id,i<k?'traced':'','')).join('')+'</div>'
 }
 function renderSight(){
@@ -254,9 +259,9 @@ function renderSight(){
  const steps=max?'<div class="sightPips">'+Array.from({length:max},(_,j)=>'<i class="'+(s.step>j?'glint':'')+'"></i>').join('')+'</div>':'';
  festivalPanel(p.title,'<div class="starBook starGame puzzle'+s.n+'">'+(s.n===5?'':starVista(s.n,false,header))+
  '<div class="wildBody"><p>'+p.action+'</p>'+steps+'<div class="sightBoard">'+sightControls(s)+'</div>'+
- '<div class="sightTip" role="status">'+(s.message||['Start with one drop.','Look above the leaves.','Each tap turns clockwise.','The moons are dark.','Read the notes from right to left.','Start with Petip.'][s.n])+'</div>'+
+ '<div class="sightTip" role="status">'+(s.message||['Start with one drop.','Look above the leaves.','Each tap turns clockwise.','The moons are dark.','Look at the hole on the right.','Start with Petip.'][s.n])+'</div>'+
  '<div class="sightChoices">'+btn(ico('help')+' Hint','sightHint()','sea small')+btn(ico('restart')+' Reset','beginSight('+s.n+')','small')+
- (s.n===4?btn(ico('note')+' Owl','whistle(motif().slice().reverse())','small'):'')+'</div></div></div>',()=>{watching=null;closeUI()})
+ '</div></div></div>',()=>{watching=null;closeUI()})
 }
 
 // Draw close to the pathfinding anchor, keeping the visible sprite inside its
@@ -324,7 +329,7 @@ function wildPose(p,t,x,y,u){
  c.restore();
  if(doze||looks&&!spot){
   c.save();c.fillStyle='#fffae2';c.strokeStyle='#132747';c.lineWidth=2.6;c.font='bold '+Math.max(13,u*.48)+'px Nunito, sans-serif';
-  const mark=doze?'z':shy?'!':'♪',bx=px+w*.4,by=py-h*.9;
+  const mark=doze?'z':shy?'!':'?',bx=px+w*.4,by=py-h*.9;
   c.strokeText(mark,bx,by);c.fillText(mark,bx,by);c.restore()
  }
 }

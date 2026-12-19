@@ -15,7 +15,7 @@ const rivals=[
   reports:['Kit colour-codes the type chart.','Kit is timing handoffs under the bridge.','Kit has a page for every Keeper, with room for you.']},
  {name:'Eira',kind:'fieldMeet',face:null,role:'Field researcher',style:'Rare pairs and combinations',step:159,
   opener:'Two calls came from a hollow tree. Only one wildling came out. Help me hear the difference.',
-  lost:'Your last partner broke my rhythm. I found a second voice that can hold the note.',
+  lost:'My crew scattered when your last partner charged. This time we practised standing our ground.',
   won:'Hear that pause? Switch before the answering call and the pattern falls apart.',
   plan:'Eira lowers defence, then follows with a signature. Switch to clear the opening effect.',
   reports:['Eira maps an echo beneath the glassworks.','Eira found matching tracks on opposite shores.','Eira recorded a ninth voice under the ice.']}
@@ -62,7 +62,7 @@ function meetRival(i){
  '<p>“'+(rec.last==='win'?r.lost:rec.last==='loss'?r.won:r.opener)+'”</p>'+
  rivalRecall(i,rec)+invitePanel(i)+'<small>'+report+'</small><div class="rivalTeam">'+ids.map(id=>img(id,'',names[id])).join('')+'</div>'+
  '<b>'+ids.map(id=>names[id]).join(' · ')+'</b><p>'+r.plan+'</p><small>'+rec.wins+' wins · '+rec.losses+' losses'+(rec.last&&areas[rec.island]?' · Last met on '+areas[rec.island].n:'')+'</small>'+
- '<small>'+(first?'First win here earns a prism chime.':'You have won here.')+' Each side gets a full rest before the match.</small>'+
+ '<small>'+(first?'First win here earns a Prism crystal.':'You have won here.')+' Each side gets a full rest before the match.</small>'+
  btn(onMainland()?'Challenge '+r.name+' · Lv. '+level:'Return to the coast to battle','startRival('+i+')','primary',!onMainland())+
  btn('All rivals','rivalBoard()','small')+'</div>',rivalBoard)
 }
@@ -126,17 +126,17 @@ function settleRival(result){
  const prize=won&&spar&&!(rec.stars&1<<S.i);
  if(prize){rec.stars|=1<<S.i;S.items.prism++}
  S.rivalLog??={};S.rivalLog[i]=rec;
- return (spar?'<p class="farewell">'+rivals[i].name+' · “'+partingWords[i][won?0:1]+'”</p>':'')+(won&&spar?checkInvitation(i):'')+'<p>'+rivals[i].name+' · '+rec.wins+' wins · '+rec.losses+' losses'+(prize?' · +1 prism chime':'')+'</p>'
+ return (spar?'<p class="farewell">'+rivals[i].name+' · “'+partingWords[i][won?0:1]+'”</p>':'')+(won&&spar?checkInvitation(i):'')+'<p>'+rivals[i].name+' · '+rec.wins+' wins · '+rec.losses+' losses'+(prize?' · +1 Prism crystal':'')+'</p>'
 }
 // Each island brings an invitation and a different optional condition.
 // A lost match never blocks the next island or spends the invitation.
 const invitations=[
  [0,'Race to the bell','Finish in eight turns.',b=>b.turn<=8,'We used to be late for the first bell every morning. You always came back for me.'],
  [1,'A clean slate','Win without using a bag item.',b=>!b.itemsUsed,'I gave the last of the medicine back to the harbour clinic. It felt good to sign my own name.'],
- [2,'The answering call','Use two different partners.',b=>b.participants.length>=2,'Your partners answered each other just before you whistled. How did they know?'],
+ [2,'The answering call','Use two different partners.',b=>b.participants.length>=2,'Your partners switched places before you even looked up. How did they know?'],
  [0,'Without a pause','Win with no fainted partners.',()=>S.team.every(m=>m.hp),'I ran ahead in the woods once. You waited at the fork for hours. I still look for you there.'],
- [1,'Two circuits','Switch at least once and win without bag items.',b=>b.participants.length>=2&&!b.itemsUsed,'I used to work the relay alone. One person at each end makes the whole line sing.'],
- [2,'The long echo','Release Harmony and win.',b=>b.sang,'A call comes back from the glacier before it reaches the other side. Something is singing under the ice.'],
+ [1,'Two circuits','Switch at least once and win without bag items.',b=>b.participants.length>=2&&!b.itemsUsed,'I used to work the relay alone. With one of us on each end, the warning can reach the whole valley.'],
+ [2,'The long echo','Use Surge and win.',b=>b.sang,'A call comes back from the glacier before it reaches the other side. Something is moving under the ice.'],
  [1,'Hold the line','Win with every partner still standing.',()=>S.team.every(m=>m.hp),'The old uniform still fits. But tonight I left it folded by the door.'],
  [0,'One last sprint','Win within twelve turns.',b=>b.turn<=12,'All those years I thought we were racing to the lighthouse. I think we were just trying to get home together.']
 ];

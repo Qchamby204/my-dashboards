@@ -10,13 +10,14 @@ const coastlineCamera=(()=>{
   const el=document.createElement('canvas');el.width=Math.ceil(w);el.height=Math.ceil(h);return el
  }
  function measure(w,h){
-  return Math.min(Math.max(w/16.1,h/12.4),w/8.35,h/8.85,134)
+  // Keep at least ten tiles across a phone and eleven down in landscape.
+  return Math.min(Math.max(w/19.5,h/14.4),w/10.9,h/11.65,120)
  }
  function optics(w,h,unit,cx,cy){
   // y is positive towards the viewer. Forward projection and the inverse
   // used for taps share the same focal length and vanishing point.
-  const mid=w/2,centre=h*(w<h?.593:.61),line=-h*.032;
-  const depth=centre-line,pitch=unit*.752/depth;
+  const mid=w/2,centre=h*(w<h?.515:.545),line=-h*3.75;
+  const depth=centre-line,pitch=unit*.936/depth;
   const ratio=y=>1/Math.max(.202,1-(y-cy)*pitch);
   const scale=y=>unit*ratio(y);
   const X=(x,y=cy)=>mid+(x-cx)*scale(y);
@@ -26,7 +27,7 @@ const coastlineCamera=(()=>{
    const y=row(sy);
    return [(sx-mid)/scale(y)+cx,y]
   };
-  const edge=Math.max(h*.215,Y(cy-24));
+  const edge=Math.max(h*(w<h?.104:.115),Y(cy-24));
   const top=row(edge),bottom=row(h),left=cx-mid/scale(top)-.5,right=2*cx-left;
   return {scale,X,Y,row,inverse,edge,top,bottom,left,right,mid,centre,w,h,cx,cy,unit}
  }
@@ -48,7 +49,7 @@ const coastlineCamera=(()=>{
   }
   const ready=!!im?.naturalWidth&&im.complete!==false&&decodedSkies.get(im)!==false;
   const colour=colours[i];
-  const height=edge+h*.089;
+  const height=edge+h*.059;
   const width=Math.max(w*1.06,height*3.69);
   // The skyline slides much more slowly than the town. The landmark stays
   // visible on narrow devices even at the edges of the island.
@@ -66,9 +67,9 @@ const coastlineCamera=(()=>{
    z.globalCompositeOperation='destination-in';z.fillStyle=fade;z.fillRect(0,0,a,b);
    currentSky={board,index:i,ready,height,width}
   }
-  const mist=c.createLinearGradient(0,edge-2,0,edge+h*.23);
+  const mist=c.createLinearGradient(0,edge-2,0,edge+h*.148);
   mist.addColorStop(0,colour+'ff');mist.addColorStop(.24,colour+'db');mist.addColorStop(.56,colour+'28');mist.addColorStop(1,colour+'00');
-  c.fillStyle=mist;c.fillRect(0,edge-2,w,h*.24);
+  c.fillStyle=mist;c.fillRect(0,edge-2,w,h*.15);
   const rect={x:sx,y:Math.min(-1,-sy),width,height:height+Math.max(1,sy)};
   c.drawImage(currentSky.board,rect.x,rect.y,rect.width,rect.height);
   if(!ready)return;
@@ -95,7 +96,7 @@ const coastlineCamera=(()=>{
    const z=plate.getContext('2d');
    z.imageSmoothingEnabled=true;
    // Short horizontal spans keep terrain projected without deforming scenery.
-   const limit=Math.max(2,Math.round(2*d));
+   const limit=Math.max(2,Math.round(4*d));
    for(const {el,x,y} of entries){
     const start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y-.5)*d)),end=Math.min(ph,Math.round(this.Y(y+span-.5)*d));
     for(let sy=start;sy<end;sy+=limit){
@@ -124,7 +125,7 @@ const coastlineCamera=(()=>{
   if((p.id||p.buddy||p.hero||p.peek)&&y>=this.edge+6&&h>10)this.hit.push({p,x,y,w,h})
  }
  function shadow(img,x,y,w,h,alpha){
-  if(!img.naturalWidth||h<15||w<12||y<this.h*.28)return;
+  if(!img.naturalWidth||h<15||w<12||y<this.edge+this.h*.048)return;
   let mask=cutouts.get(img);
   if(!mask){
    const s=Math.min(1,96/Math.max(img.naturalWidth,img.naturalHeight));

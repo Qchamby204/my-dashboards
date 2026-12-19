@@ -9,7 +9,7 @@ const reefLandmarks=[
  ['bathys','Glassfin dock',5,32,50,5.4,4.9,0],
  ['nursery','Turtle nursery',1,31,69,6.2,5.8,3],
  ['spices','Floating market',2,82,55,5.6,5.4,2],
- ['shellstage','Shell theatre',3,129,75,6.8,6,4],
+ ['shellstage','Shell lookout',3,129,75,6.8,6,4],
  ['beamlamp','Prism light',4,66,77,5.6,7.3,3],
  ['lowpool','Tide pools',8,40,49,3,2.9,0]
 ];
@@ -61,7 +61,7 @@ function pearlTrainer(n){
  const [actor,title,ids,line]=[
   [63,'Diver Puff',[119,115],'The first rule of diving is never hold your breath. The second is never let Cupkin see your teapot.'],
   [31,'Marble racer',[117,12,20],'Gusts push us halfway across this bridge. Think you can beat a Flitfin down the straight?'],
-  [22,'Reef violinist',[121,26,119],'Odette asked for quiet, so I’ve taught my Jellume to play with light.']
+  [22,'Reef scout',[121,26,119],'One flash means clear water. Two means a snag. Three means Jellume spotted my lunch.']
  ][n-14];
  return {actor,title,ids,line}
 }
@@ -71,7 +71,7 @@ function pearlWin(n,d,fresh,dest){
  if(fresh)s.pearls=(s.pearls||0)+3;
  if(fresh&&count===3){s.fins=true;S.items.prism+=2}
  const walk=dest&&thingsMap.has(dest)&&dest!=='coach'+n;
- return {title:d.title+' • Victory',story:(fresh?'Two nectars, a moon nectar and three pearls. ':'')+count+' / 3 reef trainers.'+(fresh&&count===3?' Two prism chimes and silver fins! Your dive speed is up by 25%.':''),button:walk?'Resume walk':'Return to the coast',after:walk?()=>go(dest):closeUI}
+ return {title:d.title+' • Victory',story:(fresh?'Two nectars, a moon nectar and three pearls. ':'')+count+' / 3 reef trainers.'+(fresh&&count===3?' Two Prism crystals and silver fins! Your dive speed is up by 25%.':''),button:walk?'Resume walk':'Return to the coast',after:walk?()=>go(dest):closeUI}
 }
 function keyZone(){
  for(const [,label,,x,y] of reefLandmarks)if(Math.hypot(S.x-x,S.y-y)<5.6)return label;

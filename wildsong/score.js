@@ -1,5 +1,5 @@
 'use strict';
-// The Singing Sea. One character per eighth note, 0 = A3 in A natural
+// The Last Crossing. One character per eighth note, 0 = A3 in A natural
 // minor. A dash holds a note, a dot leaves space. db7 is Ada's G5 E5 A4.
 // In every second verse the final bar is reserved for the player's reply.
 const seaScore=(()=>{
@@ -10,7 +10,7 @@ const seaScore=(()=>{
   songs.push({title,ms,lead,strings,stroke,roots,bars,size,steps,drums,swing})
  }
  // Bellhaven. A lilting jig that leaves room for the sea between phrases.
- write('The end of the bell rope',294,'whistle','harp','strings','afcgadgcfcgagega',
+ write('The end of the bell rope',294,'reed','harp','strings','afcgadgcfcgagega',
   'db7--- .4779- 8-674- 3---.. .4579- a-975- 6-8-a- 9---.. b-9-77 .6976- 3-68a- 7---.4 878b9- 6-4-3- 4-687- 7---..',
   '02.413','k..s.h',.011);
  // Coral Key. The downbeat is held back by the wash on beats two and four.
@@ -44,11 +44,11 @@ const seaScore=(()=>{
  write('The man with the jars',233,'strings','felt','voices','aeafdega',
   '6--4.0- 1-4.6-. 6--4.07 5---.24 3-57-53 48-6-41 366-86. 0----..',
   '02.1.21','k..k.as');
- write('The last verse',320,'voices','harp','strings','afcgdfgaafcgdfgc',
+ write('Sunspire passage',320,'voices','harp','strings','afcgdfgaafcgdfgc',
   'db7--- 5-79-- 8-64-- 3---.. 5-7a-- 9-7-5- 6-a-8- 7---.. 7-b-d- b-97-- 6-89b- a---.6 7-53-- 5-79-- 8-a-6- 9---..',
   '021421','k..s.h');
  // The overture ends on the same A as Bellhaven's first downbeat.
- write('The Singing Sea',325,'flute','felt','strings','afcgdfga',
+ write('The Last Crossing',325,'flute','felt','strings','afcgdfga',
   'db7--- 579--- .68b9- 8---.. .35a7- 5-47-- .3686- 7---..',
   '02.413','...s..');
  // One MP3 contains sixteen original, pre-rendered instruments in 2.5 s
@@ -177,7 +177,7 @@ const seaScore=(()=>{
  function pulse(){
   if(!enabled||!sound||musicOnlyOff||document.hidden||ctx.state!=='running'){if(nowPlaying)cut();return}
   const id=cue();
-  if(id<0||over.querySelector('.pianoKeys,.wildScore,.pipeKeys,.firstNotes,.ariaKeys,.notes,.drumSky,#spanAct,.owlKeys')){
+  if(id<0||over.querySelector('.pianoKeys,.wildScore,.ariaKeys,.notes,#spanAct,.owlKeys')){
    if(nowPlaying)cut();return
   }
   if(id===14)return dialogue();
@@ -202,7 +202,6 @@ const seaScore=(()=>{
  function beat(id,zone,shadow,rail,dt,at,n){
   const {bars,size,roots,steps,drums,swing,lead,strings,stroke}=songs[id];
   const j=n%size,bar=Math.floor(n/size),b=bar%bars.length,row=bars[b];
-  const reply=(id<8||id===11)&&b===bars.length-1&&(bars.length===16||bar%16===15);
   const root=roots.charCodeAt(b)-97,degree=steps[j];
   const path=id<8?S.chapter?.[id]?.choice:null;
   const released=id===11||id===12||id<8&&(S.crests>id||S.flags?.['rescue'+id]||S.flags?.['deep'+id]);
@@ -225,9 +224,7 @@ const seaScore=(()=>{
    const part=path===0?'bell':'marimba';
    put(part,pitch(root+(j===1?4:7)),2.39,.041,.45,.026)
   }
-  if(reply){
-   if([0,2,4].includes(j))put('whistle',pipes[motif()[j/2]],1.98,.088,.1)
-  }else if(row[j]!=='-'&&row[j]!=='.'){
+  if(row[j]!=='-'&&row[j]!=='.'){
    let span=1;
    while(row[j+span]==='-')span++;
    const note=parseInt(row[j],14);

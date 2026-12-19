@@ -3,14 +3,14 @@
 const cinderCoast=()=>onMainland()&&S.i===2;
 const coals=()=>S.cinder??={};
 const coalArt=(k,kind='p')=>'cinder/'+kind+k+'.webp';
-const coalHabitats=['Clock station • Coalpup at the firebox','Train Coalpup to Lv. 22','Visit the glass studio','Train Shardlet to Lv. 24','Copper mine • Ore cart','Train Wheely to Lv. 23','Cider orchard • Windfalls','Train Pomice to Lv. 21','Cinder Cay • Earn the Forge Crest, finish the Express and find three glass notes.'];
+const coalHabitats=['Clock station • Coalpup at the firebox','Train Coalpup to Lv. 22','Visit the glass studio','Train Shardlet to Lv. 24','Copper mine • Ore cart','Train Wheely to Lv. 23','Cider orchard • Windfalls','Train Pomice to Lv. 21','Cinder Cay • Earn the Forge Crest, finish the Express and find three glass feathers.'];
 castNames.push('Jun','Oren','Saffron','Pip','Della','Silas','Jun','Jun','Chef An');
 const coalStops=[
  ['clockhouse','Clock station',42,50,6.8,6.3,0],
  ['hotshop','Glass studio',24,50,5.7,5.5,0],
  ['windfall','Cider orchard',36,71,6.3,5.6,3],
  ['orecart','Copper mine',86,76,6.6,5.3,4],
- ['songhouse','Opera house',132,83,7.6,6.9,4],
+ ['songhouse','Guild Hall',132,83,7.6,6.9,4],
  ['supper','Noodle bar',64,58,5.2,4.7,2]
 ];
 const coalCast=[66,68,69,70,67,74],coalFolk=['junKeeper','saffron','pipFruit','della','oldOren','chefAn'];
@@ -56,7 +56,7 @@ function coalTrainer(n){
   [28,'Ash courier',1,[124,117],'I carry glass on a bicycle. You’d be surprised how much practice that takes.'],
   [25,'Orchard sprinter',2,[130,22,124],'Last one up the hill has to peel the apples. I’m on my fourth sack.'],
   [36,'Lamp tender',3,[128,126,19],'A Wheely can tell a loaded cart from an empty one by the pitch of its wheels.'],
-  [22,'First violin',4,[126,130,125],'I have three bars to get from the pit to the stage. Let’s practise a quick change.']
+  [22,'Switch operator',4,[126,130,125],'Three loaded carts, one junction. Think you can switch faster than I can?']
  ][n-14];
  return {actor,title,ids,line,room}
 }
@@ -65,14 +65,11 @@ function coalWin(n,d,fresh,dest){
  const f=coals(),count=lineWins(),ride=dest&&thingsMap.has(dest)&&dest!=='coach'+n;
  if(fresh)f.brass=(f.brass||0)+4;
  if(fresh&&count===4){f.lining=true;S.items.prism+=2}
- return {title:d.title+' • Victory',story:count+'/4 railway trainers.'+(fresh?' Four brass tokens, two nectars and one moon nectar.':'')+(fresh&&count===4?' Two prism chimes and a reinforced boiler. Start every run with an extra heart.':''),button:ride?'Keep walking':'Back to town',after:ride?()=>go(dest):closeUI}
+ return {title:d.title+' • Victory',story:count+'/4 railway trainers.'+(fresh?' Four brass tokens, two nectars and one moon nectar.':'')+(fresh&&count===4?' Two prism crystals and a reinforced boiler. Start every run with an extra heart.':''),button:ride?'Keep walking':'Back to town',after:ride?()=>go(dest):closeUI}
 }
 function coalZone(){
  const spot=coalStops.find(([,,x,y])=>Math.hypot(S.x-x,S.y-y)<6);
  return spot?.[1]||(S.x>22&&S.x<52&&S.y>=46&&S.y<=53?'Station Row':'')
-}
-function coalStep(){
- if(S.steps%180===0&&S.cinder?.ending)playFinalTune()
 }
 function cinderWalkers(t){
  const places=[[46,52,124],[41,53,128],[28,51,126],[37,68,130],[32,73,130],[62,60,124],[88,79,128],[133,85,126],[65,59,27],[123,83,31]];
@@ -144,4 +141,4 @@ function coalAction(id){
 function coalScene(n,rows,after=cinderBook,label='Continue',leave=closeUI){
  reelStart('Cinder Cay   /   Glassbird Express',coalArt(n,'r'),rows,after,{ok:label,exit:leave})
 }
-function brass(n){const f=coals();f.brass=(f.brass||0)+n;save();if(n>0)song([392,523,659])}
+function brass(n){const f=coals();f.brass=(f.brass||0)+n;save();if(n>0)tone(510,.07,.042)}

@@ -4,11 +4,11 @@ art.pauseTrain='M6 4h3v16H6zM15 4h3v16h-3z';
 const dispatchPlans=[
  ['Lantern Gorge','lamps',5,'first',['LBB','BLX','BXH','XLL','BXL','BNB','LXB','XLB','HBL','BLX','LHB','XLB']],
  ['Ash Switchbacks','passengers',6,'second',['HXS','BSB','SXB','BXS','SHB','XSX','BBN','XSX','SXH','BSB','XBS','BHS','SXB','XSX']],
- ['Songspire','pages',8,'third',['BXP','XPH','PXX','PBP','XHP','BNX','XPX','PHB','XXP','BPX','XBP','XHP','PBX','XPX','PXP','XPH','PXX','XBP']],
+ ['Ashspire','pages',8,'third',['BXP','XPH','PXX','PBP','XHP','BNX','XPX','PHB','XXP','BPX','XBP','XHP','PBX','XPX','PXP','XPH','PXX','XBP']],
  ['Night mail','letters',10,'night',[]]
 ];
-const cargoNames={L:'Lamp',S:'Passenger',P:'Page',M:'Letter',H:'Repair',N:'Glass note',B:'Brass',X:'Rockfall'};
-const cargoIcons={L:'sun',S:'team',P:'book',M:'post',H:'heart',N:'note',B:'coin',X:'stone'};
+const cargoNames={L:'Lamp',S:'Passenger',P:'Page',M:'Letter',H:'Repair',N:'Glass feather',B:'Brass',X:'Rockfall'};
+const cargoIcons={L:'sun',S:'team',P:'book',M:'post',H:'heart',N:'leaf',B:'coin',X:'stone'};
 const cargoGoal=code=>'LSPM'.includes(code);
 function makeNightMail(){
  // A planted path keeps the target and all of its rewards reachable.
@@ -33,7 +33,7 @@ function lineMission(){
  const scenes=[
   [[67,'I locked this gate twelve years ago. I was the only one with a key.'],[66,'You gave it to me to chew on when I was little.'],['Six o’clock','Jun hangs the lamp. A thin line of gold crosses the gorge, then another. The rails are there after all.',{notes:[392,523,587,659]}],[67,'Take five lamps to the old signal posts. Give that little engine a chance to climb. One track at a time.']],
   [[73,'Someone’s been taking the bolts out of the crossings. Look at the ledge. There are paws in the ash.'],[67,'Hear them? They know that whistle. They used to run alongside your gran’s carriage every morning.'],[66,'Let’s bring them with us. Stop for six and save the rest if you can.',{partner:124}]],
-  [[73,'Silas has the cylinder. When he turns it, every voice on the mountain has to sing what’s on the roll.'],[67,'Your gran tore the last page into strips before he could copy it. I saw them go up the chimney like little birds.'],[66,'They’re caught on the signal wires. Get eight pages and I can piece the score back together.']]
+  [[73,'Silas has the cylinder. Every time he winds it up, the switches lock. We’ll go straight past every stop.'],[67,'Your gran tore the pages out of her atlas before he could copy it. Up they went like little birds.'],[66,'They’re caught on the signal wires. Bring me eight pages. I can piece the route back together.']]
  ];
  coalScene(k===0?0:6,scenes[k],()=>{f.departures=(f.departures||0)|(1<<k);save();dispatchDesk(k)},'Take the controls')
 }
@@ -41,12 +41,13 @@ function lineDesk(){
  const f=coals(),j=coalProgress();
  if(f.run)return resumeExpress();
  if(j<4)return cinderBook();
- modal('Mountain line','<div class="stack"><div class="lineBanner"><img src="cinder/t0.webp" alt=""><span>'+noteTally()+' / 3 glass notes</span></div>'+
+ modal('Mountain line','<div class="stack"><div class="lineBanner"><img src="cinder/t0.webp" alt=""><span>'+noteTally()+' / 3 glass feathers</span></div>'+
+ (f.ending&&savedStops(f).length?btn(ico('map')+' '+serviceLine(savedStops(f)),'serviceDesk()','small sea'):'')+
  (j===6||j===8?btn(j===6?'Board the last coach':'Confront Silas','lineMission()','primary'):'')+
  dispatchPlans.map(([name,kind,num,tag,rows],k)=>{
   const locked=j<[4,5,7,10][k],best=f.records?.[k],note=!!(f.notes&(1<<k));
-  return '<button class="caseLine" '+(locked?'disabled':'onclick="'+(f[tag]||k===3?'dispatchDesk('+k+')':'lineMission()')+'"')+'>'+ico(locked?'padlock':f[tag]?'check':'train')+'<span>'+name+'<small>'+(locked?['','Light the gorge','Win the doubles battle','Finish the opera'][k]:best?'Best • '+best.points+' pts &nbsp; '+best.cargo+' '+kind:num+' '+kind+' • '+(rows.length||22)+' switches')+'</small></span>'+(k!==3?'<b class="lineNote '+(note?'got':'')+'">'+ico('note')+'</b>':'')+'</button>'
- }).join('')+'<small>On each daytime route, pick up the violet note and complete the delivery to keep it. Night mail has a new route every time.</small><div class="grid">'+btn('Kiosk','coalStore()','small')+btn('Journal','cinderBook()','small sea')+'</div></div>',cinderBook)
+  return '<button class="caseLine" '+(locked?'disabled':'onclick="'+(f[tag]||k===3?'dispatchDesk('+k+')':'lineMission()')+'"')+'>'+ico(locked?'padlock':f[tag]?'check':'train')+'<span>'+name+'<small>'+(locked?['','Light the gorge','Win the doubles battle','Choose a service'][k]:best?'Best • '+best.points+' pts &nbsp; '+best.cargo+' '+kind:num+' '+kind+' • '+(rows.length||22)+' switches')+'</small></span>'+(k!==3?'<b class="lineNote '+(note?'got':'')+'">'+ico('leaf')+'</b>':'')+'</button>'
+ }).join('')+'<small>On each daytime route, pick up the violet feather and complete the delivery to keep it. Night mail has a new route every time.</small><div class="grid">'+btn('Kiosk','coalStore()','small')+btn('Journal','cinderBook()','small sea')+'</div></div>',cinderBook)
 }
 function dispatchDesk(k){
  const f=coals();if(f.run)return resumeExpress();
@@ -62,7 +63,7 @@ function departExpress(k){
  const f=coals();if(f.run||!cinderCoast()||!dispatchPlans[k]||coalProgress()<[4,5,7,10][k])return;
  const rows=k===3?makeNightMail():dispatchPlans[k][4].slice();
  f.run={k,rows,at:0,lane:1,trail:[1],cargo:0,coins:0,note:false,hp:coalHp(),max:coalHp(),lunch:f.lunch,points:0,streak:0,clock:0,auto:!!f.auto&&!motionLow,last:'',delay:0};
- f.lunch=0;save();song([392,523,784]);resumeExpress()
+ f.lunch=0;save();tone(192,.074,.05);resumeExpress()
 }
 function expressKey(e){
  const el=$('lineTrack');
@@ -91,12 +92,12 @@ function changeTrack(n){
  if(!r||n<0||n>2||Math.abs(r.lane-n)>1||r.delay>0||r.at>=r.rows.length)return;
  const row=r.rows[r.at],v=row[n];r.lane=n;r.trail.push(n);r.at++;r.clock=0;
  const collision=v==='X';
- if(collision){r.hp--;r.streak=0;r.last='Rockfall • −1 heart';song([196,147])}
+ if(collision){r.hp--;r.streak=0;r.last='Rockfall • −1 heart';tone(92,.133,.027,'sawtooth')}
  else{
   r.streak++;r.points+=10*Math.min(5,r.streak);
   if(cargoGoal(v)){r.cargo++;r.points+=100;r.last='+1 '+cargoNames[v].toLowerCase()}
   if(v==='H'){r.last=r.hp<r.max?'Heart restored':'Full steam • +40';if(r.hp===r.max)r.points+=40;r.hp=Math.min(r.max,r.hp+1)}
-  if(v==='N'){r.note=true;r.points+=250;r.last='Glass note • +250';song([523,659,784])}
+  if(v==='N'){r.note=true;r.points+=250;r.last='Glass feather • +250';tone(540,.065,.04)}
   if(v!=='N')tone(392+Math.min(r.streak,8)*38,.19,.033,'triangle')
  }
  const tokens=Array.from(row).filter((code,i)=>code==='B'&&(n===i||f.magnet&&Math.abs(i-n)===1)).length;
@@ -132,18 +133,18 @@ function rideComplete(){
  if(fresh){S.items.prism+=2;healAll()}
  brass(coins);
  const after=fresh&&k<3?()=>arriveRail(k):lineDesk;
- msg(best?'New best • '+title:'Safe arrival','<div class="lineBanner"><img src="cinder/t0.webp" alt=""><span>'+score+' points</span></div><p>'+r.cargo+' '+kind+' delivered • '+coins+' brass'+(r.note?' • Glass note recovered':'')+'</p>'+(fresh?'<small>Two prism chimes. Your whole crew is rested.</small>':''),after,fresh&&k<3?'Open the doors':'Timetable')
+ msg(best?'New best • '+title:'Safe arrival','<div class="lineBanner"><img src="cinder/t0.webp" alt=""><span>'+score+' points</span></div><p>'+r.cargo+' '+kind+' delivered • '+coins+' brass'+(r.note?' • Glass feather recovered':'')+'</p>'+(fresh?'<small>Two prism crystals. Your whole crew is rested.</small>':''),after,fresh&&k<3?'Open the doors':'Timetable')
 }
 function arriveRail(k){
  if(k===0)return coalScene(6,[['Lantern Gorge','One by one the lamps catch. Lights answer from six villages along the track.'],[72,'We can stop at any station you’ve visited now. Just pick one in the Express journal.'],[67,'Do you hear that scratching under the floor?'],[66,'Grandad, that’s coming from the cliff. Those little ones are stranded out there.']],cinderBook,'Find the ledge');
- if(k===1)return coalScene(6,[[66,'Last one aboard. You can put the apples down now. They prefer the seats.',{partner:128}],['The last coach','The glass bells swing together. A man in white keeps time with one finger.'],[71,'Tickets, please. All the way to the top.']],cinderBook,'Check the coach');
- coalScene(7,[[73,'The first page is in Gran’s writing. The rest are blank.'],[67,'She wrote the first half for you. She said the rest was up to whoever was listening.'],[71,'Your grandmother was a fine musician. She never did understand the value of an exact copy.']],cinderBook,'Find Silas')
+ if(k===1)return coalScene(6,[[66,'Last one aboard. You can put the apples down now. They prefer the seats.',{partner:128}],['The last coach','The door swings open. A man in white has a whole fistful of tickets.'],[71,'Tickets, please. All the way to the top.']],cinderBook,'Check the coach');
+ coalScene(7,[[73,'The lines all stop at the ridge. There’s a pencil mark. “Look out the window.”'],[67,'That was her rule. Look out the window before you decide where to stop.'],[71,'Your grandmother drove a fine engine. She never did understand the value of a timetable.']],cinderBook,'Find Silas')
 }
 function linePanel(r){
  const row=r.rows[r.at],next=r.rows[r.at+1],glide=!!r.delay;
  $('railCargo').textContent=r.cargo+' / '+dispatchPlans[r.k][2]+' '+dispatchPlans[r.k][1];
  $('railNumber').textContent=Math.min(r.at+1,r.rows.length)+' of '+r.rows.length;
- $('railLife').innerHTML=ico('heart')+r.hp+'/'+r.max+' &nbsp; '+ico('coin')+r.coins+(r.note?' &nbsp; '+ico('note'):'');
+ $('railLife').innerHTML=ico('heart')+r.hp+'/'+r.max+' &nbsp; '+ico('coin')+r.coins+(r.note?' &nbsp; '+ico('leaf'):'');
  $('lineResult').textContent=glide||!row?r.last:r.auto?'Switch before the signal':'Choose your track';
  $('lineOrders').innerHTML=[0,1,2].map(i=>{
   const code=row?.[i]||'B',later=next?.[i],locked=glide||!row||Math.abs(i-r.lane)>1;

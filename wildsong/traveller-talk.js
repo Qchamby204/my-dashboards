@@ -48,12 +48,12 @@ const travellerTalk=(()=>{
      'I put a palm tree on the chart where Su fished out that pot.','resolved',[2,2]))
   ],[
    // Tam and Tobin, Cinder Cay
-   chat('The fourth beat','I need one quiet minute to mend this hinge. How do you keep a Cindlet busy?',
-    branch('Swap jobs','Let it set the beat. You can follow along for a change.',
+   chat('The apprentice','I need one quiet minute to mend this hinge. How do you keep a Cindlet busy?',
+    branch('Swap jobs','Give Cindlet the big hammer. You take the little one.',
      'Pop, pop, pause. Just enough time to turn the hinge. There! And I’ve still got all my fingers.',
-     'Cindlet’s conducting the day shift. We finish early and take two lunches.',
+     'Cindlet’s running the day shift. We finish early and take two lunches.',
      'Tam’s crew takes its orders from a tiny snout now. I saw them all stop for a scratch.','resolved',[0,0,2]),
-    branch('Try a lullaby','Tap a bit softer each time. It might fall asleep.',
+    branch('A warm nap','Warm that hammer handle in your hands. See if it curls up.',
      'That worked. Small problem. My hammer’s under its chin.',
      'I carved a little wooden hammer for Cindlet to sleep on. It carries it everywhere.',
      'I found a hammer with a pillow and a name tag outside Tam’s workshop.','open',[3,2,1,0])),
@@ -92,20 +92,20 @@ const travellerTalk=(()=>{
     branch('Copy it','Two short pulls, one long. I’ll hold the reel.',
      'It’s copying us too. That’s the longest conversation I’ve had all week.',
      'I tried our signal this morning. Two kites answered from the other hill.',
-     'Rue taught me a rhythm. Now the kites keep requesting an encore.','resolved',[0,0,3]),
+     'Rue taught me the tug for “home”. Every kite in the valley landed on my roof.','resolved',[0,0,3]),
     branch('Give it slack','Let the line out a little. I think Coilbug wants a lift.',
      'Up it goes! Wait, there’s a second one climbing down. Change of shift.',
      'The kite line’s a little railway now. Coilbug keeps trying to punch my ticket.',
      'Rue’s running a kite railway. I played the departure whistle.','laughing',[0,1,2,3])),
-   chat('A string short','The wind knows my tune. Should I leave a gap for it at the concert?',
-    branch('Trade a verse','You play the first half. I’ll point to the wires when it’s their turn.',
-     'Listen to that low note! My violin’s been looking for a partner.',
-     'The wires came in early. We laughed so hard we had to start the piece again.',
-     'Sonata let the wind take a solo. You should have seen my kite dance.','resolved',[3,2,0]),
-    branch('Play together','Try the high part while the wires are humming.',
-     'Can you feel the bridge under your shoes? It’s playing the bass.',
-     'I put a chair on the bridge so anyone can sit and feel the tune.',
-     'I tried Sonata’s chair. The music went straight through my boots.','open',[1,2,3,2]))
+   chat('Half a kite','The tail says “For Rue, with love”. If I untangle it, will you help me find the other half?',
+    branch('Fly the tail','Tie it to my kite. Maybe Rue will recognise it from the hill.',
+     'Look! The other half’s climbing up to meet it. That’s my grandmother’s tiny crooked stitching!',
+     'Rue takes me flying on windy days. I’m getting quite good at landing in the same field.',
+     'Sonata can get a kite up on a still day. Ask her how she does it.','resolved'),
+    branch('Follow the thread','The loose end’s caught in the grass. I’ll hold the wires apart.',
+     'It runs right up to Rue’s porch. The rest is folded into a nest. Look at those tiny copper eggs.',
+     'We’ve left the kite where it is. I painted a little sign for the postman to step over it.',
+     'Sonata’s sign worked. Our postman brought a parcel of straw marked “For the new arrivals”.','open'))
   ],[
    // Otis and Hal, Snowcap
    chat('A long slide','Those tracks end right by my front step. What would a Chillip want with a lighthouse keeper?',
@@ -128,24 +128,24 @@ const travellerTalk=(()=>{
      'Hal’s drawing a dancer on the window. It’s got more arms every time I pass.','laughing'))
   ],[
    // Vesper and Milo, Gloam
-   chat('A missing note','Hushlit keeps waiting for me to start again. Which bit of the tune would you leave out this time?',
-    branch('The first note','Let’s wait for Hushlit to start. I’ll count us in with my fingers.',
-     'One, two… There! It’s never sung first before. I almost missed my part.',
-     'Hushlit starts the tune every morning now. It wakes up earlier than I do.',
-     'I woke to Hushlit conducting my flock. Vesper was still in slippers.','resolved',[1,3,2,0]),
-    branch('The whole tune','Let’s put down the whistle and see what it sings on its own.',
-     'That’s the platform call. I used to sing it under my breath when I was little.',
-     'I tried the old platform call at work. Everyone on the train knew the words.',
-     'Vesper sang a tune from the train. My flock lined up to buy tickets.','guarded',[3,1,2,0])),
-   chat('The fog orchestra','All my bells sound alike. I can hear the flock, but how do I pick out the littlest one?',
-    branch('Add a chime','A tiny second bell. Listen for the double ring.',
-     'There! Two notes right by my boot. The little one was hiding in my shadow.',
+   chat('The last lamp','There’s Hushlit again. See how it stops where the lantern light runs out? What if it’s lost?',
+    branch('Carry the lamp','Lift it off the hook. I’ll hold the door.',
+     'Oh! Three more coming out of the fog, all holding on to each other. It was waiting for them.',
+     'They meet under my lamp every morning. We walk the little ones to the ferry together.',
+     'Vesper’s taken on a second flock. The little ones follow her all the way to the pier.','resolved'),
+    branch('Shade the flame','Cover the glass for a moment. Let your eyes adjust.',
+     'A trail of little lights, right down the platform. I almost walked over them.',
+     'I turn the lamp down at dusk now. The last train comes in between two rows of little paws.',
+     'Vesper showed me a path through the fog. Even the littlest one made it home dry.','guarded')),
+   chat('Lost in the fog','All my bells sound alike. I can hear the flock, but how do I pick out the littlest one?',
+    branch('A second bell','A tiny second bell. Listen for the double ring.',
+     'There! Two rings right by my boot. The little one was hiding in my shadow.',
      'The littlest one rings both bells to call me now. I think I’m part of the flock.',
-     'Every time I ring twice, Milo comes running. I’ve had to change my signal.','laughing',[0,3]),
-    branch('Leave a gap','Call them one at a time. Who waits for everyone else to finish?',
-     'Wait for it… one last quiet tinkle. That’s my little one.',
-     'We take turns on the walk home. Even the littlest gets a solo.',
-     'Milo’s flock takes turns now. It’s more orderly than the station.','open',[2,1,0]))
+     'Every time I ring twice, Milo comes running. I’ve had to change my signal.','laughing'),
+    branch('Offer a leaf','Hold out a leaf at ankle height. Who can reach it without bending down?',
+     'One little nose peeking out of my sleeve. I thought that arm felt heavier.',
+     'I carry a leaf in each pocket now. It’s a much quicker walk home.',
+     'Milo’s flock empties his pockets every night. Yesterday they brought me a button.','open'))
   ],[
    // Tam and Bay, Sunspire
    chat('Two gold horns','Helioryx tilts its head every time I polish this bell. Shall we try something?',
@@ -162,10 +162,10 @@ const travellerTalk=(()=>{
      'There’s that terrible squeak as they lift the ramp. I’d know it anywhere.',
      'I sent the shell to the ferry crew. They sent back a tiny tin of oil.',
      'Bay asked me for a quiet hinge. I can guess which ferry needs it.','laughing',[0,3,0]),
-    branch('Somebody humming','There’s a voice under the waves. Listen. It’s humming on the way in.',
+    branch('Someone laughing','There’s a little laugh just as the waves roll in.',
      'My sister used to do that when we were small. She said it helped the tide find us.',
-     'I hummed down the shell and sent it home. My sister sent back the next verse.',
-     'Bay taught me a tune for the tide. It sounds lovely on the station bell.','open',[3,2,1,0]))
+     'I sent my sister the shell. She mailed back a pair of tiny sand-covered boots.',
+     'Bay left a shell in my toolbox. It sounds like two kids splashing in a rock pool.','open',[3,2,1,0]))
   ]
  ];
  const key=(i,p)=>i+'-'+p.obj;
@@ -182,7 +182,7 @@ const travellerTalk=(()=>{
    resident+' is looking for '+target+'.';
   return hint+' Try '+residentAt()+'. '+(stormLocked()?'The nest can wait until the Lark is safe.':
    has('nestSong')?'The whole family is back by the ferry.':
-   nestOpen()?'The song nest by the ferry is awake now.':'Visit the song nest by the ferry at '+hourName(nestHours[i]).toLowerCase()+'.')
+   nestOpen()?'The wildlife nest by the ferry is awake now.':'Visit the wildlife nest by the ferry at '+hourName(nestHours[i]).toLowerCase()+'.')
  }
  function greet(p,other,line){
   const owner=S,island=S.i,board=map,id=p.obj,story=scene(island,p);

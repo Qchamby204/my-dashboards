@@ -110,6 +110,28 @@ const touchpoints=(()=>{
   release.precision=!!(p?.local||p?.id||p?.peek||bead);
   return release
  }
+ // A shortest path round a wall often goes all the way along one axis
+ // before turning. Pull each bend towards the tap if its other corner
+ // is open. Swapping adjacent steps preserves the endpoint and length.
+ // Leave the weighted routes for quests and the gold trail untouched.
+ function soften(steps,x,y){
+  const n=steps.length,dx=x-S.x,dy=y-S.y;
+  for(let pass=1;pass<n;pass++){
+   let a=S.x,b=S.y,changed=false;
+   for(let i=0;i<n-1;i++){
+    const d=steps[i],next=steps[i+1];
+    if(d%2!==next%2){
+     const [u,v]=dirs[d],[m,l]=dirs[next];
+     const ax=dx*(i+1)-(a-S.x)*n,ay=dy*(i+1)-(b-S.y)*n;
+     if((m-u)*ax+(l-v)*ay>0&&passable(a+m,b+l)){
+      steps[i]=next;steps[i+1]=d;changed=true
+     }
+    }
+    a+=dirs[steps[i]][0];b+=dirs[steps[i]][1]
+   }
+   if(!changed)break
+  }
+ }
  // For open ground follow the line the player picked. Fall back to the
  // island pathfinder at a wall or bank. Each tile still gets its own
  // encounter, bridge, quest and save checks in the normal walking loop.
@@ -119,10 +141,16 @@ const touchpoints=(()=>{
   const across=x>S.x?3:1,along=y>S.y?0:2;
   let steps=[],a=S.x,b=S.y,i=0,j=0;
   if(!blocked)while(i<dx||j<dy){
-   const horizontal=(2*i+1)*dy<(2*j+1)*dx;
-   const d=horizontal?across:along;
+   let horizontal=(2*i+1)*dy<(2*j+1)*dx;
+   let d=horizontal?across:along;
+   // At an obstacle, slide along the remaining axis and resume the
+   // original line as soon as possible. Never take a diagonal shortcut.
+   if(!passable(a+dirs[d][0],b+dirs[d][1])){
+    if(horizontal?j===dy:i===dx)break;
+    horizontal=!horizontal;d=horizontal?across:along;
+    if(!passable(a+dirs[d][0],b+dirs[d][1]))break
+   }
    a+=dirs[d][0];b+=dirs[d][1];
-   if(!passable(a,b))break;
    steps.push(d);
    if(horizontal)i++;else j++
   }
@@ -133,6 +161,7 @@ const touchpoints=(()=>{
     x=S.x;y=S.y;
     for(const d of steps){x+=dirs[d][0];y+=dirs[d][1]}
    }
+   soften(steps,x,y)
   }
   return {steps,x,y,blocked}
  }

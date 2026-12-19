@@ -21,7 +21,7 @@ function previewMoves(){
 function scout(){
  if(B.switchTo!=null)return '<div class="readout">Kit will switch to '+name(B.foes[B.switchTo])+'. Choose a move against '+types[affinity[B.foes[B.switchTo].id]]+'.</div>';
  const incoming=moves[B.intent],forecast=B.them.reversed===B.turn?'Gust turned • Safe':B.them.stun?'Dazed • misses this turn':incoming.p?(heavyTurn()?'Heavy hit • ':'')+damageLabel(false,incoming.key):fxInfo[incoming.fx];
- return '<div class="readout"><div class="flex">'+img(opponent().id)+'<div><b>'+name(opponent())+' • '+incoming.name+'</b><small>'+forecast+'</small></div></div><div class="previewMoves">'+previewMoves()+'</div><small>Estimated HP loss before critical hits, based on current stats. Changing moves builds Harmony faster.</small></div>'
+ return '<div class="readout"><div class="flex">'+img(opponent().id)+'<div><b>'+name(opponent())+' • '+incoming.name+'</b><small>'+forecast+'</small></div></div><div class="previewMoves">'+previewMoves()+'</div><small>Estimated HP loss before critical hits, based on current stats. Gain 1 charge per move or 2 if you change moves.</small></div>'
 }
 function showRival(kind){
  if(motionLow||quick||['wild','legend'].includes(kind)||!B)return;
@@ -75,7 +75,6 @@ function fieldEffect(src,dst,t,superHit,support=false,catching=false,signature=0
   if(caster)launchTrace(z,caster,a.x,a.floor,a.size*.49,src.id==='friend'?1:-1,v/.72);
   if(plan)battleMotion.paintLaunch(z,plan,v,r,tone,dark,stroke,ring);
   if(!plan?.melee&&v>release&&v<.69&&(!plan||!battleMotion.terra(z,plan,prog,impact,r,stroke))){
-   if(!plan&&src.id==='friend')drawStave(z,k=>battleMotion.position(shot,k),prog,1-impact,r,tone);
    battleCoda.flight(z,shot,prog,impact,r)
   }
   if(shot.blocked)battleCoda.barrier(z,shot,(v-contact)/(1-contact),r);
@@ -147,7 +146,9 @@ function actionReadout(){
  const k=plannedMove;
  const toggle='<button class="planToggle" aria-pressed="'+planning+'" onclick="togglePlan()" '+(busy?'disabled':'')+'>'+(planning?'Cancel':'Preview')+'</button>';
  const special=B.h>=4&&!B.finaleId;
- const meter='<button aria-label="Harmony tactics, '+B.h+' of 4'+(special?', preview Finale':'')+'" class="harmony'+(special?' fullChord':'')+'" onclick="harmonyAction()">'+ico('note')+'<span>'+(special?'Finale':B.h>=4?(S.hold?'Holding':'Release'):'Harmony')+'</span> '+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
+ const label=special?'Surge':B.h<4?'Charge':S.hold?'Holding':'Charged';
+ const hint=special?'Preview Surge':B.h<4?'Charge options':S.hold?'Holding charge':'Next hit +65%';
+ const meter='<button aria-label="'+hint+', '+B.h+' of 4 charge" aria-keyshortcuts="c" class="harmony'+(special?' fullChord':'')+'" onclick="harmonyAction()">'+ico('volt')+'<span>'+label+'</span>'+[1,2,3,4].map(j=>'<i class="'+(B.h>=j?'on':'')+'"></i>').join('')+'</button>';
  const plan=k?moveExplanation(k):'Pick a move to see its effect. Your turn waits.';
  const apply=k?'<button class="commitMove" aria-label="Use '+moves[k].name+'" onclick="commitMove()">Use '+ico('arrow')+'</button>':meter;
  return '<div role="status" id="log">'+(planning?plan:B.log)+'</div>'+toggle+apply
@@ -162,7 +163,7 @@ function moveExplanation(k){
  const [lo,hi]=previewDamage(true,k);
  let hp=lo===target.hp?'Likely KO':hi===target.hp?'Possible KO':(target.hp-hi)+(lo===hi?'':'–'+(target.hp-lo))+' HP left';
  if(m.fx==='mercy'&&target.hp<=1)hp='Already at 1 HP';
- return [label,hp,effect,releaseReady()?'Uses Harmony':''].filter(Boolean).join(' · ')
+ return [label,hp,effect,releaseReady()?'Spends 4 charge':''].filter(Boolean).join(' · ')
 }
 function readMoveBar(k){
  const gauge=$('foeBox')?.querySelector('.life .hp');
@@ -197,7 +198,7 @@ function commitMove(){
 }
 function hintMove(k){if(!planning&&!busy&&B)readMoveBar(k)}
 function catchLabel(){
- return duetReady()?'Duet':'Befriend'
+ return 'Befriend'
 }
 function battleCue(){
  if(busy||!ally().hp||B.switchTo!=null||B.them.stun||B.them.reversed===B.turn)return '';

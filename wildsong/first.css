@@ -114,9 +114,7 @@
 @media(max-width:375px){.logCard{padding:10px;gap:8px}.logCard header{margin:-10px -10px 0}.logBadge i{margin:0}.logBadge{font-size:13px}.logHero small{font-size:12px}.logCounts{flex-direction:column;gap:2px;align-items:start}.logDecision{flex-wrap:wrap}}
 
 /* Starter gallery and attack stances */
-.firstActions{grid-template-columns:46px 1fr 1.23fr;gap:8px}
-#game .firstActions .icon,.firstCaption button{background:#091b3ad9;box-shadow:var(--rim);border:1px solid var(--brass);border-radius:28px;color:#ffdf9f;display:flex;align-items:center;justify-content:center;gap:6px;min-height:43px}
-#game .firstActions .icon{width:46px;height:46px}
+.firstCaption button{background:#091b3ad9;box-shadow:var(--rim);border:1px solid var(--brass);border-radius:28px;color:#ffdf9f;display:flex;align-items:center;justify-content:center;gap:6px;min-height:43px}
 .firstBook{display:grid;gap:11px;min-width:0}
 .firstTabs,.firstRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .firstTabs{background:#e0eae9;border-radius:16px;padding:4px;gap:0}
@@ -159,7 +157,6 @@
  .firstWords b,.firstWords p{font-size:14px}
  #game .firstBook .btn{min-height:38px}
  .firstRow{gap:4px}
- #game .firstActions .icon{width:40px;height:40px;min-height:40px}
 }
 @media(max-width:375px){
  .firstTabs button{font-size:14px;gap:4px}
@@ -167,8 +164,7 @@
  .firstCaption button{padding:4px 8px}
  .firstRow{gap:3px}
  #game .firstActions .btn{font-size:14px}
- .firstActions{grid-template-columns:41px 1fr 1.22fr;gap:6px}
- #game .firstActions .icon{width:40px}
+ .firstActions{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){
  #game #field .fighter .firstFighter,.firstScene img,.homePartner,.firstMist:before,.firstMist:after{animation:none!important}

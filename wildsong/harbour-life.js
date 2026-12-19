@@ -29,11 +29,6 @@ const harbourLife=(()=>{
   line(x-r,y,x+r,y,'#ffea76',2.7);line(x,y-r*1.45,x,y+r*1.45,'#fffceb',3);
   oval(x,y,r*.56,r*.56,cream,null)
  }
- function note(x,y,a,col){
-  c.save();c.translate(x,y);c.rotate(a);line(0,0,0,-15,ink,6);
-  line(0,-15,7,-11,ink,5);line(0,0,0,-15,col,3);
-  oval(-5,0,6.4,4.7,col,ink,-.42,2.5);c.restore()
- }
  function creature(t,x,y,size,d=1,tilt=0){
   const id=sideJobs[S.i][2];
   c.save();c.translate(x,y);c.scale(d,1);c.rotate(tilt);
@@ -140,17 +135,15 @@ const harbourLife=(()=>{
    oval(54,-77+67*r*r,4,6,'#70f8ee','#e8ffff',0,1.8)
   }
  }
- function workshop(t,music){
+ function workshop(t,projector){
   const brass=grad(-68,-5,'#ffdf72','#b35d2b');
-  if(music){
-   poly('#764332',-53,-29,-51,-67,3,-67,6,-29);
-   poly('#e86041',-45,-37,-47,-59,-4,-59,-3,-37);
-   poly(brass,-58,-35,8,-35,6,-7,-51,-7);
-   for(let j=0;j<5;j++)line(-46+9*j,-32,-44+9*j,-17+sin(t*6+j)*4,ink,4);
-   for(let j=0;j<2;j++){
-    const r=(t*.54+j/2)%1;
-    note(-32+13*sin(5*r),-51-38*r,.15+r*.34,j?teal:gold)
-   }
+  if(projector){
+   poly('#ffed963d',-34,-38,-60,-98,21,-98,-12,-38);
+   oval(-23,-40,31,31,'#255379',gold,0,3);
+   poly(brass,-50,-25,3,-25,8,-6,-56,-6);
+   for(let j=-1;j<=1;j++)shine(-23+24*j+4*sin(t+j),-97+13*Math.abs(j),6+sin(3*t+j));
+   for(let j=0;j<8;j++)oval(-23+23*sin(t+j*PI/4),-40+23*cos(t+j*PI/4),2,2,cream,null);
+   shine(-23,-40,9)
   }else{
    poly('#b65027',-52,-7,-48,-54,1,-54,5,-7);
    oval(-23,-52,34,34,brass);oval(-23,-52,26,26,cream);
@@ -183,18 +176,22 @@ const harbourLife=(()=>{
    creature(t,-13,-14,64);c.restore()
   }
  }
- function nocturne(t,waltz){
-  const beat=t*(waltz?2.16:1.35);
-  oval(0,-11,54,12,'#524077','#b9a3ff');
-  oval(0,-12,40,7,'#b983ff','#fff5ca',0,2);
-  const lift=waltz?sin(beat*3):Math.max(0,sin(beat));
-  if(waltz)creature(t,21*cos(beat),-27+12*sin(beat)+5*lift,68+7*sin(beat),1,-.24*cos(beat));
-  else creature(t,11*sin(beat),-15-20*lift,73);
-  for(let j=0;j<3;j++){
-   const r=(.15*beat+j/3)%1;
-   if(!waltz&&j===1)continue;
-   note((waltz?-65:-44)+88*r,-65-32*sin(PI*r),.42*cos(PI*r),j===1?gold:'#8bfffd')
+ function lanternPier(t,floating){
+  if(!floating){
+   for(const d of [-1,1])line(47*d,-10,47*d,-65,ink,6);
+   line(-62,-12,62,-12,'#c07c55',9)
   }
+  for(const d of [-1,1]){
+   const x=d*44+(floating?9*sin(t*1.5+d):0),y=floating?-42+7*cos(t*2+d):-64;
+   if(floating){
+    oval(x,y+28,27,4,'#88ebff',null);
+    poly('#c8774b',x-26,y+12,x+26,y+12,x+14,y+26,x-14,y+26)
+   }
+   poly(floating?teal:gold,x-13,y-13,x+13,y-13,x+10,y+14,x-10,y+14);
+   poly('#ac4943',x-17,y-12,x,y-23,x+17,y-12);
+   shine(x,y,6+sin(t*3+d))
+  }
+  creature(t,11*sin(t*1.5),-24-11*sin(t*2.4),69,1,.09*sin(t))
  }
  function lookout(t,sail){
   if(sail){
@@ -214,7 +211,7 @@ const harbourLife=(()=>{
   }
   shine(43,-57+6*sin(2*t),5+3*sin(t*3))
  }
- const scenes=[breakfast,tidepool,orchard,grove,workshop,snowfield,nocturne,lookout];
+ const scenes=[breakfast,tidepool,orchard,grove,workshop,snowfield,lanternPier,lookout];
  // Pick a clear edge of each of the resident's five stops once. The scene
  // should stay on the same side when a walker crosses in front of it.
  let stop;

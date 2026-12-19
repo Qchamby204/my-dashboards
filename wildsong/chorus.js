@@ -137,10 +137,10 @@ function visitCrown(){
  if(awakened(z.id))return crownReady(z);
  if(foundLair(z.id))return ringBoard(z.id);
  S.flags['lair'+z.id]=1;save();hud();
- reelStart(z.place,lairArt(z.id),[[8+z.isle,z.voice],['The signal','A ring of lamps rises out of the earth. Some still burn. A single note makes three lamps change.']],()=>ringBoard(z.id),{ok:'Tune the lamps',exit:closeUI})
+ reelStart(z.place,lairArt(z.id),[[8+z.isle,z.voice],['The signal','A ring of lamps rises out of the earth. Some still burn. You press one switch. Three lamps flicker.']],()=>ringBoard(z.id),{ok:'Light the lamps',exit:closeUI})
 }
-// The seal is a binary chord. Each note switches three lights and is its own inverse.
-// Generate a reachable start from a solved ring. Search from the current chord for hints.
+// Each button switches three lights. Press it again to undo.
+// Generate a reachable start from a solved ring. Search from the current pattern for hints.
 function ringScore(z){
  const [n,step,sequence]=[[5,1,[0,2]],[7,1,[1,2,4]],[7,2,[0,3,5]],[8,1,[2,3,5,7]],[8,3,[0,2,5,7]],[9,2,[0,4,6,7]],[10,3,[0,2,3,5,8]]][z.isle];
  const full=(1<<n)-1,notes=Array.from({length:n},(_,j)=>1<<j|1<<((j+step)%n)|1<<((j+n-step)%n));
@@ -183,7 +183,7 @@ function ringTap(id,j){
 }
 function crownReady(z){
  if(!atCrown(z)||!awakened(z.id)||pact(z.id))return;
- modal(z.n,'<div class="stack">'+crownPicture(z.id,true,z.move)+'<div class="line">'+type(z.t)+'<b>Lv. '+legendLevel(z)+'</b></div><p>'+z.power+' Guard a heavy hit or reach half HP to sing together.</p>'+btn('Challenge '+z.n,'fightCrown('+z.id+')','primary')+btn('Come back later','closeUI()','small')+'</div>')
+ modal(z.n,'<div class="stack">'+crownPicture(z.id,true,z.move)+'<div class="line">'+type(z.t)+'<b>Lv. '+legendLevel(z)+'</b></div><p>'+z.power+' Guard a heavy hit or lower its HP to half to unlock Befriend.</p>'+btn('Challenge '+z.n,'fightCrown('+z.id+')','primary')+btn('Come back later','closeUI()','small')+'</div>')
 }
 function fightCrown(id){
  const z=legendById(id);if(!atCrown(z)||!awakened(id)||pact(id))return;
@@ -202,5 +202,5 @@ function signalEnd(){
   ['A child’s handwriting','“If you see a light, shine yours back.”'],
   [0,'I think somebody was trying to tell them the boat made it home.'],
   ['Across the Wildfront Isles','You shade the lantern with your hand. One long flash. Seven lights answer, all the way back to Bellhaven.',{notes:[294,330,370,440,494,554,659,880]}]
- ],()=>{if(!S.flags.sevenLights){S.flags.sevenLights=1;S.items.prism+=7;save();toast('Seven prism chimes received')}crownBook()},{ok:first?'Collect 7 prism chimes':'Back to the Crowns'})
+ ],()=>{if(!S.flags.sevenLights){S.flags.sevenLights=1;S.items.prism+=7;save();toast('Seven prism crystals received')}crownBook()},{ok:first?'Collect 7 prism crystals':'Back to the Crowns'})
 }

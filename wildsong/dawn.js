@@ -37,13 +37,13 @@ function theatreTitle(){
 }
 function selectHero(id,roles,desc){
  const j=starters.indexOf(id),a=affinity[id];
- const call=ib('note','playFirstSong()','Try a call')+btn('Evolutions','starterLook('+id+')','sea');
+ const evolutions=btn('Evolutions','starterLook('+id+')','sea');
  const chooseButton=btn('Pick '+names[id],'newAdventure()','primary');
  const ring=starters.map(m=>'<button class="pickSpirit '+(id===m?'chosen':'')+'" aria-pressed="'+(id===m)+'" onclick="choose('+m+')" style="--gem:'+cols[affinity[m]]+'"><span>'+img(m,'','')+'</span><b>'+names[m]+'</b></button>').join('');
  return '<section class="pickScreen fill" style="--habitat:url('+islandArena([3,2,1][j])+');--gem:'+cols[a]+';--lightGem:'+accents[a]+'">'+
  '<header>'+chapterMark('First light')+'<h1>Choose your companion</h1></header>'+
  '<div class="pickStage"><div class="petSun"></div><div class="petHero">'+img(id,'firstArt')+battlePresence.cels(id,false)+'</div><button class="pickTime" onclick="wildPlaytime('+id+',null,null,true)"><span>'+ico('heart')+' Play together</span></button><button class="sparOpen" onclick="firstClash('+id+')">'+ico('crest')+' Try a battle</button></div>'+
- '<div class="pickDesk"><div class="compassRing">'+ring+'</div><div class="starBio"><div class="bioHead"><h2>'+names[id]+'</h2>'+type(a)+'<span>'+roles[j].split(' • ')[1]+'</span></div><p>'+desc[j]+'</p><div class="firstActions">'+call+chooseButton+'</div></div></div></section>'
+ '<div class="pickDesk"><div class="compassRing">'+ring+'</div><div class="starBio"><div class="bioHead"><h2>'+names[id]+'</h2>'+type(a)+'<span>'+roles[j].split(' • ')[1]+'</span></div><p>'+desc[j]+'</p><div class="firstActions">'+evolutions+chooseButton+'</div></div></div></section>'
 }
 function dawnHud(m){
  const place=onSounding()?survey().name:locationData().n;

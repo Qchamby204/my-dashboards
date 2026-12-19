@@ -18,7 +18,7 @@ const opts={pair:[4,0],expression:'hurt'};
 assert.equal(shot(4,'',opts,2).opts.reaction,2);
 assert.equal(opts.reaction,undefined);
 assert.equal(shot(4,'',{...opts,reaction:0},2).opts.reaction,0);
-for(const flag of ['pet','playCall','pull','input','chimes','choices']){
+for(const flag of ['pet','pull','input','chimes','choices']){
  assert.notEqual(reading({[flag]:true},'Next','...'),'line')
 }
 assert.equal(reading({},'Battle • Lv. 12','...'),'action');

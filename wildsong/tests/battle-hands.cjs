@@ -25,8 +25,16 @@ async function run(){
  S.flags.taught=1;S.flags.firstWild=true;
  S.team=[joinCrew(make(6,35),'Bellhaven')];S.team[0].skills=['tap','soft','b5','s6'];
  startBattle('wild',[12],44,'Wild encounter');B.intent='tap';updateBattle();
+ B.log='Tap Duet to sing together.';showBattle();
  const deck=$('commands'),line=$('statusline'),foe=$('foeBox');
- assert.match(deck.innerHTML,/data-action="duet"/);
+ assert.match(line.innerHTML,/Choose Befriend/);assert.equal(B.turn,1);
+ assert.match(deck.innerHTML,/data-action="duet" aria-keyshortcuts="f"/);
+ assert.match(deck.innerHTML,/>Befriend</);
+ assert(deck.innerHTML.includes(battleHands.badge('duet')));
+ assert.match(ringOption('chime'),/enamel\/0\.webp/);
+ assert.match(ringOption('prism'),/enamel\/9\.webp/);
+ assert.match(line.innerHTML,/Charge options, 0 of 4 charge/);
+ assert.equal(line.innerHTML.match(/<i class=/g).length,4);
  assert.match(deck.innerHTML,/aria-keyshortcuts="4"/);
  assert(!deck.innerHTML.includes('undefined'));
  const cards=moveChoices().map((move,j)=>{
@@ -39,7 +47,7 @@ async function run(){
  const plan=document.createElement('button'),duet=document.createElement('button');
  plan.getBoundingClientRect=()=>({left:230,top:-54,height:44,width:64});plan.click=togglePlan;duet.click=()=>duet.used=true;
  deck.querySelectorAll=sel=>sel==='button:enabled'?cards.filter(c=>!c.disabled):cards;
- deck.querySelector=sel=>sel.includes('shortcuts="d"')?duet:null;
+ deck.querySelector=sel=>sel.includes('shortcuts="f"')?duet:null;
  line.querySelector=sel=>sel==='.planToggle'?plan:null;
  line.querySelectorAll=()=>[plan];foe.querySelectorAll=()=>[duet];
  const at={pointerId:3,button:0,target:cards[0],clientX:50,clientY:25};
@@ -67,7 +75,7 @@ async function run(){
  deck.onpointerdown(at);hold();key('Escape');deck.onpointerup(at);
  battleHands.pick(cards[0],{detail:1});assert.equal(B.turn,1);
  over.innerHTML='dialog';key('d');assert(!duet.used);over.innerHTML='';
- key('d');assert(duet.used);
+ key('f');assert(duet.used);duet.used=false;key('d');assert(duet.used);
  assert.equal(JSON.stringify(S),before);
  deck.onpointerdown(at);deck.onpointerup(at);hold();
  const turnResult=battleHands.pick(cards[0],{detail:1});
@@ -86,6 +94,21 @@ async function run(){
  B.kind='gym';B.restUntil=B.turn+1;updateBattle();
  assert.match(deck.innerHTML,/data-action="crest"[^>]*disabled/);
  assert(!deck.innerHTML.includes('data-action="run"'));
+ assert.match(deck.innerHTML,/data-action="charge" aria-keyshortcuts="c"/);
+ assert.match(deck.innerHTML,/>Charge</);
+ assert(deck.innerHTML.includes(battleHands.badge('charge')));
+ B.h=4;updateBattle();assert.match(deck.innerHTML,/>Surge</);
+ assert.match(line.innerHTML,/Preview Surge, 4 of 4 charge/);
+ assert.equal(line.innerHTML.match(/<i class="on"/g).length,4);
+ const charge=document.createElement('button');charge.click=harmonyAction;
+ line.querySelector=sel=>sel==='.harmony'?charge:null;
+ assert(key('c'));assert.match(over.innerHTML,/Use Surge · 4 charge/);
+ closeUI();B.h=2;updateBattle();
+ assert(key('h'));assert.match(over.innerHTML,/Charge · 2\/4/);
+ for(const surface of [deck,line,over]){
+  assert.doesNotMatch(surface.innerHTML.replace(/<[^>]+>/g,''),/\b(Harmony|Finale|Duet|notes?|songs?)\b/i);
+  assert(!surface.innerHTML.includes(ico('note')))
+ }
  console.log('Campaign tap, hold, cancel, drag, keyboard, overlays, previews, busy state and one real turn passed.')
 }
 vm.runInContext('('+run.toString()+')()',context).catch(e=>{console.error(e);process.exitCode=1})

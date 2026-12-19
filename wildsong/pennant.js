@@ -1,24 +1,12 @@
 'use strict';
-// A draft belongs to this prologue only. Replaying a memory never changes a save.
-let firstNotes=[];
-function whistleKeys(){
- return '<span class="firstNotes"><span id="callRead" aria-live="polite">'+readNotes()+'</span><span class="toneRow">'+
-  pipeNames.map((n,i)=>'<button type="button" aria-label="Play '+n+'" onclick="tapCall('+i+')">'+n+'</button>').join('')+'</span></span>'
-}
-function readNotes(){
- return 'Your call &nbsp; '+[0,1,2].map(i=>'<b>'+(pipeNames[firstNotes[i]]||'·')+'</b>').join(' ')+(firstNotes.length===3?' &nbsp; ✓':'')
-}
-function tapCall(i){
- if(!reel?.opts.opening||!reel.rows[reel.n][2]?.playCall||!pipes[i])return;
- if(firstNotes.length===3)firstNotes=[];
- firstNotes.push(i);whistle([i]);playVoiceNote(i);$('callRead').innerHTML=readNotes();
- if(firstNotes.length===3)whistle(firstNotes,false,.35)
-}
-function firstAnswer(){
+function firstAnswer(method){
  const m=firstMate();
- return S.starter===1?m+' taps your three notes with a twig. One green shoot curls round your wrist.':
-  S.starter===4?m+' sneezes in time. Three sparks turn the colour of your last note.':
-  m+' sends three ripples under the pier. The last one comes back from the harbour.'
+ if(method==='plank')return (S.starter===1?m+' ties the plank down with a vine.':
+  S.starter===4?m+' dries the slippery wood with a puff of heat.':
+  m+' washes the slippery seaweed off the plank.')+' The chick skitters down and hides behind my boots.';
+ return (S.starter===1?m+' loops a vine through the knot.':
+  S.starter===4?m+' tucks its hot tail away and grabs the knot.':
+  m+' hooks the knot with its tail.')+' We pull the scarf tight. The chick hops right in!';
 }
 function roofFamily(){
  return S.team.concat(S.reserve).filter(m=>m.id>=146&&m.id<=149).sort((a,b)=>b.id-a.id)[0]
@@ -38,15 +26,15 @@ function roofStory(){
  const f=S.flags;
  if(!f.roofNest)return fieldScene([
    [50,'Every time I shut that door, a little beak slips through the crack and unpicks the hem of my apron. Look up. There’s the culprit.',{partner:146}],
-   [4,'A Foldit! Its thread is caught in the vane. Whistle and I’ll lift the latch. You steer it back to the nest.',{partner:146,mood:3}]
- ],()=>{whistle();startFlight(false)},'Climb onto the roof',roomPic(0));
+   [4,'A Foldit! Its thread is caught in the vane. I’ll lift the latch. You steer it back to the nest.',{partner:146,mood:3}]
+ ],()=>startFlight(false),'Climb onto the roof',roomPic(0));
  if(S.crests>=5&&!f.harbourSafe)return rescueCall();
  roofNest()
 }
 function roofNest(){
  const f=S.flags,lead=roofFamily();
  modal('Kip’s roof','<div class="stack"><div class="roofVista nestView">'+img(lead?.id||146)+'</div><p>'+
-  (f.harbourSafe?'The harbour line still runs from the bakery to the pier. On windy days, every knot whistles a different note.':f.roofFriend?'Foldit’s family made a nest out of paper ferry tickets. One bears the seal of Voltridge. Come back with five crests.':'A Foldit pushes a red loop towards your hand. It wants to fly with you. You can come back if it gets away.')+
+  (f.harbourSafe?'The harbour line still runs from the bakery to the pier. The kids race the ferry along it every morning.':f.roofFriend?'Foldit’s family made a nest out of paper ferry tickets. One bears the seal of Voltridge. Come back with five crests.':'A Foldit pushes a red loop towards your hand. It wants to fly with you. You can come back if it gets away.')+
   '</p>'+(!f.roofFriend?btn('Meet Foldit','meetPaperBird()','primary'):'')+
   (f.harbourSafe?btn('Read Mira’s letter','harbourLetter()','primary'):'')+
   btn('Return to the bakery','visitRoom(0)','sea')+btn('Walk to the bell arch',"go(\'site\')",'small')+'</div>',()=>visitRoom(0))
@@ -90,30 +78,30 @@ function steerFlight(n){
  f.busy=true;
  const actor=over.querySelector('.kiteLift');
  if(!motionLow&&actor?.animate)actor.animate([{transform:'translate(0,0)'},{transform:'translate('+(n-1)*100+'%,-12%)',offset:.35},{transform:'translate('+(n+wind-1)*100+'%,-93%)',opacity:hit?1:.3}],{duration:500,easing:'ease-out',fill:'forwards'});
- if(hit)whistle([motif()[f.step%3]]);else tone(196,.22);
+ tone(hit?480:196,hit?.07:.18);
  setTimeout(()=>{
   if(flight!==f||!over.innerHTML.includes('kiteLift'))return;
   f.busy=false;f.miss=!hit;
   if(hit)f.step++;
   if(f.step<f.route.length)return flightBoard();
-  flight=null;whistle();
+  flight=null;
   if(f.storm){
    if(S.flags.harbourSafe)return;
    S.flags.harbourSafe=1;S.items.prism+=3;S.items.seed+=2;save();
    const hero=roofFamily();
-   return fieldScene([[16,'I had a whistle in my coat pocket and a spoon in my hand. Thank goodness you knew the tune.',{bg:2}],
+   return fieldScene([[16,'I put a dent in my best pan. Then that red ribbon came floating out of the fog. I could’ve kissed it.',{bg:2}],
     [4,hero?.id===149?'That first night, I held one end between two fingers. Today it took six of us to hold on to '+name(hero)+'’s ribbon.':'I counted all seven twice. The boat with the broken lamp is back in its berth. For once I’m glad I was wrong.',{partner:hero?.id||10,mood:2}]],
     harbourLetter,'Open Mira’s letter',2,false)
   }
   if(S.flags.roofNest)return;
   S.flags.roofNest=1;S.items.prism+=2;save();
   fieldScene([[4,'Look at that! It folds both wings just before the gust. Piper’s bird does that too. Switch partners when the gust hits and the new one can ride it.',{partner:146}],
-   [50,'Two prism chimes from the biscuit tin. If that little rascal asks, you didn’t get them from me.']],roofNest,'Visit the nest',roomPic(1),false)
+   [50,'Two Prism crystals from the biscuit tin. If that little rascal asks, you didn’t get them from me.']],roofNest,'Visit the nest',roomPic(1),false)
  },motionLow?0:520)
 }
 function harbourLetter(){
  const mate=roofFamily();
- msg('From Mira','<p>'+player()+',</p><p>I used to think a captain had to be the one on the boat. Today I stood at the end of the pier holding a piece of string. Nell says that counts.</p><p>Meet me at the bakery. I owe '+(mate?name(mate):'you')+' a bun.</p><p>Love, Mira</p><small>Rescue reward · 3 prism chimes and 2 wake seeds</small>',roofNest,'Back to the roof')
+ msg('From Mira','<p>'+player()+',</p><p>I used to think a captain had to be the one on the boat. Today I stood at the end of the pier holding a piece of string. Nell says that counts.</p><p>Meet me at the bakery. I owe '+(mate?name(mate):'you')+' a bun.</p><p>Love, Mira</p><small>Rescue reward · 3 Prism crystals and 2 wake seeds</small>',roofNest,'Back to the roof')
 }
 function threadMemory(i){
  const bird=roofFamily();

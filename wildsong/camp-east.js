@@ -1,10 +1,10 @@
 'use strict';
-// The four high-island fires. All motion, even the wind in Mira’s whistle,
+// The four high-island fires. All motion, including the ribbon,
 // is reconstructed from the playhead. Replays never look up the current party.
 const campEastFilm=(i,choice=0,campPartner=34)=>{
  const j=i-4,alt=+choice===1,id=[16,4,26,18][j];
  const person=['Nell','Mira','Commander Sable','Kit'][j];
- const title=['An invention','The right sound','Off duty','Last watch'][j];
+ const title=['An invention','A trail of red','Off duty','Last watch'][j];
  const pal=Number.isInteger(campPartner)&&campPartner>=1&&campPartner<=282?campPartner:34;
  const assets={
   actor:'faces/'+id+'-0.webp',tent:'dawn/camp.webp',
@@ -21,8 +21,8 @@ const campEastFilm=(i,choice=0,campPartner=34)=>{
  const words=[
   alt?['Go on. Lift the lid. Mind the bent pin.','Beneath the arrow, Nell has engraved the way home.']:
    ['It points to whoever’s thinking of you. Try it.','Or… possibly whoever’s hungry.'],
-  alt?['I’ll start. Oh! That was rather high.','You both stand on tiptoe to reach the last note.']:
-   ['Give me the first two notes. Softly.','Mira’s third note trembles. You hold it together.'],
+  alt?['Help me reach that branch. Just a little higher.','The branch springs back. Snow tumbles down both collars.']:
+   ['Just one loose thread from your scarf.','Mira ties two loops. One big, one small.'],
   alt?['That baby on the rescue boat? You’ve met her.','You should see what she can do with copper wire.']:
    ['We were meant to give the jars back.','Then we started keeping them. Every last one.'],
   alt?['A compass needle. Thin enough for a ninth spring.','The needle twitches in the practice lock. Click.']:
@@ -32,7 +32,7 @@ const campEastFilm=(i,choice=0,campPartner=34)=>{
   [8,j===1||j===0&&alt||j===3&&alt?'':person,words[1]],
   [12,person,[
    'I made it for Mira. She goes to the end of the pier at night.',
-   'There. Now we’ve got one that’s ours.',
+   'There. Now we’ve got a trail of our own.',
    'Look under the lantern at the top. There’s a catch on the left.',
    'I’ll leave the door open behind us. Poppy hates closed doors.'
   ][j]]];
@@ -224,17 +224,6 @@ const campEastFilm=(i,choice=0,campPartner=34)=>{
    sky(a.close,'#0a164390',1.06+.018*part);nightSky();
    const dual=part===3||part===2&&alt,solo=part===1?alt:true;
    const z=(dual?301:398)*k;
-   const note=(x,y,r,q,shade)=>{
-    layer(x,y,r,.15+.18*sin(t*2),()=>{
-     orb(0,0,81,shade+'9d');
-     for(let a=0;a<2;a++){
-      const col=a?cream:shade;
-      dot(0,0,a?12:16,col,a?8:11);shaft(10,0,10,-51,col,a?6:11);
-      trail(10,-51,16,-42,35,-44,28,-21,col,a?5:9)
-     }
-    });
-    veil(1-q,()=>rim(x,y-18,29+84*q,shade,3))
-   };
    const lift=alt&&part===2?(44*ease(p*1.5)+9*sin(t*7))*k:0;
    if(dual){
     face(part===3?a.laughing:a.hero,m-142*k,460-lift,z,false,-.08*u);
@@ -244,33 +233,36 @@ const campEastFilm=(i,choice=0,campPartner=34)=>{
    }
    const fadeAt=(dual?460-lift:483)-62*k;
    box(0,fadeAt,w,h-fadeAt,grad(fadeAt,fadeAt+61*k,'#21143200','#071832'));
-   const near=part===1?(solo?-1:1):-1;
-   for(let l=0;l<6;l++){
-    const r=l*1.35+2.7*t;
-    const y=part===3?120:part===2?161:251;
-    trail(m-313*k,y+41*sin(r),m-117*k,y-110,m+123*k,y+69,m+325*k,y-44*cos(r),'#8efffb49',1+l*.7)
-   }
-   if(part===1){
-    for(const [ix,start] of [[0,.8],[1,2.1]]){
-     const q=unit((p-start)/1.28);
-     veil(ease(.5+(p-start)*2.2),()=>{
-      const x=m+near*k*(18+(ix?94:194)*q),y=277-(ix?118:79)*q+10*sin(q*pi);
-      note(x,y,.87*k+.32,q,ix?gold:ice)
-     })
+   const reach=part===1?u:1;
+   const knot=part===1?0:part===2?ease(1.65*f):1;
+   const bounce=part===2&&alt?Math.sin(18*f)*Math.exp(-5*Math.max(0,f-.33))*22:0;
+   layer(m+(part===1?(solo?-126:126)*(1-u):0)*k,144+bounce,.9*k,-.08+.04*sin(2*t),()=>{
+    // Snow rests on top of the branch until it springs back.
+    orb(0,-10,147,'#8de5ff6b');
+    trail(-325,29,-191,0,-15,5,177,-56,'#361c30',19);
+    trail(-325,27,-191,-2,-15,3,177,-58,'#a8613e',10);
+    trail(-27,-12,-15,-47,-49,-63,-52,-92,'#674132',11);
+    trail(87,-38,121,-54,103,-76,159,-87,'#674132',8);
+    const fall=alt&&part===2?ease((f-.3)*2):0;
+    if(part!==3||!alt)veil(1-fall,()=>{
+     for(let n=0;n<24;n++){
+      const x=n*11-141;
+      dot(x+sin(n*33)*26*fall,-32-x*.153+fall*fall*(140+n*7),11+4*sin(8*n),n%4?cream:ice,9)
+     }
+    });
+    const tail=143*reach;
+    const gust=sin(4*t)*15;
+    for(const [col,lineWidth] of [['#63273e',16],['#d53543',11],['#ff7960',3]]){
+     for(const side of [-1,1]){
+      const width=side*(side>0?132:93)*knot;
+      trail(0,-16,width*.5,-123*knot-16,width,7,0,-16,col,lineWidth);
+      trail(0,-16,side*69,23,side*23+gust,tail*.72,side*93+gust,tail*.82,col,lineWidth)
+     }
     }
-   }else if(part===2){
-    const q=ease((p-.4)/2.4);
-    const x=m+(alt?0:-122)*k+(1-q)*37*k*sin(12*t),y=215-63*q+19*(1-q)*cos(t*9);
-    note(x,y,1.4*k,q,ice);
-    for(let n=0;n<8;n++)star(x+sin(n*2)*90*k,y-20+cos(n*2)*86*k,8*q,cream)
-   }else{
-    for(let n=0;n<3;n++){
-     const y=145-sin(n*1.57)*40,theta=sin(t*3+n);
-     const pulse=1-ease(Math.abs(p-[.244,.87,1.498][n])/.47);
-     note(m+92*(n-1)*k,y+theta*5-14*pulse,(.79+.42*pulse)*k,1,[ice,gold,'#ffb8c3'][n])
-    }
-    flames(m,525,.83*k)
-   }
+    gem(0,-16,13);
+    for(let n=0;n<9;n++)star(87*cos(n*2+t),-9+51*sin(n*2+t),knot*(3+2*sin(n+5*t)),cream)
+   });
+   if(part===3)flames(m,525,.83*k)
   }
   function bottle(x,y,s,shine){
    layer(x,y,s,0,()=>{

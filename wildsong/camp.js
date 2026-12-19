@@ -6,7 +6,7 @@ const camps=[
  [19,'Supper for two','Dad keeps putting out an extra plate. He says the last Cindlet will find its own way home if it can smell the stew.',['Set a place for it','Ask for his recipe'],['You sit very still. The wind rattles the spoon on the empty plate. Lio taps back with hers.','Lio names twelve spices. Bram calls out from the kitchen, “Salt. It’s just salt.”'],'There he goes. He hasn’t made a joke since I was seven.'],
  [4,'A promise','When we get to the tower, if there’s only room in the boat for one family, what should I do?',['I’ll help you choose','We’ll go back for the rest'],['Mira lets out a long breath. “I didn’t know I was allowed to ask.”','Mira counts the stranded families on the chart. You spend the next hour planning a boat big enough for all of them.'],'Save me a seat when we sail home. The one beside you.'],
  [16,'An invention','Here. My first pocket lighthouse. It points you towards the person who’s thinking about you.',['Try it','Inspect the gears'],['The beam lands on your wildling. Nell turns pink. “It’s also possible it just points at whoever’s hungry.”','Inside, a painted arrow spins on a bent pin. Below it Nell engraved a little map of the way home.'],'I made it for Mira. She keeps walking to the end of the pier at night.'],
- [4,'The right sound','Could you do the whistle again? Quietly. I want to make sure I remember which bit is yours.',['Whistle the first two notes','Wait for Mira to start'],['She lets the third note hang in the air. It wobbles, then steadies.','She starts a little too high. You both have to stand on your toes to reach the end of the tune.'],'There. Now we’ve got one that’s ours.'],
+ [4,'A trail of red','Mum used to tie red thread to the branches so I could find my way back in the snow. Your scarf’s coming loose. Can I have a little?',['Offer a loose thread','Reach for a high branch'],['Mira ties two loops around a twig. One big, one small. Then she hands you the loose end.','You both stand on tiptoe to tie the thread. The branch springs back and tips a whole winter down your collars.'],'There. Now we’ve got a trail of our own.'],
  [26,'Off duty','I know what you think of us. On the last rescue boat we used an empty jar to carry a newborn’s first cry to her father.',['What changed?','Who was the baby?'],['“We started keeping the jars.” Sable holds both palms up to the flames. “Every last one.”','Sable laughs. “You met her. You should see what she can do with a length of copper wire.”'],'Look under the lantern when you reach the top. There’s a catch on the left.'],
  [18,'Last watch','I keep counting the locks in that tower. There are nine. I’ve only got eight springs.',['Give Kit your ribbon','Pass him the compass'],['Kit threads the ribbon through his last spring. “Pull this when you hear your name. I’ll be on the other end.”','The needle twitches. Kit lifts it out and tries it in the practice lock. There’s a tiny click.'],'I’ll leave the door open behind us. Poppy hates closed doors.']
 ];
@@ -71,7 +71,7 @@ function homeward(){
  const a=[];
  if(has('fire',0))a.push([4,S.chapter[0].fire===0?'One last thing. Give me your foot. There. Two rabbit ears, just how you showed me.':'Next year, I’m bringing two pairs of shoes. I refuse to limp all the way to the festival again.',{bg:2}]);
  if(has('fire',1))a.push([18,'The door flew open and I heard “You’ll be late, Kit!” I was. I stood there an hour just listening to her complain.',{bg:2}]);
- if(has('fire',5))a.push(['At the harbour','Mira whistles the tune the two of you made on the glacier. This time the last note comes out clear.',{bg:2,notes:[440,659,784]}]);
+ if(has('fire',5))a.push(['At the harbour',S.chapter[5].fire===1?'A red thread flutters from the mast. Mira gives it a tug. “I checked for snow this time.”':'Mira ties two loops of red thread around the rail. One big, one small. This time she leaves room for a third.',{bg:2}]);
  if(campCount()===8)a.push(['A table for nine','A carpenter sets down the last bench. Nell’s little lighthouse turns slow circles over the supper table, unable to choose a favourite.',{bg:2}]);
  return a
 }
@@ -88,7 +88,7 @@ let deviceState=null;
 function tryDevice(n){
  const i=S.i,p=mechanisms[i];
  if(!p||n!==sealOrder().at(-1)||has('device'))return false;
- deviceState={n,i,values:[...p[2]],help:false};
+ deviceState={n,i,owner:S,values:[...p[2]],help:false};
  if(i===3)openMemoryRings();else drawDevice();
  return true
 }
@@ -142,12 +142,13 @@ function drawDevice(){
  let t=i===1?weights[j]+' kg':i===5?'LARK'[u]:u?ico('sun'):ico('moon');
  return '<button aria-label="'+(i===7?'Pane '+(j+1)+(u?' lit':' dark'):t)+'" class="deviceKey '+(u&&i!==5?'lit':'')+'" onclick="deviceTap('+j+')">'+t+'</button>'
  }).join('');
- modal(label,'<div class="stack center"><p>'+prompt+'</p><div class="machine"><div class="tiny gold">'+progress+'</div><div class="deviceGrid d'+i+'">'+grid+'</div></div><div class="grid">'+btn('Reset','tryDevice('+n+')','small')+btn('Hint','deviceState.help=true;drawDevice()','small')+'</div>'+(help?'<p>'+tip+'</p>':'')+'</div>')
+ modal(label,'<div class="stack center"><p>'+prompt+'</p><div class="machine"><div class="tiny gold">'+progress+'</div><div class="deviceGrid d'+i+'">'+grid+'</div></div><div class="grid">'+btn('Reset','tryDevice('+n+')','small')+btn('Hint','deviceState.help=true;drawDevice()','small')+'</div>'+(help?'<p>'+tip+'</p>':'')+'</div>',()=>{deviceState=null;closeUI()})
 }
 function deviceTap(j){
- if(!deviceState)return;
+ if(!deviceState||deviceState.owner!==S||deviceState.i!==S.i||S.area!=='vault'||B||mode!=='map')return;
  const {n,i,values:v}=deviceState;let solved=false;
- tone(notes[j%4],.24);
+ if(objective()!=='seal'+n)return;
+ if(!Number.isInteger(j)||j<0||j>=(i===3?memories.length:v.length))return;
  if(i===1){v[j]^=1;solved=boxLoad()===9}
  if(i===3){
   if(v.includes(j))v.splice(v.indexOf(j),1);else v.push(j);
@@ -159,6 +160,6 @@ function deviceTap(j){
  if(i===5){v[j]=(v[j]+1)%4;solved=v.join('')==='0123'}
  if(i===7){for(let k=0;k<9;k++)if(Math.abs(k%3-j%3)+Math.abs(Math.floor(k/3)-Math.floor(j/3))<=1)v[k]^=1;solved=v.every(Boolean)}
  if(!solved){drawDevice();return}
- deviceState=null;flag('device');song([392,523,659,784]);closeUI();touchSeal(n)
+ deviceState=null;flag('device');closeUI();touchSeal(n)
 }
 

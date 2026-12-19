@@ -120,28 +120,32 @@ async function chooseLead(i){
 function teamUI(){
  if(busy)return;
  let forced=B&&!ally().hp;
- const intro=B?(forced?'Choose a replacement. Your rival waits.':swapFree()?'You can switch for free before the next move.':'Switching takes a turn. Harmony carries over.'):'Choose a wildling to change its moves or make it your lead.';
+ const intro=B?(forced?'Choose a replacement. Your rival waits.':swapFree()?'You can switch for free before the next move.':'Switching takes a turn. Charge carries over.'):'Choose a wildling to change its moves or make it your lead.';
  const cards=party().map((m,i)=>{
  const active=B?B.ally===i:m===lead(),disabled=B&&(!m.hp||active),t=affinity[m.id];
  const effect=B?bestMatchup(m):1;
  return `<button class="companion ${m.glow?'glow':''} ${active?'active':''}" style="--tone:${cols[t]}" onclick="${B?"turn('swap',"+i+")":"detail("+i+")"}" ${disabled?'disabled':''}><div class="partnerArt">${img(m.id)}${active?'<span>Lead</span>':''}</div><div class="grow"><div class="line"><b>${name(m)}</b><small>Lv. ${m.lv}</small></div>${hpbar(m)}<div class="line">${type(t)}<small>${m.hp?m.hp+' / '+maxhp(m):'Fainted'}</small></div>
  ${B?'<small>'+(effect>1?'Has a strong move':effect===0?'Out of attacks':effect<1?'Attacks resisted':'Neutral matchup')+'</small>'+switchReadout(m):'<div class="partnerXP"><i style="width:'+m.xp+'%"></i></div><small>'+(m.lv===60?'Max level':(100-m.xp)+' XP to level up')+(ev[m.id]?' • Evolves at '+ev[m.id]:'')+'</small><small class="infoTag">'+(m.nick?names[m.id]+' • ':'')+(instincts[m.instinct]?.[0]||'')+(keepsakes[m.relic]?' • '+keepsakes[m.relic][0]:'')+'</small>'}</div></button>`
  }).join('');
- modal(forced?'Next wildling':'Party • '+party().length+(B?.squad?'/3':'/6'),'<div class="stack"><small>'+intro+'</small>'+(B&&!forced?switchPlan():'')+'<div class="teamRows">'+cards+'</div>'+(B?'':btn(ico('heart')+' Companions','companions()','small sea')+'<div class="grid partyActions">'+btn('Reserve • '+S.reserve.length,'reserveUI()','small sea',!S.reserve.length)+btn(ico('note')+' Whistle','composer()','small')+'</div>')+'</div>',forced?null:closeUI,true)
+ modal(forced?'Next wildling':'Party • '+party().length+(B?.squad?'/3':'/6'),'<div class="stack"><small>'+intro+'</small>'+(B&&!forced?switchPlan():'')+'<div class="teamRows">'+cards+'</div>'+(B?'':btn(ico('heart')+' Companions','companions()','small sea')+'<div class="grid partyActions">'+btn('Reserve • '+S.reserve.length,'reserveUI()','small sea',!S.reserve.length)+btn(ico('book')+' Field guide','guideUI()','small')+'</div>')+'</div>',forced?null:closeUI,true)
 }
 
-// A short call in the species' family key. Successive forms answer in a lower octave.
+// A single animal cry. Layer breath and texture under a continuous
+// scoop, with a lower register for a fully grown wildling.
 function cry(id,sample=false){
- const base=ancestry(id)[0],keys=typeof familyCall==='function'?familyCall(id):tunes[base%3];
- const voice=['marimba','flute','reed','bell','whistle','harp','felt','bell','voices','flute'][affinity[id]]||'marimba';
- const gap=sample?.19:.112,depth=tier(id)>=2 ? .5 : 1;
- if(sample)showPitch(keys,gap);
- if(sound)keys.forEach((k,j)=>{
-  const freq=pipes[k]*depth,last=j===keys.length-1;
-  // Keep the family's sung contour, even as its voice matures.
-  seaScore.fx(voice,freq,last?.39:gap*1.51,.104,j*gap,last?(base%5-2)*.37:.18);
-  if(last)seaScore.fx('marimba',freq*.5,.29,.053,j*gap+.022)
- });
+ const base=ancestry(id)[0],type=affinity[id];
+ const hz=([320,410,255,505,705,590,192,350,231,550][type]+(base*67%125)-59)*
+  (tier(id)>=2?.62:tier(id)===1?.81:1);
+ const length=(sample?.29:.19)+(base%6)*.016,turn=length*.31;
+ const bend=(base%2?-1:1)*(5+base%8);
+ const peak=hz*2**(bend/12);
+ if(sound){
+  const part=['reed','voices','reed','flute','flute','reed','voices','voices','reed','flute'][type];
+  seaScore.fx(part,hz,turn,.078,0,bend);
+  seaScore.fx(part,peak,length-turn,.077,turn-.007,-bend-3);
+  seaScore.fx('voices',hz*.51,length*.81,.042,.01,-4);
+  seaScore.fx(type===3?'water':'sand',1,length*.68,.041,0)
+ }
  if(sample&&!motionLow)over.querySelector('.entryScene:not(.showPose) .resting,.entryScene.showPose .displayPose')?.animate?.([{translate:'0 0'},{translate:'0 -12px',rotate:'-5deg'},{translate:'0 0'},{translate:'0 -5px',rotate:'2deg'},{translate:'0 0'}],{duration:445})
 }
 function gainBars(gains){
@@ -153,7 +157,7 @@ function gainBars(gains){
 }
 function ringOption(k){
  const odds=chance(k);
- return btn('<div class="chimeOdds"><span>'+ico('chime')+things[k][0]+' ×'+S.items[k]+'</span><b>'+odds+'%</b></div><div class="oddsBar"><i style="width:'+odds+'%"></i></div>',"turn('catch','"+k+"')",k==='chime'?'primary':'',!S.items[k])
+ return btn('<div class="chimeOdds"><span>'+battleHands.badge(k)+' '+things[k][0]+' ×'+S.items[k]+'</span><b>'+odds+'%</b></div><div class="oddsBar"><i style="width:'+odds+'%"></i></div>',"turn('catch','"+k+"')",k==='chime'?'primary':'',!S.items[k]||!odds)
 }
 function reportHP(m,own){
  let key=own?'leadGauge':'rivalGauge',last=B[key],ratio=m.hp/maxhp(m)*100;

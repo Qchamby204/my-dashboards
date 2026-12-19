@@ -40,7 +40,7 @@ function lastEffort(a){
 }
 const releaseReady=()=>B.h>=4&&!S.hold;
 function holdButton(){
- return btn(ico('note')+(S.hold?'Holding • Switch to release':'Release • Switch to hold'),'toggleNotes(true)','sea')
+ return btn(ico('volt')+(S.hold?'Holding • Switch to release':'Release • Switch to hold'),'toggleNotes(true)','sea')
 }
 function harmonyAction(){
  if(!B||busy||!ally().hp)return;
@@ -51,7 +51,7 @@ function toggleNotes(menu){
  if(!B||busy)return;
  S.hold=!S.hold;save();tone(S.hold?330:660);updateBattle();
  if(menu)return tacticsMenu();
- tell(S.hold?'Holding four notes for later.':'Your next hit will spend four notes.')
+ tell(S.hold?'Saving a full Charge for later.':'Your next hit will use a full Charge.')
 }
 function forecastSlot(k,count,eff){
  let m=moves[k];
@@ -108,12 +108,12 @@ function keeperAdvice(i){
  return [
  'When my bird folds its wings, a gust is coming. On the next turn, switch to ride it or Guard to stagger my bird.',
  'Tide recovers on turn three. Bring Bloom for a quick finish or slow the tide with Volt.',
- 'I hit harder below half health. Save Harmony to finish me or Guard the next strike.',
+ 'I hit harder below half health. Save your Charge to finish me or Guard the next strike.',
  'The roots learn repeats. Alternate moves or bring in a fresh partner.',
- 'A heavy hit steals notes. Release early or Guard when the sky turns gold.',
+ 'A heavy hit drains Charge. Release early or Guard when the sky turns gold.',
  'The pack hunts slowed targets. Switch to shake it off or try the Frost glass.',
- 'New arrivals take half damage. Open with a setup or a quick strike before using Harmony.',
- 'Every rival starts strong. Strip boosts or use Harmony to recover health.'
+ 'New arrivals take half damage. Open with a setup or a quick strike before using Surge.',
+ 'Every rival starts strong. Strip boosts or use Heal to recover health.'
  ][i]
 }
 function coachRivals(){
@@ -179,16 +179,8 @@ function previousAdventure(){
 function priorButton(){
  return previousAdventure()?btn('Export pre-update backup','backup(previousAdventure())','small'):''
 }
-function playFirstSong(){
- if(mode!=='choose')return;
- const tune=tunes[starters.indexOf(choice)],original=choice;
- whistle(tune,true);const current=screenEl.querySelector('.firstArt');
- voiceMotion(current,'sing',1050,tune[2]);
- if(!motionLow)(current.parentElement||current).animate([{translate:'0 0'},{translate:'0 -13%'},{translate:'0 0'}],{duration:480,delay:540});
- setTimeout(()=>{if(mode==='choose'&&original===choice)cry(choice,true)},700)
-}
 function stormLights(){
- return '<div class="stormLights" aria-label="Eight bells and a ninth reply from below">'+Array.from({length:8},(_,i)=>'<i style="--n:'+i+';--y:'+(12+Math.sin(i*.95)*5)+'%"></i>').join('')+'<b></b></div>'
+ return '<div class="stormLights" aria-label="Eight gates close. A light appears below.">'+Array.from({length:8},(_,i)=>'<i style="--n:'+i+';--y:'+(12+Math.sin(i*.95)*5)+'%"></i>').join('')+'<b></b></div>'
 }
 function festivalScene(){
  return '<button class="ringBell" aria-label="Ring the festival bell" onclick="nextLine()">'+ico('bell')+'</button>'
@@ -312,7 +304,6 @@ function memoryLane(m,i){
  const a=ancestry(m.id);
  const forms=a.filter(id=>a.includes(m.metAs)&&id>m.metAs&&id<=m.id);
  return (m.firstWin?'<small>First victory • '+safeText(String(m.firstWin).slice(0,44))+'</small>':'')+
- (m.first?btn(ico('note')+' Our call • '+motif().map(n=>pipeNames[n]).join(' '),'whistle(motif(),true)','small sea'):'')+
  forms.map(id=>btn(ico('arrow')+' Replay • '+names[id],'rememberChange('+i+','+id+')','small')).join('')
 }
 function rememberChange(i,id){
@@ -335,12 +326,12 @@ function albumChange(past){
 
 // The first switch from a healthy member of these families helps the next lead.
 const lineGifts={
- 10:['echoes the last note of your call from the nearest roof.','Echo feather','Adds a Harmony note on its first switch out. Redgale also passes 20% speed.',m=>{B.h=Math.min(4,B.h+1);if(m.id===11)B.us.tailwind=true}],
+ 10:['circles back and leaves a feather in your hood.','Tail feather','Gains 1 Charge on its first switch out. Redgale also passes 20% speed.',m=>{B.h=Math.min(4,B.h+1);if(m.id===11)B.us.tailwind=true}],
  12:['races ahead, leaving a line of glassy footprints.','Slipstream','Passes 20% speed on its first switch out.',()=>B.us.tailwind=true],
  14:['grows a little mushroom in the shadow of your pack.','Spore tea','Restores 12% HP to the next lead on its first switch out.',()=>perkHeal(ally(),maxhp(ally())*.12,'Tea')],
  16:['slips into your shadow and peers up at you.','Long shadow','Lowers enemy defence on its first switch out.',()=>B.them.def=Math.max(-2,B.them.def-1)],
  18:['sorts the pebbles at your feet by colour.','Crystal wall','Passes one defence stage on its first switch out.',()=>B.us.def=1],
- 20:['makes a tiny bubble for each of your three notes.','Sea mist','Slows the opponent on its first switch out.',()=>B.them.slow=true]
+ 20:['blows a bubble and waits for you to pop it.','Sea mist','Slows the opponent on its first switch out.',()=>B.them.slow=true]
 };
 function lineGift(m){return lineGifts[ancestry(m.id)[0]]}
 

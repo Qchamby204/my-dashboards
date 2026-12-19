@@ -116,7 +116,7 @@ function renderRescue(){
 }
 function rescueInput(j){
  const q=fieldPuzzle,i=S.i,r=rescueCases[i];
- let solved=false;q.msg='';tone(pipes[j],.24);
+ let solved=false;q.msg='';tone(265,.07,.025);
  if(i===1){
   const side=j===0?0:2;
   if(q.tanks[side]===2)q.msg='That side is level. Try the other lever.';
@@ -149,13 +149,13 @@ const rosters=[
 ];
 const challenges=[
  ['The pennant’s lifting! Try Quickstep in this wind. When I make my third cast, Guard it. That little pause after a perfect block is yours.','I’ve had dough rise faster than you climb. Beat me and I’ll pack two nectars.','I bet you can’t catch the post before breakfast.','I’m training my flight crew. Which of us will land first?','See the flowers bend? There’s a whole team asleep underneath.'],
- ['My sea friends heal on the third beat. Can you stop the tide?','If I win, you’re helping me scrape barnacles.','I keep my lantern lit until the last boat is in. Show me how you look after a crew.','My little singer wants to hear the waves again.','See those rocks? I used to count shipwrecks. Now I count rescues.'],
+ ['My sea friends heal on the third turn. Can you stop the tide?','If I win, you’re helping me scrape barnacles.','I keep my lantern lit until the last boat is in. Show me how you look after a crew.','My little swimmer wants to hear the waves again.','See those rocks? I used to count shipwrecks. Now I count rescues.'],
  ['Leave my team on a sliver of health and you’ll feel the heat.','I can balance a jar on my head for exactly three turns.','Dad taught me this one. You’ll have to interrupt me before I forget how it goes.','My best swimmer lives in a volcano. Go on, laugh.','This soot washes out. The look on your face might take longer.'],
  ['The trees learn your last attack. Try two different moves.','Nobody wins a race with the roots. They’ve been here longer.','All these rings remember my old team. Shall we give them a new memory?','Take your time. I have a pot of tea and a very patient ghost.','My little caravan picked up a stowaway. Mind the sparks.'],
- ['Watch your notes when the coils hum. Guard to keep them.','Rook banned me from the workshop. Apparently the new roof was expensive.','Put your ear to the track. Know what’s coming?','Can we finish before the wind changes direction?','I once ran the whole town on one good battle.'],
+ ['The coils drain Charge. Guard when they start to glow.','Rook banned me from the workshop. Apparently the new roof was expensive.','Put your ear to the track. Know what’s coming?','Can we finish before the wind changes direction?','I once ran the whole town on one good battle.'],
  ['My pack gets faster the slower you get. Change partners to shed the chill.','All my gloves are left gloves. I need a win today.','Don’t blink at the mirror or it’ll blink first.','I deliver letters to these glacier dens. They never write back.','Remember the third cast? I’ve learned a fourth.'],
  ['Every entrance has a moment of shelter. Use it to prepare.','Keep your voice low and your lantern lower.','My tickets only work in the moonlight.','I’ll lend you my shadow for one round. Don’t crease it.','I kept a copy of the order. It never said we had to take every voice.'],
- ['The sun strengthens every newcomer. Save Harmony for a hit that heals.','Do you remember our first match? This time I want the whole patrol to see.','I’ve seen the summit through the windows for years. I’d rather see it with you.','There are messages left in the steps. I want to know who put them there.','Three friends, three weather fronts. Pick your lead carefully.']
+ ['The sun strengthens every newcomer. Save Charge for a hit that heals.','Do you remember our first match? This time I want the whole patrol to see.','I’ve seen the summit through the windows for years. I’d rather see it with you.','There are messages left in the steps. I want to know who put them there.','Three friends, three weather fronts. Pick your lead carefully.']
 ];
 function trainerData(j,i=S.i){
  if(j>=14&&i===3)return fernCoach(j);
@@ -227,7 +227,7 @@ function passageAction(id){
  if(id==='reef'||id==='roost'){
   const water=id==='reef',uid=(water?[20,43,21,7,43,21,20,9]:[11,24,45,25,11,27,47,45])[i];
   if(!has(id)){flag(id);S.items.prism+=2;growBond(lead(),4);save();song([440,659,880])}
-  return talk(p.label,img(uid),lore[uid]+' A pair of prism chimes was tucked inside the '+(water?'shells.':'feathers.')+' You can return here to meet '+names[uid]+' again.','Meet '+names[uid],()=>encounter(uid),closeUI)
+  return talk(p.label,img(uid),lore[uid]+' A pair of Prism crystals was tucked inside the '+(water?'shells.':'feathers.')+' You can return here to meet '+names[uid]+' again.','Meet '+names[uid],()=>encounter(uid),closeUI)
  }
  if(id!==trailTarget()&&!done){
   if((id==='signalA'||id==='signalB')&&has(id))return windJournal();
@@ -257,8 +257,8 @@ const coastalFaces=[
  [40,41,42,43,44,45,46,47],[33,27,35,34,37,38,39,32],[23,0,28,0,29,0,21,0]
 ];
 const coastalInvites=[
- ['Want a tip before you face Mira? Switch on a free handoff and let the new partner take the next hit.','My little crab hides in its shell when it hears a jar. Can you coax it out?','I deliver glass. Every pothole is an adventure.','The roots have caught my cart again. While we wait for them to let go, care for a match?','I count the lightning flashes on my way to work. Can you count the heavy hits?','My pack guards the hot springs. Nothing gets by a warm nose.','The road disappears every time I close my eyes. Keep me company for a round?','Every time the tower shines, my partners start humming. I think it’s a challenge.'],
- ['Hold your last note for when you really need it. Tap a full Harmony meter to save it.','I took the long way round to bring you something warm. Let’s earn our lunch.','Pick a partner that can take the heat. My first one throws sparks.','The forest recognises your whistle. How about a duet?','The last train is late. Let’s see if my team can get the line running.','You get one warning before the frost hits. Watch the first move.','I have a theory about the silence. Give every partner one turn to speak.','The last letter is addressed to you. All it says is “good luck”.'],
+ ['Want a tip before you face Mira? Switch on a free handoff and let the new partner take the next hit.','My little crab hides in its shell when it hears a jar. Can you coax it out?','I deliver glass. Every pothole is an adventure.','The roots have caught my cart again. While we wait for them to let go, care for a match?','I count the lightning flashes on my way to work. Can you count the heavy hits?','My pack guards the hot springs. Nothing gets by a warm nose.','The road disappears every time I close my eyes. Keep me company for a round?','Every time the tower shines, my partners scratch at the gate. I think it’s a challenge.'],
+ ['Tap the full Charge meter to hold your Surge for the right moment.','I took the long way round to bring you something warm. Let’s earn our lunch.','Pick a partner that can take the heat. My first one throws sparks.','Your footprints go halfway up that tree. I have to see how you did it.','The last train is late. Let’s see if my team can get the line running.','You get one warning before the frost hits. Watch the first move.','I have a theory about the silence. Give every partner one turn to speak.','The last letter is addressed to you. All it says is “good luck”.'],
  ['Three different elements, three very strong opinions. Can you keep up?','','Every member of my team knows the way out of the smoke.','','I can feel the hum in the soles of my boots. The current is growing.','','The dark is full of things we used to call stars.']
 ];
 function coastalDuel(n,i){

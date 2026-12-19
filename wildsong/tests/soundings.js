@@ -24,8 +24,13 @@ function checkPaths(){
 }
 function solve(){
  let d=startingDials(),k=S.soundings.index;
- const plan=k===0?[2,1,0]:k===1?d[0]?[3]:d[3]?[0,1,2,3]:[0,1,2]:k===2?[...(d[0]?[0]:[]),1,...(d[2]===2?[2,2]:[])]:[0,1,1,2,3].slice(d.length);
- if(k===0){tapDial([0,1],2,false);assert.ok(!notebook().tuned)}
+ const plan=k===0?[1,0,1]:k===1?d[0]?[3]:d[3]?[0,1,2,3]:[0,1,2]:k===2?[...(d[0]?[0]:[]),1,...(d[2]===2?[2,2]:[])]:[0,1,0,0].slice(d[0]===2?1:0);
+ assert.doesNotMatch(over.innerHTML,/Tap the notes|whistle|Low, knock|sing a duet/i);
+ if(k===0){assert.match(over.innerHTML,/Swap left pair/);tapDial([2,1,0],0,false);assert.ok(!notebook().tuned)}
+ if(k===3){
+  assert.match(over.innerHTML,/Jump 2/);const before=d[0];
+  tapDial(d,before===2?0:1,true);assert.equal(d[0],before);assert.match(over.innerHTML,/No footing there/);assert(!notebook().tuned)
+ }
  for(const j of plan)tapDial(d,j,true);
  assert.ok(notebook().tuned,'dials '+k+' '+d);closeUI()
 }
@@ -47,7 +52,7 @@ for(const pickRoute of [0,1]){
   resetQuestRoute();follow('hole');checkPaths();walkTo('down');assert.equal(S.soundings.floor,1);
   follow('device');solve();resumeHere();follow('down');checkPaths();resumeHere();resetQuestRoute();
   if(k===3){
-   follow('heart');callStarTide();assert.ok(B.starTide&&opponent().boss);finish('run');assert.ok(!notebook().pact);
+   follow('heart');assert.match(over.innerHTML,/choose Befriend/);callStarTide();assert.ok(B.starTide&&opponent().boss);finish('run');assert.ok(!notebook().pact);
    follow('heart');callStarTide();finish('loss');assert.ok(!notebook().pact);checkPaths();
    follow('heart');callStarTide();resumeHere();assert.ok(B.starTide);assert.equal(chance('prism'),0);
    opponent().hp=1;B.h=4;await turn('catch','prism');assert.ok(notebook().pact);assert.equal(B,null);

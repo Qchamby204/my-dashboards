@@ -15,7 +15,7 @@ for(let i=0;i<8;i++){
  assert.equal(exact.length,i+3);hintTack();
  await rowBoat(exact[0]);undoTack();assert.equal(crossingRun.pos,c.start);
  for(let d of exact)await rowBoat(d);
- pass();assert.ok(has('perfect')&&has('lantern'));assert.equal(S.flags['par'+i],i+3);
+ pass();assert.match(over.innerHTML,/Three Trail crystals/);assert.ok(has('perfect')&&has('lantern'));assert.equal(S.flags['par'+i],i+3);
  let stock=S.items.chime;launchSkiff();
  for(let d of exact)await rowBoat(d);
  assert.equal(stock,S.items.chime);assert.equal(tideCount(),i+1);
@@ -40,7 +40,7 @@ assert.ok(over.innerHTML.includes('Load this adventure'));nextScene();assert.equ
 assert.equal(tideCount(),8);assert.equal(S.team[1].relic,7);
 for(let i=0;i<8;i++){
  travel(i);let p=landmarks.find(v=>v.mon&&bestTrail(v));
- assert.ok(p);S.items.lure=1;whistleSpot(areas[i].w[0],p.id);assert.equal(S.items.lure,0);
+ assert.ok(p);S.items.lure=1;baitSpot(areas[i].w[0],p.id);assert.equal(S.items.lure,0);
  if(!B){showMap();assert.equal(thingsMap.get(p.id).mon,areas[i].w[0]);interact(p.id)}
  assert.equal(opponent().id,areas[i].w[0]);assert.equal(S.scent,undefined);finish('run')
 }

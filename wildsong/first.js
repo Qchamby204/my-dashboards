@@ -11,7 +11,7 @@ const attackArt=(id,alternate=false)=>alternate&&hasCoilPose(id)?'surge-poses/'+
 const firstTales=[
  ['A leaf-eared cub that plants acorns in its sleep.','Its striped tail marks the path through the brambles.','The first flower on its antlers opens the day a lost cub finds its way home.'],
  ['The sparks in its sneeze light the workshop lamps.','It curls its burning tail around the eggs in a cold kiln.','When its shoulder blades glow white, even the volcano falls silent.'],
- ['It can hear you whistle from the other side of the sea.','It weaves a lace of bubbles around sleeping shoals.','It catches a breaking wave in the curl of its tail and carries stranded boats out to sea.']
+ ['It likes to float on its back with a shell balanced on its nose.','It weaves a lace of bubbles around sleeping shoals.','It catches a breaking wave in the curl of its tail and carries stranded boats out to sea.']
 ];
 function starterLook(id=3){
  const backTo=mode==='map'?()=>entry(id,true):closeUI;
@@ -28,13 +28,13 @@ function showFirst(root,j,backTo=leaveFirst){
   const n=root+Math.min(k,2),picture=k===3?awakeImg(final):wildlingSrc(n);
   return `<button aria-pressed="${k===j}" onclick="showFirst(${root},${k})"><img alt="" src="${picture}"><b>${k===3?'Awakened':names[n]}</b><small>${k===3?'3 turns':k?'Lv. '+ev[n-1]:'Starter'}</small></button>`
  }).join('');
- const call=ib('sound','cry('+id+',true)','Hear '+names[id]+' call');
+ const call=ib('sound','cry('+id+',true)','Hear '+names[id]+'’s cry');
  const select=mode==='choose'?btn('Return with '+names[root],'returnToChoice('+root+')','primary wide'):'';
  const title=awake?awakenedTitle(id):names[id];
  const skill=moves['s'+id];
  const trial=(hasCoilPose(id)?'<img class="firstCoil" src="'+coilArt(id,awake)+'" alt="">':'')+'<canvas class="firstSpark" aria-hidden="true"></canvas>';
  const action='<button onclick="firstStrike(this,'+id+')" '+(motionLow?'aria-pressed="false"':'')+'>'+ico('volt')+' '+(motionLow?'Attack':'Play attack')+'</button>';
- const details=awake?'Win the Last Lantern in Bellhaven. Use four Harmony notes for three turns of extra power.':firstTales[(root-1)/3][j];
+ const details=awake?'Win the Last Lantern in Bellhaven. Spend a full Charge for three turns of extra power.':firstTales[(root-1)/3][j];
  const move=awake?names[id]+' · Awakening':skill.name+' · '+fxInfo[skill.fx];
  modal('Starter evolutions',`<article class="firstBook" style="--shine:${accents[t]};--vista:url(first/vista${final}.webp)">
  <div class="firstTabs">${all}</div>

@@ -16,6 +16,35 @@ function run(){
  const a=S.team[0],b=joinCrew(make(4,5),'Bellhaven');
  S.team.push(b);companions(1,0);
  assert(over.innerHTML.includes('playWithFriend(1,()=>companions(1,0))'));
+ // The guide uses battle silhouettes, hints and responses without spending
+ // items, earning trust or consuming RNG during practice.
+ const snapshot=JSON.stringify(S),observed=new Set();
+ for(let round=0;round<18;round++){
+  fieldPractice(a.id,round);
+  const html=over.innerHTML;
+  const found=trustApproaches.findIndex(t=>t.tells.some(tell=>html.includes(tell)));
+  const tell=trustApproaches[found].tells.find(tell=>html.includes(tell));
+  observed.add(tell);
+  const actions=[...html.matchAll(/onclick="fieldPractice\(\d+,\d+,(\d+)\)"/g)].map(m=>+m[1]);
+  assert.equal(new Set(actions).size,3);assert(actions.includes(found));
+  fieldPractice(a.id,round,actions.find(k=>k!==found));
+  assert(over.innerHTML.includes(trustApproaches[found].hint));
+  fieldPractice(a.id,round,found);
+  assert(over.innerHTML.includes(trustApproaches[found].reply));
+  assert(over.innerHTML.includes('Try another encounter'))
+ }
+ assert.equal(observed.size,18);
+ const hidden=over.innerHTML;
+ fieldPractice(276);assert.equal(over.innerHTML,hidden);
+ assert.equal(JSON.stringify(S),snapshot);
+ for(const t of temperaments){
+  a.heart.trait=temperaments.indexOf(t);
+  campTraining(0,1);
+  assert(over.innerHTML.includes(t.game));
+  assert(over.innerHTML.includes(instrumentAction(a.id)))
+ }
+ a.heart.trait=4;
+ assert.equal(JSON.stringify(S),snapshot);
  let writes=0;
  const write=localStorage.setItem;
  localStorage.setItem=(k,v)=>{if(k===key)writes++;write(k,v)};

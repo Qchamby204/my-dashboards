@@ -4,7 +4,7 @@
 const temperaments=[
  {trait:'Watchful',game:'Stand watch',act:'watch',solo:'traces a small circle around your bedroll and takes the first watch.',pair:'offers the warm side of the fire to @, then guards the other side.',danger:'stands between you and the path ahead.',rain:'listens for a second set of footsteps under the rain.',snow:'measures each fresh track against its own.',place:'looks back twice to make sure you are still there.',
   title:'The second watch',ask:'Every night, even after you fall asleep, # keeps one eye open. Tonight you find a small pile of stones beside your pillow. One for every noise in the dark.',
-  options:['Take the next watch','Make a bell from the stones'],middle:['You stay up counting moths. For the first time, # rolls all the way onto its back.','When the little rattle rings, # looks at you before it gets up. You go together.'],end:['Tonight there is a stone on your pillow. It is still warm. Your watch is over.','The rattle sounds only once. # has brought it to you so you can both go to sleep.']},
+  options:['Take the next watch','Pile them at the trailhead'],middle:['You stay up counting moths. For the first time, # rolls all the way onto its back.','The stones tumble. You and # rush into the dark to find a very small, very startled mouse.'],end:['Tonight there is a stone on your pillow. It is still warm. Your watch is over.','There is a gap in the stones tonight, just wide enough for a mouse.']},
  {trait:'Playful',game:'Play chase',act:'chase',solo:'buries your glove under one leaf. A corner is sticking out on purpose.',pair:'races @ around the fire and lets the smaller shadow win.',danger:'abandons the game and nudges your hand towards your bag.',rain:'jumps in every puddle twice.',snow:'slides past you on a patch of ice, looking very pleased.',place:'tries to land on your shadow before you can move it.',
   title:'A game with no rules',ask:'# brings you a crooked twig, drops it at your feet and waits. Each time you reach for it, the twig moves an inch further away.',
   options:['Pretend to be asleep','Draw a finish line'],middle:['A tickle on your nose gives the game away. Now it is your turn to hide the twig.','You both cross at the same time. # redraws the line a little closer to your feet.'],end:['The twig is beside your bedroll. # is asleep, or doing a very good impression of it.','Two little lines appear beside the fire. One for you, one for #. You both finish first.']},
@@ -13,13 +13,14 @@ const temperaments=[
   options:['Leave the bowl out','Invite it to the fire'],middle:['In the morning the bowl is clean. A white flower floats in the last drop of milk.','You look away. # edges sideways until a second shadow joins yours.'],end:['# tucks a white flower into your pocket. The grass is full of them.','When you set down the bowls tonight, a tiny paw helps push one towards you.']},
  {trait:'Inquisitive',game:'Seek treasures',act:'seek',solo:'digs out a blue button and tries to fit it into your compass.',pair:'hides a pebble for @ and gives away the hiding spot at once.',danger:'tests the ground, then points out a safer foothold.',rain:'follows a drop of water all the way down your sleeve.',snow:'tries to catch a whole snowflake before it melts.',place:'stops to listen to something underneath the trail.',
   title:'The key to nowhere',ask:'# has found a key with no teeth. It fits no lock in your pack, but there is a little hole through the handle.',
-  options:['Blow through the hole','Hold it up to the sky'],middle:['The key whistles in the wind. # answers with a note just below it.','A star fits the hole exactly. # follows the star until the fire burns low.'],end:['You hear the key before you see it. # has learned to whistle you home.','# turns the key slowly. The star moves across the rim like a door swinging open.']},
+  options:['Thread a cord through it','Hold it up to the sky'],middle:['You tie the key to your pack. # finds a second one and looks expectantly at your other pocket.','A star fits the hole exactly. # follows the star until the fire burns low.'],end:['The second key fits the old box by your bedroll. Inside is a coil of cord and another key.','# turns the key slowly. The star moves across the rim like a door swinging open.']},
  {trait:'Daring',game:'Leap the log',act:'leap',solo:'clears a fallen log, then comes back to see if you noticed.',pair:'shows @ how to jump the log and waits for a turn to follow.',danger:'plants its feet and looks to you for the signal.',rain:'leans into the wind until you catch up.',snow:'cuts the first trail through the drift.',place:'runs ahead, stops, then races you to the bend.',
   title:'The smallest leap',ask:'There is a thin black line across the path. # could clear it in a single stride. Instead it backs up. You hear water running far below.',
   options:['Cross hand in hand','Find a longer way'],middle:['Halfway over, you feel a tremor. You cannot tell which of you it came from.','The long way passes a spring. # drinks, looks back, and waits for you.'],end:['This time # offers a steadying shoulder before you see the gap.','A spring bubbles beside the trail. # takes the long way, even though the gap has closed.']},
- {trait:'Musical',game:'Trade whistles',act:'sing',solo:'answers your first two notes and invents a different ending.',pair:'holds a low note until @ finds the harmony.',danger:'goes quiet in the middle of a note.',rain:'copies the rain tapping on your pack.',snow:'sings a long, low note into the falling snow.',place:'picks out a rhythm in your footsteps.',
-  title:'The missing beat',ask:'Your whistle has three notes. # always leaves a space after the second. Tonight it holds the silence until even the fire seems to be listening.',
-  options:['Sing a fourth note','Leave the space open'],middle:['# steals your fourth note. For the next mile it is the only sound you hear.','A call drifts in from the dark. # was leaving room for another voice.'],end:['Tonight # gives the fourth note back to you. It is lower now, but you know it at once.','The fire crackles in the gap. # looks up. Even here you have company.']}
+ {trait:'Adventurous',game:'Chart a route',act:'scout',solo:'turns the map sideways. The river runs straight to your supper.',pair:'holds the map flat while @ pins a new trail with a pebble.',danger:'backs up and finds another way around.',rain:'keeps a broad leaf over your map.',snow:'draws a winding path in the snow and looks back at you.',place:'checks behind every signpost for a hidden path.',
+  title:'Beyond the fold',ask:'Your map ends at the fold. # has pushed a leaf under the edge and traced a new path onto it. The path stops at a crooked little cross.',
+  options:['Follow the path','Draw a path home'],middle:['The cross is a fallen branch. Under it you find your first torn glove, carefully folded.','In the morning the leaf is gone. Small arrows in the dirt point away from camp.'],end:['You tuck the leaf into your glove. # has already slipped a fresh one under the map.','You follow the arrows. An armful of leaves marks a perfect circle of campsites, each one just big enough for two.']}
+
 ];
 function oldNest(m){
  if(m.first)return {island:0,area:'coast'};
@@ -31,9 +32,10 @@ function oldNest(m){
  }
  return null
 }
+function newFriendTrait(id,m){return (id+m.id*5)%6}
 function companionSeed(d,m,newcomer=false){
  const id=d.nextCompanion++;
- m.heart={id,trait:m.first?({1:2,4:4,7:1}[d.starter]??0):(id+m.id*5)%6,chapter:0,
+ m.heart={id,trait:m.first?({1:2,4:4,7:1}[d.starter]??0):newFriendTrait(id,m),chapter:0,
   home:newcomer?{island:d.i,area:d.area,x:d.x,y:d.y,...(d.area==='soundings'?{survey:d.soundings.index,floor:d.soundings.floor}:{})}:oldNest(m)};
  return m.heart
 }
@@ -68,7 +70,7 @@ function connectFriends(a,b,points){
  S.friendships??={};
  const was=friendScore(a,b),now=Math.min(30,was+points);
  S.friendships[pairKey(a,b)]=now;
- if(was<12&&now>=12)return name(a)+' and '+name(b)+' can now share Harmony when switching.'
+ if(was<12&&now>=12)return name(a)+' and '+name(b)+' now gain Charge when switching.'
 }
 function closestFriend(m,list=S.team){
  return list.filter(p=>p!==m&&friendScore(p,m)>0).sort((a,b)=>friendScore(m,b)-friendScore(m,a))[0]
@@ -85,7 +87,7 @@ function sharedVictory(){
 }
 function friendshipSwitch(out){
  if(B.squad||B.friendNote||!out.hp||friendScore(out,ally())<12||B.h>=4)return '';
- B.friendNote=true;B.h++;return 'Friends +1 Harmony'
+ B.friendNote=true;B.h++;return 'Friends +1 Charge'
 }
 function nearNest(m){
  const home=heartOf(m).home;
@@ -98,7 +100,7 @@ function noticeNest(){
   if(!nearNest(m)){h.away=true;continue}
   if(h.away&&m.id!==m.metAs&&!ev[m.id]){
    h.returned=true;growBond(m,5);
-   if(m===lead()){toast(name(m)+' remembers where you met. Open Companions.');whistle(motif())}
+   if(m===lead()){toast(name(m)+' remembers where you met. Open Companions.');cry(m.id)}
   }
  }
 }
@@ -116,14 +118,14 @@ function friendReaction(m){
  if(danger)return name(m)+' '+t.danger;
  if(sky==='snow'||sky==='rain')return name(m)+' '+t[sky];
  if(S.steps%5===0)return name(m)+' '+instrumentAction(m.id);
- const nearby=['leans into the harbour wind.','watches the sea mist curl around your ankles.','shakes a fleck of ash from its coat.','listens to the roots beneath the path.','looks up as the copper wires begin to sing.','checks your footprints in the snow.','tries to catch a lantern reflection.','tilts its head at the lighthouse bell.'][S.i];
- return name(m)+' '+(railMode()?'keeps time with the wheels.':S.area==='vault'?'hums back at the echo.':onVoltridgeRoute()&&darkVoltridge()?'follows the green light underground.':(Math.floor(S.steps/14)+heartOf(m).trait)%2?t.place:nearby)
+ const nearby=['leans into the harbour wind.','watches the sea mist curl around your ankles.','shakes a fleck of ash from its coat.','listens to the roots beneath the path.','watches sparks leap across the copper wires.','checks your footprints in the snow.','tries to catch a lantern reflection.','follows the lighthouse beam across the water.'][S.i];
+ return name(m)+' '+(railMode()?'counts passing stations.':S.area==='vault'?'sniffs out a draught beneath the stone.':onVoltridgeRoute()&&darkVoltridge()?'follows the green light underground.':(Math.floor(S.steps/14)+heartOf(m).trait)%2?t.place:nearby)
 }
 function evolutionLine(m){
  const pal=closestFriend(m),h=heartOf(m);
  if(pal)return name(pal)+' calls first. '+name(m)+' answers in a deeper voice.';
  if(h.chapter)return 'You remember “'+temperament(m).title+'”. The same eyes find yours.';
- return m.walked?m.walked+' steps together. It still waits for you to catch up.':'It knows your whistle, even in its new voice.'
+ return m.walked?m.walked+' steps together. It still waits for you to catch up.':'It takes one careful step towards you, then another.'
 }
 function companionScene(a,b,act=''){
  const bg=routeArt(S.i);
@@ -131,7 +133,7 @@ function companionScene(a,b,act=''){
  '<div class="emberSky"></div><div class="emberGround"></div><div class="emberPet">'+img(a.id,'mirror')+'</div>'+
  (b?'<div class="emberPet pal">'+img(b.id)+'</div>':'')+
  '<div class="campFlame" aria-hidden="true"><i></i><i></i><i></i></div>'+
- (act?'<span class="emberSong" aria-hidden="true">'+ico(act==='sing'?'note':'heart')+'</span>':'')+'</div>'
+ (act?'<span class="emberBond" aria-hidden="true">'+ico('heart')+'</span>':'')+'</div>'
 }
 function storyText(m,s){return s.replaceAll('#',name(m))}
 function storyLink(m,i,j){
@@ -151,11 +153,11 @@ function companions(i=S.team.indexOf(lead()),j=-1,line='',act=''){
   (h.returned?btn(ico('pin')+' Where we met','friendHome('+i+','+j+')','small sea'):'')+
   (p?'<div class="friendStrip" aria-label="Choose a teammate">'+S.team.map((u,k)=>k===i?'':'<button aria-label="'+name(u)+'" aria-pressed="'+(k===j)+'" onclick="companions('+i+','+k+')">'+img(u.id)+'</button>').join('')+'</div>'+
    '<div class="line"><small>'+name(p)+' · '+(score>=30?'Inseparable':score>=12?'Friends':'Getting closer')+'</small><small>'+score+' / 30</small></div>':'')+
-  btn((p?'Trade calls with '+name(p):'Sing together'),'playAtCamp('+i+','+j+')','sea')+
-  storyLink(m,i,j)+'<small>'+(p?(score>=12?'Switch between these friends for an extra Harmony note once per battle.':'Travel, play or fight together. At 12 friendship, switching between them adds a Harmony note once per battle.'):'Invite a second wildling to build a friendship.')+'</small>'+
+  btn(ico('team')+' '+(p?'Train with '+name(p):'Train together'),'campTraining('+i+','+j+')','sea')+
+  storyLink(m,i,j)+'<small>'+(p?(score>=12?'Switch between these friends for 1 extra Charge once per battle.':'Travel, play or fight together. At 12 friendship, switching between them adds 1 Charge once per battle.'):'Invite a second wildling to build a friendship.')+'</small>'+
   '<div class="grid">'+btn('Memories','logbook('+i+')','small')+btn('Back to trail','closeUI()','small')+'</div></div>')
 }
-// Playtime and singing at camp share one rest period per individual.
+// Playtime and training at camp share one rest period per individual.
 function campRemaining(m){
  const h=m?.heart;
  return !S||!Number.isFinite(h?.rest)||S.won>h.restWins?0:lim(h.rest+24-S.steps,0,24)
@@ -174,13 +176,28 @@ function playtimeBond(m){
  const gain=campBond(m);
  save();return '+'+gain+' bond'
 }
-function playAtCamp(i,j){
+// Either teammate may lead a drill. Let both personalities influence the
+// scene without changing the shared rest period or the amount of bond.
+function campTraining(i,j){
+ if(B||busy||mode!=='map'||!S?.team[i])return;
+ const m=S.team[i],p=S.team[j],first=heartOf(m).trait;
+ const second=p&&heartOf(p).trait!==first?heartOf(p).trait:(first+1+S.i%5)%temperaments.length;
+ const steps=Math.max(campRemaining(m),campRemaining(p));
+ const drill=(k,who)=>btn(temperaments[k].game+' · '+who,'playAtCamp('+i+','+j+','+k+')','sea');
+ modal('Camp training','<div class="stack">'+companionScene(m,p)+
+  '<p>'+name(m)+' '+instrumentAction(m.id)+'</p>'+
+  (p?'<p>'+name(p)+' '+instrumentAction(p.id)+'</p>':'')+
+  '<small>'+(steps?'Just for fun. Walk '+steps+(steps===1?' step':' steps')+' or win a battle to build more trust.':p?'Choose a drill to build bond and friendship.':'Choose a drill to build bond.')+'</small>'+
+  drill(first,name(m))+drill(second,p?name(p):'You')+
+  btn('Back to camp','companions('+i+','+j+')','small')+'</div>',()=>companions(i,j))
+}
+function playAtCamp(i,j,drill){
  if(B||mode!=='map'||saveChangedElsewhere||!S?.team[i])return;
  const m=S.team[i],p=S.team[j];
  if(p===m)return;
  const steps=Math.max(campRemaining(m),campRemaining(p));
- let line=name(m)+' '+instrumentAction(m.id);
- if(p)line+=' '+name(p)+' '+instrumentAction(p.id);
+ const t=temperaments[drill]||temperament(m),leader=p&&t!==temperament(m)?p:m;
+ let line=name(leader)+' '+(p?t.pair.replace('@',name(leader===p?m:p)):t.solo);
  if(!p)line+=' '+playtimeBond(m);
  else if(!steps){
   const a=campBond(m),b=campBond(p),before=friendScore(m,p);
@@ -188,15 +205,15 @@ function playAtCamp(i,j){
   const bond=a===b?(a?'+'+a+' bond each':'Best friends'):name(m)+' +'+a+' bond · '+name(p)+' +'+b+' bond';
   line+=' '+(note||bond+(gain?' · +'+gain+' friendship':''));save()
  }else line+=' Walk '+steps+(steps===1?' more step':' more steps')+' or win a battle to build more trust.';
- whistle(familyCall(m.id));if(p)whistle(familyCall(p.id),false,.66);
- companions(i,j,line,'sing')
+ cry(leader.id);
+ companions(i,j,line,t.act)
 }
 function friendHome(i,j){
  const m=S.team[i];if(!m?.heart?.returned||B)return;
  if(!m.heart.remembered){m.heart.remembered=true;save()}
- modal('Where we met','<div class="stack">'+companionScene({...m,id:m.metAs},m,'sing')+
+ modal('Where we met','<div class="stack">'+companionScene({...m,id:m.metAs},m,'share')+
   '<p>At '+safeText(String(m.origin).slice(0,48))+', '+name(m)+' circles a patch of ground three times. It tries to settle into the hollow where '+names[m.metAs]+' once fit.</p>'+
-  '<p>It has to tuck its feet in now. You sit down beside it and make a little more room.</p>'+btn('Whistle together','whistle(motif(),true)','sea')+btn('Back','companions('+i+','+j+')','primary')+'</div>',()=>companions(i,j))
+  '<p>It has to tuck its feet in now. You sit down beside it and make a little more room.</p>'+btn('Visit the field guide','entry('+m.metAs+',true)','sea')+btn('Back','companions('+i+','+j+')','primary')+'</div>',()=>companions(i,j))
 }
 function friendStory(i,j,choice){
  const m=S.team[i];if(!m||B||mode!=='map')return;
@@ -205,7 +222,7 @@ function friendStory(i,j,choice){
   if(!h.chapter)h.choice=choice;
   h.chapter++;
   if(h.chapter===3)S.items.prism++;
-  save();whistle(motif())
+  save();cry(m.id)
  }
  const open=bondLevel(m)>h.chapter,action=k=>'friendStory('+i+','+j+','+k+')';
  modal(t.title,'<div class="stack">'+companionScene(m,S.team[j],h.chapter===3?t.act:'')+
@@ -213,7 +230,7 @@ function friendStory(i,j,choice){
   (h.chapter||open?'<p>'+storyText(m,t.ask)+'</p>':'')+
   (h.chapter?'<b>'+t.options[h.choice]+'</b>':'')+
   (h.chapter>=2?'<p>'+storyText(m,t.middle[h.choice])+'</p>':'')+
-  (h.chapter===3?'<p>'+storyText(m,t.end[h.choice])+'</p><small>Story complete · Prism chime earned</small>':open?
+  (h.chapter===3?'<p>'+storyText(m,t.end[h.choice])+'</p><small>Story complete · Prism crystal earned</small>':open?
   (h.chapter?btn('Read chapter '+(h.chapter+1),action(2),'primary'):t.options.map((label,k)=>btn(label,action(k),k?'sea':'primary')).join('')):
   '<small>Reach '+bondStages[h.chapter+1]+' bond for the next chapter. Walk together, win battles or play at camp.</small>')+
   btn('Back to companions','companions('+i+','+j+')','small')+'</div>',()=>companions(i,j))
@@ -234,7 +251,7 @@ function trailTell(x,y,u){
  if(clock||path.length||mount()||!h)return;
  const found=h.returned&&!h.remembered&&nearNest(m),danger=m.hp<maxhp(m)*.3;
  const sky=skyHere(),ready=bondLevel(m)>h.chapter;
- const text=found?'♥':danger?'!':ready?'♪':sky==='snow'?'❄':sky==='rain'?'☂':'';
+ const text=found?'♥':danger?'!':ready?'♥':sky==='snow'?'❄':sky==='rain'?'☂':'';
  if(!text)return;
  const r=lim(u*.26,9,14);
  c.save();c.beginPath();c.arc(x,y-r*1.18,r,0,Math.PI*2);c.fillStyle='#102340ed';c.fill();

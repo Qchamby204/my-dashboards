@@ -2,7 +2,7 @@
 
 // Transient controls belong to the visible campaign battle, never a save slot.
 const battleHands=(()=>{
- const shortcuts={team:'p',bag:'b',crest:'g',duet:'d',note:'h'};
+ const shortcuts={team:'p',bag:'b',crest:'g',duet:'f',charge:'c'};
  const ready=()=>mode==='battle'&&B&&!busy&&!over.innerHTML&&ally().hp>0;
  let press=null,returnTo=null;
  function end(e){
@@ -81,10 +81,15 @@ const battleHands=(()=>{
    <div class="line"><b>${m.name}</b><small>${uses}</small></div>
    <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
  }
+ const gems={duet:10,charge:5,chime:0,prism:9};
+ function badge(icon){
+  if(!Object.hasOwn(gems,icon))return battleAction(icon);
+  return '<img class="insignia" alt="" draggable="false" src="enamel/'+gems[icon]+'.webp">'
+ }
  function action(icon,label,act,cls,disabled){
   const shortcut=shortcuts[icon];
   return `<button class="btn ${cls||''}" data-action="${icon}" ${shortcut?'aria-keyshortcuts="'+shortcut+'"':''} onclick="${act}" ${busy||disabled?'disabled':''}>
-   ${icon==='duet'?ico('note'):battleAction(icon)}<span>${label}</span></button>`
+   ${badge(icon)}<span>${label}</span></button>`
  }
  // Use actual centres so arrows follow both the stacked portrait layout
  // and the side-by-side landscape deck. A spent move is never a stop.
@@ -138,13 +143,13 @@ const battleHands=(()=>{
   let button;
   if(/^[1-4]$/.test(k))button=deck.querySelectorAll('.moveBtn')[Number(k)-1];
   else if(k==='v')button=$('statusline').querySelector('.planToggle');
-  else if(k==='h')button=$('statusline').querySelector('.harmony');
-  else if(['p','b','d','g'].includes(k))button=deck.querySelector('[aria-keyshortcuts="'+k+'"]');
+  else if(k==='c'||k==='h')button=$('statusline').querySelector('.harmony');
+  else if(['p','b','d','f','g'].includes(k))button=deck.querySelector('[aria-keyshortcuts="'+(k==='d'?'f':k)+'"]');
   else if(k==='enter'&&planning&&plannedMove)button=$('statusline').querySelector('.commitMove');
   if(!button||button.disabled)return;
   e.preventDefault();
   if(planning&&button.dataset.move)button.focus({preventScroll:true});
   button.click()
  }
- return {attach,draw,move,action,pick,key,cancel}
+ return {attach,draw,move,action,badge,pick,key,cancel}
 })();

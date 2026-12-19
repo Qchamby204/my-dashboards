@@ -105,7 +105,8 @@ for(const id of Object.keys(voiceRigs)){
   assert(!/undefined|NaN/.test(svg));assert(svg.includes('prefers-reduced-motion'));
   assert((svg.match(/<clipPath /g)||[]).length>=2)
  }
- assert(poses[2].includes('class="note"'))
+ assert.equal((poses[2].match(/class="glint"/g)||[]).length,3);
+ assert(!poses.some(svg=>svg.includes('class="note"')))
 }
 assert.equal(JSON.stringify(S),beforeVoice);
-console.log('All painted voice rigs have idle, attack, sing and hit poses.');
+console.log('All painted voice rigs have idle, attack, reaction and hit poses.');

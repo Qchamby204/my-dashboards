@@ -111,7 +111,7 @@ function railAction(id){
  reelStart(s.title,stopArt(i),[['The red postbox','A little brass flag rises. You hear footsteps along the platform.'],[n,s.reply,{notes:[523,659,784]}],[32,()=>stamps()===7?'All eight stamps. Hand me the blank envelope. It’s got a crease down the middle, just like the others.':'Another star in the bag. That’s '+(stamps()+1)+' delivered. Keep the postmark. Something’s printed across the back.']],()=>{
  if(!has('posted')){flag('posted');S.items.prism+=2;S.coins+=100;save();hud()}
  flash();song([392,494,587,784]);let next=nextStop();
- modal('Letter delivered','<div class="stack center"><div class="postseal">'+ico('post')+'</div><h3>'+stamps()+' / 8 stamped</h3><p>2 prism chimes and 100 coins</p>'+(stamps()===8?btn('The ninth envelope','lastRun()','primary'):next>=0?btn('Next • '+stops[next].name,'travelRail('+next+')','primary'):btn('Continue on the coast','returnCoast()','primary'))+btn('Stay and explore','closeUI()')+'</div>')
+ modal('Letter delivered','<div class="stack center"><div class="postseal">'+ico('post')+'</div><h3>'+stamps()+' / 8 stamped</h3><p>2 Prism crystals and 100 coins</p>'+(stamps()===8?btn('The ninth envelope','lastRun()','primary'):next>=0?btn('Next • '+stops[next].name,'travelRail('+next+')','primary'):btn('Continue on the coast','returnCoast()','primary'))+btn('Stay and explore','closeUI()')+'</div>')
  },{ok:'Stamp the ticket',exit:closeUI})
 }
 function signalAnswer(j){if(stops[S.i].answer===j)return openCase();tone(147);toast('No signal. Read the clue and try again.')}

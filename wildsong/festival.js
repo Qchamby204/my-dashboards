@@ -1,14 +1,14 @@
 'use strict';
 const portGoals=[
- ['stage','The missing beat','Meet Lumi at the red pavilion on Lantern Walk. The whole square is waiting for the first drum.'],
+ ['stage','A light for every boat','Meet Lumi at the red pavilion on Lantern Walk. Help her light the festival lanterns.'],
  ['racer','A race for the light','Nix has two wildlings. Bring a second partner from the grass or the belfry nest, then meet her on Lantern Walk.'],
  ['studio','Three witnesses','Look through the telescope above Kip’s bakery.'],
  ['cider','The orchard thief','Find Bea’s missing lamb at the cider farm south of Orchard Row.'],
  ['anglers','The drowned bell','Fish with Sal on the pier west of the ferry.'],
- ['belfry','The fourth note','Climb the belfry east of Bell Square. Use what the witnesses told you to ring the bells.'],
+ ['belfry','The fourth bell','Climb the belfry east of Bell Square. Return the three brass tags to their bells.'],
  ['lark','Into the squall','Board the wreck west of Sal’s pier. Get below deck and bring back the missing light.'],
  ['stage','A light in the window','Take the little lantern back to Lumi on the stage.'],
- ['duets','The Cup of Bells','Face the harbour champions at the fountain. Earn Piper’s Breeze Crest to enter.']
+ ['duets','The Crest Cup','Face the harbour champions at the fountain. Earn Piper’s Breeze Crest to enter.']
 ];
 function festivalProgress(){
  const s=portState();
@@ -23,7 +23,7 @@ function pathCall(id){go(id)}
 function portBoard(){
  if(!bellCoast())return;
  const s=portState(),n=festivalProgress(),[id,title,hint]=portGoals[n];
- const picks=[['stage','Festival',s.beat?'Drum encore':'Play the drums',1],['studio','Bakery',s.star?'Loft & journal':'Find the attic',-1],['cider','Orchard',s.egg?(S.steps>=s.egg.ready?'Egg ready':'Egg • '+(s.egg.ready-S.steps)+' steps'):'Barn & nursery',2],['anglers','Fishing pier','Cast a line',5],['belfry','Belfry','Tune the bells',0],['lark','The Lark',s.tower?'Board the wreck':'A light offshore',4],['dig','Amber ruins',bridgeOpen()?'Dig for fossils':'Across the river',7],['duets','Duet court','Pair battles',8],['games','Prize cart','Festival shop',6],['racer','Nix',s.race?'Rematch • '+s.race+' won':'First challenge',-2]];
+ const picks=[['stage','Festival',s.beat?'More fireflies':'Light the lanterns',1],['studio','Bakery',s.star?'Loft & journal':'Find the attic',-1],['cider','Orchard',s.egg?(S.steps>=s.egg.ready?'Egg ready':'Egg • '+(s.egg.ready-S.steps)+' steps'):'Barn & nursery',2],['anglers','Fishing pier','Cast a line',5],['belfry','Belfry','Fit the tags',0],['lark','The Lark',s.tower?'Board the wreck':'A light offshore',4],['dig','Amber ruins',bridgeOpen()?'Dig for fossils':'Across the river',7],['duets','Doubles court','Pair battles',8],['games','Prize cart','Festival shop',6],['racer','Nix',s.race?'Rematch • '+s.race+' won':'First challenge',-2]];
  const list=picks.map(([dest,label,note,pic])=>'<button class="portTile" onclick="pathCall(\''+dest+'\')" '+(dest==='dig'&&!bridgeOpen()?'disabled':'')+'><img alt="" src="'+(pic===-1?'surge/captain.webp':pic===-2?portrait(48):portPic(pic))+'"><span>'+label+'<small>'+note+'</small></span></button>').join('');
  const clue=n===6?(s.boss?'Choose where to hang the lantern in the captain’s cabin.':s.defended?'Enter the cabin from the hold. Face Veilray in the mirror.':s.hold?'Find Nix in the hold and challenge the Collectors together.':s.deck?'Climb through the hatch and reach the bilge pump.':hint):hint;
  const state=s.storm?'Squall • Break the spell at the wreck':tideHours[portTime()]+' · '+ferryLeft()+' steps to '+tideHours[(portTime()+1)%5].toLowerCase();
@@ -68,7 +68,7 @@ function giveTickets(n){
 function festivalSceneAt(n,rows,end=portBoard,label='Continue'){
  reelStart('Bellhaven   /   The Last Lantern',roomPic(n),rows,end,{ok:label,exit:closeUI})
 }
-// Keep the command area steady when a tap changes the state of a puzzle or duet.
+// Keep the command area steady when a tap changes the state of a puzzle or doubles battle.
 function festivalPanel(title,html,leave=closeUI,big=false){
  const pane=over.querySelector('.modal .scroll');
  if(pane?.querySelectorAll&&over.querySelector('.modalHead h2')?.textContent===title){
@@ -82,37 +82,49 @@ function festivalPanel(title,html,leave=closeUI,big=false){
 function playStage(){
  const s=portState();
  if(!s.beat)return festivalSceneAt(7,[
- [54,'Hold this drum for me. Every family in Bellhaven lights a lantern for somebody out at sea. When we play, they all go up together.'],
+ [54,'Mind the fireflies! Every family lights a lantern for somebody out at sea. We let them go together.'],
  [48,'I put my brother’s on the front step. He hates heights.'],
  [54,'Nix, that’s a paper bag with a hole in it.'],
- [48,'Then you’d better play fast. Last one down to the water buys breakfast!']
- ],()=>drumGame(),'Take the drum');
+ [48,'Then you’d better lend me a lantern. Last one down to the water buys breakfast!']
+ ],()=>lanternFair(),'Light the lanterns');
  if(s.choice&&!s.ending)return returnLight();
- modal('Lantern stage','<div class="stack"><header class="playbill"><h2>'+ (s.ending?'A harbour of stars':'The night watch')+'</h2></header><p>'+(s.ending?(s.choice===1?'Ivo’s little bell rings whenever a fishing boat comes in.':'The lights under the pier lead the last boat home each night.'):portGoals[festivalProgress()][2])+'</p>'+btn('Drum encore • Win tickets','drumGame()','primary')+btn(s.ending?'Replay the finale':'Festival journal',s.ending?'returnLight(true)':'portBoard()','sea')+btn('Visit the fountain',"go('duets')",'small')+'</div>')
+ modal('Lantern stage','<div class="stack"><header class="playbill"><h2>'+ (s.ending?'A harbour of stars':'The night watch')+'</h2></header><p>'+(s.ending?(s.choice===1?'Ivo’s little bell rings whenever a fishing boat comes in.':'The lights under the pier lead the last boat home each night.'):portGoals[festivalProgress()][2])+'</p>'+btn('More fireflies • Win tickets','lanternFair()','primary')+btn(s.ending?'Replay the finale':'Festival journal',s.ending?'returnLight(true)':'portBoard()','sea')+btn('Visit the fountain',"go('duets')",'small')+'</div>')
 }
-let drum;
-function drumGame(){
- drum={sequence:Array.from({length:portState().beat?8:5},(_,j)=>Math.floor(rd(7+j,4+S.steps)*3)),at:0};
- showDrum()
+// Keep the original completion flag so all festival progress survives.
+let fairBoard=null;
+function lanternFair(){
+ const repeat=!!portState().beat;
+ fairBoard={width:repeat?4:3,torn:repeat?[0,1,6,7,10,11,12,13]:[1,3,8],lit:[]};
+ showFair()
 }
-function showDrum(){
- const d=drum,labels=['Sun','Wave','Leaf'],shape=['sun','drop','leaf'];
- festivalPanel('Lantern drums','<div class="stack"><div class="drumSky"><b>'+d.at+' / '+d.sequence.length+'</b><div class="rhythm">'+d.sequence.map((k,j)=>'<i class="tone'+k+(j===d.at?' next':j<d.at?' hit':'')+'">'+ico(j<d.at?'check':shape[k])+'</i>').join('')+'</div></div><p>Play the lanterns from left to right. A missed beat takes you back one note.</p><div class="padRow">'+labels.map((v,k)=>'<button class="drum tone'+k+'" onclick="drumHit('+k+')">'+ico(shape[k])+v+'</button>').join('')+'</div>'+btn('Hear the phrase','drumListen()','small')+'</div>')
+function showFair(hint='Tap a lit lantern to take its firefly back.'){
+ const {width:w,torn,lit}=fairBoard;
+ const cells=Array.from({length:w*w},(_,k)=>{
+  const broken=torn.includes(k),on=lit.includes(k);
+  const label='Row '+(Math.floor(k/w)+1)+', column '+(k%w+1)+(broken?', torn':on?', lit':', unlit');
+  return '<button aria-label="'+label+'" aria-pressed="'+on+'" '+(broken?'disabled':'onclick="placeFirefly('+k+')"')+'><span>'+ico(broken?'close':on?'sun':'star')+'</span></button>'
+ }).join('');
+ festivalPanel('Lantern Walk','<div class="stack"><div class="line"><b>Set the fireflies free</b><small>'+lit.length+' / '+w+'</small></div>'+
+  '<p>Light one lantern in each row and column. Skip the torn ones marked ×.</p>'+
+  '<div class="fairGrid" style="--across:'+w+'">'+cells+'</div><small role="status">'+hint+'</small>'+
+  btn('Start over','lanternFair()','small')+'</div>',()=>{fairBoard=null;closeUI()})
 }
-const drumKeys=[392,523,659];
-function drumListen(){if(!sound){audioInit();toggleSound()}drum?.sequence.forEach((k,j)=>tone(drumKeys[k],.21,.06,'triangle',j*.35))}
-function drumHit(n){
- if(!drum)return;
- tone(drumKeys[n],.2,.065,'triangle');
- if(drum.sequence[drum.at]!==n){drum.at=Math.max(0,drum.at-1);showDrum();return}
- if(++drum.at<drum.sequence.length)return showDrum();
- drum=null;const s=portState(),first=!s.beat;s.beat=true;giveTickets(first?5:s.crestPin?4:2);flash();
+function placeFirefly(k){
+ if(!fairBoard||!Number.isInteger(k))return;
+ const {width:w,torn,lit}=fairBoard;
+ if(k<0||k>=w*w||torn.includes(k))return;
+ if(lit.includes(k)){lit.splice(lit.indexOf(k),1);return showFair()}
+ if(lit.some(v=>Math.floor(k/w)===Math.floor(v/w)))return showFair('This row is already lit. Tap its firefly to move it.');
+ if(lit.some(v=>k%w===v%w))return showFair('This column is already lit. Tap its firefly to move it.');
+ lit.push(k);
+ if(lit.length<w)return showFair();
+ fairBoard=null;const s=portState(),first=!s.beat;s.beat=true;giveTickets(first?5:s.crestPin?4:2);flash();
  if(!first)return msg('Perfect finish',s.crestPin?'You earned four festival tickets.':'You earned two festival tickets.',playStage,'Back to the stage');
- festivalSceneAt(7,[['A sudden hush','The lanterns lift. One dives straight into the water. A wet trail of tiny footprints leads back across the stage.'],[53,'You missed a name.'],[48,'I know that voice. You! Meet me by the fountain. Bring your best partner.'],[54,'Five tickets for the drummer. And take my coat, will you? Look at the sky.']],portBoard,'Find Nix')
+ festivalSceneAt(7,[['A sudden hush','The lanterns lift. One dives straight into the water. A wet trail of tiny footprints leads back across the stage.'],[53,'You missed a name.'],[48,'I know that voice. You! Meet me by the fountain. Bring your best partner.'],[54,'Five tickets for our lamplighter. And take my coat, will you? Look at the sky.']],portBoard,'Find Nix')
 }
 function meetNix(){
  const s=portState();
- if(!s.beat)return msg('Nix','Save your breath. Lumi needs a drummer. Then we’ll see which of us has the quicker partner.',()=>go('stage'),'Visit the stage');
+ if(!s.beat)return msg('Nix','Save your breath. Lumi needs help with those lanterns. Then we’ll see which of us has the quicker partner.',()=>go('stage'),'Visit the stage');
  const again=s.race;
  festivalSceneAt(7,again?[[48,s.race>=3?'You’ve earned your spot at the fireworks. But I’m ready for '+names[s.lastLead||lead().id]+' this time. Care to go again?':'I remember who led your last match. I’ve been working on a new opening. Three wins gets you the front row at the fireworks.']]:
  [[48,'Ivo was my little brother. He used to steal the last lantern so the festival couldn’t end. Twelve years later, and he’s still doing it.'],
@@ -133,8 +145,8 @@ function returnLight(replay=false){
  [53,'I hated the bit afterwards. Everybody going home.'],
  [48,s.choice===1?'Then come home with me. I live in the bakery attic now. Fair warning, the roof leaks.':'I’ll light your lantern every evening. If you’re keeping watch, somebody ought to keep watch with you.'],
  ['The ninth lantern',s.choice===1?'A second shadow joins Nix at the attic window. Across the harbour, every other window lights up in reply.':'A pale fin lifts the lantern out of the water. Nine sparks fly up from the ship. The last hangs in the air until Nix waves back.',{notes:[392,494,587,784,988]}],
- [54,'That last sound came from your partner. When a starter reaches its final form, take it into battle at full Harmony. You can wake the light inside it.']
- ],()=>{if(replay)return playStage();msg('The Last Lantern','Starter awakening unlocked. You won 12 tickets. Return to the wreck for Veilray, or take on the Cup of Bells after your first crest.',closeUI,'Watch the fireworks')},'Light the sky')
+ [54,'Look at your partner’s eyes. When a starter reaches its final form, take it into battle at full Charge. You can wake the light inside it.']
+ ],()=>{if(replay)return playStage();msg('The Last Lantern','Starter awakening unlocked. You won 12 tickets. Return to the wreck for Veilray, or take on the Crest Cup after your first crest.',closeUI,'Watch the fireworks')},'Light the sky')
 }
 function havenAction(id){
  const s=portState();
@@ -148,7 +160,7 @@ function havenAction(id){
   case 'press':case 'rancher':case 'cider':visitRoom(2);break;
   case 'anglers':case 'angler':fishingDock();break;
   case 'dig':digAmber();break;
-  case 'lark':if(s.tower)visitRoom(4);else msg('On the reef','Through the mist you can just make out a name. The Lark. Someone has hung a little red lantern from its broken mast. Ring the belfry bells to bring her in.',portBoard,'Follow the lantern');break;
+  case 'lark':if(s.tower)visitRoom(4);else msg('On the reef','Through the mist you can just make out a name. The Lark. Someone has hung a little red lantern from its broken mast. Restore the tags in the belfry to bring her in.',portBoard,'Follow the lantern');break;
   default:return false
  }
  return true
