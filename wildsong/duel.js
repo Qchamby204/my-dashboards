@@ -160,7 +160,16 @@ function enemyMove(){
 }
 function tell(t){B.log=t;updateBattle()}
 function animate(el,frames,ms){return el.animate(frames,{duration:quick?ms*.34:ms,easing:'ease-out'})}
-function popup(text,own,color){battleFeedback(text,own,color)}
+// Cosmetic browser/Canvas failures must never strand the combat turn after
+// move use or damage has already been applied. Report the failure, but keep
+// the battle engine and its normal save/reward flow independent of effects.
+function battleVisual(label,draw){
+ try{return draw()}catch(err){console.warn('Wildfront visual effect '+label+' skipped',err)}
+}
+async function battleStrikeFx(own,m){
+ try{await fx(own,m)}catch(err){console.warn('Wildfront strike effect skipped',err)}
+}
+function popup(text,own,color){battleVisual('feedback',()=>battleFeedback(text,own,color))}
 async function attack(own,k,closing=false){
  const a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us,m=closing?finaleMove(a.id):moves[k];
  if(!a.hp||!b.hp)return;
@@ -173,15 +182,15 @@ async function attack(own,k,closing=false){
  if(own)answerKeeper('move',m,powered);
  if(own&&pinOn(a,4)&&once('coil'))B.h=Math.min(4,B.h+1);
  let text=name(a)+(!own&&heavyTurn()?' unleashed ':' used ')+m.name+'!';tell(text);
- const plate=duelStageArt.cast(own,a,m);
- await fx(own,m);let effect='';
+ const plate=battleVisual('move card',()=>duelStageArt.cast(own,a,m));
+ await battleStrikeFx(own,m);let effect='';
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
  if(B.kind==='trailCaptain')trailCircuit.observe(own,m,powered,dmg);
- if(typeof frontierLife!=='undefined')frontierLife.impact(own,m,dmg,crit||powered||m.p>=60);
- if(!b.hp)battleCoda.down(!own,b.id,m.t);
- if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))strikeMark(own,m);
+ if(typeof frontierLife!=='undefined')battleVisual('impact',()=>frontierLife.impact(own,m,dmg,crit||powered||m.p>=60));
+ if(!b.hp)battleVisual('knockout',()=>battleCoda.down(!own,b.id,m.t));
+ if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))battleVisual('strike marker',()=>strikeMark(own,m));
  if(powered){text=closing?m.name+'!':'Charged! '+text;B.sang=true}
  if(crit)effect=' Critical hit!';else if(strong(m.t,affinity[b.id])>1)effect=' Strong hit!';
  popup('−'+dmg,!own,crit||powered?'#ffdd54':'#fffbe4');
@@ -282,8 +291,8 @@ async function turn(action,value,i){
  }else await attack(false,their);
  if(ally().hp&&opponent().hp){
  tideHeal();orreryTurn();let a=hitBurn(ally(),B.us),b=hitBurn(opponent(),B.them);
- if(a&&!ally().hp)battleCoda.down(true,ally().id,2);
- if(b&&!opponent().hp)battleCoda.down(false,opponent().id,2);
+ if(a&&!ally().hp)battleVisual('burn knockout',()=>battleCoda.down(true,ally().id,2));
+ if(b&&!opponent().hp)battleVisual('burn knockout',()=>battleCoda.down(false,opponent().id,2));
  if(a||b){tell('The flames dealt lingering damage.');await wait(560)}
  }
  if(B.descent)opponent().hp=Math.min(opponent().hp,Math.floor(maxhp(opponent())/2));

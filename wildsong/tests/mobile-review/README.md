@@ -55,3 +55,59 @@ node wildsong/tests/mobile-review/in-place-update.cjs 8767 /tmp/wildfront-baseli
 ```
 
 Never point this harness at production or the user's browser. The supplied symlink is replaced atomically during the test and restored in finally. Do not publish from the baseline worktree. Before release, reconcile against the current production branch, regenerate using python wildsong/release.py, rerun tests and use device Safari and installed home-screen checks. The historical campaign assertion assumed the arena field never animates before the fighter; the corrected check independently identifies both fighter actions and checks the guarded defender's actual recoil.
+
+## Phase 5 terrain-section experiment
+
+```sh
+node wildsong/tests/terrain-section-shadows.cjs
+node wildsong/tests/tide-projection.cjs
+node wildsong/tests/mobile-review/terrain-build.cjs 8765 8766
+```
+
+The shadow fixture compares the exact original bounds and order for 357 sections on each actual generated island (plus fractional, negative, boundary and oversized synthetic objects). The tide fixture compares 96 canvas command sequences against the original projection, including all paint properties, geometry, shoals and time-varying crests. The cold-terrain browser bench clears only in-memory terrain sections between paired camera placements and times the original `get` calls and complete landscape draw. It uses disposable Chromium contexts and 390×844/DPR 2, not a physical iPhone. Results describe an experimental candidate, not a proven whole-game FPS gain.
+
+## Phase 5 follow-up: controlled movement, skyline memory and combat recovery
+
+The earlier independent-context walking sample regressed. To isolate the
+terrain changes, the paired harness alternates ABBA BAAB in a single mobile
+Chromium context with predecoded art and the same 29-tile route and save.
+The original terrain implementation is read directly from the baseline;
+the instrumented disposable checkout must **never** be published.
+
+```sh
+git worktree add --detach /tmp/wildfront-paired 4b242efd2ea6188df75d9060aedab45b47de3a1c
+node wildsong/tests/mobile-review/paired-terrain.cjs 8768 /tmp/wildfront-paired "$PWD" --emit > /tmp/paired-terrain.js
+cp /tmp/paired-terrain.js /tmp/wildfront-paired/wildsong/terrain-detail.js
+(cd /tmp/wildfront-paired && python wildsong/release.py)
+python wildsong/tests/mobile-review/serve.py 8768 /tmp/wildfront-paired
+# Separate terminal; use an unmodified baseline checkout here.
+node wildsong/tests/mobile-review/paired-terrain.cjs 8768 /tmp/wildfront-baseline "$PWD"
+```
+
+On the Phase 4 base (4b242ef), median of four per-variant trial medians:
+renderMap 10.05 -> 9.30 ms (-7.5%), landscape 6.60 -> 6.00 ms (-9.1%).
+Median of trial p95 render time 18.05 -> 16.80 ms (-6.9%); frame interval
+p95 100 -> 91.75 ms (-8.3%), median 50 -> 50 ms. All eight routes
+completed all 29 steps. The cold-terrain single pair was 175.6 -> 145.5 ms.
+These are controlled browser measurements of the terrain change, not
+physical iPhone FPS or the subsequently updated main's end-to-end timing.
+
+```sh
+node wildsong/tests/skyline-cache.cjs
+node wildsong/tests/battle-visual-completion.cjs
+node wildsong/tests/perry-finish.cjs
+node wildsong/tests/trainer-returns.cjs
+# Existing disposable in-place upgrade command, with --skyline appended:
+node wildsong/tests/mobile-review/in-place-update.cjs 8767 /tmp/wildfront-baseline "$PWD" /tmp/wildfront-update-root --skyline
+```
+
+The skyline cache keeps two full-resolution source images rather than eight.
+At 1774 x 439 x 4 bytes per decoded RGBA image, that is an estimated 17.8 MiB
+less strongly referenced source image data after visiting every island.
+This does not measure the browser's decoded-image eviction, heap, or GPU
+memory. The offline upgrade can additionally decode every full-size
+skyline and verify a pixel-identical revisit after application cache eviction.
+The combat test injects failures in presentation only, verifies equal
+rewards, persisted victory, return to exploration, and stale tap safety.
+It complements the upstream trainer checkpoint recovery tests; it does not
+claim to identify every possible stuck battle.

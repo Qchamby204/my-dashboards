@@ -387,6 +387,23 @@ const islandLandscape=(()=>{
   }
   z.restore()
  }
+ // A terrain section only paints shadows cast by nearby static actors.
+ // Bin each actor into the original candidate sections, in source order.
+ // Keep the exact legacy bounds check when drawing, including fractional
+ // coordinates and oversized landmark art. No raster cache or art changes.
+ function indexSectionActors(source){
+  const bins=new Map();
+  for(const p of source){
+   const x0=Math.ceil((p.x-span-p.w-1e-8)/span)*span,x1=Math.floor((p.x+p.w+1+1e-8)/span)*span;
+   const y0=Math.ceil((p.y-span-p.h-1e-8)/span)*span,y1=Math.floor((p.y+p.h+1+1e-8)/span)*span;
+   for(let y=y0;y<=y1;y+=span)for(let x=x0;x<=x1;x+=span){
+    const key=x+','+y;let list=bins.get(key);
+    if(!list)bins.set(key,list=[]);
+    list.push(p)
+   }
+  }
+  return bins
+ }
  function section(x,y,names){
   const i=S.i,palette=palettes[i],fallback=climates[i],a=x*R,b=y*R;
   const image=document.createElement('canvas');
@@ -464,7 +481,7 @@ const islandLandscape=(()=>{
    const r=rd(u,v);
    pool(z,u*R,v*R,(3+r*2)*R,(2+r*2)*R,r>.48?'#fff9a730':'#16265635')
   }
-  for(const p of actors){
+  for(const p of actors.get(x+','+y)||[]){
    if(p.x<x-p.w-1||p.x>x+span+p.w||p.y<y-p.h-1||p.y>y+span+p.h)continue;
    const cx=(p.x+.5)*R,cy=(p.y+.84)*R;
    pool(z,cx+p.h*5,cy+p.h*2.4,p.w*24,p.h*11,'#0c214d79');
@@ -489,12 +506,14 @@ const islandLandscape=(()=>{
   const u=base;
   const i=S.i,light=palettes[i][5];
   c.save();c.lineCap='round';c.strokeStyle=light;c.lineWidth=.037*u;
-  for(let y=Math.floor(top);y<=bottom;y++)for(let x=Math.floor(left);x<=right;x++){
-   if(terrain(x,y)!=='~')continue;
+  for(let y=Math.floor(top);y<=bottom;y++){
    const u=view?view.scale(y):base;
-   if(view&&(X(x,y)<-u||X(x,y)>innerWidth+u))continue;
+   for(let x=Math.floor(left);x<=right;x++){
+   if(terrain(x,y)!=='~')continue;
+   const screenX=X(x,y);
+   if(view&&(screenX<-u||screenX>innerWidth+u))continue;
    const r=rd(x+2,y-9),w=t*.0017+r*33;
-   const a=X(x,y)+Math.sin(w)*u*.15,b=Y(y)+Math.cos(w*.87)*u*.08;
+   const a=screenX+Math.sin(w)*u*.15,b=Y(y)+Math.cos(w*.87)*u*.08;
    if(i!==2&&r<.061&&terrain(x-1,y)==='~'&&terrain(x+1,y)==='~')shoal(a+Math.sin(w*.44)*u*.53,b,u,w*.44);
    const pulse=Math.max(0,Math.sin(w*1.6));
    c.globalAlpha=.13+pulse*.42;
@@ -506,6 +525,7 @@ const islandLandscape=(()=>{
     c.lineTo(a,b+s);c.lineTo(a-s*.15,b+s*.12);c.lineTo(a-s,b);c.lineTo(a-s*.17,b-s*.15);c.fill()
    }
    c.globalAlpha=1
+   }
   }
   c.restore()
  }
@@ -516,7 +536,7 @@ const islandLandscape=(()=>{
   const ready=paintKey(names);
   if(current!==surface||coast!==beach||rock!==pebble||ready!==artState){
    surface=current;coast=beach;rock=pebble;artState=ready;
-   actors=[...landmarks,...trees].filter(p=>!p.who&&!p.mon&&!p.legend&&p.obj!==8);
+   actors=indexSectionActors([...landmarks,...trees].filter(p=>!p.who&&!p.mon&&!p.legend&&p.obj!==8));
    tiles.clear()
   }
   if(view){

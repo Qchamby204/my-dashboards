@@ -61,7 +61,30 @@ function swap(dir){
  assert(legend>1000);
  await p.evaluate(()=>{resume();while(reel)nextLine(reel.rows[reel.n][2]?.answer??0);closeUI()});
  const map=await p.evaluate(()=>({mode,area:S.area,partner:S.team[0].id,steps:S.steps}));assert.equal(map.mode,'map');assert.equal(map.partner,4);assert.deepEqual(errors,[]);
- const result={old,next,before,reused,reopened,records:Object.keys(fixture).length,legend,map,errors};
+ let skyline;
+ if(process.argv.includes('--skyline')){
+  skyline=await p.evaluate(async()=>{
+   // Stop field-frame preparation while testing the isolated cache's visit order.
+   const oldMode=mode;mode='title';
+   try{
+    const hash=async im=>{
+     await im.decode();
+     const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;
+     if(canvas.width!==1774||canvas.height!==439)throw Error('Skyline resolution changed');
+     const c=canvas.getContext('2d');c.drawImage(im,0,0);
+     const data=await crypto.subtle.digest('SHA-256',c.getImageData(0,0,canvas.width,canvas.height).data);
+     return Array.from(new Uint8Array(data),x=>x.toString(16).padStart(2,'0')).join('');
+    };
+    const first=coastlineCamera.prepare(0),original=await hash(first);
+    for(let i=1;i<8;i++)await hash(coastlineCamera.prepare(i));
+    const revisited=coastlineCamera.prepare(0);
+    return {islands:8,width:revisited.naturalWidth||1774,height:revisited.naturalHeight||439,evicted:revisited!==first,original,revisited:await hash(revisited)};
+   }finally{mode=oldMode}
+  });
+  assert(skyline.evicted);assert.equal(skyline.original,skyline.revisited,'Offline skyline pixels changed on revisit');
+  assert.deepEqual(errors,[]);
+ }
+ const result={old,next,before,reused,reopened,records:Object.keys(fixture).length,legend,map,skyline,errors};
  console.log(JSON.stringify(result));fs.writeFileSync('in-place-update-results.json',JSON.stringify(result,null,2));
  }finally{await browser.close();swap(baseline)}
 })().catch(e=>{console.error(e);process.exit(1)})

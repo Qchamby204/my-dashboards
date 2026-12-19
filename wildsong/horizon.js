@@ -2,7 +2,8 @@
 // The walkable islands are projected onto a receding plane. The simulation,
 // pathfinder, world clock and saves continue to use the original tile grid.
 const coastlineCamera=(()=>{
- const skyline=[],cutouts=new WeakMap();
+ const skyline=new Map(),cutouts=new WeakMap();
+ let recentSky=-1;
  let activeView=null,plate=null,prior=[],key='',currentSky=null;
  const colours=['#d6f3ff','#adf6ff','#e79365','#c2f8d8','#ffd593','#d4f4ff','#a794e6','#fff1c2'];
  const clamp=(low,x,high)=>Math.max(low,Math.min(x,high));
@@ -33,13 +34,21 @@ const coastlineCamera=(()=>{
  }
  function prepare(i){
   if(typeof Image==='undefined')return;
-  if(!skyline[i]){skyline[i]=artLoad('horizon/'+i+'.webp');if(typeof wildfrontVisual!=='undefined')wildfrontVisual.warm(i)}
+  let im=skyline.get(i);
+  if(!im){im=artLoad('horizon/'+i+'.webp');if(typeof wildfrontVisual!=='undefined')wildfrontVisual.warm(i)}
+  // Keep the current and most recently visited island. Full-resolution
+  // artwork remains in the offline worker; never evict during a frame.
+  // A revisit to an older island decodes its original image again.
+  if(recentSky!==i){
+   skyline.delete(i);skyline.set(i,im);recentSky=i;
+   while(skyline.size>2)skyline.delete(skyline.keys().next().value)
+  }
+  return im
  }
  const decodedSkies=new WeakMap();
  function sky(t){
   const {w,h,cx,cy,edge}=this,i=S.i;
-  prepare(i);
-  const im=skyline[i];
+  const im=prepare(i);
   // Some decoders report the dimensions while a draw would still be blank.
   // Cache the fallback separately until the painted plate can be drawn.
   if(im?.decode&&!decodedSkies.has(im)){
