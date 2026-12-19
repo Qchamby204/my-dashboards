@@ -14,6 +14,7 @@ const fieldHands=(()=>{
  let layout=0,speed=1,returnTo,press=null,queued=null,lastAxis=-1;
  let repeatAt=0,lastBlocked=-1,lastLabel='',live=false;
  let pad,grip,controls,actionButton;
+ let scheduled=0,autoPath,routeScale=1,queuedAction=false;
  const ready=()=>mode==='map'&&!busy&&!over.innerHTML&&!reel;
  const walkingKey=[['s','arrowdown'],['a','arrowleft'],['w','arrowup'],['d','arrowright']];
  function visibility(covered){
@@ -48,6 +49,9 @@ const fieldHands=(()=>{
   if(!ready())return;
   stop();
   if(walkingRoute())return haltRoute();
+  // A thumb can reach Talk before the last foot lands. Let the tile
+  // resolve any story or battle first, then act on its current neighbour.
+  if(clock){queuedAction=true;return}
   if(near?.peek)return wildMeadow.meet();
   if(near)return go(near.id,true);
   if(terrain(S.x,S.y)==='g'&&mount()!=='fly')return encounter();
@@ -69,7 +73,7 @@ const fieldHands=(()=>{
    <div class="handSpeeds">${choices(speeds,speed,'speed')}</div>
    <p><b>Tap</b> the ground to walk there or a person to visit. Tap Stop to end the walk.</p>
    <p><b>Hold the map</b> to aim at the ground behind a person or building. Slide to adjust, then lift to walk. Slide back to your feet to cancel.</p>
-   <p><b>Steer</b> with the stick or drag anywhere on the map. Tap an arrow for one step. Release to stop.</p>
+   <p><b>Steer</b> with the stick or drag anywhere on the map. Nudge gently for slower steps or tap an arrow once. Release to stop.</p>
    <p><b>Interact</b> with the button beside your thumb. In open space it calls your partner.</p>
    <small>Keyboard · WASD or arrows to move, E or Space to interact, Esc for the menu.</small>
    ${btn('Done','closeUI()','primary wide')}</div>`,returnTo||closeUI)
@@ -79,9 +83,23 @@ const fieldHands=(()=>{
   try{localStorage.setItem(storageKey,JSON.stringify({layout,speed}))}catch{}
   apply();options()
  }
- function stepTime(){
-  const ms=mount()==='fly'?69:mount()==='run'?77:mount()==='swim'?91:walkingRoute()?104:118;
-  return Math.round(ms*[1.32,1,.8][speed])
+ function pace(scale=1,routed=walkingRoute()){
+  const ms=mount()==='fly'?69:mount()==='run'?77:mount()==='swim'?91:routed?104:118;
+  return Math.max(50,Math.round(ms*[1.32,1,.8][speed]*scale))
+ }
+ function stepTime(){return scheduled||pace()}
+ // An open diagonal covers only √2 tiles over two legal steps. Share the
+ // travel time across the route so its last two tiles do not suddenly slow.
+ function routeStep(){
+  if(autoPath!==path){
+   autoPath=path;routeScale=1;
+   if(targetTile){
+    const x=Math.abs(targetTile[0]-S.x),y=Math.abs(targetTile[1]-S.y);
+    if(x+y===path.length)routeScale=Math.max(.76,Math.hypot(x,y)/path.length)
+   }
+  }
+  scheduled=pace(routeScale,true);
+  return path.shift()
  }
  function release(){
   const p=press;press=null;
@@ -96,7 +114,7 @@ const fieldHands=(()=>{
   if(p.el.hasPointerCapture?.(p.id))p.el.releasePointerCapture(p.id)
  }
  function stop(){
-  release();keys.clear();queued=null;repeatAt=0;lastAxis=lastBlocked=-1
+  release();keys.clear();queued=null;queuedAction=false;repeatAt=scheduled=0;autoPath=null;lastAxis=lastBlocked=-1
  }
  function pause(){
   stop();
@@ -106,7 +124,7 @@ const fieldHands=(()=>{
  // previous step. Holding a direction never queues a second step on release.
  function nudge(x,y){
   if(walkingRoute())haltRoute();
-  queued=[x,y];repeatAt=0;lastBlocked=-1
+  queuedAction=false;queued=[x,y];repeatAt=0;lastBlocked=-1
  }
  function keyboard(){
   let x=0,y=0;
@@ -122,23 +140,52 @@ const fieldHands=(()=>{
   if(el?.matches?.('button'))el.blur?.();
   keys.add(k);nudge(...keyboard())
  }
- function next(t){
-  const first=!!queued;
-  const [x,y]=queued||press?.vector||keyboard();
-  if(!x&&!y)return !press&&path.length?path.shift():-1;
-  if(!first&&t<repeatAt)return -1;
-  queued=null;
-  if(first)repeatAt=t+Math.max(167,stepTime()+25);
-  // Alternate the two legal cardinal moves on a diagonal. If one side
-  // is blocked, slide along the open side without clipping a corner.
+ function intent(){return queued||press?.vector||keyboard()}
+ // Shared by the movement clock and the visual curve. Looking ahead must
+ // never eat a queued turn or mutate the route being followed.
+ function bearing(x,y){
   const horizontal=x>0?3:1,vertical=y>0?0:2;
   let d=!x?vertical:!y?horizontal:lastAxis===1?vertical:lastAxis===0?horizontal:Math.abs(x)>Math.abs(y)?horizontal:vertical;
-  const free=n=>passable(S.x+dirs[n][0],S.y+dirs[n][1]);
   if(x&&y&&!free(d))d=d===horizontal?vertical:horizontal;
+  return d
+ }
+ const free=n=>passable(S.x+dirs[n][0],S.y+dirs[n][1]);
+ function peek(){
+  const [x,y]=intent();
+  const d=x||y?bearing(x,y):path[0]??-1;
+  return d>=0&&free(d)?d:-1
+ }
+ function next(t){
+  scheduled=0;
+  if(queuedAction){
+   if(clock)return -1;
+   queuedAction=false;
+   if(!walkingRoute()){action();return -1}
+  }
+  const first=!!queued;
+  const [x,y]=intent();
+  if(!x&&!y)return !press&&path.length?routeStep():-1;
+  if(!first&&t<repeatAt)return -1;
+  queued=null;
+  const d=bearing(x,y);
   if(!free(d)){
    if(lastBlocked===d)return -1;
-   lastBlocked=d
-  }else{lastBlocked=-1;lastAxis=d%2}
+   // Turning to face a wall does not count as taking the first step.
+   lastBlocked=d;repeatAt=0;return d
+  }
+  lastBlocked=-1;lastAxis=d%2;
+  const diagonal=x&&y&&free(x>0?3:1)&&free(y>0?0:2);
+  // Small thumb deflections give deliberate control by doors. At full
+  // extension a diagonal covers almost the same distance as a straight run.
+  const scale=(diagonal?.76:1)*(1+.4*(1-(press?.push??1)));
+  scheduled=pace(scale,false);
+  if(press)press.committed=[x,y];
+  if(first&&press&&!press.departed){
+   // Fold the single-tap grace period into the first moving stride instead
+   // of making the character stop at the first tile while the stick is held.
+   scheduled=Math.max(scheduled,[158,143,125][speed]);
+   repeatAt=t+scheduled;press.departed=true
+  }else repeatAt=0;
   return d
  }
  // Keep a lateral running pose across the two halves of a diagonal.
@@ -154,7 +201,7 @@ const fieldHands=(()=>{
   const el=fixed?pad:canvas;
   const rect=fixed&&el.getBoundingClientRect();
   keys.clear();
-  if(!fixed)queued=null;
+  queued=null;queuedAction=false;
   const p=press={id:e.pointerId,el,fixed,x:fixed?rect.left+rect.width/2:e.clientX,y:fixed?rect.top+rect.height/2:e.clientY,
    radius:fixed?rect.width*.254:32,vector:null,tap:fixed?null:touchpoints.capture(e)};
   el.setPointerCapture?.(p.id);
@@ -198,7 +245,12 @@ const fieldHands=(()=>{
   const diagonal=p.vector?.[0]&&p.vector[1];
   const slope=diagonal?.39:.61;
   const x=Math.abs(dx)>Math.abs(dy)*slope?dx:0,y=Math.abs(dy)>Math.abs(dx)*slope?dy:0;
-  if(!p.vector)nudge(x,y);
+  p.push=Math.min(1,Math.max(0,(r-10)/(p.radius*.88-10)));
+  const old=p.vector,base=p.committed||old;
+  // A definite reversal or right-angle flick is a command even when
+  // released between animation frames. Returning to centre cancels it.
+  const pivot=base&&r>p.radius*.5&&(base[0]*x+base[1]*y<=0);
+  if(!old||pivot||lastBlocked>=0&&free(bearing(x,y)))nudge(x,y);
   else if(queued)queued=[x,y];
   p.vector=[x,y];
   if(p.fixed)pad.dataset.facing=(x?x<0?'1 ':'3 ':'')+(y?y<0?'2':'0':'')
@@ -264,7 +316,19 @@ const fieldHands=(()=>{
  function aiming(){return !!press?.precise}
  function lens(t,X,Y,u,view){
   const p=press;
-  if(!p?.precise)return;
+  if(!p?.precise){
+   // An immediate ring shows the held spot and fills as the lens opens.
+   if(p?.tap&&!motionLow){
+    p.indicator??=t;
+    const fraction=Math.min(1,(t-p.indicator+30)/310);
+    c.save();c.lineCap='round';
+    c.beginPath();c.arc(p.x,p.y,24,0,Math.PI*2);
+    c.strokeStyle='#122140ba';c.lineWidth=6;c.stroke();
+    c.beginPath();c.arc(p.x,p.y,24,-Math.PI/2,Math.PI*(2*fraction-.5));
+    c.strokeStyle='#ffe799';c.lineWidth=3;c.stroke();c.restore()
+   }
+   return
+  }
   const plan=p.plan,n=plan?.steps.length||0;
   if(n){
    destination(t,X(plan.x,plan.y),Y(plan.y),view?.scale(plan.y)||u)
@@ -298,7 +362,16 @@ const fieldHands=(()=>{
   c.beginPath();c.ellipse(0,0,r+beat,r+beat,0,0,Math.PI*2);
   c.fillStyle='#ffe18061';c.fill();
   for(const [col,w] of [['#24314a',6],['#fff3bf',3]]){c.strokeStyle=col;c.lineWidth=w;c.stroke()}
-  c.fillStyle='#fffbd1';c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fill();c.restore()
+  c.fillStyle='#fffbd1';c.beginPath();c.arc(0,0,4,0,Math.PI*2);c.fill();
+  // Put a small location tick on each side to keep the target distinct
+  // from the glowing gold landmarks, even on light-coloured sand.
+  const tick=r+5+beat*1.5;
+  c.fillStyle='#ffdc70';c.strokeStyle='#23324b';c.lineWidth=1.8;
+  for(let j=0;j<4;j++){
+   c.beginPath();c.moveTo(tick,0);c.lineTo(tick+6,-4);c.lineTo(tick+6,4);
+   c.closePath();c.stroke();c.fill();c.rotate(Math.PI/2)
+  }
+  c.restore()
  }
- return {intent:()=>queued||press?.vector||keyboard(),facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination}
+ return {intent,peek,facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination}
 })();

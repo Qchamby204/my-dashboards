@@ -62,7 +62,7 @@ function valeYields(){
   ...crossingMemory(7),
   [15,b.finale[1],{changed:true,expression:'resolved'}],
   [18,S.choir<4?'The Crest League still has the keys. They’re expecting you downstairs.':'I held the door for you. Poppy put a brick under it. I keep forgetting we can do things like that.',{changed:true}]
- ],journal,'Find the lighthouse',8,false)
+ ],journal,'Find the lighthouse',8,false,'memory')
 }
 // A suspended old Orison encounter should open the song with the same party,
 // inventory, earned crests and progress. Previous captures stay in their slots.
@@ -193,5 +193,5 @@ function finale(){
  ],()=>{
   S.flags.coda=1;travel(0);clearToast();save();
   msg('Crest League Champion','<h3>'+player()+'</h3><p class="mt">Eight crests • '+guideCount()+' wildlings recorded • '+S.won+' victories</p><p>'+passageReport()+'</p>'+encoreChoices(),closeUI,'Keep exploring')
- },{ok:'Set sail'})
+ },{ok:'Set sail',feature:'home'})
 }

@@ -43,7 +43,8 @@ function walkFrame(t=performance.now()){
   if(rider?.naturalWidth)return rider
  }
  const phase=clock/stepMs;
- const step=!motionLow&&phase<.82&&phase>.18?(S.steps%2)*2:1;
+ const step=typeof fieldStride!=='undefined'&&fieldStride.active()?fieldStride.pose():
+  !motionLow&&phase<.82&&phase>.18?(S.steps%2)*2:1;
  const sprite=walkingFrames[k*3+step],standing=walkingFrames[k*3+1];
  return sprite?.naturalWidth?sprite:standing?.naturalWidth?standing:folk[dir]
 }

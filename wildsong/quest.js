@@ -43,7 +43,7 @@ function journalMemories(){
  const intro=S.flags.rangBell||has('meet',0)||S.crests;
  const lines=letters.slice(0,S.crests).map((l,j)=>'<div class="row"><b>'+areas[j].n+'</b><p>'+l+'</p>'+(has('verse',j)?'<small>'+verses[j]+'</small>':'')+reflectionLink(j,true)+'</div>').join('');
  modal('Story so far','<div class="stack"><p>'+(intro?'Eight tide gates closed on the migrating wildlings. The brass nameplate under the broken chain matched your scarf pin. Mira heard her mother’s last distress call.':'Mira asked you to help reunite a stranded flock.')+'</p>'+
- (intro?btn('Remember the broken chain','opening(true)','small sea'):'')+lines+
+ btn(ico('arrow')+' Story cinema','storyCinema.library()','primary')+(intro?btn('Remember the broken chain','opening(true)','small sea'):'')+lines+
  (i>=S.crests&&has('verse')?'<p>'+verses[i]+'</p>':'')+
  (voltAftermath()?'<p>'+voltAftermath()+'</p>':'')+
  (S.flags.coda?'<p>The last crossing is open. '+passageReport()+'</p>':'')+'</div>',journal)
@@ -79,8 +79,8 @@ function charmUI(){
  modal('Travel charms','<div class="stack"><p>Wear one charm at a time. Win trail duels on each island to collect them.</p>'+charms.map(([label,text],i)=>`<button class="row left" ${S.charms.includes(i)?'onclick="equipCharm('+i+')"':'disabled'}><b>${S.charm===i?'✓ ':''}${label}</b><small>${text}</small><small>${S.charms.includes(i)?S.charm===i?'Equipped':'Equip':areas[i].n+' • '+trailNames[i]}</small></button>`).join('')+'</div>',menu)
 }
 function equipCharm(i){if(!S.charms.includes(i))return;S.charm=i;save();closeUI();toast(charms[i][0]+' equipped')}
-function fieldScene(rows,action,ok,art=bgLocal(),leave=true){
- reelStart((S.i+1)+'   /   '+chapterTitles[S.i],art,rows,action,{ok,exit:leave?closeUI:null})
+function fieldScene(rows,action,ok,art=bgLocal(),leave=true,feature=null){
+ reelStart((S.i+1)+'   /   '+chapterTitles[S.i],art,rows,action,{ok,feature,exit:leave?closeUI:null})
 }
 function hint(who,body){
  talk(typeof who==='string'?who:castNames[who],typeof who==='string'?5:who,body,'Journal',journal,closeUI)
@@ -158,7 +158,7 @@ function storyAction(id){
  if(familyStop()){journal();break}
  if(has('deep')){msg('The route chart',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{debut:b.boss,notes:sealSong[i]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art);break;
+ fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Harmony to break the shield.',{debut:b.boss,notes:sealSong[i]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
  case 'camp':campRest();break;
  case 'spring':
  healAll();song([440,659,880]);msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
@@ -220,5 +220,5 @@ function afterCrest(i){
  'I packed some oil for the ferry lamps. Mira asked for a minute by herself.',
  'I always thought she’d be singing. I forgot how much I missed her laugh.',
  'The lantern room has a false floor. Don’t follow the light. Listen.'
- ][i]],...threadMemory(i),...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>mapUI(true),'Board ferry',bgLocal(),false)
+ ][i]],...threadMemory(i),...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>mapUI(true),'Board ferry',bgLocal(),false,'memory')
 }

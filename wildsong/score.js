@@ -134,9 +134,39 @@ const seaScore=(()=>{
   if(bankAudio)voice.start(begin,i*2.5+.031);else voice.start(begin);
   voice.stop(begin+length+.005)
  }
+ // A quiet arrangement of the local progression follows the actors. Keep
+ // the same pulse across replies, even if the player reads very quickly.
+ function dialogue(){
+  const {isle,mood}=reel.underscore,song=songs[isle],now=ctx.currentTime;
+  const key='dialogue/'+isle;
+  if(nowPlaying!==key){
+   cut();nowPlaying=key;scoreBus=ctx.createGain();scoreBus.connect(master);
+   nextAt=now+.08;tick=0
+  }
+  if(nextAt<now-.12)nextAt=now+.01;
+  const tense=mood==='angry'||mood==='guarded',hurt=mood==='hurt';
+  const dt=tense?.345:hurt?.58:mood==='laughing'?.37:.46;
+  while(nextAt<now+.17){
+   const j=tick%8,b=Math.floor(tick/8)%song.roots.length;
+   const root=song.roots.charCodeAt(b)-97;
+   const note=(part,k,length,volume,pan=0)=>play(part,pitch(root+k),nextAt,length,volume,scoreBus,pan);
+   if(!j){
+    note('felt',-7,2.7,.05,-.24);
+    note(hurt?'voices':'strings',tense?1:2,2.8,.037,.16)
+   }
+   if(j===3||j===6){
+    const high=j===3?4:hurt?2:tense?3:7;
+    note(hurt?'felt':song.strings,high,1.75,.029,j===3?-.3:.29)
+   }
+   if(tense&&(j===2||j===7))note('pluck',-7,.48,.032);
+   if(j===4&&(mood==='resolved'||mood==='laughing'))note('harp',9,1.5,.033,.14);
+   nextAt+=dt;tick++
+  }
+ }
  function cue(){
+  if(typeof crossingCinema!=='undefined'&&crossingCinema.active())return -1;
   if(reel?.title==='The last crossing'||$('lastVerse'))return 11;
-  if(chapterSound)return -1;
+  if(chapterSound)return reel?.underscore?14:-1;
   if(document.querySelector?.('#isleRoot .relayFight,#isleRoot .relayPanel'))return 13;
   if(mode==='battle'&&B){
    if(B.kind==='gym'&&S.i===7)return 10;
@@ -150,6 +180,7 @@ const seaScore=(()=>{
   if(id<0||over.querySelector('.pianoKeys,.wildScore,.pipeKeys,.firstNotes,.ariaKeys,.notes,.drumSky,#spanAct,.owlKeys')){
    if(nowPlaying)cut();return
   }
+  if(id===14)return dialogue();
   const song=songs[id],region=id<8;
   const zone=region?id:B?fieldId():0;
   const shadow=region&&(S.area==='vault'||S.i===4&&S.chapter?.[4]?.choice===0||

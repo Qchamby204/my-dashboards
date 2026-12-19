@@ -3,10 +3,10 @@
 // The tile clock owns every rule of travel. Curved interpolation only changes
 // the centres used for the camera, the two sprites and their tap projections.
 const fieldStride=(()=>{
- let board,owner,leg,pack,last;
+ let board,owner,leg,pack,last,phase=0,effort=0;
  const clamp=n=>Math.max(0,Math.min(1,n));
  function reset(){
-  board=map;owner=S;leg=pack=last=null
+  board=map;owner=S;leg=pack=last=null;phase=effort=0
  }
  function active(){return !!leg&&!motionLow&&board===map&&owner===S}
  // The sole print follows the curve the player saw, including its heading.
@@ -16,6 +16,7 @@ const fieldStride=(()=>{
  }
  function ahead(d){
   // Inspect the next legal step without consuming a nudge or changing the path.
+  if(fieldHands.peek)return fieldHands.peek();
   const [x,y]=fieldHands.intent();
   let n=path[0]??-1;
   if(x||y){
@@ -51,23 +52,65 @@ const fieldStride=(()=>{
   const room=passable(x+pack.flank,y-Math.sign(hy));
   let ox=pack.flank*(hy?room?1.05:.38:1.24),oy=hy?(room?-.83:-1.04)*hy:0;
   if(hx&&hy&&!room&&passable(x-hx,y)){ox=-1.21*hx;oy=-.18*hy}
-  pack.aim=Math.atan2(oy,ox);pack.reach=Math.hypot(ox,oy);
+  pack.aim=Math.atan2(oy,ox);pack.reach=Math.hypot(ox,oy);pack.room=room;
   const length=Math.hypot(hx,hy)||1;
-  leg={x,y,steps,dx,dy,d,next:n,diagonal,ax,ay,sx,sy,ex,ey,vx,vy,end:null,
+  leg={x,y,steps,dx,dy,d,next:n,diagonal,ax,ay,sx,sy,ex,ey,vx,vy,start:0,end:null,
    headingX:hx/length,headingY:hy/length}
  }
+ // Refit only the untravelled part of a step when a new tap or stick
+ // turn changes the exit. Preserve both the pose and its instantaneous
+ // velocity, avoiding a camera snap or a lurch towards the previous turn.
+ function sample(l,q){
+  const span=1-l.start,a=clamp((q-l.start)/span),b=1-a;
+  const k=a*a*(3-2*a),s=a*b*b*span,e=-a*a*b*span;
+  tx=l.ax+(l.ex-l.ax)*k+l.sx*s+l.vx*e;
+  ty=l.ay+(l.ey-l.ay)*k+l.sy*s+l.vy*e;
+  if(q>.68)return;
+  const n=ahead(l.d);
+  if(n===l.next)return;
+  const [u,v]=dirs[n]||[0,0];
+  const turn=n>=0&&n%2!==l.d%2;
+  const cut=turn?(passable(oldX+u,oldY+v)?.25:.09)*clamp((1-q)*1.55):0;
+  const dk=6*a*b/span,ds=b*(1-3*a),de=a*(3*a-2);
+  l.sx=(l.ex-l.ax)*dk+l.sx*ds+l.vx*de;
+  l.sy=(l.ey-l.ay)*dk+l.sy*ds+l.vy*de;
+  l.start=q;l.ax=tx;l.ay=ty;l.next=n;
+  l.ex=l.x+(u-l.dx)*cut;l.ey=l.y+(v-l.dy)*cut;
+  l.vx=n<0?0:(l.dx+u)*.5;l.vy=n<0?0:(l.dy+v)*.5;
+  l.diagonal=turn;
+  const len=Math.hypot(l.vx,l.vy);
+  l.headingX=len?l.vx/len:l.dx;l.headingY=len?l.vy/len:l.dy
+ }
+ // Running poses and the partner's lighter trailing beat share a physical
+ // cadence. A quicker tile clock never makes the feet flicker at 15 Hz.
+ function cadence(dt){
+  if(clock){
+   if(!effort)phase=S.steps%2;
+   else phase=(phase+dt/(116+stepMs*.4))%2;
+   effort=Math.min(1,effort+dt/52)
+  }else effort=Math.max(0,effort-dt/82)
+ }
+ function beat(lag=0){
+  return active()?Math.abs(Math.sin((phase-lag)*Math.PI))*effort:Math.sin(Math.PI*clock/stepMs)
+ }
+ function side(){return (active()?Math.floor(phase):S.steps)%2?1:-1}
+ function pose(){return beat()>.47?side()>0?2:0:1}
+ function lift(t){return beat()*.063+Math.sin(t*.004)*.018*(1-effort)}
  function follow(dt){
   const p=pack,d=p.aim-p.angle;
   let delta=Math.atan2(Math.sin(d),Math.cos(d));
   // On a U-turn, sweep behind the player instead of crossing their face.
   if(Math.abs(delta)>2.9&&Math.sin(p.angle+delta*.5)>0)delta-=Math.sign(delta)*Math.PI*2;
   p.angle+=Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt/66)),dt*.013);
-  p.distance+=(p.reach-p.distance)*(1-Math.exp(-dt/70));
+  // Leave a little air on open stretches. When the player stops, let
+  // the partner take its own last half-stride back to their shoulder.
+  const spacing=p.reach+(p.room?.14*effort:0);
+  p.distance+=(spacing-p.distance)*(1-Math.exp(-dt/86));
   if(Math.abs(delta)<.007)p.angle=p.aim;
-  if(Math.abs(p.reach-p.distance)<.006)p.distance=p.reach;
+  if(Math.abs(spacing-p.distance)<.006)p.distance=spacing;
   buddyX=tx+p.distance*Math.cos(p.angle);
   buddyY=ty+p.distance*Math.sin(p.angle);
-  return p.angle!==p.aim||p.distance!==p.reach
+  return p.angle!==p.aim||p.distance!==spacing
  }
  function advance(t){
   if(board!==map||owner!==S||motionLow||leg&&(!clock&&leg.steps!==S.steps||
@@ -77,11 +120,9 @@ const fieldStride=(()=>{
   const dt=last===null?0:Math.min(80,Math.max(0,t-last));last=t;
   if(clock&&(!leg||leg.steps!==S.steps))segment(t);
   const l=leg;
+  cadence(dt);
   if(clock){
-   // Cubic Hermite endpoints share their tangent through each turn.
-   const a=clamp(1-clock/stepMs),b=1-a,k=a*a*(3-2*a),s=a*b*b,e=-a*a*b;
-   tx=l.ax+(l.ex-l.ax)*k+l.sx*s+l.vx*e;
-   ty=l.ay+(l.ey-l.ay)*k+l.sy*s+l.vy*e
+   sample(l,clamp(1-clock/stepMs))
   }else{
    // The very first held step has a brief repeat guard. Rest at the
    // prepared corner while the thumb is still pointing along the route.
@@ -96,5 +137,5 @@ const fieldStride=(()=>{
   }
   return follow(dt)||(!clock&&t-l.end<90)
  }
- return {reset,active,advance,contact}
+ return {reset,active,advance,contact,beat,side,pose,lift}
 })();

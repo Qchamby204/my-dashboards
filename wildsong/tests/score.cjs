@@ -72,6 +72,12 @@ setImmediate(()=>{
  events=[];advance(6);const before=events.length;
  events=[];run('S.crests=1;S.chapter[0]={choice:1};seaScore.cut()');advance(6);
  assert(events.length>before);console.log('added layers',before,'to',events.length);
+ run("chapterSound=true;reel={title:'On the shore',underscore:null}");events=[];advance(2);assert.equal(events.length,0);
+ for(const mood of ['angry','hurt','laughing','resolved']){
+  run(`reel.underscore={mood:'${mood}',isle:4}`);const at=events.length;advance(8);
+  assert(events.length>at);assert(events.every(e=>e.rate>0&&e.rate<5))
+ }
+ run('reel=null;chapterSound=false');
  const loaded=events.length;run('musicOnlyOff=true');advance(5);assert.equal(events.length,loaded);run('whistle()');assert.equal(events.length,loaded+3);
  console.log(total,'score events, all cries, mute and layering passed')
 })

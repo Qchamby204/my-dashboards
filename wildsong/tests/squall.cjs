@@ -31,7 +31,7 @@ function environment(missing=false){
   window:emitter,performance:{now:()=>now},setTimeout:nothing,clearTimeout:nothing,devicePixelRatio:2,
   requestAnimationFrame:fn=>{ticker=fn;return 1},cancelAnimationFrame:()=>{ticker=null},
   originalMate:()=>4,motionLow:false,musicOnlyOff:false,sound:false,seaScore:{cut:nothing},stopStick:nothing,clearToast:nothing,ico:()=>'',S});
- for(const name of ['story','shore','skyline','squall','screening','landfall'])vm.runInContext(read(name+'.js'),ctx,{filename:name});
+ for(const name of ['story','shore','skyline','squall','west-films','east-films','memory-films','home-films','story-cinema','screening','landfall'])vm.runInContext(read(name+'.js'),ctx,{filename:name});
  ctx.renderLine=()=>restored++;
  const get=s=>vm.runInContext(s,ctx);
  const {film,cinema,landing}=get('({film:squallFilm,cinema:crossingCinema,landing:islandLanding})');
@@ -81,4 +81,5 @@ async function run(){
  assert(!e.events.has('keydown')&&!e.events.has('visibilitychange'));
  console.log('The Great Squall passed all cuts and captions, four layouts, all eight approaches, pause, seek, skip, story handoff, offline fallback and unchanged saves.')
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={environment,settled};
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1})

@@ -161,6 +161,7 @@ function renderMap(t){
  }
  if(focus&&active(focus)&&(!focus.legend||foundLair(focus.legend))&&Math.abs(focus.x-tx)*u<ww/2+u*2&&Math.abs(focus.y-ty)*u<hh/2+u*2)
   trailFocus(focus,t,X(focus.x,focus.y+.43),Y(focus.y+.43),view?view.scale(focus.y+.43):u);
+ fieldNature.begin(t,X,Y,u,view);
  trailMotion.ground(t,X,Y,u,view);
  const palX=trailMotion.followerX();
  const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
@@ -227,7 +228,7 @@ function renderMap(t){
  }
  if((p.hero||p.buddy)&&!motionLow)silkTrail(t,x,y,u);
  if(p.hero&&mount()){rideWake(motionLow?0:t,x,y,u);if(mount()==='fly')y-=u*(.58+(motionLow?0:.09*Math.sin(t*.005)))}
- if(p.hero&&!motionLow)y-=clock?Math.sin(Math.PI*clock/stepMs)*u*.073:Math.sin(t*.004)*u*.018
+ if(p.hero&&!motionLow)y-=fieldStride.lift(t)*u;
  c.save();
  if(grass||p.hero||p.buddy)trailMotion.pose(p,t,x,y,u);
  if((p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||p.mon&&(p.buddy?tx>=p.x:p.x<16)){c.translate(x*2,0);c.scale(-1,1)}
@@ -248,6 +249,7 @@ function renderMap(t){
  const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
  if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
  c.restore();
+ if(!p.id&&!p.who&&!p.mon)fieldNature.plant(p,t,x,y,w,h,u);
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.id==='villager'&&onMainland())residentProp(p,x,y,u,t);
  if(p.buddy)trailTell(x,y-h,u);
@@ -255,6 +257,7 @@ function renderMap(t){
  if(p.label&&(showTag(p)||p===focus))tags.push([p,x,p.id==='watch'?y+u*.97:y-h-6-(p.id==='villager'&&p.shift===2?.46*u:0)])
  }
  c.globalAlpha=1;
+ fieldNature.finish(t,X,Y,u,view,palX);
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);

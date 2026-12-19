@@ -105,11 +105,12 @@ const trailMotion=(()=>{
    c.translate(x,y);c.rotate(bend*(away*.59+.085));c.scale(1+.09*bend,1-.35*bend);c.translate(-x,-y);
    return
   }
-  const ride=mount(),buddy=p.buddy,beat=pulse(clock/stepMs);
-  const side=S.steps%2?1:-1;
+  const walking=typeof fieldStride!=='undefined'&&fieldStride.active();
+  const ride=mount(),buddy=p.buddy,beat=walking?fieldStride.beat(buddy?.17:0):pulse(clock/stepMs);
+  const side=walking?fieldStride.side():S.steps%2?1:-1;
   const last=marks[marks.length-1];
   const elapsed=last?Math.max(0,t-last.t):Infinity;
-  const landing=pulse(elapsed/(buddy?104:84));
+  const landing=walking&&clock?0:pulse(elapsed/(buddy?104:84));
   const tilt=buddy?Math.sign(tx-p.x):dirs[dir][0];
   const bank=tilt*(buddy?.106:.064)+(buddy?-.047:.024)*side;
   const glance=buddy&&!clock?pulse((elapsed-210)/520):0;

@@ -223,7 +223,10 @@ function companionGait(t){
  if(motionLow)return 0;
  const m=lead(),k=heartOf(m).trait;
  if(m.hp<maxhp(m)*.3)return .012*Math.sin(t*.005);
- if(clock)return Math.sin(Math.PI*clock/stepMs)*[.13,.28,.11,.19,.24,.21][k];
+ if(typeof fieldStride!=='undefined'&&fieldStride.active()){
+  const bound=fieldStride.beat(.17)*[.104,.205,.09,.15,.18,.157][k];
+  if(clock||bound>.005)return bound
+ }else if(clock)return Math.sin(Math.PI*clock/stepMs)*[.13,.28,.11,.19,.24,.21][k];
  return [.018,.06,.012,.032,.037,.052][k]*Math.sin(t*[.004,.007,.002,.004,.005,.006][k])
 }
 function trailTell(x,y,u){

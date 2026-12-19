@@ -20,6 +20,7 @@ function reelStart(title,bg,rows,end,opts={}){
  clearToast();closeUI();focusOverlay(true);keys.clear();path=[];onArrival=null;targetTile=null;
  reel={title,bg,rows,end,opts,n:0};chapterSound=true;
  over.innerHTML='<div class="cinema fill" id="scriptStage" tabindex="-1" role="dialog" aria-label="Story"><div id="panorama" class="fill"></div><div class="vignette fill"></div><div id="castFrame"></div><div id="quayAir"></div><div id="chapter" class="label"></div><div class="sceneTools">'+ib(sound?'sound':'mute','sceneSound()','Toggle sound')+(opts.skip?(departure?.before?ib('close','cancelDeparture()','Cancel reset'):'')+btn('Skip','skipReel()','small'):opts.exit?ib('close','exitReel()','Leave scene'):'')+'</div><div id="speech"></div></div>';
+ if(opts.feature&&typeof storyCinema!=='undefined'&&storyCinema.story(reel))return;
  renderLine()
 }
 function sceneSound(){toggleSound();over.querySelector('.sceneTools button').innerHTML=ico(sound?'sound':'mute')}
@@ -46,7 +47,12 @@ function renderLine(answer){
  speech.innerHTML=`<div class="byline pix">${flare}<span>${name}</span><i></i></div><div class="sceneBody"><p aria-live="polite">${line}</p>${opts.input?'<label class="nameform">Your name <input maxlength="16" value="'+safeText(heroName)+'" id="heroInput" autocomplete="off" autocapitalize="words"></label>':opts.pet?'<label class="nameform crewName">Nickname<input id="starterName" maxlength="12" placeholder="'+names[S.starter]+'" autocomplete="off"></label>':''}<div class="sceneFoot"><div class="pips">${r.rows.map((v,i)=>'<i class="'+(i<=r.n?'lit':'')+'"></i>').join('')}</div><div class="replies">${acts}</div></div></div>`;
  const shot=storyDirection.shot(face,line,opts,bg,r,answer);
  stageFaces(shot.face,shot.opts,bg,line,r);stageCues(r,bg,opts);directScene(r,bg,opts,art);
- storyDirection.frame(shot,action,line,r.n===0,nextLine);
+ // A complete film may replace line zero. Bind the first line we show.
+ storyDirection.frame(shot,action,line,!r.directed,nextLine);
+ r.directed=true;
+ // Leave space for notes the player needs to hear and repeat.
+ r.underscore=opts.notes||opts.playCall||opts.hush||opts.chimes||opts.pull||opts.transmission||opts.pet?
+  null:{mood:shot.mood,isle:r.opts.opening?0:S?.i||0};
  speech.scrollTop=0;
  if(opts.notes)song(opts.notes,.09);
  if(opts.shake&&!motionLow)$('panorama').animate([{translate:'0 0'},{translate:'5px -8px',filter:'brightness(1.7)'},{translate:'-4px 0'},{translate:'0 0'}],{duration:470});
