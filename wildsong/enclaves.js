@@ -34,7 +34,9 @@ const enclaves=(()=>{
  const near=(a,b)=>valid(a)&&valid(b)&&Math.abs(a%W-b%W)+Math.abs(Math.floor(a/W)-Math.floor(b/W))===1;
  const neighbours=n=>{let [x,y]=coords(n);return [[x-1,y],[x,y-1],[x+1,y],[x,y+1]].map(([a,b])=>index(a,b)).filter(valid)};
  const reflect=n=>Math.floor(n/W)*W+W-1-n%W;
- const style=n=>{const [x,y]=coords(n);return 'left:'+(7+(x+.5)*86/W)+'%;top:'+(37+(y+.5)*60/H)+'%'};
+ const left=x=>7+(x+.5)*86/W;
+ const top=(b,y)=>(b.k===2?48:37)+(y+.5)*(b.k===2?46:60)/H;
+ const style=(b,n)=>{const [x,y]=coords(n);return 'left:'+left(x)+'%;top:'+top(b,y)+'%'};
  const masks=[3,7,14,12],terminals=[8,10,12,24];
  const gatesFor=mirror=>({walls:[14,16,17,18,20,3,10],gates:[15,19],controls:[22,8],treasure:5,...(mirror?{gates:[19,15],controls:[26,12],treasure:1}:{})});
  let run=null;
@@ -78,7 +80,7 @@ const enclaves=(()=>{
    modal('A concealed doorway','<div class="stack"><p>Behind the landmark, you find a fitted stone door. Someone at '+data()[0]+' may know how to open it.</p>'+btn('Visit '+data()[0],"go('"+id(0)+"')",'primary')+btn('Return outside','closeUI()','small')+'</div>',closeUI);return false
   }
   run={...model(S.i,k),owner:S};
-  run.note=k===2?frontierLife.data()[0]+': '+frontierLife.data()[5]+' Inspect the supplies, then take your choice to the counter.':k?(claimed()?'The treasure has already been recovered. You can practise the mechanism again.':data()[10]):'Help '+data()[2]+' at the two workstations, then speak to them at the counter.';
+  run.note=k===2?(frontierLife.filed()?'Your field report is filed. Thank you for helping the local crew.':frontierLife.completed()?(frontierLife.progress()===2?'Both observations are ready. Speak to the quartermaster to file your report.':'Your supplies are ready. Find the survey locations outside.') :frontierLife.data()[0]+': '+frontierLife.data()[5]+' Inspect the supplies, then take your choice to the counter.'):k?(claimed()?'The treasure has already been recovered. You can practise the mechanism again.':data()[10]):'Help '+data()[2]+' at the two workstations, then speak to them at the counter.';
   show();return true
  }
  function leave(){run=null;closeUI()}
@@ -95,7 +97,7 @@ const enclaves=(()=>{
  function show(){
   const b=run,r=data();
   modal(b.k===2?frontierLife.title():r[b.k],'<div class="enclaveRoom'+(b.k===2?' wayhouseRoom':'')+(motionLow||quick?' noRoomMotion':'')+'" style="--room-accent:'+r[11]+'">'+
-   '<div class="enclaveStage" id="enclaveStage" style="background-image:url('+art(b.i,b.k===2?0:b.k)+')"><div class="enclaveShade"></div>'+
+   '<div class="enclaveStage" id="enclaveStage" style="background-image:url('+(b.k===2?frontierLife.roomArt(b.i):art(b.i,b.k))+')"><div class="enclaveShade"></div>'+
    '<div id="enclaveFloor" class="enclaveFloor"></div>'+
    (b.k!==1?'<img class="enclaveKeeper" src="'+wildfrontVisual.fieldPoseUrl(r[3],0,false)+'" alt="'+r[2]+'">':'<div class="enclaveGateAura" id="enclaveGateAura"></div>')+
    '<img id="enclaveBuddy" class="enclaveBuddy" src="'+wildlingSrc(lead().id)+'" alt="'+names[lead().id]+'" draggable="false">'+
@@ -125,28 +127,28 @@ const enclaves=(()=>{
   const b=run,f=$('enclaveFloor');if(!f)return;
   f.innerHTML=Array.from({length:N},(_,n)=>{
    const label=getLabel(b,n),glyph=prop(b,label,n);
-   let cls='enclaveTile'+(label?' roomObject':'')+(label?.wall?' roomWall':'')+(label?.on?' roomOn':'')+(label?.crate?' roomCrate':'')+(label?.target?' roomDock':'')+(label?.chest?' roomChest':'')+(label?.control?' roomControl':'')+(n===b.pos?' roomHere':'');
+   let cls='enclaveTile'+(label?' roomObject':'')+(label?.wall?' roomWall':'')+(label?.on?' roomOn':'')+(label?.crate?' roomCrate':'')+(label?.target?' roomDock':'')+(label?.chest?' roomChest':'')+(label?.control?' roomControl':'')+(n===b.pos?' roomHere':'')+(n===b.destination?' roomTarget':'');
    const name=label?.name||'Walk to floor '+(n%7+1)+', '+(Math.floor(n/7)+1);
-   return '<button class="'+cls+'" style="'+style(n)+'" aria-label="'+name+'" onclick="enclaves.tap('+n+')">'+glyph+(label&&!label.wall&&!label.crate&&!label.target?'<span class="roomLabel">'+label.name+'</span>':'')+'</button>'
+   return '<button class="'+cls+'" style="'+style(b,n)+'" aria-label="'+name+'" onclick="enclaves.tap('+n+')">'+glyph+(label&&!label.wall&&!label.crate&&!label.target?'<span class="roomLabel">'+label.name+'</span>':'')+'</button>'
   }).join('')
  }
  function pose(b){
   const hero=$('enclaveHero');if(!hero)return;
   const [x,y]=coords(b.pos),step=b.busy&&!motionLow&&!quick?(b.step%2)*2:1,group=b.facing===2?2:b.facing===1||b.facing===3?1:0;
-  hero.src='premium/hero-'+(group*3+step)+'.webp';hero.style.left=(7+(x+.5)*86/W)+'%';hero.style.top=(37+(y+.5)*60/H+3.7)+'%';
+  hero.src='premium/hero-'+(group*3+step)+'.webp';hero.style.left=left(x)+'%';hero.style.top=(top(b,y)+3.7)+'%';
   hero.style.transform='translate(-50%,-100%) scaleX('+(b.facing===3?-1:1)+')';
   hero.style.zIndex=10+y;hero.classList.toggle('walking',b.busy);
   const buddy=$('enclaveBuddy');if(buddy){
-   const [a,c]=coords(b.previous??b.pos);buddy.style.left=(7+(a+.5)*86/W+(b.previous===undefined?-5:0))+'%';
-   buddy.style.top=(37+(c+.5)*60/H+4)+'%';buddy.style.zIndex=9+c;buddy.classList.toggle('walking',b.busy)
+   const [a,c]=coords(b.previous??b.pos);buddy.style.left=(left(a)+(b.previous===undefined?-5:0))+'%';
+   buddy.style.top=(top(b,c)+4)+'%';buddy.style.zIndex=9+c;buddy.classList.toggle('walking',b.busy)
   }
  }
  function status(){
   if(!live())return;
   const b=run,r=data(),el=$('enclaveProgress'),n=$('enclaveNote'),actions=$('enclaveActions');
-  if(el)el.textContent=b.kind==='dispatch'?(frontierLife.completed()?'Dispatch complete':b.selected<0?'Choose a supply':'Supply selected'):b.kind==='town'?(unlocked()?'Hidden chamber key found':Number(mark('work0'))+Number(mark('work1'))+' / 2 tasks'):(claimed()?'Treasure recovered':solved(b)?'Treasure unlocked':b.kind==='sequence'?b.seq+' / 4 seals':b.kind==='switch'?b.lights.toString(2).replace(/0/g,'').length+' / 4 active':b.kind==='push'?b.targets.filter(x=>b.crates.includes(x)).length+' / 2 docked':(Number(!!(b.gates&1))+Number(!!(b.gates&2)))+' / 2 gates');
+  if(el)el.textContent=b.kind==='dispatch'?(frontierLife.completed()?frontierLife.stage():b.selected<0?'Choose a supply':'Supply selected'):b.kind==='town'?(unlocked()?'Hidden chamber key found':Number(mark('work0'))+Number(mark('work1'))+' / 2 tasks'):(claimed()?'Treasure recovered':solved(b)?'Treasure unlocked':b.kind==='sequence'?b.seq+' / 4 seals':b.kind==='switch'?b.lights.toString(2).replace(/0/g,'').length+' / 4 active':b.kind==='push'?b.targets.filter(x=>b.crates.includes(x)).length+' / 2 docked':(Number(!!(b.gates&1))+Number(!!(b.gates&2)))+' / 2 gates');
   if(n)n.textContent=b.note;
-  if(actions)actions.innerHTML=b.k===1?btn('Reset mechanism','enclaves.reset()','small')+btn('Hint','enclaves.hint()','small'):'<small>Tap a destination to walk there.</small>';
+  if(actions)actions.innerHTML=b.k===1?btn('Reset mechanism','enclaves.reset()','small')+btn('Hint','enclaves.hint()','small'):b.k===2&&frontierLife.completed()&&!frontierLife.filed()&&frontierLife.progress()<2?btn('Walk to '+frontierLife.site(b.i,frontierLife.progress())[0],"enclaves.leave();go('wayhouseSurvey"+frontierLife.progress()+"')",'small primary'):'<small>Tap a destination to walk there.</small>';
   const aura=$('enclaveGateAura');if(aura)aura.classList.toggle('open',solved(b)||claimed())
  }
  function note(s){run.note=s;status()}
@@ -157,10 +159,14 @@ const enclaves=(()=>{
    if(j<0)return;
    const d=frontierLife.data(),answer=frontierLife.answers[S.i];
    if(j<3){b.selected=j;note('Selected '+d[j+1]+'. '+d[5]+' Take it to the quartermaster.')}
-   else if(frontierLife.completed())note('The dispatch is complete. Thank you for helping the local crew.');
+   else if(frontierLife.filed())note('Your field report has already been filed. Thank you for helping the local crew.');
+   else if(frontierLife.completed()){
+    if(frontierLife.file())note('Expedition complete! '+(90+20*S.i)+' coins, 2 Prism crystals and +2 companion bond.');
+    else note('The supplies are ready. Record both field observations and return here with your report.')
+   }
    else if(b.selected<0)note(d[5]+' Pick one supply from the three stations first.');
    else if(b.selected!==answer)note('Not quite. '+d[4]+' Try another supply.');
-   else {flag('wayhouseDispatch-');S.coins+=45+15*S.i;S.items.tonic++;S.items.prism++;save();note('Dispatch ready! '+(45+15*S.i)+' coins, 1 Trail nectar and 1 Prism crystal.');fieldCue('paper')}
+   else {flag('wayhouseDispatch-');S.coins+=45+15*S.i;S.items.tonic++;S.items.prism++;save();note('Dispatch ready! '+(45+15*S.i)+' coins, 1 Trail nectar and 1 Prism crystal. Two survey locations are now marked in your journal.');fieldCue('paper')}
    paint();status();return
   }
   if(!b.k){
@@ -196,11 +202,13 @@ const enclaves=(()=>{
  function walk(path,finish){
   if(!live())return;
   const b=run;if(b.busy)return;
-  b.busy=true;
+  b.busy=true;const token=b.walkToken=(b.walkToken||0)+1;
+  if(b.k===2){b.destination=path.at(-1);paint()}
   function advance(){
+   if(b.walkToken!==token)return;
    if(!live()||run!==b){b.busy=false;return}
-   if(!path.length){b.busy=false;pose(b);paint();finish?.();return}
-   const n=path.shift();if(blocked(b,n)||!near(b.pos,n)){b.busy=false;pose(b);paint();return}
+   if(!path.length){b.busy=false;b.destination=null;pose(b);paint();finish?.();return}
+   const n=path.shift();if(blocked(b,n)||!near(b.pos,n)){b.busy=false;b.destination=null;pose(b);paint();return}
    b.facing=facing(b.pos,n);b.previous=b.pos;b.pos=n;b.step++;pose(b);
    setTimeout(advance,motionLow||quick?0:126)
   }
@@ -216,8 +224,9 @@ const enclaves=(()=>{
   paint();walk([n]);return true
  }
  function tap(n){
-  if(!live()||!valid(n)||run.busy)return false;
+  if(!live()||!valid(n)||run.busy&&run.k!==2)return false;
   const b=run;
+  if(b.busy){b.walkToken++;b.busy=false;b.destination=null}
   if(b.crates.includes(n)){
    if(near(b.pos,n))return push(n);
    const p=neighbours(n).map(v=>route(b,v)).filter(x=>x!==null).sort((a,c)=>a.length-c.length)[0];
@@ -229,7 +238,7 @@ const enclaves=(()=>{
   walk(path,()=>activate(n));return true
  }
  function move(dx,dy){
-  if(!live()||run.busy||Math.abs(dx)+Math.abs(dy)!==1)return false;
+  if(!live()||run.busy&&run.k!==2||Math.abs(dx)+Math.abs(dy)!==1)return false;
   const [x,y]=coords(run.pos);return tap(index(x+dx,y+dy))
  }
  function reset(){

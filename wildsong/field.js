@@ -5,13 +5,18 @@ function prepareWalk(){
  for(let k=0;k<9;k++)walkingFrames[k]=artLoad(travellerSrc('w'+k));
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.warmHero()
 }
+function trailTag(p,x,y,ride=mount()){
+ // Include every state that can change passable() without rebuilding the
+ // map, including bridge access for mounts and offshore swimming.
+ return [x,y,p.id,p.x,p.y,S.quiet>0,ride,S.i,S.area,bridgeOpen(),S.soundings?.index].join('|')
+}
 function bestTrail(p){
  if(!p)return null;
- const tag=[S.x,S.y,p.id,p.x,p.y,S.quiet>0,mount()].join('.');
+ const ride=mount(),tag=trailTag(p,S.x,S.y,ride);
  if(trailCache?.board===map&&trailCache.follow===tag){
   const steps=trailCache.steps.slice(1);rememberPath(p,steps,tag);return steps.slice()
  }
- if(trailCache?.board===map&&tag===trailCache.tag)return trailCache.steps.slice();
+ if(trailCache?.board===map&&tag===trailCache.tag)return trailCache.steps?.slice()??null;
  const cost=new Int32Array(W*H).fill(1e7),from=new Int8Array(W*H).fill(-1),delta=[W,-1,-W,1];
  const start=S.x+S.y*W,open=[[start]],free=S.quiet>0;cost[start]=0;
  for(let value=0;value<open.length;value++){
@@ -24,17 +29,25 @@ function bestTrail(p){
  steps.reverse();rememberPath(p,steps,tag);return steps.slice()
  }
  for(let d=0;d<4;d++){
- let cell=terrain(x+dirs[d][0],y+dirs[d][1]),next=idx+delta[d];
- if(!passable(x+dirs[d][0],y+dirs[d][1]))continue;
+ const nx=x+dirs[d][0],ny=y+dirs[d][1];
+ if(nx<0||nx>=W||ny<0||ny>=H)continue;
+ const cell=terrain(nx,ny),next=idx+delta[d];
+ // Walking and running share identical terrain rules. Avoid asking
+ // mount()/passable() again for each candidate of the same search.
+ if(!ride||ride==='run'){if(cell==='~'||cell==='X'||cell==='^')continue}
+ else if(!passable(nx,ny))continue;
  let weight=value+(cell==='g'&&!free?5:cell==='.'?6:cell==='~'||cell==='X'||cell==='^'?7:4);
  if(weight>=cost[next])continue;
  cost[next]=weight;from[next]=d;(open[weight]??=[]).push(next)
  }
  }}
+ // An unreachable objective is a valid result. The compass and animated
+ // trail may query it each frame; don't search the whole island again.
+ trailCache={board:map,tag,steps:null,follow:null};
  return null
 }
 function rememberPath(p,steps,tag){
- let d=dirs[steps[0]],follow=d?[S.x+d[0],S.y+d[1],p.id,p.x,p.y,S.quiet>0,mount()].join('.'):null;
+ let d=dirs[steps[0]],follow=d?trailTag(p,S.x+d[0],S.y+d[1]):null;
  trailCache={board:map,steps,tag,follow}
 }
 function walkFrame(t=performance.now()){

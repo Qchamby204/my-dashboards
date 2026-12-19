@@ -122,13 +122,14 @@ function islandTour(start=0,match=null){
      <h1>${a.n}</h1>
      <p>${story}</p>
      <button class="isleGold" id="islePlay"><img src="${crestArt(i)}" alt="">${circuitWins.has(i)?'Rematch':'Challenge'} ${a.keeper}</button>
-     <small>Exhibition with ${names[id]} · Save unaffected</small>
+     <small>Exhibition with ${names[id]} · Save unaffected</small><button class="wayhousePreviewLink" id="wayhousePreview">View local lodge</button>
     </div>
    </div>
    <nav class="isleTabs" aria-label="Choose island">
     <button id="islePrev" aria-label="Previous island">‹</button><div class="isleStrip">${tabs}</div><button id="isleNext" aria-label="Next island">›</button>
    </nav></div>`,finish,'islePlay');
   $('islePlay').onclick=choosePartner;
+  $('wayhousePreview').onclick=()=>frontierLife.gallery(i,()=>islandTour(i,match));
   $('islePrev').onclick=()=>go(i-1);
   $('isleNext').onclick=()=>go(i+1);
   for(let j=0;j<8;j++)$('isle'+j).onclick=()=>go(j);

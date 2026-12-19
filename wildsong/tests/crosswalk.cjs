@@ -59,6 +59,10 @@ function check(){
  }
  for(let i=0;i<8;i++){
   travel(i);
+  // Exercise conversation routing in a cleared area, not an interrupted
+  // challenge. Patrol interception/cancellation has its own battle tests.
+  while(reel)nextLine(reel.rows[reel.n][2]?.answer??0);
+  for(const p of landmarks)if(p.trainer!==undefined)flag('trainer'+p.trainer+'-');
   for(const wide of [false,true]){
    wideView=wide;motionLow=wide;
    for(const p of guests()){

@@ -18,3 +18,23 @@
 .wayhouseRoom .roomOn{filter:drop-shadow(0 0 4px var(--room-accent))}
 .wayhouseRoom .enclaveInfo p{line-height:1.45}
 @media(prefers-reduced-motion:reduce){.frontierImpact{display:none!important}}
+/* A separately illustrated lodge for every island; foot positions stay on
+   the painted floor at desktop and portrait aspect ratios. */
+.wayhouseRoom .enclaveKeeper{top:27%;height:26%;left:41%}
+.wayhouseRoom .enclaveTile{height:9.2%}
+.wayhouseRoom .enclaveTile.roomTarget{outline:2px solid var(--room-accent);outline-offset:-2px;background:#cde9e52b}
+.wayhouseRoom .enclaveStage{background-position:center center}
+.wayhouseSurveyArt{aspect-ratio:1.8;background-size:cover;background-position:center;border-radius:12px}
+.wayhouseGalleryHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wayhouseGalleryHead h3{margin:4px 0;line-height:1.2}
+.wayhouseGalleryArrows{display:flex;gap:7px}
+.wayhouseGalleryArrows .btn{min-width:44px;min-height:44px;font-size:23px;margin:0}
+.wayhouseGalleryArt{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:12px;border:1px solid #c6b38c}
+.wayhouseGalleryStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.wayhouseGalleryStrip button{overflow:hidden;min-height:44px;min-width:0;display:grid;gap:4px;align-content:start;padding:2px 2px 5px;border:1px solid #bcae92;border-radius:8px;background:#f4eddf;color:#254051;font-weight:750}
+.wayhouseGalleryStrip button[aria-pressed=true]{border:2px solid #277d76;background:#e4f4e7}
+.wayhouseGalleryStrip img{display:block;width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;border-radius:5px}
+.wayhouseGalleryStrip span{font-size:11px;overflow-wrap:anywhere}
+.wayhousePreviewLink{display:block;border:0;background:none;color:#fff3cd;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:5px;box-shadow:none;font-weight:750}
+@media(max-width:440px){.wayhouseRoom .enclaveKeeper{height:24%;top:29%}.wayhouseGalleryStrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-contrast:more){.wayhouseRoom .roomLabel{background:#102030;border-color:#fff}.wayhouseGalleryStrip button{border-color:#254051}}
