@@ -32,12 +32,14 @@ file.write_text(source)
     '<a href="./">Open the game', '<a href="./#harbour">Open Harbour tales'))
 (here/'camp.html').write_text((here/'play.html').read_text().replace(
     '<a href="./">Open the game', '<a href="./#camp">Open Campfire stories'))
-(here/'captains.html').write_text((here/'play.html').read_text().replace(
-    "const destination = launcher===", "const destination = launcher==='captains.html'?'./#captains':launcher===").replace(
-    '<a href="./">Open the game','<a href="./#captains">Meet the captains'))
-(here/'trailrun.html').write_text((here/'play.html').read_text().replace(
-    "const destination = launcher===", "const destination = launcher==='trailrun.html'?'./#trailrun':launcher===").replace(
-    '<a href="./">Open the game','<a href="./#trailrun">Start a Trail Run'))
+# Give feature launches a fresh document URL even before a previously
+# installed worker understands fragment-only routes.
+for feature,caption in [('captains','Meet the captains'),('trailrun','Start a Trail Run')]:
+    launcher=feature+'.html'
+    target='./?v='+digest('index.html')[:12]+'#'+feature
+    (here/launcher).write_text((here/'play.html').read_text().replace(
+        "const destination = launcher===", f"const destination = launcher==='{launcher}'?'{target}':launcher===").replace(
+        '<a href="./">Open the game',f'<a href="{target}">{caption}'))
 names=['index.html','trailrun.html','captains.html','camp.html','harbour.html','cinema.html','squall.html','showdown.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)

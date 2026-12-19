@@ -41,7 +41,7 @@ async function launch(scope,online,page){
 }
 (async()=>{
  for(const scope of ['wildsong','wildfront'])for(const online of [true,false]){
-  for(const page of ['','index.html','?launch=1','index.html?v=old'])await launch(scope,online,page)
+  for(const page of ['','index.html','?launch=1','index.html?v=old','#trailrun','#captains','index.html#spar','?v=abc#trailrun'])await launch(scope,online,page)
  }
  console.log('Launch coherence passed both scopes online and offline, with empty caches, no redirects and no network calls.')
 })().catch(e=>{console.error(e);process.exitCode=1});

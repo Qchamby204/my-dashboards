@@ -116,7 +116,9 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const dir = request.url.startsWith(root) ? root : request.url.startsWith(base) ? base : null;
   if (!dir) return;
-  const path = request.url.slice(dir.length).split('?')[0];
+  // A navigation may retain the fragment of a deep link in request.url.
+  // It selects a view in the game, never a different resource.
+  const path = request.url.slice(dir.length).split(/[?#]/,1)[0];
   if (Object.hasOwn(GAME.art, path)) {
     event.respondWith(picture(GAME.art[path]));
     return;
