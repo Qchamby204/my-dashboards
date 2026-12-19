@@ -121,7 +121,9 @@ const touchpoints=(()=>{
   const hit=label.p&&!label.padded?label:pick(e,view);
   // During a redirect only a deliberate hit can open a conversation.
   // At rest let a full sprite beat the rim of a nearby label.
-  const p=hit.p&&!hit.padded?hit.p:moving?null:label.p||hit.p;
+  // A padded touch on broad scenery is much more likely to mean ground.
+  // Preserve exact artwork/sign hits and forgiving margins on small NPCs.
+  const p=hit.p&&!hit.padded?hit.p:moving?null:label.p||(hit.p?.who||hit.p?.mon||hit.p?.peek||hit.p?.buddy?hit.p:null);
   const bead=label.p&&p===label.p?null:wayfinder.capture(e,!hit.padded&&p);
   const [x,y]=view?view.inverse(clientX,clientY):
    [camX+(clientX-innerWidth/2)/unit,camY+(clientY-innerHeight/2)/unit];

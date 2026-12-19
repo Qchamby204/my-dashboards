@@ -1,4 +1,5 @@
 'use strict';
+// Expedition map release 81b3e42aabcaa084
 // Two launch locations, one versioned asset collection. Each installation
 // owns only its own pages and cache. Older home-screen icons still work.
 const root = self.registration.scope;

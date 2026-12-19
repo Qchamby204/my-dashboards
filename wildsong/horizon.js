@@ -16,7 +16,7 @@ const coastlineCamera=(()=>{
  function optics(w,h,unit,cx,cy){
   // y is positive towards the viewer. Forward projection and the inverse
   // used for taps share the same focal length and vanishing point.
-  const mid=w/2,centre=h*(w<h?.515:.545),line=-h*3.75;
+  const mid=w/2,centre=h*(w<h?.565:.575),line=-h*6.4;
   const depth=centre-line,pitch=unit*.936/depth;
   const ratio=y=>1/Math.max(.202,1-(y-cy)*pitch);
   const scale=y=>unit*ratio(y);
