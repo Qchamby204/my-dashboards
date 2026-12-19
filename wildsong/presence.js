@@ -4,7 +4,12 @@
 // contact line, upper silhouettes flex, and flight has separate wing tips.
 // This layer changes pixels only: it does not own collision or battle time.
 const creatureMotion=(()=>{
- const tau=2*Math.PI,active=new Map();let running=false,last=0;
+ const tau=2*Math.PI,active=new Map();let pending=false,last=0,watcher=null,watching=false;
+ // Static, exact source-band geometry is shared by every sprite.
+ const bands=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+ const bodyCore=bands(12,u=>Math.sin(Math.PI*u)),wingTips=bands(14,u=>Math.abs(2*u-1)**1.65);
+ const cuff=.82,personBands=(n,m)=>bands(n,u=>{u*=m;return [Math.sin(Math.PI*u),Math.sin(Math.PI*u*1.5)]});
+ const standingBands=personBands(12,1),torsoBands=personBands(10,cuff);
  const flexByGait={weight:.019,keyed:.027,skip:.044,pounce:.046,tide:.061,drift:.046};
  const bendByGait={weight:.022,keyed:.026,skip:.035,pounce:.04,tide:.022,drift:.027};
  // The observer is optional on older engines. It avoids forcing layout
@@ -12,7 +17,9 @@ const creatureMotion=(()=>{
  const visible=new Map();
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const entry of entries){if(visible.has(entry.target))visible.set(entry.target,entry.isIntersecting)}
+  schedule();
  }):null;
+ document.addEventListener?.('visibilitychange',()=>schedule());
  const low=()=>typeof motionLow!=='undefined'&&motionLow;
  function strip(z,im,sx,sy,sw,sh,x,y,w,h,vertical,shape,count=12){
   // Compute shared boundaries once. The tiny overlap avoids hairline
@@ -26,9 +33,9 @@ const creatureMotion=(()=>{
   const apply=(a,b,c,d,e,f)=>base?
    z.setTransform(A*a+C*b,B*a+D*b,A*c+C*d,B*c+D*d,A*e+C*f+E,B*e+D*f+F):
    z.transform(a,b,c,d,e,f);
-  let a=shape(0);
+  let a=shape(0,0);
   try{for(let i=0;i<count;i++){
-   const m=i/count,n=(i+1)/count,b=shape(n),f=n-m;
+   const m=i/count,n=(i+1)/count,b=shape(n,i+1),f=n-m;
    if(!base)z.save();
    if(vertical){
     const dx=w*f+b[0]-a[0],dy=b[1]-a[1];
@@ -52,8 +59,8 @@ const creatureMotion=(()=>{
   const exert=pose==='strike'?1.65:pose==='coil'?1.25:1;
   const a=strength*exert,sinP=Math.sin(p);
   if(gait==='wing'){
-   strip(z,im,sx,sy,sw,sh,x,y,w,h,true,u=>{
-    const wing=2*u-1,tip=Math.abs(wing)**1.65;
+   strip(z,im,sx,sy,sw,sh,x,y,w,h,true,(u,j)=>{
+    const wing=2*u-1,tip=wingTips[j];
     return [w*.012*a*wing*sinP,h*a*(.044*tip*Math.sin(p*1.65-wing*.48)-.013*sinP)]
    },14);return
   }
@@ -61,8 +68,8 @@ const creatureMotion=(()=>{
   // undulate through a travelling wave; quadrupeds compress their torso;
   // ghosts flex through their entire silhouette, not a rigid hover.
   const flex=flexByGait[gait]||.03,bend=bendByGait[gait]||.028;
-  strip(z,im,sx,sy,sw,sh,x,y,w,h,false,u=>{
-   const anchored=1-u,core=Math.sin(Math.PI*u),wave=Math.sin(p*1.28-u*(gait==='tide'?tau:2.55));
+  strip(z,im,sx,sy,sw,sh,x,y,w,h,false,(u,j)=>{
+   const anchored=1-u,core=bodyCore[j],wave=Math.sin(p*1.28-u*(gait==='tide'?tau:2.55));
    const dx=w*a*flex*(.58*anchored*Math.sin(p-u*.7)+.62*core*wave);
    const dy=h*a*bend*anchored*(.8*sinP+.2*Math.sin(p-u*4.5));
    return [dx,dy]
@@ -74,9 +81,9 @@ const creatureMotion=(()=>{
   const phi=t*.0024+id*.67,swing=Math.sin(stride)*pace,sinPhi=Math.sin(phi),lean=Math.sin(phi-.7),lift=Math.abs(swing);
   // A chest inhale, shoulder counter-shift and a planted pelvis;
   // cloth and hair lag the step. The lower stride tapers to the cuffs.
-  const shape=u=>{
-   const top=1-u,body=Math.sin(Math.PI*u)*sinPhi;
-   const dx=w*(.022*top*lean+.014*body+.040*swing*Math.sin(Math.PI*u*1.5)*top);
+  const shape=(u,band)=>{
+   const top=1-u,body=band[0]*sinPhi;
+   const dx=w*(.022*top*lean+.014*body+.040*swing*band[1]*top);
    const dy=h*(.012*top*sinPhi+.022*pace*top*lift);
    return [dx,dy]
   };
@@ -84,8 +91,8 @@ const creatureMotion=(()=>{
    // The articulated cuff is separate from the torso. One boot lifts
    // on each half cycle while the other stays on the contact plane.
    // Long coats finish at the same shared seam without a hard cut.
-   const cuff=.82,top=sh*cuff,base=shape(cuff),half=w*.5;
-   strip(z,im,0,0,sw,top,x-half,y-h,w,h*cuff,false,u=>shape(u*cuff),10);
+   const top=sh*cuff,base=shape(cuff,torsoBands[10]),half=w*.5;
+   strip(z,im,0,0,sw,top,x-half,y-h,w,h*cuff,false,(u,j)=>shape(u*cuff,torsoBands[j]),10);
    for(const sign of [-1,1]){
     const foot=Math.max(0,swing*sign),left=sign<0?0:sw*.5;
     strip(z,im,left,top,sw*.5,sh-top,x-half+(sign<0?0:half),y-h*(1-cuff),half,h*(1-cuff),false,u=>{
@@ -93,29 +100,59 @@ const creatureMotion=(()=>{
      return [base[0]*(1-ease)+w*.022*sign*swing*ease,base[1]*(1-ease)-h*.047*foot*ease]
     },4)
    }
-  }else strip(z,im,0,0,sw,sh,x-w*.5,y-h,w,h,false,shape,12);
+  }else strip(z,im,0,0,sw,sh,x-w*.5,y-h,w,h,false,(u,j)=>shape(u,standingBands[j]),12);
   return true
  }
  function mount(img,id,crowned){
   if(low()||typeof requestAnimationFrame!=='function'||!img?.parentElement?.append||!img.naturalWidth)return;
   const box=img.parentElement;if(active.has(img))return;
-  const cv=document.createElement('canvas'),z=cv?.getContext?.('2d');if(!z?.clearRect||!cv.classList)return;
-  cv.className='motionRig';cv.setAttribute('aria-hidden','true');cv.width=cv.height=320;box.append(cv);
+  const cv=document.createElement('canvas');if(!cv?.classList)return;
+  // Hidden alternate forms keep their CSS sheet, but need no backing
+  // surface until their first actual articulated frame.
+  cv.width=cv.height=0;
+  const z=cv.getContext?.('2d');if(!z?.clearRect)return;
+  cv.className='motionRig';cv.setAttribute('aria-hidden','true');box.append(cv);
   active.set(img,{cv,z,box,id,crowned});
   if(observer&&!visible.has(box)){visible.set(box,null);observer.observe(box)}
-  if(!running){running=true;requestAnimationFrame(tick)}
+  schedule()
+ }
+ function release(im,cv,box){
+   active.delete(im);
+   if(![...active.values()].some(other=>other.box===box)){observer?.unobserve(box);visible.delete(box)}
+   box.classList.remove('motionRigReady');
+   // Release backing storage promptly rather than waiting for GC.
+   cv.width=cv.height=0;cv.remove?.()
+ }
+ function prune(){
+  for(const [im,{cv,box}] of active)if(!im.isConnected||!cv.isConnected)release(im,cv,box)
+ }
+ function anyVisible(){
+  for(const shown of visible.values())if(shown!==false)return true;
+  return false
+ }
+ function schedule(){
+  // A sleeping chain still has to release detached rigs. Observe only
+  // child-list changes while asleep; intersection changes wake it.
+  // Older engines without both observers keep the original polling path.
+  const sleep=observer&&typeof MutationObserver==='function'&&document.body&&
+   (document.hidden||!anyVisible());
+  if(!active.size||sleep){
+   last=0;
+   if(active.size&&!watching){
+    watcher??=new MutationObserver(()=>{prune();schedule()});
+    watcher.observe(document.body,{childList:true,subtree:true});watching=true
+   }else if(!active.size&&watching){watcher.disconnect();watching=false}
+   return
+  }
+  if(watching){watcher.disconnect();watching=false}
+  if(!pending){pending=true;requestAnimationFrame(tick)}
  }
  function tick(t){
-  if(t-last<30){requestAnimationFrame(tick);return}last=t;
+  pending=false;
+  if(t-last<30){schedule();return}last=t;
   for(const [im,r] of active){
    const {cv,z,box,id,crowned}=r;
-   if(!im.isConnected||!cv.isConnected){
-    active.delete(im);
-    if(![...active.values()].some(other=>other.box===box)){observer?.unobserve(box);visible.delete(box)}
-    box.classList.remove('motionRigReady');
-    // Release backing storage promptly rather than waiting for GC.
-    cv.width=cv.height=0;cv.remove?.();continue
-   }
+   if(!im.isConnected||!cv.isConnected){release(im,cv,box);continue}
    if(low()||document.hidden){box.classList.remove('motionRigReady');continue}
    // Hidden alternate forms and inactive pages never draw. The CSS
    // exposure remains available if the canvas cannot produce a frame.
@@ -127,11 +164,12 @@ const creatureMotion=(()=>{
    const local=t+id*97,frame=braced?2:anticipate?(ascendantArt.has(id)?2:1):battlePresence.frame(id,local,crowned);
    const size=im.naturalWidth/2;
    if(!size)continue;
+   if(!cv.width)cv.width=cv.height=320;
    z.clearRect(0,0,cv.width,cv.height);
    draw(z,im,(frame%2)*size,(frame>>1)*size,size,size,0,0,cv.width,cv.height,id,local,anticipate?'coil':'idle',braced?.25:1);
    box.classList.add('motionRigReady')
   }
-  if(active.size){requestAnimationFrame(tick)}else{running=false;last=0}
+  schedule()
  }
  // Ordinary attacks still use their independently painted key poses.
  // Add an anatomy-specific compress/release/follow-through track without

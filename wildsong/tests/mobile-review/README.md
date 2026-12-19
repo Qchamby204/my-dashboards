@@ -238,3 +238,50 @@ reused all 509 cached artwork packs and retained all four save/checkpoint
 records. The evicted skyline was rebuilt offline with the identical
 pixel hash. No artwork, attack animation or service-worker cache policy
 was changed.
+
+## Phase 9: shared articulation geometry and dormant hidden rigs
+
+Baseline: publicly deployed Phase 8 reconciled with the island landmark
+release (d93fb94, f6678fe10244aae2). Candidate: ed2d7f7cef8dbd56.
+No strip, contact plane, artwork resolution, pose exposure, movement,
+combat clock, CSS fallback, or save/cache format has changed. Fixed
+source-band sine/power values are computed once, using the same original
+inputs and arithmetic order. New canvas elements start at zero dimensions
+and get the same 320×320 backing surface immediately before their first
+paint. Already-painted hidden rigs keep their last frame. If intersection
+and mutation observers are available, an entirely hidden rig set sleeps,
+wakes on intersection/document visibility, and releases detached canvases
+via a scoped child-list observer while asleep. Older engines continue
+polling. There is intentionally no quality or frame-rate downgrade.
+
+```sh
+node wildsong/tests/rig-scheduling.cjs
+node wildsong/tests/mobile-review/rig-geometry.cjs /tmp/wildfront-baseline
+# Serve baseline on 8835 and candidate on 8836 using serve.py, then:
+node wildsong/tests/mobile-review/rig-scheduling.cjs 8835 8836
+node wildsong/tests/mobile-review/field-scheduling.cjs 8835 8836 --candidate-only
+node wildsong/tests/mobile-review/in-place-update.cjs 8837 /tmp/wildfront-baseline "$PWD" /tmp/wildfront-update-root --skyline
+```
+
+The paired geometry fixture compares exact Canvas source/destination
+rectangles and transform arguments: 3,384 creature poses across all
+282 species and 640 standing/walking NPC poses across all 80 cast IDs
+(107,912 identical recorded commands). Counted runtime Math.sin calls
+fell from 153,156 to 118,368 for creatures (-22.7%) and 17,920 to 1,920
+for NPCs (-89.3%); one-time setup costs 61 sine calls. Wing-tip powers
+are also shared. These are operation counts, not total renderer time.
+
+Paired mobile Chromium (390×844, DPR 3, touch) compared 20 fixed-time
+pixel hashes for representative creature idle/coil/strike poses and NPC
+standing/walking poses. All were identical. In a disposable four-rig
+fixture containing two visible originals and two concealed alternate
+forms, measured backing dimensions corresponded to 1,638,400 versus
+819,200 RGBA bytes (estimated 0.78 MiB not needed until first reveal;
+not measured whole-browser/GPU memory). After all rigs were hidden, the
+original ran 178 callbacks over three one-second windows, versus zero
+in the candidate. Both alternate forms subsequently painted at 320×320;
+all four surfaces released on removal, including removal while asleep.
+No page errors. A real same-origin offline upgrade reused all 509 packs
+and preserved four save/checkpoint records; offline skyline hashes
+matched. No physical iPhone, GPU memory, battery or whole-frame FPS
+measurement was made.
