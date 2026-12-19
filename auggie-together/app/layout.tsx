@@ -4,10 +4,11 @@ import "./suite-theme.css";
 import "./nature.css";
 import "./wonder.css";
 import "./polish.css";
+import "./rhythm.css";
 
 export const metadata: Metadata = {
   title: "Auggie · Together",
-  description: "A little care, shared. Feeds, diapers, sleep, and the days in between.",
+  description: "Wake windows, play and sleep in one shared journal.",
   appleWebApp: { capable: true, title: "Auggie", statusBarStyle: "default" },
   icons: {
     icon: [
