@@ -285,3 +285,63 @@ No page errors. A real same-origin offline upgrade reused all 509 packs
 and preserved four save/checkpoint records; offline skyline hashes
 matched. No physical iPhone, GPU memory, battery or whole-frame FPS
 measurement was made.
+
+## Phase 10: reuse terrain classifications and waterfall seeds
+
+Baseline: published Phase 9 (d65ad99, ed2d7f7cef8dbd56).
+Candidate: 982671e970cc5624. A terrain section now reads each of the
+196 cells in its existing 14×14 apron once and classifies land, road,
+and paving into a temporary byte mask. This changes neither the
+contour tracer nor the logical grid. A fresh snapshot is built for
+every cold section, including after a bridge or terrain edit. No
+cross-island terrain cache is added. Waterfall streak, foam and spray
+seeds are computed once for the exact original inputs. No animation
+is frozen, simplified, or drawn at a lower resolution.
+
+```sh
+node wildsong/tests/landscape-masks.cjs
+node wildsong/tests/landforms.cjs
+# Serve the candidate using serve.py on 8839, then:
+node wildsong/tests/mobile-review/paired-landmarks.cjs 8839 /tmp/wildfront-baseline "$PWD"
+node wildsong/tests/mobile-review/field-scheduling.cjs 8839 8841 --candidate-only
+node wildsong/tests/mobile-review/in-place-update.cjs 8840 /tmp/wildfront-baseline "$PWD" /tmp/wildfront-update-root --skyline
+```
+
+The deterministic contour oracle tested 456 section configurations
+including negative boundaries and in-place bridge edits. It matched
+451,306 path commands exactly; repeated terrain reads fell from
+459,930 to 89,376 (-80.6%). In the actual browser, 32 cold sections
+across all eight live-generated island boards had identical pixel
+hashes, with complete section-builder terrain reads dropping from
+55,693 to 27,541 (-50.5%). The original waterfall issued 107
+deterministic rd calls per visible frame; the candidate incurs 107
+on first reveal of the first island, 68 on first reveal of each other
+island, and zero on warm frames. The 48 waterfall pixel comparisons
+(three timestamps in both ordinary and reduced-motion modes on
+all eight islands) were identical, and the moving timestamps differed.
+
+Paired mobile Chromium (390×844, DPR 3, touch), same page and decoded
+art, alternating ABBA BAAB: median of eight island trial medians for
+four cold section builds was 8.90 → 7.88 ms (-11.5%); for 80 waterfall
+submissions, 4.35 → 3.88 ms (-10.9%). Timings are noisy (some islands'
+medians regressed); they measure isolated JavaScript/Canvas submission
+and allocation, not presented GPU FPS. Pixel hashes were read back
+separately. There is a small additional retained waterfall seed table,
+at most 13 shared streaks and 17 spray records per island; the 196-byte
+cell mask is transient. No new large canvas or decoded artwork cache.
+No physical iPhone, total memory, thermal or battery measurement was
+made.
+
+Reconciled before publication with the concurrently released diagonal-run,
+companion-greeting and NPC animation update (956ea95, c567ea97385eea73).
+The two production renderer files were unchanged on the new base;
+regenerated release fe27d74e4a7afeca includes all 513 artwork packs and
+530 app files. The paired comparison was repeated on the new base:
+all 80 pixel hashes still matched, and complete terrain reads remained
+55,693 → 27,541. The concurrent-load timing run was 11.15 → 11.30 ms
+for section builds and 5.48 → 5.70 ms for waterfall submissions, so
+the earlier favorable timings are not consistent speedups. Treat
+the operation reduction as the reliable finding. The real offline
+in-place upgrade reused 513/513 packages, preserved four test saves,
+and reproduced the same skyline pixels. The touch movement, animated
+battle and victory return browser checks passed on the new candidate.

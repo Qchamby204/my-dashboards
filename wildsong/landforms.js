@@ -4,7 +4,9 @@
 // The bank is baked into world-space ground sections. The falls and terrace
 // occupy existing scenic space and never participate in hit or route tests.
 const landforms=(()=>{
- let art=null,isle=-1;
+ let art=null,isle=-1,streaks;
+ const spraySeeds=[];
+ const glints=[null,[.52,.56],[.50,.29],null,[.6,.26],[.52,.25],null,[.53,.45]];
  const profiles=[
   // river side, town side, stream centre at lip/base, lip elevation, half-width, light, reflected colour
   [ 1, 1,.54,.56,.48,.078,'#d2f9ff','#1786cf'],
@@ -74,7 +76,7 @@ const landforms=(()=>{
   if(!t||motionLow)return;
   // Pinpoints of reflected light on pearl, quartz, ice and brass.
   if(i===1||i===2||i===4||i===5||i===7){
-   const [a,b]=[null,[.52,.56],[.50,.29],null,[.6,.26],[.52,.25],null,[.53,.45]][i];
+   const [a,b]=glints[i];
    const phase=.5+.5*Math.cos(t*.003+i);
    haze(z,x+(a-.5)*w,y-h*b,u*(.22+.16*phase),u*.32,profiles[i][6]+'88')
   }
@@ -98,6 +100,10 @@ const landforms=(()=>{
   if(view){c.beginPath();c.rect(0,view.edge,innerWidth,innerHeight);c.clip()}
   c.translate(x-w*.5,y-w);c.scale(w,w);
   const flow=motionLow?0:t*(i===2?.00048:.00124);
+  // Geometry and seeds are time-independent. Keep the exact numbers,
+  // opacity, paths and reflection ordering; only advance the flow phase.
+  streaks??=Array.from({length:13},(_,j)=>[rd(j,1),rd(j,5)-.5,.003+rd(j,8)*.005]);
+  const spray=spraySeeds[i]??=Array.from({length:17},(_,k)=>[rd(i,k),rd(k,19)-.5,.032+.07*rd(k,37),.003+.006*rd(11,k)]);
   haze(c,.53,.957,.61,.118,'#061835cf');
   haze(c,base,1,.34,.128,light+'aa');
   // Reflect the actual fall in fading, offset bands across the water.
@@ -110,9 +116,9 @@ const landforms=(()=>{
   c.drawImage(art,0,0,384,384,0,0,1,1);
   c.lineCap='round';
   for(let j=0;j<13;j++){
-   const f=(flow+rd(j,1))%1,d=(rd(j,5)-.5)*spread*2;
+   const [seed,offset,width]=streaks[j],f=(flow+seed)%1,d=offset*spread*2;
    const x=top+(base-top)*f+d,y=lip+(.928-lip)*f;
-   c.strokeStyle=foam;c.lineWidth=.003+rd(j,8)*.005;
+   c.strokeStyle=foam;c.lineWidth=width;
    c.globalAlpha=Math.sin(f*Math.PI)*.56;
    c.beginPath();c.moveTo(x,y);c.lineTo(x+(base-top)*.1,y+.023+.035*f);c.stroke()
   }
@@ -124,9 +130,9 @@ const landforms=(()=>{
   }
   c.fillStyle=foam;
   for(let k=0;k<17;k++){
-   const p=(flow*.94+rd(i,k))%1,d=rd(k,19)-.5;
+   const [seed,d,lift,radius]=spray[k],p=(flow*.94+seed)%1;
    c.globalAlpha=(1-p)*.92;
-   c.beginPath();c.arc(base+d*(.19+p*.28),.971-Math.sin(p*2.7)*(.032+.07*rd(k,37))+p*.04,.003+.006*rd(11,k),0,Math.PI*2);c.fill()
+   c.beginPath();c.arc(base+d*(.19+p*.28),.971-Math.sin(p*2.7)*lift+p*.04,radius,0,Math.PI*2);c.fill()
   }
   c.restore()
  }

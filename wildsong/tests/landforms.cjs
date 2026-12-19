@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const fixture=[],calls=[];
-let depth=0;
+let depth=0,seedCalls=0;
 const c=new Proxy({
  save(){depth++},restore(){assert(--depth>=0)},
  createRadialGradient(){return {addColorStop(){}}},
@@ -15,7 +15,7 @@ const c=new Proxy({
  }
 },{get(obj,k){return obj[k]??((...a)=>{assert(a.every(Number.isFinite));calls.push([k,...a])})}});
 const game={c,S:{i:0},south:()=>30,bridgeX:34,innerWidth:390,innerHeight:740,R:32,
- motionLow:false,rd:(x,y)=>(Math.sin(x*45.37+y*21.85)*23245%1+1)%1,
+ motionLow:false,rd:(x,y)=>{seedCalls++;return (Math.sin(x*45.37+y*21.85)*23245%1+1)%1},
  Image:class {constructor(){fixture.push(this)}}};
 const art=vm.runInNewContext(read('landforms.js')+'\nlandforms',game);
 const catalog=vm.runInNewContext(read('catalog.js')+'\nGAME');
@@ -44,10 +44,11 @@ for(let i=0;i<8;i++){
  assert(art.garden({x:30+([4,6,7].includes(i)?-3.8:3.8),y:38.4,dressing:'bloom'},i));
  assert(!art.garden({x:30,y:38.4,dressing:'bloom'},i));
  game.motionLow=true;
- const still=draw(101);
- assert(still.some(cmd=>cmd[0]===url&&cmd[4]===384));assert.deepEqual(draw(835),still);
+ seedCalls=0;const still=draw(101);
+ assert.equal(seedCalls,i===0?107:68,'only the initial fixed waterfall seeds');seedCalls=0;
+ assert(still.some(cmd=>cmd[0]===url&&cmd[4]===384));assert.deepEqual(draw(835),still);assert.equal(seedCalls,0,'warm river seed reuse');
  game.motionLow=false;
- assert.notDeepEqual(draw(101),draw(835));
+ assert.notDeepEqual(draw(101),draw(835));assert.equal(seedCalls,0,'moving river seed reuse');
  art.terrace(c,32,100,300,32,i);assert.equal(depth,0);
  art.release();assert.deepEqual(draw(905),[]);assert(!art.onLip({x,y:22,obj:4},i))
 }
