@@ -429,6 +429,24 @@ const islandLandscape=(()=>{
   }
   return bins
  }
+ // Land, road and paved contours share the same 14×14 section apron.
+ // Classify each logical cell once per build. The snapshot is local to
+ // the section, so new bridges, gates and board replacements stay fresh.
+ function sectionContours(x,y){
+  const side=span+4,left=x-2,top=y-2,hub=south(),bell=bellCoast();
+  const masks=new Uint8Array(side*side);
+  for(let v=0;v<side;v++)for(let u=0;u<side;u++){
+   const a=left+u,b=top+v,k=terrain(a,b);
+   let flags='~='.includes(k)?0:1;
+   if(k===':'){
+    flags|=2;
+    if(bell&&a>=42&&a<=58&&b>=39&&b<=55||Math.abs(a-hub)<=10&&b>=39||b<=18)flags|=4
+   }
+   masks[v*side+u]=flags
+  }
+  const at=(a,b)=>masks[(b-top)*side+a-left];
+  return {dry:(a,b)=>(at(a,b)&1)!==0,road:(a,b)=>(at(a,b)&2)!==0,paved:(a,b)=>(at(a,b)&4)!==0}
+ }
  function section(x,y,names){
   const i=S.i,palette=palettes[i],fallback=climates[i],a=x*R,b=y*R;
   const image=document.createElement('canvas');
@@ -436,7 +454,7 @@ const islandLandscape=(()=>{
   const z=image.getContext('2d'),scale=px/R;
   z.setTransform(scale,0,0,scale,-a*scale,-b*scale);z.lineJoin='round';
   const [grass,earth,paving,sea]=names.map((name,n)=>coastPattern(name,[9,7,6,10][n]*R,z)||fallback[[0,3,3,4][n]]);
-  const dry=(u,v)=>!'~='.includes(terrain(u,v)),land=contour(x,y,dry,7);
+  const cells=sectionContours(x,y),dry=cells.dry,land=contour(x,y,dry,7);
   const wash=names[0]==='grass'?['#24874d24','#d7eb5926','#ab5345d1','#195f4488','#b6781d50','#dceeffea','#5a588fce','#ef921689'][i]:palette[0];
   if(land.rim.length||!dry(x,y)){
    z.fillStyle=sea;z.fillRect(a,b,span*R,span*R);
@@ -453,9 +471,8 @@ const islandLandscape=(()=>{
    if(terrain(Math.floor((cx-du*6)/R),Math.floor((cy-dv*6)/R))===':')continue;
    bloom(z,i,cx-du*5,cy-dv*4+3,13+r*12,rd(cx+5,cy-2))
   }
-  const road=contour(x,y,(u,v)=>terrain(u,v)===':',5.5,true);
-  const paved=contour(x,y,(u,v)=>terrain(u,v)===':'&&(
-   bellCoast()&&u>=42&&u<=58&&v>=39&&v<=55||Math.abs(u-south())<=10&&v>=39||v<=18),1.4);
+  const road=contour(x,y,cells.road,5.5,true);
+  const paved=contour(x,y,cells.paved,1.4);
   if(land.rim.length){z.save();z.clip(land.line)}
   paths(z,road,paved,earth,paving,palette);
   if(land.rim.length)z.restore();
