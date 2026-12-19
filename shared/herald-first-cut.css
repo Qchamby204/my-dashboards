@@ -1,0 +1,40 @@
+/* The quick edit and the full assembly desk operate on the same takes. */
+#view #hc #ha #hf-cut {margin:0 0 var(--hc-gap);min-width:0;overflow-wrap:anywhere}
+#view #hc #ha :is(#hf-cut h2,.ha-result video,.hf-review,#ha-files) {scroll-margin-top:calc(env(safe-area-inset-top) + 100px)}
+#view #hc #ha #hf-cut h2 {margin:0}
+#view #hc #ha #hf-cut h2:focus {outline:none}
+#view #hc #hf-cut .hf-top {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#view #hc #hf-count {font:650 1rem/1.4 var(--neo-font);color:var(--hud-hue);font-variant-numeric:tabular-nums}
+#view #hc #ha :is(#hf-cut,.hf-review) p {font:450 .96rem/1.45 var(--neo-font);margin:7px 0 0;color:var(--neo-muted);text-wrap:pretty}
+#view #hc #ha #hf-cut :is(p,.hc-actions):empty {display:none}
+#view #hc #ha #hf-cut [role=status]:not(:empty) {font-weight:600;color:var(--hud-hue)}
+#view #hc #ha [data-hfcut] {min-height:44px;white-space:normal!important;touch-action:manipulation;overflow-wrap:anywhere}
+#view #hc #ha [data-hfcut]:not([disabled]):active {filter:brightness(.9)}
+#view #hc #ha [data-hfcut]:disabled {opacity:.6}
+#view #hc #ha [data-hfcut]:focus-visible {outline:3px solid var(--hud-hue)!important;outline-offset:2px}
+#view #hc #ha #hf-render {border-top:1px solid var(--neo-line);margin-top:16px;padding-top:12px;min-width:0}
+#view #hc #hf-render .hc-field {min-width:0;margin:0 0 10px;contain:inline-size}
+#view #hc #hf-lead {min-width:0;width:100%}
+#view #hc #hf-notes div {white-space:pre-line;overflow-wrap:anywhere;font-size:1rem;line-height:1.5}
+#view #hc #hf-edits:not(:empty) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 18px;margin-top:10px}
+#view #hc #ha #hf-edits button {
+  appearance:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+  min-width:0;width:100%;background:transparent!important;border:0!important;border-top:1px solid var(--neo-line)!important;
+  text-align:left;padding:8px 0!important;border-radius:0!important;box-shadow:none!important;letter-spacing:normal;
+  font:600 1rem/1.35 var(--neo-font)!important;color:var(--neo-ink)!important;text-transform:none
+}
+#view #hc #hf-edits button small {display:block;color:var(--neo-muted);font-size:.875rem;font-weight:500}
+#view #hc #hf-edits button strong {color:var(--hud-hue);font-size:.97rem;font-variant-numeric:tabular-nums}
+#view #hc #ha .hf-review {margin-top:14px;padding:14px;background:var(--hc-tint);border-radius:16px}
+#view #hc #ha .hf-review h3 {margin:0}
+#view #hc #ha .hf-review p {color:var(--neo-ink)}
+#view #hc #ha #hf-cut .hf-info {font-size:.88rem}
+@media (min-width:54rem){
+  #view #hc #ha #hf-body:has(#hf-render:not([hidden])) {display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
+  #view #hc #ha #hf-body>* {min-width:0;grid-column:1}
+  #view #hc #ha #hf-body #hf-render {grid-column:2;grid-row:1/7;border-top:0;border-left:1px solid var(--neo-line);padding:0 0 0 24px;margin-top:12px}
+}
+@media(max-width:30rem) {
+  #view #hc #ha :is(#hf-render,.hf-apply,.hf-review) .hc-btn {flex:1 1 11rem}
+  #view #hc #ha #hf-analysis .hc-btn {flex:1 1 7rem;padding-inline:8px!important}
+}

@@ -1,0 +1,35 @@
+/* Keep one compact source picker above the per-take editor. */
+#view #hc #ha-import {margin-bottom:var(--hc-gap);min-width:0}
+#view #hc #ha-import:empty,#view #hc #ha-import[hidden],#view #hc #ha-import [hidden],
+#view #hc #ha-import :is(small,p):empty {display:none!important}
+#view #hc #ha-import :is(.hi-head,.hi-file) {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px
+}
+#view #hc #ha-import .hi-head>div {flex:1 1 15rem;min-width:0}
+#view #hc #hi-label {display:block;font:700 1.125rem/1.34 var(--neo-font);scroll-margin-top:calc(env(safe-area-inset-top) + 108px)}
+#view #hc #ha-import :is(p,small) {
+  display:block;margin:5px 0 0;font:450 .94rem/1.42 var(--neo-font);
+  color:var(--neo-muted);letter-spacing:normal;overflow-wrap:anywhere
+}
+#view #hc #ha-import .hi-item {padding:12px 0;border-top:1px solid var(--neo-line);min-width:0}
+#view #hc #ha-import #hi-rows:not(:empty) {margin-top:15px}
+#view #hc #ha-import .hi-file span {min-width:0;flex:1 1 6rem;font-weight:620;overflow-wrap:anywhere}
+#view #hc #ha-import .hc-field {margin:3px 0;contain:inline-size}
+#view #hc #ha-import button {min-height:44px;max-width:100%;touch-action:manipulation;white-space:normal!important;overflow-wrap:anywhere}
+#view #hc #ha-import button[data-hi=play] {padding:7px 6px!important;background:transparent!important;border-color:transparent!important}
+#view #hc #ha-import button:active {filter:brightness(.9)}
+#view #hc #ha-import :is(select,button):disabled {opacity:.58}
+#view #hc #ha-import :is(select,button):focus-visible {outline:2px solid var(--hud-hue)!important;outline-offset:2px}
+#view #hc #ha-import .hi-item:has([aria-invalid=true]) small {color:var(--neo-accent);font-weight:650}
+#view #hc #ha-import select[aria-invalid=true] {border-color:var(--neo-accent)!important}
+#view #hc #ha-import video {display:block;max-height:46vh;width:100%;max-width:26rem;margin:10px auto 0;background:#101920;border-radius:14px;object-fit:contain}
+#view #hc #hi-status {font-weight:570;color:var(--neo-ink);padding-top:12px;border-top:1px solid var(--neo-line)}
+#view #hc #ha-import .hc-actions {margin-top:12px}
+@media(min-width:42rem){
+  #view #hc #ha-import .hi-item {display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,30%);column-gap:24px;align-items:center}
+  #view #hc #ha-import .hi-item :is(small,video) {grid-column:1/-1}
+}
+@media(max-width:30rem){
+  #view #hc #ha-import .hi-head>button {width:100%}
+  #view #hc #ha-import .hc-actions button {flex:1 0 auto;padding-inline:12px!important}
+}

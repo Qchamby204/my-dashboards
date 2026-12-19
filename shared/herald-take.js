@@ -23,6 +23,24 @@
     }
     return merged;
   }
+  // Only shorten silence supported by the audio scan. A conflict with a
+  // transcript or a user's mark vetoes that particular edit, not the whole take.
+  function quietPlan(s,items){
+    const none={start:s.start,end:s.end,pauses:0,seconds:0,additions:[]};
+    if(!s.valid||s.dirty||s.cancelPending||!(s.end>s.start))return none;
+    const reserved=items.filter(c=>c.selected||c.keep||c.kind!=='pause');
+    const clear=(a,b)=>!reserved.some(c=>c.end>a&&c.start<b)&&
+      !s.words?.some(w=>w.end>a&&w.start<b);
+    const range=s.suggestion;
+    const start=range?.start>s.start+.2&&range.start<s.end&&clear(s.start,range.start)?range.start:s.start;
+    const end=range?.end<s.end-.2&&range.end>s.start&&clear(range.end,s.end)?range.end:s.end;
+    const additions=items.filter(c=>c.kind==='pause'&&!c.selected&&!c.keep&&
+      c.start>=start&&c.end<=end&&c.end-c.start>=.05&&clear(c.start,c.end));
+    const before=s.end-s.start-sum(active(items,s.start,s.end));
+    const after=end-start-sum(active([...items,...additions.map(c=>({...c,selected:true}))],start,end));
+    if(after<.1-1e-8||before-after<.05-1e-8)return none;
+    return {start,end,pauses:additions.length,seconds:before-after,additions};
+  }
   function groups(words){
     const lines=[];
     for(let i=0;i<words.length;i++){
@@ -159,8 +177,8 @@
           items.push({...c,kind:'manual',text:''});
         }
         for(const {start,end,text} of candidates.slice(0,100)){
-          const selected=old.some(c=>c.selected&&c.start===start&&c.end===end);
-          items.push({kind,start,end,text,selected});
+          const prev=old.find(c=>c.start===start&&c.end===end);
+          items.push({kind,start,end,text,selected:!!prev?.selected,keep:!!prev?.keep});
         }
         items.sort((a,b)=>a.start-b.start);
       }
@@ -205,6 +223,8 @@
           items.forEach((c,i)=>c.selected=prev[i]);recompute();
           feedback.textContent='Keep at least 0.1 seconds of footage.';draw();return;
         }
+        // A user who restores a pause has opted to keep it, even after a rescan.
+        items.forEach((c,i)=>{if(c.kind==='pause'&&c.selected!==prev[i])c.keep=!c.selected;});
         feedback.textContent='';changed();
       }
       function captions(refreshOnly=false){
@@ -250,7 +270,7 @@
         draw();
       }
       async function run(action,file){
-        if(task||busy()||closed)return;
+        if(task||busy()||closed)return false;
         stopPreview();s.video.pause();
         const status=action==='quiet'?sound:note;
         const op={s,stop,note:status};task=op;sync();
@@ -263,17 +283,48 @@
             if(task===op)addWords(E.parse(text),'Imported captions');
           }else{
             const {mono,peak}=await decode(s.file,s.length);
-            if(task!==op)return;
-            if(action==='quiet'){scan(peak);return;}
+            if(task!==op)return false;
+            if(action==='quiet'){scan(peak);return true;}
             status.textContent='Starting transcription…';
             const words=await recognise(mono,op);
             if(task===op){scan(peak);addWords(words,'English transcript');}
           }
+          return task===op;
         }catch(e){
           if(task===op)status.textContent=e?.message||'Try a shorter recording or import captions.';
+          return false;
         }finally{
           if(task===op){task=null;stop.hidden=true;sync();}
         }
+      }
+      function proposal(){
+        const {start,end,pauses,seconds}=quietPlan(s,items);
+        return {start,end,pauses,seconds};
+      }
+      function applyQuiet(){
+        if(closed||busy()||task)return null;
+        const {start,end,seconds,additions}=quietPlan(s,items);
+        if(!seconds)return null;
+        const first=s.row.querySelector('.ha-in'),last=s.row.querySelector('.ha-out');
+        const before={start:s.start,end:s.end,suggestion:s.suggestion};
+        const fields=[first.value,last.value,sound.textContent,apply.hidden,feedback.textContent];
+        const previous=items;
+        stopPreview();s.video.pause();
+        if(s.start!==start)first.value=String(start);
+        if(s.end!==end)last.value=String(end);
+        Object.assign(s,{start,end,suggestion:null});
+        items=items.map(c=>additions.includes(c)?{...c,selected:true}:c);
+        apply.hidden=true;sound.textContent=time(seconds)+' of quiet footage removed.';
+        feedback.textContent='';changed();
+        let undone=false;
+        return ()=>{
+          if(undone||closed||task||busy()||s.dirty)return false;
+          undone=true;
+          stopPreview();s.video.pause();
+          Object.assign(s,before);items=previous;
+          [first.value,last.value,sound.textContent,apply.hidden,feedback.textContent]=fields;
+          changed();return true;
+        };
       }
       function insert(){
         const val=selector=>{
@@ -392,7 +443,7 @@
         const visible=items.filter(inside);
         return {pauses:visible.filter(c=>c.kind==='pause').length,restarts:visible.filter(c=>c.kind==='restart').length};
       };
-      return {trim,remove,inspect,report,scan:()=>run('quiet'),transcribe:()=>run('speech')};
+      return {trim,remove,inspect,report,proposal,applyQuiet,scan:()=>run('quiet'),transcribe:()=>run('speech')};
     }
     function dispose(){
       stopPreview();if(task)abort(task.s);
@@ -400,5 +451,5 @@
     }
     return {attach,lock,dispose,stopPreview,pending:()=>!!task,cancel:()=>{if(task)abort(task.s);}};
   }
-  globalThis.HeraldTake=Object.freeze({active,groups,corrected,workspace});
+  globalThis.HeraldTake=Object.freeze({active,quietPlan,groups,corrected,workspace});
 })();
