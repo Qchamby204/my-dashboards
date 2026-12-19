@@ -35,8 +35,7 @@ const trainerStandoff=(()=>{
   c.save();c.globalAlpha=.24*k;
   const shade=c.createRadialGradient(w*.5,h*.52,h*.19,w*.5,h*.52,Math.hypot(w,h)*.62);
   shade.addColorStop(0,'#00000000');shade.addColorStop(1,'#0a1426');c.fillStyle=shade;c.fillRect(0,view?.edge||0,w,h);
-  c.globalAlpha=.8*k;c.fillStyle='#101b2a';const band=Math.min(13,h*.016);
-  c.fillRect(0,view?.edge||0,w,band*k);c.fillRect(0,h-band*k,w,band*k);c.restore()
+  c.restore()
  }
  return {active,begin,owns,pose,advance,cancel,frame}
 })();

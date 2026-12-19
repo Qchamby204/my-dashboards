@@ -192,7 +192,9 @@ function renderMap(t){
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(view)drawables.push(...streetBanners());
  const tags=[],baseUnit=u;
- for(let p of drawables.sort((a,b)=>a.y-b.y)){
+ // Challenge actors stay readable when the large scenic overlays cross a
+ // walkable lane. Their real ground positions and hit targets are unchanged.
+ for(let p of drawables.sort((a,b)=>Number(!!a.challenge)-Number(!!b.challenge)||a.y-b.y)){
  if(view&&!view.visible(p.y))continue;
  if(p.streamer){hangBunting(p,t,view);continue}
  const u=view?view.scale(p.y+.43):baseUnit;
@@ -201,7 +203,7 @@ function renderMap(t){
  if(view){
   if(y<view.edge+hh*.012)continue;
   c.globalAlpha=lim((y-view.edge-hh*.012)/(hh*.084),.01,1);
-  if(!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
+  if(!p.challenge&&!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
  if(p.id==='camp'&&onMainland()&&firelight.draw(p,t,x,y,u,palX)){
   if(showTag(p)||p===focus)tags.push([firelight.tag(p),x,y-u*3.4-5]);
@@ -275,11 +277,11 @@ function renderMap(t){
  if(!illustration&&!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!illustration&&!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
  if(view){
   const bx=X(palX,buddyY+.43);
-  if(!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<Y(ty)+u*.28&&
+  if(!p.challenge&&!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<Y(ty)+u*.28&&
    (Math.abs(x-X(tx,ty+.43))<w*.43+baseUnit*.39||!mount()&&Math.abs(x-bx)<w*.42+baseUnit*.28)){
    c.globalAlpha*=lim(.17+.72*((Y(ty)+u*.28-y+h)/u<.32?1-(Y(ty)+u*.28-y+h)/u/.32:0),.17,1)
   }
- }else if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
+ }else if(!p.challenge&&!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
  if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h,p.mon||p.buddy?null:im,mirrored);
  const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
