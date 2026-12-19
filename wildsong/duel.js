@@ -163,6 +163,7 @@ async function attack(own,k,closing=false){
  if(m.p){
  let crit=Math.random()<(m.fx==='lucky'?.31:.066);let dmg=damage(a,b,m,s,t,powered,crit,.9+Math.random()*.16);
  dmg=tacticalDamage(own,dmg,powered,m);b.hp-=dmg;
+ if(typeof frontierLife!=='undefined')frontierLife.impact(own,m,dmg,crit||powered||m.p>=60);
  if(!b.hp)battleCoda.down(!own,b.id,m.t);
  if(dmg>0&&(powered||m.p>=60||!own&&heavyTurn())&&!(B.guarding&&!own))strikeMark(own,m);
  if(powered){text=closing?m.name+'!':'Charged! '+text;B.sang=true}

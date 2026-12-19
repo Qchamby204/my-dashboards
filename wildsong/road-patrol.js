@@ -2,7 +2,7 @@
 // Route challengers: fixed posts, grounded field actors and a real sightline.
 // Their own ID range keeps existing story battles and save flags intact.
 const roadPatrol=(()=>{
- const FIRST=20,COAST=14,PASSAGE=8,COUNT=COAST+PASSAGE;
+ const FIRST=20,COAST=14,PASSAGE=8,COUNT=COAST+PASSAGE+4;
  // Avoid using story actors or the two walking villagers as challengers
  // on their own island. Other portraits serve as original trainer archetypes.
  const onDuty=[
@@ -16,7 +16,7 @@ const roadPatrol=(()=>{
   [7,16,17,18,23,24,25,26,27,31,32,34,35,39,41,46,47]
  ];
  const given=['Aven','Noa','Kellan','Riva','Bex','Tess','Olin','Edda','Cai','Marn','Arlo','Sola','Reeve','Iris','Niko','Tara','Mossan','Veda','Rian','Fia','Kest','Nolan','Sena','Joss','Nara','Tobin','Lysa','Marek','Zia','Bryn','Ansel','Iona','Juna','Verin','Perrin','Hana','Kyr','Mela','Talon','Nessa','Daro','Elsa','Renn','Cleo'];
- const titles=['Trail Scout','Field Researcher','Ridge Runner','Young Tamer','Expedition Guide','Wildlife Ranger','Trail Courier','Warden Cadet','Forager','Pathfinder','Route Captain','Wayfarer','Peak Scout','Veteran Tamer','Hiker','Forest Scout','Creek Ranger','Camp Challenger','Cliff Walker','Pass Tamer','Trail Veteran','Summit Guide'];
+ const titles=['Trail Scout','Field Researcher','Ridge Runner','Young Tamer','Expedition Guide','Wildlife Ranger','Trail Courier','Warden Cadet','Forager','Pathfinder','Route Captain','Wayfarer','Peak Scout','Veteran Tamer','Hiker','Forest Scout','Creek Ranger','Camp Challenger','Cliff Walker','Pass Tamer','Trail Veteran','Summit Guide','Roaming Ranger','Wildlife Tamer','Expedition Scout','Frontier Captain'];
  const lines=[
   'I’ve been practising out here. Let’s see how far we’ve both come!',
   'A good trainer knows the terrain and their partners. Show me what you’ve learned.',
@@ -39,7 +39,11 @@ const roadPatrol=(()=>{
   'The climb toughens us up. Let’s test our partners.',
   'I’ve been waiting at this crossing for someone up for a challenge.',
   'The wild trails make strong trainers. Show me yours.',
-  'Take a breath before the next stretch. I’m not going easy on you.'
+  'Take a breath before the next stretch. I’m not going easy on you.',
+  'I patrol this trail to learn the habits of the wildlings. Ready for a match?',
+  'I was on my way to the next settlement. Let’s test our partners!',
+  'There are excellent trainers all over this island. Show me what you have learned.',
+  'The open trail is our arena. Let’s have a friendly challenge.'
  ];
  function data(n,i=S.i){
   const k=n-FIRST;
@@ -47,7 +51,7 @@ const roadPatrol=(()=>{
   // Canonical travelling characters, kept distinct on each island.
   const pool=Array.from({length:68},(_,j)=>16+j).filter(j=>!onDuty[i].includes(j)&&![53,64,65,81,82,83].includes(j));
   const actor=pool[(k+i*7)%pool.length];
-  const base=areas[i].l,early=k<4,pass=k>=COAST;
+  const base=areas[i].l,early=k<4||k===22,pass=k>=COAST&&k<COAST+PASSAGE;
   const level=lim(base+(early?(k<2?-1:0):pass?1+(k%3):k<10?1+(k%2):3+(k%2)),3,60);
   const roots=[...new Set([...areas[i].w,...areas[i].extra,...starBases(i),...longLines.filter(f=>f.isle===i).map(f=>f.first)])];
   const teamSize=i===0&&early?1:i<3||early?2:2+(k%3===2?1:0);
@@ -209,7 +213,7 @@ const roadPatrol=(()=>{
  function total(){return areas.reduce((sum,_,i)=>sum+count(i),0)}
  function openJournal(){
   const available=landmarks.filter(p=>p.roadWatch);
-  modal('Route challengers','<div class="stack"><h3>'+areas[S.i].n+' · '+count()+'/'+COUNT+' defeated</h3><p>Cross an undefeated trainer’s marked line of sight to battle. Win once and they will no longer stop you.</p><div class="waypoints">'+available.map(p=>'<button onclick="go(\''+p.id+'\')">'+ico(done(p)?'check':'star')+' '+p.label+' · Lv. '+data(p.trainer).level+'</button>').join('')+'</div><small>'+total()+' / '+(COUNT*8)+' route trainers defeated across all islands.</small></div>',journal);
+  modal('Route challengers','<div class="stack"><h3>'+areas[S.i].n+' · '+count()+'/'+COUNT+' defeated</h3><p>Cross an undefeated trainer’s marked line of sight to battle. Roaming trainers patrol short paths. Win once and they will no longer stop you.</p><div class="waypoints">'+available.map(p=>'<button onclick="go(\''+p.id+'\')">'+ico(done(p)?'check':'star')+' '+p.label+' · Lv. '+data(p.trainer).level+'</button>').join('')+'</div><small>'+total()+' / '+(COUNT*8)+' route trainers defeated across all islands.</small></div>',journal);
  }
  return {count,total,journal:openJournal,FIRST,COAST,PASSAGE,COUNT,data,place,sight,intercept,restore,approach,victory,paint,marker}
 })();

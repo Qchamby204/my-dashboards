@@ -1,0 +1,24 @@
+// Focused cache regression for the new shell assets at both launch paths.
+// The previous pack manifest stays intact; this does not download all art.
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const {webcrypto}=require('node:crypto'),base=path.join(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(base,p));
+const sha=require('node:crypto').createHash;
+async function check(branded){
+ const shared='https://example.org/my-dashboards/wildsong/',root=branded?new URL('../wildfront/',shared).href:shared;
+ const disk=new Map(),events={};let online=true;
+ const storage={match:async k=>disk.get(k)?.clone(),put:async(k,v)=>disk.set(k,v),keys:async()=>[...disk.keys()].map(url=>({url})),delete:async k=>disk.delete(k)};
+ const local=url=>path.join('..',new URL(url,root).pathname.slice('/my-dashboards/'.length));
+ const env=vm.createContext({self:{registration:{scope:root},addEventListener:(n,f)=>events[n]=f,clients:{claim:async()=>{}}},fetch:async url=>{if(!online)throw Error('offline');return new Response(read(local(url)))},crypto:webcrypto,Response,URL,Blob,console,caches:{open:async()=>storage,keys:async()=>[],delete:async()=>{}},importScripts:f=>vm.runInContext(read(local(f)).toString(),env)});
+ vm.runInContext(read(local('sw.js')).toString(),env);
+ function cache(file){let resp;events.fetch({request:{url:new URL(file,root).href,method:'GET'},respondWith:p=>resp=p});assert(resp,file);return resp}
+ const html=read(local('index.html')).toString(),paths=[...html.matchAll(/(?:src|href)="([^"]*frontier-life\.(?:js|css)\?v=[\w]+)"/g)].map(m=>m[1]);
+ assert.equal(paths.length,2);const data=vm.runInContext('GAME',env);
+ assert.equal(Object.keys(data.art).length,2726);
+ for(const p of paths){const name=p.replace('../wildsong/','');assert(data.files.includes(name));const buf=read(local(p));assert.equal(sha('sha256').update(buf).digest('hex').slice(0,12),p.split('=')[1]);assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),buf)}
+ online=false;
+ for(const p of paths)assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),read(local(p)));
+ console.log(branded?'Wildfront':'Legacy game','new assets load and remain available offline');
+}
+(async()=>{await check(false);await check(true)})().catch(e=>{console.error(e);process.exitCode=1});

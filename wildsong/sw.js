@@ -1,5 +1,5 @@
 'use strict';
-// Ranger assignments release f88dffe043266303
+// Frontier life release ea5e9c790bbf7423
 // Two launch locations, one versioned asset collection. Each installation
 // owns only its own pages and cache. Older home-screen icons still work.
 const root = self.registration.scope;

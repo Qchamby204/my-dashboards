@@ -56,7 +56,7 @@ function go(id,direct=false){
  if(mode!=='map')return;
  path=[];onArrival=null;targetTile=null;
  closeUI();let p=thingsMap.get(id);if(!p)return;
- if(bellCoast()&&S.haven?.explore&&p.rangerSite===undefined&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
+ if(bellCoast()&&S.haven?.explore&&p.rangerSite===undefined&&!p.wayhouse&&!p.roaming&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
  if(p.special&&mount()!=='fly'&&mount()!==p.special)return rideTo(id);
  let r=bestTrail(p);if(!r){toast(!railMode()&&!bridgeOpen()&&!vaultMode?'The crossing is closed. Check your journal.':'Find a path around the water.');return}
  if(!direct&&firstWalk()&&id===taskId()&&r.length>4)return pointToGoal();
@@ -130,7 +130,7 @@ function draw(t){
  if(clock){
  clock=Math.max(0,clock-dt);tx=S.x+(oldX-S.x)*clock/stepMs;ty=S.y+(oldY-S.y)*clock/stepMs;buddyX=oldX+(fromX-oldX)*clock/stepMs;buddyY=oldY+(fromY-oldY)*clock/stepMs;
  if(!clock){
- if(bellCoast())portWalk();if(keyCoast())keyStep();if(onMainland()){discoverTrail();visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();nearby();redrawCompass();pointGuide();save();
+ if(bellCoast())portWalk();if(keyCoast())keyStep();if(onMainland()){discoverTrail();visitDistrict();coastHourStep()}if(onSounding())driftWildling();travelBond();footstep();if(typeof frontierLife!=='undefined')frontierLife.advance(t);nearby();redrawCompass();pointGuide();save();
  if(firstShoreStep())return;
  if(trainerIntercept(t))return;
  if(wildMeadow.arrive())return;
@@ -187,9 +187,10 @@ function renderMap(t){
  fieldNature.begin(t,X,Y,u,view);
  harbourLife.begin();
  trailMotion.ground(t,X,Y,u,view);
+ if(typeof frontierLife!=='undefined')frontierLife.weather(t,X,Y,u,view);
  if(typeof roadPatrol!=='undefined')roadPatrol.paint(t,X,Y,u,view);
  const palX=trailMotion.followerX();
- const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
+ const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):typeof frontierLife!=='undefined'?frontierLife.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
  if(typeof rangerExpeditions!=='undefined')drawables.push(...rangerExpeditions.animals(t));
@@ -212,6 +213,7 @@ function renderMap(t){
   if(showTag(p)||p===focus)tags.push([firelight.tag(p),x,y-u*3.4-5]);
   continue
  }
+ if(p.wayhouse){const h=frontierLife.drawLodge(p,t,x,y,u);if(h&&(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.6))tags.push([p,x,y-h-6]);continue}
  if(p.rangerAnimal){rangerExpeditions.drawAnimal(p,t,x,y,u);continue}
  if(p.rangerSite!==undefined){
   const h=rangerExpeditions.drawSite(p,t,x,y,u,view);
@@ -344,6 +346,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(onMainland()&&thingsMap.get(id)?.wayhouse)return enclaves.enter(2);
  if(onMainland()&&thingsMap.get(id)?.rangerSite!==undefined)return rangerExpeditions.inspect(thingsMap.get(id).rangerSite);
  if(onMainland()&&thingsMap.get(id)?.living!==undefined)return livingWorld.observe(thingsMap.get(id).living);
  if(vaultMode&&atFamilyStop(id))return familyProblem();

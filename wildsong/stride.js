@@ -149,10 +149,10 @@ const fieldStride=(()=>{
   if(running){
    if(!effort)phase=S.steps%2;
    phase=(phase+travel/1.28)%2;
-   effort=Math.min(1,effort+travel/.38);
+   effort=Math.min(1,effort+travel/.27);
    if(travel>.001)gait.lean+=(dx/travel-gait.lean)*(1-Math.exp(-travel/.29))
   }else{
-   effort=Math.max(0,effort-dt/76);
+   effort=Math.max(0,effort-dt/108);
    if(!effort)gait.lean=0
   }
  }
@@ -161,8 +161,8 @@ const fieldStride=(()=>{
  }
  function side(){return (active()?Math.floor(phase):S.steps)%2?1:-1}
  function lean(){return active()?gait.lean*effort:0}
- function pose(){return beat()>.30?side()>0?2:0:1}
- function lift(t){return beat()*.048+Math.sin(t*.004)*.014*(1-effort)}
+ function pose(){return beat()>.23?side()>0?2:0:1}
+ function lift(t){return beat()*.063+Math.sin(t*.004)*.012*(1-effort)}
  function park(){
   // Put the centre of the idle portrait between adjacent ground targets.
   // Keep the existing shoulder position if that bank is blocked.

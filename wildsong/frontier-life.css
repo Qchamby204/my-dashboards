@@ -1,0 +1,20 @@
+/* All effects are bounded to the encounter stage; no layout reflow or input blockers. */
+#field .frontierImpact{position:absolute;z-index:13;width:var(--extent);height:var(--extent);transform:translate(-50%,-50%);pointer-events:none;contain:layout style;isolation:isolate}
+.frontierImpact span{position:absolute;inset:15%;border:2px solid var(--impact);border-radius:50%;box-shadow:0 0 12px var(--impact),inset 0 0 9px var(--impact);animation:frontierShock .49s cubic-bezier(.12,.65,.2,1) both}
+.frontierImpact i{position:absolute;top:46%;left:46%;width:12%;height:8%;transform-origin:center;background:var(--impact);box-shadow:0 0 5px var(--impact);clip-path:polygon(0 50%,100% 0,79% 50%,100% 100%);animation:frontierShard .46s ease-out var(--delay) both}
+.frontierImpact.element1 i,.frontierImpact.element4 i{border-radius:100% 0;clip-path:none;height:12%}
+.frontierImpact.element2 i{clip-path:polygon(0 60%,35% 0,58% 52%,100% 15%,83% 100%,22% 100%)}
+.frontierImpact.element3 i{border-radius:50%;height:12%;clip-path:none;background:transparent;border:2px solid var(--impact)}
+.frontierImpact.element5 i{clip-path:polygon(0 38%,52% 0,38% 50%,100% 51%,49% 100%,57% 56%)}
+.frontierImpact.element6 i,.frontierImpact.element7 i{height:13%;clip-path:polygon(50% 0,100% 45%,66% 100%,0 62%)}
+.frontierImpact.element8 i{border-radius:50%;clip-path:none;opacity:.7;filter:blur(1px)}
+.frontierImpact.element9 i{height:13%;clip-path:polygon(50% 0,65% 37%,100% 50%,65% 63%,50% 100%,35% 63%,0 50%,35% 37%)}
+@keyframes frontierShock{0%{transform:scale(.18);opacity:.92}100%{transform:scale(1.75);opacity:0}}
+@keyframes frontierShard{0%{transform:rotate(var(--angle)) translateX(0) scale(.45);opacity:0}22%{opacity:.95}100%{transform:rotate(var(--angle)) translateX(calc(var(--extent)*.62)) scale(.15);opacity:0}}
+.wayhouseRoom .roomLabel{font-weight:800;background:#162830e8;color:#fff5dd;border:1px solid #d9c7a06b;border-radius:5px;padding:3px 5px;max-width:106px;white-space:normal;line-height:1.15;text-align:center;text-overflow:clip}
+.wayhouseRoom .enclaveDpad button,.wayhouseRoom .enclaveExit{min-height:44px;min-width:44px}
+.wayhouseRoom .enclaveTile.roomObject:active .enclaveProp{opacity:.78}
+.wayhouseRoom .enclaveStage{border:1px solid #d8c39987;box-shadow:inset 0 0 30px #08111e5c}
+.wayhouseRoom .roomOn{filter:drop-shadow(0 0 4px var(--room-accent))}
+.wayhouseRoom .enclaveInfo p{line-height:1.45}
+@media(prefers-reduced-motion:reduce){.frontierImpact{display:none!important}}

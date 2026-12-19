@@ -133,7 +133,8 @@ function evolutionPainter(stage,e,family){
     line(far,ink,14,.21*burst);line(far,'#fffadd',3,.75*burst)
    }
   }
-  if(sec>=2.16&&sec<3.09)land(sec)
+  if(sec>=2.16&&sec<3.09)land(sec);
+  if(typeof frontierLife!=='undefined')frontierLife.evolutionFrame(far,near,sec,t,seed,final)
  }
 }
 function playEvolution(stage,e,family,reveal){
