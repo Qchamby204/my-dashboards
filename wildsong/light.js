@@ -175,9 +175,9 @@ function drawFieldLabels(tags,focus,t,u){
  for(const [p,x,y] of tags.sort((a,b)=>rank(a[0])-rank(b[0]))){
   if(hitSigns.length>=max)break;
   const main=p.id===focus?.id,d=dist(p);
-  const important=p.trainer!==undefined||p.sight!==undefined||p.print!==undefined||p.cache!==undefined;
+  const important=p.living!==undefined||p.trainer!==undefined||p.sight!==undefined||p.print!==undefined||p.cache!==undefined;
   if(!main&&(moving||d>(important?5.7:3.05)))continue;
-  const done=p.trainer!==undefined&&has('trainer'+p.trainer+'-')||p.id.startsWith('seal')&&has(p.id+'-');
+  const done=p.living!==undefined&&livingWorld.done(p.living)||p.trainer!==undefined&&has('trainer'+p.trainer+'-')||p.id.startsWith('seal')&&has(p.id+'-');
   const s=(done?'✓ ':'')+p.label;
   const size=lim(Math.round(u*.26),main?15:13,main?18:16);
   c.font='bold '+size+'px Nunito, sans-serif';

@@ -67,6 +67,7 @@ function islandNotes(){
  ${bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():''}${onMainland()?fieldLink()+almanacLink():''}${!vaultMode?watchLink():''}
  ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${!vaultMode?lanternLink()+ticketButton():''}
  ${courierButtons()}${legendButton()}
+ ${onMainland()&&typeof livingWorld!=='undefined'?btn('Living islands · '+livingWorld.count()+'/3','livingWorld.journal()','small sea'):''}
  ${(onMainland()||isPassage())&&typeof roadPatrol!=='undefined'?btn('Route challengers • '+roadPatrol.count(i)+'/22','roadPatrol.journal()','small sea'):''}
  <details class="posted"><summary>Off the main trail</summary><div class="stack">
  <p><b>${sideJobs[i][0]}</b> • ${S.harbourTales?.[i]?.gift!=null?'Return to '+thingsJob()+' to replay the film.':has('villager')?'Return to '+thingsJob()+' to choose a gift.':'Help '+thingsJob()+' in town or record '+names[sideJobs[i][2]]+' in your guide.'}</p>

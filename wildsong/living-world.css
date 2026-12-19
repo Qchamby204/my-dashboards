@@ -1,0 +1,25 @@
+/* The discovery plate uses the actual two in-world illustrations, not
+   a new rendering of the object. Reduced-motion leaves the active view. */
+.livingDetail{display:grid;gap:12px}
+.livingPlate{position:relative;isolation:isolate;overflow:hidden;height:clamp(148px,34vh,260px);border-radius:15px;background:radial-gradient(ellipse at 50% 71%,var(--life-ink),#18374b 72%);border:1px solid #d3c9a3;box-shadow:inset 0 0 32px #071d34b5}
+.livingPlate img{position:absolute;inset:5% 4% 0;width:92%;height:95%;object-fit:contain;filter:drop-shadow(0 7px 9px #071b3490)}
+.livingPlate .livingActive{animation:lifeReveal 7s ease-in-out infinite}
+.livingPlate .livingRest{animation:lifeRest 7s ease-in-out infinite}
+.livingPlate>span{position:absolute;left:10px;top:10px;font-size:12px;font-weight:900;padding:5px 9px;background:#122f43;border:1px solid #f5e9be8c;border-radius:20px;color:#fff5d6}
+@keyframes lifeReveal{0%,26%,94%,100%{opacity:0}35%,85%{opacity:1}}
+@keyframes lifeRest{0%,26%,94%,100%{opacity:1}35%,85%{opacity:0}}
+.livingSeen{display:flex;justify-content:center;gap:14px}
+.livingSeen>div{display:flex;align-items:center;gap:7px;font-weight:800;min-width:0}
+.livingSeen img{width:50px;height:50px;object-fit:contain}
+.livingSeen small{font-size:12px}
+.livingDetail p{margin:0;line-height:1.45}
+.livingNote{font-size:12px;font-weight:900;background:#174c54;color:#e0f8e9;padding:10px 12px;border-radius:9px;text-align:center}
+.livingProgress{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:10px;background:#153b50;color:#fff4d1;gap:6px}
+.livingProgress small{color:#ddf1e9}
+button.livingCard{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:8px 10px;border-radius:13px;min-height:72px}
+.livingCard img{width:80px;height:66px;object-fit:contain;flex:none}
+.livingCard span{display:grid;gap:4px;flex:1;min-width:0}
+.livingCard small{font-size:12px}
+.livingCard svg{flex:none;width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.livingPlate .livingActive{animation:none;opacity:1}.livingPlate .livingRest{animation:none;opacity:0}}
+.livingPlate.lifeStill .livingActive{animation:none;opacity:1}.livingPlate.lifeStill .livingRest{animation:none;opacity:0}

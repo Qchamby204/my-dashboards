@@ -2015,6 +2015,70 @@
   "art/people-motion-4e1309563ff387de.zip": [
    344478,
    "4e1309563ff387de65852624cce736c3134fbcb4473ee206487e8cc9ca6f1484"
+  ],
+  "art/living-world-eb1dcce76f446b28.zip": [
+   214470,
+   "eb1dcce76f446b28681ad475d283fad32e9b0ca6908b2fc43baa0e45b3e48572"
+  ],
+  "art/living-world-6295ad983505488d.zip": [
+   443434,
+   "6295ad983505488d4096e18c57361c4dcceecfec68cf092fd028b2d61d07a943"
+  ],
+  "art/living-world-fbb6d7cf03de58e8.zip": [
+   226926,
+   "fbb6d7cf03de58e84b1a18d60c6810400840e0d66e3f29d37fb20c3b77eb07e4"
+  ],
+  "art/living-world-e77bbcc2a55c8405.zip": [
+   444336,
+   "e77bbcc2a55c84056a364d174ef072d137d79577a7824d994c26733687d1fced"
+  ],
+  "art/living-world-93a5627602c72c4e.zip": [
+   313928,
+   "93a5627602c72c4e84c8fc8a2e8e382e2418479aa28bf88be0eece02b2005e61"
+  ],
+  "art/living-world-457ffa015ff4a632.zip": [
+   162906,
+   "457ffa015ff4a6321d89402b4784f78b907072b10bae4a4eadcfbb6ea83af8ff"
+  ],
+  "art/living-world-a16e2b5bb2ca290c.zip": [
+   431770,
+   "a16e2b5bb2ca290c075ff8390bb926c0d6ca271f8508f129cd37a85d176b0e38"
+  ],
+  "art/living-world-28576e2847b608c3.zip": [
+   251624,
+   "28576e2847b608c3fa7e686b525b2fd39fbbdd4dfc7b140179151a3b39e81e02"
+  ],
+  "art/living-world-0d015e7a41bc085c.zip": [
+   379666,
+   "0d015e7a41bc085cba3277ebcdd43771fa09421e6f822a40dec3295f4fd22e2f"
+  ],
+  "art/living-world-d76d9d7015f486eb.zip": [
+   163366,
+   "d76d9d7015f486eb500f81e5f1e9fc2dedf5bc76c85b0c8e63c3566e2cb45b39"
+  ],
+  "art/living-world-185db5e76ddcef40.zip": [
+   365974,
+   "185db5e76ddcef407560b4db26f4ddaaa8ccbf6e8b5b2c372275aa726b166fc0"
+  ],
+  "art/living-world-00cae8d98c16fbb4.zip": [
+   175264,
+   "00cae8d98c16fbb4914290a02fb0638e1f1117a3e0ad171cadbd44ac404c54c2"
+  ],
+  "art/living-world-04536f3b6e0b3c5b.zip": [
+   392560,
+   "04536f3b6e0b3c5b332e4543fa475c62ab226ddf13e4ece11a520e7059739d69"
+  ],
+  "art/living-world-d32db002aa35e338.zip": [
+   209758,
+   "d32db002aa35e338f99caabe97fef464a50be83bc2db728127ad3e370307088e"
+  ],
+  "art/living-world-07d9b279f752f826.zip": [
+   394598,
+   "07d9b279f752f8260737fedd39f3a7aa416b8e27dabf613f5e4afbb185568b7b"
+  ],
+  "art/living-world-f5a5f3e77fa9ba33.zip": [
+   178098,
+   "f5a5f3e77fa9ba33c0ceede3cd69e3a83e833c4596392aaba6a5e95f83fb778d"
   ]
  },
  "art": {
@@ -17577,6 +17641,246 @@
    "art/people-motion-4e1309563ff387de.zip",
    320198,
    23042
+  ],
+  "living/0-0-0.webp": [
+   "art/living-world-eb1dcce76f446b28.zip",
+   47,
+   104144
+  ],
+  "living/0-0-1.webp": [
+   "art/living-world-eb1dcce76f446b28.zip",
+   104238,
+   110084
+  ],
+  "living/0-1-0.webp": [
+   "art/living-world-6295ad983505488d.zip",
+   47,
+   122280
+  ],
+  "living/0-1-1.webp": [
+   "art/living-world-6295ad983505488d.zip",
+   122374,
+   132900
+  ],
+  "living/0-2-0.webp": [
+   "art/living-world-6295ad983505488d.zip",
+   255321,
+   83810
+  ],
+  "living/0-2-1.webp": [
+   "art/living-world-6295ad983505488d.zip",
+   339178,
+   103982
+  ],
+  "living/1-0-0.webp": [
+   "art/living-world-fbb6d7cf03de58e8.zip",
+   47,
+   112008
+  ],
+  "living/1-0-1.webp": [
+   "art/living-world-fbb6d7cf03de58e8.zip",
+   112102,
+   114676
+  ],
+  "living/1-1-0.webp": [
+   "art/living-world-e77bbcc2a55c8405.zip",
+   47,
+   118100
+  ],
+  "living/1-1-1.webp": [
+   "art/living-world-e77bbcc2a55c8405.zip",
+   118194,
+   120602
+  ],
+  "living/1-2-0.webp": [
+   "art/living-world-e77bbcc2a55c8405.zip",
+   238843,
+   101368
+  ],
+  "living/1-2-1.webp": [
+   "art/living-world-e77bbcc2a55c8405.zip",
+   340258,
+   103804
+  ],
+  "living/2-0-0.webp": [
+   "art/living-world-93a5627602c72c4e.zip",
+   47,
+   71876
+  ],
+  "living/2-0-1.webp": [
+   "art/living-world-93a5627602c72c4e.zip",
+   71970,
+   78684
+  ],
+  "living/2-1-0.webp": [
+   "art/living-world-93a5627602c72c4e.zip",
+   150701,
+   76716
+  ],
+  "living/2-1-1.webp": [
+   "art/living-world-93a5627602c72c4e.zip",
+   227464,
+   86190
+  ],
+  "living/2-2-0.webp": [
+   "art/living-world-457ffa015ff4a632.zip",
+   47,
+   71678
+  ],
+  "living/2-2-1.webp": [
+   "art/living-world-457ffa015ff4a632.zip",
+   71772,
+   90986
+  ],
+  "living/3-0-0.webp": [
+   "art/living-world-a16e2b5bb2ca290c.zip",
+   47,
+   104832
+  ],
+  "living/3-0-1.webp": [
+   "art/living-world-a16e2b5bb2ca290c.zip",
+   104926,
+   111454
+  ],
+  "living/3-1-0.webp": [
+   "art/living-world-a16e2b5bb2ca290c.zip",
+   216427,
+   106144
+  ],
+  "living/3-1-1.webp": [
+   "art/living-world-a16e2b5bb2ca290c.zip",
+   322618,
+   108878
+  ],
+  "living/3-2-0.webp": [
+   "art/living-world-28576e2847b608c3.zip",
+   47,
+   125136
+  ],
+  "living/3-2-1.webp": [
+   "art/living-world-28576e2847b608c3.zip",
+   125230,
+   126246
+  ],
+  "living/4-0-0.webp": [
+   "art/living-world-0d015e7a41bc085c.zip",
+   47,
+   89372
+  ],
+  "living/4-0-1.webp": [
+   "art/living-world-0d015e7a41bc085c.zip",
+   89466,
+   95670
+  ],
+  "living/4-1-0.webp": [
+   "art/living-world-0d015e7a41bc085c.zip",
+   185183,
+   87180
+  ],
+  "living/4-1-1.webp": [
+   "art/living-world-0d015e7a41bc085c.zip",
+   272410,
+   106982
+  ],
+  "living/4-2-0.webp": [
+   "art/living-world-d76d9d7015f486eb.zip",
+   47,
+   76676
+  ],
+  "living/4-2-1.webp": [
+   "art/living-world-d76d9d7015f486eb.zip",
+   76770,
+   86448
+  ],
+  "living/5-0-0.webp": [
+   "art/living-world-185db5e76ddcef40.zip",
+   47,
+   88312
+  ],
+  "living/5-0-1.webp": [
+   "art/living-world-185db5e76ddcef40.zip",
+   88406,
+   88684
+  ],
+  "living/5-1-0.webp": [
+   "art/living-world-185db5e76ddcef40.zip",
+   177137,
+   92802
+  ],
+  "living/5-1-1.webp": [
+   "art/living-world-185db5e76ddcef40.zip",
+   269986,
+   95714
+  ],
+  "living/5-2-0.webp": [
+   "art/living-world-00cae8d98c16fbb4.zip",
+   47,
+   83934
+  ],
+  "living/5-2-1.webp": [
+   "art/living-world-00cae8d98c16fbb4.zip",
+   84028,
+   91088
+  ],
+  "living/6-0-0.webp": [
+   "art/living-world-04536f3b6e0b3c5b.zip",
+   47,
+   93590
+  ],
+  "living/6-0-1.webp": [
+   "art/living-world-04536f3b6e0b3c5b.zip",
+   93684,
+   99850
+  ],
+  "living/6-1-0.webp": [
+   "art/living-world-04536f3b6e0b3c5b.zip",
+   193581,
+   97040
+  ],
+  "living/6-1-1.webp": [
+   "art/living-world-04536f3b6e0b3c5b.zip",
+   290668,
+   101618
+  ],
+  "living/6-2-0.webp": [
+   "art/living-world-d32db002aa35e338.zip",
+   47,
+   103798
+  ],
+  "living/6-2-1.webp": [
+   "art/living-world-d32db002aa35e338.zip",
+   103892,
+   105718
+  ],
+  "living/7-0-0.webp": [
+   "art/living-world-07d9b279f752f826.zip",
+   47,
+   86582
+  ],
+  "living/7-0-1.webp": [
+   "art/living-world-07d9b279f752f826.zip",
+   86676,
+   89738
+  ],
+  "living/7-1-0.webp": [
+   "art/living-world-07d9b279f752f826.zip",
+   176461,
+   108256
+  ],
+  "living/7-1-1.webp": [
+   "art/living-world-07d9b279f752f826.zip",
+   284764,
+   109560
+  ],
+  "living/7-2-0.webp": [
+   "art/living-world-f5a5f3e77fa9ba33.zip",
+   47,
+   87792
+  ],
+  "living/7-2-1.webp": [
+   "art/living-world-f5a5f3e77fa9ba33.zip",
+   87886,
+   90064
   ]
  }
 }
