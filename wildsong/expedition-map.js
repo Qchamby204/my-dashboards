@@ -4,7 +4,7 @@
 const expeditionMap=(()=>{
  const dims=[900,520],steps4=[[0,1],[-1,0],[0,-1],[1,0]];
  const palette={'.':'#6c997d',':':'#d6bd90','g':'#42826a','=':'#e3c79a','~':'#294962','X':'#344b49','^':'#67757e'};
- const categories=[['all','All places'],['trainers','Trainers'],['services','Services']];
+ const categories=[['all','All places'],['trainers','Trainers'],['services','Services'],['surveys','Surveys']];
  let model=null,board=null,position=null,viewMode='near',filter='all',policy='trail',selected=null,view=null,sites=[],routes=null;
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
  // Bounded bucket Dijkstra gives one consistent cost field for every marker
@@ -46,11 +46,11 @@ const expeditionMap=(()=>{
  const isService=p=>/^(rest|shop|home|inn|studio|lodge|market|heal|camp|clinic|ferry|pier|dock|post|station|ship)/i.test(p.id||'');
  const isTrainer=p=>p.roadWatch||p.trainer!=null||/^coach\d+$/.test(p.id||'');
  const cleared=p=>p.roadWatch&&has('trainer'+p.trainer+'-');
- function category(p){return isTrainer(p)?'trainers':isService(p)?'services':'places'}
+ function category(p){return p.rangerSite!==undefined?'surveys':isTrainer(p)?'trainers':isService(p)?'services':'places'}
  function markers(){
   const id=taskId();
   return landmarks.filter(p=>p.id&&active(p)&&(!p.legend||foundLair(p.legend))&&(!p.mon||isTrainer(p)||onSounding()||onVoltridgeRoute()))
-   .map(p=>({p,id:p.id,x:p.x,y:p.y,label:p.label||'Field landmark',cat:category(p),goal:p.id===id,cleared:cleared(p)}))
+   .map(p=>({p,id:p.id,x:p.x,y:p.y,label:p.label||'Field landmark',cat:category(p),goal:p.id===id,cleared:cleared(p)||p.rangerSite!==undefined&&rangerExpeditions.done(p.rangerSite)}))
  }
  function includes(m){return m.goal||filter==='all'||m.cat===filter}
  function makeRoutes(){routes=search(W,H,S.x,S.y,passable,terrain,policy==='trail')}
@@ -113,10 +113,10 @@ const expeditionMap=(()=>{
    z.beginPath();z.arc(X(plan.x),Y(plan.y),8,0,Math.PI*2);z.fillStyle='#fff1a3';z.fill();z.strokeStyle='#122b3b';z.lineWidth=2;z.stroke()
   }
   function dot(m,r){
-   const x=X(m.x),y=Y(m.y),color=m.goal?'#ffe28b':m.cat==='trainers'?(m.cleared?'#a7bac0':'#ff9462'):m.cat==='services'?'#82e2ce':'#dbe4d0';
+   const x=X(m.x),y=Y(m.y),color=m.goal?'#ffe28b':m.cat==='trainers'?(m.cleared?'#a7bac0':'#ff9462'):m.cat==='services'?'#82e2ce':m.cat==='surveys'?(m.cleared?'#a7dba6':'#d5b7ff'):'#dbe4d0';
    z.beginPath();z.arc(x,y,r,0,Math.PI*2);z.fillStyle=color;z.fill();z.strokeStyle='#173143';z.lineWidth=2.4;z.stroke();
    z.fillStyle='#152d42';z.font='bold '+Math.max(10,Math.round(r*1.45))+'px system-ui';z.textAlign='center';z.textBaseline='middle';
-   z.fillText(m.goal?'★':m.cat==='trainers'?(m.cleared?'✓':'!'):m.cat==='services'?'+':'·',x,y+.4);
+   z.fillText(m.goal?'★':m.cat==='trainers'?(m.cleared?'✓':'!'):m.cat==='services'?'+':m.cat==='surveys'?(m.cleared?'✓':'◆'):'·',x,y+.4);
    if(selected?.id&&selected.id===m.id){z.beginPath();z.arc(x,y,r+3.5,0,Math.PI*2);z.strokeStyle='#fff8d6';z.lineWidth=2;z.stroke()}
   }
   const shown=sites.filter(m=>includes(m)&&visible(m.x,m.y)).sort((a,b)=>Number(a.goal)-Number(b.goal)||Number(a.id===selected?.id)-Number(b.id===selected?.id));
@@ -138,7 +138,7 @@ const expeditionMap=(()=>{
   const list=sites.filter(includes).map(m=>({...m,distance:Math.hypot(m.x-S.x,m.y-S.y),plan:choosePlan(m)}))
    .sort((a,b)=>Number(b.goal)-Number(a.goal)||Number(a.cleared)-Number(b.cleared)||Number(!!b.plan)-Number(!!a.plan)||a.distance-b.distance);
   const matches=list.slice(0,12);
-  el.innerHTML=matches.length?matches.map(m=>'<button class="expeditionPlace '+(selected?.id===m.id?'active':'')+'" data-destination="'+escape(m.id)+'"><span class="expeditionDot '+(m.goal?'goal':m.cat)+(m.cleared?' cleared':'')+'">'+(m.goal?'★':m.cat==='trainers'?(m.cleared?'✓':'!'):m.cat==='services'?'+':'·')+'</span><span>'+escape(m.label)+'</span><small>'+(m.plan?m.plan.steps.length+' steps':'Locked')+'</small></button>').join(''):'<small>No matching landmarks in this area.</small>';
+  el.innerHTML=matches.length?matches.map(m=>'<button class="expeditionPlace '+(selected?.id===m.id?'active':'')+'" data-destination="'+escape(m.id)+'"><span class="expeditionDot '+(m.goal?'goal':m.cat)+(m.cleared?' cleared':'')+'">'+(m.goal?'★':m.cat==='trainers'?(m.cleared?'✓':'!'):m.cat==='services'?'+':m.cat==='surveys'?(m.cleared?'✓':'◆'):'·')+'</span><span>'+escape(m.label)+'</span><small>'+(m.plan?m.plan.steps.length+' steps':'Locked')+'</small></button>').join(''):'<small>No matching landmarks in this area.</small>';
   for(const b of el.querySelectorAll('[data-destination]'))b.onclick=()=>select(sites.find(m=>m.id===b.dataset.destination));
  }
  function refresh(){draw();showDetails();updateList()}
@@ -182,7 +182,7 @@ const expeditionMap=(()=>{
   model=S;board=map;position=[S.x,S.y];viewMode='near';filter='all';policy='trail';sites=markers();makeRoutes();
   selected=sites.find(m=>m.goal)||{x:S.x,y:S.y,label:'Your position'};
   const group=(key,items)=>items.map(([value,label])=>'<button type="button" data-exp="'+key+':'+value+'">'+label+'</button>').join('');
-  modal('Expedition map','<div class="expeditionMap"><div id="expeditionOptions"><div class="expeditionToggle">'+group('view',[['near','Nearby'],['island','Whole area']])+'</div><div class="expeditionToggle">'+group('policy',[['trail','Prefer trails'],['direct','Shortest']])+'</div><div class="expeditionFilter">'+group('filter',categories)+'</div></div><canvas id="expeditionChart" role="img" aria-label="Interactive map showing terrain, trainers and walking route"></canvas><div class="expeditionLegend"><span><i class="you"></i>You</span><span><i class="goal"></i>Objective</span><span><i class="trainer"></i>Trainer</span><span><i class="service"></i>Service</span></div><div id="expeditionDetails" aria-live="polite"></div><details class="expeditionList" open><summary>Nearby destinations</summary><div id="expeditionPlaces"></div></details><button class="btn small sea" id="expeditionOldMap" type="button">Original chart &amp; sea routes</button></div>',closeUI,true);
+  modal('Expedition map','<div class="expeditionMap"><div id="expeditionOptions"><div class="expeditionToggle">'+group('view',[['near','Nearby'],['island','Whole area']])+'</div><div class="expeditionToggle">'+group('policy',[['trail','Prefer trails'],['direct','Shortest']])+'</div><div class="expeditionFilter">'+group('filter',categories)+'</div></div><canvas id="expeditionChart" role="img" aria-label="Interactive map showing terrain, trainers and walking route"></canvas><div class="expeditionLegend"><span><i class="you"></i>You</span><span><i class="goal"></i>Objective</span><span><i class="trainer"></i>Trainer</span><span><i class="service"></i>Service</span><span><i class="survey"></i>Survey</span></div><div id="expeditionDetails" aria-live="polite"></div><details class="expeditionList" open><summary>Nearby destinations</summary><div id="expeditionPlaces"></div></details><button class="btn small sea" id="expeditionOldMap" type="button">Original chart &amp; sea routes</button></div>',closeUI,true);
   $('expeditionChart').addEventListener('pointerup',tap);
   for(const el of document.querySelectorAll('#expeditionOptions button[data-exp]'))el.onclick=setOption;
   $('expeditionOldMap').onclick=()=>mapUI();

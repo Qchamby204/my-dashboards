@@ -189,10 +189,12 @@ const livingWorld=(()=>{
     // A local attendant uses the same hand-illustrated directional
     // movement as every other character. The stall is the interaction.
     const obj=[58,59,60,61,63,57,65,68][S.i],a=motionLow||quick?0:t*.0011+p.x*.4;
-    const vx=p.x-1.04+.57*Math.sin(a),vy=p.y+.7;
+    const greeting=Math.hypot(tx-p.x,ty-p.y)<3.7;
+    const vx=p.x-1.04+(greeting?0:.57*Math.sin(a)),vy=p.y+.7;
     if(land(Math.round(vx),Math.round(vy))&&Math.hypot(vx-tx,vy-ty)>1){
-     const pace=motionLow||quick?0:Math.min(.7,Math.abs(Math.cos(a))*.85);
-     out.push({livingVendor:true,site:p,x:vx,y:vy,w:1.75,h:1.76,who:true,obj,facing:Math.cos(a)<0?1:3,pace,stride:a*4.2})
+     const pace=motionLow||quick||greeting?0:Math.min(.7,Math.abs(Math.cos(a))*.85);
+     const facing=greeting?(Math.abs(tx-vx)>Math.abs(ty-vy)?tx<vx?1:3:ty<vy?2:0):Math.cos(a)<0?1:3;
+     out.push({livingVendor:true,site:p,x:vx,y:vy,w:1.75,h:1.76,who:true,obj,facing,pace,stride:a*4.2,greeting})
     }
    }
   }
@@ -205,7 +207,12 @@ const livingWorld=(()=>{
   c.save();c.fillStyle='#13253d55';c.beginPath();c.ellipse(x,y-u*.03,u*.44,u*.105,0,0,2*Math.PI);c.fill();
   touchpoints.mark(p.site,x,y,w,h,im,p.facing===3);
   c.translate(x,y);if(p.facing===3)c.scale(-1,1);
-  creatureMotion.person(c,im,0,0,w,h,t,p.obj,p.pace,p.stride);c.restore()
+  creatureMotion.person(c,im,0,0,w,h,t,p.obj,p.pace,p.stride);c.restore();
+  if(p.greeting&&typeof rangerExpeditions!=='undefined'){
+   const n=rangerExpeditions.count(),paid=rangerExpeditions.claimed(),r=Math.max(8,Math.min(12,u*.20));
+   c.save();c.translate(x,y-h-r*.85);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle=paid?'#a8e3a6':'#f4d080';c.fill();c.strokeStyle='#243442';c.lineWidth=1.7;c.stroke();
+   c.fillStyle='#28414a';c.font='900 '+Math.round(r*1.25)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(paid?'✓':n===3?'!':'?',0,.6);c.restore()
+  }
  }
  function drawAnimal(p,t,x,y,u){
   const im=wildArt[p.mon];if(!im?.naturalWidth)return;
@@ -224,7 +231,7 @@ const livingWorld=(()=>{
   const d=sites[S.i][j],fresh=!done(j);
   if(fresh){flag(key(j));for(const m of d[3])register(m,false);growBond(lead(),1);save()}
   const creatures=d[3].map(m=>'<div>'+img(m)+'<small>'+names[m]+'</small></div>').join('');
-  modal(d[0],'<div class="livingDetail"><div class="livingPlate'+(motionLow||quick?' lifeStill':'')+'" style="--life-ink:'+colors[S.i]+'"><img class="livingRest" src="'+art(S.i,j)+'" alt=""><img class="livingActive" src="'+art(S.i,j,true)+'" alt=""><span>'+d[1]+'</span></div><div class="livingSeen">'+creatures+'</div><p>'+d[4]+'</p><div class="livingNote">'+(fresh?'Discovery recorded · +1 companion bond':'Discovery recorded')+' · '+count()+'/3 on '+areas[S.i].n+'</div>'+(typeof enclaves!=='undefined'?enclaves.entry(j):'')+btn('Return to island','closeUI()','small')+'</div>',closeUI);
+  modal(d[0],'<div class="livingDetail"><div class="livingPlate'+(motionLow||quick?' lifeStill':'')+'" style="--life-ink:'+colors[S.i]+'"><img class="livingRest" src="'+art(S.i,j)+'" alt=""><img class="livingActive" src="'+art(S.i,j,true)+'" alt=""><span>'+d[1]+'</span></div><div class="livingSeen">'+creatures+'</div><p>'+d[4]+'</p><div class="livingNote">'+(fresh?'Discovery recorded · +1 companion bond':'Discovery recorded')+' · '+count()+'/3 on '+areas[S.i].n+'</div>'+(typeof enclaves!=='undefined'?enclaves.entry(j):'')+(j===0&&typeof rangerExpeditions!=='undefined'?rangerExpeditions.entry():'')+btn('Return to island','closeUI()','small')+'</div>',closeUI);
   fieldCue('water');return true
  }
  function journal(){

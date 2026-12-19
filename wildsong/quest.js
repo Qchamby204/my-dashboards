@@ -38,6 +38,7 @@ function journal(){
  <div class="grid">${btn(ico('pin')+(guide?(guiding?'Hide trail':'Show trail'):'Walk there'),guide?'guidePath()':'go(taskId())','small primary')}${btn(ico('map')+' Map','islandMap()','small')}</div>
  ${local||rumor?'<div class="shoreLabel">Local rumour</div>'+local+rumor:''}
  <div class="shoreLabel">A friend</div>${friend}
+ ${onMainland()&&typeof rangerExpeditions!=='undefined'?rangerExpeditions.entry():''}
  <div class="shoreLinks">${btn('Island notes','islandNotes()','small')}${btn('Memories'+(unread?' · '+unread:'') ,'journalMemories()','small')}${local&&rumor?'':btn('Stuck?','progressHelp()','small')}</div></div>`)
 }
 function journalMemories(){
@@ -67,6 +68,7 @@ function islandNotes(){
  ${bellCoast()?portLink():keyCoast()?keyLink():cinderCoast()?cinderLink():atFern()?fernLink():''}${onMainland()?fieldLink()+almanacLink():''}${!vaultMode?watchLink():''}
  ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${!vaultMode?lanternLink()+ticketButton():''}
  ${courierButtons()}${legendButton()}
+ ${onMainland()&&typeof rangerExpeditions!=='undefined'?rangerExpeditions.entry():''}
  ${onMainland()&&typeof livingWorld!=='undefined'?btn('Living islands · '+livingWorld.count()+'/3','livingWorld.journal()','small sea'):''}
  ${onMainland()&&typeof enclaves!=='undefined'?btn('Hidden places · '+enclaves.total()+'/8','enclaves.journal()','small sea'):''}
  ${(onMainland()||isPassage())&&typeof roadPatrol!=='undefined'?btn('Route challengers • '+roadPatrol.count(i)+'/22','roadPatrol.journal()','small sea'):''}

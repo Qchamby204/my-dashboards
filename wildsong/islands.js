@@ -56,7 +56,7 @@ function go(id,direct=false){
  if(mode!=='map')return;
  path=[];onArrival=null;targetTile=null;
  closeUI();let p=thingsMap.get(id);if(!p)return;
- if(bellCoast()&&S.haven?.explore&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
+ if(bellCoast()&&S.haven?.explore&&p.rangerSite===undefined&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
  if(p.special&&mount()!=='fly'&&mount()!==p.special)return rideTo(id);
  let r=bestTrail(p);if(!r){toast(!railMode()&&!bridgeOpen()&&!vaultMode?'The crossing is closed. Check your journal.':'Find a path around the water.');return}
  if(!direct&&firstWalk()&&id===taskId()&&r.length>4)return pointToGoal();
@@ -192,6 +192,7 @@ function renderMap(t){
  const drawables=[...trees.filter(p=>view?view.visible(p.y)&&Math.abs(p.x-tx)<ww/(view.scale(p.y)*2)+p.w+1:Math.abs(p.x-tx)*u<ww/2+u*3&&Math.abs(p.y-ty)*u<hh/2+u*4),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
+ if(typeof rangerExpeditions!=='undefined')drawables.push(...rangerExpeditions.animals(t));
  if(view)drawables.push(...streetBanners());
  const tags=[],baseUnit=u;
  // Challenge actors stay readable when the large scenic overlays cross a
@@ -209,6 +210,12 @@ function renderMap(t){
  }
  if(p.id==='camp'&&onMainland()&&firelight.draw(p,t,x,y,u,palX)){
   if(showTag(p)||p===focus)tags.push([firelight.tag(p),x,y-u*3.4-5]);
+  continue
+ }
+ if(p.rangerAnimal){rangerExpeditions.drawAnimal(p,t,x,y,u);continue}
+ if(p.rangerSite!==undefined){
+  const h=rangerExpeditions.drawSite(p,t,x,y,u,view);
+  if(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.1)tags.push([p,x,y-h-5]);
   continue
  }
  if(p.livingVendor){livingWorld.drawVendor(p,t,x,y,u,view);continue}
@@ -337,6 +344,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(onMainland()&&thingsMap.get(id)?.rangerSite!==undefined)return rangerExpeditions.inspect(thingsMap.get(id).rangerSite);
  if(onMainland()&&thingsMap.get(id)?.living!==undefined)return livingWorld.observe(thingsMap.get(id).living);
  if(vaultMode&&atFamilyStop(id))return familyProblem();
  if(onMainland()&&id==='pierGuest')return talkAtPier();

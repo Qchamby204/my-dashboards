@@ -346,6 +346,7 @@ function finish(result){
  const bondNotes=battleBonds(result)+settleRival(result);
  if(w&&result==='caught'&&(B.sight==null||S.flags.firstWild))S.flags.taught=1;
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
+ if(B.rangerBonus===i+1&&(result==='caught'||result==='win'))flag('rangerBonus-');
  if(result==='loss'){
  title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
  story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';battleSfx.settle();

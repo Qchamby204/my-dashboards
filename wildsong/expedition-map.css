@@ -24,3 +24,5 @@
 .expeditionDot{display:grid;place-items:center;height:23px;width:23px;border-radius:50%;background:#dbe4d0;color:#173143;flex:none;font-weight:900}
 .expeditionDot.goal{background:#ffe28b}.expeditionDot.trainers{background:#ff9462}.expeditionDot.services{background:#82e2ce}.expeditionDot.cleared{background:#a7bac0}
 @media(max-width:520px){#expeditionPlaces{grid-template-columns:1fr;max-height:205px}.expeditionMap{gap:9px}#expeditionDetails{padding:10px}#expeditionOptions button{font-size:11px}}
+
+.expeditionLegend .survey{background:#d5b7ff}.expeditionDot.surveys{background:#d5b7ff}.expeditionDot.surveys.cleared{background:#a7dba6}

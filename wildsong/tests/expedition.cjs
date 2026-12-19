@@ -28,7 +28,7 @@ function checkField(){
   for(const id of ['survey','surveyMini','skyClock','areaTitle'])assert.equal(ids.includes(id),onMainland(),id);
   assert.equal(ids.includes('trail'),guiding);
   assert.equal(markup.includes('onclick="mountPanel()"'),ridable());
-  for(const f of ['teamUI','journal','mapUI','guideUI','bagUI','quickGo','changeLens'])assert(markup.includes('onclick="'+f+'()"'),f);
+  for(const f of ['teamUI','journal','expeditionMap.open','guideUI','bagUI','quickGo','changeLens'])assert(markup.includes('onclick="'+f+'()"'),f);
   assert(markup.includes('aria-label="'+(wideView?'Zoom in':'Zoom out')+'"'));
   assert(markup.includes(crestArt(S.i)));
   assert.equal($('goalName').textContent,walkingGoal());

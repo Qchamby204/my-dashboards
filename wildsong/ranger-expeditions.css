@@ -1,0 +1,27 @@
+.rangerPanel{--ranger-accent:#b7d99a;display:grid;gap:13px;padding:13px;background:linear-gradient(155deg,#163b45,#11283b 66%);border:1px solid #628085;border-radius:15px;color:#f4f1d9}
+.rangerHead{padding:14px;border-radius:11px;background:linear-gradient(145deg,#263f47,#142c3d);border:1px solid #769392}
+.rangerHead>span,.rangerEvidence>div>span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--ranger-accent)}
+.rangerHead h3,.rangerEvidence h3{margin:5px 0 8px;font-size:clamp(19px,4.5vw,25px);color:#fff5cf;line-height:1.1}
+.rangerPanel p{margin:5px 0 10px;font-size:14px;line-height:1.45;color:#e0ede3}
+.rangerProgress{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:12px}
+.rangerProgress small,.rangerPanel small{font-size:12px;color:#bccfd2}
+.rangerBar{height:7px;background:#091f2c;border-radius:10px;margin-top:8px;overflow:hidden}
+.rangerBar i{display:block;height:100%;background:var(--ranger-accent);border-radius:10px}
+.rangerRows{display:grid;gap:7px}
+.rangerRow{display:flex;align-items:center;gap:12px;text-align:left;background:#183e4d;color:#f4f0df;border:1px solid #69868a;border-radius:11px;padding:12px;min-height:57px;cursor:pointer}
+.rangerRow>span:nth-child(2){flex:1}.rangerRow b,.rangerRow small{display:block}.rangerRow svg{width:21px;height:21px;color:#c8e1d2}
+.rangerIcon{width:32px;height:32px;display:grid;place-items:center;background:#e7ca87;color:#233746;border-radius:50%;font-weight:900;flex:none}
+.rangerIcon.solved{background:#a7d9a4}
+.rangerReward{display:flex;flex-direction:column;gap:5px;border:1px solid #78918d;background:#263f45;border-radius:11px;padding:11px;color:#f8e8bd}
+.rangerReward span{font-size:13px;color:#d8e8e0}
+.rangerComplete,.rangerHint{background:#29474b;border:1px solid #78b28e;border-radius:12px;padding:13px;color:#e8f7db;line-height:1.4}
+.rangerHint{background:#493b34;border-color:#dab586;color:#ffedc8}
+.rangerEvidence{display:flex;gap:11px;align-items:center;padding:12px;background:radial-gradient(ellipse at 14% 60%,#577b6a,#183743 65%);border-radius:12px;border:1px solid #71928c}
+.rangerEvidence>img{width:clamp(89px,28%,150px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 5px 6px #0617228a);flex:none}
+.rangerEvidence>div{min-width:0}.rangerEvidence p{font-size:13px;margin-bottom:0}
+.rangerOptions{display:grid;gap:8px}.rangerOptions button{width:100%;min-height:46px;white-space:normal;line-height:1.25;padding:10px}
+.rangerActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rangerSighting{display:flex;align-items:center;gap:12px;border:1px solid #e4c483;border-radius:12px;background:linear-gradient(135deg,#33494c,#443d4c);padding:9px}
+.rangerSighting img{width:88px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 5px #051e34)}
+.rangerSighting b,.rangerSighting small{display:block;color:#ffe8b0}
+@media(max-width:440px){.rangerPanel{padding:9px;gap:9px}.rangerEvidence{gap:9px;padding:9px}.rangerEvidence p{font-size:12px}.rangerHead{padding:11px}.rangerProgress{align-items:flex-start;flex-direction:column;gap:5px}}
