@@ -18,12 +18,15 @@ function swap(dir){
  const url='http://127.0.0.1:'+port+'/wildfront/';
  await p.addInitScript(()=>localStorage.setItem('ws.sound','off'));
  await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!document.getElementById('launch'));
+ // Wait for a controlling worker, not simply for the title screen; the
+ // first install may still be activating on a cold mobile context.
+ await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:30000});
  const fixture=await p.evaluate(()=>{choice=4;newAdventure();while(reel)nextLine(reel.rows[reel.n][2]?.answer??0);closeUI();S.flags.firstWild=S.flags.taught=true;S.safe=100;save();
  const raw=localStorage.getItem(saveKey(0)),second=JSON.parse(raw);second.hero='Second fixture';second.coins+=321;
  localStorage.setItem(saveKey(1),JSON.stringify(second));localStorage.setItem(undoKey(0),raw);titleScreen();
  return Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('wildsong.sea.v1')).map(k=>[k,localStorage.getItem(k)]))});
  assert(Object.keys(fixture).length>=4);
- const ask=type=>p.evaluate(type=>new Promise(ok=>{const ch=new MessageChannel();ch.port1.onmessage=e=>ok(e.data);navigator.serviceWorker.controller.postMessage({type},[ch.port2])}),type);
+ const ask=type=>p.evaluate(type=>new Promise((ok,fail)=>{const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();fail(Error('No worker reply: '+type))},180000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();ok(e.data)};navigator.serviceWorker.controller.postMessage({type},[ch.port2])}),type);
  assert.equal(await ask('wildfront-install'),'ready');
  const artwork=async v=>p.evaluate(async v=>{const name=(await caches.keys()).find(k=>k.startsWith('wildfront:')&&k.endsWith(v));assertName(name);return (await (await caches.open(name)).keys()).filter(r=>r.url.endsWith('.zip')).length;function assertName(n){if(!n)throw Error('Cache unavailable: '+v)}},v);
  const before=await artwork(old);
