@@ -206,7 +206,11 @@ function renderMap(t){
  const view=coastlineCamera.view();touchpoints.begin();
  const X=view?.X||(x=>Math.round(ww*.5+(x-camX)*u)),Y=view?.Y||(y=>Math.round(hh*.5+(y-camY)*u));
  c.imageSmoothingEnabled=true;
- if(onMainland())islandLandscape.draw(t,X,Y,u,ground,view);
+ const landscape=onMainland()&&typeof landforms!=='undefined'?landforms:null;
+ if(onMainland()){
+  islandLandscape.draw(t,X,Y,u,ground,view);
+  if(landscape)landscape.river(t,X,Y,u,view)
+ }
  else{
   seaFloor(t,X,Y,u);
   c.drawImage(ground,X(-.5),Y(-.5),Math.ceil(u*W),Math.ceil(u*H))
@@ -239,6 +243,7 @@ function renderMap(t){
  // Challenge actors stay readable when the large scenic overlays cross a
  // walkable lane. Their real ground positions and hit targets are unchanged.
  for(let p of (view?drawables.filter(p=>view.visible(p.y)):drawables).sort((a,b)=>Number(!!a.challenge)-Number(!!b.challenge)||a.y-b.y)){
+ if(landscape&&p.y>=21&&p.y<=22&&landscape.onLip(p,S.i))continue;
  if(p.streamer){hangBunting(p,t,view);continue}
  const u=view?view.scale(p.y+.43):baseUnit;
  let x=X(p.x,p.y+.43),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
@@ -288,6 +293,7 @@ function renderMap(t){
  drawRelic(p,x,y,u,t);
  if(foundLair(p.legend))tags.push([p,x,y-1.35*u]);continue
  }
+ const garden=landscape&&p.y===38.4&&landscape.garden(p,S.i);
  const illustration=islandArchitecture(p);
  const human=p.who&&!p.hero&&typeof wildfrontVisual!=='undefined';
  const facing=human?wildfrontVisual.facing(p):0;
@@ -332,7 +338,7 @@ function renderMap(t){
   if(hue)c.filter='hue-rotate('+hue+'deg) saturate('+(S.i===5?.68:1.1)+') brightness('+(S.i===5?1.55:1.04)+')'
  }
  if(p.buddy&&lead().glow)c.filter='hue-rotate(105deg)';
- if(!illustration&&!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!illustration&&!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
+ if(!garden&&!illustration&&!p.id&&!p.who&&!grass&&!p.mon&&S.i===5)c.filter='saturate(.4) brightness(1.2)';if(!garden&&!illustration&&!p.id&&!p.who&&!p.mon&&S.i===6)c.filter='hue-rotate(155deg) brightness(.81)';
  if(view){
   const bx=X(palX,buddyY+.43);
   if(!p.challenge&&!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<Y(ty)+u*.28&&
@@ -343,7 +349,8 @@ function renderMap(t){
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
  if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h,p.mon||p.buddy?null:im,mirrored);
  const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
- if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,x,y,w,h,t,p.obj,p.pace||0,p.stride||0);
+ if(garden)landscape.terrace(c,t,x,y,u,S.i);
+ else if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,x,y,w,h,t,p.obj,p.pace||0,p.stride||0);
  else if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
  c.restore();
  if(!p.id&&!p.who&&!p.mon)fieldNature.plant(p,t,x,y,w,h,u);

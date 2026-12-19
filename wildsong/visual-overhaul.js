@@ -24,8 +24,14 @@ const wildfrontVisual=(()=>{
   // Large terrain pieces are scarce, anchored to existing non-interactive
   // vegetation/rocks. A sparse, repeatable distribution avoids identical rows.
   if(!p.id&&!p.who&&!p.hero&&!p.mon&&!p.buddy&&p.w>=1.4&&p.h>=1.4&&
-    ([4,5,6,7,10,30].includes(p.obj)||/^biomes/.test(p.dressing||''))&&unitRand(p.x,p.y)<.26)
-   return islandDrawing('nature-'+i,'premium');
+    ([4,5,6,7,10,30].includes(p.obj)||/^biomes/.test(p.dressing||''))&&unitRand(p.x,p.y)<.16){
+   // Keep miniature cascades at the waterline. Skip the larger waterfall
+   // itself and leave inland groves to the regional tree and rock variants.
+   const x=Math.round(p.x),y=Math.round(p.y);
+   if(i!==0&&i!==1&&i!==5||typeof terrain==='function'&&
+     (terrain(x,y+1)==='~'||terrain(x-1,y)==='~'||terrain(x+1,y)==='~'))
+    return islandDrawing('nature-'+i,'premium')
+  }
   return null
  }
  function warm(i){

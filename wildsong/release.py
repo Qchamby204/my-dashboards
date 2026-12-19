@@ -49,7 +49,7 @@ for item in sorted(here.rglob('*')):
     if name.startswith('front/') and not re.fullmatch(r'front/[369](?:-attack|-awake|-coil)?\.webp',name):continue
     if name.startswith('voices/') and not re.fullmatch(r'voices/[45](?:-attack)?\.webp',name):continue
     if name not in [n.split('?')[0] for n in names]:
-        names.append(name+'?v='+digest(name)[:12] if name.startswith(('wayhouses/','captains/')) else name)
+        names.append(name+'?v='+digest(name)[:12] if name.startswith(('wayhouses/','captains/','landforms/')) else name)
 data=json.loads((here/'art-index.json').read_text())
 # Keep historic packs in source, but skip retired drawings on device.
 if 'roster/282.webp' in data['art']:

@@ -35,6 +35,7 @@ const islandLandscape=(()=>{
  }
  function ready(sheet){return sheet?.complete&&sheet.naturalWidth&&sheet.naturalHeight}
  function prepare(i){
+  if(typeof landforms!=='undefined')landforms.prepare(i);
   for(const key of sheets)if(!swatches[key]){
    const atlas=swatches[key]=new Image();
    atlas.decoding='async';atlas.src='land/'+key+'.webp'
@@ -68,6 +69,7 @@ const islandLandscape=(()=>{
   return patterns[label]
  }
  function release(){
+  if(typeof landforms!=='undefined')landforms.release();
   tiles.clear();surface=null;actors=null
  }
  function oval(z,x,y,rx,ry,col,angle=0){
@@ -81,7 +83,7 @@ const islandLandscape=(()=>{
  }
  // Trace exposed cell edges clockwise. A loop around a lake automatically winds
  // in the opposite direction. A right turn separates diagonally touching islands.
- function contour(x0,y0,contains,roughness){
+ function contour(x0,y0,contains,roughness,lane=false){
   const edges=new Map(),key=(x,y,d)=>(y*1024+x)*4+d;
   for(let y=y0-2;y<y0+span+2;y++)for(let x=x0-2;x<x0+span+2;x++){
    if(!contains(x,y))continue;
@@ -98,12 +100,16 @@ const islandLandscape=(()=>{
     edges.delete(key(x,y,d));
     for(let n=0;n<4;n++){
      const a=x*R+n*dx*8,b=y*R+n*dy*8;
-     const r=(rd(a,b)-.5)*roughness*.83;
-     const driftX=roughness*(Math.sin(b*.046+a*.02)*.55+Math.sin(a*.109-b*.023)*.33);
-     const driftY=roughness*(Math.cos(a*.051+b*.017)*.62+Math.sin(b*.09+a*.027)*.34);
+     // Carry opposite verges together through a bend. World coordinates keep
+     // the dirt, ruts and flowers continuous when the section cache turns over.
+     const r=(rd(a,b)-.5)*roughness*(lane?.58:.83);
+     const driftX=lane?5.7*Math.sin(b*.021+S.i)+2.2*Math.sin(b*.048+a*.013)+1.15*Math.cos(a*.077+b*.021)
+       :roughness*(Math.sin(b*.046+a*.02)*.55+Math.sin(a*.109-b*.023)*.33);
+     const driftY=lane?5.7*Math.cos(a*.024-S.i)+2.2*Math.sin(a*.049-b*.012)+1.15*Math.sin(b*.077+a*.021)
+       :roughness*(Math.cos(a*.051+b*.017)*.62+Math.sin(b*.09+a*.027)*.34);
      points.push([a+driftX+dy*r,b+driftY-dx*r]);
      // Don't decorate the artificial boundary outside the section.
-     if(n===2&&a>=(x0-1.5)*R&&b>=(y0-1.5)*R&&a<=(x0+span+1.5)*R&&b<=(y0+span+1.5)*R)rim.push([a,b,dy,-dx])
+     if(n===2&&a>=(x0-1.5)*R&&b>=(y0-1.5)*R&&a<=(x0+span+1.5)*R&&b<=(y0+span+1.5)*R)rim.push(lane?[a,b,dy,-dx,driftX,driftY]:[a,b,dy,-dx])
     }
     const a=x+dx,b=y+dy;
     step=edges.get(key(a,b,(d+1)%4))||edges.get(key(a,b,d))||edges.get(key(a,b,(d+3)%4))
@@ -112,7 +118,7 @@ const islandLandscape=(()=>{
    // Relax the contour around bends. Farther points soften staircase edges
    // while neighbours keep the centre of a one-cell track open.
    if(roughness>2)points=points.map(([a,b],n)=>{
-    const prev=points[(n+count-2)%count],next=points[(n+2)%count];
+    const reach=lane?3:2,prev=points[(n+count-reach)%count],next=points[(n+reach)%count];
     return [a*.56+.22*(prev[0]+next[0]),b*.56+.22*(prev[1]+next[1])]
    });
    line.moveTo(mid(points[0][0],points[count-1][0]),mid(points[0][1],points[count-1][1]));
@@ -153,6 +159,19 @@ const islandLandscape=(()=>{
  }
  function inlay(z,i,x,y,d){
   const sheet=swatches.inlays;
+  // A low drum of fitted stone under the town mosaic. Darker risers on
+  // the south face keep the centre disc legible below the player.
+  pool(z,x+d*.025,y+d*.065,d*.71,d*.65,'#14203fbc');
+  oval(z,x,y+d*.034,d*.568,d*.567,'#392534b5');
+  oval(z,x,y+d*.025,d*.56,d*.56,'#6d4c47');
+  oval(z,x,y,d*.558,d*.558,'#4e3639');
+  const count=32;
+  for(let n=0;n<count;n++){
+   const a=n*2*Math.PI/count;
+   z.beginPath();z.arc(x,y,d*.552,a+.005,a+.19);z.arc(x,y,d*.502,a+.19,a+.005,true);z.closePath();
+   z.fillStyle=n%4===0?enamel[i]:n%3===0?'#d7ac73':'#f2d093';z.fill();
+   z.strokeStyle='#fff8cb95';z.lineWidth=.66;z.stroke()
+  }
   oval(z,x,y+1.5,d*.508,d*.51,'#432c34d4');
   oval(z,x,y-.6,d*.505,d*.504,'#fff1bce0');
   oval(z,x,y,d*.499,d*.499,'#392f41e0');
@@ -160,7 +179,8 @@ const islandLandscape=(()=>{
  }
  function coastLine(z,land,palette,i){
   const {line,rim}=land,[,,,,shallows,foam,cliff,beach]=palette;
-  stripe(z,line,52,shallows+'27',4);stripe(z,line,41,shallows+'57',3);
+  stripe(z,line,104,shallows+'10',7);stripe(z,line,79,shallows+'1a',6);
+  stripe(z,line,62,shallows+'27',5);stripe(z,line,52,shallows+'27',4);stripe(z,line,41,shallows+'57',3);
   stripe(z,line,33,shallows+'ad',3);stripe(z,line,27,foam+'89',4);
   stripe(z,line,22,foam+'bc',4);stripe(z,line,19,cliff+'cb',5);
   stripe(z,line,17,cliff,5);stripe(z,line,16,beach,2);
@@ -285,21 +305,25 @@ const islandLandscape=(()=>{
  }
  function paths(z,road,town,earth,paving,palette){
   const i=S.i;
-  stripe(z,road.line,12,'#24413936',1);stripe(z,road.line,8,'#25213e56',1.4);
-  stripe(z,road.line,6,palette[7]+'d4',.4);
-  stripe(z,road.line,3,palette[6]+'e8',-.4);
+  // Broad dry grass fading down to the compacted edge of the path.
+  stripe(z,road.line,24,palette[7]+'16',.5);
+  stripe(z,road.line,17,palette[7]+'28',.6);
+  stripe(z,road.line,11,palette[7]+'40',.45);
+  stripe(z,road.line,7,palette[6]+'46',-.7);
+  stripe(z,road.line,4,palette[7]+'92',1.35);
   coat(z,road.line,earth,palette[1]);
   const links=material(z,'dust',R*2);
   if(links){
    z.save();z.globalAlpha=i===5?.26:i===6?.18:.68;z.fillStyle=links;z.fill(road.line);z.restore()
   }
+  stripe(z,road.line,5,palette[6]+'36',-.65);
   // Hold the centre of a single lane open. A pair of worn wheel tracks
   // runs only along straight dirt roads, with gaps before every turn.
-  for(const [x,y,dx,dy] of road.rim){
+  for(const [x,y,dx,dy,wx,wy] of road.rim){
    const u=Math.floor((x-dx*8)/R),v=Math.floor((y-dy*8)/R);
    if(terrain(u+dy,v-dx)!==':'||terrain(u-dy,v+dx)!==':'||terrain(u-dx,v-dy)===':')continue;
    const n=rd(x-3,y+8);
-   z.save();z.translate(x,y);z.rotate(Math.atan2(dy,dx));
+   z.save();z.translate(x+wx,y+wy);z.rotate(Math.atan2(dy,dx));
    oval(z,-7.5+n,0,1.4,15,'#64362120');
    oval(z,-8.5+n,0,.7,13,'#fff6db39');
    if(n>.6)oval(z,-6,n*21-9,1.3,2.4,palette[6]+'60',.45);
@@ -328,23 +352,24 @@ const islandLandscape=(()=>{
    }
    z.restore()
   }
-  for(const [x,y,dx,dy] of road.rim){
+  for(const [x,y,dx,dy,wx,wy] of road.rim){
    const r=rd(y+13,x+7);
    if(r>.27&&!'~=:'.includes(terrain(Math.floor((x+dx*7)/R),Math.floor((y+dy*7)/R)))){
     const s=rd(x+13,y-4),d=3+r*4;
-    const a=x+dx*d,b=y+dy*d+4;
+    const a=x+wx+dx*d,b=y+wy+dy*d+4;
     if(s<.23)tuft(z,i===2?8:i===5?11:i===6?7:6,a,b,11+r*14,s<.1);
     else bloom(z,i,a,b+1,14+r*18,rd(x+1,y))
    }
    for(let n=0;n<3;n++){
     const v=rd(y+n,x),s=rd(x+n,y),j=29*s-14,d=(v-.75)*13;
-    const a=x+dy*j+dx*d,b=y-dx*j+dy*d;
+    const a=x+wx+dy*j+dx*d,b=y+wy-dx*j+dy*d;
     oval(z,a,b+.64,.85+s*1.4,.7+s*.5,'#6937166e',v-.5);
     oval(z,a,b,.7+s*1.25,.45+s*.47,s<.44?'#9d693b6e':'#fff5c4a5',v-.5)
    }
   }
  }
  function dock(z,x,y){
+  if(typeof bridgeArt!=='undefined')return bridgeArt.paint(z,x,y,S.i);
   const pier=(dx,dy)=>terrain(x+dx,y+dy)==='=';
   const across=pier(-1,0)&&pier(1,0)&&!pier(0,-1)&&!pier(0,1);
   z.save();z.translate(x*R,y*R);
@@ -422,15 +447,19 @@ const islandLandscape=(()=>{
    z.fillStyle=wash;z.fillRect(a,b,span*R,span*R)
   }
   for(const [cx,cy,du,dv] of land.rim){
+   if(dv>0&&typeof landforms!=='undefined')landforms.shelf(z,i,cx,cy);
    const r=rd(cy-3,cx);
    if(r<.4)continue;
    if(terrain(Math.floor((cx-du*6)/R),Math.floor((cy-dv*6)/R))===':')continue;
    bloom(z,i,cx-du*5,cy-dv*4+3,13+r*12,rd(cx+5,cy-2))
   }
-  const road=contour(x,y,(u,v)=>terrain(u,v)===':',5.5);
+  const road=contour(x,y,(u,v)=>terrain(u,v)===':',5.5,true);
   const paved=contour(x,y,(u,v)=>terrain(u,v)===':'&&(
    bellCoast()&&u>=42&&u<=58&&v>=39&&v<=55||Math.abs(u-south())<=10&&v>=39||v<=18),1.4);
+  if(land.rim.length){z.save();z.clip(land.line)}
   paths(z,road,paved,earth,paving,palette);
+  if(land.rim.length)z.restore();
+  if(typeof landforms!=='undefined'&&landforms.ready(i))landforms.ridges(z,i,x,y,span);
   for(let v=y-1;v<=y+span;v++)for(let u=x-1;u<=x+span;u++){
    const k=terrain(u,v);
    if(k==='='){dock(z,u,v);continue}
@@ -542,7 +571,7 @@ const islandLandscape=(()=>{
   const i=S.i;
   const names=prepare(i);
   const beach=regionalArt(i,'coast'),pebble=regionalArt(i,'rock');
-  const ready=paintKey(names);
+  const ready=paintKey(names)+(typeof landforms!=='undefined'&&landforms.ready(i)?'/bluff'+i:'');
   if(current!==surface||coast!==beach||rock!==pebble||ready!==artState){
    surface=current;coast=beach;rock=pebble;artState=ready;
    actors=indexSectionActors([...landmarks,...trees].filter(p=>!p.who&&!p.mon&&!p.legend&&p.obj!==8));
