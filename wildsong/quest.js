@@ -28,15 +28,16 @@ function journal(){
  const i=S.i,b=ch(),p=lead(),guide=firstWalk(),news=onMainland()&&townNews();
  const rumor=vaultMode?btn(ico('note')+' '+(has('verse')?verses[i]:'Look for a blue bottle. The vault holds a log page.'),has('verse')?'journalMemories()':"go('verse')",'small')
   :news&&!has('pierGift')?btn(ico('map')+news,"go('pierGuest')",'small')
-  :roofLink()||ferryLink()||(!has('villager')?btn(ico('pin')+' '+sideJobs[i][0]+' · '+thingsJob(),"go('villager')",'small'):almanacLink());
+  :roofLink()||ferryLink()||almanacLink();
+ const local=onMainland()&&thingsMap.has('villager')?harbourTales.journalCard():'';
  const friend=friendPrompt()||inviteLink()||'<button class="shoreFriend" onclick="companions()">'+img(p.id)+'<span><b>'+name(p)+'</b><small>'+instrumentAction(p.id)+'</small></span>'+ico('arrow')+'</button>';
  modal('Captain’s journal',`<div class="stack shorePage">
  <div class="journalArt" style="background-image:linear-gradient(0deg,#07172bf2,transparent),url(${backdrop(vaultMode?b.art:bgLocal())})"><div class="label gold">${locationData().n} · ${chapterTitles[i]}</div><h2>${taskName()}</h2></div>
  <p>${clue()}</p>${vaultMode?sealsUI():''}${familyLink()}
  <div class="grid">${btn(ico('pin')+(guide?(guiding?'Hide trail':'Show trail'):'Walk there'),guide?'guidePath()':'go(taskId())','small primary')}${btn(ico('map')+' Map','islandMap()','small')}</div>
- ${rumor?'<div class="shoreLabel">Local rumour</div>'+rumor:''}
+ ${local||rumor?'<div class="shoreLabel">Local rumour</div>'+local+rumor:''}
  <div class="shoreLabel">A friend</div>${friend}
- <div class="shoreLinks">${btn('Island notes','islandNotes()','small')}${btn('Memories','journalMemories()','small')}${btn('Stuck?','progressHelp()','small')}</div></div>`)
+ <div class="shoreLinks">${btn('Island notes','islandNotes()','small')}${btn('Memories','journalMemories()','small')}${local&&rumor?'':btn('Stuck?','progressHelp()','small')}</div></div>`)
 }
 function journalMemories(){
  const i=S.i;
@@ -51,6 +52,7 @@ function journalMemories(){
 function islandNotes(){
  const i=S.i,b=ch(),lost=books.filter((_,j)=>has('verse',j)).length;
  modal(locationData().n,`<div class="stack">
+ ${btn('Stuck?','progressHelp()','small')}
  ${pocketLight.link()}
  ${S.flags.coda?'<p>'+passageReport()+'</p>':''}
  <p><b>Families guided · ${guidedFamilies()}/8</b><br>${has('familySafe')?familyRoutes[i].home:has('deep')||S.crests>i?familyRoutes[i].start:'Wake all the seals in '+b.vault+' to find the stranded family.'}</p>
@@ -63,7 +65,7 @@ function islandNotes(){
  ${bridgeOpen()&&!vaultMode?btn(ico('wind')+' Windways • '+roadScore(i)+'/5',"go('windgate')",'sea small'):''}${!vaultMode?lanternLink()+ticketButton():''}
  ${courierButtons()}${legendButton()}
  <details class="posted"><summary>Off the main trail</summary><div class="stack">
- <p><b>${sideJobs[i][0]}</b> • ${has('villager')?'Complete':has('job')?'Record '+names[sideJobs[i][2]]+' and return to '+thingsJob()+'.':'Speak to '+thingsJob()+' in town.'}</p>
+ <p><b>${sideJobs[i][0]}</b> • ${S.harbourTales?.[i]?.gift!=null?'Return to '+thingsJob()+' to replay the film.':has('villager')?'Return to '+thingsJob()+' to choose a gift.':'Help '+thingsJob()+' in town or record '+names[sideJobs[i][2]]+' in your guide.'}</p>
  <p><b>Field study</b> • ${has('home')?'Complete':'Show the lodge researcher your guide entry for '+names[locationData().w[1]]+'.'}</p>
  <p><b>${charms[i][0]}</b> • ${has('trial')?'Won in the trail duel. Equip it from the menu.':'Win the optional duel on '+trailNames[i]+'.'}</p>
  <p><b>Camp stories • ${campCount()}/8</b><br>${has('fire')?'You shared “'+camps[i][1]+'” with '+castNames[camps[i][0]]+'.':'Rest at camp on the far bank to sit with '+castNames[camps[i][0]]+'.'}</p>
@@ -173,13 +175,7 @@ function storyAction(id){
  case 'trial':{
  let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(59,Math.max(a.l+2,lead().lv)):a.l+1;
  fieldScene([[actor,has('trial')?'The trail is yours. Fancy a rematch?':'My '+charms[i][0]+' is yours if you win. '+charms[i][1]]],()=>startBattle('trial',ids,lv2,'Trail duel'),'Battle • Lv. '+lv2);break}
- case 'villager':{
- let [title,body,target]=sideJobs[i],face=thingsMap.get(id).obj;
- const hello=residentLine()+' ';
- if(has('villager')){talk(thingsJob(),face,hello+'I’ve put your sketch of '+names[target]+' on the wall by the door. Stop by any time.','See you');break}
- if(S.caught.includes(target)){
- flag('villager');S.coins+=160;S.items.seed+=2;save();talk(thingsJob(),face,hello+'That’s the one! Take 160 coins and two wake seeds for the road.','Thanks');break}
- flag('job');save();talk(title,face,hello+body+' Record '+names[target]+' in your guide and come back.','I’ll look');break}
+ case 'villager':harbourTales.visit();break;
  case 'studio':{
  const lines=[
  'I baked twelve buns the night the Lark sailed. Orlo came back for eleven. For twelve years I’ve left the last one in the window.',

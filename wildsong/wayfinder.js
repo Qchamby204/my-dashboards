@@ -124,7 +124,12 @@ const wayfinder=(()=>{
   // including on the first trip out of town.
   const steps=bestTrail(walkingTarget());
   if(!steps?.length)return false;
-  path=steps.slice(0,n);targetTile=null;aim=null;routeFeedback();
+  path=steps.slice(0,n);
+  // The last bead is a destination too. Mark the chosen spot and keep
+  // Stop available until the last step has actually landed.
+  targetTile=[S.x,S.y];
+  for(const d of path){targetTile[0]+=dirs[d][0];targetTile[1]+=dirs[d][1]}
+  aim=null;routeFeedback();
   return true
  }
  return {draw,tap}

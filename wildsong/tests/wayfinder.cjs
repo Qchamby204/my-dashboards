@@ -70,7 +70,8 @@ function checkTrail(){
  projected.mark(thingsMap.get('shop'),door.clientX,door.clientY,46,80);
  mapTap(door);assert.equal(onArrival,'shop');quickGo();renderMap(500);
  const atTurn={clientX:projected.X(S.x-2,S.y+.2),clientY:projected.Y(S.y+.2)};
- assert(wayfinder.tap(atTurn,false));assert.deepEqual(path,route.slice(0,2));path=[];
+ assert(wayfinder.tap(atTurn,false));assert.deepEqual(path,route.slice(0,2));
+ assert.deepEqual(targetTile,[S.x-2,S.y]);haltRoute();
  renderMap(500);mapTap(marker());assert.deepEqual(path,route.slice(0,path.length));assert(path.length>2&&path.length<route.length);
  let t=1000;
  function finishWalk(){

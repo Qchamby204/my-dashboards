@@ -113,6 +113,7 @@ function boot(){
  window.addEventListener('storage',syncVoyage);
  document.addEventListener('pointerdown',e=>{if(sound){audioInit();if(e.target.closest('button'))tone(650,.075,.027)}});titleScreen();music();initWorld();playClock();
  const feature=/^#legends(?:\/(\d{1,3}))?$/.exec(window.location?.hash||'');
+ if(window.location?.hash==='#harbour')harbourTales.showcase();
  if(window.location?.hash==='#cinema')storyCinema.library();
  if(window.location?.hash==='#squall')crossingCinema.open(null,true);
  if(feature)wildlingGallery(true,Number(feature[1])||0)

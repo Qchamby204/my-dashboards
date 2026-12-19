@@ -14,7 +14,7 @@ function element(){
   addEventListener(k,f){events[k]=f},emit(k,v){events[k](v)}}
 }
 const context=vm.createContext({console,assert,performance,innerWidth:390,innerHeight:844,devicePixelRatio:3,
- requestAnimationFrame(){},setTimeout:f=>f(),clearTimeout(){},document:{addEventListener(){},getElementById:k=>nodes[k]??=element(),createElement:element},
+ requestAnimationFrame(){},setTimeout:f=>f(),clearTimeout(){},document:{...element(),getElementById:k=>nodes[k]??=element(),createElement:element},
  armTimer(fn,ms){delays.set(++id,{fn,ms});return id},cancelTimer:n=>delays.delete(n),
  runTimer(ms){for(const [n,d] of delays)if(d.ms===ms){delays.delete(n);d.fn()}},
  localStorage:{getItem:k=>files.get(k)??null,setItem:(k,v)=>files.set(k,v),removeItem:k=>files.delete(k)}});
@@ -78,6 +78,49 @@ function exercise(){
  assert.equal(S.x,35);assert.equal(S.y,39);assert(!walkingRoute());
  position();pointer(canvas,'down',...point);runTimer(310);pointer(canvas,'move',...at(32,42));pointer(canvas,'up',...at(32,42));
  assert(!walkingRoute());assert(!fieldHands.aiming());
+ // No drift into the next tile from a few pixels of thumb roll.
+ for(const [to,want] of [[34.53,34],[34.76,35]]){
+  position();pointer(canvas,'down',...point);runTimer(310);
+  pointer(canvas,'move',...at(to,39));pointer(canvas,'up',...at(to,39));
+  assert.deepEqual(targetTile,[want,39])
+ }
+ // The raised terrain window indicates the walkable spot beside the
+ // requested obstruction. Neither that tile nor its NPC may trigger.
+ let note,depth=0;
+ for(const name of ['beginPath','arc','lineTo','moveTo','stroke','fill','translate','clip','scale','rotate','ellipse','closePath']){
+  c[name]=(...args)=>assert(args.every(Number.isFinite),name)
+ }
+ c.save=()=>depth++;c.restore=()=>depth--;c.measureText=()=>({width:82});c.fillText=s=>note=s;
+ function lens(){
+  fieldHands.lens(t,x=>at(x,42)[0],y=>at(32,y)[1],unit,null);
+  assert.equal(depth,0)
+ }
+ position();setCell(34,39,'X');touchpoints.mark(spot,point[0],point[1]+15,60,65);
+ pointer(canvas,'down',...point);runTimer(310);lens();
+ assert.equal(note,'Edge · 4 steps');assert.equal(fieldHands.preview().length,4);
+ pointer(canvas,'up',...point);assert.equal(onArrival,null);
+ assert.equal(Math.abs(targetTile[0]-34)+Math.abs(targetTile[1]-39),1);
+ assert(passable(...targetTile));
+ position();pointer(canvas,'down',...point);runTimer(310);
+ pointer(canvas,'move',...at(32,42));lens();assert.equal(note,'Cancel');
+ pointer(canvas,'up',...at(32,42));assert(!walkingRoute());
+ // A route must never skip a newly blocked step and drift sideways.
+ position();path=[3,2];targetTile=[33,41];setCell(33,42,'X');
+ tick();tick();assert(!walkingRoute());assert.equal(S.x,32);assert.equal(S.y,42);
+ // A long swipe should reverse without having to slide all the way back.
+ position();pointer(canvas,'down',...point);pointer(canvas,'move',point[0]+100,point[1]);tick();
+ assert.equal(S.x,33);pointer(canvas,'move',point[0]+46,point[1]);pointer(canvas,'up',point[0]+46,point[1]);
+ tick();tick();assert.equal(S.x,32);
+ // Stop during the final step must cancel the visit before release.
+ for(const control of ['goKey','fieldAction']){
+  position();path=[3];onArrival='shop';tick();assert(clock);
+  let prevented=false;
+  const ev={button:0,detail:1,target:{closest:()=>$(control)},preventDefault(){prevented=true},stopImmediatePropagation(){}};
+  document.emit('pointerdown',ev);assert(!walkingRoute());tick();assert.equal(mode,'map');
+  document.emit('click',ev);assert(prevented);
+  prevented=false;document.emit('click',{...ev,detail:0});assert(!prevented)
+ }
+ position();
  const evt=key=>({target:canvas,key,preventDefault(){}});
  onKey(evt('w'));keys.clear();tick();tick();assert.equal(S.y,41);
  onKey(evt('d'));tick();onKey(evt('w'));tick();tick();
@@ -92,6 +135,6 @@ function exercise(){
  fieldHands.options(menu);assert(controls.hidden);fieldHands.set('layout',2);fieldHands.set('speed',0);
  assert.equal(controls.dataset.layout,'right');const slow=fieldHands.stepTime();fieldHands.set('speed',2);
  assert(slow>fieldHands.stepTime());closeUI();assert(!controls.hidden);assert.equal(JSON.stringify(S),saved);
- console.log('Passed nudges, diagonals, jitter, wall slide, blur, retarget, hold and slide, route stop, keyboard, doors and saved preferences.')
+ console.log('Handling passed. Nudges, diagonals, jitter, wall slide, blur, retarget, raised preview, blocked routes, swipe reversals, stop on press, keyboard, doors and saved preferences.')
 }
 vm.runInContext('('+exercise.toString()+')()',context)

@@ -1,0 +1,125 @@
+/* Illustrated field notebook. The puzzle keeps fixed-size rows so changing
+   hints never move the next square out from under a finger. */
+.localErrand{display:flex;gap:12px;padding:6px 14px 5px 5px;border-radius:16px;background:linear-gradient(120deg,#996d38,#4a3d39 36%,#263249);color:#ffedbb;align-items:center;text-align:left;box-shadow:inset 0 0 0 1px #fac87666}
+.localErrand img{width:57px;height:57px;border-radius:13px;background:#ffda9424;object-fit:cover;object-position:50% 15%}
+.localErrand span{flex:1}.localErrand b,.localErrand small{display:block}.localErrand b{font:850 19px/1.12 var(--face)}
+.localErrand small{font-size:13px;color:#fff6dc;margin-top:4px}
+#taleBook{--gold:#ffda87;--sea:#182e48;width:fit-content;max-width:calc(100% - 18px);max-height:calc(100% - max(20px,env(safe-area-inset-top) * 2,env(safe-area-inset-bottom) * 2));margin:auto;padding:0;overscroll-behavior:contain;border-radius:26px;border:1px solid #fbc978a8;color:#fffae5;background:radial-gradient(ellipse at 25% 0%,#214b62,#0e223c 50%,#0b172d);box-shadow:0 30px 90px #02041294,inset 0 0 0 4px #ffe9bd09}
+#taleBook::backdrop{background:#04132cc4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#taleBook button{touch-action:manipulation}
+#taleBook h2{font:850 clamp(28px,5vw,39px)/1.1 var(--face);margin:0;color:#fff6d8}
+#taleBook p{margin:0}
+#taleBook small,#taleBook .ht-kicker{display:block;font:900 12px/1.25 Nunito,sans-serif;text-transform:uppercase;letter-spacing:1.5px;color:var(--glow,var(--gold))}
+#taleBook .ht-x,#taleBook .ht-back{z-index:4;position:absolute;top:10px;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:25px;font-size:14px;color:#fff1ca;background:#071329d9;box-shadow:0 0 0 1px #f4d69277}
+#taleBook .ht-x{right:10px;width:44px}
+#taleBook .ht-back{left:10px;padding:0 15px}
+.ht-shelf{width:min(974px,100vw - 22px);padding:25px;text-align:center}
+#taleBook .ht-shelf h2{margin:4px 0 8px;font-size:clamp(28px,5vw,44px)}
+#taleBook .ht-shelf p{color:#cee3eb;font-size:15px;margin-bottom:20px}
+.ht-shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.ht-shelves button,.ht-stage{position:relative;isolation:isolate;overflow:hidden;background:var(--place) center 43%/cover,#295670}
+.ht-shelves button{height:clamp(185px,29vh,275px);border:1px solid #ffda9b99;border-radius:16px;box-shadow:0 6px 10px #02061359}
+.ht-shelves button::before,.ht-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 58% 35%,#fffbda29 10%,transparent 60%,#03122280)}
+.ht-shelves button::after,.ht-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07162f 3%,#07162fe6 21%,transparent 51%);pointer-events:none}
+.ht-local,.ht-companion{position:absolute;bottom:14%;object-fit:contain;filter:drop-shadow(0 5px 5px #03132475);object-position:50% 100%}
+.ht-local{height:80%;width:86%;left:-10%}
+.ht-companion{height:61%;width:72%;right:-9%;bottom:17%}
+.ht-shelves button span,.ht-stage>div{position:absolute;inset:auto 0 0;text-align:left;z-index:2;padding:15px}
+#taleBook .ht-shelves button small{font-size:10px;letter-spacing:.8px}
+.ht-shelves button b{display:block;font:850 clamp(18px,2.2vw,21px)/1.1 var(--face);margin-top:3px;text-shadow:0 2px 3px #050c20}
+.ht-chapter{position:relative;display:grid;grid-template-columns:43% 57%;width:min(835px,100vw - 22px)}
+.ht-stage{min-height:410px}
+.ht-stage .ht-local{height:85%;width:103%;bottom:12%;left:-18%}
+.ht-stage .ht-companion{width:84%;height:66%;bottom:13%;right:-12%}
+.ht-stage>div{padding:24px}
+.ht-stage small{margin-bottom:6px}
+.ht-panel{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:60px 30px 28px;min-width:0;background:linear-gradient(140deg,#33556e3b,transparent 60%)}
+#taleBook .ht-quote{font-size:clamp(17px,2vw,20px);line-height:1.42;min-height:76px;color:#fff9e9;text-wrap:pretty;margin:0 0 5px}
+.ht-prize{color:#a5f4cb;font-size:15px}
+#taleBook .ht-foot{font-size:14px;line-height:1.3;text-transform:none;font-weight:750;letter-spacing:0;color:#bbcedd;text-align:center}
+.ht-action{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px;border:1px solid #aacbd35c;background:linear-gradient(#33516c,#223c5b);border-radius:15px;min-height:52px;font-size:17px;color:#fff2d6;padding:10px 16px;box-shadow:0 3px 0 #071733}
+.ht-action svg{width:16px;height:16px}
+.ht-action.bright{border-color:#ffe6a8;background:linear-gradient(#ffe69f,#ffbf63);box-shadow:0 3px 0 #aa6735,inset 0 2px 0 #fff8;color:#162846}
+.ht-rule,.ht-options,.ht-song{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ht-rule strong{font:850 clamp(19px,2.5vw,25px)/1.1 var(--face)}
+.ht-rule b{color:var(--glow);font-size:14px;white-space:nowrap}
+.ht-help{color:#e2edf3;font:750 16px/1.3 Nunito,sans-serif;min-height:3.9em;text-wrap:pretty}
+.ht-board{width:min(100%,var(--n) * clamp(62px,10vh,89px));align-self:center;display:grid;position:relative;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.ht-tile,.ht-gap{display:grid;place-items:center;position:relative;aspect-ratio:1;border-radius:18%;color:var(--glow);background:linear-gradient(145deg,#365778,#1b3450);box-shadow:inset 0 0 0 1px #b9dfec42,inset 0 3px 0 #ffffff14,0 3px 0 #040d206b}
+.ht-gap{box-shadow:inset 0 2px 8px #05152888;background:#09193742}
+.ht-tile img,.ht-tile svg{width:80%;height:80%;position:absolute;inset:10%;filter:drop-shadow(0 2px 2px #0a143388)}
+.ht-tile img{inset:-7%;width:114%;height:114%;z-index:1}
+.ht-tile .friendWaiting{transform:scaleX(-1)}
+.ht-tile.next{background:linear-gradient(140deg,#287f87,#257675);box-shadow:inset 0 0 0 2px #72ecce,0 3px 0 #062635}
+.ht-tile.current,.ht-tile.goal{background:radial-gradient(#fff6bf,#d69846);color:white}
+.ht-tile.on{color:#8cefdc;background:#1b505c}
+.ht-tile.suggested{z-index:2;outline-offset:1px;outline:3px solid #ffe270;box-shadow:0 0 21px #ffda59c9}
+.ht-board.pipes{gap:3px}
+.pipes .ht-tile,.lights .ht-tile{color:#69859c}
+.pipes .ht-tile svg{width:102%;height:102%;inset:-1%}
+.pipes .ht-tile.on,.lights .ht-tile.on{color:var(--glow)}
+.pipes .on svg,.lights .on svg{filter:drop-shadow(0 0 5px var(--glow))}
+.pipes::before,.pipes::after{content:"";position:absolute;width:0;height:0;border:8px solid transparent;border-left:12px solid var(--glow);left:-15px;top:calc(16.66% - 8px)}
+.pipes::after{top:calc(83.33% - 8px);left:calc(100% + 5px)}
+.ht-song{justify-content:center}
+.ht-song span{display:grid;place-items:center;width:32px;height:35px;border-radius:18px;font-size:21px;color:#a1b7cc}
+.ht-song button{width:44px;height:44px;border:1px solid #a7cbd340;border-radius:100%}
+.ht-song span.now{background:#ffe5a7;color:#102943}
+.ht-song span.done{color:#9cead7;background:#1b505c}
+.echo button:nth-child(2){color:#a1efc5}.echo button:nth-child(3){color:#ffcc77}.echo button:nth-child(4){color:#99ddff}
+.echo button.ring{background:#467079;box-shadow:0 0 0 2px #fff6c3}
+.ht-options{margin-top:2px}
+.ht-options button{min-height:44px;border-radius:13px;flex:1;color:#dbeeff;font-size:15px;border:1px solid #cbdfeb3d;background:#233e58}
+.ht-options button:nth-child(2){color:var(--gold)}
+@media(max-width:770px){
+ .ht-shelf{padding:22px 13px 13px}
+ .ht-shelves{grid-template-columns:repeat(2,1fr);gap:9px}
+ .ht-shelves button{height:clamp(143px,21vh,216px)}
+ #taleBook .ht-shelves button small{font-size:10px;letter-spacing:.25px}
+ .ht-shelves button span{padding:9px}
+ .ht-shelves button b{font-size:clamp(15px,4.1vw,20px)}
+ #taleBook .ht-shelf p{font-size:14px;margin-bottom:13px}
+}
+@media(max-width:695px) and (orientation:portrait),(max-width:540px){
+ .ht-chapter{display:block;width:min(450px,100vw - 22px)}
+ .ht-stage{min-height:0;height:clamp(154px,32vh,263px)}
+ .ht-stage>div{padding:0 18px 5px}
+ .ht-stage .ht-local{height:106%;width:80%;left:-4%;bottom:0}
+ .ht-stage .ht-companion{height:91%;width:62%;bottom:6%;right:-1%}
+ .ht-panel{padding:17px 19px;gap:11px}
+ .ht-stage::after{background:linear-gradient(0deg,#132c44,#132c4499 22%,transparent 53%)}
+ .playing .ht-stage{height:clamp(90px,100vh - 485px,180px)}
+ .playing .ht-stage .ht-local{left:8%}
+ .playing .ht-stage .ht-companion{width:52%;right:-3%}
+ .playing .ht-stage>div{padding:0 18px 4px}
+ #taleBook .playing .ht-stage h2{font-size:22px}
+ .playing .ht-stage small{font-size:10px;margin-bottom:2px}
+ .playing .ht-panel{gap:8px;padding:13px 16px}
+ .ht-help{font-size:15px}
+ .ht-action{font-size:16px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .ht-chapter{grid-template-columns:41% 59%}
+ .ht-shelves{grid-template-columns:repeat(4,1fr)}
+ .ht-stage{min-height:calc(100vh - 45px)}
+ .ht-panel{padding:15px 23px;gap:8px}
+ #taleBook .ht-x{left:calc(41% - 55px);right:auto}
+ #taleBook .ht-shelf .ht-x{right:10px;left:auto}
+ .ht-stage>div{padding:14px}
+ .ht-stage .ht-local{bottom:4%}
+ #taleBook .ht-quote{font-size:16px;min-height:0;margin:0}
+ .ht-action{min-height:44px;padding:7px 14px;font-size:15px}
+ .ht-board{width:min(100%,var(--n) * clamp(46px,100vh / 3 - 60px,76px))}
+ .ht-help{font-size:14px;min-height:2.6em}
+ .ht-rule strong{font-size:19px}
+ .ht-options{margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ht-shelves button:hover .ht-companion,.ht-stage .ht-companion{animation:htFloat 3s ease-in-out infinite}
+ .ht-tile.next svg{animation:htFloat 1.9s ease-in-out infinite}
+ .ht-tile.suggested{animation:htGuide .8s ease-in-out infinite alternate}
+ .ht-action.bright{transition:filter .18s,transform .14s}
+}
+@keyframes htFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+@keyframes htGuide{to{outline-offset:3px;outline-color:white}}
+#filmLibrary .cinemaTales{margin:0 0 16px;color:#ffe3a7}

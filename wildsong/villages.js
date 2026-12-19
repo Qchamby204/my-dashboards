@@ -1,6 +1,6 @@
 'use strict';
-// A pair of visiting travellers per coast. They never occupy a grid cell,
-// enter thingsMap, redirect a quest, or become part of a save.
+// A pair of visiting travellers per coast. Paths and poses live only on
+// this board. The conversation script saves a player's replies separately.
 const villages=(()=>{
  // First walk follows the local market road (offsets from south()). The
  // second takes the high road at row 17. Walks stay clear of doorways
@@ -41,7 +41,7 @@ const villages=(()=>{
   const dir=Math.sign(b-a);
   return {id:'visitor-'+obj,local:true,who:true,obj,w:1.48,h:1.63,road,
    x:a+(b-a)*(road ? .38 : .12),y,lo:Math.min(a,b),hi:Math.max(a,b),
-   dir,face:dir,pause:0,stride:0,pace:0,near:false,met:false}
+   dir,face:dir,pause:0,stride:0,pace:0,near:false,met:travellerTalk.choiceFor(S.i,{obj})!==undefined}
  }
  function meet(p){
   if(p.road){
@@ -58,7 +58,7 @@ const villages=(()=>{
   if(board!==map||!team.includes(p)||!coastFree()||over.innerHTML)return;
   const line=meet(p);
   p.met=true;p.pause=1.35;p.face=Math.sign(tx-p.x)||p.face;p.pace=0;
-  talk(castNames[p.obj],p.obj,line,'See you',null,closeUI)
+  travellerTalk.greet(p,team[p.road?0:1],line)
  }
  function step(p,dt,palX){
   const d=Math.hypot(p.x-tx,p.y-ty);
@@ -103,6 +103,92 @@ const villages=(()=>{
   }
   return out
  }
+ // Little pictures in the talk bubble recall the choice on approach. An
+ // unread story from the other walker temporarily takes priority.
+ const keepsakes=[
+  [['letter','apple'],['sweet','marble']],
+  [['compass','island'],['bubbles','cup']],
+  [['notes','hammer'],['letter','toast']],
+  [['leaf','cup'],['jam','toast']],
+  [['kite','spark'],['notes','violin']],
+  [['tower','sled'],['lamp','star']],
+  [['note','whistle'],['bell','notes']],
+  [['bell','cap'],['boat','shell']]
+ ];
+ function thought(p,t,u,h){
+  const n=travellerTalk.choiceFor(S.i,p);
+  if(n===undefined)return;
+  const motif=keepsakes[S.i][Number(p.road)][n];
+  const ink='#402a41',blue='#49bee1',gold='#ffbc3b',red='#ed5960',leaf='#53c77f',cream='#fff4be';
+  const drift=motionLow?0:Math.sin(t*.004+p.obj);
+  const size=u*.021;
+  c.translate(0,-h-u*(.47+.035*drift));c.scale(size*p.face,size);
+  c.lineWidth=2.3;c.lineJoin=c.lineCap='round';c.strokeStyle=ink;
+  function oval(x,y,w,h,col,angle=0){
+   c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fillStyle=col;c.fill();c.stroke()
+  }
+  function path(col,...pts){
+   c.beginPath();c.moveTo(pts[0],pts[1]);
+   for(let j=2;j<pts.length;j+=2)c.lineTo(pts[j],pts[j+1]);
+   if(col){c.closePath();c.fillStyle=col;c.fill()}c.stroke()
+  }
+  oval(0,0,18,16,'#fffbea');
+  c.rotate(.07*drift);c.lineWidth=2;
+  switch(motif){
+   case 'letter':
+    path(gold,-11,-7,11,-7,11,7,-11,7);path(cream,-11,-7,11,-7,0,2);oval(0,2,2,2,red);break;
+   case 'apple':
+    oval(0,2,9,8,red);oval(2,-8,6,3,leaf,-.4);break;
+   case 'sweet':
+    path(leaf,-12,-6,-12,6,0,0,12,6,12,-6,0,0);oval(0,0,7,7,gold);break;
+   case 'marble':case 'bubbles':
+    oval(-1,1,9,9,motif==='marble'?leaf:blue);oval(-4,-2,2,2,cream);
+    if(motif==='bubbles')oval(8,-7,4,4,blue);break;
+   case 'compass':
+    oval(0,0,10,10,blue);path(red,5,-10,4,4,-5,10,-4,-4);break;
+   case 'island':
+    path(null,-3,4,1,-5);oval(-4,-6,6,3,leaf,-.5);oval(6,-5,6,3,leaf,.6);oval(0,6,11,4,gold);break;
+   case 'cup':
+    oval(7,0,5,5,cream);path(blue,-11,-5,6,-5,4,7,-7,7);path(null,-3,-8,-1,-11);break;
+   case 'note':case 'notes':
+    if(motif==='notes'){path(null,-5,-6,8,-9,8,4);oval(5,5,5,4,blue,-.52)}
+    else c.translate(5,0);
+    path(red,-5,6,-5,-7,2,-5,-5,-2);oval(-8,6,5,4,red,-.52);break;
+   case 'hammer':
+    c.rotate(.61);path(gold,-2,-4,2,-4,2,11,-2,11);path(blue,-10,-9,10,-9,10,-1,-10,-1);break;
+   case 'toast':
+    path(gold,-8,9,-8,0,-11,-3,-10,-8,-5,-10,6,-10,10,-8,11,-3,8,0,8,9);
+    path(cream,2,-5,6,0,-1,4,-5,-1);break;
+   case 'leaf':
+    oval(0,0,12,7,leaf,-.62);path(null,-10,8,2,-1);break;
+   case 'jam':
+    path(red,-7,-6,7,-6,9,9,-9,9);path(cream,-9,-9,9,-9,9,-4,-9,-4);oval(0,2,4,3,cream);break;
+   case 'kite':
+    path(null,0,6,6,9,10,6);path(red,-10,-3,0,-11,9,-3,0,8);path(gold,0,-11,9,-3,0,8);break;
+   case 'spark':
+    path(gold,3,-11,-10,1,-2,1,-4,12,10,-2,2,-2);break;
+   case 'violin':
+    path(null,0,2,9,-10);oval(2,-2,6,5,gold);oval(-4,4,7,6,gold);path(null,-3,4,8,-9);break;
+   case 'tower':
+    path(cream,-6,9,-3,-6,4,-6,7,9);path(red,-7,-5,0,-11,7,-5);path(null,-3,1,4,1);break;
+   case 'sled':
+    path(red,-9,-5,8,-5,8,0,-9,0);path(null,-11,6,9,6,12,2);path(null,-5,0,-5,6);path(null,5,0,5,6);break;
+   case 'lamp':
+    oval(0,-7,4,4,cream);path(gold,-8,-5,8,-5,6,8,-6,8);path(null,0,-5,0,7);break;
+   case 'star':
+    path(gold,0,-11,3,-4,11,-3,5,2,7,10,0,6,-7,10,-5,2,-11,-3,-3,-4);break;
+   case 'whistle':
+    oval(-8,0,4,4,cream);path(blue,-7,-5,12,-5,12,1,4,1,1,7,-6,7);path(null,1,-5,1,-1);break;
+   case 'bell':
+    oval(0,6,4,4,red);path(gold,-10,6,-7,1,-5,-7,0,-10,5,-7,7,1,10,6);break;
+   case 'cap':
+    path(red,-10,3,-8,-4,-4,-7,4,-7,7,-1,12,3,7,6,-10,6);path(null,-9,1,6,1);break;
+   case 'boat':
+    path(red,-12,2,12,2,6,9,-7,9);path(blue,-2,2,-2,-11,9,1);break;
+   case 'shell':
+    path('#ffa4a0',-5,9,-12,-3,-8,-9,0,-6,7,-9,12,-3,5,9);path(null,-5,-2,0,6,5,-2);break
+  }
+ }
  function draw(p,t,x,y,u,view){
   const im=folk[p.obj];
   if(!im?.naturalWidth)return;
@@ -130,6 +216,7 @@ const villages=(()=>{
    const breath=motionLow?0:Math.sin(t*.003+p.obj)*.009*h;
    c.drawImage(im,-w*.5,-h-breath,w,h+breath)
   }
+  if(p.near&&p.met&&p.opacity>.92&&h>=34)thought(p,t,u,h);
   if(p.near&&!p.met&&p.opacity>.92&&h>=34){
    c.translate(0,-h-.25*u);c.scale(u,u);
    c.fillStyle='#fff9df';c.strokeStyle='#49334a';c.lineWidth=.037;

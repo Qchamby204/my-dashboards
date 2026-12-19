@@ -45,6 +45,9 @@ function check(){
   draw(3950);assert.equal(count('ellipse'),sky==='snow'?2:0);reset()
  }
  ride='';cell='.';map=[];
+ targetTile=[S.x,S.y];api.land(3999);targetTile=null;
+ draw(4030);assert.equal(count('ellipse'),8,'arrival accent on the last tile');reset();
+ draw(4280);assert.equal(count('ellipse'),7,'arrival accent ends');reset();map=[];
  for(let i=0;i<22;i++)api.land(4000+i);
  draw(4025);assert.equal(count('ellipse'),9*7);reset();
  map=[];draw(4025);assert.equal(count('ellipse'),0);reset();
@@ -67,7 +70,7 @@ function check(){
  console.log('Trail motion passed. Four viewport shapes, projection, stride, follower, grass, weather, mounts, contact limit and reduced motion.')
 }
 vm.runInNewContext(read('horizon.js')+'\n'+read('trail-motion.js')+'\nconst mount=()=>ride, terrain=()=>cell, skyHere=()=>sky;\n('+check.toString()+')()',{
- assert,console,c:{globalAlpha:1},map:[],S:{x:16,y:23,steps:1,i:0},tx:16,ty:23,oldX:15,oldY:23,buddyX:15,buddyY:23,
+ assert,console,c:{globalAlpha:1},targetTile:null,map:[],S:{x:16,y:23,steps:1,i:0},tx:16,ty:23,oldX:15,oldY:23,buddyX:15,buddyY:23,
  innerWidth:390,innerHeight:844,stepMs:100,clock:0,motionLow:false,dir:3,dirs:[[0,1],[-1,0],[0,-1],[1,0]],cell:'.',sky:'sun',ride:'',
  islandArchitecture:()=>({naturalWidth:140,naturalHeight:96}),
 });

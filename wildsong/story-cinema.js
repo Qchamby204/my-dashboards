@@ -4,17 +4,24 @@
 const storyCinema=(()=>{
  const chapter=k=>(k-1)>>1;
  function choice(k){
+  if(k>=18)return S?.harbourTales?.[k-18]?.gift===1?1:0;
   return (k===17?S?.firstPassage:S?.chapter?.[chapter(k)]?.choice)===1?1:0
  }
  function unlocked(k){
   if(k<=1)return true; // The first discovery is available as a preview.
   if(!S)return false;
+  if(k>=18)return [0,1].includes(S.harbourTales?.[k-18]?.gift);
   if(k===17)return !!S.flags?.coda;
   const i=chapter(k);
   return S.crests>i||!!(k%2&&S.flags?.['deep'+i])
  }
  function feature(k,j=choice(k)){
   if(k===0)return squallFilm;
+  if(k>=18){
+   const i=k-18,film=i<4?harbourWestFilm(i,j):harbourEastFilm(i,j);
+   film.score='favour'+i+'.mp3';film.poster=10;
+   return film
+  }
   const i=chapter(k),memory=k%2===0;
   const film=k===17?homeFilm(8,j):memory?memoryFilm(i,j):i<4?westFilm(i,j):eastFilm(i,j);
   film.score=(memory?'memory':'crossing')+i+'.mp3';
@@ -40,12 +47,13 @@ const storyCinema=(()=>{
   if(!shell.showModal)return toast('Open Wildfront in a recent browser to play films.');
   screen=shell;
   const opener=document.activeElement;
-  const all=Array.from({length:18},(_,k)=>k),locked=all.some(k=>!unlocked(k));
+  const all=Array.from({length:26},(_,k)=>k),locked=all.some(k=>!unlocked(k));
   let reveal=false,other=false,muted=musicOnlyOff||(!sound&&!$('scoreGate'));
   const visible=k=>reveal||unlocked(k);
   const list=()=>all.filter(visible);
   const playIcon=ico('arrow');
   const info=k=>{
+   if(k>=18)return [areas[k-18].n+' · Local story','bg/'+(k-17)+'.webp'];
    const n=chapter(k);
    return k===0?['Prologue','dawn/squall.webp']:k===17?['Finale','horizon/7.webp']:
     [areas[n].n+' · '+(k%2?'Discovery':'Crest'),k%2?'bg/'+(n+1)+'.webp':'horizon/'+n+'.webp']
@@ -54,7 +62,7 @@ const storyCinema=(()=>{
   function row(k){
    const [place,art]=info(k),film=feature(k,choice(k)^Number(other));
    const artStyle='style="background-image:linear-gradient(90deg,#07142be8,#0a1d3b84 61%,#0b24410a),url('+art+')"';
-   const emblem=k===0?'dawn/ship.webp':k===17?'roster/50-radiance.webp':k%2?'roster/'+books[chapter(k)].boss+'.webp':crestArt(chapter(k));
+   const emblem=k>=18?'roster/'+sideJobs[k-18][2]+'.webp':k===0?'dawn/ship.webp':k===17?'roster/50-radiance.webp':k%2?'roster/'+books[chapter(k)].boss+'.webp':crestArt(chapter(k));
    return '<button data-film="'+k+'" '+artStyle+'><img src="'+emblem+'" alt=""><span><small>'+place+'</small><b>'+film.title+'</b><em>'+playIcon+time(film.duration)+'</em></span></button>'
   }
   function paint(){
@@ -65,8 +73,9 @@ const storyCinema=(()=>{
     '<button class="cinemaClose" aria-label="Close cinema">'+ico('close')+'</button></div>'+
     '<div class="libraryOptions"><button class="cinemaMarathon">'+playIcon+' Play '+ids.length+' films · '+time(length)+'</button>'+
     '<button class="cinemaPath" aria-pressed="'+other+'">'+ico('map')+(other?'Alternate choices':'Your choices')+'</button></div>'+
+    (mode==='title'?'<button class="cinemaTales">'+ico('book')+' Try the eight Harbour tales</button>':'')+
     '<div class="cinemaGrid">'+ids.map(row).join('')+'</div>'+
-    (locked?'<div class="cinemaSpoilers"><p>'+(reveal?'Previewing all eight islands and the ending.':'The first discovery is a preview. Find more films in vaults and at crest ceremonies.')+'</p><button class="cinemaReveal">'+(reveal?'Hide spoilers':'Show all 18 films · Spoilers')+'</button></div>':'')+
+    (locked?'<div class="cinemaSpoilers"><p>'+(reveal?'Previewing all eight islands and the ending.':'The first discovery is a preview. Find films in vaults, at crest ceremonies and by helping neighbours.')+'</p><button class="cinemaReveal">'+(reveal?'Hide spoilers':'Show all 26 films · Spoilers')+'</button></div>':'')+
     '<p class="cinemaNote" role="status">Switching choices for a replay leaves your save untouched.</p>';
    shell.scrollTop=scrolling
   }
@@ -96,6 +105,7 @@ const storyCinema=(()=>{
    if(b.dataset.film!==undefined)return play([Number(b.dataset.film)]);
    if(b.matches('.cinemaMarathon'))return play(list());
    if(b.matches('.cinemaClose'))return close();
+   if(b.matches('.cinemaTales')){close();return harbourTales.showcase(muted)}
    if(b.matches('.cinemaPath'))other=!other;
    if(b.matches('.cinemaReveal'))reveal=!reveal;
    if(b.matches('.cinemaAudio'))muted=!muted;

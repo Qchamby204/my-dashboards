@@ -35,7 +35,8 @@ const trailMotion=(()=>{
   const side=steps%2?1:-1;
   if(marks.length===9)marks.shift();
   const sole=typeof fieldStride!=='undefined'&&fieldStride.contact();
-  marks.push({...sole||{x,y,dx,dy},t,side,kind,ride})
+  const arrival=typeof targetTile!=='undefined'&&targetTile?.[0]===x&&targetTile[1]===y;
+  marks.push({...sole||{x,y,dx,dy},t,side,kind,ride,arrival})
  }
  function oval(x,y,a,b,angle=0){
   c.beginPath();c.ellipse(x,y,a,b,angle,0,Math.PI*2);c.fill()
@@ -87,6 +88,11 @@ const trailMotion=(()=>{
    const u=view?view.scale(row):unit,x=X(m.x,row),y=Y(row);
    if(x< -u||x>innerWidth+u||y<0||y>innerHeight+u)continue;
    c.save();c.translate(x,y);
+   if(m.arrival&&age<280){
+    const f=age/280;
+    c.save();c.globalAlpha*=1-f;c.lineWidth=2.6;c.strokeStyle='#ffed9c';
+    c.beginPath();c.ellipse(0,0,u*(.47+.6*f),u*(.22+.24*f),0,0,Math.PI*2);c.stroke();c.restore()
+   }
    if(m.kind!=='water'&&m.kind!=='grass')track(m,age,u);
    spray(m,age,u);
    c.restore()

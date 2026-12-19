@@ -31,11 +31,13 @@ async function verify(){
  send(root+'squall.html');await active;assert.equal(skipped,8);
  send(root+'sub/cinema.html');assert.equal(skipped,8);
  send(root+'cinema.html');await active;assert.equal(skipped,9);
+ send(root+'sub/harbour.html');assert.equal(skipped,9);
+ send(root+'harbour.html');await active;assert.equal(skipped,10);
  events.activate({waitUntil:p=>active=p});await active;
  assert.equal(claimed,1);assert.deepEqual(removed,['wildsong:/my-dashboards/wildsong/:old']);
  assert.deepEqual([...cache.keys()],assets.slice(0,2).map(k=>root+k));
  const page=read('play.html').split('<script>')[1].split('</script>')[0];
- for(const launcher of ['play.html','legends.html','arena.html','cup.html','playtime.html','spar.html','showdown.html','squall.html','cinema.html'])for(const state of ['no-worker','installed','waiting','offline']){
+ for(const launcher of ['play.html','legends.html','arena.html','cup.html','playtime.html','spar.html','showdown.html','squall.html','cinema.html','harbour.html'])for(const state of ['no-worker','installed','waiting','offline']){
   let target='',applied=false;
   const latest={state:'installed',addEventListener:(event,fn)=>latest.onchange=fn,postMessage(msg){
    assert.equal(msg.type,'wildfront-launch');applied=true;latest.state='activated';latest.onchange()
@@ -44,7 +46,7 @@ async function verify(){
   const sw={controller:state!=='no-worker',getRegistration:async()=>reg};
   vm.runInNewContext(page,{URL,navigator:{serviceWorker:sw,onLine:state!=='offline'},setTimeout:()=>{},location:{href:root+launcher,replace:x=>target=x}});
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(target,launcher==='cinema.html'?'./#cinema':launcher==='squall.html'?'./#squall':launcher==='showdown.html'?'./#showdown':launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='play.html'?'./':launcher==='cup.html'?'./#cup':launcher==='arena.html'?'./#arena':'./#legends/276');assert.equal(applied,state==='waiting')
+  assert.equal(target,launcher==='harbour.html'?'./#harbour':launcher==='cinema.html'?'./#cinema':launcher==='squall.html'?'./#squall':launcher==='showdown.html'?'./#showdown':launcher==='spar.html'?'./#spar':launcher==='playtime.html'?'./#playtime':launcher==='play.html'?'./':launcher==='cup.html'?'./#cup':launcher==='arena.html'?'./#arena':'./#legends/276');assert.equal(applied,state==='waiting')
  }
  console.log('Fresh start, cached launch, update, scoped resource reuse and offline return passed.')
 }

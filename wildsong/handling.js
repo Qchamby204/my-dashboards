@@ -72,7 +72,7 @@ const fieldHands=(()=>{
    <h3>Walking speed</h3>
    <div class="handSpeeds">${choices(speeds,speed,'speed')}</div>
    <p><b>Tap</b> the ground to walk there or a person to visit. Tap Stop to end the walk.</p>
-   <p><b>Hold the map</b> to aim at the ground behind a person or building. Slide to adjust, then lift to walk. Slide back to your feet to cancel.</p>
+   <p><b>Hold the map</b> to see where you’ll land, even behind buildings. Slide the gold ring to choose a spot and lift to walk. Slide back to your feet to cancel.</p>
    <p><b>Steer</b> with the stick or drag anywhere on the map. Nudge gently for slower steps or tap an arrow once. Release to stop.</p>
    <p><b>Interact</b> with the button beside your thumb. In open space it calls your partner.</p>
    <small>Keyboard · WASD or arrows to move, E or Space to interact, Esc for the menu.</small>
@@ -91,6 +91,11 @@ const fieldHands=(()=>{
  // An open diagonal covers only √2 tiles over two legal steps. Share the
  // travel time across the route so its last two tiles do not suddenly slow.
  function routeStep(){
+  // If a crossing closes or a mount changes during a walk, do not
+  // consume the blocked step and continue the rest one square off.
+  if(!free(path[0])){
+   haltRoute();toast('The path is blocked. Tap another spot.');return -1
+  }
   if(autoPath!==path){
    autoPath=path;routeScale=1;
    if(targetTile){
@@ -202,7 +207,7 @@ const fieldHands=(()=>{
   const rect=fixed&&el.getBoundingClientRect();
   keys.clear();
   queued=null;queuedAction=false;
-  const p=press={id:e.pointerId,el,fixed,x:fixed?rect.left+rect.width/2:e.clientX,y:fixed?rect.top+rect.height/2:e.clientY,
+  const p=press={id:e.pointerId,el,fixed,touch:e.pointerType==='touch',x:fixed?rect.left+rect.width/2:e.clientX,y:fixed?rect.top+rect.height/2:e.clientY,
    radius:fixed?rect.width*.254:32,vector:null,tap:fixed?null:touchpoints.capture(e)};
   el.setPointerCapture?.(p.id);
   if(walkingRoute())haltRoute();
@@ -230,8 +235,8 @@ const fieldHands=(()=>{
   if(!p.fixed){
    // Move the anchor with a long swipe, so a small reversal changes
    // direction even when the thumb has travelled across the screen.
-   if(r>p.radius*1.6){
-    const f=1-p.radius*1.6/r;p.x+=dx*f;p.y+=dy*f
+   if(r>p.radius*1.1){
+    const f=1-p.radius*1.1/r;p.x+=dx*f;p.y+=dy*f
    }
    p.ring.style.left=p.x+'px';p.ring.style.top=p.y+'px'
   }
@@ -290,7 +295,8 @@ const fieldHands=(()=>{
   // Never reinterpret the same press as Partner or a new Go command.
   let stopping=null;
   document.addEventListener('pointerdown',e=>{
-   stopping=mode==='map'&&walkingRoute()?e.target.closest?.('#fieldAction,#goKey'):null
+   stopping=e.button===0&&ready()&&walkingRoute()?e.target.closest?.('#fieldAction,#goKey'):null;
+   if(stopping){stop();haltRoute()}
   },true);
   document.addEventListener('click',e=>{
    if(stopping&&e.detail&&stopping===e.target.closest?.('#fieldAction,#goKey')&&!walkingRoute()){
@@ -306,10 +312,14 @@ const fieldHands=(()=>{
   const v=coastlineCamera.active;
   p.sx=sx;p.sy=sy;
   const [a,b]=v?v.inverse(sx,sy):[camX+(sx-innerWidth/2)/unit,camY+(sy-innerHeight/2)/unit];
-  const x=Math.round(a),y=Math.round(b);
   if(v&&sy<v.edge||sx<0||sy<0||sx>innerWidth||sy>innerHeight){
    p.tile=null;p.plan=null;return
   }
+  // Break ties in favour of the selected tile. A thumb rolling a few
+  // pixels at an edge should not swap banks or move the landing one row.
+  const snap=(a,last,span)=>p.touch&&Math.abs(a-last)<.5+lim(3/span,.03,.16)?last:Math.round(a);
+  const y=snap(b,p.tile?.[1],v?Math.abs(v.Y(b+1)-v.Y(b)):unit);
+  const x=snap(a,p.tile?.[0],v?v.scale(y):unit);
   if(p.tile?.[0]===x&&p.tile[1]===y)return;
   p.tile=[x,y];p.plan=touchpoints.plan(x,y)
  }
@@ -330,31 +340,67 @@ const fieldHands=(()=>{
    return
   }
   const plan=p.plan,n=plan?.steps.length||0;
-  if(n){
-   destination(t,X(plan.x,plan.y),Y(plan.y),view?.scale(plan.y)||u)
+  const w=innerWidth,h=innerHeight,r=Math.round(lim(Math.min(w,h)*.15,42,60));
+  const a=n?plan.x:p.tile?.[0],b=n?plan.y:p.tile?.[1];
+  const px=n?X(a,b):p.sx,py=n?Y(b):p.sy;
+  if(n)destination(t,px,py,view?.scale(b)||u);
+  // Float above the finger, or move below it near the top of the map.
+  // Keep the lifted view steady when the selected tile changes.
+  const low=h<500,top=r+(low?38:112),bottom=h-r-(low?48:112);
+  p.below=p.sy<top+r+(p.below?56:36);
+  const x=lim(p.sx,75,w-75),y=lim(p.sy+(p.below?1:-1)*(r+65),top,bottom);
+  const rim=n?'#ffe294':'#ffac93',ink='#10233e';
+  const label=!n?(!p.tile||plan&&!plan.blocked?'Cancel':'No path'):
+   (plan.blocked?'Edge · ':terrain(a,b)==='g'?'Grass · ':'')+n+(n===1?' step':' steps');
+  c.save();c.translate(x,y);c.lineCap='round';c.lineJoin='round';
+  function line(color,width){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+  function disc(x,y,r,fill){
+   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill()
   }
-  const w=innerWidth,h=innerHeight,r=h<500?34:44;
-  const x=lim(p.sx,63,w-63),y=lim(p.sy<r+90?p.sy+r+80:p.sy-(r+65),r+36,h-r-8);
-  const text=n?(terrain(plan.x,plan.y)==='g'?'Grass · ':'')+n+(n===1?' step':' steps'):plan&&!plan.blocked?'Cancel':'No path';
-  const rim=n?'#ffe294':'#ffac93';
-  c.save();c.translate(x,y);
-  c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle='#10233e';c.fill();
-  c.save();c.clip();
-  const px=p.sx*dpr,py=p.sy*dpr,span=r*dpr/2;
-  c.drawImage(canvas,px-span,py-span,span*2,span*2,-r,-r,r*2,r*2);
+  c.beginPath();c.moveTo(0,0);c.lineTo(px-x,py-y);line(ink,4);line(rim,2);
+  disc(0,0,r,ink);c.save();c.clip();
+  // Crop the real terrain, without the sprites, roofs and signs. The
+  // centre is the walkable landing, even if the chosen tile is a wall.
+  const k=r*.46;
+  if(p.tile&&a>=0&&b>=0&&a<W&&b<H){
+   if(ground?.width){
+    const tile=ground.width/W;
+    c.drawImage(ground,(a-2)*tile,(b-2)*tile,tile*5,tile*5,-2.5*k,-2.5*k,k*5,k*5)
+   }
+   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+    const x=i*k,y=j*k,cell=terrain(a+i,b+j);
+    c.fillStyle=passable(a+i,b+j)?'#fff9cb2e':'#132644a1';
+    c.fillRect(x-k/2+1,y-k/2+1,k-2,k-2);
+    if(cell==='g'){
+     c.beginPath();c.moveTo(x-5,y-3);c.lineTo(x-1,y+4);c.lineTo(x+5,y-4);line('#306843',3)
+    }else if(cell==='~'){
+     c.beginPath();c.moveTo(x-6,y);c.lineTo(x-2,y-2);c.lineTo(x+2,y+2);c.lineTo(x+6,y);line('#84daf1',2)
+    }
+   }
+   if(n){
+    let dx=0,dy=0;
+    c.beginPath();c.moveTo(0,0);
+    for(let i=n-1;i>=0;i--){
+     const [sx,sy]=dirs[plan.steps[i]];
+     dx-=sx*k;dy-=sy*k;c.lineTo(dx,dy);
+     if(Math.hypot(dx,dy)>r)break
+    }
+    line(ink,6);line('#fff4bc',3);
+    if(Math.hypot(dx,dy)<r){disc(dx,dy,6,ink);disc(dx,dy,4,'#7ef5ee')}
+    disc(0,0,k*.42,ink);disc(0,0,k*.33,'#ffd361');disc(0,0,k*.21,ink);disc(0,0,2,'#fff6cb')
+   }
+  }
+  if(!n||plan.blocked){
+   const dx=n?(p.tile[0]-a)*k:0,dy=n?(p.tile[1]-b)*k:0;
+   c.beginPath();c.moveTo(dx-5,dy-5);c.lineTo(dx+5,dy+5);
+   c.moveTo(dx+5,dy-5);c.lineTo(dx-5,dy+5);line(ink,7);line('#ffa18c',3)
+  }
   c.restore();
-  for(const [col,size] of [['#0f2544',7],[rim,3]]){
-   c.strokeStyle=col;c.lineWidth=size;c.stroke()
-  }
-  c.beginPath();
-  for(const a of [-1,1]){
-   c.moveTo(5*a,0);c.lineTo(12*a,0);c.moveTo(0,5*a);c.lineTo(0,12*a)
-  }
-  c.strokeStyle='#10233e';c.lineWidth=5;c.stroke();c.strokeStyle='#fff6d6';c.lineWidth=2;c.stroke();
+  c.beginPath();c.arc(0,0,r,0,Math.PI*2);line(ink,7);line(rim,3);
   c.font='800 14px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
-  const width=Math.min(124,Math.max(70,c.measureText(text).width+22));
-  c.beginPath();c.lineCap='round';c.moveTo(-width/2+12,-r-15);c.lineTo(width/2-12,-r-15);
-  c.strokeStyle='#10233e';c.lineWidth=25;c.stroke();c.fillStyle=rim;c.fillText(text,0,-r-14,width-12);c.restore()
+  const width=lim(c.measureText(label).width+22,70,140),dy=(y>p.sy?1:-1)*(r+15);
+  c.beginPath();c.moveTo(-width/2+12,dy);c.lineTo(width/2-12,dy);
+  line(ink,25);c.fillStyle=rim;c.fillText(label,0,dy+1,width-12);c.restore()
  }
  function destination(t,x,y,u){
   const beat=motionLow?0:Math.sin(t*.008),r=lim(u*.37,12,27);
