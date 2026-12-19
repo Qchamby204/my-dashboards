@@ -13,10 +13,29 @@ const frontierLife=(()=>{
   ['Night survey','Lantern oil','Silk ribbon','Dried fruit','Lantern oil keeps the trail marker lit through the night.','A dusk guide is preparing to mark the trail after sundown.'],
   ['Dune survey','Spare rope','Sun compass','Cloth roll','A sun compass helps maintain a bearing across the dunes.','An explorer needs a way to stay oriented past the oasis.']
  ];
+ // Two local field objectives follow each supply dispatch. Existing completed
+ // dispatches count automatically; the new survey flags are strictly additive.
+ const surveys=[
+  [['Blossom verge','Fresh seedlings are growing beside the trail. Record their leaf patterns without disturbing the roots.'],['Pollinator meadow','Tiny winged wildlings are carrying pollen through the meadow. Map the flowering patches.']],
+  [['Tidal shelf','Empty shells mark the last high tide. Measure the waterline from the dry bank.'],['Reef lookout','Look for shoals moving through the clear shallows. Sketch a safe route around the coral.']],
+  [['Warmstone vent','Heat rises through a seam in the rock. Record the gauge reading from a safe distance.'],['Cinder ridge','Ash has settled along the crest. Mark the firm ground and the loose scree.']],
+  [['Ancient grove','New roots emerge beneath the old canopy. Sketch their direction and find the healthy saplings.'],['Canopy opening','A break in the branches lets daylight reach the forest floor. Catalogue the new growth.']],
+  [['Storm gauge','Rainwater has filled the collection tube. Record the reading and check its brass fittings.'],['Lightning watch','A distant storm is gathering above the ridge. Record the direction of its cloud banks.']],
+  [['Glacier approach','Fresh snow reveals the edges of the icy path. Inspect the exposed stones from firm ground.'],['Aurora watch','Frost crystals catch the light near the trail. Record the sheltered positions for future climbers.']],
+  [['Lantern trail','Moths circle the old stone markers. Count the active lantern sites without disturbing them.'],['Moonlit glade','Reflective leaves mark a route through the dim woodland. Plot a path to the clearing.']],
+  [['Dune marker','Wind has shifted the sand around the guidepost. Record the compass bearing.'],['Oasis outlook','Track the damp soil and note which plants are thriving beside the shade.']]
+ ];
  const answers=[0,0,1,1,0,1,0,1];
  const colors=['#eaaeb2','#81dfdf','#f1ab75','#a7e1a5','#9cddff','#d9edff','#d1abf6','#ffd98b'];
  const title=(i=S.i)=>titles[i],data=(i=S.i)=>dispatches[i];
  const completed=(i=S.i)=>has('wayhouseDispatch-',i);
+ const surveyed=(j,i=S.i)=>has('wayhouseSurvey'+j+'-',i);
+ const filed=(i=S.i)=>has('wayhouseFiled-',i);
+ const progress=(i=S.i)=>Number(surveyed(0,i))+Number(surveyed(1,i));
+ const surveyId=j=>'wayhouseSurvey'+j;
+ const stage=()=>!completed()?'Prepare supplies':filed()?'Expedition complete':progress()===2?'Return to quartermaster':'Field survey · '+progress()+'/2';
+ const showSurvey=p=>completed()&&!filed()&&!surveyed(p.surveySite)&&(p.surveySite===0||surveyed(0));
+ const site=(i,j)=>surveys[i][j];
  const total=()=>titles.reduce((n,_,i)=>n+Number(completed(i)),0);
  const land=(x,y)=>['.',':','g','='].includes(terrain(x,y));
  const step=(p,q)=>Math.abs(p.x-q.x)+Math.abs(p.y-q.y);
@@ -65,6 +84,18 @@ const frontierLife=(()=>{
    const p={...cell,id:'coach'+n,trainer:n,obj:d.actor,label:d.title,roadWatch:true,roaming:true,patrolCells:picked.cells,patrolIndex:idx,patrolDir:idx===2?-1:1,patrolFacing:picked.facing,facing:idx===2?(picked.facing+2)%4:picked.facing,sightRange:3,w:1.75,h:1.76,who:true,radius:0};
    landmarks.push(p);thingsMap.set(p.id,p);chosen.push(picked)
   }
+  // Reserve separate survey overlooks on open terrain, outside all trainer
+  // sight lines and patrol tracks. No collision cells are changed.
+  const candidates=vacant.concat(roads).filter(p=>!close(p.x,p.y,3.4)&&
+   chosen.every(r=>r.cells.every(c=>Math.hypot(p.x-c.x,p.y-c.y)>4.7)));
+  const placed=[];
+  if(q)for(let j=0;j<2;j++){
+   const anchor=[q.x+(j?15:-15),Math.max(35,q.y-8)],score=p=>Math.hypot(p.x-anchor[0],p.y-anchor[1]);
+   const point=candidates.filter(p=>Math.hypot(p.x-q.x,p.y-q.y)>=8&&placed.every(a=>Math.hypot(a.x-p.x,a.y-p.y)>=10)).sort((a,b)=>score(a)-score(b))[0];
+   if(!point)continue;
+   const p={...point,id:surveyId(j),surveySite:j,label:site(S.i,j)[0],obj:13,w:1.28,h:1.65,radius:0};
+   landmarks.push(p);thingsMap.set(p.id,p);placed.push(p)
+  }
   return chosen
  }
  function advance(t){
@@ -87,7 +118,39 @@ const frontierLife=(()=>{
   return {...p,x:p.walkFrom[0]+(p.x-p.walkFrom[0])*k,y:p.walkFrom[1]+(p.y-p.walkFrom[1])*k,pace:1,stride:f*Math.PI*2}
  }
  function entry(){
-  return thingsMap?.has('lodgeWayfarer')?btn('Wayfarer lodge · '+(completed()?'Dispatch complete':'New dispatch'),"go('lodgeWayfarer')",'small sea'):''
+  if(!thingsMap?.has('lodgeWayfarer'))return '';
+  const j=progress(),next=completed()&&!filed()&&j<2&&thingsMap.has(surveyId(j))?surveyId(j):'lodgeWayfarer';
+  return btn('Wayfarer lodge · '+stage(),"go('"+next+"')",'small sea')
+ }
+ function inspect(j){
+  const p=thingsMap.get(surveyId(j));
+  if(!onMainland()||mode!=='map'||busy||B||!p||!showSurvey(p)||step(p,S)>1)return false;
+  const d=site(S.i,j);
+  modal(d[0],'<div class="stack"><div class="wayhouseSurveyArt" style="background-image:url('+bgLocal()+')"></div><p>'+d[1]+'</p>'+btn('Record field observation','frontierLife.record('+j+')','primary')+btn('Leave','closeUI()','small')+'</div>');
+  return true
+ }
+ function record(j){
+  const p=thingsMap.get(surveyId(j));
+  if(!onMainland()||mode!=='map'||busy||B||!p||!showSurvey(p)||step(p,S)>1)return false;
+  flag('wayhouseSurvey'+j+'-');save();fieldCue('paper');nearby();redrawCompass();
+  const next=j===0?surveyId(1):'lodgeWayfarer';
+  msg(site(S.i,j)[0],'<p>Observation recorded. '+(j===0?'The next survey location is marked in your journal.':'Both observations are recorded. Return to the quartermaster.')+'</p>',()=>go(next),j===0?'Walk to next location':'Return to lodge');
+  return true
+ }
+ function file(){
+  const p=thingsMap?.get('lodgeWayfarer');
+  if(!onMainland()||mode!=='map'||busy||B||!p||step(p,S)>1||!completed()||filed()||progress()!==2||enclaves.snapshot()?.kind!=='dispatch')return false;
+  flag('wayhouseFiled-');S.coins+=90+20*S.i;S.items.prism+=2;growBond(lead(),2);save();fieldCue('paper');return true
+ }
+ function drawSurvey(p,t,x,y,u){
+  const h=u*1.45,shade=colors[S.i];
+  c.save();c.fillStyle='#152c37aa';c.beginPath();c.ellipse(x,y,u*.46,u*.12,0,0,Math.PI*2);c.fill();
+  c.strokeStyle='#d3b580';c.lineWidth=Math.max(2,u*.07);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-h*.80);c.stroke();
+  c.fillStyle='#203743';c.strokeStyle='#efd19b';c.lineWidth=Math.max(1,u*.035);
+  c.beginPath();c.moveTo(x,y-h);c.lineTo(x+u*.36,y-h*.72);c.lineTo(x,y-h*.44);c.lineTo(x-u*.36,y-h*.72);c.closePath();c.fill();c.stroke();
+  c.fillStyle=shade;c.beginPath();c.ellipse(x,y-h*.72,u*.13,u*.13,0,0,Math.PI*2);c.fill();
+  if(!motionLow&&!quick){const f=(t*.0006)%1;c.globalAlpha=.55*(1-f);c.strokeStyle=shade;c.beginPath();c.ellipse(x,y,u*(.25+.5*f),u*(.10+.09*f),0,0,Math.PI*2);c.stroke()}
+  c.restore();touchpoints.mark(p,x,y,u*.84,h);return h
  }
  function drawLodge(p,t,x,y,u){
   const im=islandDrawing('village-'+S.i,'premium');
@@ -157,5 +220,17 @@ const frontierLife=(()=>{
   far.restore();
   if(final&&sec>2.11){const s=Math.min(1,(sec-2.11)/.92);near.save();near.globalAlpha=.5*(1-s);near.strokeStyle=ink;near.lineWidth=4*(1-s)+.5;near.beginPath();near.ellipse(0,544,70+260*s,12+60*s,0,0,Math.PI*2);near.stroke();near.restore()}
  }
- return {place,advance,pose,entry,title,data,answers,colors,completed,total,drawLodge,weather,impact,evolutionFrame}
+ const rooms=["wayhouses/0.webp?v=71689f2f4d45","wayhouses/1.webp?v=2004d11d0444","wayhouses/2.webp?v=a3ee1588f201","wayhouses/3.webp?v=c52f4ed27635","wayhouses/4.webp?v=d80dae8a589b","wayhouses/5.webp?v=7d32bd464aab","wayhouses/6.webp?v=f7d5bd5ec81e","wayhouses/7.webp?v=0e01386e0890"];
+ const roomArt=i=>rooms[i];
+ // Read-only preview: does not call resume(), save(), or enter an adventure.
+ function gallery(i=0,back=closeUI){
+  i=(i+8)%8;
+  modal('Wayfarer lodges','<div class="stack wayhouseGallery"><div class="wayhouseGalleryHead"><div><small>'+areas[i].n+'</small><h3>'+title(i)+'</h3></div><div class="wayhouseGalleryArrows"><button class="btn small" aria-label="Previous lodge" id="wayhousePrev">‹</button><button class="btn small" aria-label="Next lodge" id="wayhouseNext">›</button></div></div>'+
+    '<img class="wayhouseGalleryArt" src="'+roomArt(i)+'" alt="'+title(i)+' interior">'+
+    '<div class="wayhouseGalleryStrip" aria-label="Select lodge">'+titles.map((name,j)=>'<button aria-pressed="'+(i===j)+'" id="wayhouseGallery'+j+'"><img src="'+roomArt(j)+'" loading="lazy" alt=""><span>'+areas[j].n+'</span></button>').join('')+'</div></div>',back,true);
+  $('wayhousePrev').onclick=()=>gallery(i-1,back);$('wayhouseNext').onclick=()=>gallery(i+1,back);
+  titles.forEach((_,j)=>{$('wayhouseGallery'+j).onclick=()=>gallery(j,back)});
+  $('wayhouseGallery'+i).scrollIntoView?.({block:'nearest',inline:'center'})
+ }
+ return {roomArt,gallery,place,advance,pose,entry,title,data,answers,colors,completed,total,stage,site,surveyed,filed,progress,showSurvey,inspect,record,file,drawSurvey,drawLodge,weather,impact,evolutionFrame}
 })();

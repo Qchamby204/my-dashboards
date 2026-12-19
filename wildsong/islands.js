@@ -56,7 +56,7 @@ function go(id,direct=false){
  if(mode!=='map')return;
  path=[];onArrival=null;targetTile=null;
  closeUI();let p=thingsMap.get(id);if(!p)return;
- if(bellCoast()&&S.haven?.explore&&p.rangerSite===undefined&&!p.wayhouse&&!p.roaming&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
+ if(bellCoast()&&S.haven?.explore&&p.rangerSite===undefined&&!p.wayhouse&&p.surveySite===undefined&&!p.roaming&&Math.hypot(p.x-S.x,p.y-S.y)>=4)return portGo(id);
  if(p.special&&mount()!=='fly'&&mount()!==p.special)return rideTo(id);
  let r=bestTrail(p);if(!r){toast(!railMode()&&!bridgeOpen()&&!vaultMode?'The crossing is closed. Check your journal.':'Find a path around the water.');return}
  if(!direct&&firstWalk()&&id===taskId()&&r.length>4)return pointToGoal();
@@ -67,7 +67,7 @@ function mapTap(e){
  if(mode!=='map'||busy||over.innerHTML)return;
  touchpoints.tap(e)
 }
-function active(p){if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
+function active(p){if(p.surveySite!==undefined)return frontierLife.showSurvey(p);if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
  playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.38;buddyY=fromY=S.y-(passable(S.x-1,S.y)?.22:0);camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
@@ -213,6 +213,7 @@ function renderMap(t){
   if(showTag(p)||p===focus)tags.push([firelight.tag(p),x,y-u*3.4-5]);
   continue
  }
+ if(p.surveySite!==undefined){const h=frontierLife.drawSurvey(p,t,x,y,u);if(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.6)tags.push([p,x,y-h-6]);continue}
  if(p.wayhouse){const h=frontierLife.drawLodge(p,t,x,y,u);if(h&&(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.6))tags.push([p,x,y-h-6]);continue}
  if(p.rangerAnimal){rangerExpeditions.drawAnimal(p,t,x,y,u);continue}
  if(p.rangerSite!==undefined){
@@ -346,6 +347,7 @@ function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
  if(busy||mode!=='map')return;
  path=[];keys.clear();onArrival=null;targetTile=null;
+ if(onMainland()&&thingsMap.get(id)?.surveySite!==undefined)return frontierLife.inspect(thingsMap.get(id).surveySite);
  if(onMainland()&&thingsMap.get(id)?.wayhouse)return enclaves.enter(2);
  if(onMainland()&&thingsMap.get(id)?.rangerSite!==undefined)return rangerExpeditions.inspect(thingsMap.get(id).rangerSite);
  if(onMainland()&&thingsMap.get(id)?.living!==undefined)return livingWorld.observe(thingsMap.get(id).living);

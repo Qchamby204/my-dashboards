@@ -17,8 +17,17 @@ async function check(branded){
  assert.equal(paths.length,2);const data=vm.runInContext('GAME',env);
  assert.equal(Object.keys(data.art).length,2726);
  for(const p of paths){const name=p.replace('../wildsong/','');assert(data.files.includes(name));const buf=read(local(p));assert.equal(sha('sha256').update(buf).digest('hex').slice(0,12),p.split('=')[1]);assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),buf)}
+ const art=data.files.filter(p=>/^wayhouses\/\d\.webp\?v=/.test(p));
+ assert.equal(art.length,8,'all new rooms in offline catalog');
+ for(const p of art){
+  const original=read('../wildsong/'+p.split('?')[0]);
+  assert.equal(sha('sha256').update(original).digest('hex').slice(0,12),p.split('=')[1]);
+  assert.equal(original.subarray(8,12).toString(),'WEBP');
+  assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),original);
+ }
  online=false;
+ for(const p of art)assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),read('../wildsong/'+p.split('?')[0]));
  for(const p of paths)assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),read(local(p)));
- console.log(branded?'Wildfront':'Legacy game','new assets load and remain available offline');
+ console.log(branded?'Wildfront':'Legacy game','new shell and eight original room illustrations load and remain available offline');
 }
 (async()=>{await check(false);await check(true)})().catch(e=>{console.error(e);process.exitCode=1});

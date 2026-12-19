@@ -22,6 +22,10 @@ function test(){
   const original=JSON.stringify(map),post=thingsMap.get('lodgeWayfarer'),patrols=landmarks.filter(p=>p.roaming);
   console.log(areas[i].n,post?.x,post?.y,'roaming',patrols.length);
   assert(post&&bestTrail(post),'lodge must be accessible on initial bank');
+  const sites=[0,1].map(j=>thingsMap.get('wayhouseSurvey'+j));
+  assert(sites.every(p=>p&&bestTrail(p)),areas[i].n+' both survey locations must be reachable');
+  assert(sites.every(p=>!active(p)),'unaccepted survey stays hidden');
+  assert(!frontierLife.record(0));assert(!frontierLife.file());
   assert.equal(patrols.length,4,areas[i].n+' patrol count');
   assert.equal(new Set(patrols.map(p=>p.id)).size,4);
   for(const p of patrols){
@@ -42,13 +46,34 @@ function test(){
   }
   approach(post);assert(enclaves.enter(2));assert(over.innerHTML.includes(frontierLife.title()));
   assert.equal(enclaves.snapshot().kind,'dispatch');
+  if(i===0){
+   const oldTimer=setTimeout,queue=[];setTimeout=f=>queue.push(f);
+   const destination=enclaves.snapshot().switches[0];
+   assert(enclaves.tap(destination));assert(enclaves.snapshot().busy);
+   const current=enclaves.snapshot().pos;assert(enclaves.tap(current));
+   while(queue.length)queue.shift()();
+   assert.equal(enclaves.snapshot().pos,current);assert.equal(enclaves.snapshot().selected,-1);
+   setTimeout=oldTimer;
+  }
   const wrong=(frontierLife.answers[i]+1)%3,answer=frontierLife.answers[i],st=enclaves.snapshot().switches;
   assert(enclaves.tap(st[wrong]));assert(enclaves.tap(st[3]));assert(!frontierLife.completed());
   const before=[S.coins,S.items.tonic,S.items.prism];assert(enclaves.tap(st[answer]));assert(enclaves.tap(st[3]));
   assert(frontierLife.completed());assert.deepEqual([S.coins,S.items.tonic,S.items.prism],[before[0]+45+i*15,before[1]+1,before[2]+1]);
   assert(enclaves.tap(st[3]));assert.deepEqual([S.coins,S.items.tonic,S.items.prism],[before[0]+45+i*15,before[1]+1,before[2]+1]);
   enclaves.leave();assert.equal(JSON.stringify(map),original);
-  save();S=loadGame();resume();closeUI();assert(frontierLife.completed());rooms++;
+  assert(active(sites[0])&&!active(sites[1]));
+  approach(sites[1]);assert(!frontierLife.inspect(1));assert(!frontierLife.record(1));
+  approach(sites[0]);assert(frontierLife.inspect(0));assert(frontierLife.record(0));assert(!frontierLife.record(0));closeUI();
+  assert(!active(sites[0])&&active(sites[1]));assert.equal(frontierLife.progress(),1);
+  save();S=loadGame();resume();closeUI();assert.equal(frontierLife.progress(),1);
+  const next=thingsMap.get('wayhouseSurvey1');approach(next);assert(frontierLife.inspect(1));assert(frontierLife.record(1));closeUI();
+  assert.equal(frontierLife.progress(),2);assert(!frontierLife.file(),'cannot file from the field');
+  const lodge=thingsMap.get('lodgeWayfarer');approach(lodge);assert(enclaves.enter(2));
+  const reward=[S.coins,S.items.prism];assert(enclaves.tap(st[3]));
+  assert(frontierLife.filed());assert.deepEqual([S.coins,S.items.prism],[reward[0]+90+20*i,reward[1]+2]);
+  assert(enclaves.tap(st[3]));assert.deepEqual([S.coins,S.items.prism],[reward[0]+90+20*i,reward[1]+2]);
+  enclaves.leave();
+  save();S=loadGame();resume();closeUI();assert(frontierLife.completed()&&frontierLife.filed());rooms++;
  }
  assert.equal(rooms,8);assert.equal(frontierLife.total(),8);assert(found>=30);
  // Real roaming trainer challenge and battle save/reload, with only
@@ -64,7 +89,7 @@ function test(){
  finish('win');pass();assert(has('trainer'+challenger.trainer+'-'));closeUI();
  assert.equal(roadPatrol.count(),1);
  assert.equal(roadPatrol.COUNT,26);
- console.log('PASS: 32 new roaming patrols, eight wayhouses, access in early game, reward guard, save reload, unmodified collision.');
+ console.log('PASS: 32 new roaming patrols, eight wayhouses, 16 ordered field objectives, route retargeting, access in early game, one-time rewards, save reload, unmodified collision.');
 
 }
 vm.runInContext('('+test.toString()+')()',context)
