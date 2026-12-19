@@ -111,3 +111,40 @@ The combat test injects failures in presentation only, verifies equal
 rewards, persisted victory, return to exploration, and stale tap safety.
 It complements the upstream trainer checkpoint recovery tests; it does not
 claim to identify every possible stuck battle.
+
+## Phase 6: battle command rendering
+
+Against the published Phase 5 (3ae3680), the controlled browser comparison
+uses a single 390 x 844, DPR 3 touch page and alternates the original
+panel/forecast functions with the candidate ABBA BAAB. The original functions
+are taken from the unmodified baseline checkout; the test changes only its
+disposable save fixture. Each trial makes 45 timed panel redraws, forcing
+layout after each, with five preview transitions, HP/PP/status/charge/switch
+changes, busy/idle transitions and a real final touchscreen attack.
+
+```sh
+node wildsong/tests/mobile-review/duel-panels.cjs 8766 /tmp/wildfront-baseline
+node wildsong/tests/battle-hands.cjs
+node wildsong/tests/keeper-tactics.cjs
+node wildsong/tests/battle-visual-completion.cjs
+node wildsong/tests/perry-finish.cjs
+node wildsong/tests/trainer-returns.cjs
+```
+
+The 45-update trial consistently made 235 -> 140 panel HTML writes
+(-40.4%) and 555 -> 235 forecast calls (-57.7%), including the untimed
+preview transitions. Median of four trial medians for update plus forced
+layout: 5.20 -> 4.00 ms (-23.1%); median of trial p95 11.35 -> 6.60 ms
+(-41.9%). Every trial produced identical panel markup and serialized
+save state. A real touchscreen move consumed one use and advanced exactly
+one turn with two articulated rigs ready and zero page errors. These
+measurements isolate command UI work, not total battle animation FPS or
+physical iPhone touch-to-presentation latency. No canvas resolution,
+pose, frame rate, effects, damage formula, save schema or asset changed.
+
+The public Phase 5 deployment was verified through successful Pages run
+50524881337 and service worker release 544a1d5fb8434fb0. The repository's
+separate Release consistency check fails on three unrelated generated
+dashboard files (Life Ledger, Hourglass, Workout Forge); the exact same
+failure was confirmed on the pre-Phase-5 main. Keep unrelated dashboards
+unchanged.

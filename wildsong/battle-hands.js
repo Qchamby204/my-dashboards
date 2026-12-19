@@ -73,13 +73,16 @@ const battleHands=(()=>{
  function move(k,j){
   const m=moves[k],count=useLeft(ally(),k),eff=strong(m.t,affinity[opponent().id]);
   const uses=k==='last'?'∞':count+'<span>/'+m.pp+'</span>';
-  const reason=count>0?moveExplanation(k):'No uses left';
+  // All three labels use the same pure, current-state damage range.
+  // Do not retain it across a turn, switch, charge or preview.
+  const range=count>0&&m.p&&B.switchTo==null?previewDamage(true,k):undefined;
+  const reason=count>0?moveExplanation(k,range):'No uses left';
   const label=safeText([m.name,types[m.t],reason,count>0?turnOrder(k):'',
    k==='last'||count<1?'':count+' uses left'].filter(Boolean).join('. '));
   return `<button class="moveBtn" style="${duelStageArt.card(m.t)}" ${busy||count<1?'disabled':''} data-move="${k}" aria-label="${label}" aria-keyshortcuts="${j+1}" onpointerenter="if(event.pointerType==='mouse')hintMove(this.dataset.move)" onpointerleave="hintMove()" onfocus="hintMove(this.dataset.move)" onblur="hintMove()" onclick="battleHands.pick(this,event)">
    <span class="moveGlyph"><img draggable="false" class="elementJewel" src="enamel/${m.t}.webp" alt=""><kbd aria-hidden="true">${j+1}</kbd></span>
    <div class="line"><b>${m.name}</b><small>${uses}</small></div>
-   <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
+   <div class="line moveReading">${forecastSlot(k,count,eff,range)}</div></button>`
  }
  const gems={duet:10,charge:5,note:5,chime:0,prism:9};
  function badge(icon){

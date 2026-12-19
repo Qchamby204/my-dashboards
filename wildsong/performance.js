@@ -7,15 +7,15 @@ function previewDamage(own,k){
  const powered=own&&releaseReady();
  return [.9,1.06].map(roll=>tacticalDamage(own,damage(a,b,m,s,t, powered,false,roll),powered,m,true))
 }
-function damageLabel(own,k){
- let [lo,hi]=previewDamage(own,k);
+function damageLabel(own,k,range=previewDamage(own,k)){
+ let [lo,hi]=range;
  return lo===hi?lo+' HP':lo+'–'+hi+' HP'
 }
 function previewMoves(){
  return ally().skills.map(k=>{
  const m=moves[k],pp=useLeft(ally(),k),[lo,hi]=previewDamage(true,k);
  const text=!pp?'Spent':B.us.stun?'Dazed':!m.p?fxInfo[m.fx]:m.fx==='mercy'?fxInfo.mercy:lo>=opponent().hp?'Likely KO':hi>=opponent().hp?'Possible KO':'';
- return '<div class="previewMove" style="--colour:'+cols[m.t]+'"><b>'+m.name+'</b><small>'+(m.p&&pp?damageLabel(true,k):'')+(m.p&&pp&&text?' • ':'')+text+'</small>'+(pp?'<small class="moveOrder">'+turnOrder(k)+(m.p?' • '+m.p+' power'+(m.fx?' • '+fxInfo[m.fx]:''):'')+'</small>':'')+'</div>'
+ return '<div class="previewMove" style="--colour:'+cols[m.t]+'"><b>'+m.name+'</b><small>'+(m.p&&pp?damageLabel(true,k,[lo,hi]):'')+(m.p&&pp&&text?' • ':'')+text+'</small>'+(pp?'<small class="moveOrder">'+turnOrder(k)+(m.p?' • '+m.p+' power'+(m.fx?' • '+fxInfo[m.fx]:''):'')+'</small>':'')+'</div>'
  }).join('')
 }
 function scout(){
@@ -152,14 +152,14 @@ function actionReadout(){
  const apply=k?'<button class="commitMove" aria-label="Use '+moves[k].name+'" onclick="commitMove()">Use '+ico('arrow')+'</button>':meter;
  return '<div role="status" id="log">'+(planning?plan:B.log)+'</div>'+toggle+apply
 }
-function moveExplanation(k){
+function moveExplanation(k,range){
  const m=moves[k],effect=fxInfo[m.fx]||'';
  if(B.us.stun)return 'Dazed · Your partner will miss this move.';
  if(!m.p)return m.name+' · '+effect;
  const target=B.foes[B.switchTo??B.index],match=strong(m.t,affinity[target.id]);
  const label=match>1?'Strong':match<1?'Resisted':types[m.t];
  if(B.switchTo!=null)return 'After switch · '+label+' against '+name(target)+(effect?' · '+effect:'');
- const [lo,hi]=previewDamage(true,k);
+ const [lo,hi]=range??previewDamage(true,k);
  let hp=lo===target.hp?'Likely KO':hi===target.hp?'Possible KO':(target.hp-hi)+(lo===hi?'':'–'+(target.hp-lo))+' HP left';
  if(m.fx==='mercy'&&target.hp<=1)hp='Already at 1 HP';
  return [label,hp,effect,releaseReady()?'Spends 4 charge':''].filter(Boolean).join(' · ')
