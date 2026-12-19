@@ -3,8 +3,11 @@
 // Pick in CSS pixels, where people, doors and signposts are actually painted.
 // Only open ground needs the camera's inverse projection.
 const touchpoints=(()=>{
- const sprites=[];
- function begin(){sprites.length=0}
+ const sprites=[],bubbles=[];
+ function begin(){sprites.length=bubbles.length=0}
+ function bubble(p,x,y,rx,ry){
+  bubbles.push({p,x,y,rx,ry})
+ }
  function mark(p,x,y,w,h){
   if(!p.id&&!p.buddy&&!p.hero&&!p.peek)return;
   const view=coastlineCamera.active;
@@ -17,6 +20,19 @@ const touchpoints=(()=>{
   }
   if(view)view.mark(p,x,y,w,h);
   else sprites.push({p,x,y,w,h})
+ }
+ // Measure against the painted ends of each pill. Two neighbouring
+ // captions can have overlapping touch margins, never overlapping ink.
+ function sign(e){
+  let nearest=null,best=Infinity;
+  for(const box of hitSigns){
+   const {p,left,top,w,h}=box;
+   if(!active(p))continue;
+   const dx=Math.max(0,Math.abs(e.clientX-left-w/2)-(w-h)/2);
+   const gap=Math.hypot(dx,e.clientY-top-h/2)-h/2;
+   if(gap<=3&&gap<best){nearest=p;best=gap}
+  }
+  return {p:nearest,padded:best>0}
  }
  function pick(e,view){
   const sx=e.clientX,sy=e.clientY;
@@ -31,6 +47,16 @@ const touchpoints=(()=>{
     // behind the player's head, even when their grid cells differ.
     if(dx<w*.33&&sy>=y-.94*h&&sy<y+.03*h)return {p};
     continue
+   }
+   if(p.local){
+    const b=bubbles.find(b=>b.p===p);
+    if(b){
+     const bx=Math.abs(sx-b.x),by=Math.abs(sy-b.y);
+     if(Math.hypot(bx/b.rx,by/b.ry)<=1)return {p};
+     if(e.pointerType==='touch'&&Math.hypot(bx/(b.rx+5),by/(b.ry+5))<=1){
+      padding=p;gap=0
+     }
+    }
    }
    const rx=w*(p.who?.38:p.buddy?.39:.45),ry=h*.46;
    if(dx<=rx&&dy<=ry+3){
@@ -52,22 +78,37 @@ const touchpoints=(()=>{
  function capture({clientX,clientY,pointerType}){
   const e={clientX,clientY,pointerType};
   const view=coastlineCamera.active;
-  const board=map,owner=S,island=S.i,still=!clock&&!path.length&&!onArrival;
-  const label=fieldLabelAt(e)?.p;
-  const {p,padded}=label&&active(label)?{p:label}:pick(e,view);
+  const board=map,owner=S,island=S.i,moving=!!clock;
+  const label=sign(e);
+  const hit=label.p&&!label.padded?label:pick(e,view);
+  // During a redirect only a deliberate hit can open a conversation.
+  // At rest let a full sprite beat the rim of a nearby label.
+  const p=hit.p&&!hit.padded?hit.p:moving?null:label.p||hit.p;
+  const bead=label.p&&p===label.p?null:wayfinder.capture(e,!hit.padded&&p);
   const [x,y]=view?view.inverse(clientX,clientY):
    [camX+(clientX-innerWidth/2)/unit,camY+(clientY-innerHeight/2)/unit];
-  return ()=>{
+  const release=()=>{
    if(mode!=='map'||busy||reel||over.innerHTML||board!==map||owner!==S||island!==S.i)return;
-   if(!label&&still&&wayfinder.tap(e,!padded&&p))return;
-   if(p?.local)return villages.greet(p);
-   if(p?.id){if(active(p))go(p.id,true);return}
+   if(bead?.())return;
+   if(p?.local)return fieldHands.approach(p);
+   if(p?.id){
+    if(!active(p))return;
+    // Let a landing step resolve stories and encounters before opening
+    // a door. Calling go() with an empty path would freeze the stride.
+    if(clock&&Math.abs(S.x-p.x)+Math.abs(S.y-p.y)<=1&&!p.special){
+     path=[];targetTile=null;onArrival=p.id;routeFeedback();return
+    }
+    go(p.id,true);return
+   }
    if(p?.buddy){if(!mount()&&!clock&&!path.length)checkIn();return}
    if(p?.hero){if(walkingRoute())haltRoute();return}
    if(p?.peek&&wildMeadow.tap(p))return;
    if(view&&clientY<view.edge)return;
    ground(Math.round(x),Math.round(y))
   }
+  release.world=view&&clientY<view.edge?null:[x,y];
+  release.precision=!!(p?.local||p?.id||p?.peek||bead);
+  return release
  }
  // For open ground follow the line the player picked. Fall back to the
  // island pathfinder at a wall or bank. Each tile still gets its own
@@ -102,5 +143,5 @@ const touchpoints=(()=>{
   routeFeedback()
  }
  function ground(x,y){follow(plan(x,y))}
- return {plan,follow,begin,mark,capture,tap:e=>capture(e)()}
+ return {plan,follow,begin,mark,bubble,capture,tap:e=>capture(e)()}
 })();

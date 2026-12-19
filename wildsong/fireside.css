@@ -1,0 +1,104 @@
+/* Trail fire, travel case and the title-screen sampler. */
+#game .ember-rest{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(#160f32a6,#39202e78),var(--dusk) center 60%/cover;border:1px solid #e4a861;border-radius:18px;height:clamp(99px,17vh,140px);display:grid;align-items:center}
+.ember-rest>span{position:relative;z-index:2;display:block;padding:0 17% 0 27%;text-align:left;color:#fff3cd;text-shadow:0 1px 5px #170825}
+.ember-rest strong,.ember-rest small{display:block}
+.ember-rest small{font-size:13px;color:#ffe5b0}
+.ember-rest strong{font:800 clamp(19px,4vw,25px)/1.1 var(--face)}
+#game .ember-rest img,#game .ember-rest .ember-pin{position:absolute;left:-4%;bottom:0;width:33%;height:100%;object-position:center bottom;object-fit:contain;filter:drop-shadow(1px 2px 4px #250d28b8)}
+#game .ember-rest .ember-pin,#game .ember-rest .ember-tent{left:auto;right:0;width:20%;height:87%;bottom:5%}
+.ember-rest:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 16%,#190f20b5 36%,#190f2099 69%,transparent 90%)}
+#game .ember-trail{font-size:15px;display:flex;align-items:center;gap:10px}
+.ember-trail svg{color:#b14124}
+#filmLibrary .cinemaExcursions{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+#filmLibrary .cinemaExcursions button{margin:0;flex:auto;color:#ffe7ab}
+#filmLibrary .cinemaCamp{background:linear-gradient(110deg,#652a34,#341c39 85%);border-color:#ffa95973}
+#emberBook{padding:0;border-radius:25px;width:fit-content;margin:auto;max-width:calc(100% - max(20px,env(safe-area-inset-left) * 2,env(safe-area-inset-right) * 2));max-height:calc(100% - max(24px,env(safe-area-inset-top) * 2,env(safe-area-inset-bottom) * 2));color:#fff4d8;overscroll-behavior:contain;overflow:auto;background:radial-gradient(ellipse at 35% 10%,#522945,#211830 52%,#120e23);border:1px solid #ecc082c7;box-shadow:0 27px 80px #070412bb}
+#emberBook::backdrop{background:#070622c9;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#emberBook button:focus-visible{outline:3px solid #ffe49e;outline-offset:-4px}
+#emberBook button{min-height:44px}
+#emberBook .ember-close,#emberBook .ember-back{position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;gap:7px;top:13px;right:13px;width:44px;height:44px;border-radius:24px;border:1px solid #ffd8a48c;background:#0e102ccf;font-size:15px}
+#emberBook .ember-back{left:13px;right:auto;width:auto;padding:0 15px}
+#emberBook :is(b,h2){color:#fff3cd;display:block;font:850 24px/1.08 var(--face);letter-spacing:-.02em;text-transform:none;margin:0}
+#emberBook p{margin:0}
+#emberBook small{display:block;color:var(--hue,#ffcb81);font:850 12px/1.2 Nunito,sans-serif;letter-spacing:.11em;text-transform:uppercase;margin:0 0 5px}
+.ember-book{width:min(916px,100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));padding-bottom:19px}
+.ember-book header{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(170px,25vh,232px);background:linear-gradient(0deg,#24182fe6,transparent 35%),linear-gradient(90deg,#1d1231f7 1%,#28163ebd 42%,#1f103b26 80%),url(arena/6.webp) center 42%/cover}
+.ember-book header>div:last-child{position:relative;z-index:2;width:68%;padding:24px 0 22px 34px;text-shadow:0 2px 7px #1a0b22}
+.ember-book header img{width:44%;height:104%;position:absolute;right:0;bottom:0;object-position:center 80%;filter:drop-shadow(0 1px 27px #ffa43191)}
+#emberBook header h2{font-size:clamp(35px,5.3vw,55px);text-wrap:balance}
+#emberBook header p{font-size:16px;max-width:380px;line-height:1.32;margin-top:10px}
+.ember-air{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.ember-air i{position:absolute;height:4px;width:3px;background:#ffe1a0;border-radius:100%;box-shadow:0 0 10px 2px #ff7726b5;opacity:.73}
+.ember-index{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:19px 19px 0}
+.ember-stop{height:clamp(148px,22vh,212px);border-radius:15px;border:1px solid #ecb47282;position:relative;text-align:left;background:linear-gradient(0deg,#28132bc2,#28132b19),var(--dusk) center/cover;overflow:hidden;isolation:isolate;box-shadow:0 3px 5px #0a091d77}
+.ember-stop:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#190e22 1%,#170b21ec 15%,transparent 54%)}
+.ember-stop img{position:absolute;width:85%;height:88%;object-fit:contain;bottom:12%;right:-6%;object-position:bottom right;filter:drop-shadow(0 0 16px #ffb03f5c)}
+.ember-stop span,.ember-art>span{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:14px}
+#emberBook .ember-stop small{font-size:11px;margin-bottom:4px}
+#emberBook .ember-stop b{font-size:clamp(17px,2.2vw,22px)}
+.ember-stop svg{display:block;position:absolute;margin:auto;top:5%;width:72%;height:62%;left:14%;filter:drop-shadow(0 4px 6px #110c31b5)}
+#emberBook .ember-stop:disabled{background:#24162d85;border-style:dashed;color:#c4ab97;box-shadow:none;opacity:.68}
+#emberBook .ember-stop:disabled svg{height:29%;top:20%}
+#emberBook .ember-stop:disabled b{font:750 15px/1.2 Nunito,sans-serif}
+.ember-page{width:min(820px,100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));display:grid;grid-template-columns:45% 55%;position:relative}
+.ember-art{position:relative;isolation:isolate;overflow:hidden;min-height:415px;background:linear-gradient(0deg,#201226,transparent 46%,#120b3675),var(--dusk) center/cover}
+.ember-art:after{position:absolute;inset:0;content:'';background:radial-gradient(ellipse at 72% 120%,#fa7b2c68,transparent 49%),linear-gradient(0deg,#190f29 5%,#1c102caf 24%,transparent 48%)}
+.ember-art img{position:absolute;inset:4% -5% 10%;width:110%;height:86%;object-position:50% bottom;filter:drop-shadow(0 2px 12px #ffbd5e68)}
+.ember-art>span{padding:25px;text-shadow:0 3px 8px #170e1d}
+#emberBook .ember-art b{font-size:clamp(25px,4vw,40px)}
+.ember-talk{padding:60px 27px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#emberBook .ember-talk small{margin:0}
+#emberBook .ember-talk p{font-size:clamp(17px,1.9vw,20px);line-height:1.4;text-wrap:pretty;margin:0 0 8px}
+.ember-gift{display:flex;align-items:center;gap:12px}
+.ember-gift .ember-pin{flex-shrink:0;width:70px;height:70px;padding:5px;border:1px solid #ffda885c;border-radius:100%;background:radial-gradient(#825231,#3c162d);box-shadow:inset 0 4px 6px #1c08257a,0 0 20px #eaa12c20}
+#emberBook .ember-gift small{margin:0 0 4px}
+.ember-button,.ember-row button{display:flex;align-items:center;gap:8px;text-align:left;font-size:17px;border-radius:15px;background:linear-gradient(#ffe3a0,#ffb356);border:1px solid #ffeca7;color:#24162b;box-shadow:0 3px 0 #9c4832;justify-content:space-between;padding:14px}
+.ember-button svg,.ember-row svg{width:17px;height:17px}
+.ember-button+.ember-button{background:linear-gradient(#543749,#342439);color:#fff3ca;border-color:#ffca8273;box-shadow:0 3px 0 #100e25}
+.ember-row{display:flex;gap:8px}
+.ember-row button{justify-content:center;font-size:15px;flex:1;color:#ffe5b5;padding:7px 6px;background:#391d3573;border-color:#ffd0915c;box-shadow:none}
+.ember-book>.ember-button{margin:16px auto 1px;max-width:92%}
+@media(max-width:730px){
+ .ember-book{padding-bottom:11px}
+ .ember-book header{min-height:165px}
+ .ember-book header>div:last-child{padding:24px 0 19px 17px;width:69%}
+ .ember-book header img{right:-6%;width:49%;bottom:0;object-position:60% 90%}
+ #emberBook header p{font-size:14px;margin-top:7px}
+ .ember-index{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 10px 0}
+ .ember-stop{height:clamp(109px,16.8vh,175px)}
+ .ember-stop span{padding:9px}
+ #emberBook .ember-stop small{margin-bottom:2px;font-size:10px}
+ .ember-stop img{height:92%;bottom:11%}
+ .ember-stop.earned svg{height:56%;top:2%}
+}
+@media(max-width:650px) and (orientation:portrait),(max-width:525px){
+ .ember-page{display:block;width:min(458px,100vw - 22px)}
+ .ember-art{min-height:0;height:clamp(174px,34vh,291px)}
+ .ember-art img{right:-4%;left:auto;width:80%;height:110%;bottom:0;top:auto}
+ .ember-art>span{padding:11px 18px}
+ .ember-talk{gap:11px;padding:16px 18px 21px}
+ .ember-button{font-size:16px}
+ .ember-gift .ember-pin{width:60px;height:60px}
+}
+@media(orientation:landscape) and (max-height:515px){
+ .ember-book header{min-height:117px}
+ .ember-book header>div:last-child{padding:12px 0 12px 22px}
+ .ember-index{grid-template-columns:repeat(4,1fr)}
+ .ember-art{min-height:clamp(284px,100vh - 66px,368px)}
+ .ember-talk{gap:9px;padding:17px}
+ #emberBook .ember-close{right:auto;left:calc(45% - 58px)}
+ #emberBook .ember-book .ember-close{right:13px;left:auto}
+ .ember-button{padding:11px}
+ #emberBook .ember-talk p{font-size:16px;margin:0}
+ .ember-gift .ember-pin{width:50px;height:50px}
+ .ember-art>span{padding:13px 17px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ember-air i{animation:emberRise 5.4s ease-in-out infinite}
+ .ember-art img{animation:emberBreathe 5.6s ease-in-out infinite}
+ .ember-stop:enabled:hover img{animation:emberBreathe 3s ease-in-out infinite}
+ .ember-gift .ember-pin{animation:emberPin .4s ease-out}
+}
+@keyframes emberRise{0%{opacity:0;transform:translate(0,25px)}22%{opacity:.92}100%{opacity:0;transform:translate(19px,-120px) scale(.42)}}
+@keyframes emberBreathe{0%,100%{scale:1}50%{scale:1.02}}
+@keyframes emberPin{from{opacity:0;transform:scale(.6) rotate(-20deg)}}

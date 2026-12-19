@@ -62,7 +62,7 @@ const villages=(()=>{
  }
  function step(p,dt,palX){
   const d=Math.hypot(p.x-tx,p.y-ty);
-  p.near=d<(p.near?2.48:2.1);
+  p.near=fieldHands.waitingFor(p)||d<(p.near?2.48:2.1);
   if(p.near||motionLow||p.pause>0){
    p.pace=0;
    if(p.near){
@@ -115,14 +115,16 @@ const villages=(()=>{
   [['note','whistle'],['bell','notes']],
   [['bell','cap'],['boat','shell']]
  ];
- function thought(p,t,u,h){
+ function thought(p,t,u,h,x,y){
   const n=travellerTalk.choiceFor(S.i,p);
   if(n===undefined)return;
   const motif=keepsakes[S.i][Number(p.road)][n];
   const ink='#402a41',blue='#49bee1',gold='#ffbc3b',red='#ed5960',leaf='#53c77f',cream='#fff4be';
   const drift=motionLow?0:Math.sin(t*.004+p.obj);
   const size=u*.021;
-  c.translate(0,-h-u*(.47+.035*drift));c.scale(size*p.face,size);
+  const lift=h+u*(.47+.035*drift);
+  touchpoints.bubble(p,x,y-lift,18*size,16*size);
+  c.translate(0,-lift);c.scale(size*p.face,size);
   c.lineWidth=2.3;c.lineJoin=c.lineCap='round';c.strokeStyle=ink;
   function oval(x,y,w,h,col,angle=0){
    c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fillStyle=col;c.fill();c.stroke()
@@ -216,8 +218,9 @@ const villages=(()=>{
    const breath=motionLow?0:Math.sin(t*.003+p.obj)*.009*h;
    c.drawImage(im,-w*.5,-h-breath,w,h+breath)
   }
-  if(p.near&&p.met&&p.opacity>.92&&h>=34)thought(p,t,u,h);
+  if(p.near&&p.met&&p.opacity>.92&&h>=34)thought(p,t,u,h,x,y);
   if(p.near&&!p.met&&p.opacity>.92&&h>=34){
+   touchpoints.bubble(p,x,y-h-.25*u,.29*u,.19*u);
    c.translate(0,-h-.25*u);c.scale(u,u);
    c.fillStyle='#fff9df';c.strokeStyle='#49334a';c.lineWidth=.037;
    c.beginPath();c.ellipse(0,0,.29,.19,0,0,Math.PI*2);c.fill();c.stroke();

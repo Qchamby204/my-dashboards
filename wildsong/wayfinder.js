@@ -94,15 +94,16 @@ const wayfinder=(()=>{
   }
   thread(dots,t,u);c.restore();
   waypoint(a,end,exit,t);
-  if(!onArrival&&!clock&&!path.length){
-   aim={board:map,x:S.x,y:S.y,id:focus.id,wideView,w:innerWidth,h:innerHeight,dots,exit,head}
-  }
+  // Retain just the visible prefix. The leading edge of a moving line
+  // runs from the animated foot to the tile already being entered.
+  aim={board:map,x:S.x,y:S.y,id:focus.id,wideView,w:innerWidth,h:innerHeight,dots,exit,head,
+   arrival:onArrival,offset:clock?1:0,steps:steps.slice(0,dots.length-1-(clock?1:0))};
   return true
  }
- function tap(e,occupied){
+ function capture(e,occupied){
   const a=aim;
-  if(!a||!guiding||onArrival||path.length||clock||a.board!==map||a.x!==S.x||a.y!==S.y||
-     a.w!==innerWidth||a.h!==innerHeight||a.wideView!==wideView||a.id!==walkingTarget()?.id||fieldLabelAt(e))return false;
+  if(!a||a.arrival!==onArrival||(!onArrival&&(!guiding||walkingRoute()))||a.board!==map||a.x!==S.x||a.y!==S.y||
+     a.w!==innerWidth||a.h!==innerHeight||a.wideView!==wideView||a.id!==walkingTarget()?.id)return;
   const {dots,head}=a,x=e.clientX,y=e.clientY,end=dots.at(-1);
   let n=0;
   // Keep the touch padding off characters and doorways. Only the painted
@@ -110,27 +111,28 @@ const wayfinder=(()=>{
   const radius=occupied?(a.exit?18:11):22;
   if(Math.hypot(x-end.x,y-end.y)<=radius)n=dots.length-1;
   else{
-   if(occupied||Math.hypot((x-head.x)/head.rx,(y-head.y)/head.ry)<1)return false;
-   let nearest=13;
-   for(let i=1;i<dots.length;i++){
+   if(occupied||Math.hypot((x-head.x)/head.rx,(y-head.y)/head.ry)<1)return;
+   let nearest=a.arrival?9:13;
+   for(let i=1+a.offset;i<dots.length;i++){
     const p=dots[i-1],dx=dots[i].x-p.x,dy=dots[i].y-p.y;
     const k=lim(((x-p.x)*dx+(y-p.y)*dy)/(dx*dx+dy*dy),0,1);
     const gap=Math.hypot(x-p.x-k*dx,y-p.y-k*dy);
     if(gap<nearest){nearest=gap;n=Math.round(i-1+k)}
    }
   }
-  if(!n)return false;
+  if(n<=a.offset)return;
   // Tapping the last bead walks this stretch only. No auto-interaction,
   // including on the first trip out of town.
-  const steps=bestTrail(walkingTarget());
-  if(!steps?.length)return false;
-  path=steps.slice(0,n);
-  // The last bead is a destination too. Mark the chosen spot and keep
-  // Stop available until the last step has actually landed.
-  targetTile=[S.x,S.y];
-  for(const d of path){targetTile[0]+=dirs[d][0];targetTile[1]+=dirs[d][1]}
-  aim=null;routeFeedback();
-  return true
+  const steps=a.steps.slice(0,n-a.offset);
+  return ()=>{
+   if(a.board!==map||a.x!==S.x||a.y!==S.y||a.wideView!==wideView||a.w!==innerWidth||a.h!==innerHeight)return false;
+   path=steps;onArrival=null;
+   targetTile=[S.x,S.y];
+   for(const d of path){targetTile[0]+=dirs[d][0];targetTile[1]+=dirs[d][1]}
+   aim=null;routeFeedback();
+   return true
+  }
  }
- return {draw,tap}
+ function tap(e,occupied){return !fieldLabelAt(e)&&!!capture(e,occupied)?.()}
+ return {draw,tap,capture}
 })();

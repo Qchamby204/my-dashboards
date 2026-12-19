@@ -43,6 +43,17 @@ function checkTrail(){
  S.x=33;S.y=40;flag('meet');showMap();
  assert(firstWalk());assert.equal(taskId(),'site');assert(!renderMap(400));
  quickGo();assert(guiding);assert(!path.length);assert(renderMap(500));
+ // A fresh press stops the original route before the finger is lifted.
+ // Preserve the painted prefix and exclude the stride already underway.
+ go('site',true);assert(path.length>6);draw(504);assert(clock);
+ assert(renderMap(510));const firstRoute=path.slice(),bead=marker();
+ const release=touchpoints.capture({...bead,pointerType:'touch'});
+ haltRoute();draw(680);assert(!clock&&!path.length);release();
+ assert(path.length>0&&path.length<firstRoute.length);assert(!onArrival);
+ assert.deepEqual(path,firstRoute.slice(0,path.length));
+ const end=path.reduce(([x,y],d)=>[x+dirs[d][0],y+dirs[d][1]],[S.x,S.y]);
+ assert.deepEqual(targetTile,end);
+ haltRoute();S.x=33;S.y=40;S.steps=0;showMap();assert(renderMap(700));
  // Trees stay behind the route, moving faces stay in front of it.
  const v=coastlineCamera.active;
  const face={x:v.X(tx,ty+.2),y:v.Y(ty+.2)+23.2,w:50,h:40};

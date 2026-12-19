@@ -180,6 +180,10 @@ function renderMap(t){
   c.globalAlpha=lim((y-view.edge-hh*.035)/(hh*.107),.01,1);
   if(!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
+ if(p.id==='camp'&&onMainland()&&firelight.draw(p,t,x,y,u,palX)){
+  if(showTag(p)||p===focus)tags.push([firelight.tag(p),x,y-u*3.4-5]);
+  continue
+ }
  if(p.local){villages.draw(p,t,x,y,u,view);continue}
  if(p.peek){wildMeadow.draw(p,t,x,y,u);continue}
  if(p.nest||p.kite||p.legend||S.area==='vault'&&/^seal[0-3]$/.test(p.id))touchpoints.mark(p,x,y,w,h);

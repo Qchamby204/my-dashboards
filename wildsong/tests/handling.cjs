@@ -101,6 +101,16 @@ function exercise(){
  pointer(canvas,'up',...point);assert.equal(onArrival,null);
  assert.equal(Math.abs(targetTile[0]-34)+Math.abs(targetTile[1]-39),1);
  assert(passable(...targetTile));
+ // Holding while the camera catches up keeps the exact ground pressed.
+ position();path=[3,3];targetTile=[34,42];tick();assert(clock);
+ pointer(canvas,'down',...point);tick();camX=tx;runTimer(310);
+ pointer(canvas,'move',point[0]+1,point[1]);pointer(canvas,'up',...point);
+ assert.deepEqual(targetTile,[34,39]);assert.equal(path.length,4);
+ // An NPC's touch padding should not steal a mid-stride redirection.
+ position();path=[3,3];targetTile=[34,42];tick();assert(clock);
+ touchpoints.mark(spot,point[0]-14,point[1]+10,16,20);
+ pointer(canvas,'down',...point);pointer(canvas,'up',...point);
+ assert.deepEqual(targetTile,[34,39]);assert(!onArrival);
  position();pointer(canvas,'down',...point);runTimer(310);
  pointer(canvas,'move',...at(32,42));lens();assert.equal(note,'Cancel');
  pointer(canvas,'up',...at(32,42));assert(!walkingRoute());
@@ -128,6 +138,18 @@ function exercise(){
  stopStick();tick();const before=S.steps;
  onKey({...evt('w'),repeat:true});tick();assert.equal(S.steps,before);
  let opened=null;interact=id=>opened=id;
+ // On the doorstep, a thumb roll still selects the shop. Dialogue
+ // cannot start midway through the last movement or after a Stop.
+ for(const cancel of [true,false]){
+  position();S.x=spot.x;S.y=spot.y+2;clock=0;setCell(spot.x,spot.y+1,':');
+  path=[2];targetTile=[spot.x,spot.y+1];tick();assert(clock);
+  touchpoints.mark(spot,185,300,36,50);
+  pointer(canvas,'down',185,277);pointer(canvas,'move',199,280);pointer(canvas,'up',199,280);
+  assert.equal(opened,null);assert.equal(onArrival,'shop');assert(clock);
+  if(cancel)fieldHands.action();
+  tick();assert.equal(opened,cancel?null:'shop');assert(!clock&&!walkingRoute());
+  opened=null
+ }
  S.x=spot.x;S.y=spot.y+1;clock=0;setCell(spot.x,spot.y,'X');nearby();
  down(...north);tick();up(...north);assert.equal(opened,null);
  fieldHands.action();assert.equal(opened,'shop');

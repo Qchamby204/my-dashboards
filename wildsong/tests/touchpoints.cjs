@@ -78,6 +78,13 @@ function check(){
    touchpoints.mark(thingsMap.get('friend'),155,270,16,20);
    tap(139,260);assert.equal(onArrival,'shop','body beats padding');
    tap(169,258);assert.equal(onArrival,'friend','forgiving small sprite');
+   // Tiny overlapping margins should never steal an exact sign or body.
+   hitSigns=[{p:shop,left:107,top:221,w:79,h:20},{p:thingsMap.get('friend'),left:111,top:243,w:63,h:24}];
+   tap(147,244);assert.equal(onArrival,'friend','lower caption');
+   tap(145,240);assert.equal(onArrival,'shop','upper caption');
+   hitSigns=[{p:shop,left:110,top:227,w:78,h:27}];
+   tap(155,256);assert.equal(onArrival,'friend','speaker below caption rim');
+   hitSigns=[];
    touchpoints.begin();coastlineCamera.view();
    touchpoints.mark(hero.p,hero.x,hero.y,hero.w,hero.h);
    touchpoints.mark(buddy.p,hero.x,hero.y,hero.w,hero.h);

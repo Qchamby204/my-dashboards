@@ -14,7 +14,7 @@ const fieldHands=(()=>{
  let layout=0,speed=1,returnTo,press=null,queued=null,lastAxis=-1;
  let repeatAt=0,lastBlocked=-1,lastLabel='',live=false;
  let pad,grip,controls,actionButton;
- let scheduled=0,autoPath,routeScale=1,queuedAction=false;
+ let scheduled=0,autoPath,routeScale=1,queuedAction=false,visit=null;
  const ready=()=>mode==='map'&&!busy&&!over.innerHTML&&!reel;
  const walkingKey=[['s','arrowdown'],['a','arrowleft'],['w','arrowup'],['d','arrowright']];
  function visibility(covered){
@@ -71,7 +71,7 @@ const fieldHands=(()=>{
    <small>Auto shows the stick on touchscreens. Tap only hides both thumb controls.</small>
    <h3>Walking speed</h3>
    <div class="handSpeeds">${choices(speeds,speed,'speed')}</div>
-   <p><b>Tap</b> the ground to walk there or a person to visit. Tap Stop to end the walk.</p>
+   <p><b>Tap</b> the ground to walk there. Tap a traveller or their speech bubble to talk. Tap a gold trail bead to stop there, or Stop to end the walk.</p>
    <p><b>Hold the map</b> to see where you’ll land, even behind buildings. Slide the gold ring to choose a spot and lift to walk. Slide back to your feet to cancel.</p>
    <p><b>Steer</b> with the stick or drag anywhere on the map. Nudge gently for slower steps or tap an arrow once. Release to stop.</p>
    <p><b>Interact</b> with the button beside your thumb. In open space it calls your partner.</p>
@@ -119,7 +119,7 @@ const fieldHands=(()=>{
   if(p.el.hasPointerCapture?.(p.id))p.el.releasePointerCapture(p.id)
  }
  function stop(){
-  release();keys.clear();queued=null;queuedAction=false;repeatAt=scheduled=0;autoPath=null;lastAxis=lastBlocked=-1
+  release();keys.clear();queued=null;queuedAction=false;visit=null;repeatAt=scheduled=0;autoPath=null;lastAxis=lastBlocked=-1
  }
  function pause(){
   stop();
@@ -160,8 +160,41 @@ const fieldHands=(()=>{
   const d=x||y?bearing(x,y):path[0]??-1;
   return d>=0&&free(d)?d:-1
  }
+ // A visitor is not a permanent obstacle. Walk to a free tile beside
+ // them, and match the exact route instance, never a saved destination.
+ // Cancelling or taking a different route therefore also cancels the chat.
+ function waitingFor(p){
+  return !!visit&&visit.p===p&&visit.owner===S&&visit.board===map&&visit.island===S.i&&visit.steps===path
+ }
+ function approach(p){
+  if(!ready()||!p.local||!onMainland())return;
+  const gap=(x,y)=>Math.hypot(x-p.x,y-p.y);
+  const near=(clock?gap(S.x,S.y):gap(tx,ty))<=2.1;
+  if(near&&!clock)return villages.greet(p);
+  // Fractional positions between road tiles are normal for walkers.
+  // Avoid landing directly on them, even on a diagonal approach.
+  const steps=near?[]:route(S.x,S.y,p.x,p.y,false,(x,y)=>{
+   const d=gap(x,y);
+   return d>=.94&&d<=1.81
+  });
+  if(!steps)return toast('No path to '+castNames[p.obj]+' from here.');
+  let x=S.x,y=S.y;
+  for(const d of steps){x+=dirs[d][0];y+=dirs[d][1]}
+  visit={p,owner:S,board:map,island:S.i,steps,x,y};
+  path=steps;targetTile=[x,y];onArrival=null;
+  routeFeedback()
+ }
  function next(t){
   scheduled=0;
+  if(visit){
+   const {p,x,y}=visit;
+   if(!waitingFor(p))visit=null;
+   else if(!path.length&&!clock){
+    visit=null;
+    if(x===S.x&&y===S.y&&Math.hypot(x-p.x,y-p.y)<=2.1)villages.greet(p);
+    return -1
+   }
+  }
   if(queuedAction){
    if(clock)return -1;
    queuedAction=false;
@@ -213,7 +246,7 @@ const fieldHands=(()=>{
   if(walkingRoute())haltRoute();
   if(!fixed)p.timer=setTimeout(()=>{
    if(press!==p||!p.tap||!ready())return;
-   p.precise=true;p.tap=null;aim(p,p.x,p.y)
+   p.precise=true;p.pressTile=p.tap.world;p.tap=null;aim(p,p.x,p.y)
   },310);
   if(fixed){
    e.preventDefault();pad.dataset.held='yes';
@@ -227,7 +260,9 @@ const fieldHands=(()=>{
   if(p.precise)return aim(p,e.clientX,e.clientY);
   const dx=e.clientX-p.x,dy=e.clientY-p.y,r=Math.hypot(dx,dy);
   if(!p.fixed&&!p.ring){
-   if(r<(e.pointerType==='mouse'?6:12))return;
+   // A thumb rolls further on a small intended target. Give a deliberate
+   // press on a person or trail a little more slack than free steering.
+   if(r<(e.pointerType==='mouse'?6:p.tap?.precision?17:12))return;
    p.tap=null;
    const el=p.ring=document.createElement('div');el.className='steer handFloat';
    el.innerHTML='<i></i>';$('sparks').append(el)
@@ -311,7 +346,10 @@ const fieldHands=(()=>{
  function aim(p,sx,sy){
   const v=coastlineCamera.active;
   p.sx=sx;p.sy=sy;
-  const [a,b]=v?v.inverse(sx,sy):[camX+(sx-innerWidth/2)/unit,camY+(sy-innerHeight/2)/unit];
+  // Keep the pressed ground under a still thumb while the camera
+  // finishes its last step. Once the player drags, follow the new view.
+  if(Math.hypot(sx-p.x,sy-p.y)>4)p.pressTile=null;
+  const [a,b]=p.pressTile||(v?v.inverse(sx,sy):[camX+(sx-innerWidth/2)/unit,camY+(sy-innerHeight/2)/unit]);
   if(v&&sy<v.edge||sx<0||sy<0||sx>innerWidth||sy>innerHeight){
    p.tile=null;p.plan=null;return
   }
@@ -419,5 +457,5 @@ const fieldHands=(()=>{
   }
   c.restore()
  }
- return {intent,peek,facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination}
+ return {intent,peek,facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination,approach,waitingFor}
 })();

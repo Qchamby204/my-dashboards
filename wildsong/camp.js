@@ -12,20 +12,59 @@ const camps=[
 ];
 function campRest(){
  healAll();song([392,494,659]);
- const i=S.i,[actor,title,ask,opts,answers,last]=camps[i];
- modal('Trail camp','<div class="stack center"><div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p><h3>'+title+'</h3><p>'+castNames[actor]+' saved a seat by the fire.</p>'+btn(has('fire')?'Remember the evening':'Sit with '+castNames[actor],'evening()','primary')+btn(ico('heart')+' Companions','companions()','sea')+inviteLink()+(canPractise()?btn('Train a reserve partner','campRoster()','sea'):'')+btn('Back to the trail','closeUI()','small')+'</div>')
+ const i=S.i,actor=camps[i][0],name=castNames[actor],known=has('fire');
+ const action=known?'Sit with '+name+' again':'Sit with '+name;
+ modal('Trail camp','<div class="stack center">'+fireside.atRest()+
+  '<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>'+
+  btn(action,'evening()','primary')+
+  (known?'<div class="grid">'+btn(ico('arrow')+' Replay','rememberCamp()','small')+btn('Keepsakes · '+campCount()+'/8','fireside.album()','small')+'</div>':'')+
+  btn(ico('heart')+' Companions','companions()','sea')+inviteLink()+
+  (canPractise()?btn('Train a reserve partner','campRoster()','sea'):'')+
+  btn('Back to the trail','closeUI()','small')+'</div>')
+}
+function rememberCamp(){
+ if(mode!=='map'||busy||reel||!has('fire'))return;
+ const i=S.i,owner=S,[actor,title,,opts,answers,last]=camps[i],j=storyCinema.choice(i+26);
+ const resume=failed=>{
+  if(!failed||S!==owner||S.i!==i)return;
+  reelStart('Camp   /   '+title,'arena/'+i+'.webp',[[0,opts[j]],[actor,answers[j]],[actor,last]],closeUI,{exit:closeUI,ok:'Goodnight'})
+ };
+ if(!crossingCinema.open(resume,false,storyCinema.feature(i+26)))resume(true)
 }
 function evening(){
- const i=S.i,[actor,title,ask,opts,answers,last]=camps[i],c=chapterState();
- let which=c.fire||0;
- const again=has('fire');
- reelStart('Camp   /   '+title,bgLocal(),[
- [actor,ask,again?{}:{choices:opts.map((s,j)=>[s,()=>{which=j;if(i===5)whistle()}])}],
- ['By the fire',()=>answers[which]],
- [actor,last]
- ],()=>{
- if(!again){c.fire=which;flag('fire');S.items.brew++;save();toast('A night by the fire • +1 moon nectar')}
- },{ok:'Goodnight',exit:closeUI});
+ if(!S||mode!=='map'||reel||busy)return;
+ const owner=S,i=S.i,[actor,title,ask,opts,answers,last]=camps[i],state=chapterState(),bg='arena/'+i+'.webp';
+ if(has('fire')){
+  const j=storyCinema.choice(26+i),[pin,reply]=fireside.after(i,j);
+  const lines=[[actor,reply,{expression:'laughing',choices:[
+   ['Remember that night',()=>{lines.push(['By the fire',answers[j]],[actor,last,{expression:'open'}])}],
+   ['Stay a little longer',()=>{lines.push(['Under the stars','You stay until the embers dim. '+safeText(name(lead()))+' falls asleep against your knee.',{partner:lead().id,hush:true}])}]
+  ]}]];
+  return reelStart('Camp   /   '+pin,bg,lines,closeUI,{exit:closeUI,ok:'Goodnight'})
+ }
+ let which;
+ const record=j=>{
+  if(owner!==S||S.i!==i||has('fire'))return;
+  which=j;state.fire=j;
+  if(i===4)state.campPartner=lead().id;
+  flag('fire');S.items.brew++;save()
+ };
+ let shot;
+ const choices=opts.map((label,j)=>[label,()=>{
+  if(shot!==reel||which!==undefined)return false;
+  return fireside.answer(i,j,shot,owner,record)
+ }]);
+ const finish=()=>{
+  if(which===undefined||S!==owner||S.i!==i)return;
+  const [keepsake]=fireside.after(i,which);
+  toast(keepsake+' · +1 moon nectar')
+ };
+ reelStart('Camp   /   '+title,bg,[
+  [actor,ask,{choices,pair:[actor,0],expression:i===3||i===6?'guarded':'open'}],
+  ['By the fire',()=>answers[which]],
+  [actor,last,{expression:'open'}]
+ ],finish,{ok:'Goodnight',exit:finish});
+ shot=reel
 }
 function campCount(){return books.filter((_,i)=>has('fire',i)).length}
 function homeward(){

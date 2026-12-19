@@ -1,0 +1,72 @@
+/* Ferry post. The picture is the player's gift, printed on its own card. */
+#game .pc-link,.pc-total,.pc-address,.pc-wait,.pc-sent,.pc-options>b,.pc-options button,.pc-back{display:flex;align-items:center;gap:10px}
+#game .pc-link{justify-content:flex-start;padding:12px 17px;min-height:51px;background:linear-gradient(114deg,#144260,#17616a);color:#fff7df;border-radius:15px;border:1px solid #153850;box-shadow:inset 0 2px 0 #ffffff24,0 3px 5px #09254624}
+.pc-link b{font:800 19px/1.14 var(--face);text-align:left}
+.pc-link span,.pc-badge,.pc-total span{margin-left:auto;font:850 13px/1.2 Nunito,sans-serif;white-space:nowrap}
+.pc-link span{background:#0b3648;padding:5px 10px;border-radius:20px;color:#ffdb8d}
+#game .modal:has(.pc-sheet,.pc-album) .modalHead{background:linear-gradient(113deg,#082542fc,#17566896),url(bg/1.webp) center 35%/cover}
+#game .modal:has(.pc-sheet,.pc-album) .scroll{background:linear-gradient(124deg,#fff9e9,#faecce);color:#1f3650}
+.pc-total{margin-bottom:12px;color:#175663}
+.pc-total span{color:#574735;font-size:14px}
+.pc-album>p{font-size:14px;margin-top:15px;line-height:1.34;text-align:center;color:#5e503f;text-wrap:pretty}
+.pc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.pc-empty,.pc-mini,.pc-picture{isolation:isolate;position:relative;min-width:0;border-radius:11px;overflow:hidden}
+.pc-mini,.pc-empty{aspect-ratio:1.25;min-height:115px}
+.pc-empty{border:1px dashed #a28355;display:grid;align-content:center;justify-items:center;gap:6px;color:#6c5336;font-size:14px;background:#c39f6312}
+.pc-empty svg{color:#93734c;width:32px;height:auto}
+.pc-mini,.pc-picture{background:var(--scene) center 37%/cover,#1b4266;border:4px solid #fffefa;box-shadow:0 0 0 1px #bba88888,0 3px 9px #7d481b2c}
+.pc-mini::after,.pc-picture::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#051a2ef5,#051a2ec0 20%,transparent 59%);pointer-events:none;z-index:1}
+.pc-badge{font-size:11px;position:absolute;top:7px;left:6px;background:#09233aed;color:#fff4d7;padding:4px 6px;border-radius:6px;z-index:3}
+.pc-badge.fresh{background:#ffde8c;color:#482913}
+.pc-caption{display:block;position:absolute;inset:auto 0 0;z-index:2;color:#fff8e7;text-align:left;padding:0 10px 10px}
+.pc-caption b{display:block;font:850 18px/1.05 var(--face);text-shadow:0 2px 4px #070d22;text-wrap:balance}
+.pc-caption small{display:block;font-size:11px;color:#ffdc95;line-height:1.25;margin-bottom:3px}
+.pc-stamp{position:absolute;z-index:2;top:12px;right:14px;display:block;width:clamp(50px,15vw,79px);aspect-ratio:.89;transform:rotate(8deg);padding:5px;background:var(--tone);box-shadow:0 0 0 3px #fffef7,0 3px 7px #0009;outline:2px dotted #fffef7;outline-offset:3px}
+.pc-mini .pc-stamp{top:10px;right:10px;width:clamp(32px,9vw,53px);padding:2px}
+.pc-stamp img{width:100%;height:100%;background:linear-gradient(150deg,#ffffffce,#fff6d247);object-fit:contain}
+.pc-picture{height:clamp(134px,25vh,236px)}
+.pc-picture .pc-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+#game .pc-picture h3{position:absolute;z-index:2;color:#fffbdf;font-size:clamp(23px,3.2vh,32px);inset:auto 0 0;padding:0 14px 11px;text-shadow:0 2px 4px #071628;line-height:1.1}
+.pc-writing{padding:14px 4px 15px}
+.pc-sheet p{font-size:clamp(16px,2vh,18px);line-height:1.33;margin-top:8px;text-wrap:pretty}
+.pc-address,.pc-wait{font-size:15px;gap:10px}
+.pc-address img,.pc-wait img{width:47px;height:47px;object-fit:cover;object-position:center 20%;border-radius:50%;border:2px solid #fffefd;box-shadow:0 0 0 1px #b39c77;background:#f2dbb7;flex:none}
+.pc-address b{font:850 21px/1.1 var(--face)}
+.pc-address span{display:block;font-size:12px;color:var(--tone)}
+.pc-options{border-top:1px dashed #bda87d;padding-top:13px}
+.pc-options>b{color:#175460;font-size:17px}
+.pc-options>small{display:block;margin-top:3px;font-size:14px;color:#6c5744}
+.pc-options button{justify-content:space-between;text-align:left;min-height:48px;padding:11px 13px;margin-top:9px;width:100%;border-radius:13px;background:linear-gradient(115deg,#164867,#1a616f);font-size:16px;color:#fffbe8;box-shadow:inset 0 2px 0 #ffffff1f,0 2px 4px #0e344f21}
+.pc-options button svg{width:15px;height:15px;color:#ffe095}
+.pc-sent{border-block:1px dashed #bda87d;padding:10px 4px;font-size:16px;color:#244258}
+.pc-sent small{display:block;color:#266370;font-size:13px}
+.pc-sent svg{color:#1c6860}
+.pc-wait{padding:12px 3px}
+.pc-wait p{margin:0;font-size:15px}
+.pc-response{background:#fffdf5;padding:14px;border-radius:13px;box-shadow:0 2px 7px #70532420;margin-top:12px}
+.pc-back{margin:10px auto 0;color:#185967;min-height:44px;padding:8px 14px;font-size:15px}
+@media(max-width:690px){
+ .pc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pc-caption b{font-size:16px}.pc-caption small{font-size:10px}
+ .pc-caption{padding:0 7px 8px}
+ .pc-badge{font-size:10px}
+}
+@media(max-width:355px){
+ .pc-mini .pc-stamp{right:7px;width:27px}
+ .pc-total{gap:5px;font-size:15px}.pc-total span{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #game .modal:has(.pc-sheet){width:min(100%,770px)}
+ .pc-sheet{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
+ .pc-picture{grid-area:1 / 1 / 2 / 2;height:140px}
+ .pc-writing{grid-area:2 / 1 / 5 / 2}
+ .pc-options{grid-area:1 / 2 / 3 / 3;border:0;padding-top:0}
+ .pc-sent,.pc-wait,.pc-sheet>.btn,.pc-response,.pc-back{grid-column:2}
+ .pc-sheet p{font-size:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .pc-picture .pc-stamp{animation:pcPrint .34s ease-out both}
+ .pc-response{animation:pcUnfold .32s ease-out both}
+}
+@keyframes pcPrint{0%{opacity:0;transform:translate(10%,-14%) scale(1.4) rotate(18deg)}72%{opacity:1;transform:rotate(7deg) scale(.96)}100%{transform:rotate(8deg)}}
+@keyframes pcUnfold{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

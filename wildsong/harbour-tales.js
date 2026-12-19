@@ -180,7 +180,9 @@ const harbourTales=(()=>{
     if(end){
      copy=stories[i][4+entry.gift][1];
      if(failed)copy=storyCinema.feature(18+i,entry.gift).lines.slice(1).map(x=>x[2]).join(' ')+' '+copy;
-     buttons=action('finish',demo?'More stories':'Back to town',true)+action('replay','Replay the film')+
+     buttons=action('finish',demo?'More stories':'Back to town',true)+
+      (demo?'':action('postcard',entry.opened?'View postcard':'Read my postcard'))+
+      action('replay','Replay the film')+
       (demo?action('alternate','See the other gift'):action('practice','Play again'))
     }else if(page==='gift'){
      copy=ask;
@@ -191,6 +193,7 @@ const harbourTales=(()=>{
       (!demo&&has('villager')?action('skip','Use my guide entry'):
        '<small class="ht-foot">'+(demo?'Preview · Your save stays untouched.':'Help here or come back with '+names[sideJobs[i][2]]+' in your guide.')+'</small>')
     }
+    if(!demo&&postcards.arrival(i)>=0)buttons+=action('reply','Read '+people[i]+'’s reply');
     content='<div class="ht-kicker">'+sub+'</div><p class="ht-quote">'+copy+'</p>'+prize+buttons
    }
    render('<div class="ht-chapter'+(playing?' playing':'')+'" style="--glow:'+colours[i]+';--place:url(bg/'+(i+1)+'.webp)">'+
@@ -234,6 +237,11 @@ const harbourTales=(()=>{
   function command(key,k,keyboard=false){
    if(!live())return;
    if(key==='leave')return leave();
+   if(!demo&&key==='postcard'&&complete(entry)){leave();return postcards.open(i)}
+   if(!demo&&key==='reply'){
+    const origin=postcards.arrival(i);
+    if(origin>=0){leave();return postcards.open(origin)}
+   }
    if(key==='shelf'&&demo)return shelf();
    if(page==='shelf'&&key==='visit'&&stories[k])return select(k);
    if(page==='after'){

@@ -6,7 +6,7 @@ const {environment,settled}=require('./squall.cjs');
 const file=name=>path.resolve(__dirname,'..',name);
 function setup(){
  const env=environment();
- for(const name of ['harbour-west','harbour-east','chapters','quest']){
+ for(const name of ['harbour-west','harbour-east','chapters','quest','camp','camp-west','camp-east']){
   const script=name+'.js';
   vm.runInContext(fs.readFileSync(file(script),'utf8'),env.ctx,{filename:script})
  }
@@ -87,7 +87,7 @@ async function verify(){
  const shelf=env.dialog;
  assert(!shelf.innerHTML.includes('data-film="18"'));
  button(shelf,'cinemaReveal');
- assert.equal((shelf.innerHTML.match(/data-film="/g)||[]).length,26);
+ assert.equal((shelf.innerHTML.match(/data-film="/g)||[]).length,34);
  button(shelf,'cinemaClose');
  assert(!S.harbourTales,'preview must not create gifts');
  S.harbourTales={};
@@ -120,13 +120,37 @@ async function verify(){
   S.harbourTales[i]={gift:i%2}
  }
  assert.equal(scores.size,8);
+ for(let i=0;i<8;i++){
+  const k=26+i;
+  assert(!library.unlocked(k),'requires a real night at camp');
+  S.flags['fire'+i]=1;
+  for(let j=0;j<2;j++){
+   S.chapter[i].fire=j;S.harbourTales[i].gift=1-j;
+   const saved=JSON.stringify(S);ctx.S=JSON.parse(saved);
+   assert(library.unlocked(k));assert.equal(library.choice(k),j);
+   const film=library.feature(k);
+   assert.equal(film.title,get('camps')[i][1]);assert.equal(film.duration,16);
+   assert.notDeepEqual(film.lines,library.feature(k,1-j).lines);
+   assert(fs.statSync(file(film.score)).size>100000);scores.add(film.score);
+   inspect(env,film);
+   await screening(env,film,'end');await screening(env,film,'skip');
+   assert.equal(JSON.stringify(ctx.S),saved)
+  }
+  S.chapter[i].fire=i%2;S.harbourTales[i].gift=i%2
+ }
+ assert.equal(scores.size,16);
+ for(const id of [1,4,7,133,276,282]){
+  ctx.S.chapter[4].campPartner=id;
+  assert.equal(library.feature(30,0).assets.friend,(id<10?'first/':'roster/')+id+'.webp')
+ }
  const saved=JSON.stringify(S);ctx.S=JSON.parse(saved);
  library.library();
  const shelf2=env.dialog;
- assert.equal((shelf2.innerHTML.match(/data-film="/g)||[]).length,26);
+ assert(shelf2.innerHTML.includes('34 films · 10:20'));
+ assert.equal((shelf2.innerHTML.match(/data-film="/g)||[]).length,34);
  for(let alt=0;alt<2;alt++){
   if(alt)button(shelf2,'cinemaPath');
-  for(let i=0;i<8;i++){
+  for(let i=0;i<16;i++){
    const film=library.feature(18+i,(i%2)^alt);
    button(shelf2,18+i);await settled();at(5200);
    assert.equal(el('.filmRead').textContent,film.cue(5).slice(1).filter(Boolean).join('. '));
@@ -135,10 +159,10 @@ async function verify(){
   }
  }
  // The automatic queue must carry the player past the lighthouse finale
- // into the eight harbour stories, then return to the library exactly once.
+ // into the harbour and campfire stories, then return to the library exactly once.
  button(shelf2,'cinemaPath');
  button(shelf2,'cinemaMarathon');
- for(let k=0;k<26;k++){
+ for(let k=0;k<34;k++){
   await settled();
   const film=library.feature(k);
   assert.equal(env.dialog['aria-label'],film.title);
@@ -161,6 +185,6 @@ async function verify(){
   await screening(cold,film,'end');
   assert.equal(JSON.stringify(cold.ctx.S),saved)
  }
- console.log('Eight harbour films passed both gifts, four layouts, reduced motion, replay, saved choices, seeking, skipping and offline recovery.')
+ console.log('All 16 harbour and camp films passed both gifts, four layouts, reduced motion, replay, saved choices, seeking, skipping and offline recovery.')
 }
 verify().catch(err=>{console.error(err);process.exitCode=1});

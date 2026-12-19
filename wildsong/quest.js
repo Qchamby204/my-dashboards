@@ -30,6 +30,7 @@ function journal(){
   :news&&!has('pierGift')?btn(ico('map')+news,"go('pierGuest')",'small')
   :roofLink()||ferryLink()||almanacLink();
  const local=onMainland()&&thingsMap.has('villager')?harbourTales.journalCard():'';
+ const unread=postcards.unread();
  const friend=friendPrompt()||inviteLink()||'<button class="shoreFriend" onclick="companions()">'+img(p.id)+'<span><b>'+name(p)+'</b><small>'+instrumentAction(p.id)+'</small></span>'+ico('arrow')+'</button>';
  modal('Captain’s journal',`<div class="stack shorePage">
  <div class="journalArt" style="background-image:linear-gradient(0deg,#07172bf2,transparent),url(${backdrop(vaultMode?b.art:bgLocal())})"><div class="label gold">${locationData().n} · ${chapterTitles[i]}</div><h2>${taskName()}</h2></div>
@@ -37,14 +38,14 @@ function journal(){
  <div class="grid">${btn(ico('pin')+(guide?(guiding?'Hide trail':'Show trail'):'Walk there'),guide?'guidePath()':'go(taskId())','small primary')}${btn(ico('map')+' Map','islandMap()','small')}</div>
  ${local||rumor?'<div class="shoreLabel">Local rumour</div>'+local+rumor:''}
  <div class="shoreLabel">A friend</div>${friend}
- <div class="shoreLinks">${btn('Island notes','islandNotes()','small')}${btn('Memories','journalMemories()','small')}${local&&rumor?'':btn('Stuck?','progressHelp()','small')}</div></div>`)
+ <div class="shoreLinks">${btn('Island notes','islandNotes()','small')}${btn('Memories'+(unread?' · '+unread:'') ,'journalMemories()','small')}${local&&rumor?'':btn('Stuck?','progressHelp()','small')}</div></div>`)
 }
 function journalMemories(){
  const i=S.i;
  const intro=S.flags.rangBell||has('meet',0)||S.crests;
  const lines=letters.slice(0,S.crests).map((l,j)=>'<div class="row"><b>'+areas[j].n+'</b><p>'+l+'</p>'+(has('verse',j)?'<small>'+verses[j]+'</small>':'')+reflectionLink(j,true)+'</div>').join('');
  modal('Story so far','<div class="stack"><p>'+(intro?'Eight tide gates closed on the migrating wildlings. The brass nameplate under the broken chain matched your scarf pin. Mira heard her mother’s last distress call.':'Mira asked you to help reunite a stranded flock.')+'</p>'+
- btn(ico('arrow')+' Story cinema','storyCinema.library()','primary')+(intro?btn('Remember the broken chain','opening(true)','small sea'):'')+lines+
+ postcards.link('memories')+fireside.link()+btn(ico('arrow')+' Story cinema','storyCinema.library()','primary')+(intro?btn('Remember the broken chain','opening(true)','small sea'):'')+lines+
  (i>=S.crests&&has('verse')?'<p>'+verses[i]+'</p>':'')+
  (voltAftermath()?'<p>'+voltAftermath()+'</p>':'')+
  (S.flags.coda?'<p>The last crossing is open. '+passageReport()+'</p>':'')+'</div>',journal)
@@ -53,6 +54,8 @@ function islandNotes(){
  const i=S.i,b=ch(),lost=books.filter((_,j)=>has('verse',j)).length;
  modal(locationData().n,`<div class="stack">
  ${btn('Stuck?','progressHelp()','small')}
+ ${postcards.link('notes')}
+ ${fireside.trail()}
  ${pocketLight.link()}
  ${S.flags.coda?'<p>'+passageReport()+'</p>':''}
  <p><b>Families guided · ${guidedFamilies()}/8</b><br>${has('familySafe')?familyRoutes[i].home:has('deep')||S.crests>i?familyRoutes[i].start:'Wake all the seals in '+b.vault+' to find the stranded family.'}</p>
