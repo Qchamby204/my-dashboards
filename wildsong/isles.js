@@ -42,6 +42,7 @@ function exhibitionIntent({id,foe,round}){
  return {heavy,ward,damage,heal:ward?10:0}
 }
 function trialIntent(s){
+ if(s.runTitle)return trailRun.intent(s);
  if(s.captain)return trailCircuit.intent(s);
  if(s.cup)return relayIntent(s);
  if(s.practice)return sparIntent(s);
@@ -123,13 +124,14 @@ function islandTour(start=0,match=null){
      <h1>${a.n}</h1>
      <p>${story}</p>
      <button class="isleGold" id="islePlay"><img src="${crestArt(i)}" alt="">${circuitWins.has(i)?'Rematch':'Challenge'} ${a.keeper}</button>
-     <small>Exhibition with ${names[id]} · Save unaffected</small><div class="tcLinks"><button class="wayhousePreviewLink" id="captainPreview">Trail captains</button><button class="wayhousePreviewLink" id="wayhousePreview">View local lodge</button></div>
+     <small>Exhibition with ${names[id]} · Save unaffected</small><div class="tcLinks"><button class="wayhousePreviewLink" id="trPreview">Trail Run</button><button class="wayhousePreviewLink" id="captainPreview">Trail captains</button><button class="wayhousePreviewLink" id="wayhousePreview">View local lodge</button></div>
     </div>
    </div>
    <nav class="isleTabs" aria-label="Choose island">
     <button id="islePrev" aria-label="Previous island">‹</button><div class="isleStrip">${tabs}</div><button id="isleNext" aria-label="Next island">›</button>
    </nav></div>`,finish,'islePlay');
   $('islePlay').onclick=choosePartner;
+  $('trPreview').onclick=()=>trailRun.open(i,()=>go(i));
   $('captainPreview').onclick=()=>trailCircuit.gallery(i,()=>go(i));
   $('wayhousePreview').onclick=()=>frontierLife.gallery(i,()=>islandTour(i,match));
   $('islePrev').onclick=()=>go(i-1);
@@ -251,6 +253,7 @@ function islandTour(start=0,match=null){
  }
  function begin(id){
   const s=cup||(match?exhibitionState(i,id,match.foe):circuitState(i,id));
+  if(match?.run)Object.assign(s,match.run);
   if(match?.captain)s.captain=true;
   if(match?.practice)Object.assign(s,{practice:true,max:108,hp:108,rival:108,sparks:2});
   if(cup)s.lock=false;
@@ -296,6 +299,7 @@ function islandTour(start=0,match=null){
   $('trialHint1').textContent=heavy?'Counter 12':ward?s.sparks===3?'At full charge':'+1 spark':'Lose 3 HP';
   $('trialHint2').textContent=s.sparks<2?s.sparks===1?'Need 1 spark':'Need 2 sparks':trialOutcome(s,2).dealt+' damage';
   for(let k=0;k<3;k++)$('trialAction'+k).disabled=k===2&&s.sparks<2;
+  if(s.runTitle)$('trialTagThem').textContent=s.runTitle+' · '+types[affinity[s.foe]];
   if(s.captain)$('trialTagThem').textContent=trailCircuit.data(i).name+' · '+types[affinity[s.foe]];
   if(s.practice)sparHint(s);
   if(s.showdown&&!s.round){
@@ -417,7 +421,7 @@ function islandTour(start=0,match=null){
   $('trialOther').onclick=leaveMatch
  }
  function result(s){
-  if(s.practice||s.showdown||s.captain){current=null;esc=null;return match.complete(s)}
+  if(s.practice||s.showdown||s.captain||s.runTitle){current=null;esc=null;return match.complete(s)}
   if(s.custom)return exhibitionResult(s);
   const won=s.rival===0;
   if(won)circuitWins.add(i);

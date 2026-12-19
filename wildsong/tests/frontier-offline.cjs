@@ -13,8 +13,8 @@ async function check(branded){
  const env=vm.createContext({self:{registration:{scope:root},addEventListener:(n,f)=>events[n]=f,clients:{claim:async()=>{}}},fetch:async url=>{if(!online)throw Error('offline');return new Response(read(local(url)))},crypto:webcrypto,Response,URL,Blob,console,caches:{open:async()=>storage,keys:async()=>[],delete:async()=>{}},importScripts:f=>vm.runInContext(read(local(f)).toString(),env)});
  vm.runInContext(read(local('sw.js')).toString(),env);
  function cache(file){let resp;events.fetch({request:{url:new URL(file,root).href,method:'GET'},respondWith:p=>resp=p});assert(resp,file);return resp}
- const html=read(local('index.html')).toString(),paths=[...html.matchAll(/(?:src|href)="([^"]*(?:frontier-life|trail-circuit)\.(?:js|css)\?v=[\w]+)"/g)].map(m=>m[1]);
- assert.equal(paths.length,4);const data=vm.runInContext('GAME',env);
+ const html=read(local('index.html')).toString(),paths=[...html.matchAll(/(?:src|href)="([^"]*(?:frontier-life|trail-circuit|route-ready|route-rematch|route-board|trail-run)\.(?:js|css)\?v=[\w]+)"/g)].map(m=>m[1]);
+ assert.equal(paths.length,11);const data=vm.runInContext('GAME',env);
  assert.equal(Object.keys(data.art).length,2726);
  for(const p of paths){const name=p.replace('../wildsong/','');assert(data.files.includes(name));const buf=read(local(p));assert.equal(sha('sha256').update(buf).digest('hex').slice(0,12),p.split('=')[1]);assert.deepEqual(Buffer.from(await (await cache(p)).arrayBuffer()),buf)}
  const art=data.files.filter(p=>/^(?:wayhouses|captains)\/\d\.webp\?v=/.test(p));

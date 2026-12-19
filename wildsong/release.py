@@ -35,7 +35,10 @@ file.write_text(source)
 (here/'captains.html').write_text((here/'play.html').read_text().replace(
     "const destination = launcher===", "const destination = launcher==='captains.html'?'./#captains':launcher===").replace(
     '<a href="./">Open the game','<a href="./#captains">Meet the captains'))
-names=['index.html','captains.html','camp.html','harbour.html','cinema.html','squall.html','showdown.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
+(here/'trailrun.html').write_text((here/'play.html').read_text().replace(
+    "const destination = launcher===", "const destination = launcher==='trailrun.html'?'./#trailrun':launcher===").replace(
+    '<a href="./">Open the game','<a href="./#trailrun">Start a Trail Run'))
+names=['index.html','trailrun.html','captains.html','camp.html','harbour.html','cinema.html','squall.html','showdown.html','spar.html','playtime.html','play.html','legends.html','arena.html','cup.html']
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):
@@ -78,7 +81,7 @@ def public_url(m):
 # to the current document. A base tag would break their local references.
 entry=re.sub(r'(src|href)="([^"]+)"',public_url,source)
 (public/'index.html').write_text(entry)
-for launcher in ['play.html','captains.html']:
+for launcher in ['play.html','captains.html','trailrun.html']:
     (public/launcher).write_text((here/launcher).read_text().replace(
     'src="dawn/wildfront.svg"','src="../wildsong/dawn/wildfront.svg"'))
 (public/'sw.js').write_text(

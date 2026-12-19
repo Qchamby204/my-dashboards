@@ -159,13 +159,13 @@ const roadPatrol=(()=>{
   approach(n,destination,ground,spotted);return true
  }
  function approach(n,destination=null,groundTarget=null,spotted=false){
-  const d=data(n),c=chapterState(),rematch=has('trainer'+n+'-'),i=S.i;
-  c.challenger=n;c.resumeRoute=destination&&destination!=='coach'+n?destination:null;
-  c.resumeGround=Array.isArray(groundTarget)?groundTarget.slice():null;
-  const battle=()=>{delete c.pendingPatrol;startBattle('road',d.ids,d.level,d.title)};
-  if(rematch)return sceneOnTrail([[d.actor,'Good to see you again! Fancy another practice match?',{by:d.title}],[d.title+' · Lv. '+d.level,()=>'<span class="duelTeam">'+d.ids.map(id=>img(id)).join('')+'</span>',{choices:[['Battle again',()=>{c.agreed=true}],['Keep travelling',()=>{c.agreed=false}]]}]],()=>{if(c.agreed)battle();else closeUI()},'Continue');
-  remember(n,destination,groundTarget,spotted);
-  sceneOnTrail([[d.actor,(spotted?'Hey, trainer! I spotted you crossing my path. ':'Ready for a challenge? ')+d.line,{mood:1,by:d.title}],[d.title+' · Lv. '+d.level,()=>'<span class="duelTeam">'+d.ids.map(id=>img(id)).join('')+'</span>']],battle,'Accept challenge',false)
+  const c=chapterState(),again=has('trainer'+n+'-');
+  if(!again)remember(n,destination,groundTarget,spotted);
+  routeReady.start(n,spotted,again,(d,match)=>{
+   c.challenger=n;c.resumeRoute=destination&&destination!=='coach'+n?destination:null;
+   c.resumeGround=Array.isArray(groundTarget)?groundTarget.slice():null;
+   delete c.pendingPatrol;startBattle('road',d.ids,d.level,d.title,false,null,match)
+  });
  }
  function victory(n){
   const d=data(n),c=chapterState(),first=!has('trainer'+n+'-'),dest=c.resumeRoute,ground=c.resumeGround;
@@ -181,7 +181,11 @@ const roadPatrol=(()=>{
     if(steps?.length){path=steps;targetTile=ground.slice();onArrival=null;routeFeedback()}
    }
   };
-  return {title:d.title+' • Victory',story:(first?(n<FIRST+4?'Two':'One')+' trail nectar'+(n<FIRST+4?'s':'')+'. ':'')+wins+' of '+COUNT+' route challengers defeated on '+areas[S.i].n+'.'+invitation,after:resume,button:dest||ground?'Resume walk':'Return to trail'}
+  const advanced=!first&&B?.advanced;
+  const prizes=advanced?routeRematch.claim(n):'';
+  const record=wins+' of '+COUNT+' route challengers defeated on '+areas[S.i].n+'.';
+  const text=advanced?(prizes||'You’ve already collected this trainer’s advanced reward.'):(first?(n<FIRST+4?'Two':'One')+' trail nectar'+(n<FIRST+4?'s':'')+'. ':'')+record+invitation;
+  return {title:d.title+(advanced?' • Advanced win':' • Victory'),story:text,after:resume,button:dest||ground?'Resume walk':'Return to trail'}
  }
  // A directional marker on the ground and a clearly visible pending
  // challenge above the character. Nothing changes a movement hit target.
@@ -212,9 +216,6 @@ const roadPatrol=(()=>{
  }
  function count(i=S.i){return Array.from({length:COUNT},(_,k)=>FIRST+k).filter(k=>has('trainer'+k+'-',i)).length}
  function total(){return areas.reduce((sum,_,i)=>sum+count(i),0)}
- function openJournal(){
-  const available=landmarks.filter(p=>p.roadWatch);
-  modal('Route challengers','<div class="stack">'+(typeof trailCircuit==='undefined'?'':trailCircuit.link())+'<h3>'+areas[S.i].n+' · '+count()+'/'+COUNT+' defeated</h3><p>Cross an undefeated trainer’s marked line of sight to battle. Roaming trainers patrol short paths. Win once and they will no longer stop you.</p><div class="waypoints">'+available.map(p=>'<button onclick="go(\''+p.id+'\')">'+ico(done(p)?'check':'star')+' '+p.label+' · Lv. '+data(p.trainer).level+'</button>').join('')+'</div><small>'+total()+' / '+(COUNT*8)+' route trainers defeated across all islands.</small></div>',journal);
- }
+ function openJournal(){routeBoard.open()}
  return {count,total,journal:openJournal,FIRST,COAST,PASSAGE,COUNT,data,place,sight,intercept,restore,approach,victory,paint,marker}
 })();
