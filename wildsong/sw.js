@@ -1,5 +1,4 @@
 'use strict';
-// Frontier life release ea5e9c790bbf7423
 // Two launch locations, one versioned asset collection. Each installation
 // owns only its own pages and cache. Older home-screen icons still work.
 const root = self.registration.scope;
@@ -89,7 +88,11 @@ async function picture([name, start, size]) {
 async function asset(url, store) {
   const cached = await store?.match(url);
   if (cached) return cached;
-  const result = await fetch(url, {cache:'no-cache'});
+  // Both HTML launch paths are packaged with this worker's script list.
+  // A CDN can briefly serve the previous HTML after an update.
+  const result = url===index ? new Response(GAME.entry[Number(branded)], {
+    headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
+  }) : await fetch(url, {cache:'no-cache'});
   if (!result.ok || result.redirected) throw Error(url);
   try { await store?.put(url, result.clone()) } catch {}
   return result;

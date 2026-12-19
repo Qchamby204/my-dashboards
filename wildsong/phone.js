@@ -75,6 +75,22 @@
       sw.getRegistration(script).then(reg => reg?.update()).catch(() => {});
     }
     await waitDOM;
+    // A navigation already in flight when a new worker takes control can
+    // still be running the old page. Retry it once, before boot reads a slot.
+    const page = new URL(location.href);
+    const retry = page.searchParams.has('wf-retry');
+    if (typeof boot !== 'function' || typeof trailRun === 'undefined' ||
+        typeof routeReady === 'undefined' || typeof routeBoard === 'undefined' ||
+        typeof routeRematch === 'undefined') {
+      if (retry) throw Error('The game update is incomplete.');
+      page.searchParams.set('wf-retry', '1');
+      location.replace(page.href);
+      return;
+    }
+    if (retry) {
+      page.searchParams.delete('wf-retry');
+      history.replaceState(history.state, '', page.href);
+    }
     boot();
     document.getElementById('launch').remove();
   }
