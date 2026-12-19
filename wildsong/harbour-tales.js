@@ -132,7 +132,7 @@ const harbourTales=(()=>{
    if(active!==shell)return;
    active=null;pulse++;previewAudio?.close().catch(()=>{});
    if(native){shell.close();shell.remove()}
-   if(!demo&&S===journey){nextScene=null;closeUI();hud()}
+   if(!demo&&S===journey){nextScene=null;harbourLife.reveal();closeUI();hud()}
    if(opener?.isConnected)opener.focus({preventScroll:true})
   }
   if(!demo){

@@ -78,7 +78,15 @@ function check(){
      motionLow=false;assert.notEqual(scene(120),scene(1120));
      motionLow=true;assert.equal(scene(120),scene(1120))
     }
-    choices.add(scene(800))
+    choices.add(scene(800));
+    for(const side of [-1,1]){
+     harbourLife.reveal();ty=p.y;tx=p.x+side;ops.length=0;
+     harbourLife.resident(p,800,200,270,55,buddyX);
+     const x=ops.find(op=>op[0]==='translate')[1];
+     assert((x-200)*side<0,'New gift should appear clear of the player');
+     tx=p.x-side;ops.length=0;harbourLife.resident(p,820,200,270,55,buddyX);
+     assert.equal(ops.find(op=>op[0]==='translate')[1],x,'A passing player cannot move the gift')
+    }
    }
    assert.equal(choices.size,2)
   }

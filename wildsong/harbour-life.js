@@ -59,7 +59,11 @@ const harbourLife=(()=>{
    const x=d*(two?23:14);
    if(two)oval(x,-18,15,13,crust,ink,d*.21);
    line(x-6,-24,x-3,-18,cream,3);
-   line(x+2,-27,x+5,-21,cream,3)
+   line(x+2,-27,x+5,-21,cream,3);
+   if(two){
+    oval(x,-32,9.5,4.4,cream,ink,0,1.6);oval(x,-35,6,5,cream,ink,0,1.6);
+    line(x-6,-31,x+6,-31,cream,4);line(x-6,-30,x+6,-30,'#188e95',2.8)
+   }
   }
   if(!two)line(0,-35,0,-11,'#9b4a24',4);
   for(let j=0;j<3;j++)oval(-18+j*18,-9+2*sin(j),2,1.5,cream,null)
@@ -214,11 +218,16 @@ const harbourLife=(()=>{
  // Pick a clear edge of each of the resident's five stops once. The scene
  // should stay on the same side when a walker crosses in front of it.
  let stop;
- function edge(p){
+ function reveal(){stop=null}
+ function edge(p,palX){
   if(stop?.board===map&&stop.x===p.x&&stop.y===p.y)return stop.side;
   function cost(d){
    const x=p.x+d*1.21,y=p.y+.05;
+   // When the conversation ends, place the new gift clear of both feet.
+   // Lock the side until the next visit so it never jumps as you walk by.
+   if(Math.hypot(x-tx,y-ty)<.94)return 100;
    let n=['~','X'].includes(terrain(p.x+d,p.y))?4:0;
+   if(!mount()&&Math.hypot(x-palX,y-buddyY)<.94)n+=7;
    for(const q of landmarks)if(q!==p&&Math.abs(x-q.x)<q.w*.45+.57&&q.y>=y-.76&&q.y<y+q.h)n+=3;
    for(const q of trees)if(q.y>=y&&q.y<y+q.h*1.6&&Math.abs(x-q.x)<q.w*.39+.55)n+=Math.min(q.h,2);
    return n
@@ -242,7 +251,7 @@ const harbourLife=(()=>{
   if(!complete()){residentProp(p,x,y,u,motionLow?0:t);return}
   const dist=Math.hypot(p.x-tx,p.y-ty);
   if(dist>=10)return;
-  const d=edge(p),centre=p.x+1.21*d;
+  const d=edge(p,palX),centre=p.x+1.21*d;
   if(dist<6)stage={x,y,u,centre:x+1.21*d*u,fade:clamp((6-dist)*.5)};
   const clearance=(x,y)=>clamp((Math.hypot(centre-x,p.y-y)-.38)*1.76);
   const clear=Math.min(clearance(tx,ty),mount()?1:clearance(palX,buddyY));
@@ -297,5 +306,5 @@ const harbourLife=(()=>{
   }
   c.restore()
  }
- return {begin,foreground,resident,greet,tag,badge}
+ return {begin,reveal,foreground,resident,greet,tag,badge}
 })();

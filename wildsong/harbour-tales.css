@@ -7,7 +7,7 @@
 #taleBook{--gold:#ffda87;--sea:#182e48;width:fit-content;max-width:calc(100% - 18px);max-height:calc(100% - max(20px,env(safe-area-inset-top) * 2,env(safe-area-inset-bottom) * 2));margin:auto;padding:0;overscroll-behavior:contain;border-radius:26px;border:1px solid #fbc978a8;color:#fffae5;background:radial-gradient(ellipse at 25% 0%,#214b62,#0e223c 50%,#0b172d);box-shadow:0 30px 90px #02041294,inset 0 0 0 4px #ffe9bd09}
 #taleBook::backdrop{background:#04132cc4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #taleBook button{touch-action:manipulation}
-#taleBook h2{font:850 clamp(28px,5vw,39px)/1.1 var(--face);margin:0;color:#fff6d8}
+#taleBook h2{font:850 clamp(28px,4vw,35px)/1.1 var(--face);text-transform:none;letter-spacing:-.025em;margin:0;color:#fff6d8}
 #taleBook p{margin:0}
 #taleBook small,#taleBook .ht-kicker{display:block;font:900 12px/1.25 Nunito,sans-serif;text-transform:uppercase;letter-spacing:1.5px;color:var(--glow,var(--gold))}
 #taleBook .ht-x,#taleBook .ht-back{z-index:4;position:absolute;top:10px;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:25px;font-size:14px;color:#fff1ca;background:#071329d9;box-shadow:0 0 0 1px #f4d69277}
@@ -22,15 +22,15 @@
 .ht-shelves button::before,.ht-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 58% 35%,#fffbda29 10%,transparent 60%,#03122280)}
 .ht-shelves button::after,.ht-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07162f 3%,#07162fe6 21%,transparent 51%);pointer-events:none}
 .ht-local,.ht-companion{position:absolute;bottom:14%;object-fit:contain;filter:drop-shadow(0 5px 5px #03132475);object-position:50% 100%}
-.ht-local{height:80%;width:86%;left:-10%}
-.ht-companion{height:61%;width:72%;right:-9%;bottom:17%}
+.ht-local{height:80%;width:84%;left:-12%;bottom:17%}
+.ht-companion{height:55%;width:61%;right:-5%;bottom:17%}
 .ht-shelves button span,.ht-stage>div{position:absolute;inset:auto 0 0;text-align:left;z-index:2;padding:15px}
 #taleBook .ht-shelves button small{font-size:10px;letter-spacing:.8px}
 .ht-shelves button b{display:block;font:850 clamp(18px,2.2vw,21px)/1.1 var(--face);margin-top:3px;text-shadow:0 2px 3px #050c20}
 .ht-chapter{position:relative;display:grid;grid-template-columns:43% 57%;width:min(835px,100vw - 22px)}
 .ht-stage{min-height:410px}
-.ht-stage .ht-local{height:85%;width:103%;bottom:12%;left:-18%}
-.ht-stage .ht-companion{width:84%;height:66%;bottom:13%;right:-12%}
+.ht-stage .ht-local{height:82%;width:84%;bottom:20%;left:-13%}
+.ht-stage .ht-companion{width:59%;height:52%;bottom:17%;right:-5%}
 .ht-stage>div{padding:24px}
 .ht-stage small{margin-bottom:6px}
 .ht-panel{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:60px 30px 28px;min-width:0;background:linear-gradient(140deg,#33556e3b,transparent 60%)}
@@ -84,12 +84,12 @@
  .ht-chapter{display:block;width:min(450px,100vw - 22px)}
  .ht-stage{min-height:0;height:clamp(154px,32vh,263px)}
  .ht-stage>div{padding:0 18px 5px}
- .ht-stage .ht-local{height:106%;width:80%;left:-4%;bottom:0}
- .ht-stage .ht-companion{height:91%;width:62%;bottom:6%;right:-1%}
+ .ht-stage .ht-local{height:99%;width:64%;left:-2%;bottom:4%}
+ .ht-stage .ht-companion{height:77%;width:51%;bottom:9%;right:1%}
  .ht-panel{padding:17px 19px;gap:11px}
  .ht-stage::after{background:linear-gradient(0deg,#132c44,#132c4499 22%,transparent 53%)}
  .playing .ht-stage{height:clamp(90px,100vh - 485px,180px)}
- .playing .ht-stage .ht-local{left:8%}
+ .playing .ht-stage .ht-local{left:6%}
  .playing .ht-stage .ht-companion{width:52%;right:-3%}
  .playing .ht-stage>div{padding:0 18px 4px}
  #taleBook .playing .ht-stage h2{font-size:22px}
@@ -106,7 +106,7 @@
  #taleBook .ht-x{left:calc(41% - 55px);right:auto}
  #taleBook .ht-shelf .ht-x{right:10px;left:auto}
  .ht-stage>div{padding:14px}
- .ht-stage .ht-local{bottom:4%}
+ .ht-stage .ht-local{bottom:16%}
  #taleBook .ht-quote{font-size:16px;min-height:0;margin:0}
  .ht-action{min-height:44px;padding:7px 14px;font-size:15px}
  .ht-board{width:min(100%,var(--n) * clamp(46px,100vh / 3 - 60px,76px))}
