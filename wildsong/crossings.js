@@ -181,9 +181,9 @@ function trainerApproach(j,forward=null){
   else if(j===0&&!rematch)teamUI()
  },'Battle')
 }
-function trainerIntercept(){
+function trainerIntercept(t=null){
  if(railMode()||mount()==='fly')return false;
- if(typeof roadPatrol!=='undefined'&&roadPatrol.intercept())return true;
+ if(typeof roadPatrol!=='undefined'&&roadPatrol.intercept(t))return true;
  const early=!isPassage()&&!vaultMode&&!has('trace')&&S.crests<=S.i;
  if(early&&!keyCoast()&&!cinderCoast()&&!atFern())return false;
  const p=landmarks.find(v=>v.trainer!==undefined&&v.trainer<20&&(!early||v.trainer>=14)&&Math.abs(S.x-v.x)+Math.abs(S.y-v.y)<=2&&!has('metCoach'+v.trainer+'-')&&!has('trainer'+v.trainer+'-')&&onArrival!==v.id);

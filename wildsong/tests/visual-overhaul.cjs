@@ -50,6 +50,23 @@ for(let id=4;id<=83;id++){
  }
 }
 assert.equal(distinct.size,160);
+for(let id=4;id<=83;id++){
+ for(const [face,step,suffix] of [[0,true,'front-step'],[1,false,'side-idle'],[2,false,'back'],[2,true,'back-step']]){
+  const file='people-motion/'+id+'-'+suffix+'.webp';
+  assert.equal(visual.fieldPoseUrl(id,face,step),file);
+  assert.equal(visual.fieldPose(id,face,step?1:0,Math.PI/2),id+'-'+suffix);
+  assert(catalog.includes(JSON.stringify(file)));
+  const [pack,start,len]=artIndex[file],b=fs.readFileSync(path.join(root,pack)).subarray(start,start+len);
+  assert.equal(b.subarray(0,4).toString(),'RIFF');assert.equal(b.subarray(8,16).toString(),'WEBPVP8X');assert(b[20]&16,file);
+  distinct.add(require('node:crypto').createHash('sha256').update(b).digest('hex'))
+ }
+ assert.equal(visual.fieldPoseUrl(id,1,false),visual.fieldPoseUrl(id,3,false));
+ assert.equal(visual.fieldPose(id,3,1,Math.PI/2),id+'-side')
+}
+assert.equal(distinct.size,480);
+context.motionLow=true;assert.equal(visual.fieldPose(4,2,1,Math.PI/2),'4-back');context.motionLow=false;
+assert.equal(visual.look(1,1,1,0),2);assert.equal(visual.look(1,1,2,1),3);
+assert.equal(visual.walker(-1,0,1000,4).facing,1);
 assert.equal(visual.person(84),null);
 context.S.area='vault';assert.equal(visual.prop({id:'gym'},0),null);
 const before=JSON.stringify(context.S);
@@ -57,4 +74,4 @@ visual.battlePan({d:1,heavy:true,blocked:false},true);
 assert.equal(animated.length,3);assert(animated.every(([,frames,options])=>frames.length>=4&&options.duration===1320));
 assert.equal(JSON.stringify(context.S),before);
 context.motionLow=true;visual.battlePan({d:1,heavy:true},false);assert.equal(animated.length,3);
-console.log('121 illustrated visual assets, all eight islands, complete cast and walk cycles, fallback and reduced-motion battle camera passed.');
+console.log('480 transparent field illustrations, all eight islands, complete directional cast and walk cycles, fallback and reduced-motion battle camera passed.');

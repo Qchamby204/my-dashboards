@@ -1935,6 +1935,86 @@
   "art/field-cast-f6e358504f48fcc5.zip": [
    166636,
    "f6e358504f48fcc54d27a19c2dc71a83fb4d7553e435cc6b370dd2a6dca1414a"
+  ],
+  "art/people-motion-3fdd932ee4c35344.zip": [
+   361568,
+   "3fdd932ee4c35344cd9d467526f6fda692514db68613066738ae915cabff9f4b"
+  ],
+  "art/people-motion-51efe5a16a01ca4e.zip": [
+   438180,
+   "51efe5a16a01ca4e49f82c685d8d40b7f36153ef61040d7bd6ba52efb678da51"
+  ],
+  "art/people-motion-6927664a7742cce7.zip": [
+   387148,
+   "6927664a7742cce7e8d559cd28c2a1f0c6169d5377dd1d217ad29aa816830e70"
+  ],
+  "art/people-motion-698a525ee6069413.zip": [
+   390374,
+   "698a525ee60694135621805bc8642a9a34651437ce92d55d62f5c02598a5565a"
+  ],
+  "art/people-motion-4a7df51defc825e6.zip": [
+   411410,
+   "4a7df51defc825e65934ca82b1feb92ba18109ad9b98054ea49d5986e764e5ce"
+  ],
+  "art/people-motion-4923c80f6724eef0.zip": [
+   377886,
+   "4923c80f6724eef090164dd0fdd7aade2d2b9623ced656fd4b5a1bd6b723a1da"
+  ],
+  "art/people-motion-6e636d2a757e0f22.zip": [
+   389908,
+   "6e636d2a757e0f22804c34ec5055198fbfb383808b4679874d0fea0c5e0b838d"
+  ],
+  "art/people-motion-5ca1bdd119b7b787.zip": [
+   420410,
+   "5ca1bdd119b7b78799be2f7aee99cf57e3b1f282bb1f92197ebc9ff9e256d2a4"
+  ],
+  "art/people-motion-201432911e0123ae.zip": [
+   385980,
+   "201432911e0123ae232f2f1ce26cbe1f1a530555af99938167e55485bce19af3"
+  ],
+  "art/people-motion-577d34d4b9db0dcd.zip": [
+   395006,
+   "577d34d4b9db0dcd40f0459d6aa52ef14cc59e1531111b0a41ff309dce5e417a"
+  ],
+  "art/people-motion-0e3bf6da4b51d8e8.zip": [
+   407390,
+   "0e3bf6da4b51d8e866a0a960a5869784d40eaef11e41eb926f2f3d90e7cfa5c1"
+  ],
+  "art/people-motion-3b12f96369c51f5e.zip": [
+   381364,
+   "3b12f96369c51f5e97a123ecf9e389349d2b80993cd8c932c90272e460d7768e"
+  ],
+  "art/people-motion-577f7dccd549b0cf.zip": [
+   400800,
+   "577f7dccd549b0cfe0e35cfe87c20bf1fef9e2830ba6b0b7cbb7663fc1f0567c"
+  ],
+  "art/people-motion-a126a499ec698047.zip": [
+   382854,
+   "a126a499ec698047a87eb85bade41461e4496f52471bad935e7aa67377254b35"
+  ],
+  "art/people-motion-7545d6279e855dbd.zip": [
+   431448,
+   "7545d6279e855dbd841dfdb5e1ce2dbb55b22915792e94b2f7b64c9385d78af3"
+  ],
+  "art/people-motion-d29c2e1586bbe1a8.zip": [
+   409328,
+   "d29c2e1586bbe1a832d049e5b6d6b0f3a2eb2cc650ed475cfe1744e934938599"
+  ],
+  "art/people-motion-f9f854d3c15f5ac7.zip": [
+   398358,
+   "f9f854d3c15f5ac708a5dcef0236dec204158fad6056efccce4422419c56d01e"
+  ],
+  "art/people-motion-5c84106cc6e9d8a7.zip": [
+   356908,
+   "5c84106cc6e9d8a756e6e657c59f09962949c14d6a5cb33d5ae33aa7510c63e5"
+  ],
+  "art/people-motion-4ce9b2da35a77c4b.zip": [
+   398846,
+   "4ce9b2da35a77c4b6a32c153139929acd72df5f784991a950710074abcc8b278"
+  ],
+  "art/people-motion-4e1309563ff387de.zip": [
+   344478,
+   "4e1309563ff387de65852624cce736c3134fbcb4473ee206487e8cc9ca6f1484"
   ]
  },
  "art": {
@@ -15897,6 +15977,1606 @@
    "art/field-cast-f6e358504f48fcc5.zip",
    133287,
    32928
+  ],
+  "people-motion/4-front-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   61,
+   26658
+  ],
+  "people-motion/4-side-idle.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   26779,
+   23034
+  ],
+  "people-motion/4-back.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   49868,
+   24146
+  ],
+  "people-motion/4-back-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   74074,
+   22908
+  ],
+  "people-motion/5-front-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   97043,
+   23184
+  ],
+  "people-motion/5-side-idle.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   120287,
+   18522
+  ],
+  "people-motion/5-back.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   138864,
+   21104
+  ],
+  "people-motion/5-back-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   160028,
+   20118
+  ],
+  "people-motion/6-front-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   180207,
+   23280
+  ],
+  "people-motion/6-side-idle.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   203547,
+   18610
+  ],
+  "people-motion/6-back.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   222212,
+   20836
+  ],
+  "people-motion/6-back-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   243108,
+   20506
+  ],
+  "people-motion/7-front-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   263675,
+   25952
+  ],
+  "people-motion/7-side-idle.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   289687,
+   23004
+  ],
+  "people-motion/7-back.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   312746,
+   25104
+  ],
+  "people-motion/7-back-step.webp": [
+   "art/people-motion-3fdd932ee4c35344.zip",
+   337910,
+   22436
+  ],
+  "people-motion/8-front-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   61,
+   25302
+  ],
+  "people-motion/8-side-idle.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   25423,
+   19968
+  ],
+  "people-motion/8-back.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   45446,
+   23948
+  ],
+  "people-motion/8-back-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   69454,
+   21806
+  ],
+  "people-motion/9-front-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   91321,
+   31744
+  ],
+  "people-motion/9-side-idle.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   123125,
+   26538
+  ],
+  "people-motion/9-back.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   149718,
+   29884
+  ],
+  "people-motion/9-back-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   179662,
+   26518
+  ],
+  "people-motion/10-front-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   206242,
+   26270
+  ],
+  "people-motion/10-side-idle.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   232573,
+   21298
+  ],
+  "people-motion/10-back.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   253927,
+   27166
+  ],
+  "people-motion/10-back-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   281154,
+   27228
+  ],
+  "people-motion/11-front-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   308444,
+   34776
+  ],
+  "people-motion/11-side-idle.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   343281,
+   30676
+  ],
+  "people-motion/11-back.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   374013,
+   32740
+  ],
+  "people-motion/11-back-step.webp": [
+   "art/people-motion-51efe5a16a01ca4e.zip",
+   406814,
+   30136
+  ],
+  "people-motion/12-front-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   62,
+   23756
+  ],
+  "people-motion/12-side-idle.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   23879,
+   22248
+  ],
+  "people-motion/12-back.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   46183,
+   23620
+  ],
+  "people-motion/12-back-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   69864,
+   23348
+  ],
+  "people-motion/13-front-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   93274,
+   25404
+  ],
+  "people-motion/13-side-idle.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   118739,
+   22362
+  ],
+  "people-motion/13-back.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   141157,
+   23686
+  ],
+  "people-motion/13-back-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   164904,
+   22304
+  ],
+  "people-motion/14-front-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   187270,
+   29130
+  ],
+  "people-motion/14-side-idle.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   216461,
+   24864
+  ],
+  "people-motion/14-back.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   241381,
+   26674
+  ],
+  "people-motion/14-back-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   268116,
+   24908
+  ],
+  "people-motion/15-front-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   293086,
+   25922
+  ],
+  "people-motion/15-side-idle.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   319069,
+   19260
+  ],
+  "people-motion/15-back.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   338385,
+   24746
+  ],
+  "people-motion/15-back-step.webp": [
+   "art/people-motion-6927664a7742cce7.zip",
+   363192,
+   22718
+  ],
+  "people-motion/16-front-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   62,
+   26994
+  ],
+  "people-motion/16-side-idle.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   27117,
+   20212
+  ],
+  "people-motion/16-back.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   47385,
+   27662
+  ],
+  "people-motion/16-back-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   75108,
+   25350
+  ],
+  "people-motion/17-front-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   100520,
+   25806
+  ],
+  "people-motion/17-side-idle.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   126387,
+   21280
+  ],
+  "people-motion/17-back.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   147723,
+   23202
+  ],
+  "people-motion/17-back-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   170986,
+   22380
+  ],
+  "people-motion/18-front-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   193428,
+   25596
+  ],
+  "people-motion/18-side-idle.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   219085,
+   20680
+  ],
+  "people-motion/18-back.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   239821,
+   23748
+  ],
+  "people-motion/18-back-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   263630,
+   22548
+  ],
+  "people-motion/19-front-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   286240,
+   27802
+  ],
+  "people-motion/19-side-idle.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   314103,
+   22944
+  ],
+  "people-motion/19-back.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   337103,
+   25912
+  ],
+  "people-motion/19-back-step.webp": [
+   "art/people-motion-698a525ee6069413.zip",
+   363076,
+   26060
+  ],
+  "people-motion/20-front-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   62,
+   26148
+  ],
+  "people-motion/20-side-idle.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   26271,
+   22374
+  ],
+  "people-motion/20-back.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   48701,
+   24672
+  ],
+  "people-motion/20-back-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   73434,
+   24930
+  ],
+  "people-motion/21-front-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   98426,
+   24582
+  ],
+  "people-motion/21-side-idle.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   123069,
+   22804
+  ],
+  "people-motion/21-back.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   145929,
+   25272
+  ],
+  "people-motion/21-back-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   171262,
+   24768
+  ],
+  "people-motion/22-front-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   196092,
+   27930
+  ],
+  "people-motion/22-side-idle.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   224083,
+   26462
+  ],
+  "people-motion/22-back.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   250601,
+   26960
+  ],
+  "people-motion/22-back-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   277622,
+   27816
+  ],
+  "people-motion/23-front-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   305500,
+   28538
+  ],
+  "people-motion/23-side-idle.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   334099,
+   23444
+  ],
+  "people-motion/23-back.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   357599,
+   26046
+  ],
+  "people-motion/23-back-step.webp": [
+   "art/people-motion-4a7df51defc825e6.zip",
+   383706,
+   26466
+  ],
+  "people-motion/24-front-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   62,
+   25524
+  ],
+  "people-motion/24-side-idle.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   25647,
+   21844
+  ],
+  "people-motion/24-back.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   47547,
+   25650
+  ],
+  "people-motion/24-back-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   73258,
+   25032
+  ],
+  "people-motion/25-front-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   98352,
+   23622
+  ],
+  "people-motion/25-side-idle.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   122035,
+   20864
+  ],
+  "people-motion/25-back.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   142955,
+   25644
+  ],
+  "people-motion/25-back-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   168660,
+   23730
+  ],
+  "people-motion/26-front-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   192452,
+   26968
+  ],
+  "people-motion/26-side-idle.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   219481,
+   24080
+  ],
+  "people-motion/26-back.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   243617,
+   25978
+  ],
+  "people-motion/26-back-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   269656,
+   25488
+  ],
+  "people-motion/27-front-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   295206,
+   19930
+  ],
+  "people-motion/27-side-idle.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   315197,
+   20058
+  ],
+  "people-motion/27-back.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   335311,
+   21564
+  ],
+  "people-motion/27-back-step.webp": [
+   "art/people-motion-4923c80f6724eef0.zip",
+   356936,
+   19712
+  ],
+  "people-motion/28-front-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   62,
+   24480
+  ],
+  "people-motion/28-side-idle.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   24603,
+   24940
+  ],
+  "people-motion/28-back.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   49599,
+   24478
+  ],
+  "people-motion/28-back-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   74138,
+   23452
+  ],
+  "people-motion/29-front-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   97652,
+   21170
+  ],
+  "people-motion/29-side-idle.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   118883,
+   19528
+  ],
+  "people-motion/29-back.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   138467,
+   23348
+  ],
+  "people-motion/29-back-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   161876,
+   21342
+  ],
+  "people-motion/30-front-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   183280,
+   24532
+  ],
+  "people-motion/30-side-idle.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   207873,
+   21658
+  ],
+  "people-motion/30-back.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   229587,
+   26288
+  ],
+  "people-motion/30-back-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   255936,
+   24490
+  ],
+  "people-motion/31-front-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   280488,
+   26328
+  ],
+  "people-motion/31-side-idle.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   306877,
+   25472
+  ],
+  "people-motion/31-back.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   332405,
+   28386
+  ],
+  "people-motion/31-back-step.webp": [
+   "art/people-motion-6e636d2a757e0f22.zip",
+   360852,
+   27818
+  ],
+  "people-motion/32-front-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   62,
+   22364
+  ],
+  "people-motion/32-side-idle.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   22487,
+   17764
+  ],
+  "people-motion/32-back.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   40307,
+   23704
+  ],
+  "people-motion/32-back-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   64072,
+   21408
+  ],
+  "people-motion/33-front-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   85542,
+   27670
+  ],
+  "people-motion/33-side-idle.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   113273,
+   26564
+  ],
+  "people-motion/33-back.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   139893,
+   26330
+  ],
+  "people-motion/33-back-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   166284,
+   26736
+  ],
+  "people-motion/34-front-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   193082,
+   28090
+  ],
+  "people-motion/34-side-idle.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   221233,
+   22844
+  ],
+  "people-motion/34-back.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   244133,
+   27930
+  ],
+  "people-motion/34-back-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   272124,
+   25696
+  ],
+  "people-motion/35-front-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   297882,
+   31042
+  ],
+  "people-motion/35-side-idle.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   328985,
+   28142
+  ],
+  "people-motion/35-back.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   357183,
+   30788
+  ],
+  "people-motion/35-back-step.webp": [
+   "art/people-motion-5ca1bdd119b7b787.zip",
+   388032,
+   31140
+  ],
+  "people-motion/36-front-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   62,
+   28698
+  ],
+  "people-motion/36-side-idle.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   28821,
+   26818
+  ],
+  "people-motion/36-back.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   55695,
+   25838
+  ],
+  "people-motion/36-back-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   81594,
+   24106
+  ],
+  "people-motion/37-front-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   105762,
+   27992
+  ],
+  "people-motion/37-side-idle.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   133815,
+   29818
+  ],
+  "people-motion/37-back.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   163689,
+   27536
+  ],
+  "people-motion/37-back-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   191286,
+   24402
+  ],
+  "people-motion/38-front-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   215750,
+   25214
+  ],
+  "people-motion/38-side-idle.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   241025,
+   23338
+  ],
+  "people-motion/38-back.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   264419,
+   22906
+  ],
+  "people-motion/38-back-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   287386,
+   21646
+  ],
+  "people-motion/39-front-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   309094,
+   20150
+  ],
+  "people-motion/39-side-idle.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   329305,
+   17550
+  ],
+  "people-motion/39-back.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   346911,
+   20118
+  ],
+  "people-motion/39-back-step.webp": [
+   "art/people-motion-201432911e0123ae.zip",
+   367090,
+   17652
+  ],
+  "people-motion/40-front-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   62,
+   26780
+  ],
+  "people-motion/40-side-idle.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   26903,
+   24560
+  ],
+  "people-motion/40-back.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   51519,
+   25400
+  ],
+  "people-motion/40-back-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   76980,
+   24710
+  ],
+  "people-motion/41-front-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   101752,
+   25284
+  ],
+  "people-motion/41-side-idle.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   127097,
+   22178
+  ],
+  "people-motion/41-back.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   149331,
+   24156
+  ],
+  "people-motion/41-back-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   173548,
+   21858
+  ],
+  "people-motion/42-front-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   195468,
+   23968
+  ],
+  "people-motion/42-side-idle.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   219497,
+   24014
+  ],
+  "people-motion/42-back.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   243567,
+   24542
+  ],
+  "people-motion/42-back-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   268170,
+   22026
+  ],
+  "people-motion/43-front-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   290258,
+   26618
+  ],
+  "people-motion/43-side-idle.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   316937,
+   25726
+  ],
+  "people-motion/43-back.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   342719,
+   26514
+  ],
+  "people-motion/43-back-step.webp": [
+   "art/people-motion-577d34d4b9db0dcd.zip",
+   369294,
+   24474
+  ],
+  "people-motion/44-front-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   62,
+   23236
+  ],
+  "people-motion/44-side-idle.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   23359,
+   22498
+  ],
+  "people-motion/44-back.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   45913,
+   23230
+  ],
+  "people-motion/44-back-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   69204,
+   22072
+  ],
+  "people-motion/45-front-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   91338,
+   23434
+  ],
+  "people-motion/45-side-idle.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   114833,
+   21208
+  ],
+  "people-motion/45-back.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   136097,
+   25374
+  ],
+  "people-motion/45-back-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   161532,
+   22714
+  ],
+  "people-motion/46-front-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   184308,
+   30818
+  ],
+  "people-motion/46-side-idle.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   215187,
+   28100
+  ],
+  "people-motion/46-back.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   243343,
+   29488
+  ],
+  "people-motion/46-back-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   272892,
+   28392
+  ],
+  "people-motion/47-front-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   301346,
+   27702
+  ],
+  "people-motion/47-side-idle.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   329109,
+   23906
+  ],
+  "people-motion/47-back.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   353071,
+   27344
+  ],
+  "people-motion/47-back-step.webp": [
+   "art/people-motion-0e3bf6da4b51d8e8.zip",
+   380476,
+   25676
+  ],
+  "people-motion/48-front-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   62,
+   22966
+  ],
+  "people-motion/48-side-idle.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   23089,
+   20490
+  ],
+  "people-motion/48-back.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   43635,
+   24450
+  ],
+  "people-motion/48-back-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   68146,
+   21656
+  ],
+  "people-motion/49-front-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   89864,
+   25358
+  ],
+  "people-motion/49-side-idle.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   115283,
+   24246
+  ],
+  "people-motion/49-back.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   139585,
+   27702
+  ],
+  "people-motion/49-back-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   167348,
+   25334
+  ],
+  "people-motion/50-front-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   192744,
+   23288
+  ],
+  "people-motion/50-side-idle.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   216093,
+   20028
+  ],
+  "people-motion/50-back.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   236177,
+   23892
+  ],
+  "people-motion/50-back-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   260130,
+   21946
+  ],
+  "people-motion/51-front-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   282138,
+   25452
+  ],
+  "people-motion/51-side-idle.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   307651,
+   21132
+  ],
+  "people-motion/51-back.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   328839,
+   25922
+  ],
+  "people-motion/51-back-step.webp": [
+   "art/people-motion-3b12f96369c51f5e.zip",
+   354822,
+   25304
+  ],
+  "people-motion/52-front-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   62,
+   28216
+  ],
+  "people-motion/52-side-idle.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   28339,
+   24320
+  ],
+  "people-motion/52-back.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   52715,
+   26122
+  ],
+  "people-motion/52-back-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   78898,
+   25516
+  ],
+  "people-motion/53-front-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   104476,
+   27440
+  ],
+  "people-motion/53-side-idle.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   131977,
+   24142
+  ],
+  "people-motion/53-back.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   156175,
+   28136
+  ],
+  "people-motion/53-back-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   184372,
+   27218
+  ],
+  "people-motion/54-front-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   211652,
+   26542
+  ],
+  "people-motion/54-side-idle.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   238255,
+   24548
+  ],
+  "people-motion/54-back.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   262859,
+   25148
+  ],
+  "people-motion/54-back-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   288068,
+   24528
+  ],
+  "people-motion/55-front-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   312658,
+   21528
+  ],
+  "people-motion/55-side-idle.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   334247,
+   20204
+  ],
+  "people-motion/55-back.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   354507,
+   22496
+  ],
+  "people-motion/55-back-step.webp": [
+   "art/people-motion-577f7dccd549b0cf.zip",
+   377064,
+   22498
+  ],
+  "people-motion/56-front-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   62,
+   22966
+  ],
+  "people-motion/56-side-idle.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   23089,
+   19250
+  ],
+  "people-motion/56-back.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   42395,
+   23422
+  ],
+  "people-motion/56-back-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   65878,
+   22472
+  ],
+  "people-motion/57-front-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   88412,
+   25382
+  ],
+  "people-motion/57-side-idle.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   113855,
+   23550
+  ],
+  "people-motion/57-back.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   137461,
+   25302
+  ],
+  "people-motion/57-back-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   162824,
+   23110
+  ],
+  "people-motion/58-front-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   185996,
+   23280
+  ],
+  "people-motion/58-side-idle.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   209337,
+   21744
+  ],
+  "people-motion/58-back.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   231137,
+   24706
+  ],
+  "people-motion/58-back-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   255904,
+   21694
+  ],
+  "people-motion/59-front-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   277660,
+   26476
+  ],
+  "people-motion/59-side-idle.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   304197,
+   26096
+  ],
+  "people-motion/59-back.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   330349,
+   26720
+  ],
+  "people-motion/59-back-step.webp": [
+   "art/people-motion-a126a499ec698047.zip",
+   357130,
+   24486
+  ],
+  "people-motion/60-front-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   62,
+   27916
+  ],
+  "people-motion/60-side-idle.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   28039,
+   23870
+  ],
+  "people-motion/60-back.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   51965,
+   26484
+  ],
+  "people-motion/60-back-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   78510,
+   25176
+  ],
+  "people-motion/61-front-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   103748,
+   30270
+  ],
+  "people-motion/61-side-idle.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   134079,
+   27664
+  ],
+  "people-motion/61-back.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   161799,
+   29312
+  ],
+  "people-motion/61-back-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   191172,
+   27660
+  ],
+  "people-motion/62-front-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   218894,
+   28890
+  ],
+  "people-motion/62-side-idle.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   247845,
+   25102
+  ],
+  "people-motion/62-back.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   273003,
+   27720
+  ],
+  "people-motion/62-back-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   300784,
+   25758
+  ],
+  "people-motion/63-front-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   326604,
+   26106
+  ],
+  "people-motion/63-side-idle.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   352771,
+   24390
+  ],
+  "people-motion/63-back.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   377217,
+   28050
+  ],
+  "people-motion/63-back-step.webp": [
+   "art/people-motion-7545d6279e855dbd.zip",
+   405328,
+   24882
+  ],
+  "people-motion/64-front-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   62,
+   26130
+  ],
+  "people-motion/64-side-idle.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   26253,
+   24842
+  ],
+  "people-motion/64-back.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   51151,
+   26610
+  ],
+  "people-motion/64-back-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   77822,
+   24078
+  ],
+  "people-motion/65-front-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   101962,
+   25866
+  ],
+  "people-motion/65-side-idle.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   127889,
+   26522
+  ],
+  "people-motion/65-back.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   154467,
+   28574
+  ],
+  "people-motion/65-back-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   183102,
+   25074
+  ],
+  "people-motion/66-front-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   208238,
+   27570
+  ],
+  "people-motion/66-side-idle.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   235869,
+   25990
+  ],
+  "people-motion/66-back.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   261915,
+   24298
+  ],
+  "people-motion/66-back-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   286274,
+   22442
+  ],
+  "people-motion/67-front-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   308778,
+   26210
+  ],
+  "people-motion/67-side-idle.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   335049,
+   22698
+  ],
+  "people-motion/67-back.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   357803,
+   26184
+  ],
+  "people-motion/67-back-step.webp": [
+   "art/people-motion-d29c2e1586bbe1a8.zip",
+   384048,
+   24042
+  ],
+  "people-motion/68-front-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   62,
+   26164
+  ],
+  "people-motion/68-side-idle.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   26287,
+   25346
+  ],
+  "people-motion/68-back.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   51689,
+   25960
+  ],
+  "people-motion/68-back-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   77710,
+   23574
+  ],
+  "people-motion/69-front-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   101346,
+   21414
+  ],
+  "people-motion/69-side-idle.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   122821,
+   22052
+  ],
+  "people-motion/69-back.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   144929,
+   21246
+  ],
+  "people-motion/69-back-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   166236,
+   18988
+  ],
+  "people-motion/70-front-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   185286,
+   28028
+  ],
+  "people-motion/70-side-idle.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   213375,
+   25488
+  ],
+  "people-motion/70-back.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   238919,
+   28286
+  ],
+  "people-motion/70-back-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   267266,
+   26092
+  ],
+  "people-motion/71-front-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   293420,
+   26854
+  ],
+  "people-motion/71-side-idle.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   320335,
+   24650
+  ],
+  "people-motion/71-back.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   345041,
+   26926
+  ],
+  "people-motion/71-back-step.webp": [
+   "art/people-motion-f9f854d3c15f5ac7.zip",
+   372028,
+   25092
+  ],
+  "people-motion/72-front-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   62,
+   24670
+  ],
+  "people-motion/72-side-idle.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   24793,
+   20224
+  ],
+  "people-motion/72-back.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   45073,
+   22888
+  ],
+  "people-motion/72-back-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   68022,
+   23026
+  ],
+  "people-motion/73-front-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   91110,
+   22784
+  ],
+  "people-motion/73-side-idle.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   113955,
+   22250
+  ],
+  "people-motion/73-back.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   136261,
+   19296
+  ],
+  "people-motion/73-back-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   155618,
+   20676
+  ],
+  "people-motion/74-front-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   176356,
+   23364
+  ],
+  "people-motion/74-side-idle.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   199781,
+   23052
+  ],
+  "people-motion/74-back.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   222889,
+   19734
+  ],
+  "people-motion/74-back-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   242684,
+   19658
+  ],
+  "people-motion/75-front-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   262404,
+   25300
+  ],
+  "people-motion/75-side-idle.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   287765,
+   21412
+  ],
+  "people-motion/75-back.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   309233,
+   23338
+  ],
+  "people-motion/75-back-step.webp": [
+   "art/people-motion-5c84106cc6e9d8a7.zip",
+   332632,
+   23038
+  ],
+  "people-motion/76-front-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   62,
+   26666
+  ],
+  "people-motion/76-side-idle.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   26789,
+   25680
+  ],
+  "people-motion/76-back.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   52525,
+   28008
+  ],
+  "people-motion/76-back-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   80594,
+   26444
+  ],
+  "people-motion/77-front-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   107100,
+   23708
+  ],
+  "people-motion/77-side-idle.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   130869,
+   21870
+  ],
+  "people-motion/77-back.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   152795,
+   23910
+  ],
+  "people-motion/77-back-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   176766,
+   21962
+  ],
+  "people-motion/78-front-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   198790,
+   25060
+  ],
+  "people-motion/78-side-idle.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   223911,
+   20948
+  ],
+  "people-motion/78-back.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   244915,
+   24750
+  ],
+  "people-motion/78-back-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   269726,
+   24022
+  ],
+  "people-motion/79-front-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   293810,
+   26616
+  ],
+  "people-motion/79-side-idle.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   320487,
+   24874
+  ],
+  "people-motion/79-back.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   345417,
+   26672
+  ],
+  "people-motion/79-back-step.webp": [
+   "art/people-motion-4ce9b2da35a77c4b.zip",
+   372150,
+   25458
+  ],
+  "people-motion/80-front-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   62,
+   25178
+  ],
+  "people-motion/80-side-idle.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   25301,
+   19618
+  ],
+  "people-motion/80-back.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   44975,
+   22532
+  ],
+  "people-motion/80-back-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   67568,
+   22860
+  ],
+  "people-motion/81-front-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   90490,
+   22976
+  ],
+  "people-motion/81-side-idle.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   113527,
+   20432
+  ],
+  "people-motion/81-back.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   134015,
+   20856
+  ],
+  "people-motion/81-back-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   154932,
+   19838
+  ],
+  "people-motion/82-front-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   174832,
+   18530
+  ],
+  "people-motion/82-side-idle.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   193423,
+   18010
+  ],
+  "people-motion/82-back.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   211489,
+   19268
+  ],
+  "people-motion/82-back-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   230818,
+   17394
+  ],
+  "people-motion/83-front-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   248274,
+   25840
+  ],
+  "people-motion/83-side-idle.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   274175,
+   22258
+  ],
+  "people-motion/83-back.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   296489,
+   23648
+  ],
+  "people-motion/83-back-step.webp": [
+   "art/people-motion-4e1309563ff387de.zip",
+   320198,
+   23042
   ]
  }
 }

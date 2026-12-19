@@ -80,7 +80,7 @@ function cinderWalkers(t){
   const u=x+Math.sin(.001*t+i*4)*1.1,v=y+Math.sin(i*3+t*.0006)*.4;
   if(Math.hypot(S.x-u,S.y-v)<1.42)return [];
   const animal=id>=124;
-  return [{x:u,y:v,mon:animal?id:0,who:!animal,obj:id,w:animal?1.29:1.49,h:animal?1.24:1.66,visitor:true}]
+  return [{x:u,y:v,mon:animal?id:0,who:!animal,obj:id,w:animal?1.29:1.49,h:animal?1.24:1.66,visitor:true,...(!animal&&typeof wildfrontVisual!=='undefined'?wildfrontVisual.walker(Math.cos(t*.001+i*4)*1.1,Math.cos(i*3+t*.0006)*.24,t,id):{})}]
  })
 }
 function cinderPaving(z){

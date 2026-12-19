@@ -313,3 +313,30 @@
 }
 @media(prefers-reduced-motion:reduce){.campaignDuel .versus,.campaignDuel .stageCast{display:none!important}}
 
+
+/* Route challenges show both trainers and both opening wildlings. */
+#game .trailVersus .duelStrip{
+ height:clamp(144px,32vh,280px);isolation:isolate;
+ background:linear-gradient(121deg,#163e52b8 0%,#0b2038 48%,#101f34 52%,color-mix(in srgb,var(--tint),#17233b 48%) 100%);
+ border-block:2px solid #ffe4a3;box-shadow:0 0 44px #080d20c9,inset 0 0 39px #040d26c0;
+}
+#game .trailVersus .duelStrip:before{
+ content:'';position:absolute;z-index:-1;inset:0;
+ background:linear-gradient(118deg,transparent 48%,#ffdb814d 49%,#fff1b7 49.7%,#ffdb814d 50.4%,transparent 52%);
+ opacity:.8;
+}
+#game .trailVersus .duelFaces{height:123%;width:31%;isolation:isolate}
+#game .trailVersus .duelFaces img{width:100%;filter:drop-shadow(0 4px 8px #07162caa)}
+#game .trailVersus .duelFaces img+img{width:61%;height:52%;transform:scaleX(-1);right:-2%;z-index:2}
+#game .trailVersus .duelFaces.other img+img{right:auto;left:-2%;transform:none}
+#game .trailVersus .challengeTitle{width:38%;z-index:3;filter:drop-shadow(0 2px 3px #081124);text-shadow:0 2px 6px #071324}
+#game .trailVersus .challengeTitle h2{font-size:clamp(19px,3.5vw,43px);text-wrap:balance}
+#game .trailVersus .challengeTitle small{font-size:clamp(12px,1.5vw,18px);color:#ffdd91}
+#game .trailVersus .challengeTitle span{font-size:clamp(12px,1.3vw,16px)}
+@media(max-width:600px){
+ #game .trailVersus .duelStrip{height:clamp(150px,27vh,220px)}
+ #game .trailVersus .duelFaces{height:112%;width:30%}
+ #game .trailVersus .challengeTitle{width:40%}
+ #game .trailVersus .challengeTitle h2{font-size:clamp(17px,5.5vw,28px)}
+ #game .trailVersus .challengeTitle small{font-size:12px}
+}

@@ -103,7 +103,7 @@ function portWalkers(t){
   const u=x+Math.sin(phi)*(k>100?1.38:1.05),v=y+Math.cos(phi)*.46;
   if(Math.hypot(S.x-u,S.y-v)<1.4||landmarks.some(p=>p.who&&Math.hypot(p.x-u,p.y-v)<1.4))continue;
   const creature=k>100||k===20;
-  out.push({x:u,y:v,who:!creature,mon:creature?k:0,obj:k,w:creature?1.1:1.32,h:creature?1.12:1.44,visitor:true})
+  out.push({x:u,y:v,who:!creature,mon:creature?k:0,obj:k,w:creature?1.1:1.32,h:creature?1.12:1.44,visitor:true,...(!creature&&typeof wildfrontVisual!=='undefined'?wildfrontVisual.walker(Math.cos(phi)*1.05,-Math.sin(phi)*.46,t,k):{})})
  }
  return out
 }

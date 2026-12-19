@@ -97,7 +97,7 @@ function reefWalkers(t){
   const a=x+Math.sin((motionLow?0:t)*.00067+i*13),b=y+Math.cos((motionLow?0:t)*.001+i*16)*.34;
   if(Math.hypot(S.x-a,S.y-b)<1.42)return [];
   const crit=k>=115||k===19;
-  return [{x:a,y:b,mon:crit?k:0,who:!crit,obj:k,w:crit?1.23:1.4,h:crit?1.18:1.52,visitor:true}]
+  return [{x:a,y:b,mon:crit?k:0,who:!crit,obj:k,w:crit?1.23:1.4,h:crit?1.18:1.52,visitor:true,...(!crit&&typeof wildfrontVisual!=='undefined'?wildfrontVisual.walker(Math.cos(t*.00067+i*13)*.67,-Math.sin(t*.001+i*16)*.34,t,k):{})}]
  })
 }
 function coralSky(t,X,Y,u){

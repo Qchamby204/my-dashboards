@@ -37,12 +37,26 @@ for(let i=0;i<8;i++){
   }
   // Cross an actual posted sightline; probe fly and victory locks,
   // including persisted enemy IDs and resuming a ground-tap destination.
-  const p=patrols[0];
+  const animated=i%2===0&&phase==='coast';
+  const p=animated?(patrols.find(q=>roadPatrol.sight(q,q.x+dirs[q.facing][0]*3,q.y+dirs[q.facing][1]*3))||patrols[0]):patrols[0];
   [S.x,S.y]=[p.roadX,p.roadY];S.safe=0;S.ride='fly';
   if(i>=3){assert(!roadPatrol.intercept());S.ride=''}
   else S.ride='';
   targetTile=[original[0],original[1]];
-  assert(roadPatrol.intercept(),'auto challenge '+i+' '+phase);
+  if(animated){
+   const [dx,dy]=dirs[p.facing];
+   const depth=[3,2,1].find(k=>roadPatrol.sight(p,p.x+dx*k,p.y+dy*k));
+   [S.x,S.y]=[p.x+dx*depth,p.y+dy*depth];
+   motionLow=false;quick=false;
+   const post=[p.x,p.y];assert(roadPatrol.intercept(1000));
+   assert(trainerStandoff.active()&&busy&&!reel);
+   assert.equal(chapterState().pendingPatrol.n,p.trainer);
+   const display=trainerStandoff.pose(p,1350);
+   assert(display.challenge);assert.deepEqual([p.x,p.y],post);
+   if(depth>1){assert(display.pace>0);assert(Math.hypot(display.x-p.x,display.y-p.y)>0);assert(Math.hypot(display.x-S.x,display.y-S.y)<depth)}
+   if(i===0){save();trainerStandoff.cancel();S=loadGame();resume();assert(reel)}
+   else {trainerStandoff.advance(2300);assert(!trainerStandoff.active());assert(reel)}
+  }else assert(roadPatrol.intercept(),'auto challenge '+i+' '+phase);
   assert(reel&&!reel.opts.exit,'no pass choice');
   pass();assert.equal(B.kind,'road');assert.equal(B.routeId,p.trainer);
   save();S=loadGame();resume();assert.equal(B.routeId,p.trainer);

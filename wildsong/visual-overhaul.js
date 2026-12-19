@@ -41,6 +41,34 @@ const wildfrontVisual=(()=>{
   const url=fieldPersonUrl(id,facing);
   return url?(islandDrawing(url.slice(11,-5),'people-map')||([1,3].includes(facing)?islandDrawing(String(id),'people-map'):null)||person(id)):null
  }
+ // Direction-specific cels use a shared baseline with the hero. The right
+ // view mirrors the left; the front and back retain asymmetric costumes.
+ function fieldPoseUrl(id,facing=0,step=false){
+  if(!Number.isInteger(id)||id<4||id>83)return null;
+  if(facing===2)return 'people-motion/'+id+'-back'+(step?'-step':'')+'.webp';
+  if(facing===1||facing===3)return step?fieldPersonUrl(id,facing):'people-motion/'+id+'-side-idle.webp';
+  return step?'people-motion/'+id+'-front-step.webp':fieldPersonUrl(id)
+ }
+ function fieldPose(id,facing=0,pace=0,stride=0){
+  const get=step=>{const url=fieldPoseUrl(id,facing,step);if(!url)return null;
+   const [folder,file]=url.split('/');return islandDrawing(file.slice(0,-5),folder)};
+  const idle=get(false),step=pace>.035&&!motionLow&&!quick?get(true):null;
+  return (step&&Math.abs(Math.sin(stride))>.38?step:idle)||step||fieldPerson(id,facing)
+ }
+ function look(x,y,px,py,fallback=0){
+  const dx=px-x,dy=py-y;
+  if(Math.hypot(dx,dy)<.09)return fallback;
+  return Math.abs(dx)>Math.abs(dy)?dx>0?3:1:dy>0?0:2
+ }
+ function walker(vx,vy,t,id){
+  const pace=motionLow?0:Math.min(1,Math.hypot(vx,vy)*1.15);
+  return {facing:look(0,0,vx,vy),pace,stride:t*.008+id*.77}
+ }
+ function facing(p){
+  if(p.roadWatch||p.visitor||p.pace>.035)return p.facing??0;
+  if(p.id&&Math.hypot(p.x-S.x,p.y-S.y)<2.1)return look(p.x,p.y,S.x,S.y,p.facing??0);
+  return p.facing??0
+ }
  function hero(k,step){return islandDrawing('hero-'+(k*3+step),'premium')}
  function warmHero(){for(let i=0;i<9;i++)islandDrawing('hero-'+i,'premium')}
  // Lighting is screen-space but kept low-opacity, with depth in the
@@ -82,8 +110,11 @@ const wildfrontVisual=(()=>{
   // All stationary story characters have a subtle weight shift, in
   // addition to the existing separate limb cycles for wandering residents.
   if(motionLow||quick||p.hero||!p.who||p.local)return;
-  const g=Math.sin(t*.0022+(p.obj||0)*1.7);
-  c.translate(x,y);c.rotate(g*.012);c.scale(1+g*.008,1-g*.013);c.translate(-x,-y)
+  const age=[5,17,23,41,46,57,71].includes(p.obj),phase=(p.obj||0)*1.7;
+  const close=!p.roadWatch&&!p.visitor&&p.id&&Math.hypot(p.x-S.x,p.y-S.y)<2.1;
+  const g=Math.sin(t*(age?.0015:.0022)+phase);
+  const nod=close?Math.pow(Math.max(0,Math.sin(t*.0032+phase)),8):0;
+  c.translate(x,y);c.rotate(g*(age?.007:.012)+nod*.024);c.scale(1+g*.008,1-g*.013-nod*.024);c.translate(-x,-y)
  }
  function battleLayers(i){
   // CSS paints static scenery immediately. The old arena remains underneath
@@ -114,5 +145,5 @@ const wildfrontVisual=(()=>{
    impact.animate([{opacity:0},{opacity:0,offset:.46},{opacity:p.blocked?.16:.58*force,offset:.56},{opacity:0,offset:.88},{opacity:0}],{duration,easing:'linear'})
   }
  }
- return {prop,warm,hero,warmHero,keeperUrl,personUrl,person,fieldPersonUrl,fieldPerson,atmosphere,actor,battleLayers,battlePan}
+ return {prop,warm,hero,warmHero,keeperUrl,personUrl,person,fieldPersonUrl,fieldPerson,fieldPoseUrl,fieldPose,look,walker,facing,atmosphere,actor,battleLayers,battlePan}
 })();

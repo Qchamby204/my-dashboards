@@ -75,7 +75,7 @@ function fernFolk(t){
   if(Math.abs(x-S.x)>21||Math.abs(y-S.y)>23)return [];
   const u=x+Math.sin(.0008*t+i)*1.34,v=y+Math.sin(i*3+t*.0011)*.32;
   if(Math.hypot(S.x-u,S.y-v)<1.55)return [];
-  return [{x:u,y:v,mon:id>=133?id:0,who:id<133,obj:id,w:id>=133?1.4:1.56,h:id>=133?1.31:1.72,visitor:true}]
+  return [{x:u,y:v,mon:id>=133?id:0,who:id<133,obj:id,w:id>=133?1.4:1.56,h:id>=133?1.31:1.72,visitor:true,...(id<133&&typeof wildfrontVisual!=='undefined'?wildfrontVisual.walker(Math.cos(t*.0008+i)*1.072,Math.cos(i*3+t*.0011)*.352,t,id):{})}]
  })
 }
 function fernStones(z){

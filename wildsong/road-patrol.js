@@ -132,19 +132,35 @@ const roadPatrol=(()=>{
   return placed
  }
  const done=p=>has('trainer'+p.trainer+'-');
- function intercept(){
+ function intercept(t=null){
   if(!S||mode!=='map'||busy||S.intro||railMode()||vaultMode||onSounding()||onVoltridgeRoute()||mount()==='fly')return false;
   const p=landmarks.filter(p=>p.roadWatch&&!done(p)&&p.id!==onArrival&&(sight(p)||S.x===p.x&&S.y===p.y)).sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y)||a.trainer-b.trainer)[0];
   if(!p)return false;
-  approach(p.trainer,onArrival,targetTile,true);return true
+  const dest=onArrival,ground=targetTile?.slice()||null;
+  remember(p.trainer,dest,ground,true);
+  if(typeof trainerStandoff!=='undefined'&&trainerStandoff.begin(p,t,()=>approach(p.trainer,dest,ground,true)))return true;
+  approach(p.trainer,dest,ground,true);return true
+ }
+ function remember(n,destination,ground,spotted){
+  chapterState().pendingPatrol={n,area:S.area||null,x:S.x,y:S.y,destination:destination||null,ground:Array.isArray(ground)?ground.slice():null,spotted};
+  save()
+ }
+ function restore(){
+  const c=chapterState(),pending=c.pendingPatrol;
+  if(!pending)return false;
+  const {n,area,x,y,destination,ground,spotted}=pending;
+  if((S.area||null)!==area||S.x!==x||S.y!==y||!data(n)||!thingsMap.has('coach'+n)||has('trainer'+n+'-')){
+   delete c.pendingPatrol;save();return false
+  }
+  approach(n,destination,ground,spotted);return true
  }
  function approach(n,destination=null,groundTarget=null,spotted=false){
   const d=data(n),c=chapterState(),rematch=has('trainer'+n+'-'),i=S.i;
   c.challenger=n;c.resumeRoute=destination&&destination!=='coach'+n?destination:null;
   c.resumeGround=Array.isArray(groundTarget)?groundTarget.slice():null;
-  const battle=()=>startBattle('road',d.ids,d.level,d.title);
+  const battle=()=>{delete c.pendingPatrol;startBattle('road',d.ids,d.level,d.title)};
   if(rematch)return sceneOnTrail([[d.actor,'Good to see you again! Fancy another practice match?',{by:d.title}],[d.title+' · Lv. '+d.level,()=>'<span class="duelTeam">'+d.ids.map(id=>img(id)).join('')+'</span>',{choices:[['Battle again',()=>{c.agreed=true}],['Keep travelling',()=>{c.agreed=false}]]}]],()=>{if(c.agreed)battle();else closeUI()},'Continue');
-  save();
+  remember(n,destination,groundTarget,spotted);
   sceneOnTrail([[d.actor,(spotted?'Hey, trainer! I spotted you crossing my path. ':'Ready for a challenge? ')+d.line,{mood:1,by:d.title}],[d.title+' · Lv. '+d.level,()=>'<span class="duelTeam">'+d.ids.map(id=>img(id)).join('')+'</span>']],battle,'Accept challenge',false)
  }
  function victory(n){
@@ -168,7 +184,7 @@ const roadPatrol=(()=>{
   if(mount()==='fly')return;
   c.save();
   for(const p of landmarks){
-   if(!p.roadWatch||done(p)||Math.abs(p.x-S.x)>9||Math.abs(p.y-S.y)>9)continue;
+   if(!p.roadWatch||done(p)||(typeof trainerStandoff!=='undefined'&&trainerStandoff.owns(p))||Math.abs(p.x-S.x)>9||Math.abs(p.y-S.y)>9)continue;
    const [dx,dy]=dirs[p.facing];
    for(let j=1;j<=p.sightRange;j++){
     const x=p.x+dx*j,y=p.y+dy*j;
@@ -183,10 +199,10 @@ const roadPatrol=(()=>{
  }
  function marker(p,x,y,u){
   if(!p.roadWatch||done(p)||Math.hypot(p.x-S.x,p.y-S.y)>8)return;
-  c.save();c.globalAlpha=Math.min(1,c.globalAlpha+.1);const r=Math.max(7,Math.min(11,u*.20));
-  c.translate(x,y-r*1.18);c.fillStyle='#f9d77e';c.strokeStyle='#532e22';c.lineWidth=1.7;
+  c.save();c.globalAlpha=Math.min(1,c.globalAlpha+.1);const r=Math.max(7,Math.min(p.challenge?17:11,u*(p.challenge?.30:.20)));
+  c.translate(x,y-r*1.18-(p.challenge?5*Math.sin(Math.PI*(p.alert||0)):0));c.fillStyle=p.challenge?'#ff7b54':'#f9d77e';c.strokeStyle=p.challenge?'#fff4c7':'#532e22';c.lineWidth=p.challenge?2.4:1.7;
   c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.stroke();
-  c.fillStyle='#542d22';c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.round(r*1.58)+'px Nunito, sans-serif';c.fillText('!',0,.4);
+  c.fillStyle=p.challenge?'#fffaf0':'#542d22';c.textAlign='center';c.textBaseline='middle';c.font='900 '+Math.round(r*1.58)+'px Nunito, sans-serif';c.fillText('!',0,.4);
   c.restore()
  }
  function count(i=S.i){return Array.from({length:COUNT},(_,k)=>FIRST+k).filter(k=>has('trainer'+k+'-',i)).length}
@@ -195,5 +211,5 @@ const roadPatrol=(()=>{
   const available=landmarks.filter(p=>p.roadWatch);
   modal('Route challengers','<div class="stack"><h3>'+areas[S.i].n+' · '+count()+'/'+COUNT+' defeated</h3><p>Cross an undefeated trainer’s marked line of sight to battle. Win once and they will no longer stop you.</p><div class="waypoints">'+available.map(p=>'<button onclick="go(\''+p.id+'\')">'+ico(done(p)?'check':'star')+' '+p.label+' · Lv. '+data(p.trainer).level+'</button>').join('')+'</div><small>'+total()+' / '+(COUNT*8)+' route trainers defeated across all islands.</small></div>',journal);
  }
- return {count,total,journal:openJournal,FIRST,COAST,PASSAGE,COUNT,data,place,sight,intercept,approach,victory,paint,marker}
+ return {count,total,journal:openJournal,FIRST,COAST,PASSAGE,COUNT,data,place,sight,intercept,restore,approach,victory,paint,marker}
 })();

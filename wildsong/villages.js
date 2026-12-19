@@ -187,7 +187,9 @@ const villages=(()=>{
   }
  }
  function draw(p,t,x,y,u,view){
-  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPerson(p.obj,p.pace>.03?1:0);
+  const facing=p.face>0?3:1;
+  const face=typeof wildfrontVisual!=='undefined'&&p.near?wildfrontVisual.look(p.x,p.y,tx,ty,facing):facing;
+  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.fieldPose(p.obj,face,p.pace,p.stride);
   const im=premium||folk[p.obj];
   if(!im?.naturalWidth)return;
   const iw=im.naturalWidth,ih=im.naturalHeight;
@@ -196,11 +198,11 @@ const villages=(()=>{
   // Both soles start on the baseline. On each half stride one heel
   // tucks up into the cuff, keeping the other foot planted.
   c.save();c.globalAlpha*=p.opacity;
-  if(c.globalAlpha>.7&&h>=22&&p.opacity>.92)touchpoints.mark(p,x,y,w,h);
+  if(c.globalAlpha>.7&&h>=22&&p.opacity>.92)touchpoints.mark(p,x,y,w,h,premium?im:null,premium?face===3:p.face<0);
   view?.shadow(im,x,y,w,h,.28);
   c.save();c.translate(x,y-.062*u);c.scale(1,.25);
   poolLight(0,0,w*.5,'#17213e',.61);c.restore();
-  c.translate(x,y);c.scale(premium&&p.pace>.03?-p.face:p.face,1);
+  c.translate(x,y);c.scale(premium?(face===3?-1:1):p.face,1);
   if(premium&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,0,0,w,h,t,p.obj,p.pace,p.stride);
   else if(p.pace){
    c.rotate(.02*p.pace+.026*swing);
