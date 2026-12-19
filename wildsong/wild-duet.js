@@ -60,7 +60,7 @@ function trustIcon(a){
 function duetOffer(){
  if(!canBefriendWild())return '';
  const ready=duetReady();
- return '<div class="wildOffer">'+btn(ico('heart')+' Befriend','openWildDuet()','wide sea',!ready)+
+ return '<div class="wildOffer">'+btn(battleHands.badge('duet')+' Befriend','openWildDuet()','wide sea',!ready)+
   '<small>'+(ready?'Watch what it does and choose how to help. No item needed.':'Guard a heavy hit or lower its HP to half to earn its trust.')+'</small></div>'
 }
 function openWildDuet(){
@@ -75,7 +75,7 @@ function openWildDuet(){
   '<div class="trustChoices" role="group" aria-label="How will you respond?">'+
    d.offered.map(a=>'<button onclick="approachWild(\''+a.id+'\')"'+(guided&&a===d.answer?' class="suggested"':'')+'>'+trustIcon(a)+'<span>'+a.label+'</span></button>').join('')+'</div>'+
   '<p id="trustHint" role="status">'+(guided?d.answer.hint:'Earn its trust to gain 3 bond. A wrong guess gives it a turn.')+'</p>'+
-  '<div class="trustAlt">'+(crystal?btn(ico('chime')+' Use '+crystal,'captureUI()','small'):'')+
+  '<div class="trustAlt">'+(crystal?btn(battleHands.badge(S.items.chime?'chime':'prism')+' Use '+crystal,'captureUI()','small'):'')+
   (legendFight()?btn('Leave battle',"turn(\'run\')",'small'):'')+'</div></div>')
 }
 function currentDuet(){

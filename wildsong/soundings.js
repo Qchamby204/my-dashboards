@@ -307,7 +307,7 @@ function soundAction(id){
 }
 function turnSky(){
  if(!onSounding()||S.soundings.floor||notebook().found!==3)return;
- notebook().sky=1-notebook().sky;showMap();save();song([392,523,784,988]);
+ notebook().sky=1-notebook().sky;showMap();save();fieldCue('water');
  toast(survey().sky[notebook().sky]+' · '+survey().gate+(notebook().sky?' opened':' closed'))
 }
 function surveyChoice(){
@@ -318,7 +318,7 @@ function finishSurvey(j){
  if(!onSounding()||S.soundings.floor!==2||![0,1].includes(j))return;
  const q=survey(),b=notebook(),k=S.soundings.index;
  if(finishedSurvey(b)||!b.tuned||(k===3?!b.pact:!b.trial))return;
- b.choice=j;S.items.prism+=2;growBond(lead(),4);save();hud();song(sealSong[S.i]);
+ b.choice=j;S.items.prism+=2;growBond(lead(),4);save();hud();fieldCue('water');
  if(k===3)return firstCrossingEnding();
  msg(q.title,'<p>'+q.results[j]+'</p><small>+2 Prism crystals · +4 bond · Treasure map added to Field notes</small>',()=>go('up'),'Head upstairs')
 }
@@ -371,7 +371,7 @@ function tapDial(d,j,hint){
  }
  tone(250,.07,.02);
  if(k===3?d[0]!==9:d.join('')!==surveyTargets[k].join(''))return surveyPuzzle(d,hint);
- b.tuned=true;if(k===3)S.items.prism+=3;save();hud();song([294,392,523,784]);
+ b.tuned=true;if(k===3)S.items.prism+=3;save();hud();fieldCue('water');
  msg(q.engine,'<p>'+q.depth+'</p>'+(k===3?'<small>Mira gives you three Prism crystals.</small>':''),()=>go('down'),'Find the stairs')
 }
 function digChart(n=-1){
@@ -419,7 +419,7 @@ function seedGuardian(){
 }
 function chamberClear(k){
  if(!trialOpen(k))return;
- notebook().trial=true;save();hud();song([392,494,659,784]);
+ notebook().trial=true;save();hud();fieldCue('water');
  msg(chamberTests[k],k?'The little lamps bob into the harbour. A ferryman’s lantern still hangs on the empty boat.':'The sled catches the cord. Something inside the mailbag is shivering.',surveyChoice,'Look closer')
 }
 const iceRocks=[2,6,13,16,23,12];

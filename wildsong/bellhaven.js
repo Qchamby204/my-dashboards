@@ -165,7 +165,7 @@ function portWalk(){
  if($('tideIcon'))$('tideIcon').innerHTML=ico(s.storm?'volt':['sun','sun','drop','moon','moon'][portTime()]);
  if(!s.storm&&!((S.steps+(s.offset||0))%165))toast(tideHours[portTime()]+' · '+names[ferryStops[portTime()].id]+' at '+ferryStops[portTime()].place);
  if(s.egg&&S.steps===s.egg.ready)toast('Something stirred at the farm. Your egg is ready!');
- if(S.steps%53===0&&sound)tone(festivalNight()?440:660,.34,.04,'sine')
+ if(S.steps%53===0&&sound)fieldCue('paper')
 }
 function setHavenHour(n){
  portState().offset=(n*165-S.steps%825+825)%825;
@@ -173,7 +173,7 @@ function setHavenHour(n){
 }
 function setTide(n){
  if(!bellCoast())return;
- setHavenHour(n);save();hud();song([392,587,784]);portBoard()
+ setHavenHour(n);save();hud();fieldCue('paper');portBoard()
 }
 function havenPool(x=S.x,y=S.y){
  const pool=nativePool(0,wardAt(x,y)),phase=S.haven?.storm?2:portTime();

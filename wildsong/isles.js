@@ -309,7 +309,7 @@ function islandTour(start=0,match=null){
    src.style.setProperty('--formInk',accents[affinity[id]]);
    src.classList.add('trialRise')
   }
-  song(own?[392,523,659,784]:[330,440,554,659]);
+  battleSfx.rise();
   await wait(motionLow?380:680);
   src.classList.remove('trialRise')
  }
@@ -334,7 +334,7 @@ function islandTour(start=0,match=null){
   }else{
    const plan=battleMotion.windup(src,dst,id,m,own,burst,block);
    fieldEffect(src,dst,m.t,burst,false,false,burst?id:0,plan);
-   tone(burst?520:240,.24);
+   battleSfx.launch(m.t,burst,plan?.melee);
    await wait(battleMotion.hit);
    if(!usable(s))return;
    if(plan)battleMotion.respond(dst,targetId,plan)
@@ -345,7 +345,7 @@ function islandTour(start=0,match=null){
   if(!(own?s.rival:s.hp)){battleCoda.down(!own,targetId,m.t);dst.classList.add("ko")}
   const delta=prev-(own?s.rival:s.hp);
   const pop=document.createElement('div');pop.className='trialPop';pop.textContent=block&&!delta?'Guard':delta>0?'−'+delta:'+'+(-delta);
-  dst.append(pop);tone(block?660:135,.19,.044);
+  dst.append(pop);if(!big)battleSfx.impact(m.t,burst,block);
   await wait(big?555:battleMotion.duration-battleMotion.hit+115);
   pop.remove();if(guard)guard.classList.remove('braced')
  }
@@ -374,7 +374,7 @@ function islandTour(start=0,match=null){
   if(ward&&!out.burst){
    $('trialTell').textContent=names[s.foe]+' · Ward restored HP';
    const actor=$('enemy').querySelector('.actor');
-   actor.classList.add('braced');tone(730,.35);
+   actor.classList.add('braced');battleSfx.settle();
    s.rival=out.rival;health(s);await wait(550);
    if(!usable(s))return;
    actor.classList.remove('braced')
@@ -389,7 +389,7 @@ function islandTour(start=0,match=null){
   if(!s.custom&&!awake&&trialIntent(s).awake){
    s.stage.classList.add('mythAwake');
    $('trialTell').textContent=names[s.foe]+' takes its Crowned form!';
-   song([392,494,587,784]);await wait(1050);
+   battleSfx.rise();await wait(1050);
    if(!usable(s))return
   }
   s.lock=false;update(s);
@@ -397,7 +397,7 @@ function islandTour(start=0,match=null){
  }
  function exhibitionResult(s){
   const won=s.rival===0,winner=won?s.id:s.foe,remaining=won?s.hp:s.rival;
-  if(won)song([392,494,587,784,988]);
+  if(won)battleSfx.rise();
   const summary=(won?'Your ':'Rival ')+names[winner]+' finished with '+remaining+' HP after '+s.round+' rounds.';
   put('result',`${scene()}${dust()}<div class="trialCentre"><article class="islePanel trialEnd freeResult">
    <header>${menu('Return to matchup')}<span class="isleCode">${areas[i].n} · Exhibition</span></header>
@@ -416,7 +416,7 @@ function islandTour(start=0,match=null){
   if(s.custom)return exhibitionResult(s);
   const won=s.rival===0;
   if(won)circuitWins.add(i);
-  if(won)song([392,494,587,784,988]);
+  if(won)battleSfx.rise();
   put('result',`${scene()}<div class="trialCentre"><article class="islePanel trialEnd">
    <header>${menu('Back to islands')}<span class="isleCode">${areas[i].n} · Keeper trial</span></header>
    <img src="${face(won?'laughing':'resolved')}" alt="${areas[i].keeper}">

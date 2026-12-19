@@ -112,6 +112,23 @@ function check(){
    travel((i+1)%8);prior();assert(!path.length&&!targetTile&&!onArrival);travel(i)
   }
  }
- console.log('Tap targets passed on all eight islands with both lenses, sign priority, nearby sprites, player, companion and unreachable ground.')
+ // Only the right half of this shop drawing is opaque. Verify that a tap
+ // on the transparent half falls through to the street in either facing.
+ wideView=true;coastlineCamera.view();touchpoints.begin();hitSigns=[];
+ const shop=thingsMap.get('shop'),img={naturalWidth:80,naturalHeight:80};
+ let reads=0;
+ document.createElement=()=>({getContext:()=>({drawImage(){},getImageData(x,y,w,h){
+  reads++;const data=new Uint8Array(w*h*4);
+  for(let i=0;i<w*h;i++)if(i%w>=w/2)data[i*4+3]=255;
+  return {data}
+ }})});
+ const subject=clientX=>touchpoints.capture({clientX,clientY:235,pointerType:'touch'}).subject;
+ for(const flip of [false,true]){
+  touchpoints.begin();coastlineCamera.view();register(shop,120,270,80,80,img,flip);
+  assert.equal(subject(flip?97:143),shop);
+  assert(!subject(flip?143:97),'transparent street should never select a shop')
+ }
+ assert.equal(reads,1,'silhouette is cached once per drawing');
+ console.log('Tap targets passed on all eight islands with both lenses, sign priority, nearby sprites, silhouette, player, companion and unreachable ground.')
 }
 vm.runInContext('('+check.toString()+')()',context)

@@ -14,7 +14,7 @@ function visitDistrict(){
 }
 function learnAir(j){
  if(!onMainland()||districtLocked(j)||openStop(j))return;
- flag('air'+j+'-');save();song([392,494,659],.033);
+ flag('air'+j+'-');save();tone(215,.065,.026);
  const old=$('areaTitle');if(!old)return;
  old.innerHTML='<img alt="" src="'+districtIcon(j)+'"><div><small>Air stop open • '+stopCount()+'/6</small><b>'+wardNames(S.i)[j]+'</b></div>';
  old.classList.toggle('shown',true);
@@ -26,7 +26,7 @@ function airTravel(j){
  const [x,y]=centres()[j];
  if(!passable(x,y))return toast('The landing is blocked. Walk there instead.');
  S.x=x;S.y=y;S.safe=8;guiding=false;
- showMap();save();flash();song([330,392,494,659]);toast(wardNames(S.i)[j]+' • Landed')
+ showMap();save();flash();tone(154,.07,.028);toast(wardNames(S.i)[j]+' • Landed')
 }
 function openAir(j){
  if(!onMainland())return;

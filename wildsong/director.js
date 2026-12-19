@@ -29,7 +29,7 @@ function sceneBreeze(i,bg){
 function directScene(r,bg,opts,art){
  const stage=$('scriptStage'),i=r.opts.opening?0:S?.i||0;
  const kind=art==='director/mira.webp'?'call':art==='director/bell.webp'?'flock':opts.pair?'pair':
-  opts.focus||opts.debut||opts.pull||opts.chimes?'event':opts.partner?'partner':
+  opts.focus||opts.debut||opts.pull||opts.gates?'event':opts.partner?'partner':
   $('castFrame').className==='closeup'?'solo':'vista';
  stage.dataset.blocking=kind;
  stage.dataset.motion=motionLow?'still':'live';

@@ -28,7 +28,7 @@ function kiteAlbum(){
 function takeKite(){
  const p=thingsMap.get('paperKite');
  if(!p||!onMainland()||has('paperKite')||Math.abs(p.x-S.x)+Math.abs(p.y-S.y)>1)return;
- flag('paperKite');S.items.prism+=2;save();nearby();song([494,659,740,988]);
+ flag('paperKite');S.items.prism+=2;save();nearby();fieldCue('paper');
  readKite(S.i,true)
 }
 function readKite(i,fresh=false){
@@ -41,9 +41,9 @@ function nightMail(){
  reelStart('Letters on the wind   /   Night mail',routeArt(7),[
   [36,'Hold the ticket up to the light. Look at the little holes along the edge. Eight stops. He punched every one.'],
   [38,'I kept his hat on the sill all winter. The first warm evening I heard this awful racket on the roof.'],
-  ['At the station','Blue lights settle on every carriage. One by one, the birds fold their wings and walk in through the door.',{notes:[392,523,659,784]}],
+  ['At the station','Blue lights settle on every carriage. One by one, the birds fold their wings and walk in through the door.'],
   [38,'They’ve all brought tickets. Rue, we’re going to need more hats.']
- ],()=>{S.flags.nightMail=1;save();song([392,523,659,988]);msg('Night mail','You now have twice the usual chance of meeting glowing wildlings everywhere you travel.',closeUI,'Keep exploring')},{ok:'All aboard',exit:kiteAlbum})
+ ],()=>{S.flags.nightMail=1;save();fieldCue('paper');msg('Night mail','You now have twice the usual chance of meeting glowing wildlings everywhere you travel.',closeUI,'Keep exploring')},{ok:'All aboard',exit:kiteAlbum})
 }
 // A two-tone paper sail, bent spars and a trailing ribbon mark an unclaimed letter.
 function drawKite(t,x,y,u){

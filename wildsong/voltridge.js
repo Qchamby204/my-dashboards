@@ -70,7 +70,7 @@ function voltJournal(){
  ${btn('Walk there',"go('"+id+"')",'primary')}${btn('Route map','islandMap()','small')}${btn('Stuck?','progressHelp()','small')}${btn('Back to the coast','exitVoltridge()','small sea')}</div>`,closeUI,true)
 }
 function markVolt(flagName){
- flag(flagName);save();hud();song([330,495,660])
+ flag(flagName);save();hud();fieldCue('metal')
 }
 function voltPuzzle(id,step=0){
  if(!onVoltridgeRoute()||voltGoal()[0]!==id)return;

@@ -83,7 +83,7 @@ function railAction(id){
  if(id==='station')return starMap();
  if(id==='train')return returnCoast();
  if(id==='shop')return shopUI();
- if(id==='heal'){healAll();song([440,523,659,880]);return msg('Platform picnic','<div class="rested">'+party().map(m=>img(m.id)).join('')+'</div><p>Warm buns and berry tea. Everyone recovered all HP and move uses.</p>')}
+ if(id==='heal'){healAll();fieldCue('latch');return msg('Platform picnic','<div class="rested">'+party().map(m=>img(m.id)).join('')+'</div><p>Warm buns and berry tea. Everyone recovered all HP and move uses.</p>')}
  if(id==='contact'){
  if(stamps()===8&&!S.flags.lastRun)return lastRun();
  if(has('posted'))return talk(castNames[n],n,s.aside,'See you');
@@ -108,15 +108,15 @@ function railAction(id){
  return dialStart()
  }
  if(id==='case')return openCase();
- reelStart(s.title,stopArt(i),[['The red postbox','A little brass flag rises. You hear footsteps along the platform.'],[n,s.reply,{notes:[523,659,784]}],[32,()=>stamps()===7?'All eight stamps. Hand me the blank envelope. It’s got a crease down the middle, just like the others.':'Another star in the bag. That’s '+(stamps()+1)+' delivered. Keep the postmark. Something’s printed across the back.']],()=>{
+ reelStart(s.title,stopArt(i),[['The red postbox','A little brass flag rises. You hear footsteps along the platform.'],[n,s.reply],[32,()=>stamps()===7?'All eight stamps. Hand me the blank envelope. It’s got a crease down the middle, just like the others.':'Another star in the bag. That’s '+(stamps()+1)+' delivered. Keep the postmark. Something’s printed across the back.']],()=>{
  if(!has('posted')){flag('posted');S.items.prism+=2;S.coins+=100;save();hud()}
- flash();song([392,494,587,784]);let next=nextStop();
+ flash();fieldCue('latch');let next=nextStop();
  modal('Letter delivered','<div class="stack center"><div class="postseal">'+ico('post')+'</div><h3>'+stamps()+' / 8 stamped</h3><p>2 Prism crystals and 100 coins</p>'+(stamps()===8?btn('The ninth envelope','lastRun()','primary'):next>=0?btn('Next • '+stops[next].name,'travelRail('+next+')','primary'):btn('Continue on the coast','returnCoast()','primary'))+btn('Stay and explore','closeUI()')+'</div>')
  },{ok:'Stamp the ticket',exit:closeUI})
 }
 function signalAnswer(j){if(stops[S.i].answer===j)return openCase();tone(147);toast('No signal. Read the clue and try again.')}
 function openCase(){
- const s=stops[S.i];if(!has('opened')){flag('opened');save();hud();song([494,659,784])}
+ const s=stops[S.i];if(!has('opened')){flag('opened');save();hud();fieldCue('latch')}
  modal('Forwarding address','<div class="stack"><div class="letter"><h3>'+s.to+'</h3><p>'+s.body+'</p>'+ico('post')+'</div>'+btn('Walk to the postbox',"go('post')",'primary')+btn('Keep exploring','closeUI()','small')+'</div>')
 }
 // A single-stroke trail. Hints solve from the current position and never spoil a full path.
@@ -136,7 +136,7 @@ function dialSolve(n,used){
 function dialMove(v){
  let n=trailNodes.at(-1),idx=availableLinks(n,railsUsed).find(i=>links[i].includes(v)&&v!==n);
  if(idx===undefined){toast('Use a bright rail from the gold lamp.');return}
- trailNodes.push(v);railsUsed.push(idx);tone(330*2**((railsUsed.length%8)/8),.29);
+ trailNodes.push(v);railsUsed.push(idx);fieldCue('metal');
  if(links.length===railsUsed.length)return openCase();
  drawDial()
 }

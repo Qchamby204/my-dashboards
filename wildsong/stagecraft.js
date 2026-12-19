@@ -1,6 +1,29 @@
 'use strict';
 // All choreography is sampled from elapsed time. The animation never owns a
 // battle transition, rolls a random number, or waits for an image to decode.
+// Attack sound follows the same launch and contact frames as the artwork.
+// These samples are unpitched. Music and creature cries run independently.
+const battleSfx=(()=>{
+ const hit=(part,duration,level,delay=0,bend=0)=>seaScore.fx(part,0,duration,level,delay,bend);
+ const materials=['block','sand','clash','water','sand','clash','block','anvil','sand','anvil'];
+ function launch(type,heavy,melee=false){
+  hit(type===3?'water':'sand',heavy?.235:.133,heavy?.067:.045,0,melee?-8:6);
+  if(melee)hit('block',.075,.046)
+ }
+ function impact(type,heavy,blocked){
+  if(blocked){
+   hit('block',.088,.078);hit('anvil',.135,.043,.014,-4);return
+  }
+  hit('drum',heavy?.23:.131,heavy?.109:.064,0,heavy?-7:-3);
+  hit(materials[type]||'block',heavy?.205:.125,heavy?.074:.05,.008,-5);
+  if(heavy)hit('sand',.21,.048,.054,-9)
+ }
+ function rise(){
+  hit('sand',.31,.072,0,9);hit('drum',.23,.077,.086,-5)
+ }
+ function settle(){hit('block',.091,.057,0,-4)}
+ return {launch,impact,rise,settle}
+})();
 const phrase=v=>Math.max(0,Math.min(1,v)),circleTurn=Math.PI*2;
 function glowDisc(z,x,y,r,colour){
  if(r<=0)return;
@@ -183,17 +206,17 @@ async function playFinale(own,m,blocked,exhibit=null){
  const token=seq;
  const canvas=document.createElement('canvas');canvas.className='castEffect';canvas.width=w*res;canvas.height=h*res;
  const z=canvas.getContext('2d');if(!z)return;z.scale(res,res);$('vfx').append(canvas);
- const start=performance.now(),base=196*2**((ancestry(id)[0]%8)/12);
+ const start=performance.now();
  function play(now){
   const v=(now-start)/1320;
   if(v>=1||!canvas.isConnected||B!==battle||motionLow||token!==seq){canvas.remove();return}
   z.clearRect(0,0,w,h);paintFinale(z,spec,v);requestAnimationFrame(play)
  }
  battleCoda.pan(spec,true);requestAnimationFrame(play);playStride(src,id,d,strideFor(id),950,1.13);
- [0,7,12,15+id%3,19].forEach((n,j)=>tone(base*2**(n/12),.26,.036,'triangle',j*.123));
+ battleSfx.launch(t,true);
  await wait(780);
  if(B!==battle||token!==seq||!canvas.isConnected)return;
- tone(blocked?880:base*.5,.35,.062,'triangle');tone(blocked?1175:base*1.5,.26,.045,'sine',.046);
+ battleSfx.impact(t,true,blocked);
  if(!motionLow){
   const target=exhibit?.targetId??(own?opponent():ally()).id;
   if(dst.querySelector?.('.fightTravel')?.animate)battleMotion.respond(dst,target,spec);

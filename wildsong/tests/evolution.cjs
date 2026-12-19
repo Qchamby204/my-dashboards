@@ -35,7 +35,7 @@ assert(html.includes('href="evolution.css'));assert(html.includes('src="evolutio
 for(const m of html.matchAll(/<script src="([^"?]+)/g))vm.runInContext(read(m[1]),context,{filename:m[1]});
 vm.runInContext(`
 const cries=[],crossings=Object.keys(ev).map(Number).map(id=>[id,id+1]).concat([[109,110],[109,111]]);
-cry=id=>cries.push(id);song=()=>{};tone=()=>{};
+cry=id=>cries.push(id);tone=()=>{};
 S={flags:{},tune:[2,3,4]};
 const saved=JSON.stringify(S);let advances=0;
 function run(from,id,slow=false){

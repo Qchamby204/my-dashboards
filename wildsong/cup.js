@@ -113,7 +113,7 @@ const crownCup=(()=>{
      if(!r.won){loss=r;draw();return}
      run.times.push(r.turns);
      if(run.times.length===3){champions();return}
-     song([392,494,587,784]);checkpoint();draw()
+     battleSfx.settle();checkpoint();draw()
     }
    })
   }
@@ -122,7 +122,7 @@ const crownCup=(()=>{
    const record=time<old;
    if(record){records[k]=time;write(fieldKey(k)+'.best',time,true)}
    run={team,times:[]};checkpoint();
-   song([392,523,659,784,1047]);
+   battleSfx.rise();
    const summary=course().legs.map(([i],n)=>`<li><img src="${crestArt(i)}" alt="">${areas[i].n}<strong>${wins[n]} turns</strong></li>`).join('');
    const sparks=motionLow?'':Array.from({length:30},(_,j)=>`<i style="left:${(j*43+8)%100}%;animation-delay:-${j*137%3400}ms;animation-duration:${2900+(j*13%17)*100}ms"></i>`).join('');
    podium('cupAgain',`<div class="cupVista" style="background-image:url(${islandArena(course().legs[2][0])})"></div>

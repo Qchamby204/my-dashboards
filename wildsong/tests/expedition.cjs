@@ -15,9 +15,12 @@ for(const [,script] of index.matchAll(/<script src="([^"?]+)/g))vm.runInContext(
 function checkField(){
  paint=()=>({getContext:()=>({fillRect(){}})});renderMap=sizeMap=drawNotes=popup=()=>{};
  motionLow=true;Math.random=()=>.5;
+ assert.equal(battleAction('chime'),ico('chime'));
  choice=4;newAdventure();while(reel)nextLine(reel.rows[reel.n][2]?.answer??0);
  function inspect(){
   const markup=screenEl.innerHTML;
+  assert(markup.includes('aria-describedby="zone goalName range"'));
+  assert.equal(markup.includes('aria-label="Hide trail"'),guiding);
   assert(!/undefined|NaN/.test(markup));
   const ids=Array.from(markup.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);

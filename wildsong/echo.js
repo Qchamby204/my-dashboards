@@ -51,7 +51,7 @@ function beginEcho(){
  const squad=echoPick.map(j=>copy(S.team[j])),foes=team.slice(0,n).map(copy);
  const id=Math.min(7,i);
  S.battle={kind:'echo',title:i===8?'Champion echo':areas[id].crest+' echo',field:id,page:i,foes,squad,ally:0,index:0,h:0,last:'',us:side(),them:side(),rewards:[],turn:1,log:'An echo of '+name(foes[0])+' took the field!'};
- startTactics();save();showBattle();showRival('echo');song([330,494,659,988])
+ startTactics();save();showBattle();showRival('echo');battleSfx.rise()
 }
 function echoRules(){
  if(busy||B?.kind!=='echo')return;
@@ -69,6 +69,6 @@ function finishEcho(result){
  const pic='<div class="echoVs">'+team.map(m=>'<div>'+img(m.id)+'</div>').join('')+'</div>';
  S.battle=null;busy=false;B=null;save();showMap();
  modal(line,'<div class="stack center">'+pic+'<h3>'+echoCount()+' / 9 echoes</h3><p>'+(w?turns+' turns'+(prior>turns?' • Personal best':''):'The match is over. Your party is just as you left it.')+'</p>'+(newWin?'<p>250 coins and '+(stamp?'11':'2')+' Prism crystals</p>':'')+btn('Victory album','album('+i+')','primary')+btn('Change lineup','draftEcho('+i+')','small')+'</div>');
- song(w?[392,523,659,784]:[392,330,262])
+ if(w)battleSfx.rise();else battleSfx.settle()
 }
 

@@ -33,6 +33,14 @@ function check(){
  // character, and a stopped follower glances towards its trainer.
  clock=50;pose(hero,1100);assert(ops.find(a=>a[0]==='rotate')[1]>0);reset();
  dir=1;pose(hero,1100);assert(ops.find(a=>a[0]==='rotate')[1]<0);reset();
+ // A passing cel keeps its lean between footfalls and as the sprite
+ // changes facing, then stands upright when the run ends.
+ let lean=.9;
+ globalThis.fieldStride={active:()=>true,lean:()=>lean,beat:()=>0,side:()=>1};
+ pose(hero,1110);assert(ops.find(a=>a[0]==='rotate')[1]>0);reset();
+ lean=-.7;pose(hero,1120);assert(ops.find(a=>a[0]==='rotate')[1]<0);reset();
+ lean=0;pose(hero,1130);assert.equal(ops.length,0);reset();
+ delete globalThis.fieldStride;
  clock=0;api.land(2500);pose(hero,2540);assert(ops.find(a=>a[0]==='scale')[2]<1);reset();
  pose(buddy,2970);assert(ops.find(a=>a[0]==='rotate')[1]>0);reset();
  pose(buddy,3400);assert(!ops.length);

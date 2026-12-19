@@ -1,20 +1,20 @@
 # Wildfront · The Last Crossing
 
-[Play Wildfront](https://qchamby204.github.io/my-dashboards/wildsong/play.html)
+[Play Wildfront](https://qchamby204.github.io/my-dashboards/wildfront/play.html)
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
 
 ## Play Showdown
 
-[Open Showdown](https://qchamby204.github.io/my-dashboards/wildsong/showdown.html) or go to **Arena → Showdown**. Eleven duels pair the six starter evolutions with sixteen featured wildlings. Swipe to browse, tap the counter to pick a match, or swap sides to try the rival. You start with two sparks and the rival opens with a heavy hit. Trade signatures for a fast start or guard to counter and build a full charge. Each fighter has 150 HP. Your tally lasts until you leave Showdown. Neither save slot is used.
+[Open Showdown](https://qchamby204.github.io/my-dashboards/wildfront/#showdown) or go to **Arena → Showdown**. Eleven duels pair the six starter evolutions with sixteen featured wildlings. Swipe to browse, tap the counter to pick a match, or swap sides to try the rival. You start with two sparks and the rival opens with a heavy hit. Trade signatures for a fast start or guard to counter and build a full charge. Each fighter has 150 HP. Your tally lasts until you leave Showdown. Neither save slot is used.
 
 The gallery’s **Play attack** button shows the same moves you see in battle. The 22 Showdown fighters have individual choreography and 44 additional drawings across their forms. The other 257 non-starters combine their own illustrations with movements and effects based on species, element, move and evolution. The original three partners keep their First Clash attacks. If artwork is still loading, the game uses the shorter animation and lets the turn continue.
 
 ## Try the three starters
 
-[First Clash](https://qchamby204.github.io/my-dashboards/wildsong/spar.html) is also available from **Starters → First Clash** on the title screen. Pick a partner, use **Signature** right away and watch for the move outlined in gold. Mira and Chirrup have a different plan against each starter. Try to win with all three before you leave the challenge. No campaign save is required or changed. The same moves appear in the adventure and Arena. Quick play and reduced motion shorten the action.
+[First Clash](https://qchamby204.github.io/my-dashboards/wildfront/#spar) is also available from **Starters → First Clash** on the title screen. Pick a partner, use **Signature** right away and watch for the move outlined in gold. Mira and Chirrup have a different plan against each starter. Try to win with all three before you leave the challenge. No campaign save is required or changed. The same moves appear in the adventure and Arena. Quick play and reduced motion shorten the action.
 
-[Playtime](https://qchamby204.github.io/my-dashboards/wildsong/playtime.html) lets you spend time with a wildling outside of battle.
+[Playtime](https://qchamby204.github.io/my-dashboards/wildfront/#playtime) lets you spend time with a wildling outside of battle.
 
 ## Out on the islands
 
@@ -24,7 +24,7 @@ After meeting Nell in Bellhaven, speak to her again or open **Journal → Island
 
 ## Enter the Crown Cup
 
-[Play the Crown Cup](https://qchamby204.github.io/my-dashboards/wildsong/cup.html) or choose **Arena → Crown Cup**. Sun and Moon each have three battles against teams of three. Pick from all 282 wildlings by tapping any member of your trio. The first one leads. Pick an existing teammate to trade places. The other team shows its lineup before the battle.
+[Play the Crown Cup](https://qchamby204.github.io/my-dashboards/wildfront/#cup) or choose **Arena → Crown Cup**. Sun and Moon each have three battles against teams of three. Pick from all 282 wildlings by tapping any member of your trio. The first one leads. Pick an existing teammate to trade places. The other team shows its lineup before the battle.
 
 - Each wildling on your side starts with 120 HP. Switch once before a move or choose a fighter after a knockout. The team shares sparks. Each fighter keeps its health and form when it returns to the bench.
 - The rival's next attack appears above your controls. Guard a heavy hit for a counter and two sparks. A signature goes through a ward. Look for the damage preview before switching.
@@ -34,7 +34,7 @@ The three final starters and all 16 featured wildlings have individual signature
 
 ## Fight in the Arena
 
-[Open Wildfront Arena](https://qchamby204.github.io/my-dashboards/wildsong/arena.html) from the title or tap **Battle** on any gallery portrait. Choose either side to search all 282 wildlings by name, number or element. Tap **VS** to swap sides and use the arrows to choose one of the eight islands. Both fighters start with 150 HP. You can use undiscovered wildlings without adding them to your collection. Matches leave both saves and Keeper records untouched.
+[Open Wildfront Arena](https://qchamby204.github.io/my-dashboards/wildfront/#arena) from the title or tap **Battle** on any gallery portrait. Choose either side to search all 282 wildlings by name, number or element. Tap **VS** to swap sides and use the arrows to choose one of the eight islands. Both fighters start with 150 HP. You can use undiscovered wildlings without adding them to your collection. Matches leave both saves and Keeper records untouched.
 
 Try **Strike**, **Strike**, then **Signature** with Heliovar against Nyxara to see both Crowned forms in round three. Guarding the heavy hit instead gives you a counter and an extra spark for the next turn. Signatures pierce wards. Two sparks deal 48 damage, three deal 66. A type advantage adds 6 damage and resistance subtracts 6.
 
@@ -42,41 +42,44 @@ All 16 featured wildlings and the three final starters transform on their first 
 
 ## Walking the coast
 
-The close camera shows each island’s skyline and brings the party forward. Tap a character, a sign or an open path to walk there, or drag to steer. The zoom button switches between this perspective and a wider overhead view. The game remembers the lens you choose. The sea chart, interior maps and underground routes retain their own views.
+The high camera shows the roads around your party. Touch a path to preview your route and lift to walk. For a tight spot, hold until the magnifier appears, slide to the exact spot and lift. Slide back to your character to cancel. Tap a person or a doorway to approach it. In Auto, a quick drag brings up the stick under your thumb. Choose **Tap only** in movement controls if you want every drag to adjust the destination. The zoom button switches to a wider overhead view. The game remembers your choice.
 
 ## Visit the islands
 
-Choose **Islands** on the title screen, or open [the eight Keeper trials](https://qchamby204.github.io/my-dashboards/wildsong/#islands). Tap an island, swipe the view or use the arrow keys. Each Keeper offers an exhibition with a legendary wildling. Trial wins last until you reload. These battles never spend items, unlock story crests or change your campaign.
+Choose **Islands** on the title screen, or open [the eight Keeper trials](https://qchamby204.github.io/my-dashboards/wildfront/#islands). Tap an island, swipe the view or use the arrow keys. Each Keeper offers an exhibition with a legendary wildling. Trial wins last until you reload. These battles never spend items, unlock story crests or change your campaign.
 
 Pick Grovarch for healing, Pyroclast for stronger strikes or Tidalis for a head start on charge. Watch the opponent’s intent. Guard heavy hits for a counter and two sparks. A signature costs at least two sparks and cuts through a ward. Save three for a stronger hit. At half health the rival takes its Crowned form and hits harder.
 
 ## Browse the wildlings
 
-[See Heliovar in motion](https://qchamby204.github.io/my-dashboards/wildsong/legends.html). Use **Crowned** to see his other form, or use **Gallery** to browse the other legends. These previews leave both save slots alone.
+[See Heliovar in motion](https://qchamby204.github.io/my-dashboards/wildfront/#legends/276). Use **Crowned** to see his other form, or use **Gallery** to browse the other legends. These previews leave both save slots alone.
 
 All 282 wildlings have four illustrated poses. The 16 Crowned forms and three Awakened starter forms have their own sets. Choose any frame to pause it and **Resume** to play the loop. If your device uses reduced motion, you can still pick each pose. Outside the gallery, the drawings appear during battles, beside you on the trail and on nearby wildlife.
 
 On the title screen, choose **Wildlings** to see all 282 species, including ones you have yet to discover in the story. You can search by name or number and filter by type. Select a portrait and use **Play attack**, or **Attack pose** with reduced motion. The speaker plays the creature’s call. Browsing the gallery leaves your save and discovery records alone.
 
-Open [Legends + Orison](https://qchamby204.github.io/my-dashboards/wildsong/#legends) to jump to the 16 featured creatures. Select **Crowned** to see a creature’s alternate form. In a legendary encounter, the boss changes at half health. A bonded legendary can show its Crowned form after its signature or finale. These changes are visual and leave battle stats intact.
+Open [Legends + Orison](https://qchamby204.github.io/my-dashboards/wildfront/#legends) to jump to the 16 featured creatures. Select **Crowned** to see a creature’s alternate form. In a legendary encounter, the boss changes at half health. A bonded legendary can show its Crowned form after its signature or finale. These changes are visual and leave battle stats intact.
 
 Choose **Starters** to compare the three partner families and learn when they evolve. The final starters have separate awakened forms.
 
 ## Your first walk
 
-Choose **Sound on** or **Quiet** at the title. The speaker button changes this at any time. Name your character, choose a partner and walk a few steps into Bell Square. Play three notes or borrow the stranger’s call. You can change your whistle later in **Party → Whistle**.
+Choose **Sound on** or **Quiet** at the title. The speaker button changes this at any time. Name your character, choose a partner and walk a few steps into Bell Square. Help Chirrup get off the piling, then meet it on the ground.
 
-- **Duet** lets a wildling join you at full health. Read the notes from left to right, or listen to the phrase. Older wildlings can ask for the phrase backwards or with the high and low notes swapped. Practise a family’s call in the field guide. You can still use a chime.
+- **Tap to walk.** Touch open ground to see the landing marker, then lift. Tap a person, doorway or speech bubble to visit. Tap again elsewhere to redirect, even halfway through a step. Hold and slide to look behind scenery.
+- **Steering.** Auto brings up a stick when you drag. In **Settings and saves → Movement controls**, choose Tap only to aim by sliding without steering, or pick a fixed left or right stick.
+- **Befriend** lets a wildling join at full health. Look at its behaviour and choose a response. You can practise in the field guide or use a Trail crystal or a Prism crystal in battle.
+- **Charge** builds during battle. Spend it on a team action or save four segments for a Surge.
 - **Trail** highlights the route while you get to know an island. Once you walk beyond town, **Go** can take you to the next goal. For help earlier, choose **Journal → Stuck? → Assist my walk**.
 - Look for visitors at the ferry landing after making your decision on each island. The journal has your next goal, one rumour and a friend. **Island notes** and **Memories** hold the details.
 
 ## Rescue runs and training
 
 - Once all the seals in a vault are awake, choose **Guide** to lead a family through two stops. Follow **Go** and use the clues at each stop. A wrong turn costs nothing. The vault journal lets you pause or resume. You can still guide a family after beating the game.
-- Each rescue earns a wake seed, improves your bond with your lead and brings more members of that family to the harbour grass. Complete it before the guardian fight for an extra Harmony note. The eight families together earn eight prism chimes.
-- In **Field guide → Nearby**, open a missing species and choose **Search grass** when available. Look in matching grass on that island to find the species within three eligible encounters. A catch still takes a duet or a chime. Follow the pinned number to resume or stop the search.
+- Each rescue earns a wake seed, improves your bond with your lead and brings more members of that family to the harbour grass. Complete it before the guardian fight for 1 extra Charge. The eight families together earn eight Prism crystals.
+- In **Field guide → Nearby**, open a missing species and choose **Search grass** when available. Look in matching grass on that island to find the species within three eligible encounters. Choose Befriend or use a crystal when you meet it. Follow the pinned number to resume or stop the search.
 - In **Party → Reserve**, choose one partner to earn extra XP from wins and catches. Training pauses when it reaches your lead’s level. Withdrawing your trainee ends the assignment. Move choices stay yours.
-- Open the battle plan in a Keeper match to see the local counter. For example, switch moves to clear Fernwild’s roots, or Guard a heavy hit in Voltridge to fill Harmony. Each new opponent gives you a fresh chance.
+- Open the battle plan in a Keeper match to see the local counter. For example, switch moves to clear Fernwild’s roots, or Guard a heavy hit in Voltridge to build Charge. Each new opponent gives you a fresh chance.
 - Win the four Crest League keys before challenging Vale. Your final rescue puts you in charge of a migration route. Return to the Sunspire lighthouse to switch patrols and see which visitors to look for at each harbour. The other route stays safe with Mira.
 
 ## Install on iPhone
@@ -84,15 +87,15 @@ Choose **Sound on** or **Quiet** at the title. The speaker button changes this a
 1. Open the game link in Safari. Use **Share** and **Add to Home Screen**. Enable **Open as Web App** and tap **Add**.
 2. Launch Wildfront from the new icon while online.
 3. To play without a connection, choose **Save files → Download for offline play**. Keep the app open until **Ready offline** appears. Allow about 197 MB of data plus space for the browser cache.
-4. To pick up an update, open the [launch page](https://qchamby204.github.io/my-dashboards/wildsong/play.html) online. It checks for a waiting release and returns to the original game URL. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
+4. To pick up an update, open the [launch page](https://qchamby204.github.io/my-dashboards/wildfront/play.html) online. It checks for a waiting release and returns to the original game URL. A browser or phone can clear downloaded files. Check offline readiness again before travelling.
 
 ## Bring an existing adventure
 
-Existing Wildsong saves work directly. Both slots use the same storage keys and the game keeps its original URL. Progress stays in local storage. An installation, a browser and a different game URL may each have separate saves. On the device and site with your progress, finish any active battle, return to the title and select **Save files → Export**. Save the JSON file in Files. Open the new app from its Home Screen icon, choose **Save files → Import** in an empty slot and confirm the adventure. Check your team before removing the original. Keep a separate export as a backup.
+The new Wildfront address and earlier bookmarks use the same two save slots within the same browser profile. Progress stays in local storage. An installation, a browser and a different game URL may each have separate saves. On the device and site with your progress, finish any active battle, return to the title and select **Save files → Export**. Save the JSON file in Files. Open the new app from its Home Screen icon, choose **Save files → Import** in an empty slot and confirm the adventure. Check your team before removing the original. Keep a separate export as a backup.
 
 ## Development
 
-Serve the repository at localhost over HTTP or use HTTPS. The service worker needs a secure context and is confined to this directory. To run locally, use `python3 -m http.server 8000` at the repository root and visit `http://localhost:8000/wildsong/`. No package install is needed.
+Serve the repository at localhost over HTTP or use HTTPS. The service worker needs a secure context and keeps both game installations separate from other apps. To run locally, use `python3 -m http.server 8000` at the repository root and visit `http://localhost:8000/wildfront/`. No package install is needed.
 
 - The three final starters use `front/`. Kindrake and Blazorn use `voices/`. Packed `first/` images complete the starter families. The release catalogue leaves out retired drawings. Both save slots and the species IDs stay the same.
 - `score.js` contains the music and `score-bank.mp3` holds sixteen synthesized instrument samples. `tests/score.cjs` checks scheduling and settings with a mock audio context. Check actual sound and touch response on a phone before judging the mix.

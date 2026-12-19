@@ -2,7 +2,6 @@
 const coastPoints=[[16,76],[49,83],[83,73],[58,49],[20,45],[18,15],[50,18],[83,13]];
 const crestArt=i=>'crests/'+(i+1)+'.webp';
 const islandArt=i=>'sea/'+(i+1)+'.webp';
-const sealSong=[[392,494,587,784],[330,440,523,659],[294,370,440,588],[349,440,523,698],[494,622,740,988],[370,440,554,740],[294,349,440,698],[392,523,659,784,988,1047]];
 function mapUI(ferry=false){
  if(onSounding()||onVoltridgeRoute())return islandMap();
  if(!ferry||vaultMode)return islandMap();
@@ -27,7 +26,7 @@ art.padlock='M5 10h14v11H5z M8 10V7a4 4 0 018 0v3 M12 14v3';
 function selectHarbour(i,sfx=true){
  let a=areas[i],here=S.i===i&&!railMode(),locked=i>S.crests;
  for(let n=0;n<8;n++)$('place'+n).setAttribute?.('aria-pressed',String(n===i));
- if(sfx)tone(locked?165:sealSong[i][0],.18,.032);
+ if(sfx)fieldCue(locked?'wood':'paper');
  let desc=locked?'Earn the '+areas[i-1].crest+' Crest on '+areas[i-1].n+'.':i<S.crests?'Crest won • '+a.keeper+' accepts rematches':a.keeper+'’s Hall • Lv. '+(i===7?valeLevel:a.l+3);
  let action=locked?btn(ico('padlock')+' Locked','','small',true):here?btn('Local map','islandMap()','small sea'):btn('Set sail','sailTo('+i+')','small primary');
  $('harbourCard').innerHTML=`<div class="harbourInfo" style="--port-art:url(bg/${i+1}.webp)"><img src="${portrait(8+i)}" alt=""><div class="grow"><h3>${a.n}${here?' • Here':''}</h3><small>${desc}</small></div>${action}</div>`;
@@ -46,13 +45,13 @@ function voyageBanner(i,from){
  screenEl.append(banner);setTimeout(()=>banner.remove(),2300)
 }
 const crestLines=[
- 'We cast this one with a chip from the old bell. Put it to your ear on a windy day.',
+ 'That scratch on the back is a beak mark. Your flock got to it before I did.',
  'If a shell remembers the ocean, what do you suppose the ocean remembers?',
  'Lio made the little flame. She’d like it back when you’re finished being a hero.',
  'A new leaf for a new memory. The roots have room for both versions of the story.',
  'It’s perfectly safe. You can take the gloves off now. Probably.',
  'Hold it to the light. There, just for a moment, you can see her flag.',
- 'A sliver of night. Leave a little silence around it, so the other voice can get through.',
+ 'Tilt it towards the moon. See the little chain of islands? Follow those when the fog comes in.',
  'I kept the light behind glass for twelve years. Take it out into the morning.'
 ];
 function crestMoment(i){
@@ -66,7 +65,7 @@ function passport(i=Math.max(0,Math.min(S.i,S.crests-1))){
 function viewCrest(i,sfx=true){
  const a=areas[i],earned=i<S.crests;
  for(let j=0;j<8;j++)$('award'+j).setAttribute?.('aria-pressed',String(j===i));
- if(sfx){if(earned)song(sealSong[i],.034);else tone(220,.18,.03)}
+ if(sfx)fieldCue(earned?'metal':'wood');
  const list=[['Family guided',has('familySafe',i)],['Log page',has('verse',i)],['Camp',has('fire',i)],['Letter',has('posted',i)],['Local favour',has('villager',i)],['Field study',has('home',i)],['Trail duel',has('trial',i)],['Lantern Run',has('lantern',i)]];
  $('awardDetails').innerHTML=`<div class="awardHeader"><img alt="" src="${portrait(i+8)}"><div><h3>${a.keeper} • ${a.n}</h3><p>${earned?'“'+crestLines[i]+'”':i===7&&S.crests===7?'Win the four keys from the Crest League, then face Vale.':i===S.crests?'Bring the route chart from '+books[i].vault+' to the hall.':'Win the '+areas[i-1].crest+' Crest to open the ferry.'}</p></div></div>
  <div class="awardChecks">${list.map(([label,yes])=>'<span class="'+(yes?'yes':'')+'">'+ico(yes?'check':'star')+label+'</span>').join('')}</div>${reflectionLink(i)}`

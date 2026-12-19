@@ -33,7 +33,7 @@ const storyDirection=(()=>{
   return {face,opts:beats?beats.establish(opts):opts,mood,speaker,cut:!!cut,evidence:beats?.select(r,answer)}
  }
  function reading(opts,action,line){
-  if(opts.pet||opts.input||opts.pull||opts.chimes)return 'guided';
+  if(opts.pet||opts.input||opts.pull||opts.gates)return 'guided';
   if(opts.choices)return 'choice';
   if(/<(?:button|input|a|select|textarea|canvas)\b|\bonclick\s*=/i.test(line))return 'guided';
   // A custom ending can start a battle, move the party or accept a reward.

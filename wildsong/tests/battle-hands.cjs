@@ -25,7 +25,12 @@ async function run(){
  S.flags.taught=1;S.flags.firstWild=true;
  S.team=[joinCrew(make(6,35),'Bellhaven')];S.team[0].skills=['tap','soft','b5','s6'];
  startBattle('wild',[12],44,'Wild encounter');B.intent='tap';updateBattle();
+ B.title='Echo encounter';B.log='Mistcroak used Mist chant!';showBattle();
+ assert.equal(B.title,'Rare encounter');assert.doesNotMatch(B.log,/Mist chant/);
+ B.log='Song used Quickstep!';showBattle();assert.equal(B.log,'Song used Quickstep!');
  B.log='Tap Duet to sing together.';showBattle();
+ assert(duetOffer().includes(battleHands.badge('duet')));
+ assert.equal(battleHands.badge('note'),battleHands.badge('charge'));
  const deck=$('commands'),line=$('statusline'),foe=$('foeBox');
  assert.match(line.innerHTML,/Choose Befriend/);assert.equal(B.turn,1);
  assert.match(deck.innerHTML,/data-action="duet" aria-keyshortcuts="f"/);
@@ -91,7 +96,9 @@ async function run(){
  ally().used.b5=moves.b5.pp;ally().used.s6=moves.s6.pp;updateBattle();
  assert.match(deck.innerHTML,/data-move="last"/);
  assert.match(deck.innerHTML,/∞/);
- B.kind='gym';B.restUntil=B.turn+1;updateBattle();
+ B.kind='gym';B.restUntil=B.turn+1;
+ B.log='Break defence · Clear a boost or strike with full Harmony.';showBattle();
+ assert.equal(B.log,keeperPrompt());assert.equal(B.turn,2);
  assert.match(deck.innerHTML,/data-action="crest"[^>]*disabled/);
  assert(!deck.innerHTML.includes('data-action="run"'));
  assert.match(deck.innerHTML,/data-action="charge" aria-keyshortcuts="c"/);

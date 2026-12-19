@@ -52,7 +52,7 @@ function fernTrainers(){
   return '<button class="caseLine" onclick="go(\'coach'+n+'\')">'+person(d.actor)+'<span>'+d.title+'<small>'+d.ids.map(id=>names[id]).join(' • ')+'</small></span>'+ico(has('trainer'+n+'-')?'check':'pin')+'</button>'
  }).join('')+'</div>',fernBook)
 }
-function addSun(n){const f=grove();f.seeds=(f.seeds||0)+n;save();if(n>0)song([392,494,587])}
+function addSun(n){const f=grove();f.seeds=(f.seeds||0)+n;save();if(n>0)fieldCue('wood')}
 const fernItems=[
  ['prism',3,'Prism crystal','A stronger crystal for wild encounters.','chime'],
  ['seed',3,'Wake seed','Bring back a fallen partner.','leaf'],
@@ -75,7 +75,7 @@ function buyFern(k){
  if(id==='honey')healAll();addSun(-cost);tone(740);fernShop()
 }
 function fernRest(dusk=false){
- const f=grove();healAll();song([440,523,659,784]);if(dusk)f.evening=!f.evening;
+ const f=grove();healAll();fieldCue('wood');if(dusk)f.evening=!f.evening;
  save();if(dusk){showMap();toast(f.evening?'Fireflies out • Crew rested':'Sunrise • Crew rested');return}
  msg('A pot for the table','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your team is fully rested. '+(f.ending===1?'Kit has put fresh socks by the door for the next traveller.':f.ending===2?'A family of Ottle have taken the best seats.':'The spoons rattle in their drawer. For a moment the house seems to breathe.')+'</p>',()=>fernRoom(0),'Back to Linn')
 }

@@ -15,8 +15,7 @@ function keeperScore(i){
  return [a,b,a.map((n,j)=>n+(j%2?5:0)),[b[0],...b.slice(1).reverse()]]
 }
 function entranceMusic(){
- if(B.kind!=='gym'&&B.kind!=='returnHall')return song([294,349,440,587]);
- if(!musicOnlyOff)song(keeperParts[fieldId()][2].slice(0,5).map(n=>[220,247,196,175,233,208,185,262][fieldId()]*2**(n/12)),.036)
+ battleSfx.rise()
 }
 function battleWeather(){
  if(B.shower)return 'rain';
@@ -90,7 +89,7 @@ function lastPartner(own=false){
  const animation=animate(art,[{scale:.68,opacity:.25},{scale:1.12,opacity:1,offset:.56},{scale:1,opacity:1}],605);
  lastEntrance={animation,intro};
  setTimeout(()=>{if(lastEntrance?.intro===intro)endLastPartner()},1100);
- song(own?[392,494,587,784]:[196,294,392,587],.035)
+ cry(m.id)
 }
 // Each signature is keyed to the move, even if an evolved partner uses an older
 // signature. The shape follows its effect, with the species setting flight and spin.
@@ -105,8 +104,10 @@ function signatureStrike(z,id,x,y,r,phase){
   z.rotate(2*Math.PI/n);
   z.beginPath();
   if(['drain','mend','guard'].includes(m.fx)){
-   const d=1.32-p;z.ellipse(d,0,.16,.065,phase*4,0,2*Math.PI);
-   z.moveTo(d,0);z.quadraticCurveTo(d+.26,.38,d+.5,.14)
+   const d=1.32-p;
+   z.moveTo(d,0);z.quadraticCurveTo(d+.18,-.23,d+.5,-.04);
+   z.quadraticCurveTo(d+.29,.17,d,0);z.closePath();
+   z.moveTo(d,0);z.lineTo(d+.34,-.026)
   }else if(['swift','lucky','hex','purge'].includes(m.fx)){
    z.moveTo(.1,-.24);z.quadraticCurveTo(.56,p*.66,1.47*p,.16);z.lineTo(.72*p,-.04)
   }else if(['slow','burn','stun'].includes(m.fx)){

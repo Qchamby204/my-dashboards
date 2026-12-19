@@ -7,7 +7,7 @@ function linnIntro(){
   [0,'Which side of the river is this?'],
   [75,'West. Always has been. Only my brother sent me this. “Dear Linn, quit telling people I was born on the wrong bank.”'],
   [75,echo===0?'Kit tuned his half of this earring at the well. Now I can hear what the trees heard.':echo===1?'Yara showed me the rings you copied. One ran right through our kitchen.':'Kit wears one of Mum’s earrings on his uniform. When he’s close, mine picks up the most peculiar things.'],
-  ['From the earring','A kettle whistles. A boy yells over the rain. “Linn, get your feet off the ground!”',{notes:[392,587,740,494],bg:canopyArt(6)}],
+  ['From the earring','A kettle whistles. A boy yells over the rain. “Linn, get your feet off the ground!”',{bg:canopyArt(6)}],
   [75,'That was the night of the Squall. I remember the kettle falling over. I don’t remember what happened after.'],
   [75,'Come up to the roof. I need to know you can handle the change. In the storm, the slower partner gets to go first.',{bg:canopyArt(5),partner:133}]
  ],()=>forestDuel(0),'Spar with Linn',()=>fernRoom(0))
@@ -22,10 +22,10 @@ function linnAfter(){
  ],fernBook,'Choose a trail')
 }
 const lostVoices=[
- [[81,'One for the kettle. One for Kit. One more if he promises to stop whistling.'],[81,'If I tap this spoon on the chimney, maybe he’ll hear it.'],['On the roof','Bumblet lands on Linn’s hand. The brass rings three times. Something huge below the house taps back.',{notes:[587,587,587],partner:135}]],
+ [[81,'One for the kettle. One for Kit. One more if he promises to share.'],[81,'If I tap this spoon on the chimney, maybe he’ll hear it.'],['On the roof','Bumblet lands on Linn’s hand. The brass rings three times. Something huge below the house taps back.',{partner:135}]],
  [[20,'An oak seed split the kitchen tiles right down the middle. I was here with a broom, trying to sweep up an entire tree.'],[77,'What did it grow into?'],[20,'Legs, I think. The last I saw of the place, I was standing in a very clean square of dirt.']],
  [[82,'I put my boat in the gutter. I thought if I followed it I’d get down to the mill.'],[82,'But the boat went up the drainpipe. Then the whole river went under the house.'],['Under the stairs','A small hand grabs the hem of a yellow scarf. The other holds a little wooden mast.']],
- [[82,'Linn, get your feet off the ground!'],[81,'Get up here, you idiot! Give me your hand.'],['At the window','The floor tips. Kit’s boat slips through a crack. Beneath the window a forest of pink flowers rises out of the river.',{shake:true,notes:[392,494,587,784]}],[82,'Look! It’s carrying the house!'],[81,'If Mum asks, you did this.'],[82,'Can I tell her twice?']]
+ [[82,'Linn, get your feet off the ground!'],[81,'Get up here, you idiot! Give me your hand.'],['At the window','The floor tips. Kit’s boat slips through a crack. Beneath the window a forest of pink flowers rises out of the river.',{shake:true}],[82,'Look! It’s carrying the house!'],[81,'If Mum asks, you did this.'],[82,'Can I tell her twice?']]
 ];
 const keepsakeText=['Linn tapped a silver spoon on the chimney. Three knocks came back.','Alder saw an oak seed put roots through the kitchen floor.','Kit’s toy boat went up the drainpipe as the river passed under the house.'];
 function fernAlbum(){
@@ -109,10 +109,10 @@ function stagCall(){
   return modal('The flowering crown','<div class="stack"><div class="fernHab hiddenStag" style="--wood:url(fern/r7.webp)">'+img(141)+'</div><p>Carry a pink petal home from each story trail. Finish Linn’s story and bring the Grove Crest.</p>'+
   [...skyNames.slice(0,4),'A home for the house','Grove Crest'].map((n,i)=>'<b>'+ico((i===4?f.ending:i===5?S.crests>=4:f.petals&1<<i)?'check':'pin')+' '+n+'</b>').join('')+btn('Treetop trails','skyList()','primary')+'</div>',()=>fernRoom(5))
  }
- fernStory(7,[['Moonwater','The four petals drift into the pool. The reflection of a tree lifts its head.'],[83,'That’s the sound the house made when I tapped the chimney.',{partner:141,notes:[587,587,587]}],[20,'Guard on turn three. Watch for a gap in Floravelle’s petals.',{partner:141}]],()=>forestDuel(2),'Approach Floravelle')
+ fernStory(7,[['Moonwater','The four petals drift into the pool. The reflection of a tree lifts its head.'],[83,'That’s the sound the house made when I tapped the chimney.',{partner:141}],[20,'Guard on turn three. Watch for a gap in Floravelle’s petals.',{partner:141}]],()=>forestDuel(2),'Approach Floravelle')
 }
 function stagEnd(){
- fernStory(7,[[83,'Somebody’s at the door.'],['Three taps','The sound comes from the very top of the house.',{notes:[587,587,587],partner:141}],[18,'We’re going to need a much bigger door.']],fernBook,'Return home')
+ fernStory(7,[[83,'Somebody’s at the door.'],['Three taps','The sound comes from the very top of the house.',{partner:141}],[18,'We’re going to need a much bigger door.']],fernBook,'Return home')
 }
 
 function forestDuel(k){
@@ -157,7 +157,7 @@ function eraDesk(){
 }
 function shiftWeather(){
  const g=B?.squall;if(busy||!g?.charges||g.ready>B.turn)return;
- g.shift++;g.charges--;g.ready=B.turn+2;closeUI();paintEra();flash();song(inSquall()?[587,494,330]:[330,494,587]);
+ g.shift++;g.charges--;g.ready=B.turn+2;closeUI();paintEra();flash();fieldCue('water');
  tell(inSquall()?'Storm • Slower wildlings act first. Hits are stronger.':'Daylight • Normal speed and damage.');save()
 }
 function paintEra(){

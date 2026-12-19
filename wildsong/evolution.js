@@ -142,8 +142,8 @@ function playEvolution(stage,e,family,reveal){
  const motion=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)');
  // Keep audio on the same clock as the picture. A resumed tab must not play
  // missed cues over the result, or fire a second callback after a skip.
- const cues=[[.08,()=>cry(e.from)],[.79,()=>song([294,440,587,659,784],.04)],
-  [1.68,()=>song([392,494,587,784,988],.04)],
+ const cues=[[.08,()=>cry(e.from)],[.79,()=>seaScore.fx('sand',0,.55,.078,0,4)],
+  [1.68,()=>seaScore.fx('clash',0,.46,.067,0,-8)],
   [2.16,()=>tone(117,.29,.087,'sine')]];
  function tick(now){
   if(!live())return;

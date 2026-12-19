@@ -15,11 +15,11 @@ const fieldCases=[
  repair:'The gates alternate between inlets and drains. Fill the nursery to the blue line.',
  end:'We heard the first shell crack at sundown. The whole village had come to listen. Guess who got to carry the first hatchling out to sea?'},
  {name:'A breath of glass',actor:19,device:'Annealing oven',tracks:['Cold chimney','Glass feathers','Old smokehouse'],animal:73,
- start:'When the glass workers lost their voices, they learned to talk by tapping coloured panes. The panes are cracking faster than we can replace them.',
+ start:'The kiln windows guide the flocks through the smoke. Yesterday the last green pane went dark, and our kiln tender never came home.',
  lead:['The chimney is cold. A trail of tiny glass curls leads off through the orange trees.','There’s a perfect little feather in the ash. Smoke from the abandoned house rises and falls like breath.'],
- found:'The kiln tender is sheltering under the last intact pane. You tap twice against the glass. Two tiny knocks answer from the other side.',
+ found:'Two small eyes peer through a blanket of soot. You clear a gap under the pane and the little kiln tender squeezes through.',
  repair:'The panes need to cool from the centre out. Balance the furnace by lighting every vent.',
- end:'I tapped “good morning” against the new window. Somebody three streets over tapped back “you’re late”. I’ve missed that.'},
+ end:'That first flock flew straight home. Our kiln tender spent the rest of the night polishing the green pane with its tail.'},
  {name:'The book that walked',actor:20,device:'Printing press',tracks:['Paper scraps','Inky petals','Bindery'],animal:82,
  start:'The archive’s only field guide grew legs and walked out in the night. I’d like it back before it eats the index.',
  lead:['Tiny holes run right down the margin. The paper smells of mint. There’s a drop of ink on every third leaf.','The last inky leaf is folded like a page. Someone’s been taking botany lessons in the bindery.'],
@@ -38,12 +38,12 @@ const fieldCases=[
  found:'The assistant hid the broken lens. You turn the two halves until their edges meet. A ribbon of green light runs across both your faces.',
  repair:'The cold bath seals the split. Measure the exact amount of meltwater before the lens freezes.',
  end:'The star was a reflection of our own lantern. We left the crack in the lens. Now the whole sky has a little green seam.'},
- {name:'The audience of one',actor:22,device:'Shadow screen',tracks:['Prop trunk','Purple dust','Costume room'],animal:100,
- start:'Every night one ticket sells. Every night one empty seat applauds. Our puppeteer quit this morning, and the curtain won’t lift.',
- lead:['A pair of folded wings has vanished from the trunk. The velvet lining has rubbed off in the grass.','Five prints in the purple dust, then nothing. Two bright eyes blink behind a costume room window.'],
- found:'The smallest member of the company has been doing every part from behind the curtain. You offer to watch a rehearsal. It performs three encores.',
- repair:'The costumes and their shadows have slipped apart. Find each matching pair.',
- end:'Our new star got a standing ovation. The applause from the empty seat? A loose shutter. We sold it a season ticket.'},
+ {name:'The missing lantern',actor:22,device:'Shadow screen',tracks:['Lamp case','Purple dust','Watch room'],animal:100,
+ start:'Every dusk I light a lantern for the last boat home. Today I opened the case and found a handful of purple dust.',
+ lead:['Something slipped in through the hinge. A little trail of purple dust crosses the grass.','Five tracks, then nothing. The next print is on the sill, right under the watch room window.'],
+ found:'A tiny wildling has dragged the lantern inside. Behind it, smaller shadows crowd the door. They’re trying to reach the pier.',
+ repair:'The glass panels fell out of the lantern. Match each pair to get the beam back.',
+ end:'They filed down to the water in a perfect line. The last one turned around and wiped its dusty feet on my mat.'},
  {name:'Noon at midnight',actor:18,device:'Solar mirror',tracks:['Brass case','Sunflowers','Gardener’s hut'],animal:103,
  start:'All the sundials point towards the tower. That’s fine at noon. Try explaining it to the gardeners when the flowers open at midnight.',
  lead:['The case should hold a golden pointer. Only a single sunflower seed is left.','A row of flowers has turned its back on the sun. All of them are looking towards a little white cottage.'],
@@ -138,12 +138,12 @@ function meetArtisan(){
   return modal(mainSpire(i),'<div class="stack"><div class="dialogue">'+img(id,'mini')+'<p>'+d.end+'</p></div><p>'+names[id]+' visits this place now. '+(rare?'It returns whenever you want another match.':'The first one you befriend here has a rare glow.')+'</p>'+btn('Meet '+names[id],'groveEncounter()','primary')+btn('Map of discoveries','coastChart()','small')+'</div>')
  }
  if(trackStage()===3&&has('repaired')){
-  fieldScene([[d.actor,d.end,{partner:d.animal,notes:sealSong[i]}],[4,'Look up! The roof is glowing. Something’s come in to land. I’ll stand back. You’ve earned this one.',{partner:reserveSpecimen(i)}]],()=>{
+  fieldScene([[d.actor,d.end,{partner:d.animal}],[4,'Look up! The roof is glowing. Something’s come in to land. I’ll stand back. You’ve earned this one.',{partner:reserveSpecimen(i)}]],()=>{
    flag('restored');flag('fieldStart');markField(false);
    const all=areas.every((_,j)=>has('restored',j));
    S.items.prism+=all?14:4;S.coins+=all?1400:400;
    if(all)S.flags.goldenCompass=1;
-   save();showMap();flash();song([392,494,587,784,988,1175]);
+   save();showMap();flash();fieldCue('latch');
    msg(all?'Golden Compass':mainSpire(i)+' restored','<p>'+ (all?'All eight landmarks restored! The Golden Compass opens every air stop. You earned 1,400 coins and 14 Prism crystals.':'You earned 400 coins and four Prism crystals.')+'</p><p>A glowing '+names[reserveSpecimen(i)]+' is waiting for you. Come back any time if it gets away.</p>'+btn('Meet it later','closeUI()','wide small mt'),groveEncounter,'Meet '+names[reserveSpecimen(i)])
   },'Restore the landmark',bgLocal(),false);return
  }
@@ -169,7 +169,7 @@ function followPrint(n){
  const lines=n===2?[[0,d.found,{partner:d.animal}],[d.actor,'I’ll take it back to '+mainSpire(S.i)+'. There’s a warm spot for it right by the door.']]:[[4,d.lead[n]]];
  fieldScene(lines,()=>{
   flag('paw'+n+'-');flag('fieldStart');markField(true);
-  if(n===2)S.items.seed+=2;song([440,554,659]);
+  if(n===2)S.items.seed+=2;fieldCue('latch');
   nextLead(n===2?'Safe • Two wake seeds':'Tracks • '+(n+1)+'/3')
  },n===2?'Help '+names[d.animal]:'Mark the trail',routeArt(S.i))
 }
@@ -180,7 +180,7 @@ function frontierAction(id){
   const n=p.cache;if(!active(p))return true;
   const item=['prism','seed','repel','brew','lure','prism'][n],amount=[2,2,3,2,2,3][n];
   flag('satchel'+n+'-');S.items[item]+=amount;S.coins+=75;
-  setCell(p.x,p.y,':');trailCache=null;save();nearby();song([494,659,784]);
+  setCell(p.x,p.y,':');trailCache=null;save();nearby();fieldCue('latch');
   msg('Supply cache','<img src="dawn/chest.webp" width="90" alt=""><p>'+things[item][0]+' × '+amount+' and 75 coins.</p><small class="mt">'+cacheScore()+' of 6 caches found on '+locationData().n+'.</small>');return true
  }
  if(p.print!==undefined){followPrint(p.print);return true}
@@ -194,7 +194,7 @@ function frontierAction(id){
  case 'boathouse':openAir(4);break;
  case 'bazaar':case 'supply':shopUI();break;
  case 'inn':case 'campfire':case 'highspring':case 'oldcamp':case 'underground':{
-  healAll();song([392,523,659,784]);
+  healAll();fieldCue('water');
   const buffet=id==='campfire';if(buffet){S.quiet=60;save()}
   msg(p.label,'<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Everyone recovered HP and move uses.'+(buffet?' A hot meal keeps wild encounters away for 60 steps.':'')+'</p>');break
  }
@@ -307,7 +307,7 @@ function tapDevice(j){
   q.pair.push(j);
   if(q.pair.length===2&&q.m.tiles[j]===q.m.tiles[q.pair[0]]){q.v|=1<<j|1<<q.pair[0];q.pair=[]}
  }else q.v=moveDevice(q.m,q.v,j);
- q.turns++;if(fixedDevice(q.m,q.v))song([392,494,587,784]);else tone(360+j*29);
+ q.turns++;fieldCue(fixedDevice(q.m,q.v)?'latch':'wood');
  renderWorkshop()
 }
 function saveDevice(){

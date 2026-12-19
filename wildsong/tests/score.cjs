@@ -3,7 +3,7 @@ const readLocal=file=>fs.readFileSync(require('node:path').join(__dirname,'..',f
 const modfiles=Array.from(readLocal('index.html').toString().matchAll(/<script src="([^"]+)"/g),m=>m[1].split('?')[0]);
 assert(modfiles.includes('score.js'));
 const nodes={},el={value:'Rowan',innerHTML:'',style:{setProperty(){}},setAttribute(){},append(){},getContext(){return this},fillRect(){},drawImage(){},remove(){},animate(){return {}},querySelector(){return null},classList:{toggle(){}},dataset:{}};
-let timer,storage={},events=[];
+let timer,storage={},events=[],cries=[];
 class Param{
  value=0; vals=[];
  setValueAtTime(...a){assert(a.every(Number.isFinite),'bad parameter');this.value=a[0];this.vals.push(a)}
@@ -15,7 +15,7 @@ class Param{
 class Node{
  gain=new Param();threshold=new Param();knee=new Param();ratio=new Param();delayTime=new Param();pan=new Param();frequency=new Param();playbackRate=new Param();
  connect(n){this.node=n}
- start(t,offset){this.t=t;this.offset=offset}
+ start(t,offset){if(this.buffer?.samples)cries.push(this.buffer.samples);this.t=t;this.offset=offset}
  stop(t){assert.ok(t>this.t);events.push({t:this.t,offset:this.offset,length:t-this.t,rate:this.playbackRate.vals[0]?.[0],vol:this.node.gain.vals[1][0]})}
 }
 class AudioContext{
@@ -27,6 +27,10 @@ class AudioContext{
  createStereoPanner(){return new Node()}
  createOscillator(){return new Node()}
  createBufferSource(){return new Node()}
+ createBuffer(channels,n,rate){
+  assert.equal(channels,1);assert(rate>=16000&&n/rate<.4);
+  return {samples:new Float32Array(n),getChannelData(){return this.samples}}
+ }
  async decodeAudioData(data){assert(data.length>200000);return {duration:40}}
 }
 const context=vm.createContext({console,assert,setTimeout,clearTimeout,innerWidth:400,innerHeight:760,devicePixelRatio:1,performance,localStorage:{setItem(k,v){storage[k]=v},getItem(k){return storage[k]}},
@@ -67,9 +71,16 @@ setImmediate(()=>{
  }
  run('document.querySelector=()=>null');assert.equal(run('seaScore.cue()'),12);
  events=[];run('for(let id=1;id<=speciesTotal;id++)cry(id);');
- assert.equal(events.length,282*4);
- run('setSound(false);cry(1,true);song([392,440,494])');
- assert.equal(events.length,282*4);assert.equal(storage['ws.sound'],'off');
+ assert.equal(events.length,0);assert.equal(cries.length,282);
+ for(const wave of cries){
+  assert.equal(Math.abs(wave[0]),0);assert.equal(Math.abs(wave.at(-1)),0);
+  assert(wave.every(x=>Number.isFinite(x)&&Math.abs(x)<.65));
+  assert(wave.some(x=>x>.05)&&wave.some(x=>x<-.05))
+ }
+ assert.equal(new Set(cries.map(a=>a[152])).size,282);
+ run('document.hidden=true;cry(1);document.hidden=false');
+ run('setSound(false);cry(1,true);fieldCue("metal")');
+ assert.equal(events.length,0);assert.equal(cries.length,282);assert.equal(storage['ws.sound'],'off');
  run('setSound(true);mode="map";S.i=0;S.flags={};S.crests=0;S.chapter={};seaScore.cut()');
  events=[];advance(6);const before=events.length;
  events=[];run('S.crests=1;S.chapter[0]={choice:1};seaScore.cut()');advance(6);
@@ -80,6 +91,6 @@ setImmediate(()=>{
   assert(events.length>at);assert(events.every(e=>e.rate>0&&e.rate<5))
  }
  run('reel=null;chapterSound=false');
- const loaded=events.length;run('musicOnlyOff=true');advance(5);assert.equal(events.length,loaded);run('cry(1,true)');assert.equal(events.length,loaded+4);
+ const loaded=events.length;run('musicOnlyOff=true');advance(5);assert.equal(events.length,loaded);run('cry(1,true)');assert.equal(events.length,loaded);assert.equal(cries.length,283);assert.deepEqual(cries.at(-1),cries[0]);
  console.log(total,'score events, all cries, mute and layering passed')
 })

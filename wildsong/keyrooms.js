@@ -35,7 +35,7 @@ function keyRest(){
  modal('The changing tide','<div class="stack"><p>The tide changes every 135 steps on Coral Key. Rest until the light changes to discover different wildlings and secrets.</p>'+keyWaters.map((t,i)=>'<button class="caseLine" onclick="setKeyTide('+i+')">'+ico(['sun','drop','moon'][i])+'<span>'+t+'<small>'+['Cupkin in the pools • Open the shell bed','Flitfin riding the spray • Dive with the current','Jellume in the shallows • Trace the stars'][i]+'</small></span>'+(i===tideTurn()?ico('check'):'')+'</button>').join('')+'</div>',keyBook)
 }
 function setKeyTide(j){
- reefState().phase=(j*135-S.steps%405+405)%405;save();hud();song([330,494,659]);keyBook()
+ reefState().phase=(j*135-S.steps%405+405)%405;save();hud();fieldCue('paper');keyBook()
 }
 function reefCoaches(){
  modal('Reef trainers','<div class="stack"><p>Find three local trainers on the coastal paths. Win every match to earn silver fins and move 25% faster on a dive.</p>'+[14,15,16].map(n=>{
@@ -46,7 +46,7 @@ function reefStory(n,rows,after=keyBook,label='Continue',leave=closeUI){
  reelStart('Coral Key   /   The Borrowed Sea',keyArt(n,'r'),rows,after,{ok:label,exit:leave})
 }
 function pearls(n){
- const s=reefState();s.pearls=(s.pearls||0)+n;save();if(n>0)song([440,659,880])
+ const s=reefState();s.pearls=(s.pearls||0)+n;save();if(n>0)fieldCue('paper')
 }
 function reefStore(){
  const s=reefState(),items=[['prism','Prism crystal','A better chance to befriend wildlings.',3],['brew','Moon nectar','Restore one partner’s health.',2],['tank','Brass cylinder','Permanent • 50% more air per dive.',12],['sight','Star compass','Permanent • Lost stars appear on the chart.',9],['ribbon','Pearl streamers','Permanent • A silver wake when riding the current.',6]];
@@ -58,7 +58,7 @@ function spendPearls(j){
  const s=reefState(),k=['prism','brew','tank','sight','ribbon'][j],price=[3,2,12,9,6][j];
  if(!(s.pearls>=price)||j>1&&s[k])return;
  if(j>1)s[k]=true;else S.items[k]++;
- pearls(-price);song([494,587]);reefStore()
+ pearls(-price);fieldCue('paper');reefStore()
 }
 function keyRoomMessage(k,title,text){msg(title,text,()=>visitKeyRoom(k),'Back')}
 rooms.push(

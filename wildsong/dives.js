@@ -181,7 +181,7 @@ function diveAdvance(d,z,dt){
  }else if(z.trail.length)z.trail.shift();
  if(d.race){
   if(seaDistance(d,raceRings[d.race.at])<54){
-   z.goal=null;tone(330+d.race.at*69,.19,.045,'triangle');d.race.at++;
+   z.goal=null;fieldCue('water');d.race.at++;
    if(d.race.at===raceRings.length){raceFinish();return false}
   }
   return

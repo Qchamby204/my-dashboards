@@ -55,7 +55,7 @@ function duetBoard(changes=null){
  };
  const rule=p.charge>=3?'Sweep ready • Hit both rivals':'Both hit one rival for a bonus. Cover protects both.';
  const action=(n,t,x,locked=false)=>'<button onclick="orderPair('+n+')" '+(locked?'disabled':'')+'><b>'+t+'</b><small>'+x+'</small></button>';
- festivalPanel(safeText(p.title),'<div class="pairLayout"><section class="pairArena" style="--duobg:url('+(p.kind==='coach'?coalArt(6,'r'):p.kind==='archive'?keyArt(6,'r'):roomPic(p.kind==='wreck'?5:7))+')"><div class="pairRow">'+p.them.map((m,j)=>member(m,j,true)).join('')+'</div><div class="pairBanner">Turn '+p.turn+' &nbsp; • &nbsp; '+ico('volt')+' Charge '+p.charge+'/3</div><div class="pairRow allies">'+p.us.map((m,j)=>member(m,j,false)).join('')+'</div></section><div class="pairPlan stack"><div class="pairReport" role="status">'+safeText(p.report)+'</div>'+
+ festivalPanel(safeText(p.title),'<div class="pairLayout"><section class="pairArena" style="--duobg:url('+(p.kind==='coach'?coalArt(6,'r'):p.kind==='archive'?keyArt(6,'r'):roomPic(p.kind==='wreck'?5:7))+')"><div class="pairRow">'+p.them.map((m,j)=>member(m,j,true)).join('')+'</div><div class="pairBanner">Turn '+p.turn+' &nbsp; • &nbsp; '+ico('volt')+' Charge '+p.charge+'/3</div><div class="pairRow allies">'+p.us.map((m,j)=>member(m,j,false)).join('')+'</div></section><div class="pairPlan stack"><div class="pairReport" role="status">'+safeText((p.report||'').replace(/^Duet!/, 'Sweep!'))+'</div>'+
  '<div class="line"><b>'+safeText(a.name)+'</b>'+type(affinity[a.id])+'</div><div class="pairOrders">'+
  action(0,moves['s'+a.id].name,pairPower(a,b)+' damage')+action(1,'Quickstep','18 • Hits first')+action(2,'Cover','Block 65% • +1 charge')+action(3,'Sweep','48 to both • 3 charge',p.charge<3||p.orders.some(o=>o?.move===3))+'</div><small>'+rule+'</small>'+
  '<div class="grid">'+btn('Undo order','undoPair()','small',!p.orders.some(Boolean))+btn('Pause','pairLeave()','small sea')+'</div></div></div>',pairLeave,true)
@@ -65,7 +65,7 @@ function orderPair(move){
  const s=pairHome(),p=s.pair;
  if(!p||move===3&&(p.charge<3||p.orders.some(o=>o?.move===3)))return;
  const i=currentSinger(p);if(i<0)return;
- p.orders[i]={move,target:p.target};tone(440+i*147,.16,.04,'triangle');
+ p.orders[i]={move,target:p.target};battleSfx.settle();
  if(currentSinger(p)>=0){save();return duetBoard()}
  const cover=p.orders.some(o=>o?.move===2),combo=p.orders.filter(o=>o&&o.move<2).length===2&&p.orders[0].target===p.orders[1].target;
  const before=[p.them,p.us].map(side=>side.map(m=>m.hp));

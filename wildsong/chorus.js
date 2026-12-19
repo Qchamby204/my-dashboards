@@ -177,8 +177,8 @@ function ringTap(id,j){
  if(!atCrown(z)||!foundLair(id)||awakened(id))return;
  const {start,full,notes,current}=ringScore(z),m=j<0?start:current^notes[j];
  S.flags['lights'+id]=m;
- if(m!==full){save();tone(262*2**((j+z.isle)/12));return ringBoard(id)}
- S.flags['awake'+id]=1;save();song([392,523,659,784,988]);flash();
+ if(m!==full){save();battleSfx.settle();return ringBoard(id)}
+ S.flags['awake'+id]=1;save();battleSfx.rise();flash();
  reelStart(z.place,lairArt(id),[[z.title,z.reveal,{partner:id,shake:true}]],()=>crownReady(z),{ok:'Approach'})
 }
 function crownReady(z){
@@ -191,7 +191,7 @@ function fightCrown(id){
 }
 function crownMemory(id){
  const z=legendById(id);
- reelStart('Signal '+(z.isle+1)+' of 7',lairArt(id),[[z.n,z.memory,{partner:id,notes:[330,494,659]}]],crownCount()===7?signalEnd:crownBook,{ok:crownCount()===7?'The last light':'Trace the signal'})
+ reelStart('Signal '+(z.isle+1)+' of 7',lairArt(id),[[z.n,z.memory,{partner:id}]],crownCount()===7?signalEnd:crownBook,{ok:crownCount()===7?'The last light':'Trace the signal'})
 }
 function signalEnd(){
  if(crownCount()!==7)return;
@@ -201,6 +201,6 @@ function signalEnd(){
   [4,'There was a name scratched under the seat of that little boat. I always thought it belonged to the builder.'],
   ['A child’s handwriting','“If you see a light, shine yours back.”'],
   [0,'I think somebody was trying to tell them the boat made it home.'],
-  ['Across the Wildfront Isles','You shade the lantern with your hand. One long flash. Seven lights answer, all the way back to Bellhaven.',{notes:[294,330,370,440,494,554,659,880]}]
+  ['Across the Wildfront Isles','You shade the lantern with your hand. One long flash. Seven lights answer, all the way back to Bellhaven.']
  ],()=>{if(!S.flags.sevenLights){S.flags.sevenLights=1;S.items.prism+=7;save();toast('Seven prism crystals received')}crownBook()},{ok:first?'Collect 7 prism crystals':'Back to the Crowns'})
 }

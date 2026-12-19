@@ -63,7 +63,7 @@ function portGo(id){
  closeUI();toast((p.label||'Trail')+' • '+Math.round(Math.hypot(x,y))+' paces '+d)
 }
 function giveTickets(n){
- const s=portState();s.tokens=(s.tokens||0)+n;save();song([494,587,740])
+ const s=portState();s.tokens=(s.tokens||0)+n;save();fieldCue('paper')
 }
 function festivalSceneAt(n,rows,end=portBoard,label='Continue'){
  reelStart('Bellhaven   /   The Last Lantern',roomPic(n),rows,end,{ok:label,exit:closeUI})
@@ -144,7 +144,7 @@ function returnLight(replay=false){
  [48,'I used to make him go to bed before the fireworks. I thought he was scared of the noise.'],
  [53,'I hated the bit afterwards. Everybody going home.'],
  [48,s.choice===1?'Then come home with me. I live in the bakery attic now. Fair warning, the roof leaks.':'I’ll light your lantern every evening. If you’re keeping watch, somebody ought to keep watch with you.'],
- ['The ninth lantern',s.choice===1?'A second shadow joins Nix at the attic window. Across the harbour, every other window lights up in reply.':'A pale fin lifts the lantern out of the water. Nine sparks fly up from the ship. The last hangs in the air until Nix waves back.',{notes:[392,494,587,784,988]}],
+ ['The ninth lantern',s.choice===1?'A second shadow joins Nix at the attic window. Across the harbour, every other window lights up in reply.':'A pale fin lifts the lantern out of the water. Nine sparks fly up from the ship. The last hangs in the air until Nix waves back.'],
  [54,'Look at your partner’s eyes. When a starter reaches its final form, take it into battle at full Charge. You can wake the light inside it.']
  ],()=>{if(replay)return playStage();msg('The Last Lantern','Starter awakening unlocked. You won 12 tickets. Return to the wreck for Veilray, or take on the Crest Cup after your first crest.',closeUI,'Watch the fireworks')},'Light the sky')
 }

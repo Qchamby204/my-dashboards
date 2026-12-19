@@ -3,7 +3,7 @@
 // coast (Tam visits two), so meeting either traveller first tells one story.
 const travellerTalk=(()=>{
  // The last line in each branch belongs to the OTHER walker.
- const branch=(label,hero,answer,again,neighbour,mood='open',notes)=>({label,hero,answer,again,neighbour,mood,notes});
+ const branch=(label,hero,answer,again,neighbour,mood='open')=>({label,hero,answer,again,neighbour,mood});
  const chat=(title,question,a,b)=>({title,question,replies:[a,b]});
  const streets=[
   [
@@ -37,26 +37,26 @@ const travellerTalk=(()=>{
      'Two buns. One for the keeper. I’ll ink the windows in yellow.',
      'The children named our island Butter Bay. It’s on every chart in the school.',
      'I’ve had six orders for buns from Butter Bay. Where on earth is it?','laughing')),
-   chat('The tea fleet','Every cup came home. The teapot’s still at sea. How do you call a teapot?',
-    branch('Whistle','What about that little noise a kettle makes just before it boils?',
-     'Shh. Hear it? There’s a reply under the pier. Oh, it’s a very pleased Bubbler.',
-     'Bubbler whistles at teatime now. I set out an extra saucer.',
-     'Auntie Su’s tea whistle brought a whole school of Bubblers to my window.','open',[0,2,3]),
-    branch('Tap a spoon','Tap the china twice. My crew knows that means tea.',
-     'Clink, clink. Look by that mooring! A handle just came up through the foam.',
+   chat('The tea fleet','Every cup came home. The teapot’s still at sea. Where should I look?',
+    branch('Watch the bubbles','See those bubbles? They’re coming up in a neat little ring.',
+     'There’s my teapot! A Bubbler has its nose in the spout. I think it wants a refill.',
+     'Bubbler comes for tea now. I set out an extra saucer.',
+     'Auntie Su asked for a bigger teapot. A whole school of Bubblers came to tea.','open'),
+    branch('Check the shallows','Look in the shallows. That patch of sand has a spout.',
+     'You’re right! Look by that mooring. A handle just came up through the foam.',
      'The teapot came home full of sand. It’s growing a lovely little palm.',
-     'I put a palm tree on the chart where Su fished out that pot.','resolved',[2,2]))
+     'I put a palm tree on the chart where Su fished out that pot.','resolved'))
   ],[
    // Tam and Tobin, Cinder Cay
    chat('The apprentice','I need one quiet minute to mend this hinge. How do you keep a Cindlet busy?',
     branch('Swap jobs','Give Cindlet the big hammer. You take the little one.',
      'Pop, pop, pause. Just enough time to turn the hinge. There! And I’ve still got all my fingers.',
      'Cindlet’s running the day shift. We finish early and take two lunches.',
-     'Tam’s crew takes its orders from a tiny snout now. I saw them all stop for a scratch.','resolved',[0,0,2]),
+     'Tam’s crew takes its orders from a tiny snout now. I saw them all stop for a scratch.','resolved'),
     branch('A warm nap','Warm that hammer handle in your hands. See if it curls up.',
      'That worked. Small problem. My hammer’s under its chin.',
      'I carved a little wooden hammer for Cindlet to sleep on. It carries it everywhere.',
-     'I found a hammer with a pillow and a name tag outside Tam’s workshop.','open',[3,2,1,0])),
+     'I found a hammer with a pillow and a name tag outside Tam’s workshop.','open')),
    chat('Toast at altitude','My scarf smells like home. If I wash it, there goes Mum’s kitchen. What would you do?',
     branch('Keep a piece','There’s a loose tassel. Save it inside a letter.',
      'I’ll tuck it in the envelope with her recipe. Still says “as much flour as feels right”.',
@@ -92,11 +92,11 @@ const travellerTalk=(()=>{
     branch('Copy it','Two short pulls, one long. I’ll hold the reel.',
      'It’s copying us too. That’s the longest conversation I’ve had all week.',
      'I tried our signal this morning. Two kites answered from the other hill.',
-     'Rue taught me the tug for “home”. Every kite in the valley landed on my roof.','resolved',[0,0,3]),
+     'Rue taught me the tug for “home”. Every kite in the valley landed on my roof.','resolved'),
     branch('Give it slack','Let the line out a little. I think Coilbug wants a lift.',
      'Up it goes! Wait, there’s a second one climbing down. Change of shift.',
      'The kite line’s a little railway now. Coilbug keeps trying to punch my ticket.',
-     'Rue’s running a kite railway. I played the departure whistle.','laughing',[0,1,2,3])),
+     'Rue’s running a kite railway. I punch the tickets.','laughing')),
    chat('Half a kite','The tail says “For Rue, with love”. If I untangle it, will you help me find the other half?',
     branch('Fly the tail','Tie it to my kite. Maybe Rue will recognise it from the hill.',
      'Look! The other half’s climbing up to meet it. That’s my grandmother’s tiny crooked stitching!',
@@ -137,11 +137,11 @@ const travellerTalk=(()=>{
      'A trail of little lights, right down the platform. I almost walked over them.',
      'I turn the lamp down at dusk now. The last train comes in between two rows of little paws.',
      'Vesper showed me a path through the fog. Even the littlest one made it home dry.','guarded')),
-   chat('Lost in the fog','All my bells sound alike. I can hear the flock, but how do I pick out the littlest one?',
-    branch('A second bell','A tiny second bell. Listen for the double ring.',
-     'There! Two rings right by my boot. The little one was hiding in my shadow.',
-     'The littlest one rings both bells to call me now. I think I’m part of the flock.',
-     'Every time I ring twice, Milo comes running. I’ve had to change my signal.','laughing'),
+   chat('Lost in the fog','The whole flock vanishes in this fog. How do I keep the littlest one in sight?',
+    branch('Watch the tracks','Look for the smallest tracks. They go right under your coat.',
+     'There! Two little hoofprints right by my boot. It was hiding in my shadow.',
+     'The littlest one follows my boot prints now. I think I’m part of the flock.',
+     'Milo and his little shadow left a trail halfway along the pier. I followed it home.','laughing'),
     branch('Offer a leaf','Hold out a leaf at ankle height. Who can reach it without bending down?',
      'One little nose peeking out of my sleeve. I thought that arm felt heavier.',
      'I carry a leaf in each pocket now. It’s a much quicker walk home.',
@@ -161,11 +161,11 @@ const travellerTalk=(()=>{
     branch('The first ferry','A horn, then the clatter of boots. Bellhaven on the first ferry out.',
      'There’s that terrible squeak as they lift the ramp. I’d know it anywhere.',
      'I sent the shell to the ferry crew. They sent back a tiny tin of oil.',
-     'Bay asked me for a quiet hinge. I can guess which ferry needs it.','laughing',[0,3,0]),
+     'Bay asked me for a quiet hinge. I can guess which ferry needs it.','laughing'),
     branch('Someone laughing','There’s a little laugh just as the waves roll in.',
      'My sister used to do that when we were small. She said it helped the tide find us.',
      'I sent my sister the shell. She mailed back a pair of tiny sand-covered boots.',
-     'Bay left a shell in my toolbox. It sounds like two kids splashing in a rock pool.','open',[3,2,1,0]))
+     'Bay left a shell in my toolbox. It sounds like two kids splashing in a rock pool.','open'))
   ]
  ];
  const key=(i,p)=>i+'-'+p.obj;
@@ -213,10 +213,9 @@ const travellerTalk=(()=>{
     S.travellerTalk[key(island,p)]=n;
     save();
     other.met=false;
-    const {hero,mood,answer,notes}=chosen;
+    const {hero,mood,answer}=chosen;
     rows.push([0,hero,{pair,expression:mood}],
      [id,answer,{...(p.road?{pair}:{partner:sideJobs[island][2]}),expression:mood==='guarded'?'open':mood,
-      notes:notes?.map(step=>sealSong[island][step]),
       choices:[['See you',()=>{}],['Local tips',directions]]}])
    }
    if(news)rows.push([id,news.neighbour,{pair,expression:'laughing'}]);

@@ -22,7 +22,7 @@ function firstShoreStep(){
 }
 function wreckRows(){
  return [
-  ['Twelve years ago','Eight floodgates slammed shut. Captain Ada turned the Lark across the gap to keep the last one open.',{bg:1,chimes:true,transmission:true,chapter:'The Great Squall'}],
+  ['Twelve years ago','Eight floodgates slammed shut. Captain Ada turned the Lark across the gap to keep the last one open.',{bg:1,gates:true,transmission:true,chapter:'The Great Squall'}],
   [5,'Ada! Cut the line! If you keep towing us, you’ll go under too!',{bg:1,expression:'hurt'}],
   ['A voice through the rain','Orlo, take Mira home. Keep the red channel clear. There are still young ones in the water.',{bg:1,shake:true}]
  ]

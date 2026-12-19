@@ -136,7 +136,7 @@ function meetCoal(k,grown=false){
 }
 function junOpening(){
  coalScene(0,[
-  ['Platform zero','A clock strikes six. Its minute hand takes one slow step backwards.',{notes:[523,494,440,392]}],
+  ['Platform zero','A clock strikes six. Its minute hand takes one slow step backwards.'],
   [66,'There you are. One ticket, paid in full. Watch your step.'],
   [0,'This ticket is twelve years old.'],
   [66,'And you’re still the first one here.'],

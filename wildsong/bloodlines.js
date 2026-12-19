@@ -90,7 +90,7 @@ familyRow(3,1,[27,37,50],[
 familyRow(3,3,[28,38,51],[
  'Plippet|Raindrop|mend|It lives in the last drop of rain caught in a folded leaf.',
  'Spraypad|Spring leap|swift|Each hop fills a new footprint with water.',
- 'Mistcroak|Mist chant|slow|It can hold its breath for the length of a summer storm.',
+ 'Mistcroak|Mist snare|slow|It can hold its breath for the length of a summer storm.',
  'Cascadron|Undercurrent|drain|It hollows a den in the cliff behind a waterfall. The floor is always dry.'
 ]);
 familyRow(3,9,[29,41,53],[

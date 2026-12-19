@@ -201,7 +201,14 @@ const fieldNature=(()=>{
   if(contact>2.19||p.h<1.57||t-lastDrop<720)return;
   const dress=p.dressing;
   if(!(p.obj>=4&&p.obj<=7||p.obj===30||dress==='tree'||dress==='bloom'||dress==='palm'||dress?.startsWith('biomes')))return;
-  fallen.push({x:p.x,y:p.y,t,h:h/u,w:w/u,side:p.x>tx?-1:1,seed:rd(p.x,p.y)*turn});
+  // A passing traveller stirs the canopy toward the nearest road shoulder.
+  // Freeze the landing in world coordinates, so turning at the next junction
+  // cannot drag an old shower of petals around the corner.
+  const lane=':='.includes(terrain(S.x,S.y));
+  const reach=lane?Math.max(0,1-.34/Math.max(.34,contact)):0;
+  const endX=lane?p.x+(S.x-p.x)*reach:p.x+(p.x>tx?-1:1)*(.19*w/u+.77);
+  const endY=lane?p.y+(S.y-p.y)*reach:p.y;
+  fallen.push({x:p.x,y:p.y,t,h:h/u,endX,endY,seed:rd(p.x,p.y)*turn});
   lastDrop=t
  }
  function finish(t,X,Y,u,view,palX){
@@ -213,14 +220,15 @@ const fieldNature=(()=>{
   const snow=S.i===5,glowing=S.i===6||S.i===2||S.i===4;
   for(const d of fallen){
    const row=d.y+.43,r=view?view.scale(row):u;
-   const x=X(d.x,row),y=Y(row);
+   const x=X(d.x,row),y=Y(row),landX=X(d.endX,d.endY+.26),landY=Y(d.endY+.26);
    if(x<-r*2||x>innerWidth+2*r||view&&!view.visible(row))continue;
    for(let j=0;j<7;j++){
     const f=(t-d.t-j*43)/1490;
     if(f<0||f>=1)continue;
     const a=d.seed+j*2.28+9*f;
-    const px=x+d.side*r*(.19*d.w+.77*f)+r*(.29*sin(a)+.075*j);
-    const py=y-r*d.h*(.6+.13*cos(j))*(1-f*f)-r*.22*sin(PI*f*2);
+    const drift=.24+.76*(1-(1-f)**2);
+    const px=x+(landX-x)*drift+r*(.22*sin(a)+.066*(j-3));
+    const py=y+(landY-y)*f*f-r*d.h*(.6+.13*cos(j))*(1-f*f)-r*.22*sin(PI*f*2);
     const k=Math.min(6.5,r*.095)*(1+.2*cos(a));
     if(obscures(px,py))continue;
     c.save();c.globalAlpha*=clamp(f*9)*clamp(4*(1-f));

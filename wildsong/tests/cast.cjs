@@ -8,6 +8,15 @@ const frame={},S={flags:{},crests:0},context=vm.createContext({
 });
 for(const f of ['story.js','cast.js','spirits.js','travellers.js'])vm.runInContext(read(f).toString(),context,{filename:f});
 const {portrait,roomFigure}=vm.runInContext('({portrait,roomFigure})',context);
+assert.equal(vm.runInContext('castNames[22]',context),'Navigator Rhea');
+const heard=[];
+Object.assign(context,{ctx:{},sound:false,seaScore:{fx:(...args)=>heard.push(args)}});
+context.fieldCue('paper');assert.equal(heard.length,0);
+context.sound=true;
+for(const material of ['paper','water','wood','metal','latch','gate'])context.fieldCue(material);
+assert.deepEqual(heard.map(a=>a[0]),['sand','water','block','anvil','block','anvil','clash','water']);
+assert(heard.every(([,frequency,duration])=>frequency===0&&duration<=.52));
+context.sound=false;
 const allPortraits=new Set();
 for(let id=0;id<=83;id++){
  if(id>0&&id<4)continue;
@@ -55,7 +64,7 @@ assert.equal(context.storyPortrait(57,'His chart case washed up empty.',{},2),'p
 assert.equal(context.storyPortrait(57,'Even toast.',{},2),'faces/57-0.webp');
 assert.equal(context.storyPortrait(27,'',{},2),'faces/27-0.webp');
 assert.equal(context.storyPortrait(50,'I baked twelve buns the night the Lark sailed.',{},2),'players/46.webp');
-assert.equal(context.storyPortrait(10,'It took the whole song.',{},2),'players/22.webp');
+assert.equal(context.storyPortrait(10,'It took the whole crossing.',{},2),'players/22.webp');
 assert.equal(context.storyPortrait(4,'',{mood:2},2),'faces/4-2.webp');
 assert.equal(context.storyPortrait(81,'',{},2),'faces/81-0.webp');
 assert.match(context.actorPicture(69,portrait(69)),/data-west/);
@@ -81,3 +90,23 @@ for(const expression of ['open','guarded','hurt','angry','laughing','resolved'])
 }
 assert.equal(seams.size,6);
 console.log('Cast passed. 81 portraits, 80 full figures, Keeper reactions, hero scarf, partners and postgame costumes.');
+// The pier lamp, compass and basket work with deferred, decoded and
+// reused sprites. A portrait's second load must not equip it twice.
+{
+ let loaded,draws=0;
+ const brush=new Proxy({}, {get:(_,key)=>key==='createLinearGradient'?()=>({addColorStop(){}}):()=>{draws++}});
+ const env={document:{addEventListener(type,listener){assert.equal(type,'load');loaded=listener},
+  createElement(type){assert.equal(type,'canvas');return {getContext:()=>brush,toDataURL:()=> 'data:image/png;base64,AA=='}}},Path2D:class {arc(){}}};
+ const gear=vm.runInNewContext(read('cast.js').toString()+'\nfieldGear',env);
+ for(const n of [22,46,54])for(const url of ['travellers/'+n+'.webp','faces/'+n+'-0.webp']){
+  const target={src:url,naturalWidth:0,naturalHeight:0,getAttribute(){return this.src}};
+  assert.equal(gear.equip(target,url),target);
+  target.naturalWidth=280;target.naturalHeight=330;
+  const before=draws,art=gear.equip(target,url);
+  assert(draws>before+15);assert.equal(art.naturalWidth,280);assert.equal(art.naturalHeight,330);
+  const done=draws;assert.equal(gear.equip(target,url),art);
+  loaded({target});assert(target.src.startsWith('data:image/'));loaded({target});assert.equal(draws,done)
+ }
+ const untouched={naturalWidth:345};
+ for(const name of ['players/46.webp','roster/22.webp','faces/14-0.webp','cards/54.webp','travellers/w2.webp'])assert.equal(gear.equip(untouched,name),untouched)
+}

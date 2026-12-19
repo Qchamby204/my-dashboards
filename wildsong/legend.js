@@ -23,11 +23,11 @@ const legends=[
  reveal:'A white cat steps out of its own reflection. Its twin tails sweep a bright green road all the way to the horizon.',
  power:'Polar veil slows your lead. A heavy blow lands every fourth turn.',after:'Wren finds an old drawing under the lens. Two little green lines, in a child’s hand, pointing all the way home.'},
  {id:54,isle:0,x:33,y:6,crest:8,base:60,ink:'#ffda78',icon:'wind',title:'The eye of the storm',place:'Skybell Temple',sign:'Sky',beat:2,
- rumour:'The last witness circled the first island, keeping the air still above the rescue boats. Listen for a bell high above the beacon.',
+ rumour:'The last witness circled the first island, keeping the air still above the rescue boats. Look for a shadow passing over the beacon.',
  hint:'On Bellhaven, cross to the north bank and find the beacon. Follow the path straight north past the crossroads. Look for gold light at the far end.',
  witness:4,line:'All this time we thought Mum sailed alone. Look at the back of the log. She drew three marks and a tiny pair of wings.',
  opening:'Read Ada’s marks in order. The green road guided us to the glass steps. Two lanterns took us out to sea. The wind carried us home.',
- reveal:'The bell swings without a sound. Far above the tower, a dragon draws its wings back and the sky inhales.',
+ reveal:'The beacon dims. Far above the tower, a dragon draws its wings back and the sky inhales.',
  power:'Storm shear removes your boosts. Guard even turns or be ready to switch.',after:'Mira opens the log. Under “Crew of the Lark” she writes four more names. She draws a little pair of wings beside the last.'}
 ];
 const legendById=id=>id===49?{id:49,isle:7,place:'Tideglass basin',beat:3,power:'Star tide strikes every third turn. Guard to build Charge.'}:id>=276?crowns[id-276]:id===141?{id:141,isle:3,place:'the Hollow Crown',beat:3,power:'The blossom tide strikes every third turn. Guard in the past or the present.'}:id===132?{id:132,isle:2,place:'Ashspire',beat:3,power:'Cantara strikes every third turn. A perfect guard earns 2 Charge.'}:id===123?{id:123,isle:1,place:'the northern arch',beat:3,power:'Astrava follows the alternating tide. Guard every third turn to withstand the wave.'}:legends.find(z=>z.id===id);
@@ -122,7 +122,7 @@ function visitLair(){
  const first=!foundLair(id);S.flags['lair'+id]=1;save();hud();
  if(awakened(id))return summon(id,true);
  if(!first)return openTrial(id);
- song([220,330,440,659]);flash();
+ battleSfx.rise();flash();
  reelStart('Hidden sanctuary   /   '+z.place,lairArt(id),[[z.witness,z.line],[z.title,z.opening]],()=>openTrial(id),{ok:'Inspect the altar',exit:closeUI})
 }
 function openTrial(id){trialState={id,water:[0,0],sequence:[],help:false,note:''};drawTrial()}
@@ -151,8 +151,10 @@ function drawTrial(){
 }
 function tryRune(n){
  const {id,water:v,sequence:q}=trialState;let ok=false;trialState.note='';
- const fail=s=>{trialState.note=s;q.length=0;tone(147,.3)};
- tone([330,392,440,494,523,659,784,880,988][n%9],.24);
+ const fail=s=>{trialState.note=s;q.length=0;battleSfx.impact(0,false,false)};
+ if(id===51)battleSfx.launch(3,false);
+ else if(id===52)battleSfx.impact(6,false,true);
+ else battleSfx.settle();
  if(id===51){
  if(n===0)v[0]=5;
  if(n===1)v[1]=3;
@@ -177,7 +179,7 @@ function tryRune(n){
  }else{
  if(q.includes(n))return;
  q.push(n);
- if(q.length===4){ok=q.join('.')==='53.52.51.54';if(!ok)fail('The bells fall silent. Try reading the log again.')}
+ if(q.length===4){ok=q.join('.')==='53.52.51.54';if(!ok)fail('The marks fade. Check their order in the log.')}
  }
  if(!ok)return drawTrial();
  S.flags['awake'+id]=1;S.items.prism+=2;save();trialState=null;flash();summon(id,false)
@@ -193,9 +195,9 @@ function summon(id,again){
  <div class="taleTitle"><div class="tiny gold">Legendary • ${z.place}</div><h1>${names[id]}</h1></div>
  <div class="legendFig">${mythicHalo(id)}${img(id)}</div>
  <div class="oath box"><p>${again?z.power:z.reveal}</p><div class="line">${type(affinity[id])}<b>Lv. ${level}</b><span>${ico('chime')}${S.items.chime+S.items.prism}</span></div>
- <small>${!again?'Two Prism crystals found. ':''}Guard a heavy hit or reach half HP to sing together.</small>
+ <small>${!again?'Two Prism crystals found. ':''}Guard a heavy hit or lower its HP to half to unlock Befriend.</small>
  <div class="actions">${btn('Leave','closeUI()','small')}${btn('Challenge','challengeLegend('+id+')','primary')}</div></div></div>`;
- song([[392,440,523,659,988],[196,294,392,587,784],[330,494,659,740,988],[220,330,440,554,659,880,1108,1320]][id-51])
+ cry(id)
 }
 function challengeLegend(id){
  const z=legendById(id),p=thingsMap.get('shrine');

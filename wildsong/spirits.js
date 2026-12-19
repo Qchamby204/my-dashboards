@@ -27,7 +27,7 @@ function resolveOffer(accept,all=false){
  let {m,k}=review.list[0];
  if(accept){
   if(chosenSlot<0||m.skills.includes(k))return;
-  m.skills[chosenSlot]=k;m.custom=true;song([494,659,988])
+  m.skills[chosenSlot]=k;m.custom=true;fieldCue('latch')
  }
  for(let pair of all?review.list:review.list.slice(0,1))pair.m.pending=pair.m.pending.filter(v=>v!==pair.k);
  review.list.splice(0,all?review.list.length:1);save();
@@ -188,11 +188,9 @@ function festivalScene(){
 function stageCues(r,bg,opts){
  let layer=$('filmCue');
  if(!layer){layer=document.createElement('div');layer.id='filmCue';over.querySelector('.cinema').append(layer)}
- layer.innerHTML=opts.pull?festivalScene():opts.chimes?stormLights():opts.hush?'<div class="hushBirds">'+[10,11,10].map(n=>img(n)).join('')+'</div>':'';
- if(opts.chimes){
-  const cue=r.n;
-  for(let j=0;j<9;j++)setTimeout(()=>{if(reel===r&&r.n===cue)tone(j<8?392:196,.58,.045,'sine')},280*j)
- }
+ layer.innerHTML=opts.pull?festivalScene():opts.gates?stormLights():opts.hush?'<div class="hushBirds">'+[10,11,10].map(n=>img(n)).join('')+'</div>':'';
+ // One gate slams and spray follows it. The line can be skipped at once.
+ if(opts.gates)fieldCue('gate')
 }
 function closeFace(id){
  return id===0||id>=4&&id<=47
@@ -219,7 +217,7 @@ function ribbon(i){
 }
 function stitchRibbon(i){
  if(S.coins<420||S.ribbons?.includes(i))return;
- S.coins-=420;perm(S.ribbons??=[],i);song([523,659,880]);ribbon(i)
+ S.coins-=420;perm(S.ribbons??=[],i);fieldCue('paper');ribbon(i)
 }
 function silkTrail(t,x,y,u){
  if(!Number.isInteger(S.dye)||!ribbonDyes[S.dye])return;

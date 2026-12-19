@@ -118,10 +118,14 @@ const trailMotion=(()=>{
   const elapsed=last?Math.max(0,t-last.t):Infinity;
   const landing=walking&&clock?0:pulse(elapsed/(buddy?104:84));
   const tilt=buddy?Math.sign(tx-p.x):dirs[dir][0];
-  const bank=tilt*(buddy?.106:.064)+(buddy?-.047:.024)*side;
+  // The centre walking cel is also the standing pose. Carry the forward
+  // lean through that passing frame so the torso never snaps upright
+  // between the two extended strides. On a pivot it follows velocity.
+  const forward=walking&&!buddy?fieldStride.lean():0;
+  const bank=tilt*(buddy?.106:walking?.014:.064)+(buddy?-.047:.017)*side;
   const glance=buddy&&!clock?pulse((elapsed-210)/520):0;
-  const angle=beat*bank+glance*tilt*.098;
-  const stretch=beat*(buddy?.071:.028)-landing*(buddy?.089:.052)+glance*.035;
+  const angle=forward*.052+beat*bank+glance*tilt*.098;
+  const stretch=beat*(buddy?.071:.019)-landing*(buddy?.089:.035)+glance*.035;
   const k=ride?.46:1;
   if(!angle&&!stretch)return;
   c.translate(x,y);c.rotate(angle*k);c.scale(1-stretch*k*.65,1+stretch*k);c.translate(-x,-y)

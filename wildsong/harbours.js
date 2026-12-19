@@ -88,7 +88,7 @@ function openHoist(id){
 function setLift(i){
  const d=liftDraft;
  if(!d||S!==d.save||!atHoist(d.id)||!over.innerHTML.includes('id="weigh"'))return;
- if(Number.isInteger(i)&&kilnWeights[i]){d.mask^=1<<i;tone(220+kilnWeights[i]*48,.12)}
+ if(Number.isInteger(i)&&kilnWeights[i]){d.mask^=1<<i;fieldCue('metal')}
  const open=has('kilnBalanced'),total=liftWeight(d.mask),tilt=open?0:lim((total-6)*2.1,-12,12);
  $('kilnBeam').style.setProperty('--tilt',tilt+'deg');
  const ready=open||total===6;
@@ -109,7 +109,7 @@ function takeHoist(){
  // Commit the landing before playing the ride, so backgrounding cannot
  // leave a player stranded between stations or trigger a second transfer.
  S.x=p.x;S.y=p.y+1;S.safe=Math.max(3,S.safe);S.ride='';save();showMap();
- song([330,494,659]);toast('Kiln lift · '+(p.id==='dockLift'?'Harbour':'Copperbend'));
+ fieldCue('latch');toast('Kiln lift · '+(p.id==='dockLift'?'Harbour':'Copperbend'));
  if(motionLow||quick)return;
  const el=document.createElement('div');el.className='liftTransit'+(p.id==='dockLift'?' reverse':'');
  el.innerHTML='<div><img alt="" src="'+wildlingSrc(lead().id)+'"><i></i></div>';

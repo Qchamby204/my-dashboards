@@ -6,7 +6,14 @@ const path = require('node:path');
 const {webcrypto} = require('node:crypto');
 const base = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(base, f));
-const root = 'https://example.org/my-dashboards/wildsong/';
+const branded = process.argv.includes('--wildfront');
+const shared = 'https://example.org/my-dashboards/wildsong/';
+const root = branded ? new URL('../wildfront/',shared).href : shared;
+function local(url){
+  const u = new URL(url,root);
+  assert.ok(u.href.startsWith(root) || u.href.startsWith(shared),u.href);
+  return path.join('..',u.pathname.slice('/my-dashboards/'.length));
+}
 let online = true;
 const saved = new Map(), events = {};
 const storage = {
@@ -17,8 +24,7 @@ const storage = {
 };
 async function fetch(url) {
   if (!online) throw Error('Disconnected');
-  assert.ok(url.startsWith(root));
-  return new Response(read(url.slice(root.length).split('?')[0]));
+  return new Response(read(local(url)));
 }
 function restart() {
   const self = {
@@ -29,12 +35,13 @@ function restart() {
   const env=vm.createContext({
     self, fetch, crypto:webcrypto, Response, URL, Blob, console,
     caches:{open:async()=>storage,keys:async()=>['another-app'],delete:()=>assert.fail('Unrelated cache')},
-    importScripts:f=>vm.runInContext(read(f).toString(),env)
+    importScripts:f=>vm.runInContext(read(local(f)).toString(),env)
   });
-  vm.runInContext(read('sw.js').toString(),env);
-  return vm.runInContext('GAME',env);
+  vm.runInContext(read(local('sw.js')).toString(),env);
+  return vm.runInContext('({...GAME,files})',env);
 }
 async function message(type) {
+  if(branded) type=type.replace('wildsong-', 'wildfront-');
   let response,done;
   events.message({source:{url:root},ports:[{postMessage:x=>response=x}],data:{type},waitUntil:p=>done=p});
   await done;
@@ -42,7 +49,7 @@ async function message(type) {
 }
 function load(file) {
   let response;
-  events.fetch({request:{url:root+file,method:'GET'},respondWith:r=>response=r});
+  events.fetch({request:{url:new URL(file,root).href,method:'GET'},respondWith:r=>response=r});
   return response;
 }
 (async()=>{
@@ -61,10 +68,19 @@ function load(file) {
   online=false;
   restart();
   assert.equal(await message('wildsong-check'),'ready');
-  assert.equal(await (await load('')).text(),read('index.html').toString());
+  const html=await (await load('')).text();
+  assert.equal(html,read(local('index.html')).toString());
+  if(branded){
+    for(const [,link] of html.matchAll(/(?:src|href)="([^"]+)"/g)){
+      const reply=await load(link);
+      assert.ok(reply,link);
+      assert.deepEqual(Buffer.from(await reply.arrayBuffer()),read(local(link)),link);
+    }
+  }
   for (const name of data.files) {
     const bytes=await (await load(name)).arrayBuffer();
-    assert.deepEqual(Buffer.from(bytes),read(name.split('?')[0]));
+    const dir=/^(?:[^/]+\.html|app\.webmanifest)(?:\?|$)/.test(name)?root:shared;
+    assert.deepEqual(Buffer.from(bytes),read(local(dir+name)));
   }
   for (const [name, [, , size]] of Object.entries(data.art)) {
     const bytes=Buffer.from(await (await load(name)).arrayBuffer());
@@ -72,5 +88,6 @@ function load(file) {
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');
   }
-  console.log('Offline restart, shell and all',Object.keys(data.art).length,'packaged images passed.');
+  console.log(root,'offline restart, shell and all',Object.keys(data.art).length,'packaged images passed.');
+  if(!branded)require('node:child_process').execFileSync(process.execPath,[__filename,'--wildfront'],{stdio:'inherit'});
 })().catch(e=>{console.error(e);process.exitCode=1});

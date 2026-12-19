@@ -7,7 +7,7 @@ const crossingCinema=(()=>{
   return new Promise(resolve=>{
    const im=new Image();
    im.onerror=()=>resolve(null);
-   im.onload=()=>resolve(im);im.src=path
+   im.onload=()=>resolve(typeof fieldGear==='undefined'?im:fieldGear.equip(im,path));im.src=path
   })
  }
  // Keep one still set and one score in memory even through a marathon.

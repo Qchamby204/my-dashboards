@@ -57,14 +57,14 @@ function dawnHud(m){
  // even in small-screen layouts. Only their placement changes while walking.
  return `<div class="fill hud" id="expeditionHUD">
   <div class="fieldCompass"><div class="fieldRoute">
-   <button class="fieldJournal" onclick="journal()" title="Open journal">
+   <button class="fieldJournal" onclick="journal()" title="Open journal" aria-label="Open journal, ${place}, ${S.crests} of 8 crests" aria-describedby="zone goalName range">
     <span class="fieldRegion"><img alt="" src="${crestArt(S.i)}"><span><b>${place}</b><span id="zone"></span></span>
      <span class="fieldCrests" title="Crests">${ico('crest')}${S.crests}/8</span></span>
     <span class="fieldMission"><span class="fieldSteps" title="Direction and distance"><i id="compass">➤</i><span id="range"></span></span><span id="goalName">${walkingGoal()}</span></span>
    </button>
    <button id="goKey" onclick="quickGo()" aria-label="Walk to objective">Go</button>
   </div>
-  ${guiding?'<button id="trail" onclick="guidePath()" title="Hide trail">Hide trail</button>':''}
+  ${guiding?'<button id="trail" onclick="guidePath()" aria-label="Hide trail" title="Hide trail">Hide trail</button>':''}
   </div>
   <button class="fieldLens" aria-label="${wideView?'Zoom in':'Zoom out'}" onclick="changeLens()">${ico(wideView?'closer':'wider')}</button>
   ${onMainland()?surveyHud():''}
@@ -103,7 +103,7 @@ function duelStage(){
  return islandArena(S.i)
 }
 function battleAction(icon){
- const key={team:'party',chime:'catch',bag:'bag',crest:'guard',note:'tactics',run:'ride'}[icon];
+ const key={team:'party',bag:'bag',crest:'guard',note:'tactics',run:'ride'}[icon];
  return key?insignia(key):ico(icon)
 }
 function paintedTitle(r,bg){

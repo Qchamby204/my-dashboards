@@ -220,13 +220,11 @@ function wildPlaytime(id=4,backTo=null,partner=null,picking=false){
   const el=$('pfSound');el.innerHTML=ico(sound?'sound':'mute');
   el.setAttribute('aria-label',sound?'Mute sound':'Enable sound')
  }
- function fx(note){
+ function fx(action){
   if(!sound)return;
-  if(note==='win')return cry(id);
-  if(note==='pet')return cry(id);
-  const f={toss:696,meal:494,bounce:330,catch:590,miss:160,serve:410}[note];
-  tone(f,.095,.034);
-  if(note==='catch'||note==='meal')tone(f*1.5,.18,.041,'sine',.082)
+  if(action==='win'||action==='pet')return cry(id);
+  const effect={toss:'sand',meal:'water',bounce:'block',catch:'block',miss:'sand',serve:'block'}[action];
+  if(effect)seaScore.fx(effect,1,action==='meal'?.16:.097,action==='bounce'?.05:.075)
  }
  function adjacent(dir){
   if(starters.includes(id))return starters[(starters.indexOf(id)+dir+3)%3];

@@ -135,7 +135,7 @@ function makeEgg(a,b){
 function hatchEgg(){
  const s=portState(),e=s.egg;if(!e||S.steps<e.ready)return;
  const m=make(e.id,5);m.instinct=e.instinct;joinCrew(m,'Cider farm');register(m.id);delete s.egg;
- const room=S.team.length<6;(room?S.team:S.reserve).push(m);save();hud();song([392,494,587,784,1175]);
+ const room=S.team.length<6;(room?S.team:S.reserve).push(m);save();hud();fieldCue('paper');
  festivalSceneAt(2,[[49,'Keep still. The first sound it hears is the one it’ll come running to.',{partner:m.id}],['A new voice',names[m.id]+' hatched with the '+instincts[m.instinct][0]+' instinct and joined your '+(room?'party':'reserve')+'.',{partner:m.id}]],()=>visitRoom(2),'Welcome home')
 }
 // The three witnesses identify a tag by its stamp and its number of dents.

@@ -77,7 +77,7 @@ function playReflection(i,fromJournal=false){
  if(a===4){main.mood=i===5&&n===0?2:1;reply.reaction=0}
  if(b===4)reply.mood=i===6?2:0;
  reelStart(areas[i].n+'   /   '+title,'bg/'+(i+1)+'.webp',[
-  [books[i].site,books[i].answer[n],{focus:['landmark/'+i+'.webp'],notes:sealSong[i].slice(0,3)}],
+  [books[i].site,books[i].answer[n],{focus:['landmark/'+i+'.webp']}],
   [a,left[n],main],[b,right[n],reply]
  ],close,{exit:close,ok:'Return to crest case'})
 }

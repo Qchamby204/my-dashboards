@@ -1,5 +1,5 @@
 'use strict';
-// Coast light, sung seals and a continuous route on the existing tile grid.
+// Coast light, trail markers and a continuous route on the island grid.
 // Use the field's deterministic noise. Drawing must never roll an encounter.
 const gladeLight=['#ffdb87','#8effe1','#ff8759','#abff83','#88edff','#aeeaff','#d6b0ff','#ffdf76'];
 const sealGlow=['#ffc04b','#64eafa','#adff7e','#d4b2ff'];
@@ -14,10 +14,14 @@ function pathLight(t,X,Y,u,steps){
  if(!steps?.length)return;
  c.save();c.lineCap=c.lineJoin='round';
  const points=[[X(tx,ty+.21),Y(ty+.21)]];
- let x=S.x,y=S.y;
- if(clock)points.push([X(x,y+.21),Y(y+.21)]);
- for(const d of steps){
-  x+=dirs[d][0];y+=dirs[d][1];
+ const straight=fieldStride.trail(steps);
+ let x=straight?tx:S.x,y=straight?ty:S.y;
+ if(clock&&!straight)points.push([X(x,y+.21),Y(y+.21)]);
+ const count=straight?Math.max(1,Math.ceil(Math.hypot(straight.x-x,straight.y-y))):steps.length;
+ for(let i=0;i<count;i++){
+  if(straight){
+   x=tx+(straight.x-tx)*(i+1)/count;y=ty+(straight.y-ty)*(i+1)/count
+  }else{x+=dirs[steps[i]][0];y+=dirs[steps[i]][1]}
   points.push([X(x,y+.21),Y(y+.21)]);
   if(points.length>Math.max(innerWidth,innerHeight)/u*2+6)break
  }
@@ -37,7 +41,7 @@ function pathLight(t,X,Y,u,steps){
  for(let j=1;j<points.length;j++){
   const [a,b]=points[j];
   if(a<0||a>innerWidth||b<0||b>innerHeight)continue;
-  if(j===points.length-1||j%3===0||steps[j-1]!==steps[j]){
+  if(j===points.length-1||j%3===0||(!straight&&steps[j-1]!==steps[j])){
    const [px,py]=points[j-1];
    c.save();c.translate(a,b);c.rotate(Math.atan2(b-py,a-px));
    const r=lim(u*.2,6,10);

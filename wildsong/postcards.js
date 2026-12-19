@@ -29,8 +29,8 @@ const postcards=(()=>{
     ['Bake one long twist.','We unrolled it from the nursery to the gate. I’ve never seen eight little gardeners sit in such a straight line.']]
   ],[
    ['Rain on a leaf','The nursery umbrella kept us dry through a whole storm. Zev says the drops on the leaf sound just like a clock. How shall we test that?',
-    ['Count drops between chimes.','Sixty drops on the dot. Then Bambug sneezed and the clock ran seven minutes fast. I’m still drying my sleeves.'],
-    ['Balance a cup under the tip.','When the cup tips, a tiny hammer strikes a bell. I’ve built my first clock that tells you when to put on your boots.']],
+    ['Count the drops in a minute.','Sixty drops on the dot. Then Bambug sneezed and the clock ran seven minutes fast. I’m still drying my sleeves.'],
+    ['Balance a cup under the tip.','The cup tips the instant the path starts to flood. I’ve built my first clock that tells you when to put on your boots.']],
    ['Rush hour','The little ones stop in the middle of their bridge to wave at each other. Zev offered to build a signal. What should it do?',
     ['Flash once for each crossing.','Coilbug flashed from the far end. The whole class flashed back with shiny leaves. I forgot all about the traffic.'],
     ['Ring when it’s time to wave.','One little bell and every hand goes up. I put a second bell by my bench so I can wave back.']]

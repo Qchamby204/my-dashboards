@@ -67,15 +67,15 @@ const fieldHands=(()=>{
    return items.map((s,i)=>'<button class="btn small '+(selected===i?'primary':'')+'" aria-pressed="'+(i===selected)+'" onclick="fieldHands.set(\''+field+'\','+i+')">'+s+'</button>').join('')
   }
   modal('Controls',`<div class="stack handPrefs">
-   <h3>Walking stick</h3>
+   <h3>Touch controls</h3>
    <div class="grid">${choices(layouts,layout,'layout')}</div>
-   <small>Auto shows the stick on touchscreens. Tap only hides both thumb controls.</small>
+   <small>Auto shows a stick when you drag. Tap only frees both corners and lets you slide to aim.</small>
    <h3>Walking speed</h3>
    <div class="handSpeeds">${choices(speeds,speed,'speed')}</div>
    <p><b>Tap</b> the ground to walk there. Tap a traveller or their speech bubble to talk. Tap a gold trail bead to stop there, or Stop to end the walk.</p>
-   <p><b>Hold the map</b> to see where you’ll land, even behind buildings. Slide the gold ring to choose a spot and lift to walk. Slide back to your feet to cancel.</p>
-   <p><b>Steer</b> with the stick or drag anywhere on the map. Nudge gently for slower steps or tap an arrow once. Release to stop.</p>
-   <p><b>Interact</b> with the button beside your thumb. In open space it calls your partner.</p>
+   <p><b>Hold the map</b> to see the ground behind trees or roofs. Slide to choose a landing spot and lift to walk. Slide back to your feet to cancel.</p>
+   <p><b>Steer</b> by dragging in Auto, or choose a left or right stick. Push gently for slower steps. Release to stop.</p>
+   <p><b>Interact</b> by tapping a person, building or wildling. Tap your partner on the map to check in.</p>
    <small>Keyboard · WASD or arrows to move, E or Space to interact, Esc for the menu.</small>
    ${btn('Done','closeUI()','primary wide')}</div>`,returnTo||closeUI)
  }
@@ -269,16 +269,21 @@ const fieldHands=(()=>{
   queued=null;queuedAction=false;
   const p=press={id:e.pointerId,el,fixed,touch:e.pointerType==='touch',x:fixed?rect.left+rect.width/2:e.clientX,y:fixed?rect.top+rect.height/2:e.clientY,
    radius:fixed?rect.width*.254:32,vector:null,departed:!!clock,tap:fixed?null:touchpoints.capture(e)};
+  p.began=e.timeStamp;p.slop=p.touch?Math.min(25,Math.max(18,Math.max(e.width||1,e.height||1)*.42+14)):6;
   el.setPointerCapture?.(p.id);
   if(walkingRoute())haltRoute();
   if(!fixed)p.timer=setTimeout(()=>{
    if(press!==p||!p.tap||!ready())return;
-   p.precise=true;p.pressTile=p.tap.world;p.tap=null;aim(p,p.x,p.y)
+   refine(p,p.x,p.y)
   },310);
   if(fixed){
    e.preventDefault();pad.dataset.held='yes';
    move(e)
   }
+ }
+ function refine(p,x,y){
+  if(p.timer)clearTimeout(p.timer);
+  p.precise=true;p.pressTile=p.tap.world;p.tap=null;aim(p,x,y)
  }
  function move(e){
   const p=press;
@@ -289,7 +294,13 @@ const fieldHands=(()=>{
   if(!p.fixed&&!p.ring){
    // A thumb rolls further on a small intended target. Give a deliberate
    // press on a person or trail a little more slack than free steering.
-   if(r<(e.pointerType==='mouse'?6:p.tap?.precision?17:12))return;
+   // A touch landing shifts slightly as the thumb flattens. Keep the
+   // first projected point until the gesture has a definite direction.
+   // Slow corrections refine the landing. A quick drag still steers.
+   if(layout===3&&r>(p.touch?9:4))return refine(p,e.clientX,e.clientY);
+   if(r<(p.touch&&p.tap?.precision?p.slop+3:p.slop))return;
+   if(p.touch&&e.timeStamp-p.began>=165)return refine(p,e.clientX,e.clientY);
+   if(p.timer)clearTimeout(p.timer);
    p.tap=null;
    const el=p.ring=document.createElement('div');el.className='steer handFloat';
    el.innerHTML='<i></i>';$('sparks').append(el)
@@ -399,12 +410,43 @@ const fieldHands=(()=>{
   const y=snap(b,p.tile?.[1],v?Math.abs(v.Y(b+1)-v.Y(b)):unit);
   const x=snap(a,p.tile?.[0],v?v.scale(y):unit);
   if(p.tile?.[0]===x&&p.tile[1]===y)return;
-  p.tile=[x,y];p.plan=touchpoints.plan(x,y)
+  p.tile=[x,y];p.plan=touchpoints.plan(x,y,a,b)
  }
  function aiming(){return !!press?.precise}
  function lens(t,X,Y,u,view){
   const p=press;
   if(!p?.precise){
+   // Draw this above scenery so a tap behind a roof never loses its pin.
+   // Show the actual reachable destination before lifting the finger.
+   const preview=p?.tap?.plan;
+   const mark=preview?.steps.length?[preview.x,preview.y]:targetTile;
+   if(mark&&(!view||view.visible(mark[1]))){
+    const [a,b]=mark;
+    const dist=Math.hypot(a-tx,b-ty);
+    const px=X(a,b),py=Y(b),span=view?.scale(b)||u;
+    c.save();
+    if(!preview)c.globalAlpha*=lim((dist-.25)*1.7,0,1);
+    destination(t,px,py,span);
+    c.restore()
+   }
+   if(p?.touch&&p.tap){
+    const a=p.tap.subject;
+    const caption=a?.local?castNames[a.obj]:a?.buddy?'Partner':a?.hero?'Stop':
+     a?.peek?names[a.mon]||'Wildling':a?.id?label(a):preview?.steps.length?
+     (preview.blocked?'Edge · ':terrain(preview.x,preview.y)==='g'?'Grass · ':'')+preview.steps.length+(preview.steps.length===1?' step':' steps'):
+     !p.tap.precision&&p.tap.world&&!preview?'No path':'';
+    if(caption){
+     c.save();
+     c.font='800 14px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
+     const w=Math.min(180,c.measureText(caption).width+24);
+     const x=lim(p.x,w/2+6,innerWidth-w/2-6);
+     const y=p.y<Math.min(193,innerHeight*.34)?p.y+72:p.y-76;
+     c.lineCap='round';c.beginPath();c.moveTo(x-w/2+11,y);c.lineTo(x+w/2-11,y);
+     c.lineWidth=29;c.strokeStyle=caption==='No path'?'#ffc5a2':'#ffdf80';c.stroke();
+     c.lineWidth=25;c.strokeStyle='#132843';c.stroke();
+     c.fillStyle='#fff7d1';c.fillText(caption,x,y+1,w-12);c.restore()
+    }
+   }
    // An immediate ring shows the held spot and fills as the lens opens.
    if(p?.tap&&!motionLow){
     p.indicator??=t;
@@ -428,7 +470,7 @@ const fieldHands=(()=>{
   p.below=p.sy<top+r+(p.below?56:36);
   const x=lim(p.sx,75,w-75),y=lim(p.sy+(p.below?1:-1)*(r+65),top,bottom);
   const rim=n?'#ffe294':'#ffac93',ink='#10233e';
-  const label=!n?(!p.tile||plan&&!plan.blocked?'Cancel':'No path'):
+  const lensLabel=!n?(!p.tile||plan&&!plan.blocked?'Cancel':'No path'):
    (plan.blocked?'Edge · ':terrain(a,b)==='g'?'Grass · ':'')+n+(n===1?' step':' steps');
   c.save();c.translate(x,y);c.lineCap='round';c.lineJoin='round';
   function line(color,width){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
@@ -476,9 +518,9 @@ const fieldHands=(()=>{
   c.restore();
   c.beginPath();c.arc(0,0,r,0,Math.PI*2);line(ink,7);line(rim,3);
   c.font='800 14px Nunito, sans-serif';c.textAlign='center';c.textBaseline='middle';
-  const width=lim(c.measureText(label).width+22,70,140),dy=(y>p.sy?1:-1)*(r+15);
+  const width=lim(c.measureText(lensLabel).width+22,70,140),dy=(y>p.sy?1:-1)*(r+15);
   c.beginPath();c.moveTo(-width/2+12,dy);c.lineTo(width/2-12,dy);
-  line(ink,25);c.fillStyle=rim;c.fillText(label,0,dy+1,width-12);c.restore()
+  line(ink,25);c.fillStyle=rim;c.fillText(lensLabel,0,dy+1,width-12);c.restore()
  }
  function destination(t,x,y,u){
   const beat=motionLow?0:Math.sin(t*.008),r=lim(u*.37,12,27);
@@ -495,7 +537,20 @@ const fieldHands=(()=>{
    c.beginPath();c.moveTo(tick,0);c.lineTo(tick+6,-4);c.lineTo(tick+6,4);
    c.closePath();c.stroke();c.fill();c.rotate(Math.PI/2)
   }
-  c.restore()
+  c.restore();
+  // The flag hangs above the tapped square rather than covering its
+  // terrain. A contrasting point remains legible on pale rocks and sand.
+  c.save();c.translate(x,y-r*.8-5+beat*1.7);
+  const size=lim(u*.27,9,14);c.scale(size/12,size/12);
+  c.lineJoin='round';c.beginPath();c.moveTo(0,1);c.lineTo(-10,-12);
+  c.bezierCurveTo(-22,-32,22,-32,10,-12);c.closePath();
+  c.fillStyle='#ffcb54';c.fill();c.strokeStyle='#162e44';c.lineWidth=2.5;c.stroke();
+  c.fillStyle='#173953';c.beginPath();c.arc(0,-16,7.5,0,2*Math.PI);c.fill();
+  c.fillStyle='#fff6c4';c.beginPath();
+  for(let i=0;i<8;i++){
+   const r=i%2?2.25:5.9;c.lineTo(r*Math.cos(i*Math.PI/4),-16+r*Math.sin(i*Math.PI/4))
+  }
+  c.fill();c.restore()
  }
- return {intent,peek,facing,preview:()=>press?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination,approach,waitingFor}
+ return {intent,peek,facing,preview:()=>press?.precise?press.plan?.steps:press?.tap?.plan?.steps,aiming,lens,visibility,refresh,bind,pause,stop,keyDown,stepTime,next,label,action,options,set,destination,approach,waitingFor}
 })();

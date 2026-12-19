@@ -63,9 +63,6 @@ function tone(h=650,d=.13,v=.05,w='triangle',delay=0){
  const part=w==='sawtooth'?'clash':d<.08?'block':w==='sine'?'bell':d<.18?'marimba':'felt';
  seaScore.fx(part,h,d,v*(part==='clash'?2.9:part==='block'?1:1.65),delay)
 }
-function song(notes,vol=.058){
- notes.forEach((n,i)=>seaScore.fx('bell',n,.57,vol*1.45,i*(reel ? .16 : .092)))
-}
 function audioInit(){
  if(!sound)return;
  try{
@@ -83,7 +80,7 @@ function setSound(on){
  try{localStorage.setItem('ws.sound',sound?'on':'off')}catch{}
  if(on&&!sound)toast('Audio is unavailable. You can still play with sound off.')
 }
-function toggleSound(){setSound(!sound);if(sound)song([392,523,659])}
+function toggleSound(){setSound(!sound);if(sound)fieldCue('wood')}
 function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen is unavailable here.'))}
 function toolsUI(){
  const ticket=mode==='title'?'<button class="filmTicket" onclick="storyCinema.library()">'+ico('arrow')+' Cinema</button>':'';
@@ -104,7 +101,7 @@ function choose(id){
 }
 function newAdventure(){
  S={v:1,i:0,x:16,y:18,starter:choice,team:[make(choice,5)],reserve:[],caught:[choice],seen:[choice],coins:180,items:{chime:8,tonic:5,prism:1,brew:1,seed:1,repel:1,lure:2},crests:0,flags:{},choir:0,steps:0,quiet:0,safe:2,intro:true,battle:null,won:0};
- newSaveExtras();joinCrew(S.team[0],areas[0].n,true);S.fleet=[];if(!beginAtPier())return;song([330,494,659,784]);showMap();intro()
+ newSaveExtras();joinCrew(S.team[0],areas[0].n,true);S.fleet=[];if(!beginAtPier())return;showMap();intro()
 }
 function boot(){
  motionLow=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||false;

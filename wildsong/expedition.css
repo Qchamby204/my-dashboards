@@ -28,12 +28,25 @@
  z-index:-1;top:auto;height:calc(var(--south) + var(--fieldFloor) + 54px);
  background:linear-gradient(0deg,#03132ee6 3%,#071b36a8 39%,transparent 100%);
 }
-#expeditionHUD{isolation:isolate}
+#expeditionHUD{isolation:isolate;pointer-events:none}
+/* Hit testing belongs to the controls themselves. Artwork, containers
+   and the gutters between the labels should let a tap reach the world. */
+#game:has(#expeditionHUD) #tools,
+#expeditionHUD :is(.fieldCompass,.fieldRoute,.fieldBelt,nav,#prompt,#areaTitle){pointer-events:none}
+#game:has(#expeditionHUD) #tools button,#expeditionHUD button{pointer-events:auto}
+#expeditionHUD #survey :is(canvas,span),#expeditionHUD .fieldBelt button>*{pointer-events:none}
 #expeditionHUD button{color:inherit;text-shadow:inherit;touch-action:manipulation}
 #expeditionHUD button:focus-visible{outline:2px solid #ffe698;outline-offset:3px;border-radius:11px}
 #expeditionHUD .fieldCompass{position:absolute;top:var(--north);left:var(--west);width:min(365px,100% - var(--west) - var(--east) - var(--toolRow) - 15px)}
 .fieldRoute{position:relative}
 .fieldJournal{width:100%;display:block;text-align:left}
+#expeditionHUD .fieldJournal{pointer-events:none}
+#expeditionHUD .fieldJournal :is(.fieldRegion,.fieldMission){
+ pointer-events:auto;width:fit-content;max-width:100%;cursor:pointer
+}
+#expeditionHUD .fieldJournal .fieldRegion{min-height:max(44px,var(--needle))}
+#expeditionHUD .fieldJournal .fieldMission{max-width:calc(100% - var(--tack) - 7px);padding-right:0}
+#expeditionHUD .fieldJournal .fieldMission :is(.fieldSteps,#goalName){min-inline-size:0}
 .fieldRegion,.fieldMission,.fieldCrests,.fieldSteps{display:flex;align-items:center}
 .fieldRegion{min-height:var(--needle);gap:10px}
 .fieldRegion>img{width:var(--needle);height:var(--needle);filter:drop-shadow(0 3px 3px #041530af)}
@@ -43,7 +56,7 @@
 .fieldRegion #zone{font:800 clamp(13px,1.72vmin,17px)/1.17 Nunito,sans-serif;color:#e2f9fa;margin-top:3px}
 .fieldCrests{gap:3px;flex:none;align-self:flex-start;margin:5px 0 0 2px;color:#ffe291;font-size:clamp(13px,1.8vmin,17px);filter:drop-shadow(0 1px 3px #051936a6)}
 .fieldCrests svg{width:1.12em;height:1.12em}
-.fieldMission{position:relative;gap:10px;min-height:48px;margin-top:10px;padding:4px calc(var(--tack) + 10px) 4px 0}
+.fieldMission{position:relative;gap:10px;min-height:48px;margin-top:10px;padding:4px 0}
 .fieldMission:before,.fieldMission:after{
  content:"";position:absolute;inset:0 auto auto 0;width:95%;height:1px;
  background:linear-gradient(90deg,#fece7150,#ffe79dda 16%,#fce8bf1a 94%,transparent);
@@ -64,7 +77,7 @@
 #expeditionHUD #goKey svg{display:block;width:16px;height:16px}
 #expeditionHUD #goKey.halt{background:linear-gradient(#d75145,#91374f);color:#fff9e8;text-shadow:var(--fieldShadow)}
 #game #expeditionHUD #trail{
- position:relative;inset:auto;margin:7px 0 0;max-width:100%;min-height:40px;
+ position:relative;inset:auto;margin:7px 0 0;max-width:100%;min-height:44px;
  background:#10223ec4;color:#fff1c1;border:1px solid #f3d2999e;border-radius:22px;
  padding:6px 12px;font:800 14px/1.15 Nunito,system-ui,sans-serif;
 }
@@ -99,7 +112,7 @@
 .fieldBelt{position:absolute;left:var(--west);right:var(--east);bottom:var(--south);display:flex;align-items:flex-end;justify-content:space-between;gap:7px;min-height:var(--fieldFloor)}
 .fieldParty,.fieldBelt nav,.fieldVitals>span{display:flex;align-items:center}
 .fieldBelt nav{min-width:0;justify-content:flex-end;align-items:flex-end}
-.fieldParty{position:relative;flex:none;text-align:left;gap:10px;max-width:42%;min-height:var(--fieldFloor)}
+.fieldParty{position:relative;flex:none;text-align:left;gap:10px;min-width:44px;max-width:42%;min-height:var(--fieldFloor)}
 .fieldPet{position:relative;flex:none;width:var(--fieldFloor);height:var(--fieldFloor);display:grid;place-items:center;isolation:isolate}
 .fieldPet:before{content:"";position:absolute;inset:15% 3% 0;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,var(--gleam),transparent);opacity:.52}
 .fieldPet img{width:100%;height:100%;object-fit:contain;position:absolute;filter:drop-shadow(0 2px 3px #061934bc)}
@@ -133,7 +146,7 @@
 #expeditionHUD #festivalKey.goldPin img{filter:drop-shadow(0 0 6px #ffcc6399)}
 #expeditionHUD #prompt{
  left:50%;bottom:calc(100% + 10px);translate:-50% 0;
- max-width:min(88vw,460px);white-space:normal;text-align:center;
+ width:max-content;max-width:min(88vw,460px);white-space:normal;text-align:center;
 }
 #expeditionHUD #prompt .btn{
  color:#172449;border:1px solid #fff3b9;font:800 clamp(16px,2.45vmin,23px)/1.12 var(--face);
@@ -162,33 +175,41 @@
  #expeditionHUD:has(#trail) #areaTitle{top:calc(var(--north) + 166px)}
 }
 @media(max-width:710px){
- #game:has(#expeditionHUD){--fieldInset:13px;--fieldFloor:64px}
- #expeditionHUD{--needle:40px;--tack:57px;--link:clamp(44px,12.55vw,59px)}
+ #game:has(#expeditionHUD){--fieldInset:11px;--fieldFloor:54px}
+ #expeditionHUD{--needle:40px;--tack:57px;--link:clamp(44px,12vw,59px);--chart:clamp(83px,22vw,105px)}
+ #expeditionHUD:before{height:calc(var(--north) + 151px)}
+ #expeditionHUD:after{height:calc(var(--south) + var(--fieldFloor) + 36px)}
+ #expeditionHUD .fieldCompass{width:min(340px,100% - var(--west) - var(--east) - var(--chart) - 12px)}
+ #expeditionHUD .fieldJournal .fieldRegion{max-width:calc(100vw - var(--west) - var(--east) - var(--toolRow) - 5px)}
+ #expeditionHUD .fieldRoute:before{height:calc(100% - 48px)}
  #expeditionHUD #goKey{padding:0 5px;font-size:16px;border-radius:8px 18px 18px 8px}
+ #expeditionHUD #goKey{bottom:calc((100% - 48px)/2)}
  #expeditionHUD #goKey svg{display:none}
  .fieldRegion{gap:7px}
  .fieldRegion b{font-size:clamp(20px,5.9vw,24px)}
  .fieldRegion #zone{font-size:13px}
  .fieldCrests{margin-top:3px;gap:2px}
- .fieldMission{padding-right:calc(var(--tack) + 7px);gap:6px}
+ .fieldMission{min-height:44px;margin-top:4px;gap:6px}
  #expeditionHUD #goalName{font-size:14px}
  .fieldSteps{min-width:36px;font-size:12px}
  #expeditionHUD #range{max-width:40px;text-align:center}
- #expeditionHUD #survey{width:clamp(91px,24vw,114px);min-width:0}
+ #expeditionHUD #survey{width:var(--chart);min-width:0;top:calc(var(--north) + 48px)}
+ #expeditionHUD #survey img{display:none}
+ #expeditionHUD #survey #skyClock{font-size:11.5px;gap:3px;padding-top:4px}
  #expeditionHUD #areaTitle{top:auto;bottom:calc(var(--south) + var(--fieldFloor) + 14px)}
  #expeditionHUD:has(#trail) #areaTitle{top:auto}
  #expeditionHUD:has(#prompt button) #areaTitle{bottom:calc(var(--south) + var(--fieldFloor) + 76px)}
- .fieldParty{gap:6px;flex:0 1 auto;min-width:0}
+ .fieldParty{gap:6px;flex:0 1 auto}
  .fieldVitals{width:min(142px,18vw)}
  .fieldVitals>span,.fieldVitals small{font-size:12px}
  .fieldVitals b{font-size:16px}
  .fieldPet{width:clamp(43px,11vw,56px);height:var(--fieldFloor)}
  .fieldBelt nav{flex:none}
- #game #expeditionHUD .fieldBelt nav button{font-size:13px}
+ #game #expeditionHUD .fieldBelt nav button{font-size:12.5px;gap:2px;min-width:44px}
  #game #expeditionHUD .fieldBelt nav #festivalKey{width:58px}
  #game #expeditionHUD .fieldBelt nav .railPass{font-size:12px;width:61px}
  #game #expeditionHUD .fieldBelt nav #festivalKey i{width:17px;height:17px;right:2px;top:0}
- #game #expeditionHUD .fieldBelt nav button img,#game #expeditionHUD .fieldBelt nav button>svg{height:40px}
+ #game #expeditionHUD .fieldBelt nav button img,#game #expeditionHUD .fieldBelt nav button>svg{height:35px}
 }
 @media(max-width:530px){
  .fieldParty{gap:4px}
@@ -201,7 +222,6 @@
 }
 @media(max-width:395px){
  #game:has(#expeditionHUD){--fieldInset:11px}
- #expeditionHUD .fieldCompass{width:calc(100% - var(--west) - var(--east) - var(--toolRow) - 5px)}
  #expeditionHUD #goalName{font-size:13.5px}
  .fieldBelt{gap:3px}
 }
@@ -220,7 +240,7 @@
  .fieldSteps{flex-direction:column;gap:1px;min-width:29px}
  #expeditionHUD #range{max-width:34px}
  .fieldParty{justify-content:flex-end;align-items:center;flex-direction:column;gap:2px;flex:1;max-width:87px}
- .fieldPet{width:43px;height:39px}
+ .fieldPet{width:43px;height:33px}
  .fieldVitals{width:44px;display:grid}
  .fieldVitals>span:first-child{display:none}
  .fieldVitals>span:last-child{font-size:11px;line-height:1.1;justify-content:center}
@@ -229,28 +249,28 @@
  #game #expeditionHUD .fieldBelt nav .railPass{font-size:11.5px;width:57px}
 }
 @media(max-height:530px) and (orientation:landscape){
- #game:has(#expeditionHUD){--fieldInset:9px;--fieldFloor:54px}
+ #game:has(#expeditionHUD){--fieldInset:8px;--fieldFloor:48px}
  #expeditionHUD{--needle:33px;--tack:55px;--link:clamp(45px,7.9vw,62px)}
- #expeditionHUD:before{height:calc(var(--north) + 148px)}
- #expeditionHUD:after{height:calc(var(--south) + 88px)}
+ #expeditionHUD:before{height:calc(var(--north) + 118px)}
+ #expeditionHUD:after{height:calc(var(--south) + 74px)}
  #expeditionHUD .fieldCompass{width:min(270px,100% - var(--west) - var(--east) - var(--toolRow) - 10px)}
  .fieldRegion b{font-size:19px}
  .fieldRegion #zone,.fieldCrests,.fieldSteps{font-size:12px}
  .fieldRegion #zone{margin-top:0}
- .fieldMission{margin-top:5px;min-height:42px;gap:6px}
- .fieldRoute:before{height:calc(100% - var(--needle) - 5px)}
+ .fieldMission{margin-top:0;min-height:44px;gap:6px}
+ #expeditionHUD .fieldRoute:before{height:calc(100% - 44px)}
  #expeditionHUD #goalName{font-size:14px}
- #expeditionHUD #goKey{height:40px;bottom:calc((100% - var(--needle) - 5px) / 2);font-size:15px}
+ #expeditionHUD #goKey{height:44px;bottom:calc((100% - 44px) / 2);font-size:15px}
  #expeditionHUD #goKey svg{display:none}
- #game #expeditionHUD #trail{font-size:13px;min-height:33px;margin-top:4px;padding:5px 9px}
- #expeditionHUD #survey{display:block;width:82px;min-width:0;top:calc(var(--north) + 43px)}
+ #game #expeditionHUD #trail{font-size:13px;margin-top:4px;padding:5px 9px}
+ #expeditionHUD #survey{display:block;width:78px;min-width:0;top:calc(var(--north) + 46px)}
  #expeditionHUD #survey #skyClock{font-size:11px;gap:2px;padding-top:4px}
- #expeditionHUD #survey img{bottom:19%}
+ #expeditionHUD #survey img{display:none}
  #expeditionHUD #areaTitle,#expeditionHUD:has(#trail) #areaTitle{top:var(--north);left:calc(50% + 64px);bottom:auto}
  #expeditionHUD #areaTitle img{width:30px;height:30px}
  #expeditionHUD #areaTitle b{font-size:15px}
- #game #expeditionHUD .fieldBelt nav button{font-size:13px}
- #game #expeditionHUD .fieldBelt nav button img,#game #expeditionHUD .fieldBelt nav button>svg{height:34px}
+ #game #expeditionHUD .fieldBelt nav button{font-size:12.5px;gap:1px;min-width:44px}
+ #game #expeditionHUD .fieldBelt nav button img,#game #expeditionHUD .fieldBelt nav button>svg{height:30px}
  #game #expeditionHUD .fieldBelt nav #festivalKey{width:57px}
  #game #expeditionHUD .fieldBelt nav .railPass{font-size:12px;width:62px}
  #game #expeditionHUD .fieldBelt nav #festivalKey i{width:17px;height:17px}
@@ -261,7 +281,7 @@
  .fieldVitals b{font-size:15px}
  .fieldVitals>span{font-size:12px}
  #expeditionHUD .hp{height:6px;margin:4px 0}
- #expeditionHUD #prompt .btn{font-size:15px;padding:5px 13px;min-height:40px}
+ #expeditionHUD #prompt .btn{font-size:15px;padding:5px 13px;min-height:44px}
  #game:has(#expeditionHUD) #toast,#game:has(#expeditionHUD #prompt button) #toast{bottom:calc(var(--south) + var(--fieldFloor) + 6px);font-size:13px;padding-block:7px}
 }
 @media(max-height:530px) and (max-width:745px) and (orientation:landscape){
@@ -273,6 +293,18 @@
  #expeditionHUD #prompt{position:static;translate:none;align-self:center;max-width:min(28vw,380px);margin-inline:3px}
  #expeditionHUD #prompt button:before{display:none}
  #game:has(#expeditionHUD #prompt button) #toast{bottom:calc(var(--south) + var(--fieldFloor) + 14px)}
+}
+@media(min-width:540px) and (max-height:355px) and (orientation:landscape){
+ /* Keep Hide trail away from an anchored left stick on short screens. */
+ #game #expeditionHUD #trail{
+  position:absolute;left:calc(100% + 6px);top:0;margin:0;width:max-content;
+  max-width:calc(100vw - var(--west) - var(--east) - var(--toolRow) - 282px)
+ }
+}
+@media(max-width:710px) and (orientation:portrait){
+ #game:has(#fieldControls[data-layout=auto] #fieldAction[data-kind]:not([data-kind=heart])) :is(#expeditionHUD #areaTitle,#toast){
+  bottom:calc(var(--south) + var(--fieldFloor) + 74px)
+ }
 }
 @media(prefers-reduced-motion:reduce){
  #expeditionHUD *{animation:none!important;transition:none!important}

@@ -134,7 +134,7 @@ function rescueInput(j){
  rows.push([r.actor,r.end,{mood:i===5?2:i===0?3:0}]);
  if(i===3)rows.push([0,'You slip the damp page into the lining of your coat. The silver ink stains your fingers.',{mood:1}]);
  if(i===5)rows.push([4,'I read what Orlo wrote. I don’t want to hear his reasons yet. First I want to fix the line so nobody can erase another warning.',{mood:3}]);
- sceneOnTrail(rows,()=>{if(!has('rescue')){S.items.brew+=2;S.items.prism+=2;flag('rescue');growBond(lead(),5)}healAll();save();showMap();song([392,523,659,784]);toast('Crew safe • Party rested • Vault path open')},'Bring them home',false)
+ sceneOnTrail(rows,()=>{if(!has('rescue')){S.items.brew+=2;S.items.prism+=2;flag('rescue');growBond(lead(),5)}healAll();save();showMap();fieldCue('water');toast('Crew safe • Party rested • Vault path open')},'Bring them home',false)
 }
 const trainerFaces=[[7,27,32,40,24],[30,41,17,33,23],[25,42,19,34,28],[20,35,11,43,24],[29,16,44,36,25],[21,31,45,37,7],[22,38,46,14,6],[26,18,47,39,23]];
 const rosters=[
@@ -210,7 +210,7 @@ function passageAction(id){
  const c=chapterState(),i=S.i,r=rescueCases[i],p=thingsMap.get(id),done=has('rescue');
  if(!p)return;
  if(id==='base')return backToCoast();
- if(id==='heal'){healAll();song([523,659,784]);return msg('Spring camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div>Your team recovered HP and move uses.')}
+ if(id==='heal'){healAll();fieldCue('water');return msg('Spring camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div>Your team recovered HP and move uses.')}
  if(id==='shop')return shopUI();
  if(id==='fork'){
   if(has('fork')&&has('trailHelp'))return windJournal();
@@ -226,7 +226,7 @@ function passageAction(id){
  }
  if(id==='reef'||id==='roost'){
   const water=id==='reef',uid=(water?[20,43,21,7,43,21,20,9]:[11,24,45,25,11,27,47,45])[i];
-  if(!has(id)){flag(id);S.items.prism+=2;growBond(lead(),4);save();song([440,659,880])}
+  if(!has(id)){flag(id);S.items.prism+=2;growBond(lead(),4);save();fieldCue('water')}
   return talk(p.label,img(uid),lore[uid]+' A pair of Prism crystals was tucked inside the '+(water?'shells.':'feathers.')+' You can return here to meet '+names[uid]+' again.','Meet '+names[uid],()=>encounter(uid),closeUI)
  }
  if(id!==trailTarget()&&!done){

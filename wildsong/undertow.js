@@ -90,7 +90,7 @@ function visitDiveSite(j){
   s.sub=true;s.skiff=true;d.mode='sub';pearls(3);
   return reefStory(5,[
    [64,'I knew that was our flag. I stitched that patch on after Sol caught it in the hatch.'],
-   ['Inside the Glassfin','A second yellow scarf is tied to the wheel. A bottle rolls against the pedals. Sol’s face swims into focus.',{notes:[440,440]}],
+   ['Inside the Glassfin','A second yellow scarf is tied to the wheel. A bottle rolls against the pedals. Sol’s face swims into focus.'],
    [58,'If anyone finds this, please take my sub. Venn’s been bottling memories from the ships that went down in the Squall.'],
    [58,'I followed one to the old archive. I saw Mum cutting my hair on the porch. She’d given me a bowl to wear.'],
    [64,'He hid that bowl in the garden. I found it last week.'],
@@ -135,7 +135,7 @@ function freeArchive(){
 function saveSol(){
  const s=reefState();let plan;
  reefStory(7,[
-  ['Two knocks','You tap the glass twice. A hand on the other side taps back. The door swings open.',{notes:[440,440,659,659]}],
+  ['Two knocks','You tap the glass twice. A hand on the other side taps back. The door swings open.'],
   [65,'I came all the way down here to tell you off. Now I can’t remember what I was going to say.'],
   [58,'You’re wearing my good helmet.'],
   [65,'I’m keeping it.'],
@@ -159,7 +159,7 @@ function reefFinal(replay=false){
   [57,'I bought you a mango. One. I know about the other one.'],
   [58,'Fair enough. Did you paint stars on your helmet?'],
   [57,'Those are reflections. Look down.'],
-  [9,'Three stars have fallen into the reef. Find them and bring my Shell Crest to the northern arch. See what left those marks.',{notes:[330,440,659,880]}]
+  [9,'Three stars have fallen into the reef. Find them and bring my Shell Crest to the northern arch. See what left those marks.']
  ],()=>{
   if(!s.ending){s.ending=s.choice;S.items.prism+=3;s.phase=(270-S.steps%405+405)%405;pearls(10);hud();return msg('The Borrowed Sea','Ten pearls and three Prism crystals. Sol is waiting at '+(home?'the dive club':'Shell lookout')+'. Visit the northern arch to search for Astrava.',keyBook,'Dive journal')}
   keyBook()
@@ -177,13 +177,13 @@ function starGate(){
   return modal('Star gate','<div class="stack"><div class="waterBanner"><img src="'+wildlingSrc(123)+'" alt=""><b>'+starCount()+' / 3 stars</b></div><p>Finish the rescue, earn Neri’s Shell Crest and bring three fallen stars here.</p>'+['Rescue Sol','Shell Crest',...clues].map((c,i)=>'<b>'+ico([s.ending,S.crests>=2,s.stars&1,s.stars&2,s.stars&4][i]?'check':'pin')+' '+c+'</b>').join('')+btn('Return to the reef','openDive()','sea')+'</div>',openDive)
  }
  reefStory(7,[
-  ['Midnight vault','Three small lights take their places in a sky below the water. Then the entire sky moves.',{notes:[262,330,523,659]}],
+  ['Midnight vault','Three small lights take their places in a sky below the water. Then the entire sky moves.'],
   [64,'Those aren’t constellations. They’re the marks on its back.',{partner:123}],
   [58,'Guard every third turn. Watch for the opening to befriend Astrava.',{partner:123}]
  ],()=>keyDuel('astrava'),'Meet Astrava',openDive)
 }
 function starAfter(){
- reefStory(7,[[58,'That’s why my compass kept spinning. We’ve been sailing over its back for years.',{partner:123,notes:[262,330,523,659]}],[64,'It’s turning north. Hang on to your helmet. Race you to the surface!']],openDive,'Ride the current',openDive)
+ reefStory(7,[[58,'That’s why my compass kept spinning. We’ve been sailing over its back for years.',{partner:123}],[64,'It’s turning north. Hang on to your helmet. Race you to the surface!']],openDive,'Ride the current',openDive)
 }
 
 
@@ -216,7 +216,7 @@ function flipValve(){
  if(!B||busy||B.kind!=='undertow'||B.valve===B.index)return;
  closeUI();B.valve=B.index;B.ebb=!B.ebb;
  const flood=waveType()===3;
- song(flood?[330,494,659]:[659,494,330]);tell('Tavi turns the valve! '+types[waveType()]+' moves hit 30% harder.');save();
+ battleSfx.settle();battleSfx.launch(waveType(),true);tell('Tavi turns the valve! '+types[waveType()]+' moves hit 30% harder.');save();
  if(motionLow||!$('vfx').append)return;
  const wash=document.createElement('div');wash.className='valveWave'+(flood?' flood':'');$('vfx').append(wash);setTimeout(()=>wash.remove(),920)
 }

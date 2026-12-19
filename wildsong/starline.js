@@ -10,7 +10,7 @@ const stops=[
  to:'To the wind, care of the last train',body:'Please blow hard tonight. My brother left his coat in the meadow. He never looks back when he’s driving, so you’ll have to catch him.',
  reply:'Gran wrote this to her brother Elian. She always said the train never left. So why is there a ticket for a trip home tucked inside?',
  aside:'Gran wants to pack another sandwich. I told her the wind might like a different filling this time.',
- duel:'My flock comes home at the sound of the whistle. Well, except for the one eating your boot.',team:[55,58]},
+ duel:'My flock follows me all the way home. Well, except for the one eating your boot.',team:[55,58]},
  {name:'Rosewater Pier',title:'The island on the back',kind:'find',want:67,
  hello:'I charted these waters when my eyes were good. A little stowaway has been carrying my missing island around on its back.',
  clue:'Find the little crawler with a ridged fossil shell. Meet it in the wild to copy the pattern on its shell. Your guide remembers past sightings.',
@@ -19,7 +19,7 @@ const stops=[
  aside:'I’ve marked the siding on the new charts. In ink. My hands were steady enough for that.',
  duel:'Bet you my last dry sock that I can read your opening move.',team:[64,70,67]},
  {name:'Saffron Cut',title:'Three small blows',kind:'code',
- hello:'I was up to my neck in boiling water when a hammer started knocking under the trestle. I’d know that rhythm in my sleep.',
+ hello:'I was up to my neck in boiling water when a hammer started knocking under the trestle. I’d know that warning in my sleep.',
  clue:'Tam taps the counter. “Two quick taps to call the driver. A long one for the brakes. Finish with one quick tap to let go.”',
  options:['Short · Long · Short · Short','Short · Short · Long · Short','Long · Short · Short · Long'],answer:1,
  to:'Tam, night shift',body:'I took your spare brake shoes. Charge them to me. If you hear the old signal from below the bridge, open the sluice and run.',
@@ -84,7 +84,7 @@ function starMap(){
  ['A canvas mailbag','Eight envelopes lie inside. Each bears a date from twelve years ago. A ninth, still blank, is pinned to the lining.'],
  [32,'The last Starline train was cancelled the night of the Great Squall. At least, that’s what the timetable says. So how did these get postmarked?'],
  [4,'I know that mark. Mum used to bring me tickets with the little star punched out. I kept the stars.'],
- [32,'I’ve got the little maintenance engine going. You take the bag. Look for the brass cases along the tracks. Each one holds a forwarding address.',{notes:[330,494,659,784]}]
+ [32,'I’ve got the little maintenance engine going. You take the bag. Look for the brass cases along the tracks. Each one holds a forwarding address.']
  ],()=>{S.flags.mailbag=1;save();starMap()},{ok:'See the line',exit:closeUI});return
  }
  let count=stamps(),next=nextStop(),focus=next<0?S.i:next;
@@ -119,7 +119,7 @@ function travelRail(i){
  if(railMode()&&S.i===i)return railJournal();
  if(!railMode())S.platform={i:S.i,x:S.x,y:S.y,passage:isPassage()};
  S.i=i;S.area='rail';S.x=20;S.y=26;S.safe=5;guiding=false;save();showMap();
- song([392,494,587,784,740,784],.046);
+ fieldCue('latch');
  const card=document.createElement('div');card.className='arrival';
  card.innerHTML='<img alt="" src="rail/2.webp"><div><small>STARLINE  /  0'+(i+1)+'</small><h2>'+stops[i].name+'</h2></div>';
  screenEl.append(card);setTimeout(()=>card.remove(),2100)
@@ -128,7 +128,7 @@ function returnCoast(){
  const p=S.platform;
  delete S.platform;
  if(!p||!Number.isInteger(p.i)||p.i<0||p.i>Math.min(S.crests,7))return travel(S.i);
- S.area=p.passage?'passage':'coast';S.i=p.i;S.x=p.x;S.y=p.y;S.safe=4;guiding=false;showMap();save();song([659,587,494,392]);toast(locationData().n+' • '+taskName())
+ S.area=p.passage?'passage':'coast';S.i=p.i;S.x=p.x;S.y=p.y;S.safe=4;guiding=false;showMap();save();fieldCue('latch');toast(locationData().n+' • '+taskName())
 }
 function lastRun(replay=false){
  if(stamps()!==8||S.flags.lastRun&&!replay)return;
@@ -144,7 +144,7 @@ function lastRun(replay=false){
  [38,()=>choice===1?'Pudding. It’s a stop I made up when I was little. Dad, can you still find it?':'Move over, Dad. You can watch the stars with Arin. I’ll take the engine.',{bg:stopArt(6)}],
  [39,()=>choice===1?'Second turn after the bridge. Best custard in the islands.':'I’ve worked this line for forty years. This is the first time I’ve sat by the window.',{bg:stopArt(6)}],
  [4,()=>S.flags.coda?'I brought the little paper stars. Let’s put one on every seat.':'Mum saved me the little paper stars from every ticket. Will you help me put one on every seat?',{bg:stopArt(0)}],
- ['Honeybell Downs','The first passenger train rolls in twelve years late. Vesper steps down with her father, the little yellow boots tied together over her shoulder. The platform is full.',{bg:stopArt(0),notes:[392,494,587,784,988,1175]}]
+ ['Honeybell Downs','The first passenger train rolls in twelve years late. Vesper steps down with her father, the little yellow boots tied together over her shoulder. The platform is full.',{bg:stopArt(0)}]
  ],()=>{
  if(replay)return postBook();
  S.flags.lastRun=choice;const gift=make(choice===1?106:103,51,true);
@@ -170,7 +170,7 @@ function expressFinal(){
  reelStart('The Starline   /   One last stop',stopArt(6),[
  [38,'Tickets, please. Oh, you’ve got all eight punches! Hold yours up to the light.'],
  ['The gold ticket','Through eight little holes, the old rails line up with a path in the field. The train slows down.'],
- [39,'Last stop. Pudding! Mind the step.',{bg:stopArt(0),notes:[330,494,659,587,784]}],
+ [39,'Last stop. Pudding! Mind the step.',{bg:stopArt(0)}],
  [32,'Hang on. That’s Gran’s kitchen. I’ve walked past it every day of my life.'],
  [38,'There used to be a light in her window all night. I could see it from the train. I asked Dad what it was and he said, “That’s where the pudding is.”'],
  [39,'I was right, too. Eight bowls of custard. Nine spoons. We’re sharing.'],
@@ -178,7 +178,7 @@ function expressFinal(){
  ],()=>{
  if(!first)return expressList();
  S.flags.pudding=1;let m=make(S.flags.lastRun===1?103:106,51,true),room=party().length<6;
- register(m.id);(room?party():S.reserve).push(m);save();hud();song([523,659,784,1047]);
+ register(m.id);(room?party():S.reserve).push(m);save();hud();fieldCue('latch');
  msg('A sweet tooth',img(m.id,'resultMon glow')+'<p>A glowing '+names[m.id]+' joined your '+(room?'party':'reserve')+'. You’ve completed the Starline.</p>',closeUI,'Keep exploring')
  },{ok:first?'Lift the tablecloth':'Back to the line',exit:expressList})
 }

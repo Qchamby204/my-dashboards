@@ -11,7 +11,7 @@
 #game .campaignDuel #statusline .harmony i{transform:none;margin:0;border-radius:3px;background:#071934;border:1px solid #7589a0;box-shadow:inset 0 2px 3px #01091e85}
 #game .campaignDuel #statusline .harmony i.on{background:linear-gradient(145deg,#fff9b5 10%,#ffd66c 45%,#f79538);border-color:#ffffd6;box-shadow:0 0 7px #ffbc4782}
 #game .campaignDuel #commands .actGrid .btn img.insignia{object-fit:contain}
-#game .chimeOdds img.insignia{width:1.5em;height:1.5em;object-fit:contain}
+#game :is(.chimeOdds,.wildOffer,.trustAlt) img.insignia{width:1.5em;height:1.5em;object-fit:contain}
 #game .chimeOdds span{font-size:clamp(14px,4.1vw,17px)}
 #game .campaignDuel #statusline .harmony.fullChord svg{filter:drop-shadow(0 0 5px #ffac49)}
 #game .campaignDuel #statusline .harmony.fullChord{border-color:#ffdc87;background:linear-gradient(#5a3d2f,#352337)}

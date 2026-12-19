@@ -9,7 +9,11 @@ const artLoad=src=>{const im=new Image;im.src=src;return im};
 function deferArt(list,index,url){
  if(list===folk&&index>=4&&index<=83)url=travellerSrc(index);
  let cached;
- Object.defineProperty(list,index,{get(){return cached??=artLoad(url)}})
+ Object.defineProperty(list,index,{get(){
+  if(!cached)cached=artLoad(url);
+  if(list===folk&&[22,46,54].includes(index)&&cached.naturalWidth&&typeof fieldGear!=='undefined')cached=fieldGear.equip(cached,url);
+  return cached
+ }})
 }
 function initWorld(){
  loadHaven();loadCoralArt();loadCinderArt();loadFern();loadFrontier();prepareCoastArt();islandLandscape.prepare(0);loadHarbourArt();prepareWalk();loadRides();
@@ -66,7 +70,7 @@ function mapTap(e){
 function active(p){if(onSounding()||onVoltridgeRoute())return true;if(p.sight!==undefined)return ferryOpen(p.sight);if(p.kite)return !has('paperKite');if(p.cache!==undefined)return !has('satchel'+p.cache+'-');if(p.print!==undefined)return p.print===trackStage();if(p.legend)return legendVisible(p);return (!p.mon||!(S.flags[p.id+S.i]>S.steps))&&!(['chest','relic'].includes(p.id)&&S.flags[p.id+S.i])}
 function showMap(){
  stopStick();
- playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.26;buddyY=fromY=S.y;camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
+ playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.38;buddyY=fromY=S.y-(passable(S.x-1,S.y)?.22:0);camX=S.x;camY=S.y;dir=0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
 }
 function lead(){return party().find(m=>m.hp>0)||party()[0]}
 function hpbar(m){return '<div class="hp"><i style="width:'+m.hp/maxhp(m)*100+'%;background:'+(m.hp/maxhp(m)>.5?'#51d799':m.hp/maxhp(m)>.22?'#f7ba49':'#ff6a59')+'"></i></div>'}
@@ -151,7 +155,7 @@ function draw(t){
  }
  }
  const settling=mode==='map'&&fieldStride.advance(t);
- if(mode==='map'&&(t-frame>35||clock||keys.size||settling)){frame=t;renderMap(t)}
+ if(mode==='map'&&(t-frame>32||clock||keys.size||settling||fieldHands.aiming()||fieldHands.preview())){frame=t;renderMap(t)}
 }
 function renderMap(t){
  if(motionLow)t=0;
@@ -166,7 +170,7 @@ function renderMap(t){
  }
  const focus=walkingTarget();
  if(S.area==='vault')vaultFloor(t,X,Y,u);
- if(targetTile&&(!view||view.visible(targetTile[1])))fieldHands.destination(t,X(...targetTile),Y(targetTile[1]),view?.scale(targetTile[1])||u);
+
  if(railMode()&&!motionLow)railWeather(t,X,Y,u);
  const trail=fieldHands.preview()||(!onArrival&&targetTile?path:null);
  if(trail?.length){
@@ -252,7 +256,8 @@ function renderMap(t){
  c.save();
  if(grass||p.hero||p.buddy)trailMotion.pose(p,t,x,y,u);
  if(p.who&&p.id)harbourLife.greet(p,t,x,y);
- if((p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||p.mon&&(p.buddy?tx>=p.x:p.x<16)){c.translate(x*2,0);c.scale(-1,1)}
+ const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&dir===3&&im!==folk[dir])||p.mon&&(p.buddy?tx>=p.x:p.x<16);
+ if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
   if(hue)c.filter='hue-rotate('+hue+'deg) saturate('+(S.i===5?.68:1.1)+') brightness('+(S.i===5?1.55:1.04)+')'
@@ -267,7 +272,7 @@ function renderMap(t){
   }
  }else if(!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
- if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h);
+ if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h,p.mon||p.buddy?null:im,mirrored);
  const drawn=p.buddy?paintPartner(p.mon,t,x,y,w,h):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
  if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
  c.restore();
@@ -286,7 +291,7 @@ function renderMap(t){
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
- const showingRoute=targetTile||fieldHands.aiming()||wayfinder.draw(t,X,Y,u,view,focus);
+ const showingRoute=targetTile||fieldHands.preview()||fieldHands.aiming()||wayfinder.draw(t,X,Y,u,view,focus);
  drawFieldLabels(tags,focus,t,u);
  harbourLife.badge(t,focus);
  if(!showingRoute)coastBearing(focus,X,Y,u);
@@ -302,7 +307,7 @@ function healAll(){
 }
 function travel(i){
  if(i>S.crests||i<0||i>7)return;
- delete S.platform;S.i=i;S.area='coast';S.x=south();S.y=42;S.safe=3;guiding=false;save();flash();showMap();song([392,494,659]);toast(i===3&&!S.fern?.linn?'Fernwild • Tap Grove to find Linn':i===2&&!S.cinder?.jun?'Cinder Cay • Tap Express to meet Jun':i===1&&!S.coral?.permit?'Coral Key • Tap Dive to meet Tavi':'Welcome to '+locationData().n+'!');
+ delete S.platform;S.i=i;S.area='coast';S.x=south();S.y=42;S.safe=3;guiding=false;save();flash();showMap();fieldCue('water');toast(i===3&&!S.fern?.linn?'Fernwild • Tap Grove to find Linn':i===2&&!S.cinder?.jun?'Cinder Cay • Tap Express to meet Jun':i===1&&!S.coral?.permit?'Coral Key • Tap Dive to meet Tavi':'Welcome to '+locationData().n+'!');
 }
 function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
@@ -337,19 +342,19 @@ function interact(id){
  if(storyAction(id))return;
  switch(id){
  case 'shop':shopUI();break;
- case 'heal':healAll();song([393,494,587,784]);msg('Rest house','<h3>Fully rested</h3><div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
+ case 'heal':healAll();fieldCue('water');msg('Rest house','<h3>Fully rested</h3><div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
  case 'extra':{
  let text=won?'Caught a big one yesterday. Think you can still beat me?':'The best fishing is just before sunrise. Until then, how about a match? I’ll put a Prism crystal on the line.';
  if(localLegend(i))finnTale(i,text);else talk('Fisher Finn',7,text,'Battle • Lv. '+a.l,()=>startBattle(id,a.extra,a.l,'Fisher Finn'),closeUI);break}
  case 'chest':case 'relic':
  if(won)return;
  S.flags[id+i]=1;if(id==='chest'){S.items.chime+=4;S.items.brew+=2}else{S.items.prism+=3;S.items.seed+=2}
- S.coins+=60;decorateMap();save();nearby();renderMap(performance.now());song([523,659,784]);
+ S.coins+=60;decorateMap();save();nearby();renderMap(performance.now());fieldCue('water');
  msg('Hidden treasure','<img src="obj/11.webp" width="94" alt=""><p>You found 60 coins, '+(id==='chest'?'4 Trail crystals and 2 moon nectars.':'3 Prism crystals and 2 wake seeds.')+'</p>');break;
  case 'home':{
  let q=a.w[1];
  if(!won&&S.caught.includes(q)){S.flags[id+i]=1;S.items.prism+=4;S.coins+=110;save();talk('Field researcher',5,'That’s it! Your notes on '+names[q]+' complete my field study. Take these 4 Prism crystals and 110 coins.','Thanks');break}
- talk('Field researcher',5,won?'My field notes are complete. You can find rare wildlings at an echo stone.':'I’m studying '+names[q]+'. Catch one in the grass and come back for a reward. I just need to see your field guide.','Got it');break}
+ talk('Field researcher',5,won?'My field notes are complete. Check the route carved into the Echo stone. It leads to a rare wildling.':'I’m studying '+names[q]+'. Catch one in the grass and come back for a reward. I just need to see your field guide.','Got it');break}
  case 'stone':puzzle('echo');break;
  case 'port':mapUI(true);break;
  case 'light':

@@ -8,7 +8,35 @@ const touchpoints=(()=>{
  function bubble(p,x,y,rx,ry){
   bubbles.push({p,x,y,rx,ry})
  }
- function mark(p,x,y,w,h){
+ // Only sample artwork under an actual press. A small cached silhouette
+ // lets open ground show through roof corners and gaps beside a traveller.
+ const masks=new WeakMap();
+ function painted(hit,sx,sy){
+  const {im,x,y,w,h,flip}=hit;
+  if(!im?.naturalWidth||!im.naturalHeight||im.complete===false)return true;
+  const n=56;
+  let mask=masks.get(im);
+  if(mask===undefined){
+   try{
+    const layer=document.createElement('canvas');layer.width=layer.height=n;
+    const z=layer.getContext('2d',{willReadFrequently:true});
+    z.drawImage(im,0,0,n,n);
+    const pixels=z.getImageData(0,0,n,n).data;
+    mask=new Uint8Array(n*n);
+    for(let k=0;k<mask.length;k++)mask[k]=pixels[4*k+3];
+    if(!mask.some(v=>v>60))mask=null
+   }catch{mask=null}
+   masks.set(im,mask)
+  }
+  if(!mask)return true;
+  const ix=Math.floor(n*(.5+(sx-x)*(flip?-1:1)/w)),iy=Math.floor(n*(1+(sy-y)/h));
+  const r=Math.min(4,Math.ceil(2*n/Math.min(w,h)));
+  for(let j=Math.max(0,iy-r);j<=Math.min(n-1,iy+r);j++)
+   for(let k=Math.max(0,ix-r);k<=Math.min(n-1,ix+r);k++)
+    if(mask[j*n+k]>55)return true;
+  return false
+ }
+ function mark(p,x,y,w,h,im,flip){
   if(!p.id&&!p.buddy&&!p.hero&&!p.peek)return;
   const view=coastlineCamera.active;
   if(c.globalAlpha<.32){
@@ -16,10 +44,10 @@ const touchpoints=(()=>{
    // doorstep selectable, leaving the rest of the roof free to walk on.
    if(!p.id||p.y<=ty)return;
    const u=view?view.scale(p.y):unit;
-   w=Math.min(w,u);h=Math.min(h,u*.76)
+   w=Math.min(w,u);h=Math.min(h,u*.76);im=null
   }
-  if(view)view.mark(p,x,y,w,h);
-  else sprites.push({p,x,y,w,h})
+  if(view)view.mark(p,x,y,w,h,im,flip);
+  else sprites.push({p,x,y,w,h,im,flip})
  }
  // Measure against the painted ends of each pill. Two neighbouring
  // captions can have overlapping touch margins, never overlapping ink.
@@ -45,7 +73,10 @@ const touchpoints=(()=>{
    if(p.hero){
     // Ignore transparent corners. The companion often walks directly
     // behind the player's head, even when their grid cells differ.
-    if(dx<w*.33&&sy>=y-.94*h&&sy<y+.03*h)return {p};
+    // The next tile north sits behind the explorer's hat in this
+    // projection. A tap on that tile should take a step forward.
+    const upper=(e.pointerType==='touch'&&!mount()) ? .64 : .94;
+    if(dx<w*.33&&sy>=y-upper*h&&sy<y+.03*h&&painted(marks[i],sx,sy))return {p};
     continue
    }
    if(p.local){
@@ -58,8 +89,15 @@ const touchpoints=(()=>{
      }
     }
    }
+   // The partner is approachable at its centre. Leave the flanks and
+   // the floor below it open for single steps and quick reversals.
+   if(p.buddy&&e.pointerType==='touch'){
+    if(Math.hypot(dx/Math.min(22,w*.32),dy/Math.min(21,h*.32))<=1)buddy=p;
+    continue
+   }
    const rx=w*(p.who?.38:p.buddy?.39:.45),ry=h*.46;
    if(dx<=rx&&dy<=ry+3){
+    if(!painted(marks[i],sx,sy))continue;
     if(!p.buddy)return {p};
     buddy=p;continue
    }
@@ -87,6 +125,11 @@ const touchpoints=(()=>{
   const bead=label.p&&p===label.p?null:wayfinder.capture(e,!hit.padded&&p);
   const [x,y]=view?view.inverse(clientX,clientY):
    [camX+(clientX-innerWidth/2)/unit,camY+(clientY-innerHeight/2)/unit];
+  const tile=view&&clientY<view.edge?null:[x,y];
+  // The route shown at touchdown is also the route the release commits.
+  // Recompute only if game progress or a mount changed during the hold.
+  const aimed=!p&&!bead&&tile?plan(Math.round(x),Math.round(y),x,y):null;
+  const originX=S.x,originY=S.y,ride=mount();
   const release=()=>{
    if(mode!=='map'||busy||reel||over.innerHTML||board!==map||owner!==S||island!==S.i)return;
    if(bead?.())return;
@@ -104,9 +147,12 @@ const touchpoints=(()=>{
    if(p?.hero){if(walkingRoute())haltRoute();return}
    if(p?.peek&&wildMeadow.tap(p))return;
    if(view&&clientY<view.edge)return;
-   ground(Math.round(x),Math.round(y))
+   if(aimed&&S.x===originX&&S.y===originY&&mount()===ride)follow(aimed);
+   else follow(plan(Math.round(x),Math.round(y),x,y))
   }
-  release.world=view&&clientY<view.edge?null:[x,y];
+  release.world=tile;
+  release.plan=aimed;
+  release.subject=p;
   release.precision=!!(p?.local||p?.id||p?.peek||bead);
   return release
  }
@@ -135,7 +181,7 @@ const touchpoints=(()=>{
  // For open ground follow the line the player picked. Fall back to the
  // island pathfinder at a wall or bank. Each tile still gets its own
  // encounter, bridge, quest and save checks in the normal walking loop.
- function plan(x,y){
+ function plan(x,y,rawX=x,rawY=y){
   if(x<0||y<0||x>=W||y>=H)return null;
   const blocked=!passable(x,y),dx=Math.abs(x-S.x),dy=Math.abs(y-S.y);
   const across=x>S.x?3:1,along=y>S.y?0:2;
@@ -154,13 +200,36 @@ const touchpoints=(()=>{
    steps.push(d);
    if(horizontal)i++;else j++
   }
-  if(steps.length!==dx+dy){
-   steps=route(S.x,S.y,x,y,blocked);
-   if(!steps)return null;
-   if(blocked){
-    x=S.x;y=S.y;
-    for(const d of steps){x+=dirs[d][0];y+=dirs[d][1]}
+  if(blocked&&Number.isFinite(rawX)&&Number.isFinite(rawY)){
+   // Keep imprecise touches on the near bank. A blocked tile may border
+   // two paths whose real walking distances differ by an entire village.
+   // Find accessible edges together, then use the point within the tile
+   // to choose among ones that cost almost the same number of steps.
+   const edges=[];
+   for(const [u,v] of dirs){
+    const a=x+u,b=y+v;
+    if(passable(a,b))edges.push({x:a,y:b,gap:Math.hypot(a-rawX,b-rawY)})
    }
+   if(!edges.length)return null;
+   const first=route(S.x,S.y,x,y,true);
+   if(!first)return null;
+   let a=S.x,b=S.y;
+   for(const n of first){a+=dirs[n][0];b+=dirs[n][1]}
+   let nearest=Math.hypot(a-rawX,b-rawY);
+   steps=first;
+   // Prefer a two-step detour only when the finger clearly favours
+   // that side. A centred touch always gets the shortest approach.
+   for(const edge of edges.sort((a,b)=>a.gap-b.gap)){
+    if(edge.gap+.15>=nearest||Math.abs(edge.x-S.x)+Math.abs(edge.y-S.y)>first.length+2)continue;
+    const candidate=route(S.x,S.y,edge.x,edge.y);
+    if(candidate&&candidate.length<=first.length+2){
+     steps=candidate;a=edge.x;b=edge.y;nearest=edge.gap;break
+    }
+   }
+   x=a;y=b;soften(steps,x,y)
+  }else if(steps.length!==dx+dy){
+   steps=route(S.x,S.y,x,y);
+   if(!steps)return null;
    soften(steps,x,y)
   }
   return {steps,x,y,blocked}
@@ -171,6 +240,5 @@ const touchpoints=(()=>{
   if(!path.length&&(!plan||plan.blocked))toast('No path there. Tap open ground.');
   routeFeedback()
  }
- function ground(x,y){follow(plan(x,y))}
  return {plan,follow,begin,mark,bubble,capture,tap:e=>capture(e)()}
 })();

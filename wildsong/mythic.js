@@ -12,7 +12,7 @@ const mythSeals={
  54:['#a4eeff','#4283c2','#70ffef',3,'M-64-33Q-16-117 63-72Q34-83 10-80L19-77-7-74 6-72Q-32-72-64-33Z','M-28-83Q8-106 51-88Q9-100-28-83ZM-33-73L-38-108-44-73Z'],
  // The three island stories
  123:['#d7bdff','#673a9d','#ffc8f7',5,'M-42-68L-16-98 0-88 26-98 45-65 24-94 0-85-17-94Z','M-23-98L-18-100-16-108-14-100-9-98-14-96-16-88-18-96ZM20-98L26-104 32-98 26-92Z'],
- 132:['#ffb2df','#7346bd','#ffedaa',5,'M-26-73Q-26-97-1-110L-9-91 5-100 0-87 20-97Q8-71-26-73Z','M-18-81Q-11-88 3-89L0-75C-8-66-14-77-3-78L-2-84Z'],
+ 132:['#ffb2df','#7346bd','#ffedaa',5,'M-26-73Q-26-97-1-110L-9-91 5-100 0-87 20-97Q8-71-26-73Z','M-21-77L-6-93-12-83 3-87Z M9-83L14-86 9-76 4-77Z'],
  141:['#ffabc1','#b84682','#ffe380',5,'M0-88C-34-116-42-75-12-82C-33-62-5-57 0-77C7-55 32-67 12-82C45-77 27-113 5-89Q17-108 0-114Q-15-110 0-88Z','M8-86A8 8 0 1 1-8-86A8 8 0 1 1 8-86'],
  // The Seven Crowns
  276:['#ffd45f','#da5c1b','#ff9b57',12,'M-16-81L-7-89 0-116 7-89 16-81 0-74Z','M-3-88L0-106 3-88 0-82Z'],
@@ -135,16 +135,20 @@ function mythicImpact(z,id,x,y,r,t){
     disc(a,b,.112,ink);star(a,b,.19+.1*Math.sin(i+t*8))
    }
    break;
-  case 132: // A rainbow staff carries the notes of five different feathers.
-   for(let i=0;i<5;i++){
-    const b=(i-2)*.16,a=-1.44+2.88*((i*.2+t)%1);
-    z.beginPath();z.moveTo(-1.5*p,b-.46);z.bezierCurveTo(-.36,b+.88,.33,b-.8,1.5*p,b+.3);
-    stroke(['#ff8b91','#ffd068','#90ffba','#68e4ff','#dfa4ff'][i],.086);
-    const h=b+.3*Math.sin(a*2.2+t*8);
-    z.beginPath();z.ellipse(a,h,.145,.09,-.45,0,tau);wash(white);
-    z.beginPath();z.moveTo(a+.11,h);z.lineTo(a+.11,h-.48);z.lineTo(a+.26,h-.37);stroke(white,.053)
+  case 132: // A fan of glass feathers splits into five colours at contact.
+   for(let j=-2;j<=2;j++){
+    const tint=['#ff819c','#ffbd62','#72ffbd','#61dcff','#cd8fff'][j+2];
+    z.save();z.rotate(j*(.25+.61*lift)+.94*t-.28);
+    z.translate(0,-(.13+.62*p+.35*t*t));z.scale(p,p*(1-Math.abs(j)*.085));
+    z.beginPath();z.moveTo(0,0);z.lineTo(-.19,-.34);z.lineTo(-.09,-.36);
+    z.lineTo(-.23,-.5);z.quadraticCurveTo(-.23,-.89,.13,-1.28);
+    z.lineTo(.23,-.61);z.lineTo(.1,-.43);z.lineTo(.21,-.47);z.closePath();
+    wash(tint);stroke(white,.03);
+    z.beginPath();z.moveTo(0,0);z.lineTo(.13,-1.28);z.lineTo(.14,-.66);z.closePath();wash(white);
+    z.beginPath();z.moveTo(.13,-1.28);z.lineTo(-.23,-.5);z.lineTo(.07,-.72);z.closePath();wash('#ffffff70');
+    star(.13,-1.28,.16*lift);z.restore()
    }
-   break;
+   star(0,0,.54*lift);break;
   case 141: // The orchard blooms, then scatters five notched petals.
    fan(5,t*.95,()=>{
     z.translate(0,-.62*t*t);z.scale(p,p);z.beginPath();z.moveTo(0,-.18);

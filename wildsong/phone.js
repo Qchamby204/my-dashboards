@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const sw = navigator.serviceWorker;
-  const script = new URL('sw.js', document.baseURI).href;
+  const script = new URL('sw.js', location.href).href;
   const active = () => sw?.controller?.scriptURL === script;
   let progress = 0, state = 'checking', run = 0;
   function draw() {
@@ -41,9 +41,9 @@
     }
     channel.port1.onmessage = e => finish(e.data);
     renewTimer();
-    window.wildsongProgress = n => { progress = n; renewTimer(); draw() };
+    window.wildfrontProgress = n => { progress = n; renewTimer(); draw() };
     if (!active()) return finish('retry');
-    sw.controller.postMessage({ type: start ? 'wildsong-install' : 'wildsong-check' }, [channel.port2]);
+    sw.controller.postMessage({ type: start ? 'wildfront-install' : 'wildfront-check' }, [channel.port2]);
   }
   window.gameDownload = () => check(true);
   window.offlineControls = () => {
@@ -55,11 +55,11 @@
     const offline = !navigator.onLine;
     if (!sw) throw Error('Open Wildfront in Safari or another browser that supports web apps.');
     sw.addEventListener('message', event => {
-      if (event.source?.scriptURL === script && event.data?.type === 'wildsong-progress' && state === 'busy')
-        window.wildsongProgress(event.data.percent);
+      if (event.source?.scriptURL === script && event.data?.type === 'wildfront-progress' && state === 'busy')
+        window.wildfrontProgress(event.data.percent);
     });
     if (!active()) {
-      await sw.register(script, {scope:'./', updateViaCache:'none'});
+      await sw.register(script, {scope:new URL('./', script).href, updateViaCache:'none'});
       if (!active()) await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(Error('Could not start the game. Check your connection and try again.')), 20000);
         const changed = () => {

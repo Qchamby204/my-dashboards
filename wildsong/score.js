@@ -245,10 +245,52 @@ const seaScore=(()=>{
  function fx(part,f,d,v,delay=0,bend=0){
   if(enabled&&sound&&ctx)play(part,f,ctx.currentTime+delay,d,v,master,0,bend)
  }
+ // Short, unpitched breaths and animal calls share the effects bus, but
+ // never depend on music playback, a downloaded sample or game RNG.
+ const calls=new Map();
+ function wildlife(id,root,element,stage){
+  if(!enabled||!sound||!ctx?.createBuffer||!master||document.hidden)return;
+  let buffer=calls.get(id);
+  if(!buffer){
+   const bird=[10,45,47,54,58,70,79,94,109,117,132,146,202,214,228,237,281].includes(root);
+   const growl=[4,22,38,40,48,52,73,91,124,154,174,198,218,240,276,278,280].includes(root);
+   const aquatic=element===3||root===28||root===97;
+   const rate=22050,seconds=.177+.024*stage+.013*(root%8);
+   buffer=ctx.createBuffer(1,Math.round(rate*seconds),rate);
+   const samples=buffer.getChannelData(0),tau=Math.PI*2,{sin}=Math;
+   // Air rush, throat vibration and jaw movement use separate time scales.
+   // A family keeps its contour as the growing animal's voice deepens.
+   const freq=(bird?1050:growl?218:aquatic?471:320+element*34)*
+     (.78+((root*29)%53)/105)*(1-.148*stage);
+   const texture=growl?.55:bird?.085:aquatic?.19:.25;
+   const flutter=bird?19+root%22:growl?34+root%17:11+root%9;
+   let seed=id*32191,phase=0,air=0;
+   for(let j=0;j<samples.length;j++){
+    const u=j/(samples.length-1),t=j/rate;
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    const grain=seed/2147483648-1;
+    air+=.32*(grain-air);
+    const trill=sin(tau*flutter*t+u*u*4);
+    const contour=bird?1.22+.41*sin(4.5*u)-.48*u:
+     aquatic?.82+.49*sin(4.8*u)+.11*trill:
+     growl?1.34-.77*u+.084*trill:.95+.43*sin((4+root%3)*u)-.24*u;
+    phase+=tau*freq/rate*(contour+texture*(.19*trill+.32*air));
+    const jaw=1-(bird?.12:growl?.23:.17)*(1-trill);
+    const body=sin(phase+.28*trill)+.34*sin(2*phase+.7*sin(phase))+
+     (growl?.31:.13)*sin(3*phase+air);
+    const env=Math.min(1,t/.013,(1-u)*5)*(.94-.65*u);
+    samples[j]=env*(jaw*body*.137+air*texture*.42+grain*.02)
+   }
+   if(calls.size>=24)calls.delete(calls.keys().next().value);
+   calls.set(id,buffer)
+  }
+  const voice=ctx.createBufferSource();
+  voice.buffer=buffer;voice.connect(master);voice.start(ctx.currentTime)
+ }
  function duck(seconds){
   if(!enabled||!scoreBus)return;
   const g=scoreBus.gain,t=ctx.currentTime;
   g.cancelScheduledValues(t);g.setTargetAtTime(.22,t,.024);g.setTargetAtTime(1,t+seconds,.19)
  }
- return {fx,power,duck,cut,cue}
+ return {fx,power,duck,cut,cue,wildlife}
 })();

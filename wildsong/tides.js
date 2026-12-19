@@ -163,7 +163,7 @@ function finishRun(r){
  if(perfect)flag('perfect');
  if(first){flag('lantern');lead().sails=(lead().sails||0)+1;growBond(lead(),8);S.items.chime+=3}
  if(first&&tideCount()===8){S.items.prism+=8;S.flags.flotilla=true}
- save();song([392,523,659,784,1047]);
+ save();fieldCue('water');
  function land(){
   modal(perfect?'Perfect crossing':'Lights restored','<div class="stack"><div class="coveArt" style="--water:url('+bgLocal()+')">'+img(lead().id)+'<div><small>'+score+' moves • Par '+par+'</small><h2>'+tideCount()+' / 8 lit</h2></div></div>'+(first?'<div class="tideReward">'+medal(i)+'<div><b>'+keepsakes[i][0]+'</b><small>'+keepsakes[i][2]+'</small></div></div><p>Three Trail crystals and a keepsake. Equip it from Party.</p>':'')+(bonus?'<p>A glistening visitor will answer at dawn and dusk until caught.</p>':'')+(first&&tideCount()===8?'<p>All eight lights are shining. Mira left eight Prism crystals in your bag.</p>':'')+btn('Meet the visitors','coveIntro()','primary')+btn('Return to shore','closeUI()','small')+'</div>')
  }

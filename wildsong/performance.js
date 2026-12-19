@@ -93,7 +93,7 @@ async function fx(own,m){
  const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend'),d=own?1:-1;
  const actor=own?ally():opponent(),other=own?opponent():ally();
  if(!m.p){
-  battleMotion.assist(src,actor.id,d,m.fx);tone(784,.4);
+  battleMotion.assist(src,actor.id,d,m.fx);battleSfx.launch(m.t,false);
   fieldEffect(src,src,({heal:1,clean:4,focus:2,ward:7})[m.fx]||9,false,true);
   await wait(250);return
  }
@@ -115,21 +115,18 @@ async function fx(own,m){
   stance(own,m);
   playStride(src,actor.id,d,strideFor(actor.id),540,heavy?1.12:m.fx==='mercy'?.6:1)
  }
- const base=[185,390,145,291,494,659,110,587,155,523][m.t];
- tone(base,.24,.05);tone(base*1.5,.21,.04,'sine',.07);
- if(heavy){tone(base*2,.31,.037,'triangle',.12);tone(base*.5,.24,.05,'sine',.11)}
+ battleSfx.launch(m.t,heavy,plan?.melee);
  const signature=/^s[0-9]+$/.test(m.key)?Number(m.key.slice(1)):0;
  fieldEffect(src,dst,m.t,heavy,false,false,signature,plan);
  if(!plan)followMove(own,!blocked&&(heavy||signature>0));
  await wait(battleMotion.hit);
- tone(m.t===7?660:heavy?75:105,.16,.05,m.t===7?'triangle':'sawtooth');
+ battleSfx.impact(m.t,heavy,blocked);
  if(motionLow){animate(dst,[{outline:'2px solid #fff'},{outline:'2px solid transparent'}],145)}else{
  if(plan)battleMotion.respond(dst,other.id,plan);
  else{
   if(!blocked)voiceMotion(dst,'hit',heavy?358:285);
   animate(dst,recoilFrames(other.id,d,heavy,blocked),blocked?265:heavy?358:285)
  }
- if(blocked)tone(440,.11,.025,'triangle',.055);
  if(!plan&&heavy&&!blocked)animate($('duelPlane'),[{translate:'0 0'},{translate:'4px -3px'},{translate:'-4px 2px'},{translate:'0 0'}],185)
  }
 }

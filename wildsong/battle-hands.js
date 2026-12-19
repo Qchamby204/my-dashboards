@@ -81,7 +81,7 @@ const battleHands=(()=>{
    <div class="line"><b>${m.name}</b><small>${uses}</small></div>
    <div class="line moveReading">${forecastSlot(k,count,eff)}</div></button>`
  }
- const gems={duet:10,charge:5,chime:0,prism:9};
+ const gems={duet:10,charge:5,note:5,chime:0,prism:9};
  function badge(icon){
   if(!Object.hasOwn(gems,icon))return battleAction(icon);
   return '<img class="insignia" alt="" draggable="false" src="enamel/'+gems[icon]+'.webp">'

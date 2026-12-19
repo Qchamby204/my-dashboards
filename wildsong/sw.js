@@ -1,11 +1,15 @@
 'use strict';
-// Wildsong only. Never intercept or expire other applications on this host.
-importScripts('./catalog.js');
+// Two launch locations, one versioned asset collection. Each installation
+// owns only its own pages and cache. Older home-screen icons still work.
 const root = self.registration.scope;
-const prefix = 'wildsong:' + new URL(root).pathname + ':';
+const base = self.wildfrontAssets || root;
+const branded = base !== root;
+importScripts(branded ? '../wildsong/catalog.js' : './catalog.js');
+const prefix = (branded ? 'wildfront:' : 'wildsong:') + new URL(root).pathname + ':';
 const cacheName = prefix + GAME.version;
-const absolute = path => new URL(path, root).href;
-const shell = new Map(GAME.files.map(path => [absolute(path).split('?')[0], absolute(path)]));
+const absolute = path => new URL(path, /^(?:[^/]+\.html|app\.webmanifest)(?:\?|$)/.test(path) ? root : base).href;
+const files = branded ? GAME.files.filter(p => !p.endsWith('.html') || p==='index.html' || p==='play.html') : GAME.files;
+const shell = new Map(files.map(path => [absolute(path).split('?')[0], absolute(path)]));
 const index = absolute('index.html');
 const pending = new Map(), recent = new Map();
 const disk = () => caches.open(cacheName).catch(() => null);
@@ -15,7 +19,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   // (including index.html) is always fetched for the new version.
   try {
     const old = (await caches.keys()).filter(s => s.startsWith(prefix) && s !== cacheName);
-    const allowed = new Set([...Object.keys(GAME.packs),...GAME.files.filter(p=>p.includes('?v='))].map(absolute));
+    const allowed = new Set([...Object.keys(GAME.packs),...files.filter(p=>p.includes('?v='))].map(absolute));
     if (old.length) {
       const dest=await disk();
       for(const name of old) {
@@ -91,12 +95,18 @@ async function asset(url, store) {
 }
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || !request.url.startsWith(root)) return;
-  const path = request.url.slice(root.length).split('?')[0];
+  if (request.method !== 'GET') return;
+  const dir = request.url.startsWith(root) ? root : request.url.startsWith(base) ? base : null;
+  if (!dir) return;
+  const path = request.url.slice(dir.length).split('?')[0];
   if (Object.hasOwn(GAME.art, path)) {
     event.respondWith(picture(GAME.art[path]));
     return;
   }
+  // Script and CSS links use the shared physical directory. URLs created
+  // by game code resolve under the public game instead. Both are keyed by
+  // the same catalog path, keeping recordings and sprites available offline.
+  if (dir!==root && (!path || path.endsWith('.html'))) return;
   const url = path === '' ? index : shell.get(absolute(path));
   if (url) event.respondWith(disk().then(store => asset(url, store)));
 });
@@ -105,7 +115,7 @@ self.addEventListener('fetch', event => {
 let downloading = null;
 async function missing(store) {
   const keys = new Set((await store.keys()).map(k => k.url));
-  return [...GAME.files, ...Object.keys(GAME.packs)].filter(p => !keys.has(absolute(p)));
+  return [...files, ...Object.keys(GAME.packs)].filter(p => !keys.has(absolute(p)));
 }
 async function download(store, remaining) {
   let done = 0;
@@ -118,8 +128,10 @@ async function download(store, remaining) {
       const percent = Math.min(99, Math.floor(100 * ++done / total));
       try {
         const tabs = await self.clients.matchAll();
-        for (const page of tabs) if (page.url.startsWith(root))
-          page.postMessage({type:'wildsong-progress', percent});
+        for (const page of tabs) if (page.url.startsWith(root)) {
+          page.postMessage({type:'wildfront-progress', percent});
+          if (!branded) page.postMessage({type:'wildsong-progress', percent});
+        }
       } catch {}
     }
   }
@@ -129,22 +141,23 @@ async function download(store, remaining) {
   if ((await missing(store)).length) throw Error('storage');
 }
 self.addEventListener('message', event => {
-  const action = event.data?.type;
+  const type = event.data?.type;
+  const action = !branded && typeof type==='string' ? type.replace(/^wildsong-/, 'wildfront-') : type;
   if (action==='wildfront-launch' && [absolute('play.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html'),absolute('showdown.html'),absolute('spar.html'),absolute('cinema.html'),absolute('harbour.html'),absolute('camp.html'),absolute('squall.html')].includes(event.source?.url?.split(/[?#]/)[0])) {
     event.waitUntil(self.skipWaiting());return
   }
   if (!event.source?.url.startsWith(root) || !event.ports[0] ||
-      !['wildsong-check','wildsong-install'].includes(action)) return;
+      !['wildfront-check','wildfront-install'].includes(action)) return;
   event.waitUntil((async () => {
     try {
       const store = await disk();
       if (!store) throw Error('storage');
       const todo = await missing(store);
-      if (action === 'wildsong-install') {
+      if (action === 'wildfront-install') {
         downloading ??= download(store, todo).finally(() => { downloading = null });
         await downloading;
       }
-      event.ports[0].postMessage((action === 'wildsong-install' || !todo.length) ? 'ready' : 'online');
+      event.ports[0].postMessage((action === 'wildfront-install' || !todo.length) ? 'ready' : 'online');
     } catch (e) { event.ports[0].postMessage(e.message === 'storage' ? 'storage' : 'retry') }
   })());
 });

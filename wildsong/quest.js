@@ -79,7 +79,7 @@ function thingsJob(){return ['Fenn, Kip’s apprentice','Marin','Perry','Pia','Z
 function sealsUI(){
  return '<div class="actions">'+sealOrder().map(j=>'<span class="seal '+(has('seal'+j+'-')?'litSeal':'')+'">'+ico(has('seal'+j+'-')?'check':['sun','drop','leaf','moon'][j])+sealNames[j]+'</span>').join('')+'</div>'
 }
-function refreshQuest(k){if(k)flag(k);save();hud();redrawCompass();song([523,659,784]);toast('Journal updated • '+taskName())}
+function refreshQuest(k){if(k)flag(k);save();hud();redrawCompass();fieldCue('paper');toast('Journal updated • '+taskName())}
 function charmUI(){
  modal('Travel charms','<div class="stack"><p>Wear one charm at a time. Win trail duels on each island to collect them.</p>'+charms.map(([label,text],i)=>`<button class="row left" ${S.charms.includes(i)?'onclick="equipCharm('+i+')"':'disabled'}><b>${S.charm===i?'✓ ':''}${label}</b><small>${text}</small><small>${S.charms.includes(i)?S.charm===i?'Equipped':'Equip':areas[i].n+' • '+trailNames[i]}</small></button>`).join('')+'</div>',menu)
 }
@@ -143,7 +143,7 @@ function storyAction(id){
  if(!pred('trace')&&stage()!=='trace'){hint(b.friend,clue());break}
  if(has('trace')){fieldScene([[b.site,b.trace[0]],[4,b.answer[c.choice===1?1:0]]],closeUI,'Back');break}
  let pickChoice=0;
- fieldScene([[b.site,b.trace[0],{focus:['landmark/'+i+'.webp']}],[witnesses[i],b.trace[1],{pair:[witnesses[i],0],choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small><small class="mt">'+townNews(pierStories[i][pickChoice])+'</small>',{notes:sealSong[i].slice(0,3)}]],
+ fieldScene([[b.site,b.trace[0],{focus:['landmark/'+i+'.webp']}],[witnesses[i],b.trace[1],{pair:[witnesses[i],0],choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small><small class="mt">'+townNews(pierStories[i][pickChoice])+'</small>']],
  ()=>{c.choice=pickChoice;if(pickChoice===0)S.items.prism++;else S.items.brew++;flag('freeTrail');flag('trace');showMap();refreshQuest()},'Keep the evidence',i===0?2:bgLocal());break;
  case 'guard':
  if(!pred('guard')&&stage()!=='guard')hint(4,clue());
@@ -167,17 +167,17 @@ function storyAction(id){
  if(familyStop()){journal();break}
  if(has('deep')){msg('The route chart',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Surge to break the shield.',{debut:b.boss,notes:sealSong[i]}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
+ fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Surge to break the shield.',{debut:b.boss}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
  case 'camp':campRest();break;
  case 'spring':
- healAll();song([440,659,880]);msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
+ healAll();fieldCue('water');msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
  case 'gym':
  if(!done&&!has('deep')){hint(i+8,'Bring me the chart guarded in '+b.vault+'. Fit the pieces together to open the hall.');break}
  if(i===7&&!done&&S.choir<4){hint(18,'The hall’s locked from the inside. The four keys are at the lighthouse. Win them from the Crest League.');break}
  if(!has('tune')){puzzle('hall');break}
  const lv=i===7?(done?60:valeLevel):done?Math.max(a.l+4,Math.min(59,S.crests*6+6)):a.l+3;
  const team=done?keeperEncore(i,lv):a.team;
- fieldScene([...(!done&&i===7?mirrorScene():[]),[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.',{debut:team.at(-1),keeper:i+8,notes:sealSong[i]}]],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
+ fieldScene([...(!done&&i===7?mirrorScene():[]),[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.',{debut:team.at(-1),keeper:i+8}]],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
  break;
  case 'trial':{
  let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(59,Math.max(a.l+2,lead().lv)):a.l+1;

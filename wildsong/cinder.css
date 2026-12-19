@@ -21,7 +21,7 @@
 .lineNote{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:#eee7e4;color:#93818d}
 .lineNote.got{background:linear-gradient(#bc76d7,#6a3e9b);color:#fff3bc;border:2px solid #ecb458}
 .waterBanner.hotSoup{--plate:url(cinder/r5.webp)}
-.songBird{display:grid;place-items:center;padding:10px;background:url(cinder/r7.webp) center/cover;border-radius:18px}
+.songBird{display:grid;place-items:center;padding:10px;background:url(cinder/r4.webp) center/cover;border-radius:18px}
 .songBird img{height:min(27vh,210px);width:100%;object-fit:contain;filter:brightness(.2) drop-shadow(0 0 10px #ffc689)}
 .boilerHead{display:flex;align-items:center;gap:14px;border-radius:16px;background:linear-gradient(90deg,#2b183471,#2f1026de),url(cinder/r0.webp) 55% 35%/cover;padding:8px 18px}
 .boilerHead img{width:26%;height:115px;object-fit:contain}

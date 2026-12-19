@@ -16,12 +16,12 @@ const voiceRigs={
    [111,66,6,'M76 -30H149L142 34L121 61L106 70L89 61L86 47Z'],
    [148,124,4,'M148 -20H220V174L151 155L137 137L148 111L160 82L143 54Z']
  ]],
- 10:['song',51,67,[
+ 10:['beak',51,67,[
    [31,99,-6,'M-30 -30H30L39 68L34 96L40 132L-30 153Z'],
    [115,112,7,'M106 84L140 53L157 -30H226V127L169 143L125 135L108 123Z'],
    [135,148,-6,'M122 143L152 142L220 130L215 215L134 214L122 156Z']
  ]],
- 109:['bell',64,127,[
+ 109:['gold',64,127,[
    [132,118,-7,'M154 48L230 24L230 195L151 177L129 141L116 113L142 99Z'],
    [33,115,8,'M0 95L35 111L32 133L10 172H0Z'],
    [64,113,14,'M51 116L67 112L78 132L65 144L44 141Z']
@@ -30,7 +30,7 @@ const voiceRigs={
    [131,119,-7,'M111 104L135 79L180 25L219 14L225 155L169 155L134 129L111 119Z'],
    [79,44,6,'M40 0H141V40L84 46L43 43Z']
  ]],
- 154:['bell',58,142,[
+ 154:['gold',58,142,[
    [133,68,7,'M150 -30H212V89L167 101L146 94L130 74L129 57Z'],
    [166,129,7,'M152 109L180 82L215 71L220 154L177 147L158 131Z'],
    [65,131,-13,'M48 133L62 128L75 144L68 159L40 157Z']
@@ -65,15 +65,15 @@ function voiceTexture(src){
 }
 function voiceDrawing(key,pose,tone,texture,w,h){
  const [kind,x,y,parts]=voiceRigs[key],sing=pose==='sing',hit=pose==='hit',attack=pose==='attack',live=sing||attack;
- const colour=kind==='fire'?voiceMarks[tone]:{pipes:'#e2bdff',ruby:'#ff94aa',chime:'#ffe38b',spore:'#ffb19d',shade:'#b589ff',stone:'#ffd689',ember:'#ffb85c',cloud:'#c6ecff',stars:'#fff4af',down:'#bcffd4',lantern:'#ffe882',tea:'#d4f6ff',apple:'#d3ff82',wheel:'#ffeab4',pastry:'#ffdfb5',sleep:'#c4d9ff',leaf:'#cffd55',tide:'#8bfaff',fork:'#7ffffd',snow:'#acfaff',bell:'#ffe36c',paper:'#ffcdb0',song:'#ffde72'}[kind];
- const interval={song:.81,bell:1.57,paper:1.05,tide:1.88,fork:.93,leaf:2.35,fire:1.5,snow:2.7}[kind]??(1.12+(Number(key)%11)*.105);
+ const colour=kind==='fire'?voiceMarks[tone]:{reef:'#e2bdff',ruby:'#ff94aa',facet:'#ffe38b',spore:'#ffb19d',shade:'#b589ff',stone:'#ffd689',ember:'#ffb85c',cloud:'#c6ecff',stars:'#fff4af',down:'#bcffd4',lantern:'#ffe882',tea:'#d4f6ff',apple:'#d3ff82',wheel:'#ffeab4',pastry:'#ffdfb5',sleep:'#c4d9ff',leaf:'#cffd55',tide:'#8bfaff',volt:'#7ffffd',snow:'#acfaff',gold:'#ffe36c',paper:'#ffcdb0',beak:'#ffde72'}[kind];
+ const interval={beak:.81,gold:1.57,paper:1.05,tide:1.88,volt:.93,leaf:2.35,fire:1.5,snow:2.7}[kind]??(1.12+(Number(key)%11)*.105);
  let lenses='',limbs='',style='',mask='',ornament='';
  const turn=(i,a,b)=>'transform-origin:'+a+'px '+b+'px;animation:j'+i+' '+(hit?.29:attack?.52:sing?.68+i*.04:interval+.24*i)+'s ease-in-out '+(hit||attack?'1 both':'infinite');
  parts.forEach(([a,b,s,d],i)=>{
   const q=hit?-s*.84:attack?s*.89:sing?s*.77:s*.39;
   const stop=hit?'12%,34%':attack?'39%,71%':'50%';
   // Fork ears and the paper wing give a short double twitch before settling.
-  const accent=kind==='fork'||kind==='paper';
+  const accent=kind==='volt'||kind==='paper';
   style+='@keyframes j'+i+'{0%{transform:rotate(0deg)}'+stop+'{transform:rotate('+q+'deg)}'+(accent&&!hit&&!attack?'67%{transform:rotate('+(-.32*q)+'deg)}78%{transform:rotate('+.48*q+'deg)}':'')+'100%{transform:rotate('+(attack?q*.72:0)+'deg)}}';
   lenses+='<clipPath id="limb'+i+'"><path d="'+d+'"/></clipPath>';
   mask+='<path d="'+d+'" fill="black" stroke="white" stroke-width="'+Math.max(11,Math.abs(q)*2.3)+'"/>';
@@ -82,7 +82,7 @@ function voiceDrawing(key,pose,tone,texture,w,h){
  const heart=(cx,cy,r)=>'<circle class="lit" cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#pulse)"/>';
  const spark=(cx,cy,k)=>'<path transform="translate('+cx+' '+cy+') scale('+k+')" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#fff" stroke="'+colour+'" stroke-width="1.2"/>';
  const line=(d,width=2)=>'<path d="'+d+'" fill="none" stroke-linecap="round" stroke="'+colour+'" stroke-width="'+width+'"/>';
- // A private habit lives on a longer clock than the breath. Each instrument
+ // A private habit lives on a longer clock than the breath. Each wildling
  // has a physical gesture and a visual reply even with sound turned off.
  const local=shape=>'<g transform="translate('+x+' '+y+')">'+shape+'</g>';
  const dots=(count,step=13,flour=false)=>Array.from({length:count},(_,j)=>{
@@ -90,9 +90,9 @@ function voiceDrawing(key,pose,tone,texture,w,h){
   return flour?'<circle fill="'+colour+'" cx="'+cx+'" cy="'+cy+'" r="'+(1.2+j%3*.59)+'"/>':spark(cx,cy,.35+j%3*.18)
  }).join('');
  const steam=()=>local(line('M-5 0q-7-6-1-11t-1-12M4 5q-5-5 1-10t0-12',2));
- const motif=kind==='pipes'?dots(5,20)+local(line('M-5 0q6-4 0-8t0-8M20-2q6-4 0-8t0-8',2)):
+ const motif=kind==='reef'?Array.from({length:6},(_,i)=>'<circle cx="'+(x-38+i*13)+'" cy="'+(y-5-(i%3)*7)+'" r="'+(1.4+i%3)+'" fill="#73c6f36b" stroke="#bdffff" stroke-width="1.1"/>').join(''):
   kind==='ruby'?spark(103,45,1.4)+spark(146,29,1.2)+spark(170,63,1):
-  kind==='chime'?spark(89,153,.9)+spark(110,167,1.2)+spark(130,153,.9)+spark(177,159,.65):
+  kind==='facet'?spark(89,153,.9)+spark(110,167,1.2)+spark(130,153,.9)+spark(177,159,.65):
   kind==='spore'?dots(9,14,true):
   kind==='pastry'?dots(11,20,true):
   kind==='shade'?line('M34 170Q53 157 78 180',3)+spark(55,167,.6):
@@ -111,12 +111,12 @@ function voiceDrawing(key,pose,tone,texture,w,h){
   kind==='leaf'?'<g class="dew">'+heart(x,y,13)+'<path d="M'+x+' '+y+'q-9 12 0 13q9-1 0-13Z" stroke="#146953" fill="#b9fff9"/>'+spark(x-1,y+8,.35)+'</g>':
   kind==='tide'?Array.from({length:3},(_,i)=>'<circle cx="'+(x+13*i)+'" cy="'+(y-i*9)+'" r="'+(5-i)+'" fill="#8befff66" stroke="white" stroke-width="1.6"/>').join(''):
   kind==='paper'?local(line('M-4 15q-11-6-14-18M3 29q-16-2-23-11',2)):
-  kind==='bell'?spark(x,y,.92)+line('M'+(x-22)+' '+(y-5)+'q-5 8 2 18m40-18q5 8-2 18',2):
-  kind==='fork'?heart(x,y,17)+spark(x,y,.94)+line('M'+(x-10)+' '+(y-8)+'q-8 9 0 17m20-17q8 9 0 17',2):
-  spark(x,y,.55)+local(line('M-18 -4q-6 8-3 16M-29 -8q-8 9-5 20',3));
+  kind==='gold'?heart(x,y,15)+spark(x-3,y-3,.57):
+  kind==='volt'?heart(x,y,17)+local(line('M9 -13L-5 -2H3L-10 11',2.4))+spark(x+8,y-12,.54):
+  local(line('M-14 3Q-11-6-7 1M-5 7Q-4 1 1 3',1.8))+dots(5,7,true);
  ornament+='<g class="'+(live?'resonate':'habit')+'">'+motif+'</g>';
  if(kind==='fire'&&!hit){
-  // The cub's tail and the kiln pipes answer in the colour of the whistle.
+  // Keep tail embers warm in low light.
   const [u,v]=Number(key)===4?[173,49]:Number(key)===5?[160,33]:[158,52];
   ornament+=heart(x,y,20)+heart(u,v,21);
  }
@@ -158,12 +158,12 @@ Object.assign(voiceRigs,{
   [82,152,8,'M44 200L51 171L68 150L92 145L107 157V200Z'],
   [119,64,4,'M79 0H147L145 58L87 62Z']
  ]],
- 12:['fork',124,47,[
+ 12:['volt',124,47,[
   [70,93,-9,'M12 -20H145L124 41L92 76L81 93L48 94L16 77Z'],
   [107,98,6,'M147 -31H221V95L144 118L94 105L101 85L134 42Z'],
   [150,153,10,'M126 141L142 110L226 105V189L159 185L146 155Z']
  ]],
- 13:['fork',142,39,[
+ 13:['volt',142,39,[
   [67,57,-4,'M-30 -20H140L144 19L101 43L59 61L27 51Z'],
   [86,68,4,'M188 -30H220V64L141 76L91 75L65 67L122 36Z'],
   [99,122,5,'M6 220L32 165L74 128L109 113L116 146L70 221Z']
@@ -220,9 +220,6 @@ function voiceMotion(node,pose,ms,n){
  voiceShow(el,pose,n);
  el._voiceRest=setTimeout(()=>voiceShow(el,el.dataset.part),quick?ms*.31:ms)
 }
-function playVoiceNote(n){
- voiceMotion(document.querySelector?.('.songbird img[data-voice],.petHero img[data-voice],.scenePet[data-voice]'),'sing',630,n)
-}
 // Only run large portraits. Cards, lists and guide thumbnails keep the static
 // WebP. Hidden scenes are collected with their elements, no animation timer.
 document.addEventListener?.('load',e=>{
@@ -255,7 +252,7 @@ Object.assign(voiceRigs,{
   [164,89,6,'M148 42L220 4L229 123L178 128L159 97Z'],
   [60,62,5,'M36 -12L97 -25L97 50L83 81L61 77Z']
  ]],
- 11:['song',33,93,[
+ 11:['beak',33,93,[
   [92,106,7,'M81 93L102 40L155 -30H227V95L150 123L113 119L92 111Z'],
   [113,136,-4,'M93 116L141 114L224 92V227L100 221L89 172Z'],
   [35,117,6,'M10 70L-20 -24H82L79 66L42 107Z']
@@ -334,12 +331,12 @@ Object.assign(voiceRigs,{
   [112,137,10,'M85 220L86 156L97 123L114 126L126 159L118 220Z'],
   [41,134,-8,'M-23 127L39 113L61 131L37 190L-15 217Z']
  ]],
- 164:['pipes',142,29,[
+ 164:['reef',142,29,[
   [40,138,-7,'M-20 109L31 119L62 133L49 188L30 222H-20Z'],
   [120,139,8,'M73 219L72 148L98 129L135 121L148 164L107 222Z'],
   [130,52,4,'M80 -20H193L161 46L134 61L94 67Z']
  ]],
- 165:['pipes',123,32,[
+ 165:['reef',123,32,[
   [34,143,-8,'M-20 114L24 127L53 137L41 172L48 218H-20Z'],
   [97,141,9,'M47 220L61 141L92 125L115 137L120 180L98 220Z'],
   [122,53,3,'M54 61L79 8L161 -28H194L177 50L141 61L111 75Z']
@@ -349,7 +346,7 @@ Object.assign(voiceRigs,{
   [40,152,5,'M-20 109L28 124L49 145L41 218H-20Z'],
   [100,152,-5,'M66 222L79 155L97 136L120 148L137 213Z']
  ]],
- 272:['chime',111,157,[
+ 272:['facet',111,157,[
   [39,86,-4,'M-20 -20H60L65 41L47 71L44 99L22 110L-20 105Z'],
   [110,150,15,'M95 147L119 146L121 183L97 183Z'],
   [175,146,-10,'M166 135L222 135L216 180L170 161Z']

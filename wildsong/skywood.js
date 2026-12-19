@@ -104,7 +104,7 @@ function skyStep(q){
   return finishSky(r)
  }
  save();
- if(fresh)song(fresh===4?[587,740,880]:[392,523,659]);else if(Math.abs(q-old)===15)song(r.era?[587,440,330]:[330,440,587]);else tone(265+q%5*31,.14,.04);
+ fieldCue(fresh?'latch':Math.abs(q-old)===15?'paper':'wood');
  const phrase=fresh===1?'Linn’s echo found':fresh===2?'Kit’s echo found':fresh===4?r.k===4?'Golden seed found':'Pink petal found':null;
  syncBranches(old,phrase)
 }

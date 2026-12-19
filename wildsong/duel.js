@@ -23,6 +23,13 @@ function showBattle(){
   B.log=duetReady()?'Choose Befriend to earn its trust.':'Guard a heavy hit or lower its HP to half to befriend it.'
  }
  if(B.kind==='wild'&&B.title==='Ancient duet')B.title='Ancient encounter';
+ if(B.kind==='wild'&&B.title==='Echo encounter')B.title='Rare encounter';
+ if(learningFight()&&/^(Practice|Break defence) · .*?(?:Harmony|your notes)/.test(B.log))B.log=keeperPrompt();
+ if(B.log==='Your first whistle comes back from the pier. Harmony is full!')B.log='The dock crew cheer. Your charge is full!';
+ // A pre-update checkpoint can still quote a retired move name. Leave
+ // current moves and custom nicknames intact, even if they mention music.
+ const prior=B.log?.match(/ (?:used|unleashed) ([^!]+)!/);
+ if(prior&&!Object.values(moves).some(m=>m.name===prior[1]))B.log='Choose a move for '+name(ally())+'.';
  screenEl.innerHTML=`<div class="fight fill campaignDuel ${legendFight()?'bossField':''}"><div id="field" data-scene="${S.i}" data-voltridge="${onVoltridgeRoute()?(darkVoltridge()?'dark':'lit'):''}" data-sky="${bellCoast()?(B.shower?2:ferryPhase()):''}" style="background-image:url(${duelStage()})">
  ${arenaScenery()}<div class="fightTitle dark" id="match"></div><div id="allyBox" class="combatant"></div><div id="foeBox" class="combatant"></div>
  <div id="pennant"></div><div id="stageAir" aria-hidden="true"></div><div id="duelPlane"><div class="fighter" id="enemy"></div><div class="fighter" id="friend"></div><div id="vfx"></div></div>
@@ -199,7 +206,7 @@ function swapTo(i){
  const friend=friendshipSwitch(out),transfer=pass&&passTurn(out,pass);
  const gust=out.hp&&catchWind();
  if(gift){gift[3](out);if(!gust)popup(gift[1],true,'#fff1ae')}
- tell([name(ally())+' takes the lead!',friend,transfer,gift?.[1],gust?'Gust turned':''].filter(Boolean).join(' · '));tone(523);
+ tell([name(ally())+' takes the lead!',friend,transfer,gift?.[1],gust?'Gust turned':''].filter(Boolean).join(' · '));battleSfx.settle();
  if(!out.hp&&party().filter(u=>u.hp).length===1)lastPartner(true);
  if(gift||transfer||gust)relayLight(true,gust?'#68ffdf':accents[affinity[ally().id]])
 }
@@ -341,7 +348,7 @@ function finish(result){
  if(B.landmarkVisitor&&result==='caught')flag('crownCaught');
  if(result==='loss'){
  title='Back to safety';S.x=railMode()||vaultMode?20:south()-5;S.y=railMode()?26:vaultMode?22:42;if(isPassage())resetTrailPosition();if(onSounding()){S.ride='';[S.x,S.y]=surveyStart(S.soundings.floor)}if(onVoltridgeRoute())[S.x,S.y]=[voltridgeChoice()===1?7:28,22];for(let u of S.team){u.hp=maxhp(u);u.used={}}
- story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';tone(140,.21,.04);
+ story=(railMode()?'The picnic crew':vaultMode?'The spring':onVoltridgeRoute()?'The route keeper':'The rest house')+' brought your party back to full health. You kept your coins and all experience earned.';battleSfx.settle();
  if(kind==='choir'&&S.choir===3){
   if(!B.veteran)S.flags.miraRehearsals=Math.min(2,(Number(S.flags.miraRehearsals)||0)+1);
   story+='<p>Mira’s tip · “Watch my last partner. Save a move that clears boosts for it. Charged attacks also heal you in Daybreak.”</p>';
@@ -407,7 +414,7 @@ function finish(result){
  if(kind==='choir'){
  delete S.flags.miraRehearsals;S.choir++;if(S.choir===4){rememberTeam(8);title='Crest League Champion';story=S.crests<8?'Mira gives you the key to Vale’s hall. The eighth crest is still waiting.':'Mira hands you the lantern key. Beyond the glass, a vast golden eye opens.'}else story+=' Your next challenger awaits at the lighthouse.'
  }
- if(!musicOnlyOff&&kind==='gym'&&first)song([...sealSong[i],988,1175,1568]);else tone(540,.076,.046)
+ if(kind==='gym'&&first)battleSfx.rise();else battleSfx.settle()
  }
  if(rivals.some(r=>r.kind===kind)){button='Rivals';after=rivalBoard}
  if(legendFight()&&m.id===132&&result!=='caught'){story+=' Cantara will return. Go back to the Guild Hall to try again.'}

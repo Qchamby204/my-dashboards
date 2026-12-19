@@ -37,7 +37,7 @@ function openShowdown(returnTo=null){
    const won=s.rival===0;
    result={won,round:s.round};
    if(won){
-    wins.add(index);song(wins.size===total?[392,494,587,784,988,1175]:[392,494,587,784])
+    wins.add(index);battleSfx.rise()
    }
    draw()
   }})

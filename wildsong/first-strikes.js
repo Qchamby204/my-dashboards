@@ -201,15 +201,14 @@ const firstStrikes=(()=>{
   $('vfx').append(layer);src.strikeLayer=layer;src.classList.add('castingFirst');
   step(start);
   if(heavy)battleCoda.pan(shot,true);
-  const base=id===4?164:id===1?330:494;
-  for(const [n,k] of [[0,1],[.15,1.5],[.365,2]])tone(base*k,.2,.048,id===7?'sine':'triangle',duration*n/1000);
+  battleSfx.launch(affinity[id],heavy,shot.melee);
   // Return control at contact as with the other battle rigs. Detached
   // scenes own their cleanup, never the next scene's actor with the same ID.
   setTimeout(end,duration+60);
   return wait(duration*.59).then(()=>{
    if(!live())return;
    battleMotion.respond(dst,target,shot);
-   tone(blocked?880:id===4?96:base*.69,.226,.07,id===4&&!blocked?'sawtooth':'triangle')
+   battleSfx.impact(affinity[id],heavy,blocked)
   })
  }
  return {warm,paint,play,pose}

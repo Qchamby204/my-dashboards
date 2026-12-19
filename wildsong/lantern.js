@@ -19,7 +19,7 @@ function fishTurn(reelIn){
  f.pull=Math.max(0,f.pull+f.pattern[(f.step++ + f.fish)%9]+(reelIn?1:-3));
  if(f.pull>5){fishing=null;return msg('The line snapped','Sal hands you a fresh hook. Give slack before a strong pull.',castLine,'Cast again')}
  if(reelIn)f.depth-=2;
- tone(330+f.pull*66,.16,.05,'sine');
+ fieldCue('water');
  if(f.depth>0)return fishView();
  fishing=null;const s=portState();s.fish=(s.fish||0)+1;giveTickets(1);
  if(s.race&&!s.hook)return giveClue('hook',[[55,'Look at that. A brass crescent with three little dents. That’s a moon if ever I saw one.'],[53,'Sal? I tried to tie her up like you showed me. The rope went right through my fingers.'],[55,'Easy, lad. You were eight. That was never your job.']],4);
@@ -34,7 +34,7 @@ function prizeCart(){
 }
 function buyPrize(n){
  const s=portState(),[id,cost]=cartStock[n]||['bell',15];if(!(s.tokens>=cost)||n===4&&s.crestPin)return;
- s.tokens-=cost;if(n===4)s.crestPin=true;else S.items[id]++;save();hud();song([494,659]);prizeCart()
+ s.tokens-=cost;if(n===4)s.crestPin=true;else S.items[id]++;save();hud();fieldCue('metal');prizeCart()
 }
 let excavation;
 function digAmber(reset=false){
@@ -52,10 +52,10 @@ function digAmber(reset=false){
 }
 function dustAmber(k){
  const d=excavation;if(!d||d.tried.includes(k))return;
- d.tried.push(k);tone(262+d.tried.length*60,.17,.04,'triangle');
+ d.tried.push(k);fieldCue('metal');
  if(k===d.at){
   excavation=null;portState().fossils=(portState().fossils||0)+1;giveTickets(3);
-  return festivalSceneAt(3,[['Back at the belfry','Tolliver turns your find over in his hand. The three amber points begin to glow.'],[51,'Something’s moving in this stone. Here, hold it against the bronze.'],['Under the amber','The bell answers. A tiny hoof strikes the stone from inside. A second tap and the whole hillside rattles.',{partner:112,shake:true,notes:[196,294,392]}]],()=>portWild(112),'Meet Amberhorn')
+  return festivalSceneAt(3,[['Back at the belfry','Tolliver turns your find over in his hand. The three amber points begin to glow.'],[51,'Something’s moving in this stone. Here, hold it against the bronze.'],['Under the amber','The bell answers. A tiny hoof strikes the stone from inside. A second tap and the whole hillside rattles.',{partner:112,shake:true}]],()=>portWild(112),'Meet Amberhorn')
  }
  if(d.tried.length>=6){excavation=null;return msg('The light fades','The survey team has marked out a fresh patch of amber.',digAmber,'Try again')}
  digAmber()
@@ -100,7 +100,7 @@ function pumpGame(k=null){
  if(k===null)bilge={at:20,t:0};const h=bilge,walls=[1,8,11,13,16,24];
  if(k!==null){
   if(!h||walls.includes(k)||h.at!==k&&!nearCell(h.at,k,5)||flooded(k,h.t+1))return;
-  h.t++;h.at=k;tone(294+h.t%2*98,.15,.04,'sine');
+  h.t++;h.at=k;fieldCue('wood');
   if(k===4){bilge=null;portState().hold=true;giveTickets(4);return msg('The pump catches','The bilge drains. You hear Nix on the far side of the hold.',()=>visitRoom(5),'Find Nix')}
  }
  const tiles=Array.from({length:25},(_,n)=>{

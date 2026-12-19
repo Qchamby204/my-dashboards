@@ -98,8 +98,7 @@ function legendGauge(){
 function legendBreak(){
  if(motionLow||quick||typeof requestAnimationFrame!=='function')return;
  const id=opponent().id,t=affinity[id];
- tone(147,.45,.043);
- if(!B.descent)tone(95,.23,.016,'sawtooth');
+ battleSfx.rise();
  const flare=document.createElement('div');
  flare.className='tideFlash';flare.style.setProperty('--cast',accents[t]);
  $('field').append(flare);setTimeout(()=>flare.remove(),940)

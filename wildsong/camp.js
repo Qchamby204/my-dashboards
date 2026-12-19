@@ -11,7 +11,7 @@ const camps=[
  [18,'Last watch','I keep counting the locks in that tower. There are nine. I’ve only got eight springs.',['Give Kit your ribbon','Pass him the compass'],['Kit threads the ribbon through his last spring. “Pull this when you hear your name. I’ll be on the other end.”','The needle twitches. Kit lifts it out and tries it in the practice lock. There’s a tiny click.'],'I’ll leave the door open behind us. Poppy hates closed doors.']
 ];
 function campRest(){
- healAll();song([392,494,659]);
+ healAll();fieldCue('water');
  const i=S.i,actor=camps[i][0],name=castNames[actor],known=has('fire');
  const action=known?'Sit with '+name+' again':'Sit with '+name;
  modal('Trail camp','<div class="stack center">'+fireside.atRest()+

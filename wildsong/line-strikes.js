@@ -26,14 +26,14 @@ const lineStrikes=(()=>{
   const rank=family.length===1&&tier(id)>0?1:stage;
   const route=routes[id]||(/step|leap|tumble|hop|dash|bite|nip|peck|jab|clasp|bump|knock|sprint|hug|hoof|paw/.test(move)?'pursuit':
    /snip|claw|swipe|parry|nick|cut|fang|kick|lash/.test(move)?'scythe':
-   /coil|crossing|braid|dance|veil|loom|curl|screen|chant|twirl|loop|ring|well|spiral|waltz|procession|ribbon|fan|howl/.test(move)?'carousel':
+   /coil|crossing|braid|dance|veil|loom|curl|screen|snare|twirl|loop|ring|well|spiral|waltz|procession|ribbon|fan|howl/.test(move)?'carousel':
    /parade|rain|cloud|dust|spores|cascade|avalanche|canopy|curtain|shower|puff/.test(move)?'shower':
-   /dawn|moon|sun|ray|roar|decree|refrain|surge|cry|chorus|bellow|hymn/.test(move)?'squall':'cast');
+   /dawn|moon|sun|ray|roar|decree|undercurrent|surge|cry|bronze charge|bellow/.test(move)?'squall':'cast');
   const shape=/lotus|bloom|waltz|petal|rose|garden|orchid|flower/.test(move)?'flower':
    /apple|pip toss|cider|orchard|harvest|bough parade/.test(move)?'fruit':
    /honey|amber sting|pulse comb|hive/.test(move)?'comb':
    /ink|twilight|eclipse|moon|night|lunar|phantom|veil/.test(move)?'crescent':
-   /star|jubilee|chime|peal|tinkle|chorus|sunrise|dawn|festival/.test(move)?'star':
+   /star|jubilee|glass wing|soft down|bronze charge|sunrise|dawn|festival/.test(move)?'star':
    /crystal|prism|quartz|gem/.test(move)?'gem':
    ['star','leaf','flare','bubble','feather','spark','gem','ice','crescent','star'][t];
   const phase=(id*2.399963)%tau;

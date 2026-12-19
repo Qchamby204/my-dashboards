@@ -331,7 +331,9 @@ const harbourEastFilm=(i,choice=0)=>{
     stamp(a.house,m+123*k,280,335*k,335*k);
     stamp(a.actor,m-111*k,400-133*k,287*k,287*k);
     pier(m-62*k,419,k*1.32);
-    lamp(m-19*k,404-67*k,1.25*k,gold);
+    // The equipped portrait already holds the lamp. Illuminate the glass.
+    if(a.actor?.getContext)orb(m-35*k,400-45*k,84*k,'#ffdf8577');
+    else lamp(m-19*k,404-67*k,1.25*k,gold);
     hush(m+(204-63*u)*k,324+13*sin(t*3),169*k,.08*sin(t*2))
    }else if(part===1){
     const y=315+7*sin(t*2);

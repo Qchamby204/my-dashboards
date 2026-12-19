@@ -65,9 +65,15 @@ function check(){
   motionLow=true;frame(0);assert.equal(ops.length,0);
   motionLow=false
  }
+ // A shower aimed at a street edge stays there after the next turn.
+ map=map.map(row=>row.slice());map[S.y][S.x]=':';
  trees=[{x:tx+2,y:ty,h:3,w:2.2,obj:4}];
  frame(4000);S.steps++;frame(4020);
- assert(frame(4430).air);assert(!frame(6000).air);
+ assert(frame(4430).air);
+ const petals=ops.filter(op=>op[0]==='ellipse');assert(petals.length);
+ S.x--;frame(4430);S.x++;
+ assert.deepEqual(ops.filter(op=>op[0]==='ellipse'),petals,'A change in direction moved an airborne petal');
+ assert(!frame(6000).air);
  trees=[];map=map.map(row=>row.slice());
  for(const [x,y] of dirs)for(const n of [1,2])map[S.y+y*n][S.x+x*n]='.';
  map[S.y][S.x]='.';map[S.y][S.x+1]='~';

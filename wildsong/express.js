@@ -31,7 +31,7 @@ function lineMission(){
  const k=j===4?0:j===5?1:2;
  if(f.departures&(1<<k))return dispatchDesk(k);
  const scenes=[
-  [[67,'I locked this gate twelve years ago. I was the only one with a key.'],[66,'You gave it to me to chew on when I was little.'],['Six o’clock','Jun hangs the lamp. A thin line of gold crosses the gorge, then another. The rails are there after all.',{notes:[392,523,587,659]}],[67,'Take five lamps to the old signal posts. Give that little engine a chance to climb. One track at a time.']],
+  [[67,'I locked this gate twelve years ago. I was the only one with a key.'],[66,'You gave it to me to chew on when I was little.'],['Six o’clock','Jun hangs the lamp. A thin line of gold crosses the gorge, then another. The rails are there after all.'],[67,'Take five lamps to the old signal posts. Give that little engine a chance to climb. One track at a time.']],
   [[73,'Someone’s been taking the bolts out of the crossings. Look at the ledge. There are paws in the ash.'],[67,'Hear them? They know that whistle. They used to run alongside your gran’s carriage every morning.'],[66,'Let’s bring them with us. Stop for six and save the rest if you can.',{partner:124}]],
   [[73,'Silas has the cylinder. Every time he winds it up, the switches lock. We’ll go straight past every stop.'],[67,'Your gran tore the pages out of her atlas before he could copy it. Up they went like little birds.'],[66,'They’re caught on the signal wires. Bring me eight pages. I can piece the route back together.']]
  ];
@@ -98,7 +98,7 @@ function changeTrack(n){
   if(cargoGoal(v)){r.cargo++;r.points+=100;r.last='+1 '+cargoNames[v].toLowerCase()}
   if(v==='H'){r.last=r.hp<r.max?'Heart restored':'Full steam • +40';if(r.hp===r.max)r.points+=40;r.hp=Math.min(r.max,r.hp+1)}
   if(v==='N'){r.note=true;r.points+=250;r.last='Glass feather • +250';tone(540,.065,.04)}
-  if(v!=='N')tone(392+Math.min(r.streak,8)*38,.19,.033,'triangle')
+  if(v!=='N')fieldCue('metal')
  }
  const tokens=Array.from(row).filter((code,i)=>code==='B'&&(n===i||f.magnet&&Math.abs(i-n)===1)).length;
  r.coins+=tokens;r.points+=tokens*30;

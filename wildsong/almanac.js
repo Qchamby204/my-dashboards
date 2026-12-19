@@ -57,7 +57,7 @@ const villageVoices=[
  ['I mend my nets with the knots my dad taught me.','The white shells go first. Children like to draw on them.','Warm rain lifts Bubbler right out of the tide pools. Look by the ferry.','I can tell who’s coming by the sound of the oars.','I’m counting the lights under the planks. One just blinked.'],
  ['Cold clay is kinder to your fingers.','Careful with that cup. I’ve just taken it out of the kiln.','Hear that little ping? The glaze is cooling.','When the sparks fall, the littlest Cindlet waits by the ferry.','The first pot I ever made holds that candle.'],
  ['I shake the seeds into envelopes before the breeze gets up.','I swapped a whole bag for one blue bean.','Bambug shelters under big leaves. In the rain, look by the ferry.','I’m saving a pink petal for my sister’s letter.','The foxgloves have closed up for the night.'],
- ['That spool of wire is almost as tall as I am.','Everyone needs a new coil on a windy day.','Wet gloves stay on the peg. That’s the rule.','See the sparks? Coilbug follows them down to the ferry.','I can hear a tiny hum under the boards.'],
+ ['That spool of wire is almost as tall as I am.','Everyone needs a new coil on a windy day.','Wet gloves stay on the peg. That’s the rule.','See the sparks? Coilbug follows them down to the ferry.','Tiny sparks keep slipping through the boards.'],
  ['Fresh tracks. My sled has a passenger again.','A good pair of goggles is worth two coats today.','Chillip rolls downhill in the snow. Listen for it by the ferry.','The wind’s turned my scarf into a flag.','The sky is doing that green dance again.'],
  ['I’ve gone through three dry wicks already.','I swap a jar of lamp oil for a cup of tea.','The rain washes the soot off my hands.','I promised to mark the pier before dusk.','Hushlit comes out when I shade the lamp. Try the nest by the ferry.'],
  ['I’m stitching a pocket into the sail for our good luck charm.','Helioryx catches the noon light in its horns. Look near the ferry.','Rain shows you every little hole you missed.','That last patch of sun is just big enough for two.','We steer by the brightest star over the quay.']
@@ -120,7 +120,7 @@ function waitOnCoast(n){
 }
 function islandChorus(){
  if(!coastFree()||nestTotal()!==8)return;
- const rows=areas.map((a,i)=>[a.n,familyLines[i],{bg:'bg/'+(i+1)+'.webp',focus:[wildlingSrc(sideJobs[i][2])],notes:sealSong[i]}]);
- rows.push([4,'Eight families back together. Look at the little ones leading the way.',{mood:3,notes:sealSong.map((a,i)=>a[i%4])}]);
+ const rows=areas.map((a,i)=>[a.n,familyLines[i],{bg:'bg/'+(i+1)+'.webp',focus:[wildlingSrc(sideJobs[i][2])]}]);
+ rows.push([4,'Eight families back together. Look at the little ones leading the way.',{mood:3}]);
  fieldScene(rows,almanac,'Back to the harbour')
 }

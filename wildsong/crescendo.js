@@ -220,7 +220,7 @@ function watchScene(i,replay=false){
    [50,'I thought I’d be angry. I gave him my apron and made him wash up. We got through the first stack without saying a word.',{bg:2}],
    [4,'That last seat was for whoever came off watch. Which means there’s still one person outside. What should we do?',replay&&typeof S.watch.door==='boolean'?{bg:2}:{bg:2,choices:[['Leave the door open',()=>{S.watch.door=true;save()}],['Carry supper to the pier',()=>{S.watch.door=false;save()}]]}],
    [0,()=>S.watch.door?'You prop the door with a flour sack. A pair of wet boots appears on the threshold. Kip slides a bowl across the table.':'You carry a steaming pot down to the pier. Eleven chairs scrape behind you. By the time you sit down, the whole street has followed.',{bg:2}],
-   [4,'Listen. Two taps. Your turn to sleep, Captain. We’ve got the light.',{bg:2,notes:[392,392,587,784]}]]
+   [4,'Listen. Two taps. Your turn to sleep, Captain. We’ve got the light.',{bg:2}]]
  ][i];
  reelStart(watchTitles[i],'bg/'+(i+1)+'.webp',rows,()=>{
   if(replay)return watchJournal();
@@ -294,7 +294,7 @@ function drawThread(focus){
   return '<button aria-label="'+(start?'Lantern':end?'Star':'Tile '+(j+1))+', '+ends+(lit.has(j)?', lit':'')+'" class="'+(lit.has(j)?'joined':'')+'" '+(fixed||complete?'disabled':'onclick="turnThread('+j+')"')+'>'+threadGlyph(v,start,end)+'</button>'
  }).join('');
  $('threadReady').innerHTML=complete?btn('Light the lantern','woven()','primary wide'):'';
- if(complete){song([392,523,659,784]);$('threadReady').querySelector('button')?.focus?.()}
+ if(complete){battleSfx.rise();$('threadReady').querySelector('button')?.focus?.()}
  else if(focus!==undefined)$('threadTiles').children?.[focus]?.focus?.({preventScroll:true})
 }
 function turnThread(j){
@@ -303,7 +303,7 @@ function turnThread(j){
  if(fit)j=board.order.find(k=>tiles[k]!==board.goal[k]);
  if(!Number.isInteger(j)||!tiles[j]||j===board.order[0]||j===board.order.at(-1)||threadLit(board,tiles).size===tiles.length)return;
  tiles[j]=fit?board.goal[j]:turnTile(tiles[j]);
- tone(330+threadLit(board,tiles).size*18);save();drawThread(j)
+ battleSfx.settle();save();drawThread(j)
 }
 function woven(){
  const i=S.i;if(!S.watch?.tiles||mode!=='map'||watchStep()!==i||i%2)return;

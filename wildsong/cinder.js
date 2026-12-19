@@ -2,7 +2,8 @@
 // The branch line uses its own save namespace. The Starline and the main quest remain independent.
 const cinderCoast=()=>onMainland()&&S.i===2;
 const coals=()=>S.cinder??={};
-const coalArt=(k,kind='p')=>'cinder/'+kind+k+'.webp';
+// The last encounter returns to the stained glass bird in the Guild Hall.
+const coalArt=(k,kind='p')=>'cinder/'+kind+(kind==='r'&&k===7?4:k)+'.webp';
 const coalHabitats=['Clock station • Coalpup at the firebox','Train Coalpup to Lv. 22','Visit the glass studio','Train Shardlet to Lv. 24','Copper mine • Ore cart','Train Wheely to Lv. 23','Cider orchard • Windfalls','Train Pomice to Lv. 21','Cinder Cay • Earn the Forge Crest, finish the Express and find three glass feathers.'];
 castNames.push('Jun','Oren','Saffron','Pip','Della','Silas','Jun','Jun','Chef An');
 const coalStops=[
@@ -55,7 +56,7 @@ function coalTrainer(n){
  const [actor,title,room,ids,line]=[
   [28,'Ash courier',1,[124,117],'I carry glass on a bicycle. You’d be surprised how much practice that takes.'],
   [25,'Orchard sprinter',2,[130,22,124],'Last one up the hill has to peel the apples. I’m on my fourth sack.'],
-  [36,'Lamp tender',3,[128,126,19],'A Wheely can tell a loaded cart from an empty one by the pitch of its wheels.'],
+  [36,'Lamp tender',3,[128,126,19],'A Wheely can tell a loaded cart from an empty one by how deep the wheels sink into the ash.'],
   [22,'Switch operator',4,[126,130,125],'Three loaded carts, one junction. Think you can switch faster than I can?']
  ][n-14];
  return {actor,title,ids,line,room}

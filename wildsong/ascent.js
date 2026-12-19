@@ -38,7 +38,7 @@ function wakeStarter(){
  if(!B||busy||!canWake(ally())||B.h<4||B.burstUsed||!ally().hp)return;
  let id=ally().id;
  B.ascend={slot:B.ally,id,until:B.turn+3};B.burstUsed=true;B.h=0;closeUI();
- tell(awakenedTitle(id)+'! Three turns of light.');save();song([392,494,587,784,988,1175,1568]);
+ tell(awakenedTitle(id)+'! Three turns of light.');save();battleSfx.rise();
  if(!motionLow){
   flash();animate($('friend'),[{scale:.45,filter:'brightness(3)'},{scale:1.28,offset:.62,filter:'brightness(1.55)'},{scale:1,filter:'brightness(1)'}],1040);
   fieldEffect($('friend'),$('friend'),affinity[id],true,true)

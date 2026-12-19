@@ -34,7 +34,7 @@ function firstClash(start=4,returnTo=null){
   islandTour(beach[id],{id,foe:10,practice:true,back,complete:s=>{
    const won=s.rival===0;
    if(won){
-    book.add(id);song(book.size===3?[392,494,587,784,988,1175]:[392,494,587,784])
+    book.add(id);battleSfx.rise()
    }
    show(won?starters.find(k=>!book.has(k))||id:id,{won,id,turns:s.round,used:s.usedSignature})
   }})

@@ -34,7 +34,7 @@ for(let n of [0,3,4,2,1,5]){
  }
  meetSight(n);assert.equal(B.sight,n);assert.equal(B.h,2);assert.equal(duelStage(),a.art);
  if(n===2)assert(B.shower);
- if(n===5)assert(opponent().glow);
+ if(n===5){assert(opponent().glow);assert.equal(duelStage(),"haven/r4.webp")}
  finish('run');assert(!ferryCaught(n));visitSight(n);meetSight(n);
  save();S=loadGame();resume();assert.equal(B.sight,n);assert.equal(opponent().id,a.id);assert.equal(duelStage(),a.art);
  if(n===5){assert(opponent().glow);finish('win');assert(!ferryCaught(5));meetSight(5);assert(opponent().glow)}

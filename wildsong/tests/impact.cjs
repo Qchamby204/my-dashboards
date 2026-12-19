@@ -82,7 +82,19 @@ async function test(){
  $('enemy').getBoundingClientRect=()=>rect(w,h,foeBox);
  Math.random=()=>{throw Error('Motion consumed a combat roll')};
  const friend={id:3},foe={id:6};
- tone=()=>{};heavyTurn=()=>true;
+ const samples=[];
+ seaScore.fx=(part,hz,duration,level,delay,bend)=>{
+  assert(['block','sand','anvil','water','clash','drum'].includes(part));
+  assert.equal(hz,0);assert(duration>0&&duration<.4&&level>0&&level<.15);
+  assert(delay>=0&&delay<.1&&Number.isFinite(bend));samples.push([part,now])
+ };
+ tone=()=>assert.fail('Pitched attack sound');
+ for(let i=0;i<types.length;i++){
+  battleSfx.launch(i,false);battleSfx.impact(i,true,false);
+  assert(samples.some(([part])=>part==='drum'));samples.length=0;
+  battleSfx.impact(i,true,true);assert.equal(samples.map(([part])=>part).join(),'block,anvil');samples.length=0
+ }
+ heavyTurn=()=>true;
  B={kind:'wild',powered:true,ally:0,index:0,foes:[foe]};S={team:[friend]};
  async function step(ms){
   now=ms;
@@ -95,12 +107,15 @@ async function test(){
   quick=fast;motionLow=still;B.guarding=guard;
   const before=JSON.stringify(B),actor=own?'friend':'enemy',target=own?'enemy':'friend';
   const clock=quick?.31:1;
+  samples.length=0;
   const pending=fx(own,moves[k]);
+  assert(samples.length&&samples.every(([,at])=>at===0));
   // Personal signatures share the finale's longer wind-up. Inspect both
   // the contact frame and recovery rather than assuming a normal lunge.
   if(!fast&&!still&&k===(own?'s3':'s6')){
    for(const ms of [0,120,305,520,690,750,780,844,1000,1180,1325,1600])await step(ms);
    await pending;
+   assert(samples.some(([,at])=>at===780));
    assert(motions.some(a=>a.id===target+'.fightTravel'&&a.now===780));
    assert(motions.some(a=>a.id==='duelPlane'&&a.opt.duration===1320));
    assert(draws>0&&surfaces.length===1&&!surfaces[0].isConnected);

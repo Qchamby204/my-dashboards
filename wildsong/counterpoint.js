@@ -254,7 +254,7 @@ function windPlan(){
 function catchWind(){
  if(windBeat()!=='gust'||B.them.stun||B.them.reversed)return false;
  B.them.reversed=B.turn;B.us.tailwind=true;
- popup('Tailwind!',true,'#ffec95');tone(445,.15,.04,'sine');
+ popup('Tailwind!',true,'#ffec95');battleSfx.launch(4,false);
  return true
 }
 function beatChoice(keys,hits){

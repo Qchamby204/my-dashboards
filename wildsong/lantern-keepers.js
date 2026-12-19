@@ -141,7 +141,7 @@ const pocketLight=(()=>{
     [4,d.told?'I’ve been practising since '+(n===2?areas[d.shores[1]].n:'')+'. Here. I made you a little pier. The lighthouse can stand on it.':'All this time I thought you were making something to help me find Mum.',{pair,expression:'open'}],
     [16,d.told?'You left two places on the bench.':'I don’t know how to do that. I know how to make sure you don’t have to sit there alone.',{pair}],
     [4,d.told?'One for you. One for me. If you sit any closer I’ll lose a button in the sea.':'You could have just come and sat down, you know. Come on. There’s room.',{pair,expression:'laughing'}],
-    ['Two lights','Nell gives you her working model. Mira keeps the little tower with the bent pin. Both lenses now fit yours.',{focus:['architecture/4-light.webp'],notes:sealSong[i].slice(0,3)}]]
+    ['Two lights','Nell gives you her working model. Mira keeps the little tower with the bent pin. Both lenses now fit yours.',{focus:['architecture/4-light.webp']}]]
   ];
   const rows=[[isle,reply(i),{focus:['architecture/4-light.webp']}],...scenes[n]];
   reelStart(isle+'   /   '+['A bent pin','Confidential business','Room for two'][n],bgLocal(),rows,()=>{

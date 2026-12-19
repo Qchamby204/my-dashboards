@@ -87,8 +87,8 @@ function workMove(j){
  const g=shiftGame;if(!g)return;
  const next=workResult(g,g.state,j);
  if(!next){g.hint=g.k===1?'Keep all three sections between 0 and 7.':'That way is blocked.';return showWork()}
- g.history.push(g.state);g.state=next;g.hint='';tone(262+g.history.length%8*42,.17,.04);
- if(workDone(g,next)){shiftGame=null;song([392,523,659,784]);return workshopEnd(g.k)}
+ g.history.push(g.state);g.state=next;g.hint='';fieldCue('metal');
+ if(workDone(g,next)){shiftGame=null;fieldCue('metal');return workshopEnd(g.k)}
  if(g.k===2&&next.length===6)g.hint='A few short. Undo the last turn or try another row.';
  showWork()
 }
@@ -126,7 +126,7 @@ function noodleMenu(){
 }
 function mealBreak(n=0){
  const f=coals();if(n&&(f.lunch||!(f.brass>=2)))return;
- healAll();if(n){f.lunch=n;brass(-2)}save();song([330,440,494,659]);
+ healAll();if(n){f.lunch=n;brass(-2)}save();fieldCue('metal');
  msg('Supper at An’s','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div>Your team is rested.'+(n?' Lunch is packed for the next ride.':' Coalpup licks the bowl clean.'),()=>coalRoom(5),'Back to the counter')
 }
 function chefTable(){

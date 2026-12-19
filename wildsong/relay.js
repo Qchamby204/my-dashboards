@@ -122,7 +122,7 @@ function relayChoice(s,{put,menu,leave,begin,portrait}){
  const root=$('isleRoot');
  for(let k=0;k<3;k++)$('relayPick'+k).onclick=()=>{
   if(!root.isConnected||!relayTake(s,k))return;
-  if(c.swapped)tone(587,.15);
+  if(c.swapped)battleSfx.settle();
   begin(s.id)
  }
 }

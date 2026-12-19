@@ -1,7 +1,24 @@
 'use strict';
-const castNames=['You','','','','Mira','Captain Orlo','Collector','Fisher Finn','Piper','Neri','Bram','Yara','Rook','Neve','Senna','Director Vale','Nell','Harbourmaster Inez','Kit','Lio','Alder','Wren','Violinist Rhea','Captain Moss','Pia','Flint','Commander Sable','Apprentice Fenn','Perry','Zev','Marin','Orrin'];
+const castNames=['You','','','','Mira','Captain Orlo','Collector','Fisher Finn','Piper','Neri','Bram','Yara','Rook','Neve','Senna','Director Vale','Nell','Harbourmaster Inez','Kit','Lio','Alder','Wren','Navigator Rhea','Captain Moss','Pia','Flint','Commander Sable','Apprentice Fenn','Perry','Zev','Marin','Orrin'];
 const portrait=n=>n>0&&n<4?travellerSrc(n):castPortrait(n,'',{expression:'open'})||'faces/'+n+'-0.webp';
 const backdrop=bg=>typeof bg==='number'?'story/'+bg+'.webp':bg;
+// Field actions use short unpitched sounds. The optional score stays
+// independent so completing a task never starts a melody over dialogue.
+function fieldCue(action='wood'){
+ if(!sound||!ctx)return;
+ switch(action){
+ case 'paper':return seaScore.fx('sand',0,.12,.035);
+ case 'metal':return seaScore.fx('anvil',0,.11,.031);
+ case 'water':return seaScore.fx('water',0,.22,.04);
+ case 'gate':
+  seaScore.fx('clash',0,.22,.051,0,-9);
+  return seaScore.fx('water',0,.52,.069,.094,-3);
+ case 'latch':
+  seaScore.fx('block',0,.066,.045);
+  return seaScore.fx('anvil',0,.083,.024,.048);
+ default:return seaScore.fx('block',0,.067,.04)
+ }
+}
 const chapterTitles=['The wrong shore','A tide in reverse','Six hours early','The severed root','A light in the valley','The last lifeboat','The road below','The last crossing'];
 const letters=[
  'The tide gates stranded Bellhaven’s flock. Ada’s chart shows eight linked crossings and a route that someone cut out of the log.',
@@ -50,7 +67,7 @@ function renderLine(answer){
  storyDirection.frame(shot,action,line,!r.directed,nextLine);
  r.directed=true;
  // Leave room for dialogue, recorded sequences and interactive cues.
- r.underscore=opts.hush||opts.chimes||opts.pull||opts.transmission||opts.pet?
+ r.underscore=opts.hush||opts.gates||opts.pull||opts.transmission||opts.pet?
   null:{mood:shot.mood,isle:r.opts.opening?0:S?.i||0};
  speech.scrollTop=0;
  if(opts.shake&&!motionLow)$('panorama').animate([{translate:'0 0'},{translate:'5px -8px',filter:'brightness(1.7)'},{translate:'-4px 0'},{translate:'0 0'}],{duration:470});

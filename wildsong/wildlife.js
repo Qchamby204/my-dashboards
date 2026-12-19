@@ -22,7 +22,7 @@ const ferryStops=[
   hint:'An owl west of the belfry has been lining its nest with old ferry tickets.',
   action:'Tollit has three torn tickets. Find the stamp that fits each hole.',
   note:'Tollit tucked a ticket under my sleeve. A second hole appeared in it as the empty ferry drew alongside.'},
- {id:26,x:32,y:47,title:'The Star Ferry',place:'Ferry steps',mark:'star',art:'cinder/r7.webp',
+ {id:26,x:32,y:47,title:'The Star Ferry',place:'Ferry steps',mark:'star',art:'haven/r4.webp',
   hint:'Five little stars make a trail to the ferry. Mira is waiting on the steps after dark.',
   action:'Trace the lights in the order they wake, from morning dew to the midnight bell.',
   note:'Lumalip traced a boat on the boards. When we stepped inside the outline, the whole harbour lit up.'}
@@ -77,7 +77,7 @@ function fieldNotes(n=ferryPick()){
 }
 function restForSight(n){
  if(!bellCoast()||B||mode!=='map'||!ferryStops[n]||n===5&&ferryCount()<5)return;
- if(!S.haven?.storm){setHavenHour(Math.min(n,4));save();hud();song([392,587,784])}
+ if(!S.haven?.storm){setHavenHour(Math.min(n,4));save();hud();fieldCue('paper')}
  fieldNotes(n)
 }
 function starVista(n,mystery,caption){
@@ -210,7 +210,7 @@ function sightPlay(i){
   const next=[dewLeaves.indexOf(k+1),appleSeat(s),0,0,ticketStamp(k),k][s.n];
   if(i!==next){
    s.mistakes++;s.message=['Look for '+(k+1)+(k?' drops.':' drop.'),'Just a stem. Look for two ears.','','','Check the shape of the hole.','Follow the row below from the left.'][s.n];
-   tone(220,.13,.025,'sine');if(s.mistakes>=2)return sightHint()
+   fieldCue('wood');if(s.mistakes>=2)return sightHint()
   }else{
    s.mistakes=0;s.step++;
    tone(360,.075,.02);solved=s.step===[4,3,0,0,3,5][s.n];
@@ -224,7 +224,7 @@ function sightPlay(i){
   const h=portState();h.stars=(h.stars||0)|(1<<n);
   S.items.prism++;register(ferryStops[n].id,false);growBond(lead(),2);save();hud()
  }
- song([392,494,587,784],.04);
+ fieldCue('paper');
  if(n===5&&fresh)return ticketStory(true);
  sightResult(n,fresh)
 }

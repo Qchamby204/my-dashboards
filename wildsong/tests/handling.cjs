@@ -35,7 +35,7 @@ function exercise(){
   nearby()
  }
  function pointer(node,event,x,y,pointerId=1){
-  node.emit('pointer'+event,{clientX:x,clientY:y,pointerId,pointerType:'touch',button:0,preventDefault(){}})
+  node.emit('pointer'+event,{clientX:x,clientY:y,pointerId,pointerType:'touch',timeStamp:t,button:0,preventDefault(){}})
  }
  const down=(...a)=>pointer(pad,'down',...a),up=(...a)=>pointer(pad,'up',...a),move=(...a)=>pointer(pad,'move',...a);
  const centre=[86,686],right=[134,686],north=[86,642];
@@ -113,7 +113,7 @@ function exercise(){
  // The raised terrain window indicates the walkable spot beside the
  // requested obstruction. Neither that tile nor its NPC may trigger.
  let note,depth=0;
- for(const name of ['beginPath','arc','lineTo','moveTo','stroke','fill','translate','clip','scale','rotate','ellipse','closePath']){
+ for(const name of ['beginPath','arc','lineTo','moveTo','stroke','fill','translate','clip','scale','rotate','ellipse','closePath','bezierCurveTo']){
   c[name]=(...args)=>assert(args.every(Number.isFinite),name)
  }
  c.save=()=>depth++;c.restore=()=>depth--;c.measureText=()=>({width:82});c.fillText=s=>note=s;
@@ -122,7 +122,7 @@ function exercise(){
   assert.equal(depth,0)
  }
  position();setCell(34,39,'X');touchpoints.mark(spot,point[0],point[1]+15,60,65);
- pointer(canvas,'down',...point);runTimer(310);lens();
+ pointer(canvas,'down',...point);lens();assert.equal(note,fieldHands.label(spot));runTimer(310);lens();
  assert.equal(note,'Edge · 4 steps');assert.equal(fieldHands.preview().length,4);
  pointer(canvas,'up',...point);assert.equal(onArrival,null);
  assert.equal(Math.abs(targetTile[0]-34)+Math.abs(targetTile[1]-39),1);
@@ -204,6 +204,22 @@ function exercise(){
   assert(!walkingRoute())
  }
  position();
+ renderMap=()=>{};
+ // Preview on contact, commit on lift. A short thumb roll, a slow slide
+ // and a swipe in Tap only are distinct gestures even on a narrow phone.
+ pointer(canvas,'down',...point);
+ assert.equal(fieldHands.preview().length,5);
+ assert(!walkingRoute()&&!fieldHands.aiming());
+ pointer(canvas,'move',point[0]+16,point[1]);
+ pointer(canvas,'up',point[0]+16,point[1]);assert.deepEqual(targetTile,[34,39]);
+ position();pointer(canvas,'down',...point);tick(180);
+ pointer(canvas,'move',...at(35,40));assert(fieldHands.aiming());assert(!walkingRoute());
+ pointer(canvas,'up',...at(35,40));assert.deepEqual(targetTile,[35,40]);
+ fieldHands.set('layout',3);closeUI();position();
+ pointer(canvas,'down',...point);pointer(canvas,'move',...at(29,41));tick(40);
+ assert(fieldHands.aiming()&&!walkingRoute());assert.equal(S.x,32);
+ pointer(canvas,'up',...at(29,41));assert.deepEqual(targetTile,[29,41]);
+ fieldHands.set('layout',0);closeUI();position();
  const saved=JSON.stringify(S);
  fieldHands.options(menu);assert(controls.hidden);fieldHands.set('layout',2);fieldHands.set('speed',0);
  assert.equal(controls.dataset.layout,'right');const slow=fieldHands.stepTime();fieldHands.set('speed',2);

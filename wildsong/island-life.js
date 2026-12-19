@@ -54,7 +54,7 @@ function populatePier(add){
 function talkAtPier(){
  const g=harbourGuest();if(!g)return;
  const [actor,mon,title,line]=g,first=!has('pierGift');
- fieldScene([[actor,line,{partner:mon,notes:sealSong[S.i].slice(harbourChoice(),harbourChoice()+3)}],
+ fieldScene([[actor,line,{partner:mon}],
   [title,names[mon]+' is nesting by the landing. Look for its tracks in the grass around '+localNames[S.i]+'.'+(first?' You found a prism crystal in the nest.':'')]],
   ()=>{if(!has('pierGift')){flag('pierGift');S.items.prism++;save()}closeUI()},'Back to the pier')
 }

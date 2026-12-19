@@ -8,7 +8,7 @@ function startHatch(){
 }
 function shellTurn(k){
  if(!sandRun||!shellTurns.includes(k))return;
- let r=sandRun;r.flow[k]=(r.flow[k]+1)%4;r.trail=[];r.hint='Each tap turns a shell a quarter turn clockwise. Follow the little white currents.';tone(370+k*9,.13,.04);hatchView()
+ let r=sandRun;r.flow[k]=(r.flow[k]+1)%4;r.trail=[];r.hint='Each tap turns a shell a quarter turn clockwise. Follow the little white currents.';fieldCue('water');hatchView()
 }
 function tideTrace(flow){
  let trail=[],at=20;
@@ -24,7 +24,7 @@ function releaseTurtle(){
  if(!sandRun)return;
  const r=tideTrace(sandRun.flow);
  if(r.ok){sandRun=null;return finishLens(0)}
- sandRun.trail=r.trail;sandRun.hint='The hatchling stopped at the pink track. Check the last gold shell it passed.';song([392,330]);hatchView()
+ sandRun.trail=r.trail;sandRun.hint='The hatchling stopped at the pink track. Check the last gold shell it passed.';fieldCue('water');hatchView()
 }
 function hatchView(){
  const r=sandRun;
@@ -44,7 +44,7 @@ function orderDesk(){
  const fruit=['Mango','Lime','Guava'].map((label,j)=>'<div class="fruitBox"><div class="fruit f'+j+'"></div><b>'+label+'</b><small>'+[3,1,2][j]+' kg each</small><div class="weigh"><button onclick="fruitStep('+j+',-1)" aria-label="Remove '+label+'">−</button><strong>'+r.basket[j]+'</strong><button onclick="fruitStep('+j+',1)" aria-label="Add '+label+'">+</button></div></div>').join('');
  festivalPanel('Koa’s last order','<div class="stack"><div class="manifest"><small>Nacre Market • Dispatch slip</small><h3>'+r.count+' fruit weighing '+r.total+' kg</h3><p>Pack exactly two more limes than guavas.</p></div><div class="fruitRow">'+fruit+'</div><div class="line"><b>'+count+' / '+r.count+' fruit</b><b>'+kg+' / '+r.total+' kg</b></div><small role="status">'+r.note+'</small>'+btn('Seal the crate','orderCheck()','primary')+'</div>',()=>visitKeyRoom(2))
 }
-function fruitStep(j,d){if(!orders)return;orders.basket[j]=lim(orders.basket[j]+d,0,orders.count);orders.note='Check all three details on the slip.';tone(440+j*70,.12,.03);orderDesk()}
+function fruitStep(j,d){if(!orders)return;orders.basket[j]=lim(orders.basket[j]+d,0,orders.count);orders.note='Check all three details on the slip.';fieldCue('wood');orderDesk()}
 function orderCheck(){
  const r=orders;if(!r)return;
  const [a,b,c]=r.basket;
@@ -93,12 +93,12 @@ function startPrism(){prismWheel=[3,2,5];showPrism()}
 function twistLens(j){
  if(!prismWheel)return;
  for(let i=j;i<3;i++)prismWheel[i]=(prismWheel[i]+1)%8;
- tone([294,440,587][j],.29,.06);
+ fieldCue('latch');
  if(prismWheel.some(v=>v))return showPrism();
  prismWheel=null;const s=reefState();s.lit=true;pearls(5);
  reefStory(4,[
   [63,'The light’s going the wrong way. Down, through the floor!'],
-  ['Under the glass','A map burns itself into the tiles. A bright line runs west from a circle of stones to a yellow submarine.',{bg:keyArt(5,'r'),notes:[294,440,587,880]}],
+  ['Under the glass','A map burns itself into the tiles. A bright line runs west from a circle of stones to a yellow submarine.',{bg:keyArt(5,'r')}],
   [64,'There! The hatch is open. I can see a piece of my scarf. Take us down, '+player()+'. I’ll keep an eye on the air.']
  ],launchDive,'Follow the light')
 }

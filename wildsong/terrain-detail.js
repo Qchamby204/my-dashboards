@@ -191,21 +191,137 @@ const islandLandscape=(()=>{
    }else if(r>.33)tuft(z,i===2?8:i===5?11:i===6?10:7,x+dx*6,y+dy*3+2,14+r*10,r>.6)
   }
  }
+ // The coloured enamel is shared by the waystones and the thresholds on each island.
+ // Keep it off the walking trail's gold beads, which are drawn later in screen space.
+ const enamel=['#1a6583','#108083','#a73d26','#24674c','#a45c24','#2c68a0','#653b93','#9d4529'];
+ const emblems=[
+  'M-6 3Q-4 1-4-3Q0-10 4-3Q4 1 6 3ZM-2 5H2Q0 9-2 5',
+  'M-2 6L-7-1Q-7-6-3-5Q0-9 3-5Q7-6 7-1L2 6Z M-3-3L-1 4L-2-3Z M3-3L1 4L2-3Z',
+  'M0 7Q-9 3-4-4L-2 0Q2-4 0-8Q10-1 3 6Q5 2 1 0Q2 4 0 7',
+  'M-6 7L6-6Q-10-6-6 7M-3 6L7-5Q6 6-3 6',
+  'M1-8L-6 1H-1L-3 8L6-2H2L5-8Z',
+  'M0-8L2-3L7-4L4 0L7 4L2 3L0 8L-2 3L-7 4L-4 0L-7-4L-2-3Z',
+  'M2-7C-10-8-9 11 5 6L7 3Q-5 4 2-7',
+  'M0-8L2-4L6-6L4-2L8 0L4 2L6 6L2 4L0 8L-2 4L-6 6L-4 2L-8 0L-4-2L-6-6L-2-4Z'
+ ];
+ const doorwayGlyphs={
+  heal:'M0 7C-15-4-4-10 0-5C4-10 15-4 0 7',
+  shop:'M-7-2H-4C-5-10 5-10 4-2H7V6H-7ZM-2-2H2Q2-9-2-2',
+  home:'M-7-6L-1-4V6L-7 4ZM7-6L1-4V6L7 4Z',
+  studio:'M-7 4Q-7-4 0-4Q7-4 7 4ZM-8 5H8V7H-8ZM-1-6V-8H1V-6Z'
+ };
+ const thresholdIds=['heal','shop','home','studio','gym','vault','inn','bazaar','station','boathouse','belfry','games','stage','duets'];
+ const carvings=new Map();
+ function inset(z,mark,colour){
+  if(!carvings.has(mark))carvings.set(mark,new Path2D(mark));
+  z.fillStyle=colour;z.fill(carvings.get(mark),'evenodd')
+ }
+ function waystone(z,x,y,arms,i){
+  z.save();z.translate((x+.5)*R,(y+.5)*R);
+  // The compass points end on the lanes that actually continue from this junction.
+  for(const [dx,dy] of arms){
+   z.save();z.rotate(Math.atan2(dy,dx));
+   inset(z,'M7-4H13L12-7L22 0L12 7L13 4H7Z','#6e4933');
+   inset(z,'M8-2H15L15-3L19 0L15 3V2H8Z','#ffdd8c');
+   z.restore()
+  }
+  oval(z,0,1,12.5,12.5,'#443034a6');
+  oval(z,0,0,12,12,'#7e4d32');
+  oval(z,0,-.35,10.8,10.8,'#ffdc93');
+  oval(z,0,0,9.3,9.3,'#2b3846');
+  oval(z,0,.6,8.5,8.5,enamel[i]);
+  inset(z,emblems[i],'#ffedb2');
+  z.restore()
+ }
+ function junction(z,x,y,i){
+  // Exclude plazas and double-width lanes. A spur has to extend two cells,
+  // so a short lead-in to a blocked doorway never gets a through arrow.
+  const road=(a,b)=>':='.includes(terrain(x+a,y+b));
+  if(road(1,1)+road(-1,1)+road(1,-1)+road(-1,-1)>1)return;
+  const arms=dirs.filter(([a,b])=>road(a,b)&&road(2*a,2*b));
+  if(arms.length<3)return;
+  if(landmarks.some(p=>!p.mon&&Math.abs(p.x-x)<p.w*.5+.4&&y>=p.y-p.h&&y<=p.y+1))return;
+  waystone(z,x,y,arms,i)
+ }
+ function thresholds(z,x,y,i){
+  for(const id of thresholdIds){
+   const p=thingsMap.get(id);
+   if(!p||p.x<x-2||p.x>x+span+1||p.y<y-3||p.y>y+span||terrain(p.x,p.y+1)!==':')continue;
+   // Set a short woven mat into the first walkable cell below the door.
+   z.save();z.translate((p.x+.5)*R,(p.y+1.55)*R);
+   const shade=id==='heal'?'#af3445':id==='shop'?'#1f688e':enamel[i];
+   z.fillStyle='#54323a8a';z.fillRect(-18,-18,36,33);
+   z.fillStyle='#78462e';z.fillRect(-17,-19,34,32);
+   z.fillStyle='#ffd78b';z.fillRect(-16,-18,32,30);
+   z.fillStyle=shade;z.fillRect(-14,-18,28,29);
+   z.fillStyle='#ffecad';z.fillRect(-14,8,28,1);
+   for(let j=-14;j<=14;j+=3)z.fillRect(j,12,1.75,2.4);
+   for(const s of [-1,1])z.fillRect(11*s-.5,-18,1,29);
+   // Outside Bellhaven, the service plaques already show a heart or a bag.
+   // Repeat the island crest there instead, with the same colour as its plaque.
+   const mark=i&&id!=='home'?emblems[i]:doorwayGlyphs[id]||emblems[i];
+   inset(z,mark,'#ffedb9');
+   z.fillStyle='#fff1cf32';
+   for(let row=-17;row<=10;row+=2)z.fillRect(-14,row,28,.55);
+   z.restore()
+  }
+  if(!i&&x<=34&&x+span>=30&&y<=39&&y+span>=36){
+   // The square's north entrance under the blossom arch is a real gap.
+   z.save();z.translate((south()+.5)*R,38.5*R);
+   z.fillStyle='#673533a6';z.fillRect(-25,-24,50,48);
+   z.fillStyle='#fcd27f';z.fillRect(-24,-25,48,47);
+   z.fillStyle='#ad352e';z.fillRect(-22,-25,44,45);
+   z.fillStyle='#f6b765';
+   for(const d of [-1,1]){
+    z.fillRect(17*d,-25,1.5,45);
+    z.fillRect(-22,d*15,44,1.35)
+   }
+   z.fillStyle='#ffe1bb30';
+   for(let row=-24;row<19;row+=2)z.fillRect(-22,row,44,.52);
+   z.translate(0,.5);z.scale(1.33,1.33);
+   inset(z,emblems[0],'#ffdd7d');
+   z.restore()
+  }
+ }
  function paths(z,road,town,earth,paving,palette){
   const i=S.i;
-  stripe(z,road.line,12,'#3d593723',1);stripe(z,road.line,8,'#33321d36',1.4);
-  stripe(z,road.line,6,palette[7]+'a6',.4);
-  stripe(z,road.line,3,palette[6]+'be',-.4);
+  stripe(z,road.line,12,'#24413936',1);stripe(z,road.line,8,'#25213e56',1.4);
+  stripe(z,road.line,6,palette[7]+'d4',.4);
+  stripe(z,road.line,3,palette[6]+'e8',-.4);
   coat(z,road.line,earth,palette[1]);
   const links=material(z,'dust',R*2);
   if(links){
    z.save();z.globalAlpha=i===5?.26:i===6?.18:.68;z.fillStyle=links;z.fill(road.line);z.restore()
   }
-  stripe(z,town.line,4,'#674330be',1);
-  stripe(z,town.line,2,'#fff2b4cb',.4);
+  // Hold the centre of a single lane open. A pair of worn wheel tracks
+  // runs only along straight dirt roads, with gaps before every turn.
+  for(const [x,y,dx,dy] of road.rim){
+   const u=Math.floor((x-dx*8)/R),v=Math.floor((y-dy*8)/R);
+   if(terrain(u+dy,v-dx)!==':'||terrain(u-dy,v+dx)!==':'||terrain(u-dx,v-dy)===':')continue;
+   const n=rd(x-3,y+8);
+   z.save();z.translate(x,y);z.rotate(Math.atan2(dy,dx));
+   oval(z,-7.5+n,0,1.4,15,'#64362120');
+   oval(z,-8.5+n,0,.7,13,'#fff6db39');
+   if(n>.6)oval(z,-6,n*21-9,1.3,2.4,palette[6]+'60',.45);
+   z.restore()
+  }
+  stripe(z,town.line,10,'#37273147',1.45);
+  stripe(z,town.line,7,'#553731d9',.8);
+  stripe(z,town.line,5,'#ffda93',-.1);
   const dark=i===2||i===5||i===6;
   const square=material(z,dark?'basalt':'cobbles',R*5);
   coat(z,town.line,square||paving,palette[2]);
+  // A raised stone kerb around plazas. Use world coordinates for the joints:
+  // dashes on a closed contour restart wherever a cached section begins.
+  stripe(z,town.line,2.6,'#7e4c36ac');
+  for(const [x,y,dx,dy] of town.rim){
+   z.save();z.translate(x,y);z.rotate(Math.atan2(dy,dx));
+   for(const t of [-10,0,10]){
+    z.fillStyle='#653b3080';z.fillRect(-.15,t+1,3.8,1);
+    z.fillStyle='#fff4d0d4';z.fillRect(.6,t,2.25,.9)
+   }
+   z.restore()
+  }
   for(const [x,y,dx,dy] of road.rim){
    const r=rd(y+13,x+7);
    if(r>.27&&!'~=:'.includes(terrain(Math.floor((x+dx*7)/R),Math.floor((y+dy*7)/R)))){
@@ -296,7 +412,22 @@ const islandLandscape=(()=>{
    const k=terrain(u,v);
    if(k==='='){dock(z,u,v);continue}
    const s=rd(u,v);
-   if(k==='~'||k===':'||s<.56)continue;
+   if(k===':'){junction(z,u,v,i);continue}
+   if(k==='X'||k==='^'){
+    // A dark collar anchors the actual tree and rock footprints. Loose
+    // flowers and the open grass around them keep their lighter ground.
+    if(k==='^'||flyOver.has(v*W+u)){
+     const cx=(u+.5)*R,cy=(v+.68)*R;
+     pool(z,cx,cy,22,14,'#172941ab');
+     for(let j=0;j<4;j++){
+      const side=rd(j+u,v-4),px=cx+(j-1.5)*8+side*3,py=cy+6+4*side;
+      oval(z,px,py,2.4,1.35,'#30263d93',s-.5);
+      oval(z,px-.3,py-.9,1.95,.92,palette[7]+'b6',s-.5)
+     }
+    }
+    continue
+   }
+   if(k==='~'||s<.56)continue;
    const fx=(u+.3+rd(u-4,v)*.4)*R,fy=(v+.28+rd(v,u)*.44)*R;
    if(s>.77&&k!=='g')bloom(z,i,fx,fy,17+20*rd(v-4,u+3),rd(u,v+4));
    for(let n=0;n<4;n++){
@@ -321,6 +452,7 @@ const islandLandscape=(()=>{
   if(keyCoast())pearlPaving(z);
   if(cinderCoast())cinderPaving(z);
   if(atFern())fernStones(z);
+  thresholds(z,x,y,i);
   // Seed the dappled light in world coordinates so section edges stay invisible.
   for(let u=Math.floor((x-5)/3)*3;u<x+span+5;u+=3)for(let v=Math.floor((y-5)/3)*3;v<y+span+5;v+=3){
    const r=rd(u,v);

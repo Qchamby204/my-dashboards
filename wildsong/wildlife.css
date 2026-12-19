@@ -33,7 +33,7 @@
 .wildBody{padding:14px 18px;display:grid;gap:10px}
 #game .wildBody h3{font-size:clamp(21px,6vmin,27px);color:#132849;line-height:1.08}
 #game .wildBody p{font-size:16px;line-height:1.4;color:#263a4e;margin:0}
-#game .ferryTicket{background:linear-gradient(105deg,#1c2e56f2,#352d63d9),url(cinder/r7.webp) center/cover;border:none;border-radius:0;box-shadow:none;padding:13px 18px;gap:12px;position:relative}
+#game .ferryTicket{background:linear-gradient(105deg,#1c2e56f2,#352d63d9),url(haven/r4.webp) center/cover;border:none;border-radius:0;box-shadow:none;padding:13px 18px;gap:12px;position:relative}
 #game .ferryTicket>svg{width:24px;height:24px;color:#ffce74}
 #game .ferryTicket[aria-pressed=true]{box-shadow:inset 0 3px #ffce74}
 #game .ferryTicket small{color:#ece4ff}
@@ -84,7 +84,7 @@
 .owlStamps button{flex:1;max-width:88px;background:linear-gradient(#245d6b,#143856);border:1px solid #89b7b7;padding:7px 2px;gap:4px;font-size:14px;text-transform:capitalize}
 .owlStamps button svg{width:28px;height:28px}
 
-.puzzle5 .sightBoard{background:linear-gradient(#0718384d,#041731a1),url(cinder/r7.webp) center/cover;padding:18px 7px 10px}
+.puzzle5 .sightBoard{background:linear-gradient(#0718384d,#041731a1),url(haven/r4.webp) center/cover;padding:18px 7px 10px}
 .ferrySky{position:absolute;top:8%;left:16%;width:68%;height:74%;filter:drop-shadow(0 0 8px #8befff)}
 .ferrySky>svg,.traceStar>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffdf7b;stroke-width:1.2}
 .ferrySky circle,.traceStar circle{fill:#fff6d8}

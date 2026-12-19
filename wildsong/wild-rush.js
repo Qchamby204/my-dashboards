@@ -142,15 +142,12 @@ const wildRush=(()=>{
   $('vfx').append(layer);src.strikeLayer=layer;src.classList.add('castingFirst');
   frame(start);
   if(duration===1320)battleCoda.pan(s,true);
-  const root=[196,220,110,293.66,329.63,246.94,130.81,392,164.81,261.63][t]*2**((id%4)/12);
-  const notes=melee?[0,7,12,19]:[0,12,16,24];
-  notes.forEach((n,j)=>tone(root*2**(n/12),.2,.034,j%2?'sine':'triangle',duration*.12*j/1000));
+  battleSfx.launch(t,heavy,melee);
   setTimeout(end,duration+80);
   return wait(.59*duration).then(()=>{
    if(!live())return;
    battleMotion.respond(dst,target,s);
-   tone(blocked?784:melee?87:root*.5,.237,.067,melee&&!blocked?'sawtooth':'triangle');
-   tone(blocked?1175:root*1.5,.28,.041,'sine',.053)
+   battleSfx.impact(t,heavy,blocked)
   })
  }
  // Reuse the battle code for the Gallery. Aim towards the free half of
