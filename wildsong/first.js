@@ -4,6 +4,9 @@ const finalStarter=id=>id===3||id===6||id===9;
 // The two guardians share the legendary presentation without changing encounter rules.
 const mythicArt=id=>id===49||id===50||secretId(id);
 const hasCoilPose=id=>finalStarter(id)||mythicArt(id);
+// Final evolutions have their own illustrated anticipation and impact cels.
+const ascendantArt=new Set([57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,224,227,230,233,236,239,242,245,248,251,254,257,260,263,266,269,272,275]);
+const hasWindupArt=id=>hasCoilPose(id)||ascendantArt.has(id);
 const hasStrikePose=id=>Number.isInteger(id)&&id>0&&id<=speciesTotal;
 const coilArt=(id,alternate=false)=>alternate&&hasCoilPose(id)?'surge-poses/'+id+'-coil.webp':(finalStarter(id)?'front/':'roster/')+id+'-coil.webp';
 const radianceArt=id=>'roster/'+id+'-radiance.webp';

@@ -67,7 +67,7 @@
  .trialPortrait.restDrawn .trialStill{visibility:hidden}
  .trialPortrait.restDrawn .restWindow{display:block;position:absolute;width:100cqmin;height:100cqmin;top:50%;left:50%;translate:-50% -50%;filter:drop-shadow(0 3px 2px #04112182)}
  .trialPortrait .restAperture{position:absolute;inset:0;overflow:hidden}
- .trialPortrait .restFrames{display:block;width:200%;height:200%;max-width:none;object-fit:fill;animation:var(--sequence) var(--period) steps(1,end) var(--phase,0ms) infinite}
+ .trialPortrait .restFrames{display:block;width:200%;height:200%;max-width:none;object-fit:fill;animation:var(--idle-sequence,var(--sequence)) var(--period) steps(1,end) var(--phase,0ms) infinite}
 }
 .islePanel>small{margin:2vh auto 3px;max-width:485px;font-size:16px}
 .trialEnd{max-width:500px}

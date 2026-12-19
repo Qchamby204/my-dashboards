@@ -121,7 +121,7 @@ async function exercise(){
   assert(artFiles[bg]&&markup.includes('url('+bg+')'),bg);
   assert(markup.includes('src="'+wildlingSrc(id)+'"')&&markup.includes('src="'+attackArt(id)+'"'));
   assert(markup.includes(moves['s'+id].name)&&markup.includes(bookId(id)));
-  assert.equal(markup.includes('class="firstCoil"'),hasCoilPose(id));
+  assert.equal(markup.includes('class="firstCoil"'),hasWindupArt(id));
   assert(!markup.includes('data-part="attack"'));assert.notEqual(wildlingSrc(id),attackArt(id));
   assert.equal(markup.includes('id="wildForm"'),hasCoilPose(id));
   cycle(id,false);
@@ -139,7 +139,7 @@ async function exercise(){
   const z=new Proxy({},{get:()=>()=>{painted++;return z}});
   const canvas={clientWidth:340,clientHeight:350,getContext:()=>z};
   const image={naturalWidth:600,animate(){return {cancel(){}}}};
-  scene.querySelector=s=>s==='.firstSpark'?canvas:s==='.firstCoil'&&!hasCoilPose(id)?null:image;
+  scene.querySelector=s=>s==='.firstSpark'?canvas:s==='.firstCoil'&&!hasWindupArt(id)?null:image;
   quick=id%2===0;
   await click('wildPlay');frame(0);assert(scene.classList.contains('winding'));
   frame(420);assert(scene.classList.contains('striking')&&painted>4);

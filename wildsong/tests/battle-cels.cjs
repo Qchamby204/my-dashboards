@@ -40,7 +40,7 @@ function test(){
    const body=figure({id},own);
    assert(body.includes(wildlingSrc(id))&&body.includes(attackArt(id)));
    assert(!/undefined|NaN/.test(body));
-   assert.equal(body.includes('coilPose'),hasCoilPose(id));
+   assert.equal(body.includes('coilPose'),hasWindupArt(id));
    assert.equal(body.includes('mythRadiance'),mythicArt(id));
    assert.equal((body.match(/restWindow/g)||[]).length,mythicArt(id)?2:1);
    for(const alt of [false,true]){
@@ -60,8 +60,9 @@ function test(){
     const stops=[0,...api.thresholds(id,alt)];
     for(const [i,n] of [0,1,2,3,2,1,0].entries()){
      const elapsed=(stops[i]+stops[i+1])*period/200;
-     assert.equal(api.frame(id,elapsed,alt),n);
-     assert.equal(api.frame(id,elapsed+period,alt),n)
+     const expected=ascendantArt.has(id)&&n===3?2:n;
+     assert.equal(api.frame(id,elapsed,alt),expected);
+     assert.equal(api.frame(id,elapsed+period,alt),expected)
     }
    }
    motionLow=true;

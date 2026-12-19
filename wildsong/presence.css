@@ -7,7 +7,7 @@
  #duelPlane .restWindow{position:absolute;inset:0;container-type:size;pointer-events:none;filter:drop-shadow(0 4px 3px #16112a66)}
  #duelPlane .restWindow.faceRight{transform:scaleX(-1)}
  #duelPlane .restAperture{position:absolute;width:100cqmin;height:100cqmin;left:50%;bottom:0;transform:translateX(-50%);overflow:hidden}
- #game #field #duelPlane .fighter .actor .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;scale:none;object-fit:fill;filter:none;animation:var(--sequence) var(--period) steps(1,end) var(--phase) infinite}
+ #game #field #duelPlane .fighter .actor .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;scale:none;object-fit:fill;filter:none;animation:var(--idle-sequence,var(--sequence)) var(--period) steps(1,end) var(--phase) infinite}
  #duelPlane .actor:is(.line3,.line6,.line9) .restWindow{scale:1.085;transform-origin:50% 100%}
  #duelPlane .ccActor .restWindow{scale:1.075;transform-origin:50% 100%;filter:drop-shadow(0 5px 3px #091c3478) drop-shadow(0 0 5px var(--spark))}
  #duelPlane .actor .crownedFrames{scale:1.12;transform-origin:50% 100%}
@@ -163,7 +163,7 @@
  #game .pickScreen .petHero.restDrawn .firstArt{visibility:hidden}
  #game .pickScreen .restDrawn .restWindow{display:block;position:absolute;inset:0;container-type:size;pointer-events:none;filter:drop-shadow(0 8px 4px #07172855)}
  #game .pickScreen .restAperture{position:absolute;width:98cqmin;height:98cqmin;overflow:hidden;left:50%;bottom:0;transform:translateX(-50%)}
- #game .pickScreen .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;animation:var(--sequence) var(--period) steps(1,end) infinite}
+ #game .pickScreen .restFrames{position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;animation:var(--idle-sequence,var(--sequence)) var(--period) steps(1,end) infinite}
 }
 
 /* Alternate poses have independent silhouettes. Only the pose track can
@@ -191,7 +191,7 @@
  }
  #game .firstScene.bookMotion .restFrames{
   inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;filter:none;
-  animation:var(--sequence) var(--period) steps(1,end) infinite
+  animation:var(--idle-sequence,var(--sequence)) var(--period) steps(1,end) infinite
  }
 }
 @media(max-width:400px){
@@ -212,4 +212,36 @@
 @media(prefers-reduced-motion:reduce){
  .motionRigReady .motionRig{visibility:hidden}
  .motionRigReady .restFrames{visibility:visible!important}
+}
+
+/* Attack cels remain reserved for combat, not idle playback. */
+@keyframes ascRestRoar{
+ 0%,57%,100%{transform:none}
+ 23%,51%{transform:translateX(-50%)}
+ 28%,47%{transform:translateY(-50%)}
+ 32%{transform:translateY(-50%)}
+}
+@keyframes ascRestStamp{
+ 0%,56%,100%{transform:none}
+ 19%,49%{transform:translateX(-50%)}
+ 25%,43%{transform:translateY(-50%)}
+ 33%{transform:translateY(-50%)}
+}
+@keyframes ascRestBow{
+ 0%,66%,100%{transform:none}
+ 14%,55%{transform:translateX(-50%)}
+ 30%,48%{transform:translateY(-50%)}
+ 38%{transform:translateY(-50%)}
+}
+@keyframes ascRestGlide{
+ 0%,78%,100%{transform:none}
+ 10%,65%{transform:translateX(-50%)}
+ 23%,52%{transform:translateY(-50%)}
+ 36%{transform:translateY(-50%)}
+}
+@keyframes ascRestBeat{
+ 0%,59%,100%{transform:none}
+ 12%,47%{transform:translateX(-50%)}
+ 19%,39%{transform:translateY(-50%)}
+ 28%{transform:translateY(-50%)}
 }

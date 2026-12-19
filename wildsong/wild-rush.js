@@ -8,6 +8,7 @@ const wildRush=(()=>{
   if(middle(id))return [wildlingSrc(id),'rushes/'+id+'-low.webp','rushes/'+id+'.webp',attackArt(id)];
   if(hasCoilPose(id))return [alt?(finalStarter(id)?awakeImg(id):radianceArt(id)):wildlingSrc(id),
    coilArt(id,alt),'rushes/'+id+(alt?'':'-plain')+'.webp',attackArt(id,alt)];
+  if(ascendantArt.has(id))return [wildlingSrc(id),coilArt(id),null,attackArt(id)];
   if(id>=10&&id<=speciesTotal)return [wildlingSrc(id),'presence/'+id+'.webp',null,attackArt(id)];
   return null
  }
@@ -61,7 +62,7 @@ const wildRush=(()=>{
   z.restore()
  }
  function inkActor(z,s,p,r,frames,v){
-  const f=frames[p.n],tile=p.n===1&&!feature(s.id),q=tile?2:1;
+  const f=frames[p.n],tile=p.n===1&&!feature(s.id)&&!ascendantArt.has(s.id),q=tile?2:1;
   const sw=(f.naturalWidth||f.width)/q,sh=(f.naturalHeight||f.height)/q;
   const k=r*.975/Math.max(sw,sh),ww=sw*k,hh=sh*k;
   z.save();z.translate(p.x,p.y-hh/2);z.rotate(p.rot);z.scale(-s.d,1);

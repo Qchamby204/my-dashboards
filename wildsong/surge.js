@@ -15,7 +15,7 @@ function folioPortrait(id,seen,bg){
  const scene='style="background-image:url('+bg+')"';
  if(!seen)return `<div class="entryScene unknown" ${scene}><img src="${wildlingSrc(id)}" alt=""></div>`;
  const move=moves['s'+id].name;
- const coil=!motionLow&&hasCoilPose(id)?`<img class="firstCoil" src="${coilArt(id)}" alt="">`:'';
+ const coil=!motionLow&&hasWindupArt(id)?`<img class="firstCoil" src="${coilArt(id)}" alt="">`:'';
  const preview=motionLow?'':`<button class="folioPlay" onclick="guideStride(this,${id})" aria-label="Play attack, ${move}">
     ${ico('arrow')}<span><small>Play attack</small><b>${move}</b></span>
    </button>`;

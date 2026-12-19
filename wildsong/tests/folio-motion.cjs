@@ -40,7 +40,7 @@ async function run(){
    assert(options.duration>0&&options.duration<=800);steps++
   }};
   stage.querySelector=s=>({'.displayPose':hit,'.firstStrike':hit,'.firstPortrait':hit,
-   '.firstCoil':hasCoilPose(id)?hit:null,'.folioActor':actor,'.changePose':pose,'.firstSpark':canvas})[s];
+   '.firstCoil':hasWindupArt(id)?hit:null,'.folioActor':actor,'.changePose':pose,'.firstSpark':canvas})[s];
   over.querySelector=s=>s==='.folioTheatre'?stage:null;
   quick=id%2===0;motionLow=false;
   entry(id,true);
@@ -50,7 +50,7 @@ async function run(){
   assert(markup.includes(battlePresence.cels(id,false)));
   assert.equal((markup.match(/src="presence\//g)||[]).length,1);
   assert(markup.includes(moves['s'+id].name)&&markup.includes(attackArt(id)));
-  assert.equal(markup.includes('class="firstCoil"'),hasCoilPose(id));
+  assert.equal(markup.includes('class="firstCoil"'),hasWindupArt(id));
   assert(!markup.includes('crownedView('),'No alternate form until bonded');
   showPose(pose,id);assert(stage.classList.contains('showPose'));
   const prior=calls,start=draws;

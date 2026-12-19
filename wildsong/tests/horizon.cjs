@@ -54,7 +54,7 @@ const test=()=>{
    const [im,x,y]=calls.at(-1);assert.equal(im.src,'presence/'+id+'.webp');
    cells.add((x+2*y)/420)
   }
-  assert.equal(cells.size,4,'Missing companion frames for '+id);
+  assert.equal(cells.size,ascendantArt.has(id)?3:4,'Missing companion frames for '+id);
   assert(fieldSheets.size<=12)
  }
  const last=fieldSheets.get(282);
@@ -66,4 +66,4 @@ const test=()=>{
  wideView=true;assert.equal(camera.view(),null);assert.equal(camera.active,null);
  console.log('Perspective, seven viewport shapes, tile cache, label and sprite taps, companion poses and overhead lens passed.')
 };
-vm.runInNewContext(read('presence.js')+'\n'+read('horizon.js')+'\n'+read('field.js').slice(read('field.js').indexOf('function findTap('))+'\n('+test.toString()+')()',session);
+vm.runInNewContext(read('first.js')+'\n'+read('presence.js')+'\n'+read('horizon.js')+'\n'+read('field.js').slice(read('field.js').indexOf('function findTap('))+'\n('+test.toString()+')()',session);

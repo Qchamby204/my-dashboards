@@ -75,3 +75,13 @@
  .riseTop h2{margin-bottom:0}.riseFoot{gap:2px}.riseFoot h1{font-size:clamp(24px,4.6vw,31px)}
  .riseFoot p{margin:1px auto 3px}.riseGifts b{font-size:15px}.riseGifts small{letter-spacing:.03em}
 }
+
+/* The final silhouette carries a weightier arrival and a living settle. */
+@media(prefers-reduced-motion:no-preference){
+ .ascendantRise.risen:not(.still) .riseAfter{transform-origin:50% 100%;animation:ascendantArrival .73s cubic-bezier(.16,.8,.3,1) both}
+ @keyframes ascendantArrival{
+  0%{scale:1.07 .94;filter:drop-shadow(0 7px 8px var(--glow))}
+  43%{scale:.985 1.025}
+  100%{scale:1;filter:drop-shadow(0 8px 6px #02081894)}
+ }
+}

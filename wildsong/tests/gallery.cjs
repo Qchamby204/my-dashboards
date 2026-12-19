@@ -13,7 +13,7 @@ const elements={},context=vm.createContext({console,assert,performance,setTimeou
 for(const mod of scripts)vm.runInContext(read(mod),context,{filename:mod});
 const manifest=vm.runInNewContext(read('catalog.js')+';GAME');
 const roster=Object.keys(manifest.art).filter(f=>f.startsWith('roster/'));
-assert.equal(roster.length,578);
+assert.equal(roster.length,614);
 const portraits=Object.keys(manifest.art).filter(f=>/^first\/[1278](-pose)?\.webp$/.test(f));
 const cards=Object.keys(manifest.art).filter(f=>f.startsWith('cards/'));
 const sheets=Object.keys(manifest.art).filter(f=>f.startsWith('presence/'));
@@ -22,7 +22,7 @@ const required=Array.from({length:282},(_,i)=>'presence/'+(i+1)+'.webp');
 for(const id of [3,6,9,49,50,51,52,53,54,123,132,141,276,277,278,279,280,281,282])required.push('presence/'+id+'-crown.webp');
 assert.deepEqual(sheets.slice().sort(),required.sort(),'Complete normal, Crowned and Awakened coverage');
 const pics=manifest.files.filter(f=>/^(front|voices)\//.test(f)).concat(roster,portraits,cards);
-assert.equal(pics.length,884);
+assert.equal(pics.length,920);
 const archives=new Map();
 function artBytes(p){
  if(!manifest.art[p])return bytes(p);
@@ -44,7 +44,7 @@ for(const p of sheets){
 }
 assert.equal(new Set(sheets.map(p=>require('node:crypto').createHash('sha256').update(artBytes(p)).digest('hex'))).size,301);
 context.sheetCount=sheets.length;
-assert.equal(new Set(pics.map(p=>require('node:crypto').createHash('sha256').update(artBytes(p)).digest('hex'))).size,884);
+assert.equal(new Set(pics.map(p=>require('node:crypto').createHash('sha256').update(artBytes(p)).digest('hex'))).size,920);
 for(const p of pics){
  const buf=artBytes(p);
  assert.equal(buf.toString('ascii',0,4),'RIFF');

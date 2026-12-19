@@ -100,7 +100,7 @@ const creatureMotion=(()=>{
    const actor=im.closest('.actor'),fighter=actor?.closest('.fighter');
    if(actor?.classList.contains('coiling')||actor?.classList.contains('strike')||fighter?.classList.contains('castingFirst'))continue;
    const braced=actor?.classList.contains('braced'),anticipate=actor?.classList.contains('anticipate')||im.closest('.winding');
-   const local=t+id*97,frame=braced?2:anticipate?1:battlePresence.frame(id,local,crowned);
+   const local=t+id*97,frame=braced?2:anticipate?(ascendantArt.has(id)?2:1):battlePresence.frame(id,local,crowned);
    const size=im.naturalWidth/2;
    if(!size)continue;
    z.clearRect(0,0,cv.width,cv.height);
@@ -170,7 +170,8 @@ const battlePresence=(()=>{
  function frame(id,elapsedMs,crowned=false){
   if(motionLow)return 0;
   const duration=period(id,crowned),t=100*(elapsedMs%duration)/duration;
-  return poses[thresholds(id).findIndex(end=>t<end)]||0
+  const exposure=poses[thresholds(id).findIndex(end=>t<end)]||0;
+  return ascendantArt.has(id)&&exposure===3?2:exposure
  }
  function cels(id,own,crowned=false){
   // The original portrait stays in place until the entire hand-drawn
@@ -179,7 +180,7 @@ const battlePresence=(()=>{
   const sequence=cycle(id);
   const classes='restWindow '+sequence.toLowerCase()+(own?' faceRight':'')+(crowned?' crownedFrames':'');
   const src='presence/'+id+(crowned?'-crown':'')+'.webp';
-  return `<span aria-hidden="true" class="${classes}" style="--period:${period(id,crowned)}ms;--sequence:rest${sequence}"><span class="restAperture"><img src="${src}" alt="" draggable="false" class="restFrames" data-species="${id}" data-crowned="${crowned?1:0}" decoding="async"></span></span>`
+  return `<span aria-hidden="true" class="${classes}" style="--period:${period(id,crowned)}ms;--sequence:rest${sequence}${ascendantArt.has(id)?';--idle-sequence:ascRest'+sequence:''}"><span class="restAperture"><img src="${src}" alt="" draggable="false" class="restFrames" data-species="${id}" data-crowned="${crowned?1:0}" decoding="async"></span></span>`
  }
  function body(id,own,html){
   const length=period(id);

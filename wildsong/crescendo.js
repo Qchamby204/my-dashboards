@@ -51,13 +51,14 @@ function showEvolution(e,done){
  const step=family.indexOf(e.id)+1,final=step===family.length;
  const old=nickText(e.nick)||names[e.from],origin=e.origin==='Earlier voyage'?'Together since an earlier voyage':e.origin?'First met in '+safeText(String(e.origin).slice(0,42)):'';
  const still=motionLow||quick||typeof requestAnimationFrame!=='function';
+ const ascendant=ascendantArt.has(e.id);
  let cancel=()=>{};
  const cb=evolutionNext=()=>{
   if(cb!==evolutionNext)return;
   evolutionNext=finishRise=null;cancel();chapterSound=false;closeUI();done()
  };
  chapterSound=true;focusOverlay(true);keys.clear();esc=skipRise;
- over.innerHTML='<section class="fill riseStage'+(still?' still':'')+'" role="dialog" aria-modal="true" aria-label="Evolution" style="--glow:'+accents[t]+';--gem:'+cols[t]+';--habitat:url('+guideBackdrop(e.id)+')">'+
+ over.innerHTML='<section class="fill riseStage'+(still?' still':'')+(ascendant?' ascendantRise':'')+'" role="dialog" aria-modal="true" aria-label="Evolution" style="--glow:'+accents[t]+';--gem:'+cols[t]+';--habitat:url('+guideBackdrop(e.id)+')">'+
  '<header class="riseTop"><small>'+(e.replay?'Replay · ':'')+'Stage '+step+' of '+family.length+'</small><h2>'+old+'</h2>'+(origin?'<span>'+origin+'</span>':'')+'</header>'+
  '<div class="riseTheatre" aria-hidden="true"><div class="riseWorld">'+
  '<canvas class="riseBehind"></canvas><div class="riseForms"><div class="riseFrom">'+img(e.from,'riseBefore')+'</div><div class="riseTo">'+img(e.id,'riseAfter')+'</div></div><canvas class="riseFront"></canvas></div></div>'+

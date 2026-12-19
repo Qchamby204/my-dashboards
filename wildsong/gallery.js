@@ -77,7 +77,7 @@ function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
   const other=rare?radianceArt(id):finalStarter(id)?awakeImg(id):null;
   const label=rare?'Crowned':'Awakened',title=alternate&&finalStarter(id)?awakenedTitle(id):names[id];
   const bg=secretId(id)?lairArt(id):guideBackdrop(id);
-  const coil=hasCoilPose(id)?`<img class="firstCoil" src="${coilArt(id,alternate)}" alt="">`:'';
+  const coil=hasWindupArt(id)?`<img class="firstCoil" src="${coilArt(id,alternate)}" alt="">`:'';
   const form=other?`<button id="wildForm" aria-pressed="${alternate}">${ico('star')}${label}</button>`:'';
   function neighbor(delta){
    if(ids.length===1)return '';
@@ -103,7 +103,7 @@ function wildlingGallery(legendsOnly=false,initialId=0,picker=null){
    <img id="wildSheet" src="presence/${id}${alternate?'-crown':''}.webp" alt="" decoding="async" hidden>
    <div id="wildPoses" role="group" aria-label="${title} poses" style="--tone:${cols[t]};--shine:${accents[t]}">
     ${motionLow?'<span>Poses</span>':'<button id="wildPause"></button>'}
-    ${[0,1,2,3].map(k=>`<button id="wildPose${k}" aria-label="View pose ${k+1} of 4" aria-pressed="false"><canvas width="128" height="128" aria-hidden="true"></canvas></button>`).join('')}
+    ${[0,1,2,3].map(k=>`<button id="wildPose${k}" aria-label="${ascendantArt.has(id)?['Ready stance','Relaxed stance','Wind-up','Attack'][k]:'View pose '+(k+1)+' of 4'}" aria-pressed="false"><canvas width="128" height="128" aria-hidden="true"></canvas></button>`).join('')}
    </div>
    <div class="wildActions">
     <button id="wildPlay" class="btn primary" ${motionLow?'aria-pressed="false"':''}>${ico('volt')}${motionLow?'Attack pose':'Play attack'}</button>
@@ -218,7 +218,7 @@ function galleryPoses(id,alternate,state){
    }
   }
   if(pause)pause.onclick=()=>select(!state.paused,step);
-  if(!hasCoilPose(id)){
+  if(!hasWindupArt(id)){
    stage.holdPose=on=>{
     if(stopped||held===on)return;
     held=on;paint(canvas,held?1:state.pose)
