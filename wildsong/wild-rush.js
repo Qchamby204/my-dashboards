@@ -16,13 +16,17 @@ const wildRush=(()=>{
   if(quick||motionLow||typeof requestAnimationFrame!=='function'||typeof Image==='undefined')return;
   if(starters.includes(id))return firstStrikes.warm(id);
   const key=alt?-id:id;
-  if(sheets.has(key))return sheets.get(key);
+  if(sheets.has(key)){
+   // Keep a repeatedly used partner hot even while meeting new species.
+   const row=sheets.get(key);sheets.delete(key);sheets.set(key,row);return row
+  }
   const list=paths(id,alt);if(!list)return;
   const row=list.map(url=>url?artLoad(url):null);
   sheets.set(key,row);
-  // Retain only a few recent pairs on phones. Image bytes are already
-  // cached by the game's worker and can be decoded again when needed.
-  if(sheets.size>12)sheets.delete(sheets.keys().next().value);
+  // Retain eight recent pose sets (including separate normal/alternate
+  // forms). Active casts already own their frames; eviction only releases
+  // this warm-cache reference. The offline worker retains original bytes.
+  if(sheets.size>8)sheets.delete(sheets.keys().next().value);
   for(const img of row)if(img)img.onerror=()=>{if(sheets.get(key)===row)sheets.delete(key)};
   return row
  }
