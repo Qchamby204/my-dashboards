@@ -154,7 +154,8 @@
   function template(opts){
     const {hooks,body,cta}=opts;
     if(!hooks.length)return styleBar()+'<div class="hc-box"><h2>Choose an opening first</h2><p>Select up to three spoken openings in Hooks. Come back here to add the footage.</p><div class="hc-actions">'+button('hooks','Choose hooks','',true)+button('back','Back to scripts')+'</div></div>';
-    return '<div class="ha-title"><div><h2 tabindex="-1">Assemble clip 1</h2><p>One video for each opening, with a shared body and ending.</p></div>'+button('back','Back to scripts')+'</div>'+
+    return '<div class="ha-title"><div><h2 tabindex="-1">Assemble clip 1</h2><p>One video for each opening, with a shared body and ending.</p></div>'+button('back',opts.preview?'Campaigns':'Back to scripts')+'</div>'+
+      '<div id="ha-import"></div><section class="hc-box" id="hf-cut" hidden aria-label="First cut"></section>'+
       styleBar()+'<div class="hc-columns"><div><fieldset id="ha-files" class="hc-box"><legend class="ha-sr">Source footage</legend>'+
       '<h2>Shared footage</h2>'+row('body','Body',body)+
       '<label class="hc-check"><input type="checkbox" id="ha-combined" '+(!cta?'checked':'')+'><span>Ending is in the body clip</span></label>'+
@@ -176,7 +177,7 @@
       '<div id="ha-status" role="status" aria-live="polite"></div><div id="ha-results"></div>'+
       '<details class="hc-more"><summary>How export works</summary><p>Matching phone clips can join without re-encoding. Trimming, on-video captions or different formats may require real-time rendering. Keep this tab visible and your screen awake. Your browser determines whether it creates MP4 or WebM.</p>'+
       '<p>Media stays on this device. Save the files before leaving Scripts. Check sound, cuts, captions and any figures before review. Exporting leaves the campaign’s approval and publication records unchanged.</p></details>'+
-      '<div class="hc-actions">'+button('return','Back to scripts')+button('clear','Clear footage')+'</div>'+
+      '<div class="hc-actions">'+button('return',opts.preview?'Campaigns':'Back to scripts')+button('clear','Clear footage')+'</div>'+
       '<div id="ha-clear-prompt" hidden><p>Remove the selected clips and unsaved videos from this session?</p><div class="hc-actions">'+button('keep','Keep footage')+button('discard','Clear all')+'</div></div></div></div>';
   }
 
@@ -184,15 +185,17 @@
   function create(root,opts){
     const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
     const slots=new Map(),results=new Map();
-    let job=null,gone=false,retryRender=null,batch=null;
+    let job=null,gone=false,retryRender=null,batch=null,guide=null,importer=null,afterImport=false;
+    const waiting=()=>[...slots.values()].some(s=>s.cancelPending||!s.length);
+    const locked=()=>!!job||!!batch||!!desk?.pending()||waiting();
     const label=s=>s.row.querySelector('.ha-rowhead strong').textContent;
     const sources=()=>[...slots.values()].filter(s=>s.valid&&!(combined()&&s.key==='cta'));
-    const batchStatus=text=>{$('#ht-progress').textContent=text;};
+    const batchStatus=text=>{$('#ht-progress').textContent=text;guide?.transcript(text);};
     const progress=(s,text)=>{
       if(batch)batchStatus(label(s)+' · '+batch.position+' of '+batch.count+' · '+text);
     };
     const desk=globalThis.HeraldTake?.workspace(root,{update:slotChanged,sync,busy:()=>!!job,quietEdges,progress});
-    const message=text=>{$('#ha-status').textContent=text;};
+    const message=text=>{$('#ha-status').textContent=text;guide?.status(text);};
     const style=()=>$('#ha-captions').value;
     const combined=()=>$('#ha-combined').checked;
     const studio=globalThis.HeraldStyle;
@@ -221,7 +224,7 @@
           profile=next;saved=persist?next:null;applied=true;
           if(reexport)dropOutput();
           if(opts.hooks.length){
-            $('#ha-captions').value='brand';message('');sync();
+            $('#ha-captions').value='brand';guide?.modeChanged();message('');sync();
           }else studio.summary(root,profile,mode(),!!saved);
           $('#hs-notice').textContent=(persist?'Style saved on this browser.':'Style applied for this session.')+
             (reexport?' Make the videos again to apply it.':'');
@@ -245,10 +248,38 @@
         r.node.remove();results.delete(k);
       }
     };
+    async function scan(queue,report){
+      if(locked()||!queue.length)return;
+      const run=batch={kind:'quiet'};
+      const failed=[];
+      desk?.stopPreview();$$('video').forEach(v=>v.pause());
+      sync();
+      try{
+        for(const [index,s] of queue.entries()){
+          report('Scanning '+label(s)+' · '+(index+1)+' of '+queue.length,failed,false);
+          if(!await s.take.scan())failed.push(s.key);
+          if(gone||batch!==run)return;
+        }
+      }finally{
+        if(!gone&&batch===run){
+          batch=null;
+          const n=queue.length-failed.length;
+          report(n+' of '+queue.length+' scanned. '+(queue.some(s=>s.take.proposal().seconds)?
+            'Check the suggested trims below.':'No new quiet sections to trim.'),failed,true);
+          sync();
+        }
+      }
+    }
+    function cancelBatch(){
+      if(!batch)return;
+      const quiet=batch.kind==='quiet';
+      batch=null;desk?.cancel();batchStatus(quiet?'Audio scan stopped.':'Stopped. Completed transcripts are still here.');
+      guide?.cancelled(quiet);sync();
+    }
     async function transcribe(){
       const queue=sources().filter(s=>!s.words?.length&&s.take);
       if(!queue.length||busy()||batch||desk?.pending())return;
-      const run=batch={count:queue.length,position:0};
+      const run=batch={kind:"speech",count:queue.length,position:0};
       let completed=0;
       sync();
       $$('video').forEach(v=>v.pause());
@@ -273,7 +304,7 @@
     function reviewLinks(used){
       const start=$('[data-ha=batch]'),stop=$('[data-ha=stop-batch]');
       const pending=used.filter(s=>!s.words?.length).length;
-      $('#ht-batch').hidden=!desk||(!batch&&(!pending||used.length<2));
+      $('#ht-batch').hidden=!desk||batch?.kind==='quiet'||(!batch&&(!pending||used.length<2));
       start.hidden=!!batch;stop.hidden=!batch;
       start.disabled=!!desk?.pending()||busy()||used.some(s=>s.cancelPending);
       start.textContent='Transcribe '+pending+' take'+(pending===1?'':'s');
@@ -293,7 +324,7 @@
     function removeSlot(key){
       const slot=slots.get(key);
       if(!slot)return;
-      slot.cancelPending?.();slot.take?.remove();batchStatus('');
+      guide?.clear();slot.cancelPending?.();slot.take?.remove();batchStatus('');
       slots.delete(key);clearTimeout(slot.timer);
       slot.video.onloadedmetadata=slot.video.onerror=slot.video.ondurationchange=null;
       slot.video.pause();slot.video.removeAttribute('src');slot.video.load();
@@ -304,7 +335,7 @@
       dropOutput(['body','cta'].includes(key)?null:key);
     }
     function reset(){
-      closeStyle?.();closeStyle=null;
+      afterImport=false;importer?.reset();guide?.reset();closeStyle?.();closeStyle=null;
       batch=null;job?.abort();desk?.dispose();if(opts.hooks.length)batchStatus('');
       for(const key of [...slots.keys()])removeSlot(key);
       dropOutput();
@@ -345,8 +376,16 @@
       $('#ha-captions').disabled=$('#ha-render').disabled=$('#ha-combined').disabled=$('[data-ha=back]').disabled=$('[data-ha=return]').disabled=$('[data-ha=clear]').disabled=busy()||!!batch;
       $('[data-ha=cancel]').hidden=$('#ha-progress').hidden=!busy();
       $$('[data-ha=review]').forEach(b=>b.disabled=busy()||!!batch);
+      importer?.refresh(locked());
+      guide?.sync();
+      if(afterImport&&!waiting()){
+        afterImport=false;
+        const el=ready.length?$('#hf-cut h2'):$('#ha-files');
+        el?.focus({preventScroll:true});el?.scrollIntoView({block:'start',behavior:'instant'});
+      }
     }
     function slotChanged(s){
+      guide?.clear();
       const extra=s.cuts?.length?' · '+s.cuts.length+(s.cuts.length===1?' cut':' cuts'):'';
       s.row.querySelector('.ha-meta').textContent=s.file.name+(s.valid?' · '+time(span(s))+extra+(s.words?.length?' · Timed captions':''):' · Check times');
       dropOutput(['body','cta'].includes(s.key)?null:s.key);if(!batch)batchStatus('');message('');sync();
@@ -425,22 +464,22 @@
         urls.push(srt);captions='<a class="hc-link" href="'+srt+'" download="'+file+'.srt" aria-label="Save captions as SRT">SRT</a>';
       }
       node.innerHTML='<h3>'+esc(h.label)+'</h3><p>'+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' MB · '+(fast?'Original quality':style()==='brand'?studio.label(profile)+' style':baked()?'Rendered with captions':'Rendered')+'</p>'+
-        '<div class="hc-actions"><a class="ha-download" download="'+file+'.'+ext+'" href="'+url+'">Save '+ext.toUpperCase()+'</a>'+button('review','Review cut')+captions+'</div>'+
+        '<div class="hc-actions"><a class="ha-download" download="'+file+'.'+ext+'" href="'+url+'">Save '+ext.toUpperCase()+'</a>'+(opts.preview?'':button('review','Review cut'))+captions+'</div>'+
         '<video controls playsinline preload="metadata" aria-label="'+esc(h.label)+' result" src="'+url+'"></video>';
       const clip=node.querySelector('video');
       if(style()==='file'&&captions){
         const track=document.createElement('track');
-        track.kind='captions';track.label='English · estimated';track.srclang='en';track.default=true;
+        track.kind='captions';track.label=parts.every(p=>p.captions)?'English · timed':'English · estimated';track.srclang='en';track.default=true;
         const vtt=URL.createObjectURL(new Blob(['WEBVTT\n\n'+subtitles(parts).replace(/(\d\d:\d\d:\d\d),(\d{3})/g,'$1.$2')],{type:'text/vtt'}));
         urls.push(vtt);track.src=vtt;clip.append(track);
       }
       clip.onerror=()=>{if(node.isConnected)node.querySelector('p').textContent='Playback failed. Try re-encoding with another format.';};
       $('#ha-results').append(node);results.set(h.key,{urls,node,blob,h});
     }
-    async function build(){
+    async function build(only){
       if(job||batch||desk?.pending()||sources().some(s=>s.dirty))return;
       desk?.stopPreview();
-      const queue=opts.hooks.filter(h=>partsFor(h)&&!results.has(h.key));
+      const queue=opts.hooks.filter(h=>(!only||only===h.key)&&partsFor(h)&&!results.has(h.key));
       if(!queue.length)return;
       job=new AbortController();
       const signal=job.signal,canvas=$('#ha-canvas'),progress=$('#ha-progress');
@@ -492,6 +531,7 @@
 
     function back(){
       if(busy())return;
+      if(opts.preview)return opts.exitPreview();
       root.hidden=true;desk?.stopPreview();
       $$('video').forEach(v=>v.pause());
       document.querySelector('[data-hc="assemble"]')?.focus();
@@ -502,12 +542,50 @@
       studio.summary(root,profile,mode(),!!saved);
       studio.fonts();
     }else $('#ha-captions option[value=brand]')?.remove();
+    if(opts.hooks.length){
+      const targets=()=>[...opts.hooks,{key:'body',label:'Body',text:opts.body},
+        ...(combined()?[]:[{key:'cta',label:'Ending',text:opts.cta}])]
+        .map(item=>({...item,filled:slots.has(item.key)}));
+      importer=globalThis.HeraldImport?.mount($('#ha-import'),{
+        targets,attach:(key,file)=>attach($('[data-slot="'+key+'"]'),file),sync(){afterImport=true;sync();}
+      });
+      const setBrand=on=>{
+        const select=$('#ha-captions');
+        if(on)select.value='brand';
+        else if(style()==='brand')select.value='file';
+        if(studio)studio.summary(root,profile,mode(),!!saved);
+      };
+      guide=globalThis.HeraldFirstCut?.mount(root,{
+        sources,hooks:()=>opts.hooks,combined,results,locked,scan,sync,supported,preview:opts.preview,
+        notes:()=>opts.notes?.()||[],dirty:()=>sources().some(s=>s.dirty),
+        scanning:()=>batch?.kind==='quiet',transcribing:()=>batch?.kind==='speech',
+        transcriptStatus:()=>$('#ht-progress').textContent,cancelScan:cancelBatch,
+        style:editStyle,styleName:()=>studio?.label(profile)||'Editorial',protected:()=>!!profile?.protect,
+        exportName:()=>$('#ha-captions').selectedOptions[0]?.textContent||'Separate captions',
+        setBrand,isBrand:()=>style()==='brand',
+        speech:()=>{if(!locked())return transcribe();},
+        blocked(key,branded){
+          const h=opts.hooks.find(o=>o.key===key),parts=h&&partsFor(h);
+          if(!parts)return true;
+          return ((branded||requiresRender(parts))&&!supported())||
+            ((branded||baked())&&parts.some(p=>!captionsFor(p).length));
+        },
+        buildDisabled:()=>$('[data-ha=build]').disabled,
+        build(key,branded){
+          if(locked())return;
+          if(key)setBrand(branded);
+          return build(key);
+        }
+      });
+    }
     root.onclick=e=>{
+      const guided=e.target.closest('[data-hfcut]');
+      if(guided&&!guided.disabled)return guide?.act(guided.dataset.hfcut,guided);
       const btn=e.target.closest('[data-ha]');
       if(!btn||btn.disabled)return;
       const key=btn.dataset.ha,row=btn.closest('[data-slot]'),s=slots.get(row?.dataset.slot);
       if(key==='stop-batch'){
-        batch=null;desk?.cancel();sync();batchStatus('Stopped. Completed transcripts are still here.');return;
+        return cancelBatch();
       }
       if(batch)return;
       if(key==='batch')return transcribe();
@@ -559,7 +637,8 @@
         const file=el.files?.[0];el.value='';
         if(file)attach(el.closest('[data-slot]'),file);
       }else if(['ha-render','ha-combined','ha-captions'].includes(el.id)){
-        if(el.id==='ha-captions'&&studio)$('#hs-notice').textContent='';
+        if(el.id==='ha-captions'&&studio){$('#hs-notice').textContent='';guide?.modeChanged();}
+        if(el.id==='ha-combined')guide?.clear();
         if(combined())$('[data-slot=cta] video')?.pause();
         dropOutput();message('');sync();
       }
@@ -570,7 +649,7 @@
     function dispose(){
       if(gone)return;
       gone=true;watcher.disconnect();window.removeEventListener('pagehide',exiting);
-      reset();delete root.ha;
+      reset();importer?.dispose();delete root.ha;
     }
     watcher.observe(document.getElementById('view'),{subtree:true,childList:true});
     window.addEventListener('pagehide',exiting);
@@ -581,7 +660,8 @@
       update(next){
         const changed=opts.body!==next.body||opts.cta!==next.cta;
         opts=next;
-        if(!changed||!opts.hooks.length)return;
+        if(!opts.hooks.length)return;
+        if(!changed){sync();return;}
         if(results.size&&style()!=='none'){
           dropOutput();
           message('The script changed. Your source clips are here. Make the videos again to update the captions.');

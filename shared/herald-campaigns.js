@@ -288,7 +288,7 @@
   const campaigns=()=>S.videos.filter(hasCampaign).reverse();
   const current=()=>campaigns().find(v=>v.id===focusId);
   const html=x=>esc(x);
-  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up','#week','#editorial','#studio','#filming'].includes(location.hash),activeVariant=null;
+  let focusId='',page=0,selectedGroup=0,open=['#campaigns','#ideas','#follow-up','#week','#editorial','#studio','#filming','#editing'].includes(location.hash),activeVariant=null;
   const safeURL=s=>{try{const u=new URL(s);return /^https?:$/.test(u.protocol)?u.href:'';}catch{return '';}};
   function visit(v,step=0){
     const oldToast=document.getElementById('toast');
@@ -361,10 +361,10 @@
   function leave(){
     pauseFilm();activeVariant=null;
     open=false;focusId='';
-    if(['#campaigns','#ideas','#performance','#follow-up','#week','#editorial','#studio','#filming'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+    if(['#campaigns','#ideas','#performance','#follow-up','#week','#editorial','#studio','#filming','#editing'].includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
   }
   window.addEventListener('hashchange',()=>{
-    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up','#week','#editorial','#studio','#filming'].includes(location.hash);focusId='';
+    pauseFilm();activeVariant=null;open=['#campaigns','#ideas','#follow-up','#week','#editorial','#studio','#filming','#editing'].includes(location.hash);focusId='';
     if(open)cur='vault';
     else if(location.hash==='#performance')cur='metrics';
     renderAll();if(location.hash==='#performance')performanceView?.focus();
@@ -519,7 +519,7 @@
     const pilotBox=existing?'':box('Try the CPP pilot','<blockquote>'+html(pilot.hooks[0])+'</blockquote>'+note('One episode, two clips, nine openings and a LinkedIn post. Save a sample draft to your Vault to try the workflow.')+actions(button('pilot','Start CPP pilot'),link(pilot.source,'Source video')));
     const row=({v,task})=>'<button class="hc-record" type="button" data-hc="resume" data-vid="'+html(v.id)+'"><strong>'+html(v.title)+'</strong><small>'+html(task.label)+' · '+livesOf(v).filter(Boolean).length+' of 4 published</small></button>';
     const backlog=top?box('Your campaigns',ranked.map(row).join('')+
-      (performanceView?actions(button('studio','Script Studio'),button('filming','Filming guide'),button('editorial','Six-week plan'),button('performance','What to record next'),button('followUp','Lead follow-up')):'')):'';
+      (performanceView?actions(button('studio','Script Studio'),button('filming','Filming guide'),button('editing','Edit a clip'),button('editorial','Six-week plan'),button('performance','What to record next'),button('followUp','Lead follow-up')):'')):'';
     return head(top?'Up next':'Campaign studio',top?top.v.title:'Plan your next week',top?top.task.detail:'Turn a single idea into an episode, two clips and a LinkedIn post.',button('week','Weekly plan','hc-inverse'))+
       '<div class="hc-strip">'+(top?button('resume',top.task.label,'hc-primary','data-vid="'+html(top.v.id)+'"')+'<span>'+summary(top.v)+'</span>':
         '<span>Brief</span><span>Hooks</span><span>Scripts</span><span>Review</span><span>Results</span>')+'</div>'+
@@ -1047,7 +1047,48 @@
       field('learned','What should you repeat or change?',c.learned,4)+actions(button('followUp','Track follow-up','','data-tab="track"'),button('ideaNext','Start a follow-up idea')))+
       box('Trial guidelines',note('If trials are approved, space spoken variants at least one hour apart and keep to four or fewer per day for one idea. Leave automatic sharing off. Compare the same 72-hour window for every variant.'))+'</div></div>';
   }
+  function assemblyOptions(v){
+    const c=v.campaign;
+    return {
+      notes:()=>[clean(S.heraldEditRules),clean(c.notes),...editRows(c).filter(x=>!x.entry.done).map(({entry:n})=>
+        [editClock(n.sec),n.target,n.text].filter(Boolean).join(' · '))],
+      title:v.title,hooks:picked(c).slice(0,3).map(i=>({key:'hook'+i,label:titleFor(i),text:c.hooks[i]})),
+      body:segments.slice(0,4).map(k=>clean(c[k])).filter(Boolean).join(' '),cta:clean(c.cta),
+      hooksPage:()=>visit(v,1),
+      review:(blob,label)=>{
+        const root=document.getElementById('hc-edit');
+        root.querySelector('#hc-edit-target').value='Clip 1 · '+label;
+        root.querySelector('#hc-edit-time').value='';
+        loadCut(root,root.querySelector('video'),blob);
+        root.closest('section').scrollIntoView({block:'start',behavior:'instant'});
+      }
+    };
+  }
   function workspace(){
+    if(location.hash==='#editing'&&window.HeraldAssembly){
+      const records=campaigns(),withHooks=records.filter(v=>picked(v.campaign).length);
+      const chosen=withHooks.find(v=>!v.publishedDay&&v.status!=='published'&&filmProgress(v).done>0)
+        ||withHooks.find(v=>!v.publishedDay&&v.status!=='published')||withHooks[0]||records[0];
+      if(chosen){
+        focusId=chosen.id;page=2;
+        queueMicrotask(()=>{
+          if(location.hash!=='#editing'||current()!==chosen||page!==2)return;
+          const panel=document.getElementById('ha');
+          if(panel?.hidden)document.querySelector('#hc-session [data-hc="assemble"]')?.click();
+        });
+      }else{
+        const example=campaignRecord(pilot);
+        queueMicrotask(()=>{
+          const panel=document.getElementById('ha');
+          if(location.hash!=='#editing'||!panel?.hidden||campaigns().length)return;
+          window.HeraldAssembly.open(panel,{...assemblyOptions(example),preview:true,
+            hooksPage:()=>visit(),exitPreview:()=>visit()});
+        });
+        return '<div id="hc">'+head('CPP preview','Edit a clip',example.title,button('all','Campaigns','hc-inverse'))+
+          actions(button('pilot','Add CPP pilot'))+note('Try your own videos here. To save notes, add the pilot before importing.')+
+          '<div id="hc-section"><div id="ha" hidden></div></div></div>';
+      }
+    }
     if(location.hash==='#filming'&&window.HeraldFilming){
       return window.HeraldFilming.view({videos:S.videos,list:campaigns(),sample:campaignRecord(pilot),logic,
         html,head,actions,option,button,disclosure,note,visit,today:todayISO,copy:copyText,week:()=>openWeek(),
@@ -1156,6 +1197,7 @@
     const btn=e.target.closest?.('[data-hc]');if(!btn)return;
     const act=btn.dataset.hc,i=Number(btn.dataset.index),v=current(),c=v?.campaign;
     switch(act){
+      case 'editing':location.hash='#editing';return;
       case 'filming':return openFilming(v||vById(btn.dataset.vid));
       case 'studio':return openStudio(v||vById(btn.dataset.vid));
       case 'editorial':return openEditorial();
@@ -1236,18 +1278,7 @@
       case 'assemble':{
         if(!window.HeraldAssembly)return warn('Reload Herald to use video assembly.');
         document.querySelector('#hc-edit video')?.pause();
-        return window.HeraldAssembly.open(document.getElementById('ha'),{
-          title:v.title,hooks:picked(c).slice(0,3).map(i=>({key:'hook'+i,label:titleFor(i),text:c.hooks[i]})),
-          body:segments.slice(0,4).map(k=>clean(c[k])).filter(Boolean).join(' '),cta:clean(c.cta),
-          hooksPage:()=>visit(v,1),
-          review:(blob,label)=>{
-            const root=document.getElementById('hc-edit');
-            root.querySelector('#hc-edit-target').value='Clip 1 · '+label;
-            root.querySelector('#hc-edit-time').value='';
-            loadCut(root,root.querySelector('video'),blob);
-            root.closest('section').scrollIntoView({block:'start',behavior:'instant'});
-          }
-        });
+        return window.HeraldAssembly.open(document.getElementById('ha'),assemblyOptions(v));
       }
       case 'group':selectedGroup=i;refreshSection();return;
       case 'prompt':return copy(hookPrompt(v));
