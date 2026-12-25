@@ -1708,10 +1708,6 @@
    456984,
    "323feaed03678d5b460d4271bbe7bd899294a39823eec7bd6985685a31787c2e"
   ],
-  "art/ascendant-d01b859fbe1fa942.zip": [
-   412490,
-   "d01b859fbe1fa9420d42bca1ae211de403680d69ae175be03b2c7302681426b3"
-  ],
   "art/ascendant-7cc2727b7f7b1025.zip": [
    443242,
    "7cc2727b7f7b1025864586e720057147ac5b011bb918e29ad752ddfdaffe9cd5"
@@ -1771,10 +1767,6 @@
   "art/ascendant-ee1bba6d3a8de21b.zip": [
    412744,
    "ee1bba6d3a8de21bdd863f445557ca21ca4eedf7bfd291b008d3fa66d9af5355"
-  ],
-  "art/ascendant-7aa4959a34112ab4.zip": [
-   417116,
-   "7aa4959a34112ab46af1c67455a5392613c3d8cb477d513961156b4dcc241a40"
   ],
   "art/ascendant-e47e6eb6bf301776.zip": [
    437598,
@@ -2112,10 +2104,6 @@
    321990,
    "286164682ff679db7e5e13a8dbfb08ac4c16e55b526bb252ecc9ddd1c1db0fb8"
   ],
-  "art/ascendant-990af28de468942e.zip": [
-   378070,
-   "990af28de468942e6db42190082487feff948dce484e8426c82091f1cc4706fa"
-  ],
   "art/ascendant-5bfe733401f6acc6.zip": [
    458400,
    "5bfe733401f6acc6d43f5a8591489e6c43241be8499348309e25320a4d272605"
@@ -2132,9 +2120,21 @@
    395558,
    "cde379964d0d085ff05210aa0fc2694ace2e1b5f5173e87fcd1cd63479c0f7ac"
   ],
-  "art/ascendant-bd251dcbe5113b37.zip": [
-   450038,
-   "bd251dcbe5113b3798209c669c269d203fb28db09387e3f13a33949bf1ab9a74"
+  "art/ascendant-fc923393f69b0654.zip": [
+   400290,
+   "fc923393f69b06541f6a80a44103b5fd834fd1af406140fe992fcd00f350fa31"
+  ],
+  "art/ascendant-7e40a7cfe9047b48.zip": [
+   364474,
+   "7e40a7cfe9047b48af6225790c8b6272206f57abbb19a13743fe2b0aa1350fe0"
+  ],
+  "art/ascendant-0286ab27d795c982.zip": [
+   448654,
+   "0286ab27d795c982c9cd5f2b669001d06aac5bade886516002ee1eafdbab8ba8"
+  ],
+  "art/ascendant-17a43b08418bf793.zip": [
+   361216,
+   "17a43b08418bf793869f959be90f284c244ffa4add991a18060cf5ce5c87cf90"
   ]
  },
  "art": {
@@ -6814,12 +6814,12 @@
    49970
   ],
   "roster/69.webp": [
-   "art/ascendant-7aa4959a34112ab4.zip",
+   "art/ascendant-fc923393f69b0654.zip",
    44,
    76230
   ],
   "roster/69-attack.webp": [
-   "art/ascendant-7aa4959a34112ab4.zip",
+   "art/ascendant-fc923393f69b0654.zip",
    151564,
    80744
   ],
@@ -6844,14 +6844,14 @@
    73010
   ],
   "roster/72.webp": [
-   "art/ascendant-7aa4959a34112ab4.zip",
+   "art/ascendant-fc923393f69b0654.zip",
    232352,
-   88786
+   89732
   ],
   "roster/72-attack.webp": [
-   "art/ascendant-990af28de468942e.zip",
+   "art/ascendant-7e40a7cfe9047b48.zip",
    51,
-   84472
+   70876
   ],
   "roster/73.webp": [
    "art/roster-bcbdc7caeb15dc9f.zip",
@@ -6874,13 +6874,13 @@
    58172
   ],
   "roster/75.webp": [
-   "art/ascendant-990af28de468942e.zip",
-   84567,
+   "art/ascendant-7e40a7cfe9047b48.zip",
+   70971,
    75338
   ],
   "roster/75-attack.webp": [
-   "art/ascendant-990af28de468942e.zip",
-   240923,
+   "art/ascendant-7e40a7cfe9047b48.zip",
+   227327,
    65402
   ],
   "roster/76.webp": [
@@ -6904,8 +6904,8 @@
    52204
   ],
   "roster/78.webp": [
-   "art/ascendant-990af28de468942e.zip",
-   306369,
+   "art/ascendant-7e40a7cfe9047b48.zip",
+   292773,
    71360
   ],
   "roster/78-attack.webp": [
@@ -9574,7 +9574,7 @@
    19986
   ],
   "cards/57.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
+   "art/ascendant-0286ab27d795c982.zip",
    43,
    26404
   ],
@@ -9589,7 +9589,7 @@
    18848
   ],
   "cards/60.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
+   "art/ascendant-0286ab27d795c982.zip",
    26490,
    25278
   ],
@@ -9604,7 +9604,7 @@
    20118
   ],
   "cards/63.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
+   "art/ascendant-0286ab27d795c982.zip",
    51811,
    23348
   ],
@@ -9619,7 +9619,7 @@
    22054
   ],
   "cards/66.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
+   "art/ascendant-0286ab27d795c982.zip",
    75202,
    28648
   ],
@@ -9634,7 +9634,7 @@
    16416
   ],
   "cards/69.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
+   "art/ascendant-0286ab27d795c982.zip",
    103893,
    21344
   ],
@@ -9649,9 +9649,9 @@
    24960
   ],
   "cards/72.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
+   "art/ascendant-0286ab27d795c982.zip",
    125280,
-   26602
+   25218
   ],
   "cards/73.webp": [
    "art/cards-3088442f6c6c0c17.zip",
@@ -9664,8 +9664,8 @@
    19340
   ],
   "cards/75.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   151925,
+   "art/ascendant-0286ab27d795c982.zip",
+   150541,
    22628
   ],
   "cards/76.webp": [
@@ -9679,8 +9679,8 @@
    19470
   ],
   "cards/78.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   174596,
+   "art/ascendant-0286ab27d795c982.zip",
+   173212,
    18020
   ],
   "cards/79.webp": [
@@ -9694,8 +9694,8 @@
    23316
   ],
   "cards/81.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   192659,
+   "art/ascendant-0286ab27d795c982.zip",
+   191275,
    28164
   ],
   "cards/82.webp": [
@@ -9709,8 +9709,8 @@
    18618
   ],
   "cards/84.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   220866,
+   "art/ascendant-0286ab27d795c982.zip",
+   219482,
    20752
   ],
   "cards/85.webp": [
@@ -9724,8 +9724,8 @@
    22542
   ],
   "cards/87.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   241661,
+   "art/ascendant-0286ab27d795c982.zip",
+   240277,
    25984
   ],
   "cards/88.webp": [
@@ -9739,8 +9739,8 @@
    21970
   ],
   "cards/90.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   267688,
+   "art/ascendant-0286ab27d795c982.zip",
+   266304,
    26006
   ],
   "cards/91.webp": [
@@ -9754,8 +9754,8 @@
    19930
   ],
   "cards/93.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   293737,
+   "art/ascendant-0286ab27d795c982.zip",
+   292353,
    24698
   ],
   "cards/94.webp": [
@@ -9769,8 +9769,8 @@
    21080
   ],
   "cards/96.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   318478,
+   "art/ascendant-0286ab27d795c982.zip",
+   317094,
    27574
   ],
   "cards/97.webp": [
@@ -9784,8 +9784,8 @@
    17042
   ],
   "cards/99.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   346095,
+   "art/ascendant-0286ab27d795c982.zip",
+   344711,
    21950
   ],
   "cards/100.webp": [
@@ -9799,8 +9799,8 @@
    15586
   ],
   "cards/102.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   368089,
+   "art/ascendant-0286ab27d795c982.zip",
+   366705,
    23708
   ],
   "cards/103.webp": [
@@ -9814,8 +9814,8 @@
    21300
   ],
   "cards/105.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   391841,
+   "art/ascendant-0286ab27d795c982.zip",
+   390457,
    28282
   ],
   "cards/106.webp": [
@@ -9829,8 +9829,8 @@
    20752
   ],
   "cards/108.webp": [
-   "art/ascendant-bd251dcbe5113b37.zip",
-   420167,
+   "art/ascendant-0286ab27d795c982.zip",
+   418783,
    28784
   ],
   "cards/109.webp": [
@@ -13909,7 +13909,7 @@
    166366
   ],
   "presence/69.webp": [
-   "art/ascendant-d01b859fbe1fa942.zip",
+   "art/ascendant-17a43b08418bf793.zip",
    46,
    188160
   ],
@@ -13924,9 +13924,9 @@
    213448
   ],
   "presence/72.webp": [
-   "art/ascendant-d01b859fbe1fa942.zip",
+   "art/ascendant-17a43b08418bf793.zip",
    188252,
-   224092
+   172818
   ],
   "presence/73.webp": [
    "art/presence-5a9cdf2c58b84121.zip",
@@ -15139,18 +15139,18 @@
    99880
   ],
   "roster/69-coil.webp": [
-   "art/ascendant-7aa4959a34112ab4.zip",
+   "art/ascendant-fc923393f69b0654.zip",
    76323,
    75190
   ],
   "roster/72-coil.webp": [
-   "art/ascendant-7aa4959a34112ab4.zip",
-   321187,
-   95590
+   "art/ascendant-fc923393f69b0654.zip",
+   322133,
+   77818
   ],
   "roster/75-coil.webp": [
-   "art/ascendant-990af28de468942e.zip",
-   159954,
+   "art/ascendant-7e40a7cfe9047b48.zip",
+   146358,
    80918
   ],
   "roster/78-coil.webp": [
