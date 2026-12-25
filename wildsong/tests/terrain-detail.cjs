@@ -60,6 +60,7 @@ const context = {
  islandPlans:Array.from({length:8},()=>[[4,6],[1,2],[5,2],[8,1],[9,4]]),
  south:()=>4,S:{i:0},camX:4,camY:5,innerWidth:320,innerHeight:400,
  dirs:[[0,1],[-1,0],[0,-1],[1,0]],R:32,rd:(x,y)=>Math.abs(Math.sin(5*x+7*y)),
+ townPlans:{inside:()=>false,paved:()=>false,plan:()=>null,clearing:()=>false,token:()=>' '},
  terrain(x,y) {
   if(x===4&&y<=3)return '=';
   if(y<3||x<0||x>16||y>8)return '~';
