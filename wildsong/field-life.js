@@ -28,7 +28,8 @@ const fieldNature=(()=>{
    const grass=p.obj===8;
    if(!grass&&!(p.obj===9&&(!p.dressing||p.dressing==='flowers')))continue;
    const seed=rd(p.x+S.i*59,p.y+12);
-   const market=p.dressing==='flowers'&&Math.abs(p.y-40.9)<.2;
+   // Beds around a town landing always keep a pollinator.
+   const market=p.dressing==='flowers'&&(Math.abs(p.y-40.9)<.2||p.town&&Math.hypot(p.x-south(),p.y-42)<6);
    const priority=market?4-Math.abs(p.y-40.83):grass?1+seed:seed;
    const key=cell(p.x,p.y);
    if(!chosen.has(key)||chosen.get(key).priority<priority)chosen.set(key,{p,priority,seed})

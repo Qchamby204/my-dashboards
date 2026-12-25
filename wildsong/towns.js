@@ -113,7 +113,7 @@ const townPlans=(()=>{
  {// Snowcap: houses gathered round a frozen lake you can walk across.
   rows:[
  '~~.T.W!W...:::..T..f.Y.. ',
- '~~::::..:::::::::::::::: ',
+ '~~::::.f:::::::::::::::: ',
  '~~.T.:::iiiiiiii:::.S.f. ',
  '~~~H.::iiiiiiiiii::.:.T. ',
  '~~~::::iiiiiiiiiNi:::::. ',
