@@ -16,17 +16,19 @@ const setpiece=(()=>{
  in vec3 p;in vec2 uv;in vec4 col;uniform mat4 M;uniform vec4 sway;out vec2 v;out vec4 c;out vec3 w;
  void main(){vec3 q=p;v=uv;c=col;float k=(1.-uv.y);q.x+=sway.x*k*k;q.y+=sway.y*k;w=q;gl_Position=M*vec4(q,1.);}`;
  const SCENE=`#version 300 es
- precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform vec4 rg,lite,lite2;uniform vec3 lp,lp2;uniform float blur,cut,hz;out vec4 o;
+ precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform vec4 rg,lite,lite2,wash;uniform vec3 lp,lp2;uniform float blur,cut,hz;out vec4 o;
  vec3 glow(vec3 a,vec4 L,vec3 p,float fl){float d=length((w-p)*vec3(1.,1.6,1.));a*=1.+L.rgb*L.a/(1.+d*d*.75);return a+fl*L.rgb*L.a*.09/(1.+d*d*.55);}
  void main(){vec2 u=vec2((443.5+600.*w.x/w.z)/887.,((hz+600.*(2.2-w.y)/w.z)-rg.x)/(rg.y-rg.x));
   if(cut>.5&&(u.y<0.||u.y>1.||u.x<0.||u.x>1.))discard;
-  vec4 a=texture(t,u,blur);if(cut<.5)a.a=1.;
+  float up=max(0.,-u.y),soft=cut<.5&&rg.z<.5?smoothstep(-.16*rg.w,.14,-u.y)*6.:0.;if(cut<.5&&rg.z<.5&&up>0.)u.y=up*.1;
+  vec4 a=texture(t,u,blur+soft);if(cut<.5)a.a=1.;else if(rg.x<1.)a.a*=mix(1.,smoothstep(0.,.07,u.y),rg.w);
+  a.rgb=mix(a.rgb,vec3(dot(a.rgb,vec3(.3,.59,.11))),wash.a)*wash.rgb;
   a.rgb=glow(glow(a.rgb,lite,lp,rg.z),lite2,lp2,rg.z);
   if(rg.z>.5)a.rgb*=smoothstep(2.2,5.2,w.z)*.55+.45;
   o=vec4(a.rgb*a.a,a.a);}`;
  const SPRITE=`#version 300 es
- precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film;uniform vec4 flash;uniform vec3 amb;out vec4 o;
- void main(){vec4 a;
+ precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film,sink;uniform vec4 flash;uniform vec3 amb;out vec4 o;
+ void main(){vec4 a;if(w.y<sink)discard;
   if(film>.5){vec2 q=clamp(v,vec2(.004),vec2(.996));vec3 rgb=texture(t,vec2(q.x,q.y*.66667),blur).rgb;float m=texture(t,vec2(q.x*.5,.66667+q.y*.33333),blur).g;m=smoothstep(.05,.97,m);a=vec4(min(rgb,vec3(m)),m);}
   else a=texture(t,v,blur);
   a.rgb*=refl<0.?vec3(1.):amb;a.rgb=mix(a.rgb,flash.rgb*a.a,flash.a);
@@ -49,7 +51,7 @@ const setpiece=(()=>{
  const support=(()=>{let v=null;return()=>{if(v===null){try{const c=document.createElement('canvas');const g=c.getContext('webgl2');v=!!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{v=false}}return v}})();
  const wanted=()=>typeof WebGL2RenderingContext!=='undefined'&&!motionLow&&api.on&&support();
  // index.json maps each painting in the game to its set.
- const setFor=()=>api.venues[duelStage()]??null;
+ const setFor=()=>api.venues[duelStage()]??api.lair?.(duelStage())??null;
 
  // Keep the two latest sets in memory. The map asks for its island early,
  // so a battle can open directly on it.
@@ -112,9 +114,9 @@ const setpiece=(()=>{
   const scratch=new Float32Array(54);
   const quad=(t,cs,o={})=>{const c=o.col||[1,1,1,1],uv=o.uv||[0,0,1,1];let n=0;for(const [i,j] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]]){const q=cs[j*2+i];scratch.set(q,n);scratch[n+3]=mixN(uv[0],uv[2],i);scratch[n+4]=mixN(uv[1],uv[3],j);scratch.set(c,n+5);n+=9}
    gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,scratch,gl.DYNAMIC_DRAW);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);use({b:dyn},P.sprite);const u=P.sprite.u;
-   gl.uniform1f(u.refl,o.refl??0);gl.uniform1f(u.blur,o.blur||0);gl.uniform1f(u.film,o.film?1:0);gl.uniform4fv(u.flash,o.flash||[0,0,0,0]);gl.uniform3fv(u.amb,o.amb||[1,1,1]);gl.uniform4fv(u.sway,o.sway||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,6)};
+   gl.uniform1f(u.refl,o.refl??0);gl.uniform1f(u.blur,o.blur||0);gl.uniform1f(u.film,o.film?1:0);gl.uniform1f(u.sink,o.sink??-99);gl.uniform4fv(u.flash,o.flash||[0,0,0,0]);gl.uniform3fv(u.amb,o.amb||[1,1,1]);gl.uniform4fv(u.sway,o.sway||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,6)};
   // x, y is the pivot; ax, ay say where the pivot sits inside the picture.
-  s.board=(t,x,y,z,w,h,o={})=>{const a=o.rot||0,c=Math.cos(a),n=Math.sin(a),ax=o.ax??.5,ay=o.ay??.5,R=(i,j)=>{const X=(i-ax)*w,Y=(ay-j)*h;return [x+X*c-Y*n,y+X*n+Y*c,z]};quad(t,[R(0,0),R(1,0),R(0,1),R(1,1)],o)};
+  s.board=(t,x,y,z,w,h,o={})=>{const a=o.rot||0,c=Math.cos(a),n=Math.sin(a),ax=o.ax??.5,ay=o.ay??.5,q=s.turn||0,tc=Math.cos(q),ts=Math.sin(q),R=(i,j)=>{const X=(i-ax)*w,Y=(ay-j)*h,W=X*c-Y*n;return [x+W*tc,y+X*n+Y*c,z+W*ts]};quad(t,[R(0,0),R(1,0),R(0,1),R(1,1)],o)};
   s.flat=(t,x,z,w,d,o={})=>quad(t,[[x-w/2,.012,z+d/2],[x+w/2,.012,z+d/2],[x-w/2,.012,z-d/2],[x+w/2,.012,z-d/2]],o);
   s.emit=o=>{if(s.parts.length<260)s.parts.push({v:[0,0,0],g:0,life:1,s:.05,s1:0,col:[1,1,1],t:'dot',refl:-1,a:1,rot:0,vr:0,drag:0,wob:0,born:s.now(),...o})};
   s.now=()=>(performance.now()-s.born)/1000;
@@ -122,14 +124,14 @@ const setpiece=(()=>{
   const un=(px,py,z)=>[(px-midX)*z/fid,eye-(py-s.set.horizon)*z/fid,z];
   const edge=x=>{const b=s.set.bot;for(let i=1;i<b.length;i++)if(x<=b[i][0]){const p=b[i-1],q=b[i];return mixN(p[1],q[1],(x-p[0])/(q[0]-p[0]||1))}return b[b.length-1][1]};
   s.load=async()=>{
-   const {plan,pics}=await supply(venue);if(s.dead)return;
+   const {plan,pics}=typeof venue==='object'?{plan:venue.set,pics:await artReady(venue.src).then(i=>[i,i])}:await supply(venue);if(s.dead)return;
    const set=s.set=structuredClone(plan),[far,floor,mid,tall,veil]=pics,b=set.bot,slope=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]||1);
    b.unshift([-300,cap(slope(b[0],b[1],-300),b[0][1]-6,b[0][1]+34)]);b.push([1190,cap(slope(b[b.length-2],b[b.length-1],1190),b[b.length-1][1]-6,b[b.length-1][1]+34)]);
    T.far=s.texture(far,{mirror:true,pre:false});T.floor=s.texture(floor,{mirror:true,pre:false});if(mid)T.mid=s.texture(mid,{pre:false});if(tall)T.tall=s.texture(tall,{pre:false});if(veil){T.veil=s.texture(veil);s.veil=veil.width/veil.height}
    const Z=x=>eye*fid/Math.max(8,edge(x)-set.horizon);
    // Below the ramp the view leans in to meet the floor, so water and stairs
    // never slide against the edge when the camera moves.
-   grid('far',90,36,(i,j)=>{const px=-3600+i*8100,py=-420+j*720,e=edge(cap(px,-300,1190)),k=set.ramp?cap((py-set.ramp)/(e-set.ramp)):0;return un(px,py,1/((1-k)/38+k/Z(cap(px,-300,1190))))});
+   grid('far',90,60,(i,j)=>{const px=-3600+i*8100,py=-1100+j*1400,e=edge(cap(px,-300,1190)),k=set.ramp?cap((py-set.ramp)/(e-set.ramp)):0;return un(px,py,1/((1-k)/38+k/Z(cap(px,-300,1190))))});
    grid('floor',60,24,(i,j)=>{const px=-300+i*1490,z1=Z(px);return [(px-midX)*z1/fid,0,mixN(1.2,z1+.05,j)]});
    if(mid)grid('mid',80,1,(i,j)=>{const px=i*887;return un(px,mixN(set.rows.mid[0],set.rows.mid[1],j),Z(px))});
    if(tall){const [n,f]=set.tallDepth||[8.6,13.6],[y0,y1]=set.rows.tall;grid('tall',20,12,(i,j)=>{const px=i*887,py=mixN(y0,y1,j);return un(px,py,mixN(n,f,smooth(0,170,py)))})}
@@ -140,7 +142,7 @@ const setpiece=(()=>{
    const hero=s.hero,foe=s.foe;hero.pose(t,dt);foe.pose(t,dt);
    const {sh,wind,dof}=K,flick=.86+.1*Math.sin(t*9.3)+.06*Math.sin(t*23);
    gl.bindFramebuffer(gl.FRAMEBUFFER,F.main.f);gl.viewport(0,0,W,H);gl.clearColor(.03,.04,.12,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);
+   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n!=='floor'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
     gl.uniform4f(u.lite,...hero.ink,hero.light*L*flick);gl.uniform3f(u.lp,hero.bx,hero.by*.6+.2,hero.z);gl.uniform4f(u.lite2,...foe.ink,foe.light*L*flick);gl.uniform3f(u.lp2,foe.bx,foe.by*.6+.2,foe.z);gl.drawArrays(gl.TRIANGLES,0,mesh[n].n)};
    layer('far',0,.3+dof*1.9,0);layer('tall',1,.2+dof*2,.25);layer('floor',0,-.4+dof*.4,.8);layer('mid',1,dof*2,.5);
    gl.blendFunc(gl.ONE,gl.ONE);
@@ -148,6 +150,7 @@ const setpiece=(()=>{
    for(const f of [hero,foe])if(f.show>.05)s.flat(T.dot,f.bx,f.z-.1,f.size*2.7,f.size*1.7,{refl:-1,col:[...f.ink,.2*f.light*flick*f.show]});
    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
    for(const f of [hero,foe]){const up=Math.max(0,f.lift),k=f.show;s.flat(T.dot,f.bx+.04,f.z,f.size*1.45/(1+up*.25),f.size*.56/(1+up*.2),{col:[1,1,1,.88*k/(1+up*1.3)],flash:[.02,.01,.06,1]})}
+   s.under?.(t,dt);
    const order=[hero,foe].sort((a,b)=>b.z-a.z),wet=set.wet??.6;
    for(const f of order)f.draw(-1,wet);for(const f of order)f.draw(1,wet);
    weather(t,dt,set,K);
@@ -156,6 +159,7 @@ const setpiece=(()=>{
     if(p.p[2]<K.cam.p[2]+.6)continue;
     const z=mixN(p.s,p.s1,p.t==='puff'?Math.sqrt(u):u*u),a=p.a*(p.t==='puff'?(1-u)**1.5:Math.min(1,u*12,(1-u)*4)),tumble=p.t==='petal'||p.t==='leaf'?.4+.6*Math.abs(Math.sin(p.rot*1.7)):1;
     if(p.flat)s.flat(T[p.t],p.p[0],p.p[2],z*2,z*1.4,{refl:-1,col:[...p.col,a]});else s.board(T[p.t],...p.p,z*2,z*2*tumble,{refl:p.refl,rot:p.rot,col:[...p.col,a],blur:p.p[2]<K.cam.p[2]+2.5?2:0})}
+   s.over?.(t,dt);
    if(T.veil&&K.calm>.02&&s.spread<1.5){const c=K.cam.p;s.board(T.veil,c[0]-.52+Math.sin(t*.8)*.012-(1-K.calm)*.5,c[1]+.5+(1-K.calm)*.3,c[2]+1.35,.92,.92/s.veil,{blur:3.2,col:[.86,.82,.95,K.calm],rot:Math.sin(t*.7)*.02})}
    gl.disable(gl.BLEND);
    const pass=(to,from,pr,set)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:W,to?to.h:H);gl.useProgram(pr.p);from.forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.t)});set(pr.u);gl.bindBuffer(gl.ARRAY_BUFFER,tri);gl.enableVertexAttribArray(0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3)};
@@ -175,6 +179,8 @@ const setpiece=(()=>{
 
  // ---- fighters
  const pics=new Map();
+ // The painting a plain set is made from, once it has arrived.
+ const artReady=url=>new Promise((ok,no)=>{const i=image(url);if(i.naturalWidth)return ok(i);i.addEventListener('load',()=>ok(i),{once:true});i.addEventListener('error',()=>no(Error('painting')),{once:true})});
  const image=url=>{let p=pics.get(url);if(!p){p=artLoad(url);pics.set(url,p);if(pics.size>24)pics.delete(pics.keys().next().value)}return p};
  // The opaque part of a picture, so feet stand on the floor whatever the padding.
  const boxes=new Map();
@@ -221,8 +227,8 @@ const setpiece=(()=>{
    if(down&&this.fell>.1&&this.fell<.9)for(let i=0;i<2;i++)s.emit({t:'star',p:[this.bx+(Math.random()-.5)*this.size,this.by+(Math.random()-.5)*this.size*.8,z-.05],v:[0,.5+Math.random()*.6,0],life:.9,s:.05,s1:.01,col:this.ink,a:1});
    const entry=smooth(0,.5,t-this.since);if(entry<1){sy*=.6+.4*entry;sx*=.6+.4*entry;flash=Math.max(flash,1-entry)}
    this.show=(film||this.tex.rest?1:0)*entry*(1-smooth(.35,1,this.fell))*m.a;
-   Object.assign(this,{x,y,z,rot,sx,sy,pic,film_:film,flash,sway,light:light*this.show,lift:Math.max(0,y)});
-   const v=this.frame();this.bx=x+(v.cx||0)*face*this.sizeOf(v);this.by=y+v.cy*this.sizeOf(v)*sy;
+   Object.assign(this,{x,y,z,rot,sx,sy,pic,film_:film,flash,sway,light:light*this.show,lift:Math.max(0,y)});this.drive?.(t,dt);
+   const v=this.frame();this.bx=this.x+(v.cx||0)*face*this.sizeOf(v);this.by=this.y+v.cy*this.sizeOf(v)*this.sy;
    this.spark(t,dt)
   }
   // World size of the picture on show, from the creature's own span.
@@ -231,8 +237,8 @@ const setpiece=(()=>{
    const b=p.b,bw=(b.x1-b.x0)*p.w,bh=(b.y1-b.y0)*p.h;return {t:p.t,w:p.w,h:p.h,ax:(b.x0+b.x1)/2,ay:b.y1-.006,unit:1/Math.max(bw,bh),cx:0,cy:.5*bh/Math.max(bw,bh)}}
   sizeOf(){return this.span}
   draw(way,wet){if(this.show<.01)return;const v=this.frame();if(!v.t)return;const k=this.span*v.unit,w=v.w*k*this.sx,h=v.h*k*this.sy,flip=this.own,o={film:v.film,ax:flip?1-v.ax:v.ax,ay:v.ay,uv:flip?[1,0,0,1]:[0,0,1,1],sway:[this.sway*(this.span*.6),0,0,0]},amb=this.s.set.ambient||[1,1,1];this.size=this.span;
-   if(way<0){if(wet<.05)return;this.s.board(v.t,this.x,-this.y,this.z,w,-h,{...o,rot:-this.rot,refl:1,blur:v.film?0:2,col:[.8,.75,.92,.5*wet*this.show]})}
-   else this.s.board(v.t,this.x,this.y,this.z,w,h,{...o,rot:this.rot,amb:amb.map(q=>mixN(1,q,.6)),flash:[1,.92,.7,this.flash],col:[1,1,1,this.show]})}
+   if(way<0){if(wet<.05||this.sink!=null)return;this.s.board(v.t,this.x,-this.y,this.z,w,-h,{...o,rot:-this.rot,refl:1,blur:v.film?0:2,col:[.8,.75,.92,.5*wet*this.show]})}
+   else this.s.board(v.t,this.x,this.y,this.z,w,h,{...o,rot:this.rot,amb:amb.map(q=>mixN(1,q,.6)),sink:this.sink,flash:[...(this.tint||[1,.92,.7]),this.flash],col:[1,1,1,this.show]})}
   play(f,A,C,a){ // Match the clip's own beats to the moment the hit must land.
    const {v,m}=f,b=m.beats,fps=m.fps,T=[[0,b.windup],[.6*C,b.launch],[C,b.contact],[C+.09*a.power,b.contact+.2],[C+.09+.24,b.land],[C+a.dwell+.05,b.land+6],[C+a.dwell+.7,b.home],[C+a.dwell+1.2,m.n-1]];
    let want=b.windup;for(let i=1;i<T.length;i++)if(A<=T[i][0]){want=mixN(T[i-1][1],T[i][1],(A-T[i-1][0])/(T[i][0]-T[i-1][0]));f.rate=(T[i][1]-T[i-1][1])/fps/(T[i][0]-T[i-1][0]);break}else want=T[i][1];
@@ -273,7 +279,7 @@ const setpiece=(()=>{
   // First sight of the opponent: a slow push in from high and far.
   const intro=1-smooth(0,1.5,t-(this.open||0));if(intro>0&&!a)cam=blend(cam,{p:[1.3,2.9,-1.6],l:[.7,1.7,10],f:46,r:.03},intro);
   const q=t-this.hitAt,sh=q>=0&&q<.5?(1-q/.5)**2*this.power:0;cam.p[0]+=Math.sin(t*71)*.07*sh;cam.p[1]+=Math.sin(t*89+2)*.08*sh;cam.r+=Math.sin(t*63)*.022*sh;cam.f-=3*sh;
-  return {cam,sh,wind,dof,rush,bars,calm}};
+  const K={cam,sh,wind,dof,rush,bars,calm};return this.director?.(K,t,dt)||K};
 
  // ---- one attack, timed so the blow lands exactly when the rules say it does
  Stage.prototype.begin=function(own,m,contact,o){
@@ -313,15 +319,19 @@ const setpiece=(()=>{
  Stage.prototype.anchor=function(f){const r=f.rest();return [r[0],f.span*.45+(f.float?.2:0),r[2]]};
  Stage.prototype.rect=function(f){const box=nativeRect.call(this.field),r=f.rest(),k=f.span,a=this.homeAt([r[0]-k/2,k*.98,r[2]]),b=this.homeAt([r[0]+k/2,0,r[2]]);return new DOMRect(box.x+a[0],box.y+a[1],b[0]-a[0],b[1]-a[1])};
 
+ // A phone can take the graphics chip back at any time. Return to the painting.
+ const guard=s=>s.canvas.addEventListener('webglcontextlost',()=>{if(!s.dead)api.leave(s)});
  // ---- public
  const api={on:true,venues:{},get live(){return !!L?.shown},get stage(){return L},
   leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot','filmed');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
+  open(field,venue){
+   if(L)api.leave();const s=new Stage(field,venue);L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);field.prepend(s.canvas);guard(s);s.arrived=s.load();s.loop();return s},
   enter(){
    if(L)api.leave();const field=$('field');if(!field||!B||!wanted())return;const venue=setFor();if(venue===null)return;
    let s;try{s=new Stage(field,venue)}catch(err){console.warn('Wildfront set unavailable',err);api.on=false;return}
-   L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);api.cast();
+   L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);api.cast();guard(s);
    field.prepend(s.canvas);for(const [id,f] of [['friend',s.hero],['enemy',s.foe]]){const el=$(id);el.setRect=true;el.getBoundingClientRect=()=>s.rect(f)}
-   s.load().catch(err=>{console.warn('Wildfront set missing',err);api.leave(s)});s.loop()},
+   s.arrived=s.load().catch(err=>{console.warn('Wildfront set missing',err);api.leave(s)});s.loop()},
   cast(){if(!L||!B)return;const a=ally(),e=opponent();L.hero.wear(a.id,!!(isAscended(a)||finalStarter(a.id)&&surgeActive($('friend')?.querySelector?.('.actor'))));L.foe.wear(e.id,!!(mythicArt(e.id)&&B.lowCall))},
   prepare(own,m,ms,o={}){if(!api.live)return false;api.cast();L.ringOwn=own;L.begin(own,m,ms/1000,o);return true},
   blow(...a){if(api.live)L.blow(...a)},
