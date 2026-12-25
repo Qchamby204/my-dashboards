@@ -74,6 +74,16 @@ def framed(image, longest, margin):
     return canvas
 
 
+def coiled(pose, rest):
+    """A pose much smaller than the rest pose keeps its true size on screen."""
+    want = max(rest.size)
+    if max(pose.size) > want * .88:
+        return framed(pose, 440, 4)
+    canvas = Image.new('RGBA', (max(pose.width, round(want * .9)), want))
+    canvas.paste(pose, ((canvas.width - pose.width) // 2, want - pose.height))
+    return framed(canvas, 440, 4)
+
+
 def drawings(number, sheet, swaps):
     cut = poses(sheet)
     for swap in swaps:
@@ -89,7 +99,7 @@ def drawings(number, sheet, swaps):
         atlas.paste(small, (i % 2 * 352 + (352 - small.width) // 2, i // 2 * 352 + 338 - small.height))
     return {
         f'roster/{number}.webp': webp(framed(cut[0], 440, 4)),
-        f'roster/{number}-coil.webp': webp(framed(cut[2], 440, 4)),
+        f'roster/{number}-coil.webp': webp(coiled(cut[2], cut[0])),
         f'roster/{number}-attack.webp': webp(framed(cut[3], 440, 4)),
         f'cards/{number}.webp': webp(framed(cut[0], 196, 2)),
         f'presence/{number}.webp': webp(atlas, 88),
