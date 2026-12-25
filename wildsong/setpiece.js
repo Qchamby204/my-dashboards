@@ -48,7 +48,8 @@ const setpiece=(()=>{
  let index=null,L=null;          // clip manifest, live stage
  const support=(()=>{let v=null;return()=>{if(v===null){try{const c=document.createElement('canvas');const g=c.getContext('webgl2');v=!!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{v=false}}return v}})();
  const wanted=()=>typeof WebGL2RenderingContext!=='undefined'&&!motionLow&&api.on&&support();
- const setFor=()=>{const m=/^arena\/(\d+)\.webp$/.exec(duelStage());return m&&api.sets.includes(+m[1])?+m[1]:null};
+ // index.json maps each painting in the game to its set.
+ const setFor=()=>api.venues[duelStage()]??null;
 
  // ---- drawing helpers, all bound to one stage
  function Stage(field,venue){
@@ -117,10 +118,12 @@ const setpiece=(()=>{
    const [far,floor,mid,tall,veil]=await Promise.all(['far','floor','mid','tall','veil'].map(pic));if(s.dead)return;
    T.far=s.texture(far,{mirror:true,pre:false});T.floor=s.texture(floor,{mirror:true,pre:false});if(mid)T.mid=s.texture(mid,{pre:false});if(tall)T.tall=s.texture(tall,{pre:false});if(veil){T.veil=s.texture(veil);s.veil=veil.width/veil.height}
    const Z=x=>eye*fid/Math.max(8,edge(x)-set.horizon);
-   grid('far',1,1,(i,j)=>un(-3600+i*8100,-420+j*720,38));
+   // Below the ramp the view leans in to meet the floor, so water and stairs
+   // never slide against the edge when the camera moves.
+   grid('far',90,36,(i,j)=>{const px=-3600+i*8100,py=-420+j*720,e=edge(cap(px,-300,1190)),k=set.ramp?cap((py-set.ramp)/(e-set.ramp)):0;return un(px,py,1/((1-k)/38+k/Z(cap(px,-300,1190))))});
    grid('floor',60,24,(i,j)=>{const px=-300+i*1490,z1=Z(px);return [(px-midX)*z1/fid,0,mixN(1.2,z1+.05,j)]});
    if(mid)grid('mid',80,1,(i,j)=>{const px=i*887;return un(px,mixN(set.rows.mid[0],set.rows.mid[1],j),Z(px))});
-   if(tall){const [n,f]=set.tallDepth||[8.6,13.6],[y0,y1]=set.rows.tall;grid('tall',20,12,(i,j)=>{const px=i*887,py=mixN(y0,y1,j);return un(px,py,mixN(n,f,smooth(y0,y0+(y1-y0)*.7,py)))})}
+   if(tall){const [n,f]=set.tallDepth||[8.6,13.6],[y0,y1]=set.rows.tall;grid('tall',20,12,(i,j)=>{const px=i*887,py=mixN(y0,y1,j);return un(px,py,mixN(n,f,smooth(0,170,py)))})}
    s.ready=true};
   const HZ=()=>s.set.horizon;
   s.render=(t,dt)=>{
@@ -301,7 +304,7 @@ const setpiece=(()=>{
  Stage.prototype.rect=function(f){const box=nativeRect.call(this.field),r=f.rest(),k=f.span,a=this.homeAt([r[0]-k/2,k*.98,r[2]]),b=this.homeAt([r[0]+k/2,0,r[2]]);return new DOMRect(box.x+a[0],box.y+a[1],b[0]-a[0],b[1]-a[1])};
 
  // ---- public
- const api={on:true,sets:[],get live(){return !!L?.shown},get stage(){return L},
+ const api={on:true,venues:{},get live(){return !!L?.shown},get stage(){return L},
   leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
   enter(){
    if(L)api.leave();const field=$('field');if(!field||!B||!wanted())return;const venue=setFor();if(venue===null)return;
@@ -314,7 +317,7 @@ const setpiece=(()=>{
   blow(...a){if(api.live)L.blow(...a)}};
 
  // ---- hooks into the ordinary battle
- const boot=async()=>{try{const r=await fetch(home+'stage/index.json');if(!r.ok)return;const j=await r.json();api.sets=j.sets||[];index=j.clips||{}}catch{}};
+ const boot=async()=>{try{const r=await fetch(home+'stage/index.json');if(!r.ok)return;const j=await r.json();api.venues=j.venues||{};index=j.clips||{}}catch{}};
  api.ready=typeof fetch==='function'&&typeof document!=='undefined'&&document.createElement?boot():Promise.resolve();
  if(typeof showBattle==='function'){
   const open=showBattle,refresh=updateBattle,cast=fx,ring=pulse.open,boom=battleSfx.impact,pan=battleCoda.pan,follow=followMove,plate=wildfrontVisual.battlePan;
