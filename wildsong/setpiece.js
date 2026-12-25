@@ -306,6 +306,7 @@ const setpiece=(()=>{
   const plane=$('duelPlane');if(!plane)return;const a=this.anchor(this.hero),b=this.anchor(this.foe),A=this.homeAt(a),B_=this.homeAt(b),P=this.at(a),Q=this.at(b);
   const dx=B_[0]-A[0],dy=B_[1]-A[1],ex=Q[0]-P[0],ey=Q[1]-P[1],n=dx*dx+dy*dy||1,c=(ex*dx+ey*dy)/n,s=(ey*dx-ex*dy)/n;
   plane.style.transform='matrix('+[c,s,-s,c,P[0]-c*A[0]+s*A[1],P[1]-s*A[0]-c*A[1]].map(v=>v.toFixed(4)).join()+')';
+  const f=this.act&&this.act.kind!=='support'&&(this.act.own?this.hero:this.foe).film.attack;this.field.classList.toggle('filmed',!!f?.live);
   this.field.classList.toggle('inShot',!!(this.act?.big&&t-this.act.t>.05&&t-this.act.t<this.act.end-.7));
   const shift=(el,own)=>{const p=own?P:Q,h=own?A:B_;el.style.translate=(p[0]-h[0]).toFixed(1)+'px '+(p[1]-h[1]).toFixed(1)+'px'};
   for(const el of this.field.querySelectorAll(':scope>.pulseRing,:scope>.pulseTip'))shift(el,this.ringOwn)};
@@ -314,7 +315,7 @@ const setpiece=(()=>{
 
  // ---- public
  const api={on:true,venues:{},get live(){return !!L?.shown},get stage(){return L},
-  leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
+  leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot','filmed');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
   enter(){
    if(L)api.leave();const field=$('field');if(!field||!B||!wanted())return;const venue=setFor();if(venue===null)return;
    let s;try{s=new Stage(field,venue)}catch(err){console.warn('Wildfront set unavailable',err);api.on=false;return}
