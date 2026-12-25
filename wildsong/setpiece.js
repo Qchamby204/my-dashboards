@@ -20,8 +20,8 @@ const setpiece=(()=>{
  vec3 glow(vec3 a,vec4 L,vec3 p,float fl){float d=length((w-p)*vec3(1.,1.6,1.));a*=1.+L.rgb*L.a/(1.+d*d*.75);return a+fl*L.rgb*L.a*.09/(1.+d*d*.55);}
  void main(){vec2 u=vec2((443.5+600.*w.x/w.z)/887.,((hz+600.*(2.2-w.y)/w.z)-rg.x)/(rg.y-rg.x));
   if(cut>.5&&(u.y<0.||u.y>1.||u.x<0.||u.x>1.))discard;
-  float up=max(0.,-u.y);if(cut<.5&&rg.z<.5&&up>0.)u.y=up*.1;
-  vec4 a=texture(t,u,blur+smoothstep(0.,.3,up)*5.);if(cut<.5)a.a=1.;else a.a*=mix(1.,smoothstep(0.,.07,u.y),rg.w);
+  float up=max(0.,-u.y),soft=cut<.5&&rg.z<.5?smoothstep(-.16*rg.w,.14,-u.y)*6.:0.;if(cut<.5&&rg.z<.5&&up>0.)u.y=up*.1;
+  vec4 a=texture(t,u,blur+soft);if(cut<.5)a.a=1.;else if(rg.x<1.)a.a*=mix(1.,smoothstep(0.,.07,u.y),rg.w);
   a.rgb=mix(a.rgb,vec3(dot(a.rgb,vec3(.3,.59,.11))),wash.a)*wash.rgb;
   a.rgb=glow(glow(a.rgb,lite,lp,rg.z),lite2,lp2,rg.z);
   if(rg.z>.5)a.rgb*=smoothstep(2.2,5.2,w.z)*.55+.45;
@@ -142,7 +142,7 @@ const setpiece=(()=>{
    const hero=s.hero,foe=s.foe;hero.pose(t,dt);foe.pose(t,dt);
    const {sh,wind,dof}=K,flick=.86+.1*Math.sin(t*9.3)+.06*Math.sin(t*23);
    gl.bindFramebuffer(gl.FRAMEBUFFER,F.main.f);gl.viewport(0,0,W,H);gl.clearColor(.03,.04,.12,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n==='tall'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
+   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n!=='floor'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
     gl.uniform4f(u.lite,...hero.ink,hero.light*L*flick);gl.uniform3f(u.lp,hero.bx,hero.by*.6+.2,hero.z);gl.uniform4f(u.lite2,...foe.ink,foe.light*L*flick);gl.uniform3f(u.lp2,foe.bx,foe.by*.6+.2,foe.z);gl.drawArrays(gl.TRIANGLES,0,mesh[n].n)};
    layer('far',0,.3+dof*1.9,0);layer('tall',1,.2+dof*2,.25);layer('floor',0,-.4+dof*.4,.8);layer('mid',1,dof*2,.5);
    gl.blendFunc(gl.ONE,gl.ONE);
@@ -318,15 +318,17 @@ const setpiece=(()=>{
  Stage.prototype.anchor=function(f){const r=f.rest();return [r[0],f.span*.45+(f.float?.2:0),r[2]]};
  Stage.prototype.rect=function(f){const box=nativeRect.call(this.field),r=f.rest(),k=f.span,a=this.homeAt([r[0]-k/2,k*.98,r[2]]),b=this.homeAt([r[0]+k/2,0,r[2]]);return new DOMRect(box.x+a[0],box.y+a[1],b[0]-a[0],b[1]-a[1])};
 
+ // A phone can take the graphics chip back at any time. Return to the painting.
+ const guard=s=>s.canvas.addEventListener('webglcontextlost',()=>{if(!s.dead)api.leave(s)});
  // ---- public
  const api={on:true,venues:{},get live(){return !!L?.shown},get stage(){return L},
   leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
   open(field,venue){
-   if(L)api.leave();const s=new Stage(field,venue);L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);field.prepend(s.canvas);s.arrived=s.load();s.loop();return s},
+   if(L)api.leave();const s=new Stage(field,venue);L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);field.prepend(s.canvas);guard(s);s.arrived=s.load();s.loop();return s},
   enter(){
    if(L)api.leave();const field=$('field');if(!field||!B||!wanted())return;const venue=setFor();if(venue===null)return;
    let s;try{s=new Stage(field,venue)}catch(err){console.warn('Wildfront set unavailable',err);api.on=false;return}
-   L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);api.cast();
+   L=s;s.power=0;s.hero=new Fighter(s,true);s.foe=new Fighter(s,false);api.cast();guard(s);
    field.prepend(s.canvas);for(const [id,f] of [['friend',s.hero],['enemy',s.foe]]){const el=$(id);el.setRect=true;el.getBoundingClientRect=()=>s.rect(f)}
    s.arrived=s.load().catch(err=>{console.warn('Wildfront set missing',err);api.leave(s)});s.loop()},
   cast(){if(!L||!B)return;const a=ally(),e=opponent();L.hero.wear(a.id,!!(isAscended(a)||finalStarter(a.id)&&surgeActive($('friend')?.querySelector?.('.actor'))));L.foe.wear(e.id,!!(mythicArt(e.id)&&B.lowCall))},

@@ -7886,3 +7886,4 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
  .riseStage.riseSet>.momentTitle{inset:auto 0 9%}
 }
 @media(prefers-reduced-motion:reduce){.momentTitle *,.momentTitle:after,.momentPlace p{animation:none!important}}
+#game:has(.momentTap) #tools{opacity:0;pointer-events:none}
