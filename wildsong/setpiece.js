@@ -51,6 +51,17 @@ const setpiece=(()=>{
  // index.json maps each painting in the game to its set.
  const setFor=()=>api.venues[duelStage()]??null;
 
+ // Keep the two latest sets in memory. The map asks for its island early,
+ // so a battle can open directly on it.
+ const stock=new Map();
+ function supply(venue){
+  if(stock.has(venue))return stock.get(venue);
+  const dir=home+'stage/'+venue+'/',job=(async()=>{
+   const r=await fetch(dir+'set.json');if(!r.ok)throw Error('set');const plan=await r.json();
+   const pic=n=>n==='veil'||plan.rows[n]?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
+   return {plan,pics:await Promise.all(['far','floor','mid','tall','veil'].map(pic))}})();
+  stock.set(venue,job);job.catch(()=>stock.delete(venue));while(stock.size>2)stock.delete(stock.keys().next().value);return job
+ }
  // ---- drawing helpers, all bound to one stage
  function Stage(field,venue){
   const canvas=document.createElement('canvas');canvas.id='setpiece';canvas.setAttribute('aria-hidden','true');
@@ -111,11 +122,9 @@ const setpiece=(()=>{
   const un=(px,py,z)=>[(px-midX)*z/fid,eye-(py-s.set.horizon)*z/fid,z];
   const edge=x=>{const b=s.set.bot;for(let i=1;i<b.length;i++)if(x<=b[i][0]){const p=b[i-1],q=b[i];return mixN(p[1],q[1],(x-p[0])/(q[0]-p[0]||1))}return b[b.length-1][1]};
   s.load=async()=>{
-   const dir=home+'stage/'+venue+'/',set=s.set=await fetch(dir+'set.json').then(r=>{if(!r.ok)throw Error('set');return r.json()});
-   const b=set.bot,slope=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]||1);
+   const {plan,pics}=await supply(venue);if(s.dead)return;
+   const set=s.set=structuredClone(plan),[far,floor,mid,tall,veil]=pics,b=set.bot,slope=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]||1);
    b.unshift([-300,cap(slope(b[0],b[1],-300),b[0][1]-6,b[0][1]+34)]);b.push([1190,cap(slope(b[b.length-2],b[b.length-1],1190),b[b.length-1][1]-6,b[b.length-1][1]+34)]);
-   const pic=n=>set.rows[n==='veil'?'floor':n]||n==='veil'?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
-   const [far,floor,mid,tall,veil]=await Promise.all(['far','floor','mid','tall','veil'].map(pic));if(s.dead)return;
    T.far=s.texture(far,{mirror:true,pre:false});T.floor=s.texture(floor,{mirror:true,pre:false});if(mid)T.mid=s.texture(mid,{pre:false});if(tall)T.tall=s.texture(tall,{pre:false});if(veil){T.veil=s.texture(veil);s.veil=veil.width/veil.height}
    const Z=x=>eye*fid/Math.max(8,edge(x)-set.horizon);
    // Below the ramp the view leans in to meet the floor, so water and stairs
@@ -314,7 +323,8 @@ const setpiece=(()=>{
    s.load().catch(err=>{console.warn('Wildfront set missing',err);api.leave(s)});s.loop()},
   cast(){if(!L||!B)return;const a=ally(),e=opponent();L.hero.wear(a.id,!!(isAscended(a)||finalStarter(a.id)&&surgeActive($('friend')?.querySelector?.('.actor'))));L.foe.wear(e.id,!!(mythicArt(e.id)&&B.lowCall))},
   prepare(own,m,ms,o={}){if(!api.live)return false;api.cast();L.ringOwn=own;L.begin(own,m,ms/1000,o);return true},
-  blow(...a){if(api.live)L.blow(...a)}};
+  blow(...a){if(api.live)L.blow(...a)},
+  warm(){const v=api.venues['arena/'+S?.i+'.webp'];if(v&&wanted())supply(v).catch(()=>{})}};
 
  // ---- hooks into the ordinary battle
  const boot=async()=>{try{const r=await fetch(home+'stage/index.json');if(!r.ok)return;const j=await r.json();api.venues=j.venues||{};index=j.clips||{}}catch{}};
@@ -322,6 +332,7 @@ const setpiece=(()=>{
  if(typeof showBattle==='function'){
   const open=showBattle,refresh=updateBattle,cast=fx,ring=pulse.open,boom=battleSfx.impact,pan=battleCoda.pan,follow=followMove,plate=wildfrontVisual.battlePan;
   showBattle=function(...a){const r=open.apply(this,a);try{api.enter()}catch(err){console.warn('Wildfront set skipped',err)}return r};
+  const chart=showMap;showMap=function(...a){const r=chart.apply(this,a);setTimeout(()=>{try{api.warm()}catch{}},1500);return r};
   updateBattle=function(...a){const r=refresh.apply(this,a);if(L)try{api.cast()}catch{}return r};
   const traits=(own,m)=>{const id=(own?ally():opponent()).id,sig=m.key==='s'+id,heavy=!!(own?B.powered:heavyTurn()),style=m.p?battleMotion.style(m):'';
    const melee=!!m.p&&(sig?starters.includes(id)?[4,5,6].includes(id):lineStrikes.melee(id)||[2,3,5,6,8,9,52,53,276,278,280,282].includes(id):['rush','vault','slash','roll','tap'].includes(style));
