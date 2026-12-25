@@ -167,7 +167,9 @@ const storyBeats=(()=>{
   const dock=path('M4 250L139 233L236 253L232 276L9 293Z',copper,ink,5)+
    line('M10 263L232 256','#ffc770',5)+screw(28,275)+screw(138,269);
   const chick=(x,y)=>film('roster/10',x-65,y-108,130,120);
-  const scene=halo(310,100,118)+post+foam+dock+friend;
+  // One framed picture of the harbour. The rescue no longer floats in the sky.
+  const frame='<defs><clipPath id="sbFrame"><rect x="6" y="22" width="366" height="294" rx="24"/></clipPath><linearGradient id="sbSky" x2="0" y2="1"><stop stop-color="#3f8fd6"/><stop offset=".62" stop-color="#ffd9a4"/></linearGradient><linearGradient id="sbSea" x2="0" y2="1"><stop stop-color="#2fa3c4"/><stop offset="1" stop-color="#0c3f73"/></linearGradient></defs><g clip-path="url(#sbFrame)"><rect x="6" y="22" width="388" height="294" fill="url(#sbSky)"/><circle cx="92" cy="128" r="27" fill="#fff4cf"/><path d="M6 168L60 132 108 160 170 118 238 158 290 138 394 172V200H6Z" fill="#6d86b8"/><rect x="6" y="188" width="388" height="130" fill="url(#sbSea)"/><path d="M60 206h64M36 222h40M150 214h58M250 206h30M340 220h42" stroke="#fff1c4" stroke-width="4" opacity=".7"/></g><rect x="6" y="22" width="366" height="294" rx="24" fill="none" stroke="#f2d490" stroke-width="5"/>';
+  const scene=frame+post+foam+dock+friend;
   if(method==='post')return scene+group('sbPerch',chick(307,121))+trace('M228 61l-21 -11M237 44l-12 -22','#ffef97',7);
   if(method==='plank')return scene+
    path('M125 246L285 119L303 128L150 261Z',paper,ink,5)+
@@ -182,7 +184,7 @@ const storyBeats=(()=>{
  const all=[bell,coral,ledger,fern,volt,spring,gloam,summit];
  function draw(i,j,starter){
   return '<svg aria-hidden="true" viewBox="0 0 400 338" preserveAspectRatio="xMidYMid meet" fill="none" stroke-linejoin="round" stroke-linecap="round">'+
-   colours+'<ellipse cx="200" cy="177" rx="208" ry="170" fill="url(#sbShade)"/>'+(i==='shore'?shore(j,starter):all[i](j))+'</svg>'
+   colours+'<ellipse cx="200" cy="177" rx="208" ry="170" fill="'+(i==='shore'?'none':'url(#sbShade)')+'"/>'+(i==='shore'?shore(j,starter):all[i](j))+'</svg>'
  }
  function site(opts){
   const src=opts?.focus?.[0];

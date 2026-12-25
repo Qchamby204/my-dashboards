@@ -17,7 +17,7 @@ const bondScene=(()=>{
  function stage(){
   idle?.cancel?.();idle=null;
   const box=over.querySelector?.('.modal');
-  if(!box?.classList||!$('enemy')?.animate)return;
+  if(!box?.classList?.add||!$('enemy')?.animate)return;
   box.classList.add('trustLive');over.classList.add('trustStage');
   if(!motionLow&&duetDraft)idle=$('enemy').animate(gestures[duetDraft.answer.id],{duration:2300,iterations:Infinity,easing:'ease-in-out'})
  }

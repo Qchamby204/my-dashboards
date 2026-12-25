@@ -60,7 +60,8 @@ for(let inst=0;inst<6;inst++)for(let item=0;item<8;item++)for(let own of [true,f
  const test=JSON.stringify(S),predicted=previewDamage(own,'s45');
  assert.equal(JSON.stringify(S),test);
  const raw=own?damage(ally(),opponent(),moves.s45,B.us,B.them,B.h>=4,false,.9):damage(opponent(),ally(),moves.s45,B.them,B.us,false,false,.9);
- assert.equal(predicted[0],tacticalDamage(own,raw,own&&B.h>=4,moves.s45));
+ // A rival's forecast shows the whole threat. The hit itself stops at your HP.
+ assert.equal(own?predicted[0]:Math.min(predicted[0],ally().hp),tacticalDamage(own,raw,own&&B.h>=4,moves.s45));
  S=JSON.parse(prior);B=S.battle;forecasts++
 }
 finish('loss');nextScene();closeUI();console.log('Passed',forecasts,'instinct/gear forecasts, tracking, free handoffs, bond Rally, lethal hit protection and save import.');

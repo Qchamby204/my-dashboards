@@ -11,7 +11,7 @@ function ticketButton(){return '<button class="ticketLink" onclick="starMap()">'
 function heroTools(){
  if(onSounding()||onMainland()&&S.i>=5&&canSurvey(S.i-5))return surveyBadge();
  if(vaultMode||isPassage()||onVoltridgeRoute()||!railMode()&&!S.flags.taught&&!S.crests)return '';
- return '<button class="railPass dark" onclick="starMap()">'+ico('train')+' Starline'+(!S.flags.mailbag?'<i></i>':'')+'</button>'
+ return '<button class="railPass dark" onclick="starMap()"><img class="dockGem" alt="" src="enamel/5.webp">Starline'+(!S.flags.mailbag?'<i></i>':'')+'</button>'
 }
 let filter='all',guideY=0,findWord='',findType=0,findIsland=-1;
 const bookId=id=>'#'+String(id).padStart(3,'0');

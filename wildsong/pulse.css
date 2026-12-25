@@ -50,3 +50,42 @@
 #game #over .modal.trustLive{background:#0a1f3d}
 #game .trustLive .trustChoices svg{background:#fff3d6;border-radius:12px;padding:3px}
 #game .trustLive .trustAlt .btn{background:#17375f;color:#fff6df;border:1.5px solid #7fa3d0;opacity:1}
+/* Painted dock icons */
+#game #expeditionHUD .fieldBelt nav .railPass .dockGem{width:var(--gem,38px);height:var(--gem,38px);object-fit:contain;filter:drop-shadow(0 2px 2px #07132e99)}
+/* Rest house: the party sleeps on the lodge floor */
+#game #over .modal.lodgeStage{position:absolute;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;translate:none;transform:none;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:linear-gradient(#0000 60%,#07132ee0 92%),var(--room) 50% 50%/cover #1a1512;animation:lodgeIn .4s ease-out}
+@keyframes lodgeIn{from{filter:brightness(.15)}}
+#game .lodgeStage .modalHead{position:absolute;top:max(14px,env(safe-area-inset-top));left:0;right:0;background:none;border:0;justify-content:center;text-align:center}
+#game .lodgeStage .modalHead:before,#game .lodgeStage .modalHead:after{display:none}
+#game .lodgeStage .modalHead h2{color:#fff6df;font-size:30px;-webkit-text-stroke:6px #07132e;paint-order:stroke fill}
+#game .lodgeStage .scroll{position:relative;z-index:200;flex:none;background:none;color:#fff8e6;padding:0 20px max(22px,env(safe-area-inset-bottom));overflow:visible}
+#game .lodgeStage .rested{display:none}
+#game .lodgeStage .scroll h3,#game .lodgeStage .scroll p{color:#fff8e6;margin:2px 0 8px;text-shadow:0 2px 5px #07132e}
+#game .lodgeStage .scroll h3{font-size:26px}
+.lodgeFloor{position:absolute;inset:0;pointer-events:none}
+.lodgeFloor span{position:absolute;width:min(43%,230px);translate:-50% -100%;scale:var(--k);transform-origin:50% 100%}
+.lodgeFloor span:before{content:'';position:absolute;left:8%;right:8%;bottom:-3%;height:15%;border-radius:50%;background:radial-gradient(closest-side,#0a0814b0,transparent)}
+.lodgeFloor img{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:wakeUp .72s calc(.25s + var(--late)) cubic-bezier(.3,1.5,.5,1) backwards,restBreath 2.6s calc(1s + var(--late)) ease-in-out infinite}
+@keyframes wakeUp{0%{scale:1.1 .72;filter:brightness(.62)}55%{scale:.94 1.09;translate:0 -9%;filter:brightness(1.15)}100%{scale:1;translate:0 0;filter:none}}
+@keyframes restBreath{50%{scale:1.012 .985}}
+/* Shop counter */
+.shopFront{position:relative;height:clamp(118px,21vh,176px);margin:0 0 12px;border-radius:16px;background:center 28%/cover;overflow:hidden;box-shadow:inset 0 0 0 2px #a16a3c}
+.shopFront:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#07132e00 36%,#07132ecc 74%)}
+.shopFront img{position:absolute;left:3%;bottom:3%;height:80%;width:40%;object-fit:contain;object-position:50% 100%;transform:scaleX(-1);z-index:1;filter:drop-shadow(0 4px 3px #07132e99)}
+#game .shopFront p{position:absolute;z-index:2;right:12px;top:50%;translate:0 -50%;width:49%;margin:0;color:#fff8e6;font:700 16px/1.32 Nunito,sans-serif;text-align:left}
+/* Rooms fill the screen, with named places instead of numbered pins */
+@media(orientation:portrait){
+#game #over .modal:has(#chamber){position:absolute;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;translate:none;transform:none;background:#0b1428;color:#fff6df;overflow:hidden}
+#game .modal:has(#chamber) .modalHead{position:absolute;z-index:6;top:0;left:0;right:0;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(#07132ee0,transparent);border:0}
+#game .modal:has(#chamber) .modalHead:before,#game .modal:has(#chamber) .modalHead:after{display:none}
+#game #over .modal:has(#chamber) .scroll{padding:0;height:100%;max-height:none;background:none;color:#fff6df;overflow:auto}
+#game .modal:has(#chamber) .roomGrid{display:block;min-height:100%}
+#game .modal:has(#chamber) .chamber{border-radius:0;box-shadow:none;width:100%;max-height:none;margin:0;padding-top:0;aspect-ratio:auto;height:max(100vw,62vh);background-size:cover;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+#game .modal:has(#chamber) .brassPin{width:auto;height:auto;min-height:38px;padding:7px 14px;border-radius:20px;font-size:0;white-space:nowrap;background:#07132ee8;border:1.5px solid #f2d490;box-shadow:0 4px 10px #07132e80}
+#game .modal:has(#chamber) .brassPin:before{content:attr(aria-label);font:800 16px/1 Nunito,sans-serif;color:#fff6df}
+#game .modal:has(#chamber) .roomActs{padding:4px 18px max(18px,env(safe-area-inset-bottom));background:none}
+#game .modal:has(#chamber) .roomActs p{color:#fff6df;font-size:18px;text-align:center;text-wrap:balance;margin:0}
+#game .modal:has(#chamber) .roomActs small,#game .modal:has(#chamber) .roomKeys{display:none}
+}
+.moreNotes>.stack{padding-top:10px}
+@media(prefers-reduced-motion:reduce){.lodgeFloor img,.bondJoin *,.bondHeart,#game #over .modal.trustLive,#game #over .modal.lodgeStage{animation:none!important}}

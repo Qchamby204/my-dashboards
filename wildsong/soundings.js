@@ -70,7 +70,7 @@ function surveyLink(k){
 }
 function surveyBadge(){
  const k=onSounding()?S.soundings.index:S.i-5,q=surveys[k];
- return '<button class="railPass dark'+(onSounding()?'':' northDeparture')+'" onclick="'+(onSounding()?'soundJournal()':'surveyBrief('+k+')')+'">'+ico(q.icon)+' '+(onSounding()?S.soundings.floor?'Log':q.sky[notebook().sky]:['Frostpost','Wick Row','Orchard'][k])+'</button>'
+ return '<button class="railPass dark'+(onSounding()?'':' northDeparture')+'" onclick="'+(onSounding()?'soundJournal()':'surveyBrief('+k+')')+'">'+'<img class="dockGem" alt="" src="enamel/'+({ice:7,moon:8}[q.icon]??9)+'.webp">'+(onSounding()?S.soundings.floor?'Log':q.sky[notebook().sky]:['Frostpost','Wick Row','Orchard'][k])+'</button>'
 }
 function surveyBanner(k,heading,sub){
  const q=surveys[k];

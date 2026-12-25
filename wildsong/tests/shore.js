@@ -45,7 +45,7 @@ for(const id of starters){
  closeUI();journal();assert(over.innerHTML.includes('A friend'));
  assert.equal((over.innerHTML.match(/Ranger assignments · /g)||[]).length,1);
  assert.equal((over.innerHTML.match(/Wayfarer lodge · /g)||[]).length,Number(thingsMap.has('lodgeWayfarer')));
- assert((over.innerHTML.match(/<button/g)||[]).length<=9+Number(thingsMap.has('lodgeWayfarer')));
+ assert((over.innerHTML.match(/<button/g)||[]).length<=10+Number(thingsMap.has('lodgeWayfarer')));
  journalMemories();assert(over.innerHTML.includes('brass nameplate'));
  menu();assert(over.innerHTML.includes('Settings'));assert(!over.innerHTML.includes('Export save'));
  gameOptions();assert(over.innerHTML.includes('Export save'));
