@@ -27,7 +27,7 @@ const setpiece=(()=>{
  const SPRITE=`#version 300 es
  precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film;uniform vec4 flash;uniform vec3 amb;out vec4 o;
  void main(){vec4 a;
-  if(film>.5){vec2 q=clamp(v,vec2(.004),vec2(.996));vec3 rgb=texture(t,vec2(q.x,q.y*.5),blur).rgb;float m=texture(t,vec2(q.x,.5+q.y*.5),blur).g;m=smoothstep(.05,.97,m);a=vec4(min(rgb,vec3(m)),m);}
+  if(film>.5){vec2 q=clamp(v,vec2(.004),vec2(.996));vec3 rgb=texture(t,vec2(q.x,q.y*.66667),blur).rgb;float m=texture(t,vec2(q.x*.5,.66667+q.y*.33333),blur).g;m=smoothstep(.05,.97,m);a=vec4(min(rgb,vec3(m)),m);}
   else a=texture(t,v,blur);
   a.rgb*=refl<0.?vec3(1.):amb;a.rgb=mix(a.rgb,flash.rgb*a.a,flash.a);
   float k=c.a;if(refl>.5)k*=smoothstep(.35,1.,v.y);o=a*vec4(c.rgb,1.)*k;if(refl<-.5)o.a=0.;}`;
@@ -226,7 +226,7 @@ const setpiece=(()=>{
    this.spark(t,dt)
   }
   // World size of the picture on show, from the creature's own span.
-  frame(){const f=this.film_;if(f&&this.roll(f)){const m=f.m,i=cap(Math.floor(f.v.currentTime*m.fps),0,m.n-1),b=m.box?.[i]||[m.ax,m.ay-.3],ref=this.film.idle?.m||m;return {t:f.t,film:1,w:m.w,h:m.h,ax:m.ax,ay:m.ay,unit:1/(Math.max(m.h0,m.w0||m.h0)),cx:-(b[0]-m.ax)*m.w/m.h0,cy:(m.ay-b[1])*m.h/m.h0}}
+  frame(){const f=this.film_;if(f&&this.roll(f)){const m=f.m,i=cap(Math.floor(f.v.currentTime*m.fps),0,m.n-1),b=m.box?.[i]||[m.ax,m.ay-.3];return {t:f.t,film:1,w:m.w,h:m.h,ax:m.ax,ay:m.ay,unit:1/m.rest,cx:-(b[0]-m.ax)*m.w/m.rest,cy:(m.ay-b[1])*m.h/m.rest}}
    const p=this.tex[this.pic]||this.tex.rest||this.tex.hit;if(!p)return {t:null,cx:0,cy:.45,unit:1,w:1,h:1,ax:.5,ay:1};
    const b=p.b,bw=(b.x1-b.x0)*p.w,bh=(b.y1-b.y0)*p.h;return {t:p.t,w:p.w,h:p.h,ax:(b.x0+b.x1)/2,ay:b.y1-.006,unit:1/Math.max(bw,bh),cx:0,cy:.5*bh/Math.max(bw,bh)}}
   sizeOf(){return this.span}
@@ -306,6 +306,7 @@ const setpiece=(()=>{
   const plane=$('duelPlane');if(!plane)return;const a=this.anchor(this.hero),b=this.anchor(this.foe),A=this.homeAt(a),B_=this.homeAt(b),P=this.at(a),Q=this.at(b);
   const dx=B_[0]-A[0],dy=B_[1]-A[1],ex=Q[0]-P[0],ey=Q[1]-P[1],n=dx*dx+dy*dy||1,c=(ex*dx+ey*dy)/n,s=(ey*dx-ex*dy)/n;
   plane.style.transform='matrix('+[c,s,-s,c,P[0]-c*A[0]+s*A[1],P[1]-s*A[0]-c*A[1]].map(v=>v.toFixed(4)).join()+')';
+  const f=this.act&&this.act.kind!=='support'&&(this.act.own?this.hero:this.foe).film.attack;this.field.classList.toggle('filmed',!!f?.live);
   this.field.classList.toggle('inShot',!!(this.act?.big&&t-this.act.t>.05&&t-this.act.t<this.act.end-.7));
   const shift=(el,own)=>{const p=own?P:Q,h=own?A:B_;el.style.translate=(p[0]-h[0]).toFixed(1)+'px '+(p[1]-h[1]).toFixed(1)+'px'};
   for(const el of this.field.querySelectorAll(':scope>.pulseRing,:scope>.pulseTip'))shift(el,this.ringOwn)};
@@ -314,7 +315,7 @@ const setpiece=(()=>{
 
  // ---- public
  const api={on:true,venues:{},get live(){return !!L?.shown},get stage(){return L},
-  leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
+  leave(s=L){if(!s)return;if(L===s)L=null;s.field.classList.remove('onSet','inShot','filmed');const p=$('duelPlane');if(p)p.style.transform='';for(const id of ['friend','enemy']){const el=$(id);if(el&&el.setRect){delete el.setRect;delete el.getBoundingClientRect;delete el.dataset.stature}}s.free();try{if(B&&mode==='battle')heft.size(ally().id,opponent().id)}catch{}},
   enter(){
    if(L)api.leave();const field=$('field');if(!field||!B||!wanted())return;const venue=setFor();if(venue===null)return;
    let s;try{s=new Stage(field,venue)}catch(err){console.warn('Wildfront set unavailable',err);api.on=false;return}

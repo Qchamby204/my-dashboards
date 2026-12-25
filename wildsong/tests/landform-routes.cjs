@@ -17,12 +17,12 @@ const expected=[
  "b3757aecfd33d408 566cb3b22bfaf688 44de9dc32faa9ed7", // Fernwild open
  "1708f6b77a116f4a 6baf788b9193971e bec0982173354552", // Voltridge closed
  "8840f6c9f85e76ef 926bef32ff21c04d df93e814f6572a1d", // Voltridge open
- "410e98c1a3df4186 1a9d4649b4573d09 040edbe420adf737", // Snowcap closed
- "4e65e480c519ec95 0ba2a10a1ec76424 1b7286b449885b2f", // Snowcap open
- "6f479c917dae57a8 4d14c2788d5b922e be0109bd4673d09a", // Gloam Isle closed
- "873ec07f868ea31a 9518f8816831e937 1a897847e3d2d98d", // Gloam Isle open
- "a439af6a618e1343 a458e3614075b78b 59eb962be3e52764", // Sunspire closed
- "eb3b085fd87aa34e 4be81296df9cca74 3e84923589bea7c6", // Sunspire open
+ "b7ac9fb39facf13e 834249376883b6b0 2e214c3417814b9b", // Snowcap closed
+ "70e0ddfdefa89a53 c0f3ef1e85c44c66 1c793631c6df34ad", // Snowcap open
+ "8479e13e4f0cb3ce fd739fb42d84b7fd 819aaffe3a28cd7c", // Gloam Isle closed
+ "78637a433cdbe885 7e76cd8e4fddfa54 06db66c282510496", // Gloam Isle open
+ "a4c3305a1ff25572 8206ad46a5ef71d1 38b719dc1c3af2b9", // Sunspire closed
+ "a374c0d709770f66 c20884a482bc7105 aecf060ece70ed06", // Sunspire open
 ];
 const elements={},storage=new Map(),noop=()=>{};
 const element=()=>({value:'Rowan',innerHTML:'',style:{setProperty:noop},dataset:{},classList:{toggle:noop},
