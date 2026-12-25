@@ -98,7 +98,7 @@ const villages=(()=>{
    cinderCoast()?cinderWalkers(time):atFern()?fernFolk(time):[];
   const out=visitors.filter(p=>p.mon||p.obj>=58||atFern()||bellCoast()&&p.y>50);
   for(const p of team){
-   if(Math.abs(ty-p.y)>26)continue;
+   if(Math.abs(ty-p.y)>38)continue;
    step(p,dt,palX);out.push(p)
   }
   return out
