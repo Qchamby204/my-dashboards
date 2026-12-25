@@ -113,6 +113,7 @@ function battleHelp(){
  modal('Battle guide','<div class="stack">'+
   (wild()?'<p><b>Befriend.</b> Watch the wildling and decide how to help. With a legend, Guard a heavy attack or bring it to half HP first. Gentle tap always leaves at least 1 HP.</p>':'')+
   '<p><b>Moves.</b> Tap a move to use it. Slide off to cancel a tap. Hold a move or tap Preview to compare attacks, then choose Use or Cancel. The striped HP bar shows the damage range before critical hits. Green means a strong matchup. Tap the enemy’s next move for a full forecast.</p>'+
+  '<p><b>Timing.</b> Tap as the ring closes on the target for extra damage. Do the same when the ring is on your partner to parry. Perfect timing adds 1 charge. Missing costs nothing.</p>'+
   '<p><b>Guard.</b> Block 80% of an incoming hit. Guard a heavy attack for +2 charge. The first perfect block staggers each foe. Guard rests for one turn.</p>'+
   '<p><b>Charge.</b> Gain 1 per move or 2 when you change moves. Tap the meter to heal, switch or use a special ability. A full meter powers your next attack for 65% more damage. Choose Hold to save your charge.</p>'+
   '<p><b>Surge.</b> Spend 4 charge to strike first and trigger your partner’s special effect. Usable once per battle. Wild opponents keep at least 1 HP.</p>'+

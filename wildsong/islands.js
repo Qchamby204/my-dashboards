@@ -374,8 +374,11 @@ function renderMap(t){
  if(p.id||p.buddy||p.hero)touchpoints.mark(p,x,y,w,h,p.mon||p.buddy?null:im,mirrored);
  const drawn=p.buddy?(animPal?fieldActing.paint(animPal,p.mon,t,x,y,w,h):paintPartner(p.mon,t,x,y,w,h)):(p.mon||p.boss)&&fieldCel(p.mon||p.boss,t,x,y,w,h);
  if(garden)landscape.terrace(c,t,x,y,u,S.i);
- else if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined')creatureMotion.person(c,im,x,y,w,h,t,p.obj,p.pace||0,p.stride||0);
- else if(!drawn)c.drawImage(im,Math.floor(x-w/2),Math.floor(y-h),Math.ceil(w),Math.ceil(h));
+ else if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined'){const s=typeof lumen!=='undefined'?lumen.dress(im,w,h):{im,w,h,pad:0};creatureMotion.person(c,s.im,x,y+s.pad,s.w,s.h,t,p.obj,p.pace||0,p.stride||0)}
+ else if(!drawn){
+  const s=(p.hero||p.who)&&typeof lumen!=='undefined'?lumen.dress(im,w,h):{im,w,h,pad:0};
+  c.drawImage(s.im,Math.floor(x-s.w/2),Math.floor(y+s.pad-s.h),Math.ceil(s.w),Math.ceil(s.h))
+ }
  c.restore();
  if(!p.id&&!p.who&&!p.mon)fieldNature.plant(p,t,x,y,w,h,u);
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
@@ -390,9 +393,11 @@ function renderMap(t){
  }
  c.globalAlpha=1;
  fieldNature.finish(t,X,Y,u,view,palX);
+ if(typeof lumen!=='undefined')lumen.soften(!!view);
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
+ if(typeof lumen!=='undefined')lumen.soften(false);
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.atmosphere(t,view);
  const showingRoute=targetTile||fieldHands.preview()||fieldHands.aiming()||wayfinder.draw(t,X,Y,u,view,focus);
  drawFieldLabels(tags,focus,t,u);

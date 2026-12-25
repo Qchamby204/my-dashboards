@@ -145,7 +145,7 @@ function havenSky(t,X,Y,u){
   for(let n=0;n<19;n++){
    const y=(rd(n,31)*h-t*.018%(h+35)+h+35)%(h+35),x=rd(n,17)*w+12*Math.sin(n+t*.001);
    if(Math.abs(x-w/2)<u*2&&Math.abs(y-h/2)<u*3)continue;
-   halo(x,y,14,'#ffdb70cc');c.fillStyle='#fff6bf';c.fillRect(x-2,y-4,5,7)
+   const r=2.6+rd(n,8)*2.4;halo(x,y,r*4.6,'#ffc85fb8');c.fillStyle='#ff9f3c';c.beginPath();c.moveTo(x-r*.72,y+r);c.quadraticCurveTo(x-r*1.35,y-r*1.5,x,y-r*1.6);c.quadraticCurveTo(x+r*1.35,y-r*1.5,x+r*.72,y+r);c.closePath();c.fill();c.fillStyle='#fff3b4';c.beginPath();c.ellipse(x,y+r*.2,r*.55,r*.8,0,0,7);c.fill()
   }
   if(S.haven?.ending&&!still)for(let n=0;n<2;n++){
    const k=t/2100+n*.5,a=k%1,x=w*(n?.76:.22),y=h*(.21+rd(Math.floor(k),n)*.2);

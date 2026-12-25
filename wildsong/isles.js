@@ -73,6 +73,20 @@ function trialOutcome(s,action){
  return {dealt,taken,enemy,hp:Math.max(0,Math.min(100,hp+restored)-taken),
   rival:Math.min(s.max,enemy+recovered),sparks:charge,counter,guard,burst}
 }
+// Apply a timed strike or parry to an exchange that is already forecast.
+function timedOutcome(s,out,own,grade){
+ if(!grade||grade==='early')return;
+ const before=out.hp>0?out.hp+out.taken:s.hp;
+ if(own){
+  const bonus=Math.round(out.dealt*(pulse.boost(grade)-1));
+  out.enemy=Math.max(0,out.enemy-bonus);out.rival=Math.max(0,out.rival-bonus);
+  // A finishing strike lands before the rival can answer.
+  if(!out.enemy){out.rival=0;out.hp=before;out.taken=0}
+ }else{
+  out.taken=Math.round(out.taken*pulse.shield(grade));out.hp=Math.max(0,before-out.taken);
+  if(grade==='perfect')out.sparks=Math.min(3,out.sparks+1)
+ }
+}
 function islandTour(start=0,match=null){
  const origin=document.activeElement,cup=match?.relay;
  let current=null,i=start,view='chart',touch,press,forecast;
@@ -272,6 +286,7 @@ function islandTour(start=0,match=null){
    </footer>
   </div>`,match?leaveMatch:()=>go(i),'trialAction0');
   current=s;s.stage=$('field');
+  if(typeof heft!=='undefined')heft.size(s.id,s.foe);
   $('isleRoot').tabIndex=-1;
   for(let k=0;k<3;k++)commandButton(s,k);
   if(cup)$('relaySwap').onclick=()=>{if(usable(s)&&relayCanSwitch(s))bench(s)};
@@ -322,7 +337,7 @@ function islandTour(start=0,match=null){
   await wait(motionLow?380:680);
   src.classList.remove('trialRise')
  }
- async function hit(s,own,burst,block,change){
+ async function hit(s,own,burst,block,change,out=null){
   const src=$(own?'friend':'enemy'),dst=$(own?'enemy':'friend');
   const id=own?s.id:s.foe,targetId=own?s.foe:s.id;
   if(s.custom&&burst&&!(own?s.usRaised:s.themRaised)&&(mythicArt(id)||finalStarter(id))){
@@ -335,6 +350,9 @@ function islandTour(start=0,match=null){
   if(guard)guard.classList.add('braced');
   if(s.custom)$('trialTell').className='trialTell';
   $('trialTell').textContent=(s.custom?(own?'You':'Rival'):names[id])+' · '+(burst?(m.name||'Signature'):'Strike');
+  // Counters are automatic. Every other unblocked exchange can be timed.
+  const ring=out&&!block&&typeof pulse!=='undefined'?pulse.open({own,type:m.t,hit:big?pulse.contact(own,m,id,true,false,true):battleMotion.hit}):null;
+  if(ring){await ring.lead;if(!usable(s))return}
   const special=big&&wildRush.play(own,id,targetId,block,true);
   if(special)await special;
   else if(big){
@@ -349,6 +367,7 @@ function islandTour(start=0,match=null){
    if(plan)battleMotion.respond(dst,targetId,plan)
   }
   if(!usable(s))return;
+  if(ring)timedOutcome(s,out,own,pulse.land(ring));
   const prev=own?s.rival:s.hp;
   change();health(s);
   if(!(own?s.rival:s.hp)){battleCoda.down(!own,targetId,m.t);dst.classList.add("ko")}
@@ -368,12 +387,12 @@ function islandTour(start=0,match=null){
   const {ward,heavy,awake}=trialIntent(s),out=trialOutcome(s,k);
   if(s.practice&&out.burst)s.usedSignature=true;
   if(!out.guard){
-   await hit(s,true,out.burst,ward&&!out.burst,()=>{s.rival=out.enemy});
+   await hit(s,true,out.burst,ward&&!out.burst,()=>{s.rival=out.enemy},out);
    if(!usable(s))return
   }
   // The rival still hits the guard before a finishing counter lands.
   if((out.enemy||out.counter)&&!ward){
-   await hit(s,false,heavy,out.guard,()=>{s.hp=out.hp});
+   await hit(s,false,heavy,out.guard,()=>{s.hp=out.hp},out);
    if(!usable(s))return
   }
   if(out.counter){

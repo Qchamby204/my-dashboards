@@ -4,6 +4,14 @@
 
 Eight tide gates have cut the young off from their families. Follow Captain Ada’s last warning across eight islands, earn the crests and find out why Orison refuses to leave the last crossing. Choose from three partners and discover 282 wildlings.
 
+## Timed hits
+
+A ring closes on the target whenever a move lands. Tap when the rings meet. A perfect hit deals 20% more damage, up to 32% on a streak, and adds one Charge. When the ring sits on your partner, a perfect tap parries: you take 35% of the damage and gain one Charge. A good tap is worth 10% more damage or 30% less. Missing or ignoring the ring always gives the ordinary result, so damage forecasts stay honest. Story has the widest timing window and Veteran the narrowest. Strong timing earns an S, A or B rank and bonus coins after a campaign win. In the Arena, Cup, Showdown, First Clash and Keeper trials a perfect parry adds a spark. Turn the rings off under **Settings and saves → Timed hits**. Fast battle pace and reduced motion skip them.
+
+Wildlings in the grass look up and look away. An open eye means it is watching. Choose **Meet** while its eyes are closed to surprise it: it loses its first turn and you start with one extra Charge.
+
+`pulse.js` owns timing, `heft.js` impact and creature scale, `lumen.js` island lighting and `stalk.js` the grass encounters. Run `node tests/pulse.cjs` after changing them.
+
 ## Play Showdown
 
 [Open Showdown](https://qchamby204.github.io/my-dashboards/wildfront/#showdown) or go to **Arena → Showdown**. Eleven duels pair the six starter evolutions with sixteen featured wildlings. Swipe to browse, tap the counter to pick a match, or swap sides to try the rival. You start with two sparks and the rival opens with a heavy hit. Trade signatures for a fast start or guard to counter and build a full charge. Each fighter has 150 HP. Your tally lasts until you leave Showdown. Neither save slot is used.

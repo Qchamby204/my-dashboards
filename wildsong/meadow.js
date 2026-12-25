@@ -60,6 +60,7 @@ const wildMeadow=(()=>{
   if(!p||!free()||board!==map||owner!==S||island!==S.i||!spots.includes(p)||distance(p)>1||
     !present(p)||!stepPool(p.x,p.y).includes(p.mon))return null;
   p.rest=S.steps+24;
+  if(typeof stalk!=='undefined')stalk.note(p);
   return p.mon
  }
  function meet(p=near){
@@ -145,6 +146,7 @@ const wildMeadow=(()=>{
    }
   }
   c.restore();
+  if(typeof stalk!=='undefined')stalk.draw(p,t,px,py-h-u*.16,u,dist);
   if(!(c.globalAlpha<.34))touchpoints.mark(p,px,py,w,h)
  }
  return {populate,draw,tap,nearest,meet,arrive,preview:()=>reveal(nearest(0))}

@@ -1,0 +1,192 @@
+'use strict';
+// Timed strikes and parries. One ring closes on the exact frame a hit lands.
+// Timing is upside only: ignoring the ring always gives the ordinary hit, so
+// forecasts, balance and players who prefer pure turn-based play are unchanged.
+const pulse=(()=>{
+ const reaction=70;            // Close slightly early so the tap reads as the cause of the hit.
+ const windows=()=>S?.veteran&&mode==='battle'?[56,125]:S?.standard&&mode==='battle'?[68,150]:[84,180];
+ const words={perfect:['Perfect!','Parry!'],good:['Good','Blocked'],early:['Early','Early']};
+ let on=true,live=null,run=0,taught=0,best=0;
+ const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+ function boot(){
+  try{
+   on=localStorage.getItem('ws.pulse')!=='off';
+   taught=Number(localStorage.getItem('ws.pulseTaught'))||0;
+   best=Number(localStorage.getItem('ws.pulseBest'))||0
+  }catch{}
+ }
+ const ready=()=>on&&!quick&&!motionLow&&typeof requestAnimationFrame==='function'&&!!$('field')?.getBoundingClientRect;
+ // Every attack path has a fixed contact time. Find the one this hit will use.
+ function contact(own,m,id,heavy,finale,signature){
+  if(finale)return 780;
+  if(!signature)return battleMotion.hit;
+  const art=starters.includes(id)?firstStrikes.warm(id):wildRush.warm(id,isAlt(own,id));
+  if(art?.every?.(loaded))return starters.includes(id)?(heavy?779:560):(heavy||wildRush.feature(id)?1320:930)*.59;
+  return hasCoilPose(id)?780:battleMotion.hit
+ }
+ const loaded=f=>!f||f.naturalWidth>0;
+ const isAlt=(own,id)=>hasCoilPose(id)&&surgeActive($(own?'friend':'enemy')?.querySelector?.('.actor'));
+ // own: you are attacking. Otherwise the ring sits on your partner to parry.
+ function open({own,type,hit}){
+  close();
+  if(!ready())return null;
+  const field=$('field'),box=field.getBoundingClientRect(),el=$(own?'enemy':'friend');
+  if(!el||!box.width)return null;
+  const a=battleMotion.anchor(el.getBoundingClientRect(),box);
+  const r=Math.max(34,Math.min(62,a.size*.27)),size=Math.ceil(r*5.4);
+  const cv=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1);
+  cv.className='pulseRing';cv.width=cv.height=size*d;
+  // Keep the whole ring on screen, even for a fighter near the edge.
+  const x=lim(a.x,r*1.35,box.width-r*1.35),y=lim(a.y,r*1.35,box.height-r*1.35);
+  cv.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(x-size/2)+'px;top:'+(y-size/2)+'px';
+  const z=cv.getContext('2d');if(!z)return null;
+  z.scale(d,d);field.append(cv);
+  const total=Math.max(hit+(own?150:210),own?860:960)+(taught<3?220:0),start=performance.now();
+  const ring={own,type,x,y,r,cv,z,size,start,close:start+total-reaction,land:start+total,grade:null,field,
+   lead:new Promise(ok=>setTimeout(ok,Math.max(0,total-hit)))};
+  if(taught<4){
+   const tip=document.createElement('div');tip.className='pulseTip';
+   tip.textContent=own?'Tap when the rings meet':'Tap to parry';
+   tip.style.cssText='left:'+lim(x,96,box.width-96)+'px;top:'+(box.height<340?Math.max(6,y-r*2.05):Math.min(box.height-34,y+r*1.62))+'px';
+   field.append(tip);ring.tip=tip
+  }
+  live=ring;requestAnimationFrame(now=>paint(ring,now));
+  return ring
+ }
+ function paint(s,now){
+  if(!s.cv.isConnected)return;
+  const {z,size,r,own}=s,c=size/2,ink=accents[s.type],k=lim((now-s.start)/(s.close-s.start),0,1.25);
+  const [perfect]=windows(),near=Math.abs(now-s.close)<perfect;
+  if(s.grade||now>s.land+60){
+   const v=lim((now-(s.done||s.land))/260,0,1);
+   if(v>=1||!s.grade){s.cv.remove();return}
+   z.clearRect(0,0,size,size);z.globalAlpha=1-v;
+   z.strokeStyle=s.grade==='perfect'?'#ffe066':s.grade==='good'?'#fffbe0':'#9fb0c8';
+   z.lineWidth=(s.grade==='perfect'?9:5)*(1-v)+.5;
+   z.beginPath();z.arc(c,c,r*(1+v*(s.grade==='early'?.12:.85)),0,7);z.stroke();
+   if(s.grade==='perfect')for(let j=0;j<12;j++){
+    const a=j*Math.PI/6+.2,i=r*(1.05+v*.5),o=r*(1.25+v*1.1);
+    z.lineWidth=4*(1-v)+.5;z.beginPath();z.moveTo(c+Math.cos(a)*i,c+Math.sin(a)*i);z.lineTo(c+Math.cos(a)*o,c+Math.sin(a)*o);z.stroke()
+   }
+   z.globalAlpha=1;requestAnimationFrame(t=>paint(s,t));return
+  }
+  z.clearRect(0,0,size,size);
+  const enter=lim((now-s.start)/140,0,1);z.globalAlpha=enter;
+  // The target: a dark keyline keeps it legible over any painted arena.
+  z.lineWidth=8;z.strokeStyle='#07132ecc';z.beginPath();z.arc(c,c,r,0,7);z.stroke();
+  z.lineWidth=near?6:3.4;z.strokeStyle=near?'#ffe066':'#ffffff';z.beginPath();z.arc(c,c,r,0,7);z.stroke();
+  if(!own){ // A parry has shield notches, so the two rings never look alike.
+   for(let j=0;j<4;j++){const a=j*Math.PI/2+Math.PI/4;
+    z.lineWidth=4;z.strokeStyle=near?'#ffe066':'#8fe6ff';z.beginPath();z.moveTo(c+Math.cos(a)*r*.8,c+Math.sin(a)*r*.8);z.lineTo(c+Math.cos(a)*r*1.12,c+Math.sin(a)*r*1.12);z.stroke()}
+  }
+  const q=1+(1-Math.min(1,k))*1.45-Math.max(0,k-1)*.8,rr=r*q;
+  z.lineWidth=9;z.strokeStyle='#07132e99';z.beginPath();z.arc(c,c,rr,0,7);z.stroke();
+  z.lineWidth=5;z.strokeStyle=near?'#fff6b8':ink;
+  for(let j=0;j<4;j++){const a=j*Math.PI/2+k*1.9;z.beginPath();z.arc(c,c,rr,a,a+1.36);z.stroke()}
+  z.globalAlpha=1;
+  requestAnimationFrame(t=>paint(s,t))
+ }
+ function tap(now=performance.now()){
+  const s=live;
+  if(!s||s.grade||now>s.land)return false;
+  // A stray tap from choosing the move must not spend this chance.
+  if(now-s.start<170)return true;
+  const off=Math.abs(now-s.close),[perfect,good]=windows();
+  s.grade=off<=perfect?'perfect':off<=good?'good':'early';s.done=now;
+  if(taught<9){taught++;store('ws.pulseTaught',taught)}
+  s.tip?.remove();shout(s);
+  if(s.grade==='perfect'){
+   seaScore.fx('anvil',12,.2,.085,0,5);seaScore.fx('block',7,.08,.05);
+   try{navigator.vibrate?.(14)}catch{}
+  }else if(s.grade==='good')seaScore.fx('block',4,.09,.06);
+  else seaScore.fx('sand',-5,.08,.03);
+  return true
+ }
+ function shout(s){
+  const el=document.createElement('div');el.className='pulseWord '+s.grade;
+  const next=s.grade==='perfect'?run+1:0;
+  el.innerHTML='<b>'+words[s.grade][s.own?0:1]+'</b>'+(next>1?'<i>'+next+' in a row</i>':'');
+  const w=s.field.getBoundingClientRect().width;
+  el.style.left=lim(s.x,86,w-86)+'px';el.style.top=Math.max(64,s.y-s.r*1.7)+'px';
+  s.field.append(el);setTimeout(()=>el.remove(),920)
+ }
+ // Settle the ring on contact. Returns the grade and advances the streak.
+ function land(s){
+  if(!s)return null;
+  if(live===s)live=null;
+  s.tip?.remove();
+  if(s.grade==='perfect'){run++;if(run>best){best=run;store('ws.pulseBest',best)}}
+  else run=0;
+  return s.grade
+ }
+ function close(){if(live){live.cv.remove();live.tip?.remove();live=null}}
+ const boost=g=>g==='perfect'?1.2+Math.min(3,Math.max(0,run-1))*.04:g==='good'?1.1:1;
+ const shield=g=>g==='perfect'?.35:g==='good'?.7:1;
+ function toggle(){on=!on;store('ws.pulse',on?'on':'off');close()}
+ // One listener for the whole game. It only consumes input while a ring is up.
+ function down(e){
+  if(!live||live.grade||e.isPrimary===false||e.button>0)return;
+  if(e.target.closest?.('#isleExit,.duelTools,#tools'))return;
+  if(tap()){e.preventDefault();e.stopPropagation()}
+ }
+ function key(e){
+  if(!live||e.repeat||![' ','Enter'].includes(e.key))return;
+  if(tap()){e.preventDefault();e.stopImmediatePropagation()}
+ }
+ if(document.addEventListener&&typeof window!=='undefined'){
+  document.addEventListener('pointerdown',down,true);window.addEventListener?.('keydown',key,true)
+ }
+ boot();
+ return {open,tap,land,close,contact,boost,shield,toggle,ready,reset:()=>{run=0},get on(){return on},get run(){return run},get best(){return best}}
+})();
+
+// Campaign battles. The ring wraps the strike, and its grade is applied inside
+// the shared damage path so shields, phases and "leave at 1 HP" rules still win.
+const pulseDuel=(()=>{
+ let grade=null,side=true;
+ const strike=battleStrikeFx,hurt=tacticalDamage,end=finish,report=battleReport.show,note=msg;
+ let medal='';
+ battleStrikeFx=async function(own,m){
+  grade=null;side=own;
+  const id=(own?ally():opponent()).id,blocked=!own&&B.guarding;
+  let ring=null;
+  if(m.p&&!blocked&&!(!own&&B.them.reversed===B.turn)){
+   const heavy=!!(own?B.powered:heavyTurn()),signature=m.key==='s'+id||!own&&legendFight()&&heavy&&hasCoilPose(id);
+   try{ring=pulse.open({own,type:m.t,hit:pulse.contact(own,m,id,heavy,!!m.finale,signature)})}
+   catch(err){console.warn('Wildfront timing ring skipped',err)}
+  }
+  const fight=B;
+  if(ring)await ring.lead;
+  if(B!==fight)return;
+  await strike(own,m);
+  if(!ring||B!==fight)return;
+  grade=pulse.land(ring);
+  const log=B.pulse??={n:0,perfect:0,good:0};
+  log.n++;if(grade==='perfect')log.perfect++;if(grade==='good')log.good++;
+  if(grade==='perfect')B.h=Math.min(4,B.h+1)
+ };
+ tacticalDamage=function(own,dmg,powered,m,preview=false){
+  if(!preview&&grade&&own===side){dmg*=own?pulse.boost(grade):pulse.shield(grade);grade=null}
+  return hurt(own,dmg,powered,m,preview)
+ };
+ function rank(log){
+  if(!log||log.n<2)return null;
+  const v=(log.perfect+log.good*.55)/log.n;
+  return v>=.85?['S',40]:v>=.62?['A',22]:v>=.38?['B',10]:null
+ }
+ finish=function(result,paid=false){
+  medal='';
+  const mark=!paid&&B?.kind!=='echo'&&(result==='win'||result==='caught')?rank(B?.pulse):null;
+  if(mark){
+   const coins=mark[1]+S.i*2;S.coins+=coins;
+   medal='<div class="pulseRank rank'+mark[0]+'"><b>'+mark[0]+'</b><span><strong>'+B.pulse.perfect+' perfect · '+B.pulse.good+' good</strong><small>Timing bonus · +'+coins+' coins</small></span></div>'
+  }
+  return end(result,paid)
+ };
+ battleReport.show=function(o){const extra=medal+(o.extra||'');medal='';return report({...o,extra})};
+ msg=function(title,html,...rest){
+  if(medal&&html.includes('class="mt"')){html=medal+html;medal=''}
+  return note(title,html,...rest)
+ };
+ return {rank}
+})();
