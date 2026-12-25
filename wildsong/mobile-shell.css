@@ -7844,3 +7844,45 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 #field.onSet :is(#match,#allyBox,#foeBox .stageOutlook){transition:opacity .3s,transform .3s}
 #field.onSet.inShot :is(#match,#allyBox){opacity:0;transform:translateY(8px)}
 #field.onSet.inShot #foeBox .stageOutlook{opacity:0}
+/* moments.css */
+/* The big moments: evolution, befriending, legends, face-offs and the win. */
+#game .fight.momentWide{background:#050814}
+#game .fight.momentWide #field{position:absolute!important;inset:0;width:100%;height:100%;z-index:45;background:#050814!important}
+#game .fight.momentWide #field:before{opacity:0}
+#game .fight.momentOn :is(#match,#allyBox,#foeBox,#pennant,.versus,.stageCast){opacity:0!important;pointer-events:none;transition:opacity .18s}
+.momentTap{position:absolute;inset:0;z-index:70;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;color:#fff8e2;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.momentTap span{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,calc(env(safe-area-inset-top) + 8px));padding:9px 15px;border-radius:99px;background:#07132e8c;font:800 14px/1 Nunito,system-ui,sans-serif;opacity:0;transition:opacity .3s}
+.momentTap.open span{opacity:.86}
+.momentTap:focus-visible span{outline:3px solid #ffe4aa}
+.momentTitle{position:absolute;inset:auto 0 max(9%,calc(env(safe-area-inset-bottom) + 34px));z-index:46;padding:0 16px;text-align:center;pointer-events:none;color:#fff8e2;--n:9}
+.momentTitle small{display:block;font:800 16px/1.2 Nunito,system-ui,sans-serif;color:#fff8e2;text-shadow:0 0 3px #050b1e,0 1px 2px #050b1e,0 2px 9px #050b1e;animation:momentSmall .5s .2s ease-out both}
+.momentTitle b{display:block;margin-top:2px;font:900 min(17vw,calc(150vw / var(--n)),13vh,104px)/1 Voyage,serif;color:#fff6d6;white-space:nowrap;filter:drop-shadow(0 5px 0 #050b1ea8)}
+.momentTitle b i{display:inline-block;font-style:normal;-webkit-text-stroke:.13em #07132e;paint-order:stroke fill;transform-origin:50% 100%;animation:momentLetter .46s calc(var(--i)*34ms) cubic-bezier(.16,1.4,.35,1) both}
+.momentTitle:after{content:'';display:block;width:min(62vw,340px);height:3px;margin:9px auto 0;border-radius:9px;background:linear-gradient(90deg,transparent,var(--ink) 18% 82%,transparent);animation:momentRule .55s .18s cubic-bezier(.2,.9,.2,1) both}
+.momentTitle.west{text-align:left}.momentTitle.east{text-align:right}
+.momentTitle.west:after{margin-left:0;background:linear-gradient(90deg,var(--ink) 60%,transparent)}
+.momentTitle.east:after{margin-right:0;background:linear-gradient(270deg,var(--ink) 60%,transparent)}
+.momentTitle:is(.west,.east) b{font-size:min(13vw,calc(120vw / var(--n)),11vh,84px)}
+.momentTitle.out{opacity:0;transition:opacity .22s}
+.momentTitle.field{bottom:5%}
+.momentTitle.field b{font-size:min(14vw,calc(120vw / var(--n)),9vh,84px)}
+@keyframes momentLetter{from{opacity:0;transform:translateY(46%) scale(.7,1.7)}55%{opacity:1}}
+@keyframes momentSmall{from{opacity:0;transform:translateY(8px)}}
+@keyframes momentRule{from{transform:scaleX(0);opacity:0}}
+.momentPlace{position:absolute;inset:0;z-index:69;display:grid;place-items:center;background:#050814;color:#fff6d6;text-align:center;transition:opacity .32s;pointer-events:none}
+.momentPlace p{margin:0;font:900 clamp(26px,8vw,44px)/1.1 Voyage,serif;animation:momentSmall .4s ease-out both}
+.momentPlace.out{opacity:0}
+.momentCut{position:absolute;inset:0;z-index:68;background:var(--ink,#fff);opacity:0;pointer-events:none}
+/* Evolution plays on the island set, behind the same words and buttons. */
+.riseStage.riseSet>#setpiece{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:1;transition:opacity .25s}
+.riseStage.riseSet:not(.setLit)>#setpiece{opacity:0}
+.riseStage.riseSet::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#050b1eb0,transparent 17%,transparent 52%,#050b1ed9 78%,#050b1e);opacity:.55;transition:opacity .5s}
+.riseStage.riseSet.risen::after{opacity:1}
+.riseStage.riseSet .riseTheatre{visibility:hidden}
+.riseStage.riseSet .skipRise{opacity:0;pointer-events:none}
+.riseStage.riseSet.mayskip .skipRise{opacity:1;pointer-events:auto;transition:opacity .3s}
+@media(orientation:landscape) and (max-height:680px),(min-aspect-ratio:3/2){
+ .riseStage.riseSet::after{background:linear-gradient(90deg,transparent 42%,#050b1ecc 66%,#050b1ef2)}
+ .riseStage.riseSet>.momentTitle{inset:auto 0 9%}
+}
+@media(prefers-reduced-motion:reduce){.momentTitle *,.momentTitle:after,.momentPlace p{animation:none!important}}

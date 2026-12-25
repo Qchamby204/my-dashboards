@@ -44,8 +44,8 @@ names=['index.html','trailrun.html','captains.html','camp.html','harbour.html','
 for item in re.findall(r'(?:src|href)="([^"]+)"',source):
     if item not in names:names.append(item)
 for item in sorted(here.rglob('*')):
-    if item.suffix not in ('.svg','.ttf','.webp','.png','.mp3'): continue
     name=item.relative_to(here).as_posix()
+    if item.suffix not in ('.svg','.ttf','.webp','.png','.mp3') and not (name.startswith('stage/') and item.suffix in ('.jpg','.json')): continue
     if name.startswith('front/') and not re.fullmatch(r'front/[369](?:-attack|-awake|-coil)?\.webp',name):continue
     if name.startswith('voices/') and not re.fullmatch(r'voices/[45](?:-attack)?\.webp',name):continue
     if name not in [n.split('?')[0] for n in names]:

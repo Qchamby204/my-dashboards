@@ -20,7 +20,8 @@ const setpiece=(()=>{
  vec3 glow(vec3 a,vec4 L,vec3 p,float fl){float d=length((w-p)*vec3(1.,1.6,1.));a*=1.+L.rgb*L.a/(1.+d*d*.75);return a+fl*L.rgb*L.a*.09/(1.+d*d*.55);}
  void main(){vec2 u=vec2((443.5+600.*w.x/w.z)/887.,((hz+600.*(2.2-w.y)/w.z)-rg.x)/(rg.y-rg.x));
   if(cut>.5&&(u.y<0.||u.y>1.||u.x<0.||u.x>1.))discard;
-  vec4 a=texture(t,u,blur+(cut<.5&&rg.z<.5?smoothstep(-.01,.08,-u.y)*7.:0.));if(cut<.5)a.a=1.;
+  float up=max(0.,-u.y);if(cut<.5&&rg.z<.5&&up>0.)u.y=up*.1;
+  vec4 a=texture(t,u,blur+smoothstep(0.,.3,up)*5.);if(cut<.5)a.a=1.;else a.a*=mix(1.,smoothstep(0.,.07,u.y),rg.w);
   a.rgb=mix(a.rgb,vec3(dot(a.rgb,vec3(.3,.59,.11))),wash.a)*wash.rgb;
   a.rgb=glow(glow(a.rgb,lite,lp,rg.z),lite2,lp2,rg.z);
   if(rg.z>.5)a.rgb*=smoothstep(2.2,5.2,w.z)*.55+.45;
@@ -38,11 +39,11 @@ const setpiece=(()=>{
  precision mediump float;in vec2 v;uniform sampler2D t;uniform vec2 d;uniform float cut;out vec4 o;
  void main(){vec3 s=vec3(0.);float n=0.;for(int i=-4;i<=4;i++){float g=exp(-float(i*i)/7.);vec3 a=texture(t,v+d*float(i)*1.4).rgb;if(cut>0.)a*=smoothstep(cut,cut+.3,max(a.r,max(a.g,a.b)));s+=a*g;n+=g;}o=vec4(s/n,1.);}`;
  const FINAL=`#version 300 es
- precision highp float;in vec2 v;uniform sampler2D t,b1,b2;uniform float ab,fl,zoom,bars,seed,drain;uniform vec2 hp;uniform vec3 fc;out vec4 o;
+ precision highp float;in vec2 v;uniform sampler2D t,b1,b2;uniform float ab,fl,zoom,bars,seed,drain,bloom;uniform vec2 hp;uniform vec3 fc;out vec4 o;
  float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){vec2 d=v-hp;vec3 a;
   if(zoom>.002||ab>.001){a=vec3(0.);for(int i=0;i<6;i++){float k=1.-zoom*float(i)/6.;vec2 u=hp+d*k;a+=vec3(texture(t,u+d*ab).r,texture(t,u).g,texture(t,u-d*ab).b);}a/=6.;}else a=texture(t,v).rgb;
-  a=min(a,vec3(1.));a+=texture(b1,v).rgb*.3+texture(b2,v).rgb*.32;a=min(a/(1.+max(vec3(0.),a-.8)*.55),vec3(1.));
+  a=min(a,vec3(1.));a+=(texture(b1,v).rgb*.3+texture(b2,v).rgb*.32)*bloom;a=min(a/(1.+max(vec3(0.),a-.8)*.55),vec3(1.));
   vec2 q=v-.5;a*=1.-dot(q,q)*.72;a=mix(a,a*a*(3.-2.*a),.26);a=mix(a,vec3(dot(a,vec3(.3,.59,.11))),drain);a=mix(a,fc,fl);
   a+=(n(v+seed)-.5)*.016;if(v.y<bars||v.y>1.-bars)a=vec3(.012,.015,.04);o=vec4(a,1.);}`;
 
@@ -52,6 +53,17 @@ const setpiece=(()=>{
  // index.json maps each painting in the game to its set.
  const setFor=()=>api.venues[duelStage()]??api.lair?.(duelStage())??null;
 
+ // Keep the two latest sets in memory. The map asks for its island early,
+ // so a battle can open directly on it.
+ const stock=new Map();
+ function supply(venue){
+  if(stock.has(venue))return stock.get(venue);
+  const dir=home+'stage/'+venue+'/',job=(async()=>{
+   const r=await fetch(dir+'set.json');if(!r.ok)throw Error('set');const plan=await r.json();
+   const pic=n=>(n==='veil'?plan.veil:plan.rows[n])?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
+   return {plan,pics:await Promise.all(['far','floor','mid','tall','veil'].map(pic))}})();
+  stock.set(venue,job);job.catch(()=>stock.delete(venue));while(stock.size>2)stock.delete(stock.keys().next().value);return job
+ }
  // ---- drawing helpers, all bound to one stage
  function Stage(field,venue){
   const canvas=document.createElement('canvas');canvas.id='setpiece';canvas.setAttribute('aria-hidden','true');
@@ -112,16 +124,14 @@ const setpiece=(()=>{
   const un=(px,py,z)=>[(px-midX)*z/fid,eye-(py-s.set.horizon)*z/fid,z];
   const edge=x=>{const b=s.set.bot;for(let i=1;i<b.length;i++)if(x<=b[i][0]){const p=b[i-1],q=b[i];return mixN(p[1],q[1],(x-p[0])/(q[0]-p[0]||1))}return b[b.length-1][1]};
   s.load=async()=>{
-   const plain=typeof venue==='object',dir=home+'stage/'+venue+'/',set=s.set=plain?structuredClone(venue.set):await fetch(dir+'set.json').then(r=>{if(!r.ok)throw Error('set');return r.json()});
-   const b=set.bot,slope=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]||1);
+   const {plan,pics}=typeof venue==='object'?{plan:venue.set,pics:await artReady(venue.src).then(i=>[i,i])}:await supply(venue);if(s.dead)return;
+   const set=s.set=structuredClone(plan),[far,floor,mid,tall,veil]=pics,b=set.bot,slope=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]||1);
    b.unshift([-300,cap(slope(b[0],b[1],-300),b[0][1]-6,b[0][1]+34)]);b.push([1190,cap(slope(b[b.length-2],b[b.length-1],1190),b[b.length-1][1]-6,b[b.length-1][1]+34)]);
-   const pic=n=>plain?n==='far'||n==='floor'?artReady(venue.src):null:set.rows[n==='veil'?'floor':n]||n==='veil'?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
-   const [far,floor,mid,tall,veil]=await Promise.all(['far','floor','mid','tall','veil'].map(pic));if(s.dead)return;
    T.far=s.texture(far,{mirror:true,pre:false});T.floor=s.texture(floor,{mirror:true,pre:false});if(mid)T.mid=s.texture(mid,{pre:false});if(tall)T.tall=s.texture(tall,{pre:false});if(veil){T.veil=s.texture(veil);s.veil=veil.width/veil.height}
    const Z=x=>eye*fid/Math.max(8,edge(x)-set.horizon);
    // Below the ramp the view leans in to meet the floor, so water and stairs
    // never slide against the edge when the camera moves.
-   grid('far',90,36,(i,j)=>{const px=-3600+i*8100,py=-420+j*720,e=edge(cap(px,-300,1190)),k=set.ramp?cap((py-set.ramp)/(e-set.ramp)):0;return un(px,py,1/((1-k)/38+k/Z(cap(px,-300,1190))))});
+   grid('far',90,60,(i,j)=>{const px=-3600+i*8100,py=-1100+j*1400,e=edge(cap(px,-300,1190)),k=set.ramp?cap((py-set.ramp)/(e-set.ramp)):0;return un(px,py,1/((1-k)/38+k/Z(cap(px,-300,1190))))});
    grid('floor',60,24,(i,j)=>{const px=-300+i*1490,z1=Z(px);return [(px-midX)*z1/fid,0,mixN(1.2,z1+.05,j)]});
    if(mid)grid('mid',80,1,(i,j)=>{const px=i*887;return un(px,mixN(set.rows.mid[0],set.rows.mid[1],j),Z(px))});
    if(tall){const [n,f]=set.tallDepth||[8.6,13.6],[y0,y1]=set.rows.tall;grid('tall',20,12,(i,j)=>{const px=i*887,py=mixN(y0,y1,j);return un(px,py,mixN(n,f,smooth(0,170,py)))})}
@@ -132,7 +142,7 @@ const setpiece=(()=>{
    const hero=s.hero,foe=s.foe;hero.pose(t,dt);foe.pose(t,dt);
    const {sh,wind,dof}=K,flick=.86+.1*Math.sin(t*9.3)+.06*Math.sin(t*23);
    gl.bindFramebuffer(gl.FRAMEBUFFER,F.main.f);gl.viewport(0,0,W,H);gl.clearColor(.03,.04,.12,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
+   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n==='tall'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
     gl.uniform4f(u.lite,...hero.ink,hero.light*L*flick);gl.uniform3f(u.lp,hero.bx,hero.by*.6+.2,hero.z);gl.uniform4f(u.lite2,...foe.ink,foe.light*L*flick);gl.uniform3f(u.lp2,foe.bx,foe.by*.6+.2,foe.z);gl.drawArrays(gl.TRIANGLES,0,mesh[n].n)};
    layer('far',0,.3+dof*1.9,0);layer('tall',1,.2+dof*2,.25);layer('floor',0,-.4+dof*.4,.8);layer('mid',1,dof*2,.5);
    gl.blendFunc(gl.ONE,gl.ONE);
@@ -156,7 +166,7 @@ const setpiece=(()=>{
    const bl=(to,from,dx,dy,cut)=>pass(to,[from],P.blur,u=>{gl.uniform1i(u.t,0);gl.uniform2f(u.d,dx/to.w,dy/to.h);gl.uniform1f(u.cut,cut)});
    bl(F.a,F.main,1,0,.78);bl(F.b,F.a,0,1,0);bl(F.c,F.b,1.6,0,0);bl(F.d,F.c,0,1.6,0);
    const v=s.act?.own===false?hero:foe,hp=project(MV,[v.bx,v.by,v.z]),since=t-s.hitAt,flash=since>=0&&since<.08?.2*s.power*(1-since/.1):0;
-   pass(null,[F.main,F.b,F.d],P.final,u=>{gl.uniform1i(u.t,0);gl.uniform1i(u.b1,1);gl.uniform1i(u.b2,2);gl.uniform1f(u.ab,.016*sh+.003*wind);gl.uniform1f(u.zoom,.05*sh+K.rush);gl.uniform1f(u.fl,flash);gl.uniform3f(u.fc,1,.9,.75);gl.uniform1f(u.bars,.04*K.bars);gl.uniform2f(u.hp,hp[0]/s.cssW,1-hp[1]/s.cssH);gl.uniform1f(u.seed,t%1);gl.uniform1f(u.drain,s.drain||0)});
+   pass(null,[F.main,F.b,F.d],P.final,u=>{gl.uniform1i(u.t,0);gl.uniform1i(u.b1,1);gl.uniform1i(u.b2,2);gl.uniform1f(u.bloom,set.bloom??1);gl.uniform1f(u.ab,.016*sh+.003*wind);gl.uniform1f(u.zoom,.05*sh+K.rush);gl.uniform1f(u.fl,flash);gl.uniform3f(u.fc,1,.9,.75);gl.uniform1f(u.bars,.04*K.bars);gl.uniform2f(u.hp,hp[0]/s.cssW,1-hp[1]/s.cssH);gl.uniform1f(u.seed,t%1);gl.uniform1f(u.drain,s.drain||0)});
   };
   const Z0=(px,py)=>{const m=s.set.rows.mid;return m&&py>=m[0]-4?eye*fid/Math.max(8,edge(px)-HZ()):30};
   const MOTES={petal:['petal',2],ember:['dot',1],snow:['dot',2],spark:['dot',1],leaf:['leaf',2],bubble:['bubble',1],dust:['dot',2],star:['star',1]};
@@ -321,7 +331,8 @@ const setpiece=(()=>{
    s.arrived=s.load().catch(err=>{console.warn('Wildfront set missing',err);api.leave(s)});s.loop()},
   cast(){if(!L||!B)return;const a=ally(),e=opponent();L.hero.wear(a.id,!!(isAscended(a)||finalStarter(a.id)&&surgeActive($('friend')?.querySelector?.('.actor'))));L.foe.wear(e.id,!!(mythicArt(e.id)&&B.lowCall))},
   prepare(own,m,ms,o={}){if(!api.live)return false;api.cast();L.ringOwn=own;L.begin(own,m,ms/1000,o);return true},
-  blow(...a){if(api.live)L.blow(...a)}};
+  blow(...a){if(api.live)L.blow(...a)},
+  warm(){const v=api.venues['arena/'+S?.i+'.webp'];if(v&&wanted())supply(v).catch(()=>{})}};
 
  // ---- hooks into the ordinary battle
  const boot=async()=>{try{const r=await fetch(home+'stage/index.json');if(!r.ok)return;const j=await r.json();api.venues=j.venues||{};index=j.clips||{}}catch{}};
@@ -329,6 +340,7 @@ const setpiece=(()=>{
  if(typeof showBattle==='function'){
   const open=showBattle,refresh=updateBattle,cast=fx,ring=pulse.open,boom=battleSfx.impact,pan=battleCoda.pan,follow=followMove,plate=wildfrontVisual.battlePan;
   showBattle=function(...a){const r=open.apply(this,a);try{api.enter()}catch(err){console.warn('Wildfront set skipped',err)}return r};
+  const chart=showMap;showMap=function(...a){const r=chart.apply(this,a);setTimeout(()=>{try{api.warm()}catch{}},1500);return r};
   updateBattle=function(...a){const r=refresh.apply(this,a);if(L)try{api.cast()}catch{}return r};
   const traits=(own,m)=>{const id=(own?ally():opponent()).id,sig=m.key==='s'+id,heavy=!!(own?B.powered:heavyTurn()),style=m.p?battleMotion.style(m):'';
    const melee=!!m.p&&(sig?starters.includes(id)?[4,5,6].includes(id):lineStrikes.melee(id)||[2,3,5,6,8,9,52,53,276,278,280,282].includes(id):['rush','vault','slash','roll','tap'].includes(style));
