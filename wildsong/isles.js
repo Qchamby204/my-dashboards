@@ -351,7 +351,7 @@ function islandTour(start=0,match=null){
   if(s.custom)$('trialTell').className='trialTell';
   $('trialTell').textContent=(s.custom?(own?'You':'Rival'):names[id])+' · '+(burst?(m.name||'Signature'):'Strike');
   // Counters are automatic. Every other unblocked exchange can be timed.
-  const ring=out&&!block&&typeof pulse!=='undefined'?pulse.open({own,type:m.t,hit:big?pulse.contact(own,m,id,true,false,true):battleMotion.hit}):null;
+  const ring=out&&!block&&typeof pulse!=='undefined'?pulse.open({own,type:m.t,tempo:pulse.rhythm(own,m,id,burst),hit:big?pulse.contact(own,m,id,true,false,true):battleMotion.hit}):null;
   if(ring){await ring.lead;if(!usable(s))return}
   const special=big&&wildRush.play(own,id,targetId,block,true);
   if(special)await special;

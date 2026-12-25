@@ -26,8 +26,16 @@ const pulse=(()=>{
  }
  const loaded=f=>!f||f.naturalWidth>0;
  const isAlt=(own,id)=>hasCoilPose(id)&&surgeActive($(own?'friend':'enemy')?.querySelector?.('.actor'));
+ // Moves and rivals keep their own tempo, so a fight has something to read.
+ // steady: even close. rush: short. snap: hangs back, then drops. twin: two beats.
+ function rhythm(own,m,id,big){
+  if(taught<6)return 'steady';
+  if(big)return 'twin';
+  if(own)return m?.fx==='swift'?'rush':m?.p>=60?'snap':'steady';
+  return m?.fx==='swift'?'rush':['steady','snap','steady'][ancestry(id)[0]%3]
+ }
  // own: you are attacking. Otherwise the ring sits on your partner to parry.
- function open({own,type,hit}){
+ function open({own,type,hit,tempo='steady'}){
   close();
   if(!ready())return null;
   const field=$('field'),box=field.getBoundingClientRect(),el=$(own?'enemy':'friend');
@@ -41,8 +49,9 @@ const pulse=(()=>{
   cv.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(x-size/2)+'px;top:'+(y-size/2)+'px';
   const z=cv.getContext('2d');if(!z)return null;
   z.scale(d,d);field.append(cv);
-  const total=Math.max(hit+(own?150:210),own?860:960)+(taught<3?220:0),start=performance.now();
-  const ring={own,type,x,y,r,cv,z,size,start,close:start+total-reaction,land:start+total,grade:null,field,
+  const base=tempo==='rush'?640:tempo==='twin'?1240:tempo==='snap'?1010:own?860:960;
+  const total=Math.max(hit+(own?150:210),base)+(taught<3?220:0),start=performance.now();
+  const ring={own,type,x,y,r,cv,z,size,start,close:start+total-reaction,land:start+total,grade:null,field,tempo,first:tempo==='twin'?start+total-reaction-430:0,opening:null,
    lead:new Promise(ok=>setTimeout(ok,Math.max(0,total-hit)))};
   if(taught<4){
    const tip=document.createElement('div');tip.className='pulseTip';
@@ -55,8 +64,9 @@ const pulse=(()=>{
  }
  function paint(s,now){
   if(!s.cv.isConnected)return;
-  const {z,size,r,own}=s,c=size/2,ink=accents[s.type],k=lim((now-s.start)/(s.close-s.start),0,1.25);
-  const [perfect]=windows(),near=Math.abs(now-s.close)<perfect;
+  const {z,size,r,own}=s,c=size/2,ink=accents[s.type],leading=s.first&&now<s.first+110&&!s.opening,goal=leading?s.first:s.close,from=leading||!s.first?s.start:s.first,
+   k=lim((now-from)/(goal-from),0,1.25);
+  const [perfect]=windows(),near=Math.abs(now-goal)<perfect;
   if(s.grade||now>s.land+60){
    const v=lim((now-(s.done||s.land))/260,0,1);
    if(v>=1||!s.grade){s.cv.remove();return}
@@ -79,7 +89,13 @@ const pulse=(()=>{
    for(let j=0;j<4;j++){const a=j*Math.PI/2+Math.PI/4;
     z.lineWidth=4;z.strokeStyle=near?'#ffe066':'#8fe6ff';z.beginPath();z.moveTo(c+Math.cos(a)*r*.8,c+Math.sin(a)*r*.8);z.lineTo(c+Math.cos(a)*r*1.12,c+Math.sin(a)*r*1.12);z.stroke()}
   }
-  const q=1+(1-Math.min(1,k))*1.45-Math.max(0,k-1)*.8,rr=r*q;
+  const fall=s.tempo==='snap'?(k<.62?k*.42:.26+(k-.62)/.38*.74):k;
+  const q=1+(1-Math.min(1,fall))*1.45-Math.max(0,k-1)*.8,rr=r*q;
+  // Two pips say how many beats are left. The first fills with its result.
+  if(s.first)for(const j of [0,1]){
+   z.beginPath();z.arc(c+(j?9:-9),c+r+19,5.5,0,7);z.fillStyle='#07132e';z.fill();
+   z.beginPath();z.arc(c+(j?9:-9),c+r+19,3.8,0,7);z.fillStyle=j||!s.opening?'#ffffff70':s.opening==='perfect'?'#ffe066':s.opening==='good'?'#fffbe0':'#7485a3';z.fill()
+  }
   z.lineWidth=9;z.strokeStyle='#07132e99';z.beginPath();z.arc(c,c,rr,0,7);z.stroke();
   z.lineWidth=5;z.strokeStyle=near?'#fff6b8':ink;
   for(let j=0;j<4;j++){const a=j*Math.PI/2+k*1.9;z.beginPath();z.arc(c,c,rr,a,a+1.36);z.stroke()}
@@ -91,8 +107,18 @@ const pulse=(()=>{
   if(!s||s.grade||now>s.land)return false;
   // A stray tap from choosing the move must not spend this chance.
   if(now-s.start<170)return true;
-  const off=Math.abs(now-s.close),[perfect,good]=windows();
-  s.grade=off<=perfect?'perfect':off<=good?'good':'early';s.done=now;
+  const [perfect,good]=windows(),judge=at=>{const off=Math.abs(now-at);return off<=perfect?'perfect':off<=good?'good':'early'};
+  if(s.first&&!s.opening&&now<s.first+200){
+   s.opening=judge(s.first);
+   seaScore.fx(s.opening==='perfect'?'anvil':'block',s.opening==='perfect'?7:0,.1,.06);
+   return true
+  }
+  s.grade=judge(s.close);s.done=now;
+  // Both beats count. A clean second beat alone still earns a Good.
+  if(s.first){
+   const worth={perfect:2,good:1,early:0},sum=worth[s.grade]+(worth[s.opening]||0);
+   s.grade=sum===4?'perfect':sum>=2?'good':'early'
+  }
   if(taught<9){taught++;store('ws.pulseTaught',taught)}
   s.tip?.remove();shout(s);
   if(s.grade==='perfect'){
@@ -137,22 +163,22 @@ const pulse=(()=>{
   document.addEventListener('pointerdown',down,true);window.addEventListener?.('keydown',key,true)
  }
  boot();
- return {open,tap,land,close,contact,boost,shield,toggle,ready,reset:()=>{run=0},get on(){return on},get run(){return run},get best(){return best}}
+ return {open,rhythm,tap,land,close,contact,boost,shield,toggle,ready,reset:()=>{run=0},peek:()=>live?.grade??null,get on(){return on},get run(){return run},get best(){return best}}
 })();
 
 // Campaign battles. The ring wraps the strike, and its grade is applied inside
 // the shared damage path so shields, phases and "leave at 1 HP" rules still win.
 const pulseDuel=(()=>{
- let grade=null,side=true;
+ let grade=null,side=true,shrug=null;
  const strike=battleStrikeFx,hurt=tacticalDamage,end=finish,report=battleReport.show,note=msg;
  let medal='';
  battleStrikeFx=async function(own,m){
-  grade=null;side=own;
+  grade=null;side=own;shrug=null;
   const id=(own?ally():opponent()).id,blocked=!own&&B.guarding;
   let ring=null;
   if(m.p&&!blocked&&!(!own&&B.them.reversed===B.turn)){
    const heavy=!!(own?B.powered:heavyTurn()),signature=m.key==='s'+id||!own&&legendFight()&&heavy&&hasCoilPose(id);
-   try{ring=pulse.open({own,type:m.t,hit:pulse.contact(own,m,id,heavy,!!m.finale,signature)})}
+   try{ring=pulse.open({own,type:m.t,tempo:pulse.rhythm(own,m,id,!!m.finale||heavy&&(!own||signature)),hit:pulse.contact(own,m,id,heavy,!!m.finale,signature)})}
    catch(err){console.warn('Wildfront timing ring skipped',err)}
   }
   const fight=B;
@@ -163,7 +189,23 @@ const pulseDuel=(()=>{
   grade=pulse.land(ring);
   const log=B.pulse??={n:0,perfect:0,good:0};
   log.n++;if(grade==='perfect')log.perfect++;if(grade==='good')log.good++;
-  if(grade==='perfect')B.h=Math.min(4,B.h+1)
+  if(grade==='perfect'){
+   B.h=Math.min(4,B.h+1);
+   if(!own)shrug={fight:B,us:{...B.us}}
+  }
+ };
+ // A perfect parry also turns away burns, dazes and stat drops from that hit.
+ const say=tell;
+ tell=function(text){
+  const kept=shrug;shrug=null;
+  if(kept&&kept.fight===B){
+   const harmed=['burn','stun','slow'].some(k=>B.us[k]&&B.us[k]!==kept.us[k])||(B.us.def||0)<(kept.us.def||0)||(B.us.atk||0)<(kept.us.atk||0);
+   if(harmed){
+    for(const k of ['burn','stun','slow','def','atk'])B.us[k]=kept.us[k];
+    text=String(text).replace(/ (Burned!|Dazed!|Speed fell\.|Defence fell!|Boosts cleared\.)$/,'')+' Parried clean!'
+   }
+  }
+  return say(text)
  };
  tacticalDamage=function(own,dmg,powered,m,preview=false){
   if(!preview&&grade&&own===side){dmg*=own?pulse.boost(grade):pulse.shield(grade);grade=null}

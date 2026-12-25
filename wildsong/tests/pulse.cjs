@@ -16,10 +16,10 @@ const ctx={console,Element:class{getBoundingClientRect(){return {left:0,top:0,ri
  hasCoilPose:()=>false,surgeActive:()=>false,seaScore:{fx(){}},battleSfx:{impact(){}},battleCoda:{down(){}},
  ancestry:id=>id<=6&&id>=4?[4,5,6]:[id],DOMRect:class{constructor(x,y,w,h){Object.assign(this,{x,y,width:w,height:h})}},
  S:{i:0,coins:0,flags:{taught:1}},B:null,mode:'battle',quick:false,motionLow:false,heavyTurn:()=>false,legendFight:()=>false,
- name:m=>'M'+m.id,save(){},tell:t=>ctx.log=t,toast(){},shown:null,ended:null};
+ name:m=>'M'+m.id,save(){},toast(){},shown:null,ended:null};
 vm.createContext(ctx);
 vm.runInContext(`
-let ally=()=>B.a,opponent=()=>B.f;
+let log='',tell=t=>{log=t};let ally=()=>B.a,opponent=()=>B.f;
 let battleStrikeFx=async()=>{};let updateBattle=()=>{};
 let tacticalDamage=(own,d)=>Math.min((own?B.f:B.a).hp-(B.keep?1:0),Math.max(1,Math.round(d)));
 let finish=r=>{ended=r};let msg=(t,h)=>{shown=h};const battleReport={show:o=>{shown=o.extra}};
@@ -52,6 +52,11 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(await strike(true,0),66);assert.equal(await strike(true,0),66,'streak is capped');
  assert.equal(ctx.B.h,4,'charge is capped');
  assert.equal(await strike(false,0),18,'parry');assert.equal(await strike(false,-140),35,'block');
+ // A perfect parry refuses side effects. A good one does not. Older effects stay.
+ fight();ctx.B.us={burn:2};await strike(false,0);ctx.B.us.stun=true;ctx.B.us.def=-1;run('tell("X used Y! Dazed!")');
+ assert(!ctx.B.us.stun);assert(!ctx.B.us.def);assert.equal(ctx.B.us.burn,2);assert.equal(run('log'),'X used Y! Parried clean!');
+ await strike(false,-140);ctx.B.us.stun=true;run('tell("X used Y! Dazed!")');assert.equal(ctx.B.us.stun,true);
+ fight();
  // Previews never see or consume a grade. Two damage rolls cannot both use it.
  await strike(true,null);
  assert.equal(run('tacticalDamage(true,50,false,move,true)'),50);
@@ -63,6 +68,10 @@ const run=code=>vm.runInContext(code,ctx);
  await quiet('B.guarding=true','0');await quiet('quick=true','quick=false');await quiet('motionLow=true','motionLow=false');
  await quiet('pulse.toggle()','pulse.toggle()',true);assert.equal(store['ws.pulse'],'on');
  await quiet('move.p=0','move.p=40',true);
+ // Two beats: both must be clean for a perfect. One clean beat is a Good.
+ const twin=(a,b)=>{now+=1e4;run('pulse.open({own:true,type:2,hit:305,tempo:"twin"})');const t=now;ctx.R=null;if(a!==null){now=t+1240-70-430+a;run('pulse.tap()')}if(b!==null){now=t+1240-70+b;run('pulse.tap()')}return run('pulse.peek()')};
+ assert.equal(twin(0,0),'perfect');assert.equal(twin(null,0),'good');assert.equal(twin(0,null),null);assert.equal(twin(-150,0),'good');assert.equal(twin(-400,-400),'early');
+ assert.equal(run('pulse.rhythm(true,{p:40},4,true)'),'twin');
  // Difficulty narrows the window.
  fight();ctx.S.veteran=true;assert.equal(await strike(true,-75),55);delete ctx.S.veteran;assert.equal(await strike(true,-75),60);
  // Ranks pay once, for wins only.
