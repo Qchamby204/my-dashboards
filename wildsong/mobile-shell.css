@@ -7835,3 +7835,12 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 #duelPlane .bodyTrack>.regalia{position:absolute;z-index:-1;pointer-events:none;max-width:none;max-height:none}
 #duelPlane .bodyTrack{isolation:isolate}
 #duelPlane .fighter:is(.castingFirst,.ko) .regalia{opacity:0}
+/* setpiece.css */
+#setpiece{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity .22s}
+#game #field.onSet #setpiece{opacity:1}
+#game #field.onSet :is(.arenaDepth,#stageAir,.heftFlash,.fightShadow,.groundMark){visibility:hidden!important}
+#game #field.onSet #duelPlane{transform-origin:0 0}
+#game #field.onSet #duelPlane .fighter,#game #field.onSet #duelPlane .fighter *,#game #field.onSet #duelPlane .fighter:before,#game #field.onSet #duelPlane .fighter:after{visibility:hidden!important}
+#field.onSet :is(#match,#allyBox,#foeBox .stageOutlook){transition:opacity .3s,transform .3s}
+#field.onSet.inShot :is(#match,#allyBox){opacity:0;transform:translateY(8px)}
+#field.onSet.inShot #foeBox .stageOutlook{opacity:0}

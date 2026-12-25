@@ -71,12 +71,14 @@ const firstStrikes=(()=>{
   z.save();z.lineCap='round';z.lineJoin='round';
   // Lift the contrast behind the subject without obscuring the landscape.
   const dim=clamp(3*v)*clamp(3-3*v);
+  if(!s.onSet){
   z.save();z.globalAlpha*=dim*.31;z.fillStyle='#081336';z.fillRect(0,0,w,h);z.restore();
   const lift=clamp((actor.ground-actor.y)/r);
   z.save();z.translate(actor.x,actor.ground);z.scale(r*(.5-lift*.34),r*.087);
   const shade=z.createRadialGradient(0,0,0,0,0,1);
   shade.addColorStop(0,'#11122aba');shade.addColorStop(1,'#11122a00');
-  z.fillStyle=shade;z.fillRect(-1,-1,2,2);z.restore();
+  z.fillStyle=shade;z.fillRect(-1,-1,2,2);z.restore()
+  }
   if(v<.35){
    const u=v/.35;
    ring(a.x,a.floor,r*u*.67,1-u,white,r*.012);
@@ -146,9 +148,9 @@ const firstStrikes=(()=>{
   // Paint each newly drawn body at its own centre of mass.
   const frame=frames[actor.n],unit=r*[.95,.90,.94][actor.n]/Math.max(frame.width,frame.height);
   const iw=frame.width*unit,ih=frame.height*unit;
-  z.save();z.translate(actor.x,actor.y-ih*.5);z.rotate(actor.rot);z.scale(-d,1);
+  if(!s.onSet){z.save();z.translate(actor.x,actor.y-ih*.5);z.rotate(actor.rot);z.scale(-d,1);
   if(typeof creatureMotion!=='undefined')creatureMotion.draw(z,frame,0,0,frame.width,frame.height,-iw*.5,-ih*.5,iw,ih,id,1+v*1900,actor.n===2?'strike':actor.n===1?'coil':'idle',1.1);
-  else z.drawImage(frame,-iw*.5,-ih*.5,iw,ih);z.restore();
+  else z.drawImage(frame,-iw*.5,-ih*.5,iw,ih);z.restore()}
   if(blocked)battleCoda.barrier(z,s,up,r*.42);
   if(epic)epics.starter(z,s,v);
   else if(f>0&&f<1){
@@ -180,7 +182,7 @@ const firstStrikes=(()=>{
   const field=$('field'),box=field.getBoundingClientRect(),w=box.width,h=box.height;
   const a=battleMotion.anchor(src.getBoundingClientRect(),box),b=battleMotion.anchor(dst.getBoundingClientRect(),box);
   if(!w||!h||!a.size||!b.size)return;
-  const d=own?1:-1,shot={id,w,h,a,b,d,blocked,heavy,kind:id===4?'vault':id===7?'wave':'roots',melee:id===4};
+  const d=own?1:-1,shot={onSet:typeof setpiece!=='undefined'&&setpiece.live,id,w,h,a,b,d,blocked,heavy,kind:id===4?'vault':id===7?'wave':'roots',melee:id===4};
   const layer=document.createElement('canvas'),res=Math.min(1.75,devicePixelRatio,Math.sqrt(1520000/(w*h)));
   layer.className='castEffect';layer.width=w*res;layer.height=h*res;
   const z=layer.getContext('2d');

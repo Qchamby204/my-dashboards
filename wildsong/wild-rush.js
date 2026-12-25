@@ -80,11 +80,11 @@ const wildRush=(()=>{
   const head=p.y-r*.45,hit=b.x-d*b.size*(blocked?.37:.035),factor=special?.27:.17;
   const effect={...s,x0:a.x,y0:a.y,x1:hit,y1:b.y,r:Math.min(b.size*.465,h*.25,162),m:{t},art:frames[3]};
   z.save();z.lineCap='round';z.lineJoin='round';
-  z.fillStyle='rgba(4,11,41,'+factor*phrase(v*4)*phrase(4-4*v)+')';z.fillRect(0,0,w,h);
+  if(!s.onSet){z.fillStyle='rgba(4,11,41,'+factor*phrase(v*4)*phrase(4-4*v)+')';z.fillRect(0,0,w,h)}
   if(special||s.finale)battleCoda.focus(z,effect,phrase((v-.117)/.862),true);
-  floor(z,s,p,r,v);
+  if(!s.onSet)floor(z,s,p,r,v);
   if(special){
-   slipstream(z,s,p,r,v);
+   if(!s.onSet)slipstream(z,s,p,r,v);
    if(v<.38){
     const q=v/.38;
     z.save();z.globalAlpha=.76*Math.sin(Math.PI*q);glowDisc(z,p.x,head,r*(.48+q*.24),colour(s));
@@ -96,7 +96,8 @@ const wildRush=(()=>{
    }
    if(middle(id))cubStrike(z,s,p,v,false)
   }else lineStrikes.paint(z,s,v,p,'behind');
-  inkActor(z,s,p,r,frames,v);
+  // On a 3D set the figure itself performs. Only the effects are drawn here.
+  if(!s.onSet)inkActor(z,s,p,r,frames,v);
   if(!special)lineStrikes.paint(z,s,v,p,'front');
   else{
    if(middle(id))cubStrike(z,s,p,v,true);
@@ -125,7 +126,7 @@ const wildRush=(()=>{
   const a=battleMotion.anchor(src.getBoundingClientRect(),box),b=battleMotion.anchor(dst.getBoundingClientRect(),box);
   if(!w||!h||!a.size||!b.size)return;
   const d=own?1:-1,t=affinity[id],melee=lineStrikes.melee(id)||[2,3,5,6,8,9,52,53,276,278,280,282].includes(id);
-  const s={id,w,h,t,a,b,d,alt,blocked,heavy,finale,melee,kind:melee?'vault':t===3?'wave':'cast'};
+  const s={onSet:typeof setpiece!=='undefined'&&setpiece.live,id,w,h,t,a,b,d,alt,blocked,heavy,finale,melee,kind:melee?'vault':t===3?'wave':'cast'};
   const layer=document.createElement('canvas'),res=Math.min(1.75,devicePixelRatio,Math.sqrt(1540000/(w*h)));
   layer.className='castEffect';layer.width=w*res;layer.height=h*res;
   const z=layer.getContext('2d');if(!z?.drawImage)return;

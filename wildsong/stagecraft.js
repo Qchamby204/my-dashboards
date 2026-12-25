@@ -112,6 +112,7 @@ function codaImpact(z,t,id,p,blocked){
 // already-decoded attack cel once per frame with its native aspect intact.
 // The rail edges open and the scene reveals the attacker at release.
 function cutIn(z,s,v){
+ if(s.onSet)return; // The camera already gives the finisher its own shot.
  const {w,h,t,id,d,art}=s;
  if(!art?.naturalWidth||!art.naturalHeight||v<=0||v>=.4)return;
  const e=phrase(v/.081),away=phrase((v-.226)/.174);
@@ -157,7 +158,7 @@ function paintFinale(z,s,v){
  if(v<=0||v>=1)return;
  const {x0,y0,x1,y1,w,h,r,t,id,blocked}=s,ink=accents[t];
  const charge=phrase(v/.25),u=phrase((v-.25)/.34),p=phrase((v-.59)/.41);
- z.save();z.fillStyle='rgba(5,10,40,'+.46*charge*(1-p)+')';z.fillRect(0,0,w,h);
+ z.save();if(!s.onSet){z.fillStyle='rgba(5,10,40,'+.46*charge*(1-p)+')';z.fillRect(0,0,w,h)}
  z.lineCap='round';z.lineJoin='round';
  battleCoda.focus(z,s,phrase((v-.11)/.87),true);
  if(v<.48){
@@ -201,7 +202,7 @@ async function playFinale(own,m,blocked,exhibit=null){
  const contact=src.querySelector?.(alt?'.surgeAttack':'.attackPose');
  const art=contact?.naturalWidth?contact:src.querySelector?.(alt&&mythicArt(id)?'.mythRadiance':'.idle');
  const kind=['beam','spiral','beam','wave','spiral','bolt','lob','lob','spiral','beam'][t];
- const spec={w,h,x0:a.x,y0:a.y,x1:b.x-(blocked?d*b.size*.37:0),y1:b.y,
+ const spec={onSet:typeof setpiece!=='undefined'&&setpiece.live,w,h,x0:a.x,y0:a.y,x1:b.x-(blocked?d*b.size*.37:0),y1:b.y,
   r:Math.max(24,Math.min(b.size*.46,145)),t,id,blocked,m:{t},kind,d,art,heavy:true,a,b};
  const token=seq;
  const canvas=document.createElement('canvas');canvas.className='castEffect';canvas.width=w*res;canvas.height=h*res;
