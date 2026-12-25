@@ -137,7 +137,7 @@ function taskName(){
  if(isPassage())return windTask();if(objective()==='windgate')return 'Take the Windways';
  if(railMode())return railTask();
  const key=objective();if(key.startsWith('seal'))return 'Light the '+sealNames[+key.slice(4)]+' seal';
- return {friend:'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'Crest League '+(S.choir+1)+'/4':'Free Orison',stone:'Seek rare wildlings'}[key]
+ return {friend:S.i===0&&!S.flags.firstWild?'Help at the bell':'Meet '+castNames[ch().friend].split(' ').at(-1),site:'Inspect '+ch().site,guard:locationData().person===4?'Find Mira':S.i===7?'Face Sable':'Meet Kit',bridge:'Open the crossing',vault:'Enter '+ch().vault,warden:'Face '+castNames[ch().warden].split(' ').at(-1),heart:'Find the guardian',exit:'Return to daylight',gym:'Challenge '+locationData().keeper,port:'Visit the ferry',light:S.choir<4?'Crest League '+(S.choir+1)+'/4':'Free Orison',stone:'Seek rare wildlings'}[key]
 }
 function clue(){
  if(familyStop())return familyClue();

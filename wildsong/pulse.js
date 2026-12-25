@@ -4,7 +4,11 @@
 // forecasts, balance and players who prefer pure turn-based play are unchanged.
 const pulse=(()=>{
  const reaction=70;            // Close slightly early so the tap reads as the cause of the hit.
- const windows=()=>S?.veteran&&mode==='battle'?[56,125]:S?.standard&&mode==='battle'?[68,150]:[84,180];
+ const windows=(s=live)=>{
+  const base=S?.veteran&&mode==='battle'?[48,110]:S?.standard&&mode==='battle'?[60,135]:[74,165];
+  // Two-beat finishers ask for a little more.
+  return s?.first?base.map(v=>v*.86):base
+ };
  const words={perfect:['Perfect!','Parry!'],good:['Good','Blocked'],early:['Early','Early']};
  let on=true,live=null,run=0,taught=0,best=0;
  const store=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -15,9 +19,12 @@ const pulse=(()=>{
    best=Number(localStorage.getItem('ws.pulseBest'))||0
   }catch{}
  }
- const ready=()=>on&&!quick&&!motionLow&&typeof requestAnimationFrame==='function'&&!!$('field')?.getBoundingClientRect;
+ const ready=()=>on&&typeof requestAnimationFrame==='function'&&!!$('field')?.getBoundingClientRect;
  // Every attack path has a fixed contact time. Find the one this hit will use.
  function contact(own,m,id,heavy,finale,signature){
+  // Fast pace and reduced motion skip the long signature films.
+  if(quick)return battleMotion.hit*.31;
+  if(motionLow)return battleMotion.hit;
   if(finale)return 780;
   if(!signature)return battleMotion.hit;
   const art=starters.includes(id)?firstStrikes.warm(id):wildRush.warm(id,isAlt(own,id));
@@ -29,7 +36,7 @@ const pulse=(()=>{
  // Moves and rivals keep their own tempo, so a fight has something to read.
  // steady: even close. rush: short. snap: hangs back, then drops. twin: two beats.
  function rhythm(own,m,id,big){
-  if(taught<6)return 'steady';
+  if(taught<6||motionLow||quick)return 'steady';
   if(big)return 'twin';
   if(own)return m?.fx==='swift'?'rush':m?.p>=60?'snap':'steady';
   return m?.fx==='swift'?'rush':['steady','snap','steady'][ancestry(id)[0]%3]
@@ -50,7 +57,7 @@ const pulse=(()=>{
   const z=cv.getContext('2d');if(!z)return null;
   z.scale(d,d);field.append(cv);
   const base=tempo==='rush'?640:tempo==='twin'?1240:tempo==='snap'?1010:own?860:960;
-  const total=Math.max(hit+(own?150:210),base)+(taught<3?220:0),start=performance.now();
+  const total=quick?Math.max(hit+150,620):Math.max(hit+(own?150:210),base)+(taught<3?220:0),start=performance.now();
   const ring={own,type,x,y,r,cv,z,size,start,close:start+total-reaction,land:start+total,grade:null,field,tempo,first:tempo==='twin'?start+total-reaction-430:0,opening:null,
    lead:new Promise(ok=>setTimeout(ok,Math.max(0,total-hit)))};
   if(taught<4){
@@ -64,7 +71,7 @@ const pulse=(()=>{
  }
  function paint(s,now){
   if(!s.cv.isConnected)return;
-  const {z,size,r,own}=s,c=size/2,ink=accents[s.type],leading=s.first&&now<s.first+110&&!s.opening,goal=leading?s.first:s.close,from=leading||!s.first?s.start:s.first,
+  const {z,size,r,own}=s,c=size/2,ink=[2,5,6,9].includes(s.type)?'#5fe9ff':'#ffa62b',leading=s.first&&now<s.first+110&&!s.opening,goal=leading?s.first:s.close,from=leading||!s.first?s.start:s.first,
    k=lim((now-from)/(goal-from),0,1.25);
   const [perfect]=windows(),near=Math.abs(now-goal)<perfect;
   if(s.grade||now>s.land+60){
@@ -82,6 +89,16 @@ const pulse=(()=>{
   }
   z.clearRect(0,0,size,size);
   const enter=lim((now-s.start)/140,0,1);z.globalAlpha=enter;
+  if(motionLow){
+   // Nothing travels. Three lamps light in turn, and the last one is the cue.
+   for(let j=0;j<3;j++){
+    const lit=k>=(j+1)/3-(j===2?perfect/(s.close-s.start):0);
+    z.beginPath();z.arc(c+(j-1)*r*.72,c,r*(j===2?.34:.22),0,7);z.fillStyle='#07132eee';z.fill();
+    z.lineWidth=3;z.strokeStyle='#fff';z.stroke();
+    if(lit){z.beginPath();z.arc(c+(j-1)*r*.72,c,r*(j===2?.25:.14),0,7);z.fillStyle=j===2?'#ffe066':'#8fe6ff';z.fill()}
+   }
+   z.globalAlpha=1;requestAnimationFrame(t=>paint(s,t));return
+  }
   // The target: a dark keyline keeps it legible over any painted arena.
   z.lineWidth=8;z.strokeStyle='#07132ecc';z.beginPath();z.arc(c,c,r,0,7);z.stroke();
   z.lineWidth=near?6:3.4;z.strokeStyle=near?'#ffe066':'#ffffff';z.beginPath();z.arc(c,c,r,0,7);z.stroke();
@@ -146,8 +163,8 @@ const pulse=(()=>{
   return s.grade
  }
  function close(){if(live){live.cv.remove();live.tip?.remove();live=null}}
- const boost=g=>g==='perfect'?1.2+Math.min(3,Math.max(0,run-1))*.04:g==='good'?1.1:1;
- const shield=g=>g==='perfect'?.35:g==='good'?.7:1;
+ const boost=g=>g==='perfect'?1.1+Math.min(5,Math.max(0,run-1))*.01:g==='good'?1.05:1;
+ const shield=g=>g==='perfect'?.62:g==='good'?.82:1;
  function toggle(){on=!on;store('ws.pulse',on?'on':'off');close()}
  // One listener for the whole game. It only consumes input while a ring is up.
  function down(e){
@@ -190,7 +207,8 @@ const pulseDuel=(()=>{
   const log=B.pulse??={n:0,perfect:0,good:0};
   log.n++;if(grade==='perfect')log.perfect++;if(grade==='good')log.good++;
   if(grade==='perfect'){
-   B.h=Math.min(4,B.h+1);
+   // Only a heavy hit is worth Charge, so Guard, switching and type still matter.
+   if(!own&&heavyTurn())B.h=Math.min(4,B.h+1);
    if(!own)shrug={fight:B,us:{...B.us}}
   }
  };

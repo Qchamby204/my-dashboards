@@ -370,6 +370,7 @@ function wildPose(p,t,x,y,u){
  const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
  const px=x+dx*u,py=y-u*(.06+lift);
  touchpoints.mark(p,px,py,w,doze?h*.81:h);
+ if(roaming&&typeof stalk!=='undefined'){p.dozing=doze;stalk.draw(p,t,px,py-h-u*.12,u,dist)}
  c.save();c.translate(px,y-u*.09);
  c.beginPath();c.ellipse(0,0,w*.37,u*.134,0,0,7);c.fillStyle='#16274159';c.fill();
  wildResponse.ripple(reaction,u);

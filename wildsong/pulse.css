@@ -19,3 +19,34 @@
 @media(prefers-reduced-motion:reduce){.pulseWord,.heftFlash,#game #field.heftFall{animation:none}}
 /* The overworld header shade used to stop on a hard line above the trail. */
 #expeditionHUD:before{-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+#game #field .intent.lethal{color:#fff;background:#a51f2d;border-radius:9px;padding:3px 8px}
+#game #scriptStage .sceneTools button.icon{flex:none;min-width:41px}
+/* Befriend in the arena */
+#over.trustStage{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#game #over .modal.trustLive{position:absolute;left:0;right:0;bottom:0;top:auto;width:100%;max-width:640px;margin:0 auto;max-height:none;translate:none;transform:none;border-radius:22px 22px 0 0;background:#0a1f3df7;color:#fff6df;border:0;border-top:2px solid #f2d490;box-shadow:0 -14px 44px #020b1ecc;padding-bottom:max(12px,env(safe-area-inset-bottom));animation:trustUp .24s ease-out;overflow:visible}
+@keyframes trustUp{from{translate:0 40%;opacity:.2}}
+#game .trustLive .trustVista{height:auto;min-height:0;background:none;border:0;box-shadow:none;aspect-ratio:auto;overflow:visible;margin:0;padding:0}
+#game .trustLive .trustVista:before,#game .trustLive .trustVista:after,#game .trustLive .trustPose{display:none}
+#game .trustLive .trustVista p{position:static;margin:2px 4px 10px;padding:0;background:none;color:#fff6df;text-shadow:none;font:700 19px/1.32 Nunito,sans-serif;text-align:center;text-wrap:balance}
+#game .trustLive #trustHint{color:#cfdcf0;font-size:15px}
+#game .trustLive .trustChoices button{min-height:84px;background:#17375f;color:#fff6df;border:1.5px solid #7fa3d0;border-radius:16px}
+#game .trustLive .trustChoices button.suggested{border-color:#ffe066;box-shadow:0 0 0 3px #ffe06640}
+#game .trustLive .trustChoices button span{color:#fff6df}
+.bondHeart{position:absolute;z-index:13;width:24px;height:22px;pointer-events:none;animation:bondHeart 1.35s ease-out both}
+.bondHeart path{fill:#ff6f8d;stroke:#fff3e6;stroke-width:1.6}
+@keyframes bondHeart{0%{opacity:0;scale:.2}22%{opacity:1;scale:1.15}100%{opacity:0;transform:translate(var(--drift),-92px)}}
+.bondJoin{position:absolute;inset:0;z-index:60;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:end;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--ink),var(--deep) 46%,#07132e 88%);animation:bondIn .28s ease-out;padding-bottom:max(12vh,env(safe-area-inset-bottom))}
+.bondJoin.leaving{opacity:0;transition:opacity .25s}
+.bondRays{position:absolute;left:50%;top:40%;width:190vmax;height:190vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff2e 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 46%);mask-image:radial-gradient(circle,#000 8%,transparent 46%);animation:bondSpin 26s linear infinite}
+.bondJoin img{position:relative;width:min(84vw,58vh);height:min(84vw,58vh);object-fit:contain;filter:drop-shadow(0 18px 14px #07132e88);animation:bondHop .7s cubic-bezier(.2,1.5,.4,1) both,bondFloat 2.2s .7s ease-in-out infinite}
+.bondName{position:relative;text-align:center;color:#fff8e2;animation:bondText .5s .22s ease-out both}
+.bondName small{font:800 17px/1 Nunito,sans-serif}.bondName h2{margin:4px 0 2px;font:900 clamp(44px,14vw,74px)/1 Voyage,serif;color:#fff3c4;-webkit-text-stroke:7px #07132e;paint-order:stroke fill}
+.bondName p{margin:0;font:800 19px/1.2 Nunito,sans-serif}
+@keyframes bondIn{from{opacity:0}}@keyframes bondSpin{to{rotate:360deg}}
+@keyframes bondHop{0%{translate:0 60%;scale:.4;opacity:0}100%{translate:0 0;scale:1}}
+@keyframes bondFloat{50%{translate:0 -2.5%}}@keyframes bondText{from{opacity:0;translate:0 24px}}
+@media(max-height:460px){.bondJoin{grid-template-rows:1fr;grid-template-columns:1fr 1fr;align-items:center;padding:0 5vw}.bondJoin img{width:80vh;height:80vh}
+ #game #over .modal.trustLive{left:auto;right:0;width:min(56%,480px);margin:0;border-radius:22px 0 0 0}#game .trustLive .trustChoices button{min-height:60px}}
+#game #over .modal.trustLive{background:#0a1f3d}
+#game .trustLive .trustChoices svg{background:#fff3d6;border-radius:12px;padding:3px}
+#game .trustLive .trustAlt .btn{background:#17375f;color:#fff6df;border:1.5px solid #7fa3d0;opacity:1}

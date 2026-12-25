@@ -282,7 +282,7 @@ async function turn(action,value,i){
   orb.style.left=mark.x+'px';orb.style.top=mark.y+'px';orb.style.right='auto';orb.style.translate='-50% -50%'
  }
  if(!motionLow)animate(orb,[{scale:.1,opacity:0},{scale:1.4,opacity:1,rotate:'180deg'},{scale:1,opacity:1,rotate:'360deg'}],750);await wait(820);orb.remove();
- if(caught){if(!motionLow){animate(f,[{opacity:1},{opacity:0,scale:.26,filter:'brightness(2)'}],265);await wait(235)}finish('caught');return}tell(name(opponent())+' backed away.');await wait(700)
+ if(caught){if(!motionLow){animate(f,[{opacity:1},{opacity:0,scale:.26,filter:'brightness(2)'}],265);await wait(235)}if(typeof bondScene!=='undefined')await bondScene.joined(opponent());finish('caught');return}tell(name(opponent())+' backed away.');await wait(700)
  }else if(action==='swap'){
  const forced=free||ally().hp<=0;swapTo(value);if(forced){busy=false;save();updateBattle();return}await wait(550)
  }else if(action==='item'){B.itemsUsed=(B.itemsUsed||0)+1;applyItem(value,i);tell('Used '+things[value][0]+' on '+name(party()[i])+'.');await wait(580)}

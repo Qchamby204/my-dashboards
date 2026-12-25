@@ -74,7 +74,7 @@ function trialOutcome(s,action){
   rival:Math.min(s.max,enemy+recovered),sparks:charge,counter,guard,burst}
 }
 // Apply a timed strike or parry to an exchange that is already forecast.
-function timedOutcome(s,out,own,grade){
+function timedOutcome(s,out,own,grade,heavy=false){
  if(!grade||grade==='early')return;
  const before=out.hp>0?out.hp+out.taken:s.hp;
  if(own){
@@ -84,7 +84,7 @@ function timedOutcome(s,out,own,grade){
   if(!out.enemy){out.rival=0;out.hp=before;out.taken=0}
  }else{
   out.taken=Math.round(out.taken*pulse.shield(grade));out.hp=Math.max(0,before-out.taken);
-  if(grade==='perfect')out.sparks=Math.min(3,out.sparks+1)
+  if(grade==='perfect'&&heavy)out.sparks=Math.min(3,out.sparks+1)
  }
 }
 function islandTour(start=0,match=null){
@@ -367,7 +367,7 @@ function islandTour(start=0,match=null){
    if(plan)battleMotion.respond(dst,targetId,plan)
   }
   if(!usable(s))return;
-  if(ring)timedOutcome(s,out,own,pulse.land(ring));
+  if(ring)timedOutcome(s,out,own,pulse.land(ring),burst);
   const prev=own?s.rival:s.hp;
   change();health(s);
   if(!(own?s.rival:s.hp)){battleCoda.down(!own,targetId,m.t);dst.classList.add("ko")}

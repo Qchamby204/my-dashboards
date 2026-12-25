@@ -118,7 +118,7 @@
  .cupNav li+li:before{width:clamp(8px,3vw,39px);margin:0 1vw}
  .cupMeet{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 38px minmax(0,1fr);gap:6px}
  .cupSquad{height:100%;gap:3px}
- .cupRival{grid-row:1}
+ .cupRival{grid-row:1}.cupVersus{grid-row:2}.cupMine{grid-row:3}
  .cupThree{width:min(100%,680px);margin:0 auto}
  .cupMember{gap:3px}
  .cupMember strong{font-size:clamp(12px,13.8cqw,25px)}

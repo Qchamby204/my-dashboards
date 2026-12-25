@@ -220,6 +220,11 @@ function visibleScenery(source,view,u,ww,hh){
  }
  return out
 }
+// Share of the traveller's body hidden by a drawing in front of them.
+function shade({s,x,y},px,py,w,h){
+ const across=Math.min(x+s.w*.3,px+w*.36)-Math.max(x-s.w*.3,px-w*.36),down=Math.min(y,py-h*.06)-Math.max(y-s.h,py-h*.92);
+ return across<=0||down<=0?0:across*down/(s.w*.6*s.h)
+}
 function renderMap(t){
  if(motionLow)t=0;
  fieldStride.frameCamera(t);const ww=innerWidth,hh=innerHeight,u=unit;
@@ -260,7 +265,7 @@ function renderMap(t){
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
  if(typeof rangerExpeditions!=='undefined')drawables.push(...rangerExpeditions.animals(t));
  if(view)drawables.push(...streetBanners());
- const tags=[],baseUnit=u;
+ const tags=[],baseUnit=u;let traveller=null,covered=0;
  // Challenge actors stay readable when the large scenic overlays cross a
  // walkable lane. Their real ground positions and hit targets are unchanged.
  for(let p of (view?drawables.filter(p=>view.visible(p.y)):drawables).sort((a,b)=>Number(!!a.challenge)-Number(!!b.challenge)||a.y-b.y)){
@@ -274,12 +279,14 @@ function renderMap(t){
   c.globalAlpha=lim((y-view.edge-hh*.012)/(hh*.084),.01,1);
   if(!p.challenge&&!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
+ if(view&&p.y>ty&&(p.wayhouse||p.living!==undefined||p.rangerSite!==undefined||p.surveySite!==undefined||p.livingVendor)&&
+  Math.abs(p.x-tx)<(p.w||2)*.5+.35&&p.y-ty<(p.h||2)+.3)c.globalAlpha*=.34;
  if(p.id==='camp'&&onMainland()&&firelight.draw(p,t,x,y,u,palX)){
   if(showTag(p)||p===focus)tags.push([firelight.tag(p),x,y-u*3.4-5]);
   continue
  }
  if(p.surveySite!==undefined){const h=frontierLife.drawSurvey(p,t,x,y,u);if(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.6)tags.push([p,x,y-h-6]);continue}
- if(p.wayhouse){const h=frontierLife.drawLodge(p,t,x,y,u);if(h&&(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.6))tags.push([p,x,y-h-6]);continue}
+ if(p.wayhouse){const h=frontierLife.drawLodge(p,t,x,y,u);if(h&&traveller)covered=Math.max(covered,shade(traveller,x,y,p.w*u,h));if(h&&(p===focus||Math.hypot(p.x-S.x,p.y-S.y)<4.6))tags.push([p,x,y-h-6]);continue}
  if(p.rangerAnimal){rangerExpeditions.drawAnimal(p,t,x,y,u);continue}
  if(p.rangerSite!==undefined){
   const h=rangerExpeditions.drawSite(p,t,x,y,u,view);
@@ -336,8 +343,15 @@ function renderMap(t){
  }
  let scale=Math.min(w/im.naturalWidth,h/im.naturalHeight);w=im.naturalWidth*scale;h=im.naturalHeight*scale;
  if(grass){
-  x+=(rd(p.x,p.y)-.5)*u*.22+(motionLow?0:Math.sin(t*.003+p.x)*u*.023);y-=.11*u*rd(p.y,p.x);
-  const scale=.82+rd(p.x+1,p.y)*.35;w*=1.16*scale;h*=1.35*scale
+  x+=(rd(p.x,p.y)-.5)*u*.62+(motionLow?0:Math.sin(t*.003+p.x)*u*.023);y+=(rd(p.y,p.x)-.5)*u*.36;
+  const scale=.7+rd(p.x+1,p.y)*.6;w*=1.16*scale;h*=1.35*scale
+ }
+ // The map plants trees on a grid. Vary size, side and footing so a grove
+ // never reads as one drawing stacked in a column. Collision is unchanged.
+ const grown=view&&!grass&&!p.id&&!p.who&&!p.mon&&!p.hero&&!p.buddy&&([4,5,6,7].includes(p.obj)||['tree','palm','bloom'].includes(p.dressing));
+ if(grown){
+  const r=rd(p.x*1.7+3,p.y*2.3+1),k=.78+r*.44;w*=k;h*=k;
+  x+=(rd(p.y+9,p.x)-.5)*u*.86;y+=(rd(p.x+4,p.y+8)-.5)*u*.36
  }
  // Move the painted companion, its shadow and the tap target together.
  if(animPal?.nuzzle)x+=(animPal.flip?1:-1)*Math.max(w,h)*animPal.nuzzle;
@@ -355,7 +369,7 @@ function renderMap(t){
  if(grass||p.hero&&!animatedHero||p.buddy&&!animPal)trailMotion.pose(p,t,x,y,u);
  if(p.who&&p.id&&(!human||p.id==='villager'&&S.i===6))harbourLife.greet(p,t,x,y);
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u,facing);
- const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&(animatedHero?acting.flip:dir===3&&im!==folk[dir]))||(character&&facing===3)||p.mon&&(p.buddy?(animPal?.flip??tx>=p.x):p.x<16);
+ const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&(animatedHero?acting.flip:dir===3&&im!==folk[dir]))||(character&&facing===3)||p.mon&&(p.buddy?(animPal?.flip??tx>=p.x):p.x<16)||grown&&rd(p.x+31,p.y+17)>.5;
  if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
@@ -376,10 +390,12 @@ function renderMap(t){
  if(garden)landscape.terrace(c,t,x,y,u,S.i);
  else if(!drawn&&character&&im===character&&typeof creatureMotion!=='undefined'){const s=typeof lumen!=='undefined'?lumen.dress(im,w,h):{im,w,h,pad:0};creatureMotion.person(c,s.im,x,y+s.pad,s.w,s.h,t,p.obj,p.pace||0,p.stride||0)}
  else if(!drawn){
-  const s=(p.hero||p.who)&&typeof lumen!=='undefined'?lumen.dress(im,w,h):{im,w,h,pad:0};
+  const s=(p.hero||p.who)&&typeof lumen!=='undefined'?lumen.dress(im,w,h,p.hero):{im,w,h,pad:0};
+  if(p.hero)traveller={s,x,y,mirrored};
   c.drawImage(s.im,Math.floor(x-s.w/2),Math.floor(y+s.pad-s.h),Math.ceil(s.w),Math.ceil(s.h))
  }
  c.restore();
+ if(traveller&&!p.hero&&!p.buddy&&!grass&&!p.who&&!p.mon)covered=Math.max(covered,shade(traveller,x,y,w,h));
  if(!p.id&&!p.who&&!p.mon)fieldNature.plant(p,t,x,y,w,h,u);
  if(onMainland()&&S.i&&(p.kilnLift||p.id==='heal'||p.id==='shop'))harbourSign(p,x,y,u,t);
  if(p.id==='villager'&&onMainland())harbourLife.resident(p,t,x,y,u,palX);
@@ -392,6 +408,12 @@ function renderMap(t){
  }
  }
  c.globalAlpha=1;
+ // Never lose the traveller behind a roof. Show a clear figure through it.
+ if(traveller&&covered>.34){
+  const {s,x,y,mirrored}=traveller;
+  c.save();c.globalAlpha=Math.min(.78,covered);if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
+  c.drawImage(s.im,x-s.w/2,y+s.pad-s.h,s.w,s.h);c.restore()
+ }
  fieldNature.finish(t,X,Y,u,view,palX);
  if(typeof lumen!=='undefined')lumen.soften(!!view);
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
@@ -435,7 +457,7 @@ function interact(id){
  if(id==='voltWitness'&&S.i===5&&voltComplete())return voltWitness();
  if(id.startsWith('roamer')){
  let p=thingsMap.get(id);
- if(active(p)){if(S.scent?.spot===id&&S.scent.i===i)delete S.scent;S.flags[id+i]=S.steps+28;encounter(p.mon)}
+ if(active(p)){if(S.scent?.spot===id&&S.scent.i===i)delete S.scent;S.flags[id+i]=S.steps+28;if(typeof stalk!=='undefined')stalk.note(p);encounter(p.mon)}
  return
  }
  if(isPassage())return passageAction(id);

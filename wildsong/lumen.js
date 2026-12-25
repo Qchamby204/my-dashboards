@@ -113,10 +113,11 @@ const lumen=(()=>{
  const fieldBusy=()=>typeof c.createRadialGradient!=='function';
  // Figures were painted darker than the ground they stand on. Lift their
  // values and add a thin warm rim once per drawing, then reuse it.
- const dressed=new WeakMap();
- function dress(im,w,h){
+ const folk=new WeakMap(),heroes=new WeakMap();
+ function dress(im,w,h,hero=false){
   const plain={im,w,h,pad:0};
   if(typeof document==='undefined'||!im?.naturalWidth)return plain;
+  const dressed=hero?heroes:folk;
   let row=dressed.get(im);
   if(row===undefined){
    row=null;
@@ -126,9 +127,9 @@ const lumen=(()=>{
     const out=make(),z=out.getContext('2d'),mask=make(),m=mask.getContext('2d'),body=make(),b=body.getContext('2d');
     m.drawImage(im,pad,pad,iw,ih);m.globalCompositeOperation='source-in';m.fillStyle='#fff1c4';m.fillRect(0,0,out.width,out.height);
     b.drawImage(im,pad,pad,iw,ih);
-    b.globalCompositeOperation='source-atop';b.globalAlpha=.2;b.fillStyle='#ffe9c4';b.fillRect(0,0,out.width,out.height);
+    b.globalCompositeOperation='source-atop';b.globalAlpha=hero?.24:.2;b.fillStyle='#ffe9c4';b.fillRect(0,0,out.width,out.height);
     b.globalAlpha=.5;b.globalCompositeOperation='overlay';b.drawImage(im,pad,pad,iw,ih);
-    z.globalAlpha=.3;for(let j=0;j<10;j++){const a=j*Math.PI/5;z.drawImage(mask,Math.cos(a)*pad*.8,Math.sin(a)*pad*.8)}
+    z.globalAlpha=hero?.62:.3;for(let j=0;j<10;j++){const a=j*Math.PI/5;z.drawImage(mask,Math.cos(a)*pad*.8,Math.sin(a)*pad*.8)}
     z.globalAlpha=1;z.drawImage(body,0,0);
     out.naturalWidth=out.width;out.naturalHeight=out.height;
     row={im:out,x:out.width/iw,y:out.height/ih,p:pad/ih}

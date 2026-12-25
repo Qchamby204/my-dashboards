@@ -92,7 +92,7 @@ function legendGauge(){
  const e=opponent(),threshold=Math.floor(maxhp(e)*.5),beat=legendById(e.id).beat;
  const left=(beat-B.turn%beat)%beat;
  const cue=B.them.stun?'Dazed':left?'Heavy in '+left:heavyTurn()?'Heavy now':'';
- const hint=duetReady()?(B.descent?'Phase II · Befriend':'Befriend ready'):'Guard or '+threshold+' HP';
+ const hint=duetReady()?(B.descent?'Phase II · Befriend':'Befriend ready'):'Befriend at '+threshold+' HP';
  return '<button class="statusPill legendRhythm" onclick="tacticsMenu()">'+hint+' · '+cue+'</button>'
 }
 function legendBreak(){

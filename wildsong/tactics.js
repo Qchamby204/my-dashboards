@@ -66,7 +66,8 @@ function practiceHint(){
  const a=ally(),m=moves[B.intent],heavy=heavyTurn()&&m?.p>0;
  if(B.them.reversed===B.turn)return '<span class="intent">Clear skies</span>';
  const guard=heavy?'Heavy • ':'';
- return m?'<span class="intent '+(heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · '+damageLabel(false,m.key):''))+'</span>':''
+ const risk=m?.p&&!B.them.stun?knockoutRisk(m.key):'';
+ return m?'<span class="intent '+(risk?'danger lethal':heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · '+damageLabel(false,m.key)+risk:''))+'</span>':''
 }
 // Story tips everyday fights towards the player. Keep special matches, bosses
 // and higher difficulties on their own rules, including on a resumed turn.
@@ -234,5 +235,5 @@ function tacticalDamage(own,dmg,powered,m,preview=false){
  if(balance&&m.fx!=='mercy')dmg*=own?balance.dealt:balance.taken;
  dmg=partnersHit(own,dmg,m,preview);
  const threshold=own&&legendFight()&&target.id>=276&&!B.descent?1:0;
- return Math.min(target.hp-Math.max(threshold,m.fx==='mercy'?1:0),Math.max(1,Math.round(dmg)))
+ return Math.min((preview&&!own&&forecastOpen?Infinity:target.hp)-Math.max(threshold,m.fx==='mercy'?1:0),Math.max(1,Math.round(dmg)))
 }

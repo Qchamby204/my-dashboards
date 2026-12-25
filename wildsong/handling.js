@@ -28,8 +28,8 @@ const fieldHands=(()=>{
   if(walkingRoute())return ['stop','Stop','Stop walking'];
   if(near){
    const name=label(near);
-   const verb=near.mon?'Meet':near.who?'Talk':near.legend||near.nest?'Look':near.id==='chest'?'Open':'Visit';
-   return [near.who?'speech':near.mon?'leaf':'star',verb,name]
+   const verb=near.mon?(p=>p.startsWith('Meet ')?'Meet':'Look')(name):near.who?'Talk':near.legend||near.nest?'Look':near.id==='chest'?'Open':'Visit';
+   return [near.who?'speech':near.mon?'leaf':'star',verb,name.replace(/^Meet /,'')]
   }
   if(terrain(S.x,S.y)==='g'&&mount()!=='fly')return ['leaf','Search','Search grass'];
   return ['heart','Partner','Check on your partner']

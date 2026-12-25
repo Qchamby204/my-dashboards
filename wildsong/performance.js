@@ -1,11 +1,19 @@
 'use strict';
 const accents=['#ffe390','#c6ff62','#ff8726','#45efff','#b4fff8','#ffeb1f','#ffb95b','#b9faff','#bd82ff','#ffd085'];
 // Predict borderline KOs with exactly the same field and shield rules as a real hit.
+// What a rival threatens is shown in full, even when it exceeds your HP.
+let forecastOpen=false;
 function previewDamage(own,k){
  const m=moves[k],a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us;
  if(!m.p||s.stun)return [0,0];
  const powered=own&&releaseReady();
- return [.9,1.06].map(roll=>tacticalDamage(own,damage(a,b,m,s,t, powered,false,roll),powered,m,true))
+ forecastOpen=!own;
+ try{return [.9,1.06].map(roll=>tacticalDamage(own,damage(a,b,m,s,t, powered,false,roll),powered,m,true))}
+ finally{forecastOpen=false}
+}
+function knockoutRisk(k){
+ const [lo,hi]=previewDamage(false,k),hp=ally().hp;
+ return !hi?'':lo>=hp?' · KO':hi>=hp?' · KO?':''
 }
 function damageLabel(own,k,range=previewDamage(own,k)){
  let [lo,hi]=range;

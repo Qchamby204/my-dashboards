@@ -6,11 +6,11 @@ Eight tide gates have cut the young off from their families. Follow Captain Ada�
 
 ## Timed hits
 
-A ring closes on the target whenever a move lands. Tap when the rings meet. A perfect hit deals 20% more damage, up to 32% on a streak, and adds one Charge. When the ring sits on your partner, a perfect tap parries: you take 35% of the damage and gain one Charge, and the hit cannot burn, daze or weaken you. A good tap is worth 10% more damage or 30% less. Missing or ignoring the ring always gives the ordinary result, so damage forecasts stay honest. Story has the widest timing window and Veteran the narrowest. Strong timing earns an S, A or B rank and bonus coins after a campaign win. In the Arena, Cup, Showdown, First Clash and Keeper trials a perfect parry adds a spark. Fast moves close quickly, heavy ones hang back and then drop, and big finishers take two beats. Turn the rings off under **Settings and saves → Timed hits**. Fast battle pace and reduced motion skip them.
+A ring closes on the target whenever a move lands. Tap when the rings meet. A perfect hit deals 10% more damage, up to 15% on a streak. When the ring sits on your partner, a perfect tap parries: you take 62% of the damage and the hit cannot burn, daze or weaken you. Parrying a heavy hit also earns one Charge. A good tap is worth 5% more damage or 18% less. Missing or ignoring the ring always gives the ordinary result, so damage forecasts stay honest. Fast moves close quickly, heavy ones hang back and then drop, and big finishers take two beats. Story has the widest timing window and Veteran the narrowest. Fast battle pace shortens the ring. Reduced motion replaces it with three lamps, and the last lamp is the cue. Good timing earns an S, A or B rank and bonus coins after a campaign win. Turn the rings off under **Settings and saves → Timed hits**.
 
-Wildlings in the grass look up and look away. An open eye means it is watching. Choose **Meet** while its eyes are closed to surprise it: it loses its first turn and you start with one extra Charge.
+Wildlings look up and look away. Freeze while the eyes are open and move in when they close. Choose **Meet** unseen to surprise one: it loses its first turn and you start with one extra Charge. A red mark means it noticed you. Back off for a moment and try again.
 
-`pulse.js` owns timing, `heft.js` impact and creature scale, `lumen.js` island lighting and `stalk.js` the grass encounters. Run `node tests/pulse.cjs` after changing them.
+`pulse.js` owns timing, `heft.js` impact and creature scale, `lumen.js` island lighting, `bond.js` the Befriend scene and `stalk.js` the grass encounters. Run `node tests/pulse.cjs` after changing them.
 
 ## Play Showdown
 
