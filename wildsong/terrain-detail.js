@@ -507,7 +507,7 @@ const islandLandscape=(()=>{
   }
   const square=Math.abs(x+span/2-south())<span/2+3&&Math.abs(y+span/2-42)<span/2+3;
   if(ready(swatches.inlays)){
-   const medal=square&&townscape.medal(i);
+   const medal=square&&typeof townscape!=='undefined'&&townscape.medal(i);
    if(medal)inlay(z,i,(medal[0]+.5)*R,(medal[1]+.5)*R,medal[2]*R);
    if(typeof islandPlans!=='undefined')for(let k of [0,2,3,4]){
     const [u,v]=islandPlans[i][k];
@@ -523,7 +523,7 @@ const islandLandscape=(()=>{
   if(cinderCoast())cinderPaving(z);
   if(atFern())fernStones(z);
   thresholds(z,x,y,i);
-  townscape.paint(z,x,y,span,i);
+  if(typeof townscape!=='undefined')townscape.paint(z,x,y,span,i);
   // Seed the dappled light in world coordinates so section edges stay invisible.
   for(let u=Math.floor((x-5)/3)*3;u<x+span+5;u+=3)for(let v=Math.floor((y-5)/3)*3;v<y+span+5;v+=3){
    const r=rd(u,v);
