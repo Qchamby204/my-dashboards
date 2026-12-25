@@ -447,7 +447,7 @@ function travel(i){
 }
 function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
- if(busy||mode!=='map'||threshold.running)return;
+ if(busy||mode!=='map'||threshold.running&&!threshold.opening)return;
  if(threshold.asks(id))return threshold.door(id,()=>interact(id));
  path=[];keys.clear();onArrival=null;targetTile=null;
  if(onMainland()&&thingsMap.get(id)?.surveySite!==undefined)return frontierLife.inspect(thingsMap.get(id).surveySite);

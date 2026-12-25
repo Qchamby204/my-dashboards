@@ -48,7 +48,7 @@ const threshold=(()=>{
     try{
      if(!opened){
       const k=Math.min(1,now/closeMs);
-      paint(z,w,h,x+(w/2-x)*ease(k)*.8,y+(h*.52-y)*ease(k)*.8,far*(1-ease(k))**1.7+(back?0:h*.012*(1-k)),tint,ease(k)*(back?.2:.75));
+      paint(z,w,h,x+(w/2-x)*ease(k)*.8,y+(h*.52-y)*ease(k)*.8,far*.62*(1-ease(k))**1.35+(back?0:h*.012*(1-k)),tint,k*k*k*(back?.2:.8));
       if(k===1){opened=true;run.mid=performance.now();go();settle?.()}
      }else{
       const k=Math.min(1,(performance.now()-run.mid)/openMs);
@@ -83,5 +83,5 @@ const threshold=(()=>{
  }
  if(typeof document!=='undefined'&&document.addEventListener)for(const kind of ['pointerdown','pointerup','click','keydown'])
   document.addEventListener(kind,e=>{if(run){e.stopPropagation?.();e.preventDefault?.()}},{capture:true,passive:false});
- return {door,asks,vault,left,get running(){return !!run}}
+ return {door,asks,vault,left,get running(){return !!run},get opening(){return opening!==null}}
 })();

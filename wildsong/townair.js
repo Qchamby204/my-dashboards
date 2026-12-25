@@ -4,12 +4,12 @@
 // Presentation only. Nothing here reads the encounter dice or touches saves.
 const townAir=(()=>{
  const {sin,cos,PI}=Math,clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
- let board,waterside=[],flocks=[],vents=[],last=0,slow=0,level=2,gather=null;
+ let pinned=false,board,waterside=[],flocks=[],vents=[],last=0,slow=0,level=2,gather=null;
  // Drop the costliest layers first on a phone that cannot keep up.
  function govern(){
   const now=performance.now(),gap=now-last;last=now;
   if(gap<500)slow=clamp(slow+(gap>64?1:-.5),0,90);
-  if(slow>=90&&level){level--;slow=0}
+  if(slow>=90&&level&&!pinned){level--;slow=0}
  }
  const puffs=new Map();
  function puff(col){
@@ -202,5 +202,5 @@ const townAir=(()=>{
   }
   c.globalAlpha=1
  }
- return {under,over,sway,rooted,gust,get level(){return level}}
+ return {under,over,sway,rooted,gust,get level(){return level},set level(n){level=n;pinned=true}}
 })();
