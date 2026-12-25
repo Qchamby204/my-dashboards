@@ -6,3 +6,5 @@
 #field.onSet :is(#match,#allyBox,#foeBox .stageOutlook){transition:opacity .3s,transform .3s}
 #field.onSet.inShot :is(#match,#allyBox){opacity:0;transform:translateY(8px)}
 #field.onSet.inShot #foeBox .stageOutlook{opacity:0}
+/* A filmed attack carries its own drama. Older drawn effects step back. */
+#field.filmed .castEffect{opacity:.42}
