@@ -18,6 +18,7 @@ const heft=(()=>{
   set($('friend'),a*k);set($('enemy'),b*k)
  }
  function set(el,k){
+  if(el.setRect)return; // The 3D set measures its own figures.
   if(el.dataset.stature===k.toFixed(3))return;
   el.dataset.stature=k.toFixed(3);el.style.setProperty('--stature',k);
   // Projectiles, claws and damage all aim from this box. Shrink it with the art.
@@ -34,7 +35,7 @@ const heft=(()=>{
  }
  function strike(type,heavy,blocked){
   const field=$('field');
-  if(motionLow||quick||!field?.animate)return;
+  if(motionLow||quick||!field?.animate||typeof setpiece!=='undefined'&&setpiece.live)return;
   const x=blocked?-3:heavy?7:3.4,s=blocked?1.006:heavy?1.038:1.013;
   hold(blocked?34:heavy?88:46);
   field.animate([
