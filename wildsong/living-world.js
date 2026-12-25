@@ -88,7 +88,7 @@ const livingWorld=(()=>{
   };
   const candidates=[];
   for(let y=32;y<H-3;y++)for(let x=3;x<W-3;x++){
-   if(terrain(x,y)!=='.'||!seen.has(y*W+x))continue;
+   if(terrain(x,y)!=='.'||!seen.has(y*W+x)||townPlans.clearing(x,y))continue;
    const roadNear=dirs.some(([dx,dy])=>terrain(x+dx,y+dy)===':'||terrain(x+2*dx,y+2*dy)===':'&&land(x+dx,y+dy));
    if(!roadNear)continue;
    const room=dirs.filter(([dx,dy])=>land(x+dx,y+dy)).length;

@@ -87,7 +87,7 @@ const villages=(()=>{
   if(!onMainland())return [];
   if(board!==map){
    board=map;lastTime=t;
-   const [one,a,b,y,two,c,d]=rounds[S.i];
+   const [one,,,,two,c,d]=rounds[S.i],[a,b,y]=townPlans.plan()?.walk||rounds[S.i].slice(1,4);
    team=[actor(one,south()+a,south()+b,y,false),actor(two,c,d,17,true)]
   }
   const dt=coastFree()&&!over.innerHTML?lim((t-lastTime)*.001,0,.08):0;

@@ -58,7 +58,7 @@ const frontierLife=(()=>{
    if(!access.has(y*W+x)||close(x,y)||!safe(x,y))continue;
    const tile=terrain(x,y);
    if(tile===':'&&dirs.filter(([dx,dy])=>terrain(x+dx,y+dy)===':').length>=1)roads.push({x,y});
-   if(tile==='.'&&Math.hypot(x-hub.x,y-hub.y)<25&&dirs.some(([dx,dy])=>terrain(x+dx,y+dy)===':'||terrain(x+2*dx,y+2*dy)===':'&&land(x+dx,y+dy))&&
+   if(tile==='.'&&!townPlans.clearing(x,y)&&Math.hypot(x-hub.x,y-hub.y)<25&&dirs.some(([dx,dy])=>terrain(x+dx,y+dy)===':'||terrain(x+2*dx,y+2*dy)===':'&&land(x+dx,y+dy))&&
     dirs.filter(([dx,dy])=>land(x+dx,y+dy)).length>=3&&!trees.some(p=>p.obj!==8&&p.h>1.3&&Math.hypot(p.x-x,p.y-y)<2.1))vacant.push({x,y})
   }
   vacant.sort((a,b)=>Math.hypot(a.x-hub.x,a.y-hub.y)-Math.hypot(b.x-hub.x,b.y-hub.y));
