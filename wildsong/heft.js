@@ -59,6 +59,7 @@ const heft=(()=>{
   try{strike(t,!!heavy,!!blocked)}catch(err){console.warn('Wildfront impact skipped',err)}
  };
  battleCoda.down=(...a)=>{const out=down(...a);fall();return out};
- updateBattle=function(){refresh();if(B)size(ally().id,opponent().id)};
- return {stature,size,strike}
+ updateBattle=function(){refresh();if(B)api.size(ally().id,opponent().id)};
+ const api={stature,size,strike};
+ return api
 })();

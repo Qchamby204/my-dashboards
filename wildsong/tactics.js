@@ -67,7 +67,7 @@ function practiceHint(){
  if(B.them.reversed===B.turn)return '<span class="intent">Clear skies</span>';
  const guard=heavy?'Heavy • ':'';
  const risk=m?.p&&!B.them.stun?knockoutRisk(m.key):'';
- return m?'<span class="intent '+(risk?'danger lethal':heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?' · <span class="hpRange">'+damageLabel(false,m.key)+risk+'</span>':''))+'</span>':''
+ return m?'<span class="intent '+(risk?'danger lethal':heavy?'danger':'')+'">'+(B.them.stun?'Dazed':guard+m.name+(m.p?'\u00a0· <span class="hpRange">'+damageLabel(false,m.key)+risk+'</span>':''))+'</span>':''
 }
 // Story tips everyday fights towards the player. Keep special matches, bosses
 // and higher difficulties on their own rules, including on a resumed turn.

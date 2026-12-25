@@ -7831,3 +7831,7 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
  #game:has(#over.trustStage) #duelPlane{translate:-24vw 0}
  #game #over .modal .scroll>.btn.primary.wide{position:sticky;bottom:0;z-index:5;box-shadow:0 -10px 16px #fff8ea}
 }
+/* Final forms carry their element behind them */
+#duelPlane .bodyTrack>.regalia{position:absolute;z-index:-1;pointer-events:none;max-width:none;max-height:none}
+#duelPlane .bodyTrack{isolation:isolate}
+#duelPlane .fighter:is(.castingFirst,.ko) .regalia{opacity:0}

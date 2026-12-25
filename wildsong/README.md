@@ -10,7 +10,7 @@ A ring closes on the target whenever a move lands. Tap when the rings meet. A pe
 
 Wildlings look up and look away. Freeze while the eyes are open and move in when they close. Choose **Meet** unseen to surprise one: it loses its first turn and you start with one extra Charge. A red mark means it noticed you. Back off for a moment and try again.
 
-`pulse.js` owns timing, `heft.js` impact and creature scale, `lumen.js` island lighting, `bond.js` the Befriend scene, `rooms.js` the rest house, shop and journal staging, and `stalk.js` the grass encounters. Run `node tests/pulse.cjs` after changing them.
+`pulse.js` owns timing, `heft.js` impact and creature scale, `lumen.js` island lighting, `bond.js` the Befriend scene, `regalia.js` the elemental presence behind fully evolved wildlings, `rooms.js` the rest house, shop and journal staging, and `stalk.js` the grass encounters. Run `node tests/pulse.cjs` after changing them.
 
 ## Play Showdown
 
