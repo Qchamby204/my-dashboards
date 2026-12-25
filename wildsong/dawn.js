@@ -254,7 +254,7 @@ function paintedIsland(i){
    for(let [r,col] of [[6,'#693731'],[4,'#ffc688'],[2,'#ae6038']]){z.fillStyle=col;z.beginPath();z.arc(px,y*R+4,r,0,7);z.fill()}
   }
  }
- if(onMainland()){harbourRose(z,(south()+.5)*R,42.5*R);paintDistricts(z);harbourPaving(z);if(bellCoast())havenPaving(z);if(keyCoast())pearlPaving(z);if(cinderCoast())cinderPaving(z);if(atFern())fernStones(z)}
+ if(onMainland()){harbourRose(z,(south()+.5)*R,(townPlans.plan()?.medal?.[1]??42)*R+.5*R);paintDistricts(z);harbourPaving(z);if(bellCoast())havenPaving(z);if(keyCoast())pearlPaving(z);if(cinderCoast())cinderPaving(z);if(atFern())fernStones(z)}
  // Soft baking keeps the dark side of rooftops and trees anchored as the camera pans.
  for(let item of [...landmarks,...trees]){
   if(item.mon||item.who||item.obj===8||item.legend)continue;

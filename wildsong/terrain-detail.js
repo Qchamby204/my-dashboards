@@ -9,7 +9,7 @@ const islandLandscape=(()=>{
  const palettes=[
   ['#24874d24','#d68c3225','#ffe5ae22','#00629842','#31decf','#e6fff7','#975a42','#ffd892','#ffb8bf'],
   ['#d7eb5926','#f7d87022','#fee5a329','#0cb7be2d','#51f4d5','#fffde2','#c58353','#ffefbd','#ff8c62'],
-  ['#991f2426','#b0362387','#8d2e1a5b','#9d1c30f2','#fe4930','#ffde75','#522538','#f48e43','#ffb644'],
+  ['#991f2426','#b0362387','#8d2e1a5b','#ff3806ea','#ffc21f','#fff3a0','#522538','#f48e43','#ffb644'],
   ['#07544421','#66352150','#27534043','#014e62a6','#37cead','#d4ffba','#524530','#c1a754','#fff67b'],
   ['#b6781d50','#a2581732','#92603239','#1539548d','#60c9ce','#fff4bf','#685248','#edbc62','#ffe063'],
   ['#a4dcfe13','#9ac5f0c7','#a3c6ebae','#205cb48a','#80defc','#f4ffff','#507ca4','#d2faff','#ffffff'],
@@ -440,7 +440,7 @@ const islandLandscape=(()=>{
    let flags='~='.includes(k)?0:1;
    if(k===':'){
     flags|=2;
-    if(bell&&a>=42&&a<=58&&b>=39&&b<=55||Math.abs(a-hub)<=10&&b>=39||b<=18)flags|=4
+    if(townPlans.inside(a,b)?townPlans.paved(a,b):bell&&a>=42&&a<=58&&b>=39&&b<=55||Math.abs(a-hub)<=10&&b>=39||b<=18)flags|=4
    }
    masks[v*side+u]=flags
   }
@@ -507,7 +507,8 @@ const islandLandscape=(()=>{
   }
   const square=Math.abs(x+span/2-south())<span/2+3&&Math.abs(y+span/2-42)<span/2+3;
   if(ready(swatches.inlays)){
-   if(square)inlay(z,i,(south()+.5)*R,42.5*R,4.25*R);
+   const medal=square&&townscape.medal(i);
+   if(medal)inlay(z,i,(medal[0]+.5)*R,(medal[1]+.5)*R,medal[2]*R);
    if(typeof islandPlans!=='undefined')for(let k of [0,2,3,4]){
     const [u,v]=islandPlans[i][k];
     if(u>=x-2&&u<x+span+2&&v>=y-2&&v<y+span+2)inlay(z,i,(u+.5)*R,(v+.5)*R,2.8*R)
@@ -522,6 +523,7 @@ const islandLandscape=(()=>{
   if(cinderCoast())cinderPaving(z);
   if(atFern())fernStones(z);
   thresholds(z,x,y,i);
+  townscape.paint(z,x,y,span,i);
   // Seed the dappled light in world coordinates so section edges stay invisible.
   for(let u=Math.floor((x-5)/3)*3;u<x+span+5;u+=3)for(let v=Math.floor((y-5)/3)*3;v<y+span+5;v+=3){
    const r=rd(u,v);

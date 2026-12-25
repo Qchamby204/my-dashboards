@@ -58,6 +58,7 @@ function islandArchitecture(p){
  if(p.who||p.hero||p.mon||p.boss||p.buddy||p.legend||p.kite||p.nest)return null;
  const i=S?.i;
  if(!Number.isInteger(i)||i<0||i>7)return null;
+ if(p.townArt)return islandDrawing(p.townArt[1],p.townArt[0]);
  const {id,obj,dressing}=p;
  const premium=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.prop(p,i);
  if(premium)return premium;

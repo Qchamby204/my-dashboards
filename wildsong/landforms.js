@@ -66,7 +66,7 @@ const landforms=(()=>{
  // Frame a plaza by replacing a canopy on the unoccupied side of its entry.
  // The existing painter ordering, vanishing point and player fade are reused.
  function garden(p,i){
-  return p.y===38.4&&p.dressing&&ready(i)&&
+  return !!p.dressing&&p.y===38.4&&ready(i)&&
    Math.abs(p.x-south()-3.8*profiles[i][1])<.01
  }
  function terrace(z,t,x,y,u,i){

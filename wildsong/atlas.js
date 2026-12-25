@@ -164,6 +164,7 @@ function generate(){
  if(!v&&typeof livingWorld!=='undefined')livingWorld.place();
  if(!v&&typeof rangerExpeditions!=='undefined')rangerExpeditions.place();
  if(!v&&typeof frontierLife!=='undefined')frontierLife.place();
+ if(!v)townPlans.rescue();
  if(!passable(S.x,S.y)||!route(S.x,S.y,...here)&&(!v&&bridgeOpen()||v)){[S.x,S.y]=here}
  ground=paint(i);loadedAtlas={owner:S,areaKey,layout:map};water=[];for(let n=0;n<580;n++)water.push([roll()*(W+12)-6,roll()*(H+10)-5,roll()*50]);
 }
@@ -198,10 +199,12 @@ function route(sx,sy,ex,ey,adj=false,match=null){
  }finally{routeInUse=nested}
 }
 function zoneName(){if(onSounding())return surveyPlace();if(onVoltridgeRoute())return voltridgeChoice()===1?(S.y<11?'Upper workshop':'Mountain lift station'):(S.y<11?'Buried archive':'Lantern tunnels');if(atFern()&&fernZone())return fernZone();if(cinderCoast()&&coalZone())return coalZone();if(keyCoast()&&keyZone())return keyZone();if(bellCoast()&&havenZone(S.x,S.y))return havenZone(S.x,S.y);if(onMainland()&&(S.x>=66||S.y>=53))return wardNames(S.i)[wardAt()];if(vaultMode&&(S.x>=35||S.y>=28))return S.y>27?'Lower galleries':'Inner sanctum';return isPassage()?trailModeName():railMode()?stops[S.i].name:vaultMode?ch().vault:S.y>=39?localNames[S.i]:S.y>26?locationData().route:S.y>14?trailNames[S.i]:locationData().keeper+' Heights'}
-function enterVault(){
+function enterVault(){return threshold.vault(vaultArrival)}
+function vaultArrival(){
  S.area='vault';S.x=17;S.y=23;S.safe=4;save();showMap();flash();toast(ch().vault+' • Find the named seals')
 }
-function leaveVault(){
+function leaveVault(){return threshold.vault(daylight,true)}
+function daylight(){
  S.area='coast';S.x=layouts[S.i][3];S.y=19;S.safe=4;save();showMap();flash()
 }
 function redrawCompass(){

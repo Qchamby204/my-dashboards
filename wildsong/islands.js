@@ -62,7 +62,7 @@ function initWorld(){
 }
 function sizeMap(){
  dpr=Math.min(devicePixelRatio,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
- unit=onMainland()&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1);
+ unit=fieldLens.size(onMainland()&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1));
  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true
 }
 function terrain(x,y){return map[y]?.[x]||'~'}
@@ -156,7 +156,7 @@ function walk(d){
 // waiting for a busy render frame. Tile completion and encounters still
 // run only in draw(), and a press during an existing stride redirects it.
 function startFieldStep(t,carry=0){
- if(clock||busy||mode!=='map'||over.innerHTML||reel||
+ if(clock||busy||mode!=='map'||over.innerHTML||reel||fieldLens.holding()||threshold.running||
     typeof trainerStandoff!=='undefined'&&trainerStandoff.active())return false;
  const d=fieldHands.next(t);
  if(d<0)return false;
@@ -201,7 +201,7 @@ function draw(t){
  }}
  startFieldStep(t,carry);
  const settling=mode==='map'&&fieldStride.advance(t);
- if(mode==='map'&&(t-frame>32||clock||keys.size||settling||fieldHands.aiming()||fieldHands.preview())){frame=t;renderMap(t)}
+ if(mode==='map'&&(t-frame>32||clock||fieldLens.moving()||keys.size||settling||fieldHands.aiming()||fieldHands.preview())){frame=t;renderMap(t)}
 }
 // Static decorations are generated in world space and never move during a
 // board's lifetime. Index by depth once, then only test rows near the camera.
@@ -227,7 +227,7 @@ function shade({s,x,y},px,py,w,h){
 }
 function renderMap(t){
  if(motionLow)t=0;
- fieldStride.frameCamera(t);const ww=innerWidth,hh=innerHeight,u=unit;
+ fieldStride.frameCamera(t);fieldLens.frame(t);const ww=innerWidth,hh=innerHeight,u=unit;
  const view=coastlineCamera.view();touchpoints.begin();
  const X=view?.X||(x=>Math.round(ww*.5+(x-camX)*u)),Y=view?.Y||(y=>Math.round(hh*.5+(y-camY)*u));
  c.imageSmoothingEnabled=true;
@@ -253,6 +253,7 @@ function renderMap(t){
  }
  if(focus&&active(focus)&&(!focus.legend||foundLair(focus.legend))&&Math.abs(focus.x-tx)*u<ww/2+u*2&&Math.abs(focus.y-ty)*u<hh/2+u*2)
   trailFocus(focus,t,X(focus.x,focus.y+.43),Y(focus.y+.43),view?view.scale(focus.y+.43):u);
+ townAir.under(t,X,Y,u,view);
  fieldNature.begin(t,X,Y,u,view);
  harbourLife.begin();
  trailMotion.ground(t,X,Y,u,view);
@@ -271,6 +272,7 @@ function renderMap(t){
  for(let p of (view?drawables.filter(p=>view.visible(p.y)):drawables).sort((a,b)=>Number(!!a.challenge)-Number(!!b.challenge)||a.y-b.y)){
  if(landscape&&p.y>=21&&p.y<=22&&landscape.onLip(p,S.i))continue;
  if(p.streamer){hangBunting(p,t,view);continue}
+ if(p.wall){townscape.wall(p,X,Y,view,baseUnit);continue}
  const u=view?view.scale(p.y+.43):baseUnit;
  let x=X(p.x,p.y+.43),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
@@ -370,6 +372,7 @@ function renderMap(t){
  if(p.who&&p.id&&(!human||p.id==='villager'&&S.i===6))harbourLife.greet(p,t,x,y);
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u,facing);
  const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&(animatedHero?acting.flip:dir===3&&im!==folk[dir]))||(character&&facing===3)||p.mon&&(p.buddy?(animPal?.flip??tx>=p.x):p.x<16)||grown&&rd(p.x+31,p.y+17)>.5;
+ if(townAir.rooted(p))townAir.sway(p,t,y);
  if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
@@ -421,6 +424,7 @@ function renderMap(t){
  if(S.area==='vault'&&typeof lumen!=='undefined')lumen.cave(t,X,Y,u);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
  if(typeof lumen!=='undefined')lumen.soften(false);
+ townAir.over(t,X,Y,u,view);
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.atmosphere(t,view);
  const showingRoute=targetTile||fieldHands.preview()||fieldHands.aiming()||wayfinder.draw(t,X,Y,u,view,focus);
  drawFieldLabels(tags,focus,t,u);
@@ -443,7 +447,8 @@ function travel(i){
 }
 function interact(id){
  let a=locationData(),i=S.i,won=S.flags[id+i];
- if(busy||mode!=='map')return;
+ if(busy||mode!=='map'||threshold.running&&!threshold.opening)return;
+ if(threshold.asks(id))return threshold.door(id,()=>interact(id));
  path=[];keys.clear();onArrival=null;targetTile=null;
  if(onMainland()&&thingsMap.get(id)?.surveySite!==undefined)return frontierLife.inspect(thingsMap.get(id).surveySite);
  if(onMainland()&&thingsMap.get(id)?.wayhouse)return enclaves.enter(2);

@@ -19,7 +19,7 @@ const wildfrontVisual=(()=>{
   // The exact same interactive object and footprint are used for hit tests.
   if(S.area==='rail'||S.area==='soundings'||S.area==='vault')return null;
   if(p.id==='gym'||p.id==='lookout'||p.id==='site')return islandDrawing('landmark-'+i,'premium');
-  if(['home','inn','studio'].includes(p.id))
+  if(['home','inn'].includes(p.id))
    return islandDrawing('village-'+i,'premium');
   // Large terrain pieces are scarce, anchored to existing non-interactive
   // vegetation/rocks. A sparse, repeatable distribution avoids identical rows.
@@ -136,8 +136,8 @@ const wildfrontVisual=(()=>{
    gl=c.createRadialGradient(w*.14,edge+h*.13,0,w*.14,edge+h*.13,Math.max(w,h)*.68);
    gl.addColorStop(0,theme.a+'28');gl.addColorStop(.35,theme.a+'0b');gl.addColorStop(1,theme.a+'00')
   }
-  c.fillStyle=grade;c.fillRect(0,edge,w,h-edge);
-  c.fillStyle=gl;c.fillRect(0,edge,w,h-edge);
+  c.fillStyle=grade;c.fillRect(0,0,w,h);
+  c.fillStyle=gl;c.fillRect(0,0,w,h);
   // Distinct atmospheric accents, restrained enough not to bury routes.
   // Weather motion follows time only; it cannot affect simulation.
   if(!motionLow&&!quick){

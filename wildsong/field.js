@@ -140,7 +140,7 @@ function fieldLife(t,X,Y,u){
  c.save();
  if(!vaultMode&&!railMode()){
  let p=thingsMap.get('heal');
- if(p)for(let j=0;j<6;j++){
+ if(p&&!onMainland())for(let j=0;j<6;j++){
  let f=(t*.00047+j/6)%1;
  c.fillStyle='rgba(255,255,242,'+(.6*(1-f))+')';c.beginPath();c.arc(X(p.x+.81+f*.56+Math.sin(f*7)*.13,p.y),Y(p.y-2.59-f*2.1),u*(.065+.23*f),0,7);c.fill()
  }
@@ -165,9 +165,9 @@ function signLabel(p,x,y,s,w,h,main){
  }
  // Keep the rider and their companion visible when approaching a marker from above.
  const riding=mount();
- const mid=coastlineCamera.active?.centre??innerHeight*.5;
+ const mid=coastlineCamera.active?.Y(ty)??innerHeight*.5;
  const top=mid-unit*(coastlineCamera.active?.27:0)-unit*(riding==='fly'?3.05:riding?2.34:1.57);
- const coversPlayer=Math.abs(x-innerWidth*.5)<w*.5+unit*(riding?1.23:1.5);
+ const coversPlayer=Math.abs(x-(coastlineCamera.active?.X(tx,ty)??innerWidth*.5))<w*.5+unit*(riding?1.23:1.5);
  if(coversPlayer&&y>top-6&&box.top<mid+unit*.56)box.top=top-h-7;
  const overlaps=()=>hitSigns.some(b=>Math.abs(b.left+b.w/2-x)<(b.w+w)/2+3&&Math.abs(b.top+b.h/2-(box.top+h/2))<(b.h+h)/2+4);
  if(overlaps())box.top-=h+6;

@@ -266,6 +266,7 @@ function expandWorld(){
  if(!v&&!i)placeSightings(add);
  if(!v){
   buildHarbour(add,pave);
+  townPlans.build();
   const port=thingsMap.get('port');
   const nestX=port.x-2,nestY=Math.min(48,port.y-4);
   pave(nestX,nestY,'=');pave(nestX+1,nestY,'=');

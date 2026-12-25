@@ -7,7 +7,7 @@ const contour=src.slice(src.indexOf(' function contour('),src.indexOf(' function
 const masks=src.slice(src.indexOf(' function sectionContours('),src.indexOf(' function section('));
 let reads=0;const dirs=[[0,1],[-1,0],[0,-1],[1,0]],R=32;
 class Path2D{constructor(){this.commands=[]}moveTo(...a){this.commands.push(['M',...a])}quadraticCurveTo(...a){this.commands.push(['Q',...a])}closePath(){this.commands.push(['Z'])}}
-const state={span:10,dirs,R,S:{i:0},Path2D,rd:(x,y)=>(Math.sin(x*45.37+y*21.85)*23245%1+1)%1,bellCoast:()=>state.S.i===0,south:()=>state.hub,terrain(x,y){reads++;return state.board[y]?.[x]||'~'}};
+const state={span:10,townPlans:{inside:()=>false},dirs,R,S:{i:0},Path2D,rd:(x,y)=>(Math.sin(x*45.37+y*21.85)*23245%1+1)%1,bellCoast:()=>state.S.i===0,south:()=>state.hub,terrain(x,y){reads++;return state.board[y]?.[x]||'~'}};
 const ctx=vm.createContext(state);vm.runInContext(contour+masks,ctx);
 let seed=23;const rand=()=>((seed=seed*16807%2147483647)-1)/2147483646;
 let originalReads=0,snapshotReads=0,cases=0,commands=0;

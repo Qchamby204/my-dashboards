@@ -1,5 +1,5 @@
 // Run with node tests/landform-routes.cjs. Golden values from the coast just
-// before the terrain overhaul (3ae3680). Paint is deliberately excluded.
+// after the eight town plans in towns.js. Paint is deliberately excluded.
 'use strict';
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
@@ -7,22 +7,22 @@ const digest=data=>crypto.createHash('sha256').update(JSON.stringify(data)).dige
 // Per island, crossing closed then open. Each entry covers the grid, all
 // destination and trainer records, then the short and long route plans.
 const expected=[
- "c37af0614294820c 55a90ea505dd1119 2f544e47566a0a97", // Bellhaven closed
- "328e505a15e9a297 5ab3a2f4d19f5494 fbabc3d0da994cd4", // Bellhaven open
- "f8b9c04acd9a7d0c 91a405186f68405a e5284cf99db971c6", // Coral Key closed
- "6b77435f73812aee d2833576592130bb cb7b7371417f0f8a", // Coral Key open
- "01b70a511398fddd f69b1463bf394e4c 054338a971b438ca", // Cinder Cay closed
- "e6d7027656628143 4424fb81b4ba98a1 40b92d33f2280319", // Cinder Cay open
- "22232dc181e12900 f4f740f5eaad6635 970ab7a0e44584bb", // Fernwild closed
- "c487d24db996729e 7621fe2b72f2b9a8 0babf07d6b18ead1", // Fernwild open
- "f984a8de6982498e bb3429a401c7fa7b 6933f86d70a8d411", // Voltridge closed
- "f6af05f9df2f387d 0e504f5c4ae4c785 d7f82494eaaab0db", // Voltridge open
- "9c42f5e9d560e147 ddb9434b25f04c24 bf95b844c7bf5738", // Snowcap closed
- "bd7bdd0597ded208 f72f56ea5f50472d 4281eb575ea8d0e5", // Snowcap open
- "903b304d0d255d99 1571aef7bcb61d46 45c5a8556f3eb8d9", // Gloam Isle closed
- "0139c3240bdcb43b b852d9668b5bc503 c39a13f681038033", // Gloam Isle open
- "0a8b02919d3f99ac daf8126632c8a069 e8f7a616f95a1287", // Sunspire closed
- "da2eb083f0a21d99 66afd86e271bd2d9 891f1637ebbe082c", // Sunspire open
+ "c965df1bbf628b41 7e12760c9107269a 48d2c9d6850be485", // Bellhaven closed
+ "3224b3166a795a8f 3eb3cf70baa80bcf fd3badaeb2f71242", // Bellhaven open
+ "9db8dfe2942f37f4 a9968e8849f0e1a6 7d2e6fcbd741e52f", // Coral Key closed
+ "49b368383d6c1b81 8aebba81bb9b045e 867579b8d7125ec8", // Coral Key open
+ "0aab9eb5c1875e64 c275a9b2da432dd3 212faa5375034522", // Cinder Cay closed
+ "e3fd7c57428a968e 920f6ecc0e645895 ed69ee9fa4999d77", // Cinder Cay open
+ "98dcb45f0af52606 547557095fc68669 68fa6d9e18087d53", // Fernwild closed
+ "b3757aecfd33d408 566cb3b22bfaf688 44de9dc32faa9ed7", // Fernwild open
+ "1708f6b77a116f4a 6baf788b9193971e bec0982173354552", // Voltridge closed
+ "8840f6c9f85e76ef 926bef32ff21c04d df93e814f6572a1d", // Voltridge open
+ "b7ac9fb39facf13e 834249376883b6b0 2e214c3417814b9b", // Snowcap closed
+ "70e0ddfdefa89a53 c0f3ef1e85c44c66 1c793631c6df34ad", // Snowcap open
+ "8479e13e4f0cb3ce fd739fb42d84b7fd 819aaffe3a28cd7c", // Gloam Isle closed
+ "78637a433cdbe885 7e76cd8e4fddfa54 06db66c282510496", // Gloam Isle open
+ "a4c3305a1ff25572 8206ad46a5ef71d1 38b719dc1c3af2b9", // Sunspire closed
+ "a374c0d709770f66 c20884a482bc7105 aecf060ece70ed06", // Sunspire open
 ];
 const elements={},storage=new Map(),noop=()=>{};
 const element=()=>({value:'Rowan',innerHTML:'',style:{setProperty:noop},dataset:{},classList:{toggle:noop},

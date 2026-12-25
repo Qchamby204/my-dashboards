@@ -1,6 +1,8 @@
 'use strict';
 // The walkable islands are projected onto a receding plane. The simulation,
 // pathfinder, world clock and saves continue to use the original tile grid.
+// [slant, length, weight] for morning, midday, shower, dusk and night.
+const sunShadow=[[-.82,.4,1.7],[-.34,.26,1.75],[-.3,.22,.8],[.92,.44,1.75],[-.4,.26,1.05]];
 const coastlineCamera=(()=>{
  const skyline=new Map(),cutouts=new WeakMap();
  let recentSky=-1;
@@ -17,7 +19,9 @@ const coastlineCamera=(()=>{
  function optics(w,h,unit,cx,cy){
   // y is positive towards the viewer. Forward projection and the inverse
   // used for taps share the same focal length and vanishing point.
-  const mid=w/2,centre=h*(w<h?.565:.575),line=-h*6.4;
+  // A closer vanishing line gives the streets real depth, and the horizon
+  // sits low enough on a phone for the painted distance to clear the HUD.
+  const mid=w/2,centre=h*(w<h?.6:.575),line=-h*(w<h?2.7:4.6);
   const depth=centre-line,pitch=unit*.936/depth;
   const ratio=y=>1/Math.max(.202,1-(y-cy)*pitch);
   const scale=y=>unit*ratio(y);
@@ -28,7 +32,7 @@ const coastlineCamera=(()=>{
    const y=row(sy);
    return [(sx-mid)/scale(y)+cx,y]
   };
-  const edge=Math.max(h*(w<h?.082:.093),Y(cy-24));
+  const edge=Math.max(h*(w<h?.225:.12),Y(cy-24));
   const top=row(edge),bottom=row(h),left=cx-mid/scale(top)-.5,right=2*cx-left;
   return {scale,X,Y,row,inverse,edge,top,bottom,left,right,mid,centre,w,h,cx,cy,unit}
  }
@@ -72,13 +76,13 @@ const coastlineCamera=(()=>{
    const bg=z.createLinearGradient(0,0,0,b);bg.addColorStop(0,'#3d88ce');bg.addColorStop(.6,colour);bg.addColorStop(1,'#fff6d9');z.fillStyle=bg;z.fillRect(0,0,a,b);
    if(ready)z.drawImage(im,0,0,a,b);
    const fade=z.createLinearGradient(0,0,0,b);
-   fade.addColorStop(0,'#fff');fade.addColorStop(edge/height+.008,'#fff');fade.addColorStop(.80,'#ffffff83');fade.addColorStop(.92,'#ffffff16');fade.addColorStop(1,'#ffffff00');
+   fade.addColorStop(0,'#fff');fade.addColorStop(Math.min(.78,edge/height+.03),'#fff');fade.addColorStop(.80,'#ffffff83');fade.addColorStop(.92,'#ffffff16');fade.addColorStop(1,'#ffffff00');
    z.globalCompositeOperation='destination-in';z.fillStyle=fade;z.fillRect(0,0,a,b);
    currentSky={board,index:i,ready,height,width}
   }
-  const mist=c.createLinearGradient(0,edge-2,0,edge+h*.148);
+  const mist=c.createLinearGradient(0,edge-14,0,edge+h*.148);
   mist.addColorStop(0,colour+'ff');mist.addColorStop(.24,colour+'db');mist.addColorStop(.56,colour+'28');mist.addColorStop(1,colour+'00');
-  c.fillStyle=mist;c.fillRect(0,edge-2,w,h*.15);
+  c.fillStyle=mist;c.fillRect(0,edge-14,w,h*.15+14);
   const rect={x:sx,y:Math.min(-1,-sy),width,height:height+Math.max(1,sy)};
   c.drawImage(currentSky.board,rect.x,rect.y,rect.width,rect.height);
   if(!ready)return;
@@ -146,14 +150,17 @@ const coastlineCamera=(()=>{
   if(!img.naturalWidth||h<15||w<12||y<this.edge+this.h*.048)return;
   let mask=cutouts.get(img);
   if(!mask){
-   const s=Math.min(1,96/Math.max(img.naturalWidth,img.naturalHeight));
+   // A small mask scales up soft, like a shadow in open air.
+   const s=Math.min(1,44/Math.max(img.naturalWidth,img.naturalHeight));
    mask=canvasOf(img.naturalWidth*s,img.naturalHeight*s);
    const z=mask.getContext('2d');
    z.drawImage(img,0,0,mask.width,mask.height);
    z.globalCompositeOperation='source-in';z.fillStyle='#141738';z.fillRect(0,0,mask.width,mask.height);
    cutouts.set(img,mask)
   }
-  c.save();c.translate(x,y-h*.038);c.transform(1,0,.34,-.245,0,0);c.globalAlpha*=alpha;
+  // Low sun throws them long: right in the morning, left at dusk.
+  const [lean,reach,depth]=sunShadow[typeof coastHour==='function'?coastHour():1]||sunShadow[1];
+  c.save();c.translate(x,y-h*.03);c.transform(1,0,lean,-reach,0,0);c.globalAlpha*=Math.min(.6,alpha*depth);
   c.drawImage(mask,-w/2,-h,w,h);c.restore()
  }
  function view(){
@@ -170,7 +177,7 @@ const coastlineCamera=(()=>{
 // Treat the strings of lights as objects in the street. Depth sorting lets
 // travellers step in front of them, instead of painting flags over faces.
 function streetBanners(){
- const rows=bellCoast()?[[27,37,39.2],[29,35,45.8],[43,57,48.1],[43,57,57.8],[15,22,50.1],[73,87,81.2]]:[[south()-5,south()+5,38.1]];
+ const rows=bellCoast()?[[26,30,41.6],[34,38,41.6],[43,57,48.1],[43,57,57.8],[15,22,50.1],[73,87,81.2]]:townPlans.plan()?townPlans.plan().bunting.map(([a,b,y])=>[south()+a,south()+b,y]):[[south()-5,south()+5,38.1]];
  if(keyCoast())for(const [x,y] of [[21,46],[28,46],[27,67],[78,53],[125,72.4],[62,74]])rows.push([x,x+8,y]);
  const [v,,a,b,peak]=islandPlans[S.i];
  for(const [cx,cy] of [v,a,b,peak]){

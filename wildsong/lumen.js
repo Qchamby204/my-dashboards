@@ -4,7 +4,7 @@
 // Presentation only: it reads positions and never touches collision or saves.
 const lumen=(()=>{
  // Morning, high sun, afternoon shower, dusk, starlight.
- const ambient=['#e6e4ee','#f1eef0','#c9d3e6','#eab3a6','#8a93e2'];
+ const ambient=['#fdf3ea','#ffffff','#ced8ea','#f0b9a6','#8f98e6'];
  const lampPower=[.12,0,.3,.8,1.15];
  const flora=[null,['#5ff0ff',.3],['#ff8a3c',.42],['#c8ff7a',.22],['#9fd4ff',.32],['#c6f4ff',.24],['#79f2ff',.62],null];
  const warm='#ffb65c';
@@ -33,7 +33,7 @@ const lumen=(()=>{
  }
  const homes=new Set(['shop','heal','home','studio','station','inn','worksite','gym','camp','port','bazaar']);
  function sources(view,hour){
-  const out=[],lamp=lampPower[hour],i=S.i,night=i===6?Math.max(.55,lamp):lamp;
+  const out=[],lamp=lampPower[hour],i=S.i,night=i===6?Math.max(1,lamp):lamp;
   if(night>0){
    for(const p of trees){
     const lit=p.obj===14&&!p.id||p.dressing==='lamp';
@@ -58,7 +58,7 @@ const lumen=(()=>{
   const {w,h,edge}=view,hour=lim(coastHour(),0,4),q=.25,still=motionLow||quick;
   boards(w,h);
   mz.globalCompositeOperation='source-over';mz.globalAlpha=1;
-  mz.fillStyle=ambient[hour];mz.fillRect(0,0,map.width,map.height);
+  mz.fillStyle=S.i===6&&hour<4?'#c4b8f2':ambient[hour];mz.fillRect(0,0,map.width,map.height);
   gz.clearRect(0,0,glow.width,glow.height);
   // Broad cloud shadows drift over the land by day and give it scale.
   if(hour<3&&S.i!==6){
@@ -69,11 +69,20 @@ const lumen=(()=>{
     pool(mz,view.X(wx,wy)*q,view.Y(wy)*q,s*5.2*q,s*1.9*q,'#5a6ba0',.42)
    }
   }
+  // Wind shows on the meadow as light: pale fronts roll over the grass.
+  if(!still&&hour<4){
+   mz.globalCompositeOperation='lighter';
+   for(let k=0;k<5;k++){
+    const wx=view.cx-16+((t*.0021+k*7.9)%34),wy=view.cy-9+k*4.3+Math.sin(t*.0003+k)*2,s=view.scale(wy);
+    pool(mz,view.X(wx,wy)*q,view.Y(wy)*q,s*3.8*q,s*.85*q,'#fff3c4',.16+.1*Math.sin(t*.0011+k*2))
+   }
+   mz.globalCompositeOperation='source-over'
+  }
   // The ground falls away in value toward the edges, never under the party.
   const hx=view.X(tx,ty+.43),hy=view.Y(ty+.43),u=view.scale(ty+.43);
   mz.globalAlpha=1;
   const vig=mz.createRadialGradient(hx*q,(hy-u*.6)*q,u*2.6*q,hx*q,(hy-u*.6)*q,Math.hypot(w,h)*.62*q);
-  vig.addColorStop(0,'#55609200');vig.addColorStop(1,hour>3?'#2f3782a0':hour>2?'#6b4a8a80':'#5d6a9a5c');
+  vig.addColorStop(0,'#55609200');vig.addColorStop(1,hour>3?'#2f3782a0':hour>2?'#6b4a8a74':'#6a78ac3a');
   mz.fillStyle=vig;mz.fillRect(0,0,map.width,map.height);
   mz.globalCompositeOperation='lighter';
   pool(mz,hx*q,(hy-u*.7)*q,u*3.6*q,u*2.7*q,'#fff0d2',hour>2?.62:.26);
@@ -98,6 +107,12 @@ const lumen=(()=>{
   c.save();c.globalAlpha=1;c.imageSmoothingEnabled=true;
   c.globalCompositeOperation='multiply';c.drawImage(map,0,0,w,h);
   c.globalCompositeOperation='screen';c.drawImage(glow,0,0,w,h);
+  // One warm key from the sun's side, one cool fill from the sky opposite.
+  if(hour!==2){
+   const side=hour===3?w:0,key=c.createLinearGradient(side,edge*.6,w-side,h);
+   key.addColorStop(0,['#fff0b8','#fff6d2','',  '#ffb27a','#a9b4ff'][hour]+'70');key.addColorStop(.45,'#ffffff10');key.addColorStop(1,['#6b86e0','#7ea0e8','','#8a5bd0','#2b2f86'][hour]+'4a');
+   c.globalCompositeOperation='soft-light';c.fillStyle=key;c.fillRect(0,0,w,h)
+  }
   // Rain and night keep their colour instead of sinking to grey.
   if(hour>1){c.globalCompositeOperation='saturation';c.globalAlpha=hour===3?.08:.15;c.fillStyle='#ff2020';c.fillRect(0,edge+h*.1,w,h)}
   c.restore()
