@@ -98,6 +98,8 @@ const lumen=(()=>{
   c.save();c.globalAlpha=1;c.imageSmoothingEnabled=true;
   c.globalCompositeOperation='multiply';c.drawImage(map,0,0,w,h);
   c.globalCompositeOperation='screen';c.drawImage(glow,0,0,w,h);
+  // Rain and night keep their colour instead of sinking to grey.
+  if(hour>1){c.globalCompositeOperation='saturation';c.globalAlpha=hour===3?.08:.15;c.fillStyle='#ff2020';c.fillRect(0,edge+h*.1,w,h)}
   c.restore()
  }
  // Each vault keeps its own darkness, stone colour and glow, so eight caves
@@ -113,6 +115,7 @@ const lumen=(()=>{
    pool(mz,hx*q,hy*q,u*5.2*beat*q,u*4.2*beat*q,'#fff0d0',.95);
    for(const p of landmarks){
     if(!active(p)||Math.abs(p.x-tx)>14||Math.abs(p.y-ty)>17)continue;
+    if(p.who)pool(mz,X(p.x)*q,Y(p.y-.5)*q,u*2*q,u*1.8*q,'#fff0d8',.6);
     const seal=/^seal[0-3]$/.test(p.id),lit=seal&&has(p.id+'-');if(!seal&&!['spring','heart','exit','mural','tunnel','deepLift','warden'].includes(p.id))continue;
     const r=u*(lit?4.2:3),col=seal?sealGlow[+p.id.slice(4)]:glowing;
     pool(mz,X(p.x)*q,Y(p.y-.4)*q,r*beat*q,r*.8*beat*q,col,lit?.85:.5);pool(gz,X(p.x)*q,Y(p.y-.9)*q,r*.5*q,r*.5*q,col,lit?.4:.2)
@@ -128,12 +131,14 @@ const lumen=(()=>{
  }
  // The older regional tints were flat washes across the whole screen. With a
  // light map underneath they only add haze, so thin them while it is active.
- function soften(active){
+ function soften(active,vignette=false){
   if(!active||skip||darkVoltridge()){if(Object.hasOwn(c,'fillRect'))delete c.fillRect;return}
   const fill=Object.getPrototypeOf(c).fillRect;if(!fill)return;
   c.fillRect=function(x,y,w,h){
-   if(x>0||y>0||w<innerWidth||h<innerHeight)return fill.call(this,x,y,w,h);
-   const a=this.globalAlpha;this.globalAlpha=a*.32;fill.call(this,x,y,w,h);this.globalAlpha=a
+   // Large square fills are the old window halos. Real light replaces them too.
+   const wash=x<=0&&w>=innerWidth&&(vignette||y<=0&&h>=innerHeight),halo=w>110&&Math.abs(w-h)<2&&typeof this.fillStyle!=='string';
+   if(!wash&&!halo)return fill.call(this,x,y,w,h);
+   const a=this.globalAlpha;this.globalAlpha=a*(halo?.22:.32);fill.call(this,x,y,w,h);this.globalAlpha=a
   }
  }
  const fieldBusy=()=>typeof c.createRadialGradient!=='function';
@@ -167,7 +172,8 @@ const lumen=(()=>{
  if(typeof wildfrontVisual!=='undefined'){
   const base=wildfrontVisual.atmosphere;
   wildfrontVisual.atmosphere=(t,view)=>{
-   base(t,view);
+   soften(!!view,true);
+   try{base(t,view)}finally{soften(false)}
    try{paint(t,view)}catch(err){skip=true;console.warn('Wildfront lighting skipped',err)}
   }
  }

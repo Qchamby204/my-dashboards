@@ -27,6 +27,8 @@ function wildTest(id=12,rare=false,level=4){
  S.team[0]=joinCrew(make(4,42),'Bellhaven',true);
  S.team[0].skills=['s4','tap','soft','power'];
  startBattle('wild',[id],level,'Wild encounter',rare);
+ // Grown wildlings ask you to prove yourself. Every hatchling is ready at once.
+ if(proudWild()){assert(!duetReady());B.stalked=true;updateBattle()}
  assert(duetReady());assert.equal(opponent().hp,maxhp(opponent()));
  assert.match($('commands').innerHTML,/openWildDuet\(\)/);assert.equal(catchLabel(),'Befriend')
 }

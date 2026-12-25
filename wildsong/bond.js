@@ -28,6 +28,7 @@ const bondScene=(()=>{
   return shut(...a)
  };
  function hearts(el,n){
+  if(!$('field')?.append)return;
   const field=$('field'),f=field.getBoundingClientRect(),r=el.getBoundingClientRect();
   for(let j=0;j<n;j++){
    const h=document.createElement('i');h.className='bondHeart';h.innerHTML='<svg viewBox="0 0 24 22"><path d="M12 21C2 13 1 8 3 4.500C6 0 11 1 12 6c1-5 6-6 9-1.500C23 8 22 13 12 21z"/></svg>';

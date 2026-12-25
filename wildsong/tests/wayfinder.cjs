@@ -42,7 +42,7 @@ function checkTrail(){
  // First outing from Nell's side of Bell Square.
  S.x=33;S.y=40;flag('meet');showMap();
  assert(firstWalk());assert.equal(taskId(),'site');assert(!renderMap(400));
- quickGo();assert(guiding);assert(!path.length);assert(renderMap(500));
+ quickGo();assert(guiding);assert(path.length);haltRoute();assert(renderMap(500));
  // A fresh press stops the original route before the finger is lifted.
  // Preserve the painted prefix and exclude the stride already underway.
  go('site',true);assert(path.length>6);draw(504);assert(clock);

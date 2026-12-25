@@ -1666,7 +1666,7 @@ html,body,#game,.splash,.cinema,.ascension,#panorama{overflow:clip}
  #festivalKey{bottom:var(--bottom);padding:4px 7px;display:grid;gap:1px;min-width:52px;font-size:11px;border-radius:17px}
  #festivalKey img{height:34px;width:38px}#festivalKey i{display:none}
  .roomGrid,.pairLayout{grid-template-columns:1fr 1fr;gap:10px;align-items:start}
- .chamber{max-height:75vh;margin:auto}.roomActs,.pairPlan{gap:7px;font-size:14px}
+ .chamber{width:min(100%,75vh);max-height:75vh;margin:auto}.roomActs,.pairPlan{gap:7px;font-size:14px}
  .roomKeys{grid-template-columns:repeat(3,minmax(0,1fr))}.roomKeys button{flex-direction:column;font-size:12px;padding:5px;gap:4px}
  .pairMember img{height:48px}
 }
@@ -7767,7 +7767,7 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 .bondRays{position:absolute;left:50%;top:40%;width:190vmax;height:190vmax;translate:-50% -50%;background:repeating-conic-gradient(#ffffff2e 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 46%);mask-image:radial-gradient(circle,#000 8%,transparent 46%);animation:bondSpin 26s linear infinite}
 .bondJoin img{position:relative;width:min(84vw,58vh);height:min(84vw,58vh);object-fit:contain;filter:drop-shadow(0 18px 14px #07132e88);animation:bondHop .7s cubic-bezier(.2,1.5,.4,1) both,bondFloat 2.2s .7s ease-in-out infinite}
 .bondName{position:relative;text-align:center;color:#fff8e2;animation:bondText .5s .22s ease-out both}
-.bondName small{font:800 17px/1 Nunito,sans-serif}.bondName h2{margin:4px 0 2px;font:900 clamp(44px,14vw,74px)/1 Voyage,serif;color:#fff3c4;-webkit-text-stroke:7px #07132e;paint-order:stroke fill}
+#game .bondName small,#game .bondName p{color:#fff8e2;opacity:1}.bondName small{font:800 18px/1 Nunito,sans-serif;text-shadow:0 2px 5px #07132e}.bondName h2{margin:4px 0 2px;font:900 clamp(44px,14vw,74px)/1 Voyage,serif;color:#fff3c4;-webkit-text-stroke:7px #07132e;paint-order:stroke fill}
 .bondName p{margin:0;font:800 19px/1.2 Nunito,sans-serif}
 @keyframes bondIn{from{opacity:0}}@keyframes bondSpin{to{rotate:360deg}}
 @keyframes bondHop{0%{translate:0 60%;scale:.4;opacity:0}100%{translate:0 0;scale:1}}
@@ -7789,8 +7789,8 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 #game .lodgeStage .rested{display:none}
 #game .lodgeStage .scroll h3,#game .lodgeStage .scroll p{color:#fff8e6;margin:2px 0 8px;text-shadow:0 2px 5px #07132e}
 #game .lodgeStage .scroll h3{font-size:26px}
-.lodgeFloor{position:absolute;inset:0;pointer-events:none}
-.lodgeFloor span{position:absolute;width:min(43%,230px);translate:-50% -100%;scale:var(--k);transform-origin:50% 100%}
+.lodgeFloor{position:absolute;inset:0 0 clamp(118px,19vh,170px);pointer-events:none}
+.lodgeFloor span{position:absolute;width:min(43%,230px,27vh);translate:-50% -100%;scale:var(--k);transform-origin:50% 100%}
 .lodgeFloor span:before{content:'';position:absolute;left:8%;right:8%;bottom:-3%;height:15%;border-radius:50%;background:radial-gradient(closest-side,#0a0814b0,transparent)}
 .lodgeFloor img{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:wakeUp .72s calc(.25s + var(--late)) cubic-bezier(.3,1.5,.5,1) backwards,restBreath 2.6s calc(1s + var(--late)) ease-in-out infinite}
 @keyframes wakeUp{0%{scale:1.1 .72;filter:brightness(.62)}55%{scale:.94 1.09;translate:0 -9%;filter:brightness(1.15)}100%{scale:1;translate:0 0;filter:none}}
@@ -7806,8 +7806,9 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 #game .modal:has(#chamber) .modalHead{position:absolute;z-index:6;top:0;left:0;right:0;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(#07132ee0,transparent);border:0}
 #game .modal:has(#chamber) .modalHead:before,#game .modal:has(#chamber) .modalHead:after{display:none}
 #game #over .modal:has(#chamber) .scroll{padding:0;height:100%;max-height:none;background:none;color:#fff6df;overflow:auto}
-#game .modal:has(#chamber) .roomGrid{display:block;min-height:100%}
-#game .modal:has(#chamber) .chamber{border-radius:0;box-shadow:none;width:100%;max-height:none;margin:0;padding-top:0;aspect-ratio:auto;height:max(100vw,62vh);background-size:cover;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+#game .modal:has(#chamber) .roomGrid{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:100%}
+#game .modal:has(#chamber) #insideHero{width:31%;height:27%}#game .modal:has(#chamber) .hostFig{height:27%}
+#game .modal:has(#chamber) .chamber{border-radius:0;box-shadow:none;width:100%;max-height:none;margin:0;padding-top:0;aspect-ratio:auto;flex:1;min-height:max(100vw,56vh);background-size:cover;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 #game .modal:has(#chamber) .brassPin{width:auto;height:auto;min-height:38px;padding:7px 14px;border-radius:20px;font-size:0;white-space:nowrap;background:#07132ee8;border:1.5px solid #f2d490;box-shadow:0 4px 10px #07132e80}
 #game .modal:has(#chamber) .brassPin:before{content:attr(aria-label);font:800 16px/1 Nunito,sans-serif;color:#fff6df}
 #game .modal:has(#chamber) .roomActs{padding:4px 18px max(18px,env(safe-area-inset-bottom));background:none}
@@ -7816,3 +7817,17 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 }
 .moreNotes>.stack{padding-top:10px}
 @media(prefers-reduced-motion:reduce){.lodgeFloor img,.bondJoin *,.bondHeart,#game #over .modal.trustLive,#game #over .modal.lodgeStage{animation:none!important}}
+
+#game #field .intent .hpRange,#game .legendRhythm span{white-space:nowrap}
+#game #field .intent{text-wrap:balance}
+/* Lift the arena clear of the Befriend panel */
+#duelPlane{transition:translate .28s ease-out,scale .28s ease-out}
+#game:has(#over.trustStage) #duelPlane{translate:0 -7vh;scale:.95}
+#game .trustLive .modalHead{padding-block:7px;min-height:0;background:none;border:0}
+#game .trustLive .modalHead:before,#game .trustLive .modalHead:after{display:none}
+#game .trustLive .scroll{padding-top:0}
+@media(max-height:700px) and (orientation:portrait){#game:has(#over.trustStage) #duelPlane{translate:0 -13vh;scale:.86}#game .trustLive .trustChoices button{min-height:68px}}
+@media(max-height:460px){
+ #game:has(#over.trustStage) #duelPlane{translate:-24vw 0}
+ #game #over .modal .scroll>.btn.primary.wide{position:sticky;bottom:0;z-index:5;box-shadow:0 -10px 16px #fff8ea}
+}

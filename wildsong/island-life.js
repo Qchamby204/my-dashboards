@@ -65,7 +65,7 @@ function firstWalk(){
 }
 function discoverTrail(){
  if(!firstWalk()||onArrival||mount()==='fly'||Math.hypot(S.x-south(),S.y-42)<15)return;
- flag('walked');routeFeedback();toast('Trail charted • Go now walks to your goal')
+ flag('walked');routeFeedback();toast('Trail charted')
 }
 function pointToGoal(){
  guiding=true;hud();pointGuide();

@@ -5,8 +5,14 @@ let duetDraft=null;
 function canBefriendWild(){
  return !!B&&wild()&&!B.event&&opponent().id!==50&&!!ally().hp&&!!opponent().hp
 }
+// Hatchlings trust kindness at once. Grown and legendary wildlings want you to
+// prove yourself first: surprise them, guard a heavy hit or reach half HP.
+function proudWild(){
+ const id=opponent().id;
+ return legendFight()||!!S.flags.taught&&B.sight==null&&!B.roof&&!B.cove&&!B.event&&!B.under&&!B.landmarkVisitor&&ancestry(id)[0]!==id
+}
 function duetReady(){
- return canBefriendWild()&&(!legendFight()||B.them.staggered||opponent().hp<=maxhp(opponent())/2)
+ return canBefriendWild()&&(!proudWild()||B.them.staggered||B.stalked||opponent().hp<=maxhp(opponent())/2)
 }
 // The order follows temperaments. A little of the companion you will meet
 // at camp shows through here, before it trusts you enough to join.
@@ -17,7 +23,7 @@ const trustApproaches=[
   memory:'You gave it room. It came the rest of the way on its own.',
   art:'<path d="M7 24h14m-6-6-7 6 7 6" fill="none"/><g transform="rotate(20 31 23)"><path fill="#e89953" d="M26 9q6-8 10 0l3 14-14 1z"/><path fill="#885541" d="M25 28h14v6q-1 10-12 5z"/><path d="M26 15h10" stroke="#fff3ba"/></g>'},
  {id:'roll',label:'Roll a pebble',
-  tells:['It rolls a pebble to your boot and waits.','It nudges the same smooth stone back and forth between you.','It sends a round pebble spinning your way, ready to pounce.'],
+  tells:['It pounces on a fallen seed, then nudges it your way.','It bats at anything round and looks up at you.','It crouches, tail twitching, as if something should come bouncing past.'],
   act:'You roll the pebble back.',reply:'races after it and brings it right back!',hint:'Send the little stone back its way.',
   memory:'You rolled a pebble back and forth until the sun dipped low.',
   art:'<path fill="none" d="M5 17h11m-8 7h5m-8 7h10"/><circle cx="30" cy="24" r="13" fill="#7db9cc"/><path d="M20 31q13 2 21-11-1 16-12 16z" stroke="none" fill="#4883a7"/><path d="M23 21q1-4 6-5" fill="none" stroke="#fff9dc"/>'},
@@ -27,17 +33,17 @@ const trustApproaches=[
   memory:'You shared your lunch. It saved the last bite for you.',
   art:'<path fill="#c6753b" d="M6 23C0 8 33 3 38 13q8 9 1 13l-17 9-14-1z"/><path fill="#ffd586" d="M6 23C0 11 28 6 25 23l-3 12-14-1z"/><path d="M12 24h.1m5-4h.1m0 8h.1M25 10l4 5m2-5 4 5" stroke="#ce873b"/><path fill="#f5b657" d="M31 34l6-2 3 5-8 3zM25 39l2-1 1 3-3 1z"/>'},
  {id:'compass',label:'Show compass',
-  tells:['It keeps turning its head to follow the little red needle.','It noses the brass dial hanging from your belt.','It tries to catch the spinning needle in your compass.'],
+  tells:['However you turn, it shifts to face the same way.','It noses at the brass glinting on your belt.','It stops every few steps to check which way is north.'],
   act:'You hold the compass out flat.',reply:'tilts its head until the needle settles.',hint:'Let it inspect the spinning needle.',
   memory:'You showed it how to find north. It checked twice.',
   art:'<circle cx="24" cy="7" r="4" fill="#f4bf59"/><circle cx="24" cy="26" r="17" fill="#edac51"/><circle cx="24" cy="26" r="13" fill="#fff7db"/><path d="M16 35l4-12 8 6z" fill="#47b1b8"/><path d="M32 17l-4 12-8-6z" fill="#ef6b4f"/>'},
  {id:'race',label:'Start a race',
-  tells:['It crouches at a starting line and glances sideways at you.','It sprints ahead, doubles back and waits for you to get ready.','It scratches a starting line in the dirt and takes its mark.'],
+  tells:['It crouches at a starting line and glances sideways at you.','It sprints ahead, doubles back and waits for you to get ready.','It bounces on its toes and looks down the road.'],
   act:'You take your mark and dash ahead.',reply:'beats you by a whisker!',hint:'It’s challenging you to a race.',
   memory:'You raced it to the next bend. It let you catch up.',
   art:'<path d="M9 41l4-34" fill="none" stroke-width="4"/><path d="M13 9c12-8 18 6 29 0l-3 19c-11 5-16-9-28 0z" fill="#f06e4b"/><path d="M14 14l7-1-1 7h-7zm6 6 7 1-1 6-7-1zm8-5 7 1-1 6-7-1zm6 7 5-1-1 6-5 1z" stroke="none" fill="#fffbe2"/>'},
  {id:'map',label:'Unfold map',
-  tells:['It tugs at the folded map sticking out of your pack.','It traces the trail on the corner of your chart.','It tries to flatten the creases in your map.'],
+  tells:['It scratches a winding line in the dirt and looks at you.','It glances from one trail to the next and back.','It keeps tugging at the paper in your pack.'],
   act:'You spread the map on the ground.',reply:'picks out a trail for the two of you.',hint:'Open the map so it can see the whole trail.',
   memory:'You unfolded your map. It picked your first trail together.',
   art:'<path d="M6 11l12-4 13 4 11-4v30l-11 4-13-4-12 4z" fill="#ffdf98"/><path d="M18 7v30l13 4V11z" fill="#f6bc76"/><path d="M10 34c4-21 19 2 24-13" stroke-dasharray="3 5" fill="none"/><path d="M31 14l7 6m0-6-7 6" stroke="#c5432a"/>'}

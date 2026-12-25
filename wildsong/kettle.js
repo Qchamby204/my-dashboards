@@ -83,7 +83,7 @@ const forestPins=[
  [[26,35,'Tea'],[55,29,'Linn'],[83,42,'Hearth']],
  [[31,34,'Hives'],[57,48,'Marla'],[83,37,'Shop']],
  [[17,38,'Ferns'],[54,36,'Sorrel'],[83,31,'Loft']],
- [[20,39,'Falls'],[51,45,'Etta'],[76,32,'Wheel']],
+ [[76,32,'Falls'],[51,45,'Etta'],[20,39,'Wheel']],
  [[15,38,'Caps'],[51,42,'Pipkin'],[84,37,'Lantern']],
  [[17,38,'Bark'],[51,42,'Gate'],[83,31,'Petals']]
 ];

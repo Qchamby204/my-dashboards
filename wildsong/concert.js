@@ -93,7 +93,7 @@ function legendGauge(){
  const left=(beat-B.turn%beat)%beat;
  const cue=B.them.stun?'Dazed':left?'Heavy in '+left:heavyTurn()?'Heavy now':'';
  const hint=duetReady()?(B.descent?'Phase II · Befriend':'Befriend ready'):'Befriend at '+threshold+' HP';
- return '<button class="statusPill legendRhythm" onclick="tacticsMenu()">'+hint+' · '+cue+'</button>'
+ return '<button class="statusPill legendRhythm" onclick="tacticsMenu()"><span>'+hint+'</span>'+(cue?' <span>'+cue+'</span>':'')+'</button>'
 }
 function legendBreak(){
  if(motionLow||quick||typeof requestAnimationFrame!=='function')return;

@@ -8,7 +8,7 @@ for(let i=0;i<8;i++){
   const p=thingsMap.get(id);assert(bestTrail(p));positions[j].add([p.x-south(),p.y].join('/'))
  }
  const current=taskId(),mark=thingsMap.get(current);
- assert(bestTrail(mark));quickGo();assert.equal(path.length,0);assert(guiding)
+ assert(bestTrail(mark));quickGo();assert(path.length>0);assert(guiding);haltRoute()
  const trail=bestTrail(thingsMap.get('guard'));
  for(const k of trail){S.x+=dirs[k][0];S.y+=dirs[k][1];discoverTrail();if(!firstWalk())break}
  assert(!firstWalk());assert(has('walked'));

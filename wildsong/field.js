@@ -89,13 +89,13 @@ function routeFeedback(deferCompass=false){
  let goButton=$('goKey');
  if(!goButton)return;
  let running=walkingRoute();
- goButton.innerHTML=running?ico('stop')+' Stop':firstWalk()?ico('pin')+' Trail':ico('run')+' Go';
- goButton.setAttribute?.('aria-label',running?'Stop walking':firstWalk()?'Show the trail to your goal':'Walk to objective');
+ goButton.innerHTML=running?ico('stop')+' Stop':ico('run')+' Go';
+ goButton.setAttribute?.('aria-label',running?'Stop walking':'Walk to objective');
  goButton.classList?.toggle('halt',running)
 }
 function quickGo(){
  if(walkingRoute())return haltRoute();
- if(firstWalk()&&!portBearing()&&bestTrail(thingsMap.get(taskId()))?.length)return pointToGoal();
+ if(firstWalk()&&!portBearing()&&bestTrail(thingsMap.get(taskId()))?.length){pointToGoal();return go(taskId(),true)}
  go(portBearing()?.id||taskId())
 }
 art.stop='M6 5h12v14H6z M10 6v12m4-12v12';

@@ -33,7 +33,7 @@ function checkField(){
   assert(markup.includes(crestArt(S.i)));
   assert.equal($('goalName').textContent,walkingGoal());
   assert.equal($('zone').textContent,zoneName());
-  assert.equal($('goKey')['aria-label'],firstWalk()?'Show the trail to your goal':'Walk to objective')
+  assert.equal($('goKey')['aria-label'],'Walk to objective')
  }
  inspect();pointToGoal();inspect();assert($('trail').textContent);
  S.flags.taught=true;S.flags.firstWild=true;S.crests=8;
