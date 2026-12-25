@@ -1,9 +1,10 @@
 """Replace the drawings of one final evolution from a single pose sheet.
 
-python3 pack-final-forms.py 93 /path/to/sheet.png
+python3 pack-final-forms.py 93 /path/to/sheet.png [attack=/path/to/pose.png:0.62]
 
 The sheet is a transparent 2 x 2 PNG: rest, breath, wind-up, attack. Every
-pose keeps the same scale and stands on the same floor. The packs that held
+pose keeps the same scale and stands on the same floor. A single pose can be
+swapped for its own drawing, with its size relative to the sheet. The packs that held
 the retired drawings are rebuilt, so nobody downloads both.
 """
 import io
@@ -19,6 +20,7 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / 'art-index.json'
+NAMES = ['rest', 'breath', 'coil', 'attack']
 PACK = run_path(str(ROOT / 'pack-roster.py'))['pack']
 
 
@@ -72,8 +74,14 @@ def framed(image, longest, margin):
     return canvas
 
 
-def drawings(number, sheet):
+def drawings(number, sheet, swaps):
     cut = poses(sheet)
+    for swap in swaps:
+        name, source = swap.split('=')
+        path, size = source.rsplit(':', 1)
+        pose = Image.open(path).convert('RGBA')
+        box = pose.getchannel('A').point(lambda a: 255 * (a > 24)).getbbox()
+        cut[NAMES.index(name)] = shrink(pose.crop(box), float(size))
     atlas = Image.new('RGBA', (704, 704))
     scale = min(326 / max(max(p.size) for p in cut), 1)
     for i, pose in enumerate(cut):
@@ -88,9 +96,9 @@ def drawings(number, sheet):
     }
 
 
-def main(number, sheet):
+def main(number, sheet, *swaps):
     index = json.loads(INDEX.read_text())
-    fresh = drawings(int(number), Image.open(sheet))
+    fresh = drawings(int(number), Image.open(sheet), swaps)
     old = {index['art'][name][0] for name in fresh}
     for key in sorted(old):
         with ZipFile(ROOT / key) as archive:
