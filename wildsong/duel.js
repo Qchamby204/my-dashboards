@@ -274,6 +274,9 @@ async function turn(action,value,i){
   if(await resolveDuet(reply)){finish('caught');return}
  }else if(action==='catch'){
  S.items[value]--;const caught=Math.random()*100<chance(value);if(B.h>=4)B.h=0;
+ if(typeof moments!=='undefined'&&await moments.offer(value,caught)){
+  if(caught){finish('caught');return}
+ }else{
  tell('You offer a '+things[value][0].toLowerCase()+'…');
  let f=$('enemy');fieldEffect(f,f,value==='chime'?9:4,false,false,true,0,null,caught);tone(310,.074,.04);if(!motionLow)animate(f,[{filter:'brightness(1)'},{filter:'brightness(4)',scale:.75},{filter:'brightness(1)',scale:1}],710);
  let orb=document.createElement('div');orb.className='call';orb.innerHTML=battleHands.badge(value);$('vfx').append(orb);
@@ -283,6 +286,7 @@ async function turn(action,value,i){
  }
  if(!motionLow)animate(orb,[{scale:.1,opacity:0},{scale:1.4,opacity:1,rotate:'180deg'},{scale:1,opacity:1,rotate:'360deg'}],750);await wait(820);orb.remove();
  if(caught){if(!motionLow){animate(f,[{opacity:1},{opacity:0,scale:.26,filter:'brightness(2)'}],265);await wait(235)}if(typeof bondScene!=='undefined')await bondScene.joined(opponent());finish('caught');return}tell(name(opponent())+' backed away.');await wait(700)
+ }
  }else if(action==='swap'){
  const forced=free||ally().hp<=0;swapTo(value);if(forced){busy=false;save();updateBattle();return}await wait(550)
  }else if(action==='item'){B.itemsUsed=(B.itemsUsed||0)+1;applyItem(value,i);tell('Used '+things[value][0]+' on '+name(party()[i])+'.');await wait(580)}
