@@ -37,11 +37,11 @@ const setpiece=(()=>{
  precision mediump float;in vec2 v;uniform sampler2D t;uniform vec2 d;uniform float cut;out vec4 o;
  void main(){vec3 s=vec3(0.);float n=0.;for(int i=-4;i<=4;i++){float g=exp(-float(i*i)/7.);vec3 a=texture(t,v+d*float(i)*1.4).rgb;if(cut>0.)a*=smoothstep(cut,cut+.3,max(a.r,max(a.g,a.b)));s+=a*g;n+=g;}o=vec4(s/n,1.);}`;
  const FINAL=`#version 300 es
- precision highp float;in vec2 v;uniform sampler2D t,b1,b2;uniform float ab,fl,zoom,bars,seed,drain;uniform vec2 hp;uniform vec3 fc;out vec4 o;
+ precision highp float;in vec2 v;uniform sampler2D t,b1,b2;uniform float ab,fl,zoom,bars,seed,drain,bloom;uniform vec2 hp;uniform vec3 fc;out vec4 o;
  float n(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  void main(){vec2 d=v-hp;vec3 a;
   if(zoom>.002||ab>.001){a=vec3(0.);for(int i=0;i<6;i++){float k=1.-zoom*float(i)/6.;vec2 u=hp+d*k;a+=vec3(texture(t,u+d*ab).r,texture(t,u).g,texture(t,u-d*ab).b);}a/=6.;}else a=texture(t,v).rgb;
-  a=min(a,vec3(1.));a+=texture(b1,v).rgb*.3+texture(b2,v).rgb*.32;a=min(a/(1.+max(vec3(0.),a-.8)*.55),vec3(1.));
+  a=min(a,vec3(1.));a+=(texture(b1,v).rgb*.3+texture(b2,v).rgb*.32)*bloom;a=min(a/(1.+max(vec3(0.),a-.8)*.55),vec3(1.));
   vec2 q=v-.5;a*=1.-dot(q,q)*.72;a=mix(a,a*a*(3.-2.*a),.26);a=mix(a,vec3(dot(a,vec3(.3,.59,.11))),drain);a=mix(a,fc,fl);
   a+=(n(v+seed)-.5)*.016;if(v.y<bars||v.y>1.-bars)a=vec3(.012,.015,.04);o=vec4(a,1.);}`;
 
@@ -58,7 +58,7 @@ const setpiece=(()=>{
   if(stock.has(venue))return stock.get(venue);
   const dir=home+'stage/'+venue+'/',job=(async()=>{
    const r=await fetch(dir+'set.json');if(!r.ok)throw Error('set');const plan=await r.json();
-   const pic=n=>n==='veil'||plan.rows[n]?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
+   const pic=n=>(n==='veil'?plan.veil:plan.rows[n])?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
    return {plan,pics:await Promise.all(['far','floor','mid','tall','veil'].map(pic))}})();
   stock.set(venue,job);job.catch(()=>stock.delete(venue));while(stock.size>2)stock.delete(stock.keys().next().value);return job
  }
@@ -162,7 +162,7 @@ const setpiece=(()=>{
    const bl=(to,from,dx,dy,cut)=>pass(to,[from],P.blur,u=>{gl.uniform1i(u.t,0);gl.uniform2f(u.d,dx/to.w,dy/to.h);gl.uniform1f(u.cut,cut)});
    bl(F.a,F.main,1,0,.78);bl(F.b,F.a,0,1,0);bl(F.c,F.b,1.6,0,0);bl(F.d,F.c,0,1.6,0);
    const v=s.act?.own===false?hero:foe,hp=project(MV,[v.bx,v.by,v.z]),since=t-s.hitAt,flash=since>=0&&since<.08?.2*s.power*(1-since/.1):0;
-   pass(null,[F.main,F.b,F.d],P.final,u=>{gl.uniform1i(u.t,0);gl.uniform1i(u.b1,1);gl.uniform1i(u.b2,2);gl.uniform1f(u.ab,.016*sh+.003*wind);gl.uniform1f(u.zoom,.05*sh+K.rush);gl.uniform1f(u.fl,flash);gl.uniform3f(u.fc,1,.9,.75);gl.uniform1f(u.bars,.04*K.bars);gl.uniform2f(u.hp,hp[0]/s.cssW,1-hp[1]/s.cssH);gl.uniform1f(u.seed,t%1);gl.uniform1f(u.drain,s.drain||0)});
+   pass(null,[F.main,F.b,F.d],P.final,u=>{gl.uniform1i(u.t,0);gl.uniform1i(u.b1,1);gl.uniform1i(u.b2,2);gl.uniform1f(u.bloom,set.bloom??1);gl.uniform1f(u.ab,.016*sh+.003*wind);gl.uniform1f(u.zoom,.05*sh+K.rush);gl.uniform1f(u.fl,flash);gl.uniform3f(u.fc,1,.9,.75);gl.uniform1f(u.bars,.04*K.bars);gl.uniform2f(u.hp,hp[0]/s.cssW,1-hp[1]/s.cssH);gl.uniform1f(u.seed,t%1);gl.uniform1f(u.drain,s.drain||0)});
   };
   const Z0=(px,py)=>{const m=s.set.rows.mid;return m&&py>=m[0]-4?eye*fid/Math.max(8,edge(px)-HZ()):30};
   const MOTES={petal:['petal',2],ember:['dot',1],snow:['dot',2],spark:['dot',1],leaf:['leaf',2],bubble:['bubble',1],dust:['dot',2],star:['star',1]};
