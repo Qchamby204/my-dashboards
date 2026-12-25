@@ -77,9 +77,12 @@ const lineStrikes=(()=>{
   const y=ground-Math.min(lift*r,room);
   return {x:Math.max(.385*r,Math.min(w-r*.385,x)),y,ground,rot:(turn+rollAngle)*d,n,scale:size}
  }
+ // Painted matter when the textures are ready, inked shapes otherwise.
+ const matter=()=>typeof tempest!=='undefined'&&!tempest.broken?tempest:null;
  // Silhouettes repeat in the wind-up, in flight and in the debris.
  function mote(z,shape,x,y,r,angle,dark,mid,lit){
   if(!(r>.003))return;
+  if(matter())return tempest.mote(z,shape,x,y,r*1.12,angle,Math.max(0,cols.indexOf(dark)));
   z.save();z.translate(x,y);z.rotate(angle);z.scale(r,r);
   const fill=ink=>{z.fillStyle=ink;z.fill()};
   const stroke=(ink,weight)=>{z.strokeStyle=ink;z.lineWidth=weight;z.stroke()};
@@ -126,6 +129,7 @@ const lineStrikes=(()=>{
   const {a,b,d,id,blocked}=s,{route,shape,rank,phase,melee}=profile(id);
   const t=affinity[id],R=Math.min(b.size*.445,s.h*.256),front=layer==='front';
   if(!(R>0))return;
+  const fx=matter(),clock=v*2.1;
   const dark=cols[t],lit=accents[t],mid=['#fbc050','#62c638','#ff4a10','#178ffa','#42d7bc','#f59f08','#da7334','#6eb9fc','#9555ed','#ff93ac'][t];
   const spawn=pose(s,.32),power=.655+rank*.139;
   const X=(b.x-a.x)*d/R-(blocked?.37:.022)*b.size/R,Y=(b.y-a.floor)/R;
@@ -138,10 +142,15 @@ const lineStrikes=(()=>{
   z.lineCap='round';z.lineJoin='round';
   function ring(x,y,rx,ry,col,width,rot=0){
    if(rx<=0||ry<=0||width<=0)return;
+   if(fx)return fx.halo(z,x,y,rx,ry,fx.inks[t][col===white?2:1],Math.min(1,width*18),rot);
    z.strokeStyle=col;z.lineWidth=width;z.beginPath();z.ellipse(x,y,rx,ry,rot,0,tau);z.stroke()
   }
   function ribbon(points,width,c1=mid,c2=lit){
    if(width<=0)return;
+   if(fx){
+    const row=[];for(let j=0;j<points.length;j+=2)row.push([points[j],points[j+1]]);
+    return fx.stream(z,row,width*2.7,t,clock,id,.62)
+   }
    z.beginPath();z.moveTo(points[0],points[1]);
    for(let j=2;j<points.length;j+=2)z.lineTo(points[j],points[j+1]);
    z.lineWidth=width;z.strokeStyle=c1;z.stroke();
@@ -155,8 +164,8 @@ const lineStrikes=(()=>{
    z.save();z.globalAlpha*=k;
    const wide=(a.size/R)*(.63-.22*charge),N=4+rank*2;
    if(!front){
-    glowDisc(z,A,B,wide*1.4,lit);
-    ring(A,B,wide,wide,lit,.023);
+    if(fx)fx.gather(z,A,B,wide*.95,t,cap(v/.43),id);
+    else{glowDisc(z,A,B,wide*1.4,lit);ring(A,B,wide,wide,lit,.023)}
     if(rank>=2)ring(A,B,wide*1.128,wide*.85,white,.018,phase+charge*1.6)
    }
    for(let j=0;j<N;j++){
@@ -214,6 +223,10 @@ const lineStrikes=(()=>{
       z.fillStyle=dark;z.fillRect(-.064,-h*.76,.083,.149);
       z.restore();continue
      }
+     if(fx){
+      fx.spike(z,0,0,w*1.5,h*1.12,t,id+j);mote(z,shape,w,-h-.106,.151*power,phase+j+v*12,dark,mid,lit);
+      z.restore();continue
+     }
      z.beginPath();z.moveTo(-w,0);z.lineTo(-w*.9,-.55*h);z.lineTo(.58*w,-h);z.lineTo(w,-.68*h);z.lineTo(.47*w,0);z.closePath();
      z.fillStyle=dark;z.fill();z.strokeStyle=mid;z.lineWidth=.034;z.stroke();
      z.beginPath();z.moveTo(-w*.9,-.55*h);z.lineTo(.58*w,-h);z.lineTo(-.14*w,-.07*h);z.closePath();z.fillStyle=lit;z.fill();
@@ -253,7 +266,7 @@ const lineStrikes=(()=>{
      }
     }
     if(route==='squall'){
-     glowDisc(z,U,V,.56*power,lit);
+     if(!fx)glowDisc(z,U,V,.56*power,lit);
      if(!fork)for(let j=0;j<2;j++){
       const q=cap(u-j*.33-.13);
       ring(U+(X-U)*q,V+(Y-V)*q,.131*q,.609*q,white,.025,Math.atan2(Y-V,X-U))
@@ -267,7 +280,10 @@ const lineStrikes=(()=>{
    // debris back on the attacker rather than sending it through the guard.
    const H=blocked?.57:power;
    z.save();z.globalAlpha*=cap(p*19)*cap((1-p)*3);
-   if(!blocked){
+   if(fx){
+    if(blocked)fx.glance(z,X,Y,.95,p,1,id);
+    else fx.burst(z,X,Y,.98*H,t,p,{seed:id,floor:Math.max(.4,(b.floor-a.floor)/R-Y),power:.95+.06*rank})
+   }else if(!blocked){
     glowDisc(z,X,Y,1.57*H*(1-p),lit);
     ring(X,Y,1.26*rise*H,1.26*rise*H,white,.067*(1-p));
     if(rank>=2){
@@ -275,13 +291,14 @@ const lineStrikes=(()=>{
      ring(X,Y,1.72*rise*H,.35*rise*H,white,.032*(1-p),-phase-p*.93)
     }
    }
-   const n=blocked?9:10+4*rank;
+   // The species' own shapes still tumble out of the elemental burst.
+   const n=fx?(blocked?0:4+2*rank):blocked?9:10+4*rank;
    for(let j=0;j<n;j++){
     const a0=phase+2.4*j,angle=blocked?pi+1.46*sin(a0):a0;
     const speed=(.76+.755*(sin(j*37+phase)*.5+.5))*H,drift=rise*speed;
     const x=X+cos(angle)*drift,y=Y+sin(angle)*drift+.47*p*p;
     const r=(.132+.061*cos(phase+3*j))*H*sin(pi*Math.sqrt(p));
-    if(j%3===0||blocked)songStar(z,x,y,r*1.51,p*3+angle,blocked?'#b1faff':white);
+    if(!fx&&(j%3===0||blocked))songStar(z,x,y,r*1.51,p*3+angle,blocked?'#b1faff':white);
     else mote(z,shape,x,y,r,angle+p*(j%2?4:-6),dark,mid,j%4?lit:white)
    }
    z.restore()

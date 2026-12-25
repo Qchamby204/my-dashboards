@@ -85,7 +85,8 @@ const firstStrikes=(()=>{
     songStar(z,a.x+dist*Math.cos(m),a.floor-r*.32+dist*Math.sin(m),r*.027*Math.sin(pi*u),m+u,light)
    }
   }
-  if(id===1&&v>=.37&&v<.95){
+  const epic=typeof epics!=='undefined'&&epics.has(id);
+  if(id===1&&v>=.37&&v<.95&&!epic){
    // A line of shoots opens from the stamp point towards the target.
    for(let j=0;j<9;j++){
     const k=j/8,u=clamp((v-.37-.22*k)/.326);if(u===0||u===1)continue;
@@ -99,7 +100,7 @@ const firstStrikes=(()=>{
     z.restore();ring(x,y,l*.5,1-u,light,.009*r)
    }
   }
-  if(id===4&&v>.155&&v<.78){
+  if(id===4&&v>.155&&v<.78&&!epic){
    // Streamers follow the actual parabolic kick trajectory, even on a
    // portrait stage where the fighters are at different elevations.
    const heat=ramp(v,.155,.34)*(1-ramp(v,.59,.78));
@@ -124,7 +125,7 @@ const firstStrikes=(()=>{
     z.strokeStyle=light;z.lineWidth=Math.max(.4,r*.049*heat);z.stroke()
    }
   }
-  if(id===7&&v>.338&&v<.84){
+  if(id===7&&v>.338&&v<.84&&!epic){
    const q=clamp((v-.338)/.252);
    const startX=a.x+d*r*.3,startY=a.floor-r*.47;
    for(let band=-1;band<=1;band++){
@@ -149,7 +150,8 @@ const firstStrikes=(()=>{
   if(typeof creatureMotion!=='undefined')creatureMotion.draw(z,frame,0,0,frame.width,frame.height,-iw*.5,-ih*.5,iw,ih,id,1+v*1900,actor.n===2?'strike':actor.n===1?'coil':'idle',1.1);
   else z.drawImage(frame,-iw*.5,-ih*.5,iw,ih);z.restore();
   if(blocked)battleCoda.barrier(z,s,up,r*.42);
-  if(f>0&&f<1){
+  if(epic)epics.starter(z,s,v);
+  else if(f>0&&f<1){
    const surge=Math.sin(pi*Math.sqrt(f)),R=b.size*(blocked?.32:.54);
    flare(hit,b.y,R*.94*(1-f),light,1-f);
    ring(hit,b.y,R*(1-(1-f)**3),1-f,white,R*.047*(1-f),.92);
