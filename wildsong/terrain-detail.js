@@ -250,7 +250,7 @@ const islandLandscape=(()=>{
   oval(z,0,-.35,10.8,10.8,'#ffdc93');
   oval(z,0,0,9.3,9.3,'#2b3846');
   oval(z,0,.6,8.5,8.5,enamel[i]);
-  inset(z,emblems[i],'#ffedb2');
+  inset(z,emblems[farSkin?.emblem??i],'#ffedb2');
   z.restore()
  }
  function junction(z,x,y,i){
@@ -279,7 +279,7 @@ const islandLandscape=(()=>{
    for(const s of [-1,1])z.fillRect(11*s-.5,-18,1,29);
    // Outside Bellhaven, the service plaques already show a heart or a bag.
    // Repeat the island crest there instead, with the same colour as its plaque.
-   const mark=i&&id!=='home'?emblems[i]:doorwayGlyphs[id]||emblems[i];
+   const mark=i&&id!=='home'?emblems[farSkin?.emblem??i]:doorwayGlyphs[id]||emblems[farSkin?.emblem??i];
    inset(z,mark,'#ffedb9');
    z.fillStyle='#fff1cf32';
    for(let row=-17;row<=10;row+=2)z.fillRect(-14,row,28,.55);
@@ -448,7 +448,7 @@ const islandLandscape=(()=>{
   return {dry:(a,b)=>(at(a,b)&1)!==0,road:(a,b)=>(at(a,b)&2)!==0,paved:(a,b)=>(at(a,b)&4)!==0}
  }
  function section(x,y,names){
-  const i=S.i,palette=palettes[i],fallback=climates[i],a=x*R,b=y*R;
+  const i=S.i,palette=farSkin?.palette||palettes[i],fallback=climates[i],a=x*R,b=y*R;
   const image=document.createElement('canvas');
   image.width=image.height=span*px;
   const z=image.getContext('2d'),scale=px/R;
@@ -471,6 +471,7 @@ const islandLandscape=(()=>{
    if(terrain(Math.floor((cx-du*6)/R),Math.floor((cy-dv*6)/R))===':')continue;
    bloom(z,i,cx-du*5,cy-dv*4+3,13+r*12,rd(cx+5,cy-2))
   }
+  if(farSkin)farArt.bed(z,x,y,span);
   const road=contour(x,y,cells.road,5.5,true);
   const paved=contour(x,y,cells.paved,1.4);
   if(land.rim.length){z.save();z.clip(land.line)}
@@ -509,11 +510,11 @@ const islandLandscape=(()=>{
   if(ready(swatches.inlays)){
    const medal=square&&typeof townscape!=='undefined'&&townscape.medal(i);
    if(medal)inlay(z,i,(medal[0]+.5)*R,(medal[1]+.5)*R,medal[2]*R);
-   if(typeof islandPlans!=='undefined')for(let k of [0,2,3,4]){
+   if(typeof islandPlans!=='undefined'&&!farSkin)for(let k of [0,2,3,4]){
     const [u,v]=islandPlans[i][k];
     if(u>=x-2&&u<x+span+2&&v>=y-2&&v<y+span+2)inlay(z,i,(u+.5)*R,(v+.5)*R,2.8*R)
    }
-  }else{
+  }else if(!farSkin){
    if(square)harbourRose(z,(south()+.5)*R,42.5*R);
    paintDistricts(z)
   }
@@ -522,6 +523,7 @@ const islandLandscape=(()=>{
   if(keyCoast())pearlPaving(z);
   if(cinderCoast())cinderPaving(z);
   if(atFern())fernStones(z);
+  if(farSkin)farArt.steps(z,x,y,span);
   thresholds(z,x,y,i);
   if(typeof townscape!=='undefined')townscape.paint(z,x,y,span,i);
   // Seed the dappled light in world coordinates so section edges stay invisible.
@@ -552,7 +554,7 @@ const islandLandscape=(()=>{
  }
  function tide(t,X,Y,base,left,top,right,bottom,view){
   const u=base;
-  const i=S.i,light=palettes[i][5];
+  const i=S.i,light=(farSkin?.palette||palettes[i])[5];
   c.save();c.lineCap='round';c.strokeStyle=light;c.lineWidth=.037*u;
   // The perspective camera supplies a wider bound at its far edge.
   // Narrow each row to its actual visible interval before reading terrain.

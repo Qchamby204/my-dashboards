@@ -35,7 +35,7 @@ function rivalRoster(i){
  const r=rivals[i],rec=rivalRecord(i),top=Math.max(...S.team.map(m=>m.lv));
  const road=Math.floor(S.steps/r.step),rounds=rec.wins+rec.losses;
  const training=5+Math.floor(road/2)+Math.min(12,rounds)+Math.max(0,S.crests-i)*5;
- const level=Math.min(60,Math.max(rec.level||0,Math.min(top+2,Math.max(training,top-2+(rec.last==='win'?3:rec.last==='loss'?0:1)))));
+ const level=Math.min(levelCap(),Math.max(rec.level||0,Math.min(top+2,Math.max(training,top-2+(rec.last==='win'?3:rec.last==='loss'?0:1)))));
  const size=Math.min(6,2+Math.floor((Math.max(0,S.crests-i)+Math.min(3,rec.wins))/2));
  const team=[[10,12,4,117,135,34],[18,14,7,126,26,38],[43,44,40,45,49,48]][i].slice(0,size);
  if(i===1&&rec.last==='win'&&names[rec.lead]){

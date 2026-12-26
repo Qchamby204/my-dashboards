@@ -184,12 +184,12 @@ function storyAction(id){
  if(!done&&!has('deep')){hint(i+8,'Bring me the chart guarded in '+b.vault+'. Fit the pieces together to open the hall.');break}
  if(i===7&&!done&&S.choir<4){hint(18,'The hall’s locked from the inside. The four keys are at the lighthouse. Win them from the Crest League.');break}
  if(!has('tune')){puzzle('hall');break}
- const lv=i===7?(done?60:valeLevel):done?Math.max(a.l+4,Math.min(59,S.crests*6+6)):a.l+3;
+ const lv=i===7?(done?peerLevel():valeLevel):done?Math.max(a.l+4,Math.min(peerLevel()-1,S.crests*6+6+peerLevel()-60)):a.l+3;
  const team=done?keeperEncore(i,lv):a.team;
  fieldScene([...(!done&&i===7?mirrorScene():[]),[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.',{debut:team.at(-1),keeper:i+8}]],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
  break;
  case 'trial':{
- let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(59,Math.max(a.l+2,lead().lv)):a.l+1;
+ let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(levelCap()-1,Math.max(a.l+2,lead().lv)):a.l+1;
  fieldScene([[actor,has('trial')?'The trail is yours. Fancy a rematch?':'My '+charms[i][0]+' is yours if you win. '+charms[i][1]]],()=>startBattle('trial',ids,lv2,'Trail duel'),'Battle • Lv. '+lv2);break}
  case 'villager':harbourTales.visit();break;
  case 'studio':{

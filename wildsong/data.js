@@ -229,6 +229,27 @@ const league=[
 ['Second key • Neri',9,[161,43,165,9],'My team recovers with the tide. Plan around the third turn.'],
 ['Third key • Senna',14,[33,213,216,49],'Every fresh opponent can shrug off the first hit here. Make the second count.'],
 ['Champion Mira',4,[200,188,208,149,48,6],'I’ve got the last key. Beat me fair and square. I want us both to know we can stand up to whatever’s on the other side.']];
+// One table for every level limit. The last gate an adventure has passed sets
+// its cap. The next expansion adds a row and nothing else has to change.
+const levelGates=[
+ {cap:60,open:()=>true},
+ {cap:80,open:d=>!!d?.far?.landing} // The Landing, on the beach at Overkeel
+];
+const levelCap=(d=S)=>levelGates.reduce((n,g)=>g.open(d)?g.cap:n,60);
+// Standing rematches used to sit at level 60. They keep pace with a crew that
+// has grown past it, and never jump ahead of one that has not.
+const peerLevel=()=>Math.min(levelCap(),Math.max(60,...S.team.map(m=>m.lv)));
+// How far one level asks for, measured in the older levels' 100 XP. The saved
+// XP stays between 0 and 99, so older copies of the game can read it.
+const xpSpan=lv=>lv<60?1:2.1+(lv-60)*.05;
+// Saves may carry moves an older copy of the game has never heard of. far.js
+// fills this in; without it a save is plain JSON.
+let savePacker=null;
+const packSave=d=>savePacker?JSON.stringify(d,savePacker):JSON.stringify(d);
+// The islands beyond the last crossing keep S.i on Sunspire and use their own
+// area. farSkin is set only while one of them is being painted.
+let farSkin=null;
+const onFar=()=>S?.area==='far';
 const starters=[1,4,7];
 const rivalId=(s,lv)=>({1:4,4:7,7:1})[s]+(lv>=24?2:lv>=10?1:0);
 const perm=(a,v)=>{if(!a.includes(v))a.push(v)};

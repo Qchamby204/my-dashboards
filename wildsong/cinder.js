@@ -1,6 +1,6 @@
 'use strict';
 // The branch line uses its own save namespace. The Starline and the main quest remain independent.
-const cinderCoast=()=>onMainland()&&S.i===2;
+const cinderCoast=()=>onMainland()&&!farSkin&&S.i===2;
 const coals=()=>S.cinder??={};
 // The last encounter returns to the stained glass bird in the Guild Hall.
 const coalArt=(k,kind='p')=>'cinder/'+kind+(kind==='r'&&k===7?4:k)+'.webp';

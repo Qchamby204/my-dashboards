@@ -62,7 +62,7 @@ function initWorld(){
 }
 function sizeMap(){
  dpr=Math.min(devicePixelRatio,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
- unit=fieldLens.size(onMainland()&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1));
+ unit=fieldLens.size((onMainland()||onFar())&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1));
  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true
 }
 function terrain(x,y){return map[y]?.[x]||'~'}

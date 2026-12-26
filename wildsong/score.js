@@ -170,9 +170,9 @@ const seaScore=(()=>{
   if(document.querySelector?.('#isleRoot .relayFight,#isleRoot .relayPanel'))return 13;
   if(mode==='battle'&&B){
    if(B.kind==='gym'&&S.i===7)return 10;
-   return B.event||['gym','returnHall','choir','deep','echo','spectre','undertow','silas','penn'].includes(B.kind)||legendFight()?9:8
+   return B.event||B.far&&farMatches[B.far]?.[5].big||['gym','returnHall','choir','deep','echo','spectre','undertow','silas','penn'].includes(B.kind)||legendFight()?9:8
   }
-  return mode==='map'&&songs[S?.i]?S.i:12
+  return mode==='map'&&songs[S?.i]?onFar()?farIsles[S.far.isle].song:S.i:12
  }
  function pulse(){
   if(!enabled||!sound||musicOnlyOff||document.hidden||ctx.state!=='running'){if(nowPlaying)cut();return}

@@ -111,7 +111,7 @@ function startTactics(){
  if(B.kind==='choir'&&S.choir===3&&!B.veteran&&S.flags.miraRehearsals>=2){
   B.h=4;B.log='The dock crew cheer. Your charge is full!';tone(460,.07)
  }
- if(B.kind==='choir'&&S.choir===3&&S.flags.coda)for(let f of B.foes){f.lv=60;f.hp=maxhp(f)}
+ if(B.kind==='choir'&&S.choir===3&&S.flags.coda)for(let f of B.foes){f.lv=peerLevel();f.hp=maxhp(f)}
  portFight();keyFight();coalFight();forestBattle();familySupport();predict();
  if(learningFight())B.log=keeperPrompt()
 }

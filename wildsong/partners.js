@@ -30,7 +30,7 @@ function joinCrew(m,place,first=false,serial=0,restoring=false){
  m.nick=nickText(m.nick);
  for(let k of ['walked','wins','bond','crestWins','sails'])if(!Number.isSafeInteger(m[k])||m[k]<0)m[k]=0;
  if(!Number.isInteger(m.metAs)||!names[m.metAs])m.metAs=m.id;
- if(!Number.isInteger(m.metLv)||m.metLv<1||m.metLv>60)m.metLv=m.lv;
+ if(!Number.isInteger(m.metLv)||m.metLv<1||m.metLv>levelGates.at(-1).cap)m.metLv=m.lv;
  if(typeof m.origin!=='string')m.origin=place;
  if(first)m.first=true;
  if(!restoring&&S&&!m.heart){
@@ -50,7 +50,7 @@ function restoreCrew(d){
  });
  restoreHearts(d);
  if(!d.fleet||!Array.isArray(d.fleet))d.fleet=[];
- d.fleet=d.fleet.slice(0,9).map(s=>Array.isArray(s)?s.filter(m=>m&&Number.isInteger(m.id)&&names[m.id]&&Array.isArray(m.skills)&&m.skills.length===4&&m.skills.every(k=>typeof k==='string'&&Object.hasOwn(moves,k))).slice(0,6).map(m=>({id:m.id,nick:nickText(m.nick),glow:!!m.glow,lv:lim(Math.floor(+m.lv||1),1,60),skills:m.skills})):null);
+ d.fleet=d.fleet.slice(0,9).map(s=>Array.isArray(s)?s.filter(m=>m&&Number.isInteger(m.id)&&names[m.id]&&Array.isArray(m.skills)&&m.skills.length===4&&m.skills.every(k=>typeof k==='string'&&Object.hasOwn(moves,k))).slice(0,6).map(m=>({id:m.id,nick:nickText(m.nick),glow:!!m.glow,lv:lim(Math.floor(+m.lv||1),1,levelCap(d)),skills:m.skills})):null);
  if(d.flags.coda&&!d.fleet[8]?.length){d.fleet[8]=photo(d.team);d.latePhoto=true}
 }
 function firstMate(){

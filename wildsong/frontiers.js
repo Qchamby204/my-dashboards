@@ -2,7 +2,7 @@
 // Keep the harbour, vault entrance and old town in their original coordinates.
 // New all-weather roads start at the existing quay and at both ends of the north bank.
 const coastW=155,coastH=109,caveW=78,caveH=52;
-const onMainland=()=>S?.area==='coast';
+const onMainland=()=>S?.area==='coast'||!!farSkin;
 const islandPlans=[
  // [village, crossing, southern refuge, eastern shore, summit, island names, main road, southern trail, inner lakes]
  [[85,44],102,[34,78],[122,81],[135,12],['Orchard Row','Plover Woods','Kitesail Fen','Rose Heights','Blossom Mill'],[[66,39],[70,44]],[[65,76],[70,67],[102,67],[106,81]],[[95,56,9,5],[46,86,6,6],[129,65,8,7]]],

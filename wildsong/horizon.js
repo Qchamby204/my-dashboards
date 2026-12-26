@@ -52,7 +52,7 @@ const coastlineCamera=(()=>{
  const decodedSkies=new WeakMap();
  function sky(t){
   const {w,h,cx,cy,edge}=this,i=S.i;
-  const im=prepare(i);
+  const im=farSkin?farArt.horizon():prepare(i),tag=farSkin?farSkin.sky+!!im?.whole:i;
   // Some decoders report the dimensions while a draw would still be blank.
   // Cache the fallback separately until the painted plate can be drawn.
   if(im?.decode&&!decodedSkies.has(im)){
@@ -61,7 +61,7 @@ const coastlineCamera=(()=>{
    im.decode().then(settle,settle)
   }
   const ready=!!im?.naturalWidth&&im.complete!==false&&decodedSkies.get(im)!==false;
-  const colour=colours[i];
+  const colour=farSkin?.tone||colours[i];
   const height=edge+h*.059;
   const width=Math.max(w*1.06,height*3.69);
   // The skyline slides much more slowly than the town. The landmark stays
@@ -70,7 +70,7 @@ const coastlineCamera=(()=>{
   const pan=Math.tanh((cx-south())/26)*Math.min(w*.21,width*.16);
   const sx=clamp(w-width,w*.522-landmark*width-pan,0);
   const sy=height*(.018+.026*Math.sin(cy*.064));
-  if(!currentSky||currentSky.index!==i||currentSky.ready!==ready||currentSky.height!==height||currentSky.width!==width){
+  if(!currentSky||currentSky.index!==tag||currentSky.ready!==ready||currentSky.height!==height||currentSky.width!==width){
    const board=canvasOf(Math.min(1880,width*1.7),Math.min(700,height*1.75));
    const z=board.getContext('2d'),a=board.width,b=board.height;
    const bg=z.createLinearGradient(0,0,0,b);bg.addColorStop(0,'#3d88ce');bg.addColorStop(.6,colour);bg.addColorStop(1,'#fff6d9');z.fillStyle=bg;z.fillRect(0,0,a,b);
@@ -78,7 +78,7 @@ const coastlineCamera=(()=>{
    const fade=z.createLinearGradient(0,0,0,b);
    fade.addColorStop(0,'#fff');fade.addColorStop(Math.min(.78,edge/height+.03),'#fff');fade.addColorStop(.80,'#ffffff83');fade.addColorStop(.92,'#ffffff16');fade.addColorStop(1,'#ffffff00');
    z.globalCompositeOperation='destination-in';z.fillStyle=fade;z.fillRect(0,0,a,b);
-   currentSky={board,index:i,ready,height,width}
+   currentSky={board,index:tag,ready,height,width}
   }
   const mist=c.createLinearGradient(0,edge-14,0,edge+h*.148);
   mist.addColorStop(0,colour+'ff');mist.addColorStop(.24,colour+'db');mist.addColorStop(.56,colour+'28');mist.addColorStop(1,colour+'00');
@@ -86,6 +86,7 @@ const coastlineCamera=(()=>{
   const rect={x:sx,y:Math.min(-1,-sy),width,height:height+Math.max(1,sy)};
   c.drawImage(currentSky.board,rect.x,rect.y,rect.width,rect.height);
   if(!ready)return;
+  if(farSkin)return farArt.skyMotion(t,rect);
   skylineMotion.paint(c,t,i,rect,{hour:coastHour(),weather:skyHere(),dark:darkVoltridge(),still:motionLow})
  }
  function ground(get,span,px){
@@ -164,14 +165,14 @@ const coastlineCamera=(()=>{
   c.drawImage(mask,-w/2,-h,w,h);c.restore()
  }
  function view(){
-  if(!onMainland()||wideView){
+  if(!onMainland()&&!onFar()||wideView){
    if(activeView){prior=[];key='';plate=null;currentSky=null}
    return activeView=null
   }
   const v=optics(innerWidth,innerHeight,unit,camX,camY);
   return activeView=Object.assign(v,{ground,sky,visible,shadow,mark,hit:[],tap})
  }
- return {optics,measure,prepare,view,get active(){return activeView&&!wideView&&onMainland()?activeView:null}}
+ return {optics,measure,prepare,view,get active(){return activeView&&!wideView&&(onMainland()||onFar())?activeView:null}}
 })();
 
 // Treat the strings of lights as objects in the street. Depth sorting lets

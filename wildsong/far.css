@@ -1,0 +1,22 @@
+/* The Lee: ladder of levels, sea chart card, badges and map. */
+.farMarks{display:grid;gap:8px;padding:12px 12px 10px;border-radius:14px;background:linear-gradient(135deg,#17335a,#2a4a63);color:#fff4d6;box-shadow:inset 0 0 0 1px #f2d49055}
+.farMarks small{color:#fff1cf;line-height:1.35}
+.farLadder{position:relative;height:10px;margin:4px 12px 22px;border-radius:9px;background:#0b1c37;box-shadow:inset 0 1px 3px #000a}
+.farLadder>i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(90deg,#4fc1b6,#ffe08a)}
+.farLadder>span{position:absolute;top:50%;translate:-50% -50%;min-width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#1c3558;color:#b9c9dd;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #0b1c37}
+.farLadder>span.lit{background:#ffdf8c;color:#4a2b18;box-shadow:0 0 0 2px #8c5526,0 0 12px #ffdf8c88}
+.farPort{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;width:100%;padding:12px 14px;text-align:left;border:0;border-radius:14px;color:#fff6df;background:linear-gradient(100deg,#23416b,#3f7d8c 60%,#c08a4d);box-shadow:0 2px 0 #14233f,inset 0 0 0 1px #ffe5ad66}
+.farPort b{display:flex;align-items:center;gap:7px;font-size:17px}.farPort small{grid-column:1;color:#ffeccb}
+.farPort svg{width:20px;height:20px}.farPort>svg{grid-area:1/2/3/3}
+.farBadge{width:104px;height:104px;margin:2px auto 10px;display:grid;place-items:center;border-radius:50%;color:#fff6da;background:radial-gradient(circle at 34% 28%,#8fd6d3,#2c6a80 62%,#173a55);box-shadow:0 0 0 4px #ffe1a0,0 0 0 7px #7b4a2c,0 10px 26px #0a1c3a80}
+.farBadge1{background:radial-gradient(circle at 34% 28%,#e8dc9b,#6f8a4c 60%,#33472f)}
+.farBadge svg{width:52px;height:52px}
+.farPerks{display:grid;gap:7px;margin-top:12px;text-align:left}
+.farPerks>div{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center}
+.farPerks b{display:grid;place-items:center;height:34px;border-radius:10px;background:#ffdf8c;color:#4a2b18}
+.farPerks small{display:block;opacity:.85}
+.farChapter{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2c6a80;color:#fff4d6;box-shadow:0 0 0 2px #ffe1a0}
+.farChapter svg{width:20px;height:20px}
+.farCard{background-position:center 62%}
+.farMap canvas{width:100%;height:100%}
+.farRule{border:0;font:inherit;font-size:12px}

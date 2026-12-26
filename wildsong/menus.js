@@ -6,7 +6,7 @@ function teamRow(m,i,fn,disabled=false){
 function detail(i){
  let m=S.team[i],st=stats(m.id,m.lv);
  modal(name(m),`<div class="stack"><div class="flex profile">${img(m.id)}<div class="grow"><div class="line">${type(affinity[m.id])}<b>Lv. ${m.lv}</b></div>
- ${m.nick?'<b>'+names[m.id]+'</b>':''}${hpbar(m)}<small>HP ${m.hp}/${maxhp(m)} • XP ${m.lv===60?'MAX':m.xp+'/100'}</small><div class="exp"><i style="width:${m.xp}%"></i></div>
+ ${m.nick?'<b>'+names[m.id]+'</b>':''}${hpbar(m)}<small>HP ${m.hp}/${maxhp(m)} • XP ${m.lv===levelCap()?'MAX':m.xp+'/100'}</small><div class="exp"><i style="width:${m.xp}%"></i></div>
  <div class="statline">Attack ${st.atk} &nbsp; Defence ${st.def} &nbsp; Speed ${st.spd}</div></div></div>${m.starTide?'<div class="legendBadge">Star tide · +1 starting Charge</div>':''}${secretId(m.id)?'<div class="legendBadge">'+ico('star')+' Legendary • '+legendById(m.id).place+'</div>':''}<p class="sub">${lore[m.id]} ${ev[m.id]?'Evolves at Lv. '+ev[m.id]+'.':''}</p>
  <div class="grid">${btn(i?'Make lead':'Lead','makeLead('+i+')','primary small',!i||!m.hp)}${btn('To reserve','storeMon('+i+')','small',!S.team.some((s,j)=>j!==i&&s.hp))}</div>
  ${lessonSummary(m,i)}${bellGrowth(m,i)}${pendingButton(i)}${bondSummary(i)}${lineageStrip(m.id,false)}<div class="line"><h3>Active moves</h3><small>Tap a slot to replace it</small></div>
@@ -125,13 +125,13 @@ function downloadJourney(raw,tag){
  const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');
  a.href=url;a.download='Wildfront-'+tag+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
 }
-function backup(data=S,tag='Save-'+(slot+1)){downloadJourney(JSON.stringify(data),tag+'-'+data.crests+'-crests')}
+function backup(data=S,tag='Save-'+(slot+1)){downloadJourney(packSave(data),tag+'-'+data.crests+'-crests')}
 async function restoreFile(file,n=slot){
  if(!file)return;
  try{
  if(file.size>2e6)throw Error();
  const d=JSON.parse(await file.text()),num=(n,max=999999)=>Number.isInteger(n)&&n>=0&&n<=max;
- function valid(m){return num(m.id,speciesTotal)&&m.id>0&&num(m.lv,60)&&m.lv>0&&num(m.hp,maxhp(m))&&num(m.xp,99)&&typeof m.used==='object'&&typeof m.glow==='boolean'&&Array.isArray(m.skills)&&Object.values(m.used).every(n=>num(n,50))&&m.skills.length===4&&m.skills.every(k=>typeof k==='string'&&Object.hasOwn(moves,k))}
+ function valid(m){return num(m.id,speciesTotal)&&m.id>0&&num(m.lv,levelCap(d))&&m.lv>0&&num(m.hp,maxhp(m))&&num(m.xp,99)&&typeof m.used==='object'&&typeof m.glow==='boolean'&&Array.isArray(m.skills)&&Object.values(m.used).every(n=>num(n,50))&&m.skills.length===4&&m.skills.every(k=>typeof k==='string'&&Object.hasOwn(moves,k))}
  if(d.team?.some?.(m=>m?.boss||m?.ace||m?.veteran)||d.reserve?.some?.(m=>m?.boss||m?.ace||m?.veteran)||!Array.isArray(d.reserve)||!num(d.steps,1e9)||!num(d.quiet,60)||!num(d.safe,9)||d.v!==1||!num(d.i,7)||!num(d.crests,8)||!num(d.choir,4)||d.i>d.crests||!num(d.coins)||!num(d.won)||!num(d.x,d.area==='passage'?108:d.area==='vault'?caveW-1:d.area==='rail'?66:coastW-1)||!num(d.y,d.area==='passage'?64:d.area==='vault'?caveH-1:d.area==='rail'?52:coastH-1)||!starters.includes(d.starter)||!Array.isArray(d.team)||!d.team.length||d.team.length>6||!d.team.some(m=>m.hp)||!d.team.concat(d.reserve).every(valid)||!Object.keys(things).every(k=>num(d.items[k]))||![d.caught,d.seen].every(a=>Array.isArray(a)&&a.every(v=>num(v,speciesTotal)&&v>0))||!d.flags||typeof d.flags!=='object'||d.battle||d.atlas&&(!Array.isArray(d.charms)||!d.charms.every(n=>num(n,7))||!(d.charm===''||num(d.charm,7))||!d.chapter||typeof d.chapter!=='object'||Object.values(d.chapter).some(v=>!v||typeof v!=='object')))throw Error();
  offerImport(d,n);
  }catch{toast('Choose a valid save exported from the island menu.')}

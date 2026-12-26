@@ -46,10 +46,10 @@ function reviewTraining(){
 // wins, and allow a partner far behind the opposition to catch up faster.
 function reserveLesson(result){
  if(!['win','caught'].includes(result)||B.kind==='echo'||B.squad)return;
- const m=trainingPartner(),cap=Math.min(60,lead().lv);
+ const m=trainingPartner(),cap=Math.min(levelCap(),lead().lv);
  if(!m||m.lv>=cap)return;
  const rate=result==='caught'?20:wild()?25:40;
- const earned=B.foes.reduce((sum,e)=>sum+Math.round(rate*lim(1+(e.lv-m.lv)*.15,.1,2)),0);
+ const earned=B.foes.reduce((sum,e)=>sum+Math.round(rate*lim(1+(e.lv-m.lv)*.15,.1,2)/xpSpan(m.lv)),0);
  const gain=Math.min(earned,100*(cap-m.lv)-m.xp);
  if(gain<=0)return;
  const before=m.pending?.length||0;

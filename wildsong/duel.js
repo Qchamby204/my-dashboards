@@ -358,12 +358,12 @@ function growOne(m,rewards){
 function rewardXP(e,caught){
  B.gains??=party().map(()=>0);
  for(let m of S.team){
- if(m.lv>=60)continue;
- let gain=Math.round((caught?39:wild()?51:B.kind==='deep'?110:77)*(S.charm===7?1.15:1)*(!m.hp?.59:m===ally()?1:.83)*lim(1+(e.lv-m.lv)*.18,.17,3));if(B.current&&m.lv>17&&e.lv<m.lv)gain=Math.ceil(gain*.6);if(bellCoast()&&['road','nix','spectre'].includes(B.kind)&&m.lv>10&&e.lv<m.lv)gain=Math.ceil(gain*.65);B.gains[party().indexOf(m)]+=Math.min(gain,100*(60-m.lv)-m.xp);m.xp+=gain;
- while(m.xp>=100&&m.lv<60){
+ const cap=levelCap();if(m.lv>=cap)continue;
+ let gain=Math.round((caught?39:wild()?51:B.kind==='deep'?110:77)*(S.charm===7?1.15:1)*(!m.hp?.59:m===ally()?1:.83)*lim(1+(e.lv-m.lv)*.18,.17,3)/xpSpan(m.lv));if(B.current&&m.lv>17&&e.lv<m.lv)gain=Math.ceil(gain*.6);if(bellCoast()&&['road','nix','spectre'].includes(B.kind)&&m.lv>10&&e.lv<m.lv)gain=Math.ceil(gain*.65);B.gains[party().indexOf(m)]+=Math.min(gain,100*(cap-m.lv)-m.xp);m.xp+=gain;
+ while(m.xp>=100&&m.lv<cap){
  m.xp-=100;growOne(m,B.rewards)
  }
- if(m.lv===60)m.xp=0;
+ if(m.lv===cap)m.xp=0;
  }
 }
 function recoverAfterWild(result){
@@ -442,7 +442,7 @@ function finish(result,paid=false){
  }else if(result==='win'){
  S.won++;title='Victory!';reward=w?18+i*3:kind==='gym'?240+i*40:kind==='choir'?300:94+i*20;
  story='Your party earned experience and '+reward+' coins.';S.coins+=reward;
- if(!w&&!B.event&&kind!=='seedkeeper'&&!rivals.some(r=>r.kind===kind))S.flags[kind+i]=1;
+ if(!w&&!B.event&&kind!=='far'&&kind!=='seedkeeper'&&!rivals.some(r=>r.kind===kind))S.flags[kind+i]=1;
  if(kind==='linn'||kind==='penn'){
   const scene=forestVictory(kind);title=scene.title;story+=' '+scene.story;button=scene.label;after=scene.after
  }
@@ -520,6 +520,11 @@ function finish(result,paid=false){
  }
  if(B.event){
   story+='<p>'+settleExhibition(result)+'</p>';after=pavilion;button='Back to the Pavilion'
+ }
+ // Battles past the last crossing report to far.js for their story and prizes.
+ if(typeof farWorld!=='undefined'&&(kind==='far'||onFar())){
+  const q=farWorld.settle(result,kind,B.far);
+  title=q.title||title;story=(q.story||story)+(q.more||'');button=q.button||button;after=q.after||after
  }
  // An interrupted walk stopped before the reserve partner's lesson.
  const lesson=!paid||interruptedWalk?reserveLesson(result):null;

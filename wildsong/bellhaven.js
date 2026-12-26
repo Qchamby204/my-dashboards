@@ -1,6 +1,6 @@
 'use strict';
 // The festival follows the local tide clock. No dependency on real time or a network.
-const bellCoast=()=>onMainland()&&S.i===0;
+const bellCoast=()=>onMainland()&&!farSkin&&S.i===0;
 const portState=()=>S.haven??={};
 const portPic=(n,t='p')=>'haven/'+t+n+'.webp';
 const roomPic=n=>portPic(n,'r');
