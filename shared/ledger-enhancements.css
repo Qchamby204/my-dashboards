@@ -1847,3 +1847,102 @@ html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-checkin-
 html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-habit-corrections{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:flex-end;margin-left:auto;}
 html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-habit-corrections .ledger-missed{min-height:44px;padding:8px 4px!important;}
 html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-checkin-save .ledger-undo-last-save{grid-column:1/-1;justify-self:end;min-height:44px;max-width:100%;border-radius:999px;white-space:normal;}
+
+/* ── Weekly targets, compact list and shorter collection (Dec 26 pass) ─── */
+html[data-atlas-app="life-ledger"] {--ledger-due:#9a5b00;}
+html[data-atlas-theme="dark"][data-atlas-app="life-ledger"] {--ledger-due:#ffb347;}
+html[data-atlas-app="life-ledger"] .ledger-week-line {display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0;font-size:.8125rem;line-height:1.35;color:var(--neo-muted);}
+html[data-atlas-app="life-ledger"] .ledger-week-line[data-tone="met"] .ledger-week-text {color:var(--neo-green);}
+html[data-atlas-app="life-ledger"] .ledger-week-line[data-tone="today"] .ledger-week-text {color:var(--ledger-due);font-weight:600;}
+html[data-atlas-app="life-ledger"] .ledger-week-pips {display:inline-flex;gap:4px;flex:none;}
+html[data-atlas-app="life-ledger"] .ledger-week-pips>i {box-sizing:border-box;width:7px;height:7px;border-radius:50%;border:1px solid color-mix(in srgb,var(--neo-muted) 70%,transparent);}
+html[data-atlas-app="life-ledger"] .ledger-week-pips>i[data-state="done"] {background:var(--ledger-week-accent,var(--neo-green));border-color:transparent;}
+html[data-atlas-app="life-ledger"] .ledger-week-pips>i[data-state="missed"] {border-radius:1px;height:2px;align-self:center;background:var(--neo-muted);border:0;}
+html[data-atlas-app="life-ledger"] .ledger-week-pips>i[data-state="ahead"] {opacity:.45;}
+html[data-atlas-app="life-ledger"] .ledger-week-pips>i[data-today] {outline:1px solid currentColor;outline-offset:1.5px;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item[data-value="HEALTH"] {--ledger-week-accent:var(--neo-green);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item[data-value="GROWTH"] {--ledger-week-accent:var(--neo-violet);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item[data-value="WEALTH"] {--ledger-week-accent:var(--neo-accent);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item[data-value="DISCIPLINE"] {--ledger-week-accent:var(--neo-blue);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item[data-value="CONNECTION"] {--ledger-week-accent:var(--neo-rose);}
+html[data-atlas-app="life-ledger"] .ledger-habit-card {--ledger-week-accent:var(--ledger-card-accent);}
+html[data-atlas-app="life-ledger"] .ledger-list-records>.row {--ledger-week-accent:var(--ledger-list-accent);}
+/* The weekly line leads on a card; the plain record state sits under it. */
+html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-habit-card .ledger-week-line {flex:1 0 100%;}
+
+/* This week against target. */
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-targets {padding:20px!important;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-heading h2 {margin:0;font-size:1.3125rem!important;line-height:1.3;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-summary {margin:4px 0 12px;color:var(--neo-muted);font-size:.9375rem;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-list {list-style:none;margin:0;padding:0;display:grid;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item {display:grid;grid-template-columns:minmax(0,1fr) auto 3.6rem;align-items:center;gap:6px 12px;padding:10px 0;border-top:1px solid var(--hud-edge,var(--neo-line));}
+html[data-atlas-app="life-ledger"] .ledger-weekly-name {color:var(--neo-ink);font-size:.9375rem;line-height:1.3;overflow-wrap:anywhere;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-count {text-align:right;font-variant-numeric:tabular-nums;font-size:.875rem;color:var(--neo-ink);white-space:nowrap;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item[data-tone="met"] .ledger-weekly-count {color:var(--neo-green);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-past {display:inline-flex;gap:3px;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-past>i {box-sizing:border-box;width:10px;height:10px;border:1px solid color-mix(in srgb,var(--neo-muted) 65%,transparent);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-past>i[data-met="true"] {background:var(--ledger-week-accent);border-color:transparent;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-item progress {grid-column:1/-1;width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--neo-muted) 22%,transparent);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item progress::-webkit-progress-bar {background:color-mix(in srgb,var(--neo-muted) 22%,transparent);}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item progress::-webkit-progress-value {background:var(--ledger-week-accent);border-radius:99px;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-item progress::-moz-progress-bar {background:var(--ledger-week-accent);}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-flag {grid-column:1/-1;justify-self:start;min-height:44px;margin:-4px 0 -8px;padding:4px 0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:.875rem;font-weight:600;color:var(--ledger-due)!important;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-focus {display:inline-block;margin-inline-start:8px;padding:1px 6px;border:1px solid var(--hud-edge,var(--neo-line));font-size:.6875rem;color:var(--neo-muted);vertical-align:1px;}
+html[data-atlas-app="life-ledger"] .ledger-weekly-targets .ledger-actions {margin-top:14px;}
+
+/* List rows: name and action on one line, the week and corrections on the next. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records {gap:8px;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row {grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px!important;row-gap:0!important;padding:10px 14px 4px!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row>.ledger-list-avatar {width:36px!important;font-size:27px!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row>div:nth-child(2)>div:first-child {font-size:1rem!important;line-height:1.3;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row:not(:has(input))>div:nth-child(2)>div:nth-child(2) {display:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row>.ledger-checkin-state {border-top:0;padding-top:0;gap:0 10px;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row .ledger-habit-status {margin-left:0;font-size:.8125rem;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row .ledger-habit-status[data-state="unknown"] {display:none;}
+/* The log button inherited a light-theme ink that vanished on the dark panel. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row>.ledger-amount-done {color:var(--neo-ink)!important;background:color-mix(in srgb,var(--ledger-list-accent) 16%,transparent)!important;border:1.5px solid var(--ledger-list-accent)!important;border-radius:14px!important;margin:2px 0 10px!important;}
+
+/* Collection: the unopened part of each group leaves the page. */
+html[data-atlas-app="life-ledger"] .ledger-achievement-record[hidden] {display:none!important;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-show-awards {justify-self:start;margin-top:12px;min-height:44px;}
+
+/* Weekly goals dialog: targets on the right, reset kept away from Done. */
+html[data-atlas-app="life-ledger"] .ledger-goal-choice {display:flex!important;align-items:center;justify-content:space-between;gap:12px;text-align:left;}
+html[data-atlas-app="life-ledger"] .ledger-goal-value {color:var(--neo-muted);font-weight:400;font-size:.875rem;white-space:nowrap;}
+html[data-atlas-app="life-ledger"] .ledger-goals-done {display:block;width:100%;margin-top:14px;}
+html[data-atlas-app="life-ledger"] .ledger-goals-danger {margin-top:20px;padding-top:14px;border-top:1px solid var(--neo-line);}
+
+/* Cloud sync matches the page and stays with the record. Its attention notice still floats on every tab. */
+html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync {width:calc(100% - 24px);margin:16px auto 0!important;padding:8px 16px!important;border:1px solid var(--hud-edge,var(--neo-line))!important;border-radius:0!important;background:var(--neo-content-surface)!important;color:var(--neo-ink)!important;font:inherit!important;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync summary {display:flex;align-items:center;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync :is(button,input) {border:1px solid var(--neo-line)!important;background:var(--neo-surface)!important;color:var(--neo-ink)!important;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync a {color:var(--neo-accent)!important;}
+html[data-atlas-app="life-ledger"]:is([data-ledger-view="today"],[data-ledger-view="timeline"],[data-ledger-view="achievements"]) #atlas-cloud-sync:not([open]) {display:none;}
+@media(forced-colors:active) {html[data-atlas-app="life-ledger"] :is(.ledger-week-pips>i[data-state="done"],.ledger-weekly-past>i[data-met="true"]) {background:CanvasText;forced-color-adjust:none;}}
+
+/* The page dock is only a holder for the pill; its own fill drew a dark block behind it. */
+html.atlas-neumo.atlas-neumo.atlas-page-navigation[data-atlas-app="life-ledger"] #app #ledger-dock {background:transparent!important;}
+/* The app header style leaked into this section heading and drew a band across the panel. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-activity-history>.ledger-section-heading {background:none!important;box-shadow:none!important;border:0!important;}
+/* New panels take the angled frame and saturated value colours of the rest of the HUD. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-weekly-targets {--hud-cut:14px;border-radius:0!important;clip-path:polygon(var(--hud-cut) 0,100% 0,100% calc(100% - var(--hud-cut)),calc(100% - var(--hud-cut)) 100%,0 100%,0 var(--hud-cut));background:var(--hud-glass),var(--neo-content-surface)!important;border:1px solid var(--hud-edge)!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"][data-atlas-theme="dark"] #app :is(.ledger-weekly-targets,.ledger-list-records) {--neo-green:#3cf0a0;--neo-violet:#b591ff;--neo-blue:#5cb0ff;--neo-rose:#ff6f97;}
+/* List header clears the angled corner, and quantity rows keep the XP note off the button. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-checkin-toolbar {padding:14px 14px 0;}
+html.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-habit-filters {padding-inline:14px;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .ledger-list-records>.row>.ledger-list-xp {display:none;}
+@media(max-width:600px) {
+  /* Life Level is already the centre of the map above: keep one short line and the way into rewards. */
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-lifetime-levels .ledger-feature-art {display:none;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-lifetime-levels .ledger-feature-heading {min-height:0;padding-block:12px 0;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-lifetime-levels h2 {font-size:1.5rem!important;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-lifetime-levels .ledger-feature-body {padding-block:8px 14px;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-lifetime-levels .ledger-feature-footer {padding-block:10px;}
+  html.atlas-neumo[data-atlas-app="life-ledger"] #ledger-view-progress .ledger-value {padding:14px 16px!important;}
+}
+@media(min-width:360px) and (max-width:420px) {
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #ledger-view-progress .ledger-value-toggle {grid-template-columns:28px minmax(0,1fr) auto 12px;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #ledger-view-progress .ledger-value-level {grid-column:3;grid-row:1;justify-self:end;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #ledger-view-progress .ledger-value-chevron {grid-column:4;grid-row:1;}
+}

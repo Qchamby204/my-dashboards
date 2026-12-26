@@ -193,7 +193,7 @@
     loadDraftFor=function(date){originalLoad(date);const d=drafts.days[date];if(d){state.draft={...freshDraft(),...clone(d.units)};state.draftMood=d.mood||0;state.draftNote=d.note||'';}photoJob++;photoBusy=false;state.draftPhoto=(d||dayEntryFor(date))?.dayPhoto||'';state.draftMissed=clone((d||dayEntryFor(date))?.missed||[]);state.draftScreen=clone((d||dayEntryFor(date))?.screen||emptyScreen());state.draftLeisure=clone((d||dayEntryFor(date))?.leisure||emptyLeisure());};
     let seenToday=todayISO();
     state.logMode=drafts.mode;state.logDate=seenToday;loadDraftFor(state.logDate);
-    function selectDate(date){if(blocked||busy||!validDate(date)||date>todayISO()){toast('Choose today or an earlier date.');return false;}remember();dashboardView='today';state.logDate=date;loadDraftFor(date);drafts.selected=date;write(DRAFTKEY,JSON.stringify(drafts));state.cardIndex=0;render();document.getElementById('ledger-view-today')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});return true;}
+    function selectDate(date){if(blocked||busy||!validDate(date)||date>todayISO()){toast('Choose today or an earlier date.');return false;}remember();dashboardView='today';state.logDate=date;loadDraftFor(date);drafts.selected=date;write(DRAFTKEY,JSON.stringify(drafts));state.cardIndex=Math.max(0,nextOpenHabit(0));render();document.getElementById('ledger-view-today')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});return true;}
     // Keep storage bytes and archived settings; adapt old quantity habits in memory.
     const tapDays=['Run / Work Out','YouTube Strategy','LinkedIn Strategy','Household Chore','Walk Hud'];
     for(const h of tapDays)if(DEFAULT_HCFG[h])Object.assign(DEFAULT_HCFG[h],{kind:'count',unit:'days',step:1,def:1});
@@ -374,11 +374,11 @@
         const after=compute(state.days,state.goals);
         drafts.rhythm={...preferences(),earned:[...new Set([...(preferences().earned||[]),...ACHV.filter(a=>a.test(after)).map(a=>a.name)])]};
         await write(DRAFTKEY,JSON.stringify(drafts));
-        const nextIndex=fromCard&&state.logMode==='cards'&&(amount>0||missed)?Math.min(HABITS.indexOf(h)+1,HABITS.length-1):state.cardIndex;
+        const nextIndex=fromCard&&state.logMode==='cards'&&(amount>0||missed)?nextOpenHabit(HABITS.indexOf(h)+1):state.cardIndex;
         const message=screen?'Screen time recorded':label(h)+(amount>0?(HCFG[h].kind==='count'?' done':' · '+fmt(amount)+' '+HCFG[h].unit):missed?' · didn’t do':' · cleared');
-        saveFeedback=message+' · saved';state.cardIndex=nextIndex;busy=false;render();
+        saveFeedback=message+' · saved';state.cardIndex=nextIndex<0?HABITS.indexOf(h):nextIndex;busy=false;render();
         if(amount>0&&(!before||!meaningful(before)))showSavedMark();
-        const target=state.logMode==='cards'?app.querySelectorAll('.ledger-habit-card')[nextIndex]:[...app.querySelectorAll('.row')].find(row=>row.querySelector('[data-habit]')?.dataset.habit===h);
+        const target=state.logMode==='cards'?app.querySelectorAll('.ledger-habit-card')[state.cardIndex]:[...app.querySelectorAll('.row')].find(row=>row.querySelector('[data-habit]')?.dataset.habit===h);
         const control=target?.querySelector('[data-act="toggle"],.ledger-amount-done');
         if(control&&fromCard)control.focus({preventScroll:true});
         document.querySelectorAll('.ledger-toast').forEach(n=>n.remove());toast(message,'Undo',undoLast);
@@ -817,11 +817,18 @@
       if(!achievementTrackers(data,ACHV.filter(a=>a.test(data))).some(t=>t.name===name))return;
       drafts.milestoneName=name;write(DRAFTKEY,JSON.stringify(drafts));
     }
+    // Awards tied to a retired habit can no longer be earned. Claimed ones stay in the collection.
+    const retiredAwards={'Sleep':['Well Rested','Rest Adds Up','Recovery Reserve'],'LinkedIn Strategy':['Rainmaker','Pipeline Full','Momentum','Relentless','Triple Threat']};
+    function collectionAwards(earned){
+      const closed=new Set(Object.entries(retiredAwards).filter(([h])=>!HABITS.includes(h)).flatMap(([,names])=>names)),claimed=new Set(earned.map(a=>a.name));
+      return ACHV.filter(a=>claimed.has(a.name)||!closed.has(a.name));
+    }
+    const AWARD_PREVIEW=4,openAwardGroups=new Set();
     function achievementOverview(data,earned){
       const host=make('div',null,'ledger-achievements'),tracks=achievementTrackers(data,earned),automatic=!earned.length?tracks.find(t=>t.name==='Season Opens')||tracks[0]:tracks[0],next=tracks.find(t=>t.name===drafts.milestoneName)||automatic;
-      const collection=make('div',null,'ledger-collection-summary');collection.append(make('strong',String(earned.length)),make('span','of '+ACHV.length+' earned'));const collectionMeter=make('progress');collectionMeter.max=ACHV.length;collectionMeter.value=earned.length;collectionMeter.setAttribute('aria-label','Achievement collection');collection.append(collectionMeter);
+      const collection=make('div',null,'ledger-collection-summary');collection.append(make('strong',String(earned.length)),make('span','of '+collectionAwards(earned).length+' earned'));const collectionMeter=make('progress');collectionMeter.max=collectionAwards(earned).length;collectionMeter.value=earned.length;collectionMeter.setAttribute('aria-label','Achievement collection');collection.append(collectionMeter);
       if(next){
-        const unit=n=>n===1?next.unit.replace(/days$/,'day').replace(/notes$/,'note').replace(/pages$/,'page').replace(/hours$/,'hour').replace(/minutes$/,'minute'):next.unit;
+        const unit=n=>n===1&&next.unit!=='XP'?singular(next.unit):next.unit;
         const hero=make('section',null,'panel ledger-next-milestone ledger-feature');hero.id='ledger-next-milestone';hero.setAttribute('aria-label','Projected next milestone');
         const award=ACHV.find(a=>a.name===next.name)||{name:next.name,cat:'Mastery'},rail=make('div',null,'ledger-feature-rail');rail.append(make('span','Next milestone'),collection);hero.append(rail,make('p','Next milestone','ledger-milestone-kicker'),featureHeading(next.name,award));
         const copy=make('div',null,'ledger-milestone-copy ledger-feature-body');copy.append(make('p',fmt(next.remaining)+' '+unit(next.remaining)+' to go','ledger-milestone-remaining'));
@@ -841,11 +848,16 @@
       let count=0;const earnedNames=new Set(earned.map(a=>a.name));
       for(const category of [...new Set(ACHV.map(a=>a.cat))]){
         if(achievementCategory!=='all'&&achievementCategory!==category)continue;
-        const entries=ACHV.map((a,index)=>({a,index,unlocked:earnedNames.has(a.name)})).filter(({a,unlocked})=>a.cat===category&&(achievementFilter==='all'||(achievementFilter==='earned')===unlocked));if(!entries.length)continue;
-        const group=make('section',null,'ledger-achievement-group'),groupHead=make('div',null,'ledger-collection-heading');groupHead.append(make('h3',category,'ledger-achievement-category'),make('span',entries.length+' badges','ledger-help'));group.append(groupHead);const grid=make('div',null,'ledger-achievement-grid');
+        const nearness=a=>{const track=tracks.find(t=>t.name===a.name);return track?track.fraction:0;};
+        const entries=collectionAwards(earned).map(a=>({a,index:ACHV.indexOf(a),unlocked:earnedNames.has(a.name)})).filter(({a,unlocked})=>a.cat===category&&(achievementFilter==='all'||(achievementFilter==='earned')===unlocked))
+          .sort((x,y)=>x.unlocked-y.unlocked||(x.unlocked?0:nearness(y.a)-nearness(x.a)));if(!entries.length)continue;
+        const group=make('section',null,'ledger-achievement-group'),groupHead=make('div',null,'ledger-collection-heading');groupHead.append(make('h3',category,'ledger-achievement-category'),make('span',entries.filter(e=>e.unlocked).length+' of '+entries.length+' earned','ledger-help'));group.append(groupHead);const grid=make('div',null,'ledger-achievement-grid');
         for(const {a,index,unlocked}of entries){const record=make('button',null,'ledger-achievement-record');record.type='button';record.dataset.act='relic';record.dataset.idx=index;record.dataset.earned=String(unlocked);record.setAttribute('aria-label',a.name+' · '+(unlocked?'Earned':'Not yet earned')+' · '+a.desc);record.append(achievementBadge(a,unlocked),make('strong',a.name),make('span',unlocked?'Earned':'Locked','ledger-achievement-state'),make('span',a.desc,'ledger-achievement-requirement'));
-          const track=tracks.find(t=>t.name===a.name);if(track&&!unlocked){const progress=make('progress',null,'ledger-xp-meter');progress.max=track.target;progress.value=track.current;progress.setAttribute('aria-label',a.name+' progress');record.append(progress,make('span',fmt(track.current)+' / '+fmt(track.target)+' '+track.unit,'ledger-achievement-progress'));}grid.append(record);count++;}
-        group.append(grid);overview.append(group);
+          const track=tracks.find(t=>t.name===a.name);if(track&&!unlocked){const progress=make('progress',null,'ledger-xp-meter');progress.max=track.target;progress.value=track.current;progress.setAttribute('aria-label',a.name+' progress');record.append(progress,make('span',fmt(track.current)+' / '+fmt(track.target)+' '+track.unit,'ledger-achievement-progress'));}record.hidden=!openAwardGroups.has(category)&&grid.children.length>=AWARD_PREVIEW;grid.append(record);count++;}
+        group.append(grid);
+        if(entries.length>AWARD_PREVIEW){const more=button('',()=>{const open=!openAwardGroups.has(category);openAwardGroups[open?'add':'delete'](category);[...grid.children].forEach((n,i)=>{n.hidden=!open&&i>=AWARD_PREVIEW;});paintMore();highlightEarnedBadges();});
+          const paintMore=()=>{const open=openAwardGroups.has(category);more.textContent=open?'Show fewer':'Show all '+entries.length;more.setAttribute('aria-expanded',String(open));};more.classList.add('ledger-show-awards');paintMore();group.append(more);}
+        overview.append(group);
       }
       if(!count)overview.append(make('p',achievementFilter==='earned'?'Your first saved check-in or reflection starts your collection.':'No achievements in this selection. Try another category.','ledger-collection-empty'));host.append(overview);return host;
     }
@@ -1293,6 +1305,7 @@
           }
         });
       }
+      document.documentElement.dataset.ledgerView=dashboardView;
       if(lastView!==dashboardView){panes[dashboardView].classList.add('ledger-entering');lastView=dashboardView;}
       const move=(selector,pane)=>{const node=app.querySelector(selector);if(node)pane.append(node);return node;};
       const intro=make('div',null,'ledger-day-heading ledger-opening');
@@ -1347,7 +1360,7 @@
         card.style.setProperty('--progress-accent',scope?.color||lifeOrbitAccent);
         card.append(rail,heading,map,footer);panes.progress.append(card);
       }
-      panes.progress.append(activityHistory(data));
+      panes.progress.append(weeklyTargetsPanel(),activityHistory(data));
       if(overall)panes.progress.append(overall);
       const valuesHeading=make('div',null,'ledger-section-heading');valuesHeading.append(make('h2','Value details'));panes.progress.append(valuesHeading);
       move('.ledger-values',panes.progress);if(relic)relic.remove();
@@ -1355,7 +1368,7 @@
       panes.progress.append(readingShelf(),habitReturns(),recentPanel());
       const collection=achievementOverview(data,earned);
       const feature=collection.querySelector('.ledger-feature');
-      (feature||collection).append(readout('ledger-achievement-readout','Earned',earned.length,ACHV.length));
+      (feature||collection).append(readout('ledger-achievement-readout','Earned',earned.length,collectionAwards(earned).length));
       panes.achievements.append(make('h1','Achievements','cinzel ledger-view-title'),collection);
       const historyHeading=make('h1','Your record','cinzel ledger-view-title');historyHeading.id='ledger-history-heading';historyHeading.setAttribute('tabindex','-1');
       const back=button('Back to Progress',()=>setDashboardView('progress',true));back.id='ledger-back-to-progress';
@@ -1419,6 +1432,70 @@
     }
     function detailsInfo(title,text){const d=make('details',null,'ledger-progress-info'),summary=make('summary','i');summary.setAttribute('aria-label',title);d.append(summary,make('p',text,'ledger-help'));return d;}
     function weekStats(h,week=R.weekStart(state.logDate)){return R.weekly(state.days,h,HCFG[h],preferences(),week,todayISO());}
+    // One plain reading of this week against the habit's own goal. "today" means the target
+    // is still reachable but only if every remaining day counts, so it is worth doing now.
+    // A target that can no longer be reached is shown as a count, never as a failure.
+    function weekPace(h,week=R.weekStart(state.logDate)){
+      const g=R.goal(h,HCFG[h],preferences()),unit=HCFG[h].unit;
+      if(g.type!=='practice'){
+        const m=R.milestone(state.days,h,HCFG[h],preferences(),todayISO());
+        return {practice:false,done:m.amount,target:g.target,tone:m.complete?'met':'open',text:fmt(m.amount)+' of '+fmt(g.target)+' '+unit};
+      }
+      const today=todayISO(),w=weekStats(h,week),sessions=g.mode==='sessions';
+      const target=(preferences().weeks?.[week]||'normal')==='reduced'?g.reduced:g.normal,done=sessions?w.sessions:w.amount;
+      const current=week===R.weekStart(today),entry=dayEntryFor(today),recorded=R.value(entry,h,HCFG[h])>0||!!entry?.missed?.includes(h);
+      const left=current?Math.round((isoToNum(R.addDays(week,6))-isoToNum(today))/86400000)+(recorded?0:1):0,needs=target-done;
+      const tone=needs<=0?'met':sessions&&current&&!recorded&&needs===left?'today':'open';
+      return {practice:true,done,target,tone,text:fmt(done)+' of '+fmt(target)+(sessions?'':' '+unit)+' this week'+(tone==='today'?' · needs today':'')};
+    }
+    function weekPips(h,week=R.weekStart(state.logDate)){
+      const pips=make('span',null,'ledger-week-pips');pips.setAttribute('aria-hidden','true');
+      for(let i=0;i<7;i++){const date=R.addDays(week,i),entry=dayEntryFor(date),pip=make('i');
+        pip.dataset.state=date>todayISO()?'ahead':R.value(entry,h,HCFG[h])>0?'done':entry?.missed?.includes(h)?'missed':'blank';
+        if(date===todayISO())pip.dataset.today='';pips.append(pip);}
+      return pips;
+    }
+    function weekLine(h){
+      const pace=weekPace(h),line=make('span',null,'ledger-week-line');line.dataset.tone=pace.tone;
+      if(pace.practice)line.append(weekPips(h));line.append(make('span',pace.text,'ledger-week-text'));return line;
+    }
+    function openHabit(h){
+      if(blocked||busy||!HABITS.includes(h))return;
+      setDashboardView('today');state.cardIndex=HABITS.indexOf(h);render();
+      const target=state.logMode==='cards'?document.getElementById('ledger-log'):[...app.querySelectorAll('.ledger-list-records>.row')].find(row=>row.querySelector('[data-habit]')?.dataset.habit===h);
+      target?.scrollIntoView({block:state.logMode==='cards'?'start':'center',behavior:'instant'});
+      (state.logMode==='cards'?app.querySelectorAll('.ledger-habit-card')[state.cardIndex]:target)?.querySelector('[data-act="toggle"],.ledger-amount-done')?.focus({preventScroll:true});
+    }
+    // XP only ever rises, so it cannot show a slipping habit. This compares each habit with its own target.
+    function weeklyTargetsPanel(){
+      const panel=make('section',null,'panel ledger-weekly-targets');panel.id='ledger-weekly-targets';panel.setAttribute('aria-labelledby','ledger-weekly-targets-title');
+      const week=R.weekStart(todayISO()),first=state.days.filter(d=>validDate(d.date)).map(d=>d.date).sort()[0]||todayISO();
+      const past=[4,3,2,1].map(n=>R.addDays(week,-7*n)).filter(w=>R.addDays(w,6)>=first);
+      const focus=focusHabits(),pillar=PILLARS.find(p=>p.key===valueScope),order={today:0,open:1,met:2};
+      const rows=(pillar?.habits||HABITS).map(h=>({h,pace:weekPace(h,week),hits:past.map(w=>weekPace(h,w).tone==='met')})).filter(r=>r.pace.practice)
+        .sort((a,b)=>order[a.pace.tone]-order[b.pace.tone]||a.pace.done/a.pace.target-b.pace.done/b.pace.target);
+      const head=make('div',null,'ledger-weekly-heading'),title=make('h2','This week against target');title.id='ledger-weekly-targets-title';
+      head.append(title,detailsInfo('How weekly targets work','Each bar compares this week with the target you set for that habit. The small squares are the last full weeks, oldest first; a filled square means that week met its target. Blank days stay unknown and never remove XP.'));
+      panel.append(head,make('p',rows.filter(r=>r.pace.tone==='met').length+' of '+rows.length+' targets met'+(pillar?' · '+pillar.title:''),'ledger-weekly-summary'));
+      const list=make('ul',null,'ledger-weekly-list');
+      for(const {h,pace,hits}of rows){
+        const item=make('li',null,'ledger-weekly-item'),name=make('span',label(h),'ledger-weekly-name'),count=make('span',fmt(pace.done)+' / '+fmt(pace.target),'ledger-weekly-count');
+        item.dataset.tone=pace.tone;item.dataset.value=HABIT_PILLAR[h]?.key||'';
+        const meter=make('progress');meter.max=pace.target;meter.value=Math.min(pace.target,pace.done);meter.setAttribute('aria-label',label(h)+' '+pace.text);
+        const weeks=make('span',null,'ledger-weekly-past');weeks.setAttribute('role','img');weeks.setAttribute('aria-label',hits.length?hits.filter(Boolean).length+' of the last '+hits.length+' weeks met':'No earlier weeks yet');
+        for(const hit of hits){const cell=make('i');cell.dataset.met=String(hit);weeks.append(cell);}
+        item.append(name,weeks,count,meter);if(focus.includes(h))name.append(make('span','Focus','ledger-weekly-focus'));
+        if(pace.tone==='today'){const log=button('Needs today · Log it',()=>openHabit(h));log.classList.add('ledger-weekly-flag');log.setAttribute('aria-label',label(h)+' needs today. Log it');item.append(log);}list.append(item);
+      }
+      const actions=make('div',null,'ledger-actions');actions.append(button('Edit targets',goalsDialog),button('Choose focus',focusDialog));
+      panel.append(list,actions);return panel;
+    }
+    // Step past habits already answered for this date, wrapping once to any skipped earlier.
+    function answered(h){return R.value(dayEntryFor(state.logDate),h,HCFG[h])>0||(dayEntryFor(state.logDate)?.units?.[h]||0)>0||!!state.draftMissed?.includes(h);}
+    function nextOpenHabit(from){
+      for(let n=0;n<HABITS.length;n++){const i=(from+n)%HABITS.length;if(!answered(HABITS[i]))return i;}
+      return -1;
+    }
     function rhythmPanel(){
       const panel=make('section',null,'panel ledger-rhythm');panel.id='ledger-rhythm';
       const week=R.weekStart(state.logDate),mode=preferences().weeks?.[week]||'normal',head=make('div',null,'ledger-rhythm-heading');
@@ -1468,7 +1545,9 @@
     }
     function goalsDialog(){
       if(blocked||busy)return;const dialog=make('dialog',null,'ledger-dialog'),title=make('h2','Weekly goals & milestones');title.id='rhythm-goals-title';dialog.setAttribute('aria-labelledby',title.id);dialog.append(title);
-      for(const h of HABITS){const b=button(label(h)+' · '+R.goal(h,HCFG[h],preferences()).type,()=>{dialog.close();goalDialog(h);});b.classList.add('ledger-goal-choice');dialog.append(b);}dialog.append(button('Reset progress',()=>{dialog.close();resetProgressDialog();}),button('Done',()=>dialog.close()));dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+      for(const h of HABITS){const g=R.goal(h,HCFG[h],preferences()),b=button(label(h),()=>{dialog.close();goalDialog(h);});b.classList.add('ledger-goal-choice');
+        b.append(make('span',g.type==='practice'?fmt(g.normal)+(g.mode==='sessions'?(g.normal===1?' day':' days'):' '+HCFG[h].unit)+' a week':fmt(g.target)+' '+HCFG[h].unit+(g.type==='deadline'?' by '+pretty(g.due):''),'ledger-goal-value'));dialog.append(b);}
+      const done=button('Done',()=>dialog.close()),danger=make('div',null,'ledger-goals-danger');done.classList.add('ledger-primary','ledger-goals-done');danger.append(make('p','Resetting archives your levels and starts them again at zero.','ledger-help'),button('Reset progress',()=>{dialog.close();resetProgressDialog();}));dialog.append(done,danger);dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
     }
     function catchupDialog(chosenHabit,chosenWeek){
       if(blocked||busy)return;remember();const dialog=make('dialog',null,'ledger-dialog'),title=make('h2','Quick weekly catch-up');title.id='rhythm-catchup-title';dialog.setAttribute('aria-labelledby',title.id);
@@ -1571,7 +1650,7 @@
       const storageNote=app.querySelector('.ledger-storage-note');if(storageNote)storageNote.textContent='Saved on this device · export a backup to keep or move your record';
       if(log){log.before(rhythmPanel());
         for(const row of log.querySelectorAll('.row,.ledger-habit-card')){const control=row.querySelector('[data-habit]'),h=control?.dataset.habit;if(!h)continue;
-          const meta=make('div',null,'ledger-checkin-state'),statusText=make('span',state.draft[h]>0?(dayEntryFor(state.logDate)?.units?.[h]===state.draft[h]?'Saved':'Edited'):state.draftMissed?.includes(h)?'Didn’t do':'Not recorded');statusText.classList.add('ledger-habit-status');meta.append(statusText);
+          const meta=make('div',null,'ledger-checkin-state'),statusText=make('span',state.draft[h]>0?(dayEntryFor(state.logDate)?.units?.[h]===state.draft[h]?'Saved':'Edited'):state.draftMissed?.includes(h)?'Didn’t do':'Not recorded');statusText.classList.add('ledger-habit-status');statusText.dataset.state=statusText.textContent==='Not recorded'?'unknown':'known';meta.append(weekLine(h),statusText);
           const missed=button(state.draftMissed?.includes(h)?'Leave unknown':'Didn’t do',()=>saveHabit(h,0,!state.draftMissed?.includes(h)));missed.classList.add('ledger-missed');missed.setAttribute('aria-label',(state.draftMissed?.includes(h)?'Leave unknown: ':'Did not do: ')+label(h));const corrections=make('div',null,'ledger-habit-corrections');
           if(dayEntryFor(state.logDate)?.units?.[h]>0){
             const date=state.logDate,clear=button('Clear entry',()=>saveHabit(h,0,false,false,date));clear.classList.add('ledger-missed','ledger-clear-entry');clear.setAttribute('aria-label','Clear saved '+label(h)+' entry');corrections.append(clear);
@@ -1613,7 +1692,7 @@
       updateDailyFocus();
       for(const row of app.querySelectorAll('.row,.ledger-habit-card')){if(row.querySelector('[data-habit]')?.dataset.habit!==h)continue;
         if(row.classList.contains('ledger-habit-card'))updateCardDial(row,h);
-        const known=state.draftMissed?.includes(h),status=row.querySelector('.ledger-habit-status');if(status)status.textContent=state.draft[h]>0?(dayEntryFor(state.logDate)?.units?.[h]===state.draft[h]?'Saved':'Edited'):known?'Didn’t do':'Not recorded';
+        const known=state.draftMissed?.includes(h),status=row.querySelector('.ledger-habit-status');if(status)status.textContent=state.draft[h]>0?(dayEntryFor(state.logDate)?.units?.[h]===state.draft[h]?'Saved':'Edited'):known?'Didn’t do':'Not recorded';if(status)status.dataset.state=status.textContent==='Not recorded'?'unknown':'known';
         const missed=row.querySelector('.ledger-missed');if(missed){missed.textContent=known?'Leave unknown':'Didn’t do';missed.setAttribute('aria-label',(known?'Leave unknown: ':'Did not do: ')+label(h));}
       }
       const count=app.querySelector('.ledger-log-heading .mono');if(count)count.textContent=HABITS.filter(h=>state.draft[h]>0).length+' activities entered';paintActiveCard();
@@ -1750,7 +1829,7 @@
     app.addEventListener('change',e=>{const el=e.target,act=el.dataset.act;if(act==='logdate'){e.stopImmediatePropagation();const date=el.value;if(!selectDate(date))el.value=state.logDate;}else if(act==='num'){e.stopImmediatePropagation();if(!blocked&&!busy)quantityEditors.get(el)?.edit();}},true);
     window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('dialog[open]'))e.stopImmediatePropagation();},true);
     window.addEventListener('beforeunload',e=>{remember();if(failed.size||conflicts.size||pending.size||busy){e.preventDefault();e.returnValue='';}});
-    function checkDay(){if(busy||blocked)return;const today=todayISO();if(today!==seenToday){const follow=state.logDate===seenToday;remember();seenToday=today;if(follow){state.logDate=today;loadDraftFor(today);}render();}}
+    function checkDay(){if(busy||blocked)return;const today=todayISO();if(today!==seenToday){const follow=state.logDate===seenToday;remember();seenToday=today;if(follow){state.logDate=today;loadDraftFor(today);state.cardIndex=Math.max(0,nextOpenHabit(0));}render();}}
     document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();else{checkDay();render();checkRelease();}});
     window.addEventListener('hashchange',()=>{if(location.hash==='#today'){setDashboardView('today');selectDate(todayISO());}else if(location.hash==='#timeline')setDashboardView('timeline');});
     window.addEventListener('pageshow',()=>{checkDay();render();checkRelease();});setInterval(checkDay,60000);
@@ -1942,6 +2021,7 @@
     }
     installYearCalendar();
     window.LedgerDays=Object.freeze({selectDate,setSeason,resetProgress,parseBackup,saveDay,remember,retry,saveRhythm,savePersonalReward,enjoyPersonalReward,personalRewardDialog,catchupDialog,goalDialog,focusDialog,get season(){return clone(season);},get drafts(){return clone(drafts);},get blocked(){return blocked;},get failed(){return failed.size;}});
+    state.cardIndex=Math.max(0,nextOpenHabit(0));
     render();checkRelease();if(drafts.resetPending)finishProgressReset().then(()=>render());
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

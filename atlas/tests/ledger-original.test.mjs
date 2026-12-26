@@ -240,7 +240,8 @@ test('prior saved entries recover earned achievements on reload without a new sa
  assert(h.run('ACHV.find(a=>a.name==="First Reflection").test(compute(state.days,state.goals))'));
  assert.equal(h.storage.get(S),JSON.stringify(rows));assert.equal(h.run('state.achvQueue.length'),0);
  const earned=h.run('ACHV.filter(a=>a.test(compute(state.days,state.goals))).length');h.clickText(earned+' achievements');assert.equal(h.node('ledger-view-achievements').hidden,false);
- assert.equal(h.node('app').querySelectorAll('[data-act="relic"]').length,h.run('ACHV.length'));
+ assert.equal(h.node('app').querySelectorAll('[data-act="relic"]').length,76);
+ assert.match(h.node('ledger-view-achievements').textContent,/of 76 earned/);assert.doesNotMatch(h.node('ledger-view-achievements').textContent,/LinkedIn|hours of sleep/);
 });
 test('streak award uses the longest calendar streak and survives a later gap',async()=>{
  const rows=Array.from({length:7},(_,i)=>({date:'2026-09-'+String(i+8).padStart(2,'0'),units:{Read:1}})),h=await boot({realModel:true,nowISO:'2026-09-20T19:00:00-05:00',records:{[S]:JSON.stringify(rows)}});
@@ -339,7 +340,7 @@ test('saving and undoing Screen Discipline preserve other units, notes, mood and
  const rows=[{date:'2026-09-30',units:{Read:15,Archived:4,'Screen Discipline':1},note:'Keep me',mood:3}],h=await screenBoot({records:{[S]:JSON.stringify(rows)}});
  h.node('ledger-quick-reset').click();await h.api.saveDay();
  const saved=JSON.parse(h.storage.get(S))[0];assert.deepEqual(saved.units,rows[0].units);assert.equal(saved.note,'Keep me');assert.equal(saved.mood,3);assert.equal(saved.screen.slips.length,1);
- h.node('ledger-quick-reset').click();h.node('screen-reset-done').click();await h.run('undoLast()');assert.equal(h.run('state.days[0].screen'),undefined);assert.equal(h.run('state.draftScreen.slips[0].recovered'),true);
+ h.node('ledger-quick-reset').click();h.node('screen-reset-done').click();assert.equal(await h.run('undoLast()'),false,'undo never discards a newer unsaved edit');assert.equal(h.run('state.days[0].screen.slips.length'),1);assert.equal(h.run('state.draftScreen.slips[0].recovered'),true);
  await h.api.saveDay();await h.api.setSeason({start:'2026-10-01',end:'2026-12-31'});assert.equal(h.run('state.days[0].screen.slips.length'),1);assert.equal(h.run('compute(state.days,state.goals).habit["Screen Discipline"].total'),1);
 });
 
@@ -759,4 +760,32 @@ test('meditation has its own minutes and preserves historical sleep hours and cr
  assert.equal(h.run('compute(state.days,state.goals).habit.Meditation.total'),0);
  assert.equal(h.run('compute(state.days,state.goals).life.xp'),100);
  assert.equal(h.storage.get(S),JSON.stringify(days));
+});
+
+// Wednesday 2026-09-30 is screenBoot's day; 2026-09-28 is that week's Monday.
+test('weekly pace compares saved days with the habit target and flags only a reachable last chance',async()=>{
+ const line=(h,habit)=>h.node('app').querySelectorAll('.ledger-habit-card')[h.run('HABITS.indexOf('+JSON.stringify(habit)+')')].querySelector('.ledger-week-text').textContent;
+ const goals={Read:{type:'practice',mode:'sessions',normal:6,reduced:2,target:250,baseline:0,due:''},Supplements:{type:'practice',mode:'sessions',normal:7,reduced:2,target:1,baseline:0,due:''},Meditation:{type:'practice',mode:'amount',normal:20,reduced:5,target:60,baseline:0,due:''}};
+ const rows=[{date:'2026-09-28',units:{Read:5,Meditation:12}}],h=await screenBoot({records:{[S]:JSON.stringify(rows)}});
+ await h.api.saveRhythm({goals});h.run('render()');
+ assert.equal(line(h,'Read'),'1 of 6 this week · needs today');
+ assert.equal(line(h,'Supplements'),'0 of 7 this week','an unreachable target is a count, not a warning');
+ assert.equal(line(h,'Meditation'),'12 of 20 minutes this week');
+ assert.equal(h.storage.get(S),JSON.stringify(rows),'reading the week writes nothing');
+ await h.api.saveRhythm({goals,weeks:{'2026-09-28':'reduced'}});h.run('render()');assert.equal(line(h,'Read'),'1 of 2 this week');
+ h.node('ledger-nav-progress').click();const panel=h.node('ledger-weekly-targets');assert(panel.closest('#ledger-view-progress'));assert.match(panel.textContent,/1 of 13 targets met/);
+});
+
+test('saving a card moves to the next unanswered habit and reopening starts there',async()=>{
+ const rows=[{date:'2026-09-30',units:{Supplements:1,Meditation:5}}],h=await screenBoot({records:{[S]:JSON.stringify(rows)}});
+ assert.equal(h.run('HABITS[state.cardIndex]'),'Run / Work Out');h.act('toggle',{habit:'Run / Work Out'});await h.settle();
+ assert.equal(h.run('HABITS[state.cardIndex]'),'Read','already saved cards are skipped');
+ const again=await screenBoot({records:Object.fromEntries(h.storage)});assert.equal(again.run('HABITS[state.cardIndex]'),'Read');
+});
+
+test('each achievement group opens on four badges and expands in place',async()=>{
+ const h=await screenBoot();h.node('ledger-nav-achievements').click();const group=()=>h.node('ledger-view-achievements').querySelector('.ledger-achievement-group');
+ const shown=()=>group().querySelectorAll('[data-act="relic"]').filter(n=>!n.hidden).length,total=group().querySelectorAll('[data-act="relic"]').length;
+ assert.equal(shown(),4);const more=group().querySelector('.ledger-show-awards');assert.equal(more.getAttribute('aria-expanded'),'false');more.click();
+ assert.equal(shown(),total);assert.equal(more.getAttribute('aria-expanded'),'true');more.click();assert.equal(shown(),4);
 });
