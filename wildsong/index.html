@@ -5,6 +5,7 @@
 <title>Wildfront • The Last Crossing</title>
 <meta name="theme-color" content="#07152e">
 <meta name="description" content="Meet 282 wildlings on a turn-based journey through eight islands. Reopen the migration routes, reunite stranded families and discover why Orison refuses to leave the last crossing.">
+<meta name="wildfront-version" content="Development copy">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="Wildfront">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +14,16 @@
 <link rel="manifest" href="app.webmanifest?v=8964efc0c187">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=de1b2e6a58dd">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png?v=9c7ab7e51b79">
-<script type="text/javascript" src="phone.js?v=08f228d499b4"></script>
+<script>
+// If a release lands while this page is loading, its startup file can be
+// refused. Nothing else would be left to notice, so the page rescues itself.
+function wildfrontRescue(){
+ var k='wf.rescue',n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1)}catch(e){}
+ if(n>2)return;var go=function(){location.reload()},sw=navigator.serviceWorker;setTimeout(go,6000);
+ if(sw)sw.getRegistration().then(function(r){sw.addEventListener('controllerchange',function(){setTimeout(go,300)});return r&&r.update()}).then(function(r){if(!r||!r.installing&&!r.waiting)setTimeout(go,1200)}).catch(function(){})
+}
+</script>
+<script type="text/javascript" src="launch.js?v=909796503b60" onerror="wildfrontRescue()"></script>
 <link rel="preload" href="dawn/display.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" as="image" href="dawn/wildfront.svg" fetchpriority="high">
 <link rel="stylesheet" href="game.css?v=ccd562f44a70">
@@ -33,7 +43,7 @@
 <link rel="stylesheet" href="fern.css?v=914c89f72a17">
 <link rel="stylesheet" href="chorus.css?v=29005739b2f6">
 <link rel="stylesheet" href="first.css?v=8a5576efaa55">
-<link rel="stylesheet" href="phone.css?v=c7ce28dfec4d">
+<link rel="stylesheet" href="phone.css?v=025529939b59">
 <link rel="stylesheet" href="towns.css?v=a305a3e3b9ba">
 <link rel="stylesheet" href="pennant.css?v=d1f4d85c07aa">
 <link rel="stylesheet" href="wildlife.css?v=0e76d32fcca7">
@@ -117,6 +127,7 @@
 <div id="over"></div><div id="toast" role="status"></div><div id="flash"></div>
 </main>
 
+<script src="canvas-filter.js?v=4e6f95875a82" defer></script>
 <script src="families.js?v=9f6bf33c52d9" defer></script>
 <script src="bloodlines.js?v=eb07dda223c0" defer></script>
 <script src="data.js?v=ef026da4c901" defer></script>
@@ -136,7 +147,7 @@
 <script src="firelight.js?v=02eeb786da53" defer></script>
 <script src="islands.js?v=170f360f6398" defer></script>
 <script src="duel.js?v=5f3a27900d1c" defer></script>
-<script src="menus.js?v=1e03e6082c79" defer></script>
+<script src="menus.js?v=418d79c13d60" defer></script>
 <script src="chapters.js?v=b704f424ff6b" defer></script>
 <script src="story.js?v=78e06bea9b5b" defer></script>
 <script src="atlas.js?v=36ad9fe397c1" defer></script>
@@ -172,7 +183,7 @@
 <script src="ventures.js?v=873ee1576beb" defer></script>
 <script src="charts.js?v=d331119556dd" defer></script>
 <script src="kites.js?v=cc3fe40f797b" defer></script>
-<script src="bellhaven.js?v=1cc5bd475d58" defer></script>
+<script src="bellhaven.js?v=c23441d5ad88" defer></script>
 <script src="festival.js?v=b01be45912f6" defer></script>
 <script src="hearth.js?v=ccce822f3cce" defer></script>
 <script src="lantern.js?v=35a6811e6415" defer></script>
@@ -209,7 +220,7 @@
 <script src="performance-poses.js?v=d50aed48efdc" defer></script>
 <script src="almanac.js?v=2a881dadd8e4" defer></script>
 <script src="homing.js?v=1a4eb786b401" defer></script>
-<script src="skies.js?v=0cdf715639d8" defer></script>
+<script src="skies.js?v=e98c7c97091d" defer></script>
 <script src="concert.js?v=c02e57470110" defer></script>
 <script src="stagecraft.js?v=421ba99acccc" defer></script>
 <script src="evolution.js?v=6d24bd1515cd" defer></script>
@@ -234,7 +245,7 @@
 <script src="crossings-rescue.js?v=f5904886f137" defer></script>
 <script src="gallery.js?v=3090afdfd9bd" defer></script>
 <script src="isles.js?v=c21f361c904d" defer></script>
-<script src="horizon.js?v=34caac870e92" defer></script>
+<script src="horizon.js?v=2d95613e054a" defer></script>
 <script src="duelstage.js?v=cbff6b9b8592" defer></script>
 <script src="director.js?v=50477ccb1764" defer></script>
 <script src="presence.js?v=dc1f98bd47ca" defer></script>
@@ -296,7 +307,7 @@
 <script src="pulse.js?v=e06253a712c0" defer></script>
 <script src="heft.js?v=a16052509ec8" defer></script>
 <script src="regalia.js?v=c6310ea2142d" defer></script>
-<script src="lumen.js?v=8b182523a862" defer></script>
+<script src="lumen.js?v=c3c66e98780f" defer></script>
 <script src="rooms.js?v=cd99e30d0a63" defer></script>
 <script src="bond.js?v=af187c44a138" defer></script>
 <script src="stalk.js?v=c0fc7e1b49b7" defer></script>

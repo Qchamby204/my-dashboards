@@ -111,14 +111,15 @@ function havenSky(t,X,Y,u){
  if(motionLow)t=0;
  const ix=S.x,iy=S.y,phase=portTime(),rain=phase===2||S.haven?.storm,night=festivalNight(),w=innerWidth,h=innerHeight,still=motionLow;
  if(!still)skyVisitors(t,X,Y,u);
- const air=rain?'#10397855':['#ffe98c0d','#ffe79308','#00337135','#d43c442c','#0c175d72'][phase];
+ const squall=!!S.haven?.storm,air=squall?'#10397855':['#ffe98c0d','#ffe79308','#ffe6a014','#d43c442c','#0c175d1c'][phase];
  c.save();c.fillStyle=air;c.fillRect(0,0,w,h);
  const halo=(x,y,r,col)=>{
   const g=c.createRadialGradient(x,y,0,x,y,r);
   g.addColorStop(0,col);g.addColorStop(1,'#ffb54200');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
  };
  if(phase===3){let g=c.createLinearGradient(0,0,w*.68,h*.6);g.addColorStop(0,'#ffab4160');g.addColorStop(1,'#48295215');c.fillStyle=g;c.fillRect(0,0,w,h)}
- if(night||rain)for(const p of landmarks)if(p.w>=2.4&&Math.abs(p.x-ix)<16&&Math.abs(p.y-iy)<19)halo(X(p.x,p.y),Y(p.y-.92),u*2.48,'#ffda7382');
+ if(rain&&!squall)sunShower(t);
+ if(night||squall)for(const p of landmarks)if(p.w>=2.4&&Math.abs(p.x-ix)<16&&Math.abs(p.y-iy)<19)halo(X(p.x,p.y),Y(p.y-.92),u*2.48,'#ffda7382');
  if(!coastlineCamera.active)for(const [a,b,j] of [[27,37,39.2],[29,35,45.8],[43,57,48.1],[43,57,57.8],[15,22,50.1],[73,87,81.2]]){
   if(ix<a-13||ix>b+13||Math.abs(iy-j)>18)continue;
   const yy=j===45.8?j+.28:j-1.75,dl=u*.28;
@@ -134,7 +135,7 @@ function havenSky(t,X,Y,u){
  }
  c.globalAlpha=1;
  if(rain){
-  c.strokeStyle='#c8f4ff81';c.lineWidth=1.3;c.beginPath();
+  c.strokeStyle=squall?'#c8f4ff81':'#fffbe6a8';c.lineWidth=1.3;c.beginPath();
   for(let n=0;n<104;n++){
    let x=(rd(n,17)*w+t*.169)%w,y=(rd(n,44)*h+t*.49)%h;
    c.moveTo(x,y);c.lineTo(x+4,y+13)

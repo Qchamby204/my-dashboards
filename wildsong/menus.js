@@ -110,6 +110,7 @@ function gameOptions(){
  ${map&&document.fullscreenEnabled?btn('Fullscreen','fullscreen()','small'):''}
  <div class="grid">${btn('How to play','instructions()','small')}${map?btn('Stuck?','progressHelp()','small'):btn('Type matchups','matchups()','small')}</div>
  ${S&&!S.battle?btn('Export save','backup()','small'):''}${priorButton()+btn('Load save file',"$('loadFile').click()",'small')}<input type="file" id="loadFile" accept=".json,application/json" hidden onchange="restoreFile(this.files[0])">
+ ${typeof gameVersion==='function'?gameVersion():''}
  ${!map&&S?btn('New game','newStory()','small'):''}</div>`,map?menu:closeUI)
 }
 function instructions(){

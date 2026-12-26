@@ -2,7 +2,7 @@
 // The walkable islands are projected onto a receding plane. The simulation,
 // pathfinder, world clock and saves continue to use the original tile grid.
 // [slant, length, weight] for morning, midday, shower, dusk and night.
-const sunShadow=[[-.82,.4,1.7],[-.34,.26,1.75],[-.3,.22,.8],[.92,.44,1.75],[-.4,.26,1.05]];
+const sunShadow=[[-.82,.4,1.7],[-.34,.26,1.75],[-.52,.3,1.5],[.92,.44,1.75],[-.4,.26,1.05]];
 // The coast, the passes, the railway stops and the vaults share one camera.
 // So do the expeditions: a shore on top, chambers below.
 const onDeck=()=>onMainland()||typeof onFar==='function'&&onFar()||['vault','passage','rail','voltridge','soundings'].includes(S?.area);

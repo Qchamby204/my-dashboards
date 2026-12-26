@@ -4,8 +4,8 @@
 // Presentation only: it reads positions and never touches collision or saves.
 const lumen=(()=>{
  // Morning, high sun, afternoon shower, dusk, starlight.
- const ambient=['#fdf3ea','#ffffff','#ced8ea','#f0b9a6','#8f98e6'];
- const lampPower=[.12,0,.3,.8,1.15];
+ const ambient=['#fdf3ea','#ffffff','#f6f0e4','#f0b9a6','#7486f2'];
+ const lampPower=[.12,0,.3,.85,1.5];
  const flora=[null,['#5ff0ff',.3],['#ff8a3c',.42],['#c8ff7a',.22],['#9fd4ff',.32],['#c6f4ff',.24],['#79f2ff',.62],null];
  const warm='#ffb65c';
  let map=null,glow=null,mz,gz,slow=0,last=0,skip=false;
@@ -108,13 +108,13 @@ const lumen=(()=>{
   c.globalCompositeOperation='multiply';c.drawImage(map,0,0,w,h);
   c.globalCompositeOperation='screen';c.drawImage(glow,0,0,w,h);
   // One warm key from the sun's side, one cool fill from the sky opposite.
-  if(hour!==2){
+  if(hour!==2||S.i!==6){
    const side=hour===3?w:0,key=c.createLinearGradient(side,edge*.6,w-side,h);
-   key.addColorStop(0,['#fff0b8','#fff6d2','',  '#ffb27a','#a9b4ff'][hour]+'70');key.addColorStop(.45,'#ffffff10');key.addColorStop(1,['#6b86e0','#7ea0e8','','#8a5bd0','#2b2f86'][hour]+'4a');
+   key.addColorStop(0,['#fff0b8','#fff6d2','#ffe08a',  '#ffb27a','#a9b4ff'][hour]+'70');key.addColorStop(.45,'#ffffff10');key.addColorStop(1,['#6b86e0','#7ea0e8','#6f93dc','#8a5bd0','#2b2f86'][hour]+'4a');
    c.globalCompositeOperation='soft-light';c.fillStyle=key;c.fillRect(0,0,w,h)
   }
-  // Rain and night keep their colour instead of sinking to grey.
-  if(hour>1){c.globalCompositeOperation='saturation';c.globalAlpha=hour===3?.08:.15;c.fillStyle='#ff2020';c.fillRect(0,edge+h*.1,w,h)}
+  // Moonlight is blue, not grey, away from the lamps.
+  if(hour===4&&S.i!==6){c.globalCompositeOperation='soft-light';c.globalAlpha=.5;c.fillStyle='#1c3cff';c.beginPath();c.rect(0,edge*.7,w,h);c.fill();c.globalAlpha=1}
   c.restore()
  }
  // Each vault keeps its own darkness, stone colour and glow, so eight caves

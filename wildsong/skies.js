@@ -1,26 +1,49 @@
 'use strict';
 // All effects are painted in existing world space. Simulation, collision,
 // encounter rolls and the touch targets are independent of frame rate.
+// Gold shafts and a rainbow: what a sunshower looks like from inside it.
+function sunShower(t){
+  const w=innerWidth,h=innerHeight;if(motionLow)t=0;
+  const view=typeof coastlineCamera!=='undefined'?coastlineCamera.active:null,edge=view?view.edge:h*.24;
+  c.save();c.globalCompositeOperation='screen';
+  // Low gold light comes through the cloud in slow shafts.
+  for(let j=0;j<6;j++){
+   const v=Math.sin(t*.0005+j*1.7),x=w*(.02+j*.19)+v*10,r=w*(j%2?.075:.045),dx=w*.3;
+   const g=c.createLinearGradient(x,0,x+dx,h*.85);
+   g.addColorStop(0,'#ffe08a'+(j%2?'38':'2a'));g.addColorStop(.55,'#ffe9b01a');g.addColorStop(1,'#ffe9b000');
+   c.fillStyle=g;c.beginPath();c.moveTo(x,0);c.lineTo(x+r,0);c.lineTo(x+r+dx,h*.85);c.lineTo(x+dx,h*.85);c.fill()
+  }
+  // The bow stands behind the island, faint at its feet.
+  const R=w*.8,bx=w*.4,by=edge*.72+R,wide=Math.max(12,w*.05);
+  c.beginPath();c.rect(0,0,w,edge+h*.05);c.clip();
+  const bow=c.createRadialGradient(bx,by,R-wide,bx,by,R+wide);
+  [['#8a5cff00',0],['#8a6cff88',.18],['#5fb4ff90',.34],['#7dffb090',.5],['#fff07a9c',.64],['#ffb05c96',.78],['#ff6f6f84',.88],['#ff6f6f00',1]].forEach(([k,n])=>bow.addColorStop(n,k));
+  c.globalAlpha=.85+.1*Math.sin(t*.0007);c.fillStyle=bow;c.beginPath();c.arc(bx,by,R+wide,Math.PI,Math.PI*2);c.arc(bx,by,R-wide,Math.PI*2,Math.PI,true);c.fill();
+  c.restore()
+}
 function coastAtmosphere(t,X,Y,u){
  const i=S.i,hour=coastHour(),sky=currentSky(),w=innerWidth,h=innerHeight;
  const dark=darkVoltridge(),cold=i===5,dusk=hour===3,late=hour===4;
+ // Rain with the sun still out, except in a real storm.
+ const shower=sky==='rain'&&!dark&&!stormLocked()&&i!==6;
  c.save();
  // Avoid double shading the dark village, the high tide and Gloam's lamps.
  const covered=dark||i===6||keyCoast()&&tideTurn()===2;
  const air=c.createLinearGradient(0,0,w*.37,h);
- air.addColorStop(0,sky==='rain'?'#112f66a6':dusk?'#ff85477e':late?'#141654a6':hour===0?'#ffefaf46':'#ffefaa2b');
- air.addColorStop(.54,sky==='rain'?'#1d448139':dusk?'#e252493b':late?'#19156955':'#fffcdf00');
- air.addColorStop(1,late?'#080d4590':dusk?'#4e285670':'#07193722');
+ air.addColorStop(0,shower?'#ffe9a830':sky==='rain'?'#112f66a6':dusk?'#ff85477e':late?'#14165430':hour===0?'#ffefaf46':'#ffefaa2b');
+ air.addColorStop(.54,shower?'#fff4cc0c':sky==='rain'?'#1d448139':dusk?'#e252493b':late?'#19156914':'#fffcdf00');
+ air.addColorStop(1,late?'#080d4570':dusk?'#4e285670':'#07193722');
  c.globalAlpha=covered?.43:1;c.fillStyle=air;c.fillRect(0,0,w,h);c.globalAlpha=1;
- if((late||dusk||sky==='rain')&&!dark){
+ if((late||dusk||sky==='rain'&&!shower)&&!dark){
   for(const key of ['shop','heal','home','studio','station','inn','worksite','gym','camp','port','bazaar']){
    const p=thingsMap.get(key);if(!p)continue;
    poolLight(X(p.x,p.y),Y(p.y-.77),u*1.83,'#ffb24f',late?.39:.22);
    poolLight(X(p.x,p.y),Y(p.y-.45),u*.44,'#fff0a2',late?.46:.19)
   }
  }
+ if(shower)sunShower(t);
  if(sky==='rain'){
-  c.lineWidth=1.18;c.strokeStyle='#daf6ffa0';c.lineCap='round';
+  c.lineWidth=1.18;c.strokeStyle=shower?'#fffbe6b8':'#daf6ffa0';c.lineCap='round';
   if(!motionLow){
    c.beginPath();
    for(let k=0;k<74;k++){

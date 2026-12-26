@@ -142,6 +142,14 @@ self.addEventListener('fetch', event => {
   // the same catalog path, keeping recordings and sprites available offline.
   if (dir!==root && (!path || path.endsWith('.html'))) return;
   const url = path === '' ? index : shell.get(absolute(path));
+  // A page from another release must not run a mixture of the two. Its first
+  // script becomes a request to load the page again, now from this one.
+  if (url && url !== request.url && request.destination === 'script' && /\?v=/.test(request.url) && request.referrer.startsWith(root) &&
+      ['', 'index.html'].includes(request.referrer.slice(root.length).split(/[?#]/,1)[0])) {
+    event.respondWith(new Response("if(!self.wfAgain){self.wfAgain=1;var u=new URL(location.href);u.searchParams.set('wf-fresh',Date.now());location.replace(u.href)}",
+      {headers:{'Content-Type':'text/javascript','Cache-Control':'no-store'}}));
+    return;
+  }
   if (url) event.respondWith(disk().then(store => asset(url, store)));
 });
 // Offline artwork is opt-in. Existing local files survive retries and no save
@@ -175,6 +183,7 @@ async function download(store, remaining) {
   if ((await missing(store)).length) throw Error('storage');
 }
 self.addEventListener('message', event => {
+  if (event.data?.type === 'wildfront-version') { event.ports[0]?.postMessage(GAME.version); return }
   const type = event.data?.type;
   const action = !branded && typeof type==='string' ? type.replace(/^wildsong-/, 'wildfront-') : type;
   if (action==='wildfront-launch' && [absolute('play.html'),absolute('captains.html'),absolute('trailrun.html'),absolute('legends.html'),absolute('arena.html'),absolute('cup.html'),absolute('playtime.html'),absolute('showdown.html'),absolute('spar.html'),absolute('cinema.html'),absolute('harbour.html'),absolute('camp.html'),absolute('squall.html')].includes(event.source?.url?.split(/[?#]/)[0])) {

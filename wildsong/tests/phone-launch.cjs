@@ -1,17 +1,17 @@
 // Exercise the automatic recovery path during a change in service worker.
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'..','phone.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'..','launch.js'),'utf8');
 async function load(href,complete){
  let booted=0,redirect,cleaned,removed=false,dom;
  const el={hidden:true,remove(){removed=true}};
  const worker={controller:{scriptURL:new URL('sw.js',href).href},addEventListener(){},getRegistration:async()=>({update:async()=>{}})};
- const c=vm.createContext({window:{},URL,navigator:{serviceWorker:worker,onLine:true},location:{href,replace:u=>redirect=u},
-  history:{replaceState:(_,__,url)=>cleaned=url},document:{addEventListener:(key,fn)=>{if(key==='DOMContentLoaded')dom=fn},getElementById:()=>el},
+ const c=vm.createContext({window:{addEventListener(){}},MessageChannel:class{port1={};port2={}},URL,navigator:{serviceWorker:worker,onLine:true},location:{href,replace:u=>redirect=u},
+  history:{replaceState:(_,__,url)=>cleaned=url},document:{addEventListener:(key,fn)=>{if(key==='DOMContentLoaded')dom=fn},getElementById:()=>el,querySelector:()=>null},
   setTimeout:f=>{setImmediate(f);return 1},clearTimeout(){},console:{error(){}},boot:()=>booted++});
  vm.runInContext(source,c);
  if(complete)vm.runInContext('const trailRun={},routeReady={},routeBoard={},routeRematch={};',c);
- dom();for(let n=0;n<4;n++)await new Promise(resolve=>setImmediate(resolve));
+ dom();for(let n=0;n<40;n++)await new Promise(resolve=>setImmediate(resolve));
  return {booted,redirect,cleaned,removed,failed:!el.hidden}
 }
 (async()=>{
