@@ -8,10 +8,10 @@ async function load(href,complete){
  const worker={controller:{scriptURL:new URL('sw.js',href).href},addEventListener(){},getRegistration:async()=>({update:async()=>{}})};
  const c=vm.createContext({window:{},URL,navigator:{serviceWorker:worker,onLine:true},location:{href,replace:u=>redirect=u},
   history:{replaceState:(_,__,url)=>cleaned=url},document:{addEventListener:(key,fn)=>{if(key==='DOMContentLoaded')dom=fn},getElementById:()=>el},
-  console:{error(){}},boot:()=>booted++});
+  setTimeout:f=>{setImmediate(f);return 1},clearTimeout(){},console:{error(){}},boot:()=>booted++});
  vm.runInContext(source,c);
  if(complete)vm.runInContext('const trailRun={},routeReady={},routeBoard={},routeRematch={};',c);
- dom();await new Promise(resolve=>setImmediate(resolve));
+ dom();for(let n=0;n<4;n++)await new Promise(resolve=>setImmediate(resolve));
  return {booted,redirect,cleaned,removed,failed:!el.hidden}
 }
 (async()=>{

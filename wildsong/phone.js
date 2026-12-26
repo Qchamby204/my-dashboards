@@ -3,6 +3,17 @@
   const sw = navigator.serviceWorker;
   const script = new URL('sw.js', location.href).href;
   const active = () => sw?.controller?.scriptURL === script;
+  // A script that fails to arrive usually means a release is landing now.
+  let torn = false;
+  document.addEventListener('error', e => { if (e.target?.tagName === 'SCRIPT') torn = true }, true);
+  async function newer() {
+    const reg = await sw.getRegistration(script);
+    await new Promise(done => {
+      setTimeout(done, 15000);
+      sw.addEventListener('controllerchange', done, {once:true});
+      reg?.update().then(r => { if (!(r || reg).installing && !(r || reg).waiting) setTimeout(done, 1500) }, done);
+    });
+  }
   let progress = 0, state = 'checking', run = 0;
   function draw() {
     const action = document.getElementById('offlineAction');
@@ -79,10 +90,11 @@
     // still be running the old page. Retry it once, before boot reads a slot.
     const page = new URL(location.href);
     const retry = page.searchParams.has('wf-retry');
-    if (typeof boot !== 'function' || typeof trailRun === 'undefined' ||
+    if (torn || typeof boot !== 'function' || typeof trailRun === 'undefined' ||
         typeof routeReady === 'undefined' || typeof routeBoard === 'undefined' ||
         typeof routeRematch === 'undefined') {
       if (retry) throw Error('The game update is incomplete.');
+      await newer();
       page.searchParams.set('wf-retry', '1');
       location.replace(page.href);
       return;

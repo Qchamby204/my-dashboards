@@ -16,6 +16,10 @@ const pending = new Map(), recent = new Map();
 let recentBytes=0;
 const recentLimit=4*1024*1024;
 const disk = () => caches.open(cacheName).catch(() => null);
+// A release replaces the shared files in place. A worker left waiting behind an
+// open tab would later pair its own old page with the new scripts, so a new
+// one takes over at once; pages already running keep the code they loaded.
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil((async () => {
   // Keep immutable packs and versioned resources already downloaded, even
   // when a player has another session open. A changed or unversioned shell
@@ -99,6 +103,16 @@ async function picture([name, start, size]) {
     headers: {'Content-Type':'image/webp', 'Content-Length': String(size)}
   });
 }
+// The query on a script or stylesheet is the start of its SHA-256. Never hand
+// out, or keep, a file from a different release under this one's address.
+async function original(url) {
+  const want = /\.(?:js|css)\?v=([0-9a-f]{12})$/.exec(url)?.[1];
+  for (let n = 0; ; n++) {
+    const result = await fetch(n ? url + '&again=' + Date.now() : url, {cache: n ? 'reload' : 'no-cache'});
+    if (!want || !result.ok || !self.crypto?.subtle || (await sha256(await result.clone().arrayBuffer())).startsWith(want)) return result;
+    if (n) throw Error('Another release: ' + url);
+  }
+}
 async function asset(url, store) {
   const cached = await store?.match(url);
   if (cached) return cached;
@@ -106,7 +120,7 @@ async function asset(url, store) {
   // A CDN can briefly serve the previous HTML after an update.
   const result = url===index ? new Response(GAME.entry[Number(branded)], {
     headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
-  }) : await fetch(url, {cache:'no-cache'});
+  }) : await original(url);
   if (!result.ok || result.redirected) throw Error(url);
   try { await store?.put(url, result.clone()) } catch {}
   return result;
