@@ -248,7 +248,7 @@ let savePacker=null;
 const packSave=d=>savePacker?JSON.stringify(d,savePacker):JSON.stringify(d);
 // The islands beyond the last crossing keep S.i on Sunspire and use their own
 // area. farSkin is set only while one of them is being painted.
-let farSkin=null;
+var farSkin=null;
 const onFar=()=>S?.area==='far';
 const starters=[1,4,7];
 const rivalId=(s,lv)=>({1:4,4:7,7:1})[s]+(lv>=24?2:lv>=10?1:0);

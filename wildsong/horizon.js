@@ -52,7 +52,7 @@ const coastlineCamera=(()=>{
  const decodedSkies=new WeakMap();
  function sky(t){
   const {w,h,cx,cy,edge}=this,i=S.i;
-  const im=farSkin?farArt.horizon():prepare(i),tag=farSkin?farSkin.sky+!!im?.whole:i;
+  const im=globalThis.farSkin?farArt.horizon():prepare(i),tag=globalThis.farSkin?globalThis.farSkin.sky+!!im?.whole:i;
   // Some decoders report the dimensions while a draw would still be blank.
   // Cache the fallback separately until the painted plate can be drawn.
   if(im?.decode&&!decodedSkies.has(im)){
@@ -61,7 +61,7 @@ const coastlineCamera=(()=>{
    im.decode().then(settle,settle)
   }
   const ready=!!im?.naturalWidth&&im.complete!==false&&decodedSkies.get(im)!==false;
-  const colour=farSkin?.tone||colours[i];
+  const colour=globalThis.farSkin?.tone||colours[i];
   const height=edge+h*.059;
   const width=Math.max(w*1.06,height*3.69);
   // The skyline slides much more slowly than the town. The landmark stays
@@ -86,7 +86,7 @@ const coastlineCamera=(()=>{
   const rect={x:sx,y:Math.min(-1,-sy),width,height:height+Math.max(1,sy)};
   c.drawImage(currentSky.board,rect.x,rect.y,rect.width,rect.height);
   if(!ready)return;
-  if(farSkin)return farArt.skyMotion(t,rect);
+  if(globalThis.farSkin)return farArt.skyMotion(t,rect);
   skylineMotion.paint(c,t,i,rect,{hour:coastHour(),weather:skyHere(),dark:darkVoltridge(),still:motionLow})
  }
  function ground(get,span,px){

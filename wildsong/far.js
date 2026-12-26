@@ -283,7 +283,7 @@ const farWorld=(()=>{
  const refresh=()=>{save();closeUI();showMap()};
 
  // ---- matches ----
- function fight(k,then){
+ function fight(k){
   const [title,,ids,lv,,more]=farMatches[k],again=far().won[k]||0,level=again?Math.min(levelCap(),Math.max(lv,lead().lv+(more.boss?2:1))):lv;
   if(more.big)healAll();
   startBattle('far',ids,level,title,false,null,{far:k})
