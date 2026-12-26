@@ -91,14 +91,14 @@ const townAir=(()=>{
  }
  function lava(t,X,Y,view){
   // Slow light rolls through the race. Broad pools, few of them.
-  const still=motionLow?0:t,disc=puff('#ffb03a');
+  const still=motionLow?0:t,disc=puff('#d93400');
   c.save();c.globalCompositeOperation='screen';
   let n=0;
   for(let y=Math.floor(view.top)+1;y<view.bottom&&n<60;y++)for(let x=Math.floor(view.left);x<view.right&&n<60;x++){
    if((x+y*2)%3||terrain(x,y)!=='~')continue;
    const s=view.scale(y),px=X(x,y),py=Y(y);if(px<-s*2||px>view.w+s*2||py<view.edge+20)continue;
    const v=.5+.5*sin(still*.0011+x*.9+y*1.7);
-   c.globalAlpha=.2+.5*v;const r=s*(1.1+.7*v);c.drawImage(disc,px-r,py-r*.6,r*2,r*1.2);n++
+   c.globalAlpha=.05+.38*v;const r=s*(1.1+.7*v);c.drawImage(disc,px-r,py-r*.6,r*2,r*1.2);n++
   }
   c.restore()
  }

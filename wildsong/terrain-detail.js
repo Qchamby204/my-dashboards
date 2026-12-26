@@ -20,7 +20,7 @@ const islandLandscape=(()=>{
  function texture(key,backup){
   if(!swatches[key]){
    const src=new Image;
-   src.src='architecture/'+key+'.webp';
+   src.src=(key==='lava'?'folk/':'architecture/')+key+'.webp';
    swatches[key]=src
   }
   const name='landscape-'+key;
@@ -50,7 +50,7 @@ const islandLandscape=(()=>{
     townArt[key]=out
    }
   }
-  return [texture(groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),texture('water','water')]
+  return [texture(groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
  }
  const patterns={};
  function material(z,key,side){
@@ -179,10 +179,15 @@ const islandLandscape=(()=>{
  }
  function coastLine(z,land,palette,i){
   const {line,rim}=land,[,,,,shallows,foam,cliff,beach]=palette;
+  if(i===2){
+   // Lava has no shallows. It runs hottest in a thin line at the bank.
+   stripe(z,line,58,'#ff5a0c1c',4);stripe(z,line,44,'#ff6a1030',4);stripe(z,line,33,'#ff7a1260',3);stripe(z,line,26,'#ffb02a90',2)
+  }else{
   stripe(z,line,104,shallows+'10',7);stripe(z,line,79,shallows+'1a',6);
   stripe(z,line,62,shallows+'27',5);stripe(z,line,52,shallows+'27',4);stripe(z,line,41,shallows+'57',3);
   stripe(z,line,33,shallows+'ad',3);stripe(z,line,27,foam+'89',4);
-  stripe(z,line,22,foam+'bc',4);stripe(z,line,19,cliff+'cb',5);
+  }
+  if(i!==2)stripe(z,line,22,foam+'bc',4);stripe(z,line,19,cliff+'cb',5);
   stripe(z,line,17,cliff,5);stripe(z,line,16,beach,2);
   for(const [x,y,dx,dy] of rim){
    const r=rd(x,y);
@@ -447,18 +452,18 @@ const islandLandscape=(()=>{
   const at=(a,b)=>masks[(b-top)*side+a-left];
   return {dry:(a,b)=>(at(a,b)&1)!==0,road:(a,b)=>(at(a,b)&2)!==0,paved:(a,b)=>(at(a,b)&4)!==0}
  }
- function section(x,y,names){
+ function section(x,y,names,q=px){
   const i=S.i,palette=palettes[i],fallback=climates[i],a=x*R,b=y*R;
   const image=document.createElement('canvas');
-  image.width=image.height=span*px;
-  const z=image.getContext('2d'),scale=px/R;
+  image.width=image.height=span*q;
+  const z=image.getContext('2d'),scale=q/R;
   z.setTransform(scale,0,0,scale,-a*scale,-b*scale);z.lineJoin='round';
   const [grass,earth,paving,sea]=names.map((name,n)=>coastPattern(name,[9,7,6,10][n]*R,z)||fallback[[0,3,3,4][n]]);
   const cells=sectionContours(x,y),dry=cells.dry,land=contour(x,y,dry,7);
   const wash=names[0]==='grass'?['#24874d24','#d7eb5926','#ab5345d1','#195f4488','#b6781d50','#dceeffea','#5a588fce','#ef921689'][i]:palette[0];
   if(land.rim.length||!dry(x,y)){
    z.fillStyle=sea;z.fillRect(a,b,span*R,span*R);
-   z.fillStyle=palette[3];z.fillRect(a,b,span*R,span*R);
+   if(names[3]!=='landscape-lava'){z.fillStyle=palette[3];z.fillRect(a,b,span*R,span*R)}
    if(land.rim.length){coastLine(z,land,palette,i);coat(z,land.line,grass,wash)}
   }else{
    z.fillStyle=grass;z.fillRect(a,b,span*R,span*R);
@@ -554,6 +559,7 @@ const islandLandscape=(()=>{
   const u=base;
   const i=S.i,light=palettes[i][5];
   c.save();c.lineCap='round';c.strokeStyle=light;c.lineWidth=.037*u;
+  const molten=i===2;
   // The perspective camera supplies a wider bound at its far edge.
   // Narrow each row to its actual visible interval before reading terrain.
   // Keep a conservative integer boundary and the original pixel clip, so
@@ -573,9 +579,11 @@ const islandLandscape=(()=>{
    const a=screenX+Math.sin(w)*u*.15,b=screenY+Math.cos(w*.87)*u*.08;
    if(i!==2&&r<.061&&terrain(x-1,y)==='~'&&terrain(x+1,y)==='~')shoal(a+Math.sin(w*.44)*u*.53,b,u,w*.44);
    const pulse=Math.max(0,Math.sin(w*1.6));
+   if(!molten){
    c.globalAlpha=.13+pulse*.42;
    c.beginPath();c.moveTo(a-u*.2,b);c.quadraticCurveTo(a,b-u*.07,a+u*.17,b);c.stroke();
    c.beginPath();c.moveTo(a+u*.05,b+u*.08);c.lineTo(a+u*.16,b+u*.08);c.stroke();
+   }
    if(r>.73&&pulse>.1){
     c.globalAlpha=pulse*.91;const s=u*.15*pulse;
     c.fillStyle=light;c.beginPath();c.moveTo(a,b-s);c.lineTo(a+s*.17,b-s*.15);c.lineTo(a+s,b);c.lineTo(a+s*.15,b+s*.12);
@@ -619,5 +627,19 @@ const islandLandscape=(()=>{
   while(tiles.size>Math.max(24,(2+Math.floor(dx*2/span))*(2+Math.floor(dy*2/span))))tiles.delete(tiles.keys().next().value);
   tide(t,X,Y,u,left-1,top-1,right,bottom)
  }
- return {draw,prepare,release}
+ // The same painted ground seen from above, for the map screen. Coarser
+ // tiles, kept apart from the ones underfoot.
+ let sheet=null,sheetKey='';
+ function aerial(z,X,Y,s,x0,y0,w,h){
+  const names=prepare(S.i),q=Math.max(10,Math.min(48,Math.ceil(s*1.05)));
+  const key=[S.i,q,paintKey(names),typeof landforms!=='undefined'&&landforms.ready(S.i)].join('|');
+  if(key!==sheetKey){sheet=new Map();sheetKey=key}
+  for(let y=Math.floor(y0/span)*span;y<y0+h;y+=span)for(let x=Math.floor(x0/span)*span;x<x0+w;x+=span){
+   const k=x+','+y;let tile=sheet.get(k);if(!tile)sheet.set(k,tile=section(x,y,names,q));
+   const a=Math.floor(X(x)-s/2),b=Math.floor(Y(y)-s/2);
+   z.drawImage(tile,a,b,Math.ceil(X(x+span)-s/2)-a,Math.ceil(Y(y+span)-s/2)-b)
+  }
+  return key
+ }
+ return {draw,prepare,release,aerial}
 })();

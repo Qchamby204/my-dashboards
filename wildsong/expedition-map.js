@@ -2,7 +2,7 @@
 // Expedition chart: a true tile-level navigation preview. All actual travel
 // still runs through the ordinary step clock, encounters, saves and gates.
 const expeditionMap=(()=>{
- const dims=[900,520],steps4=[[0,1],[-1,0],[0,-1],[1,0]];
+ const dims=[900,680],steps4=[[0,1],[-1,0],[0,-1],[1,0]];
  const palette={'.':'#6c997d',':':'#d6bd90','g':'#42826a','=':'#e3c79a','~':'#294962','X':'#344b49','^':'#67757e'};
  const categories=[['all','All places'],['trainers','Trainers'],['services','Services'],['surveys','Surveys']];
  let model=null,board=null,position=null,viewMode='near',filter='all',policy='trail',selected=null,view=null,sites=[],routes=null;
@@ -68,30 +68,55 @@ const expeditionMap=(()=>{
   return {grass,trainers:threats.size}
  }
  function makeView(){
-  let w=viewMode==='near'?Math.min(W,34):W,h=viewMode==='near'?Math.min(H,24):H;
+  dims[1]=viewMode==='near'?860:Math.round(dims[0]*H/W);
+  let w=viewMode==='near'?Math.min(W,30):W,h=viewMode==='near'?Math.min(H,Math.floor(30*dims[1]/dims[0])):H;
   let cx=S.x,cy=S.y;
   const x0=Math.max(0,Math.min(W-w,Math.floor(cx-w/2))),y0=Math.max(0,Math.min(H-h,Math.floor(cy-h/2)));
-  const s=Math.min((dims[0]-32)/w,(dims[1]-32)/h),left=(dims[0]-w*s)/2,top=(dims[1]-h*s)/2;
+  const s=Math.min(dims[0]/w,dims[1]/h),left=(dims[0]-w*s)/2,top=(dims[1]-h*s)/2;
   return {w,h,x0,y0,s,left,top,X:x=>left+(x-x0+.5)*s,Y:y=>top+(y-y0+.5)*s,
     visible:(x,y)=>x>=x0&&x<x0+w&&y>=y0&&y<y0+h}
  }
+ // The island itself from above: its own ground, groves and buildings.
+ // Pictures still arriving are filled in by a few quiet redraws.
+ let waiting=0,settle=0;
+ function paintLand(z){
+  const {w,h,x0,y0,s,X,Y}=view;
+  islandLandscape.aerial(z,X,Y,s,x0,y0,w,h);
+  const wide=s<16,items=[];waiting=0;
+  for(const p of trees)if(!p.who&&!p.mon&&p.x>x0-3&&p.x<x0+w+3&&p.y>y0-3&&p.y<y0+h+5)items.push(p);
+  for(const p of landmarks)if(active(p)&&!p.who&&!p.mon&&!p.legend&&p.x>x0-4&&p.x<x0+w+4&&p.y>y0-3&&p.y<y0+h+6)items.push(p);
+  items.sort((a,b)=>a.y-b.y);
+  for(const p of items){
+   const grass=p.obj===8,art=islandArchitecture(p)||coastalSprite(p)||(p.id==='camp'?islandDrawing('camp'):p.landmark?landmarkArt[S.i]:objs[p.obj]);
+   if(!art)continue;
+   if(!art.naturalWidth){waiting++;continue}
+   let bw=(p.w||1.6)*s,bh=(p.h||1.6)*s,x=X(p.x),y=Y(p.y+.43);
+   if(grass){if(wide)continue;bw=1.27*s;bh=.86*s}
+   const big=wide&&p.id?1.75:1,k=Math.min(bw/art.naturalWidth,bh/art.naturalHeight)*big;
+   let iw=art.naturalWidth*k,ih=art.naturalHeight*k,flip=false;
+   if(!p.id&&!grass){const r=rd(p.x*1.7+3,p.y*2.3+1),g=.78+r*.44;iw*=g;ih*=g;x+=(rd(p.y+9,p.x)-.5)*s*.8;flip=rd(p.x+31,p.y+17)>.5}
+   if(!grass){z.fillStyle='#12203a55';z.beginPath();z.ellipse(x+iw*.08,y-ih*.03,iw*.42,Math.max(1.5,ih*.1),0,0,7);z.fill()}
+   z.save();z.translate(x,y);if(flip)z.scale(-1,1);z.drawImage(art,-iw/2,-ih,iw,ih);z.restore()
+  }
+  // A soft edge, so the chart reads as a picture set in its frame.
+  const g=z.createRadialGradient(dims[0]/2,dims[1]/2,dims[1]*.42,dims[0]/2,dims[1]/2,dims[0]*.66);
+  g.addColorStop(0,'#0a1c3400');g.addColorStop(1,'#0a1c34a8');z.fillStyle=g;z.fillRect(0,0,...dims);
+  if(waiting&&settle<12&&typeof setTimeout==='function'){settle++;setTimeout(()=>{if($('expeditionChart'))draw()},350)}
+ }
  function draw(){
   const el=$('expeditionChart');if(!el)return;
-  el.width=dims[0];el.height=dims[1];const z=el.getContext('2d');view=makeView();
+  view=makeView();el.width=dims[0];el.height=dims[1];const z=el.getContext('2d');
   const {w,h,x0,y0,s,left,top,X,Y,visible}=view;
   z.fillStyle='#122b3a';z.fillRect(0,0,...dims);
   z.save();z.beginPath();z.rect(left,top,w*s,h*s);z.clip();
   z.fillStyle='#294962';z.fillRect(left,top,w*s,h*s);
-  for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){
+  const painted=typeof onMainland==='function'&&onMainland()&&typeof islandLandscape!=='undefined'&&!!islandLandscape.aerial;
+  if(painted)paintLand(z);
+  else for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){
    z.fillStyle=palette[terrain(x,y)]||'#5c927b';z.fillRect(X(x)-s/2,Y(y)-s/2,s+.45,s+.45);
    if(!passable(x,y)&&!['~','X','^'].includes(terrain(x,y))){
     z.fillStyle='#142b3c66';z.fillRect(X(x)-s/2,Y(y)-s/2,s,s)
    }
-  }
-  if(s>17){
-   z.strokeStyle='#c9e2bd17';z.lineWidth=1;
-   for(let x=0;x<=w;x++){z.beginPath();z.moveTo(left+x*s,top);z.lineTo(left+x*s,top+h*s);z.stroke()}
-   for(let y=0;y<=h;y++){z.beginPath();z.moveTo(left,top+y*s);z.lineTo(left+w*s,top+y*s);z.stroke()}
   }
   // A dashed orange line is a trainer's actual challenge lane, not an
   // artificial hazard zone. Visible even if a landmark icon overlaps it.
@@ -120,9 +145,19 @@ const expeditionMap=(()=>{
    if(selected?.id&&selected.id===m.id){z.beginPath();z.arc(x,y,r+3.5,0,Math.PI*2);z.strokeStyle='#fff8d6';z.lineWidth=2;z.stroke()}
   }
   const shown=sites.filter(m=>includes(m)&&visible(m.x,m.y)).sort((a,b)=>Number(a.goal)-Number(b.goal)||Number(a.id===selected?.id)-Number(b.id===selected?.id));
-  for(const m of shown)dot(m,Math.max(8,Math.min(13,s*.42)));
-  z.beginPath();z.arc(X(S.x),Y(S.y),11,0,Math.PI*2);z.fillStyle='#79d4ff';z.fill();z.strokeStyle='#fff';z.lineWidth=3;z.stroke();
-  z.beginPath();z.arc(X(S.x),Y(S.y),3,0,Math.PI*2);z.fillStyle='#0b3151';z.fill();
+  for(const m of shown)dot(m,Math.max(11,Math.min(16,s*.5)));
+  // Name the few places that matter most, where there is room.
+  const boxes=[];z.font="800 21px 'Nunito Sans',Nunito,system-ui";z.textAlign='center';z.textBaseline='middle';
+  for(const m of [...shown].reverse().filter(m=>m.goal||m.id===selected?.id||m.cat==='services'||painted&&view.s>16&&m.cat==='places').slice(0,14)){
+   const tw=z.measureText(m.label).width+24,x=Math.max(tw/2+6,Math.min(dims[0]-tw/2-6,X(m.x))),y=Math.min(dims[1]-20,Y(m.y)+33),box=[x-tw/2,y-16,x+tw/2,y+16];
+   if(boxes.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]))continue;
+   boxes.push(box);z.fillStyle=m.goal?'#ffe28bf0':'#0f2440e0';z.beginPath();z.roundRect(box[0],box[1],tw,32,16);z.fill();
+   z.fillStyle=m.goal?'#1b2a44':'#fff6df';z.fillText(m.label,x,y+1)
+  }
+  const face=typeof wildfrontVisual!=='undefined'&&wildfrontVisual.hero(0,0),hx=X(S.x),hy=Y(S.y);
+  z.beginPath();z.arc(hx,hy,27,0,Math.PI*2);z.fillStyle='#79d4ff';z.fill();z.strokeStyle='#fff';z.lineWidth=4;z.stroke();
+  if(face?.naturalWidth){const n=face.naturalWidth*.8;z.save();z.clip();z.drawImage(face,(face.naturalWidth-n)/2,0,n,n,hx-27,hy-27,54,54);z.restore()}
+  else{z.beginPath();z.arc(hx,hy,5,0,Math.PI*2);z.fillStyle='#0b3151';z.fill()}
   z.restore();z.strokeStyle='#8ea9a077';z.lineWidth=2;z.strokeRect(left,top,w*s,h*s);
   z.fillStyle='#ebf7ef';z.font='800 18px system-ui';z.textAlign='center';z.textBaseline='middle';z.fillText('N ↑',dims[0]-35,17)
  }
@@ -180,7 +215,7 @@ const expeditionMap=(()=>{
  function open(){
   if(mode!=='map'||!map||busy)return;
   model=S;board=map;position=[S.x,S.y];viewMode='near';filter='all';policy='trail';sites=markers();makeRoutes();
-  selected=sites.find(m=>m.goal)||{x:S.x,y:S.y,label:'Your position'};
+  settle=0;selected=sites.find(m=>m.goal)||{x:S.x,y:S.y,label:'Your position'};
   const group=(key,items)=>items.map(([value,label])=>'<button type="button" data-exp="'+key+':'+value+'">'+label+'</button>').join('');
   modal('Expedition map','<div class="expeditionMap"><div id="expeditionOptions"><div class="expeditionToggle">'+group('view',[['near','Nearby'],['island','Whole area']])+'</div><div class="expeditionToggle">'+group('policy',[['trail','Prefer trails'],['direct','Shortest']])+'</div><div class="expeditionFilter">'+group('filter',categories)+'</div></div><canvas id="expeditionChart" role="img" aria-label="Interactive map showing terrain, trainers and walking route"></canvas><div class="expeditionLegend"><span><i class="you"></i>You</span><span><i class="goal"></i>Objective</span><span><i class="trainer"></i>Trainer</span><span><i class="service"></i>Service</span><span><i class="survey"></i>Survey</span></div><div id="expeditionDetails" aria-live="polite"></div><details class="expeditionList" open><summary>Nearby destinations</summary><div id="expeditionPlaces"></div></details><button class="btn small sea" id="expeditionOldMap" type="button">Original chart &amp; sea routes</button></div>',closeUI,true);
   $('expeditionChart').addEventListener('pointerup',tap);

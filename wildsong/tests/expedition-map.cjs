@@ -5,7 +5,7 @@ vm.runInContext(`
  let map=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>x===20&&y!==19?'~':y===19?':':y>13&&y<18?'g':'.'));
  const terrain=(x,y)=>map[y]?.[x]||'~',passable=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&terrain(x,y)!=='~',mount=()=>'',active=()=>true,has=()=>false,foundLair=()=>false,onSounding=()=>false,onVoltridgeRoute=()=>false,taskId=()=>'gym';
  let mode='map',busy=false,path=[],onArrival=null,targetTile=null,selectedEl,html='';
- const el=()=>({innerHTML:'',getContext:()=>new Proxy({},{get:(o,k)=>o[k]??(()=>{})}),querySelectorAll:()=>[],addEventListener:()=>{},getBoundingClientRect:()=>({left:0,top:0,width:900,height:520})});
+ const el=()=>({innerHTML:'',getContext:()=>new Proxy({},{get:(o,k)=>k==='measureText'?()=>({width:60}):o[k]??(()=>{})}),querySelectorAll:()=>[],addEventListener:()=>{},getBoundingClientRect:()=>({left:0,top:0,width:900,height:520})});
  const els=new Map(),$=id=>{if(!els.has(id))els.set(id,el());return els.get(id)};
  const document={querySelectorAll:()=>[]};
  const landmarks=[{id:'gym',x:33,y:19,label:'Crest hall'},{id:'coach20',trainer:20,roadWatch:true,facing:3,sightRange:4,x:13,y:19,label:'Ridge Scout'},{id:'rest',x:9,y:12,label:'Rest house'}];

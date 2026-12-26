@@ -102,7 +102,7 @@ for(let i=0;i<8;i++){
 }
 assert.equal(new Set(images.map(im=>im.src).filter(name=>name.startsWith('architecture/'))).size,8,'All regional ground swatches should load');
 assert.deepEqual([...drawnSheets].sort(),['land/blooms.webp','land/inlays.webp','land/surfaces.webp']);
-assert.equal(images.length,11,'Load each swatch and sheet only once');
+assert.equal(images.length,12,'Load each swatch and sheet only once');
 assert(carvings.size>=11,'Each island needs a distinct crest alongside the directional arrows and doorway design');
 // A steep dead end or a blocked side lane must not display a through arrow.
 const road = context.terrain;
