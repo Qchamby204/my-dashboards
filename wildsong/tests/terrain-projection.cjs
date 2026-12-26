@@ -11,7 +11,7 @@ vm.runInContext(code,ctx);
 const camera=vm.runInContext('coastlineCamera',ctx),clamp=(low,x,high)=>Math.max(low,Math.min(x,high));
 const tiles=new Map(),get=(x,y)=>{const key=x+','+y;if(!tiles.has(key))tiles.set(key,{key,width:480,height:480});return tiles.get(key)};
 function expected(v,dpr){
- const {cx,w,h,edge,top,bottom,mid,row,scale}=v,span=10,px=48,d=Math.min(1.65,dpr,Math.sqrt(2550000/(w*h))),pw=Math.ceil(w*d),ph=Math.ceil(h*d),limit=Math.max(2,Math.round(4*d));
+ const {cx,w,h,edge,top,bottom,mid,row,scale}=v,span=10,px=48,d=Math.min(2.3,dpr,Math.sqrt(2550000/(w*h))),pw=Math.ceil(w*d),ph=Math.ceil(h*d),limit=Math.max(2,Math.round(4*d));
  const out=[];
  for(let y=Math.floor((top+.5)/span)*span;y<bottom+.5;y+=span){
   const dx=mid/scale(Math.max(top,y-.5))+1;

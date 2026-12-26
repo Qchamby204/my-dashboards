@@ -48,7 +48,7 @@ function check(){
     c.globalAlpha=.99;
     assert(firelight.draw(p,t,x,y,u,buddyX));
     assert.equal(c.globalAlpha,.99);assert.equal(stack.length,0);
-    assert(ops.some(o=>o[0]==='drawImage'&&o[1].actor===actor));
+    assert(ops.some(o=>o[0]==='drawImage'&&(o[1].actor===actor||o[1].id===actor+'-front')));
     assert(ops.some(o=>o[0]==='drawImage'&&o[1].id==='camp'));
     if(u>26)assert(ops.some(o=>o[0]==='drawImage'&&o[1].id===i+1));
     assert.equal(preset,JSON.stringify(S));

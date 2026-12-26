@@ -1,0 +1,87 @@
+'use strict';
+// Draw the field at the screen's own sharpness. If a phone cannot keep pace
+// while walking, step down once or twice and remember it.
+let fieldSharp=(()=>{try{return Math.min(3,Math.max(2,Number(localStorage.getItem('ws.sharp'))||3))}catch{return 3}})();
+// The people of the islands, drawn to match the creatures and the title
+// painting: eight poses each, cut from one sheet per person. Anyone not in
+// the list keeps the earlier drawings, so a new sheet only has to be added.
+const folkArt=(()=>{
+ const FOLK=new Set([4,5,16,18]);
+ const V=wildfrontVisual,old={hero:V.hero,pose:V.fieldPose,person:V.fieldPerson,url:V.fieldPersonUrl};
+ const views=['front','side','back','side'],met=new WeakMap();
+ const get=(id,pose)=>islandDrawing(id+'-'+pose,'folk');
+ const has=id=>FOLK.has(id);
+ V.hero=(k,step)=>get('hero',k*3+step)||old.hero(k,step);
+ V.warmHero=()=>{for(let i=0;i<9;i++)get('hero',i)};
+ V.fieldPersonUrl=(id,facing=0)=>has(id)?'folk/'+id+'-'+views[facing]+'.webp':old.url(id,facing);
+ V.fieldPerson=(id,facing=0)=>has(id)&&(get(id,views[facing])||get(id,'front'))||old.person(id,facing);
+ // Contact, passing, contact, passing. From the front and back the two
+ // contacts lead with opposite boots.
+ V.fieldPose=(id,facing=0,pace=0,stride=0,p,t)=>{
+  if(!has(id))return old.pose(id,facing,pace,stride,p,t);
+  const view=views[facing],rest=get(id,view);
+  if(motionLow||quick)return rest||old.pose(id,facing,pace,stride,p,t);
+  if(pace>.035){
+   const s=Math.sin(stride);
+   const step=Math.abs(s)>.45?get(id,view+(view==='side'||s>0?'-step':'-step2')):view==='side'?get(id,'side-pass'):rest;
+   return step||rest||old.pose(id,facing,pace,stride,p,t)
+  }
+  // A wave when you come close, once per visit.
+  if(p&&t&&facing===0&&typeof tx==='number'&&!p.roadWatch&&!p.challenge){
+   const d=Math.hypot(tx-p.x,ty-p.y);let m=met.get(p);
+   if(d>4.2)met.delete(p);
+   else if(d<2.3){
+    if(!m)met.set(p,m=t);
+    if(t-m>160&&t-m<1500){const wave=get(id,'hail');if(wave)return wave}
+   }
+  }
+  return rest||old.pose(id,facing,pace,stride,p,t)
+ };
+ // The new drawings carry their own light and outline.
+ if(typeof lumen!=='undefined'){
+  const dress=lumen.dress;
+  lumen.dress=(im,w,h,hero)=>im?.src?.includes('/folk/')?{im,w,h,pad:0}:dress(im,w,h,hero)
+ }
+
+ // Painted birds: standing, pecking, taking off. One species per island.
+ const cell=96,flockArt=()=>islandDrawing('birds','folk');
+ function bird(x,y,s,wing,air,flip){
+  const im=flockArt();if(!im)return false;
+  const pose=air?2:wing>.32?1:S.i===6?1:0,size=s*(air?.84:.6);
+  if(!air){c.fillStyle='#1b1c4440';c.beginPath();c.ellipse(x,y+s*.01,size*.32,size*.08,0,0,7);c.fill()}
+  c.save();c.translate(x,y);c.scale(-flip,1);
+  if(air){c.rotate(-.12);c.scale(1,.66+.34*Math.abs(wing))}
+  c.drawImage(im,pose*cell,S.i*cell,cell,cell,-size/2,-size*(air?.6:.97),size,size);c.restore();
+  return true
+ }
+ // Open a soft window in a drawing that stands in front of the traveller,
+ // rather than fading the whole tree away.
+ let pane=null;
+ function peek(im,x,y,w,h,strength,hx,hy,u,mirrored){
+  if(typeof document==='undefined'||!(w>4&&h>4))return false;
+  const k=Math.min(2,dpr),pw=Math.ceil(w*k),ph=Math.ceil(h*k);
+  if(pw*ph>2.4e6)return false;
+  pane??=document.createElement('canvas');
+  if(pane.width<pw||pane.height<ph){pane.width=Math.max(pane.width,pw);pane.height=Math.max(pane.height,ph)}
+  const z=pane.getContext('2d');if(!z)return false;
+  z.setTransform(1,0,0,1,0,0);z.globalCompositeOperation='source-over';z.clearRect(0,0,pw+1,ph+1);
+  z.drawImage(im,0,0,pw,ph);
+  const cx=((mirrored?2*x-hx:hx)-x+w/2)*k,cy=(hy-y+h)*k,r=u*1.75*k;
+  const g=z.createRadialGradient(cx,cy,r*.38,cx,cy,r),a=Math.min(.94,strength*1.15);
+  g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(.55,'rgba(0,0,0,'+a*.72+')');g.addColorStop(1,'rgba(0,0,0,0)');
+  z.globalCompositeOperation='destination-out';z.fillStyle=g;z.fillRect(0,0,pw,ph);
+  c.drawImage(pane,0,0,pw,ph,x-w/2,y-h,w,h);
+  return true
+ }
+ let last=0,gaps=[];
+ function pace(t){
+  const gap=t-last;last=t;
+  if(!clock||gap<=0||gap>250)return;
+  gaps.push(gap);if(gaps.length<150)return;
+  gaps.sort((a,b)=>a-b);const mid=gaps[75];gaps=[];
+  if(mid>22&&fieldSharp>2){fieldSharp=fieldSharp>2.5?2.4:2;try{localStorage.setItem('ws.sharp',fieldSharp)}catch{}sizeMap()}
+ }
+ const air=wildfrontVisual.atmosphere;
+ wildfrontVisual.atmosphere=(t,view)=>{pace(performance.now());air(t,view)};
+ return {has,get,bird,peek}
+})();

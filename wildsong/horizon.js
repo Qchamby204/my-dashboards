@@ -90,7 +90,7 @@ const coastlineCamera=(()=>{
  }
  function ground(get,span,px){
   const {cx,cy,w,h,edge,top,bottom,mid,row,scale}=this;
-  const d=Math.min(1.65,dpr,Math.sqrt(2550000/(w*h)));
+  const d=Math.min(2.3,dpr,Math.sqrt(2550000/(w*h)));
   const first=Math.floor((top+.5)/span)*span,entries=[];
   for(let y=first;y<bottom+.5;y+=span){
    const dx=mid/scale(Math.max(top,y-.5))+1;

@@ -8,6 +8,7 @@ const packs=new Map(),loaded=new Set(),drawn=[];
 class Image{
  set src(k){
   const [file,start,len]=catalog.art[k]||[];
+  if(k.startsWith("folk/")){const b=fs.readFileSync(path.join(__dirname,"..",k));assert(b.length>1000);const v=b.toString("ascii",12,16)==="VP8X";assert(v,k+" keeps transparency");this.naturalWidth=b.readUIntLE(24,3)+1;this.naturalHeight=b.readUIntLE(27,3)+1;loaded.add(k);this.name=k;this.complete=true;return}
   assert(file&&catalog.packs[file],k);
   if(!packs.has(file))packs.set(file,read(file));
   const data=packs.get(file).subarray(start,start+len);
@@ -65,7 +66,7 @@ for(let id=1;id<=282;id++){
  }
  assert(frames.size>=(id<=9?4:2),'cadence '+id)
 }
-assert.equal(pal,original);assert.equal(loaded.size,68);assert.equal(packs.size,4);
+assert.equal(pal,original);assert.equal(loaded.size,68);assert.equal(packs.size,3);
 pal={id:9,hp:40};const frame=tick();frame.hero.complete=false;frame.pal.img.complete=false;
 const fallback=tick();assert(!fallback.hero&&!fallback.pal.img);
 assert(api.paint(fallback.pal,9,t,1,2,64,59));assert.equal(game.S.steps,18);

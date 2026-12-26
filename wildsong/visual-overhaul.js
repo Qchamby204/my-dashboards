@@ -24,7 +24,7 @@ const wildfrontVisual=(()=>{
   // Large terrain pieces are scarce, anchored to existing non-interactive
   // vegetation/rocks. A sparse, repeatable distribution avoids identical rows.
   if(!p.id&&!p.who&&!p.hero&&!p.mon&&!p.buddy&&p.w>=1.4&&p.h>=1.4&&
-    ([4,5,6,7,10,30].includes(p.obj)||/^biomes/.test(p.dressing||''))&&unitRand(p.x,p.y)<.16){
+    i!==3&&([4,5,6,7,10,30].includes(p.obj)||/^biomes/.test(p.dressing||''))&&unitRand(p.x,p.y)<.16){
    // Keep miniature cascades at the waterline. Skip the larger waterfall
    // itself and leave inland groves to the regional tree and rock variants.
    const x=Math.round(p.x),y=Math.round(p.y);

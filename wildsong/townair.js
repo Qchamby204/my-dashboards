@@ -105,6 +105,7 @@ const townAir=(()=>{
  // ---- smoke, birds ----
  const feather=[['#ffffff','#9fb3c8'],['#ffffff','#f29a72'],['#5b2b30','#ff9c4a'],['#7ec3e8','#f3e0a2'],['#3f3a55','#ffd35c'],['#e9f3ff','#ff8a6a'],['#4a3a78','#8df0ee'],['#fff0cf','#d9833c']];
  function bird(x,y,s,wing,air,flip){
+  if(typeof folkArt!=='undefined'&&folkArt.bird(x,y,s,wing,air,flip))return;
   const [body,mark]=feather[S.i];
   c.save();c.translate(x,y);c.scale(s*flip,s);
   c.lineCap='round';

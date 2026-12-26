@@ -61,7 +61,7 @@ function initWorld(){
  wakeField()
 }
 function sizeMap(){
- dpr=Math.min(devicePixelRatio,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
+ dpr=Math.min(devicePixelRatio,typeof fieldSharp==='number'?fieldSharp:2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;
  unit=fieldLens.size(onMainland()&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.7:1));
  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true
 }
@@ -278,7 +278,9 @@ function renderMap(t){
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
  if(view){
   if(y<view.edge+hh*.012)continue;
-  c.globalAlpha=lim((y-view.edge-hh*.012)/(hh*.084),.01,1);
+  // People belong to the walkable ground. None stand in the far haze.
+  if(p.who&&!p.hero&&!p.challenge&&y<view.edge+hh*.085)continue;
+  c.globalAlpha=lim((y-view.edge-hh*(p.who?.08:.012))/(hh*(p.who?.05:.084)),.01,1);
   if(!p.challenge&&!p.hero&&!p.buddy&&p.id&&p.y<ty-4&&y<view.edge+hh*.08)c.globalAlpha*=.66;
  }
  if(view&&p.y>ty&&(p.wayhouse||p.living!==undefined||p.rangerSite!==undefined||p.surveySite!==undefined||p.livingVendor)&&
@@ -343,6 +345,7 @@ function renderMap(t){
   }
   if(p.id==='port'){w*=1.17;h*=1.17}
  }
+ if(im.src?.includes('/folk/')){w*=1.22;h*=1.22}
  let scale=Math.min(w/im.naturalWidth,h/im.naturalHeight);w=im.naturalWidth*scale;h=im.naturalHeight*scale;
  if(grass){
   x+=(rd(p.x,p.y)-.5)*u*.62+(motionLow?0:Math.sin(t*.003+p.x)*u*.023);y+=(rd(p.y,p.x)-.5)*u*.36;
@@ -373,6 +376,7 @@ function renderMap(t){
  if(typeof wildfrontVisual!=='undefined')wildfrontVisual.actor(p,t,x,y,w,h,u,facing);
  const mirrored=(p.dressing==='terrace'&&p.x>south())||(p.hero&&(animatedHero?acting.flip:dir===3&&im!==folk[dir]))||(character&&facing===3)||p.mon&&(p.buddy?(animPal?.flip??tx>=p.x):p.x<16)||grown&&rd(p.x+31,p.y+17)>.5;
  if(townAir.rooted(p))townAir.sway(p,t,y);
+ let peek=0;
  if(mirrored){c.translate(x*2,0);c.scale(-1,1)}
  if(grass&&!illustration){
   const hue=[0,17,-48,16,-16,77,128,-22][S.i];
@@ -384,7 +388,8 @@ function renderMap(t){
   const bx=X(palX,buddyY+.43);
   if(!p.challenge&&!p.hero&&!p.buddy&&!grass&&p.y>ty&&y-h<Y(ty)+u*.28&&
    (Math.abs(x-X(tx,ty+.43))<w*.43+baseUnit*.39||!mount()&&Math.abs(x-bx)<w*.42+baseUnit*.28)){
-   c.globalAlpha*=lim(.17+.72*((Y(ty)+u*.28-y+h)/u<.32?1-(Y(ty)+u*.28-y+h)/u/.32:0),.17,1)
+   const veil=lim(.17+.72*((Y(ty)+u*.28-y+h)/u<.32?1-(Y(ty)+u*.28-y+h)/u/.32:0),.17,1);
+   if(typeof folkArt!=='undefined'&&!p.id&&!p.who&&!p.mon)peek=1-veil;else c.globalAlpha*=veil
   }
  }else if(!p.challenge&&!p.mon&&p.y>ty&&Math.abs(p.x-tx)<p.w*.5&&p.y-ty<p.h+.25&&!grass)c.globalAlpha=.25;
  if(!p.id&&!p.mon&&!p.who)harbourLife.foreground(x,y,w,h);
@@ -395,7 +400,8 @@ function renderMap(t){
  else if(!drawn){
   const s=(p.hero||p.who)&&typeof lumen!=='undefined'?lumen.dress(im,w,h,p.hero):{im,w,h,pad:0};
   if(p.hero)traveller={s,x,y,mirrored};
-  c.drawImage(s.im,Math.floor(x-s.w/2),Math.floor(y+s.pad-s.h),Math.ceil(s.w),Math.ceil(s.h))
+  const lens=peek>.04&&folkArt.peek(s.im,x,y,s.w,s.h,peek,X(tx,ty+.43),Y(ty)-u*.2,u,mirrored);
+  if(!lens)c.drawImage(s.im,Math.floor(x-s.w/2),Math.floor(y+s.pad-s.h),Math.ceil(s.w),Math.ceil(s.h))
  }
  c.restore();
  if(traveller&&!p.hero&&!p.buddy&&!grass&&!p.who&&!p.mon)covered=Math.max(covered,shade(traveller,x,y,w,h));

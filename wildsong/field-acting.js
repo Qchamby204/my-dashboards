@@ -10,7 +10,7 @@ const fieldActing=(()=>{
   const pictures=[];
   for(let i=0;i<count;i++){
    const im=new Image();
-   im.decoding='async';im.src='trail-cels/'+name+'-'+i+'.webp';
+   im.decoding='async';im.src=(name.startsWith('pal-')?'trail-cels/':'folk/hero-')+name+'-'+i+'.webp';
    pictures.push(im)
   }
   return pictures

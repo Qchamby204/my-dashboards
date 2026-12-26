@@ -3,7 +3,7 @@
 // The travel chart and collision grid keep their original resolution. The walking
 // camera paints only its surroundings, in reusable high-resolution canvas sections.
 const islandLandscape=(()=>{
- const span=10,px=48,tiles=new Map(),swatches={};
+ const span=10,px=66,tiles=new Map(),swatches={};
  const groundKeys=['grass','grass','ash','forest','grass','snow','moon','grass'];
  // Ground wash, path glaze, paving glaze, ocean depth, shallows, foam, cliff, beach, flecks.
  const palettes=[
