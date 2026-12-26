@@ -251,14 +251,16 @@ const farWorld=(()=>{
  let aimed=null;
  function goal(){
   const p=plan();
-  if(aimed?.map===map&&aimed.id===p.id&&aimed.task===p.task)return aimed.out;
+  // Good until the tide, the task or the ground under the crew changes. A lost
+  // match carries everyone back to town, which can be across the water.
+  if(aimed?.map===map&&aimed.id===p.id&&aimed.task===p.task&&Math.abs(aimed.x-S.x)+Math.abs(aimed.y-S.y)<4){aimed.x=S.x;aimed.y=S.y;return aimed.out}
   let out=p;
   const t=thingsMap?.get(p.id);
   if(far().isle===0&&mark('bell')&&map===board&&(!t||!bestTrail(t))){
    const b=nextBell(t);
    if(b)out={id:b.id,task:'Ring a turn bell',clue:p.task+'. The sea is on that side just now, so turn it round first.'}
   }
-  aimed={map,id:p.id,task:p.task,out};return out
+  aimed={map,id:p.id,task:p.task,out,x:S.x,y:S.y};return out
  }
 
  // ---- telling it ----

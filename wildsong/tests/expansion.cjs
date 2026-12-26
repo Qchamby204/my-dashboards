@@ -55,7 +55,7 @@ async function campaign(){
      if(best!==B.ally){await turn('swap',best);continue}
     }
     if(heavyTurn()&&!B.them.stun&&!(B.turn<B.restUntil)){await turn('guard');continue}
-    if(ally().hp<maxhp(ally())*.3&&S.items.brew>2&&party().filter(m=>m.hp).length<3){await turn('item','brew',B.ally);continue}
+    if(!(B.veteran&&B.itemsUsed>=2)&&ally().hp<maxhp(ally())*.3&&S.items.brew>2&&party().filter(m=>m.hp).length<3){await turn('item','brew',B.ally);continue}
     const a=ally(),opts=a.skills.filter(k=>useLeft(a,k)>0&&moves[k].p&&k!=='soft');
     opts.sort((x,y)=>damage(a,opponent(),moves[y],B.us,B.them)*(B.last!==y&&B.h<4?1.12:1)-damage(a,opponent(),moves[x],B.us,B.them)*(B.last!==x&&B.h<4?1.12:1));
     await turn('move',opts[0]||'last')
@@ -219,6 +219,10 @@ function ground(){
    assert.ok(thingsMap.has(objective()),objective()+' '+tag)
   }}
   assert.deepEqual([...everThere].filter(id=>!everTouched.has(id)&&!/patience/.test(id)),[],'never in reach');
+  // Losing a match out on the flats puts the crew back in town, and the journal has to notice.
+  S={...S,area:'far',i:7};S.far.isle=0;S.far.turn=1;S.far.marks={moot:1,bell:1,dunstan:1,at:1};[S.x,S.y]=farWorld.isle().hub;showMap();const far=thingsMap.get('corrie');
+  assert.ok(/^bell/.test(objective()));[S.x,S.y]=dirs.map(([a,b])=>[far.x+a,far.y+b]).find(([x,y])=>passable(x,y));assert.equal(objective(),'corrie');
+  farWorld.settle('loss','far','road0-1');assert.deepEqual([S.x,S.y],farWorld.isle().hub);assert.ok(/^bell/.test(objective()),'the journal still points across the water');
   // Wherever the water was, a crew that stops there wakes up on dry land.
   S.far.isle=0;S.far.marks={bell:1};
   for(let y=4;y<70;y+=5)for(let x=4;x<92;x+=5){S.far.turn=(x+y)%2;S={...S,x,y};showMap();assert.ok(passable(S.x,S.y),x+','+y)}`)
