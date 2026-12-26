@@ -40,6 +40,8 @@ travel(7);assert(!migratingGuest());
 const original=JSON.stringify(S.team.concat(S.reserve));
 for(const route of [1,0]){
  interact('light');changePassage();setPassage(route);nextScene();S=loadGame();resume();
+ // A finished save is asked once whether it wants to sail for the Lee. Not today.
+ while(reel)nextLine(reel.rows[reel.n][2]?.choices?1:undefined);
  assert.equal(S.patrolRoute,route);assert.equal(original,JSON.stringify(S.team.concat(S.reserve)));
  const beforeReplay=JSON.stringify(S);beginLastVerse();
  assert(over.innerHTML.includes(route?'Light the channel':'Extend the perch'));
