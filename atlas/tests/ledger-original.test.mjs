@@ -215,7 +215,7 @@ test('first saved day updates all five values and queues Season Opens after dura
  h.run('HABITS.forEach(k=>state.draft[k]=1)');await h.api.saveDay();
  assert.equal(h.run('compute(state.days,state.goals).pillars.filter(p=>p.exact>0).length'),5);
  assert(h.run('state.achvQueue.some(a=>a.name==="Season Opens")'));
- assert.match(h.node('app').textContent,/Achievement Unlocked|Level Up/);
+ assert.match(h.node('app').textContent,/Achievement unlocked|Level Up/);
 });
 
 test('lifetime levels and real amounts appear without year-end pace judgments',async()=>{
@@ -240,8 +240,8 @@ test('prior saved entries recover earned achievements on reload without a new sa
  assert(h.run('ACHV.find(a=>a.name==="First Reflection").test(compute(state.days,state.goals))'));
  assert.equal(h.storage.get(S),JSON.stringify(rows));assert.equal(h.run('state.achvQueue.length'),0);
  const earned=h.run('ACHV.filter(a=>a.test(compute(state.days,state.goals))).length');h.clickText(earned+' achievements');assert.equal(h.node('ledger-view-achievements').hidden,false);
- assert.equal(h.node('app').querySelectorAll('[data-act="relic"]').length,76);
- assert.match(h.node('ledger-view-achievements').textContent,/of 76 earned/);assert.doesNotMatch(h.node('ledger-view-achievements').textContent,/LinkedIn|hours of sleep/);
+ assert.equal(h.node('app').querySelectorAll('[data-act="relic"]').length,90);
+ assert.match(h.node('ledger-view-achievements').textContent,/of 90 earned/);assert.doesNotMatch(h.node('ledger-view-achievements').textContent,/LinkedIn|hours of sleep/);
 });
 test('streak award uses the longest calendar streak and survives a later gap',async()=>{
  const rows=Array.from({length:7},(_,i)=>({date:'2026-09-'+String(i+8).padStart(2,'0'),units:{Read:1}})),h=await boot({realModel:true,nowISO:'2026-09-20T19:00:00-05:00',records:{[S]:JSON.stringify(rows)}});
@@ -675,7 +675,7 @@ test('the activity deck groups artwork, navigation and one save action without a
 });
 test('extended achievements use saved totals, with no draft unlock or retroactive record write',async()=>{
  const rows=[{date:'2026-09-01',units:{Read:1490}}],h=await boot({realModel:true,records:{[S]:JSON.stringify(rows)}});const check=()=>h.run('ACHV.find(a=>a.name==="Reading Room").test(compute(state.days,state.goals))');assert.equal(check(),false);h.run('state.draft.Read=10');h.api.remember();assert.equal(check(),false);assert.equal(h.storage.get(S),JSON.stringify(rows));await h.api.saveDay();assert.equal(check(),true);assert(h.run('state.achvQueue.some(a=>a.name==="Reading Room")'));
- const again=await boot({realModel:true,records:Object.fromEntries(h.storage)});assert(again.run('ACHV.find(a=>a.name==="Reading Room").test(compute(state.days,state.goals))'));assert.equal(again.run('ACHV.length'),84);assert.equal(again.run('ACHV.find(a=>a.name==="A Year in the Ledger").test(compute(state.days,state.goals))'),false);
+ const again=await boot({realModel:true,records:Object.fromEntries(h.storage)});assert(again.run('ACHV.find(a=>a.name==="Reading Room").test(compute(state.days,state.goals))'));assert.equal(again.run('ACHV.length'),98);assert.equal(again.run('new Set(ACHV.map(a=>a.name)).size'),98,'award names are unique');assert.equal(again.run('ACHV.find(a=>a.name==="A Year in the Ledger").test(compute(state.days,state.goals))'),false);
 });
 
 test('the active card accent and entered state follow the deck without writing saved progress',async()=>{
@@ -788,4 +788,29 @@ test('each achievement group opens on four badges and expands in place',async()=
  const shown=()=>group().querySelectorAll('[data-act="relic"]').filter(n=>!n.hidden).length,total=group().querySelectorAll('[data-act="relic"]').length;
  assert.equal(shown(),4);const more=group().querySelector('.ledger-show-awards');assert.equal(more.getAttribute('aria-expanded'),'false');more.click();
  assert.equal(shown(),total);assert.equal(more.getAttribute('aria-expanded'),'true');more.click();assert.equal(shown(),4);
+});
+
+test('marking one habit done celebrates a new achievement once, and an ordinary tap never interrupts',async()=>{
+ const rows=Array.from({length:9},(_,i)=>({date:'2026-09-'+String(18+i),units:{'Run / Work Out':1}})),h=await screenBoot({records:{[S]:JSON.stringify(rows)}});
+ h.act('toggle',{habit:'Supplements'});await h.settle();assert.equal(h.run('state.achvQueue.some(a=>a.name==="Ten Sessions In")'),false);
+ h.run('state.achvQueue=[];state.levelInfo=null;render()');h.act('toggle',{habit:'Run / Work Out'});await h.settle();
+ assert(h.run('state.achvQueue.some(a=>a.name==="Ten Sessions In")'));assert(h.api.drafts.rhythm.earned.includes('Ten Sessions In'));
+ const dialog=h.node('app').querySelector('dialog.ledger-award-detail');assert(dialog.open);assert.match(dialog.textContent,/Achievement unlocked/);assert.match(h.node('ledger-save-feedback').textContent,/new achievement/);
+ h.run('state.achvQueue=[];state.levelInfo=null;render()');h.act('toggle',{habit:'Household Chore'});await h.settle();assert.equal(h.run('state.achvQueue.some(a=>a.name==="Ten Sessions In")'),false,'an award is announced once');
+ const again=await screenBoot({records:Object.fromEntries(h.storage)});assert.equal(again.run('state.achvQueue.length'),0,'reopening does not replay it');
+});
+
+test('weekly awards follow habit targets and a gap earns a welcome back',async()=>{
+ const rows=[];for(const start of ['2026-08-31','2026-09-07','2026-09-14','2026-09-21'])for(let i=0;i<7;i++){const d=new Date(start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);rows.push({date:d.toISOString().slice(0,10),units:{Read:5}});}
+ const earned=(h,name)=>h.run('ACHV.find(a=>a.name==='+JSON.stringify(name)+').test(compute(state.days,state.goals))');
+ const h=await screenBoot({records:{[S]:JSON.stringify(rows)}});assert.equal(earned(h,'On Target'),true);assert.equal(earned(h,'Four Weeks Running'),true);assert.equal(earned(h,'A Season of Showing Up'),false);assert.equal(earned(h,'Strong Week'),false);assert.equal(earned(h,'Clean Sweep'),false);assert.equal(earned(h,'Welcome Back'),false);
+ const broken=rows.filter(r=>r.date<'2026-09-07'||r.date>='2026-09-14'),b=await screenBoot({records:{[S]:JSON.stringify(broken)}});assert.equal(earned(b,'Four Weeks Running'),false,'a missed week restarts the run');assert.equal(earned(b,'Welcome Back'),true);
+});
+
+test('every reachable habit award shows how far away it is, and repeated awards are gone unless claimed',async()=>{
+ const h=await screenBoot();h.node('ledger-nav-achievements').click();
+ const rows=h.node('ledger-view-achievements').querySelectorAll('[data-act="relic"]').filter(n=>n.dataset.earned==='false'&&/^Log [\d,]+ /.test(n.querySelector('.ledger-achievement-requirement').textContent));
+ assert(rows.length>25);assert(rows.every(n=>n.querySelector('progress')));
+ assert.equal(h.run('ACHV.some(a=>a.name==="Century of Training")'),false);
+ const kept=await screenBoot({records:{[D]:JSON.stringify({days:{},selected:'2026-09-30',mode:'cards',rhythm:{earned:['Century of Training']}})}});assert.equal(kept.run('ACHV.some(a=>a.name==="Century of Training")'),true);
 });

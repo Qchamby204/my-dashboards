@@ -1946,3 +1946,111 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app #ledger-log .led
   html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #ledger-view-progress .ledger-value-level {grid-column:3;grid-row:1;justify-self:end;}
   html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #ledger-view-progress .ledger-value-chevron {grid-column:4;grid-row:1;}
 }
+
+/* ── Achievement badges, cards and the unlock moment (Dec 26) ──────────── */
+html[data-atlas-app="life-ledger"] {--award-health:#0c7a4d;--award-growth:#6b3fc4;--award-wealth:#96650a;--award-discipline:#1c62a8;--award-connection:#b0325a;--award-open:#0a7688;}
+html[data-atlas-theme="dark"][data-atlas-app="life-ledger"] {--award-health:#3cf0a0;--award-growth:#b591ff;--award-wealth:#ffc44d;--award-discipline:#5cb0ff;--award-connection:#ff6f97;--award-open:#5ff4ff;}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail) {--award-hue:var(--award-open);--tier-hi:#ffd3b0;--tier-lo:#7d4526;}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-value="HEALTH"] {--award-hue:var(--award-health);}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-value="GROWTH"] {--award-hue:var(--award-growth);}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-value="WEALTH"] {--award-hue:var(--award-wealth);}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-value="DISCIPLINE"] {--award-hue:var(--award-discipline);}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-value="CONNECTION"] {--award-hue:var(--award-connection);}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-tier="2"] {--tier-hi:#f4fbff;--tier-lo:#64798c;}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-tier="3"] {--tier-hi:#fff0b8;--tier-lo:#b0720f;}
+html[data-atlas-app="life-ledger"] :is(.ledger-achievement-badge,.ledger-achievement-record,.ledger-award-detail)[data-tier="4"] {--tier-hi:#d6fdff;--tier-lo:#8a5cff;}
+.award-hi {stop-color:var(--tier-hi);} .award-lo {stop-color:var(--tier-lo);}
+.award-core {stop-color:color-mix(in srgb,var(--award-hue) 62%,#0b1822);} .award-deep {stop-color:color-mix(in srgb,var(--award-hue) 14%,#050b12);}
+.award-facet {fill:#fff;}
+.award-pip,.award-crown,.award-wings ellipse {fill:var(--tier-hi);} .award-wings path {stroke:var(--tier-hi);stroke-width:2;fill:none;}
+.award-wings,.award-crown {opacity:.92;}
+.award-shine {fill:#fff;opacity:.13;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge {display:block;position:relative;flex-shrink:0;width:124px;max-width:100%;background:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge svg {width:100%;height:auto;overflow:visible;filter:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge::before,
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge::after {display:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge[data-unlocked="true"] .ledger-badge-body {fill-opacity:1;stroke:color-mix(in srgb,var(--tier-hi) 80%,transparent);stroke-width:1.2;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge[data-unlocked="true"] .ledger-badge-rim {stroke:var(--tier-hi);stroke-width:1.6;fill:none;opacity:.85;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge[data-unlocked="true"] .ledger-badge-symbol {stroke:#fff;filter:drop-shadow(0 0 4px var(--award-hue));}
+/* Not yet earned: the same badge as a blueprint in its own colour, filling with light as it gets closer. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge[data-unlocked="false"] .ledger-badge-body {fill:color-mix(in srgb,var(--award-hue) 7%,transparent);stroke:color-mix(in srgb,var(--award-hue) 55%,transparent);stroke-width:1.4;stroke-dasharray:5 4;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge[data-unlocked="false"] .ledger-badge-rim {stroke:color-mix(in srgb,var(--award-hue) 42%,transparent);stroke-width:1.2;fill:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge[data-unlocked="false"] .ledger-badge-symbol {stroke:color-mix(in srgb,var(--award-hue) 82%,var(--neo-ink));filter:none;}
+[data-unlocked="false"]>svg .award-face {fill:color-mix(in srgb,var(--award-hue) 5%,transparent);}
+[data-unlocked="false"]>svg .award-facet {fill:var(--award-hue);fill-opacity:.4;}
+[data-unlocked="false"]>svg .award-pip {fill:none;stroke:color-mix(in srgb,var(--award-hue) 65%,transparent);}
+.award-charge {fill:var(--award-hue);opacity:.3;} .award-waterline {stroke:var(--award-hue);stroke-width:1.6;opacity:.95;}
+
+/* Cards */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record {position:relative;gap:6px;padding:14px 12px 16px!important;overflow:hidden;filter:none;animation:none;
+  background:radial-gradient(circle at 50% 76px,color-mix(in srgb,var(--award-hue) 13%,transparent),transparent 96px),linear-gradient(180deg,color-mix(in srgb,var(--award-hue) 6%,transparent),transparent 62%),var(--neo-content-surface)!important;
+  border:1px solid color-mix(in srgb,var(--award-hue) 30%,var(--neo-line))!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record::before {content:"";position:absolute;left:50%;top:80px;width:140px;height:140px;margin:-70px;border-radius:50%;pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--award-hue) 60%,transparent) 0 .7deg,transparent .7deg 7.5deg);-webkit-mask:radial-gradient(circle,transparent 63px,#000 64px 69px,transparent 70px);mask:radial-gradient(circle,transparent 63px,#000 64px 69px,transparent 70px);}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record[data-earned="true"] {
+  background:radial-gradient(circle at 50% 76px,color-mix(in srgb,var(--award-hue) 40%,transparent),transparent 118px),linear-gradient(180deg,color-mix(in srgb,var(--award-hue) 16%,transparent),transparent 72%),var(--neo-content-surface)!important;
+  border-color:color-mix(in srgb,var(--tier-lo) 45%,var(--tier-hi))!important;box-shadow:inset 0 2px 0 var(--tier-hi)!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record[data-earned="true"]::before {opacity:1;background:repeating-conic-gradient(var(--tier-hi) 0 .7deg,transparent .7deg 7.5deg);}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record strong {font-family:var(--hud-display,inherit);font-size:1.0625rem;font-weight:600;letter-spacing:0;line-height:1.25;margin-top:2px;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-state {order:0;font-size:.8125rem;font-weight:600;color:color-mix(in srgb,var(--award-hue) 85%,var(--neo-ink));}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-requirement {font-size:.8125rem;line-height:1.45;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record progress {margin-top:auto;height:5px;max-width:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record progress::-webkit-progress-value {background:var(--award-hue)!important;box-shadow:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record progress::-moz-progress-bar {background:var(--award-hue)!important;}
+html[data-atlas-app="life-ledger"] .ledger-award-new {position:absolute;top:8px;right:8px;padding:2px 8px;font-size:.75rem;font-weight:700;color:#041018;background:var(--tier-hi);}
+html[data-atlas-app="life-ledger"] .ledger-achievement-record:not([data-fresh]) .ledger-award-new {display:none;}
+/* Hero badge */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art {width:118px;flex-basis:118px;height:auto;padding:0;border:0!important;background:none!important;box-shadow:none!important;overflow:visible;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art .ledger-achievement-badge {width:118px;}
+/* A shallow sway replaces the full turn, which showed the badge edge-on and mirrored. */
+@media(prefers-reduced-motion:no-preference) {
+  html.hud-live-motion.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge {animation:none;}
+  html.hud-live-motion.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record[data-earned="true"] .ledger-achievement-badge {animation:award-sway 7s ease-in-out infinite;}
+  html.hud-live-motion.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record[data-earned="true"]:nth-child(even) .ledger-achievement-badge {animation-delay:-3.1s;}
+  html.hud-live-motion[data-atlas-app="life-ledger"] .ledger-achievement-record[data-earned="true"] .award-shine {animation:award-shine 7s ease-in-out infinite;}
+  html.hud-live-motion[data-atlas-app="life-ledger"] .ledger-achievement-record[data-earned="true"]:nth-child(even) .award-shine {animation-delay:-3.1s;}
+  html.hud-live-motion[data-atlas-app="life-ledger"] .ledger-achievement-record[data-earned="false"] .award-waterline {animation:award-breathe 2.8s ease-in-out infinite;}
+}
+@keyframes award-sway {0%,100%{transform:perspective(420px) rotateY(-14deg);}50%{transform:perspective(420px) rotateY(14deg);}}
+@keyframes award-shine {0%,35%{transform:rotate(20deg) translateX(-30px);opacity:0;}50%{opacity:.4;}70%,100%{transform:rotate(20deg) translateX(210px);opacity:0;}}
+@keyframes award-breathe {50%{opacity:.35;}}
+.award-shine {transform-origin:60px 60px;}
+
+/* The unlock: a full-screen beat drawn behind the award, which then stays until it is dismissed. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app dialog.ledger-reward[data-moment]:not(#ledger-log) {background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--award-hue,var(--award-open)) 24%,#02070c) 0,#02070c 62%)!important;}
+html[data-atlas-app="life-ledger"] .ledger-moment-fx {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+html[data-atlas-app="life-ledger"] .ledger-reward[data-moment]>.panel {position:relative;z-index:1;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail>.panel {gap:10px;clip-path:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail .ledger-achievement-badge {width:188px;margin:4px 0;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail h2 {font-size:1.875rem!important;line-height:1.15;letter-spacing:0;text-align:center;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail .eyebrow {letter-spacing:.02em;text-transform:none;font-size:.875rem;}
+html[data-atlas-app="life-ledger"] .ledger-award-tier {font-weight:600;color:color-mix(in srgb,var(--award-hue) 85%,var(--neo-ink));}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail[data-moment]>.panel:not(#ledger-log) {background:none!important;border:0!important;box-shadow:none!important;color:#eefcff;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail[data-moment] :is(h2,p,.eyebrow,.ledger-help) {color:#eefcff!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail[data-moment] :is(.eyebrow,.ledger-award-tier) {color:var(--tier-hi)!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail[data-moment] .btn {background:#ffffff10!important;color:#eefcff!important;border:1px solid #ffffff40!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail[data-moment] .ledger-award-continue {background:var(--tier-hi)!important;color:#041018!important;border-color:transparent!important;font-weight:700;margin-top:8px;}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-atlas-app="life-ledger"] .ledger-reward[data-moment] {animation:award-dim .3s ease-out;}
+  html[data-atlas-app="life-ledger"] .ledger-award-detail[data-moment] .eyebrow {animation:award-line .5s .95s both;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-award-detail[data-moment] .ledger-achievement-badge {animation:award-land .85s .62s cubic-bezier(.16,.9,.24,1) both;}
+  html[data-atlas-app="life-ledger"] .ledger-award-detail[data-moment] .award-shine {animation:award-shine 3.4s 1.1s ease-in-out infinite;}
+  html[data-atlas-app="life-ledger"] .ledger-award-detail[data-moment] h2 {animation:award-title .65s 1.05s cubic-bezier(.2,.8,.2,1) both;}
+  html[data-atlas-app="life-ledger"] .ledger-award-detail[data-moment] :is(p,progress) {animation:award-line .5s 1.3s both;}
+  html[data-atlas-app="life-ledger"] .ledger-award-detail[data-moment] :is(.btn,.ledger-button) {animation:award-line .45s 1.55s both;}
+}
+@keyframes award-dim {from{opacity:0;}}
+@keyframes award-line {from{opacity:0;visibility:hidden;transform:translateY(10px);}to{opacity:1;visibility:visible;transform:none;}}
+@keyframes award-title {0%{opacity:0;transform:scale(1.35);filter:blur(10px);}60%{opacity:1;filter:blur(0);}100%{opacity:1;transform:none;filter:none;}}
+@keyframes award-land {0%{opacity:0;transform:perspective(700px) scale(2.5) rotateY(-200deg);filter:brightness(4) blur(6px);}45%{opacity:1;filter:brightness(2.4) blur(0);}72%{transform:perspective(700px) scale(.95) rotateY(8deg);}100%{opacity:1;transform:none;filter:brightness(1);}}
+@media(forced-colors:active) {
+  .ledger-moment-fx,.award-facet,.award-shine {display:none;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge :is(.ledger-badge-body,.ledger-badge-rim,.ledger-badge-symbol) {stroke:CanvasText;}
+}
+@media(prefers-contrast:more) {html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record {border:2px solid currentColor!important;}}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record :is(svg,.ledger-badge-body,.ledger-achievement-badge) {filter:none;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-record[data-earned="true"] .ledger-achievement-badge svg {filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--award-hue) 60%,transparent));}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-heading {display:flex;flex-wrap:nowrap;align-items:center;gap:12px;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-title {flex:1 1 0;min-width:0;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art .ledger-badge-symbol {stroke:color-mix(in srgb,var(--award-hue) 82%,var(--neo-ink));}
+html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app dialog.ledger-reward[data-moment] {border:0!important;border-radius:0!important;}

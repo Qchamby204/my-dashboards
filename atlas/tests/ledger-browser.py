@@ -15,11 +15,20 @@ records = [{'date': DAY, 'units': {'Read': 25, 'LinkedIn Strategy': 1},
             'leisure': {'gamingMinutes': 40, 'readingDone': False}},
            {'date': '2025-10-02', 'units': {'Read': 10}, 'note': 'Historical note'}]
 seed = {'lifeledger:v2': json.dumps(records), 'atlas.appearance.v1': 'dark'}
+DISMISS = """() => {for (let i = 0; i < 40; i++) {const go = document.querySelector('.ledger-award-detail[open] .ledger-award-continue'); if (!go) break; if (getComputedStyle(go.closest('dialog')).backgroundImage === 'none') throw Error('Unlock lost its dark backdrop'); go.click();}}"""
+
+
+def dismiss_when_blocked(target):
+    # Tapping Mark done can unlock an achievement; Continue is what a person would press.
+    target.add_locator_handler(target.locator('.ledger-award-detail[open]'), lambda: target.evaluate(DISMISS), no_wait_after=True)
+
+
 with sync_playwright() as pw:
     browser = getattr(pw, ENGINE).launch(headless=True)
     context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True,
                                   has_touch=True, timezone_id='America/Winnipeg', reduced_motion='reduce')
     page = context.new_page()
+    dismiss_when_blocked(page)
     page.set_default_timeout(10000)
     page.clock.set_fixed_time(dt.datetime(2026, 10, 8, 17, tzinfo=dt.timezone.utc))
     page.add_init_script("""(() => {if(!localStorage.getItem('ledger-ui-fixture')){
@@ -39,14 +48,9 @@ with sync_playwright() as pw:
             page.get_by_role('button', name='Next habit', exact=True).click()
         raise AssertionError('Habit missing from deck: ' + habit)
     def dismiss_rewards(target=page):
-        for _ in range(40):
-            dialog = target.locator('.ledger-reward[open]')
-            if not dialog.count():
-                break
-            if dialog.get_by_role('button', name='Continue', exact=True).count():
-                dialog.get_by_role('button', name='Continue', exact=True).click()
-            else:
-                dialog.locator('[data-act="achvNext"]').click()
+        target.evaluate("""() => {for (let i = 0; i < 40; i++) {const reward = document.querySelector('.ledger-reward[open]'); if (!reward) break;
+          (reward.querySelector('[data-act="achvNext"]') || [...reward.querySelectorAll('button')].find(b => b.textContent.trim() === 'Continue')).click();}}""")
+        expect(target.locator('.ledger-reward[open]')).to_have_count(0)
     try:
         page.goto(BASE + '/life-ledger.html', wait_until='networkidle')
         page.wait_for_function('!!window.LedgerDays && !!window.LedgerRhythm')
@@ -248,6 +252,7 @@ with sync_playwright() as pw:
         # Discern exchange: use a new isolated profile and no real records.
         exchange_context = browser.new_context(viewport={'width': 320, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='America/Winnipeg', reduced_motion='reduce')
         exchange = exchange_context.new_page()
+        dismiss_when_blocked(exchange)
         exchange.clock.set_fixed_time(dt.datetime(2026, 10, 8, 17, tzinfo=dt.timezone.utc))
         exchange.on('pageerror', lambda e: errors.append(str(e)))
         exchange.goto(BASE + '/life-ledger.html', wait_until='networkidle')
@@ -298,6 +303,7 @@ with sync_playwright() as pw:
         exchange_context.close()
         reward_context = browser.new_context(viewport={'width': 320, 'height': 844}, is_mobile=True, has_touch=True, timezone_id='America/Winnipeg', reduced_motion='reduce')
         reward_page = reward_context.new_page()
+        dismiss_when_blocked(reward_page)
         reward_page.on('pageerror', lambda e: errors.append(str(e)))
         reward_page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         reward_page.clock.set_fixed_time(dt.datetime(2026, 10, 8, 17, tzinfo=dt.timezone.utc))
@@ -344,6 +350,7 @@ with sync_playwright() as pw:
                                               is_mobile=True, timezone_id='America/Winnipeg')
         planner_context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(BASE) else route.abort())
         planner = planner_context.new_page()
+        dismiss_when_blocked(planner)
         planner.clock.set_fixed_time(dt.datetime(2026, 12, 2, 17, tzinfo=dt.timezone.utc))
         planner.add_init_script("""if(!localStorage.getItem('lifeledger:calendar-uid:v1'))
           localStorage.setItem('lifeledger:day-mail:v1', JSON.stringify({uid:'legacy-calendar-id',ready:true,address:'fixture@example.invalid'}));""")
@@ -556,8 +563,9 @@ with sync_playwright() as pw:
         expect(planner.get_by_role('button',name='Mark complete',exact=True)).to_be_visible()
         assert not planner.evaluate("dayEntryFor(todayISO())")
         planner.get_by_role('button',name='Mark complete',exact=True).tap()
+        # Read directly: pressing Continue on an unlock redraws the block and ends the strike-through.
+        planner.wait_for_function("document.querySelector('.lt-block.lt-just-closed .lt-habit-title')?.textContent.includes('Supplements')")
         expect(planner.locator('.lt-block.lt-completed')).to_have_count(1)
-        expect(block('Supplements')).to_have_class(re.compile('lt-just-closed'))
         expect(block('Supplements').locator('.lt-done-tag')).to_contain_text('Done')
         face=show_block('Meditation').locator('.lt-marker')
         face.scroll_into_view_if_needed()

@@ -18,7 +18,11 @@ Today holds the complete daily habit card deck and nothing else. It opens on the
 
 Every card and list row shows this week against the habit's own target: seven day marks (Monday first) and a count. "Needs today" appears only when the target is still reachable and every remaining day is required. A target that can no longer be reached stays a plain count. Progress repeats this for every habit under **This week against target**, with the last four full weeks and any focus habit tagged. XP only rises, so this panel is where a slipping habit shows.
 
-Achievements list only awards that can still be earned plus any already claimed; awards tied to retired habits leave the count. Each group previews four, nearest first, with Show all.
+Achievements list only awards that can still be earned plus any already claimed; awards tied to retired habits leave the count. Each closed group previews the two best earned and the two closest to earn, with Show all.
+
+Badges are drawn, not stored: the frame is the category, the colour is the value, the metal and marks are the tier (Bronze, Silver, Gold, Prism) and the picture is the habit. An unearned badge fills with light by its saved progress. The date on an earned badge is the day the dated record first reached the target; if undated entries carried it over, the card says Earned.
+
+Saving a day or tapping Mark done both compare awards before and after, and before the new ones are recorded as claimed. A single tap interrupts only for an achievement, a Life Level or a personal reward. `[data-moment]` on the reward dialog asks `ledger-hud.js` to draw the unlock behind it. The dialog waits for you, and reduced motion shows the finished card. Awards that existing records already meet are lit without an announcement.
 
 Blank days are unknown. A dated check-in can explicitly record "Didn't do" or return to unknown. Quick catch-up records a whole remembered weekly total and optionally completed-day count. It adds only the difference above individually dated entries, so filling in those dates later does not double count. It does not invent daily dates or streaks.
 

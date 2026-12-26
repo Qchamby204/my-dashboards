@@ -241,21 +241,42 @@
       ['Practice Makes Progress','Communication Drill',150,'Complete 150 communication drills']
     ];
     const priorityMilestones=[
-      ['August’s Development','♡','days making time for August’s development',[[1,'A Moment With August'],[7,'Time Together'],[30,'Showing Up for August'],[100,'A Hundred Days Together']]],
-      ['Run / Work Out','⚡','workout days',[[25,'Training Rhythm'],[100,'Century of Training']]],
+      ['August’s Development','♡','days making time for August’s development',[[1,'A Moment With August'],[7,'Time Together'],[30,'Showing Up for August'],[100,'A Hundred Days Together'],[365,'A Year With August']]],
+      ['Run / Work Out','⚡','workout days',[[25,'Training Rhythm'],[100,'Century of Training'],[250,'Built to Last']]],
       ['Sleep','☾','hours of sleep',[[500,'Rest Adds Up'],[1000,'Recovery Reserve']]],
       ['Supplements','✚','days taking supplements',[[100,'Steady Routine']]],
-      ['Read','▤','pages read',[[1000,'A Thousand Pages'],[2500,'Always Learning']]],
-      ['YouTube Strategy','✎','days following your content schedule',[[25,'In Production'],[100,'A Body of Work']]],
+      ['Read','▤','pages read',[[1000,'A Thousand Pages'],[2500,'Always Learning'],[10000,'Ten Thousand Pages']]],
+      ['Meditation','☾','minutes of meditation',[[60,'First Stillness'],[300,'Quiet Mind'],[1000,'Deep Stillness']]],
+      ['YouTube Strategy','✎','days following your content schedule',[[25,'In Production'],[100,'A Body of Work'],[200,'Channel Builder']]],
       ['Communication Drill','♬','communication practice days',[[10,'Finding Your Voice'],[50,'Clear and Confident']]],
-      ['Chambers Wealth','◇','days completing your practice cadence',[[10,'Practice Rhythm'],[50,'The Work Compounds'],[100,'A Hundred Practice Days']]],
+      ['Chambers Wealth','◇','days completing your practice cadence',[[10,'Practice Rhythm'],[50,'The Work Compounds'],[100,'A Hundred Practice Days'],[250,'A Practice Built Daily']]],
       ['Prep For Next Day','☀','evenings preparing for tomorrow',[[10,'Tomorrow Is Ready'],[100,'One Step Ahead']]],
       ['Household Chore','⌂','days caring for the home',[[10,'Home in Hand'],[100,'A Home Well Kept']]],
       ['Money Check-In','◈','money check-in days',[[50,'Know Where It Goes'],[100,'Money in View']]],
-      ['No Social Media','◐','days without social media',[[7,'A Week Away']]],
-      ['Walk Hud','✧','days walking Hudson',[[7,'Around the Block'],[100,'A Hundred Walk Days']]]
+      ['No Social Media','◐','days without social media',[[7,'A Week Away'],[180,'Half a Year Unplugged']]],
+      ['Walk Hud','✧','days walking Hudson',[[7,'Around the Block'],[100,'A Hundred Walk Days'],[250,'Every Season With Hudson']]]
     ];
+    // These repeated another award word for word. A claimed one stays; nobody is asked to earn it twice.
+    const repeatedAwards=new Set(['Century of Training','A Hundred Walk Days'].filter(name=>!drafts.rhythm?.earned?.includes(name)));
+    // Weekly awards read the same targets as "This week against target".
+    const weeklyRecord=new WeakMap();
+    function weeksMet(d){
+      if(weeklyRecord.has(d))return weeklyRecord.get(d);
+      const practice=HABITS.filter(h=>R.goal(h,HCFG[h],preferences()).type==='practice'),today=todayISO(),weeks=[...new Set(earnedDays(d).filter(day=>day.date).map(day=>R.weekStart(day.date)))].sort(),result={best:0,sweep:false,run:0},runs={};let last='';
+      for(const week of weeks){let met=0;
+        for(const h of practice){const g=R.goal(h,HCFG[h],preferences()),w=R.weekly(d.days,h,HCFG[h],preferences(),week,today),target=preferences().weeks?.[week]==='reduced'?g.reduced:g.normal,hit=(g.mode==='sessions'?w.sessions:w.amount)>=target;
+          runs[h]=hit?(last===R.addDays(week,-7)?(runs[h]||0):0)+1:0;if(hit)met++;result.run=Math.max(result.run,runs[h]);}
+        result.best=Math.max(result.best,met);if(practice.length&&met===practice.length)result.sweep=true;last=week;}
+      weeklyRecord.set(d,result);return result;
+    }
+    const cameBack=d=>{const dates=earnedDays(d).map(day=>day.date).filter(Boolean).sort();return dates.some((date,i)=>i&&isoToNum(date)-isoToNum(dates[i-1])>=8*86400000);};
     const additions=[
+      {cat:'Consistency',name:'On Target',desc:'Meet one habit’s weekly target',icon:'✶',tier:1,test:d=>weeksMet(d).best>=1},
+      {cat:'Consistency',name:'Strong Week',desc:'Meet eight weekly targets in the same week',icon:'✶',tier:3,test:d=>weeksMet(d).best>=8},
+      {cat:'Consistency',name:'Four Weeks Running',desc:'Meet the same habit’s target four weeks in a row',icon:'✶',tier:2,test:d=>weeksMet(d).run>=4},
+      {cat:'Consistency',name:'A Season of Showing Up',desc:'Meet the same habit’s target 13 weeks in a row',icon:'✶',tier:4,test:d=>weeksMet(d).run>=13},
+      {cat:'Consistency',name:'Welcome Back',desc:'Check in again after a week or more away',icon:'✶',tier:1,test:cameBack},
+      {cat:'Legendary',name:'Clean Sweep',desc:'Meet every weekly target in one week',icon:'✶',tier:4,test:d=>weeksMet(d).sweep},
       ...extendedMilestones.map(([name,habit,target,desc])=>({cat:'Milestones',name,desc,icon:'\u2727',test:d=>(d.habit[habit]?.total||0)>=target})),
       ...[['Half-Year of Check-ins',180],['A Year in the Ledger',365]].map(([name,target])=>({cat:'Consistency',name,desc:'Save '+target+' days with a check-in or reflection; no streak required',icon:'\u2736',test:d=>earnedDays(d).length>=target})),
       {cat:'Consistency',name:'Finding Your Rhythm',desc:'Save three days with a check-in or reflection; no streak required',icon:'\u2736',test:d=>earnedDays(d).length>=3},
@@ -265,6 +286,7 @@
     ];
     for(const [habit,icon,unit,milestones]of priorityMilestones){
       for(const [target,name]of milestones){
+        if(repeatedAwards.has(name))continue;
         const desc=target===1?'Log your first day making time for August’s development':'Log '+target.toLocaleString('en-CA')+' '+unit;
         additions.push({cat:'Milestones',name,desc,icon,test:data=>(data.habit[habit]?.total||0)>=target});
       }
@@ -280,14 +302,16 @@
     for(const a of ACHV){const test=a.test;a.test=d=>preferences().earned?.includes(a.name)||test(d);}
     let saveFeedback='';
     function clearCelebrations(){state.levelInfo=null;state.achvQueue=[];state.achvReview=false;}
-    function celebrate(before,after,date){
+    // A single check-in tap stays quick: only an achievement, a Life Level or a personal reward
+    // interrupts it. Saving the whole day also marks value and habit levels.
+    function celebrate(before,after,date,tap=false){
       clearCelebrations();
       state.achvQueue=ACHV.filter(a=>a.test(after)&&!a.test(before));
-      const lifeUp=after.life.level>before.life.level,valueUp=after.pillars.find(p=>p.level>(before.pillars.find(old=>old.key===p.key)?.level||0)),habitUp=HABITS.find(h=>after.habit[h].level>before.habit[h].level);
+      const lifeUp=after.life.level>before.life.level,valueUp=!tap&&after.pillars.find(p=>p.level>(before.pillars.find(old=>old.key===p.key)?.level||0)),habitUp=!tap&&HABITS.find(h=>after.habit[h].level>before.habit[h].level);
       if(lifeUp||valueUp||habitUp){
         const progress=lifeUp?after.life:valueUp||after.habit[habitUp],name=lifeUp?'Life':valueUp?valueUp.title:label(habitUp);
         state.levelInfo={kicker:'Level Up',title:name+' · Level '+progress.level,detail:fmt(progress.xp)+' XP earned from saved activity. Your progress carries forward.'};
-      }else if(!state.achvQueue.length){
+      }else if(!tap&&!state.achvQueue.length){
         const key=HABITS.find(k=>after.habit[k].chunksDone>before.habit[k].chunksDone);
         if(key){const h=after.habit[key];state.levelInfo={kicker:'Outcome Reached',title:h.chunksDone+' '+plural(h.cfg.noun,h.chunksDone),detail:label(key)+' · '+fmt(h.total)+' '+h.cfg.unit+' recorded overall.'};}
       }
@@ -295,6 +319,7 @@
       const unlocked=Rewards?(drafts.rewards||[]).filter(r=>!r.claimedAt&&before.life.level<r.target&&after.life.level>=r.target):[];
       if(unlocked.length){const first=unlocked[0];state.levelInfo={kicker:'Reward unlocked',title:first.title,detail:'You reached Life Level '+first.target+'. Your reward is ready in Levels.'+(unlocked.length>1?' '+(unlocked.length-1)+' more reward'+(unlocked.length===2?'':'s')+' unlocked.':'')};saveFeedback+=' · Reward ready: '+first.title;}
       if(after.life.xp>before.life.xp)saveFeedback+=' · +'+fmt(after.life.xp-before.life.xp)+' XP';
+      for(const a of state.achvQueue)freshAwards.add(a.name);
       if(state.achvQueue.length)saveFeedback+=' · '+state.achvQueue.length+' new achievement'+(state.achvQueue.length===1?'':'s');
     }
     // Keep the original cards and constellation, but show the progress that whole levels hid.
@@ -352,7 +377,7 @@
       try{
         if(pending.has(DRAFTKEY))await pending.get(DRAFTKEY);
         if(conflicts.size){toast('Another window changed this record. Review the latest version before saving.');return;}
-        const before=dayEntryFor(date),entry={...clone(before||{}),date,units:{...before?.units}};
+        const before=dayEntryFor(date),entry={...clone(before||{}),date,units:{...before?.units}},progressBefore=amount>(before?.units?.[h]||0)?compute(state.days,state.goals):null;
         if(screen){
           entry.leisure=clone(state.draftLeisure);
         }else{
@@ -372,11 +397,13 @@
           draft.missed=syncHabitDraft(draft.units,draft.missed,draft.leisure,h,entry);
         }
         const after=compute(state.days,state.goals);
+        // Compare before the new awards are recorded as claimed, or nothing would look new.
+        if(progressBefore)celebrate(progressBefore,after,date,true);
         drafts.rhythm={...preferences(),earned:[...new Set([...(preferences().earned||[]),...ACHV.filter(a=>a.test(after)).map(a=>a.name)])]};
         await write(DRAFTKEY,JSON.stringify(drafts));
         const nextIndex=fromCard&&state.logMode==='cards'&&(amount>0||missed)?nextOpenHabit(HABITS.indexOf(h)+1):state.cardIndex;
         const message=screen?'Screen time recorded':label(h)+(amount>0?(HCFG[h].kind==='count'?' done':' · '+fmt(amount)+' '+HCFG[h].unit):missed?' · didn’t do':' · cleared');
-        saveFeedback=message+' · saved';state.cardIndex=nextIndex<0?HABITS.indexOf(h):nextIndex;busy=false;render();
+        saveFeedback=message+' · saved'+(state.achvQueue?.length?' · '+state.achvQueue.length+' new achievement'+(state.achvQueue.length===1?'':'s'):'');state.cardIndex=nextIndex<0?HABITS.indexOf(h):nextIndex;busy=false;render();
         if(amount>0&&(!before||!meaningful(before)))showSavedMark();
         const target=state.logMode==='cards'?app.querySelectorAll('.ledger-habit-card')[state.cardIndex]:[...app.querySelectorAll('.row')].find(row=>row.querySelector('[data-habit]')?.dataset.habit===h);
         const control=target?.querySelector('[data-act="toggle"],.ledger-amount-done');
@@ -773,32 +800,93 @@
       return panel;
     }
 
-    function achievementTrackers(data,earned){
+    function habitAwards(){return [['First Book','Read',HCFG.Read?.chunk||250],['Library Card','Read',(HCFG.Read?.chunk||250)*3],['On the Record','YouTube Strategy',10],['Content Engine','YouTube Strategy',40],['Ten Sessions In','Run / Work Out',10],['Iron Forged','Run / Work Out',50],['Stocked','Supplements',30],['Well Rested','Sleep',100],['Deep Worker','Chambers Wealth',25],['30 Days Without Social Media','No Social Media',30],['A Hundred Days Away','No Social Media',100],['Prepared Mind','Prep For Next Day',30],['House in Order','Household Chore',50],['Money Minder','Money Check-In',20],['With Hudson','Walk Hud',25],['Well Spoken','Communication Drill',25],['Master Communicator','Communication Drill',75],
+      ...extendedMilestones.map(([name,h,target])=>[name,h,target]),...priorityMilestones.flatMap(([h,,,list])=>list.map(([target,name])=>[name,h,target]))];}
+    function awardRows(data,earned){
       const claimed=new Set(earned.map(a=>a.name)),history=h=>data.days.filter(d=>d.date).map(d=>({date:d.date,amount:d.units[h]||0}));
       const rows=[],add=(name,current,target,unit,events)=>{if(!ACHV.some(a=>a.name===name))return;rows.push({name,current,target,unit,history:events,earned:claimed.has(name)});};
-      const habits=[['First Book','Read',HCFG.Read?.chunk||250],['Library Card','Read',(HCFG.Read?.chunk||250)*3],['On the Record','YouTube Strategy',10],['Content Engine','YouTube Strategy',40],['Ten Sessions In','Run / Work Out',10],['Iron Forged','Run / Work Out',50],['Stocked','Supplements',30],['Well Rested','Sleep',100],['Deep Worker','Chambers Wealth',25],['30 Days Without Social Media','No Social Media',30],['A Hundred Days Away','No Social Media',100],['Prepared Mind','Prep For Next Day',30],['House in Order','Household Chore',50],['Money Minder','Money Check-In',20],['With Hudson','Walk Hud',25],['Well Spoken','Communication Drill',25],['Master Communicator','Communication Drill',75]];
-      for(const [name,h,target]of habits)if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
-      for(const [name,h,target]of extendedMilestones)if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
+      for(const [name,h,target]of habitAwards())if(HABITS.includes(h))add(name,data.habit[h].total,target,HCFG[h].unit,history(h));
       const saved=earnedDays(data),days=saved.map(d=>({date:d.date,amount:1})),notes=data.days.filter(d=>d.note?.trim()).map(d=>({date:d.date,amount:1}));
       for(const [name,target]of [['Season Opens',1],['Locked In',7],['Habit Formed',30],['Centurion',100],['Finding Your Rhythm',3],['Ahead of Pace',3],['Half-Year of Check-ins',180],['A Year in the Ledger',365]])add(name,saved.length,target,'saved days',days);
       for(const [name,target]of [['First Reflection',1],['Pages of Your Own',7]])add(name,notes.length,target,'notes',notes);
       const xp=data.days.map(d=>({date:d.date,amount:Object.keys(data.habit).filter(h=>h!==R.REMOVED).reduce((sum,h)=>sum+(d.units[h]||0)/R.xpUnit(data.habit[h].cfg)*100,0)}));
-      for(const [name,level]of [['Double Digits',10],['Quarter Master',25],['Halfway Hero',50]])add(name,data.life.xp,level*R.lifeCost,'XP',xp);
+      for(const [name,level]of [['Double Digits',10],['Quarter Master',25],['Halfway Hero',50],['Closing In',75],['Maxed Out',99]])add(name,data.life.xp,level*R.lifeCost,'XP',xp);
+      for(const p of data.pillars)add(p.title+' Adept',p.level,50,'levels',[]);
       rows.push({name:'Life Level '+(data.life.level+1),current:data.life.xp,target:(data.life.level+1)*R.lifeCost,unit:'XP',history:xp});
-      return R.projectMilestones(rows,todayISO());
+      return rows;
     }
-    // Badges are vector artwork, with a different motif for each kind of accomplishment.
-    // Their colour is decorative: every award also has a written earned/locked state.
-    function achievementBadge(a,unlocked=false){
-      const n=a.name,motifs={book:'<path d="M8 9c6-2 10 0 16 3 6-3 10-5 16-3v25c-6-2-10 0-16 3-6-3-10-5-16-3Z"/><path d="M24 12v25M12 15l7 2m-7 4 7 2m10-6 7-2m-7 8 7-2"/>',strength:'<path d="M12 18v12m5-16v20m14-20v20m5-16v12M17 24h14M8 21v6m32-6v6"/>',moon:'<path d="M31 9a16 16 0 1 0 8 25A16 16 0 0 1 31 9Z"/><path d="m35 12 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',voice:'<rect x="18" y="7" width="12" height="23" rx="6"/><path d="M13 23a11 11 0 0 0 22 0M24 34v7m-6 0h12"/>',home:'<path d="m7 22 17-14 17 14M12 19v20h24V19M20 39V27h8v12"/>',leaf:'<path d="M12 33C6 16 26 11 37 9c0 18-5 30-20 27M11 40l20-23M20 31v-9m0 9h9"/>',star:'<path d="m24 6 5.5 11 12 1.8-8.8 8.6 2.1 12.1L24 33.8l-10.8 5.7 2.1-12.1-8.8-8.6 12-1.8Z"/>',calendar:'<rect x="9" y="12" width="30" height="28" rx="4"/><path d="M16 8v8m16-8v8M9 22h30m-23 9 5 5 11-11"/>',peak:'<path d="m6 38 12-21 6 10 7-17 11 28ZM15 23l3 3 3-3m7-6 3 3 3-3"/>',pen:'<path d="m12 31-3 9 9-3L38 17l-6-6ZM27 16l6 6M13 31l5 6M10 13h9M10 20h6"/>'};
-      const key=/Book|Library|Read/.test(n)?'book':/Session|Iron|Health|Strength/.test(n)?'strength':/Rest|Prepared/.test(n)?'moon':/Spoken|Communicator|Record|Content/.test(n)?'voice':/House|Money|Wealth/.test(n)?'home':/Hudson|Walk|Growth|Stocked/.test(n)?'leaf':/Reflection|Pages of Your/.test(n)?'pen':a.cat==='Consistency'?'calendar':a.cat==='Mastery'?'peak':'star';
-      const badge=make('span',null,'ledger-achievement-badge');badge.dataset.category=a.cat;badge.dataset.unlocked=String(unlocked);badge.setAttribute('aria-hidden','true');
-      badge.innerHTML='<svg viewBox="0 0 100 112" fill="none"><path class="ledger-badge-body" d="M50 4 89 27v47L50 104 11 74V27Z"/><path class="ledger-badge-rim" d="M50 12 82 31v39L50 95 18 70V31Z"/><g class="ledger-badge-symbol" transform="translate(26 28)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+motifs[key]+'</g>'+(unlocked?'<circle class="ledger-badge-seal" cx="78" cy="88" r="12"/><path class="ledger-badge-check" d="m72 88 4 4 8-9"/>':'')+'</svg>';
+    function achievementTrackers(data,earned){return R.projectMilestones(awardRows(data,earned),todayISO());}
+    // The date the saved record first reached the target. Unknown when undated entries carried it over.
+    function earnedDates(rows){
+      const dates=new Map();
+      for(const t of rows){if(!t.earned||t.unit==='XP'||t.unit==='levels')continue;let sum=0;
+        for(const row of [...t.history].sort((a,b)=>a.date.localeCompare(b.date))){sum+=Number(row.amount)||0;if(sum>=t.target){dates.set(t.name,row.date);break;}}}
+      return dates;
+    }
+    // Badges are vector artwork: the frame says what kind of award it is, the colour is its value,
+    // the metal and marks are its tier, and the picture is the habit. An unearned badge fills with
+    // light as the record approaches it. Colour is never the only cue; each card states it in words.
+    const TIERS=['','Bronze','Silver','Gold','Prism'];
+    const AWARD_ART={
+      book:'<path d="M8 9c6-2 10 0 16 3 6-3 10-5 16-3v25c-6-2-10 0-16 3-6-3-10-5-16-3Z"/><path d="M24 12v25M12 15l7 2m-7 4 7 2m10-6 7-2m-7 8 7-2"/>',
+      strength:'<path d="M12 18v12m5-16v20m14-20v20m5-16v12M17 24h14M8 21v6m32-6v6"/>',
+      moon:'<path d="M31 9a16 16 0 1 0 8 25A16 16 0 0 1 31 9Z"/><path d="m35 12 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>',
+      voice:'<rect x="18" y="7" width="12" height="23" rx="6"/><path d="M13 23a11 11 0 0 0 22 0M24 34v7m-6 0h12"/>',
+      home:'<path d="m7 22 17-14 17 14M12 19v20h24V19M20 39V27h8v12"/>',
+      star:'<path d="m24 6 5.5 11 12 1.8-8.8 8.6 2.1 12.1L24 33.8l-10.8 5.7 2.1-12.1-8.8-8.6 12-1.8Z"/>',
+      calendar:'<rect x="9" y="12" width="30" height="28" rx="4"/><path d="M16 8v8m16-8v8M9 22h30m-23 9 5 5 11-11"/>',
+      peak:'<path d="m6 38 12-21 6 10 7-17 11 28ZM15 23l3 3 3-3m7-6 3 3 3-3"/>',
+      pen:'<path d="m12 31-3 9 9-3L38 17l-6-6ZM27 16l6 6M13 31l5 6"/>',
+      pill:'<rect x="4" y="16" width="40" height="16" rx="8" transform="rotate(-45 24 24)"/><path d="m18 18 12 12M12 27l6-6"/>',
+      calm:'<path d="M24 11c6 6 7 14 0 23-7-9-6-17 0-23Z"/><path d="M13 18c-1 8 3 14 11 16 8-2 12-8 11-16M6 25c2 7 9 11 18 9 9 2 16-2 18-9M14 40h20"/>',
+      camera:'<rect x="6" y="14" width="26" height="21" rx="4"/><path d="m32 22 10-6v17l-10-6ZM16 20v9l7-4.5Z"/>',
+      practice:'<rect x="7" y="15" width="34" height="23" rx="4"/><path d="M18 15v-4h12v4M7 25h34M22 25v4h4v-4"/>',
+      coin:'<circle cx="24" cy="24" r="16"/><path d="M29 18c-2-3-10-3-10 1 0 5 10 3 10 8 0 4-8 4-11 1M24 13v22"/>',
+      offline:'<rect x="15" y="6" width="18" height="36" rx="4"/><path d="M22 36h4M8 40 40 8"/>',
+      paw:'<path d="M24 24c6 0 11 6 10 11-1 4-6 2-10 2s-9 2-10-2c-1-5 4-11 10-11Z"/><ellipse cx="11" cy="22" rx="3" ry="4.5"/><ellipse cx="19" cy="13" rx="3.2" ry="5"/><ellipse cx="29" cy="13" rx="3.2" ry="5"/><ellipse cx="37" cy="22" rx="3" ry="4.5"/>',
+      heart:'<path d="M24 39C8 28 7 19 11 14c4-4 10-3 13 3 3-6 9-7 13-3 4 5 3 14-13 25Z"/><path d="m24 20 1.5 3.5L29 25l-3.5 1.5L24 30l-1.5-3.5L19 25l3.5-1.5Z"/>',
+      target:'<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2"/><path d="M24 4v6m0 28v6M4 24h6m28 0h6"/>',
+      back:'<path d="M12 18a15 15 0 1 1-2 12M12 8v10h10"/><path d="M24 17v8l5 4"/>',
+      five:'<circle cx="24" cy="9" r="4"/><circle cx="39" cy="20" r="4"/><circle cx="33" cy="38" r="4"/><circle cx="15" cy="38" r="4"/><circle cx="9" cy="20" r="4"/><path d="m28 11 8 6m2 7-4 10m-5 4H19m-5-4-4-10m2-7 8-6"/>',
+      health:'<path d="M24 39C8 28 7 19 11 14c4-4 10-3 13 3 3-6 9-7 13-3 4 5 3 14-13 25Z"/><path d="M8 25h9l3-6 5 11 3-5h12"/>',
+      growth:'<path d="M12 33C6 16 26 11 37 9c0 18-5 30-20 27M11 40l20-23M20 31v-9m0 9h9"/>',
+      shield:'<path d="M24 6 39 12v11c0 10-7 15-15 19-8-4-15-9-15-19V12ZM17 24l5 5 9-10"/>'
+    };
+    const HABIT_ART={'Read':'book','Run / Work Out':'strength','Supplements':'pill','Meditation':'calm','Sleep':'moon','YouTube Strategy':'camera','Communication Drill':'voice','Chambers Wealth':'practice','LinkedIn Strategy':'practice','Prep For Next Day':'moon','Household Chore':'home','Money Check-In':'coin','No Social Media':'offline','Walk Hud':'paw','August’s Development':'heart'};
+    const VALUE_ART={HEALTH:'health',GROWTH:'growth',WEALTH:'coin',DISCIPLINE:'shield',CONNECTION:'heart'};
+    const NAMED_ART={'First Reflection':'pen','Pages of Your Own':'pen','On Target':'target','Strong Week':'target','Four Weeks Running':'target','A Season of Showing Up':'target','Clean Sweep':'target','Welcome Back':'back','Five for Five':'five','Renaissance Soul':'five','In Balance':'five','Perfect Day':'star'};
+    const awardMeta=new Map();
+    function awardInfo(a){
+      if(awardMeta.has(a.name))return awardMeta.get(a.name);
+      const row=habitAwards().find(([name])=>name===a.name),habit=row?.[1]||'',pages=habit==='Read'||habit==='Meditation';
+      const pillar=PILLARS.find(p=>a.name===p.title+' Adept'||a.name===p.title+': First Step'),saved={'Locked In':1,'Habit Formed':2,'Centurion':3,'Half-Year of Check-ins':4,'A Year in the Ledger':4,'Quarter Master':2,'Halfway Hero':3,'Closing In':4,'Maxed Out':4,'Streak Keeper':2,'Perfect Day':3,'Renaissance Soul':4,'In Balance':4,'Five for Five':2,'Pages of Your Own':2}[a.name];
+      const n=row?.[2]||0,scale=habit==='Read'?[250,1000,2500]:habit==='Meditation'?[60,300,1000]:[10,40,100];
+      const tier=a.tier||saved||(row?n<=scale[0]?1:n<=scale[1]?2:n<=scale[2]?3:4:/ Adept$/.test(a.name)?3:1);
+      const value=pillar?.key||(habit&&(HABIT_PILLAR[habit]?.key||DEFAULT_PILLARS.find(p=>p.habits.includes(habit))?.key))||'';
+      const info={habit,target:n,tier,value,art:NAMED_ART[a.name]||HABIT_ART[habit]||(pillar&&VALUE_ART[pillar.key])||(a.cat==='Consistency'?'calendar':a.cat==='Mastery'?'peak':'star')};
+      awardMeta.set(a.name,info);return info;
+    }
+    const AWARD_FRAME={Milestones:'M60 8 105 34V86L60 112 15 86V34Z',Mastery:'M60 6 105 22V62C105 88 84 104 60 114 36 104 15 88 15 62V22Z',Consistency:'M60 8a52 52 0 1 1 0 104a52 52 0 1 1 0-104Z',Legendary:'M60 4 75 23 99 21 97 45 116 60 97 75 99 99 75 97 60 116 45 97 21 99 23 75 4 60 23 45 21 21 45 23Z'};
+    let badgeSerial=0;
+    function achievementBadge(a,unlocked=false,fraction=0){
+      const {tier,value,art}=awardInfo(a),frame=AWARD_FRAME[a.cat]||AWARD_FRAME.Milestones,id='award-'+(++badgeSerial),fill=Math.max(0,Math.min(1,fraction||0)),level=112-104*fill;
+      const badge=make('span',null,'ledger-achievement-badge');Object.assign(badge.dataset,{category:a.cat,unlocked:String(unlocked),tier:String(tier),value});badge.setAttribute('aria-hidden','true');
+      const wedge=[0,1,2,3,4,5].map(i=>{const p=n=>(60+80*Math.sin(n*Math.PI/3)).toFixed(1)+' '+(60-80*Math.cos(n*Math.PI/3)).toFixed(1);return '<path class="award-facet" d="M60 60 '+p(i)+' '+p(i+1)+'Z" opacity="'+[.2,.05,.13,.02,.09,.16][i]+'"/>';}).join('');
+      const wing=side=>'<g transform="'+(side<0?'translate(120 0) scale(-1 1)':'')+'"><path d="M14 100C-2 84-4 58 6 38"/>'+[[2,46,-20],[0,60,-5],[1,74,12],[7,88,30]].map(([x,y,r])=>'<ellipse cx="'+(x-3)+'" cy="'+y+'" rx="3.2" ry="7" transform="rotate('+(r-28)+' '+(x-3)+' '+y+')"/>').join('')+'</g>';
+      const ornaments=(tier>=3?'<g class="award-wings">'+wing(1)+wing(-1)+'</g>':'')+(tier>=4?'<path class="award-crown" d="M44 3 48-9 54-1 60-14 66-1 72-9 76 3Z"/>':'');
+      const pips=Array.from({length:tier},(_,i)=>'<path class="award-pip" d="M'+(60+(i-(tier-1)/2)*11)+' 117l4 4.5-4 4.5-4-4.5Z"/>').join('');
+      const inner='translate(60 60) scale(.83) translate(-60 -60)';
+      badge.innerHTML='<svg viewBox="-12 -16 144 146" fill="none"><defs><linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2="1"><stop class="award-hi" offset="0"/><stop class="award-lo" offset=".45"/><stop class="award-hi" offset=".62"/><stop class="award-lo" offset="1"/></linearGradient><radialGradient id="'+id+'f" cx=".5" cy=".32" r=".75"><stop class="award-core" offset="0"/><stop class="award-deep" offset="1"/></radialGradient><clipPath id="'+id+'c"><path d="'+frame+'" transform="'+inner+'"/></clipPath></defs>'
+        +(unlocked?ornaments:'')+'<path class="ledger-badge-body" d="'+frame+'"'+(unlocked?' style="fill:url(#'+id+'m)"':'')+'/>'
+        +'<g clip-path="url(#'+id+'c)"><rect class="award-face" x="-10" y="-10" width="140" height="140"'+(unlocked?' style="fill:url(#'+id+'f)"':'')+'/>'+wedge
+        +(!unlocked&&fill>0?'<rect class="award-charge" x="0" y="'+level.toFixed(1)+'" width="120" height="'+(120-level).toFixed(1)+'"/><path class="award-waterline" d="M0 '+level.toFixed(1)+'h120"/>':'')
+        +(unlocked?'<rect class="award-shine" x="-60" y="-20" width="34" height="170" transform="rotate(20 60 60)"/>':'')+'</g>'
+        +'<path class="ledger-badge-rim" d="'+frame+'" transform="'+inner+'"/><g class="ledger-badge-symbol" transform="translate(29.5 29) scale(1.27)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+AWARD_ART[art]+'</g>'+pips+'</svg>';
       return badge;
     }
-    function featureHeading(title,award){
+    function featureHeading(title,award,fraction=0){
       const heading=make('div',null,'ledger-feature-heading'),copy=make('div',null,'ledger-feature-title'),art=make('div',null,'ledger-feature-art');
-      copy.append(make('h2',title));art.append(achievementBadge(award));heading.append(copy,art);return heading;
+      copy.append(make('h2',title));art.append(achievementBadge(award,false,fraction));heading.append(copy,art);return heading;
     }
     function historyFeature(){
       const dates=[...new Set(state.days.filter(day=>day.date).map(day=>day.date))].sort(),count=dates.length,unfinished=Object.keys(drafts.days).length;
@@ -823,14 +911,14 @@
       const closed=new Set(Object.entries(retiredAwards).filter(([h])=>!HABITS.includes(h)).flatMap(([,names])=>names)),claimed=new Set(earned.map(a=>a.name));
       return ACHV.filter(a=>claimed.has(a.name)||!closed.has(a.name));
     }
-    const AWARD_PREVIEW=4,openAwardGroups=new Set();
+    const AWARD_PREVIEW=4,openAwardGroups=new Set(),freshAwards=new Set();
     function achievementOverview(data,earned){
       const host=make('div',null,'ledger-achievements'),tracks=achievementTrackers(data,earned),automatic=!earned.length?tracks.find(t=>t.name==='Season Opens')||tracks[0]:tracks[0],next=tracks.find(t=>t.name===drafts.milestoneName)||automatic;
       const collection=make('div',null,'ledger-collection-summary');collection.append(make('strong',String(earned.length)),make('span','of '+collectionAwards(earned).length+' earned'));const collectionMeter=make('progress');collectionMeter.max=collectionAwards(earned).length;collectionMeter.value=earned.length;collectionMeter.setAttribute('aria-label','Achievement collection');collection.append(collectionMeter);
       if(next){
         const unit=n=>n===1&&next.unit!=='XP'?singular(next.unit):next.unit;
         const hero=make('section',null,'panel ledger-next-milestone ledger-feature');hero.id='ledger-next-milestone';hero.setAttribute('aria-label','Projected next milestone');
-        const award=ACHV.find(a=>a.name===next.name)||{name:next.name,cat:'Mastery'},rail=make('div',null,'ledger-feature-rail');rail.append(make('span','Next milestone'),collection);hero.append(rail,make('p','Next milestone','ledger-milestone-kicker'),featureHeading(next.name,award));
+        const award=ACHV.find(a=>a.name===next.name)||{name:next.name,cat:'Mastery'},rail=make('div',null,'ledger-feature-rail');rail.append(make('span','Next milestone'),collection);hero.append(rail,make('p','Next milestone','ledger-milestone-kicker'),featureHeading(next.name,award,next.fraction));
         const copy=make('div',null,'ledger-milestone-copy ledger-feature-body');copy.append(make('p',fmt(next.remaining)+' '+unit(next.remaining)+' to go','ledger-milestone-remaining'));
         const meter=make('progress',null,'ledger-xp-meter');meter.max=next.target;meter.value=next.current;meter.setAttribute('aria-label',next.name+' progress');copy.append(meter,make('p',fmt(next.current)+' / '+fmt(next.target)+' '+unit(next.target)+' · '+Math.floor(next.fraction*100)+'%','ledger-milestone-total'));
         copy.append(make('p',next.date?'Around '+new Date(next.date+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric',...(next.date.slice(0,4)!==todayISO().slice(0,4)?{year:'numeric'}:{})})+' at your recent pace.':'A projected date appears after three active dates.','ledger-milestone-estimate'));
@@ -845,17 +933,20 @@
       for(const [key,title]of [['all','All'],['earned','Earned'],['upcoming','Upcoming']]){const control=button(title,()=>{achievementFilter=key;render();document.getElementById('ledger-achievement-filter-'+key)?.focus({preventScroll:true});});control.id='ledger-achievement-filter-'+key;control.setAttribute('aria-pressed',String(achievementFilter===key));filters.append(control);}const collectionControls=make('div',null,'ledger-collection-controls');collectionControls.append(filters);overview.append(collectionControls);
       const categoryLabel=make('label','Category','ledger-category-label'),categorySelect=make('select');categorySelect.id='ledger-achievement-category';categoryLabel.htmlFor=categorySelect.id;
       for(const cat of ['all',...new Set(ACHV.map(a=>a.cat))]){const option=make('option',cat==='all'?'All categories':cat);option.value=cat;categorySelect.append(option);}categorySelect.value=achievementCategory;categorySelect.addEventListener('change',()=>{achievementCategory=categorySelect.value;render();document.getElementById('ledger-achievement-category')?.focus({preventScroll:true});});categoryLabel.append(categorySelect);collectionControls.append(categoryLabel);
-      let count=0;const earnedNames=new Set(earned.map(a=>a.name));
+      let count=0;const earnedNames=new Set(earned.map(a=>a.name)),dates=earnedDates(awardRows(data,earned));
       for(const category of [...new Set(ACHV.map(a=>a.cat))]){
         if(achievementCategory!=='all'&&achievementCategory!==category)continue;
         const nearness=a=>{const track=tracks.find(t=>t.name===a.name);return track?track.fraction:0;};
         const entries=collectionAwards(earned).map(a=>({a,index:ACHV.indexOf(a),unlocked:earnedNames.has(a.name)})).filter(({a,unlocked})=>a.cat===category&&(achievementFilter==='all'||(achievementFilter==='earned')===unlocked))
-          .sort((x,y)=>x.unlocked-y.unlocked||(x.unlocked?0:nearness(y.a)-nearness(x.a)));if(!entries.length)continue;
+          .sort((x,y)=>freshAwards.has(y.a.name)-freshAwards.has(x.a.name)||y.unlocked-x.unlocked||(x.unlocked?awardInfo(y.a).tier-awardInfo(x.a).tier||(dates.get(y.a.name)||'').localeCompare(dates.get(x.a.name)||''):nearness(y.a)-nearness(x.a)));if(!entries.length)continue;
+        // The closed group shows both sides of the collection: the best earned, then the closest to earn.
+        const won=entries.filter(e=>e.unlocked),coming=entries.filter(e=>!e.unlocked),half=AWARD_PREVIEW/2,preview=new Set([...won.slice(0,Math.max(half,AWARD_PREVIEW-coming.length)),...coming.slice(0,Math.max(half,AWARD_PREVIEW-won.length))]);
         const group=make('section',null,'ledger-achievement-group'),groupHead=make('div',null,'ledger-collection-heading');groupHead.append(make('h3',category,'ledger-achievement-category'),make('span',entries.filter(e=>e.unlocked).length+' of '+entries.length+' earned','ledger-help'));group.append(groupHead);const grid=make('div',null,'ledger-achievement-grid');
-        for(const {a,index,unlocked}of entries){const record=make('button',null,'ledger-achievement-record');record.type='button';record.dataset.act='relic';record.dataset.idx=index;record.dataset.earned=String(unlocked);record.setAttribute('aria-label',a.name+' · '+(unlocked?'Earned':'Not yet earned')+' · '+a.desc);record.append(achievementBadge(a,unlocked),make('strong',a.name),make('span',unlocked?'Earned':'Locked','ledger-achievement-state'),make('span',a.desc,'ledger-achievement-requirement'));
-          const track=tracks.find(t=>t.name===a.name);if(track&&!unlocked){const progress=make('progress',null,'ledger-xp-meter');progress.max=track.target;progress.value=track.current;progress.setAttribute('aria-label',a.name+' progress');record.append(progress,make('span',fmt(track.current)+' / '+fmt(track.target)+' '+track.unit,'ledger-achievement-progress'));}record.hidden=!openAwardGroups.has(category)&&grid.children.length>=AWARD_PREVIEW;grid.append(record);count++;}
+        for(const entry of entries){const {a,index,unlocked}=entry,track=tracks.find(t=>t.name===a.name),info=awardInfo(a),date=dates.get(a.name),record=make('button',null,'ledger-achievement-record');record.type='button';record.dataset.act='relic';record.dataset.idx=index;Object.assign(record.dataset,{earned:String(unlocked),tier:String(info.tier),value:info.value,preview:String(preview.has(entry))});if(freshAwards.has(a.name))record.dataset.fresh='';record.setAttribute('aria-label',a.name+' · '+(unlocked?'Earned':'Not yet earned')+' · '+a.desc);const left=track&&!unlocked?fmt(track.remaining)+' '+(track.remaining===1&&track.unit!=='XP'?singular(track.unit):track.unit)+' to go':'Locked';
+          record.append(achievementBadge(a,unlocked,track?.fraction),make('strong',a.name),make('span',unlocked?TIERS[info.tier]+(date?' · '+new Date(date+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',...(date.slice(0,4)!==todayISO().slice(0,4)?{year:'numeric'}:{})}):' · Earned'):left,'ledger-achievement-state'),make('span',a.desc,'ledger-achievement-requirement'));
+          if(track&&!unlocked){const progress=make('progress',null,'ledger-xp-meter');progress.max=track.target;progress.value=track.current;progress.setAttribute('aria-label',a.name+' progress');record.append(progress,make('span',fmt(track.current)+' / '+fmt(track.target)+' '+track.unit,'ledger-achievement-progress'));}if(freshAwards.has(a.name))record.append(make('span','New','ledger-award-new'));record.hidden=!openAwardGroups.has(category)&&!preview.has(entry);grid.append(record);count++;}
         group.append(grid);
-        if(entries.length>AWARD_PREVIEW){const more=button('',()=>{const open=!openAwardGroups.has(category);openAwardGroups[open?'add':'delete'](category);[...grid.children].forEach((n,i)=>{n.hidden=!open&&i>=AWARD_PREVIEW;});paintMore();highlightEarnedBadges();});
+        if(entries.length>AWARD_PREVIEW){const more=button('',()=>{const open=!openAwardGroups.has(category);openAwardGroups[open?'add':'delete'](category);[...grid.children].forEach(n=>{n.hidden=!open&&n.dataset.preview!=='true';});paintMore();highlightEarnedBadges();});
           const paintMore=()=>{const open=openAwardGroups.has(category);more.textContent=open?'Show fewer':'Show all '+entries.length;more.setAttribute('aria-expanded',String(open));};more.classList.add('ledger-show-awards');paintMore();group.append(more);}
         overview.append(group);
       }
@@ -1715,10 +1806,17 @@
     };
     const originalLevelView=levelUpView;
     function rewardDialog(markup){return markup.replace('<div class="overlay"','<dialog class="overlay ledger-reward"').replace(/<\/div>$/, '</dialog>');}
-    levelUpView=info=>rewardDialog(originalLevelView(info));
+    levelUpView=info=>rewardDialog(originalLevelView(info)).replace('<dialog ','<dialog data-moment="'+esc(info?.title||'')+'" ');
     achvView=()=>{
-      const a=state.achvQueue?.[0];if(!a)return '';const data=compute(state.days,state.goals),earned=ACHV.filter(x=>x.test(data)),got=a.test(data),track=achievementTrackers(data,earned).find(t=>t.name===a.name),badge=achievementBadge(a,got);
-      return '<dialog class="overlay ledger-reward ledger-award-detail" role="dialog" aria-modal="true"><div class="panel"><div class="eyebrow">'+esc(a.cat)+' · '+(!state.achvReview?'Achievement Unlocked':got?'Earned':'Locked')+'</div><span class="ledger-achievement-badge" data-category="'+esc(a.cat)+'" data-unlocked="'+got+'">'+badge.innerHTML+'</span><h2>'+esc(a.name)+'</h2><p>'+esc(a.desc)+'</p>'+(track?'<progress class="ledger-xp-meter" max="'+track.target+'" value="'+track.current+'" aria-label="'+esc(a.name)+' progress"></progress><p class="ledger-help">'+fmt(track.current)+' / '+fmt(track.target)+' '+esc(track.unit)+'</p><button class="ledger-button" data-act="milestone" data-name="'+esc(a.name)+'">Make this my next milestone</button>':'')+'<button class="btn" data-act="achvNext">'+(state.achvReview?'Close':state.achvQueue.length>1?'Next':'Continue')+'</button>'+(!state.achvReview?'<button class="btn" data-act="achvAll">See all achievements</button>':'')+'</div></dialog>';
+      const a=state.achvQueue?.[0];if(!a)return '';
+      const data=compute(state.days,state.goals),earned=ACHV.filter(x=>x.test(data)),got=a.test(data),rows=awardRows(data,earned),track=achievementTrackers(data,earned).find(t=>t.name===a.name),info=awardInfo(a),date=earnedDates(rows).get(a.name);
+      const live=!state.achvReview,badge=achievementBadge(a,got,track?.fraction),claimed=new Set(earned.map(x=>x.name)),after=info.habit&&got?habitAwards().filter(([name,h,n])=>h===info.habit&&n>info.target&&!claimed.has(name)&&ACHV.some(x=>x.name===name)).sort((x,y)=>x[2]-y[2])[0]:null;
+      const pack=collectionAwards(earned),button=(act,text,cls)=>'<button class="btn '+(cls||'')+'" data-act="'+act+'">'+text+'</button>';
+      return '<dialog class="overlay ledger-reward ledger-award-detail" role="dialog" aria-modal="true"'+(live?' data-moment="'+esc(a.name)+'"':'')+' data-value="'+info.value+'" data-tier="'+info.tier+'"><div class="panel"><div class="eyebrow">'+(live?'Achievement unlocked':got?'Earned'+(date?' '+pretty(date):''):'Not yet earned')+'</div>'
+        +'<span class="ledger-achievement-badge" data-category="'+esc(a.cat)+'" data-unlocked="'+got+'" data-tier="'+info.tier+'" data-value="'+info.value+'">'+badge.innerHTML+'</span><h2>'+esc(a.name)+'</h2><p class="ledger-award-tier">'+TIERS[info.tier]+' · '+esc(a.cat)+'</p><p>'+esc(a.desc)+'</p>'
+        +(track?'<progress class="ledger-xp-meter" max="'+track.target+'" value="'+track.current+'" aria-label="'+esc(a.name)+' progress"></progress><p class="ledger-help">'+fmt(track.current)+' / '+fmt(track.target)+' '+esc(track.unit)+'</p><button class="ledger-button" data-act="milestone" data-name="'+esc(a.name)+'">Make this my next milestone</button>':'')
+        +(got?'<p class="ledger-help">'+earned.length+' of '+pack.length+' collected'+(after?'. Next: '+esc(after[0])+' at '+fmt(after[2])+' '+esc(HCFG[info.habit]?.unit||''):'')+'</p>':'')
+        +button('achvNext',state.achvReview?'Close':state.achvQueue.length>1?'Next · '+(state.achvQueue.length-1)+' more':'Continue','ledger-award-continue')+(live?button('achvAll','See all achievements'):got?button('achvReplay','Replay unlock'):'')+'</div></dialog>';
     };
     let rewardOpener=null,progressInfoOpen=false;
     const originalRender=render;
@@ -1817,7 +1915,9 @@
       const act=el.dataset.act;
       if((act==='inc'||act==='dec')&&changeCardAmount(el,act)){e.stopImmediatePropagation();return;}
       if(act==='toggle'){e.stopImmediatePropagation();const h=el.dataset.habit;saveHabit(h,dayEntryFor(state.logDate)?.units?.[h]>0?0:1);return;}
-      if(act==='milestone'){e.stopImmediatePropagation();chooseMilestone(el.dataset.name);clearCelebrations();setDashboardView('achievements');document.getElementById('ledger-next-milestone')?.scrollIntoView({block:'start'});return;}if(act==='achvAll')dashboardView='achievements';
+      if(act==='milestone'){e.stopImmediatePropagation();chooseMilestone(el.dataset.name);clearCelebrations();setDashboardView('achievements');document.getElementById('ledger-next-milestone')?.scrollIntoView({block:'start'});return;}if(act==='achvReplay'){e.stopImmediatePropagation();state.achvReview=false;render();return;}
+      if(act==='relic'){const a=ACHV[+el.dataset.idx];if(a&&freshAwards.delete(a.name))delete el.dataset.fresh;}
+      if(act==='achvAll'){dashboardView='achievements';setTimeout(()=>app.querySelector('.ledger-achievement-record[data-fresh]')?.scrollIntoView({block:'center',behavior:motionAllowed()?'smooth':'instant'}),60);}
       if(act==='reset'){e.stopImmediatePropagation();return;}
       if(act==='settings'){e.stopImmediatePropagation();goalsDialog();}
       if(act==='clear'){e.stopImmediatePropagation();confirmAction('Clear this draft?','Saved days remain in your history. Save day is required to replace an existing entry.','Clear draft',()=>{state.draft=freshDraft();state.draftMood=0;state.draftNote='';photoJob++;photoBusy=false;state.draftPhoto='';state.draftScreen=emptyScreen();state.draftLeisure=emptyLeisure();state.draftMissed=[];remember();render();});}

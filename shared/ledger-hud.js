@@ -63,6 +63,77 @@
     }
   }
 
+  /* ── Unlock moment: light gathers, the badge lands on the flash, then sparks and
+     slow rays. Drawn once inside the award dialog, which sits in the browser's top
+     layer above every other effect. Level-ups and rewards share it. Stops itself
+     after six seconds; reduced motion shows the finished card. */
+  function playMoment() {
+    const dialog = document.querySelector('dialog.ledger-reward[open][data-moment]');
+    if (!dialog || dialog.dataset.played || still()) return;
+    dialog.dataset.played = 'true';
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    canvas.className = 'ledger-moment-fx'; canvas.setAttribute('aria-hidden', 'true');
+    dialog.prepend(canvas);
+    const W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const probe = node('i', '', dialog), css = name => { probe.style.color = 'var(' + name + ',#5ff4ff)'; const m = getComputedStyle(probe).color.match(/[\d.]+/g) || [95, 244, 255]; return m.slice(0, 3).map(Number); };
+    const hue = css('--award-hue'), metal = css('--tier-hi'), tier = Number(dialog.dataset.tier) || 2;
+    probe.remove();
+    const ink = (c, a) => 'rgba(' + c.join(',') + ',' + Math.max(0, a) + ')';
+    const badge = dialog.querySelector('.ledger-achievement-badge') || dialog.querySelector('.panel');
+    // Layout position, so the landing animation's own transform does not move the centre.
+    let cx = W / 2, cy = H * .36;
+    if (badge) { let x = badge.offsetWidth / 2, y = badge.offsetHeight / 2, n = badge; while (n && n !== dialog) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } cx = x; cy = y - dialog.scrollTop; }
+    const R = Math.hypot(W, H) * .55, HIT = .78, END = 6, rnd = (a, b) => a + Math.random() * (b - a);
+    const motes = Array.from({length: 70}, () => ({a: rnd(0, 6.283), d: rnd(.35, 1), t: rnd(0, .3), w: rnd(.8, 2.2)}));
+    const sparks = Array.from({length: 60 + tier * 25}, () => ({a: rnd(0, 6.283), v: rnd(.15, 1), w: rnd(.8, 2.6), life: rnd(1, 2.6), metal: Math.random() < .55}));
+    const t0 = performance.now();
+    const frame = now => {
+      if (!canvas.isConnected) return;
+      const k = (now - t0) / 1000, h = k - HIT, fade = Math.min(1, (END - k) / 1.5);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      if (k >= END) { canvas.remove(); return; }
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      if (h < 0) {
+        const p = k / HIT;
+        for (const m of motes) {
+          const q = Math.max(0, Math.min(1, (p - m.t) / (1 - m.t))), e = q * q * q, r = m.d * R * .75 * (1 - e), a = m.a + e * 2.4, r2 = r + 26 * q;
+          ctx.strokeStyle = ink(hue, q * .9); ctx.lineWidth = m.w;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.lineTo(cx + Math.cos(a - .05) * r2, cy + Math.sin(a - .05) * r2); ctx.stroke();
+        }
+        ctx.strokeStyle = ink(metal, p); ctx.lineWidth = 1 + p * 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 40 + (1 - p) * 210, -1.57, -1.57 + p * 6.283); ctx.stroke();
+      } else {
+        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 230);
+        glow.addColorStop(0, ink(hue, (.34 + Math.max(0, .6 - h)) * fade)); glow.addColorStop(1, ink(hue, 0));
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(h * .16);
+        const rays = 10 + tier * 2, len = R * Math.min(1, h * 2.2);
+        for (let i = 0; i < rays; i++) {
+          ctx.rotate(6.283 / rays);
+          const ray = ctx.createLinearGradient(0, 0, len || 1, 0); ray.addColorStop(0, ink(i % 2 ? hue : metal, .2 * fade)); ray.addColorStop(1, ink(hue, 0));
+          ctx.fillStyle = ray; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len, -9 - (i % 3) * 9); ctx.lineTo(len, 9 + (i % 3) * 9); ctx.fill();
+        }
+        ctx.restore();
+        for (let i = 0; i < 3; i++) {
+          const q = h - i * .14; if (q <= 0 || q > 1.2) continue;
+          ctx.strokeStyle = ink(i === 1 ? metal : hue, .9 - q * .8); ctx.lineWidth = 4 - i;
+          ctx.beginPath(); ctx.arc(cx, cy, 60 + (1 - Math.pow(1 - q / 1.2, 3)) * R * .9, 0, 6.283); ctx.stroke();
+        }
+        for (const s of sparks) {
+          const q = h / s.life; if (q >= 1) continue;
+          const d = 60 + (1 - Math.pow(1 - q, 3)) * R * .6 * s.v, drop = 120 * q * q, x = cx + Math.cos(s.a) * d, y = cy + Math.sin(s.a) * d + drop, tail = 20 * (1 - q) * s.v;
+          ctx.strokeStyle = h < .1 ? 'rgba(255,255,255,.95)' : ink(s.metal ? metal : hue, 1 - q); ctx.lineWidth = s.w * (1 - q * .5);
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(s.a) * tail, y - Math.sin(s.a) * tail - drop * .08); ctx.stroke();
+        }
+        if (h < .32) { ctx.fillStyle = 'rgba(255,255,255,' + (.75 * (1 - h / .32)) + ')'; ctx.fillRect(0, 0, W, H); }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   /* ── Re-attach after every Ledger render ─────────────────────────────────── */
   let pending = 0, mutating = false;
   function decorate() {
@@ -78,6 +149,7 @@
       mountTelemetry();
       mountHolo();
       markBadges();
+      playMoment();
     } finally { mutating = false; }
   }
   const schedule = () => { if (!pending) pending = requestAnimationFrame(decorate); };
@@ -239,8 +311,7 @@
   }
   function markBadges() {
     for (const rec of document.querySelectorAll('.ledger-achievement-record')) {
-      const state = (rec.querySelector('.ledger-achievement-state')?.textContent || '').trim().toLowerCase();
-      const earned = !!state && !/^locked/.test(state);
+      const earned = rec.dataset.earned === 'true';
       rec.classList.toggle('hud-earned', earned);
       rec.classList.toggle('hud-locked', !earned);
     }
