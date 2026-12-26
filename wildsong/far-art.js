@@ -343,5 +343,31 @@ const farArt=(()=>{
   return f.src
  }
  function warmFaces(){for(const j of farPeople.keys())face(farFirst+j);if(able()&&paints2().every(Boolean)&&!scenes.size)for(const k of ['far0','far1'])scene(k)}
- return {picture,sprite,scene,horizon,skyMotion,bed,steps,face,dress,warmFaces,newcomer,glow,get files(){return list}}
+ // The two islands' own badges. A painting named crest0 or crest1 replaces them.
+ const badges=[];
+ function badge(n){
+  if(list?.['crest'+n])return home+'far/'+list['crest'+n];
+  if(badges[n])return badges[n];
+  const el=canvas(128,128),z=el.getContext('2d');if(!el.toDataURL)return '';
+  z.lineJoin=z.lineCap='round';
+  const disc=(r,f)=>{z.fillStyle=f;z.beginPath();z.arc(64,64,r,0,7);z.fill()};
+  disc(61,'#3b2219');disc(58,shade(z,0,8,0,120,'#ffe9a6','#e2a23c','#9a5a1e'));disc(49,'#3b2219');disc(46,n?shade(z,0,18,0,110,'#ffdf9a','#8fcf8e','#2f7a62'):shade(z,0,18,0,110,'#ffd79a','#7fb6c9','#1f5474'));
+  z.save();z.beginPath();z.arc(64,64,46,0,7);z.clip();
+  if(!n){
+   z.fillStyle='#143c58';z.fillRect(0,92,128,40);z.strokeStyle='#a9e4ea';z.lineWidth=3;z.beginPath();z.moveTo(20,97);z.quadraticCurveTo(42,91,64,97);z.quadraticCurveTo(86,103,108,97);z.stroke();
+   const p=new Path2D('M26 91C26 58 44 34 64 26C84 34 102 58 102 91Z');z.fillStyle=shade(z,26,30,102,92,'#6d8fc0','#36558a','#1d3057');z.fill(p);z.strokeStyle='#1c1830';z.lineWidth=4;z.stroke(p);
+   z.strokeStyle='#17294b';z.lineWidth=2.4;for(const d of [-1,1])for(const k of [12,25]){z.beginPath();z.moveTo(64,28);z.quadraticCurveTo(64+d*k*1.25,56,64+d*k*1.15,90);z.stroke()}
+   z.fillStyle='#ffd267';z.strokeStyle='#5a3110';z.lineWidth=3.4;const b=new Path2D('M46 82C52 78 50 58 64 56C78 58 76 78 82 82Z');z.fill(b);z.stroke(b);z.beginPath();z.arc(64,86,5,0,7);z.fill();z.stroke();z.fillStyle='#fff3bd';z.beginPath();z.ellipse(58,68,3,8,.3,0,7);z.fill()
+  }else{
+   const p=new Path2D('M20 92C20 58 40 42 64 42C88 42 108 58 108 92Z');z.fillStyle=shade(z,20,42,108,94,'#a8c96a','#5f9150','#2c5a45');z.fill(p);z.strokeStyle='#1d2b22';z.lineWidth=4;z.stroke(p);
+   z.strokeStyle='#e6dc93';z.lineWidth=3;z.beginPath();for(let k=0;k<7;k++){const a=k*PI/3;z.lineTo(64+17*cos(a),68+15*sin(a))}z.stroke();
+   for(const [a,b,x,y] of [[47,68,24,72],[81,68,104,72],[55,55,48,43],[73,55,80,43],[55,81,50,92],[73,81,78,92]]){z.beginPath();z.moveTo(a,b);z.lineTo(x,y);z.stroke()}
+   z.strokeStyle='#1d2b22';z.lineWidth=6;z.beginPath();z.moveTo(64,42);z.lineTo(64,27);z.stroke();z.strokeStyle='#7a4a26';z.lineWidth=3;z.stroke();
+   z.lineWidth=3;z.strokeStyle='#1d2b22';z.fillStyle='#ffd35e';z.beginPath();z.arc(64,25,8,0,7);z.fill();z.stroke()
+  }
+  z.restore();return badges[n]=el.toDataURL()
+ }
+ // A battle scene of the island's own, once one is painted.
+ const arena=n=>list?.['arena'+n]?'far/'+list['arena'+n]:'';
+ return {badge,arena,picture,sprite,scene,horizon,skyMotion,bed,steps,face,dress,warmFaces,newcomer,glow,get files(){return list}}
 })();

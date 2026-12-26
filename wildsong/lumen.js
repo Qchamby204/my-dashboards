@@ -121,12 +121,12 @@ const lumen=(()=>{
  // never read as one. Seals, springs and crystals light the way.
  const caves=[['#5f74ad','#ffd48a'],['#3f93ad','#7ff4ff'],['#8f4a3c','#ff8a3c'],['#4c7c55','#c8ff7a'],['#5358a6','#ffe45c'],['#7ea9d6','#d8fbff'],['#5a3f92','#d79bff'],['#a87a42','#ffe08a']];
  function cave(t,X,Y,U,view){
-  if(skip||typeof document==='undefined'||fieldBusy()||!caves[S.i])return;
+  if(skip||typeof document==='undefined'||fieldBusy()||!caves[rockIsle()])return;
   try{
-   const w=innerWidth,h=innerHeight,q=.25,[stone,glowing]=caves[S.i],still=motionLow||quick;boards(w,h);
+   const w=innerWidth,h=innerHeight,q=.25,[stone,glowing]=caves[rockIsle()],still=motionLow||quick;boards(w,h);
    mz.globalCompositeOperation='source-over';mz.globalAlpha=1;mz.fillStyle=stone;mz.fillRect(0,0,map.width,map.height);
    // The painted floor already carries its colour, so the dark can be lighter.
-   if(view){mz.globalAlpha=.34;mz.fillStyle='#d8d4e8';mz.fillRect(0,0,map.width,map.height);mz.globalAlpha=1}
+   if(view){mz.globalAlpha=S.area==='soundings'&&!S.soundings.floor?.5:.34;mz.fillStyle='#d8d4e8';mz.fillRect(0,0,map.width,map.height);mz.globalAlpha=1}
    gz.clearRect(0,0,glow.width,glow.height);mz.globalCompositeOperation='lighter';
    const at=y=>view?view.scale(y):U,u=at(ty);
    const hx=X(tx,ty),hy=Y(ty)-u*.4,beat=still?1:.97+.03*Math.sin(t*.006);
@@ -135,7 +135,7 @@ const lumen=(()=>{
     if(!active(p)||Math.abs(p.x-tx)>14||Math.abs(p.y-ty)>17)continue;
     if(view&&!view.visible(p.y))continue;const u=at(p.y);
     if(p.who)pool(mz,X(p.x,p.y)*q,Y(p.y-.5)*q,u*2*q,u*1.8*q,'#fff0d8',.6);
-    const seal=/^seal[0-3]$/.test(p.id),lit=seal&&has(p.id+'-');if(!seal&&!['spring','heart','exit','mural','tunnel','deepLift','warden'].includes(p.id))continue;
+    const seal=/^seal[0-3]$/.test(p.id),lit=seal&&has(p.id+'-');if(!seal&&!['spring','heart','exit','mural','tunnel','deepLift','warden','up','down','device','etching','heal','shop'].includes(p.id))continue;
     const r=u*(lit?4.2:3),col=seal?sealGlow[+p.id.slice(4)]:glowing;
     pool(mz,X(p.x,p.y)*q,Y(p.y-.4)*q,r*beat*q,r*.8*beat*q,col,lit?.85:.5);pool(gz,X(p.x,p.y)*q,Y(p.y-.9)*q,r*.5*q,r*.5*q,col,lit?.4:.2)
    }

@@ -29,7 +29,7 @@ const oracle=` function original(t,X,Y,base,left,top,right,bottom,view){
  }
 `;
 const commands=[];let projections=0,scales=0,reads=0;
-const context=vm.createContext({console,innerWidth:390,S:{i:0},palettes:Array.from({length:8},()=>[0,0,0,0,0,'#ffffff']),
+const context=vm.createContext({stand:()=>context.S.i,console,innerWidth:390,S:{i:0},palettes:Array.from({length:8},()=>[0,0,0,0,0,'#ffffff']),
  terrain(x,y){reads++;return ((x*x+y*3)%13+13)%13<6?'~':':'},rd(x,y){return ((Math.sin(x*19.3+y*5.1)*9237)%1+1)%1},shoal(...a){commands.push(['shoal',...a])},
  c:new Proxy({}, {get:(o,k)=>(...a)=>commands.push([k,...a]),set:(o,k,v)=>{commands.push([k,v]);return true}})});
 vm.runInContext(oracle+code,context);

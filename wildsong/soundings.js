@@ -239,22 +239,27 @@ function surveyLight(t,X,Y,u){
  const ink=['#62ffec','#ffc965','#ffae66','#7fffe4'][k];
  c.save();
  c.fillStyle=f?['#0314496e','#160b3f77','#42154b65','#00163980'][k]:lit?['#0b235e59','#17053740','#39105985','#0526507a'][k]:['#e6f6ff30','#261b5880','#ffe29d30','#133e575e'][k];
- c.fillRect(0,0,w,h);
+ const view=typeof coastlineCamera!=='undefined'?coastlineCamera.active:null;
+ // The painted chambers carry their own dark. The shore keeps its weather.
+ if(!view||!f)c.fillRect(0,0,w,h);
+ const roof=view?view.edge*1.25:h*.37;
  if(!f&&lit&&(k===0||k===3)){
   for(let j=0;j<2;j++){
    c.beginPath();
-   for(let x=-4;x<=w+8;x+=8)c.lineTo(x,h*(.23+j*.08+.07*Math.sin(x*.012+t*.00031+j)));
+   for(let x=-4;x<=w+8;x+=8)c.lineTo(x,roof*(.62+j*.2+.18*Math.sin(x*.012+t*.00031+j)));
    c.lineTo(w,0);c.lineTo(0,0);c.closePath();
-   const g=c.createLinearGradient(0,0,0,h*.37);
-   g.addColorStop(0,'#73cfff00');g.addColorStop(.66,j?'#89a4ff38':'#40ffdc4a');g.addColorStop(1,ink+'00');c.fillStyle=g;c.fill()
+   const g=c.createLinearGradient(0,0,0,roof);
+   g.addColorStop(0,'#73cfff00');g.addColorStop(.36,j?'#89a4ff58':'#40ffdc70');g.addColorStop(.6,ink+'00');c.fillStyle=g;c.fill()
   }
  }
  for(const p of landmarks){
   if(p.who||p.id==='homeDock')continue;
-  const x=X(p.x),y=Y(p.y-.6),r=u*(p.mon?1.5:2.35+.12*Math.sin(t*.004+p.x));
+  if(view&&!view.visible(p.y))continue;
+  const x=X(p.x,p.y),y=Y(p.y-.6),r=(view?view.scale(p.y)*.8:u)*(p.mon?1.5:2.35+.12*Math.sin(t*.004+p.x));
   if(x< -r||x>w+r||y< -r||y>h+r)continue;
   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,ink+'68');g.addColorStop(1,ink+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)
  }
+ c.globalCompositeOperation='source-over';
  const snow=!f&&!k&&!lit;
  for(let j=0;j<(snow?125:38);j++){
   const x=(rd(j,4)*w+t*(snow?.084:.014))%w,y=(rd(j,16)*h+t*(snow?.12:.009))%h;

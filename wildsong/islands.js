@@ -427,7 +427,7 @@ function renderMap(t){
  if(typeof lumen!=='undefined')lumen.soften(!!view);
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
- if(S.area==='vault'&&typeof lumen!=='undefined')lumen.cave(t,X,Y,u,view);
+ if((S.area==='vault'||onSounding()&&view&&(S.soundings.floor||notebook().sky))&&typeof lumen!=='undefined')lumen.cave(t,X,Y,u,view);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
  if(typeof lumen!=='undefined')lumen.soften(false);
  townAir.over(t,X,Y,u,view);

@@ -308,6 +308,7 @@ const farWorld=(()=>{
   });
   if(more.big&&!more.boss){last.ace=true}
   if(more.boss){last.boss=true;last.nick='Old Tarry';last.skills=['s44','c6','w6','b4'];B.breath=0}
+  const edge=farEdge[B.far];if(edge)B.foes.forEach(m=>{m.trained=edge.hp[rank()]-1});
   B.foes.forEach(m=>{m.hp=maxhp(m)});
   if(B.far==='hester')B.h=Math.min(4,B.h+count('hobKind','bettanyKind','dunstanKind'));
   if(B.far==='pim')B.h=Math.min(4,B.h+count('print0','print1','print2'));
@@ -316,10 +317,12 @@ const farWorld=(()=>{
  };
  const tilt=storyBalance;
  storyBalance=function(){return B.kind==='far'?(S.standard||S.veteran||B.standard||B.veteran||farMatches[B.far]?.[5].big?undefined:storyTrainer):tilt()};
+ const rank=()=>B.veteran?2:B.standard?1:0;
  const technique=techniqueDamage;
  techniqueDamage=function(own,dmg,m,preview){
   dmg=technique(own,dmg,m,preview);
   if(rule()==='wind'&&own===tail(B.turn))dmg*=1.2;
+  if(!own&&B?.kind==='far'&&farEdge[B.far])dmg*=farEdge[B.far].hit[rank()];
   return dmg
  };
  // Old Tarry gets up in three goes. A single blow never carries it past one.
@@ -623,7 +626,15 @@ const farWorld=(()=>{
   return farWorld.act(id)
  });
  trainerIntercept=(base=>function(t){return farWorld.step()||!onFar()&&base(t)})(trainerIntercept);
- duelStage=wrap(duelStage,()=>B&&(B.kind==='far'||onFar()),()=>B.far&&farMatches[B.far]?.[4]||(S.far.isle?(farWorld.district()>4?'chorus/bg279.webp':islandArena(3)):islandArena([4,8,8,4,8,4][farWorld.district()])));
+ duelStage=wrap(duelStage,()=>B&&(B.kind==='far'||onFar()),()=>!['squall','vale','tarry'].includes(B.far)&&farWorld.district()<5&&farArt.arena(S.far.isle)||B.far&&farMatches[B.far]?.[4]||(S.far.isle?(farWorld.district()>4?'chorus/bg279.webp':islandArena(3)):islandArena([4,8,8,4,8,4][farWorld.district()])));
+ // Out here the crests are won already. The header counts names for the log.
+ dawnHud=(base=>function(m){
+  const out=base(m);if(!onFar())return out;
+  const art=farArt.badge(S.far.isle),n=farWorld.names.length;
+  return out.replace(/(<span class="fieldRegion"><img alt="" src=")[^"]*/,(_,a)=>a+(art||crestArt(7)))
+   .replace(/<span class="fieldCrests"[^>]*>.*?<\/span>/,'<span class="fieldCrests" title="Names for the log">'+ico('book')+n+'/'+farNames.length+'</span>')
+   .replace('8 of 8 crests',n+' of '+farNames.length+' names in the log')
+ })(dawnHud);
  recents=(base=>function(){if(onFar())return farWorld.journal();if(farWorld.open()&&!S.far&&onMainland()&&!B)return farWorld.invite();return base()})(recents);
  resetQuestRoute=wrap(resetQuestRoute,onFar,()=>{[S.x,S.y]=farWorld.isle().hub;guiding=false;closeUI();save();showMap();toast('Back at the landing')});
  savePlace=(base=>function(d){return !d.battle&&d.area==='far'&&d.far?farIsles[d.far.isle===1?1:0].n:base(d)})(savePlace);

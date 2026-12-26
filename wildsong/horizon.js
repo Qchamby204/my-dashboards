@@ -4,9 +4,13 @@
 // [slant, length, weight] for morning, midday, shower, dusk and night.
 const sunShadow=[[-.82,.4,1.7],[-.34,.26,1.75],[-.3,.22,.8],[.92,.44,1.75],[-.4,.26,1.05]];
 // The coast, the passes, the railway stops and the vaults share one camera.
-// Only the sea floor keeps its own.
-const onDeck=()=>onMainland()||typeof onFar==='function'&&onFar()||['vault','passage','rail','voltridge'].includes(S?.area);
-const underRock=()=>S.area==='vault'||S.area==='voltridge';
+// So do the expeditions: a shore on top, chambers below.
+const onDeck=()=>onMainland()||typeof onFar==='function'&&onFar()||['vault','passage','rail','voltridge','soundings'].includes(S?.area);
+const underRock=()=>S.area==='vault'||S.area==='voltridge'||S.area==='soundings'&&S.soundings?.floor>0;
+// Stillwater is a ninth shore saved under Sunspire's number. It is drawn from
+// Coral Key's rock and water, under a cooler light of its own.
+const stillShore=()=>S.area==='soundings'&&S.soundings?.index===3;
+const rockIsle=()=>stillShore()?1:S.i;
 const coastlineCamera=(()=>{
  const skyline=new Map(),cutouts=new WeakMap();
  let recentSky=-1;
@@ -45,7 +49,7 @@ const coastlineCamera=(()=>{
  function prepare(i){
   if(typeof Image==='undefined')return;
   let im=skyline.get(i);
-  if(!im){im=artLoad(i>99?backdrop(ch().art):'horizon/'+i+'.webp');if(i<99&&typeof wildfrontVisual!=='undefined')wildfrontVisual.warm(i)}
+  if(!im){im=artLoad(i>99?backdrop(books[i-100].art):'horizon/'+i+'.webp');if(i<99&&typeof wildfrontVisual!=='undefined')wildfrontVisual.warm(i)}
   // Keep the current and most recently visited island. Full-resolution
   // artwork remains in the offline worker; never evict during a frame.
   // A revisit to an older island decodes its original image again.
@@ -57,7 +61,7 @@ const coastlineCamera=(()=>{
  }
  const decodedSkies=new WeakMap();
  function sky(t){
-  const {w,h,cx,cy,edge}=this,cave=underRock(),i=cave?S.i+100:S.i;
+  const {w,h,cx,cy,edge}=this,cave=underRock(),i=cave?rockIsle()+100:rockIsle();
   const im=globalThis.farSkin?farArt.horizon():prepare(i),tag=globalThis.farSkin?globalThis.farSkin.sky+!!im?.whole:i;
   // Some decoders report the dimensions while a draw would still be blank.
   // Cache the fallback separately until the painted plate can be drawn.

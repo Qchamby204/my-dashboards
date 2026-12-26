@@ -142,6 +142,24 @@ const farMatches={
  tarry:['Old Tarry',null,[44],80,'chorus/bg279.webp',{big:true,boss:true,rule:'breath'}]
 };
 
+// How hard each big match hits and how long it lasts, against the plain rules,
+// as [Story, Standard, Veteran]. Set by playing each one a few hundred times as
+// a careful player and as one who often forgets to guard or switch. The aim is
+// a climb: Pim is a real test and Old Tarry is the hardest thing out here.
+const farEdge={
+ squall:{hit:[1.1,1.2,1.2],hp:[1.1,1.15,1.15]},
+ hob:{hit:[1,1,.9],hp:[1,1,.95]},
+ bettany:{hit:[1.2,1.3,1.3],hp:[1.15,1.2,1.2]},
+ dunstan:{hit:[1.1,1.2,1.15],hp:[1.05,1.1,1.1]},
+ flock:{hit:[1.2,1.35,1.4],hp:[1.15,1.2,1.2]},
+ hester:{hit:[1.15,1.3,1.13],hp:[1.05,1.12,1.05]},
+ joss:{hit:[1.25,1.4,1.35],hp:[1.15,1.25,1.2]},
+ coil:{hit:[1.1,1.1,1.05],hp:[1.05,1.05,1]},
+ vale:{hit:[1.1,1.2,1.1],hp:[1.05,1.1,1.05]},
+ pim:{hit:[.95,.86,.79],hp:[.98,.95,.9]},
+ tarry:{hit:[1.15,1.12,1.05],hp:[1.15,1.12,1.05]}
+};
+
 // ---- talk ----
 const farNames=[
  // key, isle, name as it goes in the log, what they say about it

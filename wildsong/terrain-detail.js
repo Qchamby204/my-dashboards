@@ -31,7 +31,7 @@ const islandLandscape=(()=>{
  // slow connection. A new sheet invalidates the visible sections once.
  const sheets=['blooms','inlays','surfaces'];
  function paintKey(names){
-  return (ashore()?'':S.area)+names.concat(sheets).map(k=>k+((townArt[k]||swatches[k])?.naturalWidth||0)).join('/')
+  return (ashore()?'':S.area+(S.soundings&&S.area==='soundings'?S.soundings.index+'.'+S.soundings.floor:''))+names.concat(sheets).map(k=>k+((townArt[k]||swatches[k])?.naturalWidth||0)).join('/')
  }
  function ready(sheet){return sheet?.complete&&sheet.naturalWidth&&sheet.naturalHeight}
  function prepare(i){
@@ -50,13 +50,15 @@ const islandLandscape=(()=>{
     townArt[key]=out
    }
   }
-  return [texture(deep()?(i===5?'snow':'ash'):groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
+  return [texture(deep()?(i===5?'snow':'ash'):groundKeys[i],'grass'),(S.area==='soundings'&&deep()?texture('paving','earth'):texture('road','earth')),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
  }
  // Beneath the coast: cut stone under a wash of the island's own rock.
  const deep=()=>typeof underRock==='function'&&underRock(),ashore=()=>typeof onMainland!=='function'||onMainland()||typeof onFar==='function'&&onFar();
  const rock0=['#22356eb8','#14587ab0','#4a1a22b0','#1d4a2cb0','#322a68b0','#5a8fc5a8','#38206ab8','#7a4a1ca0'];
  const gulf=['#0b1c4aa8','#043a5a90','#ff3806ea','#04281cb0','#140f3ab0','#0c3a78a0','#160a38b8','#3a1c0ab0'];
  const vein=['#7fb4ff','#6ff0ff','#ffc21f','#a8ff7a','#ffe45c','#d8fbff','#d79bff','#ffe08a'];
+ const stand=()=>typeof rockIsle==='function'?rockIsle():S.i;
+ const stillPalette=['#0c6a7058','#d8caa24a','#a8c8c040','#063f7470','#7fffe4','#f0fff8','#3c6470','#dfe6c4','#c8fff2'];
  const patterns={};
  function material(z,key,side){
   if(!townArt[key])return;
@@ -314,7 +316,7 @@ const islandLandscape=(()=>{
   }
  }
  function paths(z,road,town,earth,paving,palette){
-  const i=S.i;
+  const i=stand();
   // Broad dry grass fading down to the compacted edge of the path.
   stripe(z,road.line,24,palette[7]+'16',.5);
   stripe(z,road.line,17,palette[7]+'28',.6);
@@ -471,8 +473,8 @@ const islandLandscape=(()=>{
   }
  }
  function section(x,y,names,q=px){
-  const i=S.i,cave=deep(),shore=ashore(),fallback=climates[i],a=x*R,b=y*R;
-  const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:globalThis.farSkin?.palette||palettes[i];
+  const i=stand(),cave=deep(),shore=ashore(),fallback=climates[i],a=x*R,b=y*R;
+  const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:globalThis.farSkin?.palette||(typeof stillShore==='function'&&stillShore()?stillPalette:palettes[i]);
   const image=document.createElement('canvas');
   image.width=image.height=span*q;
   const z=image.getContext('2d'),scale=q/R;
@@ -581,7 +583,7 @@ const islandLandscape=(()=>{
  }
  function tide(t,X,Y,base,left,top,right,bottom,view){
   const u=base;
-  const i=S.i,light=(globalThis.farSkin?.palette||palettes[i])[5];
+  const i=stand(),light=(globalThis.farSkin?.palette||palettes[i])[5];
   c.save();c.lineCap='round';c.strokeStyle=light;c.lineWidth=.037*u;
   const molten=i===2;
   // The perspective camera supplies a wider bound at its far edge.
@@ -619,7 +621,7 @@ const islandLandscape=(()=>{
   c.restore()
  }
  function draw(t,X,Y,u,current,view){
-  const i=S.i;
+  const i=stand();
   const names=prepare(i);
   const beach=regionalArt(i,'coast'),pebble=regionalArt(i,'rock');
   const ready=paintKey(names)+(typeof landforms!=='undefined'&&landforms.ready(i)?'/bluff'+i:'');
@@ -655,7 +657,7 @@ const islandLandscape=(()=>{
  // tiles, kept apart from the ones underfoot.
  let sheet=null,sheetKey='';
  function aerial(z,X,Y,s,x0,y0,w,h){
-  const names=prepare(S.i),q=Math.max(10,Math.min(48,Math.ceil(s*1.05)));
+  const names=prepare(stand()),q=Math.max(10,Math.min(48,Math.ceil(s*1.05)));
   const key=[S.i,S.area,globalThis.farSkin?.sky,q,paintKey(names),typeof landforms!=='undefined'&&landforms.ready(S.i)].join('|');
   if(key!==sheetKey){sheet=new Map();sheetKey=key}
   for(let y=Math.floor(y0/span)*span;y<y0+h;y+=span)for(let x=Math.floor(x0/span)*span;x<x0+w;x+=span){
