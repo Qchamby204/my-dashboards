@@ -1,5 +1,5 @@
 'use strict';
-const keyCoast=()=>onMainland()&&S.i===1;
+const keyCoast=()=>onMainland()&&!farSkin&&S.i===1;
 const reefState=()=>S.coral??={};
 const keyArt=(i,g='p')=>'coral/'+g+i+'.webp';
 const keyHabitats=['Coral Key • Turtle nursery','Evolve Tidelit at Lv. 16','Coral Key • High tide','Evolve Flitfin at Lv. 17','Coral Key • Low tide','Evolve Cupkin at Lv. 19','Coral Key • Starlit reef','Evolve Jellume at Lv. 20','Coral Key • Complete The Borrowed Sea, earn the Shell Crest and find three stars beneath the reef.'];

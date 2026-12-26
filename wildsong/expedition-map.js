@@ -111,7 +111,7 @@ const expeditionMap=(()=>{
   z.save();z.beginPath();z.rect(left,top,w*s,h*s);z.clip();
   z.fillStyle='#294962';z.fillRect(left,top,w*s,h*s);
   const painted=typeof onDeck==='function'&&onDeck()&&typeof islandLandscape!=='undefined'&&!!islandLandscape.aerial;
-  if(painted)paintLand(z);
+  if(painted){if(typeof onFar==='function'&&onFar()&&globalThis.farInside)farInside(()=>paintLand(z));else paintLand(z)}
   else for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){
    z.fillStyle=palette[terrain(x,y)]||'#5c927b';z.fillRect(X(x)-s/2,Y(y)-s/2,s+.45,s+.45);
    if(!passable(x,y)&&!['~','X','^'].includes(terrain(x,y))){

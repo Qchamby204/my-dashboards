@@ -5,7 +5,7 @@
 const sunShadow=[[-.82,.4,1.7],[-.34,.26,1.75],[-.3,.22,.8],[.92,.44,1.75],[-.4,.26,1.05]];
 // The coast, the passes, the railway stops and the vaults share one camera.
 // Only the sea floor keeps its own.
-const onDeck=()=>onMainland()||['vault','passage','rail','voltridge'].includes(S?.area);
+const onDeck=()=>onMainland()||typeof onFar==='function'&&onFar()||['vault','passage','rail','voltridge'].includes(S?.area);
 const underRock=()=>S.area==='vault'||S.area==='voltridge';
 const coastlineCamera=(()=>{
  const skyline=new Map(),cutouts=new WeakMap();
@@ -58,7 +58,7 @@ const coastlineCamera=(()=>{
  const decodedSkies=new WeakMap();
  function sky(t){
   const {w,h,cx,cy,edge}=this,cave=underRock(),i=cave?S.i+100:S.i;
-  const im=prepare(i);
+  const im=globalThis.farSkin?farArt.horizon():prepare(i),tag=globalThis.farSkin?globalThis.farSkin.sky+!!im?.whole:i;
   // Some decoders report the dimensions while a draw would still be blank.
   // Cache the fallback separately until the painted plate can be drawn.
   if(im?.decode&&!decodedSkies.has(im)){
@@ -67,7 +67,7 @@ const coastlineCamera=(()=>{
    im.decode().then(settle,settle)
   }
   const ready=!!im?.naturalWidth&&im.complete!==false&&decodedSkies.get(im)!==false;
-  const colour=cave?gloom[i-100]:colours[i];
+  const colour=globalThis.farSkin?.tone||(cave?gloom[i-100]:colours[i]);
   const height=edge+h*.059;
   const width=Math.max(w*1.06,height*(cave?Math.max(1.2,(im?.naturalWidth||16)/(im?.naturalHeight||9)):3.69));
   // The skyline slides much more slowly than the town. The landmark stays
@@ -76,7 +76,7 @@ const coastlineCamera=(()=>{
   const pan=Math.tanh((cx-south())/26)*Math.min(w*.21,width*.16);
   const sx=clamp(w-width,w*.522-landmark*width-pan,0);
   const sy=height*(.018+.026*Math.sin(cy*.064));
-  if(!currentSky||currentSky.index!==i||currentSky.ready!==ready||currentSky.height!==height||currentSky.width!==width){
+  if(!currentSky||currentSky.index!==tag||currentSky.ready!==ready||currentSky.height!==height||currentSky.width!==width){
    const board=canvasOf(Math.min(1880,width*1.7),Math.min(700,height*1.75));
    const z=board.getContext('2d'),a=board.width,b=board.height;
    const bg=z.createLinearGradient(0,0,0,b);bg.addColorStop(0,'#3d88ce');bg.addColorStop(.6,colour);bg.addColorStop(1,'#fff6d9');z.fillStyle=bg;z.fillRect(0,0,a,b);
@@ -84,7 +84,7 @@ const coastlineCamera=(()=>{
    const fade=z.createLinearGradient(0,0,0,b);
    fade.addColorStop(0,'#fff');fade.addColorStop(Math.min(.78,edge/height+.03),'#fff');fade.addColorStop(.80,'#ffffff83');fade.addColorStop(.92,'#ffffff16');fade.addColorStop(1,'#ffffff00');
    z.globalCompositeOperation='destination-in';z.fillStyle=fade;z.fillRect(0,0,a,b);
-   currentSky={board,index:i,ready,height,width}
+   currentSky={board,index:tag,ready,height,width}
   }
   const mist=c.createLinearGradient(0,edge-14,0,edge+h*.148);
   mist.addColorStop(0,colour+'ff');mist.addColorStop(.24,colour+'db');mist.addColorStop(.56,colour+'28');mist.addColorStop(1,colour+'00');
@@ -92,6 +92,7 @@ const coastlineCamera=(()=>{
   const rect={x:sx,y:Math.min(-1,-sy),width,height:height+Math.max(1,sy)};
   c.drawImage(currentSky.board,rect.x,rect.y,rect.width,rect.height);
   if(!ready)return;
+  if(globalThis.farSkin)return farArt.skyMotion(t,rect);
   if(!cave)skylineMotion.paint(c,t,i,rect,{hour:coastHour(),weather:skyHere(),dark:darkVoltridge(),still:motionLow})
  }
  function ground(get,span,px){

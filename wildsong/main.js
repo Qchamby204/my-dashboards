@@ -50,7 +50,7 @@ function talk(who,id,text,ok,callback,leave=null){
 }
 function msg(title,text,act=closeUI,label='Continue'){nextScene=()=>{closeUI();act()};modal(title,'<div class="center">'+text+'</div>'+btn(label,'nextScene()','primary wide mt'),null)}
 function save(){
- if(!S||saveChangedElsewhere)return;S.lastPlayed=Date.now();try{const raw=JSON.stringify(S);localStorage.setItem(key,raw);canSave=true;recordCheckpoint(S,raw)}catch{if(canSave)toast('Browser storage unavailable. Use Menu to export a backup.');canSave=false}
+ if(!S||saveChangedElsewhere)return;S.lastPlayed=Date.now();try{const raw=packSave(S);localStorage.setItem(key,raw);canSave=true;recordCheckpoint(S,raw)}catch{if(canSave)toast('Browser storage unavailable. Use Menu to export a backup.');canSave=false}
 }
 function loadGame(){const {d}=readJourney(key);if(!d)return null;try{return retainSlot(d)}catch{return null}}
 function register(id,owned=true){perm(S.seen,id);if(owned){perm(S.caught,id);if(S.grassSearch?.id===id)delete S.grassSearch}}

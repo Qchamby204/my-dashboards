@@ -1,7 +1,7 @@
 'use strict';
 const onVoltridgeRoute=()=>S?.i===4&&S.area==='voltridge';
 const voltridgeChoice=(d=S)=>[0,1].includes(d?.chapter?.[4]?.choice)?d.chapter[4].choice:null;
-const darkVoltridge=()=>S?.i===4&&voltridgeChoice()===0&&!railMode();
+const darkVoltridge=()=>S?.i===4&&!farSkin&&voltridgeChoice()===0&&!railMode();
 const voltComplete=()=>has('voltEvidence',4);
 const voltSteps=[
  [
@@ -171,7 +171,7 @@ function voltWitness(){
   },closeUI)
 }
 function voltLight(t,X,Y,u){
- if(S.i!==4||voltridgeChoice()===null||railMode()||vaultMode)return;
+ if(S.i!==4||farSkin||voltridgeChoice()===null||railMode()||vaultMode)return;
  const dark=darkVoltridge(),w=innerWidth,h=innerHeight;
  if(dark){c.fillStyle=onVoltridgeRoute()?'#020929ad':'#06122a88';c.fillRect(0,0,w,h)}
  c.save();c.globalCompositeOperation='screen';

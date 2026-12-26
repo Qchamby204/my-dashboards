@@ -15,7 +15,7 @@ const pathNames=[
 const routeArt=i=>'trailbg/'+i+'.webp';
 const iconsByRoute=['Bell tower','Hoist','Kiln','Tree house','Turbine','Ice cave','Shrine','Observatory'];
 const routeClear=()=>S.i===4&&voltridgeChoice()!==null&&!has('voltLegacy')?voltComplete()||has('deep')||S.crests>S.i:has('rescue')||has('legacyRoad')||has('deep')||S.crests>S.i;
-const ridable=()=>onSounding()?canReachOutcrop():!vaultMode&&!railMode()&&!onVoltridgeRoute()&&S?.area!=='vault';
+const ridable=()=>onSounding()?canReachOutcrop():!vaultMode&&!railMode()&&!onVoltridgeRoute()&&S?.area!=='vault'&&!onFar();
 const mount=()=>ridable()?S.ride||'':'';
 const mountRoster=[['run',41,0,'Run','Race along trails on Rimefang.'],['swim',9,1,'Swim','Cross the water and reach hidden reefs on Tidalis.'],['fly',11,3,'Fly','Soar over water and treetops to high nests on Redgale.']];
 const rideFrames={},landmarkArt=[];

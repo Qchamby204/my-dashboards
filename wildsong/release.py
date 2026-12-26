@@ -50,6 +50,13 @@ for item in sorted(here.rglob('*')):
     if name.startswith('voices/') and not re.fullmatch(r'voices/[45](?:-attack)?\.webp',name):continue
     if name not in [n.split('?')[0] for n in names]:
         names.append(name+'?v='+digest(name)[:12] if name.startswith(('wayhouses/','captains/','landforms/')) else name)
+# Paintings for the Lee are optional. List the ones that exist, so the game asks
+# only for files that are there and draws the rest itself.
+(here/'far').mkdir(exist_ok=True)
+paintings={p.stem:p.name for p in sorted((here/'far').iterdir()) if p.suffix in ('.webp','.jpg','.png')}
+(here/'far'/'index.json').write_text(json.dumps({'files':paintings},indent=1)+'\n')
+for item in ['far/index.json']+['far/'+n for n in paintings.values()]:
+    if item not in [n.split('?')[0] for n in names]:names.append(item)
 data=json.loads((here/'art-index.json').read_text())
 # Keep historic packs in source, but skip retired drawings on device.
 if 'roster/282.webp' in data['art']:

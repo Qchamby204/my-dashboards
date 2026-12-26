@@ -18,7 +18,7 @@ function pavilion(){
  const s=S.soundings;
  modal('Battle Pavilion',`<div class="stack">${surveyBanner(3,'The open season','Stillwater · Champion league')}
  <p>Pick a challenge. Your team rests before every match. Your record travels with you.</p>
- ${[['crest','Keeper rematches',medalTotal()+' of 8 seals · Lv. 60','keeperList()'],['star','Battle Frontier','Streak '+s.streak+' · Best '+s.best+' · No bag',"matchCard('frontier')"],['team','Stillwater Cup',cupRounds[s.round]+' · '+s.cups+' titles',"matchCard('cup')"]].map(([icon,title,n,action])=>`<button class="northEntry" onclick="${action}">${ico(icon)}<span><b>${title}</b><small>${n}</small></span>${ico('arrow')}</button>`).join('')}
+ ${[['crest','Keeper rematches',medalTotal()+' of 8 seals · Lv. '+peerLevel(),'keeperList()'],['star','Battle Frontier','Streak '+s.streak+' · Best '+s.best+' · No bag',"matchCard('frontier')"],['team','Stillwater Cup',cupRounds[s.round]+' · '+s.cups+' titles',"matchCard('cup')"]].map(([icon,title,n,action])=>`<button class="northEntry" onclick="${action}">${ico(icon)}<span><b>${title}</b><small>${n}</small></span>${ico('arrow')}</button>`).join('')}
  ${btn('Explore Stillwater','closeUI()','small')}</div>`)
 }
 function keeperList(){
@@ -30,17 +30,17 @@ function exhibition(event,i){
  const s=S.soundings;
  if(event==='frontier'){
   const [title,face,field,ids]=frontierHosts[s.streak%frontierHosts.length];
-  return {event,title,face,field,ids,lv:Math.min(60,56+s.streak),label:'Battle Frontier · Match '+(s.streak+1),note:'No bag items. A loss ends the streak. Win a Prism crystal after every third match.'}
+  return {event,title,face,field,ids,lv:Math.min(peerLevel(),peerLevel()-4+s.streak),label:'Battle Frontier · Match '+(s.streak+1),note:'No bag items. A loss ends the streak. Win a Prism crystal after every third match.'}
  }
  if(event==='returnHall'&&Number.isInteger(i)&&areas[i]){
-  const encore=keeperEncore(i,60),ace=encore.pop(),ids=[...new Set([...encore,...frontierHosts.find(a=>a[2]===i)[3]])].filter(n=>n!==ace).slice(0,5);
+  const encore=keeperEncore(i,peerLevel()),ace=encore.pop(),ids=[...new Set([...encore,...frontierHosts.find(a=>a[2]===i)[3]])].filter(n=>n!==ace).slice(0,5);
   ids.push(ace);
-  return {event,field:i,face:i+8,ids,title:'Keeper '+areas[i].keeper,label:areas[i].crest+' seal',lv:60,note:keeperAdvice(i)}
+  return {event,field:i,face:i+8,ids,title:'Keeper '+areas[i].keeper,label:areas[i].crest+' seal',lv:peerLevel(),note:keeperAdvice(i)}
  }
  if(event==='cup'){
-  const r=(s.round+s.cups)%3,ids=rivalRoster(r).ids.map(id=>{while(ev[id]&&ev[id]<=60)id++;return id});
+  const r=(s.round+s.cups)%3,ids=rivalRoster(r).ids.map(id=>{while(ev[id]&&ev[id]<=peerLevel())id++;return id});
   const last=rivalRecord(r).last;
-  return {event,field:[0,3,6][r],r,ids,lv:58+s.round,label:'Stillwater Cup · '+cupRounds[s.round],title:rivals[r].name,note:'“'+(last==='win'?rivals[r].lost:last==='loss'?rivals[r].won:rivals[r].opener)+'” '+rivals[r].plan}
+  return {event,field:[0,3,6][r],r,ids,lv:peerLevel()-2+s.round,label:'Stillwater Cup · '+cupRounds[s.round],title:rivals[r].name,note:'“'+(last==='win'?rivals[r].lost:last==='loss'?rivals[r].won:rivals[r].opener)+'” '+rivals[r].plan}
  }
 }
 function matchCard(event,i=-1){

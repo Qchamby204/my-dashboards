@@ -125,7 +125,7 @@ function teamUI(){
  const active=B?B.ally===i:m===lead(),disabled=B&&(!m.hp||active),t=affinity[m.id];
  const effect=B?bestMatchup(m):1;
  return `<button class="companion ${m.glow?'glow':''} ${active?'active':''}" style="--tone:${cols[t]}" onclick="${B?"turn('swap',"+i+")":"detail("+i+")"}" ${disabled?'disabled':''}><div class="partnerArt">${img(m.id)}${active?'<span>Lead</span>':''}</div><div class="grow"><div class="line"><b>${name(m)}</b><small>Lv. ${m.lv}</small></div>${hpbar(m)}<div class="line">${type(t)}<small>${m.hp?m.hp+' / '+maxhp(m):'Fainted'}</small></div>
- ${B?'<small>'+(effect>1?'Has a strong move':effect===0?'Out of attacks':effect<1?'Attacks resisted':'Neutral matchup')+'</small>'+switchReadout(m):'<div class="partnerXP"><i style="width:'+m.xp+'%"></i></div><small>'+(m.lv===60?'Max level':(100-m.xp)+' XP to level up')+(ev[m.id]?' • Evolves at '+ev[m.id]:'')+'</small><small class="infoTag">'+(m.nick?names[m.id]+' • ':'')+(instincts[m.instinct]?.[0]||'')+(keepsakes[m.relic]?' • '+keepsakes[m.relic][0]:'')+'</small>'}</div></button>`
+ ${B?'<small>'+(effect>1?'Has a strong move':effect===0?'Out of attacks':effect<1?'Attacks resisted':'Neutral matchup')+'</small>'+switchReadout(m):'<div class="partnerXP"><i style="width:'+m.xp+'%"></i></div><small>'+(m.lv===levelCap()?'Max level':(100-m.xp)+' XP to level up')+(ev[m.id]?' • Evolves at '+ev[m.id]:'')+'</small><small class="infoTag">'+(m.nick?names[m.id]+' • ':'')+(instincts[m.instinct]?.[0]||'')+(keepsakes[m.relic]?' • '+keepsakes[m.relic][0]:'')+'</small>'}</div></button>`
  }).join('');
  modal(forced?'Next wildling':'Party • '+party().length+(B?.squad?'/3':'/6'),'<div class="stack"><small>'+intro+'</small>'+(B&&!forced?switchPlan():'')+'<div class="teamRows">'+cards+'</div>'+(B?'':btn(ico('heart')+' Companions','companions()','small sea')+'<div class="grid partyActions">'+btn('Reserve • '+S.reserve.length,'reserveUI()','small sea',!S.reserve.length)+btn(ico('book')+' Field guide','guideUI()','small')+'</div>')+'</div>',forced?null:closeUI,true)
 }
@@ -139,7 +139,7 @@ function gainBars(gains){
  if(!gains?.some(Boolean))return '';
  return '<div class="expWrap">'+gains.map((xp,i)=>{
  const m=party()[i];
- return '<div class="expBit" title="'+name(m)+'">'+img(m.id)+'<div class="partnerXP"><i style="width:'+(m.lv===60?100:m.xp)+'%"></i></div><small>'+(xp?'+'+xp:'MAX')+'</small></div>'
+ return '<div class="expBit" title="'+name(m)+'">'+img(m.id)+'<div class="partnerXP"><i style="width:'+(m.lv===levelCap()?100:m.xp)+'%"></i></div><small>'+(xp?'+'+xp:'MAX')+'</small></div>'
  }).join('')+'</div><small>Party XP</small>'
 }
 function ringOption(k){

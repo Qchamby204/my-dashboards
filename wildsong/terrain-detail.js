@@ -53,7 +53,7 @@ const islandLandscape=(()=>{
   return [texture(deep()?(i===5?'snow':'ash'):groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
  }
  // Beneath the coast: cut stone under a wash of the island's own rock.
- const deep=()=>typeof underRock==='function'&&underRock(),ashore=()=>typeof onMainland!=='function'||onMainland();
+ const deep=()=>typeof underRock==='function'&&underRock(),ashore=()=>typeof onMainland!=='function'||onMainland()||typeof onFar==='function'&&onFar();
  const rock0=['#22356eb8','#14587ab0','#4a1a22b0','#1d4a2cb0','#322a68b0','#5a8fc5a8','#38206ab8','#7a4a1ca0'];
  const gulf=['#0b1c4aa8','#043a5a90','#ff3806ea','#04281cb0','#140f3ab0','#0c3a78a0','#160a38b8','#3a1c0ab0'];
  const vein=['#7fb4ff','#6ff0ff','#ffc21f','#a8ff7a','#ffe45c','#d8fbff','#d79bff','#ffe08a'];
@@ -260,7 +260,7 @@ const islandLandscape=(()=>{
   oval(z,0,-.35,10.8,10.8,'#ffdc93');
   oval(z,0,0,9.3,9.3,'#2b3846');
   oval(z,0,.6,8.5,8.5,enamel[i]);
-  inset(z,emblems[i],'#ffedb2');
+  inset(z,emblems[globalThis.farSkin?.emblem??i],'#ffedb2');
   z.restore()
  }
  function junction(z,x,y,i){
@@ -289,7 +289,7 @@ const islandLandscape=(()=>{
    for(const s of [-1,1])z.fillRect(11*s-.5,-18,1,29);
    // Outside Bellhaven, the service plaques already show a heart or a bag.
    // Repeat the island crest there instead, with the same colour as its plaque.
-   const mark=i&&id!=='home'?emblems[i]:doorwayGlyphs[id]||emblems[i];
+   const mark=i&&id!=='home'?emblems[globalThis.farSkin?.emblem??i]:doorwayGlyphs[id]||emblems[globalThis.farSkin?.emblem??i];
    inset(z,mark,'#ffedb9');
    z.fillStyle='#fff1cf32';
    for(let row=-17;row<=10;row+=2)z.fillRect(-14,row,28,.55);
@@ -472,7 +472,7 @@ const islandLandscape=(()=>{
  }
  function section(x,y,names,q=px){
   const i=S.i,cave=deep(),shore=ashore(),fallback=climates[i],a=x*R,b=y*R;
-  const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:palettes[i];
+  const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:globalThis.farSkin?.palette||palettes[i];
   const image=document.createElement('canvas');
   image.width=image.height=span*q;
   const z=image.getContext('2d'),scale=q/R;
@@ -495,6 +495,7 @@ const islandLandscape=(()=>{
    if(terrain(Math.floor((cx-du*6)/R),Math.floor((cy-dv*6)/R))===':')continue;
    bloom(z,i,cx-du*5,cy-dv*4+3,13+r*12,rd(cx+5,cy-2))
   }
+  if(globalThis.farSkin)farArt.bed(z,x,y,span);
   const road=contour(x,y,cells.road,5.5,true);
   const paved=contour(x,y,cells.paved,1.4);
   if(land.rim.length){z.save();z.clip(land.line)}
@@ -535,11 +536,11 @@ const islandLandscape=(()=>{
   if(ready(swatches.inlays)){
    const medal=square&&typeof townscape!=='undefined'&&townscape.medal(i);
    if(medal)inlay(z,i,(medal[0]+.5)*R,(medal[1]+.5)*R,medal[2]*R);
-   if(typeof islandPlans!=='undefined')for(let k of [0,2,3,4]){
+   if(typeof islandPlans!=='undefined'&&!globalThis.farSkin)for(let k of [0,2,3,4]){
     const [u,v]=islandPlans[i][k];
     if(u>=x-2&&u<x+span+2&&v>=y-2&&v<y+span+2)inlay(z,i,(u+.5)*R,(v+.5)*R,2.8*R)
    }
-  }else{
+  }else if(!globalThis.farSkin){
    if(square)harbourRose(z,(south()+.5)*R,42.5*R);
    paintDistricts(z)
   }
@@ -548,6 +549,7 @@ const islandLandscape=(()=>{
   if(keyCoast())pearlPaving(z);
   if(cinderCoast())cinderPaving(z);
   if(atFern())fernStones(z);
+  if(globalThis.farSkin)farArt.steps(z,x,y,span);
   thresholds(z,x,y,i);
   if(typeof townscape!=='undefined')townscape.paint(z,x,y,span,i);
   }
@@ -579,7 +581,7 @@ const islandLandscape=(()=>{
  }
  function tide(t,X,Y,base,left,top,right,bottom,view){
   const u=base;
-  const i=S.i,light=palettes[i][5];
+  const i=S.i,light=(globalThis.farSkin?.palette||palettes[i])[5];
   c.save();c.lineCap='round';c.strokeStyle=light;c.lineWidth=.037*u;
   const molten=i===2;
   // The perspective camera supplies a wider bound at its far edge.
@@ -654,7 +656,7 @@ const islandLandscape=(()=>{
  let sheet=null,sheetKey='';
  function aerial(z,X,Y,s,x0,y0,w,h){
   const names=prepare(S.i),q=Math.max(10,Math.min(48,Math.ceil(s*1.05)));
-  const key=[S.i,S.area,q,paintKey(names),typeof landforms!=='undefined'&&landforms.ready(S.i)].join('|');
+  const key=[S.i,S.area,globalThis.farSkin?.sky,q,paintKey(names),typeof landforms!=='undefined'&&landforms.ready(S.i)].join('|');
   if(key!==sheetKey){sheet=new Map();sheetKey=key}
   for(let y=Math.floor(y0/span)*span;y<y0+h;y+=span)for(let x=Math.floor(x0/span)*span;x<x0+w;x+=span){
    const k=x+','+y;let tile=sheet.get(k);if(!tile)sheet.set(k,tile=section(x,y,names,q));

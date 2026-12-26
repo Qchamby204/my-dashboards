@@ -41,7 +41,7 @@ const skyKey=()=>!!S.flags.coda&&[51,52,53].every(pact);
 const eligible=z=>S.crests>=z.crest&&(z.id!==54||skyKey());
 const lairArt=id=>id>=276?'chorus/bg'+id+'.webp':id===141?canopyArt(7):id===132?coalArt(7,'r'):id===123?keyArt(7,'r'):'lairs/'+id+'.webp';
 const legendFight=()=>B?.kind==='legend';
-const legendLevel=z=>Math.min(60,Math.max(z.base,...S.team.map(m=>m.lv)));
+const legendLevel=z=>Math.min(levelCap(),Math.max(z.base,...S.team.map(m=>m.lv)));
 function taleNews(i){
  const z=localLegend(i);
  return z&&z.id!==54?[[i+8,'There’s one more story I ought to tell you. '+z.rumour+' I wrote it in your Guide under Legends.']]:[]

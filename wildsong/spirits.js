@@ -98,7 +98,7 @@ function stageFaces(face,opts,bg,line,r){
  const frame=$('castFrame'),marker=storyPortrait(face,line,opts,bg),animal=opts.partner;
  const key=marker+' '+animal;
  if(!placeCast(frame,face,opts,bg,line,r)&&r.face!==key){
-  frame.className=(/^(?:faces|players)\//.test(marker)?'closeup':'')+(animal?' withPartner':'');
+  frame.className=(/^(?:(?:faces|players)\/|blob:)|\/far\//.test(marker)?'closeup':'')+(animal?' withPartner':'');
   frame.innerHTML=actorPicture(face,marker,true)+(animal?img(animal,'scenePet'):'');
   r.face=key
  }

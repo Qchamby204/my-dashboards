@@ -1,6 +1,6 @@
 'use strict';
 // The six groves share the original coast, including its terrain, trainer flags and ferry.
-const atFern=()=>onMainland()&&S.i===3;
+const atFern=()=>onMainland()&&!farSkin&&S.i===3;
 const grove=()=>S.fern??={};
 const canopyArt=(k,p='r')=>'fern/'+p+k+'.webp';
 const fernHomes=['Fern nursery • Ferns','Raise Niblit to Lv. 27','Suncomb farm • Hives','Raise Bumblet to Lv. 28','Wishing Mill • Falls','Raise Ottle to Lv. 30','Caplight • Mushrooms','Raise Spuddle to Lv. 29','Fernwild • Find four petals in the treetops and return to the Hollow Crown with the Grove Crest.'];

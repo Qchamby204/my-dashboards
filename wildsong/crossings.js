@@ -171,7 +171,7 @@ function totalRoad(){return areas.reduce((a,_,i)=>a+roadScore(i),0)}
 function trainerApproach(j,forward=null){
  if(j>=20)return roadPatrol.approach(j,forward);
  const d=trainerData(j),rematch=has('trainer'+j+'-'),i=S.i;
- const level=rematch?lim(Math.max(lead().lv,locationData().l+4),1,60):locationData().l+(j>=14?j-14:j>=8?[0,1,2,3,2,2][j-8]:j===5?-1:j===6?3:j===7?1:j===0?1:j===1?0:j-1);
+ const level=rematch?lim(Math.max(lead().lv,locationData().l+4),1,levelCap()):locationData().l+(j>=14?j-14:j>=8?[0,1,2,3,2,2][j-8]:j===5?-1:j===6?3:j===7?1:j===0?1:j===1?0:j-1);
  const squad=rematch?[...d.ids,starBases(i)[j%starBases(i).length]].map(id=>{while(ev[id]&&ev[id]<=level)id++;return id}):d.ids;
  const chapter=chapterState();chapter.challenger=j;chapter.resumeRoute=forward||null;
  const welcome=j>=14&&i===3?(rows,end,label)=>fernStory(fernCoach(j).room,rows,end,label):j>=14&&i===2?(rows,end,label)=>coalScene(coalTrainer(j).room,rows,end,label):j>=14?(rows,end,label)=>reefStory(j-13,rows,end,label):sceneOnTrail;
