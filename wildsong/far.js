@@ -586,7 +586,7 @@ const farWorld=(()=>{
    (far().isle===0&&mark('bell')?'<small>'+(far().turn?'The sea leans east. The western flats are dry.':'The sea leans west. The eastern flats are dry.')+' Pale water marks the sand that comes and goes.</small>':'')+
    '<div class="localMap farMap" style="aspect-ratio:'+W+'/'+H+'"><canvas id="miniTerrain"></canvas>'+defs.map((p,j)=>'<button aria-label="'+p.label+'" title="'+p.label+'" class="pin '+(p.id===objective()?'mainpin':'')+'" onclick="go(\''+p.id+'\')">'+pinOf(p,j)+'</button>').join('')+'<i class="you" style="left:'+100*(S.x+.5)/W+'%;top:'+100*(S.y+.5)/H+'%"></i></div>'+
    '<div class="waypoints">'+defs.map((p,j)=>'<button class="'+(p.id===objective()?'nextPlace':'')+'" onclick="go(\''+p.id+'\')"><b>'+pinOf(p,j)+'</b> '+p.label+'</button>').join('')+'</div></div>',closeUI,true);
-  const mini=$('miniTerrain');mini.width=W*6;mini.height=H*6;const z=mini.getContext('2d');z.fillStyle=far().isle?'#4f93a6':'#5b8fa8';z.fillRect(0,0,mini.width,mini.height);z.drawImage?.(ground,0,0);
+  const mini=$('miniTerrain');mini.width=W*6;mini.height=H*6;const z=mini.getContext('2d');z.fillStyle=far().isle?'#4f93a6':'#5b8fa8';z.fillRect(0,0,mini.width,mini.height);z.drawImage?.(ground,0,0,mini.width,mini.height);
   if(!mini.clientWidth)return;
   const pins=chartPins(defs,mini.clientWidth),buttons=mini.parentNode.querySelectorAll('.pin');
   pins.forEach(([u,v],j)=>{buttons[j].style.left=u*100/W+'%';buttons[j].style.top=v*100/H+'%'})
