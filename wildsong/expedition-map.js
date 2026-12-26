@@ -110,7 +110,7 @@ const expeditionMap=(()=>{
   z.fillStyle='#122b3a';z.fillRect(0,0,...dims);
   z.save();z.beginPath();z.rect(left,top,w*s,h*s);z.clip();
   z.fillStyle='#294962';z.fillRect(left,top,w*s,h*s);
-  const painted=typeof onMainland==='function'&&onMainland()&&typeof islandLandscape!=='undefined'&&!!islandLandscape.aerial;
+  const painted=typeof onDeck==='function'&&onDeck()&&typeof islandLandscape!=='undefined'&&!!islandLandscape.aerial;
   if(painted)paintLand(z);
   else for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){
    z.fillStyle=palette[terrain(x,y)]||'#5c927b';z.fillRect(X(x)-s/2,Y(y)-s/2,s+.45,s+.45);

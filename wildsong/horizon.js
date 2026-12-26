@@ -3,8 +3,10 @@
 // pathfinder, world clock and saves continue to use the original tile grid.
 // [slant, length, weight] for morning, midday, shower, dusk and night.
 const sunShadow=[[-.82,.4,1.7],[-.34,.26,1.75],[-.3,.22,.8],[.92,.44,1.75],[-.4,.26,1.05]];
-// The coast and the vault beneath it share one camera.
-const onDeck=()=>onMainland()||S?.area==='vault';
+// The coast, the passes, the railway stops and the vaults share one camera.
+// Only the sea floor keeps its own.
+const onDeck=()=>onMainland()||['vault','passage','rail','voltridge'].includes(S?.area);
+const underRock=()=>S.area==='vault'||S.area==='voltridge';
 const coastlineCamera=(()=>{
  const skyline=new Map(),cutouts=new WeakMap();
  let recentSky=-1;
@@ -55,7 +57,7 @@ const coastlineCamera=(()=>{
  }
  const decodedSkies=new WeakMap();
  function sky(t){
-  const {w,h,cx,cy,edge}=this,cave=S.area==='vault',i=cave?S.i+100:S.i;
+  const {w,h,cx,cy,edge}=this,cave=underRock(),i=cave?S.i+100:S.i;
   const im=prepare(i);
   // Some decoders report the dimensions while a draw would still be blank.
   // Cache the fallback separately until the painted plate can be drawn.

@@ -185,13 +185,17 @@ function coastPattern(k,n,ctx){
  if(!townArt[k]?.naturalWidth)return null;
  const key=k+n;
  if(!surfacePatterns[key]){
-  const p=document.createElement('canvas');p.width=p.height=2*n;const z=p.getContext('2d');
+  // Keep the drawing's own detail. The tiles are painted finer than the
+  // world grid, so a pattern cut to grid size would blur every surface.
+  const art=townArt[k],fine=typeof DOMMatrix==='function'?Math.max(1,Math.min(3,art.naturalWidth/n)):1,m=Math.round(n*fine),mirror=k!=='landscape-lava';
+  const p=document.createElement('canvas');p.width=p.height=(mirror?2:1)*m;const z=p.getContext('2d');
   z.imageSmoothingQuality='high';
-  for(let dx of [1,-1])for(let dy of [1,-1]){
-   z.setTransform(dx,0,0,dy,dx<0?2*n:0,dy<0?2*n:0);
-   z.drawImage(townArt[k],0,0,n,n)
+  for(let dx of mirror?[1,-1]:[1])for(let dy of mirror?[1,-1]:[1]){
+   z.setTransform(dx,0,0,dy,dx<0?2*m:0,dy<0?2*m:0);
+   z.drawImage(art,0,0,m,m)
   }
-  surfacePatterns[key]=ctx.createPattern(p,'repeat')
+  const made=surfacePatterns[key]=ctx.createPattern(p,'repeat');
+  if(fine>1)made?.setTransform?.(new DOMMatrix([n/m,0,0,n/m,0,0]))
  }
  return surfacePatterns[key]
 }

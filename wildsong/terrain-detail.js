@@ -31,7 +31,7 @@ const islandLandscape=(()=>{
  // slow connection. A new sheet invalidates the visible sections once.
  const sheets=['blooms','inlays','surfaces'];
  function paintKey(names){
-  return (S.area==='vault'?'cave':'')+names.concat(sheets).map(k=>k+((townArt[k]||swatches[k])?.naturalWidth||0)).join('/')
+  return (ashore()?'':S.area)+names.concat(sheets).map(k=>k+((townArt[k]||swatches[k])?.naturalWidth||0)).join('/')
  }
  function ready(sheet){return sheet?.complete&&sheet.naturalWidth&&sheet.naturalHeight}
  function prepare(i){
@@ -50,10 +50,10 @@ const islandLandscape=(()=>{
     townArt[key]=out
    }
   }
-  return [texture(S.area==='vault'?(i===5?'snow':'ash'):groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
+  return [texture(deep()?(i===5?'snow':'ash'):groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
  }
  // Beneath the coast: cut stone under a wash of the island's own rock.
- const deep=()=>S.area==='vault';
+ const deep=()=>typeof underRock==='function'&&underRock(),ashore=()=>typeof onMainland!=='function'||onMainland();
  const rock0=['#22356eb8','#14587ab0','#4a1a22b0','#1d4a2cb0','#322a68b0','#5a8fc5a8','#38206ab8','#7a4a1ca0'];
  const gulf=['#0b1c4aa8','#043a5a90','#ff3806ea','#04281cb0','#140f3ab0','#0c3a78a0','#160a38b8','#3a1c0ab0'];
  const vein=['#7fb4ff','#6ff0ff','#ffc21f','#a8ff7a','#ffe45c','#d8fbff','#d79bff','#ffe08a'];
@@ -457,8 +457,21 @@ const islandLandscape=(()=>{
   const at=(a,b)=>masks[(b-top)*side+a-left];
   return {dry:(a,b)=>(at(a,b)&1)!==0,road:(a,b)=>(at(a,b)&2)!==0,paved:(a,b)=>(at(a,b)&4)!==0}
  }
+ // The Starline's rails, laid along the platform of every stop.
+ function tracks(z,x,y){
+  if(y>25||y+span<23)return;
+  const v=24*R;
+  z.fillStyle='#2a1e2e55';z.fillRect(4*R,v+R*.1,33*R,R*.95);
+  for(let u=4*R;u<37*R;u+=8){
+   z.fillStyle='#3a2430';z.fillRect(u,v+R*.12,5.4,R*.82);
+   z.fillStyle='#8a5a3e';z.fillRect(u,v+R*.08,5,R*.76);z.fillStyle='#b98255';z.fillRect(u,v+R*.08,5,2)
+  }
+  for(const r of [.2,.68]){
+   z.fillStyle='#2c2436';z.fillRect(4*R,v+R*r+1.4,33*R,3.4);z.fillStyle='#8d93a8';z.fillRect(4*R,v+R*r,33*R,3);z.fillStyle='#eef0f7';z.fillRect(4*R,v+R*r,33*R,1)
+  }
+ }
  function section(x,y,names,q=px){
-  const i=S.i,cave=deep(),fallback=climates[i],a=x*R,b=y*R;
+  const i=S.i,cave=deep(),shore=ashore(),fallback=climates[i],a=x*R,b=y*R;
   const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:palettes[i];
   const image=document.createElement('canvas');
   image.width=image.height=span*q;
@@ -476,7 +489,7 @@ const islandLandscape=(()=>{
    z.fillStyle=wash;z.fillRect(a,b,span*R,span*R)
   }
   for(const [cx,cy,du,dv] of land.rim){
-   if(dv>0&&!cave&&typeof landforms!=='undefined')landforms.shelf(z,i,cx,cy);
+   if(dv>0&&shore&&typeof landforms!=='undefined')landforms.shelf(z,i,cx,cy);
    const r=rd(cy-3,cx);
    if(r<.4||cave&&r<.86)continue;
    if(terrain(Math.floor((cx-du*6)/R),Math.floor((cy-dv*6)/R))===':')continue;
@@ -487,7 +500,7 @@ const islandLandscape=(()=>{
   if(land.rim.length){z.save();z.clip(land.line)}
   paths(z,road,paved,earth,paving,palette);
   if(land.rim.length)z.restore();
-  if(!cave&&typeof landforms!=='undefined'&&landforms.ready(i))landforms.ridges(z,i,x,y,span);
+  if(shore&&typeof landforms!=='undefined'&&landforms.ready(i))landforms.ridges(z,i,x,y,span);
   for(let v=y-1;v<=y+span;v++)for(let u=x-1;u<=x+span;u++){
    const k=terrain(u,v);
    if(k==='='){dock(z,u,v);continue}
@@ -516,7 +529,8 @@ const islandLandscape=(()=>{
     oval(z,cx-.4,cy-1.2,1.83,.8,r>.55?palette[8]+'cc':'#fffabd9c',r*3)
    }
   }
-  if(!cave){
+  if(S.area==='rail')tracks(z,x,y);
+  if(shore){
   const square=Math.abs(x+span/2-south())<span/2+3&&Math.abs(y+span/2-42)<span/2+3;
   if(ready(swatches.inlays)){
    const medal=square&&typeof townscape!=='undefined'&&townscape.medal(i);
