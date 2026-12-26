@@ -221,7 +221,7 @@ function ground(){
   assert.deepEqual([...everThere].filter(id=>!everTouched.has(id)&&!/patience/.test(id)),[],'never in reach');
   // Wherever the water was, a crew that stops there wakes up on dry land.
   S.far.isle=0;S.far.marks={bell:1};
-  for(let y=4;y<70;y+=5)for(let x=4;x<92;x+=5){S.far.turn=(x+y)%2;S.x=x;S.y=y;showMap();assert.ok(passable(S.x,S.y),x+','+y)}`)
+  for(let y=4;y<70;y+=5)for(let x=4;x<92;x+=5){S.far.turn=(x+y)%2;S={...S,x,y};showMap();assert.ok(passable(S.x,S.y),x+','+y)}`)
 }
 (async()=>{
  levels();console.log('levels ok');ground();console.log('ground ok');await oldSaves();console.log('old saves ok');await newSaves();console.log('new saves ok');
