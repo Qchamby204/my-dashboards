@@ -54,7 +54,13 @@ const fieldLens=(()=>{
   document.body.classList.add('vista');
   const card=document.createElement('div');card.id='vistaCard';card.setAttribute('aria-hidden','true');
   card.innerHTML='<b>'+areas[S.i].n+'</b><span>'+localNames[S.i]+'</span>';
-  $('game')?.append(card)
+  $('game')?.append(card);
+  // The map stops drawing under a battle, a room or a message, so the sweep
+  // cannot rely on its own frames to end and give the controls back.
+  const own=sweep,until=performance.now()+6000,watch=setInterval(()=>{
+   if(sweep!==own)return clearInterval(watch);
+   if(B||mode!=='map'||over.firstElementChild||performance.now()>until){clearInterval(watch);finish()}
+  },100)
  }
  function finish(){
   if(!sweep)return;

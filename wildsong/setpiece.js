@@ -16,12 +16,14 @@ const setpiece=(()=>{
  in vec3 p;in vec2 uv;in vec4 col;uniform mat4 M;uniform vec4 sway;out vec2 v;out vec4 c;out vec3 w;
  void main(){vec3 q=p;v=uv;c=col;float k=(1.-uv.y);q.x+=sway.x*k*k;q.y+=sway.y*k;w=q;gl_Position=M*vec4(q,1.);}`;
  const SCENE=`#version 300 es
- precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform vec4 rg,lite,lite2,wash;uniform vec3 lp,lp2;uniform float blur,cut,hz;out vec4 o;
+ precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform vec4 rg,lite,lite2,wash;uniform vec3 lp,lp2,sky;uniform float blur,cut,hz;out vec4 o;
  vec3 glow(vec3 a,vec4 L,vec3 p,float fl){float d=length((w-p)*vec3(1.,1.6,1.));a*=1.+L.rgb*L.a/(1.+d*d*.75);return a+fl*L.rgb*L.a*.09/(1.+d*d*.55);}
  void main(){vec2 u=vec2((443.5+600.*w.x/w.z)/887.,((hz+600.*(2.2-w.y)/w.z)-rg.x)/(rg.y-rg.x));
   if(cut>.5&&(u.y<0.||u.y>1.||u.x<0.||u.x>1.))discard;
   float up=max(0.,-u.y),soft=cut<.5&&rg.z<.5?smoothstep(-.16*rg.w,.14,-u.y)*6.:0.;if(cut<.5&&rg.z<.5&&up>0.)u.y=up*.1;
   vec4 a=texture(t,u,blur+soft);if(cut<.5)a.a=1.;else if(rg.x<1.)a.a*=mix(1.,smoothstep(0.,.07,u.y),rg.w);
+  // Above the painting the air takes the set's own sky colour and deepens.
+  if(cut<.5&&rg.z<.5&&sky.r>=0.)a.rgb=mix(a.rgb,sky*mix(1.,.62,smoothstep(.1,1.6,up)),smoothstep(0.,.30,up));
   a.rgb=mix(a.rgb,vec3(dot(a.rgb,vec3(.3,.59,.11))),wash.a)*wash.rgb;
   a.rgb=glow(glow(a.rgb,lite,lp,rg.z),lite2,lp2,rg.z);
   if(rg.z>.5)a.rgb*=smoothstep(2.2,5.2,w.z)*.55+.45;
@@ -142,7 +144,7 @@ const setpiece=(()=>{
    const hero=s.hero,foe=s.foe;hero.pose(t,dt);foe.pose(t,dt);
    const {sh,wind,dof}=K,flick=.86+.1*Math.sin(t*9.3)+.06*Math.sin(t*23);
    gl.bindFramebuffer(gl.FRAMEBUFFER,F.main.f);gl.viewport(0,0,W,H);gl.clearColor(.03,.04,.12,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n!=='floor'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
+   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n!=='floor'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform3f(u.sky,...(set.sky||[-1,-1,-1]));gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
     gl.uniform4f(u.lite,...hero.ink,hero.light*L*flick);gl.uniform3f(u.lp,hero.bx,hero.by*.6+.2,hero.z);gl.uniform4f(u.lite2,...foe.ink,foe.light*L*flick);gl.uniform3f(u.lp2,foe.bx,foe.by*.6+.2,foe.z);gl.drawArrays(gl.TRIANGLES,0,mesh[n].n)};
    layer('far',0,.3+dof*1.9,0);layer('tall',1,.2+dof*2,.25);layer('floor',0,-.4+dof*.4,.8);layer('mid',1,dof*2,.5);
    gl.blendFunc(gl.ONE,gl.ONE);
