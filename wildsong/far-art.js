@@ -319,7 +319,9 @@ const farArt=(()=>{
  function dress(id,im){
   if(!im?.naturalWidth)return null;
   let own=looks.get(id);if(!own)looks.set(id,own=new WeakMap());
-  let el=own.get(im);if(!el)own.set(im,el=restyle(im,newcomer(id)));
+  let el=own.get(im);
+  // The copy keeps the file's address: drawing code sizes figures by it.
+  if(!el){own.set(im,el=restyle(im,newcomer(id)));if(el!==im)el.src=im.src}
   return el
  }
  // Close-up for conversations. The borrowed face shows for the moment it
