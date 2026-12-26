@@ -7864,6 +7864,7 @@ body button.newCoast,body button.newCoast:is(:hover,:active){
 #field.onSet.inShot #foeBox .stageOutlook{opacity:0}
 /* A filmed attack carries its own drama. Older drawn effects step back. */
 #field.filmed .castEffect{opacity:.42}
+.stageNotes{font-size:13px;opacity:.8}.stageNotes summary{padding:12px 0;cursor:pointer}.stageNotes p{margin:4px 0}
 /* moments.css */
 /* The big moments: evolution, befriending, legends, face-offs and the win. */
 #game .fight.momentWide{background:#050814}

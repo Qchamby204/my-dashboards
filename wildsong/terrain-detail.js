@@ -3,7 +3,7 @@
 // The travel chart and collision grid keep their original resolution. The walking
 // camera paints only its surroundings, in reusable high-resolution canvas sections.
 const islandLandscape=(()=>{
- const span=10,px=66,tiles=new Map(),swatches={};
+ const span=10,px=58,tiles=new Map(),swatches={};
  const groundKeys=['grass','grass','ash','forest','grass','snow','moon','grass'];
  // Ground wash, path glaze, paving glaze, ocean depth, shallows, foam, cliff, beach, flecks.
  const palettes=[
@@ -620,6 +620,19 @@ const islandLandscape=(()=>{
   }
   c.restore()
  }
+ // Paint the ground just past the edge of the screen before it is needed, one
+ // piece at a time and well apart, so a step never waits for several.
+ let lastAhead=0;
+ function ahead(view,names){
+  const now=typeof performance!=='undefined'?performance.now():0;if(now-lastAhead<130)return;
+  const reach=view.w/2/view.scale(view.cy)+4;
+  for(const [dx,dy] of [[0,view.top-view.cy-3],[0,view.bottom-view.cy+4],[-reach,0],[reach,0],[-reach,-9],[reach,-9],[-reach*1.5,view.top-view.cy],[reach*1.5,view.top-view.cy]]){
+   const x=Math.floor((view.cx+dx)/span)*span,y=Math.floor((view.cy+dy)/span)*span,key=x+','+y;
+   if(tiles.has(key)||x+span<0||y+span<0||x>=W||y>=H)continue;
+   tiles.set(key,section(x,y,names));lastAhead=typeof performance!=='undefined'?performance.now():0;return
+  }
+  lastAhead=now
+ }
  function draw(t,X,Y,u,current,view){
   const i=stand();
   const names=prepare(i);
@@ -636,7 +649,8 @@ const islandLandscape=(()=>{
     tiles.delete(key);tiles.set(key,entry);return entry
    };
    view.ground(get,span,px);
-   while(tiles.size>Math.max(30,view.sections+5))tiles.delete(tiles.keys().next().value);
+   ahead(view,names);
+   while(tiles.size>Math.max(20,view.sections+9))tiles.delete(tiles.keys().next().value);
    tide(t,X,Y,u,view.left,view.top,view.right,view.bottom,view);
    view.sky(t);
    return

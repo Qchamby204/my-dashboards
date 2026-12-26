@@ -1,7 +1,7 @@
 'use strict';
 // Draw the field at the screen's own sharpness. If a phone cannot keep pace
 // while walking, step down once or twice and remember it.
-let fieldSharp=(()=>{try{return Math.min(3,Math.max(2,Number(localStorage.getItem('ws.sharp'))||3))}catch{return 3}})();
+let fieldSharp=(()=>{try{return Math.min(2,Math.max(1.5,Number(localStorage.getItem('ws.sharp2'))||2))}catch{return 2}})();
 // The people of the islands, drawn to match the creatures and the title
 // painting: eight poses each, cut from one sheet per person. Anyone not in
 // the list keeps the earlier drawings, so a new sheet only has to be added.
@@ -77,9 +77,9 @@ const folkArt=(()=>{
  function pace(t){
   const gap=t-last;last=t;
   if(!clock||gap<=0||gap>250)return;
-  gaps.push(gap);if(gaps.length<150)return;
-  gaps.sort((a,b)=>a-b);const mid=gaps[75];gaps=[];
-  if(mid>22&&fieldSharp>2){fieldSharp=fieldSharp>2.5?2.4:2;try{localStorage.setItem('ws.sharp',fieldSharp)}catch{}sizeMap()}
+  gaps.push(gap);if(gaps.length<90)return;
+  gaps.sort((a,b)=>a-b);const mid=gaps[45];gaps=[];
+  if(mid>21&&fieldSharp>1.5){fieldSharp=fieldSharp>1.8?1.75:1.5;try{localStorage.setItem('ws.sharp2',fieldSharp)}catch{}sizeMap()}
  }
  const air=wildfrontVisual.atmosphere;
  wildfrontVisual.atmosphere=(t,view)=>{pace(performance.now());air(t,view)};

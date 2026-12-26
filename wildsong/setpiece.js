@@ -29,9 +29,11 @@ const setpiece=(()=>{
   if(rg.z>.5)a.rgb*=smoothstep(2.2,5.2,w.z)*.55+.45;
   o=vec4(a.rgb*a.a,a.a);}`;
  const SPRITE=`#version 300 es
- precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film,sink;uniform vec4 flash;uniform vec3 amb;out vec4 o;
+ precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film,sink;uniform vec4 flash,fa,ta;uniform vec3 amb;out vec4 o;
+ // A film frame is a trimmed piece of its sheet, set back in place here.
+ vec4 cell(vec4 f,vec4 u){vec2 q=(v-f.xy)/f.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0.);return texture(t,u.xy+q*u.zw);}
  void main(){vec4 a;if(w.y<sink)discard;
-  if(film>.5){vec2 q=clamp(v,vec2(.004),vec2(.996));vec3 rgb=texture(t,vec2(q.x,q.y*.66667),blur).rgb;float m=texture(t,vec2(q.x*.5,.66667+q.y*.33333),blur).g;m=smoothstep(.05,.97,m);a=vec4(min(rgb,vec3(m)),m);}
+  if(film>.5){a=cell(fa,ta);}
   else a=texture(t,v,blur);
   a.rgb*=refl<0.?vec3(1.):amb;a.rgb=mix(a.rgb,flash.rgb*a.a,flash.a);
   float k=c.a;if(refl>.5)k*=smoothstep(.35,1.,v.y);o=a*vec4(c.rgb,1.)*k;if(refl<-.5)o.a=0.;}`;
@@ -49,6 +51,7 @@ const setpiece=(()=>{
   vec2 q=v-.5;a*=1.-dot(q,q)*.72;a=mix(a,a*a*(3.-2.*a),.26);a=mix(a,vec3(dot(a,vec3(.3,.59,.11))),drain);a=mix(a,fc,fl);
   a+=(n(v+seed)-.5)*.016;if(v.y<bars||v.y>1.-bars)a=vec3(.012,.015,.04);o=vec4(a,1.);}`;
 
+ let pace=2;                    // the sharpness this phone can hold
  let index=null,L=null;          // clip manifest, live stage
  const support=(()=>{let v=null;return()=>{if(v===null){try{const c=document.createElement('canvas');const g=c.getContext('webgl2');v=!!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{v=false}}return v}})();
  const wanted=()=>typeof WebGL2RenderingContext!=='undefined'&&!motionLow&&api.on&&support();
@@ -80,6 +83,26 @@ const setpiece=(()=>{
    if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);if(mips&&src)gl.generateMipmap(gl.TEXTURE_2D);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    const w=mirror?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);return t};
+  // An upload the chip refused draws as a solid black shape. Shrink the picture
+  // to a few pixels and look at it before anyone is allowed to wear it.
+  let tiny=null;const peek=gl.createFramebuffer();
+  s.sound=(t,w,h)=>{while(gl.getError()!==gl.NO_ERROR);
+   tiny||=fbo(16,16);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,peek);gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,tiny.f);
+   if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.bindFramebuffer(gl.FRAMEBUFFER,null);return false}
+   gl.disable(gl.SCISSOR_TEST);gl.blitFramebuffer(0,0,w,h,0,0,16,16,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+   const d=new Uint8Array(1024);gl.bindFramebuffer(gl.FRAMEBUFFER,tiny.f);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+   let solid=0,lit=0;for(let i=0;i<1024;i+=4){if(d[i+3]>40)solid++;if(Math.max(d[i],d[i+1],d[i+2])>14)lit++}
+   return gl.getError()===gl.NO_ERROR&&solid>8&&lit>4};
+  // The same look at the finished picture, read back a frame later so the
+  // game never waits for it.
+  const slip=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,slip);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  let asked=0,fence=null,blind=0;
+  s.glance=t=>{
+   if(fence){const q=gl.clientWaitSync(fence,0,0);if(q===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(fence);fence=null;const d=new Uint8Array(1024);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,slip);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,d);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+    let sum=0;for(let i=0;i<1024;i+=4)sum+=Math.max(d[i],d[i+1],d[i+2]);blind=sum/256<4?blind+1:0;if(blind>1)throw Error('black picture');return}
+   if(t-asked<.6||s.director||s.act)return;asked=t;tiny||=fbo(16,16);
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.main.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,tiny.f);gl.blitFramebuffer(0,0,W,H,0,0,16,16,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,tiny.f);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,slip);gl.bufferData(gl.PIXEL_PACK_BUFFER,1024,gl.STREAM_READ);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)};
   function dab(kind){const c=document.createElement('canvas');c.width=c.height=128;const z=c.getContext('2d');z.translate(64,64);
    const g=(r,st)=>{const q=z.createRadialGradient(0,0,0,0,0,r);st.forEach(([o,k])=>q.addColorStop(o,k));z.fillStyle=q};
    if(kind==='dot'){g(62,[[0,'#ffffffff'],[.18,'#ffffffd0'],[.45,'#ffffff40'],[1,'#ffffff00']]);z.fillRect(-64,-64,128,128)}
@@ -96,8 +119,10 @@ const setpiece=(()=>{
    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);mesh[name]={b,n:d.length/9}};
   const fbo=(w,h)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
   let F=null,W=0,H=0;
-  s.scale=Math.min(2,window.devicePixelRatio||1);
-  s.resize=()=>{const r=nativeRect.call(field),w=Math.max(2,Math.round(r.width*s.scale)),h=Math.max(2,Math.round(r.height*s.scale));s.cssW=r.width;s.cssH=r.height;if(w===W&&h===H)return;
+  s.scale=Math.min(pace,window.devicePixelRatio||1);
+  let look=true,size=null;const watch=typeof ResizeObserver==='function'?new ResizeObserver(e=>{const q=e[e.length-1],b=q.borderBoxSize?.[0];size=b?{width:b.inlineSize,height:b.blockSize}:null;look=true}):null;watch?.observe(field);
+  // Measuring the page costs a full layout, so only do it when it changed.
+  s.resize=force=>{if(!force&&!look&&watch)return;look=false;const r=size||nativeRect.call(field),w=Math.max(2,Math.round(r.width*s.scale)),h=Math.max(2,Math.round(r.height*s.scale));s.cssW=r.width;s.cssH=r.height;if(w===W&&h===H)return;
    if(F)for(const k of ['main','a','b','c','d']){gl.deleteTexture(F[k].t);gl.deleteFramebuffer(F[k].f)}
    W=canvas.width=w;H=canvas.height=h;F={main:fbo(W,H),a:fbo(W>>2||1,H>>2||1),b:fbo(W>>2||1,H>>2||1),c:fbo(W>>4||1,H>>4||1),d:fbo(W>>4||1,H>>4||1)};
    s.spread=cap(s.cssW/s.cssH/.675,.9,2.7)};
@@ -116,7 +141,7 @@ const setpiece=(()=>{
   const scratch=new Float32Array(54);
   const quad=(t,cs,o={})=>{const c=o.col||[1,1,1,1],uv=o.uv||[0,0,1,1];let n=0;for(const [i,j] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]]){const q=cs[j*2+i];scratch.set(q,n);scratch[n+3]=mixN(uv[0],uv[2],i);scratch[n+4]=mixN(uv[1],uv[3],j);scratch.set(c,n+5);n+=9}
    gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,scratch,gl.DYNAMIC_DRAW);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);use({b:dyn},P.sprite);const u=P.sprite.u;
-   gl.uniform1f(u.refl,o.refl??0);gl.uniform1f(u.blur,o.blur||0);gl.uniform1f(u.film,o.film?1:0);gl.uniform1f(u.sink,o.sink??-99);gl.uniform4fv(u.flash,o.flash||[0,0,0,0]);gl.uniform3fv(u.amb,o.amb||[1,1,1]);gl.uniform4fv(u.sway,o.sway||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,6)};
+   gl.uniform1f(u.refl,o.refl??0);gl.uniform1f(u.blur,o.blur||0);gl.uniform1f(u.film,o.film?1:0);if(o.film){gl.uniform4fv(u.fa,o.film.a.on);gl.uniform4fv(u.ta,o.film.a.uv)}gl.uniform1f(u.sink,o.sink??-99);gl.uniform4fv(u.flash,o.flash||[0,0,0,0]);gl.uniform3fv(u.amb,o.amb||[1,1,1]);gl.uniform4fv(u.sway,o.sway||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,6)};
   // x, y is the pivot; ax, ay say where the pivot sits inside the picture.
   s.board=(t,x,y,z,w,h,o={})=>{const a=o.rot||0,c=Math.cos(a),n=Math.sin(a),ax=o.ax??.5,ay=o.ay??.5,q=s.turn||0,tc=Math.cos(q),ts=Math.sin(q),R=(i,j)=>{const X=(i-ax)*w,Y=(ay-j)*h,W=X*c-Y*n;return [x+W*tc,y+X*n+Y*c,z+W*ts]};quad(t,[R(0,0),R(1,0),R(0,1),R(1,1)],o)};
   s.flat=(t,x,z,w,d,o={})=>quad(t,[[x-w/2,.012,z+d/2],[x+w/2,.012,z+d/2],[x-w/2,.012,z-d/2],[x+w/2,.012,z-d/2]],o);
@@ -129,7 +154,11 @@ const setpiece=(()=>{
    const {plan,pics}=typeof venue==='object'?{plan:venue.set,pics:await artReady(venue.src).then(i=>[i,i])}:await supply(venue);if(s.dead)return;
    const set=s.set=structuredClone(plan),[far,floor,mid,tall,veil]=pics,b=set.bot,slope=(p,q,x)=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]||1);
    b.unshift([-300,cap(slope(b[0],b[1],-300),b[0][1]-6,b[0][1]+34)]);b.push([1190,cap(slope(b[b.length-2],b[b.length-1],1190),b[b.length-1][1]-6,b[b.length-1][1]+34)]);
-   T.far=s.texture(far,{mirror:true,pre:false});T.floor=s.texture(floor,{mirror:true,pre:false});if(mid)T.mid=s.texture(mid,{pre:false});if(tall)T.tall=s.texture(tall,{pre:false});if(veil){T.veil=s.texture(veil);s.veil=veil.width/veil.height}
+   // Each layer is checked too. A refused backdrop would stand behind the
+   // opponent as a black wall, so it goes again smaller, or the set steps aside.
+   const lay=(n,im,o)=>{if(!im)return;for(const c of [()=>im,()=>small(im)]){const p=c(),t=s.texture(p,o);if(s.sound(t,p.naturalWidth||p.width,p.naturalHeight||p.height)){T[n]=t;return}gl.deleteTexture(t)}
+    note('layer '+n);if(n==='far'||n==='floor')throw Error('layer '+n)};
+   lay('far',far,{mirror:true,pre:false});lay('floor',floor,{mirror:true,pre:false});lay('mid',mid,{pre:false});lay('tall',tall,{pre:false});if(veil){lay('veil',veil);if(T.veil)s.veil=veil.width/veil.height}
    const Z=x=>eye*fid/Math.max(8,edge(x)-set.horizon);
    // Below the ramp the view leans in to meet the floor, so water and stairs
    // never slide against the edge when the camera moves.
@@ -144,7 +173,7 @@ const setpiece=(()=>{
    const hero=s.hero,foe=s.foe;hero.pose(t,dt);foe.pose(t,dt);
    const {sh,wind,dof}=K,flick=.86+.1*Math.sin(t*9.3)+.06*Math.sin(t*23);
    gl.bindFramebuffer(gl.FRAMEBUFFER,F.main.f);gl.viewport(0,0,W,H);gl.clearColor(.03,.04,.12,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n!=='floor'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform3f(u.sky,...(set.sky||[-1,-1,-1]));gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);gl.uniform4fv(u.wash,s.wash||[1,1,1,0]);
+   const layer=(n,cut,blur,L)=>{if(!mesh[n]||!T[n])return;const rg=set.rows[n]||[0,300];gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T[n]);use(mesh[n],P.scene);const u=P.scene.u;gl.uniform4f(u.rg,rg[0],rg[1],n==='floor'?1:0,n!=='floor'&&s.director?1:0);gl.uniform1f(u.hz,HZ());gl.uniform3f(u.sky,...(set.sky||[-1,-1,-1]));gl.uniform1f(u.cut,cut);gl.uniform1f(u.blur,blur);gl.uniform4f(u.sway,0,0,0,0);const q=s.wash||[1,1,1,0],lift=Math.max(q[0],q[1],q[2]);gl.uniform4fv(u.wash,lift<.34?[...q.slice(0,3).map(v=>v+(.34-lift)*(v===lift?1:.8)),q[3]]:q);
     gl.uniform4f(u.lite,...hero.ink,hero.light*L*flick);gl.uniform3f(u.lp,hero.bx,hero.by*.6+.2,hero.z);gl.uniform4f(u.lite2,...foe.ink,foe.light*L*flick);gl.uniform3f(u.lp2,foe.bx,foe.by*.6+.2,foe.z);gl.drawArrays(gl.TRIANGLES,0,mesh[n].n)};
    layer('far',0,.3+dof*1.9,0);layer('tall',1,.2+dof*2,.25);layer('floor',0,-.4+dof*.4,.8);layer('mid',1,dof*2,.5);
    gl.blendFunc(gl.ONE,gl.ONE);
@@ -170,12 +199,14 @@ const setpiece=(()=>{
    const v=s.act?.own===false?hero:foe,hp=project(MV,[v.bx,v.by,v.z]),since=t-s.hitAt,flash=since>=0&&since<.08?.2*s.power*(1-since/.1):0;
    pass(null,[F.main,F.b,F.d],P.final,u=>{gl.uniform1i(u.t,0);gl.uniform1i(u.b1,1);gl.uniform1i(u.b2,2);gl.uniform1f(u.bloom,set.bloom??1);gl.uniform1f(u.ab,.016*sh+.003*wind);gl.uniform1f(u.zoom,.05*sh+K.rush);gl.uniform1f(u.fl,flash);gl.uniform3f(u.fc,1,.9,.75);gl.uniform1f(u.bars,.04*K.bars);gl.uniform2f(u.hp,hp[0]/s.cssW,1-hp[1]/s.cssH);gl.uniform1f(u.seed,t%1);gl.uniform1f(u.drain,s.drain||0)});
   };
+  // One sheet at a time, so four never land in the same moment.
+  s.line=Promise.resolve();
   const Z0=(px,py)=>{const m=s.set.rows.mid;return m&&py>=m[0]-4?eye*fid/Math.max(8,edge(px)-HZ()):30};
   const MOTES={petal:['petal',2],ember:['dot',1],snow:['dot',2],spark:['dot',1],leaf:['leaf',2],bubble:['bubble',1],dust:['dot',2],star:['star',1]};
   function weather(t,dt,set,K){const kind=typeof set.motes==='string'?set.motes:set.motes?.kind||'dust',col=set.motes?.colour||set.moteColour||[1,.9,1],[tx,wob]=MOTES[kind]||MOTES.dust;
    s.mote=(s.mote||0)+dt*3.6;while(s.mote>1){s.mote--;const a=Math.random(),b=Math.random(),rise=['ember','bubble','spark','star'].includes(kind);
     s.emit({t:tx,p:[-3.4*s.spread+a*7*s.spread,rise?.1:3.6,3.2+b*7],v:[.2+a*.4,rise?.3+b*.3:-.42,-.12],life:rise?5:8,s:tx==='dot'?.028:.055,s1:tx==='dot'?.02:.055,col:col.map?.(v=>v>1?v/255:v)||[1,.9,1],refl:tx==='dot'||tx==='star'?-1:0,rot:t*3,vr:1.4,wob,a:tx==='dot'?.7:.95})}}
-  s.free=()=>{s.dead=true;for(const f of [s.hero,s.foe])f?.drop();gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()};
+  s.free=()=>{s.dead=true;watch?.disconnect();for(const f of [s.hero,s.foe])f?.drop();gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()};
   s.T=T;s.resize()
  }
 
@@ -187,6 +218,11 @@ const setpiece=(()=>{
  // The opaque part of a picture, so feet stand on the floor whatever the padding.
  const boxes=new Map();
  function bounds(img,key){let b=boxes.get(key);if(b)return b;try{const n=96,c=document.createElement('canvas');c.width=c.height=n;const z=c.getContext('2d',{willReadFrequently:true});z.drawImage(img,0,0,n,n);const d=z.getImageData(0,0,n,n).data;let x0=n,x1=0,y0=n,y1=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>60){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}b={x0:x0/n,x1:(x1+1)/n,y0:y0/n,y1:(y1+1)/n}}catch{b={x0:.04,x1:.96,y0:.04,y1:.98}}boxes.set(key,b);return b}
+ // What went wrong last, kept on the phone and shown in Settings.
+ let trips=0;const note=what=>{try{const a=JSON.parse(localStorage.getItem('ws.stageNotes')||'[]');a.unshift(what.slice(0,80)+' · '+new Date().toLocaleString());localStorage.setItem('ws.stageNotes',JSON.stringify(a.slice(0,5)))}catch{}};
+ const small=im=>{const k=Math.min(1,768/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
+ const sheet=async url=>{const r=await fetch(url);if(!r.ok)throw Error('sheet');const b=await r.blob();if(typeof createImageBitmap==='function')try{return await createImageBitmap(b)}catch{}
+  const i=new Image,u=URL.createObjectURL(b);try{i.src=u;await i.decode();return i}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}};
  class Fighter{
   constructor(s,own){this.s=s;this.own=own;this.show=0;this.ink=[1,.6,.3];this.light=.5;this.bx=this.by=this.z=0;this.lift=0;this.size=1.5;this.tex={};this.key='';this.film={}}
   rest(){const k=this.s.spread;return this.own?[-.7*k**1.15,0,6.5]:[1.18*k**.9,0,9.2]}
@@ -194,15 +230,27 @@ const setpiece=(()=>{
    const t=affinity[id];this.type=t;this.ink=rgb(accents[t]);this.warm=[2,5,0].includes(t)?1:.45;
    const gait=battlePresence.gait(id);this.float=['wing','drift','tide'].includes(gait);this.gait=gait;
    this.span=(this.own?1.62:2.2)*heft.stature(id)*(this.own?1:.98);
-   const rest=alt?(finalStarter(id)?awakeImg(id):radianceArt(id)):wildlingSrc(id),q=(n,url)=>{if(!url)return;const im=image(url),go=()=>{if(this.key!==key||this.s.dead)return;const b=bounds(im,url),w=im.naturalWidth,h=im.naturalHeight;this.tex[n]={t:this.s.texture(im),b,w,h}};if(im.naturalWidth)go();else{im.addEventListener('load',go,{once:true})}};
+   const rest=alt?(finalStarter(id)?awakeImg(id):radianceArt(id)):wildlingSrc(id),q=(n,url,go_=0)=>{if(!url)return;const im=image(url),gone=()=>this.key!==key||this.s.dead,again=()=>{if(go_<4)setTimeout(()=>{if(!gone())q(n,url,go_+1)},250+go_*400);else note('picture '+n+' '+key)},
+    go=()=>{if(gone())return;const b=bounds(im,url),w=im.naturalWidth,h=im.naturalHeight;
+     // A refused upload is tried again smaller, through a different road.
+     let t=null;try{const c=go_?small(im):im;t=this.s.texture(c,{mips:!go_});if(!this.s.sound(t,c.naturalWidth||c.width,c.naturalHeight||c.height)){this.s.gl.deleteTexture(t);t=null}}catch{t=null}
+     if(t)this.tex[n]={t,b,w,h};else again()};
+    if(im.naturalWidth)go();else{im.addEventListener('load',go,{once:true});im.addEventListener('error',()=>{pics.delete(url);again()},{once:true})}};
    q('rest',rest);if(hasCoilPose(id)||ascendantArt.has(id))q('coil',coilArt(id,alt));q('hit',attackArt(id,alt));
    const c=index?.[id+(alt?'-crown':'')];if(c)for(const n of ['idle','attack'])if(c[n])this.reel(n,c[n],key)}
-  reel(n,m,key){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.loop=n==='idle';v.crossOrigin='anonymous';v.src=home+'clips/'+m.file;
-   const f=this.film[n]={v,m,t:this.s.texture(null,{mips:false}),live:false,stamp:-1};
-   v.addEventListener('loadeddata',()=>{if(this.key!==key)return;f.live=true;if(n==='idle')v.play().catch(()=>{f.live=false});else v.currentTime=m.beats.windup/m.fps},{once:true});v.addEventListener('seeked',()=>{if(this.key===key&&f.stamp<0)this.roll(f)});v.load()}
-  // Send the current film frame to the graphics chip, only when it changed.
-  roll(f){const {v}=f;if(v.readyState<2)return f.stamp>=0;if(v.currentTime===f.stamp)return true;const g=this.s.gl;g.bindTexture(g.TEXTURE_2D,f.t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);try{g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,v);f.stamp=v.currentTime;return true}catch{return false}}
-  drop(){for(const k in this.tex)this.s.gl.deleteTexture(this.tex[k].t);for(const k in this.film){const f=this.film[k];f.v.pause();f.v.removeAttribute('src');f.v.load();this.s.gl.deleteTexture(f.t)}this.tex={};this.film={}}
+  // A film is a sheet of trimmed frames. Until every pixel has arrived and been
+  // checked, the drawn pose stays on stage, so there is never an empty frame.
+  reel(n,m,key){const u=m.sheet;if(!u)return;const s=this.s,gone=()=>this.key!==key||s.dead,rest=ms=>new Promise(r=>setTimeout(r,ms));
+   s.line=s.line.then(async()=>{if(gone())return;
+    for(let i=0;i<2;i++)try{const im=await sheet(home+'clips/'+u.file);await rest(60);while(!gone()&&(s.act||s.director))await rest(120);if(gone()){im.close?.();return}
+     const t=s.texture(im,{mips:false}),ok=s.sound(t,u.sw,u.sh);im.close?.();if(!ok){s.gl.deleteTexture(t);note('film '+u.file);continue}
+     const frames=u.f.map(([at,x,y,w,h,ox,oy,ow,oh])=>({at,on:[ox/m.w,oy/m.h,ow/m.w,oh/m.h],uv:[x/u.sw,y/u.sh,w/u.sw,h/u.sh]}));
+     this.film[n]={m,t,frames,live:true,at:0,from:s.now()};await rest(90);return}catch{await rest(400)}})}
+  // Which piece of the sheet to show.
+  roll(f){const {frames:F,m}=f;if(!f.on)f.at=((this.s.now()-f.from)*m.fps)%m.n;let i=0;while(i<F.length-1&&F[i+1].at<=f.at)i++;const a=F[i],last=i===F.length-1,b=last?F[0]:F[i+1],gap=b.at-a.at;
+   return {a:!last&&f.at-a.at>gap/2?b:a}}
+  lost(t){return t-this.since>7&&!this.tex.rest&&!this.film.idle?.live&&!this.s.director}
+  drop(){for(const k in this.tex)this.s.gl.deleteTexture(this.tex[k].t);for(const k in this.film)this.s.gl.deleteTexture(this.film[k].t);this.tex={};this.film={}}
   pose(t,dt){
    const s=this.s,a=s.act,mine=a&&a.own===this.own,A=a?t-a.t:-1,C=a?.contact||1,R=this.rest(),face=this.own?1:-1,o=this;
    let x=R[0],y=0,z=R[2],rot=0,sx=1,sy=1,pic='rest',film=null,flash=0,light=.5*this.warm,sway=0;
@@ -230,11 +278,13 @@ const setpiece=(()=>{
    const entry=smooth(0,.5,t-this.since);if(entry<1){sy*=.6+.4*entry;sx*=.6+.4*entry;flash=Math.max(flash,1-entry)}
    this.show=(film||this.tex.rest?1:0)*entry*(1-smooth(.35,1,this.fell))*m.a;
    Object.assign(this,{x,y,z,rot,sx,sy,pic,film_:film,flash,sway,light:light*this.show,lift:Math.max(0,y)});this.drive?.(t,dt);
+   // One bad number would black out the whole set, so stand still instead.
+   for(const [n,d] of [['x',R[0]],['y',0],['z',R[2]],['rot',0],['sx',1],['sy',1],['flash',0],['light',.5],['lift',0],['show',1],['sway',0]])if(!Number.isFinite(this[n])){this[n]=d;note('number '+n)}
    const v=this.frame();this.bx=this.x+(v.cx||0)*face*this.sizeOf(v);this.by=this.y+v.cy*this.sizeOf(v)*this.sy;
    this.spark(t,dt)
   }
   // World size of the picture on show, from the creature's own span.
-  frame(){const f=this.film_;if(f&&this.roll(f)){const m=f.m,i=cap(Math.floor(f.v.currentTime*m.fps),0,m.n-1),b=m.box?.[i]||[m.ax,m.ay-.3];return {t:f.t,film:1,w:m.w,h:m.h,ax:m.ax,ay:m.ay,unit:1/m.rest,cx:-(b[0]-m.ax)*m.w/m.rest,cy:(m.ay-b[1])*m.h/m.rest}}
+  frame(){const f=this.film_;if(f){const m=f.m,film=this.roll(f),i=cap(Math.floor(f.at),0,m.n-1),b=m.box?.[i]||[m.ax,m.ay-.3];return {t:f.t,film,w:m.w,h:m.h,ax:m.ax,ay:m.ay,unit:1/m.rest,cx:-(b[0]-m.ax)*m.w/m.rest,cy:(m.ay-b[1])*m.h/m.rest}}
    const p=this.tex[this.pic]||this.tex.rest||this.tex.hit;if(!p)return {t:null,cx:0,cy:.45,unit:1,w:1,h:1,ax:.5,ay:1};
    const b=p.b,bw=(b.x1-b.x0)*p.w,bh=(b.y1-b.y0)*p.h;return {t:p.t,w:p.w,h:p.h,ax:(b.x0+b.x1)/2,ay:b.y1-.006,unit:1/Math.max(bw,bh),cx:0,cy:.5*bh/Math.max(bw,bh)}}
   sizeOf(){return this.span}
@@ -242,12 +292,10 @@ const setpiece=(()=>{
    if(way<0){if(wet<.05||this.sink!=null)return;this.s.board(v.t,this.x,-this.y,this.z,w,-h,{...o,rot:-this.rot,refl:1,blur:v.film?0:2,col:[.8,.75,.92,.5*wet*this.show]})}
    else this.s.board(v.t,this.x,this.y,this.z,w,h,{...o,rot:this.rot,amb:amb.map(q=>mixN(1,q,.6)),sink:this.sink,flash:[...(this.tint||[1,.92,.7]),this.flash],col:[1,1,1,this.show]})}
   play(f,A,C,a){ // Match the clip's own beats to the moment the hit must land.
-   const {v,m}=f,b=m.beats,fps=m.fps,T=[[0,b.windup],[.6*C,b.launch],[C,b.contact],[C+.09*a.power,b.contact+.2],[C+.09+.24,b.land],[C+a.dwell+.05,b.land+6],[C+a.dwell+.7,b.home],[C+a.dwell+1.2,m.n-1]];
-   let want=b.windup;for(let i=1;i<T.length;i++)if(A<=T[i][0]){want=mixN(T[i-1][1],T[i][1],(A-T[i-1][0])/(T[i][0]-T[i-1][0]));f.rate=(T[i][1]-T[i-1][1])/fps/(T[i][0]-T[i-1][0]);break}else want=T[i][1];
-   const now=v.currentTime*fps,off=want-now;
-   if(!f.on||Math.abs(off)>9){f.on=true;v.currentTime=want/fps}
-   const r=cap((f.rate||1)*(1+off*.12),.07,6);if(Math.abs(v.playbackRate-r)>.03)v.playbackRate=r;if(v.paused)v.play().catch(()=>{f.live=false})}
-  rested(){const f=this.film.attack;if(f?.on){f.on=false;f.v.pause();f.v.playbackRate=1;try{f.v.currentTime=f.m.beats.windup/f.m.fps}catch{}}}
+   const {m}=f,b=m.beats,T=[[0,b.windup],[.6*C,b.launch],[C,b.contact],[C+.09*a.power,b.contact+.2],[C+.09+.24,b.land],[C+a.dwell+.05,b.land+6],[C+a.dwell+.7,b.home],[C+a.dwell+1.2,m.n-1]];
+   let want=b.windup;for(let i=1;i<T.length;i++)if(A<=T[i][0]){want=mixN(T[i-1][1],T[i][1],(A-T[i-1][0])/(T[i][0]-T[i-1][0]||1));break}else want=T[i][1];
+   f.on=true;f.at=cap(want,0,m.n-1)}
+  rested(){const f=this.film.attack;if(f)f.on=false}
   spark(t,dt){if(this.show<.5)return;const hot=this.type===2,rate=(hot?9:4)*(.5+this.light);this.puff=(this.puff||0)+dt*rate;while(this.puff>1){this.puff--;const a=Math.random(),b=Math.random(),k=this.size;this.s.emit({t:this.type===3?'bubble':this.type===1?'leaf':[7,8,9,0].includes(this.type)?'star':'dot',p:[this.bx+(a-.5)*k*.8,this.by+(b-.35)*k*.5,this.z-.05],v:[(a-.5)*.4,.35+b*.7,(b-.5)*.3],life:.9+b*.9,s:.016+a*.022,col:this.ink,refl:-1,a:hot?1.2:.75,wob:1,rot:a*6,vr:2})}}
  }
  // Older scenes still move the page elements (entrances, bonding, capture).
@@ -303,10 +351,12 @@ const setpiece=(()=>{
   if(document.hidden||!this.ready){this.last=t;return}
   if(motionLow){api.leave(this);return}
   this.last=t;
-  try{this.resize();this.render(t,dt);this.steer(t)}catch(err){console.warn('Wildfront set skipped',err);api.on=false;api.leave(this);return}
+  try{this.resize();this.render(t,dt);this.glance(t);this.steer(t)}catch(err){console.warn('Wildfront set skipped',err);note(String(err?.message||err));if(++trips>2)api.on=false;api.leave(this);return}
+  // Never leave an opponent missing: the painted scene underneath still has it.
+  if(this.foe.key&&this.foe.lost(t)||this.hero.key&&this.hero.lost(t)){note('missing '+(this.foe.lost(t)?this.foe.key:this.hero.key));api.leave(this);return}
   // Drop resolution, never smoothness, on a phone that cannot keep up.
   if(dt>.026)this.slow++;else this.slow=Math.max(0,this.slow-.35);
-  if(this.slow>45&&this.scale>1){this.scale=Math.max(1,this.scale-.34);this.slow=0;this.homeM=null}
+  if(this.slow>28&&this.scale>1){this.scale=pace=Math.max(1,this.scale-.34);this.slow=0;this.homeM=null;this.resize(true)}
   if(!this.shown){this.shown=true;this.open=t;this.field.classList.add('onSet')}};
  // Two points fix a turn, a zoom and a shift. Using one point on each fighter,
  // drawn effects follow the camera and still start and land on the creatures.

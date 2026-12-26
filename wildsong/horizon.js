@@ -14,6 +14,7 @@ const rockIsle=()=>stillShore()?1:S.i;
 const coastlineCamera=(()=>{
  const skyline=new Map(),cutouts=new WeakMap();
  let recentSky=-1;
+ let sheet=null,sheetKey='',sheetOf=[];
  let activeView=null,plate=null,prior=[],key='',currentSky=null;
  const colours=['#d6f3ff','#adf6ff','#e79365','#c2f8d8','#ffd593','#d4f4ff','#a794e6','#fff1c2'];
  // What the dark swallows at the far end of each cave.
@@ -101,7 +102,7 @@ const coastlineCamera=(()=>{
  }
  function ground(get,span,px){
   const {cx,cy,w,h,edge,top,bottom,mid,row,scale}=this;
-  const d=Math.min(2.3,dpr,Math.sqrt(2550000/(w*h)));
+  const d=Math.min(2.1,dpr,Math.sqrt(2550000/(w*h)));
   const first=Math.floor((top+.5)/span)*span,entries=[];
   for(let y=first;y<bottom+.5;y+=span){
    const dx=mid/scale(Math.max(top,y-.5))+1;
@@ -119,27 +120,26 @@ const coastlineCamera=(()=>{
    if(!plate||plate.width!==pw||plate.height!==ph)plate=canvasOf(pw,ph);
    const z=plate.getContext('2d');
    z.imageSmoothingEnabled=true;
-   // Short horizontal spans keep terrain projected without deforming scenery.
-   const limit=Math.max(2,Math.round(4*d));
-   // Neighbouring sections in the same world row share vertical
-   // projection. Calculate strip geometry only once; preserve the exact
-   // original sampling, per-section widths, draw order and strip thickness.
-   let priorY,strips=[];
-   for(const {el,x,y} of entries){
-    if(y!==priorY){
-     priorY=y;strips=[];
-     const start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y-.5)*d)),end=Math.min(ph,Math.round(this.Y(y+span-.5)*d));
-     for(let sy=start;sy<end;sy+=limit){
-      const ey=Math.min(end,sy+limit),v0=row(sy/d),v1=row(ey/d),s=scale((v0+v1)/2);
-      const a=clamp(0,(v0+.5-y)*px,span*px-.05),b=clamp(a+.05,(v1+.5-y)*px,span*px);
-      strips.push([sy,ey,s,a,b-a])
-     }
-    }
-    for(const [sy,ey,s,a,depth] of strips){
-     const l=Math.round((mid+(x-.5-cx)*s)*d),r=Math.round((mid+(x-.5+span-cx)*s)*d);
-     if(r<=0||l>=pw)continue;
-     z.drawImage(el,0,a,px*span,depth,l,sy,r-l,ey-sy)
-    }
+   // Join the visible sections into one sheet. It only changes when the
+   // walk reaches new ground, so each strip below is a single draw.
+   let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
+   for(const e of entries){x0=Math.min(x0,e.x);y0=Math.min(y0,e.y);x1=Math.max(x1,e.x+span);y1=Math.max(y1,e.y+span)}
+   const sw=(x1-x0)*px,sh=(y1-y0)*px,laid=[x0,y0,x1,y1].join('|');
+   if(!sheet||laid!==sheetKey||entries.length!==sheetOf.length||entries.some((e,n)=>sheetOf[n]!==e.el)){
+    if(!sheet||sheet.width<sw||sheet.height<sh)sheet=canvasOf(Math.max(sw,sheet?.width||0),Math.max(sh,sheet?.height||0));
+    const q=sheet.getContext('2d');
+    for(const e of entries)q.drawImage(e.el,(e.x-x0)*px,(e.y-y0)*px);
+    sheetKey=laid;sheetOf=entries.map(e=>e.el)
+   }
+   // Short horizontal strips keep terrain projected without deforming scenery.
+   const limit=Math.max(2,Math.round(4.6*d)),start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y0-.5)*d)),end=Math.min(ph,Math.round(this.Y(y1-.5)*d));
+   for(let sy=start;sy<end;sy+=limit){
+    const ey=Math.min(end,sy+limit),v0=row(sy/d),v1=row(ey/d),s=scale((v0+v1)/2);
+    const a=clamp(0,(v0+.5-y0)*px,sh-.05),b=clamp(a+.05,(v1+.5-y0)*px,sh);
+    // Only the part of the sheet that is on screen.
+    const u0=clamp(0,Math.floor((cx+.5-mid/s-x0)*px)-2,sw),u1=clamp(u0,Math.ceil((cx+.5+mid/s-x0)*px)+2,sw);if(u1<=u0)continue;
+    const l=(mid+(x0-.5+u0/px-cx)*s)*d,r=(mid+(x0-.5+u1/px-cx)*s)*d;
+    z.drawImage(sheet,u0,a,u1-u0,b-a,l,sy,r-l,ey-sy)
    }
   }
   c.drawImage(plate,0,0,w,h)
@@ -176,7 +176,7 @@ const coastlineCamera=(()=>{
  }
  function view(){
   if(!onDeck()||wideView){
-   if(activeView){prior=[];key='';plate=null;currentSky=null}
+   if(activeView){prior=[];key='';plate=sheet=null;sheetOf=[];currentSky=null}
    return activeView=null
   }
   const v=optics(innerWidth,innerHeight,unit,camX,camY);

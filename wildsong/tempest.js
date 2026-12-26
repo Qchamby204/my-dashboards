@@ -496,18 +496,22 @@ const tempest=(()=>{
    try{return f(...a)}catch(err){broken=true;console.warn('Wildfront effects fell back',err);return first(...a)}
   }
  }
+ // Every texture an element needs, one small job each, so painting them can
+ // be spread over quiet moments instead of landing on the first attack.
+ function jobs(t){
+  const c=inks[t],q=[],add=(f,...a)=>q.push(()=>f(...a)),three=(f,...a)=>{for(let n=0;n<3;n++)add(f,...a,n)};
+  for(const k of new Set([c[1],c[2],'#ffffff']))for(const f of [glow,streak,wave,flare])add(f,k);
+  const kit={1:['leaf','petal','vine'],3:['drop','jet'],4:['feather'],6:['rock','spire'],7:['ice']}[t]||[];for(const k of kit)for(let n=0;n<(k==='rock'?4:k==='ice'||k==='jet'||k==='spire'?3:k==='vine'||k==='feather'||k==='drop'?1:2);n++)add(solid,k,n);
+  for(const k of {1:['#8d6248'],6:['#c79a6c','#8a5f45','#c9a074','#8d6248'],7:['#d5f3ff','#d9f4ff'],8:['#170626','#35105f','#1d0833','#48178a'],4:['#d8fff6','#cffff2']}[t]||[])three(puff,k);
+  if(t===2){three(tongue,2);for(const k of ['#3a1a1c','#2e1719',...c])three(puff,k)}
+  if(t===3){three(tongue,3);three(puff,'#eefcff');three(puff,'#f2fdff')}
+  for(const k of new Set([c[1],c[2],'#ffffff']))add(cut,k);
+  // Fire throws rock as well: the heaviest blazes break the ground open.
+  if(t===2){for(let n=0;n<4;n++)add(solid,'rock',n);three(solid,'spire');for(const k of ['#54221c','#c9a074','#8d6248'])three(puff,k);for(const f of [glow,streak,wave])for(const k of inks[6].slice(1,3))add(f,k)}
+  return q}
  function warm(...list){
   if(!able()||motionLow)return;
-  try{
-   for(const t of new Set(list)){
-    const c=inks[t];[c[1],c[2]].forEach(k=>{glow(k);streak(k);wave(k);flare(k)});glow('#ffffff');
-    const kit={1:['leaf','petal','vine'],3:['drop','jet'],4:['feather'],6:['rock','spire'],7:['ice']}[t]||[];for(const k of kit)for(let n=0;n<(k==='rock'?4:k==='ice'||k==='jet'||k==='spire'?3:k==='vine'||k==='feather'||k==='drop'?1:2);n++)solid(k,n);
-    ({6:['#c79a6c','#8a5f45','#c9a074','#8d6248'],7:['#d5f3ff','#d9f4ff'],8:['#170626','#35105f','#1d0833','#48178a'],4:['#d8fff6','#cffff2']}[t]||[]).forEach(k=>{for(let n=0;n<3;n++)puff(k,n)});
-    if(t===2){for(let n=0;n<3;n++){tongue(2,n);puff('#3a1a1c',n);puff('#2e1719',n);c.forEach(k=>puff(k,n))}}
-    if(t===3){for(let n=0;n<3;n++){tongue(3,n);puff('#eefcff',n);puff('#f2fdff',n)}}
-    if(t===4||t===8){cut(c[1]);cut(c[2])}
-   }
-  }catch{broken=true}
+  try{for(const t of new Set(list))for(const f of jobs(t))f()}catch{broken=true}
  }
  // Replace the shared painters. Timing, paths and choreography are untouched.
  const coda=battleCoda,rig=battleMotion;
@@ -632,16 +636,20 @@ const tempest=(()=>{
   for(let i=0;i<10;i++){const a=i*tau/10+id;lay(z,streak(inks[t][i%2+1]),cos(a)*k*1.5,sin(a)*k*1.5,1.1,.12,a,cap(1-p*1.7))}
   z.restore()
  });
- // Paint this fight's textures while the encounter opens, one element per gap.
+ // Paint textures a few milliseconds at a time, never during a blow. The
+ // party's own elements are painted on the map, so a battle opens with them.
+ let queue=[],busy=false;const booked=new Set();
+ function trickle(){
+  if(!queue.length||!able()||motionLow){busy=false;return}
+  if(typeof setpiece!=='undefined'&&setpiece?.stage?.act)return void setTimeout(trickle,120);
+  const stop=performance.now()+5;try{while(queue.length&&performance.now()<stop)queue.shift()()}catch{broken=true;busy=false;return}
+  setTimeout(trickle,16)}
+ function book(list,first){
+  if(typeof requestAnimationFrame!=='function'||motionLow)return;
+  const fresh=[];for(const m of list)if(m)for(const t of [affinity[m.id],...(m.skills||[]).filter(k=>moves[k]?.p).map(k=>moves[k].t)])if(!booked.has(t)&&inks[t]){booked.add(t);fresh.push(...jobs(t))}
+  queue=first?[...fresh,...queue]:[...queue,...fresh];if(queue.length&&!busy){busy=true;setTimeout(trickle,350)}}
  const begin=startBattle;
- startBattle=function(...a){
-  const out=begin.apply(this,a);
-  if(typeof requestAnimationFrame!=='function'||motionLow)return out;
-  const battle=B,need=new Set();
-  for(const m of [...(B?.foes||[]),...(S?.team||[])])if(m){need.add(affinity[m.id]);for(const k of m.skills||[])if(moves[k]?.p)need.add(moves[k].t)}
-  const list=[...need],idle=typeof requestIdleCallback==='function'?f=>requestIdleCallback(f,{timeout:900}):f=>setTimeout(f,60);
-  const next=()=>{if(B!==battle||!list.length)return;warm(list.shift());idle(next)};
-  setTimeout(()=>idle(next),350);return out
- };
- return {inks,stream,burst,spike,gather,mote,halo,glance,cutAt,star,lick,jet,vine,foam,warm,textures:kept,get broken(){return !able()}}
+ startBattle=function(...a){const out=begin.apply(this,a);book([...(S?.team||[]).slice(0,1),...(B?.foes||[]),...(S?.team||[])],true);return out};
+ if(typeof showMap==='function'){const chart=showMap;showMap=function(...a){const out=chart.apply(this,a);setTimeout(()=>{if(mode==='map')book(S?.team||[])},2500);return out}}
+ return {inks,stream,burst,spike,gather,mote,halo,glance,cutAt,star,lick,jet,vine,foam,warm,textures:kept,get pending(){return queue.length},get broken(){return !able()}}
 })();

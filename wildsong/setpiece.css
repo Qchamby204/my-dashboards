@@ -8,3 +8,4 @@
 #field.onSet.inShot #foeBox .stageOutlook{opacity:0}
 /* A filmed attack carries its own drama. Older drawn effects step back. */
 #field.filmed .castEffect{opacity:.42}
+.stageNotes{font-size:13px;opacity:.8}.stageNotes summary{padding:12px 0;cursor:pointer}.stageNotes p{margin:4px 0}
