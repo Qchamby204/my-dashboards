@@ -67,21 +67,23 @@ function trailFocus(p,t,x,y,u){
 }
 // The same constellation is carved into each vault. Its lights reflect only
 // seals actually earned and stay lit if you leave or load a save.
-function vaultFloor(t,X,Y,u){
+function vaultFloor(t,X,Y,U,view){
  const hue=gladeLight[S.i],order=sealOrder(),lit=order.filter(k=>has('seal'+k+'-')).length;
  const w=innerWidth,h=innerHeight;
  c.save();
- c.fillStyle='#0a183c30';c.fillRect(0,0,w,h);
- const reachX=w/u/2+1,reachY=h/u/2+1;
+ if(!view){c.fillStyle='#0a183c30';c.fillRect(0,0,w,h)}
+ const at=y=>view?view.scale(y):U;
+ const reachX=w/U/(view?1:2)+1,reachY=h/U/2+(view?9:1);
  for(let y=Math.max(0,Math.floor(camY-reachY));y<Math.min(H,camY+reachY);y++){
+  if(view&&(y<view.top+2||y>view.bottom+1))continue;const u=at(y);
   for(let x=Math.max(0,Math.floor(camX-reachX));x<Math.min(W,camX+reachX);x++){
    let k=terrain(x,y),q=rd(x,y);
    if(k==='~'&&q>.82){
     const pulse=Math.sin(t*.0017+x*1.9+y);
-    c.fillStyle=hue+'9e';c.fillRect(X(x),Y(y+pulse*.11),u*(.18+.08*pulse),1.2)
+    c.fillStyle=hue+'9e';c.fillRect(X(x,y),Y(y+pulse*.11),u*(.18+.08*pulse),1.2)
    }
    if(k!==':'||q>.16)continue;
-   const cx=X(x),cy=Y(y),s=u*.15;
+   const cx=X(x,y),cy=Y(y),s=u*.15;
    c.save();c.translate(cx,cy);c.scale(1,.62);c.rotate(Math.PI/4);
    c.lineWidth=1.25;c.strokeStyle='#13315072';c.strokeRect(-s,-s,s*2,s*2);
    c.fillStyle=lit?hue+'ba':'#ffedbf66';c.fillRect(-s*.54,-s*.54,s*1.08,s*1.08);c.restore()
@@ -89,12 +91,13 @@ function vaultFloor(t,X,Y,u){
  }
  for(const p of landmarks){
   if(!/^seal[0-3]$/.test(p.id)&&!['spring','heart','exit','mural','tunnel','deepLift'].includes(p.id))continue;
+  if(view&&!view.visible(p.y))continue;const u=at(p.y);
   const n=Number(p.id.at(-1)),key=Number.isInteger(n),active=key&&has(p.id+'-');
-  if(key)sealStone(X(p.x),Y(p.y+.39),u,n,active);
-  poolLight(X(p.x),Y(p.y-.4),u*(key&&active?3.7:2.6),key?sealGlow[n]:hue,key&&!active?.28:.56)
+  if(key)sealStone(X(p.x,p.y+.39),Y(p.y+.39),u,n,active);
+  poolLight(X(p.x,p.y),Y(p.y-.4),u*(key&&active?3.7:2.6),key?sealGlow[n]:hue,key&&!active?.28:.56)
  }
  // A light for every seal, set into the stone near the entrance.
- const a=X(17),b=Y(21);
+ const a=X(17,21),b=Y(21),u=at(21);
  c.translate(a,b);
  for(let j=0;j<order.length;j++){
   const n=order[j],lit=has('seal'+n+'-'),r=(j-(order.length-1)/2)*.58;

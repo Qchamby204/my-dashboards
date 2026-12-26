@@ -232,7 +232,7 @@ function renderMap(t){
  const X=view?.X||(x=>Math.round(ww*.5+(x-camX)*u)),Y=view?.Y||(y=>Math.round(hh*.5+(y-camY)*u));
  c.imageSmoothingEnabled=true;
  const landscape=onMainland()&&typeof landforms!=='undefined'?landforms:null;
- if(onMainland()){
+ if(onMainland()||view){
   islandLandscape.draw(t,X,Y,u,ground,view);
   if(landscape)landscape.river(t,X,Y,u,view)
  }
@@ -242,7 +242,7 @@ function renderMap(t){
  }
  const standoff=typeof trainerStandoff!=='undefined'&&trainerStandoff.active();
  const focus=standoff?null:walkingTarget();
- if(S.area==='vault')vaultFloor(t,X,Y,u);
+ if(S.area==='vault')vaultFloor(t,X,Y,u,view);
 
  if(railMode()&&!motionLow)railWeather(t,X,Y,u);
  const trail=fieldHands.preview()||(!onArrival&&targetTile?path:null);
@@ -265,7 +265,7 @@ function renderMap(t){
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
  if(typeof rangerExpeditions!=='undefined')drawables.push(...rangerExpeditions.animals(t));
- if(view)drawables.push(...streetBanners());
+ if(view&&onMainland())drawables.push(...streetBanners());
  const tags=[],baseUnit=u;let traveller=null,covered=0;
  // Challenge actors stay readable when the large scenic overlays cross a
  // walkable lane. Their real ground positions and hit targets are unchanged.
@@ -427,7 +427,7 @@ function renderMap(t){
  if(typeof lumen!=='undefined')lumen.soften(!!view);
  if(onMainland()&&!darkVoltridge())districtLife(t,X,Y,u);fieldLife(t,X,Y,u);witnessTrail(t,X,Y,u);regionalLight(motionLow?0:t,X,Y,u);hitSigns=[];if(bellCoast()){threadOnRoof(t,X,Y,u);havenSky(t,X,Y,u)}if(keyCoast())coralSky(t,X,Y,u);if(cinderCoast())emberSky(t,X,Y,u);if(atFern())fernLight(t,X,Y,u);voltLight(t,X,Y,u);
  if(S.area==='vault'||onMainland())eveningMist(t,X,Y,u);
- if(S.area==='vault'&&typeof lumen!=='undefined')lumen.cave(t,X,Y,u);
+ if(S.area==='vault'&&typeof lumen!=='undefined')lumen.cave(t,X,Y,u,view);
  if(onMainland()&&!bellCoast())coastAtmosphere(t,X,Y,u);
  if(typeof lumen!=='undefined')lumen.soften(false);
  townAir.over(t,X,Y,u,view);

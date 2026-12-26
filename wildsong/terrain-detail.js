@@ -31,7 +31,7 @@ const islandLandscape=(()=>{
  // slow connection. A new sheet invalidates the visible sections once.
  const sheets=['blooms','inlays','surfaces'];
  function paintKey(names){
-  return names.concat(sheets).map(k=>k+((townArt[k]||swatches[k])?.naturalWidth||0)).join('/')
+  return (S.area==='vault'?'cave':'')+names.concat(sheets).map(k=>k+((townArt[k]||swatches[k])?.naturalWidth||0)).join('/')
  }
  function ready(sheet){return sheet?.complete&&sheet.naturalWidth&&sheet.naturalHeight}
  function prepare(i){
@@ -50,8 +50,13 @@ const islandLandscape=(()=>{
     townArt[key]=out
    }
   }
-  return [texture(groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
+  return [texture(S.area==='vault'?(i===5?'snow':'ash'):groundKeys[i],'grass'),texture('road','earth'),texture('paving','paving'),i===2?texture('lava','water'):texture('water','water')]
  }
+ // Beneath the coast: cut stone under a wash of the island's own rock.
+ const deep=()=>S.area==='vault';
+ const rock0=['#22356eb8','#14587ab0','#4a1a22b0','#1d4a2cb0','#322a68b0','#5a8fc5a8','#38206ab8','#7a4a1ca0'];
+ const gulf=['#0b1c4aa8','#043a5a90','#ff3806ea','#04281cb0','#140f3ab0','#0c3a78a0','#160a38b8','#3a1c0ab0'];
+ const vein=['#7fb4ff','#6ff0ff','#ffc21f','#a8ff7a','#ffe45c','#d8fbff','#d79bff','#ffe08a'];
  const patterns={};
  function material(z,key,side){
   if(!townArt[key])return;
@@ -453,14 +458,15 @@ const islandLandscape=(()=>{
   return {dry:(a,b)=>(at(a,b)&1)!==0,road:(a,b)=>(at(a,b)&2)!==0,paved:(a,b)=>(at(a,b)&4)!==0}
  }
  function section(x,y,names,q=px){
-  const i=S.i,palette=palettes[i],fallback=climates[i],a=x*R,b=y*R;
+  const i=S.i,cave=deep(),fallback=climates[i],a=x*R,b=y*R;
+  const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:palettes[i];
   const image=document.createElement('canvas');
   image.width=image.height=span*q;
   const z=image.getContext('2d'),scale=q/R;
   z.setTransform(scale,0,0,scale,-a*scale,-b*scale);z.lineJoin='round';
   const [grass,earth,paving,sea]=names.map((name,n)=>coastPattern(name,[9,7,6,10][n]*R,z)||fallback[[0,3,3,4][n]]);
   const cells=sectionContours(x,y),dry=cells.dry,land=contour(x,y,dry,7);
-  const wash=names[0]==='grass'?['#24874d24','#d7eb5926','#ab5345d1','#195f4488','#b6781d50','#dceeffea','#5a588fce','#ef921689'][i]:palette[0];
+  const wash=cave?rock0[i]:names[0]==='grass'?['#24874d24','#d7eb5926','#ab5345d1','#195f4488','#b6781d50','#dceeffea','#5a588fce','#ef921689'][i]:palette[0];
   if(land.rim.length||!dry(x,y)){
    z.fillStyle=sea;z.fillRect(a,b,span*R,span*R);
    if(names[3]!=='landscape-lava'){z.fillStyle=palette[3];z.fillRect(a,b,span*R,span*R)}
@@ -470,9 +476,9 @@ const islandLandscape=(()=>{
    z.fillStyle=wash;z.fillRect(a,b,span*R,span*R)
   }
   for(const [cx,cy,du,dv] of land.rim){
-   if(dv>0&&typeof landforms!=='undefined')landforms.shelf(z,i,cx,cy);
+   if(dv>0&&!cave&&typeof landforms!=='undefined')landforms.shelf(z,i,cx,cy);
    const r=rd(cy-3,cx);
-   if(r<.4)continue;
+   if(r<.4||cave&&r<.86)continue;
    if(terrain(Math.floor((cx-du*6)/R),Math.floor((cy-dv*6)/R))===':')continue;
    bloom(z,i,cx-du*5,cy-dv*4+3,13+r*12,rd(cx+5,cy-2))
   }
@@ -481,7 +487,7 @@ const islandLandscape=(()=>{
   if(land.rim.length){z.save();z.clip(land.line)}
   paths(z,road,paved,earth,paving,palette);
   if(land.rim.length)z.restore();
-  if(typeof landforms!=='undefined'&&landforms.ready(i))landforms.ridges(z,i,x,y,span);
+  if(!cave&&typeof landforms!=='undefined'&&landforms.ready(i))landforms.ridges(z,i,x,y,span);
   for(let v=y-1;v<=y+span;v++)for(let u=x-1;u<=x+span;u++){
    const k=terrain(u,v);
    if(k==='='){dock(z,u,v);continue}
@@ -503,13 +509,14 @@ const islandLandscape=(()=>{
    }
    if(k==='~'||s<.56)continue;
    const fx=(u+.3+rd(u-4,v)*.4)*R,fy=(v+.28+rd(v,u)*.44)*R;
-   if(s>.77&&k!=='g')bloom(z,i,fx,fy,17+20*rd(v-4,u+3),rd(u,v+4));
+   if(s>.77&&k!=='g'&&!cave)bloom(z,i,fx,fy,17+20*rd(v-4,u+3),rd(u,v+4));
    for(let n=0;n<4;n++){
     const r=rd(u+n,v+1),cx=fx+rd(u,v+n)*13-6,cy=fy+r*9-4;
     oval(z,cx,cy,1.6,.85,'#18312e52');
     oval(z,cx-.4,cy-1.2,1.83,.8,r>.55?palette[8]+'cc':'#fffabd9c',r*3)
    }
   }
+  if(!cave){
   const square=Math.abs(x+span/2-south())<span/2+3&&Math.abs(y+span/2-42)<span/2+3;
   if(ready(swatches.inlays)){
    const medal=square&&typeof townscape!=='undefined'&&townscape.medal(i);
@@ -529,6 +536,7 @@ const islandLandscape=(()=>{
   if(atFern())fernStones(z);
   thresholds(z,x,y,i);
   if(typeof townscape!=='undefined')townscape.paint(z,x,y,span,i);
+  }
   // Seed the dappled light in world coordinates so section edges stay invisible.
   for(let u=Math.floor((x-5)/3)*3;u<x+span+5;u+=3)for(let v=Math.floor((y-5)/3)*3;v<y+span+5;v+=3){
    const r=rd(u,v);
@@ -632,7 +640,7 @@ const islandLandscape=(()=>{
  let sheet=null,sheetKey='';
  function aerial(z,X,Y,s,x0,y0,w,h){
   const names=prepare(S.i),q=Math.max(10,Math.min(48,Math.ceil(s*1.05)));
-  const key=[S.i,q,paintKey(names),typeof landforms!=='undefined'&&landforms.ready(S.i)].join('|');
+  const key=[S.i,S.area,q,paintKey(names),typeof landforms!=='undefined'&&landforms.ready(S.i)].join('|');
   if(key!==sheetKey){sheet=new Map();sheetKey=key}
   for(let y=Math.floor(y0/span)*span;y<y0+h;y+=span)for(let x=Math.floor(x0/span)*span;x<x0+w;x+=span){
    const k=x+','+y;let tile=sheet.get(k);if(!tile)sheet.set(k,tile=section(x,y,names,q));

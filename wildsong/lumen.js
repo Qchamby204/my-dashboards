@@ -120,25 +120,29 @@ const lumen=(()=>{
  // Each vault keeps its own darkness, stone colour and glow, so eight caves
  // never read as one. Seals, springs and crystals light the way.
  const caves=[['#5f74ad','#ffd48a'],['#3f93ad','#7ff4ff'],['#8f4a3c','#ff8a3c'],['#4c7c55','#c8ff7a'],['#5358a6','#ffe45c'],['#7ea9d6','#d8fbff'],['#5a3f92','#d79bff'],['#a87a42','#ffe08a']];
- function cave(t,X,Y,u){
+ function cave(t,X,Y,U,view){
   if(skip||typeof document==='undefined'||fieldBusy()||!caves[S.i])return;
   try{
    const w=innerWidth,h=innerHeight,q=.25,[stone,glowing]=caves[S.i],still=motionLow||quick;boards(w,h);
    mz.globalCompositeOperation='source-over';mz.globalAlpha=1;mz.fillStyle=stone;mz.fillRect(0,0,map.width,map.height);
+   // The painted floor already carries its colour, so the dark can be lighter.
+   if(view){mz.globalAlpha=.34;mz.fillStyle='#d8d4e8';mz.fillRect(0,0,map.width,map.height);mz.globalAlpha=1}
    gz.clearRect(0,0,glow.width,glow.height);mz.globalCompositeOperation='lighter';
+   const at=y=>view?view.scale(y):U,u=at(ty);
    const hx=X(tx,ty),hy=Y(ty)-u*.4,beat=still?1:.97+.03*Math.sin(t*.006);
    pool(mz,hx*q,hy*q,u*5.2*beat*q,u*4.2*beat*q,'#fff0d0',.95);
    for(const p of landmarks){
     if(!active(p)||Math.abs(p.x-tx)>14||Math.abs(p.y-ty)>17)continue;
-    if(p.who)pool(mz,X(p.x)*q,Y(p.y-.5)*q,u*2*q,u*1.8*q,'#fff0d8',.6);
+    if(view&&!view.visible(p.y))continue;const u=at(p.y);
+    if(p.who)pool(mz,X(p.x,p.y)*q,Y(p.y-.5)*q,u*2*q,u*1.8*q,'#fff0d8',.6);
     const seal=/^seal[0-3]$/.test(p.id),lit=seal&&has(p.id+'-');if(!seal&&!['spring','heart','exit','mural','tunnel','deepLift','warden'].includes(p.id))continue;
     const r=u*(lit?4.2:3),col=seal?sealGlow[+p.id.slice(4)]:glowing;
-    pool(mz,X(p.x)*q,Y(p.y-.4)*q,r*beat*q,r*.8*beat*q,col,lit?.85:.5);pool(gz,X(p.x)*q,Y(p.y-.9)*q,r*.5*q,r*.5*q,col,lit?.4:.2)
+    pool(mz,X(p.x,p.y)*q,Y(p.y-.4)*q,r*beat*q,r*.8*beat*q,col,lit?.85:.5);pool(gz,X(p.x,p.y)*q,Y(p.y-.9)*q,r*.5*q,r*.5*q,col,lit?.4:.2)
    }
    for(const p of trees){
     if(Math.abs(p.x-tx)>12||Math.abs(p.y-ty)>16||rd(p.x+5,p.y+S.i)<.72)continue;
-    const pulse=still?1:.8+.2*Math.sin(t*.002+p.x*2.1+p.y);
-    pool(mz,X(p.x)*q,Y(p.y)*q,u*1.7*q,u*1.2*q,glowing,.45*pulse);pool(gz,X(p.x)*q,Y(p.y-.4)*q,u*.8*q,u*.8*q,glowing,.26*pulse)
+    if(view&&!view.visible(p.y))continue;const u=at(p.y),pulse=still?1:.8+.2*Math.sin(t*.002+p.x*2.1+p.y);
+    pool(mz,X(p.x,p.y)*q,Y(p.y)*q,u*1.7*q,u*1.2*q,glowing,.45*pulse);pool(gz,X(p.x,p.y)*q,Y(p.y-.4)*q,u*.8*q,u*.8*q,glowing,.26*pulse)
    }
    c.save();c.globalAlpha=1;c.imageSmoothingEnabled=true;c.globalCompositeOperation='multiply';c.drawImage(map,0,0,w,h);
    c.globalCompositeOperation='screen';c.drawImage(glow,0,0,w,h);c.restore()

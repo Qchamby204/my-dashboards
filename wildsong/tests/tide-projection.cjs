@@ -15,9 +15,9 @@ const oracle=` function original(t,X,Y,base,left,top,right,bottom,view){
    const a=X(x,y)+Math.sin(w)*u*.15,b=Y(y)+Math.cos(w*.87)*u*.08;
    if(i!==2&&r<.061&&terrain(x-1,y)==='~'&&terrain(x+1,y)==='~')shoal(a+Math.sin(w*.44)*u*.53,b,u,w*.44);
    const pulse=Math.max(0,Math.sin(w*1.6));
-   c.globalAlpha=.13+pulse*.42;
+   if(i!==2){c.globalAlpha=.13+pulse*.42;
    c.beginPath();c.moveTo(a-u*.2,b);c.quadraticCurveTo(a,b-u*.07,a+u*.17,b);c.stroke();
-   c.beginPath();c.moveTo(a+u*.05,b+u*.08);c.lineTo(a+u*.16,b+u*.08);c.stroke();
+   c.beginPath();c.moveTo(a+u*.05,b+u*.08);c.lineTo(a+u*.16,b+u*.08);c.stroke()}
    if(r>.73&&pulse>.1){
     c.globalAlpha=pulse*.91;const s=u*.15*pulse;
     c.fillStyle=light;c.beginPath();c.moveTo(a,b-s);c.lineTo(a+s*.17,b-s*.15);c.lineTo(a+s,b);c.lineTo(a+s*.15,b+s*.12);
