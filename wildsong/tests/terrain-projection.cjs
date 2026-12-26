@@ -18,7 +18,7 @@ for(const [w,h] of [[320,568],[390,844],[430,932],[844,390],[1024,768],[1363,936
   const at=[w,h,x,y].join();
   if(joined.length){ // Every section sits in its own place in the sheet.
    const x0=Math.min(...joined.map(j=>j.source.x)),y0=Math.min(...joined.map(j=>j.source.y));ctx.origin=[x0,y0];
-   for(const {source,args} of joined)assert.deepEqual(args,[(source.x-x0)*px,(source.y-y0)*px],at)
+   for(const {source,args} of joined)assert.deepEqual(args,[(source.x-x0)*px,(source.y-y0)*px,span*px,span*px],at)
   }
   const [x0,y0]=ctx.origin;assert(strips.length>60,at);
   strips.forEach(({args:[u,a,uw,ah,l,sy,dw,dh]},i)=>{

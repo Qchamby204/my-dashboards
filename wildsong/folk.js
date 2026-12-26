@@ -1,7 +1,16 @@
 'use strict';
+// How this phone is coping, shown in Settings. It stays on the phone.
+const speedNotes=globalThis.speedNotes=(()=>{
+ const key='ws.speed';let o={};try{o=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+ const keep=()=>{try{localStorage.setItem(key,JSON.stringify(o))}catch{}};
+ const time=(k,f)=>function(...a){const t=performance.now();try{return f.apply(this,a)}finally{const n=performance.now()-t;if(n>30){o[k]=Math.max(Math.round(n),Math.round((o[k]||0)*.8));keep()}}};
+ return {time,frame(k,ms,sharp){o[k]=Math.min(120,Math.round(1000/ms));o[k+'Sharp']=+sharp.toFixed(2);keep()},
+  text(){const p=[];if(o.map)p.push('Map '+o.map+' fps at '+o.mapSharp+'x');if(o.battle)p.push('Battle '+o.battle+' fps at '+o.battleSharp+'x');if(o.arrive)p.push('Longest arrival '+o.arrive+' ms');if(o.fight)p.push('Longest battle start '+o.fight+' ms');
+   return p.length?'<section class="offlineRow"><div><strong>Speed on this device</strong><small>'+p.join(' · ')+'</small></div></section>':''}}
+})();
 // Draw the field at the screen's own sharpness. If a phone cannot keep pace
 // while walking, step down once or twice and remember it.
-let fieldSharp=(()=>{try{return Math.min(2,Math.max(1.5,Number(localStorage.getItem('ws.sharp2'))||2))}catch{return 2}})();
+let fieldSharp=(()=>{try{return Math.min(2,Math.max(1.5,Number(localStorage.getItem('ws.sharp3'))||2))}catch{return 2}})();
 // The people of the islands, drawn to match the creatures and the title
 // painting: eight poses each, cut from one sheet per person. Anyone not in
 // the list keeps the earlier drawings, so a new sheet only has to be added.
@@ -73,15 +82,41 @@ const folkArt=(()=>{
   c.drawImage(pane,0,0,pw,ph,x-w/2,y-h,w,h);
   return true
  }
- let last=0,gaps=[];
+ let last=0,gaps=[],tried=null,firm=false;
  function pace(t){
   const gap=t-last;last=t;
   if(!clock||gap<=0||gap>250)return;
-  gaps.push(gap);if(gaps.length<90)return;
-  gaps.sort((a,b)=>a-b);const mid=gaps[45];gaps=[];
-  if(mid>21&&fieldSharp>1.5){fieldSharp=fieldSharp>1.8?1.75:1.5;try{localStorage.setItem('ws.sharp2',fieldSharp)}catch{}sizeMap()}
+  gaps.push(gap);if(gaps.length<70)return;
+  gaps.sort((a,b)=>a-b);const mid=gaps[35];gaps=[];
+  speedNotes.frame('map',mid,fieldSharp);
+  const set=v=>{fieldSharp=v;try{localStorage.setItem('ws.sharp3',v)}catch{}sizeMap()};
+  // A step down has to earn its keep. If frames stay as long as before, the
+  // phone is pacing itself, so give the sharpness back and leave it alone.
+  if(tried){if(mid>tried.mid*.9){set(tried.sharp);firm=true}tried=null}
+  else if(!firm&&mid>20.5&&fieldSharp>1.5){tried={mid,sharp:fieldSharp};set(fieldSharp-.25)}
  }
  const air=wildfrontVisual.atmosphere;
  wildfrontVisual.atmosphere=(t,view)=>{pace(performance.now());air(t,view)};
  return {has,get,bird,peek}
+})();
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',()=>{showMap=speedNotes.time('arrive',showMap);startBattle=speedNotes.time('fight',startBattle)},{once:true});
+
+// Coming ashore somewhere new: a curtain in the island's colour covers the few
+// frames in which its trees and sky are still on their way.
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&typeof canvas!=='undefined'&&canvas?.after&&typeof requestAnimationFrame==='function')(()=>{
+ let shown='',veil=null;
+ const tones=['#2c6f86','#157f92','#6b2c22','#1f5a3c','#5a5130','#5b86ad','#37245f','#8a5f22'];
+ const base=showMap;
+ showMap=function(...a){
+  const key=[S?.i,S?.area,S?.far?.isle].join('/'),fresh=key!==shown&&!motionLow;
+  const out=base.apply(this,a);
+  if(mode!=='map')return out;
+  shown=key;if(!fresh||!drawingsPending())return out;
+  veil?.remove();const el=veil=document.createElement('div');el.id='landfall';el.setAttribute('aria-hidden','true');el.style.setProperty('--shore',tones[S.i]||tones[0]);
+  const q=document.createElement('b');try{q.textContent=locationData().n}catch{}el.append(q);canvas.after(el);
+  const start=performance.now();let calm=0;
+  const lift=()=>{if(veil!==el)return;const t=performance.now()-start;calm=drawingsPending()?0:calm+1;
+   if(mode==='map'&&t<1500&&(calm<3||t<220))return void requestAnimationFrame(lift);
+   el.classList.add('up');setTimeout(()=>{el.remove();if(veil===el)veil=null},320)};
+  requestAnimationFrame(lift);return out}
 })();

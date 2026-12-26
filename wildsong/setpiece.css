@@ -9,3 +9,15 @@
 /* A filmed attack carries its own drama. Older drawn effects step back. */
 #field.filmed .castEffect{opacity:.42}
 .stageNotes{font-size:13px;opacity:.8}.stageNotes summary{padding:12px 0;cursor:pointer}.stageNotes p{margin:4px 0}
+/* Live blur is redone for every frame of a moving scene behind it, and a phone
+   pays for the whole panel each time. The panels are dark enough without it. */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#over::backdrop,dialog::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#game #over:not(.trustStage):not(:has(#scoreGate)){background-color:#07152cb8}
+/* The older battle scene waits underneath in case the set has to step aside.
+   While it is covered, nothing in it should keep moving. */
+#game #field.onSet :is(.arenaDepth,#stageAir,.fightShadow,.groundMark){display:none!important}
+#game #field.onSet #duelPlane .fighter *,#game #field.onSet #duelPlane .fighter *::before,#game #field.onSet #duelPlane .fighter *::after,#game #field.onSet .spiritFX *{animation:none!important;filter:none!important}
+#landfall{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(120% 80% at 50% 38%,var(--shore),#0a1838);transition:opacity .28s ease-out}
+#landfall b{font-size:30px;color:#fff6dc;text-shadow:0 2px 10px #0008;letter-spacing:.01em}
+#landfall.up{opacity:0}

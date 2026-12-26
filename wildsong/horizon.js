@@ -128,7 +128,7 @@ const coastlineCamera=(()=>{
    if(!sheet||laid!==sheetKey||entries.length!==sheetOf.length||entries.some((e,n)=>sheetOf[n]!==e.el)){
     if(!sheet||sheet.width<sw||sheet.height<sh)sheet=canvasOf(Math.max(sw,sheet?.width||0),Math.max(sh,sheet?.height||0));
     const q=sheet.getContext('2d');
-    for(const e of entries)q.drawImage(e.el,(e.x-x0)*px,(e.y-y0)*px);
+    for(const e of entries)q.drawImage(e.el,(e.x-x0)*px,(e.y-y0)*px,span*px,span*px);
     sheetKey=laid;sheetOf=entries.map(e=>e.el)
    }
    // Short horizontal strips keep terrain projected without deforming scenery.
@@ -142,7 +142,8 @@ const coastlineCamera=(()=>{
     z.drawImage(sheet,u0,a,u1-u0,b-a,l,sy,r-l,ey-sy)
    }
   }
-  c.drawImage(plate,0,0,w,h)
+  // Nothing of the plate lies above the horizon, so do not blend that part.
+  const from=Math.max(0,Math.floor(edge*d)-2);c.drawImage(plate,0,from,plate.width,plate.height-from,0,from/d,plate.width/d,(plate.height-from)/d)
  }
  function visible(y){
   return y>=this.top-.48&&y<=this.bottom+6.2

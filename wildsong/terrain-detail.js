@@ -21,10 +21,11 @@ const islandLandscape=(()=>{
   if(!swatches[key]){
    const src=new Image;
    src.src=(key==='lava'?'folk/':'architecture/')+key+'.webp';
+   src.unpacked=!src.decode;src.decode?.().then(()=>{src.unpacked=true},()=>{src.unpacked=true});
    swatches[key]=src
   }
   const name='landscape-'+key;
-  if(swatches[key].complete&&swatches[key].naturalWidth){townArt[name]=swatches[key];return name}
+  if(swatches[key].complete&&swatches[key].naturalWidth&&swatches[key].unpacked!==false){townArt[name]=swatches[key];return name}
   return backup
  }
  // Keep each sheet lazy and let the map render with its base colours on a
@@ -38,7 +39,7 @@ const islandLandscape=(()=>{
   if(typeof landforms!=='undefined')landforms.prepare(i);
   for(const key of sheets)if(!swatches[key]){
    const atlas=swatches[key]=new Image();
-   atlas.decoding='async';atlas.src='land/'+key+'.webp'
+   atlas.decoding='async';atlas.src='land/'+key+'.webp';atlas.decode?.().catch(()=>{})
   }
   if(ready(swatches.surfaces)&&!townArt.cobbles){
    // Cut inside each quadrant to allow for filtering at fractional scales.
@@ -622,7 +623,7 @@ const islandLandscape=(()=>{
  }
  // Paint the ground just past the edge of the screen before it is needed, one
  // piece at a time and well apart, so a step never waits for several.
- let lastAhead=0;
+ let lastAhead=0;const rough=new Map();
  function ahead(view,names){
   const now=typeof performance!=='undefined'?performance.now():0;if(now-lastAhead<130)return;
   const reach=view.w/2/view.scale(view.cy)+4;
@@ -641,13 +642,20 @@ const islandLandscape=(()=>{
   if(current!==surface||coast!==beach||rock!==pebble||ready!==artState){
    surface=current;coast=beach;rock=pebble;artState=ready;
    actors=indexSectionActors([...landmarks,...trees].filter(p=>!p.who&&!p.mon&&!p.legend&&p.obj!==8));
-   tiles.clear()
+   tiles.clear();rough.clear()
   }
   if(view){
    const get=(x,y)=>{
-    const key=x+','+y,entry=tiles.get(key)||section(x,y,names);
+    const key=x+','+y;let entry=tiles.get(key);
+    // Arriving somewhere needs eight pieces at once. Finish what fits in this
+    // frame and lay the rest down soft, to be sharpened over the next few.
+    if(!entry&&stagger&&performance.now()-began>7){
+     entry=rough.get(key);if(!entry)rough.set(key,entry=section(x,y,names,12));return entry
+    }
+    entry??=section(x,y,names);rough.delete(key);
     tiles.delete(key);tiles.set(key,entry);return entry
    };
+   const stagger=typeof requestAnimationFrame==='function'&&typeof performance!=='undefined'&&!motionLow,began=stagger?performance.now():0;
    view.ground(get,span,px);
    ahead(view,names);
    while(tiles.size>Math.max(20,view.sections+9))tiles.delete(tiles.keys().next().value);

@@ -51,6 +51,8 @@ const setpiece=(()=>{
   vec2 q=v-.5;a*=1.-dot(q,q)*.72;a=mix(a,a*a*(3.-2.*a),.26);a=mix(a,vec3(dot(a,vec3(.3,.59,.11))),drain);a=mix(a,fc,fl);
   a+=(n(v+seed)-.5)*.016;if(v.y<bars||v.y>1.-bars)a=vec3(.012,.015,.04);o=vec4(a,1.);}`;
 
+ let spare=null;                // the graphics board between battles
+ let trial=null,settled=false,calm_=0;
  let pace=2;                    // the sharpness this phone can hold
  let index=null,L=null;          // clip manifest, live stage
  const support=(()=>{let v=null;return()=>{if(v===null){try{const c=document.createElement('canvas');const g=c.getContext('webgl2');v=!!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{v=false}}return v}})();
@@ -65,19 +67,22 @@ const setpiece=(()=>{
   if(stock.has(venue))return stock.get(venue);
   const dir=home+'stage/'+venue+'/',job=(async()=>{
    const r=await fetch(dir+'set.json');if(!r.ok)throw Error('set');const plan=await r.json();
-   const pic=n=>(n==='veil'?plan.veil:plan.rows[n])?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
+   const pic=n=>(n==='veil'?plan.veil:plan.rows[n])?new Promise((ok,no)=>{const i=new Image;i.decoding='async';i.onload=()=>{const go=()=>ok(i);i.decode?i.decode().then(go,go):go()};i.onerror=()=>n==='tall'||n==='veil'?ok(null):no(Error(n));i.src=dir+n+(n==='far'||n==='floor'?'.jpg':'.webp')}):null;
    return {plan,pics:await Promise.all(['far','floor','mid','tall','veil'].map(pic))}})();
   stock.set(venue,job);job.catch(()=>stock.delete(venue));while(stock.size>2)stock.delete(stock.keys().next().value);return job
  }
  // ---- drawing helpers, all bound to one stage
  function Stage(field,venue){
-  const canvas=document.createElement('canvas');canvas.id='setpiece';canvas.setAttribute('aria-hidden','true');
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('no webgl');
+  // Building the painters takes a phone a good part of a second, so the last
+  // battle's graphics board is kept and handed to the next one.
+  const old=spare&&!spare.gl.isContextLost()?spare:null;spare=null;
+  const canvas=old?.canvas||document.createElement('canvas');canvas.id='setpiece';canvas.setAttribute('aria-hidden','true');
+  const gl=old?.gl||canvas.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});if(!gl)throw Error('no webgl');
   const s=this;Object.assign(s,{field,canvas,gl,venue,parts:[],born:performance.now(),last:0,ready:false,hitAt:-9,act:null,dead:false,slow:0,skip:0});
   const prog=(v,f)=>{const p=gl.createProgram();for(const [k,src] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(k);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}
    ['p','uv','col'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
-  const P={scene:prog(VS,SCENE),sprite:prog(VS,SPRITE),blur:prog(QUAD,BLUR),final:prog(QUAD,FINAL)};
-  const T={},mesh={},dyn=gl.createBuffer(),tri=gl.createBuffer();
+  const P=old?.P||{scene:prog(VS,SCENE),sprite:prog(VS,SPRITE),blur:prog(QUAD,BLUR),final:prog(QUAD,FINAL)};
+  const T={},mesh={},dyn=old?.dyn||gl.createBuffer(),tri=old?.tri||gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,tri);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   s.texture=(src,{pre=true,mirror=false,mips=true}={})=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,pre);
    if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);if(mips&&src)gl.generateMipmap(gl.TEXTURE_2D);
@@ -86,13 +91,21 @@ const setpiece=(()=>{
   // An upload the chip refused draws as a solid black shape. Shrink the picture
   // to a few pixels and look at it before anyone is allowed to wear it.
   let tiny=null;const peek=gl.createFramebuffer();
-  s.sound=(t,w,h)=>{while(gl.getError()!==gl.NO_ERROR);
-   tiny||=fbo(16,16);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,peek);gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,tiny.f);
-   if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.bindFramebuffer(gl.FRAMEBUFFER,null);return false}
-   gl.disable(gl.SCISSOR_TEST);gl.blitFramebuffer(0,0,w,h,0,0,16,16,gl.COLOR_BUFFER_BIT,gl.LINEAR);
-   const d=new Uint8Array(1024);gl.bindFramebuffer(gl.FRAMEBUFFER,tiny.f);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  // The answer is collected a frame or two later: asking for it at once would
+  // stop the game until the chip had caught up.
+  const looks=[];
+  s.sound=(t,w,h)=>new Promise(ok=>looks.push({t,w,h,ok}));
+  s.check=()=>{const q=looks[0];if(!q)return;
+   if(!q.fence){
+    tiny||=fbo(16,16);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,peek);gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,q.t,0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,tiny.f);
+    if(gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.bindFramebuffer(gl.FRAMEBUFFER,null);looks.shift();q.ok(false);return}
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blitFramebuffer(0,0,q.w,q.h,0,0,16,16,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+    q.pack=gl.createBuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,tiny.f);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,q.pack);gl.bufferData(gl.PIXEL_PACK_BUFFER,1024,gl.STREAM_READ);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    q.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();return}
+   if(gl.clientWaitSync(q.fence,0,0)===gl.TIMEOUT_EXPIRED)return;
+   gl.deleteSync(q.fence);const d=new Uint8Array(1024);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,q.pack);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,d);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.deleteBuffer(q.pack);looks.shift();
    let solid=0,lit=0;for(let i=0;i<1024;i+=4){if(d[i+3]>40)solid++;if(Math.max(d[i],d[i+1],d[i+2])>14)lit++}
-   return gl.getError()===gl.NO_ERROR&&solid>8&&lit>4};
+   q.ok(solid>8&&lit>4)};
   // The same look at the finished picture, read back a frame later so the
   // game never waits for it.
   const slip=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,slip);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
@@ -114,7 +127,7 @@ const setpiece=(()=>{
    if(kind==='chip'){z.fillStyle='#4a3b55';z.beginPath();z.moveTo(-40,10);z.lineTo(-10,-42);z.lineTo(38,-16);z.lineTo(24,36);z.closePath();z.fill();z.fillStyle='#8d7690';z.beginPath();z.moveTo(-10,-42);z.lineTo(38,-16);z.lineTo(0,0);z.closePath();z.fill()}
    if(kind==='star'){g(60,[[0,'#ffffffff'],[.12,'#ffffffcc'],[.3,'#ffffff18'],[1,'#ffffff00']]);z.fillRect(-64,-64,128,128);z.fillStyle='#fff';for(let i=0;i<4;i++){z.rotate(Math.PI/2);z.beginPath();z.moveTo(0,-4);z.lineTo(58,0);z.lineTo(0,4);z.fill()}}
    return s.texture(c)}
-  for(const k of ['dot','petal','leaf','puff','ring','bubble','streak','chip','star'])T[k]=dab(k);
+  const DABS=['dot','petal','leaf','puff','ring','bubble','streak','chip','star'];for(const k of DABS)T[k]=old?.dabs[k]||dab(k);
   const grid=(name,nx,ny,f)=>{const d=[],v=(i,j)=>[...f(i/nx,j/ny),0,0,1,1,1,1];for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(const [a,b] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]])d.push(...v(i+a,j+b));
    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);mesh[name]={b,n:d.length/9}};
   const fbo=(w,h)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
@@ -156,9 +169,10 @@ const setpiece=(()=>{
    b.unshift([-300,cap(slope(b[0],b[1],-300),b[0][1]-6,b[0][1]+34)]);b.push([1190,cap(slope(b[b.length-2],b[b.length-1],1190),b[b.length-1][1]-6,b[b.length-1][1]+34)]);
    // Each layer is checked too. A refused backdrop would stand behind the
    // opponent as a black wall, so it goes again smaller, or the set steps aside.
-   const lay=(n,im,o)=>{if(!im)return;for(const c of [()=>im,()=>small(im)]){const p=c(),t=s.texture(p,o);if(s.sound(t,p.naturalWidth||p.width,p.naturalHeight||p.height)){T[n]=t;return}gl.deleteTexture(t)}
+   const lay=async(n,im,o)=>{if(!im||s.dead)return;for(const c of [()=>im,()=>small(im)]){const p=c(),t=s.texture(p,o),ok=await s.sound(t,p.naturalWidth||p.width,p.naturalHeight||p.height);if(s.dead)return;if(ok){T[n]=t;return}gl.deleteTexture(t)}
     note('layer '+n);if(n==='far'||n==='floor')throw Error('layer '+n)};
-   lay('far',far,{mirror:true,pre:false});lay('floor',floor,{mirror:true,pre:false});lay('mid',mid,{pre:false});lay('tall',tall,{pre:false});if(veil){lay('veil',veil);if(T.veil)s.veil=veil.width/veil.height}
+   for(const [n,im,o] of [['far',far,{mirror:true,pre:false}],['floor',floor,{mirror:true,pre:false}],['mid',mid,{pre:false}],['tall',tall,{pre:false}],['veil',veil,{}]])await lay(n,im,o);
+   if(s.dead)return;if(T.veil)s.veil=veil.width/veil.height;
    const Z=x=>eye*fid/Math.max(8,edge(x)-set.horizon);
    // Below the ramp the view leans in to meet the floor, so water and stairs
    // never slide against the edge when the camera moves.
@@ -206,7 +220,11 @@ const setpiece=(()=>{
   function weather(t,dt,set,K){const kind=typeof set.motes==='string'?set.motes:set.motes?.kind||'dust',col=set.motes?.colour||set.moteColour||[1,.9,1],[tx,wob]=MOTES[kind]||MOTES.dust;
    s.mote=(s.mote||0)+dt*3.6;while(s.mote>1){s.mote--;const a=Math.random(),b=Math.random(),rise=['ember','bubble','spark','star'].includes(kind);
     s.emit({t:tx,p:[-3.4*s.spread+a*7*s.spread,rise?.1:3.6,3.2+b*7],v:[.2+a*.4,rise?.3+b*.3:-.42,-.12],life:rise?5:8,s:tx==='dot'?.028:.055,s1:tx==='dot'?.02:.055,col:col.map?.(v=>v>1?v/255:v)||[1,.9,1],refl:tx==='dot'||tx==='star'?-1:0,rot:t*3,vr:1.4,wob,a:tx==='dot'?.7:.95})}}
-  s.free=()=>{s.dead=true;watch?.disconnect();for(const f of [s.hero,s.foe])f?.drop();gl.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()};
+  s.free=()=>{if(s.dead)return;s.dead=true;watch?.disconnect();for(const f of [s.hero,s.foe])f?.drop();canvas.remove();
+   if(gl.isContextLost()||s.sick){gl.getExtension('WEBGL_lose_context')?.loseContext();return}
+   for(const k in T)if(!DABS.includes(k))gl.deleteTexture(T[k]);for(const k in mesh)gl.deleteBuffer(mesh[k].b);
+   if(F)for(const k in F){gl.deleteTexture(F[k].t);gl.deleteFramebuffer(F[k].f)}if(tiny){gl.deleteTexture(tiny.t);gl.deleteFramebuffer(tiny.f)}gl.deleteFramebuffer(peek);gl.deleteBuffer(slip);
+   canvas.width=canvas.height=2;const dabs={};for(const k of DABS)dabs[k]=T[k];spare={canvas,gl,P,dyn,tri,dabs}};
   s.T=T;s.resize()
  }
 
@@ -231,9 +249,9 @@ const setpiece=(()=>{
    const gait=battlePresence.gait(id);this.float=['wing','drift','tide'].includes(gait);this.gait=gait;
    this.span=(this.own?1.62:2.2)*heft.stature(id)*(this.own?1:.98);
    const rest=alt?(finalStarter(id)?awakeImg(id):radianceArt(id)):wildlingSrc(id),q=(n,url,go_=0)=>{if(!url)return;const im=image(url),gone=()=>this.key!==key||this.s.dead,again=()=>{if(go_<4)setTimeout(()=>{if(!gone())q(n,url,go_+1)},250+go_*400);else note('picture '+n+' '+key)},
-    go=()=>{if(gone())return;const b=bounds(im,url),w=im.naturalWidth,h=im.naturalHeight;
+    go=async()=>{try{await im.decode?.()}catch{}if(gone())return;const b=bounds(im,url),w=im.naturalWidth,h=im.naturalHeight;
      // A refused upload is tried again smaller, through a different road.
-     let t=null;try{const c=go_?small(im):im;t=this.s.texture(c,{mips:!go_});if(!this.s.sound(t,c.naturalWidth||c.width,c.naturalHeight||c.height)){this.s.gl.deleteTexture(t);t=null}}catch{t=null}
+     let t=null;try{const c=go_?small(im):im;t=this.s.texture(c,{mips:!go_});const ok=await this.s.sound(t,c.naturalWidth||c.width,c.naturalHeight||c.height);if(gone()){if(!this.s.dead)this.s.gl.deleteTexture(t);return}if(!ok){this.s.gl.deleteTexture(t);t=null}}catch{t=null}
      if(t)this.tex[n]={t,b,w,h};else again()};
     if(im.naturalWidth)go();else{im.addEventListener('load',go,{once:true});im.addEventListener('error',()=>{pics.delete(url);again()},{once:true})}};
    q('rest',rest);if(hasCoilPose(id)||ascendantArt.has(id))q('coil',coilArt(id,alt));q('hit',attackArt(id,alt));
@@ -243,7 +261,7 @@ const setpiece=(()=>{
   reel(n,m,key){const u=m.sheet;if(!u)return;const s=this.s,gone=()=>this.key!==key||s.dead,rest=ms=>new Promise(r=>setTimeout(r,ms));
    s.line=s.line.then(async()=>{if(gone())return;
     for(let i=0;i<2;i++)try{const im=await sheet(home+'clips/'+u.file);await rest(60);while(!gone()&&(s.act||s.director))await rest(120);if(gone()){im.close?.();return}
-     const t=s.texture(im,{mips:false}),ok=s.sound(t,u.sw,u.sh);im.close?.();if(!ok){s.gl.deleteTexture(t);note('film '+u.file);continue}
+     const t=s.texture(im,{mips:false}),ok=await s.sound(t,u.sw,u.sh);im.close?.();if(gone()){if(!s.dead)s.gl.deleteTexture(t);return}if(!ok){s.gl.deleteTexture(t);note('film '+u.file);continue}
      const frames=u.f.map(([at,x,y,w,h,ox,oy,ow,oh])=>({at,on:[ox/m.w,oy/m.h,ow/m.w,oh/m.h],uv:[x/u.sw,y/u.sh,w/u.sw,h/u.sh]}));
      this.film[n]={m,t,frames,live:true,at:0,from:s.now()};await rest(90);return}catch{await rest(400)}})}
   // Which piece of the sheet to show.
@@ -348,15 +366,22 @@ const setpiece=(()=>{
  Stage.prototype.loop=function(){
   if(this.dead)return;if(!this.canvas.isConnected||L!==this){api.leave(this);return}
   requestAnimationFrame(()=>this.loop());const t=this.now(),dt=Math.min(.05,t-this.last);
+  if(!document.hidden)this.check();
   if(document.hidden||!this.ready){this.last=t;return}
   if(motionLow){api.leave(this);return}
   this.last=t;
-  try{this.resize();this.render(t,dt);this.glance(t);this.steer(t)}catch(err){console.warn('Wildfront set skipped',err);note(String(err?.message||err));if(++trips>2)api.on=false;api.leave(this);return}
+  try{this.resize();this.render(t,dt);this.glance(t);this.steer(t)}catch(err){console.warn('Wildfront set skipped',err);note(String(err?.message||err));this.sick=true;if(++trips>2)api.on=false;api.leave(this);return}
   // Never leave an opponent missing: the painted scene underneath still has it.
   if(this.foe.key&&this.foe.lost(t)||this.hero.key&&this.hero.lost(t)){note('missing '+(this.foe.lost(t)?this.foe.key:this.hero.key));api.leave(this);return}
-  // Drop resolution, never smoothness, on a phone that cannot keep up.
-  if(dt>.026)this.slow++;else this.slow=Math.max(0,this.slow-.35);
-  if(this.slow>28&&this.scale>1){this.scale=pace=Math.max(1,this.scale-.34);this.slow=0;this.homeM=null;this.resize(true)}
+  // Drop resolution, never smoothness, on a phone that cannot keep up. If a
+  // step down does not make frames shorter, sharpness was not the trouble (a
+  // phone saving battery runs at half rate whatever we draw), so take it back.
+  if(t-(this.open||t)>2.5&&dt<.25&&!settled){(this.beat||=[]).push(dt);if(this.beat.length>=50){
+   const m=this.beat.sort((a,b)=>a-b)[25];this.beat=[];globalThis.speedNotes?.frame('battle',m*1000,this.scale);
+   const set=v=>{this.scale=pace=v;this.homeM=null;this.resize(true)};
+   if(trial){if(m>trial.m*.9){set(trial.scale);settled=true}trial=null}
+   else if(m>.0205&&this.scale>1){trial={m,scale:this.scale};set(Math.max(1,this.scale-.4))}
+   else if(m<=.0205)calm_++,calm_>6&&(settled=true)}}
   if(!this.shown){this.shown=true;this.open=t;this.field.classList.add('onSet')}};
  // Two points fix a turn, a zoom and a shift. Using one point on each fighter,
  // drawn effects follow the camera and still start and land on the creatures.

@@ -199,8 +199,24 @@ function coastPattern(k,n,ctx){
  }
  return surfacePatterns[key]
 }
+// The whole island seen from above. On the coast it only feeds the small
+// charts, so it is painted there in short steps after you have arrived.
 function paintedIsland(i){
- const g=document.createElement('canvas'),size=onMainland()?20:R;g.width=W*size;g.height=H*size;
+ const coast=onMainland()&&!(typeof onFar==='function'&&onFar()),g=document.createElement('canvas'),size=coast?10:R;g.width=W*size;g.height=H*size;
+ const job=islandSteps(g,i,size);
+ const all=()=>{while(!job.next().done);g.finish=null};
+ if(!coast||typeof requestAnimationFrame!=='function'||typeof performance==='undefined'){all();return g}
+ const own=map,save=S;g.finish=all;
+ const step=()=>{
+  if(!g.finish||map!==own||S!==save||ground!==g)return;
+  if(mode!=='map'||clock)return void setTimeout(step,90);
+  const stop=performance.now()+4;let done=false;while(!done&&performance.now()<stop)done=job.next().done;
+  if(!done)return void setTimeout(step,24);
+  g.finish=null;if(typeof updateSurvey==='function')updateSurvey()
+ };
+ setTimeout(step,260);return g
+}
+function* islandSteps(g,i,size){
  const z=g.getContext('2d'),[base,sh,hi,road]=vaultMode?vaultColours[i]:climates[i];
  z.scale(size/R,size/R);
  const dark=onVoltridgeRoute()&&darkVoltridge();
@@ -220,28 +236,30 @@ function paintedIsland(i){
   for(const [x,y] of cells)z.roundRect(x-pad,y-pad,R+pad*2,R+pad*2,r);
   z.fill();z.globalAlpha=1
  };
- lay(shore,14,24,'#a5ffff65');lay(shore,10,22,'#e2fff4bd');lay(shore,8,20,'#7f5e4b');lay(shore,6,17,'#fad490');
- lay(allLand,2.4,7,grass||base);
+ yield;lay(shore,14,24,'#a5ffff65');yield;lay(shore,10,22,'#e2fff4bd');lay(shore,8,20,'#7f5e4b');lay(shore,6,17,'#fad490');
+ yield;lay(allLand,2.4,7,grass||base);
  const wash=onSounding()?(S.soundings.floor?['#416998','#382e63','#785679','#144d68'][S.soundings.index]:S.soundings.index===3?'#448f8a':base):dark?'#25485a':vaultMode?base:['#2a835d','#859943','#ab5345','#195f44','#87733c','#dceeff','#5a588f','#c99537'][i];
- lay(allLand,2.4,7,wash,onSounding()?.89:vaultMode?.86:[.27,.26,.82,.55,.54,.92,.81,.6][i]);
+ yield;lay(allLand,2.4,7,wash,onSounding()?.89:vaultMode?.86:[.27,.26,.82,.55,.54,.92,.81,.6][i]);
  // Light pools and faint shadows cross tile boundaries.
  z.save();
- for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3){
+ for(let y=0;y<H;y+=3){z.restore();yield;z.save();for(let x=0;x<W;x+=3){
   if(terrain(x,y)==='~')continue;
   const v=rd(x,y),a=x*R,b=y*R,r=(2+v*4)*R;
   let col=v>.5?'#fff6a5':'#153b61';let s=z.createRadialGradient(a,b,0,a,b,r);
   s.addColorStop(0,col+'26');s.addColorStop(1,col+'00');z.fillStyle=s;z.fillRect(a-r,b-r,r*2,r*2)
- }
+ }}
  z.restore();
- lay(lanes,6,13,'#33472937');lay(lanes,4.2,11,hi);
- lay(lanes,2.9,10,'#aa784ddd');lay(lanes,1.8,8.7,(!vaultMode?sand:stone)||road);
+ yield;lay(lanes,6,13,'#33472937');yield;lay(lanes,4.2,11,hi);
+ yield;lay(lanes,2.9,10,'#aa784ddd');yield;lay(lanes,1.8,8.7,(!vaultMode?sand:stone)||road);
  const tint=dark?'#388b84':vaultMode?road:['#d5955e','#ffdf95','#a65031','#a47450','#eba75d','#cfe8ff','#7172ac','#ffda90'][i];
- lay(lanes,1.8,8.7,tint,vaultMode?.8:[.28,.33,.69,.58,.33,.84,.72,.47][i]);
+ yield;lay(lanes,1.8,8.7,tint,vaultMode?.8:[.28,.33,.69,.58,.33,.84,.72,.47][i]);
  if(!isPassage()&&!vaultMode&&!onSounding()){
   const paved=lanes.filter(([x,y])=>railMode()||bellCoast()&&x>=42*R&&x<=58*R&&y>=39*R&&y<=55*R||Math.abs(x/R-south())<=10&&y>=39*R||y<=18*R);
   lay(paved,2,9,stone||road);if(i>1)lay(paved,2,9,tint,.38);
  }
+ let laid=0;
  for(let [x,y] of quays){
+  if(++laid%40===0)yield;
   const h=terrain(x-1,y)==='='&&terrain(x+1,y)==='='&&(terrain(x,y-1)!=='='&&terrain(x,y+1)!=='=');
   z.save();z.translate(x*R,y*R);if(h){z.translate(R,0);z.rotate(Math.PI/2)}
   z.fillStyle='#55332a';z.fillRect(0,0,R,R);
@@ -258,16 +276,16 @@ function paintedIsland(i){
    for(let [r,col] of [[6,'#693731'],[4,'#ffc688'],[2,'#ae6038']]){z.fillStyle=col;z.beginPath();z.arc(px,y*R+4,r,0,7);z.fill()}
   }
  }
- if(onMainland()){harbourRose(z,(south()+.5)*R,(townPlans.plan()?.medal?.[1]??42)*R+.5*R);paintDistricts(z);harbourPaving(z);if(bellCoast())havenPaving(z);if(keyCoast())pearlPaving(z);if(cinderCoast())cinderPaving(z);if(atFern())fernStones(z)}
+ yield;if(onMainland()){harbourRose(z,(south()+.5)*R,(townPlans.plan()?.medal?.[1]??42)*R+.5*R);paintDistricts(z);harbourPaving(z);if(bellCoast())havenPaving(z);if(keyCoast())pearlPaving(z);if(cinderCoast())cinderPaving(z);if(atFern())fernStones(z)}
  // Soft baking keeps the dark side of rooftops and trees anchored as the camera pans.
  for(let item of [...landmarks,...trees]){
+  if(++laid%60===0)yield;
   if(item.mon||item.who||item.obj===8||item.legend)continue;
   z.save();z.translate((item.x+.5)*R,(item.y+.77)*R);
   z.scale(item.w*R*.67,item.h*R*.29);
   let shade=z.createRadialGradient(.13,.1,0,.13,.1,1);
   shade.addColorStop(0,'#17264597');shade.addColorStop(.56,'#17254853');shade.addColorStop(1,'#16244500');z.fillStyle=shade;z.fillRect(-1,-1,2.2,2.2);z.restore()
  }
- return g
 }
 function harbourRose(z,x,y){
  z.save();z.translate(x,y);z.scale(R/32,R/32);z.globalAlpha=.88;

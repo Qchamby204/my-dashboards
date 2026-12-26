@@ -22,7 +22,9 @@ function fieldTick(t){
  try{draw(t)}finally{queueFieldFrame()}
 }
 let W=67,H=53;const R=32,rd=(x,y)=>(Math.sin(x*45.37+y*21.85)*23245%1+1)%1;
-const artLoad=src=>{const im=new Image;im.src=src;return im};
+// Ask for the picture to be unpacked in the background, so the first time it is
+// drawn does not hold up a frame.
+const artLoad=src=>{const im=new Image;im.src=src;im.decode?.().catch(()=>{});return im};
 // Wait until the player sees a character, landmark or train before fetching its sprite.
 function deferArt(list,index,url){
  if(list===folk&&index>=4&&index<=83)url=travellerSrc(index);

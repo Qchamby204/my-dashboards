@@ -8,12 +8,13 @@ const lumen=(()=>{
  const lampPower=[.12,0,.3,.85,1.5];
  const flora=[null,['#5ff0ff',.3],['#ff8a3c',.42],['#c8ff7a',.22],['#9fd4ff',.32],['#c6f4ff',.24],['#79f2ff',.62],null];
  const warm='#ffb65c';
- let map=null,glow=null,mz,gz,slow=0,last=0,skip=false;
+ let map=null,glow=null,veil=null,sum=null,mz,gz,vz,sz,slow=0,last=0,skip=false,hazy=false;
  function boards(w,h){
   const a=Math.ceil(w/4),b=Math.ceil(h/4);
   if(map&&map.width===a&&map.height===b)return;
   map=document.createElement('canvas');glow=document.createElement('canvas');
-  map.width=glow.width=a;map.height=glow.height=b;mz=map.getContext('2d');gz=glow.getContext('2d')
+  map.width=glow.width=a;map.height=glow.height=b;mz=map.getContext('2d');gz=glow.getContext('2d');
+  veil=document.createElement('canvas');sum=document.createElement('canvas');veil.width=sum.width=a;veil.height=sum.height=b;vz=veil.getContext('2d');sz=sum.getContext('2d');hazy=false
  }
  // One soft disc is drawn once per colour, then only scaled.
  const discs=new Map();
@@ -30,6 +31,14 @@ const lumen=(()=>{
  function pool(z,x,y,rx,ry,col,a){
   if(a<=.01||x+rx<0||y+ry<0||x-rx>map.width||y-ry>map.height)return;
   z.globalAlpha=Math.min(1,a);z.drawImage(disc(col),x-rx,y-ry,rx*2,ry*2)
+ }
+ // d + k*(softlight(d,s)-d) as d*m+n, fitted over the middle of the range.
+ const part=(gain)=>(hex,k)=>'rgb('+rgbOf(hex).map(v=>{const t=2*v-1;return Math.round(255*(gain?Math.max(0,t)*k*.21:1-k*(t>0?.2*t:-.52*t)))}).join()+')';
+ const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),dim=part(false),add=part(true);
+ function soft(run,y,b){
+  for(const z of [mz,sz]){z.globalAlpha=1;z.globalCompositeOperation='multiply';z.fillStyle=run(z,dim);z.fillRect(0,y,map.width,b-y)}
+  sz.globalCompositeOperation='lighter';sz.fillStyle=run(sz,add);sz.fillRect(0,y,map.width,b-y);
+  sz.globalCompositeOperation=mz.globalCompositeOperation='source-over'
  }
  const homes=new Set(['shop','heal','home','studio','station','inn','worksite','gym','camp','port','bazaar']);
  function sources(view,hour){
@@ -105,16 +114,29 @@ const lumen=(()=>{
   ease.addColorStop(0,'#ffffffff');ease.addColorStop(.5,'#ffffff80');ease.addColorStop(1,'#ffffff00');
   mz.fillStyle=ease;mz.fillRect(0,0,map.width,y1);
   c.save();c.globalAlpha=1;c.imageSmoothingEnabled=true;
-  c.globalCompositeOperation='multiply';c.drawImage(map,0,0,w,h);
-  c.globalCompositeOperation='screen';c.drawImage(glow,0,0,w,h);
-  // One warm key from the sun's side, one cool fill from the sky opposite.
+  // Haze, then light, then glow is d*(1-V)+v, *M, *(1-G)+G for every pixel d.
+  // That is one multiply and one add, so work both out on the small boards and
+  // touch the full screen twice instead of once per layer.
+  const a=map.width,b=map.height;
+  sz.globalCompositeOperation='source-over';sz.globalAlpha=1;sz.fillStyle='#000';sz.fillRect(0,0,a,b);
+  if(hazy)sz.drawImage(veil,0,0);
+  sz.globalCompositeOperation='multiply';sz.drawImage(map,0,0);
+  sz.globalCompositeOperation='screen';sz.drawImage(glow,0,0);
+  if(hazy){vz.setTransform(1,0,0,1,0,0);vz.globalAlpha=1;vz.globalCompositeOperation='source-in';vz.fillStyle='#000';vz.fillRect(0,0,a,b);mz.globalCompositeOperation='source-over';mz.globalAlpha=1;mz.drawImage(veil,0,0)}
+  gz.globalAlpha=1;gz.globalCompositeOperation='destination-over';gz.fillStyle='#000';gz.fillRect(0,0,a,b);gz.globalCompositeOperation='difference';gz.fillStyle='#fff';gz.fillRect(0,0,a,b);gz.globalCompositeOperation='source-over';
+  mz.globalCompositeOperation='multiply';mz.drawImage(glow,0,0);mz.globalCompositeOperation='source-over';
+  hazy=false;
+  // One warm key from the sun's side, one cool fill from the sky opposite, and
+  // blue moonlight at night. A soft light of this strength is close to a small
+  // multiply and a small add, so it joins the same two boards.
   if(hour!==2||S.i!==6){
-   const side=hour===3?w:0,key=c.createLinearGradient(side,edge*.6,w-side,h);
-   key.addColorStop(0,['#fff0b8','#fff6d2','#ffe08a',  '#ffb27a','#a9b4ff'][hour]+'70');key.addColorStop(.45,'#ffffff10');key.addColorStop(1,['#6b86e0','#7ea0e8','#6f93dc','#8a5bd0','#2b2f86'][hour]+'4a');
-   c.globalCompositeOperation='soft-light';c.fillStyle=key;c.fillRect(0,0,w,h)
+   const side=hour===3?a:0,run=(z,part)=>{const g=z.createLinearGradient(side,edge*.6*q,a-side,b);
+    g.addColorStop(0,part(['#fff0b8','#fff6d2','#ffe08a','#ffb27a','#a9b4ff'][hour],.44));g.addColorStop(.45,part('#ffffff',.063));g.addColorStop(1,part(['#6b86e0','#7ea0e8','#6f93dc','#8a5bd0','#2b2f86'][hour],.29));return g};
+   soft(run,0,b)
   }
-  // Moonlight is blue, not grey, away from the lamps.
-  if(hour===4&&S.i!==6){c.globalCompositeOperation='soft-light';c.globalAlpha=.5;c.fillStyle='#1c3cff';c.beginPath();c.rect(0,edge*.7,w,h);c.fill();c.globalAlpha=1}
+  if(hour===4&&S.i!==6)soft((z,part)=>part('#1c3cff',.5),edge*.7*q,b);
+  c.globalCompositeOperation='multiply';c.drawImage(map,0,0,w,h);
+  c.globalCompositeOperation='lighter';c.drawImage(sum,0,0,w,h);
   c.restore()
  }
  // Each vault keeps its own darkness, stone colour and glow, so eight caves
@@ -153,11 +175,17 @@ const lumen=(()=>{
  function soften(active,vignette=false){
   if(!active||skip||darkVoltridge()){if(Object.hasOwn(c,'fillRect'))delete c.fillRect;return}
   const fill=Object.getPrototypeOf(c).fillRect;if(!fill)return;
+  if(typeof document!=='undefined'&&typeof innerWidth==='number')boards(innerWidth,innerHeight);
   c.fillRect=function(x,y,w,h){
    // Large square fills are the old window halos. Real light replaces them too.
    const wash=x<=0&&w>=innerWidth&&(vignette||y<=0&&h>=innerHeight),halo=w>110&&Math.abs(w-h)<2&&typeof this.fillStyle!=='string';
    if(!wash&&!halo)return fill.call(this,x,y,w,h);
-   const a=this.globalAlpha;this.globalAlpha=a*(halo?.22:.32);fill.call(this,x,y,w,h);this.globalAlpha=a
+   const a=this.globalAlpha;
+   if(wash&&this.globalCompositeOperation==='source-over'&&vz){
+    if(!hazy){vz.setTransform(1,0,0,1,0,0);vz.globalCompositeOperation='source-over';vz.globalAlpha=1;vz.clearRect(0,0,veil.width,veil.height);vz.setTransform(veil.width/innerWidth,0,0,veil.height/innerHeight,0,0);hazy=true}
+    vz.globalAlpha=a*.32;vz.fillStyle=this.fillStyle;vz.fillRect(x,y,w,h);return
+   }
+   this.globalAlpha=a*(halo?.22:.32);fill.call(this,x,y,w,h);this.globalAlpha=a
   }
  }
  const fieldBusy=()=>typeof c.createRadialGradient!=='function';
@@ -194,6 +222,8 @@ const lumen=(()=>{
    soften(!!view,true);
    try{base(t,view)}finally{soften(false)}
    try{paint(t,view)}catch(err){skip=true;console.warn('Wildfront lighting skipped',err)}
+   // Places without the light map still get their haze.
+   if(hazy){hazy=false;c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.imageSmoothingEnabled=true;c.drawImage(veil,0,0,innerWidth,innerHeight);c.restore()}
   }
  }
  return {paint,cave,dress,soften,get active(){return !skip}}

@@ -26,11 +26,15 @@ function islandDrawing(key,directory='architecture'){
   picture=new Image();
   picture.decoding='async';
   picture.src=url;
+  // Unpack it before it is offered, so no frame has to stop and do it.
+  if(picture.decode){picture.packed=true;const open=()=>{picture.packed=false};picture.decode().then(open,open)}
   harbourIllustrations.set(url,picture)
  }
  // Render the original sprite until the requested pack has arrived.
- return picture.complete&&picture.naturalWidth?picture:null
+ return picture.complete&&picture.naturalWidth&&!picture.packed?picture:null
 }
+// Pictures this screen has asked for and cannot show yet.
+function drawingsPending(){let n=0;for(const p of harbourIllustrations.values())if(!p.complete||p.packed)n++;return n}
 function regionalArt(i,key){return islandDrawing(i+'-'+key)}
 const townDrawings={
  heal:'heal',shop:'shop',home:'home',studio:'studio',gym:'gym',light:'light',

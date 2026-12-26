@@ -47,23 +47,48 @@ function surveyHud(){
 }
 // The HUD and chart use one offscreen rendering of the actual walkable ground.
 let relief=null,reliefMap=null,reliefGround=null,miniRelief=null;
-function contour(){
+// The large chart needs it at once. The corner chart waits: while the island
+// is still being painted it shows plain sea, land and your route.
+let reliefJob=null;
+function contour(wait=false){
  if(relief&&reliefMap===map&&reliefGround===ground)return relief;
- relief=document.createElement('canvas');reliefMap=map;reliefGround=ground;miniRelief=null;
- const a=6;relief.width=W*a;relief.height=H*a;
+ if(reliefJob?.map!==map||reliefJob.ground!==ground){
+  const sheet=document.createElement('canvas');sheet.width=W*6;sheet.height=H*6;
+  reliefJob={map,ground,sheet,steps:reliefSteps(sheet)}
+ }
+ const job=reliefJob;
+ if(wait&&typeof requestAnimationFrame==='function'){
+  if(!ground?.finish&&!job.busy){
+   job.busy=true;
+   const step=()=>{
+    if(reliefJob!==job||map!==job.map||ground!==job.ground)return;
+    if(mode!=='map'||clock)return void setTimeout(step,90);
+    const stop=performance.now()+4;let done=false;while(!done&&performance.now()<stop)done=job.steps.next().done;
+    if(!done)return void setTimeout(step,24);
+    settleRelief(job);updateSurvey()
+   };setTimeout(step,24)
+  }
+  return null
+ }
+ ground?.finish?.();while(!job.steps.next().done);settleRelief(job);return relief
+}
+function settleRelief(job){relief=job.sheet;reliefMap=job.map;reliefGround=job.ground;reliefJob=null;miniRelief=null}
+function* reliefSteps(relief){
+ const a=6;
  let z=relief.getContext('2d');
  let g=z.createLinearGradient(0,0,relief.width,relief.height);
  g.addColorStop(0,'#0b4867');g.addColorStop(.54,'#156780');g.addColorStop(1,'#0a3456');z.fillStyle=g;z.fillRect(0,0,relief.width,relief.height);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ for(let y=0;y<H;y++){if(y%4===0)yield;for(let x=0;x<W;x++){
   let k=terrain(x,y);
   if(k!=='~'&&k!=='='){
    z.fillStyle='#5cc9c845';z.fillRect(x*a-7,y*a-7,a+14,a+14)
   }else if(rd(x,y)>.88){
    z.fillStyle='#97e4ee79';z.fillRect(x*a,y*a,a*1.5,1.4)
   }
- }
- z.drawImage(ground,0,0,relief.width,relief.height);
- for(let p of trees)if(!p.dressing||p.dressing.startsWith('biomes')){
+ }}
+ yield;z.drawImage(ground,0,0,relief.width,relief.height);
+ let n=0;
+ for(let p of trees)if(++n%150===0)yield;else if(!p.dressing||p.dressing.startsWith('biomes')){
   z.fillStyle=p.obj===8?'#214a3188':['#2b765e','#167f6a','#673639','#145645','#77511d','#387792','#40276d','#ab6618'][S.i]+'ad';
   z.beginPath();z.arc((p.x+.5)*a,(p.y+.35)*a,p.obj===8?2.6:4,0,Math.PI*2);z.fill()
  }
@@ -71,14 +96,14 @@ function contour(){
   z.fillStyle='#623b30';z.fillRect((p.x-.45)*a,(p.y-1)*a,11,10);
   z.fillStyle='#ffd88f';z.fillRect((p.x-.4)*a,(p.y-1.15)*a,9,6)
  }
- return relief
 }
 // The mini chart never changes size while walking. Avoid scaling the
 // entire island relief on each footfall; keep its exact device-independent
 // backing dimensions and repaint the route, fog and markers as before.
 function surveyBase(canvas,mini){
- const source=contour();
+ const source=contour(mini);
  if(!mini)return source;
+ if(!source)return null;
  if(!miniRelief||miniRelief.source!==source||miniRelief.image.width!==canvas.width||miniRelief.image.height!==canvas.height){
   const image=document.createElement('canvas');image.width=canvas.width;image.height=canvas.height;
   const z=image.getContext('2d');if(!z?.drawImage)return source;
@@ -91,7 +116,8 @@ function paintSurvey(canvas,mini=false){
  if(!canvas?.getContext||!canvas.width||!onMainland())return;
  let z=canvas.getContext('2d');if(!z?.drawImage)return;
  let s=canvas.width/W;
- z.drawImage(surveyBase(canvas,mini),0,0,canvas.width,canvas.height);
+ const base=surveyBase(canvas,mini);
+ if(base)z.drawImage(base,0,0,canvas.width,canvas.height);else{z.fillStyle='#135c78';z.fillRect(0,0,canvas.width,canvas.height)}
  z.save();z.scale(s,s);z.lineJoin=z.lineCap='round';
  const goal=walkingTarget();
  let x=S.x+.5,y=S.y+.5;
