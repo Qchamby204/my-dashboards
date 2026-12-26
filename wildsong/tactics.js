@@ -17,6 +17,14 @@ function heavyTurn(){
  if(!gauntlet())return B.turn%3===0;
  return turnsToHeavy()===0
 }
+// Explain each battle tool once, on the first turn it matters.
+function battleTip(){
+ if(!B||S.i||S.crests||wild()||learningFight())return '';
+ const once=(k,text)=>S.flags[k]?'':(S.flags[k]=1,text);
+ if(heavyTurn()&&!B.them.stun)return once('tipGuard','Heavy hit coming! Guard blocks most of it and stuns your rival.');
+ if(B.turn===1)return ally().skills.some(k=>moves[k].p&&strong(moves[k].t,affinity[opponent().id])>1)?once('tipStrong','Green numbers mark a strong hit.'):'';
+ return B.h>0?once('tipCharge','Moves build Charge. Use a different move each turn to fill it faster.'):''
+}
 const fieldRules=[
  'Quick moves hit 40% harder. Try Quickstep.',
  'Every third turn, Tide wildlings recover 10% HP.',

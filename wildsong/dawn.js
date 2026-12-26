@@ -45,13 +45,17 @@ function selectHero(id,roles,desc){
  '<div class="pickStage"><div class="petSun"></div><div class="petHero">'+img(id,'firstArt')+battlePresence.cels(id,false)+'</div><button class="pickTime" onclick="wildPlaytime('+id+',null,null,true)"><span>'+ico('heart')+' Play together</span></button><button class="sparOpen" onclick="firstClash('+id+')">'+ico('crest')+' Try a battle</button></div>'+
  '<div class="pickDesk"><div class="compassRing">'+ring+'</div><div class="starBio"><div class="bioHead"><h2>'+names[id]+'</h2>'+type(a)+'<span>'+roles[j].split(' • ')[1]+'</span></div><p>'+desc[j]+'</p><div class="firstActions">'+evolutions+chooseButton+'</div></div></div></section>'
 }
+// The bar fills in as each part becomes useful: nothing but the goal before the
+// first wildling, then the everyday buttons, then rides and events after Nell.
+function firstSteps(){const f=S.flags;return !S.i&&!S.crests&&!f.firstWild&&!f.taught}
 function dawnHud(m){
+ const early=firstSteps(),settled=!!(S.i||S.crests||has('meet'));
  const place=onSounding()?survey().name:locationData().n;
- const district=bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools();
+ const district=!settled?'':bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools();
  const ride=mount(),count=S.team.length;
- const rideButton=ridable()?'<button class="fieldLinkIcon" onclick="mountPanel()" aria-label="Choose a mount">'+
+ const rideButton=settled&&ridable()?'<button class="fieldLinkIcon" onclick="mountPanel()" aria-label="Choose a mount">'+
   (ride?'<img alt="" src="rides/'+ride+'-1.webp">':insignia('ride'))+'<span>'+(mountRoster.find(a=>a[0]===ride)?.[3]||'Ride')+'</span></button>':'';
- const links=[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']]
+ const links=early?'':[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']]
   .map(([id,label,action])=>'<button class="fieldLinkIcon" onclick="'+action+'">'+insignia(id)+'<span>'+label+'</span></button>').join('');
  // Keep the live hooks for guidance, the weather survey and nearby interactions
  // even in small-screen layouts. Only their placement changes while walking.
@@ -67,7 +71,7 @@ function dawnHud(m){
   ${guiding?'<button id="trail" onclick="guidePath()" aria-label="Hide trail" title="Hide trail">Hide trail</button>':''}
   </div>
   <button class="fieldLens" aria-label="${wideView?'Zoom in':'Zoom out'}" onclick="changeLens()">${ico(wideView?'closer':'wider')}</button>
-  ${onMainland()?surveyHud():''}
+  ${onMainland()?early?surveyHud().replace('<button ','<button style="display:none" '):surveyHud():''}
   <div class="fieldBelt">
    <button class="fieldParty" aria-label="Party, ${count} of 6. ${name(m)} level ${m.lv}, ${m.hp} of ${maxhp(m)} HP" onclick="teamUI()">
     <span class="fieldPet" style="--gleam:${accents[affinity[m.id]]}">${img(m.id,'','')}</span>

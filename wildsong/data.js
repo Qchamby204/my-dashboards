@@ -109,7 +109,7 @@ const maxhp=m=>Math.ceil(stats(m.id,m.lv).hp*(1+(m.trained||0))*(m.veteran?1.28:
 const moves={},effects=['','drain','burn','slow','swift','stun','guard','slow','hex','mend'];
 function skill(key,name,t,p,pp,fx=''){moves[key]={key,name,t,p,pp,fx}}
 skill('tap','Quickstep',0,32,30,'swift');skill('rest','Breathe',0,0,4,'heal');skill('power','Power up',0,0,5,'focus');skill('last','Last effort',0,30,99);skill('soft','Gentle tap',0,34,30,'mercy');
-const fxInfo={heal:'Recover 45% HP',drain:'Steal ⅓ damage',burn:'May burn',slow:'Slow the rival',swift:'Acts first',stun:'May daze',guard:'Raise defence',hex:'Lower defence',mend:'Recover ⅕ damage',focus:'Boost attack',mercy:'Won’t knock out'};
+const fxInfo={heal:'Recover 45% HP',drain:'Steal ⅓ damage',burn:'May burn',slow:'Slow the rival',swift:'Quick move',stun:'May daze',guard:'Raise defence',hex:'Lower defence',mend:'Recover ⅕ damage',focus:'Boost attack',mercy:'Won’t knock out'};
 ['','','','','','','','','',''].forEach((_,i)=>{
  if(!i)return;const a=['','Leaf flick|Briar loop|Wild orchard','Cinder|Flame arc|Sun flare','Dew jet|Riptide|Great wave','Whirl|Slipstream|Skybreaker','Static|Flash spark|Thunderhead','Pebble|Rock roll|Tremor','Snowball|Icy breath|Whiteout','Nightfall|Haunt|Eclipse','Glitter|Moon ray|Star shower'][i].split('|');
  skill('a'+i,a[0],i,42,22);skill('b'+i,a[1],i,51,12,effects[i]);skill('c'+i,a[2],i,77,6,effects[i]);

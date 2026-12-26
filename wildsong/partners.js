@@ -164,7 +164,7 @@ function turnOrder(k){
  if(B.switchTo!=null)return 'After switch';
  if(B.us.stun)return 'Dazed';
  if(B.them.stun)return 'Unopposed';
- return speedOf(ally(),B.us,k)>=speedOf(opponent(),B.them,B.intent)?'First':'Second'
+ return speedOf(ally(),B.us,k)>=speedOf(opponent(),B.them,B.intent)?'Goes 1st':'Goes 2nd'
 }
 
 

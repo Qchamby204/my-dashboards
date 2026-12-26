@@ -315,7 +315,7 @@ function renderMap(t){
  }
  if(p.mon&&p.id&&(onMainland()||onVoltridgeRoute()||onSounding()||S.area==='vault')){
   wildPose(p,t,x,y,u);
-  if(p.sight!==undefined&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
+  if(p.sight!==undefined&&!firstSteps()&&Math.hypot(S.x-p.x,S.y-p.y)<5.7)tags.push([{...p,label:sightName(p.sight)},x,y-h-10]);
   else if(p.label&&showTag(p))tags.push([p,x,y-h-6]);
   continue
  }

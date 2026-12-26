@@ -16,7 +16,7 @@ const lessons = {
   dew:    ['Dew veil',3,38,10,'bubble','Switch next turn. The next lead takes half damage from its first hit.'],
   tide:   ['Moon pearl',3,42,10,'pearl','Switch to a different affinity next turn for a 50% stronger first hit.'],
   root:   ['Briar hook',1,45,12,'hook','Lower defence. Also clear the rival’s attack boosts.'],
-  ember:  ['Coal sprint',2,48,10,'sprint','Acts first when below half HP.']
+  ember:  ['Coal sprint',2,48,10,'sprint','Becomes a quick move below half HP.']
 };
 for(const [id,[title,t,p,n,fx,info]] of Object.entries(lessons)){
  skill('lesson_'+id,title,t,p,n,fx);

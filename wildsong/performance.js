@@ -151,6 +151,8 @@ function moveChoices(){
 }
 function actionReadout(){
  const k=plannedMove;
+ // The very first meeting asks for one thing: Befriend.
+ if(wild()&&!S.i&&!S.crests&&!S.flags.taught&&S.team.length<2)return '<div role="status" id="log">'+B.log+'</div>';
  const toggle='<button class="planToggle" aria-pressed="'+planning+'" onclick="togglePlan()" '+(busy?'disabled':'')+'>'+(planning?'Cancel':'Preview')+'</button>';
  const special=B.h>=4&&!B.finaleId;
  const label=special?'Surge':B.h<4?'Charge':S.hold?'Holding':'Charged';

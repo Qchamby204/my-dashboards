@@ -27,8 +27,10 @@ function checkField(){
   for(const id of ['expeditionHUD','goalName','zone','compass','range','prompt','goKey'])assert(ids.includes(id),id);
   for(const id of ['survey','surveyMini','skyClock','areaTitle'])assert.equal(ids.includes(id),onMainland(),id);
   assert.equal(ids.includes('trail'),guiding);
-  assert.equal(markup.includes('onclick="mountPanel()"'),ridable());
-  for(const f of ['teamUI','journal','expeditionMap.open','guideUI','bagUI','quickGo','changeLens'])assert(markup.includes('onclick="'+f+'()"'),f);
+  assert.equal(markup.includes('onclick="mountPanel()"'),ridable()&&!!(S.i||S.crests||has('meet')));
+  for(const f of ['teamUI','journal','quickGo','changeLens'])assert(markup.includes('onclick="'+f+'()"'),f);
+  // The everyday buttons arrive with the first wildling.
+  for(const f of ['expeditionMap.open','guideUI','bagUI'])assert.equal(markup.includes('onclick="'+f+'()"'),!firstSteps(),f);
   assert(markup.includes('aria-label="'+(wideView?'Zoom in':'Zoom out')+'"'));
   assert(markup.includes(crestArt(S.i)));
   assert.equal($('goalName').textContent,walkingGoal());
@@ -36,7 +38,10 @@ function checkField(){
   assert.equal($('goKey')['aria-label'],'Walk to objective')
  }
  inspect();pointToGoal();inspect();assert($('trail').textContent);
- S.flags.taught=true;S.flags.firstWild=true;S.crests=8;
+ assert(firstSteps());assert(!screenEl.innerHTML.includes('festivalKey'));
+ S.flags.firstWild=true;hud();inspect();assert(!screenEl.innerHTML.includes('festivalKey'));
+ S.flags.meet0=1;hud();inspect();assert(screenEl.innerHTML.includes('festivalKey'));
+ S.flags.taught=true;S.crests=8;
  for(let i=0;i<8;i++){
   travel(i);inspect();
   const html=screenEl.innerHTML;

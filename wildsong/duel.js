@@ -13,7 +13,7 @@ function encounter(id,first=false,preview=null){
 function startBattle(kind,ids,lv,title,rare=false,sight=null,match={}){
  if(mode!=='map')return;
  S.battle={...match,kind,title,resumeWalk:kind==='wild'&&onArrival&&!onArrival.startsWith('roamer')?onArrival:kind==='wild'&&title==='A curious Chirrup'?chapterState().continueTo||null:null,foes:ids.map((id,i)=>make(id,Math.max(2,lv+(kind!=='wild'&&i<ids.length-1?-1:0)),kind==='wild'&&Math.random()<wildGlowChance())),ally:kind==='road'&&Number.isInteger(match.openingSlot)&&S.team[match.openingSlot]?.hp>0?match.openingSlot:S.team.indexOf(lead()),index:0,h:0,last:'',us:side(),them:side(),rewards:[],rare,turn:1,log:kind==='legend'?'Guard a heavy hit or lower its HP to half to befriend it.':kind==='deep'?names[ids[0]]+' raised a shield. Guard a heavy hit!':kind==='wild'?'Choose Befriend to earn '+names[ids[0]]+'’s trust.':title+' sent out '+names[ids[0]]+'!'};
- S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);save();showBattle();duelStageArt.enter(kind);if(kind==='wild')cry(ids[0]);else entranceMusic()
+ S.battle.participants=[S.battle.ally];register(ids[0],false);startTactics();if(sight!==null)sightBattle(sight);S.battle.log=battleTip()||S.battle.log;save();showBattle();duelStageArt.enter(kind);if(kind==='wild')cry(ids[0]);else entranceMusic()
 }
 // Old trainer checkpoints could be saved after the last KO and XP, while
 // settling the walk back to the map. Never replay the move or the XP.
@@ -340,6 +340,7 @@ async function turn(action,value,i){
  if(B.us.pass&&B.us.pass.until<B.turn)delete B.us.pass;
  B.intent=null;B.guarding=false;predict();busy=false;
  if(B.kind==='gym'&&!B.lessonDone&&!busy&&!swapFree())B.log=keeperPrompt();
+ if(!swapFree())B.log=battleTip()||B.log;
  if(battleCue()==='duet'&&!S.flags.taught)B.log='Choose Befriend to earn its trust.';
  if(legendFight()&&duetReady()&&!B.duetInvited){
   B.duetInvited=true;B.log=name(opponent())+' lowers its guard. Choose Befriend.'
