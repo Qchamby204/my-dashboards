@@ -52,6 +52,8 @@ function surface(main=false) {
 }
 const context = {
  Image:Art,Path2D:Path,document:{createElement:()=>surface()},c:surface(true).getContext(),
+ // This synthetic board has no town on it. towns.cjs covers the drawn plans.
+ townPlans:{inside:()=>false},townscape:{paint:noop,medal:()=>[4,42,4.25]},
  climates:Array.from({length:8},()=>['grass',0,0,'road','water']),
  townArt:{},coastPattern:()=>null,regionalArt:()=>null,coastHour:()=>1,
  W:17,flyOver:new Set([7*17+6]),thingsMap:new Map([['heal',{x:8,y:5}]]),
