@@ -16,7 +16,7 @@ function board(days,habits,name,next,now=new Date()){
  const byDay=new Map(days.filter(d=>d&&typeof d==='object').map(d=>[d.date,d.units])),today=iso(now),shown=habits.slice(0,30);
  const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7,12);
  return {v:1,day:today,
-  habits:shown.map(h=>{const full=name(h);return {label:clean(SHORT[full]||full,24)||'Habit',done:did(byDay.get(today),h)};}),
+  habits:shown.map(h=>{const full=name(h);return {key:clean(h,60),label:clean(SHORT[full]||full,24)||'Habit',done:did(byDay.get(today),h)};}),
   week:Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);const key=iso(d),u=key<=today?byDay.get(key):null;return {done:shown.filter(h=>did(u,h)).length,workout:did(u,'Run / Work Out')};}),
   next:next&&next.date>=today?{label:clean(next.label,42),day:next.date}:null};
 }

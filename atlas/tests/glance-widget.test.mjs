@@ -11,7 +11,7 @@ const now=new Date(2026,11,26,9);
 test('today lists each habit once with its saved state',()=>{
  const b=board([{date:'2026-12-26',units:{Read:20,'Post Content':1}}],habits,name,null,now);
  assert.equal(b.day,'2026-12-26');
- assert.deepEqual(b.habits,[{label:'Work out',done:false},{label:'Read',done:true},{label:'Content',done:true}]);
+ assert.deepEqual(b.habits,[{key:'Run / Work Out',label:'Work out',done:false},{key:'Read',label:'Read',done:true},{key:'YouTube Strategy',label:'Content',done:true}]);
 });
 test('a new day starts empty and keeps the week',()=>{
  const b=board([{date:'2026-12-21',units:{Read:5,'Run / Work Out':1}},{date:'2026-12-20',units:{Read:5}},{date:'2026-12-27',units:{Read:5}}],habits,name,null,now);
