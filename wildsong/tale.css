@@ -1,0 +1,49 @@
+/* The Twelfth Bun: interactive story sheets and the journal card. */
+.taleDesk{position:absolute;inset:0;background-size:cover;background-position:center;display:flex;overflow:auto;color:#f6f1e3;padding:calc(env(safe-area-inset-top) + 58px) 18px calc(env(safe-area-inset-bottom) + 20px);pointer-events:auto}
+.taleSheet{margin:auto;background:#061425a8;border-radius:22px;padding:18px 16px;width:min(100%,460px);display:flex;flex-direction:column;gap:12px}
+.taleLeave{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:2}
+.taleSheet h2{font-size:26px;line-height:1.15;margin:0;color:#fff4d2}
+.taleLead{font-size:17px;line-height:1.45;margin:0}
+.taleNote{font-size:16px;line-height:1.45;margin:0;color:#ffe2a0;min-height:1.45em}
+.taleGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.taleStack{display:flex;flex-direction:column;gap:9px}
+.talePick{min-height:58px;padding:10px 12px;border-radius:14px;border:1px solid #d9b56a88;background:#0c2742e6;color:#f6f1e3;font:600 15.5px/1.3 inherit;font-family:inherit;text-align:left;touch-action:manipulation}
+.talePick small{display:block;font-weight:500;font-size:13.5px;margin-top:3px;color:#c9d6e2}
+.talePick:active{transform:scale(.98)}
+.talePick:disabled{opacity:.62}
+.talePick.right{border-color:#7fe3b0;background:#12483fe6;opacity:1}
+.talePick.read{border-color:#7fb4e3}
+.talePick.dark{background:#04101de6;border-style:dashed}
+.talePaper{background:#f3e8cd;color:#3a2a18;border-radius:6px;padding:13px 15px;transform:rotate(-.4deg)}
+.talePaper p{margin:4px 0 0;font-size:16px;line-height:1.45}
+.taleGap{position:relative;height:34px;border-bottom:3px dotted #d9b56a}
+.taleGap b,.taleGap i{position:absolute;bottom:-9px;width:16px;height:16px;border-radius:50%}
+.taleGap b{right:3%;background:#e2473f;box-shadow:0 0 14px #e2473f}
+.taleGap i{background:#8fd0ff;box-shadow:0 0 14px #8fd0ff;transition:left .4s}
+.taleTimer{height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.taleTimer i{display:block;height:100%;background:#ffcf6b;transform-origin:left;animation:taleTime 11s linear forwards}
+@keyframes taleTime{to{transform:scaleX(0)}}
+.taleRooms{display:flex;flex-direction:column;gap:8px}
+.taleRoom{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0c2742e6;border:1px solid #7fb4e366;border-radius:14px;padding:9px 12px}
+.taleRoom.soon{border-color:#ff9a6b}.taleRoom.soon small{color:#ffb894}
+.taleRoom.done{opacity:.55}
+.taleRoom small{display:block;font-size:13.5px;color:#c9d6e2}
+.taleDots{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;min-height:8px}
+.taleDots i{width:8px;height:8px;border-radius:50%;background:#ffe2a0}
+.taleSend{display:flex;align-items:center;gap:9px;font-size:19px}
+.taleSend button{width:46px;height:46px;border-radius:50%;border:1px solid #d9b56a;background:#143a5c;color:#fff;font-size:24px;touch-action:manipulation}
+.taleSend button:disabled{opacity:.35}
+.taleFleet{margin:0;text-align:center;font-size:15.5px}
+.taleEnd{display:flex;flex-direction:column;gap:13px;text-align:center}
+.taleEnd>small{letter-spacing:.04em;color:#d9b56a;font-size:15px}
+.taleEnd p{font-size:17px;line-height:1.5;margin:0}
+.taleEnd .talePrize{font-size:15px;color:#ffe2a0}
+.taleCard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px;border-radius:16px;border:1px solid #d9b56a;background:#122c46;color:#f6f1e3;font-family:inherit}
+.taleCard img{width:64px;height:78px;object-fit:cover;border-radius:10px;flex:none}
+.taleCard span{flex:1;min-width:0}.taleCard small{display:block;color:#ffd98a;font-size:13.5px}
+.taleCard b{display:block;font-size:16px;line-height:1.25}.taleCard em{display:block;font-style:normal;font-size:14px;line-height:1.35;color:#c9d6e2;margin-top:2px}
+.taleOther #castFrame img:not(.scenePet){transform:scaleX(-1);filter:saturate(.45) brightness(.86) hue-rotate(-12deg) contrast(1.08)}
+@media(prefers-reduced-motion:reduce){.taleTimer i{animation:none}.taleGap i{transition:none}}
+/* The harbour paintings are all daylight or dusk. These scenes happen after midnight. */
+.taleNight #panorama{filter:brightness(.42) saturate(.62) hue-rotate(-22deg)}
+.taleDesk.night{background-blend-mode:multiply;background-color:#24406e}

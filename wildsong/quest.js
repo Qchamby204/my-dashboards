@@ -34,7 +34,7 @@ function journal(){
  const friend=friendPrompt()||inviteLink()||'<button class="shoreFriend" onclick="companions()">'+img(p.id)+'<span><b>'+name(p)+'</b><small>'+instrumentAction(p.id)+'</small></span>'+ico('arrow')+'</button>';
  modal('Captain’s journal',`<div class="stack shorePage">
  <div class="journalArt" style="background-image:linear-gradient(0deg,#07172bf2,transparent),url(${backdrop(vaultMode?b.art:bgLocal())})"><div class="label gold">${locationData().n} · ${chapterTitles[i]}</div><h2>${taskName()}</h2></div>
- <p>${clue()}</p>${vaultMode?sealsUI():''}${familyLink()}
+ <p>${clue()}</p>${typeof twelfth!=='undefined'?twelfth.entry():''}${vaultMode?sealsUI():''}${familyLink()}
  <div class="grid">${btn(ico('pin')+(guide?(guiding?'Hide trail':'Show trail'):'Walk there'),guide?'guidePath()':'go(taskId())','small primary')}${btn(ico('map')+' Map','islandMap()','small')}</div>
  ${local||rumor?'<div class="shoreLabel">Local rumour</div>'+local+rumor:''}
  <div class="shoreLabel">A friend</div>${friend}

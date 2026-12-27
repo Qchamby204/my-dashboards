@@ -527,6 +527,10 @@ function finish(result,paid=false){
   const q=farWorld.settle(result,kind,B.far);
   title=q.title||title;story=(q.story||story)+(q.more||'');button=q.button||button;after=q.after||after
  }
+ if(typeof twelfth!=='undefined'&&kind==='tale'){
+  const q=twelfth.settle(result,B.tale,B.rematch);
+  title=q.title;story=q.story;button=q.button;after=q.after||after
+ }
  // An interrupted walk stopped before the reserve partner's lesson.
  const lesson=!paid||interruptedWalk?reserveLesson(result):null;
  let destination=B.resumeWalk,gained=(paid?'':recoverAfterWild(result))+gainBars(B.gains)+(lesson?.text||''),rewards=(B.rewards||[]).slice(),evos=rewards.filter(r=>r.from);

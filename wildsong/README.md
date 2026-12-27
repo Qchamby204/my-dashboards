@@ -117,3 +117,12 @@ Serve the repository at localhost over HTTP or use HTTPS. The service worker nee
 - Run `node tests/cup.cjs`, `node tests/relay.cjs`, `node tests/impact.cjs`, `node tests/matchup.cjs`, `node tests/exhibition.cjs`, `node tests/folio-motion.cjs`, `node tests/bestiary.cjs`, `node tests/mythic.cjs`, `node tests/gallery.cjs`, `node tests/impact.cjs`, `node tests/evolution.cjs`, `node tests/keeper-tactics.cjs`, `node tests/training.cjs`, `node tests/tracking.cjs`, `node tests/score.cjs`, `node tests/cast.cjs`, `node tests/offline.cjs` and `node tests/playthrough.cjs` with Node 22 or newer. These use disposable storage. The offline test reads the published pack format and simulates an interrupted install and a cold restart. The campaign suite runs all three partners in Story, Standard and Veteran modes. The tests also walk all eight family routes before the guardian and on older completed saves.
 
 Font licence notices are in OFL.txt and dawn/Fraunces-OFL.txt.
+
+## The Twelfth Bun
+
+Six short episodes that open once Orison is free. The journal card starts and resumes them.
+
+- `tale-data.js` holds every word. `tale.js` runs the episodes, people on the island, interactive scenes and four matches. Styles are in `tale.css`.
+- Progress is `S.tale`: episode, step, choices. Every step can be left and resumed from the journal.
+- Portraits need an explicit `expression`. Several townsfolk only have a smiling portrait, so their angry lines are written as narration.
+- `node tests/tale.cjs` plays all six episodes with the real battle engine over every set of choices.

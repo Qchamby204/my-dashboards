@@ -378,7 +378,8 @@ const setpiece=(()=>{
   // phone saving battery runs at half rate whatever we draw), so take it back.
   if(t-(this.open||t)>2.5&&dt<.25&&!settled){(this.beat||=[]).push(dt);if(this.beat.length>=50){
    const m=this.beat.sort((a,b)=>a-b)[25];this.beat=[];globalThis.speedNotes?.frame('battle',m*1000,this.scale);
-   const set=v=>{this.scale=pace=v;this.homeM=null;this.resize(true)};
+   // Resizing empties the canvas to black. Draw this frame again before it is shown.
+   const set=v=>{this.scale=pace=v;this.homeM=null;this.resize(true);this.render(t,0)};
    if(trial){if(m>trial.m*.9){set(trial.scale);settled=true}trial=null}
    else if(m>.0205&&this.scale>1){trial={m,scale:this.scale};set(Math.max(1,this.scale-.4))}
    else if(m<=.0205)calm_++,calm_>6&&(settled=true)}}
