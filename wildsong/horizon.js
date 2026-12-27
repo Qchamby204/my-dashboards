@@ -14,7 +14,7 @@ const rockIsle=()=>stillShore()?1:S.i;
 const coastlineCamera=(()=>{
  const skyline=new Map(),cutouts=new WeakMap();
  let recentSky=-1;
- let sheet=null,sheetKey='',sheetOf=[];
+ const WRAPX=24,WRAPY=160;let sheet=null,sheetSide=0,across=0,down=0,slots=[];
  let activeView=null,plate=null,prior=[],key='',currentSky=null;
  const colours=['#d6f3ff','#adf6ff','#e79365','#c2f8d8','#ffd593','#d4f4ff','#a794e6','#fff1c2'];
  // What the dark swallows at the far end of each cave.
@@ -120,26 +120,39 @@ const coastlineCamera=(()=>{
    if(!plate||plate.width!==pw||plate.height!==ph)plate=canvasOf(pw,ph);
    const z=plate.getContext('2d');
    z.imageSmoothingEnabled=true;
-   // Join the visible sections into one sheet. It only changes when the
-   // walk reaches new ground, so each strip below is a single draw.
+   // The visible sections share one sheet that wraps around, so ground that
+   // comes into view takes the place of ground that left, and only that piece
+   // is painted. A margin repeats the first rows and columns past the far edge.
    let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
    for(const e of entries){x0=Math.min(x0,e.x);y0=Math.min(y0,e.y);x1=Math.max(x1,e.x+span);y1=Math.max(y1,e.y+span)}
-   const sw=(x1-x0)*px,sh=(y1-y0)*px,laid=[x0,y0,x1,y1].join('|');
-   if(!sheet||laid!==sheetKey||entries.length!==sheetOf.length||entries.some((e,n)=>sheetOf[n]!==e.el)){
-    if(!sheet||sheet.width<sw||sheet.height<sh)sheet=canvasOf(Math.max(sw,sheet?.width||0),Math.max(sh,sheet?.height||0));
-    const q=sheet.getContext('2d');
-    for(const e of entries)q.drawImage(e.el,(e.x-x0)*px,(e.y-y0)*px,span*px,span*px);
-    sheetKey=laid;sheetOf=entries.map(e=>e.el)
+   const side=span*px,sw=(x1-x0)*px,sh=(y1-y0)*px,nx=(x1-x0)/span,ny=(y1-y0)/span;
+   if(!sheet||sheetSide!==side||nx>across||ny>down){
+    across=Math.max(nx,sheet&&sheetSide===side?across:0);down=Math.max(ny,sheet&&sheetSide===side?down:0);sheetSide=side;
+    sheet=canvasOf(across*side+WRAPX,down*side+WRAPY);slots=[]
    }
+   const wrap=(n,m)=>(n%m+m)%m,q=sheet.getContext('2d');
+   for(const e of entries){
+    const u=wrap(e.x/span,across),v=wrap(e.y/span,down),n=v*across+u;if(slots[n]===e.el)continue;
+    slots[n]=e.el;const X=u*side,Y=v*side;
+    q.drawImage(e.el,X,Y,side,side);
+    if(!u)q.drawImage(e.el,across*side,Y,side,side);
+    if(!v)q.drawImage(e.el,X,down*side,side,side);
+    if(!u&&!v)q.drawImage(e.el,across*side,down*side,side,side)
+   }
+   const wide=across*side,tall=down*side,offX=wrap(x0/span,across)*side,offY=wrap(y0/span,down)*side;
    // Short horizontal strips keep terrain projected without deforming scenery.
    const limit=Math.max(2,Math.round(4.6*d)),start=Math.max(Math.floor(edge*d)-1,Math.round(this.Y(y0-.5)*d)),end=Math.min(ph,Math.round(this.Y(y1-.5)*d));
    for(let sy=start;sy<end;sy+=limit){
     const ey=Math.min(end,sy+limit),v0=row(sy/d),v1=row(ey/d),s=scale((v0+v1)/2);
-    const a=clamp(0,(v0+.5-y0)*px,sh-.05),b=clamp(a+.05,(v1+.5-y0)*px,sh);
+    const a=clamp(0,(v0+.5-y0)*px,sh-.05),b=clamp(a+.05,(v1+.5-y0)*px,sh),top=(offY+a)%tall,deep=Math.min(b-a,tall+WRAPY-top);
     // Only the part of the sheet that is on screen.
     const u0=clamp(0,Math.floor((cx+.5-mid/s-x0)*px)-2,sw),u1=clamp(u0,Math.ceil((cx+.5+mid/s-x0)*px)+2,sw);if(u1<=u0)continue;
-    const l=(mid+(x0-.5+u0/px-cx)*s)*d,r=(mid+(x0-.5+u1/px-cx)*s)*d;
-    z.drawImage(sheet,u0,a,u1-u0,b-a,l,sy,r-l,ey-sy)
+    const out=u=>(mid+(x0-.5+u/px-cx)*s)*d,from=(offX+u0)%wide,l=out(u0),r=out(u1);
+    if(from+u1-u0<=wide+WRAPX){z.drawImage(sheet,from,top,u1-u0,deep,l,sy,r-l,ey-sy);continue}
+    // Past the far edge: carry on from the near one, on a whole pixel.
+    const cut=Math.ceil(out(u0+wide-from)),uc=((cut/d-mid)/s+cx+.5-x0)*px;
+    z.drawImage(sheet,from,top,uc-u0,deep,l,sy,cut-l,ey-sy);
+    z.drawImage(sheet,from+uc-u0-wide,top,u1-uc,deep,cut,sy,r-cut,ey-sy)
    }
   }
   // Nothing of the plate lies above the horizon, so do not blend that part.
@@ -177,7 +190,7 @@ const coastlineCamera=(()=>{
  }
  function view(){
   if(!onDeck()||wideView){
-   if(activeView){prior=[];key='';plate=sheet=null;sheetOf=[];currentSky=null}
+   if(activeView){prior=[];key='';plate=sheet=null;slots=[];currentSky=null}
    return activeView=null
   }
   const v=optics(innerWidth,innerHeight,unit,camX,camY);

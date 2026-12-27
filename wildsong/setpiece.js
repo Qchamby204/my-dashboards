@@ -29,11 +29,11 @@ const setpiece=(()=>{
   if(rg.z>.5)a.rgb*=smoothstep(2.2,5.2,w.z)*.55+.45;
   o=vec4(a.rgb*a.a,a.a);}`;
  const SPRITE=`#version 300 es
- precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film,sink;uniform vec4 flash,fa,ta;uniform vec3 amb;out vec4 o;
+ precision highp float;in vec2 v;in vec4 c;in vec3 w;uniform sampler2D t;uniform float refl,blur,film,sink,melt;uniform vec4 flash,fa,ta,fb,tb;uniform vec3 amb;out vec4 o;
  // A film frame is a trimmed piece of its sheet, set back in place here.
  vec4 cell(vec4 f,vec4 u){vec2 q=(v-f.xy)/f.zw;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec4(0.);return texture(t,u.xy+q*u.zw);}
  void main(){vec4 a;if(w.y<sink)discard;
-  if(film>.5){a=cell(fa,ta);}
+  if(film>.5){a=cell(fa,ta);if(melt>0.)a=mix(a,cell(fb,tb),melt);}
   else a=texture(t,v,blur);
   a.rgb*=refl<0.?vec3(1.):amb;a.rgb=mix(a.rgb,flash.rgb*a.a,flash.a);
   float k=c.a;if(refl>.5)k*=smoothstep(.35,1.,v.y);o=a*vec4(c.rgb,1.)*k;if(refl<-.5)o.a=0.;}`;
@@ -154,12 +154,14 @@ const setpiece=(()=>{
   const scratch=new Float32Array(54);
   const quad=(t,cs,o={})=>{const c=o.col||[1,1,1,1],uv=o.uv||[0,0,1,1];let n=0;for(const [i,j] of [[0,0],[1,0],[0,1],[1,0],[1,1],[0,1]]){const q=cs[j*2+i];scratch.set(q,n);scratch[n+3]=mixN(uv[0],uv[2],i);scratch[n+4]=mixN(uv[1],uv[3],j);scratch.set(c,n+5);n+=9}
    gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,scratch,gl.DYNAMIC_DRAW);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);use({b:dyn},P.sprite);const u=P.sprite.u;
-   gl.uniform1f(u.refl,o.refl??0);gl.uniform1f(u.blur,o.blur||0);gl.uniform1f(u.film,o.film?1:0);if(o.film){gl.uniform4fv(u.fa,o.film.a.on);gl.uniform4fv(u.ta,o.film.a.uv)}gl.uniform1f(u.sink,o.sink??-99);gl.uniform4fv(u.flash,o.flash||[0,0,0,0]);gl.uniform3fv(u.amb,o.amb||[1,1,1]);gl.uniform4fv(u.sway,o.sway||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,6)};
+   gl.uniform1f(u.refl,o.refl??0);gl.uniform1f(u.blur,o.blur||0);gl.uniform1f(u.film,o.film?1:0);if(o.film){gl.uniform4fv(u.fa,o.film.a.on);gl.uniform4fv(u.ta,o.film.a.uv);gl.uniform1f(u.melt,o.film.k||0);if(o.film.k){gl.uniform4fv(u.fb,o.film.b.on);gl.uniform4fv(u.tb,o.film.b.uv)}}gl.uniform1f(u.sink,o.sink??-99);gl.uniform4fv(u.flash,o.flash||[0,0,0,0]);gl.uniform3fv(u.amb,o.amb||[1,1,1]);gl.uniform4fv(u.sway,o.sway||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,6)};
   // x, y is the pivot; ax, ay say where the pivot sits inside the picture.
   s.board=(t,x,y,z,w,h,o={})=>{const a=o.rot||0,c=Math.cos(a),n=Math.sin(a),ax=o.ax??.5,ay=o.ay??.5,q=s.turn||0,tc=Math.cos(q),ts=Math.sin(q),R=(i,j)=>{const X=(i-ax)*w,Y=(ay-j)*h,W=X*c-Y*n;return [x+W*tc,y+X*n+Y*c,z+W*ts]};quad(t,[R(0,0),R(1,0),R(0,1),R(1,1)],o)};
   s.flat=(t,x,z,w,d,o={})=>quad(t,[[x-w/2,.012,z+d/2],[x+w/2,.012,z+d/2],[x-w/2,.012,z-d/2],[x+w/2,.012,z-d/2]],o);
   s.emit=o=>{if(s.parts.length<260)s.parts.push({v:[0,0,0],g:0,life:1,s:.05,s1:0,col:[1,1,1],t:'dot',refl:-1,a:1,rot:0,vr:0,drag:0,wob:0,born:s.now(),...o})};
-  s.now=()=>(performance.now()-s.born)/1000;
+  // Everything drawn in one frame shares the screen's own tick. Reading the
+  // clock partway through made steady camera moves tremble.
+  s.tick=null;s.now=()=>s.tick??(performance.now()-s.born)/1000;
   // ---- the set
   const un=(px,py,z)=>[(px-midX)*z/fid,eye-(py-s.set.horizon)*z/fid,z];
   const edge=x=>{const b=s.set.bot;for(let i=1;i<b.length;i++)if(x<=b[i][0]){const p=b[i-1],q=b[i];return mixN(p[1],q[1],(x-p[0])/(q[0]-p[0]||1))}return b[b.length-1][1]};
@@ -264,8 +266,10 @@ const setpiece=(()=>{
      const t=s.texture(im,{mips:false}),ok=await s.sound(t,u.sw,u.sh);im.close?.();if(gone()){if(!s.dead)s.gl.deleteTexture(t);return}if(!ok){s.gl.deleteTexture(t);note('film '+u.file);continue}
      const frames=u.f.map(([at,x,y,w,h,ox,oy,ow,oh])=>({at,on:[ox/m.w,oy/m.h,ow/m.w,oh/m.h],uv:[x/u.sw,y/u.sh,w/u.sw,h/u.sh]}));
      this.film[n]={m,t,frames,live:true,at:0,from:s.now()};await rest(90);return}catch{await rest(400)}})}
-  // Which piece of the sheet to show.
+  // Which piece of the sheet to show. At rest the pieces are far apart, so each
+  // one melts into the next; an attack keeps its crisp frames.
   roll(f){const {frames:F,m}=f;if(!f.on)f.at=((this.s.now()-f.from)*m.fps)%m.n;let i=0;while(i<F.length-1&&F[i+1].at<=f.at)i++;const a=F[i],last=i===F.length-1,b=last?F[0]:F[i+1],gap=b.at-a.at;
+   if(!f.on&&F.length>3){const span=last?m.n-a.at:gap;return {a,b,k:cap((f.at-a.at)/(span||1))}}
    return {a:!last&&f.at-a.at>gap/2?b:a}}
   lost(t){return t-this.since>7&&!this.tex.rest&&!this.film.idle?.live&&!this.s.director}
   drop(){for(const k in this.tex)this.s.gl.deleteTexture(this.tex[k].t);for(const k in this.film)this.s.gl.deleteTexture(this.film[k].t);this.tex={};this.film={}}
@@ -363,20 +367,21 @@ const setpiece=(()=>{
   if(!v.float||heavy){for(let i=0;i<14*k;i++){const r=hash(i,4),an=i*.45;this.emit({t:'puff',p:[X+r-.5,.1,Z],v:[Math.cos(an)*2,.3+r*.6,Math.sin(an)*.8-.4],life:.7+r*.6,s:.3,s1:1,col:[.72,.6,.62],refl:0,a:.2,drag:2})}
    if(heavy)for(let i=0;i<14;i++)this.emit({t:'chip',p:[X,.1,Z],v:[(hash(i)-.5+face*.15)*4,2+hash(i,3)*2.8,-hash(i,5)*1.6],g:8,life:1.1,s:.06,s1:.05,refl:0,vr:8})}
   this.emit({t:'ring',flat:1,p:[X,.02,Z],life:.55,s:.3,s1:3.6*k,col,a:.8});this.emit({p:[X,Y,Z-.1],life:.2,s:1.1,s1:1.9,col:hot(col),a:.7*k+.1})};
- Stage.prototype.loop=function(){
+ Stage.prototype.loop=function(at){
   if(this.dead)return;if(!this.canvas.isConnected||L!==this){api.leave(this);return}
-  requestAnimationFrame(()=>this.loop());const t=this.now(),dt=Math.min(.05,t-this.last);
+  requestAnimationFrame(at=>this.loop(at));
+  const t=at===undefined?this.now():Math.max(this.last||0,this.act?.t||0,(at-this.born)/1000),dt=Math.min(.05,t-this.last);
   if(!document.hidden)this.check();
   if(document.hidden||!this.ready){this.last=t;return}
   if(motionLow){api.leave(this);return}
   this.last=t;
-  try{this.resize();this.render(t,dt);this.glance(t);this.steer(t)}catch(err){console.warn('Wildfront set skipped',err);note(String(err?.message||err));this.sick=true;if(++trips>2)api.on=false;api.leave(this);return}
+  try{this.tick=t;this.resize();this.render(t,dt);this.glance(t);this.steer(t);this.tick=null}catch(err){this.tick=null;console.warn('Wildfront set skipped',err);note(String(err?.message||err));this.sick=true;if(++trips>2)api.on=false;api.leave(this);return}
   // Never leave an opponent missing: the painted scene underneath still has it.
   if(this.foe.key&&this.foe.lost(t)||this.hero.key&&this.hero.lost(t)){note('missing '+(this.foe.lost(t)?this.foe.key:this.hero.key));api.leave(this);return}
   // Drop resolution, never smoothness, on a phone that cannot keep up. If a
   // step down does not make frames shorter, sharpness was not the trouble (a
   // phone saving battery runs at half rate whatever we draw), so take it back.
-  if(t-(this.open||t)>2.5&&dt<.25&&!settled){(this.beat||=[]).push(dt);if(this.beat.length>=50){
+  if(t-(this.open||t)>2.5&&dt<.25&&!settled&&!this.act&&!this.director){(this.beat||=[]).push(dt);if(this.beat.length>=50){
    const m=this.beat.sort((a,b)=>a-b)[25];this.beat=[];globalThis.speedNotes?.frame('battle',m*1000,this.scale);
    // Resizing empties the canvas to black. Draw this frame again before it is shown.
    const set=v=>{this.scale=pace=v;this.homeM=null;this.resize(true);this.render(t,0)};

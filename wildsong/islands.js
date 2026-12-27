@@ -2,7 +2,7 @@
 const canvas=$('world'),c=canvas.getContext('2d'),keys=new Set(),dirs=[[0,1],[-1,0],[0,-1],[1,0]];
 const objs=[],folk=[],wildArt=[];
 let buddyX=0,buddyY=0,fromX=0,fromY=0;
-let map,ground,water,thingsMap,trees,landmarks,path=[],onArrival=null,tx=0,ty=0,camX,camY,unit,clock=0,dir=0,oldX,oldY,dpr,frame=0,prev,near=null,targetTile=null;
+let map,ground,water,thingsMap,trees,landmarks,path=[],onArrival=null,tx=0,ty=0,camX,camY,unit,clock=0,dir=0,oldX,oldY,dpr,frame=0,lively=0,prev,near=null,targetTile=null;
 // Keep one animation chain, only while the field can actually draw.
 let fieldFramePending=false;
 function fieldCanDraw(){return mode==='map'&&!over.firstElementChild&&!document.hidden}
@@ -203,7 +203,10 @@ function draw(t){
  }}
  startFieldStep(t,carry);
  const settling=mode==='map'&&fieldStride.advance(t);
- if(mode==='map'&&(t-frame>32||clock||fieldLens.moving()||keys.size||settling||fieldHands.aiming()||fieldHands.preview())){frame=t;renderMap(t)}
+ // A phone that keeps up while walking also draws a resting island at the full
+ // rate. After half a minute without a touch it eases off to save battery.
+ const busy=mode==='map'&&(clock||fieldLens.moving()||keys.size||settling||fieldHands.aiming()||fieldHands.preview());if(busy)lively=t;
+ if(mode==='map'&&(busy||t-frame>(t-lively<30000&&typeof folkArt!=='undefined'&&folkArt.steady?.()?12:32))){frame=t;renderMap(t)}
 }
 // Static decorations are generated in world space and never move during a
 // board's lifetime. Index by depth once, then only test rows near the camera.

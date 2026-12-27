@@ -82,12 +82,12 @@ const folkArt=(()=>{
   c.drawImage(pane,0,0,pw,ph,x-w/2,y-h,w,h);
   return true
  }
- let last=0,gaps=[],tried=null,firm=false;
+ let last=0,gaps=[],tried=null,firm=false,steady=false;
  function pace(t){
   const gap=t-last;last=t;
   if(!clock||gap<=0||gap>250)return;
   gaps.push(gap);if(gaps.length<70)return;
-  gaps.sort((a,b)=>a-b);const mid=gaps[35];gaps=[];
+  gaps.sort((a,b)=>a-b);const mid=gaps[35];steady=mid<18.5&&gaps[62]<25;gaps=[];
   speedNotes.frame('map',mid,fieldSharp);
   const set=v=>{fieldSharp=v;try{localStorage.setItem('ws.sharp3',v)}catch{}sizeMap()};
   // A step down has to earn its keep. If frames stay as long as before, the
@@ -97,7 +97,7 @@ const folkArt=(()=>{
  }
  const air=wildfrontVisual.atmosphere;
  wildfrontVisual.atmosphere=(t,view)=>{pace(performance.now());air(t,view)};
- return {has,get,bird,peek}
+ return {has,get,bird,peek,steady:()=>steady}
 })();
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',()=>{showMap=speedNotes.time('arrive',showMap);startBattle=speedNotes.time('fight',startBattle)},{once:true});
 

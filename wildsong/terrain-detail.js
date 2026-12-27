@@ -185,7 +185,7 @@ const islandLandscape=(()=>{
   oval(z,x,y,d*.499,d*.499,'#392f41e0');
   z.drawImage(sheet,(i%4)*256+1,(i>>2)*256+1,254,254,x-d*.5,y-d*.5,d,d)
  }
- function coastLine(z,land,palette,i){
+ function* coastLine(z,land,palette,i){
   const {line,rim}=land,[,,,,shallows,foam,cliff,beach]=palette;
   if(i===2){
    // Lava has no shallows. It runs hottest in a thin line at the bank.
@@ -195,9 +195,12 @@ const islandLandscape=(()=>{
   stripe(z,line,62,shallows+'27',5);stripe(z,line,52,shallows+'27',4);stripe(z,line,41,shallows+'57',3);
   stripe(z,line,33,shallows+'ad',3);stripe(z,line,27,foam+'89',4);
   }
+  yield;
   if(i!==2)stripe(z,line,22,foam+'bc',4);stripe(z,line,19,cliff+'cb',5);
   stripe(z,line,17,cliff,5);stripe(z,line,16,beach,2);
+  yield;let count=0;
   for(const [x,y,dx,dy] of rim){
+   if(++count%4===0)yield;
    const r=rd(x,y);
    for(let n=0;n<7;n++){
     const s=rd(y+n,x),j=n*5-15,d=10+s*8;
@@ -316,7 +319,7 @@ const islandLandscape=(()=>{
    z.restore()
   }
  }
- function paths(z,road,town,earth,paving,palette){
+ function* paths(z,road,town,earth,paving,palette){
   const i=stand();
   // Broad dry grass fading down to the compacted edge of the path.
   stripe(z,road.line,24,palette[7]+'16',.5);
@@ -330,6 +333,7 @@ const islandLandscape=(()=>{
    z.save();z.globalAlpha=i===5?.26:i===6?.18:.68;z.fillStyle=links;z.fill(road.line);z.restore()
   }
   stripe(z,road.line,5,palette[6]+'36',-.65);
+  yield;
   // Hold the centre of a single lane open. A pair of worn wheel tracks
   // runs only along straight dirt roads, with gaps before every turn.
   for(const [x,y,dx,dy,wx,wy] of road.rim){
@@ -342,6 +346,7 @@ const islandLandscape=(()=>{
    if(n>.6)oval(z,-6,n*21-9,1.3,2.4,palette[6]+'60',.45);
    z.restore()
   }
+  yield;
   stripe(z,town.line,10,'#37273147',1.45);
   stripe(z,town.line,7,'#553731d9',.8);
   stripe(z,town.line,5,'#ffda93',-.1);
@@ -354,6 +359,7 @@ const islandLandscape=(()=>{
   z.save();z.globalCompositeOperation=i===5?'screen':'multiply';z.globalAlpha=i===0?.12:i===2?.61:i===6?.58:.34;
   z.fillStyle=pavingTint;z.fill(town.line);z.restore();
 
+  yield;
   // A raised stone kerb around plazas. Use world coordinates for the joints:
   // dashes on a closed contour restart wherever a cached section begins.
   stripe(z,town.line,2.6,'#7e4c36ac');
@@ -365,7 +371,9 @@ const islandLandscape=(()=>{
    }
    z.restore()
   }
+  yield;let count=0;
   for(const [x,y,dx,dy,wx,wy] of road.rim){
+   if(++count%6===0)yield;
    const r=rd(y+13,x+7);
    if(r>.27&&!'~=:'.includes(terrain(Math.floor((x+dx*7)/R),Math.floor((y+dy*7)/R)))){
     const s=rd(x+13,y-4),d=3+r*4;
@@ -473,7 +481,9 @@ const islandLandscape=(()=>{
    z.fillStyle='#2c2436';z.fillRect(4*R,v+R*r+1.4,33*R,3.4);z.fillStyle='#8d93a8';z.fillRect(4*R,v+R*r,33*R,3);z.fillStyle='#eef0f7';z.fillRect(4*R,v+R*r,33*R,1)
   }
  }
- function section(x,y,names,q=px){
+ // One piece of ground, painted in short stages. Pieces ahead of the walk are
+ // laid a few milliseconds at a time; section() runs the same stages at once.
+ function* stages(x,y,names,q=px){
   const i=stand(),cave=deep(),shore=ashore(),fallback=climates[i],a=x*R,b=y*R;
   const palette=cave?[rock0[i],rock0[i].slice(0,7)+'30','#ffe5ae10',gulf[i],vein[i],vein[i],['#1c2850','#143a50','#3a1826','#26382a','#2a2450','#3a5a86','#2c1c50','#54341c'][i],vein[i],vein[i]]:globalThis.farSkin?.palette||(typeof stillShore==='function'&&stillShore()?stillPalette:palettes[i]);
   const image=document.createElement('canvas');
@@ -481,17 +491,20 @@ const islandLandscape=(()=>{
   const z=image.getContext('2d'),scale=q/R;
   z.setTransform(scale,0,0,scale,-a*scale,-b*scale);z.lineJoin='round';
   const [grass,earth,paving,sea]=names.map((name,n)=>coastPattern(name,[9,7,6,10][n]*R,z)||fallback[[0,3,3,4][n]]);
-  const cells=sectionContours(x,y),dry=cells.dry,land=contour(x,y,dry,7);
+  const cells=sectionContours(x,y);yield image;
+  const dry=cells.dry,land=contour(x,y,dry,7);yield;
   const wash=cave?rock0[i]:names[0]==='grass'?['#24874d24','#d7eb5926','#ab5345d1','#195f4488','#b6781d50','#dceeffea','#5a588fce','#ef921689'][i]:palette[0];
   if(land.rim.length||!dry(x,y)){
    z.fillStyle=sea;z.fillRect(a,b,span*R,span*R);
    if(names[3]!=='landscape-lava'){z.fillStyle=palette[3];z.fillRect(a,b,span*R,span*R)}
-   if(land.rim.length){coastLine(z,land,palette,i);coat(z,land.line,grass,wash)}
+   if(land.rim.length){yield* coastLine(z,land,palette,i);yield;coat(z,land.line,grass,wash)}
   }else{
    z.fillStyle=grass;z.fillRect(a,b,span*R,span*R);
    z.fillStyle=wash;z.fillRect(a,b,span*R,span*R)
   }
+  yield;let n=0;
   for(const [cx,cy,du,dv] of land.rim){
+   if(++n%8===0)yield;
    if(dv>0&&shore&&typeof landforms!=='undefined')landforms.shelf(z,i,cx,cy);
    const r=rd(cy-3,cx);
    if(r<.4||cave&&r<.86)continue;
@@ -499,13 +512,13 @@ const islandLandscape=(()=>{
    bloom(z,i,cx-du*5,cy-dv*4+3,13+r*12,rd(cx+5,cy-2))
   }
   if(globalThis.farSkin)farArt.bed(z,x,y,span);
-  const road=contour(x,y,cells.road,5.5,true);
-  const paved=contour(x,y,cells.paved,1.4);
+  yield;const road=contour(x,y,cells.road,5.5,true);yield;
+  const paved=contour(x,y,cells.paved,1.4);yield;
   if(land.rim.length){z.save();z.clip(land.line)}
-  paths(z,road,paved,earth,paving,palette);
+  yield* paths(z,road,paved,earth,paving,palette);
   if(land.rim.length)z.restore();
   if(shore&&typeof landforms!=='undefined'&&landforms.ready(i))landforms.ridges(z,i,x,y,span);
-  for(let v=y-1;v<=y+span;v++)for(let u=x-1;u<=x+span;u++){
+  for(let v=y-1;v<=y+span;v++){yield;for(let u=x-1;u<=x+span;u++){
    const k=terrain(u,v);
    if(k==='='){dock(z,u,v);continue}
    const s=rd(u,v);
@@ -532,7 +545,8 @@ const islandLandscape=(()=>{
     oval(z,cx,cy,1.6,.85,'#18312e52');
     oval(z,cx-.4,cy-1.2,1.83,.8,r>.55?palette[8]+'cc':'#fffabd9c',r*3)
    }
-  }
+  }}
+  yield;
   if(S.area==='rail')tracks(z,x,y);
   if(shore){
   const square=Math.abs(x+span/2-south())<span/2+3&&Math.abs(y+span/2-42)<span/2+3;
@@ -554,8 +568,10 @@ const islandLandscape=(()=>{
   if(atFern())fernStones(z);
   if(globalThis.farSkin)farArt.steps(z,x,y,span);
   thresholds(z,x,y,i);
+  yield;
   if(typeof townscape!=='undefined')townscape.paint(z,x,y,span,i);
   }
+  yield;
   // Seed the dappled light in world coordinates so section edges stay invisible.
   for(let u=Math.floor((x-5)/3)*3;u<x+span+5;u+=3)for(let v=Math.floor((y-5)/3)*3;v<y+span+5;v+=3){
    const r=rd(u,v);
@@ -568,6 +584,9 @@ const islandLandscape=(()=>{
    pool(z,cx,cy,p.w*16,p.h*4,'#1b193c92')
   }
   return image
+ }
+ function section(x,y,names,q){
+  const work=stages(x,y,names,q);for(;;){const {done,value}=work.next();if(done)return value}
  }
  function shoal(x,y,u,wave){
   c.save();c.translate(x,y);
@@ -621,18 +640,46 @@ const islandLandscape=(()=>{
   }
   c.restore()
  }
- // Paint the ground just past the edge of the screen before it is needed, one
- // piece at a time and well apart, so a step never waits for several.
- let lastAhead=0;const rough=new Map();
- function ahead(view,names){
-  const now=typeof performance!=='undefined'?performance.now():0;if(now-lastAhead<130)return;
-  const reach=view.w/2/view.scale(view.cy)+4;
-  for(const [dx,dy] of [[0,view.top-view.cy-3],[0,view.bottom-view.cy+4],[-reach,0],[reach,0],[-reach,-9],[reach,-9],[-reach*1.5,view.top-view.cy],[reach*1.5,view.top-view.cy]]){
-   const x=Math.floor((view.cx+dx)/span)*span,y=Math.floor((view.cy+dy)/span)*span,key=x+','+y;
-   if(tiles.has(key)||x+span<0||y+span<0||x>=W||y>=H)continue;
-   tiles.set(key,section(x,y,names));lastAhead=typeof performance!=='undefined'?performance.now():0;return
+ // Paint the ground just past the edge of the screen before it is needed, a
+ // few milliseconds in each frame, so a step never waits for a whole piece.
+ let job=null;const rough=new Map(),clockNow=()=>typeof performance!=='undefined'?performance.now():0;
+ // Pieces that a step or two in any direction would bring into view, nearest first.
+ // The search leans the way the walk is going.
+ function wanted(view){
+  const dx0=view.cx-last[0],dy0=view.cy-last[1],go=Math.hypot(dx0,dy0);
+  if(go>.02){heading=go<4?[dx0/go*3,dy0/go*3]:[0,0];last=[view.cx,view.cy]}
+  const cx=view.cx+heading[0],cy=view.cy+heading[1],top=view.top+heading[1],bottom=view.bottom+heading[1],{mid}=view;let best=null,near=1/0;
+  for(let y=Math.floor((top-AHEAD)/span)*span;y<bottom+AHEAD;y+=span){
+   const dx=mid/view.scale(Math.max(view.top,y-heading[1]-.5))+1+AHEAD;
+   for(let x=Math.floor((cx+.5-dx)/span)*span;x<cx+.5+dx;x+=span){
+    if(x+span<=0||y+span<=0||x>=W||y>=H||tiles.has(x+','+y))continue;
+    const far=Math.max(x-cx-dx,cx-x-span-dx,y-bottom,top-y-span)+Math.hypot(x+span/2-cx,y+span/2-cy)*.01;
+    if(far<near){near=far;best=[x,y]}
+   }
   }
-  lastAhead=now
+  return best
+ }
+ const AHEAD=3.5;let pin=null,looked='',last=[0,0],heading=[0,0];
+ // Browsers keep drawing orders and carry them out when the picture is first
+ // used. Using a corner of it now keeps that work in small pieces too.
+ function settle(image){pin??=Object.assign(document.createElement('canvas'),{width:1,height:1}).getContext('2d');pin.drawImage(image,0,0,1,1,0,0,1,1)}
+ function ahead(view,names){
+  if(!job){
+   const at=Math.round(view.cx)+','+Math.round(view.cy)+','+view.sections;if(at===looked)return;
+   const next=wanted(view);if(!next){looked=at;return}
+   const work=stages(...next,names),image=work.next().value;job={key:next.join(),work,image}
+  }
+  const from=clockNow();
+  for(let n=0;n<6&&clockNow()-from<3;n++){
+   const {done,value}=job.work.next();
+   if(done){settle(value);tiles.set(job.key,value);job=null;return}
+  }
+  settle(job.image)
+ }
+ // The walk reached a piece that is still being laid: finish it now.
+ function finish(key,x,y,names){
+  if(job?.key!==key)return section(x,y,names);
+  const {work}=job;job=null;for(;;){const {done,value}=work.next();if(done)return value}
  }
  function draw(t,X,Y,u,current,view){
   const i=stand();
@@ -642,7 +689,7 @@ const islandLandscape=(()=>{
   if(current!==surface||coast!==beach||rock!==pebble||ready!==artState){
    surface=current;coast=beach;rock=pebble;artState=ready;
    actors=indexSectionActors([...landmarks,...trees].filter(p=>!p.who&&!p.mon&&!p.legend&&p.obj!==8));
-   tiles.clear();rough.clear()
+   tiles.clear();rough.clear();job=null;looked=''
   }
   if(view){
    const get=(x,y)=>{
@@ -652,13 +699,13 @@ const islandLandscape=(()=>{
     if(!entry&&stagger&&performance.now()-began>7){
      entry=rough.get(key);if(!entry)rough.set(key,entry=section(x,y,names,12));return entry
     }
-    entry??=section(x,y,names);rough.delete(key);
+    entry??=finish(key,x,y,names);rough.delete(key);
     tiles.delete(key);tiles.set(key,entry);return entry
    };
    const stagger=typeof requestAnimationFrame==='function'&&typeof performance!=='undefined'&&!motionLow,began=stagger?performance.now():0;
    view.ground(get,span,px);
    ahead(view,names);
-   while(tiles.size>Math.max(20,view.sections+9))tiles.delete(tiles.keys().next().value);
+   while(tiles.size>Math.max(24,view.sections+18))tiles.delete(tiles.keys().next().value);
    tide(t,X,Y,u,view.left,view.top,view.right,view.bottom,view);
    view.sky(t);
    return
