@@ -366,7 +366,7 @@ function wildPose(p,t,x,y,u){
   return
  }
  const im=wildArt[p.mon];if(!im?.naturalWidth)return;
- const scale=Math.min(p.w/im.naturalWidth,p.h/im.naturalHeight)*u;
+ const scale=Math.min(p.w/im.naturalWidth,p.h/im.naturalHeight)*u*wildSpan(p.mon,p.w)/p.w;
  const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
  const px=x+dx*u,py=y-u*(.06+lift);
  touchpoints.mark(p,px,py,w,doze?h*.81:h);

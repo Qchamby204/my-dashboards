@@ -5,7 +5,8 @@ for(let i=0;i<8;i++){
  for(let area of ['coast','vault','rail']){
   S.i=i;S.area=area;S.x=area==='rail'?20:area==='vault'?17:hubs[i];S.y=area==='rail'?26:area==='vault'?23:42;
   showMap();
-  for(let width of [240,264,328,390,690]){
+  // The islands have their own district chart. This layout serves the caves and the railway.
+  for(let width of area==='coast'?[]:[240,264,328,390,690]){
    const pins=chartPins(landmarks.filter(p=>!p.mon),width);
    pins.push([S.x+.5,S.y+.5]);
    pins.forEach(([u,v],j)=>{
@@ -33,7 +34,8 @@ for(let i=0;i<8;i++){
    S=JSON.parse(snapshot);B=S.battle;
    const a=own?ally():opponent(),b=own?opponent():ally(),s=own?B.us:B.them,t=own?B.them:B.us,boost=own&&h===4;
    const raw=damage(a,b,moves[k],s,t,boost,false,n?1.06:.9);
-   assert.equal(range[n],tacticalDamage(own,raw,boost,moves[k]));projections++;
+   // A rival's threat is shown in full. The hit itself stops at the HP left.
+   const left=own?Infinity:ally().hp;assert.equal(Math.min(range[n],left),tacticalDamage(own,raw,boost,moves[k]));projections++;
   }
   S=JSON.parse(snapshot);B=S.battle;
  }

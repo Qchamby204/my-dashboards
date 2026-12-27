@@ -87,7 +87,7 @@ for(let id=1;id<=speciesTotal;id++){
  for(const own of [true,false]){
   const actor=spiritFigure({id},own);
   assert(actor.includes(attackArt(id))&&actor.includes(wildlingSrc(id))&&!actor.includes('data-voice'));
-  assert.equal(actor.includes('coilPose'),starter||rare);
+  assert.equal(actor.includes('coilPose'),hasWindupArt(id));if(starter||rare)assert(hasWindupArt(id));
   if(starter||rare){
    assert(actor.includes(coilArt(id)));
    const fourth=starter?awakeImg(id):radianceArt(id);

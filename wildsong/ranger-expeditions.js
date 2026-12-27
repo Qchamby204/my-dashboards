@@ -224,7 +224,7 @@ const rangerExpeditions=(()=>{
  }
  function drawAnimal(p,t,x,y,u){
   const im=wildArt[p.mon];if(!im?.naturalWidth)return;
-  const side=u*(p.rare?1.46:1.24),n=side/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*n,h=im.naturalHeight*n;
+  const side=u*wildSpan(p.mon,p.rare?1.6:1.5),n=side/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*n,h=im.naturalHeight*n;
   const hop=motionLow||quick||!p.resolved||p.near?0:Math.max(0,Math.sin(p.beat*2))**6*u*.11;
   c.save();ellipse(x,y-u*.035,u*.34,u*.075,'#142c3d77');
   if(p.rare)ellipse(x,y-u*.025,u*.46,u*.13,'#f6d78a45','#ffeac4',1.2);

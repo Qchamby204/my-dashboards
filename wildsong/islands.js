@@ -68,6 +68,9 @@ function sizeMap(){
  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true
 }
 const partnerBuild=()=>typeof heft==='undefined'?1:heft.build(lead().id);
+// Wild creatures stand as tall as the same creature does as a partner, and
+// never outgrow a large one.
+const wildSpan=(id,w)=>typeof heft==='undefined'?w:Math.min(Math.max(w,1.55)*heft.build(id),Math.max(w,2.28));
 function terrain(x,y){return map[y]?.[x]||'~'}
 // Terrain edits invalidate both successful and unreachable weighted routes.
 function setCell(x,y,v){if(map[y]&&x>=0&&x<W&&map[y][x]!==v){map[y][x]=v;trailCache=null}}
@@ -281,6 +284,7 @@ function renderMap(t){
  if(p.wall){townscape.wall(p,X,Y,view,baseUnit);continue}
  const u=view?view.scale(p.y+.43):baseUnit;
  let x=X(p.x,p.y+.43),y=Y(p.y+.43),w=p.w*u,h=p.h*u,grass=p.obj===8&&!p.who;
+ if(p.mon&&!p.buddy&&!p.nest){const k=wildSpan(p.mon,p.w)/p.w;w*=k;h*=k}
  if(x< -w||x>ww+w||y<0||y>hh+h+28)continue;
  if(view){
   if(y<view.edge+hh*.012)continue;

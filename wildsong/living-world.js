@@ -216,7 +216,7 @@ const livingWorld=(()=>{
  }
  function drawAnimal(p,t,x,y,u){
   const im=wildArt[p.mon];if(!im?.naturalWidth)return;
-  const side=u*1.25,scale=side/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
+  const side=u*wildSpan(p.mon,1.5),scale=side/Math.max(im.naturalWidth,im.naturalHeight),w=im.naturalWidth*scale,h=im.naturalHeight*scale;
   const hop=motionLow||quick?0:Math.max(0,Math.sin(p.phase*2.5))**7*u*.14;
   c.save();
   c.fillStyle='#11253c66';c.beginPath();c.ellipse(x,y-u*.03,side*.34,u*.085,0,0,Math.PI*2);c.fill();

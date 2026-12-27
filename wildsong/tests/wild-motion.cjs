@@ -51,7 +51,7 @@ ripple({wake:.5},40);assert.equal(rings,1);assert.equal(depth,0);
 // follows its projected feet, while the ground anchor and save stay fixed.
 let mark,pose,feet,still=0;
 Object.assign(run,{S:Object.freeze({steps:19}),portTime:()=>0,mount:()=>'',onMainland:()=>true,
- affinity:[],wildArt:{55:{naturalWidth:180,naturalHeight:174}},
+ affinity:[],wildSpan:(id,w)=>w,wildArt:{55:{naturalWidth:180,naturalHeight:174}},
  fieldCel:(...args)=>{pose=args[6];return false},
  touchpoints:{mark:(...args)=>{mark=args}}});
 Object.assign(run.c,{save(){depth++},restore(){depth--},translate(x,y){if(depth===1)feet=[x,y]},
