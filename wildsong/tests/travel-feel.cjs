@@ -115,4 +115,4 @@ function run(){
 }
 const test=run.toString();
 const body=test.slice(test.indexOf('{')+1,test.lastIndexOf('}'));
-vm.runInNewContext([read('handling.js'),read('stride.js'),body].join('\n'),{assert,console});
+vm.runInNewContext([read('handling.js'),read('stride.js'),body].join('\n'),{assert,console,partnerBuild:()=>1});

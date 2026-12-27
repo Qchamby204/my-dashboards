@@ -191,7 +191,8 @@ const fieldStride=(()=>{
   p.angle+=Math.sign(delta)*Math.min(Math.abs(delta)*(1-Math.exp(-dt/66)),dt*.013);
   // Leave a little air on open stretches. When the player stops, let
   // the partner take its own last half-stride back to their shoulder.
-  const spacing=p.reach+(p.room?.14*effort:0);
+  // A large partner keeps a wider berth, so it never stands in the traveller.
+  const spacing=p.reach*Math.max(1,1+(partnerBuild()-1)*.52)+(p.room?.14*effort:0);
   p.distance+=(spacing-p.distance)*(1-Math.exp(-dt/86));
   if(Math.abs(delta)<.007)p.angle=p.aim;
   if(Math.abs(spacing-p.distance)<.006)p.distance=spacing;

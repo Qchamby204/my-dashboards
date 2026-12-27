@@ -67,6 +67,7 @@ function sizeMap(){
  unit=fieldLens.size(onDeck()&&!wideView?coastlineCamera.measure(innerWidth,innerHeight):Math.min(Math.max(innerWidth/21.5,innerHeight/17.2),innerWidth/12.8,innerHeight/9.6,96)*(wideView?.62:1));
  c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true
 }
+const partnerBuild=()=>typeof heft==='undefined'?1:heft.build(lead().id);
 function terrain(x,y){return map[y]?.[x]||'~'}
 // Terrain edits invalidate both successful and unreachable weighted routes.
 function setCell(x,y,v){if(map[y]&&x>=0&&x<W&&map[y][x]!==v){map[y][x]=v;trailCache=null}}
@@ -105,7 +106,7 @@ function showMap(){
  prepareFieldArt();
  retainIslandIllustrations(S.i);
  stopStick();
- playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.38;buddyY=fromY=S.y-(passable(S.x-1,S.y)?.22:0);camX=S.x;camY=S.y;dir=onDeck()&&!wideView?2:0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
+ playMode('map');generate();decorateMap();noticeNest();sizeMap();tx=oldX=S.x;ty=oldY=S.y;buddyX=fromX=S.x-1.38*Math.max(1,1+(partnerBuild()-1)*.52);buddyY=fromY=S.y-(passable(S.x-1,S.y)?.22:0);camX=S.x;camY=S.y;dir=onDeck()&&!wideView?2:0;clock=0;onArrival=null;targetTile=null;fieldStride.reset();toolsUI();hud();renderMap(performance.now())
 }
 function lead(){return party().find(m=>m.hp>0)||party()[0]}
 function hpbar(m){return '<div class="hp"><i style="width:'+m.hp/maxhp(m)*100+'%;background:'+(m.hp/maxhp(m)>.5?'#51d799':m.hp/maxhp(m)>.22?'#f7ba49':'#ff6a59')+'"></i></div>'}
@@ -266,7 +267,7 @@ function renderMap(t){
  if(typeof roadPatrol!=='undefined')roadPatrol.paint(t,X,Y,u,view);
  const palX=trailMotion.followerX();
  const acting=typeof fieldActing!=='undefined'?fieldActing.sample(t,palX,standoff):null;
- const drawables=[...visibleScenery(trees,view,u,ww,hh),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):typeof frontierLife!=='undefined'?frontierLife.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32,h:1.29}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
+ const drawables=[...visibleScenery(trees,view,u,ww,hh),...landmarks.filter(active).map(p=>standoff?trainerStandoff.pose(p,t):typeof frontierLife!=='undefined'?frontierLife.pose(p,t):p),...villages.walkers(t,palX),...(mount()?[]:[{x:palX,y:buddyY,mon:lead().id,buddy:true,w:1.32*partnerBuild(),h:1.29*partnerBuild()}]),{x:tx,y:ty,w:mount()?2.42:1.75,h:mount()?2.48:1.76,who:true,obj:dir,hero:true}];
  wildMeadow.populate(drawables,view,u,ww,hh);
  if(typeof livingWorld!=='undefined')drawables.push(...livingWorld.roamers(t));
  if(typeof rangerExpeditions!=='undefined')drawables.push(...rangerExpeditions.animals(t));

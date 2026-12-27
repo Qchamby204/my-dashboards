@@ -37,7 +37,7 @@ const run=code=>vm.runInContext(code,ctx);
   const p=run('battleStrikeFx(own,move)');
   if(off!==null){
    // Lead promise resolves on a microtask, so tap before yielding.
-   const total=Math.max(305+(own?150:210),own?860:960)+(Number(store['ws.pulseTaught']||0)<3?220:0);
+   const total=Math.max(305+(own?150:210),own?860:1060)+(Number(store['ws.pulseTaught']||0)<3?220:0);
    const start=now;now=start+total-70+off;run('pulse.tap()')
   }
   await p;return run('tacticalDamage(own,50,false,move)')
@@ -51,6 +51,7 @@ const run=code=>vm.runInContext(code,ctx);
  assert.equal(await strike(true,10),56);for(let j=0;j<7;j++)await strike(true,0);
  assert.equal(await strike(true,0),58,'streak is capped at 15 percent');
  assert.equal(await strike(false,0),31,'parry');assert.equal(ctx.B.h,0);assert.equal(await strike(false,-140),41,'block');
+ assert.equal(await strike(false,130),41,'a tap a moment late still blocks');assert.equal(await strike(false,230),50,'far too late does not');
  run('heavyTurn=()=>true');ctx.B.h=0;ctx.twin=1;now+=1e4;
  {const p=run('battleStrikeFx(own=false,move)');const start=now;now=start+1240-70-430;run('pulse.tap()');now=start+1240-70;run('pulse.tap()');await p;assert.equal(ctx.B.h,1,'a heavy parry earns charge')}
  run('heavyTurn=()=>false');run('tacticalDamage(false,50,false,move)');

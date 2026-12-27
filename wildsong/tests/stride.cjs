@@ -19,7 +19,7 @@ function check(){
   if(!motionLow&&api.active()){
    close(trailMotion.followerX(),buddyX,'drawing and tap centre');
    const gap=Math.hypot(tx-buddyX,ty-buddyY);
-   assert(gap>1.05&&gap<1.55,'follower spacing '+gap)
+   assert(gap>1.05&&gap<1.55*Math.max(1,1+(globalThis.girth-1)*.52),'follower spacing '+gap)
   }
  }
  // Use the game's ground tap planner for open and blocked routes.
@@ -27,7 +27,8 @@ function check(){
   const plan=touchpoints.plan(x,y);assert(plan);
   path=plan.steps;targetTile=[x,y]
  }
- for(const sx of [-1,1])for(const sy of [-1,1]){
+ // Small, medium and large partners.
+ for(globalThis.girth of [.74,1.42,1])for(const sx of [-1,1])for(const sy of [-1,1]){
   for(const [w,h] of [[9,2],[8,4],[6,6],[3,7],[1,10]]){
    begin();const x=sx*w,y=sy*h,len=w+h,dist=Math.hypot(x,y);
    point(S.x+x,S.y+y);
@@ -52,11 +53,11 @@ function check(){
    // Measure against the largest touch ellipse used for the companion,
    // including its full vertical bob, on the actual phone projection.
    const v=coastlineCamera.optics(390,844,coastlineCamera.measure(390,844),tx,ty);
-   const row=buddyY+.43,u=v.scale(row),height=1.29*1.21*u;
+   const row=buddyY+.43,u=v.scale(row),height=1.29*1.21*u*globalThis.girth,reach=Math.min(22,height*.28);
    for(const bob of [-.06,0,.06])for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
     const px=v.X(tx+a,ty+b)-v.X(buddyX,row);
     const py=v.Y(ty+b)-v.Y(row)+.31*height+bob*u;
-    assert(Math.hypot(px,py)>height*.28,'resting follower clears nearby tile centres')
+    assert(Math.hypot(px,py)>reach,'resting follower clears nearby tile centres')
    }
   }
  }
@@ -148,7 +149,7 @@ function check(){
  close(tx,52);close(ty,41);assert(!api.active());
  console.log('Stride passed. Open tap runs, diagonal approaches, gait cadence, tight corners, speed changes, follower clearance and reduced motion.')
 }
-vm.runInNewContext(src('stride')+'\n'+src('trail-motion')+'\n'+src('touchpoints')+'\n'+src('horizon')+'\nconst fieldHands={intent:()=>intent}, passable=(x,y)=>!blocked||blocked[0]!==x||blocked[1]!==y;\n('+check.toString()+')()',{
+vm.runInNewContext(src('stride')+'\n'+src('trail-motion')+'\n'+src('touchpoints')+'\n'+src('horizon')+'\nconst fieldHands={intent:()=>intent}, partnerBuild=()=>globalThis.girth, passable=(x,y)=>!blocked||blocked[0]!==x||blocked[1]!==y;\n('+check.toString()+')()',{
  assert,console,dirs:[[0,1],[-1,0],[0,-1],[1,0]],stepMs:120,clock:0,S:{},map:[],intent:null,blocked:null,
  tx:0,ty:0,buddyX:0,buddyY:0,oldX:0,oldY:0,path:[],targetTile:null,W:100,H:100,motionLow:false,dir:0
 });

@@ -48,34 +48,41 @@ const pulse=(()=>{
   const field=$('field'),box=field.getBoundingClientRect(),el=$(own?'enemy':'friend');
   if(!el||!box.width)return null;
   const a=battleMotion.anchor(el.getBoundingClientRect(),box);
-  const r=Math.max(34,Math.min(62,a.size*.27)),size=Math.ceil(r*5.4);
+  const r=Math.max(34,Math.min(58,a.size*.27,box.width/5.4,box.height/5.4)),size=Math.ceil(r*5.4);
   const cv=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1);
   cv.className='pulseRing';cv.width=cv.height=size*d;
-  // Keep the whole ring on screen, even for a fighter near the edge.
-  const x=lim(a.x,r*1.35,box.width-r*1.35),y=lim(a.y,r*1.35,box.height-r*1.35);
-  cv.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(x-size/2)+'px;top:'+(y-size/2)+'px';
+  cv.style.cssText='width:'+size+'px;height:'+size+'px';
   const z=cv.getContext('2d');if(!z)return null;
   z.scale(d,d);field.append(cv);
-  const base=tempo==='rush'?640:tempo==='twin'?1240:tempo==='snap'?1010:own?860:960;
+  const base=tempo==='rush'?own?640:780:tempo==='twin'?1240:tempo==='snap'?1010:own?860:1060;
   const total=quick?Math.max(hit+150,620):Math.max(hit+(own?150:210),base)+(taught<3?220:0),start=performance.now();
-  const ring={own,type,x,y,r,cv,z,size,start,close:start+total-reaction,land:start+total,grade:null,field,tempo,first:tempo==='twin'?start+total-reaction-430:0,opening:null,
+  const ring={own,type,x:0,y:0,r,cv,z,size,start,close:start+total-reaction,land:start+total,grade:null,field,tempo,first:tempo==='twin'?start+total-reaction-430:0,opening:null,
    lead:new Promise(ok=>setTimeout(ok,Math.max(0,total-hit)))};
   if(taught<4){
    const tip=document.createElement('div');tip.className='pulseTip';
    tip.textContent=own?'Tap when the rings meet':'Tap to parry';
-   tip.style.cssText='left:'+lim(x,96,box.width-96)+'px;top:'+(box.height<340?Math.max(6,y-r*2.05):Math.min(box.height-34,y+r*1.62))+'px';
    field.append(tip);ring.tip=tip
   }
+  place(ring,a.x,a.y,box);
   live=ring;requestAnimationFrame(now=>paint(ring,now));
   return ring
  }
+ // Keep all of it on screen from the first frame, the wide closing ring
+ // included, and leave it still: a target that slides cannot be timed.
+ function place(s,ax,ay,box=s.field.getBoundingClientRect()){
+  const {r,size}=s,x=s.x=lim(ax,r*2.5,box.width-r*2.5),y=s.y=lim(ay,r*2.5,box.height-r*2.5);
+  s.cv.style.left=x-size/2+'px';s.cv.style.top=y-size/2+'px';
+  if(s.tip)s.tip.style.cssText='left:'+lim(x,96,box.width-96)+'px;top:'+(box.height<340?Math.max(6,y-r*2.05):Math.min(box.height-34,y+r*1.62))+'px'
+ }
+ // A tap a moment late still counts, until the hit itself is settled.
+ const shut=s=>Math.max(s.land,s.close+windows(s)[1]);
  function paint(s,now){
   if(!s.cv.isConnected)return;
   const {z,size,r,own}=s,c=size/2,ink=[2,5,6,9].includes(s.type)?'#5fe9ff':'#ffa62b',leading=s.first&&now<s.first+110&&!s.opening,goal=leading?s.first:s.close,from=leading||!s.first?s.start:s.first,
    k=lim((now-from)/(goal-from),0,1.25);
   const [perfect]=windows(),near=Math.abs(now-goal)<perfect;
-  if(s.grade||now>s.land+60){
-   const v=lim((now-(s.done||s.land))/260,0,1);
+  if(s.grade||now>shut(s)+60){
+   const v=lim((now-(s.done||shut(s)))/260,0,1);
    if(v>=1||!s.grade){s.cv.remove();return}
    z.clearRect(0,0,size,size);z.globalAlpha=1-v;
    z.strokeStyle=s.grade==='perfect'?'#ffe066':s.grade==='good'?'#fffbe0':'#9fb0c8';
@@ -121,9 +128,9 @@ const pulse=(()=>{
  }
  function tap(now=performance.now()){
   const s=live;
-  if(!s||s.grade||now>s.land)return false;
-  // A stray tap from choosing the move must not spend this chance.
-  if(now-s.start<170)return true;
+  if(!s||s.grade||now>shut(s))return false;
+  // A stray tap, before the ring has begun to close in, must not spend this chance.
+  if(now-s.start<Math.max(170,.3*((s.first||s.close)-s.start)))return true;
   const [perfect,good]=windows(),judge=at=>{const off=Math.abs(now-at);return off<=perfect?'perfect':off<=good?'good':'early'};
   if(s.first&&!s.opening&&now<s.first+200){
    s.opening=judge(s.first);
@@ -166,21 +173,23 @@ const pulse=(()=>{
  const boost=g=>g==='perfect'?1.1+Math.min(5,Math.max(0,run-1))*.01:g==='good'?1.05:1;
  const shield=g=>g==='perfect'?.62:g==='good'?.82:1;
  function toggle(){on=!on;store('ws.pulse',on?'on':'off');close()}
+ const moment=e=>{const now=performance.now(),at=e.timeStamp;return at>now-400&&at<=now?at:now};
  // One listener for the whole game. It only consumes input while a ring is up.
  function down(e){
-  if(!live||live.grade||e.isPrimary===false||e.button>0)return;
+  if(!live||live.grade||e.button>0)return;
   if(e.target.closest?.('#isleExit,.duelTools,#tools'))return;
-  if(tap()){e.preventDefault();e.stopPropagation()}
+  // Judge the moment the finger landed, not when a busy phone got to it.
+  if(tap(moment(e))){e.preventDefault();e.stopPropagation()}
  }
  function key(e){
   if(!live||e.repeat||![' ','Enter'].includes(e.key))return;
-  if(tap()){e.preventDefault();e.stopImmediatePropagation()}
+  if(tap(moment(e))){e.preventDefault();e.stopImmediatePropagation()}
  }
  if(document.addEventListener&&typeof window!=='undefined'){
   document.addEventListener('pointerdown',down,true);window.addEventListener?.('keydown',key,true)
  }
  boot();
- return {open,rhythm,tap,land,close,contact,boost,shield,toggle,ready,reset:()=>{run=0},peek:()=>live?.grade??null,get on(){return on},get run(){return run},get best(){return best}}
+ return {open,place,rhythm,tap,land,close,contact,boost,shield,toggle,ready,reset:()=>{run=0},peek:()=>live?.grade??null,get on(){return on},get run(){return run},get best(){return best}}
 })();
 
 // Campaign battles. The ring wraps the strike, and its grade is applied inside

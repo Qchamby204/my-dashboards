@@ -1,4 +1,4 @@
 'use strict';
-// Wildfront 0b1bbb48ebb24efd
+// Wildfront 4c6ba98e63fb37ce
 self.wildfrontAssets = new URL('../wildsong/', self.registration.scope).href;
 importScripts('../wildsong/sw.js');

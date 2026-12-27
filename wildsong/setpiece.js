@@ -148,6 +148,7 @@ const setpiece=(()=>{
   const project=(m,p)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return [((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*s.cssW,(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*s.cssH]};
   s.home=()=>({p:[.12,2.02,-.25],l:[.12,s.spread>1.5?1.05:1.28,8],f:s.spread>1.5?33:39,r:0});
   s.at=(p,m=MV)=>project(m,p);
+  s.through=(cam,p)=>project(matrix(cam),p);
   s.homeAt=p=>project(s.homeM||(s.homeM=matrix(s.home())),p);
   // ---- drawing
   const use=(m,pr)=>{gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.M,false,MV);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);for(let i=0,o=0;i<3;i++){const n=[3,2,4][i];gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o*4);o+=n}};
@@ -341,10 +342,12 @@ const setpiece=(()=>{
   const w=v(h[0]+.05,.95,3.1,f[0]*.8,1.25,f[2],38,.03),w2=v(h[0]+.2,.8,3.5,f[0]*.8,1.3,f[2],33,.05);
   return a.kind==='melee'?[[0,H],[.42*C,w],[.6*C,w2],[.95*C,v(h[0]+1.0,.62,2.9,h[0]+.35,1.15,7.4,50,-.04)],[C+.12,v(h[0]+1.05,.85,2.5,h[0]+.05,.95,6.7,46,.04)],[E+.35,v(h[0]+.8,1.25,1.9,h[0]+.15,1,6.8,46,0)],[E+1.25,H]]
    :[[0,H],[.42*C,w],[.64*C,w2],[.98*C,v(h[0]+1.2,.9,2.2,h[0]+.3,1.1,7,48,-.03)],[C+.14,v(h[0]+1.1,1,2,h[0]+.1,.95,6.7,45,.035)],[E+.3,v(h[0]+.7,1.35,1.4,h[0]+.2,1.02,6.9,44,0)],[E+1.15,H]]}
+ // Where an attack's camera stands at A seconds.
+ const along=(R,A,rest)=>{let p=R[0];for(const q of R){if(A<q[0]){let k=cap((A-p[0])/(q[0]-p[0]));k=k*k*(3-2*k);return blend(p[1],q[1],k)}p=q}return rest};
  Stage.prototype.other=function(f){return f===this.hero?this.foe:this.hero};
  Stage.prototype.camera=function(t,dt){
   const a=this.act,A=a?t-a.t:-1,H=this.home();let cam=H,force=0,calm=1,bars=0,rush=0,dof=0,wind=0;
-  if(a){const R=a.shots,end=R[R.length-1][0];let p=R[0];cam=H;for(const q of R){if(A<q[0]){let k=cap((A-p[0])/(q[0]-p[0]));k=k*k*(3-2*k);cam=blend(p[1],q[1],k);break}p=q}
+  if(a){const R=a.shots,end=R[R.length-1][0];cam=along(R,A,H);
    force=a.zeal;cam=blend(H,cam,force);const C=a.contact;calm=1-force*(1-(1-smooth(0,.4,A)+smooth(end-.7,end,A)));bars=a.big?smooth(0,.35,A)*(1-smooth(end-.8,end-.2,A)):0;wind=smooth(.1*C,.58*C,A)*(1-smooth(C,C+.6,A));rush=A>.62*C&&A<.8*C?Math.sin(Math.PI*(A/C-.62)/.18)*.08*force:0;dof=force*smooth(.1,.4*C,A)*(1-smooth(.68*C,.95*C,A));
    if(A>end){this.act=null;this.hero.rested();this.foe.rested()}}
   const n=this.spread>1.5?.6:1;cam={p:[cam.p[0]+Math.sin(t*.42)*.34*calm*n,cam.p[1]+Math.sin(t*.31+1)*.07*calm,cam.p[2]+Math.sin(t*.27)*.16*calm],l:[cam.l[0]+Math.sin(t*.42)*.05*calm,cam.l[1],cam.l[2]],f:cam.f,r:cam.r+Math.sin(t*.35)*.004};
@@ -397,8 +400,12 @@ const setpiece=(()=>{
   plane.style.transform='matrix('+[c,s,-s,c,P[0]-c*A[0]+s*A[1],P[1]-s*A[0]-c*A[1]].map(v=>v.toFixed(4)).join()+')';
   const f=this.act&&this.act.kind!=='support'&&(this.act.own?this.hero:this.foe).film.attack;this.field.classList.toggle('filmed',!!f?.live);
   this.field.classList.toggle('inShot',!!(this.act?.big&&t-this.act.t>.05&&t-this.act.t<this.act.end-.7));
-  const shift=(el,own)=>{const p=own?P:Q,h=own?A:B_;el.style.translate=(p[0]-h[0]).toFixed(1)+'px '+(p[1]-h[1]).toFixed(1)+'px'};
-  for(const el of this.field.querySelectorAll(':scope>.pulseRing,:scope>.pulseTip'))shift(el,this.ringOwn)};
+  };
+ // The timing ring waits where the camera will show the blow landing. It used
+ // to ride on the fighter, and the swing of a big shot carried it off screen.
+ Stage.prototype.mark=function(ring){
+  const a=this.act,H=this.home(),cam=blend(H,along(a.shots,a.contact,H),a.zeal);
+  pulse.place(ring,...this.through(cam,this.anchor(a.own?this.foe:this.hero)))};
  Stage.prototype.anchor=function(f){const r=f.rest();return [r[0],f.span*.45+(f.float?.2:0),r[2]]};
  Stage.prototype.rect=function(f){const box=nativeRect.call(this.field),r=f.rest(),k=f.span,a=this.homeAt([r[0]-k/2,k*.98,r[2]]),b=this.homeAt([r[0]+k/2,0,r[2]]);return new DOMRect(box.x+a[0],box.y+a[1],b[0]-a[0],b[1]-a[1])};
 
@@ -416,7 +423,7 @@ const setpiece=(()=>{
    field.prepend(s.canvas);for(const [id,f] of [['friend',s.hero],['enemy',s.foe]]){const el=$(id);el.setRect=true;el.getBoundingClientRect=()=>s.rect(f)}
    s.arrived=s.load().catch(err=>{console.warn('Wildfront set missing',err);api.leave(s)});s.loop()},
   cast(){if(!L||!B)return;const a=ally(),e=opponent();L.hero.wear(a.id,!!(isAscended(a)||finalStarter(a.id)&&surgeActive($('friend')?.querySelector?.('.actor'))));L.foe.wear(e.id,!!(mythicArt(e.id)&&B.lowCall))},
-  prepare(own,m,ms,o={}){if(!api.live)return false;api.cast();L.ringOwn=own;L.begin(own,m,ms/1000,o);return true},
+  prepare(own,m,ms,o={}){if(!api.live)return false;api.cast();L.begin(own,m,ms/1000,o);return true},
   blow(...a){if(api.live)L.blow(...a)},
   warm(){const v=api.venues['arena/'+S?.i+'.webp'];if(v&&wanted())supply(v).catch(()=>{})}};
 
@@ -433,7 +440,7 @@ const setpiece=(()=>{
    const film=api.live&&(own?L.hero:L.foe).film.attack?.m;
   return {melee:m.p&&film?film.reach!=='ranged':melee,big:!!(m.finale||sig||heavy||m.p>=75),blocked:!own&&!!B.guarding}};
   let armed=false;
-  pulse.open=function(o){const r=ring.call(this,o);if(r&&api.live&&B&&mode==='battle'){const own=o.own,k=B.powered,m=api.next||{p:1,t:o.type,key:''};armed=api.prepare(own,m,r.land-performance.now(),traits(own,m))}return r};
+  pulse.open=function(o){const r=ring.call(this,o);if(r&&api.live&&B&&mode==='battle'){const own=o.own,k=B.powered,m=api.next||{p:1,t:o.type,key:''};armed=api.prepare(own,m,r.land-performance.now(),traits(own,m));if(armed)L.mark(r)}return r};
   const strike=battleStrikeFx;battleStrikeFx=async function(own,m){api.next=m;armed=false;try{return await strike.call(this,own,m)}finally{api.next=null;armed=false}};
   fx=async function(own,m){
    if(!api.live)return cast(own,m);
