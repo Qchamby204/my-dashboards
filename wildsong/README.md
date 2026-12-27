@@ -66,6 +66,8 @@ All 282 wildlings have four illustrated poses. The 16 Crowned forms and three Aw
 
 On the title screen, choose **Wildlings** to see all 282 species, including ones you have yet to discover in the story. You can search by name or number and filter by type. Select a portrait and use **Play attack**, or **Attack pose** with reduced motion. The speaker plays the creature’s call. Browsing the gallery leaves your save and discovery records alone.
 
+Once you have a crest, open the **Journal** and choose **Replay the story** to read the main story straight through, one island at a time. It uses your own choices and never changes your save. Run `node tests/saga.cjs` to check it.
+
 Open [Legends + Orison](https://qchamby204.github.io/my-dashboards/wildfront/#legends) to jump to the 16 featured creatures. Select **Crowned** to see a creature’s alternate form. In a legendary encounter, the boss changes at half health. A bonded legendary can show its Crowned form after its signature or finale. These changes are visual and leave battle stats intact.
 
 Choose **Starters** to compare the three partner families and learn when they evolve. The final starters have separate awakened forms.

@@ -21,14 +21,14 @@ function fieldCue(action='wood'){
 }
 const chapterTitles=['The wrong shore','A tide in reverse','Six hours early','The severed root','A light in the valley','The last lifeboat','The road below','The last crossing'];
 const letters=[
- 'The tide gates stranded Bellhaven’s flock. Ada’s chart shows eight linked crossings and a route that someone cut out of the log.',
- 'The tide runs backwards when the tower flashes. Kiln 3 on Cinder Cay made the glass that steers it.',
- 'Vale fired the tower six hours before the wreck. The gates shut on the migrating herds before the storm hit.',
- 'Orison once led the high route while a second guardian kept the sea road open below. The tower split them apart.',
- 'Ada warned the tower before the test. The rest of her distress call lies frozen under Snowcap.',
- 'Ada turned the Lark to give six boats time to escape. Something with crescent horns carried the last one to safety.',
- 'Umbrelune still patrols the lower road. Orison has spent twelve years holding the last crossing open above it.',
- 'Four keys release the storm locks. The Dawn Crest lets us open the gates without dropping the sea wall.'
+ 'The Lark didn’t sink in open water. Somebody melted her down and built Bellhaven’s gate out of her. One line is cut from her log.',
+ 'It isn’t the moon dragging the tide. It’s glass floats from Kiln 3, and a tower that tells them when to pull.',
+ 'The gates shut at sunset. The storm came at midnight. It wasn’t the weather. Vale gave an order.',
+ 'Orlo signed the log “all safe” while Ada was still calling. Two guardians held the crossing, until the tower split them up.',
+ 'Ada warned the tower eight minutes before the test. Her tape ends, “Tell Mira I found the red scarf.”',
+ 'Ada was clear of the storm. She turned round for one child in the water, in a red scarf. It was you.',
+ 'Umbrelune carried your lifeboat home. Its twin, Orison, has held the last gate up on one wing ever since.',
+ 'Four keys open the storm locks. The Dawn Crest lets the water down gently. Then Orison can finally let go.'
 ];
 const safeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const player=()=>safeText(S?.hero||'Rowan');
@@ -90,7 +90,7 @@ function opening(replay=false){
  if(replay)return recallBell();
  const end=()=>choose(4);
  reelStart('Bellhaven   /   High water',2,[
-  [4,'The tide gates just slammed shut. There are chicks trapped on the wrong side. I’m signing us up for the rescue. What’s your name?',{input:true,expression:'open'}]
+  [4,'The tide gates just slammed shut, with chicks on the wrong side. I’m signing us both up for the rescue. What name do I put for you?',{input:true,expression:'open'}]
  ],end,{opening:true,skip:end,ok:'Choose a partner'})
 }
 function newSaveExtras(){

@@ -49,7 +49,7 @@ async function verify(){
     assert.equal(el('.filmRead').textContent,film.cue(film.duration-1).slice(1).filter(Boolean).join('. '));
     if(reachedEnd){el('.filmPause').onclick();at(1100)}else el('.filmExit').onclick();
     assert(!get('crossingCinema.active()'));
-    assert.equal(env.restored,prev+1);assert.equal(get('reel.n'),reachedEnd&&type!=='memory'?1:0);
+    assert.equal(env.restored,prev+1);assert.equal(get('reel.n'),reachedEnd&&type!=='memory'&&S.i!==5?1:0);
     assert.equal(JSON.stringify(S),before)
    }
   }

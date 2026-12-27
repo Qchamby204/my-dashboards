@@ -3,65 +3,65 @@
 // Each incident has a different interaction and an optional guided solution.
 const rescueCases=[
  {actor:4,goal:'Ring the warning',
- start:'A skiff is drifting straight for the rocks. The pilot can’t hear us. See those little pennants? The watch used them before we had bells.',
+ start:'A skiff’s heading straight for the rocks, and the pilot can’t hear us. There must be a signal for this.',
  a:['Red pennant','Two small red pennants have been stitched to the rope. A brass pin underneath reads “short pulls”.','Begin with two short pulls.'],
  b:['Boathouse','The skiff has lost its sail. Its pilot keeps holding one hand high, then pointing towards the bell.','Finish with a single long pull for a tow.'],
  prompt:'Signal the pilot for a tow.',labels:['Short','Long'],key:[0,0,1],
- solved:'A rope whistles past your ear. Mira catches it with both hands. Together you haul the little skiff into the lee of the bell.',
- end:'I spent all morning wishing Mum could hear me. That pilot heard me. I think I know what I want to do tomorrow.'},
+ solved:'Mira catches the rope with both hands. Together you haul the skiff in out of the wind.',
+ end:'All my life I’ve wanted Mum to hear me. That pilot heard me. I think I know what I want to do tomorrow.'},
  {actor:18,goal:'Raise the cradle',
- start:'The crane is slipping. There’s a diver in the basket and three flooded tanks at its base. If we balance them, I can get her up.',
+ start:'The crane’s slipping, with a diver in the basket. Balance those three tanks and I can lift her out.',
  a:['Cargo manifest','One cage of glass has already dropped into the waves. The diver taps her helmet. She points left, then right, then holds two fingers apart.','Each lever transfers one unit from the centre tank to that side.'],
  b:['Depth gauge','You scrape away a crust of barnacles. Three blue lines mark the safe level on three brass gauges.','Leave two units in each tank.'],
  prompt:'Balance the crane. Both levers draw from the centre.',labels:['To port','To starboard'],
- solved:'The cage clears the surface. The diver points down. A second air hose runs straight into the refinery.',
- end:'Her partner is still down there. I’ll keep this pump running while you head inside.'},
+ solved:'The cage clears the water. The diver points down, and holds up one finger. There’s another one.',
+ end:'Her partner’s still down there. I’ll keep the pump going. You go in.'},
  {actor:19,goal:'Fire the kiln',
- start:'The sea is climbing the steps. Vale’s machine might hold it back. Dad built a little one here so I could see what it does.',
+ start:'Dad built a small copy of Vale’s machine. If we put that night back in order, it’ll show us what happened.',
  a:['Kiln clock','The first test is stamped at sunset. A ship’s horn was recorded hours later.','The kiln came on before the horn sounded.'],
  b:['Ash ledger','The log ends in a pool of blue glass. A half-melted gear is locked at midnight.','The sea broke the window after the horn. Put the three events in order.'],
  prompt:'Reconstruct the night in order to replay the test.',labels:['Window breaks','Kiln lights','Horn sounds'],key:[1,2,0],
- solved:'Vale presses his palm to the glass. The wall of water outside falls flat. A little boy runs out of the courtyard laughing.',
- end:'Dad, rewind it. Look behind the boy. That’s when the first gate came down.'},
+ solved:'The machine shows a calm sea, a shut gate, and a herd with nowhere to go. The storm is still hours away.',
+ end:'Dad knew. All this time, he knew.'},
  {actor:11,goal:'Join the memories',
- start:'The memory split down the middle when they cut the tree. Stand on one bank. I’ll stand on the other and read you the rings.',
+ start:'Someone cut the tree, and the memory split with it. You take one bank, I’ll take the other.',
  a:['West roots','Mira sees a rescue launch leave without Ada. The next ring holds a pen with a silver nib.','Mira saw a launch, then a pen. The first event belongs to her.'],
  b:['East roots','Kit hears the order to turn around and then the sound of paper tearing. Someone pulls a page from the harbour log.','Kit heard an order, then a tear. Alternate the two witnesses.'],
  prompt:'Switch witnesses to line up the two memories.',labels:['Mira','Kit'],key:[0,1,0,1],tape:['Launch departs','Order to turn','Orlo signs','Page torn out'],
- solved:'The halves fit. “All safe” in Orlo’s neat hand. In the margin, scratched out so hard the paper nearly splits, “Ada still calling.”',
- end:'Mira can decide when she wants to read this. Promise me you’ll let her decide.'},
+ solved:'The halves fit. “All safe”, in Orlo’s neat writing. In the margin, scratched out so hard the paper nearly splits, “Ada still calling.”',
+ end:'He signed that while she was still on the radio. Don’t show Mira on a mountain. But don’t leave it too long.'},
  {actor:16,goal:'Reverse the mill',
- start:'I fitted a switch to every house on the hill. Trouble is, throwing one turns its neighbours on or off too. I should have written that down.',
+ start:'I wired every house on the hill to its neighbours. Flip one and the others flip too. I should have written that down.',
  a:['West relay','A row of five copper lamps leads from the town to the weather station. The lamps are powered by a single loop of wire.','A switch flips itself and its immediate neighbours.'],
  b:['Blue needle','A blue current races against the gold. Beneath it you hear someone climbing a very long ladder, one rung at a time.','Light all five lamps so the signal can travel both ways.'],
  prompt:'Light the five lamps. Each one flips its neighbours too.',labels:['1','2','3','4','5'],
- solved:'A reply comes from the weather station. “I’ve got your signal! My hands are freezing. Send a rope!” You lower a coil through the trapdoor.',
- end:'That blue wire was meant for emergencies. Someone on that ship kept using it for twelve years.'},
+ solved:'The weather station answers. “Got your signal! My hands are frozen. Send a rope!”',
+ end:'That blue wire was for emergencies. She was still talking into it after everyone had stopped listening.'},
  {actor:4,goal:'Read the ice',
- start:'I used to make Mum say our names backwards on the ferry. She could do the whole crew before we reached the first buoy.',
+ start:'Mum used to say all our names backwards on the ferry, to make us laugh. The ice does it too. Listen.',
  a:['Ice lens','A warm hand against the ice wakes a voice. It calls the last passenger first. A brass tag trembles against the wall.','Read the roll in reverse.'],
  b:['Frozen ledger','The passenger list is stuck fast to a blue wall. Every time you blink, the letters move closer.','The written order is Mira, Kip, Orlo, Ada.'],
  prompt:'Call the names in the order the ice will answer.',labels:['Kip','Ada','Mira','Orlo'],key:[1,3,0,2],
- solved:'Four voices answer. Ada’s is the last to fade. Then comes a fifth sound, the little whistle a baby makes through two new teeth.',
- end:'That’s me. She kept a piece of my voice in her pocket. I’ve been sailing with her all this time.'},
+ solved:'Four voices answer. Ada’s is the last to fade. Behind it there’s a fifth. A baby, blowing a raspberry.',
+ end:'That’s me. She had a recording of me being rude. She must have carried it everywhere.'},
  {actor:22,goal:'Lower the lamps',
- start:'We keep losing the tracks when the lighthouse sweeps past. Help me cover the lamps in the right order.',
+ start:'The tracks vanish whenever the lighthouse sweeps past. Cover the lamps in the right order and we’ll see them.',
  a:['Dark lantern','There are two bright beads on the first cord, followed by an empty loop. The flame bends towards the gap.','Start with two lights and a rest.'],
  b:['Moon glass','A trail of crescent prints vanishes under a lantern. You cup your hands over it. Another step appears.','End with a light and two rests.'],
  prompt:'Signal the path. Lower the lamp at each gap.',labels:['Light','Rest'],key:[0,0,1,0,1,1],
- solved:'The last light goes out. A path of golden footprints crosses the black water. For a few steps a second set runs beside your own.',
- end:'There. Umbrelune can see its way back to the channel.'},
+ solved:'The last light goes out, and golden footprints cross the black water. They come right up to yours.',
+ end:'There. Now it can find its way back to the channel.'},
  {actor:26,goal:'Launch the fleet',
- start:'The lighthouse is pulling every boat towards its lens. I’ve got one signal flag left. Tell the fleet where to go and I’ll fly it myself.',
+ start:'The lighthouse is dragging every boat towards it. Give me the order, and I’ll fly the flag myself.',
  a:['Lower lift','Four rescue crews are waiting for orders. A line has fouled the lift, and the gate only opens from the tower side.','Kit opens the gate before Nell can start the lift.'],
  b:['Signal deck','Lio has the emergency lens. Mira stands on the bow of an orange boat with two hands on the rope of a very small bell.','Once the lift is running, send Lio up with the lens. Then launch Mira.'],
  prompt:'Give the four crews their orders.',labels:['Lio','Kit','Mira','Nell'],key:[1,3,0,2],
- solved:'The lift shudders to life. An orange hull cuts through the wave. Sable pulls off her white gloves and starts hauling people aboard.',
- end:'That’s the first order in twelve years I’d have followed without this uniform. You have my word. We’ll get everyone off the water.'}
+ solved:'The lift shudders and climbs. An orange boat cuts through the wave. Sable pulls off her white gloves and starts hauling people out.',
+ end:'That’s the first order in twelve years I’d have followed without the uniform. We’ll get everyone off the water.'}
 ];
 function trailOpening(){
  const r=rescueCases[S.i];
- return [[r.actor,r.start,{mood:r.actor===4?1:0}],[0,()=>firstMate()+' tugs at the signal cord. The path splits ahead. The ridge has a trainer on watch. Something is moving down by the water.',{partner:lead().id}]]
+ return [[r.actor,r.start,{mood:r.actor===4?1:0}],...(S.i?[]:[[0,()=>firstMate()+' tugs at the signal cord. The path splits. There’s a trainer up on the ridge, and something moving in the reeds.',{partner:lead().id}]])]
 }
 function sceneOnTrail(rows,end=closeUI,label='Continue',leave=true){
  fieldScene(rows,end,label,vaultMode?ch().art:isPassage()?routeArt(S.i):bgLocal(),leave)
@@ -69,20 +69,18 @@ function sceneOnTrail(rows,end=closeUI,label='Continue',leave=true){
 function lookoutLines(){
  const chosen=chapterState().choice===1?1:0;
  const pair=[
-  ['I folded that rubbing into a boat. When we get our skiff home, I’ll float it out to Mum.','Nell pulled a little hook from the bell. It fits the winch on that skiff.'],
+  ['I’ve still got that rubbing. I keep checking it, in case it says something else.','Nell pulled a little hook from the bell. It fits the winch on that skiff.'],
   ['Kit still has his uniform. One wave and the whole shift is running to help.','The shoal followed you to the crane. Watch where the bubbles rise.'],
-  ['You trusted me with the dates. So here’s what I left out. I was in the kiln room that night.','Dad recognised his handwriting. He’s opened the old furnace for us.'],
+  ['You trusted me with those dates. So here’s what I left out. I was in the kiln room that night.','Dad recognised his handwriting. He’s opened the old furnace for us.'],
   ['Kit’s sister heard us through the badge. She knows which bank holds the torn page.','Yara traced a footpath on the copy you made. It ends at a fresh stump.'],
   ['We saved the recording. Take my lamp for the way back.','The village lights make a map on the snow. One window keeps blinking in time.'],
-  ['Thank you for staying. Wren followed the thread while we sat there. She found the missing line.','I’m ready to see that page now. Hold this corner down. My fingers keep shaking.'],
+  ['Thank you for staying at the spring. You didn’t say anything. That was exactly right.','I still haven’t read that scrap of log. Hold my hand while I don’t read it.'],
   ['Mira shaded the lantern. The shadow is moving again.','You carried that lamp nice and low. See the crescent in the sand?'],
   ['Mira brought her new boat. There’s room in it for every one of my patrol.','Kit jammed the gate with the spring from his badge. I may have trained him a little too well.']
  ][S.i];
  let lines=[[rescueCases[S.i].actor,pair[chosen],{mood:S.i===5?2:0}]];
- if(S.i===2)lines.push([15,'There were sixty people in that courtyard last time. See the water on the steps? Tell me what you’d give up to keep them dry.']);
- if(S.i===3)lines.push([18,'One tree remembers light. The other remembers sound. Let me take the east bank.']);
- if(S.i===7)lines.push([S.chapter[1]?.choice===0?18:4,S.chapter[1]?.choice===0?'I’ve still got that uniform. The lift guard even saluted.':'The shoal we freed in Coral Key is guiding the boats through the fog.']);
- lines.push([trainerData(0).actor,'I’ll take the first watch. Come practise at the next bend before you go higher. The same conditions apply in the Keeper’s hall.']);
+ if(S.i===2)lines.push([15,'There were sixty people in this courtyard last time. Tell me what you’d have given up to keep them dry.']);
+ if(!S.i)lines.push([trainerData(0).actor,'I’m at the next bend if you want to practise. The Keeper’s hall fights by the same rules.']);
  return lines
 }
 let fieldPuzzle;
@@ -130,10 +128,10 @@ function rescueInput(j){
  }else{q.msg='The crew signals back. Keep your last step and try another.';tone(110)}
  if(!solved)return renderRescue();
  closeUI();fieldPuzzle=null;const rows=[[r.goal,r.solved]];
- if(i===2)rows.push([10,'I remember that little boy. I went straight out to check on him. I never looked past the gate.']);
+ if(i===2)rows.push([10,'I saw that herd at the gate. I went back inside and shut the door.']);
  rows.push([r.actor,r.end,{mood:i===5?2:i===0?3:0}]);
- if(i===3)rows.push([0,'You slip the damp page into the lining of your coat. The silver ink stains your fingers.',{mood:1}]);
- if(i===5)rows.push([4,'I read what Orlo wrote. I don’t want to hear his reasons yet. First I want to fix the line so nobody can erase another warning.',{mood:3}]);
+ if(i===3)rows.push([0,'You slip the page into your coat, before Mira looks round.',{mood:1}]);
+ if(i===5)rows.push([4,'I’m not ready to hear Orlo’s reasons yet. I want to hear the end of her tape first.',{mood:3}]);
  sceneOnTrail(rows,()=>{if(!has('rescue')){S.items.brew+=2;S.items.prism+=2;flag('rescue');growBond(lead(),5)}healAll();save();showMap();fieldCue('water');toast('Crew safe • Party rested • Vault path open')},'Bring them home',false)
 }
 const trainerFaces=[[7,27,32,40,24],[30,41,17,33,23],[25,42,19,34,28],[20,35,11,43,24],[29,16,44,36,25],[21,31,45,37,7],[22,38,46,14,6],[26,18,47,39,23]];
@@ -242,7 +240,7 @@ function passageAction(id){
  if(id==='lookout')return sceneOnTrail(lookoutLines(),()=>{healAll();refreshQuest('lookout')},'Rest with the crew');
  if(id==='signalA'||id==='signalB'){
   const k=id==='signalA'?r.a:r.b;
-  return sceneOnTrail([[k[0],k[1]],[r.actor,k[2]]],()=>refreshQuest(id),'Record clue')
+  return sceneOnTrail([[k[0],k[2]]],()=>refreshQuest(id),'Record clue')
  }
  if(id==='rescue')return openRescue()
 }

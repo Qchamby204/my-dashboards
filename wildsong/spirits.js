@@ -160,8 +160,8 @@ function playbook(keys,hits){
 }
 function originalMate(){return [...S.team,...S.reserve].find(m=>m.first)?.id||S.starter}
 function rideLesson(i){
- if(i===0)return [[7,'The rescue crew has a new rider! Tap Ride and choose Tidalis to swim. There’s a tide pool south of the Windways tower. The current kept you out until now.']];
- if(i===2)return [[19,'Redgale has followed the smoke all the way here. Choose Fly in Ride. Look for nests on the high rocks above every Windway.']];
+ if(i===0)return [[7,'Tidalis will carry you now. Tap Ride, then Swim.']];
+ if(i===2)return [[19,'Redgale followed the smoke here, looking for you. Tap Ride, then Fly.']];
  return []
 }
 

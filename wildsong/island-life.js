@@ -81,7 +81,7 @@ const harbourOrders=[
 function harbourTestimony(){
  if(!has('trace'))return ch().first[1];
  switch(S.i){
- case 1:return 'So that was Kit shouting from the crane. I’ll go down to the crossing. Follow the glass floats. The cracked ones still drift out to sea.';
+ case 1:return 'So he’s on ours. Good. Follow the glass floats down to the crossing. I’ll meet you there.';
  case 3:return 'The deep ring belongs to the roots. When a branch reaches out over the water, send a root up to meet it. I’ll hold this end.';
  case 5:return 'The floes are stuck at different heights. A lift under each one can bring them level.';
  default:return ch().first[1]

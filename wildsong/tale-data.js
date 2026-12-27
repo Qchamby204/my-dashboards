@@ -165,6 +165,8 @@ const taleScript=(()=>{
    ['The stairs','Orlo is in his nightshirt with a lamp. He looks as if he’s been standing there for some time. Possibly twelve years.',{bg:office}],
    [5,'A wave came over the bow. I had you by the collar. I read the tag, I ticked the name. It came to twelve. I was so glad it came to twelve.',{bg:office}],
    [5,'Then you woke up and asked where the other one was.',{bg:office}],
+[0,'The child she turned round for.',{bg:office,expression:'hurt'}],
+[5,'Was never you. You were already under my coat. I let you think it, because the other thing was worse.',{bg:office,expression:'hurt'}],
    [0,'And you didn’t go back.',{bg:office,expression:'angry'}],
    [5,'I’d signed it. They’d called in the search. The storm had three days left in it. I told myself no one that small could… and every day it got harder to say, and then it was a year.',{bg:office,expression:'hurt'}],
    [5,()=>'You kept answering to “'+N()+'”. You were happy. I let that be the reason.',{bg:office,expression:'guarded'}],
@@ -233,6 +235,7 @@ const taleScript=(()=>{
    [0,'I didn’t know. I swear I didn’t know there was anybody.',{bg:wreck,expression:'guarded'}],
    ['Nine','I know you didn’t. I was there. You were shivering so hard you bit your tongue. I gave you my coat because you were smaller.',{...OTHER,bg:wreck}],
    ['Nine','You were supposed to give it back.',{...OTHER,bg:wreck}],
+['Nine','A lady in a big ship turned round for me. She got hold of my scarf. Only the scarf. I had to make another one.',{...OTHER,bg:wreck}],
    ['The stairs','Something bumps your ankle. Then something else does. The room is full of them, forty at least, all eyes. The big one opens one of its own and shuts it again.',{partner:166,bg:wreck}],
    ['Nine','They wash in and I dry them off. That’s the job. This one’s Grandad. He’s too heavy to float these days and he won’t hear about it.',{...OTHER,partner:168,bg:wreck}],
    ['Nine','Two more days and there’s no upstairs. So I needed blankets.',{...OTHER,bg:wreck}]

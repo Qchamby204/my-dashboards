@@ -318,7 +318,7 @@ function woven(){
 function crossingMemory(i){
  if(i===0||(i<5&&S.keptSound==null)){
   return [
-   [4,'There’s a little recorder in the ferry seat. It says “Save one sound of home”. Let’s give it something ordinary, in case we miss it on the way.',{choices:[
+   [4,'There’s a recorder built into the ferry seat. “Save one sound of home.” Give it something ordinary, in case we miss it.',{choices:[
     ['A kitchen at dawn',()=>{S.keptSound=0;save()}],
     [firstMate()+' calling',()=>{S.keptSound=1;save()}]
    ]}],
@@ -326,18 +326,15 @@ function crossingMemory(i){
     if(S.keptSound){cry(originalMate());return firstMate()+' gives a magnificent cry, sneezes, then stares at you until you promise to keep both.'}
     return 'You turn the horn towards the galley. The kettle rattles. A cook calls “Last one out, leave a…” The lid clatters to the floor.'
    },{partner:originalMate()}],
-   [4,'There’s no button to play it back. Hang on. Why does a souvenir machine need a wire that goes all the way up the mast?']
+   [4,'There’s no button to play it back. So who’s it for?']
   ]
  }
  if(S.keptSound!==0&&S.keptSound!==1)return [];
  const pet=!!S.keptSound;
- if(i===2)return [[19,pet?'We heard a sneeze in the cooling pipes. Dad spent an hour looking for a wildling. It was your friend, wasn’t it?':'The cooling pipes just told me “Last one out, leave a…” Leave a what? It’s been driving Dad mad.']];
- if(i===4)return [[16,'Found a charge on the ferry bill. One recording, sent to the Director’s private rooms. He’s paid for it to be played every morning.']];
- if(i===6)return [[4,pet?'If Vale has heard that sneeze every morning, he’s going to know we’re here the minute we step off the boat.':'I know what the cook was trying to say. Let’s see if Vale does too.']];
+ if(i===4)return [[16,'That ferry recording of yours? It goes to the Director’s rooms. He has it played every morning, with his breakfast.']];
  if(i===7)return [
-  [15,pet?'Would you mind keeping that little one here another minute? I always wondered what happened after the sneeze.':'“Leave a light.” I know what he said next. I grew up washing pots on that ferry.'],
-  [4,'You took that sound from us. You could have walked down to the dock and asked.'],
-  [15,'At first I listened for changes in the wind. Then I started listening while I ate my breakfast. I’ve had the same cup of tea go cold every morning for twelve years.'],
+  [15,pet?'Would you mind keeping that little one here another minute? I always wondered what happened after the sneeze.':'“Leave a light.” That’s what the cook says next. I grew up washing pots on that ferry. I ought to have asked you for it.'],
+  [15,'I’m not very good at asking. I’ve had breakfast on my own for twelve years.'],
   [4,'We’re taking our recording back. What do we leave him?',{choices:[
    ['A ferry ticket',()=>{S.valeVisit=true;save()}],
    ['An empty reel',()=>{S.valeVisit=false;save()}]

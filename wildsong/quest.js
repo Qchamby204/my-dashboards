@@ -19,7 +19,7 @@ const sideJobs=[
  ['A light in the mist','A porcelain face keeps peeking through the fog. Help me light a path to the pier.',32],
  ['The last patrol','No one will believe a golden lion slept across my doorstep. A guide entry would do nicely.',48]
 ];
-function choicePerk(n){return (n===1?'Moon nectar • Start with +1 Charge':'Prism crystal • Start with +1 defence')+' in major battles on this island.'}
+function choicePerk(n){return (n===1?'Moon nectar • +1 Charge':'Prism crystal • +1 defence')+' in big battles here.'}
 function journal(){
  if(onSounding())return soundJournal();
  if(onVoltridgeRoute())return voltJournal();
@@ -34,7 +34,7 @@ function journal(){
  const friend=friendPrompt()||inviteLink()||'<button class="shoreFriend" onclick="companions()">'+img(p.id)+'<span><b>'+name(p)+'</b><small>'+instrumentAction(p.id)+'</small></span>'+ico('arrow')+'</button>';
  modal('Captain’s journal',`<div class="stack shorePage">
  <div class="journalArt" style="background-image:linear-gradient(0deg,#07172bf2,transparent),url(${backdrop(vaultMode?b.art:bgLocal())})"><div class="label gold">${locationData().n} · ${chapterTitles[i]}</div><h2>${taskName()}</h2></div>
- <p>${clue()}</p>${typeof twelfth!=='undefined'?twelfth.entry():''}${vaultMode?sealsUI():''}${familyLink()}
+ <p>${clue()}</p>${typeof twelfth!=='undefined'?twelfth.entry():''}${S.flags.coda?saga.link('small wide'):''}${vaultMode?sealsUI():''}${familyLink()}
  <div class="grid">${btn(ico('pin')+(guide?(guiding?'Hide trail':'Show trail'):'Walk there'),guide?'guidePath()':'go(taskId())','small primary')}${btn(ico('map')+' Map','islandMap()','small')}</div>
  ${local||rumor?'<div class="shoreLabel">Local rumour</div>'+local+rumor:''}
  <div class="shoreLabel">A friend</div>${friend}
@@ -47,8 +47,8 @@ function journalMemories(){
  const i=S.i;
  const intro=S.flags.rangBell||has('meet',0)||S.crests;
  const lines=letters.slice(0,S.crests).map((l,j)=>'<div class="row"><b>'+areas[j].n+'</b><p>'+l+'</p>'+(has('verse',j)?'<small>'+verses[j]+'</small>':'')+reflectionLink(j,true)+'</div>').join('');
- modal('Story so far','<div class="stack"><p>'+(intro?'Eight tide gates closed on the migrating wildlings. The brass nameplate under the broken chain matched your scarf pin. Mira heard her mother’s last distress call.':'Mira asked you to help reunite a stranded flock.')+'</p>'+
- postcards.link('memories')+fireside.link()+btn(ico('arrow')+' Story cinema','storyCinema.library()','primary')+(intro?btn('Remember the broken chain','opening(true)','small sea'):'')+lines+
+ modal('Story so far','<div class="stack"><p>'+(intro?'Twelve years ago Captain Ada put her daughter Mira and you in the last lifeboat. She was safe. Then she turned her ship round, and nobody will say why.':'Mira asked you to help reunite a stranded flock.')+'</p>'+
+ postcards.link('memories')+fireside.link()+saga.link('primary')+btn(ico('arrow')+' Story cinema','storyCinema.library()','small sea')+(intro?btn('Remember the broken chain','opening(true)','small sea'):'')+lines+
  (i>=S.crests&&has('verse')?'<p>'+verses[i]+'</p>':'')+
  (voltAftermath()?'<p>'+voltAftermath()+'</p>':'')+
  (S.flags.coda?'<p>The last crossing is open. '+passageReport()+'</p>':'')+'</div>',journal)
@@ -132,7 +132,7 @@ function touchSeal(n){
 function mentorDuel(){
  const b=ch(),a=locationData(),i=S.i,n=a.person===4?4:i===7?26:18;
  let ids=[...a.guard];if(n===4)ids[ids.length-1]=rivalId(S.starter,a.l);
- fieldScene([[n,has('guard')?'One more round? I found a way around that last move of yours.':trailChallenge()],[n,i===0?'Watch what my partner plans to do next. Guard just before a heavy hit. Try a switch if the match turns against you.':!has('trace')?keeperAdvice(i):(chapterState().choice===1?'You went your own way back there. I want to see if you fight the same way.':'I’ve heard about the choice you made back there. Let’s see what you do under pressure.')]],()=>{flag('freeTrail');startBattle('guard',ids,a.l,castNames[n])},'Battle • Lv. '+a.l)
+ fieldScene([[n,has('guard')?'One more round? I found a way around that last move of yours.':trailChallenge()],...(i===0?[[n,'Watch what my partner plans to do next. Guard just before a heavy hit.']]:i===6?[[n,'She could have got in the boat. She had me in the boat.']]:[])],()=>{flag('freeTrail');startBattle('guard',ids,a.l,castNames[n])},'Battle • Lv. '+a.l)
 }
 function storyAction(id){
  const b=ch(),i=S.i,a=locationData(),c=chapterState(),done=i<S.crests;
@@ -146,13 +146,13 @@ function storyAction(id){
  const extra=!i&&onMainland()?{choices:[['See you',()=>{}],['Pocket lighthouse',()=>{lamp=true}]]}:{};
  fieldScene([[b.friend,done?['The gate is moving again. A Chirrup tried to ride it this morning.','The fish are back in the water. I still find scales in my kitchen.','Dad stays up every night to count the herd coming home.','The old stump put out a new branch.','The goats have eaten the copper tape. I have questions.','I think I’ll speak forwards for a while.','I can tell the real moon from its reflection now.','When we get home I’m going to make glasses. I’ve had enough of uniforms.'][i]:has('trace')?b.answer[c.choice===1?1:0]:b.first[1]],[b.friend,()=>S.flags.coda?'I heard it, '+player()+'. Both of them. For once, nobody in town had anything to say.':clue(),extra]],()=>lamp?pocketLight.open():closeUI(),'See you');break}
  if(stage()!=='meet'){hint(b.friend,clue());break}
- fieldScene([[b.friend,b.first[0],{pair:[b.friend,0]}],[b.friend,harbourTestimony()+(i===0?'<small class="mt">Nell has a favour to ask. See Island notes in your journal.</small>':''),{pair:[b.friend,0]}],...(voltAftermath()?[[b.friend,voltAftermath()]]:[])],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
+ fieldScene([[b.friend,b.first[0],{pair:[b.friend,0]}],[b.friend,harbourTestimony(),{pair:[b.friend,0]}]],()=>{if(i===0){S.items.tonic+=2}refreshQuest('meet')},i===0?'Take two nectars':'Follow the lead');break;
  case 'site':
  if(!i&&has('meet')&&!S.flags.firstWild&&!S.flags.taught){S.flags.firstWild=true;save();encounter(null,true);return true}
  if(!pred('trace')&&stage()!=='trace'){hint(b.friend,clue());break}
  if(has('trace')){fieldScene([[b.site,b.trace[0]],[4,b.answer[c.choice===1?1:0]]],closeUI,'Back');break}
  let pickChoice=0;
- fieldScene([[b.site,b.trace[0],{focus:['landmark/'+i+'.webp']}],[witnesses[i],b.trace[1],{pair:[witnesses[i],0],choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small><small class="mt">'+townNews(pierStories[i][pickChoice])+'</small>']],
+ fieldScene([[b.site,b.trace[0],{focus:['landmark/'+i+'.webp']}],[witnesses[i],b.trace[1],{pair:[witnesses[i],0],choices:b.choice.map((x,j)=>[x,()=>{pickChoice=j}])}],['A decision',()=>b.answer[pickChoice]+'<small class="mt">'+choicePerk(pickChoice)+'</small>']],
  ()=>{c.choice=pickChoice;if(pickChoice===0)S.items.prism++;else S.items.brew++;flag('freeTrail');flag('trace');showMap();refreshQuest()},'Keep the evidence',i===0?2:bgLocal());break;
  case 'guard':
  if(!pred('guard')&&stage()!=='guard')hint(4,clue());
@@ -176,7 +176,7 @@ function storyAction(id){
  if(familyStop()){journal();break}
  if(has('deep')){msg('The route chart',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],'A golden shield surrounds the guardian. Guard against a heavy blow or use Surge to break the shield.',{debut:b.boss}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
+ fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],i?'Its golden shield is up.':'A golden shield surrounds the guardian. Guard against a heavy blow or use Surge to break it.',{debut:b.boss}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
  case 'camp':campRest();break;
  case 'spring':
  healAll();fieldCue('water');msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
@@ -186,7 +186,7 @@ function storyAction(id){
  if(!has('tune')){puzzle('hall');break}
  const lv=i===7?(done?peerLevel():valeLevel):done?Math.max(a.l+4,Math.min(peerLevel()-1,S.crests*6+6+peerLevel()-60)):a.l+3;
  const team=done?keeperEncore(i,lv):a.team;
- fieldScene([...(!done&&i===7?mirrorScene():[]),[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i)+' '+arenaText(i)+' You’ll face '+team.length+' wildlings.',{debut:team.at(-1),keeper:i+8}]],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
+ fieldScene([...(!done&&i===7?mirrorScene():[]),[i+8,done?'A rematch! I’ve been training with '+names[team.at(-1)]+' up the line.':a.say],...(!done&&has('posted')?[[i+8,keeperLetters[i]]]:[]),[i+8,'<span class="duelTeam">'+team.map(id=>img(id)).join('')+'</span>'+keeperAdvice(i),{debut:team.at(-1),keeper:i+8}]],()=>startBattle('gym',team,lv,'Keeper '+a.keeper),'Challenge • Lv. '+lv);
  break;
  case 'trial':{
  let actor=thingsMap.get('trial').obj,ids=[...a.extra,b.boss];let lv2=has('trial')?Math.min(levelCap()-1,Math.max(a.l+2,lead().lv)):a.l+1;
@@ -205,7 +205,7 @@ function storyAction(id){
  ];fieldScene([[i===0?50:17,i===0&&watchStep()===8?'This morning I made thirteen. The twelfth was for the watch. The thirteenth was mine.':lines[i]],[i===0?50:17,'Look for a blue bottle in each vault. Bring the eight missing log pages to my friend at the Bellhaven beacon.']],closeUI,'Leave',3);break}
  case 'verse':
  if(!has('verse')){flag('verse');S.items.prism+=2;save()}
- fieldScene([['A letter in glass',verses[i]],[4,'That makes '+books.filter((_,j)=>has('verse',j)).length+' of eight. Let’s bring them to Orlo at the Bellhaven beacon when we have them all.']],closeUI,'Keep the letter',b.art);break;
+ fieldScene([['A letter in glass',verses[i]],...(books.filter((_,j)=>has('verse',j)).length===1?[[4,'There are eight of these. Let’s take them to Orlo at the Bellhaven beacon when we have them all.']]:[])],closeUI,'Keep the letter',b.art);break;
  case 'light':
  if(i===0&&has('bonus')){fieldScene([[5,'Mira’s been reading me letters of her own now. You should see the little portraits she draws of your crew.']],closeUI,'Until next time',2);break}
  if(i===0&&books.every((_,j)=>has('verse',j))){
@@ -219,18 +219,27 @@ function storyAction(id){
 function choirScene(){
  let [n,j,ids,txt]=league[S.choir],ls=ids.slice(),lv=51+S.choir*2;if(S.choir===3)ls[ls.length-1]=rivalId(S.starter,lv);
  let echo=[has('bonus',0)?'I heard you read the letters on the steps. For the first time in years, nobody at our table changed the subject.':S.chapter[2]?.choice===0?'Lio knows the dates now. She says we owe it to everyone to put them on the public record.':'Thank you for bringing me the ledger. I read it to my daughter that night.',S.chapter[1]?.choice===0?'Kit got you the code to our private lift. He’s quite the little conspirator.':'The shoal you freed followed my boat home.',S.chapter[3]?.choice===0?'Kit heard his sister through the old badge. I’m glad you trusted him.':'The map you made for Yara led us to a second entrance.',S.chapter[5]?.choice===0?'That minute at the frozen spring meant more to me than any crest. I want you to know that before I try to beat you.':'You found the last piece of the log. You gave me my mother’s handwriting back.'][S.choir];
- fieldScene([...choirMemory(),[j,echo],[j,txt],...(S.choir===3&&!S.veteran&&S.flags.miraRehearsals>=2?[[4,'All that training paid off. You start at full Charge. Watch for a chance to use Surge.',{partner:originalMate()}]]:[]),['Crest League','<span class="duelTeam">'+ls.map(id=>img(id)).join('')+'</span>'+arenaText([2,1,6,7][S.choir])+(S.choir===3?(S.veteran?' Mira’s whole team also starts with +1 defence.':' Mira’s last partner also starts with +1 defence.'):'')]],()=>{if(S.crests===7){if(S.choir===0)S.flags.mirrorArgument=1;if(S.choir===3)S.flags.mirrorRepaired=1}startBattle('choir',ls,lv,n)},'Battle • Lv. '+lv,8)
+ fieldScene([...choirMemory(),[j,echo],...(S.choir===3&&!S.veteran&&S.flags.miraRehearsals>=2?[[4,'All that training paid off. You start at full Charge. Watch for a chance to use Surge.',{partner:originalMate()}]]:[]),['Crest League','<span class="duelTeam">'+ls.map(id=>img(id)).join('')+'</span>'+txt+(S.choir===3?(S.veteran?' Mira’s whole team also starts with +1 defence.':' Mira’s last partner also starts with +1 defence.'):'')]],()=>{if(S.crests===7){if(S.choir===0)S.flags.mirrorArgument=1;if(S.choir===3)S.flags.mirrorRepaired=1}startBattle('choir',ls,lv,n)},'Battle • Lv. '+lv,8)
+}
+function crestHook(i){
+ const two={pair:[4,0]};
+ return [
+  [[4,'I asked Orlo. “Who did she go back for?” He said, “Ask me anything else.” Then he looked at you.',{...two,expression:'guarded'}]],
+  recogniseVale(),
+  [[4,'Only one harbour office was on the radio that night. Ours.',{expression:'guarded'}]],
+  [[18,'You’ve got that page. I saw you pocket it. Are you going to tell her, or am I?',{expression:'guarded'}]],
+  [[4,'“All safe.” He wrote that with her voice still in the room. Thank you for telling me. I’d have hated to find it on my own.',{...two,expression:'hurt'}],
+   [4,'What I can’t work out is the end of the tape. “Tell Mira I found the red scarf.” I’ve never had a red scarf.',{...two,expression:'guarded'}]],
+  [[4,'I keep doing the sum. She had me safe. She was clear. And she turned round.',{expression:'hurt'}],
+   ['The ferry','Mira sits down at the far end of the boat. It’s the first crossing you’ve ever made without her talking.']],
+  [[4,'I wanted her to have had a better reason than you. That’s the worst thing I’ve ever thought. I’m saying it out loud so it can’t grow.',{...two,expression:'hurt'}],
+   [4,'There isn’t a better reason. Budge up.',{...two,expression:'open'}]]
+ ][i]||[]
 }
 function afterCrest(i){
  const b=books[i];healAll();
  if(i===7)return valeYields();
- fieldScene([...(i===1?recogniseVale():[]),[i+8,crestLines[i]],[i+8,b.finale[0]],[i+8,b.finale[1]],[[4,18,19,11,16,4,14][i],[
- S.flags.shoreRescue==='scarf'?'I washed your scarf. There’s still a little claw mark in it. I left that bit alone.':S.flags.shoreRescue==='plank'?'Remember that plank you laid down? Nell found tiny footprints on it. She’s putting it above the door.':'Look who’s waiting at the ferry. The littlest chick made it all the way here on its own.',
- 'I’ll meet you at the kilns. You’d be surprised where a uniform can get you.',
- 'Take this copy of Dad’s log. I want people to know when that test began.',
- 'Take the path through the mills. The old roots may hear you, even there.',
- 'I packed some oil for the ferry lamps. Mira asked for a minute by herself.',
- 'I remembered her orders word for word. I’d forgotten she laughed like that.',
- 'The lantern room has a false floor. Don’t follow the light. Listen.'
- ][i]],...threadMemory(i),...crossingMemory(i),...watchNews(i),...rideLesson(i),...taleNews(i),...(i<7?[[8+i,crowns[i].rumour+' Check the Seven Crowns in your Legends journal.']]:[]),...(i<7&&S.flags.mailbag?[[32,'Just punched a new star out of the timetable. '+stops[i+1].name+' is open. I’ll keep a seat for you.']]:[])],()=>mapUI(true),'Board ferry',bgLocal(),false,'memory')
+// One reply from the keeper, one hook for the next crossing. Side news waits
+ // in the journal and the guide instead of queueing up behind the story.
+ fieldScene([[i+8,b.finale[0]],[i+8,b.finale[1]],...crestHook(i),...crossingMemory(i),...rideLesson(i)],()=>mapUI(true),'Board ferry',bgLocal(),false,'memory')
 }

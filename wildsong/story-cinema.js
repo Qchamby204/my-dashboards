@@ -44,7 +44,8 @@ const storyCinema=(()=>{
    if(reel!==r||r.n!==0)return;
    // Preserve the written account for a skipped film or missing assets.
    // A full screening already showed the first line of the discovery.
-   if(ended&&type!=='memory'&&r.rows.length>1)r.n=1;
+   // Snowcap’s answer is worth reading as well as hearing.
+   if(ended&&type!=='memory'&&r.rows.length>1&&S.i!==5)r.n=1;
    renderLine()
   },false,feature(k))
  }
