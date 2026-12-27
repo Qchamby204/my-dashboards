@@ -11,7 +11,14 @@ const ridingPoses=new Map();
 
 // Load two extra drawings only for mounts and directions actually seen.
 // Keep the primary pose while loading so a dropped frame never hides a rider.
+// The newer riders have two strides each and share the hero's drawing.
 function ridingFrame(kind,facing,t){
+ const drawn=typeof islandDrawing==='function'&&islandDrawing('ride-'+kind+'-'+facing,'folk');
+ if(drawn){
+  const other=islandDrawing('ride-'+kind+'-'+facing+'-b','folk');
+  if(!other||motionLow||(!clock&&kind!=='fly'))return drawn;
+  return Math.floor(t/({fly:210,run:135,swim:300}[kind]||200))%2?other:drawn
+ }
  const rest=rideFrames[kind]?.[facing];
  if(!rest?.naturalWidth||motionLow||(!clock&&kind!=='fly'))return rest;
  const cycle=ridingCycles[kind];

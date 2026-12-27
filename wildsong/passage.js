@@ -43,7 +43,7 @@ function passable(x,y){
 function mountPanel(){
  if(!ridable())return toast('Meet your mounts outside.');
  let k=mount(),off='~X^'.includes(terrain(S.x,S.y));
- modal('Trail companions','<div class="stack"><div class="rideCards">'+mountRoster.map(([id,n,l,t,d])=>'<button class="rideCard '+(k===id?'on':'')+'" onclick="ride(\''+id+'\')" '+(l>S.crests||id==='run'&&off?'disabled':'')+'><img alt="" src="rides/'+id+'-1.webp"><div><b>'+t+' • '+names[n]+'</b><small>'+(l>S.crests?'Earn the '+areas[l-1].crest+' Crest':d)+'</small></div></button>').join('')+'</div><small>'+(off?'Return to an open patch of land to dismount.':'The rescue crew lends you a mount. Your party keeps all four moves.')+'</small>'+btn('On foot',"ride('')",'small',off)+btn('Call '+name(lead()),'checkIn()','small sea')+'</div>')
+ modal('Trail companions','<div class="stack"><div class="rideCards">'+mountRoster.map(([id,n,l,t,d])=>'<button class="rideCard '+(k===id?'on':'')+'" onclick="ride(\''+id+'\')" '+(l>S.crests||id==='run'&&off?'disabled':'')+'><img alt="" src="folk/ride-'+id+'-1.webp"><div><b>'+t+' • '+names[n]+'</b><small>'+(l>S.crests?'Earn the '+areas[l-1].crest+' Crest':d)+'</small></div></button>').join('')+'</div><small>'+(off?'Return to an open patch of land to dismount.':'The rescue crew lends you a mount. Your party keeps all four moves.')+'</small>'+btn('On foot',"ride('')",'small',off)+btn('Call '+name(lead()),'checkIn()','small sea')+'</div>')
 }
 function ride(id){
  if(!ridable())return;
@@ -56,7 +56,7 @@ function ride(id){
 }
 function mountButton(){
  if(!ridable())return '';
- return '<button onclick="mountPanel()" aria-label="Choose a mount" class="dark rideKey"><img src="rides/'+(mount()||'run')+'-1.webp" alt="">'+(mountRoster.find(a=>a[0]===mount())?.[3]||'Ride')+'</button>'
+ return '<button onclick="mountPanel()" aria-label="Choose a mount" class="dark rideKey"><img src="folk/ride-'+(mount()||'run')+'-1.webp" alt="">'+(mountRoster.find(a=>a[0]===mount())?.[3]||'Ride')+'</button>'
 }
 function rideWake(t,x,y,u){
  const k=mount();if(!k)return;

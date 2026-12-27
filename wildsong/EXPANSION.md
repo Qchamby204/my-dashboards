@@ -95,6 +95,8 @@ Below 60 a level costs what it always did. From 60 a level costs `2.1 + 0.05 for
 
 ## ART REQUESTS
 
+**Painted on 26 December 2026.** Everything below now exists: portraits 84 to 93, map figures 85 to 93 (in `folk/`), the houses, props, views, and battle scenes for both islands (`stage/lee0`, `stage/lee1`). Kept as a record, and as the brief if a picture is ever redone. Tarry's own scenes must not show the tortoise before it stands up.
+
 Save as `.webp` in `far/` under the name given and run `python3 release.py`. No code changes. Until then the stand-in named in each row is used. Every picture: lush painted storybook anime, warm rim light, rich shadow, the same finish as the existing Keepers and islands. No lettering in the picture.
 
 1. **`face-85.webp`**, 512 x 512, transparent. Pim, in every conversation on Tarry. A twelve year old girl with short, wind-chewed copper hair full of bits of leaf, freckles, a mustard scarf far too long for her and a rope belt tied in rabbit-ear knots. Chin up, deciding whether to like you. *Now: cast 81 with a colour turn.*

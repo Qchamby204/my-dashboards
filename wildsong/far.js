@@ -707,8 +707,8 @@ const farWorld=(()=>{
  T.find=(ch,i)=>{if(!farSkin)return old.find(ch,i);const p=thingsMap.get(S.far.isle?'pim':'moot');return p&&ch==='!'?[p.x,p.y]:undefined};
  // Newcomers wear a borrowed drawing with its colours changed.
  const V=wildfrontVisual,pose=V.fieldPose,person=V.fieldPerson,url=V.personUrl;
- V.fieldPose=(id,...a)=>{const q=farArt.newcomer(id);return q?farArt.picture('cast-'+id)||farArt.dress(id,pose(q[1],...a)):pose(id,...a)};
- V.fieldPerson=(id,...a)=>{const q=farArt.newcomer(id);return q?farArt.dress(id,person(q[1],...a)):person(id,...a)};
+ V.fieldPose=(id,...a)=>{const q=!(typeof folkArt!=='undefined'&&folkArt.has?.(id))&&farArt.newcomer(id);return q?farArt.picture('cast-'+id)||farArt.dress(id,pose(q[1],...a)):pose(id,...a)};
+ V.fieldPerson=(id,...a)=>{const q=!(typeof folkArt!=='undefined'&&folkArt.has?.(id))&&farArt.newcomer(id);return q?farArt.dress(id,person(q[1],...a)):person(id,...a)};
  V.personUrl=id=>farArt.newcomer(id)?farArt.face(id):url(id);
  castPortrait=(base=>function(face,...a){return farArt.newcomer(face)?farArt.face(face):base(face,...a)})(castPortrait);
  showMap=(base=>function(){if(onFar())farArt.warmFaces();return base()})(showMap)

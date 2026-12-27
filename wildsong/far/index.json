@@ -1,3 +1,34 @@
 {
- "files": {}
+ "files": {
+  "arena0": "arena0.webp",
+  "arena1": "arena1.webp",
+  "cable": "cable.webp",
+  "coil": "coil.webp",
+  "face-84": "face-84.webp",
+  "face-85": "face-85.webp",
+  "face-86": "face-86.webp",
+  "face-87": "face-87.webp",
+  "face-88": "face-88.webp",
+  "face-89": "face-89.webp",
+  "face-90": "face-90.webp",
+  "face-91": "face-91.webp",
+  "face-92": "face-92.webp",
+  "face-93": "face-93.webp",
+  "far0": "far0.webp",
+  "far1": "far1.webp",
+  "farSky": "farSky.webp",
+  "horizon-above": "horizon-above.webp",
+  "horizon-overkeel": "horizon-overkeel.webp",
+  "horizon-tarry": "horizon-tarry.webp",
+  "hull-heal": "hull-heal.webp",
+  "hull-moot": "hull-moot.webp",
+  "hull-shed": "hull-shed.webp",
+  "hull-shop": "hull-shop.webp",
+  "hull-wall": "hull-wall.webp",
+  "kettle": "kettle.webp",
+  "lamphouse": "lamphouse.webp",
+  "nails": "nails.webp",
+  "post": "post.webp",
+  "prints": "prints.webp"
+ }
 }

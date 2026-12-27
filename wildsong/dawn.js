@@ -54,7 +54,7 @@ function dawnHud(m){
  const district=!settled?'':bellCoast()?portBadge():keyCoast()?keyBadge():cinderCoast()?cinderBadge():atFern()?fernBadge():heroTools();
  const ride=mount(),count=S.team.length;
  const rideButton=settled&&ridable()?'<button class="fieldLinkIcon" onclick="mountPanel()" aria-label="Choose a mount">'+
-  (ride?'<img alt="" src="rides/'+ride+'-1.webp">':insignia('ride'))+'<span>'+(mountRoster.find(a=>a[0]===ride)?.[3]||'Ride')+'</span></button>':'';
+  (ride?'<img alt="" src="folk/ride-'+ride+'-1.webp">':insignia('ride'))+'<span>'+(mountRoster.find(a=>a[0]===ride)?.[3]||'Ride')+'</span></button>':'';
  const links=early?'':[['map','Map','mapUI()'],['bag','Bag','bagUI()'],['guide','Guide','guideUI()']]
   .map(([id,label,action])=>'<button class="fieldLinkIcon" onclick="'+action+'">'+insignia(id)+'<span>'+label+'</span></button>').join('');
  // Keep the live hooks for guidance, the weather survey and nearby interactions

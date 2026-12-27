@@ -48,7 +48,7 @@ function checkField(){
   assert.equal(html.includes('id="festivalKey"'),i<4);
   if(i>=4)assert(html.includes('class="railPass'));
   for(const ride of ['run','fly','swim']){
-   S.ride=ride;hud();inspect();assert(screenEl.innerHTML.includes('rides/'+ride+'-1.webp'))
+   S.ride=ride;hud();inspect();assert(screenEl.innerHTML.includes('folk/ride-'+ride+'-1.webp'))
   }
   S.ride='';changeLens();inspect();changeLens();inspect();
   const saved=JSON.stringify(S);
