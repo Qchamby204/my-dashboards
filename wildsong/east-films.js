@@ -27,7 +27,7 @@ const eastFilm=(i,choice=0)=>{
     [20,'Nell','The cable’s around Arcadder. Wake it before we cut the power!']],
    [[4,'Mira',choice?'There’s that red thread again.':'Wait. I can hear Mum again.'],
     [8,'Captain Ada','Six boats clear. Orlo, you’re one short.'],
-    [12,'Captain Ada','Red scarf, in the water. I’m turning round.'],
+    [12,'Captain Ada','Red scarf, in the water. I’ll draw the wave north.'],
     [16,'Mira','That last boat… something was carrying us.'],
     [20,'Mira','Rimefang kept the tracks clear. All winter.']],
    [[4,'',choice?'You let the lantern go dark.':'Mira lets the lantern go dark.'],

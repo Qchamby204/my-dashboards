@@ -11,6 +11,7 @@ const farWorld=(()=>{
  const count=(...ks)=>ks.filter(mark).length;
  const ended=()=>mark('stood');
  const open=(d=S)=>!!d?.flags?.coda;
+ const midTale=()=>!!S.tale&&!S.tale.done; // one story at a time
  let board=null,flats=new Set,other=new Set,gates=[],mine=null;
 
  // ---- saves ----
@@ -524,7 +525,7 @@ const farWorld=(()=>{
   return n?'Old Tarry has taken '+n+' step'+(n===1?'':'s')+' north since it stood up. The light is '+(n>40?'a little brighter. You think.':'about the same.'):'Old Tarry has one foot in the air. Give it time.'
  }
  function watch(){
-  const lines=['“Goodnight Pim. Goodnight Mira. Whose is the big one with the spots.”','“Rope received. Not enough rope.”','“Tell the tower man his spelling is improving.”','“Is that the same scarf.”','“Weather still here. So am I.”'];
+  const lines=['“Goodnight Pim. Goodnight Mira. Whose is the big one with the spots.”','“Rope received. Not enough rope.”','“Tell the tower man his spelling is improving.”','“Is that the same scarf.”','“Weather still here. So am I.”',...(S.tale?.done?['“Two scarves now. Good.”','“I only caught the scarf. Is the small one warm.”']:[])];
   play([['The north',lines[Math.floor(S.steps/60)%lines.length]],[F.pim,'She says that means she’s all right.']],closeUI,{title:'Above the weather',bg:'farSky',ok:'Goodnight'})
  }
 
@@ -532,7 +533,7 @@ const farWorld=(()=>{
  function step(){
   if(!onFar()){
    // The crossing has been open a while and nobody has asked yet.
-   if(open()&&!S.far&&onMainland()&&!B&&!S.safe&&S.steps%12===0){invite();return true}
+   if(open()&&!S.far&&!midTale()&&onMainland()&&!B&&!S.safe&&S.steps%12===0){invite();return true}
    return false
   }
   if(mount())S.ride='';
@@ -635,7 +636,7 @@ const farWorld=(()=>{
    .replace(/<span class="fieldCrests"[^>]*>.*?<\/span>/,'<span class="fieldCrests" title="Names for the log">'+ico('book')+n+'/'+farNames.length+'</span>')
    .replace('8 of 8 crests',n+' of '+farNames.length+' names in the log')
  })(dawnHud);
- recents=(base=>function(){if(onFar())return farWorld.journal();if(farWorld.open()&&!S.far&&onMainland()&&!B)return farWorld.invite();return base()})(recents);
+ recents=(base=>function(){if(onFar())return farWorld.journal();if(farWorld.open()&&!S.far&&!(S.tale&&!S.tale.done)&&onMainland()&&!B)return farWorld.invite();return base()})(recents);
  resetQuestRoute=wrap(resetQuestRoute,onFar,()=>{[S.x,S.y]=farWorld.isle().hub;guiding=false;closeUI();save();showMap();toast('Back at the landing')});
  savePlace=(base=>function(d){return !d.battle&&d.area==='far'&&d.far?farIsles[d.far.isle===1?1:0].n:base(d)})(savePlace);
  checkpointDescription=(base=>function(d){return d.area==='far'&&d.far?(farIsles[d.far.isle===1?1:0].n+' · The Lee'):base(d)})(checkpointDescription);
@@ -653,7 +654,7 @@ const farWorld=(()=>{
  })(seaChart);
  journal=(base=>function(){
   const out=base();
-  if(!onFar()&&farWorld.open()&&onMainland())over.querySelector?.('.modal .scroll .stack')?.insertAdjacentHTML?.('afterbegin','<button class="farPort" onclick="farWorld.'+(S.far?'board':'invite')+'()"><b>'+ico('wind')+' The Lee</b><small>'+(S.far?.landing?'Sail back past the last crossing':'The flocks keep turning back. The Lark is ready.')+'</small>'+ico('arrow')+'</button>');
+  if(!onFar()&&farWorld.open()&&onMainland()&&(S.far||S.tale?.done))over.querySelector?.('.modal .scroll .stack')?.insertAdjacentHTML?.('afterbegin','<button class="farPort" onclick="farWorld.'+(S.far?'board':'invite')+'()"><b>'+ico('wind')+' The Lee</b><small>'+(S.far?.landing?'Sail back past the last crossing':'The flocks keep turning back. The Lark is ready.')+'</small>'+ico('arrow')+'</button>');
   return out
  })(journal);
 

@@ -155,7 +155,7 @@ function voltAftermath(i=S.i){
   'Ivo’s repaired cylinder was on the first supply lift north. Wren has set it beside the frozen spring, ready to play in reverse.';
  if(i===6)return choice===0?
   'A keeper on Oda’s list reached Gloam with the original signal. Rhea recognizes a pause the tower’s version left out.':
-  'One of Ivo’s wax copies came from Rhea. She remembers Ada recording the missing words again on the morning she sailed.';
+  'One of Ivo’s wax copies came from Rhea. She was listening on Gloam that night, and never knew who to tell.';
  if(i===7)return choice===0?
   'The old rescue ledger is open on Vale’s desk. He has underlined the minute his crew acknowledged Ada’s warning.':
   'Ivo’s reconstructed cylinder keeps playing on the maintenance desk. Vale hears the warning again as the lift doors open.';

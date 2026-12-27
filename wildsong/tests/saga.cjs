@@ -27,6 +27,11 @@ const {world,scripts,run}=require('./expansion.cjs');
   }
   assert.ok(longest<=32,'longest line '+longest);
   for(let i=0;i<8;i++){assert.ok(books[i].first.length===2&&books[i].answer.length===2);clean(letters[i]);if(i<7)assert.ok(crestHook(i).length)}
+  // One page lists the three stories in order, and only one of them speaks at a time.
+  saga.shelf();const at=t=>over.innerHTML.indexOf(t);
+  assert.ok(at('The Last Crossing')>=0&&at('The Last Crossing')<at('The Twelfth Bun')&&at('The Twelfth Bun')<at('The Lee'),'stories in order');closeUI();
+  S.tale={v:1,ep:2,step:0,flags:{},name:'Rowan',talked:[],kept:[],theory:'',saved:0,gap:0,done:0,gift:0};S.flags.taleAsked=1;
+  recents();assert.ok(!reel,'The Lee waits for The Twelfth Bun');closeUI();delete S.tale;
   S.flags.coda=0;S.crests=3;assert.equal(saga.last(),2);saga.play(3);assert.equal(reel,null,'no peeking ahead');
   return 'Main story passed · '+lines/2+' lines, '+Math.round(total/2)+' words in the replay · longest line '+longest
  })()`))

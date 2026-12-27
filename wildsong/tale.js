@@ -271,7 +271,7 @@ const twelfth=(()=>{
     if(i<0){if(n>=0&&!after)return;after='';if(++n>=q.nights.length)return finish();return ask()}
     if(after||n<0||burnt.has(i))return;
     const lit=i!==9,[t,,yes,no]=q.nights[n];if(lit){if(!q.things[i])return;burnt.add(i)}after=lit?yes:no;fieldCue(lit?'metal':'water');
-    desk(head(t,lit?q.things[i][2]:q.dark)+'<p class="taleLead">'+after+'</p>'+go1,{bg:'story/1.webp',leave:null})
+    desk(head(t,lit?q.things[i][2]:q.dark)+'<p class="taleLead">'+after+'</p>'+go1,{bg:lit?'story/1.webp':'scenes/flipper.webp',leave:null})
    }
   },
   boats(){

@@ -14,10 +14,10 @@ const saga=(()=>{
    ...at([[b.friend,b.first[0]],[b.site,b.trace[0]],[witnesses[i],b.trace[1]],[b.choice[pick],b.answer[pick]]]),
    ...at([[areas[i].person===4?4:i===7?26:18,b.duel]]),
    ...([2,3].includes(i)?at([[page.goal,page.solved],[page.actor,page.end]],'trailbg/'+i+'.webp'):[]),
-   ...at([[b.site===books[0].site?'The Lark’s log':b.vault,b.discovery[0]],[b.warden,b.discovery[1]]],b.art),
+   ...at([[b.site===books[0].site?'The Lark’s log':b.vault,b.discovery[0],b.sight?{bg:b.sight}:{}],[b.warden,b.discovery[1]]],b.art),
    ...(i<7?at([[i+8,b.finale[0]],...crestHook(i)]):[
     ...at([
-     ['Behind the mirror','A hatch opens above the gate. There’s one harness beside it, just your size, and nobody’s looking. You’ve got it half on.'],
+     ['Behind the mirror','A hatch opens above the gate. There’s one harness beside it, just your size, and nobody’s looking. You’ve got it half on.',{bg:'scenes/hatch.webp'}],
      [4,'Take that off. You were going to climb out there on your own.',{expression:'angry'}],
      [0,'She went back for me. I ought to be the one who…',{expression:'hurt'}],
      [4,'Don’t you dare. I’ve stood on a pier and waited for somebody to come home. I’m not doing it twice.',{expression:'angry'}],
@@ -38,8 +38,20 @@ const saga=(()=>{
  function list(){
   if(!open()||mode!=='map'||B||busy)return;
   modal('The story','<div class="stack"><p>Read the whole story again, one island at a time. Your save stays as it is.</p>'+
-   Array.from({length:last()+1},(_,k)=>btn((k===8?'Ending':k+1+' · '+areas[k].n)+' · '+(k===8?'The crossing opens':chapterTitles[k]),'saga.play('+k+')',k?'small wide':'primary wide')).join('')+'</div>',journal)
+   Array.from({length:last()+1},(_,k)=>btn((k===8?'Ending':k+1+' · '+areas[k].n)+' · '+(k===8?'The crossing opens':chapterTitles[k]),'saga.play('+k+')',k?'small wide':'primary wide')).join('')+'</div>',()=>S.flags.coda?shelf():journal())
  }
- const link=style=>open()?btn(ico('book')+' Replay the story','saga.list()',style):'';
- return {link,list,play,island,open,last}
+ // Three stories, in the order they happen, with the next one to play marked.
+ function shelf(){
+  if(!S?.flags.coda)return list();
+  if(mode!=='map'||B||busy)return;
+  const bun=S.tale,lee=S.far,far=typeof farWorld!=='undefined'&&farWorld.open(),ended=far&&farWorld.ended();
+  const card=(n,title,art,state,note,action)=>'<button class="taleCard" onclick="'+action+'"><img src="'+art+'" alt=""><span><small>'+n+' · '+title+'</small><b>'+state+'</b><em>'+note+'</em></span>'+ico('arrow')+'</button>';
+  modal('The story','<div class="stack">'+
+   card(1,'The Last Crossing','scenes/orison.webp','Finished','Read it again, one island at a time.','saga.list()')+
+   card(2,'The Twelfth Bun','scenes/window.webp',!bun?'Start here':bun.done?'Finished':'Episode '+(bun.ep+1)+' of 6',!bun?'Somebody has been signing your name.':bun.done?'Everyone’s home.':'Carry on where you stopped.','twelfth.resume()')+
+   (far?card(3,'The Lee','far/far0.webp',ended?'Finished':lee?'In progress':bun?.done?'Start here':'Ready when you are',ended?'The Lark still sails there.':lee?'The Lark is ready.':'One year on. Mira is on the pier.',lee?'farWorld.board()':'farWorld.invite()'):'')+
+   '</div>',journal)
+ }
+ const link=style=>open()?btn(ico('book')+(S.flags.coda?' The story, in order':' Replay the story'),S.flags.coda?'saga.shelf()':'saga.list()',style):'';
+ return {link,list,shelf,play,island,open,last}
 })();

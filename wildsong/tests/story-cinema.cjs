@@ -40,7 +40,7 @@ async function verify(){
    }
    for(const reachedEnd of [true,false]){
     const prev=env.restored;
-    get("chapterSound=true;reel={n:0,rows:[[1,'before'],[2,'after']],opts:{feature:'"+type+"'}}");
+    get("chapterSound=true;reel={n:0,rows:[[1,'before'"+(j?",{bg:'scenes/scarf.webp'}":'')+"],[2,'after']],opts:{feature:'"+type+"'}}");
     assert(get('storyCinema.story(reel)'));await settled();assert(env.dialog.open);
     assert.equal(env.dialog['aria-label'],film.title);
     assert(get('crossingCinema.active()'));assert(!el('.filmBar').hidden);
@@ -49,7 +49,7 @@ async function verify(){
     assert.equal(el('.filmRead').textContent,film.cue(film.duration-1).slice(1).filter(Boolean).join('. '));
     if(reachedEnd){el('.filmPause').onclick();at(1100)}else el('.filmExit').onclick();
     assert(!get('crossingCinema.active()'));
-    assert.equal(env.restored,prev+1);assert.equal(get('reel.n'),reachedEnd&&type!=='memory'&&S.i!==5?1:0);
+    assert.equal(env.restored,prev+1);assert.equal(get('reel.n'),reachedEnd&&type!=='memory'&&!j?1:0);
     assert.equal(JSON.stringify(S),before)
    }
   }

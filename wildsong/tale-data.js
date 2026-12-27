@@ -3,7 +3,7 @@
 // tale.js plays them. N is the hero's name when the story began, P the lead
 // partner. "OTHER" marks lines drawn with the hero's own face, turned round.
 const taleScript=(()=>{
- const bakery='haven/r0.webp',attic='haven/r1.webp',quay=2,storm=1,office=3,wreck=4,snow='bg/6.webp',town='bg/1.webp',night='arena/8.webp',flood='arena/9.webp',dawn='arena/7.webp';
+ const bakery='haven/r0.webp',attic='haven/r1.webp',quay=2,storm=1,office=3,wreck=4,snow='bg/6.webp',town='bg/1.webp',night='arena/8.webp',flood='arena/9.webp',dawn='arena/7.webp',nine='scenes/nine.webp';
  const OTHER={other:true};
  const f=k=>!!S.tale.flags[k];
  const N=()=>safeText(S.tale.name),P=()=>name(lead());
@@ -42,7 +42,7 @@ const taleScript=(()=>{
   ],
   kip:()=>[
    [50,'Twelve years I’ve put a bun in that window. The birds leave it alone. The children leave it alone. You know what it’s for.',{bg:bakery}],
-   [0,'For whoever didn’t come home.',{bg:bakery}],
+   [0,'For whoever’s still outside.',{bg:bakery}],
    [50,'It was gone this morning. There were crumbs on the sill. Somebody sat there in the dark and ate it slowly.',{bg:bakery,expression:'guarded'}],
    [50,'I was so angry I couldn’t see straight. Then I sat down where they’d sat, and I thought, who’d know to look?',{bg:bakery}],
    [()=>P(),()=>P()+' has its nose against the sill. It isn’t growling. It’s doing the thing it does when you’ve been away and come back.',{bg:bakery}]
@@ -99,7 +99,7 @@ const taleScript=(()=>{
    ['Orlo’s office','He has turned a frame face down on the desk. He puts his hat on top of it while he thinks you’re looking at the chart.',{bg:office}]
   ],
   wait:()=>[
-   ['Past midnight','The window glows. Twelve buns steam up the glass. Then there’s a hand on the sill.',{bg:night}],
+   ['Past midnight','The window glows. Twelve buns steam up the glass. Then there’s a hand on the sill.',{bg:'scenes/window.webp'}],
    ['Somebody',()=>'It’s your hand. Your scarf. Your face, a bit thinner, looking at a bun as if it might be taken away.',{...OTHER,bg:night}],
    [0,'Hello.',{bg:night,expression:'guarded'}],
    ['Somebody','They put one bun in each pocket. They’re very careful about it. Then they run.',{...OTHER,bg:night}]
@@ -213,9 +213,9 @@ const taleScript=(()=>{
    [13,'No. Well. Look now. The spring tide’s in two days.',{bg:snow,expression:'resolved'}]
   ],
   room:()=>[
-   ['Station Nine','You row in through a window. The ground floor belongs to the fish now. Up the stairs there’s a room with a stove, a very large sleeping shape, and pencil marks up the door frame.',{bg:wreck}],
-   ['The door frame',()=>'Someone has measured how tall they were, every winter. Beside the first mark it says '+N()+'. Beside the third, the name is crossed out.',{bg:wreck}],
-   ['Station Nine','You put your hand on the lowest mark. It comes to about your knee.',{bg:wreck}]
+   ['Station Nine','You row in through a window. The ground floor belongs to the fish now. Up the stairs there’s a room with a stove, a very large sleeping shape, and pencil marks up the door frame.',{bg:nine}],
+   ['The door frame',()=>'Someone has measured how tall they were, every winter. Beside the first mark it says '+N()+'. Beside the third, the name is crossed out.',{bg:nine}],
+   ['Station Nine','You put your hand on the lowest mark. It comes to about your knee.',{bg:nine}]
   ],
   nights:{
    title:'The first winter',intro:'You are four, or nearly five. There’s a lamp here. If a ship comes, it has to be lit. If you light it, something has to burn.',
@@ -305,9 +305,9 @@ const taleScript=(()=>{
   wall:()=>[
    ['Station Nine',()=>S.tale.saved===40?'That’s forty. Nine counts them, then counts them again, touching each one on the nose.':'That’s '+S.tale.saved+'. Nine counts them, and counts them again, and it’s still '+S.tale.saved+'. There are '+(40-S.tale.saved)+' somewhere in there in the dark.',{partner:166,bg:storm}],
    ['Nine','And Grandad. Come on, you great lump. Come on, it’s only water.',{...OTHER,bg:storm}],
-   ['The big one','The seaward wall groans. He looks at it. He looks at the boats, all in a row in the lee of it. Then he turns round, which takes him a while, and puts his back against the stones.',{partner:168,bg:storm}],
+   ['The big one','The seaward wall groans. He looks at it. He looks at the boats, all in a row in the lee of it. Then he turns round, which takes him a while, and leans his whole weight against the stones.',{bg:'scenes/wall.webp'}],
    ['Nine','No. No, that’s not… I didn’t ask you to do that.',{...OTHER,expression:'hurt',bg:storm}],
-   ['The big one','He shuts his eyes, the way he does when he’s got comfortable.',{partner:168,bg:storm}],
+   ['The big one','He shuts his eyes, the way he does when he’s got comfortable.',{bg:'scenes/wall.webp'}],
    [0,'Nine. He’s holding it for the boats. We have to be out of here before he gets tired.',{bg:storm,expression:'guarded'}],
    ['The oars','You row. Nine faces backwards the whole way, holding the lamp up high so he can see it. It’s a long time before the sea is level where the station was.',{bg:storm}]
   ],
@@ -388,7 +388,7 @@ const taleScript=(()=>{
    ['The register','Inez writes: NINE. Then, after a moment, she underlines it.',{bg:quay}]
   ],
   dare:()=>[
-   ['The end of the pier','Later, when the chairs are stacked, Nine is sitting with their feet over the edge. You sit down next to them. Your feet are at exactly the same height.',{bg:night}],
+   ['The end of the pier','Later, when the chairs are stacked, Nine is sitting with their feet over the edge. You sit down next to them. Your feet are at exactly the same height.',{bg:'scenes/pier.webp'}],
    ['Nine','I lost, on the wall. That was your team, though. I only borrowed it to see what it was like.',{...OTHER,expression:'open',bg:night}],
    ['Nine','I’ve got my own now. And I’ve been watching you for months. You always do your favourite thing twice.',{...OTHER,bg:night}],
    [0,'I don’t.',{bg:night,expression:'guarded'}],
@@ -402,10 +402,11 @@ const taleScript=(()=>{
   ],
   last:()=>[
    ['The bakery, a little before six',()=>'Kip has flour up to his elbows. '+(f('told')?'Orlo has one end of the table and Mira has the other. Neither of them is talking. She pushes the butter down to him without looking up.':'Mira comes in, sees you, stops, and then sits down in the next chair. It’s not everything. It’s the next chair.'),{bg:bakery}],
+   ...(typeof farWorld!=='undefined'&&farWorld.ended()?[[4,'I sent it all north last night, on the lamp. She sent one line back. “Tell the small one I’ve still got the scarf.”',{bg:bakery,expression:'open',changed:true}]]:[]),
    ['Nine','Nine has eaten four and is considering a fifth.',{...OTHER,expression:'laughing',bg:bakery}],
    ['The window','There’s a new brass plate by the sill, no bigger than your thumb. It says GRANDAD, and under that, HELD THE WALL.',{bg:bakery}],
    [50,'Bell’s about to go. That’s everyone, then. That’s all twelve.',{bg:bakery,expression:'open'}],
-   ['The window','He puts another one on the sill.',{bg:bakery}],
+   ['The window','He puts another one on the sill.',{bg:'scenes/sill.webp'}],
    [0,'Kip. That’s thirteen. Who’s that one for?',{bg:bakery}],
    [50,'I don’t know. That’s the point of it.',{bg:bakery,expression:'open'}]
   ],

@@ -176,7 +176,7 @@ function storyAction(id){
  if(familyStop()){journal();break}
  if(has('deep')){msg('The route chart',letters[i],leaveVault,'Leave');break}
  if(!has('warden')){hint(b.warden,'The guardian will wake once you activate the seals and defeat me.');break}
- fieldScene([['The route chart',b.discovery[0]],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],i?'Its golden shield is up.':'A golden shield surrounds the guardian. Guard against a heavy blow or use Surge to break it.',{debut:b.boss}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
+ fieldScene([['The route chart',b.discovery[0],b.sight?{bg:b.sight}:{}],[b.warden,b.discovery[1],{pair:[b.warden,0]}],[names[b.boss],i?'Its golden shield is up.':'A golden shield surrounds the guardian. Guard against a heavy blow or use Surge to break it.',{debut:b.boss}]],()=>startBattle('deep',[b.boss],a.l+2,'Guardian '+names[b.boss]),'Face the guardian',b.art,true,'discovery');break;
  case 'camp':campRest();break;
  case 'spring':
  healAll();fieldCue('water');msg(id==='spring'?'Hidden spring':'Trail camp','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>Your party recovered all HP and move uses.</p>');break;
@@ -231,7 +231,7 @@ function crestHook(i){
   [[4,'“All safe.” He wrote that with her voice still in the room. Thank you for telling me. I’d have hated to find it on my own.',{...two,expression:'hurt'}],
    [4,'What I can’t work out is the end of the tape. “Tell Mira I found the red scarf.” I’ve never had a red scarf.',{...two,expression:'guarded'}]],
   [[4,'I keep doing the sum. She had me safe. She was clear. And she turned round.',{expression:'hurt'}],
-   ['The ferry','Mira sits down at the far end of the boat. It’s the first crossing you’ve ever made without her talking.']],
+   ['The ferry','Mira sits down at the far end of the boat. It’s the first crossing you’ve ever made without her talking.',{bg:'scenes/ferry.webp'}]],
   [[4,'I wanted her to have had a better reason than you. That’s the worst thing I’ve ever thought. I’m saying it out loud so it can’t grow.',{...two,expression:'hurt'}],
    [4,'There isn’t a better reason. Budge up.',{...two,expression:'open'}]]
  ][i]||[]

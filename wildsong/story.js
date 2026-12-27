@@ -21,7 +21,7 @@ function fieldCue(action='wood'){
 }
 const chapterTitles=['The wrong shore','A tide in reverse','Six hours early','The severed root','A light in the valley','The last lifeboat','The road below','The last crossing'];
 const letters=[
- 'The Lark didn’t sink in open water. Somebody melted her down and built Bellhaven’s gate out of her. One line is cut from her log.',
+ 'The Lark didn’t sink in open water. Her ribs are in our own caves, and our gate is cast from her bronze. One line is cut from her log.',
  'It isn’t the moon dragging the tide. It’s glass floats from Kiln 3, and a tower that tells them when to pull.',
  'The gates shut at sunset. The storm came at midnight. It wasn’t the weather. Vale gave an order.',
  'Orlo signed the log “all safe” while Ada was still calling. Two guardians held the crossing, until the tower split them up.',

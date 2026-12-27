@@ -32,7 +32,7 @@ function choirMemory(){
  if(S.crests===8)return [];
  const pair=[4,0];
  if(!S.choir&&!S.flags.mirrorArgument)return [
-  ['Behind the mirror','A hatch opens above the gate. There’s one harness beside it, just your size, and nobody’s looking. You’ve got it half on.'],
+  ['Behind the mirror','A hatch opens above the gate. There’s one harness beside it, just your size, and nobody’s looking. You’ve got it half on.',{bg:'scenes/hatch.webp'}],
   [4,'Take that off. You were going to climb out there on your own.',{pair,expression:'angry'}],
   [0,'She went back for me. I ought to be the one who…',{pair,expression:'hurt'}],
   [4,'Don’t you dare. I’ve stood on a pier and waited for somebody to come home. I’m not doing it twice.',{pair,expression:'angry'}],
@@ -47,7 +47,7 @@ function choirMemory(){
 }
 function mirrorScene(){
  return [
-  ['The fourth key','Behind the mirror a man is sitting on the floor, tying a bow with one gloved hand. There’s a file next to him.'],
+  ['The fourth key','Behind the mirror a man is sitting on the floor with an old radio in his lap. It isn’t switched on.',{bg:'scenes/vale.webp'}],
   [0,'You cut our bell chain.',{pair:[0,15],expression:'angry'}],
   [15,'I knew you’d ring it, and the gate would open. I’ve already lost one crew to that water.',{pair:[0,15],expression:'guarded'}],
   [0,'You didn’t lose her. She told you to stop, and you hung up.',{pair:[0,15],expression:'resolved'}],
@@ -162,12 +162,12 @@ function finishLastVerse(){
 // The ending keeps to its own story. At most two side tales get a word in.
 function finaleRows(){
  return [
-  ['The last crossing','The chain catches. Orison eases out from under the gate. For the first time in twelve years it folds both wings.',{focus:[wildlingSrc(49),radianceArt(50)],wideShot:true}],
+  ['The last crossing','The chain catches. Orison eases out from under the gate. For the first time in twelve years it folds both wings.',{bg:'scenes/orison.webp'}],
   [4,()=>S.firstPassage===1?'You should have seen the first chick. It climbed onto Orison’s back and refused to get off.':'That little Bubbler led the boats home. Even the ones with engines.',{partner:originalMate(),expression:'resolved'}],
   ['Bellhaven','A line of wet footprints runs from the pier to the bakery. Beside each little print is a big one.',{bg:2}],
   [5,'I was told to cut the line, and I cut it. I wrote “all safe” with her voice still on the radio. Then I couldn’t find a day to say so.',{bg:2,pair:[4,5],reaction:2,expression:'hurt'}],
   ['The harbour steps','Orlo looks at you as if there’s something else. Then he blows his nose. Mira turns the log round so he can reach it.',{bg:2}],
-  [4,'Then write it again. Properly, this time. And leave a page at the back.',{bg:2,pair:[4,5],reaction:1,changed:true,expression:'resolved'}],
+  [4,'Then write it again. Properly, this time. And leave a page at the back, for the names we don’t have yet.',{bg:2,pair:[4,5],reaction:1,changed:true,expression:'resolved'}],
   [4,'I’ve finished the sum. She didn’t pick you over me. She got me safe first. Then she went back, because she could.',{bg:2,pair:[4,0],reaction:1,changed:true,expression:'open'}],
   ...valeAfter(),
   ...[

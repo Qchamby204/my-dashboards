@@ -161,7 +161,7 @@ function watchIntro(i){
  ];
  case 5:return [
   [5,'The ice keeps a sound for years. That clinking is my hand. I was banging a spoon on the rail for somebody to come and take my watch.'],
-  [4,'You told me you stayed on the point all night.'],
+  [4,'You told me you brought us in and went straight home.'],
   [5,'I’ll tell you what I did. First, take the wheel. A slow crew takes harder hits on the ice. Switch them out if you have to.']
  ];
  case 6:return [
@@ -210,7 +210,7 @@ function watchScene(i,replay=false){
    [4,'You brought him home. You should have had someone to take your place.']],
   [[16,'You’ve got a second line. This one runs straight from the chair to the bakery. Two taps meant “your turn”.'],
    [4,'That explains why Kip keeps a spoon on the windowsill. But why didn’t he hear it that night?']],
-  [[5,'I cut the wire. The sound was drawing boats towards the rocks. Then I took my lantern down to the water and waved them back myself.'],
+  [[5,'I got the lifeboat in, and then I cut the wire. The tapping was drawing boats onto the rocks. I went back down with a lantern and waved the rest in.'],
    [4,'You could have told Kip. He’s been listening for those two taps for twelve years.'],
    [5,'I’ll tell him. Will you come with me? I get as far as his door, and then I start counting the bricks.']],
   [[22,'He embroidered a name beside each of the eleven plates. He’s picked the stitches out of the twelfth one half a dozen times.'],
