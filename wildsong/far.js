@@ -456,7 +456,7 @@ const farWorld=(()=>{
   if(id.startsWith('print')){
    const n=+id.slice(5),[title,seen,heard]=farPrints[n],fresh=!mark(id);
    set(id);if(fresh){S.items.prism++;growBond(lead(),3)}save();
-   return play([[title,seen],['Ada',heard,{expression:'open'}],...(n===1?[[4,'Never mind the tree. She did. She got bored of the tree.',{expression:'laughing'}]]:n===2?[[4,'She used to punch the little stars out for me. I’ve still got them.',{expression:'hurt'}]]:[[4,'That’s her “good old thing” voice. She did that one for the stove.',{expression:'open'}]])],()=>{refresh();if(fresh)toast('Old Tarry remembers · '+count('print0','print1','print2')+'/3')},{title:'What the island remembers',exit:null})
+   return play([[title,seen,n===1?{bg:'scenes/lee-lesson.webp'}:{}],['Ada',heard,{expression:'open'}],...(n===1?[[4,'Never mind the tree. She did. She got bored of the tree.',{expression:'laughing'}]]:n===2?[[4,'She used to punch the little stars out for me. I’ve still got them.',{expression:'hurt'}]]:[[4,'That’s her “good old thing” voice. She did that one for the stove.',{expression:'open'}]])],()=>{refresh();if(fresh)toast('Old Tarry remembers · '+count('print0','print1','print2')+'/3')},{title:'What the island remembers',exit:null})
   }
   switch(id){
   case 'heal':healAll();fieldCue('water');msg('Rest house','<div class="rested">'+S.team.map(m=>img(m.id)).join('')+'</div><p>'+(i?'There is moss on the pillows. It is very good moss.':'You sleep in a bow locker. It is the best night you have had in weeks.')+' Your party recovered all HP and move uses.</p>');if(typeof lodgeRooms!=='undefined')lodgeRooms.rest();return;
@@ -526,7 +526,7 @@ const farWorld=(()=>{
  }
  function watch(){
   const lines=['“Goodnight Pim. Goodnight Mira. Whose is the big one with the spots.”','“Rope received. Not enough rope.”','“Tell the tower man his spelling is improving.”','“Is that the same scarf.”','“Weather still here. So am I.”',...(S.tale?.done?['“Two scarves now. Good.”','“I only caught the scarf. Is the small one warm.”']:[])];
-  play([['The north',lines[Math.floor(S.steps/60)%lines.length]],[F.pim,'She says that means she’s all right.']],closeUI,{title:'Above the weather',bg:'farSky',ok:'Goodnight'})
+  play([['The north',lines[Math.floor(S.steps/60)%lines.length],{bg:'scenes/lee-north.webp'}],[F.pim,'She says that means she’s all right.']],closeUI,{title:'Above the weather',bg:'farSky',ok:'Goodnight'})
  }
 
  // ---- getting about ----

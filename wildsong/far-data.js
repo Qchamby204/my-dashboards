@@ -195,7 +195,7 @@ const farTalk={
 };
 const farScenes={
  invite:()=>[
-  ['Bellhaven pier','The little Chirrup with the red thread on its ankle is back on the piling. It left with the flock this morning. That makes nine evenings running.',{partner:10}],
+  ['Bellhaven pier','The little Chirrup with the red thread on its ankle is back on the piling. It left with the flock this morning. That makes nine evenings running.',{bg:'scenes/lee-thread.webp'}],
   [4,'They all turn round. Every family we let through. Past Sunspire they get as far as the weather, and then they come home for tea.',{expression:'guarded'}],
   [4,'And this came in on the tide. A float. Look at the loop in the thread.'],
   [0,'That’s the little rabbit. That’s your mother’s knot.',{pair:[0,4],expression:'open'}],
@@ -207,8 +207,8 @@ const farScenes={
   [15,'I closed those gates to keep the sea out. It never once occurred to me to ask who was outside.',{changed:true,expression:'hurt'}],
   [4,'You can come. You’re washing up.',{pair:[4,15],expression:'guarded'}],
   [15,'I had assumed so.',{pair:[15,4],changed:true}],
-  ['The weather','Past Sunspire it stands on the sea like a wall somebody forgot to finish. It is the same storm. It has been here for thirteen years.',{bg:1}],
-  [4,'She said she could draw the wave north. She never said she’d put it down.',{bg:1,expression:'hurt'}],
+  ['The weather','Past Sunspire it stands on the sea like a wall somebody forgot to finish. It is the same storm. It has been here for thirteen years.',{bg:'scenes/lee-weather.webp'}],
+  [4,'She said she could draw the wave north. She never said she’d put it down.',{bg:'scenes/lee-weather.webp',expression:'hurt'}],
   ['The weather','The Lark runs her nose up onto a bare black rock and stops. Something large comes down out of the rain and lands on it too. Then another.',{bg:1,shake:true}],
   [0,'They’re not attacking. They’re lost.',{bg:1,expression:'resolved'}]
  ],
@@ -225,7 +225,8 @@ const farScenes={
   [F.hester,'They stop when the road stops. Nobody’s wildling has finished the crossing in thirteen years, so nobody’s has finished growing. That’s all “full-grown” ever was. A shut gate.',{bg:'far0'}]
  ],
  moot:()=>[
-  [F.hester,'She came ashore that first night in a skiff, with six ropes round her waist and a list. Captain Ada. She had us under a roof by morning. It was somebody’s boat. We never turned it back over.'],
+  ['Thirteen years ago','She came ashore in a skiff, with six ropes round her waist and a boat on the end of every one.',{bg:'scenes/lee-skiff.webp'}],
+  [F.hester,'She had a list, too. Captain Ada. She had us under a roof by morning. It was somebody’s boat. We never turned it back over.'],
   [4,'She let the Lark go and kept the skiff. She got out. She was here.',{pair:[4,F.hester],expression:'hurt'}],
   [F.hester,'Eleven days. Then she went across to Tarry to see about the anchor, and stayed. She sends word. Floats, mostly. We had one in the spring.'],
   [4,'In the spring. *This* spring.',{pair:[4,F.hester],expression:'resolved'}],
@@ -243,7 +244,7 @@ const farScenes={
   [15,'I had the receiver turned down. I told the room it was interference.',{pair:[15,F.dunstan],changed:true,expression:'hurt'}],
   [F.dunstan,'Were you busy?',{pair:[F.dunstan,15]}],
   [15,'I was frightened.',{pair:[15,F.dunstan],changed:true,expression:'hurt'}],
-  ['The *Patience*','Dunstan thinks about that. Then he moves along the bench.'],
+  ['The Patience','Dunstan thinks about that. Then he moves along the bench.',{bg:'scenes/lee-bench.webp'}],
   [F.dunstan,'Well, sit down. There’s forty pages. You can acknowledge them one at a time.',{pair:[F.dunstan,15]}]
  ],
  corrie:()=>[
@@ -282,7 +283,8 @@ const farScenes={
   [F.pim,'It’s very big, the weather.',{pair:[F.pim,4]}]
  ],
  nan:()=>[
-  [F.nan,'It’s not an island, love. It’s a Tortower. A very old one. It lay down in the water that night so the boats would have something to hide behind.'],
+  [F.nan,'It’s not an island, love. It’s a Tortower. A very old one.'],
+  ['Old Tarry','It lay down in the water that night so the boats would have something to hide behind.',{bg:'scenes/lee-tarry.webp'}],
   [F.nan,'We were ever so grateful. We tied it, so it wouldn’t drift off. Just for the one night.'],
   [15,'It is still tied.',{changed:true,expression:'guarded'}],
   [F.nan,'Well, nobody said to *untie* it.'],
@@ -315,7 +317,7 @@ const farScenes={
  ],
  ironAfter:()=>[
   [15,'Thank you. That was very thorough.',{changed:true}],
-  ['The iron line','The shackle has not moved in thirteen years. It takes Vale most of an hour, with his hands. Mira holds out a hacksaw. He shakes his head.'],
+  ['The iron line','The shackle has not moved in thirteen years. It takes Vale most of an hour, with his hands. Mira holds out a hacksaw. He shakes his head.',{bg:'scenes/lee-iron.webp'}],
   [15,'I have given that order once. It seemed better to untie it.',{pair:[15,4],changed:true,expression:'resolved'}],
   [4,'You’ve skinned your knuckles. Come here. No, the other one.',{pair:[4,15],expression:'open'}]
  ],
@@ -341,28 +343,28 @@ const farScenes={
  wake:()=>[
   [F.pim,'It’s awake. It’s been awake for a bit. It just doesn’t like being got up.'],
   [F.hester,'Forty-one of us on the shore ropes. We tied it. We can hold it steady while it stands.',{by:'Reeve Hester, from the beach'}],
-  ['Old Tarry','Under the moss, slowly, like a harbour door, an eye opens. It looks at your crew. It would like to know how firmly you intend to hold on.',{debut:44}]
+  ['Old Tarry','Under the moss, slowly, like a harbour door, an eye opens. It looks at your crew. It would like to know how firmly you intend to hold on.',{bg:'scenes/lee-eye.webp'}]
  ],
  stand:()=>[
   ['Old Tarry','One knee. The sea goes out past the end of the jetty and does not come back for some time.',{bg:'farSky',shake:true}],
-  ['Old Tarry','The other knee. Somebody’s washing goes by at eye level, going up. So do you.',{bg:'farSky',shake:true}],
-  ['Above the weather','The rain stops, because the rain is underneath. The whole Squall lies down there like a floor, going round, with the evening spread across the top of it.',{bg:'farSky'}],
+  ['Old Tarry','The other knee. Somebody’s washing goes by at eye level, going up. So do you.',{bg:'scenes/lee-stand.webp',shake:true}],
+  ['Above the weather','The rain stops, because the rain is underneath. The whole Squall lies down there like a floor, going round, with the evening spread across the top of it.',{bg:'scenes/lee-stand.webp'}],
   [F.pim,'It’s so *small*.',{bg:'farSky',pair:[F.pim,4]}],
-  ['The north','Far out, past the far edge of it, low on the water, there is a light. Short. Long. Short.',{bg:'farSky'}],
+  ['The north','Far out, past the far edge of it, low on the water, there is a light. Short. Long. Short.',{bg:'scenes/lee-north.webp'}],
   [F.pim,'That’s my letters. She’s doing my letters. She’s been doing my letters the whole *time*.',{bg:'farSky',pair:[F.pim,4]}],
   [F.pim,'It says... “Pim. You. Have. Got. Very. Tall.”',{bg:'farSky',pair:[F.pim,4]}],
   ['Ada’s lamp','Pim gets the shutter open. Mira has had thirteen years to think of something.',{bg:'farSky'}],
   [4,'Tell her it’s Mira.',{bg:'farSky',pair:[4,F.pim],expression:'hurt'}],
-  ['The north','Pim sends it. Out past the edge of the storm, the light goes out.',{bg:'farSky'}],
+  ['The north','Pim sends it. Out past the edge of the storm, the light goes out.',{bg:'scenes/lee-north.webp'}],
   ['Old Tarry','Nobody says anything. Vale goes to take off his hat, finds he isn’t wearing one, and leaves his hand there.',{bg:'farSky'}],
-  ['The north','Then it comes back, much too fast, all the letters falling over each other.',{bg:'farSky'}],
+  ['The north','Then it comes back, much too fast, all the letters falling over each other.',{bg:'scenes/lee-north.webp'}],
   [F.pim,'I can’t, she’s going too... “Mira. Mira. Mira. Have you eaten.”',{bg:'farSky',pair:[F.pim,4]}],
   [4,'Tell her I’ve eaten.',{bg:'farSky',pair:[4,F.pim],expression:'laughing'}],
   [F.pim,'“Do not come. Weather worse here. Bring rope.”',{bg:'farSky',pair:[F.pim,4]}],
   [4,'Those are two different messages.',{bg:'farSky',pair:[4,F.pim],expression:'laughing'}],
   [F.pim,'She does that.',{bg:'farSky',pair:[F.pim,4]}],
-  ['The flocks','They come over the top of the weather in one long line. The littlest Chirrup is at the back, with red thread on its ankle. It gets as far as Tarry. It does not turn round.',{bg:'farSky',partner:10}],
-  ['Old Tarry','Very carefully, so as not to spill anyone, Old Tarry puts one foot in front of the other. It takes the rest of the evening.',{bg:'farSky'}],
+  ['The flocks','They come over the top of the weather in one long line. The littlest Chirrup is at the back, with red thread on its ankle. It gets as far as Tarry. It does not turn round.',{bg:'scenes/lee-flocks.webp'}],
+  ['Old Tarry','Very carefully, so as not to spill anyone, Old Tarry puts one foot in front of the other. It takes the rest of the evening.',{bg:'scenes/lee-flocks.webp'}],
   [F.pim,'Where’s it going?',{bg:'farSky',pair:[F.pim,4]}],
   [4,'North. Where do you think? It heard her ask for rope.',{bg:'farSky',pair:[4,F.pim],expression:'resolved'}]
  ],
