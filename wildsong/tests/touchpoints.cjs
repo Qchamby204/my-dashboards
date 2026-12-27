@@ -70,7 +70,9 @@ function check(){
    hitSigns=[{p:shop,left:buddy.x-20,top:buddy.y-buddy.h*.48-10,w:40,h:20}];
    tap(buddy.x,buddy.y-buddy.h*.48);assert.equal(onArrival,'shop');
    hitSigns=[];
-   tap(hero.x,hero.y-hero.h*.58);assert.equal(greeted,before+1);assert(!path.length&&!onArrival);
+   // Seen from behind, the upper body stands over the ground ahead.
+   tap(hero.x,hero.y-hero.h*.58);assert.equal(greeted,before+1);assert(path.every(d=>d===2)&&!onArrival);
+   path=[];targetTile=null;tap(hero.x,hero.y-hero.h*.1);assert(!path.length&&!onArrival);
    // The visible companion can overlap a destination, and on a narrow
    // display a small target can be close to a second, larger target.
    touchpoints.begin();coastlineCamera.view();

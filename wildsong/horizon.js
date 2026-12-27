@@ -24,16 +24,17 @@ const coastlineCamera=(()=>{
   const el=document.createElement('canvas');el.width=Math.ceil(w);el.height=Math.ceil(h);return el
  }
  function measure(w,h){
-  // Keep at least ten tiles across a phone and eleven down in landscape.
-  return Math.min(Math.max(w/19.5,h/14.4),w/11.4,h/11.65,120)
+  // Keep nearly ten tiles across a phone and eleven down in landscape.
+  return Math.min(Math.max(w/19.5,h/14.4),w/9.9,h/11.65,120)
  }
  function optics(w,h,unit,cx,cy){
   // y is positive towards the viewer. Forward projection and the inverse
   // used for taps share the same focal length and vanishing point.
-  // A closer vanishing line gives the streets real depth, and the horizon
-  // sits low enough on a phone for the painted distance to clear the HUD.
-  const mid=w/2,centre=h*(w<h?.6:.575),line=-h*(w<h?2.7:4.6);
-  const depth=centre-line,pitch=unit*.936/depth;
+  // The camera follows low behind the traveller, who stands well down the
+  // screen, so most of the view is the way ahead. The zoomed-out map is the
+  // high view. The horizon stays low enough on a phone to clear the HUD.
+  const tall=w<h,mid=w/2,centre=h*(tall?.72:.66),line=-h*(tall?.9:1.9);
+  const depth=centre-line,pitch=unit*(tall?.74:.78)/depth;
   const ratio=y=>1/Math.max(.202,1-(y-cy)*pitch);
   const scale=y=>unit*ratio(y);
   const X=(x,y=cy)=>mid+(x-cx)*scale(y);
@@ -43,7 +44,7 @@ const coastlineCamera=(()=>{
    const y=row(sy);
    return [(sx-mid)/scale(y)+cx,y]
   };
-  const edge=Math.max(h*(w<h?.225:.12),Y(cy-24));
+  const edge=Math.max(h*(tall?.24:.12),Y(cy-24));
   const top=row(edge),bottom=row(h),left=cx-mid/scale(top)-.5,right=2*cx-left;
   return {scale,X,Y,row,inverse,edge,top,bottom,left,right,mid,centre,w,h,cx,cy,unit}
  }

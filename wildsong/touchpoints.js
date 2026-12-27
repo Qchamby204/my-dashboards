@@ -80,7 +80,11 @@ const touchpoints=(()=>{
     // The next tile north sits behind the explorer's hat in this
     // projection. A tap on that tile should take a step forward.
     const upper=(e.pointerType==='touch'&&!mount()) ? .64 : .94;
-    if(dx<w*.33&&sy>=y-upper*h&&sy<y+.03*h&&painted(marks[i],sx,sy))return {p};
+    // Seen from low behind, the body stands over the ground ahead. It only
+    // needs a press of its own to stop a walk; at rest that ground wins, and
+    // on the move the second tile ahead is always clear.
+    const ahead=view&&!mount()&&sy<view.Y(ty-(walkingRoute()?1.45:.5));
+    if(dx<w*.33&&sy>=y-upper*h&&sy<y+.03*h&&painted(marks[i],sx,sy))return ahead?{p:null,ground:true}:{p};
     continue
    }
    if(p.local){
@@ -96,7 +100,8 @@ const touchpoints=(()=>{
    // The partner is approachable at its centre. Leave the flanks and
    // the floor below it open for single steps and quick reversals.
    if(p.buddy&&e.pointerType==='touch'){
-    if(Math.hypot(dx/Math.min(22,w*.32),dy/Math.min(21,h*.32))<=1)buddy=p;
+    // In the low view its head overlaps the tile behind, so aim for the body.
+    if(view?Math.hypot(dx,sy-(y-.31*h))<=Math.min(22,h*.28):Math.hypot(dx/Math.min(22,w*.32),dy/Math.min(21,h*.32))<=1)buddy=p;
     continue
    }
    const rx=w*(p.who?.38:p.buddy?.39:.45),ry=h*.46;
@@ -127,7 +132,7 @@ const touchpoints=(()=>{
   // At rest let a full sprite beat the rim of a nearby label.
   // A padded touch on broad scenery is much more likely to mean ground.
   // Preserve exact artwork/sign hits and forgiving margins on small NPCs.
-  const p=hit.p&&!hit.padded?hit.p:moving?null:label.p||(hit.p?.who||hit.p?.mon||hit.p?.peek||hit.p?.buddy?hit.p:null);
+  const p=hit.ground?null:hit.p&&!hit.padded?hit.p:moving?null:label.p||(hit.p?.who||hit.p?.mon||hit.p?.peek||hit.p?.buddy?hit.p:null);
   const bead=label.p&&p===label.p?null:wayfinder.capture(e,!hit.padded&&p);
   const [x,y]=view?view.inverse(clientX,clientY):
    [camX+(clientX-innerWidth/2)/unit,camY+(clientY-innerHeight/2)/unit];

@@ -55,8 +55,8 @@ function check(){
    const row=buddyY+.43,u=v.scale(row),height=1.29*1.21*u;
    for(const bob of [-.06,0,.06])for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
     const px=v.X(tx+a,ty+b)-v.X(buddyX,row);
-    const py=v.Y(ty+b)-v.Y(row)+.46*height+bob*u;
-    assert(Math.hypot(px,py)>height*.32,'resting follower clears nearby tile centres')
+    const py=v.Y(ty+b)-v.Y(row)+.31*height+bob*u;
+    assert(Math.hypot(px,py)>height*.28,'resting follower clears nearby tile centres')
    }
   }
  }
