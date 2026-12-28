@@ -87,7 +87,7 @@ test('Forge keeps the regular split directly accessible even on narrow screens',
  }
 });
 test('every multi-view dashboard loads versioned navigation assets, including generated Life Map',()=>{
- const pages=['life-ledger','life-map','communication-trainer','the-aqueduct','the-hourglass','the-herald','prospecting-command-center','operations-cadence','the-chef','the-library','baby-brain','neural-map','workout-forge'];
+ const pages=['life-ledger','life-map','communication-trainer','the-aqueduct','the-hourglass','the-herald','prospecting-command-center','operations-cadence','the-library','baby-brain','neural-map','workout-forge'];
  for(const page of pages){const html=readFileSync(new URL('../../'+page+'.html',import.meta.url),'utf8');assert.match(html,/shared\/dashboard-navigation\.js\?v=[a-f0-9]{12}/,page);assert.match(html,/shared\/dashboard-navigation\.css\?v=[a-f0-9]{12}/,page);}
  const css=readFileSync(new URL('../../shared/dashboard-navigation.css',import.meta.url),'utf8');assert.match(css,/env\(safe-area-inset-bottom/);assert.match(css,/prefers-contrast/);assert.match(css,/min-height:55px/);
 });

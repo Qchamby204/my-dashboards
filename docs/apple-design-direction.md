@@ -75,9 +75,13 @@ Today, Learn, Practice, Topics, Progress and the monthly reflection use purple/i
 
 Today retains one next challenge or unfinished practice. Topic management stays in Topics, practice alternatives and focus remain named disclosures, and learning and progress stay in their existing sections. Challenge, learning and receipt records use solid surfaces; alternatives read as disclosure rows rather than raised panels. Expanded ladder stages retain aligned identities, readiness text and keyboard actions. Timer, transcript, rubric, XP and save behavior are unchanged.
 
-### Chef: a distinct opening before the recipe records
+### Chef: one flow built around Sunday prep
 
-Ingredients, Mood, Planner, Groceries, Planned recipes and Favourites each lead with a sage/ink title card and a distinct kitchen illustration. Mood keeps the existing full-colour meal artwork. Recipe cards, tonight’s dinner, portions, preparation dates, ratings and grocery checks retain their original record layouts and behavior. Planner and Groceries move the original Add a meal and Copy for Muse buttons into the opening footer; the same nodes return to their original containers before each redraw. Browsing never changes the saved record. The remaining actions move to the existing choices below the title image. Narrow native filter fields keep full labels in the option picker while ellipsizing the selected value; expanded recipe ratings wrap without shrinking their touch targets.
+December 28 rebuild. Le Chef is now a standalone app with its own tab bar (Week, Prep, Shop, Recipes), a settings sheet for household size, appearance and backup, and one bottom sheet that carries every recipe, meal and plan. It no longer loads the suite chrome, page navigation, neumorphism, HUD or the old Chef overlay styles, so nothing restyles it from outside. It reads the shared appearance choice and uses the self-hosted Figtree, Chakra Petch and JetBrains Mono fonts.
+
+Week opens with today's meals and the next prep day, then seven days of breakfast, lunch and dinner. Prep holds seven curated Sunday plans plus breakfast and treat add-ons; saving a plan fills five lunches and two dinners, schedules every step for one cook (two oven racks at one temperature, four burners, one Instant Pot) and works out what goes in the fridge or freezer. Prep mode walks the timeline one step at a time with timers and keeps the screen awake. Shop combines the prep, cooked meals and added items by aisle and keeps staples apart. Recipes leads with weeknight dinners, prep plans, treats and high-protein breakfasts, with search and a short row of filters.
+
+Saved records stay in `chef:state`. Version 1 plans are read into the day-by-day week in memory and written only with the next change; favourites, ratings, hidden recipes, extras and every version 1 field are kept. `atlas/tests/chef-app.test.mjs` and `atlas/tests/chef-openings.browser.mjs` cover the scheduler, storage rules, groceries, migration, saving failures and the phone walk-through at 320 and 393 pixels in both themes. Physical iPhone verification is still outstanding.
 
 ### Library: reading, collection and understanding
 

@@ -10,11 +10,15 @@ const origin='http://127.0.0.1:'+server.address().port,browser=await engines[eng
 try{
  for(const theme of ['dark','light']){
  const c=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,reducedMotion:'reduce',timezoneId:'America/Winnipeg',colorScheme:theme}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(origin+'/the-chef.html#planner');await p.waitForSelector('#plan-add');
+ await p.goto(origin+'/the-chef.html#week');await p.waitForSelector('.today');
  const chefRecord=()=>p.evaluate(()=>localStorage.getItem('chef:state'));
- const before=await chefRecord();await p.locator('#plan-add').click();await p.locator('[data-picker-id="b01"]').click();await p.locator('#prep-days').fill('2');await p.locator('#prep-per-day').fill('2');await p.locator('#prep-cancel').click();assert.equal(await chefRecord(),before,'Cancel does not change saved meals');
- await p.locator('#plan-add').click();await p.locator('[data-picker-id="b01"]').click();await p.locator('#prep-days').fill('2');await p.locator('#prep-per-day').fill('2');assert.equal(await p.locator('#prep-save').textContent(),'Save meal plan');assert(await p.locator('#prep-close').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Header Cancel label fits');await p.screenshot({path:path.join(out,'chef-editor-'+theme+'.png')});await p.locator('#prep-save').click();await p.waitForFunction(()=>!document.getElementById('prep-dialog').open);let saved=JSON.parse(await chefRecord());const prep=Object.values(saved.preparations).find(x=>x.recipeId==='b01');assert.equal(prep.portionCount,4);
- await p.locator('[data-edit-prep]').first().click();assert.equal(await p.locator('#prep-save').textContent(),'Save changes');await p.locator('#prep-days').fill('1');await p.locator('#prep-close').click();assert.equal(Object.values(JSON.parse(await chefRecord()).preparations)[0].days,prep.days,'Cancel edit keeps saved coverage');
+ const before=await chefRecord();await p.locator('.day').first().locator('[data-act="add-slot"][data-meal="dinner"]').click();await p.waitForSelector('.pick-banner');
+ await p.locator('#recipe-search').fill('mushroom thyme chicken');await p.waitForTimeout(250);await p.locator('.recipe-row').first().click();
+ assert.match(await p.locator('#sheet [data-act="add"]').textContent(),/tonight's dinner/);await p.screenshot({path:path.join(out,'chef-pick-'+theme+'.png')});
+ await p.locator('#sheet [data-act="sheet-close"]').click();assert.equal(await chefRecord(),before,'Closing the recipe does not change saved meals');
+ await p.locator('.recipe-row').first().click();await p.locator('#sheet [data-act="add"]').click();await p.waitForSelector('.today-meal');
+ let saved=JSON.parse(await chefRecord());const day=Object.keys(saved.week)[0];assert.equal(saved.week[day].dinner.r,'kitchen-mushroom-chicken');assert.equal(saved.week[day].dinner.s,4,'a four-serving dinner feeds two tonight and two tomorrow');
+ await p.locator('.today-meal').first().click();await p.locator('#sheet [data-act="slot-remove"]').click();assert.deepEqual(JSON.parse(await chefRecord()).week,{},'Removing the dinner removes its leftovers');
  assert(!await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1));
  await p.goto(origin+'/workout-forge.html');await p.waitForFunction(()=>!!window.ForgeSession);
  await p.waitForSelector(".fg-home");
@@ -26,5 +30,5 @@ try{
  await p.reload();await p.waitForFunction(()=>!!window.ForgeSession);assert.equal(await p.evaluate(()=>state.sessions.length),1,'saved workout survives reload');
  assert(!await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1));assert.deepEqual(errors,[]);await c.close();
  }
- console.log(engine+': Chef cancellation and verified saving; Forge inline recovery, focus and session saving passed');
+ console.log(engine+': Chef picking, cancellation and verified saving; Forge inline recovery, focus and session saving passed');
 }finally{await browser.close();server.close();}
