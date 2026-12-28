@@ -11,14 +11,28 @@ const clean=(v,n)=>Array.from(String(v).replace(/[\x00-\x1f\x7f]/g,' ').trim()).
 /* Short names for the tiles, used only while the habit still has its original name. */
 const SHORT={'Workouts Complete':'Work out','Content Schedule':'Content','YouTube Strategy':'YouTube','Communication Drill':'Comm drill','Comm Drill':'Comm drill','Prep For Next Day':'Prep tomorrow','Prep Tomorrow':'Prep tomorrow','Household Chore':'Chore','Money Check-In':'Money check-in','No Social Media':'No social','August’s Development':'August'};
 const did=(units,h)=>Number(units?.[h])>0||h==='YouTube Strategy'&&Number(units?.['Post Content'])>0;
-function board(days,habits,name,next,now=new Date()){
+// Pillars (Health, Growth, Wealth and so on): how many of the last 7 and 28 days each one got, today included.
+// For the Perspective widget. Counts only, so no amounts leave this page.
+function pillarDays(byDay,pillars,now){
+ if(!Array.isArray(pillars))return null;
+ const back=n=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-n,12);return byDay.get(iso(d));};
+ const out=pillars.filter(p=>p&&typeof p==='object'&&Array.isArray(p.habits)&&p.habits.length).slice(0,8).map(p=>{
+  let d7=0,d28=0;
+  for(let i=0;i<28;i++){const u=back(i);if(p.habits.some(h=>did(u,h))){d28++;if(i<7)d7++;}}
+  return {key:clean(p.key,24),title:clean(p.title,16)||'Pillar',color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#5fe6ff',d7,d28};
+ });
+ return out.length?out:null;
+}
+function board(days,habits,name,next,now=new Date(),pillars){
  if(!Array.isArray(days)||!Array.isArray(habits)||!habits.length)return null;
  const byDay=new Map(days.filter(d=>d&&typeof d==='object').map(d=>[d.date,d.units])),today=iso(now),shown=habits.slice(0,30);
  const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7,12);
- return {v:1,day:today,
+ const b={v:1,day:today,
   habits:shown.map(h=>{const full=name(h);return {key:clean(h,60),label:clean(SHORT[full]||full,24)||'Habit',done:did(byDay.get(today),h)};}),
   week:Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);const key=iso(d),u=key<=today?byDay.get(key):null;return {done:shown.filter(h=>did(u,h)).length,workout:did(u,'Run / Work Out')};}),
   next:next&&next.date>=today?{label:clean(next.label,42),day:next.date}:null};
+ const p=pillarDays(byDay,pillars,now);if(p)b.pillars=p;
+ return b;
 }
 if(typeof module==='object'&&module.exports){module.exports={board};return;}
 if(!root.crypto?.subtle||!root.indexedDB)return;
@@ -43,7 +57,7 @@ function current(){
  try{
   const raw=localStorage.getItem('lifeledger:v2');if(raw===null)return null;
   const marks=root.GlanceSummary?.snapshot('hourglass',localStorage)?.data?.marks||[];
-  return board(JSON.parse(raw),HABITS,label,marks.find(m=>m.kind==='milestone'));
+  return board(JSON.parse(raw),HABITS,label,marks.find(m=>m.kind==='milestone'),new Date(),typeof PILLARS==='undefined'?null:PILLARS);
  }catch{return null;}
 }
 let sent='',state='off',sentAt=null,busy=false,again=false,timer,retry,dialog;

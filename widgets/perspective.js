@@ -1,0 +1,317 @@
+// Perspective | the weeks left before you retire, what your goals need from them, and who you spend them with.
+// Reads two things and changes neither: the dates The Hourglass sends, and the pillar counts Life Ledger sends to Glance.
+// Paste into a Scriptable script named Perspective. Sizes: small, medium, large, and Lock Screen.
+const API = "https://fdkvbsdmvngajbmtmdjb.supabase.co/rest/v1/rpc/";
+const PUBLIC_KEY = "sb_publishable_47i5YunB-NlWDwjwLkgOBQ_kAqeoMi0"; // public by design, opens nothing without a widget code
+const KEY_NAME = "atlas.perspective.widget.v1", GLANCE_KEY = "atlas.glance.widget.v3";
+const SITE = "https://qchamby204.github.io/my-dashboards/";
+// Tapping opens The Hourglass. To open its Home Screen app instead, make a shortcut that opens it and put its name here.
+const SHORTCUT = "";
+const OPEN = SHORTCUT ? "shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT) : SITE + "the-hourglass.html";
+const fm = FileManager.local(), FILE = fm.joinPath(fm.documentsDirectory(), "perspective-v1.json");
+const P = { bg: "#03080d", panel: "#0a1820", line: "#17303d", ink: "#f2fbff", mut: "#86a3b3", dim: "#4d6675", cyan: "#5fe6ff", gold: "#ffc77e" };
+const W = 360;
+
+// ---------- Dates ----------
+const MS_DAY = 86400000, MS_WEEK = 7 * MS_DAY, YEAR = 365.2425 * MS_DAY;
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const isDay = x => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x);
+const at = s => new Date(s + "T00:00:00");
+const NOW = new Date(), TODAY = iso(NOW);
+const comma = n => Math.round(n).toLocaleString("en-CA");
+const plural = (n, one, many) => n === 1 ? one : many;
+// Summers you will see: each July 1 from now until the end date.
+function summers(to) { let n = 0; for (let y = NOW.getFullYear(); y <= to.getFullYear(); y++) { const s = new Date(y, 6, 1); if (s >= NOW && s < to) n++; } return n; }
+const month = d => d.toLocaleDateString("en-CA", { month: "short", year: "numeric" });
+
+// ---------- Data ----------
+const txt = (x, n) => typeof x === "string" ? Array.from(x.replace(/[\x00-\x1f\x7f]/g, " ").trim()).slice(0, n).join("") : "";
+function validLife(l) {
+  if (!l || l.v !== 1 || ![l.born, l.end, l.retire].every(isDay)) return null;
+  const goals = Array.isArray(l.goals) ? l.goals.filter(g => g && ["book", "grid"].includes(g.kind) && typeof g.label === "string" && typeof g.status === "string").map(g => ({ kind: g.kind, label: txt(g.label, 32), status: g.status, date: isDay(g.date) ? g.date : null })) : [];
+  const people = Array.isArray(l.people) ? l.people.filter(p => p && typeof p.label === "string" && p.label).slice(0, 4).map(p => ({ label: txt(p.label, 24), emoji: txt(p.emoji, 8), to: isDay(p.to) ? p.to : null })) : [];
+  const child = l.child && isDay(l.child.date) ? { name: txt(l.child.name, 24), emoji: txt(l.child.emoji, 8) || "👶", date: l.child.date } : null;
+  const next = Array.isArray(l.next) ? l.next.filter(m => m && isDay(m.date) && m.date > TODAY).slice(0, 2).map(m => ({ label: txt(m.label, 32), emoji: txt(m.emoji, 8), date: m.date })) : [];
+  return { born: l.born, end: l.end, retire: l.retire, retireAge: Number(l.retireAge) || 50, practice: isDay(l.practice) ? l.practice : null, goals, people, child, next };
+}
+function validPillars(b) {
+  const ok = b && b.v === 1 && isDay(b.day) && Array.isArray(b.pillars) ? b.pillars.filter(p => p && typeof p.title === "string" && Number.isInteger(p.d7) && Number.isInteger(p.d28)) : [];
+  const age = ok.length ? Math.round((at(TODAY) - at(b.day)) / MS_DAY) : -1;
+  return ok.length && age >= 0 && age <= 6 ? { day: b.day, list: ok.slice(0, 6).map(p => ({ key: txt(p.key, 24), title: txt(p.title, 16), color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : P.cyan, d7: Math.max(0, Math.min(7, p.d7)), d28: Math.max(0, Math.min(28, p.d28)) })) } : null;
+}
+function load() { try { if (fm.fileExists(FILE)) return JSON.parse(fm.readString(FILE)) || {}; } catch {} return {}; }
+async function ask(name, body) {
+  const r = new Request(API + name); r.timeoutInterval = 12; r.method = "POST";
+  r.headers = { apikey: PUBLIC_KEY, "Content-Type": "application/json" }; r.body = JSON.stringify(body);
+  const out = JSON.parse(await r.loadString()); // loadJSON refuses a bare null
+  if (r.response.statusCode !== 200) throw Error(out && out.message === "not connected" ? "NOT_CONNECTED" : "OFFLINE");
+  return out;
+}
+async function refresh(s, code) {
+  const life = ask("glance_life", { p_widget: code }).then(r => { s.life = r && r.life || null; return validLife(s.life) ? null : "EMPTY"; })
+    .catch(e => e.message === "NOT_CONNECTED" ? "NOT_CONNECTED" : "OFFLINE");
+  // Pillars come through Glance's own code, if Glance is set up on this iPhone. Missing ones just leave that part out.
+  const glance = Keychain.contains(GLANCE_KEY) ? ask("glance_board", { p_widget: Keychain.get(GLANCE_KEY) }).then(r => { if (r && r.board) s.board = r.board; }).catch(() => {}) : null;
+  const problem = await life; await glance;
+  if (problem !== "NOT_CONNECTED") fm.writeString(FILE, JSON.stringify(s));
+  return problem;
+}
+
+// ---------- What it says ----------
+function view(s) {
+  const l = validLife(s.life); if (!l) return null;
+  const born = at(l.born), end = at(l.end), retire = at(l.retire), free = NOW >= retire;
+  const weeks = Math.max(0, Math.floor((retire - NOW) / MS_WEEK)), age = (NOW - born) / YEAR;
+  const span = end - born, pos = d => Math.max(0, Math.min(1, (d - born) / span));
+  let practice = null;
+  if (l.practice && !free) { const p0 = at(l.practice), total = Math.max(1, Math.round((retire - p0) / YEAR)); practice = { year: Math.min(total, Math.floor((NOW - p0) / YEAR) + 1), total, done: Math.max(0, Math.min(1, (NOW - p0) / (retire - p0))) }; }
+  const goals = l.goals.map(g => {
+    const d = g.date ? at(g.date) : null, gap = d ? (retire - d) / YEAR : null;
+    let note = "";
+    if (g.status === "reached") note = "Reached";
+    else if (g.status === "unconfigured") note = "Add your pace in The Climb";
+    else if (!d) note = "Not reached at this pace";
+    else if (d < NOW) note = "Due " + month(d) + ", update The Climb";
+    else if (gap >= 1) note = month(d) + ", " + Math.floor(gap) + plural(Math.floor(gap), " year", " years") + " before " + l.retireAge;
+    else if (gap >= 0) note = month(d) + ", the year you turn " + l.retireAge;
+    else note = month(d) + ", after " + l.retireAge;
+    return { ...g, d, at: d ? pos(d) : null, note, late: !!d && gap < 0 };
+  });
+  const people = l.people.map(p => {
+    const to = p.to ? at(p.to) : end, n = summers(to);
+    return { emoji: p.emoji || "🤝", name: p.label, n, note: n + plural(n, " summer", " summers") + (p.to ? " left" : " together"), ends: !!p.to, to, line: p.to ? n + plural(n, " more summer", " more summers") + " with " + p.label + "." : n + " more summers with " + p.label + ", if the years hold." };
+  });
+  if (l.child) {
+    const grown = new Date(at(l.child.date)); grown.setFullYear(grown.getFullYear() + 18);
+    if (grown > NOW) { const n = summers(grown), who = l.child.name; people.push({ emoji: l.child.emoji, name: who || "Your child", n, note: n + plural(n, " summer", " summers") + " at home", ends: true, to: grown, line: n + plural(n, " summer", " summers") + " with " + (who || "your child") + " at home." }); }
+  }
+  // The ones that end soonest matter most, so they come first. A span that is over drops out.
+  for (let i = people.length - 1; i >= 0; i--) if (people[i].to <= NOW) people.splice(i, 1); else if (!people[i].n) { people[i].note = "Less than a summer left"; people[i].line = "Less than a summer left with " + people[i].name + "."; }
+  people.sort((a, b) => (b.ends - a.ends) || (a.to - b.to));
+  const board = validPillars(s.board), pillars = board && board.list;
+  return { l, born, end, retire, free, weeks, age, pos, practice, goals, people, pillars, now: pos(NOW), retireAt: pos(retire), horizon: Math.round(span / YEAR), summersLeft: summers(end) };
+}
+const lowest = v => v.pillars ? v.pillars.reduce((a, b) => b.d7 < a.d7 ? b : a) : null;
+// The one thing to take from today: the part of life that got the least, set against the time it is for.
+function insight(v) {
+  const low = lowest(v), book = v.goals.find(g => g.kind === "book"), left = comma(v.weeks) + " weeks";
+  if (!low) return [pick(reframes(v).slice(1)), ""];
+  if (low.d7 >= 5) return ["Every part of your life got 5 of the last 7 days.", "That is what a good week looks like."];
+  const head = low.title + " got " + low.d7 + " of the last 7 days.", key = (low.key || low.title).toUpperCase();
+  let why = v.free ? "" : left + " to " + v.l.retireAge + ". This is one of them.";
+  if (/WEALTH|GROWTH/.test(key) && !v.free) why = book && book.late ? "At this pace your " + book.label + " lands after " + v.l.retireAge + "." : book ? left + " left to build your " + book.label + "." : left + " left in your practice.";
+  else if (/CONNECTION/.test(key) && v.people.length) why = v.people[0].line;
+  else if (/HEALTH/.test(key)) why = "Healthy to " + v.horizon + " is built in weeks like this one.";
+  return [head, why];
+}
+// One plain sentence that changes each day, so the widget is worth a look.
+function reframes(v) {
+  const out = [];
+  if (!v.free) out.push(comma(v.weeks) + " weeks to " + v.l.retireAge + ". This is one of them.");
+  const book = v.goals.find(g => g.kind === "book");
+  if (book && book.d) out.push(book.late ? "At this pace your " + book.label + " lands after " + v.l.retireAge + "." : "Your " + book.label + " lands " + book.note.replace(/^[^,]+, /, "") + ".");
+  for (const p of v.people) out.push(p.line);
+  const low = lowest(v);
+  if (low) out.push(low.d7 >= 5 ? "Every part of your life got 5 of the last 7 days." : low.title + " got " + low.d7 + " of the last 7 days.");
+  out.push(comma(v.summersLeft) + " summers left, if the years hold.");
+  return out;
+}
+const DAY_N = Math.floor((NOW - new Date(NOW.getFullYear(), 0, 1)) / MS_DAY);
+const pick = (list, salt = 0) => list.length ? list[(DAY_N + salt) % list.length] : "";
+
+// ---------- Drawing ----------
+function units(t, bold) {
+  let w = 0;
+  for (const c of Array.from(t)) w += /[\ufe0e\ufe0f\u200d]|[\u{1f3fb}-\u{1f3ff}]/u.test(c) ? 0 : c === " " ? .27 : /[MW@%&]/.test(c) ? .88 : /[A-Z]/.test(c) ? .67 : /[0-9]/.test(c) ? .62 : /[ijltfrI.,:;!|'-]/.test(c) ? .3 : /[mw]/.test(c) ? .85 : c.charCodeAt(0) < 128 ? .56 : 1.15;
+  return w * (bold ? 1.07 : 1.01);
+}
+const FONT = { heavy: s => Font.heavyRoundedSystemFont(s), bold: s => Font.boldRoundedSystemFont(s), semibold: s => Font.semiboldRoundedSystemFont(s), medium: s => Font.mediumRoundedSystemFont(s) };
+function canvas(h) {
+  const k = 3, ctx = new DrawContext(); ctx.size = new Size(W * k, h * k); ctx.opaque = true; ctx.respectScreenScale = false;
+  const col = (c, a = 1) => new Color(c, a), R = (x, y, w, hh) => new Rect(x * k, y * k, w * k, hh * k);
+  const c = {
+    image: () => ctx.getImage(),
+    fill(x, y, w, hh, color, a = 1, r = 0) { if (w <= 0 || hh <= 0) return; const p = new Path(); p.addRoundedRect(R(x, y, w, hh), r * k, r * k); ctx.addPath(p); ctx.setFillColor(col(color, a)); ctx.fillPath(); },
+    dot(x, y, d, color, a = 1) { ctx.setFillColor(col(color, a)); ctx.fillEllipse(R(x - d / 2, y - d / 2, d, d)); },
+    ring(x, y, d, color, w, a = 1) { ctx.setStrokeColor(col(color, a)); ctx.setLineWidth(w * k); ctx.strokeEllipse(R(x - d / 2, y - d / 2, d, d)); },
+    // Soft light behind the hero number, made of faint layers.
+    glow(x, y, r, color, a) { for (let i = 8; i >= 1; i--) c.dot(x, y, r * 2 * i / 8, color, a / 8); },
+    diamond(x, y, s, color) { const p = new Path(); p.addLines([new Point(x * k, (y - s) * k), new Point((x + s) * k, y * k), new Point(x * k, (y + s) * k), new Point((x - s) * k, y * k)]); p.closeSubpath(); ctx.addPath(p); ctx.setFillColor(col(color)); ctx.fillPath(); },
+    // One line of text that shrinks a little, then ends in … rather than wrapping.
+    text(t, x, y, w, size, color, weight = "medium", align = "left", least = .8) {
+      t = String(t).replace(/\s+/g, " "); const bold = weight !== "medium", s = Math.max(size * least, Math.min(size, (w - 1) / Math.max(.1, units(t, bold))));
+      if (units(t, bold) * s > w) { const a = Array.from(t); while (a.length && units(a.join("") + "…", bold) * s > w) a.pop(); t = a.join("").trimEnd() + "…"; }
+      ctx.setFont(FONT[weight](s * k)); ctx.setTextColor(col(color));
+      if (align === "center") ctx.setTextAlignedCenter(); else if (align === "right") ctx.setTextAlignedRight(); else ctx.setTextAlignedLeft();
+      ctx.drawTextInRect(t, R(x, y + (size - s) * .55, w, s * 1.4));
+    },
+    // Up to two lines, broken between words.
+    lines(t, x, y, w, size, color, weight, gap = 1.25) {
+      const words = String(t).split(" "), bold = weight !== "medium"; let one = "";
+      while (words.length && units((one + " " + words[0]).trim(), bold) * size <= w) one = (one + " " + words.shift()).trim();
+      c.text(one, x, y, w, size, color, weight); if (words.length) c.text(words.join(" "), x, y + size * gap, w, size, color, weight);
+    },
+  };
+  c.fill(0, 0, W, h, P.bg);
+  return c;
+}
+// Your life from birth to your healthy horizon: lived, the working years left, then free.
+function lifeLine(c, v, x, y, w, labels) {
+  const X = f => x + f * w, h = 8, split = Math.max(v.now, v.retireAt);
+  c.fill(x, y, w, h, P.line, 1, h / 2);
+  c.fill(x, y, X(v.now) - x + h / 2, h, P.dim, 1, h / 2);
+  c.fill(X(split), y, X(1) - X(split), h, P.gold, .5, h / 2);
+  if (!v.free) c.fill(X(v.now), y, X(v.retireAt) - X(v.now), h, P.cyan, 1, h / 2);
+  for (const g of v.goals) if (g.at !== null && g.at > v.now) c.diamond(X(g.at), y + h / 2, 6, g.late ? P.gold : "#ffffff");
+  c.dot(X(v.now), y + h / 2, 16, P.bg); c.dot(X(v.now), y + h / 2, 11, "#ffffff");
+  if (!labels) return;
+  const ny = y + h + 6;
+  c.text("Now, " + Math.floor(v.age), X(v.now) - 50, ny, 100, 11, P.ink, "semibold", "center");
+  if (!v.free && v.retireAt - v.now > .1) c.text("Free at " + v.l.retireAge, X(v.retireAt) - 40, ny, 80, 11, P.cyan, "semibold", "center");
+  c.text(String(v.horizon), X(1) - 40, ny, 40, 11, P.mut, "semibold", "right");
+  const book = v.goals.find(g => g.kind === "book" && g.at !== null && g.at > v.now);
+  if (book) c.text(book.label, Math.min(X(1) - 100, Math.max(x, X(book.at) - 50)), y - 18, 100, 11, book.late ? P.gold : P.ink, "semibold", "center");
+}
+function practiceBar(c, v, x, y, w, size) {
+  if (!v.practice) return false;
+  c.fill(x, y, w, 5, P.line, 1, 2.5); c.fill(x, y, Math.max(5, w * v.practice.done), 5, P.cyan, 1, 2.5);
+  c.text("Year " + v.practice.year + " of " + v.practice.total + " in your practice", x, y + 11, w, size, P.mut, "medium");
+  return true;
+}
+function pillarRow(c, v, x, y, w) {
+  const n = v.pillars.length, colW = w / n, pitch = Math.min(8.2, (colW - 8) / 7);
+  v.pillars.forEach((p, i) => {
+    const cx = x + colW * i;
+    c.text(p.title, cx, y, colW - 3, 10.5, P.mut, "semibold", "left", .74);
+    for (let d = 0; d < 7; d++) { const dx = cx + 3 + d * pitch; if (d < p.d7) c.dot(dx, y + 22, 6, p.color); else c.ring(dx, y + 22, 5, p.color, 1, .45); }
+  });
+}
+function plain(h, title, detail) { const c = canvas(h); c.text(title, 20, h / 2 - 28, 320, 24, P.ink, "bold", "center"); c.text(detail, 20, h / 2 + 8, 320, 14, P.mut, "medium", "center"); return c.image(); }
+function hero(c, v, x, y, size, w) { c.text(v.free ? "Free" : comma(v.weeks), x, y, w, size, v.free ? P.gold : P.ink, "heavy"); }
+function paint(v, family, problem) {
+  const H = { large: 378, medium: 168, small: 360 }[family];
+  if (!v) return plain(H, "Perspective", problem === "NOT_CONNECTED" ? "Run Perspective in Scriptable to connect" : problem === "EMPTY" ? "Open The Hourglass once to send your dates" : "Waiting for a connection");
+  const c = canvas(H), off = problem ? "Offline, showing saved dates" : "";
+
+  if (family === "small") {
+    c.glow(78, 100, 120, P.cyan, .10);
+    hero(c, v, 26, 40, 92, 310);
+    c.text(v.free ? "past " + v.l.retireAge : "weeks to " + v.l.retireAge, 28, 152, 300, 26, P.cyan, "semibold");
+    if (!practiceBar(c, v, 28, 206, 304, 19)) lifeLine(c, v, 28, 210, 304, false);
+    c.lines(off || pick(reframes(v)), 28, 266, 304, 21, off ? P.dim : P.gold, "semibold");
+    return c.image();
+  }
+  if (family === "medium") {
+    c.glow(62, 60, 72, P.cyan, .09);
+    hero(c, v, 16, 16, 48, 152);
+    c.text(v.free ? "past " + v.l.retireAge : "weeks to " + v.l.retireAge, 17, 74, 150, 14, P.cyan, "semibold");
+    if (!practiceBar(c, v, 17, 116, 142, 10.5)) lifeLine(c, v, 17, 122, 142, false);
+    const rows = [], book = v.goals.find(g => g.kind === "book"), low = lowest(v);
+    if (book) rows.push({ icon: "💼", title: book.label, note: book.note, color: book.late ? P.gold : P.ink });
+    if (low) rows.push({ pillar: low, title: low.title + ", " + low.d7 + " of 7 days", note: low.d7 >= 5 ? "Every part of life is covered" : "Least time this week", color: low.color });
+    // People take turns by day, so each one comes round.
+    const people = v.people, first = people.length ? DAY_N % people.length : 0;
+    for (let i = 0; i < people.length && rows.length < 3; i++) { const p = people[(first + i) % people.length]; rows.push({ icon: p.emoji, title: p.name, note: p.note, color: P.ink }); }
+    for (const m of v.l.next) if (rows.length < 3) { const d = Math.ceil((at(m.date) - NOW) / MS_DAY); rows.push({ icon: m.emoji || "📌", title: m.label, note: d + plural(d, " day", " days") + " to go", color: P.ink }); }
+    c.fill(176, 16, 1, H - 32, P.line);
+    rows.slice(0, 3).forEach((r, i) => {
+      const y = 16 + i * 47;
+      if (r.pillar) { c.dot(197, y + 9, 13, r.pillar.color, .22); c.dot(197, y + 9, 7, r.pillar.color); }
+      else c.text(r.icon, 187, y + 1, 26, 15, P.ink, "medium");
+      c.text(r.title, 214, y, 132, 14.5, r.color, "semibold");
+      c.text(off && i === 2 ? off : r.note, 214, y + 19, 132, 11.5, P.mut, "medium");
+    });
+    return c.image();
+  }
+  // Large
+  c.glow(84, 54, 120, P.cyan, .09);
+  hero(c, v, 16, 10, 60, 210);
+  c.text(v.free ? "You are past " + v.l.retireAge + ". The weeks are yours." : "weeks until you are free at " + v.l.retireAge, 18, 78, 230, 13.5, P.cyan, "semibold");
+  if (v.practice) {
+    c.text("Year " + v.practice.year, 222, 18, 120, 22, P.ink, "bold", "right");
+    c.text("of " + v.practice.total + " in your practice", 202, 45, 140, 12, P.mut, "medium", "right");
+    c.fill(262, 64, 80, 4, P.line, 1, 2); c.fill(262, 64, Math.max(4, 80 * v.practice.done), 4, P.cyan, 1, 2);
+  }
+  lifeLine(c, v, 18, 124, 324, true);
+  c.fill(18, 160, 324, 1, P.line);
+  const rows = [];
+  for (const g of v.goals) rows.push([g.kind === "book" ? "💼" : "📈", g.label, g.note, g.late ? P.gold : P.ink]);
+  for (const p of v.people) rows.push([p.emoji, p.name, p.note, P.ink]);
+  // Work goals first, then people, but always room for at least two people.
+  const room = v.pillars ? 4 : 6, people = Math.min(v.people.length, Math.max(2, room - v.goals.length)), shown = [...rows.slice(0, Math.min(v.goals.length, room - people)), ...rows.slice(v.goals.length, v.goals.length + people)];
+  shown.slice(0, room).forEach(([e, title, note, color], i) => {
+    const y = 169 + i * 21;
+    c.text(e, 18, y, 26, 13.5, P.ink, "medium");
+    c.text(title, 44, y, 118, 13.5, color, "semibold");
+    c.text(note, 164, y + 1, 178, 12.5, P.mut, "medium", "right");
+  });
+  const [head, why] = insight(v);
+  if (v.pillars) {
+    c.fill(18, 257, 324, 1, P.line);
+    c.text("Last 7 days", 18, 265, 160, 10.5, P.dim, "semibold");
+    pillarRow(c, v, 18, 281, 324);
+  }
+  c.text(off || head, 18, why && !off ? 320 : 330, 324, 14, off ? P.dim : P.gold, "semibold", "center");
+  if (!off && why) c.text(why, 18, 341, 324, 12, P.mut, "medium", "center");
+  return c.image();
+}
+
+// ---------- Lock Screen ----------
+function accessory(v, family) {
+  const w = new ListWidget(); w.url = OPEN;
+  const add = (t, f, op = 1) => { const x = w.addText(t); x.font = f; x.textOpacity = op; x.minimumScaleFactor = .6; x.lineLimit = 1; return x; };
+  if (!v) { add("Perspective", Font.semiboldSystemFont(13)); return w; }
+  const big = v.free ? "Free" : comma(v.weeks);
+  if (family === "accessoryInline") { add(v.free ? "Past " + v.l.retireAge : big + " weeks to " + v.l.retireAge, Font.semiboldSystemFont(13)); return w; }
+  if (family === "accessoryCircular") {
+    w.addAccessoryWidgetBackground = true; w.addSpacer();
+    const a = add(big, Font.boldRoundedSystemFont(15)); a.centerAlignText();
+    const b = add(v.free ? "free" : "weeks", Font.mediumSystemFont(10), .7); b.centerAlignText();
+    w.addSpacer(); return w;
+  }
+  add(v.free ? "Past " + v.l.retireAge : big + " weeks to " + v.l.retireAge, Font.boldRoundedSystemFont(15));
+  const r = add(pick(reframes(v)), Font.mediumSystemFont(12), .85); r.lineLimit = 2;
+  return w;
+}
+
+// ---------- Widget ----------
+function build(v, family, problem) {
+  if (family.startsWith("accessory")) return accessory(v, family);
+  const w = new ListWidget(); w.setPadding(0, 0, 0, 0);
+  w.backgroundImage = paint(v, family, problem);
+  w.url = problem === "NOT_CONNECTED" ? URLScheme.forRunningScript() : OPEN;
+  w.addSpacer();
+  // The counts move at midnight and when Life Ledger sends new pillars, so a check every half hour is plenty.
+  const midnight = new Date(); midnight.setHours(24, 0, 30, 0);
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 30 * 60000, +midnight));
+  return w;
+}
+
+// ---------- First run: paste the code The Hourglass copied ----------
+const isCode = x => /^[a-f0-9]{64}$/.test(x);
+async function say(title, message) { const a = new Alert(); a.title = title; a.message = message; a.addAction("OK"); await a.presentAlert(); }
+async function connect() {
+  let copied = ""; try { copied = String(Pasteboard.paste() || "").trim(); } catch {}
+  const a = new Alert(); a.title = "Connect Perspective"; a.message = "In The Hourglass, open Setup, tap Perspective widget, then Copy widget code. Paste it here.";
+  a.addTextField("Widget code", isCode(copied) && copied !== (Keychain.contains(GLANCE_KEY) ? Keychain.get(GLANCE_KEY) : "") ? copied : "");
+  a.addAction("Connect"); a.addCancelAction("Cancel");
+  if (await a.presentAlert() !== 0) return null;
+  const code = a.textFieldValue(0).trim().toLowerCase();
+  if (isCode(code)) return code;
+  await say("That is not the widget code", "Copy it again from Perspective widget in The Hourglass, then run this script again."); return null;
+}
+
+async function main() {
+  const inWidget = config.runsInWidget; let code = Keychain.contains(KEY_NAME) ? Keychain.get(KEY_NAME) : null, made = false;
+  if (!code && !inWidget) { code = await connect(); made = true; if (!code) return Script.complete(); }
+  const s = load(), problem = code ? await refresh(s, code) : "NOT_CONNECTED";
+  if (!inWidget && problem === "NOT_CONNECTED") {
+    if (!made) Keychain.remove(KEY_NAME);
+    await say("Not connected", "The Hourglass did not accept this code. Copy a new one from Perspective widget there, then run this script again."); return Script.complete();
+  }
+  if (made) Keychain.set(KEY_NAME, code);
+  const family = config.widgetFamily || "large", w = build(view(s), family, problem);
+  if (inWidget) Script.setWidget(w); else await w.presentLarge();
+  Script.complete();
+}
+await main();
