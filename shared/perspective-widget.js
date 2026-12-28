@@ -61,10 +61,16 @@ const store=(mode,run)=>new Promise((resolve,reject)=>{
 const getCode=(slot='code')=>store('readonly',s=>s.get(slot)),setCode=(v,slot='code')=>store('readwrite',s=>v?s.put(v,slot):s.delete(slot));
 const widgetCode=async code=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)));
 async function call(name,body){
- const r=await fetch(API+name,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',keepalive:true,headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
- const out=await r.json().catch(()=>null);
- if(!r.ok)throw Error(out?.message==='not connected'?'refused':'offline');
- return out;
+ // iOS can pause a page with a request still open, and that request may never finish.
+ // So each request gives up after 15 seconds, and the next change or visit sends again.
+ const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15000);
+ try{
+  const r=await fetch(API+name,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',keepalive:document.visibilityState==='hidden',signal:stop.signal,headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const out=await r.json().catch(()=>null);
+  if(!r.ok)throw Error(out?.message==='not connected'?'refused':'offline');
+  return out;
+ }catch(e){throw Error(e.message==='refused'?'refused':'offline');}
+ finally{clearTimeout(timer);}
 }
 function current(){
  // Saved records only. If they cannot be read, send nothing rather than the defaults.
@@ -85,7 +91,11 @@ async function push(){
   const signature=JSON.stringify(b);if(signature===sent&&state==='ok')return;
   await call('glance_life_push',{p_code:code,p_life:b});
   sent=signature;sentAt=new Date();show('ok');
- }catch(e){show(e.message==='refused'?'refused':'offline');if(state==='offline'){clearTimeout(retry);retry=setTimeout(()=>void push(),30000);}}
+ }catch(e){
+  // A refused code is dead, for example after the connection was reset, so it is forgotten and Connect shows again.
+  if(e.message==='refused'){await setCode(null).catch(()=>{});sent='';show('reset');}
+  else{show('offline');clearTimeout(retry);retry=setTimeout(()=>void push(),30000);}
+ }
  finally{busy=false;if(again){again=false;void push();}}
 }
 const soon=()=>{clearTimeout(timer);timer=setTimeout(()=>void push(),600);};
@@ -97,11 +107,11 @@ void push();
 
 const words={
  off:'Not connected.',ok:'Connected. The widget has your latest dates.',empty:'No saved Hourglass found here. Open the Hourglass you set up, then try again.',
- offline:'Connected, but the last update did not go through. It will try again.',refused:'This connection is no longer accepted. Stop sending, then connect again.'
+ offline:'Connected, but the last update did not go through. It will try again.',refused:'This connection is no longer accepted. Stop sending, then connect again.',reset:'This copy was disconnected. Tap Connect the widget to link it again, then paste the new code in Scriptable.'
 };
 async function draw(message){
  const code=await getCode().catch(()=>null),status=dialog.querySelector('[data-pw-status]');
- status.textContent=message||(code?words[state==='off'?'ok':state]+(state==='ok'&&sentAt?' Sent '+sentAt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.':''):words.off);
+ status.textContent=message||(code?words[state==='off'||state==='reset'?'ok':state]+(state==='ok'&&sentAt?' Sent '+sentAt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.':''):state==='reset'?words.reset:words.off);
  dialog.querySelector('[data-pw-start]').hidden=!!code;
  for(const n of dialog.querySelectorAll('[data-pw-on]'))n.hidden=!code;
 }
