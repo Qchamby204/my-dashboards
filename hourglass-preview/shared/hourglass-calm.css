@@ -1,0 +1,39 @@
+/* The Hourglass calm pass (December 28, 2026 user direction: smoother, clearer, less janky).
+   Loaded last, scoped to the Hourglass. Presentation only: no record, calculation or handler changes.
+   - Each page opens with a compact title card, so the first screen shows the real figures.
+   - The wall's time controls read as one segmented control; the hint is a quiet caption.
+   - Tap brackets stay for keyboard focus only; the cloud panel shows when you open it. */
+
+/* Compact title card: page name and one line on the left, the scene and its rings on the right. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact {margin:0 0 14px!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-opening-rail {padding:10px 18px!important;min-height:40px;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-opening-face {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:14px;row-gap:6px;align-items:center;
+  padding:14px 18px 18px!important;min-height:112px;overflow:hidden;
+}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact h1 {grid-column:1;grid-row:1;align-self:end;font-size:1.875rem!important;line-height:1.1!important;letter-spacing:-.02em;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-opening-face>p {grid-column:1;grid-row:2;align-self:start;font-size:.9375rem!important;line-height:1.4!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-title-art {grid-column:2;grid-row:1/span 2;width:112px!important;max-width:none!important;height:auto;margin:0!important;}
+html[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-opening-face>.hud-reactor {opacity:.42;}
+@media(max-width:350px) {
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-title-art {width:84px!important;}
+  html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact h1 {font-size:1.625rem!important;}
+}
+
+/* The wall's time controls: one segmented control, each segment a full 44pt target. */
+html[data-atlas-app="the-hourglass"] #app .hgx-wallnav {gap:0!important;padding:3px;border-radius:14px;border:1px solid var(--hgx-line,var(--neo-line));background:var(--hgx-soft,transparent);}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump {min-height:44px!important;border:0!important;border-radius:11px!important;background:transparent!important;clip-path:none!important;box-shadow:none!important;font-weight:600;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump+.hgx-jump {box-shadow:inset 1px 0 0 var(--hgx-line,var(--neo-line))!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump:active {background:color-mix(in srgb,var(--hud-hue,#ffb347) 16%,transparent)!important;}
+html[data-atlas-app="the-hourglass"] #app .hgx-readout:has(>.hgx-hint:only-child) {min-height:0;padding:2px 2px 0;border:0!important;background:none!important;}
+html[data-atlas-app="the-hourglass"] #app .hgx-readout>.hgx-hint:only-child {font-size:12px!important;text-align:center;width:100%;}
+
+/* Setup: connections sit in their own card above the reset. */
+html[data-atlas-app="the-hourglass"] #app .hourglass-connections .btn+.btn {margin-top:8px;}
+
+/* Tap brackets are for keyboards; on touch they jumped around the dock with every press. */
+@media(hover:none) {html[data-atlas-app="the-hourglass"] .hud-lock {display:none!important;}}
+
+/* Cloud sync opens from Setup; it no longer sits as a dark slab under every page, and it takes the page's own surface. */
+html[data-atlas-app="the-hourglass"] #atlas-cloud-sync:not([open]) {display:none!important;}
+html.atlas-neumo[data-atlas-app="the-hourglass"] #atlas-cloud-sync {background:var(--neo-content-surface,#fffaf2)!important;color:var(--neo-ink,#2b2318)!important;border-color:var(--neo-line,#d8cbb6)!important;font-family:var(--neo-font,system-ui)!important;}
