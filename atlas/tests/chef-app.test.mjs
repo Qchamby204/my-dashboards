@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import vm from 'node:vm';
 
 // Runs the real Le Chef script with storage and a clock, but no page. init() only
@@ -29,7 +29,9 @@ test('the library keeps every earlier recipe and adds the prep components with u
   assert.equal(new Set(ids).size,ids.length,'recipe ids are unique');
   assert(ids.length>=522+37);
   for(const id of ['b01','d01','s16','ff-002','rb-918ab6eb4458','kitchen-gochujang-pork','sweet-fudge-cake'])assert(ids.includes(id),id+' is still in the library');
-  assert.equal(c.run('PREP_PLANS.length'),7);
+  assert(c.run('PREP_PLANS.length')>=23,'at least 23 prep plans');
+  for(const plan of c.json('PREP_PLANS'))assert(['chicken','beef','pork','lamb','seafood'].includes(plan.main),plan.id+' has a main protein for the filters');
+  for(const plan of c.json('PREP_PLANS'))assert(plan.photo&&existsSync(new URL('../../shared/chef-'+plan.photo+'.webp',import.meta.url)),plan.id+' has a photo');
   for(const plan of c.json('PREP_PLANS'))for(const m of plan.meals)for(const id of m.uses)assert(plan.components.includes(id),plan.id+' meal '+m.key+' uses its own components');
 });
 
