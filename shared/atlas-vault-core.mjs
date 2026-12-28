@@ -27,6 +27,7 @@ export const TOOLS = [
   { id: 'household', name: 'Aqueduct Household', loose: true, keys: ['aqueduct-offline-v1'] },
   { id: 'library', name: 'The Library', loose: true, keys: ['atlas.library.v1'] },
   { id: 'chef', name: 'Le Chef', loose: true, keys: ['chef:state', 'chef:schema-version'] },
+  { id: 'meridian', name: 'Meridian', loose: true, keys: ['meridian:plan', 'meridian:schema-version', 'meridian:view-date', 'meridian:builder-project'] },
   { id: 'crucible', name: 'Communicator training and seasons', loose: true, keys: ['crucible:state', 'crucible:schema-version', 'mc_topicBank', 'mc_season'] },
   { id: 'reminders', name: 'Reminders', loose: true, keys: ['atlas.reminders.v1'] },
   { id: 'compass', name: 'Strengths Compass', loose: true, keys: ['quinton.compass.v2'] },

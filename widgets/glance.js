@@ -8,7 +8,7 @@ const KEY_NAME = "atlas.glance.widget.v3";
 const OPEN = "shortcuts://run-shortcut?name=Life%20Ledger";
 // Workout Forge and Meridian open the same pages as your first Glance. Either can use a shortcut like the one above.
 const SITE = "https://qchamby204.github.io/my-dashboards/";
-const PANELS = { forge: SITE + "workout-forge.html", meridian: "https://life-map-yearbook-studio.qchambers123018.chatgpt.site" };
+const PANELS = { forge: SITE + "workout-forge.html", meridian: SITE + "meridian.html" };
 // Workout Forge and Meridian come through the same read key your first Glance uses.
 const RELAY = "https://glance-sync-atlas.qchambers123018.chatgpt.site/v1/summary", RELAY_KEY = "atlas.glance.read.v1";
 // Pictures only: glow, icons and lettering. Downloaded once, then kept on this iPhone.
