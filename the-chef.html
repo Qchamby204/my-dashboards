@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05080c">
+<meta name="theme-color" content="#0b1213">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Le Chef</title>
@@ -17,13 +17,13 @@
 @font-face{font-family:'Chakra Petch';font-weight:600;font-display:swap;src:url("shared/fonts/chakra-petch-600.ttf") format("truetype")}
 @font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url("shared/fonts/jetbrains-mono-var.ttf") format("truetype")}
 :root{
-  --bg:#05080c;--bg2:#0a1118;--surface:#0f1820;--surface2:#15212b;--surface3:#1b2a36;
-  --line:rgba(140,205,230,.12);--line2:rgba(140,205,230,.24);
-  --text:#ecf2f5;--text2:#a7b6c0;--text3:#71818c;
-  --accent:#ffb454;--accent-ink:#1d1305;--accent-soft:rgba(255,180,84,.14);
-  --cyan:#5fe6ff;--cyan-soft:rgba(95,230,255,.12);--green:#6fe3a1;--red:#ff7b7b;--ice:#9fd8ff;
-  --c0:#ffb454;--c1:#5fe6ff;--c2:#6fe3a1;--c3:#ff8fa3;--c4:#c7a6ff;--c5:#ffd166;
-  --radius:20px;--radius-sm:14px;
+  --bg:#0b1213;--bg2:#0f1918;--surface:#152220;--surface2:#1b2b28;--surface3:#24362f;
+  --line:rgba(237,193,129,.14);--line2:rgba(237,193,129,.3);
+  --text:#f3f0e7;--text2:#bbc9c1;--text3:#859589;
+  --accent:#edc181;--accent-ink:#0b1213;--accent-soft:rgba(237,193,129,.14);
+  --cyan:#f3cb83;--cyan-soft:rgba(243,203,131,.12);--mint:#b0ddca;--green:#9fd6b4;--red:#f08a7e;--ice:#b0ddca;
+  --c0:#edc181;--c1:#b0ddca;--c2:#e8875a;--c3:#d98c9c;--c4:#a9b8e8;--c5:#f3d98a;
+  --radius:0px;--radius-sm:12px;--cut:16px;
   --font:Figtree,ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --display:'Chakra Petch',Figtree,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
@@ -31,19 +31,19 @@
   color-scheme:dark;
 }
 [data-theme=light]{
-  --bg:#f4f1ea;--bg2:#ebe6dc;--surface:#fffdf9;--surface2:#f3eee5;--surface3:#e9e2d6;
-  --line:rgba(40,52,60,.1);--line2:rgba(40,52,60,.2);
-  --text:#1c2328;--text2:#4f5b63;--text3:#7a858c;
-  --accent:#b3620e;--accent-ink:#fffaf2;--accent-soft:rgba(179,98,14,.1);
-  --cyan:#0d7f97;--cyan-soft:rgba(13,127,151,.1);--green:#1f8a55;--red:#c2413b;--ice:#2c78b8;
-  --c0:#c76d0e;--c1:#0d7f97;--c2:#1f8a55;--c3:#c4455f;--c4:#7353c2;--c5:#a07a00;
+  --bg:#efeae3;--bg2:#e7e0d5;--surface:#f8f5f0;--surface2:#f1ebe2;--surface3:#e5ddd0;
+  --line:rgba(119,85,26,.16);--line2:rgba(119,85,26,.3);
+  --text:#2d2c2b;--text2:#6a635a;--text3:#8a8175;
+  --accent:#77551a;--accent-ink:#f8f5f0;--accent-soft:rgba(119,85,26,.1);
+  --cyan:#77551a;--cyan-soft:rgba(119,85,26,.08);--mint:#2f6b57;--green:#2f7a52;--red:#a8432f;--ice:#3a6f8f;
+  --c0:#9a6a12;--c1:#2f6b57;--c2:#b4552c;--c3:#a84a63;--c4:#4f5fa0;--c5:#8a7400;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);font:400 16px/1.45 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-[data-theme=dark] body{background:radial-gradient(120% 60% at 50% -10%,#10202b 0%,transparent 60%),linear-gradient(transparent 0 0),var(--bg);background-attachment:fixed}
-[data-theme=dark] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(95,230,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(95,230,255,.035) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(#000,transparent 70%)}
+[data-theme=dark] body{background:radial-gradient(120% 60% at 50% -10%,#163a31 0%,transparent 62%),linear-gradient(transparent 0 0),var(--bg);background-attachment:fixed}
+[data-theme=dark] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(243,203,131,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(243,203,131,.035) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(#000,transparent 70%)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
 button:disabled{opacity:.4;cursor:default}
@@ -60,8 +60,7 @@ h1,h2,h3,p{margin:0}
 .topbar.scrolled{border-bottom-color:var(--line)}
 .back{display:inline-flex;align-items:center;gap:2px;color:var(--cyan);text-decoration:none;font-weight:600;min-height:44px;padding-right:8px;justify-self:start}
 .back svg{width:22px;height:22px}
-.topbar-title{font:600 16px/1 var(--font);opacity:0;transition:opacity .2s;white-space:nowrap}
-.topbar.scrolled .topbar-title{opacity:1}
+.topbar-title{font:600 17px/1 var(--display);letter-spacing:-.01em;white-space:nowrap}
 .topbar .icon-btn{justify-self:end}
 .icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--text2);transition:background .15s,transform .1s}
 .icon-btn:active:not(:disabled){transform:scale(.92);background:var(--surface2)}
@@ -401,6 +400,65 @@ dialog{color:var(--text)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (prefers-contrast:more){:root{--line:rgba(200,230,240,.35);--line2:rgba(200,230,240,.55);--text2:#d5e0e6;--text3:#b6c4cc}}
 @media (prefers-reduced-transparency:reduce){.topbar,.tabbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}}
+
+/* ---------- kitchen skin: the original Le Chef look ---------- */
+[data-theme=light] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(119,85,26,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(119,85,26,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(#000,transparent 75%)}
+.cut,.hero,.plan-card,.day,.feature,.meal-day{border-radius:0;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.hero,.plan-card,.day{border-color:var(--line2)}
+.hero{background:linear-gradient(165deg,color-mix(in srgb,var(--mint) 9%,var(--surface2)),var(--surface))}
+[data-theme=light] .hero{background:var(--surface)}
+.hero::before{top:0;left:0;width:calc(var(--cut)*1.42);height:1px;border:0;background:var(--line2);transform-origin:0 0;transform:translateY(var(--cut)) rotate(-45deg);opacity:1;border-radius:0}
+.hero::after{bottom:0;right:0;width:calc(var(--cut)*1.42);height:1px;border:0;background:var(--line2);transform-origin:100% 0;transform:translateY(calc(-1 * var(--cut))) rotate(-45deg);opacity:1;border-radius:0}
+.btn{border-radius:10px;font-family:var(--display);font-weight:600;letter-spacing:.01em}
+.btn.primary{box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
+.btn.primary:hover{filter:brightness(1.05)}
+.eyebrow,.hud-label{color:var(--cyan)}
+.large-title h1{letter-spacing:-.035em}
+.section-head h2,.hero-title,.plan-name{letter-spacing:-.03em}
+.hud-label{position:relative;padding-left:10px}
+.hud-label::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:2px;background:var(--accent)}
+.seg{border-radius:14px;border-color:var(--line2)}
+.seg button{font-family:var(--display)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:transparent;box-shadow:inset 0 0 0 1px var(--accent)!important;color:var(--text)}
+.chip{font-family:var(--display)}
+.chip.on{background:transparent;color:var(--text);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tabbar button[aria-current=page]{color:var(--text);background:color-mix(in srgb,var(--bg) 55%,var(--surface2))}
+.tabbar button[aria-current=page]::after{content:"";position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:var(--accent)}
+.tabbar button[aria-current=page] svg{color:var(--accent)}
+.thumb{border-radius:10px}
+.thumb.big{border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.rcard-title{font-family:var(--display);font-size:15px;letter-spacing:-.01em}
+.row-title,.today-name,.slot-title{letter-spacing:-.005em}
+.day.is-today{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.prep-banner{border-radius:10px}
+.prep-banner.ghost{--hue:var(--accent)}
+.list{border-radius:12px;border-color:var(--line2)}
+/* photo feature on the Week tab */
+.feature{position:relative;display:flex;flex-direction:column;margin:0 0 14px;min-height:360px;background:var(--surface);border:1px solid var(--line2);overflow:hidden;color:#fffbed}
+.feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feature::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,13,.5) 0%,rgba(8,14,13,.08) 22%,rgba(8,14,13,.62) 44%,rgba(8,14,13,.88) 62%,rgba(8,14,13,.96) 100%);pointer-events:none}
+.feature-meta{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.feature-rail,.feature-copy{position:relative;z-index:1}
+.feature-rail{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 0}
+.feature-kicker{font:500 13px var(--mono);color:#f3cb83;padding:6px 10px;border-left:2px solid #f3cb83;background:rgba(8,14,13,.6)}
+.feature-next{font:500 13px var(--mono);color:#fffbed;min-height:44px;padding:0 12px;border:1px solid rgba(243,203,131,.45);border-radius:10px;background:rgba(8,14,13,.6)}
+.feature-copy{margin-top:auto;padding:110px 18px 18px}
+@media (max-width:360px){.feature .hero-actions .btn{padding:0 14px;font-size:14px}.feature h2{font-size:27px}}
+.feature-meta{font:500 13px var(--mono);color:#f3cb83;margin-bottom:6px}
+.feature h2{font:600 30px/1.05 var(--display);letter-spacing:-.045em;margin:0 0 8px;color:#fffbed;text-wrap:balance}
+.feature p{margin:0 0 14px;color:rgba(255,251,237,.86);font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.feature .hero-actions{margin-top:0}
+.feature .btn.primary{background:#edc181;color:#0b1213}
+.feature .btn:not(.primary){background:rgba(8,14,13,.55);color:#fffbed;border-color:rgba(243,203,131,.4)}
+/* plan covers */
+.plan-card.has-photo{padding:0;min-height:0}
+.plan-cover{position:relative;display:block;aspect-ratio:16/8;overflow:hidden;background:var(--surface3)}
+.plan-cover img{width:100%;height:100%;object-fit:cover}
+.plan-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--surface) 85%,transparent))}
+.plan-card.has-photo .plan-body{display:flex;flex-direction:column;gap:8px;padding:2px 16px 16px;flex:1}
+.prep-cover{margin:-16px -16px 14px;aspect-ratio:16/7;overflow:hidden;position:relative}
+.prep-cover img{width:100%;height:100%;object-fit:cover}
+.prep-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--surface2))}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
@@ -3318,7 +3376,7 @@ const PREP_COMPONENTS = [
    day: days after prep day. uses: components that go into the meal, one portion each per person.
    extras: fresh items bought for that meal, for two people. */
 const PREP_PLANS = [
-{id:'kbbq',name:'Korean BBQ chicken bowls',hue:'#ff8a4c',
+{id:'kbbq',name:'Korean BBQ chicken bowls',hue:'#e8875a',photo:'gochujang-pork',
  blurb:'Sticky, charred gochujang chicken with jasmine rice, sesame broccoli and quick pickles.',
  components:['prep-kb-chicken','prep-kb-rice','prep-kb-veg','prep-kb-pickles','prep-kb-sauce'],
  meals:[
@@ -3328,36 +3386,36 @@ const PREP_PLANS = [
   {key:'wraps',slot:'dinner',days:[1],name:'Korean chicken lettuce wraps',time:10,uses:['prep-kb-chicken','prep-kb-rice','prep-kb-pickles','prep-kb-sauce'],
    extras:[['2 heads','butter lettuce','veg'],['4','green onions','veg']],
    eat:'Warm the chicken and rice. Spoon into lettuce cups with pickles, a drizzle of sauce and sliced green onion.'},
-  {key:'friedrice',slot:'dinner',days:[2],name:'Kimchi fried rice with crispy eggs',time:15,uses:['prep-kb-chicken','prep-kb-rice'],
+  {key:'friedrice',photo:'kimchi-rice',slot:'dinner',days:[2],name:'Kimchi fried rice with crispy eggs',time:15,uses:['prep-kb-chicken','prep-kb-rice'],
    extras:[['1 cup','kimchi','veg'],['4','large eggs','dairy'],['2','green onions','veg']],
    eat:'Get the Blackstone or a big skillet very hot. Fry chopped kimchi in oil for 2 minutes, add the cold rice and press it flat to crisp for 4 minutes. Fold in chopped chicken and a splash of kimchi juice. Fry the eggs alongside until the edges are lacy and crisp and slide one onto each plate.'}]},
-{id:'souvlaki',name:'Greek chicken souvlaki bowls',hue:'#5fe6ff',
+{id:'souvlaki',name:'Greek chicken souvlaki bowls',hue:'#8fc9b3',photo:'chicken-pitas',
  blurb:'Lemon oregano chicken, garlicky orzo, charred vegetables and a thick tzatziki.',
  components:['prep-gr-chicken','prep-gr-orzo','prep-gr-veg','prep-gr-tzatziki','prep-gr-toppings'],
  meals:[
   {key:'lunch',slot:'lunch',days:[1,2,3,4,5],name:'Chicken souvlaki bowl',uses:['prep-gr-chicken','prep-gr-orzo','prep-gr-veg','prep-gr-tzatziki','prep-gr-toppings'],
    pack:'Chicken, orzo and vegetables together. Tzatziki and the tomato, olive and feta mix separately.',
    eat:'Microwave the chicken, orzo and vegetables for 2 minutes. Add the tzatziki and toppings cold.'},
-  {key:'pitas',slot:'dinner',days:[1],name:'Chicken souvlaki pitas with fries',time:25,uses:['prep-gr-chicken','prep-gr-tzatziki'],
+  {key:'pitas',photo:'chicken-pitas',slot:'dinner',days:[1],name:'Chicken souvlaki pitas with fries',time:25,uses:['prep-gr-chicken','prep-gr-tzatziki'],
    extras:[['4','Greek-style pitas','starch'],['1/2','red onion','veg'],['1 heart','romaine','veg'],['500 g','frozen fries','frozen']],
    eat:'Bake the fries. Warm the pitas on the Blackstone or a dry skillet for 30 seconds a side, then pile in warm chicken, tzatziki, shredded lettuce, sliced onion and a few fries, Athens style.'},
   {key:'salad',slot:'dinner',days:[2],name:'Greek chicken salad with warm pita',time:10,uses:['prep-gr-chicken','prep-gr-tzatziki'],
    extras:[['1 heart','romaine','veg'],['1/2','English cucumber','veg'],['100 g','feta','dairy'],['2','Greek-style pitas','starch'],['1 tbsp','red wine vinegar','pantry']],
    eat:'Chop the romaine and cucumber, toss with olive oil, red wine vinegar and oregano, and top with warm sliced chicken, feta and spoonfuls of tzatziki. Warm pita on the side.'}]},
-{id:'barbacoa',name:'Barbacoa burrito bowls',hue:'#ff6b6b',
+{id:'barbacoa',name:'Barbacoa burrito bowls',hue:'#d9705f',photo:'chipotle-beef',
  blurb:'Slow-braised chipotle beef with lime rice, smoky beans, charred corn and crema.',
  components:['prep-bb-beef','prep-bb-rice','prep-bb-beans','prep-bb-corn','prep-bb-pico','prep-bb-crema'],
  meals:[
   {key:'lunch',slot:'lunch',days:[1,2,3,4,5],name:'Barbacoa burrito bowl',uses:['prep-bb-beef','prep-bb-rice','prep-bb-beans','prep-bb-corn','prep-bb-pico','prep-bb-crema'],
    pack:'Beef, rice, beans and corn together. Pico and crema in small separate containers.',
    eat:'Microwave for 2 1/2 minutes, then top with the cold pico and crema.'},
-  {key:'tacos',slot:'dinner',days:[1],name:'Crispy barbacoa street tacos',time:15,uses:['prep-bb-beef','prep-bb-crema'],
+  {key:'tacos',photo:'smoky-tacos',slot:'dinner',days:[1],name:'Crispy barbacoa street tacos',time:15,uses:['prep-bb-beef','prep-bb-crema'],
    extras:[['12','small corn tortillas','starch'],['1/2','white onion','veg'],['100 g','cotija or feta','dairy'],['1','avocado','fruit'],['2','limes','fruit']],
    eat:'Crisp the beef on the Blackstone or a hot skillet for 2 to 3 minutes until the edges caramelize. Warm the tortillas on the griddle, double them up and top with beef, diced onion, cotija, avocado, crema and lime.'},
   {key:'quesadillas',slot:'dinner',days:[2],name:'Barbacoa quesadillas',time:15,uses:['prep-bb-beef','prep-bb-crema'],
    extras:[['4','large flour tortillas','starch'],['200 g','shredded Monterey Jack','dairy'],['1 cup','salsa','pantry']],
    eat:'Fill the tortillas with cheese and beef, fold and griddle in a little butter for 3 minutes a side until crisp. Cut into wedges and dip in salsa and crema.'}]},
-{id:'butterchicken',name:'Butter chicken rice bowls',hue:'#ffb454',
+{id:'butterchicken',name:'Butter chicken rice bowls',hue:'#edc181',photo:'coconut-curry',
  blurb:'Charred tandoori chicken in a silky tomato butter sauce, basmati and cumin roasted vegetables. Freezes beautifully.',
  components:['prep-bc-chicken','prep-bc-sauce','prep-bc-rice','prep-bc-veg','prep-bc-onions'],
  meals:[
@@ -3370,7 +3428,7 @@ const PREP_PLANS = [
   {key:'pizza',slot:'dinner',days:[2],name:'Butter chicken naan pizzas',time:15,uses:['prep-bc-chicken','prep-bc-sauce','prep-bc-onions'],
    extras:[['4','plain naan','starch'],['200 g','shredded mozzarella','dairy'],['1','jalapeño','veg']],
    eat:'Heat the oven to 450°F. Spread the naan with sauce, scatter over chopped chicken and mozzarella and bake on a sheet pan for 8 to 10 minutes until bubbling. Top with pink onions, cilantro and sliced jalapeño.'}]},
-{id:'burger',name:'Cheeseburger bowls',hue:'#ffd166',
+{id:'burger',name:'Cheeseburger bowls',hue:'#d8a85a',
  blurb:'Crusty seasoned beef, crispy potatoes and a lighter burger sauce, with all the classic toppings.',
  components:['prep-bg-beef','prep-bg-potatoes','prep-bg-sauce','prep-bg-toppings'],
  meals:[
@@ -3383,7 +3441,7 @@ const PREP_PLANS = [
   {key:'fries',slot:'dinner',days:[2],name:'Loaded burger potatoes',time:15,uses:['prep-bg-beef','prep-bg-potatoes','prep-bg-sauce'],
    extras:[['150 g','shredded cheddar','dairy'],['2','green onions','veg']],
    eat:'Re-crisp the potatoes on a sheet pan at 450°F for 8 to 10 minutes. Scatter over warm beef and cheese, bake 3 minutes more, then finish with burger sauce and green onion.'}]},
-{id:'pulledpork',name:'BBQ pulled pork bowls',hue:'#c792ea',
+{id:'pulledpork',name:'BBQ pulled pork bowls',hue:'#c08a6a',
  blurb:'Fall-apart BBQ pork with smoky sweet potato wedges and a crunchy apple slaw.',
  components:['prep-pp-pork','prep-pp-sweet','prep-pp-slaw'],
  meals:[
@@ -3396,7 +3454,7 @@ const PREP_PLANS = [
   {key:'nachos',slot:'dinner',days:[2],name:'BBQ pulled pork nachos',time:15,uses:['prep-pp-pork'],
    extras:[['300 g','tortilla chips','starch'],['250 g','shredded cheddar','dairy'],['1','jalapeño','veg'],['1/2 cup','plain 2% Greek yogurt','dairy'],['2','green onions','veg']],
    eat:'Heat the oven to 425°F. Layer chips, pork and cheese on a sheet pan and bake for 8 to 10 minutes until melted. Top with jalapeño, green onion and dollops of yogurt.'}]},
-{id:'meatballs',name:'Turkey meatballs and marinara',hue:'#6fe3a1',
+{id:'meatballs',name:'Turkey meatballs and marinara',hue:'#c9675a',
  blurb:'Tender Parmesan meatballs simmered in a garlicky basil marinara, with rigatoni and roasted broccoli.',
  components:['prep-mb-meatballs','prep-mb-sauce','prep-mb-pasta','prep-mb-veg'],
  meals:[
@@ -3482,6 +3540,7 @@ const PHOTO_IDS = new Set(Object.keys(kitchenNotes));
 const SOURCES = {kitchen:'Le Chef kitchen',prep:'Sunday prep',fitfoodie:'Fit Foodie Cookbook',recipebook:'Recipe Book',classic:'Le Chef classics'};
 function sourceOf(x){if(x.prep)return 'prep';if(x.id.startsWith('ff-'))return 'fitfoodie';if(x.id.startsWith('rb-'))return 'recipebook';if(/^(kitchen|sweet)-/.test(x.id)||PHOTO_IDS.has(x.id))return 'kitchen';return 'classic';}
 function photoOf(x){const f=kitchenNotes[x.id]?.[0];return f?'shared/chef-'+f+'.webp':'';}
+function planPhoto(plan){return plan?.photo?'shared/chef-'+plan.photo+'.webp':'';}
 function titleOf(x){return String(x.name).replace(/\b([A-Z]{2,})\b/g,(m)=>/^(BBQ|BLT|PB|NY|XL)$/.test(m)?m:m.charAt(0)+m.slice(1).toLowerCase()).replace(/\s+/g,' ').trim();}
 function parseMins(s){const m=/(\d+)\s*(h|hr|hour)?/i.exec(String(s||''));if(!m)return 0;return m[2]?+m[1]*60:+m[1];}
 function timeOf(x){
@@ -3776,6 +3835,7 @@ function renderWeek(){
   const upcoming=sessionList().filter(se=>se.date>=datePlus(t,-1));
   const todayMeals=SLOTS.map(([m])=>[m,slotInfo(t,m)]).filter(([,i])=>i);
   let html='<div class="large-title"><p class="eyebrow">'+esc(longDate(t))+'</p><h1>This week</h1></div>';
+  if(ui.weekOffset===0)html+=featureHtml(t);
   if(ui.weekOffset===0){
     html+='<section class="hero today" aria-label="Today">';
     html+='<div class="hero-head"><span class="hud-label">Today</span><span class="hud-meta">'+todayMeals.length+' of 3 meals planned</span></div>';
@@ -3803,6 +3863,29 @@ function renderWeek(){
   return html;
 }
 
+function featureChoices(){return LIBRARY.filter(l=>l.src==='kitchen'&&l.x.meal!=='dessert'&&photoOf(l.x)&&!hidden(l.x.id)&&state.ratings?.[l.x.id]!==1);}
+function featureHtml(t){
+  const s=slotAt(t,'dinner'),i=slotInfo(t,'dinner');
+  let photo='',kicker='Dinner pick',title='',meta='',body='',actions='',next='';
+  if(i&&(i.kind==='cook'||i.kind==='left')){
+    const l=lib(s.r);photo=photoOf(l.x);kicker=i.kind==='left'?'Tonight’s leftovers':'Tonight’s dinner';title=l.title;
+    meta=[l.time?minutes(l.time):'',i.kind==='cook'?'serves '+s.s:'reheat'].filter(Boolean).join('  /  ');body=l.x.intro||'';
+    actions='<button class="btn primary" data-act="recipe" data-id="'+esc(s.r)+'">Open recipe</button><button class="btn" data-act="slot" data-date="'+t+'" data-meal="dinner">Change</button>';
+  }else if(i&&i.kind==='prep'){
+    const se=state.sessions[s.sid],plan=PLAN_BY_ID[se.plan],m=sessionMeals(se).find(x=>x.mealKey===s.m&&x.date===t);
+    const md=plan.meals.find(x=>x.key===s.m||x.key===m.mealKey);photo=md?.photo?'shared/chef-'+md.photo+'.webp':planPhoto(plan);kicker='Tonight from your prep';title=m.name;meta=minutes(m.time||10)+'  /  '+plan.name;body=m.eat||'';
+    actions='<button class="btn primary" data-act="slot" data-date="'+t+'" data-meal="dinner">How to finish it</button>';
+  }else{
+    const choices=featureChoices();if(!choices.length)return '';
+    const day=Math.floor(Date.parse(t+'T00:00:00Z')/86400000),idx=((day+(ui.featureSkip||0))%choices.length+choices.length)%choices.length,l=choices[idx];lib(l.x.id);
+    photo=photoOf(l.x);title=l.title;meta=[l.time?minutes(l.time):'',kitchenNotes[l.x.id]?.[1]||''].filter(Boolean).join('  /  ');body=l.x.intro||kitchenNotes[l.x.id]?.[3]||'';
+    next=choices.length>1?'<button class="feature-next" data-act="feature-next">Another pick</button>':'';
+    actions='<button class="btn primary" data-act="recipe" data-id="'+esc(l.x.id)+'">Open recipe</button><button class="btn" data-act="feature-plan" data-id="'+esc(l.x.id)+'">Plan tonight</button>';
+  }
+  if(!photo&&!title)return '';
+  return '<section class="feature'+(photo?'':' no-photo')+'" aria-label="'+esc(kicker)+'">'+(photo?'<img src="'+photo+'" alt="" fetchpriority="high" decoding="async">':'')+'<div class="feature-rail"><span class="feature-kicker">'+esc(kicker)+'</span>'+next+'</div><div class="feature-copy">'+(meta?'<div class="feature-meta">'+esc(meta)+'</div>':'')+'<h2>'+esc(title)+'</h2>'+(body?'<p>'+esc(body)+'</p>':'')+'<div class="hero-actions">'+actions+'</div></div></section>';
+}
+
 /* ---------- prep ---------- */
 function renderPrep(){
   const t=today(),sessions=sessionList().filter(se=>dayDiff(t,se.date)>=-5);
@@ -3811,6 +3894,7 @@ function renderPrep(){
     const plan=PLAN_BY_ID[se.plan],sched=sessionSchedule(se),meals=sessionMeals(se),run=state.prepRun?.sid===se.id?state.prepRun:null;
     const done=run?Object.keys(run.done||{}).length:0,steps=sched.events.length;
     html+='<section class="hero prep-hero" style="--hue:'+plan.hue+'" aria-label="Your prep">';
+    if(planPhoto(plan))html+='<div class="prep-cover"><img src="'+planPhoto(plan)+'" alt=""></div>';
     html+='<div class="hero-head"><span class="hud-label">'+esc(se.date===t?'Prep day is today':dayDiff(t,se.date)<0?'Prepped '+dayWord(se.date):longDate(se.date))+'</span><span class="hud-meta">'+esc(plural(meals.length*(se.people||2),'meal'))+'</span></div>';
     html+='<h2 class="hero-title">'+esc(plan.name)+'</h2>';
     html+='<div class="stats"><div><b>'+esc(clock(sched.total))+'</b><span>start to finish</span></div><div><b>'+esc(clock(sched.handsOn))+'</b><span>hands-on</span></div><div><b>'+steps+'</b><span>steps</span></div></div>';
@@ -3832,7 +3916,9 @@ function renderPrep(){
 }
 function planCard(plan){
   const sum=planSummary(plan),active=sessionList().some(se=>se.plan===plan.id&&se.date>=today());
-  return '<button class="plan-card" data-act="plan" data-plan="'+plan.id+'" style="--hue:'+plan.hue+'"><span class="plan-glow" aria-hidden="true"></span><span class="plan-name">'+esc(plan.name)+(active?' <span class="pill">Planned</span>':'')+'</span><span class="plan-blurb">'+esc(plan.blurb)+'</span><span class="plan-stats"><span>'+esc(minutes(sum.total))+'</span><span>'+esc(plural(sum.portions,'meal'))+'</span>'+(sum.lunch?'<span>'+sum.lunch.protein+' g protein</span>':'')+'</span></button>';
+  const ph=planPhoto(plan),inner='<span class="plan-name">'+esc(plan.name)+(active?' <span class="pill">Planned</span>':'')+'</span><span class="plan-blurb">'+esc(plan.blurb)+'</span><span class="plan-stats"><span>'+esc(minutes(sum.total))+'</span><span>'+esc(plural(sum.portions,'meal'))+'</span>'+(sum.lunch?'<span>'+sum.lunch.protein+' g protein</span>':'')+'</span>';
+  if(ph)return '<button class="plan-card has-photo" data-act="plan" data-plan="'+plan.id+'" style="--hue:'+plan.hue+'"><span class="plan-cover"><img src="'+ph+'" alt="" loading="lazy" decoding="async"></span><span class="plan-body">'+inner+'</span></button>';
+  return '<button class="plan-card" data-act="plan" data-plan="'+plan.id+'" style="--hue:'+plan.hue+'"><span class="plan-glow" aria-hidden="true"></span>'+inner+'</button>';
 }
 function timelineHtml(se,sched,run,limit){
   const comps=sessionComponents(se),color=Object.fromEntries(comps.map((c,i)=>[c.id,'var(--c'+(i%6)+')']));
@@ -3913,7 +3999,7 @@ function renderRecipes(){
     const saved=LIBRARY.filter(l=>fav(l.x.id)&&!hidden(l.x.id)).sort(cmp);
     if(saved.length)html+=sectionHead('Saved','<button class="link" data-act="chip" data-chip="saved">See all</button>')+'<div class="carousel">'+saved.slice(0,10).map(recipeCard).join('')+'</div>';
     html+=sectionHead('Weeknight dinners','<button class="link" data-act="chip" data-chip="dinner">See all</button>')+'<div class="carousel">'+kitchen.slice(0,12).map(recipeCard).join('')+'</div>';
-    html+=sectionHead('Sunday prep plans','<button class="link" data-act="tab" data-tab="prep">See all</button>')+'<div class="list">'+PREP_PLANS.slice(0,3).map(p=>'<button class="row" data-act="plan" data-plan="'+p.id+'"><span class="thumb tile plan-tile" style="--hue:'+p.hue+'">'+MEAL_ICON.prep+'</span><span class="row-main"><span class="row-title">'+esc(p.name)+'</span><span class="row-sub">Sunday prep plan · '+esc(plural(planSummary(p).portions,'meal'))+'</span></span>'+ICON.chev+'</button>').join('')+'</div>';
+    html+=sectionHead('Sunday prep plans','<button class="link" data-act="tab" data-tab="prep">See all</button>')+'<div class="list">'+PREP_PLANS.filter(p=>p.photo).slice(0,3).map(p=>'<button class="row" data-act="plan" data-plan="'+p.id+'">'+(planPhoto(p)?'<span class="thumb"><img src="'+planPhoto(p)+'" alt="" loading="lazy" decoding="async"></span>':'<span class="thumb tile plan-tile" style="--hue:'+p.hue+'">'+MEAL_ICON.prep+'</span>')+'<span class="row-main"><span class="row-title">'+esc(p.name)+'</span><span class="row-sub">Sunday prep plan · '+esc(plural(planSummary(p).portions,'meal'))+'</span></span>'+ICON.chev+'</button>').join('')+'</div>';
     html+=sectionHead('Treats','<button class="link" data-act="chip" data-chip="dessert">See all</button>')+'<div class="carousel">'+sweets.slice(0,12).map(recipeCard).join('')+'</div>';
     html+=sectionHead('High protein breakfasts','<button class="link" data-act="chip" data-chip="breakfast">See all</button>')+'<div class="list">'+breakfasts.slice(0,6).map(recipeRow).join('')+'</div>';
     html+=sectionHead('Your cookbooks','<button class="link" data-act="chip" data-chip="cookbooks">See all</button>')+'<div class="list">'+[['fitfoodie','Fit Foodie Cookbook'],['recipebook','Recipe Book']].map(([k,v])=>'<button class="row" data-act="search" data-q="'+esc(v.toLowerCase())+'"><span class="thumb tile" style="--h:'+(k==='fitfoodie'?150:200)+'"><span aria-hidden="true">❧</span></span><span class="row-main"><span class="row-title">'+esc(v)+'</span><span class="row-sub">'+plural(LIBRARY.filter(l=>l.src===k&&!hidden(l.x.id)).length,'recipe')+'</span></span>'+ICON.chev+'</button>').join('')+'</div>';
@@ -4160,7 +4246,7 @@ function render(){
   view.innerHTML=html;
   if(focusSearch){const s=$('#recipe-search');s.focus();try{s.setSelectionRange(caret,caret);}catch(e){}}
   for(const b of document.querySelectorAll('.tabbar button'))b.setAttribute('aria-current',b.dataset.tab===ui.tab?'page':'false');
-  $('#topbar-title').textContent=TITLES[ui.tab];
+  $('#topbar-title').textContent='Le Chef';
   const shopBadge=document.querySelector('.tabbar [data-tab="shop"] .badge'),n=shopItems().filter(i=>!i.staple&&!isChecked(i)).length;
   if(shopBadge){shopBadge.textContent=n>99?'99+':n;shopBadge.hidden=!n;}
   if(sheet().open)drawSheet();
@@ -4197,6 +4283,8 @@ function onClick(e){
     case 'week-shift':ui.weekOffset=Math.max(-4,Math.min(8,ui.weekOffset+(+d.dir)));render();break;
     case 'slot':openSheet('slot',{date:d.date,meal:d.meal});break;
     case 'add-slot':closeSheet();ui.pick={date:d.date,meal:d.meal};ui.chip='all';ui.query='';go('recipes');$('#recipe-search')?.focus({preventScroll:true});break;
+    case 'feature-next':ui.featureSkip=(ui.featureSkip||0)+1;render();document.querySelector('.feature-next')?.focus({preventScroll:true});break;
+    case 'feature-plan':ui.add=null;openSheet('add',{id:d.id,date:today(),meal:'dinner'});break;
     case 'pick-cancel':ui.pick=null;go('week');break;
     case 'slot-remove':{const week=cloneWeek(),i=slotInfo(d.date,d.meal);removeFrom(week,d.date,d.meal);closeSheet();commit({week},(i?.title||'Meal')+' removed');break;}
     case 'recipe':openSheet('recipe',{id:d.id},sheet().open);holdWake();break;
@@ -4270,7 +4358,7 @@ function applyTheme(){
   let pref='system';try{pref=localStorage.getItem('atlas.appearance.v1')||'system';}catch(e){}
   const dark=pref==='dark'||(pref==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name="theme-color"]').content=dark?'#05080c':'#f4f1ea';
+  document.querySelector('meta[name="theme-color"]').content=dark?'#0b1213':'#efeae3';
 }
 function routeFromHash(){
   const h=location.hash.slice(1);
