@@ -248,6 +248,9 @@
     }
     // Name tags on every marked week, nudged apart so none overlap.
     { const placed = [];
+      // Keep the reticle's "Age N · year" badge clear: tags are nudged away from it like any other tag.
+      { const age = Math.floor(F), label = 'Age ' + age + (wall.birthYear ? ' · ' + ((wall.birthYear || 0) + age) : '');
+        over.font = "700 10px 'JetBrains Mono',ui-monospace,monospace"; const lw = over.measureText(label).width + 12; placed.push([w - lw - 14, cy - 11, lw + 14, 22]); }
       over.font = "600 9.5px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'left';
       const tagged = draws.filter(d => d[8] && d[4] > .6 && d[2] > 14 && d[2] < h - 4).sort((a, b) => b[4] - a[4]);
       for (const d of tagged) {

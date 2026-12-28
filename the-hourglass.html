@@ -125,7 +125,7 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=55d2d9506e0f"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=7fe4671b2777" defer></script>
-<script src="shared/hourglass-hud.js?v=fdd7f30986ad" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=9fda3bdaf163">
+<script src="shared/hourglass-hud.js?v=0534e380bf03" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=7c2731f0347f">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -622,7 +622,7 @@ function viewWeeks(){
     +'<i class="free" style="flex:'+Math.max(0,Math.round(freeWeeks))+'"></i></div>';
   h+='<div class="hgx-band-key">'
     +'<span><i class="lived"></i><b>'+comma(nowWeek)+'</b> lived</span>'
-    +(buildWeeks>0?'<span><i class="build"></i><b>'+comma(buildWeeks)+'</b> to retire at '+R+'</span>':'')
+    +(buildWeeks>0?'<span><i class="build"></i><b>'+comma(buildWeeks)+'</b> to retire</span>':'')
     +'<span><i class="free"></i><b>'+comma(Math.round(freeWeeks))+'</b> free</span></div>';
   var yr=Math.floor(aN), yrPct=Math.floor((aN-yr)*100);
   h+='<div class="hgx-year"><span>Age '+yr+' \u2192 '+(yr+1)+'</span><div class="hgx-year-bar" role="progressbar" aria-label="This year of life" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+yrPct+'"><i style="width:'+yrPct+'%"></i></div><span>'+yrPct+'% of this year</span></div>';
