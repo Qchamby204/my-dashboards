@@ -59,7 +59,7 @@
           '<p class="hourglass-empty">No upcoming milestones. Add a date you want to keep in view.</p>')+'</section>';
     }
     viewWeeks=function(){return '<div id="hourglass-weeks-content">'+originalWeeks()+'</div>';};
-    viewSetup=function(){return opening('setup')+'<div id="hourglass-setup-content">'+originalSetup().replace('Healthy until age','Planning horizon (age)').replace('Healthspan is the honest target, not lifespan. Ninety is optimistic and worth aiming at. The retirement age sets the runway that matters most.','The horizon is an assumption for this calendar. You can change it at any time.')+'</div>';};
+    viewSetup=function(){return opening('setup')+'<div id="hourglass-setup-content">'+originalSetup().replace('Healthy until age','Plan to age').replace('Healthspan is the honest target, not lifespan. Ninety is optimistic and worth aiming at. The retirement age sets the runway that matters most.','The horizon is an assumption for this calendar. You can change it at any time.')+'</div>';};
     function record(collection,id){return (S[collection]||[]).find(item=>item.id===id);}
     function updateRecord(collection,id,key,value){
       const item=record(collection,id),allowed=collection==='milestones'?['emoji','label','date']:collection==='companions'?['emoji','label','start','end']:[];

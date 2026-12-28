@@ -35,7 +35,7 @@
 <meta name="apple-mobile-web-app-title" content="Hourglass">
 <meta name="theme-color" content="#efeae3">
 <script src="shared/atlas-theme.js?v=b2d55b971922"></script>
-<script src="shared/hourglass-enhancements.js?v=4af209310f32" defer></script>
+<script src="shared/hourglass-enhancements.js?v=6fc14a617b63" defer></script>
 <style>
 :root{--bg:#0c0e1a;--panel:#141830;--panel2:#1a1f3a;--txt:#eef0fb;--muted:#8089a8;--dim:#6f7798;
   --line:rgba(120,130,180,.16);--gold:#f0b73e;--gold2:#f6cf6a;--green:#2fd180;--green2:#9af0c6;
@@ -125,14 +125,14 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=55d2d9506e0f"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=7fe4671b2777" defer></script>
-<script src="shared/hourglass-hud.js?v=fdd7f30986ad" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=5c63879be971">
+<script src="shared/hourglass-hud.js?v=fdd7f30986ad" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=9fda3bdaf163">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
 <link rel="stylesheet" href="shared/suite-chrome.css?v=f75e48fc5188">
 <script src="shared/suite-chrome.js?v=46e9dea3ca6b" defer></script>
 <link rel="stylesheet" href="shared/dashboard-navigation.css?v=59b5d1f537be">
-<script src="shared/dashboard-navigation.js?v=d56c2bc01f85" defer></script>
+<script src="shared/dashboard-navigation.js?v=d1763e8630c2" defer></script>
 </head>
 <body>
 <div id="app"></div>
@@ -310,7 +310,7 @@ function companionCells(){
   (S.companions||[]).forEach(function(c){
     var ci=companionInfo(c); if(!ci) return;
     if(ci.startWeek>=0 && ci.startWeek<H*52 && ci.startAge>=0) cells[ci.startWeek]={color:ci.color, label:ci.label+" begins"};
-    if(!ci.ongoing && ci.endWeek>=0 && ci.endWeek<H*52) cells[ci.endWeek]={color:ci.color, label:ci.label+" ends", end:true};
+    if(!ci.ongoing && ci.endWeek>=0 && ci.endWeek<H*52) cells[ci.endWeek]={color:ci.color, label:Math.round(ci.rawEndAge-ci.startAge)+" years with "+ci.label, end:true};
   });
   return cells;
 }
@@ -583,7 +583,7 @@ function lifeMarks(){
   (S.companions||[]).forEach(function(c){
     var ci=companionInfo(c); if(!ci) return;
     if(ci.startAge>=0) out.push({d:ci.startDate, label:ci.label+" begins", icon:c.emoji||"🤝", kind:"bond", color:ci.color});
-    if(!ci.ongoing) out.push({d:ci.endDate, label:ci.label+" ends", icon:"🌈", kind:"bond", color:ci.color});
+    if(!ci.ongoing) out.push({d:ci.endDate, label:Math.round(ci.rawEndAge-ci.startAge)+" years with "+ci.label, icon:c.emoji||"🤝", kind:"bond", color:ci.color});
   });
   out.push({d:retireDate(), label:"Retire at "+retireAge(), icon:"🌅", kind:"retire"});
   var cp=climbPath();
@@ -672,7 +672,7 @@ function viewWeeks(){
   var ahead=marks.filter(function(m){ return m.d.getTime()>Date.now() && m.age<=H; });
   var behind=marks.filter(function(m){ return m.d.getTime()<=Date.now(); }).reverse();
   h+='<section class="panel hgx-timeline fadeUp" aria-labelledby="hgx-ahead-title">';
-  h+='<div class="hgx-tl-head"><div><div class="eyebrow">Marked on the grid</div><h2 id="hgx-ahead-title">Ahead of you</h2></div><button type="button" class="btn line sm" data-hourglass-action="add">Add milestone</button></div>';
+  h+='<div class="hgx-tl-head"><div><div class="eyebrow">Marked on the wall</div><h2 id="hgx-ahead-title">Ahead of you</h2></div><button type="button" class="btn line sm" data-hourglass-action="add">Add milestone</button></div>';
   if(!ahead.length) h+='<p class="hgx-hint">Nothing dated ahead yet. Add a milestone in Setup.</p>';
   h+='<ol class="hgx-tl">';
   ahead.forEach(function(m){
@@ -750,126 +750,91 @@ function legendDot(c,label){
 /* ---------- THE RECKONING ---------- */
 function viewReckon(){
   var h='', aN=ageNow(), H=healthyAge(), R=retireAge();
-  var pl=pctLived();
+  var ytr=yearsToRetire(), retired=ytr<=0, freeYears=Math.max(0,H-Math.max(R,aN));
 
-  /* the live hero */
-  h+='<div class="panel fadeUp" style="text-align:center;border-color:rgba(240,183,62,.32);padding:20px 16px">';
-  h+='<div class="eyebrow" style="color:var(--gold)">Time remaining, if you reach '+H+'</div>';
-  h+='<div class="mono" style="font-size:34px;font-weight:700;color:var(--gold2);line-height:1.05;margin-top:8px"><span id="tickDays">'+comma(daysLeft())+'</span><span style="font-size:14px;color:var(--dim)"> days</span></div>';
-  h+='<div class="mono" id="tickClock" style="font-size:15px;color:var(--muted);margin-top:4px">00:00:00</div>';
-  h+='<div style="font-size:11px;color:var(--dim);line-height:1.5;margin-top:9px">That is about '+comma(weeksLeft())+' weeks, or '+Math.round(yearsLeft())+' years. It is enough to do something that matters, and not enough to waste.</div>';
+  /* the live hero: one number, ticking */
+  h+='<div class="panel fadeUp hgr-hero">';
+  h+='<div class="eyebrow">If you reach '+H+'</div>';
+  h+='<div class="hgr-days mono"><span id="tickDays">'+comma(Math.floor(daysLeft()))+'</span><small> days</small></div>';
+  h+='<div class="hgr-clock mono">and <span id="tickClock">00:00:00</span></div>';
+  h+='<div class="hgr-sub">About '+comma(Math.floor(weeksLeft()))+' weeks, or '+Math.floor(yearsLeft())+' years.</div>';
   h+='</div>';
 
-  /* life progress */
-  h+='<div class="panel fadeUp">';
-  h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">'
-    +'<span class="eyebrow">The life so far</span>'
-    +'<span class="mono" style="font-size:13px;font-weight:700;color:var(--gold2)">'+(pl*100).toFixed(1)+'%</span></div>';
-  h+='<div class="bar"><i style="width:'+(pl*100).toFixed(1)+'%;background:linear-gradient(90deg,#f0b73e,#f6cf6a)"></i></div>';
-  h+='<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:6px">'
-    +'<span>born '+niceDate(birthDate())+'</span><span>age '+H+' in '+niceDate(deathDate()).slice(-4)+'</span></div>';
-  h+='<div style="font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px">You are '+aN.toFixed(1)+' years in. Roughly '+(pl*100).toFixed(0)
-    +' percent of a healthy life is behind you, which means the larger share is still ahead, and still yours to spend.</div>';
-  h+='</div>';
-
-  /* the two runways */
-  var ytr=yearsToRetire(), retired=ytr<=0;
-  h+='<div class="panel fadeUp">';
-  h+='<div class="eyebrow" style="margin-bottom:10px">The two runways</div>';
-  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">';
-  h+='<div style="padding:11px;border-radius:12px;background:rgba(69,200,216,.07);border:1px solid rgba(69,200,216,.28)">'
-    +'<div style="font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:700">'+(retired?"Retirement":"To retire at "+R)+'</div>'
-    +'<div class="mono" style="font-size:19px;font-weight:700;color:var(--cyan);margin-top:3px">'+(retired?"here":Math.round(Math.max(0,ytr))+"y")+'</div>'
-    +'<div style="font-size:9.5px;color:var(--dim);margin-top:2px">'+(retired?"already free":comma(Math.max(0,weeksToRetire()))+" weeks, "+comma(Math.max(0,weeksToRetire()))+" weekends")+'</div></div>';
-  var freeYears=Math.max(0,H-R);
-  h+='<div style="padding:11px;border-radius:12px;background:rgba(47,209,128,.07);border:1px solid rgba(47,209,128,.28)">'
-    +'<div style="font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:700">Free years</div>'
-    +'<div class="mono" style="font-size:19px;font-weight:700;color:var(--green2);margin-top:3px">'+freeYears+'y</div>'
-    +'<div style="font-size:9.5px;color:var(--dim);margin-top:2px">from '+R+' to '+H+', healthy</div></div>';
-  h+='</div>';
-  if(!retired){
-    var buildYears=Math.max(0.1, ytr);
-    h+='<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px">'
-      +'The math that should focus you: about <b style="color:var(--cyan)">'+Math.round(buildYears)+' years</b> of building buys <b style="color:var(--green2)">'+freeYears+' years</b> of freedom. '
-      +'The window that decides the whole back half is the smaller one, and it is running right now.</div>';
-  }
-  h+='<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:10px">Whether the numbers behind retirement actually hold is a question for The Summit and The Aqueduct. This tool only counts the time.</div>';
+  /* the whole life in three parts */
+  var lived=Math.min(aN,H), build=retired?0:Math.max(0,Math.min(R,H)-aN), free=Math.max(0,H-lived-build);
+  var pc=function(v){ return (v/H*100).toFixed(2)+'%'; };
+  h+='<div class="panel fadeUp hgr-parts">';
+  h+='<div class="eyebrow">Your life in three parts</div>';
+  h+='<div class="hgr-track" role="img" aria-label="'+Math.round(lived)+' years lived, '+Math.round(build)+' years to retirement, '+Math.round(free)+' free years">'
+    +'<i class="lived" style="width:'+pc(lived)+'"></i><i class="build" style="width:'+pc(build)+'"></i><i class="free" style="width:'+pc(free)+'"></i></div>';
+  h+='<div class="hgr-legend">'
+    +'<div class="lived"><b class="mono">'+lived.toFixed(1)+'</b><span>years lived</span></div>'
+    +(retired?'':'<div class="build"><b class="mono">'+Math.round(build)+'</b><span>to retire at '+R+'</span></div>')
+    +'<div class="free"><b class="mono">'+Math.round(free)+'</b><span>free years'+(retired?'':' after')+'</span></div></div>';
+  h+='<p class="hgr-note">'+(retired
+      ? 'You are past your retirement age. Every year from here is a free year.'
+      : 'About <b>'+Math.round(build)+' years</b> of building buy <b>'+Math.round(free)+' free years</b>. The shorter window decides the longer one, and it is the one running now.')+'</p>';
+  h+='<p class="hgr-fine">This page counts time only. The money side lives in The Summit and The Aqueduct.</p>';
   h+='</div>';
 
   /* what is left, in things you can feel */
-  var summers=Math.max(0, Math.round(H-aN));
-  var kidMile=(S.milestones||[]).filter(function(m){ return m.date && /child|baby|born|son|daughter|kid/i.test(m.label||""); })[0];
-  h+='<div class="panel fadeUp">';
-  h+='<div class="eyebrow" style="margin-bottom:4px">What is left, in things you can feel</div>';
-  h+='<div style="font-size:11px;color:var(--dim);line-height:1.5;margin-bottom:11px">Weeks are abstract. These are not.</div>';
-  h+=feelRow(comma(summers), "summers", "if the leaves changing is something you want to be awake for");
-  h+=feelRow(comma(Math.round(daysLeft())), "days", "each one a decision about where your attention goes");
-  if(!retired) h+=feelRow(comma(Math.max(0,Math.round(weeksToRetire()))), "weekends until you are free", "the count between now and retiring at "+R);
-  if(kidMile && kidMile.date){
+  var tiles=[];
+  if(!retired) tiles.push([comma(Math.max(0,Math.round(weeksToRetire()))),'weekends until you retire at '+R]);
+  var kidMile=(S.milestones||[]).filter(function(m){ return m.date && /child|baby|born|\bson\b|daughter|\bkid/i.test(m.label||""); })[0];
+  if(kidMile){
     var kb=new Date(kidMile.date+"T00:00:00");
     if(!isNaN(kb.getTime())){
-      var kidLeavesHome=plusYears(kb,18);
-      var yrsAtHome=(kidLeavesHome.getTime()-Math.max(Date.now(),kb.getTime()))/(DAYS_YR*MS_DAY);
-      if(yrsAtHome>0) h+=feelRow(Math.max(0,Math.round(yrsAtHome)), "years with your child at home", "before they are grown and the house is quieter");
+      var yrsAtHome=(plusYears(kb,18).getTime()-Math.max(Date.now(),kb.getTime()))/(DAYS_YR*MS_DAY);
+      if(yrsAtHome>0) tiles.push([Math.round(yrsAtHome),'years with your child at home']);
     }
   }
-  h+='</div>';
+  var comps=(S.companions||[]).map(function(c){ var ci=companionInfo(c); if(ci) ci.emoji=c.emoji||""; return ci; }).filter(function(x){ return x; });
+  comps.forEach(function(ci){ if(!ci.ongoing && !ci.ended && ci.yearsLeft>0) tiles.push([comma(Math.round(ci.yearsLeft*52)),'weekends with '+esc(ci.label)]); });
+  tiles.push([comma(Math.max(0,Math.round(H-aN))),'summers']);
+  if(tiles.length>1){
+    if(tiles.length>4) tiles=tiles.slice(0,4);
+    h+='<div class="panel fadeUp">';
+    h+='<div class="eyebrow">In things you can feel</div>';
+    h+='<div class="hgr-tiles'+(tiles.length%2?' odd':'')+'">'+tiles.map(function(t){
+      return '<div class="hgr-tile"><b class="mono">'+t[0]+'</b><span>'+t[1]+'</span></div>'; }).join('')+'</div>';
+    h+='</div>';
+  }
 
   /* the people, and the time with them */
-  var comps=(S.companions||[]).map(companionInfo).filter(function(x){ return x; });
   if(comps.length){
-    var H=healthyAge();
+    var anyOngoing=false;
     h+='<div class="panel fadeUp">';
-    h+='<div class="eyebrow" style="margin-bottom:4px">The time you have with them</div>';
-    h+='<div style="font-size:11px;color:var(--dim);line-height:1.5;margin-bottom:13px">Each bar is a life laid over yours. The solid part is shared already, the faint part is what remains if the years hold.</div>';
+    h+='<div class="eyebrow">The people who share your years</div>';
     comps.forEach(function(ci){
-      var s0=Math.max(0,ci.startAge)/H*100, e0=Math.min(H,ci.endAge)/H*100, nowP=Math.min(H,ci.nowA)/H*100;
-      var sharedEnd=Math.min(nowP,e0);
-      h+='<div style="margin-bottom:14px">';
-      h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">'
-        +'<span style="font-size:13px;color:var(--txt);font-weight:600">'+esc(ci.label)+'</span>'
-        +'<span class="mono" style="font-size:11px;color:'+ci.color+'">'+(ci.ended?"complete":Math.round(ci.yearsLeft)+" years left")+'</span></div>';
-      h+='<div style="position:relative;height:14px;border-radius:99px;background:rgba(255,255,255,.04);overflow:hidden">';
-      /* remaining (faint) */
-      h+='<div style="position:absolute;left:'+s0+'%;width:'+Math.max(0,e0-s0)+'%;top:0;bottom:0;background:'+ci.color+';opacity:.22"></div>';
-      /* shared (solid) */
-      h+='<div style="position:absolute;left:'+s0+'%;width:'+Math.max(0,sharedEnd-s0)+'%;top:0;bottom:0;background:'+ci.color+'"></div>';
-      h+='</div>';
-      /* now marker line */
-      h+='<div style="position:relative;height:0">'
-        +'<div style="position:absolute;left:'+nowP+'%;top:-16px;width:2px;height:16px;background:#fff;opacity:.7"></div></div>';
-      h+='<div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:7px">'+companionLine(ci)+'</div>';
+      var spanEnd=Math.min(ci.rawEndAge,H), total=Math.max(0.01,spanEnd-Math.max(0,ci.startAge));
+      var sharedP=Math.max(0,Math.min(100,ci.yearsSoFar/total*100));
+      var endYear=ci.ongoing?deathDate().getFullYear():ci.endDate.getFullYear();
+      if(ci.ongoing) anyOngoing=true;
+      var soFar=Math.round(ci.yearsSoFar), left=Math.round(ci.yearsLeft);
+      var line=ci.ended ? 'You shared about '+soFar+' years.'
+        : ci.ongoing ? 'Together '+soFar+' '+(soFar===1?'year':'years')+'. Up to '+left+' more if you reach '+H+'.'
+        : 'Together '+soFar+' '+(soFar===1?'year':'years')+'. About '+left+' left, roughly '+comma(Math.round(ci.yearsLeft*52))+' weekends.';
+      h+='<div class="hgr-bond" style="--bond:'+esc(ci.color)+'">';
+      h+='<div class="hgr-bond-top"><span class="hgr-bond-name">'+(ci.emoji?'<span aria-hidden="true">'+esc(ci.emoji)+'</span> ':'')+esc(ci.label)+'</span>'
+        +'<b class="mono">'+(ci.ended?'complete':left+(left===1?' year':' years')+' left')+'</b></div>';
+      h+='<div class="hgr-bond-bar" role="img" aria-label="'+soFar+' years shared, '+left+' years ahead"><i style="width:'+sharedP.toFixed(1)+'%"></i>'
+        +(ci.ended?'':'<em style="left:'+sharedP.toFixed(1)+'%"></em>')+'</div>';
+      h+='<div class="hgr-bond-ends mono"><span>'+ci.startDate.getFullYear()+'</span><span>'+(ci.ended?'':'now')+'</span><span>'+endYear+'</span></div>';
+      h+='<p class="hgr-bond-line">'+line+'</p>';
       h+='</div>';
     });
-    h+='<div style="font-size:10px;color:var(--dim);line-height:1.5;margin-top:2px">The white tick on each bar is now. Marriage is capped at your own healthy years here, since only your date is set.</div>';
+    if(anyOngoing) h+='<p class="hgr-fine">A bond with no end date runs to your planning age of '+H+'.</p>';
     h+='</div>';
   }
 
   /* the reframe */
-  h+='<div class="panel fadeUp" style="border-color:rgba(240,183,62,.25);background:linear-gradient(180deg,rgba(240,183,62,.05),rgba(20,24,48,.4))">';
-  h+='<div style="font-size:12.5px;color:var(--gold2);line-height:1.65;font-style:italic">'
-    +'"You could leave life right now. Let that determine what you do and say and think." The point of counting is not fear. It is that a finite thing, seen clearly, gets spent on purpose. This is the tool that answers the question you started with.</div>';
+  h+='<div class="panel fadeUp hgr-quote">';
+  h+='<blockquote>"You could leave life right now. Let that determine what you do and say and think."</blockquote>';
+  h+='<cite>Marcus Aurelius</cite>';
+  h+='<p>Counting is not meant to scare you. A finite thing, seen clearly, gets spent on purpose.</p>';
   h+='</div>';
   return h;
 }
-function companionLine(ci){
-  if(ci.ended) return "That window has closed. "+Math.round(ci.yearsSoFar)+" years shared.";
-  var soFar=Math.round(ci.yearsSoFar), left=Math.round(ci.yearsLeft), ageEnd=Math.round(ci.rawEndAge);
-  var weekendsLeft=Math.round(ci.yearsLeft*52);
-  if(ci.ongoing){
-    var possible=Math.round(ci.endAge-Math.max(0,ci.startAge));
-    var pctAhead=possible>0?Math.round(ci.yearsLeft/possible*100):0;
-    return "Begun at age "+Math.round(ci.startAge)+". Up to about "+possible+" years together if you reach "+healthyAge()+", and you are roughly "+soFar+" in. Close to "+pctAhead+" percent of it is still ahead.";
-  }
-  return "About "+soFar+" years in already. Around "+left+" years remain, and you will be about "+ageEnd+" at the end. That is close to "+comma(weekendsLeft)+" weekends left, so spend them outside.";
-}
-function feelRow(big, unit, sub){
-  return '<div style="display:flex;align-items:baseline;gap:9px;padding:9px 0;border-bottom:1px solid rgba(120,130,180,.08)">'
-    +'<span class="mono" style="font-size:17px;font-weight:700;color:var(--gold2);flex-shrink:0;min-width:58px">'+big+'</span>'
-    +'<div style="min-width:0"><div style="font-size:12.5px;color:var(--txt)">'+unit+'</div>'
-    +'<div style="font-size:10.5px;color:var(--dim);line-height:1.4">'+sub+'</div></div></div>';
-}
-
 function startTicker(){
   clearTicker();
   TICKER=setInterval(function(){
@@ -1184,10 +1149,10 @@ function viewClimb(){
     +'<div class="f"><label>Target AUM</label><input type="text" inputmode="decimal" data-f="target" data-money value="'+moneyField(F.target)+'" placeholder="e.g. 100,000,000"></div>'
     +'</div>';
   h+='<div class="row two">'
-    +'<div class="f"><label>New assets gathered</label><input type="text" inputmode="decimal" data-f="pace" data-money value="'+moneyField(F.pace)+'" placeholder="e.g. 200,000"></div>'
+    +'<div class="f"><label>New assets</label><input type="text" inputmode="decimal" data-f="pace" data-money value="'+moneyField(F.pace)+'" placeholder="e.g. 200,000"></div>'
     +'<div class="f"><label>Per</label><select data-f="paceUnit"><option value="week"'+(F.paceUnit==="week"?" selected":"")+'>Per week</option><option value="month"'+(F.paceUnit==="month"?" selected":"")+'>Per month</option></select></div>'
     +'</div>';
-  h+='<div class="f"><label>Market growth on the book, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="e.g. 6"></div>';
+  h+='<div class="f"><label>Market growth, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="e.g. 6"></div>';
   h+='<details class="hgx-income-set"'+(F.incomeOpen?' open':'')+'><summary><span>Income assumptions</span><em>'+(c.fee*100)+'% fee · '+Math.round(c.lo*100)+'% to '+fmtMoney(c.brk)+', then '+Math.round(c.hi*100)+'% · '+(c.taxMode==="flat"?Math.round(c.tax*100)+'% flat tax':'2026 Manitoba and federal tax')+(c.payroll?', CPP and EI':'')+'</em></summary>';
   h+='<div class="row two" style="margin-top:12px">'
     +'<div class="f"><label>Fee on AUM, %</label><input type="text" inputmode="decimal" data-f="feePct" value="'+finNum(F.feePct,1)+'"></div>'
@@ -1275,7 +1240,7 @@ function viewSetup(){
   h+='<div class="panel fadeUp">';
   h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
     +'<span class="eyebrow">Milestones</span></div>';
-  h+='<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:11px">Moments to mark on the grid. A child arriving, a date you are working toward. They show up as violet squares and anchor the years.</div>';
+  h+='<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:11px">Moments to mark on the wall, like a child arriving or a date you are working toward.</div>';
   if(!S.milestones.length){
     h+='<div style="font-size:12px;color:var(--dim);text-align:center;padding:10px 0">None yet.</div>';
   } else {
@@ -1293,7 +1258,7 @@ function viewSetup(){
   /* companions */
   h+='<div class="panel fadeUp">';
   h+='<div class="eyebrow" style="margin-bottom:4px">Bonds</div>';
-  h+='<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:11px">People and companions with a span. Leave the end blank for a bond that runs as long as you do. Give it an end date for one that will not, like a dog.</div>';
+  h+='<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:11px">People and pets whose years overlap yours. Leave the end blank if the bond runs as long as you do.</div>';
   if(!S.companions.length){
     h+='<div style="font-size:12px;color:var(--dim);text-align:center;padding:10px 0">None yet.</div>';
   } else {
@@ -1305,7 +1270,7 @@ function viewSetup(){
         +'<button class="xbtn" data-delc="'+c.id+'">\u2715</button></div>';
       h+='<div style="display:flex;gap:7px">'
         +'<div class="f" style="flex:1"><label>Began</label><input type="date" data-c="'+c.id+'" data-k="start" value="'+(c.start||"")+'"></div>'
-        +'<div class="f" style="flex:1"><label>Ends (blank = with you)</label><input type="date" data-c="'+c.id+'" data-k="end" value="'+(c.end||"")+'"></div>'
+        +'<div class="f" style="flex:1"><label>Ends</label><input type="date" data-c="'+c.id+'" data-k="end" value="'+(c.end||"")+'"></div>'
         +'</div>';
       h+='</div>';
     });
@@ -1315,7 +1280,7 @@ function viewSetup(){
 
   /* connections: the Home Screen widget and sync sit together, apart from the dates */
   h+='<div class="panel fadeUp hourglass-connections"><div class="eyebrow" style="margin-bottom:4px">Connections</div>'
-    +'<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:6px">Show your weeks on the Glance widget, or keep this device in sync.</div>'
+    +'<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:6px">Put your weeks on your Home Screen with a widget, or keep this device in sync.</div>'
     +'<button class="btn line sm" type="button" data-glance-connect style="width:100%;min-height:44px;margin-top:6px">Glance widget</button>'
     +'<button class="btn line sm" type="button" data-atlas-cloud-open style="width:100%;min-height:44px;margin-top:8px">Cloud sync</button></div>';
 
@@ -1407,6 +1372,7 @@ render();
 })();
 </script>
 <script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
+<script src="shared/perspective-widget.js?v=4338e41abc4c" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>
 </html>
