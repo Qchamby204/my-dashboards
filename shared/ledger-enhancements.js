@@ -633,20 +633,23 @@
       if(stop||Date.now()-started>=86400000)delete drafts.leisureTimer;else drafts.leisureTimer.startedAt=Math.max(started,end);
     }
     const screenMinutes=l=>l?.screenMinutes??l?.gamingMinutes??0;
+    // Writes only what changed, so an idle page stays quiet between seconds.
+    const putText=(el,v)=>{const t=el.firstChild;if(t&&t.nodeType===3&&!t.nextSibling){if(t.data!==v)t.data=v;}else if(el.textContent!==v)el.textContent=v;};
+    const putAttr=(el,k,v)=>{if(el.getAttribute(k)!==v)el.setAttribute(k,v);};
     function paintLeisureClock(){
       const usage=document.getElementById('leisure-usage'),clock=document.getElementById('leisure-clock');if(!usage||!clock)return;
       const used=screenMinutes(state.draftLeisure)+timerMinutes(state.logDate),remaining=60-used;
       const time=n=>{const seconds=Math.round(Math.abs(n)*60);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
-      usage.textContent=time(used)+' recorded · '+(remaining<=0?(remaining===0?'Daily limit reached':time(remaining)+' over the limit'):time(remaining)+' to the limit');
+      putText(usage,time(used)+' recorded · '+(remaining<=0?(remaining===0?'Daily limit reached':time(remaining)+' over the limit'):time(remaining)+' to the limit'));
       usage.classList.toggle('ledger-leisure-over',remaining<=0);
       const level=remaining<=0?'empty':remaining<=12?'low':'ready';
-      for(const id of ['leisure-budget-meter','leisure-preview-meter']){const meter=document.getElementById(id);if(!meter)continue;meter.max=60;meter.value=Math.max(0,remaining);meter.dataset.level=level;meter.setAttribute('aria-valuetext',time(Math.max(0,remaining))+' to the one-hour limit');}
+      for(const id of ['leisure-budget-meter','leisure-preview-meter']){const meter=document.getElementById(id);if(!meter)continue;if(meter.max!==60)meter.max=60;if(meter.value!==Math.max(0,remaining))meter.value=Math.max(0,remaining);if(meter.dataset.level!==level)meter.dataset.level=level;putAttr(meter,'aria-valuetext',time(Math.max(0,remaining))+' to the one-hour limit');}
       const preview=document.getElementById('leisure-preview-time'),meta=document.getElementById('leisure-preview-meta');
-      if(preview)preview.textContent=remaining<=0?(remaining===0?'Daily limit reached':time(remaining)+' over the limit'):time(remaining)+' to the limit';
-      if(meta)meta.textContent=time(used)+' min recorded · scrolling + gaming'+(drafts.leisureTimer?' · Timer running':state.draftLeisure?.screenConfirmed?' · Total confirmed':' · Total not confirmed');
-      const wrap=document.getElementById('leisure-wrap-up');if(wrap){wrap.hidden=!drafts.leisureTimer||remaining>0||state.logDate!==todayISO();const actions=document.getElementById('leisure-timer-actions');if(actions)actions.hidden=!wrap.hidden;clock.hidden=!wrap.hidden;}
-      const running=document.getElementById('ledger-running-timer');if(running)running.textContent=remaining<=0&&state.logDate===todayISO()?'Time’s up · End session':'Screen-time timer running · Open';
-      clock.textContent=drafts.leisureTimer?'Timer running · keeps time while you leave this app.':state.draftLeisure?.screenConfirmed?'Total confirmed for this date.':'Confirm the full day’s scrolling and gaming total when you know it.';
+      if(preview)putText(preview,remaining<=0?(remaining===0?'Daily limit reached':time(remaining)+' over the limit'):time(remaining)+' to the limit');
+      if(meta)putText(meta,time(used)+' min recorded · scrolling + gaming'+(drafts.leisureTimer?' · Timer running':state.draftLeisure?.screenConfirmed?' · Total confirmed':' · Total not confirmed'));
+      const wrap=document.getElementById('leisure-wrap-up');if(wrap){const off=!drafts.leisureTimer||remaining>0||state.logDate!==todayISO();if(wrap.hidden!==off)wrap.hidden=off;const actions=document.getElementById('leisure-timer-actions');if(actions&&actions.hidden!==!off)actions.hidden=!off;if(clock.hidden!==!off)clock.hidden=!off;}
+      const running=document.getElementById('ledger-running-timer');if(running)putText(running,remaining<=0&&state.logDate===todayISO()?'Time’s up · End session':'Screen-time timer running · Open');
+      putText(clock,drafts.leisureTimer?'Timer running · keeps time while you leave this app.':state.draftLeisure?.screenConfirmed?'Total confirmed for this date.':'Confirm the full day’s scrolling and gaming total when you know it.');
     }
     function leisureMinutesDialog(){
       if(blocked||busy||drafts.leisureTimer)return;closeLeisure();

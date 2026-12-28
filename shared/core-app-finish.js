@@ -76,7 +76,7 @@
   const selectors={'life-ledger':'.ledger-view:not([hidden]) .ledger-deck-frame,.ledger-view:not([hidden]) .ledger-feature','life-map':'.lm-day-view:not([hidden]) .lm-feature','workout-forge':'.fg-feature','communication-trainer':'#main>.cm-feature'};
   const card=[...document.querySelectorAll(selectors[app])].find(n=>n.checkVisibility());
   for(const prior of document.querySelectorAll('.core-opening-card'))if(prior!==card)prior.classList.remove('core-opening-card');
-  if(!card)return;card.classList.add('core-opening-card');
+  if(!card)return;if(!card.classList.contains('core-opening-card'))card.classList.add('core-opening-card');
   const rail=card.querySelector(':scope>.ledger-deck-rail,:scope>.ledger-feature-rail,:scope>.lm-feature-rail,:scope>.fg-feature-rail,:scope>.cm-feature-rail');
   const footer=card.querySelector(':scope>.ledger-checkin-save,:scope>.ledger-feature-footer,:scope>.lm-feature-footer,:scope>.fg-feature-footer,:scope>.cm-feature-footer');
   const body='max(0px,calc(var(--core-opening-height) - '+((rail?.getBoundingClientRect().height||0)+(footer?.getBoundingClientRect().height||0)+2)+'px))';

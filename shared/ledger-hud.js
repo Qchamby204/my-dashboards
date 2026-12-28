@@ -50,7 +50,7 @@
   function tick() {
     const now = new Date();
     const clock = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-    if (heroClock?.isConnected) heroClock.textContent = clock;
+    if (heroClock?.isConnected) hud.put(heroClock, clock);
     frameTick(now);
   }
 

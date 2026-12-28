@@ -272,10 +272,13 @@
       frameUptime = node('span', 'hud-frame-uptime', right);
     }
     // Called from each app's one-second tick.
+    // Text-node updates are characterData changes, which none of the page-wide watchers listen for,
+    // so the once-a-second clock no longer wakes them.
+    const put=(el,s)=>{const t=el.firstChild;if(t&&t.nodeType===3&&!t.nextSibling){if(t.data!==s)t.data=s;}else if(el.textContent!==s)el.textContent=s;};
     function frameTick(now) {
       const clock = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-      if (frameClock) frameClock.textContent = now.getFullYear() + '.' + pad(now.getMonth() + 1) + '.' + pad(now.getDate()) + ' // ' + clock;
-      if (frameUptime) { const s = Math.floor((Date.now() - started) / 1000); frameUptime.textContent = say('SESSION ', 'Session ') + pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); }
+      if (frameClock) put(frameClock, now.getFullYear() + '.' + pad(now.getMonth() + 1) + '.' + pad(now.getDate()) + ' // ' + clock);
+      if (frameUptime) { const s = Math.floor((Date.now() - started) / 1000); put(frameUptime, say('SESSION ', 'Session ') + pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60)); }
       return clock;
     }
 
@@ -780,7 +783,7 @@
       schedule();
     }
 
-    return {root, reduce, automated, still, pad, started, node, svgNode, accentRGB, bloom, startField, startFrame, frameTick, buildReactor, paintArcs, readoutAt, clearReadout, celebrate, scene, burstAt, startExtras, native, boot};
+    return {put, root, reduce, automated, still, pad, started, node, svgNode, accentRGB, bloom, startField, startFrame, frameTick, buildReactor, paintArcs, readoutAt, clearReadout, celebrate, scene, burstAt, startExtras, native, boot};
   }
 
   window.AtlasHUDCore = {engine, bloom: (canvas, opts) => engine({}).bloom(canvas, opts)};

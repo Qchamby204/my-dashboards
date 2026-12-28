@@ -30,7 +30,7 @@
     set('--atlas-standalone-top',guarded&&portrait?'64px':'0px');
     set('--atlas-standalone-side',guarded&&!portrait?'64px':'0px');
     set('--atlas-standalone-bottom',guarded?(portrait?'34px':'21px'):'0px');
-    root.dataset.atlasInsetOwner=connection?'connection':'app';
+    const owner=connection?'connection':'app';if(root.dataset.atlasInsetOwner!==owner)root.dataset.atlasInsetOwner=owner;
   }
   function measure(){
     queued=false;

@@ -20,9 +20,11 @@
       summary.setAttribute('aria-label','About '+title);summary.innerHTML='<span aria-hidden="true">i</span>';
       p.before(help);help.append(summary,p);
     }
-    for(const button of document.querySelectorAll('button[data-pick],button[data-mood],button[data-meal],button[data-fav]'))button.setAttribute('aria-pressed',String(button.classList.contains('on')));
-    if(root.dataset.atlasApp==='the-chef')for(const button of document.querySelectorAll('nav.tabs button'))button.setAttribute('aria-pressed',String(button.classList.contains('on')));
-    for(const table of document.querySelectorAll('.tablewrap')){table.tabIndex=0;table.setAttribute('role','region');table.setAttribute('aria-label','Scrollable reference table');}
+    // Only touch buttons whose state changed, so a tab switch does not rewrite every ingredient chip.
+    const press=button=>{const v=String(button.classList.contains('on'));if(button.getAttribute('aria-pressed')!==v)button.setAttribute('aria-pressed',v);};
+    for(const button of document.querySelectorAll('button[data-pick],button[data-mood],button[data-meal],button[data-fav]'))press(button);
+    if(root.dataset.atlasApp==='the-chef')for(const button of document.querySelectorAll('nav.tabs button'))press(button);
+    for(const table of document.querySelectorAll('.tablewrap:not([role="region"])')){table.tabIndex=0;table.setAttribute('role','region');table.setAttribute('aria-label','Scrollable reference table');}
     const ledger=document.getElementById('ledger');if(ledger)ledger.setAttribute('aria-label','Today’s learning notes');
   }
   function announce(message){const status=document.getElementById('cc-status');if(status)status.textContent=message;}
