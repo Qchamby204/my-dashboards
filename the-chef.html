@@ -251,7 +251,8 @@ button.row:active{background:var(--surface2)}
 .check-main{display:grid;min-width:0}
 .check-name{font-weight:600;font-size:15px}
 .check-from{font-size:12px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.check-qty{font:500 13px var(--mono);color:var(--text2);text-align:right;max-width:44vw}
+.check-qty{font:500 13px var(--mono);color:var(--text2);text-align:right;max-width:40vw}
+.check-qty small{display:block;font:400 12px var(--font);color:var(--text3);margin-top:2px}
 .check-row.on .check-name,.check-row.on .check-qty{color:var(--text3);text-decoration:line-through}
 .staples{background:transparent}
 .staples summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 6px;font:600 13px var(--mono);color:var(--text2);list-style:none;cursor:pointer}
@@ -2997,9 +2998,9 @@ function aggregate(lines){
     const parts=[];
     if(it.mass)parts.push(massText(it.mass));
     if(it.vol)parts.push(volText(it.vol,it.metricVol));
-    for(const [u,n] of Object.entries(it.count)){const whole=u===''||/^(cloves?|heads?|bunch(es)?|slices?|cans?.*|packages?.*|jars?|stalks?|sprigs?|hearts?|scoops?|pinch|large|medium|small|cm piece|bunch|bunches)$/i.test(u);const v=whole&&!/^scoops?|pinch/i.test(u)?Math.ceil(n-0.05):n;parts.push(fmtNum(v)+(u?' '+u:''));}
+    for(const [u,n] of Object.entries(it.count)){const whole=u===''||/^(cloves?|heads?|bunch(es)?|slices?|cans?.*|packages?.*|jars?|stalks?|sprigs?|hearts?|scoops?|pinch|large|medium|small|cm piece|bunch|bunches)$/i.test(u);const v=whole&&!/^scoops?|pinch/i.test(u)?Math.ceil(n-0.05):n;const uu=v>1&&/^(bunch|head|clove|can|jar|stalk|sprig|slice|heart|scoop|package)$/i.test(u)?u+(/ch$/i.test(u)?'es':'s'):u;parts.push(fmtNum(v)+(uu?' '+uu:''));}
     parts.push(...it.text.filter(Boolean));
-    it.qty=parts.join(' + ')+(it.note?' ('+it.note+')':'');
+    it.qtyMain=parts.join(' + ');it.qty=it.qtyMain+(it.note?' ('+it.note+')':'');
   }
   return [...items.values()];
 }
@@ -3876,7 +3877,7 @@ function renderShop(){
 }
 function shopRow(i){
   const on=isChecked(i),from=shopRow.multi?[...(i.from||[])]:[];
-  return '<li><button class="check-row'+(on?' on':'')+'" data-act="check" data-key="'+esc(i.key)+'" aria-pressed="'+on+'"><span class="box">'+ICON.check+'</span><span class="check-main"><span class="check-name">'+esc(i.name)+'</span>'+(from.length?'<span class="check-from">'+esc(from.length>2?from.slice(0,2).join(', ')+' and more':from.join(', '))+'</span>':'')+'</span><span class="check-qty">'+esc(i.qty)+'</span></button>'+(i.extraId?'<button class="icon-btn small" data-act="remove-extra" data-id="'+esc(i.extraId)+'" aria-label="Remove '+esc(i.name)+'">'+ICON.close+'</button>':'')+'</li>';
+  return '<li><button class="check-row'+(on?' on':'')+'" data-act="check" data-key="'+esc(i.key)+'" aria-pressed="'+on+'"><span class="box">'+ICON.check+'</span><span class="check-main"><span class="check-name">'+esc(i.name)+'</span>'+(from.length?'<span class="check-from">'+esc(from.length>2?from.slice(0,2).join(', ')+' and more':from.join(', '))+'</span>':'')+'</span><span class="check-qty">'+esc(i.qtyMain||i.qty)+(i.note&&i.qtyMain?'<small>'+esc(i.note)+'</small>':'')+'</span></button>'+(i.extraId?'<button class="icon-btn small" data-act="remove-extra" data-id="'+esc(i.extraId)+'" aria-label="Remove '+esc(i.name)+'">'+ICON.close+'</button>':'')+'</li>';
 }
 
 /* ---------- recipes ---------- */
