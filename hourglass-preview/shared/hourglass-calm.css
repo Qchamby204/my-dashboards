@@ -23,7 +23,9 @@ html[data-atlas-app="the-hourglass"] #app .hourglass-opening-compact .hourglass-
 /* The wall's time controls: one segmented control, each segment a full 44pt target. */
 html[data-atlas-app="the-hourglass"] #app .hgx-wallnav {gap:0!important;padding:3px;border-radius:14px;border:1px solid var(--hgx-line,var(--neo-line));background:var(--hgx-soft,transparent);}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump {min-height:44px!important;border:0!important;border-radius:11px!important;background:transparent!important;clip-path:none!important;box-shadow:none!important;font-weight:600;}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump+.hgx-jump {box-shadow:inset 1px 0 0 var(--hgx-line,var(--neo-line))!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump+.hgx-jump {box-shadow:inset 1px 0 0 var(--hgx-line,var(--neo-line))!important;border-radius:0!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump:first-child {border-radius:11px 0 0 11px!important;}
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump:last-child {border-radius:0 11px 11px 0!important;}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .hgx-wallnav .hgx-jump:active {background:color-mix(in srgb,var(--hud-hue,#ffb347) 16%,transparent)!important;}
 html[data-atlas-app="the-hourglass"] #app .hgx-readout:has(>.hgx-hint:only-child) {min-height:0;padding:2px 2px 0;border:0!important;background:none!important;}
 html[data-atlas-app="the-hourglass"] #app .hgx-readout>.hgx-hint:only-child {font-size:12px!important;text-align:center;width:100%;}
@@ -37,3 +39,6 @@ html[data-atlas-app="the-hourglass"] #app .hourglass-connections .btn+.btn {marg
 /* Cloud sync opens from Setup; it no longer sits as a dark slab under every page, and it takes the page's own surface. */
 html[data-atlas-app="the-hourglass"] #atlas-cloud-sync:not([open]) {display:none!important;}
 html.atlas-neumo[data-atlas-app="the-hourglass"] #atlas-cloud-sync {background:var(--neo-content-surface,#fffaf2)!important;color:var(--neo-ink,#2b2318)!important;border-color:var(--neo-line,#d8cbb6)!important;font-family:var(--neo-font,system-ui)!important;}
+
+/* Outlined buttons keep a whole outline: the cut corners clipped their border into broken lines. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .btn.line {clip-path:none!important;border-radius:12px!important;}
