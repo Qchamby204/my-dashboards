@@ -120,16 +120,49 @@
     const box = grid.getBoundingClientRect();
     const w = box.width, h = box.height;
     if (!w || !h) return;
-    canvas.style.left = grid.offsetLeft + 'px'; canvas.style.top = grid.offsetTop + 'px';
-    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    // Write the canvas box only when it moved, so still frames dirty no layout.
+    for (const [k, v] of [['left', grid.offsetLeft + 'px'], ['top', grid.offsetTop + 'px'], ['width', w + 'px'], ['height', h + 'px']]) if (canvas.style[k] !== v) canvas.style[k] = v;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
     const dark = root.dataset.atlasTheme === 'dark';
     const grow = Math.min(1, (now - wall.born) / 1800);
     const ink = getComputedStyle(root).getPropertyValue('--hud-hue').trim() || '#ffb347';
+    const bg = getComputedStyle(root).getPropertyValue('--neo-content-surface').trim();
+    // Once the wall is still, only this week's beam changes from frame to frame. The weeks
+    // under it and the labels over it are kept as two layers and redrawn only when the wall
+    // moves, resizes, changes theme or a week is picked; the picture is the same either way.
+    const settled = grow >= 1 && !moving && !wall.drag && !(wall.pick >= 0 && now - wall.pickAt < 300);
+    const key = [canvas.width, canvas.height, w, h, wall.focus, dark, ink, bg, wall.pick, wall.sig].join('|');
+    const device = c => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; };
+    // While the wall moves or fills in, paint straight onto it; layers are built only for a still wall.
+    const layer = n => {
+      if (!settled) return ctx;
+      const layers = wall.layers || (wall.layers = {}), c = layers[n] || (layers[n] = document.createElement('canvas'));
+      if (c.width !== canvas.width || c.height !== canvas.height) { c.width = canvas.width; c.height = canvas.height; }
+      const x = c.getContext('2d'); device(x); x.clearRect(0, 0, c.width, c.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return x;
+    };
+    const stamp2 = (img) => { if (img === canvas) return; device(ctx); ctx.drawImage(img, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    if (settled && wall.layerKey === key && wall.paintBeam) {
+      // Repaint just the beam's box; every other pixel already holds this picture.
+      const r = wall.beamBox;
+      if (r) {
+        device(ctx); ctx.save(); ctx.beginPath(); ctx.rect(r[0], r[1], r[2], r[3]); ctx.clip(); ctx.clearRect(r[0], r[1], r[2], r[3]);
+        stamp2(wall.layers.base);
+        wall.paintBeam(ctx, t);
+        ctx.globalCompositeOperation = 'source-over';
+        stamp2(wall.layers.top);
+        wall.paintEnd(ctx, now);
+        ctx.restore(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wall.glow?.render();
+      }
+      if (!still() && wallVisible) wallRaf = requestAnimationFrame(drawWall);
+      return;
+    }
+    wall.layerKey = null;
+    device(ctx); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const base = layer('base');
     // A drum of weeks: birth at the bottom, the horizon at the top, and the years
     // around the focus row turned toward you. Drag to roll it through time.
     const gutter = 28, span = w - gutter - 10, cellNear = span / 52;
@@ -153,29 +186,36 @@
       draws.push([kind, x, y, s, f, types[i].color, sh, i, types[i].tag]);
     }
     draws.sort((a, b) => a[4] - b[4]); // the back of the drum first
-    ctx.globalCompositeOperation = 'source-over';
+    base.globalCompositeOperation = 'source-over';
     for (const [kind, x, y, s, f, , sh] of draws) {
       if (kind === 'free' || kind === 'build') {
-        ctx.fillStyle = kind === 'build' ? 'rgba(69,200,216,' + (.06 + .26 * f * f) + ')' : 'rgba(47,209,128,' + (.05 + .22 * f * f) + ')';
-        ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
+        base.fillStyle = kind === 'build' ? 'rgba(69,200,216,' + (.06 + .26 * f * f) + ')' : 'rgba(47,209,128,' + (.05 + .22 * f * f) + ')';
+        base.fillRect(x - s / 2, y - sh / 2, s, sh);
       }
     }
-    ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+    base.globalCompositeOperation = dark ? 'lighter' : 'source-over';
     for (const [kind, x, y, s, f, color, sh] of draws) {
-      if (kind === 'lived') { ctx.fillStyle = ink; ctx.globalAlpha = .15 + .75 * f * f; ctx.fillRect(x - s / 2, y - sh / 2, s, sh); }
+      if (kind === 'lived') { base.fillStyle = ink; base.globalAlpha = .15 + .75 * f * f; base.fillRect(x - s / 2, y - sh / 2, s, sh); }
       else if (kind === 'mile' || kind === 'mark' || kind === 'goal' || kind === 'retire') {
         const c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : color;
-        ctx.globalAlpha = .4 + .6 * f; ctx.fillStyle = c; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
-        const g = ctx.createLinearGradient(x, y, x, y - s * 6);
+        base.globalAlpha = .4 + .6 * f; base.fillStyle = c; base.fillRect(x - s / 2, y - sh / 2, s, sh);
+        const g = base.createLinearGradient(x, y, x, y - s * 6);
         g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.globalAlpha = .7 * f; ctx.fillRect(x - s * .18, y - s * 6, s * .36, s * 6);
+        base.fillStyle = g; base.globalAlpha = .7 * f; base.fillRect(x - s * .18, y - s * 6, s * .36, s * 6);
       }
     }
-    ctx.globalAlpha = 1;
-    if (!still() && !wall.glow && dark) { ctx.filter = 'blur(' + Math.max(2, cellNear * .45) + 'px)'; ctx.globalAlpha = .28; ctx.drawImage(canvas, 0, 0, w, h); ctx.filter = 'none'; ctx.globalAlpha = 1; }
+    base.globalAlpha = 1;
+    if (!still() && !wall.glow && dark) { base.filter = 'blur(' + Math.max(2, cellNear * .45) + 'px)'; base.globalAlpha = .28; base.drawImage(base.canvas, 0, 0, w, h); base.filter = 'none'; base.globalAlpha = 1; }
+    stamp2(base.canvas);
+    ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
     // This week: a beam with a pulsing ring.
     const here = draws.find(d => d[0] === 'now');
-    if (here) {
+    // The box the beam and its widest ring can reach, in canvas pixels, with a margin.
+    wall.beamBox = here ? (() => { const [, x, y, s, f, , sh] = here, L = h * .16 * f, x0 = Math.floor((x - s * 3.2 - 4) * dpr), y0 = Math.floor((y - L - 4) * dpr);
+      return [x0, y0, Math.ceil((x + s * 3.2 + 4) * dpr) - x0, Math.ceil((y + Math.max(s * 1.4, sh / 2) + 4) * dpr) - y0]; })() : null;
+    wall.paintBeam = (ctx, t) => {
+      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+      if (!here) return;
       const [, x, y, s, f, , sh] = here;
       const pulse = still() ? .5 : .5 + .5 * Math.sin(t * 3), L = h * .16 * f;
       const beam = ctx.createLinearGradient(x, y, x, y - L);
@@ -184,33 +224,35 @@
       ctx.strokeStyle = dark ? 'rgba(255,255,255,' + (.35 + .5 * pulse) + ')' : ink; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.ellipse(x, y, s * (1.6 + pulse * 1.6), s * (.7 + pulse * .7), 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = dark ? '#fff' : '#1d1712'; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
-    }
+    };
+    wall.paintBeam(ctx, t);
     ctx.globalCompositeOperation = 'source-over';
+    const over = layer('top');
     // Age labels down the left edge, every five years, brightest at the focus.
-    ctx.font = "500 10px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'right';
+    over.font = "500 10px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'right';
     for (let v = 0; v <= rows; v += 5) {
       const [x, y, f, vis] = proj(0, v + .5); if (!vis || f < .55) continue;
-      ctx.globalAlpha = (v % 10 ? .45 : 1) * (f - .4) / .6; ctx.fillStyle = dark ? 'rgba(255,220,170,.9)' : ink; ctx.fillText(String(v), x - 5, y + 3);
+      over.globalAlpha = (v % 10 ? .45 : 1) * (f - .4) / .6; over.fillStyle = dark ? 'rgba(255,220,170,.9)' : ink; over.fillText(String(v), x - 5, y + 3);
     }
-    ctx.globalAlpha = 1;
+    over.globalAlpha = 1;
     // Retirement: where building ends and the free years begin.
     const retireIdx = types.findIndex(x => x.t === 'retire');
     if (retireIdx >= 0) {
       const v = Math.floor(retireIdx / 52), [xl, y, f, vis] = proj(0, v), [xr] = proj(52, v);
       if (vis) {
-        const g = ctx.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, 'rgba(69,216,232,.9)'); g.addColorStop(1, 'rgba(69,216,232,.1)');
-        ctx.globalAlpha = f; ctx.fillStyle = g; ctx.fillRect(xl, y - .75, xr - xl, 1.5);
-        ctx.font = "600 10px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'left'; ctx.fillStyle = dark ? 'rgba(69,216,232,.95)' : '#1f7f8c';
-        ctx.fillText('Free from ' + v, xl + 4, y + 12); ctx.globalAlpha = 1;
+        const g = over.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, 'rgba(69,216,232,.9)'); g.addColorStop(1, 'rgba(69,216,232,.1)');
+        over.globalAlpha = f; over.fillStyle = g; over.fillRect(xl, y - .75, xr - xl, 1.5);
+        over.font = "600 10px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'left'; over.fillStyle = dark ? 'rgba(69,216,232,.95)' : '#1f7f8c';
+        over.fillText('Free from ' + v, xl + 4, y + 12); over.globalAlpha = 1;
       }
     }
     // Name tags on every marked week, nudged apart so none overlap.
     { const placed = [];
-      ctx.font = "600 9.5px 'JetBrains Mono',ui-monospace,monospace"; ctx.textAlign = 'left';
+      over.font = "600 9.5px 'JetBrains Mono',ui-monospace,monospace"; over.textAlign = 'left';
       const tagged = draws.filter(d => d[8] && d[4] > .6 && d[2] > 14 && d[2] < h - 4).sort((a, b) => b[4] - a[4]);
       for (const d of tagged) {
         const [kind, x, y, s, f, color, , i, tag] = d, c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : kind === 'now' ? ink : color;
-        const past = nowIndex >= 0 && i < nowIndex, tw = ctx.measureText(tag).width + 10, th = 14;
+        const past = nowIndex >= 0 && i < nowIndex, tw = over.measureText(tag).width + 10, th = 14;
         let tx = Math.max(gutter, Math.min(w - tw - 2, x - tw / 2)), ty = y - s * 4 - th - 2, ok = false;
         for (let n = 0; n < 8; n++) {
           if (!placed.some(r => tx < r[0] + r[2] + 3 && tx + tw + 3 > r[0] && ty < r[1] + r[3] + 2 && ty + th + 2 > r[1])) { ok = true; break; }
@@ -219,33 +261,37 @@
         if (!ok || ty < 0 || ty > h - th) continue;
         placed.push([tx, ty, tw, th]);
         const a = past ? .8 : 1, fade = Math.min(1, (f - .6) / .25);
-        ctx.globalAlpha = .5 * a * fade; ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, ty + (ty < y ? th : 0)); ctx.stroke();
-        ctx.globalAlpha = a * fade; ctx.fillStyle = dark ? 'rgba(20,18,34,.88)' : 'rgba(255,250,242,.94)'; ctx.fillRect(tx, ty, tw, th);
-        ctx.strokeStyle = c; ctx.strokeRect(tx + .5, ty + .5, tw - 1, th - 1); ctx.fillStyle = dark ? '#f3ecdf' : '#2b2318'; ctx.fillText(tag, tx + 5, ty + 10);
+        over.globalAlpha = .5 * a * fade; over.strokeStyle = c; over.lineWidth = 1; over.beginPath(); over.moveTo(x, y); over.lineTo(x, ty + (ty < y ? th : 0)); over.stroke();
+        over.globalAlpha = a * fade; over.fillStyle = dark ? 'rgba(20,18,34,.88)' : 'rgba(255,250,242,.94)'; over.fillRect(tx, ty, tw, th);
+        over.strokeStyle = c; over.strokeRect(tx + .5, ty + .5, tw - 1, th - 1); over.fillStyle = dark ? '#f3ecdf' : '#2b2318'; over.fillText(tag, tx + 5, ty + 10);
       }
-      ctx.globalAlpha = 1;
+      over.globalAlpha = 1;
     }
     // The reticle: which year sits at the front of the drum.
     { const age = Math.floor(F), yr = (wall.birthYear || 0) + age;
-      ctx.strokeStyle = ink; ctx.globalAlpha = .55; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(gutter - 2, cy); ctx.lineTo(w - 4, cy); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 1; const label = 'Age ' + age + (wall.birthYear ? ' · ' + yr : ''); ctx.font = "700 10px 'JetBrains Mono',ui-monospace,monospace";
-      const lw = ctx.measureText(label).width + 12; ctx.fillStyle = ink; ctx.fillRect(w - lw - 4, cy - 8, lw, 16); ctx.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; ctx.textAlign = 'left'; ctx.fillText(label, w - lw + 2, cy + 4);
-      // Edge fades, so the drum turns away into the dark.
-      const bg = getComputedStyle(root).getPropertyValue('--neo-content-surface').trim();
+      over.strokeStyle = ink; over.globalAlpha = .55; over.setLineDash([3, 4]); over.beginPath(); over.moveTo(gutter - 2, cy); over.lineTo(w - 4, cy); over.stroke(); over.setLineDash([]);
+      over.globalAlpha = 1; const label = 'Age ' + age + (wall.birthYear ? ' · ' + yr : ''); over.font = "700 10px 'JetBrains Mono',ui-monospace,monospace";
+      const lw = over.measureText(label).width + 12; over.fillStyle = ink; over.fillRect(w - lw - 4, cy - 8, lw, 16); over.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; over.textAlign = 'left'; over.fillText(label, w - lw + 2, cy + 4);
+    }
+    stamp2(over.canvas);
+    // Edge fades, so the drum turns away into the dark; then the grow line and the lock-on.
+    const picked = wall.pick >= 0 ? draws.find(d => d[7] === wall.pick) : null;
+    wall.paintEnd = (ctx, now) => {
       if (bg) for (const [y0, y1] of [[0, h * .12], [h, h * .88]]) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, bg); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g; ctx.globalAlpha = .9; ctx.fillRect(0, Math.min(y0, y1), w, Math.abs(y1 - y0)); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    }
-    if (grow < 1 && nowIndex >= 0) { const v = Math.floor(nowIndex * grow / 52), [xl, y, , vis] = proj(0, v), [xr] = proj(52, v); if (vis) { ctx.fillStyle = 'rgba(255,230,190,.7)'; ctx.fillRect(xl, y - 1, xr - xl, 2); } }
-    // Lock-on: brackets that snap onto the week you tapped.
-    const picked = wall.pick >= 0 ? draws.find(d => d[7] === wall.pick) : null;
-    if (picked) {
-      const [, x, y, s, , , sh] = picked, k = still() ? 1 : Math.min(1, (now - wall.pickAt) / 260), e = 1 - Math.pow(1 - k, 3);
-      const rw = Math.max(7, s * 1.6) * (1 + (1 - e) * 2.4), rh = Math.max(7, sh * 1.6) * (1 + (1 - e) * 2.4), L = Math.max(3, rw * .35);
-      ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.globalAlpha = e; ctx.shadowColor = ink; ctx.shadowBlur = 8; ctx.beginPath();
-      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const cx = x + sx * rw / 2, cy2 = y + sy * rh / 2; ctx.moveTo(cx - sx * L, cy2); ctx.lineTo(cx, cy2); ctx.lineTo(cx, cy2 - sy * L); }
-      ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    }
+      if (grow < 1 && nowIndex >= 0) { const v = Math.floor(nowIndex * grow / 52), [xl, y, , vis] = proj(0, v), [xr] = proj(52, v); if (vis) { ctx.fillStyle = 'rgba(255,230,190,.7)'; ctx.fillRect(xl, y - 1, xr - xl, 2); } }
+      // Lock-on: brackets that snap onto the week you tapped.
+      if (picked) {
+        const [, x, y, s, , , sh] = picked, k = still() ? 1 : Math.min(1, (now - wall.pickAt) / 260), e = 1 - Math.pow(1 - k, 3);
+        const rw = Math.max(7, s * 1.6) * (1 + (1 - e) * 2.4), rh = Math.max(7, sh * 1.6) * (1 + (1 - e) * 2.4), L = Math.max(3, rw * .35);
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.globalAlpha = e; ctx.shadowColor = ink; ctx.shadowBlur = 8; ctx.beginPath();
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const cx = x + sx * rw / 2, cy2 = y + sy * rh / 2; ctx.moveTo(cx - sx * L, cy2); ctx.lineTo(cx, cy2); ctx.lineTo(cx, cy2 - sy * L); }
+        ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      }
+    };
+    wall.paintEnd(ctx, now);
     wall.draws = draws;
+    if (settled) wall.layerKey = key;
     wall.glow?.render();
     if (moving || wall.drag || (picked && now - wall.pickAt < 300)) wallRaf = requestAnimationFrame(drawWall);
     else if (!still() && wallVisible) wallRaf = requestAnimationFrame(drawWall);
