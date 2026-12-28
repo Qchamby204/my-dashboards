@@ -3353,7 +3353,7 @@ const PREP_COMPONENTS = [
   [18,2,'oven','Roast for 16 to 18 minutes until charred at the tips. Squeeze over the lemon.',425]]},
 
 /* Add-ons: breakfast */
-{id:'prep-ad-eggbake',name:'Bacon and cheddar egg bake',servings:10,protein:23,cal:260,keeps:{fridge:4,freeze:true},addon:'breakfast',days:5,
+{id:'prep-ad-eggbake',photo:'egg-bake',name:'Bacon and cheddar egg bake',servings:10,protein:23,cal:260,keeps:{fridge:4,freeze:true},addon:'breakfast',days:5,
  reheat:'Microwave for 60 to 75 seconds.',
  ingredients:[['18','large eggs','dairy'],['1 cup','liquid egg whites','dairy'],['1 cup','2% cottage cheese','dairy'],['8 slices','bacon','protein'],['2','bell peppers','veg'],['3 cups','baby spinach','veg'],['4','green onions','veg'],['150 g','aged cheddar','dairy'],['1 tsp','salt','pantry'],['1/2 tsp','black pepper','pantry']],
  sched:[[10,6,'stove','Cook the bacon in a skillet until crisp, then crumble it.'],
@@ -3362,12 +3362,12 @@ const PREP_COMPONENTS = [
   [3,3,'prep','Grease a 9 × 13 inch (23 × 33 cm) baking dish. Scatter in the vegetables, bacon and cheddar and pour the eggs over.'],
   [28,1,'oven','Bake for 25 to 28 minutes until the centre is just set.',375],
   [15,1,'rest','Cool for 15 minutes, then cut into 10 squares.']]},
-{id:'prep-ad-oats',name:'Protein overnight oats',servings:10,protein:32,cal:445,keeps:{fridge:5,freeze:false},addon:'breakfast',days:5,
+{id:'prep-ad-oats',photo:'overnight-oats',name:'Protein overnight oats',servings:10,protein:32,cal:445,keeps:{fridge:5,freeze:false},addon:'breakfast',days:5,
  reheat:'Eat cold, or microwave for a minute if you like it warm.',
  ingredients:[['450 g','rolled oats','starch'],['1.25 l','1% milk','dairy'],['800 g','plain 2% Greek yogurt','dairy'],['5 scoops','vanilla protein powder','pantry'],['10 tbsp','chia seeds','pantry'],['1/4 cup','maple syrup','pantry'],['500 g','frozen mixed berries','frozen']],
  sched:[[10,10,'prep','Whisk the milk, yogurt, protein powder and maple syrup until smooth, then stir in the oats and chia.'],
   [5,5,'prep','Divide among 10 jars and top with the frozen berries. They thaw into a quick compote by morning.']]},
-{id:'prep-ad-burritos',name:'Sausage, egg and cheese freezer burritos',servings:10,protein:27,cal:480,keeps:{fridge:3,freeze:true,freezeAll:true},addon:'breakfast',days:5,
+{id:'prep-ad-burritos',photo:'breakfast-burritos',name:'Sausage, egg and cheese freezer burritos',servings:10,protein:27,cal:480,keeps:{fridge:3,freeze:true,freezeAll:true},addon:'breakfast',days:5,
  reheat:'From frozen, remove the foil, wrap in a damp paper towel and microwave for 2 to 2 1/2 minutes, flipping halfway. Crisp in a dry skillet or air fryer for 2 minutes.',
  ingredients:[['10','large flour tortillas','starch'],['450 g','breakfast sausage','protein'],['12','large eggs','dairy'],['1 cup','liquid egg whites','dairy'],['600 g','frozen diced hash browns','frozen'],['200 g','aged cheddar','dairy'],['1 cup','salsa','pantry']],
  sched:[[10,8,'stove','Brown the sausage in a big skillet, breaking it up, then move it to a bowl.'],
@@ -3376,12 +3376,12 @@ const PREP_COMPONENTS = [
   [15,0,'rest','Let the fillings cool for 15 minutes so the tortillas do not steam and go soggy.'],
   [15,15,'prep','Warm the tortillas for 20 seconds so they roll without cracking. Fill with sausage, potatoes, eggs, cheese and a spoon of salsa, roll tight and wrap each one in foil.']]},
 /* Add-ons: treats */
-{id:'prep-ad-bites',name:'Chocolate peanut butter protein bites',servings:10,protein:10,cal:230,keeps:{fridge:10,freeze:true},addon:'dessert',days:5,
+{id:'prep-ad-bites',photo:'protein-bites',name:'Chocolate peanut butter protein bites',servings:10,protein:10,cal:230,keeps:{fridge:10,freeze:true},addon:'dessert',days:5,
  ingredients:[['135 g','quick oats','starch'],['60 g','chocolate protein powder','pantry'],['2/3 cup','natural peanut butter','pantry'],['1/3 cup','honey','pantry'],['1/2 cup','mini dark chocolate chips','baking'],['2 tbsp','ground flax','pantry'],['1 pinch','flaky salt','pantry']],
  sched:[[8,8,'prep','Stir everything together until it holds when pressed.'],
   [15,0,'fridge','Chill for 15 minutes so it is easier to roll.'],
   [10,10,'prep','Roll into 20 bites and keep them in a container in the fridge.']]},
-{id:'prep-ad-cheesecake',name:'Salted caramel cheesecake cups',servings:8,protein:13,cal:250,keeps:{fridge:5,freeze:false},addon:'dessert',days:4,
+{id:'prep-ad-cheesecake',photo:'cheesecake-cups',name:'Salted caramel cheesecake cups',servings:8,protein:13,cal:250,keeps:{fridge:5,freeze:false},addon:'dessert',days:4,
  ingredients:[['100 g','graham cracker crumbs','baking'],['2 tbsp','butter','dairy'],['225 g','light cream cheese','dairy'],['500 g','plain 2% Greek yogurt','dairy'],['1 package (34 g)','sugar-free cheesecake pudding mix','baking'],['2 tbsp','maple syrup','pantry'],['1 tsp','vanilla extract','baking'],['1/3 cup','salted caramel sauce','pantry']],
  sched:[[5,5,'prep','Melt the butter, mix with the crumbs and press into the bottom of 8 small jars.'],
   [6,6,'prep','Beat the softened cream cheese smooth, then beat in the yogurt, pudding mix, maple and vanilla.'],
@@ -4211,7 +4211,7 @@ const BY_ID = Object.fromEntries(RECIPES.map(x=>[x.id,x]));
 const PHOTO_IDS = new Set(Object.keys(kitchenNotes));
 const SOURCES = {kitchen:'Le Chef kitchen',prep:'Sunday prep',fitfoodie:'Fit Foodie Cookbook',recipebook:'Recipe Book',classic:'Le Chef classics'};
 function sourceOf(x){if(x.prep)return 'prep';if(x.id.startsWith('ff-'))return 'fitfoodie';if(x.id.startsWith('rb-'))return 'recipebook';if(/^(kitchen|sweet)-/.test(x.id)||PHOTO_IDS.has(x.id))return 'kitchen';return 'classic';}
-function photoOf(x){const f=kitchenNotes[x.id]?.[0];return f?'shared/chef-'+f+'.webp':'';}
+function photoOf(x){const f=x.prep?.photo||kitchenNotes[x.id]?.[0];return f?'shared/chef-'+f+'.webp':'';}
 function planPhoto(plan){return plan?.photo?'shared/chef-'+plan.photo+'.webp':'';}
 function titleOf(x){return String(x.name).replace(/\b([A-Z]{2,})\b/g,(m)=>/^(BBQ|BLT|PB|NY|XL)$/.test(m)?m:m.charAt(0)+m.slice(1).toLowerCase()).replace(/\s+/g,' ').trim();}
 function parseMins(s){const m=/(\d+)\s*(h|hr|hour)?/i.exec(String(s||''));if(!m)return 0;return m[2]?+m[1]*60:+m[1];}

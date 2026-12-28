@@ -32,6 +32,7 @@ test('the library keeps every earlier recipe and adds the prep components with u
   assert(c.run('PREP_PLANS.length')>=23,'at least 23 prep plans');
   for(const plan of c.json('PREP_PLANS'))assert(['chicken','beef','pork','lamb','seafood'].includes(plan.main),plan.id+' has a main protein for the filters');
   for(const plan of c.json('PREP_PLANS'))assert(plan.photo&&existsSync(new URL('../../shared/chef-'+plan.photo+'.webp',import.meta.url)),plan.id+' has a photo');
+  for(const id of c.json('[...PREP_ADDONS.breakfast,...PREP_ADDONS.dessert]')){const ph=c.run('PREP_BY_ID['+JSON.stringify(id)+'].photo');assert(ph&&existsSync(new URL('../../shared/chef-'+ph+'.webp',import.meta.url)),id+' has a photo');}
   for(const plan of c.json('PREP_PLANS'))for(const m of plan.meals)for(const id of m.uses)assert(plan.components.includes(id),plan.id+' meal '+m.key+' uses its own components');
 });
 
