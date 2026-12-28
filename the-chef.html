@@ -3743,7 +3743,7 @@ function metaLine(l){
   const bits=[];if(l.time)bits.push(minutes(l.time));
   if(Number.isFinite(l.x.protein)&&l.x.protein>0)bits.push(l.x.protein+' g protein');
   else if(l.x.servings&&l.x.portionUnit!=='batch')bits.push(plural(yieldOf(l.x),'serving'));
-  if(l.x.prep)bits.push('keeps '+l.x.prep.keeps.fridge+' days');
+  if(l.x.prep)bits.push(l.x.prep.keeps.freezeAll?'freezes 3 months':'keeps '+l.x.prep.keeps.fridge+' days');
   return bits.join(' · ');
 }
 function recipeRow(l){
@@ -3957,7 +3957,7 @@ function sheetRecipe({id,date,meal}){
   facts.push([x.portionUnit==='batch'?'Makes':'Serves',x.yieldLabel&&x.portionUnit==='batch'?String(base)+' portions':String(base)]);
   if(x.protein)facts.push(['Protein',x.protein+' g']);
   if(x.cal)facts.push(['Calories',String(x.cal)]);
-  if(x.prep)facts.push(['Keeps',x.prep.keeps.fridge+' days']);
+  if(x.prep)facts.push(['Keeps',x.prep.keeps.freezeAll?'3 months frozen':x.prep.keeps.fridge+' days']);
   h+='<dl class="facts">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
   if(facts.some(f=>f[0]==='Protein'))h+='<p class="fine">Nutrition is per serving'+(x.prep||x.estimated?', estimated from the ingredients':'')+'.</p>';
   const pickLabel=ui.pick?'Add to '+slotPhrase(ui.pick.date,ui.pick.meal):'Add to week';
@@ -3975,7 +3975,7 @@ function sheetRecipe({id,date,meal}){
     h+='<ol class="steps">'+x.steps.map((s,i)=>'<li><button class="step'+(done[i]?' done':'')+'" data-act="step" data-id="'+esc(id)+'" data-i="'+i+'" aria-pressed="'+!!done[i]+'"><span class="step-n">'+(i+1)+'</span><span class="step-text">'+(x.stepTitles?.[i]?'<b>'+esc(x.stepTitles[i])+'</b> ':'')+esc(s)+'</span></button></li>').join('')+'</ol>';
     h+='<p class="fine">Tap a step to tick it off. The screen stays awake while this is open, where your browser allows it.</p>';
   }else{
-    if(x.prep)h+='<div class="keeps"><div>'+ICON.fridge+'<span><b>Fridge</b>'+x.prep.keeps.fridge+' days</span></div><div>'+ICON.snow+'<span><b>Freezer</b>'+(x.prep.keeps.freeze?'Up to 3 months':'Does not freeze well')+'</span></div></div>'+(x.prep.reheat?'<h3 class="sub-head">Reheat</h3><p>'+esc(x.prep.reheat)+'</p>':'')+(x.prep.tip?'<h3 class="sub-head">Tip</h3><p>'+esc(x.prep.tip)+'</p>':'');
+    if(x.prep)h+='<div class="keeps"><div>'+ICON.fridge+'<span><b>Fridge</b>'+plural(x.prep.keeps.fridge,'day')+'</span></div><div>'+ICON.snow+'<span><b>Freezer</b>'+(x.prep.keeps.freeze?'Up to 3 months':'Does not freeze well')+'</span></div></div>'+(x.prep.reheat?'<h3 class="sub-head">Reheat</h3><p>'+esc(x.prep.reheat)+'</p>':'')+(x.prep.tip?'<h3 class="sub-head">Tip</h3><p>'+esc(x.prep.tip)+'</p>':'');
     else if(note)h+='<h3 class="sub-head">'+esc(note[1]+' · '+note[2])+'</h3><p>'+esc(note[3])+'</p>';
   }
   if(Array.isArray(x.notes)&&x.notes.length&&view!=='notes')h+='<details class="disclosure"><summary>Notes from the source</summary>'+x.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</details>';
