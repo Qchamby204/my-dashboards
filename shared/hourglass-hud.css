@@ -101,11 +101,10 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] .atlas-page-dock .a
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] .atlas-page-dock .atlas-page-item[aria-current="page"]::after {content:"";position:absolute;left:28%;right:28%;bottom:3px;height:2px;border-radius:2px;background:var(--hud-hue);box-shadow:0 0 10px var(--hud-hue);}
 @media(prefers-contrast:more) {html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] .atlas-page-dock.core-glass-nav {border-width:2px!important;}}
 @media(prefers-reduced-motion:no-preference) {
-  html[data-atlas-app="the-hourglass"] #app .hud-warp-right {animation:hg-warp-r .6s cubic-bezier(.2,.8,.2,1);}
-  html[data-atlas-app="the-hourglass"] #app .hud-warp-left {animation:hg-warp-l .6s cubic-bezier(.2,.8,.2,1);}
-  html[data-atlas-app="the-hourglass"] #app .hourglass-opening:is(.hud-warp-right,.hud-warp-left) h1 {animation:hud-glitch .5s steps(2) 1;}
-  html[data-atlas-app="the-hourglass"] #app .hud-rise {animation:hg-rise .7s cubic-bezier(.2,.8,.2,1) var(--hud-d,0ms) backwards;}
-  html[data-atlas-app="the-hourglass"] #app :is(.bar,.hg-meter).hud-fill>i {animation:hg-fill 1.1s cubic-bezier(.2,.8,.2,1);}
+  html[data-atlas-app="the-hourglass"] #app .hud-warp-right {animation:hg-warp-r .32s cubic-bezier(.2,.8,.2,1);}
+  html[data-atlas-app="the-hourglass"] #app .hud-warp-left {animation:hg-warp-l .32s cubic-bezier(.2,.8,.2,1);}
+  html[data-atlas-app="the-hourglass"] #app .hud-rise {animation:hg-rise .45s cubic-bezier(.2,.8,.2,1) var(--hud-d,0ms) backwards;}
+  html[data-atlas-app="the-hourglass"] #app :is(.bar,.hg-meter).hud-fill>i {transform-origin:left center;animation:hg-fill .7s cubic-bezier(.2,.8,.2,1);}
   html[data-atlas-app="the-hourglass"] #app .hud-decoding {color:var(--hud-hue,#ffc44d);text-shadow:0 0 10px var(--hud-hue,#ffc44d);font-variant-numeric:tabular-nums;}
 }
 @keyframes hud-view-in {0%{clip-path:inset(0 0 100% 0);filter:brightness(1.8);}70%{clip-path:inset(0 0 0 0);filter:brightness(1.15);}100%{clip-path:inset(0 0 0 0);filter:none;}}
@@ -155,10 +154,11 @@ html[data-atlas-app="the-hourglass"] #app .hud-wall {position:absolute;cursor:po
 
 /* HUD-native Hourglass (shared/hourglass-hud.js). Entrance motion uses opacity,
    clipping and light only, so nothing shifts layout. */
-@keyframes hg-warp-r {0%{clip-path:inset(0 0 0 100%);opacity:.2;filter:brightness(2.2) blur(2px);}55%{clip-path:inset(0 0 0 0);opacity:1;filter:brightness(1.25);}100%{clip-path:inset(0 0 0 0);filter:none;}}
-@keyframes hg-warp-l {0%{clip-path:inset(0 100% 0 0);opacity:.2;filter:brightness(2.2) blur(2px);}55%{clip-path:inset(0 0 0 0);opacity:1;filter:brightness(1.25);}100%{clip-path:inset(0 0 0 0);filter:none;}}
-@keyframes hg-rise {0%{opacity:0;clip-path:inset(0 0 100% 0);filter:brightness(2) blur(1px);}60%{opacity:1;clip-path:inset(0 0 0 0);filter:brightness(1.15);}100%{clip-path:inset(0 0 0 0);filter:none;}}
-@keyframes hg-fill {0%{clip-path:inset(0 100% 0 0);filter:brightness(2.2);}70%{clip-path:inset(0 0 0 0);filter:brightness(1.3);}100%{clip-path:inset(0 0 0 0);filter:none;}}
+/* Motion moves only opacity and position, so the phone composites it and nothing is cut off mid-way. */
+@keyframes hg-warp-r {0%{opacity:0;transform:translateX(14px);}100%{opacity:1;transform:none;}}
+@keyframes hg-warp-l {0%{opacity:0;transform:translateX(-14px);}100%{opacity:1;transform:none;}}
+@keyframes hg-rise {0%{opacity:0;transform:translateY(10px);}100%{opacity:1;transform:none;}}
+@keyframes hg-fill {0%{transform:scaleX(0);}100%{transform:none;}}
 @media(forced-colors:active) {
   html[data-atlas-app="the-hourglass"] :is(.hud-rise,.hud-warp-left,.hud-warp-right,.hud-fill>i) {animation:none!important;}
   html[data-atlas-app="the-hourglass"] .hud-decoding {color:inherit;text-shadow:none;}

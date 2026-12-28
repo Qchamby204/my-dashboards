@@ -421,7 +421,9 @@
   // Figures: short numbers, percentages, years and "N days away" style counts.
   const FIGURE = /^(?:[\d][\d,.]*\s?(?:%|y)?|\d[\d,]*\s+(?:days?|weeks?|years?)(?:\s+(?:away|left))?)$/i;
   const decoding = new WeakSet();
+  // Figures appear as they are: a scrambling readout showed wrong numbers for a moment.
   function decode(scope) {
+    return;
     for (const el of scope.querySelectorAll('strong,b,span,div,p')) {
       if (el.children.length || decoding.has(el) || el.closest('.grid-wrap,.hud-telemetry,.hud-reactor,input,select,textarea')) continue;
       const text = el.textContent.trim();

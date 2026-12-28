@@ -39,9 +39,15 @@
       };
       return '<svg class="hourglass-title-art" viewBox="0 0 352 220" aria-hidden="true" focusable="false"><circle cx="305" cy="29" r="4" fill="#e6c38b" opacity=".4"/><path d="M25 199h302" stroke="#e6c38b" stroke-opacity=".23"/>'+scenes[kind]+'</svg>';
     }
+    // A compact title card: the page name, one line of perspective and a small scene.
+    // The data follows straight after it, so the first screen is the real instrument.
+    function openingLine(kind){
+      if(kind==='reckon'){const left=Math.max(0,Math.round(healthyAge()-ageNow()));return left+' '+(left===1?'summer':'summers')+' left if you reach '+healthyAge()+'.';}
+      return {weeks:'Make this chapter count.',climb:'When you reach your target, and what each step pays.',setup:'Your dates, milestones and the people who share your years.'}[kind];
+    }
     function opening(kind){
-      const copy={weeks:['Your time in view','Make this chapter count','See your weeks, keep important dates in view, and make room for what matters.','View your weeks'],reckon:['A wider perspective','Time worth spending','Put your chosen horizon, milestones and shared years into perspective.','See the perspective'],climb:['Your next milestone','The climb ahead','Explore how your starting point, new assets and growth assumptions shape the path to your target.','Review your assumptions'],setup:['Make it yours','The dates that matter','Keep your birth date, planning horizon, milestones and bonds together.','Edit your dates']}[kind];
-      return '<section class="hourglass-opening" data-opening="'+kind+'" aria-labelledby="hourglass-opening-title"><div class="hourglass-opening-rail">'+copy[0]+'</div><div class="hourglass-opening-face"><h1 id="hourglass-opening-title">'+copy[1]+'</h1>'+openingArtwork(kind)+'<p>'+copy[2]+'</p></div><div class="hourglass-opening-footer"><button type="button" class="btn" data-hourglass-jump="'+kind+'">'+copy[3]+'</button></div></section>';
+      const copy={weeks:['Your time in view','Weeks'],reckon:['A wider perspective','Reckoning'],climb:['Your next milestone','The Climb'],setup:['Make it yours','Setup']}[kind];
+      return '<section class="hourglass-opening hourglass-opening-compact" data-opening="'+kind+'" aria-labelledby="hourglass-opening-title"><div class="hourglass-opening-rail">'+copy[0]+'</div><div class="hourglass-opening-face"><h1 id="hourglass-opening-title">'+copy[1]+'</h1>'+openingArtwork(kind)+'<p>'+esc(openingLine(kind))+'</p></div></section>';
     }
     hourglassOverview=function(){return opening('weeks');};
     viewReckon=function(){return opening('reckon')+'<div id="hourglass-reckon-content">'+originalReckon()+'</div>';};

@@ -35,7 +35,7 @@
 <meta name="apple-mobile-web-app-title" content="Hourglass">
 <meta name="theme-color" content="#efeae3">
 <script src="shared/atlas-theme.js?v=b2d55b971922"></script>
-<script src="shared/hourglass-enhancements.js?v=5d0cc5fe298f" defer></script>
+<script src="shared/hourglass-enhancements.js?v=4af209310f32" defer></script>
 <style>
 :root{--bg:#0c0e1a;--panel:#141830;--panel2:#1a1f3a;--txt:#eef0fb;--muted:#8089a8;--dim:#6f7798;
   --line:rgba(120,130,180,.16);--gold:#f0b73e;--gold2:#f6cf6a;--green:#2fd180;--green2:#9af0c6;
@@ -123,9 +123,9 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=b1816ff2deed"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=55d2d9506e0f"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=7fe4671b2777" defer></script>
-<script src="shared/hourglass-hud.js?v=6576982697b6" defer></script>
+<script src="shared/hourglass-hud.js?v=fdd7f30986ad" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=5c63879be971">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -657,7 +657,7 @@ function viewWeeks(){
     +'<button type="button" class="hgx-jump" data-wall-to="-1">Now</button>'
     +'<button type="button" class="hgx-jump retire" data-wall-to="'+R+'">Retire</button>'
     +'<button type="button" class="hgx-jump" data-wall-to="'+Math.min(H,120)+'">Age '+Math.min(H,120)+'</button></div>';
-  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Slide the rail on the right to travel through the years. Tap a week to read it.</span></div>';
+  h+='<div class="hgx-readout" id="hgxReadout" aria-live="polite"><span class="hgx-hint">Tap a week to read it. Drag the rail to move through the years.</span></div>';
   h+='<div class="hgx-legend">'
     +'<span><i class="k-now"></i>This week</span>'
     +(hasMile?'<span><i class="k-mile"></i>Milestone</span>':'')
@@ -665,7 +665,7 @@ function viewWeeks(){
     +'<span><i class="k-retire"></i>Retirement</span>'
     +(hasGoal?'<span><i class="k-goal"></i>The Climb</span>':'')
     +'</div>';
-  h+='<button class="btn" id="makeWall" style="width:100%;margin-top:14px">Make a lock screen wallpaper</button>';
+  h+='<button class="btn line" id="makeWall" style="width:100%;margin-top:14px">Make a lock screen wallpaper</button>';
   h+='</section>';
 
   /* the timeline: what is ahead, in order, with the distance to each */
@@ -1288,8 +1288,6 @@ function viewSetup(){
     });
   }
   h+='<button class="addbtn" id="addMile" style="margin-top:11px">+ Add a milestone</button>';
-  h+='<button class="btn line sm" type="button" data-glance-connect style="width:100%;min-height:44px;margin-top:12px">Glance widget</button>';
-  h+='<button class="btn line sm" type="button" data-atlas-cloud-open style="width:100%;min-height:44px;margin-top:8px">Cloud sync</button>';
   h+='</div>';
 
   /* companions */
@@ -1314,6 +1312,12 @@ function viewSetup(){
   }
   h+='<button class="addbtn" id="addComp" style="margin-top:11px">+ Add a bond</button>';
   h+='</div>';
+
+  /* connections: the Home Screen widget and sync sit together, apart from the dates */
+  h+='<div class="panel fadeUp hourglass-connections"><div class="eyebrow" style="margin-bottom:4px">Connections</div>'
+    +'<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:6px">Show your weeks on the Glance widget, or keep this device in sync.</div>'
+    +'<button class="btn line sm" type="button" data-glance-connect style="width:100%;min-height:44px;margin-top:6px">Glance widget</button>'
+    +'<button class="btn line sm" type="button" data-atlas-cloud-open style="width:100%;min-height:44px;margin-top:8px">Cloud sync</button></div>';
 
   h+='<div class="panel fadeUp" style="border-color:rgba(240,98,138,.25)">';
   h+='<button class="btn line sm" id="resetAll" style="width:100%;color:var(--rose);border-color:rgba(240,98,138,.35)">Reset everything</button>';
