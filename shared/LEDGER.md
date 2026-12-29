@@ -14,7 +14,7 @@ Each habit can be an ongoing practice, a milestone, or an actual deadline. Pract
 
 Lasting totals include saved past records, undated legacy history, and remembered weekly catch-up. Recent weekly rhythm is shown separately. Future-dated entries do not count yet. Earned achievements remain claimed after smaller weeks, goal changes, or Undo. Archived season settings remain available in backups.
 
-Today holds the complete daily habit card deck and nothing else. It opens on the first habit without an answer for that date, and saving a card moves to the next unanswered one. Cards and List both include every enabled habit; choosing a focus never hides a habit. Inactive cards are excluded from keyboard and screen-reader navigation. Board Work and LinkedIn Strategy are retired. Their historical entries stay in backups. Content Schedule uses the existing YouTube Strategy records and counts each day once across all formats.
+Today holds the complete daily habit card deck and nothing else. It opens on the first habit without an answer for that date, and saving a card moves to the next unanswered one. Cards and List both include every enabled habit; choosing a focus never hides a habit. Inactive cards are excluded from keyboard and screen-reader navigation. Board Work, LinkedIn Strategy, No Social Media, Chambers Wealth and Content Schedule (stored as YouTube Strategy) are retired. Their past entries keep their XP and stay in backups. A value left with no habits, such as Wealth, keeps its level.
 
 Every card and list row shows this week against the habit's own target: seven day marks (Monday first) and a count. "Needs today" appears only when the target is still reachable and every remaining day is required. A target that can no longer be reached stays a plain count. Progress repeats this for every habit under **This week against target**, with the last four full weeks and any focus habit tagged. XP only rises, so this panel is where a slipping habit shows.
 
@@ -26,9 +26,9 @@ Saving a day or tapping Mark done both compare awards before and after, and befo
 
 Blank days are unknown. A dated check-in can explicitly record "Didn't do" or return to unknown. Quick catch-up records a whole remembered weekly total and optionally completed-day count. It adds only the difference above individually dated entries, so filling in those dates later does not double count. It does not invent daily dates or streaks.
 
-## No Social Media
+## Screen time
 
-Check off No Social Media manually after a day away from social media. Past screen-time check-ins retain their original meaning and XP. Existing schedules and weekly focus selections show the new habit, and saved plans omit Board Work.
+No Social Media was retired on December 28, 2026. Past check-ins keep their XP, and saved plans omit it.
 
 The optional screen-time timer still tracks scrolling and gaming, with a 60-minute reference point. Timer sessions, manual totals and Discern imports are independent of the habit. A session crossing midnight splits its recorded minutes by local date.
 

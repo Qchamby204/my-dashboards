@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","ledger-enhancements.js":"c36fb4de9eb5"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","ledger-enhancements.js":"44fb547f2dfd"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -197,7 +197,7 @@ var DEFAULT_SHORT = {"Run / Work Out":"Workouts Complete","Walk Hud":"Walk Hudso
 var HCFG, HABITS, PILLARS, HABIT_PILLAR, SHORT;
 var userModel = {renames:{},moves:{},hidden:{},added:[],crit:{}};
 function cloneObj(o){ return JSON.parse(JSON.stringify(o)); }
-function retiredHabit(h){ return ["LinkedIn Strategy","Board Work","Screen Discipline","Sleep"].includes(h); }
+function retiredHabit(h){ return ["LinkedIn Strategy","Board Work","Screen Discipline","Sleep","No Social Media","Chambers Wealth","YouTube Strategy"].includes(h); }
 function rebuildModel(){
   HCFG = cloneObj(DEFAULT_HCFG);
   SHORT = cloneObj(DEFAULT_SHORT);
@@ -1689,7 +1689,7 @@ function uiErr(msg){ var e=document.getElementById("uiErr"); if(e) e.textContent
 
 </script>
 <script src="shared/atlas-refinements.js?v=810719e1cc3f" defer></script>
-<script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
+<script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 <script src="shared/glance-widget.js?v=da67848dde9f" defer></script>
 </body>

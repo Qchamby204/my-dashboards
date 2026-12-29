@@ -232,9 +232,11 @@
     revise('Streak Keeper','Reach a 7-day active streak',d=>d.streak.longest>=7);
     revise('Perfect Day','Log every enabled habit in a day',d=>HABITS.length>0&&d.days.some(day=>HABITS.every(h=>day.units[h]>0)));
     revise('Ahead of Pace','Build progress on three different days; no deadline',d=>earnedDays(d).length>=3);
-    revise('Five for Five','Record progress across all five values',d=>d.pillars.length===5&&d.pillars.every(p=>p.habits.length>0&&p.exact>0));
-    revise('Renaissance Soul','Every value at Level 10+',d=>d.pillars.length>0&&d.pillars.every(p=>p.habits.length>0&&p.level>=10));
-    revise('In Balance','All values within 6 levels (Level 10+)',d=>d.pillars.length>0&&d.pillars.every(p=>p.habits.length>0&&p.level>=10)&&Math.max(...d.pillars.map(p=>p.level))-Math.min(...d.pillars.map(p=>p.level))<=6);
+    // A value whose habits are all retired keeps its level but no longer blocks these three.
+    const activeValues=d=>d.pillars.filter(p=>p.habits.length>0);
+    revise('Five for Five','Record progress across all five values',d=>d.pillars.length===5&&activeValues(d).length>0&&d.pillars.every(p=>p.exact>0));
+    revise('Renaissance Soul','Every active value at Level 10+',d=>activeValues(d).length>1&&activeValues(d).every(p=>p.level>=10));
+    revise('In Balance','All active values within 6 levels (Level 10+)',d=>{const levels=activeValues(d).map(p=>p.level);return levels.length>1&&levels.every(l=>l>=10)&&Math.max(...levels)-Math.min(...levels)<=6;});
     // The old book description promised 250 pages even when a book's configured size differed.
     revise('First Book','Complete one reading milestone',d=>(d.habit.Read?.chunksDone||0)>=1);
     const extendedMilestones=[
@@ -817,7 +819,7 @@
       for(const [name,target]of [['First Reflection',1],['Pages of Your Own',7]])add(name,notes.length,target,'notes',notes);
       const xp=data.days.map(d=>({date:d.date,amount:Object.keys(data.habit).filter(h=>h!==R.REMOVED).reduce((sum,h)=>sum+(d.units[h]||0)/R.xpUnit(data.habit[h].cfg)*100,0)}));
       for(const [name,level]of [['Double Digits',10],['Quarter Master',25],['Halfway Hero',50],['Closing In',75],['Maxed Out',99]])add(name,data.life.xp,level*R.lifeCost,'XP',xp);
-      for(const p of data.pillars)add(p.title+' Adept',p.level,50,'levels',[]);
+      for(const p of data.pillars)if(p.habits.length)add(p.title+' Adept',p.level,50,'levels',[]);
       rows.push({name:'Life Level '+(data.life.level+1),current:data.life.xp,target:(data.life.level+1)*R.lifeCost,unit:'XP',history:xp});
       return rows;
     }
@@ -912,9 +914,12 @@
       drafts.milestoneName=name;write(DRAFTKEY,JSON.stringify(drafts));
     }
     // Awards tied to a retired habit can no longer be earned. Claimed ones stay in the collection.
-    const retiredAwards={'Sleep':['Well Rested','Rest Adds Up','Recovery Reserve'],'LinkedIn Strategy':['Rainmaker','Pipeline Full','Momentum','Relentless','Triple Threat']};
+    const retiredAwards={'Sleep':['Well Rested','Rest Adds Up','Recovery Reserve'],'LinkedIn Strategy':['Rainmaker','Pipeline Full','Momentum','Relentless','Triple Threat'],
+      'No Social Media':['30 Days Without Social Media','A Hundred Days Away','A Week Away','Half a Year Unplugged'],
+      'Chambers Wealth':['Deep Worker','Practice Rhythm','The Work Compounds','A Hundred Practice Days','A Practice Built Daily'],
+      'YouTube Strategy':['On the Record','Content Engine','In Production','A Body of Work','Channel Builder','Triple Threat']};
     function collectionAwards(earned){
-      const closed=new Set(Object.entries(retiredAwards).filter(([h])=>!HABITS.includes(h)).flatMap(([,names])=>names)),claimed=new Set(earned.map(a=>a.name));
+      const closed=new Set(Object.entries(retiredAwards).filter(([h])=>!HABITS.includes(h)).flatMap(([,names])=>names).concat(PILLARS.filter(p=>!p.habits.length).map(p=>p.title+' Adept'))),claimed=new Set(earned.map(a=>a.name));
       return ACHV.filter(a=>claimed.has(a.name)||!closed.has(a.name));
     }
     const AWARD_PREVIEW=4,openAwardGroups=new Set(),freshAwards=new Set();
@@ -1360,11 +1365,8 @@
     // Project old plans into the current catalogue without rewriting saved templates on load.
     function currentPlan(plan){
       if(!plan)return plan;
-      const hasSocial=plan.items.some(i=>i.key==='No Social Media');
-      const items=plan.items.filter(i=>i.key!=='Board Work'&&!(i.key===R.SCREEN&&hasSocial)).map(item=>{
-        const key=item.key===R.SCREEN?'No Social Media':item.key;
-        return HABITS.includes(key)?{...item,key,name:label(key),emoji:habitEmoji(key)}:item;
-      });
+      const dropped=new Set(['Board Work',R.SCREEN,'No Social Media','Chambers Wealth','YouTube Strategy']);
+      const items=plan.items.filter(i=>!dropped.has(i.key)).map(item=>HABITS.includes(item.key)?{...item,name:label(item.key),emoji:habitEmoji(item.key)}:item);
       return {...plan,items};
     }
     // Settings: edit, widget, sync, reminders, backup and reset, gathered from the tool row the
