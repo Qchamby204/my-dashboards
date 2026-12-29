@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=2f78b50558af">
+<link rel="stylesheet" href="shared/forge-home.css?v=be029b9ba695">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -1224,7 +1224,7 @@ function forgeOverview(st){
   var spct=Math.min(100,st.season/st.goal*100);
   h+='<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
     +'<span class="eyebrow" style="font-size:11px">'+(state.season?.current?'Season · '+SEASON_START_ISO+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31')+'</span>'
-    +'<span class="mono" style="font-size:12.5px;color:'+(st.onPace?"#2fd180":"#f0683e")+'">'+st.season+' / '+st.goal+' · '+(st.onPace?'on pace':'~'+Math.max(1,Math.round(st.expected-st.season))+' behind')+'</span></div>'
+    +'<span class="mono forge-season-pace" style="font-size:12.5px;color:'+(st.onPace?"#2fd180":"#f0683e")+'">'+st.season+' / '+st.goal+' · '+(st.onPace?'on pace':'~'+Math.max(1,Math.round(st.expected-st.season))+' behind')+'</span></div>'
     +'<div class="bartrack" style="height:6px"><div class="fill" style="width:'+spct.toFixed(1)+'%;background:linear-gradient(90deg,#e2a32f,#f6cf6a)"></div>'
     +'<div style="position:absolute;top:-1px;bottom:-1px;left:'+Math.min(100,st.expected/st.goal*100).toFixed(1)+'%;width:2px;background:rgba(255,255,255,.55)" title="on-pace marker"></div></div></div>';
   h+='<div style="display:flex;gap:6px;margin-top:11px">';

@@ -10,9 +10,17 @@ html[data-atlas-app="workout-forge"] #app .forge-season>.forge-season-summary{ma
 html[data-atlas-app="workout-forge"] #app .forge-season>.forge-season-summary h2{display:none}
 html[data-atlas-app="workout-forge"] #app .forge-season>.forge-season-summary p{margin:0;font-size:.875rem;color:var(--neo-muted,inherit)}
 /* Goal plans sit with the workouts they replace. */
-html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans{margin-top:12px}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans{margin:12px 0 0;padding:0 16px;border:1px solid var(--neo-line);border-radius:24px;background:var(--neo-surface)}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans[open]{padding-bottom:16px}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans>summary{list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;min-height:64px;padding:10px 0}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans>summary::-webkit-details-marker{display:none}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans>summary::after{content:"›";grid-column:2;grid-row:1/span 2;font-size:19px;opacity:.6;transition:transform .2s}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans[open]>summary::after{transform:rotate(90deg)}
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans>summary small{grid-column:1;margin:2px 0 0!important}
 /* The suggested day on each split card. */
 html[data-atlas-app="workout-forge"] #app .forge-day-when{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.75rem;line-height:1.5;opacity:.9}
 /* History and tools read as one list. */
 html[data-atlas-app="workout-forge"] #app .forge-tool-row button{box-shadow:none!important;border-radius:0!important}
 html[data-atlas-app="workout-forge"] #app .forge-app-links{margin-top:28px!important}
+/* The pace line reads as a caption, not a second headline. */
+html[data-atlas-app="workout-forge"] #app .forge-season .forge-season-pace{font-family:var(--neo-font)!important;font-size:.875rem!important;font-weight:600!important;letter-spacing:0!important;white-space:nowrap}
