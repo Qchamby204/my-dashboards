@@ -101,11 +101,13 @@ Book, Paycheque, Plan, Goals, Wealth and Review lead with teal/ink title cards, 
 
 Browser checks cover six views across both themes, narrow phones, landscape, doubled text and empty records, plus byte-for-byte record preservation, unchanged income calculations, household save/reload and statement review. Physical iPhone and VoiceOver checks remain separate.
 
-### Herald: a content hub built around one week
+### Herald: a content hub built around the run
 
-December 29 rebuild. The earlier page and all its layers were removed at Quinton's request and replaced by a standalone app, like Le Chef: it loads no suite chrome, page navigation, neumorphism or HUD layers. Home, Scripts, Library, Calendar and Results sit in a sidebar on wide screens and a five-button dock on phones; Film, Slides and Brain are one tap further. The week is fixed: an episode on Tuesday, a LinkedIn post on Wednesday, a story Short on Thursday and an answer Short on Saturday.
+December 29 rebuild, then a second design pass the same day: Quinton called the first flat blue version rudimentary and named Life Ledger and The Hourglass as the standard. The page stays a single file and loads no suite chrome, page navigation or neumorphism. It uses the shared HUD base (`shared/hud-core.*`) for the field, frame and rings, with Chakra Petch headings, JetBrains Mono readouts and Figtree body text.
 
-The look is Quinton's reference: royal-blue glass panels over a soft blue silk background in dark mode, the same shapes on pale blue in light mode, Figtree throughout. Blue is the only accent; green, amber and red carry state and always come with words. The prompter is plain white on black.
+Desk leads with a midnight signal panel: a wireframe horn drawn on canvas, one ring per content pillar, the written count and pillar tiles. Beside it sits the next piece with one primary action, then the day’s line-up. The run follows: progress by step, and a wall with one row per week receding into the distance and one lit cell per piece. Colour is the pillar (or the format when there are no pillars), light is the step. The wall is a slider for keyboards and screen readers, and the selected day is always written out below it. Other pages open with a short midnight title card. Navigation is a floating glass dock: eight places on wide screens, five on phones with Film, Slides and Brain on the Desk. Content sits on solid cut-corner panels. Every figure shown is real.
+
+The week is an episode on Tuesday, a LinkedIn post on Wednesday, a story Short on Thursday and an answer Short on Saturday. A campaign file can set a daily rhythm instead: an episode and both Shorts every day.
 
 A review approval belongs to the exact title, hook, script and slides. Any edit sends the piece back to review, and nothing reaches Film without it. Do not weaken this.
 
