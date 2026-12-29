@@ -63,9 +63,14 @@ topics. Restore refuses a practiced topic, and the weekly prompt lists up to 60 
 them so the assistant avoids repeats. Repeat & compare in Progress is the
 deliberate way to redo one.
 
-## Topic bank edition 2
+## Topic bank editions
 
-A saved bank without `edition: 2` is read with expired built-in questions removed
+A saved bank below the current `BANK_EDITION` is read with expired built-in questions removed
 and the new lasting questions added. It is written only when the person next saves
 a topic change. New feeds are switched on in memory in the same way, with a
 `feeds-2` marker in `mc_catsEnabled` once saved, so switching one off sticks.
+
+Edition 3 (December 29, 2026) removes 30 built-in questions that were outdated,
+repeated by a big idea or another feed, or too narrow for conversation. It also
+clears the November 27 news edition from saved banks. Practice history and
+hand-written topics are untouched.
