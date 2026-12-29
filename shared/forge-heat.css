@@ -118,3 +118,13 @@ html[data-atlas-app="workout-forge"] #app .fh-hero .fh-toggle button[aria-presse
 html[data-atlas-app="workout-forge"] #app .fh-hero :is(p,span,small,summary,li){text-shadow:none}
 html[data-atlas-app="workout-forge"] #app .fh-chip.is-main{background:#c2410c!important;border-color:#c2410c!important;color:#fff!important}
 html[data-atlas-app="workout-forge"] #app .fh-chip.is-helps{background:rgba(234,88,12,.14)!important;border-color:rgba(234,88,12,.55)!important}
+
+/* Desktop: figures on the left, the story and weekly sets beside them. */
+@media (min-width:960px){
+  html[data-atlas-app="workout-forge"] .fh-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,1fr);column-gap:36px;align-items:start}
+  html[data-atlas-app="workout-forge"] .fh-head{grid-column:1/-1}
+  html[data-atlas-app="workout-forge"] .fh-stage{grid-column:1;grid-row:2/span 5;margin:6px 0 0}
+  html[data-atlas-app="workout-forge"] .fh-hero>:not(.fh-head):not(.fh-stage){grid-column:2}
+  html[data-atlas-app="workout-forge"] .fh-callout{margin-top:18px;font-size:16px}
+  html[data-atlas-app="workout-forge"] .fh-weekly[open]{padding-bottom:4px}
+}
