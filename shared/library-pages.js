@@ -989,6 +989,22 @@ window.ATLAS_LIBRARY_PAGES = Object.freeze({
     "isbn": "9781837583287",
     "source": "https://shop.lonelyplanet.com/products/malta-gozo"
   },
+  "b-14E-01": {
+    "pages": 288,
+    "editionTitle": "The Montessori Baby: A Parent’s Guide to Nurturing Your Baby with Love, Respect, and Understanding",
+    "publisher": "Workman Publishing Company",
+    "year": "May 11, 2021",
+    "isbn": "9781523512409",
+    "source": "https://www.hachettebookgroup.com/titles/simone-davies/the-montessori-baby/9781523512409/"
+  },
+  "b-14E-02": {
+    "pages": 256,
+    "editionTitle": "The Montessori Toddler: A Parent’s Guide to Raising a Curious and Responsible Human Being",
+    "publisher": "Workman Publishing Company",
+    "year": "Mar 19, 2019",
+    "isbn": "9781523506897",
+    "source": "https://www.hachettebookgroup.com/titles/simone-davies/the-montessori-toddler/9781523506897/"
+  },
   "b-unassigned-01": {
     "pages": null,
     "issue": "No reliable matching edition was located. Check your copy."
