@@ -353,3 +353,12 @@ test('a pasted review supplies the saved score, and without one the self-score s
  h.run('finishDrill()');assert.equal(h.run('S.reps[0].score'),58);assert.equal(h.run('S.reps[0].scoreOrigin'),'assistant');assert.equal(h.run('S.reps[0].rubricScores'),undefined);
  const self=boot();self.begin();self.run('finishDrill()');assert.equal(self.run('S.reps[0].scoreOrigin'),'self');
 });
+test('edition 3 clears outdated topics from a saved bank and keeps hand-written ones and history',()=>{
+ const news=boot().run('FEATURED_WEEK.topics.municipal[0]'),gone='Property tax increases vs. service levels';
+ const bank=JSON.stringify({schemaVersion:1,edition:2,updatedAt:'2026-12-01T00:00:00Z',categories:{municipal:[news,gone,'My own city question?'],federal:[boot().run('FEATURED_WEEK.topics.federal[0]')]}});
+ const h=boot({records:{mc_topicBank:bank,mc_catsEnabled:'["feeds-2","municipal","federal"]',mc_reps:JSON.stringify([rep(gone)])}});
+ assert.equal(offered(h,news),false);assert.equal(offered(h,gone),false);assert.equal(offered(h,'My own city question?'),true);
+ assert.equal(h.run("effectiveItems('federal').length")>0,true,'a feed holding only old news falls back to its lasting topics');
+ assert.equal(h.run('S.reps.length'),1);assert.equal(h.storage.get('mc_topicBank'),bank);
+ assert.equal(h.run('Object.values(DEFAULT_TOPICS).flatMap(v=>v.items).some(t=>EXPIRED_TOPICS.includes(t))'),false);
+});

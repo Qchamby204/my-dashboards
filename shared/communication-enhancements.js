@@ -379,8 +379,12 @@
     // join. It is written only when the person next saves a topic change.
     function currentEdition(bank){
       if(bank.edition>=BANK_EDITION)return bank;
-      const expired=new Set(EXPIRED_TOPICS.map(normT));
-      for(const [cat,items]of Object.entries(bank.categories))bank.categories[cat]=uniqueTopics([...items.filter(t=>!expired.has(normT(t))),...(cat==='custom'?[]:editionTopics(cat))]);
+      // The November 27 news edition has aged out with the expired built-ins.
+      const expired=new Set([...EXPIRED_TOPICS,...Object.values(FEATURED_WEEK.topics).flat()].map(normT)),added=!(bank.edition>=2);
+      for(const [cat,items]of Object.entries(bank.categories)){
+        const kept=items.filter(t=>!expired.has(normT(t)));
+        bank.categories[cat]=uniqueTopics([...kept,...(cat==='custom'||!added?[]:editionTopics(cat)),...(!kept.length&&items.length&&cat!=='custom'?DEFAULT_TOPICS[cat].items:[])]);
+      }
       bank.edition=BANK_EDITION;return bank;
     }
     function validateTopicBank(value){

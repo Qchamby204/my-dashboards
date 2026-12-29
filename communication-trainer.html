@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","communication-enhancements.js":"4dc1e38fbbed"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","communication-enhancements.js":"5701b1b32d09"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -378,34 +378,26 @@ const FEATURED_WEEK = {label:'Nov 27, 2026', topics:{
 }};
 const DEFAULT_TOPICS = {
  municipal: {name:'Municipal issues', items:[
-  'Housing affordability and zoning reform in your city',
   'Public transit funding and service cuts',
   'Homeless encampments: enforcement vs. supportive housing',
-  'Property tax increases vs. service levels',
   'Bike lanes and road space debates',
-  'Downtown revitalization after remote work',
+  'Downtown revitalization after remote work'
  ]},
  provincial: {name:'Provincial issues', items:[
-  'Healthcare wait times and private delivery debates',
   'How much independence should a province have?',
   'Education funding and curriculum debates',
-  'Why is it hard to trade between provinces?',
-  'Provincial carbon policy vs. federal rules',
+  'Why is it hard to trade between provinces?'
  ]},
  federal: {name:'Federal issues', items:[
-  'The housing crisis: can the federal government actually fix supply?',
-  'Cost of living and grocery prices as the #1 voter issue',
   'Tariffs and the Canada–US trade relationship',
-  'Crime policy: bail reform and public safety',
-  'China as Canada’s biggest security threat, overblown or underrated?',
-  'Immigration levels vs. housing and healthcare capacity',
+  'Crime policy: bail reform and public safety'
  ]},
  world: {name:'World affairs', items:[
   "How do sanctions work, and when do they fail?",
   "What does NATO membership ask of Canada?",
   "Why do ceasefires break down?",
   "What does China want from its trading partners?",
-  "How do shipping disruptions reach Canadian households?",
+  "How do shipping disruptions reach Canadian households?"
  ]},
  sports: {name:'Sports', items:[
   "What makes a team worth following when it loses?",
@@ -415,75 +407,56 @@ const DEFAULT_TOPICS = {
   "Should cities help pay for arenas?",
   "What would make women’s professional sport grow faster?",
   "How would you explain offside to someone new to hockey?",
-  "Which athlete changed their sport the most?",
+  "Which athlete changed their sport the most?"
  ]},
  popculture: {name:'Pop culture', items:[
-  "AI-generated celebrity performances, cool or creepy?",
   "Which film or show would you make everyone watch, and why?",
   "Does streaming make music better or worse?",
   "Can you separate the art from the artist?",
   "Which Canadian artist deserves a bigger audience?",
-  "Why do sequels and remakes keep winning?",
+  "Why do sequels and remakes keep winning?"
  ]},
  biztech: {name:'Business & tech', items:[
   'AI agents doing real work, which jobs change first?',
-  'Interest rates and whether housing ever gets affordable',
-  'Tariffs reshaping supply chains',
-  'The four-day workweek: momentum or mirage?',
-  'Streaming bundles, did we just reinvent cable?',
+  'The four-day workweek: momentum or mirage?'
  ]},
  evergreen: {name:'Evergreen', items:[
   'Is social media a net positive for society?',
   'Remote vs. office work',
   'Should voting be mandatory?',
   'The best advice you ever ignored',
-  'What schools should teach but don’t',
-  'Cash vs. cashless society',
+  'Cash vs. cashless society'
  ]},
  dimensional: {name:'Dimensional & evidence', items:[
   'Why market prices are hard to outguess (the point-spread problem)',
-  'SPIVA: roughly 9 in 10 active funds trail over 15–20 years',
   'Winners don’t repeat: why last year’s top fund is a trap',
-  'The value premium: why cheap-relative-to-book should keep paying',
-  'The profitability premium, and why it isn’t already priced away',
-  'Small caps: risk story or free lunch?',
-  'Index reconstitution: the hidden cost Dimensional was built to avoid',
-  'Flexible daily trading vs. tracking a list: the implementation edge',
-  'Securities lending: the quiet basis points',
   'Missing the market’s 10 best days, and why they hide inside the worst weeks',
   'Tracking the S&P vs. owning the whole market: the FOMO conversation',
   'Why discipline, not forecasting, is the advisor’s real product',
-  '2008 and 2020: what staying invested actually took',
-  'Fama, French, and a Nobel: why the research pedigree matters',
+  '2008 and 2020: what staying invested actually took'
  ]},
  wealthplan: {name:'Wealth planning', items:[
   'Deemed disposition: the CRA sells everything the day you die',
-  'The spousal rollover: deferring the final tax bill',
   'RRIFs at death: the giant final paycheque problem',
   'Manitoba killed probate fees, so what is probate still about?',
   'Joint accounts with adult kids: convenience or grenade?',
   'Donating securities in-kind: kill the gain, keep the credit',
-  'Testamentary trusts: control from beyond, when it’s warranted',
   'Powers of attorney: the document people regret not having',
   'The cottage succession problem: tax, fairness, and feelings',
   'Blended families: where default estate law goes wrong',
-  'Life insurance as estate liquidity, not as an investment',
   'Business owners: why the corp changes every planning answer',
-  'RESP and RDSP: the matched money most families leave behind',
+  'RESP and RDSP: the matched money most families leave behind'
  ]},
  objections: {name:'Client objections', items:[
   '“I can buy XEQT for 0.20%, why pay you 1%?”',
   '“My buddy doubled his money on Nvidia, why aren’t we picking stocks?”',
   '“Markets are at all-time highs, I’ll wait for the dip”',
   '“Markets just dropped, shouldn’t we go to cash until it settles?”',
-  '“Why Dimensional and not Vanguard?”',
-  '“GICs pay 4% guaranteed, why take any risk?”',
   '“My bank already gave me a financial plan for free”',
   '“Your fund trailed the S&P 500 the last two years”',
   '“I want to keep some play money for crypto and options”',
   '“My current advisor is a family friend, switching feels disloyal”',
-  '“Can’t I just do this myself with a couple of ETFs?”',
-  '“Fees don’t matter if the returns are good, right?”',
+  '“Fees don’t matter if the returns are good, right?”'
  ]},
 };
 
@@ -632,7 +605,6 @@ const LASTING_TOPICS = {
  ],
  "community": [
   "What makes a nonprofit board effective?",
-  "How should a charity set its CEO’s pay?",
   "What does reconciliation look like in daily life?",
   "Why do people stop volunteering?"
  ],
@@ -662,7 +634,6 @@ const LASTING_TOPICS = {
  ],
  "speaking": [
   "Introduce yourself without your job title",
-  "Give a toast for someone you barely know",
   "Explain your work to a ten-year-old",
   "Answer a question you don’t know the answer to"
  ],
@@ -673,8 +644,7 @@ const LASTING_TOPICS = {
  ],
  "owners": [
   "What do physicians get wrong about incorporating?",
-  "How do you pass a business to one child fairly?",
-  "What makes an accountant want to refer you?"
+  "How do you pass a business to one child fairly?"
  ],
  "ideas": [
   "Is discipline overrated?",
@@ -785,12 +755,12 @@ function bigIdeaOf(text){
 function bigIdeaProgress(){
   return BIG_IDEAS.map(idea=>({...idea,done:idea.steps.map(t=>isRetired(t)),next:idea.steps.findIndex(t=>!isRetired(t))}));
 }
-/* Built-in topics from June 2026 that no longer hold up. Saved topic banks drop
+/* Built-in topics that no longer hold up. Saved topic banks drop
    them once and pick up the lasting topics above; hand-written topics stay. */
-const BANK_EDITION = 2;
+const BANK_EDITION = 3;
 function editionTopics(cat){
   if(['world','sports'].includes(cat)) return DEFAULT_TOPICS[cat].items;
-  if(cat==='popculture') return DEFAULT_TOPICS[cat].items.slice(1);
+  if(cat==='popculture') return DEFAULT_TOPICS[cat].items;
   if(cat==='provincial') return ['How much independence should a province have?','Why is it hard to trade between provinces?'];
   return LASTING_TOPICS[cat]||[];
 }
@@ -807,7 +777,38 @@ const EXPIRED_TOPICS = [
  "Sustainable fashion (\"green glam\") on red carpets",
  "The Bachelorette’s big casting reset",
  "Alberta separatism and provincial autonomy tensions",
- "Interprovincial trade barriers coming down"
+ "Interprovincial trade barriers coming down",
+ /* December 29: outdated, repeated elsewhere, or too narrow for conversation */
+ "Housing affordability and zoning reform in your city",
+ "Property tax increases vs. service levels",
+ "Healthcare wait times and private delivery debates",
+ "Provincial carbon policy vs. federal rules",
+ "The housing crisis: can the federal government actually fix supply?",
+ "Cost of living and grocery prices as the #1 voter issue",
+ "China as Canada’s biggest security threat, overblown or underrated?",
+ "Immigration levels vs. housing and healthcare capacity",
+ "AI-generated celebrity performances, cool or creepy?",
+ "Interest rates and whether housing ever gets affordable",
+ "Tariffs reshaping supply chains",
+ "Streaming bundles, did we just reinvent cable?",
+ "What schools should teach but don’t",
+ "SPIVA: roughly 9 in 10 active funds trail over 15–20 years",
+ "The value premium: why cheap-relative-to-book should keep paying",
+ "The profitability premium, and why it isn’t already priced away",
+ "Small caps: risk story or free lunch?",
+ "Index reconstitution: the hidden cost Dimensional was built to avoid",
+ "Flexible daily trading vs. tracking a list: the implementation edge",
+ "Securities lending: the quiet basis points",
+ "Fama, French, and a Nobel: why the research pedigree matters",
+ "The spousal rollover: deferring the final tax bill",
+ "Testamentary trusts: control from beyond, when it’s warranted",
+ "Life insurance as estate liquidity, not as an investment",
+ "“Why Dimensional and not Vanguard?”",
+ "“GICs pay 4% guaranteed, why take any risk?”",
+ "“Can’t I just do this myself with a couple of ETFs?”",
+ "How should a charity set its CEO’s pay?",
+ "Give a toast for someone you barely know",
+ "What makes an accountant want to refer you?"
 ];
 
 const CATEGORY_SOURCES = {
