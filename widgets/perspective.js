@@ -5,9 +5,9 @@ const API = "https://fdkvbsdmvngajbmtmdjb.supabase.co/rest/v1/rpc/";
 const PUBLIC_KEY = "sb_publishable_47i5YunB-NlWDwjwLkgOBQ_kAqeoMi0"; // public by design, opens nothing without a widget code
 const KEY_NAME = "atlas.perspective.widget.v1", GLANCE_KEY = "atlas.glance.widget.v3";
 const SITE = "https://qchamby204.github.io/my-dashboards/";
-// Tapping opens The Hourglass. To open its Home Screen app instead, make a shortcut that opens it and put its name here.
-const SHORTCUT = "";
-const OPEN = SHORTCUT ? "shortcuts://run-shortcut?name=" + encodeURIComponent(SHORTCUT) : SITE + "the-hourglass.html";
+// iOS gives a widget no way to open a Home Screen web app, and the Safari copy of The Hourglass keeps its own records,
+// which never reach this widget. So a tap opens this script in Scriptable, which shows the same view with the newest data.
+const OPEN = URLScheme.forRunningScript();
 const fm = FileManager.local(), FILE = fm.joinPath(fm.documentsDirectory(), "perspective-v1.json");
 const P = { bg: "#03080d", panel: "#0a1820", line: "#17303d", ink: "#f2fbff", mut: "#86a3b3", dim: "#4d6675", cyan: "#5fe6ff", gold: "#ffc77e" };
 const W = 360;
@@ -279,7 +279,7 @@ function build(v, family, problem) {
   if (family.startsWith("accessory")) return accessory(v, family);
   const w = new ListWidget(); w.setPadding(0, 0, 0, 0);
   w.backgroundImage = paint(v, family, problem);
-  w.url = problem === "NOT_CONNECTED" ? URLScheme.forRunningScript() : OPEN;
+  w.url = OPEN;
   w.addSpacer();
   // Asks iOS to look again in 5 minutes, the shortest gap it honours. iOS treats this as a request, not a promise.
   const midnight = new Date(); midnight.setHours(24, 0, 30, 0);

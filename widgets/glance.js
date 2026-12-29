@@ -1,16 +1,12 @@
-// Glance | what is left today, from Life Ledger, plus your week, Workout Forge and Meridian.
+// Glance | what is left today and how your week is going, from Life Ledger.
 // This widget only reads. Habits are ticked in Life Ledger, which sends its list here.
-// Tapping the widget opens Life Ledger. A shortcut cannot open a Home Screen web app, so it opens the page itself.
+// iOS gives a widget no way to open a Home Screen web app, and the Safari copy of Life Ledger keeps separate,
+// empty records. So a tap opens this script in Scriptable, which shows the same view with the newest data.
 // Your time and your goals live in the Perspective widget now, so Glance stays on today.
 const API = "https://fdkvbsdmvngajbmtmdjb.supabase.co/rest/v1/rpc/";
 const PUBLIC_KEY = "sb_publishable_47i5YunB-NlWDwjwLkgOBQ_kAqeoMi0"; // public by design, opens nothing without the widget code
 const KEY_NAME = "atlas.glance.widget.v3";
 const SITE = "https://qchamby204.github.io/my-dashboards/";
-const OPEN = SITE + "life-ledger.html";
-// Workout Forge and Meridian open the same pages as your first Glance.
-const PANELS = { forge: SITE + "workout-forge.html", meridian: SITE + "meridian.html" };
-// Workout Forge and Meridian come through the same read key your first Glance uses.
-const RELAY = "https://glance-sync-atlas.qchambers123018.chatgpt.site/v1/summary", RELAY_KEY = "atlas.glance.read.v1";
 // Pictures only: glow, icons and lettering. Downloaded once, then kept on this iPhone.
 const ART = SITE + "shared/glance-art.json?v=917f0761b0c4", ART_NAME = "glance-art-917f0761b0c4.json";
 const fm = FileManager.local(), FILE = fm.joinPath(fm.documentsDirectory(), "glance3-v1.json");
@@ -32,7 +28,7 @@ function valid(d) {
 function load() {
   let s = null;
   try { if (fm.fileExists(FILE)) s = JSON.parse(fm.readString(FILE)); } catch {}
-  return { data: valid(s && s.data), at: s && s.at || null, others: s && s.others || null };
+  return { data: valid(s && s.data), at: s && s.at || null };
 }
 async function ask(url, headers, body) {
   const r = new Request(url); r.timeoutInterval = 12; r.headers = headers;
@@ -41,22 +37,11 @@ async function ask(url, headers, body) {
   if (r.response.statusCode !== 200) throw Error(out && out.message === "not connected" ? "NOT_CONNECTED" : "OFFLINE");
   return out;
 }
-// Each part stands alone: one that is missing or malformed leaves the rest in place.
-const whole = n => Number.isInteger(n) && n >= 0;
-function others(r) {
-  const part = f => { try { return f() || null; } catch { return null; } };
-  return {
-    forge: part(() => { const d = r.forge.data; return whole(d.count) && isDay(d.weekStart) && Array.isArray(d.days) && d.days.length === 7 ? { count: d.count, days: d.days.map(Boolean), weekStart: d.weekStart, last: isDay(d.last) ? d.last : null } : null; }),
-    meridian: part(() => { const d = r.meridian.data.days.find(x => x.date === today); return d && whole(d.remaining) && whole(d.completed) ? { day: today, remaining: d.remaining, completed: d.completed } : null; }),
-  };
-}
 async function refresh(s, code) {
   const ledger = ask(API + "glance_board", { apikey: PUBLIC_KEY, "Content-Type": "application/json" }, { p_widget: code })
     .then(r => { s.data = valid(r && r.board); s.at = r && r.at || null; return s.data ? null : "EMPTY"; })
     .catch(e => e.message === "NOT_CONNECTED" ? "NOT_CONNECTED" : "OFFLINE");
-  const relay = !Keychain.contains(RELAY_KEY) ? null : ask(RELAY, { Authorization: "Bearer " + Keychain.get(RELAY_KEY) })
-    .then(r => { s.others = others(r.summaries || {}); }).catch(() => {}); // keeps the last ones
-  const problem = await ledger; await relay;
+  const problem = await ledger;
   if (problem !== "NOT_CONNECTED") fm.writeString(FILE, JSON.stringify(s));
   return problem;
 }
@@ -69,12 +54,11 @@ function view(s) {
   const habits = s.data.habits.map(h => ({ key: h.key || BY_LABEL[h.label] || "*", label: h.label, done: same && h.done })), done = habits.filter(h => h.done).length;
   const week = s.data.week.map((w, i) => sameWeek && (i < weekday || same && i === weekday) ? { ...w } : { done: 0, workout: false });
   if (same) week[weekday] = { ...week[weekday], done };
-  const o = s.others || {}, monday = new Date(noon(today)); monday.setDate(monday.getDate() - weekday);
-  // A workout counts if either app has it, so one that is only ticked in Life Ledger is not lost.
-  const f = o.forge && o.forge.weekStart === iso(monday) ? o.forge : null, days = week.map((w, i) => w.workout || !!(f && f.days[i]));
+  // Workouts are the days you ticked Work out in Life Ledger, so the number always matches what you ticked there.
+  const days = week.map(w => !!w.workout), elapsed = weekday + 1, ticks = week.slice(0, elapsed).reduce((n, w) => n + w.done, 0);
   return { habits, done, total: habits.length, left: habits.length - done, fresh: !same, at: s.at, week,
-    forge: { days, count: Math.max(f ? f.count : 0, days.filter(Boolean).length) },
-    meridian: o.meridian && o.meridian.day === today ? o.meridian : null };
+    forge: { days, count: days.filter(Boolean).length },
+    share: habits.length ? Math.round(100 * ticks / (habits.length * elapsed)) : 0 };
 }
 
 // ---------- Artwork ----------
@@ -144,11 +128,12 @@ function weekBars(c, v, x, y, w, h, letters) {
 }
 // Says something only when it matters. The last change can be hours old and still be right.
 function clock(v, problem) { return problem === "NOT_CONNECTED" ? "Run to connect" : problem ? "Offline" : v.fresh ? "Fresh day" : ""; }
-// Meridian: tasks left, or how many were finished, or that there is no list.
-function tasks(m) {
-  if (!m) return ["–", "Meridian"];
-  if (m.remaining) return [m.remaining, m.remaining === 1 ? "task left" : "tasks left"];
-  return m.completed ? [m.completed, "all done"] : ["–", "no tasks"];
+// This week so far: the share of every habit on every day from Monday to today.
+function share(c, v, x, y, scale, size, labelY, labelSize, labelW, label) {
+  const w = c.word(art.num.violet, v.share, x - size * scale * .42, y, scale, size, "right");
+  c.text("%", x - size * scale * .4, y + size * scale * .18, size * scale * .45, size * scale * .55, "#b9a4ff", "bold");
+  c.text(label, x - labelW, labelY, labelW, labelSize, P.mut, "medium", "right");
+  return w;
 }
 function plain(h, title, detail) { const c = canvas(h); c.line([[0, h / 2], [W, h / 2]], P.bg, h, 1); c.text(title, 20, h / 2 - 26, 320, 26, P.ink, "bold", "center"); c.text(detail, 20, h / 2 + 12, 320, 14, P.mut, "medium", "center"); return c.image(); }
 function paint(v, family, problem) {
@@ -172,10 +157,9 @@ function paint(v, family, problem) {
     c.text(done ? "Day complete" : upNext.label, 176, 28, 168, 24, P.gold, "bold");
     const show = v.habits.slice(0, 16), cols = Math.ceil(show.length / 2), pitch = Math.min(25, 168 / cols), z = pitch / 47;
     show.forEach((h, i) => node(c, h, 176 + pitch * (i % cols + .5), 74 + Math.floor(i / cols) * 25, z, stateOf(h), done));
-    // Two numbers with room to breathe: workouts this week and Meridian's tasks.
-    const [left, words] = tasks(v.meridian);
-    c.word(art.num.mint, v.forge.count, 176, 117, .75, 30, "left"); c.text(v.forge.count === 1 ? "workout this week" : "workouts this week", 176, 141, 86, 10, P.mut);
-    c.word(art.num.violet, left, 344, 117, .75, 30, "right"); c.text(words, 268, 141, 76, 10, P.mut, "medium", "right");
+    // Two numbers with room to breathe: workouts ticked this week, and how much of the week's habits are done.
+    c.word(art.num.mint, v.forge.count, 176, 117, .75, 30, "left"); c.text(v.forge.count === 1 ? "workout ticked this week" : "workouts ticked this week", 176, 141, 92, 10, P.mut);
+    share(c, v, 344, 117, .75, 30, 141, 10, 84, "of habits this week");
     return c.image();
   }
   // The habits run clockwise from the bottom left and leave a gap at the bottom, where the next one is named,
@@ -192,35 +176,19 @@ function paint(v, family, problem) {
   // Top right: your week so far, in the corner the ring leaves free.
   weekBars(c, v, 262, 16, 82, 26, true);
   c.word(art.num.mint, v.forge.count, 17, 325, 1, 30, "left"); c.text(v.forge.count === 1 ? "workout" : "workouts", 17, 354, 70, 11, P.mut);
-  const [left, words] = tasks(v.meridian); c.word(art.num.violet, left, 344, 325, 1, 30, "right"); c.text(words, 274, 354, 70, 11, P.mut, "medium", "right");
-  c.text(done ? "Day complete" : upNext ? "Next: " + upNext.label : "", 96, 350, 168, 15, P.gold, "bold", "center");
+  share(c, v, 344, 325, 1, 30, 354, 11, 70, "of the week");
+  c.text(done ? "Day complete" : upNext ? "Next: " + upNext.label : "", 98, 350, 164, 15, P.gold, "bold", "center");
   return c.image();
 }
 
 // ---------- Widget ----------
-function points() { // size of a large widget on this iPhone, to line up the two tap areas
-  const z = Device.screenSize(), h = Math.round(Math.max(z.width, z.height));
-  return { 956:[378,396], 932:[364,382], 926:[364,382], 896:[360,379], 874:[349,364], 852:[338,354], 844:[338,354], 812:[329,345], 780:[329,345], 736:[348,357], 667:[321,324], 568:[292,311] }[h] || [338, 354];
-}
 function build(v, family, problem) {
   const w = new ListWidget(); w.setPadding(0, 0, 0, 0); w.spacing = 0;
   w.backgroundImage = paint(v, family, problem);
-  const off = problem === "NOT_CONNECTED"; w.url = off ? URLScheme.forRunningScript() : OPEN;
-  if (family === "large" && v && !off) {
-    const [pw, ph] = points(), X = x => Math.round(x * pw / W), Y = y => Math.round(y * ph / 378);
-    const dc = new DrawContext(); dc.size = new Size(2, 2); dc.opaque = false; dc.setFillColor(new Color("#000000", .01)); dc.fillRect(new Rect(0, 0, 2, 2)); const clear = dc.getImage();
-    // Forge bottom left, Meridian bottom right. Everywhere else opens Life Ledger.
-    let down = 0;
-    for (const [y0, y1, areas] of [[310, 372, [[8, 84, PANELS.forge], [276, 352, PANELS.meridian]]]]) {
-      w.addSpacer(Y(y0) - down); down = Y(y1);
-      const row = w.addStack(), high = Y(y1) - Y(y0); row.layoutHorizontally(); row.spacing = 0; row.setPadding(0, 0, 0, 0); row.size = new Size(0, high); let right = 0;
-      for (const [x0, x1, url] of areas) { row.addSpacer(X(x0) - right); right = X(x1); const b = row.addStack(); b.setPadding(0, 0, 0, 0); b.size = new Size(X(x1) - X(x0), high); b.url = url; const im = b.addImage(clear); im.imageSize = b.size; }
-      row.addSpacer();
-    }
-    w.addSpacer();
-  } else w.addSpacer();
-  const midnight = new Date(); midnight.setHours(24, 0, 30, 0);
+  w.url = URLScheme.forRunningScript();
+  w.addSpacer();
   // iOS treats this as a request, not a promise, and spaces refreshes out to save battery.
+  const midnight = new Date(); midnight.setHours(24, 0, 30, 0);
   w.refreshAfterDate = new Date(Math.min(Date.now() + 5 * 60000, +midnight));
   return w;
 }
