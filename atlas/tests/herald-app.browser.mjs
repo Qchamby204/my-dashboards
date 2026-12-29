@@ -36,7 +36,7 @@ try{
   await p.click('[data-act=prompt]');await p.click('[data-p=good]');await stage('cut');await p.click('[data-act=cut]');await stage('ready');
   await p.click('[data-act=live]');await p.fill('dialog [name=url]','https://example.com/video');await p.click('dialog .go');await stage('posted');
   await p.goto(url+'#results');await p.click('.top [data-act=inquiry]');await p.click('dialog .go');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).inquiries.length===1);
-  for(const view of ['home','scripts','library','calendar','film','slides','results','brain']){await p.goto(url+'#'+view);await p.waitForSelector('.view h1');await audit(view);}
+  for(const view of ['home','scripts','library','calendar','review','film','slides','results','brain']){await p.goto(url+'#'+view);await p.waitForSelector('.view h1');await audit(view);}
   await p.goto(url+'#home');await p.reload();await p.locator('[data-suite-settings-open]:visible').first().click();await p.waitForSelector('#suite-settings-sheet[open]');
   const download=p.waitForEvent('download');await p.click('[data-act=export]');const backup=await (await download).path(),before=await saved();
   await p.click('[data-act=reset]');await Promise.all([p.waitForEvent('load'),p.click('dialog.sheet [value=yes]')]);await p.waitForSelector('.next [data-act=load]');
@@ -72,6 +72,15 @@ try{
   await p.reload();await p.waitForSelector('.view h1');assert(!await fwd.isDisabled());assert(!await back.isDisabled());await p.click('.dock [data-nav=library]');await at('#library');assert(await fwd.isDisabled());
   // A library section is a stop of its own.
   if(await p.inputValue('#libg')!=='All'){await p.selectOption('#libg','All');await p.fill('#libq','');}await p.locator('.shelf .item').first().click();assert.equal(await p.locator('.shelf').count(),0);await back.click();await p.waitForSelector('.shelf');await fwd.click();await p.waitForSelector('#found .results');await audit('history');}
+  // Compliance: long videos wait, a plain short does not, and a batch goes out as one document.
+  await p.goto(url+'#review');await p.waitForSelector('.rulelist');await audit('compliance');const need=await p.locator('.pickrow input:checked').count();assert(need>1);await p.locator('.pickrow input').first().uncheck();
+  await p.click('[data-act=pack]');const doc=p.waitForEvent('download');await p.click('[data-save]');assert.match((await doc).suggestedFilename(),/\.docx$/);assert.equal((await saved()).pieces.filter(x=>x.approval?.status==='sent').length,0,'saving the document marks nothing');
+  await p.click('dialog [value=sent]');await p.waitForFunction(n=>JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.filter(x=>x.approval?.status==='sent').length===n,need-1);await audit('sent');
+  await p.locator('.view [data-act=changes]').first().click();await p.fill('dialog [name=note]','Say it softer.');await p.click('dialog .go');await p.waitForSelector('#ptitle');assert.match(await p.locator('.whybox').innerText(),/Say it softer/);
+  await p.goto(url+'#review');await p.locator('.view [data-act=approve]').first().click();await p.click('dialog .go');await p.waitForFunction(n=>JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.filter(x=>x.approval?.status==='approved').length>=n,need-2);
+  await p.goto(url+'#scripts/story50');await p.waitForSelector('.whybox.own');await p.click('[data-act=final]');assert.equal(await p.evaluate(()=>HeraldCore.stage(JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.find(x=>x.id==='story50'))),'film','a plain short goes straight to filming');
+  await p.click('[data-act=istax]');await p.waitForSelector('.whybox:not(.own)');await p.click('[data-act=nottax]');await p.waitForSelector('.whybox.own');await p.click('[data-act=place][data-key=Facebook]');assert.deepEqual((await saved()).pieces.find(x=>x.id==='story50').where,['YouTube','LinkedIn']);
+  await p.goto(url+'#scripts');await p.selectOption('#pillarpick','all');await p.selectOption('#placepick','long');assert.match(await p.locator('.listtools [role=status]').innerText(),/^90 of/);
   assert.deepEqual(errors,[]);await context.close();
  }
  console.log('The Herald walks end to end in '+engine);
