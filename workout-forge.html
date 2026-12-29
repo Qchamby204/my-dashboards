@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=be029b9ba695">
+<link rel="stylesheet" href="shared/forge-home.css?v=42c3720f8a14">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -1267,7 +1267,7 @@ function forgeOverview(st){
     });
     h+=section("cardio","Cardio \u00b7 Cumulative","#45c8d8",ct.week+" min this week \u00b7 "+hrs.toFixed(1)+" hrs all time",cb);
   }
-  h+='<div class="panel forge-tool-row" style="padding:0;overflow:hidden;margin-top:12px"><button class="btn tap" data-act="plates" style="width:100%;text-align:left;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;min-height:44px"><span style="min-width:0;flex:1"><span class="eyebrow" style="display:block;color:#f0b73e">Plate calculator</span><span style="display:block;font-size:13px;color:#8089a8;margin-top:3px">Load a gym bar to a target weight</span></span><span style="color:#f0b73e;font-size:19px;flex-shrink:0">\u203a</span></button></div>';
+  h+='<div class="panel forge-tool-row" style="padding:0;overflow:hidden;margin-top:12px"><button class="btn tap" data-act="plates" style="width:100%;text-align:left;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;min-height:44px"><div style="min-width:0;flex:1"><div class="eyebrow">Plate calculator</div><div style="font-size:13px;color:#8089a8;margin-top:3px">Load a gym bar to a target weight</div></div><span style="font-size:19px;flex-shrink:0">\u203a</span></button></div>';
   h+='<div class="mono forge-app-links" style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><a href="life-ledger.html" style="color:#5d647f;text-decoration:none">Life Ledger</a><span style="color:#f0683e">\u2692 The Forge</span><a href="communication-trainer.html" style="color:#5d647f;text-decoration:none">Communicator</a></div>';
   return h;
 }
