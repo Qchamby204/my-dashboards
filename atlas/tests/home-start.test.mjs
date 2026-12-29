@@ -66,7 +66,7 @@ function harness(){
 }
 test('empty Today has a clear start without a priority setup or admin panels',async()=>{
  const h=harness();await h.reply(0,{tasks:[],projects:[],week:null});const html=h.node('#content').innerHTML;
- assert.match(html,/Add task/);assert.match(html,/Life Map/);assert.doesNotMatch(html,/The Herald/);assert.match(html,/The Courier/);
+ assert.match(html,/Add task/);assert.match(html,/Life Map/);assert.match(html,/The Herald/);assert.match(html,/The Courier/);
  assert.doesNotMatch(html,/Your three priorities|data-add-priority|Weekly review|routine|Connected to Home/);
 });
 test('a title-only task is dated visibly for today and appears without a separate priority request',async()=>{

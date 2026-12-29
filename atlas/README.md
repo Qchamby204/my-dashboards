@@ -16,11 +16,11 @@ Atlas opens Life Map at the original GitHub Pages `life-map.html` address. All o
 
 `atlas/build-life-map.mjs` generates the public page from `atlas/life-map-legacy.html`, bounded safety additions, and the browser-local adapter. The private build uses the same original interface and its existing connected adapter, without seed or migration writes on opening. Its database and private records are retained. To move private records, use Export backup in the private Life Map and Import backup on GitHub; restoration replaces the current browser board after confirmation. No private records are embedded in GitHub files.
 
-## The Herald: retired
+## The Herald
 
-The public dashboard was removed on December 29, 2026, pending a replacement. Its browser records (`herald:v1` and `herald:video-style:v1`) are not cleared: Atlas Settings > Back up and restore still includes them. Do not reuse `herald:v1` with a different shape; a replacement must migrate it or use a new key.
+`the-herald.html` was replaced on December 29, 2026. Atlas links to the public page, and `/apps/herald` redirects there. The new page keeps its plan, results and settings in `herald:hub:v1` and its script library in the browser's IndexedDB (`herald-library`). Both are filled from a private file Quinton loads on the page. That file, its scripts, goals and results must never be committed: this repository is public.
 
-Private Herald records and their APIs remain in this workspace. `/apps/herald` redirects to the saved content plan at `/workspace#herald`.
+The earlier version's records (`herald:v1` and `herald:video-style:v1`) are not read, migrated or cleared, and Atlas Settings > Back up and restore still includes them. Private Herald records and their APIs also remain in the private workspace at `/workspace#herald`. The three stores are separate.
 
 ## Shared records
 
@@ -38,4 +38,4 @@ Migration 0009 adds source priorities and connected app details. Applied migrati
 
 Run `node atlas/build.mjs`, then `node --test atlas/tests/*.test.mjs`.
 
-Automated checks cover the retired Herald redirect, Life Map editing, publication date round trips, shared source updates, concurrent saves, ownership, import review, and recovery. Tests use synthetic records and mock page elements. No live user records were transferred during development. Browser testing was not performed for this pass.
+Automated checks cover the Herald redirect, Life Map editing, publication date round trips, shared source updates, concurrent saves, ownership, import review, and recovery. Tests use synthetic records and mock page elements. No live user records were transferred during development. Browser testing was not performed for this pass.

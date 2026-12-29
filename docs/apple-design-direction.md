@@ -101,9 +101,13 @@ Book, Paycheque, Plan, Goals, Wealth and Review lead with teal/ink title cards, 
 
 Browser checks cover six views across both themes, narrow phones, landscape, doubled text and empty records, plus byte-for-byte record preservation, unchanged income calculations, household save/reload and statement review. Physical iPhone and VoiceOver checks remain separate.
 
-### Herald (retired December 29)
+### Herald: a content hub built around one week
 
-The page and its layers were removed at the user's request, pending a replacement. Its saved records stay in the browser under `herald:v1` and in the Atlas backup.
+December 29 rebuild. The earlier page and all its layers were removed at Quinton's request and replaced by a standalone app, like Le Chef: it loads no suite chrome, page navigation, neumorphism or HUD layers. Home, Scripts, Library, Calendar and Results sit in a sidebar on wide screens and a five-button dock on phones; Film, Slides and Brain are one tap further. The week is fixed: an episode on Tuesday, a LinkedIn post on Wednesday, a story Short on Thursday and an answer Short on Saturday.
+
+The look is Quinton's reference: royal-blue glass panels over a soft blue silk background in dark mode, the same shapes on pale blue in light mode, Figtree throughout. Blue is the only accent; green, amber and red carry state and always come with words. The prompter is plain white on black.
+
+A review approval belongs to the exact title, hook, script and slides. Any edit sends the piece back to review, and nothing reaches Film without it. Do not weaken this.
 
 ### Operations Cadence: a distinct opening for every rhythm
 
