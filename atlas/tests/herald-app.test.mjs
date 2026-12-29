@@ -22,13 +22,13 @@ test('one library entry fills the whole week with linked drafts',()=>{
 
 test('approval belongs to the exact words, and any edit asks for review again',()=>{
   for(const [field,value] of [['title','New'],['hook','New'],['text','New words'],['slides',['New']]]){
-    const p=C.piece('episode',{title:'A',hook:'B',text:'Some words.',final:true});
+    const p=C.piece('episode',{title:'A',hook:'B',text:'Some words.'});
     assert.equal(C.stage(p),'review');
     p.approval={status:'sent',hash:C.fingerprint(p)};assert.equal(C.stage(p),'review');assert(C.step(p).waiting);
     p.approval.status='approved';assert.equal(C.stage(p),'film');
     p[field]=value;assert.equal(C.stage(p),'review',field+' changes the approved words');assert(C.approvalLapsed(p));
   }
-  const post=C.piece('linkedin',{text:'Words',final:true});post.approval={status:'approved',hash:C.fingerprint(post)};
+  const post=C.piece('linkedin',{text:'Words'});post.approval={status:'approved',hash:C.fingerprint(post)};
   assert.equal(C.stage(post),'ready','a post has nothing to film');
 });
 
@@ -126,7 +126,7 @@ test('a newer file updates a title it replaces, and leaves any title you changed
 });
 
 test('long videos and tax shorts go to compliance, and other shorts skip it',()=>{
-  const at=(kind,text,o={})=>C.piece(kind,{title:'Beds',text,final:true,...o}),route=p=>C.route(p).key;
+  const at=(kind,text,o={})=>C.piece(kind,{title:'Beds',text,...o}),route=p=>C.route(p).key;
   assert.equal(route(at('episode','Dig a hole.')),'long');assert.equal(route(at('story','Dig a hole.')),'own');assert.equal(route(at('answer','The tax on seeds went up.')),'tax');
   assert.equal(route(at('answer','Dig. '.repeat(500))),'long','a short that runs long counts as long');
   assert.equal(route(at('story','Dig a hole.',{brief:'A note.\nAsk your firm first. It names a seed company.'})),'ask');
@@ -155,4 +155,33 @@ test('the review document holds the exact words and opens as a Word file',()=>{
   const blocks=C.reviewBlocks([p],new Map([['G',{parts:[['Facts, numbers and sources','Private note\n\nPages\nGarden guide: https://example.com']]}]]),'Sample','May 1');
   const text=blocks.map(b=>b[1]).join('\n');assert(text.includes('Dig <deep>.'));assert(text.includes('Garden guide'));assert(!text.includes('Private note'));assert(text.includes('always go to compliance'));
   const zip=Buffer.from(C.docx(blocks));assert.equal(zip.readUInt32LE(0),0x04034b50);assert.equal(zip.readUInt32LE(zip.length-22),0x06054b50);assert(zip.includes('Dig &lt;deep&gt;.'));assert(zip.includes('word/document.xml'));
+});
+
+test('a script skips the extra steps: words go straight to compliance or filming, then posting',()=>{
+  const p=C.piece('story',{title:'Beds',text:'Dig a hole.'});assert.equal(C.stage(p),'film');p.filmed='2027-01-01';assert.equal(C.stage(p),'ready');
+  // Work saved by the earlier version, with its extra marks, lands on the same step.
+  assert.equal(C.stage({...p,final:'2027-01-01',cut:'2027-01-02'}),'ready');assert.equal(C.stage({...p,final:'2027-01-01',filmed:undefined}),'film');
+});
+
+test('what only you can sort is asked for once, and stays out of the way after',()=>{
+  const p=C.piece('story',{title:'Beds',text:'Dig a hole.',brief:'Only film this if it is true for you.'});
+  assert.match(C.needs(p),/^Only film this if/);p.final='2027-01-01';assert.equal(C.needs(p),'');
+  p.text='Join on [WEBINAR DATE].';assert.match(C.needs(p),/WEBINAR DATE/);p.live={url:'https://example.com/a',date:'2027-01-02'};assert.equal(C.needs(p),'');
+  const q=C.piece('episode',{title:'B',text:'Dig.',reviewNote:'Softer.'});assert.match(C.needs(q),/Softer/);
+});
+
+test('the list and the export share one set of filters',()=>{
+  const mk=(id,kind,o={})=>({...C.piece(kind,{title:id,text:'Dig a hole.',pillar:'Soil',...o}),id});
+  const all=[mk('long','episode',{day:'2027-01-04'}),mk('short','story',{day:'2027-01-05'}),mk('tax','answer',{day:'2027-02-01',text:'Seed tax rose.'}),mk('post','linkedin',{pillar:'Seeds'})];
+  const get=f=>all.filter(p=>C.matches(p,f)).map(p=>p.id);
+  assert.deepEqual(get({}),['long','short','tax','post']);assert.deepEqual(get({form:'short'}),['short','tax']);assert.deepEqual(get({place:'LinkedIn'}),['short','tax','post']);
+  assert.deepEqual(get({stage:'firm'}),['long','tax']);assert.deepEqual(get({stage:'own'}),['short','post']);assert.deepEqual(get({pillar:'Seeds'}),['post']);
+  assert.deepEqual(get({from:'2027-01-05',to:'2027-01-31'}),['short'],'a script with no date is left out of a date range');assert.deepEqual(get({from:'2027-01-05'}),['short','tax']);assert.deepEqual(get({find:'seed'}),['tax']);
+});
+
+test('an export holds every script asked for, word for word',()=>{
+  const a=[C.piece('episode',{title:'=Beds & "borders"',text:'Dig <deep>.\n\nThen water.',day:'2027-01-04',pillar:'Soil'}),C.piece('linkedin',{title:'Post',text:'One, two.'})];
+  const text=C.exportBlocks(a,'Sample','May 1').map(b=>b[1]).join('\n');for(const w of ['2 scripts','Dig <deep>.','Then water.','One, two.','YouTube','LinkedIn','Planned for 2027-01-04','Date not set'])assert(text.includes(w),w);
+  assert.equal(C.exportBlocks(a,'','').filter(b=>b[0]==='page').length,2);
+  const csv=C.exportSheet(a);assert.equal(csv[0],'\ufeff','Excel reads accents correctly');assert(csv.includes('"\'=Beds & ""borders"""'),'a title can never run as a formula');assert(csv.includes('"Dig <deep>.\n\nThen water."'));
 });
