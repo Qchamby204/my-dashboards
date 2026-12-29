@@ -71,3 +71,9 @@ html[data-atlas-app="workout-forge"] #app.forge-split-open .forge-day-card>h2.fo
 /* Collapsed exercise rows read as one compact list; an open row keeps the full card. */
 html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row.forge-item{padding:12px 16px!important;margin-block:8px!important;border-radius:16px}
 html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row.forge-item.is-open{padding:16px!important;margin-block:12px!important;border-color:var(--neo-edge-ccd5e1,var(--neo-line))!important}
+/* A Home workout card is one surface: its heading button draws no pill of its own. */
+html[data-atlas-app="workout-forge"] #app button.forge-day-heading{min-height:44px;padding:0!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:inherit!important;font-weight:inherit}
+html[data-atlas-app="workout-forge"] #app button.forge-day-heading::before,html[data-atlas-app="workout-forge"] #app button.forge-day-heading::after{content:none!important}
+/* The plans list sits under its own summary, so its intro is a quiet line, not a second title. */
+html[data-atlas-app="workout-forge"] #app .fg-plans-intro{margin:4px 0 12px}
+html[data-atlas-app="workout-forge"] #app .fg-plans-intro>p{margin:0;font-size:.875rem;line-height:1.5;color:var(--neo-muted,inherit)}

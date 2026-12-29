@@ -187,8 +187,7 @@
       const goals=Object.values(data?.plans||{}).flatMap(p=>Object.values(p.completed||{})).filter(date=>{
         const t=Date.parse(date);return t>=(mark?Date.parse(mark.started)+1:SEASON_START)&&t<=Math.min(Date.now(),SEASON_END);
       }).length;
-      const count=seasonSessions().length;
-      return '<section class="fg-home" aria-label="Training season"><h2>Training season</h2><p>Since '+SEASON_START_ISO+' · '+count+' regular workout'+(count===1?'':'s')+' · '+goals+' goal session'+(goals===1?'':'s')+'</p>'+(window.SuiteSettings?'':seasonActions())+'</section>';
+      return '<section class="fg-home" aria-label="Training season"><h2>Training season</h2><p>'+goals+' goal session'+(goals===1?'':'s')+' this season, counted apart from regular workouts.</p>'+(window.SuiteSettings?'':seasonActions())+'</section>';
     }
     // Reset season lives on the Settings page; the panel keeps only the season's totals.
     function seasonActions(){return '<button type="button" class="btn" data-training-season="reset">Start a new season</button> '+(seasonRecord()?'<button type="button" class="btn" data-training-season="undo">Undo last season reset</button>':'');}

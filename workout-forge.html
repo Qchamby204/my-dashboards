@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"bb390bdd6d51"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"6db6a44db3b0"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=9549da849e83">
+<link rel="stylesheet" href="shared/forge-home.css?v=810c5817ffc5">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -1227,10 +1227,10 @@ function forgeOverview(st){
 
   function tile(v,l){ return '<div style="flex:1;text-align:center;padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(120,130,180,.1)"><div class="mono" style="font-size:18px;color:#eef0fb;font-weight:700">'+v+'</div><div class="eyebrow" style="font-size:11px;margin-top:3px">'+l+'</div></div>'; }
   h+=homeTitle('Training season');
-  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This week")+tile(st.weeksLeft,"Weeks left")+'</div>';
+  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This week")+tile(st.weeksLeft,st.weeksLeft===1?"Week left":"Weeks left")+'</div>';
   var spct=Math.min(100,st.season/st.goal*100);
   h+='<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
-    +'<span class="eyebrow" style="font-size:11px">'+(state.season?.current?'Season · '+SEASON_START_ISO+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31')+'</span>'
+    +'<span class="eyebrow" style="font-size:11px">'+(state.season?.current?'Season · '+new Date(SEASON_START_ISO+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31')+'</span>'
     +'<span class="mono forge-season-pace" style="font-size:12.5px;color:'+(st.onPace?"#2fd180":"#f0683e")+'">'+st.season+' / '+st.goal+' · '+(st.onPace?'on pace':'~'+Math.max(1,Math.round(st.expected-st.season))+' behind')+'</span></div>'
     +'<div class="bartrack" style="height:6px"><div class="fill" style="width:'+spct.toFixed(1)+'%;background:linear-gradient(90deg,#e2a32f,#f6cf6a)"></div>'
     +'<div style="position:absolute;top:-1px;bottom:-1px;left:'+Math.min(100,st.expected/st.goal*100).toFixed(1)+'%;width:2px;background:rgba(255,255,255,.55)" title="on-pace marker"></div></div></div>';
@@ -1643,7 +1643,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=93c3f4ab2327"></script>
+<script src="shared/forge-goals.js?v=0e7de1f887bb"></script>
 <script src="shared/forge-heat.js?v=adf580c4951c"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
