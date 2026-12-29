@@ -281,9 +281,9 @@ function build(v, family, problem) {
   w.backgroundImage = paint(v, family, problem);
   w.url = problem === "NOT_CONNECTED" ? URLScheme.forRunningScript() : OPEN;
   w.addSpacer();
-  // The counts move at midnight and when Life Ledger sends new pillars, so a check every half hour is plenty.
+  // Asks iOS to look again in 5 minutes, the shortest gap it honours. iOS treats this as a request, not a promise.
   const midnight = new Date(); midnight.setHours(24, 0, 30, 0);
-  w.refreshAfterDate = new Date(Math.min(Date.now() + 30 * 60000, +midnight));
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 5 * 60000, +midnight));
   return w;
 }
 

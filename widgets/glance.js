@@ -1,13 +1,13 @@
 // Glance | what is left today, from Life Ledger, plus your week, Workout Forge and Meridian.
 // This widget only reads. Habits are ticked in Life Ledger, which sends its list here.
-// Tapping the widget runs a shortcut named Life Ledger, so the Home Screen app opens and not Safari.
+// Tapping the widget opens Life Ledger. A shortcut cannot open a Home Screen web app, so it opens the page itself.
 // Your time and your goals live in the Perspective widget now, so Glance stays on today.
 const API = "https://fdkvbsdmvngajbmtmdjb.supabase.co/rest/v1/rpc/";
 const PUBLIC_KEY = "sb_publishable_47i5YunB-NlWDwjwLkgOBQ_kAqeoMi0"; // public by design, opens nothing without the widget code
 const KEY_NAME = "atlas.glance.widget.v3";
-const OPEN = "shortcuts://run-shortcut?name=Life%20Ledger";
-// Workout Forge and Meridian open the same pages as your first Glance. Either can use a shortcut like the one above.
 const SITE = "https://qchamby204.github.io/my-dashboards/";
+const OPEN = SITE + "life-ledger.html";
+// Workout Forge and Meridian open the same pages as your first Glance.
 const PANELS = { forge: SITE + "workout-forge.html", meridian: SITE + "meridian.html" };
 // Workout Forge and Meridian come through the same read key your first Glance uses.
 const RELAY = "https://glance-sync-atlas.qchambers123018.chatgpt.site/v1/summary", RELAY_KEY = "atlas.glance.read.v1";
@@ -220,7 +220,8 @@ function build(v, family, problem) {
     w.addSpacer();
   } else w.addSpacer();
   const midnight = new Date(); midnight.setHours(24, 0, 30, 0);
-  w.refreshAfterDate = new Date(Math.min(Date.now() + 10 * 60000, +midnight));
+  // iOS treats this as a request, not a promise, and spaces refreshes out to save battery.
+  w.refreshAfterDate = new Date(Math.min(Date.now() + 5 * 60000, +midnight));
   return w;
 }
 
