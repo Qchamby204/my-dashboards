@@ -113,3 +113,14 @@ test('a newer file can refile a script under another category without touching t
   const cur=C.blank(),add=C.blank(),p={id:'a',kind:'answer',title:'T',text:'Mine.',hook:'',pillar:'Soil',series:'One',filmed:'2026-01-01'};cur.pieces=[p,{id:'b',kind:'answer',title:'Own',text:'x'}];add.pieces=[{...p,text:'Theirs.',filmed:undefined,pillar:'Seeds',series:'Two'},{id:'b',kind:'answer',title:'Own',text:'x',pillar:'Seeds'}];
   const m=C.combine(cur,add),q=m.state.pieces[0];assert.deepEqual([q.pillar,q.series,q.text,q.filmed,m.notes],['Seeds','Two','Mine.','2026-01-01',1]);assert.equal(m.state.pieces[1].pillar,undefined);assert.equal(cur.pieces[0].pillar,'Soil');
 });
+
+test('a newer file updates a title it replaces, and leaves any title you changed, sent for review or posted',()=>{
+  const p=(id,o={})=>({id,kind:'answer',title:'Old '+id,text:'Mine.',day:'2026-01-05',...o});
+  const cur=C.clean({schema:2,pieces:[p('a',{filmed:true}),p('b',{title:'My own title'}),p('c',{approval:{status:'sent'}}),p('d',{live:{url:'https://youtu.be/abcdefghijk',date:'2026-01-05'}}),p('e')]});
+  const add={schema:2,pieces:['a','b','c','d'].map(id=>p(id,{title:'New '+id+'?',was:'Old '+id,text:'Theirs.'})).concat(p('e'))};
+  const m=C.combine(cur,add),by=Object.fromEntries(m.state.pieces.map(x=>[x.id,x]));
+  assert.deepEqual([m.titled,m.added,m.same],[1,0,1]);
+  assert.deepEqual([by.a.title,by.a.was,by.a.text,by.a.filmed],['New a?','Old a','Mine.',true]);
+  assert.deepEqual(['b','c','d','e'].map(k=>by[k].title),['My own title','Old c','Old d','Old e']);
+  assert.equal(cur.pieces[0].title,'Old a');assert.equal(C.combine(m.state,add).titled,0);
+});
