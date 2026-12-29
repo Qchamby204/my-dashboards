@@ -15,7 +15,7 @@ import { APPS, LEGACY_ORIGIN, localDay, monday, addDays, parseLifeMap, parsePrac
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const appById=id=>APPS.find(a=>a.id===id)||APPS[0];
-const appURL=id=>id==='operations-cadence'?'#cadence':id==='life-map'?'/apps/life-map':id==='life-ledger'?'#ledger':id==='communication-trainer'?'#communication':id==='the-herald'?'/apps/herald':LEGACY_ORIGIN+appById(id).file;
+const appURL=id=>id==='operations-cadence'?'#cadence':id==='life-map'?'/apps/life-map':id==='life-ledger'?'#ledger':id==='communication-trainer'?'#communication':id==='the-herald'?'#herald':LEGACY_ORIGIN+appById(id).file;
 const formatDay=day=>new Date(day+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const duration=m=>m<60?`${m} min`:`${Number((m/60).toFixed(1))}h`;
 let today=localDay(), week=monday(today), data={tasks:[],projects:[],week:null};

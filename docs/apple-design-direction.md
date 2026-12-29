@@ -101,11 +101,9 @@ Book, Paycheque, Plan, Goals, Wealth and Review lead with teal/ink title cards, 
 
 Browser checks cover six views across both themes, narrow phones, landscape, doubled text and empty records, plus byte-for-byte record preservation, unchanged income calculations, household save/reload and statement review. Physical iPhone and VoiceOver checks remain separate.
 
-### Herald: story, calendar, rhythm and results
+### Herald (retired December 29)
 
-Script Vault, Calendar, Cadence and Metrics each lead with plum/ink title cards and a full-width slate, calendar, rhythm or chart scene. Script Vault keeps the original full-colour gold trumpet emblem. The opening action scrolls immediately to the existing editor or records, clear of the sticky header; it never saves or changes content. The original Assembly rail and season summary follow the active page content, retaining their filters and navigation. The duplicate brand panel yields to the page title. Saved scripts, packaging, scheduling, weekly logs, metrics, sync and backup controls retain their original handlers and record formats. Script-readiness fills are visible again, and enlarged-text header and Metrics labels remain contained.
-
-Browser checks cover all four views in both themes, 320/393px phones, landscape, doubled text and empty records, plus unchanged saved bytes, script creation/reload, retained edits, scheduling and App tools. Physical iPhone and VoiceOver verification remain separate.
+The page and its layers were removed at the user's request, pending a replacement. Its saved records stay in the browser under `herald:v1` and in the Atlas backup.
 
 ### Operations Cadence: a distinct opening for every rhythm
 

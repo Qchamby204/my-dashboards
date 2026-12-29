@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481"}</script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Life Map"/>
 <meta name="theme-color" content="#0c0e1a"/>
-<script src="shared/atlas-theme.js?v=b2d55b971922"></script>
+<script src="shared/atlas-theme.js?v=dbd9f9a31011"></script>
 <style>
 :root{
   --bg:#0c0e1a; --card:#141830; --card2:#1a1f3a; --line:rgba(120,130,180,.16);
@@ -72,8 +72,8 @@ input,select,textarea{font-family:inherit;outline:none;color-scheme:dark}
 a{color:inherit}
 </style>
 <link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2">
-<link rel="stylesheet" href="shared/atlas-neumorphism-compat.css?v=d71f81f2273f">
-<link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
+<link rel="stylesheet" href="shared/atlas-neumorphism-compat.css?v=3ae0b5ec8921">
+<link rel="stylesheet" href="shared/atlas-neumorphism.css?v=b47ba324a875">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/atlas-workflow.css?v=1e96bdc671a6">
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
@@ -82,10 +82,10 @@ a{color:inherit}
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/life-map-64.png?v=c95ca5a4b3ef">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/life-map-apple.png?v=8b8862ad8038">
 <link rel="stylesheet" href="shared/suite-chrome.css?v=f75e48fc5188">
-<script src="shared/suite-chrome.js?v=46e9dea3ca6b" defer></script>
+<script src="shared/suite-chrome.js?v=4b75be0b238c" defer></script>
 <link rel="stylesheet" href="shared/dashboard-navigation.css?v=59b5d1f537be">
-<script src="shared/dashboard-navigation.js?v=d56c2bc01f85" defer></script>
-<link rel="stylesheet" href="atlas/life-map-dashboard.css?v=b1bd911b6fe1"><link rel="stylesheet" href="atlas/life-map-day.css?v=adfa579d8f3e"><link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="atlas/life-map-hud.css?v=0d91002f0251"><script src="shared/reminder-entry.js?v=10ce26afbac2" defer></script>
+<script src="shared/dashboard-navigation.js?v=6be44e9fdede" defer></script>
+<link rel="stylesheet" href="atlas/life-map-dashboard.css?v=b1bd911b6fe1"><link rel="stylesheet" href="atlas/life-map-day.css?v=adfa579d8f3e"><link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="atlas/life-map-hud.css?v=0d91002f0251"><script src="shared/reminder-entry.js?v=397ae9a20462" defer></script>
 <link rel="stylesheet" href="shared/accountability.css?v=f1ba36cad400">
 <script src="shared/accountability-core.js?v=159d1843d0b8" defer></script>
 <script src="shared/accountability.js?v=24faac7bdd6f" defer></script>
@@ -2934,7 +2934,7 @@ function createLifeMapLocalStore(storage,validate){
   };
   window.addEventListener?.('pagereveal', settle);
   // Only HUD pages opt in to transitions; leaving for any other page skips it up front.
-  const HUD_PAGES = /\/(?:index|life-ledger|life-map|workout-forge|communication-trainer|the-chef|the-library|courier|the-hourglass|the-herald|the-aqueduct|operations-cadence|reminders|neural-map)\.html$|\/$/;
+  const HUD_PAGES = /\/(?:index|life-ledger|life-map|workout-forge|communication-trainer|the-chef|the-library|courier|the-hourglass|the-aqueduct|operations-cadence|reminders|neural-map)\.html$|\/$/;
   window.addEventListener?.('pageswap', e => {
     settle(e);
     const to = e.activation?.entry?.url;
@@ -3185,10 +3185,13 @@ function createLifeMapLocalStore(storage,validate){
       frameUptime = node('span', 'hud-frame-uptime', right);
     }
     // Called from each app's one-second tick.
+    // Text-node updates are characterData changes, which none of the page-wide watchers listen for,
+    // so the once-a-second clock no longer wakes them.
+    const put=(el,s)=>{const t=el.firstChild;if(t&&t.nodeType===3&&!t.nextSibling){if(t.data!==s)t.data=s;}else if(el.textContent!==s)el.textContent=s;};
     function frameTick(now) {
       const clock = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-      if (frameClock) frameClock.textContent = now.getFullYear() + '.' + pad(now.getMonth() + 1) + '.' + pad(now.getDate()) + ' // ' + clock;
-      if (frameUptime) { const s = Math.floor((Date.now() - started) / 1000); frameUptime.textContent = say('SESSION ', 'Session ') + pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); }
+      if (frameClock) put(frameClock, now.getFullYear() + '.' + pad(now.getMonth() + 1) + '.' + pad(now.getDate()) + ' // ' + clock);
+      if (frameUptime) { const s = Math.floor((Date.now() - started) / 1000); put(frameUptime, say('SESSION ', 'Session ') + pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60)); }
       return clock;
     }
 
@@ -3693,7 +3696,7 @@ function createLifeMapLocalStore(storage,validate){
       schedule();
     }
 
-    return {root, reduce, automated, still, pad, started, node, svgNode, accentRGB, bloom, startField, startFrame, frameTick, buildReactor, paintArcs, readoutAt, clearReadout, celebrate, scene, burstAt, startExtras, native, boot};
+    return {put, root, reduce, automated, still, pad, started, node, svgNode, accentRGB, bloom, startField, startFrame, frameTick, buildReactor, paintArcs, readoutAt, clearReadout, celebrate, scene, burstAt, startExtras, native, boot};
   }
 
   window.AtlasHUDCore = {engine, bloom: (canvas, opts) => engine({}).bloom(canvas, opts)};
@@ -3702,7 +3705,7 @@ function createLifeMapLocalStore(storage,validate){
 /* Life Map HUD. Decorative layer only: it reads the rendered board and never
    touches Life Map records. Everything it adds is aria-hidden and pointer-transparent,
    pauses when the page is hidden, and holds still under reduced motion.
-   Shares its engine with shared/hud-core.js?v=7fe4671b2777. */
+   Shares its engine with shared/hud-core.js?v=af666e81d9f5. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -3994,7 +3997,7 @@ function createLifeMapLocalStore(storage,validate){
 })();
 
 </script>
-<script type="module" src="shared/atlas-project-transfer.js?v=6720f6ad03e6"></script>
+<script type="module" src="shared/atlas-project-transfer.js?v=f98665cc77e7"></script>
 <script type="module" src="shared/atlas-workflow.js?v=569f17e621d3"></script>
 </body>
 </html>

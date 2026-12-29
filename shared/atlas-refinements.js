@@ -5,7 +5,7 @@
   const navigation={
     'life-ledger':'', 'workout-forge':'', 'the-aqueduct':'.tabbar [data-tab]',
     'the-hourglass':'.tabbar [data-tab]', 'communication-trainer':'#nav button',
-    'the-herald':'#tabs button', 'prospecting-command-center':'#tabs button',
+    'prospecting-command-center':'#tabs button',
     'operations-cadence':'#rail .rail-btn', 'courier':'.block .tabs [data-pane]',
     'baby-brain':'', 'neural-map':'', 'chambers-wealth-hq':''
   };
@@ -41,8 +41,7 @@
   }
   function helpKey(el){return el.id||el.querySelector('summary')?.getAttribute('aria-label');}
   function explanations(){
-    const candidates=root.dataset.atlasApp==='the-herald'?list('#view .hint').filter(el=>/^(Every script lives|Two long-form anchors|Where to pull these|Benchmark diagnostics)/.test(el.textContent.trim())):
-      root.dataset.atlasApp==='operations-cadence'?list('.operations-explainer'):[];
+    const candidates=root.dataset.atlasApp==='operations-cadence'?list('.operations-explainer'):[];
     for(const el of candidates){
       if(el.closest('details')||el.querySelector('button,input,select,textarea')||el.hasAttribute('role'))continue;
       const details=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('div');

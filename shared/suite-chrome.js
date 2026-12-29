@@ -28,7 +28,7 @@
   const home=bar.querySelector('.homebtn,.cc-home'),appearance=bar.querySelector('.atlas-appearance-trigger')||((canvas||app==='courier')?document.querySelector('.atlas-appearance-trigger'):null);
   if(home&&!home.dataset.suiteHome){home.innerHTML=homeIcon;home.dataset.suiteHome='true';}
   if(appearance&&!appearance.dataset.suiteAppearance){appearance.innerHTML=appearanceIcon;appearance.dataset.suiteAppearance='true';}
-  if(!['operations-cadence','the-hourglass','the-chef','the-herald','courier'].includes(app)&&!canvas)return;
+  if(!['operations-cadence','the-hourglass','the-chef','courier'].includes(app)&&!canvas)return;
   const title=bar.querySelector('.appbar-title'),identity=title?.parentElement;if(!home||!identity)return;
   const oldHome=home.parentElement;
   if(home.parentElement!==bar)bar.prepend(home);
@@ -52,13 +52,6 @@
   const body=tools?.querySelector('.atlas-header-tools-body');
   if(canvas&&body&&bar._suiteCanvasControls){for(const node of bar._suiteCanvasControls){node.querySelector('.eyebrow')?.setAttribute('hidden','');body.append(node);}bar._suiteCanvasControls=null;if(app==='neural-map'){const help=document.createElement('p');help.textContent='Zoom controls are available in Map. List & search finds any resource.';body.append(help);}}
   for(const node of bar.querySelectorAll('.appbar-pill,.operations-backup-tools'))if(body&&node.parentElement!==body)body.append(node);
-  if(app==='the-herald'&&body){
-   for(const control of bar.querySelectorAll('.iconbtn,input[type="file"]')){
-    if(control.parentElement===body)continue;
-    if(control.tagName==='BUTTON'){control.textContent=control.getAttribute('aria-label');control.classList.remove('iconbtn');}
-    const old=control.parentElement;body.append(control);if(old!==bar&&old!==body&&!old.children.length)old.remove();
-   }
-  }
   if(!bar.classList.contains('atlas-header-compact'))bar.classList.add('atlas-header-compact');
  }
  window.AtlasSuiteChrome=Object.freeze({refresh});

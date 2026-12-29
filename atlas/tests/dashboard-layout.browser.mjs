@@ -23,7 +23,7 @@ for(const [id,completed]of [['bench',['0-d1','0-d2','1-d1']],['deadlift',['0-d1'
 }
 M.validate(goals);
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']}),reports=[];
-const apps=['index','life-map','life-ledger','workout-forge','the-chef','baby-brain','the-hourglass','the-herald','prospecting-command-center','operations-cadence','the-aqueduct','the-library','courier','communication-trainer','neural-map','quinton-os','review'];
+const apps=['index','life-map','life-ledger','workout-forge','the-chef','baby-brain','the-hourglass','prospecting-command-center','operations-cadence','the-aqueduct','the-library','courier','communication-trainer','neural-map','quinton-os','review'];
 const config=process.env.ATLAS_LAYOUT_CASE?[JSON.parse(process.env.ATLAS_LAYOUT_CASE)]:[['light',393,16],['dark',393,16],['dark',320,16],['light',844,16],['dark',393,20]];
 const slug=s=>s.replace(/[^a-z0-9-]/gi,'-').slice(0,70);
 async function settle(p){await p.waitForTimeout(160);await p.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2000))]));}
@@ -74,9 +74,6 @@ try{
    const p=await context.newPage(),errors=[];p.setDefaultTimeout(10000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
    await p.goto(origin+'/'+file+'.html',{waitUntil:'domcontentloaded'});await settle(p);
    if(textSize!==16)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:'+textSize+'px!important}'});
-   if(file==='the-herald'){
-    await p.locator('#nv-title').fill('Quarterly planning: a practical guide to priorities and follow-through');await p.locator('#nv-script').fill('A synthetic saved script used only in this isolated layout check.');await p.getByRole('button',{name:'Add to vault',exact:true}).click();
-   }
    await capture(p,file,'home',theme,width,textSize,errors);
    // The menu holds all native page entries, including those behind More.
    const entries=await p.locator('#atlas-page-menu [data-page-key]').evaluateAll(nodes=>nodes.map(n=>({key:n.dataset.pageKey,title:n.textContent.trim()})));

@@ -453,27 +453,6 @@
 :where(html.atlas-neumo[data-atlas-app="operations-cadence"]) :is([style^="color:#9aa2c0" i],[style*=";color:#9aa2c0" i],[style*="; color:#9aa2c0" i],[style^="color: #9aa2c0" i],[style*=";color: #9aa2c0" i],[style*="; color: #9aa2c0" i]){color:var(--neo-muted)!important;}
 :where(html.atlas-neumo[data-atlas-app="operations-cadence"]) :is([style^="color:#f0683e" i],[style*=";color:#f0683e" i],[style*="; color:#f0683e" i],[style^="color: #f0683e" i],[style*=";color: #f0683e" i],[style*="; color: #f0683e" i]){color:var(--neo-rose)!important;}
 
-/* the-herald */
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .homebtn{border:1px solid var(--neo-edge-77551a-a400);color:var(--neo-accent);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .appbar{background:var(--neo-canvas);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .appbar-pill{border:1px solid var(--neo-edge-77551a-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .iconbtn{background:var(--neo-surface-27344a-a40);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) input:focus,:where(html.atlas-neumo[data-atlas-app="the-herald"]) select:focus,:where(html.atlas-neumo[data-atlas-app="the-herald"]) textarea:focus{outline:2px solid var(--neo-edge-77551a-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .stage.pub .node{border-color:var(--neo-edge-23664e-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) nav.tabs{background:var(--neo-canvas);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .btn{color:var(--neo-ink);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .chip.gold{border-color:var(--neo-edge-77551a-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .chip.green{border-color:var(--neo-edge-23664e-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .chip.cyan{border-color:var(--neo-edge-176579-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) .chip.am{border-color:var(--neo-edge-6140a0-a400);}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="border:1px solid rgba(240,98,138,.45)" i],[style*=";border:1px solid rgba(240,98,138,.45)" i],[style*="; border:1px solid rgba(240,98,138,.45)" i],[style^="border: 1px solid rgba(240,98,138,.45)" i],[style*=";border: 1px solid rgba(240,98,138,.45)" i],[style*="; border: 1px solid rgba(240,98,138,.45)" i]){border:1px solid var(--neo-edge-a1334f-a400)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="border-bottom:1px solid rgba(120,130,180,.08)" i],[style*=";border-bottom:1px solid rgba(120,130,180,.08)" i],[style*="; border-bottom:1px solid rgba(120,130,180,.08)" i],[style^="border-bottom: 1px solid rgba(120,130,180,.08)" i],[style*=";border-bottom: 1px solid rgba(120,130,180,.08)" i],[style*="; border-bottom: 1px solid rgba(120,130,180,.08)" i]){border-bottom:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="border-bottom:1px solid rgba(120,130,180,.1)" i],[style*=";border-bottom:1px solid rgba(120,130,180,.1)" i],[style*="; border-bottom:1px solid rgba(120,130,180,.1)" i],[style^="border-bottom: 1px solid rgba(120,130,180,.1)" i],[style*=";border-bottom: 1px solid rgba(120,130,180,.1)" i],[style*="; border-bottom: 1px solid rgba(120,130,180,.1)" i]){border-bottom:1px solid var(--neo-line)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="color:#6b7280" i],[style*=";color:#6b7280" i],[style*="; color:#6b7280" i],[style^="color: #6b7280" i],[style*=";color: #6b7280" i],[style*="; color: #6b7280" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="color:#8a93a8" i],[style*=";color:#8a93a8" i],[style*="; color:#8a93a8" i],[style^="color: #8a93a8" i],[style*=";color: #8a93a8" i],[style*="; color: #8a93a8" i]){color:var(--neo-muted)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="color:#b79bff" i],[style*=";color:#b79bff" i],[style*="; color:#b79bff" i],[style^="color: #b79bff" i],[style*=";color: #b79bff" i],[style*="; color: #b79bff" i]){color:var(--neo-violet)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="color:#e6c872" i],[style*=";color:#e6c872" i],[style*="; color:#e6c872" i],[style^="color: #e6c872" i],[style*=";color: #e6c872" i],[style*="; color: #e6c872" i]){color:var(--neo-accent)!important;}
-:where(html.atlas-neumo[data-atlas-app="the-herald"]) :is([style^="color:#f0a0b8" i],[style*=";color:#f0a0b8" i],[style*="; color:#f0a0b8" i],[style^="color: #f0a0b8" i],[style*=";color: #f0a0b8" i],[style*="; color: #f0a0b8" i]){color:var(--neo-rose)!important;}
 
 /* courier */
 :where(html.atlas-neumo[data-atlas-app="courier"]) button:hover,:where(html.atlas-neumo[data-atlas-app="courier"]) select:hover{border-color:var(--neo-line);}

@@ -1,6 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-export const refinedPages=['life-ledger','workout-forge','the-aqueduct','the-hourglass','communication-trainer','the-herald','prospecting-command-center','operations-cadence','courier','baby-brain','neural-map','chambers-wealth-hq'];
+export const refinedPages=['life-ledger','workout-forge','the-aqueduct','the-hourglass','communication-trainer','prospecting-command-center','operations-cadence','courier','baby-brain','neural-map','chambers-wealth-hq'];
 const root=new URL('../',import.meta.url);
 // Courier owns its playback layer; load its current version before shared refinements.
 const courierPath=new URL('courier.html',root),courier=await readFile(courierPath,'utf8');

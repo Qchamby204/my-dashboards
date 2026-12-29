@@ -120,12 +120,11 @@ test('Atlas is a reference directory with no operational data readers', async ()
   const encoded=new Uint8Array(await relief.arrayBuffer());
   assert.equal(new TextDecoder().decode(encoded.subarray(0,4)),'RIFF');
   assert.equal(new TextDecoder().decode(encoded.subarray(8,12)),'WEBP');
-  const original='https://qchamby204.github.io/my-dashboards/the-herald.html';
-  assert.match(html,/<a class="hub-card" href="https:\/\/qchamby204\.github\.io\/my-dashboards\/the-herald\.html">/);
+  assert.doesNotMatch(html,/the-herald/);
   assert.doesNotMatch(html,/\/apps\/herald/);
   for(const path of ['/apps/herald','/apps/herald/','/apps/herald?record=earlier-item']){
     const r=await worker.fetch(new Request('https://atlas.test'+path,{headers:{'oai-authenticated-user-id':'test-owner'}}),{DB:db});
-    assert.equal(r.status,302);assert.equal(r.headers.get('Location'),original);
+    assert.equal(r.status,302);assert.equal(r.headers.get('Location'),'/workspace#herald');
   }
   const {connected}=await import('../../dist/server/assets.mjs');
   assert.equal(Object.keys(connected).some(path=>path.includes('herald')&&!path.startsWith('/shared/atlas-previews/')),false);

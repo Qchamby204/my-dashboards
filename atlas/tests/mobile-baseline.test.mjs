@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {connected} from '../../dist/server/assets.mjs';
 const source=readFileSync(new URL('../../shared/atlas-mobile.js',import.meta.url),'utf8');
-function boot(app='the-herald',options={}){
+function boot(app='prospecting-command-center',options={}){
   const properties=new Map(),events=new Map(),windowEvents=new Map(),assets=[],observed=[];
   const classes=()=>({add(){},contains(){return false;}});
   const root={dataset:{atlasApp:app},classList:classes(),style:{getPropertyValue:k=>properties.get(k)||'',setProperty:(k,v)=>properties.set(k,v)}};

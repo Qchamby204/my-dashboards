@@ -8,7 +8,7 @@ export const TOOLS = [
   { id: 'forge', name: 'The Forge', keys: ['forge:sessions:v2', 'forge:live:v1', 'forge:order:v1'] },
   { id: 'prospecting', name: 'Prospecting', keys: ['hq_v1', 'qc3_stages', 'qc3_notes', 'qc3_aum', 'qc3_followups', 'qc3_cancel', 'qc3_excluded_companies', 'qc3_log', 'qc_reengage_v1', 'qc_reengage_log_v1'] },
   { id: 'operations', name: 'Operations Cadence', keys: ['operationsCadence.v1'] },
-  { id: 'herald', name: 'The Herald', keys: ['herald:v1'] },
+  { id: 'herald', name: 'The Herald (retired)', keys: ['herald:v1', 'herald:video-style:v1'] },
   { id: 'communicator', name: 'Master Communicator', keys: ['profile', 'assessments', 'reps', 'lessonsDone', 'customTopics', 'retiredTopics', 'catsEnabled', 'city', 'prepNotes', 'refreshed', 'bankUpdated', 'grades', 'pendingGrades', 'proCatsAdded'].map(key => 'mc_' + key) },
   { id: 'map', name: 'Life Map', keys: ['lifemap_v1'] },
   { id: 'aqueduct', name: 'The Aqueduct', keys: ['aqueduct:v2'] },

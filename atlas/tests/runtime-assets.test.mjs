@@ -24,7 +24,7 @@ test('every generated runtime manifest matches its shared files and appears befo
     assert(match.index<entry,path+' metadata must be available before the synchronous loader');
   }
 });
-for(const app of ['life-ledger','workout-forge','baby-brain','operations-cadence','prospecting-command-center','neural-map','the-herald','communication-trainer','the-hourglass','life-map','atlas-hub']){
+for(const app of ['life-ledger','workout-forge','baby-brain','operations-cadence','prospecting-command-center','neural-map','communication-trainer','the-hourglass','life-map','atlas-hub']){
   test(app+' resolves its runtime assets without changing records',()=>{
     const manifest=Object.fromEntries(runtimeAssets(app).map(name=>[name,'abcdef012345'])),result=boot(app,JSON.stringify(manifest));
     const paths=result.nodes.map(n=>new URL(n.src||n.href).pathname.split('/').pop());
