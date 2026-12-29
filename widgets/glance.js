@@ -55,10 +55,12 @@ function view(s) {
   const week = s.data.week.map((w, i) => sameWeek && (i < weekday || same && i === weekday) ? { ...w } : { done: 0, workout: false });
   if (same) week[weekday] = { ...week[weekday], done };
   // Workouts are the days you ticked Work out in Life Ledger, so the number always matches what you ticked there.
-  const days = week.map(w => !!w.workout), elapsed = weekday + 1, ticks = week.slice(0, elapsed).reduce((n, w) => n + w.done, 0);
+  const days = week.map(w => !!w.workout);
   return { habits, done, total: habits.length, left: habits.length - done, fresh: !same, at: s.at, week,
     forge: { days, count: days.filter(Boolean).length },
-    share: habits.length ? Math.round(100 * ticks / (habits.length * elapsed)) : 0 };
+    today: habits.length ? Math.round(100 * done / habits.length) : 0,
+    // Work out is the keystone habit, so it gets its own corner: ticked today in Life Ledger, or not yet.
+    workout: habits.find(h => h.key === "Run / Work Out") || { key: "Run / Work Out", label: "Work out", done: same && !!week[weekday].workout } };
 }
 
 // ---------- Artwork ----------
@@ -128,13 +130,15 @@ function weekBars(c, v, x, y, w, h, letters) {
 }
 // Says something only when it matters. The last change can be hours old and still be right.
 function clock(v, problem) { return problem === "NOT_CONNECTED" ? "Run to connect" : problem ? "Offline" : v.fresh ? "Fresh day" : ""; }
-// This week so far: the share of every habit on every day from Monday to today.
+// Today: the share of today's habits you have ticked.
 function share(c, v, x, y, scale, size, labelY, labelSize, labelW, label) {
-  const w = c.word(art.num.violet, v.share, x - size * scale * .42, y, scale, size, "right");
+  const w = c.word(art.num.violet, v.today, x - size * scale * .42, y, scale, size, "right");
   c.text("%", x - size * scale * .4, y + size * scale * .18, size * scale * .45, size * scale * .55, "#b9a4ff", "bold");
   c.text(label, x - labelW, labelY, labelW, labelSize, P.mut, "medium", "right");
   return w;
 }
+// The keystone: Work out, lit once you tick it in Life Ledger today.
+function keystone(c, v, x, y, z) { node(c, v.workout, x, y, z, v.workout.done ? "done" : "open", false); }
 function plain(h, title, detail) { const c = canvas(h); c.line([[0, h / 2], [W, h / 2]], P.bg, h, 1); c.text(title, 20, h / 2 - 26, 320, 26, P.ink, "bold", "center"); c.text(detail, 20, h / 2 + 12, 320, 14, P.mut, "medium", "center"); return c.image(); }
 function paint(v, family, problem) {
   const H = { large: 378, medium: 168, small: 360 }[family];
@@ -157,9 +161,10 @@ function paint(v, family, problem) {
     c.text(done ? "Day complete" : upNext.label, 176, 28, 168, 24, P.gold, "bold");
     const show = v.habits.slice(0, 16), cols = Math.ceil(show.length / 2), pitch = Math.min(25, 168 / cols), z = pitch / 47;
     show.forEach((h, i) => node(c, h, 176 + pitch * (i % cols + .5), 74 + Math.floor(i / cols) * 25, z, stateOf(h), done));
-    // Two numbers with room to breathe: workouts ticked this week, and how much of the week's habits are done.
-    c.word(art.num.mint, v.forge.count, 176, 117, .75, 30, "left"); c.text(v.forge.count === 1 ? "workout ticked this week" : "workouts ticked this week", 176, 141, 92, 10, P.mut);
-    share(c, v, 344, 117, .75, 30, 141, 10, 84, "of habits this week");
+    // Two things with room to breathe: whether today's workout is ticked, and how much of today is done.
+    keystone(c, v, 190, 131, .5);
+    c.text("Workout", 210, 119, 54, 12.5, v.workout.done ? P.mint : P.ink, "bold"); c.text(v.workout.done ? "done" : "not yet", 210, 136, 54, 10, P.mut);
+    share(c, v, 344, 117, .75, 30, 141, 10, 76, "of today's habits");
     return c.image();
   }
   // The habits run clockwise from the bottom left and leave a gap at the bottom, where the next one is named,
@@ -175,9 +180,10 @@ function paint(v, family, problem) {
   c.text(day.toLocaleDateString("en-CA", { month: "short", day: "numeric" }), 17, 41, 60, 12.5, P.cyan); c.text(clock(v, problem), 17, 57, 62, 10, warn);
   // Top right: your week so far, in the corner the ring leaves free.
   weekBars(c, v, 262, 16, 82, 26, true);
-  c.word(art.num.mint, v.forge.count, 17, 325, 1, 30, "left"); c.text(v.forge.count === 1 ? "workout" : "workouts", 17, 354, 70, 11, P.mut);
-  share(c, v, 344, 325, 1, 30, 354, 11, 70, "of the week");
-  c.text(done ? "Day complete" : upNext ? "Next: " + upNext.label : "", 98, 350, 164, 15, P.gold, "bold", "center");
+  keystone(c, v, 40, 330, .8);
+  c.text(v.workout.done ? "Workout done" : "No workout yet", 17, 354, 86, 11, v.workout.done ? P.mint : P.mut, v.workout.done ? "semibold" : "medium");
+  share(c, v, 344, 325, 1, 30, 354, 11, 84, "of today's habits");
+  c.text(done ? "Day complete" : upNext ? "Next: " + upNext.label : "", 106, 350, 148, 15, P.gold, "bold", "center");
   return c.image();
 }
 
