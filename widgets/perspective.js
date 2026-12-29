@@ -359,12 +359,19 @@ function paint(v, family, problem) {
   const X = 186, RW = 158;
   c.text(g.road.toUpperCase(), X, 24, RW, 11.5, P.gold, "heavy", "left", .75);
   c.text(g.name, X, 41, RW, 27, P.ink, "heavy", "left", .7);
-  c.text(g.when + " at this pace", X, 77, RW, 12.5, P.mut, "semibold");
-  if (g.pct !== null) { c.fill(X, 100, RW, 6, P.line, 1, 3); c.fill(X, 100, Math.max(6, RW * g.pct / 100), 6, HEAT[2], 1, 3); c.text(there(g), X, 112, RW, 11.5, P.mut, "medium"); }
-  else if (v.practice) c.text("Year " + v.practice.year + " of your practice", X, 104, RW, 12, P.mut, "medium");
+  c.text(g.when + (g.pct !== null ? " · " + g.pct + "% there" : " at this pace"), X, 77, RW, 12.5, P.mut, "semibold");
+  if (v.practice) c.text("Year " + v.practice.year + " of your practice", X, 96, RW, 12, P.mut, "medium");
+  // Households left at this pace, right under the practice year: how many, at each size, and how many a month.
+  if (g.hh.length) c.text("HOUSEHOLDS LEFT", X, 117, RW, 9.5, P.dim, "heavy");
+  g.hh.forEach((h, i) => {
+    const yy = 131 + i * 20, n = comma(h.n), nw = units(n, true) * 17 + 5;
+    c.text(n, X, yy - 1.5, nw, 17, i ? HEAT[1] : HEAT[2], "heavy");
+    c.text("at " + h.size, X + nw + 2, yy + 1, 64, 12.5, P.ink, "bold");
+    c.text(perMonth(h), X + RW - 70, yy + 1.5, 70, 11.5, P.mut, "medium", "right");
+  });
   // The road ahead: work and life stops in the order they come, spaced evenly so near ones stay readable.
-  const st = v.stops, y = 216, x0 = 36, x1 = 324;
-  c.text("THE ROAD AHEAD", 18, 180, 200, 10.5, P.dim, "heavy");
+  const st = v.stops, y = 242, x0 = 36, x1 = 324;
+  c.text("THE ROAD AHEAD", 18, 202, 200, 10.5, P.dim, "heavy");
   if (st.length) {
     const X0 = i => st.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (st.length - 1);
     for (let i = 1; i < st.length; i++) { const a = X0(i - 1), b = X0(i); c.fill(a, y - 1.5, b - a, 3, mix(HEAT, (i + 1) / st.length), .85, 1.5); }
@@ -377,26 +384,16 @@ function paint(v, family, problem) {
       c.text(s.label, lx, y + 37, cw, 10.5, P.mut, "medium", "center", .7);
     });
   }
-  c.fill(18, 270, 324, 1, P.line);
-  if (g.hh.length) {
-    c.text("HOUSEHOLDS TO " + (g.target || "GO"), 18, 282, 200, 10.5, P.dim, "heavy");
-    c.text("by " + g.when, 162, 282, 180, 10.5, P.dim, "semibold", "right");
-    households(c, g, 18, 300, 324, 30);
-    c.fill(18, 344, 324, 1, P.line);
-    const line = v.people.slice(0, 2).map(p => p.emoji + " " + p.name + ", " + p.note).join("    ");
-    c.text(off || line, 18, 353, 324, 11.5, off ? P.dim : P.mut, "medium", "center", .75);
-    return c.image();
-  }
+  // The people you have the time for, last, so the work numbers sit beside what they are for.
   const ppl = v.people.slice(0, 2);
+  if (ppl.length) c.fill(18, 304, 324, 1, P.line);
   ppl.forEach((p, i) => {
     const x = 18 + i * 166;
-    c.text(p.emoji, x, 281, 24, 15, P.ink, "medium");
-    c.text(p.name, x + 26, 280, 132, 13, P.ink, "bold");
-    c.text(p.note, x + 26, 298, 132, 11.5, P.mut, "medium");
+    c.text(p.emoji, x, 318, 24, 15, P.ink, "medium");
+    c.text(p.name, x + 26, 316, 132, 13, P.ink, "bold");
+    c.text(p.note, x + 26, 334, 132, 11.5, P.mut, "medium");
   });
-  const [head, why] = insight(v);
-  c.text(off || head, 18, ppl.length ? 330 : 300, 324, 13.5, off ? P.dim : P.gold, "semibold", "center");
-  if (!off && why) c.text(why, 18, ppl.length ? 350 : 320, 324, 11.5, P.mut, "medium", "center");
+  if (off) c.text(off, 18, 356, 324, 11.5, P.dim, "medium", "center");
   return c.image();
 }
 // ---------- Lock Screen ----------
