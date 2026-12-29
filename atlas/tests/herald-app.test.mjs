@@ -74,3 +74,12 @@ test('the public page ships empty: no library, plan or goal is written into it',
   assert(html.length<200000,'a library embedded in the page would make it far larger');
   assert.doesNotMatch(html,/<details id=|youtu\.be\/[\w-]{11}/);
 });
+test('adding a file brings in what is missing and never changes work already here',()=>{
+  const mine=C.blank();mine.pieces=[{id:'a',kind:'story',title:'Mine',text:'My words.',hook:'',day:null,filmed:'2026-01-01'},{id:'b',kind:'story',title:'Same',text:'Same.',hook:'',day:null}];mine.settings.goal='Mine';mine.settings.pillars=['Soil'];mine.brain.sections=[{id:'x',title:'X',lines:['Mine']}];
+  const add=C.blank();add.pieces=[{id:'a',kind:'story',title:'Theirs',text:'Other words.'},{id:'b',kind:'story',title:'Same',text:'Same.'},{id:'c',kind:'answer',title:'New',text:'New.'}];Object.assign(add.settings,{goal:'Theirs',rhythm:'daily',pillars:['Seeds'],cta:'Visit'});add.brain.sections=[{id:'x',title:'X',lines:['Theirs']}];
+  const before=JSON.stringify(mine),r=C.combine(mine,add);
+  assert.equal(JSON.stringify(mine),before);assert.deepEqual([r.added,r.same,r.kept],[1,1,1]);assert.equal(r.state.pieces[0].text,'My words.');assert.equal(r.state.pieces[0].filmed,'2026-01-01');
+  assert.equal(r.state.settings.goal,'Mine');assert.equal(r.state.settings.cta,'Visit');assert.deepEqual([...r.state.settings.pillars],['Soil']);assert.equal(r.state.settings.rhythm,'daily');assert.equal(r.state.brain.sections[0].lines[0],'Mine');
+  const again=C.combine(r.state,add);assert.equal(again.added,0);assert.equal(again.state.pieces.length,3);
+  assert.equal(JSON.stringify(C.combineLibrary([{id:'1',title:'old'},{id:'2'}],[{id:'1',title:'new'},{id:'3'}])),JSON.stringify([{id:'1',title:'new'},{id:'2'},{id:'3'}]));
+});
