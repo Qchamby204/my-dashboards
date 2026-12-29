@@ -28,7 +28,7 @@ html[data-atlas-app="workout-forge"] #app .forge-app-links{margin-top:28px!impor
 html[data-atlas-app="workout-forge"] #app .forge-season .forge-season-pace{font-family:var(--neo-font)!important;font-size:.875rem!important;font-weight:600!important;letter-spacing:0!important;white-space:nowrap}
 
 /* Workout pages: each exercise is one row; tap it to log. */
-html[data-atlas-app="workout-forge"] #app .forge-item-head{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;width:100%;min-height:32px;cursor:pointer;color:inherit}
+html[data-atlas-app="workout-forge"] #app .forge-item-head{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:10px;width:100%;min-height:32px;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer;color:inherit!important;text-align:left}
 html[data-atlas-app="workout-forge"] #app div.forge-item-head{cursor:default}
 html[data-atlas-app="workout-forge"] #app .forge-item-head:focus-visible{outline:2px solid var(--neo-accent);outline-offset:3px;border-radius:8px}
 html[data-atlas-app="workout-forge"] #app .forge-item-name{flex:1;min-width:0;font-size:.9375rem;font-weight:600;line-height:1.3;color:var(--neo-ink)}
@@ -40,7 +40,13 @@ html[data-atlas-app="workout-forge"] #app .forge-item.is-open .forge-item-chevro
 html[data-atlas-app="workout-forge"] #app .forge-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:2px;font-size:.8125rem;color:var(--neo-muted,inherit)}
 html[data-atlas-app="workout-forge"] #app .forge-item-body{margin-top:8px;padding-top:4px}
 html[data-atlas-app="workout-forge"] #app :is(.forge-item-swap,.forge-item-rest){display:inline-flex;align-items:center;min-height:44px;margin:10px 8px 0 0;padding:0 16px;border-radius:999px!important;border:1px solid var(--neo-line)!important;background:var(--neo-surface)!important;color:var(--neo-ink)!important;font-size:.875rem;font-weight:600;box-shadow:none!important}
-@media (prefers-reduced-motion:reduce){html[data-atlas-app="workout-forge"] #app .forge-item-chevron{transition:none}}
+html[data-atlas-app="workout-forge"] #app .forge-check{position:relative;flex:0 0 auto;display:grid;place-items:center;width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;margin-top:2px;padding:0!important;border-radius:50%!important;border:1.5px solid var(--neo-edge-ccd5e1,rgba(120,130,150,.45))!important;background:transparent!important;box-shadow:none!important;color:#fff!important;cursor:pointer;transition:background .15s,border-color .15s}
+html[data-atlas-app="workout-forge"] #app .forge-check::before{content:"";position:absolute;inset:-9px}
+html[data-atlas-app="workout-forge"] #app .forge-check:hover{border-color:var(--chk)!important}
+html[data-atlas-app="workout-forge"] #app .forge-check[aria-pressed="true"]{background:var(--chk)!important;border-color:var(--chk)!important}
+html[data-atlas-app="workout-forge"] #app .forge-check svg{width:13px;height:13px}
+@media (forced-colors:active){html[data-atlas-app="workout-forge"] #app .forge-check[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important}}
+@media (prefers-reduced-motion:reduce){html[data-atlas-app="workout-forge"] #app .forge-item-chevron,html[data-atlas-app="workout-forge"] #app .forge-check{transition:none}}
 
 /* Settings: exercise order. */
 html[data-atlas-app="workout-forge"] #app .forge-settings-sub{margin:18px 0 6px!important;font-size:1rem!important;font-weight:650!important}
@@ -62,3 +68,6 @@ html[data-atlas-app="workout-forge"] #app .forge-order-reset{margin:12px 0 14px;
 html[data-atlas-app="workout-forge"] #app .forge-order-day[open]{padding-bottom:12px}
 /* On a workout page the opening card already names the day. */
 html[data-atlas-app="workout-forge"] #app.forge-split-open .forge-day-card>h2.forge-day-heading{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:0!important;padding:0!important;border:0!important}
+/* Collapsed exercise rows read as one compact list; an open row keeps the full card. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row.forge-item{padding:12px 16px!important;margin-block:8px!important;border-radius:16px}
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .forge-day-card .row.forge-item.is-open{padding:16px!important;margin-block:12px!important;border-color:var(--neo-edge-ccd5e1,var(--neo-line))!important}
