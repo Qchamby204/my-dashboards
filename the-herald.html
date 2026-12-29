@@ -563,7 +563,7 @@ function clean(v){
   if(obj(v.weeks))for(const [k,w] of Object.entries(v.weeks))if(isDay(k)&&obj(w))s.weeks[k]={visitsYouTube:num(w.visitsYouTube),visitsLinkedIn:num(w.visitsLinkedIn),note:str(w.note,2000)};
   if(obj(v.brain))s.brain={sections:(Array.isArray(v.brain.sections)?v.brain.sections:[]).filter(x=>obj(x)&&typeof x.id==='string').map(x=>({id:x.id,title:str(x.title,120),lines:(Array.isArray(x.lines)?x.lines:[]).filter(l=>typeof l==='string')})),changes:(Array.isArray(v.brain.changes)?v.brain.changes:[]).filter(obj).slice(-20)};
   if(obj(v.settings))for(const k of ['name','goal','milestone','cta','ctaUrl'])s.settings[k]=str(v.settings[k],600);
-  if(obj(v.settings?.about))for(const [k,a] of Object.entries(v.settings.about))if(obj(a))s.settings.about[str(k,200)]={purpose:str(a.purpose,300),ask:(Array.isArray(a.ask)?a.ask:[]).filter(q=>typeof q==='string'&&q.trim()).map(q=>str(q,400)).slice(0,40)};
+  if(obj(v.settings?.about))for(const [k,a] of Object.entries(v.settings.about))if(obj(a))s.settings.about[str(k,200)]={purpose:str(a.purpose,300),ask:(Array.isArray(a.ask)?a.ask:[]).filter(q=>typeof q==='string'&&q.trim()).map(q=>str(q,400)).slice(0,40),byTopic:a.byTopic===true};
   s.settings.milestoneTarget=Math.max(1,num(v.settings?.milestoneTarget)||1);s.settings.startWeek=isDay(v.settings?.startWeek)?monday(v.settings.startWeek):null;s.settings.rhythm=v.settings?.rhythm==='daily'?'daily':'weekly';s.settings.pillars=(Array.isArray(v.settings?.pillars)?v.settings.pillars:[]).filter(x=>typeof x==='string'&&x).slice(0,5);
   return s;
 }
@@ -588,6 +588,8 @@ function combine(cur,add){
   const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0,notes:0},all=v=>[...v.pieces,...(v.aside||[])],have=new Set(all(s).map(p=>p.id)),was=new Map(all(cur).map(p=>[p.id,p]));
   for(const p of inn.pieces){if(!have.has(p.id)){s.pieces.push(p);n.added++;}else if(fingerprint(was.get(p.id))===fingerprint(p))n.same++;else n.kept++;}
   s.aside.push(...inn.aside.filter(p=>!have.has(p.id)));
+  /* A newer file can file a script under a better category. Nothing you write or record is touched. */
+  const at=new Map(s.pieces.map(p=>[p.id,p]));for(const p of inn.pieces){const q=at.get(p.id);if(q?.pillar&&p.pillar&&q.pillar!==p.pillar){q.pillar=p.pillar;q.series=p.series;n.notes++;}}
   for(const k of ['posts','inquiries']){const ids=new Set(s[k].map(x=>x.id));s[k].push(...inn[k].filter(x=>!ids.has(x.id)));}
   for(const [k,w] of Object.entries(inn.weeks))s.weeks[k]??=w;
   if(!s.brain.sections.length)s.brain=inn.brain;
@@ -779,12 +781,12 @@ AFTER.home=()=>{known();wallMap();horn();};
 
 /* ── Pillars: the plan by category ── */
 function pillarRow(name,i,all){
-  const a=(name===LOOSE?all.filter(loose):all.filter(p=>p.pillar===name)).sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999')),info=state.settings.about[name]||{},w=a.filter(p=>p.text.trim()).length,wait=a.filter(C.hold),ask=(info.ask||[]).filter(q=>!a.some(p=>p.title===q)),k=name===LOOSE?0:i%5+1,part=(id,title,list)=>'<details data-fold="'+esc(name+'/'+id)+'"'+(ui.fold.has(name+'/'+id)?' open':'')+'><summary>'+title+'</summary>'+list+'</details>';
+  const a=(name===LOOSE?all.filter(loose):all.filter(p=>p.pillar===name)).sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999')),info=state.settings.about[name]||{},w=a.filter(p=>p.text.trim()).length,wait=a.filter(C.hold),ask=(info.ask||[]).filter(q=>!a.some(p=>p.title===q)),k=name===LOOSE?0:i%5+1,askList=ask.length?'<p class="sub">These need your own answers. Tap one to start a script with it.</p>'+ask.map(q=>'<button type="button" class="item" data-act="answerask" data-pillar="'+esc(name)+'" data-q="'+esc(q)+'"><strong>'+esc(q)+'</strong><small>Write my answer</small></button>').join(''):'',part=(id,title,list)=>'<details data-fold="'+esc(name+'/'+id)+'"'+(ui.fold.has(name+'/'+id)?' open':'')+'><summary>'+title+'</summary>'+list+'</details>';
   return '<details class="pillar k'+k+'" data-fold="'+esc(name)+'"'+(ui.fold.has(name)?' open':'')+'><summary><strong>'+esc(name===LOOSE?'Older drafts':name)+'</strong><span>'+esc(name===LOOSE?'From before this plan':info.purpose||'')+'</span><em>'+(a.length?plural(a.length,'script')+(w<a.length?', '+nf(a.length-w)+' to write':', all written'):'Empty'+(ask.length?', '+plural(ask.length,'question')+' for you':''))+(wait.length?' · '+wait.length+' waiting on you':'')+'</em></summary><div class="inside pack">'+
   (a.length?'':'<p class="sub">No scripts here yet.</p>')+
-  (ask.length?'<p class="sub">These need your own answers. Tap one to start a script with it.</p>'+ask.map(q=>'<button type="button" class="item" data-act="answerask" data-pillar="'+esc(name)+'" data-q="'+esc(q)+'"><strong>'+esc(q)+'</strong><small>Write my answer</small></button>').join(''):'')+
+  (ask.length&&a.length?part('ask','Questions only you can answer · '+ask.length,askList):askList)+
   (wait.length?part('wait','Waiting on you · '+wait.length,wait.map(p=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"><strong>'+esc(p.title)+'</strong><small>'+esc(C.hold(p))+'</small></a>').join('')):'')+
-  KIND_ORDER.map(kind=>{const b=a.filter(p=>p.kind===kind);return b.length?part(kind,KINDS[kind].name+(b.length===1?'':'s')+' · '+b.length,b.map(p=>pieceItem(p)).join('')):'';}).join('')+'</div></details>';
+  (info.byTopic?[...new Set(a.map(p=>p.series||'Your own'))].map((t,n)=>{const b=a.filter(p=>(p.series||'Your own')===t);return part('t'+n,esc(t)+' · '+b.length,b.map(p=>pieceItem(p)).join(''));}).join(''):KIND_ORDER.map(kind=>{const b=a.filter(p=>p.kind===kind);return b.length?part(kind,KINDS[kind].name+(b.length===1?'':'s')+' · '+b.length,b.map(p=>pieceItem(p)).join('')):'';}).join(''))+'</div></details>';
 }
 VIEWS.pillars=()=>{
   const names=pillars(),all=state.pieces,rows=[...names,...(all.some(loose)?[LOOSE]:[])],full=names.filter(n=>all.some(p=>p.pillar===n)).length;

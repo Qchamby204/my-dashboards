@@ -103,8 +103,13 @@ test('older drafts leave the plan with their words kept, stay out when a file is
 
 test('category notes arrive from a file without replacing what is there, and a held script says why',()=>{
   const cur=C.blank(),add=C.blank();cur.settings.about={Soil:{purpose:'Mine',ask:[]}};add.settings.about={Soil:{purpose:'Theirs'},Seeds:{purpose:'Grow',ask:['Why seeds?',3,'']}};
-  const m=C.combine(cur,add);assert.equal(m.notes,1);assert.equal(m.state.settings.about.Soil.purpose,'Mine');assert.deepEqual(plain(m.state.settings.about.Seeds),{purpose:'Grow',ask:['Why seeds?']});
+  const m=C.combine(cur,add);assert.equal(m.notes,1);assert.equal(m.state.settings.about.Soil.purpose,'Mine');assert.deepEqual(plain(m.state.settings.about.Seeds),{purpose:'Grow',ask:['Why seeds?'],byTopic:false});
   assert.equal(C.combine(m.state,add).notes,0);assert.deepEqual(plain(C.clean({schema:1}).settings.about),{});
   const p={id:'a',kind:'answer',title:'T',text:'W.',hook:'',brief:'Note\nCheck one fact first: frost dates.'};assert.equal(C.hold(p),'Check one fact first: frost dates.');assert.equal(C.hold({...p,brief:'Ready for your review'}),'');
   assert.equal(C.hold({...p,live:{url:'https://youtu.be/x'}}),'');
+});
+
+test('a newer file can refile a script under another category without touching the work on it',()=>{
+  const cur=C.blank(),add=C.blank(),p={id:'a',kind:'answer',title:'T',text:'Mine.',hook:'',pillar:'Soil',series:'One',filmed:'2026-01-01'};cur.pieces=[p,{id:'b',kind:'answer',title:'Own',text:'x'}];add.pieces=[{...p,text:'Theirs.',filmed:undefined,pillar:'Seeds',series:'Two'},{id:'b',kind:'answer',title:'Own',text:'x',pillar:'Seeds'}];
+  const m=C.combine(cur,add),q=m.state.pieces[0];assert.deepEqual([q.pillar,q.series,q.text,q.filmed,m.notes],['Seeds','Two','Mine.','2026-01-01',1]);assert.equal(m.state.pieces[1].pillar,undefined);assert.equal(cur.pieces[0].pillar,'Soil');
 });
