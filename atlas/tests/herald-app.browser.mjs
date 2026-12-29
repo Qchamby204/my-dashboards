@@ -58,6 +58,20 @@ try{
   await p.click('dialog.sheet summary');await p.click('dialog.sheet [value=all]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.length===270);await p.click('dialog.sheet [value=no]');
   await p.focus('#wallmap');await p.keyboard.press('Home');await p.keyboard.press('ArrowRight');assert.match(await p.getAttribute('#wallmap','aria-valuetext'),/3 pieces/);assert.equal(await p.locator('#dayrow .item').count(),3);await audit('run');
   await p.locator('#dayrow .item').first().click();await p.waitForSelector('#ptitle');assert.equal(await p.inputValue('#ptitle'),'episode 1');assert.equal(await p.locator('.set a').count(),3);await p.click('.pack summary');await audit('package');
+  // Back and forward return to the same place, and agree with the browser's own buttons.
+  {const back=p.locator('[data-act=navback]'),fwd=p.locator('[data-act=navforward]'),at=h=>p.waitForFunction(h=>location.hash===h&&document.querySelector('.view h1'),h),y=()=>p.evaluate(()=>Math.round(scrollY));
+  const fresh=await context.newPage();await fresh.goto(url);await fresh.waitForSelector('.view h1');assert(await fresh.locator('[data-act=navback]').isDisabled(),'a first visit has nowhere to go back to');assert(await fresh.locator('[data-act=navforward]').isDisabled());await fresh.close();
+  await p.click('.dock [data-nav=scripts]');await at('#scripts');await p.selectOption('#pillarpick','Soil');const item=p.locator('.list .item').nth(20);await item.scrollIntoViewIfNeeded();const was=await y(),href=await item.getAttribute('href'),box=await p.evaluate(()=>document.querySelector('.list').scrollTop);
+  await item.click();await at(href);assert(await fwd.isDisabled());await back.click();await at('#scripts');
+  assert.equal(await p.inputValue('#pillarpick'),'Soil','the filter comes back');assert(Math.abs(await y()-was)<=2,name+' returns to the same place in the list');assert(Math.abs(await p.evaluate(()=>document.querySelector('.list').scrollTop)-box)<=2);
+  await fwd.click();await at(href);await p.goBack();await at('#scripts');await p.goForward();await at(href);assert(await fwd.isDisabled());assert(!await back.isDisabled());
+  // An edit left open is saved, with the words before it kept. A title being typed is saved too.
+  await p.click('.para[data-line="0"]');await p.fill('#line','Dig a deeper hole.');await back.click();await at('#scripts');let one=(await saved()).pieces.find(x=>x.id===href.split('/')[1]);assert.equal(one.text,'Dig a deeper hole.');assert.equal(one.versions.at(-1).text,'Dig a small hole.');
+  await fwd.click();await at(href);await p.fill('#ptitle','A title half typed');await back.click();await at('#scripts');one=(await saved()).pieces.find(x=>x.id===one.id);assert.equal(one.title,'A title half typed');
+  // A reload keeps both directions, and a new turn clears forward.
+  await p.reload();await p.waitForSelector('.view h1');assert(!await fwd.isDisabled());assert(!await back.isDisabled());await p.click('.dock [data-nav=library]');await at('#library');assert(await fwd.isDisabled());
+  // A library section is a stop of its own.
+  if(await p.inputValue('#libg')!=='All'){await p.selectOption('#libg','All');await p.fill('#libq','');}await p.locator('.shelf .item').first().click();assert.equal(await p.locator('.shelf').count(),0);await back.click();await p.waitForSelector('.shelf');await fwd.click();await p.waitForSelector('#found .results');await audit('history');}
   assert.deepEqual(errors,[]);await context.close();
  }
  console.log('The Herald walks end to end in '+engine);

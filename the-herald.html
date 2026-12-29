@@ -60,6 +60,7 @@ button{cursor:pointer}a{color:var(--accent)}[hidden]{display:none!important}
 .masthead>div{display:flex;align-items:center;gap:12px;height:68px;max-width:1240px;margin:auto;padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left))}
 .masthead::after{content:"";position:absolute;left:28%;right:28%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--hud-hue),transparent)}
 .round{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--panel2);color:var(--text);text-decoration:none}.round svg{width:20px;height:20px}.round:active{transform:scale(.95)}
+.hist{display:flex;flex:none;border:1px solid var(--line2);border-radius:999px;background:var(--panel2)}.hist button{display:grid;place-items:center;width:46px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text);cursor:pointer}.hist button+button{box-shadow:-1px 0 0 var(--line)}.hist svg{width:20px;height:20px}.hist button:active{transform:scale(.95)}.hist button:disabled{color:var(--text2);opacity:.4;cursor:default;transform:none}
 .brand{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto;min-height:44px;color:inherit;text-decoration:none}
 .brand svg{width:26px;height:26px;color:var(--hud-hue);flex:none;filter:drop-shadow(0 0 calc(var(--glow)*7px) var(--hud-hue))}
 .brand b{display:block;font:600 19px/1.15 var(--hud-display)}.brand small{display:block;font-size:13px;color:var(--text2);line-height:1.3}
@@ -305,7 +306,9 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 @media (prefers-reduced-transparency:reduce){.masthead,.dock{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}.hud-field{display:none}}
 @media (prefers-contrast:more){:root{--line:var(--line2);--edge:currentColor}.hud-field{display:none}}
 @media (forced-colors:active){.hud-field,.hud-frame{display:none!important}.panel,.top,.tile{clip-path:none}}
-@media (max-width:374px){.brand b{white-space:nowrap}.round[data-act=theme]{display:none}}
+/* Back and forward take the room on a phone. Light and dark stay in Settings, Appearance. */
+@media (max-width:620px){.round[data-act=theme]{display:none}.masthead>div{gap:8px}.hist button{width:44px}.brand b{font-size:17px;white-space:nowrap}}
+@media (max-width:374px){.brand{visibility:hidden;width:0}}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-64.png?v=5fc5ba443d5e">
@@ -636,7 +639,7 @@ async function loadLibrary(){try{const v=await dbRun('readonly',s=>s.get('librar
 async function saveLibrary(list){useLibrary(list);try{await dbRun('readwrite',s=>s.put(list,'library'));navigator.storage?.persist?.().catch(()=>{});return true;}catch{libraryNote='The library is open for this visit only. This browser would not store it.';return false;}}
 
 /* ── Bits of interface ── */
-const I={pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
+const I={back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
 const ico=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[n]+'"/></svg>';
 const glyph=n=>ico(n).replace('<svg ','<svg class="glyph" ').replace('1.8','1.1');
 const KIND_ICON={episode:'film',linkedin:'scripts',story:'story',answer:'answer'};
@@ -670,7 +673,40 @@ const route=()=>{const [page,...id]=location.hash.slice(1).split('/');return {pa
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h;};
 const ui={fold:new Set(),find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,make:'',makeKind:'episode',metric:'views',sort:'date',all:false};
 let lastPage='';
-function render(){
+/* Back and forward. These are the browser's own history, so its buttons, a swipe and ours always agree.
+   Each stop remembers its filters and how far down it was. */
+const NAV='herald:nav',KEEP=['find','stage','pillar','more','query','group','libMore','month','day','pick','sort','all'];
+let nav={run:'',i:0,last:{},views:{}},shown='';
+const spot=(i=nav.i)=>nav.run+':'+i;
+const snap=()=>{nav.views[spot()]={...nav.views[spot()],h:shown,ui:Object.fromEntries(KEEP.map(k=>[k,ui[k]]))};};
+const leave=()=>{const v=nav.views[spot()];if(v){v.y=scrollY;v.list=$('.list')?.scrollTop||0;}};
+const stamp=h=>{try{history.replaceState({herald:{run:nav.run,i:nav.i}},'',h);}catch{}};
+const forget=()=>{for(let i=nav.i+1;i<=(nav.last[nav.run]||0);i++)nav.views[spot(i)]=undefined;nav.last[nav.run]=++nav.i;};
+const keepNav=()=>{leave();try{sessionStorage.setItem(NAV,JSON.stringify({last:nav.last,views:nav.views}));}catch{}};
+/* Leaving with an edit open saves it. The words before it stay under Earlier versions. */
+function keepEdit(){
+  const all=$('#alltext'),line=$('#line'),bl=$('#bl'),p=(all||line)&&pieceOf(all||line);let kept=false;
+  if(p){const was=p.text;if(all){if(all.value!==all.defaultValue)setText(p,all.value);}else if(line.value!==line.defaultValue){const a=p.text.split(/\n{2,}/).filter(x=>x.trim());a[+line.dataset.line]=line.value.trim();setText(p,a.filter(Boolean).join('\n\n'));}kept=p.text!==was;}
+  if(bl&&brainLine(bl.form))kept=true;
+  if(kept&&save())toast('Your edit was saved.');
+}
+function arrive(){
+  const s=history.state?.herald,from=shown;
+  if(location.hash===shown){if(!s){stamp();return;}if(s.run===nav.run&&s.i===nav.i)return;}
+  keepEdit();leave();$('.prompt [data-p=close]')?.click();for(const d of $$('dialog[open]'))d.close();
+  if(s){nav.run=s.run;nav.i=s.i;nav.last[s.run]=Math.max(nav.last[s.run]||0,s.i);}else{forget();stamp();}
+  ui.edit=null;ui.brainEdit=null;const v=s&&nav.views[spot()];if(v)Object.assign(ui,v.ui);
+  render(v||null,from);
+}
+/* A second list inside the same page, such as a library section, gets its own stop. */
+const pushStop=()=>{leave();forget();try{history.pushState({herald:{run:nav.run,i:nav.i}},'');}catch{}};
+function start(){
+  try{const old=JSON.parse(sessionStorage.getItem(NAV));if(old?.last&&old.views)Object.assign(nav,{last:old.last,views:old.views});}catch{}
+  const s=history.state?.herald;nav.run=s?.run||Date.now().toString(36);nav.i=s?.i||0;nav.last[nav.run]=Math.max(nav.last[nav.run]||0,nav.i);
+  stamp(route().page==='home'?'#home':undefined);try{history.scrollRestoration='manual';}catch{}
+  const v=s&&nav.views[spot()];if(v)Object.assign(ui,v.ui);render(v||null);
+}
+function render(v,from){
   const r=route(),main=$('main'),same=lastPage===r.page+'/'+r.id,y=scrollY;
   main.innerHTML=(notice?'<div class="alert" role="alert"><strong>'+esc(notice)+'</strong><div class="row" style="margin-top:10px">'+btn('retry','Try saving again')+btn('export','Export my work')+'</div></div>':'')+'<div class="view">'+VIEWS[r.page](r.id)+'</div>';
   if(same)$('.view').style.animation='none';
@@ -679,7 +715,10 @@ function render(){
   document.title=PAGES.find(p=>p[0]===r.page)[1]+' · The Herald';
   $('#where').textContent=PAGES.find(p=>p[0]===r.page)[1];
   AFTER[r.page]?.(r.id);reactors();clockTick();
-  if(same)scrollTo(0,y);else{scrollTo(0,0);if(lastPage)$('h1',main)?.focus({preventScroll:true});}
+  shown=location.hash;snap();
+  const back=$('[data-act=navback]'),fwd=$('[data-act=navforward]');back.disabled=nav.i<1;fwd.disabled=nav.i>=nav.last[nav.run];
+  if(v){scrollTo(0,v.y||0);const l=$('.list');if(l)l.scrollTop=v.list||0;}else scrollTo(0,same?y:0);
+  const at=document.activeElement;if(lastPage&&(from||!same)&&!(at?.closest('.hist')&&!at.disabled))((v&&from&&$$('a[href]',main).find(a=>a.getAttribute('href')===from))||$('h1',main))?.focus({preventScroll:true});
   lastPage=r.page+'/'+r.id;
 }
 const AFTER={},VIEWS={};
@@ -802,7 +841,7 @@ AFTER.pillars=()=>{for(const d of $$('[data-fold]'))d.addEventListener('toggle',
 const asideLink=()=>state.aside.length?'<p style="margin:14px 0 0"><a class="btn" href="#scripts/aside">Set aside · '+state.aside.length+'</a></p>':'';
 function asideView(){
   const a=[...state.aside].sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999'));
-  return top('Set aside',a.length?plural(a.length,'draft')+' out of your plan. The words and your edits are kept here.':'Nothing is set aside.','<a class="btn" href="#scripts">Back to my scripts</a>')+(a.length?'<section class="panel pack">'+a.map(p=>'<details data-aside="'+esc(p.id)+'"><summary>'+esc(p.title||'Untitled')+' · '+KINDS[p.kind].short+'</summary><p class="sub">'+(p.day?'Was planned for '+fmt(p.day,{weekday:'long',month:'long',day:'numeric'}):'Had no day')+'</p><pre>'+esc(p.text.trim()||p.brief||'No words yet.')+'</pre><div class="row">'+btn('putback','Put it back','',{id:p.id})+btn('copyaside','Copy the words','text',{id:p.id})+'</div></details>').join('')+'<div class="row" style="margin-top:14px">'+btn('putbackall','Put all '+a.length+' back')+'</div></section>':'');
+  return top('Set aside',a.length?plural(a.length,'draft')+' out of your plan. The words and your edits are kept here.':'Nothing is set aside.','<a class="btn" data-up href="#scripts">Back to my scripts</a>')+(a.length?'<section class="panel pack">'+a.map(p=>'<details data-aside="'+esc(p.id)+'"><summary>'+esc(p.title||'Untitled')+' · '+KINDS[p.kind].short+'</summary><p class="sub">'+(p.day?'Was planned for '+fmt(p.day,{weekday:'long',month:'long',day:'numeric'}):'Had no day')+'</p><pre>'+esc(p.text.trim()||p.brief||'No words yet.')+'</pre><div class="row">'+btn('putback','Put it back','',{id:p.id})+btn('copyaside','Copy the words','text',{id:p.id})+'</div></details>').join('')+'<div class="row" style="margin-top:14px">'+btn('putbackall','Put all '+a.length+' back')+'</div></section>':'');
 }
 VIEWS.scripts=id=>{
   if(id==='aside')return asideView();
@@ -810,7 +849,7 @@ VIEWS.scripts=id=>{
   const list=state.pieces.filter(x=>(ui.stage==='all'||C.stage(x)===ui.stage)&&(ui.pillar==='all'||x.pillar===ui.pillar||x.kind===ui.pillar||ui.pillar===LOOSE&&loose(x))&&(!q||(x.title+' '+(x.was||'')+' '+(x.code||'')+' '+x.text).toLowerCase().includes(q))).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
   const at=p?list.indexOf(p):-1,part=list.slice(0,Math.max(60*ui.more,at+30)),num=f=>' ('+nf(state.pieces.filter(f).length)+')',groups=new Map();for(const x of part){const k=x.day?C.monday(x.day):'';(groups.get(k)||groups.set(k,[]).get(k)).push(x);}
   const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+opt('all','Every step',ui.stage)+STAGES.map(([k,n])=>opt(k,n+num(x=>C.stage(x)===k),ui.stage)).join('')+'</select><label class="sr" for="pillarpick">Kind</label><select class="input" id="pillarpick" data-change="pillar">'+opt('all','Every kind',ui.pillar)+(names.length?'<optgroup label="Subject">'+names.map(n=>opt(n,n+num(x=>x.pillar===n),ui.pillar)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num(loose),ui.pillar):'')+'</optgroup>':'')+'<optgroup label="Format">'+KIND_ORDER.map(k=>opt(k,KINDS[k].name+num(x=>x.kind===k),ui.pillar)).join('')+'</optgroup>'+'</select><p class="sub" role="status" style="margin:0">'+(list.length===state.pieces.length?'All '+plural(list.length,'script'):list.length+' of '+plural(state.pieces.length,'script'))+'</p></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show all','text'):'')+asideLink()+'</section>';
-  return top(p?KINDS[p.kind].name:'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.'+(state.aside.length?' '+nf(state.aside.length)+' set aside.':''),(p?'<a class="btn only-phone" href="#scripts">All scripts</a>':state.aside.length?'<a class="btn" href="#scripts/aside">See the '+state.aside.length+' set aside</a>':''))+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
+  return top(p?KINDS[p.kind].name:'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.'+(state.aside.length?' '+nf(state.aside.length)+' set aside.':''),(p?'<a class="btn only-phone" data-up href="#scripts">All scripts</a>':state.aside.length?'<a class="btn" href="#scripts/aside">See the '+state.aside.length+' set aside</a>':''))+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
 };
 const links=t=>esc(t).replace(/https:\/\/[^\s<)]+[^\s<).,;]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
 const CUE=/^(?:\d{2}\s+\S|[A-Z0-9][A-Z0-9 &'’-]*\s*[|·]\s|\[|Approx\.\s*\d+ words|EPISODE \d+)/;
@@ -862,12 +901,12 @@ const GROUPS=()=>['All',...new Set(library.map(e=>e.group))];
 VIEWS.library=id=>{
   if(!library.length)return top('Library','Your scripts, ideas and past posts, all searchable.')+'<div class="duo">'+loadCard()+'<section class="panel"><h2>What goes in</h2><p class="sub">The same Herald file fills this page and your Scripts. It stays in this browser.</p>'+(libraryNote?'<p style="margin-top:12px">'+esc(libraryNote)+'</p>':'')+'</section></div>';
   const e=byId.get(id);
-  return top('Library',nf(library.length)+(library.length===1?' item':' items')+' to look things up in. This is separate from the '+plural(state.pieces.length,'script')+' in your plan.',e?'<a class="btn only-phone" href="#library">Back to search</a>':'<a class="btn" href="#scripts">Go to my scripts</a>')+'<div class="lib'+(e?' open':'')+'"><div class="finder"><div class="filters"><label class="sr" for="libq">Search the library</label><input class="input" id="libq" type="search" placeholder="Search titles and full text" value="'+esc(ui.query)+'" autocomplete="off"><label class="sr" for="libg">Section</label><select class="input" id="libg" data-change="group" style="width:150px">'+GROUPS().map(g=>'<option value="'+esc(g)+'"'+(g===ui.group?' selected':'')+'>'+esc(shelfName(g))+' ('+nf(g==='All'?library.length:library.filter(e=>e.group===g).length)+')</option>').join('')+'</select></div><section class="panel"><div id="found"></div></section></div>'+(e?reader(e):'<section class="panel"><h2>Start with a script that can fill a week</h2><p class="sub">These come with the episode, Shorts and LinkedIn post already drafted. The first ones shown aren’t in your plan yet.</p><div style="margin-top:14px">'+library.filter(x=>C.buildable(x)&&!inPlan(x.id)).slice(0,12).map(x=>libItem(x)).join('')+'</div></section>')+'</div>';
+  return top('Library',nf(library.length)+(library.length===1?' item':' items')+' to look things up in. This is separate from the '+plural(state.pieces.length,'script')+' in your plan.',e?'<a class="btn only-phone" data-up href="#library">Back to search</a>':'<a class="btn" href="#scripts">Go to my scripts</a>')+'<div class="lib'+(e?' open':'')+'"><div class="finder"><div class="filters"><label class="sr" for="libq">Search the library</label><input class="input" id="libq" type="search" placeholder="Search titles and full text" value="'+esc(ui.query)+'" autocomplete="off"><label class="sr" for="libg">Section</label><select class="input" id="libg" data-change="group" style="width:150px">'+GROUPS().map(g=>'<option value="'+esc(g)+'"'+(g===ui.group?' selected':'')+'>'+esc(shelfName(g))+' ('+nf(g==='All'?library.length:library.filter(e=>e.group===g).length)+')</option>').join('')+'</select></div><section class="panel"><div id="found"></div></section></div>'+(e?reader(e):'<section class="panel"><h2>Start with a script that can fill a week</h2><p class="sub">These come with the episode, Shorts and LinkedIn post already drafted. The first ones shown aren’t in your plan yet.</p><div style="margin-top:14px">'+library.filter(x=>C.buildable(x)&&!inPlan(x.id)).slice(0,12).map(x=>libItem(x)).join('')+'</div></section>')+'</div>';
 };
 const inPlan=id=>state.pieces.some(p=>p.src?.id===id);
 const libItem=(e,cur)=>'<a class="item" href="#library/'+esc(e.id)+'"'+(cur?' aria-current="true"':'')+'><strong>'+esc(e.title)+'</strong><small>'+esc(e.group)+' · '+esc(e.meta||e.id)+'</small>'+(inPlan(e.id)?'<span class="tag good">In plan</span>':'')+'</a>';
 function found(){
-  const box=$('#found');if(!box)return;const id=route().id,q=ui.query.trim();
+  const box=$('#found');if(!box)return;const id=route().id,q=ui.query.trim();if(shown===location.hash)snap();
   if(!q&&ui.group==='All'){
     box.innerHTML='<h2>What’s in here</h2>'+C.shelves(library).filter(o=>o.n).map(o=>'<div class="shelf"><h3>'+SHELF[o.key][0]+'<b>'+nf(o.n)+'</b></h3><p class="sub">'+SHELF[o.key][1]+'.</p>'+o.groups.map(([g,n])=>'<button type="button" class="item" data-act="shelf" data-group="'+esc(g)+'"><strong>'+esc(shelfName(g))+'</strong><em>'+nf(n)+'</em></button>').join('')+'</div>').join('');return;
   }
@@ -976,6 +1015,7 @@ VIEWS.brain=()=>{
   return top('Brain','What your scripts should know about you. “Copy for Claude” sends this along with the words.',b.sections.length?btn('copybrain','Copy it all'):'')+(b.sections.length?'<div class="brain"><nav class="panel" aria-label="Sections">'+b.sections.map(s=>'<a class="nav" style="padding:0 8px" href="#brain/'+esc(s.id)+'">'+esc(s.title)+'</a>').join('')+'</nav><div class="stack"><form class="make" data-form="tell"><label class="sr" for="tell">Tell it something new</label><input id="tell" name="line" placeholder="Tell it something new about you" autocomplete="off"><label class="sr" for="tellto">Section</label><select id="tellto" name="to">'+b.sections.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select><button class="btn go">Add</button></form><article class="panel doc">'+b.sections.map(s=>'<section id="b-'+esc(s.id)+'"><h2 class="h2">'+esc(s.title)+'</h2>'+(s.id==='never'?'<p class="sub">Scripts get checked for these.</p>':'')+s.lines.map((l,i)=>ui.brainEdit===s.id+':'+i?'<form data-form="bline" data-sec="'+esc(s.id)+'" data-line="'+i+'"><label class="sr" for="bl">Line</label><textarea class="edit" id="bl" name="line" rows="3">'+esc(l)+'</textarea><div class="row" style="margin:8px 0"><button class="btn go">Save</button>'+btn('bdel','Delete line','danger',{sec:s.id,line:i})+btn('bcancel','Cancel','text')+'</div></form>':'<button type="button" class="bline" data-act="bedit" data-key="'+esc(s.id)+':'+i+'">'+esc(l)+'</button>').join('')+(s.lines.length?'':'<p class="empty">Nothing here yet.</p>')+'</section>').join('')+'</article></div><aside class="panel"><h2>What changed</h2><div style="margin-top:10px">'+(ch.map((c,i)=>'<div class="check" style="grid-template-columns:1fr">'+(c.was?'<span class="was">'+esc(c.was)+'</span>':'')+(c.now?'<span>'+esc(c.now)+'</span>':'')+'<small class="sub">'+esc(b.sections.find(s=>s.id===c.section)?.title||'')+' · '+fmt(c.at.slice(0,10))+'</small></div>').join('')||'<p class="empty">Your last 20 edits show here.</p>')+'</div>'+(ch.length?btn('bundo','Undo the last one','text'):'')+'</aside></div>':'<section class="panel"><h2>Nothing in here yet</h2><p class="sub">Load your Herald file to fill it in, or start a blank one.</p><div class="row" style="margin-top:14px">'+btn('load','Choose the file','go')+btn('bstart','Start blank')+'</div></section>');
 };
 AFTER.brain=id=>{if(id)document.getElementById('b-'+id)?.scrollIntoView({block:'start'});$('#bl')?.focus({preventScroll:true});};
+function brainLine(f){const s=state.brain.sections.find(x=>x.id===f.dataset.sec),i=+f.dataset.line,l=f.elements.line.value.trim();if(!s||!l||l===s.lines[i])return false;brainChange(s.id,s.lines[i],l);s.lines[i]=l;return true;}
 function brainChange(sec,was,now){state.brain.changes.push({section:sec,was,now,at:new Date().toISOString()});state.brain.changes=state.brain.changes.slice(-20);}
 
 /* ── Files ── */
@@ -1016,8 +1056,11 @@ function liveSheet(p){
   const d=sheet('Save the live link','<label class="field">Link<input type="url" name="url" placeholder="https://" pattern="https://.*" required value="'+esc(l.url||'')+'"></label><div class="formgrid"><label class="field">Went live<input type="date" name="date" value="'+(l.date||today())+'" max="'+today()+'" required></label><label class="field">Views so far<input type="number" min="0" name="views" inputmode="numeric" value="'+(l.views??'')+'"></label></div><label class="field">Where does it send people?<input name="to" value="'+esc(l.to??state.settings.ctaUrl??'')+'" placeholder="Booking page, full episode, nothing"></label><div class="row"><button class="btn go" value="yes">Save</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>',ok?'':'There’s no approval on record for these words. You can still log a post that’s already out, and it will be marked.');
   d.addEventListener('close',()=>{if(d.returnValue!=='yes')return;const v=k=>$('[name='+k+']',d).value.trim(),u=C.link(v('url'));if(!u){toast('Use the full https link.');return;}p.live={url:u,date:v('date')||today(),views:v('views')===''?null:+v('views'),to:v('to'),...(ok?{}:{unreviewed:true})};if(save()){render();toast('Live. That one counts.');}});
 }
+/* Finish a half-typed field first, so its change is saved before the page turns. */
+const turn=n=>{const f=document.activeElement;if(f?.matches('input,select,textarea')&&!f.matches('#alltext,#line,#bl'))f.blur();history.go(n);};
 const ACT={
-  filter(d){ui.stage='all';ui.find='';ui.pillar=d.key;ui.more=1;go('scripts');},more(){ui.more++;render();},moreall(){ui.more=1e3;render();},libmore(){ui.libMore++;found();},shelf(d){ui.group=d.group;ui.query='';ui.libMore=1;const go1=route().id;if(go1)go('library');else render();$('#libg')?.scrollIntoView({block:'center'});},inplan(){ui.find=ui.query;ui.stage='all';ui.pillar='all';ui.more=1;go('scripts');},theme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('atlas.appearance.v1',n);}catch{}theme();render();},
+  navback:()=>turn(-1),navforward:()=>turn(1),
+  filter(d){ui.stage='all';ui.find='';ui.pillar=d.key;ui.more=1;go('scripts');},more(){ui.more++;render();},moreall(){ui.more=1e3;render();},libmore(){ui.libMore++;found();},shelf(d){const go1=route().id;if(!go1)pushStop();ui.group=d.group;ui.query='';ui.libMore=1;if(go1)go('library');else render();$('#libg')?.scrollIntoView({block:'center'});},inplan(){ui.find=ui.query;ui.stage='all';ui.pillar='all';ui.more=1;go('scripts');},theme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('atlas.appearance.v1',n);}catch{}theme();render();},
   guideoff(){guideShut=true;try{localStorage.setItem(GUIDE,'1');}catch{}render();toast('Hidden. Settings can bring it back.');},guideon(){guideShut=false;try{localStorage.removeItem(GUIDE);}catch{}SuiteSettings.close();if(route().page!=='home')go('home');else render();$('#guide')?.scrollIntoView({block:'start'});},
   load:pickFile,retry(){if(records?.retry?.()){notice='';state=C.clean(records.value);toast('Saved.');}render();},export:()=>exportWork(false),exportall:()=>exportWork(true),
   open:d=>go('scripts/'+d.id),stage(d){ui.stage=d.stage;ui.pillar='all';ui.find='';ui.more=1;go('scripts');},
@@ -1063,7 +1106,7 @@ const ACT={
   bdel(d){const s=state.brain.sections.find(x=>x.id===d.sec);brainChange(s.id,s.lines[+d.line],'');s.lines.splice(+d.line,1);ui.brainEdit=null;save();render();},
   bundo(){const c=state.brain.changes.pop(),s=state.brain.sections.find(x=>x.id===c.section);if(s){const i=c.now?s.lines.lastIndexOf(c.now):-1;if(c.now&&i>=0){if(c.was)s.lines[i]=c.was;else s.lines.splice(i,1);}else if(c.was&&!c.now)s.lines.push(c.was);}save();render();},
   bstart(){state.brain.sections=[['me','Me'],['audience','Who I’m talking to'],['voice','How I talk'],['stories','Stories I can use'],['rules','My rules'],['never','Never say']].map(([id,title])=>({id,title,lines:[]}));save();render();},
-  reset(){ask('Clear The Herald?','This removes the plan, approvals, results, Brain and library from this browser. Your other apps are not touched. Export first if you want a copy.','Clear it all',async()=>{state=C.blank();try{localStorage.removeItem(C.KEY);}catch{}try{await dbRun('readwrite',s=>s.delete('library'));}catch{}location.hash='';location.reload();},true);}
+  reset(){ask('Clear The Herald?','This removes the plan, approvals, results, Brain and library from this browser. Your other apps are not touched. Export first if you want a copy.','Clear it all',async()=>{state=C.blank();try{localStorage.removeItem(C.KEY);}catch{}try{await dbRun('readwrite',s=>s.delete('library'));}catch{}nav.views={};Object.assign(ui,{find:'',query:''});location.hash='';location.reload();},true);}
 };
 const pieceOf=el=>find(el.closest('[data-piece]')?.dataset.piece);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();ACT[b.dataset.act]?.(b.dataset,b);});
@@ -1072,7 +1115,7 @@ document.addEventListener('submit',e=>{
   if(f==='make'){const t=v('q'),kind=v('kind');if(!t){$('#make').focus();return;}const p=C.piece(kind,{title:t,day:null});state.pieces.push(p);ui.make='';if(save()){go('scripts/'+p.id);toast('Started. Give it a day when you’re ready.');}}
   if(f==='hook'){const p=pieceOf(e.target),h=v('hook');if(h){(p.hooks??=[]).push(h);p.hook=h;save();render();}}
   if(f==='tell'){const l=v('line');if(l){const s=state.brain.sections.find(x=>x.id===v('to'));s.lines.push(l);brainChange(s.id,'',l);save();render();$('#tell')?.focus();}}
-  if(f==='bline'){const s=state.brain.sections.find(x=>x.id===e.target.dataset.sec),i=+e.target.dataset.line,l=v('line');if(l&&l!==s.lines[i]){brainChange(s.id,s.lines[i],l);s.lines[i]=l;save();}ui.brainEdit=null;render();}
+  if(f==='bline'){if(brainLine(e.target))save();ui.brainEdit=null;render();}
 });
 document.addEventListener('input',e=>{if(e.target.id==='make'){ui.make=e.target.value;known();}if(e.target.id==='sfind'){ui.find=e.target.value;clearTimeout(found.s);found.s=setTimeout(()=>{const at=e.target.selectionStart;render();const f=$('#sfind');f?.focus({preventScroll:true});f?.setSelectionRange(at,at);},180);}if(e.target.id==='libq'){ui.query=e.target.value;ui.libMore=1;clearTimeout(found.t);found.t=setTimeout(found,120);}});
 document.addEventListener('change',e=>{
@@ -1084,7 +1127,9 @@ document.addEventListener('change',e=>{
   const f=t.dataset.field;if(f&&f!=='text'){const p=pieceOf(t);if(!p)return;if(f==='title')p.title=t.value.replace(/\s*\n\s*/g,' ').trim();else if(f==='day')p.day=t.value||null;else if(f==='kind')p.kind=t.value;else p.minutes[f.split('.')[1]]=Math.max(0,+t.value||0);save();render();}
 });
 document.addEventListener('error',e=>{if(e.target.matches?.('.thumb img'))e.target.remove();},true);
-addEventListener('hashchange',()=>{ui.edit=null;ui.brainEdit=null;render();});
+addEventListener('hashchange',arrive);addEventListener('popstate',arrive);addEventListener('pagehide',keepNav);
+/* "All scripts" goes back to the list you came from, at the same place, when that was the last stop. */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-up]');if(a&&nav.i&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&nav.views[spot(nav.i-1)]?.h===a.getAttribute('href')){e.preventDefault();ACT.navback();}});
 addEventListener('resize',()=>{const pg=route().page;if(pg==='results')AFTER.results();if(pg==='home')wallMap();});
 addEventListener('storage',e=>{if(e.key===C.KEY&&records?.changed(e.newValue)&&!ui.edit&&ui.edit!==0&&!$('dialog[open]')){records=window.AtlasRecords.open(C.KEY,{validate:v=>{C.clean(v);}});if(records.value)state=C.clean(records.value);render();}if(e.key==='atlas.appearance.v1')theme();});
 function theme(){let p='system';try{p=localStorage.getItem('atlas.appearance.v1')||'system';}catch{}const r=document.documentElement;r.dataset.theme=r.dataset.atlasTheme=p==='dark'||p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
@@ -1095,7 +1140,7 @@ const input=(name,label,ph='',type='text')=>'<label class="field" style="width:1
 SuiteSettings.useSheet(()=>{let pref='system';try{pref=localStorage.getItem('atlas.appearance.v1')||'system';}catch{}
   return SuiteSettings.html({customize:input('name','Your first name')+input('goal','What success means','For example: one new household a month')+input('milestone','First milestone','For example: one qualified inquiry')+input('milestoneTarget','How many','1','number')+input('cta','Your invitation (last slide)')+input('ctaUrl','Where posts send people','https://')+'<label class="field" style="width:100%">Appearance<select data-change="theme">'+['system','light','dark'].map(v=>'<option value="'+v+'"'+(v===pref?' selected':'')+'>'+v[0].toUpperCase()+v.slice(1)+'</option>').join('')+'</select></label>',
   backup:btn('export','Export my work')+btn('exportall','Export work and library')+btn('load','Add a Herald file')+btn('guideon','Show where everything is')+'<p class="suite-settings-fine">Atlas’s backup includes your work. The library itself is '+(library.length?nf(library.length)+' items, so keep your Herald file somewhere safe.':'not loaded in this browser.')+(libraryNote?' '+esc(libraryNote):'')+' Clearing browsing data removes both.</p>',reset:btn('reset','Clear The Herald')},{app:'The Herald',notes:{customize:'Your goal, your invitation and how this looks.'}});});
-document.body.insertAdjacentHTML('afterbegin','<header class="masthead"><div><a class="round" href="index.html" aria-label="All dashboards">'+ico('atlas')+'</a><a class="brand" href="#home">'+ico('desk')+'<span><b>The Herald</b><small id="where"></small></span></a>'+btn('new','New piece','go newtop')+'<button type="button" class="round new" data-act="new" aria-label="New piece">'+ico('plus')+'</button><button type="button" class="round" data-suite-settings-open aria-label="Settings">'+ico('gear')+'</button><button type="button" class="round" data-act="theme" aria-label="Switch between light and dark">'+ico('theme')+'</button></div></header>');
+document.body.insertAdjacentHTML('afterbegin','<header class="masthead"><div><a class="round" href="index.html" aria-label="All dashboards">'+ico('atlas')+'</a><div class="hist" role="group" aria-label="Page history"><button type="button" data-act="navback" aria-label="Back" title="Back" disabled>'+ico('back')+'</button><button type="button" data-act="navforward" aria-label="Forward" title="Forward" disabled>'+ico('forward')+'</button></div><a class="brand" href="#home">'+ico('desk')+'<span><b>The Herald</b><small id="where"></small></span></a>'+btn('new','New piece','go newtop')+'<button type="button" class="round new" data-act="new" aria-label="New piece">'+ico('plus')+'</button><button type="button" class="round" data-suite-settings-open aria-label="Settings">'+ico('gear')+'</button><button type="button" class="round" data-act="theme" aria-label="Switch between light and dark">'+ico('theme')+'</button></div></header>');
 $('main').insertAdjacentHTML('afterend','<nav class="dock" aria-label="Main">'+PAGES.map(([k,n])=>'<a data-nav="'+k+'" class="'+(['film','slides','brain'].includes(k)?'wide':'')+'" href="#'+k+'">'+ico(k==='home'?'desk':k)+n+'</a>').join('')+'</nav>');
 
 /* ── Light: the suite's HUD base draws the field, frame and rings; the horn is The Herald's own ── */
@@ -1137,7 +1182,7 @@ function horn(){
   hornRaf=requestAnimationFrame(draw);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route().page==='home')horn();});
-loadLibrary().then(render);
+loadLibrary().then(start);
 })();
 </script>
 </body>
