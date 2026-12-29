@@ -48,7 +48,11 @@ try{
   // Adding keeps what is here. Replacing is a separate, deliberate step.
   const mine=(await saved()).pieces;await audit('add');await p.click('dialog.sheet [value=add]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.length===274);
   assert.deepEqual((await saved()).pieces.slice(0,4),mine,'adding a file leaves earlier work alone');assert.match(await p.locator('dialog.sheet').innerText(),/274 scripts/);await p.click('dialog.sheet [value=scripts]');await p.waitForFunction(()=>location.hash==='#scripts');assert.match(await p.locator('.top').innerText(),/274 scripts/);
-  await p.goto(url+'#library');assert.match(await p.locator('.top').innerText(),/reference items.*274 scripts/s);
+  await p.goto(url+'#library');assert.match(await p.locator(".top").innerText(),/separate from the 274 scripts/);
+  // Every number leads to that many things: the piles add up to the library, a section opens in full, and the plan lists every script.
+  const total=await p.evaluate(()=>[...document.querySelectorAll('.shelf h3 b')].reduce((n,b)=>n+ +b.textContent.replace(/\D/g,''),0));assert.equal(total,await p.evaluate(()=>+document.querySelector('.top p:not(.clockline)').textContent.match(/^[\d,]+/)[0].replace(',','')));
+  const section=p.locator('.shelf .item').first(),size=+(await section.locator('em').innerText());await section.click();assert.equal(await p.locator('#found .results .item').count(),size);
+  await p.goto(url+'#scripts');await p.waitForSelector('#sfind');assert.equal(await p.locator('.list .item').count(),60);await p.click('[data-act=moreall]');assert.equal(await p.locator('.list .item').count(),274);
   await p.goto(url+'#home');await p.waitForSelector('#guide');await p.click('[data-act=guideoff]');assert.equal(await p.locator('#guide').count(),0);
   await p.locator('[data-suite-settings-open]:visible').first().click();{const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.click('#suite-settings-sheet [data-act=load]')]);await chooser.setFiles({name:'run.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'herald',library:[{id:'G',group:'Campaign',title:'Garden',parts:[['Shot list','Hands in the soil.']]}],state:run}))});}
   await p.click('dialog.sheet summary');await p.click('dialog.sheet [value=all]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.length===270);await p.click('dialog.sheet [value=no]');
