@@ -1,0 +1,109 @@
+/* The Forge, muscle heat. The hero is always a dark stage, in light and dark themes,
+   like the opening card: a spotlight in a dark gym with one ember accent. */
+html[data-atlas-app="workout-forge"] .fh-hero{
+  --fh-ink:#eef0f4;--fh-soft:#a9adb8;--fh-mute:#7d828f;--fh-line:rgba(255,255,255,.09);--fh-ember:#ff9a3c;
+  position:relative;overflow:hidden;isolation:isolate;margin:0 0 16px;padding:20px 18px 18px;border-radius:24px;
+  color:var(--fh-ink);border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(120% 70% at 50% 42%,rgba(255,120,40,.12),rgba(255,120,40,0) 62%),radial-gradient(90% 60% at 50% 40%,#17181c 0%,#0b0c0e 70%),#0b0c0e;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(0,0,0,.28);
+  font-variant-numeric:tabular-nums;
+}
+html[data-atlas-app="workout-forge"] .fh-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 30%)}
+html[data-atlas-app="workout-forge"] .fh-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+html[data-atlas-app="workout-forge"] .fh-titles{min-width:0}
+html[data-atlas-app="workout-forge"] .fh-eyebrow{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--fh-ember)}
+html[data-atlas-app="workout-forge"] .fh-headline{margin:0;font-size:clamp(21px,5.6vw,28px);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:var(--fh-ink);text-wrap:balance}
+html[data-atlas-app="workout-forge"] .fh-toggle{display:flex;flex-shrink:0;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--fh-line)}
+html[data-atlas-app="workout-forge"] .fh-toggle button{min-width:56px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--fh-soft);font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:none}
+html[data-atlas-app="workout-forge"] .fh-toggle button[aria-pressed="true"]{background:rgba(255,154,60,.16);color:#ffd7ad;box-shadow:0 0 0 1px rgba(255,154,60,.35) inset}
+html[data-atlas-app="workout-forge"] .fh-toggle button:focus-visible{outline:2px solid var(--fh-ember);outline-offset:2px}
+
+html[data-atlas-app="workout-forge"] .fh-stage{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;margin:8px -6px 0;min-height:0}
+html[data-atlas-app="workout-forge"] .fh-view{grid-area:1/1;width:min(100%,250px);display:flex;flex-direction:column;align-items:center;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+html[data-atlas-app="workout-forge"] .fh-stage[data-side="front"] .fh-back,html[data-atlas-app="workout-forge"] .fh-stage[data-side="back"] .fh-front{opacity:0;transform:perspective(700px) rotateY(28deg) scale(.96);pointer-events:none}
+html[data-atlas-app="workout-forge"] .fh-stage[data-side="back"] .fh-back,html[data-atlas-app="workout-forge"] .fh-stage[data-side="front"] .fh-front{opacity:1;transform:none}
+html[data-atlas-app="workout-forge"] .fh-figure{width:100%;height:auto;display:block;overflow:visible;max-height:min(58vh,470px)}
+html[data-atlas-app="workout-forge"] .fh-caption{display:none;font-size:12px;color:var(--fh-mute);letter-spacing:.06em;margin-top:2px}
+html[data-atlas-app="workout-forge"] .fh-m{cursor:pointer}
+html[data-atlas-app="workout-forge"] .fh-m .fh-ring{stroke:transparent;stroke-width:1.6;transition:stroke .2s}
+html[data-atlas-app="workout-forge"] .fh-m.is-selected .fh-ring{stroke:#ffe1bf}
+html[data-atlas-app="workout-forge"] .fh-glow,html[data-atlas-app="workout-forge"] .fh-bloom{pointer-events:none}
+html[data-atlas-app="workout-forge"] .fh-bloom{mix-blend-mode:screen;opacity:.55}
+html[data-atlas-app="workout-forge"] .fh-heat.is-ignite{animation:fhIgnite .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fhIgnite{from{opacity:0}}
+html[data-atlas-app="workout-forge"] .fh-flash{pointer-events:none;opacity:0;animation:fhFlash 1.4s cubic-bezier(.15,.6,.25,1) both}
+html[data-atlas-app="workout-forge"] .fh-flash-core{mix-blend-mode:screen}
+@keyframes fhFlash{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+
+html[data-atlas-app="workout-forge"] .fh-callout{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--fh-soft);text-wrap:pretty}
+html[data-atlas-app="workout-forge"] .fh-readout{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--fh-mute);min-height:1.4em}
+html[data-atlas-app="workout-forge"] .fh-readout b{color:var(--fh-ink);font-weight:600}
+html[data-atlas-app="workout-forge"] .fh-legend{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--fh-mute)}
+html[data-atlas-app="workout-forge"] .fh-legend i{flex:1;height:6px;border-radius:999px;background:linear-gradient(90deg,#1c1e23 0%,#3a120a 10%,#6e160a 26%,#b2260c 42%,#ec5c12 60%,#ffa628 78%,#ffd678 92%,#ffecbe 100%);box-shadow:0 0 12px rgba(255,140,40,.25)}
+
+html[data-atlas-app="workout-forge"] .fh-weekly{margin-top:14px;border-top:1px solid var(--fh-line);padding-top:4px}
+html[data-atlas-app="workout-forge"] .fh-weekly>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600;color:var(--fh-ink)}
+html[data-atlas-app="workout-forge"] .fh-weekly>summary::-webkit-details-marker{display:none}
+html[data-atlas-app="workout-forge"] .fh-weekly>summary::after{content:"›";font-size:18px;color:var(--fh-mute);transition:transform .2s;margin-left:2px}
+html[data-atlas-app="workout-forge"] .fh-weekly[open]>summary::after{transform:rotate(90deg)}
+html[data-atlas-app="workout-forge"] .fh-weekly>summary small{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--fh-mute)}
+html[data-atlas-app="workout-forge"] .fh-weekly>summary:focus-visible{outline:2px solid var(--fh-ember);outline-offset:3px;border-radius:8px}
+html[data-atlas-app="workout-forge"] .fh-rows{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:9px}
+html[data-atlas-app="workout-forge"] .fh-rows li{display:grid;grid-template-columns:minmax(86px,9.5em) 1fr auto;align-items:center;gap:10px;font-size:13px}
+html[data-atlas-app="workout-forge"] .fh-row-name{color:var(--fh-soft)}
+html[data-atlas-app="workout-forge"] .fh-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+html[data-atlas-app="workout-forge"] .fh-band{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.09);border-left:1px solid rgba(255,255,255,.18);border-right:1px solid rgba(255,255,255,.18)}
+html[data-atlas-app="workout-forge"] .fh-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;box-shadow:0 0 10px rgba(255,140,40,.35)}
+html[data-atlas-app="workout-forge"] .fh-row-val{font-size:12px;color:var(--fh-mute);white-space:nowrap;text-align:right;min-width:6.5em}
+html[data-atlas-app="workout-forge"] .fh-row-val b{color:var(--fh-ink);font-weight:600}
+html[data-atlas-app="workout-forge"] .fh-rows li.is-in .fh-row-val{color:#ffc58c}
+html[data-atlas-app="workout-forge"] .fh-fine{margin:12px 0 2px;font-size:12px;line-height:1.45;color:var(--fh-mute)}
+
+/* Wide screens: both views side by side, no toggle. */
+@media (min-width:700px){
+  html[data-atlas-app="workout-forge"] .fh-toggle{display:none}
+  html[data-atlas-app="workout-forge"] .fh-stage{grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  html[data-atlas-app="workout-forge"] .fh-view{grid-area:auto;width:min(100%,260px)}
+  html[data-atlas-app="workout-forge"] .fh-stage[data-side] .fh-view{opacity:1;transform:none;pointer-events:auto}
+  html[data-atlas-app="workout-forge"] .fh-caption{display:block}
+  html[data-atlas-app="workout-forge"] .fh-hero{padding:24px 26px 20px}
+}
+
+/* Focus mode: a compact figure for the exercise in front of you. */
+html[data-atlas-app="workout-forge"] .fh-focus{display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:8px 12px 8px 6px;border-radius:18px;background:radial-gradient(80% 120% at 20% 50%,rgba(255,120,40,.12),rgba(0,0,0,0) 70%),#0d0e11;border:1px solid rgba(255,255,255,.07);color:#eef0f4}
+html[data-atlas-app="workout-forge"] .fh-focus .fh-figure{width:auto;height:96px;flex-shrink:0;max-height:none}
+html[data-atlas-app="workout-forge"] .fh-focus .fh-m{cursor:default}
+html[data-atlas-app="workout-forge"] .fh-focus .fh-m.is-dim{opacity:.38}
+html[data-atlas-app="workout-forge"] .fh-focus .fh-m.is-focus .fh-ring{stroke:rgba(255,210,160,.55);stroke-width:1.2}
+html[data-atlas-app="workout-forge"] .fh-focus p{margin:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px;line-height:1.35;color:#c5c9d3;min-width:0}
+html[data-atlas-app="workout-forge"] .fh-focus p b{color:#ffd7ad;font-weight:600}
+html[data-atlas-app="workout-forge"] .fh-focus small{font-size:12px;color:#858a96}
+
+/* Settings: mapping editor. */
+html[data-atlas-app="workout-forge"] .fh-map ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+html[data-atlas-app="workout-forge"] .fh-map-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 14px;text-align:left;border-radius:16px;border:1px solid var(--neo-line,rgba(127,127,127,.25));background:var(--neo-surface,transparent);color:inherit;font:inherit;cursor:pointer}
+html[data-atlas-app="workout-forge"] .fh-map-row span{display:flex;flex-direction:column;gap:2px;min-width:0}
+html[data-atlas-app="workout-forge"] .fh-map-row b{font-weight:600;font-size:14px}
+html[data-atlas-app="workout-forge"] .fh-map-row small{font-size:12.5px;opacity:.72;line-height:1.35}
+html[data-atlas-app="workout-forge"] .fh-map-row i{font-style:normal;font-size:18px;opacity:.6;transition:transform .2s}
+html[data-atlas-app="workout-forge"] .fh-map-item.is-open .fh-map-row i{transform:rotate(90deg)}
+html[data-atlas-app="workout-forge"] .fh-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 2px 4px}
+html[data-atlas-app="workout-forge"] .fh-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--neo-line,rgba(127,127,127,.3));background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+html[data-atlas-app="workout-forge"] .fh-chip.is-main{background:#c2410c;border-color:#c2410c;color:#fff}
+html[data-atlas-app="workout-forge"] .fh-chip.is-helps{background:rgba(234,88,12,.14);border-color:rgba(234,88,12,.55)}
+html[data-atlas-app="workout-forge"] .fh-chip small{font-size:11px;opacity:.85}
+html[data-atlas-app="workout-forge"] .fh-reset{margin:4px 0 6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--neo-line,rgba(127,127,127,.3));background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+html[data-atlas-app="workout-forge"] .fh-map-status{min-height:1.2em;margin:8px 0 0;font-size:12.5px;opacity:.8}
+html[data-atlas-app="workout-forge"] .fh-map-row:focus-visible,html[data-atlas-app="workout-forge"] .fh-chip:focus-visible,html[data-atlas-app="workout-forge"] .fh-reset:focus-visible{outline:2px solid #ea580c;outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-atlas-app="workout-forge"] .fh-view{transition:opacity .2s linear}
+  html[data-atlas-app="workout-forge"] .fh-stage[data-side="front"] .fh-back,html[data-atlas-app="workout-forge"] .fh-stage[data-side="back"] .fh-front{transform:none}
+  html[data-atlas-app="workout-forge"] .fh-heat.is-ignite,html[data-atlas-app="workout-forge"] .fh-flash{animation:none}
+  html[data-atlas-app="workout-forge"] .fh-flash{display:none}
+}
+@media (prefers-reduced-transparency:reduce){.fh-bloom{display:none}}
+@media (prefers-contrast:more){
+  html[data-atlas-app="workout-forge"] .fh-hero{border:2px solid #fff}
+  html[data-atlas-app="workout-forge"] .fh-callout,html[data-atlas-app="workout-forge"] .fh-readout,html[data-atlas-app="workout-forge"] .fh-legend,html[data-atlas-app="workout-forge"] .fh-row-val,html[data-atlas-app="workout-forge"] .fh-fine{color:#e6e8ee}
+}

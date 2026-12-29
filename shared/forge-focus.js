@@ -97,6 +97,7 @@
     const score = ForgeScore.split(d,state.draft);
     const rx = it.track === 'load' ? [it.sets + ' × ' + esc(it.reps), it.rest ? 'rest ' + esc(it.rest) : '', it.rpe ? esc(it.rpe) : ''] : [it.s ? esc(it.s) : (it.sets ? it.sets + ' × ' + esc(it.reps || '') : '')];
     h += '<p class="ff-rx mono">' + rx.filter(Boolean).join(' · ') + ' ' + ForgeScore.exerciseWorth(score, allItems(d).indexOf(it), d.key) + '</p>';
+    if (it.track === 'load' && window.ForgeHeat) h += window.ForgeHeat.focusMarkup(it.n);
     h += '<nav class="ff-exercise-nav" aria-label="Exercise navigation">';
     h += '<p class="ff-upnext">' + (last ? 'Last exercise' : 'Up next <b>' + esc(effName(items[i + 1])) + '</b>') + '</p>';
     h += '<button type="button" class="ff-iconbtn" data-ff="prev" aria-label="Previous exercise"' + (i === 0 || paused ? ' disabled' : '') + '>‹</button>';
@@ -228,6 +229,7 @@
     saveDraft(); buzz();
     const lastOfAll = s.i === s.items.length - 1 && all;
     if (!editing && !lastOfAll) startTimer(parseRest(it.rest));
+    if (!editing) window.ForgeHeat?.pulse(it.n);
     render();
   }
   function goNext() {
