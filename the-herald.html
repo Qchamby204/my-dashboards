@@ -259,6 +259,11 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 .set a b{color:var(--text);font:600 15px/1.2 var(--hud-display)}.set a[aria-current]{background:linear-gradient(180deg,color-mix(in srgb,var(--k) 34%,var(--solid)),color-mix(in srgb,var(--k) 12%,var(--solid)));border-color:var(--k);color:var(--text)}
 .set span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.facts .tag{border-color:color-mix(in srgb,var(--k) 60%,transparent);color:var(--text)}.facts .tag i{width:9px;height:9px;border-radius:2px;background:var(--k)}
+@media (max-width:350px){.dock a{font-size:11px;letter-spacing:-.02em}}
+.pillars{padding-top:14px}.phead,.pillar>summary{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:4px 18px}.phead{padding:0 0 12px 16px;font-weight:700}
+.pillar{border-top:1px solid var(--line)}.pillar>summary{padding:16px 0 16px 13px;border-left:3px solid var(--k);cursor:pointer;list-style:none;min-height:56px}.pillar>summary::-webkit-details-marker{display:none}
+.pillar>summary strong{font-size:17px;line-height:1.35}.pillar>summary span{color:var(--text);line-height:1.4}.pillar>summary em{grid-column:1/-1;font:500 13px/1.5 var(--hud-mono);color:var(--text2)}.pillar>summary em::after{content:" +"}.pillar[open]>summary em::after{content:" \2212"}
+.pillar .inside{padding:0 0 18px}.pillar .inside .item{grid-template-columns:minmax(0,1fr);text-align:left}
 .pack details{border-top:1px solid var(--line)}.pack details:first-of-type{margin-top:12px}.pack summary{display:flex;align-items:center;min-height:48px;cursor:pointer;font-weight:600;list-style:none}.pack summary::-webkit-details-marker{display:none}.pack summary::before{content:"+" / "";width:26px;font:500 20px/1 var(--hud-mono);color:var(--hud-hue)}.pack details[open]>summary::before{content:"\2212" / ""}
 .pack pre{margin:0;padding:0 0 16px 26px;font:400 15.5px/1.6 var(--font);white-space:pre-wrap;overflow-wrap:anywhere;max-width:74ch}
 .nav{display:flex;align-items:center;min-height:44px;padding:0 8px;border-radius:8px;color:var(--text2);font-weight:600;font-size:15px;text-decoration:none}.nav:hover{background:var(--panel2);color:var(--text)}
@@ -270,7 +275,7 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 @media (max-width:860px){
   :root{--gap:14px;--cut:14px}
   .masthead>div{height:58px;padding-inline:16px;gap:10px}main{padding:14px 14px calc(118px + env(safe-area-inset-bottom))}
-  .dock{width:min(480px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom))}.dock a{min-height:54px;font-size:12px}.dock .wide{display:none}
+  .dock{width:min(480px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom))}.dock a{min-height:54px;font-size:12px}.dock .wide{display:none}.dock a{letter-spacing:-.01em}
   .panel{padding:18px 16px}.next{padding:0}.next>*,.next>.track{margin-inline:16px}
   .top{grid-template-columns:minmax(0,1fr) 104px;padding:16px;min-height:116px}.top .acts{grid-column:1/-1}.sigil{width:124px;height:124px;margin:-16px -14px -16px 0;position:absolute;right:0;top:0}.sigil .glyph{width:46px!important;height:46px!important}.top .copy{grid-column:1/-1}.top .copy>p,.top h1{padding-right:92px}
   .duo,.two,.studio,.lib,.brain{grid-template-columns:minmax(0,1fr)}.studio>.aside{grid-column:1}
@@ -544,7 +549,7 @@ function makeSlides(p,cta){
 }
 
 /* ── State ─────────────────────────────────────────────────────────────── */
-const blank=()=>({schema:SCHEMA,pieces:[],aside:[],posts:[],inquiries:[],weeks:{},brain:{sections:[],changes:[]},settings:{name:'',goal:'',milestone:'',milestoneTarget:1,cta:'',ctaUrl:'',startWeek:null,rhythm:'weekly',pillars:[]}});
+const blank=()=>({schema:SCHEMA,pieces:[],aside:[],posts:[],inquiries:[],weeks:{},brain:{sections:[],changes:[]},settings:{name:'',goal:'',milestone:'',milestoneTarget:1,cta:'',ctaUrl:'',startWeek:null,rhythm:'weekly',pillars:[],about:{}}});
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(+v)&&+v>=0?+v:0;
 const link=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:'';}catch{return '';}};
 function clean(v){
@@ -558,6 +563,7 @@ function clean(v){
   if(obj(v.weeks))for(const [k,w] of Object.entries(v.weeks))if(isDay(k)&&obj(w))s.weeks[k]={visitsYouTube:num(w.visitsYouTube),visitsLinkedIn:num(w.visitsLinkedIn),note:str(w.note,2000)};
   if(obj(v.brain))s.brain={sections:(Array.isArray(v.brain.sections)?v.brain.sections:[]).filter(x=>obj(x)&&typeof x.id==='string').map(x=>({id:x.id,title:str(x.title,120),lines:(Array.isArray(x.lines)?x.lines:[]).filter(l=>typeof l==='string')})),changes:(Array.isArray(v.brain.changes)?v.brain.changes:[]).filter(obj).slice(-20)};
   if(obj(v.settings))for(const k of ['name','goal','milestone','cta','ctaUrl'])s.settings[k]=str(v.settings[k],600);
+  if(obj(v.settings?.about))for(const [k,a] of Object.entries(v.settings.about))if(obj(a))s.settings.about[str(k,200)]={purpose:str(a.purpose,300),ask:(Array.isArray(a.ask)?a.ask:[]).filter(q=>typeof q==='string'&&q.trim()).map(q=>str(q,400)).slice(0,40)};
   s.settings.milestoneTarget=Math.max(1,num(v.settings?.milestoneTarget)||1);s.settings.startWeek=isDay(v.settings?.startWeek)?monday(v.settings.startWeek):null;s.settings.rhythm=v.settings?.rhythm==='daily'?'daily':'weekly';s.settings.pillars=(Array.isArray(v.settings?.pillars)?v.settings.pillars:[]).filter(x=>typeof x==='string'&&x).slice(0,5);
   return s;
 }
@@ -570,6 +576,8 @@ function readFile(name,text){
   const out={};if(Array.isArray(v.library)&&v.library.length)out.library=cleanLibrary(v.library);if(v.state)out.state=clean(v.state);
   if(!out.library&&!out.state)throw Error(name+' has nothing to load.');return out;
 }
+/* A script can carry a reason it can't be filmed yet, as the last line of its brief. An approval clears it. */
+const hold=p=>{const l=String(p.brief||'').trim().split('\n').pop();return !approved(p)&&!p.live&&/^(Blocked:|Check one fact first:|Only film this if|Ask your firm first)/.test(l)?l:'';};
 /* Drafts from before the campaign that share its dates. Anything posted, or started by hand, stays in the plan. */
 function olderDrafts(s){const first=s.pieces.filter(p=>p.pillar&&p.createdAt).map(p=>p.createdAt).sort()[0];return first?s.pieces.filter(p=>!p.pillar&&p.src&&!p.live&&p.createdAt<first):[];}
 /* Set aside means out of the plan and every count, with the words, edits and dates kept. */
@@ -577,7 +585,7 @@ function setAside(s,ids){const on=new Set(ids);s.aside.push(...s.pieces.filter(p
 function putBack(s,ids){const on=new Set(ids);s.pieces.push(...s.aside.filter(p=>on.has(p.id)));s.aside=s.aside.filter(p=>!on.has(p.id));}
 /* Adding a file never changes work that is already here: what is missing comes in, what is here stays. */
 function combine(cur,add){
-  const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0},all=v=>[...v.pieces,...(v.aside||[])],have=new Set(all(s).map(p=>p.id)),was=new Map(all(cur).map(p=>[p.id,p]));
+  const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0,notes:0},all=v=>[...v.pieces,...(v.aside||[])],have=new Set(all(s).map(p=>p.id)),was=new Map(all(cur).map(p=>[p.id,p]));
   for(const p of inn.pieces){if(!have.has(p.id)){s.pieces.push(p);n.added++;}else if(fingerprint(was.get(p.id))===fingerprint(p))n.same++;else n.kept++;}
   s.aside.push(...inn.aside.filter(p=>!have.has(p.id)));
   for(const k of ['posts','inquiries']){const ids=new Set(s[k].map(x=>x.id));s[k].push(...inn[k].filter(x=>!ids.has(x.id)));}
@@ -585,6 +593,7 @@ function combine(cur,add){
   if(!s.brain.sections.length)s.brain=inn.brain;
   for(const k of ['name','goal','milestone','cta','ctaUrl','startWeek'])if(!s.settings[k])s.settings[k]=inn.settings[k];
   if(!s.settings.pillars.length)s.settings.pillars=inn.settings.pillars;
+  for(const [k,a] of Object.entries(inn.settings.about))if(!s.settings.about[k]){s.settings.about[k]=a;n.notes++;}
   if(n.added&&inn.settings.rhythm==='daily')s.settings.rhythm='daily';
   return {state:s,...n};
 }
@@ -593,7 +602,7 @@ function claudeBrief(p,state){
   const b=state.brain.sections.map(s=>'## '+s.title+'\n'+s.lines.map(l=>'- '+l).join('\n')).join('\n\n');
   return ['Help me improve this '+KINDS[p.kind].name+'. Keep my meaning and every figure as it is. If a figure or rule needs checking, say so instead of changing it. Return the full revised words, then a short list of what you changed.',b&&'# About me and my content\n\n'+b,'# '+p.title,p.hook&&'Opening line: '+p.hook,p.text||p.brief].filter(Boolean).join('\n\n');
 }
-root.HeraldCore={KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
+root.HeraldCore={KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,hold,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
 })(typeof window==='undefined'?globalThis:window);
 </script>
 <script>
@@ -622,14 +631,14 @@ async function loadLibrary(){try{const v=await dbRun('readonly',s=>s.get('librar
 async function saveLibrary(list){useLibrary(list);try{await dbRun('readwrite',s=>s.put(list,'library'));navigator.storage?.persist?.().catch(()=>{});return true;}catch{libraryNote='The library is open for this visit only. This browser would not store it.';return false;}}
 
 /* ── Bits of interface ── */
-const I={home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
+const I={pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
 const ico=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[n]+'"/></svg>';
 const glyph=n=>ico(n).replace('<svg ','<svg class="glyph" ').replace('1.8','1.1');
 const KIND_ICON={episode:'film',linkedin:'scripts',story:'story',answer:'answer'};
 /* Colour follows the pillar when a piece has one, and its format when it does not. */
 const pillars=()=>state.settings.pillars?.length?state.settings.pillars:[...new Set(state.pieces.map(p=>p.pillar).filter(Boolean))];
 const tone=p=>{const i=p?.pillar?pillars().indexOf(p.pillar):-1;return 'k'+(i>=0?i%5+1:{episode:1,story:2,answer:3,linkedin:4}[p?.kind]||0);};
-const PAGES=[['home','Desk'],['scripts','Scripts'],['library','Library'],['calendar','Calendar'],['film','Film'],['slides','Slides'],['results','Results'],['brain','Brain']];
+const PAGES=[['home','Desk'],['scripts','Scripts'],['pillars','Pillars'],['library','Library'],['calendar','Calendar'],['film','Film'],['slides','Slides'],['results','Results'],['brain','Brain']];
 const btn=(act,label,cls='',data={})=>'<button type="button" class="btn '+cls+'" data-act="'+act+'"'+Object.entries(data).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('')+'>'+esc(label)+'</button>';
 const clockLine=(label='')=>'<p class="clockline"><i class="hud-live"></i>'+(label?label+' ':'')+'<b data-clock></b></p>';
 const top=(title,sub='',acts='')=>{const pg=route().page;return '<header class="top night"><div class="copy">'+clockLine(PAGES.find(p=>p[0]===pg)[1])+'<h1 tabindex="-1">'+esc(title)+'</h1>'+(sub?'<p>'+sub+'</p>':'')+(acts?'<div class="acts">'+acts+'</div>':'')+'</div><div class="sigil" data-reactor aria-hidden="true">'+glyph(pg)+'</div></header>';};
@@ -654,7 +663,7 @@ const SHELF={notes:['Notes for your plan','Shot lists, titles, captions and sour
 /* ── Routing ── */
 const route=()=>{const [page,...id]=location.hash.slice(1).split('/');return {page:PAGES.some(p=>p[0]===page)?page:'home',id:decodeURIComponent(id.join('/')||'')};};
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h;};
-const ui={find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,make:'',makeKind:'episode',metric:'views',sort:'date',all:false};
+const ui={fold:new Set(),find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,make:'',makeKind:'episode',metric:'views',sort:'date',all:false};
 let lastPage='';
 function render(){
   const r=route(),main=$('main'),same=lastPage===r.page+'/'+r.id,y=scrollY;
@@ -676,7 +685,7 @@ const GUIDE='herald:guide-closed';
 let guideShut=false;try{guideShut=localStorage.getItem(GUIDE)==='1';}catch{}
 function guide(){
   const first=state.pieces.map(p=>p.day).filter(d=>d>=today()).sort()[0],c=C.counts(state);
-  const rows=[['scripts','Scripts','Every script you can film or post. Tap one to read it, edit it or practise it.',plural(state.pieces.length,'script')+'. '+tally()],['calendar','Calendar','What goes out on which day.',first?'Next: '+fmt(first,{weekday:'short',month:'short',day:'numeric'}):'Nothing planned'],['film','Film','The prompter. Approved scripts wait here, and drafts can be rehearsed.',c.film?c.film+' to film':'None approved yet'],['slides','Slides','Turns a script into pictures you can post.',''],['library','Library','Older scripts, ideas, past posts and filming notes to look things up in. Separate from your plan.',nf(library.length)+(library.length===1?' item':' items')],['brain','Brain','What Claude should know about how you talk.',''],['results','Results','Views and inquiries, once you’ve posted.','']];
+  const rows=[['scripts','Scripts','Every script you can film or post. Tap one to read it, edit it or practise it.',plural(state.pieces.length,'script')+'. '+tally()],['pillars','Pillars','The same scripts sorted by category, with what each category is for.',pillars().length?plural(pillars().length,'category','categories'):''],['calendar','Calendar','What goes out on which day.',first?'Next: '+fmt(first,{weekday:'short',month:'short',day:'numeric'}):'Nothing planned'],['film','Film','The prompter. Approved scripts wait here, and drafts can be rehearsed.',c.film?c.film+' to film':'None approved yet'],['slides','Slides','Turns a script into pictures you can post.',''],['library','Library','Older scripts, ideas, past posts and filming notes to look things up in. Separate from your plan.',nf(library.length)+(library.length===1?' item':' items')],['brain','Brain','What Claude should know about how you talk.',''],['results','Results','Views and inquiries, once you’ve posted.','']];
   return '<section class="panel" id="guide"><p class="eyebrow">Where everything is</p><h2>Start in Scripts</h2><div class="row" style="margin-top:12px">'+btn('load','Add a Herald file','go')+btn('guideoff','Hide this','text')+'</div><div class="where">'+rows.map(([k,n,t,x])=>'<a class="item" href="#'+k+'">'+ico(k)+'<span><strong>'+n+'</strong><small>'+t+'</small>'+(x?'<em>'+esc(x)+'</em>':'')+'</span></a>').join('')+'</div></section>';
 }
 const loadCard=()=>'<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Start here</p><h2>Load your Herald file</h2></div></div><ol class="steps"><li>Save your Herald file to this device.</li><li>Tap the button below and choose it.</li><li>Your scripts, calendar and library fill in by themselves.</li></ol><p class="sub">The file opens in this browser and nowhere else. The public site never holds your scripts.</p><div class="row" style="padding-bottom:22px">'+btn('load','Choose the file','go')+'</div></section>';
@@ -767,6 +776,22 @@ function known(){
   box.innerHTML=r.total?'<section class="panel"><p class="sub">You already have '+plural(r.total,'entry','entries')+' on this.</p><div style="margin-top:10px">'+r.items.map(e=>'<a class="item" href="#library/'+esc(e.id)+'"><strong>'+esc(e.title)+'</strong><small>'+esc(e.group)+' · '+esc(e.meta)+'</small></a>').join('')+'</div></section>':'';
 }
 AFTER.home=()=>{known();wallMap();horn();};
+
+/* ── Pillars: the plan by category ── */
+function pillarRow(name,i,all){
+  const a=(name===LOOSE?all.filter(loose):all.filter(p=>p.pillar===name)).sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999')),info=state.settings.about[name]||{},w=a.filter(p=>p.text.trim()).length,wait=a.filter(C.hold),ask=(info.ask||[]).filter(q=>!a.some(p=>p.title===q)),k=name===LOOSE?0:i%5+1,part=(id,title,list)=>'<details data-fold="'+esc(name+'/'+id)+'"'+(ui.fold.has(name+'/'+id)?' open':'')+'><summary>'+title+'</summary>'+list+'</details>';
+  return '<details class="pillar k'+k+'" data-fold="'+esc(name)+'"'+(ui.fold.has(name)?' open':'')+'><summary><strong>'+esc(name===LOOSE?'Older drafts':name)+'</strong><span>'+esc(name===LOOSE?'From before this plan':info.purpose||'')+'</span><em>'+(a.length?plural(a.length,'script')+(w<a.length?', '+nf(a.length-w)+' to write':', all written'):'Empty'+(ask.length?', '+plural(ask.length,'question')+' for you':''))+(wait.length?' · '+wait.length+' waiting on you':'')+'</em></summary><div class="inside pack">'+
+  (a.length?'':'<p class="sub">No scripts here yet.</p>')+
+  (ask.length?'<p class="sub">These need your own answers. Tap one to start a script with it.</p>'+ask.map(q=>'<button type="button" class="item" data-act="answerask" data-pillar="'+esc(name)+'" data-q="'+esc(q)+'"><strong>'+esc(q)+'</strong><small>Write my answer</small></button>').join(''):'')+
+  (wait.length?part('wait','Waiting on you · '+wait.length,wait.map(p=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"><strong>'+esc(p.title)+'</strong><small>'+esc(C.hold(p))+'</small></a>').join('')):'')+
+  KIND_ORDER.map(kind=>{const b=a.filter(p=>p.kind===kind);return b.length?part(kind,KINDS[kind].name+(b.length===1?'':'s')+' · '+b.length,b.map(p=>pieceItem(p)).join('')):'';}).join('')+'</div></details>';
+}
+VIEWS.pillars=()=>{
+  const names=pillars(),all=state.pieces,rows=[...names,...(all.some(loose)?[LOOSE]:[])],full=names.filter(n=>all.some(p=>p.pillar===n)).length;
+  return top(names.length?'Your content by category':'Pillars',names.length?plural(all.length,'script')+' in '+plural(names.length,'category','categories')+'. '+(full<names.length?plural(names.length-full,'category is','categories are')+' still empty. ':'')+'Tap one to see everything in it.':'Your categories show here once a Herald file with pillars is loaded.',names.length?'':btn('load','Add a Herald file','go'))+
+  (names.length?(names.some(n=>state.settings.about[n]?.purpose)?'':'<section class="panel" id="needabout" style="margin-bottom:14px"><p class="sub">Load your newest Herald file to see what each category is for.</p><div class="row" style="margin-top:12px">'+btn('load','Add a Herald file','go')+'</div></section>')+'<section class="panel pillars"><div class="phead" aria-hidden="true"><span>Pillar</span><span>Strategic purpose</span></div>'+rows.map((n,i)=>pillarRow(n,i,all)).join('')+'</section>':'');
+};
+AFTER.pillars=()=>{for(const d of $$('[data-fold]'))d.addEventListener('toggle',()=>ui.fold[d.open?'add':'delete'](d.dataset.fold));};
 
 /* ── Scripts ── */
 const asideLink=()=>state.aside.length?'<p style="margin:14px 0 0"><a class="btn" href="#scripts/aside">Set aside · '+state.aside.length+'</a></p>':'';
@@ -959,7 +984,7 @@ async function openFile(file){
   if(!got.state)return finish(null,C.combineLibrary(library,got.library));
   if(C.isEmpty(state))return finish(got.state,got.library?C.combineLibrary(library,got.library):null,true);
   const m=C.combine(state,got.state),lib=got.library?C.combineLibrary(library,got.library):null,mine=plural(state.pieces.length,'script');
-  const d=sheet(m.added?'Add '+plural(m.added,'script')+'?':'These scripts are already here','<div class="row">'+(m.added||lib&&lib.length>library.length?'<button class="btn go" value="add">'+(m.added?'Add them':'Add the library items')+'</button>':'')+'<button class="btn text" value="no">'+(m.added?'Cancel':'Close')+'</button></div><details><summary>Restoring a backup instead?</summary><p class="sub" style="margin:8px 0 12px">This swaps everything here for what’s in the file. Export your work first if you want a copy.</p><button class="btn danger" value="all">Replace everything</button></details>',(state.pieces.length?'You have '+mine+' here now. '+(state.pieces.length===1?'It stays':'They stay')+' as '+(state.pieces.length===1?'it is':'they are')+'.':'Your Brain, posts and settings stay as they are.')+(m.kept?' '+plural(m.kept,'script')+' in the file '+(m.kept===1?'has':'have')+' different words from yours, and yours win.':''));
+  const d=sheet(m.added?'Add '+plural(m.added,'script')+'?':m.notes?'Add your category notes?':'These scripts are already here','<div class="row">'+(m.added||m.notes||lib&&lib.length>library.length?'<button class="btn go" value="add">'+(m.added||m.notes?'Add them':'Add the library items')+'</button>':'')+'<button class="btn text" value="no">'+(m.added||m.notes?'Cancel':'Close')+'</button></div><details><summary>Restoring a backup instead?</summary><p class="sub" style="margin:8px 0 12px">This swaps everything here for what’s in the file. Export your work first if you want a copy.</p><button class="btn danger" value="all">Replace everything</button></details>',(state.pieces.length?'You have '+mine+' here now. '+(state.pieces.length===1?'It stays':'They stay')+' as '+(state.pieces.length===1?'it is':'they are')+'.':'Your Brain, posts and settings stay as they are.')+(m.kept?' '+plural(m.kept,'script')+' in the file '+(m.kept===1?'has':'have')+' different words from yours, and yours win.':''));
   d.addEventListener('close',()=>{if(d.returnValue==='add')finish(m.state,lib);if(d.returnValue==='all')finish(got.state,got.library||null,true);});
 }
 /* Say what arrived in the same words the tabs use. */
@@ -1007,6 +1032,7 @@ const ACT={
   approve(d){const p=find(d.id),s=sheet('Record the approval','<label class="field">Reference or approver’s role<input name="ref" placeholder="For example: review ticket number"></label><label class="field">Approved on<input type="date" name="at" value="'+today()+'" max="'+today()+'" required></label><div class="row"><button class="btn go" value="yes">Record it</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>','This records an approval your firm already gave. It doesn’t replace their record.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;p.approval={status:'approved',sentAt:p.approval?.sentAt,at:$('[name=at]',s).value||today(),ref:$('[name=ref]',s).value.trim(),hash:C.fingerprint(p)};save();render();});},
   filmed(d){find(d.id).filmed=today();save();render();},cut(d){find(d.id).cut=today();save();render();toast('Ready to post.');},live:d=>liveSheet(find(d.id)),
   prompt:d=>prompter(find(d.id)),
+  answerask(d){const p=C.piece('answer',{title:d.q,pillar:d.pillar,brief:'Answer this in your own words. Leave out names and anything that could identify a client.'});state.pieces.push(p);if(save()){go('scripts/'+p.id);toast('Started. Write your answer in the words box.');}},
   older(){const a=C.olderDrafts(state),n=a.length;ask('Take '+plural(n,'older draft')+' out of the plan?','Your plan will hold '+plural(state.pieces.length-n,'script')+'. The '+(n===1?'draft stays':n+' drafts stay')+' under Scripts, Set aside, with any edits you made.','Take '+(n===1?'it':'them')+' out',()=>{C.setAside(state,a.map(p=>p.id));if(save()){ui.pillar='all';ui.monthSet=false;render();toast(plural(n,'draft')+' set aside. Your plan has '+plural(state.pieces.length,'script')+'.');}});},
   putback(d){C.putBack(state,[d.id]);if(save()){ui.monthSet=false;render();toast('Back in your plan.');}},
   putbackall(){const n=state.aside.length;C.putBack(state,state.aside.map(p=>p.id));if(save()){ui.monthSet=false;go('scripts');toast(plural(n,'draft')+' back in your plan.');}},

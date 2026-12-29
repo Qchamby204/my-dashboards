@@ -100,3 +100,11 @@ test('older drafts leave the plan with their words kept, stay out when a file is
   C.putBack(saved,['o']);assert.equal(saved.aside.length,0);assert.equal(saved.pieces.find(p=>p.id==='o').day,'2027-05-03');
   assert.deepEqual(plain(C.clean({schema:1,pieces:[]}).aside),[]);
 });
+
+test('category notes arrive from a file without replacing what is there, and a held script says why',()=>{
+  const cur=C.blank(),add=C.blank();cur.settings.about={Soil:{purpose:'Mine',ask:[]}};add.settings.about={Soil:{purpose:'Theirs'},Seeds:{purpose:'Grow',ask:['Why seeds?',3,'']}};
+  const m=C.combine(cur,add);assert.equal(m.notes,1);assert.equal(m.state.settings.about.Soil.purpose,'Mine');assert.deepEqual(plain(m.state.settings.about.Seeds),{purpose:'Grow',ask:['Why seeds?']});
+  assert.equal(C.combine(m.state,add).notes,0);assert.deepEqual(plain(C.clean({schema:1}).settings.about),{});
+  const p={id:'a',kind:'answer',title:'T',text:'W.',hook:'',brief:'Note\nCheck one fact first: frost dates.'};assert.equal(C.hold(p),'Check one fact first: frost dates.');assert.equal(C.hold({...p,brief:'Ready for your review'}),'');
+  assert.equal(C.hold({...p,live:{url:'https://youtu.be/x'}}),'');
+});
