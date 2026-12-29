@@ -28,7 +28,7 @@ const month = d => d.toLocaleDateString("en-CA", { month: "short", year: "numeri
 const txt = (x, n) => typeof x === "string" ? Array.from(x.replace(/[\x00-\x1f\x7f]/g, " ").trim()).slice(0, n).join("") : "";
 function validLife(l) {
   if (!l || l.v !== 1 || ![l.born, l.end, l.retire].every(isDay)) return null;
-  const goals = Array.isArray(l.goals) ? l.goals.filter(g => g && ["book", "grid"].includes(g.kind) && typeof g.label === "string" && typeof g.status === "string").map(g => ({ kind: g.kind, label: txt(g.label, 32), status: g.status, date: isDay(g.date) ? g.date : null, target: txt(g.at, 8), pct: Number.isInteger(g.pct) && g.pct >= 0 && g.pct <= 100 ? g.pct : null })) : [];
+  const goals = Array.isArray(l.goals) ? l.goals.filter(g => g && ["book", "grid"].includes(g.kind) && typeof g.label === "string" && typeof g.status === "string").map(g => ({ kind: g.kind, label: txt(g.label, 32), status: g.status, date: isDay(g.date) ? g.date : null, target: txt(g.at, 8), pct: Number.isInteger(g.pct) && g.pct >= 0 && g.pct <= 100 ? g.pct : null, hh: Array.isArray(g.hh) ? g.hh.filter(h => h && Number.isInteger(h.n) && h.n > 0 && Number.isFinite(h.per)).slice(0, 2).map(h => ({ size: txt(h.size, 8), n: h.n, per: Math.max(0, h.per) })) : [] })) : [];
   const people = Array.isArray(l.people) ? l.people.filter(p => p && typeof p.label === "string" && p.label).slice(0, 4).map(p => ({ label: txt(p.label, 24), emoji: txt(p.emoji, 8), to: isDay(p.to) ? p.to : null })) : [];
   const child = l.child && isDay(l.child.date) ? { name: txt(l.child.name, 24), emoji: txt(l.child.emoji, 8) || "👶", date: l.child.date } : null;
   const next = Array.isArray(l.next) ? l.next.filter(m => m && isDay(m.date) && m.date > TODAY).slice(0, 2).map(m => ({ label: txt(m.label, 32), emoji: txt(m.emoji, 8), date: m.date })) : [];
@@ -303,6 +303,17 @@ function gauge(c, x, y, d, g, size) {
   c.text(g.unit, x - r, y + size * .5, d, size * .26, P.gold, "bold", "center");
 }
 const there = g => g.pct !== null ? g.pct + "% of the way" : "";
+const perMonth = h => String(Math.round(h.per * 10) / 10) + " a month";
+// The household countdown: how many it takes at each size, and how many a month to land on the date.
+function households(c, g, x, y, w, big) {
+  const col = w / g.hh.length;
+  g.hh.forEach((h, i) => {
+    const cx = x + col * i, n = comma(h.n), nw = Math.min(col * .5, units(n, true) * big + 4);
+    c.text(n, cx, y, nw, big, i ? HEAT[1] : HEAT[2], "heavy", "left", .7);
+    c.text("at " + h.size, cx + nw + 5, y + big * .05, col - nw - 8, big * .44, P.ink, "bold");
+    c.text(perMonth(h), cx + nw + 5, y + big * .55, col - nw - 8, big * .4, P.mut, "medium");
+  });
+}
 function paint(v, family, problem) {
   if (!v || !v.road.length) return paintWeeks(v, family, problem);
   const H = { large: 378, medium: 168, small: 360 }[family], c = canvas(H), off = problem ? "Offline, showing saved dates" : "";
@@ -312,7 +323,8 @@ function paint(v, family, problem) {
     c.glow(300, 30, 140, HEAT[0], .10);
     c.text(g.road.toUpperCase(), 24, 22, 312, 20, P.gold, "heavy", "center", .7);
     gauge(c, 180, 186, 236, g, 104);
-    c.text(off || g.name + ", " + g.when, 24, 318, 312, 22, off ? P.dim : P.mut, "semibold", "center", .7);
+    const h0 = g.hh[0];
+    c.text(off || (h0 ? comma(h0.n) + " households at " + h0.size + ", " + perMonth(h0) : g.name + ", " + g.when), 24, 318, 312, 22, off ? P.dim : P.mut, "semibold", "center", .7);
     return c.image();
   }
   if (family === "medium") {
@@ -323,7 +335,15 @@ function paint(v, family, problem) {
     c.text(g.name, X, 33, RW, 25, P.ink, "heavy", "left", .7);
     c.text(off || [g.when, there(g)].filter(Boolean).join(" · "), X, 66, RW, 12.5, off ? P.dim : P.mut, "semibold");
     c.fill(X, 94, RW, 1, P.line);
-    if (next) {
+    if (g.hh.length) {
+      c.text("HOUSEHOLDS TO GO", X, 104, RW, 10, P.dim, "heavy");
+      g.hh.forEach((h, i) => {
+        const y = 121 + i * 20, n = comma(h.n), nw = units(n, true) * 16 + 5;
+        c.text(n, X, y - 1, nw, 16, i ? HEAT[1] : HEAT[2], "heavy");
+        c.text("at " + h.size, X + nw + 2, y + 1, 70, 13, P.ink, "bold");
+        c.text(perMonth(h), X + RW - 72, y + 1.5, 72, 12, P.mut, "medium", "right");
+      });
+    } else if (next) {
       c.text(next.name, X, 104, RW - 62, 15, P.ink, "bold");
       c.text(next.big + " " + (next.unit === "months" ? "mo" : next.unit), X + RW - 62, 104, 62, 15, HEAT[2], "heavy", "right");
       c.text(next.when + (there(next) ? " · " + there(next) : ""), X, 126, RW, 12, P.mut, "medium");
@@ -358,6 +378,15 @@ function paint(v, family, problem) {
     });
   }
   c.fill(18, 270, 324, 1, P.line);
+  if (g.hh.length) {
+    c.text("HOUSEHOLDS TO " + (g.target || "GO"), 18, 282, 200, 10.5, P.dim, "heavy");
+    c.text("by " + g.when, 162, 282, 180, 10.5, P.dim, "semibold", "right");
+    households(c, g, 18, 300, 324, 30);
+    c.fill(18, 344, 324, 1, P.line);
+    const line = v.people.slice(0, 2).map(p => p.emoji + " " + p.name + ", " + p.note).join("    ");
+    c.text(off || line, 18, 353, 324, 11.5, off ? P.dim : P.mut, "medium", "center", .75);
+    return c.image();
+  }
   const ppl = v.people.slice(0, 2);
   ppl.forEach((p, i) => {
     const x = 18 + i * 166;
@@ -385,7 +414,7 @@ function accessory(v, family) {
       w.addSpacer(); return w;
     }
     add(g.big + " " + g.unit + " to " + g.name, Font.boldRoundedSystemFont(15));
-    const n = v.road[1], r = add(n ? n.big + " " + n.unit + " to the " + n.name : g.when + " at this pace", Font.mediumSystemFont(12), .85); r.lineLimit = 2;
+    const h0 = g.hh[0], n = v.road[1], r = add(h0 ? comma(h0.n) + " households at " + h0.size + ", " + perMonth(h0) : n ? n.big + " " + n.unit + " to the " + n.name : g.when + " at this pace", Font.mediumSystemFont(12), .85); r.lineLimit = 2;
     return w;
   }
   const big = v.free ? "Free" : comma(v.weeks);

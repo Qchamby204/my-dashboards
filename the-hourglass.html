@@ -119,6 +119,12 @@ input:focus,select:focus{border-color:var(--gold)}
   font-size:13px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw}
 .toast button{background:rgba(240,183,62,.16);border:1px solid rgba(240,183,62,.5);color:var(--gold2);
   font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;padding:5px 11px;border-radius:8px;cursor:pointer}
+/* households to the next target */
+.hgx-hh{display:grid;gap:10px;margin:12px 0 4px}
+.hgx-hh-row{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.hgx-hh-row b{font-size:30px;font-weight:800;line-height:1;color:var(--txt);font-variant-numeric:tabular-nums}
+.hgx-hh-row span{color:var(--muted);font-size:13px}
+.hgx-hh-row em{font-style:normal;font-weight:700;color:var(--gold2);font-size:14px;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2">
 <link rel="stylesheet" href="shared/atlas-neumorphism-compat.css?v=d71f81f2273f">
@@ -1140,6 +1146,23 @@ function jumpsHTML(cp){
   if(cp.retireAt!=null) h+='<button type="button" class="hgx-jump retire" data-scrub-to="'+cp.retireAt+'">Retire \u00b7 '+cp.pts[cp.retireAt].d.getFullYear()+'</button>';
   return h;
 }
+/* How many households close the gap to the next target, at the two sizes in Your assumptions, and how many a month that
+   is to land by the date the climb projects. New households alone, before market growth, so it is the most you would need. */
+function householdsHTML(cp, c, cur, F){
+  var tierAUM=c.fee>0?c.brk/c.fee:0, goal, at, name;
+  if(!cp.pts[0].above && tierAUM>cur && cp.tierAt>0){ goal=tierAUM; at=cp.tierAt; name='the '+Math.round(c.hi*100)+'% grid'; }
+  else if(cp.target>cur && cp.targetAt>0){ goal=cp.target; at=cp.targetAt; name='your '+fmtMoney(cp.target)+' book'; }
+  else return '';
+  var gap=goal-cur, sizes=[finNum(F.hhLarge,1000000), finNum(F.hhSmall,500000)].filter(function(z){ return z>=10000; }), pm=paceMonthly(F);
+  if(!sizes.length) return '';
+  var one=function(x){ return (Math.round(x*10)/10).toFixed(1).replace(/\.0$/,''); }, size=function(z){ return fmtMoney(z).replace(/\.0M$/,'M'); };
+  var h='<div class="panel fadeUp hgx-households"><div class="eyebrow">Households to '+fmtMoney(goal)+'</div>';
+  h+='<h2>'+fmtMoney(gap)+' to '+name+'</h2><div class="hgx-hh">';
+  sizes.forEach(function(z){ var n=Math.ceil(gap/z); h+='<div class="hgx-hh-row"><b>'+comma(n)+'</b><span>households at '+size(z)+'</span><em>'+one(n/at)+' a month</em></div>'; });
+  h+='</div><p class="hgx-note">To land by '+monthYear(cp.pts[at].d)+' from new households alone. Market growth covers part of the gap, so these are the most you would need.'
+    +(pm>0?' Your current pace of '+fmtMoney(pm)+' a month is about '+one(pm/sizes[0])+(one(pm/sizes[0])==='1'?' household':' households')+' at '+size(sizes[0])+'.':'')+'</p></div>';
+  return h;
+}
 function viewClimb(){
   var F=S.fin, h='', cur=+F.currentAUM||0, target=+F.target||0, pf=projFin(), pr=climbPair(), cp=pr.cp, base=pr.base, c=climbCfg();
   HGX_CUR=cp;
@@ -1156,6 +1179,10 @@ function viewClimb(){
     +'<div class="f"><label>Per</label><select data-f="paceUnit"><option value="week"'+(F.paceUnit==="week"?" selected":"")+'>Per week</option><option value="month"'+(F.paceUnit==="month"?" selected":"")+'>Per month</option></select></div>'
     +'</div>';
   h+='<div class="f"><label>Market growth, % a year</label><input type="text" inputmode="decimal" data-f="growthPct" value="'+(F.growthPct===""||F.growthPct==null?"":F.growthPct)+'" placeholder="e.g. 6"></div>';
+  h+='<div class="row two">'
+    +'<div class="f"><label>Household size, larger</label><input type="text" inputmode="decimal" data-f="hhLarge" data-money value="'+moneyField(finNum(F.hhLarge,1000000))+'"></div>'
+    +'<div class="f"><label>Household size, smaller</label><input type="text" inputmode="decimal" data-f="hhSmall" data-money value="'+moneyField(finNum(F.hhSmall,500000))+'"></div>'
+    +'</div>';
   h+='<details class="hgx-income-set"'+(F.incomeOpen?' open':'')+'><summary><span>Income assumptions</span><em>'+(c.fee*100)+'% fee · '+Math.round(c.lo*100)+'% to '+fmtMoney(c.brk)+', then '+Math.round(c.hi*100)+'% · '+(c.taxMode==="flat"?Math.round(c.tax*100)+'% flat tax':'2026 Manitoba and federal tax')+(c.payroll?', CPP and EI':'')+'</em></summary>';
   h+='<div class="row two" style="margin-top:12px">'
     +'<div class="f"><label>Fee on AUM, %</label><input type="text" inputmode="decimal" data-f="feePct" value="'+finNum(F.feePct,1)+'"></div>'
@@ -1212,6 +1239,8 @@ function viewClimb(){
     }
     h+='</div>';
   }
+
+  h+=householdsHTML(cp, c, cur, F);
 
   /* how the gap closes */
   if(pf && pf.reached && !pf.already){
@@ -1361,7 +1390,7 @@ function settingsHTML(){
     widgets:'<button type="button" data-glance-connect>Glance widget</button><button type="button" data-perspective-widget>Perspective widget</button>',
     backup:'<button type="button" data-hourglass-action="backup">Download backup</button><button type="button" data-hourglass-action="restore">Restore backup</button><input type="file" accept="application/json" data-hourglass-restore hidden><p class="suite-settings-fine">Your dates, milestones and bonds are saved in this browser only. Download a backup now and then to keep a copy.</p>',
     reset:'<button type="button" onclick="resetEverything()">Reset everything</button>'
-  },{app:'The Hourglass',notes:{widgets:'Glance shows your weeks on your Home Screen. Perspective counts the weeks to retirement and the time left with the people in your Bonds.',reset:'Clears your dates and milestones back to the defaults. You can undo right after.'}});
+  },{app:'The Hourglass',notes:{widgets:'Glance shows your weeks on your Home Screen. Perspective counts the months to your grid and book targets, the households it takes, and the time left with the people in your Bonds.',reset:'Clears your dates and milestones back to the defaults. You can undo right after.'}});
 }
 if(window.SuiteSettings) window.SuiteSettings.useSheet(settingsHTML);
 function refreshPill(){
@@ -1379,7 +1408,7 @@ render();
 })();
 </script>
 <script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
-<script src="shared/perspective-widget.js?v=3f8c2afa2bd4" defer></script>
+<script src="shared/perspective-widget.js?v=cc49dfbb5e10" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>
 </html>

@@ -22,11 +22,20 @@ function childName(label){
 const money=v=>v>=1e9?'$'+(v/1e9).toFixed(v>=1e10?0:1).replace(/\.0$/,'')+'B':v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?0:1).replace(/\.0$/,'')+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);
 const STATUS=new Set(['projected','reached','not-projected','unconfigured']);
 // pct is how far along you are, as a whole percent, so the widget can draw the bar without your book's dollar figure.
-function goal(kind,label,g,target,cur){
+// hh counts the households it takes to close the gap, at each household size set in The Climb, and how many a month
+// that is to land by the projected date. New households alone, before market growth, so it is the most you would need.
+function goal(kind,label,g,target,cur,sizes,now){
  if(!object(g)||!STATUS.has(g.status))return null;
  const pct=target>0&&cur>0?Math.max(0,Math.min(100,Math.round(cur/target*100))):null;
- return {kind,label:clean(label,32),status:g.status,date:g.status==='projected'&&day(g.date)?g.date:null,at:money(target),pct};
+ const date=g.status==='projected'&&day(g.date)?g.date:null,gap=target-cur;
+ let hh=null;
+ if(date&&cur>0&&gap>0){
+  const months=Math.max(1,Math.round((day(date)-now)/(30.4375*86400000)));
+  hh=sizes.map(z=>{const n=Math.ceil(gap/z);return {size:money(z),n,per:Math.round(n/months*10)/10};});
+ }
+ return {kind,label:clean(label,32),status:g.status,date,at:money(target),pct,hh};
 }
+const size=(v,d)=>{const n=Number(v);return Number.isFinite(n)&&n>=10000&&n<=1e9?n:d;};
 // s is the saved Hourglass record. business is what GlanceSummary already projects from it (display only).
 function life(s,business,now=new Date()){
  if(!object(s))return null;
@@ -41,9 +50,9 @@ function life(s,business,now=new Date()){
  const goals=[];
  if(object(business)){
   const b=business.book,gr=business.grid;
-  const cur=Number(object(s.fin)?s.fin.currentAUM:0)||0;
-  if(object(b)&&Number(b.target)>0)goals.push(goal('book',money(Number(b.target))+' book',b,Number(b.target),cur));
-  if(object(gr)&&Number(gr.rate)>0&&Number(gr.threshold)>0)goals.push(goal('grid',(Math.round(Number(gr.rate)*10)/10)+'% grid',gr,Number(gr.threshold),cur));
+  const F=object(s.fin)?s.fin:{},cur=Number(F.currentAUM)||0,sizes=[size(F.hhLarge,1e6),size(F.hhSmall,5e5)];
+  if(object(b)&&Number(b.target)>0)goals.push(goal('book',money(Number(b.target))+' book',b,Number(b.target),cur,sizes,now));
+  if(object(gr)&&Number(gr.rate)>0&&Number(gr.threshold)>0)goals.push(goal('grid',(Math.round(Number(gr.rate)*10)/10)+'% grid',gr,Number(gr.threshold),cur,sizes,now));
  }
  return {v:1,day:today,born:iso(born),end:iso(end),retire:iso(retire),retireAge:Math.round(retireAge*10)/10,healthyAge:healthy,
   practice:practice?iso(practice.d):null,
