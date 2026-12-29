@@ -366,7 +366,7 @@
   }
 
   /* ── Hero ────────────────────────────────────────────────────────────────── */
-  const ui = {side: 'front', selected: null, open: false, editing: null, ignited: false, lastHeat: null};
+  const ui = {side: 'front', selected: null, open: false, editing: null, ignited: false, lastHeat: null, groups: {}};
   let pulse = null; // {muscles:Set, at:number}
   const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function legend() {
@@ -473,10 +473,20 @@
   }
   function mapMarkup() {
     const regular = regularNames(), all = planNames().filter(n => defaultFor(n) || overrides[n]);
-    const mine = all.filter(n => regular.has(n)), goals = all.filter(n => !regular.has(n));
+    const goals = all.filter(n => !regular.has(n)), group = (key, title, names) => {
+      const open = names.includes(ui.editing) || ui.groups[key];
+      return `<details class="fh-map-more"${open ? ' open' : ''} data-fh-group="${esc(key)}"><summary>${esc(title)} <small>${names.length}</small></summary><ul>` + names.map(mapItem).join('') + '</ul></details>';
+    };
     let h = '<div class="fh-map"><p class="suite-settings-fine">Tap a muscle to cycle it: main, helper, off. Main muscles count a full set, helpers half.</p>';
-    h += '<ul>' + mine.map(mapItem).join('') + '</ul>';
-    if (goals.length) h += `<details class="fh-map-more"${goals.includes(ui.editing) || ui.goalsOpen ? ' open' : ''} data-fh-goals><summary>Goal plan exercises <small>${goals.length}</small></summary><ul>` + goals.map(mapItem).join('') + '</ul></details>';
+    const seen = new Set();
+    try {
+      PROGRAM.forEach(d => {
+        const names = [];
+        allItems(d).forEach(it => { if (it.track === 'load' && all.includes(it.n) && !seen.has(it.n)) { seen.add(it.n); names.push(it.n); } });
+        if (names.length) h += group(d.key, d.tag || d.key, names);
+      });
+    } catch {}
+    if (goals.length) h += group('goals', 'Goal plan exercises', goals);
     return h + '<p class="fh-map-status" role="status"></p></div>';
   }
   function cycle(name, k) {
@@ -548,7 +558,7 @@
       if (s) s.textContent = before && !overrides[n] ? 'Back to the default muscles for ' + n + '.' : 'Could not save in this browser. Nothing changed.';
     }
   });
-  app.addEventListener('toggle', ev => { if (ev.target.matches?.('[data-fh-weekly]')) ui.open = ev.target.open; if (ev.target.matches?.('[data-fh-goals]')) ui.goalsOpen = ev.target.open; }, true);
+  app.addEventListener('toggle', ev => { if (ev.target.matches?.('[data-fh-weekly]')) ui.open = ev.target.open; if (ev.target.matches?.('[data-fh-group]')) ui.groups[ev.target.dataset.fhGroup] = ev.target.open; }, true);
 
   window.ForgeHeat = Object.freeze({paint, focusMarkup, pulse: pulseFor, musclesFor, compute, heatRGB, MUSCLES: KEYS.slice()});
   paint();
