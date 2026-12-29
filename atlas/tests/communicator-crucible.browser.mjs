@@ -88,17 +88,14 @@ try{
  assert.equal(await page.evaluate(()=>Store.dump().practiceDraft.topic.crucibleSource.kind),'arsenal');assert.equal(await page.evaluate(()=>S.reps[0].crucibleSource.kind),'block');
  await go('crucible.html');assert.match(page.url(),/communication-trainer.html#investing$/);assert.equal(await page.locator('#communicator-reference').isVisible(),true);
  assert.equal(await page.evaluate(()=>S.reps.length),1);
- // General topics use the same preparation flow; cleared notes remain cleared.
+ // General topics open on their brief; a cleared brief remains cleared.
  await page.evaluate(()=>CommunicationImprovements.discardPractice());
  await page.locator('#uiDlg').getByRole('button',{name:'Discard',exact:true}).click();
  await page.reload();await page.waitForFunction(()=>!!window.CommunicatorLearning);await nav('Practice');
  await page.evaluate(()=>startDrill());
- await page.locator('#communicator-preparation>summary').click();
- assert.equal(await page.locator('#communicator-preparation .communicator-research').count(),1);
- await page.locator('#communicator-prep-notes').fill('');
- await page.getByRole('button',{name:'Ready to practise',exact:true}).click();
- await page.locator('#communicator-preparation>summary').click();
- assert.equal(await page.locator('#communicator-prep-notes').inputValue(),'');
+ await page.locator('#cg-brief').fill('A saved brief');await page.locator('#cg-brief').fill('');
+ await page.evaluate(()=>{CommunicatorGuided.goto(1);CommunicatorGuided.goto(0);});
+ assert.equal(await page.locator('#cg-brief').inputValue(),'');
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');await overflow();
  await page.evaluate(()=>document.documentElement.style.fontSize='');
  assert.deepEqual(errors,[]);

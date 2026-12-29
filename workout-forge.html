@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"cbf2797548b2"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"bb390bdd6d51"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=42c3720f8a14">
+<link rel="stylesheet" href="shared/forge-home.css?v=c0cb57a08d5b">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -681,7 +681,7 @@ function historyStrip(it, accent){
       ? (last.min+' min'+(last.mode?' \u00b7 '+esc(last.mode):''))
       : (fmtSetList(last.sets)||'logged');
     h+='<div style="display:flex;align-items:center;gap:9px;padding:7px 10px">'
-      +'<span class="mono" style="font-size:11px;letter-spacing:.12em;color:#6f7798;width:34px;flex-shrink:0">LAST</span>'
+      +'<span class="mono" style="font-size:11px;letter-spacing:.12em;color:#6f7798;width:34px;flex-shrink:0">Last</span>'
       +'<span class="mono" style="flex:1;min-width:0;font-size:13px;color:#cfd4ea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+lv+'</span>'
       +'<span class="mono" style="font-size:12px;color:#5d647f;flex-shrink:0">'+esc(daysAgo(last.date))+'</span></div>';
   }
@@ -690,56 +690,64 @@ function historyStrip(it, accent){
       ? (pr.min+' min'+(pr.mode?' \u00b7 '+esc(pr.mode):''))
       : (esc(pr.w)+'\u00d7'+esc(pr.r)+'  <span style="color:#7c84a8;font-size:12px">'+Math.round(pr.e)+' est</span>');
     h+='<div style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-top:1px solid rgba(120,130,180,.12);background:rgba(240,183,62,.05)">'
-      +'<span class="mono" style="font-size:11px;letter-spacing:.12em;color:#f0b73e;width:34px;flex-shrink:0">'+(cardio?'LONG':'PR')+'</span>'
+      +'<span class="mono" style="font-size:11px;letter-spacing:.12em;color:#f0b73e;width:34px;flex-shrink:0">'+(cardio?'Longest':'Best')+'</span>'
       +'<span class="mono" style="flex:1;min-width:0;font-size:13px;color:#f6d28a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+pv+'</span>'
       +'<span class="mono" style="font-size:12px;color:#8a7440;flex-shrink:0">'+esc(daysAgo(pr.date))+'</span></div>';
   }
   if(beat){
     h+='<div style="padding:7px 10px;background:rgba(47,209,128,.13);border-top:1px solid rgba(47,209,128,.3);'
-      +'font-size:13px;font-weight:700;color:#2fd180;letter-spacing:.04em">\u25b2 NEW PR ON THE BOARD</div>';
+      +'font-size:13px;font-weight:700;color:#2fd180;letter-spacing:.04em">\u25b2 New personal best</div>';
   }
   h+='</div>';
   return h;
 }
 
+function itemOpen(it){
+  var eid=effId(it), dr=state.draft[eid]||{};
+  if(state.openItem===eid) return true;
+  if(state.openItem==="none:"+eid) return false;
+  // Work already entered stays in view so nothing in progress is hidden.
+  return !!(dr.note || (dr.sets||[]).some(function(x){ return x && (String(x.w||"")!==""||String(x.r||"")!==""); }) || dr.min);
+}
 function itemRow(it, accent, glow, dayKey, idx, len, worth=''){
   var eid=effId(it), nm=effName(it), swapped=!it.recordId&&effIdx(it)>0;
   var dr=(state.draft[eid]||{}); var done=!!dr.done;
-  if(dr.skipped) return '<div class="row" style="padding:12px"><strong>'+esc(nm)+'</strong> '+worth+' · Skipped <button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Resume exercise</button></div>';
+  if(dr.skipped) return '<div class="row forge-item is-skipped" style="padding:12px"><strong>'+esc(nm)+'</strong> '+worth+' · Skipped <button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Resume exercise</button></div>';
   var alts=!it.recordId&&it.track==="load"?altsFor(it.n):[];
-  var h='<div class="row" style="padding:10px 8px;border-bottom:1px solid rgba(120,130,180,.07);'+(it.ss?'border-left:2px solid '+accent+'66;margin-left:-2px':'')+'">';
+  var logs=!it.recordId||it.track==="load"||it.track==="cardio", open=logs&&itemOpen(it);
+  var rx=it.track==="load"?it.sets+'\u00d7'+esc(it.reps):(it.s?esc(it.s):'');
+  var meta=[];
+  if(it.track==="load"&&it.rest) meta.push('rest '+esc(it.rest));
+  if(it.track==="load"){ var pr=prFor(eid); if(pr) meta.push('best '+esc(pr.w)+'\u00d7'+esc(pr.r)); }
+  var h='<div class="row forge-item'+(open?' is-open':'')+(done?' is-done':'')+'" style="padding:10px 8px;border-bottom:1px solid rgba(120,130,180,.07);'+(it.ss?'border-left:2px solid '+accent+'66;margin-left:-2px':'')+'">';
   h+='<div style="display:flex;align-items:flex-start;gap:10px">';
-  h+='<button class="btn tap" data-act="check" data-id="'+eid+'" aria-label="done" style="width:22px;height:22px;border-radius:6px;flex-shrink:0;margin-top:1px;background:'+(done?accent:"rgba(255,255,255,.05)")+';border:1.5px solid '+(done?accent:"rgba(150,160,200,.3)")+';display:grid;place-items:center;'+(done?"box-shadow:0 0 9px "+glow:"")+'">'+(done?'<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12l4 4L19 7" fill="none" stroke="#0c0e1a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+'</button>';
+  h+='<button class="btn tap" data-act="check" data-id="'+eid+'" aria-label="'+(done?'Done: ':'Mark done: ')+esc(nm)+'" aria-pressed="'+done+'" style="width:22px;height:22px;border-radius:6px;flex-shrink:0;margin-top:1px;background:'+(done?accent:"rgba(255,255,255,.05)")+';border:1.5px solid '+(done?accent:"rgba(150,160,200,.3)")+';display:grid;place-items:center;'+(done?"box-shadow:0 0 9px "+glow:"")+'">'+(done?'<svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" stroke="#0c0e1a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+'</button>';
   h+='<div style="flex:1;min-width:0">';
-  h+='<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span style="font-size:13px;color:'+(done?"#e7eafa":"#cfd4ea")+';font-weight:500;line-height:1.25">'+(it.ss?'<span class="mono" style="color:'+accent+';font-size:12.5px;margin-right:5px">SS'+it.ss+'</span>':'')+esc(nm)+(swapped?'<span style="color:'+accent+';font-size:12px;margin-left:5px">(swap)</span>':'')+'</span>';
-  if(it.track==="load"){ h+='<span class="mono" style="font-size:12.5px;color:'+accent+';white-space:nowrap">'+it.sets+'\u00d7'+esc(it.reps)+'</span>'; }
-  else if(it.s){ h+='<span class="mono" style="font-size:12.5px;color:'+accent+';white-space:nowrap">'+esc(it.s)+'</span>'; }
-  h+='</div>';
-  h+='<div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">'+worth+chips(it.f);
-  if(alts.length){ h+='<button class="btn tap" data-act="swapmenu" data-id="'+it.id+'" style="font-size:12px;color:#9aa2c0;background:rgba(255,255,255,.04);border:1px solid rgba(120,130,180,.2);border-radius:99px;padding:2px 8px;margin-left:2px">\u21c4 swap</button>'; }
-  if(len>1){
-    var upDis=idx===0, dnDis=idx===len-1;
-    h+='<span style="display:inline-flex;gap:3px;margin-left:auto" title="Reorder within this block">';
-    h+='<button class="btn tap" data-act="moveup" data-id="'+it.id+'" data-key="'+dayKey+'" aria-label="move up" style="width:26px;height:22px;border-radius:7px;font-size:12px;line-height:1;color:#9aa2c0;background:rgba(255,255,255,.04);border:1px solid rgba(120,130,180,.2);opacity:'+(upDis?".3":"1")+'">\u2191</button>';
-    h+='<button class="btn tap" data-act="movedown" data-id="'+it.id+'" data-key="'+dayKey+'" aria-label="move down" style="width:26px;height:22px;border-radius:7px;font-size:12px;line-height:1;color:#9aa2c0;background:rgba(255,255,255,.04);border:1px solid rgba(120,130,180,.2);opacity:'+(dnDis?".3":"1")+'">\u2193</button>';
-    h+='</span>';
-  }
-  h+='</div>';
-  if(it.track==="load"){ h+='<div class="mono" style="font-size:12px;color:#7c84a8;margin-top:5px">rest '+esc(it.rest)+' \u00b7 '+esc(it.rpe)+'</div>'; }
-  if(it.c && (it.recordId||!effIdx(it)||it.defaultVariant&&effIdx(it)>=it.defaultVariant)) h+='<div style="font-size:12.5px;color:#7c84a8;margin-top:4px;font-style:italic">'+esc(it.c)+'</div>';
-  if(state.swapOpen===it.id && alts.length){
-    h+='<div class="fadeUp" style="margin-top:8px;padding:8px;border:1px solid '+accent+'44;border-radius:10px;background:rgba(255,255,255,.02)">';
-    h+='<div class="eyebrow" style="font-size:11px;color:#7c84a8;margin-bottom:6px">Swap for</div>';
-    var opts=[it.n].concat(alts);
-    opts.forEach(function(o,oi){
-      var cur=effIdx(it)===oi;
-      h+='<button class="btn tap" data-act="swap" data-id="'+it.id+'" data-idx="'+oi+'" style="display:block;width:100%;text-align:left;font-size:12px;padding:7px 9px;margin-bottom:3px;border-radius:8px;color:'+(cur?"#0c0e1a":"#cfd4ea")+';background:'+(cur?accent:"rgba(255,255,255,.03)")+';border:1px solid '+(cur?accent:"rgba(120,130,180,.14)")+';font-weight:'+(cur?"600":"400")+'">'+esc(o)+(oi===0?'  \u00b7 default':'')+'</button>';
-    });
+  var title='<span class="forge-item-name">'+(it.ss?'<span class="mono" style="color:'+accent+';font-size:12.5px;margin-right:5px">SS'+it.ss+'</span>':'')+esc(nm)+(swapped?'<span class="forge-item-swapped">swapped</span>':'')+'</span>'
+    +(rx?'<span class="mono forge-item-rx" style="color:'+accent+'">'+rx+'</span>':'');
+  if(logs) h+='<button type="button" class="forge-item-head" data-act="itemtoggle" data-id="'+esc(eid)+'" aria-expanded="'+open+'">'+title+'<span class="forge-item-chevron" aria-hidden="true">\u203a</span></button>';
+  else h+='<div class="forge-item-head">'+title+'</div>';
+  h+='<div class="forge-item-meta">'+worth+(meta.length?'<span>'+meta.join(' \u00b7 ')+'</span>':'')+'</div>';
+  if(open){
+    h+='<div class="forge-item-body">';
+    if(it.track==="load"&&it.rpe) h+='<div class="mono" style="font-size:12px;color:#7c84a8;margin-top:5px">'+esc(it.rpe)+'</div>';
+    if(it.c && (it.recordId||!effIdx(it)||it.defaultVariant&&effIdx(it)>=it.defaultVariant)) h+='<div style="font-size:12.5px;color:#7c84a8;margin-top:4px">'+esc(it.c)+'</div>';
+    if(alts.length){ h+='<button class="btn tap forge-item-swap" data-act="swapmenu" data-id="'+it.id+'" aria-expanded="'+(state.swapOpen===it.id)+'">Swap exercise</button>'; }
+    if(state.swapOpen===it.id && alts.length){
+      h+='<div class="fadeUp" style="margin-top:8px;padding:8px;border:1px solid '+accent+'44;border-radius:10px;background:rgba(255,255,255,.02)">';
+      h+='<div class="eyebrow" style="font-size:11px;color:#7c84a8;margin-bottom:6px">Swap for</div>';
+      var opts=[it.n].concat(alts);
+      opts.forEach(function(o,oi){
+        var cur=effIdx(it)===oi;
+        h+='<button class="btn tap" data-act="swap" data-id="'+it.id+'" data-idx="'+oi+'" style="display:block;width:100%;text-align:left;font-size:12px;padding:7px 9px;margin-bottom:3px;border-radius:8px;color:'+(cur?"#0c0e1a":"#cfd4ea")+';background:'+(cur?accent:"rgba(255,255,255,.03)")+';border:1px solid '+(cur?accent:"rgba(120,130,180,.14)")+';font-weight:'+(cur?"600":"400")+'">'+esc(o)+(oi===0?'  \u00b7 default':'')+'</button>';
+      });
+      h+='</div>';
+    }
+    if(it.track==="load"){ h+=historyStrip(it,accent); h+=setRows(it,accent,dayKey); h+='<button class="btn tap forge-item-rest" data-act="rest" data-sec="'+parseRest(it.rest)+'">Start rest '+clk(parseRest(it.rest))+'</button>'; h+=noteBlock(it,accent); }
+    else if(it.track==="cardio"){ h+=historyStrip(it,accent); h+=cardioRows(it,accent); h+=noteBlock(it,accent); }
+    if(!it.recordId)h+='<button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Skip '+(dr.sets?.some(s=>s.r)?'remaining sets':'exercise')+'</button>';
     h+='</div>';
   }
-  if(it.track==="load"){ h+=historyStrip(it,accent); h+=setRows(it,accent,dayKey); h+='<button class="btn tap" data-act="rest" data-sec="'+parseRest(it.rest)+'" style="margin-top:9px;padding:7px 13px;border-radius:9px;font-size:13px;font-weight:600;color:#45c8d8;background:rgba(69,200,216,.1);border:1px solid rgba(69,200,216,.35)">\u23f1 Start rest \u00b7 '+clk(parseRest(it.rest))+'</button>'; h+=noteBlock(it,accent); }
-  else if(it.track==="cardio"){ h+=historyStrip(it,accent); h+=cardioRows(it,accent); h+=noteBlock(it,accent); }
-  if(!it.recordId)h+='<button type="button" class="fs-skip forge-button" data-act="score-skip" data-id="'+esc(eid)+'">Skip '+(dr.sets?.some(s=>s.r)?'remaining sets':'exercise')+'</button>';
   h+='</div></div></div>';
   return h;
 }
@@ -765,9 +773,8 @@ function dayCard(d,standalone){
     h+=ForgeScore.meter(score,d.key);
     if(!standalone)h+=benchmarkPreview(d);
     h+='<div class="fadeUp" style="margin-top:12px">';
-    h+='<div style="font-size:12.5px;color:#8089a8;margin-bottom:6px;line-height:1.45"><span style="color:'+d.accent+'">Flow:</span> '+esc(d.order)+'</div>';
-    h+='<button class="btn cinzel tap" data-act="live" data-key="'+d.key+'" style="width:100%;margin:8px 0 4px;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">\u25b6 Start workout</button>';
-    if(isCustomOrder(d)) h+='<div style="margin:6px 0 2px"><button class="btn tap" data-act="resetorder" data-key="'+d.key+'" style="font-size:12px;color:'+d.accent+';background:rgba(255,255,255,.04);border:1px solid '+d.accent+'44;border-radius:99px;padding:3px 11px">\u21ba reset to recommended order</button></div>';
+    h+='<div style="font-size:12.5px;color:#8089a8;margin-bottom:6px;line-height:1.45"><span style="color:'+d.accent+'">Order:</span> '+esc(d.order)+'</div>';
+    if(!standalone) h+='<button class="btn cinzel tap" data-act="live" data-key="'+d.key+'" style="width:100%;margin:8px 0 4px;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">\u25b6 Start workout</button>';
     d.sections.forEach(function(sec){
       h+='<div class="eyebrow" style="color:'+d.accent+';font-size:12px;margin:14px 2px 6px">'+esc(sec.name)+'</div>';
       var items=orderedSectionItems(d,sec);
@@ -776,8 +783,8 @@ function dayCard(d,standalone){
     var earlier=earlierDraftItems(d);
     if(earlier.length) h+='<details class="forge-earlier-draft"><summary>Earlier workout entries ('+earlier.length+')</summary>'+earlier.map(it=>itemRow(it,d.accent,d.glow,d.key,0,1)).join('')+'</details>';
     h+='<div style="display:flex;gap:9px;margin-top:14px;align-items:center"><span class="mono" style="font-size:13px;color:#777f9e">'+done+'/'+total+' done</span>';
-    h+='<button class="btn" data-act="clearday" data-key="'+d.key+'" style="padding:9px 13px;border-radius:10px;font-size:13px;color:#8089a8;background:rgba(255,255,255,.03);border:1px solid rgba(120,130,180,.16)">Clear</button>';
-    h+='<button class="btn cinzel" data-act="log" data-key="'+d.key+'" style="margin-left:auto;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">\u2714 Log session</button></div></div>';
+    h+='<button class="btn" data-act="clearday" data-key="'+d.key+'" style="padding:9px 13px;border-radius:10px;font-size:13px;color:#8089a8;background:rgba(255,255,255,.03);border:1px solid rgba(120,130,180,.16)">Clear entries</button>';
+    h+='<button class="btn cinzel" data-act="log" data-key="'+d.key+'" style="margin-left:auto;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:600;letter-spacing:.05em;color:#0c0e1a;background:linear-gradient(180deg,'+d.accent+','+d.accent+'cc);box-shadow:0 10px 22px -10px '+d.glow+'">Log session</button></div></div>';
   }
   h+='</div>';
   return h;
@@ -1220,7 +1227,7 @@ function forgeOverview(st){
 
   function tile(v,l){ return '<div style="flex:1;text-align:center;padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(120,130,180,.1)"><div class="mono" style="font-size:18px;color:#eef0fb;font-weight:700">'+v+'</div><div class="eyebrow" style="font-size:11px;margin-top:3px">'+l+'</div></div>'; }
   h+=homeTitle('Training season');
-  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This Week")+tile(st.weeksLeft,"Weeks Left")+'</div>';
+  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This week")+tile(st.weeksLeft,"Weeks left")+'</div>';
   var spct=Math.min(100,st.season/st.goal*100);
   h+='<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
     +'<span class="eyebrow" style="font-size:11px">'+(state.season?.current?'Season · '+SEASON_START_ISO+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31')+'</span>'
@@ -1238,13 +1245,13 @@ function forgeOverview(st){
   var recArr=recordsList();
   h+=homeTitle('History and tools');
   var logTeaser=st.total?(st.total+" session"+(st.total===1?"":"s")+(st.last?(" \u00b7 last "+daysAgo(st.last.date)):"")):"No sessions logged yet";
-  h+=section("log","Training Log","#9aa2c0",logTeaser,workoutHistory());
+  h+=section("log","Training log","#9aa2c0",logTeaser,workoutHistory());
   if(recArr.length){
     var top=recArr[0];
-    h+=section("records","Records \u00b7 Personal Bests","#f0b73e",recArr.length+" lift"+(recArr.length===1?"":"s")+" \u00b7 best "+esc(top.name)+" "+Math.round(top.e)+" lbs",records());
+    h+=section("records","Personal bests","#f0b73e",recArr.length+" lift"+(recArr.length===1?"":"s")+" \u00b7 best "+esc(top.name)+" "+Math.round(top.e)+" lbs",records());
   }
   var sc=strengthCurves();
-  if(sc) h+=section("curves","Strength Curves \u00b7 est. 1RM","#45c8d8","Track progressive overload lift by lift",sc);
+  if(sc) h+=section("curves","Strength curves","#45c8d8","Track progressive overload lift by lift",sc);
 
   var ct=cardioTotals();
   if(ct.all>0){
@@ -1265,7 +1272,7 @@ function forgeOverview(st){
         +'<div class="bartrack" style="flex:1;height:7px"><div class="fill" style="width:'+pct.toFixed(1)+'%;background:#45c8d8"></div></div>'
         +'<span class="mono" style="width:52px;flex-shrink:0;font-size:12.5px;color:#eef0fb;text-align:right">'+ct.byMode[m]+'m</span></div>';
     });
-    h+=section("cardio","Cardio \u00b7 Cumulative","#45c8d8",ct.week+" min this week \u00b7 "+hrs.toFixed(1)+" hrs all time",cb);
+    h+=section("cardio","Cardio","#45c8d8",ct.week+" min this week \u00b7 "+hrs.toFixed(1)+" hrs all time",cb);
   }
   h+='<div class="panel forge-tool-row" style="padding:0;overflow:hidden;margin-top:12px"><button class="btn tap" data-act="plates" style="width:100%;text-align:left;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;min-height:44px"><div style="min-width:0;flex:1"><div class="eyebrow">Plate calculator</div><div style="font-size:13px;color:#8089a8;margin-top:3px">Load a gym bar to a target weight</div></div><span style="font-size:19px;flex-shrink:0">\u203a</span></button></div>';
   h+='<div class="mono forge-app-links" style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><a href="life-ledger.html" style="color:#5d647f;text-decoration:none">Life Ledger</a><span style="color:#f0683e">\u2692 The Forge</span><a href="communication-trainer.html" style="color:#5d647f;text-decoration:none">Communicator</a></div>';
@@ -1274,13 +1281,35 @@ function forgeOverview(st){
 /* ---------- settings ----------
    Sync, widget, reminders, backup and reset live on one Settings page, drawn inside #app so the
    existing data-act and data-goal-action handlers keep working. */
+/* Exercise order lives in Settings so workout pages stay a clean list. */
+function orderEditor(){
+  var h='<h3 class="forge-settings-sub">Exercise order</h3><p class="suite-settings-fine">Move exercises within each block. Workouts and focus mode follow this order.</p>';
+  PROGRAM.forEach(function(d){
+    var open=!!(state.orderOpen&&state.orderOpen[d.key]);
+    h+='<details class="forge-order-day" data-order-day="'+d.key+'"'+(open?' open':'')+'><summary><span><b>'+esc(d.tag)+'</b><small>'+esc(d.title)+(isCustomOrder(d)?' \u00b7 custom order':'')+'</small></span></summary>';
+    d.sections.forEach(function(sec){
+      var items=orderedSectionItems(d,sec);
+      h+='<p class="forge-order-block">'+esc(sec.name)+'</p><ol class="forge-order-list">';
+      items.forEach(function(it,idx){
+        h+='<li><span>'+esc(effName(it))+'</span><span class="forge-order-moves">'
+          +'<button type="button" data-act="moveup" data-id="'+it.id+'" data-key="'+d.key+'" aria-label="Move '+esc(effName(it))+' up"'+(idx===0?' disabled':'')+'>\u2191</button>'
+          +'<button type="button" data-act="movedown" data-id="'+it.id+'" data-key="'+d.key+'" aria-label="Move '+esc(effName(it))+' down"'+(idx===items.length-1?' disabled':'')+'>\u2193</button></span></li>';
+      });
+      h+='</ol>';
+    });
+    if(isCustomOrder(d)) h+='<button type="button" class="forge-order-reset" data-act="resetorder" data-key="'+d.key+'">Use the recommended order</button>';
+    h+='</details>';
+  });
+  return h;
+}
+document.addEventListener("toggle",function(e){ var t=e.target; if(t&&t.dataset&&t.dataset.orderDay){ if(!state.orderOpen) state.orderOpen={}; state.orderOpen[t.dataset.orderDay]=t.open; } },true);
 function settingsView(){
   var season=window.ForgeSession&&window.ForgeSession.seasonActions?window.ForgeSession.seasonActions():'';
   return window.SuiteSettings.html({
     sync:true,
     widgets:'<button type="button" data-glance-connect>Glance widget</button>',
     reminders:true,
-    customize:'<div id="forge-muscle-map"></div>',
+    customize:orderEditor()+'<h3 class="forge-settings-sub">Muscle mapping</h3><div id="forge-muscle-map"></div>',
     backup:'<button type="button" data-act="export">Export workouts</button>'
       +'<button type="button" data-act="import">Import workouts</button>'
       +'<button type="button" data-goal-action="backup">Back up goal plans</button>'
@@ -1288,7 +1317,7 @@ function settingsView(){
       +'<input type="file" id="importFile" accept="application/json,.json" hidden/>'
       +'<p class="suite-settings-fine">Workouts and goal plans are saved in this browser only. Export now and then to keep a copy, or to move to another device.</p>',
     reset:season+'<button type="button" data-act="reset">Clear training log</button>'
-  },{app:'The Forge',notes:{widgets:'Send your weekly workout count to the Glance widget on your Home Screen.',customize:'Muscle mapping decides which muscles light up on the heat map for each exercise.',reset:'A new season restarts your season totals and keeps every workout. Clearing the log deletes your saved workouts on this device.'}});
+  },{app:'The Forge',notes:{widgets:'Send your weekly workout count to the Glance widget on your Home Screen.',customize:'Exercise order and the muscles each exercise warms on the heat map.',reset:'A new season restarts your season totals and keeps every workout. Clearing the log deletes your saved workouts on this device.'}});
 }
 if(window.SuiteSettings){
   window.SuiteSettings.register({
@@ -1324,7 +1353,7 @@ function render(){
   h+='<a href="index.html" class="homebtn" aria-label="The Atlas" title="The Atlas">\u2302</a>';
   h+='<div style="display:flex;align-items:center;gap:9px;min-width:0"><span style="color:#f0683e;font-size:15px;line-height:1">\u2692</span><span class="appbar-title">The Forge</span></div>';
   h+='<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">';
-  h+='<span class="appbar-pill"><span class="mono" style="font-size:12.5px;font-weight:700;color:#f6d0be">'+st.thisWeek+'</span><span style="font-size:12px;color:#9aa2c0;letter-spacing:.08em">THIS WK</span></span>';
+  h+='<span class="appbar-pill"><span class="mono" style="font-size:12.5px;font-weight:700;color:#f6d0be">'+st.thisWeek+'</span><span style="font-size:12px;color:#9aa2c0;letter-spacing:.08em">this week</span></span>';
   if(window.SuiteSettings) h+=window.SuiteSettings.gearHTML();
   h+='</div></div>';
 
@@ -1463,6 +1492,7 @@ app.addEventListener("click",function(e){
     state.draft[id]=dr2; saveDraft(); render();
     return;
   }
+  if(act==="day"&&!state.openDay){ location.hash="#workout-"+String(key).toLowerCase(); window.scrollTo(0,0); return; }
   if(act==="day"){ state.openDay=state.openDay===key?null:key; render(); if(state.openDay){ var c=document.querySelector('[data-act="day"][data-key="'+key+'"]'); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); } }
   else if(act==="check"){ var dr=state.draft[id]||{sets:[]}; dr.done=!dr.done; state.draft[id]=dr; if(dr.done&&navigator.vibrate){ try{ navigator.vibrate(8); }catch(e2){} } saveDraft(); render(); }
   else if(act==="log"){ logDay(key); }
@@ -1525,6 +1555,7 @@ app.addEventListener("click",function(e){
     undoToast("Training log cleared", function(){ try{ state.sessions=JSON.parse(snapS); state.draft=JSON.parse(snapD); save(); saveDraft(); render(); }catch(e){} });
   }
   else if(act==="swapmenu"){ state.swapOpen=state.swapOpen===id?null:id; render(); }
+  else if(act==="itemtoggle"){ var it0=itemById(id), was=it0&&itemOpen(it0); state.openItem=was?"none:"+id:id; if(!was) state.swapOpen=null; render(); var hd=document.querySelector('[data-act="itemtoggle"][data-id="'+id+'"]'); if(hd) hd.focus({preventScroll:true}); }
   else if(act==="moveup"){ moveItem(el.dataset.key,id,-1); render(); }
   else if(act==="movedown"){ moveItem(el.dataset.key,id,1); render(); }
   else if(act==="resetorder"){ if(state.order) delete state.order[key]; saveOrder(); render(); }
@@ -1612,7 +1643,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=5be22ef1cffe"></script>
+<script src="shared/forge-goals.js?v=93c3f4ab2327"></script>
 <script src="shared/forge-heat.js?v=a77590267c48"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>

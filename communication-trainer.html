@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"c27b55cfe1a2"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"4dc1e38fbbed"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -156,7 +156,9 @@ html:has(#weekly-topics){overflow-anchor:none}
 <script src="shared/communicator-curriculum.js?v=8193a8745de9" defer></script>
 <script src="shared/communicator-integration.js?v=cdc28a15af0e" defer></script>
 <link rel="stylesheet" href="shared/communicator-ladder.css?v=8b3b6c92962b">
-<script src="shared/communicator-ladder.js?v=b7783d9a5171" defer></script>
+<script src="shared/communicator-ladder.js?v=479529a787ae" defer></script>
+<link rel="stylesheet" href="shared/communicator-guided.css?v=930cd94244f2">
+<script src="shared/communicator-guided.js?v=70a446f84361" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
 <link rel="stylesheet" href="shared/communicator-studio.css?v=4298f3728a39">
@@ -385,9 +387,9 @@ const DEFAULT_TOPICS = {
  ]},
  provincial: {name:'Provincial issues', items:[
   'Healthcare wait times and private delivery debates',
-  'Alberta separatism and provincial autonomy tensions',
+  'How much independence should a province have?',
   'Education funding and curriculum debates',
-  'Interprovincial trade barriers coming down',
+  'Why is it hard to trade between provinces?',
   'Provincial carbon policy vs. federal rules',
  ]},
  federal: {name:'Federal issues', items:[
@@ -398,22 +400,30 @@ const DEFAULT_TOPICS = {
   'China as Canada’s biggest security threat, overblown or underrated?',
   'Immigration levels vs. housing and healthcare capacity',
  ]},
- world: {name:'World affairs', items:[]},
+ world: {name:'World affairs', items:[
+  "How do sanctions work, and when do they fail?",
+  "What does NATO membership ask of Canada?",
+  "Why do ceasefires break down?",
+  "What does China want from its trading partners?",
+  "How do shipping disruptions reach Canadian households?",
+ ]},
  sports: {name:'Sports', items:[
-  'World Cup 2026 kicking off across Canada, US, and Mexico, biggest ever',
-  'Canada’s World Cup chances on home soil',
-  'Spurs vs. Knicks NBA Finals, Wembanyama vs. Brunson',
-  'Stanley Cup Final: Vegas vs. Carolina, tied 2-2',
-  'Ronaldo at 40+ and Messi in MLS, the last dance World Cup',
-  'Should cities subsidize stadiums and mega-events?',
+  "What makes a team worth following when it loses?",
+  "How does a salary cap change who wins?",
+  "What do the Jets mean to Winnipeg?",
+  "Why does the CFL matter to the Prairies?",
+  "Should cities help pay for arenas?",
+  "What would make women’s professional sport grow faster?",
+  "How would you explain offside to someone new to hockey?",
+  "Which athlete changed their sport the most?",
  ]},
  popculture: {name:'Pop culture', items:[
-  'Taylor Swift’s surprise new song',
-  'Olivia Rodrigo’s new album',
-  'House of the Dragon’s return',
-  'AI-generated celebrity performances, cool or creepy?',
-  'Sustainable fashion ("green glam") on red carpets',
-  'The Bachelorette’s big casting reset',
+  "AI-generated celebrity performances, cool or creepy?",
+  "Which film or show would you make everyone watch, and why?",
+  "Does streaming make music better or worse?",
+  "Can you separate the art from the artist?",
+  "Which Canadian artist deserves a bigger audience?",
+  "Why do sequels and remakes keep winning?",
  ]},
  biztech: {name:'Business & tech', items:[
   'AI agents doing real work, which jobs change first?',
@@ -578,11 +588,227 @@ const WEEKLY_FEEDS = {
     "name": "Public speaking and persuasion",
     "scope": "Presentations, interviews, spontaneous toasts, analogies, storytelling, teaching, clear asks and questions from an audience.",
     "starter": "How would you open a toast for a quiet friend?"
+  },
+  "money": {
+    "name": "Personal finance for friends",
+    "scope": "Everyday money choices in plain language: renting, buying, debt, saving, spending, couples and teaching children.",
+    "starter": "Rent or buy?"
+  },
+  "owners": {
+    "name": "Business owners and professionals",
+    "scope": "Owners, physicians and other professionals: exits, succession, incorporation, partners, accountants and referrals.",
+    "starter": "When should an owner start planning an exit?"
+  },
+  "ideas": {
+    "name": "Books and ideas",
+    "scope": "Books, philosophy, psychology, habits, a good life and popular beliefs worth questioning.",
+    "starter": "Which book changed how you think?"
+  },
+  "dailyai": {
+    "name": "AI in daily life",
+    "scope": "How AI works in plain language, its limits, trust, work, creativity, parenting and spotting fakes.",
+    "starter": "How does a chatbot produce an answer?"
   }
 };
+/* Lasting questions beyond each feed's starter. News belongs to the weekly update. */
+const LASTING_TOPICS = {
+ "sciencehealth": [
+  "How do you judge a health headline?",
+  "What actually helps people sleep?",
+  "How do vaccines get approved?",
+  "Should anyone live to 120?"
+ ],
+ "climateenergy": [
+  "Is nuclear power worth the cost?",
+  "How should Manitoba use its hydro advantage?",
+  "Who should pay for flood protection?",
+  "Do electric cars suit a Winnipeg winter?"
+ ],
+ "education": [
+  "Should schools ban phones?",
+  "Is a university degree still worth it?",
+  "How should children use AI for homework?",
+  "What makes a teacher unforgettable?"
+ ],
+ "community": [
+  "What makes a nonprofit board effective?",
+  "How should a charity set its CEO’s pay?",
+  "What does reconciliation look like in daily life?",
+  "Why do people stop volunteering?"
+ ],
+ "leadership": [
+  "How do you tell a good employee they are slipping?",
+  "When should a leader change their mind publicly?",
+  "What should you never delegate?",
+  "How do you earn trust in a new role?"
+ ],
+ "relationships": [
+  "How do couples divide the mental load?",
+  "What do you say to someone who is grieving?",
+  "How do you repair things after an argument?",
+  "What did your parents get right?"
+ ],
+ "society": [
+  "Why does the Charter have a notwithstanding clause?",
+  "What should every Canadian know about treaties?",
+  "Is free speech ever too free?",
+  "What did the Winnipeg General Strike change?"
+ ],
+ "everyday": [
+  "What is the best meal you have ever had, and why?",
+  "Which trip changed you?",
+  "What are you learning right now?",
+  "How do you leave a conversation gracefully?"
+ ],
+ "speaking": [
+  "Introduce yourself without your job title",
+  "Give a toast for someone you barely know",
+  "Explain your work to a ten-year-old",
+  "Answer a question you don’t know the answer to"
+ ],
+ "money": [
+  "How do you talk about money with a partner?",
+  "When is debt sensible?",
+  "What should a 20-year-old do with their first $1,000?"
+ ],
+ "owners": [
+  "What do physicians get wrong about incorporating?",
+  "How do you pass a business to one child fairly?",
+  "What makes an accountant want to refer you?"
+ ],
+ "ideas": [
+  "Is discipline overrated?",
+  "What does a good life require?",
+  "Which popular idea do you think is wrong?"
+ ],
+ "dailyai": [
+  "Which decisions should AI never make?",
+  "How can you spot a faked video?",
+  "Will AI make expertise less valuable?"
+ ]
+};
 for(const [key,feed] of Object.entries(WEEKLY_FEEDS)){
-  if(!Object.hasOwn(DEFAULT_TOPICS,key)) DEFAULT_TOPICS[key]={name:feed.name,items:[feed.starter]};
+  if(!Object.hasOwn(DEFAULT_TOPICS,key)) DEFAULT_TOPICS[key]={name:feed.name,items:[feed.starter,...(LASTING_TOPICS[key]||[])]};
 }
+
+/* Big ideas run as paths: first principle, then local, Canada and the world.
+   Only the next unfinished step of each path is offered for practice. */
+const BIG_IDEA_STEPS = ['First principles','Winnipeg and Manitoba','Canada','The world'];
+const BIG_IDEAS = [
+ {
+  "id": "power",
+  "name": "Political power",
+  "steps": [
+   "Why do people accept being governed?",
+   "Who really decides what gets built in Winnipeg?",
+   "What can Ottawa not make a province do?",
+   "Why do some democracies weaken?"
+  ]
+ },
+ {
+  "id": "taxes",
+  "name": "Taxes and public services",
+  "steps": [
+   "What should people pay for together?",
+   "What does your property tax buy?",
+   "Why does Ottawa send money to provinces?",
+   "Why do some countries accept much higher taxes?"
+  ]
+ },
+ {
+  "id": "inequality",
+  "name": "Inequality",
+  "steps": [
+   "What makes a gap between rich and poor unfair?",
+   "Why does opportunity differ between Winnipeg neighbourhoods?",
+   "Is it getting harder to move up in Canada?",
+   "Why are some countries rich and others poor?"
+  ]
+ },
+ {
+  "id": "housing",
+  "name": "Housing",
+  "steps": [
+   "What sets the price of a home?",
+   "Why is it hard to add homes in established neighbourhoods?",
+   "Can Ottawa make housing affordable?",
+   "What can Canada learn from other countries’ housing?"
+  ]
+ },
+ {
+  "id": "climate",
+  "name": "Climate change",
+  "steps": [
+   "How does carbon dioxide warm the planet?",
+   "What do floods and drought cost Manitoba?",
+   "How should Canada weigh oil jobs against emissions?",
+   "Who should pay for climate damage?"
+  ]
+ },
+ {
+  "id": "immigration",
+  "name": "Immigration",
+  "steps": [
+   "What do a country and its newcomers owe each other?",
+   "How have newcomers changed Winnipeg?",
+   "How should Canada decide how many people to admit?",
+   "Why do people leave home?"
+  ]
+ },
+ {
+  "id": "trade",
+  "name": "Trade",
+  "steps": [
+   "Why do people trade at all?",
+   "Which Manitoba jobs depend on exports?",
+   "How should Canada reduce its reliance on one buyer?",
+   "Who loses when trade grows?"
+  ]
+ },
+ {
+  "id": "health",
+  "name": "Health care",
+  "steps": [
+   "Why is health care unlike other things we buy?",
+   "Why do Manitobans wait for care?",
+   "What should public coverage include?",
+   "Which country gets health care right, and at what cost?"
+  ]
+ }
+];
+DEFAULT_TOPICS.bigideas={name:'Big ideas',items:BIG_IDEAS.flatMap(idea=>idea.steps)};
+function bigIdeaOf(text){
+  const key=normT(text);
+  for(const idea of BIG_IDEAS){ const step=idea.steps.findIndex(t=>normT(t)===key); if(step>-1) return {...idea,step}; }
+  return null;
+}
+function bigIdeaProgress(){
+  return BIG_IDEAS.map(idea=>({...idea,done:idea.steps.map(t=>isRetired(t)),next:idea.steps.findIndex(t=>!isRetired(t))}));
+}
+/* Built-in topics from June 2026 that no longer hold up. Saved topic banks drop
+   them once and pick up the lasting topics above; hand-written topics stay. */
+const BANK_EDITION = 2;
+function editionTopics(cat){
+  if(['world','sports'].includes(cat)) return DEFAULT_TOPICS[cat].items;
+  if(cat==='popculture') return DEFAULT_TOPICS[cat].items.slice(1);
+  if(cat==='provincial') return ['How much independence should a province have?','Why is it hard to trade between provinces?'];
+  return LASTING_TOPICS[cat]||[];
+}
+const EXPIRED_TOPICS = [
+ "World Cup 2026 kicking off across Canada, US, and Mexico, biggest ever",
+ "Canada’s World Cup chances on home soil",
+ "Spurs vs. Knicks NBA Finals, Wembanyama vs. Brunson",
+ "Stanley Cup Final: Vegas vs. Carolina, tied 2-2",
+ "Ronaldo at 40+ and Messi in MLS, the last dance World Cup",
+ "Should cities subsidize stadiums and mega-events?",
+ "Taylor Swift’s surprise new song",
+ "Olivia Rodrigo’s new album",
+ "House of the Dragon’s return",
+ "Sustainable fashion (\"green glam\") on red carpets",
+ "The Bachelorette’s big casting reset",
+ "Alberta separatism and provincial autonomy tensions",
+ "Interprovincial trade barriers coming down"
+];
 
 const CATEGORY_SOURCES = {
  municipal: [['CBC Canada','https://www.cbc.ca/news/canada'],['Global News','https://globalnews.ca/canada/'],['CTV News','https://www.ctvnews.ca/canada/']],
@@ -621,6 +847,9 @@ QUESTION I'D ASK SOMEONE ABOUT THIS:`;
 
 /* ============ DRILL LIBRARY ============ */
 const DRILLS = [
+ {id:'explainback', skill:'clarity', name:'Explain It Back', time:120,
+  steps:t=>[`Topic: <b>${t}</b>`,'Say the main idea in one sentence, as if a friend just asked.','Explain why it is true or why it happens, with one example.','Give the other side fairly, then your own view.','Finish with a question that invites them in.'],
+  rubric:['The main idea came first and was accurate','Explained the why with an example','Ended with a question worth answering']},
  {id:'impromptu', skill:'adapt', name:'60-Second Impromptu', time:60,
   steps:t=>[`Topic: <b>${t}</b>`,'Take 10 seconds. Pick a framework: PREP, Past/Present/Future, or Problem/Solution/Benefit.','Speak for 60 seconds, out loud. No restarts.','End with a clean closing line, don’t trail off.'],
   rubric:['Used a clear structure','Spoke fluidly (few fillers/restarts)','Strong open and close']},
@@ -716,10 +945,14 @@ let curDrill = null;   // active drill {drill, topic}
 let timerInt = null, timerLeft = 0;
 
 // People who used every original category receive the expanded default rotation.
-const originalRotation=Object.keys(DEFAULT_TOPICS).filter(k=>!WEEKLY_FEEDS[k]||WEEKLY_FEEDS[k]&&!DEFAULT_TOPICS[k].items.includes(WEEKLY_FEEDS[k].starter));
+const originalRotation=['municipal','provincial','federal','world','sports','popculture','biztech','evergreen','dimensional','wealthplan','objections'];
 if(!Store.get('expandedRotation',false)&&originalRotation.every(k=>S.catsEnabled.includes(k))){
   S.catsEnabled=[...new Set([...S.catsEnabled,...Object.keys(WEEKLY_FEEDS)])];
 }
+// New feeds start on once for existing rotations. The marker travels with the
+// saved list, so turning a feed off later is respected on every device.
+const FEED_MARKER='feeds-2';
+if(!S.catsEnabled.includes(FEED_MARKER)) S.catsEnabled=[...new Set([...S.catsEnabled,'bigideas','money','owners','ideas','dailyai',FEED_MARKER])];
 function save(){ Store.set('assessments',S.assessments); Store.set('reps',S.reps); Store.set('lessonsDone',S.lessonsDone); Store.set('customTopics',S.customTopics); Store.set('retiredTopics',S.retired); Store.set('catsEnabled',S.catsEnabled); Store.set('city',S.city); Store.set('prepNotes',S.prepNotes); Store.set('refreshed',S.refreshed); Store.set('bankUpdated',S.bankUpdated); Store.set('grades',S.grades); Store.set('pendingGrades',S.pendingGrades); }
 
 /* ---------- screen wake lock ----------
@@ -770,7 +1003,46 @@ function level(){ const x=xp(); return x<100?['Novice',x/100]:x<300?['Apprentice
    topic removes it from every feed (seed, imported, custom). The list is
    restorable from the Topics tab, so nothing is gone for good. */
 function normT(t){ return String(t||'').trim().toLowerCase(); }
-function isRetired(t){ return S.retired.includes(normT(t)); }
+/* A practiced topic never returns. Practice history is the record of that, so
+   an import, a restore or a small rewording cannot bring one back. */
+const TOPIC_FILLER=new Set('a an the of to in on at for from by with and or is are was were be been being do does did has have had it its this that these those there their your you we our i my me as so than then really actually still'.split(' '));
+const NEGATIONS=new Set(['not','no','never','without','cannot','cant','dont','doesnt','isnt','shouldnt','wont','wouldnt']);
+function topicWords(text){
+  return String(text||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’‘]/g,'').replace(/[^\p{L}\p{N}%$]+/gu,' ').trim().split(' ').filter(Boolean);
+}
+function topicShape(text){
+  const words=topicWords(text), main=[...new Set(words.filter(w=>!TOPIC_FILLER.has(w)))];
+  return {plain:words.join(' '),main,negated:words.some(w=>NEGATIONS.has(w))};
+}
+function sameTopic(a,b){
+  if(!a.plain||!b.plain) return false;
+  if(a.plain===b.plain) return true;
+  if(a.negated!==b.negated||a.main.length<4||b.main.length<4) return false;
+  const shared=a.main.filter(w=>b.main.includes(w)).length;
+  return shared/(a.main.length+b.main.length-shared)>=.8;
+}
+function topicMatcher(source){
+  let stamp=null,exact=new Set(),shapes=[],seen=new Map();
+  return text=>{
+    const next=source();
+    if(!stamp||next.stamp.some((v,i)=>v!==stamp[i])){
+      stamp=next.stamp; seen=new Map(); shapes=[...new Set(next.list())].map(topicShape); exact=new Set(shapes.map(s=>s.plain));
+    }
+    const key=normT(text);
+    if(!seen.has(key)){ const shape=topicShape(text); seen.set(key,exact.has(shape.plain)||shapes.some(s=>sameTopic(shape,s))); }
+    return seen.get(key);
+  };
+}
+const isPracticed=topicMatcher(()=>({stamp:[S.reps,S.reps.length,S.grades,S.grades.length],
+  list:()=>[...S.reps.filter(r=>!r.librarySource&&!r.crucibleSource&&!r.challenge),...S.grades].map(r=>r.topic).filter(t=>typeof t==='string'&&t.trim())}));
+const isDismissed=topicMatcher(()=>({stamp:[S.retired,S.retired.length],list:()=>S.retired}));
+function isRetired(t){ return isPracticed(t)||isDismissed(t); }
+function practicedTopics(){
+  const seen=new Set();
+  return [...S.reps.filter(r=>!r.librarySource&&!r.crucibleSource&&!r.challenge),...S.grades].filter(r=>typeof r.topic==='string'&&r.topic.trim())
+    .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).map(r=>r.topic.trim())
+    .filter(t=>{ const k=topicShape(t).plain; return !seen.has(k)&&seen.add(k); });
+}
 function retireTopic(text, reason){
   const k=normT(text); if(!k || S.retired.includes(k)) return false;
   const snapR=JSON.stringify(S.retired), snapC=JSON.stringify(S.customTopics);
@@ -789,7 +1061,7 @@ function effectiveItems(cat){
   const seed = DEFAULT_TOPICS[cat]?.items || [];
   const fresh = S.refreshed[cat] || [];
   const seen = new Set(); const out = [];
-  [...fresh, ...seed].forEach(t=>{ const k=t.trim().toLowerCase(); if(t.trim() && !seen.has(k) && !S.retired.includes(k)){ seen.add(k); out.push(t); } });
+  [...fresh, ...seed].forEach(t=>{ const k=t.trim().toLowerCase(); if(t.trim() && !seen.has(k) && !isRetired(t)){ seen.add(k); out.push(t); } });
   return out; // fresh topics surface first
 }
 function allTopics(){
@@ -806,7 +1078,13 @@ const SEASON_START = new Date('2026-08-04T00:00:00'); // fresh-start baseline: s
 function dstr(d){ return d.toISOString().slice(0,10); }
 function activityDates(){ return S.reps.map(r=>r.date.slice(0,10)); }
 function seasonStart(){ return S.season?.current?.day?new Date(S.season.current.day+'T00:00:00'):new Date(SEASON_START); }
-function seasonEnd(){const start=seasonStart();return S.season?.current?new Date(+start+(SEASON_END-SEASON_START)):SEASON_END;}
+// A finished season continues into the next one; XP and history stay as they are.
+function seasonEnd(){
+  const start=seasonStart(),length=SEASON_END-SEASON_START;
+  let end=S.season?.current?new Date(+start+length):SEASON_END;
+  while(end<new Date()) end=new Date(+end+length);
+  return end;
+}
 function seasonEndLabel(){return seasonEnd().toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});}
 function daysBetween(a,b){ return Math.round((b-a)/86400000); }
 function weeksLeft(){ return Math.max(0, Math.ceil((seasonEnd()-new Date())/(7*86400000))); }
@@ -1323,27 +1601,41 @@ function stopRec(){
    to an exact JSON shape, paste the JSON back, the app parses and logs it.
    Copying the prompt stashes a pending record (wpm, fillers, drill, skill) so
    a grade pasted later — even from the Growth tab — reattaches to its rep. */
-const GRADE_DIMS=[['clarity','Clarity'],['structure','Structure'],['persuasion','Persuasion'],['evidence','Evidence'],['language','Language']];
+const GRADE_DIMS=[['clarity','Clarity'],['structure','Structure'],['accuracy','Accuracy'],['coverage','Coverage'],['conversation','Conversational'],['reasoning','Cause and effect']];
+const EARLIER_GRADE_DIMS=[['persuasion','Persuasion'],['evidence','Evidence'],['language','Language']];
+function topicBrief(text){
+  const notes=(S.prepNotes[text]||'').trim();
+  return notes===PREP_TEMPLATE.trim()?'':notes;
+}
 function gradePromptText(){
   const {drill,topic}=curDrill;
   const tx=(curDrill.tx||'').trim();
-  const secs=curDrill.recSecs||0;
+  const secs=Math.round(curDrill.recSecs||0);
   const st=txStats(tx,secs);
   const sk=SKILLS.find(s=>s.id===drill.skill);
-  return `You are my strict communication coach. Grade this spoken practice rep from its transcript. Calibrate hard: 50 = average professional, 70 = clearly good, 85 = excellent, 90+ almost never. I want signal, not encouragement — my scores only mean something if you hold the line.
+  const source=topic.crucibleSource||topic.librarySource;
+  const brief=topicBrief(topic.text)||(source?source.text:'');
+  const idea=bigIdeaOf(topic.text);
+  const plain=v=>v.replace(/["\\]/g,"'");
+  return `You are my strict conversation coach. I read a short brief, put it away, and explained the topic from memory. Review the transcript. Calibrate hard: 50 = average professional, 70 = clearly good, 85 = excellent, 90+ almost never. Hold that line.
 
-Drill: ${drill.name} (${sk?sk.name:''})
-Drill intent: ${drill.rubric.join('; ')}
 Topic: ${topic.text}
-Length: ${secs? secs+'s spoken':'untimed'} · ~${st.words} words · ~${st.wpm||'?'} wpm · ${st.fillers} filler words (auto-counted; transcription hides some)
+Exercise: ${drill.name} (${sk?sk.name:''}). It asks for: ${drill.rubric.join('; ')}
+${idea?`This is a big idea (${idea.name}, ${BIG_IDEA_STEPS[idea.step]}). Check whether I explained the cause in plain words from first principles, or only repeated a conclusion.\n`:''}Length: ${secs? secs+' seconds':'untimed'}, about ${st.words} words${st.wpm?', '+st.wpm+' words a minute':''}, ${st.fillers} possible filler words
 
-TRANSCRIPT (verbatim; judge substance, not transcription typos):
+${brief?`THE BRIEF I STUDIED:
+"""
+${brief}
+"""
+Use it to judge coverage. If the brief itself looks wrong or out of date, say so.`:'I did not save a brief. Judge coverage against what a well-informed person would mention.'}
+
+TRANSCRIPT (word for word; ignore speech-to-text typos):
 """
 ${tx}
 """
 
-Judge only what a transcript can show — content, structure, word choice — not voice or body language. Give me a 2-3 sentence diagnosis, then on its own line return ONLY this JSON object, no code fences:
-{"type":"commgrade","drill":"${drill.name.replace(/"/g,"'")}","topic":"${topic.text.replace(/"/g,"'")}","overall":<0-100>,"scores":{"clarity":<1-10>,"structure":<1-10>,"persuasion":<1-10>,"evidence":<1-10>,"language":<1-10>},"strongest":"<one sentence>","weakest":"<one sentence>","fix":"<the single highest-leverage change for my next rep, one sentence>"}`;
+Judge only what a transcript can show, not voice or body language. Check factual claims, and look up anything you are unsure of. Start with a two or three sentence diagnosis. Then, on its own line, return ONLY this JSON object with no code fences. Use straight double quotes around every value and none inside them. Use an empty list where there is nothing to report:
+{"type":"commgrade","drill":"${plain(drill.name)}","topic":"${plain(topic.text)}","overall":<0-100>,"scores":{"clarity":<1-10>,"structure":<1-10>,"accuracy":<1-10>,"coverage":<1-10>,"conversation":<1-10>${idea?',"reasoning":<1-10>':''}},"missed":["<up to 3 important points I left out>"],"inaccurate":["<anything I got wrong, with the correction>"],"strongest":"<one sentence>","weakest":"<one sentence>","fix":"<the one change that would help my next conversation most, one sentence>"}`;
 }
 function copyGradePrompt(){
   if(!curDrill) return;
@@ -1356,7 +1648,7 @@ function copyGradePrompt(){
   S.pendingGrades.push({date:new Date().toISOString(),drill:drill.name,skill:drill.skill,topic:topic.text,wpm:st.wpm,fillers:st.fillers,words:st.words,secs:curDrill.recSecs||0});
   if(S.pendingGrades.length>10) S.pendingGrades=S.pendingGrades.slice(-10);
   save();
-  copyText(gradePromptText(),'Grading prompt copied','Paste it to Claude, then paste the JSON grade back here or in Growth.');
+  copyText(gradePromptText(),'Grading prompt copied','Send it to Claude, then paste the reply here.');
 }
 function parseGradePaste(raw){
   if(!raw) return null;
@@ -1367,9 +1659,11 @@ function parseGradePaste(raw){
     const o=JSON.parse(s.slice(a,b+1));
     if(o.type!=='commgrade'||typeof o.overall!=='number'||!o.scores) return null;
     const sc={};
-    GRADE_DIMS.forEach(([k])=>{ const v=+o.scores[k]; sc[k]=isFinite(v)? Math.max(1,Math.min(10,Math.round(v))) : null; });
+    [...GRADE_DIMS,...EARLIER_GRADE_DIMS].forEach(([k])=>{ const v=Number(o.scores[k]??NaN); if(Number.isFinite(v)) sc[k]=Math.max(1,Math.min(10,Math.round(v))); });
+    const lines=v=>(Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,5).map(x=>x.trim().slice(0,400));
     return {overall:Math.max(0,Math.min(100,Math.round(o.overall))),scores:sc,
       drill:String(o.drill||''),topic:String(o.topic||''),
+      missed:lines(o.missed),inaccurate:lines(o.inaccurate),
       strongest:String(o.strongest||''),weakest:String(o.weakest||''),fix:String(o.fix||'')};
   }catch(e){ return null; }
 }
@@ -1377,19 +1671,23 @@ function saveGradePaste(src){
   const el=$(src); const g=parseGradePaste(el?el.value:'');
   if(!g){ toast('Could not read that','Expecting the JSON grade object from Claude’s reply.'); return; }
   let idx=-1;
-  (S.pendingGrades||[]).forEach((p,i)=>{ if(g.topic && normT(p.topic)===normT(g.topic)) idx=i; });
+  const gradeShape=topicShape(g.topic);
+  (S.pendingGrades||[]).forEach((p,i)=>{ if(g.topic && sameTopic(topicShape(p.topic),gradeShape)) idx=i; });
+  const matched=idx>-1;
   if(idx===-1 && (S.pendingGrades||[]).length) idx=S.pendingGrades.length-1;
   const pend=idx>-1? S.pendingGrades[idx] : null;
+  // A review of the open practice keeps that topic's wording, so it finishes that topic.
+  const open=curDrill && (g.topic? sameTopic(topicShape(curDrill.topic.text),gradeShape) : !matched)? curDrill.topic.text : '';
   const entry={date:new Date().toISOString(),
-    drill:g.drill||(pend?pend.drill:''), topic:g.topic||(pend?pend.topic:''), skill:pend?pend.skill:'',
-    overall:g.overall, scores:g.scores, strongest:g.strongest, weakest:g.weakest, fix:g.fix,
+    drill:g.drill||(pend?pend.drill:''), topic:open||(matched?pend.topic:g.topic||(pend?pend.topic:'')), skill:pend?pend.skill:'',
+    overall:g.overall, scores:g.scores, missed:g.missed, inaccurate:g.inaccurate, strongest:g.strongest, weakest:g.weakest, fix:g.fix,
     wpm:pend?pend.wpm:null, fillers:pend?pend.fillers:null, words:pend?pend.words:null, secs:pend?pend.secs:null};
   if(idx>-1) S.pendingGrades.splice(idx,1);
   S.grades.push(entry); save();
   if(el) el.value='';
   const prev=S.grades.length>1? S.grades[S.grades.length-2].overall : null;
   toast('Grade logged: '+entry.overall+'/100',
-    prev==null? 'First graded rep — that’s your baseline.'
+    prev==null? 'First graded rep, that’s your baseline.'
     : entry.overall>prev? '▲ Up from '+prev+'. It’s working.'
     : entry.overall===prev? 'Held at '+prev+'.'
     : '▼ Down from '+prev+'. Read the fix, run it again.');
@@ -1480,13 +1778,14 @@ function staleLine(){
 function saveCity(){ S.city=($('cityInput').value||'').trim(); save(); render(); toast('City saved', S.city||'cleared'); }
 function refreshPromptText(){
   const city=(S.city||'').trim()||'Winnipeg, Manitoba';
+  const practiced=practicedTopics().slice(0,60);
   const example=Object.fromEntries(Object.entries(WEEKLY_FEEDS).map(([key,feed])=>[key,[feed.starter]]));
   return `Prepare this week’s speaking practice for a Canadian wealth advisor, parent, partner and community board member in ${city}. Today is ${new Date().toDateString()}.
 Cover EVERY category below, even if it has no major headline. Give five distinct questions per category, each under 12 words and natural to ask aloud. Mix explaining a complex idea, telling a story, listening and following up, handling disagreement, making a decision and answering under pressure. Vary the audience across clients, colleagues, neighbours, family and friends.
 For news, check reliable reporting from the last seven days and prioritize consequential developments. Local coverage starts in ${city}. Check official sources for rules and numbers. If you cannot verify an event, use a grounded evergreen question. For interpersonal categories use realistic situations, including moments where listening matters more than persuading. Avoid trivia, stereotypes and repeated angles.
 ${Object.entries(WEEKLY_FEEDS).map(([key,feed])=>key+': '+feed.scope).join('\n')}
 
-Return ONLY one valid JSON object, starting with { and ending with }. Use the exact keys below and arrays of plain question strings. Replace every sample with five new questions. Use straight double quotes, no Markdown fences, sources, headings, comments, trailing commas or surrounding text.
+${practiced.length?`I have already practised these. Do not repeat them or ask the same question in other words:\n${practiced.map(t=>'- '+t).join('\n')}\n\n`:''}Return ONLY one valid JSON object, starting with { and ending with }. Use the exact keys below and arrays of plain question strings. Replace every sample with five new questions. Use straight double quotes, no Markdown fences, sources, headings, comments, trailing commas or surrounding text.
 ${JSON.stringify(example,null,2)}`;
 }
 function copyText(text, okTitle, okSub){
@@ -1505,8 +1804,26 @@ function fallbackCopy(text, done){
 }
 function copyRefreshPrompt(){ copyText(refreshPromptText(),'Prompt copied','Paste it into your assistant, then copy the topic pack.'); }
 function learnPrompt(topic){
-  return `Brief me so I can discuss this topic well in conversation: "${topic}".
-Cover, concisely: (1) the 3 to 5 most important current facts and numbers, (2) the strongest honest case on each side, (3) one concrete example, analogy, or short story I could use, (4) one sharp open question I could ask someone to start a good exchange, and (5) the 3 sources you drew from, each with a link, so I can see where the information came from. Search anything time-sensitive so it stays current.`;
+  const city=(S.city||'').trim()||'Winnipeg, Manitoba', idea=bigIdeaOf(topic);
+  return `Brief me on this topic so I can put it in my own words and talk about it well: "${topic}". I live in ${city}.
+${idea?`This is step ${idea.step+1} of 4 (${BIG_IDEA_STEPS[idea.step]}) in my path on ${idea.name}. Reason from first principles.
+
+Use these headings, in plain language, under 300 words in total:
+THE IDEA: one sentence a twelve-year-old would follow.
+WHAT WE KNOW FOR CERTAIN: 2 or 3 basic facts the rest depends on.
+WHAT CAUSES WHAT: the chain of cause and effect, step by step.
+THE TRADE-OFF: what you give up either way.
+WHERE PEOPLE DISAGREE: say whether they disagree about facts or about values, and give each side its best case.`:`
+Use these headings, in plain language, under 250 words in total:
+THE IDEA: one or two sentences.
+WHY IT MATTERS: one sentence.
+THREE FACTS: current, with numbers where they help.
+BEST CASE ON EACH SIDE: one honest sentence each. If it has no sides, give the most common misunderstanding instead.`}
+EXAMPLE: one concrete example or short story I could use.
+A QUESTION TO ASK: one open question that would start a good conversation.
+SOURCES: 2 or 3 links you actually used.
+
+Look up anything that may have changed recently. If you can't confirm something, leave it out.`;
 }
 function readTopicReply(raw){
   if(!raw.trim()) throw Error('Paste the complete topic pack first.');
@@ -1620,7 +1937,7 @@ function bestsCard(){
   if(!rows.length) return '';
   return `<div class="card records">
     <h2>Personal bests</h2>
-    <p class="muted">Your top self-score on each drill. Beat one in Train and you'll get a fanfare.</p>
+    <p class="muted">Your top score on each drill. Beat one in Train and you'll get a fanfare.</p>
     <div style="margin-top:8px">${rows.map(([name,r])=>`<div class="topicitem"><span><b>${esc(name)}</b> <span class="muted">· ${esc(r.topic.slice(0,40))}${r.topic.length>40?'…':''}</span></span><span class="rt">${r.score}/100 · ${r.date}</span></div>`).join('')}</div>
   </div>`;
 }
@@ -1646,7 +1963,7 @@ function gradesCard(){
   const l5=avg(gs.slice(-5).map(g=>g.overall));
   const p5=gs.length>5? avg(gs.slice(-10,-5).map(g=>g.overall)) : null;
   const delta=(l5!=null&&p5!=null)? Math.round(l5-p5) : null;
-  const dimRows=GRADE_DIMS.map(([k,label])=>{
+  const dimRows=[...GRADE_DIMS,...EARLIER_GRADE_DIMS].filter(([k])=>gs.slice(-5).some(g=>g.scores?.[k]!=null)).map(([k,label])=>{
     const dl=avg(gs.slice(-5).map(g=>g.scores&&g.scores[k]).filter(v=>v!=null));
     const dp=gs.length>5? avg(gs.slice(-10,-5).map(g=>g.scores&&g.scores[k]).filter(v=>v!=null)) : null;
     const d=(dl!=null&&dp!=null)? dl-dp : null;

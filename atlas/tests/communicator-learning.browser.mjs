@@ -77,12 +77,12 @@ try{
    await p.screenshot({path:path.join(out,'communicator-lesson-open-'+theme+'.png')});
    // The existing lesson handoff and copy action still lead to the same practice.
    await p.locator('#ls_'+second.id).getByRole('button',{name:'Practise this skill →',exact:true}).click();
-   assert(await p.getByRole('button',{name:'Learn about this topic · copy prompt',exact:true}).isVisible());
-   const transcript='Keep this unfinished practice while I browse lessons.';await p.locator('#txBox').fill(transcript);
+   assert(await p.getByRole('button',{name:'Copy brief prompt',exact:true}).isVisible());
+   const transcript='Keep this unfinished practice while I browse lessons.';await p.evaluate(()=>CommunicatorGuided.goto(3));await p.locator('#txBox').fill(transcript);
    await nav(p,'Today');assert(await p.getByRole('button',{name:'Resume practice',exact:true}).isVisible());
    await nav(p,'Learn');await nav(p,'Practice');assert.equal(await p.locator('#txBox').inputValue(),transcript);
    await p.reload();await ready(p);await nav(p,'Practice');assert.equal(await p.locator('#txBox').inputValue(),transcript,'draft survives reload after changing sections');
-   await p.getByRole('button',{name:'Save draft & leave',exact:true}).click();
+   await p.getByText('Practice options',{exact:true}).click();await p.getByRole('button',{name:'Save draft & leave',exact:true}).click();
    const shownTopic=await preview.locator('.cm-feature-copy p').innerText();
    const shownName=await preview.getByRole('heading').innerText();
    const shownSeconds=Number((await preview.locator('.practice-preview-meta').innerText()).match(/\d+/)[0]);
@@ -91,10 +91,12 @@ try{
    assert.equal(await p.evaluate(()=>Store.get('practiceDraft',null).tx),transcript);
    await preview.getByRole('button',{name:'Start drill'}).click();
    await p.getByRole('button',{name:'Start new practice',exact:true}).click();
-   assert.equal(await p.locator('.drillcard .topic').innerText(),shownTopic);
+   assert.equal(await p.locator('.cg .topic').innerText(),shownTopic);
    assert.deepEqual(await p.evaluate(()=>[curDrill.drill.name,curDrill.drill.time,recOn,S.reps.length]),[shownName,shownSeconds,false,0]);
+   assert.equal(await p.evaluate(()=>!!timerInt),false,'the clock waits while the brief is read');
+   await p.evaluate(()=>{CommunicatorGuided.goto(2);document.querySelector('#tbtn').closest('details').open=true;});await p.locator('#tbtn').click();
    assert.equal(await p.locator('#tbtn').innerText(),'Pause');
-   await p.waitForFunction(()=>document.querySelector('#practice-elapsed')?.textContent.includes('0:01'));
+   await p.waitForFunction(()=>timerLeft<curDrill.drill.time);
    await p.locator('#tbtn').click();
    assert.equal(await p.locator('#tbtn').innerText(),'Resume');
    assert.deepEqual(errors,[]);console.log('Communicator learning and catalogue passed',theme,engine);

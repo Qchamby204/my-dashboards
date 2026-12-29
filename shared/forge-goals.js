@@ -141,7 +141,7 @@
   function home(){
     const question=feature('home','Regular workouts','Your four-day split',
       '<p>Dumbbell strength and treadmill conditioning.</p>',
-      button('Choose a workout','browse-workouts','class="fg-primary"')+button('Workout scores','scores')+button('Optional goal plans','browse-plans'),
+      button('Choose a workout','browse-workouts','class="fg-primary"'),
       {home:true,readout:activityStrip()});
     return `${question}${window.ForgeSession?.seasonPanel(data)||''}${scoreHistory()}<details class="fg-home fg-optional-plans" ${plansExpanded||blocked||failed?'open':''}><summary>Optional goal plans <small>Bench · Deadlift · Jump · Run</small></summary><header class="fg-section-title"><h2>Eight-week plans</h2>${info('About goal training','<p>Each goal has two sessions per week and its own training log. Choose a plan whenever you want to start or resume it.</p><p>Enter the weight of one dumbbell for strength work. Use the treadmill for running and the floor for jump training.</p>')}</header>${notice()}<div class="fg-grid">${Object.values(P).map(c=>{
       const p=plan(c.id),n=M.next(p),count=Object.keys(p.completed).length;
@@ -288,14 +288,9 @@
   function click(e){
     const el=e.target.closest('[data-goal-action]');if(!el)return;
     const a=el.dataset.goalAction;
-    if(a==='scores'){const shelf=document.getElementById('forge-score-history');shelf?.focus({preventScroll:true});shelf?.scrollIntoView({block:'start'});return;}
     if(a==='browse-workouts'){
       const first=document.querySelector('.forge-day-card');
-      first?.scrollIntoView({block:'start'});first?.querySelector('.forge-day-heading')?.focus({preventScroll:true});return;
-    }
-    if(a==='browse-plans'){
-      const list=document.querySelector('.fg-optional-plans');plansExpanded=true;list.open=true;
-      list.scrollIntoView({block:'start'});list.querySelector('summary').focus({preventScroll:true});return;
+      const title=first?.parentElement?.previousElementSibling;(title?.classList.contains('forge-home-title')?title:first)?.scrollIntoView({block:'start'});first?.querySelector('.forge-day-heading')?.focus({preventScroll:true});return;
     }
     if(a==='backup'){backup();return;}if(a==='import'){importBackup();return;}
     if(a==='reload'){window.ForgeSession.confirmAction('Reload saved goals?','Download a backup first if this tab has unsaved work.','Reload',()=>location.reload());return;}
