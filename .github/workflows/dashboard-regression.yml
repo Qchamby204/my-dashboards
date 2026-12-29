@@ -450,6 +450,7 @@ jobs:
           node atlas/tests/private-assets.browser.mjs
           node atlas/tests/map-forge-flow.browser.mjs
           node atlas/tests/communicator-learning.browser.mjs
+          node atlas/tests/communicator-guided.browser.mjs
           node atlas/tests/storage-recovery.browser.mjs
           node atlas/tests/planning-release.browser.mjs
           node atlas/tests/suite-accessibility.browser.mjs

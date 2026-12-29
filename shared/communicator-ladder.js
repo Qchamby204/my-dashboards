@@ -102,6 +102,7 @@
   }
   function craft(){
    const main=document.getElementById('main');if(!main)return;
+   for(const card of main.querySelectorAll('.cg-next'))frame(card,{rail:card.querySelector('.cl-heading'),title:card.querySelector('h2'),nodes:[card.querySelector('.cl-meta')],actions:card.querySelector('.cl-actions')});
    for(const card of main.querySelectorAll('.cl-next'))frame(card,{rail:card.querySelector('.cl-heading'),title:card.querySelector('h2'),nodes:[card.querySelector(':scope>p'),card.querySelector('.cl-meta')],actions:card.querySelector('.cl-actions')});
    for(const card of main.querySelectorAll('.communication-resume,.communication-library'))frame(card,{kind:card.classList.contains('communication-library')?'learn':'practice',rail:card.classList.contains('communication-resume')?'Continue your practice':'From your Library',title:card.querySelector('h2'),nodes:[...card.querySelectorAll(':scope>p')],actions:[...card.querySelectorAll(':scope>button,:scope>a,:scope>.flex')]});
    const lesson=main.querySelector('.communication-learning-next');if(lesson)frame(lesson,{kind:'learn',rail:lesson.querySelector('p'),title:lesson.querySelector('h2'),nodes:[lesson.querySelector('p:nth-of-type(2)')],actions:[lesson.querySelector(':scope>button')]});
@@ -114,7 +115,7 @@
     }
    }
    if(curPage==='train'&&curDrill){const card=main.querySelector('.drillcard');if(card){const topic=card.querySelector('.topic'),label=card.querySelector('.tag'),timer=card.querySelector('#timer');frame(card,{kind:'practice',rail:label,title:topic,nodes:[card.querySelector(':scope>.muted'),timer],actions:timer?.nextElementSibling?.classList.contains('flex')?timer.nextElementSibling:[]});}}
-   if(curPage==='topics'){const card=main.querySelector(':scope>.card');frame(card,{kind:'topics',rail:'Your practice bank',title:card?.querySelector('h2'),nodes:[card?.querySelector('p')],actions:[card?.querySelector('[data-weekly-pack],#communication-topic-open')]});}
+   if(curPage==='topics'){const card=main.querySelector(':scope>.card');frame(card,{kind:'topics',rail:'Your practice bank',title:card?.querySelector('h2'),nodes:[card?.querySelector('p')],actions:[card?.querySelector('[data-topic-add]'),card?.querySelector('[data-weekly-copy]')]});}
    if(curPage==='assess'){const card=main.querySelector(':scope>.card');frame(card,{kind:'review',rail:'Monthly reflection',title:card?.querySelector('h2'),nodes:[card?.querySelector('p'),card?.querySelector('.bar'),card?.querySelector(':scope>.muted')],actions:[card?.querySelector('button')]});}
    if(curPage==='progress'){
     const rank=main.querySelector('.communication-career');if(rank){const action=make('button','btn communication-primary','Start a practice');action.type='button';action.addEventListener('click',()=>nav('train'));frame(rank,{kind:'progress',rail:rank.querySelector('.communication-career-top'),title:rank.querySelector('h2'),nodes:[rank.querySelector('.communication-rank-line'),rank.querySelector('.bar')],actions:[action]});if(!main.querySelector('.communication-saved'))main.prepend(rank);}
