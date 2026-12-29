@@ -828,6 +828,92 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
 .recur-routine{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .recur-routine .routine{flex:1}
 
+
+/* Added Dec 2026: too tired today, fixed blocks and fill the gaps, quick add, goal stages, weekly recap. */
+.atlas-hud .mx-quick{margin:2px 0 14px}
+.atlas-hud .mx-quick-field{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 6px 0 15px;background:linear-gradient(90deg,#5ff4ff12,transparent 70%),#03111a;border:1px solid var(--hud-border);border-radius:0 10px 0 10px;color:#7fdfe6;transition:border-color .15s,box-shadow .15s}
+.atlas-hud .mx-quick-field:focus-within{border-color:#5ff4ffb8;box-shadow:0 0 0 3px #5ff4ff1f}
+.atlas-hud .mx-quick-field input:not([type=checkbox]):not([type=range]){padding:0;border-radius:0;box-shadow:none;flex:1;min-width:0;min-height:46px;border:0;background:transparent;outline:0;color:var(--text);font-size:16px}
+.atlas-hud .mx-quick-field input::placeholder{color:#7d9ea6}
+.atlas-hud .mx-quick-go{flex-shrink:0;width:40px;min-height:40px;padding:0;border-radius:8px;border:1px solid #95fbff;background:linear-gradient(145deg,#95fbff,#48cfdd);color:#02171f}
+.atlas-hud .mx-quick-read{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:9px 4px 0 16px}
+.atlas-hud .mx-quick-what{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.atlas-hud .mx-quick-what b{font:600 1rem/1.25 var(--display);overflow-wrap:anywhere}
+.atlas-hud .mx-quick-what small{font:500 .78rem/1.3 var(--mono);color:#9fc6cc}
+.atlas-hud .mx-quick-note{font-size:14px;color:#ffc59a;flex-basis:100%}
+.atlas-hud .mx-fixed-chip{min-height:32px;padding:4px 11px;gap:6px;border-radius:999px;font:500 .76rem var(--mono);color:#a7c6cc;background:#06202a;border:1px solid #2b5562}
+.atlas-hud .mx-fixed-chip[aria-pressed=true]{color:#ffd59e;border-color:#ffb34799;background:#2a1d0c}
+
+.atlas-hud .focus .mx-tired-open{margin-top:14px;min-height:40px;padding:8px 14px;gap:8px;border-radius:999px;font:500 .8rem var(--mono);color:#ffd59e;background:#1d160b;border:1px solid #ffb34766}
+.atlas-hud .focus .mx-tired-open:hover{background:#2a1f0e}
+.atlas-hud .sheet .mx-lede{margin:0 0 8px;color:var(--muted);font-size:15px}
+.atlas-hud .sheet .mx-tired h3,.atlas-hud .sheet .mx-fill h3{display:flex;align-items:center;gap:7px;margin:16px 0 6px;font:500 .8rem var(--mono);letter-spacing:.03em;color:#8fdde4}
+.atlas-hud .mx-change{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.atlas-hud .mx-change li{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 13px;background:linear-gradient(90deg,#5ff4ff0d,transparent 65%),#041118;border:1px solid var(--hud-hair);border-left:2px solid #5ff4ff99;border-radius:0 6px 0 0}
+.atlas-hud .mx-change li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.atlas-hud .mx-change li b{font-weight:600;overflow-wrap:anywhere}
+.atlas-hud .mx-change li small{font:500 .76rem/1.35 var(--mono);color:#9fc6cc}
+.atlas-hud .mx-change li.kept{opacity:.62}
+.atlas-hud .mx-fixed-list li{border-left-color:#ffb347b0}
+.atlas-hud .mx-keep{min-height:34px;padding:5px 12px;border-radius:999px;font-size:13px;color:#b5d3d8;background:#0b2330;border-color:#28515d;flex-shrink:0}
+.atlas-hud .mx-keep[aria-pressed=true]{color:#02171f;background:#95fbff;border-color:#95fbff}
+.atlas-hud .sheet .mx-hint{margin:12px 0 0;font-size:14px;color:var(--soft)}
+.atlas-hud .mx-placed li{border-left-color:var(--accent,#5ff4ff99)}
+.atlas-hud .mx-time{flex-shrink:0;width:66px;font:500 .8rem var(--mono);color:#93fbff}
+
+.atlas-hud .db-band.fixed{background-image:repeating-linear-gradient(135deg,#0006 0 3px,transparent 3px 7px)}
+.atlas-hud .db-schedule-list .mx-lock,.atlas-hud .db-list .mx-lock{color:#ffcf8a;flex-shrink:0}
+.atlas-hud .db-edit .mx-fixed-toggle{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px;font-size:14px;color:var(--muted)}
+.atlas-hud .db-edit .mx-fixed-toggle input{accent-color:#ffb347;width:18px;height:18px;margin-top:1px;flex-shrink:0}
+.atlas-hud .db-edit .mx-fixed-toggle b{color:var(--text);font-weight:600}
+
+.atlas-hud .mx-stages{margin-top:22px}
+.atlas-hud .mx-stages .sectionline{gap:12px}
+.atlas-hud .mx-stages .sectionline h3{margin:0 auto 0 0}
+.atlas-hud .mx-stage-count{font:500 .8rem var(--mono);color:#9fc6cc}
+.atlas-hud .mx-road{list-style:none;margin:10px 0 0;padding:0 0 0 2px;position:relative}
+.atlas-hud .mx-road li{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 0}
+.atlas-hud .mx-road li:not(:last-child)::after{content:'';position:absolute;left:10px;top:34px;bottom:-12px;width:2px;background:#24505e}
+.atlas-hud .mx-road li[data-state=done]:not(:last-child)::after{background:var(--accent)}
+.atlas-hud .mx-road .checkbtn{position:relative;z-index:1;border-radius:50%;border-color:#4a7a85;background:#041118}
+.atlas-hud .mx-road li[data-state=done] .checkbtn{background:var(--accent);border-color:var(--accent);color:#03141b}
+.atlas-hud .mx-road li[data-state=here] .checkbtn{border-color:var(--accent);box-shadow:0 0 0 4px #5ff4ff1c,0 0 14px -3px var(--accent)}
+.atlas-hud .mx-stage-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.atlas-hud .mx-road li[data-state=done] .mx-stage-title{color:var(--soft)}
+.atlas-hud .mx-road li[data-state=here] .mx-stage-title{font-weight:600;color:var(--text)}
+.atlas-hud .mx-road li[data-state=ahead] .mx-stage-title{color:var(--muted)}
+.atlas-hud .mx-here{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:4px 9px;border-radius:999px;font:500 .72rem var(--mono);color:#02171f;background:var(--accent)}
+.atlas-hud .mx-stage-tools{display:flex;flex-shrink:0}
+.atlas-hud .mx-stage-tools .iconbtn{width:36px;min-height:36px}
+.atlas-hud .mx-stage-add{display:flex;gap:8px;margin-top:10px}
+.atlas-hud .mx-stage-add input:not([type=checkbox]):not([type=range]){flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #28515d;background:#03111a;color:var(--text);font-size:16px}
+.atlas-hud .mx-stage-add button{min-height:44px;flex-shrink:0}
+.atlas-hud .mx-card-stage{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.atlas-hud .mx-segments{display:flex;gap:3px}
+.atlas-hud .mx-segments i{flex:1;height:4px;border-radius:2px;background:#1e4653}
+.atlas-hud .mx-segments i[data-state=done]{background:var(--accent)}
+.atlas-hud .mx-segments i[data-state=here]{background:linear-gradient(90deg,var(--accent),#1e4653);box-shadow:0 0 8px -2px var(--accent)}
+.atlas-hud .mx-card-stage small{font:500 .76rem var(--mono);color:#a9c9ce}
+
+.atlas-hud .mx-recap h3{margin:0}
+.atlas-hud .mx-recap .sectionline>span{font-size:.76rem}
+.atlas-hud .mx-recap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 4px}
+.atlas-hud .mx-recap-stats div{display:flex;flex-direction:column-reverse;gap:4px;padding:2px 10px;border-left:1px solid var(--hud-border)}
+.atlas-hud .mx-recap-stats div:first-child{border-left:0;padding-left:0}
+.atlas-hud .mx-recap-stats dt{font:500 .74rem/1.2 var(--display);color:#acc7ce}
+.atlas-hud .mx-recap-stats dd{margin:0;font:500 1.7rem/1 var(--mono);color:#86f8ff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.atlas-hud .mx-recap-stats dd small{font:inherit;font-size:.55em;color:#5f9aa3}
+.atlas-hud .mx-week-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.atlas-hud .mx-week-dots span{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 .7rem var(--mono);color:#6f939a}
+.atlas-hud .mx-week-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #2b5966}
+.atlas-hud .mx-week-dots [data-on] i{background:#5ff4ff;border-color:#5ff4ff;box-shadow:0 0 9px -1px #5ff4ff}
+.atlas-hud .mx-week-dots [data-on]{color:#a8eef2}
+.atlas-hud .mx-week-dots [data-today] i{outline:1.5px solid #5ff4ff80;outline-offset:2px}
+.atlas-hud .mx-week-dots [data-future] i{opacity:.45}
+.atlas-hud .mx-recap-last{margin:12px 0 0;font:500 .74rem/1.4 var(--mono);color:#7fa3aa}
+@media(max-width:760px){.atlas-hud .home-layout>aside>.mx-recap{margin-top:15px}}
+@media(max-width:400px){.atlas-hud .mx-recap-stats dd{font-size:1.3rem}.atlas-hud .mx-recap-stats div{padding:2px 7px}}
+@media(prefers-reduced-motion:reduce){.atlas-hud .mx-quick-field{transition:none}}
 </style>
 </head>
 <body>
@@ -17764,7 +17850,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   var key = external_exports.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
   var name = external_exports.string().trim().min(1).max(160);
   var palette = ["#c6adff", "#89d6c1", "#f2b389", "#8cb9f3", "#e69bb7", "#d7c77d"];
-  var projectSchema = external_exports.object({ id: key, title: name, area: external_exports.enum(["Work", "Home"]), colour: external_exports.number().int().min(0).max(5), goal: external_exports.string().max(1e3), startLabel: external_exports.string().max(300).optional(), start: day, end: day, done: external_exports.boolean() }).refine((p) => !p.start && !p.end || p.start && p.end && p.start <= p.end, "Use both project dates in chronological order, or leave both empty.");
+  var projectSchema = external_exports.object({ id: key, title: name, area: external_exports.enum(["Work", "Home"]), colour: external_exports.number().int().min(0).max(5), goal: external_exports.string().max(1e3), startLabel: external_exports.string().max(300).optional(), start: day, end: day, done: external_exports.boolean(), stages: external_exports.array(external_exports.object({ id: key, title: name, done: external_exports.boolean() })).max(30).optional() }).refine((p) => !p.start && !p.end || p.start && p.end && p.start <= p.end, "Use both project dates in chronological order, or leave both empty.");
   var frequency = external_exports.enum(["Daily", "Weekly", "Monthly"]);
   var taskGroup = external_exports.enum(["Home", "Practice", "Habits", "Personal"]);
   var templateId = external_exports.string().regex(/^[a-zA-Z0-9_-]{1,60}$/);
@@ -17772,7 +17858,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   var repeat = external_exports.object({ template: templateId, frequency, cycle: external_exports.string().refine(isDate), group: taskGroup });
   var taskSchema = external_exports.object({ id: key, project: external_exports.string().max(100), title: name, position: external_exports.number().min(0).max(1).nullable(), plan: day, due: day, done: external_exports.boolean(), completedOn: day.optional(), fixedTarget: day.optional(), repeat: repeat.optional(), deferredUntil: day.optional() });
   var routineSchema = external_exports.object({ id: key, title: name, days: external_exports.array(external_exports.string().refine(isDate)).max(4e3), weekdays: external_exports.array(external_exports.number().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length).optional(), deferredDays: external_exports.array(external_exports.string().refine(isDate)).max(4e3).optional(), duration: external_exports.number().int().min(1).max(1440).optional(), archived: external_exports.boolean().optional() });
-  var blockSchema = external_exports.object({ id: key, title: name, kind: external_exports.enum(["task", "routine", "custom"]), source: external_exports.string().max(100), start: external_exports.number().int().min(0).max(1439), end: external_exports.number().int().min(1).max(1440) }).refine((b) => b.start < b.end, "End the block after its starting time.");
+  var blockSchema = external_exports.object({ id: key, title: name, kind: external_exports.enum(["task", "routine", "custom"]), source: external_exports.string().max(100), start: external_exports.number().int().min(0).max(1439), end: external_exports.number().int().min(1).max(1440), fixed: external_exports.boolean().optional() }).refine((b) => b.start < b.end, "End the block after its starting time.");
   var blocksSchema = external_exports.array(blockSchema).max(200).refine((rows) => {
     const sorted = [...rows].sort((a, b) => a.start - b.start);
     return new Set(rows.map((b) => b.id)).size === rows.length && sorted.every((b, i) => i === 0 || sorted[i - 1].end <= b.start);
@@ -19515,6 +19601,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       }
     }
     const tools = /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "db-actions", children: [
+      mx(MxFillGaps, { plan, day: day2, disabled, commit }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { disabled, onClick: openRecurring, children: "Recurring tasks" }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { onClick: () => {
         setPanel(!templatePanel);
@@ -19680,6 +19767,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
             endMinute - startMinute === 1 ? "minute" : "minutes",
             " booked"
           ] }),
+          mx("label", { className: "mx-fixed-toggle" }, mx("input", { type: "checkbox", checked: !!edit.item.fixed, onChange: (e) => setEdit({ ...edit, item: { ...edit.item, fixed: e.target.checked || void 0 } }) }), mx("span", null, mx("b", null, "Fixed"), " so Too tired today and Fill the gaps never move or shorten it, like a client meeting, sleep or family time.")),
           /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "db-nudge", children: [
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", disabled: !Number.isFinite(startMinute) || !Number.isFinite(endMinute) || startMinute < 5 || endMinute <= startMinute, onClick: () => shift(-5), children: "\u22125 min" }),
             /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", disabled: !Number.isFinite(startMinute) || !Number.isFinite(endMinute) || endMinute + 5 > 1440 || endMinute <= startMinute, onClick: () => shift(5), children: "+5 min" }),
@@ -19732,7 +19820,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               } }),
               sorted.filter((b) => b.start < (half + 1) * 720 && b.end > half * 720).map((b) => {
                 const left = Math.max(0, b.start - half * 720), end = Math.min(720, b.end - half * 720);
-                return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "db-band " + b.kind, "data-project": !!projectFor(b) || void 0, style: { ...accent(b), left: left / 720 * 100 + "%", width: (end - left) / 720 * 100 + "%" }, "aria-label": "Move " + b.title + " at " + clock(b.start), draggable: !disabled, disabled, onDragStart: (e) => {
+                return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "db-band " + b.kind + (b.fixed ? " fixed" : ""), "data-project": !!projectFor(b) || void 0, style: { ...accent(b), left: left / 720 * 100 + "%", width: (end - left) / 720 * 100 + "%" }, "aria-label": "Move " + b.title + " at " + clock(b.start), draggable: !disabled, disabled, onDragStart: (e) => {
                   const key2 = "placed:" + b.id;
                   e.dataTransfer.setData("text/plain", key2);
                   setDrag(key2);
@@ -19748,7 +19836,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               !!rows.length && /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { className: "link", disabled, onClick: () => setConfirm("clear"), children: "Clear this day" })
             ] }),
             sorted.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "db-schedule-list", children: sorted.map((b) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { "data-project": !!projectFor(b) || void 0, style: accent(b), onClick: () => begin(b, b), disabled, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "db-type-icon " + b.kind, children: b.kind === "routine" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Repeat2, { size: 16 }) : b.kind === "task" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ListChecks, { size: 16 }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Clock3, { size: 16 }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "db-type-icon " + b.kind, children: b.fixed ? mx(LockIcon, { size: 16, className: "mx-lock", "aria-label": "Fixed" }) : b.kind === "routine" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Repeat2, { size: 16 }) : b.kind === "task" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ListChecks, { size: 16 }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Clock3, { size: 16 }) }),
               /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: b.title }),
               /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "db-range", children: [
                 clock(b.start),
@@ -20281,6 +20369,455 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     ] });
   }
 
+  // app/meridian-plus.js
+  // Added Dec 2026, written by hand in plain JavaScript inside the compiled app:
+  // too tired today, fixed blocks and fill the gaps, quick add in plain words,
+  // goal stages with a you are here marker, and the weekly recap.
+  var import_react_mx = __toESM(require_react());
+  var import_jsx_mx = __toESM(require_jsx_runtime());
+  var import_react_dom_mx = __toESM(require_react_dom());
+  // Sheets open from inside panels and toolbars, so they render at the app root
+  // where those containers' button styles can't reach them.
+  var mxPortal = (node) => (0, import_react_dom_mx.createPortal)(node, document.querySelector(".atlas-hud") || document.body);
+  function mx(type, props, ...children) {
+    const { key, ...rest } = props || {};
+    const kids = children.filter((c) => c !== void 0 && c !== null && c !== false && c !== "");
+    if (kids.length > 1) return (0, import_jsx_mx.jsxs)(type, { ...rest, children: kids }, key);
+    return (0, import_jsx_mx.jsx)(type, kids.length ? { ...rest, children: kids[0] } : rest, key);
+  }
+  var BatteryLow = createLucideIcon("battery-low", [["path", { d: "M22 14v-4", key: "mxb1" }], ["path", { d: "M6 14v-4", key: "mxb2" }], ["rect", { x: "2", y: "6", width: "16", height: "12", rx: "2", key: "mxb3" }]]);
+  var LockIcon = createLucideIcon("lock", [["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "mxl1" }], ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "mxl2" }]]);
+  var CornerDownLeft = createLucideIcon("corner-down-left", [["path", { d: "M20 4v7a4 4 0 0 1-4 4H4", key: "mxc1" }], ["path", { d: "m9 10-5 5 5 5", key: "mxc2" }]]);
+
+  // Words that usually name time that can't move. They only set the starting
+  // choice of the Fixed switch; the switch stays his to change.
+  var mxFixedWords = /\b(meeting|meetings|client|clients|sleep|nap|family|appointment|dentist|doctor|school|daycare|pickup|dinner|flight|church|bedtime)\b/i;
+  var mxRound5 = (n) => Math.round(n / 5) * 5;
+  var mxCeil5 = (n) => Math.ceil(n / 5) * 5;
+  var mxLength = (n) => n >= 60 ? Math.floor(n / 60) + " h" + (n % 60 ? " " + n % 60 + " min" : "") : n + " min";
+  var mxHours = (n) => {
+    const h = Math.round(n / 6) / 10;
+    return (Number.isInteger(h) ? String(h) : h.toFixed(1)) + " h";
+  };
+  function mxNowMinute() {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Winnipeg", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(/* @__PURE__ */ new Date());
+    return Number(parts.find((x) => x.type === "hour")?.value) * 60 + Number(parts.find((x) => x.type === "minute")?.value);
+  }
+  var mxWeekday = (d) => new Date(d + "T12:00Z").toLocaleDateString("en-CA", { weekday: "long", timeZone: "UTC" });
+  function mxDayName(d) {
+    const today = realDay();
+    if (d === today) return "Today";
+    if (d === addDays(today, 1)) return "Tomorrow";
+    return mxWeekday(d) + ", " + fmt(d);
+  }
+  var mxDayLower = (d) => {
+    const name2 = mxDayName(d);
+    return /^To(day|morrow)$/.test(name2) ? name2.toLowerCase() : name2;
+  };
+
+  // ---- Too tired today ----------------------------------------------------
+  // Work that can wait moves to the next day (keeping its booked time when that
+  // time is free there). Work due today or overdue, daily habits and routines stay,
+  // and their blocks get about half as long. Fixed blocks never change.
+  function mxLighten(plan, day2, keep) {
+    const tomorrow = addDays(day2, 1);
+    const blocks = plan.schedules?.[day2] ?? [];
+    const closed = new Set(plan.projects.filter((p) => p.done).map((p) => p.id));
+    const booked = new Set(blocks.filter((b) => b.kind === "task").map((b) => b.source));
+    const mustDo = (t) => !!t.due && t.due <= day2 || t.repeat?.frequency === "Daily";
+    const moved = [], shorter = [], fixed = [];
+    let next = plan;
+    for (const t of plan.tasks) {
+      if (t.done || closed.has(t.project) || !(t.plan === day2 || booked.has(t.id)) || mustDo(t)) continue;
+      const key = "task:" + t.id;
+      if (keep.has(key)) {
+        moved.push({ key, title: t.title, kept: true, note: "Stays today" });
+        continue;
+      }
+      if (t.plan !== day2) {
+        next = { ...next, schedules: { ...next.schedules, [day2]: (next.schedules?.[day2] ?? []).filter((b) => !(b.kind === "task" && b.source === t.id)) } };
+        moved.push({ key, title: t.title, note: "Its booked time today is freed" });
+        continue;
+      }
+      try {
+        const was = blocks.find((b) => b.kind === "task" && b.source === t.id);
+        next = deferTask(next, t.id, day2, tomorrow, false);
+        moved.push({ key, title: t.title, note: was ? "Keeps its " + clock(was.start) + " time" : "No time booked" });
+      } catch {
+        try {
+          next = deferTask(next, t.id, day2, tomorrow, true);
+          moved.push({ key, title: t.title, note: "That time is taken there, so its booking is freed" });
+        } catch {
+        }
+      }
+    }
+    const rows = next.schedules?.[day2] ?? [];
+    const lighter = rows.map((b) => {
+      if (b.fixed) {
+        fixed.push(b);
+        return b;
+      }
+      const length = b.end - b.start;
+      if (length < 30) return b;
+      const key = "block:" + b.id, end = b.start + Math.max(15, mxRound5(length / 2));
+      if (keep.has(key)) {
+        shorter.push({ key, title: b.title, kept: true, note: "Keeps " + mxLength(length) });
+        return b;
+      }
+      shorter.push({ key, title: b.title, note: mxLength(length) + " to " + mxLength(end - b.start) + ", " + clock(b.start) + " to " + clock(end - 1) });
+      return { ...b, end };
+    });
+    if (rows.length) next = { ...next, schedules: { ...next.schedules, [day2]: lighter } };
+    const count = moved.filter((m) => !m.kept).length + shorter.filter((s) => !s.kept).length;
+    return { next, moved, shorter, fixed, count };
+  }
+  function MxTired({ plan, day: day2, disabled, commit }) {
+    const [open, setOpen] = (0, import_react_mx.useState)(false), [keep, setKeep] = (0, import_react_mx.useState)(() => /* @__PURE__ */ new Set());
+    const preview = (0, import_react_mx.useMemo)(() => mxLighten(plan, day2, keep), [plan, day2, keep]);
+    const all = mxLighten(plan, day2, /* @__PURE__ */ new Set());
+    if (!all.count) return null;
+    const toggle = (key) => setKeep((was) => {
+      const next = new Set(was);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+    const row = (item) => mx(
+      "li",
+      { key: item.key, className: item.kept ? "kept" : "" },
+      mx("div", null, mx("b", null, item.title), mx("small", null, item.note)),
+      mx("button", { type: "button", className: "mx-keep", "aria-pressed": !!item.kept, onClick: () => toggle(item.key) }, item.kept ? "Kept" : "Keep")
+    );
+    const close = () => {
+      setOpen(false);
+      setKeep(/* @__PURE__ */ new Set());
+    };
+    return mx(
+      import_jsx_mx.Fragment,
+      null,
+      mx("button", { type: "button", className: "mx-tired-open", disabled, onClick: () => setOpen(true) }, mx(BatteryLow, { size: 16 }), "Too tired today"),
+      open && mxPortal(mx(
+        Sheet,
+        { title: "Too tired today", close, compact: true },
+        mx(
+          "div",
+          { className: "form mx-tired" },
+          mx("h2", null, "A lighter ", day2 === realDay() ? "day" : mxWeekday(day2)),
+          mx("p", { className: "mx-lede" }, "Here is the new day. Nothing changes until you tap Lighten my day."),
+          !!preview.moved.length && mx("section", null, mx("h3", null, "Moves to ", mxDayLower(addDays(day2, 1))), mx("ul", { className: "mx-change" }, preview.moved.map(row))),
+          !!preview.shorter.length && mx("section", null, mx("h3", null, "Gets shorter"), mx("ul", { className: "mx-change" }, preview.shorter.map(row))),
+          !!preview.fixed.length && mx("section", null, mx("h3", null, mx(LockIcon, { size: 14 }), "Fixed, stays as is"), mx("ul", { className: "mx-change mx-fixed-list" }, preview.fixed.map((b) => mx("li", { key: b.id }, mx("div", null, mx("b", null, b.title), mx("small", null, clock(b.start), " to ", clock(b.end - 1))))))),
+          !preview.fixed.length && mx("p", { className: "mx-hint" }, "Client meetings, sleep and family time can be marked Fixed in the day builder so this never touches them."),
+          mx(
+            "div",
+            { className: "formfoot" },
+            mx("button", { type: "button", onClick: close }, "Not now"),
+            mx("button", { type: "button", className: "primary", disabled: disabled || !preview.count, onClick: async () => {
+              const result = preview.count;
+              if (await commit((s) => mxLighten(s, day2, keep).next, "Lighter day: " + result + (result === 1 ? " change" : " changes"))) close();
+            } }, "Lighten my day")
+          )
+        )
+      ))
+    );
+  }
+
+  // ---- Fixed blocks first, then fill the gaps -----------------------------
+  // Everything already on the day, fixed or not, is treated as taken. Today's
+  // open tasks go in first, then one goal session for each active project.
+  function mxGap(rows, from, until, length) {
+    let at = mxCeil5(from);
+    for (const b of rows) {
+      if (b.end + 10 <= at) continue;
+      if (b.start >= until) break;
+      if (b.start - 10 >= at + length) return at;
+      at = mxCeil5(Math.max(at, b.end + 10));
+    }
+    return at + length <= until ? at : null;
+  }
+  function mxFill(plan, day2) {
+    const today = realDay();
+    const from = day2 === today ? Math.max(480, mxNowMinute() + 15) : 480, until = 1260;
+    let next = plan, rows = [...plan.schedules?.[day2] ?? []].sort(byTime);
+    const booked = new Set(rows.filter((b) => b.kind === "task").map((b) => b.source));
+    const queue = [];
+    for (const t of homeTasks(plan, day2)) if (!booked.has(t.id)) queue.push({ task: t, length: 45, why: t.due && t.due <= day2 ? deadlineLabel(t, day2) : "Planned for this day" });
+    const projects = plan.projects.filter((p) => !p.done && p.start && p.start <= day2).sort((a, b) => a.end.localeCompare(b.end));
+    for (const p of projects) {
+      const t = nextProjectTask(p, plan.tasks.filter((x) => x.project === p.id));
+      if (t && !booked.has(t.id) && !queue.some((q) => q.task.id === t.id)) queue.push({ task: t, length: 60, why: "Goal session, " + p.title, project: p });
+    }
+    const placed = [], skipped = [];
+    for (const q of queue) {
+      let length = q.length, start = mxGap(rows, from, until, length);
+      if (start === null) {
+        length = 30;
+        start = mxGap(rows, from, until, length);
+      }
+      if (start === null) {
+        skipped.push(q.task.title);
+        continue;
+      }
+      const block = { id: crypto.randomUUID(), title: q.task.title, kind: "task", source: q.task.id, start, end: start + length };
+      try {
+        next = addBooking(next, day2, block);
+        rows = [...next.schedules?.[day2] ?? []].sort(byTime);
+        placed.push({ ...q, block });
+      } catch {
+        skipped.push(q.task.title);
+      }
+    }
+    return { next, placed, skipped, fixed: (plan.schedules?.[day2] ?? []).filter((b) => b.fixed).length, taken: (plan.schedules?.[day2] ?? []).length, from };
+  }
+  function MxFillGaps({ plan, day: day2, disabled, commit }) {
+    const [open, setOpen] = (0, import_react_mx.useState)(false);
+    const result = (0, import_react_mx.useMemo)(() => open ? mxFill(plan, day2) : null, [open, plan, day2]);
+    return mx(
+      import_jsx_mx.Fragment,
+      null,
+      mx("button", { type: "button", className: "mx-fill-open", disabled, onClick: () => setOpen(true) }, mx(ListPlus, { size: 15 }), "Fill the gaps"),
+      open && result && mxPortal(mx(
+        Sheet,
+        { title: "Fill the gaps", close: () => setOpen(false), compact: true },
+        mx(
+          "div",
+          { className: "form mx-fill" },
+          mx("h2", null, "Fixed blocks first"),
+          mx("p", { className: "mx-lede" }, result.taken ? "Your " + result.taken + (result.taken === 1 ? " block stays" : " blocks stay") + " where " + (result.taken === 1 ? "it is" : "they are") + (result.fixed ? ", " + result.fixed + " of them fixed" : "") + ". " : "", "Open tasks and goal sessions go into the free time between ", clock(result.from), " and 9 PM, with 10 minutes between blocks."),
+          result.placed.length ? mx("ul", { className: "mx-change mx-placed" }, result.placed.map((q) => mx(
+            "li",
+            { key: q.block.id, style: q.project ? paint(q.project) : void 0 },
+            mx("span", { className: "mx-time" }, clock(q.block.start)),
+            mx("div", null, mx("b", null, q.task.title), mx("small", null, mxLength(q.block.end - q.block.start), ", ", q.why))
+          ))) : mx("p", { className: "empty" }, "Nothing to place. Every open task for this day already has time, or the free time is too short."),
+          !!result.skipped.length && mx("p", { className: "mx-hint" }, "No room for ", result.skipped.join(", "), "."),
+          mx(
+            "div",
+            { className: "formfoot" },
+            mx("button", { type: "button", onClick: () => setOpen(false) }, "Not now"),
+            mx("button", { type: "button", className: "primary", disabled: disabled || !result.placed.length, onClick: async () => {
+              const n = result.placed.length;
+              if (await commit((s) => mxFill(s, day2).next, n + (n === 1 ? " block booked" : " blocks booked"), "newBooking")) setOpen(false);
+            } }, result.placed.length ? "Book " + result.placed.length + (result.placed.length === 1 ? " block" : " blocks") : "Book")
+          )
+        )
+      ))
+    );
+  }
+
+  // ---- Quick add in plain words -------------------------------------------
+  // "gym at 5", "client call tomorrow 2-3pm", "read 30 min tonight",
+  // "dentist fri at 9:30 fixed". No time means a task planned for that day.
+  var mxDayNames = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  function mxParse(text, viewDay) {
+    const today = realDay();
+    let s = " " + text.replace(/\s+/g, " ").trim() + " ", date = viewDay, evening = false, start = null, end = null, length = null, fixed = null;
+    const take = (re, use) => {
+      const m = s.match(re);
+      if (!m) return false;
+      if (use(m) === false) return false;
+      s = s.slice(0, m.index) + " " + s.slice(m.index + m[0].length);
+      return true;
+    };
+    take(/\s(?:on\s+)?(today|tonight|tomorrow|tmrw|tmr)(?=[\s,.])/i, (m) => {
+      const w = m[1].toLowerCase();
+      date = w === "today" || w === "tonight" ? today : addDays(today, 1);
+      evening = w === "tonight";
+    }) || take(/\s(?:on\s+)?(next\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues|tue|wed|thurs|thur|thu|fri|sat|sun)(?=[\s,.])/i, (m) => {
+      const want = mxDayNames.indexOf(m[2].slice(0, 3).toLowerCase()), now = new Date(today + "T12:00Z").getUTCDay();
+      let ahead = (want - now + 7) % 7;
+      if (m[1] && ahead === 0) ahead = 7;
+      date = addDays(today, ahead);
+    });
+    if (/\s(evening|night)(?=[\s,.])/i.test(s)) evening = true;
+    const nowMinute = date === today ? mxNowMinute() : -1;
+    const toMinute = (h, m, meridiem) => {
+      h = Number(h);
+      m = Number(m || 0);
+      if (m > 59 || h > 23) return null;
+      const mer = (meridiem || "").toLowerCase().replace(/\./g, "");
+      if (mer.startsWith("p")) return h > 12 ? null : h % 12 * 60 + 720 + m;
+      if (mer.startsWith("a")) return h > 12 ? null : h % 12 * 60 + m;
+      if (h >= 13 || h === 0) return h * 60 + m;
+      if (h === 12) return 720 + m;
+      if (evening || h <= 6) return (h + 12) * 60 + m;
+      return h * 60 + m < nowMinute ? (h + 12) * 60 + m : h * 60 + m;
+    };
+    take(/\s(?:at\s+|from\s+|@\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|\u2013|to|until|till)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?(?=[\s,.])/i, (m) => {
+      if (!m[3] && !m[6] && !m[2] && !m[5] && !/^\s(at|from|@)/i.test(m[0])) return false;
+      const b = toMinute(m[4], m[5], m[6]);
+      let a = toMinute(m[1], m[2], m[3] || (m[6] && Number(m[1]) <= Number(m[4]) ? m[6] : ""));
+      if (a === null || b === null) return false;
+      if (b <= a && a >= 720 && !m[3]) a -= 720;
+      if (b <= a) return false;
+      start = a;
+      end = b;
+    }) || take(/\s(?:at\s+|@\s*)(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?(?=[\s,.])/i, (m) => {
+      start = toMinute(m[1], m[2], m[3]);
+      if (start === null) return false;
+    }) || take(/\s(\d{1,2}):(\d{2})\s*(am|pm|a\.m\.|p\.m\.)?(?=[\s,.])/i, (m) => {
+      start = toMinute(m[1], m[2], m[3]);
+      if (start === null) return false;
+    }) || take(/\s(\d{1,2})\s*(am|pm|a\.m\.|p\.m\.)(?=[\s,.])/i, (m) => {
+      start = toMinute(m[1], "", m[2]);
+      if (start === null) return false;
+    }) || take(/\s(?:at\s+)?noon(?=[\s,.])/i, () => {
+      start = 720;
+    });
+    take(/\s(?:for\s+)?(\d+(?:\.\d+)?)\s*(hours|hour|hrs|hr|h|minutes|minute|mins|min|m)(?=[\s,.])/i, (m) => {
+      const n = Number(m[1]);
+      length = Math.round(m[2].toLowerCase().startsWith("h") ? n * 60 : n);
+      if (!length) return false;
+    }) || take(/\s(?:for\s+)?(?:an?|one)\s+hour(?=[\s,.])/i, () => {
+      length = 60;
+    }) || take(/\s(?:for\s+)?half\s+an?\s+hour(?=[\s,.])/i, () => {
+      length = 30;
+    });
+    take(/\s(fixed|locked)(?=[\s,.])/i, () => {
+      fixed = true;
+    });
+    const title = s.replace(/\s+/g, " ").trim().replace(/^(at|on|for|from)\s+|[\s,]+(at|on|for|from|,)$/i, "").trim();
+    if (!title) return { error: "Say what it is, like gym at 5." };
+    const name2 = title.charAt(0).toUpperCase() + title.slice(1);
+    if (start !== null && end === null) end = start + (length || 60);
+    if (end !== null && end > 1440) return { error: "That runs past midnight. Pick an earlier start or a shorter length." };
+    return { title: name2.slice(0, 160), date, start, end, fixed: fixed ?? (start !== null && mxFixedWords.test(name2)) };
+  }
+  function mxQuickAdd(plan, item) {
+    const id = crypto.randomUUID();
+    if (item.start === null) return { ...plan, tasks: [...plan.tasks, { id, title: item.title, project: "", position: null, plan: item.date, due: "", done: false }] };
+    if (item.fixed) return addBooking(plan, item.date, { id, title: item.title, kind: "custom", source: "", start: item.start, end: item.end, fixed: true });
+    const task = { id, title: item.title, project: "", position: null, plan: item.date, due: "", done: false };
+    return addBooking({ ...plan, tasks: [...plan.tasks, task] }, item.date, { id: crypto.randomUUID(), title: item.title, kind: "task", source: id, start: item.start, end: item.end });
+  }
+  function MxQuickAdd({ plan, day: day2, disabled, commit }) {
+    const [text, setText] = (0, import_react_mx.useState)(""), [fixedChoice, setFixed] = (0, import_react_mx.useState)(null);
+    const parsed = text.trim() ? mxParse(text, day2) : null;
+    const item = parsed && !parsed.error ? { ...parsed, fixed: parsed.start !== null && (fixedChoice ?? parsed.fixed) } : null;
+    const clash = item && item.start !== null ? overlap(plan.schedules?.[item.date] ?? [], item.start, item.end) : void 0;
+    async function add(e) {
+      e.preventDefault();
+      if (!item || clash || disabled) return;
+      const when = item.start === null ? mxDayName(item.date) : mxDayName(item.date) + " at " + clock(item.start);
+      if (await commit((s) => mxQuickAdd(s, item), "Added " + item.title + ", " + (/^To(day|morrow)/.test(when) ? when.charAt(0).toLowerCase() + when.slice(1) : when), "newBooking")) {
+        setText("");
+        setFixed(null);
+      }
+    }
+    return mx(
+      "form",
+      { className: "mx-quick", onSubmit: add, "data-studio-draft": !!text.trim() || void 0 },
+      mx(
+        "label",
+        { className: "mx-quick-field" },
+        mx(Plus, { size: 17 }),
+        mx("input", { "aria-label": "Quick add in plain words", placeholder: "Quick add, like gym at 5", value: text, maxLength: 200, enterKeyHint: "done", autoComplete: "off", onChange: (e) => {
+          setText(e.target.value);
+          setFixed(null);
+        } }),
+        item && !clash && mx("button", { className: "mx-quick-go", disabled, "aria-label": "Add " + item.title }, mx(CornerDownLeft, { size: 16 }))
+      ),
+      parsed && mx(
+        "div",
+        { className: "mx-quick-read", "aria-live": "polite" },
+        parsed.error ? mx("span", { className: "mx-quick-note" }, parsed.error) : mx(
+          import_jsx_mx.Fragment,
+          null,
+          mx("span", { className: "mx-quick-what" }, mx("b", null, item.title), mx("small", null, mxDayName(item.date), item.start !== null ? ", " + clock(item.start) + " to " + clock(item.end - 1) : ", as a task with no set time")),
+          item.start !== null && mx("button", { type: "button", className: "mx-fixed-chip", "aria-pressed": item.fixed, onClick: () => setFixed(!item.fixed) }, mx(LockIcon, { size: 13 }), item.fixed ? "Fixed" : "Not fixed"),
+          clash && mx("span", { className: "mx-quick-note" }, "That overlaps ", clash.title, " (", clock(clash.start), " to ", clock(clash.end - 1), ").")
+        )
+      )
+    );
+  }
+
+  // ---- Goal stages ---------------------------------------------------------
+  var mxStageNow = (p) => {
+    const list = p.stages ?? [];
+    const at = list.findIndex((s) => !s.done);
+    return { list, at, label: !list.length ? "" : at < 0 ? "All " + list.length + " stages done" : "Stage " + (at + 1) + " of " + list.length };
+  };
+  function MxStages({ p, commit, busy }) {
+    const [title, setTitle] = (0, import_react_mx.useState)(""), [editing, setEditing] = (0, import_react_mx.useState)(false);
+    const { list, at, label } = mxStageNow(p);
+    const save = (stages, message) => commit((s) => ({ ...s, projects: s.projects.map((q) => q.id === p.id ? { ...q, stages } : q) }), message);
+    const move = (i, by) => {
+      const next = [...list];
+      const [row] = next.splice(i, 1);
+      next.splice(i + by, 0, row);
+      return save(next, "Stages reordered");
+    };
+    return mx(
+      "section",
+      { className: "mx-stages" },
+      mx("div", { className: "sectionline" }, mx("h3", null, "Road map"), mx("span", { className: "mx-stage-count" }, label), !!list.length && mx("button", { type: "button", className: "link", onClick: () => setEditing(!editing) }, editing ? "Done" : "Edit")),
+      list.length ? mx("ol", { className: "mx-road" }, list.map((s, i) => mx(
+        "li",
+        { key: s.id, "data-state": s.done ? "done" : i === at ? "here" : "ahead" },
+        mx("button", { type: "button", className: "checkbtn", disabled: busy, "aria-label": (s.done ? "Reopen " : "Finish ") + s.title, onClick: () => save(list.map((x) => x.id === s.id ? { ...x, done: !x.done } : x), s.done ? "Stage reopened" : "Stage finished") }, s.done && mx(Check, { size: 14 })),
+        mx("span", { className: "mx-stage-title" }, s.title),
+        i === at && !editing && mx("span", { className: "mx-here" }, mx(Crosshair, { size: 13 }), "You are here"),
+        editing && mx(
+          "span",
+          { className: "mx-stage-tools" },
+          mx("button", { type: "button", className: "iconbtn", disabled: busy || i === 0, "aria-label": "Move " + s.title + " earlier", onClick: () => move(i, -1) }, mx(ChevronLeft, { size: 15, style: { transform: "rotate(90deg)" } })),
+          mx("button", { type: "button", className: "iconbtn", disabled: busy || i === list.length - 1, "aria-label": "Move " + s.title + " later", onClick: () => move(i, 1) }, mx(ChevronRight, { size: 15, style: { transform: "rotate(90deg)" } })),
+          mx("button", { type: "button", className: "iconbtn", disabled: busy, "aria-label": "Remove " + s.title, onClick: () => save(list.filter((x) => x.id !== s.id), "Stage removed") }, mx(X, { size: 15 }))
+        )
+      ))) : mx("p", { className: "empty" }, "Split this goal into stages to see where you are on the way."),
+      list.length < 30 && mx(
+        "form",
+        { className: "mx-stage-add", onSubmit: async (e) => {
+          e.preventDefault();
+          if (title.trim() && await save([...list, { id: crypto.randomUUID(), title: title.trim().slice(0, 160), done: false }], "Stage added")) setTitle("");
+        } },
+        mx("input", { "aria-label": "New stage", placeholder: list.length ? "Add a stage" : "First stage, like Research", value: title, maxLength: 160, onChange: (e) => setTitle(e.target.value) }),
+        mx("button", { disabled: busy || !title.trim() }, mx(Plus, { size: 15 }), "Add")
+      )
+    );
+  }
+  function MxCardStage({ p }) {
+    const { list, at, label } = mxStageNow(p);
+    if (!list.length) return null;
+    return mx(
+      "span",
+      { className: "mx-card-stage" },
+      mx("span", { className: "mx-segments", "aria-hidden": "true" }, list.map((s, i) => mx("i", { key: s.id, "data-state": s.done ? "done" : i === at ? "here" : "ahead" }))),
+      mx("small", null, label, at >= 0 ? ", " + list[at].title : "")
+    );
+  }
+
+  // ---- Weekly recap --------------------------------------------------------
+  function mxWeek(plan, anyDay) {
+    const start = calendarWindow("Week", anyDay).start, days = Array.from({ length: 7 }, (_, i) => addDays(start, i)), end = days[6];
+    const tasks = new Map(plan.tasks.map((t) => [t.id, t])), routines = new Map(plan.routines.map((r) => [r.id, r]));
+    const done = plan.tasks.filter((t) => t.done && t.completedOn && t.completedOn >= start && t.completedOn <= end).length;
+    let focus = 0;
+    for (const d of days) for (const b of plan.schedules?.[d] ?? []) {
+      if (b.kind === "task" && tasks.get(b.source)?.done || b.kind === "routine" && routines.get(b.source)?.days.includes(d)) focus += b.end - b.start;
+    }
+    const showed = days.map((d) => plan.tasks.some((t) => t.done && t.completedOn === d) || plan.routines.some((r) => r.days.includes(d)));
+    return { start, end, days, done, focus, showed };
+  }
+  function MxRecap({ plan, day: day2 }) {
+    const week = mxWeek(plan, day2), last = mxWeek(plan, addDays(week.start, -7)), today = realDay();
+    const count = week.showed.filter(Boolean).length;
+    return mx(
+      "section",
+      { className: "panel mx-recap", "aria-label": "This week" },
+      mx("div", { className: "sectionline" }, mx("h3", null, "This week"), mx("span", null, fmt(week.start), " to ", fmt(week.end))),
+      mx(
+        "dl",
+        { className: "mx-recap-stats" },
+        mx("div", null, mx("dt", null, "Tasks done"), mx("dd", null, week.done)),
+        mx("div", null, mx("dt", null, "Focus hours"), mx("dd", null, mxHours(week.focus))),
+        mx("div", null, mx("dt", null, "Days showed up"), mx("dd", null, count, mx("small", null, "/7")))
+      ),
+      mx("div", { className: "mx-week-dots", "aria-label": count + " of 7 days with something done" }, week.days.map((d, i) => mx("span", { key: d, "data-on": week.showed[i] || void 0, "data-today": d === today || void 0, "data-future": d > today || void 0 }, mx("i", null), "MTWTFSS"[i]))),
+      mx("p", { className: "mx-recap-last" }, "Last week: ", last.done, last.done === 1 ? " task, " : " tasks, ", mxHours(last.focus), " focus, ", last.showed.filter(Boolean).length, " days")
+    );
+  }
+
   // app/studio.tsx
   var import_jsx_runtime10 = __toESM(require_jsx_runtime());
   var months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2027, i, 1)).toLocaleDateString("en-CA", { month: "long", timeZone: "UTC" }));
@@ -20588,6 +21125,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("small", { children: "Next action" }),
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "link", onClick: () => step(next), children: next.title })
       ] }) }),
+      mx(MxStages, { p, commit, busy }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: "Project timeline" }),
         /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "link", onClick: () => show({ kind: "task", project: p.id, from: "project" }), children: [
@@ -21054,6 +21592,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "project-dates", children: p.done ? "Completed" : p.start ? fmt(p.start) + " \u2013 " + fmt(p.end) : "Undated sketch" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: p.title }),
+        mx(MxCardStage, { p }),
         next && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "card-next", children: [
           "Next \xB7 ",
           next.title
@@ -21418,6 +21957,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               " Add task"
             ] })
           ] }),
+          mx(MxQuickAdd, { plan, day: day2, disabled: busy || !ready || conflict, commit }),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "home-layout", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "focus panel", children: [
@@ -21446,7 +21986,8 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                     dayBlocks[0].title
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { onClick: () => openBooking({ day: day2, block: dayBlocks[0].id }), children: "Open first booking" })
-                ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { onClick: () => open({ kind: "task", day: day2 }), children: "Plan a task" })
+                ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { onClick: () => open({ kind: "task", day: day2 }), children: "Plan a task" }),
+                mx(MxTired, { plan, day: day2, disabled: busy || !ready || conflict, commit })
               ] }),
               /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel recur-home", "aria-label": "Recurring tasks", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
@@ -21487,7 +22028,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                   }, children: "Open day builder" })
                 ] }),
                 dayBlocks.length ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "db-list", children: dayBlocks.map((b) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { "data-project": b.kind === "task" && !!tasksById.get(b.source)?.project || void 0, style: b.kind === "task" ? paint(projectsById.get(tasksById.get(b.source)?.project || "")) : void 0, onClick: () => openBooking({ day: day2, block: b.id }), children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock3, { size: 15 }),
+                  b.fixed ? mx(LockIcon, { size: 15, className: "mx-lock", "aria-label": "Fixed" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock3, { size: 15 }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
                     clock(b.start),
                     " \u2013 ",
@@ -21515,6 +22056,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("aside", { children: [
+              mx(MxRecap, { plan, day: day2 }),
               /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: "Needs rescheduling" }),
                 pastPlans.length ? pastPlans.map(taskRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "No earlier workdays to reschedule." })
