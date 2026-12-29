@@ -128,3 +128,9 @@ html[data-atlas-app="workout-forge"] #app .fh-chip.is-helps{background:rgba(234,
   html[data-atlas-app="workout-forge"] .fh-callout{margin-top:18px;font-size:16px}
   html[data-atlas-app="workout-forge"] .fh-weekly[open]{padding-bottom:4px}
 }
+html[data-atlas-app="workout-forge"] #app .fh-map-row{width:100%!important;max-width:none!important;justify-content:space-between!important;text-align:left!important;border-radius:16px!important;box-shadow:none!important}
+html[data-atlas-app="workout-forge"] #app .fh-map-row span{align-items:flex-start;text-align:left}
+html[data-atlas-app="workout-forge"] .fh-map-more{margin-top:10px}
+html[data-atlas-app="workout-forge"] .fh-map-more>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
+html[data-atlas-app="workout-forge"] .fh-map-more>summary small{margin-left:auto;margin-right:6px;font-weight:500;opacity:.7}
+html[data-atlas-app="workout-forge"] #app .fh-chip{box-shadow:none!important}

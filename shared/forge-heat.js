@@ -451,24 +451,33 @@
   /* ── Settings: mapping editor ────────────────────────────────────────────── */
   function summary(map) {
     if (!map || !map.p.length && !map.s.length) return 'Not counted';
-    return map.p.map(label).join(', ') + (map.s.length ? ' · helps ' + map.s.map(label).join(', ').toLowerCase() : '');
+    const main = map.p.map(label).join(', ');
+    return main.charAt(0) + main.slice(1).toLowerCase() + (map.s.length ? ' · helps ' + map.s.map(label).join(', ').toLowerCase() : '');
+  }
+  function regularNames() {
+    const names = new Set();
+    try { PROGRAM.forEach(d => allItems(d).forEach(it => { if (it.track === 'load') names.add(it.n); })); } catch {}
+    return names;
+  }
+  function mapItem(n) {
+    const map = musclesFor(n), open = ui.editing === n, custom = validMap(overrides[n]);
+    let h = `<li class="fh-map-item${open ? ' is-open' : ''}"><button type="button" class="fh-map-row" data-fh-edit="${esc(n)}" aria-expanded="${open}"><span><b>${esc(n)}</b><small>${esc(summary(map))}${custom ? ' · edited' : ''}</small></span><i aria-hidden="true">›</i></button>`;
+    if (open) {
+      h += '<div class="fh-chips" role="group" aria-label="Muscles for ' + esc(n) + '">' + KEYS.map(k => {
+        const role = map?.p.includes(k) ? 'main' : map?.s.includes(k) ? 'helps' : 'off';
+        return `<button type="button" class="fh-chip is-${role}" data-fh-chip="${k}" data-fh-name="${esc(n)}" aria-label="${esc(label(k))}: ${role === 'off' ? 'not counted' : role === 'main' ? 'main muscle' : 'helper'}">${esc(label(k))}${role === 'off' ? '' : '<small>' + (role === 'main' ? 'Main' : 'Helps') + '</small>'}</button>`;
+      }).join('') + '</div>';
+      if (custom) h += `<button type="button" class="fh-reset" data-fh-reset="${esc(n)}">Use the default muscles</button>`;
+    }
+    return h + '</li>';
   }
   function mapMarkup() {
-    const names = planNames().filter(n => defaultFor(n) || overrides[n]);
-    let h = '<div class="fh-map"><p class="suite-settings-fine">Choose which muscles each exercise warms on the heat map. Tap a muscle to cycle it from main to helper to off. Main muscles get a full set, helpers get half.</p><ul>';
-    names.forEach(n => {
-      const map = musclesFor(n), open = ui.editing === n, custom = validMap(overrides[n]);
-      h += `<li class="fh-map-item${open ? ' is-open' : ''}"><button type="button" class="fh-map-row" data-fh-edit="${esc(n)}" aria-expanded="${open}"><span><b>${esc(n)}</b><small>${esc(summary(map))}${custom ? ' · edited' : ''}</small></span><i aria-hidden="true">›</i></button>`;
-      if (open) {
-        h += '<div class="fh-chips" role="group" aria-label="Muscles for ' + esc(n) + '">' + KEYS.map(k => {
-          const role = map?.p.includes(k) ? 'main' : map?.s.includes(k) ? 'helps' : 'off';
-          return `<button type="button" class="fh-chip is-${role}" data-fh-chip="${k}" data-fh-name="${esc(n)}" aria-label="${esc(label(k))}: ${role === 'off' ? 'not counted' : role === 'main' ? 'main muscle' : 'helper'}">${esc(label(k))}${role === 'off' ? '' : '<small>' + (role === 'main' ? 'Main' : 'Helps') + '</small>'}</button>`;
-        }).join('') + '</div>';
-        if (custom) h += `<button type="button" class="fh-reset" data-fh-reset="${esc(n)}">Use the default muscles</button>`;
-      }
-      h += '</li>';
-    });
-    return h + '</ul><p class="fh-map-status" role="status"></p></div>';
+    const regular = regularNames(), all = planNames().filter(n => defaultFor(n) || overrides[n]);
+    const mine = all.filter(n => regular.has(n)), goals = all.filter(n => !regular.has(n));
+    let h = '<div class="fh-map"><p class="suite-settings-fine">Tap a muscle to cycle it: main, helper, off. Main muscles count a full set, helpers half.</p>';
+    h += '<ul>' + mine.map(mapItem).join('') + '</ul>';
+    if (goals.length) h += `<details class="fh-map-more"${goals.includes(ui.editing) || ui.goalsOpen ? ' open' : ''} data-fh-goals><summary>Goal plan exercises <small>${goals.length}</small></summary><ul>` + goals.map(mapItem).join('') + '</ul></details>';
+    return h + '<p class="fh-map-status" role="status"></p></div>';
   }
   function cycle(name, k) {
     const base = musclesFor(name) || {p: [], s: []}, next = {p: base.p.filter(x => x !== k), s: base.s.filter(x => x !== k)};
@@ -539,7 +548,7 @@
       if (s) s.textContent = before && !overrides[n] ? 'Back to the default muscles for ' + n + '.' : 'Could not save in this browser. Nothing changed.';
     }
   });
-  app.addEventListener('toggle', ev => { if (ev.target.matches?.('[data-fh-weekly]')) ui.open = ev.target.open; }, true);
+  app.addEventListener('toggle', ev => { if (ev.target.matches?.('[data-fh-weekly]')) ui.open = ev.target.open; if (ev.target.matches?.('[data-fh-goals]')) ui.goalsOpen = ev.target.open; }, true);
 
   window.ForgeHeat = Object.freeze({paint, focusMarkup, pulse: pulseFor, musclesFor, compute, heatRGB, MUSCLES: KEYS.slice()});
   paint();
