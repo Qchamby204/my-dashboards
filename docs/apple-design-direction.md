@@ -101,11 +101,13 @@ Book, Paycheque, Plan, Goals, Wealth and Review lead with teal/ink title cards, 
 
 Browser checks cover six views across both themes, narrow phones, landscape, doubled text and empty records, plus byte-for-byte record preservation, unchanged income calculations, household save/reload and statement review. Physical iPhone and VoiceOver checks remain separate.
 
-### Herald: story, calendar, rhythm and results
+### Herald: a content hub built around one week
 
-Script Vault, Calendar, Cadence and Metrics each lead with plum/ink title cards and a full-width slate, calendar, rhythm or chart scene. Script Vault keeps the original full-colour gold trumpet emblem. The opening action scrolls immediately to the existing editor or records, clear of the sticky header; it never saves or changes content. The original Assembly rail and season summary follow the active page content, retaining their filters and navigation. The duplicate brand panel yields to the page title. Saved scripts, packaging, scheduling, weekly logs, metrics, sync and backup controls retain their original handlers and record formats. Script-readiness fills are visible again, and enlarged-text header and Metrics labels remain contained.
+December 29 rebuild. The earlier page and all its layers were removed at Quinton's request and replaced by a standalone app, like Le Chef: it loads no suite chrome, page navigation, neumorphism or HUD layers. Home, Scripts, Library, Calendar and Results sit in a sidebar on wide screens and a five-button dock on phones; Film, Slides and Brain are one tap further. The week is fixed: an episode on Tuesday, a LinkedIn post on Wednesday, a story Short on Thursday and an answer Short on Saturday.
 
-Browser checks cover all four views in both themes, 320/393px phones, landscape, doubled text and empty records, plus unchanged saved bytes, script creation/reload, retained edits, scheduling and App tools. Physical iPhone and VoiceOver verification remain separate.
+The look is Quinton's reference: royal-blue glass panels over a soft blue silk background in dark mode, the same shapes on pale blue in light mode, Figtree throughout. Blue is the only accent; green, amber and red carry state and always come with words. The prompter is plain white on black.
+
+A review approval belongs to the exact title, hook, script and slides. Any edit sends the piece back to review, and nothing reaches Film without it. Do not weaken this.
 
 ### Operations Cadence: a distinct opening for every rhythm
 

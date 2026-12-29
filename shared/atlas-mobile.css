@@ -15,7 +15,7 @@ html.atlas-mobile[data-atlas-inset-owner="connection"] #connected-app .appbar{to
 html.atlas-mobile[data-atlas-app="workout-forge"] .forge-live-panel{padding-top:16px!important;padding-left:16px!important;padding-right:16px!important}
 html.atlas-mobile[data-atlas-app="life-map"] #lm-editor,
 html.atlas-mobile[data-atlas-app="workout-forge"] .forge-confirm{top:calc(var(--atlas-visible-top,0px) + var(--atlas-safe-top) + 16px);bottom:auto;margin:0 auto;width:min(560px,calc(100vw - 32px - var(--atlas-safe-left) - var(--atlas-safe-right)));max-height:calc(var(--atlas-visible-height,100dvh) - 32px - var(--atlas-safe-top) - var(--atlas-safe-bottom));overflow:auto}
-.atlas-mobile:is([data-atlas-app="the-herald"],[data-atlas-app="prospecting-command-center"]) nav.tabs{top:var(--atlas-top-h,calc(66px + var(--atlas-safe-top)))}
+.atlas-mobile[data-atlas-app="prospecting-command-center"] nav.tabs{top:var(--atlas-top-h,calc(66px + var(--atlas-safe-top)))}
 .atlas-mobile .atlas-appearance-floating{top:calc(12px + var(--atlas-safe-top));right:max(16px,var(--atlas-safe-right))}
 .atlas-mobile .atlas-appearance-map{top:auto;right:auto;left:max(16px,var(--atlas-safe-left));bottom:calc(110px + var(--atlas-safe-bottom))}
 .atlas-mobile:is([data-atlas-app="atlas-hub"],[data-atlas-app="atlas-connect"]) .hub-wrap{padding-top:calc(24px + var(--atlas-safe-top));padding-left:max(18px,var(--atlas-safe-left));padding-right:max(18px,var(--atlas-safe-right));padding-bottom:calc(32px + var(--atlas-safe-bottom))}
@@ -28,7 +28,7 @@ html.atlas-mobile[data-atlas-app="workout-forge"] .forge-confirm{top:calc(var(--
 .atlas-mobile[data-atlas-app="neural-map"] .legend{padding-bottom:calc(12px + var(--atlas-safe-bottom));padding-left:max(14px,var(--atlas-safe-left));padding-right:max(14px,var(--atlas-safe-right))}
 .atlas-mobile[data-atlas-app="neural-map"] .hint{bottom:calc(76px + var(--atlas-safe-bottom))}
 .atlas-mobile[data-atlas-app="communication-trainer"] #toasts{bottom:calc(var(--atlas-bottom-h,78px) + 16px);max-width:calc(100% - 32px)}
-.atlas-mobile:is([data-atlas-app="the-herald"],[data-atlas-app="prospecting-command-center"]) #toast{bottom:calc(24px + var(--atlas-safe-bottom));max-width:calc(100vw - 32px);white-space:normal}
+.atlas-mobile[data-atlas-app="prospecting-command-center"] #toast{bottom:calc(24px + var(--atlas-safe-bottom));max-width:calc(100vw - 32px);white-space:normal}
 .atlas-mobile .tabbar{padding-left:max(10px,var(--atlas-safe-left));padding-right:max(10px,var(--atlas-safe-right));padding-bottom:calc(7px + var(--atlas-safe-bottom))}
 @media(max-width:900px),(pointer:coarse){
   .atlas-mobile :is(button,[role="button"],[role="checkbox"],summary,.homebtn,.iconbtn,.ghost){min-height:44px;min-width:44px}
@@ -50,20 +50,6 @@ html.atlas-mobile[data-atlas-app="workout-forge"] .forge-confirm{top:calc(var(--
   .atlas-mobile .sheet-bd{min-height:0}
   .atlas-mobile:is([data-atlas-app="the-aqueduct"],[data-atlas-app="the-hourglass"],[data-atlas-app="communication-trainer"]) body{padding-bottom:calc(var(--atlas-bottom-h,78px) + 32px)}
   .atlas-mobile [data-atlas-keyboard]:focus-visible{outline:3px solid var(--neo-blue);outline-offset:3px}
-}
-.atlas-mobile .herald-vault-search{margin-bottom:16px}.atlas-mobile .herald-vault-search label,.atlas-mobile .herald-title-label{display:block;font-size:14px;margin-bottom:8px}.atlas-mobile .herald-vault-search p{font-size:13px;margin-top:6px;color:var(--dim)}
-.atlas-mobile .herald-script-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;color:var(--dim)}
-.atlas-mobile #herald-save-error{border:1px solid var(--neo-rose);border-radius:12px;padding:16px;margin:12px 0;color:var(--neo-ink);background:var(--neo-surface)}
-.atlas-mobile #herald-save-error button{padding:10px;border:1px solid currentColor;border-radius:8px;margin-top:8px}
-.atlas-mobile [data-herald-id][hidden],.atlas-mobile #herald-save-error[hidden]{display:none!important}
-@media(max-width:560px){
-  .atlas-mobile[data-atlas-app="the-herald"] :is(.row,.vhead){flex-wrap:wrap}
-  .atlas-mobile[data-atlas-app="the-herald"] .optrow{gap:10px}
-  .atlas-mobile[data-atlas-app="the-herald"] .field{min-width:0}
-  .atlas-mobile[data-atlas-app="the-herald"] .stage .nm{font-size:11px;letter-spacing:0;overflow-wrap:anywhere}
-  .atlas-mobile[data-atlas-app="the-herald"] .card:has([onclick^="calPick("]){overflow-x:auto}
-  .atlas-mobile[data-atlas-app="the-herald"] [style*="grid-template-columns:repeat(7,1fr)"]{min-width:332px}
-  .atlas-mobile[data-atlas-app="the-herald"] [onclick^="calPick("]>div:first-child{font-size:14px!important}
 }
 /* Optional explanations use native tap/keyboard disclosures, never hover-only help. */
 .atlas-info{display:inline-block;vertical-align:middle;max-width:100%;font-size:1rem;line-height:1.55}

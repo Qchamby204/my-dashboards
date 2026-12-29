@@ -9,7 +9,7 @@ export const APPS = [
   { id:'the-aqueduct', name:'The Aqueduct', detail:'Book, cash flow, goals, and wealth', group:'Money', icon:'≋', file:'the-aqueduct.html' },
   { id:'prospecting-command-center', name:'Prospecting Command Center', detail:'Relationships and follow-through', group:'The practice', icon:'◎', file:'prospecting-command-center.html' },
   { id:'operations-cadence', name:'Operations Cadence', detail:'Recurring practice commitments', group:'The practice', icon:'↻', file:'operations-cadence.html' },
-  { id:'the-herald', name:'The Herald', detail:'Content and publishing', group:'The practice', icon:'⚑', file:'the-herald.html' },
+  { id:'the-herald', name:'The Herald', detail:'Plan, write, film and measure content', group:'The practice', icon:'⚑', file:'the-herald.html' },
   { id:'communication-trainer', name:'Master Communicator', detail:'Speaking, rehearsal, and practice', group:'Learning', icon:'◇', file:'communication-trainer.html' },
   { id:'courier', name:'The Courier', detail:'Your briefing and daily lessons', group:'Learning', icon:'▱', file:'courier.html' },
   { id:'crucible', name:'The Crucible', detail:'Analyst training and statement mastery', group:'Learning', icon:'◈', file:'crucible.html' },

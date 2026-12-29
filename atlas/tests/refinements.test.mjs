@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../../shared/atlas-refinements.js',import.meta.url),'utf8');
 
-function harness(app='the-herald'){
+function harness(app='prospecting-command-center'){
   const events={},nodes=[],pending=[];
   let observer;
   const document={readyState:'complete',addEventListener:(type,fn)=>events[type]=fn,

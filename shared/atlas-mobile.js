@@ -3,18 +3,18 @@
   'use strict';
   const root=document.documentElement;
   const source=document.currentScript?.src;
-  const trackedApps=new Set(['atlas-hub','atlas-os','atlas-connect','life-map','life-ledger','workout-forge','the-chef','the-aqueduct','the-hourglass','baby-brain','communication-trainer','prospecting-command-center','operations-cadence','the-herald','courier','crucible','neural-map','chambers-wealth-hq','review']);
+  const trackedApps=new Set(['atlas-hub','atlas-os','atlas-connect','life-map','life-ledger','workout-forge','the-chef','the-aqueduct','the-hourglass','baby-brain','communication-trainer','prospecting-command-center','operations-cadence','courier','crucible','neural-map','chambers-wealth-hq','review']);
   // Review telemetry uses this existing shared bootstrap, but only for the Atlas suite.
   // Dashboards deliberately excluded from suite-wide hooks remain untouched.
   if(source&&trackedApps.has(root.dataset.atlasApp)){
     const activity=document.createElement('script');activity.src=new URL('atlas-activity.js?v=1f3603b057c7',source).href;activity.defer=true;document.head.appendChild(activity);
   }
-  const apps=new Set(['atlas-hub','atlas-os','atlas-connect','life-map','life-ledger','workout-forge','the-aqueduct','the-hourglass','baby-brain','communication-trainer','prospecting-command-center','operations-cadence','the-herald','courier','neural-map','chambers-wealth-hq','review']);
+  const apps=new Set(['atlas-hub','atlas-os','atlas-connect','life-map','life-ledger','workout-forge','the-aqueduct','the-hourglass','baby-brain','communication-trainer','prospecting-command-center','operations-cadence','courier','neural-map','chambers-wealth-hq','review']);
   if(!apps.has(root.dataset.atlasApp)||window.AtlasMobile)return;
   let viewport=document.querySelector('meta[name="viewport"]');
   if(!viewport){viewport=document.createElement('meta');viewport.name='viewport';document.head.appendChild(viewport);}
   viewport.content='width=device-width, initial-scale=1, viewport-fit=cover';
-  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('atlas-mobile.css?v=11d4b6af6521',source).href;document.head.appendChild(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('atlas-mobile.css?v=927dbcc2d190',source).href;document.head.appendChild(css);
   let queued=false,observer;const observed=new WeakSet();
   const height=el=>el?Math.ceil(el.getBoundingClientRect().height):0;
   const set=(name,value)=>{if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value);};

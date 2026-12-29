@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {library,brain} from './herald-sample.mjs';
+import {createBackup,parseBackup} from '../../shared/atlas-vault-core.mjs';
+
+const html=readFileSync(new URL('../../the-herald.html',import.meta.url),'utf8');
+const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('root.HeraldCore'));
+const context=vm.createContext({URL,console});vm.runInContext(source,context);
+const C=context.HeraldCore,plain=v=>JSON.parse(JSON.stringify(v));
+
+test('one library entry fills the whole week with linked drafts',()=>{
+  const week=C.weekFrom(library[0],library,'2027-03-01');
+  assert.deepEqual(plain(week.map(p=>[p.kind,p.day])),[['episode','2027-03-02'],['linkedin','2027-03-03'],['story','2027-03-04'],['answer','2027-03-06']]);
+  assert.equal(week[2].title,'The Tomato That Waited','the story comes from a related idea');
+  assert.equal(C.stage(week[2]),'idea','a story idea still needs its words');
+  assert.equal(week[0].hook,'Your garden may be thirsty because you water it.');
+  assert(week.slice(1).every(p=>p.parent===week[0].id));
+  assert(week.every(p=>!C.approved(p)),'nothing starts approved');
+});
+
+test('approval belongs to the exact words, and any edit asks for review again',()=>{
+  for(const [field,value] of [['title','New'],['hook','New'],['text','New words'],['slides',['New']]]){
+    const p=C.piece('episode',{title:'A',hook:'B',text:'Some words.',final:true});
+    assert.equal(C.stage(p),'review');
+    p.approval={status:'sent',hash:C.fingerprint(p)};assert.equal(C.stage(p),'review');assert(C.step(p).waiting);
+    p.approval.status='approved';assert.equal(C.stage(p),'film');
+    p[field]=value;assert.equal(C.stage(p),'review',field+' changes the approved words');assert(C.approvalLapsed(p));
+  }
+  const post=C.piece('linkedin',{text:'Words',final:true});post.approval={status:'approved',hash:C.fingerprint(post)};
+  assert.equal(C.stage(post),'ready','a post has nothing to film');
+});
+
+test('dated figures expire with the year they were checked in',()=>{
+  const p=C.piece('episode',{text:'The TFSA contribution limit is $5,000 in this invented example.',day:'2027-02-02'});
+  assert.equal(C.figuresOK(p),false);p.figuresAt='2026-12-30';assert.equal(C.figuresOK(p),false);p.figuresAt='2027-01-04';assert.equal(C.figuresOK(p),true);
+});
+
+test('a Content-Library page and a Herald file both load; anything else is refused',()=>{
+  const page='<details id="X1" data-g="Scripts" data-m="" data-r="R01"><summary><span>Beans &amp; peas</span></summary><h3>Recording script</h3><pre>Say &lt;this&gt;.</pre></details>';
+  assert.deepEqual(plain(C.readFile('a.html',page).library[0].parts),[['Recording script','Say <this>.']]);
+  assert.equal(C.readFile('a.html',page).library[0].title,'Beans & peas');
+  assert.equal(C.readFile('b.json',JSON.stringify({app:'herald',library})).library.length,4);
+  for(const bad of ['nope','{}','{"app":"herald"}','<p>empty</p>','{"app":"herald","state":{"schema":99}}'])assert.throws(()=>C.readFile('bad',bad));
+});
+
+test('saved records are cleaned without losing work, and only https links survive',()=>{
+  const s=C.clean({schema:1,pieces:[{id:'a',kind:'story',title:'T',day:'soon',custom:1,live:{url:'javascript:alert(1)',date:'2027-01-01'}},{id:'b',kind:'unknown'}],posts:[{id:'c',url:'http://x.test',date:'2027-01-01'}],brain});
+  assert.equal(s.pieces.length,1);assert.equal(s.pieces[0].day,null);assert.equal(s.pieces[0].custom,1);assert.equal(s.pieces[0].live,undefined);assert.equal(s.posts.length,0);
+  assert.equal(s.brain.sections.length,2);
+});
+
+test('results count each inquiry at every step it has reached',()=>{
+  const s=C.blank();s.weeks['2027-03-01']={visitsYouTube:4,visitsLinkedIn:9};s.inquiries=[{id:'1',heard:'YouTube',stage:'qualified'},{id:'2',heard:'YouTube',stage:'inquiry'},{id:'3',heard:'Elsewhere',stage:'booked'}];
+  const f=plain(C.funnel(s));assert.deepEqual(f[0],{name:'YouTube',visits:4,steps:[2,1,1,0]});assert.equal(f[1].visits,9);assert.deepEqual(f[4].steps,[1,1,0,0]);
+});
+
+test('the Atlas backup covers the new Herald plan',()=>{
+  const m=new Map([['herald:hub:v1',JSON.stringify(C.blank())]]);
+  const store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),key:i=>[...m.keys()][i],get length(){return m.size;}};
+  assert.deepEqual(parseBackup(createBackup(store).text).entries.map(e=>[e.key,e.toolId]),[['herald:hub:v1','herald-hub']]);
+});
+
+test('the public page ships empty: no library, plan or goal is written into it',()=>{
+  assert.deepEqual(plain(C.blank().pieces),[]);assert.equal(C.blank().settings.goal,'');assert.equal(C.blank().settings.ctaUrl,'');
+  assert(html.length<200000,'a library embedded in the page would make it far larger');
+  assert.doesNotMatch(html,/<details id=|youtu\.be\/[\w-]{11}/);
+});

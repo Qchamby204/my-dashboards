@@ -73,9 +73,6 @@ try{
   await capture.getByRole('button',{name:'Add task',exact:true}).click();
   assert.equal(await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('lifemap_v1'))).includes('Mobile QA task')),true);
   await page.reload();assert.equal(await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('lifemap_v1'))).includes('Mobile QA task')),true);
-  await go('the-herald.html');await page.locator('#nv-title').fill('Mobile QA script');await page.locator('#nv-script').fill('A synthetic script for the save-and-reopen check.');
-  await page.getByRole('button',{name:'Add to vault',exact:true}).click();await page.reload();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('herald:v1')).videos.some(v=>v.title==='Mobile QA script'&&v.script.includes('synthetic'))),true);
   await go('workout-forge.html');await page.waitForFunction(()=>!!document.querySelector('[data-act="day"]'));
   await page.locator('[data-act="day"]').first().click();await page.locator('[data-act="live"]').first().click();
   await page.locator('.forge-focus [data-act="forgemin"]').fill('5');
@@ -94,7 +91,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#audio').src.includes('qa-b.wav')&&!document.querySelector('#audio').paused);
   await page.locator('#pToggle').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('courier:state')).lastPlayed.id),'b');await screenshot('courier-playback');
   await page.unroute('**/courier/manifest.json*');await page.unroute('**/qa-*.wav');
-  const pages=['index','life-ledger','the-library','communication-trainer','workout-forge','courier','life-map','the-herald','the-chef','crucible','the-hourglass','operations-cadence','the-aqueduct','baby-brain','neural-map','review','quinton-os'];
+  const pages=['index','life-ledger','the-library','communication-trainer','workout-forge','courier','life-map','the-chef','crucible','the-hourglass','operations-cadence','the-aqueduct','baby-brain','neural-map','review','quinton-os'];
   const results=[];
   for(const name of pages){
     await go(name+'.html');await settle();

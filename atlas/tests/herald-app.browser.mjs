@@ -1,0 +1,48 @@
+// Walk The Herald on a phone and a wide screen with invented content: load a library, build a week,
+// edit, record approval, film, post, log an inquiry, export, clear and restore.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFileSync,mkdirSync} from 'node:fs';
+import {createServer} from 'node:http';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {library,brain} from './herald-sample.mjs';
+const engines=createRequire(import.meta.url)('playwright'),engine=process.env.ATLAS_BROWSER_ENGINE||'chromium';
+const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url))),out=process.env.ATLAS_SCREENSHOTS||'/tmp/herald-app';mkdirSync(out,{recursive:true});
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.ttf':'font/ttf','.png':'image/png'};
+const server=createServer((req,res)=>{try{const file=path.resolve(root,'.'+new URL(req.url,'http://test').pathname);if(!file.startsWith(root+path.sep))throw Error();const body=readFileSync(file);res.setHeader('Content-Type',types[path.extname(file)]||'text/plain');res.end(body);}catch{res.writeHead(404).end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port+'/the-herald.html',browser=await engines[engine].launch();
+const file={name:'sample.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'herald',library,state:{schema:1,pieces:[],posts:[],inquiries:[],weeks:{},brain,settings:{name:'Sample'}}}))};
+try{
+ for(const [name,options] of Object.entries({phone:{viewport:{width:393,height:852},colorScheme:'dark',isMobile:true,hasTouch:true},small:{viewport:{width:320,height:640},colorScheme:'light',isMobile:true,hasTouch:true},wide:{viewport:{width:1280,height:860},colorScheme:'light'}})){
+  const context=await browser.newContext({...options,reducedMotion:'reduce',acceptDownloads:true}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(10000);
+  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('herald:hub:v1')));
+  const stage=async want=>p.waitForFunction(want=>HeraldCore.stage(JSON.parse(localStorage.getItem('herald:hub:v1')).pieces[0])===want,want);
+  const load=async f=>{const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.click('.view [data-act=load]')]);await chooser.setFiles(f);await p.waitForFunction(()=>!!localStorage.getItem('herald:hub:v1'));};
+  // Calendar days are left out below: seven columns cannot be 44 wide on a phone, and the whole day cell takes the tap.
+  const audit=async label=>{
+   const r=await p.evaluate(()=>({over:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('button,a[href],input:not([type=hidden]),select')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.height&&(b.height<43.5||b.width<43.5)&&!['checkbox','radio'].includes(e.type)&&!e.closest('.month');}).map(e=>{const b=e.getBoundingClientRect();return Math.round(b.width)+"x"+Math.round(b.height)+" "+e.outerHTML.slice(0,90);})}));
+   assert(r.over<=1,name+' '+label+' scrolls sideways by '+r.over);assert.deepEqual(r.small,[],name+' '+label+' has small targets');await p.screenshot({path:path.join(out,name+'-'+label+'.png')});
+  };
+  await p.goto(url);await p.evaluate(()=>localStorage.setItem('herald:v1','earlier'));await audit('empty');
+  await load(file);await p.goto(url+'#library/S01');await p.click('[data-act=week]');await p.click('dialog .go');await p.waitForSelector('#ptitle');
+  assert.equal((await saved()).pieces.length,4,'one entry builds four drafts');
+  await p.click('.para[data-line="0"]');await p.fill('#line','A new <b>first</b> line.');await p.click('[data-act=saveline]');
+  assert((await saved()).pieces[0].text.startsWith('A new <b>first</b> line.'));assert.equal(await p.locator('.para b').count(),0,'script text is never treated as markup');
+  await p.click('[data-act=final]');await stage('review');await p.click('[data-act=send]');await p.click('[data-act=approve]');await p.click('dialog .go');await stage('film');
+  await p.fill('#ptitle','A changed title');await p.locator('#ptitle').blur();await stage('review');
+  await p.click('[data-act=send]');await p.click('[data-act=approve]');await p.click('dialog .go');await stage('film');await audit('script');
+  await p.click('[data-act=prompt]');await p.click('[data-p=good]');await stage('cut');await p.click('[data-act=cut]');await stage('ready');
+  await p.click('[data-act=live]');await p.fill('dialog [name=url]','https://example.com/video');await p.click('dialog .go');await stage('posted');
+  await p.goto(url+'#results');await p.click('.top [data-act=inquiry]');await p.click('dialog .go');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).inquiries.length===1);
+  for(const view of ['home','scripts','library','calendar','film','slides','results','brain']){await p.goto(url+'#'+view);await p.waitForSelector('.view h1');await audit(view);}
+  await p.goto(url+'#home');await p.reload();await p.locator('[data-suite-settings-open]:visible').first().click();await p.waitForSelector('#suite-settings-sheet[open]');
+  const download=p.waitForEvent('download');await p.click('[data-act=export]');const backup=await (await download).path(),before=await saved();
+  await p.click('[data-act=reset]');await Promise.all([p.waitForEvent('load'),p.click('dialog.sheet [value=yes]')]);await p.waitForSelector('.next [data-act=load]');
+  assert.equal(await saved(),null);assert.equal(await p.evaluate(()=>localStorage.getItem('herald:v1')),'earlier','the earlier records are left alone');
+  await load({name:'backup.json',mimeType:'application/json',buffer:readFileSync(backup)});assert.deepEqual(await saved(),before,'a backup restores the same plan');
+  assert.deepEqual(errors,[]);await context.close();
+ }
+ console.log('The Herald walks end to end in '+engine);
+}finally{await browser.close();server.close();}

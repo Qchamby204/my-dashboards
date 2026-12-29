@@ -64,7 +64,7 @@ test('large dashboards expose all pages through More and mark the overflow page 
  h.menu().querySelector('.atlas-page-menu-items').children[8].click();h.flush();assert.deepEqual(h.calls,[8]);assert.equal(h.menu().open,false);assert.equal(h.dock().children[4].getAttribute('aria-current'),'page');assert.equal(h.document.activeElement,h.dock().children[4]);
 });
 test('bottom bar keyboard movement keeps focus in the page navigation',()=>{
- const h=harness('the-herald','#tabs',['Vault','Calendar','Cadence','Metrics']),dock=h.dock();dock.children[0].focus();
+ const h=harness('prospecting-command-center','#tabs',['Vault','Calendar','Cadence','Metrics']),dock=h.dock();dock.children[0].focus();
  const e={target:dock.children[0],key:'ArrowLeft',preventDefault(){this.prevented=true}};dock.listeners.keydown[0](e);assert.equal(e.prevented,true);assert.equal(h.document.activeElement,dock.children[3]);assert.deepEqual(h.calls,[]);
 });
 test('Life Ledger retains its native navigation and save dock without proxy actions',()=>{
@@ -87,7 +87,7 @@ test('Forge keeps the regular split directly accessible even on narrow screens',
  }
 });
 test('every multi-view dashboard loads versioned navigation assets, including generated Life Map',()=>{
- const pages=['life-ledger','life-map','communication-trainer','the-aqueduct','the-hourglass','the-herald','prospecting-command-center','operations-cadence','the-library','baby-brain','neural-map','workout-forge'];
+ const pages=['life-ledger','life-map','communication-trainer','the-aqueduct','the-hourglass','prospecting-command-center','operations-cadence','the-library','baby-brain','neural-map','workout-forge'];
  for(const page of pages){const html=readFileSync(new URL('../../'+page+'.html',import.meta.url),'utf8');assert.match(html,/shared\/dashboard-navigation\.js\?v=[a-f0-9]{12}/,page);assert.match(html,/shared\/dashboard-navigation\.css\?v=[a-f0-9]{12}/,page);}
  const css=readFileSync(new URL('../../shared/dashboard-navigation.css',import.meta.url),'utf8');assert.match(css,/env\(safe-area-inset-bottom/);assert.match(css,/prefers-contrast/);assert.match(css,/min-height:55px/);
 });

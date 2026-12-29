@@ -8,7 +8,6 @@
     'communication-trainer':{source:'#nav',buttons:'button'},
     'the-aqueduct':{source:'.tabbar',buttons:'button[data-tab]'},
     'the-hourglass':{source:'.tabbar',buttons:'button[data-tab]'},
-    'the-herald':{source:'#tabs',buttons:'button'},
     'prospecting-command-center':{source:'#tabs',buttons:'button'},
     'operations-cadence':{source:'#rail',buttons:'.rail-btn'},
     'the-chef':{source:'nav.tabs',buttons:'button[data-tab]'},

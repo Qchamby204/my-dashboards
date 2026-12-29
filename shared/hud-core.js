@@ -21,7 +21,7 @@
   };
   window.addEventListener?.('pagereveal', settle);
   // Only HUD pages opt in to transitions; leaving for any other page skips it up front.
-  const HUD_PAGES = /\/(?:index|life-ledger|life-map|workout-forge|communication-trainer|the-chef|the-library|courier|the-hourglass|the-herald|the-aqueduct|operations-cadence|reminders|neural-map)\.html$|\/$/;
+  const HUD_PAGES = /\/(?:index|life-ledger|life-map|workout-forge|communication-trainer|the-chef|the-library|courier|the-hourglass|the-aqueduct|operations-cadence|reminders|neural-map)\.html$|\/$/;
   window.addEventListener?.('pageswap', e => {
     settle(e);
     const to = e.activation?.entry?.url;

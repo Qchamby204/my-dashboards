@@ -156,3 +156,10 @@ test('one backup covers every suite app, including NorthPlan plans stored under 
   assert.equal(target.values.get('aqueduct-offline-v1'), 'ciphertext-not-json');
   assert.equal(target.values.get('np:plan-a:months'), '[]');
 });
+
+test('the earlier Herald keeps its saved records in the Atlas backup', () => {
+  const store = new Storage({ 'herald:v1': '{"videos":[{"id":"one","title":"Kept"}],"leads":[]}', 'herald:video-style:v1': '{"version":1,"style":{}}' });
+  const parsed = parseBackup(createBackup(store).text);
+  assert.deepEqual(parsed.entries.map(entry => entry.key).sort(), ['herald:v1', 'herald:video-style:v1']);
+  assert(parsed.entries.every(entry => entry.toolId === 'herald'));
+});

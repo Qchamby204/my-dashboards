@@ -16,9 +16,6 @@
       const sports=document.createElement('link');sports.rel='stylesheet';sports.href=new URL(runtimeAsset('remaining-sports.css'),sharedSource).href;document.head.appendChild(sports);
     }
     const mobile=document.createElement('script');mobile.src=new URL(runtimeAsset('atlas-mobile.js'),sharedSource).href;mobile.defer=true;document.head.appendChild(mobile);
-    if(root.dataset.atlasApp==='the-herald'){
-      const herald=document.createElement('script');herald.src=new URL(runtimeAsset('herald-enhancements.js'),sharedSource).href;herald.defer=true;document.head.appendChild(herald);
-    }
     if(root.dataset.atlasApp==='communication-trainer'){
       const trainer=document.createElement('script');trainer.src=new URL(runtimeAsset('communication-enhancements.js'),sharedSource).href;trainer.defer=true;document.head.appendChild(trainer);
     }
@@ -126,7 +123,7 @@
     apply();
   });
 
-  const files = new Set(['', 'index.html', 'life-map.html', 'life-ledger.html', 'workout-forge.html', 'the-aqueduct.html', 'the-hourglass.html', 'baby-brain.html', 'communication-trainer.html', 'prospecting-command-center.html', 'operations-cadence.html', 'the-herald.html', 'courier.html', 'neural-map.html', 'the-chef.html', 'crucible.html', 'chambers-wealth-hq.html']);
+  const files = new Set(['', 'index.html', 'life-map.html', 'life-ledger.html', 'workout-forge.html', 'the-aqueduct.html', 'the-hourglass.html', 'baby-brain.html', 'communication-trainer.html', 'prospecting-command-center.html', 'operations-cadence.html', 'courier.html', 'neural-map.html', 'the-chef.html', 'crucible.html', 'chambers-wealth-hq.html']);
   function carryPreference(event) {
     const link = event.target.closest?.('a[href]');
     if (!link || link.hasAttribute('download')) return;

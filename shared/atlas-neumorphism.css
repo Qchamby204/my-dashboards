@@ -245,10 +245,6 @@ html.atlas-neumo, .atlas-neumo body {
 .atlas-neumo[data-atlas-app="prospecting-command-center"] #runner { background: var(--neo-surface-53647a-a400); backdrop-filter: blur(5px); }
 .atlas-neumo[data-atlas-app="prospecting-command-center"] :is(.b-pos,.b-warm) { color: var(--neo-green); background: var(--neo-surface-d9e8e1) !important; }
 .atlas-neumo[data-atlas-app="prospecting-command-center"] :is(.b-neg,.b-due) { color: var(--neo-rose); background: var(--neo-surface-eedce1) !important; }
-.atlas-neumo[data-atlas-app="the-herald"] .stage .node { background: var(--neo-surface); border-color: var(--neo-edge-b2c1d4); box-shadow: var(--neo-small); }
-.atlas-neumo[data-atlas-app="the-herald"] .stage.active .node { background: var(--neo-accent-soft); border-color: var(--neo-edge-927342); box-shadow: var(--neo-pressed); }
-.atlas-neumo[data-atlas-app="the-herald"] :is(.dropzone,.day,.fs,.longslot) { background: var(--neo-inset); border-color: var(--neo-edge-bcc9d9); border-radius: 14px; box-shadow: var(--neo-well); }
-.atlas-neumo[data-atlas-app="the-herald"] .ember { background: var(--neo-surface-89621f); box-shadow: 0 0 0 3px var(--neo-accent-soft); }
 
 /* Courier keeps its editorial rhythm; dispatches and playback share the material. */
 .atlas-neumo[data-atlas-app="courier"] { --faint: var(--neo-line); --fainter: var(--neo-edge-d0d8e2); --ed: "Newsreader",Georgia,serif; }
@@ -383,14 +379,7 @@ html.atlas-neumo.atlas-neumo[data-atlas-app] .daily-chips{gap:12px}
 html.atlas-neumo.atlas-neumo[data-atlas-app] .atlas-goal-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
 html.atlas-neumo.atlas-neumo[data-atlas-app] .atlas-goal-options button{width:100%;padding:14px 18px;min-height:52px;text-align:left;line-height:1.45;border-radius:14px!important;box-shadow:none}
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-chef"] .cat .chip{border-radius:14px!important;text-align:left;white-space:normal;overflow-wrap:anywhere}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .week{grid-template-columns:repeat(7,minmax(0,1fr))}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .calendar-grid>div{min-width:0}
-html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .calendar-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
 @media(max-width:560px){
- html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .week{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}
- html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .day{min-width:0}
- html.atlas-neumo.atlas-neumo[data-atlas-app="the-herald"] .day .pip{min-width:44px;min-height:44px}
  html.atlas-neumo.atlas-neumo[data-atlas-app="quinton-os"] .mobilejump{flex-wrap:wrap;justify-content:flex-start}
  html.atlas-neumo.atlas-neumo[data-atlas-app="quinton-os"] .mobilejump a{flex:1 1 auto}
 }

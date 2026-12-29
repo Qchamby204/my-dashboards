@@ -11,7 +11,7 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
 const server=createServer((req,res)=>{try{const file=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!file.startsWith(root+path.sep))throw Error();res.setHeader('Content-Type',types[path.extname(file)]||'text/plain');res.end(readFileSync(file));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await engines[engine].launch({headless:true}),reports=[];
 
-const apps=['life-ledger','life-map','workout-forge','communication-trainer','the-aqueduct','the-hourglass','the-herald','prospecting-command-center','operations-cadence','the-library','baby-brain','neural-map'];
+const apps=['life-ledger','life-map','workout-forge','communication-trainer','the-aqueduct','the-hourglass','prospecting-command-center','operations-cadence','the-library','baby-brain','neural-map'];
 async function audit(p,app,view,theme){
  const result=await p.evaluate(()=>{
   const visible=n=>{for(let a=n.parentElement;a;a=a.parentElement)if(a.tagName==='DETAILS'&&!a.open&&!a.querySelector(':scope>summary')?.contains(n))return false;const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[hidden],[inert],[aria-hidden="true"]');};
@@ -47,12 +47,6 @@ try{
      if(app==='baby-brain')assert(await bar.getByRole('button',{name:'Backup notes',exact:true}).isVisible());
      await p.keyboard.press('Escape');assert(await summary.evaluate(n=>n===document.activeElement&&!n.parentElement.open));
      await p.screenshot({path:path.join(out,app+'-header-'+theme+'.png')});
-    }
-    if(app==='the-herald'){
-     const bar=p.locator('.atlas-header-compact');
-     const tools=bar.locator('.atlas-header-tools>summary');await tools.focus();await p.keyboard.press('Enter');
-     for(const name of ['Sync devices','Export backup','Import backup'])assert(await bar.getByRole('button',{name,exact:true}).isVisible(),name+' remains reachable');
-     await audit(p,app,'header tools',theme);await p.screenshot({path:path.join(out,'herald-header-tools-'+theme+'.png')});await p.keyboard.press('Escape');assert(await tools.evaluate(n=>n===document.activeElement&&!n.parentElement.open));
     }
     const native=app==='life-ledger'?'.ledger-nav':app==='life-map'?'.lm-day-dock':null;
     const entries=await p.locator(native?native+' button':'#atlas-page-menu [data-page-key],#atlas-page-navigation [data-page-key]').evaluateAll(ns=>[...new Set(ns.map(n=>n.id||n.dataset.pageKey))]);

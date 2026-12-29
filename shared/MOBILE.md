@@ -4,14 +4,13 @@ Mobile support extends the existing dashboards through their shared theme loader
 
 `atlas-mobile.js` loads `atlas-mobile.css`, enables device safe-area insets, removes viewport zoom restrictions, measures wrapping headers and fixed navigation, and supplies the current visual viewport height for editors. Scrollable table regions contain wide data instead of widening the whole page. Existing clickable tiles receive keyboard activation without replacing their click handlers or intercepting native form controls.
 
-CSS keeps touch controls at least 44 CSS pixels where space permits, uses 16px form inputs, offsets sticky tabs by the actual header height, and reserves room for bottom controls. Narrow Herald calendars can scroll within their card. Graph canvases retain their pan and zoom gestures.
+CSS keeps touch controls at least 44 CSS pixels where space permits, uses 16px form inputs, offsets sticky tabs by the actual header height, and reserves room for bottom controls. Graph canvases retain their pan and zoom gestures.
 
 Device insets follow [WebKit's safe-area guidance](https://webkit.org/blog/7929/designing-websites-for-iphone-x/). This is browser layout support around the camera housing and home indicator, not a native Dynamic Island Live Activity integration.
 
 | Existing surface | Baseline emphasis |
 | --- | --- |
 | Atlas reference hub | Safe-area margins, touch links, appearance |
-| Herald | Wrapping header, sticky tabs, dates, script fields, sync sheet |
 | Life Map | Header, project dialogs, table scrolling, connected toolbar |
 | Life Ledger | Header, dialogs, form sizing, table scrolling |
 | Forge | Header, dialogs, form sizing |
@@ -25,15 +24,9 @@ Device insets follow [WebKit's safe-area guidance](https://webkit.org/blog/7929/
 | Wealth HQ (earlier dashboard) | Header, form sizing, table scrolling |
 | Earlier private workspace and transfer page | Form controls, modal space, safe-area margins |
 
-## First feature pass: original Herald
+## Automated checks
 
-`herald-enhancements.js` keeps the original Script Vault, calendar, cadence, metrics, packaging prompts, and storage key `herald:v1`. It adds vault search, title editing, live word count, and copying the script. Select all shown follows the search filter.
-
-Unfinished new-script fields, title edits, and packaging replies are retained under `_writingDrafts` in the same Herald record. Script input saves after a short debounce, with a flush when the page is hidden or closed. Storage is still device-local. A quota or blocked-storage failure retains the current state in the tab, shows Retry/Download controls, and cannot display a successful-save toast. Delete Undo restores only deleted records, preserving unrelated writing. Clipboard fallback checks the actual copy result.
-
-## Verification and next passes
-
-Automated checks run the original Herald scripts with synthetic browser storage, exercising draft reload, write failure and retry, search/selection, title edits, packaging, copy failure, and Undo. Mobile checks cover changing header height, keyboard viewport values, keyboard activation, excluded apps, and private asset delivery. All original inline script bundles are syntax checked.
+Mobile checks cover changing header height, keyboard viewport values, keyboard activation, excluded apps, and private asset delivery. All original inline script bundles are syntax checked.
 
 Physical iPhone behavior and visual layout have not been verified in this pass. Remaining device checks include portrait/landscape, installed home-screen mode, Dynamic Island clearance, keyboard opening/closing, enlarged text, and Courier transport. A baseline is not a claim that every screen and button has received an end-to-end test.
 
@@ -45,7 +38,7 @@ Feature work proceeds individually in the existing dashboards. Courier is next f
 Playwright/Chromium using an iPhone user agent, touch input, the standalone flag,
 reduced motion, and 390×844 / 844×390 viewports. All 34 layout checks passed with
 no horizontal page overflow or uncaught page errors across Atlas, Life Ledger,
-Library, Communicator, Forge, Courier, Life Map, Herald, Chef, Crucible, Hourglass,
+Library, Communicator, Forge, Courier, Life Map, Herald (since retired), Chef, Crucible, Hourglass,
 Operations Cadence, Aqueduct, Baby Brain, Neural Map, Review, and Compass.
 
 Completed browser journeys with synthetic browser-local records:
@@ -59,7 +52,7 @@ Completed browser journeys with synthetic browser-local records:
   and scrolling with less available space; this does not emulate the iOS keyboard.
 - Library's existing desktop and mobile interaction suite: reading goals and
   remainder, check-offs, notes, priorities, persistence, and backup restoration.
-- Life Map: quick capture and reopen. Herald: add a script and reopen.
+- Life Map: quick capture and reopen. Herald (since retired): add a script and reopen.
 - Forge: enter actual cardio minutes, pause, reload, resume, and save the session.
 - Courier: play/pause and automatic advance through two synthetic PCM tracks using
   the real audio element; retain the selected section. Published audio, generation,

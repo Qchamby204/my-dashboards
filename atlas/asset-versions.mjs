@@ -30,7 +30,7 @@ export function runtimeAssets(app){
   const assets=['atlas-mobile.js'];
   if(['crucible','neural-map','baby-brain','the-aqueduct','operations-cadence','chambers-wealth-hq','prospecting-command-center','review'].includes(app))assets.push('remaining-sports.css');
   if(['prospecting-command-center','the-hourglass','workout-forge'].includes(app))assets.push('atlas-refinements.css','atlas-refinements.js');
-  const enhancements={'the-herald':'herald','communication-trainer':'communication','neural-map':'neural','operations-cadence':'operations','baby-brain':'baby','workout-forge':'forge','life-ledger':'ledger'};
+  const enhancements={'communication-trainer':'communication','neural-map':'neural','operations-cadence':'operations','baby-brain':'baby','workout-forge':'forge','life-ledger':'ledger'};
   if(enhancements[app])assets.push(enhancements[app]+'-enhancements.js');
   if(app==='prospecting-command-center')assets.push('prospecting-records.mjs','prospecting-enhancements.js');
   return assets;
