@@ -22,7 +22,7 @@ html[data-atlas-app="workout-forge"] .fh-stage{position:relative;display:grid;gr
 html[data-atlas-app="workout-forge"] .fh-view{grid-area:1/1;width:min(100%,250px);display:flex;flex-direction:column;align-items:center;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
 html[data-atlas-app="workout-forge"] .fh-stage[data-side="front"] .fh-back,html[data-atlas-app="workout-forge"] .fh-stage[data-side="back"] .fh-front{opacity:0;transform:perspective(700px) rotateY(28deg) scale(.96);pointer-events:none}
 html[data-atlas-app="workout-forge"] .fh-stage[data-side="back"] .fh-back,html[data-atlas-app="workout-forge"] .fh-stage[data-side="front"] .fh-front{opacity:1;transform:none}
-html[data-atlas-app="workout-forge"] .fh-figure{width:100%;height:auto;display:block;overflow:visible;max-height:min(58vh,470px)}
+html[data-atlas-app="workout-forge"] .fh-figure{width:100%;height:auto;display:block;overflow:visible;max-height:min(50vh,440px)}
 html[data-atlas-app="workout-forge"] .fh-caption{display:none;font-size:12px;color:var(--fh-mute);letter-spacing:.06em;margin-top:2px}
 html[data-atlas-app="workout-forge"] .fh-m{cursor:pointer}
 html[data-atlas-app="workout-forge"] .fh-m .fh-ring{stroke:transparent;stroke-width:1.6;transition:stroke .2s}
@@ -107,3 +107,14 @@ html[data-atlas-app="workout-forge"] .fh-map-row:focus-visible,html[data-atlas-a
   html[data-atlas-app="workout-forge"] .fh-hero{border:2px solid #fff}
   html[data-atlas-app="workout-forge"] .fh-callout,html[data-atlas-app="workout-forge"] .fh-readout,html[data-atlas-app="workout-forge"] .fh-legend,html[data-atlas-app="workout-forge"] .fh-row-val,html[data-atlas-app="workout-forge"] .fh-fine{color:#e6e8ee}
 }
+
+/* The shared material layer restyles headings, headers and buttons with !important.
+   The hero is a dark stage in every theme, so it holds its own colours. */
+html[data-atlas-app="workout-forge"] #app .fh-hero .fh-head{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:var(--fh-ink)!important}
+html[data-atlas-app="workout-forge"] #app .fh-hero .fh-headline{color:var(--fh-ink)!important;font-size:clamp(21px,5.6vw,28px)!important;line-height:1.12!important;font-weight:700!important;letter-spacing:-.015em!important;margin:0!important}
+html[data-atlas-app="workout-forge"] #app .fh-hero .fh-eyebrow{color:var(--fh-ember)!important}
+html[data-atlas-app="workout-forge"] #app .fh-hero .fh-toggle button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--fh-soft)!important;border-radius:999px!important}
+html[data-atlas-app="workout-forge"] #app .fh-hero .fh-toggle button[aria-pressed="true"]{background:rgba(255,154,60,.16)!important;color:#ffd7ad!important;box-shadow:0 0 0 1px rgba(255,154,60,.35) inset!important}
+html[data-atlas-app="workout-forge"] #app .fh-hero :is(p,span,small,summary,li){text-shadow:none}
+html[data-atlas-app="workout-forge"] #app .fh-chip.is-main{background:#c2410c!important;border-color:#c2410c!important;color:#fff!important}
+html[data-atlas-app="workout-forge"] #app .fh-chip.is-helps{background:rgba(234,88,12,.14)!important;border-color:rgba(234,88,12,.55)!important}

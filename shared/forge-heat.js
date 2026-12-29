@@ -326,7 +326,7 @@
       if (opts.focus && opts.focus.has(m)) cls.push('is-focus');
       const delay = opts.ignite ? ` style="animation-delay:${(order++ % 18) * 28}ms"` : '';
       return `<g class="${cls.join(' ')}" data-m="${m}"><path d="${d}" fill="url(#${id}s)" stroke="#07080a" stroke-width="1.3" stroke-linejoin="round"/>` +
-        (h > 0.02 ? `<path class="fh-heat${opts.ignite ? ' is-ignite' : ''}"${delay} d="${d}" fill="url(#${id}h${b})" opacity="${Math.min(1, .3 + h * .8).toFixed(2)}"/>` : '') +
+        (h > 0.02 ? `<path class="fh-heat${opts.ignite ? ' is-ignite' : ''}"${delay} d="${d}" fill="url(#${id}h${b})" opacity="${Math.min(1, h * 3.2).toFixed(2)}"/>` : '') +
         `<path d="${d}" fill="url(#${id}e)"/><path class="fh-ring" d="${d}" fill="none"/></g>`;
     }).join(''));
     s += both(() => DETAIL[view].map(d => `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".7" stroke-linecap="round"/>`).join(''));
@@ -411,9 +411,9 @@
     ui.ignited = true; ui.lastHeat = c.heat;
     const opts = side => ({selected: ui.selected, ignite, flash: flash && new Set([...flash].filter(k => onSide(k, side))), flashAge: 0});
     let h = '<section id="forge-heat" class="fh-hero" aria-labelledby="fh-title">';
-    h += '<header class="fh-head"><div class="fh-titles"><p class="fh-eyebrow" id="fh-title">Muscle heat</p>';
+    h += '<div class="fh-head"><div class="fh-titles"><p class="fh-eyebrow" id="fh-title">Muscle heat</p>';
     h += '<h2 class="fh-headline">' + esc(st.headline) + '</h2></div>';
-    h += '<div class="fh-toggle" role="group" aria-label="Figure side">' + ['front', 'back'].map(v => `<button type="button" data-fh-side="${v}" aria-pressed="${ui.side === v}">${v === 'front' ? 'Front' : 'Back'}</button>`).join('') + '</div></header>';
+    h += '<div class="fh-toggle" role="group" aria-label="Figure side">' + ['front', 'back'].map(v => `<button type="button" data-fh-side="${v}" aria-pressed="${ui.side === v}">${v === 'front' ? 'Front' : 'Back'}</button>`).join('') + '</div></div>';
     h += `<div class="fh-stage" data-side="${ui.side}"><div class="fh-view fh-front" data-view="front">${figure('front', c.heat, opts('front'))}<span class="fh-caption">Front</span></div><div class="fh-view fh-back" data-view="back">${figure('back', c.heat, opts('back'))}<span class="fh-caption">Back</span></div></div>`;
     if (st.callout) h += '<p class="fh-callout">' + esc(st.callout) + '</p>';
     h += '<p class="fh-readout" aria-live="polite">' + readout(c) + '</p>';
