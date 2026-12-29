@@ -30,8 +30,10 @@
     };
     function seasonCard(){
       const mark=seasonRecord();
-      return '<section class="card" aria-label="Speaking season"><h2>Speaking season</h2><p class="muted">'+(mark?'Started '+esc(mark.day)+' · ':'')+seasonRows(S.reps).length+' drills · '+xp()+' XP</p><button class="btn ghost" type="button" onclick="CommunicationImprovements.changeSeason(false)">Reset season</button> '+(mark?'<button class="btn ghost" type="button" onclick="CommunicationImprovements.changeSeason(true)">Undo last reset</button>':'')+'</section>';
+      return '<section class="card" aria-label="Speaking season"><h2>Speaking season</h2><p class="muted">'+(mark?'Started '+esc(mark.day)+' · ':'')+seasonRows(S.reps).length+' drills · '+xp()+' XP</p>'+(window.SuiteSettings?'':seasonActions())+'</section>';
     }
+    // Reset season lives on the Settings page; the card keeps the season's totals.
+    function seasonActions(){return '<button class="btn ghost" type="button" onclick="CommunicationImprovements.changeSeason(false)">Start a new season</button> '+(seasonRecord()?'<button class="btn ghost" type="button" onclick="CommunicationImprovements.changeSeason(true)">Undo last season reset</button>':'');}
     function changeSeason(undo){
       const before=JSON.stringify(S.season);
       if(!validSeason(S.season)){uiNote('Your saved season could not be read. Export your progress before restoring a backup.');return;}
@@ -304,7 +306,7 @@
     const oldDash=pageDash,oldTrain=pageTrain,oldProgress=pageProgress;
     const topicShortcut=()=>'<div class="communication-topic-shortcut"><button id="communication-topic-open" type="button" class="btn ghost" onclick="CommunicationImprovements.editTopics()">Edit topics</button></div>';
     pageDash=()=>recoveryBanner()+oldDash();pageTrain=()=>curDrill?oldTrain():recoveryBanner()+topicShortcut()+oldTrain();
-    pageProgress=function(){const assessments=S.assessments,reps=S.reps;S.assessments=sorted(assessments);S.reps=sorted(reps);try{let html=oldProgress().replace(/<div class="card"><h2>Recent reps<\/h2>[\s\S]*?(?=\n  <div class="card">\n    <h2>Backup & restore<\/h2>)/,recentHistory());if(lastSaved)html='<section class="card communication-saved" role="status"><h2>Practice saved</h2><p>'+esc(lastSaved.drill)+' · '+lastSaved.score+'/100 · +'+lastSaved.xp+' XP'+(lastSaved.best?' · New personal best':lastSaved.first?' · First practice for this drill':'')+'</p></section>'+html;return comparisons()+html;}finally{S.assessments=assessments;S.reps=reps;}};
+    pageProgress=function(){const assessments=S.assessments,reps=S.reps;S.assessments=sorted(assessments);S.reps=sorted(reps);try{let html=oldProgress().replace(/<div class="card"><h2>Recent reps<\/h2>[\s\S]*?(?=\n  <div class="card">\n    <h2>Backup & restore<\/h2>|$)/,recentHistory());if(lastSaved)html='<section class="card communication-saved" role="status"><h2>Practice saved</h2><p>'+esc(lastSaved.drill)+' · '+lastSaved.score+'/100 · +'+lastSaved.xp+' XP'+(lastSaved.best?' · New personal best':lastSaved.first?' · First practice for this drill':'')+'</p></section>'+html;return comparisons()+html;}finally{S.assessments=assessments;S.reps=reps;}};
     const oldGradeSave=saveGradePaste;
     saveGradePaste=function(src){const count=S.grades.length;oldGradeSave(src);if(curDrill){if(S.grades.length>count)curDrill.gradePaste='';rememberPractice();render();}};
     render=function(){
@@ -555,7 +557,7 @@
     let savedDraftRaw;try{savedDraftRaw=localStorage.getItem('mc_'+DRAFT);}catch{diskAvailable=false;}
     if(savedDraftRaw!=null)try{restorePractice(JSON.parse(savedDraftRaw));}catch(error){draftProblem=error.message||'Could not read the unfinished practice.';}
     document.addEventListener('click',e=>{const b=e.target.closest('[data-communication-goal]');if(!b||S.profile?.goal||!['clarity','confidence','listen'].includes(b.dataset.communicationGoal))return;const next={goal:b.dataset.communicationGoal};S.profile=next;const saved=Store.set('profile',next);render();if(saved)toast('Your practice aim is saved.');});
-    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
+    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,seasonActions,recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
     // Install synchronous learning/ladder wrappers before painting the first page.
     window.CommunicatorStarting=true;
     try{window.dispatchEvent?.(new Event('communicator-ready'));}

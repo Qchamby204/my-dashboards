@@ -93,7 +93,7 @@ let sentSummary=null,connection=null,base=null,bootSnapshot=null,interacted=fals
 try{connection=JSON.parse(storage.getItem(cfg)||'null');base=JSON.parse(storage.getItem(baseKey)||'null');bootSnapshot=JSON.stringify(capture(kind,storage))}catch{}
 for(const ev of ['pointerdown','keydown','input'])document.addEventListener(ev,()=>{interacted=true},{capture:true});
 const getConfig=()=>connection&&typeof connection.access==='string'&&typeof connection.secret==='string';
-function info(msg,attention=false){if(!ui)return;ui.status.textContent=msg;ui.notice.hidden=!attention;ui.heading.textContent='Cloud sync · '+(getConfig()?'Connected':'Not connected');if(ui.recover)ui.recover.hidden=!storage.getItem('atlas.cloud.importing.'+kind);}
+function info(msg,attention=false){if(!ui)return;ui.status.textContent=msg;ui.status.toggleAttribute('data-alert',attention);root.SuiteSettings?.attention(attention);ui.heading.textContent='Cloud sync · '+(getConfig()?'Connected':'Not connected');if(ui.recover)ui.recover.hidden=!storage.getItem('atlas.cloud.importing.'+kind);}
 function setBase(revision,hash){writeVerified(storage,baseKey,JSON.stringify({revision,hash}));base={revision,hash}}
 async function request(method,body,suffix=''){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
@@ -170,15 +170,15 @@ function exportJson(data,label){
 }
 function mount(){
  const panel=document.createElement('details');panel.id='atlas-cloud-sync';
- panel.style.cssText='max-width:560px;margin:24px auto 120px;padding:16px;border:1px solid #77839b;border-radius:20px;color:#edf1fa;background:#152033;font:16px system-ui;box-sizing:border-box';
+ panel.className='suite-cloud';panel.open=true;
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e};
- const summary=el('summary','Cloud sync');summary.style.cssText='font-weight:650;padding:8px;min-height:44px;cursor:pointer';panel.append(summary);
- const status=el('p',getConfig()?'Checking cloud…':'Not connected. Your records stay on this device.');status.setAttribute('role','status');status.style.cssText='margin:12px 0;line-height:1.45';panel.append(status);
- const controls=el('div');controls.style.cssText='display:grid;gap:8px';panel.append(controls);
- const create=el('a','Get your Atlas connection code');create.href=endpoint+'/atlas-sync';create.target='_blank';create.rel='noopener noreferrer';create.style.cssText='color:#a8d7ff;padding:12px';controls.append(create);
+ const summary=el('summary','Cloud sync');panel.append(summary);
+ const status=el('p',getConfig()?'Checking cloud…':'Not connected. Your records stay on this device.');status.setAttribute('role','status');status.className='suite-cloud-status';panel.append(status);
+ const controls=el('div');controls.className='suite-cloud-controls';panel.append(controls);
+ const create=el('a','Get your Atlas connection code');create.href=endpoint+'/atlas-sync';create.target='_blank';create.rel='noopener noreferrer';controls.append(create);
  const label=el('label','Connection code');label.htmlFor='atlas-cloud-code';controls.append(label);
- const input=el('input');input.id='atlas-cloud-code';input.type='password';input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('autocorrect','off');input.style.cssText='font:inherit;width:100%;min-height:44px;padding:8px;box-sizing:border-box;border-radius:10px';controls.append(input);
- function button(label,fn){const b=el('button',label);b.type='button';b.style.cssText='font:inherit;min-height:44px;padding:10px;border:1px solid #8d9eb9;border-radius:12px;background:#243650;color:#f5f7fe;text-align:center';b.onclick=fn;controls.append(b);return b}
+ const input=el('input');input.id='atlas-cloud-code';input.type='password';input.autocomplete='off';input.autocapitalize='none';input.spellcheck=false;input.setAttribute('autocorrect','off');controls.append(input);
+ function button(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;controls.append(b);return b}
  const connect=button('Connect',async()=>{if(busy)return;try{const c=parseCode(input.value);if(getConfig()&&(connection.secret!==c.secret||connection.access!==c.access))throw Error('Disconnect before changing connection code. Keep your original recovery code.');writeVerified(storage,cfg,JSON.stringify(c));connection=c;input.value='';info('Connected. Reviewing copies…');await tick()}catch(e){info(e.message,true)}});
  const uploadBtn=button('Start with this device',async()=>{if(busy||!review)return;const r=review;if(!confirm('Use the records currently on this device as the cloud copy? Existing cloud versions are retained in history.'))return;busy=true;try{const data=capture(kind,storage);if(JSON.stringify(data)!==JSON.stringify(r.data))throw Error('Local records changed; check again.');await upload(data,r.remote.revision)}catch(e){info(e.message,true)}finally{busy=false}});
  const downloadBtn=button('Use cloud records and reload',()=>{if(busy||!review?.cloud)return;const r=review;if(!confirm('Use the cloud records on this device? Save any active entry first. Your previous local records will be retained as a recovery copy.'))return;try{restore(r.cloud,r.data,r.remote.revision,r.cloudHash)}catch(e){info(e.message,true)}});
@@ -188,9 +188,9 @@ function mount(){
  button('Export last recovery copy',()=>{try{const r=JSON.parse(storage.getItem('atlas.cloud.backup.'+kind)||'null');if(!r)throw Error('No recovery copy yet.');exportJson(validate(kind,r.data),'recovery')}catch(e){info(e.message,true)}});
  const recover=button('Recover interrupted import',()=>{if(busy)return;const journal='atlas.cloud.importing.'+kind;if(!storage.getItem(journal)){info('No interrupted import.');return}if(!confirm('Restore the recovery copy and pause cloud sync? No cloud records will be changed.'))return;try{const r=JSON.parse(storage.getItem('atlas.cloud.backup.'+kind)||'null');if(!r)throw Error('Recovery copy unavailable. Export your current records and contact support.');const next=validate(kind,r.data),current=capture(kind,storage);exportJson(current,'interrupted');for(const k of sets[kind])writeVerified(storage,k,next[k]);storage.removeItem(cfg);storage.removeItem(baseKey);writeVerified(storage,journal,null);location.reload()}catch(e){info(e.message,true)}});
  button('Disconnect this device',()=>{if(busy||!confirm('Stop cloud sync on this device? No local or cloud records will be deleted.'))return;try{storage.removeItem(cfg);storage.removeItem(baseKey);connection=null;base=null;review=null;buttons('');info('Disconnected. Your records remain here.')}catch(e){info(e.message,true)}});
- const notice=el('button','Cloud sync needs attention');notice.type='button';notice.hidden=true;notice.style.cssText='position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 90px);z-index:95;border:1px solid #91a7bc;background:#172c42;color:#fff;font:14px system-ui;min-height:44px;border-radius:12px;padding:8px 12px';notice.onclick=()=>{panel.open=true;panel.scrollIntoView({block:'center'});summary.focus()};document.body.append(panel,notice);
- document.addEventListener('click',event=>{if(event.target.closest?.('[data-atlas-cloud-open]')){panel.open=true;panel.scrollIntoView({block:'center'});summary.focus()}});
- ui={status,heading:summary,notice,upload:uploadBtn,download:downloadBtn,exportCloud,retry,recover};recover.hidden=!storage.getItem('atlas.cloud.importing.'+kind);buttons('');if(getConfig())void tick();
+ // Shown on each app's Settings page; the Settings gear carries the attention dot.
+ if(root.SuiteSettings)root.SuiteSettings.place('sync',panel);else document.body.append(panel);
+ ui={status,heading:summary,upload:uploadBtn,download:downloadBtn,exportCloud,retry,recover};recover.hidden=!storage.getItem('atlas.cloud.importing.'+kind);buttons('');if(getConfig())void tick();
 }
 root.AtlasCloudSync={ownsSummary:()=>!!(getConfig()&&sentSummary)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

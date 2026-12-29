@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","communication-enhancements.js":"69596d6e7f5c"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","communication-enhancements.js":"c27b55cfe1a2"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -144,6 +144,8 @@ html:has(#weekly-topics){overflow-anchor:none}
 @keyframes fade{to{opacity:0;transform:translateY(-8px)}}
 @media(max-width:640px){main,header,nav{padding-left:14px;padding-right:14px}}
 </style>
+<link rel="stylesheet" href="shared/suite-settings.css?v=6e1d37efdc06">
+<script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <link rel="stylesheet" href="shared/atlas-palette.css?v=c42b6d9281f2">
 <link rel="stylesheet" href="shared/atlas-neumorphism-compat.css?v=d71f81f2273f">
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=ba37d1ba0e5a">
@@ -168,7 +170,7 @@ html:has(#weekly-topics){overflow-anchor:none}
 <script src="shared/suite-chrome.js?v=46e9dea3ca6b" defer></script>
 <link rel="stylesheet" href="shared/dashboard-navigation.css?v=59b5d1f537be">
 <script src="shared/dashboard-navigation.js?v=d56c2bc01f85" defer></script>
-<script src="shared/reminder-entry.js?v=10ce26afbac2" defer></script>
+<script src="shared/reminder-entry.js?v=397ae9a20462" defer></script>
 <link rel="stylesheet" href="shared/accountability.css?v=f1ba36cad400">
 <script src="shared/accountability-core.js?v=159d1843d0b8" defer></script>
 <script src="shared/accountability.js?v=24faac7bdd6f" defer></script>
@@ -179,6 +181,7 @@ html:has(#weekly-topics){overflow-anchor:none}
   <h1><span>Communicator</span></h1>
   <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
     <span class="appbar-pill" id="barPill">0</span>
+    <button type="button" class="suite-settings-gear" data-suite-settings-open aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z"/></svg></button>
   </div>
 </div>
 <main id="main"></main>
@@ -954,7 +957,7 @@ function render(){
   const bp=$('barPill'); if(bp){ bp.innerHTML='<span>'+xp()+'</span><span style="font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:600">XP</span>'; }
   $('nav').innerHTML = PAGES.map(([id,l,ic])=>`<button class="${id===curPage||id==='progress'&&curPage==='assess'?'active':''}" onclick="nav('${id}')" aria-label="${l}"><span class="ti">${ic}</span><span class="tl">${l}</span></button>`).join('');
   const season = window.CommunicatorLearning ? '' : `<div class="season">Season ends ${seasonEndLabel()} \u00b7 ${w} week${w===1?'':'s'} left</div>`;
-  $('main').innerHTML = season + (curPage==='progress'&&window.CommunicationImprovements?window.CommunicationImprovements.seasonCard():'') + ({dash:pageDash,assess:pageAssess,learn:pageLearn,train:pageTrain,topics:pageTopics,progress:pageProgress})[curPage]();
+  $('main').innerHTML = season + (curPage==='progress'&&window.CommunicationImprovements?window.CommunicationImprovements.seasonCard():'') + ({dash:pageDash,assess:pageAssess,learn:pageLearn,train:pageTrain,topics:pageTopics,progress:pageProgress,settings:pageSettings})[curPage]();
   if(place){for(const [id,value] of Object.entries(place.fields)){const el=$(id);if(el)el.value=value;}for(const el of $('main').querySelectorAll('details'))if(place.open.includes(el.id||el.querySelector('summary')?.textContent))el.open=true;}
   if(curPage==='dash'&&latestScores()) drawRadar('radarDash',[{scores:latestScores(),color:'#a479ff',fill:'rgba(164,121,255,.20)'}]);
   if(curPage==='progress'){
@@ -1703,17 +1706,24 @@ function pageProgress(){
     ${S.reps.length===0?'<p class="muted">No drills logged yet, head to Train.</p>':''}
   </div>
   ${recent.length? `<div class="card"><h2>Recent reps</h2>${recent.map(r=>`<div class="topicitem"><span><b>${r.drill}</b> <span class="muted">· ${esc(r.topic.slice(0,60))}${r.topic.length>60?'…':''}</span></span><span class="muted">${r.score}/100 · ${r.date.slice(0,10)}</span></div>`).join('')}</div>`:''}
-  <div class="card">
-    <h2>Backup & restore</h2>
-    <p class="muted">${Store.usable()? 'Progress saves automatically in this browser.' : '⚠ This environment can’t persist data between sessions, export your progress below and import it next time.'} Connect Atlas Cloud sync to share saved progress and Crucible records. Export periodically to keep a separate backup.</p>
-    <div class="flex" style="margin-top:10px">
-      <button class="btn ghost" type="button" data-atlas-cloud-open>Cloud sync</button>
-      <button class="btn ghost" onclick="exportData()">Export progress</button>
-      <button class="btn ghost" onclick="$('importFile').click()">Import progress</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
-    </div>
-  </div>`;
+`;
 }
+/* Settings: sync, reminders, backup and reset on one page. Opened from the gear, it has no tab of its own. */
+function pageSettings(){
+  if(!window.SuiteSettings)return '';
+  const season=window.CommunicationImprovements&&CommunicationImprovements.seasonActions?CommunicationImprovements.seasonActions().replace(/ class="btn ghost"/g,''):'';
+  return window.SuiteSettings.html({
+    sync:true,reminders:true,
+    backup:`<button type="button" onclick="exportData()">Export progress</button><button type="button" onclick="$('importFile').click()">Import progress</button><input type="file" id="importFile" accept=".json" onchange="importData(this)" hidden><p class="suite-settings-fine">${Store.usable()?'Progress saves automatically in this browser. Export now and then to keep a separate copy.':'This browser can’t keep your progress between visits. Export it before you leave and import it next time.'}</p>`,
+    reset:season
+  },{app:'Communicator',notes:{reset:'A new season restarts your season XP, drills and streak. Your saved practice stays.'}});
+}
+let settingsReturn='dash';
+if(window.SuiteSettings)window.SuiteSettings.register({
+  open(){if(curPage!=='settings')settingsReturn=curPage;nav('settings');},
+  close(){if(curPage==='settings')nav(settingsReturn==='settings'?'dash':settingsReturn);},
+  isOpen:()=>curPage==='settings'
+});
 function exportData(){
   const blob=new Blob([JSON.stringify(Store.dump(),null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -1871,7 +1881,7 @@ function uiErr(msg){ var e=document.getElementById("uiErr"); if(e) e.textContent
 
 </script>
 <script src="shared/atlas-refinements.js?v=810719e1cc3f" defer></script>
-<script src="shared/atlas-cloud-learning.js?v=4ff8cf7c26c1" defer></script>
+<script src="shared/atlas-cloud-learning.js?v=32abea7c0edf" defer></script>
 </body>
 </html>
 

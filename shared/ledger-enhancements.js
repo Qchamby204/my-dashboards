@@ -78,7 +78,9 @@
     let timelineDay=todayISO();
     const dashboardTabs=[['today','Today'],['timeline','Timeline'],['progress','Progress'],['achievements','Achievements']];
     let achievementFilter='all',achievementCategory='all',checkinToolsOpen=false;
-    const releaseViews={timeline:'timeline',levels:'progress',achievements:'achievements',history:'history'};
+    const releaseViews={timeline:'timeline',levels:'progress',achievements:'achievements',history:'history',settings:'settings'};
+    let settingsReturn='today';
+    window.SuiteSettings?.register({open:()=>setDashboardView('settings'),close:()=>setDashboardView(settingsReturn==='settings'?'today':settingsReturn,true),isOpen:()=>dashboardView==='settings'});
     const openingSection=location.hash?.slice(1);
     let dashboardView=Object.hasOwn(releaseViews,openingSection)?releaseViews[openingSection]:'today',leisureOpen=false,remainingOnly=false,resetOpen=false;
     const failed=new Map(),pending=new Map(),boot=window.AtlasLedgerBoot||{raw:{},readError:false};
@@ -158,7 +160,7 @@
       remember();await Promise.all([...pending.values()]);
       if(blocked||busy||pending.size||failed.size||conflicts.size||document.querySelector('dialog[open],[aria-invalid="true"]')){status();toast('Save or back up your current work before refreshing Ledger.');return;}
       const url=new URL(location.href);url.searchParams.delete('ledger-check');url.searchParams.set('ledger-release',availableRelease);
-      url.hash=({timeline:'timeline',progress:'levels',achievements:'achievements',history:'history'})[dashboardView]||'today';
+      url.hash=({timeline:'timeline',progress:'levels',achievements:'achievements',history:'history',settings:'settings'})[dashboardView]||'today';
       location.replace(url.href);
     }
     let photoJob=0,photoBusy=false;
@@ -725,12 +727,13 @@
     function closeLeisure(){leisureOpen=false;document.getElementById('ledger-leisure-sheet')?.close();}
     function openLeisure(){if(blocked||busy)return;leisureOpen=true;render();document.getElementById('ledger-leisure-close')?.focus();}
     function setDashboardView(view,restore=false){
-      if(blocked||busy||!['today','timeline','progress','achievements','history'].includes(view))return;
+      if(blocked||busy||!['today','timeline','progress','achievements','history','settings'].includes(view))return;
+      if(view==='settings'&&dashboardView!=='settings')settingsReturn=dashboardView;
       dashboardPlaces.set(dashboardView,window.scrollY||0);const visit=++dashboardVisit;
       remember();dashboardView=view;leisureOpen=false;
       if(view==='history')historyOpen=true;
       if(view==='today'&&state.logDate!==todayISO()){state.logDate=todayISO();loadDraftFor(state.logDate);}
-      render();const y=restore?(dashboardPlaces.get(view)||0):0,navId=view==='history'?'ledger-history-heading':'ledger-nav-'+view;
+      render();const y=restore?(dashboardPlaces.get(view)||0):0,navId=view==='history'?'ledger-history-heading':view==='settings'?'suite-settings-title':'ledger-nav-'+view;
       window.scrollTo({top:y,behavior:'instant'});document.getElementById(navId)?.focus({preventScroll:true});
       if(restore&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if(visit===dashboardVisit&&dashboardView===view&&document.activeElement===document.getElementById(navId))window.scrollTo({top:y,behavior:'instant'});
@@ -900,7 +903,7 @@
       const footer=make('div',null,'ledger-feature-footer'),browse=button(count?'Browse saved days':'Start a check-in',()=>{
         if(!count){setDashboardView('today',true);return;}
         historyOpen=true;const saved=document.getElementById('ledger-history');if(saved){saved.open=true;saved.scrollIntoView({block:'start',behavior:'instant'});saved.querySelector('summary')?.focus({preventScroll:true});}
-      });browse.classList.add('ledger-feature-action');footer.append(browse,button('Backup tools',()=>{const tools=document.getElementById('ledger-reminder-tools');if(tools){tools.open=true;tools.scrollIntoView({block:'start',behavior:'instant'});tools.querySelector('summary')?.focus({preventScroll:true});}}));panel.append(footer);return panel;
+      });browse.classList.add('ledger-feature-action');footer.append(browse,button('Backup and settings',()=>window.SuiteSettings?.open('backup')));panel.append(footer);return panel;
     }
     function chooseMilestone(name){
       if(blocked||busy)return;
@@ -1364,11 +1367,28 @@
       });
       return {...plan,items};
     }
+    // Settings: edit, widget, sync, reminders, backup and reset, gathered from the tool row the
+    // base page draws. It stays inside #app, so the base page's data-act handlers still apply.
+    function settingsPage(pane){
+      const S=window.SuiteSettings;if(!S)return;
+      pane.innerHTML=S.html({sync:true,widgets:true,reminders:true,customize:true,backup:true,app:true,reset:true},{app:'Life Ledger',notes:{customize:'Change your habits, their goals and the pillars they count toward.',widgets:'Tick habits here as usual. The Glance widget on your Home Screen shows what is left today.'}});
+      const group=key=>pane.querySelector('[data-suite-group="'+key+'"] .suite-settings-body');
+      const tools=app.querySelector('[data-act="export"]')?.parentNode;
+      const take=(selector,key,text)=>{const n=tools?.querySelector(selector);if(!n)return;n.removeAttribute('style');n.className='';if(text)n.textContent=text;group(key).append(n);};
+      take('[data-act="settings"]','customize','Edit goals');take('[data-act="habits"]','customize','Edit habits');
+      take('[data-glance-widget]','widgets','Glance widget');
+      take('[data-act="export"]','backup','Export backup');take('[data-act="import"]','backup','Import backup');take('[data-act="card"]','backup','Save season card');
+      const file=tools?.querySelector('#importFile');if(file)group('backup').append(file);
+      const note=app.querySelector('.ledger-storage-note');if(note){note.removeAttribute('style');note.className='suite-settings-fine';group('backup').append(note);}
+      group('app').append(button('Check for updates',()=>checkRelease(true)));
+      group('reset').append(button('Reset progress',resetProgressDialog));
+      tools?.remove();
+    }
     function composeDashboard(log,data,earned){
       if(!log)return;
       const panes={};
-      for(const key of [...dashboardTabs.map(([key])=>key),'history']){
-        const pane=make('section',null,'ledger-view');pane.id='ledger-view-'+key;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby','ledger-nav-'+(key==='history'?'progress':key));pane.hidden=dashboardView!==key;panes[key]=pane;app.append(pane);
+      for(const key of [...dashboardTabs.map(([key])=>key),'history','settings']){
+        const pane=make('section',null,'ledger-view');pane.id='ledger-view-'+key;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',key==='settings'?'suite-settings-title':'ledger-nav-'+(key==='history'?'progress':key));pane.hidden=dashboardView!==key;panes[key]=pane;app.append(pane);
       }
       window.LedgerDayTimeline?.unmount();
       if(dashboardView==='timeline'){
@@ -1470,8 +1490,7 @@
       panes.history.prepend(historyHeading,recordOverview);
       const savedRecords=move('#ledger-history',panes.history);if(savedRecords)checkinTools.before(savedRecords);
       for(const key of ['chronicle','consistency','forecast','pace','oracle','outcomes']){const section=app.querySelector('[data-act="section"][data-key="'+key+'"]')?.closest('.panel');if(section)(['chronicle','consistency'].includes(key)?panes.history:panes.progress).append(section);}
-      const toolsPanel=make('details',null,'ledger-manage');toolsPanel.id='ledger-reminder-tools';toolsPanel.append(make('summary','Manage Ledger & backups'));
-      const tools=app.querySelector('[data-act="export"]')?.parentNode;if(tools)toolsPanel.append(tools);move('.ledger-storage-note',toolsPanel);move('.ledger-app-links',toolsPanel);toolsPanel.append(button('Check for updates',()=>checkRelease(true)),button('Reset progress',resetProgressDialog));panes.history.append(toolsPanel);if(drafts.archives?.length)panes.history.append(progressArchives());
+      settingsPage(panes.settings);move('.ledger-app-links',panes.history);if(drafts.archives?.length)panes.history.append(progressArchives());
       const clear=log.querySelector('[data-act="clear"]');if(clear){const options=make('details',null,'ledger-day-options');options.append(make('summary','Day options'));if(oldActions)options.append(oldActions);if(state.logDate===todayISO()){const dateRow=log.querySelector('.ledger-date-row');if(dateRow)options.append(dateRow);}options.append(clear);panes.history.append(options);}
       for(const pane of [panes.progress,panes.achievements,panes.history]){
         const opening=pane.querySelector('.ledger-feature');
@@ -1879,7 +1898,7 @@
       }
       for(const el of app.querySelectorAll('[data-act="mood"]'))el.setAttribute('aria-pressed',String(state.draftMood===+el.dataset.v));
       const prev=document.getElementById('deckPrev'),next=document.getElementById('deckNext');if(prev){prev.disabled=state.cardIndex===0;prev.setAttribute('aria-label','Previous habit');}if(next)next.disabled=state.cardIndex>=HABITS.length-1;
-      composeDashboard(log,data,earned);window.LedgerReminderTools?.mount();
+      composeDashboard(log,data,earned);window.SuiteSettings?.adopt();
       updateDailyFocus();
       const instrument=dashboardView==='today'?'ledger-today-readout':dashboardView==='achievements'?'ledger-achievement-readout':null;
       activateProjection(instrument&&document.getElementById(instrument),dashboardView==='achievements'?'award':'globe');

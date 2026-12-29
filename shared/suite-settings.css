@@ -1,0 +1,88 @@
+/* Suite settings page. One layout for every app; colours come from each app's own tokens. */
+.suite-settings-page{
+ --ss-ink:var(--suite-settings-ink,var(--neo-ink,currentColor));
+ --ss-muted:var(--suite-settings-muted,var(--neo-muted,color-mix(in srgb,currentColor 68%,transparent)));
+ --ss-line:var(--suite-settings-line,var(--neo-line,color-mix(in srgb,currentColor 22%,transparent)));
+ --ss-surface:var(--suite-settings-surface,var(--neo-content-surface,var(--neo-surface,color-mix(in srgb,currentColor 5%,transparent))));
+ --ss-control:var(--suite-settings-control,color-mix(in srgb,var(--ss-ink) 7%,transparent));
+ --ss-accent:var(--suite-settings-accent,var(--neo-accent,currentColor));
+ --ss-danger:var(--suite-settings-danger,var(--neo-rose,#e26a83));
+ box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;padding:4px 0 calc(var(--atlas-page-nav-height,0px) + 40px + env(safe-area-inset-bottom,0px));
+ color:var(--ss-ink);font:inherit;text-align:left;
+}
+.suite-settings-page *,.suite-settings-page *::before,.suite-settings-page *::after{box-sizing:border-box}
+html body .suite-settings-page [hidden]{display:none!important}
+.suite-settings-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:20px 0 20px}
+.suite-settings-app{margin:0 0 2px;font-size:.8125rem;font-weight:600;letter-spacing:.02em;color:var(--ss-muted)}
+.suite-settings-title{margin:0;font-size:clamp(1.75rem,7vw,2.25rem);line-height:1.1;font-weight:700;color:var(--ss-ink);outline:none}
+html body .suite-settings-page .suite-settings-title:is(:focus,:focus-visible){outline:none!important;box-shadow:none!important}
+html body .suite-settings-page :is(button,a.suite-settings-button){
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;
+ border:1px solid var(--ss-line)!important;border-radius:999px!important;background:var(--ss-control)!important;color:var(--ss-ink)!important;
+ width:auto;height:auto;margin:0!important;font:inherit;font-size:.9375rem!important;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;text-align:center;text-decoration:none!important;cursor:pointer;box-shadow:none!important;clip-path:none!important;
+ -webkit-tap-highlight-color:transparent;transition:background-color .15s ease,border-color .15s ease,transform .1s ease;
+}
+.suite-settings-page button:active{transform:scale(.97)}
+.suite-settings-page button:focus-visible,.suite-settings-page a:focus-visible,.suite-settings-page summary:focus-visible,.suite-settings-page input:focus-visible{outline:2px solid var(--ss-accent);outline-offset:2px}
+.suite-settings-page button:disabled{opacity:.55;cursor:default}
+.suite-settings-page .suite-settings-done.suite-settings-done{flex-shrink:0;min-width:84px;border-color:color-mix(in srgb,var(--ss-accent) 55%,transparent)!important;color:var(--ss-accent)!important}
+.suite-settings-group{margin:0 0 16px;padding:18px;border:1px solid var(--ss-line);border-radius:var(--suite-settings-radius,20px);background:var(--ss-surface)}
+html body .suite-settings-page .suite-settings-group>h2{margin:0 0 4px!important;padding:0!important;font-family:inherit;font-size:1.0625rem!important;font-weight:700!important;line-height:1.3!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ss-ink)!important}
+.suite-settings-note{margin:0 0 14px;font-size:.875rem;line-height:1.45;color:var(--ss-muted)}
+.suite-settings-body,.suite-settings-slot{display:flex;flex-wrap:wrap;gap:10px}
+.suite-settings-slot:empty,.suite-settings-body:empty{display:none}
+.suite-settings-body+.suite-settings-slot{margin-top:10px}
+.suite-settings-page .suite-settings-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.suite-settings-page .meridian-settings-date{display:block;margin:0}
+.suite-settings-page .suite-settings-row{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+.suite-settings-page .suite-settings-fine{width:100%;margin:2px 0 0;font-size:.8125rem;line-height:1.45;color:var(--ss-muted)}
+.suite-settings-group[data-suite-danger]{border-color:color-mix(in srgb,var(--ss-danger) 40%,var(--ss-line))}
+.suite-settings-page .suite-settings-group[data-suite-danger] button{color:var(--ss-danger)!important;border-color:color-mix(in srgb,var(--ss-danger) 45%,transparent)!important}
+
+/* Cloud sync, Reminders and other shared panels inside the page. */
+.suite-settings-page .suite-cloud{width:100%;margin:0;padding:0;border:0;background:none;color:inherit}
+.suite-settings-page .suite-cloud>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 2px;font-weight:650;cursor:pointer;list-style:none}
+.suite-settings-page .suite-cloud>summary::-webkit-details-marker{display:none}
+.suite-settings-page .suite-cloud>summary::after{content:"";width:8px;height:8px;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s ease;opacity:.7}
+.suite-settings-page .suite-cloud[open]>summary::after{transform:rotate(225deg)}
+.suite-settings-page .suite-cloud-status{margin:10px 0 12px;font-size:.9375rem;line-height:1.45;color:var(--ss-ink)}
+.suite-settings-page .suite-cloud-status[data-alert]{color:var(--ss-danger)}
+.suite-settings-page .suite-cloud-controls{display:grid;gap:10px}
+.suite-settings-page .suite-cloud-controls a{color:var(--ss-accent);padding:10px 2px;text-underline-offset:3px}
+.suite-settings-page .suite-cloud-controls label{font-size:.875rem;font-weight:600;color:var(--ss-muted)}
+.suite-settings-page .suite-cloud-controls input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--ss-line);border-radius:14px;background:var(--ss-control);color:var(--ss-ink);font:inherit;font-size:16px}
+html body .suite-settings-page .suite-cloud-controls button{width:100%}
+.suite-settings-page .suite-reminders{display:flex;flex-wrap:wrap;gap:10px;width:100%}
+/* Some apps style every link inside their page; the id keeps the reminders link a pill. */
+html body #suite-reminders a.suite-settings-button{display:inline-flex!important;align-items:center;min-height:44px!important;padding:10px 18px!important;border:1px solid var(--ss-line)!important;border-radius:999px!important;background:var(--ss-control)!important;color:var(--ss-ink)!important;font-size:.9375rem!important;font-weight:600!important;letter-spacing:normal!important;text-transform:none!important;clip-path:none!important}
+.suite-settings-page .suite-reminders details{width:100%;margin:6px 0 0;padding:0;border:0;text-align:left}
+
+/* Settings shown as a full-screen page over an app that has no Settings view of its own. */
+/* The id outranks the suite-wide dialog styling, which carries an id selector of its own. */
+html body #suite-settings-sheet.suite-settings-sheet{outline:none!important;
+ position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))!important;
+ z-index:500;border:0!important;overflow-y:auto!important;overscroll-behavior:contain;background:var(--suite-settings-canvas,var(--neo-canvas,Canvas))!important;color:var(--neo-ink,CanvasText);font:inherit;
+}
+html.suite-settings-sheet-open,html.suite-settings-sheet-open body{overflow:hidden}
+/* Toasts and an app's own confirm boxes stay above the page. */
+html.suite-settings-sheet-open :is(.toast,#toast,#toasts,#uiDlg){z-index:600!important}
+@media (prefers-reduced-motion:no-preference){.suite-settings-sheet[open]{animation:suite-settings-in .22s cubic-bezier(.22,.61,.36,1)}}
+@keyframes suite-settings-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.suite-settings-sheet .suite-settings-page{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+
+/* The gear: the same button and place in every app. */
+.suite-settings-gear{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.suite-settings-gear svg{width:22px;height:22px}
+.suite-settings-gear:focus-visible{outline:2px solid var(--neo-accent,currentColor);outline-offset:2px}
+.suite-settings-gear.suite-settings-attention::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--neo-rose,#e26a83);box-shadow:0 0 0 2px var(--neo-canvas,Canvas)}
+html.atlas-neumo.atlas-neumo:is([data-atlas-app="life-ledger"],[data-atlas-app="workout-forge"],[data-atlas-app="communication-trainer"]) .appbar .suite-settings-gear{grid-column:3;grid-row:1;margin:0!important}
+/* Pages whose header actions are grouped at the right: the gear joins them. */
+html[data-atlas-app="the-hourglass"] .appbar>.suite-settings-gear{margin-left:auto;flex:none}
+
+@media (forced-colors:active){.suite-settings-group,.suite-settings-page button{border:1px solid CanvasText!important}}
+@media (prefers-contrast:more){.suite-settings-page{--ss-line:currentColor}}
+html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1{grid-column:2;min-width:0}
+@media(max-width:380px){html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1 .acc-tab-label{font-size:13px!important;letter-spacing:.02em!important}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1>span{letter-spacing:.06em!important}}
+html.atlas-neumo.atlas-neumo.atlas-neumo .atlas-header-compact:has(>.suite-settings-gear){grid-template-columns:44px minmax(0,1fr) 44px auto!important}
+html.atlas-neumo.atlas-neumo.atlas-neumo .atlas-header-compact>.suite-settings-gear{grid-column:3;grid-row:1;margin:0!important}
+@media(max-width:360px){html.atlas-neumo.atlas-neumo.atlas-neumo .atlas-header-compact:has(>.suite-settings-gear){column-gap:6px!important}html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] .atlas-header-compact:has(>.suite-settings-gear) .appbar-title{font-size:17px!important}}

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html class="atlas-neumo" data-atlas-app="workout-forge" lang="en">
 <head>
-<script src="shared/atlas-cloud-v2.js?v=4a9cfaf616d6"></script>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"6820ee8f8644"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f","forge-enhancements.js":"b50ffda6ccec"}</script>
+<link rel="stylesheet" href="shared/suite-settings.css?v=6e1d37efdc06">
+<script src="shared/suite-settings.js?v=60fbdc589283"></script>
+<script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
 <meta charset="utf-8"/>
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
@@ -97,7 +99,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/suite-chrome.js?v=46e9dea3ca6b" defer></script>
 <link rel="stylesheet" href="shared/dashboard-navigation.css?v=59b5d1f537be">
 <script src="shared/dashboard-navigation.js?v=d56c2bc01f85" defer></script>
-<script src="shared/reminder-entry.js?v=10ce26afbac2" defer></script>
+<script src="shared/reminder-entry.js?v=397ae9a20462" defer></script>
 <link rel="stylesheet" href="shared/accountability.css?v=f1ba36cad400">
 <script src="shared/accountability-core.js?v=159d1843d0b8" defer></script>
 <script src="shared/accountability.js?v=24faac7bdd6f" defer></script>
@@ -1360,16 +1362,38 @@ function forgeOverview(st){
   }
   var bs='padding:9px 14px;border-radius:10px;font-size:13px;color:#aab2d0;background:rgba(255,255,255,.03);border:1px solid rgba(120,130,180,.16);cursor:pointer';
   h+='<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px">'
-    +'<button class="btn" data-act="plates" style="'+bs+';color:#f0b73e;border-color:rgba(240,183,62,.4)">\u2696 Gym plate calculator</button>'
-    +'<button class="btn" type="button" data-glance-connect style="'+bs+';min-height:44px">Glance widget</button>'
-    +'<button class="btn" type="button" data-atlas-cloud-open style="'+bs+';min-height:44px">Cloud sync</button>'
-    +'<button class="btn" data-act="export" style="'+bs+'">\u2913 Export backup</button>'
-    +'<button class="btn" data-act="import" style="'+bs+'">\u2911 Import backup</button>'
-    +'<button class="btn" data-act="reset" style="'+bs+'">\u21ba Reset log</button>'
-    +'<input type="file" id="importFile" accept="application/json,.json" style="display:none"/></div>';
+    +'<button class="btn" data-act="plates" style="'+bs+';color:#f0b73e;border-color:rgba(240,183,62,.4)">\u2696 Gym plate calculator</button></div>';
   h+='<div class="mono" style="text-align:center;margin-top:14px;font-size:12.5px;color:#4e5573">'+st.daysLeft+' days left in the year \u00b7 saved in this browser</div>';
   h+='<div class="mono forge-app-links" style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><a href="life-ledger.html" style="color:#5d647f;text-decoration:none">Life Ledger</a><span style="color:#f0683e">\u2692 The Forge</span><a href="communication-trainer.html" style="color:#5d647f;text-decoration:none">Communicator</a></div>';
   return h;
+}
+/* ---------- settings ----------
+   Sync, widget, reminders, backup and reset live on one Settings page, drawn inside #app so the
+   existing data-act and data-goal-action handlers keep working. */
+function settingsView(){
+  var season=window.ForgeSession&&window.ForgeSession.seasonActions?window.ForgeSession.seasonActions():'';
+  return window.SuiteSettings.html({
+    sync:true,
+    widgets:'<button type="button" data-glance-connect>Glance widget</button>',
+    reminders:true,
+    backup:'<button type="button" data-act="export">Export workouts</button>'
+      +'<button type="button" data-act="import">Import workouts</button>'
+      +'<button type="button" data-goal-action="backup">Back up goal plans</button>'
+      +'<button type="button" data-goal-action="import">Restore goal plans</button>'
+      +'<input type="file" id="importFile" accept="application/json,.json" hidden/>'
+      +'<p class="suite-settings-fine">Workouts and goal plans are saved in this browser only. Export now and then to keep a copy, or to move to another device.</p>',
+    reset:season+'<button type="button" data-act="reset">Clear training log</button>'
+  },{app:'The Forge',notes:{widgets:'Send your weekly workout count to the Glance widget on your Home Screen.',reset:'A new season restarts your season totals and keeps every workout. Clearing the log deletes your saved workouts on this device.'}});
+}
+if(window.SuiteSettings){
+  window.SuiteSettings.register({
+    open:function(){ if(!state.settingsOpen){ state.settingsReturn=window.scrollY||0; } state.settingsOpen=true; render(); window.scrollTo({top:0,behavior:"instant"}); },
+    close:function(){ if(!state.settingsOpen) return; state.settingsOpen=false; render(); window.scrollTo({top:state.settingsReturn||0,behavior:"instant"}); },
+    isOpen:function(){ return !!state.settingsOpen; }
+  });
+  /* Any page change leaves Settings. */
+  window.addEventListener("hashchange",function(){ if(state.settingsOpen){ state.settingsOpen=false; render(); } });
+  document.addEventListener("click",function(e){ if(state.settingsOpen&&e.target.closest&&e.target.closest("#atlas-page-navigation [data-page-key],#atlas-page-menu [data-page-key]")){ state.settingsOpen=false; render(); } },true);
 }
 function render(){
   var st=stats(), h='';
@@ -1381,6 +1405,7 @@ function render(){
   h+='<div style="display:flex;align-items:center;gap:9px;min-width:0"><span style="color:#f0683e;font-size:15px;line-height:1">\u2692</span><span class="appbar-title">The Forge</span></div>';
   h+='<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">';
   h+='<span class="appbar-pill"><span class="mono" style="font-size:12.5px;font-weight:700;color:#f6d0be">'+st.thisWeek+'</span><span style="font-size:12px;color:#9aa2c0;letter-spacing:.08em">THIS WK</span></span>';
+  if(window.SuiteSettings) h+=window.SuiteSettings.gearHTML();
   h+='</div></div>';
 
   if(state.handoff){
@@ -1392,7 +1417,9 @@ function render(){
       +'</div>';
   }
   var workout=routedWorkout();
-  if(workout){
+  if(state.settingsOpen&&window.SuiteSettings){
+    h+=settingsView();
+  }else if(workout){
     h+='<div id="forge-goals"></div>';
     h+='<div class="forge-split-grid" aria-label="'+esc(workout.tag)+' workout">'+dayCard(workout,true)+'</div>';
   }else{
@@ -1663,7 +1690,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=43feca2359f9"></script>
+<script src="shared/forge-goals.js?v=5be22ef1cffe"></script>
 <script src="shared/glance-summary.js?v=d3331dad1355" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>

@@ -353,3 +353,9 @@ html[data-atlas-app="atlas-hub"] body{margin:0;font:400 16px/1.45 var(--ax-font)
 [data-atlas-app="atlas-hub"] #atlas .atlas-appearance-trigger>span{font-size:0!important;width:20px;height:20px;display:block;border-radius:50%;border:2px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 @media (max-width:759px){#atlas #hub-greeting{font-size:1.3rem!important}#atlas .ax-hello{flex-wrap:wrap;gap:2px 10px}}
 #atlas .cap:focus-visible,#atlas .pin:focus-visible{outline:none!important;box-shadow:none!important}
+
+/* Settings gear sits with the appearance switch; the backup lives on the Settings page. */
+#atlas .hub-toolbar .suite-settings-gear{order:2;flex:none;margin-left:auto;background:var(--card);border:1px solid var(--line-strong);color:var(--ink)}
+#atlas .hub-toolbar:has(.suite-settings-gear) .atlas-appearance-trigger{margin-left:0}
+.suite-settings-page .atlas-backup{width:100%}
+.suite-settings-page .atlas-backup .vault{margin-top:8px}

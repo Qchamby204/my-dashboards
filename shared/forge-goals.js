@@ -147,7 +147,7 @@
       const p=plan(c.id),n=M.next(p),count=Object.keys(p.completed).length;
       const started=Object.keys(p.done).length>0;
       return `<button type="button" class="fg-card fg-${c.color}" data-goal-action="open" data-goal="${c.id}" ${blocked?'disabled':''}><span class="fg-card-top"><span>${esc(c.title)}</span><span class="fg-badge">${c.phase}</span></span><strong class="fg-target">${esc(c.target)} <small>${esc(c.unit)}</small></strong><span class="fg-metric">${esc(M.metric(c.id,p))}</span><span class="fg-progress" role="progressbar" aria-label="${c.title} sessions saved" aria-valuemin="0" aria-valuemax="16" aria-valuenow="${count}"><span style="width:${count/16*100}%"></span></span><span class="fg-card-bottom"><span>${count}/16 sessions</span><span>${n?`Week ${n.week+1} · ${n.day==='d1'?'A':'B'}`:'Block logged'}</span></span><span class="fg-card-cta">${c.id===data.goal?'Continue chosen plan':started?'Continue':'Open plan'} <span aria-hidden="true">↗</span></span></button>`;
-    }).join('')}</div><details class="fg-week-guide-disclosure"><summary>Weekly training guide</summary>${suggestedWeek()}</details>${recent()}${gymHistory()}<div class="fg-backup-row">${button('Back up goals','backup')}${button('Restore goal backup','import')}</div></details>`;
+    }).join('')}</div><details class="fg-week-guide-disclosure"><summary>Weekly training guide</summary>${suggestedWeek()}</details>${recent()}${gymHistory()}${window.SuiteSettings?'':`<div class="fg-backup-row">${button('Back up goals','backup')}${button('Restore goal backup','import')}</div>`}</details>`;
   }
   function gymHistory(){
     const groups=Object.entries(data.gymPlans||{}).filter(([,p])=>Object.keys(p.done).length||p.draft);

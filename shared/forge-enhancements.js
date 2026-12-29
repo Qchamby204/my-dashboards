@@ -188,8 +188,10 @@
         const t=Date.parse(date);return t>=(mark?Date.parse(mark.started)+1:SEASON_START)&&t<=Math.min(Date.now(),SEASON_END);
       }).length;
       const count=seasonSessions().length;
-      return '<section class="fg-home" aria-label="Training season"><h2>Training season</h2><p>Since '+SEASON_START_ISO+' · '+count+' regular workout'+(count===1?'':'s')+' · '+goals+' goal session'+(goals===1?'':'s')+'</p><button type="button" class="btn" data-training-season="reset">Reset season</button> '+(mark?'<button type="button" class="btn" data-training-season="undo">Undo last reset</button>':'')+'</section>';
+      return '<section class="fg-home" aria-label="Training season"><h2>Training season</h2><p>Since '+SEASON_START_ISO+' · '+count+' regular workout'+(count===1?'':'s')+' · '+goals+' goal session'+(goals===1?'':'s')+'</p>'+(window.SuiteSettings?'':seasonActions())+'</section>';
     }
+    // Reset season lives on the Settings page; the panel keeps only the season's totals.
+    function seasonActions(){return '<button type="button" class="btn" data-training-season="reset">Start a new season</button> '+(seasonRecord()?'<button type="button" class="btn" data-training-season="undo">Undo last season reset</button>':'');}
     function changeSeason(undo){
       if(blocked||busy||pendingLog||failed.size){toast('Finish saving your workout first.');return;}
       const before=JSON.stringify(state.season);
@@ -375,7 +377,7 @@
     document.addEventListener('visibilitychange',()=>{tickTimer();wakeRetryAt=0;keepAwake();});window.addEventListener('pageshow',()=>{wakeRetryAt=0;keepAwake();tickTimer();const clock=document.getElementById('liveClock');if(clock&&state.live)clock.textContent=liveElapsed();});window.addEventListener('beforeunload',e=>{if(failed.size||pending.size||busy||pendingLog){e.preventDefault();e.returnValue='';}});window.addEventListener('resize',measure);window.visualViewport?.addEventListener('resize',measure);
     if(window.ResizeObserver)new ResizeObserver(measure).observe(timerBox);
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
-    window.ForgeSession=Object.freeze({seasonPanel,changeSeason,confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
+    window.ForgeSession=Object.freeze({seasonPanel,seasonActions,changeSeason,confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
     if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=79a53159fe67',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();

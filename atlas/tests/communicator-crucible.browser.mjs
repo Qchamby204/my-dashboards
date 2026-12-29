@@ -75,7 +75,7 @@ try{
  for(const id of ['workflow','method','arc','cadence','blocks','arsenal','statements']){await page.locator('#communicator-reference').selectOption(id);await overflow();}
  await page.setViewportSize({width:844,height:390});await overflow();await page.screenshot({path:output+'/landscape.png'});
  await page.setViewportSize({width:390,height:844});
- await nav('Progress');
+ await page.locator('.appbar .suite-settings-gear').click();
  await page.evaluate(()=>{globalThis.qaBefore=JSON.stringify(S.reps);globalThis.qaDraft=JSON.stringify(Store.dump().practiceDraft);});
  await page.setInputFiles('#importFile',{name:'crucible.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({tool:'crucible',schemaVersion:2,state:{checks:{'stmt::l3_test':true},notes:{'2020-01-01':'Imported legacy note'},tab:'today'}}))});
  await page.locator('#uiDlg').getByRole('button',{name:'Import investing progress',exact:true}).click();

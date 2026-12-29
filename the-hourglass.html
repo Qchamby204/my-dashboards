@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html class="atlas-neumo" data-atlas-app="the-hourglass" lang="en">
 <head>
-<script src="shared/atlas-cloud.js?v=dc65c678bc99"></script>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
 <script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"b6e0b33f6321","atlas-refinements.css":"0336bd972a03","atlas-refinements.js":"810719e1cc3f"}</script>
+<link rel="stylesheet" href="shared/suite-settings.css?v=6e1d37efdc06">
+<script src="shared/suite-settings.js?v=60fbdc589283"></script>
+<script src="shared/atlas-cloud.js?v=38511730a4fc"></script>
 <script src="shared/record-guard.js?v=f6acb277f94b"></script>
 <meta charset="utf-8"/>
 <meta name="hourglass-build" content="2f42670b6b3f">
@@ -125,7 +127,7 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=55d2d9506e0f"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=7fe4671b2777" defer></script>
-<script src="shared/hourglass-hud.js?v=0534e380bf03" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=7c2731f0347f">
+<script src="shared/hourglass-hud.js?v=0534e380bf03" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=f98a45f3716c">
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
@@ -546,6 +548,7 @@ function render(){
     +'<a href="index.html" class="homebtn" aria-label="The Atlas" title="The Atlas">\u2302</a>'
     +'<div style="min-width:0"><div class="appbar-title">The Hourglass</div><div class="appbar-sub">Your Time</div></div></div>';
   h+='<span class="appbar-pill">'+comma(weeksLeft())+' <span style="font-size:9px;color:var(--dim);font-weight:400">weeks left</span></span>';
+  if(window.SuiteSettings) h+=window.SuiteSettings.gearHTML();
   h+='</div>';
 
   if(activeTab==="weeks")   h+=hourglassOverview()+viewWeeks();
@@ -1278,15 +1281,6 @@ function viewSetup(){
   h+='<button class="addbtn" id="addComp" style="margin-top:11px">+ Add a bond</button>';
   h+='</div>';
 
-  /* connections: the Home Screen widget and sync sit together, apart from the dates */
-  h+='<div class="panel fadeUp hourglass-connections"><div class="eyebrow" style="margin-bottom:4px">Connections</div>'
-    +'<div style="font-size:10.5px;color:var(--dim);line-height:1.5;margin-bottom:6px">Put your weeks on your Home Screen with a widget, or keep this device in sync.</div>'
-    +'<button class="btn line sm" type="button" data-glance-connect style="width:100%;min-height:44px;margin-top:6px">Glance widget</button>'
-    +'<button class="btn line sm" type="button" data-atlas-cloud-open style="width:100%;min-height:44px;margin-top:8px">Cloud sync</button></div>';
-
-  h+='<div class="panel fadeUp" style="border-color:rgba(240,98,138,.25)">';
-  h+='<button class="btn line sm" id="resetAll" style="width:100%;color:var(--rose);border-color:rgba(240,98,138,.35)">Reset everything</button>';
-  h+='</div>';
   return h;
 }
 
@@ -1349,14 +1343,27 @@ function wire(){
     };
   });
   var ra=document.getElementById("resetAll");
-  if(ra) ra.onclick=function(){
+  if(ra) ra.onclick=resetEverything;
+}
+/* ===================== SETTINGS =====================
+   Widgets, sync, backup and reset sit on the shared Settings page, opened from the gear. */
+function resetEverything(){
+    if(window.SuiteSettings) window.SuiteSettings.close();
     uiConfirm("Reset the Hourglass?","This clears your dates and milestones back to the defaults.","Reset",function(){
       var snap=JSON.stringify(S);
       S=JSON.parse(JSON.stringify(DEF)); S.created=new Date().toISOString().slice(0,10); save(); render();
       toast("Reset","Undo",function(){ S=JSON.parse(snap); save(); render(); });
     }, true);
-  };
 }
+function settingsHTML(){
+  return window.SuiteSettings.html({
+    sync:true,
+    widgets:'<button type="button" data-glance-connect>Glance widget</button><button type="button" data-perspective-widget>Perspective widget</button>',
+    backup:'<button type="button" data-hourglass-action="backup">Download backup</button><button type="button" data-hourglass-action="restore">Restore backup</button><input type="file" accept="application/json" data-hourglass-restore hidden><p class="suite-settings-fine">Your dates, milestones and bonds are saved in this browser only. Download a backup now and then to keep a copy.</p>',
+    reset:'<button type="button" onclick="resetEverything()">Reset everything</button>'
+  },{app:'The Hourglass',notes:{widgets:'Glance shows your weeks on your Home Screen. Perspective counts the weeks to retirement and the time left with the people in your Bonds.',reset:'Clears your dates and milestones back to the defaults. You can undo right after.'}});
+}
+if(window.SuiteSettings) window.SuiteSettings.useSheet(settingsHTML);
 function refreshPill(){
   var pill=document.querySelector(".appbar-pill");
   if(pill) pill.innerHTML=comma(weeksLeft())+' <span style="font-size:9px;color:var(--dim);font-weight:400">weeks left</span>';

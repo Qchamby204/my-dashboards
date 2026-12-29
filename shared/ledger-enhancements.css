@@ -1913,12 +1913,6 @@ html[data-atlas-app="life-ledger"] .ledger-goal-value {color:var(--neo-muted);fo
 html[data-atlas-app="life-ledger"] .ledger-goals-done {display:block;width:100%;margin-top:14px;}
 html[data-atlas-app="life-ledger"] .ledger-goals-danger {margin-top:20px;padding-top:14px;border-top:1px solid var(--neo-line);}
 
-/* Cloud sync matches the page and stays with the record. Its attention notice still floats on every tab. */
-html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync {width:calc(100% - 24px);margin:16px auto 0!important;padding:8px 16px!important;border:1px solid var(--hud-edge,var(--neo-line))!important;border-radius:0!important;background:var(--neo-content-surface)!important;color:var(--neo-ink)!important;font:inherit!important;}
-html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync summary {display:flex;align-items:center;}
-html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync :is(button,input) {border:1px solid var(--neo-line)!important;background:var(--neo-surface)!important;color:var(--neo-ink)!important;}
-html.atlas-neumo[data-atlas-app="life-ledger"] #atlas-cloud-sync a {color:var(--neo-accent)!important;}
-html[data-atlas-app="life-ledger"]:is([data-ledger-view="today"],[data-ledger-view="timeline"],[data-ledger-view="achievements"]) #atlas-cloud-sync:not([open]) {display:none;}
 @media(forced-colors:active) {html[data-atlas-app="life-ledger"] :is(.ledger-week-pips>i[data-state="done"],.ledger-weekly-past>i[data-met="true"]) {background:CanvasText;forced-color-adjust:none;}}
 
 /* The page dock is only a holder for the pill; its own fill drew a dark block behind it. */

@@ -309,7 +309,7 @@ try{
   await p.locator('[data-action=edit-priorities]').click();await p.getByRole('button',{name:'Original order',exact:true}).click();await p.getByRole('button',{name:'Cancel',exact:true}).click();await settled();
   assert.deepEqual((await records()).topicOrder,ranked.topicOrder);
   // Export / preview / restore includes both the new progress and all existing notes.
-  await p.locator('[data-action=settings]:visible').first().click();const download=p.waitForEvent('download');await p.locator('[data-action=export-backup]').click();const backup=JSON.parse(readFileSync(await (await download).path(),'utf8'));
+  await p.locator('[data-suite-settings-open]:visible').first().click();const download=p.waitForEvent('download');await p.locator('[data-action=export-backup]').click();const backup=JSON.parse(readFileSync(await (await download).path(),'utf8'));
   await p.locator('#import-file').setInputFiles({name:'reading-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
   await p.locator('[data-action=confirm-import]').waitFor();p.once('dialog',d=>d.accept());await p.locator('[data-action=confirm-import]').click();assert.deepEqual((await records()).reading,backup.data.reading);assert.deepEqual((await records()).topicOrder,backup.data.topicOrder);assert.equal((await records()).progress[id].notes,backup.data.progress[id].notes);assert.equal((await records()).progress[id].status,'skipped');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no horizontal page overflow');
@@ -358,7 +358,7 @@ try{
   await p.locator('#library-search').fill('updated description');
   assert.equal(await p.locator('.catalogue-row .book-overview').innerText(),'An updated description.');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await p.locator('[data-action=settings]:visible').first().click();
+  await p.locator('[data-suite-settings-open]:visible').first().click();
   const exported=p.waitForEvent('download');await p.locator('[data-action=export-backup]').click();
   const copy=JSON.parse(readFileSync(await (await exported).path(),'utf8'));
   const added=copy.data.catalog.find(b=>b.title==='Local reading sample');

@@ -13,6 +13,7 @@ original=original.slice(0,original.indexOf('var DEFAULT_HCFG'))+'var DEFAULT_HCF
 original=original.slice(0,original.indexOf('var ACHV='))+'var ACHV=[];\n'+original.slice(original.indexOf('function iconSVG('));
 original=original.slice(0,original.indexOf('var SEED_METRICS='))+'var SEED_METRICS=[];\n'+original.slice(original.indexOf('var state={days:'));
 const enhancement=readFileSync(new URL('../../shared/ledger-enhancements.js',import.meta.url),'utf8');
+const suiteSettings=readFileSync(new URL('../../shared/suite-settings.js',import.meta.url),'utf8');
 const S='lifeledger:v2',D='lifeledger:drafts:v1',C='lifeledger:season:v1';
 const file=o=>({size:100,text:async()=>JSON.stringify(o)});
 const decode=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
@@ -126,7 +127,7 @@ async function boot({records={},blocked=false,width=390,realModel=false,nowISO='
   const context=vm.createContext({document,window,innerWidth:width,innerHeight:844,addEventListener:(...a)=>window.addEventListener(...a),performance:{now:()=>now},requestAnimationFrame:()=>++serial,cancelAnimationFrame(){},navigator:{},crypto:{randomUUID:()=> 'fixture-session-'+(++serial)},localStorage,Date:Clock,URL:BlobURL,URLSearchParams,location:{search:'',pathname:'/life-ledger.html'},history:{replaceState(){}},Blob,console,setTimeout:(fn,delay=0)=>{const id=++serial;timers.set(id,{fn,due:now+delay});return id;},clearTimeout:id=>timers.delete(id),setInterval:()=>++serial,clearInterval(){}});
   let legacyError;try{vm.runInContext(realModel?fullOriginal:original,context);for(let i=0;i<30;i++)await Promise.resolve();}catch(e){legacyError=e;}
   vm.runInContext(readFileSync(new URL('../../shared/ledger-day-timeline.js',import.meta.url),'utf8'),context);
-  vm.runInContext(readFileSync(new URL('../../shared/ledger-rhythm-core.js',import.meta.url),'utf8'),context);vm.runInContext(readFileSync(new URL('../../shared/ledger-rewards-core.js',import.meta.url),'utf8'),context);vm.runInContext(enhancement,context);for(let i=0;i<30;i++)await Promise.resolve();const run=s=>vm.runInContext(s,context),node=id=>ids.get(id);
+  vm.runInContext(readFileSync(new URL('../../shared/ledger-rhythm-core.js',import.meta.url),'utf8'),context);vm.runInContext(readFileSync(new URL('../../shared/ledger-rewards-core.js',import.meta.url),'utf8'),context);context.MutationObserver=class{observe(){}};context.queueMicrotask=queueMicrotask;vm.runInContext(suiteSettings,context);vm.runInContext(enhancement,context);for(let i=0;i<30;i++)await Promise.resolve();const run=s=>vm.runInContext(s,context),node=id=>ids.get(id);
   return {run,node,document,window,context,api:window.LedgerDays,localStorage,storage,downloads,legacyError,
     at(date){now=new Date(date).getTime();},flush(){for(const [id,t]of [...timers])if(t.due<=now&&timers.delete(id))t.fn();},
     settle:async()=>{for(let i=0;i<30;i++)await Promise.resolve();},act(action,extra={}){const el=document.createElement('button');el.dataset={act:action,...extra};return node('app').emit('click',{target:el});},
@@ -679,14 +680,14 @@ test('extended achievements use saved totals, with no draft unlock or retroactiv
 });
 
 test('the active card accent and entered state follow the deck without writing saved progress',async()=>{
- const h=await boot({realModel:true}),bytes=h.storage.get(S);let frame=h.node('app').querySelector('.ledger-deck-frame');assert.equal(frame.dataset.entered,'false');h.run('state.draft[HABITS[0]]=1;render()');frame=h.node('app').querySelector('.ledger-deck-frame');assert.equal(frame.dataset.entered,'true');h.run('goCard(HABITS.indexOf("Read"))');assert.equal(h.node('app').querySelector('.ledger-deck-frame').dataset.entered,'false');assert.equal(h.storage.get(S),bytes);assert(h.node('ledger-reminder-tools').closest('#ledger-view-history'));
+ const h=await boot({realModel:true}),bytes=h.storage.get(S);let frame=h.node('app').querySelector('.ledger-deck-frame');assert.equal(frame.dataset.entered,'false');h.run('state.draft[HABITS[0]]=1;render()');frame=h.node('app').querySelector('.ledger-deck-frame');assert.equal(frame.dataset.entered,'true');h.run('goCard(HABITS.indexOf("Read"))');assert.equal(h.node('app').querySelector('.ledger-deck-frame').dataset.entered,'false');assert.equal(h.storage.get(S),bytes);assert.match(h.node('ledger-view-settings').textContent,/Export backup/);assert.doesNotMatch(h.node('ledger-view-history').textContent,/Export backup/);
 });
 
 test('History opens with a saved-record summary and keeps browsing and backup tools usable',async()=>{
  const rows=[{date:'2026-09-28',units:{Read:10},note:'A saved reflection'}],h=await boot({realModel:true,records:{[S]:JSON.stringify(rows)}}),before=h.storage.get(S);
  h.node('ledger-nav-progress').click();h.node('ledger-open-history').click();const hero=h.node('ledger-record-overview');assert(hero.isConnected);assert.match(hero.textContent,/1 saved day/);assert.match(hero.textContent,/Latest check-in/);
  hero.querySelectorAll('button').find(b=>b.textContent==='Browse saved days').click();assert.equal(h.node('ledger-history').open,true);
- hero.querySelectorAll('button').find(b=>b.textContent==='Backup tools').click();assert.equal(h.node('ledger-reminder-tools').open,true);assert.equal(h.storage.get(S),before);
+ hero.querySelectorAll('button').find(b=>b.textContent==='Backup and settings').click();assert.equal(h.node('ledger-view-settings').hidden,false);assert.match(h.node('ledger-view-settings').textContent,/Backup and restore/);assert.equal(h.storage.get(S),before);
 });
 test('Levels leads with its value constellation and keeps lifetime progress and rewards below',async()=>{
  const h=await boot({realModel:true});h.node('ledger-nav-progress').click();const pane=h.node('ledger-view-progress'),hero=h.node('ledger-lifetime-levels');

@@ -36,9 +36,6 @@ html[data-atlas-app="the-hourglass"] #app .hourglass-connections .btn+.btn {marg
 /* Tap brackets are for keyboards; on touch they jumped around the dock with every press. */
 @media(hover:none) {html[data-atlas-app="the-hourglass"] .hud-lock {display:none!important;}}
 
-/* Cloud sync opens from Setup; it no longer sits as a dark slab under every page, and it takes the page's own surface. */
-html[data-atlas-app="the-hourglass"] #atlas-cloud-sync:not([open]) {display:none!important;}
-html.atlas-neumo[data-atlas-app="the-hourglass"] #atlas-cloud-sync {background:var(--neo-content-surface,#fffaf2)!important;color:var(--neo-ink,#2b2318)!important;border-color:var(--neo-line,#d8cbb6)!important;font-family:var(--neo-font,system-ui)!important;}
 
 /* Outlined buttons keep a whole outline: the cut corners clipped their border into broken lines. */
 html.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] #app .btn.line {clip-path:none!important;border-radius:12px!important;}
