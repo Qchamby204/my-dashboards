@@ -56,6 +56,13 @@ test('results count each inquiry at every step it has reached',()=>{
   const f=plain(C.funnel(s));assert.deepEqual(f[0],{name:'YouTube',visits:4,steps:[2,1,1,0]});assert.equal(f[1].visits,9);assert.deepEqual(f[4].steps,[1,1,0,0]);
 });
 
+test('a daily run plans an episode and both Shorts every day, and survives a save',()=>{
+  const s=C.clean({schema:1,pieces:[{id:'a',kind:'episode',title:'Beds',text:'x',day:'2027-05-03',pillar:'Soil',tier:2}],settings:{startWeek:'2027-05-03',rhythm:'daily',pillars:['Soil','Seeds',3,'']}});
+  assert.equal(s.settings.rhythm,'daily');assert.deepEqual(plain(s.settings.pillars),['Soil','Seeds']);assert.equal(s.pieces[0].pillar,'Soil');
+  assert.equal(C.weekSlots(s,'2027-05-03').length,21);assert.deepEqual(plain(C.nextGap(s,'2027-05-03')),{kind:'story',day:'2027-05-03',pieces:[],week:'2027-05-03'});
+  assert.equal(C.clean({schema:1,settings:{rhythm:'hourly'}}).settings.rhythm,'weekly');assert.equal(C.weekSlots(C.blank(),'2027-05-03').length,4);
+});
+
 test('the Atlas backup covers the new Herald plan',()=>{
   const m=new Map([['herald:hub:v1',JSON.stringify(C.blank())]]);
   const store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),key:i=>[...m.keys()][i],get length(){return m.size;}};

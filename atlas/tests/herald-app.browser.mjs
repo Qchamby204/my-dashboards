@@ -42,6 +42,12 @@ try{
   await p.click('[data-act=reset]');await Promise.all([p.waitForEvent('load'),p.click('dialog.sheet [value=yes]')]);await p.waitForSelector('.next [data-act=load]');
   assert.equal(await saved(),null);assert.equal(await p.evaluate(()=>localStorage.getItem('herald:v1')),'earlier','the earlier records are left alone');
   await load({name:'backup.json',mimeType:'application/json',buffer:readFileSync(backup)});assert.deepEqual(await saved(),before,'a backup restores the same plan');
+  // A ninety-day run: one tap or arrow key on the wall picks a day, and a piece opens with its production package.
+  const run=await p.evaluate(()=>{const s=HeraldCore.blank(),from=HeraldCore.monday(HeraldCore.ymd(new Date()));s.settings={startWeek:from,rhythm:'daily',pillars:['Soil','Seeds','Tools','Visits','Stories']};for(let d=0;d<90;d++)for(const kind of ['episode','story','answer'])s.pieces.push({id:kind+d,kind,title:kind+' '+d,text:'Dig a small hole.',day:HeraldCore.addDays(from,d),pillar:s.settings.pillars[d%5],tier:1,parent:kind==='episode'?undefined:'episode'+d,src:{id:'G'}});return s;});
+  await p.goto(url+'#home');await p.locator('[data-suite-settings-open]:visible').first().click();{const [chooser]=await Promise.all([p.waitForEvent('filechooser'),p.click('#suite-settings-sheet [data-act=load]')]);await chooser.setFiles({name:'run.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'herald',library:[{id:'G',group:'Campaign',title:'Garden',parts:[['Shot list','Hands in the soil.']]}],state:run}))});}
+  await p.click('dialog.sheet [value=all]');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.length===270);
+  await p.focus('#wallmap');await p.keyboard.press('Home');await p.keyboard.press('ArrowRight');assert.match(await p.getAttribute('#wallmap','aria-valuetext'),/3 pieces/);assert.equal(await p.locator('#dayrow .item').count(),3);await audit('run');
+  await p.locator('#dayrow .item').first().click();await p.waitForSelector('#ptitle');assert.equal(await p.inputValue('#ptitle'),'episode 1');assert.equal(await p.locator('.set a').count(),3);await p.click('.pack summary');await audit('package');
   assert.deepEqual(errors,[]);await context.close();
  }
  console.log('The Herald walks end to end in '+engine);
