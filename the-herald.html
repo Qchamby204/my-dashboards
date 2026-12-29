@@ -313,7 +313,7 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 /* ── Constants ─────────────────────────────────────────────────────────── */
 (function(root){
 'use strict';
-const KEY='herald:hub:v1',SCHEMA=1;
+const KEY='herald:hub:v1',SCHEMA=2;
 const KINDS={
   episode:{name:'YouTube episode',short:'Episode',day:2,video:true,target:[240,600]},
   linkedin:{name:'LinkedIn post',short:'LinkedIn',day:3,video:false,target:null},
@@ -544,14 +544,15 @@ function makeSlides(p,cta){
 }
 
 /* ── State ─────────────────────────────────────────────────────────────── */
-const blank=()=>({schema:SCHEMA,pieces:[],posts:[],inquiries:[],weeks:{},brain:{sections:[],changes:[]},settings:{name:'',goal:'',milestone:'',milestoneTarget:1,cta:'',ctaUrl:'',startWeek:null,rhythm:'weekly',pillars:[]}});
+const blank=()=>({schema:SCHEMA,pieces:[],aside:[],posts:[],inquiries:[],weeks:{},brain:{sections:[],changes:[]},settings:{name:'',goal:'',milestone:'',milestoneTarget:1,cta:'',ctaUrl:'',startWeek:null,rhythm:'weekly',pillars:[]}});
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(+v)&&+v>=0?+v:0;
 const link=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:'';}catch{return '';}};
 function clean(v){
   if(!obj(v))throw Error('This is not a Herald record.');
   if((v.schema||1)>SCHEMA)throw Error('This record was saved by a newer Herald. Refresh the page first.');
   const s=blank(),list=k=>Array.isArray(v[k])?v[k].filter(x=>obj(x)&&typeof x.id==='string'):[];
-  s.pieces=list('pieces').filter(p=>KINDS[p.kind]).map(p=>({...p,title:str(p.title,400),text:str(p.text,60000),hook:str(p.hook,600),day:isDay(p.day)?p.day:null,minutes:{write:num(p.minutes?.write),film:num(p.minutes?.film),edit:num(p.minutes?.edit)},live:obj(p.live)&&link(p.live.url)?{...p.live,url:link(p.live.url),date:isDay(p.live.date)?p.live.date:ymd(new Date())}:undefined}));
+  const pieces=k=>list(k).filter(p=>KINDS[p.kind]).map(p=>({...p,title:str(p.title,400),text:str(p.text,60000),hook:str(p.hook,600),day:isDay(p.day)?p.day:null,minutes:{write:num(p.minutes?.write),film:num(p.minutes?.film),edit:num(p.minutes?.edit)},live:obj(p.live)&&link(p.live.url)?{...p.live,url:link(p.live.url),date:isDay(p.live.date)?p.live.date:ymd(new Date())}:undefined}));
+  s.pieces=pieces('pieces');const here=new Set(s.pieces.map(p=>p.id));s.aside=pieces('aside').filter(p=>!here.has(p.id));
   s.posts=list('posts').filter(p=>link(p.url)&&isDay(p.date)).map(p=>({...p,title:str(p.title,400),url:link(p.url),views:p.views==null?null:num(p.views)}));
   s.inquiries=list('inquiries').filter(q=>isDay(q.date));
   if(obj(v.weeks))for(const [k,w] of Object.entries(v.weeks))if(isDay(k)&&obj(w))s.weeks[k]={visitsYouTube:num(w.visitsYouTube),visitsLinkedIn:num(w.visitsLinkedIn),note:str(w.note,2000)};
@@ -560,7 +561,7 @@ function clean(v){
   s.settings.milestoneTarget=Math.max(1,num(v.settings?.milestoneTarget)||1);s.settings.startWeek=isDay(v.settings?.startWeek)?monday(v.settings.startWeek):null;s.settings.rhythm=v.settings?.rhythm==='daily'?'daily':'weekly';s.settings.pillars=(Array.isArray(v.settings?.pillars)?v.settings.pillars:[]).filter(x=>typeof x==='string'&&x).slice(0,5);
   return s;
 }
-const isEmpty=s=>!s.pieces.length&&!s.posts.length&&!s.inquiries.length&&!s.brain.sections.length;
+const isEmpty=s=>!s.pieces.length&&!s.aside?.length&&!s.posts.length&&!s.inquiries.length&&!s.brain.sections.length;
 function readFile(name,text){
   const t=text.trimStart();
   if(t.startsWith('<')){const library=parseLibraryHTML(text);if(!library.length)throw Error('No library entries were found in '+name+'.');return {library};}
@@ -569,10 +570,16 @@ function readFile(name,text){
   const out={};if(Array.isArray(v.library)&&v.library.length)out.library=cleanLibrary(v.library);if(v.state)out.state=clean(v.state);
   if(!out.library&&!out.state)throw Error(name+' has nothing to load.');return out;
 }
+/* Drafts from before the campaign that share its dates. Anything posted, or started by hand, stays in the plan. */
+function olderDrafts(s){const first=s.pieces.filter(p=>p.pillar&&p.createdAt).map(p=>p.createdAt).sort()[0];return first?s.pieces.filter(p=>!p.pillar&&p.src&&!p.live&&p.createdAt<first):[];}
+/* Set aside means out of the plan and every count, with the words, edits and dates kept. */
+function setAside(s,ids){const on=new Set(ids);s.aside.push(...s.pieces.filter(p=>on.has(p.id)));s.pieces=s.pieces.filter(p=>!on.has(p.id));}
+function putBack(s,ids){const on=new Set(ids);s.pieces.push(...s.aside.filter(p=>on.has(p.id)));s.aside=s.aside.filter(p=>!on.has(p.id));}
 /* Adding a file never changes work that is already here: what is missing comes in, what is here stays. */
 function combine(cur,add){
-  const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0},have=new Map(s.pieces.map(p=>[p.id,p])),was=new Map(cur.pieces.map(p=>[p.id,p]));
+  const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0},all=v=>[...v.pieces,...(v.aside||[])],have=new Set(all(s).map(p=>p.id)),was=new Map(all(cur).map(p=>[p.id,p]));
   for(const p of inn.pieces){if(!have.has(p.id)){s.pieces.push(p);n.added++;}else if(fingerprint(was.get(p.id))===fingerprint(p))n.same++;else n.kept++;}
+  s.aside.push(...inn.aside.filter(p=>!have.has(p.id)));
   for(const k of ['posts','inquiries']){const ids=new Set(s[k].map(x=>x.id));s[k].push(...inn[k].filter(x=>!ids.has(x.id)));}
   for(const [k,w] of Object.entries(inn.weeks))s.weeks[k]??=w;
   if(!s.brain.sections.length)s.brain=inn.brain;
@@ -586,7 +593,7 @@ function claudeBrief(p,state){
   const b=state.brain.sections.map(s=>'## '+s.title+'\n'+s.lines.map(l=>'- '+l).join('\n')).join('\n\n');
   return ['Help me improve this '+KINDS[p.kind].name+'. Keep my meaning and every figure as it is. If a figure or rule needs checking, say so instead of changing it. Return the full revised words, then a short list of what you changed.',b&&'# About me and my content\n\n'+b,'# '+p.title,p.hook&&'Opening line: '+p.hook,p.text||p.brief].filter(Boolean).join('\n\n');
 }
-root.HeraldCore={KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,combine,combineLibrary,claudeBrief};
+root.HeraldCore={KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
 })(typeof window==='undefined'?globalThis:window);
 </script>
 <script>
@@ -706,12 +713,13 @@ VIEWS.home=()=>{
   else hero='<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Next up</p><h2>Pick what goes out next</h2></div></div><p>Your plan is clear. Choose a script and The Herald lays out the episode, two Shorts and the LinkedIn post.</p><div class="row"><a class="btn go" href="#library">Open the library</a></div>'+lineup()+'</section>';
   function lineup(){return '<div class="line-up"><h3 class="eyebrow">'+(daily?(lineDay===t?'Today and tomorrow':'Going out '+fmt(lineDay,{weekday:'long',month:'long',day:'numeric'})):startsLater?'Week of '+fmt(week,{month:'long',day:'numeric'}):'This week')+'</h3><div style="margin-top:4px">'+shown.map(s=>(s.pieces.length?s.pieces:[null]).map(p=>slotRow(p,s)).join('')).join('')+'</div></div>';}
   const qualified=state.inquiries.filter(q=>['qualified','funded'].includes(q.stage)).length,target=state.settings.milestoneTarget;
-  return (blank?'':'<nav class="row only-phone" aria-label="More" style="margin-bottom:14px"><a class="btn" href="#film">Film'+(c.film?' · '+c.film:'')+'</a><a class="btn" href="#slides">Slides</a><a class="btn" href="#brain">Brain</a></nav>')+'<div class="stack">'+(blank?'<div class="desk first">'+hero+signal+'</div>':(guideShut?'':guide())+'<div class="desk">'+signal+hero+'</div>')+(blank?'':
+  return (blank?'':'<nav class="row only-phone" aria-label="More" style="margin-bottom:14px"><a class="btn" href="#film">Film'+(c.film?' · '+c.film:'')+'</a><a class="btn" href="#slides">Slides</a><a class="btn" href="#brain">Brain</a></nav>')+'<div class="stack">'+olderNote()+(blank?'<div class="desk first">'+hero+signal+'</div>':(guideShut?'':guide())+'<div class="desk">'+signal+hero+'</div>')+(blank?'':
   '<form class="make" data-form="make"><label class="sr" for="make">What do you want to make?</label><input id="make" name="q" value="'+esc(ui.make)+'" placeholder="What do you want to make?" autocomplete="off"><label class="sr" for="makekind">Format</label><select id="makekind" name="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(ui.makeKind===k?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select><button class="btn go">Start it</button></form><div class="known" id="known"></div>')+
   (r?runCard(r,t):'')+
   (blank?'':'<div class="two"><section class="panel"><p class="eyebrow">First milestone</p><h2>'+esc(state.settings.milestone||'First qualified inquiry')+'</h2><p class="sub">'+(state.settings.goal?esc(state.settings.goal):'Set your goal in Settings.')+'</p><p style="margin-top:14px"><span class="big">'+qualified+'</span> of '+target+'</p><div class="meter" aria-hidden="true"><i style="width:'+Math.min(100,qualified/target*100)+'%"></i></div><div class="row" style="margin-top:14px">'+btn('inquiry','Log an inquiry')+'</div></section>'+gapCard(t)+'</div>'+
   '<section class="panel"><p class="eyebrow">Out in the world</p><h2>What you’ve posted</h2>'+wall(8)+'</section>')+'</div>';
 };
+function olderNote(){const a=C.olderDrafts(state);return a.length?'<section class="panel" id="older"><h2>'+plural(a.length,'older draft')+(a.length===1?' shares':' share')+' dates with your campaign</h2><p class="sub">Take '+(a.length===1?'it':'them')+' out of the plan and keep the words. You can put '+(a.length===1?'it':'them')+' back any time.</p><div class="row" style="margin-top:12px">'+btn('older','Take '+(a.length===1?'it':'them')+' out','go')+'</div></section>':'';}
 function runCard(r,t){
   const c=Object.fromEntries(STAGES.map(([k])=>[k,0]));for(const p of r.all)c[C.stage(p)]++;
   const day=Math.round((C.toDate(t)-C.toDate(r.first))/864e5)+1,live=c.posted,names=pillars(),pct=Math.round(live/r.all.length*100)||0,soon=1-day;
@@ -761,12 +769,18 @@ function known(){
 AFTER.home=()=>{known();wallMap();horn();};
 
 /* ── Scripts ── */
+const asideLink=()=>state.aside.length?'<p style="margin:14px 0 0"><a class="btn" href="#scripts/aside">Set aside · '+state.aside.length+'</a></p>':'';
+function asideView(){
+  const a=[...state.aside].sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999'));
+  return top('Set aside',a.length?plural(a.length,'draft')+' out of your plan. The words and your edits are kept here.':'Nothing is set aside.','<a class="btn" href="#scripts">Back to my scripts</a>')+(a.length?'<section class="panel pack">'+a.map(p=>'<details data-aside="'+esc(p.id)+'"><summary>'+esc(p.title||'Untitled')+' · '+KINDS[p.kind].short+'</summary><p class="sub">'+(p.day?'Was planned for '+fmt(p.day,{weekday:'long',month:'long',day:'numeric'}):'Had no day')+'</p><pre>'+esc(p.text.trim()||p.brief||'No words yet.')+'</pre><div class="row">'+btn('putback','Put it back','',{id:p.id})+btn('copyaside','Copy the words','text',{id:p.id})+'</div></details>').join('')+'<div class="row" style="margin-top:14px">'+btn('putbackall','Put all '+a.length+' back')+'</div></section>':'');
+}
 VIEWS.scripts=id=>{
+  if(id==='aside')return asideView();
   const p=find(id),q=ui.find.trim().toLowerCase(),names=pillars(),opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(n)+'</option>';
   const list=state.pieces.filter(x=>(ui.stage==='all'||C.stage(x)===ui.stage)&&(ui.pillar==='all'||x.pillar===ui.pillar||x.kind===ui.pillar||ui.pillar===LOOSE&&loose(x))&&(!q||(x.title+' '+(x.code||'')+' '+x.text).toLowerCase().includes(q))).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
   const at=p?list.indexOf(p):-1,part=list.slice(0,Math.max(60*ui.more,at+30)),num=f=>' ('+nf(state.pieces.filter(f).length)+')',groups=new Map();for(const x of part){const k=x.day?C.monday(x.day):'';(groups.get(k)||groups.set(k,[]).get(k)).push(x);}
-  const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+opt('all','Every step',ui.stage)+STAGES.map(([k,n])=>opt(k,n+num(x=>C.stage(x)===k),ui.stage)).join('')+'</select><label class="sr" for="pillarpick">Kind</label><select class="input" id="pillarpick" data-change="pillar">'+opt('all','Every kind',ui.pillar)+(names.length?'<optgroup label="Subject">'+names.map(n=>opt(n,n+num(x=>x.pillar===n),ui.pillar)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num(loose),ui.pillar):'')+'</optgroup>':'')+'<optgroup label="Format">'+KIND_ORDER.map(k=>opt(k,KINDS[k].name+num(x=>x.kind===k),ui.pillar)).join('')+'</optgroup>'+'</select><p class="sub" role="status" style="margin:0">'+(list.length===state.pieces.length?'All '+plural(list.length,'script'):list.length+' of '+plural(state.pieces.length,'script'))+'</p></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show all','text'):'')+'</section>';
-  return top(p?KINDS[p.kind].name:'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.',(p?'<a class="btn only-phone" href="#scripts">All scripts</a>':''))+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
+  const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+opt('all','Every step',ui.stage)+STAGES.map(([k,n])=>opt(k,n+num(x=>C.stage(x)===k),ui.stage)).join('')+'</select><label class="sr" for="pillarpick">Kind</label><select class="input" id="pillarpick" data-change="pillar">'+opt('all','Every kind',ui.pillar)+(names.length?'<optgroup label="Subject">'+names.map(n=>opt(n,n+num(x=>x.pillar===n),ui.pillar)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num(loose),ui.pillar):'')+'</optgroup>':'')+'<optgroup label="Format">'+KIND_ORDER.map(k=>opt(k,KINDS[k].name+num(x=>x.kind===k),ui.pillar)).join('')+'</optgroup>'+'</select><p class="sub" role="status" style="margin:0">'+(list.length===state.pieces.length?'All '+plural(list.length,'script'):list.length+' of '+plural(state.pieces.length,'script'))+'</p></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show all','text'):'')+asideLink()+'</section>';
+  return top(p?KINDS[p.kind].name:'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.'+(state.aside.length?' '+nf(state.aside.length)+' set aside.':''),(p?'<a class="btn only-phone" href="#scripts">All scripts</a>':state.aside.length?'<a class="btn" href="#scripts/aside">See the '+state.aside.length+' set aside</a>':''))+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
 };
 const links=t=>esc(t).replace(/https:\/\/[^\s<)]+[^\s<).,;]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
 const CUE=/^(?:\d{2}\s+\S|[A-Z0-9][A-Z0-9 &'’-]*\s*[|·]\s|\[|Approx\.\s*\d+ words|EPISODE \d+)/;
@@ -993,6 +1007,10 @@ const ACT={
   approve(d){const p=find(d.id),s=sheet('Record the approval','<label class="field">Reference or approver’s role<input name="ref" placeholder="For example: review ticket number"></label><label class="field">Approved on<input type="date" name="at" value="'+today()+'" max="'+today()+'" required></label><div class="row"><button class="btn go" value="yes">Record it</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>','This records an approval your firm already gave. It doesn’t replace their record.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;p.approval={status:'approved',sentAt:p.approval?.sentAt,at:$('[name=at]',s).value||today(),ref:$('[name=ref]',s).value.trim(),hash:C.fingerprint(p)};save();render();});},
   filmed(d){find(d.id).filmed=today();save();render();},cut(d){find(d.id).cut=today();save();render();toast('Ready to post.');},live:d=>liveSheet(find(d.id)),
   prompt:d=>prompter(find(d.id)),
+  older(){const a=C.olderDrafts(state),n=a.length;ask('Take '+plural(n,'older draft')+' out of the plan?','Your plan will hold '+plural(state.pieces.length-n,'script')+'. The '+(n===1?'draft stays':n+' drafts stay')+' under Scripts, Set aside, with any edits you made.','Take '+(n===1?'it':'them')+' out',()=>{C.setAside(state,a.map(p=>p.id));if(save()){ui.pillar='all';ui.monthSet=false;render();toast(plural(n,'draft')+' set aside. Your plan has '+plural(state.pieces.length,'script')+'.');}});},
+  putback(d){C.putBack(state,[d.id]);if(save()){ui.monthSet=false;render();toast('Back in your plan.');}},
+  putbackall(){const n=state.aside.length;C.putBack(state,state.aside.map(p=>p.id));if(save()){ui.monthSet=false;go('scripts');toast(plural(n,'draft')+' back in your plan.');}},
+  copyaside(d){const p=state.aside.find(x=>x.id===d.id);copy(p.text||p.brief||p.title);},
   delete(d){const p=find(d.id);ask('Remove this piece?','Its edits, approval and time go with it. The library original stays.','Remove it',()=>{state.pieces=state.pieces.filter(x=>x!==p);save();go('scripts');},true);},
   week(d){
     let w=state.settings.startWeek&&state.settings.startWeek>today()?state.settings.startWeek:C.monday(today());if(w<today())w=C.addDays(w,7);while(C.weekSlots(state,w).some(s=>s.pieces.length))w=C.addDays(w,7);
