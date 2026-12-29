@@ -107,6 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
+<link rel="stylesheet" href="shared/forge-home.css?v=2f78b50558af">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -754,7 +755,7 @@ function dayCard(d,standalone){
   var head=standalone?'h2':'button';
   h+='<'+head+(standalone?' tabindex="-1"':' type="button" aria-label="'+esc(d.tag)+' workout" aria-expanded="'+open+'"')+' class="forge-day-heading">';
   h+='<span style="width:46px;height:46px;border-radius:13px;flex-shrink:0;background:radial-gradient(circle at 30% 25%,'+d.accent+'33,#14172400);border:1px solid '+d.accent+'66;display:grid;place-items:center"><span class="cinzel" style="font-size:18px;color:'+d.accent+';font-weight:700">'+esc(d.tag[0])+'</span></span>';
-  h+='<span style="flex:1;min-width:0"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="cinzel" style="font-size:15px;color:#eef0fb;font-weight:600">'+esc(d.tag)+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+count+' logged</span></span>';
+  h+='<span style="flex:1;min-width:0"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="cinzel" style="font-size:15px;color:#eef0fb;font-weight:600">'+esc(d.tag)+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+(!standalone&&SUGGESTED_DAY[d.key]?'<span class="forge-day-when">'+SUGGESTED_DAY[d.key]+'</span> ':'')+count+' logged</span></span>';
   h+='<span style="display:block;font-size:13px;color:#7c84a8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.title)+'</span></span>';
   if(!standalone) h+='<span style="color:#6f7798;font-size:18px;transform:rotate('+(open?"90":"0")+'deg);transition:transform .2s">\u203a</span>';
   h+='</'+head+'>';
@@ -1194,6 +1195,10 @@ function finishLive(){
 var state={progressionSettings:{},sessions:[],draft:{},openDay:null,swaps:{},swapOpen:null,plateOpen:false,bar:45,plateW:135,live:null,chartEx:null,prCel:null,order:{},openSections:{}};
 var app=document.getElementById("app");
 
+function homeTitle(title,sub){
+  return '<h2 class="forge-home-title">'+esc(title)+(sub?'<small>'+esc(sub)+'</small>':'')+'</h2>';
+}
+var SUGGESTED_DAY={PUSH:"Mon",LEGS:"Tue",PULL:"Thu",ENGINE:"Fri"};
 function section(key,title,accent,teaser,content){
   var open=!!(state.openSections&&state.openSections[key]);
   var h='<div class="panel" style="padding:0;overflow:hidden;margin-top:12px">';
@@ -1207,15 +1212,15 @@ function section(key,title,accent,teaser,content){
 }
 function forgeOverview(st){
   var h='';
-  h+='<div class="fadeUp" style="text-align:center;margin:2px 0 12px"><div style="font-size:13px;color:#7c84a8;font-style:italic;line-height:1.45">4-day split \u00b7 strength, power, conditioning</div></div>';
-
-  h+='<div class="eyebrow" style="margin:20px 2px 11px">Regular workouts \u00b7 tap a day to log</div><div class="forge-split-grid" style="display:flex;flex-direction:column;gap:11px">';
+  h+=homeTitle('Workouts','Tap a day to open it. Rest on Wednesday and the weekend.');
+  h+='<div class="forge-split-grid" style="display:flex;flex-direction:column;gap:11px">';
   PROGRAM.forEach(function(d){ h+=dayCard(d); });
   h+='</div>';
   h+='<div id="forge-goals"></div>';
 
   function tile(v,l){ return '<div style="flex:1;text-align:center;padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(120,130,180,.1)"><div class="mono" style="font-size:18px;color:#eef0fb;font-weight:700">'+v+'</div><div class="eyebrow" style="font-size:11px;margin-top:3px">'+l+'</div></div>'; }
-  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:14px"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This Week")+tile(st.weeksLeft,"Weeks Left")+'</div>';
+  h+=homeTitle('Training season');
+  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This Week")+tile(st.weeksLeft,"Weeks Left")+'</div>';
   var spct=Math.min(100,st.season/st.goal*100);
   h+='<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
     +'<span class="eyebrow" style="font-size:11px">'+(state.season?.current?'Season · '+SEASON_START_ISO+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31')+'</span>'
@@ -1230,14 +1235,8 @@ function forgeOverview(st){
 
   h+='<div id="forge-heat"></div>';
 
-  h+='<div class="eyebrow" style="margin:20px 2px 7px">Suggested week</div><div class="scroll-x" style="margin:0 -16px;padding:0 16px 4px"><div style="display:flex;gap:7px;min-width:min-content">';
-  [["Mon","PUSH"],["Tue","LEGS"],["Wed","Rest"],["Thu","PULL"],["Fri","ENGINE"],["Sat","Rest"],["Sun","Rest"]].forEach(function(p){
-    var d=dayBy(p[1]), ac=d?d.accent:"#4e5573", nm=d?d.tag:"Rest";
-    h+='<div style="flex:0 0 auto;min-width:74px;text-align:center;padding:9px 8px;border-radius:11px;background:rgba(255,255,255,.025);border:1px solid '+(d?ac+"44":"rgba(120,130,180,.12)")+'"><div class="eyebrow" style="font-size:11px;color:#6f7798">'+p[0]+'</div><div style="font-size:13px;color:'+(d?ac:"#6f7798")+';font-weight:600;margin-top:4px;line-height:1.1">'+esc(nm)+'</div></div>';
-  });
-  h+='</div></div>';
-
   var recArr=recordsList();
+  h+=homeTitle('History and tools');
   var logTeaser=st.total?(st.total+" session"+(st.total===1?"":"s")+(st.last?(" \u00b7 last "+daysAgo(st.last.date)):"")):"No sessions logged yet";
   h+=section("log","Training Log","#9aa2c0",logTeaser,workoutHistory());
   if(recArr.length){
@@ -1268,10 +1267,7 @@ function forgeOverview(st){
     });
     h+=section("cardio","Cardio \u00b7 Cumulative","#45c8d8",ct.week+" min this week \u00b7 "+hrs.toFixed(1)+" hrs all time",cb);
   }
-  var bs='padding:9px 14px;border-radius:10px;font-size:13px;color:#aab2d0;background:rgba(255,255,255,.03);border:1px solid rgba(120,130,180,.16);cursor:pointer';
-  h+='<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px">'
-    +'<button class="btn" data-act="plates" style="'+bs+';color:#f0b73e;border-color:rgba(240,183,62,.4)">\u2696 Gym plate calculator</button></div>';
-  h+='<div class="mono" style="text-align:center;margin-top:14px;font-size:12.5px;color:#4e5573">'+st.daysLeft+' days left in the year \u00b7 saved in this browser</div>';
+  h+='<div class="panel forge-tool-row" style="padding:0;overflow:hidden;margin-top:12px"><button class="btn tap" data-act="plates" style="width:100%;text-align:left;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;min-height:44px"><span style="min-width:0;flex:1"><span class="eyebrow" style="display:block;color:#f0b73e">Plate calculator</span><span style="display:block;font-size:13px;color:#8089a8;margin-top:3px">Load a gym bar to a target weight</span></span><span style="color:#f0b73e;font-size:19px;flex-shrink:0">\u203a</span></button></div>';
   h+='<div class="mono forge-app-links" style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><a href="life-ledger.html" style="color:#5d647f;text-decoration:none">Life Ledger</a><span style="color:#f0683e">\u2692 The Forge</span><a href="communication-trainer.html" style="color:#5d647f;text-decoration:none">Communicator</a></div>';
   return h;
 }
@@ -1303,6 +1299,21 @@ if(window.SuiteSettings){
   /* Any page change leaves Settings. */
   window.addEventListener("hashchange",function(){ if(state.settingsOpen){ state.settingsOpen=false; render(); } });
   document.addEventListener("click",function(e){ if(state.settingsOpen&&e.target.closest&&e.target.closest("#atlas-page-navigation [data-page-key],#atlas-page-menu [data-page-key]")){ state.settingsOpen=false; render(); } },true);
+}
+/* Home keeps one season card: the goal layer's season summary sits at the top of the
+   season totals instead of standing as a second card. Repeated when the goal layer repaints. */
+function homeLayout(){
+  var card=app.querySelector('.forge-season'), host=document.getElementById('forge-goals');
+  if(!card||!host) return;
+  var summary=host.querySelector(':scope > section.fg-home[aria-label="Training season"]');
+  if(!summary) return;
+  var old=card.querySelector(':scope > section.fg-home');
+  if(old) old.remove();
+  summary.classList.add('forge-season-summary');
+  card.prepend(summary);
+}
+if(typeof MutationObserver!=="undefined"){
+  new MutationObserver(function(list){ if(list.some(function(m){ return m.target.id==='forge-goals'; })) homeLayout(); }).observe(document.getElementById('app'),{childList:true,subtree:true});
 }
 function render(){
   var st=stats(), h='';
@@ -1340,6 +1351,7 @@ function render(){
   app.innerHTML=h;
   if(window.ForgeGoals)window.ForgeGoals.paint();
   if(window.ForgeHeat)window.ForgeHeat.paint();
+  homeLayout();
   if(state.live){ startLiveClock(); keepAwake(true); } else { stopLiveClock(); keepAwake(false); }
 }
 

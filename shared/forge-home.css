@@ -1,0 +1,18 @@
+/* Forge Home order: opening card, muscle heat, workout scores, workouts, goal plans,
+   training season, history and tools. One title style for every group. */
+html[data-atlas-app="workout-forge"] #app .forge-home-title{display:flex;flex-direction:column;gap:2px;margin:32px 4px 12px!important;font-size:1.25rem!important;line-height:1.2!important;font-weight:650!important;letter-spacing:-.015em!important;color:var(--neo-ink)!important}
+html[data-atlas-app="workout-forge"] #app .forge-home-title small{font-size:.875rem;font-weight:400;letter-spacing:0;color:var(--neo-muted,inherit);opacity:.85}
+html[data-atlas-app="workout-forge"] #app .fh-hero{margin:16px 0 0}
+html[data-atlas-app="workout-forge"] #app #forge-score-history{margin-top:16px}
+/* The season summary from the goal layer now opens the season card. */
+html[data-atlas-app="workout-forge"] #app .forge-season{display:flex;flex-direction:column}
+html[data-atlas-app="workout-forge"] #app .forge-season>.forge-season-summary{margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html[data-atlas-app="workout-forge"] #app .forge-season>.forge-season-summary h2{display:none}
+html[data-atlas-app="workout-forge"] #app .forge-season>.forge-season-summary p{margin:0;font-size:.875rem;color:var(--neo-muted,inherit)}
+/* Goal plans sit with the workouts they replace. */
+html[data-atlas-app="workout-forge"] #app #forge-goals .fg-optional-plans{margin-top:12px}
+/* The suggested day on each split card. */
+html[data-atlas-app="workout-forge"] #app .forge-day-when{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.75rem;line-height:1.5;opacity:.9}
+/* History and tools read as one list. */
+html[data-atlas-app="workout-forge"] #app .forge-tool-row button{box-shadow:none!important;border-radius:0!important}
+html[data-atlas-app="workout-forge"] #app .forge-app-links{margin-top:28px!important}
