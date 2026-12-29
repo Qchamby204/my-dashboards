@@ -88,3 +88,15 @@ test('the library piles hold every entry once, and only whole script sections co
   const e=(id,group,...parts)=>({id,group,title:id,parts:parts.map(p=>[p,'Words.'])}),lib=[e('1','Drafts','Recording script'),e('2','Drafts','Original text'),e('3','Mixed','Recording script'),e('4','Mixed','Notes'),e('5','Campaign','Shot list')];
   assert.deepEqual(plain(C.shelves(lib)).map(o=>[o.key,o.n]),[['notes',1],['scripts',2],['other',2]]);
 });
+
+test('older drafts leave the plan with their words kept, stay out when a file is added again, and can come back',()=>{
+  const old={id:'o',kind:'story',title:'Old',text:'My edit.',day:'2027-05-03',src:{id:'1'},createdAt:'2026-01-01T05:00:00.000Z'},add=C.blank();
+  add.pieces=[{...old,text:'First words.'},{id:'n',kind:'story',title:'New',text:'New.',day:'2027-05-03',pillar:'Soil',createdAt:'2026-01-01T16:00:00Z'}];
+  const s=C.clean({...C.blank(),pieces:[old,add.pieces[1],{...old,id:'hand',src:null},{...old,id:'late',createdAt:'2026-02-01T00:00:00Z'},{...old,id:'up',live:{url:'https://youtu.be/x',date:'2026-01-02'}}]});
+  assert.deepEqual(plain(C.olderDrafts(s).map(p=>p.id)),['o']);C.setAside(s,['o']);
+  const saved=C.clean(JSON.parse(JSON.stringify(s)));assert.equal(saved.pieces.length,4);assert.equal(saved.aside[0].text,'My edit.');assert.equal(C.olderDrafts(saved).length,0);
+  const again=C.combine(saved,add);assert.deepEqual([again.added,again.state.pieces.length,again.state.aside.length],[0,4,1]);assert.equal(again.state.aside[0].text,'My edit.');
+  assert.equal(C.combine(C.blank(),saved).state.aside.length,1);
+  C.putBack(saved,['o']);assert.equal(saved.aside.length,0);assert.equal(saved.pieces.find(p=>p.id==='o').day,'2027-05-03');
+  assert.deepEqual(plain(C.clean({schema:1,pieces:[]}).aside),[]);
+});
