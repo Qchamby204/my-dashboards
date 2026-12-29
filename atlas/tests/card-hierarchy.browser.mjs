@@ -51,12 +51,12 @@ try{
   async function open(file,hash=''){await p.goto(origin+'/'+file+'.html'+hash,{waitUntil:'domcontentloaded'});await settle(p);if(size!==16)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:'+size+'px!important}'});}
   await open('workout-forge');
   const goalChoices=p.locator('.fg-starting-point .fg-feature-footer');await goalChoices.waitFor({state:'visible'});
-  assert.deepEqual(await goalChoices.locator('button').allTextContents(),['Choose a workout','Workout scores','Optional goal plans']);
+  assert.deepEqual(await goalChoices.locator('button').allTextContents(),['Choose a workout']);
   assert(await goalChoices.locator('button').evaluateAll(ns=>{const rs=ns.map(n=>n.getBoundingClientRect());return rs.every((r,i)=>r.height>=52&&r.width>=44&&(!i||r.top>=rs[i-1].bottom+11||r.left>=rs[i-1].right+11));}),'Forge workout choices have full targets and separated rows');
   await capture(p,'forge-workout-choices',theme,w,size,p.locator('.fg-starting-point'));
   await coreChrome(p,'Forge',w,h);
 
-  await p.getByRole('button',{name:'Optional goal plans',exact:true}).click();
+  await p.locator('.fg-optional-plans>summary').click();
   assert(await p.locator('.fg-card').first().evaluate(n=>getComputedStyle(n).backgroundColor!==getComputedStyle(document.body).backgroundColor),'Forge goal records are distinct from the canvas');await capture(p,'forge-goal-record',theme,w,size,p.locator('.fg-card').first());
   const goalBytes=await p.evaluate(()=>localStorage.getItem('forge:goals:v1')),guide=p.locator('.fg-week-guide-disclosure');
   assert.equal(await guide.getAttribute('open'),null,'the weekly guide starts secondary');
@@ -69,7 +69,7 @@ try{
     const it=allItems(dayBy('PUSH')).find(it=>it.n==='Dumbbell bench press'),id=effId(it),name=it.n;
     const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
     state.sessions=[7,3].map(n=>({date:ago(n),type:'PUSH',items:{[id]:{name,feedback:'smooth',prescription:{name,sets:it.sets,reps:it.reps},sets:Array.from({length:it.sets},()=>({w:'50',r:'8'}))}}}));
-    state.draft={};state.openDay='PUSH';save();saveDraft();render();return {id,sets:it.sets};
+    state.draft={};state.openDay='PUSH';state.openItem=id;save();saveDraft();render();return {id,sets:it.sets};
   });
   const progression=p.locator('[data-progression-id="'+lift.id+'"]');
   assert.match(await progression.textContent(),/Ready for a small increase/);
@@ -94,6 +94,7 @@ try{
   await p.reload();await settle(p);
   assert.equal(await p.evaluate(id=>state.sessions.at(-1).items[id].prescription.sets,lift.id),lift.sets,'feedback and target survive reload');
   await p.locator('[data-act="day"][data-key="PUSH"]').click();
+  await p.locator('[data-act="itemtoggle"][data-id="'+lift.id+'"]').click();
   await progression.locator('[data-act="progression-feedback"]').selectOption('pain');
   assert.match(await progression.textContent(),/Pause this exercise/);assert.equal(await progression.locator('[data-act="progression-use"]').count(),0);
   await capture(p,'forge-progression-pause',theme,w,size,progression);
