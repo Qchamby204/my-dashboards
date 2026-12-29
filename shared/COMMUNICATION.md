@@ -43,3 +43,29 @@ rep, so edits to Library do not rewrite past attempts. Opening or starting the
 handoff does not grant XP; only Save practice does. Library notes, reading goals,
 and topic settings are unchanged. Existing practice export/import preserves the
 source and rejects malformed source records. Microphone activation remains manual.
+
+## Guided topic practice (December 28, 2026)
+
+`communicator-guided.js` loads after the ladder and replaces the practice screen
+for ordinary topics only. The open step, keywords and one-sentence view are saved
+with the existing practice draft. The brief is stored in `mc_prepNotes` under the
+topic. The review prompt includes the brief and transcript, and asks for missed
+points and corrections as well as the scores. Text goes to an assistant only when
+the person copies and pastes it. If a review was pasted, its overall score is saved
+with the practice; otherwise the self-score is saved as before.
+
+## Topics that have been practiced
+
+`isPracticed()` reads `mc_reps` and `mc_grades`, so there is no second list to keep
+in step. Matching ignores case and punctuation, and treats small rewording as the
+same topic unless one version is negated. `mc_retired` still holds dismissed
+topics. Restore refuses a practiced topic, and the weekly prompt lists up to 60 of
+them so the assistant avoids repeats. Repeat & compare in Progress is the
+deliberate way to redo one.
+
+## Topic bank edition 2
+
+A saved bank without `edition: 2` is read with expired built-in questions removed
+and the new lasting questions added. It is written only when the person next saves
+a topic change. New feeds are switched on in memory in the same way, with a
+`feeds-2` marker in `mc_catsEnabled` once saved, so switching one off sticks.

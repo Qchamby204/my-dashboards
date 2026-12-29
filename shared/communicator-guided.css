@@ -1,0 +1,62 @@
+/* Guided topic practice and the big ideas list. */
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg{padding:0!important;overflow:hidden}
+#main .cg-head{padding:14px clamp(16px,4vw,28px) 20px;background:#151b34;color:#f1f5ff}
+#main .cg-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;list-style:none;margin:0 0 8px;padding:0}
+#main .cg-steps li{min-width:0}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-steps li>:is(span,button){
+  display:grid;justify-items:center;align-content:center;gap:3px;width:100%;min-height:48px;padding:2px 0!important;margin:0;
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:8px!important;
+  color:#c2d0ea!important}
+#main .cg-steps li>*>span:first-child{display:grid;place-items:center;width:2.15em;height:2.15em;border:1px solid #8b9ac2;border-radius:50%;font-size:.8125rem}
+#main .cg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#main .cg-steps .is-done>button>span{border-color:#8df6e6;color:#8df6e6}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-steps [aria-current]>span{color:#fff!important;font-weight:700!important}
+#main .cg-steps [aria-current]>span>span:first-child{background:#8df6e6;border-color:#8df6e6;color:#10162b}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-feed{color:#8df6e6!important;font-size:.875rem;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-feed span{color:#c2d0ea!important}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-head .topic{color:#f1f5ff!important;font-size:clamp(1.3rem,5vw,1.9rem)!important;font-weight:700;line-height:1.2;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+#main .cg-body{padding:20px clamp(16px,4vw,28px) 18px}
+#main .cg-body>h2{margin:0 0 8px;outline:none}
+#main .cg-body p{margin:0 0 12px}
+#main .cg-body label{display:block;margin:14px 0 6px;font-weight:600}
+#main .cg-body :is(textarea,input:not([type="range"])){width:100%;font-size:max(16px,1rem)}
+#main .cg-body h3{margin:18px 0 6px}
+#main .cg-row,#main .cg-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#main .cg-foot{margin:20px 0 12px}
+#main .cg :is(.btn,summary){min-height:44px}
+#main .cg a.btn{display:inline-flex;align-items:center;text-decoration:none}
+#main .cg-label{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:14px 0 6px}
+#main .cg-label label{margin:0}
+#main .cg-carry,#main .cg-fix{padding:12px 14px;border-left:3px solid var(--neo-accent);background:var(--neo-inset);border-radius:0 10px 10px 0}
+#main .cg-fix h3{margin-top:0}
+#main .cg-fix p{margin:0}
+#main :is(.cg-structure,.cg-list){margin:0 0 12px;padding-left:22px}
+#main :is(.cg-structure,.cg-list) li{margin:6px 0}
+#main .cg-cues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:14px 0 0;padding:0}
+#main .cg-cues li{padding:8px 14px;border-radius:999px;background:var(--neo-inset);font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}
+#main .cg .timer{text-align:center;margin:16px 0}
+#main .cg-speak{display:block;width:100%;max-width:340px;margin:0 auto 10px;min-height:56px}
+#main .cg-wide{width:100%;margin-top:10px}
+#main .cg-center{text-align:center}
+#main .cg-typed{margin-top:14px}
+#main .cg-typed summary{display:flex;align-items:center;cursor:pointer;font-weight:600}
+#main .cg-typed .rubric{padding:0}
+#main .cg-score{text-align:center;color:var(--neo-ink)}
+#main .cg-score strong{font-size:3.6rem;line-height:1;font-variant-numeric:tabular-nums}
+#main .cg-dims{margin:20px 0 0;display:grid;gap:12px}
+#main .cg-dims div{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+#main .cg-dims dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+#main .cg-dims span{grid-column:1/-1;height:6px;border-radius:3px;background:var(--neo-inset);overflow:hidden}
+#main .cg-dims i{display:block;height:100%;background:var(--neo-accent)}
+#main .cg-ideas ul{list-style:none;margin:12px 0 0;padding:0}
+#main .cg-ideas li+li{border-top:1px solid var(--neo-line)}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-ideas li>button{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:60px;padding:10px 2px!important;text-align:left;
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:8px!important;color:var(--neo-ink)!important;font:inherit;cursor:pointer}
+#main .cg-idea-name{font-weight:650}
+#main .cg-idea-step{grid-column:1;color:var(--neo-muted);font-size:.9rem;font-weight:400;overflow-wrap:anywhere}
+#main .cg-dots{grid-column:2;grid-row:1/3;display:flex;gap:5px}
+#main .cg-dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--neo-accent)}
+#main .cg-dots .is-done{background:var(--neo-accent)}
+#main .communication-topic-add :is(textarea,select){width:100%;margin-bottom:10px;font-size:max(16px,1rem)}
+#main .communication-topic-add label{display:block;margin:8px 0 6px;font-weight:600}

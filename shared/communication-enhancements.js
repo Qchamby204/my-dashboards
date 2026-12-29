@@ -130,12 +130,15 @@
       if(!value||typeof value!=='object'||Array.isArray(value)||value.schemaVersion!==1||typeof value.id!=='string'||!value.id||typeof value.drillId!=='string'||!value.topic||typeof value.topic.text!=='string'||typeof value.topic.cat!=='string'||!Array.isArray(value.scores)||!value.scores.length||value.scores.some(n=>!Number.isInteger(n)||n<1||n>5)||typeof value.tx!=='string'||typeof value.recSecs!=='number'||!Number.isFinite(value.recSecs)||value.recSecs<0||typeof value.remainingMs!=='number'||!Number.isFinite(value.remainingMs)||value.remainingMs<0||value.deadline!==null&&(typeof value.deadline!=='number'||!Number.isFinite(value.deadline))||value.gradePaste!==undefined&&typeof value.gradePaste!=='string')throw Error('The unfinished practice could not be read.');
       validateLibrarySource(value.topic.librarySource);validateCrucibleSource(value.topic.crucibleSource);if(value.topic.challenge){if(!ladder)throw Error('Skill ladder could not load.');ladder.validate(value.topic.challenge);const c=ladder.get(value.topic.challenge.id);if(value.drillId!=='ladder-'+c.id||value.topic.text!==c.prompt)throw Error('Invalid challenge draft.');}return copy(value);
     }
-    function draftSnapshot(){if(!curDrill)return null;return {schemaVersion:1,id:curDrill.id,drillId:curDrill.drill.id,topic:copy(curDrill.topic),scores:curDrill.scores.slice(),tx:curDrill.tx||'',recSecs:(curDrill.recSecs||0)+(recOn&&recT0?Math.max(0,(Date.now()-recT0)/1000):0),remainingMs:deadline!==null?Math.max(0,deadline-Date.now()):remainingMs??timerLeft*1000,deadline,prepOpen:!!curDrill.prepOpen,graded:!!curDrill.graded,gradePaste:curDrill.gradePaste||'',nextFocus:curDrill.nextFocus||''};}
+    function draftSnapshot(){if(!curDrill)return null;return {schemaVersion:1,id:curDrill.id,drillId:curDrill.drill.id,topic:copy(curDrill.topic),scores:curDrill.scores.slice(),tx:curDrill.tx||'',recSecs:(curDrill.recSecs||0)+(recOn&&recT0?Math.max(0,(Date.now()-recT0)/1000):0),remainingMs:deadline!==null?Math.max(0,deadline-Date.now()):remainingMs??timerLeft*1000,deadline,prepOpen:!!curDrill.prepOpen,graded:!!curDrill.graded,gradePaste:curDrill.gradePaste||'',nextFocus:curDrill.nextFocus||'',step:curDrill.step||0,keywords:curDrill.keywords||'',take:curDrill.take||''};}
+    // Ordinary topics can be finished with a review; ladder, investing and Library practices keep their own scoring.
+    const isTopicPractice=topic=>!!topic&&!topic.challenge&&!topic.crucibleSource&&!topic.librarySource;
+    function reviewOf(session){return session?.graded&&isTopicPractice(session.topic)?S.grades.filter(g=>normT(g.topic)===normT(session.topic.text)).at(-1)||null:null;}
     function rememberPractice(){if(!curDrill?.id||draftProblem)return false;return Store.set(DRAFT,draftSnapshot());}
     function restorePractice(value){
       const draft=validateDraft(value);if(!draft||S.reps.some(r=>r.id===draft.id)){curDrill=null;return;}
       const drill=DRILLS.find(d=>d.id===draft.drillId);if(!drill||draft.scores.length!==drill.rubric.length)throw Error('This unfinished drill is unavailable. Export it before replacing it.');
-      curDrill={id:draft.id,drill,topic:copy(draft.topic),scores:draft.scores.slice(),tx:draft.tx,recSecs:draft.recSecs,prepOpen:!!draft.prepOpen,graded:!!draft.graded,gradePaste:draft.gradePaste||'',nextFocus:draft.nextFocus||''};
+      curDrill={id:draft.id,drill,topic:copy(draft.topic),scores:draft.scores.slice(),tx:draft.tx,recSecs:draft.recSecs,prepOpen:!!draft.prepOpen,graded:!!draft.graded,gradePaste:draft.gradePaste||'',nextFocus:draft.nextFocus||'',step:Number.isInteger(draft.step)&&draft.step>=0&&draft.step<5?draft.step:draft.tx?3:0,keywords:typeof draft.keywords==='string'?draft.keywords:'',take:typeof draft.take==='string'?draft.take:''};
       remainingMs=Math.min(drill.time*1000,draft.deadline!==null?Math.max(0,draft.deadline-Date.now()):draft.remainingMs);timerLeft=Math.ceil(remainingMs/1000);deadline=null;timerSession=curDrill;
     }
     function writeProgress(key,next){if(Store.set(key,next))return true;shadow.set(key,copy(S[fields[key]]));unsaved.delete(key);lastSaveError='Not saved. Your work is still here. Retry Save when storage is available.';rememberPractice();status();return false;}
@@ -193,7 +196,7 @@
       deadline=Date.now()+(remainingMs??timerLeft*1000);reqWake();timerInt=setInterval(paintTimer,250);paintTimer();rememberPractice();
     };
     function recordingUI(message){
-      const button=$('recBtn');if(button){button.textContent=recOn?'Stop dictation':'Start dictation';button.setAttribute('aria-pressed',String(recOn));button.classList.toggle('reclive',recOn);}
+      const button=$('recBtn');if(button){button.textContent=recOn?button.dataset?.stop||'Stop dictation':button.dataset?.start||'Start dictation';button.setAttribute('aria-pressed',String(recOn));button.classList.toggle('reclive',recOn);}
       const meta=$('recMeta');if(meta&&message!==undefined)meta.textContent=message;
     }
     stopRec=function(){
@@ -266,8 +269,8 @@
       if(scores.length!==drill.rubric.length||scores.some(n=>!Number.isInteger(n)||n<1||n>5)){lastSaveError='Choose a score from 1 to 5 for each rubric item.';status();return false;}
       if(topic.challenge&&ladder.get(topic.challenge.id).interruption&&!topic.challenge.revealed){lastSaveError='Reveal and respond to the interruption before saving this challenge.';status();return false;}
       if(topic.challenge&&!topic.challenge.performed){lastSaveError='Complete the challenge, then confirm your attempt before saving.';status();return false;}
-      const previous=S.reps.filter(r=>r.drill===drill.name),best=previous.reduce((n,r)=>Math.max(n,r.score),0),score=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*20),beforeXP=xp();
-      const entry={id:session.id,date:new Date().toISOString(),drill:drill.name,skill:drill.skill,topic:topic.text,score,transcript:session.tx||'',recSecs:session.recSecs||0,rubricScores:scores.slice(),nextFocus:session.nextFocus||'',...(topic.librarySource?{librarySource:copy(topic.librarySource)}:{}),...(topic.crucibleSource?{crucibleSource:copy(topic.crucibleSource)}:{}),...(topic.challenge?{challenge:copy(topic.challenge)}:{}),scoreOrigin:'self',rubricVersion:1};
+      const review=reviewOf(session),previous=S.reps.filter(r=>r.drill===drill.name),best=previous.reduce((n,r)=>Math.max(n,r.score),0),score=review?review.overall:Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*20),beforeXP=xp();
+      const entry={id:session.id,date:new Date().toISOString(),drill:drill.name,skill:drill.skill,topic:topic.text,score,transcript:session.tx||'',recSecs:session.recSecs||0,...(review?{}:{rubricScores:scores.slice()}),nextFocus:review?'':session.nextFocus||'',...(session.keywords?.trim()?{keywords:session.keywords.trim()}:{}),...(session.take?.trim()?{take:session.take.trim()}:{}),...(topic.librarySource?{librarySource:copy(topic.librarySource)}:{}),...(topic.crucibleSource?{crucibleSource:copy(topic.crucibleSource)}:{}),...(topic.challenge?{challenge:copy(topic.challenge)}:{}),scoreOrigin:review?'assistant':'self',rubricVersion:1};
       const next=[...S.reps,entry];if(!writeProgress('reps',next)){toast('Practice not saved','Your transcript and scores are still here. Try Save practice again.');return false;}
       S.reps=next;const topicKey=normT(topic.text);if(topicKey&&!S.retired.includes(topicKey)){S.retired=[...S.retired,topicKey];Store.set('retiredTopics',S.retired);}
       lastSaved={...entry,xp:xp()-beforeXP,first:previous.length===0,best:previous.length>0&&score>best};lastSaveError='';curDrill=null;timerSession=null;remainingMs=null;Store.set(DRAFT,null);nav('progress');window.AtlasExperience?.complete(document.querySelector('.communication-last-saved,.communication-save-result,.card'));toast('Practice saved',lastSaved.xp+' XP added'+(lastSaved.best?' · New personal best':lastSaved.first?' · First practice for this drill':''));return true;
@@ -277,7 +280,7 @@
     resetRep=function(){
       if(!curDrill)return;stopRec();stopTimer();
       const session=curDrill,snapshot={tx:session.tx||'',secs:session.recSecs||0};
-      session.tx='';session.recSecs=0;session.graded=false;if(session.topic.challenge){session.topic.challenge.performed=false;session.topic.challenge.revealed=false;}timerLeft=session.drill.time;remainingMs=timerLeft*1000;timerSession=session;rememberPractice();render();
+      session.tx='';session.recSecs=0;session.graded=false;session.gradePaste='';if(session.topic.challenge){session.topic.challenge.performed=false;session.topic.challenge.revealed=false;}timerLeft=session.drill.time;remainingMs=timerLeft*1000;timerSession=session;rememberPractice();render();
       if(snapshot.tx.trim())undoToast('Rep restarted. Previous transcript available with Undo.',()=>{
         if(curDrill!==session||session.tx||recOn||timerInt){toast('The current rep was kept','Undo cannot replace newer work.');return;}
         session.tx=snapshot.tx;session.recSecs=snapshot.secs;rememberPractice();render();
@@ -301,7 +304,7 @@
     };
     function recoveryBanner(){const saved=curDrill||Store.get(DRAFT,null);if(!saved&&!draftProblem)return '';if(saved?.id&&S.reps.some(r=>r.id===saved.id)&&!draftProblem)return '';return '<section class="card communication-resume"><h2>'+(draftProblem?'Unfinished practice unavailable':'Unfinished practice')+'</h2><p>'+esc(draftProblem||curDrill?.topic.text||saved?.topic?.text||'Your draft is saved on this device.')+'</p><div class="flex">'+(!draftProblem?'<button class="btn" onclick="CommunicationImprovements.resumePractice()">Resume practice</button>':'<button class="btn ghost" onclick="exportData()">Export recovery backup</button>')+'<button class="btn ghost" onclick="CommunicationImprovements.discardPractice()">Discard draft</button></div></section>';}
     function repeatPrompt(key){const rep=S.reps.find(r=>r.id===key||JSON.stringify([r.date,r.drill,r.topic])===key),drill=DRILLS.find(d=>d.name===rep?.drill);if(!rep||!drill)return;if(rep.challenge)return startChallengePractice(rep.challenge.id);const begin=()=>{stopRec();stopTimer();curPage='train';curDrill={id:crypto.randomUUID(),drill,topic:{text:rep.topic,cat:'custom',...(rep.librarySource?{librarySource:copy(rep.librarySource)}:{}),...(rep.crucibleSource?{crucibleSource:copy(rep.crucibleSource)}:{})},scores:drill.rubric.map(()=>3),tx:'',recSecs:0,nextFocus:rep.nextFocus||''};timerLeft=drill.time;timerSession=curDrill;remainingMs=timerLeft*1000;deadline=null;rememberPractice();render();};if(draftProblem||unsaved.size){toast('Keep your current work first','Retry saving or export your unfinished practice before repeating.');return;}let draft=curDrill||Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;if(draft)uiConfirm('Repeat this prompt?','This replaces your unfinished practice. Save it first if you want to retain it.','Repeat prompt',begin);else begin();}
-    function comparisons(){const rows=S.reps.map((rep,index)=>({rep,index})).filter(x=>typeof x.rep.topic==='string').slice().reverse().slice(0,12);return '<section class="card communication-comparisons"><h2>Repeat & compare</h2><p>Use the same prompt and rubric. Scores are your assessments, not an objective measure of skill.</p>'+rows.map(({rep,index})=>{const previous=S.reps.slice(0,index).filter(r=>r.drill===rep.drill&&normT(r.topic)===normT(rep.topic)).at(-1);return '<details><summary>'+esc(rep.topic)+' · '+rep.score+'/100</summary><p>'+esc(rep.drill)+' · '+recordDay(rep.date)+'</p>'+(previous?'<p>Previous '+previous.score+'/100 → Latest '+rep.score+'/100</p><details><summary>Earlier transcript</summary><p class="communication-transcript">'+esc(previous.transcript||'No saved transcript')+'</p></details>':'<p>First saved attempt for this prompt.</p>')+'<p class="communication-transcript">'+esc(rep.transcript||'No saved transcript')+'</p>'+(rep.nextFocus?'<p>Next focus: '+esc(rep.nextFocus)+'</p>':'')+'<button class="btn" data-repeat-prompt="'+esc(rep.id||JSON.stringify([rep.date,rep.drill,rep.topic]))+'">Repeat this prompt</button></details>';}).join('')+(!rows.length?'<p>Save a practice to establish your first comparison.</p>':'')+'</section>';}
+    function comparisons(){const rows=S.reps.map((rep,index)=>({rep,index})).filter(x=>typeof x.rep.topic==='string').slice().reverse().slice(0,12);return '<section class="card communication-comparisons"><h2>Repeat & compare</h2><p>Use the same prompt and rubric. Scores come from you or from the review you pasted, and are not an objective measure of skill.</p>'+rows.map(({rep,index})=>{const previous=S.reps.slice(0,index).filter(r=>r.drill===rep.drill&&normT(r.topic)===normT(rep.topic)).at(-1);return '<details><summary>'+esc(rep.topic)+' · '+rep.score+'/100</summary><p>'+esc(rep.drill)+' · '+recordDay(rep.date)+'</p>'+(previous?'<p>Previous '+previous.score+'/100 → Latest '+rep.score+'/100</p><details><summary>Earlier transcript</summary><p class="communication-transcript">'+esc(previous.transcript||'No saved transcript')+'</p></details>':'<p>First saved attempt for this prompt.</p>')+'<p class="communication-transcript">'+esc(rep.transcript||'No saved transcript')+'</p>'+(rep.nextFocus?'<p>Next focus: '+esc(rep.nextFocus)+'</p>':'')+'<button class="btn" data-repeat-prompt="'+esc(rep.id||JSON.stringify([rep.date,rep.drill,rep.topic]))+'">Repeat this prompt</button></details>';}).join('')+(!rows.length?'<p>Save a practice to establish your first comparison.</p>':'')+'</section>';}
     function recentHistory(){const recent=sorted(S.reps).reverse().slice(0,8);if(!recent.length)return '';return '<div class="card communication-history"><h2>Recent practice</h2>'+recent.map(r=>'<details><summary><span><b>'+esc(r.drill)+'</b><span class="muted">'+esc(r.topic)+'</span></span><span>'+r.score+'/100 · '+recordDay(r.date)+'</span></summary>'+(typeof r.transcript==='string'&&r.transcript?'<p class="communication-transcript">'+esc(r.transcript)+'</p>':'<p class="muted">No transcript was saved for this practice.</p>')+'</details>').join('')+'</div>';}
     const oldDash=pageDash,oldTrain=pageTrain,oldProgress=pageProgress;
     const topicShortcut=()=>'<div class="communication-topic-shortcut"><button id="communication-topic-open" type="button" class="btn ghost" onclick="CommunicationImprovements.editTopics()">Edit topics</button></div>';
@@ -313,7 +316,7 @@
       const keep=renderedPage===curPage&&renderedSession===curDrill,x=window.scrollX||0,y=window.scrollY||0;
       oldRender();if(curPage==='dash'){const labels={clarity:'Explain clearly',confidence:'Speak with confidence',listen:'Listen and respond'};const g=S.profile?.goal;const first=!g&&!S.reps.length&&!S.assessments.length;const html=first?'<section class="card atlas-goal-question"><h2>What would you like practice to help with?</h2><div class="atlas-goal-options">'+Object.entries(labels).map(([id,label])=>'<button class="btn" data-communication-goal="'+id+'">'+label+'</button>').join('')+'</div></section>':g?'<section class="card atlas-goal-orientation"><strong>Your aim: '+labels[g]+'.</strong><p>'+({clarity:'Try an impromptu explanation with one clear point and one example.',confidence:'Try a short introduction. Repeat it at a comfortable pace.',listen:'Practise summarising another viewpoint before responding.'}[g])+'</p><button class="btn" onclick="nav(\'train\')">Start your next practice</button></section>':'';if(html)$('main').insertAdjacentHTML('beforeend','<details id="communication-focus" class="card communication-alternatives"><summary>'+(g?'Adjust practice focus':'Set a practice focus')+'</summary>'+html+'</details>');}if(libraryRequest||libraryError)$('main').insertAdjacentHTML('afterbegin',libraryCard());renderedPage=curPage;renderedSession=curDrill;if(keep)window.scrollTo(x,y);
       timerUI();recordingUI();status();
-      if(curDrill){const host=$('txBox')?.parentElement;if(host){const label=document.createElement('label');label.textContent='One thing to improve next time';const focus=document.createElement('input');focus.id='communication-next-focus';focus.maxLength=300;focus.value=curDrill.nextFocus||'';label.append(focus);host.append(label);}}
+      if(curDrill){const host=$('txBox')?.parentElement;if(host&&!host.closest?.('.cg-body')){const label=document.createElement('label');label.textContent='One thing to improve next time';const focus=document.createElement('input');focus.id='communication-next-focus';focus.maxLength=300;focus.value=curDrill.nextFocus||'';label.append(focus);host.append(label);}}
       $('txBox')?.setAttribute('aria-label','Practice transcript');$('gradeBox')?.setAttribute('aria-label','Paste JSON feedback');
     };
     fallbackCopy=function(text,done){
@@ -368,15 +371,24 @@
     };
     // Category edits are one atomic record. The original bank and all practice
     // records remain intact; opening the editor never migrates or writes data.
-    const topicCategories=[...Object.keys(DEFAULT_TOPICS),'custom'];
+    // Big ideas are fixed paths, so they can be switched off but not edited.
+    const topicCategories=[...Object.keys(DEFAULT_TOPICS).filter(cat=>cat!=='bigideas'),'custom'];
     const topicName=cat=>DEFAULT_TOPICS[cat]?.name||'Custom';
     const uniqueTopics=items=>{const seen=new Set();return items.map(t=>t.trim()).filter(t=>t&&!seen.has(normT(t))&&seen.add(normT(t)));};
+    // Read a saved bank as this edition: expired built-ins leave, new lasting topics
+    // join. It is written only when the person next saves a topic change.
+    function currentEdition(bank){
+      if(bank.edition>=BANK_EDITION)return bank;
+      const expired=new Set(EXPIRED_TOPICS.map(normT));
+      for(const [cat,items]of Object.entries(bank.categories))bank.categories[cat]=uniqueTopics([...items.filter(t=>!expired.has(normT(t))),...(cat==='custom'?[]:editionTopics(cat))]);
+      bank.edition=BANK_EDITION;return bank;
+    }
     function validateTopicBank(value){
       if(value===null)return null;
       if(!value||value.schemaVersion!==1||!value.categories||typeof value.categories!=='object'||Array.isArray(value.categories)||typeof value.updatedAt!=='string'||!Number.isFinite(Date.parse(value.updatedAt)))throw Error('The edited topic bank could not be read.');
       for(const [cat,items]of Object.entries(value.categories))if(!topicCategories.includes(cat)||!Array.isArray(items)||items.length>1000||items.some(t=>typeof t!=='string'||!t.trim()||t.length>1000))throw Error('Invalid edited topic category.');
       if(value.weekly!==undefined && (!value.weekly||typeof value.weekly!=='object'||Array.isArray(value.weekly)||Object.entries(value.weekly).some(([key,items])=>!REFRESH_KEYS.includes(key)||!Array.isArray(items)||items.some(t=>typeof t!=='string'||t.length>1000))))throw Error('Invalid weekly topic lists.');
-      return copy(value);
+      return currentEdition(copy(value));
     }
     let topicProblem='',topicEditor=null,topicDialog=null,lastTopicError='';
     let importMessage='';
@@ -389,8 +401,8 @@
     function openWeeklyReply(raw){
       topicDialog.close();
       if(curPage!=='topics')nav('topics');
-      const details=$('communication-weekly-import'),box=$('pasteBox');
-      details.open=true;box.value=raw;showImportMessage('Review the reply, then choose Update weekly topics.');box.focus();
+      const box=$('pasteBox');
+      box.value=raw;showImportMessage('Review the reply, then choose Add topics.');box.focus();
     }
     function isBulkReply(raw){return /^\s*(?:\{|[`]{3})/.test(raw)||Boolean(parseTopicPaste(raw));}
     S.topicBank=null;
@@ -398,8 +410,8 @@
     const oldDump=Store.dump;
     Store.dump=function(){const result=oldDump();if(topicProblem)try{result.unreadableTopicBank=localStorage.getItem('mc_topicBank');}catch{}return result;};
     function categoryItems(cat){return uniqueTopics(S.topicBank?.categories[cat]??[...(S.refreshed[cat]||[]),...(DEFAULT_TOPICS[cat]?.items||[]),...S.customTopics.filter(t=>t.cat===cat).map(t=>t.text)]);}
-    effectiveItems=cat=>categoryItems(cat).filter(t=>!isRetired(t));
-    allTopics=()=>topicCategories.filter(cat=>cat==='custom'||S.catsEnabled.includes(cat)).flatMap(cat=>effectiveItems(cat).map(text=>({cat,text})));
+    effectiveItems=cat=>cat==='bigideas'?bigIdeaProgress().filter(idea=>idea.next>-1).map(idea=>idea.steps[idea.next]):categoryItems(cat).filter(t=>!isRetired(t));
+    allTopics=()=>['bigideas',...topicCategories].filter(cat=>cat==='custom'||S.catsEnabled.includes(cat)).flatMap(cat=>effectiveItems(cat).map(text=>({cat,text})));
     function topicStamp(){return JSON.stringify(Object.entries({topicBank:null,refreshed:{},customTopics:[],retiredTopics:[]}).map(([key,fallback])=>{const raw=localStorage.getItem('mc_'+key);return raw===null?fallback:JSON.parse(raw);}));}
     function syncTopics(){
       const bank=localStorage.getItem('mc_topicBank');S.topicBank=bank===null?null:validateTopicBank(JSON.parse(bank));
@@ -425,7 +437,7 @@
       try{syncTopics();}catch{toast('Topic edits unavailable','Export your progress before replacing unreadable topic data.');return false;}
       if(!topicDialog){
         topicDialog=document.createElement('dialog');topicDialog.id='communication-topic-editor';topicDialog.setAttribute('aria-labelledby','communication-topic-title');
-        topicDialog.innerHTML='<form id="communication-topic-form"><div class="communication-topic-heading"><h2 id="communication-topic-title">Edit topics</h2>'+info('How topic edits work','Write one topic per line. Edit, remove, or paste lines to update this category. Blank lines, bullets and duplicates are cleaned up when you save. Edits apply to future practice; history, preparation notes and retired topics are kept. Saved on this device and included in progress exports.')+'</div><label for="communication-topic-category">Category</label><select id="communication-topic-category">'+topicCategories.map(k=>'<option value="'+k+'">'+esc(topicName(k))+'</option>').join('')+'</select><label for="communication-topic-text">Topics · one per line</label><textarea id="communication-topic-text" rows="10" aria-describedby="communication-topic-count communication-topic-error" placeholder="Explain a new idea clearly\nMake the case for a local improvement"></textarea><p id="communication-topic-count" class="muted" role="status"></p><p id="communication-topic-error" role="alert"></p><div class="communication-topic-actions"><button type="button" class="btn ghost" id="communication-topic-cancel">Cancel</button><button type="submit" class="btn">Save topics</button></div></form>';
+        topicDialog.innerHTML='<form id="communication-topic-form"><div class="communication-topic-heading"><h2 id="communication-topic-title">Edit topics</h2>'+info('How topic edits work','Write one topic per line. Edit, remove, or paste lines to update this category. Blank lines, bullets and duplicates are cleaned up when you save. Edits apply to future practice; history, briefs and practiced topics are kept. Saved on this device and included in progress exports.')+'</div><label for="communication-topic-category">Category</label><select id="communication-topic-category">'+topicCategories.map(k=>'<option value="'+k+'">'+esc(topicName(k))+'</option>').join('')+'</select><label for="communication-topic-text">Topics · one per line</label><textarea id="communication-topic-text" rows="10" aria-describedby="communication-topic-count communication-topic-error" placeholder="Explain a new idea clearly\nMake the case for a local improvement"></textarea><p id="communication-topic-count" class="muted" role="status"></p><p id="communication-topic-error" role="alert"></p><div class="communication-topic-actions"><button type="button" class="btn ghost" id="communication-topic-cancel">Cancel</button><button type="submit" class="btn">Save topics</button></div></form>';
         document.body.appendChild(topicDialog);
         $('communication-topic-form').onsubmit=event=>{event.preventDefault();saveTopics();};
         $('communication-topic-text').oninput=topicCount;
@@ -435,7 +447,7 @@
           event.preventDefault();
           const current=$('communication-topic-text').value;
           if((current.trim()&&current!==topicEditor.text)||pendingWeeklyReply().trim()){
-            topicError('Finish your existing edits first, then use Import weekly topics.');return;
+            topicError('Finish your existing edits first, then paste this under Add topics.');return;
           }
           openWeeklyReply(raw);
         };
@@ -449,6 +461,7 @@
       topicDialog.showModal();$('communication-topic-text').focus();return true;
     }
     function commitTopics(next,stamp,message='Topics saved on this device.'){
+      next={...next,edition:BANK_EDITION};
       try{if(topicStamp()!==stamp)throw Error('Topics changed in another tab. Copy your edits, then reopen the editor to use the latest list.');validateTopicBank(next);}
       catch(error){return topicError(error.message);}
       const before=copy(S.topicBank);
@@ -463,7 +476,7 @@
       if(!topicEditor)return false;
       const raw=$('communication-topic-text').value;
       if(isBulkReply(raw)){
-        if(pendingWeeklyReply().trim())return topicError('Finish the reply already in Import weekly topics first.');
+        if(pendingWeeklyReply().trim())return topicError('Finish the reply already under Add topics first.');
         openWeeklyReply(raw);return false;
       }
       let items;try{items=cleanTopicLines(raw);}catch(error){return topicError(error.message);}
@@ -480,7 +493,7 @@
     retireTopic=function(text){
       const key=normT(text);if(!key||S.retired.includes(key))return false;
       const before=S.retired.slice(),next=[...before,key];if(!writeProgress('retiredTopics',next))return false;
-      S.retired=next;undoToast('Topic retired.',()=>{if(JSON.stringify(S.retired)!==JSON.stringify(next))return;if(writeProgress('retiredTopics',before)){S.retired=before;render();}});return true;
+      S.retired=next;undoToast('Topic dismissed.',()=>{if(JSON.stringify(S.retired)!==JSON.stringify(next))return;if(writeProgress('retiredTopics',before)){S.retired=before;render();}});return true;
     };
     restoreTopic=function(key){const next=S.retired.filter(k=>k!==key);if(writeProgress('retiredTopics',next)){S.retired=next;render();}};
     function importWeeklyTopics(featured=false){
@@ -489,7 +502,7 @@
         if(unsaved.size)throw Error('Retry saving your pending changes first.');
         syncTopics();
         const stamp=topicStamp(),categories={...S.topicBank?.categories},weekly={...S.topicBank?.weekly};
-        let added=0,changed=false;
+        let added=0,skipped=0,changed=false;
         for(const [key,items] of Object.entries(parsed)){
           const existing=categoryItems(key),previous=new Set((weekly[key]??S.refreshed[key]??[]).map(normT));
           const permanent=new Set([...(DEFAULT_TOPICS[key]?.items||[]),...S.customTopics.filter(t=>t.cat===key).map(t=>t.text)].map(normT));
@@ -499,43 +512,67 @@
           const merged=uniqueTopics([...incoming,...manual]);
           const nextWeekly=incoming.filter(t=>!owned.has(normT(t)));
           const old=new Set(existing.map(normT));
-          added+=incoming.filter(t=>!old.has(normT(t))).length;
+          added+=incoming.filter(t=>!old.has(normT(t))&&!isRetired(t)).length;skipped+=incoming.filter(isPracticed).length;
           if(JSON.stringify(existing)!==JSON.stringify(merged)||JSON.stringify(weekly[key]||[])!==JSON.stringify(nextWeekly))changed=true;
           categories[key]=merged;weekly[key]=nextWeekly;
         }
         const keys=Object.keys(parsed);
         const message=changed?(added?'Added '+added+' new topic'+(added===1?'':'s')+'. ':'')+'Updated '+keys.length+' weekly '+(keys.length===1?'category.':'categories.'):'These topics are already in your bank.';
+        const note=skipped?' Skipped '+skipped+' you have already practiced.':'';
         if(changed&&!commitTopics({schemaVersion:1,updatedAt:new Date().toISOString(),categories,weekly},stamp,message))throw Error(lastTopicError);
         const off=keys.filter(cat=>!S.catsEnabled.includes(cat)).map(topicName);
-        showImportMessage(message+(off.length?' Off for practice: '+off.join(', ')+'.':''));
+        showImportMessage(message+note+(off.length?' Off for practice: '+off.join(', ')+'.':''));
         if(!featured)$('pasteBox').value='';
         render();return true;
       }catch(error){showImportMessage(error.message);return false;}
     }
-    applyTopicPaste=()=>importWeeklyTopics();
+    // One box takes a single topic, a pasted list, or the assistant's weekly reply.
+    applyTopicPaste=()=>isBulkReply($('pasteBox').value)?importWeeklyTopics():addTypedTopics();
+    function addTypedTopics(){
+      try{
+        if(unsaved.size)throw Error('Retry saving your pending changes first.');
+        const items=cleanTopicLines($('pasteBox').value),chosen=$('newCat')?.value,cat=topicCategories.includes(chosen)?chosen:'custom';
+        if(!items.length)throw Error('Type or paste at least one topic first.');
+        syncTopics();
+        const have=categoryItems(cat).map(normT),practiced=items.filter(isPracticed),dismissed=items.filter(t=>!isPracticed(t)&&isDismissed(t)),fresh=items.filter(t=>!isRetired(t)&&!have.includes(normT(t)));
+        const notes=(practiced.length?' Skipped '+practiced.length+' you have already practiced.':'')+(dismissed.length?' Skipped '+dismissed.length+' you dismissed; restore '+(dismissed.length===1?'it':'them')+' below.':'');
+        const message=fresh.length?'Added '+fresh.length+' topic'+(fresh.length===1?'':'s')+' to '+topicName(cat)+'.':'Nothing new to add.'+(notes?'':' '+topicName(cat)+' already has '+(items.length===1?'this topic.':'these topics.'));
+        if(fresh.length&&!commitTopics({...S.topicBank,schemaVersion:1,updatedAt:new Date().toISOString(),categories:{...S.topicBank?.categories,[cat]:uniqueTopics([...fresh,...categoryItems(cat)])}},topicStamp(),message))throw Error(lastTopicError);
+        showImportMessage(message+notes+(cat!=='custom'&&!S.catsEnabled.includes(cat)?' '+topicName(cat)+' is off for practice.':''));
+        if(fresh.length)$('pasteBox').value='';
+        render();return !!fresh.length;
+      }catch(error){showImportMessage(error.message);return false;}
+    }
     const oldStaleLine=staleLine;
     staleLine=()=>S.topicBank?.updatedAt?'Topics updated '+S.topicBank.updatedAt.slice(0,10)+'.':oldStaleLine();
     daysSinceRefresh=()=>Math.max(0,Math.floor((new Date()-new Date(S.topicBank?.updatedAt||S.bankUpdated||'2026-06-10T00:00:00'))/86400000));
     pageTopics=function(){
-      const rows=topicCategories.map(cat=>{
+      const rows=['bigideas',...topicCategories].map(cat=>{
         const items=effectiveItems(cat),enabled=cat==='custom'||S.catsEnabled.includes(cat);
-        return '<section class="card communication-topic-category"><div class="communication-topic-heading"><h3>'+esc(topicName(cat))+'</h3><div class="flex">'+(cat==='custom'?'<span class="muted">Always on</span>':'<button type="button" class="btn ghost" aria-pressed="'+enabled+'" aria-label="Use '+esc(topicName(cat))+' topics" onclick="toggleCat(\''+cat+'\')">'+(enabled?'On':'Off')+'</button>')+'<button type="button" class="btn ghost" aria-label="Edit '+esc(topicName(cat))+' topics" onclick="CommunicationImprovements.editTopics(\''+cat+'\')">Edit</button></div></div><details class="communication-topic-list"><summary>'+items.length+' active topic'+(items.length===1?'':'s')+'</summary>'+(items.length?items.map(t=>'<div class="topicitem"><span>'+esc(t)+(S.prepNotes[t]?' <span class="tag">prepped</span>':'')+'</span><div class="flex"><button type="button" class="btn ghost" data-learn="'+esc(t)+'">Copy learning prompt</button><button type="button" class="btn ghost" data-topic-retire="'+esc(t)+'">Retire</button></div></div>').join(''):'<p class="muted">Add topics with Edit to use this category.</p>')+'</details></section>';
+        return '<section class="card communication-topic-category"><div class="communication-topic-heading"><h3>'+esc(topicName(cat))+'</h3><div class="flex">'+(cat==='custom'?'<span class="muted">Always on</span>':'<button type="button" class="btn ghost" aria-pressed="'+enabled+'" aria-label="Use '+esc(topicName(cat))+' topics" onclick="toggleCat(\''+cat+'\')">'+(enabled?'On':'Off')+'</button>')+(cat==='bigideas'?'':'<button type="button" class="btn ghost" aria-label="Edit '+esc(topicName(cat))+' topics" onclick="CommunicationImprovements.editTopics(\''+cat+'\')">Edit</button>')+'</div></div><details class="communication-topic-list"><summary>'+items.length+' active topic'+(items.length===1?'':'s')+'</summary>'+(items.length?items.map(t=>'<div class="topicitem"><span>'+esc(t)+(topicBrief(t)?' <span class="tag">Brief saved</span>':'')+'</span><div class="flex"><button type="button" class="btn ghost" data-learn="'+esc(t)+'">Copy brief prompt</button><button type="button" class="btn ghost" data-topic-retire="'+esc(t)+'">Dismiss</button></div></div>').join(''):'<p class="muted">'+(cat==='bigideas'?'You have finished every path.':'Nothing left to practice here. Add topics above.')+'</p>')+'</details></section>';
       }).join('');
-      const weekly='<section class="card" id="weekly-topics"><h2>Weekly topics</h2>'+
-        '<button type="button" class="btn" onclick="copyRefreshPrompt()">Copy weekly prompt</button>'+
+      const cats=topicCategories.slice().reverse();
+      const weekly='<section class="card" id="weekly-topics"><h2>Topics</h2><p class="muted">Add your own, or refresh the news with a weekly prompt. Topics you practice never come back.</p>'+
+        '<button type="button" class="btn communication-primary" data-topic-add>Add topics</button><button type="button" class="btn ghost" data-weekly-copy onclick="copyRefreshPrompt()">Copy weekly prompt</button></section>'+
+        '<section class="card communication-topic-add" id="communication-add-topics"><h2>Add topics</h2>'+
+        '<label for="pasteBox">One topic per line, or your assistant’s weekly reply</label><textarea id="pasteBox" rows="4" placeholder="Why do people trust some leaders and not others?"></textarea>'+
+        '<label for="newCat">Category for typed topics</label><select id="newCat">'+cats.map(cat=>'<option value="'+cat+'">'+esc(topicName(cat))+'</option>').join('')+'</select>'+
+        '<button type="button" class="btn" onclick="applyTopicPaste()">Add topics</button>'+
         '<p id="communication-import-status" class="muted" role="status" aria-live="polite">'+esc(importMessage)+'</p></section>'+
-        '<details class="card communication-topic-refresh" id="communication-weekly-import"><summary>Import weekly topics</summary>'+
-        '<p class="muted">Copy the prompt below, paste it into your assistant, then paste its reply here. Updating replaces the previous weekly questions in the supplied categories and keeps your own topics.</p><label for="pasteBox">Paste the full topic pack</label><textarea id="pasteBox" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>'+
-        '<button type="button" class="btn" onclick="applyTopicPaste()">Update weekly topics</button>'+
+        '<details class="card communication-topic-refresh" id="communication-weekly-import"><summary>Weekly prompt settings</summary>'+
+        '<p class="muted">Copy the weekly prompt into your assistant, then paste its reply under Add topics. It replaces last week’s questions, keeps your own topics, and lists what you have already practiced so nothing repeats.</p>'+
         '<label for="cityInput">City and province</label><div class="flex"><input id="cityInput" placeholder="Winnipeg, Manitoba" value="'+esc(S.city)+'"><button type="button" class="btn ghost" onclick="saveCity()">Save city</button></div>'+
-        '<button type="button" class="btn ghost" onclick="copyRefreshPrompt()">Copy prompt</button><details><summary>Read weekly prompt</summary><label for="refreshPrompt">Weekly prompt</label><textarea id="refreshPrompt" rows="5" readonly>'+esc(refreshPromptText())+'</textarea></details>'+
+        '<details><summary>Read weekly prompt</summary><label for="refreshPrompt">Weekly prompt</label><textarea id="refreshPrompt" rows="5" readonly>'+esc(refreshPromptText())+'</textarea></details>'+
         '<details><summary>Use a previous edition</summary><button type="button" class="btn ghost" data-weekly-pack>Use '+esc(FEATURED_WEEK.label)+' topics</button></details>'+
         '<details><summary>Browse topic sources</summary>'+Object.entries(CATEGORY_SOURCES).map(([cat,sources])=>'<h3>'+esc(topicName(cat))+'</h3>'+sources.map(([name,url])=>'<a class="pill" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(name)+' ↗</a>').join('')).join('')+'</details></details>';
-      return weekly+'<section class="card"><div class="communication-topic-heading"><h2>Your topics</h2>'+info('About your topic bank','Practice draws from categories marked On, plus Custom. Edit any category using plain text. Topics you complete or retire stay out of rotation until restored. Changing a topic’s wording leaves its earlier practice and preparation notes under the original wording.')+'</div><p class="muted">'+esc(staleLine())+'</p>'+(topicProblem?'<p role="alert">'+esc(topicProblem)+'</p>':'')+'<button id="communication-topic-open" type="button" class="btn" onclick="CommunicationImprovements.editTopics()">Edit one category</button></section>'+rows+
-      (S.retired.length?'<details class="card communication-topic-list"><summary>Retired topics · '+S.retired.length+'</summary>'+info('About retired topics','Completed or dismissed topics stay out of future practice. Restore one for another attempt.')+S.retired.map(t=>'<div class="topicitem"><span>'+esc(t)+'</span><button type="button" class="btn ghost" data-topic-restore="'+esc(t)+'">Restore</button></div>').join('')+'</details>':'');
+      const practiced=practicedTopics(),spoken=new Set(S.reps.map(r=>normT(r.topic))),dismissed=S.retired.filter(t=>!isPracticed(t)&&!spoken.has(normT(t)));
+      return weekly+'<section class="card"><div class="communication-topic-heading"><h2>Your topics</h2>'+info('About your topic bank','Practice draws from categories marked On, plus Custom. Edit any category using plain text. A topic you have practiced never returns, even if it is imported again with slightly different wording. Topics you dismiss stay out until you restore them.')+'</div><p class="muted">'+esc(staleLine())+'</p>'+(topicProblem?'<p role="alert">'+esc(topicProblem)+'</p>':'')+'<button id="communication-topic-open" type="button" class="btn" onclick="CommunicationImprovements.editTopics()">Edit one category</button></section>'+rows+
+      (practiced.length?'<details class="card communication-topic-list"><summary>Practiced topics · '+practiced.length+'</summary>'+info('About practiced topics','These are finished and will not come up again. To redo one on purpose, use Repeat & compare in Progress.')+practiced.map(t=>'<div class="topicitem"><span>'+esc(t)+'</span></div>').join('')+'</details>':'')+
+      (dismissed.length?'<details class="card communication-topic-list"><summary>Dismissed topics · '+dismissed.length+'</summary>'+info('About dismissed topics','You chose not to practice these. Restore one to bring it back.')+dismissed.map(t=>'<div class="topicitem"><span>'+esc(t)+'</span><button type="button" class="btn ghost" data-topic-restore="'+esc(t)+'">Restore</button></div>').join('')+'</details>':'');
     };
     document.addEventListener('click',event=>{
       if(event.target.closest?.('[data-weekly-pack]')){importWeeklyTopics(true);return;}
+      if(event.target.closest?.('[data-topic-add]')){const box=$('pasteBox');box.focus({preventScroll:true});$('communication-add-topics').scrollIntoView({block:'start',behavior:'instant'});return;}
       const retire=event.target.closest?.('[data-topic-retire]'),restore=event.target.closest?.('[data-topic-restore]');
       if(retire){retireTopic(retire.dataset.topicRetire,'Retired:');render();}
       if(restore)restoreTopic(restore.dataset.topicRestore);
@@ -557,7 +594,7 @@
     let savedDraftRaw;try{savedDraftRaw=localStorage.getItem('mc_'+DRAFT);}catch{diskAvailable=false;}
     if(savedDraftRaw!=null)try{restorePractice(JSON.parse(savedDraftRaw));}catch(error){draftProblem=error.message||'Could not read the unfinished practice.';}
     document.addEventListener('click',e=>{const b=e.target.closest('[data-communication-goal]');if(!b||S.profile?.goal||!['clarity','confidence','listen'].includes(b.dataset.communicationGoal))return;const next={goal:b.dataset.communicationGoal};S.profile=next;const saved=Store.set('profile',next);render();if(saved)toast('Your practice aim is saved.');});
-    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,seasonActions,recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
+    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,seasonActions,recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,isTopicPractice,reviewOf,recoveryBanner,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
     // Install synchronous learning/ladder wrappers before painting the first page.
     window.CommunicatorStarting=true;
     try{window.dispatchEvent?.(new Event('communicator-ready'));}

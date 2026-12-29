@@ -31,7 +31,7 @@ function boot({speech=true,records={}}={}){
   }
   const node=id=>{if(!nodes.has(id)){const n=new Element();n.id=id;}return nodes.get(id);};
   const on=(map,key,fn)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(fn);};
-  const storage=new Map([['mc_catsEnabled','[]'],['mc_customTopics',JSON.stringify([{cat:'custom',text:'Explain a familiar hobby'}])],['mc_proCatsAdded','true']]);
+  const storage=new Map([['mc_catsEnabled','["feeds-2"]'],['mc_customTopics',JSON.stringify([{cat:'custom',text:'Explain a familiar hobby'}])],['mc_proCatsAdded','true']]);
   for(const [key,value]of Object.entries(records))storage.set(key,value);
   const localStorage={blocked:false,blockedKey:null,getItem:key=>storage.get(key)??null,removeItem:key=>storage.delete(key),setItem(key,value){if(this.blocked||this.blockedKey===key)throw Error('Quota');storage.set(key,String(value));}};
   const document={readyState:'complete',hidden:false,currentScript:{src:'https://example.test/shared/communication-enhancements.js'},documentElement:{dataset:{atlasApp:'communication-trainer'}},getElementById:node,createElement:tag=>new Element(tag),head:new Element(),body:new Element(),addEventListener:(key,fn)=>on(events,key,fn),execCommand:()=>false};
@@ -84,12 +84,12 @@ test('weekly prompt covers every practice feed and still imports the original te
   const pack=JSON.parse(h.run('JSON.stringify(FEATURED_WEEK.topics)'));
   const keys=Object.keys(pack);
   assert.equal(keys.length,10);
-  assert.equal(h.run('REFRESH_KEYS.length'),20);
+  assert.equal(h.run('REFRESH_KEYS.length'),24);
   assert.equal(h.run('REFRESH_KEYS.every(k=>Object.hasOwn(DEFAULT_TOPICS,k))'),true);
   const prompt=h.run('refreshPromptText()');
   assert.match(prompt,/Winnipeg, Manitoba/);
   const example=JSON.parse(prompt.slice(prompt.indexOf('\n{')+1));
-  assert.equal(Object.keys(example).length,20);
+  assert.equal(Object.keys(example).length,24);
   for(const key of Object.keys(example)) assert.ok(prompt.includes(key+': '));
   for(const [key,questions] of Object.entries(pack)){
     assert.ok(prompt.includes(key+':'));
@@ -212,7 +212,7 @@ test('retry preserves the same practice ID and adds one record after a failed sa
 });
 test('a saved rep with interrupted draft cleanup cannot be logged again after reload',()=>{
  const h=boot();h.begin();h.run("curDrill.tx='A retained transcript'");h.api.rememberPractice();h.localStorage.blockedKey='mc_practiceDraft';h.run('finishDrill()');assert.equal(h.run('S.reps.length'),1);
- const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('curDrill'),null);assert.equal(again.run('xp()'),10);assert.doesNotMatch(again.run('pageDash()'),/Resume practice/);again.run("restoreTopic(normT('Explain a familiar hobby'))");again.begin();again.run('finishDrill()');assert.equal(again.run('S.reps.length'),2);
+ const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('curDrill'),null);assert.equal(again.run('xp()'),10);assert.doesNotMatch(again.run('pageDash()'),/Resume practice/);again.run("S.customTopics.push({cat:'custom',text:'Describe a favourite walk'})");again.begin();again.run('finishDrill()');assert.equal(again.run('S.reps.length'),2);
 });
 test('Back keeps an unfinished draft and resuming does not start dictation',()=>{
  const h=boot();h.begin();h.run("curDrill.tx='Finish this later';curDrill.gradePaste='Unsubmitted feedback'");h.api.leavePractice();assert.equal(h.run('curDrill'),null);assert.match(h.run('pageTrain()'),/Resume practice/);h.api.resumePractice();assert.equal(h.run('curDrill.tx'),'Finish this later');assert.equal(h.run('recOn'),false);assert.match(h.run('drillView()'),/Unsubmitted feedback/);
@@ -306,4 +306,50 @@ test('resetting a speaking season preserves practice, counts new work, restores 
   again.run("S.reps.push({...S.reps[0],date:new Date().toISOString()});S.lessonsDone.b=true;save()");
   assert.equal(again.run('xp()'),25);assert.equal(again.run('Store.dump().season.version'),1);
   again.api.changeSeason(true);again.run('importConfirm()');assert.equal(again.run('xp()'),50);
+});
+
+const PRACTICED='Why do people accept being governed?';
+const offered=(h,text)=>h.run('allTopics()').some(t=>h.run('normT('+JSON.stringify(t.text)+')')===h.run('normT('+JSON.stringify(text)+')'));
+const rep=topic=>({id:'done',date:'2026-09-01T12:00:00Z',drill:'Explain clearly',skill:'clarity',topic,score:60});
+test('a practiced topic never returns through wording, imports, restore or the weekly prompt',()=>{
+ const text='Why is property tax the main way cities raise money?';
+ const h=boot({records:{mc_catsEnabled:'["feeds-2","municipal"]',mc_reps:JSON.stringify([rep(text)])}});
+ for(const again of [text,text.toUpperCase(),'Why is property tax the main way cities raise money','Why is property tax the main way that cities raise money?'])assert.equal(h.run('isPracticed('+JSON.stringify(again)+')'),true,again);
+ assert.equal(h.run("isPracticed('Why is property tax not the main way cities raise money?')"),false,'the opposite claim is a different topic');
+ h.node('pasteBox').value=JSON.stringify({municipal:['Why is property tax the main way cities raise money','What is a park worth?']});
+ assert.equal(h.run('applyTopicPaste()'),true);assert.match(h.node('communication-import-status').textContent||h.run('pageTopics()'),/Skipped 1 you have already practiced/);
+ assert.equal(offered(h,text),false);assert.equal(offered(h,'What is a park worth?'),true);
+ h.node('newCat').value='municipal';h.node('pasteBox').value=text+'\nWho should plow the sidewalks?';h.run('applyTopicPaste()');
+ assert.equal(offered(h,text),false);assert.equal(offered(h,'Who should plow the sidewalks?'),true);
+ h.run('restoreTopic(normT('+JSON.stringify(text)+'))');assert.equal(offered(h,text),false);
+ assert.ok(h.run('refreshPromptText()').includes('- '+text));
+});
+test('a review logged without saving the practice also finishes the topic',()=>{
+ const h=boot({records:{mc_grades:JSON.stringify([{date:'2026-09-01T12:00:00Z',topic:'Explain a familiar hobby',drill:'Explain clearly',overall:61,scores:{clarity:6}}])}});
+ assert.equal(offered(h,'Explain a familiar hobby'),false);
+});
+test('dismissed topics can be restored and practiced ones cannot',()=>{
+ const h=boot();h.run("retireTopic('Explain a familiar hobby')");assert.equal(offered(h,'Explain a familiar hobby'),false);
+ h.run("restoreTopic(normT('Explain a familiar hobby'))");assert.equal(offered(h,'Explain a familiar hobby'),true);
+});
+test('each big idea offers only its next step, from first principles outward',()=>{
+ const h=boot({records:{mc_catsEnabled:'["feeds-2","bigideas"]'}}),ideas=()=>JSON.parse(h.run("JSON.stringify(effectiveItems('bigideas'))"));
+ const all=JSON.parse(h.run('JSON.stringify(BIG_IDEAS)'));assert.equal(ideas().length,all.length);assert.equal(ideas()[0],PRACTICED);
+ h.run('S.reps.push('+JSON.stringify(rep(PRACTICED))+')');assert.match(ideas()[0],/Winnipeg/);assert.equal(ideas().length,all.length);
+});
+test('opening the page adds new feeds and refreshes a saved bank without writing',()=>{
+ const old=boot().run('EXPIRED_TOPICS[0]'),bank=JSON.stringify({schemaVersion:1,updatedAt:'2026-08-01T00:00:00Z',categories:{sports:[old,'My own sports question?']}}),cats='["sports"]';
+ const h=boot({records:{mc_topicBank:bank,mc_catsEnabled:cats}});h.run('pageTopics()');
+ assert.equal(offered(h,old),false);assert.equal(offered(h,'My own sports question?'),true);assert.equal(offered(h,PRACTICED),true);
+ assert.equal(h.storage.get('mc_topicBank'),bank);assert.equal(h.storage.get('mc_catsEnabled'),cats);
+});
+test('no two built-in topics are treated as the same topic',()=>{
+ const h=boot();assert.equal(h.run("(()=>{const all=Object.values(DEFAULT_TOPICS).flatMap(v=>v.items).map(topicShape);let n=0;all.forEach((a,i)=>all.slice(0,i).forEach(b=>{if(sameTopic(a,b))n++;}));return n;})()"),0);
+});
+test('a pasted review supplies the saved score, and without one the self-score stands',()=>{
+ const h=boot();h.begin();h.run("curDrill.tx='A short explanation'");
+ h.node('gradeBox').value=JSON.stringify({type:'commgrade',drill:'Explain clearly',topic:'Explain a familiar hobby.',overall:58,scores:{clarity:6,structure:5,accuracy:7,coverage:5,conversation:6,reasoning:6},missed:['The cost'],inaccurate:[],strongest:'Clear start',weakest:'No example',fix:'Add one example.'});
+ h.run("saveGradePaste('gradeBox')");assert.equal(h.run('S.grades.length'),1);assert.equal(h.run('S.grades[0].topic'),'Explain a familiar hobby');
+ h.run('finishDrill()');assert.equal(h.run('S.reps[0].score'),58);assert.equal(h.run('S.reps[0].scoreOrigin'),'assistant');assert.equal(h.run('S.reps[0].rubricScores'),undefined);
+ const self=boot();self.begin();self.run('finishDrill()');assert.equal(self.run('S.reps[0].scoreOrigin'),'self');
 });
