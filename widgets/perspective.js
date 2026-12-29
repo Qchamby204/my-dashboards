@@ -9,7 +9,7 @@ const SITE = "https://qchamby204.github.io/my-dashboards/";
 // which never reach this widget. So a tap opens this script in Scriptable, which shows the same view with the newest data.
 const OPEN = URLScheme.forRunningScript();
 const fm = FileManager.local(), FILE = fm.joinPath(fm.documentsDirectory(), "perspective-v1.json");
-const P = { bg: "#03080d", panel: "#0a1820", line: "#17303d", ink: "#f2fbff", mut: "#86a3b3", dim: "#4d6675", cyan: "#5fe6ff", gold: "#ffc77e" };
+const P = { bg: "#03080d", panel: "#0a1820", line: "#17303d", ink: "#f2fbff", mut: "#86a3b3", dim: "#4d6675", cyan: "#5fe6ff", gold: "#ffc77e", violet: "#8b6cff", ember: "#ff8a5c", night: "#07060f" };
 const W = 360;
 
 // ---------- Dates ----------
@@ -28,7 +28,7 @@ const month = d => d.toLocaleDateString("en-CA", { month: "short", year: "numeri
 const txt = (x, n) => typeof x === "string" ? Array.from(x.replace(/[\x00-\x1f\x7f]/g, " ").trim()).slice(0, n).join("") : "";
 function validLife(l) {
   if (!l || l.v !== 1 || ![l.born, l.end, l.retire].every(isDay)) return null;
-  const goals = Array.isArray(l.goals) ? l.goals.filter(g => g && ["book", "grid"].includes(g.kind) && typeof g.label === "string" && typeof g.status === "string").map(g => ({ kind: g.kind, label: txt(g.label, 32), status: g.status, date: isDay(g.date) ? g.date : null })) : [];
+  const goals = Array.isArray(l.goals) ? l.goals.filter(g => g && ["book", "grid"].includes(g.kind) && typeof g.label === "string" && typeof g.status === "string").map(g => ({ kind: g.kind, label: txt(g.label, 32), status: g.status, date: isDay(g.date) ? g.date : null, target: txt(g.at, 8), pct: Number.isInteger(g.pct) && g.pct >= 0 && g.pct <= 100 ? g.pct : null })) : [];
   const people = Array.isArray(l.people) ? l.people.filter(p => p && typeof p.label === "string" && p.label).slice(0, 4).map(p => ({ label: txt(p.label, 24), emoji: txt(p.emoji, 8), to: isDay(p.to) ? p.to : null })) : [];
   const child = l.child && isDay(l.child.date) ? { name: txt(l.child.name, 24), emoji: txt(l.child.emoji, 8) || "👶", date: l.child.date } : null;
   const next = Array.isArray(l.next) ? l.next.filter(m => m && isDay(m.date) && m.date > TODAY).slice(0, 2).map(m => ({ label: txt(m.label, 32), emoji: txt(m.emoji, 8), date: m.date })) : [];
@@ -89,7 +89,20 @@ function view(s) {
   for (let i = people.length - 1; i >= 0; i--) if (people[i].to <= NOW) people.splice(i, 1); else if (!people[i].n) { people[i].note = "Less than a summer left"; people[i].line = "Less than a summer left with " + people[i].name + "."; }
   people.sort((a, b) => (b.ends - a.ends) || (a.to - b.to));
   const board = validPillars(s.board), pillars = board && board.list;
-  return { l, born, end, retire, free, weeks, age, pos, practice, goals, people, pillars, now: pos(NOW), retireAt: pos(retire), horizon: Math.round(span / YEAR), summersLeft: summers(end) };
+  // The road: the grid step first, then the book, each as months at the pace set in The Climb.
+  const p0 = l.practice ? at(l.practice) : null;
+  const road = goals.filter(g => g.status === "projected" && g.d && g.d > NOW).sort((a, b) => (a.kind === "grid" ? 0 : 1) - (b.kind === "grid" ? 0 : 1)).map(g => {
+    const days = Math.ceil((g.d - NOW) / MS_DAY), months = Math.round(days / 30.4375);
+    const short = days < 46, big = short ? String(days) : String(months), unit = short ? plural(days, "day", "days") : plural(months, "month", "months");
+    const name = g.kind === "grid" ? g.label : g.label.replace(/ book$/, "") + " book";
+    const travelled = g.pct !== null ? g.pct / 100 : p0 && g.d > p0 ? Math.max(0, Math.min(1, (NOW - p0) / (g.d - p0))) : null;
+    return { ...g, days, months, big, unit, name, travelled, when: month(g.d), road: g.kind === "grid" && g.target ? "Road to " + g.target : g.kind === "grid" ? "Road to the grid step" : "Road to " + (g.target || g.label.replace(/ book$/, "")) };
+  });
+  const reached = goals.filter(g => g.status === "reached");
+  const stops = [...road.map(g => ({ emoji: g.kind === "grid" ? "📈" : "💼", label: g.kind === "grid" ? g.label : g.target || g.label, big: g.big, unit: g.unit, d: g.d, work: true })),
+    ...l.next.map(m => { const d = at(m.date), days = Math.ceil((d - NOW) / MS_DAY), mo = Math.round(days / 30.4375); return { emoji: m.emoji || "📌", label: m.label, big: String(days < 46 ? days : mo), unit: days < 46 ? plural(days, "day", "days") : plural(mo, "month", "months"), d, work: false }; })]
+    .sort((a, b) => a.d - b.d).slice(0, 4);
+  return { road, reached, stops, l, born, end, retire, free, weeks, age, pos, practice, goals, people, pillars, now: pos(NOW), retireAt: pos(retire), horizon: Math.round(span / YEAR), summersLeft: summers(end) };
 }
 const lowest = v => v.pillars ? v.pillars.reduce((a, b) => b.d7 < a.d7 ? b : a) : null;
 // The one thing to take from today: the part of life that got the least, set against the time it is for.
@@ -99,7 +112,8 @@ function insight(v) {
   if (low.d7 >= 5) return ["Every part of your life got 5 of the last 7 days.", "That is what a good week looks like."];
   const head = low.title + " got " + low.d7 + " of the last 7 days.", key = (low.key || low.title).toUpperCase();
   let why = v.free ? "" : left + " to " + v.l.retireAge + ". This is one of them.";
-  if (/WEALTH|GROWTH/.test(key) && !v.free) why = book && book.late ? "At this pace your " + book.label + " lands after " + v.l.retireAge + "." : book ? left + " left to build your " + book.label + "." : left + " left in your practice.";
+  if (/WEALTH|GROWTH/.test(key) && v.road.length) why = "The " + v.road[0].name + " is " + v.road[0].big + " " + v.road[0].unit + " out at this pace.";
+  else if (/WEALTH|GROWTH/.test(key) && !v.free) why = book && book.late ? "At this pace your " + book.label + " lands after " + v.l.retireAge + "." : book ? left + " left to build your " + book.label + "." : left + " left in your practice.";
   else if (/CONNECTION/.test(key) && v.people.length) why = v.people[0].line;
   else if (/HEALTH/.test(key)) why = "Healthy to " + v.horizon + " is built in weeks like this one.";
   return [head, why];
@@ -126,6 +140,14 @@ function units(t, bold) {
   return w * (bold ? 1.07 : 1.01);
 }
 const FONT = { heavy: s => Font.heavyRoundedSystemFont(s), bold: s => Font.boldRoundedSystemFont(s), semibold: s => Font.semiboldRoundedSystemFont(s), medium: s => Font.mediumRoundedSystemFont(s) };
+// Colour along a list of stops, t from 0 to 1.
+function mix(stops, t) {
+  if (stops.length === 1) return stops[0];
+  const f = Math.max(0, Math.min(1, t)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)), u = f - i;
+  const rgb = h => [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16)), A = rgb(stops[i]), B = rgb(stops[i + 1]);
+  return "#" + A.map((v, j) => Math.round(v + (B[j] - v) * u).toString(16).padStart(2, "0")).join("");
+}
+const HEAT = ["#8b6cff", "#d86cf0", "#ff8a5c", "#ffc77e"];
 function canvas(h) {
   const k = 3, ctx = new DrawContext(); ctx.size = new Size(W * k, h * k); ctx.opaque = true; ctx.respectScreenScale = false;
   const col = (c, a = 1) => new Color(c, a), R = (x, y, w, hh) => new Rect(x * k, y * k, w * k, hh * k);
@@ -134,6 +156,15 @@ function canvas(h) {
     fill(x, y, w, hh, color, a = 1, r = 0) { if (w <= 0 || hh <= 0) return; const p = new Path(); p.addRoundedRect(R(x, y, w, hh), r * k, r * k); ctx.addPath(p); ctx.setFillColor(col(color, a)); ctx.fillPath(); },
     dot(x, y, d, color, a = 1) { ctx.setFillColor(col(color, a)); ctx.fillEllipse(R(x - d / 2, y - d / 2, d, d)); },
     ring(x, y, d, color, w, a = 1) { ctx.setStrokeColor(col(color, a)); ctx.setLineWidth(w * k); ctx.strokeEllipse(R(x - d / 2, y - d / 2, d, d)); },
+    // A thick arc from a0 to a1 degrees (0 is 3 o'clock, clockwise), its colour moving through stops as it goes.
+    arc(x, y, r, a0, a1, w, stops, a = 1) {
+      const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3));
+      for (let i = 0; i < n; i++) {
+        const t0 = a0 + (a1 - a0) * i / n, t1 = a0 + (a1 - a0) * Math.min(1, (i + 1.35) / n), p = new Path(), pts = [];
+        for (let j = 0; j <= 3; j++) { const t = (t0 + (t1 - t0) * j / 3) * Math.PI / 180; pts.push(new Point((x + r * Math.cos(t)) * k, (y + r * Math.sin(t)) * k)); }
+        p.addLines(pts); ctx.addPath(p); ctx.setStrokeColor(col(mix(stops, n > 1 ? i / (n - 1) : 0), a)); ctx.setLineWidth(w * k); ctx.strokePath();
+      }
+    },
     // Soft light behind the hero number, made of faint layers.
     glow(x, y, r, color, a) { for (let i = 8; i >= 1; i--) c.dot(x, y, r * 2 * i / 8, color, a / 8); },
     diamond(x, y, s, color) { const p = new Path(); p.addLines([new Point(x * k, (y - s) * k), new Point((x + s) * k, y * k), new Point(x * k, (y + s) * k), new Point((x - s) * k, y * k)]); p.closeSubpath(); ctx.addPath(p); ctx.setFillColor(col(color)); ctx.fillPath(); },
@@ -188,7 +219,7 @@ function pillarRow(c, v, x, y, w) {
 }
 function plain(h, title, detail) { const c = canvas(h); c.text(title, 20, h / 2 - 28, 320, 24, P.ink, "bold", "center"); c.text(detail, 20, h / 2 + 8, 320, 14, P.mut, "medium", "center"); return c.image(); }
 function hero(c, v, x, y, size, w) { c.text(v.free ? "Free" : comma(v.weeks), x, y, w, size, v.free ? P.gold : P.ink, "heavy"); }
-function paint(v, family, problem) {
+function paintWeeks(v, family, problem) {
   const H = { large: 378, medium: 168, small: 360 }[family];
   if (!v) return plain(H, "Perspective", problem === "NOT_CONNECTED" ? "Run Perspective in Scriptable to connect" : problem === "EMPTY" ? "Open The Hourglass once to send your dates" : "Waiting for a connection");
   const c = canvas(H), off = problem ? "Offline, showing saved dates" : "";
@@ -256,11 +287,107 @@ function paint(v, family, problem) {
   return c.image();
 }
 
+// The gauge: how far along the road you are, and the months left at its centre.
+function gauge(c, x, y, d, g, size) {
+  const r = d / 2, w = Math.max(8, d * .1), a0 = 135, a1 = 405, t = g.travelled;
+  c.glow(x, y, r * 1.05, HEAT[1], .16);
+  c.arc(x, y, r, a0, a1, w, [P.line]);
+  if (t !== null) {
+    const end = a0 + (a1 - a0) * Math.max(.02, t), stops = HEAT.slice(0, 1 + Math.max(1, Math.round(t * 3)));
+    c.arc(x, y, r, a0, end, w, stops);
+    const e = end * Math.PI / 180, ex = x + r * Math.cos(e), ey = y + r * Math.sin(e), s0 = a0 * Math.PI / 180, last = stops[stops.length - 1];
+    c.dot(x + r * Math.cos(s0), y + r * Math.sin(s0), w, HEAT[0]);
+    c.dot(ex, ey, w * 2.1, last, .25); c.dot(ex, ey, w * 1.05, "#ffffff"); c.dot(ex, ey, w * .55, last);
+  }
+  c.text(g.big, x - r, y - size * .78, d, size, P.ink, "heavy", "center", .6);
+  c.text(g.unit, x - r, y + size * .5, d, size * .26, P.gold, "bold", "center");
+}
+const there = g => g.pct !== null ? g.pct + "% of the way" : "";
+function paint(v, family, problem) {
+  if (!v || !v.road.length) return paintWeeks(v, family, problem);
+  const H = { large: 378, medium: 168, small: 360 }[family], c = canvas(H), off = problem ? "Offline, showing saved dates" : "";
+  const g = v.road[0], next = v.road[1];
+  c.fill(0, 0, W, H, P.night);
+  if (family === "small") {
+    c.glow(300, 30, 140, HEAT[0], .10);
+    c.text(g.road.toUpperCase(), 24, 22, 312, 20, P.gold, "heavy", "center", .7);
+    gauge(c, 180, 186, 236, g, 104);
+    c.text(off || g.name + ", " + g.when, 24, 318, 312, 22, off ? P.dim : P.mut, "semibold", "center", .7);
+    return c.image();
+  }
+  if (family === "medium") {
+    c.glow(330, 10, 120, HEAT[0], .08);
+    gauge(c, 84, 88, 132, g, 56);
+    const X = 174, RW = 170;
+    c.text(g.road.toUpperCase(), X, 17, RW, 11, P.gold, "heavy", "left", .75);
+    c.text(g.name, X, 33, RW, 25, P.ink, "heavy", "left", .7);
+    c.text(off || [g.when, there(g)].filter(Boolean).join(" · "), X, 66, RW, 12.5, off ? P.dim : P.mut, "semibold");
+    c.fill(X, 94, RW, 1, P.line);
+    if (next) {
+      c.text(next.name, X, 104, RW - 62, 15, P.ink, "bold");
+      c.text(next.big + " " + (next.unit === "months" ? "mo" : next.unit), X + RW - 62, 104, 62, 15, HEAT[2], "heavy", "right");
+      c.text(next.when + (there(next) ? " · " + there(next) : ""), X, 126, RW, 12, P.mut, "medium");
+    } else {
+      const p = v.people[0];
+      if (p) { c.text(p.emoji + "  " + p.name, X, 104, RW, 15, P.ink, "bold"); c.text(p.note, X, 126, RW, 12, P.mut, "medium"); }
+    }
+    return c.image();
+  }
+  // Large
+  c.glow(330, 0, 170, HEAT[0], .09);
+  gauge(c, 90, 104, 140, g, 58);
+  const X = 186, RW = 158;
+  c.text(g.road.toUpperCase(), X, 24, RW, 11.5, P.gold, "heavy", "left", .75);
+  c.text(g.name, X, 41, RW, 27, P.ink, "heavy", "left", .7);
+  c.text(g.when + " at this pace", X, 77, RW, 12.5, P.mut, "semibold");
+  if (g.pct !== null) { c.fill(X, 100, RW, 6, P.line, 1, 3); c.fill(X, 100, Math.max(6, RW * g.pct / 100), 6, HEAT[2], 1, 3); c.text(there(g), X, 112, RW, 11.5, P.mut, "medium"); }
+  else if (v.practice) c.text("Year " + v.practice.year + " of your practice", X, 104, RW, 12, P.mut, "medium");
+  // The road ahead: work and life stops in the order they come, spaced evenly so near ones stay readable.
+  const st = v.stops, y = 216, x0 = 36, x1 = 324;
+  c.text("THE ROAD AHEAD", 18, 180, 200, 10.5, P.dim, "heavy");
+  if (st.length) {
+    const X0 = i => st.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (st.length - 1);
+    for (let i = 1; i < st.length; i++) { const a = X0(i - 1), b = X0(i); c.fill(a, y - 1.5, b - a, 3, mix(HEAT, (i + 1) / st.length), .85, 1.5); }
+    st.forEach((s, i) => {
+      const cx = X0(i), col = s.work ? mix(HEAT, (i + 1) / st.length) : P.cyan, cw = Math.min(120, (x1 - x0) / Math.max(1, st.length - 1) + 20);
+      const lx = Math.max(4, Math.min(W - 4 - cw, cx - cw / 2));
+      c.dot(cx, y, 36, P.night); c.dot(cx, y, 36, col, .22); c.ring(cx, y, 32, col, 2);
+      c.text(s.emoji, cx - 15, y - 9.5, 30, 14, P.ink, "medium", "center");
+      c.text(s.big + " " + (s.unit === "months" ? "mo" : s.unit), lx, y + 20, cw, 14, s.work ? P.ink : P.cyan, "heavy", "center", .7);
+      c.text(s.label, lx, y + 37, cw, 10.5, P.mut, "medium", "center", .7);
+    });
+  }
+  c.fill(18, 270, 324, 1, P.line);
+  const ppl = v.people.slice(0, 2);
+  ppl.forEach((p, i) => {
+    const x = 18 + i * 166;
+    c.text(p.emoji, x, 281, 24, 15, P.ink, "medium");
+    c.text(p.name, x + 26, 280, 132, 13, P.ink, "bold");
+    c.text(p.note, x + 26, 298, 132, 11.5, P.mut, "medium");
+  });
+  const [head, why] = insight(v);
+  c.text(off || head, 18, ppl.length ? 330 : 300, 324, 13.5, off ? P.dim : P.gold, "semibold", "center");
+  if (!off && why) c.text(why, 18, ppl.length ? 350 : 320, 324, 11.5, P.mut, "medium", "center");
+  return c.image();
+}
 // ---------- Lock Screen ----------
 function accessory(v, family) {
   const w = new ListWidget(); w.url = OPEN;
   const add = (t, f, op = 1) => { const x = w.addText(t); x.font = f; x.textOpacity = op; x.minimumScaleFactor = .6; x.lineLimit = 1; return x; };
   if (!v) { add("Perspective", Font.semiboldSystemFont(13)); return w; }
+  const g = v.road[0];
+  if (g) {
+    if (family === "accessoryInline") { add(g.big + " " + g.unit + " to " + g.name, Font.semiboldSystemFont(13)); return w; }
+    if (family === "accessoryCircular") {
+      w.addAccessoryWidgetBackground = true; w.addSpacer();
+      const a = add(g.big, Font.boldRoundedSystemFont(17)); a.centerAlignText();
+      const b = add(g.unit === "months" ? "mo" : g.unit, Font.mediumSystemFont(10), .7); b.centerAlignText();
+      w.addSpacer(); return w;
+    }
+    add(g.big + " " + g.unit + " to " + g.name, Font.boldRoundedSystemFont(15));
+    const n = v.road[1], r = add(n ? n.big + " " + n.unit + " to the " + n.name : g.when + " at this pace", Font.mediumSystemFont(12), .85); r.lineLimit = 2;
+    return w;
+  }
   const big = v.free ? "Free" : comma(v.weeks);
   if (family === "accessoryInline") { add(v.free ? "Past " + v.l.retireAge : big + " weeks to " + v.l.retireAge, Font.semiboldSystemFont(13)); return w; }
   if (family === "accessoryCircular") {

@@ -1,7 +1,7 @@
 /* The Hourglass -> the Perspective iPhone widget. One way: this page is the only writer.
    Sends the dates the widget needs to count what is left (your horizon, retirement, practice start,
    bonds and the next milestones) and when your book and grid targets are projected to land.
-   Never sends your current book, pace, growth rate, income or notes.
+   Never sends your current book in dollars, your pace, growth rate, income or notes: only how far along each target you are.
    The private code stays in this browser. The widget gets a code made from it that can read but not write. */
 (function(root){
 'use strict';
@@ -21,9 +21,11 @@ function childName(label){
 }
 const money=v=>v>=1e9?'$'+(v/1e9).toFixed(v>=1e10?0:1).replace(/\.0$/,'')+'B':v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?0:1).replace(/\.0$/,'')+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);
 const STATUS=new Set(['projected','reached','not-projected','unconfigured']);
-function goal(kind,label,g){
+// pct is how far along you are, as a whole percent, so the widget can draw the bar without your book's dollar figure.
+function goal(kind,label,g,target,cur){
  if(!object(g)||!STATUS.has(g.status))return null;
- return {kind,label:clean(label,32),status:g.status,date:g.status==='projected'&&day(g.date)?g.date:null};
+ const pct=target>0&&cur>0?Math.max(0,Math.min(100,Math.round(cur/target*100))):null;
+ return {kind,label:clean(label,32),status:g.status,date:g.status==='projected'&&day(g.date)?g.date:null,at:money(target),pct};
 }
 // s is the saved Hourglass record. business is what GlanceSummary already projects from it (display only).
 function life(s,business,now=new Date()){
@@ -39,8 +41,9 @@ function life(s,business,now=new Date()){
  const goals=[];
  if(object(business)){
   const b=business.book,gr=business.grid;
-  if(object(b)&&Number(b.target)>0)goals.push(goal('book',money(Number(b.target))+' book',b));
-  if(object(gr)&&Number(gr.rate)>0&&Number(gr.threshold)>0)goals.push(goal('grid',(Math.round(Number(gr.rate)*10)/10)+'% grid',gr));
+  const cur=Number(object(s.fin)?s.fin.currentAUM:0)||0;
+  if(object(b)&&Number(b.target)>0)goals.push(goal('book',money(Number(b.target))+' book',b,Number(b.target),cur));
+  if(object(gr)&&Number(gr.rate)>0&&Number(gr.threshold)>0)goals.push(goal('grid',(Math.round(Number(gr.rate)*10)/10)+'% grid',gr,Number(gr.threshold),cur));
  }
  return {v:1,day:today,born:iso(born),end:iso(end),retire:iso(retire),retireAge:Math.round(retireAge*10)/10,healthyAge:healthy,
   practice:practice?iso(practice.d):null,

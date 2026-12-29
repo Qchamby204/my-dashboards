@@ -15,7 +15,7 @@ test('sends the dates the widget counts from',()=>{
  assert.equal(l.retire,'2044-02-24');assert.equal(l.end,'2084-02-24');assert.equal(l.practice,'2023-05-01');
  assert.deepEqual(l.child,{name:'',emoji:'👶',date:'2026-12-01'});
  assert.deepEqual(l.people.map(p=>p.label),['Johanna','Hudson']); // a span that is over stays out
- assert.deepEqual(l.goals,[{kind:'book',label:'$100M book',status:'projected',date:'2039-06-28'},{kind:'grid',label:'45% grid',status:'projected',date:'2031-02-28'}]);
+ assert.deepEqual(l.goals,[{kind:'book',label:'$100M book',status:'projected',date:'2039-06-28',at:'$100M',pct:12},{kind:'grid',label:'45% grid',status:'projected',date:'2031-02-28',at:'$65M',pct:19}]);
  assert.deepEqual(l.next,[{label:'First family trip',emoji:'✈️',date:'2027-05-31'}]);
 });
 test('never sends the book, pace or growth',()=>{
