@@ -65,7 +65,7 @@ button{cursor:pointer}a{color:var(--accent)}[hidden]{display:none!important}
 .brand svg{width:26px;height:26px;color:var(--hud-hue);flex:none;filter:drop-shadow(0 0 calc(var(--glow)*7px) var(--hud-hue))}
 .brand b{display:block;font:600 19px/1.15 var(--hud-display)}.brand small{display:block;font-size:13px;color:var(--text2);line-height:1.3}
 main{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:22px max(24px,env(safe-area-inset-right)) calc(136px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));outline:none}
-.dock{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:2px;width:min(820px,calc(100vw - 28px));padding:6px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--solid) 82%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 40px rgba(0,0,0,.35),0 0 calc(var(--glow)*34px) -10px var(--hud-hue),inset 0 1px 0 rgba(255,255,255,.14)}
+.dock{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:2px;width:min(480px,calc(100vw - 28px));padding:6px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--solid) 82%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 40px rgba(0,0,0,.35),0 0 calc(var(--glow)*34px) -10px var(--hud-hue),inset 0 1px 0 rgba(255,255,255,.14)}
 .dock a{position:relative;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:4px;min-height:56px;border-radius:999px;color:var(--text2);font-size:12.5px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
 .dock svg{width:22px;height:22px}.dock a:active{transform:scale(.96)}
 .dock [aria-current]{color:var(--text);background:color-mix(in srgb,var(--hud-hue) 20%,transparent)}
@@ -123,10 +123,16 @@ select option{background:var(--solid);color:var(--text)}
 .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:var(--gap)}.kinds button{display:grid;gap:6px;align-content:start;padding:14px 16px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--panel2);color:var(--text);text-align:left}.kinds strong{display:flex;justify-content:space-between;gap:10px;font:600 18px/1.2 var(--hud-display)}.kinds span.row{gap:4px 10px;font-size:13px;font-weight:600}.kinds small{font-size:13px;color:var(--text2)}.kinds [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel2))}
 @media (max-width:620px){.kinds{grid-template-columns:minmax(0,1fr);gap:8px}.kinds button{padding:11px 14px;gap:4px}}
 .rt{padding:1px 8px;border:1px solid currentColor;border-radius:999px;font-weight:600;font-size:12.5px;white-space:nowrap}.rt.firm{color:var(--warn)}.rt.ok{color:var(--good)}
+/* To do */
+.stepcard>header{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center}.stepcard>header>b{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--hud-hue);border-radius:50%;color:var(--accent);font:600 20px/1 var(--hud-display);box-shadow:0 0 calc(var(--glow)*18px) -4px var(--hud-hue)}.stepcard h2{font-size:var(--h2);line-height:1.22}.stepcard>*+*{margin-top:14px}
+.todo>a{color:inherit;text-decoration:none;display:flex;align-items:center;min-height:44px}.todo>a:hover{text-decoration:underline}.item.todo>.end{grid-column:2;grid-row:1/span 3;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+@media (max-width:620px){.item.todo{grid-template-columns:minmax(0,1fr)}.item.todo>.end{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:4px}}
+.desk{align-items:start}
+.seg a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--text2);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}.seg a[aria-current]{background:var(--fill);color:var(--fill-ink)}
+.listtools summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;color:var(--accent)}
 /* Compliance */
 .pickrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding:4px 10px 4px 2px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2)}.pickrow+.pickrow{margin-top:8px}
 .pickrow label{display:contents;cursor:pointer}.pickrow input{width:22px;height:22px;margin:11px;accent-color:var(--accent)}.pickrow span{display:block;padding:8px 0;min-width:0}.pickrow strong{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.pickrow small{display:block;margin-top:3px;color:var(--text2);font-size:13px}.pickrow .btn{padding-inline:12px}
-.rulelist{display:grid;gap:8px;margin-top:14px}.rulelist .item{grid-template-columns:minmax(0,1fr) auto;margin:0}.rulelist .item em{grid-column:2;grid-row:1/span 2;font:600 20px/1 var(--hud-display);font-style:normal}
 .whereset{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}.whereset legend{font-size:var(--small);font-weight:600;color:var(--text2);margin-bottom:6px;padding:0}.whereset .btn[aria-pressed=true]{background:var(--fill);color:var(--fill-ink);border-color:transparent}
 .whybox{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-left:3px solid var(--warn);border-radius:var(--r2)}.whybox.own{border-left-color:var(--good)}.whybox p{margin:0}.whybox p+p{margin-top:4px;color:var(--text2)}.whybox .row{margin-top:10px}
 
@@ -154,18 +160,10 @@ select option{background:var(--solid);color:var(--text)}
 .next .orb .hud-reactor{position:absolute;inset:0;width:100%;height:100%}.next .orb .glyph{width:44px;height:44px;filter:drop-shadow(0 0 10px var(--k))}
 .next .kick{font:500 13px/1.4 var(--hud-mono);color:color-mix(in srgb,var(--k) 45%,#fff)}
 .next h2{font-size:clamp(22px,2.5vw,31px);line-height:1.16;margin-top:6px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.next blockquote{margin-block:0;padding-left:16px;border-left:3px solid var(--k);font-size:18px;line-height:1.5;color:var(--text);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.next>.track{margin:0 22px}
-.line-up{margin-top:auto;padding-bottom:20px}.line-up h3{padding-top:8px}.line-up .slot:first-of-type{border-top:0}
-.slot{display:grid;grid-template-columns:44px 4px 1fr auto;gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;text-align:left}
-.slot>i{width:4px;height:36px;border-radius:2px;background:var(--k,var(--line2));box-shadow:0 0 calc(var(--glow)*8px) var(--k,transparent)}
-.slot .d{display:grid;justify-items:center;font:500 12px/1.2 var(--hud-mono);color:var(--text2)}.slot .d b{font:600 20px/1.1 var(--hud-display);color:var(--text)}
-.slot strong{font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.slot small{color:var(--text2);font-size:13px}
 .run-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.run-head h2{font-size:24px;margin-top:4px}.run-head h2 small{font:500 13px/1 var(--hud-mono);color:var(--text2)}
 .run-head .pct{text-align:right;font:600 32px/1 var(--hud-display);color:var(--accent);text-shadow:0 0 calc(var(--glow)*20px) var(--hud-hue)}.run-head .pct small{display:block;margin-top:5px;font:500 13px/1.2 var(--font);color:var(--text2);text-shadow:none}
 .flow{display:flex;gap:2px;height:12px;margin-top:16px;border-radius:6px;overflow:hidden}.flow i{flex:var(--n) 1 0;min-width:4px;background:color-mix(in srgb,var(--hud-hue) var(--s),var(--solid))}
-.stages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
 .stages button{display:grid;gap:2px;min-height:58px;padding:7px 10px;border:1px solid var(--line);border-top:3px solid color-mix(in srgb,var(--hud-hue) var(--s),var(--solid));background:var(--panel2);color:var(--text2);text-align:left;font-size:13px;font-weight:600}
 .stages b{font:600 21px/1.1 var(--hud-display);color:var(--text);font-variant-numeric:tabular-nums}
 .wallmap{position:relative;margin-top:16px;touch-action:pan-y;cursor:pointer}.wallmap canvas{display:block;width:100%}
@@ -176,19 +174,12 @@ select option{background:var(--solid);color:var(--text)}
 .make{display:flex;gap:10px;align-items:center;padding:8px;border-radius:999px;background:var(--well);border:1px solid var(--line2)}
 .make input{flex:1;min-width:0;min-height:44px;border:0;background:none;padding:0 16px;font-size:17px;outline-offset:-2px;border-radius:999px}
 .make select{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);padding:0 12px;font-weight:600;font-size:14px;max-width:160px}
-.known:empty{display:none}
 .duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--gap)}
-.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
-.thumb{position:relative;display:block;aspect-ratio:16/11;border-radius:var(--r2);overflow:hidden;background:linear-gradient(160deg,#25509f,#0b1a3c);color:#fff;text-decoration:none;border:1px solid var(--line)}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.thumb span{position:absolute;inset:auto 0 0;padding:34px 10px 9px;background:linear-gradient(transparent,rgba(2,6,20,.92) 50%);font-size:13px;line-height:1.25;font-weight:600}
-.thumb span b{display:block;font:600 16px/1.3 var(--hud-display)}
-.big{font:600 48px/1 var(--hud-display);color:var(--accent);text-shadow:0 0 calc(var(--glow)*20px) var(--hud-hue);font-variant-numeric:tabular-nums}
-.meter{height:10px;border-radius:9px;background:var(--well);border:1px solid var(--line);overflow:hidden;margin-top:12px}.meter i{display:block;height:100%;background:var(--accent)}
 
 /* Scripts */
-.studio{display:grid;grid-template-columns:270px minmax(0,1fr) 270px;gap:var(--gap);align-items:start}
-@media (min-width:861px){.pick{grid-column:2/-1}}
+.studio{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--gap);align-items:start}
+@media (min-width:861px){.studio.only{grid-template-columns:minmax(0,1fr)}.studio.only>.list{position:static;max-height:none}.studio.only .listtools{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.studio.only .listtools>details,.studio.only .listtools>.row{grid-column:1/-1}}
+.pack .inside{padding:0 0 16px}
 .studio>.list{max-height:calc(100dvh - 200px);overflow:auto;position:sticky;top:88px;clip-path:none}
 .group{margin:18px 0 8px;font-size:14px;font-weight:700;color:var(--text2)}.group:first-child{margin-top:0}
 .titleinput{font-family:var(--hud-display);width:100%;border:1px solid transparent;border-radius:12px;background:none;font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:600;padding:4px 6px;margin:-4px -6px 8px;resize:none;overflow:hidden;display:block}
@@ -208,9 +199,6 @@ select option{background:var(--solid);color:var(--text)}
 .check{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.check:first-of-type{border-top:0}
 .check svg{width:20px;height:20px;margin-top:1px}.check.ok svg{color:var(--good)}.check.fix svg{color:var(--warn)}
 .check q{display:block;color:var(--text2);font-size:14px;quotes:none;margin-top:4px}
-.phone{position:relative;aspect-ratio:9/17;border-radius:34px;border:7px solid #02040b;background:radial-gradient(ellipse at 50% 90%,#2a5fc4,transparent 65%),linear-gradient(165deg,#16305f,#070e22);overflow:hidden;max-width:236px;margin:12px auto 0;color:#fff}
-.phone p{position:absolute;left:16px;right:16px;top:17%;font-size:19px;line-height:1.22;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
-.phone small{position:absolute;left:16px;bottom:18px;right:16px;font-size:13px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
 details.panel>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:28px}
 details.panel[open]>summary{margin-bottom:12px}
@@ -224,7 +212,6 @@ details.panel[open]>summary{margin-bottom:12px}
 .reader h3{font-size:17px}
 
 /* Calendar */
-.cal{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:var(--gap);align-items:start}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .month .dow{font-size:13px;font-weight:600;color:var(--text2);padding:0 6px}
 .day{min-height:116px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--solid);color:inherit;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer}
@@ -284,24 +271,23 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 .pack pre a{display:inline-block;padding:10px 0;overflow-wrap:anywhere}
 .listtools{display:grid;gap:8px;margin-bottom:14px}
 
-@media (max-width:1180px){.res,.cal{grid-template-columns:minmax(0,1fr)}.studio{grid-template-columns:250px minmax(0,1fr)}.studio>.aside{grid-column:2}.brain{grid-template-columns:minmax(0,1fr) 260px}.brain>nav{display:none}}
+@media (max-width:1180px){.res{grid-template-columns:minmax(0,1fr)}.brain{grid-template-columns:minmax(0,1fr) 260px}.brain>nav{display:none}}
 @media (max-width:980px){.desk{grid-template-columns:minmax(0,1fr)}.signal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:22px;align-items:start}.signal .tiles{grid-column:2;grid-row:1/span 4;margin-top:0;align-self:center}.stage{max-width:240px}}
 @media (max-width:860px){
   :root{--gap:14px;--cut:14px}
   .masthead>div{height:58px;padding-inline:16px;gap:10px}main{padding:14px 14px calc(118px + env(safe-area-inset-bottom))}
-  .dock{width:min(480px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom))}.dock a{min-height:54px;font-size:12px}.dock .wide{display:none}.dock a{letter-spacing:-.01em}
+  .dock{width:min(480px,calc(100vw - 20px));bottom:max(10px,env(safe-area-inset-bottom))}.dock a{min-height:54px;font-size:12px}.dock a{letter-spacing:-.01em}
   .panel{padding:18px 16px}.next{padding:0}.next>*,.next>.track{margin-inline:16px}
   .top{grid-template-columns:minmax(0,1fr) 104px;padding:16px;min-height:116px}.top .acts{grid-column:1/-1}.sigil{width:124px;height:124px;margin:-16px -14px -16px 0;position:absolute;right:0;top:0}.sigil .glyph{width:46px!important;height:46px!important}.top .copy{grid-column:1/-1}.top .copy>p,.top h1{padding-right:92px}
-  .duo,.two,.studio,.lib,.brain{grid-template-columns:minmax(0,1fr)}.studio>.aside{grid-column:1}
+  .duo,.two,.studio,.lib,.brain{grid-template-columns:minmax(0,1fr)}
   .studio>.list,.lib .results{position:static;max-height:none}
   .studio.open>.list,.lib.open>.finder{display:none}
   .make{flex-wrap:wrap;border-radius:22px}.make input{flex-basis:100%}.make select{flex:1;max-width:none}
-  .wall{grid-template-columns:1fr 1fr}.stages{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stages{grid-template-columns:repeat(3,minmax(0,1fr))}
   .day{min-height:58px;padding:4px;position:relative}.day>button::after{content:"";position:absolute;inset:0;border-radius:6px}.day .chip{height:7px;padding:0;border-radius:3px;border:0;background:var(--k,var(--hud-hue))}.day .chip.live{background:var(--good)}.day .chip span{display:none}.month{gap:4px}.month .dow{padding:0 2px;font-size:12px}
   .track span{font-size:0;padding-top:0}.track .now{font-size:12px;padding-top:6px;flex:2}
   .slides{grid-template-columns:1fr 1fr;gap:10px}.slide{padding:12px}.slide textarea{font-size:15px}.slide:first-child textarea{font-size:18px}
   .slides .slide.long textarea,.slides .slide.long:first-child textarea{font-size:13px;line-height:1.25}
-  .slot{grid-template-columns:40px 4px 1fr}.slot .tag{grid-column:3;justify-self:start;margin-bottom:4px}.slot .d{align-self:start;padding-top:2px}
 }
 @media (max-width:620px){.signal{display:flex;align-items:stretch}.signal .tiles{margin-top:16px;align-self:stretch}.next .face{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:18px 14px}.next .face .orb{width:72px;height:72px}.next .orb .glyph{width:28px;height:28px}.dayrow{grid-template-columns:1fr;gap:10px}.dayrow .when{display:flex;align-items:baseline;gap:10px}.dayrow .when b{order:-1;font-size:30px}.set a{padding:6px 9px}.set a span{display:none}.brand svg{display:none}.round.new{display:grid}.btn.newtop{display:none}}
 @media (min-width:621px){.round.new{display:none}}
@@ -318,6 +304,9 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 @media (prefers-reduced-transparency:reduce){.masthead,.dock{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}.hud-field{display:none}}
 @media (prefers-contrast:more){:root{--line:var(--line2);--edge:currentColor}.hud-field{display:none}}
 @media (forced-colors:active){.hud-field,.hud-frame{display:none!important}.panel,.top,.tile{clip-path:none}}
+@media (max-width:620px){.signal{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:0 12px;align-items:center}.signal .stage{width:104px;margin:0}.signal .score{display:none}.signal .tiles{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;margin-top:14px}.signal .tile{grid-template-columns:minmax(0,1fr);gap:2px;min-height:58px;padding:7px 8px;font-size:12px;letter-spacing:-.02em;border-left-width:1px;border-top:3px solid var(--k)}.signal .tile em{order:-1;font:600 20px/1.1 var(--hud-display)}.signal .tile::after{display:none}}
+@media (max-width:359px){.signal .tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.formgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Back and forward take the room on a phone. Light and dark stay in Settings, Appearance. */
 @media (max-width:620px){.round[data-act=theme]{display:none}.masthead>div{gap:8px}.hist button{width:44px}.brand b{font-size:17px;white-space:nowrap}}
 @media (max-width:374px){.brand{visibility:hidden;width:0}}
@@ -348,7 +337,7 @@ const placesOf=p=>p.where?.length?p.where:p.kind==='episode'?['YouTube']:p.kind=
 const placeName=(p,k)=>k==='YouTube'&&KINDS[p.kind].form==='short'?'YouTube Shorts':k;
 /* “Short video for YouTube Shorts, LinkedIn and Facebook”, said the same way everywhere. */
 const madeFor=p=>{const a=placesOf(p).map(k=>placeName(p,k));return ({long:'Long video',short:'Short video',post:'Post'})[KINDS[p.kind].form]+' for '+(a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]);};
-const STAGES=[['idea','Idea'],['words','Words'],['review','Review'],['film','Film'],['cut','Cut'],['ready','Post'],['posted','Live']];
+const STAGES=[['idea','Write'],['review','Compliance'],['film','Film'],['ready','Post'],['posted','Done']];
 const INQUIRY=[['inquiry','Inquiry'],['booked','Booked'],['qualified','Qualified meeting'],['funded','Funded']];
 const HEARD=['YouTube','LinkedIn','Referral','Search','Other'];
 const TOPICS=[
@@ -443,7 +432,7 @@ const seconds=t=>Math.round(words(spoken(t))/2.5);
 const clock=s=>s<60?s+' sec':Math.floor(s/60)+':'+pad(s%60);
 const sentences=t=>spoken(t).match(/[^.!?\n]+[.!?]*["”]?/g)?.map(s=>s.trim()).filter(Boolean)||[];
 const datedLines=t=>sentences(t).filter(s=>/\b20[2-9]\d\b/.test(s)||RULE_TERM.test(s)&&NUMBERISH.test(s));
-const placeholders=t=>(String(t||'').match(/\[(?:INSERT|ADD|LINK|URL|TBC|TODO|YOUR)[^\]]*\]/gi)||[]);
+const placeholders=t=>(String(t||'').match(/\[(?:(?:INSERT|ADD|LINK|URL|TBC|TODO|YOUR)[^\]]*|(?:[A-Z]+ )*(?:DATE|LINK|AGENDA|TITLE|DISCLOSURE|PLATFORMS|TIMES))\]/gi)||[]);
 function banned(text,brain){
   const lines=(brain?.sections||[]).filter(s=>s.id==='never').flatMap(s=>s.lines);
   const low=String(text||'').toLowerCase().replace(/[’]/g,"'");
@@ -485,20 +474,32 @@ const cleared=p=>approved(p)||!route(p).firm&&p.approval?.status!=='sent';
 function stage(p){
   if(p.live?.url)return 'posted';
   if(!String(p.text||'').trim())return 'idea';
-  if(!p.final)return 'words';
   if(!cleared(p))return 'review';
-  if(KINDS[p.kind].video&&!p.filmed)return 'film';
-  if(KINDS[p.kind].video&&!p.cut)return 'cut';
-  return 'ready';
+  return KINDS[p.kind].video&&!p.filmed?'film':'ready';
+}
+/* What only you can sort out before a script moves on. */
+function needs(p){
+  if(p.live?.url||!String(p.text||'').trim()||p.approval?.status==='sent'&&!approvalLapsed(p))return '';
+  if(p.reviewNote)return 'Compliance asked for: '+p.reviewNote;
+  const a=placeholders(p.text),h=hold(p);
+  return a.length?'Fill in '+a[0]+' first.':/^Ask your firm/.test(h)?'':h;
 }
 function step(p){
-  const s=stage(p);
-  if(s==='review'){
-    if(p.approval?.status==='sent'&&!approvalLapsed(p))return {stage:s,label:'Waiting on compliance',verb:'Record the answer',waiting:true};
-    return {stage:s,label:approvalLapsed(p)?'Changed since review':'Ready for compliance',verb:approvalLapsed(p)?'Send it again':'Send to compliance'};
-  }
-  return {stage:s,...{idea:{label:'Needs words',verb:'Write the words'},words:{label:'Draft words',verb:'Finish the words'},film:{label:'Ready to film',verb:'Film it'},cut:{label:'Being cut',verb:'Finish the cut'},ready:{label:'Ready to post',verb:'Post it and save the link'},posted:{label:'Live',verb:'Open'}}[s]};
+  const s=stage(p),need=needs(p);
+  if(need)return {stage:s,label:'Needs you first',need};
+  if(s==='review')return p.approval?.status==='sent'&&!approvalLapsed(p)?{stage:s,label:'Waiting on compliance',waiting:true}:{stage:s,label:approvalLapsed(p)?'Changed, send it again':'To send to compliance'};
+  return {stage:s,label:{idea:'Needs words',film:'Ready to film',ready:'Ready to post',posted:'Done'}[s]};
 }
+/* One set of filters for the list and for an export, so both always hold the same scripts. */
+function matches(p,f){
+  const q=(f.find||'').trim().toLowerCase(),on=v=>v&&v!=='all';
+  return (!on(f.form)||KINDS[p.kind].form===f.form)&&(!on(f.place)||placesOf(p).includes(f.place))&&
+    (!on(f.stage)||(f.stage==='needs'?!!needs(p):f.stage==='sent'?!!step(p).waiting:f.stage==='firm'?route(p).firm:f.stage==='own'?!route(p).firm:stage(p)===f.stage))&&
+    (!on(f.pillar)||(f.pillar==='~older'?!p.pillar:p.pillar===f.pillar||p.kind===f.pillar))&&
+    (!f.from||p.day>=f.from)&&(!f.to||!!p.day&&p.day<=f.to)&&
+    (!q||(p.title+' '+(p.was||'')+' '+(p.code||'')+' '+p.text).toLowerCase().includes(q));
+}
+const inOrder=(a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind);
 let counter=0;
 const uid=pre=>pre+Date.now().toString(36)+(counter++).toString(36)+Math.random().toString(36).slice(2,6);
 function piece(kind,o={}){return {id:uid('p'),kind,title:'',text:'',hook:'',day:null,src:null,createdAt:new Date().toISOString(),minutes:{write:0,film:0,edit:0},...o};}
@@ -533,10 +534,6 @@ function weekSlots(state,week){
 function nextGap(state,today,limit=12){
   for(let w=0,week=monday(today);w<limit;w++,week=addDays(week,7))for(const s of weekSlots(state,week))if(!s.pieces.length&&s.day>=today)return {...s,week};
   return null;
-}
-function nextUp(state,today){
-  const open=state.pieces.filter(p=>stage(p)!=='posted').sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
-  return open.find(p=>!step(p).waiting)||open[0]||null;
 }
 function counts(state){const c=Object.fromEntries(STAGES.map(([k])=>[k,0]));for(const p of state.pieces)c[stage(p)]++;c.posted+=state.posts.length;return c;}
 /* Everything that has gone out, from the plan and from channel history. */
@@ -670,6 +667,24 @@ function docx(blocks){
   const start=at;push(out,...dir);push(out,Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,...le(files.length,2),...le(files.length,2),...le(at-start,4),...le(start,4),0,0]));
   const all=new Uint8Array(at);let o=0;for(const b of out){all.set(b,o);o+=b.length;}return all;
 }
+/* Many scripts in one document to read, print or hand on. */
+const clearance=p=>approved(p)?'Approved by compliance':p.live?'Posted':!route(p).firm?'No compliance needed':step(p).waiting?'With compliance, no answer yet':'Needs compliance';
+const opening=p=>p.hook&&!spoken(p.text).startsWith(p.hook)?p.hook:'';
+function exportBlocks(pieces,name,date){
+  const b=[['title','Scripts'],['p',[name,date].filter(Boolean).join('. ')+'. '+pieces.length+(pieces.length===1?' script.':' scripts.')],...pieces.map((p,i)=>['small',(i+1)+'. '+p.title])];
+  pieces.forEach((p,i)=>{
+    b.push(['page',(i+1)+'. '+p.title],['small',[madeFor(p),KINDS[p.kind].video&&p.text?'About '+clock(seconds(p.text))+' long':'',p.day?'Planned for '+p.day:'Date not set',p.pillar||''].filter(Boolean).join('. ')],['small',clearance(p)+(p.code?'. Reference '+p.id:'')]);
+    if(needs(p))b.push(['small','Needs you first: '+needs(p)]);
+    if(opening(p))b.push(['h2','Opening line'],['p',p.hook],['h2','Words']);
+    b.push(...(String(p.text).trim()||'No words yet.').split(/\n{2,}/).map(t=>['p',t.trim()]).filter(t=>t[1]));
+  });
+  return b;
+}
+/* The same scripts as rows, for Excel, Numbers or Google Sheets. A leading = + - or @ is held as text, never run as a formula. */
+function exportSheet(pieces){
+  const cell=v=>{const t=String(v??'');return '"'+(/^[\s]*[=+\-@]/.test(t)?"'":'')+t.replace(/"/g,'""')+'"';};
+  return '\ufeff'+[['Goes out','Title','Type','Where it goes','Category','Step','Compliance','Length','Opening line','Words','Reference'],...pieces.map(p=>[p.day||'',p.title,KINDS[p.kind].name,placesOf(p).map(k=>placeName(p,k)).join(', '),p.pillar||'',step(p).label,clearance(p),KINDS[p.kind].video&&p.text?clock(seconds(p.text)):'',p.hook||'',p.text,p.id])].map(r=>r.map(cell).join(',')).join('\r\n');
+}
 /* What a reviewer needs for each script: what it is, where it goes, the exact words and the sources. */
 function reviewBlocks(pieces,lib,name,date){
   const b=[['title','Scripts for compliance review'],['p',[name,date].filter(Boolean).join('. ')+'. '+pieces.length+(pieces.length===1?' script.':' scripts.')],...pieces.map((p,i)=>['small',(i+1)+'. '+p.title+(p.code?' ('+p.id+')':'')])];
@@ -688,7 +703,7 @@ function claudeBrief(p,state){
   const b=state.brain.sections.map(s=>'## '+s.title+'\n'+s.lines.map(l=>'- '+l).join('\n')).join('\n\n');
   return ['Help me improve this '+KINDS[p.kind].name+'. Keep my meaning and every figure as it is. If a figure or rule needs checking, say so instead of changing it. Return the full revised words, then a short list of what you changed.',b&&'# About me and my content\n\n'+b,'# '+p.title,p.hook&&'Opening line: '+p.hook,p.text||p.brief].filter(Boolean).join('\n\n');
 }
-root.HeraldCore={PLACES,FORMS,placesOf,placeName,madeFor,taxLines,taxCall,markTax,route,cleared,sourcesOf,docx,reviewBlocks,KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,hold,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
+root.HeraldCore={PLACES,FORMS,placesOf,placeName,madeFor,taxLines,taxCall,markTax,route,cleared,sourcesOf,docx,reviewBlocks,KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,needs,matches,inOrder,clearance,exportBlocks,exportSheet,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,hold,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
 })(typeof window==='undefined'?globalThis:window);
 </script>
 <script>
@@ -705,10 +720,10 @@ const plural=(n,w,many)=>n+' '+(n===1?w:many||w+'s');
 /* ── Storage: work in localStorage, scripts in this browser's database ── */
 let records=null,state=C.blank(),library=[],byId=new Map(),notice='',libraryNote='';
 try{records=window.AtlasRecords.open(C.KEY,{validate:v=>{C.clean(v);}});if(records.value)state=C.clean(records.value);if(records.error)notice=records.error;}
-catch(e){notice='This browser is not letting The Herald save. Export your work before you close this page.';}
+catch(e){notice='This browser is not letting The Herald save. Save a backup before you close this page.';}
 function save(){
   if(records?.write(state)){notice='';state=C.clean(records.value);return true;}
-  notice=records?.error||'Changes could not be saved. Export your work before you close this page.';toast('Not saved. '+notice);return false;
+  notice=records?.error||'Changes could not be saved. Save a backup before you close this page.';toast('Not saved. '+notice);return false;
 }
 const db=()=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('herald-library',1);}catch(e){return no(e);}r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 async function dbRun(mode,fn){const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('files',mode),q=fn(t.objectStore('files'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error);});}finally{d.close();}}
@@ -717,18 +732,20 @@ async function loadLibrary(){try{const v=await dbRun('readonly',s=>s.get('librar
 async function saveLibrary(list){useLibrary(list);try{await dbRun('readwrite',s=>s.put(list,'library'));navigator.storage?.persist?.().catch(()=>{});return true;}catch{libraryNote='The library is open for this visit only. This browser would not store it.';return false;}}
 
 /* ── Bits of interface ── */
-const I={review:'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
+const I={more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',out:'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7',review:'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
 const ico=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[n]+'"/></svg>';
 const glyph=n=>ico(n).replace('<svg ','<svg class="glyph" ').replace('1.8','1.1');
 const KIND_ICON={episode:'film',linkedin:'scripts',story:'story',answer:'answer'};
 /* Colour follows the pillar when a piece has one, and its format when it does not. */
 const pillars=()=>state.settings.pillars?.length?state.settings.pillars:[...new Set(state.pieces.map(p=>p.pillar).filter(Boolean))];
 const tone=p=>{const i=p?.pillar?pillars().indexOf(p.pillar):-1;return 'k'+(i>=0?i%5+1:{episode:1,story:2,answer:3,linkedin:4}[p?.kind]||0);};
-const PAGES=[['home','Desk'],['scripts','Scripts'],['pillars','Pillars'],['library','Library'],['calendar','Calendar'],['review','Compliance'],['film','Film'],['slides','Slides'],['results','Results'],['brain','Brain']];
+const PAGES=[['home','To do'],['scripts','Scripts'],['calendar','Calendar'],['more','More'],['review','Compliance'],['pillars','Scripts'],['library','Library'],['slides','Slides'],['results','Results'],['brain','Brain']];
+/* Four tabs. Everything else opens from one of them. */
+const TABS=['home','scripts','calendar','more'],TAB={review:'home',pillars:'scripts'},MOVED={film:'home'};
 const btn=(act,label,cls='',data={})=>'<button type="button" class="btn '+cls+'" data-act="'+act+'"'+Object.entries(data).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('')+'>'+esc(label)+'</button>';
 const clockLine=(label='')=>'<p class="clockline"><i class="hud-live"></i>'+(label?label+' ':'')+'<b data-clock></b></p>';
 const top=(title,sub='',acts='')=>{const pg=route().page;return '<header class="top night"><div class="copy">'+clockLine(PAGES.find(p=>p[0]===pg)[1])+'<h1 tabindex="-1">'+esc(title)+'</h1>'+(sub?'<p>'+sub+'</p>':'')+(acts?'<div class="acts">'+acts+'</div>':'')+'</div><div class="sigil" data-reactor aria-hidden="true">'+glyph(pg)+'</div></header>';};
-const stageTag=p=>{const s=C.step(p),c=s.stage==='posted'||s.stage==='ready'?'good':C.approvalLapsed(p)?'warn':'';return '<span class="tag '+c+'">'+esc(s.label)+'</span>';};
+const stageTag=p=>{const s=C.step(p),c=s.need||C.approvalLapsed(p)?'warn':s.stage==='posted'||s.stage==='ready'?'good':'';return '<span class="tag '+c+'">'+esc(s.label)+'</span>';};
 /* Long or short, where it goes, and who sees it first. The same three words on every list. */
 const routeTag=p=>{const r=C.route(p);return C.approved(p)?'<b class="rt ok">Approved</b>':p.live?'':r.firm?'<b class="rt firm">'+'Compliance'+'</b>':'<b class="rt ok">No compliance</b>';};
 const plain=p=>'<span class="plain">'+'<b class="fm '+KINDS[p.kind].form+'">'+({long:'Long video',short:'Short video',post:'Post'})[KINDS[p.kind].form]+'</b>'+C.placesOf(p).map(k=>'<span class="pl '+k.toLowerCase()+'">'+C.placeName(p,k)+'</span>').join('')+routeTag(p)+'</span>';
@@ -750,13 +767,14 @@ const shelfName=g=>g==='Campaign'?'Campaign filming notes':g;
 const SHELF={notes:['Notes for your plan','Shot lists, titles, captions and sources for scripts already in your plan'],scripts:['Older scripts','Complete drafts and transcripts from before. Not in your plan unless marked'],other:['Ideas, posts and notes','Topics, past posts and planning documents']};
 
 /* ── Routing ── */
-const route=()=>{const [page,...id]=location.hash.slice(1).split('/');return {page:PAGES.some(p=>p[0]===page)?page:'home',id:decodeURIComponent(id.join('/')||'')};};
+const route=()=>{const [asked,...id]=location.hash.slice(1).split('/'),page=MOVED[asked]||asked;return {page:PAGES.some(p=>p[0]===page)?page:'home',id:decodeURIComponent(id.join('/')||'')};};
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h;};
-const ui={fold:new Set(),skip:new Set(),place:'all',span:'14',find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,make:'',makeKind:'episode',metric:'views',sort:'date',all:false};
+const ui={fold:new Set(),skip:new Set(),form:'all',place:'all',span:'14',find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,sort:'date',all:false};
+const show=(o={})=>Object.assign(ui,{form:'all',place:'all',stage:'all',pillar:'all',find:'',more:1},o);
 let lastPage='';
 /* Back and forward. These are the browser's own history, so its buttons, a swipe and ours always agree.
    Each stop remembers its filters and how far down it was. */
-const NAV='herald:nav',KEEP=['find','stage','pillar','place','span','more','query','group','libMore','month','day','pick','sort','all'];
+const NAV='herald:nav',KEEP=['find','stage','pillar','place','form','span','more','query','group','libMore','month','day','pick','sort','all'];
 let nav={run:'',i:0,last:{},views:{}},shown='';
 const spot=(i=nav.i)=>nav.run+':'+i;
 const snap=()=>{nav.views[spot()]={...nav.views[spot()],h:shown,ui:Object.fromEntries(KEEP.map(k=>[k,ui[k]]))};};
@@ -789,10 +807,10 @@ function start(){
 }
 function render(v,from){
   const r=route(),main=$('main'),same=lastPage===r.page+'/'+r.id,y=scrollY;
-  main.innerHTML=(notice?'<div class="alert" role="alert"><strong>'+esc(notice)+'</strong><div class="row" style="margin-top:10px">'+btn('retry','Try saving again')+btn('export','Export my work')+'</div></div>':'')+'<div class="view">'+VIEWS[r.page](r.id)+'</div>';
+  main.innerHTML=(notice?'<div class="alert" role="alert"><strong>'+esc(notice)+'</strong><div class="row" style="margin-top:10px">'+btn('retry','Try saving again')+btn('export','Save a backup')+'</div></div>':'')+'<div class="view">'+VIEWS[r.page](r.id)+'</div>';
   if(same)$('.view').style.animation='none';
-  const c=C.counts(state),open=state.pieces.filter(p=>C.stage(p)!=='posted').length;
-  for(const a of $$('[data-nav]')){if(a.dataset.nav===r.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const b=$('b',a);if(b)b.textContent={scripts:open||'',review:state.pieces.filter(p=>p.approval?.status==='sent'&&!C.approvalLapsed(p)).length||'',film:c.film||''}[a.dataset.nav]||'';}
+  const tab=TABS.includes(r.page)?r.page:TAB[r.page]||'more';
+  for(const a of $$('[data-nav]')){if(a.dataset.nav===tab)a.setAttribute('aria-current',tab===r.page?'page':'true');else a.removeAttribute('aria-current');}
   document.title=PAGES.find(p=>p[0]===r.page)[1]+' · The Herald';
   $('#where').textContent=PAGES.find(p=>p[0]===r.page)[1];
   AFTER[r.page]?.(r.id);reactors();clockTick();
@@ -806,22 +824,10 @@ const AFTER={},VIEWS={};
 const find=id=>state.pieces.find(p=>p.id===id);
 
 /* ── Home ── */
-const GUIDE='herald:guide-closed';
-let guideShut=false;try{guideShut=localStorage.getItem(GUIDE)==='1';}catch{}
-function guide(){
-  const first=state.pieces.map(p=>p.day).filter(d=>d>=today()).sort()[0],c=C.counts(state);
-  const rows=[['scripts','Scripts','Every script you can film or post. Tap one to read it, edit it or practise it.',plural(state.pieces.length,'script')+'. '+tally()],['pillars','Pillars','The same scripts sorted by category, with what each category is for.',pillars().length?plural(pillars().length,'category','categories'):''],['calendar','Calendar','What goes out on which day.',first?'Next: '+fmt(first,{weekday:'short',month:'short',day:'numeric'}):'Nothing planned'],['review','Compliance','What has to go to compliance, a document to send them, and what came back.',plural(state.pieces.filter(p=>!p.live&&C.route(p).firm&&!C.approved(p)).length,'script')+' need it'],['film','Film','The prompter. Approved scripts wait here, and drafts can be rehearsed.',c.film?c.film+' to film':'None ready yet'],['slides','Slides','Turns a script into pictures you can post.',''],['library','Library','Older scripts, ideas, past posts and filming notes to look things up in. Separate from your plan.',nf(library.length)+(library.length===1?' item':' items')],['brain','Brain','What Claude should know about how you talk.',''],['results','Results','Views and inquiries, once you’ve posted.','']];
-  return '<section class="panel" id="guide"><p class="eyebrow">Where everything is</p><h2>Start in Scripts</h2><div class="row" style="margin-top:12px">'+btn('load','Add a Herald file','go')+btn('guideoff','Hide this','text')+'</div><div class="where">'+rows.map(([k,n,t,x])=>'<a class="item" href="#'+k+'">'+ico(k)+'<span><strong>'+n+'</strong><small>'+t+'</small>'+(x?'<em>'+esc(x)+'</em>':'')+'</span></a>').join('')+'</div></section>';
-}
-const loadCard=()=>'<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Start here</p><h2>Load your Herald file</h2></div></div><ol class="steps"><li>Save your Herald file to this device.</li><li>Tap the button below and choose it.</li><li>Your scripts, calendar and library fill in by themselves.</li></ol><p class="sub">The file opens in this browser and nowhere else. The public site never holds your scripts.</p><div class="row" style="padding-bottom:22px">'+btn('load','Choose the file','go')+'</div></section>';
-function wall(limit){
-  const posts=C.live(state).slice(0,limit);if(!posts.length)return '<p class="empty">Posts show here once you save their live links.</p>';
-  return '<div class="wall">'+posts.map(p=>{const yt=(p.url.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)||[])[1];return '<a class="thumb" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+(yt?'<img src="https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<span><b>'+(p.views==null?p.platform:nf(p.views)+' views')+'</b>'+esc(p.title)+'</span></a>';}).join('')+'</div>';
-}
-const slotRow=(p,s)=>'<button type="button" class="slot '+(p?tone(p):'')+'" data-act="'+(p?'open':'fill')+'" data-id="'+(p?.id||'')+'" data-kind="'+s.kind+'" data-day="'+(p?.day||s.day)+'"><span class="d">'+fmt(p?.day||s.day,{weekday:'short'})+'<b>'+C.toDate(p?.day||s.day).getDate()+'</b></span><i></i><span><small>'+KINDS[s.kind].name+'</small><strong>'+(p?esc(p.title||'Untitled'):'Nothing planned')+'</strong></span>'+(p?stageTag(p):'<span class="tag">Fill</span>')+'</button>';
+const loadCard=()=>'<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Start here</p><h2>Load your Herald file</h2></div></div><ol class="steps"><li>Save your Herald file to this device.</li><li>Tap the button below and choose it.</li><li>Your scripts and calendar fill in by themselves.</li></ol><p class="sub">The file opens in this browser and nowhere else. The public site never holds your scripts.</p><div class="row" style="padding-bottom:22px">'+btn('load','Choose the file','go')+'</div></section>';
 /* Shade follows the stage: outlines are ideas, full light is live. */
-const SHADE={idea:18,words:34,review:48,film:62,cut:74,ready:87,posted:100};
-const trackOf=p=>{const s=C.step(p),i=STAGES.findIndex(x=>x[0]===s.stage);return '<div class="track" role="img" aria-label="'+esc('Step: '+s.label)+'">'+STAGES.filter(([k])=>KINDS[p.kind].video||!['film','cut'].includes(k)).map(([k,nm])=>{const j=STAGES.findIndex(x=>x[0]===k);return '<span class="'+(j<i?'done':j===i?'now':'')+'">'+nm+'</span>';}).join('')+'</div>';};
+const SHADE={idea:18,review:40,film:60,ready:82,posted:100};
+const trackOf=p=>{const at=C.stage(p),i=STAGES.findIndex(x=>x[0]===at),own=!C.route(p).firm&&at!=='review';return '<div class="track" role="img" aria-label="'+esc('Step: '+STAGES[i][1])+'">'+STAGES.filter(([k])=>!(k==='idea'&&at!=='idea')&&!(k==='film'&&!KINDS[p.kind].video)&&!(k==='review'&&own)).map(([k,nm])=>{const j=STAGES.findIndex(x=>x[0]===k);return '<span class="'+(j<i?'done':j===i?'now':'')+'">'+nm+'</span>';}).join('')+'</div>';};
 /* The run is the stretch of the plan the wall shows: from the first planned day to the last. */
 function run(){
   const t=today(),days=state.pieces.map(p=>p.day).filter(Boolean).sort();if(!days.length)return null;
@@ -832,27 +838,27 @@ function run(){
   const first=[...by.keys()].sort()[0]||from,lastDay=[...by.keys()].sort().at(-1)||stop,all=[...by.values()].flat();
   return {from,weeks,stop,by,first,last:lastDay,all,days:Math.round((C.toDate(lastDay)-C.toDate(first))/864e5)+1,per:Math.min(6,Math.max(1,...[...by.values()].map(a=>a.length)))};
 }
+/* The whole job on one page: get it approved, film it, post it. Each card shows only what is next. */
+const queue=k=>state.pieces.filter(p=>C.stage(p)===k&&!C.needs(p)).sort(C.inOrder);
+const todo=(p,b)=>'<div class="item todo '+tone(p)+'"><a href="#scripts/'+esc(p.id)+'"><strong>'+esc(p.title||'Untitled')+'</strong></a>'+plain(p)+'<small>'+(p.day?(p.day<today()?'Was due ':'Goes out ')+fmt(p.day):'No day yet')+(KINDS[p.kind].video?' · '+C.clock(C.seconds(p.text))+' aloud':'')+'</small><span class="end">'+b+'</span></div>';
 VIEWS.home=()=>{
-  const t=today(),h=new Date().getHours(),name=state.settings.name,c=C.counts(state),next=C.nextUp(state,t),blank=!library.length&&C.isEmpty(state),r=run();
-  const startsLater=state.settings.startWeek&&state.settings.startWeek>t,week=startsLater?state.settings.startWeek:C.monday(t),daily=state.settings.rhythm==='daily',slots=C.weekSlots(state,week);
-  const lineDay=daily?(r&&[...r.by.keys()].sort().find(d=>d>=t))||t:null,shown=daily?[lineDay,C.addDays(lineDay,1)].flatMap(d=>C.weekSlots(state,C.monday(d)).filter(s=>s.day===d).concat(state.pieces.filter(p=>p.day===d&&p.kind==='linkedin').map(p=>({kind:'linkedin',day:d,pieces:[p]})))):slots;
-  const done1=state.pieces.filter(p=>C.stage(p)!=='idea').length,total=state.pieces.length,names=pillars();
-  const rest=state.pieces.filter(loose),tiles=names.length?[...names.map((n,i)=>{const a=state.pieces.filter(p=>p.pillar===n);return ['k'+(i%5+1),n,a,'pillar',n];}).filter(x=>x[2].length),...(rest.length?[['k0','Older drafts',rest,'pillar',LOOSE]]:[])]:KIND_ORDER.map(k=>[tone({kind:k}),KINDS[k].name,state.pieces.filter(p=>p.kind===k),'kind',k]);
-  const done=a=>a.filter(p=>C.stage(p)!=='idea').length,greet=(h<12?'Morning':h<17?'Afternoon':'Evening')+(name?', '+name:'');
-  const signal='<section class="panel signal night"><div><p class="mono">'+fmt(t,{weekday:'long',month:'long',day:'numeric'})+'</p><h1 tabindex="-1">'+esc(greet)+'</h1>'+clockLine('Live')+'</div><div class="stage" data-reactor data-arcs="'+esc(JSON.stringify(tiles.map(x=>[x[0],x[1],done(x[2]),x[2].length])))+'"><canvas id="horn" aria-hidden="true"></canvas></div><p class="score"><b>'+done1+'<i> / '+total+'</i></b><span>'+(total?'Scripts written':'Nothing planned yet')+'</span></p><div class="tiles">'+tiles.map(x=>'<button type="button" class="tile '+x[0]+'" style="--p:'+(x[2].length?done(x[2])/x[2].length*100:0)+'" data-act="filter" data-by="'+x[3]+'" data-key="'+esc(x[4])+'">'+esc(x[1])+'<em>'+done(x[2])+' / '+x[2].length+'</em></button>').join('')+'</div></section>';
-  let hero;
-  if(blank)hero=loadCard();
-  else if(next){const s=C.step(next),line=next.hook||C.spoken(next.text||next.brief||'').split('\n').find(x=>x.trim())||'';
-    hero='<section class="panel next '+tone(next)+'"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph(KIND_ICON[next.kind])+'</span><div><p class="kick">Next up · '+KINDS[next.kind].name+(next.day?' · '+(next.day<t?'was due ':'')+fmt(next.day,{weekday:'short',month:'short',day:'numeric'}):'')+'</p><h2>'+esc(next.title||'Untitled')+'</h2></div></div>'+(line&&line!==next.title?'<blockquote>'+esc(line)+'</blockquote>':'')+trackOf(next)+'<div class="row">'+(s.stage==='film'?btn('prompt',s.verb,'go',{id:next.id}):btn('open',s.verb,'go',{id:next.id}))+btn('later','Move it a week','',{id:next.id})+'</div>'+lineup()+'</section>';}
-  else hero='<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Next up</p><h2>Pick what goes out next</h2></div></div><p>Your plan is clear. Choose a script and The Herald lays out the episode, two Shorts and the LinkedIn post.</p><div class="row"><a class="btn go" href="#library">Open the library</a></div>'+lineup()+'</section>';
-  function lineup(){return '<div class="line-up"><h3 class="eyebrow">'+(daily?(lineDay===t?'Today and tomorrow':'Going out '+fmt(lineDay,{weekday:'long',month:'long',day:'numeric'})):startsLater?'Week of '+fmt(week,{month:'long',day:'numeric'}):'This week')+'</h3><div style="margin-top:4px">'+shown.map(s=>(s.pieces.length?s.pieces:[null]).map(p=>slotRow(p,s)).join('')).join('')+'</div></div>';}
-  const qualified=state.inquiries.filter(q=>['qualified','funded'].includes(q.stage)).length,target=state.settings.milestoneTarget;
-  return (blank?'':'<nav class="row only-phone" aria-label="More" style="margin-bottom:14px"><a class="btn" href="#review">Compliance</a><a class="btn" href="#film">Film'+(c.film?' · '+c.film:'')+'</a><a class="btn" href="#slides">Slides</a><a class="btn" href="#brain">Brain</a></nav>')+'<div class="stack">'+olderNote()+(blank?'<div class="desk first">'+hero+signal+'</div>':(guideShut?'':guide())+'<div class="desk">'+signal+hero+'</div>')+(blank?'':
-  '<form class="make" data-form="make"><label class="sr" for="make">What do you want to make?</label><input id="make" name="q" value="'+esc(ui.make)+'" placeholder="What do you want to make?" autocomplete="off"><label class="sr" for="makekind">Format</label><select id="makekind" name="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(ui.makeKind===k?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select><button class="btn go">Start it</button></form><div class="known" id="known"></div>')+
-  (r?runCard(r,t):'')+
-  (blank?'':'<div class="two"><section class="panel"><p class="eyebrow">First milestone</p><h2>'+esc(state.settings.milestone||'First qualified inquiry')+'</h2><p class="sub">'+(state.settings.goal?esc(state.settings.goal):'Set your goal in Settings.')+'</p><p style="margin-top:14px"><span class="big">'+qualified+'</span> of '+target+'</p><div class="meter" aria-hidden="true"><i style="width:'+Math.min(100,qualified/target*100)+'%"></i></div><div class="row" style="margin-top:14px">'+btn('inquiry','Log an inquiry')+'</div></section>'+gapCard(t)+'</div>'+
-  '<section class="panel"><p class="eyebrow">Out in the world</p><h2>What you’ve posted</h2>'+wall(8)+'</section>')+'</div>';
+  const t=today(),h=new Date().getHours(),name=state.settings.name,c=C.counts(state),blank=!library.length&&C.isEmpty(state),total=state.pieces.length,done=state.pieces.filter(p=>p.live).length;
+  const greet=(h<12?'Morning':h<17?'Afternoon':'Evening')+(name?', '+name:''),first=state.pieces.filter(p=>!p.live&&p.day>=t).map(p=>p.day).sort()[0];
+  const signal='<section class="panel signal night"><div><p class="mono">'+fmt(t,{weekday:'long',month:'long',day:'numeric'})+'</p><h1 tabindex="-1">'+esc(greet)+'</h1>'+clockLine('Live')+'</div><div class="stage" data-reactor data-arcs="'+esc(JSON.stringify(STAGES.slice(1).map(([k,n],i)=>['k'+(i+1),n,k==='posted'?done:c[k],total||1])))+'"><canvas id="horn" aria-hidden="true"></canvas></div><p class="score"><b>'+nf(done)+'<i> / '+nf(total)+'</i></b><span>'+(total?'Posted'+(first?'. Next goes out '+fmt(first):''):'Nothing planned yet')+'</span></p><div class="tiles">'+STAGES.filter(([k])=>k!=='idea'||c.idea).map(([k,n],i,a)=>{const x=k==='posted'?done:c[k];return '<button type="button" class="tile k'+(i+1+(a.length<5))+'" style="--p:'+(total?x/total*100:0)+'" data-act="stage" data-stage="'+k+'">'+n+'<em>'+nf(x)+'</em></button>';}).join('')+'</div></section>';
+  if(blank)return '<div class="stack"><div class="desk first">'+loadCard()+signal+'</div></div>';
+  const {ready}=sendList(),wait=state.pieces.filter(sentNow),film=queue('film'),post=queue('ready'),mine=state.pieces.filter(C.needs),span={7:'week',14:'two weeks',28:'four weeks'}[ui.span];
+  const card=(n,title,sub,body,acts)=>'<section class="panel stepcard" aria-labelledby="st'+n+'"><header><b aria-hidden="true">'+n+'</b><div><h2 id="st'+n+'">'+title+'</h2><p class="sub">'+sub+'</p></div></header>'+body+(acts?'<div class="row">'+acts+'</div>':'')+'</section>';
+  const all=(k,n)=>n>3?btn('stage','See all '+nf(n),'text',{stage:k}):'';
+  return '<div class="stack">'+olderNote()+'<div class="desk">'+signal+'<div class="stack">'+
+    card(1,'Get approved',ready.length?plural(ready.length,'script')+(span?' to send for the next '+span:' to send')+'. One button puts them in one document.':wait.length?'Nothing else to send for the next '+(span||'while')+'.':'Nothing to send right now.',
+      wait.length?'<div class="do"><p>'+plural(wait.length,'script')+' waiting for an answer<small>Tell The Herald when compliance replies.</small></p><a class="btn'+(ready.length?'':' go')+'" href="#review">Record the answer</a></div>':'',
+      (ready.length?btn('packnext','Make the document','go')+'<a class="btn" href="#review">Choose which ones</a>':''))+
+    card(2,'Film',film.length?'Next up. These don’t need compliance, or already have it.':'Nothing to film. Approved scripts land here.',film.slice(0,3).map(p=>todo(p,btn('film','Film it','go',{id:p.id}))).join(''),all('film',c.film))+
+    card(3,'Post',post.length?'Post it, then save the link so it counts.':'Nothing to post yet. Filmed videos land here.',post.slice(0,3).map(p=>todo(p,postBtn(p))).join(''),all('ready',c.ready))+
+    (mine.length?'<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 class="h2">'+plural(mine.length,'script')+' '+(mine.length===1?'needs':'need')+' something from you</h2><p class="sub">A missing link, a fact to check, or a story to confirm.</p></div>'+btn('stage','Show them','',{stage:'needs'})+'</div></section>':'')+
+  '</div></div></div>';
 };
+const postBtn=p=>KINDS[p.kind].video?btn('live','Save the link','go',{id:p.id}):btn('copypost','Copy the words','go',{id:p.id})+btn('live','Save the link','',{id:p.id});
 function olderNote(){const a=C.olderDrafts(state);return a.length?'<section class="panel" id="older"><h2>'+plural(a.length,'older draft')+(a.length===1?' shares':' share')+' dates with your campaign</h2><p class="sub">Take '+(a.length===1?'it':'them')+' out of the plan and keep the words. You can put '+(a.length===1?'it':'them')+' back any time.</p><div class="row" style="margin-top:12px">'+btn('older','Take '+(a.length===1?'it':'them')+' out','go')+'</div></section>':'';}
 function runCard(r,t){
   const c=Object.fromEntries(STAGES.map(([k])=>[k,0]));for(const p of r.all)c[C.stage(p)]++;
@@ -862,7 +868,7 @@ function runCard(r,t){
   '<div class="flow" aria-hidden="true">'+STAGES.filter(([k])=>c[k]).map(([k])=>'<i style="--n:'+c[k]+';--s:'+SHADE[k]+'%"></i>').join('')+'</div><div class="stages">'+STAGES.map(([k,n])=>'<button type="button" style="--s:'+SHADE[k]+'%" data-act="stage" data-stage="'+k+'"><b>'+c[k]+'</b>'+n+'</button>').join('')+'</div>'+
   '<div class="wallmap" id="wallmap" role="slider" tabindex="0" aria-label="Day in the run" aria-valuemin="1" aria-valuemax="'+r.weeks*7+'" aria-valuenow="1"><canvas aria-hidden="true"></canvas></div><div class="keys">'+(names.length?names.map((n,i)=>'<span class="k'+(i%5+1)+'"><i></i>'+esc(n)+'</span>'):KIND_ORDER.filter(k=>r.all.some(p=>p.kind===k)).map(k=>'<span class="'+tone({kind:k})+'"><i></i>'+KINDS[k].name+'</span>')).join('')+'</div><div class="dayrow" id="dayrow">'+dayRow(r)+'</div></section>';
 }
-function dayRow(r){const a=r.by.get(ui.pick)||[];return '<p class="when" role="status">'+fmt(ui.pick,{weekday:'long'})+'<b>'+C.toDate(ui.pick).getDate()+'</b>'+fmt(ui.pick,{month:'long',year:'numeric'})+'</p><div class="list">'+(a.map(p=>pieceItem(p)).join('')||'<p class="empty">Nothing on this day. '+(ui.pick>=today()?btn('fill','Add something','text',{day:ui.pick,kind:'episode'}):'')+'</p>')+'</div>';}
+function dayRow(r){const a=r.by.get(ui.pick)||[];return '<p class="when" role="status">'+fmt(ui.pick,{weekday:'long'})+'<b>'+C.toDate(ui.pick).getDate()+'</b>'+fmt(ui.pick,{month:'long',year:'numeric'})+'</p><div class="list">'+(a.map(p=>pieceItem(p)).join('')||'<p class="empty">Nothing on this day.</p>')+'</div>';}
 /* The wall: one row per week receding into the distance, one lit cell per piece. */
 function wallMap(){
   const box=$('#wallmap');if(!box)return;const r=run(),cv=$('canvas',box),g=cv.getContext('2d'),css=getComputedStyle(box),col=n=>css.getPropertyValue(n).trim(),K=[col('--hud-hue'),...[1,2,3,4,5].map(i=>col('--c'+i))],glow=+col('--glow'),W=box.clientWidth,N=r.weeks,phone=W<620,H=Math.round(phone?Math.min(380,W*1.02):Math.min(540,W*.5)),d=Math.min(2,devicePixelRatio||1),t=today();
@@ -893,35 +899,29 @@ function wallMap(){
   box.onclick=e=>{const b=cv.getBoundingClientRect(),py=e.clientY-b.top,px=e.clientX-b.left;let w=0;while(w<N-1&&py<y(w+1))w++;const l=x(w+.5,0),rr=x(w+.5,1),k=Math.max(0,Math.min(6,Math.floor((px-l)/(rr-l)*7)));put(dayAt(w,k));};
   box.onkeydown=e=>{const by={ArrowRight:1,ArrowLeft:-1,ArrowUp:7,ArrowDown:-7}[e.key],to=e.key==='Home'?r.from:e.key==='End'?r.stop:by&&C.addDays(ui.pick,by);if(!to)return;e.preventDefault();if(to>=r.from&&to<=r.stop)put(to);};
 }
-function gapCard(t){const g=C.nextGap(state,state.settings.startWeek&&state.settings.startWeek>t?state.settings.startWeek:t);
-  return '<section class="panel"><p class="eyebrow">Open space</p><h2>'+(g?'The next hole is '+fmt(g.day,{weekday:'long',month:'long',day:'numeric'}):'The next 12 weeks are full')+'</h2><p class="sub">'+(g?'No '+KINDS[g.kind].name+' is planned that day.':'Nothing to fill.')+'</p>'+(g?'<div class="row" style="margin-top:14px">'+btn('fill','Fill it','',{kind:g.kind,day:g.day})+'</div>':'')+'</section>';}
-function known(){
-  const box=$('#known');if(!box)return;const q=ui.make.trim();if(q.length<3||!library.length){box.innerHTML='';return;}
-  const r=C.search(library.filter(e=>e.parts.length),q,null,4);
-  box.innerHTML=r.total?'<section class="panel"><p class="sub">You already have '+plural(r.total,'entry','entries')+' on this.</p><div style="margin-top:10px">'+r.items.map(e=>'<a class="item" href="#library/'+esc(e.id)+'"><strong>'+esc(e.title)+'</strong><small>'+esc(e.group)+' · '+esc(e.meta)+'</small></a>').join('')+'</div></section>':'';
-}
-AFTER.home=()=>{known();wallMap();horn();};
+AFTER.home=()=>horn();
 
-/* ── Pillars: the plan by category ── */
+/* ── Scripts by category ── */
 function pillarRow(name,i,all){
-  const a=(name===LOOSE?all.filter(loose):all.filter(p=>p.pillar===name)).sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999')),info=state.settings.about[name]||{},w=a.filter(p=>p.text.trim()).length,wait=a.filter(C.hold),ask=(info.ask||[]).filter(q=>!a.some(p=>p.title===q)),k=name===LOOSE?0:i%5+1,askList=ask.length?'<p class="sub">These need your own answers. Tap one to start a script with it.</p>'+ask.map(q=>'<button type="button" class="item" data-act="answerask" data-pillar="'+esc(name)+'" data-q="'+esc(q)+'"><strong>'+esc(q)+'</strong><small>Write my answer</small></button>').join(''):'',part=(id,title,list)=>'<details data-fold="'+esc(name+'/'+id)+'"'+(ui.fold.has(name+'/'+id)?' open':'')+'><summary>'+title+'</summary>'+list+'</details>';
+  const a=(name===LOOSE?all.filter(loose):all.filter(p=>p.pillar===name)).sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999')),info=state.settings.about[name]||{},w=a.filter(p=>p.text.trim()).length,wait=a.filter(C.needs),ask=(info.ask||[]).filter(q=>!a.some(p=>p.title===q)),k=name===LOOSE?0:i%5+1,askList=ask.length?'<p class="sub">These need your own answers. Tap one to start a script with it.</p>'+ask.map(q=>'<button type="button" class="item" data-act="answerask" data-pillar="'+esc(name)+'" data-q="'+esc(q)+'"><strong>'+esc(q)+'</strong><small>Write my answer</small></button>').join(''):'',part=(id,title,list)=>'<details data-fold="'+esc(name+'/'+id)+'"'+(ui.fold.has(name+'/'+id)?' open':'')+'><summary>'+title+'</summary>'+list+'</details>';
   return '<details class="pillar k'+k+'" data-fold="'+esc(name)+'"'+(ui.fold.has(name)?' open':'')+'><summary><strong>'+esc(name===LOOSE?'Older drafts':name)+'</strong><span>'+esc(name===LOOSE?'From before this plan':info.purpose||'')+'</span><em>'+(a.length?plural(a.length,'script')+(w<a.length?', '+nf(a.length-w)+' to write':', all written'):'Empty'+(ask.length?', '+plural(ask.length,'question')+' for you':''))+(wait.length?' · '+wait.length+' waiting on you':'')+'</em></summary><div class="inside pack">'+
   (a.length?'':'<p class="sub">No scripts here yet.</p>')+
   (ask.length&&a.length?part('ask','Questions only you can answer · '+ask.length,askList):askList)+
-  (wait.length?part('wait','Waiting on you · '+wait.length,wait.map(p=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"><strong>'+esc(p.title)+'</strong><small>'+esc(C.hold(p))+'</small></a>').join('')):'')+
+  (wait.length?part('wait','Waiting on you · '+wait.length,wait.map(p=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"><strong>'+esc(p.title)+'</strong><small>'+esc(C.needs(p))+'</small></a>').join('')):'')+
   (info.byTopic?[...new Set(a.map(p=>p.series||'Your own'))].map((t,n)=>{const b=a.filter(p=>(p.series||'Your own')===t);return part('t'+n,esc(t)+' · '+b.length,b.map(p=>pieceItem(p)).join(''));}).join(''):KIND_ORDER.map(kind=>{const b=a.filter(p=>p.kind===kind);return b.length?part(kind,(b.length===1?KINDS[kind].name:KINDS[kind].many)+' · '+b.length,b.map(p=>pieceItem(p)).join('')):'';}).join(''))+'</div></details>';
 }
 VIEWS.pillars=()=>{
   const names=pillars(),all=state.pieces,rows=[...names,...(all.some(loose)?[LOOSE]:[])],full=names.filter(n=>all.some(p=>p.pillar===n)).length;
-  return top(names.length?'Your content by category':'Pillars',names.length?plural(all.length,'script')+' in '+plural(names.length,'category','categories')+'. '+(full<names.length?plural(names.length-full,'category is','categories are')+' still empty. ':'')+'Tap one to see everything in it.':'Your categories show here once a Herald file with pillars is loaded.',names.length?'':btn('load','Add a Herald file','go'))+
+  return top('Scripts',names.length?plural(all.length,'script')+' in '+plural(names.length,'category','categories')+'. '+(full<names.length?plural(names.length-full,'category is','categories are')+' still empty. ':'')+'Tap one to see everything in it.':'Your categories show here once a Herald file with categories is loaded.',bySwitch('pillars'))+
   (names.length?(names.some(n=>state.settings.about[n]?.purpose)?'':'<section class="panel" id="needabout" style="margin-bottom:14px"><p class="sub">Load your newest Herald file to see what each category is for.</p><div class="row" style="margin-top:12px">'+btn('load','Add a Herald file','go')+'</div></section>')+'<section class="panel pillars"><div class="phead" aria-hidden="true"><span>Pillar</span><span>Strategic purpose</span></div>'+rows.map((n,i)=>pillarRow(n,i,all)).join('')+'</section>':'');
 };
-AFTER.pillars=()=>{for(const d of $$('[data-fold]'))d.addEventListener('toggle',()=>ui.fold[d.open?'add':'delete'](d.dataset.fold));};
+const folds=()=>{for(const d of $$('[data-fold]'))d.addEventListener('toggle',()=>ui.fold[d.open?'add':'delete'](d.dataset.fold));};
+AFTER.pillars=folds;
+const bySwitch=on=>'<nav class="seg" aria-label="How to list them"><a href="#scripts"'+(on==='scripts'?' aria-current="page"':'')+'>By date</a><a href="#pillars"'+(on==='pillars'?' aria-current="page"':'')+'>By category</a></nav>'+btn('out','Export scripts');
 
 /* ── Scripts ── */
 /* The three things you make, and where each one goes. Tap one to see only those. */
-const kindCards=()=>'<div class="kinds" role="group" aria-label="What kind of script">'+[['long','Long videos',['YouTube'],'Each one goes to compliance'],['short','Short videos',['YouTube Shorts','LinkedIn','Facebook'],'Only the tax ones go to compliance'],['post','Posts and carousels',['LinkedIn','Facebook'],'No compliance step']].map(([k,n,a,t])=>'<button type="button" data-act="kindcard" data-key="'+k+'" aria-pressed="'+(ui.place===k)+'"><strong>'+n+'<b>'+nf(state.pieces.filter(p=>atPlace(p,k)).length)+'</b></strong><span class="row">'+a.map(x=>'<span class="pl '+x.split(' ')[0].toLowerCase()+'">'+x+'</span>').join('')+'</span><small>'+t+'</small></button>').join('')+'</div>';
-const atPlace=(p,v)=>v==='all'||(v==='firmshort'||v==='ownshort'?KINDS[p.kind].form==='short'&&C.route(p).firm===(v==='firmshort'):v==='firm'||v==='own'?C.route(p).firm===(v==='firm'):C.PLACES.includes(v)?C.placesOf(p).includes(v):KINDS[p.kind].form===v);
+const kindCards=()=>'<div class="kinds" role="group" aria-label="What kind of script">'+[['long','Long videos',['YouTube'],'Each one goes to compliance'],['short','Short videos',['YouTube Shorts','LinkedIn','Facebook'],'Only the tax ones go to compliance'],['post','Posts and carousels',['LinkedIn','Facebook'],'No compliance step']].map(([k,n,a,t])=>'<button type="button" data-act="kindcard" data-key="'+k+'" aria-pressed="'+(ui.form===k)+'"><strong>'+n+'<b>'+nf(state.pieces.filter(p=>KINDS[p.kind].form===k).length)+'</b></strong><span class="row">'+a.map(x=>'<span class="pl '+x.split(' ')[0].toLowerCase()+'">'+x+'</span>').join('')+'</span><small>'+t+'</small></button>').join('')+'</div>';
 const asideLink=()=>state.aside.length?'<p style="margin:14px 0 0"><a class="btn" href="#scripts/aside">Set aside · '+state.aside.length+'</a></p>':'';
 function asideView(){
   const a=[...state.aside].sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999'));
@@ -929,12 +929,18 @@ function asideView(){
 }
 VIEWS.scripts=id=>{
   if(id==='aside')return asideView();
-  const p=find(id),q=ui.find.trim().toLowerCase(),names=pillars(),opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(n)+'</option>';
-  const list=state.pieces.filter(x=>(ui.stage==='all'||C.stage(x)===ui.stage)&&atPlace(x,ui.place)&&(ui.pillar==='all'||x.pillar===ui.pillar||x.kind===ui.pillar||ui.pillar===LOOSE&&loose(x))&&(!q||(x.title+' '+(x.was||'')+' '+(x.code||'')+' '+x.text).toLowerCase().includes(q))).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
-  const at=p?list.indexOf(p):-1,part=list.slice(0,Math.max(60*ui.more,at+30)),num=f=>' ('+nf(state.pieces.filter(f).length)+')',groups=new Map();for(const x of part){const k=x.day?C.monday(x.day):'';(groups.get(k)||groups.set(k,[]).get(k)).push(x);}
-  const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="placepick">Long or short, and where it goes</label><select class="input" id="placepick" data-change="place">'+opt('all','Long, short and posts',ui.place)+'<optgroup label="Length">'+C.FORMS.map(([k,n])=>opt(k,n+num(x=>atPlace(x,k)),ui.place)).join('')+'</optgroup><optgroup label="Where it goes">'+C.PLACES.map(k=>opt(k,k+num(x=>atPlace(x,k)),ui.place)).join('')+'</optgroup><optgroup label="Compliance">'+opt('firm','Needs compliance'+num(x=>atPlace(x,'firm')),ui.place)+opt('firmshort','Shorts that need compliance'+num(x=>atPlace(x,'firmshort')),ui.place)+opt('ownshort','Shorts you can film yourself'+num(x=>atPlace(x,'ownshort')),ui.place)+opt('own','No compliance needed'+num(x=>atPlace(x,'own')),ui.place)+'</optgroup></select><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+opt('all','Every step',ui.stage)+STAGES.map(([k,n])=>opt(k,n+num(x=>C.stage(x)===k),ui.stage)).join('')+'</select><label class="sr" for="pillarpick">Kind</label><select class="input" id="pillarpick" data-change="pillar">'+opt('all','Every kind',ui.pillar)+(names.length?'<optgroup label="Subject">'+names.map(n=>opt(n,n+num(x=>x.pillar===n),ui.pillar)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num(loose),ui.pillar):'')+'</optgroup>':'')+'<optgroup label="Format">'+KIND_ORDER.map(k=>opt(k,KINDS[k].name+num(x=>x.kind===k),ui.pillar)).join('')+'</optgroup>'+'</select><p class="sub" role="status" style="margin:0">'+(list.length===state.pieces.length?'All '+plural(list.length,'script'):list.length+' of '+plural(state.pieces.length,'script'))+'</p></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show all','text'):'')+asideLink()+'</section>';
-  return top(p?C.madeFor(p):'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.'+(state.aside.length?' '+nf(state.aside.length)+' set aside.':''),(p?'<a class="btn only-phone" data-up href="#scripts">All scripts</a>':state.aside.length?'<a class="btn" href="#scripts/aside">See the '+state.aside.length+' set aside</a>':''))+(p||!state.pieces.length?'':kindCards())+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
+  const p=find(id),names=pillars(),opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(n)+'</option>',list=state.pieces.filter(x=>C.matches(x,ui)).sort(C.inOrder);
+  const at=p?list.indexOf(p):-1,part=list.slice(0,Math.max(60*ui.more,at+30)),num=o=>' ('+nf(state.pieces.filter(x=>C.matches(x,o)).length)+')',groups=new Map();for(const x of part){const k=x.day?C.monday(x.day):'';(groups.get(k)||groups.set(k,[]).get(k)).push(x);}
+  const all=list.length===state.pieces.length,extra=ui.place!=='all'||ui.pillar!=='all';
+  const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+stepOptions(ui.stage,opt,num)+'</select>'+
+    '<details data-fold="~filters"'+(extra||ui.fold.has('~filters')?' open':'')+'><summary>More filters</summary><div class="listtools"><label class="field">Where it goes<select id="placepick" data-change="place">'+opt('all','Everywhere',ui.place)+C.PLACES.map(k=>opt(k,k+num({place:k}),ui.place)).join('')+'</select></label><label class="field">Category<select id="pillarpick" data-change="pillar">'+groupOptions(ui.pillar,opt,num)+'</select></label></div></details>'+
+    '<div class="row" style="justify-content:space-between"><p class="sub" role="status" style="margin:0">'+(all?'All '+plural(list.length,'script'):nf(list.length)+' of '+plural(state.pieces.length,'script'))+'</p>'+(all?'':btn('showall','Show all','text'))+'</div></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show every one','text'):'')+asideLink()+'</section>';
+  if(p)return top(C.madeFor(p),'','<a class="btn only-phone" data-up href="#scripts">All scripts</a>')+'<div class="studio open">'+side+editor(p)+'</div>';
+  if(!state.pieces.length)return top('Scripts','No scripts in your plan yet.')+'<div class="duo">'+loadCard()+'</div>';
+  return top('Scripts',plural(state.pieces.length,'script')+' in your plan. '+tally()+'.',bySwitch('scripts'))+kindCards()+'<div class="studio only">'+side+'</div>';
 };
+const stepOptions=(cur,opt,num)=>opt('all','Every step',cur)+STAGES.filter(([k])=>k!=='idea'||state.pieces.some(p=>C.stage(p)==='idea')).map(([k,n])=>opt(k,({idea:'To write',review:'To get approved',film:'To film',ready:'To post',posted:'Done'})[k]+num({stage:k}),cur)).join('')+'<optgroup label="Or">'+opt('needs','Needs something from you'+num({stage:'needs'}),cur)+opt('sent','Waiting on compliance'+num({stage:'sent'}),cur)+opt('firm','Compliance required'+num({stage:'firm'}),cur)+opt('own','No compliance needed'+num({stage:'own'}),cur)+'</optgroup>';
+const groupOptions=(cur,opt,num)=>{const names=pillars();return opt('all','Every category',cur)+names.map(n=>opt(n,n+num({pillar:n}),cur)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num({pillar:LOOSE}),cur):'');};
 const links=t=>esc(t).replace(/https:\/\/[^\s<)]+[^\s<).,;]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
 const CUE=/^(?:\d{2}\s+\S|[A-Z0-9][A-Z0-9 &'’-]*\s*[|·]\s|\[|Approx\.\s*\d+ words|EPISODE \d+)/;
 function editor(p){
@@ -944,34 +950,31 @@ function editor(p){
     paras.map((t,j)=>{const cue=CUE.test(t)&&C.words(t)<30&&!/\n/.test(t);if(!cue)n++;return ui.edit===j?'<label class="sr" for="line">This paragraph</label><textarea class="edit" id="line" data-line="'+j+'" rows="'+Math.max(3,Math.ceil(t.length/60))+'">'+esc(t)+'</textarea><div class="row" style="margin:8px 0">'+btn('saveline','Save','go',{id:p.id,line:j})+btn('noedit','Cancel','text')+'</div>':'<button type="button" class="para'+(cue?' cue':'')+'" data-act="line" data-line="'+j+'"><i>'+(cue?'':n)+'</i><span>'+esc(t)+'</span></button>';}).join('');
   const mates=state.pieces.filter(x=>x!==p&&(x.parent&&(x.parent===p.parent||x.parent===p.id)||x.id===p.parent));
   const set=[p,...mates].filter(x=>x.day===p.day||x.parent||p.parent).sort((a,b)=>KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind)),pack=src?.group==='Campaign'?src.parts:[];
-  return '<article class="stack" data-piece="'+p.id+'">'+(set.length>1&&set.length<5?'<nav class="set" style="grid-template-columns:repeat('+set.length+',minmax(0,1fr));margin:0" aria-label="This set">'+set.map(x=>'<a class="'+tone(x)+'" href="#scripts/'+x.id+'"'+(x===p?' aria-current="page"':'')+'><b>'+(KINDS[x.kind].tab||KINDS[x.kind].short)+'</b><span>'+esc(x.title)+'</span></a>').join('')+'</nav>':'')+'<section class="panel">'+(p.pillar||p.tier||p.code?'<div class="facts '+tone(p)+'">'+(p.pillar?'<span class="tag"><i></i>'+esc(p.pillar)+'</span>':'')+(p.tier?'<span class="tag">Tier '+esc(p.tier)+'</span>':'')+(p.code?'<span class="tag">'+esc(p.code)+'</span>':'')+'</div>':'')+'<label class="sr" for="ptitle">Title</label><textarea class="titleinput" id="ptitle" rows="1" data-field="title">'+esc(p.title)+'</textarea>'+(p.was&&p.was!==p.title?'<p class="sub earlier">Earlier title: '+esc(p.was)+'</p>':'')+'<div class="formgrid"><label class="field">Goes out<input type="date" data-field="day" value="'+(p.day||'')+'"></label><label class="field">Format<select data-field="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(k===p.kind?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select></label></div>'+
-   '<fieldset class="whereset" style="margin-top:12px"><legend>Where it goes</legend>'+C.PLACES.map(k=>'<button type="button" class="btn" data-act="place" data-id="'+esc(p.id)+'" data-key="'+k+'" aria-pressed="'+C.placesOf(p).includes(k)+'">'+C.placeName(p,k)+'</button>').join('')+'</fieldset>'+whyBox(p)+
-   trackOf(p)+stepBox(p,s)+'</section>'+
+  const fold=(k,t,body)=>'<details data-fold="~'+k+'"'+(ui.fold.has('~'+k)?' open':'')+'><summary>'+t+'</summary><div class="inside">'+body+'</div></details>';
+  return '<article class="stack" data-piece="'+p.id+'"><section class="panel"><label class="sr" for="ptitle">Title</label><textarea class="titleinput" id="ptitle" rows="1" data-field="title">'+esc(p.title)+'</textarea>'+doBox(p,s)+trackOf(p)+'</section>'+
    (p.brief&&s.stage==='idea'?'<section class="panel"><h2>What you had in mind</h2><p style="white-space:pre-wrap;margin-top:10px;max-width:70ch">'+esc(p.brief)+'</p></section>':'')+
-   (p.kind!=='linkedin'||hk.length?'<section class="panel"><h2>Opening line</h2><p class="sub">Pick the one you’d stop for. It shows on the phone preview and the first slide.</p><div style="margin-top:12px">'+hk.map((h,j)=>'<button type="button" class="hook" data-act="hook" data-hook="'+esc(h)+'" aria-pressed="'+(h===p.hook)+'">'+esc(h)+'</button>').join('')+'</div><form class="row" data-form="hook" style="margin-top:10px"><label class="sr" for="newhook">Write another opening line</label><input class="input" id="newhook" name="hook" placeholder="Write another opening line" style="flex:1 1 220px;width:auto"><button class="btn">Add</button></form></section>':'')+
-   '<section class="panel"><div class="row" style="justify-content:space-between"><h2 class="h2">The words</h2><span class="tag">'+plural(C.words(C.spoken(p.text)),'word')+(K.video&&p.text?' · '+C.clock(C.seconds(p.text))+' aloud':'')+'</span></div><div style="margin:12px 0">'+words+'</div>'+(ui.edit==null&&paras.length?'<div class="row">'+btn('editall','Edit all')+(K.video?btn('prompt','Rehearse','',{id:p.id}):'')+btn('copywords','Copy',''  ,{id:p.id})+btn('claude','Copy for Claude','',{id:p.id})+'<a class="btn" href="#slides/'+p.id+'">Make slides</a>'+(p.versions?.length?btn('versions','Earlier versions','text',{id:p.id}):'')+'</div>':'')+'</section>'+(pack.length?'<section class="panel pack"><h2>Production package</h2><p class="sub">Shots, titles, captions, sources and the checks to make before filming.</p>'+pack.map(([n,t])=>'<details><summary>'+esc(n)+'</summary><pre>'+links(t)+'</pre></details>').join('')+'</section>':'')+'</article>'+
-   '<aside class="stack aside"><section class="panel"><h2>Before it goes out</h2><div style="margin-top:8px">'+checks(p)+'</div></section>'+(K.video?'<section class="panel"><h2>How it opens</h2><div class="phone"><p>'+esc((p.hook||C.spoken(p.text).split('\n').find(x=>x.trim())||p.title).slice(0,170))+'</p><small>'+esc(state.settings.name||'')+'</small></div></section>':'')+
-   '<section class="panel"><h2>Time it took</h2><p class="sub">Minutes, so you learn what a week costs you.</p><div class="formgrid" style="margin-top:12px;grid-template-columns:repeat(3,1fr)">'+[['write','Writing'],['film','Filming'],['edit','Editing']].map(([k,l])=>'<label class="field">'+l+'<input type="number" min="0" step="5" inputmode="numeric" data-field="minutes.'+k+'" value="'+(p.minutes[k]||'')+'"></label>').join('')+'</div></section>'+
-   (mates.length&&set.length<2?'<section class="panel"><h2>Goes with</h2><div style="margin-top:10px">'+mates.map(x=>pieceItem(x)).join('')+'</div></section>':'')+(src&&src.group!=='Campaign'?'<section class="panel"><h2>Came from</h2><a class="item" style="margin-top:10px" href="#library/'+esc(src.id)+'"><strong>'+esc(src.title)+'</strong><small>'+esc(src.group)+' · '+esc(src.id)+'</small></a></section>':'')+btn('delete','Remove from the plan','text danger',{id:p.id})+'</aside>';
+   '<section class="panel"><div class="row" style="justify-content:space-between"><h2 class="h2">The words</h2><span class="tag">'+plural(C.words(C.spoken(p.text)),'word')+(K.video&&p.text?' · '+C.clock(C.seconds(p.text))+' aloud':'')+'</span></div><div style="margin:12px 0">'+words+'</div>'+(ui.edit==null&&paras.length?'<p class="sub" style="margin:0 0 10px">Tap a paragraph to change it.</p><div class="row">'+btn('editall','Edit all')+btn('copywords','Copy','',{id:p.id})+(K.video?btn('prompt','Rehearse','',{id:p.id}):'')+'</div>':'')+'</section>'+
+   '<section class="panel pack"><h2>More for this script</h2>'+
+    fold('when','Date and where it goes','<div class="formgrid"><label class="field">Goes out<input type="date" data-field="day" value="'+(p.day||'')+'"></label><label class="field">Format<select data-field="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(k===p.kind?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select></label></div><fieldset class="whereset" style="margin-top:12px"><legend>Where it goes</legend>'+C.PLACES.map(k=>'<button type="button" class="btn" data-act="place" data-id="'+esc(p.id)+'" data-key="'+k+'" aria-pressed="'+C.placesOf(p).includes(k)+'">'+C.placeName(p,k)+'</button>').join('')+'</fieldset>'+(p.pillar?'<p class="sub" style="margin-top:12px">Category: '+esc(p.pillar)+(p.code?'. Reference '+esc(p.code):'')+'</p>':'')+(p.was&&p.was!==p.title?'<p class="sub">Earlier title: '+esc(p.was)+'</p>':''))+
+    (set.length>1&&set.length<5?fold('set','Made to go with it · '+(set.length-1),'<nav class="set" style="grid-template-columns:repeat('+set.length+',minmax(0,1fr));margin:0" aria-label="This set">'+set.map(x=>'<a class="'+tone(x)+'" href="#scripts/'+x.id+'"'+(x===p?' aria-current="page"':'')+'><b>'+(KINDS[x.kind].tab||KINDS[x.kind].short)+'</b><span>'+esc(x.title)+'</span></a>').join('')+'</nav>'):'')+
+    (p.kind!=='linkedin'||hk.length?fold('hook','Opening line','<div>'+hk.map((h,j)=>'<button type="button" class="hook" data-act="hook" data-hook="'+esc(h)+'" aria-pressed="'+(h===p.hook)+'">'+esc(h)+'</button>').join('')+'</div><form class="row" data-form="hook" style="margin-top:10px"><label class="sr" for="newhook">Write another opening line</label><input class="input" id="newhook" name="hook" placeholder="Write another opening line" style="flex:1 1 220px;width:auto"><button class="btn">Add</button></form>'):'')+
+    (pack.length?fold('pack','Shots, captions and sources',pack.map(([n,t])=>'<details><summary>'+esc(n)+'</summary><pre>'+links(t)+'</pre></details>').join('')):'')+
+    fold('checks','Checks',checks(p))+
+    fold('tools','Other tools','<div class="row">'+btn('claude','Copy for Claude','',{id:p.id})+'<a class="btn" href="#slides/'+p.id+'">Make slides</a>'+(p.versions?.length?btn('versions','Earlier versions','',{id:p.id}):'')+(src&&src.group!=='Campaign'?'<a class="btn" href="#library/'+esc(src.id)+'">Where it came from</a>':'')+btn('delete','Remove from the plan','danger',{id:p.id})+'</div><p class="sub" style="margin-top:14px">Minutes it took</p><div class="formgrid" style="margin-top:8px;grid-template-columns:repeat(3,1fr)">'+[['write','Writing'],['film','Filming'],['edit','Editing']].map(([k,l])=>'<label class="field">'+l+'<input type="number" min="0" step="5" inputmode="numeric" data-field="minutes.'+k+'" value="'+(p.minutes[k]||'')+'"></label>').join('')+'</div>')+
+   '</section></article>';
 }
-function whyBox(p){
-  if(p.live)return '';const r=C.route(p),d={id:p.id},K=KINDS[p.kind],t=C.taxCall(p);
-  const act=r.key==='tax'?btn('nottax','This isn’t about tax','',d):r.key==='own'&&K.video?btn('istax','This is about tax','text',d):'';
-  return '<div class="whybox'+(r.firm?'':' own')+'"><p><strong>'+(C.approved(p)?'Compliance approved this.':r.firm?'This goes to compliance.':'You can '+(K.video?'film and post this yourself.':'post this yourself.'))+'</strong></p><p>'+esc(r.why)+(r.key==='own'&&t.by==='you'?' You made that call.':'')+'</p>'+(p.reviewNote?'<p><strong>Compliance asked for:</strong> '+esc(p.reviewNote)+'</p>':'')+(act&&!C.approved(p)?'<div class="row">'+act+'</div>':'')+'</div>';
-}
-function stepBox(p,s){
-  const own=!C.route(p).firm;
-  const d={id:p.id},box=(t,sub,b)=>'<div class="do"><p>'+t+(sub?'<small>'+sub+'</small>':'')+'</p><div class="row">'+b+'</div></div>';
-  if(s.stage==='idea')return box('This one needs words.','Tap the box below and write it.','');
-  if(s.stage==='words')return box('Happy with the words?',own?(KINDS[p.kind].video?'It needs no compliance step, so it goes straight to filming.':'It needs no compliance step, so it’s ready to post next.'):'Next, it goes to compliance.',btn('final','Words are final','go',d));
-  if(s.stage==='review'){
-    if(s.waiting)return box('Sent to compliance '+fmt(p.approval.sentAt)+'.','Record the answer when it comes back.',btn('approve','Approved','go',d)+btn('changes','Changes needed','',d));
-    return box(C.approvalLapsed(p)?'The words changed after review.':'Ready for compliance.',C.approvalLapsed(p)?'The earlier approval covered a different version. This one needs its own.':'Approval will belong to exactly these words. Any later edit asks for review again.',btn('packone','Make the review document','go',d)+btn('send','I’ve sent it','',d)+btn('copywords','Copy the words','text',d));
-  }
-  if(s.stage==='film')return box(C.approved(p)?'Approved'+(p.approval.ref?' · '+esc(p.approval.ref):'')+'. Ready to film.':'Ready to film. No compliance step.','Open the prompter, or mark it if you’ve already filmed.',btn('prompt','Open the prompter','go',d)+btn('filmed','Already filmed','',d));
-  if(s.stage==='cut')return box('Filmed '+fmt(p.filmed)+'. Now the cut.',own&&!C.approved(p)?'Check that your disclosure is at the end.':'Check that the final cut says what was approved.',btn('cut','The cut is done','go',d));
-  if(s.stage==='ready')return box('Ready to post.','Post it, then save the live link so it counts.',btn('live','Save the live link','go',d));
-  return box('Live since '+fmt(p.live.date)+(p.live.views!=null?' · '+nf(p.live.views)+' views':'')+'.',p.live.unreviewed?'Posted without an approval on record.':'','<a class="btn" href="'+esc(p.live.url)+'" target="_blank" rel="noopener noreferrer">See it</a>'+btn('live','Update','',d));
+/* One box says where the script stands, why, and the one thing to do next. */
+function doBox(p,s){
+  const r=C.route(p),d={id:p.id},K=KINDS[p.kind],ok=C.approved(p),t=C.taxCall(p),own=!r.firm||ok;
+  const call=ok||p.live?'':r.key==='tax'?btn('nottax','This isn’t about tax','text',d):r.key==='own'&&K.video?btn('istax','This is about tax','text',d):'';
+  const box=(title,sub,b='')=>'<div class="whybox'+(own&&!s.need?' own':'')+'"><p><strong>'+title+'</strong></p>'+(sub?'<p>'+sub+'</p>':'')+(b||call?'<div class="row">'+b+call+'</div>':'')+'</div>',why=esc(r.why)+(r.key==='own'&&t.by==='you'?' You made that call.':'');
+  if(s.stage==='posted')return box('Done. Live since '+fmt(p.live.date)+(p.live.views!=null?', '+nf(p.live.views)+' views':'')+'.',p.live.unreviewed?'Posted without an approval on record.':'','<a class="btn" href="'+esc(p.live.url)+'" target="_blank" rel="noopener noreferrer">See it</a>'+btn('live','Update','',d));
+  if(s.stage==='idea')return box('This one needs words.','Write them in the box below.');
+  if(s.need)return box('This needs you first.',esc(s.need),p.reviewNote?btn('fixed','I fixed it','go',d):C.placeholders(p.text).length?'':btn('sorted','It’s sorted','go',d));
+  if(s.waiting)return box('With compliance since '+fmt(p.approval.sentAt)+'.','Record the answer when it comes back.',btn('approve','Approved','go',d)+btn('changes','Changes needed','',d));
+  if(s.stage==='review')return box(C.approvalLapsed(p)?'The words changed, so compliance needs to see it again.':'This goes to compliance.',why,btn('packone','Make the document','go',d)+btn('send','I’ve already sent it','',d));
+  if(s.stage==='film')return box(ok?'Approved. Ready to film.':'You can film this yourself.',ok?p.approval.ref?'Reference: '+esc(p.approval.ref):'':why,btn('film','Film it','go',d)+btn('filmed','Already filmed','',d));
+  return box(K.video?'Filmed. Ready to post.':'You can post this yourself.',(ok?'':K.video?'Check that your disclosure is at the end. ':why+' ')+'Save the link once it’s up.',postBtn(p));
 }
 function checks(p){
   const row=(ok,t,extra='')=>'<div class="check '+(ok?'ok':'fix')+'">'+ico(ok?'ok':'fix')+'<div><span class="sr">'+(ok?'Done: ':'To fix: ')+'</span>'+t+extra+'</div></div>',out=[],K=KINDS[p.kind],sec=C.seconds(p.text);
@@ -983,7 +986,7 @@ function checks(p){
   out.push(row(C.cleared(p),C.approved(p)?'Approved '+fmt(p.approval.at)+(p.approval.ref?' · '+esc(p.approval.ref):'')+'.':C.approvalLapsed(p)?'Approval was for an earlier version.':C.route(p).firm?'No approval recorded.':KINDS[p.kind].video?'No compliance step. Put your disclosure at the end.':'No compliance step.'));
   return out.join('');
 }
-AFTER.scripts=()=>{const t=$('.titleinput');if(t){const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';};fit();t.addEventListener('input',fit);}const on=$('.list .item[aria-current]'),box=$('.list');if(on&&box.scrollHeight>box.clientHeight)box.scrollTop=on.offsetTop-box.offsetTop-90;if(typeof ui.edit==='number')$('#line')?.focus({preventScroll:true});};
+AFTER.scripts=()=>{folds();const t=$('.titleinput');if(t){const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';};fit();t.addEventListener('input',fit);}const on=$('.list .item[aria-current]'),box=$('.list');if(on&&box.scrollHeight>box.clientHeight)box.scrollTop=on.offsetTop-box.offsetTop-90;if(typeof ui.edit==='number')$('#line')?.focus({preventScroll:true});};
 function keepVersion(p,why){(p.versions??=[]).push({at:new Date().toISOString(),title:p.title,hook:p.hook||'',text:p.text,why});p.versions=p.versions.slice(-10);}
 function setText(p,text){text=text.replace(/\r/g,'').trim();if(text===p.text)return;if(p.text)keepVersion(p,'Edited');p.text=text;if(p.final&&!text)p.final=false;}
 
@@ -992,7 +995,7 @@ const GROUPS=()=>['All',...new Set(library.map(e=>e.group))];
 VIEWS.library=id=>{
   if(!library.length)return top('Library','Your scripts, ideas and past posts, all searchable.')+'<div class="duo">'+loadCard()+'<section class="panel"><h2>What goes in</h2><p class="sub">The same Herald file fills this page and your Scripts. It stays in this browser.</p>'+(libraryNote?'<p style="margin-top:12px">'+esc(libraryNote)+'</p>':'')+'</section></div>';
   const e=byId.get(id);
-  return top('Library',nf(library.length)+(library.length===1?' item':' items')+' to look things up in. This is separate from the '+plural(state.pieces.length,'script')+' in your plan.',e?'<a class="btn only-phone" data-up href="#library">Back to search</a>':'<a class="btn" href="#scripts">Go to my scripts</a>')+'<div class="lib'+(e?' open':'')+'"><div class="finder"><div class="filters"><label class="sr" for="libq">Search the library</label><input class="input" id="libq" type="search" placeholder="Search titles and full text" value="'+esc(ui.query)+'" autocomplete="off"><label class="sr" for="libg">Section</label><select class="input" id="libg" data-change="group" style="width:150px">'+GROUPS().map(g=>'<option value="'+esc(g)+'"'+(g===ui.group?' selected':'')+'>'+esc(shelfName(g))+' ('+nf(g==='All'?library.length:library.filter(e=>e.group===g).length)+')</option>').join('')+'</select></div><section class="panel"><div id="found"></div></section></div>'+(e?reader(e):'<section class="panel"><h2>Start with a script that can fill a week</h2><p class="sub">These come with the episode, Shorts and LinkedIn post already drafted. The first ones shown aren’t in your plan yet.</p><div style="margin-top:14px">'+library.filter(x=>C.buildable(x)&&!inPlan(x.id)).slice(0,12).map(x=>libItem(x)).join('')+'</div></section>')+'</div>';
+  return top('Library',nf(library.length)+(library.length===1?' item':' items')+' to look things up in. This is separate from the '+plural(state.pieces.length,'script')+' in your plan.',e?'<a class="btn only-phone" data-up href="#library">Back to search</a>':'')+'<div class="lib'+(e?' open':'')+'"><div class="finder"><div class="filters"><label class="sr" for="libq">Search the library</label><input class="input" id="libq" type="search" placeholder="Search titles and full text" value="'+esc(ui.query)+'" autocomplete="off"><label class="sr" for="libg">Section</label><select class="input" id="libg" data-change="group" style="width:150px">'+GROUPS().map(g=>'<option value="'+esc(g)+'"'+(g===ui.group?' selected':'')+'>'+esc(shelfName(g))+' ('+nf(g==='All'?library.length:library.filter(e=>e.group===g).length)+')</option>').join('')+'</select></div><section class="panel"><div id="found"></div></section></div>'+(e?reader(e):'<section class="panel"><h2>Start with a script that can fill a week</h2><p class="sub">These come with the episode, Shorts and LinkedIn post already drafted. The first ones shown aren’t in your plan yet.</p><div style="margin-top:14px">'+library.filter(x=>C.buildable(x)&&!inPlan(x.id)).slice(0,12).map(x=>libItem(x)).join('')+'</div></section>')+'</div>';
 };
 const inPlan=id=>state.pieces.some(p=>p.src?.id===id);
 const libItem=(e,cur)=>'<a class="item" href="#library/'+esc(e.id)+'"'+(cur?' aria-current="true"':'')+'><strong>'+esc(e.title)+'</strong><small>'+esc(e.group)+' · '+esc(e.meta||e.id)+'</small>'+(inPlan(e.id)?'<span class="tag good">In plan</span>':'')+'</a>';
@@ -1027,9 +1030,9 @@ VIEWS.calendar=()=>{
     const ps=state.pieces.filter(p=>p.day===d&&!p.live),lv=posts.filter(p=>p.date===d);
     cells.push('<div class="day'+(d.slice(0,7)!==ui.month?' out':'')+(d===t?' today':'')+(d===ui.day?' sel':'')+'" data-day="'+d+'"><button type="button" data-act="day" data-day="'+d+'" aria-label="'+fmt(d,{weekday:'long',month:'long',day:'numeric'})+', '+plural(ps.length+lv.length,'item')+'">'+C.toDate(d).getDate()+'</button>'+lv.map(p=>'<a class="chip live" href="'+(p.piece?'#scripts/'+p.id:esc(p.url))+'"'+(p.piece?'':' target="_blank" rel="noopener noreferrer"')+'><span>'+esc(p.title)+'</span></a>').join('')+ps.map(p=>'<a class="chip '+tone(p)+'" draggable="true" data-drag="'+p.id+'" href="#scripts/'+p.id+'"><span>'+KINDS[p.kind].short+': '+esc(p.title)+'</span></a>').join('')+'</div>');
   }
-  const inMonth=state.pieces.filter(p=>p.day?.startsWith(ui.month)),liveMonth=posts.filter(p=>p.date.startsWith(ui.month)),soon=state.pieces.filter(p=>!p.live&&p.day>=t).sort((a,b)=>a.day.localeCompare(b.day)).slice(0,6),dayP=state.pieces.filter(p=>p.day===ui.day),dayL=posts.filter(p=>p.date===ui.day&&!p.piece);
-  return top(fmt(first,{month:'long',year:'numeric'}),(matchMedia('(pointer:coarse)').matches?'Tap a day to see it. Open a piece to change its date.':'Drag a piece to move it. Solid means live.'),btn('month','Earlier','',{by:-1})+btn('month','Today','',{by:0})+btn('month','Later','',{by:1}))+
-  '<div class="cal"><div class="stack"><div class="month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="dow">'+x+'</div>').join('')+cells.join('')+'</div><section class="panel"><h2>'+fmt(ui.day,{weekday:'long',month:'long',day:'numeric'})+'</h2><div style="margin:12px 0">'+(dayP.map(p=>pieceItem(p)).join('')+dayL.map(p=>'<a class="item" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(p.title)+'</strong><small>Live on '+esc(p.platform)+'</small></a>').join('')||'<p class="empty">Nothing on this day.</p>')+'</div>'+btn('fill','Add something','',{day:ui.day,kind:KIND_ORDER.find(k=>KINDS[k].day===(C.toDate(ui.day).getDay()))||'story'})+'</section></div><aside class="stack"><section class="panel"><h2>'+liveMonth.length+' live, '+inMonth.filter(p=>!p.live).length+' planned</h2><p class="sub">'+fmt(first,{month:'long'})+'</p></section>'+gapCard(t)+'<section class="panel"><h2>Going out next</h2><div style="margin-top:12px">'+(soon.map(p=>pieceItem(p)).join('')||'<p class="empty">Nothing is scheduled.</p>')+'</div></section></aside></div>';
+  const inMonth=state.pieces.filter(p=>p.day?.startsWith(ui.month)),liveMonth=posts.filter(p=>p.date.startsWith(ui.month)),dayP=state.pieces.filter(p=>p.day===ui.day),dayL=posts.filter(p=>p.date===ui.day&&!p.piece);
+  return top(fmt(first,{month:'long',year:'numeric'}),liveMonth.length+' posted, '+inMonth.filter(p=>!p.live).length+' planned. '+(matchMedia('(pointer:coarse)').matches?'Tap a day to see it. Open a piece to change its date.':'Drag a piece to move it. Solid means live.'),btn('month','Earlier','',{by:-1})+btn('month','Today','',{by:0})+btn('month','Later','',{by:1}))+
+  '<div class="stack"><div class="month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="dow">'+x+'</div>').join('')+cells.join('')+'</div><section class="panel"><h2>'+fmt(ui.day,{weekday:'long',month:'long',day:'numeric'})+'</h2><div style="margin:12px 0">'+(dayP.map(p=>pieceItem(p)).join('')+dayL.map(p=>'<a class="item" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(p.title)+'</strong><small>Live on '+esc(p.platform)+'</small></a>').join('')||'<p class="empty">Nothing on this day.</p>')+'</div>'+btn('fill','Add something','',{day:ui.day,kind:KIND_ORDER.find(k=>KINDS[k].day===(C.toDate(ui.day).getDay()))||'story'})+'</section></div>';
 };
 AFTER.calendar=()=>{
   for(const c of $$('[data-drag]'))c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.dataset.drag);e.dataTransfer.effectAllowed='move';});
@@ -1037,42 +1040,56 @@ AFTER.calendar=()=>{
 };
 
 /* ── Compliance ── */
-const firmList=()=>state.pieces.filter(p=>!p.live&&!C.approved(p)&&C.route(p).firm).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
+const firmList=()=>state.pieces.filter(p=>!p.live&&!C.approved(p)&&C.route(p).firm).sort(C.inOrder);
 const sentNow=p=>p.approval?.status==='sent'&&!C.approvalLapsed(p);
-const cantSend=p=>!p.text.trim()?'Needs words first.':C.placeholders(p.text).length?'Fill in '+C.placeholders(p.text)[0]+' first.':C.hold(p)&&!/^Ask your firm/.test(C.hold(p))?C.hold(p):'';
+const cantSend=p=>!p.text.trim()?'Needs words first.':C.needs(p);
 function sendList(){const from=today(),until=ui.span==='all'?'9999':C.addDays([from,firmList().find(p=>!sentNow(p)&&p.day>=from)?.day||from].sort().pop(),+ui.span-1);const a=firmList().filter(p=>!sentNow(p)&&(ui.span==='all'||(p.day||'9999')<=until));return {ready:a.filter(p=>!cantSend(p)),stuck:a.filter(cantSend)};}
 VIEWS.review=()=>{
-  const open=state.pieces.filter(p=>!p.live),by=k=>open.filter(p=>atPlace(p,k)).length,wait=open.filter(sentNow),{ready,stuck}=sendList(),on=ready.filter(p=>!ui.skip.has(p.id)),done=state.pieces.filter(p=>C.approved(p)&&!p.live);
-  const rule=(t,sub,n,key)=>'<button type="button" class="item" data-act="places" data-key="'+key+'"><strong>'+t+'</strong><small>'+sub+'</small><em>'+nf(n)+'</em></button>';
+  const wait=state.pieces.filter(p=>!p.live&&sentNow(p)),{ready,stuck}=sendList(),on=ready.filter(p=>!ui.skip.has(p.id));
   const pick=(p,box)=>'<div class="pickrow"><label>'+(box?'<input type="checkbox" data-change="skip" value="'+esc(p.id)+'"'+(ui.skip.has(p.id)?'':' checked')+'>':'<i></i>')+'<span><strong>'+esc(p.title)+'</strong><small>'+KINDS[p.kind].short+(p.day?' · '+fmt(p.day):'')+(box&&C.route(p).key==='long'?'':' · '+esc(box?C.route(p).why:cantSend(p)))+'</small></span></label><a class="btn" href="#scripts/'+esc(p.id)+'" aria-label="Read: '+esc(p.title)+'">Read</a></div>';
   const batches=new Map();for(const p of wait)(batches.get(p.approval.sentAt)||batches.set(p.approval.sentAt,[]).get(p.approval.sentAt)).push(p);
-  return top('Compliance',state.pieces.length?nf(firmList().length)+' to clear with compliance. '+nf(by('own'))+' you can post without it.':'Load your Herald file from the Desk to start.')+(state.pieces.length?'<div class="two"><section class="panel"><h2>Who sees what</h2><div class="rulelist">'+
-    rule('Long videos','Always go to compliance',by('long'),'long')+rule('Shorts about tax','Go to compliance, with a few others flagged for your firm',by('firmshort'),'firmshort')+rule('Other shorts','Film and post them yourself, with your disclosure at the end',by('ownshort'),'ownshort')+rule('Posts and carousels','Post them yourself. No compliance step',by('post'),'post')+'</div>'+
-    '<p class="sub" style="margin-top:12px">Think one is sorted wrong? Open the script and change it there.</p></section>'+
-    '<section class="panel"><h2>Waiting for an answer</h2>'+([...batches].map(([d,a])=>'<div style="margin-top:14px"><p class="sub">Sent '+fmt(d,{weekday:'long',month:'long',day:'numeric'})+' · '+plural(a.length,'script')+'</p>'+(a.length>1?'<div class="row" style="margin:8px 0 10px">'+btn('approve','All '+a.length+' approved','go',{id:a.map(p=>p.id).join(' ')})+'</div>':'')+a.map(p=>'<div class="item" style="grid-template-columns:minmax(0,1fr)"><a href="#scripts/'+esc(p.id)+'" style="color:inherit;padding:11px 0"><strong>'+esc(p.title)+'</strong></a><div class="row">'+btn('approve','Approved',a.length>1?'':'go',{id:p.id})+btn('changes','Changes needed','text',{id:p.id})+'</div></div>').join('')+'</div>').join('')||'<p class="empty">Nothing is out for review.</p>')+(done.length?'<p style="margin:16px 0 0">'+plural(done.length,'script')+' approved. <a href="#film">See what’s ready to film</a></p>':'')+'</section></div>'+
+  return top('Compliance',state.pieces.length?'Every long video goes, and any short about tax. '+nf(firmList().length)+' to clear in all.':'Load your Herald file to start.','<a class="btn" data-up href="#home">Back to To do</a>')+(state.pieces.length?(wait.length?'<section class="panel"><h2>Waiting for an answer</h2>'+([...batches].map(([d,a])=>'<div style="margin-top:14px"><p class="sub">Sent '+fmt(d,{weekday:'long',month:'long',day:'numeric'})+' · '+plural(a.length,'script')+'</p>'+(a.length>1?'<div class="row" style="margin:8px 0 10px">'+btn('approve','All '+a.length+' approved','go',{id:a.map(p=>p.id).join(' ')})+'</div>':'')+a.map(p=>'<div class="item" style="grid-template-columns:minmax(0,1fr)"><a href="#scripts/'+esc(p.id)+'" style="color:inherit;padding:11px 0"><strong>'+esc(p.title)+'</strong></a><div class="row">'+btn('approve','Approved',a.length>1?'':'go',{id:p.id})+btn('changes','Changes needed','text',{id:p.id})+'</div></div>').join('')+'</div>').join(''))+'</section>':'')+
     '<section class="panel" style="margin-top:var(--gap)"><h2>Send the next batch</h2><p class="sub">Untick anything you don’t want in this one. The button makes one Word document with the exact words, the reason and the sources. You send it the way you normally do.</p><label class="field" style="max-width:320px;margin:14px 0">How far ahead<select data-change="span">'+[['7','The first week'],['14','The first two weeks'],['28','The first four weeks'],['all','Everything']].map(([v,n])=>'<option value="'+v+'"'+(v===ui.span?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
     (ready.length?'<div class="row" style="margin-bottom:14px">'+(on.length?btn('pack','Make the document · '+plural(on.length,'script'),'go'):'<p class="sub">Tick at least one.</p>')+'</div>'+ready.map(p=>pick(p,true)).join(''):'<p class="empty">Nothing in this stretch is ready to send.</p>')+
-    (stuck.length?'<details style="margin-top:14px"'+(ready.length?'':' open')+'><summary>Not ready to send · '+stuck.length+'</summary><p class="sub" style="margin:8px 0">Each one needs something from you first. Marking its words final clears it.</p>'+stuck.map(p=>pick(p,false)).join('')+'</details>':'')+'</section>':'');
+    (stuck.length?'<details style="margin-top:14px"'+(ready.length?'':' open')+'><summary>Not ready to send · '+stuck.length+'</summary><p class="sub" style="margin:8px 0">Each one needs something from you first. Open it to see what.</p>'+stuck.map(p=>pick(p,false)).join('')+'</details>':'')+'</section>':'');
 };
+/* On a phone this opens the share sheet, so a file can go to Files, Mail or anywhere else. False means you backed out. */
+async function saveFile(file,blob,type){
+  const f=new File([blob],file,{type});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true;}catch(e){if(e.name==='AbortError')return false;}}
+  download(file,blob,type);return true;
+}
+/* Take out as many scripts as you like at once. It opens on whatever the list is showing. */
+function outSheet(){
+  const opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(n)+'</option>',sel=(name,label,opts)=>'<label class="field">'+label+'<select name="'+name+'">'+opts+'</select></label>',on=route().page==='scripts'&&!route().id?ui:{form:'all',place:'all',stage:'all',pillar:'all',find:''},none=()=>'';
+  const d=sheet('Export scripts','<div class="formgrid two">'+sel('form','Length',opt('all','Every length',on.form)+C.FORMS.map(([k,n])=>opt(k,n,on.form)).join(''))+sel('place','Where it goes',opt('all','Everywhere',on.place)+C.PLACES.map(k=>opt(k,k,on.place)).join(''))+sel('stage','Step',stepOptions(on.stage,opt,none))+sel('pillar','Category',groupOptions(on.pillar,opt,none))+'<label class="field">From<input type="date" name="from"></label><label class="field">To<input type="date" name="to"></label></div>'+(on.find.trim()?'<label class="row"><input type="checkbox" name="find" checked style="width:22px;height:22px;flex:none"> <span style="flex:1">Only scripts matching “'+esc(on.find.trim())+'”</span></label>':'')+sel('as','Save as',opt('docx','Word document','docx')+opt('csv','Spreadsheet, one row each',''))+'<div class="row"><button type="button" class="btn go" data-save></button><button class="btn text" value="no">Close</button></div>','Pick what you want. Leave everything as it is to get them all.');
+  const f=$('form',d),b=$('[data-save]',d),v=n=>f.elements[n].value,list=()=>state.pieces.filter(p=>C.matches(p,{form:v('form'),place:v('place'),stage:v('stage'),pillar:v('pillar'),from:v('from'),to:v('to'),find:f.elements.find?.checked?on.find:''})).sort(C.inOrder);
+  const count=()=>{const n=list().length;b.disabled=!n;b.textContent=n?'Save '+plural(n,'script'):'Nothing matches';};f.addEventListener('change',count);count();
+  b.addEventListener('click',async()=>{
+    const a=list(),word=v('as')==='docx',type=word?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'text/csv';
+    if(await saveFile('Scripts-'+today()+(word?'.docx':'.csv'),new Blob([word?C.docx(C.exportBlocks(a,state.settings.name,fmt(today(),{month:'long',day:'numeric',year:'numeric'}))):C.exportSheet(a)],{type}),type)){d.close();toast(plural(a.length,'script')+' exported.');}
+  });
+}
 /* The document comes first. Nothing is marked sent until you say it went. */
 function makePack(list){
   if(!list.length)return;
   const file='Compliance-review-'+today()+'.docx',type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',blob=new Blob([C.docx(C.reviewBlocks(list,byId,state.settings.name,fmt(today(),{month:'long',day:'numeric',year:'numeric'})))],{type});
   const lines=list.filter(p=>!C.figuresOK(p)).length,d=sheet('Your document has '+plural(list.length,'script'),'<ol class="steps"><li>Save the document.</li><li>Send it to compliance the way you normally do.</li><li>Come back and tap “I sent it”.</li></ol>'+(lines?'<p class="sub">'+(lines===1?'One script has':lines+' scripts have')+' lines with figures or rules. They’re listed in the document so they’re easy to check.</p>':'')+'<div class="row"><button type="button" class="btn go" data-save>Save the document</button><button class="btn" value="sent">I sent it</button><button class="btn text" value="no">Not yet</button></div>');
-  $('[data-save]',d).addEventListener('click',async()=>{const f=new File([blob],file,{type});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){if(e.name==='AbortError')return;}}download(file,blob,type);});
+  $('[data-save]',d).addEventListener('click',()=>saveFile(file,blob,type));
   d.addEventListener('close',()=>{if(d.returnValue!=='sent')return;for(const p of list){p.final=p.final||today();p.reviewNote=undefined;p.approval={status:'sent',sentAt:today(),hash:C.fingerprint(p)};}ui.skip.clear();if(save()){render();toast(plural(list.length,'script')+' marked as sent.');}});
 }
 
 /* ── Film ── */
-VIEWS.film=()=>{
-  const by=k=>state.pieces.filter(p=>KINDS[p.kind].video&&C.stage(p)===k).sort((a,b)=>(a.day||'9').localeCompare(b.day||'9')),film=by('film'),cut=by('cut'),quick=by('words').filter(p=>!C.route(p).firm&&!C.hold(p)),soon=[...by('review'),...by('words')],mins=film.reduce((n,p)=>n+C.seconds(p.text),0);
-  const row=(p,b)=>'<div class="item"><strong>'+esc(p.title)+'</strong><small>'+KINDS[p.kind].short+' · '+C.clock(C.seconds(p.text))+' aloud'+(p.day?' · out '+fmt(p.day):'')+'</small><span class="end row">'+b+'</span></div>';
-  return top('Film',film.length?plural(film.length,'script')+' ready to film, about '+C.clock(mins)+' of speaking.':'Nothing is ready to film yet.')+'<div class="two"><section class="panel"><h2>Film in one sitting</h2><p class="sub">Approved scripts, and shorts that need no compliance, in release order.</p><div style="margin-top:14px">'+(film.map(p=>row(p,btn('prompt','Prompter','go',{id:p.id}))).join('')||'<p class="empty">A script lands here once compliance approves it. A short that isn’t about tax lands here as soon as you mark its words final.</p>')+'</div></section><section class="panel"><h2>In the cut</h2><p class="sub">Filmed and waiting for you.</p><div style="margin-top:14px">'+(cut.map(p=>row(p,btn('cut','Cut is done','',{id:p.id}))).join('')||'<p class="empty">No footage is waiting.</p>')+'</div></section></div>'+(quick.length?'<section class="panel" style="margin-top:var(--gap)"><h2>Shorts you can film without compliance</h2><p class="sub">Read one, mark the words final, and it moves up to Film in one sitting. '+(quick.length>6?'These are the next 6 of '+quick.length+'.':'')+'</p><div style="margin-top:14px">'+quick.slice(0,6).map(p=>pieceItem(p)).join('')+'</div></section>':'')+'<section class="panel" style="margin-top:var(--gap)"><h2>Rehearse</h2><p class="sub">Not approved yet. Read these through on the prompter, but hold off filming.</p><div style="margin-top:14px">'+(soon.slice(0,8).map(p=>row(p,btn('prompt','Rehearse','',{id:p.id}))).join('')+(soon.length>8?'<p class="sub" style="margin-top:12px">These are the next 8 of '+soon.length+'. Any script in Scripts can be rehearsed too.</p>':'')||'<p class="empty">No drafts are waiting.</p>')+'</div></section>';
-};
+/* Figures that date get a look before you say them on camera or post them. */
+function figuresFirst(p,then){
+  if(C.figuresOK(p)||C.approved(p))return then();
+  const a=C.datedLines(p.text),d=sheet('Check '+(a.length===1?'this line':'these '+a.length+' lines')+' first',a.map(l=>'<p class="whybox" style="margin:0">'+esc(l)+'</p>').join('')+'<div class="row"><button class="btn go" value="yes">'+(a.length===1?'It’s':'They’re')+' right</button><button class="btn text" value="no">Not yet</button></div>','Rules and figures change. Make sure '+(a.length===1?'it’s':'they’re')+' still current.');
+  d.addEventListener('close',()=>{if(d.returnValue!=='yes')return;p.figuresAt=today();if(save()){render();then();}});
+}
 function prompter(p){
-  const ready=['film','cut','ready'].includes(C.stage(p)),el=document.createElement('div');el.className='prompt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Prompter: '+p.title);
+  const ready=C.stage(p)==='film'&&!C.needs(p),el=document.createElement('div');el.className='prompt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Prompter: '+p.title);
   let size=+(sessionStorage.getItem('herald:prompt-size')||Math.round(Math.min(innerWidth/13,58))),pace=150,playing=false,last=0,pos=0,started=0,lock=null,raf;
-  el.innerHTML='<div class="roll" tabindex="-1"></div><div class="eye"></div><div class="bar"><button type="button" class="btn go" data-p="play">Start</button><button type="button" class="btn" data-p="top">Back to top</button><label>Pace <input type="range" min="90" max="220" step="5" value="'+pace+'" data-p="pace"></label><label>Size <input type="range" min="22" max="96" value="'+size+'" data-p="size"></label><button type="button" class="btn" data-p="mirror" aria-pressed="false">Mirror</button>'+(ready?'<button type="button" class="btn" data-p="good">Good take</button>':'')+'<button type="button" class="btn" data-p="close">Close</button></div>';
+  el.innerHTML='<div class="roll" tabindex="-1"></div><div class="eye"></div><div class="bar"><button type="button" class="btn go" data-p="play">Start</button><button type="button" class="btn" data-p="top">Back to top</button><label>Pace <input type="range" min="90" max="220" step="5" value="'+pace+'" data-p="pace"></label><label>Size <input type="range" min="22" max="96" value="'+size+'" data-p="size"></label><button type="button" class="btn" data-p="mirror" aria-pressed="false">Mirror</button>'+(ready?'<button type="button" class="btn" data-p="good">Filmed it</button>':'')+'<button type="button" class="btn" data-p="close">Close</button></div>';
   const roll=$('.roll',el),text=C.spoken(p.text);roll.textContent=(p.hook&&!text.startsWith(p.hook.slice(0,30))?p.hook+'\n\n':'')+text;roll.style.fontSize=size+'px';
   const back=document.activeElement;document.body.append(el);document.documentElement.style.overflow='hidden';for(const x of $$('.masthead,main,.dock'))x.inert=true;$('[data-p=play]',el).focus();
   const keep=async()=>{try{lock=await navigator.wakeLock?.request('screen');}catch{}};keep();const vis=()=>{if(document.visibilityState==='visible')keep();};document.addEventListener('visibilitychange',vis);
@@ -1082,8 +1099,15 @@ function prompter(p){
   const key=e=>{if(e.key==='Escape'){e.preventDefault();close();}else if(e.key===' '&&!e.target.closest('button,input')){e.preventDefault();set(!playing);}else if(e.key==='Tab'){const f=$$('button,input',el),i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}}};addEventListener('keydown',key,true);
   roll.addEventListener('click',()=>set(!playing));
   el.addEventListener('input',e=>{const k=e.target.dataset.p;if(k==='pace')pace=+e.target.value;if(k==='size'){size=+e.target.value;roll.style.fontSize=size+'px';try{sessionStorage.setItem('herald:prompt-size',size);}catch{}}});
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;if(k==='play')set(!playing);if(k==='top'){roll.scrollTop=pos=0;}if(k==='mirror')b.setAttribute('aria-pressed',el.classList.toggle('mirror'));if(k==='close')close();if(k==='good'){const q=find(p.id);q.filmed=today();if(started)q.minutes.film=(q.minutes.film||0)+Math.max(1,Math.round((Date.now()-started)/60000));if(save()){close();render();toast('Filmed. It’s in the cut now.');}}});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;if(k==='play')set(!playing);if(k==='top'){roll.scrollTop=pos=0;}if(k==='mirror')b.setAttribute('aria-pressed',el.classList.toggle('mirror'));if(k==='close')close();if(k==='good'){const q=find(p.id);q.filmed=today();if(started)q.minutes.film=(q.minutes.film||0)+Math.max(1,Math.round((Date.now()-started)/60000));if(save()){close();render();toast('Filmed. It’s under Post now.');}}});
 }
+
+/* ── More ── */
+VIEWS.more=()=>{
+  const row=(k,n,t,to,act)=>act?'<button type="button" class="item" data-act="'+act+'">'+ico(k)+'<span><strong>'+n+'</strong><small>'+t+'</small></span></button>':'<a class="item" href="#'+to+'">'+ico(k)+'<span><strong>'+n+'</strong><small>'+t+'</small></span></a>';
+  return top('More','You can run your whole week without anything on this page.')+'<div class="stack"><section class="panel"><h2>Your scripts</h2><div class="where">'+row('out','Export scripts','Take out as many as you like, as a Word document or a spreadsheet','','out')+row('plus','Add a Herald file','Brings in anything new. Your own changes stay','','load')+(state.aside.length?row('scripts','Set aside · '+state.aside.length,'Drafts you took out of the plan','scripts/aside'):'')+'</div></section>'+
+  '<section class="panel"><h2>Now and then</h2><div class="where">'+row('library','Library',nf(library.length)+' older scripts, ideas and past posts to look things up in','library')+row('results','Results','Views, inquiries and how the run is going','results')+row('slides','Slides','Turn a script into pictures you can post','slides')+row('brain','Brain','What Claude should know about how you talk','brain')+'</div></section></div>';
+};
 
 /* ── Slides ── */
 VIEWS.slides=id=>{
@@ -1108,16 +1132,16 @@ VIEWS.results=()=>{
   const bars=g=>{const m=Math.max(...g.map(x=>x.median),1);return '<div class="bars">'+g.map(x=>'<div class="'+(x.enough?'':'low')+'"><span>'+esc(x.name)+' <small class="sub">('+x.n+(x.enough?'':', too few to judge')+')</small></span><b>'+nf(Math.round(x.median))+'</b><i style="width:'+Math.max(2,x.median/m*100)+'%"></i></div>').join('')+'</div>';};
   const w0=C.monday(t),startWeek=state.settings.startWeek&&state.settings.startWeek>w0?state.settings.startWeek:null,weeks=Array.from({length:6},(_,i)=>C.weekReport(state,startWeek?C.addDays(startWeek,7*i):C.addDays(w0,-7*i)));
   const next=best?library.filter(e=>C.buildable(e)&&!inPlan(e.id)&&C.topicOf(e.title)===best.name&&!posts.some(p=>similar(p.title,e.title))).slice(0,3):[];
-  const sorted=[...posts].sort((a,b)=>ui.sort==='views'?(b.views??-1)-(a.views??-1):b.date.localeCompare(a.date)),shown=ui.all?sorted:sorted.slice(0,10);
+  const r=run(),sorted=[...posts].sort((a,b)=>ui.sort==='views'?(b.views??-1)-(a.views??-1):b.date.localeCompare(a.date)),shown=ui.all?sorted:sorted.slice(0,10);
   return top('Results','',btn('inquiry','Log an inquiry','go')+btn('visits','Add weekly visits'))+
-  '<div class="stack"><section class="panel"><h2>'+(q?plural(q,'qualified meeting')+' from '+plural(inq,'inquiry','inquiries'):inq?plural(inq,'inquiry','inquiries')+', no qualified meeting yet':'No inquiries logged yet')+'</h2><p class="sub">'+esc((state.settings.goal||'Track each channel from the visit to the funded household').replace(/[.]?$/,'.'))+' Counts only. Names stay in Salesforce.</p><div class="scroll"><table class="tbl" style="margin-top:12px"><thead><tr><th scope="col">Source</th><th scope="col" class="n">Visits</th>'+INQUIRY.map(x=>'<th scope="col" class="n">'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+f.filter((r,i)=>i<3||r.steps[0]).map(r=>'<tr><td>'+r.name+'</td><td class="n">'+(r.visits||(['YouTube','LinkedIn'].includes(r.name)?0:'n/a'))+'</td>'+r.steps.map(n=>'<td class="n">'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(state.inquiries.length?'<div style="margin-top:14px">'+[...state.inquiries].sort((a,b)=>b.date.localeCompare(a.date)).map(i=>'<button type="button" class="item" data-act="inquiry" data-id="'+i.id+'"><strong>'+esc(i.why||'No reason noted')+'</strong><small>'+fmt(i.date)+' · '+esc(i.heard)+(i.helped&&find(i.helped)?' · helped by '+esc(find(i.helped).title):i.helped?' · helped by a post':'')+' · 90 days is '+fmt(C.addDays(i.date,90))+'</small><span class="tag">'+INQUIRY.find(x=>x[0]===i.stage)?.[1]+'</span></button>').join('')+'</div>':'')+'</section>'+
+  '<div class="stack"><section class="panel"><h2>'+(q?plural(q,'qualified meeting')+' from '+plural(inq,'inquiry','inquiries'):inq?plural(inq,'inquiry','inquiries')+', no qualified meeting yet':'No inquiries logged yet')+'</h2><p class="sub">'+esc((state.settings.goal||'Track each channel from the visit to the funded household').replace(/[.]?$/,'.'))+(state.settings.milestone?' First milestone: '+esc(state.settings.milestone)+', '+q+' of '+state.settings.milestoneTarget+'.':'')+' Counts only. Names stay in Salesforce.</p><div class="scroll"><table class="tbl" style="margin-top:12px"><thead><tr><th scope="col">Source</th><th scope="col" class="n">Visits</th>'+INQUIRY.map(x=>'<th scope="col" class="n">'+x[1]+'</th>').join('')+'</tr></thead><tbody>'+f.filter((r,i)=>i<3||r.steps[0]).map(r=>'<tr><td>'+r.name+'</td><td class="n">'+(r.visits||(['YouTube','LinkedIn'].includes(r.name)?0:'n/a'))+'</td>'+r.steps.map(n=>'<td class="n">'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(state.inquiries.length?'<div style="margin-top:14px">'+[...state.inquiries].sort((a,b)=>b.date.localeCompare(a.date)).map(i=>'<button type="button" class="item" data-act="inquiry" data-id="'+i.id+'"><strong>'+esc(i.why||'No reason noted')+'</strong><small>'+fmt(i.date)+' · '+esc(i.heard)+(i.helped&&find(i.helped)?' · helped by '+esc(find(i.helped).title):i.helped?' · helped by a post':'')+' · 90 days is '+fmt(C.addDays(i.date,90))+'</small><span class="tag">'+INQUIRY.find(x=>x[0]===i.stage)?.[1]+'</span></button>').join('')+'</div>':'')+'</section>'+
   '<div class="res"><section class="panel"><h2>'+(yt.length>5?'Three videos hold '+Math.round(top3/total*100)+'% of your '+nf(total)+' views':'Views over time')+'</h2><p class="sub">Each dot is a video. The dashed line is your typical one'+(yt.length?', '+nf(Math.round(C.median(yt.map(p=>p.views))))+' views':'')+'.'+(state.settings.numbersAt?' Counts as of '+fmt(state.settings.numbersAt)+'.':'')+'</p>'+(yt.length>1?'<div class="chart" id="chart"></div>':'<p class="empty">Two videos with view counts are enough to start this chart.</p>')+'</section><div class="stack"><section class="panel"><h2>'+(best?esc(best.name)+' gets the most views so far':'Not enough videos to compare subjects')+'</h2><p class="sub">Typical views per video. Older videos have had longer to collect them.</p>'+(topics.length?bars(topics):'')+'</section><section class="panel"><h2>'+(bl?esc(bl.name)+' gets the most views so far':'Not enough videos to compare lengths')+'</h2><p class="sub">Typical views by running time.</p>'+(lens.length?bars(lens):'')+'</section></div></div>'+
   (next.length?'<section class="panel"><h2>Film one of these next</h2><p class="sub">'+esc(best.name)+' has your highest typical views, and none of these is planned or posted.</p><div style="margin-top:12px">'+next.map(e=>libItem(e)).join('')+'</div></section>':'')+
-  '<section class="panel"><h2>'+(startWeek?'Six weeks from '+fmt(startWeek):'The last six weeks')+'</h2><div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th scope="col">Week of</th><th scope="col" class="n">Live</th><th scope="col" class="n">Planned</th><th scope="col" class="n">Your time</th><th scope="col">Where it points</th></tr></thead><tbody>'+weeks.map(w=>'<tr><td>'+fmt(w.week)+'</td><td class="n">'+w.live.length+'</td><td class="n">'+w.planned+'</td><td class="n">'+(w.minutes?Math.floor(w.minutes/60)+'h '+w.minutes%60+'m':'0')+'</td><td>'+(esc(w.to.join(', '))||'Not recorded')+'</td></tr>').join('')+'</tbody></table></div></section>'+
+  (r?runCard(r,t):'')+'<section class="panel"><h2>'+(startWeek?'Six weeks from '+fmt(startWeek):'The last six weeks')+'</h2><div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th scope="col">Week of</th><th scope="col" class="n">Live</th><th scope="col" class="n">Planned</th><th scope="col" class="n">Your time</th><th scope="col">Where it points</th></tr></thead><tbody>'+weeks.map(w=>'<tr><td>'+fmt(w.week)+'</td><td class="n">'+w.live.length+'</td><td class="n">'+w.planned+'</td><td class="n">'+(w.minutes?Math.floor(w.minutes/60)+'h '+w.minutes%60+'m':'0')+'</td><td>'+(esc(w.to.join(', '))||'Not recorded')+'</td></tr>').join('')+'</tbody></table></div></section>'+
   '<section class="panel"><div class="row" style="justify-content:space-between"><h2 class="h2">Everything live</h2><div class="seg" role="group" aria-label="Sort"><button type="button" data-act="sort" data-by="date" aria-pressed="'+(ui.sort==='date')+'">Newest</button><button type="button" data-act="sort" data-by="views" aria-pressed="'+(ui.sort==='views')+'">Most viewed</button></div></div><div class="scroll"><table class="tbl" style="margin-top:8px"><thead><tr><th scope="col">Title</th><th scope="col">Date</th><th scope="col" class="n">Views</th></tr></thead><tbody>'+shown.map(p=>'<tr><td><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+'</a></td><td style="white-space:nowrap">'+fmt(p.date,{month:'short',day:'numeric',year:'numeric'})+'</td><td class="n"><button type="button" class="btn text" data-act="views" data-id="'+p.id+'" aria-label="Update views for '+esc(p.title)+'">'+(p.views==null?'Add':nf(p.views))+'</button></td></tr>').join('')+'</tbody></table></div>'+(sorted.length>10&&!ui.all?btn('all','Show all '+sorted.length,'text'):'')+(sorted.length?'':'<p class="empty">Save a live link on any piece and it shows up here.</p>')+'</section></div>';
 };
 AFTER.results=()=>{
-  const box=$('#chart');if(!box)return;const pts=C.live(state).filter(p=>p.views!=null&&p.platform==='YouTube').sort((a,b)=>a.date.localeCompare(b.date)),W=Math.max(320,box.clientWidth),H=Math.min(340,Math.max(240,W*.42)),L=38,B=26,T=14,R=12,max=Math.max(...pts.map(p=>p.views)),unit=[10,20,50,100,200,250,500,1000,2000,5000,10000,50000].find(u=>max/u<=4)||Math.ceil(max/4),hi=Math.ceil(max/unit)*unit,t0=+C.toDate(pts[0].date),t1=Math.max(+C.toDate(pts.at(-1).date),t0+864e5),x=d=>L+(+C.toDate(d)-t0)/(t1-t0)*(W-L-R-8)+4,y=v=>T+(1-v/hi)*(H-T-B),med=C.median(pts.map(p=>p.views));
+  wallMap();const box=$('#chart');if(!box)return;const pts=C.live(state).filter(p=>p.views!=null&&p.platform==='YouTube').sort((a,b)=>a.date.localeCompare(b.date)),W=Math.max(320,box.clientWidth),H=Math.min(340,Math.max(240,W*.42)),L=38,B=26,T=14,R=12,max=Math.max(...pts.map(p=>p.views)),unit=[10,20,50,100,200,250,500,1000,2000,5000,10000,50000].find(u=>max/u<=4)||Math.ceil(max/4),hi=Math.ceil(max/unit)*unit,t0=+C.toDate(pts[0].date),t1=Math.max(+C.toDate(pts.at(-1).date),t0+864e5),x=d=>L+(+C.toDate(d)-t0)/(t1-t0)*(W-L-R-8)+4,y=v=>T+(1-v/hi)*(H-T-B),med=C.median(pts.map(p=>p.views));
   let s='';for(let v=0;v<=hi;v+=unit)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+nf(v)+'</text>';
   const months=[];for(let d=pts[0].date.slice(0,7)+'-01';d<=pts.at(-1).date;d=C.addDays(d,32).slice(0,8)+'01')if(d>=pts[0].date)months.push(d);const every=Math.ceil(months.length/(W/85));months.forEach((d,i)=>{if(i%every===0)s+='<text x="'+Math.min(x(d),W-R-20)+'" y="'+(H-6)+'" text-anchor="middle">'+fmt(d,{month:'short',year:'2-digit'}).replace(/\.? /,' ')+'</text>';});
   s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(med)+'" y2="'+y(med)+'" stroke="var(--text2)" stroke-dasharray="5 5" stroke-width="1.5"/>';
@@ -1137,24 +1161,29 @@ function brainLine(f){const s=state.brain.sections.find(x=>x.id===f.dataset.sec)
 function brainChange(sec,was,now){state.brain.changes.push({section:sec,was,now,at:new Date().toISOString()});state.brain.changes=state.brain.changes.slice(-20);}
 
 /* ── Files ── */
-let picker;function pickFile(){picker?.remove();picker=document.createElement('input');picker.type='file';picker.id='herald-file';picker.accept='.json,.html,application/json,text/html';picker.hidden=true;document.body.append(picker);picker.addEventListener('change',()=>{if(picker.files[0])openFile(picker.files[0]);});picker.click();}
-async function openFile(file){
+let picker;function pickFile(restore){picker?.remove();picker=document.createElement('input');picker.type='file';picker.id='herald-file';picker.accept='.json,.html,application/json,text/html';picker.hidden=true;document.body.append(picker);picker.addEventListener('change',()=>{if(picker.files[0])openFile(picker.files[0],restore===true);});picker.click();}
+/* Adding never changes your own work, so small updates go straight in. Only new scripts, or a restore, ask first. */
+async function openFile(file,restore){
   let got;try{got=C.readFile(file.name,await file.text());}catch(e){toast(e.message);return;}
-  const finish=async (next,list,replace)=>{
+  const finish=async (next,list,replace,news='')=>{
     if(next){const before=state;state=next;if(!(records?.write(state,replace?{replace:true,restore:true}:undefined))){notice=records?.error||'Could not save.';state=before;render();toast('Nothing was changed. '+notice);return;}notice='';state=C.clean(records.value);}
-    const kept=list?await saveLibrary(list):true;ui.monthSet=false;ui.pick='';lastPage='';SuiteSettings.close();render();loaded(kept);
+    const kept=list?await saveLibrary(list):true;ui.monthSet=false;ui.pick='';lastPage='';SuiteSettings.close();render();loaded(kept,news);
   };
   if(!got.state)return finish(null,C.combineLibrary(library,got.library));
   if(C.isEmpty(state))return finish(got.state,got.library?C.combineLibrary(library,got.library):null,true);
-  const m=C.combine(state,got.state),lib=got.library?C.combineLibrary(library,got.library):null,mine=plural(state.pieces.length,'script');
-  const d=sheet(m.added?'Add '+plural(m.added,'script')+'?':m.titled?'Update '+plural(m.titled,'title')+'?':m.labels?'Update '+plural(m.labels,'compliance label')+'?':m.notes?'Add your category notes?':'These scripts are already here','<div class="row">'+(m.added||m.titled||m.labels||m.notes||lib&&lib.length>library.length?'<button class="btn go" value="add">'+(m.added?'Add them':m.titled||m.labels?'Update them':m.notes?'Add them':'Add the library items')+'</button>':'')+'<button class="btn text" value="no">'+(m.added||m.titled||m.labels||m.notes?'Cancel':'Close')+'</button></div><details><summary>Restoring a backup instead?</summary><p class="sub" style="margin:8px 0 12px">This swaps everything here for what’s in the file. Export your work first if you want a copy.</p><button class="btn danger" value="all">Replace everything</button></details>',(state.pieces.length?'You have '+mine+' here now. '+(m.titled?plural(m.titled,'title')+' will change to the new wording. The scripts, your edits and your dates stay as they are, and so does any title you changed yourself.':(state.pieces.length===1?'It stays':'They stay')+' as '+(state.pieces.length===1?'it is':'they are')+'.'):'Your Brain, posts and settings stay as they are.')+(m.labels?' '+plural(m.labels,'script')+' will show why '+(m.labels===1?'it does or doesn’t':'they do or don’t')+' need compliance. Any call you made yourself stays.':'')+(m.kept?' '+plural(m.kept,'script')+' in the file '+(m.kept===1?'has':'have')+' different words from yours, and yours win.':''));
-  d.addEventListener('close',()=>{if(d.returnValue==='add')finish(m.state,lib);if(d.returnValue==='all')finish(got.state,got.library||null,true);});
+  if(restore)return ask('Replace everything here?','This swaps your '+plural(state.pieces.length,'script')+', approvals and results for what’s in the file. Save a backup first if you want a copy.','Replace everything',()=>finish(got.state,got.library||null,true),true);
+  const m=C.combine(state,got.state),lib=got.library?C.combineLibrary(library,got.library):null,more=lib?lib.length-library.length:0;
+  const news=[m.added&&plural(m.added,'script')+' added',m.titled&&plural(m.titled,'title')+' updated',m.labels&&plural(m.labels,'compliance label')+' updated',m.notes&&'category notes updated',more>0&&plural(more,'library item')+' added'].filter(Boolean).join(', ');
+  if(!m.added)return finish(m.state,lib,false,news||'nothing new in that file');
+  const d=sheet('Add '+plural(m.added,'script')+'?','<div class="row"><button class="btn go" value="add">Add them</button><button class="btn text" value="no">Cancel</button></div>','You have '+plural(state.pieces.length,'script')+' here now. Your own words, edits and dates stay as they are.'+(m.kept?' '+plural(m.kept,'script')+' in the file '+(m.kept===1?'has':'have')+' different words from yours, and yours win.':''));
+  d.addEventListener('close',()=>{if(d.returnValue==='add')finish(m.state,lib,false,news);});
 }
 /* Say what arrived in the same words the tabs use. */
-function loaded(kept){
+function loaded(kept,news=''){
+  if(news){const d=sheet('Up to date','<div class="row"><button class="btn go" value="no">Done</button></div>',esc(news[0].toUpperCase()+news.slice(1))+'. You have '+plural(state.pieces.length,'script')+'. Your own changes were kept.'+(kept?'':' This browser won’t keep the library after you close it.'));return d;}
   const n=state.pieces.length,first=state.pieces.map(p=>p.day).filter(d=>d>=today()).sort()[0],row=(k,b,t)=>'<div class="item">'+ico(k)+'<span><strong>'+b+'</strong><small>'+t+'</small></span></div>';
-  const d=sheet(n?'Your scripts are in':'Your library is in','<div class="where">'+(n?row('scripts',plural(n,'script')+' in your plan',tally()+'. In the Scripts tab'):'')+(first?row('calendar','Next one goes out '+fmt(first,{weekday:'long',month:'long',day:'numeric'}),'In the Calendar tab'):'')+(library.length?row('library',nf(library.length)+' library items','In the Library tab: older scripts, ideas, past posts and notes'+(kept?'':'. This browser won’t keep them after you close it.')):'')+'</div><div class="row">'+(n?'<button class="btn go" value="scripts">Show my scripts</button>':'<button class="btn go" value="library">Open the library</button>')+'<button class="btn text" value="no">Stay on this page</button></div>');
-  d.addEventListener('close',()=>{if(d.returnValue==='scripts'){Object.assign(ui,{stage:'all',place:'all',pillar:'all',find:'',more:1});go('scripts');}if(d.returnValue==='library')go('library');});
+  const d=sheet(n?'Your scripts are in':'Your library is in','<div class="where">'+(n?row('scripts',plural(n,'script')+' in your plan',tally()+'. In the Scripts tab'):'')+(first?row('calendar','Next one goes out '+fmt(first,{weekday:'long',month:'long',day:'numeric'}),'In the Calendar tab'):'')+(library.length?row('library',nf(library.length)+' library items','Under More: older scripts, ideas, past posts and notes'+(kept?'':'. This browser won’t keep them after you close it.')):'')+'</div><div class="row">'+(n?'<button class="btn go" value="scripts">Show my scripts</button>':'<button class="btn go" value="library">Open the library</button>')+'<button class="btn text" value="no">Stay on this page</button></div>');
+  d.addEventListener('close',()=>{if(d.returnValue==='scripts'){show();go('scripts');}if(d.returnValue==='library')go('library');});
 }
 const exportWork=full=>download('herald-'+(full?'everything-':'work-')+today()+'.json',JSON.stringify({app:'herald',type:'backup',exportedAt:new Date().toISOString(),state,...(full?{library}:{})}));
 
@@ -1178,11 +1207,9 @@ function liveSheet(p){
 const turn=n=>{const f=document.activeElement;if(f?.matches('input,select,textarea')&&!f.matches('#alltext,#line,#bl'))f.blur();history.go(n);};
 const ACT={
   navback:()=>turn(-1),navforward:()=>turn(1),
-  filter(d){ui.stage='all';ui.place='all';ui.find='';ui.pillar=d.key;ui.more=1;go('scripts');},more(){ui.more++;render();},moreall(){ui.more=1e3;render();},libmore(){ui.libMore++;found();},shelf(d){const go1=route().id;if(!go1)pushStop();ui.group=d.group;ui.query='';ui.libMore=1;if(go1)go('library');else render();$('#libg')?.scrollIntoView({block:'center'});},inplan(){ui.find=ui.query;ui.stage='all';ui.place='all';ui.pillar='all';ui.more=1;go('scripts');},theme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('atlas.appearance.v1',n);}catch{}theme();render();},
-  guideoff(){guideShut=true;try{localStorage.setItem(GUIDE,'1');}catch{}render();toast('Hidden. Settings can bring it back.');},guideon(){guideShut=false;try{localStorage.removeItem(GUIDE);}catch{}SuiteSettings.close();if(route().page!=='home')go('home');else render();$('#guide')?.scrollIntoView({block:'start'});},
-  load:pickFile,retry(){if(records?.retry?.()){notice='';state=C.clean(records.value);toast('Saved.');}render();},export:()=>exportWork(false),exportall:()=>exportWork(true),
-  open:d=>go('scripts/'+d.id),stage(d){ui.stage=d.stage;ui.place='all';ui.pillar='all';ui.find='';ui.more=1;go('scripts');},
-  later(d){const p=find(d.id);p.day=C.addDays(p.day||today(),7);save();render();toast('Moved to '+fmt(p.day)+'.');},
+  more(){ui.more++;render();},moreall(){ui.more=1e3;render();},libmore(){ui.libMore++;found();},shelf(d){const go1=route().id;if(!go1)pushStop();ui.group=d.group;ui.query='';ui.libMore=1;if(go1)go('library');else render();$('#libg')?.scrollIntoView({block:'center'});},inplan(){show({find:ui.query});go('scripts');},showall(){show();render();$('#sfind')?.focus({preventScroll:true});},theme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('atlas.appearance.v1',n);}catch{}theme();render();},
+  load:()=>pickFile(),restore:()=>pickFile(true),out:outSheet,retry(){if(records?.retry?.()){notice='';state=C.clean(records.value);toast('Saved.');}render();},export:()=>exportWork(false),exportall:()=>exportWork(true),
+  open:d=>go('scripts/'+d.id),stage(d){show({stage:d.stage});go('scripts');},
   fill:d=>place(d.kind,d.day),new:()=>place('episode',C.nextGap(state,today())?.day||today()),
   line(d){ui.edit=+d.line;render();},editall(){ui.edit='all';render();$('#alltext')?.focus();},noedit(){ui.edit=null;render();},
   saveline(d){const p=find(d.id),a=p.text.split(/\n{2,}/).filter(x=>x.trim());a[+d.line]=$('#line').value.trim();setText(p,a.filter(Boolean).join('\n\n'));ui.edit=null;save();render();},
@@ -1191,18 +1218,19 @@ const ACT={
   copywords:d=>{const p=find(d.id);copy([p.title,p.hook,p.kind==='linkedin'?p.text:C.spoken(p.text)].filter(Boolean).join('\n\n'));},
   claude:d=>copy(C.claudeBrief(find(d.id),state),'Copied with your Brain. Paste it into Claude.'),
   versions(d){const p=find(d.id);const s=sheet('Earlier versions',[...p.versions].reverse().map((v,i)=>'<details class="panel"><summary>'+new Date(v.at).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'})+'</summary><p style="white-space:pre-wrap">'+esc(v.text)+'</p><button class="btn" value="'+(p.versions.length-1-i)+'" style="margin-top:12px">Bring this one back</button></details>').join('')+'<button class="btn text" value="no">Close</button>');s.addEventListener('close',()=>{const v=p.versions[+s.returnValue];if(s.returnValue===''||!v)return;keepVersion(p,'Before restoring');p.title=v.title;p.hook=v.hook;p.text=v.text;save();render();});},
-  final(d){const p=find(d.id),ph=C.placeholders(p.text);if(ph.length){toast('Fill in '+ph[0]+' first.');return;}if(!C.figuresOK(p)){toast('Check the flagged figures first.');return;}p.final=today();save();render();},
+  sorted(d){find(d.id).final=today();if(save()){render();toast('Sorted. Next: '+C.step(find(d.id)).label.toLowerCase()+'.');}},
+  fixed(d){const p=find(d.id);p.reviewNote=undefined;if(save()){render();toast('Send it to compliance again.');}},
   figures(d){find(d.id).figuresAt=today();save();render();},
-  pack:()=>makePack(sendList().ready.filter(p=>!ui.skip.has(p.id))),packone:d=>makePack([find(d.id)]),
-  kindcard(d){ui.place=ui.place===d.key?'all':d.key;ui.more=1;render();$('[data-act=kindcard][data-key="'+d.key+'"]')?.focus({preventScroll:true});},
-  places(d){Object.assign(ui,{stage:'all',pillar:'all',find:'',more:1,place:d.key});go('scripts');},
+  pack:()=>makePack(sendList().ready.filter(p=>!ui.skip.has(p.id))),packnext:()=>makePack(sendList().ready.filter(p=>!ui.skip.has(p.id))),packone:d=>makePack([find(d.id)]),
+  kindcard(d){ui.form=ui.form===d.key?'all':d.key;ui.more=1;render();$('[data-act=kindcard][data-key="'+d.key+'"]')?.focus({preventScroll:true});},
   place(d){const p=find(d.id),a=new Set(C.placesOf(p));if(a.has(d.key)){if(a.size===1){toast('Keep at least one.');return;}a.delete(d.key);}else a.add(d.key);p.where=C.PLACES.filter(x=>a.has(x));save();render();$('[data-act=place][data-key="'+d.key+'"]')?.focus({preventScroll:true});},
   nottax(d){const p=find(d.id);C.markTax(p,false,'','you');if(save()){render();toast(C.route(p).firm?'Saved. It still goes to compliance for another reason.':'Moved. No compliance step for this one.');}},
   istax(d){const p=find(d.id);C.markTax(p,true,'You marked this as tax.','you');if(save()){render();toast('Moved. This one goes to compliance.');}},
   send(d){const p=find(d.id);p.reviewNote=undefined;p.approval={status:'sent',sentAt:today(),hash:C.fingerprint(p)};save();render();},
-  changes(d){const p=find(d.id),s=sheet('What did they ask for?','<label class="field">Their note<textarea name="note" rows="4" placeholder="For example: soften the second line"></textarea></label><div class="row"><button class="btn go" value="yes">Save and fix the words</button><button class="btn text" value="no">Cancel</button></div>','The script goes back to draft words, with this note on it. Send it again when it’s fixed.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;p.reviewNote=$('[name=note]',s).value.trim()||undefined;p.approval=undefined;p.final=false;if(save()){go('scripts/'+p.id);toast('Back to the words.');}});},
+  changes(d){const p=find(d.id),s=sheet('What did they ask for?','<label class="field">Their note<textarea name="note" rows="4" placeholder="For example: soften the second line"></textarea></label><div class="row"><button class="btn go" value="yes">Save the note</button><button class="btn text" value="no">Cancel</button></div>','The note stays on the script until you fix it. Then you send it again.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;p.reviewNote=$('[name=note]',s).value.trim()||undefined;p.approval=undefined;if(save()){go('scripts/'+p.id);toast('Back to the words.');}});},
   approve(d){const all=d.id.split(' ').map(find).filter(Boolean),s=sheet(all.length>1?'Record '+all.length+' approvals':'Record the approval','<label class="field">Reference or approver’s role<input name="ref" placeholder="For example: review ticket number"></label><label class="field">Approved on<input type="date" name="at" value="'+today()+'" max="'+today()+'" required></label><div class="row"><button class="btn go" value="yes">Record it</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>','This records an approval your firm already gave. It doesn’t replace their record.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;for(const p of all)p.approval={status:'approved',sentAt:p.approval?.sentAt,at:$('[name=at]',s).value||today(),ref:$('[name=ref]',s).value.trim(),hash:C.fingerprint(p)};if(save()){render();if(all.length>1)toast(all.length+' approved.');}});},
-  filmed(d){find(d.id).filmed=today();save();render();},cut(d){find(d.id).cut=today();save();render();toast('Ready to post.');},live:d=>liveSheet(find(d.id)),
+  film(d){const p=find(d.id);figuresFirst(p,()=>prompter(p));},filmed(d){find(d.id).filmed=today();if(save()){render();toast('Filmed. It’s under Post now.');}},
+  copypost(d){const p=find(d.id);figuresFirst(p,()=>copy([C.spoken(p.text).startsWith(p.hook||'')?'':p.hook,p.text].filter(Boolean).join('\n\n'),'Copied. Post it, then come back and save the link.'));},live:d=>liveSheet(find(d.id)),
   prompt:d=>prompter(find(d.id)),
   answerask(d){const p=C.piece('answer',{title:d.q,pillar:d.pillar,brief:'Answer this in your own words. Leave out names and anything that could identify a client.'});state.pieces.push(p);if(save()){go('scripts/'+p.id);toast('Started. Write your answer in the words box.');}},
   older(){const a=C.olderDrafts(state),n=a.length;ask('Take '+plural(n,'older draft')+' out of the plan?','Your plan will hold '+plural(state.pieces.length-n,'script')+'. The '+(n===1?'draft stays':n+' drafts stay')+' under Scripts, Set aside, with any edits you made.','Take '+(n===1?'it':'them')+' out',()=>{C.setAside(state,a.map(p=>p.id));if(save()){ui.pillar='all';ui.monthSet=false;render();toast(plural(n,'draft')+' set aside. Your plan has '+plural(state.pieces.length,'script')+'.');}});},
@@ -1230,31 +1258,28 @@ const ACT={
   bdel(d){const s=state.brain.sections.find(x=>x.id===d.sec);brainChange(s.id,s.lines[+d.line],'');s.lines.splice(+d.line,1);ui.brainEdit=null;save();render();},
   bundo(){const c=state.brain.changes.pop(),s=state.brain.sections.find(x=>x.id===c.section);if(s){const i=c.now?s.lines.lastIndexOf(c.now):-1;if(c.now&&i>=0){if(c.was)s.lines[i]=c.was;else s.lines.splice(i,1);}else if(c.was&&!c.now)s.lines.push(c.was);}save();render();},
   bstart(){state.brain.sections=[['me','Me'],['audience','Who I’m talking to'],['voice','How I talk'],['stories','Stories I can use'],['rules','My rules'],['never','Never say']].map(([id,title])=>({id,title,lines:[]}));save();render();},
-  reset(){ask('Clear The Herald?','This removes the plan, approvals, results, Brain and library from this browser. Your other apps are not touched. Export first if you want a copy.','Clear it all',async()=>{state=C.blank();try{localStorage.removeItem(C.KEY);}catch{}try{await dbRun('readwrite',s=>s.delete('library'));}catch{}nav.views={};Object.assign(ui,{find:'',query:''});location.hash='';location.reload();},true);}
+  reset(){ask('Clear The Herald?','This removes the plan, approvals, results, Brain and library from this browser. Your other apps are not touched. Save a backup first if you want a copy.','Clear it all',async()=>{state=C.blank();try{localStorage.removeItem(C.KEY);}catch{}try{await dbRun('readwrite',s=>s.delete('library'));}catch{}nav.views={};Object.assign(ui,{find:'',query:''});location.hash='';location.reload();},true);}
 };
 const pieceOf=el=>find(el.closest('[data-piece]')?.dataset.piece);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();ACT[b.dataset.act]?.(b.dataset,b);});
 document.addEventListener('submit',e=>{
   const f=e.target.dataset?.form;if(!f)return;e.preventDefault();const v=n=>e.target.elements[n].value.trim();
-  if(f==='make'){const t=v('q'),kind=v('kind');if(!t){$('#make').focus();return;}const p=C.piece(kind,{title:t,day:null});state.pieces.push(p);ui.make='';if(save()){go('scripts/'+p.id);toast('Started. Give it a day when you’re ready.');}}
   if(f==='hook'){const p=pieceOf(e.target),h=v('hook');if(h){(p.hooks??=[]).push(h);p.hook=h;save();render();}}
   if(f==='tell'){const l=v('line');if(l){const s=state.brain.sections.find(x=>x.id===v('to'));s.lines.push(l);brainChange(s.id,'',l);save();render();$('#tell')?.focus();}}
   if(f==='bline'){if(brainLine(e.target))save();ui.brainEdit=null;render();}
 });
-document.addEventListener('input',e=>{if(e.target.id==='make'){ui.make=e.target.value;known();}if(e.target.id==='sfind'){ui.find=e.target.value;clearTimeout(found.s);found.s=setTimeout(()=>{const at=e.target.selectionStart;render();const f=$('#sfind');f?.focus({preventScroll:true});f?.setSelectionRange(at,at);},180);}if(e.target.id==='libq'){ui.query=e.target.value;ui.libMore=1;clearTimeout(found.t);found.t=setTimeout(found,120);}});
+document.addEventListener('input',e=>{if(e.target.id==='sfind'){ui.find=e.target.value;clearTimeout(found.s);found.s=setTimeout(()=>{const at=e.target.selectionStart;render();const f=$('#sfind');f?.focus({preventScroll:true});f?.setSelectionRange(at,at);},180);}if(e.target.id==='libq'){ui.query=e.target.value;ui.libMore=1;clearTimeout(found.t);found.t=setTimeout(found,120);}});
 document.addEventListener('change',e=>{
-  const t=e.target;if(t.id==='makekind')ui.makeKind=t.value;
-  const c=t.dataset.change;if(c==='stage'){ui.stage=t.value;render();}if(c==='place'){ui.place=t.value;ui.more=1;render();}if(c==='span'){ui.span=t.value;render();}if(c==='skip'){ui.skip[t.checked?'delete':'add'](t.value);render();$('[data-change=skip][value="'+CSS.escape(t.value)+'"]')?.focus({preventScroll:true});}if(c==='pillar'){ui.pillar=t.value;render();}if(c==='group'){ui.group=t.value;ui.libMore=1;found();}if(c==='slidepick')go('slides'+(t.value?'/'+t.value:''));
+  const t=e.target;const c=t.dataset.change;if(c==='stage'){ui.stage=t.value;ui.more=1;render();}if(c==='place'){ui.place=t.value;ui.more=1;render();}if(c==='span'){ui.span=t.value;render();}if(c==='skip'){ui.skip[t.checked?'delete':'add'](t.value);render();$('[data-change=skip][value="'+CSS.escape(t.value)+'"]')?.focus({preventScroll:true});}if(c==='pillar'){ui.pillar=t.value;ui.more=1;render();}if(c==='group'){ui.group=t.value;ui.libMore=1;found();}if(c==='slidepick')go('slides'+(t.value?'/'+t.value:''));
   if(c==='setting'){state.settings[t.name]=t.name==='milestoneTarget'?Math.max(1,+t.value||1):t.value.trim();save();render();}
-  if(c==='theme'){try{localStorage.setItem('atlas.appearance.v1',t.value);}catch{}theme();if(route().page==='home')wallMap();}
+  if(c==='theme'){try{localStorage.setItem('atlas.appearance.v1',t.value);}catch{}theme();if(route().page==='results')wallMap();}
   if(t.dataset.slide){const p=pieceOf(t);p.slides[+t.dataset.slide]=t.value.trim();save();render();}
   const f=t.dataset.field;if(f&&f!=='text'){const p=pieceOf(t);if(!p)return;if(f==='title')p.title=t.value.replace(/\s*\n\s*/g,' ').trim();else if(f==='day')p.day=t.value||null;else if(f==='kind')p.kind=t.value;else p.minutes[f.split('.')[1]]=Math.max(0,+t.value||0);save();render();}
 });
-document.addEventListener('error',e=>{if(e.target.matches?.('.thumb img'))e.target.remove();},true);
 addEventListener('hashchange',arrive);addEventListener('popstate',arrive);addEventListener('pagehide',keepNav);
 /* "All scripts" goes back to the list you came from, at the same place, when that was the last stop. */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-up]');if(a&&nav.i&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&nav.views[spot(nav.i-1)]?.h===a.getAttribute('href')){e.preventDefault();ACT.navback();}});
-addEventListener('resize',()=>{const pg=route().page;if(pg==='results')AFTER.results();if(pg==='home')wallMap();});
+addEventListener('resize',()=>{const pg=route().page;if(pg==='results')AFTER.results();});
 addEventListener('storage',e=>{if(e.key===C.KEY&&records?.changed(e.newValue)&&!ui.edit&&ui.edit!==0&&!$('dialog[open]')){records=window.AtlasRecords.open(C.KEY,{validate:v=>{C.clean(v);}});if(records.value)state=C.clean(records.value);render();}if(e.key==='atlas.appearance.v1')theme();});
 function theme(){let p='system';try{p=localStorage.getItem('atlas.appearance.v1')||'system';}catch{}const r=document.documentElement;r.dataset.theme=r.dataset.atlasTheme=p==='dark'||p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
@@ -1263,9 +1288,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
 const input=(name,label,ph='',type='text')=>'<label class="field" style="width:100%">'+label+'<input type="'+type+'" name="'+name+'" data-change="setting" value="'+esc(state.settings[name]??'')+'" placeholder="'+esc(ph)+'"></label>';
 SuiteSettings.useSheet(()=>{let pref='system';try{pref=localStorage.getItem('atlas.appearance.v1')||'system';}catch{}
   return SuiteSettings.html({customize:input('name','Your first name')+input('goal','What success means','For example: one new household a month')+input('milestone','First milestone','For example: one qualified inquiry')+input('milestoneTarget','How many','1','number')+input('cta','Your invitation (last slide)')+input('ctaUrl','Where posts send people','https://')+'<label class="field" style="width:100%">Appearance<select data-change="theme">'+['system','light','dark'].map(v=>'<option value="'+v+'"'+(v===pref?' selected':'')+'>'+v[0].toUpperCase()+v.slice(1)+'</option>').join('')+'</select></label>',
-  backup:btn('export','Export my work')+btn('exportall','Export work and library')+btn('load','Add a Herald file')+btn('guideon','Show where everything is')+'<p class="suite-settings-fine">Atlas’s backup includes your work. The library itself is '+(library.length?nf(library.length)+' items, so keep your Herald file somewhere safe.':'not loaded in this browser.')+(libraryNote?' '+esc(libraryNote):'')+' Clearing browsing data removes both.</p>',reset:btn('reset','Clear The Herald')},{app:'The Herald',notes:{customize:'Your goal, your invitation and how this looks.'}});});
+  backup:btn('export','Save a backup')+btn('exportall','Save a backup with the library')+btn('restore','Restore a backup')+'<p class="suite-settings-fine">Atlas’s backup includes your work. The library itself is '+(library.length?nf(library.length)+' items, so keep your Herald file somewhere safe.':'not loaded in this browser.')+(libraryNote?' '+esc(libraryNote):'')+' Clearing browsing data removes both.</p>',reset:btn('reset','Clear The Herald')},{app:'The Herald',notes:{customize:'Your goal, your invitation and how this looks.'}});});
 document.body.insertAdjacentHTML('afterbegin','<header class="masthead"><div><a class="round" href="index.html" aria-label="All dashboards">'+ico('atlas')+'</a><div class="hist" role="group" aria-label="Page history"><button type="button" data-act="navback" aria-label="Back" title="Back" disabled>'+ico('back')+'</button><button type="button" data-act="navforward" aria-label="Forward" title="Forward" disabled>'+ico('forward')+'</button></div><a class="brand" href="#home">'+ico('desk')+'<span><b>The Herald</b><small id="where"></small></span></a>'+btn('new','New piece','go newtop')+'<button type="button" class="round new" data-act="new" aria-label="New piece">'+ico('plus')+'</button><button type="button" class="round" data-suite-settings-open aria-label="Settings">'+ico('gear')+'</button><button type="button" class="round" data-act="theme" aria-label="Switch between light and dark">'+ico('theme')+'</button></div></header>');
-$('main').insertAdjacentHTML('afterend','<nav class="dock" aria-label="Main">'+PAGES.map(([k,n])=>'<a data-nav="'+k+'" class="'+(['review','film','slides','brain'].includes(k)?'wide':'')+'" href="#'+k+'">'+ico(k==='home'?'desk':k)+n+'</a>').join('')+'</nav>');
+$('main').insertAdjacentHTML('afterend','<nav class="dock" aria-label="Main">'+PAGES.filter(([k])=>TABS.includes(k)).map(([k,n])=>'<a data-nav="'+k+'" href="#'+k+'">'+ico(k==='home'?'desk':k)+n+'</a>').join('')+'</nav>');
 
 /* ── Light: the suite's HUD base draws the field, frame and rings; the horn is The Herald's own ── */
 const hud=window.AtlasHUDCore?.engine({title:'The Herald',tagline:'',bootKey:'herald:hud-boot',tilt:'.signal'});
@@ -1275,7 +1300,7 @@ function reactors(){
   for(const host of $$('[data-reactor]')){
     if(host.querySelector('.hud-reactor'))continue;const svg=hud.buildReactor(host);host.prepend(svg);
     const arcs=host.dataset.arcs?JSON.parse(host.dataset.arcs):[];
-    if(arcs.length)hud.paintArcs(svg,arcs.map(([k,n,done,all])=>({color:'var(--c'+(k[1]==='0'?1:k[1])+')',pct:all?done/all*100:0,label:n,value:done+' of '+all+' written'})));
+    if(arcs.length)hud.paintArcs(svg,arcs.map(([k,n,done,all])=>({color:'var(--c'+(k[1]==='0'?1:k[1])+')',pct:all?done/all*100:0,label:n,value:done+' of '+all})));
   }
 }
 const clockTick=()=>{const v=new Date().toLocaleTimeString('en-CA',{hour12:false});for(const e of $$('[data-clock]'))if(e.textContent!==v)e.textContent=v;};
