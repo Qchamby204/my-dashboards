@@ -83,3 +83,8 @@ test('adding a file brings in what is missing and never changes work already her
   const again=C.combine(r.state,add);assert.equal(again.added,0);assert.equal(again.state.pieces.length,3);
   assert.equal(JSON.stringify(C.combineLibrary([{id:'1',title:'old'},{id:'2'}],[{id:'1',title:'new'},{id:'3'}])),JSON.stringify([{id:'1',title:'new'},{id:'2'},{id:'3'}]));
 });
+
+test('the library piles hold every entry once, and only whole script sections count as scripts',()=>{
+  const e=(id,group,...parts)=>({id,group,title:id,parts:parts.map(p=>[p,'Words.'])}),lib=[e('1','Drafts','Recording script'),e('2','Drafts','Original text'),e('3','Mixed','Recording script'),e('4','Mixed','Notes'),e('5','Campaign','Shot list')];
+  assert.deepEqual(plain(C.shelves(lib)).map(o=>[o.key,o.n]),[['notes',1],['scripts',2],['other',2]]);
+});
