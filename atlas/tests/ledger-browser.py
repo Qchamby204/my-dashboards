@@ -211,7 +211,7 @@ with sync_playwright() as pw:
         page.get_by_role('button', name='Reset progress', exact=True).click()
         expect(page.get_by_role('dialog', name='Reset progress?', exact=True)).to_be_visible()
         no_overflow()
-        page.get_by_role('button', name='Reset progress', exact=True).click()
+        page.get_by_role('dialog', name='Reset progress?', exact=True).get_by_role('button', name='Reset progress', exact=True).click()
         expect(page.locator('#ledger-nav-today')).to_have_attribute('aria-selected', 'true')
         expect(page.locator('#ledger-quick-reset')).to_be_hidden()
         assert page.evaluate('JSON.parse(localStorage.getItem("lifeledger:v2")).length') == 0

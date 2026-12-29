@@ -283,7 +283,7 @@ function rememberRoute(){
  const open=[...document.querySelectorAll('#main-content details[open]')].map(el=>el.id).filter(Boolean);
  routePlaces.set(routeKey(),{y:window.scrollY,x:$('.continue-strip')?.scrollLeft||0,open});tabRoutes[route.view==='topic'?'home':route.view]=routeKey();
 }
-function restoreRoute(saved=routePlaces.get(routeKey())){if(saved){const strip=$('.continue-strip');if(strip)strip.scrollLeft=saved.x||0;for(const id of saved.open){const el=document.getElementById(id);if(el)el.open=true;}}window.scrollTo({top:saved?.y||0,behavior:'instant'});}
+function restoreRoute(saved=routePlaces.get(routeKey())){if(saved){const strip=$('.continue-strip');if(strip)strip.scrollLeft=saved.x||0;for(const id of saved.open){const el=document.getElementById(id);if(el)el.open=true;}}const top=saved?.y||0;window.scrollTo({top,behavior:'instant'});if(top&&Math.abs(window.scrollY-top)>1){const key=routeKey(),start=window.scrollY,until=performance.now()+1000,again=()=>{if(routeKey()!==key||performance.now()>until||Math.abs(window.scrollY-start)>1)return;if(document.documentElement.scrollHeight-innerHeight>=top-1){window.scrollTo({top,behavior:'instant'});return;}requestAnimationFrame(again);};requestAnimationFrame(again);}}
 function navigate(hash){if(location.hash!==hash){rememberRoute();location.hash=hash;}}
 
 function navHTML(){const view=route.view==='topic'?'home':route.view==='completed'?'books':route.view;return [['home','grid','Topics'],['books','shelves','All books'],['reading-list','book','Reading list'],['understanding','leaf','My understanding']].map(([v,i,label])=>`<a href="${view===v?'#'+v:tabRoutes[v]}" class="${view===v?'active':''}" ${view===v?'aria-current="page"':''}>${icon(i)}<span>${label}</span></a>`).join('');}

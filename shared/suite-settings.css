@@ -82,7 +82,7 @@ html[data-atlas-app="the-hourglass"] .appbar>.suite-settings-gear{margin-left:au
 @media (forced-colors:active){.suite-settings-group,.suite-settings-page button{border:1px solid CanvasText!important}}
 @media (prefers-contrast:more){.suite-settings-page{--ss-line:currentColor}}
 html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1{grid-column:2;min-width:0}
-@media(max-width:380px){html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1 .acc-tab-label{font-size:13px!important;letter-spacing:.02em!important}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1>span{letter-spacing:.06em!important}}
+@media(max-width:380px){html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1 .acc-tab-label{font-size:12.5px!important;letter-spacing:.01em!important}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .appbar:has(.suite-settings-gear)>h1>span{letter-spacing:.02em!important}}
 html.atlas-neumo.atlas-neumo.atlas-neumo .atlas-header-compact:has(>.suite-settings-gear){grid-template-columns:44px minmax(0,1fr) 44px auto!important}
 html.atlas-neumo.atlas-neumo.atlas-neumo .atlas-header-compact>.suite-settings-gear{grid-column:3;grid-row:1;margin:0!important}
 @media(max-width:360px){html.atlas-neumo.atlas-neumo.atlas-neumo .atlas-header-compact:has(>.suite-settings-gear){column-gap:6px!important}html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="the-hourglass"] .atlas-header-compact:has(>.suite-settings-gear) .appbar-title{font-size:17px!important}}
