@@ -60,6 +60,7 @@ button{cursor:pointer}a{color:var(--accent)}[hidden]{display:none!important}
 .masthead>div{display:flex;align-items:center;gap:12px;height:68px;max-width:1240px;margin:auto;padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left))}
 .masthead::after{content:"";position:absolute;left:28%;right:28%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--hud-hue),transparent)}
 .round{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--panel2);color:var(--text);text-decoration:none}.round svg{width:20px;height:20px}.round:active{transform:scale(.95)}
+.hist{display:flex;flex:none;border:1px solid var(--line2);border-radius:999px;background:var(--panel2)}.hist button{display:grid;place-items:center;width:46px;height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--text);cursor:pointer}.hist button+button{box-shadow:-1px 0 0 var(--line)}.hist svg{width:20px;height:20px}.hist button:active{transform:scale(.95)}.hist button:disabled{color:var(--text2);opacity:.4;cursor:default;transform:none}
 .brand{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto;min-height:44px;color:inherit;text-decoration:none}
 .brand svg{width:26px;height:26px;color:var(--hud-hue);flex:none;filter:drop-shadow(0 0 calc(var(--glow)*7px) var(--hud-hue))}
 .brand b{display:block;font:600 19px/1.15 var(--hud-display)}.brand small{display:block;font-size:13px;color:var(--text2);line-height:1.3}
@@ -116,6 +117,18 @@ select option{background:var(--solid);color:var(--text)}
 .item[aria-current]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
 .empty{color:var(--text2);padding:6px 0}
 
+
+.item .plain{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;font-weight:600;color:var(--text)}.fm{padding:1px 8px;border-radius:999px;font-size:12.5px;white-space:nowrap;background:var(--text);color:var(--bg)}.fm.short{background:none;box-shadow:inset 0 0 0 1.5px var(--text);color:var(--text)}.fm.post{background:none;box-shadow:inset 0 0 0 1px var(--line2);border-radius:4px;color:var(--text)}
+.pl{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.pl::before{content:"";width:9px;height:9px;border-radius:2px;background:#ff3b30}.pl.linkedin::before{background:#2f8ae0}.pl.facebook::before{background:#7a6cf0}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:var(--gap)}.kinds button{display:grid;gap:6px;align-content:start;padding:14px 16px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--panel2);color:var(--text);text-align:left}.kinds strong{display:flex;justify-content:space-between;gap:10px;font:600 18px/1.2 var(--hud-display)}.kinds span.row{gap:4px 10px;font-size:13px;font-weight:600}.kinds small{font-size:13px;color:var(--text2)}.kinds [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel2))}
+@media (max-width:620px){.kinds{grid-template-columns:minmax(0,1fr);gap:8px}.kinds button{padding:11px 14px;gap:4px}}
+.rt{padding:1px 8px;border:1px solid currentColor;border-radius:999px;font-weight:600;font-size:12.5px;white-space:nowrap}.rt.firm{color:var(--warn)}.rt.ok{color:var(--good)}
+/* Compliance */
+.pickrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding:4px 10px 4px 2px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel2)}.pickrow+.pickrow{margin-top:8px}
+.pickrow label{display:contents;cursor:pointer}.pickrow input{width:22px;height:22px;margin:11px;accent-color:var(--accent)}.pickrow span{display:block;padding:8px 0;min-width:0}.pickrow strong{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.pickrow small{display:block;margin-top:3px;color:var(--text2);font-size:13px}.pickrow .btn{padding-inline:12px}
+.rulelist{display:grid;gap:8px;margin-top:14px}.rulelist .item{grid-template-columns:minmax(0,1fr) auto;margin:0}.rulelist .item em{grid-column:2;grid-row:1/span 2;font:600 20px/1 var(--hud-display);font-style:normal}
+.whereset{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}.whereset legend{font-size:var(--small);font-weight:600;color:var(--text2);margin-bottom:6px;padding:0}.whereset .btn[aria-pressed=true]{background:var(--fill);color:var(--fill-ink);border-color:transparent}
+.whybox{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line2);border-left:3px solid var(--warn);border-radius:var(--r2)}.whybox.own{border-left-color:var(--good)}.whybox p{margin:0}.whybox p+p{margin-top:4px;color:var(--text2)}.whybox .row{margin-top:10px}
 
 /* Desk */
 .desk{display:grid;grid-template-columns:350px minmax(0,1fr);gap:var(--gap);align-items:stretch}
@@ -305,7 +318,9 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 @media (prefers-reduced-transparency:reduce){.masthead,.dock{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}.hud-field{display:none}}
 @media (prefers-contrast:more){:root{--line:var(--line2);--edge:currentColor}.hud-field{display:none}}
 @media (forced-colors:active){.hud-field,.hud-frame{display:none!important}.panel,.top,.tile{clip-path:none}}
-@media (max-width:374px){.brand b{white-space:nowrap}.round[data-act=theme]{display:none}}
+/* Back and forward take the room on a phone. Light and dark stay in Settings, Appearance. */
+@media (max-width:620px){.round[data-act=theme]{display:none}.masthead>div{gap:8px}.hist button{width:44px}.brand b{font-size:17px;white-space:nowrap}}
+@media (max-width:374px){.brand{visibility:hidden;width:0}}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-64.png?v=5fc5ba443d5e">
@@ -321,12 +336,18 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 'use strict';
 const KEY='herald:hub:v1',SCHEMA=2;
 const KINDS={
-  episode:{name:'YouTube episode',short:'Episode',day:2,video:true,target:[240,600]},
-  linkedin:{name:'LinkedIn post',short:'LinkedIn',day:3,video:false,target:null},
-  story:{name:'Story Short',short:'Story',day:4,video:true,target:[15,60]},
-  answer:{name:'Answer Short',short:'Answer',day:6,video:true,target:[15,60]}
+  episode:{name:'Long video',many:'Long videos',short:'Long video',form:'long',day:2,video:true,target:[240,600]},
+  linkedin:{name:'LinkedIn or Facebook post',many:'LinkedIn and Facebook posts',short:'Post',form:'post',day:3,video:false,target:null},
+  story:{name:'Short video: story',many:'Short videos: stories',short:'Short video',tab:'Short, story',form:'short',day:4,video:true,target:[15,60]},
+  answer:{name:'Short video: answer',many:'Short videos: answers',short:'Short video',tab:'Short, answer',form:'short',day:6,video:true,target:[15,60]}
 };
 const KIND_ORDER=['episode','linkedin','story','answer'];
+const PLACES=['YouTube','LinkedIn','Facebook'],FORMS=[['long','Long videos'],['short','Short videos'],['post','Posts']];
+/* Where a piece goes unless you say otherwise. */
+const placesOf=p=>p.where?.length?p.where:p.kind==='episode'?['YouTube']:p.kind==='linkedin'?['LinkedIn','Facebook']:PLACES;
+const placeName=(p,k)=>k==='YouTube'&&KINDS[p.kind].form==='short'?'YouTube Shorts':k;
+/* “Short video for YouTube Shorts, LinkedIn and Facebook”, said the same way everywhere. */
+const madeFor=p=>{const a=placesOf(p).map(k=>placeName(p,k));return ({long:'Long video',short:'Short video',post:'Post'})[KINDS[p.kind].form]+' for '+(a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]);};
 const STAGES=[['idea','Idea'],['words','Words'],['review','Review'],['film','Film'],['cut','Cut'],['ready','Post'],['posted','Live']];
 const INQUIRY=[['inquiry','Inquiry'],['booked','Booked'],['qualified','Qualified meeting'],['funded','Funded']];
 const HEARD=['YouTube','LinkedIn','Referral','Search','Other'];
@@ -438,11 +459,34 @@ const fingerprint=p=>hash(JSON.stringify([p.title,p.hook||'',p.text||'',(p.slide
 const approved=p=>p.approval?.status==='approved'&&p.approval.hash===fingerprint(p);
 const approvalLapsed=p=>!!p.approval?.hash&&p.approval.hash!==fingerprint(p);
 const figuresOK=p=>!datedLines(p.text).length||!!p.figuresAt&&p.figuresAt.slice(0,4)>=(p.day||p.figuresAt).slice(0,4);
+/* ── Who has to see it first ───────────────────────────────────────────────
+   Long videos go to compliance. A short video goes only when it touches tax. Written posts and carousels don't go.
+   When in doubt the answer is compliance, with the reason shown so it can be overruled. */
+const TAX=/\b(?:pre-|after-|non-)?tax(?:es|ed|able|ing|payer\w*|-free|-deferred)?\b|\b(?:RRSP|RRIF|TFSA|FHSA|RESP|RDSP|LIRA|LRIF|CRA)s?\b|\bLIF\b|\bT[345]\w*\b|\bclaw(?:back|ed back|s back)\b|\bwithh(?:old|eld)\w*|\bwrite[- ]offs?\b|\bdeduct(?:ion|ions|ible)\b|\bcapital gains?\b|\b(?:pension|income)[- ]splitting\b|\bholdbacks?\b|\bGST\b|\binstalments?\b/i;
+const taxLines=p=>[...new Set([p.title,p.hook||'',...sentences(p.text)].map(s=>String(s).trim()).filter(s=>TAX.test(s)))];
+function taxCall(p){
+  const t=p.tax,lines=taxLines(p);
+  if(t?.is)return {is:true,why:t.why||'You marked this as tax.',by:t.by};
+  if(t&&lines.every(l=>t.seen.includes(l)))return {is:false,by:t.by};
+  return lines.length?{is:true,why:(t?'New words mention tax: “':'Mentions tax: “')+lines[0].slice(0,140)+'”'}:{is:false};
+}
+/* Your call on whether a script is about tax. A “no” covers the lines there today, so a new tax line asks again. */
+const markTax=(p,is,why='',by)=>{p.tax={is,why,seen:is?[]:taxLines(p),...(by?{by}:{})};};
+function route(p){
+  const ask=/(?:^|\n)Ask your firm first\.?\s*(.*)$/.exec(String(p.brief||'').trim()),K=KINDS[p.kind],t=taxCall(p);
+  if(K.form==='long')return {firm:true,key:'long',why:'Long video. These always go to compliance.'};
+  if(K.form==='short'&&seconds(p.text)>180)return {firm:true,key:'long',why:'Runs over three minutes, so it counts as a long video.'};
+  if(ask)return {firm:true,key:'ask',why:ask[1]||'Ask your firm first.'};
+  if(K.form==='post')return {firm:false,key:'own',why:'Written post or carousel. These don’t need compliance.'};
+  if(t.is)return {firm:true,key:'tax',why:t.why};
+  return {firm:false,key:'own',why:'Short video, not about tax. Put your disclosure at the end.'};
+}
+const cleared=p=>approved(p)||!route(p).firm&&p.approval?.status!=='sent';
 function stage(p){
   if(p.live?.url)return 'posted';
   if(!String(p.text||'').trim())return 'idea';
   if(!p.final)return 'words';
-  if(!approved(p))return 'review';
+  if(!cleared(p))return 'review';
   if(KINDS[p.kind].video&&!p.filmed)return 'film';
   if(KINDS[p.kind].video&&!p.cut)return 'cut';
   return 'ready';
@@ -450,8 +494,8 @@ function stage(p){
 function step(p){
   const s=stage(p);
   if(s==='review'){
-    if(p.approval?.status==='sent'&&!approvalLapsed(p))return {stage:s,label:'Waiting on review',verb:'Record the answer',waiting:true};
-    return {stage:s,label:approvalLapsed(p)?'Changed since review':'Ready for review',verb:approvalLapsed(p)?'Send it again':'Send for review'};
+    if(p.approval?.status==='sent'&&!approvalLapsed(p))return {stage:s,label:'Waiting on compliance',verb:'Record the answer',waiting:true};
+    return {stage:s,label:approvalLapsed(p)?'Changed since review':'Ready for compliance',verb:approvalLapsed(p)?'Send it again':'Send to compliance'};
   }
   return {stage:s,...{idea:{label:'Needs words',verb:'Write the words'},words:{label:'Draft words',verb:'Finish the words'},film:{label:'Ready to film',verb:'Film it'},cut:{label:'Being cut',verb:'Finish the cut'},ready:{label:'Ready to post',verb:'Post it and save the link'},posted:{label:'Live',verb:'Open'}}[s]};
 }
@@ -557,7 +601,7 @@ function clean(v){
   if(!obj(v))throw Error('This is not a Herald record.');
   if((v.schema||1)>SCHEMA)throw Error('This record was saved by a newer Herald. Refresh the page first.');
   const s=blank(),list=k=>Array.isArray(v[k])?v[k].filter(x=>obj(x)&&typeof x.id==='string'):[];
-  const pieces=k=>list(k).filter(p=>KINDS[p.kind]).map(p=>({...p,title:str(p.title,400),...(p.was?{was:str(p.was,400)}:{}),text:str(p.text,60000),hook:str(p.hook,600),day:isDay(p.day)?p.day:null,minutes:{write:num(p.minutes?.write),film:num(p.minutes?.film),edit:num(p.minutes?.edit)},live:obj(p.live)&&link(p.live.url)?{...p.live,url:link(p.live.url),date:isDay(p.live.date)?p.live.date:ymd(new Date())}:undefined}));
+  const pieces=k=>list(k).filter(p=>KINDS[p.kind]).map(p=>({...p,title:str(p.title,400),...(p.was?{was:str(p.was,400)}:{}),tax:obj(p.tax)&&typeof p.tax.is==='boolean'?{is:p.tax.is,why:str(p.tax.why,400),seen:(Array.isArray(p.tax.seen)?p.tax.seen:[]).filter(x=>typeof x==='string').slice(0,60),...(p.tax.by==='you'?{by:'you'}:{})}:undefined,where:Array.isArray(p.where)?PLACES.filter(x=>p.where.includes(x)):undefined,text:str(p.text,60000),hook:str(p.hook,600),day:isDay(p.day)?p.day:null,minutes:{write:num(p.minutes?.write),film:num(p.minutes?.film),edit:num(p.minutes?.edit)},live:obj(p.live)&&link(p.live.url)?{...p.live,url:link(p.live.url),date:isDay(p.live.date)?p.live.date:ymd(new Date())}:undefined}));
   s.pieces=pieces('pieces');const here=new Set(s.pieces.map(p=>p.id));s.aside=pieces('aside').filter(p=>!here.has(p.id));
   s.posts=list('posts').filter(p=>link(p.url)&&isDay(p.date)).map(p=>({...p,title:str(p.title,400),url:link(p.url),views:p.views==null?null:num(p.views)}));
   s.inquiries=list('inquiries').filter(q=>isDay(q.date));
@@ -577,8 +621,8 @@ function readFile(name,text){
   const out={};if(Array.isArray(v.library)&&v.library.length)out.library=cleanLibrary(v.library);if(v.state)out.state=clean(v.state);
   if(!out.library&&!out.state)throw Error(name+' has nothing to load.');return out;
 }
-/* A script can carry a reason it can't be filmed yet, as the last line of its brief. An approval clears it. */
-const hold=p=>{const l=String(p.brief||'').trim().split('\n').pop();return !approved(p)&&!p.live&&/^(Blocked:|Check one fact first:|Only film this if|Ask your firm first)/.test(l)?l:'';};
+/* A script can carry a reason it can't be filmed yet, as the last line of its brief. Marking the words final, or an approval, clears it. */
+const hold=p=>{const l=String(p.brief||'').trim().split('\n').pop();return !approved(p)&&!p.live&&!p.final&&/^(Blocked:|Check one fact first:|Only film this if|Ask your firm first)/.test(l)?l:'';};
 /* Drafts from before the campaign that share its dates. Anything posted, or started by hand, stays in the plan. */
 function olderDrafts(s){const first=s.pieces.filter(p=>p.pillar&&p.createdAt).map(p=>p.createdAt).sort()[0];return first?s.pieces.filter(p=>!p.pillar&&p.src&&!p.live&&p.createdAt<first):[];}
 /* Set aside means out of the plan and every count, with the words, edits and dates kept. */
@@ -586,9 +630,11 @@ function setAside(s,ids){const on=new Set(ids);s.aside.push(...s.pieces.filter(p
 function putBack(s,ids){const on=new Set(ids);s.pieces.push(...s.aside.filter(p=>on.has(p.id)));s.aside=s.aside.filter(p=>!on.has(p.id));}
 /* Adding a file never changes work that is already here: what is missing comes in, what is here stays. */
 function combine(cur,add){
-  const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0,notes:0,titled:0},all=v=>[...v.pieces,...(v.aside||[])],have=new Set(all(s).map(p=>p.id)),was=new Map(all(cur).map(p=>[p.id,p]));
+  const s=clean(JSON.parse(JSON.stringify(cur))),inn=clean(add),n={added:0,same:0,kept:0,notes:0,titled:0,labels:0},all=v=>[...v.pieces,...(v.aside||[])],have=new Set(all(s).map(p=>p.id)),was=new Map(all(cur).map(p=>[p.id,p]));
   /* A newer title replaces the one it was written to replace. A title you changed, sent for review or posted stays. */
   const mine=new Map(s.pieces.map(p=>[p.id,p]));for(const p of inn.pieces){const q=mine.get(p.id);if(p.was&&q&&q.title!==p.title&&q.title.trim()===p.was.trim()&&!q.approval&&!q.live){q.title=p.title;q.was=p.was;n.titled++;}}
+  /* A file can say why a script does or doesn't need compliance. Your own call wins, and a "no" only holds for the same words. */
+  for(const p of inn.pieces){const q=mine.get(p.id);if(q&&p.tax&&q.tax?.by!=='you'&&(p.tax.is||q.text===p.text)&&JSON.stringify(q.tax)!==JSON.stringify(p.tax)){q.tax=p.tax;n.labels++;}}
   for(const p of inn.pieces){if(!have.has(p.id)){s.pieces.push(p);n.added++;}else if(fingerprint(mine.get(p.id)||was.get(p.id))===fingerprint(p))n.same++;else n.kept++;}
   s.aside.push(...inn.aside.filter(p=>!have.has(p.id)));
   /* A newer file can file a script under a better category. Nothing you write or record is touched. */
@@ -603,11 +649,46 @@ function combine(cur,add){
   return {state:s,...n};
 }
 const combineLibrary=(cur,add)=>{const inn=new Map(add.map(e=>[e.id,e])),ids=new Set(cur.map(e=>e.id));return [...cur.map(e=>inn.get(e.id)||e),...add.filter(e=>!ids.has(e.id))];};
+/* The pages a script rests on, from its filming notes. */
+function sourcesOf(p,e){
+  const part=(e?.parts||[]).find(([n])=>n==='Facts, numbers and sources')||(e?.parts||[]).find(([n])=>[p.title,p.was].some(t=>t&&n.endsWith('. '+t)));
+  const m=part&&/(?:^|\n)(?:SOURCES|PAGES|Pages|Sources)\n([\s\S]*)$/.exec(part[1]);return m?m[1].split('\n').map(l=>l.trim()).filter(Boolean):[];
+}
+/* A Word document, written by hand so nothing leaves this page. Blocks are [style, text]. */
+function docx(blocks){
+  const enc=new TextEncoder(),x=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const look={title:[40,1,0,160],h1:[30,1,0,80],h2:[24,1,240,60],p:[23,0,0,140],small:[20,0,0,60]};
+  const body=blocks.map(([k,t])=>{const [sz,b,before,after]=look[k==='page'?'h1':k];return '<w:p><w:pPr>'+(k==='page'?'<w:pageBreakBefore/>':'')+'<w:spacing w:before="'+before+'" w:after="'+after+'"/>'+(k==='page'?'<w:outlineLvl w:val="0"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+(b?'<w:b/>':'')+'<w:sz w:val="'+sz+'"/></w:rPr>'+x(t).split('\n').map(l=>'<w:t xml:space="preserve">'+l+'</w:t>').join('<w:br/>')+'</w:r></w:p>';}).join('');
+  const head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',files=[
+    ['[Content_Types].xml',head+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels',head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml',head+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1200" w:right="1300" w:bottom="1200" w:left="1300" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>']];
+  const crc=b=>{let c=-1;for(const v of b){c^=v;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0);}return (c^-1)>>>0;},le=(n,size)=>Array.from({length:size},(_,i)=>n>>>8*i&255);
+  const out=[],dir=[];let at=0;const push=(to,...a)=>{for(const b of a){to.push(b);if(to===out)at+=b.length;}};
+  for(const [name,text] of files){const n=enc.encode(name),d=enc.encode(text),meta=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(0x5a21,2),...le(crc(d),4),...le(d.length,4),...le(d.length,4),...le(n.length,2),...le(0,2)],from=at;
+    push(out,Uint8Array.from([0x50,0x4b,3,4,...meta]),n,d);push(dir,Uint8Array.from([0x50,0x4b,1,2,...le(20,2),...meta,...le(0,2),...le(0,2),...le(0,2),...le(0,4),...le(from,4)]),n);}
+  const start=at;push(out,...dir);push(out,Uint8Array.from([0x50,0x4b,5,6,0,0,0,0,...le(files.length,2),...le(files.length,2),...le(at-start,4),...le(start,4),0,0]));
+  const all=new Uint8Array(at);let o=0;for(const b of out){all.set(b,o);o+=b.length;}return all;
+}
+/* What a reviewer needs for each script: what it is, where it goes, the exact words and the sources. */
+function reviewBlocks(pieces,lib,name,date){
+  const b=[['title','Scripts for compliance review'],['p',[name,date].filter(Boolean).join('. ')+'. '+pieces.length+(pieces.length===1?' script.':' scripts.')],...pieces.map((p,i)=>['small',(i+1)+'. '+p.title+(p.code?' ('+p.id+')':'')])];
+  pieces.forEach((p,i)=>{
+    const f=datedLines(p.text),src=sourcesOf(p,lib.get(p.src?.id)),K=KINDS[p.kind];
+    b.push(['page',(i+1)+'. '+p.title],['small',[madeFor(p),K.video?'About '+clock(seconds(p.text))+' long':'',p.day?'Planned for '+p.day:'Date not set',p.code?'Reference '+p.id:''].filter(Boolean).join('. ')],['small','Why it needs review: '+route(p).why]);
+    if(p.hook&&!spoken(p.text).startsWith(p.hook))b.push(['h2','Opening line'],['p',p.hook]);
+    b.push(['h2',K.video?'Exact words':'Exact text'],...String(p.text).split(/\n{2,}/).map(t=>['p',t.trim()]).filter(t=>t[1]));
+    if(p.slides?.length)b.push(['h2','Slides'],...p.slides.map((t,j)=>['p',(j+1)+'. '+t]));
+    if(f.length)b.push(['h2','Lines with figures or rules'],...f.map(t=>['p',t]));
+    if(src.length)b.push(['h2','Sources'],...src.map(t=>['small',t]));
+  });
+  return b;
+}
 function claudeBrief(p,state){
   const b=state.brain.sections.map(s=>'## '+s.title+'\n'+s.lines.map(l=>'- '+l).join('\n')).join('\n\n');
   return ['Help me improve this '+KINDS[p.kind].name+'. Keep my meaning and every figure as it is. If a figure or rule needs checking, say so instead of changing it. Return the full revised words, then a short list of what you changed.',b&&'# About me and my content\n\n'+b,'# '+p.title,p.hook&&'Opening line: '+p.hook,p.text||p.brief].filter(Boolean).join('\n\n');
 }
-root.HeraldCore={KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,hold,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
+root.HeraldCore={PLACES,FORMS,placesOf,placeName,madeFor,taxLines,taxCall,markTax,route,cleared,sourcesOf,docx,reviewBlocks,KEY,SCHEMA,KINDS,KIND_ORDER,STAGES,INQUIRY,HEARD,ymd,isDay,toDate,addDays,monday,dayIn,parseLibraryHTML,cleanLibrary,part,clips,hooks,words,spoken,seconds,clock,datedLines,placeholders,banned,topicOf,fingerprint,approved,approvalLapsed,figuresOK,stage,step,uid,piece,weekFrom,buildable,fromEntry,weekSlots,shelves,nextGap,nextUp,counts,live,median,groupMedian,lengthBand,funnel,weekReport,search,makeSlides,blank,clean,isEmpty,link,readFile,hold,olderDrafts,setAside,putBack,combine,combineLibrary,claudeBrief};
 })(typeof window==='undefined'?globalThis:window);
 </script>
 <script>
@@ -636,19 +717,22 @@ async function loadLibrary(){try{const v=await dbRun('readonly',s=>s.get('librar
 async function saveLibrary(list){useLibrary(list);try{await dbRun('readwrite',s=>s.put(list,'library'));navigator.storage?.persist?.().catch(()=>{});return true;}catch{libraryNote='The library is open for this visit only. This browser would not store it.';return false;}}
 
 /* ── Bits of interface ── */
-const I={pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
+const I={review:'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',back:'M15 5l-7 7 7 7',forward:'M9 5l7 7-7 7',pillars:'M3 21h18M5 21V9M10 21V9M14 21V9M19 21V9M3 9h18L12 3z',home:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',scripts:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',library:'M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.6l3.7-.8 3 15.3-3.7.8z',calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',film:'M3 6h12v12H3zM15 10.5l6-3.5v10l-6-3.5',slides:'M7 4h11v14H7zM4 7v14h11',results:'M4 20V4M4 20h16M8 16l4-5 3 3 5-7',brain:'M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2.5 2.5 0 0 0-3-2ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1',gear:'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z',ok:'M4 12.5l5 5L20 6.5',fix:'M12 4 2.5 20h19zM12 10v4M12 17v.5',plus:'M12 5v14M5 12h14',story:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',answer:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.4v.3M12 16.6v.2',theme:'M12 3a9 9 0 1 0 0 18ZM12 3a9 9 0 0 1 0 18',atlas:'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6',desk:'M4 9.5 14 6v12L4 14.5zM14 8.5h3.5a3.5 3.5 0 0 1 0 7H14M6 15.2 7.4 20h2.4l-1-4'};
 const ico=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+I[n]+'"/></svg>';
 const glyph=n=>ico(n).replace('<svg ','<svg class="glyph" ').replace('1.8','1.1');
 const KIND_ICON={episode:'film',linkedin:'scripts',story:'story',answer:'answer'};
 /* Colour follows the pillar when a piece has one, and its format when it does not. */
 const pillars=()=>state.settings.pillars?.length?state.settings.pillars:[...new Set(state.pieces.map(p=>p.pillar).filter(Boolean))];
 const tone=p=>{const i=p?.pillar?pillars().indexOf(p.pillar):-1;return 'k'+(i>=0?i%5+1:{episode:1,story:2,answer:3,linkedin:4}[p?.kind]||0);};
-const PAGES=[['home','Desk'],['scripts','Scripts'],['pillars','Pillars'],['library','Library'],['calendar','Calendar'],['film','Film'],['slides','Slides'],['results','Results'],['brain','Brain']];
+const PAGES=[['home','Desk'],['scripts','Scripts'],['pillars','Pillars'],['library','Library'],['calendar','Calendar'],['review','Compliance'],['film','Film'],['slides','Slides'],['results','Results'],['brain','Brain']];
 const btn=(act,label,cls='',data={})=>'<button type="button" class="btn '+cls+'" data-act="'+act+'"'+Object.entries(data).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('')+'>'+esc(label)+'</button>';
 const clockLine=(label='')=>'<p class="clockline"><i class="hud-live"></i>'+(label?label+' ':'')+'<b data-clock></b></p>';
 const top=(title,sub='',acts='')=>{const pg=route().page;return '<header class="top night"><div class="copy">'+clockLine(PAGES.find(p=>p[0]===pg)[1])+'<h1 tabindex="-1">'+esc(title)+'</h1>'+(sub?'<p>'+sub+'</p>':'')+(acts?'<div class="acts">'+acts+'</div>':'')+'</div><div class="sigil" data-reactor aria-hidden="true">'+glyph(pg)+'</div></header>';};
 const stageTag=p=>{const s=C.step(p),c=s.stage==='posted'||s.stage==='ready'?'good':C.approvalLapsed(p)?'warn':'';return '<span class="tag '+c+'">'+esc(s.label)+'</span>';};
-const pieceItem=(p,cur)=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"'+(cur?' aria-current="true"':'')+'><strong>'+esc(p.title||'Untitled')+'</strong><small>'+KINDS[p.kind].short+(p.day?' · '+fmt(p.day):' · No day yet')+' · '+C.step(p).label+'</small></a>';
+/* Long or short, where it goes, and who sees it first. The same three words on every list. */
+const routeTag=p=>{const r=C.route(p);return C.approved(p)?'<b class="rt ok">Approved</b>':p.live?'':r.firm?'<b class="rt firm">'+'Compliance'+'</b>':'<b class="rt ok">No compliance</b>';};
+const plain=p=>'<span class="plain">'+'<b class="fm '+KINDS[p.kind].form+'">'+({long:'Long video',short:'Short video',post:'Post'})[KINDS[p.kind].form]+'</b>'+C.placesOf(p).map(k=>'<span class="pl '+k.toLowerCase()+'">'+C.placeName(p,k)+'</span>').join('')+routeTag(p)+'</span>';
+const pieceItem=(p,cur)=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"'+(cur?' aria-current="true"':'')+'><strong>'+esc(p.title||'Untitled')+'</strong>'+plain(p)+'<small>'+(p.day?fmt(p.day):'No day yet')+' · '+C.step(p).label+'</small></a>';
 let toastTimer;function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.append(e);}e.textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.remove(),4200);}
 function sheet(title,body,sub=''){
   const d=document.createElement('dialog');d.className='sheet';d.innerHTML='<form method="dialog"><h2>'+esc(title)+'</h2>'+(sub?'<p class="sub">'+sub+'</p>':'')+'<div class="stack">'+body+'</div></form>';
@@ -668,18 +752,54 @@ const SHELF={notes:['Notes for your plan','Shot lists, titles, captions and sour
 /* ── Routing ── */
 const route=()=>{const [page,...id]=location.hash.slice(1).split('/');return {page:PAGES.some(p=>p[0]===page)?page:'home',id:decodeURIComponent(id.join('/')||'')};};
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h;};
-const ui={fold:new Set(),find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,make:'',makeKind:'episode',metric:'views',sort:'date',all:false};
+const ui={fold:new Set(),skip:new Set(),place:'all',span:'14',find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,make:'',makeKind:'episode',metric:'views',sort:'date',all:false};
 let lastPage='';
-function render(){
+/* Back and forward. These are the browser's own history, so its buttons, a swipe and ours always agree.
+   Each stop remembers its filters and how far down it was. */
+const NAV='herald:nav',KEEP=['find','stage','pillar','place','span','more','query','group','libMore','month','day','pick','sort','all'];
+let nav={run:'',i:0,last:{},views:{}},shown='';
+const spot=(i=nav.i)=>nav.run+':'+i;
+const snap=()=>{nav.views[spot()]={...nav.views[spot()],h:shown,ui:Object.fromEntries(KEEP.map(k=>[k,ui[k]]))};};
+const leave=()=>{const v=nav.views[spot()];if(v){v.y=scrollY;v.list=$('.list')?.scrollTop||0;}};
+const stamp=h=>{try{history.replaceState({herald:{run:nav.run,i:nav.i}},'',h);}catch{}};
+const forget=()=>{for(let i=nav.i+1;i<=(nav.last[nav.run]||0);i++)nav.views[spot(i)]=undefined;nav.last[nav.run]=++nav.i;};
+const keepNav=()=>{leave();try{sessionStorage.setItem(NAV,JSON.stringify({last:nav.last,views:nav.views}));}catch{}};
+/* Leaving with an edit open saves it. The words before it stay under Earlier versions. */
+function keepEdit(){
+  const all=$('#alltext'),line=$('#line'),bl=$('#bl'),p=(all||line)&&pieceOf(all||line);let kept=false;
+  if(p){const was=p.text;if(all){if(all.value!==all.defaultValue)setText(p,all.value);}else if(line.value!==line.defaultValue){const a=p.text.split(/\n{2,}/).filter(x=>x.trim());a[+line.dataset.line]=line.value.trim();setText(p,a.filter(Boolean).join('\n\n'));}kept=p.text!==was;}
+  if(bl&&brainLine(bl.form))kept=true;
+  if(kept&&save())toast('Your edit was saved.');
+}
+function arrive(){
+  const s=history.state?.herald,from=shown;
+  if(location.hash===shown){if(!s){stamp();return;}if(s.run===nav.run&&s.i===nav.i)return;}
+  keepEdit();leave();$('.prompt [data-p=close]')?.click();for(const d of $$('dialog[open]'))d.close();
+  if(s){nav.run=s.run;nav.i=s.i;nav.last[s.run]=Math.max(nav.last[s.run]||0,s.i);}else{forget();stamp();}
+  ui.edit=null;ui.brainEdit=null;const v=s&&nav.views[spot()];if(v)Object.assign(ui,v.ui);
+  render(v||null,from);
+}
+/* A second list inside the same page, such as a library section, gets its own stop. */
+const pushStop=()=>{leave();forget();try{history.pushState({herald:{run:nav.run,i:nav.i}},'');}catch{}};
+function start(){
+  try{const old=JSON.parse(sessionStorage.getItem(NAV));if(old?.last&&old.views)Object.assign(nav,{last:old.last,views:old.views});}catch{}
+  const s=history.state?.herald;nav.run=s?.run||Date.now().toString(36);nav.i=s?.i||0;nav.last[nav.run]=Math.max(nav.last[nav.run]||0,nav.i);
+  stamp(route().page==='home'?'#home':undefined);try{history.scrollRestoration='manual';}catch{}
+  const v=s&&nav.views[spot()];if(v)Object.assign(ui,v.ui);render(v||null);
+}
+function render(v,from){
   const r=route(),main=$('main'),same=lastPage===r.page+'/'+r.id,y=scrollY;
   main.innerHTML=(notice?'<div class="alert" role="alert"><strong>'+esc(notice)+'</strong><div class="row" style="margin-top:10px">'+btn('retry','Try saving again')+btn('export','Export my work')+'</div></div>':'')+'<div class="view">'+VIEWS[r.page](r.id)+'</div>';
   if(same)$('.view').style.animation='none';
   const c=C.counts(state),open=state.pieces.filter(p=>C.stage(p)!=='posted').length;
-  for(const a of $$('[data-nav]')){if(a.dataset.nav===r.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const b=$('b',a);if(b)b.textContent={scripts:open||'',film:c.film||''}[a.dataset.nav]||'';}
+  for(const a of $$('[data-nav]')){if(a.dataset.nav===r.page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');const b=$('b',a);if(b)b.textContent={scripts:open||'',review:state.pieces.filter(p=>p.approval?.status==='sent'&&!C.approvalLapsed(p)).length||'',film:c.film||''}[a.dataset.nav]||'';}
   document.title=PAGES.find(p=>p[0]===r.page)[1]+' · The Herald';
   $('#where').textContent=PAGES.find(p=>p[0]===r.page)[1];
   AFTER[r.page]?.(r.id);reactors();clockTick();
-  if(same)scrollTo(0,y);else{scrollTo(0,0);if(lastPage)$('h1',main)?.focus({preventScroll:true});}
+  shown=location.hash;snap();
+  const back=$('[data-act=navback]'),fwd=$('[data-act=navforward]');back.disabled=nav.i<1;fwd.disabled=nav.i>=nav.last[nav.run];
+  if(v){scrollTo(0,v.y||0);const l=$('.list');if(l)l.scrollTop=v.list||0;}else scrollTo(0,same?y:0);
+  const at=document.activeElement;if(lastPage&&(from||!same)&&!(at?.closest('.hist')&&!at.disabled))((v&&from&&$$('a[href]',main).find(a=>a.getAttribute('href')===from))||$('h1',main))?.focus({preventScroll:true});
   lastPage=r.page+'/'+r.id;
 }
 const AFTER={},VIEWS={};
@@ -690,7 +810,7 @@ const GUIDE='herald:guide-closed';
 let guideShut=false;try{guideShut=localStorage.getItem(GUIDE)==='1';}catch{}
 function guide(){
   const first=state.pieces.map(p=>p.day).filter(d=>d>=today()).sort()[0],c=C.counts(state);
-  const rows=[['scripts','Scripts','Every script you can film or post. Tap one to read it, edit it or practise it.',plural(state.pieces.length,'script')+'. '+tally()],['pillars','Pillars','The same scripts sorted by category, with what each category is for.',pillars().length?plural(pillars().length,'category','categories'):''],['calendar','Calendar','What goes out on which day.',first?'Next: '+fmt(first,{weekday:'short',month:'short',day:'numeric'}):'Nothing planned'],['film','Film','The prompter. Approved scripts wait here, and drafts can be rehearsed.',c.film?c.film+' to film':'None approved yet'],['slides','Slides','Turns a script into pictures you can post.',''],['library','Library','Older scripts, ideas, past posts and filming notes to look things up in. Separate from your plan.',nf(library.length)+(library.length===1?' item':' items')],['brain','Brain','What Claude should know about how you talk.',''],['results','Results','Views and inquiries, once you’ve posted.','']];
+  const rows=[['scripts','Scripts','Every script you can film or post. Tap one to read it, edit it or practise it.',plural(state.pieces.length,'script')+'. '+tally()],['pillars','Pillars','The same scripts sorted by category, with what each category is for.',pillars().length?plural(pillars().length,'category','categories'):''],['calendar','Calendar','What goes out on which day.',first?'Next: '+fmt(first,{weekday:'short',month:'short',day:'numeric'}):'Nothing planned'],['review','Compliance','What has to go to compliance, a document to send them, and what came back.',plural(state.pieces.filter(p=>!p.live&&C.route(p).firm&&!C.approved(p)).length,'script')+' need it'],['film','Film','The prompter. Approved scripts wait here, and drafts can be rehearsed.',c.film?c.film+' to film':'None ready yet'],['slides','Slides','Turns a script into pictures you can post.',''],['library','Library','Older scripts, ideas, past posts and filming notes to look things up in. Separate from your plan.',nf(library.length)+(library.length===1?' item':' items')],['brain','Brain','What Claude should know about how you talk.',''],['results','Results','Views and inquiries, once you’ve posted.','']];
   return '<section class="panel" id="guide"><p class="eyebrow">Where everything is</p><h2>Start in Scripts</h2><div class="row" style="margin-top:12px">'+btn('load','Add a Herald file','go')+btn('guideoff','Hide this','text')+'</div><div class="where">'+rows.map(([k,n,t,x])=>'<a class="item" href="#'+k+'">'+ico(k)+'<span><strong>'+n+'</strong><small>'+t+'</small>'+(x?'<em>'+esc(x)+'</em>':'')+'</span></a>').join('')+'</div></section>';
 }
 const loadCard=()=>'<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Start here</p><h2>Load your Herald file</h2></div></div><ol class="steps"><li>Save your Herald file to this device.</li><li>Tap the button below and choose it.</li><li>Your scripts, calendar and library fill in by themselves.</li></ol><p class="sub">The file opens in this browser and nowhere else. The public site never holds your scripts.</p><div class="row" style="padding-bottom:22px">'+btn('load','Choose the file','go')+'</div></section>';
@@ -727,7 +847,7 @@ VIEWS.home=()=>{
   else hero='<section class="panel next k0"><div class="face"><span class="orb" data-reactor aria-hidden="true">'+glyph('library')+'</span><div><p class="kick">Next up</p><h2>Pick what goes out next</h2></div></div><p>Your plan is clear. Choose a script and The Herald lays out the episode, two Shorts and the LinkedIn post.</p><div class="row"><a class="btn go" href="#library">Open the library</a></div>'+lineup()+'</section>';
   function lineup(){return '<div class="line-up"><h3 class="eyebrow">'+(daily?(lineDay===t?'Today and tomorrow':'Going out '+fmt(lineDay,{weekday:'long',month:'long',day:'numeric'})):startsLater?'Week of '+fmt(week,{month:'long',day:'numeric'}):'This week')+'</h3><div style="margin-top:4px">'+shown.map(s=>(s.pieces.length?s.pieces:[null]).map(p=>slotRow(p,s)).join('')).join('')+'</div></div>';}
   const qualified=state.inquiries.filter(q=>['qualified','funded'].includes(q.stage)).length,target=state.settings.milestoneTarget;
-  return (blank?'':'<nav class="row only-phone" aria-label="More" style="margin-bottom:14px"><a class="btn" href="#film">Film'+(c.film?' · '+c.film:'')+'</a><a class="btn" href="#slides">Slides</a><a class="btn" href="#brain">Brain</a></nav>')+'<div class="stack">'+olderNote()+(blank?'<div class="desk first">'+hero+signal+'</div>':(guideShut?'':guide())+'<div class="desk">'+signal+hero+'</div>')+(blank?'':
+  return (blank?'':'<nav class="row only-phone" aria-label="More" style="margin-bottom:14px"><a class="btn" href="#review">Compliance</a><a class="btn" href="#film">Film'+(c.film?' · '+c.film:'')+'</a><a class="btn" href="#slides">Slides</a><a class="btn" href="#brain">Brain</a></nav>')+'<div class="stack">'+olderNote()+(blank?'<div class="desk first">'+hero+signal+'</div>':(guideShut?'':guide())+'<div class="desk">'+signal+hero+'</div>')+(blank?'':
   '<form class="make" data-form="make"><label class="sr" for="make">What do you want to make?</label><input id="make" name="q" value="'+esc(ui.make)+'" placeholder="What do you want to make?" autocomplete="off"><label class="sr" for="makekind">Format</label><select id="makekind" name="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(ui.makeKind===k?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select><button class="btn go">Start it</button></form><div class="known" id="known"></div>')+
   (r?runCard(r,t):'')+
   (blank?'':'<div class="two"><section class="panel"><p class="eyebrow">First milestone</p><h2>'+esc(state.settings.milestone||'First qualified inquiry')+'</h2><p class="sub">'+(state.settings.goal?esc(state.settings.goal):'Set your goal in Settings.')+'</p><p style="margin-top:14px"><span class="big">'+qualified+'</span> of '+target+'</p><div class="meter" aria-hidden="true"><i style="width:'+Math.min(100,qualified/target*100)+'%"></i></div><div class="row" style="margin-top:14px">'+btn('inquiry','Log an inquiry')+'</div></section>'+gapCard(t)+'</div>'+
@@ -789,7 +909,7 @@ function pillarRow(name,i,all){
   (a.length?'':'<p class="sub">No scripts here yet.</p>')+
   (ask.length&&a.length?part('ask','Questions only you can answer · '+ask.length,askList):askList)+
   (wait.length?part('wait','Waiting on you · '+wait.length,wait.map(p=>'<a class="item '+tone(p)+'" href="#scripts/'+p.id+'"><strong>'+esc(p.title)+'</strong><small>'+esc(C.hold(p))+'</small></a>').join('')):'')+
-  (info.byTopic?[...new Set(a.map(p=>p.series||'Your own'))].map((t,n)=>{const b=a.filter(p=>(p.series||'Your own')===t);return part('t'+n,esc(t)+' · '+b.length,b.map(p=>pieceItem(p)).join(''));}).join(''):KIND_ORDER.map(kind=>{const b=a.filter(p=>p.kind===kind);return b.length?part(kind,KINDS[kind].name+(b.length===1?'':'s')+' · '+b.length,b.map(p=>pieceItem(p)).join('')):'';}).join(''))+'</div></details>';
+  (info.byTopic?[...new Set(a.map(p=>p.series||'Your own'))].map((t,n)=>{const b=a.filter(p=>(p.series||'Your own')===t);return part('t'+n,esc(t)+' · '+b.length,b.map(p=>pieceItem(p)).join(''));}).join(''):KIND_ORDER.map(kind=>{const b=a.filter(p=>p.kind===kind);return b.length?part(kind,(b.length===1?KINDS[kind].name:KINDS[kind].many)+' · '+b.length,b.map(p=>pieceItem(p)).join('')):'';}).join(''))+'</div></details>';
 }
 VIEWS.pillars=()=>{
   const names=pillars(),all=state.pieces,rows=[...names,...(all.some(loose)?[LOOSE]:[])],full=names.filter(n=>all.some(p=>p.pillar===n)).length;
@@ -799,18 +919,21 @@ VIEWS.pillars=()=>{
 AFTER.pillars=()=>{for(const d of $$('[data-fold]'))d.addEventListener('toggle',()=>ui.fold[d.open?'add':'delete'](d.dataset.fold));};
 
 /* ── Scripts ── */
+/* The three things you make, and where each one goes. Tap one to see only those. */
+const kindCards=()=>'<div class="kinds" role="group" aria-label="What kind of script">'+[['long','Long videos',['YouTube'],'Each one goes to compliance'],['short','Short videos',['YouTube Shorts','LinkedIn','Facebook'],'Only the tax ones go to compliance'],['post','Posts and carousels',['LinkedIn','Facebook'],'No compliance step']].map(([k,n,a,t])=>'<button type="button" data-act="kindcard" data-key="'+k+'" aria-pressed="'+(ui.place===k)+'"><strong>'+n+'<b>'+nf(state.pieces.filter(p=>atPlace(p,k)).length)+'</b></strong><span class="row">'+a.map(x=>'<span class="pl '+x.split(' ')[0].toLowerCase()+'">'+x+'</span>').join('')+'</span><small>'+t+'</small></button>').join('')+'</div>';
+const atPlace=(p,v)=>v==='all'||(v==='firmshort'||v==='ownshort'?KINDS[p.kind].form==='short'&&C.route(p).firm===(v==='firmshort'):v==='firm'||v==='own'?C.route(p).firm===(v==='firm'):C.PLACES.includes(v)?C.placesOf(p).includes(v):KINDS[p.kind].form===v);
 const asideLink=()=>state.aside.length?'<p style="margin:14px 0 0"><a class="btn" href="#scripts/aside">Set aside · '+state.aside.length+'</a></p>':'';
 function asideView(){
   const a=[...state.aside].sort((x,y)=>(x.day||'9999').localeCompare(y.day||'9999'));
-  return top('Set aside',a.length?plural(a.length,'draft')+' out of your plan. The words and your edits are kept here.':'Nothing is set aside.','<a class="btn" href="#scripts">Back to my scripts</a>')+(a.length?'<section class="panel pack">'+a.map(p=>'<details data-aside="'+esc(p.id)+'"><summary>'+esc(p.title||'Untitled')+' · '+KINDS[p.kind].short+'</summary><p class="sub">'+(p.day?'Was planned for '+fmt(p.day,{weekday:'long',month:'long',day:'numeric'}):'Had no day')+'</p><pre>'+esc(p.text.trim()||p.brief||'No words yet.')+'</pre><div class="row">'+btn('putback','Put it back','',{id:p.id})+btn('copyaside','Copy the words','text',{id:p.id})+'</div></details>').join('')+'<div class="row" style="margin-top:14px">'+btn('putbackall','Put all '+a.length+' back')+'</div></section>':'');
+  return top('Set aside',a.length?plural(a.length,'draft')+' out of your plan. The words and your edits are kept here.':'Nothing is set aside.','<a class="btn" data-up href="#scripts">Back to my scripts</a>')+(a.length?'<section class="panel pack">'+a.map(p=>'<details data-aside="'+esc(p.id)+'"><summary>'+esc(p.title||'Untitled')+' · '+KINDS[p.kind].short+'</summary><p class="sub">'+(p.day?'Was planned for '+fmt(p.day,{weekday:'long',month:'long',day:'numeric'}):'Had no day')+'</p><pre>'+esc(p.text.trim()||p.brief||'No words yet.')+'</pre><div class="row">'+btn('putback','Put it back','',{id:p.id})+btn('copyaside','Copy the words','text',{id:p.id})+'</div></details>').join('')+'<div class="row" style="margin-top:14px">'+btn('putbackall','Put all '+a.length+' back')+'</div></section>':'');
 }
 VIEWS.scripts=id=>{
   if(id==='aside')return asideView();
   const p=find(id),q=ui.find.trim().toLowerCase(),names=pillars(),opt=(v,n,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(n)+'</option>';
-  const list=state.pieces.filter(x=>(ui.stage==='all'||C.stage(x)===ui.stage)&&(ui.pillar==='all'||x.pillar===ui.pillar||x.kind===ui.pillar||ui.pillar===LOOSE&&loose(x))&&(!q||(x.title+' '+(x.was||'')+' '+(x.code||'')+' '+x.text).toLowerCase().includes(q))).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
+  const list=state.pieces.filter(x=>(ui.stage==='all'||C.stage(x)===ui.stage)&&atPlace(x,ui.place)&&(ui.pillar==='all'||x.pillar===ui.pillar||x.kind===ui.pillar||ui.pillar===LOOSE&&loose(x))&&(!q||(x.title+' '+(x.was||'')+' '+(x.code||'')+' '+x.text).toLowerCase().includes(q))).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
   const at=p?list.indexOf(p):-1,part=list.slice(0,Math.max(60*ui.more,at+30)),num=f=>' ('+nf(state.pieces.filter(f).length)+')',groups=new Map();for(const x of part){const k=x.day?C.monday(x.day):'';(groups.get(k)||groups.set(k,[]).get(k)).push(x);}
-  const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+opt('all','Every step',ui.stage)+STAGES.map(([k,n])=>opt(k,n+num(x=>C.stage(x)===k),ui.stage)).join('')+'</select><label class="sr" for="pillarpick">Kind</label><select class="input" id="pillarpick" data-change="pillar">'+opt('all','Every kind',ui.pillar)+(names.length?'<optgroup label="Subject">'+names.map(n=>opt(n,n+num(x=>x.pillar===n),ui.pillar)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num(loose),ui.pillar):'')+'</optgroup>':'')+'<optgroup label="Format">'+KIND_ORDER.map(k=>opt(k,KINDS[k].name+num(x=>x.kind===k),ui.pillar)).join('')+'</optgroup>'+'</select><p class="sub" role="status" style="margin:0">'+(list.length===state.pieces.length?'All '+plural(list.length,'script'):list.length+' of '+plural(state.pieces.length,'script'))+'</p></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show all','text'):'')+asideLink()+'</section>';
-  return top(p?KINDS[p.kind].name:'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.'+(state.aside.length?' '+nf(state.aside.length)+' set aside.':''),(p?'<a class="btn only-phone" href="#scripts">All scripts</a>':state.aside.length?'<a class="btn" href="#scripts/aside">See the '+state.aside.length+' set aside</a>':''))+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
+  const side='<section class="panel list"><div class="listtools"><label class="sr" for="sfind">Find a script</label><input class="input" id="sfind" type="search" placeholder="Find a script" value="'+esc(ui.find)+'" autocomplete="off"><label class="sr" for="placepick">Long or short, and where it goes</label><select class="input" id="placepick" data-change="place">'+opt('all','Long, short and posts',ui.place)+'<optgroup label="Length">'+C.FORMS.map(([k,n])=>opt(k,n+num(x=>atPlace(x,k)),ui.place)).join('')+'</optgroup><optgroup label="Where it goes">'+C.PLACES.map(k=>opt(k,k+num(x=>atPlace(x,k)),ui.place)).join('')+'</optgroup><optgroup label="Compliance">'+opt('firm','Needs compliance'+num(x=>atPlace(x,'firm')),ui.place)+opt('firmshort','Shorts that need compliance'+num(x=>atPlace(x,'firmshort')),ui.place)+opt('ownshort','Shorts you can film yourself'+num(x=>atPlace(x,'ownshort')),ui.place)+opt('own','No compliance needed'+num(x=>atPlace(x,'own')),ui.place)+'</optgroup></select><label class="sr" for="stagepick">Step</label><select class="input" id="stagepick" data-change="stage">'+opt('all','Every step',ui.stage)+STAGES.map(([k,n])=>opt(k,n+num(x=>C.stage(x)===k),ui.stage)).join('')+'</select><label class="sr" for="pillarpick">Kind</label><select class="input" id="pillarpick" data-change="pillar">'+opt('all','Every kind',ui.pillar)+(names.length?'<optgroup label="Subject">'+names.map(n=>opt(n,n+num(x=>x.pillar===n),ui.pillar)).join('')+(state.pieces.some(loose)?opt(LOOSE,'Older drafts'+num(loose),ui.pillar):'')+'</optgroup>':'')+'<optgroup label="Format">'+KIND_ORDER.map(k=>opt(k,KINDS[k].name+num(x=>x.kind===k),ui.pillar)).join('')+'</optgroup>'+'</select><p class="sub" role="status" style="margin:0">'+(list.length===state.pieces.length?'All '+plural(list.length,'script'):list.length+' of '+plural(state.pieces.length,'script'))+'</p></div>'+([...groups].map(([w,g])=>'<h2 class="group">'+(w?'Week of '+fmt(w):'No day yet')+'</h2>'+g.map(x=>pieceItem(x,x.id===id)).join('')).join('')||'<p class="empty">Nothing matches.</p>')+(list.length>part.length?'<p class="sub" style="margin:14px 0 6px">Showing '+part.length+' of '+list.length+'</p>'+btn('more','Show more')+btn('moreall','Show all','text'):'')+asideLink()+'</section>';
+  return top(p?C.madeFor(p):'Scripts',p?'':plural(state.pieces.length,'script')+' in your plan. '+tally()+'.'+(state.aside.length?' '+nf(state.aside.length)+' set aside.':''),(p?'<a class="btn only-phone" data-up href="#scripts">All scripts</a>':state.aside.length?'<a class="btn" href="#scripts/aside">See the '+state.aside.length+' set aside</a>':''))+(p||!state.pieces.length?'':kindCards())+'<div class="studio'+(p?' open':'')+'">'+side+(p?editor(p):'<section class="panel pick"><h2>'+(state.pieces.length?'Pick a script to work on':'No scripts in your plan yet')+'</h2><p class="sub">'+(library.length?'Your library has '+plural(library.filter(C.buildable).length,'script')+' ready to turn into a full week.':'Load your Herald file from the Desk to start.')+'</p><div class="row" style="margin-top:14px"><a class="btn" href="#library">Open the library</a></div></section>')+'</div>';
 };
 const links=t=>esc(t).replace(/https:\/\/[^\s<)]+[^\s<).,;]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
 const CUE=/^(?:\d{2}\s+\S|[A-Z0-9][A-Z0-9 &'’-]*\s*[|·]\s|\[|Approx\.\s*\d+ words|EPISODE \d+)/;
@@ -821,7 +944,8 @@ function editor(p){
     paras.map((t,j)=>{const cue=CUE.test(t)&&C.words(t)<30&&!/\n/.test(t);if(!cue)n++;return ui.edit===j?'<label class="sr" for="line">This paragraph</label><textarea class="edit" id="line" data-line="'+j+'" rows="'+Math.max(3,Math.ceil(t.length/60))+'">'+esc(t)+'</textarea><div class="row" style="margin:8px 0">'+btn('saveline','Save','go',{id:p.id,line:j})+btn('noedit','Cancel','text')+'</div>':'<button type="button" class="para'+(cue?' cue':'')+'" data-act="line" data-line="'+j+'"><i>'+(cue?'':n)+'</i><span>'+esc(t)+'</span></button>';}).join('');
   const mates=state.pieces.filter(x=>x!==p&&(x.parent&&(x.parent===p.parent||x.parent===p.id)||x.id===p.parent));
   const set=[p,...mates].filter(x=>x.day===p.day||x.parent||p.parent).sort((a,b)=>KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind)),pack=src?.group==='Campaign'?src.parts:[];
-  return '<article class="stack" data-piece="'+p.id+'">'+(set.length>1&&set.length<5?'<nav class="set" style="grid-template-columns:repeat('+set.length+',minmax(0,1fr));margin:0" aria-label="This set">'+set.map(x=>'<a class="'+tone(x)+'" href="#scripts/'+x.id+'"'+(x===p?' aria-current="page"':'')+'><b>'+KINDS[x.kind].short+'</b><span>'+esc(x.title)+'</span></a>').join('')+'</nav>':'')+'<section class="panel">'+(p.pillar||p.tier||p.code?'<div class="facts '+tone(p)+'">'+(p.pillar?'<span class="tag"><i></i>'+esc(p.pillar)+'</span>':'')+(p.tier?'<span class="tag">Tier '+esc(p.tier)+'</span>':'')+(p.code?'<span class="tag">'+esc(p.code)+'</span>':'')+'</div>':'')+'<label class="sr" for="ptitle">Title</label><textarea class="titleinput" id="ptitle" rows="1" data-field="title">'+esc(p.title)+'</textarea>'+(p.was&&p.was!==p.title?'<p class="sub earlier">Earlier title: '+esc(p.was)+'</p>':'')+'<div class="formgrid"><label class="field">Goes out<input type="date" data-field="day" value="'+(p.day||'')+'"></label><label class="field">Format<select data-field="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(k===p.kind?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select></label></div>'+
+  return '<article class="stack" data-piece="'+p.id+'">'+(set.length>1&&set.length<5?'<nav class="set" style="grid-template-columns:repeat('+set.length+',minmax(0,1fr));margin:0" aria-label="This set">'+set.map(x=>'<a class="'+tone(x)+'" href="#scripts/'+x.id+'"'+(x===p?' aria-current="page"':'')+'><b>'+(KINDS[x.kind].tab||KINDS[x.kind].short)+'</b><span>'+esc(x.title)+'</span></a>').join('')+'</nav>':'')+'<section class="panel">'+(p.pillar||p.tier||p.code?'<div class="facts '+tone(p)+'">'+(p.pillar?'<span class="tag"><i></i>'+esc(p.pillar)+'</span>':'')+(p.tier?'<span class="tag">Tier '+esc(p.tier)+'</span>':'')+(p.code?'<span class="tag">'+esc(p.code)+'</span>':'')+'</div>':'')+'<label class="sr" for="ptitle">Title</label><textarea class="titleinput" id="ptitle" rows="1" data-field="title">'+esc(p.title)+'</textarea>'+(p.was&&p.was!==p.title?'<p class="sub earlier">Earlier title: '+esc(p.was)+'</p>':'')+'<div class="formgrid"><label class="field">Goes out<input type="date" data-field="day" value="'+(p.day||'')+'"></label><label class="field">Format<select data-field="kind">'+KIND_ORDER.map(k=>'<option value="'+k+'"'+(k===p.kind?' selected':'')+'>'+KINDS[k].name+'</option>').join('')+'</select></label></div>'+
+   '<fieldset class="whereset" style="margin-top:12px"><legend>Where it goes</legend>'+C.PLACES.map(k=>'<button type="button" class="btn" data-act="place" data-id="'+esc(p.id)+'" data-key="'+k+'" aria-pressed="'+C.placesOf(p).includes(k)+'">'+C.placeName(p,k)+'</button>').join('')+'</fieldset>'+whyBox(p)+
    trackOf(p)+stepBox(p,s)+'</section>'+
    (p.brief&&s.stage==='idea'?'<section class="panel"><h2>What you had in mind</h2><p style="white-space:pre-wrap;margin-top:10px;max-width:70ch">'+esc(p.brief)+'</p></section>':'')+
    (p.kind!=='linkedin'||hk.length?'<section class="panel"><h2>Opening line</h2><p class="sub">Pick the one you’d stop for. It shows on the phone preview and the first slide.</p><div style="margin-top:12px">'+hk.map((h,j)=>'<button type="button" class="hook" data-act="hook" data-hook="'+esc(h)+'" aria-pressed="'+(h===p.hook)+'">'+esc(h)+'</button>').join('')+'</div><form class="row" data-form="hook" style="margin-top:10px"><label class="sr" for="newhook">Write another opening line</label><input class="input" id="newhook" name="hook" placeholder="Write another opening line" style="flex:1 1 220px;width:auto"><button class="btn">Add</button></form></section>':'')+
@@ -830,16 +954,22 @@ function editor(p){
    '<section class="panel"><h2>Time it took</h2><p class="sub">Minutes, so you learn what a week costs you.</p><div class="formgrid" style="margin-top:12px;grid-template-columns:repeat(3,1fr)">'+[['write','Writing'],['film','Filming'],['edit','Editing']].map(([k,l])=>'<label class="field">'+l+'<input type="number" min="0" step="5" inputmode="numeric" data-field="minutes.'+k+'" value="'+(p.minutes[k]||'')+'"></label>').join('')+'</div></section>'+
    (mates.length&&set.length<2?'<section class="panel"><h2>Goes with</h2><div style="margin-top:10px">'+mates.map(x=>pieceItem(x)).join('')+'</div></section>':'')+(src&&src.group!=='Campaign'?'<section class="panel"><h2>Came from</h2><a class="item" style="margin-top:10px" href="#library/'+esc(src.id)+'"><strong>'+esc(src.title)+'</strong><small>'+esc(src.group)+' · '+esc(src.id)+'</small></a></section>':'')+btn('delete','Remove from the plan','text danger',{id:p.id})+'</aside>';
 }
+function whyBox(p){
+  if(p.live)return '';const r=C.route(p),d={id:p.id},K=KINDS[p.kind],t=C.taxCall(p);
+  const act=r.key==='tax'?btn('nottax','This isn’t about tax','',d):r.key==='own'&&K.video?btn('istax','This is about tax','text',d):'';
+  return '<div class="whybox'+(r.firm?'':' own')+'"><p><strong>'+(C.approved(p)?'Compliance approved this.':r.firm?'This goes to compliance.':'You can '+(K.video?'film and post this yourself.':'post this yourself.'))+'</strong></p><p>'+esc(r.why)+(r.key==='own'&&t.by==='you'?' You made that call.':'')+'</p>'+(p.reviewNote?'<p><strong>Compliance asked for:</strong> '+esc(p.reviewNote)+'</p>':'')+(act&&!C.approved(p)?'<div class="row">'+act+'</div>':'')+'</div>';
+}
 function stepBox(p,s){
+  const own=!C.route(p).firm;
   const d={id:p.id},box=(t,sub,b)=>'<div class="do"><p>'+t+(sub?'<small>'+sub+'</small>':'')+'</p><div class="row">'+b+'</div></div>';
   if(s.stage==='idea')return box('This one needs words.','Tap the box below and write it.','');
-  if(s.stage==='words')return box('Happy with the words?','Marking them final sends this to review.',btn('final','Words are final','go',d));
+  if(s.stage==='words')return box('Happy with the words?',own?(KINDS[p.kind].video?'It needs no compliance step, so it goes straight to filming.':'It needs no compliance step, so it’s ready to post next.'):'Next, it goes to compliance.',btn('final','Words are final','go',d));
   if(s.stage==='review'){
-    if(s.waiting)return box('Sent for review '+fmt(p.approval.sentAt)+'.','Record the answer when it comes back.',btn('approve','Approved','go',d)+btn('changes','Changes needed','',d));
-    return box(C.approvalLapsed(p)?'The words changed after review.':'Ready for firm review.',C.approvalLapsed(p)?'The earlier approval covered a different version. This one needs its own.':'Approval will belong to exactly these words. Any later edit asks for review again.',btn('send','I’ve sent it','go',d)+btn('copywords','Copy the words','',d));
+    if(s.waiting)return box('Sent to compliance '+fmt(p.approval.sentAt)+'.','Record the answer when it comes back.',btn('approve','Approved','go',d)+btn('changes','Changes needed','',d));
+    return box(C.approvalLapsed(p)?'The words changed after review.':'Ready for compliance.',C.approvalLapsed(p)?'The earlier approval covered a different version. This one needs its own.':'Approval will belong to exactly these words. Any later edit asks for review again.',btn('packone','Make the review document','go',d)+btn('send','I’ve sent it','',d)+btn('copywords','Copy the words','text',d));
   }
-  if(s.stage==='film')return box('Approved'+(p.approval.ref?' · '+esc(p.approval.ref):'')+'. Ready to film.','Open the prompter, or mark it if you’ve already filmed.',btn('prompt','Open the prompter','go',d)+btn('filmed','Already filmed','',d));
-  if(s.stage==='cut')return box('Filmed '+fmt(p.filmed)+'. Now the cut.','Check that the final cut says what was approved.',btn('cut','The cut is done','go',d));
+  if(s.stage==='film')return box(C.approved(p)?'Approved'+(p.approval.ref?' · '+esc(p.approval.ref):'')+'. Ready to film.':'Ready to film. No compliance step.','Open the prompter, or mark it if you’ve already filmed.',btn('prompt','Open the prompter','go',d)+btn('filmed','Already filmed','',d));
+  if(s.stage==='cut')return box('Filmed '+fmt(p.filmed)+'. Now the cut.',own&&!C.approved(p)?'Check that your disclosure is at the end.':'Check that the final cut says what was approved.',btn('cut','The cut is done','go',d));
   if(s.stage==='ready')return box('Ready to post.','Post it, then save the live link so it counts.',btn('live','Save the live link','go',d));
   return box('Live since '+fmt(p.live.date)+(p.live.views!=null?' · '+nf(p.live.views)+' views':'')+'.',p.live.unreviewed?'Posted without an approval on record.':'','<a class="btn" href="'+esc(p.live.url)+'" target="_blank" rel="noopener noreferrer">See it</a>'+btn('live','Update','',d));
 }
@@ -850,7 +980,7 @@ function checks(p){
   const ph=C.placeholders(p.text);out.push(row(!ph.length,ph.length?'Fill in '+esc(ph[0]):'No blanks left to fill.'));
   const lines=C.datedLines(p.text);if(lines.length)out.push(row(C.figuresOK(p),C.figuresOK(p)?'Figures checked '+fmt(p.figuresAt,{month:'short',day:'numeric',year:'numeric'})+'.':plural(lines.length,'line')+' to check against current rules.',lines.slice(0,3).map(l=>'<q>'+esc(l)+'</q>').join('')+(lines.length>3?'<q>And '+(lines.length-3)+' more.</q>':'')+(C.figuresOK(p)?'':'<div style="margin-top:8px">'+btn('figures','I checked these','',{id:p.id})+'</div>')));
   const bad=C.banned([p.title,p.hook,p.text].join('\n'),state.brain);if(state.brain.sections.some(s=>s.id==='never'))out.push(row(!bad.length,bad.length?'Uses “'+esc(bad.slice(0,3).join('”, “'))+'”, which you don’t say.':'Nothing from your never-say list.'));
-  out.push(row(C.approved(p),C.approved(p)?'Approved '+fmt(p.approval.at)+(p.approval.ref?' · '+esc(p.approval.ref):'')+'.':C.approvalLapsed(p)?'Approval was for an earlier version.':'No approval recorded.'));
+  out.push(row(C.cleared(p),C.approved(p)?'Approved '+fmt(p.approval.at)+(p.approval.ref?' · '+esc(p.approval.ref):'')+'.':C.approvalLapsed(p)?'Approval was for an earlier version.':C.route(p).firm?'No approval recorded.':KINDS[p.kind].video?'No compliance step. Put your disclosure at the end.':'No compliance step.'));
   return out.join('');
 }
 AFTER.scripts=()=>{const t=$('.titleinput');if(t){const fit=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px';};fit();t.addEventListener('input',fit);}const on=$('.list .item[aria-current]'),box=$('.list');if(on&&box.scrollHeight>box.clientHeight)box.scrollTop=on.offsetTop-box.offsetTop-90;if(typeof ui.edit==='number')$('#line')?.focus({preventScroll:true});};
@@ -862,12 +992,12 @@ const GROUPS=()=>['All',...new Set(library.map(e=>e.group))];
 VIEWS.library=id=>{
   if(!library.length)return top('Library','Your scripts, ideas and past posts, all searchable.')+'<div class="duo">'+loadCard()+'<section class="panel"><h2>What goes in</h2><p class="sub">The same Herald file fills this page and your Scripts. It stays in this browser.</p>'+(libraryNote?'<p style="margin-top:12px">'+esc(libraryNote)+'</p>':'')+'</section></div>';
   const e=byId.get(id);
-  return top('Library',nf(library.length)+(library.length===1?' item':' items')+' to look things up in. This is separate from the '+plural(state.pieces.length,'script')+' in your plan.',e?'<a class="btn only-phone" href="#library">Back to search</a>':'<a class="btn" href="#scripts">Go to my scripts</a>')+'<div class="lib'+(e?' open':'')+'"><div class="finder"><div class="filters"><label class="sr" for="libq">Search the library</label><input class="input" id="libq" type="search" placeholder="Search titles and full text" value="'+esc(ui.query)+'" autocomplete="off"><label class="sr" for="libg">Section</label><select class="input" id="libg" data-change="group" style="width:150px">'+GROUPS().map(g=>'<option value="'+esc(g)+'"'+(g===ui.group?' selected':'')+'>'+esc(shelfName(g))+' ('+nf(g==='All'?library.length:library.filter(e=>e.group===g).length)+')</option>').join('')+'</select></div><section class="panel"><div id="found"></div></section></div>'+(e?reader(e):'<section class="panel"><h2>Start with a script that can fill a week</h2><p class="sub">These come with the episode, Shorts and LinkedIn post already drafted. The first ones shown aren’t in your plan yet.</p><div style="margin-top:14px">'+library.filter(x=>C.buildable(x)&&!inPlan(x.id)).slice(0,12).map(x=>libItem(x)).join('')+'</div></section>')+'</div>';
+  return top('Library',nf(library.length)+(library.length===1?' item':' items')+' to look things up in. This is separate from the '+plural(state.pieces.length,'script')+' in your plan.',e?'<a class="btn only-phone" data-up href="#library">Back to search</a>':'<a class="btn" href="#scripts">Go to my scripts</a>')+'<div class="lib'+(e?' open':'')+'"><div class="finder"><div class="filters"><label class="sr" for="libq">Search the library</label><input class="input" id="libq" type="search" placeholder="Search titles and full text" value="'+esc(ui.query)+'" autocomplete="off"><label class="sr" for="libg">Section</label><select class="input" id="libg" data-change="group" style="width:150px">'+GROUPS().map(g=>'<option value="'+esc(g)+'"'+(g===ui.group?' selected':'')+'>'+esc(shelfName(g))+' ('+nf(g==='All'?library.length:library.filter(e=>e.group===g).length)+')</option>').join('')+'</select></div><section class="panel"><div id="found"></div></section></div>'+(e?reader(e):'<section class="panel"><h2>Start with a script that can fill a week</h2><p class="sub">These come with the episode, Shorts and LinkedIn post already drafted. The first ones shown aren’t in your plan yet.</p><div style="margin-top:14px">'+library.filter(x=>C.buildable(x)&&!inPlan(x.id)).slice(0,12).map(x=>libItem(x)).join('')+'</div></section>')+'</div>';
 };
 const inPlan=id=>state.pieces.some(p=>p.src?.id===id);
 const libItem=(e,cur)=>'<a class="item" href="#library/'+esc(e.id)+'"'+(cur?' aria-current="true"':'')+'><strong>'+esc(e.title)+'</strong><small>'+esc(e.group)+' · '+esc(e.meta||e.id)+'</small>'+(inPlan(e.id)?'<span class="tag good">In plan</span>':'')+'</a>';
 function found(){
-  const box=$('#found');if(!box)return;const id=route().id,q=ui.query.trim();
+  const box=$('#found');if(!box)return;const id=route().id,q=ui.query.trim();if(shown===location.hash)snap();
   if(!q&&ui.group==='All'){
     box.innerHTML='<h2>What’s in here</h2>'+C.shelves(library).filter(o=>o.n).map(o=>'<div class="shelf"><h3>'+SHELF[o.key][0]+'<b>'+nf(o.n)+'</b></h3><p class="sub">'+SHELF[o.key][1]+'.</p>'+o.groups.map(([g,n])=>'<button type="button" class="item" data-act="shelf" data-group="'+esc(g)+'"><strong>'+esc(shelfName(g))+'</strong><em>'+nf(n)+'</em></button>').join('')+'</div>').join('');return;
   }
@@ -906,11 +1036,38 @@ AFTER.calendar=()=>{
   for(const d of $$('.day')){d.addEventListener('dragover',e=>{if(d.dataset.day>=today()){e.preventDefault();d.classList.add('over');}});d.addEventListener('dragleave',()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();const p=find(e.dataTransfer.getData('text/plain'));if(p&&d.dataset.day>=today()){p.day=ui.day=d.dataset.day;save();render();toast('Moved to '+fmt(p.day,{weekday:'long',month:'short',day:'numeric'})+'.');}});}
 };
 
+/* ── Compliance ── */
+const firmList=()=>state.pieces.filter(p=>!p.live&&!C.approved(p)&&C.route(p).firm).sort((a,b)=>(a.day||'9999').localeCompare(b.day||'9999')||KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind));
+const sentNow=p=>p.approval?.status==='sent'&&!C.approvalLapsed(p);
+const cantSend=p=>!p.text.trim()?'Needs words first.':C.placeholders(p.text).length?'Fill in '+C.placeholders(p.text)[0]+' first.':C.hold(p)&&!/^Ask your firm/.test(C.hold(p))?C.hold(p):'';
+function sendList(){const from=today(),until=ui.span==='all'?'9999':C.addDays([from,firmList().find(p=>!sentNow(p)&&p.day>=from)?.day||from].sort().pop(),+ui.span-1);const a=firmList().filter(p=>!sentNow(p)&&(ui.span==='all'||(p.day||'9999')<=until));return {ready:a.filter(p=>!cantSend(p)),stuck:a.filter(cantSend)};}
+VIEWS.review=()=>{
+  const open=state.pieces.filter(p=>!p.live),by=k=>open.filter(p=>atPlace(p,k)).length,wait=open.filter(sentNow),{ready,stuck}=sendList(),on=ready.filter(p=>!ui.skip.has(p.id)),done=state.pieces.filter(p=>C.approved(p)&&!p.live);
+  const rule=(t,sub,n,key)=>'<button type="button" class="item" data-act="places" data-key="'+key+'"><strong>'+t+'</strong><small>'+sub+'</small><em>'+nf(n)+'</em></button>';
+  const pick=(p,box)=>'<div class="pickrow"><label>'+(box?'<input type="checkbox" data-change="skip" value="'+esc(p.id)+'"'+(ui.skip.has(p.id)?'':' checked')+'>':'<i></i>')+'<span><strong>'+esc(p.title)+'</strong><small>'+KINDS[p.kind].short+(p.day?' · '+fmt(p.day):'')+(box&&C.route(p).key==='long'?'':' · '+esc(box?C.route(p).why:cantSend(p)))+'</small></span></label><a class="btn" href="#scripts/'+esc(p.id)+'" aria-label="Read: '+esc(p.title)+'">Read</a></div>';
+  const batches=new Map();for(const p of wait)(batches.get(p.approval.sentAt)||batches.set(p.approval.sentAt,[]).get(p.approval.sentAt)).push(p);
+  return top('Compliance',state.pieces.length?nf(firmList().length)+' to clear with compliance. '+nf(by('own'))+' you can post without it.':'Load your Herald file from the Desk to start.')+(state.pieces.length?'<div class="two"><section class="panel"><h2>Who sees what</h2><div class="rulelist">'+
+    rule('Long videos','Always go to compliance',by('long'),'long')+rule('Shorts about tax','Go to compliance, with a few others flagged for your firm',by('firmshort'),'firmshort')+rule('Other shorts','Film and post them yourself, with your disclosure at the end',by('ownshort'),'ownshort')+rule('Posts and carousels','Post them yourself. No compliance step',by('post'),'post')+'</div>'+
+    '<p class="sub" style="margin-top:12px">Think one is sorted wrong? Open the script and change it there.</p></section>'+
+    '<section class="panel"><h2>Waiting for an answer</h2>'+([...batches].map(([d,a])=>'<div style="margin-top:14px"><p class="sub">Sent '+fmt(d,{weekday:'long',month:'long',day:'numeric'})+' · '+plural(a.length,'script')+'</p>'+(a.length>1?'<div class="row" style="margin:8px 0 10px">'+btn('approve','All '+a.length+' approved','go',{id:a.map(p=>p.id).join(' ')})+'</div>':'')+a.map(p=>'<div class="item" style="grid-template-columns:minmax(0,1fr)"><a href="#scripts/'+esc(p.id)+'" style="color:inherit;padding:11px 0"><strong>'+esc(p.title)+'</strong></a><div class="row">'+btn('approve','Approved',a.length>1?'':'go',{id:p.id})+btn('changes','Changes needed','text',{id:p.id})+'</div></div>').join('')+'</div>').join('')||'<p class="empty">Nothing is out for review.</p>')+(done.length?'<p style="margin:16px 0 0">'+plural(done.length,'script')+' approved. <a href="#film">See what’s ready to film</a></p>':'')+'</section></div>'+
+    '<section class="panel" style="margin-top:var(--gap)"><h2>Send the next batch</h2><p class="sub">Untick anything you don’t want in this one. The button makes one Word document with the exact words, the reason and the sources. You send it the way you normally do.</p><label class="field" style="max-width:320px;margin:14px 0">How far ahead<select data-change="span">'+[['7','The first week'],['14','The first two weeks'],['28','The first four weeks'],['all','Everything']].map(([v,n])=>'<option value="'+v+'"'+(v===ui.span?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+    (ready.length?'<div class="row" style="margin-bottom:14px">'+(on.length?btn('pack','Make the document · '+plural(on.length,'script'),'go'):'<p class="sub">Tick at least one.</p>')+'</div>'+ready.map(p=>pick(p,true)).join(''):'<p class="empty">Nothing in this stretch is ready to send.</p>')+
+    (stuck.length?'<details style="margin-top:14px"'+(ready.length?'':' open')+'><summary>Not ready to send · '+stuck.length+'</summary><p class="sub" style="margin:8px 0">Each one needs something from you first. Marking its words final clears it.</p>'+stuck.map(p=>pick(p,false)).join('')+'</details>':'')+'</section>':'');
+};
+/* The document comes first. Nothing is marked sent until you say it went. */
+function makePack(list){
+  if(!list.length)return;
+  const file='Compliance-review-'+today()+'.docx',type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',blob=new Blob([C.docx(C.reviewBlocks(list,byId,state.settings.name,fmt(today(),{month:'long',day:'numeric',year:'numeric'})))],{type});
+  const lines=list.filter(p=>!C.figuresOK(p)).length,d=sheet('Your document has '+plural(list.length,'script'),'<ol class="steps"><li>Save the document.</li><li>Send it to compliance the way you normally do.</li><li>Come back and tap “I sent it”.</li></ol>'+(lines?'<p class="sub">'+(lines===1?'One script has':lines+' scripts have')+' lines with figures or rules. They’re listed in the document so they’re easy to check.</p>':'')+'<div class="row"><button type="button" class="btn go" data-save>Save the document</button><button class="btn" value="sent">I sent it</button><button class="btn text" value="no">Not yet</button></div>');
+  $('[data-save]',d).addEventListener('click',async()=>{const f=new File([blob],file,{type});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return;}catch(e){if(e.name==='AbortError')return;}}download(file,blob,type);});
+  d.addEventListener('close',()=>{if(d.returnValue!=='sent')return;for(const p of list){p.final=p.final||today();p.reviewNote=undefined;p.approval={status:'sent',sentAt:today(),hash:C.fingerprint(p)};}ui.skip.clear();if(save()){render();toast(plural(list.length,'script')+' marked as sent.');}});
+}
+
 /* ── Film ── */
 VIEWS.film=()=>{
-  const by=k=>state.pieces.filter(p=>KINDS[p.kind].video&&C.stage(p)===k).sort((a,b)=>(a.day||'9').localeCompare(b.day||'9')),film=by('film'),cut=by('cut'),soon=[...by('review'),...by('words')],mins=film.reduce((n,p)=>n+C.seconds(p.text),0);
+  const by=k=>state.pieces.filter(p=>KINDS[p.kind].video&&C.stage(p)===k).sort((a,b)=>(a.day||'9').localeCompare(b.day||'9')),film=by('film'),cut=by('cut'),quick=by('words').filter(p=>!C.route(p).firm&&!C.hold(p)),soon=[...by('review'),...by('words')],mins=film.reduce((n,p)=>n+C.seconds(p.text),0);
   const row=(p,b)=>'<div class="item"><strong>'+esc(p.title)+'</strong><small>'+KINDS[p.kind].short+' · '+C.clock(C.seconds(p.text))+' aloud'+(p.day?' · out '+fmt(p.day):'')+'</small><span class="end row">'+b+'</span></div>';
-  return top('Film',film.length?plural(film.length,'approved piece')+' to film, about '+C.clock(mins)+' of speaking.':'Nothing approved is waiting to be filmed.')+'<div class="two"><section class="panel"><h2>Film in one sitting</h2><p class="sub">Approved words only, in release order.</p><div style="margin-top:14px">'+(film.map(p=>row(p,btn('prompt','Prompter','go',{id:p.id}))).join('')||'<p class="empty">Pieces land here once their approval is recorded.</p>')+'</div></section><section class="panel"><h2>In the cut</h2><p class="sub">Filmed and waiting for you.</p><div style="margin-top:14px">'+(cut.map(p=>row(p,btn('cut','Cut is done','',{id:p.id}))).join('')||'<p class="empty">No footage is waiting.</p>')+'</div></section></div><section class="panel" style="margin-top:var(--gap)"><h2>Rehearse</h2><p class="sub">Not approved yet. Read these through on the prompter, but hold off filming.</p><div style="margin-top:14px">'+(soon.slice(0,8).map(p=>row(p,btn('prompt','Rehearse','',{id:p.id}))).join('')+(soon.length>8?'<p class="sub" style="margin-top:12px">These are the next 8 of '+soon.length+'. Any script in Scripts can be rehearsed too.</p>':'')||'<p class="empty">No drafts are waiting.</p>')+'</div></section>';
+  return top('Film',film.length?plural(film.length,'script')+' ready to film, about '+C.clock(mins)+' of speaking.':'Nothing is ready to film yet.')+'<div class="two"><section class="panel"><h2>Film in one sitting</h2><p class="sub">Approved scripts, and shorts that need no compliance, in release order.</p><div style="margin-top:14px">'+(film.map(p=>row(p,btn('prompt','Prompter','go',{id:p.id}))).join('')||'<p class="empty">A script lands here once compliance approves it. A short that isn’t about tax lands here as soon as you mark its words final.</p>')+'</div></section><section class="panel"><h2>In the cut</h2><p class="sub">Filmed and waiting for you.</p><div style="margin-top:14px">'+(cut.map(p=>row(p,btn('cut','Cut is done','',{id:p.id}))).join('')||'<p class="empty">No footage is waiting.</p>')+'</div></section></div>'+(quick.length?'<section class="panel" style="margin-top:var(--gap)"><h2>Shorts you can film without compliance</h2><p class="sub">Read one, mark the words final, and it moves up to Film in one sitting. '+(quick.length>6?'These are the next 6 of '+quick.length+'.':'')+'</p><div style="margin-top:14px">'+quick.slice(0,6).map(p=>pieceItem(p)).join('')+'</div></section>':'')+'<section class="panel" style="margin-top:var(--gap)"><h2>Rehearse</h2><p class="sub">Not approved yet. Read these through on the prompter, but hold off filming.</p><div style="margin-top:14px">'+(soon.slice(0,8).map(p=>row(p,btn('prompt','Rehearse','',{id:p.id}))).join('')+(soon.length>8?'<p class="sub" style="margin-top:12px">These are the next 8 of '+soon.length+'. Any script in Scripts can be rehearsed too.</p>':'')||'<p class="empty">No drafts are waiting.</p>')+'</div></section>';
 };
 function prompter(p){
   const ready=['film','cut','ready'].includes(C.stage(p)),el=document.createElement('div');el.className='prompt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Prompter: '+p.title);
@@ -976,6 +1133,7 @@ VIEWS.brain=()=>{
   return top('Brain','What your scripts should know about you. “Copy for Claude” sends this along with the words.',b.sections.length?btn('copybrain','Copy it all'):'')+(b.sections.length?'<div class="brain"><nav class="panel" aria-label="Sections">'+b.sections.map(s=>'<a class="nav" style="padding:0 8px" href="#brain/'+esc(s.id)+'">'+esc(s.title)+'</a>').join('')+'</nav><div class="stack"><form class="make" data-form="tell"><label class="sr" for="tell">Tell it something new</label><input id="tell" name="line" placeholder="Tell it something new about you" autocomplete="off"><label class="sr" for="tellto">Section</label><select id="tellto" name="to">'+b.sections.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+'</option>').join('')+'</select><button class="btn go">Add</button></form><article class="panel doc">'+b.sections.map(s=>'<section id="b-'+esc(s.id)+'"><h2 class="h2">'+esc(s.title)+'</h2>'+(s.id==='never'?'<p class="sub">Scripts get checked for these.</p>':'')+s.lines.map((l,i)=>ui.brainEdit===s.id+':'+i?'<form data-form="bline" data-sec="'+esc(s.id)+'" data-line="'+i+'"><label class="sr" for="bl">Line</label><textarea class="edit" id="bl" name="line" rows="3">'+esc(l)+'</textarea><div class="row" style="margin:8px 0"><button class="btn go">Save</button>'+btn('bdel','Delete line','danger',{sec:s.id,line:i})+btn('bcancel','Cancel','text')+'</div></form>':'<button type="button" class="bline" data-act="bedit" data-key="'+esc(s.id)+':'+i+'">'+esc(l)+'</button>').join('')+(s.lines.length?'':'<p class="empty">Nothing here yet.</p>')+'</section>').join('')+'</article></div><aside class="panel"><h2>What changed</h2><div style="margin-top:10px">'+(ch.map((c,i)=>'<div class="check" style="grid-template-columns:1fr">'+(c.was?'<span class="was">'+esc(c.was)+'</span>':'')+(c.now?'<span>'+esc(c.now)+'</span>':'')+'<small class="sub">'+esc(b.sections.find(s=>s.id===c.section)?.title||'')+' · '+fmt(c.at.slice(0,10))+'</small></div>').join('')||'<p class="empty">Your last 20 edits show here.</p>')+'</div>'+(ch.length?btn('bundo','Undo the last one','text'):'')+'</aside></div>':'<section class="panel"><h2>Nothing in here yet</h2><p class="sub">Load your Herald file to fill it in, or start a blank one.</p><div class="row" style="margin-top:14px">'+btn('load','Choose the file','go')+btn('bstart','Start blank')+'</div></section>');
 };
 AFTER.brain=id=>{if(id)document.getElementById('b-'+id)?.scrollIntoView({block:'start'});$('#bl')?.focus({preventScroll:true});};
+function brainLine(f){const s=state.brain.sections.find(x=>x.id===f.dataset.sec),i=+f.dataset.line,l=f.elements.line.value.trim();if(!s||!l||l===s.lines[i])return false;brainChange(s.id,s.lines[i],l);s.lines[i]=l;return true;}
 function brainChange(sec,was,now){state.brain.changes.push({section:sec,was,now,at:new Date().toISOString()});state.brain.changes=state.brain.changes.slice(-20);}
 
 /* ── Files ── */
@@ -989,14 +1147,14 @@ async function openFile(file){
   if(!got.state)return finish(null,C.combineLibrary(library,got.library));
   if(C.isEmpty(state))return finish(got.state,got.library?C.combineLibrary(library,got.library):null,true);
   const m=C.combine(state,got.state),lib=got.library?C.combineLibrary(library,got.library):null,mine=plural(state.pieces.length,'script');
-  const d=sheet(m.added?'Add '+plural(m.added,'script')+'?':m.titled?'Update '+plural(m.titled,'title')+'?':m.notes?'Add your category notes?':'These scripts are already here','<div class="row">'+(m.added||m.titled||m.notes||lib&&lib.length>library.length?'<button class="btn go" value="add">'+(m.added?'Add them':m.titled?'Update them':m.notes?'Add them':'Add the library items')+'</button>':'')+'<button class="btn text" value="no">'+(m.added||m.titled||m.notes?'Cancel':'Close')+'</button></div><details><summary>Restoring a backup instead?</summary><p class="sub" style="margin:8px 0 12px">This swaps everything here for what’s in the file. Export your work first if you want a copy.</p><button class="btn danger" value="all">Replace everything</button></details>',(state.pieces.length?'You have '+mine+' here now. '+(m.titled?plural(m.titled,'title')+' will change to the new wording. The scripts, your edits and your dates stay as they are, and so does any title you changed yourself.':(state.pieces.length===1?'It stays':'They stay')+' as '+(state.pieces.length===1?'it is':'they are')+'.'):'Your Brain, posts and settings stay as they are.')+(m.kept?' '+plural(m.kept,'script')+' in the file '+(m.kept===1?'has':'have')+' different words from yours, and yours win.':''));
+  const d=sheet(m.added?'Add '+plural(m.added,'script')+'?':m.titled?'Update '+plural(m.titled,'title')+'?':m.labels?'Update '+plural(m.labels,'compliance label')+'?':m.notes?'Add your category notes?':'These scripts are already here','<div class="row">'+(m.added||m.titled||m.labels||m.notes||lib&&lib.length>library.length?'<button class="btn go" value="add">'+(m.added?'Add them':m.titled||m.labels?'Update them':m.notes?'Add them':'Add the library items')+'</button>':'')+'<button class="btn text" value="no">'+(m.added||m.titled||m.labels||m.notes?'Cancel':'Close')+'</button></div><details><summary>Restoring a backup instead?</summary><p class="sub" style="margin:8px 0 12px">This swaps everything here for what’s in the file. Export your work first if you want a copy.</p><button class="btn danger" value="all">Replace everything</button></details>',(state.pieces.length?'You have '+mine+' here now. '+(m.titled?plural(m.titled,'title')+' will change to the new wording. The scripts, your edits and your dates stay as they are, and so does any title you changed yourself.':(state.pieces.length===1?'It stays':'They stay')+' as '+(state.pieces.length===1?'it is':'they are')+'.'):'Your Brain, posts and settings stay as they are.')+(m.labels?' '+plural(m.labels,'script')+' will show why '+(m.labels===1?'it does or doesn’t':'they do or don’t')+' need compliance. Any call you made yourself stays.':'')+(m.kept?' '+plural(m.kept,'script')+' in the file '+(m.kept===1?'has':'have')+' different words from yours, and yours win.':''));
   d.addEventListener('close',()=>{if(d.returnValue==='add')finish(m.state,lib);if(d.returnValue==='all')finish(got.state,got.library||null,true);});
 }
 /* Say what arrived in the same words the tabs use. */
 function loaded(kept){
   const n=state.pieces.length,first=state.pieces.map(p=>p.day).filter(d=>d>=today()).sort()[0],row=(k,b,t)=>'<div class="item">'+ico(k)+'<span><strong>'+b+'</strong><small>'+t+'</small></span></div>';
   const d=sheet(n?'Your scripts are in':'Your library is in','<div class="where">'+(n?row('scripts',plural(n,'script')+' in your plan',tally()+'. In the Scripts tab'):'')+(first?row('calendar','Next one goes out '+fmt(first,{weekday:'long',month:'long',day:'numeric'}),'In the Calendar tab'):'')+(library.length?row('library',nf(library.length)+' library items','In the Library tab: older scripts, ideas, past posts and notes'+(kept?'':'. This browser won’t keep them after you close it.')):'')+'</div><div class="row">'+(n?'<button class="btn go" value="scripts">Show my scripts</button>':'<button class="btn go" value="library">Open the library</button>')+'<button class="btn text" value="no">Stay on this page</button></div>');
-  d.addEventListener('close',()=>{if(d.returnValue==='scripts'){Object.assign(ui,{stage:'all',pillar:'all',find:'',more:1});go('scripts');}if(d.returnValue==='library')go('library');});
+  d.addEventListener('close',()=>{if(d.returnValue==='scripts'){Object.assign(ui,{stage:'all',place:'all',pillar:'all',find:'',more:1});go('scripts');}if(d.returnValue==='library')go('library');});
 }
 const exportWork=full=>download('herald-'+(full?'everything-':'work-')+today()+'.json',JSON.stringify({app:'herald',type:'backup',exportedAt:new Date().toISOString(),state,...(full?{library}:{})}));
 
@@ -1012,15 +1170,18 @@ function inquirySheet(id){
   d.addEventListener('close',()=>{if(d.returnValue==='del')state.inquiries=state.inquiries.filter(x=>x.id!==id);else if(d.returnValue==='yes'){const v=k=>$('[name='+k+']',d).value,n={...q,id:id||C.uid('q'),date:v('date')||today(),heard:v('heard'),stage:v('stage'),why:v('why').trim(),helped:v('helped')};if(id)Object.assign(state.inquiries.find(x=>x.id===id),n);else state.inquiries.push(n);}else return;save();render();});
 }
 function liveSheet(p){
-  const l=p.live||{},ok=C.approved(p)||p.live&&!l.unreviewed;
-  const d=sheet('Save the live link','<label class="field">Link<input type="url" name="url" placeholder="https://" pattern="https://.*" required value="'+esc(l.url||'')+'"></label><div class="formgrid"><label class="field">Went live<input type="date" name="date" value="'+(l.date||today())+'" max="'+today()+'" required></label><label class="field">Views so far<input type="number" min="0" name="views" inputmode="numeric" value="'+(l.views??'')+'"></label></div><label class="field">Where does it send people?<input name="to" value="'+esc(l.to??state.settings.ctaUrl??'')+'" placeholder="Booking page, full episode, nothing"></label><div class="row"><button class="btn go" value="yes">Save</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>',ok?'':'There’s no approval on record for these words. You can still log a post that’s already out, and it will be marked.');
+  const l=p.live||{},ok=C.cleared(p)||p.live&&!l.unreviewed,own=ok&&!C.approved(p)&&!p.live;
+  const d=sheet('Save the live link','<label class="field">Link<input type="url" name="url" placeholder="https://" pattern="https://.*" required value="'+esc(l.url||'')+'"></label><div class="formgrid"><label class="field">Went live<input type="date" name="date" value="'+(l.date||today())+'" max="'+today()+'" required></label><label class="field">Views so far<input type="number" min="0" name="views" inputmode="numeric" value="'+(l.views??'')+'"></label></div><label class="field">Where does it send people?<input name="to" value="'+esc(l.to??state.settings.ctaUrl??'')+'" placeholder="Booking page, full episode, nothing"></label>'+(own&&KINDS[p.kind].video?'<label class="row"><input type="checkbox" required style="width:22px;height:22px;flex:none"> <span style="flex:1">My disclosure is at the end of the video.</span></label>':'')+'<div class="row"><button class="btn go" value="yes">Save</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>',ok?'':'There’s no approval on record for these words. You can still log a post that’s already out, and it will be marked.');
   d.addEventListener('close',()=>{if(d.returnValue!=='yes')return;const v=k=>$('[name='+k+']',d).value.trim(),u=C.link(v('url'));if(!u){toast('Use the full https link.');return;}p.live={url:u,date:v('date')||today(),views:v('views')===''?null:+v('views'),to:v('to'),...(ok?{}:{unreviewed:true})};if(save()){render();toast('Live. That one counts.');}});
 }
+/* Finish a half-typed field first, so its change is saved before the page turns. */
+const turn=n=>{const f=document.activeElement;if(f?.matches('input,select,textarea')&&!f.matches('#alltext,#line,#bl'))f.blur();history.go(n);};
 const ACT={
-  filter(d){ui.stage='all';ui.find='';ui.pillar=d.key;ui.more=1;go('scripts');},more(){ui.more++;render();},moreall(){ui.more=1e3;render();},libmore(){ui.libMore++;found();},shelf(d){ui.group=d.group;ui.query='';ui.libMore=1;const go1=route().id;if(go1)go('library');else render();$('#libg')?.scrollIntoView({block:'center'});},inplan(){ui.find=ui.query;ui.stage='all';ui.pillar='all';ui.more=1;go('scripts');},theme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('atlas.appearance.v1',n);}catch{}theme();render();},
+  navback:()=>turn(-1),navforward:()=>turn(1),
+  filter(d){ui.stage='all';ui.place='all';ui.find='';ui.pillar=d.key;ui.more=1;go('scripts');},more(){ui.more++;render();},moreall(){ui.more=1e3;render();},libmore(){ui.libMore++;found();},shelf(d){const go1=route().id;if(!go1)pushStop();ui.group=d.group;ui.query='';ui.libMore=1;if(go1)go('library');else render();$('#libg')?.scrollIntoView({block:'center'});},inplan(){ui.find=ui.query;ui.stage='all';ui.place='all';ui.pillar='all';ui.more=1;go('scripts');},theme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('atlas.appearance.v1',n);}catch{}theme();render();},
   guideoff(){guideShut=true;try{localStorage.setItem(GUIDE,'1');}catch{}render();toast('Hidden. Settings can bring it back.');},guideon(){guideShut=false;try{localStorage.removeItem(GUIDE);}catch{}SuiteSettings.close();if(route().page!=='home')go('home');else render();$('#guide')?.scrollIntoView({block:'start'});},
   load:pickFile,retry(){if(records?.retry?.()){notice='';state=C.clean(records.value);toast('Saved.');}render();},export:()=>exportWork(false),exportall:()=>exportWork(true),
-  open:d=>go('scripts/'+d.id),stage(d){ui.stage=d.stage;ui.pillar='all';ui.find='';ui.more=1;go('scripts');},
+  open:d=>go('scripts/'+d.id),stage(d){ui.stage=d.stage;ui.place='all';ui.pillar='all';ui.find='';ui.more=1;go('scripts');},
   later(d){const p=find(d.id);p.day=C.addDays(p.day||today(),7);save();render();toast('Moved to '+fmt(p.day)+'.');},
   fill:d=>place(d.kind,d.day),new:()=>place('episode',C.nextGap(state,today())?.day||today()),
   line(d){ui.edit=+d.line;render();},editall(){ui.edit='all';render();$('#alltext')?.focus();},noedit(){ui.edit=null;render();},
@@ -1032,9 +1193,15 @@ const ACT={
   versions(d){const p=find(d.id);const s=sheet('Earlier versions',[...p.versions].reverse().map((v,i)=>'<details class="panel"><summary>'+new Date(v.at).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'})+'</summary><p style="white-space:pre-wrap">'+esc(v.text)+'</p><button class="btn" value="'+(p.versions.length-1-i)+'" style="margin-top:12px">Bring this one back</button></details>').join('')+'<button class="btn text" value="no">Close</button>');s.addEventListener('close',()=>{const v=p.versions[+s.returnValue];if(s.returnValue===''||!v)return;keepVersion(p,'Before restoring');p.title=v.title;p.hook=v.hook;p.text=v.text;save();render();});},
   final(d){const p=find(d.id),ph=C.placeholders(p.text);if(ph.length){toast('Fill in '+ph[0]+' first.');return;}if(!C.figuresOK(p)){toast('Check the flagged figures first.');return;}p.final=today();save();render();},
   figures(d){find(d.id).figuresAt=today();save();render();},
-  send(d){const p=find(d.id);p.approval={status:'sent',sentAt:today(),hash:C.fingerprint(p)};save();render();},
-  changes(d){const p=find(d.id);p.approval=undefined;p.final=false;save();render();toast('Back to the words.');},
-  approve(d){const p=find(d.id),s=sheet('Record the approval','<label class="field">Reference or approver’s role<input name="ref" placeholder="For example: review ticket number"></label><label class="field">Approved on<input type="date" name="at" value="'+today()+'" max="'+today()+'" required></label><div class="row"><button class="btn go" value="yes">Record it</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>','This records an approval your firm already gave. It doesn’t replace their record.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;p.approval={status:'approved',sentAt:p.approval?.sentAt,at:$('[name=at]',s).value||today(),ref:$('[name=ref]',s).value.trim(),hash:C.fingerprint(p)};save();render();});},
+  pack:()=>makePack(sendList().ready.filter(p=>!ui.skip.has(p.id))),packone:d=>makePack([find(d.id)]),
+  kindcard(d){ui.place=ui.place===d.key?'all':d.key;ui.more=1;render();$('[data-act=kindcard][data-key="'+d.key+'"]')?.focus({preventScroll:true});},
+  places(d){Object.assign(ui,{stage:'all',pillar:'all',find:'',more:1,place:d.key});go('scripts');},
+  place(d){const p=find(d.id),a=new Set(C.placesOf(p));if(a.has(d.key)){if(a.size===1){toast('Keep at least one.');return;}a.delete(d.key);}else a.add(d.key);p.where=C.PLACES.filter(x=>a.has(x));save();render();$('[data-act=place][data-key="'+d.key+'"]')?.focus({preventScroll:true});},
+  nottax(d){const p=find(d.id);C.markTax(p,false,'','you');if(save()){render();toast(C.route(p).firm?'Saved. It still goes to compliance for another reason.':'Moved. No compliance step for this one.');}},
+  istax(d){const p=find(d.id);C.markTax(p,true,'You marked this as tax.','you');if(save()){render();toast('Moved. This one goes to compliance.');}},
+  send(d){const p=find(d.id);p.reviewNote=undefined;p.approval={status:'sent',sentAt:today(),hash:C.fingerprint(p)};save();render();},
+  changes(d){const p=find(d.id),s=sheet('What did they ask for?','<label class="field">Their note<textarea name="note" rows="4" placeholder="For example: soften the second line"></textarea></label><div class="row"><button class="btn go" value="yes">Save and fix the words</button><button class="btn text" value="no">Cancel</button></div>','The script goes back to draft words, with this note on it. Send it again when it’s fixed.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;p.reviewNote=$('[name=note]',s).value.trim()||undefined;p.approval=undefined;p.final=false;if(save()){go('scripts/'+p.id);toast('Back to the words.');}});},
+  approve(d){const all=d.id.split(' ').map(find).filter(Boolean),s=sheet(all.length>1?'Record '+all.length+' approvals':'Record the approval','<label class="field">Reference or approver’s role<input name="ref" placeholder="For example: review ticket number"></label><label class="field">Approved on<input type="date" name="at" value="'+today()+'" max="'+today()+'" required></label><div class="row"><button class="btn go" value="yes">Record it</button><button class="btn text" value="no" formnovalidate>Cancel</button></div>','This records an approval your firm already gave. It doesn’t replace their record.');s.addEventListener('close',()=>{if(s.returnValue!=='yes')return;for(const p of all)p.approval={status:'approved',sentAt:p.approval?.sentAt,at:$('[name=at]',s).value||today(),ref:$('[name=ref]',s).value.trim(),hash:C.fingerprint(p)};if(save()){render();if(all.length>1)toast(all.length+' approved.');}});},
   filmed(d){find(d.id).filmed=today();save();render();},cut(d){find(d.id).cut=today();save();render();toast('Ready to post.');},live:d=>liveSheet(find(d.id)),
   prompt:d=>prompter(find(d.id)),
   answerask(d){const p=C.piece('answer',{title:d.q,pillar:d.pillar,brief:'Answer this in your own words. Leave out names and anything that could identify a client.'});state.pieces.push(p);if(save()){go('scripts/'+p.id);toast('Started. Write your answer in the words box.');}},
@@ -1063,7 +1230,7 @@ const ACT={
   bdel(d){const s=state.brain.sections.find(x=>x.id===d.sec);brainChange(s.id,s.lines[+d.line],'');s.lines.splice(+d.line,1);ui.brainEdit=null;save();render();},
   bundo(){const c=state.brain.changes.pop(),s=state.brain.sections.find(x=>x.id===c.section);if(s){const i=c.now?s.lines.lastIndexOf(c.now):-1;if(c.now&&i>=0){if(c.was)s.lines[i]=c.was;else s.lines.splice(i,1);}else if(c.was&&!c.now)s.lines.push(c.was);}save();render();},
   bstart(){state.brain.sections=[['me','Me'],['audience','Who I’m talking to'],['voice','How I talk'],['stories','Stories I can use'],['rules','My rules'],['never','Never say']].map(([id,title])=>({id,title,lines:[]}));save();render();},
-  reset(){ask('Clear The Herald?','This removes the plan, approvals, results, Brain and library from this browser. Your other apps are not touched. Export first if you want a copy.','Clear it all',async()=>{state=C.blank();try{localStorage.removeItem(C.KEY);}catch{}try{await dbRun('readwrite',s=>s.delete('library'));}catch{}location.hash='';location.reload();},true);}
+  reset(){ask('Clear The Herald?','This removes the plan, approvals, results, Brain and library from this browser. Your other apps are not touched. Export first if you want a copy.','Clear it all',async()=>{state=C.blank();try{localStorage.removeItem(C.KEY);}catch{}try{await dbRun('readwrite',s=>s.delete('library'));}catch{}nav.views={};Object.assign(ui,{find:'',query:''});location.hash='';location.reload();},true);}
 };
 const pieceOf=el=>find(el.closest('[data-piece]')?.dataset.piece);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();ACT[b.dataset.act]?.(b.dataset,b);});
@@ -1072,19 +1239,21 @@ document.addEventListener('submit',e=>{
   if(f==='make'){const t=v('q'),kind=v('kind');if(!t){$('#make').focus();return;}const p=C.piece(kind,{title:t,day:null});state.pieces.push(p);ui.make='';if(save()){go('scripts/'+p.id);toast('Started. Give it a day when you’re ready.');}}
   if(f==='hook'){const p=pieceOf(e.target),h=v('hook');if(h){(p.hooks??=[]).push(h);p.hook=h;save();render();}}
   if(f==='tell'){const l=v('line');if(l){const s=state.brain.sections.find(x=>x.id===v('to'));s.lines.push(l);brainChange(s.id,'',l);save();render();$('#tell')?.focus();}}
-  if(f==='bline'){const s=state.brain.sections.find(x=>x.id===e.target.dataset.sec),i=+e.target.dataset.line,l=v('line');if(l&&l!==s.lines[i]){brainChange(s.id,s.lines[i],l);s.lines[i]=l;save();}ui.brainEdit=null;render();}
+  if(f==='bline'){if(brainLine(e.target))save();ui.brainEdit=null;render();}
 });
 document.addEventListener('input',e=>{if(e.target.id==='make'){ui.make=e.target.value;known();}if(e.target.id==='sfind'){ui.find=e.target.value;clearTimeout(found.s);found.s=setTimeout(()=>{const at=e.target.selectionStart;render();const f=$('#sfind');f?.focus({preventScroll:true});f?.setSelectionRange(at,at);},180);}if(e.target.id==='libq'){ui.query=e.target.value;ui.libMore=1;clearTimeout(found.t);found.t=setTimeout(found,120);}});
 document.addEventListener('change',e=>{
   const t=e.target;if(t.id==='makekind')ui.makeKind=t.value;
-  const c=t.dataset.change;if(c==='stage'){ui.stage=t.value;render();}if(c==='pillar'){ui.pillar=t.value;render();}if(c==='group'){ui.group=t.value;ui.libMore=1;found();}if(c==='slidepick')go('slides'+(t.value?'/'+t.value:''));
+  const c=t.dataset.change;if(c==='stage'){ui.stage=t.value;render();}if(c==='place'){ui.place=t.value;ui.more=1;render();}if(c==='span'){ui.span=t.value;render();}if(c==='skip'){ui.skip[t.checked?'delete':'add'](t.value);render();$('[data-change=skip][value="'+CSS.escape(t.value)+'"]')?.focus({preventScroll:true});}if(c==='pillar'){ui.pillar=t.value;render();}if(c==='group'){ui.group=t.value;ui.libMore=1;found();}if(c==='slidepick')go('slides'+(t.value?'/'+t.value:''));
   if(c==='setting'){state.settings[t.name]=t.name==='milestoneTarget'?Math.max(1,+t.value||1):t.value.trim();save();render();}
   if(c==='theme'){try{localStorage.setItem('atlas.appearance.v1',t.value);}catch{}theme();if(route().page==='home')wallMap();}
   if(t.dataset.slide){const p=pieceOf(t);p.slides[+t.dataset.slide]=t.value.trim();save();render();}
   const f=t.dataset.field;if(f&&f!=='text'){const p=pieceOf(t);if(!p)return;if(f==='title')p.title=t.value.replace(/\s*\n\s*/g,' ').trim();else if(f==='day')p.day=t.value||null;else if(f==='kind')p.kind=t.value;else p.minutes[f.split('.')[1]]=Math.max(0,+t.value||0);save();render();}
 });
 document.addEventListener('error',e=>{if(e.target.matches?.('.thumb img'))e.target.remove();},true);
-addEventListener('hashchange',()=>{ui.edit=null;ui.brainEdit=null;render();});
+addEventListener('hashchange',arrive);addEventListener('popstate',arrive);addEventListener('pagehide',keepNav);
+/* "All scripts" goes back to the list you came from, at the same place, when that was the last stop. */
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-up]');if(a&&nav.i&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&nav.views[spot(nav.i-1)]?.h===a.getAttribute('href')){e.preventDefault();ACT.navback();}});
 addEventListener('resize',()=>{const pg=route().page;if(pg==='results')AFTER.results();if(pg==='home')wallMap();});
 addEventListener('storage',e=>{if(e.key===C.KEY&&records?.changed(e.newValue)&&!ui.edit&&ui.edit!==0&&!$('dialog[open]')){records=window.AtlasRecords.open(C.KEY,{validate:v=>{C.clean(v);}});if(records.value)state=C.clean(records.value);render();}if(e.key==='atlas.appearance.v1')theme();});
 function theme(){let p='system';try{p=localStorage.getItem('atlas.appearance.v1')||'system';}catch{}const r=document.documentElement;r.dataset.theme=r.dataset.atlasTheme=p==='dark'||p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
@@ -1095,8 +1264,8 @@ const input=(name,label,ph='',type='text')=>'<label class="field" style="width:1
 SuiteSettings.useSheet(()=>{let pref='system';try{pref=localStorage.getItem('atlas.appearance.v1')||'system';}catch{}
   return SuiteSettings.html({customize:input('name','Your first name')+input('goal','What success means','For example: one new household a month')+input('milestone','First milestone','For example: one qualified inquiry')+input('milestoneTarget','How many','1','number')+input('cta','Your invitation (last slide)')+input('ctaUrl','Where posts send people','https://')+'<label class="field" style="width:100%">Appearance<select data-change="theme">'+['system','light','dark'].map(v=>'<option value="'+v+'"'+(v===pref?' selected':'')+'>'+v[0].toUpperCase()+v.slice(1)+'</option>').join('')+'</select></label>',
   backup:btn('export','Export my work')+btn('exportall','Export work and library')+btn('load','Add a Herald file')+btn('guideon','Show where everything is')+'<p class="suite-settings-fine">Atlas’s backup includes your work. The library itself is '+(library.length?nf(library.length)+' items, so keep your Herald file somewhere safe.':'not loaded in this browser.')+(libraryNote?' '+esc(libraryNote):'')+' Clearing browsing data removes both.</p>',reset:btn('reset','Clear The Herald')},{app:'The Herald',notes:{customize:'Your goal, your invitation and how this looks.'}});});
-document.body.insertAdjacentHTML('afterbegin','<header class="masthead"><div><a class="round" href="index.html" aria-label="All dashboards">'+ico('atlas')+'</a><a class="brand" href="#home">'+ico('desk')+'<span><b>The Herald</b><small id="where"></small></span></a>'+btn('new','New piece','go newtop')+'<button type="button" class="round new" data-act="new" aria-label="New piece">'+ico('plus')+'</button><button type="button" class="round" data-suite-settings-open aria-label="Settings">'+ico('gear')+'</button><button type="button" class="round" data-act="theme" aria-label="Switch between light and dark">'+ico('theme')+'</button></div></header>');
-$('main').insertAdjacentHTML('afterend','<nav class="dock" aria-label="Main">'+PAGES.map(([k,n])=>'<a data-nav="'+k+'" class="'+(['film','slides','brain'].includes(k)?'wide':'')+'" href="#'+k+'">'+ico(k==='home'?'desk':k)+n+'</a>').join('')+'</nav>');
+document.body.insertAdjacentHTML('afterbegin','<header class="masthead"><div><a class="round" href="index.html" aria-label="All dashboards">'+ico('atlas')+'</a><div class="hist" role="group" aria-label="Page history"><button type="button" data-act="navback" aria-label="Back" title="Back" disabled>'+ico('back')+'</button><button type="button" data-act="navforward" aria-label="Forward" title="Forward" disabled>'+ico('forward')+'</button></div><a class="brand" href="#home">'+ico('desk')+'<span><b>The Herald</b><small id="where"></small></span></a>'+btn('new','New piece','go newtop')+'<button type="button" class="round new" data-act="new" aria-label="New piece">'+ico('plus')+'</button><button type="button" class="round" data-suite-settings-open aria-label="Settings">'+ico('gear')+'</button><button type="button" class="round" data-act="theme" aria-label="Switch between light and dark">'+ico('theme')+'</button></div></header>');
+$('main').insertAdjacentHTML('afterend','<nav class="dock" aria-label="Main">'+PAGES.map(([k,n])=>'<a data-nav="'+k+'" class="'+(['review','film','slides','brain'].includes(k)?'wide':'')+'" href="#'+k+'">'+ico(k==='home'?'desk':k)+n+'</a>').join('')+'</nav>');
 
 /* ── Light: the suite's HUD base draws the field, frame and rings; the horn is The Herald's own ── */
 const hud=window.AtlasHUDCore?.engine({title:'The Herald',tagline:'',bootKey:'herald:hud-boot',tilt:'.signal'});
@@ -1137,7 +1306,7 @@ function horn(){
   hornRaf=requestAnimationFrame(draw);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route().page==='home')horn();});
-loadLibrary().then(render);
+loadLibrary().then(start);
 })();
 </script>
 </body>

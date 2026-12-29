@@ -7,7 +7,7 @@ import {createBackup,parseBackup} from '../../shared/atlas-vault-core.mjs';
 
 const html=readFileSync(new URL('../../the-herald.html',import.meta.url),'utf8');
 const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('root.HeraldCore'));
-const context=vm.createContext({URL,console});vm.runInContext(source,context);
+const context=vm.createContext({URL,console,TextEncoder});vm.runInContext(source,context);
 const C=context.HeraldCore,plain=v=>JSON.parse(JSON.stringify(v));
 
 test('one library entry fills the whole week with linked drafts',()=>{
@@ -123,4 +123,36 @@ test('a newer file updates a title it replaces, and leaves any title you changed
   assert.deepEqual([by.a.title,by.a.was,by.a.text,by.a.filmed],['New a?','Old a','Mine.',true]);
   assert.deepEqual(['b','c','d','e'].map(k=>by[k].title),['My own title','Old c','Old d','Old e']);
   assert.equal(cur.pieces[0].title,'Old a');assert.equal(C.combine(m.state,add).titled,0);
+});
+
+test('long videos and tax shorts go to compliance, and other shorts skip it',()=>{
+  const at=(kind,text,o={})=>C.piece(kind,{title:'Beds',text,final:true,...o}),route=p=>C.route(p).key;
+  assert.equal(route(at('episode','Dig a hole.')),'long');assert.equal(route(at('story','Dig a hole.')),'own');assert.equal(route(at('answer','The tax on seeds went up.')),'tax');
+  assert.equal(route(at('answer','Dig. '.repeat(500))),'long','a short that runs long counts as long');
+  assert.equal(route(at('story','Dig a hole.',{brief:'A note.\nAsk your firm first. It names a seed company.'})),'ask');
+  assert.equal(C.stage(at('story','Dig a hole.')),'film');assert.equal(C.stage(at('episode','Dig a hole.')),'review');assert.equal(C.stage(at('answer','The tax on seeds went up.')),'review');
+  // Written posts skip it, unless one carries its own flag for the firm.
+  assert.equal(C.stage(at('linkedin','Seed tax rose.')),'ready');assert.equal(C.stage(at('linkedin','Dig.',{brief:'Ask your firm first. It names a seed company.'})),'review');
+});
+
+test('a call that a script is not about tax covers only the lines it was made on',()=>{
+  const p=C.piece('answer',{title:'Beds',text:'Write down your pay after tax. Then dig.'});assert(C.route(p).firm);
+  C.markTax(p,false,'','you');assert(!C.route(p).firm);p.text+=' Now dig twice.';assert(!C.route(p).firm);
+  p.text+=' Claim the seeds as a deduction.';assert(C.route(p).firm,'a new tax line asks again');
+  C.markTax(p,true,'','you');p.text='Dig.';assert(C.route(p).firm,'a yes stays until it is changed');
+});
+
+test('a file adds compliance labels without touching words or your own calls',()=>{
+  const cur=C.blank(),add=C.blank(),mk=(id,o={})=>({...C.piece('answer',{title:id,text:'Pay after tax.'}),id,...o});
+  cur.pieces=[mk('a'),mk('b',{tax:{is:true,why:'Mine',seen:[],by:'you'}}),mk('c',{text:'Tax I added.'})];
+  add.pieces=['a','b','c'].map(id=>{const p=mk(id);C.markTax(p,false);return p;});
+  const n=C.combine(cur,add);assert.equal(n.labels,1);assert(!C.route(n.state.pieces[0]).firm);assert.equal(n.state.pieces[1].tax.why,'Mine');assert(C.route(n.state.pieces[2]).firm,'changed words keep the safe answer');
+  assert.equal(n.state.pieces[2].text,'Tax I added.');assert.equal(C.combine(n.state,add).labels,0,'loading it again changes nothing');
+});
+
+test('the review document holds the exact words and opens as a Word file',()=>{
+  const p=C.piece('episode',{title:'Beds & borders',text:'Dig <deep>.\n\nThen water.',day:'2027-05-03',src:{id:'G'}});
+  const blocks=C.reviewBlocks([p],new Map([['G',{parts:[['Facts, numbers and sources','Private note\n\nPages\nGarden guide: https://example.com']]}]]),'Sample','May 1');
+  const text=blocks.map(b=>b[1]).join('\n');assert(text.includes('Dig <deep>.'));assert(text.includes('Garden guide'));assert(!text.includes('Private note'));assert(text.includes('always go to compliance'));
+  const zip=Buffer.from(C.docx(blocks));assert.equal(zip.readUInt32LE(0),0x04034b50);assert.equal(zip.readUInt32LE(zip.length-22),0x06054b50);assert(zip.includes('Dig &lt;deep&gt;.'));assert(zip.includes('word/document.xml'));
 });
