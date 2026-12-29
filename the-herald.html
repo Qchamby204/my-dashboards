@@ -769,12 +769,12 @@ const SHELF={notes:['Notes for your plan','Shot lists, titles, captions and sour
 /* ── Routing ── */
 const route=()=>{const [asked,...id]=location.hash.slice(1).split('/'),page=MOVED[asked]||asked;return {page:PAGES.some(p=>p[0]===page)?page:'home',id:decodeURIComponent(id.join('/')||'')};};
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h;};
-const ui={fold:new Set(),skip:new Set(),form:'all',place:'all',span:'14',find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,sort:'date',all:false};
+const ui={fold:new Set(),skip:new Set(),form:'all',place:'all',span:'14',sendFrom:'',sendTo:'',find:'',pillar:'all',more:1,libMore:1,query:'',group:'All',stage:'all',month:today().slice(0,7),day:today(),edit:null,brainEdit:null,sort:'date',all:false};
 const show=(o={})=>Object.assign(ui,{form:'all',place:'all',stage:'all',pillar:'all',find:'',more:1},o);
 let lastPage='';
 /* Back and forward. These are the browser's own history, so its buttons, a swipe and ours always agree.
    Each stop remembers its filters and how far down it was. */
-const NAV='herald:nav',KEEP=['find','stage','pillar','place','form','span','more','query','group','libMore','month','day','pick','sort','all'];
+const NAV='herald:nav',KEEP=['find','stage','pillar','place','form','span','sendFrom','sendTo','more','query','group','libMore','month','day','pick','sort','all'];
 let nav={run:'',i:0,last:{},views:{}},shown='';
 const spot=(i=nav.i)=>nav.run+':'+i;
 const snap=()=>{nav.views[spot()]={...nav.views[spot()],h:shown,ui:Object.fromEntries(KEEP.map(k=>[k,ui[k]]))};};
@@ -846,13 +846,13 @@ VIEWS.home=()=>{
   const greet=(h<12?'Morning':h<17?'Afternoon':'Evening')+(name?', '+name:''),first=state.pieces.filter(p=>!p.live&&p.day>=t).map(p=>p.day).sort()[0];
   const signal='<section class="panel signal night"><div><p class="mono">'+fmt(t,{weekday:'long',month:'long',day:'numeric'})+'</p><h1 tabindex="-1">'+esc(greet)+'</h1>'+clockLine('Live')+'</div><div class="stage" data-reactor data-arcs="'+esc(JSON.stringify(STAGES.slice(1).map(([k,n],i)=>['k'+(i+1),n,k==='posted'?done:c[k],total||1])))+'"><canvas id="horn" aria-hidden="true"></canvas></div><p class="score"><b>'+nf(done)+'<i> / '+nf(total)+'</i></b><span>'+(total?'Posted'+(first?'. Next goes out '+fmt(first):''):'Nothing planned yet')+'</span></p><div class="tiles">'+STAGES.filter(([k])=>k!=='idea'||c.idea).map(([k,n],i,a)=>{const x=k==='posted'?done:c[k];return '<button type="button" class="tile k'+(i+1+(a.length<5))+'" style="--p:'+(total?x/total*100:0)+'" data-act="stage" data-stage="'+k+'">'+n+'<em>'+nf(x)+'</em></button>';}).join('')+'</div></section>';
   if(blank)return '<div class="stack"><div class="desk first">'+loadCard()+signal+'</div></div>';
-  const {ready}=sendList(),wait=state.pieces.filter(sentNow),film=queue('film'),post=queue('ready'),mine=state.pieces.filter(C.needs),span={7:'week',14:'two weeks',28:'four weeks'}[ui.span];
+  const {ready}=sendList(),wait=state.pieces.filter(sentNow),film=queue('film'),post=queue('ready'),mine=state.pieces.filter(C.needs),span=spanName(),later=firmList().some(p=>!sentNow(p));
   const card=(n,title,sub,body,acts)=>'<section class="panel stepcard" aria-labelledby="st'+n+'"><header><b aria-hidden="true">'+n+'</b><div><h2 id="st'+n+'">'+title+'</h2><p class="sub">'+sub+'</p></div></header>'+body+(acts?'<div class="row">'+acts+'</div>':'')+'</section>';
   const all=(k,n)=>n>3?btn('stage','See all '+nf(n),'text',{stage:k}):'';
   return '<div class="stack">'+olderNote()+'<div class="desk">'+signal+'<div class="stack">'+
-    card(1,'Get approved',ready.length?plural(ready.length,'script')+(span?' to send for the next '+span:' to send')+'. One button puts them in one document.':wait.length?'Nothing else to send for the next '+(span||'while')+'.':'Nothing to send right now.',
+    card(1,'Get approved',ready.length?plural(ready.length,'script')+(span?' to send for '+span:' to send')+'. One button puts them in one document.':later&&span?'Nothing'+(wait.length?' else':'')+' to send for '+span+'.':'Nothing'+(wait.length?' else':'')+' to send right now.',
       wait.length?'<div class="do"><p>'+plural(wait.length,'script')+' waiting for an answer<small>Tell The Herald when compliance replies.</small></p><a class="btn'+(ready.length?'':' go')+'" href="#review">Record the answer</a></div>':'',
-      (ready.length?btn('packnext','Make the document','go')+'<a class="btn" href="#review">Choose which ones</a>':''))+
+      (ready.length?btn('packnext','Make the document','go')+'<a class="btn" href="#review">Choose which ones</a>':later?'<a class="btn" href="#review">Choose other dates</a>':''))+
     card(2,'Film',film.length?'Next up. These don’t need compliance, or already have it.':'Nothing to film. Approved scripts land here.',film.slice(0,3).map(p=>todo(p,btn('film','Film it','go',{id:p.id}))).join(''),all('film',c.film))+
     card(3,'Post',post.length?'Post it, then save the link so it counts.':'Nothing to post yet. Filmed videos land here.',post.slice(0,3).map(p=>todo(p,postBtn(p))).join(''),all('ready',c.ready))+
     (mine.length?'<section class="panel"><div class="row" style="justify-content:space-between"><div><h2 class="h2">'+plural(mine.length,'script')+' '+(mine.length===1?'needs':'need')+' something from you</h2><p class="sub">A missing link, a fact to check, or a story to confirm.</p></div>'+btn('stage','Show them','',{stage:'needs'})+'</div></section>':'')+
@@ -1043,15 +1043,26 @@ AFTER.calendar=()=>{
 const firmList=()=>state.pieces.filter(p=>!p.live&&!C.approved(p)&&C.route(p).firm).sort(C.inOrder);
 const sentNow=p=>p.approval?.status==='sent'&&!C.approvalLapsed(p);
 const cantSend=p=>!p.text.trim()?'Needs words first.':C.needs(p);
-function sendList(){const from=today(),until=ui.span==='all'?'9999':C.addDays([from,firmList().find(p=>!sentNow(p)&&p.day>=from)?.day||from].sort().pop(),+ui.span-1);const a=firmList().filter(p=>!sentNow(p)&&(ui.span==='all'||(p.day||'9999')<=until));return {ready:a.filter(p=>!cantSend(p)),stuck:a.filter(cantSend)};}
+/* A stretch counts from the next script that has to go. Chosen dates mean exactly those dates, in either order. */
+const firstDue=()=>[today(),firmList().find(p=>!sentNow(p)&&p.day>=today())?.day||today()].sort().pop();
+const between=()=>ui.sendFrom&&ui.sendTo&&ui.sendFrom>ui.sendTo?[ui.sendTo,ui.sendFrom]:[ui.sendFrom,ui.sendTo];
+const spanName=()=>{if(ui.span==='dates'){const [a,b]=between();return a&&b?a===b?fmt(a):fmt(a)+' to '+fmt(b):a?fmt(a)+' onward':b?'dates up to '+fmt(b):'';}return {7:'the next week',14:'the next two weeks',28:'the next four weeks'}[ui.span]||'';};
+function sendList(){
+  const [from,to]=between(),until=C.addDays(firstDue(),(+ui.span||1)-1),a=firmList().filter(p=>!sentNow(p)&&(ui.span==='all'||(ui.span==='dates'?C.matches(p,{from,to}):(p.day||'9999')<=until)));
+  return {ready:a.filter(p=>!cantSend(p)),stuck:a.filter(cantSend)};
+}
 VIEWS.review=()=>{
-  const wait=state.pieces.filter(p=>!p.live&&sentNow(p)),{ready,stuck}=sendList(),on=ready.filter(p=>!ui.skip.has(p.id));
-  const pick=(p,box)=>'<div class="pickrow"><label>'+(box?'<input type="checkbox" data-change="skip" value="'+esc(p.id)+'"'+(ui.skip.has(p.id)?'':' checked')+'>':'<i></i>')+'<span><strong>'+esc(p.title)+'</strong><small>'+KINDS[p.kind].short+(p.day?' · '+fmt(p.day):'')+(box&&C.route(p).key==='long'?'':' · '+esc(box?C.route(p).why:cantSend(p)))+'</small></span></label><a class="btn" href="#scripts/'+esc(p.id)+'" aria-label="Read: '+esc(p.title)+'">Read</a></div>';
+  const wait=state.pieces.filter(p=>!p.live&&sentNow(p));
   const batches=new Map();for(const p of wait)(batches.get(p.approval.sentAt)||batches.set(p.approval.sentAt,[]).get(p.approval.sentAt)).push(p);
   return top('Compliance',state.pieces.length?'Every long video goes, and any short about tax. '+nf(firmList().length)+' to clear in all.':'Load your Herald file to start.','<a class="btn" data-up href="#home">Back to To do</a>')+(state.pieces.length?(wait.length?'<section class="panel"><h2>Waiting for an answer</h2>'+([...batches].map(([d,a])=>'<div style="margin-top:14px"><p class="sub">Sent '+fmt(d,{weekday:'long',month:'long',day:'numeric'})+' · '+plural(a.length,'script')+'</p>'+(a.length>1?'<div class="row" style="margin:8px 0 10px">'+btn('approve','All '+a.length+' approved','go',{id:a.map(p=>p.id).join(' ')})+'</div>':'')+a.map(p=>'<div class="item" style="grid-template-columns:minmax(0,1fr)"><a href="#scripts/'+esc(p.id)+'" style="color:inherit;padding:11px 0"><strong>'+esc(p.title)+'</strong></a><div class="row">'+btn('approve','Approved',a.length>1?'':'go',{id:p.id})+btn('changes','Changes needed','text',{id:p.id})+'</div></div>').join('')+'</div>').join(''))+'</section>':'')+
-    '<section class="panel" style="margin-top:var(--gap)"><h2>Send the next batch</h2><p class="sub">Untick anything you don’t want in this one. The button makes one Word document with the exact words, the reason and the sources. You send it the way you normally do.</p><label class="field" style="max-width:320px;margin:14px 0">How far ahead<select data-change="span">'+[['7','The first week'],['14','The first two weeks'],['28','The first four weeks'],['all','Everything']].map(([v,n])=>'<option value="'+v+'"'+(v===ui.span?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
-    (ready.length?'<div class="row" style="margin-bottom:14px">'+(on.length?btn('pack','Make the document · '+plural(on.length,'script'),'go'):'<p class="sub">Tick at least one.</p>')+'</div>'+ready.map(p=>pick(p,true)).join(''):'<p class="empty">Nothing in this stretch is ready to send.</p>')+
-    (stuck.length?'<details style="margin-top:14px"'+(ready.length?'':' open')+'><summary>Not ready to send · '+stuck.length+'</summary><p class="sub" style="margin:8px 0">Each one needs something from you first. Open it to see what.</p>'+stuck.map(p=>pick(p,false)).join('')+'</details>':'')+'</section>':'');
+    '<section class="panel" style="margin-top:var(--gap)"><h2>Send the next batch</h2><p class="sub">Untick anything you don’t want in this one. The button makes one Word document with the exact words, the reason and the sources. You send it the way you normally do.</p><label class="field" style="max-width:320px;margin:14px 0">How far ahead<select data-change="span">'+[['7','The first week'],['14','The first two weeks'],['28','The first four weeks'],['all','Everything'],['dates','Choose dates']].map(([v,n])=>'<option value="'+v+'"'+(v===ui.span?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+(ui.span==='dates'?'<div class="formgrid two" style="max-width:420px;margin-bottom:14px">'+[['sendFrom','From'],['sendTo','To']].map(([k,n])=>'<label class="field">'+n+'<input type="date" data-change="'+k+'" value="'+ui[k]+'"></label>').join('')+'</div>':'')+
+    '<div id="batch">'+batch()+'</div></section>':'');
+};
+function batch(){
+  const {ready,stuck}=sendList(),on=ready.filter(p=>!ui.skip.has(p.id));
+  const pick=(p,box)=>'<div class="pickrow"><label>'+(box?'<input type="checkbox" data-change="skip" value="'+esc(p.id)+'"'+(ui.skip.has(p.id)?'':' checked')+'>':'<i></i>')+'<span><strong>'+esc(p.title)+'</strong><small>'+KINDS[p.kind].short+(p.day?' · '+fmt(p.day):'')+(box&&C.route(p).key==='long'?'':' · '+esc(box?C.route(p).why:cantSend(p)))+'</small></span></label><a class="btn" href="#scripts/'+esc(p.id)+'" aria-label="Read: '+esc(p.title)+'">Read</a></div>';
+  return (ready.length?'<div class="row" style="margin-bottom:14px">'+(on.length?btn('pack','Make the document · '+plural(on.length,'script'),'go'):'<p class="sub">Tick at least one.</p>')+'</div>'+ready.map(p=>pick(p,true)).join(''):'<p class="empty">Nothing in this stretch is ready to send.</p>')+
+    (stuck.length?'<details style="margin-top:14px"'+(ready.length?'':' open')+'><summary>Not ready to send · '+stuck.length+'</summary><p class="sub" style="margin:8px 0">Each one needs something from you first. Open it to see what.</p>'+stuck.map(p=>pick(p,false)).join('')+'</details>':'');
 };
 /* On a phone this opens the share sheet, so a file can go to Files, Mail or anywhere else. False means you backed out. */
 async function saveFile(file,blob,type){
@@ -1270,7 +1281,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='sfind'){ui.find=e.target.value;clearTimeout(found.s);found.s=setTimeout(()=>{const at=e.target.selectionStart;render();const f=$('#sfind');f?.focus({preventScroll:true});f?.setSelectionRange(at,at);},180);}if(e.target.id==='libq'){ui.query=e.target.value;ui.libMore=1;clearTimeout(found.t);found.t=setTimeout(found,120);}});
 document.addEventListener('change',e=>{
-  const t=e.target;const c=t.dataset.change;if(c==='stage'){ui.stage=t.value;ui.more=1;render();}if(c==='place'){ui.place=t.value;ui.more=1;render();}if(c==='span'){ui.span=t.value;render();}if(c==='skip'){ui.skip[t.checked?'delete':'add'](t.value);render();$('[data-change=skip][value="'+CSS.escape(t.value)+'"]')?.focus({preventScroll:true});}if(c==='pillar'){ui.pillar=t.value;ui.more=1;render();}if(c==='group'){ui.group=t.value;ui.libMore=1;found();}if(c==='slidepick')go('slides'+(t.value?'/'+t.value:''));
+  const t=e.target;const c=t.dataset.change;if(c==='stage'){ui.stage=t.value;ui.more=1;render();}if(c==='place'){ui.place=t.value;ui.more=1;render();}if(c==='span'){ui.span=t.value;if(t.value==='dates'&&!ui.sendFrom&&!ui.sendTo){ui.sendFrom=firstDue();ui.sendTo=C.addDays(ui.sendFrom,13);}render();$('[data-change=span]')?.focus({preventScroll:true});}if(c==='sendFrom'||c==='sendTo'){if(t.value&&!C.isDay(t.value))return;ui[c]=t.value;$('#batch').innerHTML=batch();snap();}if(c==='skip'){ui.skip[t.checked?'delete':'add'](t.value);render();$('[data-change=skip][value="'+CSS.escape(t.value)+'"]')?.focus({preventScroll:true});}if(c==='pillar'){ui.pillar=t.value;ui.more=1;render();}if(c==='group'){ui.group=t.value;ui.libMore=1;found();}if(c==='slidepick')go('slides'+(t.value?'/'+t.value:''));
   if(c==='setting'){state.settings[t.name]=t.name==='milestoneTarget'?Math.max(1,+t.value||1):t.value.trim();save();render();}
   if(c==='theme'){try{localStorage.setItem('atlas.appearance.v1',t.value);}catch{}theme();if(route().page==='results')wallMap();}
   if(t.dataset.slide){const p=pieceOf(t);p.slides[+t.dataset.slide]=t.value.trim();save();render();}
