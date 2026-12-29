@@ -210,11 +210,11 @@ test('asynchronous draft saving remains pending until the latest queued write is
 });
 
 // Keep the production catalogue and five-value model for reward regressions.
-test('first saved day updates all five values and queues Season Opens after durable save',async()=>{
+test('first saved day updates every active value and queues Season Opens after durable save',async()=>{
  const h=await boot({realModel:true,nowISO:'2026-09-08T19:00:00-05:00'});
  assert.equal(h.legacyError,undefined);
  h.run('HABITS.forEach(k=>state.draft[k]=1)');await h.api.saveDay();
- assert.equal(h.run('compute(state.days,state.goals).pillars.filter(p=>p.exact>0).length'),5);
+ assert.equal(h.run('compute(state.days,state.goals).pillars.filter(p=>p.exact>0).map(p=>p.key).join()'),'HEALTH,GROWTH,DISCIPLINE,CONNECTION');
  assert(h.run('state.achvQueue.some(a=>a.name==="Season Opens")'));
  assert.match(h.node('app').textContent,/Achievement unlocked|Level Up/);
 });
@@ -241,8 +241,8 @@ test('prior saved entries recover earned achievements on reload without a new sa
  assert(h.run('ACHV.find(a=>a.name==="First Reflection").test(compute(state.days,state.goals))'));
  assert.equal(h.storage.get(S),JSON.stringify(rows));assert.equal(h.run('state.achvQueue.length'),0);
  const earned=h.run('ACHV.filter(a=>a.test(compute(state.days,state.goals))).length');h.clickText(earned+' achievements');assert.equal(h.node('ledger-view-achievements').hidden,false);
- assert.equal(h.node('app').querySelectorAll('[data-act="relic"]').length,90);
- assert.match(h.node('ledger-view-achievements').textContent,/of 90 earned/);assert.doesNotMatch(h.node('ledger-view-achievements').textContent,/LinkedIn|hours of sleep/);
+ assert.equal(h.node('app').querySelectorAll('[data-act="relic"]').length,75);
+ assert.match(h.node('ledger-view-achievements').textContent,/of 75 earned/);assert.doesNotMatch(h.node('ledger-view-achievements').textContent,/LinkedIn|hours of sleep/);
 });
 test('streak award uses the longest calendar streak and survives a later gap',async()=>{
  const rows=Array.from({length:7},(_,i)=>({date:'2026-09-'+String(i+8).padStart(2,'0'),units:{Read:1}})),h=await boot({realModel:true,nowISO:'2026-09-20T19:00:00-05:00',records:{[S]:JSON.stringify(rows)}});
@@ -313,7 +313,7 @@ test('opening Life Ledger adds no guardrail or intervention records',async()=>{
   h.run("state.logMode="+JSON.stringify(mode)+";render()");
   assert.equal(h.node('ledger-screen-fold'),undefined);
   assert.equal(h.node('screen-guardrail'),undefined);
-  assert(h.run('HABITS.includes("No Social Media")'));
+  assert.equal(h.run('HABITS.includes("No Social Media")'),false);
  }
 });
 
@@ -323,7 +323,6 @@ test('existing guardrails survive edits made through the separate reset controls
  h.node('ledger-quick-reset').click();
  chooseScreen(h,'screen-reset-trigger','avoid');chooseScreen(h,'screen-reset-action','read');h.node('screen-reset-done').click();
  assert.deepEqual(screenDraft(h),{guardrail:'feeds',slips:[{trigger:'avoid',action:'read',recovered:true}]});
- assert.equal(h.run('state.draft["No Social Media"]'),0);
  assert.equal(h.run('state.days.length'),0);
 });
 
@@ -333,8 +332,8 @@ test('screen notes alone save without awarding a successful day; normal outcomes
  assert.equal(h.run('state.achvQueue.length'),0);assert.equal(h.run('compute(state.days,state.goals).habit["No Social Media"].total'),0);
  const rows=Array.from({length:29},(_,i)=>({date:'2026-09-'+String(i+1).padStart(2,'0'),units:{'No Social Media':1}}));
  const earned=await screenBoot({records:{[S]:JSON.stringify(rows),[C]:JSON.stringify({start:'2026-09-01',end:'2026-12-31'})}});
- earned.node('ledger-quick-reset').click();earned.node('screen-reset-done').click();earned.act('toggle',{habit:'No Social Media'});await earned.settle();await earned.api.saveDay();
- assert.equal(earned.run('compute(state.days,state.goals).habit["No Social Media"].total'),30);assert(earned.api.drafts.rhythm.earned.includes('30 Days Without Social Media'));
+ earned.node('ledger-quick-reset').click();earned.node('screen-reset-done').click();await earned.api.saveDay();
+ assert.equal(earned.run('compute(state.days,state.goals).habit["No Social Media"].total'),29);assert.equal(earned.run('ACHV.find(a=>a.name==="30 Days Without Social Media").test(compute(state.days,state.goals))'),false);
 });
 
 test('saving and undoing Screen Discipline preserve other units, notes, mood and season history',async()=>{
@@ -376,27 +375,23 @@ const clickLeisure=(h,text)=>{const b=h.node('ledger-leisure').querySelectorAll(
 test('screen time has a fixed daily limit without habit gating and legacy gaming stays unknown',async()=>{
  const h=await screenBoot({records:{[S]:JSON.stringify([{date:'2026-09-30',units:{},leisure:{gamingMinutes:40,readingDone:true}}])}});
  assert.equal(h.node('leisure-preview-meter').max,60);assert.equal(h.node('leisure-preview-meter').value,20);assert.match(h.node('leisure-preview-meta').textContent,/Total not confirmed/);assert.match(h.node('ledger-leisure').textContent,/Earlier gaming record: 40/);
- assert.doesNotMatch(h.node('ledger-leisure').textContent,/unlock|unearned|Reading Reset/);assert.equal(h.run('state.draft["No Social Media"]'),0);assert.equal(JSON.parse(h.storage.get(S))[0].leisure.gamingMinutes,40);
+ assert.doesNotMatch(h.node('ledger-leisure').textContent,/unlock|unearned|Reading Reset/);assert.equal(JSON.parse(h.storage.get(S))[0].leisure.gamingMinutes,40);
 });
 
-test('screen minutes never decide No Social Media and saving totals preserves other drafts',async()=>{
+test('screen minutes never decide a habit and saving totals preserves other drafts',async()=>{
  const h=await screenBoot();h.run('state.draft.Read=7;render()');
  for(const value of [59,60,61,0]){
   h.node('leisure-minutes').click();h.node('leisure-manual-minutes').value=String(value);h.document.querySelector('dialog.ledger-dialog form').emit('submit');await h.settle();
-  assert.equal(h.run('state.draft["No Social Media"]'),0);assert.equal(h.run('state.draft.Read'),7);
+  assert.equal(h.run('state.draft.Read'),7);
   const saved=JSON.parse(h.storage.get(S))[0];assert.deepEqual(saved.units,{});assert.equal(saved.leisure.screenMinutes,value);
   assert.equal(h.run('compute(state.days,state.goals).life.xp'),0);
  }
- h.act('toggle',{habit:'No Social Media'});await h.settle();
- assert.equal(h.run('compute(state.days,state.goals).habit["No Social Media"].total'),1);
- h.node('leisure-minutes').click();h.node('leisure-manual-minutes').value='90';h.document.querySelector('dialog.ledger-dialog form').emit('submit');await h.settle();
- assert.equal(JSON.parse(h.storage.get(S))[0].units['No Social Media'],1);
- await h.run('undoLast()');assert.equal(h.run('state.draftLeisure.screenMinutes'),0);assert.equal(h.run('state.draft.Read'),7);
+ await h.run('undoLast()');assert.equal(h.run('state.draftLeisure.screenMinutes'),61);assert.equal(h.run('state.draft.Read'),7);
 });
 
 test('retired habits keep historical XP without awarding social-free days or appearing in plans',async()=>{
  const rows=[{date:'2026-09-29',units:{'YouTube Strategy':1,'Board Work':30,'Screen Discipline':1}}];
- const plan={items:['Screen Discipline','YouTube Strategy','Board Work'].map((key,i)=>({key,name:key,emoji:'',minute:300+i*30}))};
+ const plan={items:['Screen Discipline','YouTube Strategy','Board Work','Read'].map((key,i)=>({key,name:key,emoji:'',minute:300+i*30}))};
  const drafts={selected:'2026-09-30',mode:'cards',days:{},rhythm:{focus:['Screen Discipline','Board Work'],earned:['Unplugged']},dayTimelines:{'2026-09-30':plan},dayTemplates:{m:{id:'m',name:'Morning',plan}}};
  const h=await screenBoot({records:{[S]:JSON.stringify(rows),[D]:JSON.stringify(drafts)}});
  h.run('userModel.moves["Board Work"]="GROWTH";rebuildModel();render()');
@@ -405,16 +400,30 @@ test('retired habits keep historical XP without awarding social-free days or app
  assert.equal(h.run('compute(state.days,state.goals).life.xp'),300);
  assert.equal(h.run('ACHV.find(a=>a.name==="30 Days Without Social Media").test(compute(state.days,state.goals))'),false);
  assert.equal(h.run('ACHV.find(a=>a.name==="Unplugged").test(compute(state.days,state.goals))'),true);
- assert.equal(h.run('window.LedgerRhythm.focus(HABITS,window.LedgerDays.drafts.rhythm).join()'),'No Social Media');
+ assert.equal(h.run('window.LedgerRhythm.focus(HABITS,window.LedgerDays.drafts.rhythm).join()'),'');
  assert.equal(h.run('compute(state.days,state.goals).habit["No Social Media"].total'),0);
  assert.equal(h.run('compute(state.days,state.goals).habit["YouTube Strategy"].total'),1);
  assert.equal(h.storage.get(S),JSON.stringify(rows));
  h.run('window.LedgerDayTimeline={...window.LedgerDayTimeline,unmount(){},mount(el,api){window.planner=api}}');
  h.node('ledger-nav-timeline').click();
  for(const source of ['window.planner.read("2026-09-30")','window.planner.templates()[0].plan']){
-  assert.deepEqual(JSON.parse(h.run('JSON.stringify('+source+'.items.map(i=>[i.name,i.minute]))')),[['No Social Media',300],['Content Schedule',330]]);
+  assert.deepEqual(JSON.parse(h.run('JSON.stringify('+source+'.items.map(i=>[i.name,i.minute]))')),[['Read',390]]);
  }
- assert.deepEqual(h.api.drafts.dayTemplates.m.plan.items.map(i=>i.key).join(','),'Screen Discipline,YouTube Strategy,Board Work');
+ assert.deepEqual(h.api.drafts.dayTemplates.m.plan.items.map(i=>i.key).join(','),'Screen Discipline,YouTube Strategy,Board Work,Read');
+});
+
+test('No Social Media, Chambers Wealth and Content Schedule are retired with their history intact',async()=>{
+ const gone=['No Social Media','Chambers Wealth','YouTube Strategy'],units=Object.fromEntries(gone.map(h=>[h,1])),rows=[{date:'2026-09-29',units}];
+ const model={renames:{},moves:{'Chambers Wealth':'GROWTH'},hidden:{},added:[],crit:{}};
+ const h=await screenBoot({records:{[S]:JSON.stringify(rows),'lifeledger:model:v1':JSON.stringify(model)}});
+ for(const habit of gone){
+  assert.equal(h.run('HABITS.includes('+JSON.stringify(habit)+')'),false);
+  assert.equal(h.run('compute(state.days,state.goals).habit['+JSON.stringify(habit)+'].xp'),100);
+ }
+ assert.equal(h.run('compute(state.days,state.goals).life.xp'),300);
+ assert.equal(h.run('compute(state.days,state.goals).pillars.length'),5);
+ for(const view of ['today','progress','achievements']){h.node('ledger-nav-'+view).click();assert.doesNotMatch(h.node('ledger-view-'+view).textContent,/Content Schedule|content schedule|Chambers Wealth|Wealth Adept|[Ss]ocial media|NaN/,view);}
+ assert.equal(h.storage.get(S),JSON.stringify(rows));
 });
 
 test('legacy reading and gaming records round-trip without adding new penalties',async()=>{
@@ -475,7 +484,7 @@ test('the leisure sheet opens and dismisses with focus return without stopping a
 
 test('remaining filter hides completed habits without erasing quantities or changing the full habit list',async()=>{
  const h=await screenBoot();h.run("state.logMode='list';state.draft.Read=25;render()");h.node('ledger-filter-remaining').click();
- const row=h.node('app').querySelector('[data-act="num"][data-habit="Read"]').closest('.row');assert.equal(row.hidden,true);assert.equal(h.run('state.draft.Read'),25);assert.equal(h.run('HABITS.length'),13);
+ const row=h.node('app').querySelector('[data-act="num"][data-habit="Read"]').closest('.row');assert.equal(row.hidden,true);assert.equal(h.run('state.draft.Read'),25);assert.equal(h.run('HABITS.length'),10);
  h.node('ledger-filter-all').click();assert.equal(h.node('app').querySelector('[data-act="num"][data-habit="Read"]').closest('.row').hidden,false);
 });
 
@@ -515,7 +524,7 @@ test('a failed level-crossing save earns no XP; resaves do not replay the level 
 
 test('annual calibration reaches habit and value 99 at their rhythms and Life 99 across the original normal rhythm',async()=>{
  const h=await boot({realModel:true,nowISO:'2026-10-08T12:00:00-05:00'});
- h.run(`state.days=Array.from({length:364},(_,i)=>({date:window.LedgerRhythm.addDays('2025-01-06',i),units:Object.fromEntries(HABITS.filter(h=>i%7<window.LedgerRhythm.goal(h,HCFG[h],{}).normal).map(h=>[h,window.LedgerRhythm.xpUnit(HCFG[h])]))}));render()`);
+ h.run(`state.days=Array.from({length:364},(_,i)=>({date:window.LedgerRhythm.addDays('2025-01-06',i),units:Object.fromEntries(HABITS.concat('No Social Media','Chambers Wealth','YouTube Strategy').filter(h=>i%7<window.LedgerRhythm.goal(h,HCFG[h],{}).normal).map(h=>[h,window.LedgerRhythm.xpUnit(HCFG[h])]))}));render()`);
  assert.equal(h.run('Object.values(compute(state.days,state.goals).habit).filter(h=>HABITS.includes(h.key)).every(h=>h.level===99)'),true);
  assert.equal(h.run('compute(state.days,state.goals).pillars.every(p=>p.level===99)'),true);
  assert(h.run('compute(state.days,state.goals).life.level')>99);
@@ -774,7 +783,7 @@ test('weekly pace compares saved days with the habit target and flags only a rea
  assert.equal(line(h,'Meditation'),'12 of 20 minutes this week');
  assert.equal(h.storage.get(S),JSON.stringify(rows),'reading the week writes nothing');
  await h.api.saveRhythm({goals,weeks:{'2026-09-28':'reduced'}});h.run('render()');assert.equal(line(h,'Read'),'1 of 2 this week');
- h.node('ledger-nav-progress').click();const panel=h.node('ledger-weekly-targets');assert(panel.closest('#ledger-view-progress'));assert.match(panel.textContent,/1 of 13 targets met/);
+ h.node('ledger-nav-progress').click();const panel=h.node('ledger-weekly-targets');assert(panel.closest('#ledger-view-progress'));assert.match(panel.textContent,/1 of 10 targets met/);
 });
 
 test('saving a card moves to the next unanswered habit and reopening starts there',async()=>{
@@ -811,7 +820,7 @@ test('weekly awards follow habit targets and a gap earns a welcome back',async()
 test('every reachable habit award shows how far away it is, and repeated awards are gone unless claimed',async()=>{
  const h=await screenBoot();h.node('ledger-nav-achievements').click();
  const rows=h.node('ledger-view-achievements').querySelectorAll('[data-act="relic"]').filter(n=>n.dataset.earned==='false'&&/^Log [\d,]+ /.test(n.querySelector('.ledger-achievement-requirement').textContent));
- assert(rows.length>25);assert(rows.every(n=>n.querySelector('progress')));
+ assert(rows.length>15);assert(rows.every(n=>n.querySelector('progress')));
  assert.equal(h.run('ACHV.some(a=>a.name==="Century of Training")'),false);
  const kept=await screenBoot({records:{[D]:JSON.stringify({days:{},selected:'2026-09-30',mode:'cards',rhythm:{earned:['Century of Training']}})}});assert.equal(kept.run('ACHV.some(a=>a.name==="Century of Training")'),true);
 });

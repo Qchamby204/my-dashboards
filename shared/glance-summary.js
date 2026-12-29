@@ -2,7 +2,7 @@
 'use strict';
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const base=['Run / Work Out','Supplements','Meditation','Read','YouTube Strategy','Communication Drill','Chambers Wealth','Prep For Next Day','Household Chore','Money Check-In','No Social Media','Walk Hud','August’s Development'];
-const retired=new Set(['LinkedIn Strategy','Board Work','Screen Discipline','Sleep']);
+const retired=new Set(['LinkedIn Strategy','Board Work','Screen Discipline','Sleep','No Social Media','Chambers Wealth','YouTube Strategy']);
 const date=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function parse(s){if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s))return null;const d=new Date(s+'T00:00:00');return Number.isFinite(+d)&&date(d)===s?d:null}
 function read(storage,key){try{const raw=storage.getItem(key);return raw===null?undefined:JSON.parse(raw)}catch{return null}}
