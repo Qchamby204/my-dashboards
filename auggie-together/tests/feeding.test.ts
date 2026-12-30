@@ -30,19 +30,37 @@ test('tracker ranges use the goal mode, rate, weight, and interval effective on 
 
 test('auto feeding goal uses the recorded weight from the adjustment date',async()=>{
  const {feedingRange,pumpingRange}=await import('../lib/feeding-plan.ts');
+ const plan={...DEFAULT_PLAN,birthDate:'2026-05-28',expectedTermDate:'2026-07-21'};
  const weights=[
   ev('weight',2100,{startedAt:'2026-06-23T17:00:00Z'}),
   ev('weight',2400,{startedAt:'2026-06-30T12:00:00Z'}),
   ev('weight',2500,{startedAt:'2026-07-07T16:00:00Z'}),
  ];
- const before=feedingRange(DEFAULT_PLAN,'2026-06-29',weights);
+ const before=feedingRange(plan,'2026-06-29',weights);
  assert.deepEqual([before.low,before.high,before.goalWeight],[315,375,null]);
- const adjusted=feedingRange(DEFAULT_PLAN,'2026-06-30',weights);
+ const adjusted=feedingRange(plan,'2026-06-30',weights);
  assert.deepEqual([adjusted.low,adjusted.high,adjusted.perFeedLow,adjusted.perFeedHigh,adjusted.goalWeight],[360,432,45,54,2400]);
- const next=feedingRange(DEFAULT_PLAN,'2026-07-07',weights);
+ const next=feedingRange(plan,'2026-07-07',weights);
  assert.deepEqual([next.low,next.high],[375,450]);
- assert.equal(feedingRange(DEFAULT_PLAN,'2026-07-21',weights).goalWeight,null);
- assert.equal(feedingRange(DEFAULT_PLAN,'2026-06-30',[]).low,315);
- assert.equal(feedingRange({...DEFAULT_PLAN,feedingGoalMode:'daily',dailyGoal:400},'2026-06-30',weights).low,400);
- assert.deepEqual(pumpingRange({...DEFAULT_PLAN,pumpGoalMode:'custom',pumpGoal:450},'2026-06-30',weights),{low:450,high:450,followsFeeding:false});
+ assert.equal(feedingRange(plan,'2026-07-21',weights).goalWeight,null);
+ assert.equal(feedingRange(plan,'2026-06-30',[]).low,315);
+ assert.equal(feedingRange({...plan,feedingGoalMode:'daily',dailyGoal:400},'2026-06-30',weights).low,400);
+ assert.deepEqual(pumpingRange({...plan,pumpGoalMode:'custom',pumpGoal:450},'2026-06-30',weights),{low:450,high:450,followsFeeding:false});
+});
+
+test('without a birth date the auto plan sets no age or goal instead of assuming one',async()=>{
+ const {feedingRange,pumpingRange}=await import('../lib/feeding-plan.ts');
+ const missing=feedingRange(DEFAULT_PLAN,day,[ev('weight',2100)]);
+ assert.deepEqual([missing.week,missing.low,missing.high,missing.goalWeight],[null,null,null,null]);
+ assert.equal(pumpingRange(DEFAULT_PLAN,day).low,null);
+ assert.equal(feedingRange({...DEFAULT_PLAN,feedingGoalMode:'daily',dailyGoal:400},day).low,400);
+});
+
+test('a corrected birth date replaces an older one saved in goal history',async()=>{
+ const {feedingRange}=await import('../lib/feeding-plan.ts');
+ const row={dailyGoal:null,mlKgGoal:null,interval:3,feedTarget:null,feedingGoalMode:'schedule' as const};
+ const plan={...DEFAULT_PLAN,birthDate:'2026-05-20',goalHistory:[{...row,from:'0001-01-01'},{...row,from:'2026-06-01',birthDate:'2026-01-01'}]};
+ assert.equal(feedingRange(plan,'2026-05-31').week,1);
+ const later=feedingRange(plan,'2026-06-17');
+ assert.deepEqual([later.week,later.low],[4,315]);
 });
