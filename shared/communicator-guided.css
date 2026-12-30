@@ -89,7 +89,7 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-head .topic{c
 #main .cg-map .cg-core{fill:#ffcf6e;filter:drop-shadow(0 0 12px #ffc766)}
 html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button{position:absolute!important;z-index:1;min-width:44px;height:44px;min-height:0;padding:0 14px!important;margin:-22px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--neo-ink)!important;font:500 min(.95rem,3.9vw)/1.2 var(--neo-font);white-space:nowrap;cursor:pointer}
 html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button[data-side="c"]{width:max-content;margin:-22px auto 0!important;inset-inline:0!important}
-html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button[aria-pressed="true"]{color:var(--neo-accent)!important;font-weight:650;font-size:min(1.2rem,4.9vw)}
+html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button[aria-pressed="true"]{color:var(--neo-accent)!important;font-weight:650;font-size:min(1.2rem,4.9vw,32px)}
 #main .cg-map>button:focus-visible{outline:2px solid var(--neo-accent);outline-offset:-4px}
 #main .cg-ask{margin:14px 0 18px!important;font:400 clamp(1.6rem,7vw,2.2rem)/1.12 var(--hud-display);letter-spacing:-.03em;text-wrap:balance}
 #main .cg-tally{margin:12px 0 0;text-align:center}
@@ -100,6 +100,7 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-m
 /* The main action spans the page on a phone. */
 @media(max-width:560px){#main :is(.cg,.rubric,.cg-idea) .btn:is(.communication-primary,[data-guided="idea"]){width:100%;justify-content:center;text-align:center;min-height:56px}}
 @media(min-width:760px){
+ #main .cg-path li{font-size:min(.9rem,2vw)}
  #main .cg-ideas{display:grid;grid-template-columns:minmax(380px,1.1fr) minmax(0,1fr);gap:0 40px;align-items:center}
  #main .cg-ideas>:is(h2,.muted){grid-column:1/-1}
 }
