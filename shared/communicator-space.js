@@ -36,37 +36,61 @@
   c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();
  }
 
- /* Every open topic is a point and every practiced one is lit. */
+ /* A practiced topic keeps one place on the globe for good, worked out from its own words. */
+ function home(key){let a=2166136261;for(const ch of key){a^=ch.charCodeAt(0);a=Math.imul(a,16777619);}a^=a>>>13;a=Math.imul(a,1540483477);a^=a>>>15;const u=(a>>>16)/65536,v=(a&65535)/65536,y=1.84*u-.92,r=Math.sqrt(1-y*y);return [r*Math.cos(v*TAU),y,r*Math.sin(v*TAU)];}
+ function lights(){
+  const found=new Map();
+  for(const r of [...reps(),...(typeof S==='undefined'?[]:S.grades)]){const key=normT(r.topic||'');if(!key)continue;const score=r.score??r.overall,old=found.get(key);found.set(key,{key,text:r.topic,date:r.date>(old?.date||'')?r.date:old.date,score:Math.max(old?.score??0,score??0)});}
+  return [...found.values()].sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-240).map(l=>({...l,at:home(l.key)}));
+ }
+ // Lights already shown in this visit, so a newly finished topic can arrive while you watch.
+ let known=null;
+ // One soft glow, drawn once and stamped for each light.
+ let ember=null;const stamp=()=>{if(!ember){ember=document.createElement('canvas');ember.width=ember.height=64;glow(ember.getContext('2d'),32,32,32,SUN,.95);}return ember;};
+ const facing=([x,y,z])=>{const r=Math.hypot(x,z);return {yaw:-Math.atan2(x,z),pitch:Math.atan2(y,r)};};
+ /* Every open topic is a point and every practiced one is a lasting light. */
  function globe(card,title){
-  const topics=bank(),done=new Set([...reps(),...(typeof S==='undefined'?[]:S.grades)].map(r=>normT(r.topic||''))).size;
-  const lit=Math.min(done,160),n=Math.max(1,topics.length+lit),at=title?topics.findIndex(t=>t.text===title):-1;
+  const topics=bank(),lit=lights(),n=Math.max(1,topics.length),at=title?topics.findIndex(t=>t.text===title):-1;
   const spots=Array.from({length:n},(_,i)=>ball(i,n)),grid=Array.from({length:1100},(_,i)=>ball(i,1100));
+  const arrival=known&&!still()?lit.filter(l=>!known.has(l.key)).at(-1):null,settle=()=>{known=new Set(lit.map(l=>l.key));};if(!arrival)settle();
+  // Each light joins its two nearest, so finished topics grow into a network.
+  const links=lit.flatMap((l,i)=>lit.map((o,j)=>[j,l.at[0]*o.at[0]+l.at[1]*o.at[1]+l.at[2]*o.at[2]]).filter(([j])=>j!==i).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(([j,d])=>d>.2).map(([j])=>[Math.min(i,j),Math.max(i,j)])).filter(([a,b],i,all)=>all.findIndex(([c,d])=>c===a&&d===b)===i);
   let aim={yaw:.5,pitch:-.15};
   if(at>-1){
    const [x,y,z]=spots[at],r=Math.hypot(x,z),tx=Math.min(.3,r*.8),tz=Math.sqrt(r*r-tx*tx),rho=Math.hypot(y,tz),ty=Math.max(-rho,Math.min(rho,-.14));
    aim={yaw:Math.atan2(tx,tz)-Math.atan2(x,z),pitch:Math.atan2(y,tz)-Math.asin(ty/rho)};
   }
-  const fresh=!pose.ready,from=pose.ready?{...pose}:{yaw:aim.yaw-2.2,pitch:aim.pitch};
+  const fresh=!pose.ready,from=arrival?facing(arrival.at):pose.ready?{...pose}:{yaw:aim.yaw-2.2,pitch:aim.pitch},wait=arrival?2.3:0;
   const turn=(aim.yaw-from.yaw)%TAU,near=turn>Math.PI?turn-TAU:turn<-Math.PI?turn+TAU:turn;
   Object.assign(pose,aim,{ready:true});
-  let shown=[];
+  let shown=[],glowing=[];
   // Conversations: light travels from the chosen topic to others near it, one after another.
   const start=at>-1?spots[at]:ball(3,9),near2=spots.map((p,i)=>[i,p[0]*start[0]+p[1]*start[1]+p[2]*start[2]]).filter(([i,d])=>i!==at&&d>.25&&d<.93).map(([i])=>i);
   // Dragging sideways spins the globe, and it eases back to the topic.
   const spin={x:0,v:0,held:false};
   const draw=(c,w,h,t,g)=>{
+   // A redraw can replace this picture straight away, so the light counts as seen once it lands.
+   if(arrival&&(t<0||t>1.2)&&!known.has(arrival.key))settle();
    if(!spin.held){spin.x+=spin.v;spin.v*=.93;spin.x*=.965;}
-   const k=t<0?1:ease(Math.min(1,t/1.1)),R=Math.min(w*.46,h*.47),cx=w/2,cy=h*.49;
-   const yaw=from.yaw+near*k+(t<0?0:.16*Math.sin(t/6)*Math.min(1,t/3)+spin.x),pitch=from.pitch+(aim.pitch-from.pitch)*k;
+   const k=t<0?1:ease(clamp((t-wait)/1.1)),R=Math.min(w*.46,h*.47),cx=w/2,cy=h*.49;
+   const yaw=from.yaw+near*k+(t<0?0:.16*Math.sin(t/6)*clamp((t-wait)/3)+spin.x),pitch=from.pitch+(aim.pitch-from.pitch)*k;
    const sy=Math.sin(yaw),cyw=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
    const see=([x,y,z])=>{const a=x*cyw+z*sy,b=z*cyw-x*sy;return [cx+a*R,cy+(y*cp-b*sp)*R,b*cp+y*sp];};
    const born=fresh&&t>=0?t:9;sphere(c,cx,cy,R*1.015*(.86+.14*ease(clamp(born/.8))));
    // On the first visit the points gather out of the sky to make the globe.
    grid.forEach((p,i)=>{const k=ease(clamp((born-(i%97)/97*.5)/1.1)),out=1+(1-k)*(1.1+(i%13)/13),[x,y,z]=see(p),d=(z+1)/2;if(z>0||k<1)dot(c,cx+(x-cx)*out,cy+(y-cy)*out,.45+d*.95,WHITE,(z>0?.1+d*.42:.2*(1-k))*k);});
-   shown=[];
-   spots.forEach((p,i)=>{const [x,y,z]=see(p);if(z<0)return;const on=i>=topics.length;const k=clamp((born-.5-(i%23)/23*.6)/.35),beat=t<0?0:Math.max(0,Math.sin(t*1.3+i*2.4)-.86)*9;if(k)dot(c,x,y,((on?3.8:2.3+z*.6)+beat)*k,on?SUN:WHITE,.4+z*.6);if(!on&&z>.15)shown.push([x,y,i]);});
-   if(t>1.6&&near2.length>1)for(let lane=0;lane<3;lane++){
-    const clock=(t-1.6)/2.6+lane/3,turnNo=Math.floor(clock),u=clock-turnNo,to=spots[near2[(turnNo*7+lane*5)%near2.length]],head=ease(clamp(u/.55)),tail=ease(clamp((u-.4)/.6));
+   // The more topics are lit, the warmer the globe.
+   if(lit.length)glow(c,cx,cy,R*1.25,SUN,Math.min(.34,.05+lit.length*.006)*clamp(born/1.4));
+   shown=[];glowing=[];const here=lit.map(l=>see(l.at)),lamp=stamp();
+   c.lineWidth=1;for(const [a,b] of links){if(here[a][2]<0||here[b][2]<0||arrival&&t<1.7&&(lit[a]===arrival||lit[b]===arrival))continue;c.strokeStyle='rgba('+SUN+','+.5*Math.min(here[a][2],here[b][2],.8)*clamp((born-.9)/.6)+')';c.beginPath();for(let s=0;s<=8;s++){const p=between(lit[a].at,lit[b].at,s/8),[x,y]=see(p.map(v=>v/Math.hypot(...p)));s?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();}
+   lit.forEach((l,i)=>{const [x,y,z]=here[i];if(z<0)return;const k2=clamp((born-.6-(i%17)/17*.8)/.4)*(l===arrival&&t>=0?clamp((t-1.15)/.25):1),beat=t<0?1:1+.14*Math.sin(t*1.7+i*2.1),r=(6+l.score*.075)*(.5+z*.5)*beat;if(!k2)return;c.globalAlpha=k2*(.45+z*.55);c.drawImage(lamp,x-r*1.7,y-r*1.7,r*3.4,r*3.4);c.globalAlpha=1;dot(c,x,y,(1.7+z*1.5)*k2,'255,247,224',.5+z*.5);if(z>.12)glowing.push([x,y,i]);});
+   // A topic you just finished flies in and settles as a new light.
+   if(arrival&&t>=0&&t<2.7){const [x,y]=see(arrival.at),u=clamp(t/1.15);
+    if(u<1)for(let s=0;s<16;s++){const f=ease(Math.max(0,u-s*.018)),px=w*1.02+(x-w*1.02)*f,py=h*1.02+(y-h*1.02)*f-Math.sin(f*Math.PI)*h*.24;dot(c,px,py,5-s*.28,SUN,1-s/16);}
+    else{const v=clamp((t-1.15)/1.3);glow(c,x,y,70*(1-v*.5),SUN,.95*(1-v));for(const lag of [0,.22]){const q=clamp((v-lag)/.78);if(!q||q===1)continue;c.strokeStyle='rgba(255,255,255,'+(1-q)+')';c.lineWidth=2.4*(1-q)+.6;c.beginPath();c.arc(x,y,6+q*64,0,TAU);c.stroke();}}}
+   spots.forEach((p,i)=>{const [x,y,z]=see(p);if(z<0||!topics.length)return;const k=clamp((born-.5-(i%23)/23*.6)/.35),beat=t<0?0:Math.max(0,Math.sin(t*1.3+i*2.4)-.86)*9;if(k)dot(c,x,y,(2.3+z*.6+beat)*k,WHITE,.4+z*.6);if(z>.15)shown.push([x,y,i]);});
+   if(t>1.6+wait&&near2.length>1)for(let lane=0;lane<3;lane++){
+    const clock=(t-1.6-wait)/2.6+lane/3,turnNo=Math.floor(clock),u=clock-turnNo,to=spots[near2[(turnNo*7+lane*5)%near2.length]],head=ease(clamp(u/.55)),tail=ease(clamp((u-.4)/.6));
     c.lineCap='round';for(let s=0;s<22;s++){const f=tail+(head-tail)*s/22,e=tail+(head-tail)*(s+1)/22;if(e-f<.001)break;const [ax,ay,az]=see(between(start,to,f)),[bx,by]=see(between(start,to,e));if(az<-.05)continue;c.strokeStyle='rgba('+SUN+','+(.15+.85*s/22)*(1-clamp((u-.8)/.2))+')';c.lineWidth=1.2+1.6*s/22;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();}
     if(u<.62){const [x,y,z]=see(between(start,to,head));if(z>-.05){glow(c,x,y,13,SUN,.7);dot(c,x,y,2.8,WHITE,1);}}
     if(u>.5&&u<1){const [x,y,z]=see(to),v=(u-.5)*2;if(z>0){c.strokeStyle='rgba(255,255,255,'+(1-v)*.9+')';c.lineWidth=1.6;c.beginPath();c.arc(x,y,3+v*15,0,TAU);c.stroke();}}
@@ -79,8 +103,8 @@
    }
   };
   // Tapping a point picks its topic. The button beside it does the same job.
-  const pick=(x,y)=>{let best=null,far=26;for(const [a,b,i] of shown){const d=Math.hypot(a-x,b-y);if(d<far){far=d;best=i;}}return best===null?null:topics[best];};
-  return {draw,spin,pick:at>-1?pick:null};
+  const pick=(x,y)=>{let best=null,far=26;for(const [a,b,i] of shown){const d=Math.hypot(a-x,b-y);if(d<far){far=d;best=i;}}for(const [a,b,i] of glowing){const d=Math.hypot(a-x,b-y);if(d<Math.min(far,18)){far=d;best=-1-i;}}return best===null?null:best<0?{light:lit[-1-best]}:at>-1?topics[best]:null;};
+  return {draw,spin,pick:at>-1||lit.length?pick:null};
  }
  /* Lessons or blocks along two arms, read outward from the centre. */
  function spiral(total,done){
@@ -156,13 +180,15 @@
  matchMedia('(prefers-reduced-motion:reduce)').addEventListener?.('change',()=>{for(const v of live)paint(v,performance.now());wake();});
  document.fonts?.ready.then(()=>{for(const v of live)paint(v,performance.now());});
 
+ // Any canvas can join the loop with a scene whose draw takes the context, size and seconds.
+ function mount(canvas,scene){const v={canvas,scene,visible:false,began:0};live.add(v);watch.observe(canvas);size.observe(canvas);return v;}
  function picture(kind,card){
   const canvas=document.createElement('canvas');canvas.className='cm-feature-art';canvas.setAttribute('aria-hidden','true');canvas.dataset.illustration=kind;
-  const v={canvas,scene:sceneFor(kind,card),visible:false,began:0};live.add(v);watch.observe(canvas);size.observe(canvas);
+  const v=mount(canvas,sceneFor(kind,card));
   // A mostly sideways drag spins the globe. An up or down swipe still scrolls the page.
   const spin=v.scene.spin;if(spin){let x=null,moved=0;canvas.addEventListener('pointerdown',e=>{x=e.clientX;moved=0;});canvas.addEventListener('pointermove',e=>{if(x===null||still())return;const d=e.clientX-x;x=e.clientX;moved+=Math.abs(d);if(moved>6&&!spin.held){spin.held=true;canvas.setPointerCapture?.(e.pointerId);}if(spin.held){spin.x-=d*.009;spin.v=-d*.004;}});for(const end of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(end,()=>{x=null;setTimeout(()=>{spin.held=false;});});canvas.addEventListener('click',e=>{if(spin.held)e.stopImmediatePropagation();},true);}
-  if(v.scene.pick){canvas.classList.add('is-globe');canvas.addEventListener('click',e=>{const b=canvas.getBoundingClientRect(),topic=v.scene.pick(e.clientX-b.left,e.clientY-b.top);if(topic)window.CommunicatorGuided?.show(topic);});}
+  if(v.scene.pick){canvas.classList.add('is-globe');canvas.addEventListener('click',e=>{const b=canvas.getBoundingClientRect(),topic=v.scene.pick(e.clientX-b.left,e.clientY-b.top);if(topic?.light){const l=topic.light,day=new Date(l.date);toast(l.text,(isNaN(day)?'Practiced':'Practiced '+day.toLocaleDateString('en-CA',{month:'short',day:'numeric'}))+(l.score?' · best score '+l.score:''));}else if(topic)window.CommunicatorGuided?.show(topic);});}
   return canvas;
  }
- window.CommunicatorSpace=Object.freeze({picture});
+ window.CommunicatorSpace=Object.freeze({picture,mount,lights});
 })();
