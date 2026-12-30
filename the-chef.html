@@ -476,11 +476,13 @@ dialog{color:var(--text)}
 .section-head .count{margin:0}
 .plan-hero.with-photo{background:none;padding-top:0}
 </style>
+<link rel="stylesheet" href="shared/chef-daylight.css?v=f9ac2991b032">
+<script src="shared/chef-daylight.js?v=6e37693a209a"></script>
 <link rel="stylesheet" href="shared/suite-motion.css?v=65ba68aadfa7">
 <script src="shared/suite-motion.js?v=e1d83cfb12e3"></script>
-<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=41e1e3906c07">
-<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=9b7a6325c0c0">
-<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=b935873a76d5">
+<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-32.png?v=44bfe3862a60">
+<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-64.png?v=a077a2967a40">
+<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-chef-apple.png?v=c92799efd99b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -4295,13 +4297,16 @@ const recordApi=window.AtlasRecords;
 const chefRecord=recordApi?recordApi.open(TOOL+':state',{validate:validChefRecord}):null;
 let state=(()=>{const v=chefRecord?.value;return v===undefined||v===null?defaultState():{...defaultState(),...migrateV1(v)};})();
 let saveError=chefRecord?.error||'';
-function setState(patch,{replace=false}={}){
-  const next={...(chefRecord?.pending||state),...patch,schema:2};
+function setState(patch,{replace=false,quiet=false}={}){
+  const before=state,next={...(chefRecord?.pending||state),...patch,schema:2};
   if(chefRecord){
     if(!chefRecord.write(next,{replace,restore:replace})){saveError=chefRecord.error||'Could not save.';renderBanner();toast('Could not save. '+saveError);return false;}
     state={...defaultState(),...chefRecord.value};
   }else state=next;
-  store.set('schema-version',SCHEMA_VERSION);saveError='';renderBanner();render();return true;
+  store.set('schema-version',SCHEMA_VERSION);saveError='';renderBanner();render();
+  // After a verified save, the Daylight layer may play a moment for what just changed.
+  if(typeof CustomEvent==='function'&&window.dispatchEvent)window.dispatchEvent(new CustomEvent('chef:saved',{detail:{before,after:state,quiet:quiet||replace}}));
+  return true;
 }
 window.addEventListener('storage',e=>{if(e.key===TOOL+':state'&&chefRecord?.changed(e.newValue)){saveError=chefRecord.error;renderBanner();}});
 
@@ -4334,7 +4339,7 @@ function commit(patch,message,undoable=true){
   if(!setState(patch))return false;
   lastUndo=undoable?before:null;toast(message,undoable);return true;
 }
-function undo(){if(!lastUndo)return;const b=lastUndo;lastUndo=null;setState(b);toast('Undone');}
+function undo(){if(!lastUndo)return;const b=lastUndo;lastUndo=null;setState(b,{quiet:true});toast('Undone');}
 function planRecipe(id,date,meal,people,extra){
   const week=cloneWeek();removeFrom(week,date,meal);
   const targets=leftoverTargets(week,date,meal,extra);
@@ -4930,7 +4935,9 @@ function render(){
   if(sheet().open)drawSheet();
   if($('#prepmode').open)drawPrep();
 }
-function go(tab){if(!TITLES[tab])tab='week';const changed=ui.tab!==tab;ui.tab=tab;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();if(changed)window.scrollTo({top:0});}
+function go(tab){if(!TITLES[tab])tab='week';const changed=ui.tab!==tab;ui.tab=tab;if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);render();if(changed){window.scrollTo({top:0});if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('chef:page',{detail:{tab}}));}}
+// Read-only facts for the Daylight moments: names, photos and counts, never records.
+window.LeChef={plan:id=>{const p=PLAN_BY_ID[id];return p?{name:p.name,photo:planPhoto(p),hue:p.hue}:null;},meals:se=>sessionMeals(se).length*(se.people||2),steps:se=>sessionSchedule(se).events.length,shopLeft:()=>shopItems().filter(i=>!i.staple&&!isChecked(i)).length,today};
 
 /* ---------- backup ---------- */
 function exportState(){
@@ -4990,7 +4997,7 @@ function onClick(e){
     case 'prep-start':openPrep(d.sid);break;
     case 'prep-close':closePrep();render();break;
     case 'prep-done':prepDone(d.key);break;
-    case 'prep-undo':{const run=state.prepRun,done={...run.done},timers={...run.timers};delete done[d.key];delete timers[d.key];setState({prepRun:{...run,done,timers}});drawPrep();break;}
+    case 'prep-undo':{const run=state.prepRun,done={...run.done},timers={...run.timers};delete done[d.key];delete timers[d.key];setState({prepRun:{...run,done,timers}},{quiet:true});drawPrep();break;}
     case 'timer-dismiss':{if(+d.end>Date.now()&&!confirm('Stop this timer?'))break;const run=state.prepRun,timers={...run.timers};delete timers[d.key];setState({prepRun:{...run,timers}});drawPrep();break;}
     case 'prep-restart':if(confirm('Start this prep over from the first step?')){setState({prepRun:{sid:state.prepRun.sid,started:Date.now(),done:{},timers:{}}});drawPrep();}break;
     case 'prep-finish':closePrep();toast('Nice work. Your week is ready.');render();break;

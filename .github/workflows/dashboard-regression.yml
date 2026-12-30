@@ -378,6 +378,7 @@ jobs:
           node atlas/tests/herald-app.browser.mjs
           node atlas/tests/card-hierarchy.browser.mjs
           node atlas/tests/chef-openings.browser.mjs
+          node atlas/tests/chef-daylight.browser.mjs
           node atlas/tests/library-openings.browser.mjs
           node atlas/tests/hourglass-openings.browser.mjs
           node atlas/tests/aqueduct-openings.browser.mjs
