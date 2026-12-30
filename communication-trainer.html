@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"2c8de66cf63c"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"3c377b2aa218"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -80,10 +80,6 @@ button.btn:active{transform:scale(.98)}
   .stat .v{font-size:1.5rem}
   .stat .l{font-size:.68rem;letter-spacing:.08em}
 }
-.likert{display:flex;gap:6px;margin:6px 0 14px}
-.likert button{flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:8px 4px;border-radius:8px;cursor:pointer;font-size:.8rem;font-family:var(--body)}
-.likert button.sel{background:rgba(164,121,255,.25);border-color:var(--accent);color:#fff}
-.q{font-size:.93rem;margin-top:10px}
 .bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:4px 0 10px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
 .lesson{border:1px solid var(--border);border-radius:10px;margin:8px 0;overflow:hidden}
@@ -152,18 +148,18 @@ html:has(#weekly-topics){overflow-anchor:none}
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/atlas-refinements.css?v=8523ffb0436e">
 <link rel="stylesheet" href="shared/communicator-curriculum.css?v=909ae4657c9e">
-<link rel="stylesheet" href="shared/communicator-integration.css?v=f06e6dd34adb">
+<link rel="stylesheet" href="shared/communicator-integration.css?v=daeb8e6c075f">
 <script src="shared/communicator-curriculum.js?v=8193a8745de9" defer></script>
-<script src="shared/communicator-integration.js?v=cdc28a15af0e" defer></script>
+<script src="shared/communicator-integration.js?v=3ecef01051e0" defer></script>
 <link rel="stylesheet" href="shared/communicator-ladder.css?v=b4f058a5d7a7">
-<script src="shared/communicator-ladder.js?v=c448862f192a" defer></script>
-<link rel="stylesheet" href="shared/communicator-guided.css?v=df564f1638b6">
-<script src="shared/communicator-guided.js?v=b4a56c285b9d" defer></script>
+<script src="shared/communicator-ladder.js?v=6c7a109ebf92" defer></script>
+<link rel="stylesheet" href="shared/communicator-guided.css?v=5fff30e8e6dd">
+<script src="shared/communicator-guided.js?v=79c94de0c451" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
-<link rel="stylesheet" href="shared/communicator-studio.css?v=4298f3728a39">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=963838577285">
-<script src="shared/hud-core.js?v=af666e81d9f5" defer></script>
+<link rel="stylesheet" href="shared/communicator-studio.css?v=7936e7dbb2c7">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=356124294aa2">
+<script src="shared/hud-core.js?v=347ac71377c6" defer></script>
 <script src="shared/communicator-hud.js?v=59b9a3649f4a" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-32.png?v=96c42cc2e926">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-64.png?v=4e14ee0602b0">
@@ -216,43 +212,6 @@ const SKILLS = [
  {id:'sales',    name:'Sales & Advice Craft',    desc:'Discovery, objections, the ask — moving people to act in their own interest'},
  {id:'technical',name:'Technical Fluency',       desc:'Dimensional’s philosophy & wealth planning, told as compelling narrative'},
 ];
-
-/* ============ SELF-ASSESSMENT (behaviorally anchored, 4 per pillar) ============ */
-const ASSESS = [
- {s:'clarity', t:'When I explain something complex, people rarely ask me to repeat or clarify.'},
- {s:'clarity', t:'I state my main point first, then support it (rather than building up to it).'},
- {s:'clarity', t:'My emails/messages get the response I wanted on the first try.'},
- {s:'clarity', t:'I can summarize a 30-minute discussion in 2–3 sentences accurately.'},
- {s:'story',   t:'I regularly use specific stories or examples instead of abstract statements.'},
- {s:'story',   t:'People lean in or react visibly when I tell a story.'},
- {s:'story',   t:'I can turn a dry topic into something a listener finds interesting.'},
- {s:'story',   t:'I open talks/conversations with a hook, not background or throat-clearing.'},
- {s:'persuade',t:'I can argue the other side’s position as well as they can.'},
- {s:'persuade',t:'I tailor my argument to what the listener cares about, not what I care about.'},
- {s:'persuade',t:'I change minds in meetings or debates more often than not.'},
- {s:'persuade',t:'I use evidence, emotion, and credibility deliberately, not just one of them.'},
- {s:'listen',  t:'I can repeat back someone’s point to their satisfaction before responding.'},
- {s:'listen',  t:'I ask follow-up questions more than I make statements in conversations.'},
- {s:'listen',  t:'People open up to me and tell me things they don’t tell others.'},
- {s:'listen',  t:'I notice and respond to what’s NOT being said (tone, hesitation, body language).'},
- {s:'delivery',t:'I speak without filler words (um, like, you know) under pressure.'},
- {s:'delivery',t:'I use pauses deliberately rather than rushing to fill silence.'},
- {s:'delivery',t:'My voice varies in pace, pitch, and volume to keep attention.'},
- {s:'delivery',t:'I stay composed and articulate when challenged or put on the spot.'},
- {s:'adapt',   t:'I can speak coherently for 60 seconds on almost any topic with no prep.'},
- {s:'adapt',   t:'I adjust my style depending on who I’m talking to (exec vs. friend vs. stranger).'},
- {s:'adapt',   t:'I can sense when I’m losing an audience and change course mid-stream.'},
- {s:'adapt',   t:'I handle hostile or curveball questions without getting flustered.'},
- {s:'sales',   t:'In prospect meetings, the other person talks more than I do.'},
- {s:'sales',   t:'When I hear an objection, I get curious and dig in rather than defending.'},
- {s:'sales',   t:'I make a specific ask (next meeting, transfer, referral) and then stay silent.'},
- {s:'sales',   t:'I can name the real concern underneath what a hesitant prospect actually says.'},
- {s:'technical',t:'I can explain why markets are hard to outguess in under a minute, no jargon.'},
- {s:'technical',t:'I can defend Dimensional vs. index funds and vs. stock-picking with specific evidence.'},
- {s:'technical',t:'I explain tax and estate concepts (probate, rollovers, trusts) with analogies people repeat back.'},
- {s:'technical',t:'When asked a hyper-technical question, I answer with a story first and the math second.'},
-];
-const LIKERT = ['Rarely','Sometimes','Often','Usually','Almost always'];
 
 /* ============ CURRICULUM (best-practice frameworks) ============ */
 const CURRICULUM = [
@@ -921,7 +880,7 @@ DRILLS.push(
 
 /* ============ STATE ============ */
 let S = {
-  assessments: Store.get('assessments', []),     // [{date, scores:{skill:0-100}}]
+  assessments: Store.get('assessments', []),     // past self check-ins, kept for backups and earned XP; nothing adds to it now
   reps: Store.get('reps', []),                   // [{date, drill, skill, topic, score:0-100}]
   lessonsDone: Store.get('lessonsDone', {}),     // {lessonId:true}
   customTopics: Store.get('customTopics', []),   // [{cat, text}]
@@ -941,7 +900,6 @@ let S = {
   Store.set('proCatsAdded', true);
   Store.set('catsEnabled', S.catsEnabled);
 })();
-let curAnswers = {};   // assessment in progress
 let curDrill = null;   // active drill {drill, topic}
 let timerInt = null, timerLeft = 0;
 
@@ -977,8 +935,6 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && (timer
 const $ = id=>document.getElementById(id);
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const todayStr = ()=>new Date().toISOString().slice(0,10);
-function latestScores(){ return S.assessments.length? S.assessments[S.assessments.length-1].scores : null; }
-function firstScores(){ return S.assessments.length? S.assessments[0].scores : null; }
 function trainingSuggestion(){
   const now=Date.now(),rows=S.reps.filter(r=>SKILLS.some(s=>s.id===r.skill)&&Number.isFinite(Date.parse(r.date))&&Date.parse(r.date)<=now).slice().sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
   const recent=rows.filter(r=>now-Date.parse(r.date)<30*86400000),last=recent.at(-1);
@@ -1118,17 +1074,6 @@ function weeklyTarget(){
   const gapReps=Math.ceil((next-x)/10);
   return Math.max(3, Math.min(20, Math.ceil(gapReps/Math.max(1,weeksLeft()))));
 }
-function projectedScores(){
-  if(S.assessments.length<2) return null;
-  const first=S.assessments[0], last=S.assessments[S.assessments.length-1];
-  const span=Math.max(1,(new Date(last.date)-new Date(first.date))/86400000);
-  const toEnd=(seasonEnd()-new Date(last.date))/86400000;
-  const out={};
-  SKILLS.forEach(sk=>{ const a=first.scores[sk.id]??0, b=last.scores[sk.id]??0; const slope=(b-a)/span;
-    out[sk.id]=Math.max(0,Math.min(100,Math.round(b+slope*toEnd))); });
-  return out;
-}
-
 /* ============ TOASTS ============ */
 
 /* Destructive actions were one-way. Snapshot first, then keep Undo on screen. */
@@ -1156,41 +1101,6 @@ function toast(title, sub){
   wrap.appendChild(el);
   try{ if(navigator.vibrate) navigator.vibrate([35,40,35]); }catch(e){}
   setTimeout(()=>{ el.classList.add('fade'); setTimeout(()=>el.remove(),500); }, 3400);
-}
-
-/* ============ RADAR CHART (vanilla canvas) ============ */
-function drawRadar(canvasId, datasets){ // datasets: [{scores, color, fill}]
-  const cv=$(canvasId); if(!cv) return;
-  const dpr=window.devicePixelRatio||1; const W=cv.clientWidth||320, H=280;
-  cv.width=W*dpr; cv.height=H*dpr; cv.style.height=H+'px';
-  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
-  const cx=W/2, cy=H/2+6, R=Math.min(W,H)/2-44, n=SKILLS.length;
-  const ang=i=>-Math.PI/2 + i*2*Math.PI/n;
-  // grid
-  const chartStyle=getComputedStyle(document.documentElement);ctx.strokeStyle=chartStyle.getPropertyValue('--neo-line').trim()||'#596477'; ctx.fillStyle=chartStyle.getPropertyValue('--neo-muted').trim()||'#aeb9c9'; ctx.font='14px Outfit, sans-serif';
-  for(let ring=1;ring<=4;ring++){ ctx.beginPath();
-    for(let i=0;i<=n;i++){ const a=ang(i%n), r=R*ring/4; const x=cx+r*Math.cos(a), y=cy+r*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-    ctx.stroke();
-  }
-  for(let i=0;i<n;i++){ const a=ang(i);
-    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*Math.cos(a), cy+R*Math.sin(a)); ctx.stroke();
-    const lx=cx+(R+18)*Math.cos(a), ly=cy+(R+18)*Math.sin(a);
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),lx,ly);
-  }
-  cv.setAttribute('role','img');cv.setAttribute('aria-label','Skill radar. Latest scores are listed below.');
-  document.getElementById(canvasId+'-legend')?.remove();
-  const legend=document.createElement('ol');legend.id=canvasId+'-legend';legend.className='communication-radar-legend';legend.setAttribute('aria-label','Latest skill scores');
-  const latest=datasets[datasets.length-1].scores;
-  SKILLS.forEach((skill,index)=>{const item=document.createElement('li'),name=document.createElement('span'),score=document.createElement('strong');name.textContent=(index+1)+'. '+skill.name;score.textContent=Math.round(latest[skill.id]||0)+'/100';item.append(name,score);legend.append(item);});cv.after(legend);
-  // data
-  datasets.forEach(ds=>{
-    ctx.beginPath();
-    SKILLS.forEach((sk,i)=>{ const v=(ds.scores[sk.id]??0)/100, a=ang(i);
-      const x=cx+R*v*Math.cos(a), y=cy+R*v*Math.sin(a); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
-    ctx.closePath();
-    ctx.fillStyle=ds.fill; ctx.fill();
-    ctx.strokeStyle=ds.color; ctx.lineWidth=2; ctx.setLineDash(ds.dash||[]); ctx.stroke(); ctx.setLineDash([]);
-  });
 }
 
 /* ============ NAV / PAGES ============ */
@@ -1234,19 +1144,10 @@ function render(){
   rememberPage();let place=pagePlaces.get(curPage);if(curPage==='train'&&place?.drill!==curDrill)place=null;
   const w=weeksLeft();
   const bp=$('barPill'); if(bp){ bp.innerHTML='<span>'+xp()+'</span><span style="font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:600">XP</span>'; }
-  $('nav').innerHTML = PAGES.map(([id,l,ic])=>`<button class="${id===curPage||id==='progress'&&curPage==='assess'?'active':''}" onclick="nav('${id}')" aria-label="${l}"><span class="ti">${ic}</span><span class="tl">${l}</span></button>`).join('');
+  $('nav').innerHTML = PAGES.map(([id,l,ic])=>`<button class="${id===curPage?'active':''}" onclick="nav('${id}')" aria-label="${l}"><span class="ti">${ic}</span><span class="tl">${l}</span></button>`).join('');
   const season = window.CommunicatorLearning ? '' : `<div class="season">Season ends ${seasonEndLabel()} \u00b7 ${w} week${w===1?'':'s'} left</div>`;
-  $('main').innerHTML = season + (curPage==='progress'&&window.CommunicationImprovements?window.CommunicationImprovements.seasonCard():'') + ({dash:pageDash,assess:pageAssess,learn:pageLearn,train:pageTrain,topics:pageTopics,progress:pageProgress,settings:pageSettings})[curPage]();
+  $('main').innerHTML = season + (curPage==='progress'&&window.CommunicationImprovements?window.CommunicationImprovements.seasonCard():'') + ({dash:pageDash,learn:pageLearn,train:pageTrain,topics:pageTopics,progress:pageProgress,settings:pageSettings})[curPage]();
   if(place){for(const [id,value] of Object.entries(place.fields)){const el=$(id);if(el)el.value=value;}for(const el of $('main').querySelectorAll('details'))if(place.open.includes(el.id||el.querySelector('summary')?.textContent))el.open=true;}
-  if(curPage==='dash'&&latestScores()) drawRadar('radarDash',[{scores:latestScores(),color:'#a479ff',fill:'rgba(164,121,255,.20)'}]);
-  if(curPage==='progress'){
-    const ds=[];
-    if(firstScores()&&S.assessments.length>1) ds.push({scores:firstScores(),color:'#9b93ad',fill:'rgba(155,147,173,.12)'});
-    const proj=projectedScores();
-    if(proj) ds.push({scores:proj,color:'#e6b955',fill:'rgba(230,185,85,.05)',dash:[5,4]});
-    if(latestScores()) ds.push({scores:latestScores(),color:'#54d6a4',fill:'rgba(84,214,164,.2)'});
-    if(ds.length) drawRadar('radarProg',ds);
-  }
   window.scrollTo({top:place?.y||0,behavior:'instant'});lastPage=curPage;renderedDrill=curPage==='train'?curDrill:null;
 }
 
@@ -1285,42 +1186,6 @@ function careerCard(){
 function pageDash(){
   const suggestion=trainingSuggestion(),weak=SKILLS.find(s=>s.id===suggestion.skill);
   return `<details class="card communication-alternatives"><summary>Choose another practice</summary><div class="communication-alternative-body"><h2>${esc(weak.name)}</h2><p class="muted">${esc(suggestion.reason)}</p><div class="flex"><button class="btn ghost" onclick="startDrill('${weak.id}')">Start suggested drill</button><button class="btn ghost" onclick="startDrill()">Surprise me</button><button class="btn ghost" onclick="nav('train')">Browse practice</button><button class="btn ghost" onclick="nav('learn')">Learn a framework</button></div></div></details>`;
-}
-
-/* ============ ASSESS ============ */
-function pageAssess(){
-  const done=Object.keys(curAnswers).length;
-  return `
-  <div class="card">
-    <button class="btn ghost" onclick="nav('progress')">← Back to Growth</button><h2>Monthly check-in</h2>
-    <p class="muted">Optional reflection: rate how true each statement is of you <i>today</i>, based on actual recent behavior, not intention. ${ASSESS.length} statements, ~5 minutes. Re-take monthly; your history is kept.</p>
-    <div class="bar" style="margin-top:10px"><i style="width:${Math.round(done/ASSESS.length*100)}%"></i></div>
-    <div class="muted">${done}/${ASSESS.length} answered</div>
-  </div>
-  ${SKILLS.map(sk=>`
-    <div class="card">
-      <div class="tag">${sk.name}</div>
-      ${ASSESS.map((q,i)=>({...q,i})).filter(q=>q.s===sk.id).map(q=>`
-        <div class="q" id="assessment-q-${q.i}">${q.t}</div>
-        <div class="likert" role="group" aria-labelledby="assessment-q-${q.i}">${LIKERT.map((l,v)=>`<button type="button" aria-pressed="${curAnswers[q.i]===v+1}" class="${curAnswers[q.i]===v+1?'sel':''}" onclick="ans(${q.i},${v+1})"><span class="assessment-value" aria-hidden="true">${v+1}</span><span>${l}</span></button>`).join('')}</div>
-      `).join('')}
-    </div>`).join('')}
-  <div class="card flex">
-    <button class="btn" onclick="submitAssess()" ${done<ASSESS.length?'disabled style="opacity:.5"':''}>Save check-in</button>
-    <span class="muted">${done<ASSESS.length? 'Answer all statements to submit.' : 'Ready!'}</span>
-  </div>`;
-}
-function ans(i,v){ curAnswers[i]=v; render(); document.querySelector('[onclick="ans('+i+','+v+')"]')?.focus({preventScroll:true}); }
-function submitAssess(){
-  if(Object.keys(curAnswers).length<ASSESS.length) return;
-  const scores={};
-  SKILLS.forEach(sk=>{
-    const qs=ASSESS.map((q,i)=>({...q,i})).filter(q=>q.s===sk.id);
-    const avg=qs.reduce((s,q)=>s+curAnswers[q.i],0)/qs.length;
-    scores[sk.id]=Math.round(avg*20);
-  });
-  S.assessments.push({date:new Date().toISOString(),scores});
-  curAnswers={}; save(); nav('progress');
 }
 
 /* ============ LEARN ============ */
@@ -1437,7 +1302,7 @@ function drillView(){
   <div class="drillcard">
     <div class="tag">${sk.name} · ${drill.name}<span id="practice-elapsed" hidden></span></div>
     <div class="topic">${esc(topic.text)}</div>
-    <div class="muted">Topic feed: ${catName}</div>
+    ${topic.challenge?'':`<div class="muted">Topic feed: ${catName}</div>`}
     <ol style="margin:14px 0 0 20px;font-size:.95rem">${drill.steps(esc(topic.text)).map(s=>`<li style="margin:6px 0">${s}</li>`).join('')}</ol>
     ${prepPanel(topic)}
     <div class="timer" id="timer">${fmtT(timerLeft)}</div>
@@ -1586,12 +1451,21 @@ const canPaste=()=>typeof navigator.clipboard?.readText==='function';
 const claudeHref=prompt=>{ const q=encodeURIComponent(prompt); return 'https://claude.ai/new'+(q.length<6000?'?q='+q:''); };
 const feedbackList=(title,items)=>items?.length?'<h3>'+title+'</h3><ul class="cg-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 const scoreRows=rows=>rows.length?'<dl class="cg-dims">'+rows.map(([label,n,of])=>'<div><dt>'+esc(label)+'</dt><dd>'+(n==null?'Not shown in text':n+'/'+of)+'</dd><span aria-hidden="true"><i style="width:'+(n||0)/of*100+'%"></i></span></div>').join('')+'</dl>':'';
+/* The marks sit at the scale Claude is told to use: 50 average, 70 clearly good, 85 excellent. */
+function scoreRing(score,last){
+  const at=(v,r)=>{ const a=(v*3.6-90)*Math.PI/180; return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1); };
+  const word=score>=85?'Excellent':score>=70?'Clearly good':score>=50?'Above average':'Building';
+  const change=last==null?'':score>last?'Up '+(score-last)+' from your last try':score<last?'Down '+(last-score)+' from your last try':'Same as your last try';
+  return '<div class="cg-score"><svg viewBox="0 0 200 200" aria-hidden="true"><g class="cg-ring-ticks">'+Array.from({length:50},(_,i)=>'<path d="M'+at(i*2,91)+'L'+at(i*2,95)+'"/>').join('')+'</g><circle class="cg-ring-track" cx="100" cy="100" r="78"/><circle class="cg-ring-arc" cx="100" cy="100" r="78" pathLength="100" stroke-dasharray="'+score+' 100" transform="rotate(-90 100 100)"/><g class="cg-ring-marks">'+[50,70,85].map(v=>'<path d="M'+at(v,86)+'L'+at(v,97)+'"/>').join('')+'</g></svg>'+
+    '<p><strong>'+score+'</strong><span>/100</span></p><div class="cg-score-note"><b>'+word+'</b>'+(change?'<span>'+change+'</span>':'')+'</div></div>';
+}
+const goalPips=goals=>'<ul class="cg-goals">'+goals.map(g=>'<li><span>'+esc(g.text)+'</span><b>'+(g.score==null?'Not shown in text':g.score+'/5')+'</b><i aria-hidden="true">'+[1,2,3,4,5].map(n=>'<i'+(n<=g.score?' class="is-on"':'')+'></i>').join('')+'</i></li>').join('')+'</ul>';
 function reviewBody(grade){
   const earlier=S.grades.filter(g=>g!==grade&&normT(g.topic)===normT(grade.topic)).at(-1);
   const dims=[...GRADE_DIMS,...EARLIER_GRADE_DIMS].filter(([k])=>grade.scores?.[k]!=null).map(([k,label])=>[label,grade.scores[k],10]);
-  return '<p class="cg-score"><strong>'+grade.overall+'</strong><span>/100</span></p>'+(earlier?'<p class="cg-center muted">Last try: '+earlier.overall+'</p>':'')+
+  return scoreRing(grade.overall,earlier?.overall)+
     (grade.fix?'<div class="cg-fix"><h3>Work on this next</h3><p>'+esc(grade.fix)+'</p></div>':'')+
-    (grade.goals?'<h3>Goals for this exercise</h3>'+scoreRows(grade.goals.map(g=>[g.text,g.score,5])):'')+
+    (grade.goals?'<h3>Goals for this exercise</h3>'+goalPips(grade.goals):'')+
     feedbackList('What you missed',grade.missed)+feedbackList('What to correct',grade.inaccurate)+
     (grade.strongest?'<h3>What worked</h3><p>'+esc(grade.strongest)+'</p>':'')+(dims.length?'<h3>How it came across</h3>'+scoreRows(dims):'');
 }
@@ -1805,7 +1679,7 @@ function saveGradePaste(src){
   if(curDrill && normT(curDrill.topic.text)===normT(entry.topic)) curDrill.graded=true;
   render();
 }
-/* Saving, with checked storage, lives in shared/communication-enhancements.js?v=2c8de66cf63c */
+/* Saving, with checked storage, lives in shared/communication-enhancements.js?v=3c377b2aa218 */
 function finishDrill(){}
 
 /* ============ TOPICS ============ */
@@ -2051,9 +1925,10 @@ function gradesCard(){
     ${paste}
   </div>`;
   const last=gs.slice(-20);
-  const W=560,H=130,P=10;
-  const xs=i=>P+(W-2*P)*(last.length===1?0.5:i/(last.length-1));
-  const ys=v=>H-P-(H-2*P)*(v/100);
+  const W=340,H=140,P=10;
+  const lo=Math.floor(Math.min(...last.map(g=>g.overall))/25)*25, hi=Math.max(lo+25,Math.ceil(Math.max(...last.map(g=>g.overall))/25)*25);
+  const xs=i=>34+(W-P-34)*(last.length===1?0.5:i/(last.length-1));
+  const ys=v=>H-P-(H-2*P)*((v-lo)/(hi-lo));
   const pts=last.map((g,i)=>xs(i).toFixed(1)+','+ys(g.overall).toFixed(1)).join(' ');
   const avg=a=>a.length? a.reduce((x,y)=>x+y,0)/a.length : null;
   const l5=avg(gs.slice(-5).map(g=>g.overall));
@@ -2078,22 +1953,21 @@ function gradesCard(){
       <div class="stat"><div class="v" style="color:${delta==null?'inherit':delta>=0?'var(--good)':'var(--rose,#f0628a)'}">${delta!=null? (delta>=0?'+':'')+delta : '—'}</div><div class="l">vs prior 5</div></div>
       <div class="stat"><div class="v">${gs.length}</div><div class="l">Graded reps</div></div>
     </div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:130px;display:block;margin-top:12px">
-      ${[25,50,75].map(v=>`<line x1="${P}" x2="${W-P}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}" stroke="rgba(155,147,173,.16)" stroke-width="1"/><text x="${P}" y="${(ys(v)-3).toFixed(1)}" fill="rgba(155,147,173,.5)" font-size="9">${v}</text>`).join('')}
-      <polyline points="${pts}" fill="none" stroke="#54d6a4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${last.map((g,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(g.overall).toFixed(1)}" r="3.4" fill="#54d6a4"/>`).join('')}
+    <svg class="cg-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores, oldest first: ${last.map(g=>g.overall).join(', ')}">
+      ${[0,25,50,75,100].filter(v=>v>=lo&&v<=hi).map(v=>`<line x1="26" x2="${W-P}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}"/><text x="0" y="${(ys(v)+4).toFixed(1)}">${v}</text>`).join('')}
+      ${last.length>1?`<polygon points="${xs(0).toFixed(1)},${H-P} ${pts} ${xs(last.length-1).toFixed(1)},${H-P}" fill="currentColor" opacity=".1"/>`:''}
+      <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${last.map((g,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(g.overall).toFixed(1)}" r="${i===last.length-1?5:3}" fill="currentColor"/>`).join('')}
     </svg>
     <p class="muted" style="font-size:.75rem;margin-top:4px">Overall score per graded rep, oldest → newest${gs.length>20?' (last 20 shown)':''}.</p>
     <h3 style="margin-top:14px">Last 5 reps by dimension</h3>
     ${dimRows}
     ${wLine}
-    <h3 style="margin-top:14px">Recent grades</h3>
-    ${recent}
+    <details class="cg-typed"><summary>Past reviews</summary>${recent}</details>
     ${paste}
   </div>`;
 }
 function pageProgress(){
-  const sc=latestScores();
   const repsBySkill = SKILLS.map(sk=>{
     const rs=S.reps.filter(r=>r.skill===sk.id);
     const avg=rs.length? Math.round(rs.reduce((a,r)=>a+r.score,0)/rs.length) : null;
@@ -2103,11 +1977,6 @@ function pageProgress(){
   return `
   ${careerCard()}
   ${paceCoachCard()}
-  <div class="card">
-    <h2>Monthly check-in ${S.assessments.length>1?'<span class="muted" style="font-weight:400;font-size:.8rem">(grey = first, gold dashes = projected season end, green = latest)</span>':''}</h2>
-    ${sc? `<canvas id="radarProg"></canvas>` : `<p class="muted">An optional reflection on your eight skills. Your check-ins and radar stay here; daily training works without them.</p><button class="btn" onclick="nav('assess')" style="margin-top:8px">Start monthly check-in</button>`}
-    ${sc? `<div class="flex" style="margin-top:8px"><button class="btn ghost" onclick="nav('assess')">New monthly check-in</button><span class="muted">${S.assessments.length} assessment${S.assessments.length>1?'s':''} · last: ${S.assessments[S.assessments.length-1].date.slice(0,10)}</span></div>`:''}
-  </div>
   ${gradesCard()}
   ${recordsCard()}
   ${bestsCard()}

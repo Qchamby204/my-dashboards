@@ -505,12 +505,21 @@
     const prompt = app.querySelector(':scope > .fg-starting-point');
     if (prompt && hero.previousElementSibling !== prompt) prompt.after(hero);
   }
+  let drawn = null;
   function paintHero() {
     const mount = document.getElementById('forge-heat');
     if (!mount) return;
-    const wrap = document.createElement('div');
-    wrap.innerHTML = heroMarkup();
-    const hero = wrap.firstElementChild;
+    // The page redraws on every tap; when nothing about the heat changed, the figure already
+    // drawn is put back as it is, so it never flashes or recomputes its glow.
+    // Gradient ids are numbered per draw, so they are left out of the comparison.
+    const html = heroMarkup(), same = html.replace(/\bfh\d+/g, 'fh');
+    let hero = drawn && drawn.same === same && drawn.node !== mount ? drawn.node : null;
+    if (!hero) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      hero = wrap.firstElementChild;
+      drawn = {same, node: hero};
+    }
     mount.replaceWith(hero);
     if (hero.parentElement === app) place(hero);
   }
