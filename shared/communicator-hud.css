@@ -155,3 +155,28 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .atlas-page
    their own case so long words still fit at large text sizes. */
 html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .btn:not(.ghost):not(.cm-feature-footer .btn):not(.cl-actions .btn) {text-transform:none!important;letter-spacing:.02em!important;}/* Rings and glows never add scrollable overflow. */
 html[data-atlas-app="communication-trainer"] #main .cm-feature {overflow:clip;}
+/* Design pass, December 30: calmer panels, complete button outlines, one-line rails. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme] {--hud-corners:linear-gradient(transparent,transparent) 0 0/0 0 no-repeat;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .btn.ghost {clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);border-color:var(--hud-edge-strong)!important;background:var(--hud-cut-edge) left top/var(--hud-cut) var(--hud-cut) no-repeat border-box,var(--hud-cut-edge) right bottom/var(--hud-cut) var(--hud-cut) no-repeat border-box!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature .hud-bits .bl {display:none;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature-rail :is(.communication-xp,b) {color:var(--tint)!important;border-color:currentColor;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme="light"] #main :is(.statrow .v,.stat .v) {text-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature-copy .cl-meta span {font-family:var(--hud-display)!important;font-size:.95rem!important;text-shadow:none!important;}
+@media(max-width:720px) {html[data-atlas-app="communication-trainer"] #main .hud-telemetry {display:none;}}
+/* Only the opening card is illustrated; the ladder on Today keeps its five steps. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cl-next:not(:first-child) :is(.cm-feature-art,.hud-reactor) {display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cl-next:not(:first-child) .cm-stage {min-height:0;padding:12px 0 4px;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cl-next .cm-feature-support>progress {display:none;}
+/* A running practice shows its countdown inside the ring. */
+#main .drillcard .cm-stage :is(.cm-projection,.cm-projection-depth,.cm-lens,.cm-orbit) {display:none;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .drillcard .cm-stage>#timer {position:absolute;inset:0 0 8%;display:grid;place-items:center;margin:0;z-index:2;font-family:var(--hud-display)!important;font-size:min(2.4rem,9vw)!important;color:#f1f5ff!important;}
+/* Help sits beside its heading. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main :is(.rubric,.card:has(>#txBox))>.atlas-info:not([open]) {float:right;margin:-8px 0 0;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .card:has(>#txBox)>.atlas-info:not([open]) {margin-top:-46px;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .rubric {display:flow-root;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .communication-module {padding:18px 14px 16px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-opening-support {border-top:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cl-receipt .cl-result,html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .communication-saved .cl-result {font-family:var(--hud-display)!important;}
+/* Smaller parts cut their own corners, so their outlines meet the edge. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main :is(.btn:not(.ghost),.stat) {--hud-chamfer:polygon(var(--hud-cut) 0,100% 0,100% calc(100% - var(--hud-cut)),calc(100% - var(--hud-cut)) 100%,0 100%,0 var(--hud-cut));}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .stat:not(.communication-pillar) {background:var(--hud-cut-edge) left top/9px 9px no-repeat border-box,var(--hud-cut-edge) right bottom/9px 9px no-repeat border-box,var(--neo-surface)!important;}
