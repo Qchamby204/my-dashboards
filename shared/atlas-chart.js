@@ -716,7 +716,7 @@
       cancelAnimationFrame(frame);
       const t0 = performance.now(), dur = 420;
       const step = now => {
-        const k = Math.min(1, (now - t0) / dur), e = k * k * (3 - 2 * k) * .35 + k * k * .65;
+        const k = Math.min(1, (now - t0) / dur), e = k * k * (3 - 2 * k);
         apply(from.map((v, i) => v + (to[i] - v) * e));
         if (k < 1) frame = requestAnimationFrame(step);
       };
@@ -725,9 +725,14 @@
       at = [box.left + room / 2, box.top + H / 2];
     }
     for (const n of t.nodes) n.classList.add('ax-diving');
-    veil.style.setProperty('--vx', Math.round(at[0]) + 'px');
-    veil.style.setProperty('--vy', Math.round(at[1]) + 'px');
-    setTimeout(() => veil.classList.add('on'), 200);
+    // The sky opens from wherever the pin is on screen at that moment.
+    setTimeout(() => {
+      const r = pin.getBoundingClientRect(), x = r.width ? r.left + r.width / 2 : at[0], y = r.height ? r.top + r.height / 2 : at[1];
+      veil.style.setProperty('--vx', Math.round(x) + 'px');
+      veil.style.setProperty('--vy', Math.round(y) + 'px');
+      void veil.offsetWidth; // start the circle at the pin, not where it was last time
+      veil.classList.add('on');
+    }, 200);
     diving = setTimeout(() => { location.assign(href); }, 440);
     return true;
   }

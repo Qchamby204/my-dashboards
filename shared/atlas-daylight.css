@@ -153,5 +153,5 @@ html[data-atlas-look="daylight"] .cap:hover .cap-bg,html[data-atlas-look="daylig
   .cell.ax-diving{fill:var(--lit);fill-opacity:.7}
   @keyframes ax-dive-pin{0%{stroke-width:1.4}40%{stroke-width:9;stroke-opacity:.5}100%{stroke-width:2}}
   .swipe-slide.ax-diving{overflow:hidden}
-  .swipe-slide.ax-diving .slide-map{transition:transform .42s cubic-bezier(.55,0,.8,.4)}
+  .swipe-slide.ax-diving .slide-map{transition:transform .42s cubic-bezier(.45,0,.55,1)}
 }
