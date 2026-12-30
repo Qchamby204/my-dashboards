@@ -46,11 +46,15 @@
   }
   let from = origin(), revealed = false;
   root.dataset.suiteMove = kind(from, here);
-  // ?motion=slow plays every move ten times slower until ?motion=normal, to look at it closely.
+  // ?motion=slow plays every move ten times slower (?motion=30, thirty times) until
+  // ?motion=normal, to look at it closely.
+  let slow = 0;
   try {
     const want = new URLSearchParams(location.search).get('motion');
-    if (want === 'slow') sessionStorage.setItem(KEY + ':slow', '1'); else if (want === 'normal') sessionStorage.removeItem(KEY + ':slow');
-    if (sessionStorage.getItem(KEY + ':slow')) root.dataset.suiteMoveSlow = '';
+    if (want === 'normal') sessionStorage.removeItem(KEY + ':slow');
+    else if (want) { const f = want === 'slow' ? 10 : Math.min(60, Math.max(2, +want || 0)); if (f) sessionStorage.setItem(KEY + ':slow', String(f)); }
+    slow = +sessionStorage.getItem(KEY + ':slow') || 0;
+    if (slow) root.style.setProperty('--suite-move-slow', String(slow));
   } catch {}
 
   // A cancelled transition (a reload, a page restored from cache) is harmless; settle it quietly.
@@ -65,7 +69,7 @@
     if (!e.viewTransition) return;
     // A page opening itself again (an update) or arriving from outside the suite just appears,
     // and so does every page in an automated test browser, unless ?motion=slow asked to watch.
-    const automated = navigator.webdriver === true && !('suiteMoveSlow' in root.dataset);
+    const automated = navigator.webdriver === true && !slow;
     if (!from || from === here || automated) e.viewTransition.skipTransition();
   });
   addEventListener('pageswap', e => {

@@ -6,7 +6,6 @@
 @view-transition {navigation:auto;}
 
 html {--suite-move-ease:cubic-bezier(.32,.72,0,1);--suite-move-slow:1;--suite-move-time:calc(.4s * var(--suite-move-slow));}
-html[data-suite-move-slow] {--suite-move-slow:10;}
 html::view-transition-group(root) {animation-duration:var(--suite-move-time);}
 html::view-transition-old(root),html::view-transition-new(root) {
   animation-duration:var(--suite-move-time);animation-timing-function:var(--suite-move-ease);
