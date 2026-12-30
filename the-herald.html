@@ -110,7 +110,8 @@ main{position:relative;z-index:2;max-width:1320px;margin:0 auto;padding:22px max
 .field{display:grid;gap:6px;font-size:var(--small);font-weight:600;color:var(--text2);min-width:0}
 .field input,.field select,.field textarea,.input{width:100%;min-width:0;min-height:46px;padding:10px 14px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--well);color:var(--text);font-size:16px;font-weight:400}
 .field textarea{resize:vertical;line-height:1.5}
-select{appearance:none;-webkit-appearance:none;padding-right:38px!important;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(-45deg,transparent 50%,var(--text2) 50%)!important;background-size:6px 6px!important;background-position:right 20px center,right 14px center!important;background-repeat:no-repeat!important}
+/* Safari lets a long choice spill past its box and widen the page, so each select keeps its own paint inside. */
+select{contain:paint;overflow:hidden;appearance:none;-webkit-appearance:none;padding-right:38px!important;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(-45deg,transparent 50%,var(--text2) 50%)!important;background-size:6px 6px!important;background-position:right 20px center,right 14px center!important;background-repeat:no-repeat!important}
 select option{background:var(--solid);color:var(--text)}
 ::placeholder{color:var(--text3);opacity:1}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -332,6 +333,7 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
   .day{min-height:62px;padding:4px;border-radius:10px;gap:3px;position:relative}.day>button{padding:0 2px}.day>button::after{content:"";position:absolute;inset:0;border-radius:10px}.day .chip{display:block;height:5px;padding:0;border-radius:3px;background:color-mix(in srgb,var(--k,var(--hud-hue)) 64%,transparent)}.day .chip.live{background:var(--k);box-shadow:0 0 calc(var(--glow)*7px) var(--k)}.day .chip>*{display:none}.month{gap:4px}.month .dow{padding:0 2px;font-size:12px}
   .track span{font-size:0;padding-top:0}.track .now{font-size:12px;padding-top:6px;flex:2}
   .slides{grid-template-columns:1fr 1fr;gap:10px}.slide{padding:12px}.slide textarea{font-size:15px}.slide:first-child textarea{font-size:18px}
+  .filters{grid-template-columns:minmax(0,1fr)}.filters select{width:100%!important}
   .slides .slide.long textarea,.slides .slide.long:first-child textarea{font-size:13px;line-height:1.25}
 }
 @media (max-width:620px){.signal{display:flex;align-items:stretch}.signal .tiles{margin-top:16px;align-self:stretch}.next .face{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:18px 14px}.next .face .orb{width:72px;height:72px}.next .orb .glyph{width:28px;height:28px}.dayrow{grid-template-columns:1fr;gap:10px}.dayrow .when{display:flex;align-items:baseline;gap:10px}.dayrow .when b{order:-1;font-size:30px}.set a{padding:6px 9px}.set a span{display:none}.brand svg{display:none}.round.new{display:grid}.btn.newtop{display:none}}
