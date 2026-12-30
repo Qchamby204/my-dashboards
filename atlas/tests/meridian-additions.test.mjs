@@ -27,7 +27,7 @@ test('Meridian additions keep every saved item and join matching projects', () =
   assert.deepEqual(plan.tasks.slice(1).map(t => [t.id, t.project]), [['n3', 'a'], ['n5', 'n2']]);
   assert.deepEqual(plan.recurring.map(t => t.id), ['home-1', 'n7']);
   assert.equal('covers' in plan.recurring[1], false);
-  assert.deepEqual(added, { projects: 1, tasks: 2, recurring: 1, skipped: 3 });
+  assert.deepEqual(added, { projects: 1, tasks: 2, recurring: 1, skipped: 3, moved: 0 });
 });
 
 test('Meridian additions can be repeated without duplicates', () => {
@@ -38,4 +38,27 @@ test('Meridian additions can be repeated without duplicates', () => {
 
 test('Saving project dates keeps the road map', () => {
   assert.match(page, /save\(\{ \.\.\.p, \.\.\.next, id: p\?\.id \?\? uid\(\) \}\)/);
+});
+
+test('A newer additions file refiles only what an earlier file added and nobody has moved since', () => {
+  const plan = { ...saved(), projects: [
+    { id: 'n1', title: 'Shed', area: 'Work', start: '2030-03-01', end: '2030-04-01' },
+    { id: 'n2', title: 'Pond', area: 'Finances' },
+    { id: 'mine', title: 'Fence', area: 'Work' }
+  ], tasks: [], recurring: [{ id: 'n3', title: 'Dust', group: 'Practice' }] };
+  const file = {
+    projects: ['Shed', 'Pond', 'Fence'].map((title, i) => ({ id: 'n' + (i === 2 ? 9 : i + 1), title, area: 'Board', wasArea: 'Work' })),
+    recurring: [{ id: 'n3', title: 'Dust', group: 'Prospecting', wasGroup: 'Practice' }]
+  };
+  const once = mergeAdditions(plan, file);
+  assert.deepEqual(once.plan.projects.map(p => p.area), ['Board', 'Finances', 'Work']);
+  assert.equal(once.plan.projects[0].start, '2030-03-01');
+  assert.equal(once.plan.recurring[0].group, 'Prospecting');
+  assert.deepEqual(once.added, { projects: 0, tasks: 0, recurring: 0, skipped: 2, moved: 2 });
+  assert.equal(mergeAdditions(once.plan, file).added.moved, 0);
+});
+
+test('Saved Work and Home projects stay valid beside the newer areas', () => {
+  const areas = JSON.parse(page.match(/var areas = (\[.*?\]);/)[1]);
+  for (const a of ['Work', 'Home', 'Board', 'Personal', 'Finances']) assert.ok(areas.includes(a));
 });
