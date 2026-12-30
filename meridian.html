@@ -752,6 +752,46 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
  .atlas-hud .db-workspace,.atlas-hud .db-agenda-head h3{min-width:0}
 }
 
+.mx-lines{display:grid;gap:8px;margin:0 0 14px}
+.mx-lines textarea{width:100%;resize:vertical;min-height:64px}
+.mx-lines-row{display:flex;gap:8px;justify-content:flex-end}
+.mx-lines-row select{flex:1;min-width:0}
+.atlas-hud .mx-lines-row button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.mx-repeat-group{border-top:1px solid #24404f}
+.mx-repeat-group summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.mx-repeat-group summary::-webkit-details-marker{display:none}
+.mx-repeat-group summary b::before{content:'\25B8';display:inline-block;width:1.1em;color:#73edf4}
+.mx-repeat-group[open] summary b::before{content:'\25BE'}
+.mx-repeat-group summary small,.mx-recur-list h3 small{color:#a6bcc6;font-size:.78rem}
+.recur-home .recur-frequencies{margin-bottom:10px}
+.mx-recur-filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.mx-recur-add h3,.mx-recur-list h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.mx-recur-add .mx-lines{margin:0}
+.mx-recur-all{display:flex;align-items:center;gap:12px;min-height:44px;margin:6px 0;padding-left:16px}
+.mx-recur-all input,.mx-recur-row>input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;accent-color:#73edf4}
+.mx-recur-list{margin-bottom:14px}
+.mx-recur-row{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,460px);gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid #24404f}
+.mx-recur-row[data-changed]{box-shadow:-8px 0 0 -5px #73edf4}
+.mx-recur-row[data-off]>:is(input:not([type=checkbox]),span){opacity:.55}
+.mx-recur-gone{text-decoration:line-through}
+.mx-recur-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 52px;gap:6px}
+.atlas-hud .mx-recur-row :is(select,input:not([type=checkbox])){min-width:0;width:100%;min-height:44px;padding:8px}
+.atlas-hud .mx-recur-set button{min-height:44px;padding:4px}
+.mx-recur-bar{position:sticky;bottom:12px;z-index:2;display:grid;gap:8px;padding:10px;border:1px solid #39727e;border-radius:10px;background:#071a23}
+.mx-recur-bulk,.mx-recur-save{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mx-recur-bulk select{flex:1;min-width:88px}
+.mx-recur-bulk b{white-space:nowrap}
+.mx-recur-save{justify-content:flex-end}
+.atlas-hud .mx-recur-bar :is(button,select){min-height:44px;padding:8px 10px}
+@media(max-width:760px){
+ .mx-recur-row{grid-template-columns:24px minmax(0,1fr)}
+ .mx-recur-set{grid-column:1/-1}
+ .mx-recur-row>.link{grid-column:2;justify-self:start}
+ .mx-recur-bar{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 66px)}
+ .atlas-hud .mx-recur-row select{font-size:.86rem;padding:6px}
+}
+.atlas-hud:has(.mx-recur-bar) .toast{bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 60px)}
+@media(max-width:350px){.atlas-hud .mobilenav button{font-size:.68rem}.mx-recur-set{grid-template-columns:1fr 1fr}}
 .atlas-hud .recur-remove .buttonline{margin-top:12px}
 .atlas-hud .seg.areas{flex-wrap:wrap}
 @media(min-width:761px){.atlas-hud .seg.areas{flex:none}}
@@ -810,7 +850,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
 
 /* Original: app/recurring-tasks.css */
 .atlas-hud .recur-home p{margin:0 0 12px;color:var(--soft)}
-.recur-frequencies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.recur-frequencies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .atlas-hud .recur-frequencies button{min-height:44px;padding:9px 4px;border:1px solid #32616d;background:#0b2431;color:#ddfaff;border-radius:7px}
 .atlas-hud .recur-home .recur-frequencies button{display:grid;gap:2px;padding:12px 6px;text-align:center}
 .recur-frequencies small,.recur-row small{display:block;color:#a6bcc6;font-size:.78rem}
@@ -17897,11 +17937,13 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   // Area names as saved, in display order. "Home" is the original saved name for household work.
   var areas = ["Work", "Board", "Personal", "Finances", "Home"];
   var areaLabel = (a) => a === "Home" ? "Household" : a;
-  var projectSchema = external_exports.object({ id: key, title: name, area: external_exports.enum(areas), colour: external_exports.number().int().min(0).max(5), goal: external_exports.string().max(1e3), startLabel: external_exports.string().max(300).optional(), start: day, end: day, done: external_exports.boolean(), stages: external_exports.array(external_exports.object({ id: key, title: name, done: external_exports.boolean() })).max(30).optional() }).refine((p) => !p.start && !p.end || p.start && p.end && p.start <= p.end, "Use both project dates in chronological order, or leave both empty.");
-  var frequency = external_exports.enum(["Daily", "Weekly", "Monthly"]);
-  var taskGroup = external_exports.enum(["Home", "Practice", "Prospecting", "Habits", "Personal"]);
+  // Project lists inside an area. They show even when empty, so there is somewhere to add to.
+  var areaLists = { Personal: ["Mind", "Body", "Soul"], Home: ["House projects"] };
+  var projectSchema = external_exports.object({ id: key, title: name, area: external_exports.enum(areas), list: external_exports.string().max(60).optional(), colour: external_exports.number().int().min(0).max(5), goal: external_exports.string().max(1e3), startLabel: external_exports.string().max(300).optional(), start: day, end: day, done: external_exports.boolean(), stages: external_exports.array(external_exports.object({ id: key, title: name, done: external_exports.boolean() })).max(30).optional() }).refine((p) => !p.start && !p.end || p.start && p.end && p.start <= p.end, "Use both project dates in chronological order, or leave both empty.");
+  var frequency = external_exports.enum(["Daily", "Weekly", "Monthly", "Yearly"]);
+  var taskGroup = external_exports.enum(["Home", "Practice", "Prospecting", "Habits", "Personal", "Auggie"]);
   var templateId = external_exports.string().regex(/^[a-zA-Z0-9_-]{1,60}$/);
-  var recurringSchema = external_exports.object({ id: templateId, title: name, frequency, group: taskGroup });
+  var recurringSchema = external_exports.object({ id: templateId, title: name, frequency, group: taskGroup, when: external_exports.string().max(10).optional(), on: external_exports.boolean().optional(), skips: external_exports.array(external_exports.string().refine(isDate)).max(60).optional() });
   var repeat = external_exports.object({ template: templateId, frequency, cycle: external_exports.string().refine(isDate), group: taskGroup });
   var taskSchema = external_exports.object({ id: key, project: external_exports.string().max(100), title: name, position: external_exports.number().min(0).max(1).nullable(), plan: day, due: day, done: external_exports.boolean(), completedOn: day.optional(), fixedTarget: day.optional(), repeat: repeat.optional(), deferredUntil: day.optional() });
   var routineSchema = external_exports.object({ id: key, title: name, days: external_exports.array(external_exports.string().refine(isDate)).max(4e3), weekdays: external_exports.array(external_exports.number().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length).optional(), deferredDays: external_exports.array(external_exports.string().refine(isDate)).max(4e3).optional(), duration: external_exports.number().int().min(1).max(1440).optional(), archived: external_exports.boolean().optional() });
@@ -18219,13 +18261,14 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   ];
 
   // lib/recurring.ts
-  var frequencies = ["Daily", "Weekly", "Monthly"];
-  var taskGroups = ["Home", "Practice", "Prospecting", "Habits", "Personal"];
+  var frequencies = ["Daily", "Weekly", "Monthly", "Yearly"];
+  var taskGroups = ["Home", "Practice", "Prospecting", "Habits", "Personal", "Auggie"];
   function withRecurringTasks(plan) {
     if (plan.recurring !== void 0) return plan;
     return { ...plan, recurring: starterTasks.map((row) => ({ ...row })) };
   }
   function cycleStart(day2, frequency2) {
+    if (frequency2 === "Yearly") return day2.slice(0, 5) + "01-01";
     if (frequency2 === "Monthly") return day2.slice(0, 8) + "01";
     if (frequency2 === "Daily") return day2;
     const date = /* @__PURE__ */ new Date(day2 + "T12:00:00Z");
@@ -18239,36 +18282,89 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const id = occurrenceId(template, day2);
     return tasks.find((t) => t.id === id) ?? tasks.find((t) => t.repeat?.template === template.id && t.repeat.frequency === template.frequency && t.plan === day2);
   }
-  function loadRecurringTasks(plan, ids, day2) {
-    if (!isDate(day2)) throw Error("Choose a valid planning date.");
-    const templates = new Map(plan.recurring?.map((t) => [t.id, t]));
-    const added = [];
-    for (const id of new Set(ids)) {
-      const template = templates.get(id);
-      if (!template) throw Error("This recurring task was removed. Reopen the list to choose another.");
-      const taskId = occurrenceId(template, day2);
-      if (occurrenceForDay(plan.tasks, template, day2)) continue;
-      added.push({
-        id: taskId,
+  // When a repeat shows up inside its day, week, month or year. "" is any time in that stretch.
+  var ordinal = (n) => n + (n > 10 && n < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  var whenChoices = {
+    Daily: [["", "Every day"], ["weekdays", "Weekdays"], ["weekends", "Weekends"]],
+    Weekly: [["", "Any day"], ...[1, 2, 3, 4, 5, 6, 0].map((d) => [String(d), ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d]])],
+    Monthly: [["", "Any day"], ...Array.from({ length: 31 }, (_, i) => [String(i + 1), "The " + ordinal(i + 1)])],
+    Yearly: [["", "Any time"], ...["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map((m, i) => [String(i + 1), m])]
+  };
+  function repeatWhen(t) {
+    if (t.when !== void 0 && whenChoices[t.frequency].some(([v]) => v === t.when)) return t.when;
+    return t.frequency === "Daily" && (t.group === "Practice" || t.group === "Prospecting") ? "weekdays" : "";
+  }
+  function repeatDue(t, day2) {
+    const when = repeatWhen(t), start = cycleStart(day2, t.frequency);
+    if (t.frequency === "Daily") {
+      const weekend = [0, 6].includes((/* @__PURE__ */ new Date(day2 + "T12:00Z")).getUTCDay());
+      return when === "" || weekend === (when === "weekends") ? day2 : "";
+    }
+    if (when === "") return start;
+    if (t.frequency === "Weekly") return addDays(start, (Number(when) + 6) % 7);
+    if (t.frequency === "Yearly") return start.slice(0, 5) + when.padStart(2, "0") + "-01";
+    const last = new Date(Date.UTC(Number(start.slice(0, 4)), Number(start.slice(5, 7)), 0)).getUTCDate();
+    return start.slice(0, 8) + String(Math.min(Number(when), last)).padStart(2, "0");
+  }
+  // Every recurring task that belongs to this day's day, week, month or year. A saved copy wins; otherwise a
+  // stand-in is made, which is only saved once something is done with it.
+  function repeatsFor(plan, day2) {
+    const copies = /* @__PURE__ */ new Map();
+    for (const t of plan.tasks) if (t.repeat) (copies.get(t.repeat.template) ?? copies.set(t.repeat.template, []).get(t.repeat.template)).push(t);
+    return (plan.recurring ?? []).flatMap((template) => {
+      const cycle = cycleStart(day2, template.frequency), mine = (copies.get(template.id) ?? []).filter((t) => t.repeat.frequency === template.frequency);
+      const saved = mine.find((t) => t.repeat.cycle === cycle) ?? mine.find((t) => t.plan === day2);
+      if (saved) return [{ template, task: saved, standIn: false }];
+      const due = repeatDue(template, day2);
+      if (template.on === false || !due || template.skips?.includes(cycle)) return [];
+      const dated = template.frequency === "Daily" || repeatWhen(template) !== "";
+      return [{ template, standIn: true, task: {
+        id: occurrenceId(template, day2),
         title: template.title,
         project: "",
         position: null,
-        plan: day2,
+        plan: !dated ? "" : due > day2 ? due : day2,
         due: "",
         done: false,
-        repeat: { template: id, frequency: template.frequency, group: template.group, cycle: cycleStart(day2, template.frequency) }
-      });
-    }
-    return added.length ? { ...plan, tasks: [...plan.tasks, ...added] } : plan;
+        repeat: { template: template.id, frequency: template.frequency, group: template.group, cycle }
+      } }];
+    });
+  }
+  function withRepeats(plan, day2) {
+    const ids = new Set(plan.tasks.map((t) => t.id));
+    const extra = repeatsFor(plan, day2).filter((x) => x.standIn && !ids.has(x.task.id)).map((x) => x.task);
+    return extra.length ? { ...plan, tasks: [...plan.tasks, ...extra] } : plan;
+  }
+  // Drops the stand-ins nothing was done with, so they never fill up the saved plan.
+  function dropStandIns(plan, shown, saved) {
+    const kept = new Set(saved.tasks), unused = new Set(shown.tasks.filter((t) => !kept.has(t)));
+    if (!unused.size) return plan;
+    const booked = new Set(Object.values(plan.schedules ?? {}).flat().filter((b) => b.kind === "task").map((b) => b.source));
+    return { ...plan, tasks: plan.tasks.filter((t) => !unused.has(t) || booked.has(t.id)) };
+  }
+  function isRepeatToday(t, day2) {
+    return t.done ? t.completedOn === day2 || t.repeat.frequency === "Daily" : !!t.plan && t.plan <= day2;
+  }
+  // Skips one day, week, month or year of a repeat without touching the rest.
+  function skipRepeat(plan, task) {
+    return { ...plan, tasks: plan.tasks.filter((t) => t.id !== task.id), recurring: plan.recurring?.map((t) => t.id === task.repeat.template ? { ...t, skips: [...(t.skips ?? []).filter((c) => c !== task.repeat.cycle), task.repeat.cycle].slice(-60) } : t) };
+  }
+  // Finished copies stay as a record; unfinished ones go with the repeat.
+  function removeRecurring(plan, id) {
+    return { ...plan, recurring: plan.recurring?.filter((t) => t.id !== id), tasks: plan.tasks.filter((t) => t.done || t.repeat?.template !== id) };
   }
   // Added Dec 2026: change a recurring task in one place. Unfinished copies follow the edit; finished ones stay as recorded.
   function editRecurring(plan, entry) {
     const old = plan.recurring?.find((t) => t.id === entry.id);
     if (!old) return { ...plan, recurring: [...plan.recurring ?? [], entry] };
+    // Off, or due at a different time: unfinished copies nobody changed go, and the task comes back where it now belongs.
+    const moved = entry.on === false || entry.frequency === old.frequency && repeatWhen(entry) !== repeatWhen(old);
+    const booked = new Set(moved ? Object.values(plan.schedules ?? {}).flat().filter((b) => b.kind === "task").map((b) => b.source) : []);
+    const untouched = (t) => moved && !t.done && !t.project && !t.due && !t.deferredUntil && t.title === old.title && !booked.has(t.id);
     return {
       ...plan,
       recurring: plan.recurring.map((t) => t.id === entry.id ? entry : t),
-      tasks: plan.tasks.map((t) => t.done || t.repeat?.template !== entry.id ? t : {
+      tasks: plan.tasks.filter((t) => t.repeat?.template !== entry.id || !untouched(t)).map((t) => t.done || t.repeat?.template !== entry.id ? t : {
         ...t,
         title: t.title === old.title ? entry.title : t.title,
         repeat: { ...t.repeat, frequency: entry.frequency, group: entry.group, cycle: t.repeat.frequency === entry.frequency ? t.repeat.cycle : cycleStart(t.plan || t.repeat.cycle, entry.frequency) }
@@ -18403,7 +18499,13 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       const old = next.projects.find((x) => x.id === p.id) ?? next.projects.find((x) => !x.done && same(x.title, p.title));
       home.set(p.id, old?.id ?? p.id);
       if (old) {
-        if (old.id !== p.id || !refile(next.projects, old, "area", wasArea, p.area)) added.skipped++;
+        const from = next.projects.indexOf(old);
+        const moved = old.id === p.id && refile(next.projects, old, "area", wasArea, p.area);
+        const now = next.projects[from];
+        if (old.id === p.id && p.list && !now.list && now.area === p.area) {
+          next.projects[from] = { ...now, list: p.list };
+          if (!moved) added.moved++;
+        } else if (!moved) added.skipped++;
       } else {
         next.projects.push(p);
         added.projects++;
@@ -19991,65 +20093,35 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   // app/recurring-tasks.tsx
   var import_react9 = __toESM(require_react());
   var import_jsx_runtime7 = __toESM(require_jsx_runtime());
-  function RecurringTasks({ plan, day: day2, initial, editId, copyId, disabled, close, commit, load: load2, feedback }) {
-    const [frequency2, setFrequency] = (0, import_react9.useState)(initial), [group, setGroup] = (0, import_react9.useState)("All");
+  function RecurringTasks({ plan, day: day2, editId, copyId, disabled, close, commit, feedback }) {
     const [draft, setDraft] = (0, import_react9.useState)(() => {
       const t = plan.recurring?.find((x) => x.id === editId);
       return t ? { ...t, project: "", plan: plan.tasks.find((x) => x.id === copyId)?.plan ?? "" } : null;
     }), [confirm, setConfirm] = (0, import_react9.useState)(false);
-    const [picked, setPicked] = (0, import_react9.useState)([]), [message, setMessage] = (0, import_react9.useState)("");
-    const templates = plan.recurring ?? [];
-    const existing = new Map(templates.map((t) => [t.id, occurrenceForDay(plan.tasks, t, day2)]));
-    const visible = templates.filter((t) => t.frequency === frequency2 && (group === "All" || t.group === group));
-    const available = visible.filter((t) => !existing.get(t.id)).map((t) => t.id);
-    const selected = picked.filter((id) => existing.has(id) && !existing.get(id));
-    const allPicked = available.length > 0 && available.every((id) => selected.includes(id));
-    const editing = !!draft && templates.some((t) => t.id === draft.id);
-    function startEdit(item) {
-      setConfirm(false);
-      setMessage("");
-      setDraft(item ? { ...item, project: "", plan: existing.get(item.id)?.plan ?? "" } : { id: crypto.randomUUID(), title: "", frequency: frequency2, group: group === "All" ? "Personal" : group });
-    }
+    const editing = !!draft;
     async function save() {
       if (!draft?.title.trim()) return;
       if (draft.frequency === "Once") {
         const title = draft.title.trim();
         if (await commit((p) => stopRecurring(p, draft.id, day2, { title, project: draft.project ?? "", plan: draft.plan ?? "", copyId }), "No longer repeats")) {
-          if (editId) return close();
-          setDraft(null);
-          setMessage(title + " no longer repeats. It is now " + (draft.project ? "in " + plan.projects.find((p) => p.id === draft.project)?.title : "a standalone task") + ".");
+          close();
         }
         return;
       }
-      const entry = { id: draft.id, title: draft.title.trim(), frequency: draft.frequency, group: draft.group };
+      const old = plan.recurring?.find((t) => t.id === draft.id);
+      const entry = { ...old, title: draft.title.trim(), frequency: draft.frequency, group: draft.group, when: draft.frequency === old?.frequency ? draft.when : draft.newWhen };
       const ok = await commit((p) => {
         const rows = p.recurring ?? [];
         if (rows.some((t) => t.id !== entry.id && t.frequency === entry.frequency && t.group === entry.group && t.title.toLocaleLowerCase() === entry.title.toLocaleLowerCase())) throw Error("A task with this name and frequency already exists in this group.");
         return editRecurring(p, entry);
-      }, "Recurring task saved");
-      if (ok) {
-        if (editId) return close();
-        setFrequency(entry.frequency);
-        if (group !== "All") setGroup(entry.group);
-        setDraft(null);
-        setMessage("Saved " + entry.title + ".");
-      }
+      }, "Recurring task saved", "recurring");
+      if (ok) close();
     }
     async function remove() {
       if (!draft) return;
-      if (await commit((p) => ({ ...p, recurring: p.recurring?.filter((t) => t.id !== draft.id) }), "Recurring task deleted")) {
-        if (editId) return close();
-        setPicked((ids) => ids.filter((id) => id !== draft.id));
-        setMessage("Removed " + draft.title + " from the recurring list.");
-        setDraft(null);
-        setConfirm(false);
-      }
+      if (await commit((p) => removeRecurring(p, draft.id), "Recurring task deleted", "recurring")) close();
     }
-    async function addToDay() {
-      if (!selected.length) return;
-      if (await load2((p) => loadRecurringTasks(p, selected, day2), "Recurring tasks loaded for " + fmt(day2))) close();
-    }
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Sheet, { title: draft ? editing ? "Edit recurring task" : "New recurring task" : "Recurring tasks", close, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "recur-sheet", children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Sheet, { title: "Edit recurring task", close, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "recur-sheet", children: [
       draft ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("form", { className: "form", onSubmit: (e) => {
         e.preventDefault();
         void save();
@@ -20060,7 +20132,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("fieldset", { className: "recur-repeats", children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("legend", { children: "Repeats" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "recur-frequencies", children: [...frequencies, ...editing ? ["Once"] : []].map((f) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", "aria-pressed": draft.frequency === f, onClick: () => setDraft({ ...draft, frequency: f }), children: f === "Once" ? "Doesn\u2019t repeat" : f }, f)) })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "recur-frequencies", children: [...frequencies, ...editing ? ["Once"] : []].map((f) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", "aria-pressed": draft.frequency === f, onClick: () => setDraft({ ...draft, frequency: f, newWhen: void 0 }), children: f === "Once" ? "Doesn\u2019t repeat" : f }, f)) })
         ] }),
         draft.frequency === "Once" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { children: [
@@ -20079,74 +20151,19 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
           "Group",
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("select", { value: draft.group, onChange: (e) => setDraft({ ...draft, group: e.target.value }), children: taskGroups.map((g) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { children: g }, g)) })
         ] }),
+        draft.frequency !== "Once" && mx("label", null, "When", mx("select", { value: draft.frequency === plan.recurring?.find((t) => t.id === draft.id)?.frequency ? repeatWhen(draft) : draft.newWhen ?? "", onChange: (e) => setDraft({ ...draft, when: e.target.value, newWhen: e.target.value }) }, whenChoices[draft.frequency].map(([v, label]) => mx("option", { key: v, value: v }, label)))),
         confirm ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "recur-remove", children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("strong", { children: "Delete this recurring task?" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: "Copies already loaded into your plan keep their dates and checkmarks." }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: "Finished copies stay as a record. Unfinished ones go with it." }),
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", disabled, onClick: () => setConfirm(false), children: "Keep task" }),
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", disabled, onClick: remove, children: "Delete recurring task" })
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "formfoot", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", disabled, onClick: () => editId ? close() : setDraft(null), children: "Cancel" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", disabled, onClick: () => close(), children: "Cancel" }),
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "primary", disabled: disabled || !draft.title.trim(), children: "Save task" }),
           editing && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "link", type: "button", disabled, onClick: () => setConfirm(true), children: "Delete\u2026" })
         ] })
-      ] }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(import_jsx_runtime7.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "recur-heading", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Repeat2, { size: 16 }),
-            "Plan for " + fmt(day2, true)
-          ] })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "recur-frequencies", role: "group", "aria-label": "Task frequency", children: frequencies.map((f) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { "aria-pressed": frequency2 === f, onClick: () => setFrequency(f), children: f }, f)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "recur-filter", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { children: [
-            "Group",
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("select", { value: group, onChange: (e) => setGroup(e.target.value), children: ["All", ...taskGroups].map((g) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("option", { children: g }, g)) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "link", disabled: disabled || !available.length, onClick: () => setPicked((ids) => allPicked ? ids.filter((id) => !available.includes(id)) : [.../* @__PURE__ */ new Set([...ids, ...available])]), children: allPicked ? "Clear selection" : "Select available" })
-        ] }),
-        !visible.length && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("p", { className: "muted", children: [
-          "No ",
-          frequency2.toLowerCase(),
-          " tasks in this group."
-        ] }),
-        taskGroups.map((g) => {
-          const rows = visible.filter((t) => t.group === g);
-          return rows.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "recur-group", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("h3", { children: [
-              g,
-              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: rows.length })
-            ] }),
-            rows.map((t) => {
-              const task = existing.get(t.id);
-              const status = task ? task.done ? "Completed" + (task.completedOn ? " " + fmt(task.completedOn) : "") : task.plan === day2 ? "On this day" : task.plan ? "Planned " + fmt(task.plan) : "Already loaded" : "";
-              return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "recur-line", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("label", { className: "recur-row", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("input", { type: "checkbox", disabled: disabled || !!task, checked: !!task || selected.includes(t.id), onChange: (e) => setPicked((ids) => e.target.checked ? [...ids, t.id] : ids.filter((id) => id !== t.id)) }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { children: [
-                  t.title,
-                  status && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: status })
-                ] }),
-                task?.done && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Check, { size: 15 })
-              ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "iconbtn", disabled, "aria-label": "Edit " + t.title, onClick: () => startEdit(t), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Pencil, { size: 16 }) })
-              ] }, t.id);
-            })
-          ] }, g);
-        }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "recur-footer", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { className: "primary", disabled: disabled || !selected.length, onClick: addToDay, children: [
-            "Load ",
-            selected.length || "",
-            " ",
-            selected.length === 1 ? "task" : "tasks",
-            " into ",
-            fmt(day2)
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { className: "link", disabled, onClick: () => startEdit(), children: "New task" })
-        ] }),
-        message && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { role: "status", children: message })
-      ] }),
+      ] }) : null,
       feedback
     ] }) });
   }
@@ -20694,7 +20711,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     let next = plan, rows = [...plan.schedules?.[day2] ?? []].sort(byTime);
     const booked = new Set(rows.filter((b) => b.kind === "task").map((b) => b.source));
     const queue = [];
-    for (const t of homeTasks(plan, day2)) if (!booked.has(t.id)) queue.push({ task: t, length: 45, why: t.due && t.due <= day2 ? deadlineLabel(t, day2) : "Planned for this day" });
+    for (const t of homeTasks(plan, day2)) if (!booked.has(t.id) && !t.repeat) queue.push({ task: t, length: 45, why: t.due && t.due <= day2 ? deadlineLabel(t, day2) : "Planned for this day" });
     const projects = plan.projects.filter((p) => !p.done && p.start && p.start <= day2).sort((a, b) => a.end.localeCompare(b.end));
     for (const p of projects) {
       const t = nextProjectTask(p, plan.tasks.filter((x) => x.project === p.id));
@@ -20940,6 +20957,137 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     );
   }
 
+  // ---- Recurring tasks ------------------------------------------------------
+  function MxAddLines({ label, hint, disabled, add, children }) {
+    const [text, setText] = (0, import_react_mx.useState)("");
+    const titles = [...new Set(text.split("\n").map((l) => l.replace(/^\s*[-*\u2022]\s*/, "").trim().slice(0, 160)).filter(Boolean))];
+    return mx(
+      "form",
+      { className: "mx-lines", "data-studio-draft": !!text.trim() || void 0, onSubmit: async (e) => {
+        e.preventDefault();
+        if (titles.length && !disabled && await add(titles)) setText("");
+      } },
+      mx("textarea", { "aria-label": label, placeholder: hint, rows: Math.min(8, Math.max(2, text.split("\n").length)), value: text, onChange: (e) => setText(e.target.value) }),
+      mx("div", { className: "mx-lines-row" }, children, mx("button", { disabled: disabled || !titles.length }, mx(Plus, { size: 15 }), titles.length > 1 ? "Add " + titles.length : "Add"))
+    );
+  }
+  // Home: what repeats today, and what is still open this week, month and year.
+  function MxRepeats({ plan, day: day2, row, editAll }) {
+    const [span, setSpan] = (0, import_react_mx.useState)("Today");
+    const all = repeatsFor(plan, day2).map((x) => x.task);
+    const spans = { Today: all.filter((t) => isRepeatToday(t, day2)), Week: all.filter((t) => t.repeat.frequency === "Weekly"), Month: all.filter((t) => t.repeat.frequency === "Monthly"), Year: all.filter((t) => t.repeat.frequency === "Yearly") };
+    const left = (list) => list.filter((t) => !t.done).length;
+    return mx(
+      "section",
+      { className: "panel homepanel recur-home", "aria-label": "Recurring tasks" },
+      mx("div", { className: "sectionline" }, mx("h3", null, "Recurring tasks"), mx("button", { type: "button", className: "link", onClick: editAll }, "Edit all")),
+      mx("div", { className: "recur-frequencies", role: "group", "aria-label": "Recurring tasks for" }, Object.keys(spans).map((k) => mx("button", { key: k, type: "button", "aria-pressed": span === k, onClick: () => setSpan(k) }, mx("b", null, k), mx("small", null, left(spans[k]), " left")))),
+      spans[span].length ? taskGroups.map((g) => {
+        const rows = spans[span].filter((t) => t.repeat.group === g);
+        return rows.length > 0 && mx("details", { key: span + g, className: "mx-repeat-group", open: rows.length <= 6 || void 0 }, mx("summary", null, mx("b", null, g), mx("small", null, left(rows) ? left(rows) + " of " + rows.length + " left" : "All done")), [...rows].sort((a, b) => a.done - b.done).map(row));
+      }) : mx("p", { className: "empty" }, "Nothing repeats here.")
+    );
+  }
+  // One page to change every recurring task, saved together.
+  function MxRecurring({ plan, draft, setDraft, commit, disabled, err }) {
+    const [group, setGroup] = (0, import_react_mx.useState)("All"), [freq, setFreq] = (0, import_react_mx.useState)("All");
+    const [picked, setPicked] = (0, import_react_mx.useState)(() => /* @__PURE__ */ new Set()), [addAs, setAddAs] = (0, import_react_mx.useState)({ frequency: "Daily", group: "Home" });
+    const list = plan.recurring ?? [];
+    const ids = Object.keys(draft).filter((id) => list.some((t) => t.id === id));
+    // Rows are filtered by what is saved, so one never jumps away while it is being changed.
+    const shown = list.filter((t) => (group === "All" || t.group === group) && (freq === "All" || t.frequency === freq));
+    const chosen = shown.filter((t) => picked.has(t.id) && draft[t.id] !== null);
+    const every = shown.length > 0 && shown.every((t) => picked.has(t.id));
+    const blank = ids.some((id) => draft[id] && draft[id].title !== void 0 && !draft[id].title.trim());
+    const change = (targets, patch) => setDraft((was) => {
+      const next = { ...was };
+      for (const t of targets) {
+        if (patch === null) {
+          next[t.id] = null;
+          continue;
+        }
+        const edit = { ...next[t.id] ?? {}, ...patch };
+        if (patch.frequency && patch.when === void 0) edit.when = void 0;
+        for (const k of Object.keys(edit)) if (edit[k] === (k === "on" ? t.on !== false : t[k])) delete edit[k];
+        if (Object.keys(edit).length) next[t.id] = edit;
+        else delete next[t.id];
+      }
+      return next;
+    });
+    const pickFilter = (g, f) => {
+      setGroup(g);
+      setFreq(f);
+      setPicked(/* @__PURE__ */ new Set());
+      setAddAs((was) => ({ frequency: f === "All" ? was.frequency : f, group: g === "All" ? was.group : g }));
+    };
+    const select = (label, value, options, onChange, first) => mx("select", { "aria-label": label, value, disabled, onChange: (e) => onChange(e.target.value) }, first && mx("option", { value: "" }, first), options.map((o) => Array.isArray(o) ? mx("option", { key: o[0], value: o[0] }, o[1]) : mx("option", { key: o, value: o }, o)));
+    async function save() {
+      const n = ids.length;
+      const ok = await commit((p) => ids.reduce((s, id) => {
+        const old = s.recurring?.find((t) => t.id === id), edit = draft[id];
+        if (!old) return s;
+        return edit === null ? removeRecurring(s, id) : editRecurring(s, { ...old, ...edit, title: (edit.title ?? old.title).trim() });
+      }, p), n + (n === 1 ? " recurring task saved" : " recurring tasks saved"), "recurring");
+      if (ok) {
+        setDraft({});
+        setPicked(/* @__PURE__ */ new Set());
+      }
+    }
+    const add = (titles) => commit((p) => {
+      const have = new Set((p.recurring ?? []).filter((t) => t.group === addAs.group && t.frequency === addAs.frequency).map((t) => t.title.toLowerCase()));
+      const fresh = titles.filter((t) => !have.has(t.toLowerCase()));
+      if (!fresh.length) throw Error("Those are already on this list.");
+      return { ...p, recurring: [...p.recurring ?? [], ...fresh.map((title) => ({ id: crypto.randomUUID(), title, ...addAs }))] };
+    }, "Added to " + addAs.group, "recurring");
+    return mx(
+      import_jsx_mx.Fragment,
+      null,
+      mx("div", { className: "mx-recur-filters" },
+        mx("div", { className: "seg areas", role: "group", "aria-label": "Filter by list" }, ["All", ...taskGroups].map((g) => mx("button", { key: g, type: "button", "aria-pressed": g === group, onClick: () => pickFilter(g, freq) }, g))),
+        mx("div", { className: "seg areas", role: "group", "aria-label": "Filter by how often" }, ["All", ...frequencies].map((f) => mx("button", { key: f, type: "button", "aria-pressed": f === freq, onClick: () => pickFilter(group, f) }, f)))
+      ),
+      mx("section", { className: "panel mx-recur-add" }, mx("h3", null, "Add recurring tasks"), mx(MxAddLines, { label: "New recurring tasks", hint: "One task per line", disabled, add }, select("Repeats", addAs.frequency, frequencies, (frequency) => setAddAs({ ...addAs, frequency })), select("List", addAs.group, taskGroups, (g) => setAddAs({ ...addAs, group: g })))),
+      err && mx("p", { className: "error", role: "alert" }, err),
+      mx("label", { className: "mx-recur-all" }, mx("input", { type: "checkbox", checked: every, disabled: !shown.length, onChange: () => setPicked(every ? /* @__PURE__ */ new Set() : new Set(shown.map((t) => t.id))) }), "Select all ", shown.length),
+      !shown.length && mx("p", { className: "empty" }, "Nothing on this list yet. Add tasks above."),
+      taskGroups.map((g) => {
+        const rows = shown.filter((t) => t.group === g);
+        return rows.length > 0 && mx("section", { key: g, className: "panel mx-recur-list" }, mx("h3", null, g, mx("small", null, rows.length)), rows.map((t) => {
+          const gone = draft[t.id] === null, now = { ...t, ...draft[t.id] ?? {} }, off = now.on === false;
+          return mx(
+            "div",
+            { key: t.id, className: "mx-recur-row", role: "group", "aria-label": t.title, "data-changed": t.id in draft || void 0, "data-off": off || gone || void 0 },
+            mx("input", { type: "checkbox", "aria-label": "Select " + t.title, checked: picked.has(t.id), disabled: gone, onChange: () => setPicked((was) => {
+              const next = new Set(was);
+              if (!next.delete(t.id)) next.add(t.id);
+              return next;
+            }) }),
+            gone ? mx("span", { className: "mx-recur-gone" }, t.title) : mx("input", { "aria-label": "Name of " + t.title, value: now.title, maxLength: 160, disabled, onChange: (e) => change([t], { title: e.target.value }) }),
+            gone ? mx("button", { type: "button", className: "link", onClick: () => setDraft(({ [t.id]: _drop, ...rest }) => rest) }, "Keep") : mx(
+              "div",
+              { className: "mx-recur-set" },
+              select("How often", now.frequency, frequencies, (frequency) => change([t], { frequency })),
+              select("When", repeatWhen(now), whenChoices[now.frequency], (when) => change([t], { when })),
+              select("List", now.group, taskGroups, (g2) => change([t], { group: g2 })),
+              mx("button", { type: "button", className: "mx-keep", "aria-pressed": !off, disabled, onClick: () => change([t], { on: off }) }, off ? "Off" : "On")
+            )
+          );
+        }));
+      }),
+      (ids.length > 0 || chosen.length > 0) && mx(
+        "div",
+        { className: "mx-recur-bar", role: "region", "aria-label": "Change recurring tasks" },
+        chosen.length > 0 && mx("div", { className: "mx-recur-bulk" }, mx("b", null, chosen.length, " selected"),
+          select("Set how often for selected", "", frequencies, (frequency) => frequency && change(chosen, { frequency }), "How often"),
+          select("Set list for selected", "", taskGroups, (g) => g && change(chosen, { group: g }), "List"),
+          mx("button", { type: "button", onClick: () => change(chosen, { on: true }) }, "On"),
+          mx("button", { type: "button", onClick: () => change(chosen, { on: false }) }, "Off"),
+          mx("button", { type: "button", className: "danger", onClick: () => change(chosen, null) }, "Delete")),
+        ids.length > 0 && mx("div", { className: "mx-recur-save" }, mx("button", { type: "button", onClick: () => setDraft({}) }, "Discard"), mx("button", { type: "button", className: "primary", disabled: disabled || blank, onClick: save }, "Save " + ids.length + (ids.length === 1 ? " change" : " changes")))
+      )
+    );
+  }
+
   // ---- Weekly recap --------------------------------------------------------
   function mxWeek(plan, anyDay) {
     const start = calendarWindow("Week", anyDay).start, days = Array.from({ length: 7 }, (_, i) => addDays(start, i)), end = days[6];
@@ -20984,7 +21132,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   function navHash() {
     const params = new URLSearchParams(location.hash.slice(1));
     const value = params.get("view");
-    return value === "home" || value === "projects" || value === "builder" ? value : "calendar";
+    return value === "home" || value === "projects" || value === "builder" || value === "recurring" ? value : "calendar";
   }
   function Badge({ p }) {
     return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "category", style: paint(p), children: [
@@ -21010,7 +21158,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     }
     for (const t of plan.tasks) {
       const p = projects.get(t.project);
-      for (const [day2, kind] of [[target(p, t), "Timeline"], [t.plan, "Planned"], [t.due, "Due"]]) {
+      for (const [day2, kind] of [[target(p, t), "Timeline"], [t.repeat?.frequency === "Daily" ? "" : t.plan, "Planned"], [t.due, "Due"]]) {
         if (!day2) continue;
         const key2 = day2 + "|" + t.id, existing = taskDates.get(key2);
         if (existing) {
@@ -21154,13 +21302,13 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { disabled: busy, className: "primary", children: "Save task" }),
         work && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { disabled: busy, name: "openDay", children: "Save & open workday" })
       ] }),
-      task && mx(DeleteRow, { label: "Delete task", warning: (task.repeat ? "Delete this copy? The recurring task stays in your list." : "Delete this task?") + (reservations.length ? " Its booked time stays as a standalone block." : ""), busy, remove })
+      task && mx(DeleteRow, { label: task.repeat ? "Skip this one" : "Delete task", warning: (task.repeat ? "Skip this one? The recurring task keeps showing up after it." : "Delete this task?") + (reservations.length ? " Its booked time stays as a standalone block." : ""), busy, remove })
     ] });
   }
-  function ProjectForm({ p, tasks, save, back, busy, msg, timeline = false }) {
-    const [title, setTitle] = (0, import_react12.useState)(p?.title ?? ""), [goal, setGoal] = (0, import_react12.useState)(p?.goal ?? ""), [area, setArea] = (0, import_react12.useState)(p?.area ?? "Work"), [c, setC] = (0, import_react12.useState)(p?.colour ?? 0), [a, setA] = (0, import_react12.useState)(p?.start ?? ""), [b, setB] = (0, import_react12.useState)(p?.end ?? "");
+  function ProjectForm({ p, preset, tasks, save, back, busy, msg, timeline = false }) {
+    const [title, setTitle] = (0, import_react12.useState)(p?.title ?? ""), [goal, setGoal] = (0, import_react12.useState)(p?.goal ?? ""), [area, setArea] = (0, import_react12.useState)(p?.area ?? preset?.area ?? "Work"), [list, setList] = (0, import_react12.useState)(p?.list ?? preset?.list ?? ""), [c, setC] = (0, import_react12.useState)(p?.colour ?? 0), [a, setA] = (0, import_react12.useState)(p?.start ?? ""), [b, setB] = (0, import_react12.useState)(p?.end ?? "");
     const [startLabel, setStartLabel] = (0, import_react12.useState)(p?.startLabel ?? "");
-    const next = { id: p?.id ?? "", startLabel: startLabel.trim(), title: title.trim(), goal: goal.trim(), area, colour: c, start: a, end: b, done: p?.done ?? false };
+    const next = { id: p?.id ?? "", startLabel: startLabel.trim(), title: title.trim(), goal: goal.trim(), area, list, colour: c, start: a, end: b, done: p?.done ?? false };
     const changed = p && (a !== p.start || b !== p.end);
     const shifts = changed ? tasks.filter((t) => !t.done && t.position !== null && target(p, t) !== target(next, t)) : [];
     return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("form", { className: "form", onSubmit: (e) => {
@@ -21182,8 +21330,12 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
         "Area",
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("select", { value: area, onChange: (e) => setArea(e.target.value), children: areas.map((a2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("option", { value: a2, children: areaLabel(a2) }, a2)) })
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("select", { value: area, onChange: (e) => {
+          setArea(e.target.value);
+          setList("");
+        }, children: areas.map((a2) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("option", { value: a2, children: areaLabel(a2) }, a2)) })
       ] }),
+      areaLists[area] && mx("label", null, "List", mx("select", { value: list, onChange: (e) => setList(e.target.value) }, mx("option", { value: "" }, "None"), areaLists[area].map((l) => mx("option", { key: l, value: l }, l)))),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "fieldpair", children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("label", { children: [
           "Start date",
@@ -21337,7 +21489,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     ] });
   }
   function Studio() {
-    const [plan, setPlan] = (0, import_react12.useState)(emptyPlan), [rev, setRev] = (0, import_react12.useState)(0), [ready, setReady] = (0, import_react12.useState)(false), [busy, setBusy] = (0, import_react12.useState)(false), [err, setErr] = (0, import_react12.useState)(""), [conflict, setConflict] = (0, import_react12.useState)(false), [note, setNote] = (0, import_react12.useState)("");
+    const [saved, setPlan] = (0, import_react12.useState)(emptyPlan), [rev, setRev] = (0, import_react12.useState)(0), [ready, setReady] = (0, import_react12.useState)(false), [busy, setBusy] = (0, import_react12.useState)(false), [err, setErr] = (0, import_react12.useState)(""), [conflict, setConflict] = (0, import_react12.useState)(false), [note, setNote] = (0, import_react12.useState)("");
     const [differences, setDifferences] = (0, import_react12.useState)([]), [editorEpoch, setEditorEpoch] = (0, import_react12.useState)(0), [navReady, setNavReady] = (0, import_react12.useState)(false);
     const lock = (0, import_react12.useRef)(false), generation = (0, import_react12.useRef)(0), [undo, setUndo] = (0, import_react12.useState)(null);
     const [tab, setTab] = (0, import_react12.useState)("calendar"), [scale, setScale] = (0, import_react12.useState)("Year"), [area, setArea] = (0, import_react12.useState)("All"), [day2, setDay] = (0, import_react12.useState)(realDay), [anchor, setAnchor] = (0, import_react12.useState)(realDay), [query, setQuery] = (0, import_react12.useState)(""), [modal, setModal] = (0, import_react12.useState)(null);
@@ -21348,6 +21500,8 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const [recurringMode, setRecurringMode] = (0, import_react12.useState)(null), [recurringEdit, setRecurringEdit] = (0, import_react12.useState)(null);
     const [deferId, setDeferId] = (0, import_react12.useState)(null);
     const seenDay = (0, import_react12.useRef)(realDay());
+    const plan = (0, import_react12.useMemo)(() => withRepeats(saved, day2), [saved, day2]);
+    const [recurDraft, setRecurDraft] = (0, import_react12.useState)({});
     const consumeBooking = (0, import_react12.useCallback)(() => setBooking(null), []);
     const [qtr, setQtr] = (0, import_react12.useState)(0);
     const year = Number(anchor.slice(0, 4)), month = monthOf(anchor);
@@ -21518,9 +21672,12 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       setNote("");
       const send = (revision, plan2) => localPlanFetch("/api/plan", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revision, plan: plan2 }) });
       try {
-        let before = plan, expected = rev;
-        const changed = change(plan);
-        let next = mode === "undo" ? resolveBlocks(changed) : prepareChange(plan, changed, day2);
+        let before = saved, expected = rev;
+        const apply = (base) => {
+          const shown = mode === "recurring" ? base : withRepeats(base, day2);
+          return prepareChange(base, dropStandIns(change(shown), shown, base), day2);
+        };
+        let next = mode === "undo" ? resolveBlocks(change(saved)) : apply(saved);
         if (samePlan(before, next)) {
           setNote("Already saved");
           return true;
@@ -21529,9 +21686,9 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         if (res.status === 409) {
           const latest = await localPlanFetch("/api/plan", { cache: "no-store" });
           if (!latest.ok) throw Error("Could not load the latest edits. Try saving again.");
-          const saved = await latest.json();
-          before = resolveBlocks(saved.plan);
-          expected = saved.revision;
+          const fresh = await latest.json();
+          before = resolveBlocks(fresh.plan);
+          expected = fresh.revision;
           if (mode === "newBooking" || mode === "undo") {
             const pendingUndo = rebaseUndo(undo, before, expected);
             setPlan(before);
@@ -21543,9 +21700,9 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                 return false;
               }
               next = pendingUndo.before;
-            } else next = prepareChange(before, change(before), day2);
+            } else next = apply(before);
           } else {
-            const merge = reconcile(plan, next, before);
+            const merge = reconcile(saved, next, before);
             if (merge.differences.length || !schema.safeParse(merge.plan).success) {
               setDifferences(merge.differences);
               setConflict(true);
@@ -21590,6 +21747,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         setModal(null);
         setRoutineManager(false);
         setRecurringMode(null);
+        setRecurDraft({});
         setDeferId(null);
         setEditorEpoch((v) => v + 1);
         setNote("Loaded the saved plan");
@@ -21628,17 +21786,24 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const taskList = (p) => tasksByProject.get(p.id) || [];
     const projects = plan.projects.filter((p) => area === "All" || p.area === area);
     const projectMatches = projects.filter((p) => p.title.toLowerCase().includes(query.trim().toLowerCase()));
+    const datedMatches = projectMatches.filter((p) => !p.done && p.start).sort((a, b) => a.end.localeCompare(b.end) || byName(a, b));
     const undatedMatches = projectMatches.filter((p) => !p.done && !p.start);
     const groups = [
-      { title: "Active projects", rows: projectMatches.filter((p) => !p.done && p.start).sort((a, b) => a.end.localeCompare(b.end) || byName(a, b)) },
-      ...areas.map((a) => ({ title: areaLabel(a) + ", no dates yet", rows: undatedMatches.filter((p) => p.area === a) })),
+      { title: "Active projects", rows: areaLists[area] ? [] : datedMatches },
+      ...areas.flatMap((a) => {
+        const lists = areaLists[a] ?? [], whole = area === a && lists.length > 0, pool = whole ? [...datedMatches, ...undatedMatches] : undatedMatches.filter((p) => p.area === a);
+        return [
+          ...lists.map((l) => ({ title: l, area: a, list: l, whole, keep: !query.trim() && (area === "All" || area === a), rows: pool.filter((p) => p.list === l) })),
+          { title: whole ? "Other " + areaLabel(a).toLowerCase() : areaLabel(a) + ", no dates yet", rows: pool.filter((p) => p.area === a && !lists.includes(p.list)) }
+        ];
+      }),
       { title: "Completed projects", rows: projectMatches.filter((p) => p.done).sort(byName) }
     ];
     const overview = scale === "Year" || scale === "Schedule";
     const period = calendarWindow(scale, anchor);
     const periodName = scale === "Week" ? "week" : scale === "Month" ? "month" : "year";
     const active = projects.filter((p) => p.start && p.end >= period.start && p.start <= period.end);
-    const events = (0, import_react12.useMemo)(() => markers(plan).filter((e) => area === "All" || e.p?.area === area), [plan, area]);
+    const events = (0, import_react12.useMemo)(() => markers(saved).filter((e) => area === "All" || e.p?.area === area), [saved, area]);
     const eventsByDay = (0, import_react12.useMemo)(() => {
       const result = /* @__PURE__ */ new Map();
       for (const e of events) {
@@ -21718,16 +21883,17 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       setModal(null);
     };
     const visibleDayTasks = homeTasks(plan, day2);
-    const completedToday = plan.tasks.filter((t) => t.done && t.completedOn === day2);
+    const completedToday = plan.tasks.filter((t) => t.done && !t.repeat && t.completedOn === day2);
+    const openToday = visibleDayTasks.filter((t) => !t.repeat);
     const tasksById = new Map(plan.tasks.map((t) => [t.id, t]));
     const projectsById = new Map(plan.projects.map((p) => [p.id, p]));
     const dayBlocks = [...plan.schedules?.[day2] ?? []].sort((a, b) => a.start - b.start);
     const dailyRoutines = routinesForDay(plan, day2);
     const deferredRoutine = deferId?.kind === "routine" ? plan.routines.find((r) => r.id === deferId.id) : void 0;
     const deferredTask = deferredRoutine ? { ...deferredRoutine, plan: day2 } : plan.tasks.find((t) => t.id === deferId?.id);
-    const current = visibleDayTasks[0];
+    const current = openToday[0];
     const focusBooking = current ? dayBlocks.find((b) => b.kind === "task" && b.source === current.id) : void 0;
-    const pastPlans = plan.tasks.filter((t) => !t.done && !projectsById.get(t.project)?.done && t.plan && t.plan < day2 && t.repeat?.frequency !== "Daily" && !visibleDayTasks.includes(t)).sort((a, b) => a.plan.localeCompare(b.plan) || byName(a, b));
+    const pastPlans = plan.tasks.filter((t) => !t.done && !projectsById.get(t.project)?.done && t.plan && t.plan < day2 && !t.repeat && !visibleDayTasks.includes(t)).sort((a, b) => a.plan.localeCompare(b.plan) || byName(a, b));
     function taskRow(t) {
       const p = plan.projects.find((x) => x.id === t.project);
       return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "taskrow" + (t.done ? " checked" : ""), style: paint(p), children: [
@@ -21735,7 +21901,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "plain title", onClick: () => taskEdit(t), children: t.title }),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("small", { children: [
-            t.plan ? "Planned " + fmt(t.plan, false, day2) : "Unscheduled",
+            t.repeat && !t.done && (!t.plan || t.plan === day2) ? t.plan ? "Today" : "Any time this " + { Weekly: "week", Monthly: "month", Yearly: "year" }[t.repeat.frequency] : t.plan ? "Planned " + fmt(t.plan, false, day2) : "Unscheduled",
             t.repeat ? " \xB7 " + t.repeat.frequency + " \xB7 " + t.repeat.group : "",
             t.due ? " \xB7 " + deadlineLabel(t, day2) : ""
           ] })
@@ -21823,8 +21989,8 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       ] }),
       ...areas.map((a) => [a, active.filter((p) => p.area === a).length]).filter(([, n]) => n).map(([a, n]) => mx("span", { key: a }, mx("b", null, "\xB7 "), n, " ", areaLabel(a).toLowerCase()))
     ] });
-    const filter = /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "seg areas", "aria-label": "Filter projects", children: ["All", ...areas.filter((a) => a === area || plan.projects.some((p) => p.area === a))].map((v) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { "aria-pressed": v === area, onClick: () => setArea(v), children: areaLabel(v) }, v)) });
-    const tabs = (mobile) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("nav", { className: mobile ? "mobilenav" : "mainnav", "aria-label": mobile ? "Mobile navigation" : "Main navigation", children: [["home", House, "Home"], ["projects", Layers, "Projects"], ["calendar", CalendarDays, "Calendar"], ["builder", Route, mobile ? "Builder" : "Timeline builder"]].map(([k, I, t]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: tab === k ? "active" : "", "aria-current": tab === k ? "page" : void 0, onClick: () => jump(k), children: [
+    const filter = /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "seg areas", "aria-label": "Filter projects", children: ["All", ...areas.filter((a) => a === area || areaLists[a] || plan.projects.some((p) => p.area === a))].map((v) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { "aria-pressed": v === area, onClick: () => setArea(v), children: areaLabel(v) }, v)) });
+    const tabs = (mobile) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("nav", { className: mobile ? "mobilenav" : "mainnav", "aria-label": mobile ? "Mobile navigation" : "Main navigation", children: [["home", House, "Home"], ["projects", Layers, "Projects"], ["recurring", Repeat2, "Recurring"], ["calendar", CalendarDays, "Calendar"], ["builder", Route, mobile ? "Builder" : "Timeline builder"]].map(([k, I, t]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: tab === k ? "active" : "", "aria-current": tab === k ? "page" : void 0, onClick: () => jump(k), children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(I, { size: 17 }),
       t
     ] }, k)) });
@@ -21914,13 +22080,13 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h1", { children: tab === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
               "Yearbook ",
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("em", { children: year })
-            ] }) : tab === "projects" ? "Projects" : day2 === realDay() ? "Today" : "Day plan" }),
+            ] }) : tab === "projects" ? "Projects" : tab === "recurring" ? "Recurring" : day2 === realDay() ? "Today" : "Day plan" }),
             tab === "calendar" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "tb-launch", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { onClick: () => openBuilder(), children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Route, { size: 17 }),
               "Open timeline builder"
             ] }) })
           ] }),
-          tab === "projects" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dl", { className: "project-index", children: [["Active", groups[0].rows.length], ["Undated", undatedMatches.length], ["Complete", groups.at(-1).rows.length]].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
+          tab === "projects" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dl", { className: "project-index", children: [["Active", datedMatches.length], ["Undated", undatedMatches.length], ["Complete", groups.at(-1).rows.length]].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dt", { children: label }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dd", { children: value })
           ] }, label)) }),
@@ -21939,7 +22105,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
           " ",
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "link", onClick: () => read(), children: "Reload saved plan" })
         ] }),
-        tab === "builder" && builderMode === "day" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(DayBuilder, { openRecurring: () => setRecurringMode("Daily"), booking, consumeBooking, saving: busy, conflictDetails, plan, day: day2, setDay: dateSet, disabled: busy || !ready || conflict, commit, saveError: err, canUndo: !!undo && JSON.stringify(undo.before.schedules?.[day2] ?? []) !== JSON.stringify(undo.after.schedules?.[day2] ?? []), undo: undoLast }, day2 + editorEpoch),
+        tab === "builder" && builderMode === "day" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(DayBuilder, { openRecurring: () => jump("recurring"), booking, consumeBooking, saving: busy, conflictDetails, plan, day: day2, setDay: dateSet, disabled: busy || !ready || conflict, commit, saveError: err, canUndo: !!undo && JSON.stringify(undo.before.schedules?.[day2] ?? []) !== JSON.stringify(undo.after.schedules?.[day2] ?? []), undo: undoLast }, day2 + editorEpoch),
         tab === "builder" && builderMode === "project" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "controls tb-toolbar", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "tb-chooser", children: [
@@ -22095,11 +22261,13 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               " New project"
             ] })
           ] }),
-          groups.filter((g) => g.rows.length).map((g) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "projectgroup", children: [
+          groups.filter((g) => g.rows.length || g.keep).map((g) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "projectgroup", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: g.title }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: g.rows.length })
+              g.list && !g.whole ? mx("button", { type: "button", className: "link", "aria-label": "Add to " + g.title, onClick: () => open({ kind: "editProject", area: g.area, list: g.list }) }, "+ Add") : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: g.rows.length })
             ] }),
+            !g.rows.length && mx("p", { className: "empty" }, "Nothing here yet."),
+            g.whole && mx(MxAddLines, { label: "Add to " + g.title, hint: "One project per line", disabled: busy || !ready || conflict, add: (titles) => commit((s) => ({ ...s, projects: [...s.projects, ...titles.map((title) => ({ id: uid(), title, area: g.area, list: g.list, colour: 0, goal: "", start: "", end: "", done: false }))] }), titles.length === 1 ? "Project added" : titles.length + " projects added") }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "projectgrid", children: g.rows.map(quickProject) })
           ] }, g.title)),
           !projectMatches.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel project-empty", children: [
@@ -22117,6 +22285,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
             plan.tasks.filter((t) => !t.project && !t.repeat).length ? plan.tasks.filter((t) => !t.project && !t.repeat).map(taskRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "No standalone tasks." })
           ] })
         ] }),
+        tab === "recurring" && mx(MxRecurring, { plan: saved, draft: recurDraft, setDraft: setRecurDraft, commit, disabled: busy || !ready || conflict, err }),
         tab === "home" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "controls", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "year-selector", children: [
@@ -22137,7 +22306,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Crosshair, { size: 15 }),
                   !current && dayBlocks.length ? "Scheduled time" : "Current focus"
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: current?.title || (dayBlocks.length ? dayBlocks.length + (dayBlocks.length === 1 ? " time block" : " time blocks") : "No open tasks") }),
+                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: current?.title || (dayBlocks.length ? dayBlocks.length + (dayBlocks.length === 1 ? " time block" : " time blocks") : "Nothing picked yet") }),
                 current ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
                     plan.projects.find((p) => p.id === current.project)?.title || (current.repeat ? current.repeat.group + " \xB7 " + current.repeat.frequency : "Standalone task"),
@@ -22161,30 +22330,10 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                 ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { onClick: () => open({ kind: "task", day: day2 }), children: "Plan a task" }),
                 mx(MxTired, { plan, day: day2, disabled: busy || !ready || conflict, commit })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel recur-home", "aria-label": "Recurring tasks", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: "Recurring tasks" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ListTodo, { size: 18 })
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("p", { children: [
-                  "Choose what to load into ",
-                  fmt(day2),
-                  "."
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "recur-frequencies", children: frequencies.map((f) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { disabled: busy || !ready || conflict, onClick: () => {
-                  setErr("");
-                  setRecurringMode(f);
-                }, children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: f }),
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("small", { children: [
-                    (plan.recurring ?? []).filter((t) => t.frequency === f).length,
-                    " tasks"
-                  ] })
-                ] }, f)) })
-              ] }),
+              mx(MxRepeats, { plan, day: day2, row: taskRow, editAll: () => jump("recurring") }),
               /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: day2 === realDay() ? "Today\u2019s tasks" : "Tasks for " + fmt(day2) }),
-                visibleDayTasks.length ? visibleDayTasks.map(taskRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "All clear for this day." }),
+                openToday.length ? openToday.map(taskRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "Nothing else planned for this day." }),
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { children: [
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("summary", { children: "Completed tasks" }),
                   completedToday.map(taskRow),
@@ -22260,12 +22409,12 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         note,
         undo?.message === note && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { onClick: undoLast, disabled: busy, children: "Undo" })
       ] }),
-      recurringMode && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RecurringTasks, { initial: recurringMode, editId: recurringEdit?.repeat.template, copyId: recurringEdit?.id, plan, day: day2, disabled: busy || !ready || conflict, close: () => {
+      recurringMode && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(RecurringTasks, { editId: recurringEdit?.repeat.template, copyId: recurringEdit?.id, plan, day: day2, disabled: busy || !ready || conflict, close: () => {
         if (!lock.current) {
           setRecurringMode(null);
           setRecurringEdit(null);
         }
-      }, commit, load: (change, message) => commit(change, message, "newBooking"), feedback: conflictDetails || (err ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "error", role: "alert", children: err }) : null) }),
+      }, commit, feedback: conflictDetails || (err ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "error", role: "alert", children: err }) : null) }),
       deferredTask && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(DeferTask, { task: deferredTask, routine: deferId?.kind === "routine", plan, day: day2, disabled: busy || !ready || conflict, close: () => {
         if (!lock.current) setDeferId(null);
       }, commit: (change, message) => commit(change, message, "newBooking"), feedback: conflictDetails || (err ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "error", role: "alert", children: err }) : null) }, deferredTask.id + day2),
@@ -22305,7 +22454,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
           ] })
         ] }),
         modal.kind === "task" && !missingPanelRecord && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(TaskForm, { task: selT, projectId: modal.project ?? "", model: modal, plan, busy: busy || !ready || conflict, msg: err, back: backForm, remove: async () => {
-          if (await commit((s) => ({ ...s, tasks: s.tasks.filter((x) => x.id !== selT.id) }), "Task deleted")) backForm();
+          if (await commit((s) => selT.repeat && s.recurring?.some((x) => x.id === selT.repeat.template) ? skipRepeat(s, selT) : { ...s, tasks: s.tasks.filter((x) => x.id !== selT.id) }, selT.repeat ? "Skipped" : "Task deleted")) backForm();
         }, editRepeat: () => {
           backForm();
           setErr("");
@@ -22323,7 +22472,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
             } else backForm();
           }
         } }, modal.task ?? "new"),
-        modal.kind === "editProject" && !missingPanelRecord && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ProjectForm, { timeline: modal.from === "builder", p: selP, tasks: selP ? taskList(selP) : [], back: backForm, busy: busy || !ready || conflict, msg: err, save: async (p) => {
+        modal.kind === "editProject" && !missingPanelRecord && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ProjectForm, { timeline: modal.from === "builder", preset: modal, p: selP, tasks: selP ? taskList(selP) : [], back: backForm, busy: busy || !ready || conflict, msg: err, save: async (p) => {
           const ok = await commit((s) => ({ ...s, projects: s.projects.some((x) => x.id === p.id) ? s.projects.map((x) => x.id === p.id ? p : x) : [...s.projects, p] }), "Project saved");
           if (ok && currentPanel.current === modal) {
             if (modal.from === "builder") openBuilder(p.id);

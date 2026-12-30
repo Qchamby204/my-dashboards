@@ -62,3 +62,12 @@ test('Saved Work and Home projects stay valid beside the newer areas', () => {
   const areas = JSON.parse(page.match(/var areas = (\[.*?\]);/)[1]);
   for (const a of ['Work', 'Home', 'Board', 'Personal', 'Finances']) assert.ok(areas.includes(a));
 });
+
+test('A newer additions file puts its own projects on a list once and leaves a list you chose', () => {
+  const plan = { ...saved(), projects: [{ id: 'n1', title: 'Shed', area: 'Home' }, { id: 'n2', title: 'Pond', area: 'Home', list: 'Mine' }] };
+  const file = { projects: [{ id: 'n1', title: 'Shed', area: 'Home', list: 'House projects' }, { id: 'n2', title: 'Pond', area: 'Home', list: 'House projects' }] };
+  const once = mergeAdditions(plan, file);
+  assert.deepEqual(once.plan.projects.map(p => p.list), ['House projects', 'Mine']);
+  assert.equal(once.added.moved, 1);
+  assert.equal(mergeAdditions(once.plan, file).added.moved, 0);
+});
