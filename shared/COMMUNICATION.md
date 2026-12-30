@@ -66,15 +66,16 @@ goals and can't pass a challenge. Practices saved earlier with `scoreOrigin:'sel
 are never changed and their ladder passes stand. Trends and bests use Claude's scores
 once there are any, because the two scales differ.
 
-## Pictures and the sky (December 30, 2026)
+## Pictures and the daylight look (December 30, 2026)
 
 `communicator-space.js` draws the opening pictures on a canvas and only reads
 records. On Today every point on the globe is an open topic, practiced ones are
 lit, and tapping a point picks it; Another topic does the same without the globe.
 Pictures are hidden from assistive technology because the text beside them carries
 the same facts. They stop off screen, in a hidden tab and under reduced motion.
-`html[data-sky]` is night from 21:00 to 5:00, dawn to 10:00, day to 17:00, then
-dusk, read from the device clock. It changes colour only, never text or contrast.
+The sky is always daytime. `communicator-hud.css` paints it on a fixed layer, and
+the pictures read `data-atlas-theme` to pick colours for the pale or deep blue sky.
+The craft test measures the contrast of visible text on both.
 
 ## Topics that have been practiced
 

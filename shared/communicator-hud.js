@@ -1,5 +1,4 @@
-/* Communicator HUD. Decorative layer only (start-up, page changes and
-   save feedback; the pictures come from communicator-space.js): it reads the rendered page and never
+/* Communicator motion. Decorative layer only (page changes and save feedback; the pictures come from communicator-space.js): it reads the rendered page and never
    touches practice records. Everything it adds is aria-hidden and pointer-transparent,
    pauses when the page is hidden, and holds still under reduced motion.
    Shares its engine with shared/hud-core.js. */
@@ -7,10 +6,10 @@
   'use strict';
   const root = document.documentElement;
   if (!root || root.dataset?.atlasApp !== 'communication-trainer' || !window.AtlasHUDCore || window.CommunicatorHUD) return;
-  window.CommunicatorHUD = {replayBoot: () => boot(true)};
+  window.CommunicatorHUD = {};
 
-  const hud = window.AtlasHUDCore.engine({title: 'Communicator', tagline: 'OS 5.0 // Voice channel open', bootKey: 'communicator:hud-boot', bootLines: ['Calibrating voice channel', 'Loading skill ladder', 'Syncing topic bank', 'All systems nominal'], accentVars: ['--neo-accent']});
-  const {still, startExtras, burstAt, boot} = hud;
+  const hud = window.AtlasHUDCore.engine({title: 'Communicator', accentVars: ['--neo-accent']});
+  const {still, startExtras, burstAt} = hud;
 
   /* ── Re-attach after every render ────────────────────────────────────────── */
   let pending = 0, mutating = false, lastView = '';
@@ -47,12 +46,19 @@
     else if (/^(save|complete|finish|mark|done)\b/.test(text)) burstAt(control, 'Saved');
   }, true);
 
+  // The header is clear at the top of a page and tinted once the page moves under it.
+  const moved = () => { root.toggleAttribute('data-moved', scrollY > 8); };
+  addEventListener('scroll', moved, {passive: true});
+
+  // Late styles can move the page tabs without resizing them, so measure once more when everything is in.
+  addEventListener('load', () => window.AtlasPageNavigation?.reconcile(), {once: true});
+
   function init() {
+    moved();
     root.classList.add('hud-on');
     startExtras();
     // Pages sweep in, cards build in, figures decode, bars fill (shared/hud-core.js).
     hud.native({scope: 'main'});
-    boot();
     const app = document.getElementById('main');
     if (app) { watchApp(app); schedule(); }
   }
