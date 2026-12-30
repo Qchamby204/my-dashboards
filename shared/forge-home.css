@@ -138,3 +138,4 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-activity-d
 html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-activity-days li[data-state="covered"]::after{content:"\2713";position:absolute;top:2px;right:4px;font-size:.625rem;color:var(--day)}
 /* The three dark stages on Home share one deep teal base; the heat stage keeps its ember glow on top. */
 html[data-atlas-app="workout-forge"] #app .fh-hero{background:radial-gradient(120% 70% at 50% 42%,rgba(255,120,40,.13),rgba(255,120,40,0) 62%),radial-gradient(90% 60% at 50% 40%,#142228 0%,#0a1418 72%),#0a1418!important}
+@media (min-width:700px){html[data-atlas-app="workout-forge"] #app .forge-season-split{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}html[data-atlas-app="workout-forge"] #app .forge-season-split-title{grid-column:1/-1}}
