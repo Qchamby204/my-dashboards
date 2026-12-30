@@ -70,7 +70,7 @@
     timerLabel.setAttribute('role','status');timerLabel.setAttribute('aria-live','polite');timerBox.append(timerLabel,time,minus,plus,restPause,dismiss);document.body.append(timerBox);
     function restRemaining(){return !timer?0:timer.pausedRemaining!==undefined?timer.pausedRemaining:Math.max(0,timer.endAt-Date.now());}
     function measure(){root.style.setProperty('--forge-rest-height',timerBox.hidden?'0px':Math.ceil(timerBox.getBoundingClientRect().height+16)+'px');}
-    tickTimer=function(){if(!timer||busy)return;const left=restRemaining();time.textContent=clk(Math.ceil(left/1000));timerLabel.textContent=left===0?'Rest finished':timer.pausedRemaining!==undefined?'Rest paused':'Rest';restPause.textContent=timer.pausedRemaining!==undefined?'Resume rest':'Pause rest';restPause.disabled=left===0;
+    tickTimer=function(){if(!timer||busy)return;const left=restRemaining(),put=(el,v)=>{const n=el.firstChild;if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==v)n.data=v;}else if(el.textContent!==v)el.textContent=v;};put(time,clk(Math.ceil(left/1000)));put(timerLabel,left===0?'Rest finished':timer.pausedRemaining!==undefined?'Rest paused':'Rest');put(restPause,timer.pausedRemaining!==undefined?'Resume rest':'Pause rest');if(restPause.disabled!==(left===0))restPause.disabled=left===0;
       if(left===0&&!timer.fired){timer.fired=true;persistRest();beep();}keepAwake();measure();};
     startTimer=function(sec){if(blocked)return;const total=Number(sec);if(!Number.isFinite(total)||total<=0)return;prepareTimerAudio();
       timer={endAt:Date.now()+total*1000,total,fired:false};timerBox.hidden=false;if(!timerInterval)timerInterval=setInterval(tickTimer,250);persistRest();tickTimer();};
@@ -378,7 +378,7 @@
     if(!blocked){try{restoreRest(boot.raw[RESTKEY]?JSON.parse(boot.raw[RESTKEY]):null);}catch{restoreRest(null);}}
     window.ForgeSession=Object.freeze({seasonPanel,seasonActions,changeSeason,confirmAction,toggleSkip,cancelLive,pauseLive,retryWake,pauseRest,adjustRest,goExercise,elapsedMs,sessionItems,parseBackup,restoreRest,get blocked(){return blocked;},get failed(){return failed.size;},get busy(){return busy;},get pendingLog(){return !!pendingLog;},get rest(){return timer?{left:restRemaining(),total:timer.total,paused:timer.pausedRemaining!==undefined}:null;}});
     // The live workout's focus screen (one exercise, one set at a time) builds on this session layer.
-    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=a4c789047570',base).href;document.head.append(focus);}
+    if(!blocked){const base=source||location.href,css=make('link');css.rel='stylesheet';css.href=new URL('forge-focus.css?v=b0d764601bbe',base).href;document.head.append(css);const focus=make('script');focus.src=new URL('forge-focus.js?v=779b6cfd8963',base).href;document.head.append(focus);}
     render();if(pendingLog&&!blocked)commitPending();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

@@ -18,7 +18,7 @@
       const logged=[...feature.querySelectorAll('[data-workouts]')].flatMap(day=>day.dataset.workouts.split(' '));
       return Object.entries(SPLIT).map(([label,color])=>{
         const count=logged.filter(type=>type===label.toUpperCase()).length;
-        return {label,color,pct:count?100:0,letter:'',value:count+' logged in the past 7 days',done:label+' logged this week'};
+        return {label,color,pct:count?100:0,letter:'',value:count?'Logged this week':'Not logged yet this week',done:label+' logged this week'};
       });
     }
     // A session in progress: one ring for sets logged, in the goal's colour.
@@ -27,12 +27,16 @@
     const split=feature.classList.contains('fg-starting-point');
     return [{color: beam, pct: m && Number(m[2]) ? 100 * Number(m[1]) / Number(m[2]) : 0, letter: '', label: split?'Exercises':'Sets', value: m ? m[1] + ' of ' + m[2] + (split?' marked':' logged') : '', done: split?'Exercises marked':'Session complete', scene: true}];
   }
+  const reactors = new Map();
   function mountRing(feature) {
     const art = feature.querySelector('.fg-feature-art');
     const body = feature.querySelector('.fg-feature-body');
     if (!art || !body) return;
+    // Forge redraws the page on every tap. The reactor is kept per opening card and put back,
+    // so its rings keep their fill and spin instead of starting over.
+    const kind = (feature.classList.contains('fg-starting-point') ? 'home:' : 'goal:') + (feature.dataset.focus || '');
     let svg = body.querySelector(':scope>.hud-reactor');
-    if (!svg) { svg = buildReactor(body, ''); body.prepend(svg); }
+    if (!svg) { svg = reactors.get(kind) || buildReactor(body, ''); body.prepend(svg); reactors.set(kind, svg); }
     body.classList.add('hud-reactor-host');
     const a = art.getBoundingClientRect(), b = body.getBoundingClientRect();
     if (!a.width) return;
@@ -81,8 +85,12 @@
     } finally { mutating = false; }
   }
   const schedule = () => { if (!pending) pending = requestAnimationFrame(decorate); };
+  // Looping motion keeps one clock across redraws: new nodes start at the phase the old ones had reached.
+  const phase = app => app.style.setProperty('--forge-phase', (-performance.now() / 1000).toFixed(3) + 's');
   function watchApp(app) {
+    phase(app);
     new MutationObserver(records => {
+      if (records.some(r => r.target === app && r.addedNodes.length)) phase(app);
       if (mutating) return;
       for (const r of records) {
         if (r.target.closest?.('.hud-telemetry,.hud-reactor')) continue;
@@ -122,7 +130,10 @@
     startField();
     startExtras();
     // Pages sweep in, cards build in, figures decode, bars fill (shared/hud-core.js).
-    hud.native({scope: '#app', bars: '.fg-progress>span,.bartrack>div'});
+    hud.native({scope: '#app', bars: '.fg-progress>span,.bartrack>div', identity: card => {
+      const head = card.querySelector('h1,h2,h3,.cinzel,.eyebrow,summary');
+      return [card.id, card.dataset.key, card.dataset.scoreKey, card.getAttribute('aria-label'), [...card.classList].filter(c => !/^(hud-|core-|fadeUp)/.test(c)).slice(0, 3).join('.'), head?.textContent.trim().slice(0, 40)].filter(Boolean).join('|');
+    }});
     startFrame();
     boot();
     const app = document.getElementById('app');

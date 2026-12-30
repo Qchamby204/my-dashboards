@@ -685,6 +685,8 @@
        - short figures decode like a readout, then lock on their exact original text;
        - progress bars fill from empty as their card arrives.
        cfg: blocks (selector for the app's cards), bars (selector for bar fills),
+            identity (optional: a function naming a card, so a card the app redraws
+            in place on the same page is not built in or decoded again),
             scope (where to look, default the page), view (function returning the current
             page key; default the shared page navigation), order (page keys in nav order).
        Opacity, clipping and light only, so layout never shifts. Off under reduced
@@ -701,7 +703,7 @@
       const blocks = () => [...scopeEl().querySelectorAll(BLOCK)].filter(b => !b.parentElement?.closest(BLOCK) && !b.closest('[hidden],dialog:not([open]),.hud-boot,.hud-scene') && b.getClientRects().length);
       const inView = b => { const r = b.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
       const FIGURE = /^(?:[$€£]?\d[\d,.]*\s?(?:%|[kKmM]|y|h|m)?|\d[\d,]*\s+(?:days?|weeks?|years?|pages?|books?|reps?|sessions?|min|mins|minutes|hours?)(?:\s+(?:away|left|ago))?)$/;
-      const decoding = new WeakSet(), seen = new WeakSet();
+      const decoding = new WeakSet(), seen = new WeakSet(), shown = new Set();
       function decode(scope) {
         let n = 0;
         for (const el of scope.querySelectorAll('strong,b,span,div,p,dd,td,small,em,output')) {
@@ -741,7 +743,13 @@
           for (const e of entries) {
             if (!e.isIntersecting || seen.has(e.target)) continue;
             seen.add(e.target); observer.unobserve(e.target);
-            const t = e.target, d = Math.min(n++, 6) * 65;
+            const t = e.target, id = cfg.identity ? cfg.identity(t) : '';
+            if (id) {
+              const key = viewKey() + '|' + id;
+              if (shown.has(key)) { delete t.dataset.hudSwept; continue; }
+              shown.add(key);
+            }
+            const d = Math.min(n++, 6) * 65;
             if (!t.dataset.hudSwept) {
               t.style.setProperty('--hud-d', d + 'ms');
               t.classList.add('hud-n-rise');

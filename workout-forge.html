@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"6db6a44db3b0"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"cd866182de8e"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -90,8 +90,8 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
 <link rel="stylesheet" href="shared/forge-console.css?v=861f3ff40ba8">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/forge-hud.css?v=9e33f794fd18">
-<script src="shared/hud-core.js?v=af666e81d9f5" defer></script>
-<script src="shared/forge-hud.js?v=ef8b27de1a33" defer></script>
+<script src="shared/hud-core.js?v=347ac71377c6" defer></script>
+<script src="shared/forge-hud.js?v=200fb76bfa3e" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/workout-forge-32.png?v=9eee6d9917f7">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/workout-forge-64.png?v=30e3ecff5cc1">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/workout-forge-apple.png?v=275a085fe2f1">
@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=823d33808d9b">
+<link rel="stylesheet" href="shared/forge-home.css?v=f108595c71eb">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -962,10 +962,12 @@ function startTimer(sec){
   tickTimer();
 }
 function stopTimer(){ timer=null; releaseTimerAudio(); if(timerNode) timerNode.style.display="none"; if(timerInterval){ clearInterval(timerInterval); timerInterval=null; } }
+/* Ticking text swaps only the text node's data, so page observers see no new nodes and the page stays still. */
+function setText(el,s){ if(!el) return; var t=el.firstChild; if(t&&t.nodeType===3&&!t.nextSibling){ if(t.data!==s) t.data=s; } else if(el.textContent!==s) el.textContent=s; }
 function tickTimer(){
   if(!timer) return;
   var rem=timer.endAt-Date.now(), n=ensureTimerNode();
-  n.querySelector("#ttime").textContent=clk(rem/1000);
+  setText(n.querySelector("#ttime"),clk(rem/1000));
   var ring=n.querySelector("#tring");
   if(ring&&timer.total>0){ var frac=Math.max(0,Math.min(1,(rem/1000)/timer.total)); ring.style.strokeDashoffset=(RING_C*(1-frac)).toFixed(1); }
   if(rem<=0 && !timer.fired){
@@ -1072,7 +1074,7 @@ function liveElapsed(){ if(!state.live) return "0:00"; return clk((Date.now()-st
 /* The session enhancement manages one screen wake lock for both active clocks. */
 var __wakeLock=null;
 function keepAwake(){} // Installed by forge-enhancements.js after the page is ready.
-function startLiveClock(){ if(!liveClockInt) liveClockInt=setInterval(function(){ var el=document.getElementById("liveClock"); if(el&&state.live) el.textContent=liveElapsed(); },1000); }
+function startLiveClock(){ if(!liveClockInt) liveClockInt=setInterval(function(){ var el=document.getElementById("liveClock"); if(el&&state.live) setText(el,liveElapsed()); },1000); }
 function stopLiveClock(){ if(liveClockInt){ clearInterval(liveClockInt); liveClockInt=null; } }
 function liveView(){
   if(!state.live) return '';
@@ -1592,7 +1594,7 @@ render();
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
 <script src="shared/forge-goals.js?v=6e7c10ab3783"></script>
-<script src="shared/forge-heat.js?v=adf580c4951c"></script>
+<script src="shared/forge-heat.js?v=eb38cf93e7f2"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>
