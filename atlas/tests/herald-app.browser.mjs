@@ -41,6 +41,8 @@ try{
   // Words stay readable on all four skies, in light and dark, at the top of a page and part way down it.
   for(const theme of ['dark','light'])for(const sky of ['dawn','day','dusk','night'])for(const view of name==='wide'?['home','calendar']:['home','scripts','calendar']){
    await p.goto(url+'#'+view);await p.waitForSelector('.view h1');await p.evaluate(([theme,sky])=>{const d=document.documentElement.dataset;d.theme=theme;d.sky=sky;},[theme,sky]);
+   // The clouds are checked where they are thickest: right over the words at the top.
+   await p.evaluate(()=>document.querySelectorAll('.heaven i').forEach((c,i)=>{c.style.setProperty('--x',(i*22-12)+'vw');}));
    for(const y of [0,260]){await p.evaluate(y=>scrollTo(0,y),y);assert.deepEqual(await faint(p),[],[name,view,theme,sky,y].join(' ')+' has faint text');}
   }
   // The colour key names every colour the month uses.
@@ -106,6 +108,25 @@ try{
   await p.click('.view [data-act=out]');await p.fill('dialog [name=to]','2001-01-01');assert(await p.locator('[data-save]').isDisabled(),'nothing to save says so');await p.click('dialog [value=no]');
   // To do carries a script through: film it from here, and it moves on to Post.
   await p.goto(url+'#home');const filmIt=p.locator('[data-act=film]').first(),fid=await filmIt.getAttribute('data-id');await filmIt.click();await p.click('[data-p=good]');assert.equal(await p.evaluate(id=>HeraldCore.stage(JSON.parse(localStorage.getItem('herald:hub:v1')).pieces.find(x=>x.id===id)),fid),'ready');assert.equal(await p.locator('[data-act=live][data-id="'+fid+'"]').count(),1);
+  // The rest of this walk asks for less motion, so nothing here may move. With motion on, the same steps work and leave nothing behind.
+  {const running=q=>q.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').map(a=>a.animationName||a.transitionProperty||'script'));
+  await p.goto(url+'#home');await p.waitForSelector('.climb .orb',{state:'attached'});assert.deepEqual((await running(p)).filter(x=>!/color|shadow/.test(x)),[],name+' holds still when asked to');
+  const one=await p.evaluate(()=>{const C=HeraldCore,s=JSON.parse(localStorage.getItem('herald:hub:v1')),t=C.ymd(new Date()),w=C.monday(t),q=s.pieces.find(x=>C.stage(x)==='ready'&&!x.live);q.day=t;s.pieces=[q,...s.pieces.filter(x=>x!==q&&!x.live&&(x.day<w||x.day>C.addDays(w,6)))];s.settings.name='Bo';localStorage.setItem('herald:hub:v1',JSON.stringify(s));return q.id;});
+  const live=await browser.newContext({...options,reducedMotion:'no-preference',storageState:await context.storageState()}),m=await live.newPage();m.on('pageerror',e=>errors.push('moving: '+e.message));m.setDefaultTimeout(10000);
+  const high=()=>m.evaluate(()=>parseFloat(document.querySelector('.orb').style.top)),still=()=>m.waitForFunction(()=>!document.documentElement.classList.contains('gliding')&&!document.querySelector('[style*=view-transition-name]'));
+  await m.goto(url+'#home');await m.waitForSelector('.climb .orb',{state:'attached'});assert((await running(m)).filter(x=>x==='drift').length===3,'three clouds drift');assert.equal(await high(),100,'the sun starts the week on the ground');
+  for(const tab of ['scripts','calendar','more','scripts']){await m.click('.dock [data-nav='+tab+']');await m.waitForFunction(t=>document.querySelector('.dock [data-nav='+t+']').hasAttribute('aria-current'),tab);}await still();
+  await m.locator('.list a.item').first().click();await m.waitForSelector('#ptitle');await still();await m.click('[data-act=navback]');await m.waitForSelector('#sfind');await still();
+  // Quick taps land on the last one.
+  await m.evaluate(()=>{for(const t of ['home','more','calendar','home'])document.querySelector('.dock [data-nav='+t+']').click();});await m.waitForSelector('.stepcard');await still();assert.equal(await m.evaluate(()=>location.hash),'#home');
+  await m.locator('[data-act=live][data-id="'+one+'"]').click();await m.fill('dialog [name=url]','https://example.com/out');const box=m.locator('dialog [type=checkbox]');if(await box.count())await box.check();await m.click('dialog .go');
+  await m.waitForSelector('.flier',{state:'attached'});await m.waitForSelector('.flier',{state:'detached'});await m.waitForSelector('.skyweek',{state:'detached'});assert.match(await m.locator('.toast').innerText(),/whole week/);
+  await m.evaluate(()=>scrollTo(0,0));await m.waitForFunction(()=>document.querySelector('.orb').classList.contains('full'));assert.equal(await high(),8,'a finished week puts the sun at the top');
+  // Filming mode counts in, rolls, follows the waveform and gives the page back.
+  await m.click('.dock [data-nav=scripts]');await still();await m.locator('.list a.item').first().click();await m.waitForSelector('[data-act=prompt],[data-act=film]');await still();await m.locator('[data-act=prompt],[data-act=film]').first().click();await m.click('[data-p=play]');await m.waitForSelector('.prompt .count');await m.waitForSelector('.prompt .count',{state:'detached'});await m.waitForFunction(()=>+document.querySelector('[data-p=seek]').value>0);
+  await m.click('[data-p=play]');await m.locator('[data-p=seek]').fill('1000');assert.match(await m.locator('.prompt .left').innerText(),/100%/);assert.equal(await m.locator('.wave i').evaluateAll(b=>b.every(x=>x.style.getPropertyValue('--f')==='1.0')),true,'every bar is lit at the end');
+  assert(await m.evaluate(()=>[...document.querySelectorAll('.prompt button')].every(b=>{const r=b.getBoundingClientRect();return r.height>=43.5&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight;})),name+' filming buttons fit');await m.screenshot({path:path.join(out,name+'-filming.png')});await m.keyboard.press('Escape');await m.waitForSelector('.prompt',{state:'detached'});assert.equal(await m.evaluate(()=>document.querySelector('main').inert),false);
+  await live.close();}
   // Old addresses still land somewhere useful.
   await p.goto(url+'#film');await p.waitForSelector('.signal');
   assert.deepEqual(errors,[]);await context.close();
