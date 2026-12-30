@@ -1,23 +1,17 @@
 /* Communicator's opening pictures, drawn from the page's own numbers: the topic
-   bank as a globe, lessons as a spiral of stars, scores and rank as a burst.
+   bank as a globe, lessons as a spiral round the sun, scores and rank as a burst.
    Reads records, never writes them. Hidden from assistive technology, because the
-   text beside each picture says the same thing. The sky follows the hour, like The
-   Herald and Meridian: sunrise, day, dusk and night. Holds still under reduced motion,
+   text beside each picture says the same thing. Always drawn in daylight. Holds still under reduced motion,
    off screen and in a hidden tab. */
 (()=>{
  'use strict';
- const TAU=Math.PI*2,GOLD=2.399963,MINT='143,245,228',BLUE='165,180,255',PALE='226,232,255';
- // [glow behind the picture, light at its edge]
- const SKIES={night:['74,90,232','140,160,255'],dawn:['196,78,150','255,166,104'],day:['34,120,232','120,236,255'],dusk:['128,62,226','255,120,138']};
- const phase=h=>h<5||h>=21?'night':h<10?'dawn':h<17?'day':'dusk';
- let sky=SKIES.night,sun=-Math.PI/2;
- function setSky(){
-  const now=new Date(),h=now.getHours()+now.getMinutes()/60,name=phase(h);
-  sky=SKIES[name];document.documentElement.dataset.sky=name;
-  // The light rises on the left at six, stands overhead at noon and sets on the right.
-  sun=name==='night'?-Math.PI*.42:Math.PI*(1+Math.max(0,Math.min(1,(h-5)/16)));
- }
- setSky();
+ const TAU=Math.PI*2,GOLD=2.399963,WHITE='255,255,255',SUN='255,190,92',LIGHT=-Math.PI*.3;
+ // Daylight colours for the pale sky and for the deep blue one.
+ const PALE={ink:'16,35,63',blue:'36,103,207',done:'232,134,44',rays:['36,103,207','115,80,214','224,86,111','232,134,44'],globe:['148,206,250','44,116,214','26,80,168']};
+ const DEEP={ink:'251,252,255',blue:'159,203,255',done:'255,214,166',rays:['159,203,255','195,166,255','255,147,173','255,214,166'],globe:['158,214,255','52,128,214','13,56,122']};
+ let day=PALE;
+ const readTheme=()=>{day=document.documentElement.dataset.atlasTheme==='dark'?DEEP:PALE;};
+ readTheme();
  const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const reps=()=>typeof S==='undefined'?[]:S.reps,bank=()=>typeof allTopics==='function'?allTopics():[];
  const ball=(i,n)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*GOLD+.6;return [r*Math.cos(a),y,r*Math.sin(a)];};
@@ -28,12 +22,14 @@
  function dot(c,x,y,r,rgb,a){c.fillStyle='rgba('+rgb+','+a.toFixed(3)+')';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}
  function glow(c,x,y,r,rgb,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+','+a+')');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
 
- // Light along the edge of the globe that faces the sun or moon.
- function limb(c,x,y,R){
-  const lx=x+Math.cos(sun)*R,ly=y+Math.sin(sun)*R;
-  c.save();c.beginPath();c.arc(x,y,R*1.01,0,TAU);c.clip();glow(c,lx,ly,R*1.05,sky[1],.42);c.restore();
-  const g=c.createRadialGradient(lx,ly,0,lx,ly,R*1.15);g.addColorStop(0,'rgba('+sky[1]+',.95)');g.addColorStop(1,'rgba('+sky[1]+',0)');
-  c.strokeStyle=g;c.lineWidth=1.8;c.beginPath();c.arc(x,y,R*1.01,0,TAU);c.stroke();
+ const mix=(a,b,t)=>{a=a.split(',');b=b.split(',');return 'rgb('+a.map((v,i)=>Math.round(v*(1-t)+b[i]*t)).join()+')';};
+ const ray=u=>{const n=Math.min(2,Math.floor(u*3));return mix(day.rays[n],day.rays[n+1],u*3-n);};
+ // A globe in sunlight, lit from the upper right like the sky behind it.
+ function sphere(c,x,y,R){
+  glow(c,x,y,R*1.32,WHITE,day===PALE?.45:.1);
+  const lx=x+Math.cos(LIGHT)*R*.62,ly=y+Math.sin(LIGHT)*R*.62,g=c.createRadialGradient(lx,ly,0,x,y,R*1.35);
+  g.addColorStop(0,'rgb('+day.globe[0]+')');g.addColorStop(.52,'rgb('+day.globe[1]+')');g.addColorStop(1,'rgb('+day.globe[2]+')');
+  c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();
  }
 
  /* Every open topic is a point and every practiced one is lit. */
@@ -55,13 +51,13 @@
    const yaw=from.yaw+near*k+(t<0?0:.16*Math.sin(t/6)*Math.min(1,t/3)),pitch=from.pitch+(aim.pitch-from.pitch)*k;
    const sy=Math.sin(yaw),cyw=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
    const see=([x,y,z])=>{const a=x*cyw+z*sy,b=z*cyw-x*sy;return [cx+a*R,cy+(y*cp-b*sp)*R,b*cp+y*sp];};
-   limb(c,cx,cy,R);
-   for(const p of grid){const [x,y,z]=see(p),d=(z+1)/2;dot(c,x,y,.45+d*.95,z>0?BLUE:'86,100,190',.08+d*.5);}
+   sphere(c,cx,cy,R*1.015);
+   for(const p of grid){const [x,y,z]=see(p),d=(z+1)/2;dot(c,x,y,.45+d*.95,WHITE,z>0?.1+d*.42:0);}
    shown=[];
-   spots.forEach((p,i)=>{const [x,y,z]=see(p);if(z<0)return;const on=i>=topics.length;if(on)glow(c,x,y,11,MINT,.5*z);dot(c,x,y,on?3.4:2.2+z*.5,on?MINT:PALE,.35+z*.6);if(!on&&z>.15)shown.push([x,y,i]);});
+   spots.forEach((p,i)=>{const [x,y,z]=see(p);if(z<0)return;const on=i>=topics.length;dot(c,x,y,on?3.8:2.3+z*.6,on?SUN:WHITE,.4+z*.6);if(!on&&z>.15)shown.push([x,y,i]);});
    if(at>-1){
-    const [x,y]=see(spots[at]);glow(c,x,y,34,MINT,.55);dot(c,x,y,6,MINT,1);
-    c.strokeStyle='rgb('+MINT+')';c.lineWidth=1.5;c.beginPath();c.arc(x,y,16,0,TAU);
+    const [x,y]=see(spots[at]);glow(c,x,y,34,SUN,.6);dot(c,x,y,9,WHITE,1);dot(c,x,y,6,'240,138,40',1);
+    c.strokeStyle='#fff';c.lineWidth=1.5;c.globalAlpha=k;c.beginPath();c.arc(x,y,16,0,TAU);c.stroke();c.strokeStyle='rgb('+day.ink+')';c.lineWidth=1.3;c.beginPath();
     if(g.beside){c.moveTo(x-16,y);c.lineTo(0,y);}else{const low=h-26;c.moveTo(x,y+16);c.lineTo(x,low);c.lineTo(g.gutter,low);c.lineTo(g.gutter,h);}
     c.globalAlpha=k;c.stroke();c.globalAlpha=1;
    }
@@ -76,11 +72,11 @@
   const spot=(arm,u,turn)=>{const a=arm*Math.PI+u*4.4+turn,r=.16+u*.84;return [r*Math.cos(a),r*Math.sin(a)];};
   return {draw(c,w,h,t){
    const R=Math.min(w*.47,h*.86),cx=w/2,cy=h/2,turn=t<0?.4:.4+t*.012,flat=Math.max(.5,Math.min(.78,h/w*.72));
-   glow(c,cx,cy,R*.3,PALE,.65);
-   for(const [arm,u,v,k] of dust){const [x,y]=spot(arm,u,turn);dot(c,cx+(x+v*.24)*R,cy+(y+k*.24)*R*flat,.5+(1-u)*.8,BLUE,.14+(1-u)*.42);}
+   glow(c,cx,cy,R*.62,SUN,.5);dot(c,cx,cy,R*.1,'255,214,128',1);
+   for(const [arm,u,v,k] of dust){const [x,y]=spot(arm,u,turn);dot(c,cx+(x+v*.24)*R,cy+(y+k*.24)*R*flat,.5+(1-u)*.8,day.blue,.1+(1-u)*.34);}
    for(let i=0;i<total;i++){const [x,y]=spot(i%2,(i+.7)/total,turn),px=cx+x*R,py=cy+y*R*flat;
-    if(done[i]){glow(c,px,py,13,MINT,.55);dot(c,px,py,4,MINT,1);}else dot(c,px,py,2.9,PALE,.85);
-    if(i===next){glow(c,px,py,26,MINT,.4);c.strokeStyle='rgb('+MINT+')';c.lineWidth=1.6;c.beginPath();c.arc(px,py,10,0,TAU);c.stroke();}}
+    if(done[i]){dot(c,px,py,5,day.done,1);}else dot(c,px,py,3.6,day.blue,1);
+    if(i===next){c.strokeStyle='rgb('+day.ink+')';c.lineWidth=1.6;c.beginPath();c.arc(px,py,10,0,TAU);c.stroke();}}
   }};
  }
  /* A ring of rays lit to a value from 0 to 100. With no value it idles, as if listening. */
@@ -92,10 +88,10 @@
     const u=i/n,a=u*TAU-Math.PI/2,on=value===null||u*100<value;
     const wave=.35+.65*Math.abs(Math.sin(i*.21+(t<0?0:t*.5))*Math.cos(i*.077+1-(t<0?0:t*.3))),grain=.6+.4*(((i*7919)%97)/97);
     const len=on?out*(.05+.33*wave*grain):out*.05;
-    c.strokeStyle=on?'hsla('+(232-u*76)+',88%,'+(value===null?70:76)+'%,'+(value===null?.75:1)+')':'rgba(120,136,214,.32)';
+    c.strokeStyle=on?ray(u):'rgba('+day.ink+',.2)';
     c.beginPath();c.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a));c.lineTo(cx+(r+len)*Math.cos(a),cy+(r+len)*Math.sin(a));c.stroke();
    }
-   if(label){c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='600 '+Math.round(r*.62)+'px "Chakra Petch",Figtree,sans-serif';c.fillText(label,cx,cy+r*.03);}
+   if(label){c.fillStyle='rgb('+day.ink+')';c.textAlign='center';c.textBaseline='middle';c.font='300 '+Math.round(r*.66)+'px "Hanken Grotesk",sans-serif';c.fillText(label,cx,cy+r*.03);}
   }};
  }
  function sceneFor(kind,card){
@@ -127,12 +123,14 @@
   frame=requestAnimationFrame(loop);
  }
  const wake=()=>{if(!frame)frame=requestAnimationFrame(loop);};
- const relight=()=>{setSky();for(const v of live)if(v.visible)paint(v,performance.now());wake();};
+ const relight=()=>{readTheme();for(const v of live)paint(v,performance.now());wake();};
  const of=node=>[...live].find(v=>v.canvas===node);
  const watch=new IntersectionObserver(list=>{for(const e of list){const v=of(e.target);if(v)v.visible=e.isIntersecting;}wake();});
  const size=new ResizeObserver(list=>{for(const e of list){const v=of(e.target);if(v)paint(v,performance.now());}});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)relight();});
- setInterval(()=>{if(!document.hidden)relight();},300000);
+ document.addEventListener('visibilitychange',wake);
+ // The status bar takes the colour at the top of the sky.
+ const bar=()=>{for(const m of document.querySelectorAll('meta[name="theme-color"]'))m.content=document.documentElement.dataset.atlasTheme==='dark'?'#0b3263':'#b4d9f7';};
+ bar();new MutationObserver(()=>{bar();relight();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-atlas-theme']});
  matchMedia('(prefers-reduced-motion:reduce)').addEventListener?.('change',()=>{for(const v of live)paint(v,performance.now());wake();});
  document.fonts?.ready.then(()=>{for(const v of live)paint(v,performance.now());});
 
