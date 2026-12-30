@@ -1,4 +1,4 @@
-import {dayBounds,type CareEvent,type Plan} from './care.ts';
+import {dayBounds,shiftDay,type CareEvent,type Plan} from './care.ts';
 import {feedingDay} from './feeding.ts';
 
 export const feedingSchedule=[
@@ -23,10 +23,10 @@ export const feedingSchedule=[
  {week:21,kg:null,low:700,high:900},
  {week:22,kg:null,low:700,high:900},
 ];
-export const DEFAULT_BIRTH_DATE='2026-05-28';
-// Example effective date for switching to a measured-weight reference.
-const MEASURED_GOAL_START='2026-06-30';
-export function ageInWeeks(day:string,birthDate=DEFAULT_BIRTH_DATE){
+// Auto plan switches from the age table to measured weights this many days after birth.
+const MEASURED_GOAL_AFTER_DAYS=33;
+export function ageInWeeks(day:string,birthDate?:string){
+ if(!birthDate)return null;
  return Math.floor((Date.parse(day+'T12:00:00Z')-Date.parse(birthDate+'T12:00:00Z'))/604800000);
 }
 export function goalSnapshot(plan:Plan,day:string){
@@ -34,14 +34,17 @@ export function goalSnapshot(plan:Plan,day:string){
 }
 export function feedingRange(plan:Plan,day:string,weights:CareEvent[]=[]){
  const snapshot=goalSnapshot(plan,day);
- const week=ageInWeeks(day,snapshot?.birthDate??plan.birthDate??DEFAULT_BIRTH_DATE);
+ // A birth date is a fact, not a goal: a correction applies to every day, so the
+ // current date wins over any older one kept in goal history.
+ const birthDate=plan.birthDate??snapshot?.birthDate;
+ const week=ageInWeeks(day,birthDate);
  const scheduled=feedingSchedule.find(row=>row.week===week);
  const interval=(snapshot?snapshot.interval:plan.interval)??3;
  const plannedFeeds=24/interval;
  const effectiveMode=snapshot
   ? snapshot.feedingGoalMode??(snapshot.mlKgGoal?'weight':snapshot.dailyGoal?'daily':'schedule')
   : plan.goalHistory?.length?'schedule':plan.feedingGoalMode??'schedule';
- const measuredGoal=effectiveMode==='schedule'&&day>=MEASURED_GOAL_START
+ const measuredGoal=effectiveMode==='schedule'&&birthDate&&day>=shiftDay(birthDate,MEASURED_GOAL_AFTER_DAYS)
   ? measuredWeightReference(plan,day,weights)
   : null;
  let low:number|null=null,high:number|null=null;

@@ -4,7 +4,6 @@ import {useMemo,useState} from 'react';
 import {Baby, ClipboardList, Droplets, Heart, Milk, Moon, Scale, ChevronRight} from 'lucide-react';
 import {type CareEvent, type Plan, shiftDay} from '@/lib/care';
 import {buildCareInsights, developmentalAge, shortDate, type CareInsight} from '@/lib/care-insights';
-import {DEFAULT_BIRTH_DATE} from '@/lib/feeding-plan';
 import {trackingEnabled} from '@/lib/tracking';
 import {InsightChart} from './insight-charts';
 import {useTrendHistory} from './use-trend-history';
@@ -36,7 +35,7 @@ export default function CareInsights({today,plan,weights,revision,onTracker}:Pro
   const rows=useMemo(()=>buildCareInsights(recent.filter(day=>day.day<=end),plan,weights,end),[recent,plan,weights,end]);
   const lead=rows.find(row=>row.key===metric)??rows[0];
   const due = plan.expectedTermDate;
-  const showAge = due && due > (plan.birthDate || DEFAULT_BIRTH_DATE) && trackingEnabled(plan,'tummy');
+  const showAge = due && plan.birthDate && due > plan.birthDate && trackingEnabled(plan,'tummy');
   return <div className="care-insights">
     {failed && <p className="form-error" role="alert">{recent.length?'Showing the last synced summary.':'Could not load your weekly summary.'} <button className="text-link" onClick={retry}>Retry</button></p>}
     {!recent.length && !failed && <p role="status">Loading the week’s entries…</p>}
