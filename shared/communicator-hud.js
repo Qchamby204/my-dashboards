@@ -58,7 +58,7 @@
     root.classList.add('hud-on');
     startExtras();
     // Pages sweep in, cards build in, figures decode, bars fill (shared/hud-core.js).
-    hud.native({scope: 'main'});
+    hud.native({scope: 'main', bars: '.bar i,.cg-dims i'});
     const app = document.getElementById('main');
     if (app) { watchApp(app); schedule(); }
   }

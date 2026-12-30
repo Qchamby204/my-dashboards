@@ -175,7 +175,7 @@
         if(elapsed.textContent!==text)elapsed.textContent=text;
       }
       if(arc&&window.CommunicatorLadder)arc.setAttribute('stroke-dashoffset',window.CommunicatorLadder.timerOffset());
-      if(value){value.textContent=fmtT(Math.max(0,Math.ceil(timerLeft)));value.setAttribute('role','timer');value.setAttribute('aria-label','Time remaining');value.style.color=timerLeft<=0?'var(--good)':'';}
+      if(value){value.textContent=fmtT(Math.max(0,Math.ceil(timerLeft)));value.setAttribute('role','timer');value.setAttribute('aria-label','Time remaining');value.style.color=timerLeft<=0?'var(--good)':'';value.classList.toggle('is-closing',deadline!==null&&timerLeft>0&&timerLeft<=10);}
       if(button){button.textContent=deadline!==null?'Pause':timerLeft<=0?'Time’s up':timerLeft<curDrill?.drill.time?'Resume':'Start timer';button.disabled=timerLeft<=0;}
     }
     function paintTimer(){
