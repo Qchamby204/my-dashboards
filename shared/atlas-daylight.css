@@ -1,0 +1,157 @@
+/* Atlas in Daylight: the page is a sky that follows the time of day, the map is the
+   sea under it, and the page below rests on sand (light) or night ground (dark).
+   Built like Forge's and Ledger's Daylight. Every rule is scoped to
+   [data-atlas-look="daylight"], so ?look=chart shows the paper chart untouched. */
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/hanken-grotesk-var.ttf") format("truetype");}
+
+/* ── Sky phases: s0 to s3 run from the top of the sky to the horizon; w1 and w2
+   are the sea near the horizon and the open sea on the map. ───────────────── */
+html[data-atlas-look="daylight"]{
+  --ad-s0:#3d77ad;--ad-s1:#79a6c8;--ad-s2:#b9cfdc;--ad-s3:#e8c79c;
+  --ad-w1:#6fa9c9;--ad-w2:#4f8fb6;--ad-w3:#3c7aa3;--ad-glint:#fff6d8;
+  --ad-sun:#fff3cf;--ad-ink:#ffffff;--ad-soft:rgba(255,255,255,.86);
+  --ad-glass:rgba(255,255,255,.2);--ad-glass-line:rgba(255,255,255,.34);
+  --ad-sea-line:rgba(255,255,255,.1);--ad-sea-major:rgba(255,255,255,.14);--ad-swell:rgba(255,255,255,.62);
+  --ad-sand:#efe7da;
+}
+html[data-atlas-look="daylight"][data-atlas-sky="morning"]{
+  --ad-s0:#4f74ad;--ad-s1:#8d9fc4;--ad-s2:#d6b3ae;--ad-s3:#f6a77e;
+  --ad-w1:#8b9cc6;--ad-w2:#6a80b3;--ad-w3:#55689c;--ad-glint:#ffd3ae;
+}
+html[data-atlas-look="daylight"][data-atlas-sky="evening"]{
+  --ad-s0:#1c1b4b;--ad-s1:#553a7c;--ad-s2:#c4607f;--ad-s3:#ffab74;
+  --ad-w1:#5c4a8a;--ad-w2:#3f3672;--ad-w3:#2d285b;--ad-glint:#ffb07a;
+  --ad-sun:#ffd08a;
+}
+html[data-atlas-look="daylight"][data-atlas-sky="night"]{
+  --ad-s0:#061632;--ad-s1:#0e2c55;--ad-s2:#24507f;--ad-s3:#3f6a96;
+  --ad-w1:#15335d;--ad-w2:#0f2747;--ad-w3:#0a1d38;--ad-glint:#c9d8f2;
+  --ad-sun:#e9eef8;--ad-glass:rgba(255,255,255,.12);--ad-glass-line:rgba(255,255,255,.2);
+  --ad-sea-line:rgba(255,255,255,.06);--ad-sea-major:rgba(255,255,255,.09);--ad-swell:rgba(255,255,255,.4);
+}
+/* Cards follow Appearance; in dark the ground below the sky is night. */
+html[data-atlas-look="daylight"][data-atlas-theme="dark"]{--ad-sand:#0b1626}
+
+/* ── The page ──────────────────────────────────────────────────────────────── */
+html.atlas-neumo.atlas-neumo[data-atlas-look="daylight"],html.atlas-neumo.atlas-neumo[data-atlas-look="daylight"] body{background:var(--ad-sand)!important}
+html[data-atlas-look="daylight"] body{--page:var(--ad-sand)}
+html[data-atlas-look="daylight"] #atlas{position:relative;z-index:1}
+.ad-sky{position:absolute;left:0;right:0;top:0;height:420px;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(180deg,var(--ad-s0) 0,var(--ad-s1) 42%,var(--ad-s2) 70%,var(--ad-s3) 86%,var(--ad-sand) 100%);transition:background .8s}
+.ad-sky .ad-air{position:absolute;inset:0 0 auto;width:100%;height:300px}
+.ad-sky .ad-stars{display:none}
+html[data-atlas-sky="night"] .ad-sky .ad-stars{display:inline}
+html[data-atlas-sky="evening"] .ad-sky .ad-stars{display:inline;opacity:.45}
+.ad-sky .ad-clouds{position:absolute;left:0;top:0;width:200%;height:240px;opacity:.34}
+.ad-sky .ad-clouds svg{width:100%;height:100%}
+html:is([data-atlas-sky="night"],[data-atlas-sky="evening"]) .ad-sky .ad-clouds{opacity:.08}
+.ad-sky .ad-orb{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  top:calc(var(--ad-band,120px) - 4px - var(--ad-lift,.5) * (var(--ad-band,120px) - 40px))}
+.ad-sky .ad-sun{background:var(--ad-sun);box-shadow:0 0 0 10px color-mix(in srgb,var(--ad-sun) 22%,transparent),0 0 70px 26px color-mix(in srgb,var(--ad-sun) 55%,transparent)}
+.ad-sky .ad-moon{width:30px;height:30px;margin:-15px 0 0 -15px;background:radial-gradient(circle at 36% 36%,#fbfdff,#cdd8ea);box-shadow:0 0 36px 10px rgba(205,220,245,.28)}
+/* On wider screens the header fills the open sky, so the sun or moon rests on the
+   map's top edge, like a body low over the sea, and keeps only its place in the day. */
+@media (min-width:760px){.ad-sky .ad-orb{top:calc(var(--ad-band,120px) + 14px)}}
+/* A strip of sea at the horizon, behind the map, with the sun's path on it. */
+.ad-sky .ad-horizon{position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:radial-gradient(ellipse 9% 70% at var(--ad-sun-x,50%) 0,color-mix(in srgb,var(--ad-glint) 60%,transparent),transparent 70%),
+  linear-gradient(180deg,color-mix(in srgb,var(--ad-w1) 55%,transparent),color-mix(in srgb,var(--ad-w2) 45%,var(--ad-sand)) 50%,var(--ad-sand))}
+@media (prefers-reduced-motion:no-preference){
+  .ad-sky .ad-clouds{animation:ad-drift 140s linear infinite}
+  @keyframes ad-drift{to{transform:translateX(-50%)}}
+  html.ad-arrive .ad-sky{animation:ad-rise 1.2s cubic-bezier(.2,.8,.2,1) both}
+  html.ad-arrive .ad-sky .ad-orb{animation:ad-orb 1.3s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes ad-rise{from{filter:brightness(.72) saturate(.8)}}
+  @keyframes ad-orb{from{opacity:0;transform:translateY(22px) scale(.86)}}
+}
+
+/* ── Header on the sky: white type, frosted controls ──────────────────────── */
+html[data-atlas-look="daylight"] #atlas .hub-brand{color:var(--ad-ink)!important}
+html[data-atlas-look="daylight"] #atlas .hub-brand .atlas-mark{color:var(--ad-ink)}
+html[data-atlas-look="daylight"] #atlas .hub-brand .atlas-mark path{stroke:var(--ad-s1)}
+html[data-atlas-look="daylight"] #atlas .ax-hello{border-left-color:var(--ad-glass-line)}
+html[data-atlas-look="daylight"] #atlas #hub-greeting{font:300 1.9rem/1.1 'Hanken Grotesk',var(--ax-font)!important;letter-spacing:-.03em!important;color:var(--ad-ink)!important}
+html[data-atlas-look="daylight"] #atlas #hub-date{color:var(--ad-soft);font-family:'Hanken Grotesk',var(--ax-font)}
+html[data-atlas-look="daylight"] #atlas :is(.hub-brand,#hub-greeting,#hub-date){text-shadow:0 1px 14px color-mix(in srgb,var(--ad-s0) 70%,transparent)}
+html[data-atlas-look="daylight"] #atlas .ax-search{background:color-mix(in srgb,var(--ad-s0) 34%,rgba(255,255,255,.12));border-color:var(--ad-glass-line);box-shadow:none;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html[data-atlas-look="daylight"] #atlas .ax-search>svg{stroke:var(--ad-ink)}
+html[data-atlas-look="daylight"] #atlas #atlas-search{color:var(--ad-ink)!important}
+html[data-atlas-look="daylight"] #atlas #atlas-search::placeholder{color:var(--ad-soft)!important}
+html[data-atlas-look="daylight"] #atlas .ax-search kbd{background:transparent;border-color:var(--ad-glass-line);color:var(--ad-soft)}
+html[data-atlas-look="daylight"] #atlas .ax-search:focus-within{border-color:var(--ad-ink);outline-color:var(--ad-glass-line)}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-look="daylight"] #atlas .hub-toolbar :is(.atlas-appearance-trigger,.suite-settings-gear){background:var(--ad-glass)!important;border:1px solid var(--ad-glass-line)!important;box-shadow:none!important;color:var(--ad-ink)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-look="daylight"] #atlas .hub-toolbar :is(.atlas-appearance-trigger,.suite-settings-gear) svg{color:var(--ad-ink)!important}
+html[data-atlas-look="daylight"] #atlas .hub-header{margin-bottom:18px}
+
+/* ── The map is the sea under the sky ──────────────────────────────────────── */
+html[data-atlas-look="daylight"] #atlas .chart{border:0;border-radius:28px;
+  background:radial-gradient(ellipse 22% 48% at var(--ad-sun-x,50%) -8%,color-mix(in srgb,var(--ad-glint) 46%,transparent),transparent 72%),
+  linear-gradient(180deg,var(--ad-w1) 0,var(--ad-w2) 55%,var(--ad-w3) 100%);
+  box-shadow:0 30px 60px -34px rgba(8,22,40,.55),0 0 0 1px rgba(255,255,255,.18) inset;transition:background .8s}
+html[data-atlas-look="daylight"] #atlas .chart::after{border-color:rgba(255,255,255,.16)}
+html[data-atlas-look="daylight"] .chart-world .sea{fill:transparent}
+html[data-atlas-look="daylight"] .chart-world .grid-line{stroke:var(--ad-sea-line)}
+html[data-atlas-look="daylight"] .chart-world .grid-major{stroke:var(--ad-sea-major)}
+html[data-atlas-look="daylight"] .chart-world :is(.waves path,.routes path){stroke:var(--ad-swell)}
+html[data-atlas-look="daylight"] .chart-world .daylight{opacity:0}
+html[data-atlas-look="daylight"] .chart-world .stars{display:none}
+html[data-atlas-look="daylight"][data-atlas-sky="night"] .chart-world .stars{display:block;opacity:.4}
+html[data-atlas-look="daylight"][data-atlas-sky="night"] .chart-world{--dlf:brightness(.84) saturate(.9)}
+html[data-atlas-look="daylight"][data-atlas-sky="evening"] .chart-world{--dlf:sepia(.14) saturate(1.05) brightness(.95)}
+html[data-atlas-look="daylight"][data-atlas-sky="day"] .chart-world,html[data-atlas-look="daylight"][data-atlas-sky="morning"] .chart-world{--dlf:brightness(1)}
+/* Furniture on the water: white, not ink. */
+html[data-atlas-look="daylight"] .chart-keys{color:var(--ad-soft)}
+html[data-atlas-look="daylight"] .chart-keys kbd{background:transparent!important;border-color:var(--ad-glass-line)!important;color:var(--ad-soft)!important}
+html[data-atlas-look="daylight"] .chart-compass circle,html[data-atlas-look="daylight"] .chart-compass .star{stroke:var(--ad-soft)}
+html[data-atlas-look="daylight"] .chart-compass .star{fill:var(--ad-glass)}
+html[data-atlas-look="daylight"] .chart-compass text{fill:var(--ad-ink)}
+html[data-atlas-look="daylight"] .chart-scale{color:var(--ad-soft)}
+html[data-atlas-look="daylight"] .chart-scale .bar{border-color:var(--ad-soft)}
+html[data-atlas-look="daylight"] .chart-scale .bar i:nth-child(odd){background:var(--ad-soft)}
+html[data-atlas-look="daylight"] .chart-cartouche{border:0;outline:0;border-radius:18px;padding:14px 20px;box-shadow:0 14px 30px -18px rgba(8,22,40,.5)}
+html[data-atlas-look="daylight"] .chart-cartouche h2{font:300 1.75rem/1.05 'Hanken Grotesk',var(--ax-font)!important;letter-spacing:-.03em}
+html[data-atlas-look="daylight"] .chart-cartouche p:first-child{font-style:normal}
+html[data-atlas-look="daylight"] .isle-panel{border:0;border-radius:22px;box-shadow:0 24px 50px -26px rgba(8,22,40,.6)}
+html[data-atlas-look="daylight"][data-atlas-theme="dark"] :is(.isle-panel,.chart-cartouche){background:rgba(9,22,38,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-atlas-look="daylight"] #atlas .isle-title{font:300 2rem/1.05 'Hanken Grotesk',var(--ax-font)!important;letter-spacing:-.03em}
+html[data-atlas-look="daylight"] .cap-bg{stroke-width:0;filter:drop-shadow(0 4px 8px rgba(8,22,40,.28))}
+html[data-atlas-look="daylight"] .cap:hover .cap-bg,html[data-atlas-look="daylight"] .cap:focus-visible .cap-bg{stroke-width:1.3}
+
+/* ── Phone: chips on the sky, each island card is a piece of sea ───────────── */
+@media (max-width:759px){
+  html[data-atlas-look="daylight"] #atlas #hub-greeting{font-size:2.1rem!important;white-space:normal}
+  html[data-atlas-look="daylight"] #atlas .swipe-chip{background:var(--ad-glass)!important;border-color:var(--ad-glass-line)!important;color:var(--ad-ink)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  html[data-atlas-look="daylight"] #atlas .swipe-chip .ax-icon{color:var(--ad-ink)}
+  html[data-atlas-look="daylight"] #atlas .swipe-chip[aria-current="true"]{background:var(--ad-ink)!important;border-color:var(--ad-ink)!important;color:var(--ad-s0)!important}
+  html[data-atlas-look="daylight"] #atlas .swipe-chip[aria-current="true"] .ax-icon{color:var(--ri)}
+  html[data-atlas-look="daylight"] .swipe-slide{border:0;border-radius:24px;overflow:hidden;
+    background:radial-gradient(ellipse 40% 30% at var(--ad-sun-x,50%) -4%,color-mix(in srgb,var(--ad-glint) 42%,transparent),transparent 72%),
+    linear-gradient(var(--ad-sea-line) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--ad-sea-line) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(180deg,var(--ad-w1),var(--ad-w2) 45%,var(--ad-w3));
+    box-shadow:0 24px 44px -30px rgba(8,22,40,.6)}
+  html[data-atlas-look="daylight"] #atlas .slide-head :is(h2,small){color:var(--ad-ink)!important}
+  html[data-atlas-look="daylight"] #atlas .slide-head h2{font:400 1.35rem/1.1 'Hanken Grotesk',var(--ax-font)!important;letter-spacing:-.02em}
+  html[data-atlas-look="daylight"] #atlas .slide-head small{white-space:nowrap}
+  html[data-atlas-look="daylight"] #atlas .slide-head .ax-icon{color:var(--ad-ink)}
+  html[data-atlas-look="daylight"] #atlas .slide-head small{color:var(--ad-soft)}
+  html[data-atlas-look="daylight"] #atlas .slide-edit{background:var(--ad-glass)!important;border-color:var(--ad-glass-line)!important;color:var(--ad-ink)!important}
+  html[data-atlas-look="daylight"] #atlas .slide-row{border-color:transparent}
+  html[data-atlas-look="daylight"][data-atlas-theme="dark"] #atlas :is(.slide-row,.slide-empty){background:rgba(9,22,38,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  html[data-atlas-look="daylight"] .slide-empty{border-style:solid;border-color:transparent}
+  html[data-atlas-look="daylight"] .swipe-dots i{background:color-mix(in srgb,var(--muted) 50%,transparent)}
+}
+
+/* ── Fly to a tool: the pin pulses while the camera dives, then a circle of sky
+   opens from it. Reduced motion skips all of this and the link opens at once. */
+.ax-veil{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;visibility:hidden;
+  background:radial-gradient(circle at var(--vx,50%) var(--vy,50%),var(--ad-glint,#fff6e6) 0,var(--ad-s1,var(--page,#efeae3)) 38%,var(--ad-s0,var(--page,#efeae3)) 100%);
+  clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}
+@media (prefers-reduced-motion:no-preference){
+  .ax-veil.on{visibility:visible;opacity:1;clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%));transition:clip-path .26s cubic-bezier(.5,0,.75,0),opacity .12s}
+  .pin.ax-diving .pin-dot{fill:var(--accent);stroke:var(--accent);animation:ax-dive-pin .44s ease-out}
+  .pin.ax-diving .pin-icon path{stroke:var(--accent-ink)}
+  .cell.ax-diving{fill:var(--lit);fill-opacity:.7}
+  @keyframes ax-dive-pin{0%{stroke-width:1.4}40%{stroke-width:9;stroke-opacity:.5}100%{stroke-width:2}}
+  .swipe-slide.ax-diving{overflow:hidden}
+  .swipe-slide.ax-diving .slide-map{transition:transform .42s cubic-bezier(.55,0,.8,.4)}
+}

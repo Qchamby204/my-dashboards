@@ -663,7 +663,11 @@
   function launch(li) {
     if (!li) return;
     const app = li.dataset.app;
-    if (app) { const a = $(`#hub-directory a.hub-card[data-atlas-app-link="${CSS.escape(app)}"]`); if (a) { a.click(); return; } }
+    if (app) {
+      const t = tools.find(x => x.app === app);
+      if (t && dive(t, t.href)) { input.blur(); return; }
+      const a = $(`#hub-directory a.hub-card[data-atlas-app-link="${CSS.escape(app)}"]`); if (a) { a.click(); return; }
+    }
     location.href = li.dataset.href;
   }
   input.addEventListener('input', search, sig);
@@ -675,6 +679,68 @@
   }, sig);
   input.addEventListener('blur', () => setTimeout(() => { if (doc.activeElement !== input) { results.hidden = true; input.setAttribute('aria-expanded', 'false'); } }, 120), sig);
   input.addEventListener('focus', () => { if (input.value.trim()) search(); }, sig);
+
+  /* ── Fly to a tool before it opens ──────────────────────────────────────────
+     A tap on a tool's link dives the camera into its province, then a circle of
+     sky opens from the pin and the app loads. About 0.45 s in all. Reduced
+     motion, modified clicks and new-tab links open at once. */
+  const veil = el('div', 'ax-veil', null, doc.body); veil.setAttribute('aria-hidden', 'true');
+  cleanups.push(() => veil.remove());
+  let diving = 0;
+  function settle() {
+    clearTimeout(diving); diving = 0;
+    veil.classList.remove('on'); veil.style.removeProperty('--vx'); veil.style.removeProperty('--vy');
+    $$('.ax-diving').forEach(n => n.classList.remove('ax-diving'));
+    $$('.slide-map').forEach(m => { m.style.removeProperty('transform-origin'); m.style.removeProperty('transform'); });
+    fly(state.view, true);
+  }
+  window.addEventListener('pageshow', e => { if (e.persisted || diving) settle(); }, sig);
+  function dive(t, href) {
+    if (diving) return true;
+    const onPhone = phone.matches, pin = onPhone ? t.nodes[3] : t.nodes[1];
+    if (!pin || reduce.matches) return false;
+    let at;
+    if (onPhone) {
+      const map = t.region.slideMap, box = map.getBoundingClientRect();
+      if (!box.width || box.right < 0 || box.left > innerWidth) return false;
+      const fx = t.seat[0] / TILE_W, fy = t.seat[1] / TILE_H;
+      map.style.transformOrigin = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
+      map.closest('.swipe-slide')?.classList.add('ax-diving');
+      requestAnimationFrame(() => { map.style.transform = 'scale(2.6)'; });
+      at = [box.left + fx * box.width, box.top + fy * box.height];
+    } else {
+      const [x, y] = t.region.box, s0 = t.region.scale, px = x + t.seat[0] * s0, py = y + t.seat[1] * s0;
+      const W = chart.clientWidth || 1000, H = chart.clientHeight || 600, room = W - (state.view === 'overview' ? 0 : panelWidth());
+      const w = Math.max(120, Math.min(vb[2] / 3.2, t.region.box[2] * .42)), s = W / w;
+      const to = [px - (room / 2) / s, py - (H / 2) / s, w, H / s], from = vb.slice();
+      cancelAnimationFrame(frame);
+      const t0 = performance.now(), dur = 420;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = k * k * (3 - 2 * k) * .35 + k * k * .65;
+        apply(from.map((v, i) => v + (to[i] - v) * e));
+        if (k < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+      const box = chart.getBoundingClientRect();
+      at = [box.left + room / 2, box.top + H / 2];
+    }
+    for (const n of t.nodes) n.classList.add('ax-diving');
+    veil.style.setProperty('--vx', Math.round(at[0]) + 'px');
+    veil.style.setProperty('--vy', Math.round(at[1]) + 'px');
+    setTimeout(() => veil.classList.add('on'), 200);
+    diving = setTimeout(() => { location.assign(href); }, 440);
+    return true;
+  }
+  const byHref = new Map(tools.map(t => [t.app, t]));
+  doc.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[data-atlas-app-link]');
+    if (!a || a.target === '_blank' || !a.closest('#atlas-chart,#atlas-swipe,.ax-sheet')) return;
+    const t = byHref.get(a.dataset.atlasAppLink);
+    if (!t) return;
+    if (sheet.open && a.closest('.ax-sheet')) sheet.close();
+    if (dive(t, a.href)) e.preventDefault();
+  }, sig);
 
   /* ── Keyboard shortcuts ─────────────────────────────────────────────────── */
   doc.addEventListener('keydown', e => {
