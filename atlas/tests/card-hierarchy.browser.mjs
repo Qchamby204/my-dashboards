@@ -137,11 +137,10 @@ try{
   await p.locator('.cl-roadmap summary').click();await capture(p,'communicator-ladder-expanded',theme,w,size,p.locator('.cl-next'));
   assert.equal(await p.locator('[data-ladder-start="handle-objection"]').count(),0,'later challenges preview without bypassing prerequisites');
   await p.locator('[data-ladder-start="clear-point"]').first().click();assert(await p.locator('#txBox').isVisible());
-  assert(await p.locator('.card.rubric button[onclick="finishDrill()"]').isDisabled(),'unperformed challenge cannot be saved');
+  assert.equal(await p.locator('.card.rubric button[onclick="finishDrill()"]').count(),0,'an unscored challenge cannot be saved');
   await p.locator('#txBox').fill('A plan helps you choose what matters, compare the tradeoffs, and decide what to do next. Here is a fictional example of choosing between two goals.');
-  await p.locator('.card.rubric input[type="range"]').evaluateAll(ns=>ns.forEach(n=>{n.value='4';n.dispatchEvent(new Event('input',{bubbles:true}));}));
-  await p.locator('[data-ladder-performed]').check();await p.locator('.card.rubric button[onclick="finishDrill()"]').click();
-  assert.match(await p.locator('.cl-receipt').textContent(),/Challenge completed/);assert.match(await p.locator('.cl-receipt').textContent(),/80.*100 self-score/s);
+  await p.locator('#gradeBox').fill('RESULT\nScore: 80/100\nGoal 1, a: 4/5\nGoal 2, b: 4/5\nGoal 3, c: 4/5\nNext: Shorter.');await p.getByRole('button',{name:'Show my score',exact:true}).click();await p.locator('.card.rubric button[onclick="finishDrill()"]').click();
+  assert.match(await p.locator('.cl-receipt').textContent(),/Challenge completed/);assert.match(await p.locator('.cl-receipt').textContent(),/80.*100/s);
   assert.equal(await p.evaluate(()=>S.reps.length),1);assert.equal(await p.evaluate(()=>xp()),10);
   assert.equal(await p.locator('.cl-receipt .cm-feature-art').count(),1,'the earned receipt keeps one illustration');assert.equal(await p.locator('.cl-receipt .cm-feature-support>.cl-emblem').count(),0,'the receipt does not repeat its artwork');assert.match(await p.locator('.cl-unlock-bridge').textContent(),/Make the idea land/);
   await p.locator('#toasts .toast').waitFor({state:'detached'});await capture(p,'communicator-ladder-saved',theme,w,size,p.locator('.cl-receipt'));

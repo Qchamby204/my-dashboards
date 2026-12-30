@@ -15,13 +15,9 @@
   [data-atlas-app="communication-trainer"] #communication-save-error{margin:12px 16px}
   [data-atlas-app="communication-trainer"] :is(#txBox,#gradeBox){min-width:0!important;width:100%}
 }
-[data-atlas-app="communication-trainer"] .communication-feedback{margin-top:18px;border-top:1px solid var(--neo-line);padding-top:10px}
-[data-atlas-app="communication-trainer"] .communication-feedback>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--neo-muted);font-size:14px}
-[data-atlas-app="communication-trainer"] .communication-feedback[open]>summary{color:var(--neo-accent);margin-bottom:10px}
 [data-atlas-app="communication-trainer"] .drillcard{border-top:2px solid var(--neo-accent)!important}
 [data-atlas-app="communication-trainer"] .rubric{border-top:2px solid var(--neo-green)!important}
 [data-atlas-app="communication-trainer"] :is(.card h2,.drillcard h2){font-size:20px;line-height:1.35}
-[data-atlas-app="communication-trainer"] .communication-feedback textarea{min-width:0!important;width:100%}
 
 [data-atlas-app="communication-trainer"] #communication-practice-status{font-size:14px;line-height:1.5;color:var(--neo-muted)}
 [data-atlas-app="communication-trainer"] .communication-saved{border-color:var(--neo-green)}
@@ -95,7 +91,7 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] :is(.communication-save
 @media(forced-colors:active){html.atlas-neumo[data-atlas-app="communication-trainer"] .communication-career :is(h2,span,strong){color:CanvasText!important;}html.atlas-neumo[data-atlas-app="communication-trainer"] .bar::after{display:none;}html.atlas-neumo[data-atlas-app="communication-trainer"] .bar i{background:Highlight!important;forced-color-adjust:none;}}
 
 /* Focused daily workflow additions. */
-.communication-transcript{white-space:pre-wrap}.communication-transcript+label{display:grid;gap:8px}.communication-transcript~input,#communication-next-focus{font-size:16px;min-height:44px;width:100%}.card>details>button{margin:10px 0}
+.communication-transcript{white-space:pre-wrap}.communication-transcript+label{display:grid;gap:8px}.communication-transcript~input{font-size:16px;min-height:44px;width:100%}.card>details>button{margin:10px 0}
 
 /* Communicator page audit: readable choices, complete navigation, resilient cards. */
 html.atlas-neumo[data-atlas-app="communication-trainer"] main{padding-bottom:calc(var(--atlas-bottom-h,90px) + 28px + env(safe-area-inset-bottom));min-width:0}

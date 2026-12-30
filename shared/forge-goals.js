@@ -53,24 +53,36 @@
       <g transform="translate(10 -3)"><g class="fg-perspective"><g class="fg-projection" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${scene}</g></g></g></svg>`;
   };
 
+  // The opening card's strip is this week's split: each planned day shows its workout, lit once it is logged.
   function activityStrip() {
     const workouts = new Map();
     for (const session of state.sessions) {
       if(!workouts.has(session.date))workouts.set(session.date,[]);
       workouts.get(session.date).push(session.type);
     }
-    const cells = [];
-    let total = 0;
-    for (let daysAgo=6; daysAgo>=0; daysAgo--) {
-      const date = new Date();
-      date.setHours(12,0,0,0);
-      date.setDate(date.getDate()-daysAgo);
-      const key = [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
-      const types=workouts.get(key)||[],count=types.length;
-      total += count;
-      cells.push(`<li data-workouts="${esc(types.join(' '))}" data-active="${count>0}" ${daysAgo===0?'aria-current="date"':''}><time datetime="${key}">${esc(date.toLocaleDateString(undefined,{weekday:'short'}))}</time><strong>${count}</strong></li>`);
+    const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const plan=window.SUGGESTED_DAY||{},planned=new Map(Object.entries(plan).map(([key,day])=>[day,key]));
+    const now=new Date();now.setHours(12,0,0,0);const wd=(now.getDay()+6)%7;
+    const cells=[],doneTypes=new Set(),week=[];
+    for (let i=0; i<7; i++) {
+      const date=new Date(now);date.setDate(now.getDate()-wd+i);
+      const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+      const types=i<=wd?(workouts.get(key)||[]):[];
+      types.forEach(t=>{if(Object.hasOwn(plan,t))doneTypes.add(t);});
+      week.push({key,types});
     }
-    return `<div class="fg-activity"><div class="fg-readout"><span>Regular workouts · last 7 days</span><strong>${total} logged</strong></div><ol class="fg-activity-days">${cells.join('')}</ol></div>`;
+    for (let i=0; i<7; i++) {
+      const {key,types}=week[i],planKey=planned.get(names[i]);
+      const shown=dayBy(types[0]||planKey);
+      // A planned day whose workout was already done on another day this week reads as covered, not missed.
+      const status=types.length?'done':planKey?(doneTypes.has(planKey)?'covered':i<wd?'missed':i===wd?'today':'planned'):'rest';
+      const word={done:'done',covered:'done earlier this week',missed:'not logged',today:'today',planned:'planned',rest:'rest'}[status];
+      const label=full[i]+', '+(shown?shown.tag:'rest')+(status==='rest'?'':', '+word)+(types.length>1?', '+types.length+' workouts':'');
+      const mark=shown?esc(shown.tag.charAt(0)):'\u00b7';
+      cells.push(`<li data-workouts="${esc(types.join(' '))}" data-active="${types.length>0}" data-state="${status}" ${shown?`style="--day:${esc(shown.accent)}"`:''} ${i===wd?'aria-current="date"':''} aria-label="${esc(label)}"><time datetime="${key}">${names[i]}</time><strong aria-hidden="true">${mark}</strong></li>`);
+    }
+    const goal=Object.keys(plan).length||4;
+    return `<div class="fg-activity"><div class="fg-readout"><span>This week</span><strong>${doneTypes.size} of ${goal} done</strong></div><ol class="fg-activity-days">${cells.join('')}</ol></div>`;
   }
 
   function progressStrip(label, flags, summary) {
