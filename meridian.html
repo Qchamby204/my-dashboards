@@ -1519,6 +1519,39 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
 @keyframes mx-twinkle{50%{opacity:.25}}
 @keyframes mx-breathe{to{transform:scale(1.12)}}
 @keyframes mx-shoot{0%{opacity:0;transform:translate(0,0)}.6%{opacity:.9}3.4%{opacity:0;transform:translate(-190px,71px)}100%{opacity:0;transform:translate(-190px,71px)}}
+/* Weather */
+.mx-cloud{fill:color-mix(in srgb,var(--s0) 82%,#26323f);opacity:.5;transform:translateX(var(--at));animation:mx-cross linear infinite}.mx-cloud[data-pale]{fill:color-mix(in srgb,#fff 62%,var(--s2));opacity:.55}
+@keyframes mx-cross{from{transform:none}to{transform:translateX(var(--w))}}
+.mx-fall,.mx-fall>div,.mx-fog{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mx-fall{-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.mx-fall>div{overflow:visible;transform-origin:50% 0}
+.mx-fall i{position:absolute;inset:0 -60% calc(var(--t)*-1);background-size:var(--t) var(--t);animation:mx-fall var(--d) linear infinite}
+.mx-fall[data-kind=snow] i{opacity:.85;animation:mx-fall var(--d) linear infinite,mx-sway calc(4s + var(--i)*1.3s) ease-in-out infinite alternate}
+@keyframes mx-fall{from{transform:translateY(calc(var(--t)*-1))}to{transform:none}}
+@keyframes mx-sway{from{translate:-9px 0}to{translate:9px 0}}
+.mx-fall b{position:absolute;inset:0;background:linear-gradient(#e9efff,#e9efff00 85%);opacity:0;animation:mx-flash 13s 3s linear infinite}
+@keyframes mx-flash{0%,2.6%,100%{opacity:0}.5%{opacity:.4}1.1%{opacity:.08}1.6%{opacity:.28}}
+.mx-fog i{position:absolute;left:-30%;right:-30%;top:calc(38% + var(--i)*17%);height:92px;background:radial-gradient(closest-side,color-mix(in srgb,var(--s2) 75%,#8f9aa3),transparent);opacity:.6;animation:mx-roll calc(26s + var(--i)*9s) ease-in-out infinite alternate}
+@keyframes mx-roll{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+.mx-day-foot .mx-air{display:block}
+.atlas-hud .studio .mx-replay{display:block;min-height:40px;margin:9px 0 0;padding:6px 17px;border:0;border-radius:999px;background:#ffffff2e;color:#fff;font:600 .95rem 'Hanken Grotesk',sans-serif}
+/* The evening replay. JavaScript moves the sun; everything else is its finished state. */
+.mx-evening.mx-evening>div>h2{font-size:clamp(1.7rem,7.4vw,3rem);line-height:1.12;animation:none}.mx-evening small,.mx-evening p{animation:none}
+.mx-evening.over>div>*{animation:mx-up .6s cubic-bezier(.2,.8,.3,1) backwards}
+.mx-evening .hill,.mx-evening .trail{animation:none}.mx-evening .trail{stroke-width:3;opacity:.8}
+.mx-evening[data-moon="1"] .disc{fill:#eef1ff}.mx-evening[data-moon="1"] .halo{fill:#c3cdff;opacity:.2}
+.lamp{opacity:.3}.lamp .core{fill:#fff}.lamp .glow{fill:var(--t);opacity:0}.lamp .ring{fill:none;stroke:var(--t);stroke-width:2;opacity:0}
+.lamp.lit{opacity:1}.lamp.lit .glow{opacity:.85}.lamp.lit>*{transform-box:fill-box;transform-origin:center}
+.lamp.lit .glow{animation:mx-day .5s cubic-bezier(.2,.9,.3,1.3) backwards}.lamp.lit .ring{animation:mx-ripple .9s ease-out}
+.atlas-hud footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Your range */
+.mx-range{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:var(--radius);background:linear-gradient(var(--s0),var(--s1) 90px,var(--s2) 170px,var(--ground) 215px);box-shadow:0 14px 34px #0000002b,inset 0 0 0 1px #ffffff1f}.mx-range::-webkit-scrollbar{display:none}
+.mx-range-in{position:relative;display:flex;min-width:100%;padding:222px 0 16px;overflow:hidden}
+.mx-range svg{position:absolute;left:0;top:0;max-width:none}
+.mx-range .far{transform:translateX(var(--far,0))}.mx-range-in[data-empty]{justify-content:center}.mx-range svg.next{top:-113px;left:50%;transform:translateX(-50%);fill:#ffffff14;stroke:#fff;stroke-width:1.6;stroke-dasharray:.1 6;stroke-linecap:round;opacity:.8}
+.atlas-hud .studio .mx-range-in>*:not(svg){position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:0 9px;border:0;border-radius:14px;background:none;box-shadow:none;color:#fff;text-align:center;font:500 .88rem/1.3 'Hanken Grotesk',sans-serif}
+.atlas-hud .studio .mx-range-in>button{margin-top:-206px;padding-top:206px}
+.mx-range small{font:600 .82rem/1.3 'Hanken Grotesk',sans-serif;color:#ffdca6;white-space:nowrap}.mx-range b{font:600 .95rem/1.28 'Hanken Grotesk',sans-serif;overflow-wrap:anywhere}
+.mx-range .grow{animation:none}.mx-range.seen .grow{animation:mx-grow-up .75s calc(var(--i)*.09s) cubic-bezier(.2,.9,.25,1.05) backwards}
 /* Page furniture */
 .mx-day-date h1{animation:mx-up .4s cubic-bezier(.2,.8,.3,1) backwards}
 .tick path{stroke-dasharray:30;animation:mx-tick .3s ease-out backwards}@keyframes mx-tick{from{stroke-dashoffset:30}}
@@ -1534,9 +1567,9 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
 </style>
 <link rel="stylesheet" href="shared/suite-motion.css?v=65ba68aadfa7">
 <script src="shared/suite-motion.js?v=e1d83cfb12e3"></script>
-<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-32.png?v=eb810cc08952">
-<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-64.png?v=50abd636dbf8">
-<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-apple.png?v=5b32dd417fc5">
+<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-32.png?v=ed2a8ef4d3cf">
+<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-64.png?v=4a6956c43126">
+<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-apple.png?v=171b703d9494">
 </head>
 <body>
 <div id="meridian-root"></div>
@@ -18502,13 +18535,13 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
   var areaLabel = (a) => a === "Home" ? "Household" : a;
   // Project lists inside an area. They show even when empty, so there is somewhere to add to.
   var areaLists = { Personal: ["Mind", "Body", "Soul"], Home: ["House projects"] };
-  var projectSchema = external_exports.object({ id: key, title: name, area: external_exports.enum(areas), list: external_exports.string().max(60).optional(), colour: external_exports.number().int().min(0).max(5), goal: external_exports.string().max(1e3), startLabel: external_exports.string().max(300).optional(), start: day, end: day, done: external_exports.boolean(), stages: external_exports.array(external_exports.object({ id: key, title: name, done: external_exports.boolean() })).max(30).optional() }).refine((p) => !p.start && !p.end || p.start && p.end && p.start <= p.end, "Use both project dates in chronological order, or leave both empty.");
+  var projectSchema = external_exports.object({ id: key, title: name, area: external_exports.enum(areas), list: external_exports.string().max(60).optional(), doneOn: day.optional(), colour: external_exports.number().int().min(0).max(5), goal: external_exports.string().max(1e3), startLabel: external_exports.string().max(300).optional(), start: day, end: day, done: external_exports.boolean(), stages: external_exports.array(external_exports.object({ id: key, title: name, done: external_exports.boolean() })).max(30).optional() }).refine((p) => !p.start && !p.end || p.start && p.end && p.start <= p.end, "Use both project dates in chronological order, or leave both empty.");
   var frequency = external_exports.enum(["Daily", "Weekly", "Monthly", "Yearly"]);
   var taskGroup = external_exports.enum(["Home", "Practice", "Prospecting", "Habits", "Personal", "Auggie"]);
   var templateId = external_exports.string().regex(/^[a-zA-Z0-9_-]{1,60}$/);
   var recurringSchema = external_exports.object({ id: templateId, title: name, frequency, group: taskGroup, when: external_exports.string().max(10).optional(), on: external_exports.boolean().optional(), skips: external_exports.array(external_exports.string().refine(isDate)).max(60).optional() });
   var repeat = external_exports.object({ template: templateId, frequency, cycle: external_exports.string().refine(isDate), group: taskGroup });
-  var taskSchema = external_exports.object({ id: key, project: external_exports.string().max(100), title: name, position: external_exports.number().min(0).max(1).nullable(), plan: day, due: day, done: external_exports.boolean(), completedOn: day.optional(), fixedTarget: day.optional(), repeat: repeat.optional(), deferredUntil: day.optional() });
+  var taskSchema = external_exports.object({ id: key, project: external_exports.string().max(100), title: name, position: external_exports.number().min(0).max(1).nullable(), plan: day, due: day, done: external_exports.boolean(), completedOn: day.optional(), doneAt: external_exports.number().int().min(0).max(1439).optional(), fixedTarget: day.optional(), repeat: repeat.optional(), deferredUntil: day.optional() });
   var routineSchema = external_exports.object({ id: key, title: name, days: external_exports.array(external_exports.string().refine(isDate)).max(4e3), weekdays: external_exports.array(external_exports.number().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length).optional(), deferredDays: external_exports.array(external_exports.string().refine(isDate)).max(4e3).optional(), duration: external_exports.number().int().min(1).max(1440).optional(), archived: external_exports.boolean().optional() });
   var blockSchema = external_exports.object({ id: key, title: name, kind: external_exports.enum(["task", "routine", "custom"]), source: external_exports.string().max(100), start: external_exports.number().int().min(0).max(1439), end: external_exports.number().int().min(1).max(1440), fixed: external_exports.boolean().optional() }).refine((b) => b.start < b.end, "End the block after its starting time.");
   var blocksSchema = external_exports.array(blockSchema).max(200).refine((rows) => {
@@ -18700,17 +18733,26 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     const tasks = after.tasks.map((t) => {
       if (!t.done) {
         const open = { ...t, completedOn: "", fixedTarget: "" };
+        delete open.doneAt;
         if (open.deferredUntil !== open.plan) delete open.deferredUntil;
         return open;
       }
       const old = oldTasks.get(t.id);
-      if (!old?.done) return { ...t, completedOn: day2, fixedTarget: target(projects.get(t.project), { ...t, done: false }) };
+      // The minute is kept for the evening replay, so only when the task is ticked on the day itself.
+      if (!old?.done) return { ...t, completedOn: day2, ...day2 === realDay() && { doneAt: mxNowMinute() }, fixedTarget: target(projects.get(t.project), { ...t, done: false }) };
       const samePlacement = t.position === old.position && t.project === old.project;
       const editedTarget = t.fixedTarget !== void 0 && t.fixedTarget !== old.fixedTarget;
       const fixedTarget = editedTarget ? t.fixedTarget : samePlacement ? target(oldProjects.get(old.project), old) : target(projects.get(t.project), { ...t, done: false });
       return { ...t, completedOn: old.completedOn ?? "", fixedTarget };
     });
-    return resolveBlocks({ ...after, tasks });
+    const dated = after.projects.map((p) => {
+      const old = oldProjects.get(p.id);
+      if (p.done) return old && !old.done ? { ...p, doneOn: realDay() } : p;
+      if (!p.doneOn) return p;
+      const { doneOn, ...open } = p;
+      return open;
+    });
+    return resolveBlocks({ ...after, projects: dated, tasks });
   }
   function moveBookings(plan, taskId, from, to) {
     if (!from || !to || from === to) return plan;
@@ -19948,6 +19990,8 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         const merged = { ...c };
         for (const field of Object.keys({ ...a, ...b, ...c })) {
           if (same(a[field], b[field]) || same(b[field], c[field])) continue;
+          // Ticked in two places: the saved time stands, and nobody is asked to choose a minute.
+          if ((field === "doneAt" || field === "doneOn") && c[field] !== void 0 && c[field] !== "") continue;
           if (field === "days" && Array.isArray(a[field]) && Array.isArray(b[field]) && Array.isArray(c[field])) {
             const original = new Set(a[field]), proposed = new Set(b[field]), result = new Set(c[field]);
             for (const day2 of original) if (!proposed.has(day2)) result.delete(day2);
@@ -21564,23 +21608,92 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     day: ["#245f98", "#467fab", "#f0d9b4", "#ffc98a", "#a9b9c0", "#7e9ba0", "#54797a", "#2f5a56", "#173f3c"],
     dusk: ["#1c1b4b", "#553a7c", "#c4607f", "#ffab74", "#7a4a7e", "#53366b", "#352757", "#201b41", "#131231"]
   };
-  function mxPaintSky() {
-    const now = mxNowMinute(), sun = mxSun(realDay()), { rise, set } = sun;
+  // Winnipeg's weather right now, from Open-Meteo. Only the city's position is sent. Without it the sky is clear.
+  var mxAir = null, mxAirAsked = 0, mxAirHeard = /* @__PURE__ */ new Set();
+  // Code: [words, kind, how much]
+  var mxCodes = { 0: ["clear", "clear", 0], 1: ["mostly clear", "clear", 0], 2: ["partly cloudy", "partly", 1], 3: ["cloudy", "cloud", 2], 45: ["fog", "fog", 2], 48: ["freezing fog", "fog", 2], 51: ["light drizzle", "rain", 1], 53: ["drizzle", "rain", 1], 55: ["heavy drizzle", "rain", 2], 56: ["freezing drizzle", "rain", 1], 57: ["freezing drizzle", "rain", 2], 61: ["light rain", "rain", 1], 63: ["rain", "rain", 2], 65: ["heavy rain", "rain", 3], 66: ["freezing rain", "rain", 1], 67: ["freezing rain", "rain", 3], 71: ["light snow", "snow", 1], 73: ["snow", "snow", 2], 75: ["heavy snow", "snow", 3], 77: ["snow grains", "snow", 1], 80: ["light showers", "rain", 1], 81: ["showers", "rain", 2], 82: ["heavy showers", "rain", 3], 85: ["snow showers", "snow", 2], 86: ["heavy snow showers", "snow", 3], 95: ["thunderstorm", "storm", 3], 96: ["thunderstorm with hail", "storm", 3], 97: ["thunderstorm", "storm", 3], 99: ["thunderstorm with hail", "storm", 3] };
+  var mxGrey = { clear: 0, partly: 0.12, cloud: 0.62, fog: 0.7, rain: 0.68, snow: 0.55, storm: 0.85 };
+  function mxReadAir(a) {
+    if (!a || !mxCodes[a.code] || !Number.isFinite(a.temp) || !(Date.now() - a.at < 9e6)) return null;
+    const [words, kind, amount] = mxCodes[a.code];
+    return { ...a, words, kind, amount, wind: Math.min(60, Math.max(0, Number(a.wind) || 0)) };
+  }
+  try {
+    mxAir = mxReadAir(JSON.parse(localStorage.getItem("meridian:weather")));
+    if (mxAir) mxAirAsked = mxAir.at;
+  } catch {
+  }
+  async function mxAskAir() {
+    if (document.hidden || Date.now() - mxAirAsked < 18e5) return;
+    mxAirAsked = Date.now();
+    try {
+      const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=49.9&longitude=-97.14&current=temperature_2m,weather_code,wind_speed_10m", { referrerPolicy: "no-referrer", credentials: "omit" });
+      const { current } = await res.json(), raw = { code: current.weather_code, temp: current.temperature_2m, wind: current.wind_speed_10m, at: Date.now() };
+      if (!mxReadAir(raw)) return;
+      mxAir = mxReadAir(raw);
+      localStorage.setItem("meridian:weather", JSON.stringify(raw));
+      mxAirHeard.forEach((f) => f());
+    } catch {
+      // Offline or refused: try again in five minutes.
+      mxAirAsked = Date.now() - 15e5;
+    }
+  }
+  function mxColours(now, { rise, set }) {
     const keys = [[-1, "night"], [rise - 75, "night"], [rise - 5, "dawn"], [rise + 80, "day"], [set - 95, "day"], [set - 40, "dusk"], [set + 15, "dusk"], [set + 80, "night"], [1441, "night"]];
     const i = keys.findIndex((k) => k[0] > now) - 1, [a, from] = keys[i], [b, to] = keys[i + 1], part = (now - a) / (b - a);
     const hex = (h) => [1, 3, 5].map((n) => parseInt(h.slice(n, n + 2), 16));
-    const root = document.documentElement;
     const colours = mxSkies[from].map((c, n) => {
       const x = hex(c), y = hex(mxSkies[to][n]);
-      return "#" + x.map((v, k) => Math.round(v + (y[k] - v) * part).toString(16).padStart(2, "0")).join("");
+      return x.map((v, k) => v + (y[k] - v) * part);
     });
-    ["s0", "s1", "s2", "s3", "h1", "h2", "h3", "h4", "ground"].forEach((name2, n) => root.style.setProperty("--" + name2, colours[n]));
-    root.dataset.light = now >= rise - 5 && now < set - 65 ? "day" : "night";
+    const kind = mxAir?.kind ?? "clear", grey = mxGrey[kind], light = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], mix = (c, to2, m) => c.map((v, k) => v + (to2[k] - v) * m);
+    // Cloud takes the colour out of the sky and far hills but keeps how dark they are, so white text still reads. Falling snow settles on the hills.
+    const seen = colours.map((c, n) => {
+      if (n > 6 || !grey) return c;
+      const l = light(c) * (n < 4 ? kind === "storm" ? 0.74 : 0.9 : 1), dull = mix(c, [l * 0.93, l * 0.99, l * 1.09], n < 4 ? grey : grey * 0.6);
+      return kind === "snow" && n > 3 ? mix(dull, colours[2].map(() => Math.min(235, light(colours[2]) * 1.05)), [0.5, 0.36, 0.2][n - 4]) : dull;
+    });
+    return seen.map((c) => "#" + c.map((v) => Math.round(Math.min(255, v)).toString(16).padStart(2, "0")).join(""));
+  }
+  var mxNames = ["s0", "s1", "s2", "s3", "h1", "h2", "h3", "h4", "ground"];
+  function mxPaintSky() {
+    if (mxAir && Date.now() - mxAir.at > 9e6) mxAir = null;
+    const now = mxNowMinute(), sun = mxSun(realDay()), root = document.documentElement, colours = mxColours(now, sun);
+    mxNames.forEach((name2, n) => root.style.setProperty("--" + name2, colours[n]));
+    root.dataset.light = now >= sun.rise - 5 && now < sun.set - 65 ? "day" : "night";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colours[0]);
     return { now, sun };
   }
   mxPaintSky();
   var mxDice = (seed) => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  // Rain and snow are small tiles that slide down by exactly one tile, so they loop without a seam.
+  var mxTiles = {};
+  function mxTile(kind, size, seed) {
+    const name2 = kind + size;
+    if (mxTiles[name2]) return mxTiles[name2];
+    const r = mxDice(seed), n = (v) => v.toFixed(1);
+    const drops = Array.from({ length: kind === "snow" ? 9 : 7 }, () => {
+      const x = 6 + r() * (size - 12), y = 6 + r() * (size - 40);
+      return kind === "snow" ? "<circle cx='" + n(x) + "' cy='" + n(y) + "' r='" + n(size / 130 + r() * 1.1) + "' opacity='" + n(0.6 + r() * 0.4) + "'/>" : "<path d='M" + n(x) + " " + n(y) + "v" + n(size / 12 + r() * 9) + "' opacity='" + n(0.3 + r() * 0.35) + "'/>";
+    }).join("");
+    return mxTiles[name2] = 'url("data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + size + "' height='" + size + "' fill='" + (kind === "snow" ? "#fff" : "none") + "' stroke='" + (kind === "snow" ? "none" : "#e4f0fa") + "' stroke-width='1.3' stroke-linecap='round'>" + drops + "</svg>") + '")';
+  }
+  function MxFall() {
+    if (!mxAir) return null;
+    const { kind, amount, wind } = mxAir;
+    if (kind === "fog") return mx("div", { className: "mx-fog" }, [0, 1, 2].map((i) => mx("i", { key: i, style: { "--i": i } })));
+    if (kind !== "snow" && kind !== "rain" && kind !== "storm") return null;
+    const snow = kind === "snow", sizes = (snow ? [97, 149, 211] : [83, 127, 173]).slice(3 - amount);
+    return mx("div", { className: "mx-fall", "data-kind": snow ? "snow" : "rain" }, mx("div", { style: { transform: "skewX(" + -Math.min(snow ? 32 : 20, wind * (snow ? 0.7 : 0.4)).toFixed(0) + "deg)" } }, sizes.map((size, i) => mx("i", { key: size, style: { "--t": size + "px", "--d": (snow ? 2100 / size + 3 : 78 / size + 0.12).toFixed(2) + "s", "--i": i, backgroundImage: mxTile(snow ? "snow" : "rain", size, size) } }))), kind === "storm" && mx("b", null));
+  }
+  function MxClouds({ w, land, wide }) {
+    const kind = mxAir?.kind ?? "clear", n = { clear: 0, partly: 3, fog: 0, cloud: 6, rain: 6, snow: 5, storm: 7 }[kind], dice = mxDice(53), pace = 190 - (mxAir?.wind ?? 0) * 2;
+    // Fair-weather clouds are pale and stay under the title. Heavier ones are darker than the sky and can sit anywhere.
+    return Array.from({ length: wide && n ? n + 3 : n }, (_, i, all) => {
+      const k = (0.75 + dice() * 0.8) * (wide ? 1.5 : 1), y = land * (kind === "partly" ? 0.62 + dice() * 0.24 : 0.02 + dice() * 0.68), wait = -((i + dice() * 0.7) / (wide && n ? n + 3 : n)) * pace;
+      return mx("g", { key: i, className: "mx-cloud", "data-pale": kind === "partly" || void 0, style: { "--w": w + 260 + "px", animationDuration: pace + "s", animationDelay: wait.toFixed(1) + "s", "--at": (-wait / pace * (w + 260)).toFixed(0) + "px" } }, mx("path", { transform: "translate(-130 " + y.toFixed(0) + ") scale(" + k.toFixed(2) + ")", d: "M8 34C-6 34-5 17 9 17C9 4 27-1 34 9C41-6 66-4 68 12C80 6 94 14 90 25C98 27 96 34 88 34Z" }));
+    });
+  }
   function mxHill(w, y, amp, phase, k) {
     let d = "M0 900V" + y;
     for (let x = 0; x <= w + 8; x += 8) d += "L" + x + " " + (y - amp * (Math.sin(x / k + phase) + 0.45 * Math.sin(x / (k * 0.43) + phase * 2.1))).toFixed(1);
@@ -21702,6 +21815,10 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     el.querySelector("small").textContent = small;
     el.querySelector("h2").textContent = title;
     el.querySelector("p").textContent = facts;
+    mxHold(el, 6500);
+  }
+  // A full-screen scene closes on a tap, Escape or by itself.
+  function mxHold(el, stay, after) {
     const key = (e) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
@@ -21712,17 +21829,75 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       if (mxMomentEnd !== end) return;
       mxMomentEnd = null;
       clearTimeout(timer);
+      after?.();
       document.removeEventListener("keydown", key, true);
       if (mxStill()) return el.remove();
       el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: "forwards" }).onfinish = () => el.remove();
     };
-    const timer = setTimeout(end, 6500);
+    const timer = setTimeout(end, stay);
     mxMomentEnd = end;
     document.addEventListener("keydown", key, true);
     el.addEventListener("click", (e) => {
       e.stopPropagation();
       end();
     });
+  }
+  // The day again in a few seconds: the sun crosses, and each finished item lights up where it happened.
+  function mxEvening(items) {
+    const sun = mxSun(realDay()), timed = items.filter((x) => x.at !== void 0).sort((a, b) => a.at - b.at), rest = items.filter((x) => x.at === void 0), n = items.length;
+    const lo = Math.min(sun.rise, ...timed.map((x) => x.at - 20)), hi = Math.max(sun.set, ...timed.map((x) => x.at + 20)), gap = Math.min(0.075, 0.9 / n);
+    // Items with no saved time fill in evenly, and are never given one.
+    const row = [...timed.map((x) => ({ ...x, u: (x.at - lo) / (hi - lo) })), ...rest.map((x, i) => ({ ...x, u: 0.06 + 0.88 * (i + 0.5) / rest.length }))].sort((a, b) => a.u - b.u);
+    row.forEach((x, i) => x.u = Math.max(x.u, i ? row[i - 1].u + gap : 0.05));
+    for (let i = n - 1, top = 0.95; i >= 0; i--, top -= gap) row[i].u = Math.min(row[i].u, top);
+    const spot = (u) => [195 - 118 * Math.cos(Math.PI * u), 322 - 164 * Math.sin(Math.PI * u)].map((v) => v.toFixed(1)).join(" ");
+    const arc = "M77 322A118 164 0 0 1 313 322", hill = (y, amp, phase, fill) => "<path class='hill' fill='" + fill + "' transform='translate(-1105 0)' d='" + mxHill(2600, y, amp, phase, 90) + "'/>";
+    const el = mxFloat("mx-moment mx-evening", "<div><small></small><h2></h2><p></p></div><svg viewBox='0 0 390 520' aria-hidden='true'><path class='steps' d='" + arc + "'/><path class='trail' pathLength='1' d='" + arc + "'/><g class='orb'><circle class='halo' r='44'/><circle class='disc' r='17'/></g>" + row.map((x) => "<g transform='translate(" + spot(x.u) + ")'><g class='lamp' style='--t:" + x.tint + "'><circle class='ring' r='15'/><circle class='glow' r='10'/><circle class='core' r='5'/></g></g>").join("") + hill(354, 16, 1.4, "var(--h1)") + hill(388, 16, 2.2, "var(--h2)") + hill(418, 16, 3, "var(--h3)") + hill(452, 12, 1, "var(--h4)") + hill(486, 9, 4, "var(--ground)") + "</svg><button type='button'>Carry on</button>");
+    const [small, title, facts] = ["small", "h2", "p"].map((q) => el.querySelector(q)), orb = el.querySelector(".orb"), trail = el.querySelector(".trail"), lamps = [...el.querySelectorAll(".lamp")];
+    const place = (u) => {
+      orb.setAttribute("transform", "translate(" + spot(u) + ")");
+      trail.style.strokeDashoffset = 1 - u;
+      const m = lo + (hi - lo) * u;
+      el.dataset.moon = m < sun.rise || m > sun.set ? "1" : "0";
+      mxColours(m, sun).forEach((c, k) => el.style.setProperty("--" + mxNames[k], c));
+    };
+    const say = (a, b, c) => {
+      small.textContent = a;
+      title.textContent = b;
+      facts.textContent = c;
+    };
+    const finish = () => {
+      place(1);
+      lamps.forEach((l) => l.classList.add("lit"));
+      el.classList.add("over");
+      el.firstElementChild.setAttribute("role", "status");
+      say("Your day", n + (n === 1 ? " task" : " tasks") + " finished", timed.length > 1 ? "First at " + clock(timed[0].at) + ", last at " + clock(timed.at(-1).at) : timed.length ? "At " + clock(timed[0].at) : "");
+    };
+    if (mxStill()) {
+      finish();
+      return mxHold(el, 12e3);
+    }
+    const long = Math.min(14e3, 1400 + n * 850), stops = [0, ...row.map((x) => x.u), 1];
+    let from = 0, lit = 0, frame = 0;
+    say("Your day", mxWeekday(realDay()), "");
+    place(0);
+    const step = (now) => {
+      from ||= now + 700;
+      const t = Math.min(1, Math.max(0, now - from) / long) * (n + 1), i = Math.min(n, Math.floor(t)), k = t - i;
+      place(stops[i] + (stops[i + 1] - stops[i]) * k);
+      for (; lit < Math.min(n, i); lit++) {
+        lamps[lit].classList.add("lit");
+        if (lit === Math.min(n, i) - 1) {
+          const x = row[lit];
+          say(x.at === void 0 ? x.where : clock(x.at), x.title, x.at === void 0 ? "" : x.where);
+          title.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+        }
+      }
+      if (t < n + 1) frame = requestAnimationFrame(step);
+      else finish();
+    };
+    frame = requestAnimationFrame(step);
+    mxHold(el, long + 9e3, () => cancelAnimationFrame(frame));
   }
   function mxTally(plan, day2) {
     const repeats = repeatsFor(plan, day2).map((x) => x.task).filter((t) => isRepeatToday(t, day2)), once = plan.tasks.filter((t) => t.done && !t.repeat && t.completedOn === day2);
@@ -21772,11 +21947,17 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
   function MxSky({ tab, blocks, today, peaks, open, done }) {
     const [{ now, sun }, setNow] = (0, import_react_mx.useState)(mxPaintSky), [w, setW] = (0, import_react_mx.useState)(() => document.documentElement.clientWidth);
     (0, import_react_mx.useEffect)(() => {
-      const tick = () => setNow(mxPaintSky()), size = () => setW(document.documentElement.clientWidth), n = setInterval(tick, 3e4);
+      const tick = () => {
+        setNow(mxPaintSky());
+        mxAskAir();
+      }, size = () => setW(document.documentElement.clientWidth), n = setInterval(tick, 3e4);
+      mxAirHeard.add(tick);
+      mxAskAir();
       document.addEventListener("visibilitychange", tick);
       window.addEventListener("resize", size);
       return () => {
         clearInterval(n);
+        mxAirHeard.delete(tick);
         document.removeEventListener("visibilitychange", tick);
         window.removeEventListener("resize", size);
       };
@@ -21796,7 +21977,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     const part = (now - sun.rise) / (sun.set - sun.rise), arch = (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, v)));
     // Only Home draws the real path. Elsewhere the sun crosses the clear part of the sky beside the title.
     const [x, y] = up && home ? at(now) : up ? climb ? [w * (0.8 + 0.12 * part), 104 - 22 * arch(part)] : [w * ((wide ? 0.5 : 0.6) + (wide ? 0.26 : 0.16) * part), wide ? 104 : 32] : climb ? [w * (0.8 + 0.12 * night), 104 - 22 * arch(night)] : home ? [w * (0.62 + 0.3 * night), 170 - 40 * arch(night)] : [w * ((wide ? 0.52 : 0.6) + (wide ? 0.24 : 0.16) * night), wide ? 104 : 32];
-    const star = mxDice(77), tree = mxDice(41), many = Math.round(w / 6);
+    const hidden = mxGrey[mxAir?.kind ?? "clear"], star = mxDice(77), tree = mxDice(41), many = Math.round(w / 6);
     return mx(
       "div",
       { className: "mx-sky", "data-low": !home && !climb || void 0, "aria-hidden": "true" },
@@ -21810,13 +21991,14 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
           mx("radialGradient", { id: "mx-cloud" }, mx("stop", { offset: 0, stopColor: "#fff", stopOpacity: dark ? 0.12 : 0.42 }), mx("stop", { offset: 1, stopColor: "#fff", stopOpacity: 0 })),
           mx("linearGradient", { id: "mx-mist", x1: 0, y1: 0, x2: 0, y2: 1 }, mx("stop", { offset: 0, stopColor: "var(--s2)", stopOpacity: 0 }), mx("stop", { offset: 1, stopColor: "var(--s2)", stopOpacity: 0.42 }))
         ),
-        dark && mx("g", { fill: "#fff" }, Array.from({ length: many }, (_, i) => {
+        dark && mx("g", { fill: "#fff", opacity: 1 - hidden }, Array.from({ length: many }, (_, i) => {
           const sx = star() * w, sy = star() * land, r = 0.4 + star() * 0.9, o = 0.25 + star() * 0.55;
           return (sy > 150 || sx > w * (wide ? 0.45 : 0.9)) && mx("circle", { key: i, cx: sx, cy: sy, r: i % 5 ? r : r + 0.4, opacity: o, className: i % 5 ? void 0 : "twinkle", style: i % 5 ? void 0 : { "--i": i % 7 } });
         })),
         mx("g", { className: "clouds", fill: "url(#mx-cloud)" }, [[0.22, 0.45, 150], [0.76, 0.36, 190], [0.52, 0.66, 210]].map(([cx, cy, rx], i) => mx("ellipse", { key: i, cx: w * cx, cy: land * cy + 20, rx: wide ? rx * 1.7 : rx, ry: 17 }))),
-        dark && (home || climb) && mx("path", { className: "shooting", d: "M" + w * 0.98 + " 70l-70 26" }),
-        mx("g", { className: "mx-rise" }, mx("circle", { className: "mx-glow", cx: x, cy: y, r: up ? 92 : 62, fill: "url(#mx-glow)" }), mx("circle", { className: "mx-orb", cx: x, cy: y, r: up ? 18 : 12, fill: up ? "#fff3cf" : "#eef1ff" })),
+        dark && !hidden && (home || climb) && mx("path", { className: "shooting", d: "M" + w * 0.98 + " 70l-70 26" }),
+        mx("g", { className: "mx-rise", opacity: 1 - hidden * 0.7 }, mx("circle", { className: "mx-glow", cx: x, cy: y, r: up ? 92 : 62, fill: "url(#mx-glow)" }), mx("circle", { className: "mx-orb", cx: x, cy: y, r: up ? 18 : 12, fill: up ? "#fff3cf" : "#eef1ff" })),
+        mx(MxClouds, { w, land, wide }),
         // Every finished item today adds a bird by day, or a star at night.
         home && (() => {
           const spot = mxDice(up ? 23 : 61);
@@ -21838,20 +22020,39 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         })),
         mx("path", { fill: "var(--ground)", d: mxHill(w, h - (home ? 56 : climb ? 14 : 6), home ? 5 : 3, 2, wide ? 160 : 80) }),
         home && mx("g", { className: "mx-arc" }, mx("path", { className: "line", d: path(180, 1380) }), blocks.map((b) => mx("path", { key: b.id, className: "block" + (today && b.start <= now && b.end > now ? " on" : ""), pathLength: 1, d: path(b.start, b.end) })), today && !up && mx("circle", { cx: at(now)[0], cy: at(now)[1], r: 4.5, fill: "#ffe9bd" }))
-      )
+      ),
+      mx(MxFall)
     );
   }
-  function MxDay({ plan, day: day2, setDay, blocks, open, done }) {
-    const [now, setNow] = (0, import_react_mx.useState)(mxNowMinute);
+  function MxDay({ plan, day: day2, setDay, blocks, open, done, finished }) {
+    const [now, setNow] = (0, import_react_mx.useState)(mxNowMinute), [, hear] = (0, import_react_mx.useState)(0);
     (0, import_react_mx.useEffect)(() => {
       const tick = () => setNow(mxNowMinute()), n = setInterval(tick, 3e4);
+      const air = () => hear((v) => v + 1);
+      mxAirHeard.add(air);
       document.addEventListener("visibilitychange", tick);
       return () => {
         clearInterval(n);
+        mxAirHeard.delete(air);
         document.removeEventListener("visibilitychange", tick);
       };
     }, []);
     const today = realDay(), isToday = day2 === today, total = open + done;
+    const evening = isToday && done > 0 && now >= mxSun(today).set;
+    // Once a day after sunset, when nothing else is going on.
+    (0, import_react_mx.useEffect)(() => {
+      if (!evening) return;
+      const free = () => !document.hidden && !document.querySelector("dialog[open],.mx-moment") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !(mxTap && Date.now() - mxTap.at < 4e3);
+      const wait = setTimeout(() => {
+        try {
+          if (!free() || localStorage.getItem("meridian:evening") === today) return;
+          localStorage.setItem("meridian:evening", today);
+          mxEvening(finished);
+        } catch {
+        }
+      }, 1200);
+      return () => clearTimeout(wait);
+    }, [evening, now, today]);
     const next = blocks.find((b) => !isToday || b.end > now);
     const start = monday(day2);
     const week = Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((d) => {
@@ -21876,8 +22077,10 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       mx(
         "div",
         { className: "mx-day-foot" },
+        isToday && mxAir && mx("p", { className: "mx-air" }, String(Math.round(mxAir.temp)).replace("-", "\u2212") + "\xB0, " + mxAir.words),
         mx("p", null, mx("b", null, done), " of ", total, " done"),
         mx("p", { className: "mx-day-next" }, next ? [next.title, mx("span", { key: "t" }, isToday && next.start <= now ? " now" : " at " + clock(next.start))] : blocks.length ? "Nothing else booked" : "No time booked"),
+        evening && mx("button", { type: "button", className: "mx-replay", onClick: () => mxEvening(finished) }, "Replay today"),
         mx("span", { className: "mx-day-bar", role: "progressbar", "aria-label": "Done today", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": done }, mx("i", { style: { width: (total ? done / total * 100 : 0) + "%" } }))
       ),
       mx("div", { className: "mx-week", role: "group", "aria-label": "Choose a day this week" }, week.map(({ d, rows, did }, i) => mx("button", { key: d, type: "button", "aria-pressed": d === day2, "data-today": d === today || void 0, "aria-label": mxWeekday(d) + ", " + fmt(d, true) + ", " + rows + " planned" + (did ? ", something done" : ""), onClick: () => setDay(d) }, mx("small", null, ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]), mx("b", null, +d.slice(8)), mx("span", { "data-did": did || void 0 }, Array.from({ length: Math.min(3, rows) }, (_, k) => mx("i", { key: k }))))))
@@ -21900,6 +22103,79 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         here && mx("i", { className: "here", style: { left: gone + "%" } })
       ),
       mx("p", null, here ? "Day " + (distance(first, day2) + 1) + " of " + days : "", here ? mx("span", null, targets.length, targets.length === 1 ? " project due this year" : " projects due this year") : targets.length + (targets.length === 1 ? " project due" : " projects due"))
+    );
+  }
+
+  // Every finished project stays as a peak, oldest on the left. Its height follows the same rule as the peaks above.
+  function mxFinished(plan, projects, tasksOf, today) {
+    return projects.filter((p) => p.done).map((p) => {
+      const last = tasksOf(p).map((t) => t.done && t.completedOn || "").sort().at(-1), guess = last || (p.end && p.end <= today ? p.end : "");
+      return { p, on: p.doneOn || guess, sure: !!p.doneOn, size: p.start ? distance(p.start, p.end) + 7 : 7 + tasksOf(p).length * 7 };
+    }).sort((a, b) => a.on.localeCompare(b.on) || byName(a.p, b.p));
+  }
+  function MxRange({ rows, open }) {
+    const box = (0, import_react_mx.useRef)(null), today = realDay(), month = (d) => d.slice(0, 7), wide = document.documentElement.clientWidth > 760, slot = wide ? 164 : 136;
+    (0, import_react_mx.useLayoutEffect)(() => {
+      box.current.scrollLeft = box.current.scrollWidth;
+    }, [rows.length]);
+    (0, import_react_mx.useEffect)(() => {
+      const el = box.current, move = () => el.style.setProperty("--far", (mxStill() ? 0 : el.scrollLeft * 0.45).toFixed(0) + "px");
+      const eye = new IntersectionObserver((all) => all.some((e) => e.isIntersecting) && (el.classList.add("seen"), eye.disconnect()), { threshold: 0.35 });
+      move();
+      eye.observe(el);
+      el.addEventListener("scroll", move, { passive: true });
+      return () => {
+        eye.disconnect();
+        el.removeEventListener("scroll", move);
+      };
+    }, []);
+    const cells = [], known = rows.filter((x) => x.on), most = Math.max(60, ...rows.map((x) => x.size));
+    rows.filter((x) => !x.on).forEach((x, i) => cells.push({ ...x, head: i ? "" : "Earlier" }));
+    if (known.length) for (let m = month(known[0].on), first = true; m <= month(today) || known.some((x) => month(x.on) >= m); m = month(addDays(m + "-28", 7)), first = false) {
+      const mine = known.filter((x) => month(x.on) === m), head = months[+m.slice(5) - 1].slice(0, 3) + (first || m.endsWith("-01") ? " " + m.slice(0, 4) : "");
+      mine.length ? mine.forEach((x, i) => cells.push({ ...x, head: i ? "" : head })) : cells.push({ head, gap: true, turn: head.length > 3 });
+    }
+    let x = 0;
+    cells.forEach((c) => {
+      c.w = c.gap ? c.turn ? 84 : 46 : slot;
+      c.x = x;
+      x += c.w;
+    });
+    const base = 214, all = Math.max(x + slot, 1500), peak = (cx, tall, half) => (dx, dy) => (cx + dx * half).toFixed(1) + " " + (base - tall + dy * tall).toFixed(1);
+    const shape = (at) => "M" + at(-1, 1.03) + "L" + at(-0.42, 0.46) + "L" + at(-0.3, 0.42) + "L" + at(0, 0) + "L" + at(0.22, 0.3) + "L" + at(0.36, 0.34) + "L" + at(1, 1.03) + "Z";
+    const tops = cells.filter((c) => !c.gap).map((c, i) => {
+      const tall = 72 + 92 * Math.sqrt(c.size / most), cx = c.x + c.w / 2;
+      return { c, i, tall, cx, top: base - tall, at: peak(cx, tall, Math.max(c.w * 0.72, tall * 0.62)) };
+    });
+    return mx(
+      "section",
+      { className: "projectgroup mx-range-group", "aria-label": "Finished projects as a mountain range" },
+      mx("div", { className: "sectionline" }, mx("h2", null, "Your range"), mx("span", null, rows.length ? rows.length + (rows.length === 1 ? " peak" : " peaks") : "")),
+      mx(
+        "div",
+        { className: "mx-range", ref: box, tabIndex: 0, role: "group", "aria-label": "Scroll through your finished projects" },
+        mx(
+          "div",
+          { className: "mx-range-in", "data-empty": !rows.length || void 0, style: { width: x + slot + "px" } },
+          mx(
+            "svg",
+            { width: all, height: 262, viewBox: "0 0 " + all + " 262", "aria-hidden": "true" },
+            mx("path", { className: "far", fill: "var(--h1)", d: mxRidge(all, 168, 62, 9, 46) }),
+            [...tops].sort((a, b) => b.tall - a.tall).map(({ c, i, cx, top, at }) => mx(
+              "g",
+              { key: c.p.id, className: "grow", style: { "--i": Math.min(12, tops.length - 1 - i) } },
+              mx("path", { fill: "color-mix(in srgb,var(--h2) " + (i % 2 ? 78 : 40) + "%,var(--h4))", d: shape(at) }),
+              mx("path", { fill: "color-mix(in srgb,#fff 88%,var(--s1))", d: "M" + at(0, 0) + "L" + at(-0.2, 0.28) + "L" + at(-0.07, 0.22) + "L" + at(0.03, 0.3) + "L" + at(0.1, 0.2) + "L" + at(0.17, 0.235) + "Z" }),
+              mx("path", { fill: "#06202a", opacity: 0.17, d: "M" + at(0, 0) + "L" + at(0.22, 0.3) + "L" + at(0.36, 0.34) + "L" + at(1, 1.03) + "L" + at(0.1, 1.03) + "L" + at(-0.05, 0.6) + "Z" }),
+              mx("path", { stroke: "#fff", strokeWidth: 1.6, d: "M" + cx + " " + top + "v-24" }),
+              mx("path", { className: "flag", style: { "--i": i }, fill: colour(c.p), stroke: "#fff", strokeWidth: 0.8, d: "M" + cx + " " + (top - 24) + "l18 6-18 7z" })
+            )),
+            mx("path", { fill: "var(--ground)", d: mxHill(all, 207, 4, 2, 80) })
+          ),
+          cells.map((c, i) => c.gap ? mx("span", { key: "g" + i, className: "gap", style: { width: c.w } }, mx("small", null, c.head)) : mx("button", { key: c.p.id, type: "button", style: { width: c.w }, onClick: () => open(c.p.id) }, mx("small", null, c.head || "\xA0"), mx("b", null, c.p.title), c.on && mx("span", null, c.sure ? fmt(c.on, false, today) : "About " + fmt(c.on, false, today)))),
+          mx("span", { className: "gap", style: { width: slot } }, mx("svg", { className: "next", width: 124, height: 104, "aria-hidden": "true" }, mx("path", { d: "M4 101L36 50 44 46 62 4 75 33 84 37 120 101" })), mx("small", null, "Next"), mx("b", null, rows.length ? "Your next peak" : "Finish a project and its peak stays here"))
+        )
+      )
     );
   }
 
@@ -22751,6 +23027,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       }),
       { title: "Completed projects", rows: projectMatches.filter((p) => p.done).sort(byName) }
     ];
+    const range = tab === "projects" && ready && plan.projects.length > 0 && mx(MxRange, { key: area, rows: mxFinished(plan, projects, taskList, realDay()), open: (id) => open({ kind: "project", project: id }) });
     const overview = scale === "Year" || scale === "Schedule";
     const period = calendarWindow(scale, anchor);
     const periodName = scale === "Week" ? "week" : scale === "Month" ? "month" : "year";
@@ -23036,7 +23313,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
               "Day timeline"
             ] })
           ] })
-        ] }) : tab === "home" ? mx(MxDay, { plan, day: day2, setDay: dateSet, blocks: dayBlocks, open: openToday.length + repeatsToday.filter((t) => !t.done).length, done: completedToday.length + repeatsToday.filter((t) => t.done).length }) : mx(
+        ] }) : tab === "home" ? mx(MxDay, { plan, day: day2, setDay: dateSet, blocks: dayBlocks, open: openToday.length + repeatsToday.filter((t) => !t.done).length, done: completedToday.length + repeatsToday.filter((t) => t.done).length, finished: [...completedToday, ...repeatsToday.filter((t) => t.done)].map((t) => ({ title: t.title, at: t.doneAt, where: projectsById.get(t.project)?.title ?? (t.repeat ? t.repeat.group : "Task"), tint: projectsById.has(t.project) ? colour(projectsById.get(t.project)) : t.repeat ? mxKinds[t.repeat.group][0] : "#ffd98a" })) }) : mx(
           "section",
           { className: "hero folio mx-folio " + tab + "-folio" },
           mx(
@@ -23206,13 +23483,14 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
               " New project"
             ] })
           ] }),
-          groups.filter((g) => g.rows.length || g.keep).map((g) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "projectgroup", children: [
+          !query.trim() && !groups[0].rows.length && range,
+          groups.filter((g) => g.rows.length || g.keep).map((g) => mx(import_jsx_mx.Fragment, { key: g.title }, /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "projectgroup", children: [
             mx("div", { className: "sectionline", style: g.area && mxTint(g.area) }, mx("h2", null, g.area && mxKindIcon(g.area, 19), g.title.replace(/, no dates yet$/, "")), g.list && !g.whole && mx("button", { type: "button", className: "link", "aria-label": "Add to " + g.title, onClick: () => open({ kind: "editProject", area: g.area, list: g.list }) }, "+ Add"), g.rows.length > 0 && mx("span", null, g.rows.length)),
             !g.rows.length && mx("p", { className: "empty" }, "Nothing here yet."),
             g.whole && mx(MxAddLines, { label: "Add to " + g.title, hint: "One project per line", disabled: busy || !ready || conflict, add: (titles) => commit((s) => ({ ...s, projects: [...s.projects, ...titles.map((title) => ({ id: uid(), title, area: g.area, list: g.list, colour: 0, goal: "", start: "", end: "", done: false }))] }), titles.length === 1 ? "Project added" : titles.length + " projects added") }),
             g.rows.some((p) => p.start && !p.done) && mx("div", { className: "projectgrid" }, g.rows.filter((p) => p.start && !p.done).map(quickProject)),
             g.rows.some((p) => !p.start || p.done) && mx("div", { className: "panel mx-prows" }, mx(MxMore, { rows: g.rows.filter((p) => !p.start || p.done), limit: g.whole || query.trim() ? 1e3 : 5, row: quickProject }))
-          ] }, g.title)),
+          ] }), g === groups[0] && !query.trim() && range)),
           !projectMatches.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel project-empty", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: plan.projects.length ? "No matching projects" : "No projects yet" }),
             (query || area !== "All") && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "link", onClick: () => {
@@ -23318,6 +23596,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Mountain, { size: 14 }),
             " Meridian"
           ] }),
+          mx("span", null, "Winnipeg weather from ", mx("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noreferrer" }, "Open-Meteo")),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: busy ? "Saving\u2026" : conflict ? "Save conflict" : err ? ready ? "Review the workspace message" : "Workspace unavailable" : !ready ? "Loading your plan\u2026" : rev ? "Plan saved locally" : "Ready to plan locally" })
         ] })
       ] }),
