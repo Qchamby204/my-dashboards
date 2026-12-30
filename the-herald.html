@@ -352,9 +352,11 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
   .dock::before{transition:transform .42s cubic-bezier(.3,1.25,.5,1)}.gliding .view{animation:glide .36s cubic-bezier(.2,.8,.2,1)}@keyframes glide{from{transform:translateX(var(--dx,0))}}}
 /* Moving between pages. The header and dock hold still, and a script's row grows into its page. */
 .gliding .masthead{view-transition-name:head}.gliding .dock{view-transition-name:dock;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--solid)}
-::view-transition{pointer-events:none}::view-transition-old(head),::view-transition-old(dock){display:none}::view-transition-new(head),::view-transition-new(dock){animation:none}
-::view-transition-old(root){animation-duration:.16s}::view-transition-new(root){animation-duration:.24s;animation-delay:.07s;animation-fill-mode:both}
-::view-transition-group(piece),::view-transition-group(tile){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}::view-transition-group(tile){z-index:2}
+/* Only inside The Herald. The move between apps belongs to shared/suite-motion.css, so these name the page twice to win over it. */
+html.gliding[data-sky]::view-transition{pointer-events:none}html.gliding[data-sky]::view-transition-old(head),html.gliding[data-sky]::view-transition-old(dock){display:none}html.gliding[data-sky]::view-transition-new(head),html.gliding[data-sky]::view-transition-new(dock){animation:none}
+html.gliding[data-sky]::view-transition-old(root){animation:gone .18s ease-out both;z-index:1;box-shadow:none}html.gliding[data-sky]::view-transition-new(root){animation:none;box-shadow:none}@keyframes gone{to{opacity:0}}@keyframes come{from{opacity:0}}
+html.gliding[data-sky]::view-transition-group(piece),html.gliding[data-sky]::view-transition-group(tile){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.9,.3,1)}html.gliding[data-sky]::view-transition-group(tile){z-index:2}
+html.gliding[data-sky]::view-transition-image-pair(piece){overflow:clip;border-radius:24px}html.gliding[data-sky]::view-transition-old(piece),html.gliding[data-sky]::view-transition-new(piece){height:100%;object-fit:cover;object-position:0 0}html.gliding[data-sky]::view-transition-old(piece){animation:gone .12s both}html.gliding[data-sky]::view-transition-new(piece){animation:come .2s .06s both}
 ::view-transition-image-pair(piece){overflow:clip;border-radius:24px}::view-transition-old(piece),::view-transition-new(piece){height:100%;object-fit:cover;object-position:0 0}::view-transition-old(piece){animation-duration:.12s}::view-transition-new(piece){animation-delay:.08s;animation-duration:.2s;animation-fill-mode:both}
 @media (prefers-reduced-transparency:reduce){.moved .masthead,.dock{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}:root{--panel:var(--solid)}}
 @media (prefers-contrast:more){:root{--line:var(--line2);--panel:var(--solid)}.panel,.day,.legend,.pillar{outline:1px solid var(--line2)}}
@@ -366,11 +368,11 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 @media (max-width:620px){.round[data-act=theme]{display:none}.masthead>div{gap:8px}.hist button{width:44px}.brand b{font-size:17px;white-space:nowrap}}
 @media (max-width:374px){.brand{visibility:hidden;width:0}}
 </style>
+<link rel="stylesheet" href="shared/suite-motion.css?v=65ba68aadfa7">
+<script src="shared/suite-motion.js?v=e1d83cfb12e3"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-32.png?v=dce7a3f654b0">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-64.png?v=5fc5ba443d5e">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-herald-apple.png?v=8a1621338f3a">
-<link rel="stylesheet" href="shared/suite-motion.css?v=65ba68aadfa7">
-<script src="shared/suite-motion.js?v=e1d83cfb12e3"></script>
 </head>
 <body>
 <main tabindex="-1"><h1>The Herald</h1><noscript>The Herald needs JavaScript to open your library.</noscript></main>
