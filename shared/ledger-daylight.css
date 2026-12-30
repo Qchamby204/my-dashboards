@@ -1,0 +1,192 @@
+/* Life Ledger in Daylight: the look The Herald, Meridian and The Forge share. A sky that
+   follows the time of day sits behind the top of each page (shared/ledger-daylight.js
+   draws it); the page below rests on the ground, with soft paper cards in light and night
+   glass in dark. Light type, no glow, no grid, no angled frames. The habit pictures keep
+   their full colour. Every rule is scoped to html[data-ledger-look="daylight"], so the
+   HUD look is untouched when it is off. */
+@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-style:normal;font-display:swap;src:url("fonts/hanken-grotesk-var.ttf") format("truetype");}
+
+/* ── Sky phases. s0 to s3 run from the top of the sky to the horizon; h1 to h4 are the
+   hills from far to near; ground is the page below the hills. ─────────────────────── */
+html[data-ledger-look="daylight"]{
+  --ld-s0:#3d77ad;--ld-s1:#79a6c8;--ld-s2:#e8c79c;--ld-s3:#f3ae78;
+  --ld-h1:#a9b9c0;--ld-h2:#7e9ba0;--ld-h3:#54797a;--ld-h4:#2f5a56;--ld-ground:#173f3c;
+  --ld-sun:#fff3cf;--ld-glow:#fff3cf;--ld-sky-ink:#ffffff;--ld-sky-soft:rgba(255,255,255,.86);
+  --ld-glass:rgba(255,255,255,.2);--ld-glass-line:rgba(255,255,255,.32);
+}
+html[data-ledger-look="daylight"][data-ledger-sky="morning"]{
+  --ld-s0:#4f74ad;--ld-s1:#8d9fc4;--ld-s2:#eab7a2;--ld-s3:#f6a77e;
+  --ld-h1:#a6b0c6;--ld-h2:#8191ad;--ld-h3:#5b6d8d;--ld-h4:#3a4d6c;--ld-ground:#22344f;
+  --ld-sun:#fff1d6;--ld-glow:#ffe0c0;
+}
+html[data-ledger-look="daylight"][data-ledger-sky="evening"]{
+  --ld-s0:#1c1b4b;--ld-s1:#553a7c;--ld-s2:#c4607f;--ld-s3:#ffab74;
+  --ld-h1:#7a4a7e;--ld-h2:#53366b;--ld-h3:#352757;--ld-h4:#201b41;--ld-ground:#141233;
+  --ld-sun:#ffe0b0;--ld-glow:#ffb98a;
+}
+html[data-ledger-look="daylight"][data-ledger-sky="night"]{
+  --ld-s0:#061632;--ld-s1:#0e2c55;--ld-s2:#24507f;--ld-s3:#3f6a96;
+  --ld-h1:#284667;--ld-h2:#1d3656;--ld-h3:#152a46;--ld-h4:#0f2039;--ld-ground:#0a182d;
+  --ld-sun:#f2f0e6;--ld-glow:#9fc0ea;
+}
+
+/* ── Card material follows Appearance. Paper in light, night glass in dark. ──────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas-theme]{
+  --ld-card:#fbfaf6;--ld-card2:#f0eee8;--ld-ink:#1c2a2f;--ld-muted:#566568;--ld-line:rgba(28,42,47,.12);
+  --ld-accent:#b6472a;--ld-accent-ink:#ffffff;--ld-shadow:0 18px 40px rgba(4,16,20,.28);
+  --neo-font:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --neo-canvas:var(--ld-ground);--neo-surface:var(--ld-card);--neo-content-surface:var(--ld-card);--neo-inset:var(--ld-card2);
+  --neo-ink:var(--ld-ink);--neo-muted:var(--ld-muted);--neo-faint:var(--ld-muted);--neo-line:var(--ld-line);
+  /* The HUD tokens, switched off: no mono type, brackets, cut corners, edges or glow. */
+  --hud-mono:var(--neo-font);--hud-display:var(--neo-font);--ledger-hud-mono:var(--neo-font);
+  --hud-bracket:transparent;--hud-edge:transparent;--hud-edge-strong:transparent;--hud-cut:0px;--hud-chamfer:none;--hud-bloom:none;
+  --hud-corners:linear-gradient(transparent,transparent);--hud-glass:linear-gradient(transparent,transparent);--hud-cut-edge:linear-gradient(transparent,transparent);
+  --ledger-hud-glow:transparent;--ledger-hud-grid:transparent;--ledger-hud-line:var(--ld-line);--ledger-hud-glass:var(--ld-card);
+  --neo-accent:var(--ld-accent);--neo-accent-soft:color-mix(in srgb,var(--ld-accent) 12%,var(--ld-card));
+  --neo-raised:none;--neo-small:none;--neo-float:var(--ld-shadow);--neo-pressed:inset 0 0 0 1px var(--ld-line);--neo-well:inset 0 0 0 1px var(--ld-line);--neo-radius:26px;
+  --core-glass-fill:color-mix(in srgb,var(--ld-card) 78%,transparent);
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas-theme="dark"]{
+  --ld-card:color-mix(in srgb,var(--ld-ground),#ffffff 9%);--ld-card2:color-mix(in srgb,var(--ld-ground),#ffffff 4%);
+  --ld-ink:#f6f3ee;--ld-muted:#bcc3cc;--ld-line:rgba(255,255,255,.11);
+  --ld-accent:#ffb787;--ld-accent-ink:#2a1306;--ld-shadow:0 18px 44px rgba(0,0,0,.34);
+}
+
+/* ── The page: sky on top, ground below. ─────────────────────────────────────────── */
+html[data-ledger-look="daylight"]{background:var(--ld-ground)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] body{background:var(--ld-ground)!important;background-image:none!important;font-family:var(--neo-font)!important;}
+html[data-ledger-look="daylight"] .ld-sky{position:absolute;left:0;right:0;top:0;height:420px;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,var(--ld-s0) 0,var(--ld-s1) 46%,var(--ld-s2) 72%,var(--ld-s3) 88%);}
+html[data-ledger-look="daylight"] .ld-sky .ld-air{position:absolute;left:0;top:0;width:100%;height:100%;}
+html[data-ledger-look="daylight"] .ld-sky .ld-hills{position:absolute;left:0;bottom:0;width:100%;height:min(210px,52%);}
+html[data-ledger-look="daylight"] .ld-sky .ld-orb{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--ld-sun);
+  box-shadow:0 0 34px 12px color-mix(in srgb,var(--ld-glow) 55%,transparent),0 0 110px 56px color-mix(in srgb,var(--ld-glow) 26%,transparent);}
+html[data-ledger-look="daylight"] .ld-sky .ld-orb.ld-moon{width:24px;height:24px;margin:-12px 0 0 -12px;box-shadow:0 0 30px 14px color-mix(in srgb,var(--ld-glow) 30%,transparent);}
+html[data-ledger-look="daylight"] .ld-sky .ld-stars{display:none;}
+html[data-ledger-look="daylight"]:is([data-ledger-sky="night"],[data-ledger-sky="evening"]) .ld-sky .ld-stars{display:inline;}
+html[data-ledger-look="daylight"][data-ledger-sky="evening"] .ld-sky .ld-stars{opacity:.5;}
+html[data-ledger-look="daylight"] .ld-sky .ld-clouds{opacity:.28;}
+html[data-ledger-look="daylight"]:is([data-ledger-sky="night"],[data-ledger-sky="evening"]) .ld-sky .ld-clouds{opacity:.07;}
+html[data-ledger-look="daylight"] #app#app#app{position:relative;z-index:2;}
+html[data-ledger-look="daylight"] :is(.hud-field,.hud-frame,.hud-lock,.hud-boot,.hud-burst){display:none!important;}
+html[data-ledger-look="daylight"] body::before{display:none!important;}
+
+/* Type everywhere: one family, lighter display weights, no glow. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] :is(#app,.atlas-page-dock,dialog) :is(h1,h2,h3,h4,.cinzel,.mono,.num,.eyebrow,.appbar-title,.appbar-pill,.appbar-pill *,button,input,select,textarea,summary,small,strong,span,p,li,label,time,b,em,div){font-family:var(--neo-font)!important;text-shadow:none!important;}
+
+/* ── Header on the sky. ──────────────────────────────────────────────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--ld-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar::after{display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar :is(.appbar-title,h1,span,a,b){color:var(--ld-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar .appbar-title{font:600 1.0625rem/1.2 var(--neo-font)!important;letter-spacing:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar{position:relative!important;top:auto!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar #atlas-accountability-tabs button.acc-tab{color:var(--ld-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar #atlas-accountability-tabs button.acc-tab[aria-current="page"]{background:var(--ld-glass)!important;color:var(--ld-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar :is(.homebtn,.appbar-pill,.suite-settings-gear,.atlas-appearance-trigger){background:var(--ld-glass)!important;border:0!important;box-shadow:none!important;color:var(--ld-sky-ink)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar :is(.homebtn,.suite-settings-gear,.atlas-appearance-trigger) svg{color:var(--ld-sky-ink)!important;stroke:currentColor;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-appearance-trigger{background:var(--ld-glass)!important;border:0!important;box-shadow:none!important;color:var(--ld-sky-ink)!important;}
+
+html[data-ledger-look="daylight"] :is(.hud-runner,.hud-sheen,.hud-telemetry,.hud-reactor,.hud-corner,.hud-brackets){display:none!important;}
+
+/* ── Today's opening sits on the sky with no box. ────────────────────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening{
+  --neo-ink:var(--ld-sky-ink);--neo-muted:var(--ld-sky-soft);--neo-line:var(--ld-glass-line);
+  clip-path:none!important;border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;
+  color:var(--ld-sky-ink)!important;margin:8px 0 18px!important;padding:6px 4px 0!important;display:block!important;overflow:visible!important;min-height:0!important;transform:none!important;
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening::before,
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening::after{content:none!important;display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .eyebrow{color:var(--ld-sky-soft)!important;font:600 .9375rem/1.4 var(--neo-font)!important;letter-spacing:0!important;text-transform:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .eyebrow::before{content:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening h1{font:300 clamp(2.5rem,11.5vw,4rem)/1 var(--neo-font)!important;letter-spacing:-.035em!important;color:var(--ld-sky-ink)!important;text-transform:none!important;margin:2px 0 0!important;white-space:normal!important;text-wrap:balance;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-projector{display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-readout{position:static!important;display:block!important;margin:10px 0 0!important;padding:0!important;min-height:0!important;width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-readout-copy{position:static!important;display:flex!important;align-items:baseline;gap:10px;transform:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-readout-copy strong{font:300 2.25rem/1 var(--neo-font)!important;color:var(--ld-sky-ink)!important;letter-spacing:-.02em!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-readout-copy span{font:500 1.0625rem/1.3 var(--neo-font)!important;color:var(--ld-sky-soft)!important;letter-spacing:0!important;text-transform:none!important;}
+
+/* The four values sit on a pane of frosted glass, so they read on any sky. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{
+  margin-top:18px!important;padding:8px!important;gap:6px!important;border-radius:22px!important;background:rgba(10,24,40,.26)!important;border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+@media(min-width:640px){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump{
+  clip-path:none!important;border:0!important;border-radius:16px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--ld-sky-ink)!important;grid-column:auto!important;width:auto!important;min-height:52px!important;padding:8px 12px!important;text-align:left!important;justify-items:start!important;align-content:center!important;
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump::before,
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump::after{content:none!important;display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump span{color:var(--ld-sky-ink)!important;font:600 1rem/1.25 var(--neo-font)!important;letter-spacing:0!important;display:flex;align-items:center;gap:8px;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump span::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--ledger-value,#fff);box-shadow:0 0 0 2px rgba(255,255,255,.7);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump small{color:var(--ld-sky-soft)!important;font:500 .875rem/1.3 var(--neo-font)!important;letter-spacing:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump:is(:hover,[aria-pressed="true"]){background:rgba(255,255,255,.14)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-day-progress{border:0!important;background:transparent!important;margin-top:12px!important;padding:0!important;gap:8px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-day-progress button{min-height:44px!important;border-radius:22px!important;clip-path:none!important;border:0!important;background:var(--ld-glass)!important;color:var(--ld-sky-ink)!important;box-shadow:none!important;padding:6px 16px!important;font:500 .875rem/1.3 var(--neo-font)!important;letter-spacing:0!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-day-progress button *{color:inherit!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening :is(a,button,summary):focus-visible{outline:2px solid #ffffff!important;outline-offset:2px;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening :is(h1,.eyebrow,.ledger-readout-copy){text-shadow:0 1px 22px rgba(12,24,48,.22)!important;}
+
+/* Settings opens on the sky: its title reads in white. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .suite-settings-head{background:transparent!important;box-shadow:none!important;border:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .suite-settings-head :is(h1,p,.suite-settings-title,.suite-settings-app){color:#ffffff!important;text-shadow:0 1px 22px rgba(12,24,48,.22)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .suite-settings-head h1{font-weight:300!important;font-size:clamp(2.4rem,11vw,3.5rem)!important;letter-spacing:-.03em!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .suite-settings-head .suite-settings-done{background:var(--ld-glass)!important;color:#ffffff!important;border:0!important;box-shadow:none!important;}
+
+/* ── Cards: soft paper or night glass, round, no frame or glow. ──────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.panel,.card,.lt-card,.ledger-history,.core-opening-card):not(.ledger-opening):not(.ledger-reward *){
+  clip-path:none!important;border:0!important;border-radius:26px!important;background-color:var(--ld-card)!important;background-image:none!important;
+  box-shadow:var(--ld-shadow)!important;color:var(--ld-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  --ledger-feature-surface:var(--ld-card);--ledger-record-surface:var(--ld-card2);--ledger-feature-ink:var(--ld-ink);--ledger-feature-muted:var(--ld-muted);--ledger-record-ink:var(--ld-ink);--ledger-record-muted:var(--ld-muted);
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.panel,.card,.lt-card) :is(.panel,.card,.core-opening-card):not(.ledger-reward *){box-shadow:none!important;background-color:var(--ld-card2)!important;border-radius:20px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.panel,.card,.lt-card,.ledger-history)::before,
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.panel,.card,.lt-card,.ledger-history)::after{border:0!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.panel,.card,.lt-card,.ledger-history):not(.ledger-reward *) :is(h1,h2,h3){font-weight:500!important;letter-spacing:-.015em!important;color:var(--ld-ink)!important;text-transform:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.eyebrow,.ledger-kicker){letter-spacing:0!important;text-transform:none!important;}
+
+/* The check-in card: the habit picture on soft paper, one warm button to mark it done. */
+/* Each value keeps its own card face: paper with a breath of the value's colour. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-deck-frame.ledger-deck-frame.ledger-deck-frame.ledger-deck-frame{--ledger-record-surface:color-mix(in srgb,var(--ledger-active-accent,var(--ld-accent)) 9%,var(--ld-card));--ledger-record-ink:var(--ld-ink);--ledger-record-muted:var(--ld-muted);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas-theme="dark"] #app#app#app .ledger-deck-frame.ledger-deck-frame.ledger-deck-frame.ledger-deck-frame{--ledger-record-surface:color-mix(in srgb,var(--ledger-active-accent,var(--ld-accent)) 16%,var(--ld-card));}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-card-heading{background:var(--ld-card)!important;background-image:none!important;border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(4,16,20,.08),0 8px 22px rgba(4,16,20,.08)!important;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"],
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-checkin-save .ledger-primary{clip-path:none!important;border:0!important;border-radius:999px!important;background:var(--ld-accent)!important;background-image:none!important;color:var(--ld-accent-ink)!important;box-shadow:none!important;font:600 1rem/1.3 var(--neo-font)!important;letter-spacing:0!important;text-transform:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"] *{color:inherit!important;border-color:currentColor!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"]::before,html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"]::after{content:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-checkin-save .ledger-primary:disabled{background:var(--ld-card2)!important;color:var(--ld-muted)!important;box-shadow:inset 0 0 0 1px var(--ld-line)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log :is(.ledger-checkin-state,.ledger-deck-rail){border-color:var(--ld-line)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.ledger-button,.btn):not(.ledger-value-jump){clip-path:none!important;}
+
+/* Titles carry no index marks; rails use a hairline. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.ledger-section-heading h2,.ledger-feature-heading h2,.ledger-collection-heading h2)::before{content:none!important;display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-feature-rail{border-bottom-color:var(--ld-line)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-feature-heading h2{font-weight:400!important;letter-spacing:-.025em!important;}
+
+/* Buttons are pills; the one main action on a card is warm and filled. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-button:not(.ledger-value-jump):not(.ledger-achievement-record){border-radius:22px!important;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-feature-action{background:var(--ld-accent)!important;background-image:none!important;color:var(--ld-accent-ink)!important;border:0!important;box-shadow:none!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-achievement-record{border-radius:22px!important;clip-path:none!important;overflow:hidden;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(input,select,textarea){border-radius:12px!important;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:var(--ld-card2)!important;box-shadow:inset 0 0 0 1px var(--ld-line)!important;border:0!important;color:var(--ld-ink)!important;}
+
+/* Section titles that sit on the ground read in white. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-view>.ledger-section-heading :is(h2,h3,span,p){color:#ffffff!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-view>.ledger-section-heading h2{font:400 1.75rem/1.1 var(--neo-font)!important;letter-spacing:-.02em!important;}
+
+/* ── Controls: pills, one warm colour for the main action. ───────────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(a,button,summary,[tabindex]):focus-visible{outline:2px solid var(--ld-accent)!important;outline-offset:2px;}
+
+/* ── Bottom dock: the suite glass, with the type of the page. ────────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock{clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item{text-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item span{font-family:var(--neo-font)!important;font-weight:500!important;letter-spacing:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item[aria-current="page"]{color:var(--ld-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item[aria-current="page"] span{font-weight:700!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item::after{display:none!important;}
+
+@media(prefers-reduced-transparency:reduce){
+  html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.appbar button,.appbar .homebtn,.ledger-day-progress button,.ledger-value-index){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.28)!important;}
+}
+@media(forced-colors:active){html[data-ledger-look="daylight"] .ld-sky{display:none;}}
+@media print{html[data-ledger-look="daylight"] .ld-sky{display:none;}}
