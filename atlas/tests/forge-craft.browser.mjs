@@ -110,8 +110,8 @@ try{
  // Saved regular records and their progress must retain a visible fill.
  const ctx=await browser.newContext({viewport:{width:393,height:852}}),p=await ctx.newPage();await p.goto(origin+'/workout-forge.html');await ready(p);
  const record={id:'saved-craft-session',date:'2026-10-18',type:'PUSH',dur:30,items:{'push-bench':{name:'Bench press',done:true,sets:[{w:135,r:6}]}}};await p.evaluate(r=>localStorage.setItem('forge:sessions:v2',JSON.stringify([{...r,date:todayISO()}])),record);await p.reload();await ready(p);const before=await p.evaluate(()=>localStorage.getItem('forge:sessions:v2'));
- assert.equal(await p.locator('.fg-activity-days li[aria-current="date"] strong').textContent(),'1');assert.equal(await p.locator('.fg-activity .fg-readout strong').textContent(),'1 logged');
- assert(await p.locator('.forge-season .bartrack .fill').evaluate(n=>getComputedStyle(n).backgroundColor!==getComputedStyle(n.parentElement).backgroundColor&&getComputedStyle(n.parentElement,'::after').content==='none'),'saved progress is visible');
+ assert.equal(await p.locator('.fg-activity-days li[aria-current="date"]').getAttribute('data-state'),'done');assert.equal(await p.locator('.fg-activity-days li[aria-current="date"] strong').textContent(),'P');assert.match(await p.locator('.fg-activity .fg-readout strong').textContent(),/^1 of \d done$/);
+ assert(await p.locator('.forge-season-ring .fill').evaluate(n=>getComputedStyle(n).stroke!=='none'&&parseFloat(n.getAttribute('stroke-dasharray'))>0),'saved progress is visible');
  await p.locator('[data-act="section"][data-key="log"]').click();assert(await p.locator('.forge-log-record').isVisible());assert.equal(await p.evaluate(()=>localStorage.getItem('forge:sessions:v2')),before);await p.screenshot({path:path.join(out,'saved-records.png')});await ctx.close();
  console.log(engine+': '+reports.length+' Forge opening states, all four goal editors and saved records passed');
 }finally{writeFileSync(path.join(out,'craft-report.json'),JSON.stringify(reports,null,2));await browser.close();await new Promise(r=>server.close(r));}

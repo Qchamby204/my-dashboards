@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=3d3d08ab5498">
+<link rel="stylesheet" href="shared/forge-home.css?v=2e10475cd12c">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -752,6 +752,7 @@ function itemRow(it, accent, glow, dayKey, idx, len, worth=''){
 function routedWorkout(){
   return PROGRAM.find(function(day){return location.hash==="#workout-"+day.key.toLowerCase();});
 }
+function weekDone(key){ var ws=weekStart(); return state.sessions.some(function(x){ if(x.type!==key) return false; var p=x.date.split("-"); return new Date(+p[0],+p[1]-1,+p[2]).getTime()>=ws; }); }
 function dayCard(d,standalone){
   var st=stats(), count=st.byType[d.key]||0, open=standalone||state.openDay===d.key;
   var done=allItems(d).filter(function(it){ var dr=state.draft[effId(it)]; return dr&&dr.done; }).length;
@@ -760,7 +761,7 @@ function dayCard(d,standalone){
   var head=standalone?'h2':'button';
   h+='<'+head+(standalone?' tabindex="-1"':' type="button" aria-label="'+esc(d.tag)+' workout" aria-expanded="'+open+'"')+' class="forge-day-heading">';
   h+='<span style="width:46px;height:46px;border-radius:13px;flex-shrink:0;background:radial-gradient(circle at 30% 25%,'+d.accent+'33,#14172400);border:1px solid '+d.accent+'66;display:grid;place-items:center"><span class="cinzel" style="font-size:18px;color:'+d.accent+';font-weight:700">'+esc(d.tag[0])+'</span></span>';
-  h+='<span style="flex:1;min-width:0"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="cinzel" style="font-size:15px;color:#eef0fb;font-weight:600">'+esc(d.tag)+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+(!standalone&&SUGGESTED_DAY[d.key]?'<span class="forge-day-when">'+SUGGESTED_DAY[d.key]+'</span> ':'')+count+' logged</span></span>';
+  h+='<span style="flex:1;min-width:0"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="cinzel" style="font-size:15px;color:#eef0fb;font-weight:600">'+esc(d.tag)+'</span><span class="mono" style="font-size:12.5px;color:'+d.accent+'">'+(!standalone&&SUGGESTED_DAY[d.key]?'<span class="forge-day-when'+(weekDone(d.key)?' is-done':'')+'">'+(weekDone(d.key)?'\u2713 ':'')+SUGGESTED_DAY[d.key]+'</span> ':'')+count+' total</span></span>';
   h+='<span style="display:block;font-size:13px;color:#7c84a8;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.title)+'</span></span>';
   if(!standalone) h+='<span style="color:#6f7798;font-size:18px;transform:rotate('+(open?"90":"0")+'deg);transition:transform .2s">\u203a</span>';
   h+='</'+head+'>';
@@ -1153,7 +1154,7 @@ function homeTitle(title,sub){
 var SUGGESTED_DAY={PUSH:"Mon",LEGS:"Tue",PULL:"Thu",ENGINE:"Fri"};
 function section(key,title,accent,teaser,content){
   var open=!!(state.openSections&&state.openSections[key]);
-  var h='<div class="panel" style="padding:0;overflow:hidden;margin-top:12px">';
+  var h='<div class="panel forge-history-row" style="padding:0;overflow:hidden;margin-top:12px">';
   h+='<button class="btn tap" data-act="section" data-key="'+key+'" style="width:100%;text-align:left;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px">';
   h+='<div style="min-width:0;flex:1"><div class="eyebrow" style="color:'+accent+'">'+title+'</div>'+(teaser?'<div style="font-size:13px;color:#8089a8;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+teaser+'</div>':'')+'</div>';
   h+='<span style="color:'+accent+';font-size:19px;flex-shrink:0;display:inline-block;transform:rotate('+(open?"90":"0")+'deg);transition:transform .22s">\u203a</span>';
@@ -1170,21 +1171,27 @@ function forgeOverview(st){
   h+='</div>';
   h+='<div id="forge-goals"></div>';
 
-  function tile(v,l){ return '<div style="flex:1;text-align:center;padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(120,130,180,.1)"><div class="mono" style="font-size:18px;color:#eef0fb;font-weight:700">'+v+'</div><div class="eyebrow" style="font-size:11px;margin-top:3px">'+l+'</div></div>'; }
   h+=homeTitle('Training season');
   if(st.daysLeft===0){
     // A finished season says so and offers the next one, so new workouts never count toward nothing.
     h+='<div class="panel fadeUp forge-season forge-season-ended" style="padding:16px;margin-top:0"><p class="forge-season-ended-line"><strong>This season has ended.</strong> You logged '+st.season+' of '+st.goal+' workouts.</p><p class="forge-season-ended-note">Start a new season to count your next workouts. Every saved workout stays in your log.</p><button type="button" class="btn forge-season-start" data-training-season="reset">Start a new season</button></div>';
   } else {
-  h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This week")+tile(st.weeksLeft,st.weeksLeft===1?"Week left":"Weeks left")+'</div>';
-  var spct=Math.min(100,st.season/st.goal*100);
-  h+='<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
-    +'<span class="eyebrow" style="font-size:11px">'+(state.season?.current?'Season · '+new Date(SEASON_START_ISO+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31')+'</span>'
-    +'<span class="mono forge-season-pace" style="font-size:12.5px;color:'+(st.onPace?"#2fd180":"#f0683e")+'">'+st.season+' / '+st.goal+' · '+(st.onPace?'on pace':'~'+Math.max(1,Math.round(st.expected-st.season))+' behind')+'</span></div>'
-    +'<div class="bartrack" style="height:6px"><div class="fill" style="width:'+spct.toFixed(1)+'%;background:linear-gradient(90deg,#e2a32f,#f6cf6a)"></div>'
-    +'<div style="position:absolute;top:-1px;bottom:-1px;left:'+Math.min(100,st.expected/st.goal*100).toFixed(1)+'%;width:2px;background:rgba(255,255,255,.55)" title="on-pace marker"></div></div></div>';
-  h+='<div style="display:flex;gap:6px;margin-top:11px">';
-  PROGRAM.forEach(function(d){ h+='<div style="flex:1;text-align:center"><div class="mono" style="font-size:13px;color:'+d.accent+';font-weight:700">'+(st.byType[d.key]||0)+'</div><div style="font-size:11px;color:#6f7798;margin-top:2px">'+esc(d.tag.length>6?d.tag.slice(0,4)+".":d.tag)+'</div></div>'; });
+  // The season reads as one ring: logged workouts against the goal, with a tick where on-pace sits today.
+  var spct=Math.min(100,st.season/st.goal*100), ppct=Math.min(100,st.expected/st.goal*100);
+  var seasonLabel=state.season?.current?'Season · '+new Date(SEASON_START_ISO+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+' → '+new Date(SEASON_END).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Season · Sep 21 → Dec 31';
+  var paceText=st.onPace?'On pace':'About '+Math.max(1,Math.round(st.expected-st.season))+' behind pace';
+  h+='<div class="panel fadeUp forge-season" style="padding:16px;margin-top:0"><div class="forge-season-main">';
+  h+='<div class="forge-season-ring" role="img" aria-label="'+st.season+' of '+st.goal+' workouts this season. '+paceText+'."><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="forge-season-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cf6a"/><stop offset="1" stop-color="#e2a32f"/></linearGradient></defs>'
+    +'<circle class="track" cx="60" cy="60" r="50" pathLength="100"/>'
+    +'<circle class="fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="'+spct.toFixed(2)+' 100" transform="rotate(-90 60 60)"/>'
+    +'<g transform="rotate('+(ppct*3.6-90).toFixed(1)+' 60 60)"><line class="pace" x1="104" y1="60" x2="116" y2="60"/></g></svg>'
+    +'<div class="forge-season-count"><strong>'+st.season+'</strong><small>of '+st.goal+'</small></div></div>';
+  h+='<div class="forge-season-facts"><span class="forge-season-label">'+seasonLabel+'</span>'
+    +'<strong class="forge-season-pace" style="color:'+(st.onPace?"#2fd180":"#f0683e")+'">'+paceText+'</strong>'
+    +'<dl><div><dt>This week</dt><dd>'+st.thisWeek+'</dd></div><div><dt>'+(st.weeksLeft===1?"Week left":"Weeks left")+'</dt><dd>'+st.weeksLeft+'</dd></div></dl></div></div>';
+  var most=Math.max(1,...PROGRAM.map(function(d){ return st.byType[d.key]||0; }));
+  h+='<div class="forge-season-split"><span class="forge-season-split-title">All time by workout</span>';
+  PROGRAM.forEach(function(d){ var n=st.byType[d.key]||0; h+='<div class="forge-season-bar" style="--day:'+d.accent+'"><span>'+esc(d.tag)+'</span><i><b style="width:'+(n/most*100).toFixed(1)+'%"></b></i><strong>'+n+'</strong></div>'; });
   h+='</div>';
   if(st.last){ h+='<div style="text-align:center;font-size:12.5px;color:#6f7798;margin-top:11px">Last trained: '+esc((dayBy(st.last.type)||{}).tag||st.last.type)+' \u00b7 '+daysAgo(st.last.date)+'</div>'; }
   h+='</div>';
@@ -1584,7 +1591,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=2baf9f79b61a"></script>
+<script src="shared/forge-goals.js?v=6e7c10ab3783"></script>
 <script src="shared/forge-heat.js?v=adf580c4951c"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
