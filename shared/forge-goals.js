@@ -158,13 +158,13 @@
   function homeOpening(){
     const n=upNext(),d=n.d,tag=d?esc(d.tag):'',size=d?allItems(d).length:0;
     const start=label=>`<button type="button" class="fg-primary" data-act="live" data-key="${d.key}">${label}</button>`;
-    const open=label=>`<button type="button" data-act="day" data-key="${d.key}">${label}</button>`;
+    const open=(label,primary)=>`<button type="button"${primary?' class="fg-primary"':''} data-act="day" data-key="${d.key}">${label}</button>`;
     const all=(primary)=>button('All workouts','browse-workouts',primary?'class="fg-primary"':'');
     if(!d)return feature('home','Regular workouts','Your four-day split','<p>Dumbbell strength and treadmill conditioning.</p>',all(true),{home:true,readout:activityStrip()});
     const copy={
       live:['Workout in progress',`${tag} is in progress`,`<p>${esc(d.title)}. Pick up where you left off.</p>`,start('Resume workout')+all()],
       today:['Today',`Today is ${tag}`,`<p>${esc(d.title)} · ${size} exercises.</p>`,start('Start '+tag)+open('See the exercises')],
-      later:[n.rested?'Rest day':'Today is done',`Next up: ${tag}`,`<p>${esc(n.when)} · ${esc(d.title)}.</p>`,open('Open '+tag)+all()],
+      later:[n.rested?'Rest day':'Today is done',`Next up: ${tag}`,`<p>${esc(n.when)} · ${esc(d.title)}.</p>`,open('Open '+tag,true)+all()],
       missed:['Still open this week',`${tag} is still open`,`<p>It was set for ${esc(n.when)}. ${esc(d.title)}.</p>`,start('Start '+tag)+all()],
       done:['This week','Week complete',`<p>All four workouts are logged. ${tag} starts the next week on ${esc(n.when)}.</p>`,all(true)]
     }[n.kind];
