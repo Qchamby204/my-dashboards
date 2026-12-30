@@ -764,7 +764,15 @@
       const next=Rewards.enjoy(drafts.rewards||[],id,compute(state.days,state.goals).life,new Date().toISOString());
       const ok=await writePersonalRewards(next);if(ok)toast('Reward recorded as enjoyed.');return ok;
     }
-    function rewardPhoto(r){const image=make('img',null,'ledger-reward-photo');image.src=r.photo;image.alt='';image.loading='lazy';return image;}
+    function rewardEdges(image){try{const n=16,c=document.createElement('canvas');c.width=n+2;c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),w=image.naturalWidth,h=image.naturalHeight,e=Math.max(1,Math.round(Math.min(w,h)*.01));
+      x.drawImage(image,0,0,e,h,0,0,1,n);x.drawImage(image,w-e,0,e,h,1,0,1,n);x.drawImage(image,0,0,w,e,2,0,n,1);x.drawImage(image,0,h-e,w,e,2,1,n,1);
+      const d=x.getImageData(0,0,n+2,n).data,px=(i,j)=>{const o=(j*(n+2)+i)*4;return 'rgb('+d[o]+' '+d[o+1]+' '+d[o+2]+')';},line=(dir,f)=>'linear-gradient('+dir+','+Array.from({length:n},(_,k)=>f(k)).join(',')+')';
+      return {side:line('to bottom',k=>px(0,k))+' left/50.5% 100% no-repeat,'+line('to bottom',k=>px(1,k))+' right/50.5% 100% no-repeat',band:line('to right',k=>px(2+k,0))+' top/100% 50.5% no-repeat,'+line('to right',k=>px(2+k,1))+' bottom/100% 50.5% no-repeat'};}catch{return null;}}
+    function rewardFill(frame){const r=Number(frame.dataset.ratio),w=frame.clientWidth,h=frame.clientHeight;if(!r)return;frame.dataset.fill=(w&&h?w/h:1.6)>r?'side':'band';}
+    var rewardResizeWired=false;
+    function rewardPhoto(r){const frame=make('div',null,'ledger-reward-frame'),image=make('img',null,'ledger-reward-photo');
+      if(!rewardResizeWired){rewardResizeWired=true;window.addEventListener('resize',()=>document.querySelectorAll('.ledger-reward-frame[data-ratio]').forEach(rewardFill),{passive:true});}
+      const fit=()=>{if(!image.naturalWidth||!image.naturalHeight)return;const ratio=image.naturalWidth/image.naturalHeight;frame.dataset.ratio=String(ratio);frame.style.setProperty('--reward-ratio',String(ratio));const edges=rewardEdges(image);if(edges){frame.style.setProperty('--reward-fill-side',edges.side);frame.style.setProperty('--reward-fill-band',edges.band);}requestAnimationFrame(()=>rewardFill(frame));};image.addEventListener('load',fit);image.src=r.photo;image.alt='';image.decoding='async';if(image.complete)fit();frame.append(image);return frame;}
     async function resizeRewardPhoto(file){
       if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Choose a JPEG, PNG or WebP photo under 8 MB.');
       const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('This photo could not be read. Try another photo.'));reader.readAsDataURL(file);}),image=new Image();
