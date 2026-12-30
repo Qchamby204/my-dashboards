@@ -1,0 +1,34 @@
+/* The Hourglass live sand. Loaded by shared/hourglass-sand.js. Motion is transform and opacity only. */
+html[data-atlas-app="the-hourglass"] #app .hg-sand {position:relative;display:block;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand>svg {display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 50%;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand .hg-sand-stream {stroke-opacity:.55;}
+
+/* Falling grains: each one crosses the gap from the neck to the heap. The box is the gap. */
+html[data-atlas-app="the-hourglass"] #app .hg-sand-falling {position:absolute;left:0;right:0;top:50%;height:calc(var(--hg-fall,0)*1%);overflow:hidden;pointer-events:none;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand-falling i {position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;animation:hg-sand-drop 1.1s cubic-bezier(.45,0,1,1) infinite;will-change:transform;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand-falling i::before {content:"";position:absolute;left:0;top:0;width:2px;height:2px;border-radius:1px;background:#f3d29d;box-shadow:0 0 3px rgba(243,210,157,.9);}
+html[data-atlas-app="the-hourglass"] #app .hg-sand-falling i:nth-child(2) {animation-delay:-.275s;left:calc(50% - 1.6px);}
+html[data-atlas-app="the-hourglass"] #app .hg-sand-falling i:nth-child(3) {animation-delay:-.55s;left:calc(50% - .4px);}
+html[data-atlas-app="the-hourglass"] #app .hg-sand-falling i:nth-child(4) {animation-delay:-.825s;}
+@keyframes hg-sand-drop {from {transform:translateY(-4px);opacity:.2;} 15% {opacity:1;} to {transform:translateY(100%);opacity:.9;}}
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-away] .hg-sand-falling i {animation-play-state:paused;}
+
+/* A week that holds one of your milestones keeps a warm glow in its sand. */
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-mark="on"] .hg-sand-fill {filter:drop-shadow(0 0 5px rgba(255,190,110,.85));}
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-mark="on"] .hg-sand-fill path {fill:#f0bd7c;}
+
+/* The week turns: the glass glows, flips over, and the glow fades on the new week. */
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-turn]>svg {filter:drop-shadow(0 0 10px rgba(255,200,120,.95)) drop-shadow(0 0 22px rgba(255,170,80,.6));}
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-turn="glow"]>svg {animation:hg-sand-glow .6s ease-out both;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-turn="flip"]>svg {animation:hg-sand-flip .8s cubic-bezier(.65,0,.35,1) both;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand[data-turn="after"]>svg {animation:hg-sand-fade 1s ease-out both;}
+html[data-atlas-app="the-hourglass"] #app .hg-sand:is([data-turn="glow"],[data-turn="flip"]) .hg-sand-falling {opacity:0;}
+@keyframes hg-sand-glow {from {opacity:.75;transform:scale(.96);} to {opacity:1;transform:scale(1.06);}}
+@keyframes hg-sand-flip {from {transform:scale(1.06) rotate(0);} to {transform:scale(1) rotate(180deg);}}
+@keyframes hg-sand-fade {from {opacity:1;} to {opacity:1;filter:none;}}
+
+/* Reduced motion: no falling grains and no flip; the levels and the glow still show. */
+@media (prefers-reduced-motion:reduce) {
+  html[data-atlas-app="the-hourglass"] #app .hg-sand-falling {display:none;}
+  html[data-atlas-app="the-hourglass"] #app .hg-sand>svg {animation:none!important;}
+}
