@@ -105,12 +105,12 @@ function boot(saved, theme = 'system', hash = '#home') {
   return {window, nodes, writes, events, storage};
 }
 
-test('Library starts with 130 unique seed books without writing records or appearance', () => {
+test('Library starts with 132 unique seed books without writing records or appearance', () => {
   for (const theme of ['system', 'light', 'dark']) {
     const app = boot(undefined, theme);
-    assert.equal(app.window.LibraryInfo.seedBooks, 130);
+    assert.equal(app.window.LibraryInfo.seedBooks, 132);
     assert.equal(app.window.LibraryInfo.storageKey, 'atlas.library.v1');
-    assert.equal(new Set(app.window.ATLAS_LIBRARY_CATALOG.books.map(b => b.id)).size, 130);
+    assert.equal(new Set(app.window.ATLAS_LIBRARY_CATALOG.books.map(b => b.id)).size, 132);
     assert.deepEqual(app.writes, []);
     assert.equal(app.nodes.get('meta[name=theme-color]').content, theme==='dark'?'#1c1a2b':'#efeae3');
   }
@@ -219,7 +219,8 @@ test('A manually added Playbook keeps its notes, placement, ID, list position an
  assert.ok(!app.nodes.get('#main-content').innerHTML.includes('data-book-row="b-4C-06"'));
  app.events.get('input')({target:{dataset:{bookNote:custom.id,field:'questions'},value:'What next?'}});
  const after=JSON.parse(app.storage.get('atlas.library.v1'));
- assert.deepEqual(after.catalog,[custom]);
+ // Later catalogue additions still reach this shelf; only the Playbook is not duplicated.
+ assert.deepEqual(after.catalog,[custom,...JSON.parse(JSON.stringify(app.window.ATLAS_LIBRARY_CATALOG.additions)).filter(b=>b.id!=='b-4C-06')]);
  assert.deepEqual(after.reading,reading);
  assert.equal(after.progress[custom.id].notes,'Keep');
 });
