@@ -19,7 +19,10 @@ try{
   if(size===32)await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:32px!important}'});
   const check=async(view,selector)=>{
    const hero=p.locator(selector);assert(await hero.isVisible());const g=await hero.evaluate(n=>{const b=n.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(n.querySelector('h1,h2'));return {top:b.top,background:getComputedStyle(n).backgroundColor,titleFits:[...r.getClientRects()].every(x=>x.left>=b.left-1&&x.right<=b.right+1),overflow:document.documentElement.scrollWidth>innerWidth+1};});
-   assert(g.top<(size===32?650:400),'opening stays near the start');assert(!g.overflow,view+' fits the viewport');assert(g.titleFits);assert.equal(g.background,'rgb(12, 30, 38)');assert.equal(await hero.locator('.fg-feature-art').count(),1);const art=await hero.locator('.fg-feature-art').boundingBox();assert(art.width>=Math.min(220,width-90)&&art.height>=112,'the title illustration is the opening image');
+   assert(g.top<(size===32?650:400),'opening stays near the start');assert(!g.overflow,view+' fits the viewport');assert(g.titleFits);// Daylight (December 30): Home's opening card sits straight on the sky; goal plan openings stay on the ground. Neither carries equipment art.
+   const daylight=await p.evaluate(()=>document.documentElement.dataset.forgeLook==='daylight');
+   if(daylight){if(view==='home'){assert.equal(g.background,'rgba(0, 0, 0, 0)','the opening card sits on the sky');assert.equal(await p.locator('.fd-sky').count(),1,'one sky behind the opening');}}
+   else{assert.equal(g.background,'rgb(12, 30, 38)');assert.equal(await hero.locator('.fg-feature-art').count(),1);const art=await hero.locator('.fg-feature-art').boundingBox();assert(art.width>=Math.min(220,width-90)&&art.height>=112,'the title illustration is the opening image');}
    for(const button of await hero.locator('button').all()){const box=await button.boundingBox();assert(box.height>=44&&box.width>=44,'opening actions retain targets');}
    await p.screenshot({path:path.join(out,`${view}-${theme}-${width}-${size}.png`)});reports.push({view,theme,width,size,...g});
   };
@@ -38,7 +41,8 @@ try{
    await p.locator('.forge-day-card[data-key="'+key+'"]').click();await p.waitForFunction(k=>location.hash==='#workout-'+k.toLowerCase(),key);await p.locator('[data-act="live"][data-key="'+key+'"]').click();const live=p.locator('.forge-focus');await live.waitFor({state:'visible'});
    // The next exercise follows the prescription and precedes the working controls.
    const record=live.locator('.ff-stage');assert(await record.isVisible());assert(await p.locator('#atlas-page-navigation').isHidden(),'page navigation clears the active workout');assert.equal(await live.locator('.ff-track .is-now').count(),1);
-   assert.equal(await live.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(5, 7, 13)','the workout stage is opaque and dark');
+   // HUD: a solid dark stage. Daylight: an opaque night-sky gradient of dark, fully opaque stops.
+   assert(await live.evaluate(n=>{const c=getComputedStyle(n);if(c.backgroundColor==='rgb(5, 7, 13)')return true;const stops=[...c.backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].map(m=>m[1].split(',').map(Number));return c.backgroundImage.startsWith('linear-gradient')&&stops.length>=2&&stops.every(([r,g,b,a=1])=>a===1&&(0.2126*r+0.7152*g+0.0722*b)<80);}),'the workout stage is opaque and dark');
    assert(await record.evaluate(n=>{const b=n.getBoundingClientRect();return b.left>=-1&&b.right<=innerWidth+1&&n.scrollWidth<=n.clientWidth+1;}),'regular exercise record fits');
    const exerciseNav=live.getByRole('navigation',{name:'Exercise navigation'});
    assert(await exerciseNav.evaluate(nav=>nav.previousElementSibling?.matches('.ff-rx')&&
@@ -89,8 +93,10 @@ try{
  const desktop=await browser.newContext({viewport:{width:1440,height:980},colorScheme:'dark'}),desk=await desktop.newPage();
  await desk.goto(origin+'/workout-forge.html');await ready(desk);
  const hero=desk.locator('.fg-starting-point');
- const copy=await hero.locator('.fg-feature-copy').boundingBox(),equipment=await hero.locator('.fg-feature-art').boundingBox();
- assert(equipment.x>=copy.x+copy.width && (await hero.boundingBox()).width>760);
+ // Daylight draws no equipment art on the sky; the HUD look places it beside the copy.
+ if(await desk.evaluate(()=>document.documentElement.dataset.forgeLook==='daylight'))assert((await hero.boundingBox()).width>760,'the opening spans the desktop column');
+ else{const copy=await hero.locator('.fg-feature-copy').boundingBox(),equipment=await hero.locator('.fg-feature-art').boundingBox();
+ assert(equipment.x>=copy.x+copy.width && (await hero.boundingBox()).width>760);}
  await desk.screenshot({path:path.join(out,'home-desktop.png')});
  await desk.goto(origin+'/workout-forge.html#goal-bench');await ready(desk);
  const register=desk.locator('.fg-current-session .fg-register');

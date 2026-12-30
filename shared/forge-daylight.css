@@ -44,6 +44,8 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"][data-atlas-
 }
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"][data-atlas-theme="dark"]{
   --fd-card:color-mix(in srgb,var(--fd-ground),#ffffff 9%);--fd-card2:color-mix(in srgb,var(--fd-ground),#ffffff 4%);
+  /* Denser dock glass in dark, so its labels stay at 4.5:1 over white content beneath. */
+  --core-glass-fill:color-mix(in srgb,var(--fd-card) 88%,transparent);
   --fd-ink:#f6f3ee;--fd-muted:#bcc3cc;--fd-line:rgba(255,255,255,.11);
   --fd-accent:#ffb787;--fd-accent-ink:#2a1306;--fd-shadow:0 18px 44px rgba(0,0,0,.34);
 }

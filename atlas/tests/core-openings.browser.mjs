@@ -18,9 +18,11 @@ async function inspect(p,app,view,theme,width){
   if(!card)return {issues:['missing opening card']};
   const b=card.getBoundingClientRect(),h=bar.getBoundingClientRect(),n=nav.getBoundingClientRect(),issues=[];
   const orbit=card.querySelector('.ledger-orbit-field');
-  if(summary?(b.top-h.bottom<12||b.top-h.bottom>32):Math.abs(b.top-h.bottom-24)>2)issues.push('opening top gap');
+  // Daylight openings (Forge) sit on the sky like Ledger's summary: 12 to 32px below the header, with the next card in view.
+  const sky=document.documentElement.dataset.forgeLook==='daylight';
+  if(summary||sky?(b.top-h.bottom<12||b.top-h.bottom>32):Math.abs(b.top-h.bottom-24)>2)issues.push('opening top gap');
   if((orbit?.getBoundingClientRect().bottom??b.bottom)>n.top-16)issues.push('opening illustration behind navigation');
-  if(document.documentElement.dataset.atlasApp!=='life-map'&&!card.matches('.fg-current-session,.cm-feature[data-studio]')&&!summary&&!orbit&&n.top-b.bottom>32)issues.push('supporting content competes with the opening');
+  if(document.documentElement.dataset.atlasApp!=='life-map'&&!card.matches('.fg-current-session,.cm-feature[data-studio]')&&!summary&&!orbit&&!sky&&n.top-b.bottom>32)issues.push('supporting content competes with the opening');
   if(card.matches('.cm-feature[data-studio]')){
    const last=card.lastElementChild;
    if(b.bottom-last.getBoundingClientRect().bottom>4)issues.push('unused space below the studio action');
