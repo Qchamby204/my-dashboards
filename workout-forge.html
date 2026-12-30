@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=810c5817ffc5">
+<link rel="stylesheet" href="shared/forge-home.css?v=3308906b8447">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -1227,6 +1227,10 @@ function forgeOverview(st){
 
   function tile(v,l){ return '<div style="flex:1;text-align:center;padding:11px 4px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(120,130,180,.1)"><div class="mono" style="font-size:18px;color:#eef0fb;font-weight:700">'+v+'</div><div class="eyebrow" style="font-size:11px;margin-top:3px">'+l+'</div></div>'; }
   h+=homeTitle('Training season');
+  if(st.daysLeft===0){
+    // A finished season says so and offers the next one, so new workouts never count toward nothing.
+    h+='<div class="panel fadeUp forge-season forge-season-ended" style="padding:16px;margin-top:0"><p class="forge-season-ended-line"><strong>This season has ended.</strong> You logged '+st.season+' of '+st.goal+' workouts.</p><p class="forge-season-ended-note">Start a new season to count your next workouts. Every saved workout stays in your log.</p><button type="button" class="btn forge-season-start" data-training-season="reset">Start a new season</button></div>';
+  } else {
   h+='<div class="panel fadeUp forge-season" style="padding:14px;margin-top:0"><div style="display:flex;gap:8px">'+tile(st.season,"Season")+tile(st.thisWeek,"This week")+tile(st.weeksLeft,st.weeksLeft===1?"Week left":"Weeks left")+'</div>';
   var spct=Math.min(100,st.season/st.goal*100);
   h+='<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
@@ -1239,6 +1243,7 @@ function forgeOverview(st){
   h+='</div>';
   if(st.last){ h+='<div style="text-align:center;font-size:12.5px;color:#6f7798;margin-top:11px">Last trained: '+esc((dayBy(st.last.type)||{}).tag||st.last.type)+' \u00b7 '+daysAgo(st.last.date)+'</div>'; }
   h+='</div>';
+  }
 
   h+='<div id="forge-heat"></div>';
 
@@ -1643,7 +1648,7 @@ render();
 </script>
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
-<script src="shared/forge-goals.js?v=0e7de1f887bb"></script>
+<script src="shared/forge-goals.js?v=2baf9f79b61a"></script>
 <script src="shared/forge-heat.js?v=adf580c4951c"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>

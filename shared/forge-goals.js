@@ -138,11 +138,40 @@
     return ForgeScore.history(records.reverse().sort((a,b)=>b.time-a.time),legacy);
   }
   const scoreKey=(id,p)=>id+'-'+p.week+'-'+p.day;
+  // Home opens on the one workout that matters now: in progress, today's, or the next one still open this week.
+  function upNext(){
+    const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const plan=window.SUGGESTED_DAY||{},slot=d=>names.indexOf(plan[d.key]);
+    const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+    const now=new Date(),wd=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-wd);
+    const from=iso(mon),today=iso(now),done=new Set(state.sessions.filter(s=>s.date>=from&&s.date<=today).map(s=>s.type));
+    const days=PROGRAM.filter(d=>slot(d)>=0).sort((a,b)=>slot(a)-slot(b)),day=d=>full[slot(d)];
+    const live=state.live&&dayBy(state.live.key);
+    if(live)return {kind:'live',d:live};
+    const todays=days.find(d=>slot(d)===wd);
+    if(todays&&!done.has(todays.key))return {kind:'today',d:todays};
+    const later=days.find(d=>slot(d)>wd&&!done.has(d.key)),missed=days.find(d=>slot(d)<wd&&!done.has(d.key));
+    if(later)return {kind:'later',d:later,when:day(later),rested:!todays};
+    if(missed)return {kind:'missed',d:missed,when:day(missed)};
+    return {kind:'done',d:days[0],when:days[0]?day(days[0]):''};
+  }
+  function homeOpening(){
+    const n=upNext(),d=n.d,tag=d?esc(d.tag):'',size=d?allItems(d).length:0;
+    const start=label=>`<button type="button" class="fg-primary" data-act="live" data-key="${d.key}">${label}</button>`;
+    const open=(label,primary)=>`<button type="button"${primary?' class="fg-primary"':''} data-act="day" data-key="${d.key}">${label}</button>`;
+    const all=(primary)=>button('All workouts','browse-workouts',primary?'class="fg-primary"':'');
+    if(!d)return feature('home','Regular workouts','Your four-day split','<p>Dumbbell strength and treadmill conditioning.</p>',all(true),{home:true,readout:activityStrip()});
+    const copy={
+      live:['Workout in progress',`${tag} is in progress`,`<p>${esc(d.title)}. Pick up where you left off.</p>`,start('Resume workout')+all()],
+      today:['Today',`Today is ${tag}`,`<p>${esc(d.title)} · ${size} exercises.</p>`,start('Start '+tag)+open('See the exercises')],
+      later:[n.rested?'Rest day':'Today is done',`Next up: ${tag}`,`<p>${esc(n.when)} · ${esc(d.title)}.</p>`,open('Open '+tag,true)+all()],
+      missed:['Still open this week',`${tag} is still open`,`<p>It was set for ${esc(n.when)}. ${esc(d.title)}.</p>`,start('Start '+tag)+all()],
+      done:['This week','Week complete',`<p>All four workouts are logged. ${tag} starts the next week on ${esc(n.when)}.</p>`,all(true)]
+    }[n.kind];
+    return feature('home',copy[0],copy[1],copy[2],copy[3],{home:true,readout:activityStrip()});
+  }
   function home(){
-    const question=feature('home','Regular workouts','Your four-day split',
-      '<p>Dumbbell strength and treadmill conditioning.</p>',
-      button('Choose a workout','browse-workouts','class="fg-primary"'),
-      {home:true,readout:activityStrip()});
+    const question=homeOpening();
     return `${question}${window.ForgeSession?.seasonPanel(data)||''}${scoreHistory()}<details class="fg-home fg-optional-plans" ${plansExpanded||blocked||failed?'open':''}><summary>Optional goal plans <small>Bench · Deadlift · Jump · Run</small></summary><header class="fg-section-title fg-plans-intro"><p>Eight-week plans, two sessions a week each.</p>${info('About goal training','<p>Each goal has two sessions per week and its own training log. Choose a plan whenever you want to start or resume it.</p><p>Enter the weight of one dumbbell for strength work. Use the treadmill for running and the floor for jump training.</p>')}</header>${notice()}<div class="fg-grid">${Object.values(P).map(c=>{
       const p=plan(c.id),n=M.next(p),count=Object.keys(p.completed).length;
       const started=Object.keys(p.done).length>0;
@@ -188,7 +217,7 @@
       const k=M.key(p.week,p.day,ei,s),v=p.done[k];let label=''+(s+1);
       if(v)label=active==='run'?`${v.w}${v.distance?' · '+v.distance+' '+v.unit:''}`:e.reach?(v.w?v.w+' in':'✓'):active==='dunk'?'✓':`${v.w!==''?v.w+' × ':''}${v.r}${e.rl?' '+e.rl.toLowerCase():''}`;
       return button(esc(label+(k===next?' · '+(p.draft?'Editing':'Next'):'')),'set',`data-key="${k}" ${k===next?'aria-current="step"':''} class="fg-set ${v?'fg-done':''}" aria-label="${esc(e.n)}, set ${s+1}, ${v?esc(label):'not logged'}${k===next?', '+(p.draft?'editing':'next set'):''}" aria-expanded="${p.draft?.key===k}"`);
-    }).join('')}</div>${p.draft&&M.locate(active,p.draft.key,p.base)?.exercise===ei&&p.draft.key.startsWith(`${p.week}-${p.day}-`)?editor(p.draft.key,e):''}<div class="fg-rest-line"><span>Rest · ${esc(e.rest)}</span>${restSeconds(e.rest)?button('Start rest','rest',`data-seconds="${restSeconds(e.rest)}" aria-label="Start rest for ${esc(e.n)}"`):''}</div>${button(p.skips?.[p.week+'-'+p.day+'-'+ei]?'Resume exercise':(Object.keys(p.done).some(k=>k.startsWith(p.week+'-'+p.day+'-'+ei+'-'))?'Skip remaining sets':'Skip exercise'),'skip-exercise',`data-exercise="${ei}" class="fs-skip"`)}${e.note?`<details class="fg-ex-guidance"><summary>Exercise guidance</summary><p class="fg-ex-note">${esc(e.note)}</p></details>`:''}</section>`).join('');
+    }).join('')}</div>${p.draft&&M.locate(active,p.draft.key,p.base)?.exercise===ei&&p.draft.key.startsWith(`${p.week}-${p.day}-`)?editor(p.draft.key,e):''}<div class="fg-rest-line"><span>${/^rest\b/i.test(e.rest)?esc(e.rest):'Rest · '+esc(e.rest)}</span>${restSeconds(e.rest)?button('Start rest','rest',`data-seconds="${restSeconds(e.rest)}" aria-label="Start rest for ${esc(e.n)}"`):''}</div>${button(p.skips?.[p.week+'-'+p.day+'-'+ei]?'Resume exercise':(Object.keys(p.done).some(k=>k.startsWith(p.week+'-'+p.day+'-'+ei+'-'))?'Skip remaining sets':'Skip exercise'),'skip-exercise',`data-exercise="${ei}" class="fs-skip"`)}${e.note?`<details class="fg-ex-guidance"><summary>Exercise guidance</summary><p class="fg-ex-note">${esc(e.note)}</p></details>`:''}</section>`).join('');
   }
   function runResult(v){
     const stats=M.runStats(v);
@@ -218,9 +247,9 @@
     const summary=`${count.logged} / ${count.total} ${failed?'entered · not saved':'logged'}`;
     const next=where?`<p class="fg-current-next">${p.draft?'Continue':'Next'} · ${esc(where.e.n)} · Set ${where.set+1}${where.week!==p.week||where.day!==p.day?` · Week ${where.week+1} ${where.day==='d1'?'A':'B'}`:''}</p>`:'';
     const action=key?button(p.draft?'Resume unfinished set':'Log next set','next-set',`data-key="${key}" class="fg-primary"`):button(p.completed[`${p.week}-${p.day}`]?'Update saved session':'Finish session','finish','class="fg-primary"');
-    return notice()+ForgeScore.meter(ForgeScore.goal(active,p),scoreKey(active,p))+feature(active,`${P[active].title} · Week ${p.week+1} · ${p.day==='d1'?'A':'B'}`,day.title,duration+next,action,
-      {readout:progressStrip(!failed&&p.completed[`${p.week}-${p.day}`]?'Sets · session saved':'Session sets',flags,summary)});
-
+    return notice()+feature(active,`${P[active].title} · Week ${p.week+1} · ${p.day==='d1'?'A':'B'}`,day.title,duration+next,action,
+      {readout:progressStrip(!failed&&p.completed[`${p.week}-${p.day}`]?'Sets · session saved':'Session sets',flags,summary)})
+      +ForgeScore.meter(ForgeScore.goal(active,p),scoreKey(active,p));
   }
   function detail(){
     const c=P[active],{p,b,w}=selected(),day=name(active,p,p.week,p.day),ct=M.counts(active,p,p.week,p.day),done=p.completed[`${p.week}-${p.day}`];
@@ -238,7 +267,7 @@
     const workout=routedWorkout();
     app.classList.toggle('forge-split-open',!!workout);
     host.innerHTML=workout?workoutOpening(workout):active?detail():home();
-    if(active){const detail=host.querySelector('.fg-detail'),opening=detail?.querySelector('.fg-current-session');if(opening){const head=detail.querySelector('.fg-detail-head'),title=detail.querySelector('.fg-detail-title');if(head&&title)opening.after(head,title);}}
+    if(active){const detail=host.querySelector('.fg-detail'),opening=detail?.querySelector('.fg-current-session');if(opening){const head=detail.querySelector('.fg-detail-head'),title=detail.querySelector('.fg-detail-title');if(head&&title){const meter=opening.nextElementSibling?.matches('.fs-meter')?opening.nextElementSibling:opening;meter.after(head,title);}}}
 
     if(!active){
       const prompt=host.querySelector('.fg-starting-point');if(prompt)app.querySelector('.appbar')?.after(prompt);

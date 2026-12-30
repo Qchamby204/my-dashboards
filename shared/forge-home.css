@@ -77,3 +77,12 @@ html[data-atlas-app="workout-forge"] #app button.forge-day-heading::before,html[
 /* The plans list sits under its own summary, so its intro is a quiet line, not a second title. */
 html[data-atlas-app="workout-forge"] #app .fg-plans-intro{margin:4px 0 12px}
 html[data-atlas-app="workout-forge"] #app .fg-plans-intro>p{margin:0;font-size:.875rem;line-height:1.5;color:var(--neo-muted,inherit)}
+/* An ended season reads as a short note with its one next step. */
+html[data-atlas-app="workout-forge"] #app .forge-season-ended p{margin:0 0 8px;font-size:.9375rem;line-height:1.5}
+html[data-atlas-app="workout-forge"] #app .forge-season-ended .forge-season-ended-note{font-size:.875rem;color:var(--neo-muted,inherit)}
+html[data-atlas-app="workout-forge"] #app .forge-season-ended .forge-season-start{align-self:flex-start;margin-top:6px;padding:0 20px}
+/* Empty done checks carry the workout's colour, so they read against any card. */
+html[data-atlas-app="workout-forge"] #app .forge-check{border-color:color-mix(in srgb,var(--chk) 60%,transparent)!important}
+/* Goal card results stay legible on light cards. */
+html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app .fg-card .fg-metric{color:color-mix(in srgb,var(--beam,var(--neo-accent)) 55%,var(--neo-ink))!important;text-shadow:none}
+html[data-atlas-app="workout-forge"] #app .forge-season-ended>.forge-season-summary{display:none!important}
