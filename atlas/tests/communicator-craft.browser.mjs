@@ -70,6 +70,14 @@ try{
  const titleBefore=await studio.locator('.cm-feature-title').first().innerText(),globe=await studio.locator('.cm-feature-art').first().boundingBox();
  for(const [x,y] of [[.35,.35],[.5,.65],[.4,.6],[.6,.7]]){await studio.mouse.click(globe.x+globe.width*x,globe.y+globe.height*y);if(await studio.locator('.cm-feature-title').first().innerText()!==titleBefore)break;}
  assert.notEqual(await studio.locator('.cm-feature-title').first().innerText(),titleBefore,'tapping a point picks its topic');
+ // Achievement scenes come only from a save, take the biggest win, and leave the records alone.
+ assert.equal(await studio.locator('.cx-scene').count(),0,'opening the page never celebrates');
+ const module=await studio.evaluate(()=>{const lessons=CURRICULUM[0].lessons;S.lessonsDone=Object.fromEntries(lessons.slice(0,-1).map(l=>[l.id,true]));render();const quiet=document.querySelectorAll('.cx-scene').length;doneLesson(lessons.at(-1).id);return {quiet,saved:Object.keys(S.lessonsDone).length===lessons.length};});
+ assert.deepEqual(module,{quiet:0,saved:true});assert.equal(await studio.locator('.cx-scene-title').innerText(),'Clarity & Structure');
+ assert.equal(await studio.locator('.cx-scene.is-still').count(),1,'reduced motion shows a still card');await studio.locator('.cx-scene').click();await studio.locator('.cx-scene').waitFor({state:'detached'});
+ const wins=await studio.evaluate(()=>{const base=CommunicatorMoments.measure(),won=change=>CommunicatorMoments.earned(base,{...base,...change}).map(w=>w.kind);return {none:won({}),rank:won({rank:base.rank+1,reps:base.reps+1}),streak:won({streak:3}),best:CommunicatorMoments.earned({...base,best:{a:70}},{...base,best:{a:81}}).map(w=>[w.kind,w.from,w.value]),lower:CommunicatorMoments.earned({...base,best:{a:70}},{...base,best:{a:70,b:90}}).length};});
+ assert.deepEqual(wins,{none:[],rank:['rank','count'],streak:['streak'],best:[['best',70,81]],lower:0});
+ await studio.evaluate(()=>{nav('progress');});const medal=studio.locator('.cx-medal').first();assert((await medal.boundingBox()).height>=44);const stored=await records(studio);await medal.click();assert.equal(await studio.locator('.cx-scene').count(),1,'a milestone replays');await studio.keyboard.press('Escape');await studio.locator('.cx-scene').waitFor({state:'detached'});assert.equal(await records(studio),stored,'replaying a milestone writes nothing');
  const samples=await studio.evaluate(()=>{
   S.reps=Array.from({length:9},(_,i)=>({date:'2020-01-'+String(i+1).padStart(2,'0'),score:i*10}));
   S.reps.reverse();S.reps.push({date:'2099-01-01',score:100},{date:'2020-01-09',score:98,scoreOrigin:'automated'});

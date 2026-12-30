@@ -77,6 +77,22 @@ The sky is always daytime. `communicator-hud.css` paints it on a fixed layer, an
 the pictures read `data-atlas-theme` to pick colours for the pale or deep blue sky.
 The craft test measures the contrast of visible text on both.
 
+## Motion and achievements (December 30, 2026)
+
+`communicator-moments.js` wraps `finishDrill` and `doneLesson`. It measures rank,
+practices, day streak, ladder challenges, big ideas, modules and best score per
+drill before and after the save, and shows one scene for the biggest thing that
+changed, with the rest listed under it. Opening the page, a sync, an import and
+a restore never set one off. It stores no achievements. Milestones on Progress are
+worked out from the same records each time and replay their scene when tapped.
+Only Claude's scores count as a personal best.
+
+A scene closes on a tap, a key or after about five seconds. Under reduced motion it
+is a still card, the sky stops, the sunrise is skipped and the score appears at once.
+The sunrise plays once a session (`mc_first_light` in sessionStorage) and is skipped
+in automated browsers. The globe spins when dragged sideways and eases back to its
+topic. Clouds stay faint on the deep blue sky so light text over them keeps its contrast.
+
 ## Topics that have been practiced
 
 `isPracticed()` reads `mc_reps` and `mc_grades`, so there is no second list to keep
