@@ -26,6 +26,10 @@ Saving a day or tapping Mark done both compare awards before and after, and befo
 
 Blank days are unknown. A dated check-in can explicitly record "Didn't do" or return to unknown. Quick catch-up records a whole remembered weekly total and optionally completed-day count. It adds only the difference above individually dated entries, so filling in those dates later does not double count. It does not invent daily dates or streaks.
 
+## Streak flame and week recap
+
+Today's opening shows the saved-day streak as a flame that grows with each day and burns low until today's first check-in is saved. A save that extends the streak plays a short surge. On Sundays and Mondays, **Your week** plays a short recap of the week: days checked in, habits done, XP, the streak, the most done habit and weekly targets met. It also opens by itself once a week. Both read saved days only; see `shared/ledger-flame.js`.
+
 ## Screen time
 
 No Social Media was retired on December 28, 2026. Past check-ins keep their XP, and saved plans omit it.

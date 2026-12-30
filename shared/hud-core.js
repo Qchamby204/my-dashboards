@@ -24,6 +24,8 @@
   const HUD_PAGES = /\/(?:index|life-ledger|life-map|workout-forge|communication-trainer|the-chef|the-library|courier|the-hourglass|the-aqueduct|operations-cadence|reminders|neural-map)\.html$|\/$/;
   window.addEventListener?.('pageswap', e => {
     settle(e);
+    // Apps with the suite move (shared/suite-motion.js) decide for themselves.
+    if (window.SuiteMotion) return;
     const to = e.activation?.entry?.url;
     let path = '';
     try { path = new URL(to).pathname; } catch {}
@@ -625,7 +627,7 @@
 
     /* ── App transitions: launch out of the Atlas tile, power down between pages ── */
     function startTransitions() {
-      if (!('onpageswap' in window)) return;
+      if (!('onpageswap' in window) || window.SuiteMotion) return;
       document.addEventListener('click', e => {
         const link = e.target.closest?.('a[href]');
         if (!link || link.target || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;

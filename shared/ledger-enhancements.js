@@ -1394,6 +1394,19 @@
       group('reset').append(button('Reset progress',resetProgressDialog));
       tools?.remove();
     }
+    // One saved week for the recap: days checked in, habits done, XP, the most done habit and targets met.
+    function weekRecap(week){
+      const today=todayISO(),perDay=[],count={};let checkins=0,xp=0,bestDay=null;
+      for(let i=0;i<7;i++){
+        const date=R.addDays(week,i),entry=date<=today?dayEntryFor(date):null;let done=0;
+        for(const h of HABITS){const v=entry?R.value(entry,h,HCFG[h]):0;if(v>0){done++;count[h]=(count[h]||0)+1;xp+=v*100/R.xpUnit(HCFG[h]);}}
+        checkins+=done;perDay.push({date,done,future:date>today});if(done&&(!bestDay||done>bestDay.done))bestDay={date,done};
+      }
+      const top=Object.keys(count).sort((a,b)=>count[b]-count[a]||HABITS.indexOf(a)-HABITS.indexOf(b))[0];
+      const practice=HABITS.filter(h=>weekPace(h,week).practice);
+      return {perDay,checkins,xp:Math.round(xp),active:perDay.filter(d=>d.done>0).length,bestDay,
+        top:top?{name:label(top),emoji:habitEmoji(top),days:count[top]}:null,targets:{met:practice.filter(h=>weekPace(h,week).tone==='met').length,total:practice.length}};
+    }
     function composeDashboard(log,data,earned){
       if(!log)return;
       const panes={};
@@ -1441,6 +1454,8 @@
       const progressLinks=make('div',null,'ledger-day-progress');progressLinks.append(level,awards);
       intro.append(title,readout('ledger-today-readout','Priorities done',HABITS.filter(priorityDone).length,HABITS.length),valueNavigator(),progressLinks);
       panes.today.append(intro);
+      // The streak flame and the Sunday week recap (shared/ledger-flame.js) read saved days only.
+      window.LedgerFlame?.mount(intro,progressLinks,{today:todayISO,streak:()=>data.streak,counted:()=>(data.dateMap?.[todayISO()]||0)>0,recap:weekRecap,weekStart:R.weekStart,addDays:R.addDays});
       const wrap=move('.ledger-log-wrap',panes.today)||log;if(wrap===log)panes.today.append(log);
       // Today contains only the check-in. Supporting tools live in History.
       const checkinTools=make('details',null,'ledger-manage');checkinTools.id='ledger-checkin-tools';checkinTools.open=checkinToolsOpen;checkinTools.addEventListener('toggle',()=>checkinToolsOpen=checkinTools.open);checkinTools.append(make('summary','Check-in tools'));move('#ledger-rhythm',checkinTools);panes.history.append(checkinTools);
