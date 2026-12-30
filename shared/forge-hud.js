@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const root = document.documentElement;
-  if (!root || root.dataset?.atlasApp !== 'workout-forge' || !window.AtlasHUDCore || window.ForgeHUD) return;
+  if (!root || root.dataset?.atlasApp !== 'workout-forge' || !window.AtlasHUDCore || window.ForgeHUD || root.dataset.forgeLook === 'daylight') return;
   window.ForgeHUD = {replayBoot: () => boot(true)};
 
   const hud = window.AtlasHUDCore.engine({title: 'The Forge', tagline: 'OS 5.0 // Load systems online', bootKey: 'forge:hud-boot', bootLines: ['Loading training blocks', 'Calibrating loads', 'Arming goal plans', 'All systems nominal'], accentVars: ['--neo-accent'], tilt: '#app .fg-feature'});
