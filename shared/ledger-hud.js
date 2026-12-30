@@ -1,10 +1,14 @@
 /* Life Ledger HUD. Decorative layer only: it reads the rendered page and never
    touches Ledger records. Everything it adds is aria-hidden and pointer-transparent,
-   pauses when the page is hidden, and holds still under reduced motion. */
+   pauses when the page is hidden, and holds still under reduced motion.
+   In the Daylight look (shared/ledger-daylight.js) only the motion runs: the unlock
+   moment, logging bursts, habit beams, view and card entrances and badge states.
+   The field, frame, boot, reactor rings, telemetry and holograms stay off. */
 (() => {
   'use strict';
   const root = document.documentElement;
-  if (root.dataset.atlasApp !== 'life-ledger' || !window.AtlasHUDCore || window.LedgerHUD || root.dataset.ledgerLook === 'daylight') return;
+  if (root.dataset.atlasApp !== 'life-ledger' || !window.AtlasHUDCore || window.LedgerHUD) return;
+  const daylight = root.dataset.ledgerLook === 'daylight';
   window.LedgerHUD = {replayBoot: () => boot(true)};
 
   const hud = window.AtlasHUDCore.engine({title: 'Life Ledger', tagline: 'OS 5.0 // Value matrix online', bootKey: 'lifeledger:hud-boot', bootLines: ['Calibrating value matrix', 'Restoring check-in state', 'Projecting hologram', 'All systems nominal'], accentVars: ['--neo-accent'], tilt: '.ledger-opening'});
@@ -139,15 +143,17 @@
   function decorate() {
     pending = 0; mutating = true;
     try {
-      const today = document.getElementById('ledger-today-readout');
-      if (today && !today.closest('[hidden]')) mountReactor(today, todayArcs());
-      const award = document.getElementById('ledger-achievement-readout');
-      if (award && !award.closest('[hidden]')) {
-        const frac = Math.max(0, Math.min(1, Number(award.dataset.fraction) || 0));
-        mountReactor(award, [{color: 'var(--hud-amber)', pct: frac * 100, letter: '', label: 'Next award', value: Math.round(frac * 100) + '% of the way', done: 'Award unlocked', scene: true}], '');
+      if (!daylight) {
+        const today = document.getElementById('ledger-today-readout');
+        if (today && !today.closest('[hidden]')) mountReactor(today, todayArcs());
+        const award = document.getElementById('ledger-achievement-readout');
+        if (award && !award.closest('[hidden]')) {
+          const frac = Math.max(0, Math.min(1, Number(award.dataset.fraction) || 0));
+          mountReactor(award, [{color: 'var(--hud-amber)', pct: frac * 100, letter: '', label: 'Next award', value: Math.round(frac * 100) + '% of the way', done: 'Award unlocked', scene: true}], '');
+        }
+        mountTelemetry();
+        mountHolo();
       }
-      mountTelemetry();
-      mountHolo();
       markBadges();
       playMoment();
     } finally { mutating = false; }
@@ -236,7 +242,10 @@
       const tile = valueTile(name);
       if (!tile) return;
       const before = doneCount(tile), from = btn.getBoundingClientRect();
-      setTimeout(() => { const now = valueTile(name); if (now && doneCount(now) > before) fireBeam(from, now); }, 120);
+      // The count rises once the Ledger has saved the mark, a few hundred ms later.
+      let tries = 0;
+      const check = () => { const now = valueTile(name); if (now && doneCount(now) > before) fireBeam(from, now); else if (++tries < 10) setTimeout(check, 100); };
+      setTimeout(check, 120);
     }, true);
   }
 
@@ -318,11 +327,13 @@
   }
 
   function init() {
-    root.classList.add('hud-on');
-    startField();
-    startExtras();
-    startFrame();
-    boot();
+    if (!daylight) {
+      root.classList.add('hud-on');
+      startField();
+      startExtras();
+      startFrame();
+      boot();
+    }
     const app = document.getElementById('app');
     if (app) { watchApp(app); schedule(); }
     watchBeams();
@@ -332,6 +343,7 @@
     const syncMotion = () => root.classList.toggle('hud-live-motion', motionOK());
     syncMotion(); window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', syncMotion);
     markBadges(); stackIn();
+    if (daylight) return;
     setInterval(() => { if (!document.hidden) tick(); }, 1000);
     tick();
   }
