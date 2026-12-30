@@ -41,7 +41,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas
   --hud-mono:var(--neo-font);--hud-display:var(--neo-font);--ledger-hud-mono:var(--neo-font);
   --hud-bracket:transparent;--hud-edge:transparent;--hud-edge-strong:transparent;--hud-cut:0px;--hud-chamfer:none;--hud-bloom:none;
   --hud-corners:linear-gradient(transparent,transparent);--hud-glass:linear-gradient(transparent,transparent);--hud-cut-edge:linear-gradient(transparent,transparent);
-  --ledger-hud-glow:transparent;--ledger-hud-grid:transparent;--ledger-hud-line:var(--ld-line);--ledger-hud-glass:var(--ld-card);
+  --ledger-hud-glow:transparent;--ledger-hud-grid:transparent;--ledger-hud-line:var(--ld-line);--ledger-hud-glass:color-mix(in srgb,var(--ld-card) 78%,transparent);
   --neo-accent:var(--ld-accent);--neo-accent-soft:color-mix(in srgb,var(--ld-accent) 12%,var(--ld-card));
   --neo-raised:none;--neo-small:none;--neo-float:var(--ld-shadow);--neo-pressed:inset 0 0 0 1px var(--ld-line);--neo-well:inset 0 0 0 1px var(--ld-line);--neo-radius:26px;
   --core-glass-fill:color-mix(in srgb,var(--ld-card) 78%,transparent);
@@ -78,7 +78,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] :is(#app,.
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--ld-sky-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar::after{display:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar :is(.appbar-title,h1,span,a,b){color:var(--ld-sky-ink)!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar .appbar-title{font:600 1.0625rem/1.2 var(--neo-font)!important;letter-spacing:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar .appbar-title{font-family:var(--neo-font)!important;font-weight:600!important;letter-spacing:0!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar{position:relative!important;top:auto!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar #atlas-accountability-tabs button.acc-tab{color:var(--ld-sky-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app>.appbar #atlas-accountability-tabs button.acc-tab[aria-current="page"]{background:var(--ld-glass)!important;color:var(--ld-sky-ink)!important;}
@@ -151,7 +151,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#a
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas-theme="dark"] #app#app#app .ledger-deck-frame.ledger-deck-frame.ledger-deck-frame.ledger-deck-frame{--ledger-record-surface:color-mix(in srgb,var(--ledger-active-accent,var(--ld-accent)) 16%,var(--ld-card));}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-card-heading{background:var(--ld-card)!important;background-image:none!important;border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(4,16,20,.08),0 8px 22px rgba(4,16,20,.08)!important;clip-path:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"],
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-checkin-save .ledger-primary{clip-path:none!important;border:0!important;border-radius:999px!important;background:var(--ld-accent)!important;background-image:none!important;color:var(--ld-accent-ink)!important;box-shadow:none!important;font:600 1rem/1.3 var(--neo-font)!important;letter-spacing:0!important;text-transform:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-checkin-save .ledger-primary{clip-path:none!important;border:0!important;border-radius:999px!important;background:var(--ld-accent)!important;background-image:none!important;color:var(--ld-accent-ink)!important;box-shadow:none!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"] *{color:inherit!important;border-color:currentColor!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"]::before,html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-habit-card [data-act="toggle"]::after{content:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-log .ledger-checkin-save .ledger-primary:disabled{background:var(--ld-card2)!important;color:var(--ld-muted)!important;box-shadow:inset 0 0 0 1px var(--ld-line)!important;}
@@ -185,6 +185,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-pag
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item[aria-current="page"] span{font-weight:700!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] .atlas-page-dock .atlas-page-item::after{display:none!important;}
 
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas-theme]{--ledger-hud-glass:var(--ld-card);}}
 @media(prefers-reduced-transparency:reduce){
   html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(.appbar button,.appbar .homebtn,.ledger-day-progress button,.ledger-value-index){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.28)!important;}
 }
