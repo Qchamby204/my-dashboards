@@ -50,6 +50,9 @@
   const moved = () => { root.toggleAttribute('data-moved', scrollY > 8); };
   addEventListener('scroll', moved, {passive: true});
 
+  // Late styles can move the page tabs without resizing them, so measure once more when everything is in.
+  addEventListener('load', () => window.AtlasPageNavigation?.reconcile(), {once: true});
+
   function init() {
     moved();
     root.classList.add('hud-on');
