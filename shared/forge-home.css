@@ -151,3 +151,57 @@ html[data-atlas-app="workout-forge"] #app .fh-hero{background:radial-gradient(12
 html[data-atlas-app="workout-forge"] #app :is(.hud-rot-slow,.hud-rot-rev,.hud-rot-fast,.hud-rot-sweep,.hud-pad,.hud-arcs,.hud-arc-track,.hud-live,.fg-orbit,.fg-projection,.fg-trajectory,.fg-lift,.fg-lap,.fg-ball),
 html[data-atlas-app="workout-forge"] #app .hud-hero>.hud-runner,
 html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app>.appbar::after{animation-delay:var(--forge-phase,0s)!important}
+
+/* ── Next season and the goal stepper (shared/forge-enhancements.js). ─────────────── */
+html[data-atlas-app="workout-forge"] #app .forge-season-next{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--neo-line)}
+html[data-atlas-app="workout-forge"] #app .forge-season-next-line{margin:0;font-size:1rem;color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;margin:8px 0}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal button{min-height:52px;min-width:52px;padding:0;border-radius:999px!important;font-size:1.5rem!important;line-height:1}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal output{display:grid;justify-items:center;gap:2px;font-size:.95rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal output strong{font-size:2rem;line-height:1.1;font-weight:500;color:var(--neo-ink);font-variant-numeric:tabular-nums}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal output small{font-size:.875rem}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal-open{justify-self:center;margin-top:12px;min-height:44px}
+html[data-atlas-app="workout-forge"] #app .forge-season-upcoming .forge-season-goal{margin:14px 0 6px}
+
+/* ── Sunday recap (shared/forge-week.js). ─────────────────────────────────────────── */
+html[data-atlas-app="workout-forge"] #app .forge-recap{padding:18px 18px 16px!important;margin:0 0 16px!important}
+html[data-atlas-app="workout-forge"] #app .forge-recap h2{margin:4px 0 12px!important;font-size:1.5rem!important;line-height:1.15!important;font-weight:500!important}
+html[data-atlas-app="workout-forge"] #app .forge-recap-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+html[data-atlas-app="workout-forge"] #app .forge-recap-facts div{padding:10px 12px;border-radius:16px;background:var(--neo-inset)}
+html[data-atlas-app="workout-forge"] #app .forge-recap-facts dt{font-size:.8125rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] #app .forge-recap-facts dd{margin:2px 0 0;font-size:1.375rem;font-weight:500;color:var(--neo-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-atlas-app="workout-forge"] #app .forge-recap-next{margin:12px 2px 0;font-size:.9375rem;line-height:1.45;color:var(--neo-muted)}
+@media (min-width:700px){html[data-atlas-app="workout-forge"] #app .forge-recap-facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ── Year calendar (shared/forge-week.js): twelve small months. ───────────────────── */
+html[data-atlas-app="workout-forge"] #app .forge-year{padding:18px!important;margin-top:16px!important}
+html[data-atlas-app="workout-forge"] #app .forge-year header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none!important;border:0!important;padding:0!important}
+html[data-atlas-app="workout-forge"] #app .forge-year h2{margin:0!important;font-size:1.25rem!important;font-weight:500!important}
+html[data-atlas-app="workout-forge"] #app .forge-year-nav{display:flex;gap:6px}
+html[data-atlas-app="workout-forge"] #app .forge-year-nav button{min-width:44px;min-height:44px;padding:0;border-radius:999px!important;font-size:1.25rem!important}
+html[data-atlas-app="workout-forge"] #app .forge-year-nav button:disabled{opacity:.35}
+html[data-atlas-app="workout-forge"] #app .forge-year-total{margin:4px 0 14px;font-size:.9375rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] #app .forge-year-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}
+html[data-atlas-app="workout-forge"] #app .forge-year-month>span{display:block;margin-bottom:6px;font-size:.8125rem;font-weight:600;color:var(--neo-ink)}
+html[data-atlas-app="workout-forge"] #app .forge-year-month>span small{font-weight:500;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] #app .forge-year-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+html[data-atlas-app="workout-forge"] #app .forge-year-days i{position:relative;display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--neo-ink) 8%,transparent)}
+html[data-atlas-app="workout-forge"] #app .forge-year-days i.later{background:color-mix(in srgb,var(--neo-ink) 4%,transparent)}
+html[data-atlas-app="workout-forge"] #app .forge-year-days i.on{background:var(--c)}
+html[data-atlas-app="workout-forge"] #app .forge-year-days i.today{box-shadow:0 0 0 1.5px var(--neo-ink)}
+html[data-atlas-app="workout-forge"] #app .forge-year-days i b{position:absolute;right:1px;top:1px;width:35%;height:35%;border-radius:50%;background:#fff;opacity:.85}
+html[data-atlas-app="workout-forge"] #app .forge-year-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:.8125rem;color:var(--neo-muted)}
+html[data-atlas-app="workout-forge"] #app .forge-year-legend span{display:inline-flex;align-items:center;gap:6px}
+html[data-atlas-app="workout-forge"] #app .forge-year-legend i{width:11px;height:11px;border-radius:3px;background:var(--c)}
+html[data-atlas-app="workout-forge"] #app .forge-year-legend i.two{position:relative;background:color-mix(in srgb,var(--neo-ink) 30%,transparent)}
+html[data-atlas-app="workout-forge"] #app .forge-year-legend i.two::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:#fff}
+@media (min-width:700px){html[data-atlas-app="workout-forge"] #app .forge-year-months{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1000px){html[data-atlas-app="workout-forge"] #app .forge-year-months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (forced-colors:active){html[data-atlas-app="workout-forge"] #app .forge-year-days i.on{background:Highlight;forced-color-adjust:none}}
+
+/* ── Rest finished: the screen washes green twice; one gentle fade under reduced motion. ── */
+.forge-rest-flash{position:fixed;inset:0;z-index:95;pointer-events:none;background:radial-gradient(120% 90% at 50% 80%,rgba(47,209,128,.55),rgba(47,209,128,.12) 60%,transparent 85%);opacity:0;animation:forge-rest-flash 1.7s ease-out forwards}
+@keyframes forge-rest-flash{0%{opacity:0}10%{opacity:1}30%{opacity:.2}45%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.forge-rest-flash{animation:forge-rest-fade 1.7s linear forwards}}
+@keyframes forge-rest-fade{0%{opacity:.5}100%{opacity:0}}
+#forge-rest.is-finished{box-shadow:0 0 0 2px #2fd180,0 14px 36px rgba(0,0,0,.3)!important}

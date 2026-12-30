@@ -569,7 +569,7 @@
   });
   app.addEventListener('toggle', ev => { if (ev.target.matches?.('[data-fh-weekly]')) ui.open = ev.target.open; if (ev.target.matches?.('[data-fh-group]')) ui.groups[ev.target.dataset.fhGroup] = ev.target.open; }, true);
 
-  window.ForgeHeat = Object.freeze({paint, focusMarkup, pulse: pulseFor, musclesFor, compute, heatRGB, MUSCLES: KEYS.slice()});
+  window.ForgeHeat = Object.freeze({paint, focusMarkup, pulse: pulseFor, musclesFor, compute, heatRGB, MUSCLES: KEYS.slice(), label, plan: () => [...planMuscles()], range: k => INFO[k]?.range.slice()});
   paint();
   // Goal plans load after the page; repaint once they are readable so their sets count.
   if (!window.ForgeGoals) { let tries = 0; const wait = setInterval(() => { if (window.ForgeGoals || ++tries > 40) { clearInterval(wait); if (window.ForgeGoals) { ui.lastHeat = null; paintHero(); } } }, 250); }

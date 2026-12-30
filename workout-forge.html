@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"cd866182de8e"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","atlas-refinements.css":"8523ffb0436e","atlas-refinements.js":"f22c680217cf","forge-enhancements.js":"79a2d633cf92"}</script>
 <link rel="stylesheet" href="shared/suite-settings.css?v=039dcfc56047">
 <script src="shared/suite-settings.js?v=60fbdc589283"></script>
 <script src="shared/atlas-cloud-v2.js?v=8b0d40166e8e"></script>
@@ -90,7 +90,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <script src="shared/core-app-finish.js?v=46aff061e765" defer></script>
 <link rel="stylesheet" href="shared/forge-console.css?v=861f3ff40ba8">
 <link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/forge-hud.css?v=9e33f794fd18">
-<script src="shared/forge-daylight.js?v=fdbeadd67e1f"></script>
+<script src="shared/forge-daylight.js?v=7fe1a13df393"></script>
 <script src="shared/hud-core.js?v=347ac71377c6" defer></script>
 <script src="shared/forge-hud.js?v=c252f1bf46d8" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/workout-forge-32.png?v=9eee6d9917f7">
@@ -108,8 +108,9 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=cb9cfd6235f9">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=9ee0e4e5c111">
-<link rel="stylesheet" href="shared/forge-daylight.css?v=33279335fe3b">
+<link rel="stylesheet" href="shared/forge-home.css?v=66ec64838f84">
+<link rel="stylesheet" href="shared/forge-daylight.css?v=371aed6cc084">
+<script src="shared/forge-week.js?v=acc69c09b7e1"></script>
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -926,9 +927,10 @@ function beep(){
     return Promise.resolve(ctx.resume()).then(function(){
       if(!current()){ if(audioCtx===ctx) releaseTimerAudio(); return; }
       var t=ctx.currentTime;
+      // A rising three-note chime (G, C, E) reads as "go" more clearly than one repeated tone.
       [0,0.2,0.4].forEach(function(o,i){
         var osc=ctx.createOscillator(),g=ctx.createGain();
-        osc.frequency.value=880; osc.type="sine"; osc.connect(g); g.connect(ctx.destination);
+        osc.frequency.value=[784,1047,1319][i]; osc.type="sine"; osc.connect(g); g.connect(ctx.destination);
         g.gain.setValueAtTime(0.0001,t+o); g.gain.exponentialRampToValueAtTime(0.32,t+o+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+o+0.16);
         osc.onended=function(){ osc.disconnect(); g.disconnect(); if(i===2 && audioCtx===ctx) releaseTimerAudio(); };
         osc.start(t+o); osc.stop(t+o+0.17);
@@ -1169,6 +1171,7 @@ function section(key,title,accent,teaser,content){
 }
 function forgeOverview(st){
   var h='';
+  if(window.ForgeWeek) h+=window.ForgeWeek.recap();
   h+=homeTitle('Workouts','Tap a day to open it. Rest on Wednesday and the weekend.');
   h+='<div class="forge-split-grid" style="display:flex;flex-direction:column;gap:11px">';
   PROGRAM.forEach(function(d){ h+=dayCard(d); });
@@ -1176,9 +1179,12 @@ function forgeOverview(st){
   h+='<div id="forge-goals"></div>';
 
   h+=homeTitle('Training season');
-  if(st.daysLeft===0){
+  var upcoming=window.forgeSeasonUpcoming?window.forgeSeasonUpcoming():'';
+  if(upcoming){
+    h+=upcoming;
+  } else if(st.daysLeft===0){
     // A finished season says so and offers the next one, so new workouts never count toward nothing.
-    h+='<div class="panel fadeUp forge-season forge-season-ended" style="padding:16px;margin-top:0"><p class="forge-season-ended-line"><strong>This season has ended.</strong> You logged '+st.season+' of '+st.goal+' workouts.</p><p class="forge-season-ended-note">Start a new season to count your next workouts. Every saved workout stays in your log.</p><button type="button" class="btn forge-season-start" data-training-season="reset">Start a new season</button></div>';
+    h+='<div class="panel fadeUp forge-season forge-season-ended" style="padding:16px;margin-top:0"><p class="forge-season-ended-line"><strong>This season has ended.</strong> You logged '+st.season+' of '+st.goal+' workouts.</p><p class="forge-season-ended-note">Start a new season to count your next workouts. Every saved workout stays in your log.</p>'+(window.forgeSeasonPlan?window.forgeSeasonPlan():'<button type="button" class="btn forge-season-start" data-training-season="reset">Start a new season</button>')+'</div>';
   } else {
   // The season reads as one ring: logged workouts against the goal, with a tick where on-pace sits today.
   var spct=Math.min(100,st.season/st.goal*100), ppct=Math.min(100,st.expected/st.goal*100);
@@ -1197,10 +1203,13 @@ function forgeOverview(st){
   h+='<div class="forge-season-split"><span class="forge-season-split-title">All time by workout</span>';
   PROGRAM.forEach(function(d){ var n=st.byType[d.key]||0; h+='<div class="forge-season-bar" style="--day:'+d.accent+'"><span>'+esc(d.tag)+'</span><i><b style="width:'+(n/most*100).toFixed(1)+'%"></b></i><strong>'+n+'</strong></div>'; });
   h+='</div>';
+  if(window.forgeSeasonGoalEdit) h+=window.forgeSeasonGoalEdit();
+  if(st.daysLeft<=7&&window.forgeSeasonPlan) h+=window.forgeSeasonPlan();
   if(st.last){ h+='<div style="text-align:center;font-size:12.5px;color:#6f7798;margin-top:11px">Last trained: '+esc((dayBy(st.last.type)||{}).tag||st.last.type)+' \u00b7 '+daysAgo(st.last.date)+'</div>'; }
   h+='</div>';
   }
 
+  if(window.ForgeWeek) h+=window.ForgeWeek.year();
   h+='<div id="forge-heat"></div>';
 
   var recArr=recordsList();
@@ -1596,7 +1605,7 @@ render();
 <script src="shared/forge-goal-plans.js?v=089686334e29"></script>
 <script src="shared/forge-goal-model.js?v=f8c7b6b75a54"></script>
 <script src="shared/forge-goals.js?v=6e7c10ab3783"></script>
-<script src="shared/forge-heat.js?v=eb38cf93e7f2"></script>
+<script src="shared/forge-heat.js?v=556d4bf2f82e"></script>
 <script src="shared/glance-summary.js?v=44cbce557dd5" defer></script>
 <script src="shared/glance-cloud-sync.js?v=6b105195a007" defer></script>
 </body>

@@ -3,14 +3,17 @@
 // iOS gives a widget no way to open a Home Screen web app, and the Safari copy of Life Ledger keeps separate,
 // empty records. So a tap opens this script in Scriptable, which shows the same view with the newest data.
 // Your time and your goals live in the Perspective widget now, so Glance stays on today.
+// The look is Daylight, the same sky as Life Ledger and Forge: it follows the real time of day (morning, day, evening,
+// night), with the sun or the moon in its place, and the habits circle a frosted core.
 const API = "https://fdkvbsdmvngajbmtmdjb.supabase.co/rest/v1/rpc/";
 const PUBLIC_KEY = "sb_publishable_47i5YunB-NlWDwjwLkgOBQ_kAqeoMi0"; // public by design, opens nothing without the widget code
 const KEY_NAME = "atlas.glance.widget.v3";
 const SITE = "https://qchamby204.github.io/my-dashboards/";
-// Pictures only: glow, icons and lettering. Downloaded once, then kept on this iPhone.
-const ART = SITE + "shared/glance-art.json?v=917f0761b0c4", ART_NAME = "glance-art-917f0761b0c4.json";
+// Pictures only: skies, glow, icons and lettering. Downloaded once, then kept on this iPhone.
+const ART = SITE + "shared/glance-daylight-art.json?v=cf191d491b19", ART_NAME = "glance-daylight-art-cf191d491b19.json";
 const fm = FileManager.local(), FILE = fm.joinPath(fm.documentsDirectory(), "glance3-v1.json");
-const P = { bg:"#03080d", ink:"#f2fbff", mut:"#86a3b3", dim:"#4d6675", line:"#17303d", cyan:"#5fe6ff", gold:"#ffc77e", mint:"#5df2b3" };
+// Daylight: white type on the sky, a warm accent for what is next, sunlit gold once the day is complete.
+const P = { bg:"#0e2c55", ink:"#ffffff", mut:"#e4ecf3", dim:"#c5d3df", track:"#ffffff", white:"#ffffff", gold:"#ffd27f", warm:"#ffc49c", mint:"#8ff3c0" };
 const W = 360;
 
 // ---------- Dates ----------
@@ -18,6 +21,19 @@ const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0
 const noon = s => new Date(s + "T12:00:00");
 const daysTo = (from, to) => Math.round((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000);
 const today = iso(new Date()), weekday = (new Date().getDay() + 6) % 7;
+
+// ---------- Sky ----------
+// Sun times for Winnipeg, the same sum as Life Ledger: day length from about 8 h in December to 16 h in June,
+// around a solar noon near 12:35 standard time.
+function sky(now) {
+  const start = new Date(now.getFullYear(), 0, 1), day = (now - start) / 864e5, length = 12 - 4.1 * Math.cos(2 * Math.PI * (day + 10) / 365);
+  const dst = now.getTimezoneOffset() < Math.max(start.getTimezoneOffset(), new Date(now.getFullYear(), 6, 1).getTimezoneOffset());
+  const noon = 12.6 + (dst ? 1 : 0), rise = noon - length / 2, set = noon + length / 2, h = now.getHours() + now.getMinutes() / 60;
+  const phase = h >= rise - .6 && h < rise + 1.6 ? "morning" : h >= rise + 1.6 && h < set - 1.2 ? "day" : h >= set - 1.2 && h < set + 1 ? "evening" : "night";
+  // The sun crosses from sunrise to sunset; the moon crosses the night. t runs from 0 to 1 across the sky.
+  const moon = h < rise || h >= set, t = moon ? ((h - set + 24) % 24) / (24 - (set - rise)) : (h - rise) / (set - rise);
+  return { phase, body: moon ? "moon" : "sun", t: Math.max(0, Math.min(1, t)) };
+}
 
 // ---------- Data ----------
 const isDay = x => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x);
@@ -67,10 +83,10 @@ function view(s) {
 let art = null; const made = new Map();
 async function loadArt() {
   const file = fm.joinPath(fm.documentsDirectory(), ART_NAME);
-  const read = () => { try { const a = JSON.parse(fm.readString(file)); return a && a.stage && a.icon ? a : null; } catch { return null; } };
+  const read = () => { try { const a = JSON.parse(fm.readString(file)); return a && a.sky && a.icon ? a : null; } catch { return null; } };
   if (fm.fileExists(file)) art = read();
   if (art) return;
-  try { const r = new Request(ART); r.timeoutInterval = 20; const t = await r.loadString(); if (r.response.statusCode === 200 && JSON.parse(t).stage) { fm.writeString(file, t); art = JSON.parse(t); } } catch {}
+  try { const r = new Request(ART); r.timeoutInterval = 20; const t = await r.loadString(); if (r.response.statusCode === 200 && JSON.parse(t).sky) { fm.writeString(file, t); art = JSON.parse(t); } } catch {}
 }
 function pic(base64) { if (!made.has(base64)) made.set(base64, Image.fromData(Data.fromBase64String(base64))); return made.get(base64); }
 
@@ -121,8 +137,8 @@ function weekBars(c, v, x, y, w, h, letters) {
   const pitch = w / 7, bw = Math.min(10, pitch - 5), total = Math.max(1, v.total);
   v.week.forEach((d, i) => {
     const cx = x + pitch * (i + .5), share = Math.min(1, d.done / total), now = i === weekday, future = i > weekday;
-    c.fill(cx - bw / 2, y, bw, h, P.line, future ? .5 : 1, bw / 2);
-    if (share > 0) { const fh = Math.max(bw, h * share); c.fill(cx - bw / 2, y + h - fh, bw, fh, share >= 1 ? P.gold : P.cyan, now ? 1 : .8, bw / 2); }
+    c.fill(cx - bw / 2, y, bw, h, P.track, future ? .12 : .24, bw / 2);
+    if (share > 0) { const fh = Math.max(bw, h * share); c.fill(cx - bw / 2, y + h - fh, bw, fh, share >= 1 ? P.gold : P.white, now ? 1 : .85, bw / 2); }
     if (now) c.fill(cx - bw / 2 - 1.5, y - 1.5, bw + 3, 1.2, P.ink, .9, .6);
     if (letters) c.text("MTWTFSS"[i], cx - 6, y + h + 3, 12, 9.5, now ? P.ink : P.dim, now ? "bold" : "medium", "center");
     if (v.forge.days[i]) c.dot(cx, y + h + (letters ? 18 : 5), 3.2, P.mint);
@@ -132,8 +148,8 @@ function weekBars(c, v, x, y, w, h, letters) {
 function clock(v, problem) { return problem === "NOT_CONNECTED" ? "Run to connect" : problem ? "Offline" : v.fresh ? "Fresh day" : ""; }
 // Today: the share of today's habits you have ticked.
 function share(c, v, x, y, scale, size, labelY, labelSize, labelW, label) {
-  const w = c.word(art.num.violet, v.today, x - size * scale * .42, y, scale, size, "right");
-  c.text("%", x - size * scale * .4, y + size * scale * .18, size * scale * .45, size * scale * .55, "#b9a4ff", "bold");
+  const w = c.word(art.num.w, v.today, x - size * scale * .42, y, scale, size, "right");
+  c.text("%", x - size * scale * .4, y + size * scale * .18, size * scale * .45, size * scale * .55, P.mut, "medium");
   c.text(label, x - labelW, labelY, labelW, labelSize, P.mut, "medium", "right");
   return w;
 }
@@ -143,22 +159,28 @@ function plain(h, title, detail) { const c = canvas(h); c.line([[0, h / 2], [W, 
 function paint(v, family, problem) {
   const H = { large: 378, medium: 168, small: 360 }[family];
   if (!v) return plain(H, "Glance", problem === "NOT_CONNECTED" ? "Run Glance in Scriptable to connect" : problem === "EMPTY" ? "Open Life Ledger once to start" : "Waiting for a connection");
-  if (!art) return plain(H, v.left ? v.left + " left today" : "Day complete", "Artwork loads when you are online");
-  const day = noon(today), done = v.total > 0 && !v.left, k = done ? "g" : "c", hue = done ? P.gold : P.cyan, count = done ? v.total : v.left, warn = problem ? P.gold : P.mut;
+  if (!art || !art.sky) return plain(H, v.left ? v.left + " left today" : "Day complete", "Artwork loads when you are online");
+  const day = noon(today), done = v.total > 0 && !v.left, k = done ? "g" : "c", hue = done ? P.gold : P.white, count = done ? v.total : v.left, warn = problem ? P.gold : P.mut;
   const upNext = v.habits.find(h => !h.done), stateOf = h => h.done ? "done" : h === upNext ? "next" : "open";
-  const c = canvas(H); c.pic(art.stage[family][k], 0, 0, W, H);
+  const c = canvas(H), s = sky(new Date()); c.pic(art.sky[s.phase][family], 0, 0, W, H);
+  // The sun or the moon on its arc, kept above the hills and behind everything else.
+  // On the medium size it crosses behind the core only, so it never sits under the words on the right.
+  const top = family === "medium" ? 22 : 30, low = { large: 220, medium: 92, small: 214 }[family], [x0, x1] = family === "medium" ? [16, 152] : [W * .08, W * .92];
+  c.center(art[s.body], x0 + s.t * (x1 - x0), top + (1 - Math.sin(Math.PI * s.t)) * (low - top), (s.body === "sun" ? 140 : 100) * (family === "medium" ? .7 : 1));
+  const core = { large: [180, 189, 1], medium: [84, 84, .72], small: [180, 162, 1.3] }[family];
+  c.center(art.core[k], core[0], core[1], 220 * core[2]);
 
   if (family === "small") {
     const n = Math.max(1, v.total), step = 360 / n;
-    for (let i = 0; i < n; i++) { const a = -90 + i * step + 1.6, b = a + step - 3.2, on = i < v.done; if (on) { c.arc(180, 162, 140, a, b, hue, 24, .14); c.arc(180, 162, 140, a, b, hue, 17, .22); } c.arc(180, 162, 140, a, b, on ? hue : "#1c3d4d", 11, 1); }
+    for (let i = 0; i < n; i++) { const a = -90 + i * step + 1.6, b = a + step - 3.2, on = i < v.done; if (on) { c.arc(180, 162, 140, a, b, hue, 24, .14); c.arc(180, 162, 140, a, b, hue, 17, .22); } c.arc(180, 162, 140, a, b, on ? hue : P.track, 11, on ? 1 : .26); }
     c.word(art.big[k], count, 180, 88, 1.35, 92, "center"); c.text(done ? "all done" : "left", 110, 206, 140, 22, P.mut, "medium", "center");
-    c.text(problem ? clock(v, problem) : upNext ? "Next: " + upNext.label : "Day complete", 20, 322, 320, 24, P.gold, "bold", "center");
+    c.text(problem ? clock(v, problem) : upNext ? "Next: " + upNext.label : "Day complete", 20, 322, 320, 24, done ? P.gold : P.warm, "bold", "center");
     return c.image();
   }
   if (family === "medium") {
     c.word(art.big[k], count, 84, 45, .68, 92, "center"); c.text(done ? "done" : "left", 54, 103, 60, 12, P.mut, "medium", "center");
     c.text(done ? "Every habit done" : "Next up", 176, 13, 92, 11.5, P.mut); c.text(clock(v, problem), 270, 13, 74, 10.5, warn, "medium", "right");
-    c.text(done ? "Day complete" : upNext.label, 176, 28, 168, 24, P.gold, "bold");
+    c.text(done ? "Day complete" : upNext.label, 176, 28, 168, 24, done ? P.gold : P.warm, "bold");
     const show = v.habits.slice(0, 16), cols = Math.ceil(show.length / 2), pitch = Math.min(25, 168 / cols), z = pitch / 47;
     show.forEach((h, i) => node(c, h, 176 + pitch * (i % cols + .5), 74 + Math.floor(i / cols) * 25, z, stateOf(h), done));
     // Two things with room to breathe: whether today's workout is ticked, and how much of today is done.
@@ -177,13 +199,13 @@ function paint(v, family, problem) {
   for (const s of ["open", "done", "next"]) for (const o of order) if (o.s === s) node(c, o.h, ...at(X, Y, R, o.a), z, s, done);
   c.word(art.big[k], count, X, Y - 52, 1, 92, "center"); c.text(done ? "all done" : "left", X - 45, Y + 33, 90, 15, done ? P.gold : P.mut, "medium", "center");
   const [db, dw] = art.day[day.getDay()]; c.pic(db, 17, 14, Math.ceil(dw) + 1, 25);
-  c.text(day.toLocaleDateString("en-CA", { month: "short", day: "numeric" }), 17, 41, 60, 12.5, P.cyan); c.text(clock(v, problem), 17, 57, 62, 10, warn);
+  c.text(day.toLocaleDateString("en-CA", { month: "short", day: "numeric" }), 17, 41, 60, 12.5, P.mut); c.text(clock(v, problem), 17, 57, 62, 10, warn);
   // Top right: your week so far, in the corner the ring leaves free.
   weekBars(c, v, 262, 16, 82, 26, true);
   keystone(c, v, 40, 330, .8);
   c.text(v.workout.done ? "Workout done" : "No workout yet", 17, 354, 86, 11, v.workout.done ? P.mint : P.mut, v.workout.done ? "semibold" : "medium");
   share(c, v, 344, 325, 1, 30, 354, 11, 84, "of today's habits");
-  c.text(done ? "Day complete" : upNext ? "Next: " + upNext.label : "", 106, 350, 148, 15, P.gold, "bold", "center");
+  c.text(done ? "Day complete" : upNext ? "Next: " + upNext.label : "", 106, 350, 148, 15, done ? P.gold : P.warm, "bold", "center");
   return c.image();
 }
 

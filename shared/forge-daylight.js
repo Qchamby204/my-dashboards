@@ -86,9 +86,21 @@
     const key = p.phase + body + x.toFixed(1) + ':' + y.toFixed(0);
     if (key === last) return;
     last = key;
+    document.querySelectorAll('.fd-focus-sky').forEach(n => n.remove());
     orb.className = 'fd-orb fd-' + body;
     orb.style.left = x.toFixed(2) + '%';
     orb.style.top = y.toFixed(0) + 'px';
+    if (document.getElementById('app')) focusSky();
+  }
+  // The workout screen (focus mode) gets its own copy of the sky: the same colours, sun or moon and hills.
+  function focusSky() {
+    const overlay = document.querySelector('#app .forge-focus');
+    if (!overlay || overlay.querySelector(':scope>.fd-focus-sky')) return;
+    const copy = document.createElement('div');
+    copy.className = 'fd-focus-sky';
+    copy.setAttribute('aria-hidden', 'true');
+    copy.append(sky.querySelector('.fd-air').cloneNode(true), orb.cloneNode(true), sky.querySelector('.fd-hills').cloneNode(true));
+    overlay.prepend(copy);
   }
   // The sky reaches just past the opening card, so the page below sits on the ground.
   let sizing = 0;
@@ -105,7 +117,8 @@
     document.body.prepend(sky);
     paint(); size();
     const app = document.getElementById('app');
-    if (app) new MutationObserver(resize).observe(app, {childList: true});
+    if (app) new MutationObserver(() => { resize(); focusSky(); }).observe(app, {childList: true});
+    focusSky();
     window.addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body);
     setInterval(() => { if (!document.hidden) paint(); }, 60000);
