@@ -289,10 +289,10 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 .wave input{position:absolute;inset:0;width:100%!important;height:44px;margin:0;opacity:0;cursor:pointer}.wave:focus-within{outline:3px solid #ffd6a6;outline-offset:3px;border-radius:6px}
 .prompt .left{display:flex;justify-content:space-between;max-width:900px;margin:4px auto 0;font-size:14px;color:#cdd6e6;font-variant-numeric:tabular-nums}
 .prompt .count{position:absolute;inset:0;display:grid;place-items:center;font-size:min(46vw,320px);font-weight:200;letter-spacing:-.05em;background:rgba(0,0,0,.72)}
-.prompt .bar{position:absolute;left:0;right:0;bottom:0;padding:44px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;background:linear-gradient(transparent,#000 34%);transition:opacity .3s}
+.prompt .bar{position:absolute;left:0;right:0;bottom:0;padding:44px 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:center;background:linear-gradient(transparent,#000 34%)}.prompt .bar>*{transition:opacity .3s}
 .prompt .btn{background:#262b35;color:#fff}.prompt .btn.go{background:#ffd6a6;color:#2b1605;min-width:104px}
 .dials{display:flex;gap:14px}.prompt label{display:flex;align-items:center;gap:8px;font-size:14px}.prompt input[type=range]{width:110px;min-height:44px;accent-color:#ffd6a6}
-.prompt.play .bar:not(:hover):not(:has(:focus-visible)){opacity:.3}@media (hover:none){.prompt.play .bar:not(:has(:focus-visible)){opacity:.3}}
+.prompt.play .bar:not(:hover):not(:has(:focus-visible))>*{opacity:.3}@media (hover:none){.prompt.play .bar:not(:has(:focus-visible))>*{opacity:.3}}
 @media (max-width:620px){.prompt .bar{gap:6px 8px}.prompt .bar .btn{padding-inline:10px;flex:1 1 28%}.dials{flex:1 1 100%}.prompt label{flex:1}.prompt .bar input{flex:1;width:0;min-width:60px}}
 @media (max-height:480px){.prompt .roll{padding-top:52vh}.prompt .eye{top:46vh}.prompt .meter{padding-bottom:10px}.prompt .wave{height:28px}.prompt .bar{flex-wrap:nowrap;gap:8px;padding-top:20px}.prompt .bar .btn{white-space:nowrap;padding-inline:14px}.prompt .bar input{width:80px}}
 @media (prefers-reduced-motion:no-preference){.prompt{animation:dim .5s ease-out}@keyframes dim{from{opacity:0}}.prompt .roll p{transition:opacity .35s}.count span{animation:count 1s ease-out}@keyframes count{from{opacity:0;transform:scale(1.25)}25%{opacity:1;transform:none}85%{opacity:1}to{opacity:0;transform:scale(.94)}}}
