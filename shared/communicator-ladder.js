@@ -114,7 +114,9 @@
      const shortcut=main.querySelector('.communication-topic-shortcut');if(shortcut)card.after(shortcut);
     }
    }
-   if(curPage==='train'&&curDrill){const card=main.querySelector('.drillcard');if(card){const topic=card.querySelector('.topic'),label=card.querySelector('.tag'),timer=card.querySelector('#timer');frame(card,{kind:'practice',rail:label,title:topic,nodes:[card.querySelector(':scope>.muted'),timer],actions:timer?.nextElementSibling?.classList.contains('flex')?timer.nextElementSibling:[]});}}
+   if(curPage==='train'&&curDrill){const card=main.querySelector('.drillcard');if(card){const topic=card.querySelector('.topic'),label=card.querySelector('.tag'),timer=card.querySelector('#timer');frame(card,{kind:'practice',rail:label,title:topic,nodes:[card.querySelector(':scope>.muted')],actions:timer?.nextElementSibling?.classList.contains('flex')?timer.nextElementSibling:[]});
+    // The countdown sits inside its own ring.
+    if(timer)card.querySelector('.cm-stage')?.append(timer);}}
    if(curPage==='topics'){const card=main.querySelector(':scope>.card');frame(card,{kind:'topics',rail:'Your practice bank',title:card?.querySelector('h2'),nodes:[card?.querySelector('p')],actions:[card?.querySelector('[data-topic-add]'),card?.querySelector('[data-weekly-copy]')]});}
    if(curPage==='assess'){const card=main.querySelector(':scope>.card');frame(card,{kind:'review',rail:'Monthly reflection',title:card?.querySelector('h2'),nodes:[card?.querySelector('p'),card?.querySelector('.bar'),card?.querySelector(':scope>.muted')],actions:[card?.querySelector('button')]});}
    if(curPage==='progress'){

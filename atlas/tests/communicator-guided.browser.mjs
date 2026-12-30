@@ -43,13 +43,14 @@ try{
   await p.reload();await ready();await press('Resume practice');await p.getByRole('heading',{name:'Bring your score back'}).waitFor();
   await shut(href.searchParams.get('q'));await press('Paste result');assert.equal(await p.evaluate(()=>S.grades.length),0,'the prompt itself is not a score');
   await shut('Good work.\n\n**RESULT**\n**Topic:** Reworded by Claude\n**Score:** 71/100\n**Goal 1, The main idea came first and was accurate:** 4/5\n**Goal 2, Explained the why with an example:** 2/5\n**Clarity:** 7/10\n**Missed:** The cost; Who pays\n**Correct:** none\n**Next:** Lead with the example.\n\nWant to try again?');
-  await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/71/);assert(await p.getByText('Who pays').isVisible());assert.match(await p.locator('.cg-dims').first().innerText(),/Explained the why with an example\s+2\/5/);assert(await p.getByText('Lead with the example.').isVisible());
+  await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/71/);assert(await p.getByText('Who pays').isVisible());assert.match(await p.locator('.cg-goals').innerText(),/Explained the why with an example\s+2\/5/);assert(await p.getByText('Lead with the example.').isVisible());
   await press('Try it once more');await p.locator('#gradeBox').fill('78');await press('Show my score');assert.match(await p.locator('.cg-score').innerText(),/78/);
   await press('Finish topic (+10 XP)');assert.deepEqual(await p.evaluate(()=>[S.reps.length,S.reps[0].score,S.reps[0].scoreOrigin]),[1,78,'assistant']);
   assert.equal(await p.evaluate(t=>allTopics().some(x=>x.text===t),topic),false);
   await p.evaluate(()=>{S.reps=[];S.grades=[];save();nav('dash');});
   // The same steps without Claude's chat.
-  await p.locator('[data-idea="power"]').click();await p.getByText('Practice options',{exact:true}).click();await press('Practice here without Claude');await step(1,'Brief');
+  await p.locator('[data-idea="taxes"]').click();assert.match(await p.locator('.cg-idea h3').innerText(),/Taxes/);await p.locator('[data-idea="power"]').click();
+  assert.equal(await p.locator('.cg-map button').evaluateAll(ns=>ns.every(n=>{const b=n.getBoundingClientRect(),m=n.parentElement.getBoundingClientRect();return b.width>=43.5&&b.height>=43.5&&b.left>=m.left-1&&b.right<=m.right+1;})),true,'each idea is easy to tap');await press('Practice this step');await p.getByText('Practice options',{exact:true}).click();await press('Practice here without Claude');await step(1,'Brief');
   await press('Copy brief prompt');assert.match(await p.evaluate(()=>window.copied),/first principles/i);
   await p.evaluate(()=>{window.toPaste='THE IDEA: people trade some freedom for order.';});await press('Paste');
   await press('Next: make it yours');await step(2,'Synthesize');
@@ -66,7 +67,8 @@ try{
   assert.deepEqual(await p.evaluate(()=>[S.reps.length,S.reps[0].score,S.reps[0].scoreOrigin,xp()]),[1,64,'assistant',10]);
   await p.reload();await ready();
   assert.equal(await p.evaluate(t=>allTopics().some(x=>x.text===t),TOPIC),false,'the topic does not come back');
-  await p.locator('[data-idea="power"]').click();assert.match(await p.locator('.cg .topic').innerText(),/Winnipeg/,'the path moves from the principle to home');
+  await p.locator('[data-idea="taxes"]').click();assert.match(await p.locator('.cg-idea h3').innerText(),/Taxes/);await p.locator('[data-idea="power"]').click();
+  assert.equal(await p.locator('.cg-map button').evaluateAll(ns=>ns.every(n=>{const b=n.getBoundingClientRect(),m=n.parentElement.getBoundingClientRect();return b.width>=43.5&&b.height>=43.5&&b.left>=m.left-1&&b.right<=m.right+1;})),true,'each idea is easy to tap');await press('Practice this step');assert.match(await p.locator('.cg .topic').innerText(),/Winnipeg/,'the path moves from the principle to home');
   assert(await p.getByText(FIX).isVisible(),'the last recommendation opens the next practice');
   // A ladder challenge done entirely in the chat.
   await p.evaluate(()=>{curDrill=null;Store.set('practiceDraft',null);CommunicationImprovements.startChallengePractice('clear-point');});assert.equal(await p.locator('input[type="range"]').count(),0);

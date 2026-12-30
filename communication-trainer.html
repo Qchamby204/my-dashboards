@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"2c8de66cf63c"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"1a00361b4e7a"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -156,13 +156,13 @@ html:has(#weekly-topics){overflow-anchor:none}
 <script src="shared/communicator-curriculum.js?v=8193a8745de9" defer></script>
 <script src="shared/communicator-integration.js?v=cdc28a15af0e" defer></script>
 <link rel="stylesheet" href="shared/communicator-ladder.css?v=b4f058a5d7a7">
-<script src="shared/communicator-ladder.js?v=c448862f192a" defer></script>
-<link rel="stylesheet" href="shared/communicator-guided.css?v=df564f1638b6">
-<script src="shared/communicator-guided.js?v=b4a56c285b9d" defer></script>
+<script src="shared/communicator-ladder.js?v=0da61ee21444" defer></script>
+<link rel="stylesheet" href="shared/communicator-guided.css?v=5fff30e8e6dd">
+<script src="shared/communicator-guided.js?v=79c94de0c451" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
 <link rel="stylesheet" href="shared/communicator-studio.css?v=4298f3728a39">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=963838577285">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=356124294aa2">
 <script src="shared/hud-core.js?v=af666e81d9f5" defer></script>
 <script src="shared/communicator-hud.js?v=59b9a3649f4a" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-32.png?v=96c42cc2e926">
@@ -1437,7 +1437,7 @@ function drillView(){
   <div class="drillcard">
     <div class="tag">${sk.name} · ${drill.name}<span id="practice-elapsed" hidden></span></div>
     <div class="topic">${esc(topic.text)}</div>
-    <div class="muted">Topic feed: ${catName}</div>
+    ${topic.challenge?'':`<div class="muted">Topic feed: ${catName}</div>`}
     <ol style="margin:14px 0 0 20px;font-size:.95rem">${drill.steps(esc(topic.text)).map(s=>`<li style="margin:6px 0">${s}</li>`).join('')}</ol>
     ${prepPanel(topic)}
     <div class="timer" id="timer">${fmtT(timerLeft)}</div>
@@ -1586,12 +1586,21 @@ const canPaste=()=>typeof navigator.clipboard?.readText==='function';
 const claudeHref=prompt=>{ const q=encodeURIComponent(prompt); return 'https://claude.ai/new'+(q.length<6000?'?q='+q:''); };
 const feedbackList=(title,items)=>items?.length?'<h3>'+title+'</h3><ul class="cg-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 const scoreRows=rows=>rows.length?'<dl class="cg-dims">'+rows.map(([label,n,of])=>'<div><dt>'+esc(label)+'</dt><dd>'+(n==null?'Not shown in text':n+'/'+of)+'</dd><span aria-hidden="true"><i style="width:'+(n||0)/of*100+'%"></i></span></div>').join('')+'</dl>':'';
+/* The marks sit at the scale Claude is told to use: 50 average, 70 clearly good, 85 excellent. */
+function scoreRing(score,last){
+  const at=(v,r)=>{ const a=(v*3.6-90)*Math.PI/180; return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1); };
+  const word=score>=85?'Excellent':score>=70?'Clearly good':score>=50?'Above average':'Building';
+  const change=last==null?'':score>last?'Up '+(score-last)+' from your last try':score<last?'Down '+(last-score)+' from your last try':'Same as your last try';
+  return '<div class="cg-score"><svg viewBox="0 0 200 200" aria-hidden="true"><g class="cg-ring-ticks">'+Array.from({length:50},(_,i)=>'<path d="M'+at(i*2,91)+'L'+at(i*2,95)+'"/>').join('')+'</g><circle class="cg-ring-track" cx="100" cy="100" r="78"/><circle class="cg-ring-arc" cx="100" cy="100" r="78" pathLength="100" stroke-dasharray="'+score+' 100" transform="rotate(-90 100 100)"/><g class="cg-ring-marks">'+[50,70,85].map(v=>'<path d="M'+at(v,86)+'L'+at(v,97)+'"/>').join('')+'</g></svg>'+
+    '<p><strong>'+score+'</strong><span>/100</span></p><div class="cg-score-note"><b>'+word+'</b>'+(change?'<span>'+change+'</span>':'')+'</div></div>';
+}
+const goalPips=goals=>'<ul class="cg-goals">'+goals.map(g=>'<li><span>'+esc(g.text)+'</span><b>'+(g.score==null?'Not shown in text':g.score+'/5')+'</b><i aria-hidden="true">'+[1,2,3,4,5].map(n=>'<i'+(n<=g.score?' class="is-on"':'')+'></i>').join('')+'</i></li>').join('')+'</ul>';
 function reviewBody(grade){
   const earlier=S.grades.filter(g=>g!==grade&&normT(g.topic)===normT(grade.topic)).at(-1);
   const dims=[...GRADE_DIMS,...EARLIER_GRADE_DIMS].filter(([k])=>grade.scores?.[k]!=null).map(([k,label])=>[label,grade.scores[k],10]);
-  return '<p class="cg-score"><strong>'+grade.overall+'</strong><span>/100</span></p>'+(earlier?'<p class="cg-center muted">Last try: '+earlier.overall+'</p>':'')+
+  return scoreRing(grade.overall,earlier?.overall)+
     (grade.fix?'<div class="cg-fix"><h3>Work on this next</h3><p>'+esc(grade.fix)+'</p></div>':'')+
-    (grade.goals?'<h3>Goals for this exercise</h3>'+scoreRows(grade.goals.map(g=>[g.text,g.score,5])):'')+
+    (grade.goals?'<h3>Goals for this exercise</h3>'+goalPips(grade.goals):'')+
     feedbackList('What you missed',grade.missed)+feedbackList('What to correct',grade.inaccurate)+
     (grade.strongest?'<h3>What worked</h3><p>'+esc(grade.strongest)+'</p>':'')+(dims.length?'<h3>How it came across</h3>'+scoreRows(dims):'');
 }
@@ -1805,7 +1814,7 @@ function saveGradePaste(src){
   if(curDrill && normT(curDrill.topic.text)===normT(entry.topic)) curDrill.graded=true;
   render();
 }
-/* Saving, with checked storage, lives in shared/communication-enhancements.js?v=2c8de66cf63c */
+/* Saving, with checked storage, lives in shared/communication-enhancements.js?v=1a00361b4e7a */
 function finishDrill(){}
 
 /* ============ TOPICS ============ */
@@ -2051,9 +2060,10 @@ function gradesCard(){
     ${paste}
   </div>`;
   const last=gs.slice(-20);
-  const W=560,H=130,P=10;
-  const xs=i=>P+(W-2*P)*(last.length===1?0.5:i/(last.length-1));
-  const ys=v=>H-P-(H-2*P)*(v/100);
+  const W=340,H=140,P=10;
+  const lo=Math.floor(Math.min(...last.map(g=>g.overall))/25)*25, hi=Math.max(lo+25,Math.ceil(Math.max(...last.map(g=>g.overall))/25)*25);
+  const xs=i=>34+(W-P-34)*(last.length===1?0.5:i/(last.length-1));
+  const ys=v=>H-P-(H-2*P)*((v-lo)/(hi-lo));
   const pts=last.map((g,i)=>xs(i).toFixed(1)+','+ys(g.overall).toFixed(1)).join(' ');
   const avg=a=>a.length? a.reduce((x,y)=>x+y,0)/a.length : null;
   const l5=avg(gs.slice(-5).map(g=>g.overall));
@@ -2078,17 +2088,17 @@ function gradesCard(){
       <div class="stat"><div class="v" style="color:${delta==null?'inherit':delta>=0?'var(--good)':'var(--rose,#f0628a)'}">${delta!=null? (delta>=0?'+':'')+delta : '—'}</div><div class="l">vs prior 5</div></div>
       <div class="stat"><div class="v">${gs.length}</div><div class="l">Graded reps</div></div>
     </div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:130px;display:block;margin-top:12px">
-      ${[25,50,75].map(v=>`<line x1="${P}" x2="${W-P}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}" stroke="rgba(155,147,173,.16)" stroke-width="1"/><text x="${P}" y="${(ys(v)-3).toFixed(1)}" fill="rgba(155,147,173,.5)" font-size="9">${v}</text>`).join('')}
-      <polyline points="${pts}" fill="none" stroke="#54d6a4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${last.map((g,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(g.overall).toFixed(1)}" r="3.4" fill="#54d6a4"/>`).join('')}
+    <svg class="cg-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scores, oldest first: ${last.map(g=>g.overall).join(', ')}">
+      ${[0,25,50,75,100].filter(v=>v>=lo&&v<=hi).map(v=>`<line x1="26" x2="${W-P}" y1="${ys(v).toFixed(1)}" y2="${ys(v).toFixed(1)}"/><text x="0" y="${(ys(v)+4).toFixed(1)}">${v}</text>`).join('')}
+      ${last.length>1?`<polygon points="${xs(0).toFixed(1)},${H-P} ${pts} ${xs(last.length-1).toFixed(1)},${H-P}" fill="currentColor" opacity=".1"/>`:''}
+      <polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${last.map((g,i)=>`<circle cx="${xs(i).toFixed(1)}" cy="${ys(g.overall).toFixed(1)}" r="${i===last.length-1?5:3}" fill="currentColor"/>`).join('')}
     </svg>
     <p class="muted" style="font-size:.75rem;margin-top:4px">Overall score per graded rep, oldest → newest${gs.length>20?' (last 20 shown)':''}.</p>
     <h3 style="margin-top:14px">Last 5 reps by dimension</h3>
     ${dimRows}
     ${wLine}
-    <h3 style="margin-top:14px">Recent grades</h3>
-    ${recent}
+    <details class="cg-typed"><summary>Past reviews</summary>${recent}</details>
     ${paste}
   </div>`;
 }

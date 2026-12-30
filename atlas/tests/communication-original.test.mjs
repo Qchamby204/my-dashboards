@@ -192,7 +192,7 @@ test('every practice screen asks Claude for the score and never the person',()=>
  const h=boot();h.begin();h.run("curDrill.tx='Keep this transcript'");let html=h.run('drillView()');
  assert.match(html,/Keep this transcript/);assert.match(html,/id="gradeBox"/);assert.match(html,/Open Claude/);assert.match(html,/<li>Clear point<\/li>/);
  assert.doesNotMatch(html,/type="range"|[Ss]elf-score|finishDrill\(\)/);
- h.score(77,[5,4,3]);html=h.run('drillView()');assert.match(html,/77/);assert.match(html,/Clear ending<\/dt><dd>3\/5/);assert.match(html,/Save practice \(\+10 XP\)/);
+ h.score(77,[5,4,3]);html=h.run('drillView()');assert.match(html,/77/);assert.match(html,/Clear ending<\/span><b>3\/5/);assert.match(html,/Save practice \(\+10 XP\)/);
  assert.equal((html.match(/<details\b/g)||[]).length,(html.match(/<\/details>/g)||[]).length);
 });
 
