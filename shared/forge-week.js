@@ -60,12 +60,14 @@
     let months = '';
     for (let m = 0; m < 12; m++) {
       const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-      let cells = '<i class="lead" style="grid-column:span ' + lead + '"></i>'.repeat(lead ? 1 : 0);
+      let cells = '';
       for (let d = 1; d <= days; d++) {
         const key = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), list = byDay.get(key);
         const cls = (list ? 'on' : '') + (key === today ? ' today' : '') + (key > today ? ' later' : '');
-        cells += list ? '<i class="' + cls.trim() + '" style="--c:' + (color[list[0]] || '#9aa2c0') + '" title="' + esc(MONTHS[m] + ' ' + d + ': ' + list.map(t => tag[t] || t).join(', ')) + '">' + (list.length > 1 ? '<b></b>' : '') + '</i>'
-          : '<i' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + '></i>';
+        // The first day starts in its weekday's column, Monday first.
+        const at = d === 1 && lead ? 'grid-column-start:' + (lead + 1) + ';' : '';
+        cells += list ? '<i class="' + cls.trim() + '" style="' + at + '--c:' + (color[list[0]] || '#9aa2c0') + '" title="' + esc(MONTHS[m] + ' ' + d + ': ' + list.map(t => tag[t] || t).join(', ')) + '">' + (list.length > 1 ? '<b></b>' : '') + '</i>'
+          : '<i' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + (at ? ' style="' + at + '"' : '') + '></i>';
       }
       const count = [...byDay.entries()].filter(([k]) => k.slice(5, 7) === String(m + 1).padStart(2, '0')).reduce((a, [, v]) => a + v.length, 0);
       months += '<div class="forge-year-month"><span>' + MONTHS[m] + (count ? ' <small>' + count + '</small>' : '') + '</span><div class="forge-year-days">' + cells + '</div></div>';

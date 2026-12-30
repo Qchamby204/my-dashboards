@@ -186,7 +186,6 @@ html[data-atlas-app="workout-forge"] #app .forge-year-month>span{display:block;m
 html[data-atlas-app="workout-forge"] #app .forge-year-month>span small{font-weight:500;color:var(--neo-muted)}
 html[data-atlas-app="workout-forge"] #app .forge-year-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 html[data-atlas-app="workout-forge"] #app .forge-year-days i{position:relative;display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--neo-ink) 8%,transparent)}
-html[data-atlas-app="workout-forge"] #app .forge-year-days i.lead{background:none}
 html[data-atlas-app="workout-forge"] #app .forge-year-days i.later{background:color-mix(in srgb,var(--neo-ink) 4%,transparent)}
 html[data-atlas-app="workout-forge"] #app .forge-year-days i.on{background:var(--c)}
 html[data-atlas-app="workout-forge"] #app .forge-year-days i.today{box-shadow:0 0 0 1.5px var(--neo-ink)}
