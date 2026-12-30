@@ -70,7 +70,9 @@
   const header=document.querySelector('.appbar'),nav=document.querySelector('.ledger-nav,.lm-day-dock,#atlas-page-navigation');
   if(!header||!nav||!nav.checkVisibility()){if(nav&&openingRetries++<30)requestAnimationFrame(scheduleOpening);return;}
   openingRetries=0;glass(nav);
-  if(openingResize&&(openingChrome[0]!==header||openingChrome[1]!==nav)){openingResize.disconnect();openingChrome=[header,nav];for(const node of openingChrome)openingResize.observe(node);}
+  // Watch the dock's buttons too: a late font or label change can move the selected tab while the dock keeps its size.
+  const chrome=[header,nav,...nav.querySelectorAll('button')];
+  if(openingResize&&(chrome.length!==openingChrome.length||chrome.some((node,i)=>node!==openingChrome[i]))){openingResize.disconnect();openingChrome=chrome;for(const node of openingChrome)openingResize.observe(node);}
   // Chrome owns its measured safe-area clearance. Keeping those live CSS
   // variables avoids retaining pre-stylesheet header or dock measurements.
   const fallback=Math.max(0,window.innerHeight-nav.getBoundingClientRect().top);
@@ -113,7 +115,7 @@
   new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1)))decorate();scheduleOpening();}).observe(document.body,{childList:true,subtree:true});
   new MutationObserver(scheduleOpening).observe(root,{attributes:true,attributeFilter:['class','style']});
   if(window.ResizeObserver)openingResize=new ResizeObserver(scheduleOpening);
-  window.addEventListener('resize',scheduleOpening,{passive:true});window.addEventListener('load',loaded);window.addEventListener('pageshow',scheduleOpening);document.fonts?.ready.then(scheduleOpening);
+  window.addEventListener('resize',scheduleOpening,{passive:true});window.addEventListener('load',loaded);window.addEventListener('pageshow',scheduleOpening);document.fonts?.ready.then(scheduleOpening);document.fonts?.addEventListener?.('loadingdone',scheduleOpening);
   document.addEventListener('load',event=>{if(event.target?.tagName==='LINK')loaded();},true);
   document.addEventListener('focusin',keyboard);document.addEventListener('focusout',()=>queueMicrotask(keyboard));
   window.visualViewport?.addEventListener('resize',keyboard,{passive:true});
