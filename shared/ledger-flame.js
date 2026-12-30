@@ -237,7 +237,10 @@
       if (at < all.length - 1) show(at + 1);
     });
     dlg.addEventListener('keydown', e => { if ((e.key === 'ArrowRight' || e.key === ' ') && at < all.length - 1) { e.preventDefault(); show(at + 1); } });
+    dlg.tabIndex = -1;
     try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
+    // Focus the dialog itself, so no button wears a focus ring before anyone touches it.
+    dlg.focus({preventScroll: true});
     show(still() ? all.length - 1 : 0);
   }
   // Opens by itself once a week: Sunday from 5 PM, or Monday if Sunday was missed.

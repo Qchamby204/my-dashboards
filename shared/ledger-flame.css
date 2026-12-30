@@ -104,7 +104,7 @@ dialog.lf-recap .lf-huge{margin:4px 0 0;line-height:1;}
 dialog.lf-recap .lf-huge b{font-size:6.5rem;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;}
 dialog.lf-recap .lf-sub{margin:4px 0;font-size:1.0625rem;color:rgba(255,255,255,.86);line-height:1.4;}
 dialog.lf-recap .lf-xp{margin:22px 0 8px;font-size:1.75rem;font-weight:800;color:#ffd77a;font-variant-numeric:tabular-nums;}
-dialog.lf-recap .lf-emoji{margin:0 0 6px;font-size:5.5rem;line-height:1.1;}
+dialog.lf-recap .lf-emoji{margin:18px 0 6px;font-size:5.5rem;line-height:1.1;}
 dialog.lf-recap .lf-bars{list-style:none;margin:6px 0 0;padding:0;display:flex;gap:8px;align-items:flex-end;height:178px;width:100%;max-width:340px;}
 dialog.lf-recap .lf-bars li{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
 dialog.lf-recap .lf-bars li i{display:block;width:100%;height:calc(8px + var(--h) * 118px);border-radius:10px;background:rgba(255,255,255,.18);transform-origin:50% 100%;}
