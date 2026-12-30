@@ -1457,6 +1457,80 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
  .atlas-hud .mx-recur-bulk{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 42px 42px}.atlas-hud .mx-recur-bulk select{padding-right:20px;font-size:.82rem}
 }
 @media(forced-colors:active){:is(.atlas-hud,.sheet) input[type=checkbox]{-webkit-appearance:auto;appearance:auto}:is(.atlas-hud,.sheet) input[type=checkbox]::after{display:none}}
+/* Movement. Base styles are the finished picture, so reduced motion simply shows it still. */
+.mx-burst,.mx-spark,.mx-tag,.mx-moment{position:fixed;inset:auto;margin:0;padding:0;border:0;overflow:visible;background:none;color:#fff;z-index:60}
+.mx-burst,.mx-spark{width:0;height:0;pointer-events:none}
+.mx-spark{left:0;top:0}.mx-spark::before{content:'';position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff 25%,#ffd98a 55%,#ffb35c00 72%);box-shadow:0 0 16px 5px #ffd07a99}
+.mx-burst i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border:3px solid var(--tint);border-radius:50%;animation:mx-ripple .6s cubic-bezier(.1,.7,.3,1) both}
+.mx-burst b{position:absolute;left:-2px;top:-2px;width:4px;height:10px;border-radius:4px;background:var(--tint);animation:mx-fling .65s cubic-bezier(.1,.7,.3,1) both}
+.mx-burst b:nth-of-type(2){--a:45deg}.mx-burst b:nth-of-type(3){--a:90deg}.mx-burst b:nth-of-type(4){--a:135deg}.mx-burst b:nth-of-type(5){--a:180deg}.mx-burst b:nth-of-type(6){--a:225deg}.mx-burst b:nth-of-type(7){--a:270deg}.mx-burst b:nth-of-type(8){--a:315deg}
+@keyframes mx-ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+@keyframes mx-fling{from{transform:rotate(var(--a,0deg)) translateY(-10px);opacity:1}to{transform:rotate(var(--a,0deg)) translateY(-38px) scaleY(.3);opacity:0}}
+.mx-tag{left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 52px);transform:translateX(-50%);max-width:calc(100% - 28px);padding:12px 22px;border-radius:999px;background:var(--ground);color:#fff;box-shadow:0 12px 40px #0006,0 0 0 2px var(--tint);font:400 1.3rem/1.2 var(--display);text-align:center;pointer-events:none;animation:mx-tag 2.6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes mx-tag{0%{opacity:0;transform:translate(-50%,-26px) scale(.86)}12%{opacity:1;transform:translate(-50%,3px) scale(1.03)}18%,84%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+.mx-ring.flare{animation:mx-pop .7s cubic-bezier(.2,.8,.3,1)}.mx-ring.flare::after{content:'';position:absolute;inset:0;border:3px solid var(--kd);border-radius:50%;animation:mx-ripple 1.1s ease-out .1s both}
+@keyframes mx-pop{35%{transform:scale(1.24) rotate(-8deg)}65%{transform:scale(.96) rotate(3deg)}}
+.mx-moment{inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:linear-gradient(var(--s0),var(--s1) 45%,var(--s2) 72%,var(--s3) 86%);cursor:pointer;animation:mx-fade .35s ease-out backwards}
+.mx-moment>div{position:relative;z-index:1;padding:calc(env(safe-area-inset-top) + 9vh) 26px 0;text-align:center;text-shadow:0 1px 18px #0b1c3f73}
+.mx-moment small{font:600 1rem 'Hanken Grotesk',sans-serif;color:#fff;animation:mx-up .6s .25s backwards}
+.mx-moment.mx-moment>div>h2{margin:6px auto 8px;max-width:17em;font:300 clamp(2.3rem,10.5vw,4.4rem)/1.05 var(--display);letter-spacing:-.03em;color:#fff;overflow-wrap:anywhere;text-wrap:balance;animation:mx-up .7s .35s cubic-bezier(.2,.8,.3,1) backwards}
+.mx-moment p{margin:0;font:500 1.05rem/1.4 'Hanken Grotesk',sans-serif;color:#fff;animation:mx-up .6s .55s backwards}
+.mx-moment>button{position:absolute;z-index:1;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);min-height:46px;padding:10px 26px;border:0;border-radius:999px;background:#fff;color:#12343a;font:600 1rem 'Hanken Grotesk',sans-serif;animation:mx-fade .5s 1.6s backwards}
+.mx-moment svg{position:absolute;pointer-events:none;left:50%;bottom:0;translate:-50% 0;width:max(390px,55.5vh);height:auto;aspect-ratio:390/520;max-width:none;overflow:visible}
+.mx-moment .hill{animation:mx-swell .9s cubic-bezier(.2,.8,.3,1) backwards}
+.mx-moment .mount{transform-box:fill-box;transform-origin:50% 100%;animation:mx-grow-up .9s cubic-bezier(.2,.9,.25,1.05) backwards}
+.disc{fill:#fff3cf}.halo{fill:#ffe9b8;opacity:.32}.rays{stroke:#fff3cf;stroke-width:2.4;stroke-linecap:round;opacity:.75;animation:mx-turn 40s linear infinite}
+:root[data-light=night] .mx-moment .sun .disc{fill:#eef1ff}:root[data-light=night] .mx-moment .sun .halo{fill:#c3cdff;opacity:.2}:root[data-light=night] .mx-moment .sun .rays{display:none}
+.sun{animation:mx-sunup 1.5s .5s cubic-bezier(.2,.8,.3,1) backwards}
+.number{fill:#7a3b12;font:400 44px var(--display);text-anchor:middle;letter-spacing:-.03em;animation:mx-fade .5s 1.5s backwards}
+.day{transform-box:fill-box;transform-origin:center;animation:mx-day .6s calc(.35s + var(--i)*.17s) cubic-bezier(.2,.9,.3,1.3) backwards}
+.steps{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:.1 7;stroke-linecap:round;opacity:.6}
+.trail{fill:none;stroke:#ffd98a;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;animation:mx-draw 1.7s .7s cubic-bezier(.45,.05,.3,1) backwards}
+.pole{stroke:#fff;stroke-width:2.6;stroke-linecap:round;transform-origin:0 0;animation:mx-pole .3s 2.3s backwards}
+.unfurl{transform-origin:0 -35px;animation:mx-unfurl .6s 2.5s cubic-bezier(.2,.9,.3,1.4) backwards}
+.cloth{fill:var(--tint);stroke:#fff;stroke-width:1.2;transform-origin:0 -35px;animation:mx-wave 1.6s 3s ease-in-out infinite alternate}
+.thread{fill:none;stroke:#fff;stroke-width:1;opacity:.45;stroke-dasharray:1;animation:mx-draw 1.8s .5s ease-in-out backwards}
+.bird{fill:#fff;transform-box:fill-box;transform-origin:50% 60%;animation:mx-flap .9s calc(var(--i)*-.17s) ease-in-out infinite alternate}
+.mx-sky .bird{fill:#fffdf6;opacity:.95}
+.fly{animation:mx-arrive 1.4s calc(var(--i)*.05s) cubic-bezier(.2,.8,.3,1) backwards,mx-hover 7s calc(1.4s + var(--i)*.4s) ease-in-out infinite alternate}
+.star{fill:#fff6d8;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 4px #ffeec0);animation:mx-day .7s calc(var(--i)*.09s) cubic-bezier(.2,.9,.3,1.3) backwards,mx-twinkle 3.4s calc(1s + var(--i)*.37s) ease-in-out infinite}
+.mx-sky .twinkle{animation:mx-twinkle 4.2s calc(var(--i)*.6s) ease-in-out infinite}
+.mx-sky .shooting{stroke:#fff;stroke-width:1.6;stroke-linecap:round;opacity:0;animation:mx-shoot 17s 4s linear infinite}
+.mx-rise{animation:mx-sunup 1.5s cubic-bezier(.2,.8,.3,1) backwards}
+.mx-glow{transform-box:fill-box;transform-origin:center;animation:mx-breathe 7s ease-in-out infinite alternate}
+.mx-sky .swell{animation:mx-swell .8s calc(var(--i)*.09s) cubic-bezier(.2,.8,.3,1) backwards}
+.grow{transform-box:fill-box;transform-origin:50% 100%;animation:mx-grow-up .75s calc(var(--i)*.07s) cubic-bezier(.2,.9,.25,1.05) backwards}
+.flag{transform-box:fill-box;transform-origin:0 50%;animation:mx-wave 1.8s calc(var(--i)*-.31s) ease-in-out infinite alternate}
+.mx-arc .block{stroke-dasharray:1 2;animation:mx-draw 1s .5s cubic-bezier(.45,.05,.3,1) backwards}
+@keyframes mx-fade{from{opacity:0}}
+@keyframes mx-up{from{opacity:0;transform:translateY(18px)}}
+@keyframes mx-swell{from{transform:translateY(46px)}}
+@keyframes mx-grow-up{from{transform:scaleY(.25);opacity:0}}
+@keyframes mx-sunup{from{transform:translateY(120px);opacity:0}}
+@keyframes mx-turn{to{transform:rotate(360deg)}}
+@keyframes mx-day{from{transform:scale(0);opacity:0}}
+@keyframes mx-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mx-pole{from{transform:scaleY(0)}}
+@keyframes mx-unfurl{from{transform:scaleX(0)}}
+@keyframes mx-wave{from{transform:skewY(-5deg)}to{transform:skewY(6deg) scaleX(.93)}}
+@keyframes mx-flap{to{transform:scaleY(.35)}}
+@keyframes mx-arrive{from{transform:translate(-90px,70px) scale(.3);opacity:0}}
+@keyframes mx-hover{to{transform:translate(14px,-7px)}}
+@keyframes mx-twinkle{50%{opacity:.25}}
+@keyframes mx-breathe{to{transform:scale(1.12)}}
+@keyframes mx-shoot{0%{opacity:0;transform:translate(0,0)}.6%{opacity:.9}3.4%{opacity:0;transform:translate(-190px,71px)}100%{opacity:0;transform:translate(-190px,71px)}}
+/* Page furniture */
+.mx-day-date h1{animation:mx-up .4s cubic-bezier(.2,.8,.3,1) backwards}
+.tick path{stroke-dasharray:30;animation:mx-tick .3s ease-out backwards}@keyframes mx-tick{from{stroke-dashoffset:30}}
+.mx-gauge i,.meter i,.mx-year-line .gone{transform-origin:0 50%;animation:mx-fill .8s .15s cubic-bezier(.2,.8,.3,1) backwards}@keyframes mx-fill{from{transform:scaleX(0)}}
+.gantt i{transform-origin:0 50%;animation:mx-fill .6s .15s cubic-bezier(.2,.8,.3,1) backwards}
+.mx-ring circle.on{animation:mx-ring .8s cubic-bezier(.2,.8,.3,1) backwards}@keyframes mx-ring{from{stroke-dasharray:0 100}}
+.mx-week button[aria-pressed=true] b{animation:mx-pop .45s cubic-bezier(.2,.8,.3,1)}
+.mobilenav [aria-current] svg{animation:mx-pop .45s cubic-bezier(.2,.8,.3,1)}
+.toast{animation:mx-toast .4s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes mx-toast{from{opacity:0;translate:0 24px}}
+.sheet[open]{animation:mx-sheet .34s cubic-bezier(.2,.8,.3,1) backwards}.sheet.sheet-compact[open]{animation-name:mx-sheet-up}.sheet[open]::backdrop{animation:mx-fade .3s backwards}
+@keyframes mx-sheet{from{transform:translateX(60px);opacity:0}}@keyframes mx-sheet-up{from{transform:translateY(70px);opacity:0}}
+.atlas-hud .studio button:not(:disabled):active,.sheet button:not(:disabled):active{scale:.97}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-32.png?v=eb810cc08952">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/meridian-64.png?v=50abd636dbf8">
@@ -21533,17 +21607,167 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       const at = (dx, dy) => (x + dx * half).toFixed(1) + " " + (top + dy * h).toFixed(1);
       return mx(
         "g",
-        { key: i, className: p.id ? "mx-peak" : void 0, onClick: p.id ? () => open(p.id) : void 0 },
+        { key: p.id || i, className: p.id ? "mx-peak grow" : "grow", style: { "--i": i }, onClick: p.id ? () => open(p.id) : void 0 },
         mx("path", { className: "rock", fill: "color-mix(in srgb,var(--h2) " + Math.round(100 - i / Math.max(1, rows.length - 1) * 75) + "%,var(--h4))", d: "M" + at(-1, 1.03) + "L" + at(-0.42, 0.46) + "L" + at(-0.3, 0.42) + "L" + at(0, 0) + "L" + at(0.22, 0.3) + "L" + at(0.36, 0.34) + "L" + at(1, 1.03) + "Z" }),
         mx("path", { fill: "color-mix(in srgb,#fff 88%,var(--s1))", d: "M" + at(0, 0) + "L" + at(-0.2, 0.28) + "L" + at(-0.07, 0.22) + "L" + at(0.03, 0.3) + "L" + at(0.1, 0.2) + "L" + at(0.17, 0.235) + "Z" }),
         mx("path", { fill: "#06202a", opacity: 0.17, d: "M" + at(0, 0) + "L" + at(0.22, 0.3) + "L" + at(0.36, 0.34) + "L" + at(1, 1.03) + "L" + at(0.1, 1.03) + "L" + at(-0.05, 0.6) + "Z" }),
         p.id && mx("path", { stroke: "#fff", strokeWidth: 1.6, d: "M" + x + " " + top + "v-24" }),
-        p.id && mx("path", { fill: p.tint, stroke: "#fff", strokeWidth: 0.8, d: "M" + x + " " + (top - 24) + "l16 5.5-16 6.5z" }),
+        p.id && mx("path", { className: "flag", style: { "--i": i }, fill: p.tint, stroke: "#fff", strokeWidth: 0.8, d: "M" + x + " " + (top - 24) + "l16 5.5-16 6.5z" }),
         p.id && mx("text", { x, y: top - 31 }, p.number)
       );
     });
   }
-  function MxSky({ tab, blocks, today, peaks, open }) {
+
+  // ---- Moments ---------------------------------------------------------------
+  // Movement that answers a saved change: a spark for one task, a tag for a list, a full sky for the big ones.
+  var mxStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches, mxTap = null;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest?.("button");
+    if (el) mxTap = { box: el.getBoundingClientRect(), tint: getComputedStyle(el).getPropertyValue(el.closest(".mx-ring,.mx-repeat-rows") ? "--kd" : "--ac"), at: Date.now() };
+  }, true);
+  // Inside an open panel the page behind is inert, so anything on top has to live in that panel.
+  function mxFloat(name2, html = "") {
+    const el = document.createElement("div");
+    el.className = name2;
+    el.innerHTML = html;
+    (document.querySelector("dialog[open]") ?? document.body).append(el);
+    if (el.showPopover) {
+      el.popover = "manual";
+      el.showPopover();
+    }
+    return el;
+  }
+  function mxSpark(box, tint) {
+    if (mxStill()) return;
+    const x = box.left + box.width / 2, y = box.top + box.height / 2, orb = document.querySelector(".mx-orb")?.getBoundingClientRect();
+    const seen = orb && orb.bottom > 0 && !document.querySelector("dialog[open]"), tx = seen ? orb.left + orb.width / 2 : x + 30, ty = seen ? orb.top + orb.height / 2 : y - 220;
+    const burst = mxFloat("mx-burst", "<i></i>" + "<b></b>".repeat(8));
+    burst.style.cssText = "left:" + x + "px;top:" + y + "px;--tint:" + (tint || "#ffd98a");
+    setTimeout(() => burst.remove(), 800);
+    [0, 70, 140].forEach((delay, i) => {
+      const dot = mxFloat("mx-spark");
+      const at = (t) => {
+        const cx = x + (tx - x) * 0.15 + 70 - i * 26, cy = Math.min(y, ty) + (y - ty) * 0.2, u = 1 - t;
+        return "translate(" + (u * u * x + 2 * u * t * cx + t * t * tx).toFixed(1) + "px," + (u * u * y + 2 * u * t * cy + t * t * ty).toFixed(1) + "px) scale(" + (1.1 - i * 0.28 - t * 0.35).toFixed(2) + ")";
+      };
+      dot.animate(Array.from({ length: 13 }, (_, k) => ({ transform: at(k / 12), opacity: k === 12 ? seen ? 0.9 : 0 : 1 })), { duration: 760, delay, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" }).onfinish = () => {
+        dot.remove();
+        if (seen && !i) document.querySelector(".mx-glow")?.animate([{ transform: "scale(1)" }, { transform: "scale(1.45)", opacity: 1, offset: 0.35 }, { transform: "scale(1)" }], { duration: 900, easing: "ease-out" });
+      };
+    });
+  }
+  function mxTag(words, tint) {
+    const el = mxFloat("mx-tag");
+    el.setAttribute("role", "status");
+    el.style.setProperty("--tint", tint);
+    el.textContent = words;
+    setTimeout(() => el.remove(), 2600);
+  }
+  var mxRays = (n, from, to) => Array.from({ length: n }, (_, i) => "<path d='M0 " + -from + "V" + -(i % 2 ? to : to * 0.82) + "' transform='rotate(" + 360 / n * i + ")'/>").join("");
+  // The scenes are drawn 390 wide around x = 195, and run on past both edges for wide screens.
+  function mxScene(kind, count) {
+    const dark = document.documentElement.dataset.light === "night", dice = mxDice(97), wide = 2600;
+    const hill = (y, amp, phase, fill, k = 90) => "<path class='hill' fill='" + fill + "' transform='translate(-1105 0)' d='" + mxHill(wide, y, amp, phase, k) + "'/>";
+    const sun = (x, y, big) => "<g transform='translate(" + x + " " + y + ")'><g class='sun'><g class='rays'>" + mxRays(24, big * 1.45, big * 2.5) + "</g><circle class='halo' r='" + big * 1.9 + "'/><circle class='disc' r='" + big + "'/></g></g>";
+    const birds = (n, y) => Array.from({ length: n }, (_, i) => {
+      const bx = 195 + (dice() - 0.5) * 290, by = y + dice() * 110, k = 0.7 + dice() * 0.7;
+      return "<g transform='translate(" + bx.toFixed(0) + " " + by.toFixed(0) + ") scale(" + k.toFixed(2) + ")'><g class='fly' style='--i:" + i + "'><path class='bird' d='" + mxBird + "'/></g></g>";
+    }).join("");
+    const stars = (n, y) => {
+      const at = Array.from({ length: n }, (_, i) => [195 + (n > 1 ? i / (n - 1) - 0.5 : 0) * 260, y + dice() * 120]);
+      return "<path class='thread' pathLength='1' d='M" + at.map((p) => p.map((v) => v.toFixed(0)).join(" ")).join("L") + "'/>" + at.map(([sx, sy], i) => "<g transform='translate(" + sx.toFixed(0) + " " + sy.toFixed(0) + ")'><path class='star' style='--i:" + i + "' d='" + mxStar + "'/></g>").join("");
+    };
+    let art;
+    if (kind === "summit") {
+      art = sun(262, 118, 34) + "<path class='hill' fill='var(--h1)' transform='translate(-1105 0)' d='" + mxRidge(wide, 330, 90, 9, 70) + "'/>" + "<g class='mount'><path fill='var(--h3)' d='M-70 560L62 330L92 316L195 120L238 196L262 204L460 560Z'/><path fill='color-mix(in srgb,#fff 90%,var(--s1))' d='M195 120L150 206L172 190L190 216L206 188L226 206L236 194Z'/><path fill='#06202a' opacity='.18' d='M195 120L238 196L262 204L460 560H214L188 300Z'/></g>" + "<path class='trail' pathLength='1' d='M96 452C150 440 214 424 206 396S126 372 136 344S214 318 204 288S164 262 174 238S198 200 195 128'/><path class='steps' d='M96 452C150 440 214 424 206 396S126 372 136 344S214 318 204 288S164 262 174 238S198 200 195 128'/>" + "<g transform='translate(195 121)'><path class='pole' d='M0 0V-46'/><g class='unfurl'><path class='cloth' d='M0 -46C10 -52 18 -40 34 -45V-24C18 -19 10 -31 0 -25Z'/></g></g>" + hill(452, 12, 1, "var(--h4)") + hill(486, 9, 4, "var(--ground)");
+    } else if (kind === "streak") {
+      const n = Math.min(7, count);
+      art = "<path class='steps' d='M52 300Q195 60 338 300'/>" + Array.from({ length: n }, (_, i) => {
+        const t = n > 1 ? i / (n - 1) : 0.5, u = 1 - t, sx = u * u * 64 + 2 * u * t * 195 + t * t * 326, sy = u * u * 282 + 2 * u * t * 76 + t * t * 282, last = i === n - 1;
+        return "<g transform='translate(" + sx.toFixed(0) + " " + sy.toFixed(0) + ")'><g class='day' style='--i:" + i + "'>" + (last ? "<g class='rays'>" + mxRays(16, 27, 42) + "</g>" : "") + "<circle class='halo' r='" + (last ? 32 : 24) + "'/><circle class='disc' r='" + (last ? 19 : 14) + "'/></g></g>";
+      }).join("") + hill(360, 22, 1.4, "var(--h2)") + hill(412, 16, 3, "var(--h3)") + hill(452, 12, 1, "var(--h4)") + hill(486, 9, 4, "var(--ground)");
+    } else {
+      const n = Math.max(3, Math.min(kind === "day" ? 24 : 12, count));
+      art = sun(195, 250, kind === "count" ? 62 : 50) + (kind === "count" ? "<text class='number' x='195' y='266'>" + count + "</text>" : "") + (dark ? stars(Math.min(n, 14), 30) : birds(n, 40)) + hill(330, 24, 1.4, "var(--h1)") + hill(376, 20, 2.2, "var(--h2)") + hill(416, 16, 3, "var(--h3)") + hill(452, 12, 1, "var(--h4)") + hill(486, 9, 4, "var(--ground)");
+    }
+    return "<svg viewBox='0 0 390 520' aria-hidden='true'>" + art + "</svg>";
+  }
+  var mxMomentEnd = null;
+  function mxMoment({ kind, count = 0, small, title, facts, tint }) {
+    mxMomentEnd?.();
+    const el = mxFloat("mx-moment", "<div role='status'><small></small><h2></h2><p></p></div>" + mxScene(kind, count) + "<button type='button'>Carry on</button>");
+    el.style.setProperty("--tint", tint || "#ffab74");
+    el.querySelector("small").textContent = small;
+    el.querySelector("h2").textContent = title;
+    el.querySelector("p").textContent = facts;
+    const key = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      end();
+    };
+    const end = () => {
+      if (mxMomentEnd !== end) return;
+      mxMomentEnd = null;
+      clearTimeout(timer);
+      document.removeEventListener("keydown", key, true);
+      if (mxStill()) return el.remove();
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: "forwards" }).onfinish = () => el.remove();
+    };
+    const timer = setTimeout(end, 6500);
+    mxMomentEnd = end;
+    document.addEventListener("keydown", key, true);
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      end();
+    });
+  }
+  function mxTally(plan, day2) {
+    const repeats = repeatsFor(plan, day2).map((x) => x.task).filter((t) => isRepeatToday(t, day2)), once = plan.tasks.filter((t) => t.done && !t.repeat && t.completedOn === day2);
+    const showed = (d) => plan.tasks.some((t) => t.done && t.completedOn === d) || plan.routines.some((r) => r.days.includes(d));
+    let run = 0;
+    while (run < 400 && showed(addDays(day2, -run))) run++;
+    return { repeats, run, open: homeTasks(plan, day2).filter((t) => !t.repeat).length + repeats.filter((t) => !t.done).length, done: once.length + repeats.filter((t) => t.done).length, all: plan.tasks.filter((t) => t.done).length };
+  }
+  // Called once a change is saved. Only the biggest thing that just happened gets a moment.
+  function mxCheer(was, now, day2) {
+    const a = mxTally(was, day2), b = mxTally(now, day2), tap = mxTap && Date.now() - mxTap.at < 4e3 ? mxTap : null, many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+    const old = new Map(was.projects.map((p) => [p.id, p])), top = now.projects.find((p) => p.done && old.get(p.id) && !old.get(p.id).done);
+    const moment = (m) => setTimeout(() => mxMoment(m), tap && !mxStill() && !top ? 620 : 0);
+    if (b.all > a.all && tap) mxSpark(tap.box, tap.tint);
+    if (top) {
+      const done = now.tasks.filter((t) => t.project === top.id && t.done).length, early = top.end ? distance(realDay(), top.end) : 0;
+      return moment({ kind: "summit", tint: paint(top)["--accent"], small: "Summit reached", title: top.title, facts: [done ? many(done, "task") + " finished" : "", early > 0 ? many(early, "day") + " early" : top.end && !early ? "right on the day" : ""].filter(Boolean).join(", ") || "Project complete" });
+    }
+    const staged = now.projects.find((p) => {
+      const q = old.get(p.id);
+      return q && (p.stages ?? []).filter((s2) => s2.done).length > (q.stages ?? []).filter((s2) => s2.done).length && p.stages.length === (q.stages ?? []).length;
+    });
+    if (staged) {
+      const n = staged.stages.filter((s2) => s2.done).length;
+      if (tap) mxSpark(tap.box, tap.tint);
+      return mxTag(n === staged.stages.length ? "Every stage done" : "Stage " + n + " of " + staged.stages.length + " done", paint(staged)["--accent"]);
+    }
+    if (b.all <= a.all || day2 !== realDay()) return;
+    const passed = [10, 25, 50, 100, 250, 500, 1e3, 2500].find((n) => a.all < n && b.all >= n);
+    if (a.open && !b.open && b.done > 2) return moment({ kind: "day", count: b.done, small: "Day complete", title: "All " + b.done + " done", facts: b.run > 1 ? many(b.run, "day") + " in a row with something finished" : "Nothing left on today's list" });
+    if (b.run > a.run && [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365].includes(b.run)) return moment({ kind: "streak", count: b.run, small: "Streak", title: b.run + " days in a row", facts: "Something finished every day" });
+    if (passed) return moment({ kind: "count", count: passed, small: "Milestone", title: passed + " tasks finished", facts: "Counted across your whole plan" });
+    const group = taskGroups.find((g) => {
+      const mine = b.repeats.filter((t) => t.repeat.group === g);
+      return mine.length > 1 && mine.every((t) => t.done) && a.repeats.some((t) => t.repeat.group === g && !t.done);
+    });
+    if (!group) return;
+    mxTag(group + " done for today", mxKinds[group][0]);
+    requestAnimationFrame(() => {
+      const ring = [...document.querySelectorAll(".mx-rings button")].find((el) => el.querySelector("b")?.textContent === group)?.querySelector(".mx-ring");
+      if (!ring || mxStill()) return;
+      ring.classList.add("flare");
+      setTimeout(() => ring.classList.remove("flare"), 1400);
+    });
+  }
+  var mxBird = "M-9 -3Q-4 -7 0 0Q4 -7 9 -3Q4 -4 0 2Q-4 -4 -9 -3Z", mxStar = "M0 -7Q.8 -.8 7 0Q.8 .8 0 7Q-.8 .8 -7 0Q-.8 -.8 0 -7Z";
+  function MxSky({ tab, blocks, today, peaks, open, done }) {
     const [{ now, sun }, setNow] = (0, import_react_mx.useState)(mxPaintSky), [w, setW] = (0, import_react_mx.useState)(() => document.documentElement.clientWidth);
     (0, import_react_mx.useEffect)(() => {
       const tick = () => setNow(mxPaintSky()), size = () => setW(document.documentElement.clientWidth), n = setInterval(tick, 3e4);
@@ -21569,14 +21793,14 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     const night = (now > sun.noon ? now - sun.set : now + 1440 - sun.set) / (1440 - sun.set + sun.rise);
     const part = (now - sun.rise) / (sun.set - sun.rise), arch = (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, v)));
     // Only Home draws the real path. Elsewhere the sun crosses the clear part of the sky beside the title.
-    const [x, y] = up && home ? at(now) : up ? climb ? [w * (0.76 + 0.17 * part), 132 - 46 * arch(part)] : [w * ((wide ? 0.5 : 0.6) + (wide ? 0.26 : 0.16) * part), wide ? 104 : 32] : home || climb ? [w * (0.62 + 0.3 * night), (home ? 170 : 128) - 40 * arch(night)] : [w * ((wide ? 0.52 : 0.6) + (wide ? 0.24 : 0.16) * night), wide ? 104 : 32];
+    const [x, y] = up && home ? at(now) : up ? climb ? [w * (0.8 + 0.12 * part), 104 - 22 * arch(part)] : [w * ((wide ? 0.5 : 0.6) + (wide ? 0.26 : 0.16) * part), wide ? 104 : 32] : climb ? [w * (0.8 + 0.12 * night), 104 - 22 * arch(night)] : home ? [w * (0.62 + 0.3 * night), 170 - 40 * arch(night)] : [w * ((wide ? 0.52 : 0.6) + (wide ? 0.24 : 0.16) * night), wide ? 104 : 32];
     const star = mxDice(77), tree = mxDice(41), many = Math.round(w / 6);
     return mx(
       "div",
       { className: "mx-sky", "data-low": !home && !climb || void 0, "aria-hidden": "true" },
       mx(
         "svg",
-        { height: h, viewBox: "0 0 " + w + " " + h },
+        { key: home ? "home" : climb ? "climb" : "low", height: h, viewBox: "0 0 " + w + " " + h },
         mx(
           "defs",
           null,
@@ -21586,16 +21810,24 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         ),
         dark && mx("g", { fill: "#fff" }, Array.from({ length: many }, (_, i) => {
           const sx = star() * w, sy = star() * land, r = 0.4 + star() * 0.9, o = 0.25 + star() * 0.55;
-          return (sy > 150 || sx > w * (wide ? 0.45 : 0.9)) && mx("circle", { key: i, cx: sx, cy: sy, r, opacity: o });
+          return (sy > 150 || sx > w * (wide ? 0.45 : 0.9)) && mx("circle", { key: i, cx: sx, cy: sy, r: i % 5 ? r : r + 0.4, opacity: o, className: i % 5 ? void 0 : "twinkle", style: i % 5 ? void 0 : { "--i": i % 7 } });
         })),
         mx("g", { className: "clouds", fill: "url(#mx-cloud)" }, [[0.22, 0.45, 150], [0.76, 0.36, 190], [0.52, 0.66, 210]].map(([cx, cy, rx], i) => mx("ellipse", { key: i, cx: w * cx, cy: land * cy + 20, rx: wide ? rx * 1.7 : rx, ry: 17 }))),
-        mx("circle", { cx: x, cy: y, r: up ? 92 : 62, fill: "url(#mx-glow)" }),
-        mx("circle", { cx: x, cy: y, r: up ? 18 : 12, fill: up ? "#fff3cf" : "#eef1ff" }),
-        mx("path", { fill: home || climb ? "var(--h1)" : "color-mix(in srgb,var(--h3) 75%,var(--h2))", d: mxRidge(w, land + 14, home ? 58 : climb ? 40 : 26, 9, wide ? 74 : 40) }),
+        dark && (home || climb) && mx("path", { className: "shooting", d: "M" + w * 0.98 + " 70l-70 26" }),
+        mx("g", { className: "mx-rise" }, mx("circle", { className: "mx-glow", cx: x, cy: y, r: up ? 92 : 62, fill: "url(#mx-glow)" }), mx("circle", { className: "mx-orb", cx: x, cy: y, r: up ? 18 : 12, fill: up ? "#fff3cf" : "#eef1ff" })),
+        // Every finished item today adds a bird by day, or a star at night.
+        home && (() => {
+          const spot = mxDice(up ? 23 : 61);
+          return Array.from({ length: Math.min(done, 18) }, (_, i) => {
+            const bx = w * (wide ? 0.42 + spot() * 0.52 : 0.5 + spot() * 0.46), by = (up ? wide ? 90 : 128 : wide ? 80 : 118) + spot() * (wide ? 130 : 80), k = 0.62 + spot() * 0.5;
+            return mx("g", { key: (up ? "b" : "s") + i, transform: "translate(" + bx.toFixed(1) + " " + by.toFixed(1) + ") scale(" + k.toFixed(2) + ")" }, up ? mx("g", { className: "fly", style: { "--i": i } }, mx("path", { className: "bird", d: mxBird })) : mx("path", { className: "star", style: { "--i": i }, d: mxStar }));
+          });
+        })(),
+        mx("path", { className: "swell", style: { "--i": 0 },  fill: home || climb ? "var(--h1)" : "color-mix(in srgb,var(--h3) 75%,var(--h2))", d: mxRidge(w, land + 14, home ? 58 : climb ? 40 : 26, 9, wide ? 74 : 40) }),
         climb ? mx(MxPeaks, { w, base: h - 32, peaks, open, wide }) : [
-          mx("path", { key: "a", fill: home ? "var(--h2)" : "var(--h3)", d: mxHill(w, land + 34, 11, 1.1, wide ? 90 : 46) }),
+          mx("path", { key: "a", className: "swell", style: { "--i": 1 }, fill: home ? "var(--h2)" : "var(--h3)", d: mxHill(w, land + 34, 11, 1.1, wide ? 90 : 46) }),
           home && mx("rect", { key: "b", y: land - 50, width: w, height: 110, fill: "url(#mx-mist)" }),
-          mx("path", { key: "c", fill: home ? "var(--h3)" : "color-mix(in srgb,var(--h3) 45%,var(--h4))", d: mxHill(w, land + (home ? 62 : 48), 11, 3, wide ? 120 : 60) })
+          mx("path", { key: "c", className: "swell", style: { "--i": 2 }, fill: home ? "var(--h3)" : "color-mix(in srgb,var(--h3) 45%,var(--h4))", d: mxHill(w, land + (home ? 62 : 48), 11, 3, wide ? 120 : 60) })
         ],
         mx("path", { fill: "var(--h4)", d: mxHill(w, h - (home ? 74 : climb ? 40 : 14), climb ? 4 : 8, 5, wide ? 140 : 70) }),
         home && mx("g", { fill: "var(--ground)" }, Array.from({ length: Math.round(w / 13) }, (_, i) => {
@@ -21603,7 +21835,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
           return mx("path", { key: i, d: "M" + tx.toFixed(1) + " " + (ty - th).toFixed(1) + "l" + (th * 0.28).toFixed(1) + " " + th.toFixed(1) + "h" + (-th * 0.56).toFixed(1) + "z" });
         })),
         mx("path", { fill: "var(--ground)", d: mxHill(w, h - (home ? 56 : climb ? 14 : 6), home ? 5 : 3, 2, wide ? 160 : 80) }),
-        home && mx("g", { className: "mx-arc" }, mx("path", { className: "line", d: path(180, 1380) }), blocks.map((b) => mx("path", { key: b.id, className: "block" + (today && b.start <= now && b.end > now ? " on" : ""), d: path(b.start, b.end) })), today && !up && mx("circle", { cx: at(now)[0], cy: at(now)[1], r: 4.5, fill: "#ffe9bd" }))
+        home && mx("g", { className: "mx-arc" }, mx("path", { className: "line", d: path(180, 1380) }), blocks.map((b) => mx("path", { key: b.id, className: "block" + (today && b.start <= now && b.end > now ? " on" : ""), pathLength: 1, d: path(b.start, b.end) })), today && !up && mx("circle", { cx: at(now)[0], cy: at(now)[1], r: 4.5, fill: "#ffe9bd" }))
       )
     );
   }
@@ -21630,7 +21862,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       mx(
         "div",
         { className: "mx-day-head" },
-        mx("label", { className: "mx-day-date" }, mx("h1", null, mxWeekday(day2)), mx("p", null, fmt(day2, true), day2.slice(0, 4) !== today.slice(0, 4) && ", " + day2.slice(0, 4), mx(ChevronDown, { size: 14 })), mx("input", { type: "date", "aria-label": "Planning date", min: "1900-01-01", max: "2199-12-31", value: day2, onChange: (e) => e.target.value && setDay(e.target.value) })),
+        mx("label", { className: "mx-day-date" }, mx("h1", { key: day2 }, mxWeekday(day2)), mx("p", null, fmt(day2, true), day2.slice(0, 4) !== today.slice(0, 4) && ", " + day2.slice(0, 4), mx(ChevronDown, { size: 14 })), mx("input", { type: "date", "aria-label": "Planning date", min: "1900-01-01", max: "2199-12-31", value: day2, onChange: (e) => e.target.value && setDay(e.target.value) })),
         mx(
           "div",
           { className: "mx-day-steps" },
@@ -22445,6 +22677,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         setRev(data.revision);
         setPlan(next);
         setNote(message);
+        if (mode !== "undo") mxCheer(before, next, day2);
         return true;
       } catch (e) {
         setErr(e.message || "Save failed. Retry your change.");
@@ -22623,7 +22856,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       return mx(
         "div",
         { key: t.id, className: "taskrow mx-task" + (t.done ? " checked" : ""), style: p ? paint(p) : t.repeat ? { "--accent": mxKinds[t.repeat.group][0] } : void 0 },
-        mx("button", { className: "checkbtn", disabled: busy || !ready || conflict, "aria-label": (t.done ? "Reopen " : "Complete ") + t.title, onClick: () => toggleTask(t) }, t.done && mx(Check, { size: 14 })),
+        mx("button", { className: "checkbtn", disabled: busy || !ready || conflict, "aria-label": (t.done ? "Reopen " : "Complete ") + t.title, onClick: () => toggleTask(t) }, t.done && mx(Check, { size: 14, className: "tick" })),
         mx(
           "div",
           null,
@@ -22765,7 +22998,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: overview ? "No upcoming project targets this year." : "No open project targets this " + periodName + "." })
     ] });
     return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "atlas-hud", children: [
-      mx(MxSky, { tab, blocks: dayBlocks, today: day2 === realDay(), open: (id) => open({ kind: "project", project: id }), peaks: climbs }),
+      mx(MxSky, { tab, done: completedToday.length + repeatsToday.filter((t) => t.done).length, blocks: dayBlocks, today: day2 === realDay(), open: (id) => open({ kind: "project", project: id }), peaks: climbs }),
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("header", { className: "top", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "top-inner", children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "atlas-brand-group", children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("a", { className: "atlas-return", href: "https://qchamby204.github.io/my-dashboards/", "aria-label": "Back to Atlas", title: "Back to Atlas", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "m3 10 9-7 9 7v10h-6v-7H9v7H3z" }) }) }),
