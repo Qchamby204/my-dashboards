@@ -31,13 +31,16 @@
   if(app==='communication-trainer')for(const control of document.querySelectorAll('.atlas-goal-options button'))labeledIcon(control,/clearly/i.test(control.textContent)?'speech':/confidence/i.test(control.textContent)?'confidence':'listen');
  }
  // The lens follows the existing selected control; it never handles navigation.
- const glassObservers=new WeakMap();let glassPrior=null;
+ const glassObservers=new WeakMap(),glassRetries=new WeakMap();let glassPrior=null;
  const glassKey=n=>n?.id||n?.dataset.pageKey||n?.textContent.trim();
  function glassValues(nav,v){for(const [key,value]of Object.entries(v)){const name='--core-lens-'+key,next=value.toFixed(2)+'px';if(nav.style.getPropertyValue(name)!==next)nav.style.setProperty(name,next);}}
  function glass(nav){
   const selected=nav.querySelector('button[aria-current="page"],button[aria-selected="true"]');
-  if(!selected||!nav.checkVisibility())return;
-  const n=nav.getBoundingClientRect(),b=selected.getBoundingClientRect();if(!b.width||!b.height)return;
+  // A rebuilt or still-animating dock can be unmeasurable for a frame; try again for up to half a second so the lens never stays on the old tab.
+  const later=()=>{const tries=glassRetries.get(nav)||0;if(tries<30){glassRetries.set(nav,tries+1);requestAnimationFrame(scheduleOpening);}};
+  if(!selected||!nav.checkVisibility())return later();
+  const n=nav.getBoundingClientRect(),b=selected.getBoundingClientRect();if(!b.width||!b.height)return later();
+  glassRetries.delete(nav);
   const target={x:b.left-n.left-nav.clientLeft,y:b.top-n.top-nav.clientTop,w:b.width,h:b.height},key=glassKey(selected);
   if(!nav.classList.contains('core-glass-nav')){
    nav.classList.add('core-glass-nav');
@@ -60,13 +63,13 @@
   const m=new DOMMatrixReadOnly(style.transform),w=parseFloat(style.width),h=parseFloat(style.height);
   if(Number.isFinite(w)&&Number.isFinite(h))glassPrior={key:glassKey(selected),width:nav.getBoundingClientRect().width,value:{x:m.m41,y:m.m42,w,h}};
  }
- let openingQueued=false,openingResize,openingChrome=[];
+ let openingQueued=false,openingResize,openingChrome=[],openingRetries=0;
  function opening(){
   openingQueued=false;
   if(root.classList.contains('core-keyboard'))return;
   const header=document.querySelector('.appbar'),nav=document.querySelector('.ledger-nav,.lm-day-dock,#atlas-page-navigation');
-  if(!header||!nav||!nav.checkVisibility())return;
-  glass(nav);
+  if(!header||!nav||!nav.checkVisibility()){if(nav&&openingRetries++<30)requestAnimationFrame(scheduleOpening);return;}
+  openingRetries=0;glass(nav);
   if(openingResize&&(openingChrome[0]!==header||openingChrome[1]!==nav)){openingResize.disconnect();openingChrome=[header,nav];for(const node of openingChrome)openingResize.observe(node);}
   // Chrome owns its measured safe-area clearance. Keeping those live CSS
   // variables avoids retaining pre-stylesheet header or dock measurements.
