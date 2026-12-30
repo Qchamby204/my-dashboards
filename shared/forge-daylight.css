@@ -8,13 +8,13 @@
 /* ── Sky phases. s0 to s3 run from the top of the sky to the horizon; h1 to h4 are the
    hills from far to near; ground is the page below the hills. ─────────────────────── */
 html[data-forge-look="daylight"]{
-  --fd-s0:#5c93c4;--fd-s1:#a9cbdc;--fd-s2:#f6dcae;--fd-s3:#ffc98a;
+  --fd-s0:#3d77ad;--fd-s1:#79a6c8;--fd-s2:#e8c79c;--fd-s3:#f3ae78;
   --fd-h1:#a9b9c0;--fd-h2:#7e9ba0;--fd-h3:#54797a;--fd-h4:#2f5a56;--fd-ground:#173f3c;
   --fd-sun:#fff3cf;--fd-glow:#fff3cf;--fd-sky-ink:#ffffff;--fd-sky-soft:rgba(255,255,255,.86);
   --fd-glass:rgba(255,255,255,.2);--fd-glass-line:rgba(255,255,255,.32);
 }
 html[data-forge-look="daylight"][data-forge-sky="morning"]{
-  --fd-s0:#6d93c9;--fd-s1:#b5c4dc;--fd-s2:#f8d2c0;--fd-s3:#ffbf94;
+  --fd-s0:#4f74ad;--fd-s1:#8d9fc4;--fd-s2:#eab7a2;--fd-s3:#f6a77e;
   --fd-h1:#a6b0c6;--fd-h2:#8191ad;--fd-h3:#5b6d8d;--fd-h4:#3a4d6c;--fd-ground:#22344f;
   --fd-sun:#fff1d6;--fd-glow:#ffe0c0;
 }
@@ -105,7 +105,14 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-fe
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-footer button{min-height:52px!important;border-radius:999px!important;clip-path:none!important;border:0!important;background:var(--fd-glass)!important;color:var(--fd-sky-ink)!important;box-shadow:none!important;font:600 1rem/1.3 var(--neo-font)!important;letter-spacing:0!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-footer .fg-primary{background:#fdf8ee!important;color:#1c2a2f!important;}
 
-/* The week on the sky: a row of days with today ringed, as on Meridian's Home. */
+/* The week and the set count sit on a pane of frosted glass, so they read on any sky. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(.fg-activity,.fg-register){
+  background:rgba(10,24,40,.26)!important;border:0!important;border-radius:22px!important;padding:12px 12px 8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-register{padding-bottom:12px!important;margin-top:18px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-readout{padding:0 4px 4px!important;}
+/* The week: a row of days with today ringed, as on Meridian's Home. */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-activity{margin-top:18px!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-activity-days{gap:4px!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-activity-days li,
@@ -120,6 +127,12 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-ac
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-activity-days li[aria-current] strong,
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-activity-days li[data-state="today"] strong{background:#fdf8ee!important;color:#1c2a2f!important;box-shadow:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-activity-days li::after{display:none!important;}
+
+/* Settings opens on the sky: its title reads in white. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .suite-settings-head{background:transparent!important;box-shadow:none!important;border:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .suite-settings-head :is(h1,p,.suite-settings-title,.suite-settings-app){color:#ffffff!important;text-shadow:0 1px 22px rgba(12,24,48,.22)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .suite-settings-head h1{font-weight:300!important;font-size:clamp(2.4rem,11vw,3.5rem)!important;letter-spacing:-.03em!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .suite-settings-head .suite-settings-done{background:var(--fd-glass)!important;color:#ffffff!important;border:0!important;box-shadow:none!important;}
 
 /* ── Section titles on the ground. ───────────────────────────────────────────────── */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-home-title{color:#ffffff!important;font:400 1.75rem/1.1 var(--neo-font)!important;letter-spacing:-.02em!important;margin:28px 6px 12px!important;}
@@ -157,7 +170,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge
   --neo-ink:#ffffff;--neo-muted:rgba(255,255,255,.8);--neo-faint:rgba(255,255,255,.7);--neo-line:rgba(255,255,255,.16);
   --neo-surface:rgba(255,255,255,.12);--neo-content-surface:rgba(255,255,255,.12);--neo-inset:rgba(255,255,255,.08);--fg-accent:#ffffff;color:#ffffff!important;
 }
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-detail-title,.fg-session-intro,.fg-phase,.fg-session-footer,details){color:#ffffff!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-detail-title,.fg-session-intro,.fg-phase,.fg-session-footer,details){color:#ffffff!important;background:transparent!important;box-shadow:none!important;border-color:rgba(255,255,255,.16)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-detail-title,.fg-session-intro,.fg-phase,.fg-session-footer,details) :is(h1,h2,h3,p,small,span,strong,summary){color:inherit!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-session-intro,.fg-phase,.fg-session-footer) :is(p,small,span){color:rgba(255,255,255,.82)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail-title :is(h1,h2){font:300 clamp(2.25rem,10vw,3.25rem)/1.02 var(--neo-font)!important;letter-spacing:-.03em!important;color:#ffffff!important;}

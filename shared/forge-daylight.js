@@ -16,7 +16,7 @@
   const card = new URLSearchParams(location.search).get('card');
   if (card === 'dark' || card === 'light') { const hold = () => { if (root.dataset.atlasTheme !== card) root.dataset.atlasTheme = card; }; hold(); window.addEventListener('atlas:appearance', hold); new MutationObserver(hold).observe(root, {attributes: true, attributeFilter: ['data-atlas-theme']}); }
   const at = new URLSearchParams(location.search).get('sky');
-  for (const l of document.querySelectorAll('link[rel="stylesheet"][href*="hud-core.css?v=18c2c76539f4"],link[rel="stylesheet"][href*="forge-hud.css?v=9e33f794fd18"]')) l.disabled = true;
+  for (const l of document.querySelectorAll('link[rel="stylesheet"]')) if (/\/(hud-core|forge-hud)\.css/.test(l.getAttribute('href') || '')) l.disabled = true;
 
   /* Sun times for Winnipeg, close enough to set the sky: day length from about 8 h in
      December to 16 h in June, around a solar noon near 12:35 standard time. */
@@ -76,7 +76,7 @@
     if (key === last) return;
     last = key;
     svg.innerHTML =
-      `<defs><linearGradient id="fd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fd-s0)"/><stop offset=".38" stop-color="var(--fd-s1)"/><stop offset=".62" stop-color="var(--fd-s2)"/><stop offset=".8" stop-color="var(--fd-s3)"/></linearGradient>` +
+      `<defs><linearGradient id="fd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fd-s0)"/><stop offset=".46" stop-color="var(--fd-s1)"/><stop offset=".7" stop-color="var(--fd-s2)"/><stop offset=".86" stop-color="var(--fd-s3)"/></linearGradient>` +
       `<filter id="fd-blur" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="22"/></filter><filter id="fd-soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="8"/></filter>` +
       `<linearGradient id="fd-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fd-s2)" stop-opacity="0"/><stop offset="1" stop-color="var(--fd-s2)" stop-opacity=".45"/></linearGradient></defs>` +
       `<rect width="${W}" height="${H}" fill="url(#fd-sky)"/>` +
