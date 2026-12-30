@@ -107,7 +107,7 @@ body{font-family:'Outfit',system-ui,sans-serif;color:#d7dbf0;
 <body>
 <link rel="stylesheet" href="shared/forge-score.css?v=eb288755fac6">
 <link rel="stylesheet" href="shared/forge-heat.css?v=9bfbb8e0bc5b">
-<link rel="stylesheet" href="shared/forge-home.css?v=3308906b8447">
+<link rel="stylesheet" href="shared/forge-home.css?v=3d3d08ab5498">
 <script src="shared/forge-score.js?v=59774af62b48"></script>
 <script src="shared/forge-benchmark.js?v=ca457a88b1ac"></script>
 <script src="shared/forge-progression.js?v=9d46247c4248"></script>
@@ -199,9 +199,6 @@ var SWAPS={
   "Dumbbell diagonal lift": ["Half-kneeling dumbbell diagonal lift"]
 };
 function altsFor(n){ return SWAPS[n]||[]; }
-var PLATES=[45,35,25,10,5,2.5];
-var PLATE_COLOR={45:"#3a6fd8",35:"#f0b73e",25:"#2fd180",10:"#c98bff",5:"#f0683e","2.5":"#9aa2c0"};
-var PLATE_H={45:34,35:30,25:26,10:21,5:16,"2.5":12};
 
 /* ============================================================
    PROGRAM, ordered by exercise-science best practice:
@@ -1002,58 +999,6 @@ function records(){
 }
 
 
-/* ---------- plate calculator ---------- */
-function platesPerSide(total,bar){
-  var per=(total-bar)/2, out=[], rem=per;
-  if(per<=0) return {ok:per===0,plates:[],per:per,rem:rem};
-  PLATES.forEach(function(p){ var n=Math.floor(rem/p+1e-6); if(n>0){ out.push([p,n]); rem-=p*n; } });
-  return {ok:Math.abs(rem)<0.01,plates:out,per:per,rem:rem};
-}
-function plateView(){
-  if(!state.plateOpen) return '';
-  var bar=state.bar, w=state.plateW;
-  var r=platesPerSide(w,bar);
-  var loaded=bar; r.plates.forEach(function(p){ loaded+=p[0]*p[1]*2; });
-  var h='<div class="overlay" role="dialog" aria-modal="true" style="align-items:flex-start;overflow-y:auto"><div class="panel" style="max-width:430px;width:100%;margin:40px 0;padding:20px">';
-  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="eyebrow" style="color:#f0b73e">Plate Calculator</div><div class="cinzel" style="font-size:18px;color:#eef0fb;margin-top:2px">Load per side</div></div><button class="btn" data-act="closeplate" style="padding:8px 16px;border-radius:10px;font-size:12px;color:#0c0e1a;background:linear-gradient(180deg,#f6cf6a,#e2a32f);font-weight:600">Done</button></div>';
-  // bar selector
-  h+='<div class="eyebrow" style="font-size:11px;margin-bottom:7px">Bar</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">';
-  [[45,"Barbell 45"],[25,"EZ / curl 25"]].forEach(function(b){
-    var on=state.bar===b[0];
-    h+='<button class="btn tap" data-act="bar" data-v="'+b[0]+'" style="padding:8px 12px;border-radius:9px;font-size:13px;color:'+(on?"#0c0e1a":"#cfd4ea")+';background:'+(on?"#f0b73e":"rgba(255,255,255,.04)")+';border:1px solid '+(on?"#f0b73e":"rgba(120,130,180,.18)")+';font-weight:'+(on?"600":"400")+'">'+b[1]+'</button>';
-  });
-  h+='</div>';
-  // weight stepper
-  h+='<div class="eyebrow" style="font-size:11px;margin-bottom:7px">Target weight (lbs)</div>';
-  h+='<div style="display:flex;align-items:center;gap:7px;justify-content:center;margin-bottom:16px">';
-  [["-5",-5],["-2.5",-2.5]].forEach(function(s){ h+='<button class="btn tap" data-act="platestep" data-v="'+s[1]+'" style="width:48px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);color:#aab2d0;border:1px solid rgba(120,130,180,.2);font-size:13px;font-weight:700">'+s[0]+'</button>'; });
-  h+='<input class="num" data-act="platew" inputmode="decimal" value="'+w+'" style="width:90px;height:44px;font-size:20px"/>';
-  [["+2.5",2.5],["+5",5]].forEach(function(s){ h+='<button class="btn tap" data-act="platestep" data-v="'+s[1]+'" style="width:48px;height:40px;border-radius:10px;background:#f0b73e;color:#0c0e1a;border:none;font-size:13px;font-weight:700">'+s[0]+'</button>'; });
-  h+='</div>';
-  // result
-  if(r.per<0){ h+='<div style="text-align:center;color:#f0683e;font-size:13px;padding:14px">Target is below the bar weight.</div>'; }
-  else if(r.per===0){ h+='<div style="text-align:center;color:#9aa2c0;font-size:14px;padding:14px">Just the empty bar \u2014 no plates.</div>'; }
-  else {
-    // visual stack (heaviest near bar)
-    h+='<div style="display:flex;align-items:center;justify-content:center;gap:3px;min-height:46px;margin-bottom:8px">';
-    h+='<div style="width:8px;height:8px;border-radius:2px;background:#6f7798"></div><div style="width:30px;height:6px;background:linear-gradient(90deg,#888,#bbb)"></div>';
-    r.plates.forEach(function(p){
-      var col=PLATE_COLOR[p[0]]||"#888", ph=PLATE_H[p[0]]||20;
-      for(var k=0;k<p[1];k++){ h+='<div title="'+p[0]+'" style="width:9px;height:'+ph+'px;border-radius:2px;background:'+col+';box-shadow:0 0 6px '+col+'66"></div>'; }
-    });
-    h+='</div>';
-    // text list
-    var txt=r.plates.map(function(p){ return p[1]+'\u00d7'+p[0]; }).join("  +  ");
-    h+='<div class="mono" style="text-align:center;font-size:14px;color:#eef0fb;font-weight:700">'+txt+'</div>';
-    h+='<div style="text-align:center;font-size:13px;color:#7c84a8;margin-top:6px">per side \u00b7 '+bar+' bar + '+(r.plates.reduce(function(s,p){return s+p[0]*p[1];},0))+' \u00d7 2 = '+loaded+' lbs total</div>';
-    if(!r.ok) h+='<div style="text-align:center;font-size:12.5px;color:#f0683e;margin-top:6px">Not loadable to the exact pound with standard plates \u2014 nearest shown ('+(Math.round(r.rem*10)/10)+' lb/side short).</div>';
-  }
-  h+='</div></div>';
-  return h;
-}
-
-
-
 /* ---------- strength curves ---------- */
 function liftChoices(){
   var counts={};
@@ -1199,7 +1144,7 @@ function finishLive(){
 }
 
 /* ---------- state + render ---------- */
-var state={progressionSettings:{},sessions:[],draft:{},openDay:null,swaps:{},swapOpen:null,plateOpen:false,bar:45,plateW:135,live:null,chartEx:null,prCel:null,order:{},openSections:{}};
+var state={progressionSettings:{},sessions:[],draft:{},openDay:null,swaps:{},swapOpen:null,live:null,chartEx:null,prCel:null,order:{},openSections:{}};
 var app=document.getElementById("app");
 
 function homeTitle(title,sub){
@@ -1279,7 +1224,6 @@ function forgeOverview(st){
     });
     h+=section("cardio","Cardio","#45c8d8",ct.week+" min this week \u00b7 "+hrs.toFixed(1)+" hrs all time",cb);
   }
-  h+='<div class="panel forge-tool-row" style="padding:0;overflow:hidden;margin-top:12px"><button class="btn tap" data-act="plates" style="width:100%;text-align:left;background:transparent;border:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;min-height:44px"><div style="min-width:0;flex:1"><div class="eyebrow">Plate calculator</div><div style="font-size:13px;color:#8089a8;margin-top:3px">Load a gym bar to a target weight</div></div><span style="font-size:19px;flex-shrink:0">\u203a</span></button></div>';
   h+='<div class="mono forge-app-links" style="display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase"><a href="life-ledger.html" style="color:#5d647f;text-decoration:none">Life Ledger</a><span style="color:#f0683e">\u2692 The Forge</span><a href="communication-trainer.html" style="color:#5d647f;text-decoration:none">Communicator</a></div>';
   return h;
 }
@@ -1379,7 +1323,6 @@ function render(){
   }else{
     h+=forgeOverview(st);
   }
-  h+=plateView();
   h+=liveView();
   h+=prCelView();
   app.innerHTML=h;
@@ -1444,7 +1387,6 @@ function importData(file){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
     if(state.prCel){ state.prCel=null; render(); }
-    else if(state.plateOpen){ state.plateOpen=false; render(); }
     else if(state.live && !state.live.hidden){ state.live.hidden=true; saveLive(); render(); }
     else if(state.swapOpen){ state.swapOpen=null; render(); }
   }
@@ -1469,7 +1411,6 @@ function undoToast(msg, restore){
 }
 
 app.addEventListener("click",function(e){
-  if(e.target.classList && e.target.classList.contains("overlay")){ if(state.plateOpen){ state.plateOpen=false; render(); return; } }
   var el=e.target.closest("[data-act]"); if(!el) return;
   var act=el.dataset.act, key=el.dataset.key, id=el.dataset.id;
   if(act==="progression-use"){
@@ -1573,10 +1514,6 @@ app.addEventListener("click",function(e){
   else if(act==="chartex"){ state.chartEx=el.dataset.id; render(); }
   else if(act==="closepr"){ state.prCel=null; render(); }
   else if(act==="hodismiss"){ state.handoff=null; render(); }
-  else if(act==="plates"){ state.plateOpen=true; render(); }
-  else if(act==="closeplate"){ state.plateOpen=false; render(); }
-  else if(act==="bar"){ state.bar=+el.dataset.v; render(); }
-  else if(act==="platestep"){ state.plateW=Math.max(0,Math.round((state.plateW+parseFloat(el.dataset.v))*10)/10); render(); }
 });
 /* live set capture without re-render (keeps input focus for fast entry) */
 app.addEventListener("input",function(e){
@@ -1596,7 +1533,6 @@ app.addEventListener("change",function(e){
   var step=e.target.closest('[data-act="progression-step"]');
   if(step){state.progressionSettings[step.dataset.id]=ForgeProgression.setting(step.value,"");saveProgressionSettings();render();return;}
 
-  var pw=e.target.closest('[data-act="platew"]'); if(pw){ var n=parseFloat(pw.value); state.plateW=isNaN(n)?0:Math.max(0,n); render(); return; }
   var fi=e.target.closest('#importFile'); if(fi&&fi.files&&fi.files[0]){ importData(fi.files[0]); fi.value=""; }
 });
 
