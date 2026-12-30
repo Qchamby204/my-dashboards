@@ -1407,7 +1407,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
  .atlas-hud .top-inner{height:50px}
  .atlas-hud .studio .mx-day{display:flex;min-height:calc(var(--sky-h) - 56px);padding:4px 0 0!important;margin-bottom:12px!important}
  .atlas-hud .mx-day-date h1,.atlas-hud .studio .mx-folio h1,.atlas-hud .builder-masthead h1{font-size:clamp(2.5rem,12.8vw,3.3rem)}
- .atlas-hud .studio .calendar-folio h1{font-size:clamp(2.1rem,10.4vw,2.75rem);white-space:nowrap}
+ .atlas-hud .studio .calendar-folio h1{font-size:clamp(1.75rem,8.8vw,2.5rem);white-space:nowrap}
  .mx-day-steps{flex-wrap:wrap;justify-content:flex-end;width:92px}.atlas-hud .mx-day-steps .mx-back{order:3;width:92px}
  .mx-day-next{display:block!important;margin-left:0!important}
  .atlas-hud .studio .mx-folio{padding:4px 0 0;margin-bottom:14px}
@@ -21554,7 +21554,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         mx("circle", { cx: x, cy: y, r: up ? 92 : 62, fill: "url(#mx-glow)" }),
         mx("circle", { cx: x, cy: y, r: up ? 18 : 12, fill: up ? "#fff3cf" : "#eef1ff" }),
         mx("path", { fill: home || climb ? "var(--h1)" : "color-mix(in srgb,var(--h3) 75%,var(--h2))", d: mxRidge(w, land + 14, home ? 58 : climb ? 40 : 26, 9, wide ? 74 : 40) }),
-        climb ? mx(MxPeaks, { w, base: h - 42, peaks, open, wide }) : [
+        climb ? mx(MxPeaks, { w, base: h - 32, peaks, open, wide }) : [
           mx("path", { key: "a", fill: home ? "var(--h2)" : "var(--h3)", d: mxHill(w, land + 34, 11, 1.1, wide ? 90 : 46) }),
           home && mx("rect", { key: "b", y: land - 50, width: w, height: 110, fill: "url(#mx-mist)" }),
           mx("path", { key: "c", fill: home ? "var(--h3)" : "color-mix(in srgb,var(--h3) 45%,var(--h4))", d: mxHill(w, land + (home ? 62 : 48), 11, 3, wide ? 120 : 60) })
