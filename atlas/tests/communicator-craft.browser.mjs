@@ -79,6 +79,19 @@ try{
  const wins=await studio.evaluate(()=>{const base=CommunicatorMoments.measure(),won=change=>CommunicatorMoments.earned(base,{...base,...change}).map(w=>w.kind);return {none:won({}),rank:won({rank:base.rank+1,reps:base.reps+1}),streak:won({streak:3}),best:CommunicatorMoments.earned({...base,best:{a:70}},{...base,best:{a:81}}).map(w=>[w.kind,w.from,w.value]),lower:CommunicatorMoments.earned({...base,best:{a:70}},{...base,best:{a:70,b:90}}).length};});
  assert.deepEqual(wins,{none:[],rank:['rank','count'],streak:['streak'],best:[['best',70,81]],lower:0});
  await studio.evaluate(()=>{nav('progress');});const medal=studio.locator('.cx-medal').first();assert((await medal.boundingBox()).height>=44);const stored=await records(studio);await medal.click();assert.equal(await studio.locator('.cx-scene').count(),1,'a milestone replays');await studio.keyboard.press('Escape');await studio.locator('.cx-scene').waitFor({state:'detached'});assert.equal(await records(studio),stored,'replaying a milestone writes nothing');
+ // Every category has its own scene, and lights, score changes and the year reel come straight from the records.
+ assert.deepEqual(await studio.evaluate(()=>Object.keys(DEFAULT_TOPICS).filter(k=>!CommunicatorScenes.names.includes(k))),[],'every category has a scene');
+ const facts=await studio.evaluate(()=>{
+  const reps=['2025-11-02','2026-01-05','2026-01-06','2026-01-07','2026-02-03','2026-02-04'].map((d,i)=>({id:'y'+i,date:d+'T17:00:00.000Z',drill:'Explain It Back',skill:'clarity',topic:DEFAULT_TOPICS.sports.items[i],score:50+i*5,scoreOrigin:'assistant'}));
+  S.reps=reps;S.grades=reps.map((r,i)=>({date:r.date,topic:r.topic,overall:r.score,scores:{clarity:5,structure:3+i}}));
+  const one=CommunicatorSpace.lights(),kept=one[0].at.join();S.reps=[...reps,{...reps[0],id:'z',topic:'Something else entirely'}];const two=CommunicatorSpace.lights();S.reps=reps;
+  const html=reviewBody(S.grades.at(-1)),list=CommunicatorYear.chapters(2026);nav('progress');
+  return {lights:[one.length,two.length,two.some(l=>l.at.join()===kept)],years:CommunicatorYear.years(),titles:list.map(c=>c.title),improved:/is-most-improved"><dt>Structure <b>Most improved, up 1</.test(html),from:/data-score="75" data-last="70"/.test(html),empty:CommunicatorYear.chapters(2024).length};
+ });
+ assert.deepEqual(facts,{lights:[6,7,true],years:[2026,2025],titles:['Your 2026','5 conversations','Sports','Every score you earned','Your best: 75','Structure grew most','3 days in a row','January','That was 2026'],improved:true,from:true,empty:0});
+ const reelBefore=await records(studio);await studio.locator('.cy-card .btn').first().click();assert(await studio.locator('.cy-reel').evaluate(n=>n.open&&n.getBoundingClientRect().width===innerWidth&&n.getBoundingClientRect().height===innerHeight),'the reel fills the screen');assert.equal(await studio.locator('.cy-reel [data-go="pause"]').count(),0,'reduced motion never moves on by itself');
+ await studio.waitForTimeout(300);assert.deepEqual(await faint(studio),[],'the reel reads against the sky');for(const n of await studio.locator('.cy-tools button').all()){const b=await n.boundingBox();assert(b.height>=44&&b.width>=44);}
+ for(let i=0;i<8;i++)await studio.locator('.cy-reel [data-go="next"]').click();assert.equal(await studio.locator('.cy-copy h2').innerText(),'That was 2026');await studio.keyboard.press('Escape');await studio.locator('.cy-reel').waitFor({state:'detached'});assert.equal(await records(studio),reelBefore,'the reel writes nothing');
  const samples=await studio.evaluate(()=>{
   S.reps=Array.from({length:9},(_,i)=>({date:'2020-01-'+String(i+1).padStart(2,'0'),score:i*10}));
   S.reps.reverse();S.reps.push({date:'2099-01-01',score:100},{date:'2020-01-09',score:98,scoreOrigin:'automated'});

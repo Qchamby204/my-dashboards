@@ -196,6 +196,36 @@ html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app=
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cx-medal canvas{width:100%;height:112px;pointer-events:none}
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cx-medal:focus-visible{outline:2px solid var(--neo-accent);outline-offset:-2px}
 
+/* Score replay, topic scenes and the year reel. */
+#main .cg-last{stroke:var(--neo-ink);stroke-width:2.4;stroke-linecap:round}
+html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cx-again{display:flex!important;margin:-8px auto 14px!important;min-height:44px}
+#main .cg-dims dt b{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--sun) 24%,var(--disc));color:var(--neo-ink);font-size:.8125rem;font-weight:600}
+#main .cg-dims .is-most-improved i{background:var(--sun)}
+#main .cx-topic-scene{display:block;pointer-events:none}
+#main .cx-topic-scene.is-banner{width:100%;height:clamp(104px,30vw,190px);margin:0 0 14px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 16%,var(--disc)),color-mix(in srgb,var(--sun) 12%,var(--disc)))}
+#main .communication-topic-category{position:relative}
+#main .cx-topic-scene.is-row{position:absolute;right:16px;bottom:10px;width:min(112px,100% - 13rem);height:46px}
+#main .communication-topic-category:has(details[open]) .is-row{display:none}
+html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] dialog.cy-reel{position:fixed;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none;overflow:hidden;color:var(--neo-ink);font-family:var(--neo-font)}
+.cy-sky{position:absolute;inset:0;background:var(--hills) 50% 100%/max(100%,760px) 24vh no-repeat,var(--air),var(--high)}
+.cy-reel::backdrop{background:var(--high)}
+.cy-reel>canvas{position:absolute;inset:0;width:100%;height:100%}
+.cy-bars{position:absolute;z-index:1;inset:calc(14px + env(safe-area-inset-top)) 16px auto;display:flex;gap:5px;max-width:720px;margin:auto}
+.cy-bars i{flex:1;height:4px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--neo-ink) 20%,transparent)}
+.cy-bars b{display:block;height:100%;background:var(--neo-ink);transform:scaleX(0);transform-origin:0 50%}
+html.atlas-neumo .cy-reel .cy-side{position:absolute;top:0;bottom:120px;width:70%;right:0;left:auto;height:auto;margin:0;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;cursor:pointer}
+html.atlas-neumo .cy-reel .cy-side.is-back{left:0;right:auto;width:30%}
+.cy-copy{position:absolute;inset:58% 0 auto;max-height:28%;overflow:hidden auto;padding:0 24px;text-align:center;pointer-events:none}
+.cy-copy h2{margin:0;color:var(--neo-ink);font:400 min(3.4rem,8.8vw,7vh)/1.06 var(--hud-display);letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+.cy-copy p{margin:10px auto 0;max-width:34ch;color:var(--neo-ink);font-size:min(1.15rem,5.6vw,3.4vh + 2px);line-height:1.4;text-wrap:balance;overflow-wrap:anywhere}
+.cy-tools{position:absolute;z-index:1;inset:auto 0 calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 12px}
+html.atlas-neumo .cy-tools button{min-width:64px;min-height:48px;padding:0 16px;border:0!important;border-radius:99px!important;background:var(--bar)!important;box-shadow:0 8px 24px var(--drop)!important;color:var(--neo-ink)!important;font:600 min(1rem,4.4vw) var(--neo-font);cursor:pointer}
+html.atlas-neumo .cy-tools button[data-go="next"]{background:var(--cta)!important;color:var(--cta-ink)!important}
+.cy-tools [hidden]{display:none!important}
+html.atlas-neumo .cy-tools button:disabled{opacity:.45;cursor:default}
+.cy-tools button:focus-visible{outline:2px solid var(--neo-accent);outline-offset:3px}
+@media(max-height:520px){#main .cx-topic-scene.is-banner{height:64px;margin-bottom:8px}.cy-copy{top:56%}.cy-copy p{margin-top:4px;max-width:70ch}.cy-side{bottom:70px}}
+
 #main .cg-map .cg-comet{display:none}
 @media(prefers-reduced-motion:no-preference){
  .cx-cloud{animation:cx-drift 150s linear infinite}
@@ -232,7 +262,13 @@ html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app=
  html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-speak.reclive::before,html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-speak.reclive::after{content:""!important;display:block!important;position:absolute;inset:0;border-radius:inherit;border:2px solid var(--r2);opacity:0;pointer-events:none;animation:cx-speak 2s ease-out infinite}
  html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-speak.reclive::after{animation-delay:1s}
  #main .timer.is-closing{animation:cx-tick 1s ease-in-out infinite}
+ .cy-copy.is-in h2{animation:cx-word .7s .1s cubic-bezier(.2,.9,.2,1) both}
+ .cy-copy.is-in p{animation:cx-up .5s .45s ease both}
+ #main .cx-reveal .cg-dims .is-most-improved i{animation:cx-run 1s ease-out paused backwards;transform-origin:0 50%}
+ #main .cg-dims .is-most-improved.is-lit i{animation-play-state:running!important}
+ #main .cg-dims .is-most-improved.is-lit dt b{animation:cx-glow 1.5s .45s ease-out}
 }
+@keyframes cx-glow{0%{transform:scale(.6);box-shadow:0 0 0 0 var(--sun)}40%{transform:scale(1.1);box-shadow:0 0 22px 6px var(--sun)}100%{box-shadow:0 0 22px 18px transparent}}
 @keyframes cx-drift{0%{transform:translateX(-560px)}100%{transform:translateX(calc(100vw + 160px))}}
 @keyframes cx-mote{0%{opacity:0;transform:translate(0,30px)}25%{opacity:.9}60%{opacity:.35}80%{opacity:.8}100%{opacity:0;transform:translate(46px,-130px)}}
 @keyframes cx-flock{0%{opacity:0;transform:translate(-100px,60px)}3%{opacity:.75}38%{opacity:.75;transform:translate(calc(100vw + 60px),-50px)}39%,100%{opacity:0;transform:translate(calc(100vw + 60px),-50px)}}
