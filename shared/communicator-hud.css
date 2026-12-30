@@ -37,7 +37,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app=
 /* Opening card. The picture comes first, then the title and one main button. */
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature[data-studio]{--signal:#aab6ff!important;--tint:#8ff5e4!important;--cm-ink:#eef2ff;--cm-muted:#b0bbe0;--cm-gold:var(--mint);--cm-face:var(--night);
   position:relative;clip-path:none;overflow:hidden;border:0!important;border-radius:28px!important;box-shadow:none!important;color:#eef2ff!important;
-  background:radial-gradient(ellipse 100% 60% at 50% 0,color-mix(in srgb,var(--sky) 30%,transparent),transparent),var(--night)!important}
+  background:var(--night)!important}
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme="dark"] #main .cm-feature[data-studio]{overflow:visible;background:none!important;border-radius:0!important}
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme="dark"] #main .cm-feature[data-studio]>.cm-feature-rail,html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature[data-studio]>.cm-feature-rail{display:flex!important;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:18px 22px 0;border:0!important;box-shadow:none;background:none!important;color:#b0bbe0!important;font:500 .9375rem/1.4 var(--neo-font)!important}
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature-rail :is(*,.cl-kicker){font:inherit!important;letter-spacing:0!important;color:inherit!important}
@@ -110,6 +110,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app=
 
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-opening-support>details:first-child{border-top:0!important}
 
+html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .atlas-goal-question.atlas-goal-question.atlas-goal-question.atlas-goal-question{background:none!important}
 /* The title already names the module, so its small tag is left out. */
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"]:not([data-atlas-theme="dark"]) #main .communication-module{padding:20px 16px!important}
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .communication-module>.tag{display:none}
@@ -151,7 +152,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app=
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme="dark"] #main :is(.cg-score,.cg-map,.cg-chat){background:none}
 html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme="dark"] #main :is(.cg-score,.cg-map){background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--sky) 46%,transparent),transparent);margin-inline:-20px;border-radius:0}
 @media(forced-colors:active){html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main :is(.btn,.card,.cm-feature){border:1px solid CanvasText!important}}
-@media(prefers-contrast:more){html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main :is(.btn.ghost,.lesson,.cl-stage,.topicitem){border-color:currentColor!important}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .atlas-page-dock.core-glass-nav{border-width:2px!important}}
+@media(prefers-contrast:more){html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature[data-studio][data-studio]{border:2px solid var(--edge)!important;border-radius:28px!important}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"][data-atlas-theme="dark"] #main .cm-feature[data-studio]>:is(.cm-feature-rail,.cm-feature-footer,.cm-feature-body){padding:16px}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main :is(.btn.ghost,.lesson,.cl-stage,.topicitem){border-color:currentColor!important}html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] .atlas-page-dock.core-glass-nav{border-width:2px!important}}
 @media(prefers-reduced-transparency:reduce){html.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] :is(#app,.atlas-suite-header).atlas-suite-header{background:var(--neo-canvas)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* The opening picture takes the room left between the header and the page tabs. */
 @media(max-width:959px){
