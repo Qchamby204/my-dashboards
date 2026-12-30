@@ -68,7 +68,8 @@ try{
  // Every line reads against the sky, hills and cards behind it, in both appearances.
  for(const colorScheme of ['light','dark']){await studio.emulateMedia({colorScheme});await studio.waitForTimeout(100);assert.equal(await studio.locator('meta[name="theme-color"]').getAttribute('content'),colorScheme==='dark'?'#0b3263':'#b4d9f7','the status bar matches the sky');for(const [width,height] of [[393,852],[1280,850]]){await studio.setViewportSize({width,height});for(const view of ['learn','train','topics','progress','dash']){await studio.evaluate(v=>{nav(v);scrollTo({top:0,behavior:'instant'});},view);await studio.waitForTimeout(250);assert.deepEqual(await faint(studio),[],[view,colorScheme,width].join(' ')+' is readable');}}}
  const titleBefore=await studio.locator('.cm-feature-title').first().innerText(),globe=await studio.locator('.cm-feature-art').first().boundingBox();
- for(const [x,y] of [[.35,.35],[.5,.65],[.4,.6],[.6,.7]]){await studio.mouse.click(globe.x+globe.width*x,globe.y+globe.height*y);if(await studio.locator('.cm-feature-title').first().innerText()!==titleBefore)break;}
+ // The points turn with the globe, so walk a grid finer than a point's tap radius until one picks a new topic.
+ search:for(let y=.2;y<=.8;y+=.08)for(let x=.2;x<=.8;x+=.08){await studio.mouse.click(globe.x+globe.width*x,globe.y+globe.height*y);if(await studio.locator('.cm-feature-title').first().innerText()!==titleBefore)break search;}
  assert.notEqual(await studio.locator('.cm-feature-title').first().innerText(),titleBefore,'tapping a point picks its topic');
  // Achievement scenes come only from a save, take the biggest win, and leave the records alone.
  assert.equal(await studio.locator('.cx-scene').count(),0,'opening the page never celebrates');
