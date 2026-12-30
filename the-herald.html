@@ -177,7 +177,7 @@ select option{background:var(--solid);color:var(--text)}
 .climb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--text);stroke-width:1.5}.climb path{vector-effect:non-scaling-stroke;opacity:.2}.climb path+path{opacity:.6}
 .orb{position:absolute;width:42px;height:42px;margin:-21px;border-radius:50%;background:radial-gradient(circle at 38% 34%,var(--orb));box-shadow:0 0 0 8px rgba(var(--glow),.16),0 0 44px 12px rgba(var(--glow),.42)}
 [data-sky=night] .orb{background:radial-gradient(circle at 66% 30%,rgba(120,140,180,.35) 0 11%,transparent 12%),radial-gradient(circle at 36% 62%,rgba(120,140,180,.3) 0 15%,transparent 16%),radial-gradient(circle at 38% 34%,var(--orb))}
-.orb::after{content:"";position:absolute;inset:-60%;border-radius:50%;opacity:0;background:repeating-conic-gradient(rgba(var(--glow),.9) 0 3deg,transparent 3deg 22.5deg);-webkit-mask:radial-gradient(closest-side,transparent 52%,#000 54%,transparent);mask:radial-gradient(closest-side,transparent 52%,#000 54%,transparent)}.orb.full::after{opacity:.55}
+.orb::after{content:"";position:absolute;inset:-68%;border-radius:50%;opacity:0;background:repeating-conic-gradient(rgb(var(--glow)) 0 5deg,transparent 5deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 58%,#000 60%,rgba(0,0,0,.2));mask:radial-gradient(closest-side,transparent 58%,#000 60%,rgba(0,0,0,.2))}.orb.full::after{opacity:1}
 /* A posted piece leaves its card for the sky and lands on its day. */
 .flier{position:fixed;z-index:210;display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;align-items:center;padding:12px 16px 12px 12px;border-radius:20px;background:color-mix(in srgb,var(--k) 30%,var(--solid));color:var(--text);font-weight:600;line-height:1.3;box-shadow:0 18px 50px var(--drop),0 0 44px color-mix(in srgb,var(--k) 34%,transparent),inset 0 1px 0 var(--shine);pointer-events:none}
 .skyweek{position:fixed;z-index:200;left:50%;top:calc(76px + env(safe-area-inset-top));width:min(420px,calc(100vw - 28px));transform:translateX(-50%);padding:14px 12px 10px;border-radius:22px;background:var(--solid);color:var(--text);box-shadow:0 18px 50px var(--drop),inset 0 1px 0 var(--shine);pointer-events:none}.skyweek .week{padding:0;background:none}
@@ -944,7 +944,7 @@ AFTER.home=()=>{
   const to=climbTo(w),from=sunWas??0;cancelAnimationFrame(sunRun);sunSeen?.disconnect();
   if(calm()||from===to){sunWas=to;return sunAt(to);}
   // It waits until you can see it, so a climb is never missed further down the page.
-  sunAt(from);sunSeen=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;sunSeen.disconnect();sunWas=to;
+  sunAt(from);sunSeen=new IntersectionObserver(a=>{if(!a.at(-1).isIntersecting)return;sunSeen.disconnect();sunWas=to;
   const t0=performance.now(),ms=1500,step=now=>{const k=Math.min(1,Math.max(0,(now-t0)/ms)),e=1-(1-k)**3;sunAt(k===1?to:from+(to-from)*e);if(k<1)sunRun=requestAnimationFrame(step);else if(to===1&&from<1)$('.orb')?.animate([{transform:'none'},{transform:'scale(1.35)'},{transform:'none'}],{duration:900,easing:'ease-out'});};sunRun=requestAnimationFrame(step);},{threshold:.6});sunSeen.observe(box);
 };
 /* The moment a piece goes out: its card leaves for the sky and its day lights up. */
