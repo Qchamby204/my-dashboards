@@ -30,12 +30,14 @@
 
   /* ---------- one conversation with Claude ---------- */
   function carry(){const last=S.grades.filter(g=>g.fix?.trim()).at(-1);return last?'<p class="cg-carry"><strong>Work on this today:</strong> '+esc(last.fix)+'</p>':'';}
+  const CHAT=[['Brief','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'],['Explain','M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4'],['Follow-up','M4 5h16v11H11l-4 4v-4H4zM10 9a2 2 0 1 1 2.500 2v1M12.500 14v.1'],['Score','M12 20a8 8 0 1 1 8-8M12 12l4-4M12 12v.1']];
+  const chatRail=at=>'<ol class="cg-chat">'+CHAT.map(([name,d],i)=>'<li class="'+(i<at?'is-done':i===at?'is-next':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+name+'</span></li>').join('')+'</ol>';
   function claudeStep(text){
    const grade=P.reviewOf(curDrill);if(grade)return resultView(grade);
    const sent=!!curDrill.sent,start=claudeLink(sent?'Start a new chat':'Start with Claude',coachPrompt(curDrill),'coach',sent?'ghost':'communication-primary');
    const result='<p>In Claude, copy the message with your result. Then come back and tap Paste result.</p>'+resultBox(sent);
-   return sent?{title:'Bring your score back',body:result,foot:start+button('Copy the prompt','copy-coach','ghost')}
-    :{title:'Practice with Claude',body:carry()+'<p>It all happens in one chat. Claude briefs you, listens while you explain it back, asks a follow-up, then scores you. Reply as many times as you like.</p><div class="cg-row">'+start+'</div><p class="muted cg-under">Tap send when the chat opens. If it opens empty, paste: the prompt is already copied.</p><details class="cg-typed"><summary>I already have a score</summary>'+result+'</details>',foot:''};
+   return sent?{title:'Bring your score back',body:chatRail(3)+result,foot:start+button('Copy the prompt','copy-coach','ghost')}
+    :{title:'Practice with Claude',body:chatRail(0)+'<p>One chat with Claude, from the brief to your score. Reply as many times as you like.</p>'+carry()+'<div class="cg-row">'+start+'</div><p class="muted cg-under">Tap send when the chat opens. If it opens empty, paste: the prompt is already copied.</p><details class="cg-typed"><summary>I already have a score</summary>'+result+'</details>',foot:''};
   }
 
   /* ---------- the five steps, done here ---------- */
@@ -123,16 +125,43 @@
    const idea=bigIdeaOf(topic.text);
    return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span><span>'+esc(DEFAULT_TOPICS[topic.cat]?.name||'Your topic')+'</span></div><h2>'+esc(topic.text)+'</h2><div class="cl-meta"><span>'+(idea?esc(idea.name)+' · '+BIG_IDEA_STEPS[idea.step]:'One chat: brief, explain, get scored')+'</span></div><div class="cl-actions">'+button('Start practice','today')+button('Another topic','reroll','ghost')+'</div></section>';
   }
+  /* The big ideas as one map: each spoke is an idea, and each ring widens the view
+     from the first principle to Winnipeg, Canada and the world. */
+  const ICONS={
+   power:'M4 9.5 12 5l8 4.5M5.5 10v8M10 10v8M14 10v8M18.500 10v8M4 20h16',taxes:'M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 13h6',
+   inequality:'M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z',housing:'M4 11.500 12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5',
+   climate:'M12 3v11M9.500 5.500v8.700a4 4 0 1 0 5 0V5.500a2.500 2.500 0 0 0-5 0M17.500 7H20M17.500 11H20',immigration:'M4 8h16v11H4zM9 8V5h6v3M9 8v11M15 8v11',
+   trade:'M4 8.500h14M14.500 5 18 8.500 14.500 12M20 15.500H6M9.500 12 6 15.500 9.500 19',health:'M12 19.500 5 12.700a4.300 4.300 0 0 1 7-4.900 4.300 4.300 0 0 1 7 4.900zM8.500 13h2l1.500-2.500 1.500 4 1-1.500h1.500'};
+  const RINGS=[38,62,86,110],SHORT=['Principle','Winnipeg','Canada','World'];
+  let ideaId=null;
   function ideasCard(){
    if(!S.catsEnabled.includes('bigideas'))return '';
-   const ideas=bigIdeaProgress(),done=ideas.reduce((n,idea)=>n+idea.done.filter(Boolean).length,0),total=BIG_IDEAS.length*BIG_IDEA_STEPS.length;
-   return '<section class="card cg-ideas"><h2>Big ideas</h2><p class="muted">Start with the first principle, then go local, national and global. '+done+' of '+total+' done.</p><ul>'+ideas.map(idea=>{
-    const count=idea.done.filter(Boolean).length,open=idea.next>-1;
-    return '<li><button type="button" data-guided="idea" data-idea="'+idea.id+'"'+(open?'':' disabled')+'><span class="cg-idea-name">'+esc(idea.name)+'</span><span class="cg-idea-step">'+(open?BIG_IDEA_STEPS[idea.next]+': '+esc(idea.steps[idea.next]):'Path finished')+'</span><span class="cg-dots" role="img" aria-label="'+count+' of 4 steps done">'+idea.done.map(d=>'<i class="'+(d?'is-done':'')+'"></i>').join('')+'</span></button></li>';
-   }).join('')+'</ul></section>';
+   const ideas=bigIdeaProgress(),count=i=>i.done.filter(Boolean).length,done=ideas.reduce((n,i)=>n+count(i),0),total=ideas.length*4;
+   const open=ideas.filter(i=>i.next>-1),pickd=ideas.find(i=>i.id===ideaId)||open.slice().sort((a,b)=>count(b)-count(a))[0]||ideas[0];
+   const spot=(i,r)=>{const a=(i/ideas.length*360-90)*Math.PI/180;return [180+r*Math.cos(a),180+r*Math.sin(a)];},xy=p=>p.map(n=>n.toFixed(1)).join(' ');
+   const spokes=ideas.map((idea,i)=>{
+    const reach=idea.next<0?3:idea.next-1;
+    return '<g class="'+(idea===pickd?'is-picked':'')+'"><path class="cg-spoke" d="M'+xy(spot(i,24))+'L'+xy(spot(i,124))+'"/>'+(reach>=0?'<path class="cg-reach" d="M'+xy(spot(i,24))+'L'+xy(spot(i,RINGS[reach]))+'"/>':'')+
+     RINGS.map((r,n)=>{const [x,y]=spot(i,r);return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(n===idea.next?5:4)+'" class="'+(idea.done[n]?'is-done':n===idea.next?'is-next':'')+'"/>';}).join('')+'</g>';
+   }).join('');
+   return '<section class="card cg-ideas"><h2>Big ideas</h2><p class="muted">Start from the first principle at the centre, then widen out to Winnipeg, Canada and the world.</p>'+
+    '<div class="cg-map"><svg viewBox="0 0 360 360" aria-hidden="true">'+RINGS.map(r=>'<circle class="cg-orbit" cx="180" cy="180" r="'+r+'"/>').join('')+spokes+'<circle class="cg-core" cx="180" cy="180" r="24"/><text x="180" y="179">'+done+'</text><text class="cg-core-of" x="180" y="192">of '+total+'</text></svg>'+
+    ideas.map((idea,i)=>{const [x,y]=spot(i,148);return '<button type="button" data-guided="pick-idea" data-idea="'+idea.id+'" aria-pressed="'+(idea===pickd)+'" aria-label="'+esc(idea.name)+', '+count(idea)+' of 4 steps done" style="left:'+(x/3.6).toFixed(2)+'%;top:'+(y/3.6).toFixed(2)+'%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[idea.id]+'"/></svg></button>';}).join('')+'</div>'+
+    '<div class="cg-idea"><h3>'+esc(pickd.name)+'</h3><ol class="cg-path">'+SHORT.map((name,n)=>'<li class="'+(pickd.done[n]?'is-done':n===pickd.next?'is-next':'')+'"'+(n===pickd.next?' aria-current="step"':'')+'>'+name+(pickd.done[n]?'<span class="cg-sr"> done</span>':'')+'</li>').join('')+'</ol>'+
+    (pickd.next>-1?'<p>'+esc(pickd.steps[pickd.next])+'</p><button type="button" class="btn communication-primary" data-guided="idea" data-idea-start="'+pickd.id+'">Practice this step</button>':'<p>You have finished this path. Pick another idea on the map.</p>')+'</div></section>';
   }
   // Unfinished work still leads the page.
   pageDash=()=>P.recoveryBanner()?oldDash()+ideasCard():todayCard()+ideasCard()+oldDash();
+
+  // Progress leads with Claude's reviews. Slower-moving records fold away.
+  function arrangeProgress(){
+   const main=document.getElementById('main'),cards=[...main.children],card=title=>cards.find(c=>c.classList.contains('card')&&c.querySelector(':scope>h2')?.textContent.startsWith(title));
+   const reviews=card("Claude's reviews"),lead=[...main.querySelectorAll(':scope>.cm-feature')].at(-1);if(reviews&&lead)lead.after(reviews);
+   const quiet=['Consistency','Personal bests','Training volume'].map(card).filter(Boolean);if(!quiet.length)return;
+   const more=document.createElement('details');more.className='card communication-alternatives cg-records';more.innerHTML='<summary>Records and consistency</summary>';main.append(more);more.append(...quiet);
+  }
+  const oldRender=render;
+  render=()=>{oldRender();if(curPage==='progress')arrangeProgress();};
 
   /* ---------- actions ---------- */
   function saveBrief(value){S.prepNotes={...S.prepNotes,[curDrill.topic.text]:value};if(!value.trim())delete S.prepNotes[curDrill.topic.text];Store.set('prepNotes',S.prepNotes);}
@@ -159,7 +188,8 @@
    today(){begin(todayTopic());},
    reroll(){today=chooseTopic(today?.text)||today;render();},
    topics(){nav('topics');},
-   idea(el){const idea=bigIdeaProgress().find(i=>i.id===el.dataset.idea);if(idea?.next>-1)begin({cat:'bigideas',text:idea.steps[idea.next]});}
+   'pick-idea'(el){ideaId=el.dataset.idea;render();document.querySelector('[data-idea="'+ideaId+'"]')?.focus({preventScroll:true});},
+   idea(el){const idea=bigIdeaProgress().find(i=>i.id===el.dataset.ideaStart);if(idea?.next>-1)begin({cat:'bigideas',text:idea.steps[idea.next]});}
   };
   document.addEventListener('click',event=>{
    const link=event.target.closest?.('[data-claude]');
@@ -171,7 +201,7 @@
     return;
    }
    const el=event.target.closest?.('[data-guided]');if(!el||!Object.hasOwn(actions,el.dataset.guided))return;
-   if(['today','reroll','topics','idea'].includes(el.dataset.guided)||guided())actions[el.dataset.guided](el);
+   if(['today','reroll','topics','idea','pick-idea'].includes(el.dataset.guided)||guided())actions[el.dataset.guided](el);
   });
   document.addEventListener('input',event=>{
    const el=event.target;
