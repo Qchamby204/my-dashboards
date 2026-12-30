@@ -9,8 +9,8 @@ const extension=readFileSync(new URL('../../shared/communication-enhancements.js
 
 let uuidSerial=0;
 test('ladder attempts require completion, use verified XP and preserve metadata through reload and backup',()=>{
- const h=boot();assert.equal(h.api.startChallengePractice('clear-point'),true);assert.equal(h.run('curDrill.drill.skill'),'clarity');h.run('curDrill.scores=[4,4,4]');assert.equal(h.run('finishDrill()'),false);assert.equal(h.run('S.reps.length'),0);
- h.run('curDrill.topic.challenge.performed=true');h.localStorage.blockedKey='mc_reps';assert.equal(h.run('finishDrill()'),false);assert.equal(h.run('S.reps.length'),0);assert.equal(h.run('xp()'),0);
+ const h=boot();assert.equal(h.api.startChallengePractice('clear-point'),true);assert.equal(h.run('curDrill.drill.skill'),'clarity');assert.equal(h.run('finishDrill()'),false,'nothing saves without a review');assert.equal(h.run('S.reps.length'),0);
+ h.score();h.localStorage.blockedKey='mc_reps';assert.equal(h.run('finishDrill()'),false);assert.equal(h.run('S.reps.length'),0);assert.equal(h.run('xp()'),0);
  h.localStorage.blockedKey=null;assert.equal(h.run('finishDrill()'),true);assert.equal(h.run('xp()'),10);assert.equal(h.run('S.reps[0].challenge.id'),'clear-point');const payload=h.run('Store.dump()');const restored=boot({records:Object.fromEntries(h.storage)});assert.equal(restored.run('S.reps[0].challenge.performed'),true);assert.equal(h.api.validateBackup(payload).reps[0].challenge.id,'clear-point');
 });
 test('ladder drafts resume without microphone and cannot bypass unlocks or lose existing work',()=>{
@@ -48,7 +48,9 @@ function boot({speech=true,records={}}={}){
   run("uiConfirm=(title,body,label,action)=>{globalThis.importConfirm=action;};uiNote=message=>{globalThis.importMessage=message;};");
   const begin=()=>run("launchDrill(DRILLS.find(d=>d.id==='synthetic'))");
   const fire=(map,name)=>{for(const fn of map.get(name)||[])fn();};
-  return {run,node,begin,storage,localStorage,window,document,engines,api:window.CommunicationImprovements,context,intervals,timeouts,
+  // Claude's reply, pasted into the open practice.
+  const score=(overall=80,goals=[4,4,4])=>{node('gradeBox').value='RESULT\nScore: '+overall+'/100\n'+goals.map((n,i)=>'Goal '+(i+1)+', a goal: '+n+'/5').join('\n')+'\nNext: Add one example.';run("saveGradePaste('gradeBox')");};
+  return {run,node,begin,score,storage,localStorage,window,document,engines,api:window.CommunicationImprovements,context,intervals,timeouts,
     advance(ms,fireTimers=true){now+=ms;if(fireTimers)for(const [id,fn]of [...intervals])if(intervals.has(id))fn();},
     hidden(value){document.hidden=value;fire(events,'visibilitychange');},pagehide(){fire(windowEvents,'pagehide');},
     undo(){node('undoToast').children.find(child=>child.tagName==='BUTTON').click();}};
@@ -186,33 +188,35 @@ test('invalid backups are rejected before writes, while older backups preserve o
 test('a rejected clipboard fallback never reports success',()=>{
   const h=boot();h.run("globalThis.copySucceeded=false;fallbackCopy('Test',()=>{globalThis.copySucceeded=true})");assert.equal(h.run('copySucceeded'),false);
 });
-test('practice keeps transcript and saving visible while optional external grading starts collapsed',()=>{
- const h=boot();h.begin();h.run("curDrill.tx='Keep this transcript'");const html=h.run('drillView()');
- const details=html.match(/<details class="communication-feedback">([\s\S]*?)<\/details>\s*<\/div>\s*<div class="card rubric">/);
- assert(details);assert.match(details[1],/id="gradeBox"/);assert.match(details[1],/copyGradePrompt/);assert(!details[1].includes('id="txBox"'));
- assert.match(html,/aria-label="About dictation and feedback"/);assert.match(html,/Save practice/);assert.match(html,/Keep this transcript/);assert.equal((html.match(/<details\b/g)||[]).length,(html.match(/<\/details>/g)||[]).length);
+test('every practice screen asks Claude for the score and never the person',()=>{
+ const h=boot();h.begin();h.run("curDrill.tx='Keep this transcript'");let html=h.run('drillView()');
+ assert.match(html,/Keep this transcript/);assert.match(html,/id="gradeBox"/);assert.match(html,/Open Claude/);assert.match(html,/<li>Clear point<\/li>/);
+ assert.doesNotMatch(html,/type="range"|[Ss]elf-score|finishDrill\(\)/);
+ h.score(77,[5,4,3]);html=h.run('drillView()');assert.match(html,/77/);assert.match(html,/Clear ending<\/dt><dd>3\/5/);assert.match(html,/Save practice \(\+10 XP\)/);
+ assert.equal((html.match(/<details\b/g)||[]).length,(html.match(/<\/details>/g)||[]).length);
 });
 
+
 test('failed practice saves keep the drill and transcript without granting XP',()=>{
- const h=boot();h.begin();h.run("curDrill.tx='A useful explanation'");h.localStorage.blockedKey='mc_reps';h.run('finishDrill()');
+ const h=boot();h.begin();h.run("curDrill.tx='A useful explanation'");h.score();h.localStorage.blockedKey='mc_reps';h.run('finishDrill()');
  assert.equal(h.run('S.reps.length'),0);assert.equal(h.run('xp()'),0);assert.equal(h.run('curDrill.tx'),'A useful explanation');
 });
 test('refresh restores an unfinished transcript, scores and paused timer',()=>{
- const h=boot();h.begin();h.run("curDrill.tx='Keep my practice';curDrill.scores=[4,3,5];toggleTimer()");h.advance(12500);h.pagehide();
- const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('curDrill?.tx'),'Keep my practice');assert.equal(again.run('curDrill.scores[0]'),4);assert.equal(again.run('timerLeft'),78);assert.equal(again.run('recOn'),false);assert.equal(again.run('timerInt'),null);
+ const h=boot();h.begin();h.run("curDrill.tx='Keep my practice';toggleTimer()");h.advance(12500);h.pagehide();
+ const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('curDrill?.tx'),'Keep my practice');assert.equal(again.run('timerLeft'),78);assert.equal(again.run('recOn'),false);assert.equal(again.run('timerInt'),null);
 });
 
-test('successful practice saves transcript and rubric once, then updates XP and history',()=>{
- const h=boot();h.begin();h.run("curDrill.tx='A clear explanation <literal>';curDrill.scores=[4,4,4]");assert.equal(h.run('finishDrill()'),true);h.run('finishDrill()');
- assert.equal(h.run('S.reps.length'),1);assert.equal(h.run('xp()'),10);assert.equal(h.run('S.reps[0].score'),80);assert.equal(JSON.parse(h.storage.get('mc_reps'))[0].transcript,'A clear explanation <literal>');assert.equal(JSON.parse(h.storage.get('mc_practiceDraft')),null);
+test('successful practice saves transcript and goal scores once, then updates XP and history',()=>{
+ const h=boot();h.begin();h.run("curDrill.tx='A clear explanation <literal>'");h.score();assert.equal(h.run('finishDrill()'),true);h.run('finishDrill()');
+ assert.equal(h.run('S.reps.length'),1);assert.equal(h.run('xp()'),10);assert.equal(h.run('S.reps[0].score'),80);assert.equal(h.run('S.reps[0].rubricScores.join()'),'4,4,4');assert.equal(JSON.parse(h.storage.get('mc_reps'))[0].transcript,'A clear explanation <literal>');assert.equal(JSON.parse(h.storage.get('mc_practiceDraft')),null);
  const html=h.run('pageProgress()');assert.match(html,/Practice saved/);assert.match(html,/Recent practice/);assert.match(html,/A clear explanation &lt;literal&gt;/);assert.doesNotMatch(html,/<h2>Recent reps/);
 });
 test('retry preserves the same practice ID and adds one record after a failed save',()=>{
- const h=boot();h.begin();h.run("curDrill.tx='A clear explanation'");const id=h.run('curDrill.id');h.localStorage.blockedKey='mc_reps';h.run('finishDrill()');h.localStorage.blockedKey=null;h.run('save()');assert.equal(h.run('S.reps.length'),0);h.run('finishDrill()');assert.equal(h.run('S.reps.length'),1);assert.equal(h.run('S.reps[0].id'),id);assert.equal(h.run('xp()'),10);
+ const h=boot();h.begin();h.run("curDrill.tx='A clear explanation'");h.score();const id=h.run('curDrill.id');h.localStorage.blockedKey='mc_reps';h.run('finishDrill()');h.localStorage.blockedKey=null;h.run('save()');assert.equal(h.run('S.reps.length'),0);h.run('finishDrill()');assert.equal(h.run('S.reps.length'),1);assert.equal(h.run('S.reps[0].id'),id);assert.equal(h.run('xp()'),10);
 });
 test('a saved rep with interrupted draft cleanup cannot be logged again after reload',()=>{
- const h=boot();h.begin();h.run("curDrill.tx='A retained transcript'");h.api.rememberPractice();h.localStorage.blockedKey='mc_practiceDraft';h.run('finishDrill()');assert.equal(h.run('S.reps.length'),1);
- const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('curDrill'),null);assert.equal(again.run('xp()'),10);assert.doesNotMatch(again.run('pageDash()'),/Resume practice/);again.run("S.customTopics.push({cat:'custom',text:'Describe a favourite walk'})");again.begin();again.run('finishDrill()');assert.equal(again.run('S.reps.length'),2);
+ const h=boot();h.begin();h.run("curDrill.tx='A retained transcript'");h.score();h.api.rememberPractice();h.localStorage.blockedKey='mc_practiceDraft';h.run('finishDrill()');assert.equal(h.run('S.reps.length'),1);
+ const again=boot({records:Object.fromEntries(h.storage)});assert.equal(again.run('curDrill'),null);assert.equal(again.run('xp()'),10);assert.doesNotMatch(again.run('pageDash()'),/Resume practice/);again.run("S.customTopics.push({cat:'custom',text:'Describe a favourite walk'})");again.begin();again.score();again.run('finishDrill()');assert.equal(again.run('S.reps.length'),2);
 });
 test('Back keeps an unfinished draft and resuming does not start dictation',()=>{
  const h=boot();h.begin();h.run("curDrill.tx='Finish this later';curDrill.gradePaste='Unsubmitted feedback'");h.api.leavePractice();assert.equal(h.run('curDrill'),null);assert.match(h.run('pageTrain()'),/Resume practice/);h.api.resumePractice();assert.equal(h.run('curDrill.tx'),'Finish this later');assert.equal(h.run('recOn'),false);assert.match(h.run('drillView()'),/Unsubmitted feedback/);
@@ -222,8 +226,8 @@ test('starting over and discarding require confirmation before replacing the dra
  h.api.discardPractice();assert(h.run('curDrill'));h.run('importConfirm()');assert.equal(h.run('curDrill'),null);assert.equal(JSON.parse(h.storage.get('mc_practiceDraft')),null);
 });
 test('export and import round-trip unfinished practice; older backups retain it',async()=>{
- const h=boot();h.begin();h.run("curDrill.tx='Draft in backup';curDrill.scores=[5,3,4]");h.api.rememberPractice();const data=JSON.parse(h.run('JSON.stringify(Store.dump())'));assert.equal(data.practiceDraft.tx,'Draft in backup');
- const target=boot();target.context.fileInput={files:[{size:100,text:async()=>JSON.stringify(data)}],value:'selected'};await target.run('importData(fileInput)');target.run('importConfirm()');assert.equal(target.run('curDrill.tx'),'Draft in backup');assert.equal(target.run('curDrill.scores[0]'),5);
+ const h=boot();h.begin();h.run("curDrill.tx='Draft in backup'");h.api.rememberPractice();const data=JSON.parse(h.run('JSON.stringify(Store.dump())'));assert.equal(data.practiceDraft.tx,'Draft in backup');
+ const target=boot();target.context.fileInput={files:[{size:100,text:async()=>JSON.stringify(data)}],value:'selected'};await target.run('importData(fileInput)');target.run('importConfirm()');assert.equal(target.run('curDrill.tx'),'Draft in backup');
  target.context.fileInput={files:[{size:100,text:async()=>JSON.stringify({reps:[]})}],value:'selected'};await target.run('importData(fileInput)');target.run('importConfirm()');assert.equal(target.run('curDrill.tx'),'Draft in backup');
 });
 test('invalid unfinished records are preserved and exportable until confirmed discard',()=>{
@@ -270,7 +274,7 @@ test('daily suggestions work without assessments and prioritise a recent chosen 
   h.run("S.reps[0].nextFocus=''; S.assessments=[{date:'2026-09-07',scores:Object.fromEntries(SKILLS.map(s=>[s.id,0]))}]");
   assert.equal(h.run('trainingSuggestion().skill'),h.run('SKILLS[0].id'));
 });
-test('recent practice suggestions use self-scores after every skill has had a recent turn',()=>{
+test('recent practice suggestions use scores after every skill has had a recent turn',()=>{
   const h=boot();h.run("S.reps=SKILLS.map((s,i)=>({date:'2026-09-07',skill:s.id,score:i===3?20:80}));S.reps.push({date:'2099-01-01',skill:SKILLS[1].id,score:0,nextFocus:'Future entry'})");
   assert.equal(h.run('trainingSuggestion().skill'),h.run('SKILLS[3].id'));
 });
@@ -279,7 +283,7 @@ test('Library source stays attached to draft and saved practice without changing
   const app=boot();app.begin();
   app.run("curDrill.topic.librarySource={kind:'book',id:'b-test',title:'A book',text:'A useful idea'};curDrill.tx='My own explanation';window.CommunicationImprovements.rememberPractice()");
   const saved=app.run('Store.dump()');assert.equal(saved.practiceDraft.topic.librarySource.text,'A useful idea');
-  app.run('finishDrill()');assert.equal(app.run('S.reps.at(-1).librarySource.text'),'A useful idea');
+  app.score();app.run('finishDrill()');assert.equal(app.run('S.reps.at(-1).librarySource.text'),'A useful idea');
   assert.throws(()=>app.run("window.CommunicationImprovements.validateBackup({reps:[{date:new Date().toISOString(),topic:'Idea',skill:'clarity',drill:'Drill',score:60,librarySource:{kind:'book',id:'x',title:'title',text:''}}]})"));
 });
 
@@ -346,12 +350,12 @@ test('opening the page adds new feeds and refreshes a saved bank without writing
 test('no two built-in topics are treated as the same topic',()=>{
  const h=boot();assert.equal(h.run("(()=>{const all=Object.values(DEFAULT_TOPICS).flatMap(v=>v.items).map(topicShape);let n=0;all.forEach((a,i)=>all.slice(0,i).forEach(b=>{if(sameTopic(a,b))n++;}));return n;})()"),0);
 });
-test('a pasted review supplies the saved score, and without one the self-score stands',()=>{
+test('a pasted review supplies the saved score, and without one nothing is saved',()=>{
  const h=boot();h.begin();h.run("curDrill.tx='A short explanation'");
  h.node('gradeBox').value=JSON.stringify({type:'commgrade',drill:'Explain clearly',topic:'Explain a familiar hobby.',overall:58,scores:{clarity:6,structure:5,accuracy:7,coverage:5,conversation:6,reasoning:6},missed:['The cost'],inaccurate:[],strongest:'Clear start',weakest:'No example',fix:'Add one example.'});
  h.run("saveGradePaste('gradeBox')");assert.equal(h.run('S.grades.length'),1);assert.equal(h.run('S.grades[0].topic'),'Explain a familiar hobby');
  h.run('finishDrill()');assert.equal(h.run('S.reps[0].score'),58);assert.equal(h.run('S.reps[0].scoreOrigin'),'assistant');assert.equal(h.run('S.reps[0].rubricScores'),undefined);
- const self=boot();self.begin();self.run('finishDrill()');assert.equal(self.run('S.reps[0].scoreOrigin'),'self');
+ const none=boot();none.begin();none.run("curDrill.tx='Words'");assert.equal(none.run('finishDrill()'),false);assert.equal(none.run('S.reps.length'),0);assert.equal(none.run('curDrill.tx'),'Words');
 });
 test('edition 3 clears outdated topics from a saved bank and keeps hand-written ones and history',()=>{
  const news=boot().run('FEATURED_WEEK.topics.municipal[0]'),gone='Property tax increases vs. service levels';
@@ -372,7 +376,30 @@ test('a score comes back from any reply a phone is likely to paste',()=>{
  assert.deepEqual([full.overall,full.scores.clarity,full.scores.reasoning,full.missed,full.inaccurate,full.fix],[72,8,6,['Cost','Timing'],[],'Name who pays.'],'the latest attempt counts');
  assert.equal(parse('72').overall,72);assert.equal(parse('Your overall score is 81 out of 100.').overall,81);assert.equal(parse('I would give this **68/100**.').overall,68);
  for(const raw of ['','No score yet','Clarity: 7/10','Score: 7/10','Score: 140/100','In 2026, 40 people came.'])assert.equal(parse(raw),null,raw);
- h.begin();h.run("curDrill.tx='Words'");assert.equal(h.run('parseGradePaste(gradePromptText())'),null);assert.equal(h.run("parseGradePaste(coachPrompt('T'))"),null);
+ h.begin();h.run("curDrill.tx='Words'");assert.equal(h.run('parseGradePaste(gradePromptText())'),null);assert.equal(h.run("parseGradePaste(coachPrompt(curDrill))"),null);
+});
+test('goals are scored in order, and one text cannot show stays empty',()=>{
+ const h=boot();h.begin();h.run("curDrill.tx='Words'");
+ for(const prompt of ['gradePromptText()','coachPrompt(curDrill)'])assert.match(h.run(prompt),/Goal 1, Clear point: \[1-5\]\/5\nGoal 2, Useful example/);
+ const goals=raw=>JSON.parse(h.run('JSON.stringify(parseGradePaste('+JSON.stringify(raw)+').goals)'));
+ assert.deepEqual(goals('RESULT\nScore: 70/100\n**Goal 1, One of 5/5 ideas:** 4/5\n- Goal 2 (x): 3.5/5\nGoal 3, y: n/a'),[4,3,null]);
+ assert.deepEqual(goals('Score: 70/100\nGoal 1, x: 5\nGoal 3, y: 9/5'),[5,null,null]);assert.deepEqual(goals('72'),[]);
+ h.score(70,[4,'n/a',5]);h.run('finishDrill()');assert.equal(h.run('S.reps[0].rubricScores'),undefined);assert.equal(h.run('S.grades[0].goals[1].score'),null);
+ h.api.validateBackup(h.run('Store.dump()'));
+});
+test('drafts, scores and trends from before Claude scored everything still work',()=>{
+ const h=boot();h.begin();h.run("curDrill.tx='Earlier words'");h.api.rememberPractice();const draft={...JSON.parse(h.storage.get('mc_practiceDraft')),scores:[4,3,5]};
+ const old=[60,80].map((score,i)=>({id:'o'+i,date:'2026-09-0'+(i+1)+'T12:00:00Z',drill:'Explain clearly',skill:'clarity',topic:'Old '+i,score,rubricScores:[3,3,3],rubricVersion:1,scoreOrigin:'self'})),bytes=JSON.stringify(old);
+ const again=boot({records:{...Object.fromEntries(h.storage),mc_practiceDraft:JSON.stringify(draft),mc_reps:bytes}});again.api.resumePractice();assert.equal(again.run('curDrill.tx'),'Earlier words');
+ assert.equal(again.storage.get('mc_reps'),bytes);assert.deepEqual([...again.api.recentScores().scores],[60,80]);
+ again.score(55);assert.equal(again.run('finishDrill()'),true);assert.deepEqual([...again.api.recentScores().scores],[55]);assert.equal(again.run('S.reps.length'),3);assert.equal(again.api.lastSaved.best,false);
+});
+test('the interruption challenge works from a transcript or entirely in the chat',()=>{
+ const rows=JSON.stringify(JSON.parse(boot().run("JSON.stringify(window.CommunicatorLadderModel.challenges.slice(0,4))")).map((c,i)=>({id:'s'+i,date:'2026-09-0'+(i+1)+'T12:00:00Z',drill:'Skill ladder · '+c.title,skill:c.skill,topic:c.prompt,score:80,rubricScores:[4,4,4],rubricVersion:1,scoreOrigin:'self',challenge:{id:c.id,version:1,performed:true,revealed:false}})));
+ const h=boot({records:{mc_reps:rows}});assert.equal(h.api.startChallengePractice('stay-composed'),true);
+ h.run("curDrill.tx='Words'");assert.equal(h.run('sendPractice()'),false);h.run("curDrill.tx=''");assert.equal(h.run('sendPractice()'),true);
+ assert.match(h.run('coachPrompt(curDrill)'),/Interrupt me with “What would we lose/);h.score(75);assert.equal(h.run('finishDrill()'),true);
+ assert.equal(h.run("window.CommunicatorLadderModel.snapshot(S.reps,'2026-09-08').completed"),5);
 });
 test('an escaped weekly reply still imports',()=>{
  const h=boot();h.node('pasteBox').value=JSON.stringify({municipal:['What is a park worth?']}).replace(/"/g,'&#34;');

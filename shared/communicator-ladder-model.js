@@ -17,14 +17,18 @@
   for(const r of reps||[]){try{validate(r.challenge);}catch{continue;}
    const stamp=new Date(r.date),day=stamp.getFullYear()+'-'+String(stamp.getMonth()+1).padStart(2,'0')+'-'+String(stamp.getDate()).padStart(2,'0');
    if(!r.challenge||!r.id||unique.has(r.id)||!Number.isFinite(Date.parse(r.date))||day>today)continue;
-   const c=get(r.challenge.id),d=drill(c.id),scores=r.rubricScores;
-   if(r.drill!==d.name||r.topic!==c.prompt||r.scoreOrigin!=='self'||r.rubricVersion!==1||!Array.isArray(scores)||scores.length!==c.rubric.length||scores.some(n=>!Number.isInteger(n)||n<1||n>5)||r.score!==Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*20))continue;
+   const c=get(r.challenge.id),d=drill(c.id),scores=r.rubricScores,valid=Array.isArray(scores)&&scores.length===c.rubric.length&&scores.every(n=>Number.isInteger(n)&&n>=1&&n<=5);
+   if(r.drill!==d.name||r.topic!==c.prompt||r.rubricVersion!==1)continue;
+   // Claude gives its own overall score. An earlier self-score is always the mean of its goals.
+   if(r.scoreOrigin==='assistant'?!Number.isFinite(r.score)||r.score<0||r.score>100||scores!==undefined&&!valid:r.scoreOrigin!=='self'||!valid||r.score!==Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*20))continue;
    unique.add(r.id);candidates.push(r);
   }
   candidates.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
-  const earned=new Set();for(const r of candidates){const index=challenges.findIndex(c=>c.id===r.challenge.id),c=challenges[index];if(challenges.slice(0,index).some(c=>!earned.has(c.id)))continue;rows.push(r);if(r.challenge.performed&&(!c.interruption||r.challenge.revealed)&&r.rubricScores.every(n=>n>=4))earned.add(c.id);}
+  // Without goal scores an attempt is kept, but it can't complete a challenge.
+  const meets=(r,c)=>r.challenge.performed&&(!c.interruption||r.challenge.revealed)&&!!r.rubricScores?.every(n=>n>=4);
+  const earned=new Set();for(const r of candidates){const index=challenges.findIndex(c=>c.id===r.challenge.id),c=challenges[index];if(challenges.slice(0,index).some(c=>!earned.has(c.id)))continue;rows.push(r);if(meets(r,c))earned.add(c.id);}
   let preceding=true;
-  const stages=challenges.map(c=>{const attempts=rows.filter(r=>r.challenge.id===c.id),passed=attempts.some(r=>r.challenge.performed&&(!c.interruption||r.challenge.revealed)&&r.rubricScores.every(n=>n>=4)),unlocked=preceding;preceding=preceding&&passed;return {...c,unlocked,passed,best:attempts.length?Math.max(...attempts.map(r=>r.score)):null,latest:attempts.at(-1)||null,attempts:attempts.length};});
+  const stages=challenges.map(c=>{const attempts=rows.filter(r=>r.challenge.id===c.id),reviewed=attempts.filter(r=>r.scoreOrigin==='assistant'),passed=attempts.some(r=>meets(r,c)),unlocked=preceding;preceding=preceding&&passed;return {...c,unlocked,passed,reviewed:reviewed.length>0,best:attempts.length?Math.max(...(reviewed.length?reviewed:attempts).map(r=>r.score)):null,latest:attempts.at(-1)||null,attempts:attempts.length};});
   const completed=stages.filter(s=>s.passed&&s.unlocked).length,next=stages.find(s=>s.unlocked&&!s.passed)||stages.slice().sort((a,b)=>(a.best??0)-(b.best??0))[0];
   return {stages,completed,total:stages.length,next,attempts:rows.length};
  }

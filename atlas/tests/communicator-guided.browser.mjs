@@ -42,8 +42,8 @@ try{
   await p.getByRole('heading',{name:'Bring your score back'}).waitFor();
   await p.reload();await ready();await press('Resume practice');await p.getByRole('heading',{name:'Bring your score back'}).waitFor();
   await shut(href.searchParams.get('q'));await press('Paste result');assert.equal(await p.evaluate(()=>S.grades.length),0,'the prompt itself is not a score');
-  await shut('Good work.\n\n**RESULT**\n**Topic:** Reworded by Claude\n**Score:** 71/100\n**Clarity:** 7/10\n**Missed:** The cost; Who pays\n**Correct:** none\n**Next:** Lead with the example.\n\nWant to try again?');
-  await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/71/);assert(await p.getByText('Who pays').isVisible());assert(await p.getByText('Lead with the example.').isVisible());
+  await shut('Good work.\n\n**RESULT**\n**Topic:** Reworded by Claude\n**Score:** 71/100\n**Goal 1, The main idea came first and was accurate:** 4/5\n**Goal 2, Explained the why with an example:** 2/5\n**Clarity:** 7/10\n**Missed:** The cost; Who pays\n**Correct:** none\n**Next:** Lead with the example.\n\nWant to try again?');
+  await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/71/);assert(await p.getByText('Who pays').isVisible());assert.match(await p.locator('.cg-dims').first().innerText(),/Explained the why with an example\s+2\/5/);assert(await p.getByText('Lead with the example.').isVisible());
   await press('Try it once more');await p.locator('#gradeBox').fill('78');await press('Show my score');assert.match(await p.locator('.cg-score').innerText(),/78/);
   await press('Finish topic (+10 XP)');assert.deepEqual(await p.evaluate(()=>[S.reps.length,S.reps[0].score,S.reps[0].scoreOrigin]),[1,78,'assistant']);
   assert.equal(await p.evaluate(t=>allTopics().some(x=>x.text===t),topic),false);
@@ -59,7 +59,7 @@ try{
   await press('Start speaking');await p.waitForFunction(()=>recOn&&!!timerInt&&/Order lets/.test(curDrill.tx));await press('Stop');
   await step(4,'Review');assert.match(await p.locator('#txBox').inputValue(),/Order lets people plan/);assert.equal(await p.evaluate(()=>recOn||!!timerInt),false);
   await press('Copy review prompt');const prompt=await p.evaluate(()=>window.copied);assert.match(prompt,/people trade some freedom for order/);assert.match(prompt,/Order lets people plan/);
-  await step(5,'Score');await p.reload();await ready();await press('Resume practice');await step(5,'Score');
+  await step(5,'Score');assert.equal(await p.locator('input[type="range"]').count(),0,'nobody scores themselves');await p.reload();await ready();await press('Resume practice');await step(5,'Score');
   await p.evaluate(({topic,fix})=>{window.toPaste='A fair start.\n'+JSON.stringify({type:'commgrade',drill:'Explain It Back',topic,overall:64,scores:{clarity:7,structure:6,accuracy:8,coverage:5,conversation:6,reasoning:6},missed:['Legitimacy'],inaccurate:[],strongest:'Clear.',weakest:'Short.',fix});},{topic:TOPIC,fix:FIX});
   await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/64/);assert(await p.getByText('Legitimacy').isVisible());assert(await p.getByText(FIX).isVisible());await step(5,'Score');
   await press('Finish topic (+10 XP)');
@@ -68,6 +68,14 @@ try{
   assert.equal(await p.evaluate(t=>allTopics().some(x=>x.text===t),TOPIC),false,'the topic does not come back');
   await p.locator('[data-idea="power"]').click();assert.match(await p.locator('.cg .topic').innerText(),/Winnipeg/,'the path moves from the principle to home');
   assert(await p.getByText(FIX).isVisible(),'the last recommendation opens the next practice');
+  // A ladder challenge done entirely in the chat.
+  await p.evaluate(()=>{curDrill=null;Store.set('practiceDraft',null);CommunicationImprovements.startChallengePractice('clear-point');});assert.equal(await p.locator('input[type="range"]').count(),0);
+  const card=p.locator('.card.rubric'),out=p.waitForEvent('popup');await card.getByRole('link',{name:'Open Claude',exact:true}).click();await (await out).close();
+  assert.match(await p.evaluate(()=>window.copied),/one exercise[\s\S]*Goal 3, Ended with why it matters: \[1-5\]\/5/);
+  await shut('RESULT\nScore: 66/100\nGoal 1, a: 4/5\nGoal 2, b: 5/5\nGoal 3, c: 4/5\nNext: Shorter.');await press('Paste result');assert.match(await card.innerText(),/66/);
+  const tight=await card.locator('button:visible,a.btn:visible').evaluateAll(ns=>ns.filter(n=>n.getBoundingClientRect().height<43.5).length);assert.equal(tight,0);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  await press('Save practice (+10 XP)');assert.match(await p.locator('.cl-receipt').innerText(),/Challenge completed/i);
   await ctx.close();console.log('Guided practice passed',width,theme,engine);
  }
  assert.deepEqual(errors,[]);
