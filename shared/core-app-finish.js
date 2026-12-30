@@ -116,6 +116,9 @@
   new MutationObserver(scheduleOpening).observe(root,{attributes:true,attributeFilter:['class','style']});
   if(window.ResizeObserver)openingResize=new ResizeObserver(scheduleOpening);
   window.addEventListener('resize',scheduleOpening,{passive:true});window.addEventListener('load',loaded);window.addEventListener('pageshow',scheduleOpening);document.fonts?.ready.then(scheduleOpening);document.fonts?.addEventListener?.('loadingdone',scheduleOpening);
+  // An entrance animation can move the dock without resizing it; measure again once it settles.
+  const settled=event=>{const nav=document.querySelector('.ledger-nav,.lm-day-dock,#atlas-page-navigation');if(nav&&event.target instanceof Element&&event.target.contains(nav))scheduleOpening();};
+  document.addEventListener('animationend',settled,true);document.addEventListener('transitionend',settled,true);
   document.addEventListener('load',event=>{if(event.target?.tagName==='LINK')loaded();},true);
   document.addEventListener('focusin',keyboard);document.addEventListener('focusout',()=>queueMicrotask(keyboard));
   window.visualViewport?.addEventListener('resize',keyboard,{passive:true});
