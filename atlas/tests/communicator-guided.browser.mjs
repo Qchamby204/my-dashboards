@@ -33,6 +33,8 @@ try{
   assert.equal(await p.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('mc_')).sort())),before,'browsing topics writes nothing');
   // One conversation: a single link out, one paste back.
   const shut=t=>p.evaluate(v=>{window.toPaste=v;},t);
+  // Pinned, because a random pick could be the Winnipeg step the big ideas check needs later.
+  await p.evaluate(()=>CommunicatorGuided.show(allTopics().find(t=>t.cat==='sports')));
   await press('Start practice');const topic=await p.locator('.cg .topic').innerText();
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'the Claude card fits '+width+'px');
   const start=p.getByRole('link',{name:'Start with Claude',exact:true}),href=new URL(await start.getAttribute('href'));
