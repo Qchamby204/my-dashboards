@@ -236,12 +236,13 @@ test('invalid unfinished records are preserved and exportable until confirmed di
 test('streaks and recent history use Winnipeg dates across UTC midnight',()=>{
  const h=boot();h.advance(14*3600000,false);h.run("S.reps=[{date:'2026-09-08T02:00:00Z',drill:'Explain clearly',skill:SKILLS[0].id,topic:'One',score:60},{date:'2026-09-09T02:00:00Z',drill:'Explain clearly',skill:SKILLS[0].id,topic:'Two',score:80}]");assert.equal(h.run('streak()'),2);assert.equal(h.run('activeDays()'),2);assert.equal(h.run('bestByDrill()["Explain clearly"].date'),'2026-09-08');assert.match(h.run('pageProgress()'),/80\/100 · 2026-09-08/);
 });
-test('assessment order is chronological without modifying the imported records',()=>{
- const h=boot();h.run("S.assessments=[{date:'2026-09-08T10:00:00Z',scores:Object.fromEntries(SKILLS.map(s=>[s.id,80]))},{date:'2026-09-01T10:00:00Z',scores:Object.fromEntries(SKILLS.map(s=>[s.id,60]))}]");const before=h.run('JSON.stringify(S.assessments)');assert.equal(h.run('latestScores()[SKILLS[0].id]'),80);assert.equal(h.run('firstScores()[SKILLS[0].id]'),60);h.run('pageProgress()');assert.equal(h.run('JSON.stringify(S.assessments)'),before);
+test('the self check-in is gone while past records keep their XP and stay in backups',()=>{
+ const h=boot();h.run("S.assessments=[{date:'2026-09-08T10:00:00Z',scores:Object.fromEntries(SKILLS.map(s=>[s.id,80]))}]");const before=h.run('JSON.stringify(S.assessments)');
+ assert.equal(h.run('xp()'),25);assert.doesNotMatch(h.run('pageProgress()+pageLearn()+pageDash()'),/check-in|assessment/i);
+ assert.equal(h.run('typeof pageAssess+typeof submitAssess'),'undefinedundefined');assert.equal(h.run('JSON.stringify(S.assessments)'),before);
 });
-test('assessment and lesson failures keep progress unchanged until verified saves',()=>{
- const h=boot();h.run('ASSESS.forEach((q,i)=>curAnswers[i]=4)');h.localStorage.blockedKey='mc_assessments';h.run('submitAssess()');assert.equal(h.run('S.assessments.length'),0);assert.equal(h.run('Object.keys(curAnswers).length'),h.run('ASSESS.length'));h.localStorage.blockedKey=null;h.run('submitAssess()');assert.equal(h.run('xp()'),25);
- const lesson=h.run('CURRICULUM[0].lessons[0].id');h.localStorage.blockedKey='mc_lessonsDone';h.run('doneLesson('+JSON.stringify(lesson)+')');assert.equal(h.run('xp()'),25);h.localStorage.blockedKey=null;h.run('doneLesson('+JSON.stringify(lesson)+')');assert.equal(h.run('xp()'),40);h.run('doneLesson('+JSON.stringify(lesson)+')');assert.equal(h.run('xp()'),25);
+test('lesson failures keep progress unchanged until verified saves',()=>{
+ const h=boot(),lesson=h.run('CURRICULUM[0].lessons[0].id');h.localStorage.blockedKey='mc_lessonsDone';h.run('doneLesson('+JSON.stringify(lesson)+')');assert.equal(h.run('xp()'),0);h.localStorage.blockedKey=null;h.run('doneLesson('+JSON.stringify(lesson)+')');assert.equal(h.run('xp()'),15);h.run('doneLesson('+JSON.stringify(lesson)+')');assert.equal(h.run('xp()'),0);
 });
 
 test('learning continuation reads saved completion without writing or awarding XP',()=>{

@@ -323,15 +323,16 @@
     const box = document.getElementById('ff-rest');
     if (!box) return;
     const r = S()?.rest, show = !!r && (r.left > 0 || r.paused);
-    box.hidden = !show;
+    if (box.hidden !== !show) box.hidden = !show;
     app.querySelector('.forge-focus')?.classList.toggle('is-resting', show);
     if (!show) { lastRest = null; return; }
     const secs = Math.ceil(r.left / 1000), frac = r.total ? Math.max(0, Math.min(1, r.left / (r.total * 1000))) : 0;
     const t = document.getElementById('ff-rest-time'), fg = document.getElementById('ff-ring-fg'), label = document.getElementById('ff-rest-label');
     const text = clk(secs);
-    if (t && t.textContent !== text) t.textContent = text;
-    if (fg) fg.style.strokeDashoffset = String(326.73 * (1 - frac));
-    if (label) label.textContent = r.paused ? 'Rest paused' : secs <= 5 ? 'Get ready' : 'Rest';
+    const put = (el, v) => { if (!el) return; const n = el.firstChild; if (n && n.nodeType === 3 && !n.nextSibling) { if (n.data !== v) n.data = v; } else if (el.textContent !== v) el.textContent = v; };
+    put(t, text);
+    if (fg) { const off = String(326.73 * (1 - frac)); if (fg.style.strokeDashoffset !== off) fg.style.strokeDashoffset = off; }
+    put(label, r.paused ? 'Rest paused' : secs <= 5 ? 'Get ready' : 'Rest');
     lastRest = secs;
   }
   setInterval(() => { if (app.querySelector('.forge-focus')) paintRest(); }, 250);
