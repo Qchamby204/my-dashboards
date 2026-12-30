@@ -88,5 +88,10 @@ try{
  assert.deepEqual(samples,{scores:[20,30,40,50,60,70,80],same:true});
  assert.equal(await studio.locator('.cm-trend circle').count(),7);
  await motion.close();
+ // The score reveal runs once, even while its figure is still rolling.
+ const live=await browser.newContext({viewport:{width:393,height:852},reducedMotion:'no-preference'}),roll=await live.newPage();await live.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true});sessionStorage.setItem('mc_first_light','1');});
+ await roll.goto(origin+'/communication-trainer.html');await ready(roll);
+ await roll.evaluate(()=>{window.seen=0;new MutationObserver(l=>{for(const r of l)for(const n of r.addedNodes)if(n.className==='cx-sparks')seen++;}).observe(document.body,{childList:true});launchDrill(DRILLS.find(d=>d.id==='explainback'),{topic:allTopics()[0]});curDrill.sent=true;render();document.getElementById('gradeBox').value='Score: 84/100';saveGradePaste('gradeBox');});
+ await roll.waitForFunction(()=>window.seen>0);await roll.waitForTimeout(900);assert.equal(await roll.evaluate(()=>window.seen),1,'one burst for one score');assert.equal(await roll.locator('.cg-score strong').innerText(),'84');await live.close();
  console.log(engine+': '+reports.length+' Communicator openings, all investing references, topic editors, draft recovery and saved receipt/history passed');
 }finally{writeFileSync(path.join(out,'craft-report.json'),JSON.stringify(reports,null,2));await browser.close();await new Promise(r=>server.close(r));}

@@ -178,9 +178,10 @@
  let shownScore='';
  function reveal(main){
   const box=main.querySelector('.cg-score');if(!box){shownScore='';return;}
-  const value=box.querySelector('strong')?.textContent||'',id=value+'|'+(typeof curDrill!=='undefined'&&curDrill?curDrill.id:'');
+  // Counted from the rays, because the figure itself rolls while it settles.
+  const value=box.querySelectorAll('.cg-rays path:not(.is-off)').length,id=value+'|'+(typeof curDrill!=='undefined'&&curDrill?curDrill.id:'');
   if(id===shownScore)return;shownScore=id;if(still()||!box.animate)return;
-  const score=Number(value)||0;
+  const score=value;
   let last=null;
   box.querySelectorAll('.cg-rays path').forEach((ray,i)=>{if(i<score)last=ray.animate([{strokeDasharray:'0 60',opacity:0},{strokeDasharray:'52 60',opacity:1,offset:.6},{strokeDasharray:'60 60',opacity:1}],{duration:460,delay:150+i*11,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});});
   box.classList.add('is-revealed');(box.closest('.rubric,.cg,.card')||main).classList.add('cx-reveal');
