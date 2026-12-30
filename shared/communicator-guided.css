@@ -1,6 +1,6 @@
 /* Guided topic practice and the big ideas list. */
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg{padding:0!important;overflow:hidden}
-#main .cg-head{padding:14px clamp(16px,4vw,28px) 20px;background:#151b34;color:#f1f5ff}
+#main .cg-head{padding:14px clamp(16px,4vw,28px) 20px;background:var(--night);color:#f1f5ff}
 #main .cg-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;list-style:none;margin:0 0 8px;padding:0}
 #main .cg-steps li{min-width:0}
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-steps li>:is(span,button){
@@ -9,10 +9,10 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-steps li>:is(
   color:#c2d0ea!important}
 #main .cg-steps li>*>span:first-child{display:grid;place-items:center;width:2.15em;height:2.15em;border:1px solid #8b9ac2;border-radius:50%;font-size:.8125rem}
 #main .cg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#main .cg-steps .is-done>button>span{border-color:#8df6e6;color:#8df6e6}
+#main .cg-steps .is-done>button>span{border-color:#8ff5e4;color:#8ff5e4}
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-steps [aria-current]>span{color:#fff!important;font-weight:700!important}
-#main .cg-steps [aria-current]>span>span:first-child{background:#8df6e6;border-color:#8df6e6;color:#10162b}
-html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-feed{color:#8df6e6!important;font-size:.875rem;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between}
+#main .cg-steps [aria-current]>span>span:first-child{background:#8ff5e4;border-color:#8ff5e4;color:#10162b}
+html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-feed{color:#8ff5e4!important;font-size:.875rem;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between}
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-feed span{color:#c2d0ea!important}
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-head .topic{color:#f1f5ff!important;font-size:clamp(1.3rem,5vw,1.9rem)!important;font-weight:700;line-height:1.2;margin:0;text-wrap:balance;overflow-wrap:anywhere}
 #main .cg-body{padding:20px clamp(16px,4vw,28px) 18px}
@@ -27,9 +27,9 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-head .topic{c
 #main :is(.cg,.rubric) a.btn{display:inline-flex;align-items:center;text-decoration:none}
 #main .cg-label{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:14px 0 6px}
 #main .cg-label label{margin:0}
-#main .cg-carry,#main .cg-fix{padding:12px 14px;border-left:3px solid var(--neo-accent);background:var(--neo-inset);border-radius:0 10px 10px 0}
-#main .cg-fix h3{margin-top:0}
-#main .cg-fix p{margin:0}
+#main .cg-carry{padding:14px 18px;background:var(--neo-inset);border-radius:18px}
+#main .cg-fix h3{margin:0 0 6px;font-size:1rem;color:var(--neo-muted)}
+#main .cg-fix p{margin:0;font:600 clamp(1.35rem,5.8vw,1.7rem)/1.2 var(--hud-display);text-wrap:balance}
 #main :is(.cg-structure,.cg-list){margin:0 0 12px;padding-left:22px}
 #main :is(.cg-structure,.cg-list) li{margin:6px 0}
 #main .cg-cues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:14px 0 0;padding:0}
@@ -51,64 +51,57 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-head .topic{c
 
 /* ---------- design pass, December 30 ---------- */
 /* Dark instruments keep the opening card's colours in both themes. */
-#main :is(.cg-score,.cg-map,.cg-chat){--tint:#8df6e6;--signal:#9baeff;background:radial-gradient(ellipse at 50% 45%,#5c5eac3d,transparent 66%),#0e1428;color:#f1f5ff;border:1px solid #8297ce47;border-radius:16px}
-#main .cg-score{position:relative;display:grid;justify-items:center;padding:18px 12px 16px;margin:4px 0 18px}
-#main .cg-score svg{width:min(210px,64vw);height:auto;fill:none}
-#main .cg-score>p{position:absolute;top:calc(18px + min(105px,32vw));transform:translateY(-50%);margin:0;color:#f1f5ff!important;line-height:1}
-#main .cg-score strong{font:600 clamp(3rem,15vw,3.7rem)/1 var(--hud-display);font-variant-numeric:tabular-nums}
-#main .cg-score>p span{color:#c2d0ea;font-size:.875rem}
-#main .cg-ring-ticks{stroke:#8297ce66;stroke-width:1}
-#main .cg-ring-track{stroke:#8297ce38;stroke-width:9}
-#main .cg-ring-arc{stroke:var(--tint);stroke-width:9;filter:drop-shadow(0 0 5px #8df6e680)}
-#main .cg-ring-marks{stroke:#f1f5ff;stroke-width:2}
-#main .cg-score-note{display:grid;gap:2px;justify-items:center;text-align:center;margin-top:8px}
-#main .cg-score-note b{font:600 1.1rem/1.3 var(--hud-display);color:var(--tint)}
-#main .cg-score-note span{color:#c2d0ea;font-size:.9rem}
+#main :is(.cg-score,.cg-map,.cg-chat){--tint:#8ff5e4;color:#eef2ff}
+#main .cg-score{position:relative;display:grid;justify-items:center;padding:10px 12px 18px;margin:4px 0 18px}
+#main .cg-score svg{width:min(330px,100%);height:auto;fill:none}
+#main .cg-score>:is(svg,p){grid-area:1/1}
+#main .cg-score>p{align-self:center;margin:0;display:grid;justify-items:center;color:#fff!important;line-height:1}
+#main .cg-score strong{font:600 min(5.4rem,21vw)/.9 var(--hud-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#main .cg-score>p span{color:#b0bbe0;font-size:min(.9rem,4.4vw);margin-top:6px}
+#main .cg-rays{stroke-width:2.1;stroke-linecap:round}
+#main .cg-rays .is-off{stroke:#7888d652}
+#main .cg-score-note{display:grid;gap:2px;justify-items:center;text-align:center;margin-top:2px}
+#main .cg-score-note b{font:600 1.3rem/1.3 var(--hud-display);color:var(--tint)}
+#main .cg-score-note span{color:#b0bbe0;font-size:.95rem}
 #main .cg-goals{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px}
 #main .cg-goals li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
 #main .cg-goals b{font-variant-numeric:tabular-nums}
-#main .cg-goals li>i{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-#main .cg-goals i i{height:8px;transform:skewX(-24deg);background:var(--neo-inset);border:1px solid var(--neo-line)}
-#main .cg-goals i .is-on{background:var(--neo-accent);border-color:var(--neo-accent)}
+#main .cg-goals li>i{display:flex;gap:6px;grid-column:1/-1}
+#main .cg-goals i i{width:14px;height:14px;border-radius:50%;background:var(--neo-inset);box-shadow:inset 0 0 0 1px var(--neo-line)}
+#main .cg-goals i .is-on{background:var(--cta)}
 #main .cg-chat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:8px 0 16px;padding:16px 4px 12px}
 #main .cg-chat li{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;font:600 .8125rem/1.3 var(--hud-display);color:#c2d0ea;overflow-wrap:anywhere}
-#main .cg-chat svg{position:relative;z-index:1;box-sizing:border-box;width:44px;height:44px;padding:10px;border-radius:50%;border:1px solid #8297ce80;background:#151b34;fill:none;stroke:#c2d0ea;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#main .cg-chat svg{position:relative;z-index:1;box-sizing:border-box;width:44px;height:44px;padding:10px;border-radius:50%;border:1px solid #aab6ff80;background:#0b1026;fill:none;stroke:#c3ccf5;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #main .cg-chat li+li::before{content:"";position:absolute;top:22px;right:50%;width:100%;height:1px;background:#8297ce80}
 #main .cg-chat :is(.is-done,.is-next)::before{background:var(--tint)}
 #main .cg-chat .is-done svg{border-color:var(--tint);stroke:var(--tint)}
 #main .cg-chat .is-next{color:#f1f5ff}
 #main .cg-chat .is-next svg{background:var(--tint);border-color:var(--tint);stroke:#10162b;box-shadow:0 0 18px -2px var(--tint)}
-#main .cg-map{position:relative;isolation:isolate;aspect-ratio:1;max-width:400px;margin:14px auto 16px;border-radius:50%}
-#main .cg-map>svg{pointer-events:none;display:block;width:100%;height:100%;fill:none}
-#main .cg-orbit{stroke:#8297ce59;stroke-dasharray:2 5}
-#main .cg-spoke{stroke:#8297ce38}
-#main .is-picked .cg-spoke{stroke:#8df6e6a6}
-#main .cg-reach{stroke:var(--tint);stroke-width:2.5;filter:drop-shadow(0 0 3px var(--tint))}
-#main .cg-map g circle{fill:#0e1428;stroke:#8297cecc;stroke-width:1.3}
-#main .cg-map g .is-done{fill:var(--tint);stroke:var(--tint)}
-#main .cg-map g .is-next{stroke:var(--signal);stroke-width:2.2}
-#main .is-picked .is-next{stroke:var(--tint);fill:#8df6e64d}
-#main .cg-core{fill:#151b34;stroke:var(--tint);stroke-width:1.5}
-#main .cg-map text{fill:#f1f5ff;font:600 17px/1 var(--hud-display);text-anchor:middle}
-#main .cg-map .cg-core-of{fill:#c2d0ea;font-size:10px}
-html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button{position:absolute!important;z-index:1;width:44px;height:44px;min-height:0;padding:0!important;margin:-22px 0 0 -22px!important;display:grid;place-items:center;border-radius:50%!important;border:1px solid #8297ce80!important;background:#151b34!important;color:#c2d0ea!important;box-shadow:none!important;cursor:pointer}
-html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button[aria-pressed="true"]{background:#8df6e6!important;border-color:#8df6e6!important;color:#10162b!important;box-shadow:0 0 18px -2px #8df6e6!important}
-#main .cg-map>button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#main .cg-map>button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#main .cg-idea h3{margin:0 0 10px;font-size:1.2rem}
-#main .cg-idea>p{margin:12px 0 14px;font-size:1.05rem;text-wrap:pretty}
+#main .cg-map{position:relative;isolation:isolate;aspect-ratio:400/332;max-width:520px;margin:14px auto 16px}
+#main .cg-map>svg{pointer-events:none;display:block;width:100%;height:100%;fill:none;overflow:visible}
+#main #cg-sky stop{stop-color:var(--sky)}
+#main .cg-orbit{fill:var(--sky);fill-opacity:.07;stroke:#aab6ff;stroke-opacity:.6;stroke-width:1.1}
+#main .cg-map circle{fill:#aab6ff}
+#main .cg-map .is-done{fill:var(--tint)}
+#main .cg-map .is-mine{fill:#0b1026;stroke:var(--tint);stroke-width:2.2}
+#main .cg-map .is-mine:is(.is-done,.is-next){fill:var(--tint)}
+#main .cg-map .is-mine.is-next{filter:drop-shadow(0 0 7px var(--tint))}
+#main .cg-reach{stroke:var(--tint);stroke-width:1.6;opacity:.5}
+#main .cg-map .cg-core{fill:#f2f5ff;filter:drop-shadow(0 0 14px var(--sky-low))}
+html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button{position:absolute!important;z-index:1;min-width:44px;height:44px;min-height:0;padding:0 14px!important;margin:-22px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;color:#d5dcfa!important;font:600 min(.95rem,3.9vw)/1.2 var(--neo-font);white-space:nowrap;cursor:pointer}
+html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button[data-side="c"]{width:max-content;margin:-22px auto 0!important;inset-inline:0!important}
+html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-map>button[aria-pressed="true"]{color:var(--tint)!important;font-size:min(1.15rem,4.8vw)}
+#main .cg-map>button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#main .cg-ask{margin:14px 0 18px!important;font:600 clamp(1.5rem,6.4vw,1.9rem)/1.15 var(--hud-display);letter-spacing:-.01em;text-wrap:balance}
+#main .cg-tally{margin:12px 0 0;text-align:center}
 #main .cg-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
-#main .cg-path li{border-top:3px solid var(--neo-line);padding-top:6px;font-size:min(.8125rem,3.5vw);color:var(--neo-muted);overflow-wrap:anywhere}
-#main .cg-path .is-done{border-color:var(--neo-accent)}
-#main .cg-path .is-next{border-color:var(--neo-accent);border-top-style:dashed;color:var(--neo-ink);font-weight:650}
-@media(prefers-reduced-motion:no-preference){
- #main .is-picked .is-next{animation:cg-pulse 2.4s ease-in-out infinite}
- @keyframes cg-pulse{50%{fill:#8df6e6cc}}
-}
-/* The main action spans the card on a phone. */
-@media(max-width:560px){#main :is(.cg,.rubric,.cg-idea) .btn:is(.communication-primary,[data-guided="idea"]){width:100%;justify-content:center;text-align:center}}
+#main .cg-path li{border-top:2px solid var(--neo-line);padding-top:8px;font-weight:600;font-size:min(.9rem,3.6vw);color:var(--neo-muted)}
+#main .cg-path .is-done{border-color:var(--cta)}
+#main .cg-path .is-next{border-color:var(--cta);color:var(--neo-ink)}
+/* The main action spans the page on a phone. */
+@media(max-width:560px){#main :is(.cg,.rubric,.cg-idea) .btn:is(.communication-primary,[data-guided="idea"]){width:100%;justify-content:center;text-align:center;min-height:56px}}
 @media(min-width:760px){
- #main .cg-ideas{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:0 40px;align-items:center}
+ #main .cg-ideas{display:grid;grid-template-columns:minmax(380px,1.1fr) minmax(0,1fr);gap:0 40px;align-items:center}
  #main .cg-ideas>:is(h2,.muted){grid-column:1/-1}
 }
 /* Progress and supporting cards. */
