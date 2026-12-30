@@ -1,0 +1,159 @@
+/* Life Ledger: the streak flame and the Sunday week recap (shared/ledger-flame.js).
+   Every flicker runs on transform and opacity so an idle page does no drawing work.
+   Reduced motion keeps the finished picture and drops all movement. */
+
+/* ── The flame on Today's opening ─────────────────────────────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .ledger-opening.lf-has-flame{position:relative!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .ledger-opening.lf-has-flame .ledger-day-title{padding-right:92px;}
+html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame{
+  position:absolute!important;right:0;top:2px;width:88px!important;height:128px!important;min-height:0!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;color:#fff!important;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;clip-path:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:2;}
+html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame::before,html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame::after{content:none!important;display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame:focus-visible{outline:2px solid #fff!important;outline-offset:2px;}
+.lf-flame .lf-count,.lf-moment .lf-count{position:absolute;left:0;right:0;bottom:16px;display:flex;align-items:baseline;justify-content:center;gap:4px;line-height:1;pointer-events:none;
+  font-family:'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif;color:#fff;text-shadow:0 1px 8px rgba(10,6,30,.45);}
+.lf-flame .lf-count b,.lf-moment .lf-count b{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.lf-flame .lf-count span,.lf-moment .lf-count span{font-size:.8125rem;font-weight:600;opacity:.85;}
+.lf-flame .lf-note{position:absolute;left:-8px;right:-8px;bottom:0;text-align:center;font:600 .6875rem/1.2 'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif;color:rgba(255,255,255,.82);white-space:nowrap;}
+.lf-flame .lf-note:empty{display:none;}
+
+/* The fire itself: a 64 by 90 box that grows from its base. */
+.lf-fire{position:absolute;left:50%;bottom:48px;width:64px;height:90px;margin-left:-32px;transform:scale(var(--lf-s,1));transform-origin:50% 100%;pointer-events:none;}
+.lf-fire>i{position:absolute;display:block;}
+.lf-fire .lf-l{inset:0;transform-origin:50% 100%;will-change:transform;}
+.lf-fire .lf-l svg{display:block;width:100%;height:100%;overflow:visible;}
+.lf-fire .lf-mid{inset:14% 12% 1% 12%;}
+.lf-fire .lf-core{inset:42% 24% 2% 24%;}
+.lf-fire .lf-glow{left:-55%;right:-55%;top:-10%;bottom:-24%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,50,.62),rgba(255,110,40,.22) 55%,transparent);will-change:opacity,transform;}
+.lf-fire .lf-coal{left:18%;right:18%;bottom:-5px;height:9px;border-radius:50%;background:radial-gradient(closest-side,#ffcf6a,#ff6a1f 55%,rgba(120,30,10,0));}
+.lf-fire .lf-ember{left:calc(50% + var(--x,0px));top:28%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ffd56b;box-shadow:0 0 6px 1px rgba(255,170,60,.9);opacity:0;will-change:transform,opacity;}
+.lf-fire[data-tier="5"] .lf-glow,.lf-fire[data-tier="6"] .lf-glow{background:radial-gradient(closest-side,rgba(255,170,70,.7),rgba(120,180,255,.22) 55%,transparent);}
+.lf-fire[data-tier="6"] .lf-outer svg path{fill:url(#lf-g-outer);}
+.lf-fire[data-lit="waiting"]{opacity:.74;}
+.lf-fire[data-lit="waiting"] .lf-glow{opacity:.45;}
+.lf-fire[data-lit="none"] .lf-glow{opacity:.2;}
+.lf-fire[data-lit="none"] .lf-coal{opacity:.45;filter:grayscale(.6);}
+.lf-spark{position:absolute;left:50%;top:30%;width:5px;height:5px;border-radius:50%;background:#ffe08a;box-shadow:0 0 8px 2px rgba(255,170,50,.9);pointer-events:none;}
+html.lf-holding #app .lf-flame :is(.lf-fire,.lf-count,.lf-note){opacity:0!important;}
+
+@media(prefers-reduced-motion:no-preference){
+  @keyframes lf-a{0%,100%{transform:scale(1,1) skewX(0);}25%{transform:scale(.96,1.05) skewX(-2.5deg);}50%{transform:scale(1.03,.96) skewX(1.5deg);}75%{transform:scale(.98,1.03) skewX(-1deg);}}
+  @keyframes lf-b{0%,100%{transform:scale(1,1) skewX(0);}30%{transform:scale(1.04,.95) skewX(3deg);}60%{transform:scale(.95,1.06) skewX(-2deg);}}
+  @keyframes lf-c{0%,100%{transform:scale(1,1);}50%{transform:scale(.92,1.08);}}
+  @keyframes lf-glow{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.72;transform:scale(.94);}}
+  @keyframes lf-ember{0%{opacity:0;transform:translate(0,0) scale(1);}15%{opacity:1;}100%{opacity:0;transform:translate(var(--x,0px),-70px) scale(.4);}}
+  @keyframes lf-kindle{0%{opacity:0;transform:scale(calc(var(--lf-s,1) * .3));}60%{opacity:1;transform:scale(calc(var(--lf-s,1) * 1.12));}100%{transform:scale(var(--lf-s,1));}}
+  .lf-fire .lf-outer{animation:lf-a 1.7s ease-in-out infinite;animation-delay:var(--lf-phase,0s);}
+  .lf-fire .lf-mid{animation:lf-b 1.15s ease-in-out infinite;animation-delay:var(--lf-phase,0s);}
+  .lf-fire .lf-core{animation:lf-c .8s ease-in-out infinite;animation-delay:var(--lf-phase,0s);}
+  .lf-fire .lf-glow{animation:lf-glow 2.4s ease-in-out infinite;animation-delay:var(--lf-phase,0s);}
+  .lf-fire .lf-ember{animation:lf-ember 2.2s ease-out infinite;animation-delay:var(--d,0s);}
+  .lf-fire[data-lit="waiting"] .lf-l{animation-duration:2.6s;}
+  .lf-fire[data-lit="none"] .lf-core{animation-duration:2.4s;}
+  /* The flame lights once when Today opens; redraws never replay it. */
+  html.ld-arrive #app .lf-flame .lf-fire{animation:lf-kindle 1.1s cubic-bezier(.3,.7,.2,1) .35s both;}
+}
+
+/* ── The moment a save grows the streak ───────────────────────────────────── */
+.lf-moment{position:absolute;z-index:2147483000;pointer-events:none;}
+.lf-moment.lf-center{position:fixed;left:50%;top:28%;width:88px;height:128px;margin-left:-44px;}
+.lf-moment .lf-ring{position:absolute;left:50%;top:38%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:3px solid rgba(255,190,80,.9);opacity:0;}
+.lf-moment .lf-tag{position:absolute;left:50%;bottom:100%;margin-bottom:-2px;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;border-radius:999px;
+  font:700 .875rem/1 'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif;color:#2a1300;background:linear-gradient(180deg,#ffe39a,#ffb347);box-shadow:0 8px 24px rgba(255,120,30,.45);opacity:0;}
+.lf-moment.lf-out{opacity:0;transition:opacity .4s ease;}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes lf-ring{0%{opacity:.95;transform:scale(.4);}100%{opacity:0;transform:scale(3.4);}}
+  @keyframes lf-tag{0%{opacity:0;transform:translate(-50%,14px) scale(.85);}16%{opacity:1;transform:translate(-50%,0) scale(1.05);}24%{transform:translate(-50%,0) scale(1);}82%{opacity:1;}100%{opacity:0;transform:translate(-50%,-10px);}}
+  @keyframes lf-pop{0%{transform:scale(1);}40%{transform:scale(1.35);}100%{transform:scale(1);}}
+  .lf-moment .lf-ring{animation:lf-ring .9s cubic-bezier(.1,.7,.2,1) .45s both;}
+  .lf-moment .lf-ring.b{animation-duration:1.25s;animation-delay:.6s;border-width:1.5px;}
+  .lf-moment .lf-tag{animation:lf-tag 2.2s cubic-bezier(.2,.8,.2,1) .55s both;}
+  .lf-moment .lf-count b{display:inline-block;animation:lf-pop .5s cubic-bezier(.2,.8,.2,1) 1.05s both;}
+}
+
+/* ── Week recap ───────────────────────────────────────────────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo body dialog.lf-recap{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;color:#fff!important;
+  background:linear-gradient(180deg,#141233 0%,#2e2357 34%,#7a3d73 62%,#d9666a 82%,#f6a45c 100%)!important;
+  font-family:'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif!important;}
+html body dialog#lf-recap,html body dialog#lf-recap *{box-shadow:none;}
+html body dialog#lf-recap{outline:0!important;}
+html body dialog#lf-recap :is(button,a):focus{outline:0!important;box-shadow:none!important;}
+html body dialog#lf-recap :is(button,a):focus-visible{outline:2px solid #fff!important;outline-offset:3px!important;}
+dialog.lf-recap::backdrop{background:rgba(6,4,20,.6);}
+dialog.lf-recap .lf-sky{position:absolute;left:0;right:0;bottom:0;height:22%;pointer-events:none;}
+dialog.lf-recap .lf-sky svg{width:100%;height:100%;display:block;}
+dialog.lf-recap .lf-progress{position:absolute;left:16px;right:68px;top:calc(env(safe-area-inset-top,0px) + 18px);display:flex;gap:5px;z-index:2;}
+dialog.lf-recap .lf-progress i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden;}
+dialog.lf-recap .lf-progress b{display:block;height:100%;width:0;background:#fff;border-radius:4px;}
+dialog.lf-recap .lf-progress i[data-state="done"] b{width:100%;}
+dialog.lf-recap.lf-at-summary .lf-progress{opacity:0;}
+html.atlas-neumo.atlas-neumo.atlas-neumo body dialog.lf-recap button{font:inherit!important;cursor:pointer;-webkit-tap-highlight-color:transparent;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo body dialog.lf-recap .lf-close{position:absolute!important;right:10px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;width:48px!important;height:48px!important;min-height:0!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:rgba(255,255,255,.14)!important;color:#fff!important;font-size:1.125rem!important;box-shadow:none!important;}
+dialog.lf-recap .lf-scenes{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 64px) 24px calc(env(safe-area-inset-bottom,0px) + 40px);}
+dialog.lf-recap .lf-scene{width:100%;max-width:420px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+dialog.lf-recap .lf-scene[hidden]{display:none;}
+dialog.lf-recap .lf-kicker{margin:0 0 6px;font-size:1rem;font-weight:600;color:rgba(255,255,255,.78);}
+dialog.lf-recap h2{margin:0 0 18px;font-size:2rem;line-height:1.12;font-weight:800;letter-spacing:-.03em;color:#fff;}
+dialog.lf-recap .lf-big{margin:18px 0 6px;font-size:1.5rem;font-weight:700;}
+dialog.lf-recap .lf-big b{font-size:3.25rem;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+dialog.lf-recap .lf-huge{margin:4px 0 0;line-height:1;}
+dialog.lf-recap .lf-huge b{font-size:6.5rem;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;}
+dialog.lf-recap .lf-sub{margin:4px 0;font-size:1.0625rem;color:rgba(255,255,255,.86);line-height:1.4;}
+dialog.lf-recap .lf-xp{margin:22px 0 8px;font-size:1.75rem;font-weight:800;color:#ffd77a;font-variant-numeric:tabular-nums;}
+dialog.lf-recap .lf-emoji{margin:0 0 6px;font-size:5.5rem;line-height:1.1;}
+dialog.lf-recap .lf-bars{list-style:none;margin:6px 0 0;padding:0;display:flex;gap:8px;align-items:flex-end;height:178px;width:100%;max-width:340px;}
+dialog.lf-recap .lf-bars li{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+dialog.lf-recap .lf-bars li i{display:block;width:100%;height:calc(8px + var(--h) * 118px);border-radius:10px;background:rgba(255,255,255,.18);transform-origin:50% 100%;}
+dialog.lf-recap .lf-bars li[data-on="true"] i{background:linear-gradient(180deg,#ffe49a,#ff9a3c);box-shadow:0 0 18px rgba(255,170,70,.45);}
+dialog.lf-recap .lf-bars li[data-later="true"] i{background:transparent;border:1.5px dashed rgba(255,255,255,.3);}
+dialog.lf-recap .lf-bars li b{font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums;}
+dialog.lf-recap .lf-bars li[data-on="false"] b{opacity:.45;}
+dialog.lf-recap .lf-bars li span{font-size:.75rem;font-weight:600;color:rgba(255,255,255,.75);}
+dialog.lf-recap .lf-stage{position:relative;width:150px;height:170px;margin:8px 0 0;}
+dialog.lf-recap .lf-stage .lf-fire{bottom:14px;width:96px;height:135px;margin-left:-48px;}
+dialog.lf-recap .lf-ring-meter{position:relative;width:132px;height:132px;margin:24px 0 4px;}
+dialog.lf-recap .lf-ring-meter svg{width:100%;height:100%;transform:rotate(-90deg);}
+dialog.lf-recap .lf-ring-meter circle{fill:none;stroke:rgba(255,255,255,.2);stroke-width:11;}
+dialog.lf-recap .lf-ring-meter circle.on{stroke:#ffd35a;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p) * 100);}
+dialog.lf-recap .lf-ring-meter span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.125rem;font-weight:700;}
+dialog.lf-recap .lf-ring-meter span b{font-size:2rem;margin-right:5px;font-variant-numeric:tabular-nums;}
+dialog.lf-recap .lf-summary h2{margin-bottom:8px;}
+dialog.lf-recap .lf-mini{height:84px;margin-bottom:14px;}
+dialog.lf-recap .lf-mini li i{height:calc(5px + var(--h) * 46px);border-radius:6px;}
+dialog.lf-recap .lf-mini li b{display:none;}
+dialog.lf-recap dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin:0 0 20px;}
+dialog.lf-recap dl div{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.12);text-align:left;min-width:0;}
+dialog.lf-recap dt{font-size:.8125rem;color:rgba(255,255,255,.75);margin-bottom:3px;}
+dialog.lf-recap dd{margin:0;font-size:1.125rem;font-weight:700;overflow-wrap:anywhere;}
+dialog.lf-recap .lf-actions{display:flex;gap:10px;width:100%;}
+html.atlas-neumo.atlas-neumo.atlas-neumo body dialog.lf-recap .lf-actions button{flex:1;min-height:52px!important;padding:0 18px!important;border-radius:999px!important;font-weight:700!important;font-size:1rem!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo body dialog.lf-recap .lf-again{background:transparent!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.6)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo body dialog.lf-recap .lf-done{background:#fff!important;color:#2a1640!important;border:0!important;}
+
+@media(prefers-reduced-motion:no-preference){
+  @keyframes lf-rise{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+  @keyframes lf-grow{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+  @keyframes lf-fill{from{width:0;}to{width:100%;}}
+  @keyframes lf-emoji{0%{opacity:0;transform:scale(.3) rotate(-14deg);}60%{opacity:1;transform:scale(1.15) rotate(4deg);}100%{transform:none;}}
+  @keyframes lf-meter{from{stroke-dashoffset:100;}}
+  @keyframes lf-scene{from{opacity:0;}to{opacity:1;}}
+  dialog.lf-recap[open]{animation:lf-scene .45s ease both;}
+  dialog.lf-recap .lf-progress i[data-state="now"] b{animation:lf-fill 2.9s linear both;}
+  dialog.lf-recap .lf-now>*{animation:lf-rise .6s cubic-bezier(.2,.8,.2,1) both;}
+  dialog.lf-recap .lf-now>:nth-child(2){animation-delay:.08s;}
+  dialog.lf-recap .lf-now>:nth-child(3){animation-delay:.16s;}
+  dialog.lf-recap .lf-now>:nth-child(4){animation-delay:.6s;}
+  dialog.lf-recap .lf-now>:nth-child(n+5){animation-delay:.8s;}
+  dialog.lf-recap .lf-now .lf-bars li i{animation:lf-grow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.25s + var(--i) * .11s);}
+  dialog.lf-recap .lf-now .lf-emoji{animation:lf-emoji .8s cubic-bezier(.2,.8,.2,1) .1s both;}
+  dialog.lf-recap .lf-now .lf-ring-meter circle.on{animation:lf-meter 1.2s cubic-bezier(.2,.8,.2,1) .7s both;}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  dialog.lf-recap dl div{background:rgba(0,0,0,.35);}
+}
+@media(forced-colors:active){.lf-fire{display:none;}}
+@media print{.lf-flame,.lf-moment{display:none!important;}}
