@@ -1,0 +1,45 @@
+/* Suite motion: the move between apps (shared/suite-motion.js picks the direction).
+   Both pages must load this file for the move to play. Atlas opens an app as if it grew
+   out of the map, an app closes back into Atlas, and apps slide into each other like
+   pages in one app. Quick, with no bounce. Reduced motion gets a short dissolve.
+   The html prefix wins over the older HUD page move in shared/hud-core.css. */
+@view-transition {navigation:auto;}
+
+html {--suite-move-ease:cubic-bezier(.32,.72,0,1);--suite-move-slow:1;--suite-move-time:calc(.4s * var(--suite-move-slow));}
+html::view-transition-group(root) {animation-duration:var(--suite-move-time);}
+html::view-transition-old(root),html::view-transition-new(root) {
+  animation-duration:var(--suite-move-time);animation-timing-function:var(--suite-move-ease);
+  animation-fill-mode:both;mix-blend-mode:normal;
+}
+
+/* One app slides in from the right over the last, which drifts left and dims. */
+html::view-transition-old(root) {animation-name:suite-out-left;}
+html::view-transition-new(root) {animation-name:suite-in-right;box-shadow:-18px 0 44px rgba(10,20,40,.22);}
+/* Going to an earlier app (or Back): the page slides away to the right, revealing it. */
+html[data-suite-move="prev"]::view-transition-old(root) {animation-name:suite-out-right;z-index:1;box-shadow:-18px 0 44px rgba(10,20,40,.22);}
+html[data-suite-move="prev"]::view-transition-new(root) {animation-name:suite-in-left;box-shadow:none;}
+/* From Atlas: the app grows out of the map into the full screen. */
+html[data-suite-move="open"]::view-transition-old(root) {animation-name:suite-map-away;animation-duration:calc(.3s * var(--suite-move-slow));animation-timing-function:ease-out;}
+html[data-suite-move="open"]::view-transition-new(root) {animation-name:suite-grow-in;animation-duration:calc(.44s * var(--suite-move-slow));box-shadow:none;}
+/* Back to Atlas: the app shrinks away and the map settles back in behind it. */
+html[data-suite-move="close"]::view-transition-old(root) {animation-name:suite-shrink-out;z-index:1;}
+html[data-suite-move="close"]::view-transition-new(root) {animation-name:suite-map-back;box-shadow:none;}
+html[data-suite-move="fade"]::view-transition-old(root) {animation-name:suite-fade-out;animation-duration:calc(.2s * var(--suite-move-slow));}
+html[data-suite-move="fade"]::view-transition-new(root) {animation-name:suite-fade-in;animation-duration:calc(.2s * var(--suite-move-slow));box-shadow:none;}
+
+@keyframes suite-in-right {from{transform:translateX(100%);}}
+@keyframes suite-out-left {to{transform:translateX(-28%);filter:brightness(.78);}}
+@keyframes suite-in-left {from{transform:translateX(-28%);filter:brightness(.78);}}
+@keyframes suite-out-right {to{transform:translateX(100%);}}
+@keyframes suite-grow-in {from{transform:scale(.86);opacity:0;clip-path:inset(0 round 36px);}60%{opacity:1;}to{clip-path:inset(0 round 0);}}
+@keyframes suite-map-away {to{transform:scale(1.06);opacity:0;}}
+@keyframes suite-shrink-out {to{transform:scale(.86);opacity:0;clip-path:inset(0 round 36px);}}
+@keyframes suite-map-back {from{transform:scale(1.06);opacity:.35;}}
+@keyframes suite-fade-out {to{opacity:0;}}
+@keyframes suite-fade-in {from{opacity:0;}}
+
+@media (prefers-reduced-motion:reduce) {
+  html::view-transition-group(*) {animation-duration:.2s!important;}
+  html::view-transition-old(root) {animation:suite-fade-out .2s ease both!important;box-shadow:none!important;}
+  html::view-transition-new(root) {animation:suite-fade-in .2s ease both!important;box-shadow:none!important;}
+}

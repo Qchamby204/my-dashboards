@@ -217,6 +217,8 @@
       ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
       if (!here) return;
       const [, x, y, s, f, , sh] = here;
+      // A grid narrower than its gutter (a very narrow window) leaves no room for a cell; skip the beam.
+      if (!(s > 0)) return;
       const pulse = still() ? .5 : .5 + .5 * Math.sin(t * 3), L = h * .16 * f;
       const beam = ctx.createLinearGradient(x, y, x, y - L);
       beam.addColorStop(0, 'rgba(255,255,255,.95)'); beam.addColorStop(.3, 'rgba(255,214,150,.35)'); beam.addColorStop(1, 'rgba(255,214,150,0)');

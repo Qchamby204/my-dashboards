@@ -178,15 +178,28 @@
  let shownScore='';
  function reveal(main){
   const box=main.querySelector('.cg-score');if(!box){shownScore='';return;}
-  // Counted from the rays, because the figure itself rolls while it settles.
-  const value=box.querySelectorAll('.cg-rays path:not(.is-off)').length,id=value+'|'+(typeof curDrill!=='undefined'&&curDrill?curDrill.id:'');
+  const score=Number(box.dataset.score)||0,id=score+'|'+(typeof curDrill!=='undefined'&&curDrill?curDrill.id:'');
   if(id===shownScore)return;shownScore=id;if(still()||!box.animate)return;
-  const score=value;
-  let last=null;
-  box.querySelectorAll('.cg-rays path').forEach((ray,i)=>{if(i<score)last=ray.animate([{strokeDasharray:'0 60',opacity:0},{strokeDasharray:'52 60',opacity:1,offset:.6},{strokeDasharray:'60 60',opacity:1}],{duration:460,delay:150+i*11,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});});
-  box.classList.add('is-revealed');(box.closest('.rubric,.cg,.card')||main).classList.add('cx-reveal');
-  const up=/^Up /.test(box.querySelector('.cg-score-note span')?.textContent||'');
-  if(last&&(score>=70||up))last.finished.then(()=>sparks(box.querySelector('svg'),score>=85?90:54),()=>{});
+  const again=document.createElement('button');again.type='button';again.className='btn ghost cx-again';again.textContent='Replay';again.addEventListener('click',()=>play(main,box,score));
+  box.after(again);play(main,box,score);
+ }
+ let turn=0;
+ function play(main,box,score){
+  // The ring starts where the last score ended, then climbs or falls to the new one.
+  const mine=++turn,last=box.dataset.last===undefined?0:Number(box.dataset.last),rays=[...box.querySelectorAll('.cg-rays path')],figure=box.querySelector('strong'),hold=last?650:150,each=Math.max(9,Math.min(26,900/Math.max(1,Math.abs(score-last))));let end=null;
+  rays.forEach(r=>r.getAnimations().forEach(a=>a.cancel()));
+  rays.forEach((ray,i)=>{
+   if(i<score&&i>=last)end=ray.animate([{strokeDasharray:'0 60',opacity:0},{strokeDasharray:'52 60',opacity:1,offset:.6},{strokeDasharray:'60 60',opacity:1}],{duration:460,delay:hold+(i-last)*each,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'});
+   else if(i<Math.min(last,score))ray.animate([{opacity:.25},{opacity:1}],{duration:400,delay:i*3,fill:'backwards'});
+  });
+  const from=performance.now(),span=Math.abs(score-last)*each+300,plain=String(score);
+  const count=now=>{if(mine!==turn||!figure.isConnected)return;const u=clamp((now-from-hold)/span);figure.textContent=u<1?String(Math.round(last+(score-last)*ease(u))):plain;if(u<1)requestAnimationFrame(count);};
+  if(last!==score)requestAnimationFrame(count);
+  const holder=box.closest('.rubric,.cg,.card')||main;for(const n of [box,holder]){const name=n===box?'is-revealed':'cx-reveal';n.classList.remove(name);void n.offsetWidth;n.classList.add(name);}
+  const up=box.dataset.last!==undefined&&score>last;
+  if(end&&(score>=70||up))end.finished.then(()=>{if(mine===turn)sparks(box.querySelector('svg'),score>=85?90:54);},()=>{});
+  // The skill that grew most lights up when you reach it.
+  const lead=holder.querySelector('.is-most-improved');if(lead&&window.IntersectionObserver){lead.classList.remove('is-lit');const see=new IntersectionObserver(list=>{if(!list.some(e=>e.isIntersecting))return;see.disconnect();lead.classList.add('is-lit');setTimeout(()=>sparks(lead.querySelector('dt'),22),500);},{threshold:.9});see.observe(lead);}
  }
 
  /* ---------- the moving sky ---------- */
@@ -219,6 +232,7 @@
    look();};
   if(window.CommunicatorGuided)hook();else{window.addEventListener('communicator-ready',()=>queueMicrotask(hook));setTimeout(hook,1500);}
  }
- window.CommunicatorMoments={scene,earned,measure,milestones,ready:false};
+ window.CommunicatorMoments={scene,earned,measure,milestones,ready:false,
+  kit:{EMBLEMS,tones,still,fit,confetti,throwAt,dot,glow,line,sun,ramp,clamp,ease,spring}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
