@@ -219,9 +219,38 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item::after{display:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] :is(.forge-rest,.forge-save-notice){border-radius:22px!important;clip-path:none!important;}
 
-/* ── Focus mode keeps its dark stage, under a night sky. ─────────────────────────── */
-html[data-forge-look="daylight"] #app#app .forge-focus{background:linear-gradient(180deg,#0b1d3a,#132e55 60%,#1d3d66)!important;}
+/* ── The workout screen (focus mode) sits under the same sky, with frosted glass panes.
+   The sky is deepened toward the ground so its white type reads in every phase. ─────── */
+html[data-forge-look="daylight"] #app#app .forge-focus{background:var(--fd-ground)!important;}
 html[data-forge-look="daylight"] #app#app .forge-focus *{font-family:var(--neo-font)!important;text-shadow:none!important;}
+html[data-forge-look="daylight"] #app .forge-focus>.fd-focus-sky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--fd-s0) 82%,#000) 0,color-mix(in srgb,var(--fd-s1) 55%,var(--fd-ground)) 48%,color-mix(in srgb,var(--fd-s3) 30%,var(--fd-ground)) 78%,var(--fd-ground) 100%);}
+html[data-forge-look="daylight"] #app .forge-focus>.fd-focus-sky .fd-air{position:absolute;left:0;top:0;width:100%;height:60%;}
+html[data-forge-look="daylight"] #app .forge-focus>.fd-focus-sky .fd-hills{position:absolute;left:0;bottom:0;width:100%;height:150px;opacity:.85;}
+html[data-forge-look="daylight"] #app .forge-focus>.fd-focus-sky .fd-orb{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--fd-sun);opacity:.8;box-shadow:0 0 30px 10px color-mix(in srgb,var(--fd-glow) 40%,transparent);}
+html[data-forge-look="daylight"] #app .forge-focus .fd-stars{display:none;}
+html[data-forge-look="daylight"]:is([data-forge-sky="night"],[data-forge-sky="evening"]) #app .forge-focus .fd-stars{display:inline;}
+html[data-forge-look="daylight"] #app .forge-focus .fd-clouds{opacity:.12;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-shell{position:relative!important;z-index:1!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus :is(.ff-context span,.ff-stepper,.ff-paused,.ff-rest,.ff-note textarea,.ff-cardio input){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:18px!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus :is(.ff-sets button,.ff-feel button,.ff-rest-actions button,.ff-cardio :is(.forge-cardio-steps,.forge-cardio-modes) button,.ff-step-row>button){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:999px!important;color:#ffffff!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-sets button.is-logged{background:color-mix(in srgb,var(--acc) 86%,#fff)!important;color:#06120f!important;border-color:transparent!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-feel button[aria-pressed="true"]{background:var(--acc)!important;color:#05070d!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-primary{border-radius:999px!important;box-shadow:none!important;font-weight:600!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-stage>.ff-primary{box-shadow:0 -14px 22px -8px color-mix(in srgb,var(--fd-ground) 90%,transparent)!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-stage>.ff-primary.ff-ghost,
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-primary.ff-ghost{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2)!important;color:#ffffff!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-name{font-weight:300!important;letter-spacing:-.025em!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus :is(.ff-count,.ff-rx,.ff-link){color:rgba(255,255,255,.78)!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-iconbtn{background:rgba(255,255,255,.12)!important;border:0!important;border-radius:999px!important;color:#ffffff!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-menu-card{background:color-mix(in srgb,var(--fd-ground),#ffffff 8%)!important;border-radius:26px 26px 0 0!important;}
+html[data-forge-look="daylight"] #app#app .forge-focus .ff-menu-card button{border-radius:18px!important;}
+
+/* ── Next season, recap and year calendar on paper or night glass. ────────────────── */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.forge-season-goal,.forge-year-nav) button{background:var(--fd-card2)!important;border:0!important;box-shadow:none!important;color:var(--fd-ink)!important;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-season-goal-open{background:var(--fd-card2)!important;border:0!important;box-shadow:none!important;color:var(--fd-ink)!important;border-radius:999px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-season-start{background:var(--fd-accent)!important;color:var(--fd-accent-ink)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;min-height:52px;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-recap-facts div{background:var(--fd-card2);}
 
 @media(prefers-reduced-transparency:reduce){
   html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.appbar button,.appbar .homebtn,.appbar-pill,.fg-feature-footer button){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.28)!important;}

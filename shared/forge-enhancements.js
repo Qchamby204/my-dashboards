@@ -68,10 +68,18 @@
     const timerBox=make('section',null,'forge-rest');timerBox.id='forge-rest';timerBox.hidden=true;timerBox.setAttribute('aria-label','Rest timer');
     const timerLabel=make('span','Rest','forge-rest-label'),time=make('strong','0:00','mono');time.id='forge-rest-time';const restPause=button('Pause rest',()=>pauseRest()),plus=button('+30 sec',()=>adjustRest(30)),minus=button('−30 sec',()=>adjustRest(-30)),dismiss=button('Dismiss',()=>stopTimer());
     timerLabel.setAttribute('role','status');timerLabel.setAttribute('aria-live','polite');timerBox.append(timerLabel,time,minus,plus,restPause,dismiss);document.body.append(timerBox);
+    // When rest ends the screen washes green twice (one gentle fade under reduced motion), and phones that can vibrate do.
+    function flashRest(){
+      if(document.hidden)return;
+      try{navigator.vibrate?.([180,90,180]);}catch{}
+      document.querySelector('.forge-rest-flash')?.remove();
+      const f=document.createElement('div');f.className='forge-rest-flash';f.setAttribute('aria-hidden','true');document.body.append(f);
+      timerBox.classList.add('is-finished');setTimeout(()=>{f.remove();timerBox.classList.remove('is-finished');},1800);
+    }
     function restRemaining(){return !timer?0:timer.pausedRemaining!==undefined?timer.pausedRemaining:Math.max(0,timer.endAt-Date.now());}
     function measure(){root.style.setProperty('--forge-rest-height',timerBox.hidden?'0px':Math.ceil(timerBox.getBoundingClientRect().height+16)+'px');}
     tickTimer=function(){if(!timer||busy)return;const left=restRemaining(),put=(el,v)=>{const n=el.firstChild;if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==v)n.data=v;}else if(el.textContent!==v)el.textContent=v;};put(time,clk(Math.ceil(left/1000)));put(timerLabel,left===0?'Rest finished':timer.pausedRemaining!==undefined?'Rest paused':'Rest');put(restPause,timer.pausedRemaining!==undefined?'Resume rest':'Pause rest');if(restPause.disabled!==(left===0))restPause.disabled=left===0;
-      if(left===0&&!timer.fired){timer.fired=true;persistRest();beep();}keepAwake();measure();};
+      if(left===0&&!timer.fired){timer.fired=true;persistRest();beep();flashRest();}keepAwake();measure();};
     startTimer=function(sec){if(blocked)return;const total=Number(sec);if(!Number.isFinite(total)||total<=0)return;prepareTimerAudio();
       timer={endAt:Date.now()+total*1000,total,fired:false};timerBox.hidden=false;if(!timerInterval)timerInterval=setInterval(tickTimer,250);persistRest();tickTimer();};
     stopTimer=function(){timer=null;releaseTimerAudio();if(timerInterval){clearInterval(timerInterval);timerInterval=null;}timerBox.hidden=true;const saved=persistRest();keepAwake();measure();return saved;};
@@ -159,7 +167,7 @@
       return value?.version===1&&valid(value.current)&&(value.previous===null||valid(value.previous));
     }
     const seasonKey='forge:season:v1';
-    const originalStart=SEASON_START,originalEnd=SEASON_END,originalDay=SEASON_START_ISO;
+    const originalStart=SEASON_START,originalEnd=SEASON_END,originalDay=SEASON_START_ISO,originalGoal=SEASON_GOAL;
     try{state.season=JSON.parse(localStorage.getItem(seasonKey)||'null');}catch{state.season=null;}
     if(window.storage?.get)store.get(seasonKey).then(raw=>{if(raw){try{const value=JSON.parse(raw);if(validSeason(value)){state.season=value;render();}}catch{}}});
     const seasonRecord=()=>validSeason(state.season)?state.season?.current:null;
@@ -167,7 +175,9 @@
       const m=seasonRecord();
       SEASON_START_ISO=m?.day||originalDay;
       SEASON_START=m?new Date(m.day+'T00:00:00').getTime():originalStart;
-      SEASON_END=m?SEASON_START+(originalEnd-originalStart)+86399999:originalEnd;
+      // A season may carry its own last day and goal (calendar-year seasons); older records keep the first season's length.
+      SEASON_END=m?.end&&/^\d{4}-\d{2}-\d{2}$/.test(m.end)?new Date(m.end+'T23:59:59.999').getTime():(m?SEASON_START+(originalEnd-originalStart)+86399999:originalEnd);
+      SEASON_GOAL=Number.isInteger(m?.goal)&&m.goal>0?m.goal:originalGoal;
     }
     const sessionKey=s=>String(s.id||[s.type,s.startedAt||'',s.date].join('|'));
     function seasonSessions(){
@@ -203,9 +213,72 @@
         state.season=next;setSeasonDates();render();window.ForgeGoals?.paint();toast(undo?'Previous season restored':'Training season started');
       });
     }
+    /* Calendar-year seasons. In December the next season is next year's; otherwise it runs from today to Dec 31.
+       The goal starts at about four workouts a week and moves in steps of ten before it is saved. */
+    const plan={goal:null,editing:false};
+    function nextSeason(){
+      const now=new Date(),year=now.getMonth()===11?now.getFullYear()+1:now.getFullYear();
+      const day=year>now.getFullYear()?year+'-01-01':todayISO(),end=year+'-12-31';
+      const weeks=Math.max(1,Math.round((Date.parse(end+'T12:00:00')-Date.parse(day+'T12:00:00'))/6048e5));
+      return {year,day,end,weeks,suggested:Math.max(20,Math.round(weeks*4/10)*10)};
+    }
+    const weeksOf=(day,end)=>Math.max(1,Math.round((Date.parse(end+'T12:00:00')-Date.parse(day+'T12:00:00'))/6048e5));
+    const perWeek=(goal,weeks)=>{const n=Math.round(goal/weeks*2)/2;return 'about '+String(n).replace(/\.0$/,'')+' a week';};
+    const niceDay=day=>new Date(day+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+    function stepper(goal,weeks){
+      return '<div class="forge-season-goal" role="group" aria-label="Season goal"><button type="button" class="btn" data-season-goal="-10" aria-label="Lower the goal by 10"'+(goal<=10?' disabled':'')+'>\u2212</button>'
+        +'<output aria-live="polite"><strong>'+goal+'</strong> workouts<small>'+perWeek(goal,weeks)+'</small></output>'
+        +'<button type="button" class="btn" data-season-goal="10" aria-label="Raise the goal by 10"'+(goal>=500?' disabled':'')+'>+</button></div>';
+    }
+    // The block that sets up the next season, shown in the last week of a season and once it ends.
+    window.forgeSeasonPlan=function(){
+      const n=nextSeason(),goal=plan.goal??n.suggested;
+      return '<div class="forge-season-next"><span class="forge-season-split-title">Next season</span>'
+        +'<p class="forge-season-next-line"><strong>'+n.year+' season</strong> \u00b7 '+niceDay(n.day)+' to Dec 31</p>'
+        +stepper(goal,n.weeks)
+        +'<button type="button" class="btn forge-season-start" data-training-season="year">Start the '+n.year+' season</button></div>';
+    };
+    // A season that has not started yet shows its first day and goal in place of the ring.
+    window.forgeSeasonUpcoming=function(){
+      const m=seasonRecord();if(!m||m.day<=todayISO())return '';
+      const end=m.end||localDay(SEASON_END),weeks=weeksOf(m.day,end),goal=plan.goal??SEASON_GOAL,year=m.day.slice(0,4);
+      return '<div class="panel fadeUp forge-season forge-season-upcoming" style="padding:16px;margin-top:0">'
+        +'<p class="forge-season-ended-line"><strong>Your '+year+' season starts '+niceDay(m.day)+'.</strong> It runs to '+niceDay(end)+'.</p>'
+        +stepper(goal,weeks)
+        +(goal!==SEASON_GOAL?'<button type="button" class="btn forge-season-start" data-season-goal-save>Save the goal</button>':'<p class="forge-season-ended-note">Workouts from '+niceDay(m.day)+' count toward it. Every saved workout stays in your log.</p>')+'</div>';
+    };
+    // A running season with its own goal can change that goal from the card.
+    window.forgeSeasonGoalEdit=function(){
+      const m=seasonRecord();if(!m?.end)return '';
+      if(!plan.editing)return '<button type="button" class="btn forge-season-goal-open" data-season-goal-edit>Change goal</button>';
+      const goal=plan.goal??SEASON_GOAL;
+      return '<div class="forge-season-next">'+stepper(goal,weeksOf(m.day,m.end))+'<button type="button" class="btn forge-season-start" data-season-goal-save'+(goal===SEASON_GOAL?' disabled':'')+'>Save the goal</button></div>';
+    };
+    async function saveSeason(next,message){
+      if(blocked||busy||pendingLog||failed.size){toast('Finish saving your workout first.');return false;}
+      const before=JSON.stringify(state.season),latest=await store.get(seasonKey);
+      if((latest||'null')!==before){toast('The season changed in another tab. Reload to view it.');return false;}
+      if(!await write(seasonKey,JSON.stringify(next))){failed.delete(seasonKey);paintStatus();toast('Season could not be saved. Try again.');return false;}
+      state.season=next;plan.goal=null;plan.editing=false;setSeasonDates();render();window.ForgeGoals?.paint();toast(message);return true;
+    }
+    function startYear(){
+      const n=nextSeason(),goal=plan.goal??n.suggested,today=todayISO();
+      const current={started:new Date().toISOString(),day:n.day,end:n.end,goal,baseline:n.day===today?state.sessions.filter(s=>s.date===today).map(sessionKey):[]};
+      saveSeason({version:1,current,previous:seasonRecord()||null},n.day>today?'Your '+n.year+' season starts '+niceDay(n.day):'Your '+n.year+' season has started');
+    }
+    function saveGoal(){
+      const m=seasonRecord();if(!m||plan.goal==null||plan.goal===SEASON_GOAL)return;
+      saveSeason({...state.season,current:{...m,goal:plan.goal}},'Season goal saved: '+plan.goal+' workouts');
+    }
     document.addEventListener('click',event=>{
+      const step=event.target.closest?.('[data-season-goal]');
+      if(step){const base=plan.goal??(seasonRecord()?.day>todayISO()||plan.editing?SEASON_GOAL:nextSeason().suggested);plan.goal=Math.max(10,Math.min(500,base+Number(step.dataset.seasonGoal)));render();return;}
+      if(event.target.closest?.('[data-season-goal-edit]')){plan.editing=true;plan.goal=null;render();return;}
+      if(event.target.closest?.('[data-season-goal-save]')){saveGoal();return;}
       const button=event.target.closest?.('[data-training-season]');
-      if(button)changeSeason(button.dataset.trainingSeason==='undo');
+      if(!button)return;
+      if(button.dataset.trainingSeason==='year')startYear();
+      else changeSeason(button.dataset.trainingSeason==='undo');
     });
     setSeasonDates();
     stats=()=>withOrderedSessions(()=>{setSeasonDates();const result=oldStats(),season=seasonSessions().length;return {...result,season,onPace:season>=result.expected-1};});
