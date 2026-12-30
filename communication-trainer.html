@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"5701b1b32d09"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"fe4e296c687e"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -157,8 +157,8 @@ html:has(#weekly-topics){overflow-anchor:none}
 <script src="shared/communicator-integration.js?v=cdc28a15af0e" defer></script>
 <link rel="stylesheet" href="shared/communicator-ladder.css?v=8b3b6c92962b">
 <script src="shared/communicator-ladder.js?v=479529a787ae" defer></script>
-<link rel="stylesheet" href="shared/communicator-guided.css?v=930cd94244f2">
-<script src="shared/communicator-guided.js?v=70a446f84361" defer></script>
+<link rel="stylesheet" href="shared/communicator-guided.css?v=d2cc6524ba86">
+<script src="shared/communicator-guided.js?v=db965d984ece" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
 <link rel="stylesheet" href="shared/communicator-studio.css?v=4298f3728a39">
@@ -1453,7 +1453,7 @@ function drillView(){
   </div>
   <div class="card">
     <h2>Record → transcript → AI grade</h2>
-    <p class="muted">Tap record and run the rep — your words transcribe live below (edit anything it misheard). Then copy the grading prompt, paste it to Claude, and paste the JSON grade back into the box. Every grade lands on the trend line in Growth.</p>
+    <p class="muted">Tap record and run the rep — your words transcribe live below (edit anything it misheard). Then copy the review prompt, send it to Claude, and paste the result back into the box. Every grade lands on the trend line in Growth.</p>
     <div class="flex" style="margin-top:8px">
       <button class="btn ${recOn?'reclive':''}" id="recBtn" onclick="recToggle()">${recOn?'■ Stop recording':'● Record'}</button>
       <span class="muted" id="recMeta" style="font-family:var(--mono);font-size:.78rem">${(curDrill.tx&&!recOn)? (()=>{const st=txStats(curDrill.tx,curDrill.recSecs||0); return st.words+' words · '+(st.wpm||'?')+' wpm · '+st.fillers+' filler-ish words';})() : ''}</span>
@@ -1464,7 +1464,7 @@ function drillView(){
       <span class="muted">Step 1 · send it in a Claude chat</span>
     </div>
     <div class="flex" style="margin-top:10px">
-      <textarea id="gradeBox" rows="2" placeholder='Step 2 · paste Claude&#39;s JSON grade here' style="flex:1;min-width:200px;font-family:var(--mono);font-size:.78rem"></textarea>
+      <textarea id="gradeBox" rows="2" placeholder='Paste Claude&#39;s result, or type your score' style="flex:1;min-width:200px;font-family:var(--mono);font-size:.78rem"></textarea>
       <button class="btn" onclick="saveGradePaste('gradeBox')">Log grade</button>
     </div>
     ${curDrill.graded? '<p class="muted" style="margin-top:8px;color:var(--good)">✓ Grade logged for this rep — see the trend in Growth.</p>':''}
@@ -1635,8 +1635,34 @@ TRANSCRIPT (word for word; ignore speech-to-text typos):
 ${tx}
 """
 
-Judge only what a transcript can show, not voice or body language. Check factual claims, and look up anything you are unsure of. Start with a two or three sentence diagnosis. Then, on its own line, return ONLY this JSON object with no code fences. Use straight double quotes around every value and none inside them. Use an empty list where there is nothing to report:
-{"type":"commgrade","drill":"${plain(drill.name)}","topic":"${plain(topic.text)}","overall":<0-100>,"scores":{"clarity":<1-10>,"structure":<1-10>,"accuracy":<1-10>,"coverage":<1-10>,"conversation":<1-10>${idea?',"reasoning":<1-10>':''}},"missed":["<up to 3 important points I left out>"],"inaccurate":["<anything I got wrong, with the correction>"],"strongest":"<one sentence>","weakest":"<one sentence>","fix":"<the one change that would help my next conversation most, one sentence>"}`;
+Judge only what a transcript can show, not voice or body language. Check factual claims, and look up anything you are unsure of. Start with a two or three sentence diagnosis. ${resultFormat(topic.text)}
+
+After that, ask if I want to try again. If I do, review the new attempt and give a new result. Keep going as long as I reply.`;
+}
+/* The result reads as plain text in the chat and survives being copied from a phone. */
+function resultFormat(topic){
+  return `End with this result, in exactly this layout, with nothing after it except your question to me:
+
+RESULT
+Topic: ${topic}
+Score: [0-100]/100
+${GRADE_DIMS.filter(([k])=>k!=='reasoning'||bigIdeaOf(topic)).map(([,label])=>label+': [1-10]/10').join('\n')}
+Worked: [one sentence]
+Missed: [up to 3 points, separated by ;, or none]
+Correct: [anything I got wrong, with the correction, or none]
+Next: [the one change that would help most]`;
+}
+/* The whole practice as one conversation: brief, recall, follow-up, review, score. */
+function coachPrompt(topic){
+  const city=(S.city||'').trim()||'Winnipeg, Manitoba', idea=bigIdeaOf(topic), last=S.grades.filter(g=>g.fix?.trim()).at(-1);
+  return `Be my conversation coach for one topic: "${topic}". I live in ${city}.
+
+Take one step per message, then wait for my reply.
+1. Brief me in under 200 words: ${idea?`reason from first principles (this is "${BIG_IDEA_STEPS[idea.step]}" in my path on ${idea.name}). Give the basic facts, what causes what, the trade-off, and where people disagree`:'the main idea, three facts, the best case on each side'}, and one example. Look up anything recent. Then ask me to explain it in my own words without looking back.
+2. Ask me one follow-up question, as a curious friend would.
+3. Review everything I said: what was right, what I missed or got wrong, and one thing to work on.${last?` Last time it was: "${last.fix.trim().slice(0,200)}"`:''} Score strictly: 50 is average, 70 clearly good, 85 excellent. ${resultFormat(topic)}
+
+Then ask if I want to try again. If I do, score the new attempt and give a new result. Keep going as long as I reply.`;
 }
 function copyGradePrompt(){
   if(!curDrill) return;
@@ -1649,28 +1675,68 @@ function copyGradePrompt(){
   S.pendingGrades.push({date:new Date().toISOString(),drill:drill.name,skill:drill.skill,topic:topic.text,wpm:st.wpm,fillers:st.fillers,words:st.words,secs:curDrill.recSecs||0});
   if(S.pendingGrades.length>10) S.pendingGrades=S.pendingGrades.slice(-10);
   save();
-  copyText(gradePromptText(),'Grading prompt copied','Send it to Claude, then paste the reply here.');
+  copyText(gradePromptText(),'Review prompt copied','Send it to Claude, then bring the result back here.');
+}
+/* Phones and chat apps can turn straight quotes into entities or curly quotes. */
+function plainQuotes(raw){
+  return String(raw).replace(/&amp;(?=#?\w+;)/g,'&').replace(/&(?:#34|#x22|quot);/gi,'"').replace(/&(?:#39|#x27|apos);/gi,"'").replace(/&amp;/gi,'&').replace(/\u00a0/g,' ');
+}
+function isOwnPrompt(raw){ return /^\s*(?:Be my conversation coach|You are my strict conversation coach|Brief me on this topic)/.test(raw)||/Score: \[0-100\]/.test(raw); }
+const gradeLines=v=>(Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,5).map(x=>x.trim().slice(0,400));
+function gradeFrom(o){
+  const overall=parseFloat(o.overall);
+  if(!Number.isFinite(overall)||overall<0||overall>100) return null;
+  const sc={};
+  [...GRADE_DIMS,...EARLIER_GRADE_DIMS].forEach(([k])=>{ const v=parseFloat(o.scores?.[k]); if(Number.isFinite(v)) sc[k]=Math.max(1,Math.min(10,Math.round(v))); });
+  const text=v=>typeof v==='string'?v.trim().slice(0,1000):'';
+  return {overall:Math.round(overall),scores:sc,drill:text(o.drill),topic:text(o.topic),
+    missed:gradeLines(o.missed),inaccurate:gradeLines(o.inaccurate),
+    strongest:text(o.strongest),weakest:text(o.weakest),fix:text(o.fix)};
+}
+function parseGradeJSON(raw){
+  const straight=raw.replace(/([{[:,]\s*)“/g,'$1"').replace(/”(?=\s*[:,\]}])/g,'"');
+  const end=raw.lastIndexOf('}');
+  for(const text of [raw,straight]) for(let a=text.lastIndexOf('{',end);a>-1;a=a?text.lastIndexOf('{',a-1):-1){
+    try{ const o=JSON.parse(text.slice(a,text.lastIndexOf('}')+1)); if(o&&typeof o==='object'&&o.overall!=null) return gradeFrom(o); }catch(e){}
+  }
+  return null;
+}
+/* Reads the RESULT lines, or a plain "Score: 72" or "72/100". A chat with several
+   attempts counts the latest one. */
+function parseGradeText(raw){
+  let lines=raw.replace(/[*_`#>|]+/g,' ').split(/\r?\n/).map(l=>l.replace(/^[\s\-•]+/,'').trim()).filter(Boolean);
+  const scored=l=>{
+    let m=l.match(/^(?:(?:your|overall|final|total|new)\s+)*(?:score|overall)\b[^0-9\n]{0,20}(\d{1,3}(?:\.\d+)?)(?:\s*(?:\/|out of)\s*(\d+))?/i);
+    if(!m) m=l.match(/(?:^|[^\d.\/])(\d{1,3}(?:\.\d+)?)\s*(?:\/|out of)\s*(100)\b/i)||l.match(/^(\d{1,3})\s*[.%]?$/);
+    return m&&(!m[2]||m[2]==='100')&&Number(m[1])<=100?m[1]:null;
+  };
+  let at=-1; lines.forEach((l,i)=>{ if(scored(l)!==null) at=i; });
+  if(at===-1) return null;
+  let from=at; while(from>0&&at-from<3&&!/^result\b/i.test(lines[from])) from--;
+  if(!/^result\b/i.test(lines[from])) from=Math.max(0,at-1);
+  const block=lines.slice(from), out={overall:scored(lines[at]),scores:{}};
+  const value=names=>{ for(const l of block){ const m=l.match(new RegExp('^(?:'+names+')\\s*[:：]\\s*(.+)$','i')); if(m) return m[1].trim(); } return ''; };
+  const several=v=>!v||/^(?:none|nothing|n\/a|no)\b[\s.!]*$/i.test(v)?[]:v.split(/\s*;\s*/);
+  [...GRADE_DIMS,...EARLIER_GRADE_DIMS].forEach(([k,label])=>{ const v=value(label+'|'+k); if(v) out.scores[k]=v; });
+  out.topic=value('topic'); out.strongest=value('worked|what worked|strongest'); out.weakest=value('weakest');
+  out.missed=several(value('missed|what (?:you|i) missed')); out.inaccurate=several(value('correct|corrections?|inaccurate')); out.fix=value('next|fix|work on(?: this)?(?: next)?');
+  return gradeFrom(out);
 }
 function parseGradePaste(raw){
-  if(!raw) return null;
-  let s=raw.trim().replace(/```(json)?/gi,'').trim();
-  const a=s.indexOf('{'), b=s.lastIndexOf('}');
-  if(a===-1||b<=a) return null;
-  try{
-    const o=JSON.parse(s.slice(a,b+1));
-    if(o.type!=='commgrade'||typeof o.overall!=='number'||!o.scores) return null;
-    const sc={};
-    [...GRADE_DIMS,...EARLIER_GRADE_DIMS].forEach(([k])=>{ const v=Number(o.scores[k]??NaN); if(Number.isFinite(v)) sc[k]=Math.max(1,Math.min(10,Math.round(v))); });
-    const lines=v=>(Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,5).map(x=>x.trim().slice(0,400));
-    return {overall:Math.max(0,Math.min(100,Math.round(o.overall))),scores:sc,
-      drill:String(o.drill||''),topic:String(o.topic||''),
-      missed:lines(o.missed),inaccurate:lines(o.inaccurate),
-      strongest:String(o.strongest||''),weakest:String(o.weakest||''),fix:String(o.fix||'')};
-  }catch(e){ return null; }
+  if(!raw||!raw.trim()||isOwnPrompt(raw)) return null;
+  const s=plainQuotes(raw), whole=parseGradeJSON(s)||parseGradeText(s);
+  if(whole) return whole;
+  // A cut-off or badly quoted object still gives its score.
+  const score=s.match(/["“]overall["”]\s*:\s*["“]?(\d{1,3})/i), fix=s.match(/["“]fix["”]\s*:\s*["“]([^\n}]+?)["”]?\s*(?:\}|$)/i);
+  return score?gradeFrom({overall:score[1],fix:fix?.[1]}):null;
 }
 function saveGradePaste(src){
   const el=$(src); const g=parseGradePaste(el?el.value:'');
-  if(!g){ toast('Could not read that','Expecting the JSON grade object from Claude’s reply.'); return; }
+  if(!g){
+    if(el&&isOwnPrompt(el.value)) toast('That is the prompt, not the result','In Claude, copy the message with your score, then paste it here.');
+    else toast('No score found','Copy Claude’s message with the score, or type the number.');
+    return;
+  }
   let idx=-1;
   const gradeShape=topicShape(g.topic);
   (S.pendingGrades||[]).forEach((p,i)=>{ if(g.topic && sameTopic(topicShape(p.topic),gradeShape)) idx=i; });
@@ -1678,7 +1744,8 @@ function saveGradePaste(src){
   if(idx===-1 && (S.pendingGrades||[]).length) idx=S.pendingGrades.length-1;
   const pend=idx>-1? S.pendingGrades[idx] : null;
   // A review of the open practice keeps that topic's wording, so it finishes that topic.
-  const open=curDrill && (g.topic? sameTopic(topicShape(curDrill.topic.text),gradeShape) : !matched)? curDrill.topic.text : '';
+  const elsewhere=matched && !sameTopic(topicShape(S.pendingGrades[idx].topic),topicShape(curDrill?.topic.text||''));
+  const open=curDrill && src==='gradeBox' && !elsewhere? curDrill.topic.text : '';
   const entry={date:new Date().toISOString(),
     drill:g.drill||(pend?pend.drill:''), topic:open||(matched?pend.topic:g.topic||(pend?pend.topic:'')), skill:pend?pend.skill:'',
     overall:g.overall, scores:g.scores, missed:g.missed, inaccurate:g.inaccurate, strongest:g.strongest, weakest:g.weakest, fix:g.fix,
@@ -1833,7 +1900,7 @@ function readTopicReply(raw){
   const block=(fenced?fenced[1]:raw).trim();
   const first=block.indexOf('{'),last=block.lastIndexOf('}');
   if(first<0||last<=first) throw Error('Copy the whole reply, including the opening { and closing }.');
-  const content=block.slice(first,last+1);
+  const content=plainQuotes(block.slice(first,last+1));
   let parsed;
   try{parsed=JSON.parse(content);}
   catch{
@@ -1945,9 +2012,9 @@ function bestsCard(){
 function gradesCard(){
   const gs=S.grades||[];
   const paste=`<h3 style="margin-top:14px">Log a grade</h3>
-    <p class="muted" style="font-size:.78rem">Paste the JSON grade from Claude's reply. It reattaches to the rep you copied the prompt for${(S.pendingGrades||[]).length?` (${S.pendingGrades.length} awaiting a grade)`:''}.</p>
+    <p class="muted" style="font-size:.78rem">Paste Claude's message with the score. It reattaches to the rep you copied the prompt for${(S.pendingGrades||[]).length?` (${S.pendingGrades.length} awaiting a grade)`:''}.</p>
     <div class="flex" style="margin-top:6px">
-      <textarea id="gradeBoxP" aria-label="External feedback JSON" rows="2" placeholder='{"type":"commgrade","overall":72,...}' style="flex:1;min-width:200px;font-family:var(--mono);font-size:.78rem"></textarea>
+      <textarea id="gradeBoxP" aria-label="Claude's result" rows="2" placeholder='Score: 72/100' style="flex:1;min-width:200px;font-family:var(--mono);font-size:.78rem"></textarea>
       <button class="btn" onclick="saveGradePaste('gradeBoxP')">Log grade</button>
     </div>`;
   if(!gs.length) return `<div class="card">

@@ -74,3 +74,15 @@ Edition 3 (December 29, 2026) removes 30 built-in questions that were outdated,
 repeated by a big idea or another feed, or too narrow for conversation. It also
 clears the November 27 news edition from saved banks. Practice history and
 hand-written topics are untouched.
+
+## One conversation with Claude (December 30, 2026)
+
+Ordinary topics now open on a single button, Start with Claude. It opens a new
+Claude chat with `coachPrompt()` filled in and copies the same prompt in case the
+chat opens empty. Claude briefs, listens, asks a follow-up and scores in that one
+chat. `parseGradePaste()` then reads whatever comes back: the plain RESULT lines,
+older JSON (including escaped or curly quotes), a sentence with the score, or a
+typed number. The latest attempt counts, and a pasted copy of the prompt is
+refused with an explanation. In an open practice the result belongs to that
+topic even if Claude rewords it. The five steps done without the chat remain
+under Practice options. Drafts store `mode` and `sent`.

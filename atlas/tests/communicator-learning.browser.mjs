@@ -77,7 +77,7 @@ try{
    await p.screenshot({path:path.join(out,'communicator-lesson-open-'+theme+'.png')});
    // The existing lesson handoff and copy action still lead to the same practice.
    await p.locator('#ls_'+second.id).getByRole('button',{name:'Practise this skill →',exact:true}).click();
-   assert(await p.getByRole('button',{name:'Copy brief prompt',exact:true}).isVisible());
+   assert(await p.getByRole('link',{name:'Start with Claude',exact:true}).isVisible());
    const transcript='Keep this unfinished practice while I browse lessons.';await p.evaluate(()=>CommunicatorGuided.goto(3));await p.locator('#txBox').fill(transcript);
    await nav(p,'Today');assert(await p.getByRole('button',{name:'Resume practice',exact:true}).isVisible());
    await nav(p,'Learn');await nav(p,'Practice');assert.equal(await p.locator('#txBox').inputValue(),transcript);

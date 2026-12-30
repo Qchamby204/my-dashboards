@@ -362,3 +362,23 @@ test('edition 3 clears outdated topics from a saved bank and keeps hand-written 
  assert.equal(h.run('S.reps.length'),1);assert.equal(h.storage.get('mc_topicBank'),bank);
  assert.equal(h.run('Object.values(DEFAULT_TOPICS).flatMap(v=>v.items).some(t=>EXPIRED_TOPICS.includes(t))'),false);
 });
+
+test('a score comes back from any reply a phone is likely to paste',()=>{
+ const h=boot(),parse=raw=>JSON.parse(h.run('JSON.stringify(parseGradePaste('+JSON.stringify(raw)+'))'));
+ const json='{"type":"commgrade","topic":"T","overall":64,"scores":{"clarity":7},"missed":["Cost"],"inaccurate":[],"strongest":"x","weakest":"y","fix":"Add an example."}';
+ for(const raw of [json,'Use the {point} shape.\n'+json+'\nAgain?',json.replace(/"/g,'&#34;'),json.replace(/"/g,'&amp;#34;'),json.replace(/"/g,'&quot;'),json.replace(/"([^"]*)"/g,'“$1”'),json.replace('64','"64"'),json.slice(0,-3)])assert.equal(parse(raw)?.overall,64,raw);
+ assert.equal(parse(json).fix,'Add an example.');
+ const full=parse('Nice.\n\nRESULT\nTopic: T\nScore: 55/100\nClarity: 5/10\nNext: Slow down.\n\nTry again?\n\nRESULT\nTopic: T\nScore: 72/100\nClarity: 8/10\nCause and effect: 6/10\nMissed: Cost; Timing\nCorrect: none\nNext: Name who pays.');
+ assert.deepEqual([full.overall,full.scores.clarity,full.scores.reasoning,full.missed,full.inaccurate,full.fix],[72,8,6,['Cost','Timing'],[],'Name who pays.'],'the latest attempt counts');
+ assert.equal(parse('72').overall,72);assert.equal(parse('Your overall score is 81 out of 100.').overall,81);assert.equal(parse('I would give this **68/100**.').overall,68);
+ for(const raw of ['','No score yet','Clarity: 7/10','Score: 7/10','Score: 140/100','In 2026, 40 people came.'])assert.equal(parse(raw),null,raw);
+ h.begin();h.run("curDrill.tx='Words'");assert.equal(h.run('parseGradePaste(gradePromptText())'),null);assert.equal(h.run("parseGradePaste(coachPrompt('T'))"),null);
+});
+test('an escaped weekly reply still imports',()=>{
+ const h=boot();h.node('pasteBox').value=JSON.stringify({municipal:['What is a park worth?']}).replace(/"/g,'&#34;');
+ assert.equal(h.run('applyTopicPaste()'),true);
+});
+test('drafts from before the Claude chat reopen where they were',()=>{
+ const h=boot();h.begin();h.run("curDrill.tx='Earlier words'");h.api.rememberPractice();const draft=JSON.parse(h.storage.get('mc_practiceDraft'));delete draft.mode;delete draft.sent;
+ const again=boot({records:{...Object.fromEntries(h.storage),mc_practiceDraft:JSON.stringify(draft)}});again.api.resumePractice();assert.equal(again.run('curDrill.mode'),'solo');
+});
