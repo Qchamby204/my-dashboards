@@ -8,7 +8,7 @@
     let track=curDrill?.topic.crucibleSource?'investing':'communication',reference='blocks',progressView='review';
     const references=[['blocks','Learning blocks'],['statements','Statement mastery'],['arsenal','Evidence & debate'],['workflow','Analysis workflow'],['method','Method'],['arc','Learning roadmap'],['today','Daily routine'],['cadence','Longer exercises']];
     const help=(label,text)=>'<details class="atlas-info"><summary aria-label="'+esc(label)+'"><span aria-hidden="true">i</span></summary><div class="atlas-info-body">'+esc(text)+'</div></details>';
-    const button=(label,action,value='',cls='ghost')=>'<button type="button"'+(action==='assessment'?' aria-label="Communication assessment"':'')+' class="btn '+cls+'" data-learning-action="'+action+'" data-learning-value="'+esc(value)+'">'+label+'</button>';
+    const button=(label,action,value='',cls='ghost')=>'<button type="button" class="btn '+cls+'" data-learning-action="'+action+'" data-learning-value="'+esc(value)+'">'+label+'</button>';
     function status(){return curriculum.problem?'<p role="alert">'+esc(curriculum.problem)+'</p>':curriculum.pending?'<p role="alert">Investing changes are still in this page and have not saved on this device.</p>'+button('Retry saving investing progress','retry')+button('Export all progress','export'):'';}
     function source(kind,id){
       if(kind==='block'){const b=curriculum.BLOCKS.find(b=>b.id===id);if(b)return {kind,id:b.id,title:b.name,text:[b.what,b.why,'What it unlocks: '+b.unlock,...b.ask].join('\n\n')};}
@@ -35,7 +35,7 @@
     function investingView(){
       return todayCard()+'<section class="card"><label for="communicator-reference">Investing reference</label><select id="communicator-reference">'+references.map(([id,title])=>'<option value="'+id+'"'+(id===reference?' selected':'')+'>'+title+'</option>').join('')+'</select>'+status()+'</section><div class="communicator-analysis" id="communicator-analysis">'+curriculum.view(reference)+'</div>';
     }
-    pageLearn=()=>'<section class="card communicator-learning-header"><div class="communication-topic-heading"><h2>Learn</h2>'+button('Assessment','assessment')+'</div><div class="communicator-segments" aria-label="Learning subject">'+button('Communication','track','communication',track==='communication'?'':'ghost')+button('Investing','track','investing',track==='investing'?'':'ghost')+'</div></section>'+(track==='investing'?investingView():oldLearn());
+    pageLearn=()=>'<section class="card communicator-learning-header"><div class="communication-topic-heading"><h2>Learn</h2></div><div class="communicator-segments" aria-label="Learning subject">'+button('Communication','track','communication',track==='communication'?'':'ghost')+button('Investing','track','investing',track==='investing'?'':'ghost')+'</div></section>'+(track==='investing'?investingView():oldLearn());
     pageDash=()=>oldDash()+((curriculum.problem||curriculum.pending)?'<section class="card" aria-label="Investing save recovery">'+status()+'</section>':'');
     pageTrain=()=>curDrill?oldTrain():oldTrain()+'<section class="card"><h2>Practise your investing knowledge</h2>'+button('Explain my next block · 90 seconds','block-rep',curriculum.nextBlock().id,'')+'<details class="communicator-practice-more"><summary>Other investing exercises</summary><div class="communicator-practice-options">'+button('Evidence & debate','reference','arsenal')+button('Explain my filing checkpoint','statement-rep',String(curriculum.nextStatement().n))+button('Explain my saved learning note','note-rep')+'</div></details></section>';
 
@@ -104,7 +104,7 @@
         case 'return-source':{const [ref,id]=value.split('|');open(ref,ref==='blocks'?'block_'+id:ref==='statements'?'statement-'+id:ref==='arsenal'?'claim-'+id:undefined);break;}
         case 'track':track=value;nav('learn');break;case 'reference':open(value);break;case 'block':open('blocks','block_'+value);break;
         case 'block-rep':begin('block',value);break;case 'statement-rep':begin('statement',value);break;case 'arsenal-rep':begin('arsenal',value);break;case 'note-rep':begin('note');break;
-        case 'progress':nav('progress');break;case 'assessment':nav('assess');break;case 'export':exportData();break;case 'retry':curriculum.retry();rerenderKeep();break;
+        case 'progress':nav('progress');break;case 'export':exportData();break;case 'retry':curriculum.retry();rerenderKeep();break;
       }return;}
       const go=event.target.closest?.('.communicator-analysis [data-go]');if(go){open(go.dataset.go);if(go.dataset.openBlocks)for(const id of go.dataset.openBlocks.split(',')){const block=document.getElementById('block_'+id);if(block)block.open=true;}const target=document.getElementById(go.dataset.target||'block_'+go.dataset.openBlocks?.split(',')[0]);target?.scrollIntoView({block:'start'});return;}
       const week=event.target.closest?.('.communicator-analysis [data-review-week]');if(week){curriculum.week(week.dataset.reviewWeek);rerenderKeep();}

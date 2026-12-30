@@ -3,7 +3,7 @@
   const source=document.currentScript?.src;
   function start(){
     if(document.documentElement.dataset.atlasApp!=='communication-trainer'||typeof S==='undefined'||window.CommunicationImprovements)return;
-    if(source){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('communication-enhancements.css?v=f962e21bc50c',source).href;document.head.appendChild(css);}
+    if(source){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('communication-enhancements.css?v=b90463f61740',source).href;document.head.appendChild(css);}
     const ladder=window.CommunicatorLadderModel;
     if(ladder)for(const c of ladder.challenges)if(!DRILLS.some(d=>d.id==='ladder-'+c.id))DRILLS.push(ladder.drill(c.id));
     const oldRender=render,oldDrillView=drillView,oldLaunch=launchDrill,oldNav=nav,oldToast=toast;
@@ -58,9 +58,6 @@
       const rows=sorted(S.reps).filter(r=>Number.isFinite(r.score)&&r.score>=0&&r.score<=100),reviewed=rows.filter(r=>r.scoreOrigin==='assistant');
       return {reviewed:reviewed.length>0,scores:(reviewed.length?reviewed:rows.filter(r=>r.scoreOrigin===undefined||r.scoreOrigin==='self')).slice(-7).map(r=>r.score)};
     };
-    latestScores=()=>sorted(S.assessments).at(-1)?.scores||null;firstScores=()=>sorted(S.assessments)[0]?.scores||null;
-    const oldProjectedScores=projectedScores;
-    projectedScores=()=>{const rows=S.assessments;S.assessments=sorted(rows);try{return oldProjectedScores();}finally{S.assessments=rows;}};
     xp=()=>seasonRows(S.reps).length*10+Object.keys(S.lessonsDone).filter(k=>S.lessonsDone[k]&&!seasonRecord()?.baseline.includes(k)).length*15+seasonRows(S.assessments).length*25;
     function validateLibrarySource(value){
       if(value===undefined)return;
@@ -277,7 +274,6 @@
       lastSaved={...entry,xp:xp()-beforeXP,first:previous.length===0,best:reviewed.length>0&&score>best};lastSaveError='';curDrill=null;timerSession=null;remainingMs=null;Store.set(DRAFT,null);nav('progress');window.AtlasExperience?.complete(document.querySelector('.communication-last-saved,.communication-save-result,.card'));toast('Practice saved',lastSaved.xp+' XP added'+(lastSaved.best?' · New personal best':lastSaved.first?' · First practice for this drill':''));return true;
     };
     doneLesson=function(id){const next={...S.lessonsDone};if(next[id])delete next[id];else next[id]=true;if(!writeProgress('lessonsDone',next)){toast('Lesson change not saved','Try again when storage is available.');return;}S.lessonsDone=next;lastSaveError='';render();toast(next[id]?'Lesson saved':'Lesson marked incomplete',next[id]?'+15 XP':'Progress updated');};
-    submitAssess=function(){if(Object.keys(curAnswers).length<ASSESS.length)return;const scores={};for(const skill of SKILLS){const answers=ASSESS.map((q,i)=>q.s===skill.id?curAnswers[i]:null).filter(n=>n!==null);if(!answers.length||answers.some(n=>!Number.isInteger(n)||n<1||n>5))return;scores[skill.id]=Math.round(answers.reduce((a,b)=>a+b,0)/answers.length*20);}const next=[...S.assessments,{date:new Date().toISOString(),scores}];if(!writeProgress('assessments',next)){toast('Assessment not saved','Your answers are still here. Try saving again.');return;}S.assessments=next;curAnswers={};lastSaveError='';nav('progress');toast('Assessment saved','+25 XP');};
     resetRep=function(){
       if(!curDrill)return;stopRec();stopTimer();
       const session=curDrill,snapshot={tx:session.tx||'',secs:session.recSecs||0};
