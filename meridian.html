@@ -756,10 +756,10 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,var(--raise),transp
 .mx-recur-list{margin-bottom:14px}
 .mx-recur-row{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,460px);gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .mx-recur-row[data-changed]{box-shadow:none}
-.mx-recur-row[data-off]>:is(input:not([type=checkbox]),span){opacity:.55}
+.mx-recur-row[data-off]>.mx-recur-gone,.mx-recur-row[data-off] .mx-recur-name>span{opacity:.6}
 .mx-recur-gone{text-decoration:line-through}
 .mx-recur-set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 52px;gap:6px}
-.atlas-hud .mx-recur-row :is(select,input:not([type=checkbox])){min-width:0;width:100%;min-height:44px;padding:8px}
+.atlas-hud .mx-recur-row select{min-width:0;width:100%;min-height:44px;padding:8px}
 .atlas-hud .mx-recur-set button{min-height:44px;padding:4px}
 .mx-recur-bar{position:sticky;bottom:12px;z-index:2;display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--well)}
 .mx-recur-bulk,.mx-recur-save{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -1125,9 +1125,6 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,var(--raise),transp
 .mx-recur-list h3 svg{color:var(--kd)}.mx-recur-list h3 small{margin-left:auto}
 .mx-recur-row{grid-template-columns:24px minmax(0,1fr) minmax(0,400px) 50px;padding:6px 0;border-top-color:var(--line)}
 .mx-recur-set{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mx-recur-chip{display:none}
-.atlas-hud .mx-recur-row>input:not([type=checkbox]){border-color:transparent;background:transparent;font-weight:500;text-overflow:ellipsis}
-.atlas-hud .mx-recur-row>input:not([type=checkbox]):focus{border-color:var(--act);background:var(--well)}
 .atlas-hud .mx-switch{position:relative;width:50px;min-height:44px;padding:0;border:0;background:transparent}
 .mx-switch::before{content:'';position:absolute;left:3px;right:3px;top:9px;height:26px;border-radius:26px;background:var(--raise);box-shadow:none;transition:background .16s}
 .mx-switch i{position:absolute;left:6px;top:12px;width:20px;height:20px;border-radius:50%;background:var(--card);transition:transform .18s cubic-bezier(.2,.8,.3,1),background .16s}
@@ -1172,15 +1169,9 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,var(--raise),transp
  .mx-recur-filters{margin:0 0 12px}.mx-recur-filters .seg{width:100%}.mx-recur-filters .seg button{flex:1;padding-inline:2px;min-height:42px}
  .mx-dates span{display:none}.atlas-hud .mx-dates{width:44px;justify-content:center;padding:0}
  .mx-recur-row{grid-template-columns:24px minmax(0,1fr) 50px;gap:0 8px;padding:5px 0}
- .atlas-hud .mx-recur-row>:is(input[type=checkbox],.mx-switch){grid-row:1/3}
- .atlas-hud .mx-recur-row>.mx-recur-chip{grid-column:2;grid-row:2;justify-self:start;min-height:28px;margin-top:-10px}
  .mx-recur-row>.mx-switch{grid-column:3}
- .mx-recur-chip{display:inline-flex}
- .atlas-hud .mx-recur-chip{align-items:center;gap:4px;min-height:44px;padding:0 2px;border:0;background:transparent;font-size:.8rem;font-weight:500;color:var(--soft)}
  .mx-recur-row .mx-recur-set{display:none;padding:4px 0 8px}
  .mx-recur-row[data-open] .mx-recur-set{display:grid}
- .mx-recur-row[data-open] .mx-recur-chip{color:var(--kd)}.mx-recur-row[data-open] .mx-recur-chip svg{transform:rotate(180deg)}
- .atlas-hud .mx-recur-row>input:not([type=checkbox]){min-height:42px;padding:4px 2px}
 }
 @media(max-width:500px){.atlas-hud .week-day-tools h3{flex-basis:auto}.atlas-hud .calendar-main .weekrow{padding-block:4px 10px}}
 @media(max-width:350px){
@@ -1341,7 +1332,6 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
 .atlas-hud .mx-recur-list{border:0;padding:18px 20px 8px}.mx-recur-list h3 svg{color:var(--kd)}
 .mx-switch::before{background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}.mx-switch i{background:var(--soft)}
 .mx-switch[aria-checked=true]::before{background:var(--kd)}.mx-switch[aria-checked=true] i{background:#fff}:root[data-light=night] .mx-switch[aria-checked=true] i{background:#1c1840}
-.atlas-hud .mx-recur-row>input:not([type=checkbox]){background:transparent;border-color:transparent}
 .mx-recur-add summary{font:600 1rem 'Hanken Grotesk',sans-serif;color:var(--act)}
 .mx-recur-bar{background:var(--card);border:0;border-radius:22px;box-shadow:0 14px 40px #00000066}
 .mx-recur-all input,.mx-recur-row>input[type=checkbox]{accent-color:var(--act)}
@@ -1422,6 +1412,55 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
 @media(max-width:350px){.atlas-hud .mx-day-date h1{font-size:2.5rem}.mx-week b{width:34px;height:34px;font-size:1.25rem}.mx-ring{width:44px;height:44px}.mx-rings b{font-size:.7rem}}
 @media(prefers-contrast:more){:root{--soft:var(--text)}.mx-sky{filter:brightness(.8)}}
 @media(forced-colors:active){.mx-sky{display:none}.atlas-hud .studio :is(.panel,.projectgrid,.month-card){border:1px solid CanvasText}}
+/* Full names, and controls that never sit on each other */
+.atlas-hud .studio .mx-recur-name{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:7px 2px;border:0;border-radius:10px;background:none;color:var(--text);font:500 1rem/1.35 'Hanken Grotesk',sans-serif;text-align:left}
+.mx-recur-name>span{max-width:100%;overflow-wrap:anywhere}
+.mx-recur-name small{display:none;align-items:center;gap:4px;font-size:.8rem;color:var(--soft)}
+.mx-recur-row[data-open] .mx-recur-name small{color:var(--kd)}.mx-recur-row[data-open] .mx-recur-name svg{transform:rotate(180deg)}
+.mx-recur-rename{grid-column:2/-1;display:grid;gap:4px;padding:2px 0 8px}
+.mx-recur-rename>small{font-size:.8rem;font-weight:600;color:var(--soft)}
+.mx-recur-rename>span{display:grid}
+.mx-recur-rename>span::after{content:attr(data-text);visibility:hidden;white-space:pre-wrap}
+.mx-recur-rename>span::after,.atlas-hud .mx-recur-rename textarea{grid-area:1/1;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--line);font:500 1rem/1.5 'Hanken Grotesk',sans-serif;letter-spacing:normal;overflow-wrap:anywhere}
+.atlas-hud .mx-recur-rename textarea{height:100%;resize:none;overflow:hidden;border-radius:14px;background:var(--well);color:var(--text)}
+@media(min-width:761px){.mx-recur-rename{order:1}}
+.sheet input:is([type=date],[type=time]){-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:44px;text-align:left}
+.sheet input::-webkit-date-and-time-value{text-align:left;margin:0}
+.sheet .settings .suite-settings-group{margin:0}
+.sheet .settings .suite-settings-body:has(>.meridian-settings-date){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.sheet .meridian-vault-status:empty{display:none}
+.sheet .detail>.formfoot{position:static}
+.sheet textarea{field-sizing:content;max-height:50dvh}
+.atlas-hud .schedule>button{background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--text)}
+.atlas-hud .mx-recur-bar .danger{border:0;border-radius:999px}
+.atlas-hud .db-band span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;text-overflow:clip;line-height:1.15;padding:0 3px;font-size:.76rem}
+:is(.atlas-hud,.sheet) input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;display:inline-grid;place-items:center;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1.5px solid var(--soft);border-radius:7px;background:transparent}
+:is(.atlas-hud,.sheet) input[type=checkbox]:checked{border-color:var(--act);background:var(--act)}
+:is(.atlas-hud,.sheet) input[type=checkbox]:checked::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid var(--on-act);border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+@media(max-width:760px){
+ .mx-recur-row{align-items:start}
+ .mx-recur-row>input[type=checkbox]{margin-top:10px!important}
+ .atlas-hud .mx-recur-row>:is(input[type=checkbox],.mx-recur-name,.mx-switch){grid-row:1}
+ .mx-recur-name small{display:inline-flex}
+ .mx-recur-rename{grid-column:1/-1;padding-top:6px}
+ .atlas-hud .mx-recur-bulk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 50px 50px;gap:8px 6px}
+ .mx-recur-bulk b{grid-area:1/1/2/3;align-self:center;padding-left:4px}.mx-recur-bulk .danger{grid-area:1/3/2/5}
+ .atlas-hud .mx-recur-bulk select{min-width:0;width:100%}.atlas-hud .mx-recur-bulk button{padding:6px 4px}
+ .mx-recur-save button{flex:1}
+ .atlas-hud .tb-toolbar{align-items:flex-end}.tb-toolbar .tb-chooser{flex:1}.studio .tb-chooser select{width:100%;text-overflow:ellipsis}
+ .atlas-hud .studio .tb-toolbar>.primary{flex:none;justify-content:center;width:46px;height:46px;padding:0;gap:0;font-size:0}
+ .atlas-hud .db-phone-tools .db-actions{display:flex;flex-wrap:wrap;gap:6px}
+ .atlas-hud .db-phone-tools .db-actions>*{flex:1 1 auto;width:auto;gap:6px;padding:6px 13px;font-size:.84rem}
+}
+@media(max-width:350px){
+ .atlas-hud .studio .db-canvas-head h2{font-size:1.3rem}.atlas-hud .studio .db-canvas-head .db-mobile-add{padding-inline:10px;font-size:.78rem}
+ .mx-rings{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .atlas-hud .studio .recur-frequencies button{flex-direction:column;gap:0;line-height:1.15;padding-inline:2px}
+ .sheet .settings .suite-settings-body:has(>.meridian-settings-date){grid-template-columns:minmax(0,1fr)}
+ .mx-recur-row .mx-recur-set{grid-template-columns:1fr 1fr}.mx-recur-set>:last-child{grid-column:1/-1}
+ .atlas-hud .mx-recur-bulk{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 42px 42px}.atlas-hud .mx-recur-bulk select{padding-right:20px;font-size:.82rem}
+}
+@media(forced-colors:active){:is(.atlas-hud,.sheet) input[type=checkbox]{-webkit-appearance:auto;appearance:auto}:is(.atlas-hud,.sheet) input[type=checkbox]::after{display:none}}
 </style>
 </head>
 <body>
@@ -21389,7 +21428,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
           e.preventDefault();
           if (title.trim() && await save([...list, { id: crypto.randomUUID(), title: title.trim().slice(0, 160), done: false }], "Stage added")) setTitle("");
         } },
-        mx("input", { "aria-label": "New stage", placeholder: list.length ? "Add a stage" : "First stage, like Research", value: title, maxLength: 160, onChange: (e) => setTitle(e.target.value) }),
+        mx("input", { "aria-label": "New stage", placeholder: list.length ? "Add a stage" : "Name the first stage", value: title, maxLength: 160, onChange: (e) => setTitle(e.target.value) }),
         mx("button", { disabled: busy || !title.trim() }, mx(Plus, { size: 15 }), "Add")
       )
     );
@@ -21531,7 +21570,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     const night = (now > sun.noon ? now - sun.set : now + 1440 - sun.set) / (1440 - sun.set + sun.rise);
     const part = (now - sun.rise) / (sun.set - sun.rise), arch = (v) => Math.sin(Math.PI * Math.min(1, Math.max(0, v)));
     // Only Home draws the real path. Elsewhere the sun crosses the clear part of the sky beside the title.
-    const [x, y] = up && home ? at(now) : up ? climb ? [w * (0.76 + 0.17 * part), 132 - 46 * arch(part)] : [w * (0.5 + 0.26 * part), wide ? 104 : 32] : home || climb ? [w * (0.62 + 0.3 * night), (home ? 170 : 128) - 40 * arch(night)] : [w * (0.52 + 0.24 * night), wide ? 104 : 32];
+    const [x, y] = up && home ? at(now) : up ? climb ? [w * (0.76 + 0.17 * part), 132 - 46 * arch(part)] : [w * ((wide ? 0.5 : 0.6) + (wide ? 0.26 : 0.16) * part), wide ? 104 : 32] : home || climb ? [w * (0.62 + 0.3 * night), (home ? 170 : 128) - 40 * arch(night)] : [w * ((wide ? 0.52 : 0.6) + (wide ? 0.24 : 0.16) * night), wide ? 104 : 32];
     const star = mxDice(77), tree = mxDice(41), many = Math.round(w / 6);
     return mx(
       "div",
@@ -21743,8 +21782,8 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
               if (!next.delete(t.id)) next.add(t.id);
               return next;
             }) }),
-            gone ? mx("span", { className: "mx-recur-gone" }, t.title) : mx("input", { "aria-label": "Name of " + t.title, value: now.title, maxLength: 160, disabled, onChange: (e) => change([t], { title: e.target.value }) }),
-            !gone && mx("button", { type: "button", className: "mx-recur-chip", "aria-expanded": openRow === t.id, "aria-label": "Change when " + t.title + " repeats", onClick: () => setOpenRow(openRow === t.id ? "" : t.id) }, repeatWhen(now) ? whenLabel(now) : now.frequency, mx(ChevronDown, { size: 14 })),
+            gone ? mx("span", { className: "mx-recur-gone" }, t.title) : mx("button", { type: "button", className: "mx-recur-name", "aria-expanded": openRow === t.id, onClick: () => setOpenRow(openRow === t.id ? "" : t.id) }, mx("span", null, now.title || "No name yet"), mx("small", null, repeatWhen(now) ? whenLabel(now) : now.frequency, mx(ChevronDown, { size: 14 }))),
+            !gone && openRow === t.id && mx("label", { className: "mx-recur-rename" }, mx("small", null, "Name"), mx("span", { "data-text": now.title + " " }, mx("textarea", { rows: 1, "aria-label": "Name of " + t.title, value: now.title, maxLength: 160, disabled, onChange: (e) => change([t], { title: e.target.value.replace(/\s*\n\s*/g, " ") }) }))),
             gone ? mx("button", { type: "button", className: "link", onClick: () => setDraft(({ [t.id]: _drop, ...rest }) => rest) }, "Keep") : mx(
               "div",
               { className: "mx-recur-set" },
@@ -22338,6 +22377,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         if (modal && modal.kind !== "project" && history.state?.studioPanel) history.replaceState({ studioPanel: m }, "", location.href);
         else history.pushState({ studioPanel: m }, "", location.href);
       }
+      setNote("");
       setModal(m);
     };
     async function commit(change, message, mode = "edit") {
