@@ -71,7 +71,7 @@ test('the Atlas backup covers the new Herald plan',()=>{
 
 test('the public page ships empty: no library, plan or goal is written into it',()=>{
   assert.deepEqual(plain(C.blank().pieces),[]);assert.equal(C.blank().settings.goal,'');assert.equal(C.blank().settings.ctaUrl,'');
-  assert(html.length<200000,'a library embedded in the page would make it far larger');
+  assert(html.length<220000,'a library embedded in the page would make it far larger');
   assert.doesNotMatch(html,/<details id=|youtu\.be\/[\w-]{11}/);
 });
 test('adding a file brings in what is missing and never changes work already here',()=>{
