@@ -103,7 +103,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-fe
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-readout strong{color:var(--fd-sky-ink)!important;font-weight:400!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(.fg-segments i,.fg-progress){background:rgba(255,255,255,.22)!important;border:0!important;box-shadow:none!important;border-radius:4px!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(.fg-segments .is-logged,.fg-progress>*){background:var(--fd-sky-ink)!important;box-shadow:none!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-footer{padding:16px 4px 0!important;background:transparent!important;border:0!important;gap:10px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-footer{padding:16px 4px 0!important;background:transparent!important;border:0!important;gap:12px!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-footer button{min-height:52px!important;border-radius:999px!important;clip-path:none!important;border:0!important;background:var(--fd-glass)!important;color:var(--fd-sky-ink)!important;box-shadow:none!important;font:600 1rem/1.3 var(--neo-font)!important;letter-spacing:0!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-footer .fg-primary{background:#fdf8ee!important;color:#1c2a2f!important;}
 
