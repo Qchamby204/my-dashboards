@@ -1,6 +1,8 @@
 // Perspective | the weeks left before you retire, what your goals need from them, and who you spend them with.
 // Reads two things and changes neither: the dates The Hourglass sends, and the pillar counts Life Ledger sends to Glance.
 // Paste into a Scriptable script named Perspective. Sizes: small, medium, large, and Lock Screen.
+// The look is Daylight, the same as Glance and the Daylight apps: the sky follows the real time of day, with the sun or
+// the moon in its place. Titles and the big number sit on the sky; everything else sits on panes of dark glass.
 const API = "https://fdkvbsdmvngajbmtmdjb.supabase.co/rest/v1/rpc/";
 const PUBLIC_KEY = "sb_publishable_47i5YunB-NlWDwjwLkgOBQ_kAqeoMi0"; // public by design, opens nothing without a widget code
 const KEY_NAME = "atlas.perspective.widget.v1", GLANCE_KEY = "atlas.glance.widget.v3";
@@ -9,7 +11,11 @@ const SITE = "https://qchamby204.github.io/my-dashboards/";
 // which never reach this widget. So a tap opens this script in Scriptable, which shows the same view with the newest data.
 const OPEN = URLScheme.forRunningScript();
 const fm = FileManager.local(), FILE = fm.joinPath(fm.documentsDirectory(), "perspective-v1.json");
-const P = { bg: "#03080d", panel: "#0a1820", line: "#17303d", ink: "#f2fbff", mut: "#86a3b3", dim: "#4d6675", cyan: "#5fe6ff", gold: "#ffc77e", violet: "#8b6cff", ember: "#ff8a5c", night: "#07060f" };
+// Pictures only: the skies, sun, moon and frosted core, shared with Glance. Downloaded once, then kept on this iPhone.
+const ART = SITE + "shared/glance-daylight-art.json?v=cf191d491b19", ART_NAME = "glance-daylight-art-cf191d491b19.json";
+// Daylight: white type, soft white for notes, a sky blue for your free years, warm gold for goals.
+// line is drawn as faint white; bg and night are the dark glass behind small marks.
+const P = { bg: "#203650", panel: "#0a1828", line: "#ffffff", ink: "#ffffff", mut: "#e4ecf3", dim: "#c9d6e0", cyan: "#cfe9ff", gold: "#ffd27f", violet: "#ffcf8a", ember: "#ffb787", night: "#203650" };
 const W = 360;
 
 // ---------- Dates ----------
@@ -18,6 +24,26 @@ const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0
 const isDay = x => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x);
 const at = s => new Date(s + "T00:00:00");
 const NOW = new Date(), TODAY = iso(NOW);
+
+// ---------- Sky ----------
+// Sun times for Winnipeg, the same sum as Glance and Life Ledger.
+function sky(now) {
+  const start = new Date(now.getFullYear(), 0, 1), day = (now - start) / 864e5, length = 12 - 4.1 * Math.cos(2 * Math.PI * (day + 10) / 365);
+  const dst = now.getTimezoneOffset() < Math.max(start.getTimezoneOffset(), new Date(now.getFullYear(), 6, 1).getTimezoneOffset());
+  const noon = 12.6 + (dst ? 1 : 0), rise = noon - length / 2, set = noon + length / 2, h = now.getHours() + now.getMinutes() / 60;
+  const phase = h >= rise - .6 && h < rise + 1.6 ? "morning" : h >= rise + 1.6 && h < set - 1.2 ? "day" : h >= set - 1.2 && h < set + 1 ? "evening" : "night";
+  const moon = h < rise || h >= set, t = moon ? ((h - set + 24) % 24) / (24 - (set - rise)) : (h - rise) / (set - rise);
+  return { phase, body: moon ? "moon" : "sun", t: Math.max(0, Math.min(1, t)) };
+}
+let art = null; const made = new Map();
+async function loadArt() {
+  const file = fm.joinPath(fm.documentsDirectory(), ART_NAME);
+  const read = () => { try { const a = JSON.parse(fm.readString(file)); return a && a.sky && a.core ? a : null; } catch { return null; } };
+  if (fm.fileExists(file)) art = read();
+  if (art) return;
+  try { const r = new Request(ART); r.timeoutInterval = 20; const t = await r.loadString(); if (r.response.statusCode === 200 && JSON.parse(t).sky) { fm.writeString(file, t); art = JSON.parse(t); } } catch {}
+}
+function pic(base64) { if (!made.has(base64)) made.set(base64, Image.fromData(Data.fromBase64String(base64))); return made.get(base64); }
 const comma = n => Math.round(n).toLocaleString("en-CA");
 const plural = (n, one, many) => n === 1 ? one : many;
 // Summers you will see: each July 1 from now until the end date.
@@ -139,7 +165,8 @@ function units(t, bold) {
   for (const c of Array.from(t)) w += /[\ufe0e\ufe0f\u200d]|[\u{1f3fb}-\u{1f3ff}]/u.test(c) ? 0 : c === " " ? .27 : /[MW@%&]/.test(c) ? .88 : /[A-Z]/.test(c) ? .67 : /[0-9]/.test(c) ? .62 : /[ijltfrI.,:;!|'-]/.test(c) ? .3 : /[mw]/.test(c) ? .85 : c.charCodeAt(0) < 128 ? .56 : 1.15;
   return w * (bold ? 1.07 : 1.01);
 }
-const FONT = { heavy: s => Font.heavyRoundedSystemFont(s), bold: s => Font.boldRoundedSystemFont(s), semibold: s => Font.semiboldRoundedSystemFont(s), medium: s => Font.mediumRoundedSystemFont(s) };
+// Daylight type is a plain grotesk, so the system font, not the rounded one. The big numbers are light.
+const FONT = { light: s => Font.lightSystemFont(s), heavy: s => Font.boldSystemFont(s), bold: s => Font.semiboldSystemFont(s), semibold: s => Font.semiboldSystemFont(s), medium: s => Font.mediumSystemFont(s) };
 // Colour along a list of stops, t from 0 to 1.
 function mix(stops, t) {
   if (stops.length === 1) return stops[0];
@@ -147,13 +174,14 @@ function mix(stops, t) {
   const rgb = h => [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16)), A = rgb(stops[i]), B = rgb(stops[i + 1]);
   return "#" + A.map((v, j) => Math.round(v + (B[j] - v) * u).toString(16).padStart(2, "0")).join("");
 }
-const HEAT = ["#8b6cff", "#d86cf0", "#ff8a5c", "#ffc77e"];
+// Sunrise colours for the road: pale gold, gold, warm peach, coral.
+const HEAT = ["#ffe9c7", "#ffcf8a", "#ffb787", "#ff9d7a"];
 function canvas(h) {
   const k = 3, ctx = new DrawContext(); ctx.size = new Size(W * k, h * k); ctx.opaque = true; ctx.respectScreenScale = false;
   const col = (c, a = 1) => new Color(c, a), R = (x, y, w, hh) => new Rect(x * k, y * k, w * k, hh * k);
   const c = {
     image: () => ctx.getImage(),
-    fill(x, y, w, hh, color, a = 1, r = 0) { if (w <= 0 || hh <= 0) return; const p = new Path(); p.addRoundedRect(R(x, y, w, hh), r * k, r * k); ctx.addPath(p); ctx.setFillColor(col(color, a)); ctx.fillPath(); },
+    fill(x, y, w, hh, color, a = 1, r = 0) { if (w <= 0 || hh <= 0) return; if (color === P.line) a *= .24; const p = new Path(); p.addRoundedRect(R(x, y, w, hh), r * k, r * k); ctx.addPath(p); ctx.setFillColor(col(color, a)); ctx.fillPath(); },
     dot(x, y, d, color, a = 1) { ctx.setFillColor(col(color, a)); ctx.fillEllipse(R(x - d / 2, y - d / 2, d, d)); },
     ring(x, y, d, color, w, a = 1) { ctx.setStrokeColor(col(color, a)); ctx.setLineWidth(w * k); ctx.strokeEllipse(R(x - d / 2, y - d / 2, d, d)); },
     // A thick arc from a0 to a1 degrees (0 is 3 o'clock, clockwise), its colour moving through stops as it goes.
@@ -162,9 +190,12 @@ function canvas(h) {
       for (let i = 0; i < n; i++) {
         const t0 = a0 + (a1 - a0) * i / n, t1 = a0 + (a1 - a0) * Math.min(1, (i + 1.35) / n), p = new Path(), pts = [];
         for (let j = 0; j <= 3; j++) { const t = (t0 + (t1 - t0) * j / 3) * Math.PI / 180; pts.push(new Point((x + r * Math.cos(t)) * k, (y + r * Math.sin(t)) * k)); }
-        p.addLines(pts); ctx.addPath(p); ctx.setStrokeColor(col(mix(stops, n > 1 ? i / (n - 1) : 0), a)); ctx.setLineWidth(w * k); ctx.strokePath();
+        p.addLines(pts); ctx.addPath(p); ctx.setStrokeColor(col(mix(stops, n > 1 ? i / (n - 1) : 0), stops.length === 1 && stops[0] === P.line ? a * .24 : a)); ctx.setLineWidth(w * k); ctx.strokePath();
       }
     },
+    pic(b, x, y, w, hh) { ctx.drawImageInRect(pic(b), R(x, y, w, hh)); },
+    // A pane of dark glass, the Daylight panel: everything but titles and the big number sits on one.
+    glass(x, y, w, hh, r = 18) { c.fill(x, y, w, hh, P.panel, .36, r); c.fill(x + r, y, w - 2 * r, 1, "#ffffff", .16, .5); },
     // Soft light behind the hero number, made of faint layers.
     glow(x, y, r, color, a) { for (let i = 8; i >= 1; i--) c.dot(x, y, r * 2 * i / 8, color, a / 8); },
     diamond(x, y, s, color) { const p = new Path(); p.addLines([new Point(x * k, (y - s) * k), new Point((x + s) * k, y * k), new Point(x * k, (y + s) * k), new Point((x - s) * k, y * k)]); p.closeSubpath(); ctx.addPath(p); ctx.setFillColor(col(color)); ctx.fillPath(); },
@@ -183,7 +214,15 @@ function canvas(h) {
       c.text(one, x, y, w, size, color, weight); if (words.length) c.text(words.join(" "), x, y + size * gap, w, size, color, weight);
     },
   };
-  c.fill(0, 0, W, h, P.bg);
+  // The sky for this size and hour, with the sun or the moon on its arc. Without the pictures, a plain night blue.
+  const family = h === 168 ? "medium" : h === 378 ? "large" : "small";
+  if (art) {
+    const s = sky(new Date()), top = family === "medium" ? 22 : 30, low = { large: 210, medium: 84, small: 200 }[family];
+    c.pic(art.sky[s.phase][family], 0, 0, W, h);
+    // On the medium size it crosses behind the right-hand pane, so it never sits under the big number.
+    const z = (s.body === "sun" ? 140 : 100) * (family === "medium" ? .7 : 1), x = family === "medium" ? 196 + s.t * 148 : W * (.08 + s.t * .84), y = top + (1 - Math.sin(Math.PI * s.t)) * (low - top);
+    c.pic(art[s.body], x - z / 2, y - z / 2, z, z);
+  } else c.fill(0, 0, W, h, "#0e2c55");
   return c;
 }
 // Your life from birth to your healthy horizon: lived, the working years left, then free.
@@ -218,23 +257,23 @@ function pillarRow(c, v, x, y, w) {
   });
 }
 function plain(h, title, detail) { const c = canvas(h); c.text(title, 20, h / 2 - 28, 320, 24, P.ink, "bold", "center"); c.text(detail, 20, h / 2 + 8, 320, 14, P.mut, "medium", "center"); return c.image(); }
-function hero(c, v, x, y, size, w) { c.text(v.free ? "Free" : comma(v.weeks), x, y, w, size, v.free ? P.gold : P.ink, "heavy"); }
+function hero(c, v, x, y, size, w) { c.text(v.free ? "Free" : comma(v.weeks), x, y, w, size, v.free ? P.gold : P.ink, "light"); }
 function paintWeeks(v, family, problem) {
   const H = { large: 378, medium: 168, small: 360 }[family];
   if (!v) return plain(H, "Perspective", problem === "NOT_CONNECTED" ? "Run Perspective in Scriptable to connect" : problem === "EMPTY" ? "Open The Hourglass once to send your dates" : "Waiting for a connection");
   const c = canvas(H), off = problem ? "Offline, showing saved dates" : "";
 
   if (family === "small") {
-    c.glow(78, 100, 120, P.cyan, .10);
     hero(c, v, 26, 40, 92, 310);
+    c.glass(14, 146, 332, 200);
     c.text(v.free ? "past " + v.l.retireAge : "weeks to " + v.l.retireAge, 28, 152, 300, 26, P.cyan, "semibold");
     if (!practiceBar(c, v, 28, 206, 304, 19)) lifeLine(c, v, 28, 210, 304, false);
     c.lines(off || pick(reframes(v)), 28, 266, 304, 21, off ? P.dim : P.gold, "semibold");
     return c.image();
   }
   if (family === "medium") {
-    c.glow(62, 60, 72, P.cyan, .09);
     hero(c, v, 16, 16, 48, 152);
+    c.glass(8, 104, 162, 56, 14); c.glass(180, 8, 172, 152, 16);
     c.text(v.free ? "past " + v.l.retireAge : "weeks to " + v.l.retireAge, 17, 74, 150, 14, P.cyan, "semibold");
     if (!practiceBar(c, v, 17, 116, 142, 10.5)) lifeLine(c, v, 17, 122, 142, false);
     const rows = [], book = v.goals.find(g => g.kind === "book"), low = lowest(v);
@@ -244,7 +283,6 @@ function paintWeeks(v, family, problem) {
     const people = v.people, first = people.length ? DAY_N % people.length : 0;
     for (let i = 0; i < people.length && rows.length < 3; i++) { const p = people[(first + i) % people.length]; rows.push({ icon: p.emoji, title: p.name, note: p.note, color: P.ink }); }
     for (const m of v.l.next) if (rows.length < 3) { const d = Math.ceil((at(m.date) - NOW) / MS_DAY); rows.push({ icon: m.emoji || "📌", title: m.label, note: d + plural(d, " day", " days") + " to go", color: P.ink }); }
-    c.fill(176, 16, 1, H - 32, P.line);
     rows.slice(0, 3).forEach((r, i) => {
       const y = 16 + i * 47;
       if (r.pillar) { c.dot(197, y + 9, 13, r.pillar.color, .22); c.dot(197, y + 9, 7, r.pillar.color); }
@@ -255,8 +293,8 @@ function paintWeeks(v, family, problem) {
     return c.image();
   }
   // Large
-  c.glow(84, 54, 120, P.cyan, .09);
   hero(c, v, 16, 10, 60, 210);
+  c.glass(8, 100, 344, 270);
   c.text(v.free ? "You are past " + v.l.retireAge + ". The weeks are yours." : "weeks until you are free at " + v.l.retireAge, 18, 78, 230, 13.5, P.cyan, "semibold");
   if (v.practice) {
     c.text("Year " + v.practice.year, 222, 18, 120, 22, P.ink, "bold", "right");
@@ -290,7 +328,8 @@ function paintWeeks(v, family, problem) {
 // The gauge: how far along the road you are, and the months left at its centre.
 function gauge(c, x, y, d, g, size) {
   const r = d / 2, w = Math.max(8, d * .1), a0 = 135, a1 = 405, t = g.travelled;
-  c.glow(x, y, r * 1.05, HEAT[1], .16);
+  // The frosted core from Glance sits inside the arc, so the number reads on any sky.
+  if (art) { const s = r * 1.83; c.dot(x, y, r * 1.36, P.panel, .32); c.pic(art.core.c, x - s / 2, y - s / 2, s, s); }
   c.arc(x, y, r, a0, a1, w, [P.line]);
   if (t !== null) {
     const end = a0 + (a1 - a0) * Math.max(.02, t), stops = HEAT.slice(0, 1 + Math.max(1, Math.round(t * 3)));
@@ -299,8 +338,8 @@ function gauge(c, x, y, d, g, size) {
     c.dot(x + r * Math.cos(s0), y + r * Math.sin(s0), w, HEAT[0]);
     c.dot(ex, ey, w * 2.1, last, .25); c.dot(ex, ey, w * 1.05, "#ffffff"); c.dot(ex, ey, w * .55, last);
   }
-  c.text(g.big, x - r, y - size * .78, d, size, P.ink, "heavy", "center", .6);
-  c.text(g.unit, x - r, y + size * .5, d, size * .26, P.gold, "bold", "center");
+  c.text(g.big, x - r, y - size * .78, d, size, P.ink, "light", "center", .6);
+  c.text(g.unit, x - r, y + size * .5, d, size * .26, P.mut, "semibold", "center");
 }
 const there = g => g.pct !== null ? g.pct + "% of the way" : "";
 const perMonth = h => String(Math.round(h.per * 10) / 10) + " a month";
@@ -318,25 +357,25 @@ function paint(v, family, problem) {
   if (!v || !v.road.length) return paintWeeks(v, family, problem);
   const H = { large: 378, medium: 168, small: 360 }[family], c = canvas(H), off = problem ? "Offline, showing saved dates" : "";
   const g = v.road[0], next = v.road[1];
-  c.fill(0, 0, W, H, P.night);
   if (family === "small") {
-    c.glow(300, 30, 140, HEAT[0], .10);
-    c.text(g.road.toUpperCase(), 24, 22, 312, 20, P.gold, "heavy", "center", .7);
+    // The title sits on its own small pane, so the sun can pass behind it at noon.
+    const tw = Math.min(330, units(g.road, true) * 20 + 32); c.glass(180 - tw / 2, 14, tw, 34, 17);
+    c.text(g.road, 24, 20, 312, 20, P.gold, "heavy", "center", .7);
     gauge(c, 180, 186, 236, g, 104);
     const h0 = g.hh[0];
     c.text(off || (h0 ? comma(h0.n) + " households at " + h0.size + ", " + perMonth(h0) : g.name + ", " + g.when), 24, 318, 312, 22, off ? P.dim : P.mut, "semibold", "center", .7);
     return c.image();
   }
   if (family === "medium") {
-    c.glow(330, 10, 120, HEAT[0], .08);
     gauge(c, 84, 88, 132, g, 56);
     const X = 174, RW = 170;
-    c.text(g.road.toUpperCase(), X, 17, RW, 11, P.gold, "heavy", "left", .75);
+    c.glass(X - 10, 8, RW + 18, 152, 16);
+    c.text(g.road, X, 17, RW, 11.5, P.gold, "heavy", "left", .75);
     c.text(g.name, X, 33, RW, 25, P.ink, "heavy", "left", .7);
     c.text(off || [g.when, there(g)].filter(Boolean).join(" · "), X, 66, RW, 12.5, off ? P.dim : P.mut, "semibold");
     c.fill(X, 94, RW, 1, P.line);
     if (g.hh.length) {
-      c.text("HOUSEHOLDS TO GO", X, 104, RW, 10, P.dim, "heavy");
+      c.text("Households to go", X, 103, RW, 10.5, P.dim, "heavy");
       g.hh.forEach((h, i) => {
         const y = 121 + i * 20, n = comma(h.n), nw = units(n, true) * 16 + 5;
         c.text(n, X, y - 1, nw, 16, i ? HEAT[1] : HEAT[2], "heavy");
@@ -354,15 +393,15 @@ function paint(v, family, problem) {
     return c.image();
   }
   // Large
-  c.glow(330, 0, 170, HEAT[0], .09);
   gauge(c, 90, 104, 140, g, 58);
   const X = 186, RW = 158;
-  c.text(g.road.toUpperCase(), X, 24, RW, 11.5, P.gold, "heavy", "left", .75);
+  c.glass(X - 10, 12, RW + 16, 166, 18); c.glass(8, 190, 344, 180, 18);
+  c.text(g.road, X, 24, RW, 12, P.gold, "heavy", "left", .75);
   c.text(g.name, X, 41, RW, 27, P.ink, "heavy", "left", .7);
   c.text(g.when + (g.pct !== null ? " · " + g.pct + "% there" : " at this pace"), X, 77, RW, 12.5, P.mut, "semibold");
   if (v.practice) c.text("Year " + v.practice.year + " of your practice", X, 96, RW, 12, P.mut, "medium");
   // Households left at this pace, right under the practice year: how many, at each size, and how many a month.
-  if (g.hh.length) c.text("HOUSEHOLDS LEFT", X, 117, RW, 9.5, P.dim, "heavy");
+  if (g.hh.length) c.text("Households left", X, 116, RW, 10.5, P.dim, "heavy");
   g.hh.forEach((h, i) => {
     const yy = 131 + i * 20, n = comma(h.n), nw = units(n, true) * 17 + 5;
     c.text(n, X, yy - 1.5, nw, 17, i ? HEAT[1] : HEAT[2], "heavy");
@@ -371,7 +410,7 @@ function paint(v, family, problem) {
   });
   // The road ahead: work and life stops in the order they come, spaced evenly so near ones stay readable.
   const st = v.stops, y = 242, x0 = 36, x1 = 324;
-  c.text("THE ROAD AHEAD", 18, 202, 200, 10.5, P.dim, "heavy");
+  c.text("The road ahead", 18, 200, 200, 11, P.dim, "heavy");
   if (st.length) {
     const X0 = i => st.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (st.length - 1);
     for (let i = 1; i < st.length; i++) { const a = X0(i - 1), b = X0(i); c.fill(a, y - 1.5, b - a, 3, mix(HEAT, (i + 1) / st.length), .85, 1.5); }
@@ -457,7 +496,7 @@ async function connect() {
 async function main() {
   const inWidget = config.runsInWidget; let code = Keychain.contains(KEY_NAME) ? Keychain.get(KEY_NAME) : null, made = false;
   if (!code && !inWidget) { code = await connect(); made = true; if (!code) return Script.complete(); }
-  const s = load(), problem = code ? await refresh(s, code) : "NOT_CONNECTED";
+  const s = load(), [problem] = await Promise.all([code ? refresh(s, code) : "NOT_CONNECTED", loadArt()]);
   if (!inWidget && problem === "NOT_CONNECTED") {
     if (!made) Keychain.remove(KEY_NAME);
     await say("Not connected", "The Hourglass did not accept this code. Copy a new one from Perspective widget there, then run this script again."); return Script.complete();

@@ -114,7 +114,13 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#a
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
 }
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-@media(min-width:640px){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+/* Four across only when the opening itself is wide. On a computer the opening is a narrow
+   column beside the check-in, so it keeps two across there. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening{container:ledger-opening / inline-size;}
+/* Name above count at every width, so a long name never breaks inside a narrow tile. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;gap:2px!important;min-width:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump span{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
+@container ledger-opening (min-width:600px){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump{
   clip-path:none!important;border:0!important;border-radius:16px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--ld-sky-ink)!important;grid-column:auto!important;width:auto!important;min-height:52px!important;padding:8px 12px!important;text-align:left!important;justify-items:start!important;align-content:center!important;
 }
