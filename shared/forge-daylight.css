@@ -75,7 +75,10 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appba
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar::after{display:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar :is(.appbar-title,h1,span,a,b){color:var(--fd-sky-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar .appbar-title{font:600 1.0625rem/1.2 var(--neo-font)!important;letter-spacing:0!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar :is(.homebtn,.appbar-pill,.suite-settings-gear,.atlas-appearance-trigger,button){background:var(--fd-glass)!important;border:0!important;box-shadow:none!important;color:var(--fd-sky-ink)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar{position:relative!important;top:auto!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar #atlas-accountability-tabs button.acc-tab{color:var(--fd-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar #atlas-accountability-tabs button.acc-tab[aria-current="page"]{background:var(--fd-glass)!important;color:var(--fd-sky-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar :is(.homebtn,.appbar-pill,.suite-settings-gear,.atlas-appearance-trigger){background:var(--fd-glass)!important;border:0!important;box-shadow:none!important;color:var(--fd-sky-ink)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app>.appbar :is(.homebtn,.suite-settings-gear,.atlas-appearance-trigger) svg{color:var(--fd-sky-ink)!important;stroke:currentColor;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-appearance-trigger{background:var(--fd-glass)!important;border:0!important;box-shadow:none!important;color:var(--fd-sky-ink)!important;}
 
@@ -92,7 +95,8 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-fe
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(h1,h2){font:300 clamp(2.6rem,12.5vw,4.25rem)/.98 var(--neo-font)!important;letter-spacing:-.035em!important;color:var(--fd-sky-ink)!important;text-wrap:balance;margin:0!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature p{color:var(--fd-sky-soft)!important;font-size:1.0625rem!important;margin-top:10px!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-target{color:var(--fd-sky-ink)!important;font-weight:400!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-art{filter:none!important;color:var(--fd-sky-ink)!important;opacity:.9;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-feature-art{display:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature::before{content:none!important;display:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(.fg-readout,.fg-readout span,.fg-readout small){color:var(--fd-sky-soft)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature .fg-readout strong{color:var(--fd-sky-ink)!important;font-weight:400!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(.fg-segments i,.fg-progress){background:rgba(255,255,255,.22)!important;border:0!important;box-shadow:none!important;border-radius:4px!important;}
@@ -156,6 +160,17 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-heat .fh-headline{font:400 clamp(1.5rem,6.4vw,2rem)/1.1 var(--neo-font)!important;letter-spacing:-.02em!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-heat .fh-stage{background:transparent!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-heat .fh-toggle{background:rgba(255,255,255,.1)!important;border:0!important;}
+
+/* Workout scores share the night panel, so their rings glow the same way. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app :is(.fs-history,.fs-meter){border:0!important;box-shadow:var(--fd-shadow)!important;background:radial-gradient(120% 80% at 0 0,rgba(140,190,255,.14),transparent 60%),linear-gradient(180deg,#0e2244,#14305a 60%,#1b3b68)!important;color:#f6f3ee!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app .fs-history{border-radius:26px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app .fs-meter{border-radius:16px!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app .fs-history :is(h2,h3){font-weight:400!important;color:#f6f3ee!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app .fs-history :is(p,small,em){color:#c9d3e2!important;}
+
+/* Links under the last card. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-app-links{color:rgba(255,255,255,.62)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-app-links a{color:rgba(255,255,255,.86)!important;}
 
 /* ── Bottom dock, rest timer and save notice. ────────────────────────────────────── */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock{background:var(--fd-card)!important;border:0!important;border-radius:26px!important;box-shadow:0 14px 36px rgba(0,0,0,.32),0 0 0 1px var(--fd-line)!important;clip-path:none!important;backdrop-filter:none!important;}

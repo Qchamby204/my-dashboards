@@ -12,6 +12,10 @@
   root.dataset.forgeLook = look;
   window.ForgeDaylight = {look};
   if (look !== 'daylight') return;
+  // Preview only: ?card=dark or ?card=light shows that material without touching the saved Appearance.
+  const card = new URLSearchParams(location.search).get('card');
+  if (card === 'dark' || card === 'light') { const hold = () => { if (root.dataset.atlasTheme !== card) root.dataset.atlasTheme = card; }; hold(); window.addEventListener('atlas:appearance', hold); new MutationObserver(hold).observe(root, {attributes: true, attributeFilter: ['data-atlas-theme']}); }
+  const at = new URLSearchParams(location.search).get('sky');
   for (const l of document.querySelectorAll('link[rel="stylesheet"][href*="hud-core.css?v=18c2c76539f4"],link[rel="stylesheet"][href*="forge-hud.css?v=9e33f794fd18"]')) l.disabled = true;
 
   /* Sun times for Winnipeg, close enough to set the sky: day length from about 8 h in
@@ -58,7 +62,9 @@
 
   let sky = null, svg = null, last = '';
   function paint() {
-    const now = new Date(), p = phaseAt(now);
+    const now = new Date();
+    if (/^\d{1,2}$/.test(at || '')) now.setHours(+at, 0, 0, 0);
+    const p = phaseAt(now);
     root.dataset.forgeSky = p.phase;
     // The sun crosses from sunrise to sunset; the moon crosses the night.
     let t, body;
