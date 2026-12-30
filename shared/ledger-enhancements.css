@@ -2001,6 +2001,8 @@ html[data-atlas-app="life-ledger"] .ledger-achievement-record:not([data-fresh]) 
 /* Hero badge */
 html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art {width:118px;flex-basis:118px;height:auto;padding:0;border:0!important;background:none!important;box-shadow:none!important;overflow:visible;}
 html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art .ledger-achievement-badge {width:118px;}
+/* On shorter phone screens the hero badge steps down so the milestone card clears the bottom navigation. */
+@media (max-width:600px) and (max-height:900px){html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art {width:80px;flex-basis:80px;}html.atlas-neumo.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-next-milestone .ledger-feature-art .ledger-achievement-badge {width:80px;}}
 /* A shallow sway replaces the full turn, which showed the badge edge-on and mirrored. */
 @media(prefers-reduced-motion:no-preference) {
   html.hud-live-motion.atlas-neumo[data-atlas-app="life-ledger"] #app .ledger-achievement-badge {animation:none;}

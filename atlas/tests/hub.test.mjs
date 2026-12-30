@@ -9,7 +9,7 @@ const cards=[...html.matchAll(/<a class="hub-card" href="([^"]+)"([^>]*)>([\s\S]
 const origin='https://qchamby204.github.io';
 
 test('Atlas includes every active public dashboard and keeps redirects, utilities and archives out of the roster',()=>{
-  const excluded=new Set(['index.html','gang-ops-roadmap.html','test-booking-downtown.html','test-booking-fort-garry.html','crucible.html','compass-open.html','connect-atlas.html','chambers-wealth-hq.html']);
+  const excluded=new Set(['index.html','gang-ops-roadmap.html','test-booking-downtown.html','test-booking-fort-garry.html','crucible.html','compass-open.html','connect-atlas.html','chambers-wealth-hq.html','glance.html']);
   const expected=readdirSync(root).filter(p=>p.endsWith('.html')&&!excluded.has(p)).sort();
   const urls=cards.map(([,href])=>new URL(href));
   const publicFiles=urls.filter(u=>u.origin===origin).map(u=>u.pathname.split('/').at(-1)).sort();

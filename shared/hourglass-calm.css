@@ -95,3 +95,6 @@ html[data-atlas-app="the-hourglass"] #atlas-page-navigation .atlas-page-item[dat
 html[data-atlas-app="the-hourglass"] #atlas-page-navigation .atlas-page-item[data-page-key="setup"] {--hg-dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1 M15 4v4 M9 10v4 M17 16v4'/%3E%3C/svg%3E");}
 html[data-atlas-app="the-hourglass"] #app .hgx-band-key {column-gap:12px!important;}
 html[data-atlas-app="the-hourglass"] #app :is(.panel h2,.hgx-head h2,.hourglass-opening h1) {text-wrap:balance;}
+/* Two-column field rows keep long labels inside their column at large text sizes. */
+html[data-atlas-app="the-hourglass"] #app .row.two>*{min-width:0}
+html[data-atlas-app="the-hourglass"] #app .f label{overflow-wrap:anywhere}

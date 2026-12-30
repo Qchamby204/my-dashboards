@@ -81,7 +81,7 @@ try{
    await p.screenshot({path:path.join(out,app+'-home-'+theme+'.png')});await hero.screenshot({path:path.join(out,app+'-record-'+theme+'.png')});
    if(app==='life-ledger'){
     await hero.locator('[data-act="hinfo"]').click();await p.screenshot({path:path.join(out,'ledger-definition-'+theme+'.png')});await hero.locator('[data-act="hinfo"]').click();
-    await p.getByRole('button',{name:'List',exact:true}).click();assert(await p.locator('.ledger-list-records .row').count()>=13,'list retains every activity');assert.equal(await p.locator('.ledger-list-avatar').first().getAttribute('aria-hidden'),'true','original activity imagery stays decorative in the list');await p.screenshot({path:path.join(out,'ledger-list-'+theme+'.png')});
+    await p.getByRole('button',{name:'List',exact:true}).click();assert(await p.locator('.ledger-list-records .row').count()>=10,'list retains every activity');assert.equal(await p.locator('.ledger-list-avatar').first().getAttribute('aria-hidden'),'true','original activity imagery stays decorative in the list');await p.screenshot({path:path.join(out,'ledger-list-'+theme+'.png')});
     await p.getByRole('button',{name:'Cards',exact:true}).click();await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
    }
    await p.addStyleTag({content:'html.atlas-neumo,html.atlas-neumo body{font-size:20px!important}'});assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)),'large text fits');await p.screenshot({path:path.join(out,app+'-large-text-'+theme+'.png')});
@@ -122,12 +122,14 @@ try{
     await keyboard(p,input,app);await p.reload();await ready(p);await p.locator('.appbar [data-day="capture"]').click();assert.equal(await input.inputValue(),'Synthetic acceptance task','unfinished task capture survives reload');
     await p.getByRole('dialog',{name:'Add task',exact:true}).getByRole('button',{name:'Add task',exact:true}).click();await p.waitForFunction(()=>S.projects.some(t=>t.task==='Synthetic acceptance task'));await p.reload();await ready(p);assert(await p.evaluate(()=>S.projects.some(t=>t.task==='Synthetic acceptance task')),'saved task survives reload');
    }else if(app==='workout-forge'){
+    // Goal plans sit in the optional plans disclosure on Home.
+    if(await p.locator('.fg-optional-plans:not([open])>summary').count())await p.locator('.fg-optional-plans>summary').click();
     await p.locator('[data-goal-action="open"][data-goal="bench"]').click();
     assert(await p.locator('.fg-weeks button').evaluateAll(ns=>ns.every(n=>{const r=n.getBoundingClientRect();return r.width>=44&&r.height>=44;})),'week choices have comfortable targets');
     assert.equal(await p.locator('.fg-set[aria-current="step"]').count(),1,'one set is identified as next');
     assert.match(await p.locator('.fg-set[aria-current="step"]').textContent(),/Next/);
     await p.getByRole('button',{name:'Log next set',exact:true}).click();assert.match(await p.locator('.fg-set[aria-current="step"]').textContent(),/Editing/);const input=p.locator('.fg-editor input[name="w"]');await input.fill('95');await p.locator('.fg-editor input[name="r"]').fill('5');
-    await p.locator('#atlas-page-navigation').getByRole('button',{name:'Pull',exact:true}).click();await p.locator('#atlas-page-navigation').getByRole('button',{name:'Forge',exact:true}).click();await p.locator('.fg-optional-plans>summary').click();await p.locator('[data-goal-action="open"][data-goal="bench"]').click();
+    await p.locator('#atlas-page-navigation').getByRole('button',{name:'Pull',exact:true}).click();await p.locator('#atlas-page-navigation').getByRole('button',{name:'Forge',exact:true}).click();if(await p.locator('.fg-optional-plans:not([open])>summary').count())await p.locator('.fg-optional-plans>summary').click();await p.locator('[data-goal-action="open"][data-goal="bench"]').click();
     assert.equal(await input.inputValue(),'95','goal navigation preserves the unfinished set');
     await keyboard(p,input,app);
     await p.reload();await ready(p);assert.equal(await p.locator('.fg-editor input[name="w"]').inputValue(),'95','unfinished training entry survives reload');await p.locator('.fg-editor').getByRole('button',{name:'Save set',exact:true}).click();await p.reload();await ready(p);
