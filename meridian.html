@@ -757,12 +757,6 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
 .mx-lines-row{display:flex;gap:8px;justify-content:flex-end}
 .mx-lines-row select{flex:1;min-width:0}
 .atlas-hud .mx-lines-row button{display:inline-flex;align-items:center;gap:6px;min-height:44px}
-.mx-repeat-group{border-top:1px solid #24404f}
-.mx-repeat-group summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none}
-.mx-repeat-group summary::-webkit-details-marker{display:none}
-.mx-repeat-group summary b::before{content:'\25B8';display:inline-block;width:1.1em;color:#73edf4}
-.mx-repeat-group[open] summary b::before{content:'\25BE'}
-.mx-repeat-group summary small,.mx-recur-list h3 small{color:#a6bcc6;font-size:.78rem}
 .recur-home .recur-frequencies{margin-bottom:10px}
 .mx-recur-filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 .mx-recur-add h3,.mx-recur-list h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
@@ -962,17 +956,251 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
 .atlas-hud .mx-recap-stats dt{font:500 .74rem/1.2 var(--display);color:#acc7ce}
 .atlas-hud .mx-recap-stats dd{margin:0;font:500 1.7rem/1 var(--mono);color:#86f8ff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .atlas-hud .mx-recap-stats dd small{font:inherit;font-size:.55em;color:#5f9aa3}
-.atlas-hud .mx-week-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
-.atlas-hud .mx-week-dots span{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 .7rem var(--mono);color:#6f939a}
-.atlas-hud .mx-week-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #2b5966}
-.atlas-hud .mx-week-dots [data-on] i{background:#5ff4ff;border-color:#5ff4ff;box-shadow:0 0 9px -1px #5ff4ff}
-.atlas-hud .mx-week-dots [data-on]{color:#a8eef2}
-.atlas-hud .mx-week-dots [data-today] i{outline:1.5px solid #5ff4ff80;outline-offset:2px}
-.atlas-hud .mx-week-dots [data-future] i{opacity:.45}
 .atlas-hud .mx-recap-last{margin:12px 0 0;font:500 .74rem/1.4 var(--mono);color:#7fa3aa}
 @media(max-width:760px){.atlas-hud .home-layout>aside>.mx-recap{margin-top:15px}}
 @media(max-width:400px){.atlas-hud .mx-recap-stats dd{font-size:1.3rem}.atlas-hud .mx-recap-stats div{padding:2px 7px}}
 @media(prefers-reduced-motion:reduce){.atlas-hud .mx-quick-field{transition:none}}
+
+/* Added Dec 30 2026: layout and look pass. The day arc, week strip, life-area colours, rings and compact rows. */
+.atlas-hud .category.mx-kind{display:inline-flex;align-items:center;gap:6px;color:var(--kind)}
+.atlas-hud .sheet .tb-project-open,.atlas-hud .mx-recur-bar .danger{background:#0b2936;border-color:#345e6c}
+.atlas-hud .studio{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.atlas-hud .studio>*{animation:mx-in .32s cubic-bezier(.2,.8,.3,1) backwards}
+.atlas-hud .studio>:nth-child(n+2){animation-delay:40ms}.atlas-hud .studio>:nth-child(n+3){animation-delay:80ms}
+@keyframes mx-in{from{opacity:0;transform:translateY(8px)}}
+.atlas-hud .homepanel h3,.atlas-hud .mx-recap h3,.atlas-hud .upcoming h3{font-size:1.15rem;margin:0}
+
+/* Day overview */
+.atlas-hud .studio .mx-day{--glow:#5ff4ff;--sky:#5ff4ff;padding:18px 20px 12px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"head arc" "foot arc" "week week";column-gap:28px;isolation:isolate}
+.atlas-hud .mx-day::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 95% at 74% 0,color-mix(in srgb,var(--glow) 24%,transparent),transparent 72%);pointer-events:none}
+.atlas-hud .mx-day[data-phase=dawn]{--glow:#ff9d6e;--sky:#ffc98a}.atlas-hud .mx-day[data-phase=dusk]{--glow:#c07bff;--sky:#ff9ec4}.atlas-hud .mx-day[data-phase=night]{--glow:#5a78ff;--sky:#9db4ff}
+.mx-day-head{grid-area:head;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mx-day-date{position:relative;display:block;min-width:0;cursor:pointer;border-radius:6px}
+.atlas-hud .mx-day-date h1{margin:0;font:600 clamp(2.15rem,4.6vw,3.7rem)/1.02 var(--display);letter-spacing:-.045em;color:#f0fdff}
+.mx-day-date p{display:flex;align-items:center;gap:5px;margin:5px 0 0;color:var(--sky);font-size:.98rem}
+.atlas-hud .mx-day-date input:not([type=checkbox]):not([type=range]){position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;cursor:pointer}
+.mx-day-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.mx-day-date:focus-within{outline:2px solid #a3fbff;outline-offset:4px}
+.mx-day-steps{display:flex;align-items:center;gap:4px;flex:none}
+.atlas-hud .mx-day-steps button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid #ffffff1c;border-radius:10px;background:#031018a8;color:#d5f4f8}
+.atlas-hud .mx-day-steps .mx-back{padding:0 12px;color:#02171f;background:#95fbff;border-color:#95fbff;font-weight:700;font-size:.85rem}
+.mx-arc{grid-area:arc;display:block;width:100%;max-height:172px;overflow:visible}
+.mx-arc path{fill:none;vector-effect:non-scaling-stroke}
+.mx-arc .sky{fill:color-mix(in srgb,var(--sky) 9%,transparent)}
+.mx-arc .horizon{stroke:#ffffff2b;stroke-width:1}
+.mx-arc .noon{stroke:#ffffff38;stroke-width:1;stroke-dasharray:2 4}
+.mx-arc .line{stroke:#ffffff2e;stroke-width:1.5}
+.mx-arc .past{stroke:var(--sky);stroke-width:2;opacity:.85}
+.mx-arc .block{stroke-width:7;stroke-linecap:butt;opacity:.95}
+.mx-arc text{fill:#9fbcc6;font:500 8.5px var(--mono)}
+.mx-arc .sun circle{fill:#ffd27a}.mx-arc .moon circle{fill:#dfe8ff}
+.mx-arc g .halo{opacity:.24}
+.mx-arc .sun,.mx-arc .moon{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--sky) 80%,transparent))}
+.mx-day-foot{grid-area:foot;align-self:end;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;align-items:baseline;margin-top:12px}
+.mx-day-foot p{margin:0;color:var(--muted);font-size:.92rem}
+.mx-day-foot b{font:600 1.5rem/1 var(--display);color:#f0fdff}
+.mx-day-next{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-day-next span{color:var(--sky);font:500 .84rem var(--mono)}
+.mx-day-bar{grid-column:1/-1;height:4px;border-radius:4px;background:#ffffff1a;overflow:hidden}
+.mx-day-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--glow),var(--sky));transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.mx-week{grid-area:week;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px;padding-top:10px;border-top:1px solid #ffffff14}
+.atlas-hud .mx-week button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:60px;padding:5px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted)}
+.mx-week small{font:500 .72rem var(--mono);color:#91adb8}
+.mx-week b{font:600 1.12rem/1.25 var(--display)}
+.mx-week span{display:flex;gap:3px;height:5px;align-items:center}
+.mx-week span i{width:4px;height:4px;border-radius:50%;background:#9fc6cc}
+.mx-week span[data-did]::before{content:'';width:12px;height:3px;border-radius:3px;background:#7beab5}
+.atlas-hud .mx-week button[data-today] b{color:var(--sky)}
+.atlas-hud .mx-week button[aria-pressed=true]{background:color-mix(in srgb,var(--sky) 17%,#04141d);border-color:color-mix(in srgb,var(--sky) 50%,transparent);color:#fff}
+
+/* Up next */
+.atlas-hud .studio .focus{padding:18px 20px;margin-bottom:14px}
+.atlas-hud .studio .focus h2{font-size:clamp(1.45rem,2.6vw,2.1rem);line-height:1.15;margin:8px 0 4px;letter-spacing:-.03em}
+.atlas-hud .studio .focus p{margin:0;color:var(--muted)}
+.atlas-hud .studio .focus-actions{gap:8px;margin-top:14px}
+.atlas-hud .studio .focus-actions button{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;font-size:.92rem}
+.atlas-hud .studio .focus .primary{background:linear-gradient(145deg,#95fbff,#48cfdd);color:#02171f;border-color:#95fbff}
+.atlas-hud .studio .focus-actions .link{padding-inline:4px;color:#b9d6dc}
+.atlas-hud .studio .focus .mx-tired-open{min-height:44px;margin-top:10px;padding:0;border:0;background:none;color:#e9c691;font:500 .88rem Figtree,sans-serif}
+
+/* Task rows */
+.atlas-hud .homepanel{padding-block:16px 10px}
+.atlas-hud .homepanel .sectionline{margin-bottom:4px;min-height:44px}
+.atlas-hud .homepanel .sectionline .link{display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.atlas-hud .taskrow.mx-task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 4px;align-items:center;min-height:56px;padding:6px 0;margin:0;border:0;border-top:1px solid var(--hud-hair)}
+.atlas-hud .mx-task .checkbtn{position:relative;width:24px;height:24px;min-height:0;margin:0 0 0 4px;border-radius:50%;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:#03141b;transition:transform .12s ease-out,background .16s}
+.atlas-hud .mx-task .checkbtn::after{content:'';position:absolute;inset:-12px}
+.atlas-hud .mx-task .checkbtn:active{transform:scale(.86)}
+.atlas-hud .mx-task.checked .checkbtn{background:var(--accent)}
+.atlas-hud .mx-task .title{display:block;width:100%;min-height:0;padding:3px 0;text-align:left;font:500 1rem/1.35 Figtree,sans-serif;letter-spacing:0;color:var(--text);white-space:normal;overflow-wrap:anywhere}
+.atlas-hud .mx-task.checked .title{color:var(--soft);text-decoration:line-through;text-decoration-color:#8fb3ba80}
+.atlas-hud .mx-task small{display:flex;flex-wrap:wrap;gap:0 10px;margin:0;font-size:.82rem;color:var(--soft)}
+.atlas-hud .mx-task small .project-tag{min-width:0;max-width:100%;min-height:24px;padding:0;border:0;font:inherit;font-weight:600;text-align:left;color:var(--accent);white-space:normal;overflow-wrap:anywhere}
+.atlas-hud .mx-due{color:#ffcf8a}.atlas-hud .mx-due[data-late]{color:#ff9cb7}
+.atlas-hud .taskrow.mx-task .recur-defer{min-width:44px;padding:5px 4px;font-size:.84rem;font-weight:500;color:var(--soft)}
+.atlas-hud .homepanel details summary{display:flex;align-items:center;min-height:44px;color:var(--soft);cursor:pointer;border-top:1px solid var(--hud-hair)}
+.atlas-hud .mx-late{border-color:#ffb34766}
+
+/* Recurring rings */
+.atlas-hud .recur-home .recur-frequencies{gap:3px;margin:2px 0 14px;padding:3px;border:1px solid #234956;border-radius:9px;background:#04101799}
+.atlas-hud .recur-home .recur-frequencies button{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 2px;border:0;border-radius:6px;background:transparent;font-size:.92rem;color:#acc7d0}
+.atlas-hud .recur-home .recur-frequencies button[aria-pressed=true]{background:#153b49;color:#d9feff;box-shadow:inset 0 0 0 1px #347180}
+.recur-home .recur-frequencies small{font:500 .74rem var(--mono)}
+.mx-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:6px;margin-bottom:8px}
+.atlas-hud .mx-rings button{display:grid;justify-items:center;gap:1px;min-width:0;padding:11px 4px 9px;border:1px solid transparent;border-radius:12px;background:color-mix(in srgb,var(--kind) 5%,#04121a);color:var(--text)}
+.atlas-hud .mx-rings button[aria-pressed=true]{border-color:color-mix(in srgb,var(--kind) 60%,transparent);background:color-mix(in srgb,var(--kind) 13%,#04121a)}
+.mx-rings b{margin-top:5px;font:600 .86rem/1.2 var(--display)}
+.mx-rings small{font-size:.76rem;color:var(--soft)}
+.mx-ring{position:relative;display:grid;place-items:center;width:46px;height:46px;color:var(--kind)}
+.mx-ring>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg)}
+.mx-ring circle{fill:none;stroke:color-mix(in srgb,var(--kind) 20%,transparent);stroke-width:3.5}
+.mx-ring circle.on{stroke:var(--kind);stroke-linecap:round;transition:stroke-dasharray .45s cubic-bezier(.2,.8,.3,1)}
+.mx-ring[data-full]{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--kind) 55%,transparent))}
+.mx-repeat-rows{animation:mx-in .22s ease-out}
+.atlas-hud .mx-repeat-rows .taskrow.mx-task{min-height:50px}
+
+/* Filter chips */
+.mx-chips{display:flex;flex-wrap:wrap;gap:7px}
+.atlas-hud .mx-chips button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 12px;border:1px solid color-mix(in srgb,var(--kind) 26%,transparent);border-radius:999px;background:color-mix(in srgb,var(--kind) 5%,#04121a);color:#c6dbe1;font-size:.9rem;font-weight:600}
+.mx-chips svg{color:var(--kind)}
+.mx-chips small{font:500 .76rem var(--mono);color:var(--soft)}
+.atlas-hud .mx-chips button[aria-pressed=true]{border-color:var(--kind);background:color-mix(in srgb,var(--kind) 22%,#04121a);color:#fff}
+.atlas-hud .mx-chips button[aria-pressed=true] small{color:#fff}
+
+.atlas-hud .calendar-main .cap{flex-wrap:wrap;gap:8px 16px}
+@media(min-width:761px){
+ .atlas-hud .calendar-main .cap .mx-chips{flex-basis:100%}
+ .atlas-hud .mx-chips button{min-height:38px;padding:4px 11px;font-size:.86rem}
+ .atlas-hud .studio .projecttools{flex:1;gap:12px}
+}
+.projectgroup .mx-lines{grid-template-columns:minmax(0,1fr) auto}
+.projectgroup .mx-lines textarea{min-height:46px;resize:none}
+.mx-recur-add .mx-lines textarea{min-height:72px}
+
+/* Page headers */
+.atlas-hud .studio .mx-folio{display:block;min-height:0;padding:18px 22px;margin-bottom:14px}
+.atlas-hud .mx-folio .holo-relief{inset:0 0 0 auto;width:46%;opacity:.3}
+.mx-folio-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.atlas-hud .studio .mx-folio h1{font-size:clamp(1.85rem,4vw,3.2rem);margin:0}
+.atlas-hud .mx-folio .project-index div:first-child{border-left:0}
+.mx-year{margin-top:16px}
+.mx-year-line{position:relative;height:34px;border-bottom:1px solid #ffffff24;background:repeating-linear-gradient(90deg,#ffffff1f 0 1px,transparent 1px calc(100% / 52)) left bottom/100% 7px no-repeat}
+.mx-year-line span{position:absolute;top:0;padding-left:4px;border-left:1px solid #ffffff2b;height:100%;font:500 .72rem var(--mono);color:#a3c0c9}
+.mx-year-line i{position:absolute;bottom:-2px;height:3px;border-radius:3px}
+.mx-year-line .gone{left:0;background:linear-gradient(90deg,#1f6873,#5ff4ff)}
+.mx-year-line .window{height:100%;bottom:0;background:#5ff4ff26;border:1px solid #5ff4ff70}
+.mx-year-line .goal{width:9px;height:9px;bottom:3px;margin-left:-5px;border-radius:2px;transform:rotate(45deg);background:var(--accent)}
+.mx-year-line .here{width:11px;height:11px;bottom:-6px;margin-left:-6px;border-radius:50%;background:#ffd27a;box-shadow:0 0 9px #ffd27a}
+.atlas-hud .studio .mx-year p{max-width:none;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin:12px 0 0;font-size:.86rem;color:var(--muted)}
+.atlas-hud .studio .controls{border:0;padding-block:0;min-height:0;margin-bottom:16px}
+.atlas-hud .studio .month-card:has(.month-projs>small:only-child):not(.current){background:#05131b;border-color:#15323c}
+
+/* Projects */
+.atlas-hud .projectgroup{margin-bottom:24px}
+.atlas-hud .projectgroup>.sectionline{gap:10px;margin-bottom:10px;min-height:32px}
+.atlas-hud .projectgroup>.sectionline h2{display:flex;align-items:center;gap:9px;margin:0 auto 0 0;font-size:1.3rem}
+.atlas-hud .projectgroup>.sectionline h2 svg{color:var(--kind)}
+.atlas-hud .projectgroup>.sectionline h2:has(svg)::before{display:none}
+.atlas-hud .studio .mx-pcard{min-height:0;padding:15px 17px;gap:0;border-radius:0 14px 0 14px}
+.atlas-hud .mx-pcard .cardtop{width:100%;align-items:center;margin-bottom:6px}
+.mx-left{margin-left:auto;font:500 .8rem var(--mono);color:#b9d6dc}
+[data-pace=soon] .mx-left{color:#ffcf8a}[data-pace=late] .mx-left{color:#ff9cb7}
+.atlas-hud .studio .mx-pcard>strong{font-size:1.25rem;line-height:1.2;margin:0 0 4px}
+.atlas-hud .mx-pcard .card-next{font-family:Figtree,sans-serif;font-size:.92rem}
+.mx-gauge{position:relative;display:block;width:100%;height:5px;margin-top:auto;border-radius:5px;background:color-mix(in srgb,var(--accent) 20%,#0a1f29)}
+.mx-pcard>.mx-gauge{transform:translateY(9px);margin-top:auto;margin-bottom:16px}
+.mx-gauge i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.mx-gauge em{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#f0fdff;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.mx-gauge-ends{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:.8rem;color:var(--soft)}
+.atlas-hud .panel.mx-prows{padding:2px 14px}
+.mx-prow{display:flex;align-items:center;gap:10px;min-height:60px;border-top:1px solid var(--hud-hair)}
+.mx-prow:first-child{border-top:0}
+.mx-prow::before{content:'';flex:none;width:4px;height:30px;border-radius:4px;background:var(--accent)}
+.atlas-hud .mx-prow-main{flex:1;min-width:0;display:block;min-height:56px;padding:8px 0;border:0;background:transparent;color:var(--text);text-align:left}
+.mx-prow-main b,.mx-prow-main small{display:block;overflow-wrap:anywhere}
+.mx-prow-main b{font-weight:600;line-height:1.3}
+.mx-prow-main small{margin-top:2px;font-size:.83rem;line-height:1.35;color:var(--soft);font-weight:400}
+.mx-prow-count{font:500 .8rem var(--mono);color:var(--muted)}
+.atlas-hud .mx-dates{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:6px 10px;border:1px solid #28515d;border-radius:10px;background:#0a2430;color:#b9eef4;font-size:.84rem}
+.atlas-hud .mx-more{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:48px;border-top:1px solid var(--hud-hair)}
+.mx-more[aria-expanded=true] svg{transform:rotate(180deg)}
+
+/* Recurring editor */
+.atlas-hud .mx-recur-add{padding-block:4px}
+.mx-recur-add summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;font:600 1rem var(--display);color:#a5f7ff}
+.mx-recur-add summary::-webkit-details-marker{display:none}
+.atlas-hud .mx-recur-add .mx-lines{padding-bottom:12px}
+.atlas-hud .mx-recur-list{border-left:3px solid var(--kind)}
+.atlas-hud .mx-recur-list h3{justify-content:flex-start;gap:9px;font-size:1.15rem}
+.mx-recur-list h3 svg{color:var(--kind)}.mx-recur-list h3 small{margin-left:auto}
+.mx-recur-row{grid-template-columns:24px minmax(0,1fr) minmax(0,400px) 50px;padding:6px 0;border-top-color:var(--hud-hair)}
+.mx-recur-set{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mx-recur-chip{display:none}
+.atlas-hud .mx-recur-row>input:not([type=checkbox]){border-color:transparent;background:transparent;font-weight:500;text-overflow:ellipsis}
+.atlas-hud .mx-recur-row>input:not([type=checkbox]):focus{border-color:#5ff4ffb8;background:#03111a}
+.atlas-hud .mx-switch{position:relative;width:50px;min-height:44px;padding:0;border:0;background:transparent}
+.mx-switch::before{content:'';position:absolute;left:3px;right:3px;top:9px;height:26px;border-radius:26px;background:#17313c;box-shadow:inset 0 0 0 1px #3b606c;transition:background .16s}
+.mx-switch i{position:absolute;left:6px;top:12px;width:20px;height:20px;border-radius:50%;background:#9bb7bf;transition:transform .18s cubic-bezier(.2,.8,.3,1),background .16s}
+.mx-switch[aria-checked=true]::before{background:color-mix(in srgb,var(--kind) 55%,#06202a);box-shadow:none}
+.mx-switch[aria-checked=true] i{transform:translateX(18px);background:#f4feff}
+
+@media(min-width:761px){
+ .atlas-hud .home-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ .atlas-hud .home-layout>aside>.panel{margin:0 0 14px}
+ .atlas-hud .mx-recur-filters{align-items:center;justify-content:space-between}
+ .atlas-hud .home-layout .mx-task{grid-template-columns:40px minmax(0,1fr) auto}
+}
+@media(max-width:760px){
+ .atlas-hud .home-layout{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .atlas-hud .home-layout>:is(div,aside){display:contents}
+ .recur-home{order:1}.mx-timeline,.mx-timeline~.homepanel{order:2}.mx-recap{order:3}
+ .atlas-hud .mx-recur-bulk select{padding:6px 22px 6px 8px;font-size:.86rem}
+ .atlas-hud .hud-clock{display:none}
+ .atlas-hud .studio .mx-day{display:block;padding:15px 15px 9px;margin-bottom:11px}
+ .mx-arc{margin:6px 0 0;max-height:118px}
+ .mx-day-foot{margin-top:4px}
+ .mx-week{margin-top:12px;padding-top:7px;gap:2px}
+ .atlas-hud .mx-quick{margin-bottom:11px}
+ .atlas-hud .studio .focus{padding:16px;margin-bottom:11px}
+ .atlas-hud .studio .focus-actions button{padding-inline:12px}.atlas-hud .studio .focus-actions .link{padding-inline:3px;white-space:nowrap}
+ .atlas-hud .studio .homepanel,.atlas-hud .home-layout>aside>.mx-recap{margin:0 0 11px;padding-inline:15px}
+ .atlas-hud .studio .mx-folio{padding:15px 16px;margin-bottom:12px;min-height:0}
+ .atlas-hud .studio .mx-folio h1{font-size:clamp(1.75rem,7.6vw,2.3rem);margin:0}
+ .atlas-hud .mx-folio-row{flex-wrap:nowrap}
+ .atlas-hud .mx-folio .project-index{gap:9px}.atlas-hud .mx-folio .project-index div{padding-left:9px}
+ .atlas-hud .recurring-folio .project-index{gap:6px}.atlas-hud .recurring-folio .project-index div{padding-left:6px}
+ .atlas-hud .recurring-folio .project-index dt{font-size:.68rem}
+ .atlas-hud .mx-folio .project-index div:first-child{padding-left:0}
+ .mx-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.atlas-hud .mx-chips button{justify-content:center;padding:6px 3px;font-size:.83rem;gap:5px;border-radius:11px}
+ .mx-arc text{font-size:11px}
+ .atlas-hud .calendar-main .cap .mx-chips{grid-area:filters}.mx-recur-filters .mx-chips{width:100%}
+ .atlas-hud .studio[data-view=calendar] .controls{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px}
+ .atlas-hud .studio[data-view=calendar] .controls .scales{order:0;grid-area:1/1;width:100%;min-width:0;margin:0}.atlas-hud .studio[data-view=calendar] .controls .scales button{flex:1;padding-inline:4px}
+ .atlas-hud .studio[data-view=calendar] .controls .new{order:1;grid-area:1/2;margin:0;padding:0;width:46px;height:46px;font-size:0;gap:0;justify-content:center}
+ .atlas-hud .studio[data-view=calendar] .controls .new svg{width:20px;height:20px}
+ .atlas-hud .studio[data-view=projects] .mx-chips{grid-column:1/-1}
+ .mx-recur-filters{margin:0 0 12px}.mx-recur-filters .seg{width:100%}.mx-recur-filters .seg button{flex:1;padding-inline:2px;min-height:42px}
+ .mx-dates span{display:none}.atlas-hud .mx-dates{width:44px;justify-content:center;padding:0}
+ .mx-recur-row{grid-template-columns:24px minmax(0,1fr) 50px;gap:0 8px;padding:5px 0}
+ .atlas-hud .mx-recur-row>:is(input[type=checkbox],.mx-switch){grid-row:1/3}
+ .atlas-hud .mx-recur-row>.mx-recur-chip{grid-column:2;grid-row:2;justify-self:start;min-height:28px;margin-top:-10px}
+ .mx-recur-row>.mx-switch{grid-column:3}
+ .mx-recur-chip{display:inline-flex}
+ .atlas-hud .mx-recur-chip{align-items:center;gap:4px;min-height:44px;padding:0 2px;border:0;background:transparent;font-size:.8rem;font-weight:500;color:var(--soft)}
+ .mx-recur-row .mx-recur-set{display:none;padding:4px 0 8px}
+ .mx-recur-row[data-open] .mx-recur-set{display:grid}
+ .mx-recur-row[data-open] .mx-recur-chip{color:var(--kind)}.mx-recur-row[data-open] .mx-recur-chip svg{transform:rotate(180deg)}
+ .atlas-hud .mx-recur-row>input:not([type=checkbox]){min-height:42px;padding:4px 2px}
+}
+@media(max-width:500px){.atlas-hud .week-day-tools h3{flex-basis:auto}.atlas-hud .calendar-main .weekrow{padding-block:4px 10px}}
+@media(max-width:350px){
+ .mx-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mx-folio-row .project-index dt{font-size:.62rem}
+ .atlas-hud .recurring-folio .mx-folio-row{flex-wrap:wrap}
+ .atlas-hud .mx-day-date h1{font-size:1.9rem}
+}
+@media(prefers-contrast:more){.atlas-hud .mx-task .checkbtn{background:transparent}.mx-arc .line,.mx-arc .horizon{stroke:#ffffff90}}
+@media(forced-colors:active){.mx-switch::before,.mx-switch i,.mx-week span i,.mx-day-bar i,.mx-gauge i{forced-color-adjust:none}}
 </style>
 </head>
 <body>
@@ -20957,6 +21185,122 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     );
   }
 
+  // ---- Life areas -----------------------------------------------------------
+  // One colour and icon for each area and each recurring list, used everywhere.
+  var LandmarkIcon = createLucideIcon("landmark", [["path", { d: "M3 22h18", key: "a" }], ["path", { d: "M6 18v-7", key: "b" }], ["path", { d: "M10 18v-7", key: "c" }], ["path", { d: "M14 18v-7", key: "d" }], ["path", { d: "M18 18v-7", key: "e" }], ["path", { d: "m12 2 9 5H3z", key: "f" }]]);
+  var HeartIcon = createLucideIcon("heart", [["path", { d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z", key: "a" }]]);
+  var CoinsIcon = createLucideIcon("coins", [["circle", { cx: "8", cy: "8", r: "6", key: "a" }], ["path", { d: "M18.09 10.37A6 6 0 1 1 10.34 18", key: "b" }], ["path", { d: "M7 6h1v4", key: "c" }]]);
+  var FlameIcon = createLucideIcon("flame", [["path", { d: "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z", key: "a" }]]);
+  var StarIcon = createLucideIcon("star", [["path", { d: "m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z", key: "a" }]]);
+  var mxKinds = {
+    All: ["#8fdde4", Layers], Work: ["#74b8ff", BriefcaseBusiness], Board: ["#b79cff", LandmarkIcon], Personal: ["#ff9ec4", HeartIcon], Finances: ["#ffc56b", CoinsIcon], Home: ["#7ee2a8", House],
+    Practice: ["#74b8ff", BriefcaseBusiness], Prospecting: ["#ffa27a", Crosshair], Habits: ["#5ff4ff", FlameIcon], Auggie: ["#ffe08a", StarIcon]
+  };
+  var mxTint = (k) => ({ "--kind": mxKinds[k][0] });
+  var mxKindIcon = (k, size = 16) => mx(mxKinds[k][1], { size });
+  // Filter chips. Counts are optional.
+  function MxChips({ label, items, value, pick, name: name2 = (k) => k, count }) {
+    return mx("div", { className: "mx-chips", role: "group", "aria-label": label }, items.map((k) => mx("button", { key: k, type: "button", "aria-pressed": k === value, style: mxTint(k), onClick: () => pick(k) }, mxKindIcon(k, 15), mx("span", null, name2(k)), count && mx("small", null, count(k)))));
+  }
+  function MxRing({ part, children }) {
+    return mx("span", { className: "mx-ring", "data-full": part >= 1 || void 0 }, mx("svg", { viewBox: "0 0 44 44", "aria-hidden": "true" }, mx("circle", { cx: 22, cy: 22, r: 19 }), part > 0 && mx("circle", { className: "on", cx: 22, cy: 22, r: 19, pathLength: 100, strokeDasharray: Math.min(100, part * 100) + " 100" })), children);
+  }
+  // A long list shows its first rows until asked for the rest.
+  function MxMore({ rows, limit, row }) {
+    const [open, setOpen] = (0, import_react_mx.useState)(false);
+    const fold = rows.length > limit + 2;
+    return mx(import_jsx_mx.Fragment, null, (fold && !open ? rows.slice(0, limit) : rows).map((r) => row(r)), fold && mx("button", { type: "button", className: "link mx-more", "aria-expanded": open, onClick: () => setOpen(!open) }, open ? "Show fewer" : "Show all " + rows.length, mx(ChevronDown, { size: 15 })));
+  }
+
+  // ---- The day as an arc ----------------------------------------------------
+  // Midnight sits at the bottom, noon at the top (the meridian). The marker is the
+  // time now and booked blocks are drawn along the line.
+  var mxArcAt = (m) => [m / 4 + 6, 50 + 36 * Math.cos(m / 1440 * 2 * Math.PI)];
+  function mxArcPath(from, to) {
+    const n = Math.max(2, Math.ceil((to - from) / 20)), at = (i) => mxArcAt(from + (to - from) * i / n).map((v) => v.toFixed(1)).join(" ");
+    return "M" + Array.from({ length: n + 1 }, (_, i) => at(i)).join("L");
+  }
+  function MxDayArc({ blocks, now, tint }) {
+    const [x, y] = now === null ? [] : mxArcAt(now), light = now >= 360 && now < 1080;
+    return mx(
+      "svg",
+      { className: "mx-arc", viewBox: "0 0 372 100", "aria-hidden": "true" },
+      mx("path", { className: "sky", d: mxArcPath(360, 1080) + "Z" }),
+      mx("path", { className: "horizon", d: "M0 50H372" }),
+      mx("path", { className: "noon", d: "M186 14V50" }),
+      mx("path", { className: "line", d: mxArcPath(0, 1440) }),
+      now > 0 && mx("path", { className: "past", d: mxArcPath(0, now) }),
+      blocks.map((b) => mx("path", { key: b.id, className: "block", style: { stroke: tint(b) }, d: mxArcPath(b.start, b.end) })),
+      mx("text", { x: 104, y: 64 }, "6 AM"),
+      mx("text", { x: 186, y: 64, textAnchor: "middle" }, "Noon"),
+      mx("text", { x: 268, y: 64, textAnchor: "end" }, "6 PM"),
+      now !== null && mx("g", { className: light ? "sun" : "moon", transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" }, mx("circle", { r: 12, className: "halo" }), mx("circle", { r: 5.5 }))
+    );
+  }
+  function MxDay({ plan, day: day2, setDay, blocks, open, done, tint }) {
+    const [now, setNow] = (0, import_react_mx.useState)(mxNowMinute);
+    (0, import_react_mx.useEffect)(() => {
+      const tick = () => setNow(mxNowMinute()), n = setInterval(tick, 3e4);
+      document.addEventListener("visibilitychange", tick);
+      return () => {
+        clearInterval(n);
+        document.removeEventListener("visibilitychange", tick);
+      };
+    }, []);
+    const today = realDay(), isToday = day2 === today, total = open + done;
+    const next = blocks.find((b) => !isToday || b.end > now);
+    const phase = !isToday ? "day" : now < 300 || now >= 1260 ? "night" : now < 540 ? "dawn" : now < 1020 ? "day" : "dusk";
+    const start = monday(day2);
+    const week = Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((d) => {
+      const rows = plan.tasks.filter((t) => !t.repeat && !t.done && t.plan === d).length + (plan.schedules?.[d] ?? []).filter((b) => b.kind === "custom").length;
+      return { d, rows, did: plan.tasks.some((t) => t.done && t.completedOn === d) || plan.routines.some((r) => r.days.includes(d)) };
+    });
+    return mx(
+      "section",
+      { className: "mx-day panel", "data-phase": phase, "aria-label": "Day overview" },
+      mx(
+        "div",
+        { className: "mx-day-head" },
+        mx("label", { className: "mx-day-date" }, mx("h1", null, mxWeekday(day2)), mx("p", null, fmt(day2, true), day2.slice(0, 4) !== today.slice(0, 4) && ", " + day2.slice(0, 4), mx(ChevronDown, { size: 14 })), mx("input", { type: "date", "aria-label": "Planning date", min: "1900-01-01", max: "2199-12-31", value: day2, onChange: (e) => e.target.value && setDay(e.target.value) })),
+        mx(
+          "div",
+          { className: "mx-day-steps" },
+          !isToday && mx("button", { type: "button", className: "mx-back", onClick: () => setDay(today) }, "Today"),
+          mx("button", { type: "button", className: "iconbtn", "aria-label": "Previous planning day", onClick: () => setDay(addDays(day2, -1)) }, mx(ChevronLeft, { size: 20 })),
+          mx("button", { type: "button", className: "iconbtn", "aria-label": "Next planning day", onClick: () => setDay(addDays(day2, 1)) }, mx(ChevronRight, { size: 20 }))
+        )
+      ),
+      mx(MxDayArc, { blocks, now: isToday ? now : null, tint }),
+      mx(
+        "div",
+        { className: "mx-day-foot" },
+        mx("p", null, mx("b", null, done), " of ", total, " done"),
+        mx("p", { className: "mx-day-next" }, next ? [mx("span", { key: "t" }, isToday && next.start <= now ? "Now" : clock(next.start)), " ", next.title] : blocks.length ? "Nothing else booked" : "No time booked"),
+        mx("span", { className: "mx-day-bar", role: "progressbar", "aria-label": "Done today", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": done }, mx("i", { style: { width: (total ? done / total * 100 : 0) + "%" } }))
+      ),
+      mx("div", { className: "mx-week", role: "group", "aria-label": "Choose a day this week" }, week.map(({ d, rows, did }, i) => mx("button", { key: d, type: "button", "aria-pressed": d === day2, "data-today": d === today || void 0, "aria-label": mxWeekday(d) + ", " + fmt(d, true) + ", " + rows + " planned" + (did ? ", something done" : ""), onClick: () => setDay(d) }, mx("small", null, "MTWTFSS"[i]), mx("b", null, +d.slice(8)), mx("span", { "data-did": did || void 0 }, Array.from({ length: Math.min(3, rows) }, (_, k) => mx("i", { key: k }))))))
+    );
+  }
+  // The year as one line: days gone, today, and where each project is due.
+  function MxYearLine({ year, day: day2, period, targets }) {
+    const first = year + "-01-01", days = distance(first, year + 1 + "-01-01"), at = (d) => Math.min(100, Math.max(0, distance(first, d) / days * 100));
+    const here = day2.slice(0, 4) === String(year), gone = here ? at(day2) : day2 > first ? 100 : 0;
+    return mx(
+      "div",
+      { className: "mx-year" },
+      mx(
+        "div",
+        { className: "mx-year-line", "aria-hidden": "true" },
+        Array.from({ length: 12 }, (_, i) => mx("span", { key: i, style: { left: at(calendarDate(year, i, 1)) + "%" } }, "JFMAMJJASOND"[i])),
+        mx("i", { className: "gone", style: { width: gone + "%" } }),
+        period && mx("i", { className: "window", style: { left: at(period.start) + "%", width: Math.max(1, at(addDays(period.end, 1)) - at(period.start)) + "%" } }),
+        targets.map((p) => mx("i", { key: p.id, className: "goal", style: { ...paint(p), left: at(p.end) + "%" } })),
+        here && mx("i", { className: "here", style: { left: gone + "%" } })
+      ),
+      mx("p", null, here ? "Day " + (distance(first, day2) + 1) + " of " + days : "", here ? mx("span", null, targets.length, targets.length === 1 ? " project due this year" : " projects due this year") : targets.length + (targets.length === 1 ? " project due" : " projects due"))
+    );
+  }
+
   // ---- Recurring tasks ------------------------------------------------------
   function MxAddLines({ label, hint, disabled, add, children }) {
     const [text, setText] = (0, import_react_mx.useState)("");
@@ -20967,7 +21311,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         e.preventDefault();
         if (titles.length && !disabled && await add(titles)) setText("");
       } },
-      mx("textarea", { "aria-label": label, placeholder: hint, rows: Math.min(8, Math.max(2, text.split("\n").length)), value: text, onChange: (e) => setText(e.target.value) }),
+      mx("textarea", { "aria-label": label, placeholder: hint, rows: Math.min(8, Math.max(1, text.split("\n").length)), value: text, onChange: (e) => setText(e.target.value) }),
       mx("div", { className: "mx-lines-row" }, children, mx("button", { disabled: disabled || !titles.length }, mx(Plus, { size: 15 }), titles.length > 1 ? "Add " + titles.length : "Add"))
     );
   }
@@ -20977,21 +21321,28 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const all = repeatsFor(plan, day2).map((x) => x.task);
     const spans = { Today: all.filter((t) => isRepeatToday(t, day2)), Week: all.filter((t) => t.repeat.frequency === "Weekly"), Month: all.filter((t) => t.repeat.frequency === "Monthly"), Year: all.filter((t) => t.repeat.frequency === "Yearly") };
     const left = (list) => list.filter((t) => !t.done).length;
+    const lists = taskGroups.map((g) => [g, spans[span].filter((t) => t.repeat.group === g)]).filter(([, rows]) => rows.length);
+    const [picked, setPicked] = (0, import_react_mx.useState)("");
+    const shown = lists.find(([g]) => g === picked) ?? lists.find(([, rows]) => left(rows)) ?? lists[0];
     return mx(
       "section",
       { className: "panel homepanel recur-home", "aria-label": "Recurring tasks" },
-      mx("div", { className: "sectionline" }, mx("h3", null, "Recurring tasks"), mx("button", { type: "button", className: "link", onClick: editAll }, "Edit all")),
-      mx("div", { className: "recur-frequencies", role: "group", "aria-label": "Recurring tasks for" }, Object.keys(spans).map((k) => mx("button", { key: k, type: "button", "aria-pressed": span === k, onClick: () => setSpan(k) }, mx("b", null, k), mx("small", null, left(spans[k]), " left")))),
-      spans[span].length ? taskGroups.map((g) => {
-        const rows = spans[span].filter((t) => t.repeat.group === g);
-        return rows.length > 0 && mx("details", { key: span + g, className: "mx-repeat-group", open: rows.length <= 6 || void 0 }, mx("summary", null, mx("b", null, g), mx("small", null, left(rows) ? left(rows) + " of " + rows.length + " left" : "All done")), [...rows].sort((a, b) => a.done - b.done).map(row));
-      }) : mx("p", { className: "empty" }, "Nothing repeats here.")
+      mx("div", { className: "sectionline" }, mx("h3", null, "Recurring"), mx("button", { type: "button", className: "link", onClick: editAll }, "Edit all")),
+      mx("div", { className: "recur-frequencies", role: "group", "aria-label": "Recurring tasks for" }, Object.keys(spans).map((k) => mx("button", { key: k, type: "button", "aria-pressed": span === k, onClick: () => setSpan(k) }, mx("b", null, k), mx("small", { "aria-label": left(spans[k]) + " left" }, left(spans[k]))))),
+      shown ? mx(
+        import_jsx_mx.Fragment,
+        null,
+        mx("div", { className: "mx-rings", role: "group", "aria-label": "Lists" }, lists.map(([g, rows]) => mx("button", { key: g, type: "button", style: mxTint(g), "aria-pressed": g === shown[0], onClick: () => setPicked(g) }, mx(MxRing, { part: (rows.length - left(rows)) / rows.length }, left(rows) ? mxKindIcon(g, 18) : mx(Check, { size: 18 })), mx("b", null, g), mx("small", null, left(rows) ? left(rows) + " left" : "Done")))),
+        mx("div", { className: "mx-repeat-rows", style: mxTint(shown[0]), key: span + shown[0] }, [...shown[1]].sort((a, b) => a.done - b.done).map((t) => row(t, true)))
+      ) : mx("p", { className: "empty" }, "Nothing repeats here.")
     );
   }
   // One page to change every recurring task, saved together.
   function MxRecurring({ plan, draft, setDraft, commit, disabled, err }) {
     const [group, setGroup] = (0, import_react_mx.useState)("All"), [freq, setFreq] = (0, import_react_mx.useState)("All");
     const [picked, setPicked] = (0, import_react_mx.useState)(() => /* @__PURE__ */ new Set()), [addAs, setAddAs] = (0, import_react_mx.useState)({ frequency: "Daily", group: "Home" });
+    const [openRow, setOpenRow] = (0, import_react_mx.useState)("");
+    const whenLabel = (t) => whenChoices[t.frequency].find((o) => o[0] === repeatWhen(t))?.[1] ?? "";
     const list = plan.recurring ?? [];
     const ids = Object.keys(draft).filter((id) => list.some((t) => t.id === id));
     // Rows are filtered by what is saved, so one never jumps away while it is being changed.
@@ -21043,34 +21394,35 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       import_jsx_mx.Fragment,
       null,
       mx("div", { className: "mx-recur-filters" },
-        mx("div", { className: "seg areas", role: "group", "aria-label": "Filter by list" }, ["All", ...taskGroups].map((g) => mx("button", { key: g, type: "button", "aria-pressed": g === group, onClick: () => pickFilter(g, freq) }, g))),
-        mx("div", { className: "seg areas", role: "group", "aria-label": "Filter by how often" }, ["All", ...frequencies].map((f) => mx("button", { key: f, type: "button", "aria-pressed": f === freq, onClick: () => pickFilter(group, f) }, f)))
+        mx(MxChips, { label: "Filter by list", items: ["All", ...taskGroups.filter((g) => g === group || list.some((t) => t.group === g))], value: group, pick: (g) => pickFilter(g, freq), count: (g) => g === "All" ? list.length : list.filter((t) => t.group === g).length }),
+        mx("div", { className: "seg", role: "group", "aria-label": "Filter by how often" }, ["All", ...frequencies].map((f) => mx("button", { key: f, type: "button", "aria-pressed": f === freq, onClick: () => pickFilter(group, f) }, f)))
       ),
-      mx("section", { className: "panel mx-recur-add" }, mx("h3", null, "Add recurring tasks"), mx(MxAddLines, { label: "New recurring tasks", hint: "One task per line", disabled, add }, select("Repeats", addAs.frequency, frequencies, (frequency) => setAddAs({ ...addAs, frequency })), select("List", addAs.group, taskGroups, (g) => setAddAs({ ...addAs, group: g })))),
+      mx("details", { className: "panel mx-recur-add" }, mx("summary", null, mx(Plus, { size: 17 }), "Add recurring tasks"), mx(MxAddLines, { label: "New recurring tasks", hint: "One task per line", disabled, add }, select("Repeats", addAs.frequency, frequencies, (frequency) => setAddAs({ ...addAs, frequency })), select("List", addAs.group, taskGroups, (g) => setAddAs({ ...addAs, group: g })))),
       err && mx("p", { className: "error", role: "alert" }, err),
       mx("label", { className: "mx-recur-all" }, mx("input", { type: "checkbox", checked: every, disabled: !shown.length, onChange: () => setPicked(every ? /* @__PURE__ */ new Set() : new Set(shown.map((t) => t.id))) }), "Select all ", shown.length),
       !shown.length && mx("p", { className: "empty" }, "Nothing on this list yet. Add tasks above."),
       taskGroups.map((g) => {
         const rows = shown.filter((t) => t.group === g);
-        return rows.length > 0 && mx("section", { key: g, className: "panel mx-recur-list" }, mx("h3", null, g, mx("small", null, rows.length)), rows.map((t) => {
+        return rows.length > 0 && mx("section", { key: g, className: "panel mx-recur-list", style: mxTint(g) }, mx("h3", null, mxKindIcon(g, 17), g, mx("small", null, rows.length)), rows.map((t) => {
           const gone = draft[t.id] === null, now = { ...t, ...draft[t.id] ?? {} }, off = now.on === false;
           return mx(
             "div",
-            { key: t.id, className: "mx-recur-row", role: "group", "aria-label": t.title, "data-changed": t.id in draft || void 0, "data-off": off || gone || void 0 },
+            { key: t.id, className: "mx-recur-row", role: "group", "aria-label": t.title, "data-changed": t.id in draft || void 0, "data-off": off || gone || void 0, "data-open": openRow === t.id || void 0 },
             mx("input", { type: "checkbox", "aria-label": "Select " + t.title, checked: picked.has(t.id), disabled: gone, onChange: () => setPicked((was) => {
               const next = new Set(was);
               if (!next.delete(t.id)) next.add(t.id);
               return next;
             }) }),
             gone ? mx("span", { className: "mx-recur-gone" }, t.title) : mx("input", { "aria-label": "Name of " + t.title, value: now.title, maxLength: 160, disabled, onChange: (e) => change([t], { title: e.target.value }) }),
+            !gone && mx("button", { type: "button", className: "mx-recur-chip", "aria-expanded": openRow === t.id, "aria-label": "Change when " + t.title + " repeats", onClick: () => setOpenRow(openRow === t.id ? "" : t.id) }, repeatWhen(now) ? whenLabel(now) : now.frequency, mx(ChevronDown, { size: 14 })),
             gone ? mx("button", { type: "button", className: "link", onClick: () => setDraft(({ [t.id]: _drop, ...rest }) => rest) }, "Keep") : mx(
               "div",
               { className: "mx-recur-set" },
               select("How often", now.frequency, frequencies, (frequency) => change([t], { frequency })),
               select("When", repeatWhen(now), whenChoices[now.frequency], (when) => change([t], { when })),
-              select("List", now.group, taskGroups, (g2) => change([t], { group: g2 })),
-              mx("button", { type: "button", className: "mx-keep", "aria-pressed": !off, disabled, onClick: () => change([t], { on: off }) }, off ? "Off" : "On")
-            )
+              select("List", now.group, taskGroups, (g2) => change([t], { group: g2 }))
+            ),
+            !gone && mx("button", { type: "button", role: "switch", className: "mx-switch", "aria-checked": !off, "aria-label": t.title + " on", disabled, onClick: () => change([t], { on: off }) }, mx("i", null))
           );
         }));
       }),
@@ -21114,7 +21466,6 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         mx("div", null, mx("dt", null, "Focus hours"), mx("dd", null, mxHours(week.focus))),
         mx("div", null, mx("dt", null, "Days showed up"), mx("dd", null, count, mx("small", null, "/7")))
       ),
-      mx("div", { className: "mx-week-dots", "aria-label": count + " of 7 days with something done" }, week.days.map((d, i) => mx("span", { key: d, "data-on": week.showed[i] || void 0, "data-today": d === today || void 0, "data-future": d > today || void 0 }, mx("i", null), "MTWTFSS"[i]))),
       mx("p", { className: "mx-recap-last" }, "Last week: ", last.done, last.done === 1 ? " task, " : " tasks, ", mxHours(last.focus), " focus, ", last.showed.filter(Boolean).length, " days")
     );
   }
@@ -21132,14 +21483,10 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
   function navHash() {
     const params = new URLSearchParams(location.hash.slice(1));
     const value = params.get("view");
-    return value === "home" || value === "projects" || value === "builder" || value === "recurring" ? value : "calendar";
+    return value === "home" || value === "projects" || value === "builder" || value === "recurring" || value === "calendar" ? value : "home";
   }
   function Badge({ p }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "category", style: paint(p), children: [
-      p.area === "Work" || p.area === "Board" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(BriefcaseBusiness, { size: 14 }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Trees, { size: 14 }),
-      " ",
-      areaLabel(p.area)
-    ] });
+    return mx("span", { className: "category mx-kind", style: mxTint(p.area) }, mxKindIcon(p.area, 14), areaLabel(p.area));
   }
   function Empty({ children }) {
     return /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "empty", children });
@@ -21492,7 +21839,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const [saved, setPlan] = (0, import_react12.useState)(emptyPlan), [rev, setRev] = (0, import_react12.useState)(0), [ready, setReady] = (0, import_react12.useState)(false), [busy, setBusy] = (0, import_react12.useState)(false), [err, setErr] = (0, import_react12.useState)(""), [conflict, setConflict] = (0, import_react12.useState)(false), [note, setNote] = (0, import_react12.useState)("");
     const [differences, setDifferences] = (0, import_react12.useState)([]), [editorEpoch, setEditorEpoch] = (0, import_react12.useState)(0), [navReady, setNavReady] = (0, import_react12.useState)(false);
     const lock = (0, import_react12.useRef)(false), generation = (0, import_react12.useRef)(0), [undo, setUndo] = (0, import_react12.useState)(null);
-    const [tab, setTab] = (0, import_react12.useState)("calendar"), [scale, setScale] = (0, import_react12.useState)("Year"), [area, setArea] = (0, import_react12.useState)("All"), [day2, setDay] = (0, import_react12.useState)(realDay), [anchor, setAnchor] = (0, import_react12.useState)(realDay), [query, setQuery] = (0, import_react12.useState)(""), [modal, setModal] = (0, import_react12.useState)(null);
+    const [tab, setTab] = (0, import_react12.useState)("home"), [scale, setScale] = (0, import_react12.useState)("Year"), [area, setArea] = (0, import_react12.useState)("All"), [day2, setDay] = (0, import_react12.useState)(realDay), [anchor, setAnchor] = (0, import_react12.useState)(realDay), [query, setQuery] = (0, import_react12.useState)(""), [modal, setModal] = (0, import_react12.useState)(null);
     const currentPanel = (0, import_react12.useRef)(modal);
     currentPanel.current = modal;
     const [boardId, setBoardId] = (0, import_react12.useState)(""), [builderMode, setBuilderMode] = (0, import_react12.useState)("project");
@@ -21794,7 +22141,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         const lists = areaLists[a] ?? [], whole = area === a && lists.length > 0, pool = whole ? [...datedMatches, ...undatedMatches] : undatedMatches.filter((p) => p.area === a);
         return [
           ...lists.map((l) => ({ title: l, area: a, list: l, whole, keep: !query.trim() && (area === "All" || area === a), rows: pool.filter((p) => p.list === l) })),
-          { title: whole ? "Other " + areaLabel(a).toLowerCase() : areaLabel(a) + ", no dates yet", rows: pool.filter((p) => p.area === a && !lists.includes(p.list)) }
+          { title: whole ? "Other " + areaLabel(a).toLowerCase() : areaLabel(a) + ", no dates yet", area: a, rows: pool.filter((p) => p.area === a && !lists.includes(p.list)) }
         ];
       }),
       { title: "Completed projects", rows: projectMatches.filter((p) => p.done).sort(byName) }
@@ -21814,7 +22161,9 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       return result;
     }, [events]);
     const periodTargets = active.filter((p) => !p.done && inRange(p.end, period.start, period.end)).sort((a, b) => a.end.localeCompare(b.end));
-    const nextP = periodTargets.find((p) => p.end >= day2) ?? (overview ? void 0 : periodTargets.at(-1));
+    // Late in the year the next target can sit in the year after.
+    const aheadToo = overview && inRange(day2, period.start, period.end);
+    const nextP = periodTargets.find((p) => p.end >= day2) ?? (overview ? aheadToo ? projects.filter((p) => !p.done && p.start && p.end >= day2).sort((a, b) => a.end.localeCompare(b.end))[0] : void 0 : periodTargets.at(-1));
     const overdue = !!nextP && nextP.end < day2;
     const targetHeading = overdue ? "Overdue project target" : "Next project target";
     const targetTasks = nextP ? taskList(nextP) : [], finishedTargetTasks = targetTasks.filter((t) => t.done).length;
@@ -21885,6 +22234,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const visibleDayTasks = homeTasks(plan, day2);
     const completedToday = plan.tasks.filter((t) => t.done && !t.repeat && t.completedOn === day2);
     const openToday = visibleDayTasks.filter((t) => !t.repeat);
+    const repeatsToday = repeatsFor(plan, day2).map((x) => x.task).filter((t) => isRepeatToday(t, day2));
     const tasksById = new Map(plan.tasks.map((t) => [t.id, t]));
     const projectsById = new Map(plan.projects.map((p) => [p.id, p]));
     const dayBlocks = [...plan.schedules?.[day2] ?? []].sort((a, b) => a.start - b.start);
@@ -21894,24 +22244,27 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     const current = openToday[0];
     const focusBooking = current ? dayBlocks.find((b) => b.kind === "task" && b.source === current.id) : void 0;
     const pastPlans = plan.tasks.filter((t) => !t.done && !projectsById.get(t.project)?.done && t.plan && t.plan < day2 && !t.repeat && !visibleDayTasks.includes(t)).sort((a, b) => a.plan.localeCompare(b.plan) || byName(a, b));
-    function taskRow(t) {
-      const p = plan.projects.find((x) => x.id === t.project);
-      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "taskrow" + (t.done ? " checked" : ""), style: paint(p), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "checkbtn", disabled: busy || !ready || conflict, "aria-label": (t.done ? "Reopen " : "Complete ") + t.title, onClick: () => commit((s) => ({ ...s, tasks: s.tasks.map((x) => x.id === t.id ? { ...x, done: !x.done } : x) }), t.done ? "Task reopened" : "Task completed"), children: t.done && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Check, { size: 14 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "plain title", onClick: () => taskEdit(t), children: t.title }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("small", { children: [
-            t.repeat && !t.done && (!t.plan || t.plan === day2) ? t.plan ? "Today" : "Any time this " + { Weekly: "week", Monthly: "month", Yearly: "year" }[t.repeat.frequency] : t.plan ? "Planned " + fmt(t.plan, false, day2) : "Unscheduled",
-            t.repeat ? " \xB7 " + t.repeat.frequency + " \xB7 " + t.repeat.group : "",
-            t.due ? " \xB7 " + deadlineLabel(t, day2) : ""
-          ] })
-        ] }),
-        !t.done && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "link recur-defer", "aria-label": "Defer " + t.title, disabled: busy || !ready || conflict, onClick: () => {
+    const toggleTask = (t) => commit((s) => ({ ...s, tasks: s.tasks.map((x) => x.id === t.id ? { ...x, done: !x.done } : x) }), t.done ? "Task reopened" : "Task completed");
+    // `brief` rows sit under a heading that already says the list and how often.
+    function taskRow(t, brief) {
+      const p = projectsById.get(t.project), short = brief === true, here = tab === "home" && t.plan === day2;
+      const when = t.repeat && !t.done && (!t.plan || t.plan === day2) ? t.plan ? short && t.repeat.frequency === "Daily" ? "" : "Today" : "Any time this " + { Weekly: "week", Monthly: "month", Yearly: "year" }[t.repeat.frequency] : t.plan ? here ? "" : (short ? "" : "Planned ") + fmt(t.plan, false, day2) : "Unscheduled";
+      const facts = [when, t.repeat && !short ? t.repeat.frequency + ", " + t.repeat.group : ""].filter(Boolean).join(" \xB7 ");
+      return mx(
+        "div",
+        { key: t.id, className: "taskrow mx-task" + (t.done ? " checked" : ""), style: p ? paint(p) : t.repeat ? { "--accent": mxKinds[t.repeat.group][0] } : void 0 },
+        mx("button", { className: "checkbtn", disabled: busy || !ready || conflict, "aria-label": (t.done ? "Reopen " : "Complete ") + t.title, onClick: () => toggleTask(t) }, t.done && mx(Check, { size: 14 })),
+        mx(
+          "div",
+          null,
+          mx("button", { className: "plain title", onClick: () => taskEdit(t) }, t.title),
+          (facts || t.due || p) && mx("small", null, p && mx("button", { className: "project-tag", onClick: () => open({ kind: "project", project: p.id }) }, p.title), facts && mx("span", null, facts), t.due && mx("span", { className: "mx-due", "data-late": !t.done && t.due < day2 || void 0 }, deadlineLabel(t, day2)))
+        ),
+        !t.done && mx("button", { className: "link recur-defer", "aria-label": "Defer " + t.title, disabled: busy || !ready || conflict, onClick: () => {
           setErr("");
           setDeferId({ kind: "task", id: t.id });
-        }, children: "Defer" }),
-        p && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "project-tag", onClick: () => open({ kind: "project", project: p.id }), children: p.title })
-      ] }, t.id);
+        } }, "Defer")
+      );
     }
     function markerRow(e, i) {
       return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "eventrow" + (e.done ? " checked" : ""), onClick: () => eventOpen(e), style: paint(e.p), children: [
@@ -21933,24 +22286,29 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
     }
     const quickProject = (p) => {
       const tasks = taskList(p), complete = tasks.filter((t) => t.done).length, next = nextProjectTask(p, tasks);
-      return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "project-card", onClick: () => open({ kind: "project", project: p.id }), style: paint(p), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "cardtop", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Badge, { p }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "project-dates", children: p.done ? "Completed" : p.start ? fmt(p.start) + " \u2013 " + fmt(p.end) : "Undated sketch" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("strong", { children: p.title }),
+      const left = p.start ? distance(day2, p.end) : 0, wait = p.start ? distance(day2, p.start) : 0;
+      const days = (n) => n + (n === 1 ? " day" : " days");
+      const count = tasks.length ? complete + " of " + tasks.length + " done" : "No tasks yet";
+      if (p.done || !p.start) return mx(
+        "div",
+        { key: p.id, className: "mx-prow", style: paint(p) },
+        mx("button", { type: "button", className: "mx-prow-main", onClick: () => open({ kind: "project", project: p.id }) }, mx("b", null, p.title), mx("small", null, next ? "Next: " + next.title : p.done ? "Completed" : count)),
+        tasks.length > 0 && mx("span", { className: "mx-prow-count", "aria-label": count }, complete, "/", tasks.length),
+        !p.done && mx("button", { type: "button", className: "mx-dates", "aria-label": "Set dates for " + p.title, disabled: busy || !ready || conflict, onClick: () => open({ kind: "editProject", project: p.id, from: "project" }) }, mx(CalendarRange, { size: 15 }), mx("span", null, "Set dates"))
+      );
+      const through = Math.min(100, Math.max(0, distance(p.start, day2) / Math.max(1, distance(p.start, p.end)) * 100));
+      return mx(
+        "button",
+        { key: p.id, className: "project-card mx-pcard", onClick: () => open({ kind: "project", project: p.id }), style: paint(p), "data-pace": left < 0 ? "late" : wait <= 0 && left <= 14 ? "soon" : void 0 },
+        mx("span", { className: "cardtop" }, mx(Badge, { p }), mx("span", { className: "mx-left" }, wait > 0 ? "Starts in " + days(wait) : left < 0 ? days(-left) + " over" : left === 0 ? "Due today" : days(left) + " left")),
+        mx("strong", null, p.title),
         mx(MxCardStage, { p }),
-        next && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "card-next", children: [
-          "Next \xB7 ",
-          next.title
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { className: "projectfoot", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: tasks.length ? complete + " of " + tasks.length + " tasks complete" : "No tasks yet" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "meter", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("i", { style: { width: (tasks.length ? complete / tasks.length * 100 : 0) + "%" } }) })
-        ] })
-      ] }, p.id);
+        next && mx("span", { className: "card-next" }, "Next: ", next.title),
+        mx("span", { className: "mx-gauge", "aria-hidden": "true" }, mx("i", { style: { width: through + "%" } }), wait <= 0 && left >= 0 && mx("em", { style: { left: through + "%" } })),
+        mx("span", { className: "mx-gauge-ends" }, mx("span", null, fmt(p.start, false, day2)), mx("span", null, count), mx("span", null, fmt(p.end, false, day2)))
+      );
     };
-    const openEvents = events.filter((e) => !e.done && !e.p?.done && inRange(e.day, period.start, period.end) && (!overview || e.day >= day2));
+    const openEvents = events.filter((e) => !e.done && !e.p?.done && (aheadToo || inRange(e.day, period.start, period.end)) && (!overview || e.day >= day2));
     const upcoming = openEvents.slice(0, 4);
     function monthCard(m) {
       const a = calendarDate(year, m, 1), b = calendarDate(year, m + 1, 0), start = monday(a);
@@ -21989,14 +22347,14 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       ] }),
       ...areas.map((a) => [a, active.filter((p) => p.area === a).length]).filter(([, n]) => n).map(([a, n]) => mx("span", { key: a }, mx("b", null, "\xB7 "), n, " ", areaLabel(a).toLowerCase()))
     ] });
-    const filter = /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "seg areas", "aria-label": "Filter projects", children: ["All", ...areas.filter((a) => a === area || areaLists[a] || plan.projects.some((p) => p.area === a))].map((v) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { "aria-pressed": v === area, onClick: () => setArea(v), children: areaLabel(v) }, v)) });
+    const areaCount = (a) => plan.projects.filter((p) => !p.done && (a === "All" || p.area === a)).length;
+    const filter = mx(MxChips, { label: "Filter projects", items: ["All", ...areas.filter((a) => a === area || areaLists[a] || plan.projects.some((p) => p.area === a))], value: area, pick: setArea, name: areaLabel, count: tab === "projects" ? areaCount : void 0 });
     const tabs = (mobile) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("nav", { className: mobile ? "mobilenav" : "mainnav", "aria-label": mobile ? "Mobile navigation" : "Main navigation", children: [["home", House, "Home"], ["projects", Layers, "Projects"], ["recurring", Repeat2, "Recurring"], ["calendar", CalendarDays, "Calendar"], ["builder", Route, mobile ? "Builder" : "Timeline builder"]].map(([k, I, t]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: tab === k ? "active" : "", "aria-current": tab === k ? "page" : void 0, onClick: () => jump(k), children: [
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(I, { size: 17 }),
       t
     ] }, k)) });
     const weekStart = scale === "Week" ? period.start : monday(anchor);
     const monthStart = calendarDate(year, month, 1), monthEnd = calendarDate(year, month + 1, 0);
-    const weekHeading = period.start.slice(0, 4) === period.end.slice(0, 4) ? fmt(period.start) + " \u2013 " + fmt(period.end) : bookingDate(period.start) + " \u2013 " + bookingDate(period.end);
     function buildDay(d) {
       dateSet(d);
       jump("builder");
@@ -22039,10 +22397,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("header", { className: "top", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "top-inner", children: [
         /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "atlas-brand-group", children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("a", { className: "atlas-return", href: "https://qchamby204.github.io/my-dashboards/", "aria-label": "Back to Atlas", title: "Back to Atlas", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("svg", { width: "20", height: "20", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("path", { d: "m3 10 9-7 9 7v10h-6v-7H9v7H3z" }) }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "brand", onClick: () => {
-            setScale("Year");
-            jump("calendar");
-          }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "brand", onClick: () => jump("home"), children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("img", { className: "atlas-mark", src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNjIiIGhlaWdodD0iNjIiIHJ4PSI5IiBmaWxsPSIjMDUxMjFhIiBzdHJva2U9IiMyZDhhOTkiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiA8ZyBzdHJva2U9IiM1ZmY0ZmYiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi4yIiBkPSJtMTEgNDYgMjAtMzAgMjIgMzAtMTctNy01IDUtNy00eiIvPgogIDxwYXRoIGZpbGw9IiM1ZmY0ZmYiIHN0cm9rZS13aWR0aD0iLjgiIGQ9Im0zMSAxNiAxIDIwIDggNC00LTZ6Ii8+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjQiIGQ9Im0xNyA0NCAxMC0xMCA0LTE4Ii8+CiA8L2c+Cjwvc3ZnPgo=", width: 38, height: 38, alt: "" }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: "Meridian" }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { className: "brand-slash", "aria-hidden": "true" }),
@@ -22074,31 +22429,23 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               "Day timeline"
             ] })
           ] })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "hero folio " + tab + "-folio", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "holo-relief", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "hero-copy", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h1", { children: tab === "calendar" ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-              "Yearbook ",
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("em", { children: year })
-            ] }) : tab === "projects" ? "Projects" : tab === "recurring" ? "Recurring" : day2 === realDay() ? "Today" : "Day plan" }),
-            tab === "calendar" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "tb-launch", children: /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { onClick: () => openBuilder(), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Route, { size: 17 }),
-              "Open timeline builder"
-            ] }) })
-          ] }),
-          tab === "projects" && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dl", { className: "project-index", children: [["Active", datedMatches.length], ["Undated", undatedMatches.length], ["Complete", groups.at(-1).rows.length]].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dt", { children: label }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("dd", { children: value })
-          ] }, label)) }),
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "demodate", "aria-label": "Planning date \xB7 " + fmt(day2) + ", " + day2.slice(0, 4), onClick: () => open({ kind: "settings" }), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(CalendarDays, { size: 16 }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
-              fmt(day2),
-              ", ",
-              day2.slice(0, 4)
-            ] })
-          ] })
-        ] }),
+        ] }) : tab === "home" ? mx(MxDay, { plan, day: day2, setDay: dateSet, blocks: dayBlocks, open: openToday.length + repeatsToday.filter((t) => !t.done).length, done: completedToday.length + repeatsToday.filter((t) => t.done).length, tint: (b) => {
+          const t = b.kind === "task" ? tasksById.get(b.source) : void 0;
+          return b.fixed ? "#ffb347" : t?.project ? colour(projectsById.get(t.project)) : t?.repeat ? mxKinds[t.repeat.group][0] : b.kind === "routine" ? "#71dcb5" : "#c5a9f7";
+        } }) : mx(
+          "section",
+          { className: "hero folio mx-folio " + tab + "-folio" },
+          mx("div", { className: "holo-relief", "aria-hidden": "true" }),
+          mx(
+            "div",
+            { className: "mx-folio-row" },
+            mx("h1", null, tab === "calendar" ? scale === "Month" ? mx(import_jsx_mx.Fragment, null, months[month], " ", mx("em", null, year)) : scale === "Week" ? fmt(period.start) + " – " + fmt(period.end) : mx(import_jsx_mx.Fragment, null, "Yearbook ", mx("em", null, year)) : tab === "projects" ? "Projects" : "Recurring"),
+            tab === "calendar" && mx("div", { className: "mx-day-steps" }, mx(IconBtn, { name: "Previous period", action: () => go(-1) }, mx(ChevronLeft, { size: 20 })), mx(IconBtn, { name: "Next period", action: () => go(1) }, mx(ChevronRight, { size: 20 }))),
+            tab === "projects" && mx("dl", { className: "project-index" }, [["Active", datedMatches.length], ["Undated", undatedMatches.length], ["Complete", groups.at(-1).rows.length]].map(([label, value]) => mx("div", { key: label }, mx("dt", null, label), mx("dd", null, value)))),
+            tab === "recurring" && mx("dl", { className: "project-index" }, frequencies.map((f) => mx("div", { key: f }, mx("dt", null, f), mx("dd", null, (saved.recurring ?? []).filter((t) => t.frequency === f && t.on !== false).length))))
+          ),
+          tab === "calendar" && mx(MxYearLine, { year: overview ? year : Number(period.start.slice(0, 4)), day: day2, period: overview ? null : period, targets: projects.filter((p) => !p.done && p.start && p.end.slice(0, 4) === (overview ? String(year) : period.start.slice(0, 4))) })
+        ),
         !modal && conflictDetails,
         err && !modal && !conflict && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "alert", role: "alert", children: [
           err,
@@ -22133,11 +22480,6 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         ] }),
         tab === "calendar" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "controls", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "year-selector", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IconBtn, { name: "Previous period", action: () => go(-1), children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ChevronLeft, {}) }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: scale === "Month" ? months[month] + " " + year : scale === "Week" ? weekHeading : year }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IconBtn, { name: "Next period", action: () => go(1), children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ChevronRight, {}) })
-            ] }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "seg scales", children: ["Year", "Month", "Week", "Schedule"].map((s) => /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { "aria-pressed": s === scale, onClick: () => switchScale(s), children: s }, s)) }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "primary new", onClick: () => open({ kind: "editProject" }), children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Plus, { size: 16 }),
@@ -22145,7 +22487,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
             ] })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "calendar-layout", "data-overview": overview || void 0, children: [
-            overview && targetCard,
+            overview && nextP && targetCard,
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "calendar-main", children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline cap", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
@@ -22235,7 +22577,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                 !active.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "No dated projects in this year." })
               ] })
             ] }),
-            !overview && targetCard,
+            !overview && nextP && targetCard,
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("aside", { className: "panel upcoming", children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: overview ? "Coming up" : "Open this " + periodName }),
               upcoming.length ? upcoming.map(markerRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: overview ? "No upcoming items for this selection." : "No open items this " + periodName + "." }),
@@ -22262,13 +22604,11 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
             ] })
           ] }),
           groups.filter((g) => g.rows.length || g.keep).map((g) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "projectgroup", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: g.title }),
-              g.list && !g.whole ? mx("button", { type: "button", className: "link", "aria-label": "Add to " + g.title, onClick: () => open({ kind: "editProject", area: g.area, list: g.list }) }, "+ Add") : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: g.rows.length })
-            ] }),
+            mx("div", { className: "sectionline", style: g.area && mxTint(g.area) }, mx("h2", null, g.area && mxKindIcon(g.area, 19), g.title.replace(/, no dates yet$/, "")), g.list && !g.whole && mx("button", { type: "button", className: "link", "aria-label": "Add to " + g.title, onClick: () => open({ kind: "editProject", area: g.area, list: g.list }) }, "+ Add"), g.rows.length > 0 && mx("span", null, g.rows.length)),
             !g.rows.length && mx("p", { className: "empty" }, "Nothing here yet."),
             g.whole && mx(MxAddLines, { label: "Add to " + g.title, hint: "One project per line", disabled: busy || !ready || conflict, add: (titles) => commit((s) => ({ ...s, projects: [...s.projects, ...titles.map((title) => ({ id: uid(), title, area: g.area, list: g.list, colour: 0, goal: "", start: "", end: "", done: false }))] }), titles.length === 1 ? "Project added" : titles.length + " projects added") }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "projectgrid", children: g.rows.map(quickProject) })
+            g.rows.some((p) => p.start && !p.done) && mx("div", { className: "projectgrid" }, g.rows.filter((p) => p.start && !p.done).map(quickProject)),
+            g.rows.some((p) => !p.start || p.done) && mx("div", { className: "panel mx-prows" }, mx(MxMore, { rows: g.rows.filter((p) => !p.start || p.done), limit: g.whole || query.trim() ? 1e3 : 5, row: quickProject }))
           ] }, g.title)),
           !projectMatches.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel project-empty", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: plan.projects.length ? "No matching projects" : "No projects yet" }),
@@ -22287,24 +22627,13 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
         ] }),
         tab === "recurring" && mx(MxRecurring, { plan: saved, draft: recurDraft, setDraft: setRecurDraft, commit, disabled: busy || !ready || conflict, err }),
         tab === "home" && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "controls", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "year-selector", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IconBtn, { name: "Previous planning day", action: () => dateSet(addDays(day2, -1)), children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ChevronLeft, {}) }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: (/* @__PURE__ */ new Date(day2 + "T12:00Z")).toLocaleDateString("en-CA", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }) }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IconBtn, { name: "Next planning day", action: () => dateSet(addDays(day2, 1)), children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ChevronRight, {}) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "primary", onClick: () => open({ kind: "task", day: day2 }), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Plus, { size: 16 }),
-              " Add task"
-            ] })
-          ] }),
           mx(MxQuickAdd, { plan, day: day2, disabled: busy || !ready || conflict, commit }),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "home-layout", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "focus panel", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "eyebrow", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Crosshair, { size: 15 }),
-                  !current && dayBlocks.length ? "Scheduled time" : "Current focus"
+                  !current && dayBlocks.length ? "Scheduled time" : "Up next"
                 ] }),
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: current?.title || (dayBlocks.length ? dayBlocks.length + (dayBlocks.length === 1 ? " time block" : " time blocks") : "Nothing picked yet") }),
                 current ? /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(import_jsx_runtime10.Fragment, { children: [
@@ -22313,6 +22642,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                     current.due ? " \xB7 " + deadlineLabel(current, day2) : ""
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "focus-actions", children: [
+                    mx("button", { type: "button", className: "primary", disabled: busy || !ready || conflict, onClick: () => toggleTask(current) }, mx(Check, { size: 16 }), "Done"),
                     /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { onClick: () => openBooking({ day: day2, task: current.id, block: focusBooking?.id }), disabled: busy || !ready || conflict, children: [
                       /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock3, { size: 15 }),
                       focusBooking ? "Open booking" : "Book time"
@@ -22330,17 +22660,15 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                 ] }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { onClick: () => open({ kind: "task", day: day2 }), children: "Plan a task" }),
                 mx(MxTired, { plan, day: day2, disabled: busy || !ready || conflict, commit })
               ] }),
-              mx(MxRepeats, { plan, day: day2, row: taskRow, editAll: () => jump("recurring") }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: day2 === realDay() ? "Today\u2019s tasks" : "Tasks for " + fmt(day2) }),
-                openToday.length ? openToday.map(taskRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "Nothing else planned for this day." }),
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("details", { children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("summary", { children: "Completed tasks" }),
-                  completedToday.map(taskRow),
-                  !completedToday.length && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "No tasks completed for this day." })
-                ] })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel", children: [
+              pastPlans.length > 0 && mx("section", { className: "panel homepanel mx-late" }, mx("div", { className: "sectionline" }, mx("h3", null, "Needs rescheduling"), mx("span", null, pastPlans.length)), pastPlans.map(taskRow)),
+              mx(
+                "section",
+                { className: "panel homepanel" },
+                mx("div", { className: "sectionline" }, mx("h3", null, day2 === realDay() ? "Today\u2019s tasks" : "Tasks for " + fmt(day2)), mx("button", { type: "button", className: "link", onClick: () => open({ kind: "task", day: day2 }) }, mx(Plus, { size: 15 }), "Add task")),
+                openToday.length ? openToday.map(taskRow) : mx(Empty, null, "Nothing else planned for this day."),
+                completedToday.length > 0 && mx("details", null, mx("summary", null, completedToday.length, " completed"), completedToday.map(taskRow))
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel mx-timeline", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: "Day timeline" }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "link", onClick: () => {
@@ -22356,7 +22684,7 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
                     clock(b.end - 1)
                   ] }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("b", { children: b.title })
-                ] }, b.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "No time blocks for this day." })
+                ] }, b.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "Nothing booked. Use Book time on a task, or open the day builder." })
               ] }),
               plan.routines.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel homepanel", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
@@ -22377,21 +22705,8 @@ body{background:radial-gradient(ellipse 77% 36rem at 45% -7%,#11425180,transpare
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("aside", { children: [
-              mx(MxRecap, { plan, day: day2 }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: "Needs rescheduling" }),
-                pastPlans.length ? pastPlans.map(taskRow) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Empty, { children: "No earlier workdays to reschedule." })
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "panel", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "sectionline", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h3", { children: "Calendar" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(CalendarRange, { size: 17 })
-                ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "link", onClick: () => showDate(day2), children: [
-                  "Open ",
-                  fmt(day2)
-                ] })
-              ] })
+              mx(MxRepeats, { plan, day: day2, row: taskRow, editAll: () => jump("recurring") }),
+              mx(MxRecap, { plan, day: day2 })
             ] })
           ] })
         ] }),
