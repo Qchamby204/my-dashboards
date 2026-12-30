@@ -41,8 +41,8 @@ try{
    await p.locator('.forge-day-card[data-key="'+key+'"]').click();await p.waitForFunction(k=>location.hash==='#workout-'+k.toLowerCase(),key);await p.locator('[data-act="live"][data-key="'+key+'"]').click();const live=p.locator('.forge-focus');await live.waitFor({state:'visible'});
    // The next exercise follows the prescription and precedes the working controls.
    const record=live.locator('.ff-stage');assert(await record.isVisible());assert(await p.locator('#atlas-page-navigation').isHidden(),'page navigation clears the active workout');assert.equal(await live.locator('.ff-track .is-now').count(),1);
-   // HUD: a solid dark stage. Daylight: an opaque night-sky gradient of dark, fully opaque stops.
-   assert(await live.evaluate(n=>{const c=getComputedStyle(n);if(c.backgroundColor==='rgb(5, 7, 13)')return true;const stops=[...c.backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].map(m=>m[1].split(',').map(Number));return c.backgroundImage.startsWith('linear-gradient')&&stops.length>=2&&stops.every(([r,g,b,a=1])=>a===1&&(0.2126*r+0.7152*g+0.0722*b)<80);}),'the workout stage is opaque and dark');
+   // HUD: a solid dark stage. Daylight: the sky's dark ground colour, opaque, under its own sky layer (or an older dark gradient).
+   assert(await live.evaluate(n=>{const c=getComputedStyle(n);if(c.backgroundColor==='rgb(5, 7, 13)')return true;const solid=c.backgroundColor.match(/rgba?\(([^)]+)\)/)?.[1].split(',').map(Number);if(solid&&(solid[3]??1)===1&&(0.2126*solid[0]+0.7152*solid[1]+0.0722*solid[2])<80)return true;const stops=[...c.backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].map(m=>m[1].split(',').map(Number));return c.backgroundImage.startsWith('linear-gradient')&&stops.length>=2&&stops.every(([r,g,b,a=1])=>a===1&&(0.2126*r+0.7152*g+0.0722*b)<80);}),'the workout stage is opaque and dark');
    assert(await record.evaluate(n=>{const b=n.getBoundingClientRect();return b.left>=-1&&b.right<=innerWidth+1&&n.scrollWidth<=n.clientWidth+1;}),'regular exercise record fits');
    const exerciseNav=live.getByRole('navigation',{name:'Exercise navigation'});
    assert(await exerciseNav.evaluate(nav=>nav.previousElementSibling?.matches('.ff-rx')&&
