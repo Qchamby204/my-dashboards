@@ -3,7 +3,7 @@
   const source=document.currentScript?.src;
   function start(){
     if(document.documentElement.dataset.atlasApp!=='communication-trainer'||typeof S==='undefined'||window.CommunicationImprovements)return;
-    if(source){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('communication-enhancements.css?v=86c1289d0c96',source).href;document.head.appendChild(css);}
+    if(source){const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('communication-enhancements.css?v=f962e21bc50c',source).href;document.head.appendChild(css);}
     const ladder=window.CommunicatorLadderModel;
     if(ladder)for(const c of ladder.challenges)if(!DRILLS.some(d=>d.id==='ladder-'+c.id))DRILLS.push(ladder.drill(c.id));
     const oldRender=render,oldDrillView=drillView,oldLaunch=launchDrill,oldNav=nav,oldToast=toast;
@@ -52,10 +52,12 @@
     repsThisWeek=()=>{const since=new Date();since.setDate(since.getDate()-6);return activityDates().filter(date=>date>=dstr(since)).length;};
     bestByDrill=()=>{const best={};for(const r of eligible(S.reps))if(!best[r.drill]||r.score>best[r.drill].score)best[r.drill]={score:r.score,topic:r.topic,date:recordDay(r.date),skill:r.skill};return best;};
     const sorted=rows=>eligible(rows).slice().sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
-    // Original practice records stored the same self-rated rubric without a source tag.
-    const recentSelfScores=()=>sorted(S.reps).filter(r=>
-      (r.scoreOrigin===undefined||r.scoreOrigin==='self')&&Number.isFinite(r.score)&&r.score>=0&&r.score<=100
-    ).slice(-7).map(r=>r.score);
+    // Claude's scores and earlier self-scores use different scales, so a trend never
+    // mixes them. The first practice records had no source tag and were self-scored.
+    const recentScores=()=>{
+      const rows=sorted(S.reps).filter(r=>Number.isFinite(r.score)&&r.score>=0&&r.score<=100),reviewed=rows.filter(r=>r.scoreOrigin==='assistant');
+      return {reviewed:reviewed.length>0,scores:(reviewed.length?reviewed:rows.filter(r=>r.scoreOrigin===undefined||r.scoreOrigin==='self')).slice(-7).map(r=>r.score)};
+    };
     latestScores=()=>sorted(S.assessments).at(-1)?.scores||null;firstScores=()=>sorted(S.assessments)[0]?.scores||null;
     const oldProjectedScores=projectedScores;
     projectedScores=()=>{const rows=S.assessments;S.assessments=sorted(rows);try{return oldProjectedScores();}finally{S.assessments=rows;}};
@@ -73,7 +75,7 @@
       validateCrucibleSource(request.source);
       if(draftProblem||unsaved.size){toast('Keep your current work first','Retry saving or export your unfinished practice before starting.');return false;}
       const begin=()=>{
-        stopRec();stopTimer();curDrill={id:crypto.randomUUID(),drill,topic:{cat:'investing',text:request.topic,crucibleSource:copy(request.source)},scores:drill.rubric.map(()=>3),tx:'',recSecs:0,nextFocus:''};
+        stopRec();stopTimer();curDrill={id:crypto.randomUUID(),drill,topic:{cat:'investing',text:request.topic,crucibleSource:copy(request.source)},tx:'',recSecs:0};
         timerLeft=drill.time;remainingMs=timerLeft*1000;timerSession=curDrill;deadline=null;curPage='train';lastSaveError='';rememberPractice();render();window.scrollTo(0,0);
       };
       let draft=curDrill||Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;
@@ -86,7 +88,7 @@
       if(draftProblem||unsaved.size){toast('Keep your current work first','Retry saving or export before starting a challenge.');return false;}
       const begin=()=>{
         stopRec();stopTimer();const drill=DRILLS.find(d=>d.id==='ladder-'+id);
-        curDrill={id:crypto.randomUUID(),drill,topic:{cat:'custom',text:c.prompt,challenge:{id,version:1,performed:false,revealed:false}},scores:drill.rubric.map(()=>3),tx:'',recSecs:0,nextFocus:c.focus};
+        curDrill={id:crypto.randomUUID(),drill,topic:{cat:'custom',text:c.prompt,challenge:{id,version:1,performed:false,revealed:false}},tx:'',recSecs:0};
         timerLeft=drill.time;remainingMs=timerLeft*1000;timerSession=curDrill;deadline=null;curPage='train';lastSaveError='';rememberPractice();render();window.scrollTo(0,0);
       };
       let draft=curDrill||Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;
@@ -114,7 +116,7 @@
       const begin=()=>{
         stopRec();stopTimer();
         const drill=DRILLS.find(d=>d.id==='impromptu');
-        curDrill={id:crypto.randomUUID(),drill,topic:{cat:'custom',text:'Explain “'+source.title+'” in your own words.',librarySource:source},scores:drill.rubric.map(()=>3),tx:'',recSecs:0,nextFocus:''};
+        curDrill={id:crypto.randomUUID(),drill,topic:{cat:'custom',text:'Explain “'+source.title+'” in your own words.',librarySource:source},tx:'',recSecs:0};
         timerLeft=60;remainingMs=60000;timerSession=curDrill;deadline=null;curPage='train';lastSaveError='';
         rememberPractice();clearLibraryRequest();render();window.scrollTo(0,0);
       };
@@ -127,24 +129,24 @@
     }
     function validateDraft(value){
       if(value===null)return null;
-      if(!value||typeof value!=='object'||Array.isArray(value)||value.schemaVersion!==1||typeof value.id!=='string'||!value.id||typeof value.drillId!=='string'||!value.topic||typeof value.topic.text!=='string'||typeof value.topic.cat!=='string'||!Array.isArray(value.scores)||!value.scores.length||value.scores.some(n=>!Number.isInteger(n)||n<1||n>5)||typeof value.tx!=='string'||typeof value.recSecs!=='number'||!Number.isFinite(value.recSecs)||value.recSecs<0||typeof value.remainingMs!=='number'||!Number.isFinite(value.remainingMs)||value.remainingMs<0||value.deadline!==null&&(typeof value.deadline!=='number'||!Number.isFinite(value.deadline))||value.gradePaste!==undefined&&typeof value.gradePaste!=='string')throw Error('The unfinished practice could not be read.');
+      if(!value||typeof value!=='object'||Array.isArray(value)||value.schemaVersion!==1||typeof value.id!=='string'||!value.id||typeof value.drillId!=='string'||!value.topic||typeof value.topic.text!=='string'||typeof value.topic.cat!=='string'||typeof value.tx!=='string'||typeof value.recSecs!=='number'||!Number.isFinite(value.recSecs)||value.recSecs<0||typeof value.remainingMs!=='number'||!Number.isFinite(value.remainingMs)||value.remainingMs<0||value.deadline!==null&&(typeof value.deadline!=='number'||!Number.isFinite(value.deadline))||value.gradePaste!==undefined&&typeof value.gradePaste!=='string')throw Error('The unfinished practice could not be read.');
       validateLibrarySource(value.topic.librarySource);validateCrucibleSource(value.topic.crucibleSource);if(value.topic.challenge){if(!ladder)throw Error('Skill ladder could not load.');ladder.validate(value.topic.challenge);const c=ladder.get(value.topic.challenge.id);if(value.drillId!=='ladder-'+c.id||value.topic.text!==c.prompt)throw Error('Invalid challenge draft.');}return copy(value);
     }
-    function draftSnapshot(){if(!curDrill)return null;return {schemaVersion:1,id:curDrill.id,drillId:curDrill.drill.id,topic:copy(curDrill.topic),scores:curDrill.scores.slice(),tx:curDrill.tx||'',recSecs:(curDrill.recSecs||0)+(recOn&&recT0?Math.max(0,(Date.now()-recT0)/1000):0),remainingMs:deadline!==null?Math.max(0,deadline-Date.now()):remainingMs??timerLeft*1000,deadline,prepOpen:!!curDrill.prepOpen,graded:!!curDrill.graded,gradePaste:curDrill.gradePaste||'',nextFocus:curDrill.nextFocus||'',mode:curDrill.mode||'claude',sent:!!curDrill.sent,step:curDrill.step||0,keywords:curDrill.keywords||'',take:curDrill.take||''};}
+    function draftSnapshot(){if(!curDrill)return null;return {schemaVersion:1,id:curDrill.id,drillId:curDrill.drill.id,topic:copy(curDrill.topic),tx:curDrill.tx||'',recSecs:(curDrill.recSecs||0)+(recOn&&recT0?Math.max(0,(Date.now()-recT0)/1000):0),remainingMs:deadline!==null?Math.max(0,deadline-Date.now()):remainingMs??timerLeft*1000,deadline,prepOpen:!!curDrill.prepOpen,graded:!!curDrill.graded,gradePaste:curDrill.gradePaste||'',nextFocus:curDrill.nextFocus||'',mode:curDrill.mode||'claude',sent:!!curDrill.sent,step:curDrill.step||0,keywords:curDrill.keywords||'',take:curDrill.take||''};}
     // Ordinary topics can be finished with a review; ladder, investing and Library practices keep their own scoring.
     const isTopicPractice=topic=>!!topic&&!topic.challenge&&!topic.crucibleSource&&!topic.librarySource;
-    function reviewOf(session){return session?.graded&&isTopicPractice(session.topic)?S.grades.filter(g=>normT(g.topic)===normT(session.topic.text)).at(-1)||null:null;}
+    function reviewOf(session){return session?.graded?S.grades.filter(g=>normT(g.topic)===normT(session.topic.text)).at(-1)||null:null;}
     function rememberPractice(){if(!curDrill?.id||draftProblem)return false;return Store.set(DRAFT,draftSnapshot());}
     function restorePractice(value){
       const draft=validateDraft(value);if(!draft||S.reps.some(r=>r.id===draft.id)){curDrill=null;return;}
-      const drill=DRILLS.find(d=>d.id===draft.drillId);if(!drill||draft.scores.length!==drill.rubric.length)throw Error('This unfinished drill is unavailable. Export it before replacing it.');
-      curDrill={id:draft.id,drill,topic:copy(draft.topic),scores:draft.scores.slice(),tx:draft.tx,recSecs:draft.recSecs,prepOpen:!!draft.prepOpen,graded:!!draft.graded,gradePaste:draft.gradePaste||'',nextFocus:draft.nextFocus||'',mode:draft.mode==='claude'||draft.mode==='solo'?draft.mode:draft.tx||draft.step>0?'solo':'claude',sent:!!draft.sent,step:Number.isInteger(draft.step)&&draft.step>=0&&draft.step<5?draft.step:draft.tx?3:0,keywords:typeof draft.keywords==='string'?draft.keywords:'',take:typeof draft.take==='string'?draft.take:''};
+      const drill=DRILLS.find(d=>d.id===draft.drillId);if(!drill)throw Error('This unfinished drill is unavailable. Export it before replacing it.');
+      curDrill={id:draft.id,drill,topic:copy(draft.topic),tx:draft.tx,recSecs:draft.recSecs,prepOpen:!!draft.prepOpen,graded:!!draft.graded,gradePaste:draft.gradePaste||'',nextFocus:draft.nextFocus||'',mode:draft.mode==='claude'||draft.mode==='solo'?draft.mode:draft.tx||draft.step>0?'solo':'claude',sent:!!draft.sent,step:Number.isInteger(draft.step)&&draft.step>=0&&draft.step<5?draft.step:draft.tx?3:0,keywords:typeof draft.keywords==='string'?draft.keywords:'',take:typeof draft.take==='string'?draft.take:''};
       remainingMs=Math.min(drill.time*1000,draft.deadline!==null?Math.max(0,draft.deadline-Date.now()):draft.remainingMs);timerLeft=Math.ceil(remainingMs/1000);deadline=null;timerSession=curDrill;
     }
     function writeProgress(key,next){if(Store.set(key,next))return true;shadow.set(key,copy(S[fields[key]]));unsaved.delete(key);lastSaveError='Not saved. Your work is still here. Retry Save when storage is available.';rememberPractice();status();return false;}
     function leavePractice(){stopRec();stopTimer();rememberPractice();curPage='train';curDrill=null;render();}
     function resumePractice(){if(draftProblem){toast('Unfinished practice unavailable','Export it before replacing it.');return;}if(!curDrill)try{restorePractice(Store.get(DRAFT,null));}catch(error){draftProblem=error.message;render();return;}if(curDrill){curPage='train';render();}}
-    function discardPractice(){uiConfirm('Discard unfinished practice?','This removes the unfinished transcript and scores. Saved practice history stays.','Discard',()=>{stopRec();stopTimer();if(!Store.set(DRAFT,null))return;curDrill=null;draftProblem=null;lastSaveError='';render();});}
+    function discardPractice(){uiConfirm('Discard unfinished practice?','This removes the unfinished transcript and any score with it. Saved practice history stays.','Discard',()=>{stopRec();stopTimer();if(!Store.set(DRAFT,null))return;curDrill=null;draftProblem=null;lastSaveError='';render();});}
     function status(){
       let box=$('communication-save-error');
       if(!box&&unsaved.size){box=document.createElement('section');box.id='communication-save-error';box.className='card';box.setAttribute('role','alert');box.innerHTML='<p>Some changes could not be saved on this device. Keep this page open, retry saving, or export your progress.</p><div class="flex"><button type="button" class="btn ghost" data-communication-action="retry">Retry saving</button><button type="button" class="btn ghost" data-communication-action="export">Export progress</button></div>';$('main').before(box);}
@@ -254,26 +256,25 @@
       const begin=()=>{
         stopRec();stopTimer();timerSession=null;remainingMs=null;
         oldLaunch(drill,{topic});curDrill.id=crypto.randomUUID();
-        const suggestion=trainingSuggestion();
-        if(suggestion.skill===drill.skill&&suggestion.focus)curDrill.nextFocus=suggestion.focus;
-        curDrill.scores=drill.rubric.map(()=>3);lastSaveError='';remainingMs=timerLeft*1000;timerSession=curDrill;
+        lastSaveError='';remainingMs=timerLeft*1000;timerSession=curDrill;
         rememberPractice();render();window.scrollTo(0,0);
         if(timed){toggleTimer();$('tbtn')?.focus({preventScroll:true});}
       };
       let draft=curDrill?draftSnapshot():Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;
-      if(draft&&(draft.tx.trim()||draft.recSecs>0||draft.scores.some(n=>n!==3)||draft.remainingMs<(DRILLS.find(d=>d.id===draft.drillId)?.time||0)*1000))uiConfirm('Start a new practice?','Your unfinished transcript and scores will be replaced. Save this practice or export progress first if you want to keep it.','Start new practice',begin);else begin();
+      if(draft&&(draft.tx.trim()||draft.recSecs>0||draft.graded||draft.remainingMs<(DRILLS.find(d=>d.id===draft.drillId)?.time||0)*1000))uiConfirm('Start a new practice?','Your unfinished transcript and score will be replaced. Save this practice or export progress first if you want to keep it.','Start new practice',begin);else begin();
     };
     nav=function(page){if(page!=='train'&&curDrill){stopRec();stopTimer();}oldNav(page);};
     finishDrill=function(){
-      if(!curDrill)return false;stopRec();stopTimer();const session=curDrill,{drill,topic,scores}=session;if(S.reps.some(r=>r.id===session.id)){toast('This practice is already saved','Your current draft is kept. Start a new practice to record a separate attempt.');return false;}
-      if(scores.length!==drill.rubric.length||scores.some(n=>!Number.isInteger(n)||n<1||n>5)){lastSaveError='Choose a score from 1 to 5 for each rubric item.';status();return false;}
+      if(!curDrill)return false;stopRec();stopTimer();const session=curDrill,{drill,topic}=session;if(S.reps.some(r=>r.id===session.id)){toast('This practice is already saved','Your current draft is kept. Start a new practice to record a separate attempt.');return false;}
+      const review=reviewOf(session);if(!review){lastSaveError='Bring back Claude’s score first. Your draft is kept.';status();return false;}
       if(topic.challenge&&ladder.get(topic.challenge.id).interruption&&!topic.challenge.revealed){lastSaveError='Reveal and respond to the interruption before saving this challenge.';status();return false;}
-      if(topic.challenge&&!topic.challenge.performed){lastSaveError='Complete the challenge, then confirm your attempt before saving.';status();return false;}
-      const review=reviewOf(session),previous=S.reps.filter(r=>r.drill===drill.name),best=previous.reduce((n,r)=>Math.max(n,r.score),0),score=review?review.overall:Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*20),beforeXP=xp();
-      const entry={id:session.id,date:new Date().toISOString(),drill:drill.name,skill:drill.skill,topic:topic.text,score,transcript:session.tx||'',recSecs:session.recSecs||0,...(review?{}:{rubricScores:scores.slice()}),nextFocus:review?'':session.nextFocus||'',...(session.keywords?.trim()?{keywords:session.keywords.trim()}:{}),...(session.take?.trim()?{take:session.take.trim()}:{}),...(topic.librarySource?{librarySource:copy(topic.librarySource)}:{}),...(topic.crucibleSource?{crucibleSource:copy(topic.crucibleSource)}:{}),...(topic.challenge?{challenge:copy(topic.challenge)}:{}),scoreOrigin:review?'assistant':'self',rubricVersion:1};
-      const next=[...S.reps,entry];if(!writeProgress('reps',next)){toast('Practice not saved','Your transcript and scores are still here. Try Save practice again.');return false;}
+      // Compare with earlier Claude scores only. Older self-scores used another scale.
+      const previous=S.reps.filter(r=>r.drill===drill.name),reviewed=previous.filter(r=>r.scoreOrigin==='assistant'),best=reviewed.reduce((n,r)=>Math.max(n,r.score),0),score=review.overall,beforeXP=xp();
+      const goals=review.goals?.map(g=>g.score),scored=goals?.length===drill.rubric.length&&goals.every(Number.isInteger);
+      const entry={id:session.id,date:new Date().toISOString(),drill:drill.name,skill:drill.skill,topic:topic.text,score,transcript:session.tx||'',recSecs:session.recSecs||0,...(scored?{rubricScores:goals}:{}),nextFocus:session.nextFocus||'',...(session.keywords?.trim()?{keywords:session.keywords.trim()}:{}),...(session.take?.trim()?{take:session.take.trim()}:{}),...(topic.librarySource?{librarySource:copy(topic.librarySource)}:{}),...(topic.crucibleSource?{crucibleSource:copy(topic.crucibleSource)}:{}),...(topic.challenge?{challenge:{...copy(topic.challenge),performed:true}}:{}),scoreOrigin:'assistant',rubricVersion:1};
+      const next=[...S.reps,entry];if(!writeProgress('reps',next)){toast('Practice not saved','Your transcript and score are still here. Try Save practice again.');return false;}
       S.reps=next;const topicKey=normT(topic.text);if(topicKey&&!S.retired.includes(topicKey)){S.retired=[...S.retired,topicKey];Store.set('retiredTopics',S.retired);}
-      lastSaved={...entry,xp:xp()-beforeXP,first:previous.length===0,best:previous.length>0&&score>best};lastSaveError='';curDrill=null;timerSession=null;remainingMs=null;Store.set(DRAFT,null);nav('progress');window.AtlasExperience?.complete(document.querySelector('.communication-last-saved,.communication-save-result,.card'));toast('Practice saved',lastSaved.xp+' XP added'+(lastSaved.best?' · New personal best':lastSaved.first?' · First practice for this drill':''));return true;
+      lastSaved={...entry,xp:xp()-beforeXP,first:previous.length===0,best:reviewed.length>0&&score>best};lastSaveError='';curDrill=null;timerSession=null;remainingMs=null;Store.set(DRAFT,null);nav('progress');window.AtlasExperience?.complete(document.querySelector('.communication-last-saved,.communication-save-result,.card'));toast('Practice saved',lastSaved.xp+' XP added'+(lastSaved.best?' · New personal best':lastSaved.first?' · First practice for this drill':''));return true;
     };
     doneLesson=function(id){const next={...S.lessonsDone};if(next[id])delete next[id];else next[id]=true;if(!writeProgress('lessonsDone',next)){toast('Lesson change not saved','Try again when storage is available.');return;}S.lessonsDone=next;lastSaveError='';render();toast(next[id]?'Lesson saved':'Lesson marked incomplete',next[id]?'+15 XP':'Progress updated');};
     submitAssess=function(){if(Object.keys(curAnswers).length<ASSESS.length)return;const scores={};for(const skill of SKILLS){const answers=ASSESS.map((q,i)=>q.s===skill.id?curAnswers[i]:null).filter(n=>n!==null);if(!answers.length||answers.some(n=>!Number.isInteger(n)||n<1||n>5))return;scores[skill.id]=Math.round(answers.reduce((a,b)=>a+b,0)/answers.length*20);}const next=[...S.assessments,{date:new Date().toISOString(),scores}];if(!writeProgress('assessments',next)){toast('Assessment not saved','Your answers are still here. Try saving again.');return;}S.assessments=next;curAnswers={};lastSaveError='';nav('progress');toast('Assessment saved','+25 XP');};
@@ -288,23 +289,17 @@
     };
     function info(label,text){return '<details class="atlas-info"><summary aria-label="'+label+'"><span aria-hidden="true">i</span></summary><div class="atlas-info-body">'+text+'</div></details>';}
     drillView=function(){
-      let html=oldDrillView().replace('↺ Reset the clock','Restart rep').replace('Record → transcript → AI grade','2 · Review your transcript').replace('Self-score this rep','3 · Score and save').replace('>Log rep (+10 XP)<','>Save practice (+10 XP)<');
+      let html=oldDrillView().replace('↺ Reset the clock','Restart rep');
       html=html.replace('stopRec();curDrill=null;stopTimer();render()','CommunicationImprovements.leavePractice()');
-      html=html.replace('<button class="btn" onclick="finishDrill()">','<button class="btn communication-primary" onclick="finishDrill()">');
-      html=html.replace(/(<textarea id="gradeBox"[^>]*>)[\s\S]*?(<\/textarea>)/,(_,open,close)=>open+esc(curDrill.gradePaste||'')+close);
-      html=html.replace('<div class="card rubric">','<div class="card rubric"><p id="communication-practice-status" role="status">'+esc(lastSaveError||'Draft saved on this device')+'</p>'+info('How practice is saved','Your transcript, timer and rubric scores stay in an unfinished draft on this device. Save practice adds one history record and 10 XP. Returning to a draft keeps dictation off until you start it.'));
-      html=html.replace(/<p class="muted">Tap record and run the rep[\s\S]*?<\/p>/,info('About dictation and feedback','Dictation creates text, not an audio recording. You can also type or use keyboard dictation. Review the transcript before saving. External feedback is optional.'));
-      html=html.replace('<p class="muted">Be honest, this calibrates your training plan.</p>',info('About self-scoring','Rate this attempt using the rubric. Your saved scores help you review progress and choose what to practise.'));
+      html=html.replace('<div class="card rubric">','<div class="card rubric"><p id="communication-practice-status" role="status">'+esc(lastSaveError||'Draft saved on this device')+'</p>'+info('How practice is saved','Your transcript, timer and score stay in an unfinished draft on this device. Save practice adds one history record and 10 XP. Returning to a draft keeps dictation off until you start it.'));
+      html=html.replace(/<p class="muted">Tap record and speak\.[\s\S]*?<\/p>/,info('About dictation and scoring','Dictation creates text, not an audio recording. You can also type or use keyboard dictation. Nothing leaves this page until you send it to Claude yourself.'));
       html=html.replace('>● Record<','>Start dictation<').replace('>■ Stop recording<','>Stop dictation<');
-      const start='<div class="flex" style="margin-top:8px">\n      <button class="btn" onclick="copyGradePrompt()">';
-      html=html.replace(start,'<details class="communication-feedback"><summary>Optional external feedback</summary>'+info('How external feedback works','Copy the grading prompt to your chosen assistant, then paste its JSON feedback here. This page does not send your transcript automatically.')+start);
-      html=html.replace('  </div>\n  <div class="card rubric">','    </details>\n  </div>\n  <div class="card rubric">');
       if(curDrill.topic.librarySource)html=html.replace('<div class="muted">Topic feed: Custom</div>','<a class="btn ghost" href="the-library.html#home">Back to Library</a>');
       return html;
     };
     function recoveryBanner(){const saved=curDrill||Store.get(DRAFT,null);if(!saved&&!draftProblem)return '';if(saved?.id&&S.reps.some(r=>r.id===saved.id)&&!draftProblem)return '';return '<section class="card communication-resume"><h2>'+(draftProblem?'Unfinished practice unavailable':'Unfinished practice')+'</h2><p>'+esc(draftProblem||curDrill?.topic.text||saved?.topic?.text||'Your draft is saved on this device.')+'</p><div class="flex">'+(!draftProblem?'<button class="btn" onclick="CommunicationImprovements.resumePractice()">Resume practice</button>':'<button class="btn ghost" onclick="exportData()">Export recovery backup</button>')+'<button class="btn ghost" onclick="CommunicationImprovements.discardPractice()">Discard draft</button></div></section>';}
-    function repeatPrompt(key){const rep=S.reps.find(r=>r.id===key||JSON.stringify([r.date,r.drill,r.topic])===key),drill=DRILLS.find(d=>d.name===rep?.drill);if(!rep||!drill)return;if(rep.challenge)return startChallengePractice(rep.challenge.id);const begin=()=>{stopRec();stopTimer();curPage='train';curDrill={id:crypto.randomUUID(),drill,topic:{text:rep.topic,cat:'custom',...(rep.librarySource?{librarySource:copy(rep.librarySource)}:{}),...(rep.crucibleSource?{crucibleSource:copy(rep.crucibleSource)}:{})},scores:drill.rubric.map(()=>3),tx:'',recSecs:0,nextFocus:rep.nextFocus||''};timerLeft=drill.time;timerSession=curDrill;remainingMs=timerLeft*1000;deadline=null;rememberPractice();render();};if(draftProblem||unsaved.size){toast('Keep your current work first','Retry saving or export your unfinished practice before repeating.');return;}let draft=curDrill||Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;if(draft)uiConfirm('Repeat this prompt?','This replaces your unfinished practice. Save it first if you want to retain it.','Repeat prompt',begin);else begin();}
-    function comparisons(){const rows=S.reps.map((rep,index)=>({rep,index})).filter(x=>typeof x.rep.topic==='string').slice().reverse().slice(0,12);return '<section class="card communication-comparisons"><h2>Repeat & compare</h2><p>Use the same prompt and rubric. Scores come from you or from the review you pasted, and are not an objective measure of skill.</p>'+rows.map(({rep,index})=>{const previous=S.reps.slice(0,index).filter(r=>r.drill===rep.drill&&normT(r.topic)===normT(rep.topic)).at(-1);return '<details><summary>'+esc(rep.topic)+' · '+rep.score+'/100</summary><p>'+esc(rep.drill)+' · '+recordDay(rep.date)+'</p>'+(previous?'<p>Previous '+previous.score+'/100 → Latest '+rep.score+'/100</p><details><summary>Earlier transcript</summary><p class="communication-transcript">'+esc(previous.transcript||'No saved transcript')+'</p></details>':'<p>First saved attempt for this prompt.</p>')+'<p class="communication-transcript">'+esc(rep.transcript||'No saved transcript')+'</p>'+(rep.nextFocus?'<p>Next focus: '+esc(rep.nextFocus)+'</p>':'')+'<button class="btn" data-repeat-prompt="'+esc(rep.id||JSON.stringify([rep.date,rep.drill,rep.topic]))+'">Repeat this prompt</button></details>';}).join('')+(!rows.length?'<p>Save a practice to establish your first comparison.</p>':'')+'</section>';}
+    function repeatPrompt(key){const rep=S.reps.find(r=>r.id===key||JSON.stringify([r.date,r.drill,r.topic])===key),drill=DRILLS.find(d=>d.name===rep?.drill);if(!rep||!drill)return;if(rep.challenge)return startChallengePractice(rep.challenge.id);const begin=()=>{stopRec();stopTimer();curPage='train';curDrill={id:crypto.randomUUID(),drill,topic:{text:rep.topic,cat:'custom',...(rep.librarySource?{librarySource:copy(rep.librarySource)}:{}),...(rep.crucibleSource?{crucibleSource:copy(rep.crucibleSource)}:{})},tx:'',recSecs:0};timerLeft=drill.time;timerSession=curDrill;remainingMs=timerLeft*1000;deadline=null;rememberPractice();render();};if(draftProblem||unsaved.size){toast('Keep your current work first','Retry saving or export your unfinished practice before repeating.');return;}let draft=curDrill||Store.get(DRAFT,null);if(draft?.id&&S.reps.some(r=>r.id===draft.id))draft=null;if(draft)uiConfirm('Repeat this prompt?','This replaces your unfinished practice. Save it first if you want to retain it.','Repeat prompt',begin);else begin();}
+    function comparisons(){const rows=S.reps.map((rep,index)=>({rep,index})).filter(x=>typeof x.rep.topic==='string').slice().reverse().slice(0,12);return '<section class="card communication-comparisons"><h2>Repeat & compare</h2><p>Use the same prompt and goals. Claude scores each attempt. Practices from before December 30 may show your own score. Neither is an objective measure of skill.</p>'+rows.map(({rep,index})=>{const previous=S.reps.slice(0,index).filter(r=>r.drill===rep.drill&&normT(r.topic)===normT(rep.topic)).at(-1);return '<details><summary>'+esc(rep.topic)+' · '+rep.score+'/100</summary><p>'+esc(rep.drill)+' · '+recordDay(rep.date)+'</p>'+(previous?'<p>Previous '+previous.score+'/100 → Latest '+rep.score+'/100</p><details><summary>Earlier transcript</summary><p class="communication-transcript">'+esc(previous.transcript||'No saved transcript')+'</p></details>':'<p>First saved attempt for this prompt.</p>')+'<p class="communication-transcript">'+esc(rep.transcript||'No saved transcript')+'</p>'+(rep.nextFocus?'<p>Next focus: '+esc(rep.nextFocus)+'</p>':'')+'<button class="btn" data-repeat-prompt="'+esc(rep.id||JSON.stringify([rep.date,rep.drill,rep.topic]))+'">Repeat this prompt</button></details>';}).join('')+(!rows.length?'<p>Save a practice to establish your first comparison.</p>':'')+'</section>';}
     function recentHistory(){const recent=sorted(S.reps).reverse().slice(0,8);if(!recent.length)return '';return '<div class="card communication-history"><h2>Recent practice</h2>'+recent.map(r=>'<details><summary><span><b>'+esc(r.drill)+'</b><span class="muted">'+esc(r.topic)+'</span></span><span>'+r.score+'/100 · '+recordDay(r.date)+'</span></summary>'+(typeof r.transcript==='string'&&r.transcript?'<p class="communication-transcript">'+esc(r.transcript)+'</p>':'<p class="muted">No transcript was saved for this practice.</p>')+'</details>').join('')+'</div>';}
     const oldDash=pageDash,oldTrain=pageTrain,oldProgress=pageProgress;
     const topicShortcut=()=>'<div class="communication-topic-shortcut"><button id="communication-topic-open" type="button" class="btn ghost" onclick="CommunicationImprovements.editTopics()">Edit topics</button></div>';
@@ -316,7 +311,6 @@
       const keep=renderedPage===curPage&&renderedSession===curDrill,x=window.scrollX||0,y=window.scrollY||0;
       oldRender();if(curPage==='dash'){const labels={clarity:'Explain clearly',confidence:'Speak with confidence',listen:'Listen and respond'};const g=S.profile?.goal;const first=!g&&!S.reps.length&&!S.assessments.length;const html=first?'<section class="card atlas-goal-question"><h2>What would you like practice to help with?</h2><div class="atlas-goal-options">'+Object.entries(labels).map(([id,label])=>'<button class="btn" data-communication-goal="'+id+'">'+label+'</button>').join('')+'</div></section>':g?'<section class="card atlas-goal-orientation"><strong>Your aim: '+labels[g]+'.</strong><p>'+({clarity:'Try an impromptu explanation with one clear point and one example.',confidence:'Try a short introduction. Repeat it at a comfortable pace.',listen:'Practise summarising another viewpoint before responding.'}[g])+'</p><button class="btn" onclick="nav(\'train\')">Start your next practice</button></section>':'';if(html)$('main').insertAdjacentHTML('beforeend','<details id="communication-focus" class="card communication-alternatives"><summary>'+(g?'Adjust practice focus':'Set a practice focus')+'</summary>'+html+'</details>');}if(libraryRequest||libraryError)$('main').insertAdjacentHTML('afterbegin',libraryCard());renderedPage=curPage;renderedSession=curDrill;if(keep)window.scrollTo(x,y);
       timerUI();recordingUI();status();
-      if(curDrill){const host=$('txBox')?.parentElement;if(host&&!host.closest?.('.cg-body')){const label=document.createElement('label');label.textContent='One thing to improve next time';const focus=document.createElement('input');focus.id='communication-next-focus';focus.maxLength=300;focus.value=curDrill.nextFocus||'';label.append(focus);host.append(label);}}
       $('txBox')?.setAttribute('aria-label','Practice transcript');$('gradeBox')?.setAttribute('aria-label','Paste Claude’s result');
     };
     fallbackCopy=function(text,done){
@@ -345,7 +339,7 @@
         if(key==='reps'&&value.some(item=>typeof item.drill!=='string'||typeof item.topic!=='string'||typeof item.skill!=='string'||!score(item.score)))throw Error('Invalid practice score.');
         if(key==='reps'){value.forEach(r=>{validateLibrarySource(r.librarySource);validateCrucibleSource(r.crucibleSource);if(r.challenge){if(!ladder)throw Error('Skill ladder could not load.');ladder.validate(r.challenge);}});const ids=value.filter(item=>item.id!==undefined).map(item=>item.id);if(ids.some(id=>typeof id!=='string'||!id)||new Set(ids).size!==ids.length||value.some(item=>item.transcript!==undefined&&typeof item.transcript!=='string'||item.recSecs!==undefined&&(!Number.isFinite(item.recSecs)||item.recSecs<0)||item.rubricScores!==undefined&&(!Array.isArray(item.rubricScores)||item.rubricScores.some(n=>!Number.isInteger(n)||n<1||n>5))))throw Error('Invalid saved practice details.');}
         if(key==='assessments'&&value.some(item=>!object(item.scores)||SKILLS.some(skill=>!score(item.scores[skill.id]))))throw Error('Invalid assessment scores.');
-        if(key==='grades'&&value.some(item=>!score(item.overall)||!object(item.scores)||typeof item.topic!=='string'||typeof item.drill!=='string'||Object.values(item.scores).some(n=>n!==null&&(!Number.isFinite(n)||n<1||n>10))))throw Error('Invalid saved grade.');
+        if(key==='grades'&&value.some(item=>!score(item.overall)||!object(item.scores)||typeof item.topic!=='string'||typeof item.drill!=='string'||Object.values(item.scores).some(n=>n!==null&&(!Number.isFinite(n)||n<1||n>10))||item.goals!==undefined&&(!Array.isArray(item.goals)||item.goals.some(g=>!object(g)||typeof g.text!=='string'||g.score!==null&&(!Number.isInteger(g.score)||g.score<1||g.score>5)))))throw Error('Invalid saved grade.');
         if(key==='pendingGrades'&&value.some(item=>typeof item.topic!=='string'||typeof item.drill!=='string'))throw Error('Invalid pending feedback.');
         if(['retiredTopics','catsEnabled'].includes(key)&&value.some(item=>typeof item!=='string'))throw Error('Invalid topic settings.');
         if(key==='customTopics'&&value.some(item=>!object(item)||typeof item.text!=='string'||typeof item.cat!=='string'))throw Error('Invalid custom topic.');
@@ -585,7 +579,7 @@
     document.addEventListener('visibilitychange',hide);
     window.addEventListener('pagehide',()=>{stopRec();stopTimer();rememberPractice();});
     window.addEventListener('beforeunload',event=>{rememberPractice();if(unsaved.size||topicDialog?.open&&topicEditor&&$('communication-topic-text').value!==topicEditor.text){event.preventDefault();event.returnValue='';}});
-    document.addEventListener('input',event=>{if(event.target.id==='txBox'&&recOn)stopRec();if(curDrill){if(event.target.id==='communication-next-focus')curDrill.nextFocus=event.target.value;if(event.target.id==='txBox')curDrill.tx=event.target.value;if(event.target.id==='gradeBox')curDrill.gradePaste=event.target.value;lastSaveError='';rememberPractice();}});
+    document.addEventListener('input',event=>{if(event.target.id==='txBox'&&recOn)stopRec();if(curDrill){if(event.target.id==='txBox')curDrill.tx=event.target.value;if(event.target.id==='gradeBox')curDrill.gradePaste=event.target.value;lastSaveError='';rememberPractice();}});
     document.addEventListener('click',event=>{
       const repeat=event.target.closest?.('[data-repeat-prompt]');if(repeat){repeatPrompt(repeat.dataset.repeatPrompt);return;}
       const action=event.target.closest?.('[data-communication-action]')?.dataset.communicationAction;
@@ -598,7 +592,7 @@
     let savedDraftRaw;try{savedDraftRaw=localStorage.getItem('mc_'+DRAFT);}catch{diskAvailable=false;}
     if(savedDraftRaw!=null)try{restorePractice(JSON.parse(savedDraftRaw));}catch(error){draftProblem=error.message||'Could not read the unfinished practice.';}
     document.addEventListener('click',e=>{const b=e.target.closest('[data-communication-goal]');if(!b||S.profile?.goal||!['clarity','confidence','listen'].includes(b.dataset.communicationGoal))return;const next={goal:b.dataset.communicationGoal};S.profile=next;const saved=Store.set('profile',next);render();if(saved)toast('Your practice aim is saved.');});
-    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,seasonActions,recentSelfScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,isTopicPractice,reviewOf,recoveryBanner,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
+    window.CommunicationImprovements=Object.freeze({changeSeason,seasonCard,seasonActions,recentScores,validateBackup,startPreparedPractice,startChallengePractice,get lastSaved(){return lastSaved;},rememberPractice,resumePractice,leavePractice,discardPractice,isTopicPractice,reviewOf,recoveryBanner,editTopics,saveTopics,selectTopicCategory,cleanTopicLines,get unsaved(){return unsaved.size;}});
     // Install synchronous learning/ladder wrappers before painting the first page.
     window.CommunicatorStarting=true;
     try{window.dispatchEvent?.(new Event('communicator-ready'));}
