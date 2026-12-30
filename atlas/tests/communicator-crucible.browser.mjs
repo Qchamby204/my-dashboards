@@ -55,8 +55,9 @@ try{
  const draftId=await page.evaluate(()=>curDrill.id);await page.reload();await page.waitForFunction(()=>!!window.CommunicatorLearning);await nav('Practice');
  assert.equal(await page.evaluate(()=>curDrill.id),draftId);assert.match(await page.locator('#txBox').inputValue(),/Earnings can differ/);assert.equal(await page.evaluate(()=>recOn),false);
  await page.screenshot({path:output+'/practice.png'});
+ await page.locator('#gradeBox').fill('RESULT\nScore: 80/100\nGoal 1, a: 4/5\nGoal 2, b: 4/5\nGoal 3, c: 4/5\nNext: Shorter.');await page.getByRole('button',{name:'Show my score',exact:true}).click();
  await page.getByRole('button',{name:'Save practice (+10 XP)',exact:true}).click();
- assert.equal(await page.evaluate(()=>S.reps.length),1);assert.equal(await page.evaluate(()=>S.reps[0].crucibleSource.id),'b02');assert.equal(await page.evaluate(()=>S.reps[0].scoreOrigin),'self');
+ assert.equal(await page.evaluate(()=>S.reps.length),1);assert.equal(await page.evaluate(()=>S.reps[0].crucibleSource.id),'b02');assert.equal(await page.evaluate(()=>S.reps[0].scoreOrigin),'assistant');
  assert.equal(await page.evaluate(()=>window.CrucibleCurriculum.stats().blocks),1);assert.equal(await page.evaluate(()=>window.CrucibleCurriculum.stats().mastery),10);
  await page.locator('.communicator-investing-progress>summary').click();await page.locator('#communicator-progress-view').selectOption('archive');await page.locator('#archive-search').fill('historic');
  assert.match(await page.locator('#archive-results').innerText(),/2023-01-03/);await overflow();

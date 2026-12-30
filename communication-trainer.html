@@ -3,7 +3,7 @@
 <head>
 <script src="shared/atlas-streak.js?v=ed5f5a5199ba"></script>
 <script src="shared/atlas-experience.js?v=37917ca81d10" defer></script>
-<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"fe4e296c687e"}</script>
+<script type="application/json" id="atlas-runtime-assets">{"atlas-mobile.js":"ffddbadd9481","communication-enhancements.js":"2c8de66cf63c"}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#efeae3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Communicator · Learn & Practise</title>
-<script src="shared/communicator-ladder-model.js?v=5fb000ca0236"></script>
+<script src="shared/communicator-ladder-model.js?v=54b3b6302c4c"></script>
 <script src="shared/communicator-theme.js?v=6408844d2fbf"></script>
 <style>
 :root{
@@ -155,10 +155,10 @@ html:has(#weekly-topics){overflow-anchor:none}
 <link rel="stylesheet" href="shared/communicator-integration.css?v=f06e6dd34adb">
 <script src="shared/communicator-curriculum.js?v=8193a8745de9" defer></script>
 <script src="shared/communicator-integration.js?v=cdc28a15af0e" defer></script>
-<link rel="stylesheet" href="shared/communicator-ladder.css?v=8b3b6c92962b">
-<script src="shared/communicator-ladder.js?v=479529a787ae" defer></script>
-<link rel="stylesheet" href="shared/communicator-guided.css?v=d2cc6524ba86">
-<script src="shared/communicator-guided.js?v=db965d984ece" defer></script>
+<link rel="stylesheet" href="shared/communicator-ladder.css?v=b4f058a5d7a7">
+<script src="shared/communicator-ladder.js?v=c448862f192a" defer></script>
+<link rel="stylesheet" href="shared/communicator-guided.css?v=df564f1638b6">
+<script src="shared/communicator-guided.js?v=b4a56c285b9d" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
 <link rel="stylesheet" href="shared/communicator-studio.css?v=4298f3728a39">
@@ -986,7 +986,7 @@ function trainingSuggestion(){
   const idle=SKILLS.map(skill=>({skill,last:rows.filter(r=>r.skill===skill.id).at(-1)})).sort((a,b)=>(Date.parse(a.last?.date)||0)-(Date.parse(b.last?.date)||0));
   if(!idle[0].last||now-Date.parse(idle[0].last.date)>=14*86400000)return {skill:idle[0].skill.id,reason:idle[0].last?'Bring this skill back into rotation; it has been at least two weeks.':'Try a skill you haven’t practised here yet.'};
   const scores=SKILLS.map(skill=>{const reps=recent.filter(r=>r.skill===skill.id&&Number.isFinite(r.score));return {skill,score:reps.length?reps.reduce((sum,r)=>sum+r.score,0)/reps.length:Infinity};}).sort((a,b)=>a.score-b.score);
-  return {skill:scores[0].skill.id,reason:'A useful next practice based on your recent self-scores.'};
+  return {skill:scores[0].skill.id,reason:'A useful next practice based on your recent scores.'};
 }
 function weakestSkill(){return trainingSuggestion().skill;}
 function streak(){
@@ -1419,7 +1419,7 @@ function launchDrill(drill,{topic:previewTopic,timed=false}={}){
   }
   const topic = previewTopic || (topics.length? pick(topics) : {cat:'evergreen',text:'Remote vs. office work'});
   stopRec();
-  curDrill={drill, topic, scores:[3,3,3]};
+  curDrill={drill, topic};
   stopTimer(); timerLeft=drill.time;
   curPage='train'; render();
   if(timed)toggleTimer();
@@ -1452,33 +1452,15 @@ function drillView(){
     </div></details>
   </div>
   <div class="card">
-    <h2>Record → transcript → AI grade</h2>
-    <p class="muted">Tap record and run the rep — your words transcribe live below (edit anything it misheard). Then copy the review prompt, send it to Claude, and paste the result back into the box. Every grade lands on the trend line in Growth.</p>
+    <h2>Your transcript</h2>
+    <p class="muted">Tap record and speak. Your words appear below, and you can fix anything it misheard. You can also type, or use the microphone on your keyboard.</p>
     <div class="flex" style="margin-top:8px">
       <button class="btn ${recOn?'reclive':''}" id="recBtn" onclick="recToggle()">${recOn?'■ Stop recording':'● Record'}</button>
       <span class="muted" id="recMeta" style="font-family:var(--mono);font-size:.78rem">${(curDrill.tx&&!recOn)? (()=>{const st=txStats(curDrill.tx,curDrill.recSecs||0); return st.words+' words · '+(st.wpm||'?')+' wpm · '+st.fillers+' filler-ish words';})() : ''}</span>
     </div>
     <textarea id="txBox" rows="5" placeholder="Transcript appears here as you speak… (no mic? tap here and use your keyboard’s 🎤 dictation)" style="font-family:var(--mono);font-size:.8rem;margin-top:10px" oninput="if(curDrill)curDrill.tx=this.value">${esc(curDrill.tx||'')}</textarea>
-    <div class="flex" style="margin-top:8px">
-      <button class="btn" onclick="copyGradePrompt()">Copy grading prompt</button>
-      <span class="muted">Step 1 · send it in a Claude chat</span>
-    </div>
-    <div class="flex" style="margin-top:10px">
-      <textarea id="gradeBox" rows="2" placeholder='Paste Claude&#39;s result, or type your score' style="flex:1;min-width:200px;font-family:var(--mono);font-size:.78rem"></textarea>
-      <button class="btn" onclick="saveGradePaste('gradeBox')">Log grade</button>
-    </div>
-    ${curDrill.graded? '<p class="muted" style="margin-top:8px;color:var(--good)">✓ Grade logged for this rep — see the trend in Growth.</p>':''}
   </div>
-  <div class="card rubric">
-    <h2>Self-score this rep</h2>
-    <p class="muted">Be honest, this calibrates your training plan.</p>
-    ${drill.rubric.map((r,i)=>`
-      <label>${r}, <b id="rv${i}">${curDrill.scores[i]}</b>/5
-      <input type="range" min="1" max="5" value="${curDrill.scores[i]}" oninput="curDrill.scores[${i}]=+this.value;document.getElementById('rv${i}').textContent=this.value"></label>`).join('')}
-    <div class="flex" style="margin-top:16px">
-      <button class="btn" onclick="finishDrill()">Log rep (+10 XP)</button>
-    </div>
-  </div>`;
+  <div class="card rubric">${scoreCard()}  </div>`;
 }
 /* Botched a rep? Reset the clock: same drill, same topic, full timer, clean
    transcript. The old transcript survives behind Undo in case it was a
@@ -1597,6 +1579,55 @@ function stopRec(){
   }
 }
 
+/* ---------- Claude's score ----------
+   Every practice is scored by Claude, never by the person practising. These views
+   are shared by the topic flow and the ladder, investing and Library screens. */
+const canPaste=()=>typeof navigator.clipboard?.readText==='function';
+const claudeHref=prompt=>{ const q=encodeURIComponent(prompt); return 'https://claude.ai/new'+(q.length<6000?'?q='+q:''); };
+const feedbackList=(title,items)=>items?.length?'<h3>'+title+'</h3><ul class="cg-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+const scoreRows=rows=>rows.length?'<dl class="cg-dims">'+rows.map(([label,n,of])=>'<div><dt>'+esc(label)+'</dt><dd>'+(n==null?'Not shown in text':n+'/'+of)+'</dd><span aria-hidden="true"><i style="width:'+(n||0)/of*100+'%"></i></span></div>').join('')+'</dl>':'';
+function reviewBody(grade){
+  const earlier=S.grades.filter(g=>g!==grade&&normT(g.topic)===normT(grade.topic)).at(-1);
+  const dims=[...GRADE_DIMS,...EARLIER_GRADE_DIMS].filter(([k])=>grade.scores?.[k]!=null).map(([k,label])=>[label,grade.scores[k],10]);
+  return '<p class="cg-score"><strong>'+grade.overall+'</strong><span>/100</span></p>'+(earlier?'<p class="cg-center muted">Last try: '+earlier.overall+'</p>':'')+
+    (grade.fix?'<div class="cg-fix"><h3>Work on this next</h3><p>'+esc(grade.fix)+'</p></div>':'')+
+    (grade.goals?'<h3>Goals for this exercise</h3>'+scoreRows(grade.goals.map(g=>[g.text,g.score,5])):'')+
+    feedbackList('What you missed',grade.missed)+feedbackList('What to correct',grade.inaccurate)+
+    (grade.strongest?'<h3>What worked</h3><p>'+esc(grade.strongest)+'</p>':'')+(dims.length?'<h3>How it came across</h3>'+scoreRows(dims):'');
+}
+function resultBox(primary){
+  return (canPaste()?'<div class="cg-row"><button type="button" class="btn '+(primary?'communication-primary':'ghost')+'" onclick="pasteResult()">Paste result</button></div>':'')+
+    '<label for="gradeBox">'+(canPaste()?'Or paste it here, or just type the score Claude gave you':'Paste it here, or just type the score Claude gave you')+'</label><textarea id="gradeBox" rows="2" spellcheck="false" placeholder="For example, 72">'+esc(curDrill.gradePaste||'')+'</textarea><button type="button" class="btn ghost" onclick="saveGradePaste(\'gradeBox\')">Show my score</button>';
+}
+async function pasteInto(id,after){
+  const box=$(id);
+  try{ const text=await navigator.clipboard.readText(); if(!text.trim()) throw Error(); if(!box.isConnected) return; box.value=text; box.dispatchEvent(new Event('input',{bubbles:true})); after?.(); }
+  catch(e){ box?.focus(); toast('Paste it yourself','Touch and hold in the box, then choose Paste.'); }
+}
+function pasteResult(){ return pasteInto('gradeBox',()=>saveGradePaste('gradeBox')); }
+function scoreCard(){
+  const grade=window.CommunicationImprovements?.reviewOf(curDrill);
+  if(grade) return '<h2>Your score</h2>'+reviewBody(grade)+'<div class="cg-foot"><button type="button" class="btn communication-primary" onclick="finishDrill()">Save practice (+10 XP)</button><button type="button" class="btn ghost" onclick="resetRep()">Try it once more</button></div>';
+  return '<h2>Get your score</h2><p>Claude scores you on these goals:</p><ul class="cg-list">'+curDrill.drill.rubric.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul>'+
+    '<div class="cg-row"><a class="btn communication-primary" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="return sendPractice(this)">Open Claude</a><button type="button" class="btn ghost" onclick="sendPractice()">Copy the prompt</button></div>'+
+    '<p class="muted cg-under">If you spoke or typed above, Claude reviews that. If not, you do the exercise in the chat.</p><p>Copy the message with your result, then come back.</p>'+resultBox(false);
+}
+/* Sends the transcript for review, or runs the whole exercise in the chat when there isn't one. */
+function sendPractice(link){
+  if(recOn) stopRec();
+  const said=!!(curDrill.tx||'').trim(), c=curDrill.topic.challenge;
+  if(c&&!c.revealed&&interruptionOf(curDrill.topic)){
+    if(said){ toast('Answer the interruption first','Reveal it above, answer it, then send your attempt.'); return false; }
+    c.revealed=true;   // Claude brings it into the conversation
+  }
+  const prompt=said?gradePromptText():coachPrompt(curDrill);
+  if(link) link.href=claudeHref(prompt);
+  if(said) copyGradePrompt(); else copyText(prompt,'Prompt copied','If the chat opens empty, paste it.');
+  window.CommunicationImprovements?.rememberPractice();
+  return true;
+}
+const interruptionOf=topic=>topic.challenge&&window.CommunicatorLadderModel?.get(topic.challenge.id)?.interruption||'';
+
 /* ---------- the grading loop ----------
    Same two-step contract as the topic refresh: copy a prompt that pins Claude
    to an exact JSON shape, paste the JSON back, the app parses and logs it.
@@ -1618,11 +1649,12 @@ function gradePromptText(){
   const brief=topicBrief(topic.text)||(source?source.text:'');
   const idea=bigIdeaOf(topic.text);
   const plain=v=>v.replace(/["\\]/g,"'");
-  return `You are my strict conversation coach. I read a short brief, put it away, and explained the topic from memory. Review the transcript. Calibrate hard: 50 = average professional, 70 = clearly good, 85 = excellent, 90+ almost never. Hold that line.
+  return `You are my strict conversation coach. ${topic.challenge?'I did a short speaking exercise.':'I read a short brief, put it away, and explained the topic from memory.'} Review the transcript. Calibrate hard: 50 = average professional, 70 = clearly good, 85 = excellent, 90+ almost never. Hold that line.
 
 Topic: ${topic.text}
-Exercise: ${drill.name} (${sk?sk.name:''}). It asks for: ${drill.rubric.join('; ')}
-${idea?`This is a big idea (${idea.name}, ${BIG_IDEA_STEPS[idea.step]}). Check whether I explained the cause in plain words from first principles, or only repeated a conclusion.\n`:''}Length: ${secs? secs+' seconds':'untimed'}, about ${st.words} words${st.wpm?', '+st.wpm+' words a minute':''}, ${st.fillers} possible filler words
+Exercise: ${drill.name} (${sk?sk.name:''})
+${interruptionOf(topic)?`Partway through I was interrupted with: ${interruptionOf(topic)}
+`:''}${idea?`This is a big idea (${idea.name}, ${BIG_IDEA_STEPS[idea.step]}). Check whether I explained the cause in plain words from first principles, or only repeated a conclusion.\n`:''}Length: ${secs? secs+' seconds':'untimed'}, about ${st.words} words${st.wpm?', '+st.wpm+' words a minute':''}, ${st.fillers} possible filler words
 
 ${brief?`THE BRIEF I STUDIED:
 """
@@ -1635,32 +1667,37 @@ TRANSCRIPT (word for word; ignore speech-to-text typos):
 ${tx}
 """
 
-Judge only what a transcript can show, not voice or body language. Check factual claims, and look up anything you are unsure of. Start with a two or three sentence diagnosis. ${resultFormat(topic.text)}
+Judge only what a transcript can show, not voice or body language. Check factual claims, and look up anything you are unsure of. Start with a two or three sentence diagnosis. ${resultFormat(topic.text,drill)}
 
 After that, ask if I want to try again. If I do, review the new attempt and give a new result. Keep going as long as I reply.`;
 }
 /* The result reads as plain text in the chat and survives being copied from a phone. */
-function resultFormat(topic){
-  return `End with this result, in exactly this layout, with nothing after it except your question to me:
+function resultFormat(topic,drill){
+  return `Score each of my goals from 1 (not yet) to 5 (fully met), and let them count toward the overall score. If text can't show one, write n/a. End with this result, in exactly this layout, with nothing after it except your question to me:
 
 RESULT
 Topic: ${topic}
 Score: [0-100]/100
+${drill.rubric.map((goal,i)=>`Goal ${i+1}, ${goal}: [1-5]/5`).join('\n')}
 ${GRADE_DIMS.filter(([k])=>k!=='reasoning'||bigIdeaOf(topic)).map(([,label])=>label+': [1-10]/10').join('\n')}
 Worked: [one sentence]
 Missed: [up to 3 points, separated by ;, or none]
 Correct: [anything I got wrong, with the correction, or none]
 Next: [the one change that would help most]`;
 }
-/* The whole practice as one conversation: brief, recall, follow-up, review, score. */
-function coachPrompt(topic){
-  const city=(S.city||'').trim()||'Winnipeg, Manitoba', idea=bigIdeaOf(topic), last=S.grades.filter(g=>g.fix?.trim()).at(-1);
-  return `Be my conversation coach for one topic: "${topic}". I live in ${city}.
-
+/* The whole practice as one conversation: brief or exercise, attempt, follow-up, review, score. */
+function coachPrompt({drill,topic}){
+  const text=topic.text, city=(S.city||'').trim()||'Winnipeg, Manitoba', idea=bigIdeaOf(text), last=S.grades.filter(g=>g.fix?.trim()).at(-1);
+  const steps=drill.steps(text).filter(step=>!/^[\w ]{1,20}: <b>/.test(step)).map(step=>step.replace(/<[^>]+>/g,'')).join(' ');
+  const source=topic.crucibleSource||topic.librarySource, interruption=interruptionOf(topic);
+  const own=topic.challenge||source;
+  const brief=`Brief me in under 200 words: ${idea?`reason from first principles (this is "${BIG_IDEA_STEPS[idea.step]}" in my path on ${idea.name}). Give the basic facts, what causes what, the trade-off, and where people disagree`:'the main idea, three facts, the best case on each side'}, and one example. Look up anything recent. Then ask me to ${drill.id==='explainback'?'explain it in my own words without looking back':`do this exercise without looking back: ${steps}`}.`;
+  return `Be my conversation coach for one ${own?'exercise':'topic'}: "${text}". I live in ${city}.
+${source?`\nWhat I studied: ${source.text.trim().slice(0,1200)}\n`:''}
 Take one step per message, then wait for my reply.
-1. Brief me in under 200 words: ${idea?`reason from first principles (this is "${BIG_IDEA_STEPS[idea.step]}" in my path on ${idea.name}). Give the basic facts, what causes what, the trade-off, and where people disagree`:'the main idea, three facts, the best case on each side'}, and one example. Look up anything recent. Then ask me to explain it in my own words without looking back.
-2. Ask me one follow-up question, as a curious friend would.
-3. Review everything I said: what was right, what I missed or got wrong, and one thing to work on.${last?` Last time it was: "${last.fix.trim().slice(0,200)}"`:''} Score strictly: 50 is average, 70 clearly good, 85 excellent. ${resultFormat(topic)}
+1. ${own?`Give me the exercise and ask for my attempt: ${steps}`:brief}
+2. ${interruption?`Interrupt me with ${interruption} and let me answer and finish.`:'Ask me one follow-up question, as a curious friend would.'}
+3. Review everything I said: what was right, what I missed or got wrong, and one thing to work on.${last?` Last time it was: "${last.fix.trim().slice(0,200)}"`:''} Score strictly: 50 is average, 70 clearly good, 85 excellent. ${resultFormat(text,drill)}
 
 Then ask if I want to try again. If I do, score the new attempt and give a new result. Keep going as long as I reply.`;
 }
@@ -1689,7 +1726,9 @@ function gradeFrom(o){
   const sc={};
   [...GRADE_DIMS,...EARLIER_GRADE_DIMS].forEach(([k])=>{ const v=parseFloat(o.scores?.[k]); if(Number.isFinite(v)) sc[k]=Math.max(1,Math.min(10,Math.round(v))); });
   const text=v=>typeof v==='string'?v.trim().slice(0,1000):'';
-  return {overall:Math.round(overall),scores:sc,drill:text(o.drill),topic:text(o.topic),
+  // Goals keep the exercise's order. One that a transcript can't show stays empty.
+  const goals=(Array.isArray(o.goals)?o.goals:[]).map(v=>{ const n=Math.floor(parseFloat(v)); return n>=1&&n<=5?n:null; });
+  return {overall:Math.round(overall),scores:sc,goals,drill:text(o.drill),topic:text(o.topic),
     missed:gradeLines(o.missed),inaccurate:gradeLines(o.inaccurate),
     strongest:text(o.strongest),weakest:text(o.weakest),fix:text(o.fix)};
 }
@@ -1718,6 +1757,9 @@ function parseGradeText(raw){
   const value=names=>{ for(const l of block){ const m=l.match(new RegExp('^(?:'+names+')\\s*[:：]\\s*(.+)$','i')); if(m) return m[1].trim(); } return ''; };
   const several=v=>!v||/^(?:none|nothing|n\/a|no)\b[\s.!]*$/i.test(v)?[]:v.split(/\s*;\s*/);
   [...GRADE_DIMS,...EARLIER_GRADE_DIMS].forEach(([k,label])=>{ const v=value(label+'|'+k); if(v) out.scores[k]=v; });
+  out.goals=[];
+  for(const l of block){ const m=l.match(/^goal\s*(\d)\b(.*)$/i); if(m) out.goals[m[1]-1]=(m[2].match(/(\d(?:\.\d+)?)\s*(?:\/|out of)\s*5\b(?!.*\/\s*5\b)/i)||m[2].match(/[:：]\s*(\d(?:\.\d+)?)\s*$/))?.[1]; }
+  out.goals=Array.from(out.goals);
   out.topic=value('topic'); out.strongest=value('worked|what worked|strongest'); out.weakest=value('weakest');
   out.missed=several(value('missed|what (?:you|i) missed')); out.inaccurate=several(value('correct|corrections?|inaccurate')); out.fix=value('next|fix|work on(?: this)?(?: next)?');
   return gradeFrom(out);
@@ -1746,9 +1788,10 @@ function saveGradePaste(src){
   // A review of the open practice keeps that topic's wording, so it finishes that topic.
   const elsewhere=matched && !sameTopic(topicShape(S.pendingGrades[idx].topic),topicShape(curDrill?.topic.text||''));
   const open=curDrill && src==='gradeBox' && !elsewhere? curDrill.topic.text : '';
+  const drill=open?curDrill.drill:DRILLS.find(d=>d.name===(pend?.drill||g.drill)), goals=g.goals.some(n=>n!==null)?drill?.rubric.map((text,i)=>({text,score:g.goals[i]??null})):null;
   const entry={date:new Date().toISOString(),
-    drill:g.drill||(pend?pend.drill:''), topic:open||(matched?pend.topic:g.topic||(pend?pend.topic:'')), skill:pend?pend.skill:'',
-    overall:g.overall, scores:g.scores, missed:g.missed, inaccurate:g.inaccurate, strongest:g.strongest, weakest:g.weakest, fix:g.fix,
+    drill:open?drill.name:g.drill||(pend?pend.drill:''), topic:open||(matched?pend.topic:g.topic||(pend?pend.topic:'')), skill:open?drill.skill:pend?pend.skill:'',
+    overall:g.overall, scores:g.scores, ...(goals?{goals}:{}), missed:g.missed, inaccurate:g.inaccurate, strongest:g.strongest, weakest:g.weakest, fix:g.fix,
     wpm:pend?pend.wpm:null, fillers:pend?pend.fillers:null, words:pend?pend.words:null, secs:pend?pend.secs:null};
   if(idx>-1) S.pendingGrades.splice(idx,1);
   S.grades.push(entry); save();
@@ -1762,23 +1805,8 @@ function saveGradePaste(src){
   if(curDrill && normT(curDrill.topic.text)===normT(entry.topic)) curDrill.graded=true;
   render();
 }
-function finishDrill(){
-  stopRec();
-  const {drill,topic,scores}=curDrill;
-  const score=Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*20);
-  const prevBestDrill=S.reps.filter(r=>r.drill===drill.name).reduce((m,r)=>Math.max(m,r.score),0);
-  S.reps.push({date:new Date().toISOString(), drill:drill.name, skill:drill.skill, topic:topic.text, score});
-  /* Done topics used to recycle back into the random picker. A completed rep
-     retires its topic; the Topics tab can restore it if you want a rematch. */
-  const _tk=normT(topic.text);
-  if(_tk && !S.retired.includes(_tk)) S.retired.push(_tk);
-  save(); stopTimer();
-  if(prevBestDrill>0 && score>prevBestDrill) toast('New personal best!', `${drill.name}: ${score}/100, beat ${prevBestDrill}`);
-  else if(score===100) toast('Flawless rep!', `${drill.name}: a perfect 100`);
-  const st=streak();
-  if([3,7,14,30,50,100].includes(st)) toast(`${st}-day streak!`, 'Your practice is building.');
-  curDrill=null; nav('progress');
-}
+/* Saving, with checked storage, lives in shared/communication-enhancements.js?v=2c8de66cf63c */
+function finishDrill(){}
 
 /* ============ TOPICS ============ */
 const REFRESH_KEYS = Object.keys(WEEKLY_FEEDS);
@@ -2018,8 +2046,8 @@ function gradesCard(){
       <button class="btn" onclick="saveGradePaste('gradeBoxP')">Log grade</button>
     </div>`;
   if(!gs.length) return `<div class="card">
-    <h2>External feedback</h2>
-    <p class="muted">Review optional feedback alongside your own rubric scores. In Practice, copy the grading prompt to your chosen assistant and paste its JSON response back. Saved grades appear on the trend line; they are feedback, not an objective measure of skill.</p>
+    <h2>Claude's reviews</h2>
+    <p class="muted">Claude scores every practice. Bring the result back and it appears on the trend line here. Treat it as feedback, not an objective measure of skill.</p>
     ${paste}
   </div>`;
   const last=gs.slice(-20);
@@ -2043,7 +2071,7 @@ function gradesCard(){
     return `<p class="muted" style="font-size:.78rem;margin-top:10px">Delivery mechanics (last 5 recorded): ~${w5} wpm · ${f5} filler words per rep. Conversational sweet spot is ≈140–170 wpm.</p>`; })() : '';
   const recent=[...gs].reverse().slice(0,6).map(g=>`<div class="topicitem"><span><b>${g.overall}/100</b> <span class="muted">· ${esc(g.drill||'rep')} · ${esc((g.topic||'').slice(0,36))}${(g.topic||'').length>36?'…':''}</span>${g.fix?`<br><span class="muted" style="font-size:.76rem;text-transform:none">→ ${esc(g.fix)}</span>`:''}</span><span class="muted" style="flex-shrink:0">${g.date.slice(0,10)}</span></div>`).join('');
   return `<div class="card">
-    <h2>External feedback</h2>
+    <h2>Claude's reviews</h2>
     <div class="statrow">
       <div class="stat"><div class="v">${gs[gs.length-1].overall}</div><div class="l">Latest /100</div></div>
       <div class="stat"><div class="v">${l5!=null? Math.round(l5):'—'}</div><div class="l">Avg last 5</div></div>
@@ -2084,9 +2112,9 @@ function pageProgress(){
   ${recordsCard()}
   ${bestsCard()}
   <div class="card">
-    <h2>Training volume & self-scores</h2>
+    <h2>Training volume & scores</h2>
     ${repsBySkill.map(r=>`
-      <div style="margin-top:10px;font-size:.9rem"><b>${r.sk.name}</b> <span class="muted">· ${r.n} reps${r.avg!==null?` · avg self-score ${r.avg}/100`:''}</span></div>
+      <div style="margin-top:10px;font-size:.9rem"><b>${r.sk.name}</b> <span class="muted">· ${r.n} reps${r.avg!==null?` · average ${r.avg}/100`:''}</span></div>
       <div class="bar"><i style="width:${Math.min(100,r.n*8)}%"></i></div>`).join('')}
     ${S.reps.length===0?'<p class="muted">No drills logged yet, head to Train.</p>':''}
   </div>

@@ -10,6 +10,12 @@ test('empty ladder offers one next action without inventing progress',()=>{const
 test('passing verified compatible records opens one rung at a time',()=>{const s=snap([rep(0)]);assert.equal(s.completed,1);assert.equal(s.next.id,'make-it-land');assert.equal(s.stages[2].unlocked,false);});
 test('a weak rubric item cannot be hidden by a high average',()=>{const r=rep(0);r.rubricScores=[5,5,3];r.score=87;assert.equal(snap([r]).completed,0);});
 test('default review, unperformed and unrevealed interruption do not pass',()=>{assert.equal(snap([rep(0,3)]).completed,0);const r=rep(0);r.challenge.performed=false;assert.equal(snap([r]).completed,0);const rows=M.challenges.map((_,i)=>rep(i));rows[4].challenge.revealed=false;assert.equal(snap(rows).completed,4);});
+test('Claude scores the goals, and its best score replaces an earlier self-score',()=>{
+ const claude=(score,goals)=>rep(0,4,{id:'c'+score,score,rubricScores:goals,scoreOrigin:'assistant',date:'2026-10-12T17:00:00Z'});
+ let s=snap([claude(68,[4,5,4])]);assert.equal(s.completed,1);assert.equal(s.stages[0].best,68);
+ assert.equal(snap([claude(90,[5,5,3])]).completed,0);s=snap([claude(90,undefined)]);assert.equal(s.completed,0);assert.equal(s.attempts,1);
+ s=snap([rep(0),claude(61,[3,3,3])]);assert.equal(s.completed,1,'an earlier pass stands');assert.equal(s.stages[0].best,61);assert.equal(s.stages[0].reviewed,true);
+});
 test('duplicates, incompatible rubrics and older non-ladder reps do not inflate progress',()=>{assert.equal(snap([rep(0),rep(0)]).attempts,1);assert.equal(snap([rep(0,4,{rubricVersion:2})]).completed,0);assert.equal(snap([rep(0,4,{challenge:undefined})]).completed,0);assert.equal(snap([rep(0,4,{score:100})]).completed,0);});
 test('future dates and prematurely imported later-stage successes do not unlock',()=>{assert.equal(snap([rep(0,4,{date:'2026-10-14T00:00:00Z'})]).completed,0);assert.equal(snap([rep(1),rep(0,4,{date:'2026-10-12T15:02:00Z'})]).completed,1);});
 test('lower repeat scores keep earned progress and personal best',()=>{const s=snap([rep(0),rep(0,2,{id:'second',date:'2026-10-12T16:00:00Z'})]);assert.equal(s.completed,1);assert.equal(s.stages[0].best,80);assert.equal(s.stages[0].latest.score,40);});

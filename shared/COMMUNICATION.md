@@ -51,8 +51,20 @@ for ordinary topics only. The open step, keywords and one-sentence view are save
 with the existing practice draft. The brief is stored in `mc_prepNotes` under the
 topic. The review prompt includes the brief and transcript, and asks for missed
 points and corrections as well as the scores. Text goes to an assistant only when
-the person copies and pastes it. If a review was pasted, its overall score is saved
-with the practice; otherwise the self-score is saved as before.
+the person opens the link or pastes it.
+
+## Claude scores every practice (December 30, 2026)
+
+There is no self-scoring step. Every prompt lists the drill's `rubric` as numbered
+goals, and the result has a line for each, from 1 to 5. The parser matches them by
+number. A goal that text can't show stays empty. The grade keeps them in `goals`,
+and the practice keeps `rubricScores` when every goal has a score.
+
+`finishDrill` needs a review, so a draft waits until the result comes back. A ladder
+challenge passes with at least 4 on every goal. A typed number is saved, but has no
+goals and can't pass a challenge. Practices saved earlier with `scoreOrigin:'self'`
+are never changed and their ladder passes stand. Trends and bests use Claude's scores
+once there are any, because the two scales differ.
 
 ## Topics that have been practiced
 
