@@ -328,7 +328,7 @@ with sync_playwright() as pw:
         assert reward_page.locator('#ledger-personal-rewards').get_by_role('button', name='Mark enjoyed', exact=True).count() == 0
         reward_page.screenshot(path=str(OUT / f'{ENGINE}-personal-reward-planned.png'), full_page=True)
         reward_page.locator('#ledger-nav-today').click()
-        reward_page.evaluate('state.draft.Read=Math.ceil(LedgerRhythm.lifeCost/100)*LedgerRhythm.xpUnit(HCFG.Read);LedgerDays.saveDay()')
+        reward_page.evaluate('state.draft.Read=Math.ceil(LedgerRhythm.lifeCost/100)*LedgerRhythm.xpUnit(HCFG.Read);void LedgerDays.saveDay()')  # the save can wait on the reward moment; the next line waits for its result
         reward_page.wait_for_function('compute(state.days,state.goals).life.level>=1 && !document.getElementById("app").inert')
         assert reward_page.evaluate('state.levelInfo.kicker') == 'Reward unlocked'
         dismiss_rewards(reward_page)

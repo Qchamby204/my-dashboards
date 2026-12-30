@@ -155,8 +155,9 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="workout-forge"] #app>.appbar::after
 /* ── Next season and the goal stepper (shared/forge-enhancements.js). ─────────────── */
 html[data-atlas-app="workout-forge"] #app .forge-season-next{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--neo-line)}
 html[data-atlas-app="workout-forge"] #app .forge-season-next-line{margin:0;font-size:1rem;color:var(--neo-ink)}
-html[data-atlas-app="workout-forge"] #app .forge-season-goal{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;margin:8px 0}
-html[data-atlas-app="workout-forge"] #app .forge-season-goal button{min-height:52px;min-width:52px;padding:0;border-radius:999px!important;font-size:1.5rem!important;line-height:1}
+html[data-atlas-app="workout-forge"] #app .forge-season-goal{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:8px 0}
+/* The steppers grow with large text so the − and + never clip. */
+html[data-atlas-app="workout-forge"] #app .forge-season-goal button{min-height:max(52px,2.2em);min-width:max(52px,2.2em);padding:0;border-radius:999px!important;font-size:1.5rem!important;line-height:1}
 html[data-atlas-app="workout-forge"] #app .forge-season-goal output{display:grid;justify-items:center;gap:2px;font-size:.95rem;color:var(--neo-muted)}
 html[data-atlas-app="workout-forge"] #app .forge-season-goal output strong{font-size:2rem;line-height:1.1;font-weight:500;color:var(--neo-ink);font-variant-numeric:tabular-nums}
 html[data-atlas-app="workout-forge"] #app .forge-season-goal output small{font-size:.875rem}

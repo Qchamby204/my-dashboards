@@ -41,7 +41,9 @@ try{
    assert.equal(await p.locator('.appbar .homebtn svg').getAttribute('aria-hidden'),'true');
    const appearance=p.getByRole('button',{name:/^Appearance:/});await appearance.focus();await p.keyboard.press('Enter');assert(await p.locator('#atlas-appearance-dialog').isVisible());await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.getElementById('atlas-appearance-dialog').open);assert(await appearance.evaluate(n=>n===document.activeElement),'dialog returns focus to its trigger');
    await appearance.blur();
-   assert.equal(await p.locator('.appbar').evaluate(n=>parseFloat(getComputedStyle(n).borderBottomWidth)),1,'header uses one quiet divider');
+   // Daylight apps (Forge, Life Ledger) put the header on the sky with no divider; the HUD apps keep one quiet line.
+   const daylight=await p.evaluate(()=>['forgeLook','ledgerLook'].some(k=>document.documentElement.dataset[k]==='daylight'));
+   assert.equal(await p.locator('.appbar').evaluate(n=>parseFloat(getComputedStyle(n).borderBottomWidth)),daylight?0:1,'header uses one quiet divider');
    assert(await p.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));
    if(app==='workout-forge')await p.locator('.fg-optional-plans>summary').click();
    const hero=p.locator(heroSelector).first();
@@ -76,7 +78,8 @@ try{
     await p.locator('.cl-roadmap>summary').click();assert.equal(await p.locator('.cl-stage-heading').first().evaluate(n=>getComputedStyle(n).display),'grid','stage identities use a stable grid');
     await p.screenshot({path:path.join(out,app+'-expanded-'+theme+'.png'),fullPage:true});await p.locator('.cl-roadmap>summary').click();await p.evaluate(()=>scrollTo(0,0));
    }
-   const home=await p.locator('.appbar .homebtn').boundingBox();assert(home.y>=64,'standalone header clears the status area');
+   // Daylight headers scroll with the page, so measure from the top.
+   await p.evaluate(()=>scrollTo(0,0));const home=await p.locator('.appbar .homebtn').boundingBox();assert(home.y>=64,'standalone header clears the status area');
    writeFileSync(path.join(out,app+'-header-'+theme+'.txt'),await p.locator('.appbar').ariaSnapshot());
    await p.screenshot({path:path.join(out,app+'-home-'+theme+'.png')});await hero.screenshot({path:path.join(out,app+'-record-'+theme+'.png')});
    if(app==='life-ledger'){
@@ -94,7 +97,7 @@ try{
     await p.evaluate(()=>scrollTo({top:180,behavior:'instant'}));const todayPlace=await p.evaluate(()=>scrollY);
     await p.locator('#ledger-nav-progress').click();assert.equal(await p.getByRole('heading',{name:'Levels by value',exact:true}).count(),1);
     assert.equal(await p.locator('.ledger-value-key button').count(),5,'every value has a named, reachable chart key');
-    await p.locator('#ledger-nav-achievements').click();assert(await p.getByRole('heading',{name:'Achievements',exact:true}).isVisible());assert(await p.getByRole('region',{name:'Projected next milestone'}).isVisible());assert.equal(await p.locator('#ledger-next-milestone').evaluate(n=>getComputedStyle(n).backgroundColor),theme==='dark'?'rgb(16, 35, 45)':'rgb(249, 252, 252)','milestone uses the same focal-card surface as the other Ledger sections');await p.screenshot({path:path.join(out,'ledger-achievements-'+theme+'.png'),fullPage:true});await p.locator('#ledger-nav-progress').click();await p.locator('#ledger-open-history').click();await p.locator('#ledger-nav-today').click();
+    await p.locator('#ledger-nav-achievements').click();assert(await p.getByRole('heading',{name:'Achievements',exact:true}).isVisible());assert(await p.getByRole('region',{name:'Projected next milestone'}).isVisible());{const surface=await p.evaluate(()=>{const probe=document.createElement('div');probe.className='panel';probe.style.cssText='position:absolute;visibility:hidden';document.getElementById('app').append(probe);const bg=getComputedStyle(probe).backgroundColor;probe.remove();return bg;});assert.equal(await p.locator('#ledger-next-milestone').evaluate(n=>getComputedStyle(n).backgroundColor),surface,'milestone uses the same focal-card surface as the other Ledger sections');}await p.screenshot({path:path.join(out,'ledger-achievements-'+theme+'.png'),fullPage:true});await p.locator('#ledger-nav-progress').click();await p.locator('#ledger-open-history').click();await p.locator('#ledger-nav-today').click();
     await p.waitForFunction(y=>Math.abs(scrollY-y)<2,todayPlace);assert.equal(await input.inputValue(),'12','section switches preserve the unfinished check-in');
     assert.equal(await p.locator('.ledger-checkin-save .ledger-primary').evaluate(n=>getComputedStyle(n).borderTopLeftRadius),'999px','Save Day follows the shared action shape');
     await keyboard(p,input,app);

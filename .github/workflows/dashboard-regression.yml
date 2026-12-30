@@ -423,7 +423,8 @@ jobs:
 
   core-acceptance:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # Safari runs of this group take 8 to 12 minutes on a normal runner, so leave room for a slow one.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:

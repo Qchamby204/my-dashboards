@@ -11,11 +11,12 @@ html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame{
   -webkit-tap-highlight-color:transparent;clip-path:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:2;}
 html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame::before,html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame::after{content:none!important;display:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo #app#app#app .lf-flame:focus-visible{outline:2px solid #fff!important;outline-offset:2px;}
-.lf-flame .lf-count,.lf-moment .lf-count{position:absolute;left:0;right:0;bottom:16px;display:flex;align-items:baseline;justify-content:center;gap:4px;line-height:1;pointer-events:none;
+.lf-flame .lf-count,.lf-moment .lf-count{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 4px;line-height:1;pointer-events:none;
   font-family:'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif;color:#fff;text-shadow:0 1px 8px rgba(10,6,30,.45);}
 .lf-flame .lf-count b,.lf-moment .lf-count b{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
 .lf-flame .lf-count span,.lf-moment .lf-count span{font-size:.8125rem;font-weight:600;opacity:.85;}
-.lf-flame .lf-note{position:absolute;left:-8px;right:-8px;bottom:0;text-align:center;font:600 .6875rem/1.2 'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif;color:rgba(255,255,255,.82);white-space:nowrap;}
+/* The note's first line sits at the flame's foot; at large text it wraps onto lines below instead of running off the screen. */
+.lf-flame .lf-note{position:absolute;left:-8px;right:-8px;top:100%;margin-top:-1.2em;text-align:center;font:600 .6875rem/1.2 'Hanken Grotesk',var(--neo-font,-apple-system),sans-serif;color:rgba(255,255,255,.82);overflow-wrap:anywhere;text-wrap:balance;}
 .lf-flame .lf-note:empty{display:none;}
 
 /* The fire itself: a 64 by 90 box that grows from its base. */

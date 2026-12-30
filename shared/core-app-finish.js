@@ -31,13 +31,16 @@
   if(app==='communication-trainer')for(const control of document.querySelectorAll('.atlas-goal-options button'))labeledIcon(control,/clearly/i.test(control.textContent)?'speech':/confidence/i.test(control.textContent)?'confidence':'listen');
  }
  // The lens follows the existing selected control; it never handles navigation.
- const glassObservers=new WeakMap();let glassPrior=null;
+ const glassObservers=new WeakMap(),glassRetries=new WeakMap();let glassPrior=null;
  const glassKey=n=>n?.id||n?.dataset.pageKey||n?.textContent.trim();
  function glassValues(nav,v){for(const [key,value]of Object.entries(v)){const name='--core-lens-'+key,next=value.toFixed(2)+'px';if(nav.style.getPropertyValue(name)!==next)nav.style.setProperty(name,next);}}
  function glass(nav){
   const selected=nav.querySelector('button[aria-current="page"],button[aria-selected="true"]');
-  if(!selected||!nav.checkVisibility())return;
-  const n=nav.getBoundingClientRect(),b=selected.getBoundingClientRect();if(!b.width||!b.height)return;
+  // A rebuilt or still-animating dock can be unmeasurable for a frame; try again for up to half a second so the lens never stays on the old tab.
+  const later=()=>{const tries=glassRetries.get(nav)||0;if(tries<30){glassRetries.set(nav,tries+1);requestAnimationFrame(scheduleOpening);}};
+  if(!selected||!nav.checkVisibility())return later();
+  const n=nav.getBoundingClientRect(),b=selected.getBoundingClientRect();if(!b.width||!b.height)return later();
+  glassRetries.delete(nav);
   const target={x:b.left-n.left-nav.clientLeft,y:b.top-n.top-nav.clientTop,w:b.width,h:b.height},key=glassKey(selected);
   if(!nav.classList.contains('core-glass-nav')){
    nav.classList.add('core-glass-nav');
@@ -60,14 +63,16 @@
   const m=new DOMMatrixReadOnly(style.transform),w=parseFloat(style.width),h=parseFloat(style.height);
   if(Number.isFinite(w)&&Number.isFinite(h))glassPrior={key:glassKey(selected),width:nav.getBoundingClientRect().width,value:{x:m.m41,y:m.m42,w,h}};
  }
- let openingQueued=false,openingResize,openingChrome=[];
+ let openingQueued=false,openingResize,openingChrome=[],openingRetries=0;
  function opening(){
   openingQueued=false;
   if(root.classList.contains('core-keyboard'))return;
   const header=document.querySelector('.appbar'),nav=document.querySelector('.ledger-nav,.lm-day-dock,#atlas-page-navigation');
-  if(!header||!nav||!nav.checkVisibility())return;
-  glass(nav);
-  if(openingResize&&(openingChrome[0]!==header||openingChrome[1]!==nav)){openingResize.disconnect();openingChrome=[header,nav];for(const node of openingChrome)openingResize.observe(node);}
+  if(!header||!nav||!nav.checkVisibility()){if(nav&&openingRetries++<30)requestAnimationFrame(scheduleOpening);return;}
+  openingRetries=0;glass(nav);
+  // Watch the dock's buttons too: a late font or label change can move the selected tab while the dock keeps its size.
+  const chrome=[header,nav,...nav.querySelectorAll('button')];
+  if(openingResize&&(chrome.length!==openingChrome.length||chrome.some((node,i)=>node!==openingChrome[i]))){openingResize.disconnect();openingChrome=chrome;for(const node of openingChrome)openingResize.observe(node);}
   // Chrome owns its measured safe-area clearance. Keeping those live CSS
   // variables avoids retaining pre-stylesheet header or dock measurements.
   const fallback=Math.max(0,window.innerHeight-nav.getBoundingClientRect().top);
@@ -110,7 +115,10 @@
   new MutationObserver(records=>{if(records.some(record=>[...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1)))decorate();scheduleOpening();}).observe(document.body,{childList:true,subtree:true});
   new MutationObserver(scheduleOpening).observe(root,{attributes:true,attributeFilter:['class','style']});
   if(window.ResizeObserver)openingResize=new ResizeObserver(scheduleOpening);
-  window.addEventListener('resize',scheduleOpening,{passive:true});window.addEventListener('load',loaded);window.addEventListener('pageshow',scheduleOpening);document.fonts?.ready.then(scheduleOpening);
+  window.addEventListener('resize',scheduleOpening,{passive:true});window.addEventListener('load',loaded);window.addEventListener('pageshow',scheduleOpening);document.fonts?.ready.then(scheduleOpening);document.fonts?.addEventListener?.('loadingdone',scheduleOpening);
+  // An entrance animation can move the dock without resizing it; measure again once it settles.
+  const settled=event=>{const nav=document.querySelector('.ledger-nav,.lm-day-dock,#atlas-page-navigation');if(nav&&event.target instanceof Element&&event.target.contains(nav))scheduleOpening();};
+  document.addEventListener('animationend',settled,true);document.addEventListener('transitionend',settled,true);
   document.addEventListener('load',event=>{if(event.target?.tagName==='LINK')loaded();},true);
   document.addEventListener('focusin',keyboard);document.addEventListener('focusout',()=>queueMicrotask(keyboard));
   window.visualViewport?.addEventListener('resize',keyboard,{passive:true});

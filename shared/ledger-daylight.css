@@ -48,6 +48,9 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas
 }
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"][data-atlas-theme="dark"]{
   --ld-card:color-mix(in srgb,var(--ld-ground),#ffffff 9%);--ld-card2:color-mix(in srgb,var(--ld-ground),#ffffff 4%);
+  /* Denser dock glass in dark, so its labels stay at 4.5:1 over white content beneath. */
+  --core-glass-fill:color-mix(in srgb,var(--ld-card) 88%,transparent);
+  --ledger-hud-glass:color-mix(in srgb,var(--ld-card) 88%,transparent);
   --ld-ink:#f6f3ee;--ld-muted:#bcc3cc;--ld-line:rgba(255,255,255,.11);
   --ld-accent:#ffb787;--ld-accent-ink:#2a1306;--ld-shadow:0 18px 44px rgba(0,0,0,.34);
 }
@@ -118,6 +121,8 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#a
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;gap:2px!important;min-width:0!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump span{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}
 @container ledger-opening (min-width:600px){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{grid-template-columns:repeat(4,minmax(0,1fr))!important;}}
+/* At large text a narrow opening stacks the tiles, so every value name shows in full. */
+@container ledger-opening (max-width:18em){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-index{grid-template-columns:minmax(0,1fr)!important;}}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-opening .ledger-value-jump{
   clip-path:none!important;border:0!important;border-radius:16px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--ld-sky-ink)!important;grid-column:auto!important;width:auto!important;min-height:52px!important;padding:8px 12px!important;text-align:left!important;justify-items:start!important;align-content:center!important;
 }
@@ -174,7 +179,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#a
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-button:not(.ledger-value-jump):not(.ledger-achievement-record){border-radius:22px!important;clip-path:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-feature-action{background:var(--ld-accent)!important;background-image:none!important;color:var(--ld-accent-ink)!important;border:0!important;box-shadow:none!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app .ledger-achievement-record{border-radius:22px!important;clip-path:none!important;overflow:hidden;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(input,select,textarea){border-radius:12px!important;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(input,select,textarea){border-radius:14px!important;clip-path:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){background:var(--ld-card2)!important;box-shadow:inset 0 0 0 1px var(--ld-line)!important;border:0!important;color:var(--ld-ink)!important;}
 
 /* Section titles that sit on the ground read in white. */
@@ -261,3 +266,5 @@ html[data-ledger-look="daylight"] .hud-beam path{stroke-dasharray:22 100!importa
 }
 @media(forced-colors:active){html[data-ledger-look="daylight"] .ld-sky{display:none;}}
 @media print{html[data-ledger-look="daylight"] .ld-sky{display:none;}}
+/* On shorter phone screens the Achievements projector steps down so the milestone card clears the bottom bar. */
+@media (max-width:600px) and (max-height:900px){html.atlas-neumo.atlas-neumo.atlas-neumo[data-ledger-look="daylight"] #app#app#app #ledger-achievement-readout .ledger-projector{height:124px!important;width:auto!important;max-width:100%;margin-inline:auto;}}
