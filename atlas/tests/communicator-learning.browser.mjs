@@ -34,7 +34,7 @@ try{
    assert.equal(await preview.locator('.hud-telemetry').count(),0);
    assert(await p.getByRole('button',{name:'Go',exact:true}).count()>0,'the drill catalogue is directly available');
    assert(await p.getByRole('heading',{name:'Practise your investing knowledge',exact:true}).isVisible());
-   assert.deepEqual(await p.locator('.communication-pillar').first().evaluate(n=>{const s=getComputedStyle(n);return {radius:s.borderTopLeftRadius,shadow:s.boxShadow};}),{radius:'14px',shadow:'none'},'catalogue records do not inherit raised pill styling');
+   assert.deepEqual(await p.locator('.communication-pillar').first().evaluate(n=>{const s=getComputedStyle(n);return {radius:s.borderTopLeftRadius,shadow:s.boxShadow};}),{radius:'18px',shadow:'none'},'catalogue records do not inherit raised pill styling');
    await p.screenshot({path:path.join(out,'communicator-catalogue-'+theme+'.png')});
    await nav(p,'Today');await nav(p,'Practice');
    assert.equal(await preview.getByRole('heading').innerText(),drillName);

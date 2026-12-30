@@ -5,7 +5,7 @@
    Claude gives every score; see scoreCard and reviewBody in the page. */
 (()=>{
  'use strict';
- const STEPS=['Brief','Synthesize','Recite','Review','Score'];
+ const TAU=Math.PI*2,STEPS=['Brief','Synthesize','Recite','Review','Score'];
  function start(){
   const P=window.CommunicationImprovements;
   if(!P||!window.CommunicatorLadder||window.CommunicatorGuided)return;
@@ -125,30 +125,39 @@
    const idea=bigIdeaOf(topic.text);
    return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span><span>'+esc(DEFAULT_TOPICS[topic.cat]?.name||'Your topic')+'</span></div><h2>'+esc(topic.text)+'</h2><div class="cl-meta"><span>'+(idea?esc(idea.name)+' · '+BIG_IDEA_STEPS[idea.step]:'One chat: brief, explain, get scored')+'</span></div><div class="cl-actions">'+button('Start practice','today')+button('Another topic','reroll','ghost')+'</div></section>';
   }
-  /* The big ideas as one map: each spoke is an idea, and each ring widens the view
-     from the first principle to Winnipeg, Canada and the world. */
-  const ICONS={
-   power:'M4 9.5 12 5l8 4.5M5.5 10v8M10 10v8M14 10v8M18.500 10v8M4 20h16',taxes:'M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 13h6',
-   inequality:'M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z',housing:'M4 11.500 12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5',
-   climate:'M12 3v11M9.500 5.500v8.700a4 4 0 1 0 5 0V5.500a2.500 2.500 0 0 0-5 0M17.500 7H20M17.500 11H20',immigration:'M4 8h16v11H4zM9 8V5h6v3M9 8v11M15 8v11',
-   trade:'M4 8.500h14M14.500 5 18 8.500 14.500 12M20 15.500H6M9.500 12 6 15.500 9.500 19',health:'M12 19.500 5 12.700a4.300 4.300 0 0 1 7-4.900 4.300 4.300 0 0 1 7 4.900zM8.500 13h2l1.500-2.500 1.500 4 1-1.500h1.500'};
-  const RINGS=[38,62,86,110],SHORT=['Principle','Winnipeg','Canada','World'];
+  /* The big ideas as orbits seen at an angle. The first principle is nearest the
+     centre, then Winnipeg, Canada and the world. The chosen idea comes to the front. */
+  const SHORT=['Principle','Winnipeg','Canada','World'],LABEL={taxes:'Taxes',climate:'Climate'};
+  const ORBITS=[58,100,142,184],CX=200,CY=166,FLAT=.5;
+  // Label positions around the outer orbit, clockwise from the front.
+  const SEATS=[[50,91,'c'],[0,81,'l'],[0,41,'l'],[3,17,'l'],[50,5,'c'],[97,17,'r'],[100,41,'r'],[100,81,'r']];
   let ideaId=null;
   function ideasCard(){
    if(!S.catsEnabled.includes('bigideas'))return '';
    const ideas=bigIdeaProgress(),count=i=>i.done.filter(Boolean).length,done=ideas.reduce((n,i)=>n+count(i),0),total=ideas.length*4;
    const open=ideas.filter(i=>i.next>-1),pickd=ideas.find(i=>i.id===ideaId)||open.slice().sort((a,b)=>count(b)-count(a))[0]||ideas[0];
-   const spot=(i,r)=>{const a=(i/ideas.length*360-90)*Math.PI/180;return [180+r*Math.cos(a),180+r*Math.sin(a)];},xy=p=>p.map(n=>n.toFixed(1)).join(' ');
-   const spokes=ideas.map((idea,i)=>{
-    const reach=idea.next<0?3:idea.next-1;
-    return '<g class="'+(idea===pickd?'is-picked':'')+'"><path class="cg-spoke" d="M'+xy(spot(i,24))+'L'+xy(spot(i,124))+'"/>'+(reach>=0?'<path class="cg-reach" d="M'+xy(spot(i,24))+'L'+xy(spot(i,RINGS[reach]))+'"/>':'')+
-     RINGS.map((r,n)=>{const [x,y]=spot(i,r);return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(n===idea.next?5:4)+'" class="'+(idea.done[n]?'is-done':n===idea.next?'is-next':'')+'"/>';}).join('')+'</g>';
+   const first=ideas.indexOf(pickd),seat=i=>(i-first+ideas.length)%ideas.length;
+   const at=(i,n)=>{const a=Math.PI/2+seat(i)*TAU/ideas.length;return [CX+ORBITS[n]*Math.cos(a),CY+ORBITS[n]*FLAT*Math.sin(a)];};
+   const worlds=ideas.flatMap((idea,i)=>ORBITS.map((_,n)=>({idea,n,at:at(i,n)}))).sort((a,b)=>a.at[1]-b.at[1]).map(({idea,n,at:[x,y]})=>{
+    const mine=idea===pickd,near=(y-CY+92)/184;
+    return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+((mine?5.5:2.6)+near*2.6).toFixed(1)+'" class="'+(mine?'is-mine ':'')+(idea.done[n]?'is-done':n===idea.next?'is-next':'')+'"/>';
    }).join('');
-   return '<section class="card cg-ideas"><h2>Big ideas</h2><p class="muted">Start from the first principle at the centre, then widen out to Winnipeg, Canada and the world.</p>'+
-    '<div class="cg-map"><svg viewBox="0 0 360 360" aria-hidden="true">'+RINGS.map(r=>'<circle class="cg-orbit" cx="180" cy="180" r="'+r+'"/>').join('')+spokes+'<circle class="cg-core" cx="180" cy="180" r="24"/><text x="180" y="179">'+done+'</text><text class="cg-core-of" x="180" y="192">of '+total+'</text></svg>'+
-    ideas.map((idea,i)=>{const [x,y]=spot(i,148);return '<button type="button" data-guided="pick-idea" data-idea="'+idea.id+'" aria-pressed="'+(idea===pickd)+'" aria-label="'+esc(idea.name)+', '+count(idea)+' of 4 steps done" style="left:'+(x/3.6).toFixed(2)+'%;top:'+(y/3.6).toFixed(2)+'%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[idea.id]+'"/></svg></button>';}).join('')+'</div>'+
-    '<div class="cg-idea"><h3>'+esc(pickd.name)+'</h3><ol class="cg-path">'+SHORT.map((name,n)=>'<li class="'+(pickd.done[n]?'is-done':n===pickd.next?'is-next':'')+'"'+(n===pickd.next?' aria-current="step"':'')+'>'+name+(pickd.done[n]?'<span class="cg-sr"> done</span>':'')+'</li>').join('')+'</ol>'+
-    (pickd.next>-1?'<p>'+esc(pickd.steps[pickd.next])+'</p><button type="button" class="btn communication-primary" data-guided="idea" data-idea-start="'+pickd.id+'">Practice this step</button>':'<p>You have finished this path. Pick another idea on the map.</p>')+'</div></section>';
+   return '<section class="card cg-ideas"><h2>Big ideas</h2><p class="muted">Start at the centre with the first principle. Work outward to Winnipeg, Canada and the world.</p>'+
+    '<div class="cg-map"><svg viewBox="0 0 400 332" aria-hidden="true"><defs><radialGradient id="cg-sky"><stop offset="0" stop-color="#ffc766" stop-opacity=".6"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient></defs><ellipse cx="'+CX+'" cy="'+CY+'" rx="130" ry="112" fill="url(#cg-sky)"/>'+
+    ORBITS.map(r=>'<ellipse class="cg-orbit" cx="'+CX+'" cy="'+CY+'" rx="'+r+'" ry="'+r*FLAT+'"/>').join('')+'<path class="cg-reach" d="M'+CX+' '+(CY+18)+'V'+(CY+ORBITS[3]*FLAT)+'"/>'+worlds+'<circle class="cg-core" cx="'+CX+'" cy="'+CY+'" r="19"/></svg>'+
+    ideas.map((idea,i)=>{const [x,y,side]=SEATS[seat(i)];return '<button type="button" data-guided="pick-idea" data-idea="'+idea.id+'" data-side="'+side+'" aria-pressed="'+(idea===pickd)+'" aria-label="'+esc(idea.name)+', '+count(idea)+' of 4 steps done" style="'+(side==='r'?'right:'+(100-x):'left:'+x)+'%;top:'+y+'%">'+esc(LABEL[idea.id]||idea.name)+'</button>';}).join('')+'</div>'+
+    '<div class="cg-idea"><h3 class="cg-sr">'+esc(pickd.name)+'</h3><ol class="cg-path">'+SHORT.map((name,n)=>'<li class="'+(pickd.done[n]?'is-done':n===pickd.next?'is-next':'')+'"'+(n===pickd.next?' aria-current="step"':'')+'>'+name+(pickd.done[n]?'<span class="cg-sr"> done</span>':'')+'</li>').join('')+'</ol>'+
+    (pickd.next>-1?'<p class="cg-ask">'+esc(pickd.steps[pickd.next])+'</p><button type="button" class="btn communication-primary" data-guided="idea" data-idea-start="'+pickd.id+'">Practice this step</button>':'<p class="cg-ask">You have finished this path. Pick another idea above.</p>')+'<p class="muted cg-tally">'+done+' of '+total+' steps practiced</p></div></section>';
+  }
+  // The labels glide to their new places when another idea is chosen.
+  function pickIdea(id){
+   const spots=()=>new Map([...document.querySelectorAll('.cg-map>button')].map(b=>[b.dataset.idea,b.getBoundingClientRect()]));
+   const before=spots();ideaId=id;render();
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const [key,now] of spots()){
+    const was=before.get(key),el=document.querySelector('[data-idea="'+key+'"]');
+    if(was)el.animate?.([{translate:(was.x+was.width/2-now.x-now.width/2)+'px '+(was.y-now.y)+'px'},{translate:'0 0'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
+   }
+   document.querySelector('[data-idea="'+id+'"]')?.focus({preventScroll:true});
   }
   // Unfinished work still leads the page.
   pageDash=()=>P.recoveryBanner()?oldDash()+ideasCard():todayCard()+ideasCard()+oldDash();
@@ -188,7 +197,7 @@
    today(){begin(todayTopic());},
    reroll(){today=chooseTopic(today?.text)||today;render();},
    topics(){nav('topics');},
-   'pick-idea'(el){ideaId=el.dataset.idea;render();document.querySelector('[data-idea="'+ideaId+'"]')?.focus({preventScroll:true});},
+   'pick-idea'(el){pickIdea(el.dataset.idea);},
    idea(el){const idea=bigIdeaProgress().find(i=>i.id===el.dataset.ideaStart);if(idea?.next>-1)begin({cat:'bigideas',text:idea.steps[idea.next]});}
   };
   document.addEventListener('click',event=>{
@@ -218,7 +227,7 @@
    if(el.id==='cg-take')curDrill.take=el.value;
    P.rememberPractice();
   });
-  window.CommunicatorGuided=Object.freeze({STEPS,goto,chooseTopic,todayTopic});
+  window.CommunicatorGuided=Object.freeze({STEPS,goto,chooseTopic,todayTopic,show(topic){today=topic;render();}});
   if(!window.CommunicatorStarting)render();
  }
  window.addEventListener('communicator-ready',start);

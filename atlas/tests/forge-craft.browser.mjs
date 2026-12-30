@@ -33,7 +33,9 @@ try{
   }
   await p.locator('[data-goal-action="home"]').click();
   for(const key of ['PUSH','LEGS','PULL','ENGINE']){
-   await p.locator('.forge-day-card[data-key="'+key+'"]').click();await p.locator('[data-act="live"][data-key="'+key+'"]').click();const live=p.locator('.forge-focus');await live.waitFor({state:'visible'});
+   // Home cards open each workout's own page, so each workout starts from Home.
+   if(await p.evaluate(()=>location.hash.startsWith('#workout-')))await p.evaluate(()=>{location.hash='';});
+   await p.locator('.forge-day-card[data-key="'+key+'"]').click();await p.waitForFunction(k=>location.hash==='#workout-'+k.toLowerCase(),key);await p.locator('[data-act="live"][data-key="'+key+'"]').click();const live=p.locator('.forge-focus');await live.waitFor({state:'visible'});
    // The next exercise follows the prescription and precedes the working controls.
    const record=live.locator('.ff-stage');assert(await record.isVisible());assert(await p.locator('#atlas-page-navigation').isHidden(),'page navigation clears the active workout');assert.equal(await live.locator('.ff-track .is-now').count(),1);
    assert.equal(await live.evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(5, 7, 13)','the workout stage is opaque and dark');

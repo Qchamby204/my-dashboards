@@ -152,15 +152,16 @@ html:has(#weekly-topics){overflow-anchor:none}
 <script src="shared/communicator-curriculum.js?v=8193a8745de9" defer></script>
 <script src="shared/communicator-integration.js?v=3ecef01051e0" defer></script>
 <link rel="stylesheet" href="shared/communicator-ladder.css?v=b4f058a5d7a7">
-<script src="shared/communicator-ladder.js?v=6c7a109ebf92" defer></script>
-<link rel="stylesheet" href="shared/communicator-guided.css?v=5fff30e8e6dd">
-<script src="shared/communicator-guided.js?v=79c94de0c451" defer></script>
+<script src="shared/communicator-space.js?v=eaac79226cb9" defer></script>
+<script src="shared/communicator-ladder.js?v=0f440be1489c" defer></script>
+<link rel="stylesheet" href="shared/communicator-guided.css?v=c8e091386d56">
+<script src="shared/communicator-guided.js?v=13d2bb739754" defer></script>
 <link rel="stylesheet" href="shared/core-app-finish.css?v=3041ebc46681">
 <script src="shared/core-app-finish.js?v=edaaf7d0bddb" defer></script>
-<link rel="stylesheet" href="shared/communicator-studio.css?v=7936e7dbb2c7">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=356124294aa2">
+<link rel="stylesheet" href="shared/communicator-studio.css?v=170ae066daa1">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/communicator-hud.css?v=971d991b203f">
 <script src="shared/hud-core.js?v=347ac71377c6" defer></script>
-<script src="shared/communicator-hud.js?v=59b9a3649f4a" defer></script>
+<script src="shared/communicator-hud.js?v=3ecfdf70aa2e" defer></script>
 <link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-32.png?v=96c42cc2e926">
 <link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-64.png?v=4e14ee0602b0">
 <link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/communication-trainer-apple.png?v=71d764739e7e">
@@ -1451,12 +1452,18 @@ const canPaste=()=>typeof navigator.clipboard?.readText==='function';
 const claudeHref=prompt=>{ const q=encodeURIComponent(prompt); return 'https://claude.ai/new'+(q.length<6000?'?q='+q:''); };
 const feedbackList=(title,items)=>items?.length?'<h3>'+title+'</h3><ul class="cg-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 const scoreRows=rows=>rows.length?'<dl class="cg-dims">'+rows.map(([label,n,of])=>'<div><dt>'+esc(label)+'</dt><dd>'+(n==null?'Not shown in text':n+'/'+of)+'</dd><span aria-hidden="true"><i style="width:'+(n||0)/of*100+'%"></i></span></div>').join('')+'</dl>':'';
+// Blue through violet and coral to gold, the colours The Herald uses for its categories.
+const rayColour=i=>{const n=Math.min(2,Math.floor(i/34)),c=['--blue','--r1','--r2','--sun'];return 'color-mix(in srgb,var('+c[n+1]+') '+Math.round((i-n*34)/34*100)+'%,var('+c[n]+'))';};
 /* The marks sit at the scale Claude is told to use: 50 average, 70 clearly good, 85 excellent. */
 function scoreRing(score,last){
-  const at=(v,r)=>{ const a=(v*3.6-90)*Math.PI/180; return (100+r*Math.cos(a)).toFixed(1)+' '+(100+r*Math.sin(a)).toFixed(1); };
   const word=score>=85?'Excellent':score>=70?'Clearly good':score>=50?'Above average':'Building';
   const change=last==null?'':score>last?'Up '+(score-last)+' from your last try':score<last?'Down '+(last-score)+' from your last try':'Same as your last try';
-  return '<div class="cg-score"><svg viewBox="0 0 200 200" aria-hidden="true"><g class="cg-ring-ticks">'+Array.from({length:50},(_,i)=>'<path d="M'+at(i*2,91)+'L'+at(i*2,95)+'"/>').join('')+'</g><circle class="cg-ring-track" cx="100" cy="100" r="78"/><circle class="cg-ring-arc" cx="100" cy="100" r="78" pathLength="100" stroke-dasharray="'+score+' 100" transform="rotate(-90 100 100)"/><g class="cg-ring-marks">'+[50,70,85].map(v=>'<path d="M'+at(v,86)+'L'+at(v,97)+'"/>').join('')+'</g></svg>'+
+  // One ray for each point out of 100, lit up to the score.
+  const rays=Array.from({length:100},(_,i)=>{
+    const a=(i*3.6-90)*Math.PI/180,on=i<score,len=on?6+30*(.3+.7*Math.abs(Math.sin(i*.25)*Math.cos(i*.092+1)))*(.62+.38*((i*37%23)/23)):4;
+    return '<path d="M'+(100+60*Math.cos(a)).toFixed(1)+' '+(100+60*Math.sin(a)).toFixed(1)+'L'+(100+(60+len)*Math.cos(a)).toFixed(1)+' '+(100+(60+len)*Math.sin(a)).toFixed(1)+'"'+(on?' style="stroke:'+rayColour(i)+'"':' class="is-off"')+'/>';
+  }).join('');
+  return '<div class="cg-score"><svg viewBox="0 0 200 200" aria-hidden="true"><g class="cg-rays">'+rays+'</g></svg>'+
     '<p><strong>'+score+'</strong><span>/100</span></p><div class="cg-score-note"><b>'+word+'</b>'+(change?'<span>'+change+'</span>':'')+'</div></div>';
 }
 const goalPips=goals=>'<ul class="cg-goals">'+goals.map(g=>'<li><span>'+esc(g.text)+'</span><b>'+(g.score==null?'Not shown in text':g.score+'/5')+'</b><i aria-hidden="true">'+[1,2,3,4,5].map(n=>'<i'+(n<=g.score?' class="is-on"':'')+'></i>').join('')+'</i></li>').join('')+'</ul>';
