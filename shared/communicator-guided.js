@@ -123,7 +123,7 @@
    const topic=todayTopic();
    if(!topic)return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span></div><h2>You have practiced every topic</h2><div class="cl-meta"><span>Add a few more to keep going</span></div><div class="cl-actions">'+button('Add topics','topics')+'</div></section>';
    const idea=bigIdeaOf(topic.text);
-   return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span><span>'+esc(DEFAULT_TOPICS[topic.cat]?.name||'Your topic')+'</span></div><h2>'+esc(topic.text)+'</h2><div class="cl-meta"><span>'+(idea?esc(idea.name)+' · '+BIG_IDEA_STEPS[idea.step]:'One chat: brief, explain, get scored')+'</span></div><div class="cl-actions">'+button('Start practice','today')+button('Another topic','reroll','ghost')+'</div></section>';
+   return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span><span>'+esc(DEFAULT_TOPICS[topic.cat]?.name||'Your topic')+'</span></div><h2>'+esc(topic.text)+'</h2><div class="cl-meta"><span>'+(idea?esc(idea.name)+' · '+BIG_IDEA_STEPS[idea.step]:'One chat: brief, explain, get scored')+'</span>'+(lit=>lit?'<span class="cg-lit">'+lit+(lit===1?' topic':' topics')+' lit on your globe</span>':'')(window.CommunicatorSpace?.lights().length)+'</div><div class="cl-actions">'+button('Start practice','today')+button('Another topic','reroll','ghost')+'</div></section>';
   }
   /* The big ideas as orbits seen at an angle. The first principle is nearest the
      centre, then Winnipeg, Canada and the world. The chosen idea comes to the front. */

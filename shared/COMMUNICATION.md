@@ -93,6 +93,27 @@ The sunrise plays once a session (`mc_first_light` in sessionStorage) and is ski
 in automated browsers. The globe spins when dragged sideways and eases back to its
 topic. Clouds stay faint on the deep blue sky so light text over them keeps its contrast.
 
+## Globe lights, score replay, scenes and the year reel (December 30, 2026)
+
+Each practiced topic is a light on the globe. Its place comes from a hash of the
+topic's own words, so it never moves, and nothing is stored. Lights near each other
+join up. A topic finished in this visit flies in the next time the globe is shown,
+and tapping a light names it, with its date and best score.
+
+The score ring starts at the previous review's score, or the last try at the same
+topic, and moves to the new one. A small mark keeps the old place. The biggest gain
+among Clarity, Structure and the other text scores is labelled Most improved in the
+page itself, so it reads the same without motion.
+
+`communicator-scenes.js` holds one drawing per category in `DEFAULT_TOPICS`, plus
+Custom and Big ideas. The craft test fails if a category has no scene. They share
+the loop in `communicator-space.js`, so only the ones on screen run.
+
+`communicator-year.js` builds the reel from `mc_reps` and `mc_grades` each time it
+opens. A page is left out when there is too little behind it. Records do not keep a
+topic's category, so it is looked up in the topic banks, and topics that have left
+the banks are not counted. Under reduced motion the reel waits for Next.
+
 ## Topics that have been practiced
 
 `isPracticed()` reads `mc_reps` and `mc_grades`, so there is no second list to keep
