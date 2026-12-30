@@ -93,7 +93,7 @@ try{
  await page.locator('#uiDlg').getByRole('button',{name:'Discard',exact:true}).click();
  await page.reload();await page.waitForFunction(()=>!!window.CommunicatorLearning);await nav('Practice');
  await page.evaluate(()=>startDrill());
- await page.locator('#cg-brief').fill('A saved brief');await page.locator('#cg-brief').fill('');
+ await page.evaluate(()=>CommunicatorGuided.goto(0));await page.locator('#cg-brief').fill('A saved brief');await page.locator('#cg-brief').fill('');
  await page.evaluate(()=>{CommunicatorGuided.goto(1);CommunicatorGuided.goto(0);});
  assert.equal(await page.locator('#cg-brief').inputValue(),'');
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');await overflow();

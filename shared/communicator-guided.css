@@ -60,3 +60,4 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cg-ideas li>butt
 #main .cg-dots .is-done{background:var(--neo-accent)}
 #main .communication-topic-add :is(textarea,select){width:100%;margin-bottom:10px;font-size:max(16px,1rem)}
 #main .communication-topic-add label{display:block;margin:8px 0 6px;font-weight:600}
+#main .cg .cg-under{margin:10px 0 12px}

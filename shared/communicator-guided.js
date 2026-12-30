@@ -1,4 +1,5 @@
-/* Guided topic practice: brief, synthesize, recite, review, score.
+/* Guided topic practice. The default is one conversation with Claude that briefs,
+   listens, asks a follow-up and scores; the same steps can be done alone here.
    Presentation over the original timer, dictation, grading prompt and saved
    records. Ladder, investing and Library practices keep their own screens. */
 (()=>{
@@ -13,25 +14,41 @@
   const keywords=()=>String(curDrill.keywords||'').split(/[,\n]/).map(k=>k.trim()).filter(Boolean).slice(0,5);
   const speechReady=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
   const button=(label,action,cls='')=>'<button type="button" class="btn '+cls+'" data-guided="'+action+'">'+label+'</button>';
-  const claude='<a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>';
+  // The link opens a new chat with the prompt filled in. The prompt is also copied,
+  // in case the app opens an empty chat. Long prompts rely on the copy.
+  const claudeLink=(label,prompt,name,cls='ghost')=>{const q=encodeURIComponent(prompt);return '<a class="btn '+cls+'" data-claude="'+name+'" href="https://claude.ai/new'+(q.length<6000?'?q='+q:'')+'" target="_blank" rel="noopener">'+label+'</a>';};
   const canPaste=()=>typeof navigator.clipboard?.readText==='function';
 
   function goto(step,{focus=true}={}){
    if(!guided())return;
    if(recOn)stopRec();
    if(step!==2)stopTimer();
-   curDrill.step=Math.max(0,Math.min(4,step));P.rememberPractice();render();
+   curDrill.mode='solo';curDrill.step=Math.max(0,Math.min(4,step));P.rememberPractice();render();
    window.scrollTo({top:0,behavior:'instant'});
    if(focus)document.getElementById('cg-step-title')?.focus({preventScroll:true});
   }
 
-  /* ---------- the five steps ---------- */
+  /* ---------- one conversation with Claude ---------- */
+  function carry(){const last=S.grades.filter(g=>g.fix?.trim()).at(-1);return last?'<p class="cg-carry"><strong>Work on this today:</strong> '+esc(last.fix)+'</p>':'';}
+  function resultBox(primary){
+   return '<div class="cg-row">'+(canPaste()?button('Paste result','paste-grade',primary?'communication-primary':'ghost'):'')+'</div>'+
+    '<label for="gradeBox">'+(canPaste()?'Or paste it here, or just type your score':'Paste it here, or just type your score')+'</label><textarea id="gradeBox" rows="2" spellcheck="false" placeholder="For example, 72">'+esc(curDrill.gradePaste||'')+'</textarea>'+button('Show my score','grade','ghost');
+  }
+  function claudeStep(text){
+   const grade=P.reviewOf(curDrill);if(grade)return resultView(grade);
+   const sent=!!curDrill.sent,start=claudeLink(sent?'Start a new chat':'Start with Claude',coachPrompt(text),'coach',sent?'ghost':'communication-primary');
+   const result='<p>In Claude, copy the message with your result. Then come back and tap Paste result.</p>'+resultBox(sent);
+   return sent?{title:'Bring your score back',body:result,foot:start+button('Copy the prompt','copy-coach','ghost')}
+    :{title:'Practice with Claude',body:carry()+'<p>It all happens in one chat. Claude briefs you, listens while you explain it back, asks a follow-up, then scores you. Reply as many times as you like.</p><div class="cg-row">'+start+'</div><p class="muted cg-under">Tap send when the chat opens. If it opens empty, paste: the prompt is already copied.</p><details class="cg-typed"><summary>I already have a score</summary>'+result+'</details>',foot:''};
+  }
+
+  /* ---------- the five steps, done here ---------- */
   function briefStep(text){
-   const brief=topicBrief(text),last=S.grades.filter(g=>g.fix?.trim()).at(-1);
+   const brief=topicBrief(text);
    return {title:'Get the high-level picture',body:
-    (last?'<p class="cg-carry"><strong>Work on this today:</strong> '+esc(last.fix)+'</p>':'')+
+    carry()+
     '<p>Copy the prompt, send it to Claude, then paste the brief here.</p>'+
-    '<div class="cg-row">'+button(brief?'Copy the prompt again':'Copy brief prompt','copy-brief',brief?'ghost':'communication-primary')+claude+'</div>'+
+    '<div class="cg-row">'+button(brief?'Copy the prompt again':'Copy brief prompt','copy-brief',brief?'ghost':'communication-primary')+claudeLink('Open Claude',learnPrompt(text),'brief')+'</div>'+
     '<div class="cg-label"><label for="cg-brief">Your brief</label>'+(canPaste()?button('Paste','paste-brief','ghost'):'')+'</div>'+
     '<textarea id="cg-brief" rows="7" maxlength="8000" placeholder="Paste Claude’s brief, or write what you know">'+esc(brief)+'</textarea>',
     foot:button(brief?'Next: make it yours':'Skip, I know this one','next',brief?'communication-primary':'ghost')};
@@ -82,23 +99,21 @@
    const grade=P.reviewOf(curDrill);if(grade)return resultView(grade);
    const {drill,scores}=curDrill;
    return {title:'Get your score',body:
-    '<p>Paste the review prompt into Claude, then bring its whole reply back here.</p><div class="cg-row">'+claude+button('Copy the prompt again','copy-review','ghost')+'</div>'+
-    '<div class="cg-label"><label for="gradeBox">Claude’s reply</label>'+(canPaste()?button('Paste','paste-grade','ghost'):'')+'</div>'+
-    '<textarea id="gradeBox" rows="4" spellcheck="false">'+esc(curDrill.gradePaste||'')+'</textarea>'+button('Show my score','grade','communication-primary cg-wide')+
+    '<p>Send your transcript to Claude. When you like the score, copy that message and come back.</p><div class="cg-row">'+claudeLink('Open Claude',gradePromptText(),'review','communication-primary')+button('Copy the prompt again','copy-review','ghost')+'</div>'+resultBox(false)+
     '<details class="cg-typed"><summary>Score it myself instead</summary><div class="rubric">'+drill.rubric.map((item,i)=>'<label>'+esc(item)+', <b id="rv'+i+'">'+scores[i]+'</b>/5<input type="range" min="1" max="5" value="'+scores[i]+'" data-guided-score="'+i+'"></label>').join('')+'</div>'+
     '<label for="communication-next-focus">One thing to improve next time</label><input id="communication-next-focus" maxlength="300" value="'+esc(curDrill.nextFocus||'')+'">'+button('Save practice (+10 XP)','finish')+'</details>',
     foot:button('Back to transcript','back','ghost')};
   }
 
   function guidedView(){
-   const {drill,topic}=curDrill,step=curDrill.step||0,idea=bigIdeaOf(topic.text);
-   const view=[()=>briefStep(topic.text),synthesizeStep,reciteStep,reviewStep,scoreStep][step]();
+   const {drill,topic}=curDrill,solo=curDrill.mode==='solo',step=curDrill.step||0,idea=bigIdeaOf(topic.text);
+   const view=!solo?claudeStep(topic.text):[()=>briefStep(topic.text),synthesizeStep,reciteStep,reviewStep,scoreStep][step]();
    const feed=idea?idea.name+' · '+BIG_IDEA_STEPS[idea.step]:DEFAULT_TOPICS[topic.cat]?.name||'Your topic';
-   return '<section class="card cg" data-cg-step="'+step+'"><div class="cg-head"><ol class="cg-steps" aria-label="Practice steps">'+
-    STEPS.map((name,i)=>'<li'+(i===step?' aria-current="step"':'')+' class="'+(i<step?'is-done':'')+'">'+(i<step?'<button type="button" data-guided="step" data-step="'+i+'" aria-label="Back to '+name+'"><span aria-hidden="true">✓</span></button>':'<span><span aria-hidden="true">'+(i+1)+'</span><span class="cg-sr">'+name+'</span></span>')+'</li>').join('')+'</ol>'+
-    '<p class="cg-feed"><strong>Step '+(step+1)+' of 5 · '+STEPS[step]+'</strong><span>'+esc(feed)+'</span></p><p class="topic">'+esc(topic.text)+'</p></div>'+
-    '<div class="cg-body"><h2 id="cg-step-title" tabindex="-1">'+view.title+'</h2>'+view.body+'<div class="cg-foot">'+view.foot+'</div><p id="communication-practice-status" class="muted" role="status">Draft saved on this device</p></div></section>'+
-    '<details class="card communication-alternatives"><summary>Practice options</summary><div class="cg-row">'+button('Save draft & leave','leave','ghost')+button('Another topic','another','ghost')+button('Not interested','dismiss','ghost')+'</div><p class="muted">Exercise: '+esc(drill.name)+', '+drill.time+' seconds</p></details>';
+   return '<section class="card cg" data-cg-step="'+(solo?step:'claude')+'"><div class="cg-head">'+(solo?'<ol class="cg-steps" aria-label="Practice steps">'+
+    STEPS.map((name,i)=>'<li'+(i===step?' aria-current="step"':'')+' class="'+(i<step?'is-done':'')+'">'+(i<step?'<button type="button" data-guided="step" data-step="'+i+'" aria-label="Back to '+name+'"><span aria-hidden="true">✓</span></button>':'<span><span aria-hidden="true">'+(i+1)+'</span><span class="cg-sr">'+name+'</span></span>')+'</li>').join('')+'</ol>':'')+
+    '<p class="cg-feed"><strong>'+(solo?'Step '+(step+1)+' of 5 · '+STEPS[step]:'One conversation')+'</strong><span>'+esc(feed)+'</span></p><p class="topic">'+esc(topic.text)+'</p></div>'+
+    '<div class="cg-body"><h2 id="cg-step-title" tabindex="-1">'+view.title+'</h2>'+view.body+(view.foot?'<div class="cg-foot">'+view.foot+'</div>':'')+'<p id="communication-practice-status" class="muted" role="status">Draft saved on this device</p></div></section>'+
+    '<details class="card communication-alternatives"><summary>Practice options</summary><div class="cg-row">'+(solo?button('Practice with Claude','claude-mode','ghost'):button('Practice here without Claude','solo-mode','ghost'))+button('Save draft & leave','leave','ghost')+button('Another topic','another','ghost')+button('Not interested','dismiss','ghost')+'</div><p class="muted">Exercise: '+esc(drill.name)+', '+drill.time+' seconds</p></details>';
   }
   drillView=()=>guided()?guidedView():oldDrill();
   // A guided practice opens on its brief, so its clock waits for Recite.
@@ -122,7 +137,7 @@
    const topic=todayTopic();
    if(!topic)return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span></div><h2>You have practiced every topic</h2><div class="cl-meta"><span>Add a few more to keep going</span></div><div class="cl-actions">'+button('Add topics','topics')+'</div></section>';
    const idea=bigIdeaOf(topic.text);
-   return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span><span>'+esc(DEFAULT_TOPICS[topic.cat]?.name||'Your topic')+'</span></div><h2>'+esc(topic.text)+'</h2><div class="cl-meta"><span>'+(idea?esc(idea.name)+' · '+BIG_IDEA_STEPS[idea.step]:'Brief, recite, get scored')+'</span></div><div class="cl-actions">'+button('Start practice','today')+button('Another topic','reroll','ghost')+'</div></section>';
+   return '<section class="card cg-next"><div class="cl-heading"><span class="cl-kicker">Today’s topic</span><span>'+esc(DEFAULT_TOPICS[topic.cat]?.name||'Your topic')+'</span></div><h2>'+esc(topic.text)+'</h2><div class="cl-meta"><span>'+(idea?esc(idea.name)+' · '+BIG_IDEA_STEPS[idea.step]:'One chat: brief, explain, get scored')+'</span></div><div class="cl-actions">'+button('Start practice','today')+button('Another topic','reroll','ghost')+'</div></section>';
   }
   function ideasCard(){
    if(!S.catsEnabled.includes('bigideas'))return '';
@@ -146,11 +161,14 @@
    next(){if(curDrill.step===1&&timerLeft<=0){timerLeft=curDrill.drill.time;}goto((curDrill.step||0)+1);},
    back(){goto((curDrill.step||0)-1);},
    step(el){goto(Number(el.dataset.step));},
+   'copy-coach'(){copyText(coachPrompt(curDrill.topic.text),'Prompt copied','Paste it into a new Claude chat.');},
+   'solo-mode'(){goto(curDrill.tx?3:0);},
+   'claude-mode'(){if(recOn)stopRec();stopTimer();curDrill.mode='claude';P.rememberPractice();render();},
    'copy-brief'(){copyText(learnPrompt(curDrill.topic.text),'Prompt copied','Send it to Claude, then paste the brief here.');},
    'paste-brief'(){pasteInto('cg-brief',()=>render());},
    speak(){if(recOn){stopRec();if((curDrill.tx||'').trim())goto(3);}else recToggle();},
    timer(){toggleTimer();},
-   again(){curDrill.step=2;resetRep();window.scrollTo({top:0,behavior:'instant'});},
+   again(){if(curDrill.mode!=='solo'){curDrill.graded=false;curDrill.gradePaste='';P.rememberPractice();render();return;}curDrill.step=2;resetRep();window.scrollTo({top:0,behavior:'instant'});},
    'copy-review'(){
     if(!(curDrill.tx||'').trim()){toast('Nothing to review yet','Say it out loud, or type what you would say.');return;}
     copyGradePrompt();if(curDrill.step===3)goto(4);
@@ -167,6 +185,14 @@
    idea(el){const idea=bigIdeaProgress().find(i=>i.id===el.dataset.idea);if(idea?.next>-1)begin({cat:'bigideas',text:idea.steps[idea.next]});}
   };
   document.addEventListener('click',event=>{
+   const link=event.target.closest?.('[data-claude]');
+   if(link&&guided()){
+    const kind=link.dataset.claude,text=curDrill.topic.text;
+    if(kind==='review')copyGradePrompt();else copyText(kind==='coach'?coachPrompt(text):learnPrompt(text),'Prompt copied','If the chat opens empty, paste it.');
+    // Redraw after the browser has followed the link.
+    if(kind==='coach'){curDrill.sent=true;P.rememberPractice();setTimeout(()=>{if(guided()&&curDrill.mode!=='solo')render();},400);}
+    return;
+   }
    const el=event.target.closest?.('[data-guided]');if(!el||!Object.hasOwn(actions,el.dataset.guided))return;
    if(['today','reroll','topics','idea'].includes(el.dataset.guided)||guided())actions[el.dataset.guided](el);
   });
@@ -182,6 +208,8 @@
    if(el.id==='cg-take')curDrill.take=el.value;
    if(el.dataset.guidedScore!==undefined){curDrill.scores[+el.dataset.guidedScore]=+el.value;document.getElementById('rv'+el.dataset.guidedScore).textContent=el.value;}
    P.rememberPractice();
+   // Pasting a full result shows the score without another tap.
+   if(el.id==='gradeBox'&&/paste/i.test(event.inputType||'')&&parseGradePaste(el.value))saveGradePaste('gradeBox');
   });
   window.CommunicatorGuided=Object.freeze({STEPS,goto,chooseTopic,todayTopic});
   if(!window.CommunicatorStarting)render();
