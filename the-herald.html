@@ -40,7 +40,7 @@
   --suite-settings-canvas:#f3f6fc;--suite-settings-surface:#fff;--neo-canvas:#e9eef7;color-scheme:light}
 /* Title cards and the signal panel stay midnight in both themes, like the rest of the suite. */
 .night{--hud-hue:#5b9dff;--text:#eef4ff;--text2:#b9c8e6;--text3:#93a5c8;--panel:linear-gradient(168deg,#142652,#0a1431 48%,#070e22);--panel2:rgba(110,160,255,.1);--well:rgba(2,6,18,.6);--solid:#0a1226;--line:rgba(120,165,255,.22);--line2:rgba(130,175,255,.45);--edge:rgba(91,157,255,.55);--accent:#7db2ff;--fill:#5b9dff;--fill-ink:#02102c;--good:#5fe3ad;--warn:#ffc266;--bad:#ff9c9c;--c1:#4d94ff;--c2:#d9791a;--c3:#12a878;--c4:#9a78f5;--c5:#e8587f;--glow:1;--s-idea:#8d9fc2;--s-review:#ffb648;--s-film:#57a5ff;--s-ready:#b094ff;--s-posted:#4fe0a4;--s-needs:#ff8fa3;color:var(--text)}
-.k1{--k:var(--c1)}.k2{--k:var(--c2)}.k3{--k:var(--c3)}.k4{--k:var(--c4)}.k5{--k:var(--c5)}.k0{--k:var(--hud-hue)}
+.k1{--k:var(--c1)}.k2{--k:var(--c2)}.k3{--k:var(--c3)}.k4{--k:var(--c4)}.k5{--k:var(--c5)}.k0{--k:var(--s-idea)}
 .s-idea{--s:var(--s-idea)}.s-review{--s:var(--s-review)}.s-film{--s:var(--s-film)}.s-ready{--s:var(--s-ready)}.s-posted{--s:var(--s-posted)}.s-needs{--s:var(--s-needs)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg);scroll-padding:90px 0 110px}
@@ -248,7 +248,11 @@ details.panel[open]>summary{margin-bottom:12px}
 
 /* Calendar: the month and the chosen day side by side when there is room. */
 .cal{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:var(--gap);align-items:start}.cal .agenda{position:sticky;top:90px}
-.agenda .item.pc:first-of-type{margin-top:0}.keys.keys{margin-top:18px}
+.agenda .item.pc:first-of-type{margin-top:0}
+.legend{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 40px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--solid) 80%,transparent)}
+.legend .cats{grid-column:1/-1}.legend>div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;align-items:baseline}.legend h2{font-family:inherit;font-size:13px;font-weight:600;line-height:1.5;letter-spacing:0;color:var(--text2)}
+.legend .shapes{grid-template-columns:auto minmax(0,1fr);align-items:center}.legend ul{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.5}.legend li{display:inline-flex;align-items:center;gap:8px}
+.legend i{flex:none;width:22px;height:12px;border-radius:4px;background:var(--k,var(--c1))}.legend .soft{background:color-mix(in srgb,var(--k,var(--c1)) 30%,transparent)}.legend svg{flex:none;width:18px;height:18px;color:var(--text2)}
 .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .month .dow{font-size:13px;font-weight:600;color:var(--text2);padding:0 8px}
 .day{min-height:116px;padding:7px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--solid) 80%,transparent);color:inherit;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer}
@@ -331,6 +335,7 @@ td>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
   .make{flex-wrap:wrap;border-radius:22px}.make input{flex-basis:100%}.make select{flex:1;max-width:none}
   .stages{grid-template-columns:repeat(3,minmax(0,1fr))}
   .day{min-height:62px;padding:4px;border-radius:10px;gap:3px;position:relative}.day>button{padding:0 2px}.day>button::after{content:"";position:absolute;inset:0;border-radius:10px}.day .chip{display:block;height:5px;padding:0;border-radius:3px;background:color-mix(in srgb,var(--k,var(--hud-hue)) 64%,transparent)}.day .chip.live{background:var(--k);box-shadow:0 0 calc(var(--glow)*7px) var(--k)}.day .chip>*{display:none}.month{gap:4px}.month .dow{padding:0 2px;font-size:12px}
+  .legend{order:1;padding:14px;grid-template-columns:minmax(0,1fr)}.agenda{order:2}.legend .shapes{display:none}.legend>div{grid-template-columns:minmax(0,1fr)}.legend .cats ul{display:grid;gap:4px}.legend .soft{background:color-mix(in srgb,var(--k,var(--c1)) 64%,transparent)}.legend .full{box-shadow:0 0 calc(var(--glow)*7px) var(--c1)}
   .track span{font-size:0;padding-top:0}.track .now{font-size:12px;padding-top:6px;flex:2}
   .slides{grid-template-columns:1fr 1fr;gap:10px}.slide{padding:12px}.slide textarea{font-size:15px}.slide:first-child textarea{font-size:18px}
   .filters{grid-template-columns:minmax(0,1fr)}.filters select{width:100%!important}
@@ -785,7 +790,7 @@ const glyph=n=>ico(n).replace('<svg ','<svg class="glyph" ').replace('1.8','1.1'
 const KIND_ICON={episode:'film',linkedin:'scripts',story:'story',answer:'answer'};
 /* Colour follows the pillar when a piece has one, and its format when it does not. */
 const pillars=()=>state.settings.pillars?.length?state.settings.pillars:[...new Set(state.pieces.map(p=>p.pillar).filter(Boolean))];
-const tone=p=>{const i=p?.pillar?pillars().indexOf(p.pillar):-1;return 'k'+(i>=0?i%5+1:{episode:1,story:2,answer:3,linkedin:4}[p?.kind]||0);};
+const tone=p=>{const i=p?.pillar?pillars().indexOf(p.pillar):-1;return 'k'+(i>=0?i%5+1:pillars().length?0:{episode:1,story:2,answer:3,linkedin:4}[p?.kind]||0);};
 const PAGES=[['home','To do'],['scripts','Scripts'],['calendar','Calendar'],['more','More'],['review','Compliance'],['pillars','Scripts'],['library','Library'],['slides','Slides'],['results','Results'],['brain','Brain']];
 /* Four tabs. Everything else opens from one of them. */
 const TABS=['home','scripts','calendar','more'],TAB={review:'home',pillars:'scripts'},MOVED={film:'home'};
@@ -1089,6 +1094,12 @@ function reader(e){
 }
 
 /* ── Calendar ── */
+/* The key lists only the colours on the page, in the same order as the categories. */
+const legend=html=>{
+  const names=pillars(),on=k=>html.includes(' k'+k+'"'),rows=names.length?names.map((n,i)=>[i%5+1,n]).concat(on(0)?[[0,'No category']]:[]):[...['episode','story','answer','linkedin'].map((k,i)=>[i+1,KINDS[k].name]),[0,'Anything else']].filter(([k])=>on(k));
+  const li=(mark,name)=>'<li>'+mark+'<span>'+esc(name)+'</span></li>';
+  return html.includes('class="chip')?'<section class="legend" aria-label="What the colours mean"><div class="cats"><h2>'+(names.length?'Category':'Kind')+'</h2><ul>'+rows.map(([k,n])=>li('<i class="k'+k+'"></i>',n)).join('')+'</ul></div><div><h2>Shade</h2><ul>'+li('<i class="soft"></i>','Faded: planned')+li('<i class="full"></i>','Solid: posted')+'</ul></div><div class="shapes"><h2>Symbol</h2><ul>'+Object.values(FORM).map(([n,d])=>li(draw(d),n)).join('')+li(draw(I.ok),'Posted')+'</ul></div></section>':'';
+};
 VIEWS.calendar=()=>{
   /* Open on the first month that has something in it, not on an empty one. */
   if(!ui.monthSet){ui.monthSet=true;const now=today(),days=state.pieces.map(p=>p.day).filter(d=>d>=now).sort();if(days[0]&&days[0].slice(0,7)>now.slice(0,7)){ui.month=days[0].slice(0,7);ui.day=days[0];}}
@@ -1098,8 +1109,8 @@ VIEWS.calendar=()=>{
     cells.push('<div class="day'+(d.slice(0,7)!==ui.month?' out':'')+(d===t?' today':'')+(d===ui.day?' sel':'')+'" data-day="'+d+'"><button type="button" data-act="day" data-day="'+d+'" aria-label="'+fmt(d,{weekday:'long',month:'long',day:'numeric'})+', '+plural(ps.length+lv.length,'item')+'">'+C.toDate(d).getDate()+'</button>'+lv.map(p=>'<a class="chip live '+tone(p.piece?find(p.id):null)+'" href="'+(p.piece?'#scripts/'+p.id:esc(p.url))+'"'+(p.piece?'':' target="_blank" rel="noopener noreferrer"')+'><span>'+draw(I.ok)+esc(p.title)+'</span></a>').join('')+ps.map(p=>'<a class="chip '+tone(p)+'" draggable="true" data-drag="'+p.id+'" href="#scripts/'+p.id+'"><span>'+draw(formOf(p)[1])+'<span class="sr">'+KINDS[p.kind].short+': </span>'+esc(p.title)+'</span></a>').join('')+'</div>');
   }
   const inMonth=state.pieces.filter(p=>p.day?.startsWith(ui.month)),liveMonth=posts.filter(p=>p.date.startsWith(ui.month)),dayP=state.pieces.filter(p=>p.day===ui.day),dayL=posts.filter(p=>p.date===ui.day&&!p.piece);
-  return top(fmt(first,{month:'long',year:'numeric'}),liveMonth.length+' posted, '+inMonth.filter(p=>!p.live).length+' planned. '+(matchMedia('(pointer:coarse)').matches?'Tap a day to see it. Open a piece to change its date.':'Drag a piece to move it. Solid means live.'),'<button type="button" class="round" data-act="month" data-by="-1" aria-label="Earlier month">'+ico('back')+'</button>'+btn('month','Today','',{by:0})+'<button type="button" class="round" data-act="month" data-by="1" aria-label="Later month">'+ico('forward')+'</button>')+
-  '<div class="cal"><div class="month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="dow">'+x+'</div>').join('')+cells.join('')+'</div><section class="panel agenda"><h2>'+fmt(ui.day,{weekday:'long',month:'long',day:'numeric'})+'</h2><div style="margin:12px 0">'+(dayP.map(p=>pieceItem(p)).join('')+dayL.map(p=>'<a class="item" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(p.title)+'</strong><small>Live on '+esc(p.platform)+'</small></a>').join('')||'<p class="empty">Nothing on this day.</p>')+'</div>'+btn('fill','Add something','',{day:ui.day,kind:KIND_ORDER.find(k=>KINDS[k].day===(C.toDate(ui.day).getDay()))||'story'})+(pillars().length?'<div class="keys">'+pillars().map((n,i)=>'<span class="k'+(i%5+1)+'"><i></i>'+esc(n)+'</span>').join('')+'</div>':'')+'</section></div>';
+  return top(fmt(first,{month:'long',year:'numeric'}),liveMonth.length+' posted, '+inMonth.filter(p=>!p.live).length+' planned. '+(matchMedia('(pointer:coarse)').matches?'Tap a day to see it. Open a piece to change its date.':'Drag a piece to move it.'),'<button type="button" class="round" data-act="month" data-by="-1" aria-label="Earlier month">'+ico('back')+'</button>'+btn('month','Today','',{by:0})+'<button type="button" class="round" data-act="month" data-by="1" aria-label="Later month">'+ico('forward')+'</button>')+
+  '<div class="cal">'+legend(cells.join(''))+'<div class="month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="dow">'+x+'</div>').join('')+cells.join('')+'</div><section class="panel agenda"><h2>'+fmt(ui.day,{weekday:'long',month:'long',day:'numeric'})+'</h2><div style="margin:12px 0">'+(dayP.map(p=>pieceItem(p)).join('')+dayL.map(p=>'<a class="item" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(p.title)+'</strong><small>Live on '+esc(p.platform)+'</small></a>').join('')||'<p class="empty">Nothing on this day.</p>')+'</div>'+btn('fill','Add something','',{day:ui.day,kind:KIND_ORDER.find(k=>KINDS[k].day===(C.toDate(ui.day).getDay()))||'story'})+'</section></div>';
 };
 AFTER.calendar=()=>{
   for(const c of $$('[data-drag]'))c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.dataset.drag);e.dataTransfer.effectAllowed='move';});

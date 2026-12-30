@@ -37,6 +37,9 @@ try{
   await p.click('[data-act=live]');await p.fill('dialog [name=url]','https://example.com/video');await p.click('dialog .go');await stage('posted');
   await p.goto(url+'#results');await p.click('.top [data-act=inquiry]');await p.click('dialog .go');await p.waitForFunction(()=>JSON.parse(localStorage.getItem('herald:hub:v1')).inquiries.length===1);
   for(const view of ['home','scripts','calendar','more','review','pillars','library','slides','results','brain']){await p.goto(url+'#'+view);await p.waitForSelector('.view h1');await audit(view);}
+  // The colour key names every colour the month uses.
+  await p.goto(url+'#calendar');await p.waitForSelector('.cal .day');
+  assert.deepEqual(await p.evaluate(()=>{const of=q=>new Set([...document.querySelectorAll(q)].flatMap(x=>[...x.classList].filter(c=>/^k\d$/.test(c)))),key=of('.legend .cats i');return [...of('.day .chip')].filter(k=>!key.has(k));}),[],name+' calendar key leaves out a colour');
   await p.goto(url+'#home');await p.reload();await p.locator('[data-suite-settings-open]:visible').first().click();await p.waitForSelector('#suite-settings-sheet[open]');
   const download=p.waitForEvent('download');await p.click('[data-act=export]');const backup=await (await download).path(),before=await saved();
   await p.click('[data-act=reset]');await Promise.all([p.waitForEvent('load'),p.click('dialog.sheet [value=yes]')]);await p.waitForSelector('.next [data-act=load]');
