@@ -126,13 +126,13 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-home-title small{color:rgba(255,255,255,.78)!important;opacity:1!important;font-size:.9375rem!important;letter-spacing:0!important;margin-top:4px;}
 
 /* ── Cards: soft paper or night glass, round, no frame or glow. ──────────────────── */
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-card,.fg-home,.fg-detail,.fs-history,.forge-season,.fg-week-guide-disclosure){
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-card,.fg-home,.fs-history,.forge-season,.fg-week-guide-disclosure,.fg-exercise){
   clip-path:none!important;border:0!important;border-radius:26px!important;background:var(--fd-card)!important;background-image:none!important;
   box-shadow:var(--fd-shadow)!important;color:var(--fd-ink)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-card,.fg-home,.fs-history,.forge-season) :is(.panel,.card,.fg-home,.fg-week-guide-disclosure){box-shadow:none!important;background:var(--fd-card2)!important;border-radius:18px!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-season .forge-season-summary{background:transparent!important;padding:0!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-card,.fg-home,.fg-detail,.fs-history,.forge-season) :is(h2,h3){font-weight:500!important;letter-spacing:-.015em!important;color:var(--fd-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-card,.fg-home,.fs-history,.forge-season,.fg-exercise) :is(h2,h3){font-weight:500!important;letter-spacing:-.015em!important;color:var(--fd-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.eyebrow,.fg-kicker){color:var(--fd-accent)!important;font-weight:600!important;letter-spacing:0!important;font-size:.8125rem!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-day-card .forge-day-heading{background:transparent!important;border:0!important;box-shadow:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-day-card .cinzel{color:var(--fd-ink)!important;}
@@ -143,13 +143,35 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.f
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.fg-progress>*,.bartrack .fill,.bartrack>div,.fg-segments .is-logged,.forge-exercise-strip .is-logged){box-shadow:none!important;}
 
 /* ── Controls: pills, one warm colour for the main action. ───────────────────────── */
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.fg-primary,.btn.cinzel.tap){clip-path:none!important;border-radius:999px!important;border:0!important;background:var(--fd-accent)!important;color:var(--fd-accent-ink)!important;box-shadow:none!important;font-weight:600!important;letter-spacing:0!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app :is(.fg-primary,.btn.cinzel.tap){clip-path:none!important;border-radius:999px!important;border:0!important;background:var(--fd-accent)!important;color:var(--fd-accent-ink)!important;box-shadow:none!important;font-weight:600!important;letter-spacing:0!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.fg-actions button:not(.fg-primary),.fg-days button,.fg-set,.fg-weeks button,.chip,.forge-button,.fg-backup-row button){clip-path:none!important;border-radius:999px!important;box-shadow:none!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-home,.fg-detail,.fs-history,.forge-season) .fg-actions button:not(.fg-primary){background:var(--fd-card2)!important;border:0!important;color:var(--fd-ink)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(.panel,.card,.fg-home,.fs-history,.forge-season,.fg-exercise) .fg-actions button:not(.fg-primary){background:var(--fd-card2)!important;border:0!important;color:var(--fd-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(input,select,textarea){border-radius:12px!important;box-shadow:inset 0 0 0 1px var(--fd-line)!important;background:var(--fd-card)!important;color:var(--fd-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(input,select,textarea):focus-visible{box-shadow:0 0 0 2px var(--fd-accent)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app :is(a,button,summary,[tabindex]):focus-visible{outline:2px solid var(--fd-accent)!important;outline-offset:2px;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .fg-feature :is(a,button,summary):focus-visible{outline-color:#ffffff!important;}
+
+/* ── Goal plan pages: the plan's title and controls sit on the ground, each exercise on paper. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail{
+  background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;clip-path:none!important;
+  --neo-ink:#ffffff;--neo-muted:rgba(255,255,255,.8);--neo-faint:rgba(255,255,255,.7);--neo-line:rgba(255,255,255,.16);
+  --neo-surface:rgba(255,255,255,.12);--neo-content-surface:rgba(255,255,255,.12);--neo-inset:rgba(255,255,255,.08);--fg-accent:#ffffff;color:#ffffff!important;
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-detail-title,.fg-session-intro,.fg-phase,.fg-session-footer,details){color:#ffffff!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-detail-title,.fg-session-intro,.fg-phase,.fg-session-footer,details) :is(h1,h2,h3,p,small,span,strong,summary){color:inherit!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(.fg-detail-head,.fg-session-intro,.fg-phase,.fg-session-footer) :is(p,small,span){color:rgba(255,255,255,.82)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail-title :is(h1,h2){font:300 clamp(2.25rem,10vw,3.25rem)/1.02 var(--neo-font)!important;letter-spacing:-.03em!important;color:#ffffff!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>:is(button,.fg-detail-head>button),
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail :is(.fg-weeks,.fg-days) button,
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail-head>button{background:rgba(255,255,255,.12)!important;border:0!important;box-shadow:none!important;color:#ffffff!important;border-radius:999px!important;clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail :is(.fg-weeks,.fg-days){background:rgba(255,255,255,.07)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail :is(.fg-weeks,.fg-days) button:is([aria-pressed="true"],[aria-current]){background:#fdf8ee!important;color:#1c2a2f!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-detail>details summary{color:#ffffff!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-exercise{
+  --neo-ink:var(--fd-ink);--neo-muted:var(--fd-muted);--neo-faint:var(--fd-muted);--neo-line:var(--fd-line);
+  --neo-surface:var(--fd-card);--neo-content-surface:var(--fd-card);--neo-inset:var(--fd-card2);color:var(--fd-ink)!important;
+}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-goals .fg-exercise :is(.fg-set,button){border-radius:999px!important;}
 
 /* ── Muscle heat stays a night panel in every phase, so the glow reads. ──────────── */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app #forge-heat.fh-hero{
@@ -192,3 +214,6 @@ html[data-forge-look="daylight"] #app#app .forge-focus *{font-family:var(--neo-f
   html[data-forge-look="daylight"] .fd-sky{display:none;}
 }
 @media print{html[data-forge-look="daylight"] .fd-sky{display:none;}}
+
+/* A soft shade under the big sky type, so it reads over the sun and pale skies. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app#app .fg-feature :is(h1,h2,.fg-feature-rail,p){text-shadow:0 1px 22px rgba(12,24,48,.22)!important;}
