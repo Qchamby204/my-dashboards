@@ -76,7 +76,7 @@
     if (holding) b.classList.add('lf-held');
     const said = lit === 'none' ? 'Save a check-in to start one' : lit === 'waiting' ? 'Check in today to keep it lit' : n >= best && n > 1 ? 'Your longest yet' : 'Longest ' + days(best);
     const note = lit === 'none' ? 'Start one today' : lit === 'waiting' ? 'Keep it lit' : n >= best && n > 1 ? 'Longest yet' : best > n ? 'Best ' + best : '';
-    b.setAttribute('aria-label', (n ? days(n) + ' streak, ' + TIERS[tier(n)][1].toLowerCase() : 'No streak yet') + '. ' + said + '.');
+    b.setAttribute('aria-label', (n ? n + '-day streak, ' + TIERS[tier(n)][1].toLowerCase() : 'No streak yet') + '. ' + said + '.');
     b.innerHTML = fire(n, lit) + '<span class="lf-count" aria-hidden="true"><b>' + (n ? n : '0') + '</b><span>' + (n === 1 ? 'day' : 'days') + '</span></span>'
       + '<span class="lf-note" aria-hidden="true">' + esc(note) + '</span>';
     b.addEventListener('click', () => stoke(b));
