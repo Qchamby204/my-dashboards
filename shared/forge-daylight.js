@@ -2,13 +2,14 @@
    (morning, day, evening, night), the way The Herald and Meridian do. Cards follow the
    Appearance setting: paper in light, night glass in dark. Visual only: this file never
    reads or writes Forge records, and it writes nothing to storage.
-   Loaded in <head> straight after the HUD stylesheets, which it switches off. */
+   Loaded in <head> straight after the HUD stylesheets, which it switches off.
+   ?look=hud shows the older HUD look; ?sky=18 and ?card=dark preview a phase or material. */
 (() => {
   'use strict';
   const root = document.documentElement;
   if (!root || root.dataset.atlasApp !== 'workout-forge' || window.ForgeDaylight) return;
   const asked = new URLSearchParams(location.search).get('look');
-  const look = asked === 'hud' || asked === 'daylight' ? asked : 'hud';
+  const look = asked === 'hud' ? 'hud' : 'daylight';
   root.dataset.forgeLook = look;
   window.ForgeDaylight = {look};
   if (look !== 'daylight') return;

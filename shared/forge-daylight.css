@@ -38,7 +38,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"][data-atlas-
   --neo-ink:var(--fd-ink);--neo-muted:var(--fd-muted);--neo-faint:var(--fd-muted);--neo-line:var(--fd-line);
   --neo-accent:var(--fd-accent);--neo-accent-soft:color-mix(in srgb,var(--fd-accent) 12%,var(--fd-card));
   --neo-raised:none;--neo-small:none;--neo-float:var(--fd-shadow);--neo-pressed:inset 0 0 0 1px var(--fd-line);--neo-well:inset 0 0 0 1px var(--fd-line);--neo-radius:26px;
-  --core-glass-fill:var(--fd-card);--core-glass-edge:var(--fd-line);--core-glass-shadow:var(--fd-shadow);
+  --core-glass-fill:color-mix(in srgb,var(--fd-card) 78%,transparent);
   --forge-paper:var(--fd-card2);--forge-card:var(--fd-card);--forge-line:var(--fd-line);--forge-ink:var(--fd-ink);--forge-secondary:var(--fd-muted);--forge-action:var(--fd-accent);
   --forge-numeric:var(--neo-font);
 }
@@ -56,7 +56,7 @@ html[data-forge-look="daylight"] .fd-sky{position:absolute;left:0;right:0;top:0;
 html[data-forge-look="daylight"] .fd-sky .fd-air{position:absolute;left:0;top:0;width:100%;height:100%;}
 html[data-forge-look="daylight"] .fd-sky .fd-hills{position:absolute;left:0;bottom:0;width:100%;height:min(210px,52%);}
 html[data-forge-look="daylight"] .fd-sky .fd-orb{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--fd-sun);
-  box-shadow:0 0 0 18px color-mix(in srgb,var(--fd-glow) 22%,transparent),0 0 60px 34px color-mix(in srgb,var(--fd-glow) 45%,transparent);}
+  box-shadow:0 0 34px 12px color-mix(in srgb,var(--fd-glow) 55%,transparent),0 0 110px 56px color-mix(in srgb,var(--fd-glow) 26%,transparent);}
 html[data-forge-look="daylight"] .fd-sky .fd-orb.fd-moon{width:24px;height:24px;margin:-12px 0 0 -12px;box-shadow:0 0 30px 14px color-mix(in srgb,var(--fd-glow) 30%,transparent);}
 html[data-forge-look="daylight"] .fd-sky .fd-stars{display:none;}
 html[data-forge-look="daylight"]:is([data-forge-sky="night"],[data-forge-sky="evening"]) .fd-sky .fd-stars{display:inline;}
@@ -210,10 +210,11 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] #app .forge-app-links a{color:rgba(255,255,255,.86)!important;}
 
 /* ── Bottom dock, rest timer and save notice. ────────────────────────────────────── */
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock{background:var(--fd-card)!important;border:0!important;border-radius:26px!important;box-shadow:0 14px 36px rgba(0,0,0,.32),0 0 0 1px var(--fd-line)!important;clip-path:none!important;backdrop-filter:none!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item{color:var(--fd-muted)!important;text-shadow:none!important;}
+/* The dock keeps the suite glass (shared/core-app-finish.css), tinted to the cards. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock{clip-path:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item{text-shadow:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item span{font-family:var(--neo-font)!important;font-weight:500!important;letter-spacing:0!important;}
-html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item[aria-current="page"]{color:var(--fd-accent)!important;background:transparent!important;box-shadow:none!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item[aria-current="page"]{color:var(--fd-ink)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item[aria-current="page"] span{font-weight:700!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] .atlas-page-dock .atlas-page-item::after{display:none!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-forge-look="daylight"] :is(.forge-rest,.forge-save-notice){border-radius:22px!important;clip-path:none!important;}
