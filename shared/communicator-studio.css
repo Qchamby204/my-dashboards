@@ -76,25 +76,10 @@ html.atlas-neumo.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-f
   flex:1 1 auto;width:100%;overflow:hidden;border:1px solid #8297ce47;border-radius:14px;
   background:radial-gradient(ellipse at 50% 54%,color-mix(in srgb,var(--signal) 17%,transparent),transparent 62%),#0c1124;
 }
-#main .cm-stage::before {
-  content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;
-  background-image:radial-gradient(circle,#b2c7ff3d .8px,transparent 1px);background-size:19px 19px;
-  mask-image:linear-gradient(115deg,#0009,transparent 46%,#0009);
-}
 html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-feature[data-studio] .cm-stage .cm-feature-art {
   display:block;color:var(--tint);width:100%;height:clamp(140px,22vh,258px);min-height:112px;
   max-width:600px;margin:0;aspect-ratio:auto;flex:none;overflow:visible;pointer-events:none;
 }
-#main .cm-wave { fill:none;stroke:var(--signal);stroke-width:.9;opacity:.64 }
-#main .cm-mesh-cross { opacity:.38;stroke-width:.65 }
-#main .cm-wave .cm-packet { stroke:var(--tint);stroke-width:2;stroke-dasharray:5 95;stroke-dashoffset:-24 }
-#main .cm-wave .cm-packet-back { stroke-dashoffset:-72;opacity:.7 }
-#main .cm-orbit { fill:none;stroke:var(--signal);stroke-width:1;opacity:.34 }
-#main .cm-orbit-line { stroke:var(--tint);stroke-dasharray:6 29 2 63;stroke-width:2.5 }
-#main .cm-projection-depth { fill:none;stroke:var(--signal);stroke-width:1.8;opacity:.34 }
-#main .cm-lens { stroke:var(--tint);stroke-width:1.25;opacity:.43 }
-#main .cm-projection { filter:drop-shadow(0 0 4px color-mix(in srgb,var(--tint) 45%,transparent)) }
-#main .cm-fiducials { fill:none;stroke:var(--signal);opacity:.6 }
 #main .cm-clock-track { stroke:#62708b;stroke-width:2;stroke-dasharray:1 4 }
 #main .cm-clock-arc { stroke:var(--tint);stroke-width:3;stroke-linecap:round }
 #main .communication-practice-opening .cm-stage { min-height:0 }
@@ -182,37 +167,17 @@ html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-opening-suppo
   }
 }
 @media (prefers-reduced-motion:no-preference) {
-  #main .cm-wave .cm-packet { animation:cm-transmit 5.8s linear infinite }
-  #main .cm-wave .cm-packet-back { animation-direction:reverse;animation-delay:-2.3s }
-  #main .cm-orbit-line { animation:cm-transmit 12s linear infinite }
-  #main .cm-wave { animation:cm-ribbon 7s ease-in-out infinite alternate;transform-origin:center }
-  #main .cm-lens { animation:cm-lens 4s ease-in-out infinite alternate }
-  #main [data-studio="speak"] .cm-projection>path:nth-child(2),
-  #main [data-studio="practice"] .cm-projection>path:last-child { animation:cm-echo 3.6s ease-in-out infinite alternate }
-  #main [data-studio="learn"] .cm-projection>path:last-child,
-  #main [data-studio="topics"] .cm-projection>rect:first-child { animation:cm-layer 4.4s ease-in-out infinite alternate }
-  #main [data-studio="review"] .cm-projection>path:nth-of-type(1),
-  #main [data-studio="invest"] .cm-projection>path:last-child,
-  #main [data-studio="progress"] .cm-projection>path:first-child { stroke-dasharray:460;animation:cm-trace 6s ease-out infinite }
   #main .cm-clock-arc { transition:stroke-dashoffset .26s linear }
 }
-@keyframes cm-transmit { to {stroke-dashoffset:-124} }
-@keyframes cm-ribbon { from {transform:translateY(2px) scaleY(.95)} to {transform:translateY(-3px) scaleY(1.1)} }
-@keyframes cm-lens { from {opacity:.28} to {opacity:.64} }
-@keyframes cm-echo { from {opacity:.35;transform:translateX(-2px)} to {opacity:1;transform:translateX(3px)} }
-@keyframes cm-layer { from {transform:translateY(0)} to {transform:translateY(-7px)} }
-@keyframes cm-trace { 0% {stroke-dashoffset:460} 58%,100% {stroke-dashoffset:0} }
 @media (prefers-contrast:more) {
   html.atlas-neumo.atlas-neumo.core-finished[data-atlas-app="communication-trainer"] #main .cm-feature[data-studio] { border-width:2px!important }
   #main .cm-stage { border-color:#b8c5ec }
 }
 @media (prefers-reduced-transparency:reduce) {
   html.atlas-neumo[data-atlas-app="communication-trainer"] #main .cm-stage { background:#10162b }
-  #main .cm-projection { filter:none }
 }
 @media (forced-colors:active) {
   #main .cm-feature[data-studio] { --signal:CanvasText!important;--tint:Highlight!important }
-  #main .cm-projection { filter:none }
   #main .cm-clock-arc,#main .cm-trend polyline { stroke:Highlight }
   #main .cm-stage-key[data-state="Ready"] { outline:2px solid Highlight }
 }

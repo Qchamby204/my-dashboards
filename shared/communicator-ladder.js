@@ -8,38 +8,12 @@
   const button=(text,id)=>'<button class="btn" type="button" data-ladder-start="'+id+'">'+text+'</button>';
   // Reframe existing nodes so drafts, handlers and source-owned records stay intact.
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
-  // Static mesh geometry is shared by every projection. CSS moves its light traces.
-  const meshY=(x,lane)=>{
-   const t=x/480,phase=lane*.14,edge=Math.sin(Math.PI*t);
-   return (151+lane*2.5+edge*(34*Math.sin(t*12-phase)*Math.cos(t*5+phase)+14*Math.sin(t*18+phase))).toFixed(1);
-  };
-  const lanePath=lane=>Array.from({length:121},(_,i)=>(i?'L':'M')+(i*4)+' '+meshY(i*4,lane)).join(' ');
-  const lanes=Array.from({length:15},(_,lane)=>lanePath(lane));
-  const wire=lanes.map(d=>'<path d="'+d+'"/>').join('');
-  const crosswire=Array.from({length:60},(_,i)=>{
-   const x=i*8;return '<path d="'+lanes.map((_,lane)=>(lane?'L':'M')+x+' '+meshY(x,lane)).join(' ')+'"/>';
-  }).join('');
-  const mesh='<g class="cm-wave"><g>'+wire+'</g><g class="cm-mesh-cross">'+crosswire+'</g>'+
-   '<path class="cm-packet" d="'+lanes[4]+'" pathLength="100"/><path class="cm-packet cm-packet-back" d="'+lanes[12]+'" pathLength="100"/></g>';
-  function illustration(kind,live){
-   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 480 216');svg.setAttribute('fill','none');svg.setAttribute('aria-hidden','true');svg.setAttribute('data-illustration',kind);svg.classList.add('cm-feature-art');
-   // Decorative page identities, kept separate from real scores and saved progress.
-   const scenes={
-    speak:'<path d="M54 34h170v87h-80l-33 28v-28H54Z" fill="#ffffff08"/><path d="M244 67h22v88h-31l-24 20v-20h-40v-14" stroke="#aaabcf"/><path d="M81 61h116m-116 22h77" opacity=".6"/><circle cx="184" cy="99" r="4" fill="#91b6b5" stroke="#91b6b5"/>',
-    practice:'<rect x="121" y="23" width="62" height="96" rx="31" fill="#ffffff08"/><path d="M104 84v14c0 64 96 64 96 0V84M152 147v25m-27 0h54M139 46h26m-26 15h26"/><path d="M223 62c21 13 21 47 0 60m15-74c35 23 35 65 0 88M80 65c-19 14-19 43 0 57" stroke="#aaabcf" opacity=".75"/>',
-    learn:'<path d="M160 57c-27-19-60-24-97-17v112c37-7 70-2 97 18 27-20 60-25 97-18V40c-37-7-70-2-97 17Zm0 0v113" fill="#ffffff08"/><path d="M85 67c19-1 36 2 53 10m-53 15c19-1 36 2 53 10m-53 15c19-1 36 2 53 10m44-50c17-8 34-11 53-10m-53 35c17-8 34-11 53-10" opacity=".5"/><path d="M213 31v35l10-7 10 7V28" stroke="#aaabcf"/>',
-    topics:'<rect x="77" y="27" width="181" height="111" rx="12" opacity=".35"/><rect x="61" y="43" width="181" height="111" rx="12" opacity=".6"/><rect x="45" y="59" width="181" height="111" rx="12" fill="#3b3352"/><circle cx="76" cy="91" r="5" stroke="#aaabcf"/><circle cx="76" cy="117" r="5" stroke="#aaabcf"/><circle cx="76" cy="143" r="5" stroke="#aaabcf"/><path d="M96 91h100m-100 26h76m-76 26h89"/>',
-    progress:'<path d="M47 161h57v-35h56V91h57V56h56"/><path d="M217 56V19h40l-9 12 9 12h-40"/><path d="M73 108V91m-8 8h16m55-37V45m-8 8h16m-37 94h29m25-35h30m26-35h29" stroke="#aaabcf"/><path d="M32 176h256" opacity=".35"/>',
-    invest:'<rect x="91" y="25" width="150" height="129" rx="10" opacity=".4"/><rect x="69" y="41" width="150" height="129" rx="10" fill="#ffffff08"/><path d="M69 78h150M96 60h75M96 99h20m-20 23h20m-20 23h20M143 99h48m-48 23h48m-48 23h25"/><path d="M259 59v62m-13-49 13-13 13 13M259 121h-20" stroke="#aaabcf"/>',
-    review:'<rect x="81" y="32" width="140" height="138" rx="12" fill="#ffffff08"/><rect x="124" y="22" width="54" height="24" rx="7" fill="#3b3352"/><path d="m103 74 5 5 10-12m-15 39 5 5 10-12m-15 39 5 5 10-12" stroke="#91b6b5"/><path d="M135 75h59m-59 31h59m-59 31h34" opacity=".65"/><path d="m238 135 15-67 12 3-15 67-9 13Z" stroke="#aaabcf"/>'
-   };
-   const lens='<g class="cm-lens" fill="none"><ellipse cx="240" cy="170" rx="86" ry="12"/><ellipse cx="240" cy="170" rx="63" ry="8"/><path d="M173 160 208 59h65l34 101" opacity=".25"/></g>';
-   const ring=live?'<g transform="rotate(-90 240 99)" fill="none"><circle class="cm-clock-track" cx="240" cy="99" r="78"/><circle class="cm-clock-arc" id="cm-timer-arc" cx="240" cy="99" r="78" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+timerOffset()+'"/></g>':'';
-   const scene=scenes[kind]||scenes.speak;
-   const orbit=live?'':'<g class="cm-orbit" transform="rotate(-18 240 103)"><ellipse cx="240" cy="103" rx="117" ry="55"/><ellipse class="cm-orbit-line" cx="240" cy="103" rx="117" ry="55" pathLength="100"/></g>';
-   svg.innerHTML=orbit+mesh+lens+ring+
-    '<g transform="translate(105 10) scale(.85)" stroke-linecap="round" stroke-linejoin="round"><g class="cm-projection-depth" transform="translate(4 4)">'+scene+'</g><g class="cm-projection" stroke="currentColor" stroke-width="3.2">'+scene+'</g></g>'+
-    '<path class="cm-fiducials" d="M18 38v-11h14m416 0h14v11M18 178v11h14m416 0h14v-11"/>';
+  // A running drill shows its countdown ring. Every other opening gets a picture
+  // drawn from the page's own numbers by communicator-space.js.
+  function illustration(kind,card){
+   if(!card.classList.contains('drillcard'))return window.CommunicatorSpace.picture(kind,card);
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 200 200');svg.setAttribute('fill','none');svg.setAttribute('aria-hidden','true');svg.setAttribute('data-illustration',kind);svg.classList.add('cm-feature-art');
+   svg.innerHTML='<g transform="rotate(-90 100 100)"><circle class="cm-clock-track" cx="100" cy="100" r="86" pathLength="240"/><circle class="cm-clock-arc" id="cm-timer-arc" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+timerOffset()+'"/></g>';
    return svg;
   }
   function timerOffset(){
@@ -89,15 +63,15 @@
    heading.append(title);
    const copy=make('div','cm-feature-copy'),stage=make('div','cm-stage');
    copy.append(heading);for(const node of nodes)if(node)copy.append(node);
-   stage.append(illustration(kind,card.classList.contains('drillcard')));
    const roadmap=support.querySelector('.cl-roadmap');
    if(roadmap)stage.append(stageRail(roadmap));
    if(card.classList.contains('communication-career')){const trend=scoreTrend();if(trend)copy.append(trend);}
    body.append(copy,stage);
+   card.append(top,body);stage.prepend(illustration(kind,card));
    const footer=actions instanceof Element?actions:make('div','cm-feature-footer');if(Array.isArray(actions))for(const action of actions)if(action)footer.append(action);footer.classList.add('cm-feature-footer');
    for(const n of support.querySelectorAll('.communication-topic-heading'))if(!n.querySelector('h2')){for(const help of n.querySelectorAll('.atlas-info'))footer.append(help);if(!n.childElementCount)n.remove();}
    for(const n of support.querySelectorAll('.communicator-session-actions'))if(!n.childElementCount)n.remove();
-   card.classList.add('cm-feature');if(card.classList.contains('drillcard'))card.classList.add('cm-feature-live');card.append(top,body);if(footer.childElementCount)card.append(footer);
+   card.classList.add('cm-feature');if(card.classList.contains('drillcard'))card.classList.add('cm-feature-live');if(footer.childElementCount)card.append(footer);
    if(support.childElementCount)card.append(support);
   }
   function craft(){

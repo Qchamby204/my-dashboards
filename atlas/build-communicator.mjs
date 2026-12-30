@@ -23,7 +23,7 @@ function scopeCSS(css){
 const css=original.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g,'').replace(/@import\s+url\([^)]*\);/g,'');
 await writeFile(new URL('shared/communicator-curriculum.css',root),'/* Generated, scoped curriculum styles. */\n'+scopeCSS(css));
 let html=await readFile(new URL('communication-trainer.html',root),'utf8');
-for(const asset of ['communicator-theme.js','communicator-curriculum.js','communicator-curriculum.css','communicator-integration.js','communicator-integration.css','communicator-ladder-model.js','communicator-ladder.js','communicator-ladder.css','communicator-guided.js','communicator-guided.css']){
+for(const asset of ['communicator-theme.js','communicator-curriculum.js','communicator-curriculum.css','communicator-integration.js','communicator-integration.css','communicator-ladder-model.js','communicator-space.js','communicator-ladder.js','communicator-ladder.css','communicator-guided.js','communicator-guided.css']){
   const hash=createHash('sha256').update(await readFile(new URL('shared/'+asset,root))).digest('hex').slice(0,12);
   const pattern=new RegExp('shared/'+asset.replaceAll('.','\\.')+'(?:\\?v=[a-zA-Z0-9-]+)?','g');
   html=html.replace(pattern,'shared/'+asset+'?v='+hash);
