@@ -1,4 +1,4 @@
-// Brief, synthesize, recite, review, score: the whole guided practice on a phone.
+// One conversation with Claude, and the same five steps done here, on a phone.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
@@ -31,7 +31,25 @@ try{
   const before=await p.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('mc_')).sort()));
   assert.equal(await p.locator('.cg-next').count(),1);await press('Another topic');
   assert.equal(await p.evaluate(()=>JSON.stringify(Object.entries(localStorage).filter(([k])=>k.startsWith('mc_')).sort())),before,'browsing topics writes nothing');
-  await p.locator('[data-idea="power"]').click();await step(1,'Brief');
+  // One conversation: a single link out, one paste back.
+  const shut=t=>p.evaluate(v=>{window.toPaste=v;},t);
+  await press('Start practice');const topic=await p.locator('.cg .topic').innerText();
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'the Claude card fits '+width+'px');
+  const start=p.getByRole('link',{name:'Start with Claude',exact:true}),href=new URL(await start.getAttribute('href'));
+  assert.equal(href.origin+href.pathname,'https://claude.ai/new');assert(href.searchParams.get('q').includes(topic));assert(href.href.length<4000,'the prompt fits a link: '+href.href.length);
+  const popup=p.waitForEvent('popup');await start.click();await (await popup).close();
+  assert.equal(await p.evaluate(()=>window.copied),href.searchParams.get('q'),'the prompt is also copied');
+  await p.getByRole('heading',{name:'Bring your score back'}).waitFor();
+  await p.reload();await ready();await press('Resume practice');await p.getByRole('heading',{name:'Bring your score back'}).waitFor();
+  await shut(href.searchParams.get('q'));await press('Paste result');assert.equal(await p.evaluate(()=>S.grades.length),0,'the prompt itself is not a score');
+  await shut('Good work.\n\n**RESULT**\n**Topic:** Reworded by Claude\n**Score:** 71/100\n**Clarity:** 7/10\n**Missed:** The cost; Who pays\n**Correct:** none\n**Next:** Lead with the example.\n\nWant to try again?');
+  await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/71/);assert(await p.getByText('Who pays').isVisible());assert(await p.getByText('Lead with the example.').isVisible());
+  await press('Try it once more');await p.locator('#gradeBox').fill('78');await press('Show my score');assert.match(await p.locator('.cg-score').innerText(),/78/);
+  await press('Finish topic (+10 XP)');assert.deepEqual(await p.evaluate(()=>[S.reps.length,S.reps[0].score,S.reps[0].scoreOrigin]),[1,78,'assistant']);
+  assert.equal(await p.evaluate(t=>allTopics().some(x=>x.text===t),topic),false);
+  await p.evaluate(()=>{S.reps=[];S.grades=[];save();nav('dash');});
+  // The same steps without Claude's chat.
+  await p.locator('[data-idea="power"]').click();await p.getByText('Practice options',{exact:true}).click();await press('Practice here without Claude');await step(1,'Brief');
   await press('Copy brief prompt');assert.match(await p.evaluate(()=>window.copied),/first principles/i);
   await p.evaluate(()=>{window.toPaste='THE IDEA: people trade some freedom for order.';});await press('Paste');
   await press('Next: make it yours');await step(2,'Synthesize');
@@ -43,7 +61,7 @@ try{
   await press('Copy review prompt');const prompt=await p.evaluate(()=>window.copied);assert.match(prompt,/people trade some freedom for order/);assert.match(prompt,/Order lets people plan/);
   await step(5,'Score');await p.reload();await ready();await press('Resume practice');await step(5,'Score');
   await p.evaluate(({topic,fix})=>{window.toPaste='A fair start.\n'+JSON.stringify({type:'commgrade',drill:'Explain It Back',topic,overall:64,scores:{clarity:7,structure:6,accuracy:8,coverage:5,conversation:6,reasoning:6},missed:['Legitimacy'],inaccurate:[],strongest:'Clear.',weakest:'Short.',fix});},{topic:TOPIC,fix:FIX});
-  await press('Paste');assert.match(await p.locator('.cg-score').innerText(),/64/);assert(await p.getByText('Legitimacy').isVisible());assert(await p.getByText(FIX).isVisible());await step(5,'Score');
+  await press('Paste result');assert.match(await p.locator('.cg-score').innerText(),/64/);assert(await p.getByText('Legitimacy').isVisible());assert(await p.getByText(FIX).isVisible());await step(5,'Score');
   await press('Finish topic (+10 XP)');
   assert.deepEqual(await p.evaluate(()=>[S.reps.length,S.reps[0].score,S.reps[0].scoreOrigin,xp()]),[1,64,'assistant',10]);
   await p.reload();await ready();
