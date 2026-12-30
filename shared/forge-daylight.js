@@ -88,8 +88,8 @@
     last = key;
     document.querySelectorAll('.fd-focus-sky').forEach(n => n.remove());
     orb.className = 'fd-orb fd-' + body;
-    orb.style.left = x.toFixed(2) + '%';
-    orb.style.top = y.toFixed(0) + 'px';
+    ideal = {x, y};
+    place();
     if (document.getElementById('app')) focusSky();
   }
   // The workout screen (focus mode) gets its own copy of the sky: the same colours, sun or moon and hills.
@@ -103,6 +103,39 @@
     overlay.prepend(copy);
   }
   // The sky reaches just past the opening card, so the page below sits on the ground.
+  /* The sun or moon never sits behind the app name or the buttons at the top, and it keeps
+     clear of the other words on the sky where a spot close to its path allows. */
+  let ideal = null;
+  function place() {
+    if (!ideal || !sky.isConnected) return;
+    const W = sky.clientWidth || innerWidth, H = sky.offsetHeight || 420, R = 22, top = sky.getBoundingClientRect().top;
+    const boxes = [], range = document.createRange();
+    const add = (q, bar) => { if (q.width > 2 && q.height > 2 && q.top - top < H) boxes.push([q.left, q.top - top, q.right, q.bottom - top, bar]); };
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {acceptNode(n) {
+      if (n.nodeType === 3) return n.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      if (n === sky || n.hidden || /^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(n.tagName)) return NodeFilter.FILTER_REJECT;
+      if (n.getBoundingClientRect().top - top > H && getComputedStyle(n).position === 'static') return NodeFilter.FILTER_REJECT;
+      return /^(BUTTON|A|IMG|INPUT|SELECT|svg)$/.test(n.tagName) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    }});
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.nodeType === 3 ? n.parentElement : n, bar = !!(el && el.closest('.appbar'));
+      if (n.nodeType === 3) { range.selectNodeContents(n); for (const q of range.getClientRects()) add(q, bar); }
+      else add(n.getBoundingClientRect(), bar);
+    }
+    const cx = ideal.x / 100 * W, cy = ideal.y;
+    const near = (list, reach) => {
+      let best = null, cost = Infinity;
+      for (let dy = -reach; dy <= reach; dy += 2) for (let k = -6; k <= 6; k++) {
+        const x = cx + k * W * .04, y = cy + dy, d = Math.hypot(x - cx, dy);
+        if (d >= cost || x < R || x > W - R || y < R || y > H - 40) continue;
+        if (!list.some(b => x + R > b[0] && x - R < b[2] && y + R > b[1] && y - R < b[3])) { best = [x, y]; cost = d; }
+      }
+      return best;
+    };
+    const [x, y] = near(boxes, 120) || near(boxes.filter(b => b[4]), 200) || [cx, cy];
+    orb.style.left = (x / W * 100).toFixed(2) + '%';
+    orb.style.top = y.toFixed(0) + 'px';
+  }
   let sizing = 0;
   function size() {
     sizing = 0;
@@ -110,6 +143,7 @@
     const bottom = hero ? hero.getBoundingClientRect().bottom + window.scrollY : 360;
     const h = Math.max(300, Math.round(bottom + 36));
     if (sky.style.height !== h + 'px') sky.style.height = h + 'px';
+    place();
   }
   const resize = () => { if (!sizing) sizing = requestAnimationFrame(size); };
   function init() {
@@ -120,6 +154,7 @@
     if (app) new MutationObserver(() => { resize(); focusSky(); }).observe(app, {childList: true});
     focusSky();
     window.addEventListener('resize', resize);
+    if (document.fonts) document.fonts.ready.then(resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body);
     setInterval(() => { if (!document.hidden) paint(); }, 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
