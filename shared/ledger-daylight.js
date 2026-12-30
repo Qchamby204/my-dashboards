@@ -109,6 +109,8 @@
   function init() {
     build();
     document.body.prepend(sky);
+    // Arrival motion plays once per visit; redraws never replay it.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('ld-arrive'); setTimeout(() => root.classList.remove('ld-arrive'), 1800); }
     paint(); size();
     const app = document.getElementById('app');
     if (app) new MutationObserver(resize).observe(app, {childList: true});
