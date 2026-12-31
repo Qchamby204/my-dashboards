@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {buildSunvale,townClear} from './sunvale.js';
 import {buildTown,townClearings} from './towns.js';
+import {buildGate,buildLair} from './gates.js';
 import {wonders,buildWonder,wonderAt,LEVEL,SLOPE} from './wonders.js';
 import {dayTint,nightGlow} from './light.js';
 
@@ -660,43 +661,6 @@ export function buildWorld(scene){
       box(x,y+.1-i*.173,z+3.41+i*.532,5.72+i*.45,.245,1,p[4],0,0,0,1,0);
     }
   }
-  function arch(x,z,p,isRuin){
-    const y=height(x,z);
-    select(x,z);shadow(x,z-1,7,5,.65);
-    if(!isRuin){
-      // A recessed dark threshold, framed in individually cut keystones.
-      for(let i=0;i<15;i++){
-        let a=range(-1.5,1.51),r=range(3,6);
-        part(rock,x+sin(a)*5,y+range(.2,3.85),z-5-rnd()*3,r,r*.98,r,tint(p[4],range(.49,1.07)),a);
-      }
-      block(x,z-6,4.25);
-      box(x,y+1.45,z-1.09,5.35,4.65,1,0x19152b);
-      part(tube,x,y+3.27,z-1.09,2.67,1,2.67,0x19152b,0,0,PI/2);
-      for(let i=-2;i<=2;i++)box(x+i,y+1.7,z-.54,.12,4,.13,0x332253);
-    }
-    let w=isRuin?4.2:3.04,h=isRuin?5.4:3;
-    for(let i of [-1,1]){
-      let u=x+i*w;
-      block(u,z,.91);
-      for(let j=0;j<4;j++)box(u,y+(j+.5)*h/4-.26,z,1.35,h*.242+.33,1.82,tint(p[4],j%2?.86:1.19));
-      box(u,y+.26,z,2.11,1.55,2.23,slate);
-      box(u,y+h,z,1.6,.38,2.1,brass);
-      part(oct,u,y+2.1,z+.94,.33,.69,.21,p[5],0,0,0,2.5);
-      if(isRuin){
-        for(let j of [-1,1]){
-          let xx=x+j*8.4,zz=z+i*7.9,hh=range(2,6);
-          part(tower,xx,height(xx,zz)+hh/2-.6,zz,.98,hh+1,.98,p[4]);
-          part(tube,xx,height(xx,zz)+hh-.12,zz,1.21,.56,1.21,slate);
-          shadow(xx,zz,2.1,2);
-        }
-      }
-    }
-    for(let i=-5;i<=5;i++){
-      let a=i*PI/11;
-      box(x+sin(a)*w,y+h+cos(a)*w,z,w*.302,i===0?1.97:1.48,1.78,i===0?gold:tint(p[4],i%2?.86:1.25),0,-a);
-    }
-    part(oct,x,y+h+w,z+.96,.59,1,.42,p[5],0,0,0,2.3);
-  }
   const kit={scene,castle,height,road,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,mill,foliage,lamplight,mix,tint,
     cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
   for(let k=0;k<8;k++){
@@ -704,7 +668,7 @@ export function buildWorld(scene){
     buildWonder(kit,k,p,centres[k]);
     if(k===0){buildSunvale(kit,p);continue}
     buildTown(kit,k,p,centres[k]);
-    arch(x-46,z-45,p,false);arch(x+46,z-45,p,true);
+    buildGate(kit,k,p,centres[k]);buildLair(kit,k,p,centres[k]);
   }
   // Branches are tapered tubes between arbitrary points. Each ring carries
   // different values for bark facing the sun, side-light and rim.
@@ -977,7 +941,7 @@ export function buildWorld(scene){
     }
     // Silver bark and jewel gardens around the keeper's threshold.
     if(k)for(let i=0;i<11;i++){
-      let a=TAU*i/11,t=range(7.1,9.2),x=cx-46+cos(a)*t,z=cz-45+sin(a)*t;
+      let a=TAU*i/11,t=range(10.2,12.4),x=cx-46+cos(a)*t,z=cz-45+sin(a)*t;
       if(z<cz-44||x<cx-52)tree(x,z,range(.82,1.53),p,k,true);
     }
     for(let i=0;i<96;i++){
