@@ -159,10 +159,11 @@
     let h = 360;
     if (title && title.offsetHeight) {
       const tb = title.getBoundingClientRect().bottom + scrollY, next = title.nextElementSibling;
-      const nb = next && next.offsetHeight ? next.getBoundingClientRect().top + scrollY : tb;
-      h = Math.round(Math.min(Math.max(nb + 150, tb + 120), tb + 300));
+      const nb = next && next.offsetHeight ? next.getBoundingClientRect().top + scrollY : tb + 110;
+      // A photo or a big card covers the foot of the sky; anything else (a heading, the
+      // search, a short line) starts on the ground, just below the hills.
+      h = next && next.matches('.feature,.hero') ? Math.max(300, Math.round(Math.min(nb + 150, tb + 300))) : Math.round(nb + 4);
     }
-    h = Math.max(300, h);
     if (main.el.style.height !== h + 'px') { main.el.style.height = h + 'px'; aim(main); }
     place(main, document.body);
     if (prep && prep.el.isConnected) place(prep, prep.el.parentElement);
