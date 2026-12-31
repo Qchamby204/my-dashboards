@@ -12,7 +12,8 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel} from './gear.js?v=2b29ed6c908e'
-import {pace,land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,skills,roles,classesInfo,tips,cd,unlock,skillNames,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
+import {Fight,upgradeTalents,gainsAt,kitOf,skillArt} from './kit.js'
+import {pace,land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {buildArena} from './arena.js'
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
@@ -28,9 +29,8 @@ let heroes=[],persist=true,muted=false,quality=1
 try{heroes=JSON.parse(localStorage.getItem(storage)||'[]');muted=localStorage.getItem('er.mute')==='1';quality=Number(localStorage.getItem('er.res')||1)}catch{persist=false}
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,ac,frame=0,toastTime,noticeTime,spawnTime=0
 let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=6.95,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
-let cooldown=[0,0,0,0,0],stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0
+let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
-const skillFx=[0xffcc65,0x83ceff,0x9989ff,0x49dffc,0x86ffaf]
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel')$('#play').inert=on}
 const here=()=>zoneAt(p.x,p.z)
 const ground=(x,z)=>run?0:height(x,z)
@@ -116,7 +116,7 @@ function newHero(trial){
 function createUI(){
  let q=preview,s2=$('#create .right .flow')?.scrollTop||0
  let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n!=='spec'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
- html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile">'+tips[q.cls]+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
+ html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
  $('#create .right .flow').scrollTop=s2
  $('#heroName').oninput=e=>{q.name=e.target.value.replace(/[^\p{L}0-9 '-]/gu,'').slice(0,16);e.target.value=q.name}
  $('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
@@ -155,8 +155,8 @@ function begin(){
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];st=stats(p);p.hp=cl(p.hp,1,st.maxHp)
- p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
+ closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];const rebuilt=upgradeTalents(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
+ if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200);p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
@@ -189,6 +189,65 @@ function animateMovie(dt){
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false)
 }
 const spells=new SpellBatch()
+// The class rules live in kit.js. This is everything they may touch in the world.
+const fight=new Fight({
+ get p(){return p},get st(){return st},get t(){return t},get cooldown(){return cooldown},get guard(){return guard},get target(){return target},
+ foes:()=>near.filter(e=>e.enemy&&e.m&&!e.wait&&!e.locked),
+ raise(s){guard=Math.max(guard,t+s)},
+ heal(n,show=true){heal(n,show)},
+ say(msg){floatAt(p,msg,'#ffe9a0',2.5)},
+ hurt(e,n,look){
+  if(look.crit&&!look.proc)lastCrit=true
+  if(!look.dot&&(look.crit||look.skill))streak=t+.18
+  floatAt(e,(look.crit?'✦ ':'')+n,look.crit?'#ffdf62':look.dot?'#d9a6ff':look.skill?'#adefff':'#fff',e.boss?3.9:1.85)
+  if(!look.dot&&!look.proc)sound(look.skill?2:1)
+  hurt(e,n)
+ },
+ glow(kind,e){
+  if(kind==='shield')return support(p,3,9,.8)
+  if(kind==='block'){flash(p,0xfff0a6,3.4);return support(p,3,1,1.4)}
+  if(!e?.m)return
+  const point=e.m.position.clone();point.y+=1
+  const small=kind==='spark'
+  spells.event({origin:point,target:point,action:small?0:2,start:t,land:t,end:t+(small?.28:.37),scale:small?.34:.56,hue:powerHue(p.cls,p.spec,1),height:1,weak:true})
+  e.m.userData.flinch=t
+ },
+ breakHeavy(e){
+  if(!e.zone||e.pattern===2||e.unbreakable||e.wait)return false
+  remove(e.safe);e.safe=null;remove(e.zone);e.zone=null
+  if(e.m)e.m.userData.dance=null
+  e.bigAt=t+7;e.afraid=Math.max(e.afraid,t+1.6)
+  floatAt(e,'Broken','#ffe9a0',e.boss?4.6:2.6);sound(3);return true
+ },
+ mark(f){
+  const g=new T.Group(),hue=kitOf(p).res.colour
+  g.add(ring(hue,f.r,.7),ring(hue,f.r,.1,true));g.position.set(f.x,ground(f.x,f.z)+.1,f.z);scene.add(g)
+  return {remove(){remove(g)}}
+ },
+ pets:()=>friends.filter(f=>f.pet&&f.m),
+ petStrike(pet,foe,n){
+  if(dist(pet,foe)>3){const a=Math.atan2(p.x-foe.x,p.z-foe.z);pet.x=foe.x+2.1*Math.sin(a+.7);pet.z=foe.z+2.1*Math.cos(a+.7);pet.m.position.set(pet.x,ground(pet.x,pet.z),pet.z)}
+  attack(pet,foe,1,()=>petBite(foe,n))
+ },
+ summon(name,count,seconds){
+  for(const f of friends.filter(f=>f.leaves))dismiss(f)
+  for(let j=0;j<count;j++)unit({x:p.x+(j-1)*1.6,z:p.z+1.4,i:run?.i??here(),kind:p.cls===5?2:0,ally:'Pet',name,pet:true,leaves:t+seconds})
+  updateNear()
+ },
+ mend(){}
+})
+function restat(){st=stats(p);fight.load();return st}
+function dismiss(f){
+ removeUnit(f)
+ for(const list of [entities,friends,near]){const n=list.indexOf(f);if(n>=0)list.splice(n,1)}
+}
+function petBite(foe,n){
+ if(foe.wait||foe.locked)return
+ n=Math.round(n*(.92+Math.random()*.16));floatAt(foe,''+n,'#ffc58d',foe.boss?3.4:1.5)
+ if(fight.v('petLeech'))heal(n*fight.v('petLeech'),false)
+ hurt(foe,n)
+}
+let dash=null
 const impacts=[],fallen=[]
 let fallTime=0, streak=0, lastCrit=false
 function cue(actor,action,length){
@@ -213,12 +272,12 @@ function support(who,action,hue,scale=1){
 function powerHue(cls,spec,action){
  return cls===4&&spec?9:cls===6&&spec&&action===1?13:cls
 }
-function attack(source,victim,action,resolve){
+function attack(source,victim,action,resolve,reach=0){
  const self=source===p,hostile=source.enemy===true,cls=source.cls??0
  const actor=self?model:source.m,focus=victim===p?model:victim.m
  if(!actor||!focus||victim.wait)return
  const beast=actor.userData.rig?.beast
- const ranged=self?range()>4:hostile?source.bg&&cls===2:source.wander?rangeFor(source)>4:source.ally==='Damage'||source.ally==='Healer'
+ const ranged=self?range()>4||reach>6:hostile?source.bg&&cls===2:source.wander?rangeFor(source)>4:source.ally==='Damage'||source.ally==='Healer'
  const hue=hostile?10:source.ally==='Healer'?12:beast?7:powerHue(cls,source.spec,action)
  const length=beast?(source.boss?.9:.63):action===2?.92:action===1?.82:cls===3?.49:ranged?.68:.60
  const flight=ranged?cl(dist(source,victim)*.021,.12,.32):0
@@ -231,7 +290,7 @@ function attack(source,victim,action,resolve){
    scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
- impacts.push({victim,source,event,resolve,cls:beast?null:cls,action})
+ impacts.push({victim,source,event,resolve,cls:beast?null:cls,action,reach})
 }
 function advanceCombat(){
  for(let i=fallen.length-1;i>=0;i--){
@@ -242,7 +301,7 @@ function advanceCombat(){
   m.userData.castShadowAt?.(t,q>.71?100:0)
  }
  for(let i=impacts.length-1;i>=0;i--){
-  const {source,victim,event,resolve,cls,action}=impacts[i]
+  const {source,victim,event,resolve,cls,action,reach}=impacts[i]
   if(source.wait||victim.wait||victim.dead||victim!==p&&!victim.m||source!==p&&!source.m){
    event.end=t-.1;impacts.splice(i,1);continue
   }
@@ -251,7 +310,7 @@ function advanceCombat(){
   if(source.enemy&&!event.flight&&dist(source,p)>(source.boss?5.65:4.15)){
    event.end=t-.1;continue
   }
-  if(source===p&&dist(source,victim)>range()+(victim.boss?4:2.65)){event.end=t-.1;continue}
+  if(source===p&&dist(source,victim)>Math.max(range(),reach)+(victim.boss?4:2.65)){event.end=t-.1;continue}
   const body=victim===p?model:victim.m
   body.userData.flinch=t
   event.target.copy(body.position);event.target.y+=event.height
@@ -272,21 +331,18 @@ function retire(e){
  }
  removeUnit(e)
 }
-function playerAttack(foe,action){
- attack(p,foe,action,()=>{
-  strike(foe,action===1?2.1:action===2?3.1:1,!!action)
-  if(action===2)for(const other of near){
-   if(!other.enemy||!other.m||other.wait||other===foe||dist(other,foe)>=(p.cls===8?9:5))continue
-   const point=other.m.position.clone();point.y+=1
-   spells.event({origin:point,target:point,action:2,start:t,land:t,end:t+.37,scale:.56,hue:p.cls,height:1,weak:true})
-   other.m.userData.flinch=t;strike(other,1.7,true)
-  }
- })
+function playerAttack(foe,k){
+ if(!k)return attack(p,foe,0,()=>fight.deal(foe,1,{k:0,s:{}}))
+ const s=fight.skill(k),c=fight.commit(k,foe),wide=s.area||fight.v('area'+k)
+ if(s.leap&&dist(p,foe)>3)dash={foe,end:t+.45}
+ p.move=s.move||(s.leap?'leap':undefined)
+ attack(p,foe,wide&&k!==1?2:1,()=>fight.land(c,foe),s.leap?14:s.reach||0)
+ p.move=undefined
 }
 
 function clearUnits(){
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;spells.reset();hitTime=0;streak=0
+ fallen.length=0;impacts.length=0;spells.reset();hitTime=0;streak=0;dash=null;fight.clear()
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -298,7 +354,7 @@ function unit(a){
  let b={...a,baseX:a.x,baseZ:a.z,v:Math.random()*8,active:false,next:0,wait:0,afraid:0}
  if(a.enemy){
   let f=a.level
-  b.max=b.hp=Math.ceil((40+9*f+f*f*.068)*(a.factor||1))
+  b.max=b.hp=Math.ceil(foeHp(f)*(a.factor||1))
   b.dmg=(6+1.25*f)*(a.force||1)
   b.bigAt=t+4+Math.random()*4
  }
@@ -372,11 +428,12 @@ function showUnit(e){
  e.label.style.color=e.ally?'#8cfde3':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
  e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
+function calm(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
  near=[]
  for(const e of entities){
   let d=dist(p,e)
-  if(e.wait&&t>=e.wait&&!run){if(e.ambush){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;e.burn=0}
+  if(e.wait&&t>=e.wait&&!run){if(e.ambush){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;calm(e)}
   if(!e.dead&&!e.wait&&(d<(e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
   else if(e.m)removeUnit(e)
  }
@@ -416,10 +473,12 @@ function earn(xp,gold=0){
  p.xp+=Math.round(xp*(p.fast?4:1));let old=p.level
  while(p.level<60&&p.xp>=need(p.level)){p.xp-=need(p.level);p.level++}
  if(old!==p.level){
+  const gained=p.level===60?['Tier hunts unlocked']:[]
+  for(let l=old+1;l<=p.level;l++)for(const g of gainsAt(p,l))gained.push(g.kind==='point'?'Talent point earned':g.kind==='tech'?'Technique: '+g.name:'New skill: '+g.name)
   if(p.level===60)p.xp=0
-  st=stats(p);p.hp=st.maxHp;refreshUI();sound(3);flash(p,0xffdd7c,3)
-  announce('Level '+p.level,p.level===60?'Tier hunts unlocked':p.level%2===0?'Talent point earned':p.level===3||p.level===5?skillNames(p)[p.level===3?2:3]+' unlocked':'Health restored',3000)
-  if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(825*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
+  restat();p.hp=st.maxHp;refreshUI();sound(3);flash(p,0xffdd7c,3)
+  announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
+  if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
 function loot(opts={}){
@@ -455,9 +514,10 @@ function interact(){
 function kill(e){
  if(!e.hp&&e.wait)return
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(null)
+ fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
  retire(e);p.kills++;sound(1)
- if(run){if(!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
+ if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
  const k=(e.boss?7:e.elite?3:e.rare?4:1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
@@ -487,7 +547,7 @@ function launch(mode,solo){
  closePanel();save();clearUnits();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0}
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
- p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);makePlayer()
+ p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
 }
 function matchTeam(){
@@ -543,7 +603,7 @@ function results(){
 }
 function leaveRun(finish=true){
  if(!run)return
- const r=run;stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0)
+ const r=run;stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);fight.reset();fight.load()
  makePlayer();populate();refreshUI();closePanel();save()
  if(finish&&r.chapter)cinematic(r.i,true)
 }
@@ -605,42 +665,31 @@ function hurt(e,dmg){
  e.hp-=Math.round(dmg);e.active=true;aggro=t+4
  if(e.hp<=0)kill(e)
 }
-function strike(e,mul,skill=false){
- if(!e||e.wait||e.locked)return
- let crit=Math.random()<st.crit,dmg=Math.round(st.power*mul*(crit?1.85:1)*(.92+Math.random()*.16))
- if(p.cls===3&&e.hp/e.max<.35)dmg=Math.round(dmg*1.65)
- if(p.cls===1||p.cls===5&&p.spec||p.cls===6&&p.spec)heal(dmg*.16,false)
- if(p.cls===7&&p.spec)heal(dmg*.14,false)
- if(skill&&p.cls===4){if(p.spec)e.afraid=t+2.5;else {e.burn=t+4;e.dot=t+1}}
- if(skill&&p.cls===0&&mul>2.4)e.afraid=t+2
- lastCrit=crit
- if(crit||skill)streak=t+.18
- floatAt(e,(crit?'✦ ':'')+dmg,crit?'#ffdf62':skill?'#adefff':'#fff',e.boss?3.9:1.85)
- sound(skill?2:1);hurt(e,dmg)
-}
 function heal(value,show=true){
  let n=Math.min(st.maxHp-p.hp,Math.round(value));p.hp+=n
  if(show&&n>0){floatAt(p,'+'+n,'#83ff9e');flash(p,0x43eba5,2)}
 }
 function cast(k){
- if(ui!=='play'||screen||death||cooldown[k]>t||p.level<unlock[k]||((k===1||k===2)&&castLock>t))return
+ if(ui!=='play'||screen||death||cooldown[k]>t||p.level<unlock[k]||(k!==3&&k!==4&&k>0&&castLock>t))return
  if(k===0){
   if(target&&!target.wait){approach=true;return}
   let e=nearestEnemy();if(e)select(e);else notify('Move closer to an enemy.');return
  }
- if(k===4){if(p.hp>=st.maxHp)return notify('Already at full health.');support(p,4,12);heal(st.maxHp*.42);sound(5)}
- else if(k===3){
-  guard=t+(p.cls===8&&p.spec||role()==='Tank'?7:5)
-  heal(st.maxHp*([1,6,7].includes(p.cls)?.4:.14));support(p,3,9);sound(2)
-  if(p.cls===3)for(const e of near)if(e.enemy)e.afraid=t+3
- }else{
-  if(!target)select(nearestEnemy())
-  if(!target||target.locked)return notify('Select an available enemy.')
-  if(dist(p,target)>range()+(target.boss?1.2:0)){approach=true;queued=k;return notify(skillNames(p)[k]+' queued',950)}
-  const foe=target
-  castLock=t+.62;playerAttack(foe,k)
+ const s=fight.skill(k)
+ if(k===4){
+  if(p.hp>=st.maxHp)return notify('Already at full health.')
+  support(p,4,12);heal(st.maxHp*(s.heal+fight.v('potion')));sound(5);cooldown[4]=t+fight.cd(4);fight.fire('potion',{k:4});return
  }
- cooldown[k]=t+cd[k]*(k===4?1:1-st.haste)
+ if(!fight.canPay(k))return notify(s.n+' needs '+s.cost+' '+fight.kit.res.name+'.',1100)
+ if(k===3||s.self){
+  p.move=s.move;support(p,k===3||s.guard||s.shield?3:4,k===3?9:powerHue(p.cls,p.spec,1),k===7?1.6:1);p.move=undefined
+  fight.commit(k,target);sound(k===7?3:2);if(k!==3)castLock=t+.45;return
+ }
+ if(!target)select(nearestEnemy())
+ if(!target||target.locked)return notify('Select an available enemy.')
+ const reach=Math.max(range(),s.leap?14:s.reach||0)
+ if(dist(p,target)>reach+(target.boss?1.2:0)){approach=true;queued=k;return notify(s.n+' queued',950)}
+ castLock=t+.62;playerAttack(target,k)
 }
 function move(a,dx,dz){
  if(free(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz}
@@ -672,11 +721,12 @@ function wander(e,dt){
  }
  return chase(e,dest,e.wander?2.1:.63,dt,.26)
 }
-function damage(e,n){
- let amount=Math.ceil(n*(1-st.defence)*(guard>t?.25:1)*(friends.some(f=>f.ally==='Tank')?.68:1))
+function damage(e,n,heavy=false){
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
- p.hp=Math.max(0,p.hp-amount);aggro=t+4;floatAt(p,'−'+amount,'#ff8b79');sound(4)
- if(!p.hp)defeat()
+ const amount=fight.struck(e,n*(friends.some(f=>f.ally==='Tank')?.68:1),heavy)
+ aggro=t+4;if(!amount)return
+ p.hp=Math.max(0,p.hp-amount);floatAt(p,'−'+amount,'#ff8b79');sound(4)
+ if(p.hp<=0)defeat()
 }
 function enemyAI(e,dt){
  let d=dist(e,p)
@@ -684,9 +734,8 @@ function enemyAI(e,dt){
  if(!e.active&&(e.boss||e.elite||run)&&d<(run?9:5)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||run?false:wander(e,dt)
  if(!run&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
-  e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;if(target===e)select(null);return false
+  e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;calm(e);if(target===e)select(null);return false
  }
- if(e.burn>t&&t>e.dot){e.dot=t+1;hurt(e,st.power*.32);if(e.wait)return false}
  if(e.afraid>t)return false
  if((e.boss||e.elite)&&t>=e.bigAt&&!e.zone&&d<16){
   e.strikes=(e.strikes||0)+1
@@ -704,7 +753,7 @@ function enemyAI(e,dt){
  if(e.zone){
   if(t>=e.resolve){
    const r=dist(p,e.zone.position),fail=e.pattern===2?r>2.7:r<(e.pattern===1?6:e.pattern===3?4.6:3.9)
-   if(fail){model.userData.flinch=t;damage(e,e.dmg*(e.pattern===3?2.05:2.7))}
+   if(fail){model.userData.flinch=t;damage(e,e.dmg*(e.pattern===3?2.05:2.7),true)}
    else if(e.pattern===2)heal(st.maxHp*.13)
    const centre=e.zone.position.clone();centre.y+=.33
    spells.event({origin:centre,target:centre,hue:e.pattern===2?7:e.pattern===3?0:10,height:.46,action:2,start:t,land:t,end:t+.74,scale:1.42,enemy:true})
@@ -714,12 +763,14 @@ function enemyAI(e,dt){
   return false
  }
  let attackRange=e.bg&&e.cls===2?10:e.boss?4.1:2.85
- if(chase(e,p,e.boss?4:3.45,dt,attackRange))return true
+ const drag=e.slow?.end>t?e.slow.v:0
+ if(chase(e,p,(e.boss?4:3.45)*(1-drag),dt,attackRange))return true
  e.m.rotation.y=Math.atan2(p.x-e.x,p.z-e.z)
- if(t>=e.next){e.next=t+1.85;attack(e,p,0,()=>damage(e,e.dmg))}
+ if(t>=e.next){e.next=t+1.85*(1+drag*.6);attack(e,p,0,()=>damage(e,e.dmg))}
  return false
 }
 function allyAI(e,dt){
+ if(e.leaves&&t>e.leaves){dismiss(e);return false}
  let foe=target&&!target.locked?target:near.find(f=>f.active&&!f.wait)
  let j=friends.indexOf(e),side=j%2?-1:1
  const dest={x:p.x+Math.cos(yaw)*side*(2.55+j*.55)-Math.sin(yaw)*.65,z:p.z+Math.sin(yaw)*side*(2.55+j*.55)+Math.cos(yaw)*.65}
@@ -731,22 +782,45 @@ function allyAI(e,dt){
  e.m.rotation.y=Math.atan2(foe.x-e.x,foe.z-e.z)
  if(t>e.next){
   e.next=t+1.85;let damage=st.power*(ranged?.69:e.pet?.41:.36)
-  attack(e,foe,0,()=>hurt(foe,damage))
+  attack(e,foe,0,()=>e.pet?petBite(foe,damage*(1+fight.v('pet')+fight.buff('pet')+(fight.dotted(foe)?fight.v('petBleed'):0))):hurt(foe,damage))
  }
  return false
 }
-const iconNumber=k=>[0,p.cls===0?11:p.cls===4&&p.spec?15:p.cls,[12,12,14,13,15,13,12,14,8][p.cls],9,10][k]
-const iconPosition=i=>'background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%'
 function refreshUI(){
- st=stats(p);p.hp=Math.min(p.hp,st.maxHp)
+ restat();p.hp=Math.min(p.hp,st.maxHp)
  text('#who',p.name);text('#lv',p.level)
  $('#face').style.cssText=portrait(p.cls)
  html('#shortcuts',ico('Gear','Gear','Equipment and bag','tool')+ico('Journey','Journey','Challenges','tool')+ico('Menu','menu','Game menu','tool'))
- html('#combat',[0,1,2,3,4].map((k)=>{
-  const i=iconNumber(k),label=skillNames(p)[k]
-  return '<button class="ability" aria-label="'+label+'" title="'+label+'" data-act="skill-'+k+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"><em></em></button>'
+ html('#combat',[0,1,2,3,4,5,6,7].map(k=>{
+  const label=fight.skill(k).n
+  return '<button class="ability" aria-label="'+label+'" title="'+label+'" data-act="skill-'+k+'"'+(k>4&&p.level<unlock[k]?' hidden':'')+'><em></em><i style="'+skillArt(p,k)+'"></i></button>'
  }).join(''))
+ drawResource()
  task='';targetFrame=''
+}
+// The class resource sits under the health bar, with lasting effects beside it.
+function drawResource(){
+ const r=fight.kit.res;let el=$('#resource')
+ if(!el){$('#player .bar').insertAdjacentHTML('afterend','<span id="resource"></span>');$('#hud').insertAdjacentHTML('beforeend','<div id="boons" aria-hidden="true"></div>');el=$('#resource')}
+ if(!el?.style)return
+ el.hidden=p.level<3;el.className=r.pips?'pips':'';el.style.setProperty?.('--res',r.colour)
+ el.innerHTML=(r.pips?'<i></i>'.repeat(r.max):'<i></i>')+'<small>'+r.name+'</small>'
+}
+let boonText=''
+function tickResource(){
+ const el=$('#resource'),r=fight.kit.res,full=fight.full
+ if(!el?.children)return
+ if(r.pips)for(let j=0;j<r.max;j++)el.children[j].style.setProperty('--fill',cl(fight.res-j,0,1))
+ else el.children[0].style.setProperty('--fill',fight.res/r.max)
+ el.classList.toggle('full',full)
+ const boons=[]
+ if(fight.shield>0)boons.push(['Shield '+Math.ceil(fight.shield),'#8fe6ff'])
+ const seen=new Set()
+ for(const b of fight.buffs)if(b.end>t&&!seen.has(b.stat)){seen.add(b.stat);boons.push([({pow:'Power',haste:'Haste',crit:'Critical',leech:'Drain',def:'Resist',pet:'Pack'}[b.stat])+' '+Math.ceil(b.end-t),'#ffdf8a'])}
+ for(const k in fight.free)boons.push([fight.skill(+k).n+' is free',r.colour])
+ for(const k in fight.boost)boons.push([fight.skill(+k).n+' +'+Math.round(fight.boost[k]*100)+'%',r.colour])
+ const h=boons.slice(0,4).map(([n,c])=>'<span style="--tone:'+c+'">'+n+'</span>').join('')
+ if(h!==boonText){boonText=h;html('#boons',h)}
 }
 const radar=$('#compass').getContext('2d')
 function uiTick(){
@@ -769,24 +843,27 @@ function uiTick(){
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
  compass(radar,p,yaw,run,near,obj[2],target)
- $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-st.haste)),0,1))+'%'
+ $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
  looting=run?null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p))[0]
  display('use',!!looting);if(looting)text('#use',({guide:'Talk to ',find:'Collect ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:'Help ',vault:'Inspect '})[looting.poi]+looting.name)
+ tickResource()
  const warning=near.find(e=>e.zone)
- text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]:'')
+ text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):'')
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
  $('#combat').childNodes.forEach((b,k)=>{
   let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t?Math.ceil(cooldown[k]-t)+'':''
   if(b.firstChild.textContent!==x)b.firstChild.textContent=x
-  const remain=k>0?cl((cooldown[k]-t)/(cd[k]*(k===4?1:1-st.haste)),0,1):0
+  const remain=k>0?cl((cooldown[k]-t)/(k?fight.cd(k):1),0,1):0
   const lock=p.level<unlock[k]
   b.classList.toggle('locked',lock)
   if(remain||b.classList.contains('cooling'))b.style.setProperty('--angle',remain*360+'deg')
   b.classList.toggle('cooling',remain>0)
-  b.classList.toggle('lit',(k===0&&!!target)||k===queued&&k>0)
+  b.classList.toggle('lit',(k===0&&!!target)||k===queued&&k>0||k===6&&!!warning&&warning===target&&warning.pattern!==2&&fight.ready(6))
+  b.classList.toggle('poor',k>0&&!lock&&!remain&&!fight.canPay(k))
+  b.classList.toggle('primed',k>0&&!lock&&!remain&&(!!fight.free[k]||!!fight.boost[k]||k===5&&fight.full&&!!fight.skill(5).all))
  })
 }
 function stepPlay(dt){
@@ -803,11 +880,16 @@ function stepPlay(dt){
   spawnWave()
  }
  if(t>=spawnTime){updateNear();spawnTime=t+.27}
+ fight.tick(dt,t<aggro)
+ if(death||ui!=='play'||screen)return
  const old=here()
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
- if(moving){
+ if(dash){
+  if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
+  else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
+ }else if(moving){
   if(!run&&t>=ambushAt&&dist(p,pos(here()))>29&&!target){
    ambushAt=t+65+int(70)
    const i=here(),a=validSpot({x:p.x+7*Math.sin(yaw),z:p.z-7*Math.cos(yaw)})
@@ -831,7 +913,7 @@ function stepPlay(dt){
   }else{
    approach=false
    if(queued&&t>=castLock){let k=queued;queued=0;cast(k)}
-   if(target&&auto<=t&&t>=hitTime){auto=t+(p.cls===3?1:1.42)*(1-st.haste);playerAttack(target,0)}
+   if(target&&auto<=t&&t>=hitTime){auto=t+(p.cls===3?1:1.42)*(1-fight.haste);playerAttack(target,0)}
   }
  }
  if(ui!=='play')return
@@ -915,7 +997,7 @@ function dialog(title,body,esc=false){
  html('#panel','<div class="sheet" style="max-width:660px;height:auto;max-height:100%;padding:20px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>'+title+'</h2>'+(esc?ico('close','close','Close'):'')+'</div><div class="flow" style="overflow:auto">'+body+'</div></div>')
 }
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. The gold ring on the map marks your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. Move out of red circles before a heavy strike. Stay inside a green ring to recover health.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Q and E to turn, Space to attack, 1 to 4 for skills and F to interact.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. The gold ring on the map marks your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Q and E to turn, Space to attack, 1 to 7 for skills and F to interact.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
@@ -958,7 +1040,7 @@ function openPanel(tab){
  if(['Gear','Talents','Sets'].includes(tab)){
   if(tab==='Gear'){changes=false;$('#shortcuts .tool i')?.remove()}
   gearPanel(pane,p,tab,()=>{
-   let prev=st;st=stats(p);p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
+   let prev=st;restat();p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
    for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
    const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
    for(const e of friends.filter(e=>e.pet||rematch)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
@@ -1077,7 +1159,7 @@ doc.addEventListener('keydown',e=>{
  if(ui!=='play'||screen||e.repeat)return
  keys[k]=true
  if(k===' '||k==='tab'){e.preventDefault();cast(0)}
- if(['1','2','3','4'].includes(k))cast(+k)
+ if(k>='1'&&k<='7'&&k.length===1)cast(+k)
  if(k==='f')interact()
  if(k==='i'||k==='m'||k==='j')openPanel(({i:'Gear',m:'Map',j:'Journal'})[k])
 })
