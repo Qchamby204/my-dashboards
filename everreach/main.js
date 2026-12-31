@@ -486,14 +486,14 @@ function population(i){
  unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
- ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i]})})
+ ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i],verb:home?'Examine ':undefined})})
  if(home)valePeople()
  for(let j=0;j<25;j++){
   // Sunvale's pack keeps to the fields once the gate is clear.
   let a=j*2.4,r=home?Math.max(37,30+j*1.75):19+j*2.13
   if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<15)a+=.6
   let place=validSpot(j<3&&!saved?pos(i,...(home?pack[j]:[[-2,22],[3,16],[-6,16]][j])):pos(i,r*Math.sin(a),r*Math.cos(a)))
-  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i]})
+  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i],gate:home&&j<3})
  }
  unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
  unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
@@ -575,7 +575,7 @@ function nextTask(i=here()){
   const [n,d]=bountyText(hunt,words)
   return [n,(hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:''),hunt.type==='champion'?a.find(e=>e.champion):hunt.type==='gather'?nearest(a.filter(e=>e.poi==='herb')):hunt.type==='parcel'?entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?a.find(e=>e.poi==='cave'):hunt.type==='break'?a.find(e=>e.elite)||null:nearest(a.filter(e=>e.enemy&&!e.boss&&!e.elite))]
  }
- if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
+ if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.gate))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
 
  if(p.trial&&!p.trackSide)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
  if(p.trackSide&&!q.done){
@@ -1175,7 +1175,7 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name)
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?) /,a=>a.toLowerCase()))
  tickResource()
  const story=run?null:living.banner(yaw);display('event',!!story)
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
@@ -1202,9 +1202,12 @@ function uiTick(){
 }
 function guideTick(){
  if(offer&&(t>offerUntil||!p.inventory.includes(offer)))offer=null
- display('gain',!!offer)
+ // The offer waits its turn while someone is being heard.
+ const heard=!$('#bark').hidden
+ if(offer&&heard)offerUntil=Math.max(offerUntil,t+4)
+ display('gain',!!offer&&!heard)
  if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line='<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line)}}
- const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2})
+ const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2,busy:!!target||t<aggro})
  if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
  text('#coach',lessonText(hint,keyboard))
 }
@@ -1366,8 +1369,8 @@ function labels(){
    if(sx!==X||sy!==Y)e.label.style.transform='translate('+sx+'px,'+sy+'px) translate(-50%,-100%)'
    placed.push({x:sx,y:sy,w});continue
   }
-  const len=Math.max(45,e.name.length*3.3+18)
-  if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<136&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
+  const len=Math.max(talking?105:45,e.name.length*3.3+18)
+  if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e)
