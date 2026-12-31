@@ -17,6 +17,7 @@ Storage keys (all prefixed with the tool slug, meridian:):
   meridian:plan            the plan, {revision, content} as the original API stored it
   meridian:view-date       last planning date viewed
   meridian:builder-project last project opened in the timeline builder
+  (IndexedDB meridian-ai   the private code for AI quick add, kept out of backups)
   meridian:last-used       day Meridian was last open, so a picked planning date lasts one day
   meridian:schema-version  storage schema version (1)
 Back up, restore and reset live in Meridian settings (the sliders button, top right).
@@ -1274,6 +1275,13 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
 .atlas-hud .mx-quick-field:focus-within{box-shadow:0 0 0 3px var(--act)}
 .atlas-hud .mx-quick-go{border:0;border-radius:50%;background:var(--act);color:var(--on-act)}.atlas-hud .mx-quick-go:disabled{background:var(--raise);color:var(--soft);opacity:1}
 .atlas-hud .mx-quick-read{margin-top:8px;padding:12px 16px;border-radius:20px;background:var(--card)}
+/* AI quick add: the box glows while it reads, and new rows drop out of it. */
+.atlas-hud .mx-quick-field{position:relative}
+.atlas-hud .mx-quick-field[data-asking]{box-shadow:0 0 0 2px var(--act),0 0 26px color-mix(in srgb,var(--act) 45%,transparent);animation:mx-ask 1.3s ease-in-out infinite alternate}
+@keyframes mx-ask{from{box-shadow:0 0 0 2px var(--act),0 0 6px color-mix(in srgb,var(--act) 20%,transparent)}}
+.mx-landing{position:relative;z-index:4;will-change:transform}
+.mx-fly{position:fixed;inset:auto;margin:0;padding:9px 15px;border:0;border-radius:999px;background:#fff;color:#1c2f30;font:600 15px/1.2 'Hanken Grotesk',sans-serif;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 12px 30px #00000040;z-index:9}
+.mx-ai-code{display:grid;gap:6px;flex-basis:100%}
 .atlas-hud .studio .focus{padding:20px}.atlas-hud .studio .focus button{border:0}
 .atlas-hud .studio .focus .eyebrow{font:600 .9rem 'Hanken Grotesk',sans-serif;color:var(--act);letter-spacing:0}
 .atlas-hud .studio .focus h2{font:400 clamp(1.8rem,2.8vw,2.4rem)/1.08 var(--display);letter-spacing:-.02em;margin:5px 0;color:var(--text)}
@@ -21460,24 +21468,170 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     return { title: name2.slice(0, 160), date, start, end, fixed: fixed ?? (start !== null && mxFixedWords.test(name2)) };
   }
   function mxQuickAdd(plan, item) {
-    const id = crypto.randomUUID();
+    const id = item.id ?? crypto.randomUUID();
     if (item.start === null) return { ...plan, tasks: [...plan.tasks, { id, title: item.title, project: "", position: null, plan: item.date, due: "", done: false }] };
     if (item.fixed) return addBooking(plan, item.date, { id, title: item.title, kind: "custom", source: "", start: item.start, end: item.end, fixed: true });
     const task = { id, title: item.title, project: "", position: null, plan: item.date, due: "", done: false };
     return addBooking({ ...plan, tasks: [...plan.tasks, task] }, item.date, { id: crypto.randomUUID(), title: item.title, kind: "task", source: id, start: item.start, end: item.end });
   }
+  // ---- AI quick add --------------------------------------------------------
+  // One sentence about the day becomes several tasks. The sentence, the date and the time go to
+  // Quinton's own Supabase function, which asks Claude. The plan itself never leaves this browser.
+  // The private code lives in IndexedDB, so a backup file never contains it.
+  var MX_AI = "https://fdkvbsdmvngajbmtmdjb.supabase.co/functions/v1/meridian-capture";
+  var mxAiSlot = (mode, run) => new Promise((resolve, reject) => {
+    const open = indexedDB.open("meridian-ai", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("own");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result, t = db.transaction("own", mode), r = run(t.objectStore("own"));
+      t.oncomplete = () => {
+        db.close();
+        resolve(r.result);
+      };
+      t.onabort = () => {
+        db.close();
+        reject(t.error);
+      };
+    };
+  });
+  var mxAiCode = () => mxAiSlot("readonly", (o) => o.get("code")).catch(() => null);
+  async function mxAiSetCode(code) {
+    await mxAiSlot("readwrite", (o) => code ? o.put(code, "code") : o.delete("code"));
+    window.dispatchEvent(new Event("mx-ai"));
+  }
+  async function mxAiCall(code, body) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15e3);
+    try {
+      const r = await fetch(MX_AI, { method: "POST", credentials: "omit", cache: "no-store", signal: stop.signal, headers: { "Content-Type": "application/json", "X-Meridian-Code": code }, body: JSON.stringify(body) });
+      if (!r.ok) throw Error(r.status === 401 ? "refused" : r.status === 429 ? "limit" : "offline");
+      return await r.json();
+    } catch (e) {
+      throw Error(["refused", "limit"].includes(e.message) ? e.message : "offline");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function mxUseAi() {
+    const [on, setOn] = (0, import_react_mx.useState)(false);
+    (0, import_react_mx.useEffect)(() => {
+      const look = () => void mxAiCode().then((c) => setOn(!!c));
+      look();
+      window.addEventListener("mx-ai", look);
+      return () => window.removeEventListener("mx-ai", look);
+    }, []);
+    return on;
+  }
+  // Pieces of a list: "call the bank, gym at 5". A comma before a year or inside a number stays put.
+  var mxPieces = (text) => text.split(/\s*(?:[;\n]|,(?!\d))\s*(?:and\s+)?/i).map((v) => v.trim()).filter(Boolean).slice(0, 8);
+  // "gym at 5" is read here at once. Lists, feelings and longer sentences are worth asking about.
+  var mxWorthAsking = (text) => mxPieces(text).length > 1 || /\s(and|then|but|because)\s/i.test(text) || /\b(i|i'm|im|i\u2019m|feel|feeling|stressed|tired|anxious|overwhelmed|restless|exhausted|drained|bored|frustrated|flat|low|sad|worried|busy|wired)\b/i.test(text) || text.trim().split(/\s+/).length > 9;
+  // Nothing from the reply is trusted: each item is checked and rebuilt.
+  function mxAiItems(rows, viewDay) {
+    return (Array.isArray(rows) ? rows : []).slice(0, 8).flatMap((r) => {
+      const title = typeof r?.title === "string" ? r.title.replace(/\s+/g, " ").trim().slice(0, 160) : "";
+      if (!title) return [];
+      const real = /^\d{4}-\d{2}-\d{2}$/.test(r.date) && !isNaN(Date.parse(r.date + "T12:00Z")) && addDays(r.date, 0) === r.date;
+      const date = real && r.date >= realDay() && r.date <= addDays(realDay(), 730) ? r.date : viewDay;
+      const t = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(r.start ?? ""), start = t ? t[1] * 60 + +t[2] : null;
+      const end = start === null ? null : start + (Number.isInteger(r.minutes) && r.minutes >= 5 && r.minutes <= 720 ? r.minutes : 60);
+      return [end > 1440 ? { title, date, start: null, end: null, fixed: false, suggested: r.suggested === true } : { title, date, start, end, fixed: start !== null && r.fixed === true, suggested: r.suggested === true }];
+    });
+  }
+  // One change for the whole group, so one Undo takes all of it back.
+  // A time that is already taken is dropped, and the task is kept for that day.
+  function mxAddAll(plan, items) {
+    return items.reduce((s, item) => mxQuickAdd(s, item.start !== null && overlap(s.schedules?.[item.date] ?? [], item.start, item.end) ? { ...item, start: null, end: null, fixed: false } : item), plan);
+  }
+  // Each new row falls from the box to its place. Tasks for another day fly to that day in the week.
+  function mxDrop(field, items) {
+    if (mxStill() || !field?.isConnected) return;
+    // The page moves first when a landing place is out of sight, with the week kept in view above the box.
+    const rows = items.map((i) => document.querySelector('[data-row="' + i.id + '"]')).filter(Boolean), week = document.querySelector(".mx-week") ?? field;
+    const low = Math.max(0, ...rows.map((r) => r.getBoundingClientRect().bottom)) > innerHeight - 150, gap = week.getBoundingClientRect().top - 72, wait = low && gap > 8 ? 420 : 0;
+    if (wait) window.scrollBy({ top: gap, behavior: "smooth" });
+    setTimeout(() => mxDropNow(field, items), wait);
+    // Held out of sight until their turn.
+    if (wait) rows.forEach((r) => r.animate([{ opacity: 0 }, { opacity: 0 }], { duration: wait + 40 }));
+  }
+  function mxDropNow(field, items) {
+    if (!field.isConnected) return;
+    const from = field.getBoundingClientRect();
+    items.forEach((item, i) => {
+      const row = document.querySelector('[data-row="' + item.id + '"]'), delay = i * 110;
+      if (row) {
+        const to = row.getBoundingClientRect(), y = from.top + from.height / 2 - to.top - to.height / 2;
+        row.classList.add("mx-landing");
+        row.animate([
+          { transform: "translateY(" + Math.max(-420, y) + "px) scale(.94)", opacity: 0 },
+          { opacity: 1, offset: 0.3 },
+          { transform: "translateY(7px) scale(1.012)", opacity: 1, offset: 0.68 },
+          { transform: "translateY(-2px)", offset: 0.85 },
+          { transform: "none" }
+        ], { duration: 620, delay, easing: "cubic-bezier(.3,.7,.3,1)", fill: "backwards" }).finished.catch(() => {
+        }).then(() => row.classList.remove("mx-landing"));
+        return;
+      }
+      const cell = document.querySelector('.mx-week [data-date="' + item.date + '"]');
+      if (!cell) return;
+      const to = cell.getBoundingClientRect(), chip = mxFloat("mx-fly");
+      chip.textContent = item.title;
+      chip.style.left = from.left + from.width / 2 + "px";
+      chip.style.top = from.top + from.height / 2 + "px";
+      const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2;
+      chip.animate([
+        { transform: "translate(-50%,-50%) scale(.9)", opacity: 0 },
+        { transform: "translate(-50%,-50%) translateY(-14px)", opacity: 1, offset: 0.35 },
+        { transform: "translate(-50%,-50%) translate(" + dx + "px," + dy + "px) scale(.18)", opacity: 0.2 }
+      ], { duration: 780, delay, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both" }).finished.catch(() => {
+      }).then(() => {
+        chip.remove();
+        cell.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+      });
+    });
+  }
   function MxQuickAdd({ plan, day: day2, disabled, commit }) {
     const [text, setText] = (0, import_react_mx.useState)(""), [fixedChoice, setFixed] = (0, import_react_mx.useState)(null);
-    const parsed = text.trim() ? mxParse(text, day2) : null;
+    const [asking, setAsking] = (0, import_react_mx.useState)(false), [note, setNote] = (0, import_react_mx.useState)(""), [plain, setPlain] = (0, import_react_mx.useState)(false);
+    const field = (0, import_react_mx.useRef)(null), ai = mxUseAi();
+    const ask = ai && !plain && !!text.trim() && mxWorthAsking(text);
+    const pieces = !ask && text.trim() ? mxPieces(text) : [];
+    const group = pieces.length > 1 ? pieces.map((v) => mxParse(v, day2)) : null;
+    const parsed = !ask && !group && text.trim() ? mxParse(text, day2) : null;
     const item = parsed && !parsed.error ? { ...parsed, fixed: parsed.start !== null && (fixedChoice ?? parsed.fixed) } : null;
     const clash = item && item.start !== null ? overlap(plan.schedules?.[item.date] ?? [], item.start, item.end) : void 0;
+    const go = !asking && (ask || (group ? group.every((g) => !g.error) : !!item && !clash));
+    async function save(rows) {
+      const items = rows.map((r) => ({ ...r, id: crypto.randomUUID() })), one = items.length === 1 && items[0];
+      const hint = items.find((i) => i.suggested);
+      const said = one ? "Added " + one.title + ", " + mxDayLower(one.date) + (one.start === null ? "" : " at " + clock(one.start)) : "Added " + items.length + " to your list" + (hint ? ", with one idea: " + hint.title : "");
+      // On a phone the keyboard goes away first, so the rows land where they can be seen.
+      field.current?.querySelector("input")?.blur();
+      if (!await commit((s) => mxAddAll(s, items), said, "newBooking")) return;
+      setText("");
+      setFixed(null);
+      setPlain(false);
+      setNote("");
+      requestAnimationFrame(() => requestAnimationFrame(() => mxDrop(field.current, items)));
+    }
     async function add(e) {
       e.preventDefault();
-      if (!item || clash || disabled) return;
-      const when = item.start === null ? mxDayName(item.date) : mxDayName(item.date) + " at " + clock(item.start);
-      if (await commit((s) => mxQuickAdd(s, item), "Added " + item.title + ", " + (/^To(day|morrow)/.test(when) ? when.charAt(0).toLowerCase() + when.slice(1) : when), "newBooking")) {
-        setText("");
-        setFixed(null);
+      if (!go || disabled) return;
+      if (!ask) return save(group ?? [item]);
+      setAsking(true);
+      setNote("");
+      try {
+        const now = mxNowMinute(), out = await mxAiCall(await mxAiCode(), { text: text.trim(), today: realDay(), viewing: day2, time: String(Math.floor(now / 60)).padStart(2, "0") + ":" + String(Math.floor(now % 60)).padStart(2, "0") });
+        const items = mxAiItems(out.items, day2);
+        if (items.length) await save(items);
+        else setNote("No tasks found in that. Say what you want to do.");
+      } catch (err) {
+        if (err.message === "refused") await mxAiSetCode(null).catch(() => {
+        });
+        setPlain(true);
+        setNote(err.message === "limit" ? "That is the AI limit for today. You can still add it as written." : err.message === "refused" ? "AI is no longer connected. Connect it again in Settings. You can still add this as written." : "AI did not answer. You can still add it as written.");
+      } finally {
+        setAsking(false);
       }
     }
     return mx(
@@ -21485,14 +21639,18 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       { className: "mx-quick", onSubmit: add, "data-studio-draft": !!text.trim() || void 0 },
       mx(
         "label",
-        { className: "mx-quick-field" },
+        { className: "mx-quick-field", ref: field, "data-asking": asking || void 0 },
         mx(Plus, { size: 17 }),
-        mx("input", { "aria-label": "Quick add in plain words", placeholder: "Quick add, like gym at 5", value: text, maxLength: 200, enterKeyHint: "done", autoComplete: "off", onChange: (e) => {
+        mx("input", { "aria-label": ai ? "How is your day going? Type tasks or how you feel" : "Quick add in plain words", placeholder: ai ? "How\u2019s your day going?" : "Quick add, like gym at 5", value: text, maxLength: ai ? 400 : 200, readOnly: asking, enterKeyHint: "done", autoComplete: "off", onChange: (e) => {
           setText(e.target.value);
           setFixed(null);
+          setPlain(false);
+          setNote("");
         } }),
-        item && !clash && mx("button", { className: "mx-quick-go", disabled, "aria-label": "Add " + item.title }, mx(CornerDownLeft, { size: 16 }))
+        (go || asking) && mx("button", { className: "mx-quick-go", disabled: disabled || asking, "aria-label": item ? "Add " + item.title : "Add these" }, mx(CornerDownLeft, { size: 16 }))
       ),
+      (asking || note) && mx("div", { className: "mx-quick-read", role: "status" }, asking ? mx("span", { className: "mx-quick-what" }, mx("small", null, "Sorting your day\u2026")) : mx("span", { className: "mx-quick-note" }, note)),
+      group && mx("div", { className: "mx-quick-read", "aria-live": "polite" }, mx("span", { className: "mx-quick-what" }, mx("b", null, group.length + " items"), group.map((g, i) => mx("small", { key: i }, g.error || g.title + ", " + mxDayLower(g.date) + (g.start === null ? "" : " at " + clock(g.start)))))),
       parsed && mx(
         "div",
         { className: "mx-quick-read", "aria-live": "polite" },
@@ -21503,6 +21661,54 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
           item.start !== null && mx("button", { type: "button", className: "mx-fixed-chip", "aria-pressed": item.fixed, onClick: () => setFixed(!item.fixed) }, mx(LockIcon, { size: 13 }), item.fixed ? "Fixed" : "Not fixed"),
           clash && mx("span", { className: "mx-quick-note" }, "That overlaps ", clash.title, " (", clock(clash.start), " to ", clock(clash.end - 1), ").")
         )
+      )
+    );
+  }
+  function MxAiSettings() {
+    const on = mxUseAi(), [busy, setBusy] = (0, import_react_mx.useState)(false), [said, setSaid] = (0, import_react_mx.useState)(""), [paste, setPaste] = (0, import_react_mx.useState)("");
+    async function connect(e) {
+      e.preventDefault();
+      const given = paste.trim().toLowerCase();
+      if (given && !/^[a-f0-9]{64}$/.test(given)) return setSaid("That code is not complete. Copy it again from your other device.");
+      setBusy(true);
+      try {
+        const code = given || await mxAiSlot("readonly", (o) => o.get("pending")) || Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) => v.toString(16).padStart(2, "0")).join("");
+        // Kept first, so a lost reply can be tried again with the same code.
+        await mxAiSlot("readwrite", (o) => o.put(code, "pending"));
+        await mxAiCall(code, { claim: true });
+        await mxAiSetCode(code);
+        setPaste("");
+        setSaid("Connected.");
+      } catch (err) {
+        if (err.message === "refused") await mxAiSlot("readwrite", (o) => o.delete("pending"));
+        setSaid(err.message === "refused" ? "Another device is already connected. Copy the code from that device and paste it here." : "That did not go through. Try again.");
+      } finally {
+        setBusy(false);
+      }
+    }
+    return mx(
+      "section",
+      { className: "suite-settings-group", "data-suite-group": "customize" },
+      mx("h2", null, "AI quick add"),
+      mx("p", { className: "suite-settings-note" }, "Type a sentence about your day and AI turns it into tasks. Only that sentence, the date and the time are sent. Do not type client names or details."),
+      mx(
+        "form",
+        { className: "suite-settings-body", onSubmit: connect },
+        !on && mx("label", { className: "mx-ai-code" }, mx("span", null, "Code from your other device, if you have one"), mx("input", { type: "password", autoComplete: "off", value: paste, onChange: (e) => setPaste(e.target.value) })),
+        !on && mx("button", { type: "submit", disabled: busy }, "Connect AI"),
+        on && mx("button", { type: "button", onClick: async () => {
+          try {
+            await navigator.clipboard.writeText(await mxAiCode());
+            setSaid("Code copied. Paste it in Meridian on your other device. Keep it private.");
+          } catch {
+            setSaid("The code could not be copied.");
+          }
+        } }, "Copy code for another device"),
+        on && mx("button", { type: "button", onClick: async () => {
+          await mxAiSetCode(null);
+          setSaid("AI is off on this device.");
+        } }, "Turn off on this device"),
+        mx("p", { className: "suite-settings-fine", role: "status" }, said || (on ? "Connected." : "Not connected."))
       )
     );
   }
@@ -22083,7 +22289,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         evening && mx("button", { type: "button", className: "mx-replay", onClick: () => mxEvening(finished) }, "Replay today"),
         mx("span", { className: "mx-day-bar", role: "progressbar", "aria-label": "Done today", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": done }, mx("i", { style: { width: (total ? done / total * 100 : 0) + "%" } }))
       ),
-      mx("div", { className: "mx-week", role: "group", "aria-label": "Choose a day this week" }, week.map(({ d, rows, did }, i) => mx("button", { key: d, type: "button", "aria-pressed": d === day2, "data-today": d === today || void 0, "aria-label": mxWeekday(d) + ", " + fmt(d, true) + ", " + rows + " planned" + (did ? ", something done" : ""), onClick: () => setDay(d) }, mx("small", null, ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]), mx("b", null, +d.slice(8)), mx("span", { "data-did": did || void 0 }, Array.from({ length: Math.min(3, rows) }, (_, k) => mx("i", { key: k }))))))
+      mx("div", { className: "mx-week", role: "group", "aria-label": "Choose a day this week" }, week.map(({ d, rows, did }, i) => mx("button", { key: d, "data-date": d, type: "button", "aria-pressed": d === day2, "data-today": d === today || void 0, "aria-label": mxWeekday(d) + ", " + fmt(d, true) + ", " + rows + " planned" + (did ? ", something done" : ""), onClick: () => setDay(d) }, mx("small", null, ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]), mx("b", null, +d.slice(8)), mx("span", { "data-did": did || void 0 }, Array.from({ length: Math.min(3, rows) }, (_, k) => mx("i", { key: k }))))))
     );
   }
   // The year as one line: days gone, today, and where each project is due.
@@ -23134,7 +23340,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       const facts = [when, t.repeat && !short ? t.repeat.frequency + ", " + t.repeat.group : ""].filter(Boolean).join(" \xB7 ");
       return mx(
         "div",
-        { key: t.id, className: "taskrow mx-task" + (t.done ? " checked" : ""), style: p ? paint(p) : t.repeat ? { "--accent": mxKinds[t.repeat.group][0] } : void 0 },
+        { key: t.id, "data-row": t.id, className: "taskrow mx-task" + (t.done ? " checked" : ""), style: p ? paint(p) : t.repeat ? { "--accent": mxKinds[t.repeat.group][0] } : void 0 },
         mx("button", { className: "checkbtn", disabled: busy || !ready || conflict, "aria-label": (t.done ? "Reopen " : "Complete ") + t.title, onClick: () => toggleTask(t) }, t.done && mx(Check, { size: 14, className: "tick" })),
         mx(
           "div",
@@ -23557,7 +23763,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
                     setMode("day");
                   }, children: "Open day builder" })
                 ] }),
-                dayBlocks.length ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "db-list", children: dayBlocks.map((b) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { "data-project": b.kind === "task" && !!tasksById.get(b.source)?.project || void 0, style: b.kind === "task" ? paint(projectsById.get(tasksById.get(b.source)?.project || "")) : void 0, onClick: () => openBooking({ day: day2, block: b.id }), children: [
+                dayBlocks.length ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("div", { className: "db-list", children: dayBlocks.map((b) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { "data-row": b.kind === "custom" ? b.id : void 0, "data-project": b.kind === "task" && !!tasksById.get(b.source)?.project || void 0, style: b.kind === "task" ? paint(projectsById.get(tasksById.get(b.source)?.project || "")) : void 0, onClick: () => openBooking({ day: day2, block: b.id }), children: [
                   b.fixed ? mx(LockIcon, { size: 15, className: "mx-lock", "aria-label": "Fixed" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Clock3, { size: 15 }),
                   /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("span", { children: [
                     clock(b.start),
@@ -23693,6 +23899,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
               /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { type: "button", onClick: () => dateSet(realDay()), children: "Use today" })
             ] })
           ] }),
+          mx(MxAiSettings),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { className: "suite-settings-group", "data-suite-group": "backup", children: [
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: "Backup and restore" }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "suite-settings-note", children: "Your plan is saved in this browser only. Back up to keep a copy. Restore takes a Meridian backup or the plan file from the old ChatGPT version and replaces your plan. Add from file puts new items beside what you have." }),
