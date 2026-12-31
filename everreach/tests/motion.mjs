@@ -181,3 +181,29 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
   }
   console.log('Habits and cheers passed')
 }
+{
+  // A warning shows in full however far a creature's breathing is offset.
+  for(const offset of [0,2.7,7.9]){
+    const m=makeBeast(0,0,true,'Cairnmaw'),body=m.userData.rig.body
+    pose(m,30,false,0,-1,0,0,0,{offset});const rest=body.rotation.x
+    m.userData.stance={kind:'brace',start:30,length:1.55}
+    pose(m,30.8,false,0,-1,0,0,0,{offset});assert.ok(body.rotation.x-rest>.2,'brace at offset '+offset)
+  }
+  // The archer's last shot is drawn low with both boots on the ground.
+  for(const simple of [false,true]){
+    const m=makeHero({cls:2,simple})
+    for(const p of [0,.2,.4,.5,.6,.8]){
+      pose(m,9,false,p,0,0,0,2);m.updateMatrixWorld(true)
+      const low=Math.min(...m.userData.rig.limbs.map(l=>new Box3().setFromObject(l.ankle||l.leg,true).min.y))
+      assert.ok(low>-.09,`boot ${low} under ground at ${p}, simple ${simple}`)
+    }
+  }
+  // A cheer asked for during a habit takes over without a snap.
+  const m=makeHero({cls:0}),f=m.userData.rig;m.userData.idles=true
+  let t=40,arm=f.limbs[0].arm,last,most=0
+  const step=()=>{t+=1/60;pose(m,t,false);if(last)most=Math.max(most,last.angleTo(arm.quaternion));last=arm.quaternion.clone()}
+  while(f.rest?.kind!=='heft'||f.rest.w<.9)step()
+  m.userData.gesture={kind:'triumph',start:t,length:1.9};for(let i=0;i<70;i++)step()
+  assert.equal(f.rest.kind,'triumph');assert.ok(f.rest.w>.9&&most<.3,'handover turned '+most)
+  console.log('Warnings, planted draw and gesture handover passed')
+}

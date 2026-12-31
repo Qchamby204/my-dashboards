@@ -17,6 +17,7 @@ import {setDial} from './sunvale.js'
 import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
 import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
+import {keeperFight} from './keeperfights.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
@@ -24,7 +25,7 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=6f7d9bd5828d'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8e9d6d1c1161'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
@@ -220,7 +221,7 @@ function startHero(h,fresh=false){
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
 function cinematic(i,end){
- setUI('movie');movieTime=0
+ setUI('movie');movieTime=0;if(model)model.userData.gesture=null
  html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i]+'</div><h2>'+chapter[i]+'</h2><p class="story">'+(end?closing[i]+(remembered(p,i)?'<br><br>'+remembered(p,i):''):story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
  movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Wolves at the gate','Drive the pack out of Sunvale.',2850)}
 }
@@ -244,6 +245,7 @@ function animatePreview(dt){
  camera.position.set(a.x,a.y+1.51,a.z+d);camera.lookAt(a.x,a.y+(port?-.78:preview.height*.402),a.z)
 }
 function animateMovie(dt){
+ model.userData.idles=false
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
@@ -375,6 +377,8 @@ const tale=new Tale({
  name:i=>chapter[i],guide:i=>courier[i],beast:i=>beasts[i],kind:i=>kinds[i],level:i=>cl(p.level,levels[i],levels[i+1]-1),save:()=>save()
 })
 let fallTime=0, lastCrit=false, met=0
+// A guard, potion or self-cast pose is given time to read before the next swing.
+function gathering(){const d=model.userData.dance;return !!d&&d.action>2&&t<d.start+d.length*.75}
 function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
  const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
@@ -385,7 +389,7 @@ function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
- pose(m,t+offset,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll})
+ pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){
  const m=who===p?model:who.m
@@ -510,6 +514,15 @@ function clearUnits(){
  effects=[];entities=[];near=[];friends=[];markers=[];target=null;looting=null;approach=false;queued=0;html('#labels','');html('#notice','');text('#telegraph','');text('#shieldTime','');display('target',false);display('use',false)
 }
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
+// Lend a keeper's own fight the game's combat, ground and sound.
+const arena={
+ get p(){return p},get t(){return t},get scene(){return scene},ground,evading,damage,move,remove,announce,
+ random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
+ strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
+ shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
+ windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:true,boss:true,pattern,length}),
+ burst:(x,z,scale,hue)=>{const o=new T.Vector3(x,ground(x,z)+.33,z);spells.event({origin:o,target:o,hue,height:.46,action:2,start:t,land:t,end:t+.74,scale,enemy:true})}
+}
 function unit(a){
  let b={...a,baseX:a.x,baseZ:a.z,v:Math.random()*8,active:false,next:0,wait:0,afraid:0}
  if(a.enemy){
@@ -519,6 +532,7 @@ function unit(a){
   b.bigAt=t+4+Math.random()*4
  }
  if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
+ if(b.boss&&b.enemy&&!b.script)b.script=keeperFight(b,arena)
  entities.push(b);if(b.ally){friends.push(b);outfit(b,st.maxHp)};if(b.poi)markers.push(b)
  return b
 }
@@ -821,7 +835,7 @@ function kill(e){
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++;if(e.boss)cheer(.9);if(!run)living.slain(e)
+ retire(e);p.kills++;if(e.boss&&(!run||run.crawl))cheer(.9);if(!run)living.slain(e)
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -925,7 +939,7 @@ function spawnWave(){
  announce(mode==='Dungeon'?ruins[i]:mode==='Vault'?shrineNames[i]:mode+' · Tier '+tier,(solo?'Solo':'Party ready')+' · Wave '+(wave+1)+' of '+total)
 }
 function victory(){
- const {i,mode,tier}=run;run.done=true;cheer()
+ const {i,mode,tier}=run;run.done=true
  p.wins[mode]=(p.wins[mode]||0)+1
  p.hp=st.maxHp;let item,more=''
  if(mode==='Vault'){
@@ -1293,8 +1307,9 @@ function uiTick(){
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
  const warning=near.find(e=>e.zone)
- text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
- $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
+ const winded=!warning&&near.find(e=>e.winded>t&&e.active)
+ text('#telegraph',winded?winded.name+' is winded · Strike now':warning?warning.warn&&warning.warn+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:'')||['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
+ $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
@@ -1403,7 +1418,7 @@ function stepPlay(dt){
   }else{
    approach=false
    if(queued&&t>=castLock){let k=queued;queued=0;cast(k)}
-   if(target&&auto<=t&&t>=hitTime){auto=t+(p.cls===3?1:1.42)*(1-fight.haste);playerAttack(target,0)}
+   if(target&&auto<=t&&t>=hitTime&&!gathering()){auto=t+(p.cls===3?1:1.42)*(1-fight.haste);playerAttack(target,0)}
   }
  }
  if(ui!=='play')return
@@ -1414,7 +1429,7 @@ function stepPlay(dt){
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
- model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ model.userData.idles=!held();model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  if(!run)living.step(dt)
  for(const e of near){
