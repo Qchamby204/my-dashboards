@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
 import {SoftwareRenderer} from './software.js';
+import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
 // The collection holds one copy of each appearance. Equipment and inventory hold distinct rolls.
@@ -23,7 +24,16 @@ const tierName=(p,t)=>orders[t-1]+' '+titles[p.cls];
 const price=i=>Math.max(1,Math.round(i.ilvl*.3*(1+i.rarity)));
 const isArm=s=>s!=='weapon';
 const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier;
-function make(p,{level=p.level,tier=0,rarity,slot}={}){
+// A relic grows with its owner. At 60 it can match the armour tier the hero has reached.
+const relicLevel=p=>p.level<60?p.level+16:75+p.maxTier*10;
+const temperCost=p=>p.level<60?30*p.level:1800+500*p.maxTier;
+function make(p,{level=p.level,tier=0,rarity,slot,relic}={}){
+  if(relic){
+    const r=relics[relic],item={tier:0,level:p.level,rarity:3,slot:r.slot,name:r.n,ilvl:p.level<60?Math.min(p.level,level)+16:relicLevel(p),relic};
+    p.collection[styleID(item)]??={...item};
+    p.relics??=[];if(!p.relics.includes(relic))p.relics.push(relic);
+    return item;
+  }
   level=Math.max(1,Math.min(60,Math.floor(level)));
   if(tier){rarity=3;level=60}
   if(rarity==null){const r=Math.random();rarity=r<.004?3:r<.044?2:r<.34?1:0}
@@ -182,11 +192,11 @@ const field=(a,b=[])=>Object.keys(a).map((k,j)=>{
  const diff=(!d||(pct&&Math.abs(d)<.0005))?'':'<em class="'+(d>0?'gain':'loss')+'">'+(d>0?'+':'')+(pct?+(d*100).toFixed(1)+'%':d)+'</em>';
  return '<span>'+ico(['weapon','health','defence','haste','crit','score'][j])+['Power','Health','Defence','Haste','Critical','Score'][j]+'<b>'+(pct?+(x*100).toFixed(1)+'%':x)+diff+'</b></span>'
 }).join('');
-const label=i=>(i.tier?'T'+i.tier+' · ':'')+ranks[i.rarity]+' · '+cap(i.slot)+' · iLvl '+i.ilvl;
+const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.rarity]+' · '+cap(i.slot)+' · iLvl '+i.ilvl;
 const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small></span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
-const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':'')+desc(v)+'</div>').join('')+'</div>';
+const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t:i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){
@@ -197,6 +207,7 @@ export function gearPanel(el,p,tab,onChange){
   const listed=()=>p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||i.slot===filter).reverse();
   const spare=i=>i.rarity<2&&i.ilvl<=(p.gear[i.slot]?.ilvl||0);
   const pageSize=30;
+  const spareTier=i=>i.tier&&[...p.inventory,...Object.values(p.gear)].filter(o=>o.tier===i.tier&&o.slot===i.slot).length>1;
   function markProgress(){
     const part=root.firstElementChild,active=part.querySelector('.g-row.active');
     part.scrollTop=active?Math.max(0,active.offsetTop-60):0
@@ -240,12 +251,16 @@ export function gearPanel(el,p,tab,onChange){
     if(pick){
       right='<div class="g-row g-detail" style="--tone:'+rareColour[pick.rarity]+'">'+row(p,pick,slot)+'</div>';
       if(bag){
-        right+='<div class="g-actions">'+button('equip','Equip','primary')+(pick.rarity===4?'<small class="g-gold">Legendary · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm sale ':'Sell ')+gold(price(pick))))+'</div>';
+        right+='<div class="g-actions">'+button('equip','Equip','primary')+(pick.rarity===4?'<small class="g-gold">Legendary · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick))))+'</div>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
       }else right+='<div class="g-actions">'+button('style','Appearance'+(p.transmog[slot]?' · Active':''))+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
-    if(pick?.rarity===4)right+='<p class="g-gold">'+desc(legends[p.cls][1])+'</p>';
+    if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
+    if(pick?.relic){
+      right+='<p class="g-power">'+relics[pick.relic].t+'</p>';
+      if(pick.ilvl<relicLevel(p))right+=button('temper',(confirm==='temper'?'Confirm: ':'')+'Temper to iLvl '+relicLevel(p)+' for '+gold(temperCost(p)),'',p.gold<temperCost(p));
+    }
     if(pick?.tier){
       let n=countTier(p,pick.tier);
       if(bag&&equipped?.tier!==pick.tier)n++;
@@ -282,8 +297,16 @@ export function gearPanel(el,p,tab,onChange){
     }).join('');
     const right='<div class="g-collection"><h4 style="color:'+colours[tier-1]+'">T'+tier+' · '+tierName(p,tier)+'</h4>'+
       studio(tierName(p,tier),rack([0,1,2,7]),rack([3,4,5,6]),'Preview',colours[tier-1])+'</div>'+
-      bonuses(p,tier)+'<p>'+source+'Find pieces in tier '+tier+' Tower, Heroic, Raid or Battleground encounters and from the '+regions[tier-1]+' world boss.</p>';
+      bonuses(p,tier)+forge()+'<p>'+source+'Find pieces in tier '+tier+' Tower, Heroic, Raid or Battleground encounters and from the '+regions[tier-1]+' world boss.</p>';
     return pane(left,right);
+  }
+  // Marks turn bad luck into a choice: name the missing piece and forge it.
+  function forge(){
+    if(p.level<60||tier>p.maxTier)return '';
+    const n=p.marks||0,own=[...p.inventory,...Object.values(p.gear)];
+    const gaps=slots.slice(0,8).filter(s=>!own.some(i=>i.tier===tier&&i.slot===s));
+    return '<div class="g-forge"><h4>'+ico('star')+'Order marks · '+n+'</h4><p>'+(gaps.length?'Forge a missing piece for '+piecePrice+' marks. Earn marks from every level 60 victory and by melting duplicates.':'Every piece of this order is yours.')+'</p><div>'+
+      gaps.map(s=>button('forge:'+s,(confirm==='forge:'+s?'Confirm ':'')+cap(s),'',n<piecePrice)).join('')+'</div></div>'
   }
   function showTalents(){
     const used=spent(p),left=earned(p)-used,{kit,m}=gather(p);
@@ -356,6 +379,7 @@ export function gearPanel(el,p,tab,onChange){
         // The legendary quest completes once per hero. Keep its reward.
         if(!bag||!p.inventory[sel]||p.inventory[sel].rarity===4)return;
         if(confirm!=='sell'&&p.inventory[sel].rarity>=2){next='sell';keep=true;break}
+        if(spareTier(p.inventory[sel]))p.marks=(p.marks||0)+2;
         p.gold+=price(p.inventory[sel]); p.inventory.splice(sel,1);
         if(filter&&!listed().length)filter='';
         sel=filter?listed()[0].j:Math.min(sel,p.inventory.length-1);save=true;break;
@@ -368,6 +392,17 @@ export function gearPanel(el,p,tab,onChange){
       case 'buy':
         if(confirm!=='buy'){next='buy';keep=true;break}
         if(p.gold>=quote(p)){p.gold-=quote(p);give(p,{rarity:1,slot});bag=true;sel=p.inventory.length-1;save=true}
+        break;
+      case 'temper':{
+        const item=bag?p.inventory[sel]:p.gear[slot];keep=true;
+        if(confirm!=='temper'){next='temper';break}
+        if(item?.relic&&p.gold>=temperCost(p)&&item.ilvl<relicLevel(p)){p.gold-=temperCost(p);item.ilvl=relicLevel(p);item.level=p.level;save=true}
+        break;
+      }
+      case 'forge':
+        keep=true;
+        if(confirm!==action){next=action;break}
+        if((p.marks||0)>=piecePrice&&p.level===60&&tier<=p.maxTier){p.marks-=piecePrice;give(p,{tier,slot:arg});save=true}
         break;
       case 'style': appearance=true;break;
       case 'done': appearance=false;break;
