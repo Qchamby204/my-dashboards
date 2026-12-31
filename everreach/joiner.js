@@ -79,6 +79,8 @@ function plain({p,n,i,m}){
 const gain={UnevenBrick:[1.42,1.27,1.08],Brick:[1.4,1.26,1.06],RockTrim:[1.4,1.27,1.08],Plaster:[1.36,1.22,.98],RoundTilesGold:[1.5,1.16,.62],RoundTilesBlue:[.86,1.12,1.5],WoodTrim:[1.3,1.0,.78],WoodTrim_Wear:[1.3,1.0,.78],Trim_Furniture:[1.35,1.06,.82],Banner:[1.45,1.4,1.5],Vine:[1.5,1.7,.8]},plainGain=[1,1,1]
 // Trim and furniture are only drawn from nearby. Walls, roofs and windows always are.
 const small=/^(Barrel|Bag|Bench|Crate|Farm|Anvil|Whetstone|Weapon|Workbench|Cauldron|Table|Stool|Vase|Rope|Bucket|Scroll|Pouch|Torch|Lantern|Balcony|DoorFrame|Prop_(Vine|Brick|Crate|Support|Wooden)|WindowShutters|Roof_Support)/
+// Textures that carry most of the triangles are split finely. The rest share bigger pieces, to save draws.
+const heavy=/^(WoodTrim|RockTrim|Gold|RoundTiles|Trim_Metal|Trim_Furniture)/
 export class Joiner{
  constructor(kit,ground,cell=36){
   this.kit=kit;this.ground=ground;this.cell=cell;this.piles=new Map()
@@ -89,7 +91,7 @@ export class Joiner{
  frame(x,y,z,a=0,s=1){this.at.makeRotationY(a).scale(this.v.set(s,s,s)).setPosition(x,y,z);this.x=x;this.z=z;return this}
  spot(x,y,z){return this.v.set(x,y,z).applyMatrix4(this.at)}
  pile(m,fine=false){
-  const c=fine?this.cell*.6:this.cell,id=m+'/'+floor(this.x/c)+'/'+floor(this.z/c)+fine
+  const c=(fine?this.cell*.7:this.cell)*(heavy.test(m)?1:2.5),id=m+'/'+floor(this.x/c)+'/'+floor(this.z/c)+fine
   if(!this.piles.has(id))this.piles.set(id,{m,fine,p:[],n:[],u:[],c:[],i:[],far:[]})
   return this.piles.get(id)
  }
@@ -100,7 +102,7 @@ export class Joiner{
   const e=m.elements,flip=a*b*c<0,tone=tint?new T.Color(tint):this.tone
   for(const o of list){
    if(only&&o.m!==only||skip===o.m)continue
-   const pile=this.pile(this.swap[o.m]||o.m,small.test(name)),base=pile.p.length/3,[gr,gg,gb]=gain[this.swap[o.m]||o.m]||plainGain
+   const pile=this.pile(this.swap[o.m]||o.m,max(a,b,c)<2.8&&(small.test(name)||o.m==='WoodTrim'&&name.startsWith('Window_'))),base=pile.p.length/3,[gr,gg,gb]=gain[this.swap[o.m]||o.m]||plainGain
    for(let k=0;k<o.p.length;k+=3){
     const X=o.p[k],Y=o.p[k+1],Z=o.p[k+2],px=e[0]*X+e[4]*Y+e[8]*Z+e[12],py=e[1]*X+e[5]*Y+e[9]*Z+e[13],pz=e[2]*X+e[6]*Y+e[10]*Z+e[14]
     pile.p.push(px,py,pz)
@@ -158,17 +160,17 @@ export class Joiner{
 
 // Call a few times a second with the camera's position.
 export function thin(group,at,level=1){
- const reach=[26,44,62][level]
+ const reach=[16,32,50][level]
  for(const m of group.children){
   const s=m.geometry.boundingSphere;if(!s||m.userData.fine===undefined)continue
   const d=hypot(s.center.x-at.x,s.center.z-at.z)-s.radius*.6
   if(m.userData.fine)m.visible=d<reach
-  {const want=d<(m.userData.fine?reach*.2:reach*.35)?m.userData.full:m.userData.light;if(m.geometry.index!==want)m.geometry.setIndex(want)}
+  {const want=d<(level?m.userData.fine?reach*.2:reach*.35:3)?m.userData.full:m.userData.light;if(m.geometry.index!==want)m.geometry.setIndex(want)}
  }
 }
 // Many copies of a few plants. Near ones are drawn in full and far ones light.
 export class Grove{
- constructor(kit,scene,spots,{near=28,far=150}={}){
+ constructor(kit,scene,spots,{near=26,far=130}={}){
   this.near=near;this.far=far;this.kinds=new Map();this.group=new T.Group();scene.add(this.group);this.last=null
   const e=new T.Euler(),q=new T.Quaternion()
   for(const s of spots){

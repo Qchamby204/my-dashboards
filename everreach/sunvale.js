@@ -502,7 +502,7 @@ export function buildSunvale(kit,p){
         cobble(x,z,.43,.43,ray?mix(gold,cream,.35):j===9||j===3?tint(blue,1.45):mix(p[4],0xf1d2a0,range(.5,.85)));
       }
     }
-    const x=CX,z=CZ-7.4,y=height(x,z);select(x,z);block(x,z,1.75);shadow(x+.6,z+1,3.2,2.6,.62);
+    const x=CX,z=CZ-7.4,y=height(x,z);select(x,z);block(x,z,2.75);shadow(x+.6,z+1,3.2,2.6,.62);
     turn(x,y,z,[[-.5,2.1],[.3,2.05,p[4],0],[.34,1.75,cream,0],[.66,1.7,tint(p[4],1.2),0],[.7,1.4,brass],[1.25,.95,cream,0,1.15],[1.4,1.1,gold],[1.55,.6,slate,0],[1.6,0,slate]],12,PI/12);
     for(const s of [-1,1]){line([x+s*.42,y+1.4,z],[x+s*1.35,y+2.9,z],.24,brass,255);part(oct,x+s*.95,y+1.75,z+.4,.2,.3,.2,gold,0,0,0,1.3)}
     // Fallen gnomon, sheared off the night the sun broke.
