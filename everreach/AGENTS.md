@@ -59,7 +59,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | How those screens look | `activities.css` and `panelart.js`. Pictures come from `trades.webp` and `fish.webp`, made by `tools/blender/sheets.py` |
 | The Hall of Echoes raid, its four bosses and the Loose Voice | `echoes.js`; bodies in `beasts.js`, made with `tools/blender/echoes.py` |
 | Boats, jumping fish and footprints | `incidental.js` |
-| Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
+| Landscape, interiors, landmarks and regional objectives | `world.js`, `landmarks.js`, `contracts.js` |
+| Level 60 places: Tower rooms and climb; Battleground valley and flags; Vaults, short Raid court and Sunvale Heroic | `spires.js`, `spire.js`; `field.js`, `strife.js`; `courts.js`. All are drawn with `halls.js`. Keep solid pieces in `courts.js` outside 17 metres |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
 | Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |

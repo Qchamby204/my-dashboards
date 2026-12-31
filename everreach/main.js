@@ -61,7 +61,7 @@ import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from 
 import {gearPowers,relicDrop,keeperTable,omenTable,omenRelic,strayRelic,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
-import {buildArena} from './arena.js'
+import {openCourt,within} from './courts.js'
 import {climb,floors} from './spire.js'
 import {muster} from './strife.js'
 import {gems} from './halls.js'
@@ -1069,7 +1069,7 @@ function launch(mode,solo,route,deep=false){
  if(mode==='Heroic'&&i)return enterDelve(deep)
  if(mode==='Tower')return enterSpire(deep)
  if(mode==='Battleground')return enterField()
- scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
+ scene=new T.Scene();run.tick=openCourt(scene,mode==='Vault'?i:mode==='Raid'?8:9,{hue:gems[tier-1],tier,region:i,plain:renderer instanceof SoftwareRenderer,hero:()=>p,detail:()=>budget.detail(quality)});dressScene(scene,false)
  p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
 }
@@ -1833,7 +1833,7 @@ function stepPlay(dt){
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
  // Come forward when a building stands behind the hero. Move in fast and back out slowly.
- const room=crawl?crawl.pull(p,p.x+bx,p.z+bz):run||Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
+ const room=crawl?crawl.pull(p,p.x+bx,p.z+bz):run?within(p,p.x+bx,p.z+bz):Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
  pullIn+=(room-pullIn)*(crawl&&room<pullIn?1:1-Math.exp(-dt*(room<pullIn?16:2.6)))
  const cx=p.x+bx*pullIn,cz=p.z+bz*pullIn,cy=Math.max(camY+1.62+Math.sin(a)*reach*(.45+.55*pullIn)+(1-pullIn)*.75,ground(cx,cz)+1.2)
  camera.position.set(cx,cy,cz)
