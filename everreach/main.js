@@ -468,6 +468,7 @@ function advanceCombat(){
    const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
    if(far>.05)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far})
   }
+  lastCrit=false
   if(death||ui!=='play'||screen)return
  }
 }
@@ -1416,7 +1417,7 @@ function stepPlay(dt){
   e.m.position.set(e.x,h,e.z)
   if(e.wisp)e.m.position.y+=.25*Math.sin(t*2.2)
   // Faces come alive within speaking distance, one new face per frame.
-  if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
+  if(e.m.userData.meet&&met!==frame&&e.m.userData.meet(quality>0&&dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.face!=null&&!e.look){e.m.rotation.y=e.face;animateActor(e.m,walk,e.v)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
@@ -1662,7 +1663,7 @@ doc.addEventListener('click',e=>{
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
   case 'wear':wearBoon();break
-  case 'dodge':dodge();break
+  case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'companions':{
    if(run)break
    p.fieldParty=!p.fieldParty

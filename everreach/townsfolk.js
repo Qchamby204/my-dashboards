@@ -89,9 +89,10 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer')}),{limbs,body}=m.userData.rig
+  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{},town:e.i,trade:{smith:'smith',guard:'warden',keeper:'baker',child:'child',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer')}),{limbs,body}=m.userData.rig
   // Trade tools come with the clothes. Some hands need something else, or nothing.
-  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon)l.weapon.visible=false
+  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.removeFromParent();l.weapon=null}
+  // A hidden tool would still cast a shadow, so it leaves the hand.
   const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='keeper')hold(broom())

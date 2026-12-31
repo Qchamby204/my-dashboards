@@ -70,7 +70,7 @@ export function figureMaterial(){
     int magic=int((1.-vFinish.w)*12.75+.5);
     if(magic>0){
       float n=grit(vec3(vFigure.x*13.,vFigure.y*6.-figureClock*1.5,vFigure.z*13.));
-      float thread=smoothstep(.09,.0,abs(n-.5))*(.35+.65*grit(vFigure*4.+figureClock*.35));
+      float thread=(1.-smoothstep(0.,.09,abs(n-.5)))*(.35+.65*grit(vFigure*4.+figureClock*.35));
       float pass=fract(vFigure.y*.42-figureClock*.31)-.5;
       outgoingLight+=charm[min(magic,8)]*(thread*.62+exp(-pass*pass*170.)*.55)*(1.-inner*.7);
     }

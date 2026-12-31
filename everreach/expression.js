@@ -12,7 +12,8 @@ export function faceOf(mesh,marks){
     for(let i=1;i<base.length;i+=3){low=min(low,base[i]);high=max(high,base[i])}
     parts.push({kind,side,from:from*3,base,low,high})
   }
-  return {attr,parts,now:[0,0,0,0,0],goal:[0,0,0,0,0],drawn:[0,0,0,0,0],time:0,seed:Math.random()*40}
+  const first=min(...parts.map(q=>q.from)),last=max(...parts.map(q=>q.from+q.base.length))
+  return {attr,parts,first,last,now:[0,0,0,0,0],goal:[0,0,0,0,0],drawn:[0,0,0,0,0],time:0,seed:Math.random()*40}
 }
 
 // How far each row drops as the mouth opens: lips, the dark between, the shine.
@@ -43,6 +44,8 @@ function shape(face){
       dst[from+i]=x;dst[from+i+1]=y;dst[from+i+2]=z
     }
   }
+  // Send only the stretch of the head that holds the face.
+  face.attr.clearUpdateRanges();face.attr.addUpdateRange(face.first,face.last-face.first)
   face.attr.needsUpdate=true
 }
 

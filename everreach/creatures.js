@@ -181,3 +181,42 @@ export function cairnmaw(tools,rig){
   rig.scale.setScalar(2.36)
   return {body,head,jaw:jaw.node,tail:tail.node,legs,shard:shard.node,stone:true}
 }
+
+// What each land does to the animals that live on it. Grown onto the shared
+// frames, so a boar from the copper hills never passes for one from the rift.
+export function growth({part,lock},body,head,region,kind){
+  const many=(n,f)=>{for(let j=0;j<n;j++)for(const s of signs)f(j,s)}
+  if(region===1){
+    const wire=dye('#e08a45',METAL),green=dye('#58a892',HIDE)
+    many(5,(j,s)=>{const z=.36-j*.15,y=.33-.02*j;body.sweep([[.09*s,y,z,.022],[.2*s,y+.16,z-.05,.017],[.23*s,y+.3+.05*(j%2),z-.17,.011],[.17*s,y+.36,z-.3,0]],[green,wire,wire],5)})
+    many(3,(j,s)=>body.sweep([[.05*s,.34,.32-j*.24,.02],[.27*s,.2,.3-j*.24,.028],[.33*s,-.02,.29-j*.24,.024],[.24*s,-.2,.3-j*.24,0]],j%2?green:wire,5))
+    for(const s of signs)head.loft(.0,0,0,[[-.03,.05],[.03,.05]].map(q=>[q[0]+.02,q[1],q[1],.17*s,.33]),wire,7)
+  }else if(region===2){
+    const ice=dye('#a9e4ff',[.6,0,.1]),snow=dye('#eef8ff',FUR)
+    many(5,(j,s)=>{const z=.36-j*.19,y=.3-.02*j,L=.34-.03*j;body.beam(.07*s,y,z,(.11+.02*j)*s,y+L*.55,z-.1,.055,.045,shade(ice,.72),.05,5);body.spike((.105+.02*j)*s,y+L*.52,z-.095,(.15+.03*j)*s,y+L*1.15,z-.24,.05,snow,.045,5)})
+    many(4,(j,s)=>lock(body,[[.12*s,.29,.3-j*.2,.09],[.25*s,.22,.26-j*.2,.11],[.31*s,.06,.2-j*.2,.06],[.31*s,-.08,.15-j*.2,0]],shade(snow,.8+.08*j),5))
+    many(3,(j,s)=>head.spike(.1*s,-.17,.36-j*.09,.105*s,-.3-.03*(j%2),.35-j*.09,.018,ice,.018,4))
+  }else if(region===5){
+    const vine=dye('#4f7a34',HIDE),cap=dye('#57c7c0',CLOTH),pale=dye('#e9e3c4',CLOTH),bud=dye('#d5578f',CLOTH),lit=dye('#b7ff6a',GLOW)
+    many(2,(j,s)=>briar(body,[[.06*s,.33,.4-j*.5],[.24*s,.24,.28-j*.5],[.3*s,.02,.18-j*.45],[.22*s,-.18,.05-j*.4]],.026,1))
+    many(4,(j,s)=>body.sweep([[.08*s,.3,.3-j*.2,.01],[.24*s,.42,.24-j*.2,.075,.014],[.38*s,.36,.14-j*.2,0]],shade(vine,1+.25*(j%2)),4))
+    for(let j=0;j<4;j++){const x=(j%2?1:-1)*.1,z=.18-j*.18,h=.12+.05*(j%3);body.beam(x,.24,z,x*1.3,.32+h,z-.04,.026,.02,pale,.026,6);body.loft(x*1.3,.32+h,z-.04,[[-.02,.03,.03],[-.012,.1,.1],[.03,.085,.085],[.065,0]],[lit,cap,shade(cap,1.2)],8)}
+    for(const s of signs)head.gem(.16*s,.17,.02,.055,.055,bud,.05)
+  }else if(region===6){
+    const crust=dye('#2b2228',rock),lava=dye('#ff6a14',GLOW)
+    many(5,(j,s)=>{const z=.36-j*.19;body.beam(.05*s,.33-.02*j,z,.27*s,.2,z-.03,.09,.075,shade(crust,1+.3*(j%2)),.075,5);body.sweep([[.03*s,.36-.02*j,z-.09,.012],[.2*s,.3,z-.1,.02],[.31*s,.1,z-.09,.016],[.3*s,-.06,z-.06,0]],lava,4)})
+    for(let j=0;j<4;j++){const z=.3-j*.2;body.beam(0,.3,z,(j%2?.05:-.05),.52-.03*j,z-.08,.075,.05,crust,.07,6);body.gem(j%2?.05:-.05,.53-.03*j,z-.08,.045,.03,lava,.045)}
+    for(const s of signs)head.sweep([[.05*s,.13,.2,.0],[.13*s,.1,.17,.016],[.2*s,.0,.06,.014],[.2*s,-.1,.0,0]],lava,4)
+  }else if(region===3&&kind===3){
+    const shard=dye('#f07cff',GLOW),deep=dye('#7a3fd0',[.5,0,.05])
+    many(3,(j,s)=>{body.beam((.12+.12*j)*s,.5,-.2,(.2+.2*j)*s,.86-.1*j,-.36,.085,.07,deep,.08,5);body.spike((.19+.19*j)*s,.84-.1*j,-.35,(.26+.26*j)*s,1.14-.16*j,-.48,.075,shard,.07,5)})
+  }else if(region===7&&kind===3){
+    // Overlapping scales of brass and a small sun carried on the back.
+    const brass=dye('#f3bd48',METAL),sun=dye('#6af0ff',GLOW),blue=dye('#2f68b5',[.5,0,.05])
+    for(let r=0;r<3;r++)for(let j=-3;j<=3;j++)body.sweep([[j*.12+(r%2)*.06,.62-r*.12,.27-abs2(j)*.03,.03],[j*.125+(r%2)*.06,.53-r*.12,.35-abs2(j)*.035,.07,.02],[j*.125+(r%2)*.06,.43-r*.12,.34-abs2(j)*.035,0]],(r+j)%2?brass:blue,5)
+    body.gem(0,.37,.41,.09,.11,sun,.04)
+    for(let i=0;i<12;i++){const q=i*tau/12,L=i%2?.5:.66;body.spike(.27*sin(q),.62+.27*cos(q),-.33,L*sin(q),.62+L*cos(q),-.38,.06,i%2?sun:brass,.025,4)}
+    body.sweep(Array.from({length:13},(_,i)=>[.29*sin(i*tau/12),.62+.29*cos(i*tau/12),-.33,.035]),brass,5)
+  }
+}
+const abs2=j=>j*j*.35
