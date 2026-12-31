@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3,Box3} from '../three.js'
 import {makeHero,makeBeast} from '../models.js'
 import {pose} from '../motion.js'
+import {trades} from '../villagers.js'
 
 let samples=0
 function verify(model,label){
@@ -109,4 +110,26 @@ for(const simple of [false,true]){
   }
   for(let kind=0;kind<5;kind++)verify(makeBeast(kind,kind,!simple),'beast '+kind+' boss '+!simple)
 }
+{
+  // Animals of one litter share vertices, never a stride.
+  const pack=[0,1,2,3].map(i=>{const m=makeBeast(0,0);m.position.x=i*3;return m})
+  assert.equal(new Set(pack.map(m=>m.userData.rig.flow)).size,4)
+  for(const m of pack)pose(m,5,true)
+  const start=pack.map(m=>m.userData.rig.flow.phase)
+  for(let i=1;i<=60;i++)for(const m of pack){m.position.z+=3.4/60;pose(m,5+i/60,true)}
+  pack.forEach((m,i)=>{const gone=m.userData.rig.flow.phase-start[i];assert.ok(gone>9&&gone<14,'pack stride '+gone)})
+}
 console.log('Motion passed for 9 classes and 5 creature types at both detail levels,',samples,'attack frames')
+{
+  // Townspeople share every pose, and trade a plain head for a living face.
+  for(const trade of trades){
+    const m=makeHero({race:1,trade}),f=m.userData.rig
+    assert.equal(f.trade,trade);assert.ok(!f.face)
+    assert.ok(m.userData.meet(true));assert.ok(!m.userData.meet(true));assert.ok(f.face)
+    pose(m,2,false);for(let i=1;i<40;i++)pose(m,2+i*.06,i>20,i/40,0)
+    for(const v of f.face.attr.array)assert.ok(Number.isFinite(v))
+    pose(m,5,false,0,-1,0,.8);assert.ok(f.face.now[0]>.9,'eyes close on defeat')
+    m.userData.meet(false);assert.ok(!f.face);pose(m,6,true)
+  }
+  console.log('Townspeople and faces passed')
+}

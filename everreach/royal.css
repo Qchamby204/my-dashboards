@@ -272,6 +272,9 @@ body{-webkit-touch-callout:none}
 .lefty .ability:nth-child(5){left:calc(var(--ab)*3.01)}
 .lefty #coach.at-move{left:auto;right:calc(var(--R) + 6px)}
 .lefty #coach.at-attack,.lefty #coach.at-skill{right:auto;left:var(--L)}
+.lefty .ability:nth-child(6){left:calc(var(--ab)*2.45)}
+.lefty .ability:nth-child(7){left:calc(var(--ab)*2.02)}
+.lefty .ability:nth-child(8){left:calc(var(--ab)*.95)}
 /* Large text and buttons. */
 .large #hud{--ab:clamp(50px,14vh,88px)}
 .large #objective,.large #objective b,.large .unitInfo>b,.large #target b{font-size:16px}
@@ -285,5 +288,5 @@ body{-webkit-touch-callout:none}
 .calm .embers,.calm .embers i{display:none}
 .calm .ability.lit:before,.calm .hit,.calm #notice:not(:empty),.calm #coach,.calm #arrival i:before{animation:none}
 @media(orientation:portrait){#notice{top:39%;font-size:22px}}
-.lefty #dodge{right:auto;left:calc(var(--L) + var(--ab)*3.66)}
+.lefty #dodge{right:auto;left:calc(var(--L) + var(--ab)*3.56)}
 #combat .ability:nth-child(2):after{inset:-3px}

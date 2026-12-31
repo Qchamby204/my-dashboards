@@ -8,7 +8,7 @@ const code=readFileSync('./main.js','utf8').split("doc.addEventListener('click'"
 const start=code.indexOf('const $=')
 const run=setup+`
 let choice=0,said=[]
-dialog=(name,body)=>{said.push(name);if(body.includes('tale-'))tale.pick(choice)}
+speak=(e,scene)=>{assert(e,'nobody to speak');for(const l of scene.lines)assert(l.length<230,l);said.push(scene.name);scene.choices[scene.choices.length>1?choice:0][1]()}
 // Walk like a player: straight at the marker, around what blocks it, and into the fight that is waiting.
 let best=99,stall=0,goalAt=''
 function toward(o,stop=1.2){
@@ -33,7 +33,7 @@ function doStep(i){
   if(type==='talk'||type==='choice'&&o.guide){const g=entities.find(e=>e.i===i&&e.poi==='guide');p.x=g.x+1;p.z=g.z+1;updateNear();looting=g;interact();step();continue}
   if(type==='kill'){const e=near.find(e=>e.name===beasts[i]&&!e.wait)||entities.find(e=>e.name===beasts[i]&&e.i===i&&!e.wait&&!e.dead);hop(e);updateNear();if(!target)select(e);fightOrStep();continue}
   if(type==='listen'){const a=tale.h.spot(i,...o.at[chapterState(p,i).n]);hop(a);if(!fightOrStep())toward(a,.5);continue}
-  if(type==='duel'){const e=tale.foes.find(e=>e.duel);assert(e,'no duellist');hop(e);updateNear();if(!target)select(e);fightOrStep();continue}
+  if(type==='duel'){const e=tale.foes.find(e=>e.rival);assert(e,'no duellist');hop(e);updateNear();if(!target)select(e);fightOrStep();continue}
   if(type==='hold'){const e=tale.props[0];if(e){hop(e);if(!fightOrStep())toward(e)}else step();continue}
   if(type==='order'){hop(tale.props[0]);if(fightOrStep())continue;const e=tale.props[tale.on.seq[tale.on.got]];p.x=e.x+1;p.z=e.z;looting=e;interact();continue}
   if(type==='align'){hop(tale.props[0]);if(fightOrStep())continue;const e=tale.props.find(e=>e.j<9&&e.turn);p.x=e.x+1;p.z=e.z;looting=e;interact();continue}

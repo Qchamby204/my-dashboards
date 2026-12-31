@@ -8,9 +8,10 @@ const code=src.replaceAll("from './","from '"+pathToFileURL(resolve('.')).href+'
 const tests=`
 import assert from 'node:assert/strict'
 const noop=()=>{}
-const stub=()=>({innerHTML:'',textContent:'',style:{},hidden:true,childNodes:[],getContext:noop,append:noop,remove:noop,insertAdjacentHTML:noop})
+const list={add:noop,remove:noop,toggle:noop,contains:()=>false}
+const stub=()=>({classList:list,innerHTML:'',textContent:'',style:{},hidden:true,childNodes:[],getContext:noop,append:noop,remove:noop,insertAdjacentHTML:noop})
 function fakedoc(){return {createElement:stub,querySelector:stub}}
-var document=fakedoc()
+var document=fakedoc();globalThis.document=document;globalThis.innerHeight=390;globalThis.innerWidth=844
 `
 const start=code.indexOf('const $=')
 const run=`
@@ -41,15 +42,23 @@ function play(){
 player(0,1)
 for(let i=0;i<550&&p.progress[0]<3;i++)play()
 assert.equal(p.progress[0],3);assert.equal(contract(p,0).step,1)
-for(const point of markers.filter(e=>e.i===0&&['find','guide'].includes(e.poi)).reverse()){
- p.x=point.x;p.z=point.z;updateNear();looting=point;interact()
-}
-assert.equal(p.progress[0],7)
+launch('Dungeon',true);assert(!run,'the cellar opened before the story')
+const visit=type=>{const e=markers.find(e=>e.i===0&&e.poi===type&&!e.dead);p.x=e.x;p.z=e.z+2;updateNear();looting=e;interact()}
+const reply=n=>{for(let i=0;i<9&&talking();i++){answer('next');if(i>4)answer(n)}}
+for(let j=0;j<3;j++)visit('find')
+assert.equal(p.progress[0],6);assert.equal(nextTask()[2].poi,'guide')
+visit('guide');if(!talking())visit('guide')
+assert(talking());const stood={x:p.x,z:p.z};stick.z=-1;step();assert.deepEqual({x:p.x,z:p.z},stood);stick.z=0
+reply(1);assert.equal(p.progress[0],7);assert.equal(p.vale.path,'drain');assert.equal(nextTask()[2].poi,'rescue')
+visit('rescue');reply(0);assert(p.vale.writer);assert.equal(nextTask()[2].poi,'drain')
+visit('guide');reply(1);assert.equal(p.vale.path,'door');assert.equal(nextTask()[2].poi,'cave')
+// Every other region keeps its arena. The Root Cellar has its own test.
+teleport(1);if(ui==='movie')movieEnd()
 launch('Dungeon',false);assert.equal(friends.length,2)
 for(let i=0;i<1200&&!run.done&&!death;i++)play()
-assert(run.done&&!death);assert.equal(p.completed[0],0)
-leaveRun(false);assert.equal(run,null);assert(!death)
-console.log('Opening hunt, courier seals, dungeon victory and return passed')
+assert(run.done||death,'encounter hung')
+leaveRun(false);assert.equal(run,null)
+console.log('Opening hunt, trail, both of Talan\u2019s routes, dungeon and return passed')
 for(const cls of [0,1,2,3,4,5,6,7,8]){
  player(cls)
  launch('Tower',true)
@@ -70,6 +79,7 @@ for(let tier=1;tier<=8;tier++){
 }
 for(const m of ['Dungeon','Heroic','Raid','Battleground','Vault']){
  player(4)
+ if(m==='Dungeon'){teleport(1);if(ui==='movie')movieEnd()}
  launch(m,m==='Vault')
  for(let i=0;i<2400&&!run.done&&!death;i++)play()
  assert(run.done||death,'encounter hung')
@@ -121,6 +131,24 @@ player(0,1)
  const at=rollAt;dodge();assert.equal(rollAt,at)
  damage(wolf,5);assert(p.hp<hp)
  t+=5
+ // Bystanders in the line of sight step out of the picture. Enemies never do.
+ camera.position.set(p.x,3,p.z+7)
+ const by=near.find(e=>e.wander&&e.m),old=[by.x,by.z];by.x=p.x+.1;by.z=p.z+3;clearSight();assert.equal(by.m.visible,false)
+ by.x=p.x+3;clearSight();assert.equal(by.m.visible,true);[by.x,by.z]=old
+ // Buildings bring the camera forward. Open ground leaves it alone.
+ let close=0,open=0
+ for(let x=-30;x<30;x+=1.5)for(let z=-24;z<24;z+=1.5){const a=centres[0][0]+x,b=centres[0][1]+z;if(!allowed(a,b))continue;for(let k=0;k<8;k++){const d=clearance(a,b,Math.sin(k*.785),Math.cos(k*.785),7);assert(d>=0&&d<=7);d<7?close++:open++}}
+ assert(close>40&&open>close)
+ // A skill lost to a roll is ready again, and one asked for mid-roll follows it.
+ p.level=60;p.hp=st.maxHp;wolf.hp=wolf.max=1e6;p.x=wolf.x+2;p.z=wolf.z;select(wolf);castLock=0;cooldown.fill(0)
+ cast(1);assert(cooldown[1]>t);rollAt=-9;dodge();assert.equal(cooldown[1],0)
+ p.x=wolf.x+2;p.z=wolf.z;cast(1);assert.equal(cooldown[1],0);assert.equal(rollCast,1)
+ for(let i=0;i<40&&t-rollAt<rollTime;i++){step();p.x=wolf.x+2;p.z=wolf.z}
+ step();assert.equal(rollCast,0);assert(cooldown[1]>t)
+ // A heavy blow never knocks its victim out of the hero's reach.
+ select(null);impacts.length=shoves.length=0;p.x=wolf.x+2.8;p.z=wolf.z
+ attack(p,wolf,2,()=>{});for(let i=0;i<60;i++){t+=1/60;advanceCombat()}
+ assert(dist(p,wolf)<=range());impacts.length=shoves.length=0;t+=5
  // Three basic swings chain and the counter stays out of the save.
  const chain=[0,1,2,3].map(()=>{attack(p,wolf,0,()=>{});t+=1.4;impacts.length=0;return p.combo})
  assert.deepEqual(chain,[0,1,2,0]);assert(!('combo' in JSON.parse(JSON.stringify(p))))

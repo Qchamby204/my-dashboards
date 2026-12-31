@@ -102,8 +102,8 @@ export const chapterSteps=(p,i)=>{const q=chapterState(p,i);return tales[i].step
 
 const warmth=['Silence','A whisper','A voice, faint','Close now','Right under you']
 export class Tale{
- // host: p t here() unit(o) drop(e) spot(i,x,z) beasts near() dist reward(share,o) say(title,line) speak(name,text)
- //       ask(name,text,picks) chime(k) pulse(o,colour,r) finish(i) guide(i) name(i) level(i) torch(on) save()
+ // host: p t here() unit(o) drop(e) spot(i,x,z) beasts near() dist reward(share,o) say(title,line) speak(who,name,pages,picks)
+ //       chime(name,options) pulse(o,colour,r) finish(i) guide(i) name(i) level(i) torch(on) save()
  constructor(host){this.h=host;this.clear()}
  clear(){this.i=-1;this.props=[];this.foes=[];this.on=null;this.mood='';this.zone?.remove();this.zone=null;this.fill=0;this.h.torch?.(0)}
  get q(){return this.i<0?null:chapterState(this.h.p,this.i)}
@@ -111,7 +111,7 @@ export class Tale{
  // Put the current step of a region into the world. Called whenever the hero arrives.
  place(i){
   // Enemies still fighting are left to be beaten. They fade once the hero is well away.
-  const loose=this.foes.filter(f=>f.enemy&&!f.duel&&!f.dead&&!f.wait)
+  const loose=this.foes.filter(f=>f.enemy&&!f.rival&&!f.dead&&!f.wait)
   for(const e of [...this.props,...this.foes])if(!loose.includes(e))this.h.drop(e)
   this.clear();this.loose=[...(this.loose||[]),...loose]
   if(!tales[i]||this.h.p.trial)return
@@ -135,12 +135,12 @@ export class Tale{
   if(type==='duel')this.duel(o)
  }
  foe(o,at,more={}){
-  this.foes=this.foes.filter(f=>!f.dead&&!f.wait||f.duel)
+  this.foes=this.foes.filter(f=>!f.dead&&!f.wait||f.rival)
   const e=this.h.unit({...this.h.spot(this.i,...at),i:this.i,enemy:true,tale:true,level:this.h.level(this.i),kind:o.kind??0,name:o.foe,factor:.72,force:.8,...more})
   e.active=true;this.foes.push(e);return e
  }
  duel(o){
-  const p=this.h.p,e=this.foe(o,o.at[0],{kind:null,cls:o.self?p.cls:o.cls,race:o.self?p.race:o.race,name:o.name,factor:o.factor,force:1.2,duel:true,bg:true})
+  const p=this.h.p,e=this.foe(o,o.at[0],{kind:null,cls:o.self?p.cls:o.cls,race:o.self?p.race:o.race,name:o.name,factor:o.factor,force:1.2,rival:true,bg:true})
   e.active=false
  }
  order(o){this.on={type:'order',seq:Array.from({length:o.count},(_,j)=>j).sort(()=>this.h.random()-.5),got:0,show:this.h.t+1.2,beat:0}}
@@ -155,7 +155,7 @@ export class Tale{
   const i=this.i,p=this.h.p,q=this.q,steps=tales[i].steps;if(q.s>=steps.length)return
   q.s++;q.n=0
   p.progress[i]=Math.max(p.progress[i],Math.min(7,markAt(i,q.s)))
-  this.h.chime(3);if(line)this.h.say(this.h.name(i),line)
+  this.h.chime('discover');if(line)this.h.say(this.h.name(i),line)
   this.h.reward(.85/(steps.length-1));this.place(i);this.h.save()
  }
  // The Warden and the dungeon end a chapter. `how` is 'elite' or 'dungeon'. True when it counts.
@@ -165,14 +165,14 @@ export class Tale{
   if(q.s!==last||(tales[i].steps[last][2]?.only||how)!==how)return false
   q.s++;return true
  }
- talk(i){
+ talk(i,e){
   if(i!==this.i||!this.step)return false
   const [type,,o={}]=this.step
   if(type==='talk'){
    const told=o.recall?[3,4,5].map(j=>deed(this.h.p,j)).filter(Boolean):[]
-   this.h.speak(this.h.guide(i),o.say+(told.length?'<br><br><small>'+told.join('<br>')+'</small>':''));this.next();return true
+   this.next();this.h.speak(e,this.h.guide(i),[...pages(o.say),...told]);return true
   }
-  if(type==='choice'&&o.guide){this.h.ask(this.h.guide(i),o.ask,o.picks);return true}
+  if(type==='choice'&&o.guide){this.h.speak(e,this.h.guide(i),pages(o.ask),o.picks);return true}
   return false
  }
  pick(k){
@@ -183,40 +183,40 @@ export class Tale{
  use(e){
   const [type,,o={}]=this.step||[],t=this.h.t;if(!type||e.mute||!this.props.includes(e))return
   if(type==='gather'){
-   const q=this.q,line=o.lines[bits(q.n)];q.n|=1<<e.j;this.h.chime(5);this.h.pulse(e,'#bfe9ff',2);this.gone(e)
+   const q=this.q,line=o.lines[bits(q.n)];q.n|=1<<e.j;this.h.chime('gather');this.h.pulse(e,'#bfe9ff',2);this.gone(e)
    if(bits(q.n)>=o.at.length)return this.next(line)
    this.h.say(this.h.name(this.i),line);this.h.reward(.03);this.foe(o,this.beside(e,5),{});this.h.save();return
   }
-  if(type==='trail'){this.h.chime(5);this.h.pulse(e,'#ffd58a',2);return this.part(o.lines[this.q.n],o.at.length)}
+  if(type==='trail'){this.h.chime('page');this.h.pulse(e,'#ffd58a',2);return this.part(o.lines[this.q.n],o.at.length)}
   if(type==='order'){
    const on=this.on;if(!on)return
    // Answering early cuts the demonstration short.
    if(on.beat){on.beat=0;on.got=0}
    if(on.seq[on.got]===e.j){
-    on.got++;this.h.chime(5);this.h.pulse(e,'#9dffc0',2.4);on.show=t+9
+    on.got++;this.h.chime('bell',{pitch:.8+.18*e.j});this.h.pulse(e,'#9dffc0',2.4);on.show=t+9
     if(on.got>=o.count)this.next(o.done)
    }else{
-    this.h.chime(4);this.h.pulse(e,'#ff7b62',3);on.got=0;on.beat=0;on.show=t+1.6;this.h.say(this.h.name(this.i),'Not that one. Watch again.')
+    this.h.chime('deny');this.h.pulse(e,'#ff7b62',3);on.got=0;on.beat=0;on.show=t+1.6;this.h.say(this.h.name(this.i),'Not that one. Watch again.')
     if(this.foes.filter(f=>!f.dead&&!f.wait).length<2)this.foe({foe:this.h.beast(this.i),kind:this.h.kind(this.i)},this.beside(e,6))
    }
    return
   }
-  if(type==='align'){e.turn=(e.turn+3)%4;e.face=e.answer+e.turn*Math.PI/2;this.h.chime(2);if(this.lit()>=o.at.length)this.next(o.done);return}
+  if(type==='align'){e.turn=(e.turn+3)%4;e.face=e.answer+e.turn*Math.PI/2;this.h.chime('stone');if(this.lit()>=o.at.length)this.next(o.done);return}
   if(type==='race'){
-   this.on??={type:'race',end:t+o.secs};this.h.chime(5);this.h.pulse(e,'#ff7b62',4);this.gone(e)
+   this.on??={type:'race',end:t+o.secs};this.h.chime('gather');this.h.pulse(e,'#ff7b62',4);this.gone(e)
    if(!this.props.length)return this.next(o.done)
    if(this.props.length%2)this.foe({foe:this.h.beast(this.i),kind:this.h.kind(this.i)},this.beside(e,7));return
   }
   if(type==='defend'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{still:1,look:o.look,name:o.name,sturdy:2.4});this.on={type:'defend',w,wave:0,next:t+1.5};return}
-  if(type==='escort'){this.h.speak(o.name,o.say);this.gone(e);const w=this.ward({x:e.x,z:e.z},{cls:3,race:2,tow:'wagon',name:o.name,sturdy:1.7});this.on={type:'escort',w,to:1,fresh:0};return}
-  if(type==='carry'){this.on={type:'carry',end:t+o.secs,secs:o.secs,chase:t+4};this.h.torch(1);this.h.chime(5);e.mute=1;return}
-  if(type==='choice'){this.h.ask(o.name,o.ask,o.picks)}
+  if(type==='escort'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{cls:3,race:2,tow:'wagon',name:o.name,sturdy:1.7});this.on={type:'escort',w,to:1};this.h.speak(w,o.name,pages(o.say));return}
+  if(type==='carry'){this.on={type:'carry',end:t+o.secs,secs:o.secs,chase:t+4};this.h.torch(1);this.h.chime('gather');e.mute=1;return}
+  if(type==='choice')this.h.speak(e,o.name,pages(o.ask),o.picks)
  }
  ward(at,o){const w=this.h.unit({...at,i:this.i,ally:'Ward',tale:true,...o});this.foes.push(w);return w}
  beside(e,r){const c=this.h.centre(this.i),a=this.h.random()*6.28;return [e.x-c.x+Math.sin(a)*r,e.z-c.z+Math.cos(a)*r]}
  gone(e){this.h.drop(e);this.props=this.props.filter(a=>a!==e)}
  lit(){let n=0;for(const e of this.props)if(e.j<9&&e.j===n&&e.turn===0)n++;return n}
- retry(line){this.h.chime(4);this.h.say(this.h.name(this.i),line);this.place(this.i)}
+ retry(line){this.h.chime('deny');this.h.say(this.h.name(this.i),line);this.place(this.i)}
  fell(w){
   if(w.ally!=='Ward'||!this.on)return
   this.retry(this.step[2].fail||w.name+' is overrun. Catch your breath and try again.')
@@ -225,7 +225,7 @@ export class Tale{
   if(this.i<0||e.i!==this.i||!this.step)return
   const [type,,o={}]=this.step
   if(type==='kill'&&e.name===this.h.beast(this.i)){const q=this.q;if(++q.n>=o.goal)this.next();return}
-  if(type==='duel'&&e.duel&&e.tale)this.next(o.done)
+  if(type==='duel'&&e.rival&&e.tale)this.next(o.done)
  }
  hurt(){if(this.on?.type==='carry')this.on.end-=.8}
  // The hero fell or left the area. Timed steps start over.
@@ -249,13 +249,13 @@ export class Tale{
   if(type==='listen'){
    const a=o.at[q.n],s=h.spot(this.i,...a),d=h.dist(p,s),k=d<3.4?4:d<9?3:d<17?2:d<30?1:0
    this.mood=warmth[k]
-   if(t>=(this.beat||0)&&k){this.beat=t+(o.beat?.3:.25)+d*.045;h.chime(6,1-d/34);h.pulse(p,['#6f8fc0','#7fb0e8','#a8dcff','#ffe3a0','#ffb35c'][k],1.1+k*.45)}
-   if(k===4){const e=h.unit({...s,i:this.i,poi:'tale',mute:1,look:o.look,name:o.name});(this.loose??=[]).push(e);h.chime(5);h.pulse(e,'#ffe3a0',4);const line=o.lines[q.n];this.part(line,o.at.length)}
+   if(t>=(this.beat||0)&&k){this.beat=t+(o.beat?.3:.25)+d*.045;h.chime(o.beat?'heart':'crystal',{gain:1-d/40,pitch:.7+k*.1});h.pulse(p,['#6f8fc0','#7fb0e8','#a8dcff','#ffe3a0','#ffb35c'][k],1.1+k*.45)}
+   if(k===4){const e=h.unit({...s,i:this.i,poi:'tale',mute:1,look:o.look,name:o.name});(this.loose??=[]).push(e);h.chime('gather');h.pulse(e,'#ffe3a0',4);const line=o.lines[q.n];this.part(line,o.at.length)}
    return
   }
   if(type==='order'&&on&&t>=on.show){
    if(!on.beat)on.got=0
-   const e=this.props[on.seq[on.beat]];if(e){h.pulse(e,'#ffd070',2.6);h.chime(6,.3+.7*(on.beat+1)/o.count)}
+   const e=this.props[on.seq[on.beat]];if(e){h.pulse(e,'#ffd070',2.6);h.chime('bell',{x:e.x,z:e.z,pitch:.8+.18*on.seq[on.beat]})}
    if(++on.beat>=o.count){on.beat=0;on.show=t+5}else on.show=t+.75
   }
   if(type==='align'){const n=this.lit();for(const e of this.props)if(e.j<9){e.lit=e.j<=n;h.face(e,e.face,e.lit)}else h.face(e,0,n>=o.at.length)}
@@ -269,7 +269,7 @@ export class Tale{
   if(on?.type==='escort'&&h.dist(p,on.w)>40)return this.retry(o.fail)
   if(on?.type==='carry'){
    const goal=this.props.find(e=>e.j===9),hearth=this.props.find(e=>e.j>0&&e.j<9&&!e.spent&&h.dist(p,e)<3.6)
-   if(hearth){hearth.spent=true;on.end=t+o.secs;h.chime(5);h.pulse(hearth,'#ffb35c',3)}
+   if(hearth){hearth.spent=true;on.end=t+o.secs;h.chime('gather');h.pulse(hearth,'#ffb35c',3)}
    if(h.dist(p,goal)<4.2){h.torch(0);return this.next(o.done)}
    if(t>=on.chase){on.chase=t+7;this.foe({foe:'Cinder wisp',kind:3},this.beside(p,9),{factor:.45})}
    h.torch(Math.max(.15,(on.end-t)/o.secs))
@@ -304,9 +304,11 @@ export class Tale{
    if(type==='escort'&&on){line=h.dist(p,on.w)>11?o.name+' is waiting for you':'Walk with '+o.name+' · '+(on.to-1)+'/'+(o.at.length-1);to=h.dist(p,on.w)>11?on.w:null}
    if(type==='carry'&&on){line='Reach a brazier or the forge · '+Math.max(0,Math.ceil(on.end-h.t))+' s';const goal=this.props.find(e=>e.j===9),next=near(this.props.filter(e=>e.j>0&&e.j<9&&!e.spent));to=next&&h.dist(p,goal)>h.dist(p,next)+8?next:goal}
    if(type==='hold')line+=' · '+q.n+'/'+o.at.length+(this.fill>0?' · '+Math.round(this.fill/o.secs*100)+'%':'')
-   if(type==='duel')to=this.foes.find(f=>f.duel&&!f.dead)||null
+   if(type==='duel')to=this.foes.find(f=>f.rival&&!f.dead)||null
   }
   return {line,to}
  }
 }
+// Long speeches turn over a page at a time.
+const pages=words=>{const out=[];for(const part of words.match(/[^.?!]+[.?!]+[”]?\s*/g)||[words]){if(out.length&&(out.at(-1)+part).length<125)out[out.length-1]+=part;else out.push(part)}return out.map(a=>a.trim())}
 const bits=n=>{let c=0;while(n){c+=n&1;n>>=1}return c}

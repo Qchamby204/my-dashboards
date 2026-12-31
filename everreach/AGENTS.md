@@ -25,9 +25,12 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
+| Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
@@ -43,9 +46,17 @@ node tests/visuals.mjs
 node tests/mobile.mjs
 node tests/saves.mjs
 node tests/guide.mjs
+node tests/classes.mjs
+node tests/sound.mjs
+node tests/weather.mjs
+node tests/cellar.mjs
 ```
 
+The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
+
 Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
+
+`node tests/cellar.mjs all 3` plays the Root Cellar with every class at level 3, by both entrances. The careful pilot should always win. The careless one should often lose. If that changes, the charge has stopped mattering.
 
 The tests use synthetic game state. They check encounter flow, equipment safeguards, animation poses, scene rendering and adaptive resolution. They cannot certify the feel of touch controls, sustained phone performance or the duration of a full playthrough.
 

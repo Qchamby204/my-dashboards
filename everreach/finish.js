@@ -15,7 +15,7 @@ export function finishClock(t){clock.value=t%628.3185}
 
 export function figureMaterial(){
   const m=new T.MeshPhongMaterial({vertexColors:true,specular:0x1c1b24,shininess:19})
-  // Set per figure just before each of its meshes draws. See struck().
+  // Shared by every figure that is lit this instant. See struck().
   const jolt={value:new T.Vector4(1,.86,.68,0)}
   m.userData.jolt=jolt
   m.onBeforeCompile=shader=>{
@@ -74,12 +74,14 @@ export function figureMaterial(){
 // Bake soft contact shade from the assembled figure at rest. Surfaces are
 // scattered into a coarse grid, then each vertex looks out along its normal.
 const cell=.058,reaches=[.07,.128,.2,.29],weights=[.4,.29,.19,.12]
+// A wrapped 7.4 metre block of cells, reused for every figure.
+const filled=new Uint8Array(1<<21)
 const at=new T.Vector3(),facing=new T.Vector3(),A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),turned=new T.Matrix3()
 export function settle(root,strength=.62){
   root.updateMatrixWorld(true)
   const inverse=new T.Matrix4().copy(root.matrixWorld).invert(),local=new T.Matrix4()
-  const parts=[],filled=new Set()
-  const key=(x,y,z)=>(Math.floor(x/cell)+512)*1048576+(Math.floor(y/cell)+512)*1024+Math.floor(z/cell)+512
+  const parts=[];filled.fill(0)
+  const key=(x,y,z)=>(Math.floor(x/cell)&127)<<14|(Math.floor(y/cell)&127)<<7|Math.floor(z/cell)&127
   root.traverse(o=>{
     if(!o.isMesh||!o.geometry.attributes.finish)return
     local.multiplyMatrices(inverse,o.matrixWorld)
@@ -93,7 +95,7 @@ export function settle(root,strength=.62){
       const n=Math.min(9,Math.ceil(Math.max(B.length(),C.length())/cell))
       for(let u=0;u<=n;u++)for(let v=0;v<=n-u;v++){
         const a=u/n,b=v/n
-        filled.add(key(A.x+B.x*a+C.x*b,A.y+B.y*a+C.y*b,A.z+B.z*a+C.z*b))
+        filled[key(A.x+B.x*a+C.x*b,A.y+B.y*a+C.y*b,A.z+B.z*a+C.z*b)]=1
       }
     }
   })
@@ -111,7 +113,7 @@ export function settle(root,strength=.62){
         const X=facing.x+lx*k,Y=facing.y+ly*k,Z=facing.z+lz*k
         for(let j=0;j<4;j++){
           const d=reaches[j]
-          if(filled.has(key(at.x+X*d,at.y+Y*d,at.z+Z*d)))shade+=weights[j]*.333
+          if(filled[key(at.x+X*d,at.y+Y*d,at.z+Z*d)])shade+=weights[j]*.333
         }
       }
       if(!shade)continue
