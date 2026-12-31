@@ -7,6 +7,7 @@ import {raiseSunvale,sunDial} from './hamlet.js'
 import {raiseEmberhold,slabs} from './emberhold.js';
 import {raiseFrostmere,flags} from './frostmere.js';
 import {raiseCopperwood,setts} from './copperwood.js';
+import {raiseStarfall,starway} from './starfall.js';
 import {raiseGroves} from './groves.js';
 import {breeze} from './joiner.js';
 import {dayTint,nightGlow} from './light.js';
@@ -105,7 +106,7 @@ export function clearance(x,z,dx,dz,reach){
   return near;
 }
 // 0 on open ground, 1 on full paving. Grass and flowers keep off it.
-const laid=[paving,setts,flags,,,,slabs];
+const laid=[paving,setts,flags,starway,,,slabs];
 export function paved(x,z){return laid[zoneAt(x,z)]?.(x,z,road)||0}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
@@ -245,7 +246,7 @@ export function buildWorld(scene){
   // plain: 0 for what stays, region + 1 for what a modelled town replaces and region + 10 for what the woods in groves.js replace.
   // What the modelled version of a place replaces. It is hidden once that has loaded.
   // Regions with a modelled town. What stands there until it loads is kept apart, so it can be swapped out.
-  const remade={0:raiseSunvale,1:raiseCopperwood,2:raiseFrostmere,6:raiseEmberhold},planted=[],sowing=()=>plain>9?plain-10:plain-1;
+  const remade={0:raiseSunvale,1:raiseCopperwood,2:raiseFrostmere,3:raiseStarfall,6:raiseEmberhold},planted=[],sowing=()=>plain>9?plain-10:plain-1;
   function select(x,z,small=0){
     let width=small?30:60,i=floor((x+360)/width),j=floor((z+180)/width),id=i+j*32+small*1000+plain*4000;
     if(!sectors.has(id))sectors.set(id,{...bucket(),plain,x:(i+.5)*width-360,z:(j+.5)*width-180,small});
