@@ -46,23 +46,25 @@ export function repaint(ctx,img,tile,rows,colours,own,size){
  }
  ctx.putImageData(im,0,0)
 }
-// Robes and leathers are drawn from the sculpts, so they are split the way regalia.js splits the
-// body: gilding, crimson, cold light and the rest. Leather keeps its hide and dyes only the green.
-export function redye(ctx,img,tile,hide,colours,size){
- const [metal,cloth,trim,glow]=colours.map(parts),k=img.naturalWidth/4
+// Finer plate, robes and leathers are painted with ivory cloth. This follows dyed() in regalia.js, so
+// the picture and the hero match: ivory takes the colour, gilding the trim, steel only a tint.
+// Armour has ivory only on the legs and cloak, so its bright gilding is never taken for cloth.
+// Leather stays leather, except the hood and cloak, which are soft enough to take the dye.
+export function redye(ctx,img,tile,kind,colours,size){
+ const plate=kind==='plate',hide=kind==='leather',soft=hide&&(tile===0||tile===7),woven=!plate&&!hide||soft||tile===5||tile===7||hide&&tile===4
+ const [metal,cloth,trim]=colours.map(parts),weave=(plate?cloth:metal).map(x=>x**1.3),k=img.naturalWidth/4
  ctx.imageSmoothingQuality='high';ctx.drawImage(img,tile%4*k,Math.floor(tile/4)*k,k,k,0,0,size,size)
  const im=ctx.getImageData(0,0,size,size),d=im.data,out=[0,0,0]
  for(let i=0;i<d.length;i+=4){
-  const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),l=(hi+lo)/2,s=hi-lo,sat=s/(hi+.001)
+  const p=[d[i]/255,d[i+1]/255,d[i+2]/255],[r,g,b]=p,hi=Math.max(r,g,b),lo=Math.min(r,g,b),l=(hi+lo)/2,s=hi-lo,sat=s/(hi+.001)
   const h=s<.004?0:(hi===r?((g-b)/s+6)%6:hi===g?(b-r)/s+2:(r-g)/s+4)*60
-  const gilt=near(h,42,10)*smooth(.5,.66,sat)*smooth(.34,.5,hi),light=near(h,188,20)*smooth(.16,.34,sat)*smooth(.55,.75,hi)
-  const red=hide?0:near(h,342,24)*smooth(.35,.55,sat)*smooth(.12,.22,hi)*(1-gilt),main=(hide?near(h,122,32)*smooth(.14,.3,sat):1-gilt-red-light)*smooth(.05,.15,hide?hi:l)
-  const sum=Math.max(1,gilt+light+red+main),stay=Math.max(0,1-gilt-light-red-main)
-  out[0]=r*stay;out[1]=g*stay;out[2]=b*stay
-  if(main>.01)ramp(metal,l,hide?.24:.34,.8,out,main/sum)
-  if(gilt>.01)ramp(trim,l,.47,.82,out,gilt/sum)
-  if(red>.01)ramp(cloth,l,.27,.5,out,red/sum)
-  if(light>.01)ramp(glow,l,.6,.85,out,light/sum)
+  // Ivory is warm and pale. Its folds are darker and browner, so they are let in by hue.
+  const ivory=!woven?0:soft?near(h,28,14)*(1-smooth(.66,.76,hi)*smooth(.5,.62,sat)):near(h,38,14)*(1-smooth(.36,.5,sat))*smooth(.2,.34,hi),grey=(1-ivory)*(1-smooth(.3,.42,sat))*smooth(.14,.24,hi)*(plate?.45:0)
+  const gilt=near(h,40,9)*smooth(.46,.6,sat)*smooth(.3,.5,hi)*(hide?0:.8)*(1-ivory),stay=1-ivory-grey-gilt
+  for(let j=0;j<3;j++)out[j]=p[j]*stay
+  if(grey>.01)ramp(metal,l,.44,.8,out,grey)
+  if(gilt>.01)ramp(trim,l,.45,.7,out,gilt)
+  if(ivory>.01)ramp(weave,l,soft?.4:.72,.35,out,ivory)
   for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,out[j]*255))
  }
  ctx.putImageData(im,0,0)

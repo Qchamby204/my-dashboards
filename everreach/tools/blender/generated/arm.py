@@ -10,7 +10,15 @@ KIT={'warrior':[('sword','handR',-90,1.62,-.37,1500),('shield','handL',-90,1.0,N
 'rogue':[('dagger','handR',-90,.98,-.33,1500),('dagger','handL',-90,.98,-.33,1500)],
 'mage':[('staff-mage','handR',-90,2.35,-.05,3200)],'warlock':[('staff-warlock','handR',-90,2.35,-.08,3200)],
 'priest':[('staff-priest','handR',-90,2.35,-.05,3200)],'druid':[('staff-druid','handR',-90,2.35,-.05,3200)],
-'shaman':[('axe','handR',-90,1.3,-.27,1400),('shield-shaman','handL',-90,.98,None,2000)]}[who]
+'shaman':[('axe','handR',-90,1.3,-.27,1400),('shield-shaman','handL',-90,.98,None,2000)]}
+# the eight armour sets: arm.py SET-KIND, shapes in s3/
+GRIP={'wayfarer':-.30,'copperthorn':-.30,'winterglass':-.315,'astral':-.33,'sunlion':-.30,'wildroot':-.33,'cinder':-.29,'firstlight':-.32}
+if '-' in who:
+    order,kind=who.split('-');f=lambda k:f'../../s3/{order}-{k}';round_=order in('copperthorn','astral','wildroot')
+    shield=(f('shield'),'handL',-90,1.0 if round_ else 1.1,None,1900)
+    KIT={'blade':[(f('blade'),'handR',-90,1.66,GRIP[order],1500),shield],'hammer':[(f('hammer'),'handR',-90,1.34,-.2,1500),shield],'axe':[(f('axe'),'handR',-90,1.34,-.22,1500),shield],
+    'staff':[(f('staff'),'handR',-90,2.4,-.05,3200)],'knives':[(f('blade'),'handR',-90,1.0,GRIP[order],1600)]*2,'bow':[(f('bow'),'handR',180 if order in('winterglass','cinder','firstlight') else 0,1.9,0,2800)]}[kind]
+else:KIT=KIT[who]
 clear();highs=[];lows=[];groups=[]
 for k,(f,hand,turn,tall,grip,tris) in enumerate(KIT):
     if k and f==KIT[0][0]:continue
@@ -60,12 +68,12 @@ def paint(high,low,name,size=1024,reach=.02):
 mt=paint(high,low,'arms-'+who,1024,.012);bpy.data.objects.remove(high)
 def glow(a):
     q=a[:,:3];mx=q.max(1);mn=q.min(1);d=np.maximum(mx-mn,1e-6);r_,g_,b_=q.T;H=np.where(mx==r_,((g_-b_)/d)%6,np.where(mx==g_,(b_-r_)/d+2,(r_-g_)/d+4))*60;h=np.zeros(len(q))
-    for hue,tol,sat,val,amt in GLOW.get(who,[]):h=np.maximum(h,(np.abs((H-hue+180)%360-180)<tol)*(d/np.maximum(mx,.01)>sat)*(mx>val)*amt)
+    for hue,tol,sat,val,amt in GLOW.get(who.split('-')[0],[]):h=np.maximum(h,(np.abs((H-hue+180)%360-180)<tol)*(d/np.maximum(mx,.01)>sat)*(mx>val)*amt)
     return h
-GLOW={'warlock':[(110,35,.5,.5,1)],'mage':[(205,22,.3,.75,1)],'priest':[(24,12,.6,.8,.8)],'druid':[(24,14,.75,.8,.9)],'shaman':[(174,18,.45,.55,1)],'rogue':[(352,14,.8,.45,.8)],'paladin':[(42,14,.45,.92,.7)],'warrior':[(24,10,.8,.8,.7)]}
+GLOW={'wayfarer':[(184,22,.3,.72,1)],'copperthorn':[(85,22,.6,.65,1)],'winterglass':[(198,20,.35,.72,.9)],'astral':[(292,32,.4,.68,1)],'sunlion':[(24,9,.85,.85,1)],'wildroot':[(42,10,.72,.9,1)],'cinder':[(20,17,.8,.68,1)],'firstlight':[(200,18,.35,.78,1),(46,12,.12,.97,.5)],'warlock':[(110,35,.5,.5,1)],'mage':[(205,22,.3,.75,1)],'priest':[(24,12,.6,.8,.8)],'druid':[(24,14,.75,.8,.9)],'shaman':[(174,18,.45,.55,1)],'rogue':[(352,14,.8,.45,.8)],'paladin':[(42,14,.45,.92,.7)],'warrior':[(24,10,.8,.8,.7)]}
 tone(mt,gamma=.8,gain=1.1,rough=(.3,1),metal=.5,glow=glow,strength=1.6)
 c=co(low);right=c[:,0]<0;low.vertex_groups.clear()
-if who=='rogue':
+if who=='rogue' or who.endswith('knives'):
     only(low);bpy.ops.object.duplicate();o2=bpy.context.object;c2=co(o2);c2[:,0]+=2;setco(o2,c2);only(low,o2);bpy.context.view_layer.objects.active=low;bpy.ops.object.join();low=bpy.context.object;c=co(low);right=c[:,0]<0
 for n,m in(('handR',right),('handL',~right)):low.vertex_groups.new(name=n).add([int(i) for i in np.nonzero(m)[0]],1,'REPLACE')
 UP=np.stack([V(1,0,0),V(0,0,1),V(0,-1,0)],1)
