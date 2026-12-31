@@ -147,6 +147,10 @@ export class SpellBatch{
    if(grip&&(hue===2||hue===8)){
     grip.updateWorldMatrix(true,false)
     origin.set(0,hue===2?.06:.67,.05).applyMatrix4(grip.matrixWorld)
+   }else if(grip&&e.cls>3&&e.cls<8&&(variant||e.combo===2)){
+    // The off beat and the last of three are led by the staff, not the palm.
+    grip.updateWorldMatrix(true,false)
+    origin.set(0,1.04,.13).applyMatrix4(grip.matrixWorld)
    }else if(palm){
     const m=palm.elbow||palm.arm
     m.updateWorldMatrix(true,false)

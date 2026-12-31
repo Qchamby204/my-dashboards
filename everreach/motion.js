@@ -294,11 +294,14 @@ function flourish(f,p,move){
     rig.position.y+=sy*.16*w
     if(cape)cape.rotation.x+=.4*w
   }else if(move==='power'){
-    // A deep kneeling draw, held a moment longer, that rocks the archer back.
-    const w=ease(0,.22,p)*(1-ease(.72,1,p)),kick=pulse(.46,.53,.82,p)
-    rig.position.y-=sy*.2*w;rig.position.z-=.1*rig.scale.z*kick
+    // A deep draw with one knee low, that rocks the archer back.
+    const w=ease(0,.22,p)*(1-ease(.72,1,p)),kick=pulse(.46,.53,.82,p),still=w*(1-f.gait)
+    rig.position.z-=.1*rig.scale.z*kick
+    if(f.limbs[0].shin){
+      rig.position.y-=sy*.2*still
+      plant(f,still,.34,0,.05,1,rig.position.x/rig.scale.x,rig.position.z/rig.scale.z,-rig.position.y/sy)
+    }
     body.rotation.x-=.12*w+.16*kick;head.rotation.x+=.06*w
-    kneel(f,w)
     if(cape)cape.rotation.x+=.45*kick
   }else if(move==='cross'){
     // Both blades start wide and high, then scissor through the same point.
@@ -324,14 +327,6 @@ function flourish(f,p,move){
     reach(f,1,w,t(.26,radiant ? .5:.16,.24),t(1.0,radiant?1.12:.46,.4),t(.3,radiant ? .4:.56,.42),0,0,0,.8)
     rig.position.y+=sy*(radiant ? .3:.14)*rise
     if(cape)cape.rotation.x+=.5*rise+.4*pulse(.42,.52,.85,p)
-  }
-}
-// One knee to the ground, the other foot flat in front.
-function kneel(f,w){
-  for(let i=0;i<2;i++){
-    const {leg,shin,ankle}=f.limbs[i]
-    if(!shin)continue
-    leg.rotation.x+=(i?-.72:.1)*w;shin.rotation.x+=(i?1.02:.75)*w;ankle.rotation.x+=(i?-.3:.45)*w
   }
 }
 const endings=['spin','slam','power','cross','burst','burst','burst','spin','slam']
@@ -551,16 +546,18 @@ function between(model,f,time,busy){
   if(dt<0||dt>.5){s.since=time;s.w=0;s.kind=''}
   if(busy||f.gait>.2||data.ready)s.since=time
   const asked=data.gesture
-  if(asked&&asked!==s.asked){s.asked=asked;s.kind=asked.kind;s.start=asked.start;s.length=asked.length;s.since=time;s.w=0}
+  // A new request lets the current gesture settle before it begins.
+  let waiting=asked&&asked!==s.asked
+  if(waiting&&!s.kind){waiting=false;s.asked=asked;s.kind=asked.kind;s.start=max(asked.start,time);s.length=asked.length;s.since=time;s.w=0}
   else if(data.idles&&!s.kind&&time-s.since>6&&time>s.next){
     s.kind=habits[s.turn++%habits.length];s.start=time;s.length=3.4;s.next=time+12
   }
   if(!s.kind)return 0
   const q=(time-s.start)/s.length,cheer=s.kind==='triumph'
-  const open=!busy&&(cheer?f.gait<.6:f.gait<.2&&!data.ready)&&q<1
+  const open=!busy&&!waiting&&(cheer?data.gesture:data.idles)&&(cheer?f.gait<.6:f.gait<.2&&!data.ready)&&q<1
   s.w+=((open?1:0)-s.w)*(1-Math.exp(-max(0,min(dt,.1))*(open?9:16)))
   // A cheer may wait for the winning blow to finish.
-  if(!open&&s.w<.004&&!(cheer&&q<.3)){s.kind='';s.w=0}
+  if(!open&&s.w<.004&&!(cheer&&data.gesture&&!waiting&&q<.3)){s.kind='';s.w=0}
   return s.w*ease(0,cheer?.12:.18,q)*(1-ease(cheer?.72:.78,1,q))
 }
 function gesture(f,w,time){
@@ -639,16 +636,19 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   const f=model?.userData?.rig
   if(!f)return
   if(layered.has(f))restore(f)
-  animateModel(model,time,move,0)
+  // `offset` keeps a crowd from breathing as one. Everything with a start time
+  // reads the shared clock.
+  const own=time+(extra.offset||0)
+  animateModel(model,own,move,0)
   tread(model,f,time,move)
   const attacking=phase>0&&phase<1&&action>=0&&death<=0
   const reacting=hit>0&&hit<1&&death<=0
   if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
   const stance=death>0?null:model.userData.stance
-  if(f.face)express(f.face,time,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
+  if(f.face)express(f.face,own,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
     pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade||f.rest?.kind==='triumph'&&f.rest.w>.3,talk:model.userData.talk>time})
   const quiet=!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
-  const easing=!f.beast&&(model.userData.idles||model.userData.gesture)?between(model,f,time,!quiet):0
+  const easing=!f.beast&&(model.userData.idles||model.userData.gesture||f.rest?.kind)?between(model,f,time,!quiet):0
   if(quiet&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
   if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
