@@ -23,3 +23,5 @@
 @media(max-height:540px) and (orientation:landscape){.speech{padding:8px 14px}#talk button{padding:7px 10px;font-size:14px}.speech p{font-size:15px}#boon{padding:10px 14px;gap:7px}#bark{font-size:14px;padding:6px 11px;top:calc(var(--crown) + var(--face) + 66px)}}
 @media(orientation:portrait){.answers{grid-auto-flow:row}#bark{max-width:66vw;top:calc(var(--T) + 208px)}#boon{width:auto;right:calc(var(--R) + 6px)}}
 @media(prefers-reduced-motion:reduce){#play.letter:before,#play.letter:after{animation:none}}
+#play.letter #bark{display:none}
+#play.letter #notice{top:auto;bottom:11vh}

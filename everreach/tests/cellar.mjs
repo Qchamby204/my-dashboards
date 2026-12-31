@@ -67,7 +67,7 @@ function crawl(route,solo,skill=true){
   assert.equal(c.use()?.prompt.startsWith('Open'),true);interact();assert(p.vale.hoard)
   go({x:-10.6,z:-22});assert(!c.free(-9,-22));interact();assert(c.pantryOpen&&p.vale.opened)
  }
- go({x:0,z:-20});go({x:-5.4,z:-29.6});assert(c.use()?.prompt.includes('pears'));interact();assert.equal(p.hp,st.maxHp);go({x:0,z:-36});go({x:0,z:-46.5})
+ go({x:0,z:-20});go({x:-5.6,z:-30},.5);if(death)return {fell:'in the cistern'};assert(c.use()?.prompt.includes('pears'),'pears out of reach at '+[p.x,p.z,target?.name]);interact();assert.equal(p.hp,st.maxHp);go({x:0,z:-36});go({x:0,z:-46.5})
  if(death)return {fell:'before the den'}
  assert(c.cine||c.phase==='intro','the scene did not start: '+[c.phase,p.x,p.z]);assert(c.sealed)
  const r=battle(skill);r.level=p.level;return r

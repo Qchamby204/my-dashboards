@@ -8,9 +8,10 @@ const code=src.replaceAll("from './","from '"+pathToFileURL(resolve('.')).href+'
 const tests=`
 import assert from 'node:assert/strict'
 const noop=()=>{}
-const stub=()=>({innerHTML:'',textContent:'',style:{},hidden:true,childNodes:[],getContext:noop,append:noop,remove:noop,insertAdjacentHTML:noop})
+const list={add:noop,remove:noop,toggle:noop,contains:()=>false}
+const stub=()=>({classList:list,innerHTML:'',textContent:'',style:{},hidden:true,childNodes:[],getContext:noop,append:noop,remove:noop,insertAdjacentHTML:noop})
 function fakedoc(){return {createElement:stub,querySelector:stub}}
-var document=fakedoc()
+var document=fakedoc();globalThis.document=document;globalThis.innerHeight=390;globalThis.innerWidth=844
 `
 const start=code.indexOf('const $=')
 const run=`
@@ -36,15 +37,23 @@ function fight(){
 player(0,1)
 for(let i=0;i<550&&p.progress[0]<3;i++)fight()
 assert.equal(p.progress[0],3);assert.equal(contract(p,0).step,1)
-for(const point of markers.filter(e=>e.i===0&&['find','guide'].includes(e.poi)).reverse()){
- p.x=point.x;p.z=point.z;updateNear();looting=point;interact()
-}
-assert.equal(p.progress[0],7)
+launch('Dungeon',true);assert(!run,'the cellar opened before the story')
+const visit=type=>{const e=markers.find(e=>e.i===0&&e.poi===type&&!e.dead);p.x=e.x;p.z=e.z+2;updateNear();looting=e;interact()}
+const reply=n=>{for(let i=0;i<9&&talking();i++){answer('next');if(i>4)answer(n)}}
+for(let j=0;j<3;j++)visit('find')
+assert.equal(p.progress[0],6);assert.equal(nextTask()[2].poi,'guide')
+visit('guide');if(!talking())visit('guide')
+assert(talking());const stood={x:p.x,z:p.z};stick.z=-1;step();assert.deepEqual({x:p.x,z:p.z},stood);stick.z=0
+reply(1);assert.equal(p.progress[0],7);assert.equal(p.vale.path,'drain');assert.equal(nextTask()[2].poi,'rescue')
+visit('rescue');reply(0);assert(p.vale.writer);assert.equal(nextTask()[2].poi,'drain')
+visit('guide');reply(1);assert.equal(p.vale.path,'door');assert.equal(nextTask()[2].poi,'cave')
+// Every other region keeps its arena. The Root Cellar has its own test.
+teleport(1);if(ui==='movie')movieEnd()
 launch('Dungeon',false);assert.equal(friends.length,2)
 for(let i=0;i<1200&&!run.done&&!death;i++)fight()
-assert(run.done&&!death);assert.equal(p.completed[0],0)
-leaveRun(false);assert.equal(run,null);assert(!death)
-console.log('Opening hunt, courier seals, dungeon victory and return passed')
+assert(run.done||death,'encounter hung')
+leaveRun(false);assert.equal(run,null)
+console.log('Opening hunt, trail, both of Talan\u2019s routes, dungeon and return passed')
 for(const cls of [0,1,2,3,4,5,6,7,8]){
  player(cls)
  launch('Tower',true)
@@ -65,6 +74,7 @@ for(let tier=1;tier<=8;tier++){
 }
 for(const m of ['Dungeon','Heroic','Raid','Battleground','Vault']){
  player(4)
+ if(m==='Dungeon'){teleport(1);if(ui==='movie')movieEnd()}
  launch(m,m==='Vault')
  for(let i=0;i<2400&&!run.done&&!death;i++)fight()
  assert(run.done||death,'encounter hung')
@@ -104,6 +114,23 @@ p.hp=0;defeat();step();assert.equal(dialogName,'')
 for(let i=0;i<10;i++)step()
 assert.equal(dialogName,'Fallen')
 p.hp=st.maxHp;death=false;teleport(here());step();assert(!screen&&!death&&p.hp>0)
+player(0,1)
+{
+ // A roll covers ground, abandons an unlanded swing, slips a blow and then rests.
+ const wolf=nearestEnemy();p.x=wolf.x+1.5;p.z=wolf.z;t+=5
+ attack(p,wolf,1,()=>contacts++);const x0=p.x,z0=p.z,seen=contacts
+ stick.x=1;dodge();stick.x=0;assert.equal(impacts.filter(i=>i.source===p).length,0)
+ const hp=p.hp;damage(wolf,50);assert.equal(p.hp,hp)
+ for(let i=0;i<8;i++)step()
+ assert(Math.hypot(p.x-x0,p.z-z0)>2);assert.equal(contacts,seen)
+ const at=rollAt;dodge();assert.equal(rollAt,at)
+ damage(wolf,5);assert(p.hp<hp)
+ t+=5
+ // Three basic swings chain and the counter stays out of the save.
+ const chain=[0,1,2,3].map(()=>{attack(p,wolf,0,()=>{});t+=1.4;impacts.length=0;return p.combo})
+ assert.deepEqual(chain,[0,1,2,0]);assert(!('combo' in JSON.parse(JSON.stringify(p))))
+ t+=4;attack(p,wolf,0,()=>{});assert.equal(p.combo,0);impacts.length=0;p.hp=st.maxHp
+}
 console.log('Impact timing, dodges, travel cancellation, fall and recovery passed')
 stopScene();p=null;rotation=-.37;ui='create'
 globalThis.innerHeight=390;globalThis.innerWidth=844

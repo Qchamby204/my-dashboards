@@ -1,8 +1,13 @@
-import {FrameBudget} from './performance.js'
+import {FrameBudget,frameGap} from './performance.js'
+import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
+import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
+import {lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
 import {feel,materialOf} from './feel.js'
+import {swingLength,heldFor,swingPhase,hold,wound,reaction,flashAt,Tremor,watchImpacts} from './impact.js'
+import {finishClock} from './finish.js'
 import {SpellBatch} from './spells.js'
 import {compass} from './interface.js'
 import {contract,contractEvent} from './contracts.js'
@@ -26,16 +31,21 @@ const text=(sel,t)=>{const e=$(sel);if(e.textContent!==t)e.textContent=t}
 const html=(sel,t)=>{$(sel).innerHTML=t}
 const btn=(a,n,c='edge',extra='')=>'<button class="'+c+'" data-act="'+a+'" '+extra+'>'+n+'</button>'
 const ico=(a,i,label,c='round')=>btn(a,icon(i),c,'title="'+label+'" aria-label="'+label+'"')
-const storage='everreach.dawn.v1'
-const budget=new FrameBudget(),reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
-let heroes=[],persist=true,muted=false,quality=1
-try{heroes=JSON.parse(localStorage.getItem(storage)||'[]');muted=localStorage.getItem('er.mute')==='1';quality=Number(localStorage.getItem('er.res')||1)}catch{persist=false}
+const store=(()=>{try{return localStorage}catch{return null}})()
+const budget=new FrameBudget()
+let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
+{
+ const saved=loadHeroes(store);heroes=saved.heroes;persist=saved.ok;saveNote=saved.note
+ try{muted=store.getItem('er.mute')==='1';const q=Number(store.getItem('er.res')??1);quality=[0,1,2].includes(q)?q:1}catch{}
+ loadOptions(store);budget.target=opts.saver?30:60
+ if(heroes.some(h=>h.kills>2))skipLessons()
+}
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,ac,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=6.95,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
-let cooldown=[0,0,0,0,0],stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0
+let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let cooldown=[0,0,0,0,0],stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const skillFx=[0xffcc65,0x83ceff,0x9989ff,0x49dffc,0x86ffaf]
-const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel')$('#play').inert=on}
+const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
 const here=()=>zoneAt(p.x,p.z)
 const ground=(x,z)=>run?run.crawl?.ground(x,z)??0:height(x,z)
 const free=(x,z)=>run?run.crawl?run.crawl.free(x,z):Math.hypot(x,z)<17:allowed(x,z)
@@ -56,17 +66,29 @@ function sound(type=0){
  }catch{}
 }
 function save(){
- if(!p||!heroes.includes(p))return
+ if(!p||taken||!heroes.includes(p))return
  let data
  if(run)data={...p,...run.home,hp:Math.max(1,Math.min(p.hp,st.maxHp))}
- try{localStorage.setItem(storage,JSON.stringify(heroes.map(h=>h===p&&data?data:h)))}catch{if(persist)notify('Device storage unavailable. Keep this tab open.');persist=false}
+ const result=writeHero(store,heroes,p,data)
+ if(result==='failed'){if(persist)notify('This browser could not save. Keep this tab open and use Back up heroes in the Menu.',7000);persist=false}
+ else if(result==='saved')persist=true
+ else taken=true
+}
+// The same hero has moved on in another tab. Close this copy without saving it.
+function yieldHero(){
+ taken=false;stopScene();run=null;p=null;death=false;home()
+ notify('This hero was played in another tab. That progress is safe. Continue to load it.',7000)
+}
+function reloadHeroes(){
+ const saved=loadHeroes(store)
+ if(saved.ok&&(saved.heroes.length||!saved.note)&&persist)heroes=saved.heroes
 }
 function setUI(n){if(n==='title')display('toast',false);ui=n;['title','create','movie','play'].forEach(k=>display(k,k===n));resetInput();frame=0}
 function resetInput(){stick={x:0,z:0};keys={};drag=null;stickId=null;$('#stick i').style.transform='none'}
 function home(){
  if(run)leaveRun(false)
- save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title')
- html('#start',heroes.length?btn('continue','Continue','btn')+btn('roster','Choose hero'):btn('new','Create hero','btn')+btn('trial','Level 60 trial'))
+ save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title');reloadHeroes()
+ html('#start',heroes.length?btn('continue','Continue','btn')+btn('roster','Choose hero'):btn('new','Create hero','btn')+btn('trial','Level 60 trial')+btn('restore','Restore a backup','plain'))
  if(heroes[0]){
   const h=heroes[0];$('#start').insertAdjacentHTML('beforeend','<div class="lastHero"><span class="portrait" style="'+portrait(h.cls)+'"></span><span>'+h.name+' · Level '+h.level+' '+classes[h.cls]+'</span></div>')
  }
@@ -158,11 +180,13 @@ function showPreview(){
 function begin(){
  const q=preview
  p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
- p.hp=stats(p).maxHp;heroes.unshift(p);startHero(p,true)
+ p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];st=stats(p);p.hp=cl(p.hp,1,st.maxHp)
+ closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
+ if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
+ st=stats(p);p.hp=cl(p.hp,1,st.maxHp)
  p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
@@ -170,7 +194,7 @@ function startHero(h,fresh=false){
 function cinematic(i,end){
  setUI('movie');movieTime=0
  html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i]+'</div><h2>'+chapter[i]+'</h2><p class="story">'+(end?closing[i]:story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
- movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Wolves at the gate','Tap a wolf or the attack button.',2850)}
+ movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Wolves at the gate','Drive the pack out of Sunvale.',2850)}
 }
 function previewAttack(){
  if(ui!=='create'||!model)return
@@ -183,7 +207,7 @@ function previewAttack(){
  origin.y+=1.38;target.y+=1.08
  const d=ranged?1.71:1.26
  target.x+=d*Math.sin(rotation);target.z+=d*Math.cos(rotation)
- spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant:0]?.weapon,flight,variant,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
+ spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,cls,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
 }
 function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
@@ -196,24 +220,41 @@ function animateMovie(dt){
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false)
 }
 const spells=new SpellBatch()
-const impacts=[],fallen=[]
+const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
+watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
+// A roll carries the hero 4.4 metres. Nothing lands during its first part.
+const rollTime=.52,rollSafe=.38,rollRest=2.4
+let rollAt=-9,rollDir=0
+const evading=()=>t-rollAt<rollSafe
+const rollReady=()=>t-rollAt>=rollRest
+function dodge(){
+ if(ui!=='play'||screen||death||held()||!rollReady())return
+ let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
+ // Standing still, roll straight back from the enemy.
+ rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
+ rollAt=t;approach=false;queued=0;hitTime=0;p.angle=rollDir
+ model.rotation.y=rollDir;model.userData.dance=null
+ // A swing that has not landed is given up. Arrows and spells in flight carry on.
+ for(let i=impacts.length-1;i>=0;i--)if(impacts[i].source===p&&t<impacts[i].event.land-impacts[i].event.flight){impacts[i].event.end=t-.1;impacts.splice(i,1)}
+ feel.emit('roll',{x:p.x,z:p.z,cls:p.cls})
+}
 let fallTime=0, streak=0, lastCrit=false
-function cue(actor,action,length){
+function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
- const u=actor.userData,variant=(u.dance?.variant??1)^1
- u.dance={action,length,start:t,variant}
+ const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
+ u.dance={action,length,start:t,variant,move}
  return variant
 }
-function animateActor(m,walking,offset=0,down=0){
- const data=m.userData,motion=data.dance,age=motion?t-motion.start:-1
- const q=motion&&age>=0&&age<motion.length?age/motion.length:0
- const react=data.flinch==null?0:cl((t-data.flinch)/.3,0,1)
- pose(m,t+offset,walking,q,q?motion.action:-1,react===1?0:react,down,motion?.variant??0)
+function animateActor(m,walking,offset=0,down=0,roll=0){
+ const data=m.userData,motion=data.dance
+ const q=motion?swingPhase(motion,t):0
+ flashAt(data,t)
+ pose(m,t+offset,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll})
 }
 function support(who,action,hue,scale=1){
  const m=who===p?model:who.m
  if(!m)return
- cue(m,action,action===4?.88:.61)
+ cue(m,action,action===4?.88:.61,0,who.move||'')
  const a=m.position.clone()
  spells.event({support:true,action,start:t,land:t+.31,end:t+.91,origin:a,target:a,focus:m,hue,scale,variant:0})
 }
@@ -227,23 +268,37 @@ function attack(source,victim,action,resolve){
  const beast=actor.userData.rig?.beast
  const ranged=self?range()>4:hostile?source.bg&&cls===2:source.wander?rangeFor(source)>4:source.ally==='Damage'||source.ally==='Healer'
  const hue=hostile?10:source.ally==='Healer'?12:beast?7:powerHue(cls,source.spec,action)
- const length=beast?(source.boss?.9:.63):action===2?.92:action===1?.82:cls===3?.49:ranged?.68:.60
+ // Basic attacks chain left, right and a finisher. Pause and the chain resets.
+ // Kept off the enumerable fields so that saves never carry it.
+ if(!('combo' in source))Object.defineProperty(source,'combo',{value:-1,writable:true})
+ const chained=t-(actor.userData.swungAt??-9)<3.1
+ const combo=source.combo=beast||action?0:chained?(source.combo+1)%3:0
+ actor.userData.swungAt=t
+ const length=beast?(source.boss?.9:.63):swingLength(cls,action,combo)
  const flight=ranged?cl(dist(source,victim)*.021,.12,.32):0
- const variant=cue(actor,action,length),start=t,land=start+length*.48+flight
+ const variant=cue(actor,action,length,combo,source.move||''),start=t,land=start+length*.48+flight
  if(self){hitTime=t+length*.72;model.rotation.y=p.angle=Math.atan2(victim.x-p.x,victim.z-p.z)}
  const height=victim.boss?1.97:victim.kind===0||victim.kind===1?.72:1.17
  const origin=actor.position.clone(),target=focus.position.clone()
  origin.y+=source.boss?2.18:beast?.88:1.38;target.y+=height
- const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant:0]?.weapon,flight,variant,hue,action,height,start,land,
+ const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,combo,cls:beast?null:cls,hue,action,height,start,land,
    scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
  impacts.push({victim,source,event,resolve,cls:beast?null:cls,action})
 }
 function advanceCombat(){
+ for(let i=shoves.length-1;i>=0;i--){
+  const s=shoves[i],q=cl((t-s.start)/.2,0,1),gone=1-(1-q)**3,step=s.far*(gone-(s.gone||0)),d=Math.hypot(s.x,s.z)||1
+  s.gone=gone
+  if(!s.e.wait&&!s.e.dead)move(s.e,s.x/d*step,s.z/d*step)
+  if(q>=1)shoves.splice(i,1)
+ }
  for(let i=fallen.length-1;i>=0;i--){
   const {m,start,y}=fallen[i],q=(t-start)/.96
   if(q>=1){remove(m);fallen.splice(i,1);continue}
+  // Thrown back by the blow that felled it.
+  const thrown=cl(q*3.2,0,1);m.position.x=fallen[i].x+fallen[i].dx*(1-(1-thrown)**2);m.position.z=fallen[i].z+fallen[i].dz*(1-(1-thrown)**2)
   animateActor(m,false,0,cl(q*1.27,0,1))
   m.position.y=y-Math.max(0,(q-.63)/.37)**2*2.45
   m.userData.castShadowAt?.(t,q>.71?100:0)
@@ -262,18 +317,26 @@ function advanceCombat(){
   }
   if(source===p&&dist(source,victim)>range()+(victim.boss?4:2.65)){event.end=t-.1;continue}
   const body=victim===p?model:victim.m
-  body.userData.flinch=t
+  const weighty=action>0||!!source.boss||source.combo===2,own=source===p,by=own?model:source.m
+  const pause=heldFor(cls,action,source.combo||0,false)
+  if(victim===p&&evading()){floatAt(p,'Dodged','#9df0ff');continue}
+  wound(body,t,victim.boss?.5:weighty?1.45:1,victim.boss?.03:pause)
+  if(!event.flight)hold(by,t,pause)
   event.target.copy(body.position);event.target.y+=event.height
+  event.struck=true;event.matter=materialOf(body)
   lastCrit=false
   resolve()
-  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own:source===p})
+  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
+  if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
+  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far:action===2?1.5:.9})
   if(death||ui!=='play'||screen)return
  }
 }
 function retire(e){
  const m=e.m
  if(m&&m.userData.rig){
-  fallen.push({m,start:t,y:m.position.y})
+  const away=Math.hypot(e.x-p.x,e.z-p.z)||1,far=e.boss?.3:lastCrit?1.5:.8
+  fallen.push({m,start:t,y:m.position.y,x:m.position.x,z:m.position.z,dx:(e.x-p.x)/away*far,dz:(e.z-p.z)/away*far})
   const y=e.boss?1.63:.74,loc=m.position.clone();loc.y+=y
   feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss})
   spells.event({origin:loc,target:loc,hue:e.boss?1:11,scale:e.boss?1.94:.74,action:0,start:t+.19,land:t+.19,end:t+.84,height:y,weak:true,fall:true})
@@ -288,7 +351,7 @@ function playerAttack(foe,action){
    if(!other.enemy||!other.m||other.wait||other===foe||dist(other,foe)>=(p.cls===8?9:5))continue
    const point=other.m.position.clone();point.y+=1
    spells.event({origin:point,target:point,action:2,start:t,land:t,end:t+.37,scale:.56,hue:p.cls,height:1,weak:true})
-   other.m.userData.flinch=t;strike(other,1.7,true)
+   wound(other.m,t,1.3,.05);strike(other,1.7,true)
   }
  })
 }
@@ -296,7 +359,7 @@ function playerAttack(foe,action){
 function clearUnits(){
  endTalk();hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;spells.reset();hitTime=0;streak=0
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;streak=0
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -326,7 +389,7 @@ const shrineNames=['Hollow Forge','Small Hours','Altar of Snow','The Dark Lens',
 function population(i){
  const lvl=levels[i],end=levels[i+1]-1,home=i===0,v=home?vale(p):null,saved=home&&p.progress[0]>=8
  ;[[53,11],[-32,-62],[8,58],[-57,-9]].forEach(([x,z],j)=>unit({...validSpot(pos(i,x,z)),i,poi:locationTypes[j],name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
- unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:(i+2)%9})
+ unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
  ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i]})})
@@ -348,10 +411,10 @@ function valePeople(){
  const v=vale(p),add=(poi,who,x,z,o={})=>{if(!entities.some(e=>e.who===who))unit({...validSpot(pos(0,x,z)),i:0,poi,who,...o})}
  if(v.writer){
   add('drain','drain',drain.x-centres[0][0],drain.z-centres[0][1],{name:'The old drain'})
-  add('folk','odile',4.8,-6.2,{name:'Odile',cls:6,race:1})
+  add('folk','odile',4.8,-6.2,{name:'Odile',cls:6,race:0})
   const e=entities.find(e=>e.i===0&&e.poi==='rescue');if(e){e.name='Odile’s wagon';e.empty=true;removeUnit(e)}
  }
- if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:0})
+ if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
  clearUnits();for(let i=0;i<8;i++)population(i)
@@ -386,7 +449,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
  if(!e.poi||e.cls!=null)shadow(e.m,e.boss?2.15:.88)
@@ -395,7 +458,7 @@ function showUnit(e){
  e.m.position.set(e.x,ground(e.x,e.z),e.z);scene.add(e.m)
  e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.poi?' place':'');$('#labels').append(e.label)
  e.label.style.color=e.ally?'#8cfde3':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
- e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
+ e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
 function updateNear(){
  near=[]
@@ -443,13 +506,37 @@ function earn(xp,gold=0){
  while(p.level<60&&p.xp>=need(p.level)){p.xp-=need(p.level);p.level++}
  if(old!==p.level){
   if(p.level===60)p.xp=0
+  if(Math.floor(p.level/2)>Math.floor(old/2))changes=true
   st=stats(p);p.hp=st.maxHp;refreshUI();sound(3);flash(p,0xffdd7c,3)
   announce('Level '+p.level,p.level===60?'Tier hunts unlocked':p.level%2===0?'Talent point earned':p.level===3||p.level===5?skillNames(p)[p.level===3?2:3]+' unlocked':'Health restored',3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(825*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
 function loot(opts={}){
- const item=give(p,opts);changes=true;sound(5);notify('Found '+item.name+' · Open Gear to compare',2800);return item
+ const item=give(p,opts);changes=true;sound(5);if(!offerGear(item))notify('Found '+item.name+' · Open Gear to compare',2800);return item
+}
+// Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
+function offerGear(item){
+ const worn=p.gear[item.slot]
+ if(run||item.tier||worn?.tier||worn?.rarity===4||item.ilvl<=(worn?.ilvl||0))return false
+ offer=item;offerUntil=t+10;return true
+}
+function wearOffer(){
+ const n=p.inventory.indexOf(offer);offer=null
+ if(n<0)return
+ const [item]=p.inventory.splice(n,1),worn=p.gear[item.slot]
+ if(worn)p.inventory.splice(n,0,worn)
+ p.gear[item.slot]=item;if(!p.inventory.some(i=>i.ilvl>(p.gear[i.slot]?.ilvl||0)))changes=false
+ gearChanged();flash(p,0xffdd7c,1.6);learn('bag');notify(item.name+' equipped',1600)
+}
+function gearChanged(){
+ let prev=st;st=stats(p);p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
+ for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
+ const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
+ for(const e of friends.filter(e=>e.pet||rematch)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
+ if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
+ const badge=$('#nav .count'),left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
+ if(badge){badge.textContent=left;badge.hidden=left<1}
 }
 function finishChapter(i,show=true){
  if(p.progress[i]!==7)return
@@ -505,7 +592,7 @@ function speak(e,words,after){
 }
 function chatStep(){
  if(!chat)return
- const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=reduced?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
+ const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
  const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
  const cx=p.x-Math.sin(a)*back+Math.cos(a)*side,cz=p.z-Math.cos(a)*back-Math.sin(a)*side
@@ -515,7 +602,7 @@ function chatStep(){
 function kill(e){
  if(!e.hp&&e.wait)return
  if(e.escape&&run?.crawl){run.crawl.flee(e);return}
- e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(null)
+ e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
  retire(e);p.kills++;sound(1)
  if(run?.crawl){
@@ -546,7 +633,10 @@ function rollSet(tier,chance){
 }
 const chance={Heroic:.45,Tower:.33,Raid:.62,Battleground:.36}
 function role(){return (p.cls===0||p.cls===1)&&p.spec===0||p.cls===8&&p.spec===1?'Tank':p.cls===6&&p.spec===0||p.cls===7&&p.spec===1?'Healer':'Damage'}
+// The Root Cellar belongs to the courier's story. Talan opens it.
+const barred=()=>here()===0&&p.level<levels[1]&&p.progress[0]<7&&!p.wins.Dungeon
 function launch(mode,solo,route,deep=false){
+ if(!run&&mode==='Dungeon'&&barred())return notify('Find out what happened to the courier first. Follow your quest.')
  if(run||(!arenaModes.includes(mode)&&mode!=='Vault')||(!['Dungeon','Vault'].includes(mode)&&p.level<60))return
  const i=here(),tier=cl(selectedTier,1,p.maxTier)
  closePanel();save();clearUnits();remove(model);model=null
@@ -563,9 +653,9 @@ function enterCellar(route,deep){
  scene=new T.Scene()
  const level=Math.max(1,Math.min(p.level,levels[1]-1)),solo=run.solo
  const c=run.crawl=buildCellar(scene,{
-  get p(){return p},get t(){return t},level,party:!solo,reduced,unit,chase,move,ring,remove,select,announce,
+  get p(){return p},get t(){return t},level,party:!solo,get reduced(){return calm()},unit,chase,move,ring,remove,select,announce,
   say:remark,play:playSound,friends:()=>friends,moving:()=>striding,dead:()=>death,
-  attack,damage,windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:true,boss:true,pattern,length}),
+  attack,damage,evading,windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:true,boss:true,pattern,length}),
   flinch:e=>{if(e.m)e.m.userData.flinch=t},
   face:a=>{p.angle=a;model.rotation.y=a},
   camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
@@ -573,7 +663,7 @@ function enterCellar(route,deep){
   heal:()=>heal(st.maxHp),
   sweep:()=>{impacts.length=0;for(const e of entities)if(e.enemy&&!e.escape&&!e.wait){e.hp=0;e.wait=1e9;retire(e)}},
   retire:e=>{e.wait=1e9;removeUnit(e)},
-  hoard:()=>{sound(5);if(!v.hoard){v.hoard=true;p.gold+=35;loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else{const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
+  hoard:()=>{sound(5);if(!v.hoard){v.hoard=true;p.gold+=35;earn(.4*need(p.level));loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else{const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
   opened:()=>{v.opened=true;save()},leave:()=>leaveRun(),win:victory
  },{route,first:!v.pell,lantern:v.writer&&(route==='drain'||v.pell),opened:v.opened})
  run.tick=c.tick;dressScene(scene,false)
@@ -639,8 +729,8 @@ function victory(){
 }
 function results(){
  if(run.crawl&&run.first){run.crawl.reward();boon();return}
- const {item,more}=run.result
- dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · Added to your bag.'+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+btn('replay','Play again')+'</div>')
+ const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
+ dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+'</div>')
 }
 function boon(){
  const item=mantle(p),worn=p.gear.back===item,n=Math.max(1,p.completed.length)
@@ -652,7 +742,7 @@ function wearBoon(){
  p.inventory.splice(j,1);if(p.gear.back)p.inventory.push(p.gear.back);p.gear.back=item;delete p.transmog.back
  st=stats(p);p.hp=st.maxHp;makePlayer();changes=false
  const at=new T.Vector3(p.x,1.35,p.z);for(let k=0;k<4;k++)spells.event({origin:at,target:at,hue:[1,9,6,1][k],height:1.3,action:2,start:t+k*.14,land:t+k*.14,end:t+1+k*.2,scale:1+k*.35})
- cue(model,3,1.5);flash(p,0xffd36c,4);sound(3);playSound('bell',p);save();boon()
+ cue(model,3,1.5);flash(p,0xffd36c,4);sound(3);playSound('bell',p);save();boon();remark('Pell','That’s a piece of the sun on your back. Talan will want to see this.',6000)
 }
 function leaveRun(finish=true){
  if(!run)return
@@ -708,6 +798,7 @@ let striding=false,lens=1
 const playSound=()=>{}
 function select(e,walk=true){
  if(target?.halo){remove(target.halo);target.halo=null}
+ if(e)learn('attack')
  target=e;queued=0;autoTurn=e?t+.65:0;approach=!!e&&walk;targetFrame='';display('target',!!e)
  if(e){
   e.halo=ring(0xffc544,e.boss?2.2:1.14);e.halo.position.y=.12;e.m?.add(e.halo)
@@ -756,6 +847,7 @@ function cast(k){
   const foe=target
   castLock=t+.62;playerAttack(foe,k)
  }
+ learn('skill')
  cooldown[k]=t+cd[k]*(k===4?1:1-st.haste)
 }
 function move(a,dx,dz){
@@ -791,6 +883,7 @@ function wander(e,dt){
  return chase(e,dest,e.wander?2.1:.63,dt,.26)
 }
 function damage(e,n){
+ if(evading())return floatAt(p,'Dodged','#9df0ff')
  let amount=Math.ceil(n*(1-st.defence)*(guard>t?.25:1)*(friends.some(f=>f.ally==='Tank')?.68:1))
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  p.hp=Math.max(0,p.hp-amount);aggro=t+4;floatAt(p,'−'+amount,'#ff8b79');sound(4)
@@ -823,7 +916,8 @@ function enemyAI(e,dt){
  if(e.zone){
   if(t>=e.resolve){
    const r=dist(p,e.zone.position),fail=e.pattern===2?r>2.7:r<(e.pattern===1?6:e.pattern===3?4.6:3.9)
-   if(fail){model.userData.flinch=t;damage(e,e.dmg*(e.pattern===3?2.05:2.7))}
+   if(fail&&evading())floatAt(p,'Dodged','#9df0ff')
+   else if(fail){wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,e.dmg*(e.pattern===3?2.05:2.7))}
    else if(e.pattern===2)heal(st.maxHp*.13)
    const centre=e.zone.position.clone();centre.y+=.33
    spells.event({origin:centre,target:centre,hue:e.pattern===2?7:e.pattern===3?0:10,height:.46,action:2,start:t,land:t,end:t+.74,scale:1.42,enemy:true})
@@ -888,7 +982,7 @@ function uiTick(){
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- compass(radar,p,yaw,run,near,obj[2],target)
+ goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-st.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -900,6 +994,8 @@ function uiTick(){
  $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
+ const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
+ roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  $('#combat').childNodes.forEach((b,k)=>{
   let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t?Math.ceil(cooldown[k]-t)+'':''
   if(b.firstChild.textContent!==x)b.firstChild.textContent=x
@@ -910,6 +1006,25 @@ function uiTick(){
   b.classList.toggle('cooling',remain>0)
   b.classList.toggle('lit',(k===0&&!!target)||k===queued&&k>0)
  })
+}
+function guideTick(){
+ if(offer&&(t>offerUntil||!p.inventory.includes(offer)))offer=null
+ display('gain',!!offer)
+ if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line='<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line)}}
+ const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2})
+ if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
+ text('#coach',lessonText(hint,keyboard))
+}
+// A marker over the objective, or an arrow at the edge when it is out of view.
+function wayfind(){
+ const el=$('#way'),d=goal?dist(p,goal):0
+ const on=!!goal&&!target&&d>9
+ el.hidden=!on;if(!on)return null
+ vec.set(goal.x,ground(goal.x,goal.z)+3.2,goal.z).applyMatrix4(camera.matrixWorldInverse)
+ const at=bearing(vec,camera.aspect,camera.fov,innerWidth,innerHeight)
+ el.style.transform='translate('+Math.round(at.x)+'px,'+Math.round(at.y)+'px) translate(-50%,'+(at.edge?-50:-100)+'%)'
+ el.classList.toggle('afar',at.edge);el.lastElementChild.style.transform='rotate('+(at.edge?at.turn:Math.PI/2)+'rad)'
+ text('#way span',Math.round(d)+' m');return at
 }
 function stepPlay(dt){
  if(death){
@@ -942,6 +1057,11 @@ function stepPlay(dt){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
+ const rolling=t-rollAt<rollTime
+ if(rolling){
+  const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
+  move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
+ }
  striding=moving
  if(moving){
   if(!run&&t>=ambushAt&&dist(p,pos(here()))>29&&!target){
@@ -953,10 +1073,11 @@ function stepPlay(dt){
   approach=false;queued=0;autoTurn=0
   let a=Math.atan2(dx,dz)-yaw,s=Math.min(len,1)*dt*7.6
   move(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
+  if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
  if(target&&(!target.m||target.wait||dist(p,target)>39))select(null)
- if(target&&!target.locked){
+ if(target&&!target.locked&&!rolling){
   if(autoTurn>t&&!drag){
    const diff=Math.atan2(target.x-p.x,p.z-target.z)-yaw
    yaw+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(dt*8,1)
@@ -978,9 +1099,11 @@ function stepPlay(dt){
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
- animateActor(model,moving)
+ model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  for(const e of near){
   if(!e.m||e.wait||e.dead)continue
+  e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
   let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.wander?wander(e,dt):false
   if(death||ui!=='play'||held())return
   if(!e.m)continue
@@ -993,16 +1116,21 @@ function stepPlay(dt){
  if(t>saveTimer){saveTimer=t+6;save()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
- const a=cl(tilt+closingIn*.37,-.05,1.18),d=(cameraDist+closingIn*.95)*Math.cos(a),near1=run?.crawl?run.crawl.pull(p,p.x-Math.sin(yaw)*d,p.z+Math.cos(yaw)*d):1
- lens+=(near1-lens)*(near1<lens?1:Math.min(1,dt*3.2))
- const cx=p.x-Math.sin(yaw)*d*lens,cz=p.z+Math.cos(yaw)*d*lens,cy=Math.max(camY+1.62+Math.sin(a)*(cameraDist+closingIn*.95)*(.45+.55*lens)+(1-lens)*.75,ground(cx,cz)+1.2)
- const kick=t<streak&&quality>0&&!reduced?Math.sin((streak-t)*17.45)*.092:0
- camera.position.set(cx+Math.sin(yaw)*kick,cy-kick*.37,cz-Math.cos(yaw)*kick)
- camera.lookAt(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9)
+ // Stand back and look up at the keeper of the den, so both fighters stay in view.
+ const loom=run?.crawl&&target?.boss?closingIn:0,length=cameraDist+closingIn*.95+loom*1.5
+ const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18),d=length*Math.cos(a),near1=run?.crawl?run.crawl.pull(p,p.x-Math.sin(yaw)*d,p.z+Math.cos(yaw)*d):1
+ lens=run?.crawl?lens+(near1-lens)*(near1<lens?1:Math.min(1,dt*3.2)):1
+ const cx=p.x-Math.sin(yaw)*d*lens,cz=p.z+Math.cos(yaw)*d*lens,cy=Math.max(camY+1.62+Math.sin(a)*length*(.45+.55*lens)+(1-lens)*.75,ground(cx,cz)+1.2)
+ // Step to one side in a close fight, so the hero never hides the enemy.
+ const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
+ camera.position.set(cx+ax,cy,cz+az)
+ tremor.apply(camera,t)
+ camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67+loom*.75,p.z-Math.cos(yaw)*1.9+az*.35)
 }
 function labels(){
- const placed=[]
- if(held()){for(const e of near)if(e.label)e.label.hidden=true;drawFx();return}
+ if(held()){for(const e of near)if(e.label)e.label.hidden=true;display('way',false);drawFx();return}
+ const placed=[],mark=wayfind()
+ if(mark)placed.push({x:mark.x,y:mark.y-(mark.edge?0:18),w:16})
  const sorted=near.filter(e=>e.label&&e.m&&!e.wait).sort((a,b)=>a===target?-1:b===target?1:dist(a,p)-dist(b,p))
  for(const e of sorted){
   if(!e.label||!e.m||e.wait)continue
@@ -1024,12 +1152,13 @@ function labels(){
 function loop(now){
  requestAnimationFrame(loop)
  const elapsed=now-last
- if(elapsed>0&&elapsed<12)return
+ if(elapsed>0&&elapsed<frameGap(opts.saver))return
  const dt=Math.min(elapsed/1000,.12);last=now
+ if(taken){yieldHero();return}
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++
+ t+=dt;frame++;finishClock(t)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
@@ -1050,11 +1179,13 @@ function closePanel(){
 }
 function dialog(title,body,esc=false){
  display('toast',false)
- resetInput();screen='dialog';display('panel',true)
+ resetInput();screen='dialog';holdFocus();display('panel',true)
  html('#panel','<div class="sheet" style="max-width:660px;height:auto;max-height:100%;padding:20px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>'+title+'</h2>'+(esc?ico('close','close','Close'):'')+'</div><div class="flow" style="overflow:auto">'+body+'</div></div>')
+ $('#panel').setAttribute?.('aria-label',title);$('#panel').focus?.({preventScroll:true})
 }
+function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. The gold ring on the map marks your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. Move out of red circles before a heavy strike. Stay inside a green ring to recover health.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Q and E to turn, Space to attack, 1 to 4 for skills and F to interact.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 4 for skills, F to interact and G to wear a better item.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
@@ -1072,9 +1203,9 @@ function challenge(){
  const team=role(),names=skillNames(p)
  if(run?.crawl)return '<div class="flow"><h2>'+ruins[0]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start the cellar again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
- const mode=selectedMode,normal=mode==='Dungeon',locked=!normal&&p.level<60
- const brief={Dungeon:'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · Level '+levels[here()]+'+':p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>':'')+(locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
+ const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>':'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 function mapHTML(){
  const i=run?.i??here(),m=selectedMap
@@ -1090,20 +1221,18 @@ function mapHTML(){
 function openPanel(tab){
  if(!p||held())return
  if(death||run?.done)return
- display('toast',false);resetInput();screen=tab;display('panel',true);save()
+ const again=screen===tab,scrolls=again?[$('#pane'),...$('#pane').querySelectorAll('.flow,.list')].map(e=>e.scrollTop):[],act=doc.activeElement?.dataset?.act
+ display('toast',false);resetInput();screen=tab;holdFocus();display('panel',true);save()
+ if(tab==='Gear')learn('bag')
+ offer=null
+ const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,a==='Journey'?'Challenges':a,a===tab?'active':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
   if(tab==='Gear'){changes=false;$('#shortcuts .tool i')?.remove()}
-  gearPanel(pane,p,tab,()=>{
-   let prev=st;st=stats(p);p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
-   for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
-   const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
-   for(const e of friends.filter(e=>e.pet||rematch)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
-   if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
-  })
+  gearPanel(pane,p,tab,gearChanged)
  }else if(tab==='Journey'){
   pane.innerHTML=challenge();let el=$('#tierChoice');if(el)el.onchange=()=>selectedTier=+el.value
  }else if(tab==='Map'){
@@ -1111,11 +1240,39 @@ function openPanel(tab){
  }else if(tab==='Journal')pane.innerHTML=journal()
  else{
   const desc=['Select the nearest enemy and approach.','A strong single-target attack.','Strike your target and nearby enemies.','Reduce damage and restore health.','Restore 42% of maximum health.']
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+' foes defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('sound',muted?'Enable sound':'Mute sound')+btn('quality','Graphics · '+['Low','Balanced','High'][quality])+(p.level<60?btn('speed',p.fast?'XP · Fast (4×)':'XP · Classic (1×)'):'')+'</div><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><p>'+(persist?'This hero saves automatically on this device.':'Local saves unavailable in this browser.')+'</p><p>'+tips[p.cls]+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+iconPosition(iconNumber(j))+'"></span><b>'+n+' · '+(j?cd[j]+'s':'Auto')+'</b><small>'+desc[j]+(unlock[j]>p.level?' Unlocks at '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+tips[p.cls]+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+iconPosition(iconNumber(j))+'"></span><b>'+n+' · '+(j?cd[j]+'s':'Auto')+'</b><small>'+desc[j]+(unlock[j]>p.level?' Unlocks at '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
+ $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
+ if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)
+ const seen=()=>$('#nav .active')?.scrollIntoView({block:'nearest',inline:'center'})
+ seen();if(doc.fonts?.status==='loading')doc.fonts.ready.then(seen)
+ const back=act&&$('#panel [data-act="'+act+'"]');(back||$('#panel')).focus({preventScroll:true})
+}
+const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
+let retiring=''
+async function backup(){
+ save();reloadHeroes()
+ const name='everreach-heroes-'+new Date().toISOString().slice(0,10)+'.json',file=new File([backupText(heroes)],name,{type:'application/json'})
+ try{
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
+  else{const a=doc.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+  notify('Backup ready · '+heroes.length+(heroes.length===1?' hero':' heroes'))
+ }catch(e){if(e.name!=='AbortError')notify('The backup could not be shared from this browser.')}
+}
+function restore(){
+ const pick=doc.createElement('input');pick.type='file';pick.accept='.json,application/json,text/plain'
+ pick.onchange=async()=>{
+  const file=pick.files[0];if(!file)return
+  if(file.size>2e7)return notify('That file is too large to be a backup.')
+  const r=restoreText(store,await file.text())
+  if(r.error)return notify(r.error,4000)
+  reloadHeroes();home();if(heroes.length)roster()
+  notify(r.added?r.added+(r.added===1?' hero restored':' heroes restored')+(r.kept?' · '+r.kept+' already up to date':''):'Your heroes here already have more time played.',4500)
+ }
+ pick.click()
 }
 function roster(){
- dialog('Your heroes','<div class="row">'+btn('new','Create hero','btn')+btn('trial','Level 60 trial')+'</div>'+heroes.map((h,j)=>btn('load-'+j,'<div class="row"><span class="portrait" style="'+portrait(h.cls)+'"></span><div><b>'+h.name+' · '+h.level+'</b><small>'+classes[h.cls]+' · '+(h.trial?'Trial':'Campaign')+' · '+land[zoneAt(h.x,h.z)]+'</small></div></div>','tile')).join(''),true)
+ dialog('Your heroes','<div class="row">'+btn('new','Create hero','btn')+btn('trial','Level 60 trial')+btn('backup','Back up')+btn('restore','Restore')+'</div>'+heroes.map((h,j)=>'<div class="rosterRow">'+btn('load-'+j,'<div class="row"><span class="portrait" style="'+portrait(h.cls)+'"></span><div><b>'+h.name+' · '+h.level+'</b><small>'+classes[h.cls]+' · '+(h.trial?'Trial':'Campaign')+' · '+land[zoneAt(h.x,h.z)]+' · '+(h.played<3600?Math.floor(h.played/60)+' min':(h.played/3600).toFixed(1)+' h')+' played</small></div></div>','tile')+btn('retire-'+j,retiring===h.id?'Delete forever':'Delete',retiring===h.id?'edge danger':'edge','aria-label="'+(retiring===h.id?'Confirm: delete '+h.name+' forever':'Delete '+h.name)+'"')+'</div>').join(''),true)
 }
 let preparing=false
 function openRealm(a,n){
@@ -1135,10 +1292,23 @@ doc.addEventListener('click',e=>{
  if(preparing)return
  let b=e.target.closest('button[data-act]');if(!b||b.disabled)return
  const [a,n]=b.dataset.act.split('-')
- if(a!=='skill')sound()
+ if(a!=='skill'&&a!=='dodge')sound()
+ if(a!=='retire')retiring=''
  switch(a){
   case 'sound':muted=!muted;try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
   case 'quality':quality=(quality+1)%3;try{localStorage.setItem('er.res',quality)}catch{};resize();openPanel('Menu');break
+  case 'opt':changeOption(n);applyOptions(doc.documentElement);budget.target=opts.saver?30:60;budget.reset();fitViewport();openPanel('Menu');break
+  case 'full':(doc.fullscreenElement?doc.exitFullscreen():doc.documentElement.requestFullscreen()).catch(()=>notify('Full screen is not available here.')).then(()=>{if(screen==='Menu')openPanel('Menu')});break
+  case 'backup':backup();break
+  case 'restore':restore();break
+  case 'retire':{
+   const h=heroes[+n];if(!h)break
+   if(retiring!==h.id){retiring=h.id;roster();break}
+   retiring='';if(!removeHero(store,h.id)){notify('This browser could not delete the hero.');break}
+   heroes=heroes.filter(a=>a!==h);home();if(heroes.length)roster();notify(h.name+' deleted');break
+  }
+  case 'gain':wearOffer();break
+  case 'wear':if(run?.result){offer=run.result.item;wearOffer();results()}break
   case 'help':dialog('Field guide',guide(),true);break
   case 'roster':roster();break
   case 'load':case 'continue':case 'new':case 'trial':openRealm(a,n);break
@@ -1153,6 +1323,7 @@ doc.addEventListener('click',e=>{
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
   case 'wear':wearBoon();break
+  case 'dodge':dodge();break
   case 'companions':{
    if(run)break
    p.fieldParty=!p.fieldParty
@@ -1183,12 +1354,23 @@ function updateStick(e){
 $('#stick').onpointerdown=e=>{stickId=e.pointerId;e.currentTarget.setPointerCapture(stickId);updateStick(e)}
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{
- drag={x:e.clientX,y:e.clientY,id:e.pointerId,len:0};e.target.setPointerCapture(e.pointerId)
+ e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ // A second finger on the view zooms. The first keeps its place.
+ if(touches.size===2){spread=gap();drag=null;return}
+ drag={x:e.clientX,y:e.clientY,id:e.pointerId,len:0}
 }
+const touches=new Map();let spread=0
+const gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+function zoom(k){cameraDist=opts.zoom=cl(cameraDist*k,4.6,11)}
+$('#view').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(cl(e.deltaY,-120,120)*.0013));clearTimeout(zoomTimer);zoomTimer=setTimeout(keepOptions,400)},{passive:false})
+let zoomTimer=0
 $('#view').onpointermove=e=>{
+ if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(touches.size===2){const g=gap();if(spread>20&&g>20)zoom(spread/g);spread=g;return}
  if(!drag||drag.id!==e.pointerId||held())return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.len+=Math.abs(dx)+Math.abs(dy)
- autoTurn=0;yaw-=dx*.006;tilt=cl(tilt+dy*.005,-.05,1.1)
+ autoTurn=0;const k=cameraSpeed();yaw-=dx*k;tilt=cl(tilt+dy*k*(opts.flip?-.83:.83),-.05,1.1)
+ if(looked<90&&(looked+=Math.abs(dx))>=90)learn('look')
 }
 function point(x,y){
  if(held()){if(!talking())run.crawl.skip();return}
@@ -1202,10 +1384,12 @@ function point(x,y){
  }
  if(best?.enemy)select(best)
  else if(best?.poi){if(dist(p,best)<4.8){looting=best;interact()}else notify('Move within 4 metres of '+best.name+'.')}
- else select(null)
+ // A missed tap in the middle of a fight keeps the target.
+ else if(!target?.active||dist(p,target)>20)select(null)
 }
 function pointerEnd(e){
  if(e.pointerId===stickId){stickId=null;stick.x=stick.z=0;$('#stick i').style.transform='none'}
+ if(touches.delete(e.pointerId)&&touches.size===1)keepOptions()
  if(drag?.id===e.pointerId){
   if(e.type==='pointerup'&&ui==='play'&&!screen&&drag.len<9)point(e.clientX,e.clientY)
   drag=null
@@ -1213,16 +1397,23 @@ function pointerEnd(e){
 }
 doc.addEventListener('pointerup',pointerEnd);doc.addEventListener('pointercancel',pointerEnd)
 doc.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ keyboard=true
  let k=e.key.toLowerCase()
  if(k==='escape'){
   if(screen)closePanel();else if(ui==='play')openPanel('Menu');else if(ui==='create')home();else if(ui==='movie')movieEnd();return
  }
- if(ui!=='play'||screen||e.repeat)return
+ if(ui!=='play'||screen)return
+ if(k===' '||k.startsWith('arrow'))e.preventDefault()
+ if(e.repeat)return
  if(held()){if([' ','f','enter'].includes(k)){e.preventDefault();talking()?advance():run?.crawl?.skip()}return}
+ if(k==='q'||k==='e')learn('look')
  keys[k]=true
  if(k===' '||k==='tab'){e.preventDefault();cast(0)}
+ if(k==='shift'||k==='c')dodge()
  if(['1','2','3','4'].includes(k))cast(+k)
  if(k==='f')interact()
+ if(k==='g'&&offer)wearOffer()
  if(k==='i'||k==='m'||k==='j')openPanel(({i:'Gear',m:'Map',j:'Journal'})[k])
 })
 doc.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false})
@@ -1231,4 +1422,21 @@ window.addEventListener('blur',resetInput);window.addEventListener('pagehide',sa
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();save();notify('Graphics paused. Your hero is saved.',6000)})
 world.addEventListener('webglcontextrestored',()=>location.reload())
 $('.embers').innerHTML=Array.from({length:38},(_,i)=>'<i style="left:'+((37*i)%100)+'%;bottom:'+((71*i)%70)+'%;animation-delay:-'+(i*.47)+'s;animation-duration:'+(5+i%6)+'s"></i>').join('')
-preloadWorld();home();requestAnimationFrame(loop)
+doc.addEventListener('pointerdown',e=>{keyboard=e.pointerType==='mouse'},true)
+doc.addEventListener('contextmenu',e=>{if(e.target.closest('#play,#create'))e.preventDefault()})
+window.addEventListener('storage',e=>{if(e.key===storage&&ui==='title'&&!screen)home()})
+applyOptions(doc.documentElement)
+home();if(saveNote)notify(saveNote,8000)
+requestAnimationFrame(loop)
+// The title comes first. Scenery and panel art follow once it is on screen.
+const settle=async()=>{
+ preloadWorld()
+ for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
+ await Promise.all(['faces','abilities','rim','tools','ancestry','navy','items','beasts','map','encounters','chapters'].map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
+ const sw=navigator.serviceWorker;if(!sw)return
+ try{
+  await sw.register('sw.js');const ready=await sw.ready
+  ready.active?.postMessage({shelve:[location.href.split(/[?#]/)[0],...['cinzel-latin-600','cinzel-latin-800','inter-latin-400','inter-latin-600','inter-latin-700','lora-latin-400'].map(f=>new URL(f+'-normal.woff2',location.href).href),...new Set(performance.getEntriesByType('resource').map(r=>r.name))]})
+ }catch{}
+}
+if(doc.readyState==='complete')settle();else window.addEventListener('load',settle)

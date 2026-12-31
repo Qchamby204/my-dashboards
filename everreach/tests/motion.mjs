@@ -63,6 +63,45 @@ function verify(model,label){
   assert.equal(model.quaternion.w,1)
 }
 
+// Chain finishers, named moves, rolls, tells and real locomotion. Each must
+// stay finite, move smoothly and hand back an untouched resting pose.
+function flourishes(model,label){
+  const f=model.userData.rig,nodes=[]
+  f.rig.traverse(n=>{if(n.isGroup)nodes.push(n)})
+  const snap=()=>nodes.flatMap(n=>[...n.position.toArray(),...n.quaternion.toArray(),...n.scale.toArray()])
+  pose(model,8,false);const rest=snap()
+  const run=(name,limit,at)=>{
+    let prev
+    for(let i=1;i<100;i++){
+      at(i/100,30+i/60)
+      const now=nodes.map(n=>n.quaternion.clone())
+      assert.ok(snap().every(Number.isFinite),label+' '+name)
+      if(prev)now.forEach((q,j)=>assert.ok(prev[j].angleTo(q)<limit,label+' '+name+' snaps at '+i+' '+nodes[j].name))
+      prev=now
+    }
+    model.userData.stance=null;model.position.set(0,0,0);model.rotation.y=0
+    pose(model,8,false)
+    const back=snap();assert.ok(rest.every((v,i)=>Math.abs(v-back[i])<1e-6),label+' '+name+' leaves a trace')
+  }
+  if(f.beast)for(const kind of ['brace','charge','stunned','roar'])run(kind,.5,(p,t)=>{model.userData.stance={kind,start:30,length:1.65};pose(model,t,kind==='charge')})
+  else{
+    run('finisher',.9,(p,t)=>pose(model,t,false,p,0,0,0,2))
+    for(const move of ['leap','spin','slam','channel'])run(move,.9,(p,t)=>pose(model,t,false,p,1,0,0,0,{move}))
+    if(f.limbs[0].ankle)run('roll',.9,(p,t)=>pose(model,t,true,0,-1,0,0,0,{roll:p}))
+  }
+  run('travel',.8,(p,t)=>{model.position.x+=(f.beast?3.4:7.6)/60*Math.min(1,p*3);model.rotation.y=Math.sin(p*5);pose(model,t,p<.8)})
+}
+for(let cls=0;cls<9;cls++)flourishes(makeHero({cls,race:cls,gear:{back:{tier:8,rarity:3},weapon:{rarity:3}}}),'class '+cls)
+for(let kind=0;kind<5;kind++)flourishes(makeBeast(kind,1,true),'boss '+kind)
+flourishes(makeBeast(0,0),'Briarwolf');flourishes(makeBeast(4,0,true,'Cairnmaw'),'Cairnmaw')
+{
+  // Packmates share buffers and nothing else.
+  const a=makeBeast(0,0),b=makeBeast(0,0)
+  assert.equal(a.userData.rig.head.children[0].geometry,b.userData.rig.head.children[0].geometry)
+  pose(a,9,true,.4,0);assert.notDeepEqual(a.userData.rig.head.quaternion.toArray(),b.userData.rig.head.quaternion.toArray())
+}
+console.log('Finishers, rolls, tells and locomotion passed')
+
 for(const simple of [false,true]){
   for(let cls=0;cls<9;cls++){
     const gear={chest:{tier:5},weapon:{rarity:4},back:{tier:5},shoulders:{tier:5}}

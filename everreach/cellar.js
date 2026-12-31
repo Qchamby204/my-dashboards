@@ -173,8 +173,8 @@ function build(scene,done){
   for(const h of [1.2,3.6])m.box(0,h,-72.45,6,.34,.2,oak,0,range(-.06,.06),0,WOOD)
   m.limb([[-3.1,.1,-72.1],[-1,1.9,-72],[.8,3.3,-72.2],[2.9,5.2,-72.4]],.32,root);m.limb([[3,.1,-72],[1.2,1.5,-71.9],[-1,3.6,-72.2],[-2.8,5,-72.5]],.28,bark)
   const planks=add([0,0,-72.4])
-  for(let i=-3;i<=3;i++)m.box(i*.98,3,-74.2,1.02,6.4,.1,0xfff3cf,0,0,0,PLAIN,1.6)
-  const day=add([0,3,-74.2]);
+  for(let i=-3;i<=3;i++)m.box(i*.98,2.9-abs(i)*.32,-74.2,1.02,6-abs(i)*.65,.1,0xffeec2,0,0,0,PLAIN,1.6)
+  const day=add([0,3,-74.2]);day.material=material.clone();day.material.color.setHex(0x5a4326)
   // Living roots close the throat behind the hero, and cover the pantry.
   function gate(x,z,w,a,h){
     const c=cos(a),d=sin(a),P=(u,v,k=0)=>[x+u*c+k*d,v,z+k*c-u*d]
@@ -206,7 +206,7 @@ function build(scene,done){
   // One full crate of pears survived, on the ledge outside the den.
   crate(-6.3,-31.2,1,.3);for(const [u,v] of [[-.22,-.18],[.24,-.1],[0,.24]]){m.turn(-6.3+u,1,-31.2+v,[[0,.13,0xffc53d,PLAIN],[.27,.15,0xffc53d,PLAIN],[.31,.1,0xffe08a,PLAIN],[.38,.12,0xb65a33,PLAIN],[.4,0,0xb65a33,PLAIN]],7,1.35)}
   const jam=add([-6.3,0,-31.2])
-  const water=new T.Mesh(new T.PlaneGeometry(8.1,27.2,1,1),new T.MeshBasicMaterial({color:0x2b9aa6,transparent:true,opacity:.5,depthWrite:false}))
+  const water=new T.Mesh(new T.PlaneGeometry(8.1,27.2,1,1),new T.MeshBasicMaterial({color:0x23828f,transparent:true,opacity:.5,depthWrite:false}))
   water.rotation.x=-PI/2;water.position.set(0,-.13,-19.3);scene.add(water)
   const glints=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xa5fff0,transparent:true,opacity:.34,depthWrite:false,blending:T.AdditiveBlending}),34)
   glints.frustumCulled=false;scene.add(glints)
@@ -237,7 +237,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   const hemi=new T.HemisphereLight(0xcfe0ff,0x6a4a44,1.65),key=new T.DirectionalLight(0xffdcae,1.75),rim=new T.DirectionalLight(0x74d8ff,.75)
   key.position.set(-4,9,5);rim.position.set(3,5,-8);scene.add(hemi,key,rim)
   const art=build(scene),{braces,props,rear,pantry,planks,day,water,glints}=art
-  let pantryOpen=opened,sealed=false,cine=null,beast=null,phase='wait',since=0,next=0,shake=0,nap=0,dir={x:0,z:1},hit=false,charges=0,double=0,howled=false,rocks=[],rockAt=0,pell=null,told={},shaft=null,open=0,exposedUntil=0,lane=null,time=0,wet=false,breaking=null
+  let pantryOpen=opened,sealed=false,cine=null,beast=null,phase='wait',since=0,next=0,shake=0,nap=0,dir={x:0,z:1},hit=false,charges=0,double=0,howled=false,rocks=[],rockAt=0,pell=null,told={},shaft=null,open=0,exposedUntil=0,lane=null,time=0,wet=false,mark=null
   pantry.visible=!opened
   // A single pool of tumbling timber and stone, and a pool of dust puffs.
   const bits=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),84),bit=[],dummy=new T.Object3D(),dust=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xbba78f,transparent:true,opacity:.42,depthWrite:false}),46),puffs=[]
@@ -302,19 +302,34 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     const c=cell(o);if(c===goal)return;goal=c;field.fill(-1);field[c]=0;queue[0]=c
     for(let i=0,n=1;i<n;i++){const q=queue[i];for(const d of [1,-1,W,-W]){const k=q+d;if(k<0||k>=W*H||field[k]>=0||!free(OX+k%W+.5,OZ+floor(k/W)+.5))continue;field[k]=field[q]+1;queue[n++]=k}}
   }
+  // A straight walk needs shoulder room around every post and pillar.
+  function open_(a,b){
+    if(!clear(a,b,0))return false
+    const d=gap(a,b)||1,ux=(b.x-a.x)/d,uz=(b.z-a.z)/d
+    const blocks=(x,z,r)=>{r=min(r,hypot(x-a.x,z-a.z)*.985);const s=(x-a.x)*ux+(z-a.z)*uz;return s>0&&s<d-r*.5&&abs((x-a.x)*uz-(z-a.z)*ux)<r}
+    return !pillars.some(([x,z])=>blocks(x,z,1.12))&&!braces.some(q=>blocks(q.x,q.z,q.broken?.85:1.05))&&!props.some(q=>!q.broken&&blocks(q.x,q.z,.82))
+  }
   function steer(a,b){
-    if(clear(a,b,0))return null
+    if(open_(a,b))return null
     flood(b);let k=cell(a),best=null
     if(field[k]<0){let v=1e4;for(const d of [1,-1,W,-W,W+1,W-1,1-W,-1-W])if(field[k+d]>=0&&field[k+d]<v){v=field[k+d];best=k+d}if(best==null)return null;k=best}
-    for(let s=0;s<3;s++){let v=field[k],to=k;for(const d of [1,-1,W,-W])if(field[k+d]>=0&&field[k+d]<v){v=field[k+d];to=k+d}k=to}
-    return {x:OX+k%W+.5,z:OZ+floor(k/W)+.5}
+    // Follow the route downhill and aim for the farthest cell in plain reach.
+    const at=k=>({x:OX+k%W+.5,z:OZ+floor(k/W)+.5});let far=null
+    for(let s=0;s<9;s++){
+      let v=field[k],to=k;for(const d of [1,-1,W,-W])if(field[k+d]>=0&&field[k+d]<v){v=field[k+d];to=k+d}
+      if(to===k)break
+      k=to;if(!far||open_(a,at(k)))far=at(k)
+    }
+    return far||at(k)
   }
 
   // --- Residents ------------------------------------------------------------
-  const wolf=(x,z,o={})=>g.unit({x,z,i:0,enemy:true,kind:0,name:'Briarwolf',level:g.level,factor:.95,force:.62,...o})
+  const wolf=(x,z,o={})=>g.unit({x,z,i:0,enemy:true,kind:0,name:'Briarwolf',level:g.level,factor:.95,force:.62,
+    // Asleep until someone comes close, or strikes first.
+    script(e){if(!e.active&&e.hp>=e.max&&gap(e,g.p)>6.2)return false},...o})
   function populate(){
     wolf(-3.4,4.6);wolf(3.6,2.6)
-    if(route==='drain')wolf(-13.4,-24.6)
+    if(route==='drain')wolf(-12,-18)
     wolf(5.9,-29.6,{factor:.85})
     // Howler. It walks the channel, sees ahead of itself and hears splashing.
     const h=wolf(0,-10,{name:'Rootbound Howler',elite:true,kind:0,level:g.level+1,factor:2.1,force:.95})
@@ -333,9 +348,9 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(gap(e,to)<.5){e.leg*=-1;e.stop=time+1.9;return false}
       return g.chase(e,to,2.05,dt,.3)
     }})
-    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?17:13,force:.9,escape:true})
+    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?24:19,force:.86,escape:true})
     beast.script=boss;beast.soak=.8
-    if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:0,name:'Pell',ally:'Damage',guest:true,held:true})}
+    if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:4,name:'Pell',ally:'Damage',guest:true,held:true})}
   }
   function posture(kind,length){if(beast?.m)beast.m.userData.stance=kind?{kind,start:g.t,length}:null}
   function drop(o){if(o)g.remove(o)}
@@ -365,7 +380,8 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function shatter(b,d){b.broken=true;b.mesh.visible=false;burst(b.x,.5,b.z,9,0x94603a,4,.4,d);puff(b.x,.5,b.z,4,.8);g.play('beamCrack',{...b,gain:.4});goal=-1}
   function expose(e,b){
     phase='stun';since=time;nap=(lantern?6.6:4.8)-(howled?.5:0);exposedUntil=time+nap
-    e.soak=2.1;posture('stunned',nap);g.flinch(e);g.announce('The shard is exposed','Strike now',1700)
+    mark??=(()=>{const o=new T.Group();o.add(g.ring(0x7df0ff,4.6,.9),g.ring(0x7df0ff,4.6,.14,true));scene.add(o);return o})();mark.visible=true
+    e.soak=2;posture('stunned',nap);g.flinch(e);g.announce('The shard is exposed','Strike now',1700)
     const left=braces.filter(b=>!b.broken).length
     if(left===2&&!told.few){told.few=1;g.say(pell&&!pell.held?'Pell':'','Two posts left. Make them count.')}
     if(!left)told.none=1
@@ -387,7 +403,9 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     }
     if(phase==='howl'){if(time>since+nap){phase='prowl';next=time+2.6;posture(null)}return false}
     if(phase==='stun'){
-      if(time>since+nap){phase='prowl';e.soak=told.none?1.15:.8;posture(null);next=time+(howled?4:5);double=0}
+      // The bright ring closes as the opening runs out.
+      const k=max(.12,1-(time-since)/nap);mark.position.set(e.x,.1,e.z);mark.scale.set(k,1,k)
+      if(time>since+nap){mark.visible=false;phase='prowl';e.soak=told.none?1.15:.8;posture(null);next=time+(howled?4:5);double=0}
       return false
     }
     if(phase==='brace'){
@@ -405,7 +423,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
         const s=min(run,.4);run-=s;e.x+=dir.x*s;e.z+=dir.z*s
         const nose={x:e.x+dir.x*1.5,z:e.z+dir.z*1.5}
         for(const b of props)if(!b.broken&&hypot(b.x-nose.x,b.z-nose.z)<2.1)shatter(b,dir)
-        if(!hit&&hypot(p.x-nose.x,p.z-nose.z)<2.05){
+        if(!hit&&!g.evading()&&hypot(p.x-nose.x,p.z-nose.z)<2.05){
           hit=true;const side=(p.x-e.x)*dir.z-(p.z-e.z)*dir.x>0?1:-1
           for(let i=0;i<9;i++)g.move(p,dir.z*side*.4+dir.x*.12,-dir.x*side*.4+dir.z*.12)
           g.damage(e,e.dmg*2.7);shake=max(shake,.6);if(g.dead())return false
@@ -459,24 +477,26 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     phase='intro';sealed=true;goal=-1;rear.visible=true;g.select(null);e.x=0;e.z=-60;e.active=true
     // Allies and pets come through with the hero.
     for(const f of g.friends())if(!f.guest){f.x=g.p.x+(f.pet?1.5:-1.5);f.z=g.p.z+1}
+    // A hero who slipped past the pack arrives with less experience. Meet them there.
+    if(g.p.level<=g.level){e.max=e.hp=Math.round(e.max*.68);e.dmg*=.8}
     const long=first||!g.p.wins.Dungeon,len=long?5.6:2.6,p=g.p;g.play('rumble',{x:0,z:-41})
     if(p.z>-45){p.z=-45}
     cine={start:time,len,letter:true,update(q,s){
       rear.scale.y=ease(s/.7)
       const h=long?ease((s-.3)/2.3):ease(s/1.2),out=ease((s-len+1)/1)
-      const at=cam([p.x+1.9,2.1,p.z+4.6],[3.6,1.5,-52.8],h),see=cam([0,1.4,-58],[0,2.4,-60],h)
+      const at=cam([p.x+1.9,2.1,p.z+4.6],[4.9,1.6,-50.2],h),see=cam([0,1.4,-58],[-.4,2.9,-60],h)
       const back=[p.x,3.5,p.z+6.6],look=[p.x,1.7,p.z-1.9]
       g.camera(...cam(at,back,out),...cam(see,look,out))
       e.m&&(e.m.rotation.y=atan2(p.x-e.x,p.z-e.z))
       if(!this.roar&&s>(long?1.9:.6)){this.roar=1;posture('roar',2.2);g.play('roar',e);shake=1;dustfall(12);for(let i=0;i<7;i++)puff((Math.random()-.5)*14,6.6,-58+(Math.random()-.5)*12,1,.8);g.announce('Cairnmaw',long?'The Hunger under the Roots':'It has found another way in',2700)}
     },end(){rear.scale.y=1;posture(null);phase='prowl';next=time+3.4;e.bigAt=Infinity;g.select(e)
-      if(pell&&route==='door'){pell.held=false;pell.ally='Damage';g.say('Pell','You came! The shard is in its jaw. I still have three good stones.')}
+      if(pell&&route==='door'){pell.held=false;pell.ally='Damage';pell.x=p.x+3;pell.z=p.z-1.5;g.say('Pell','You came! The shard is in its jaw. I still have three good stones.')}
       else if(lantern)g.say('','Odile’s lantern flares. The shard will stay exposed for longer.')
     }}
   }
   // Beaten, but not finished. It tears its way back to the surface.
   function flee(e){
-    phase='flee';e.hp=1;e.locked=true;e.soak=0;g.select(null);if(lane)lane.visible=false
+    phase='flee';e.hp=1;e.locked=true;e.soak=0;g.select(null);if(lane)lane.visible=false;if(mark)mark.visible=false
     for(const r of rocks){drop(r.mark);drop(r.mesh)}rocks=[]
     g.sweep();const p=g.p,from={x:e.x,z:e.z};let last=false
     cine={start:time,len:6.2,letter:true,update(q,s,dt){
@@ -485,7 +505,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(e.m){e.m.rotation.y=s<1?atan2(p.x-e.x,p.z-e.z):run>0?PI:atan2(0-from.x,-60-from.z);e.m.visible=e.z>-75}
       if(!this.a){this.a=1;posture('stunned',1);g.play('shardBreak',e);g.burst(e,9);shake=.5;g.announce('The shard tears free','',2200)}
       if(!this.b&&s>1){this.b=1;posture('charge',2.4);g.play('roar',e)}
-      if(!this.c&&e.z<-70){this.c=1;planks.visible=false;burst(0,1.5,-72,34,0x94603a,6,.75,{x:0,z:.7});burst(0,2,-72,12,stone,4,.6);for(let i=0;i<14;i++)puff((Math.random()-.5)*6,1+Math.random()*3,-71,1,1.6);shake=1.2;g.play('beamCrack',breach);g.play('rumble',breach);light()}
+      if(!this.c&&e.z<-70){this.c=1;planks.visible=false;day.material.color.setHex(0xffffff);burst(0,1.5,-72,34,0x94603a,6,.75,{x:0,z:.7});burst(0,2,-72,12,stone,4,.6);for(let i=0;i<14;i++)puff((Math.random()-.5)*6,1+Math.random()*3,-71,1,1.6);shake=1.2;g.play('beamCrack',breach);g.play('rumble',breach);light()}
       open=ease((s-2.9)/1.2)
       const a=[mix(from.x,0,.5)+6,3.2,mix(from.z,-60,.4)+9],b=[2.6,2.5,-57]
       const h=ease((s-1.6)/2.2);g.camera(...cam(a,b,h),...cam([e.x,1.7,max(e.z,-72)],[0,2.7,-73],ease((s-2.6)/1)))
@@ -506,11 +526,11 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function reward(){
     const p=g.p;p.x=0;p.z=-61;p.angle=0;goal=-1;light();open=1
     for(const f of g.friends()){f.x=f.guest?-2.7:f.pet?2.3:3+Math.random();f.z=-63.2}
-    if(pell){pell.x=-2.9;pell.z=-62.4}
+    if(pell){pell.x=-3.4;pell.z=-58.7;if(pell.m)pell.m.rotation.y=atan2(3.4,-2.3)}
     cine={start:time,len:Infinity,reward:true,update(q,s){
       // Rest on the back of the cloak, where the reward is worn.
       const a=PI*(.14+.86*ease(s/3.4))+.32*sin(max(0,s-3.4)*.42),r=innerWidth<innerHeight?7.4:4.7
-      g.face(0);g.camera(sin(a)*r,2.35,p.z+cos(a)*r,innerWidth<innerHeight?0:.95*cos(a),1.25,p.z-.95*sin(a)*(innerWidth<innerHeight?0:1))
+      g.face(0);g.camera(sin(a)*r,2.35,p.z+cos(a)*r,innerWidth<innerHeight?0:-1.15*cos(a),1.25,p.z+1.15*sin(a)*(innerWidth<innerHeight?0:1))
     },end(){}}
   }
   function step(dt){
@@ -542,13 +562,13 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       const a=i*2.4,z=-7.4-((i*7.31+time*.22)%24.6),x=sin(a*3.1)*3.5+.2*sin(time*.8+i),w=.2+.5*abs(sin(time*.9+i*1.7))
       dummy.position.set(x,-.115,z);dummy.rotation.set(-PI/2,0,.3*sin(i));dummy.scale.set(w,.045,1);dummy.updateMatrix();glints.setMatrixAt(i,dummy.matrix)
     }
-    glints.instanceMatrix.needsUpdate=true;water.material.opacity=.48+.05*sin(time*1.4)
+    glints.instanceMatrix.needsUpdate=true;water.material.opacity=.44+.05*sin(time*1.4)
     if(pantryOpen&&pantry.visible){pantry.scale.y=max(.001,pantry.scale.y-dt*1.6);if(pantry.scale.y<.01)pantry.visible=false}
     // Each room keeps its own temperature on the people who walk through it.
     const z=g.p.z,store=ease((z+4)/6),den=ease((-34-z)/8)
     key.color.setRGB(mix(mix(.62,1,store),1,den),mix(mix(.86,.8,store),.78,den),mix(mix(.92,.58,store),.62,den))
     key.intensity=1.6+.8*open;hemi.intensity=1.6+.5*open;rim.intensity=.6+.6*den
-    if(shaft){shaft.material.opacity=.85*open;shaft.pool.material.opacity=.3*open}
+    if(shaft){shaft.material.opacity=.36*open;shaft.pool.material.opacity=.2*open}
     if(shake>0){shake=max(0,shake-dt*1.7);if(!g.reduced&&camera){const k=shake*shake*.16;camera.position.x+=sin(time*71)*k;camera.position.y+=sin(time*83)*k}}
   }
   const uses=[
@@ -568,7 +588,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     // Keep the lens on the hero's side of every wall.
     pull(from,x,z){
       const d=hypot(x-from.x,z-from.z);if(d<.01)return 1
-      for(let s=.4;s<d;s+=.2)if(solid(from.x+(x-from.x)*s/d,from.z+(z-from.z)*s/d,.2))return max(.24,(s-.35)/d)
+      for(let s=.4;s<d;s+=.2)if(solid(from.x+(x-from.x)*s/d,from.z+(z-from.z)*s/d,-.15))return max(.24,(s-.35)/d)
       return 1
     },
     warning(){
@@ -580,9 +600,9 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     objective(){
       const left=braces.filter(b=>!b.broken).length
       if(phase==='gone')return 'The way out is open'
-      if(phase!=='wait')return 'Lure its charge into the posts · '+left+' standing'
-      if(g.p.x<-8.6)return pantryOpen?'Go through to the cistern':'Search the pantry, then cut the roots'
-      return g.p.z>-5?'Follow the mail north':g.p.z>-33?'Cross the cistern. Avoid the howler or fight it':'Something is breathing ahead'
+      if(phase!=='wait')return left?'Lure it into a post · '+left+' left':'The posts are gone. Dodge and strike'
+      if(g.p.x<-8.6)return pantryOpen?'Go through to the cistern':'Search, then cut the roots'
+      return g.p.z>-5?'Follow the mail north':g.p.z>-33?'Slip past the howler, or fight it':'Something is breathing ahead'
     },
     target(){return phase==='wait'?(g.p.x<-8.6&&!pantryOpen?{x:-9.6,z:-22}:g.p.z>-5?{x:0,z:-4}:{x:0,z:-46}):beast?.m?beast:null}
   }
