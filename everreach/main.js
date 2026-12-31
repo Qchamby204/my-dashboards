@@ -25,8 +25,9 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8e9d6d1c1161'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=4cf1d6ef5fc6'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
+import {wearRelics} from './relicwear.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
@@ -163,7 +164,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return

@@ -42,6 +42,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Relics, set powers, legendary powers, marks and drop tables | `rewards.js` |
 | Rolling bounties, champions and caches | `bounties.js` |
 | Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
+| What each relic looks like on the hero | `relicwear.js` |
 | Companion health, threat, taunts and healing | `party.js` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |

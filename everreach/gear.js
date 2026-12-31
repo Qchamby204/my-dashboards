@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
 import {SoftwareRenderer} from './software.js';
+import {wearRelics} from './relicwear.js';
 import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -156,7 +157,7 @@ function fitHero(canvas,p,gear,state){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});
+ const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
  stage.fog=new T.FogExp2(0x163248,.011);
  stage.add(figure);
  const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
