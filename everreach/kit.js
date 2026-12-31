@@ -156,6 +156,7 @@ export class Fight{
   if(d.gain)this.gain(d.gain)
   if(d.charge)this.gain(d.charge*this.max)
   if(d.heal)this.heal(d.heal)
+  if(d.mend)h.mend?.(d.mend)
   if(d.shield)this.guardWith(d.shield)
   if(d.hot)this.hots.push({v:d.hot[0],end:h.t+d.hot[1]})
   if(d.reset)for(const k of [].concat(d.reset))h.cooldown[k]=Math.min(h.cooldown[k],h.t)
