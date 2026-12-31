@@ -4,7 +4,7 @@
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
 import {regalia} from './regalia.js'
-import {wearFor,dyed,hatStand,crop} from './townwear.js'
+import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
@@ -16,6 +16,9 @@ export const bodies={
  'robe-starter':'models/robe-starter.glb?v=695dbe9c3b4a',
  'robe-fine':'models/robe-fine.glb?v=e593670c4608',
  'leather-fine':'models/leather-fine.glb?v=a621d8ecd70a',
+ 'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
+ 'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
+ 'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
  'head-human':'models/head-human.glb?v=cca5a31c24a1',
  'head-highelf':'models/head-highelf.glb?v=b29b649a57d1',
  'head-darkelf':'models/head-darkelf.glb?v=6bc9ed9705d5',
@@ -25,29 +28,54 @@ export const bodies={
  'head-dragonkin':'models/head-dragonkin.glb?v=a7367b471a49',
  'head-fellborn':'models/head-fellborn.glb?v=b52d0e16d864',
  'head-auralin':'models/head-auralin.glb?v=ba72f5c62f1e',
- 'folk-work':'models/folk-work.glb?v=0',
- 'folk-coat':'models/folk-coat.glb?v=0',
- 'folk-gown':'models/folk-gown.glb?v=0',
- 'folk-guard':'models/folk-guard.glb?v=0',
- 'folk-work-w':'models/folk-work-w.glb?v=0',
- 'folk-coat-w':'models/folk-coat-w.glb?v=0',
- 'folk-gown-w':'models/folk-gown-w.glb?v=0',
- 'folk-guard-w':'models/folk-guard-w.glb?v=0',
- 'folk-hats':'models/folk-hats.glb?v=0',
+ 'folk-work':'models/folk-work.glb?v=5bb0da5e0e5d',
+ 'folk-coat':'models/folk-coat.glb?v=8b1c55969e05',
+ 'folk-gown':'models/folk-gown.glb?v=dc3673da7a0f',
+ 'folk-guard':'models/folk-guard.glb?v=70b3f03ded44',
+ 'folk-work-w':'models/folk-work-w.glb?v=9189c5b408a0',
+ 'folk-coat-w':'models/folk-coat-w.glb?v=30e5b78d1d32',
+ 'folk-gown-w':'models/folk-gown-w.glb?v=c091e7b9851d',
+ 'folk-guard-w':'models/folk-guard-w.glb?v=5605b2baad32',
+ 'folk-hats':'models/folk-hats.glb?v=bfe9808e263e',
+ // The same outfits and ancestries on a woman's body.
+ 'warrior-starter-w':'models/warrior-starter-w.glb?v=ad3476d196f3',
+ 'warrior-plate-w':'models/warrior-plate-w.glb?v=280a9db56ec5',
+ 'warrior-sunlion-w':'models/warrior-sunlion-w.glb?v=0ae77d8d03e3',
+ 'warrior-cinder-w':'models/warrior-cinder-w.glb?v=44909b86d11d',
+ 'mage-winterglass-w':'models/mage-winterglass-w.glb?v=4c466b0e80d0',
+ 'robe-starter-w':'models/robe-starter-w.glb?v=bcf21393673b',
+ 'robe-fine-w':'models/robe-fine-w.glb?v=453d2de929c3',
+ 'leather-fine-w':'models/leather-fine-w.glb?v=41ac6dc243a0',
+ 'head-human-w':'models/head-human-w.glb?v=ecb453bc8333',
+ 'head-highelf-w':'models/head-highelf-w.glb?v=4e75d33bbc02',
+ 'head-darkelf-w':'models/head-darkelf-w.glb?v=6fe52e41c6b6',
+ 'head-dwarf-w':'models/head-dwarf-w.glb?v=5503c1a7cd15',
+ 'head-orc-w':'models/head-orc-w.glb?v=31ceaa4de848',
+ 'head-undead-w':'models/head-undead-w.glb?v=50434ebd1582',
+ 'head-dragonkin-w':'models/head-dragonkin-w.glb?v=b72fc5f592e4',
+ 'head-fellborn-w':'models/head-fellborn-w.glb?v=d86e9217856f',
+ 'head-auralin-w':'models/head-auralin-w.glb?v=115003b063ce',
+ 'set-wayfarer-w':'models/set-wayfarer-w.glb?v=a5587f65dc40',
+ 'set-copperthorn-w':'models/set-copperthorn-w.glb?v=e8d2c3cc4f49',
+ 'set-wildroot-w':'models/set-wildroot-w.glb?v=4c210ca402a3',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce'
 }
 
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
 const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
-export const faceFor=({race=0,she=false})=>'head-'+(folk[race]||folk[0])[0]+(she?'-w':'')
+export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
+const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass'])
+const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
 const plated=new Set([0,1,8]),robed=new Set([4,5,6])          // the rest wear leather
+// These orders have one sculpt so far, and every trade wears it until it has a cut of its own.
+const shared={1:'set-wayfarer',2:'set-copperthorn',6:'set-wildroot'}
 export function bodyFor({cls=0,gear={}}){
  const chest=gear.chest,fine=chest&&(chest.tier||chest.rarity>1)
+ if(shared[chest?.tier])return shared[chest.tier]
  if(robed.has(cls))return chest?.tier===3?'mage-winterglass':fine?'robe-fine':'robe-starter'
  if(plated.has(cls)&&chest?.tier===5)return 'warrior-sunlion'
  if(plated.has(cls)&&chest?.tier===7)return 'warrior-cinder'
@@ -59,23 +87,17 @@ export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon?.tier===5?'arms-sun
 
 // A person of the town in the clothes of their trade and region.
 export function townsperson(model,{race=0,...who}){
- const wear=wearFor(who);if(!wear)return model
- if(wear.she){
-  if(!bodies[faceFor({race,she:true})])wear.she=false
-  else if(bodies[wear.body+'-w']&&!wear.child)wear.body+='-w'
- }
- // A child with a beard would never do.
- if(wear.child&&!wear.she)return model
- return sculpted(model,wear.body,{race,wear,size:wear.child?1.1:wear.chief?1.24:1.17})
+ const wear=wearFor(who)
+ return wear?sculpted(model,wear.body,{race,wear,size:wear.child?1.1:wear.chief?1.24:1.17}):model
 }
 // Travellers, companions and anyone else who fights: a hero's own armour.
-export const adventurer=(model,q)=>sculpted(model,bodyFor(q),{race:q.race,arms:armsFor(q),who:q,size:1.17})
+export const adventurer=(model,q)=>sculpted(model,bodyFor(q),{race:q.race,arms:armsFor(q),who:{...q,she:q.she??isShe(q.name)},size:1.17})
 
-export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,shown=()=>true}={}){
- const url=bodies[name];if(!url||!model?.userData.rig?.limbs)return model
+export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=who?.she??wear?.she,shown=()=>true}={}){
+ const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
- const face=bodies[faceFor({race,she:wear?.she})],files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
- const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,bare:!helmed.has(name),wear,hats});if(who&&!wear)regalia(model,name,who)}}
+ const face=cut(faceFor({race}),she),files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
+ const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),wear,hats});if(who&&!wear)regalia(model,name,who)}}
  if(files.every(ready))put(files.map(ready));else Promise.all(files.map(request)).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
@@ -95,7 +117,7 @@ function skinned(m,race){
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
 }
 
-function fit(model,asset,head,{size,race,bare,wear,hats}){
+function fit(model,asset,head,{size,race,she,bare,wear,hats}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
@@ -107,7 +129,7 @@ function fit(model,asset,head,{size,race,bare,wear,hats}){
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
  rig.traverse(o=>{if((o.isMesh||o.isSprite)&&!held.has(o)&&o.name!=='relic'&&!o.userData.sculpted){o.visible=false;o.userData.replaced=true}})
- {const [,x,y,z]=folk[race]||folk[0];rig.scale.set(size*x,size*y,size*z)}
+ {const [,x,y,z]=folk[race]||folk[0];const w=she?[.92,.985,.95]:[1,1,1];rig.scale.set(size*x*w[0],size*y*w[1],size*z*w[2])}
  const hips=new T.Group();hips.name='hips';hips.position.copy(P('hips'));rig.add(hips)
  f.body.position.copy(P('torso'))
  const from=(node,n,base)=>node.position.copy(P(n)).sub(P(base))

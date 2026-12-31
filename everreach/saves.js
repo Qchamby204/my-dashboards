@@ -27,7 +27,7 @@ const goodItem=i=>obj(i)&&item(i)
 export function mend(raw){
  if(!obj(raw)||!Number.isInteger(raw.cls)||raw.cls<0||raw.cls>8)return null
  const h=scrub(raw)
- h.name=String(h.name||'Aren').slice(0,16);h.race=whole(h.race,0,8);h.spec=whole(h.spec,0,1)
+ h.name=String(h.name||'Aren').slice(0,16);h.race=whole(h.race,0,8);h.she=whole(h.she,0,1);h.spec=whole(h.spec,0,1)
  h.level=whole(h.level,1,60);h.id=h.id||Date.now()+Math.floor(Math.random()*1e6)
  for(const k of ['xp','gold','kills','played','legend','floors'])h[k]=Math.max(0,num(h[k]))
  h.x=num(h.x,-270);h.z=num(h.z,120);h.angle=num(h.angle,Math.PI);h.hp=Math.max(1,num(h.hp,1))

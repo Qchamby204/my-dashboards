@@ -41,7 +41,7 @@ const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer
 const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
 import {fleshed} from './beasts.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=352a0844e1b4'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=540f35955577'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -194,17 +194,17 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=dressed({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=dressed({cls:p.cls,race:p.race,she:p.she,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
- stopScene();preview={cls:0,race:0,spec:0,level:trial?60:1,trial,name:'',tier:0,choice:'cls'}
+ stopScene();preview={cls:0,race:0,she:0,spec:0,level:trial?60:1,trial,name:'',tier:0,choice:'cls'}
  rotation=-.19;scene=worldScene;setUI('create');createUI()
 }
 function createUI(){
  let q=preview,s2=$('#create .right .flow')?.scrollTop||0
- let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n!=='spec'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
- html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
+ let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n==='cls'||n==='race'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
+ html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Body</span><div class="row">'+tab('she',['Man','Woman'])+'</div><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
  $('#create .right .flow').scrollTop=s2
  $('#heroName').oninput=e=>{q.name=e.target.value.replace(/[^\p{L}0-9 '-]/gu,'').slice(0,16);e.target.value=q.name}
  $('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
@@ -227,7 +227,7 @@ const testing=globalThis.document?.documentElement?.dataset?.trial!==undefined
 function begin(){
  const q=preview,dress=testing&&q.tier
  if(dress){q.trial=true;q.level=60}
- p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,she:q.she,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
  if(dress)for(const slot of slots)p.gear[slot]=roll(p,slot==='weapon'?{slot,rarity:4}:{slot,tier:q.tier})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
@@ -1968,7 +1968,7 @@ doc.addEventListener('click',e=>{
   case 'home':home();break
   case 'next':movieEnd?.();break
   case 'pick':preview.choice=n;createUI();break
-  case 'cls':case 'race':case 'spec':preview[a]=+n;createUI();break
+  case 'cls':case 'race':case 'she':case 'spec':preview[a]=+n;createUI();break
   case 'close':closePanel();break
   case 'clear':select(null);break
   case 'skill':cast(+n);break
