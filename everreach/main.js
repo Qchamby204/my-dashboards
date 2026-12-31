@@ -357,7 +357,7 @@ let dash=null,torch=null
 // Chapters two to eight. story.js decides what happens, this is all it may touch.
 const tale=new Tale({
  get p(){return p},get t(){return t},random:()=>Math.random(),dist:(a,b)=>dist(a,b),
- unit:o=>{const e=unit(o);updateNear();return e},drop:dismiss,spot:(i,x,z)=>validSpot(pos(i,x,z)),centre:i=>pos(i),
+ unit:o=>{const e=unit(o);updateNear();return e},drop:dismiss,spot:(i,x,z)=>validSpot(pos(i,x,z)),way(a,b){const n=Math.ceil(dist(a,b)*2);for(let k=0;k<=n;k++)if(!allowed(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n))return false;return true},centre:i=>pos(i),
  say:(title,line)=>announce(title,line,4600),
  // Chapter scenes use the same conversation view as the rest of the world.
  speak(e,name,lines,picks){

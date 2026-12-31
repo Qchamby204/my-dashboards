@@ -213,7 +213,12 @@ export class Tale{
   if(type==='choice')this.h.speak(e,o.name,pages(o.ask),o.picks)
  }
  ward(at,o){const w=this.h.unit({...at,i:this.i,ally:'Ward',tale:true,...o});this.foes.push(w);return w}
- beside(e,r){const c=this.h.centre(this.i),a=this.h.random()*6.28;return [e.x-c.x+Math.sin(a)*r,e.z-c.z+Math.cos(a)*r]}
+ // Foes appear where they can walk straight in, never behind a building.
+ beside(e,r){
+  const c=this.h.centre(this.i),first=this.h.random()*6.28;let a=first
+  for(let k=0;k<16;k++){a=first+k*2.4;if(this.h.way({x:e.x+Math.sin(a)*r,z:e.z+Math.cos(a)*r},{x:e.x+Math.sin(a)*2,z:e.z+Math.cos(a)*2}))break}
+  return [e.x-c.x+Math.sin(a)*r,e.z-c.z+Math.cos(a)*r]
+ }
  gone(e){this.h.drop(e);this.props=this.props.filter(a=>a!==e)}
  lit(){let n=0;for(const e of this.props)if(e.j<9&&e.j===n&&e.turn===0)n++;return n}
  retry(line){this.h.chime('deny');this.h.say(this.h.name(this.i),line);this.place(this.i)}
