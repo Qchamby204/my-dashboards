@@ -227,6 +227,8 @@ export function dressScene(scene,field=true){
     gl_FragColor=vec4(c,1.);`)
    m.needsUpdate=true
   }
+  // Dungeon stone already carries its own paint and lamplight.
+  if(o.material.userData?.finished)return
   let kind=o.userData.surface
   if(!field&&!kind&&(o.isInstancedMesh&&o.material.isMeshLambertMaterial||o.material.vertexColors&&o.material.isMeshBasicMaterial))kind=o.userData.surface='arena'
   if(!kind||o.material.isShaderMaterial)return

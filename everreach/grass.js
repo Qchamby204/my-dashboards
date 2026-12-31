@@ -5,7 +5,7 @@ import * as T from './three.js'
 import {lightShader} from './light.js'
 
 // Metres a side, and clumps along it, for picture quality 0, 1 and 2.
-const patch=[[20,42],[32,76],[42,104]]
+const patch=[[18,32],[32,76],[42,104]]
 // Region by region: how thick, how tall, tip tint, and two flower colours.
 const kinds=[
  [1,.54,'#d9e86a','#ffd84a','#ffffff'],[.9,.58,'#ffc45c','#ff8a3c','#ffe9a8'],[.34,.30,'#e9f7ff','#a9dcff','#ffffff'],[.9,.50,'#d99cff','#f6b8ff','#8fd0ff'],

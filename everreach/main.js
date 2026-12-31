@@ -35,8 +35,12 @@ import {skyMood} from './light.js'
 import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
-import {sculpted,bodyFor,armsFor} from './figures.js'
+import {sculpted,townsperson,adventurer,bodyFor,armsFor} from './figures.js'
+import {lighten} from './thrift.js'
+// Someone who is not the player: a townsperson if they have a trade, otherwise an adventurer.
+const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer(m,q)}
 const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
+import {fleshed,prime} from './beasts.js'
 import {tradeOf} from './villagers.js'
 import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=540f35955577'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
@@ -170,7 +174,7 @@ function fitViewport(){
 }
 function remove(m){
  if(!m)return;m.removeFromParent();m.userData.sculpt?.dispose()
- m.traverse(k=>{if(k.isInstancedMesh)k.dispose();if(!k.isSprite&&k.geometry&&k.geometry!==geomCircle&&k.geometry!==blob&&!k.geometry.userData.shared)k.geometry.dispose();if(k.material&&!k.material.userData.shared&&k.material!==sharedShadow)k.material.dispose()})
+ m.traverse(k=>{if(k.isInstancedMesh)k.dispose();if(k.isSkinnedMesh)k.skeleton.dispose();if(!k.isSprite&&k.geometry&&k.geometry!==geomCircle&&k.geometry!==blob&&!k.geometry.userData.shared)k.geometry.dispose();if(k.material&&!k.material.userData.shared&&k.material!==sharedShadow)k.material.dispose()})
 }
 function shadow(m,size=.74){
  let sh=new T.Mesh(blob,sharedShadow);sh.scale.set(size,size*.84,1);sh.rotation.x=-Math.PI/2;sh.position.y=.055;sh.userData.shadow=true;m.add(sh)
@@ -416,10 +420,19 @@ function cue(actor,action,length,combo=0,move=''){
  u.dance={action,length,start:t,variant,move}
  return variant
 }
+// In a crowd only the closest few people are drawn in full, whatever the distance.
+let crowded=[Infinity,Infinity]
+const farOff=m=>m.position.distanceTo(camera.position)/Math.max(1,m.scale.y*(m.userData.figure.size||1))
+function thin(){
+ const d=[],fine=budget.detail(quality);for(const e of near)if(e.m?.userData.figure&&!e.dead)d.push(farOff(e.m))
+ for(const e of near)if((e.poi==='camp'||e.poi==='rescue')&&e.m)for(const m of e.m.children)if(m.isMesh)lighten(m,!fine&&dist(e,p)>16,{cell:.12})
+ d.sort((a,b)=>a-b);crowded=[d[[0,1,2][fine]]??Infinity,d[[1,3,6][fine]]??Infinity].map(v=>v-.01)
+}
 function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
+ if(data.figure){const away=farOff(m),fine=budget.detail(quality);const k=(away>[0,13,20][fine]?1:0)+(away>[14,26,40][fine]?1:0);const far=m===model?k:Math.max(k,(away>crowded[0]?1:0)+(away>crowded[1]&&away>[0,7,11][fine]?1:0));data.figure.far(far===2&&!fine&&away>9?3:far)}
  pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){
@@ -643,7 +656,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?fleshed(makeBeast(e.kind,e.i,!!e.boss,e.name),e):someone({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),town:e.i,chief:e.poi==='guide',gear:{chest:e.enemy?{tier:7,rarity:3}:{tier:e.wander?1+(e.i+e.cls)%4:2,rarity:3},shoulders:{tier:e.enemy?7:1+(e.i+e.cls)%4,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
  if(e.elite)e.m.scale.multiplyScalar(1.27)
@@ -658,6 +671,7 @@ function showUnit(e){
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
+ if(!run)prime(here())
  near=[]
  for(const e of entities){
   if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}
@@ -1011,6 +1025,7 @@ function enterCellar(route,deep){
  scene=new T.Scene()
  const level=Math.max(1,Math.min(p.level,levels[1]-1)),solo=run.solo
  const c=run.crawl=buildCellar(scene,{
+  plain:renderer instanceof SoftwareRenderer,get detail(){return budget.detail(quality)},
   get p(){return p},get t(){return t},level,party:!solo,get reduced(){return calm()},unit,chase,move,ring,remove,select,announce,
   say:remark,play:playSound,friends:()=>friends,moving:()=>striding,dead:()=>death,
   attack,damage,evading,windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,name:e.name,beast:true,boss:true,pattern,length}),
@@ -1037,6 +1052,7 @@ function enterDelve(deep){
  scene=new T.Scene()
  const level=heroic?60:Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1)),chests=p.hoards??=[]
  const c=run.crawl=buildDelve(scene,{
+  plain:renderer instanceof SoftwareRenderer,get detail(){return budget.detail(quality)},
   get p(){return p},get t(){return t},get reduced(){return calm()},level,party:!solo,depth:1+Math.floor(i*.55),beast:beasts[i],kind:kinds[i],keeper:keepers[i],title:'Keeper of '+land[i],guard:'Warden’s '+beasts[i],
   unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
   pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
@@ -1668,6 +1684,7 @@ function stepPlay(dt){
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
  model.userData.idles=!held();model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ thin()
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  if(!run)living.step(dt)
  for(const e of near){
@@ -1765,7 +1782,6 @@ function loop(now){
  if(taken){yieldHero();return}
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
- model?.userData.figure?.far(quality?0:1)   // a lighter copy of the hero on the lowest picture quality
  const level=budget.detail(quality)
  t+=dt;frame++;finishClock(calm()?0:t);tickArms(calm()?0:t%628)
  if(ui==='create')animatePreview(dt)

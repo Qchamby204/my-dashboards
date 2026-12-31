@@ -26,6 +26,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
 | The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
+| Sculpted monsters and bosses: which file each one wears, how it fits the joints, knees, elbows and wing tips | `beasts.js`; made with `tools/blender/beasts.py` and `bosses.py`, checked by `tests/beasts.mjs`. The shapes in `creatures.js` and `keepers.js` show only until the file loads |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
 | Sculpted heroes and set weapons: which body a hero wears, fitting it to the joints in `models.js` | `figures.js`; made with `tools/blender/` (read its README), checked by `tests/figures.mjs` |
@@ -58,6 +59,12 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
+| Townspeople's clothes | `townwear.js`: `wearFor()` picks a cut, a hat and two colours from trade, region and name. `figures.js` `townsperson()` puts them on, `adventurer()` dresses travellers and companions as heroes. Clothes are painted pale and dyed by the red of the shine picture (`cloth@a`, `cloth@b` in `tools/blender/folks.py`). Hats share one file, `folk-hats.glb`. Pack with `tools/pack.mjs --tris 7500 --size 512 --lods .4,.14 --loose .05` |
+| Cats, dogs and goats | `pets.js` moves and dyes them, `tools/blender/pets.py` sculpts them. Blue paint is the coat, grey the pale parts, green the collar |
+| Crowds | `thin()` in `main.js` draws only the nearest few people in full. Keep each person's far copy near 1,000 triangles |
+| Lowest-setting shapes | `thrift.js` joins close corners into a cheaper copy at load. Call `lighten(mesh,on)` and only turn it on when `budget.detail(quality)` is 0. Never use it nearer than about 9 metres |
+| How dungeons look | `crypts.js`: colours, props and one great sight for each. `vault.js` lays the stone and bakes the lamplight. Drawn after `cellar.js` and `delve.js` build, so walls you bump into stay in those two. Far stone loses its bevels in `settle` |
+| How each town looks: one file per region, each with its landmark | `hamlet.js` (Sunvale), `copperwood.js`, `frostmere.js`, `starfall.js`, `goldsteppe.js`, `thornwild.js`, `emberhold.js` (Ashen Rift), `dawnspire.js`; shared shapes in `carve.js`, merging and distance detail in `joiner.js`. Colliders stay in `towns.js`, where the old pieces are what shows until the model loads |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | XP curve, names and story text, inventory, sets, stats | `lore.js`, `gear.js`, `gear.css` |
 | Class kits: resources, abilities, techniques, talents | `classes.js` holds the data, `kit.js` runs it, `classes.css` draws it |
@@ -139,3 +146,9 @@ The menu row "Speed reading" shows frames per second, draws and triangles while 
 Shares of a town view: buildings, trees and props 150,000; grass 60,000; mountains, sea, falls and sky 25,000; the hero 30,000; everyone else 45,000; effects 10,000. Anything behind the camera costs nothing.
 
 Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creature 500 KB, a boss 1 MB. Fetch a region's models only when the hero nears it.
+
+## Keepers' lairs
+
+- `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
+- Nothing wild stands within 15 metres of a court (region centre +46, -38). `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
+- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 24 metres away. At that quality pieces off to the side of the view are left out too.

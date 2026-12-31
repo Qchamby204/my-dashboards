@@ -16,6 +16,7 @@
 import * as T from './three.js'
 import {lightShader} from './light.js'
 import {CASTER} from './sun.js'
+import {lighten} from './thrift.js'
 
 const assets=new Map(),here=new Map(),queue=[]
 let tools=null
@@ -101,7 +102,7 @@ function finish(m){
  return m
 }
 const heated=new Map()
-function hot(m){
+export function hot(m){
  let h=heated.get(m)
  if(!h){
   h=m.clone();h.userData={shared:true};const jolt=h.userData.jolt={value:new T.Vector4(1,.86,.68,0)},base=m.onBeforeCompile
@@ -155,7 +156,7 @@ export function spawn(asset,{scale=1,height=0,moves=null}={}){
   clips=new Map([...known.get(moves),...asset.clips])
  }
  const worn=new Map(),mixer=clips.size?new T.AnimationMixer(body):null,actions=new Map()
- let now=null,shown=-1
+ let now=null,shown=-1,thinned=false
  const self={
   asset,body,meshes,mixer,
   get playing(){return now?.getClip().name.toLowerCase()||''},
@@ -198,6 +199,7 @@ export function spawn(asset,{scale=1,height=0,moves=null}={}){
   far(metres,level=2){
    const want=(metres>[9,14,20][level]?1:0)+(metres>[22,32,46][level]?1:0),k=Math.min(2,want+(level?0:1))
    if(k!==shown)settle(k)
+   const slim=!level&&metres>14;if(slim!==thinned){thinned=slim;for(const m of meshes)if(m.userData.lod===2)lighten(m,slim)}
   },
   dispose(){mixer?.stopAllAction();for(const m of meshes)m.skeleton?.dispose()}
  }

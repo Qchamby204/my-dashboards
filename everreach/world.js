@@ -7,11 +7,17 @@ import {raiseSunvale,sunDial} from './hamlet.js'
 import {raiseEmberhold,slabs} from './emberhold.js';
 import {raiseFrostmere,flags} from './frostmere.js';
 import {raiseCopperwood,setts} from './copperwood.js';
+import {raiseStarfall,starway} from './starfall.js';
+import {raiseGoldsteppe,mosaic} from './goldsteppe.js';
+import {raiseThornwild,mossway} from './thornwild.js';
+import {court} from './lairs.js';
+import {raiseDawnspire,dawnway} from './dawnspire.js';
 import {raiseGroves} from './groves.js';
 import {breeze} from './joiner.js';
 import {dayTint,nightGlow} from './light.js';
 import {makeSea,makeFalls} from './water.js';
 import {makePeaks} from './peaks.js';
+import {lighten} from './thrift.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -105,8 +111,8 @@ export function clearance(x,z,dx,dz,reach){
   return near;
 }
 // 0 on open ground, 1 on full paving. Grass and flowers keep off it.
-const laid=[paving,setts,flags,,,,slabs];
-export function paved(x,z){return laid[zoneAt(x,z)]?.(x,z,road)||0}
+const laid=[paving,setts,flags,starway,mosaic,mossway,slabs,dawnway];
+export function paved(x,z){const k=zoneAt(x,z),c=centres[k];return max(laid[k]?.(x,z,road)||0,k?court(x-c[0],z-c[1]):0)}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
   const s=sin(u*PI/90),t=sin(v*PI/90);
@@ -245,7 +251,7 @@ export function buildWorld(scene){
   // plain: 0 for what stays, region + 1 for what a modelled town replaces and region + 10 for what the woods in groves.js replace.
   // What the modelled version of a place replaces. It is hidden once that has loaded.
   // Regions with a modelled town. What stands there until it loads is kept apart, so it can be swapped out.
-  const remade={0:raiseSunvale,1:raiseCopperwood,2:raiseFrostmere,6:raiseEmberhold},planted=[],sowing=()=>plain>9?plain-10:plain-1;
+  const remade={0:raiseSunvale,1:raiseCopperwood,2:raiseFrostmere,3:raiseStarfall,4:raiseGoldsteppe,5:raiseThornwild,6:raiseEmberhold,7:raiseDawnspire},planted=[],sowing=()=>plain>9?plain-10:plain-1;
   function select(x,z,small=0){
     let width=small?30:60,i=floor((x+360)/width),j=floor((z+180)/width),id=i+j*32+small*1000+plain*4000;
     if(!sectors.has(id))sectors.set(id,{...bucket(),plain,x:(i+.5)*width-360,z:(j+.5)*width-180,small});
@@ -842,14 +848,16 @@ export function buildWorld(scene){
       }
     }
   }
+  // Nothing wild stands in a keeper's court: groves.js leaves it out, and it neither blocks nor shades.
+  const inCourt=(x,z)=>{const [u,v]=centres[zoneAt(x,z)];return zoneAt(x,z)>0&&plain>9&&hypot(x-u-46,z-v+38)<15},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
     if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
-    select(x,z);shadow(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
-    shadow(x,z,1.56*s,1.5*s,.71);
+    select(x,z);dim(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
+    dim(x,z,1.56*s,1.5*s,.71);
     if(major){
-      block(x,z,.52*s);
-      for(let j=0;j<18;j++)shadow(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
+      stop(x,z,.52*s);
+      for(let j=0;j<18;j++)dim(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
     }
     const tintBark=k===2?0x6e4d3c:k===3?0x453553:k===7?0x94513b:k===5?0x59362b:0x78412f;
     const foot=[x,y-.28*s,z],trunk=[u,y+2.11*s,v],crown=[x+.08*s,y+(fir?7.66:4.99)*s,z-.092*s];
@@ -916,7 +924,7 @@ export function buildWorld(scene){
     if(plain)planted.push(['stone',x,z,s,sowing()]);
     select(x,z);
     let y=height(x,z);
-    shadow(x,z,1.35*s,1.28*s,.5);
+    dim(x,z,1.35*s,1.28*s,.5);
     if(k===3||k===6||k===7){
       for(let i=-1;i<=1;i++){
         let h=range(1.8,3.5)*s;
@@ -1393,7 +1401,7 @@ export function buildWorld(scene){
     asked[k]=true;
     remade[k](scene,{height,road,planted:planted.filter(q=>(q[4]||0)===k&&q[0]!=='fern')}).then(v=>{
       if(!v){setTimeout(()=>{asked[k]=false},15000);return}
-      if(k===0){const [cx,cz]=centres[0],dial=sunDial();dial.position.set(cx,height(cx,cz-7.4)+7.2,cz-7.4);scene.add(dial);crownDial(dial)}
+      if(k===0){const [cx,cz]=centres[0],dial=sunDial();dial.position.set(cx,height(cx,cz-7.4)+7.2,cz-7.4);scene.add(dial);crownDial(dial);sundial=dial}
       for(const list of [all,detail])for(let i=list.length;i--;)if(list[i].plain===k+1){const m=list[i].mesh;scene.remove(m);m.geometry.dispose();list.splice(i,1)}
       towns[k]=v;
     });
@@ -1408,6 +1416,7 @@ export function buildWorld(scene){
       groves=v;
     });
   }
+  let sundial=null,sundialLevel=-1;
   function stepWorld(time,camera,quality=1){
     const {x,z}=camera.position;
     for(const id in remade){
@@ -1420,6 +1429,7 @@ export function buildWorld(scene){
     sky.position.copy(camera.position);
     windTime.value=time;windScale.value=quality===0?0:1;
 
+    if(sundial&&sundialLevel!==quality){sundialLevel=quality;sundial.traverse(o=>{if(o.isMesh)lighten(o,quality===0,{cell:.14})})}
     seaTime(time);fallTime(time,x,z);peakView(x,z,quality);
     for(let k=0;k<moving.length;k++){
       let m=moving[k];
@@ -1436,6 +1446,8 @@ export function buildWorld(scene){
         const index=terrainIndex[dist<fine*fine?0:dist<(fine+45)**2?1:2];
         if(m.geometry.index!==index)m.geometry.setIndex(index);
       }else{
+        // On the lowest setting, whatever stands far off keeps its outline and loses its folds.
+        const far=quality===0&&dist>62*62;lighten(m,far,{cell:.8});if(far&&m.geometry!==m.userData.whole)continue;
         const counts=m.userData.lodCounts;
         m.geometry.drawRange.count=counts[dist<fine*fine?2:dist<(fine+43)**2?1:0];
       }

@@ -56,6 +56,7 @@ function outfit(kit){
  copy('Leaves_Pine','Leaf_Snow',s=>{needle(s);snow(s,'.52,.86')},'snow')
  copy('Rocks','Flower_Rock',grey,'grey');copy('Rocks','Flower_RockSnow',s=>{grey(s);snow(s,'.42,.66')},'snowrock')
  const swap={Leaves_NormalTree:'Leaf_A',Leaves_TwistedTree:'Leaf_B',Leaves_Pine:'Leaf_C',Rocks:'Flower_Rock'}
+ copy('Leaves','Leaf_D',grey,'grey');if(parts.has('Fern_1')){const f=parts.get('Fern_1').map(o=>({...o,m:'Leaf_D'}));parts.set('Tone_Fern_1',f);parts.set('Tone_Fern_1_far',f.map(o=>({...o,i:alternate(o)})))}
  for(const [name,list] of [...parts]){
   if(/Tree_|Pine_|Bush_Common(_far)?$|^Rock_/.test(name))parts.set('Tone_'+name,list.map(o=>({...o,m:swap[o.m]||o.m})))
   if(/^Bush_Common(_far)?$/.test(name))parts.set('Snow_'+name,list.map(o=>({...o,m:'Leaf_Frost'})))
@@ -78,7 +79,16 @@ function outfit(kit){
  for(const [k,s] of [71,1999,40961].entries()){parts.set('Gem_'+k,[cluster(8,s)]);parts.set('Gem_'+k+'_far',[cluster(4,s)])}
 }
 // Landmarks the towns raise, as [east, south, radius] from the middle of each region.
-const kept={1:[[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-1,47,13],[0,31,9],[32,13,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]]}
+const kept={1:[[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-1,47,13],[0,31,9],[32,13,6]],3:[[-1.6,42,14],[15,-32,11],[-14.5,-29,8]],4:[[0,45,15],[0,60,9],[-15.5,-30,9],[-20.5,-34.5,8],[14.5,-29.5,7],[24,20,8]],5:[[-1,46,16],[-1,60,9],[15.5,-32,13],[-14.5,-29,7],[-15,29,6],[16,30,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]],7:[[4,48,14],[4,62,9],[11,-32,15],[-14.5,-30,7],[18,30,6]]}
+// Every other loose piece of a plant, for a copy seen from afar.
+function alternate({p,i}){
+ const at=new Map(),up=[...Array(p.length/3).keys()],root=v=>{while(up[v]!==v)v=up[v]=up[up[v]];return v}
+ for(let v=0;v<up.length;v++){const k=[0,1,2].map(j=>Math.round(p[v*3+j]*2000)).join();if(at.has(k))up[root(v)]=root(at.get(k));else at.set(k,v)}
+ for(let k=0;k<i.length;k+=3){up[root(i[k])]=root(i[k+1]);up[root(i[k+1])]=root(i[k+2])}
+ const order=new Map(),out=[]
+ for(let k=0;k<i.length;k+=3){const r=root(i[k]);if(!order.has(r))order.set(r,order.size);if(order.get(r)%2===0)out.push(i[k],i[k+1],i[k+2])}
+ return new i.constructor(out)
+}
 export async function raiseGroves(scene,{height,planted}){
  const asset=await request(WILD);if(!asset)return null
  const kit=openKit(asset);for(const m of kit.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
@@ -86,14 +96,14 @@ export async function raiseGroves(scene,{height,planted}){
  const spots=[]
  for(const [kind,x,z,s,k] of planted){
   const L=lands[k];if(!L)continue
-  const [cx,cz]=centres[k];if(kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
+  const [cx,cz]=centres[k];if(hypot(x-cx-46,z-cz+38)<15||kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12},tone=list=>new T.Color(pick(list)).multiplyScalar(range(.9,1.12))
   const grow=([model,size,wide=1],f)=>{q.kind=model;const g=size*f;q.size=wide===1?g:[g*wide,g*.86,g*wide]}
   if(kind==='great'){grow(L.great,s);q.tone=tone(L.crown)}
   else if(kind==='tree'){grow(pick(L.tree),s*range(.92,1.12));q.tone=tone(L.leaf)}
   else if(kind==='fir'){grow(L.fir,s);q.tone=tone(L.pine)}
   else if(kind==='bush'){if(L.shrooms&&rnd()<L.shrooms)Object.assign(q,{kind:'Mushroom_Common',size:s*range(1.6,3.4),reach:70});else Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Bush_Common',size:s*range(.85,1.1),tone:tone(L.bush),reach:95})}
-  else if(kind==='fern')Object.assign(q,{kind:'Fern_1',size:s*.75,reach:45,y:q.y+.08})
+  else if(kind==='fern')Object.assign(q,{kind:'Tone_Fern_1',tone:tone(L.bush).multiplyScalar(1.4),size:s*.75,reach:45,y:q.y+.08})
   else if(rnd()<(L.gems||0))Object.assign(q,{kind:'Gem_'+floor(rnd()*3),size:s*range(.5,.95),tone:tone(L.gem),y:q.y-.1})
   else{const g=s*range(.55,.85);Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Rock_Medium_'+(1+floor(rnd()*3)),size:[g*range(.9,1.25),g*range(.8,1.3),g],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12),tone:tone(L.rock)})}
   spots.push(q)

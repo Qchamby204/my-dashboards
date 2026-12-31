@@ -33,6 +33,8 @@ export function townPlaces(k,[cx,cz]){
   return out.map(([kind,x,z])=>({kind,x:cx+x,z:cz+z}));
 }
 
+// Regions whose town is replaced by a modelled one once it loads. Drying racks and rope bridges stay.
+const modelled=new Set([1,2,3,4,5,6,7]);
 export function buildTown(kit,k,p,[CX,CZ]){
   const {height,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,foliage,lamplight,shapes,setLod,setFabric,mix,tint,castle}=kit,{cube,oct,rock,tube,spike}=shapes;
   let seed=7919*k+31;
@@ -370,7 +372,7 @@ export function buildTown(kit,k,p,[CX,CZ]){
   const girth={log:3.9,hull:4,dome:3.8,tent:3.7,stump:3.7,basalt:3.7,villa:4.1,kiln:3.1,observatory:7.2,heart:6};
   for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[k]){
     const facing=['kiln','headframe','ore','rack','bell','ribs','court','fire','prisms','cap','keep','bridge','colonnade','crucible'].includes(kind)?0:kind==='observatory'||kind==='heart'||kind==='forge'?-.42:kind==='catcher'||kind==='anvil'||kind==='orrery'||kind==='well'||kind==='rotunda'?0:atan2(tu-u,tv-v);
-    if(k===6||k===1||k===2&&kind!=='rack')kit.setPlain(k+1);
+    if(modelled.has(k)&&kind!=='rack'&&kind!=='bridge')kit.setPlain(k+1);
     const S=site(u,v,facing,s,girth[kind]||0);S.u=u;S.v=v;make[kind](S,tu,tv);
     kit.setPlain(0);
   }
@@ -378,9 +380,17 @@ export function buildTown(kit,k,p,[CX,CZ]){
   if(k===2)for(const d of [-1,1])for(const [u,v,r] of [[6.4,-5.5,1.7],[6.8,-2.5,1.5],[6.6,.5,1.2],[6.2,3.5,1.1],[5.6,6.5,1]])block(CX-1+d*u,CZ+47+v,r);
   // The copper giant's fists and shins, the pick and the ore by it. copperwood.js builds them.
   if(k===1){const x=CX+3.6,z=CZ+42;for(const d of [-1,1])for(const [u,v,r] of [[7.1,7,2.4],[6.5,-4,1.9],[6.5,-7.5,1.5],[6.4,-11.5,1.6]])block(x+d*u,z+v,r);block(x-13.5,z+3,1.5);block(x-10,z-9,2);block(x+10.5,z+1,2)}
+  // The two stone hands. starfall.js builds them.
+  if(k===3)for(const d of [-1,1])block(CX-.4+d*8.6,CZ+42,3);
+  // The feet of the elephant. goldsteppe.js builds it.
+  if(k===4)for(const d of [-1,1])for(const v of [3.7,-5])block(CX+d*6,CZ+44.6+v,1.85);
+  // The hooves of the Antler King. thornwild.js builds it.
+  if(k===5)for(const d of [-1,1])for(const v of [4.5,-5])block(CX-1+d*5.35,CZ+43+v,1.3);
+  // The plinths of the two knights. dawnspire.js builds them.
+  if(k===7)for(const d of [-1,1])block(CX+4+d*7.6,CZ+47,3.2);
   // The feet of the tusk gate and its walls, which emberhold.js builds.
   if(k===6)for(const d of [-1,1]){block(CX+1.6+d*6.1,CZ+36,2.2);for(let i=0;i<4;i++)block(CX+1.6+d*(9.3+i*2.3),CZ+36-i*.5,1.2)}
-  if(k===6||k===1||k===2)kit.setPlain(k+1);
+  if(modelled.has(k))kit.setPlain(k+1);
   for(const d of [-1,1]){lamp(CX+4.5*d,CZ+15,p,1.1);lamp(CX+(d>0?22.5:-22.5),CZ-4.3,p,.9)}
   kit.setPlain(0);
 }

@@ -1671,6 +1671,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
       limbs[i].leg.rotation.x=.451*stride*signs[i];
       limbs[i].arm.rotation.x=-.436*stride*signs[i]-lean*1.191;
     }
+    f.flex?.(time);
     return;
   }
   const swing=(cls===3 ? .81:cls===2 ? .474:cls===1 ? .286:.51);
