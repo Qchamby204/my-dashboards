@@ -170,3 +170,9 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 #notice{top:33%;width:88vw;padding-inline:17px}#toast{width:88vw}#xp span{font-size:11px}
 }
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:2/1){.art{background-position:center,center,81% 50%;background-image:linear-gradient(90deg,#03121ee6 0%,#071a2ab3 25%,#06192c52 48%,transparent 66%),linear-gradient(0deg,#040e1890,transparent 21%),url(dawn.webp)}}
+
+#dodge{position:absolute;right:calc(var(--R) + var(--ab)*2.62);bottom:calc(var(--B) + 20px + var(--ab)*1.16);width:calc(var(--ab)*.88);height:calc(var(--ab)*.88);border-radius:50%;border:2px solid #9fb9c9;background:radial-gradient(circle at 40% 30%,#2c475c,#0c1826);color:#e3f4ff;display:grid;place-items:center;box-shadow:0 3px 8px #000a,0 0 0 3px #120c09;touch-action:manipulation;overflow:hidden}
+#dodge svg{width:62%;height:62%;position:relative}
+#dodge:after{content:'';position:absolute;inset:0;border-radius:50%;opacity:0}
+#dodge.resting:after{opacity:1;background:conic-gradient(#030a18cc var(--angle),#0000 0)}
+#dodge:active{filter:brightness(1.4)}

@@ -121,19 +121,25 @@ export function settle(root,strength=.62){
   }
 }
 
-// Shared material, separate flashes. The uniform is refreshed for one figure's
-// meshes and cleared again for the next, with no extra programs or materials.
-const none=new T.Vector4(0,0,0,0)
+// A struck figure borrows a second, hotter copy of its material for a few
+// frames. Both copies use one program, and nothing is allocated per hit.
+const heated=new Map()
+function hot(material){
+  let h=heated.get(material)
+  if(!h){
+    h=figureMaterial();h.side=material.side;h.userData.shared=true
+    heated.set(material,h);heated.set(h,h)
+  }
+  return h
+}
 export function struck(root){
-  const flash=new T.Vector4(1,.9,.72,0)
-  root.userData.flash=flash
-  root.traverse(o=>{
-    const jolt=o.isMesh&&o.material.userData?.jolt
-    if(!jolt)return
-    o.onBeforeRender=(r,s,c,g,m)=>{
-      const v=flash.w>.004?flash:none
-      if(jolt.value.w===v.w&&v===none)return
-      jolt.value.copy(v);m.uniformsNeedUpdate=true
-    }
-  })
+  const parts=[]
+  root.traverse(o=>{if(o.isMesh&&o.material.userData?.jolt)parts.push([o,o.material])})
+  let lit=false
+  root.userData.flash=level=>{
+    if(level>.004){
+      for(const [mesh,cool] of parts){const h=hot(cool);h.userData.jolt.value.w=level;mesh.material=h}
+      lit=true
+    }else if(lit){for(const [mesh,cool] of parts)mesh.material=cool;lit=false}
+  }
 }

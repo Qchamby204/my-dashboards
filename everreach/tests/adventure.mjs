@@ -104,6 +104,23 @@ p.hp=0;defeat();step();assert.equal(dialogName,'')
 for(let i=0;i<10;i++)step()
 assert.equal(dialogName,'Fallen')
 p.hp=st.maxHp;death=false;teleport(here());step();assert(!screen&&!death&&p.hp>0)
+player(0,1)
+{
+ // A roll covers ground, abandons an unlanded swing, slips a blow and then rests.
+ const wolf=nearestEnemy();p.x=wolf.x+1.5;p.z=wolf.z;t+=5
+ attack(p,wolf,1,()=>contacts++);const x0=p.x,z0=p.z,seen=contacts
+ stick.x=1;dodge();stick.x=0;assert.equal(impacts.filter(i=>i.source===p).length,0)
+ const hp=p.hp;damage(wolf,50);assert.equal(p.hp,hp)
+ for(let i=0;i<8;i++)step()
+ assert(Math.hypot(p.x-x0,p.z-z0)>2);assert.equal(contacts,seen)
+ const at=rollAt;dodge();assert.equal(rollAt,at)
+ damage(wolf,5);assert(p.hp<hp)
+ t+=5
+ // Three basic swings chain and the counter stays out of the save.
+ const chain=[0,1,2,3].map(()=>{attack(p,wolf,0,()=>{});t+=1.4;impacts.length=0;return p.combo})
+ assert.deepEqual(chain,[0,1,2,0]);assert(!('combo' in JSON.parse(JSON.stringify(p))))
+ t+=4;attack(p,wolf,0,()=>{});assert.equal(p.combo,0);impacts.length=0;p.hp=st.maxHp
+}
 console.log('Impact timing, dodges, travel cancellation, fall and recovery passed')
 stopScene();p=null;rotation=-.37;ui='create'
 globalThis.innerHeight=390;globalThis.innerWidth=844

@@ -3,6 +3,7 @@
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
 import * as T from './three.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
+import {briarwolf,cairnmaw} from './creatures.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
 
 const tones = [
@@ -32,7 +33,7 @@ mat.userData.shared=true;
 // geometry for the underside so we only upload one set of vertices.
 const fabricMat=mat.clone();
 fabricMat.side=T.DoubleSide;fabricMat.onBeforeCompile=mat.onBeforeCompile;fabricMat.customProgramCacheKey=mat.customProgramCacheKey;
-fabricMat.userData.shared=true;
+fabricMat.userData={shared:true,jolt:mat.userData.jolt};
 let haloTexture;
 const haloByRank=new Map();
 // A radial light knot follows the inset in a rare weapon. This is a small
@@ -107,7 +108,7 @@ function part(parent,name,x=0,y=0,z=0){
     const join=(a,b)=>b&&a[0]*b[0]+a[1]*b[1]+a[2]*b[2]>.56
       ?unit([a[0]+b[0],a[1]+b[1],a[2]+b[2]]):a;
     for(let j=1;j<count;j++){
-      const before=rings[j-1],ring=rings[j],col=shade(Array.isArray(color)?color[j-1]:color);
+      const before=rings[j-1],ring=rings[j],col=shade(Array.isArray(color)?color[Math.min(j-1,color.length-1)]:color);
       if(!smooth){
         for(let i=0;i<n;i++){
           const k=(i+1)%n;
@@ -1389,10 +1390,44 @@ function wing(body,s,main,dark,lit,boss){
   b.finish();
   return b.node;
 }
-export function makeBeast(kind=0,region=0,boss=false){
+// Pack animals share one set of buffers. A clone keeps its own joints, so
+// twenty wolves cost the memory of one and appear without a build pause.
+const litters=new Map();
+export function makeBeast(kind=0,region=0,boss=false,name=''){
   kind=Math.max(0,Math.min(4,kind|0));region=Math.max(0,Math.min(7,region|0));
+  const signature=name==='Cairnmaw'&&boss?'cairnmaw':kind===0&&!boss&&(region===0||region===4)?region?'goldmane':'briarwolf':'';
+  const key=signature||kind+'/'+region+'/'+!!boss;
+  let mould=litters.get(key);
+  if(!mould){
+    mould=buildBeast(kind,region,boss,signature);
+    settle(mould.root);
+    mould.root.traverse(o=>{if(o.isMesh)o.geometry.dispose=()=>{}});
+    litters.set(key,mould);
+  }
+  const twin=new Map(),copy=node=>{
+    const c=node.clone(false);twin.set(node,c);
+    for(const child of node.children)c.add(copy(child));
+    return c;
+  };
+  const root=copy(mould.root),f={};
+  for(const [k,v] of Object.entries(mould.rig))f[k]=Array.isArray(v)?v.map(n=>n.isObject3D?twin.get(n):Object.fromEntries(Object.entries(n).map(([a,b])=>[a,twin.get(b)]))):v?.isObject3D?twin.get(v):v;
+  Object.defineProperty(root.userData,'rig',{value:f});
+  animateModel(root,0,false,0);
+  struck(root);
+  return root;
+}
+function buildBeast(kind,region,boss,signature){
   const root=new T.Group(),rig=new T.Group();root.add(rig);
-  const [m,d,c,hue]=hides[region]||hides[0],g=shade(hue,2.1);
+  if(signature){
+    rig.userData.detail=signature==='cairnmaw'?2:1;
+    const [m,d,c,hue]=hides[region],tools={part,lock,pelt,legs:beastLegs};
+    const f=signature==='cairnmaw'?cairnmaw(tools,rig):briarwolf(tools,rig,m,d,c,shade(dye(hue,GLOW),1.5),signature==='goldmane');
+    const made={root,rig:{...f,rig,beast:true,kind,signature,body:f.body.node,head:f.head.node}};
+    Object.defineProperty(root.userData,'rig',{value:made.rig});
+    animateModel(root,0,false,0);
+    return made;
+  }
+  const [m,d,c,hue]=hides[region].map((v,i)=>i<3?dye(v,kind===3?[.16,0,0]:kind===2||kind===4?[.3,0,.1]:FUR):v),g=shade(dye(hue,GLOW),1.6);
   const k=+kind||0,boar=k===1,raptor=k===2,stone=k===3,dragon=k===4;
   const y=stone ? .772:raptor ? .969:dragon ? .854:boar ? .676:.729;
   rig.userData.detail=boss?2:1;
@@ -1455,28 +1490,60 @@ export function makeBeast(kind=0,region=0,boss=false){
     rig.scale.setScalar(stone?2.49:dragon||raptor?2.35:3.05);
   }
   body.finish();head.finish();
-  Object.defineProperty(root.userData,'rig',{value:{rig,beast:true,kind:k,body:body.node,head:head.node,legs,limbs,tail,wings}});
+  const made={root,rig:{rig,beast:true,kind:k,body:body.node,head:head.node,legs,limbs,tail,wings}};
+  Object.defineProperty(root.userData,'rig',{value:made.rig});
   animateModel(root,0,false,0);
-  settle(root);
-  struck(root);
-  return root;
+  return made;
 }
 
+// How the figure is really moving. Speed comes from the ground it covers, so
+// cadence follows a stroll, a jog or a charge and feet keep pace with the road.
+// Turning banks the body, setting off throws the weight forward, and stopping
+// rocks it back. A pause or jump in time clears everything.
+function flow(f,model,time,dt,moving){
+  const s=f.flow??={phase:0,speed:0,bank:0,bankV:0,surge:0,surgeV:0,x:0,z:0,yaw:0,ready:0};
+  const p=model.position,usual=f.beast?3.4:7.6;
+  if(dt<=0||dt>.25){
+    if(dt!==0){s.phase=time*(f.beast?9.1:11.31)}
+    s.speed=moving?usual:0;s.bank=s.bankV=s.surge=s.surgeV=0;s.ready=0;
+  }else{
+    const gone=Math.hypot(p.x-s.x,p.z-s.z)/dt,turned=model.rotation.y-s.yaw;
+    // A preview runs on the spot. A teleport is not a sprint.
+    const seen=!moving?0:gone<.05||gone>14?usual:gone;
+    const pushed=(seen-s.speed)/usual;
+    s.speed+=(seen-s.speed)*(1-Math.exp(-dt*12));
+    const yawRate=Math.atan2(Math.sin(turned),Math.cos(turned))/dt;
+    const n=dt>.04?2:1,h=dt/n;
+    for(let i=0;i<n;i++){
+      const bank=moving?Math.max(-.3,Math.min(.3,-yawRate*.045)):0;
+      s.bankV+=((bank-s.bank)*130-s.bankV*17)*h;s.bank+=s.bankV*h;
+      const surge=Math.max(-1,Math.min(1,pushed*1.6))*.2;
+      s.surgeV+=((surge-s.surge)*150-s.surgeV*15)*h;s.surge+=s.surgeV*h;
+    }
+    const boss=f.beast&&f.rig.scale.y>1.9;
+    const rate=f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
+    s.phase+=dt*rate;
+    s.ready+=((model.userData.ready?1:0)-s.ready)*(1-Math.exp(-dt*7));
+  }
+  s.x=p.x;s.z=p.z;s.yaw=model.rotation.y;
+  return s;
+}
 export function animateModel(model,time=0,moving=false,attack=0){
   const f=model?.userData?.rig;if(!f)return;
   const {rig,body,head,cape,limbs,legs,wings,tail,cls}=f;
   // Ease into the gait. Keep phase continuous when the joystick is released.
   const dt=time-(f.lastTime??0);f.lastTime=time;
   const goal=moving?1:0;
-  const gait=f.gait=dt<=0||dt>.25?goal:goal+((f.gait??0)-goal)*Math.exp(-dt*19);
-  const step=time*(f.beast?9.1:11.31),stride=gait*Math.sin(step);
+  const gait=f.gait=dt<=0||dt>.25?goal:goal+((f.gait??0)-goal)*Math.exp(-dt*(moving?19:11));
+  const now=flow(f,model,time,dt,moving),pace=f.beast?Math.min(1,.42+now.speed*.2):Math.min(1,.34+now.speed*.092);
+  const step=now.phase,stride=gait*pace*Math.sin(step),ready=now.ready*(1-gait*.7);
   const breath=Math.sin(time*2.398),a=Math.sin(Math.min(1,Math.max(0,attack))*PI);
   // A short wind-up, accelerating contact and slower recovery.
   const wind=Math.sin(PI*Math.min(1,Math.max(0,attack/.435)));
   const snap=Math.sin(PI*Math.min(1,Math.max(0,(attack-.268)/.732)));
   const lean=snap*snap-.317*wind*wind;
-  const bob=.067*stride*stride-.033*gait+.006*breath*(1-gait);
-  rig.position.y=(bob-(f.beast?0:.036*a))*rig.scale.y;
+  const bob=.092*stride*stride-.038*gait+.006*breath*(1-gait);
+  rig.position.y=(bob-(f.beast?0:.036*a+.052*ready))*rig.scale.y;
   if(f.beast){
     body.rotation.x=.055*gait*Math.sin(step*2)+.025*breath*(1-gait)+lean*.267;
     head.rotation.x=.051*Math.cos(time*2.398)+lean*.211;
@@ -1488,10 +1555,29 @@ export function animateModel(model,time=0,moving=false,attack=0){
     body.rotation.z=.031*stride;
     body.rotation.y=.058*stride+.079*a;
     head.rotation.z=-body.rotation.z-.063*breath;
+    // Past a trot, four-legged runners gather and stretch in a true bound.
+    const gallop=legs&&!wings&&f.kind!==2?gait*Math.max(0,Math.min(1,(now.speed-1.9)/1.1)):0;
+    if(gallop){
+      const flex=Math.sin(step),air=Math.max(0,Math.sin(step+.9));
+      rig.position.y+=gallop*(.105*air-.02)*rig.scale.y;
+      body.rotation.x+=gallop*(.15*Math.cos(step+.5));
+      body.rotation.y*=1-gallop;body.rotation.z*=1-gallop*.7;
+      head.rotation.x-=gallop*.17*Math.cos(step+.25);
+      if(tail)tail.rotation.x+=gallop*(.2+.2*flex);
+    }
+    body.rotation.z+=now.bank*.8;body.rotation.x+=now.surge*.35;
+    if(f.jaw)f.jaw.rotation.x=.05+.035*breath+.1*gallop+.42*Math.max(0,a);
+    if(f.shard)f.shard.scale.setScalar(1+.05*Math.sin(time*2.6));
     if(legs)for(let i=0;i<4;i++){
       const leg=legs[i],sign=(i===0||i===3)?1:-1;
-      const lift=gait*Math.max(0,-Math.cos(step)*sign);
-      leg.rotation.x=.44*stride*sign-.07*lift+(i%2===1?-lean*.46:0);
+      let lift=gait*pace*Math.max(0,-Math.cos(step)*sign),reach=.44*stride*sign;
+      if(gallop){
+        // Hind pair drives, fore pair reaches, each a little out of step.
+        const q=step+(i%2===1?0:2.35)+(i<2?.42:0);
+        reach+=(-.74*Math.sin(q)*gait-reach)*gallop;
+        lift+=(gait*Math.max(0,-Math.cos(q))-lift)*gallop;
+      }
+      leg.rotation.x=reach-.07*lift+(i%2===1?-lean*.46:0);
       leg.position.y=body.position.y+(leg.name==='talon'? .141:-.012)+.115*lift;
       leg.rotation.z=(i<2?-1:1)*.117*lift;
     }
@@ -1511,12 +1597,14 @@ export function animateModel(model,time=0,moving=false,attack=0){
   const twist=swing*(cls===2?a:lean);
   const archer=cls===2, mage=cls>=4&&cls<=7, heavy=cls===1||cls===8;
   const windup=wind*wind, contact=snap*snap;
-  body.rotation.y=-.123*stride+twist;
-  body.rotation.x=.025*breath+.154*gait+lean*.15;
-  body.rotation.z=.049*stride-.078*lean;
+  body.rotation.y=-.17*stride+twist-(archer?-.5:.34)*ready;
+  body.rotation.x=.025*breath+.2*gait*pace+lean*.15+now.surge+.085*ready;
+  body.rotation.z=.049*stride-.078*lean+now.bank;
   head.rotation.z=.019*Math.cos(time*1.739)-body.rotation.z*.71;
-  head.rotation.y=.071*Math.sin(1.23*time)+.051*stride-twist*.72;
-  head.rotation.x=-.019*breath-.105*gait-a*.074;
+  const calm=(1-gait)*(1-ready);
+  // At rest, look about. On guard, keep the eyes on the enemy.
+  head.rotation.y=calm*(.071*Math.sin(1.23*time)+.34*Math.sin(time*.37)*Math.max(0,Math.sin(time*.61))**2)+.09*stride-twist*.72+(archer?-.42:.3)*ready;
+  head.rotation.x=-.019*breath-.14*gait*pace-a*.074-now.surge*.6-.06*ready;
   cape.rotation.x=.118+.039*Math.sin(3*time)+gait*(.416+.078*Math.cos(step*2))+.123*contact;
   if(f.cloth){
     const {attr,base,wave}=f.cloth,dst=attr.array;
@@ -1536,15 +1624,16 @@ export function animateModel(model,time=0,moving=false,attack=0){
   if(f.charms)sway(f.charms,time,gait,stride);
   for(let i=0;i<2;i++){
     const {arm,weapon,leg,shin,ankle,elbow}=limbs[i],s=signs[i];
-    const run=s*stride,lift=gait*Math.max(0,-Math.cos(step)*s);
+    const run=s*stride,lift=gait*pace*Math.max(0,-Math.cos(step)*s);
     leg.rotation.z=s*(.086-.049*gait)+s*a*.044;
     if(shin){
       // Solve the two-link leg toward a gait target. A separate ankle lets
       // the sole stay level through contact, then roll over the toe on lift.
       const thigh=.393,calf=.311;
-      const back=run*.403+lift*.097+(1-gait)*s*.067+(i===0?-.171:.055)*a;
-      const drop=.698+bob-.178*lift-.036*a;
-      const reach=Math.min(.703,Math.hypot(back,drop));
+      const back=run*.47+lift*.12+(1-gait)*s*(.067+.125*ready)+(i===0?-.171:.055)*a;
+      const drop=.698+bob-.31*lift-.036*a-.052*ready;
+      // Ease into full extension. A hard stop would snap the knee.
+      const span=Math.hypot(back,drop),firm=Math.min(.703,span),reach=span<.64?span:firm+gait*(.7-.06*Math.exp((.64-span)/.06)-firm);
       const knee=Math.acos((reach*reach-thigh*thigh-calf*calf)/(2*thigh*calf));
       leg.rotation.x=Math.atan2(back,drop)-Math.atan2(calf*Math.sin(knee),thigh+calf*Math.cos(knee));
       shin.rotation.x=knee;
@@ -1554,7 +1643,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
     }else leg.rotation.x=.534*run-.143*lift-.045*s+(i===0?-a*.24:0);
     const sweep=i===0 ? (archer ? 1.15*a : mage ? .86*a : heavy ? .87*contact+1.04*windup : .984*contact+.49*windup) :
       archer ? 1.18*a : cls===3 ? .68*windup-.31*contact : .238*a;
-    arm.rotation.x=-run*.446*(1-a)-.077-sweep;
+    arm.rotation.x=-run*.62*(1-a)-.077-sweep-ready*(i===0?.34:.52);
     arm.rotation.z=s*((cls===2&&i===0 ? .252:cls===3 ? .161:.099)+.025*breath+.161*a);
     arm.rotation.y=-s*(.032+.127*a);
     if(archer){
@@ -1564,7 +1653,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
       arm.rotation.z+=.311*contact-.29*windup;
     }
     const bend=i===1&&archer?1.39*a:i===0? .51*windup-.138*contact:.242*a;
-    const elbowPitch=elbow ? .188+.044*breath+.257*Math.max(0,run)+bend : 0;
+    const elbowPitch=elbow ? .188+.044*breath+.55*gait*pace+.22*run*s+bend+.5*ready : 0;
     if(elbow){
       elbow.rotation.x=-elbowPitch;
       elbow.rotation.z=-s*(.045+.061*a);

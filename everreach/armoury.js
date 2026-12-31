@@ -205,7 +205,7 @@ export function backOf(make,body,t,[m,c,e,g],shards){
 // The Dawnbroken Mantle. Eight rays of a broken sun stand off the cloak.
 // Each recovered shard relights one. The rest stay cracked and dark.
 function sunRing(make,body,list,shards){
-  const p=make(body,'sun ring',0,.64,-.4)
+  const p=make(body,'sun ring',0,.68,-.46);p.node.scale.setScalar(1.3)
   const dark=dye('#54392c',[.6,0,0]),lit=dye('#ffc23d',GLOW)
   for(let j=0;j<8;j++){
     // First ray stands at the top, the rest are recovered sunwise.
@@ -223,7 +223,7 @@ function sunRing(make,body,list,shards){
   p.gem(0,0,-.09,.066,.115,lit,.05)
   for(const s of signs)p.sweep([[.05*s,.08,.0,.022],[.16*s,.14,.05,.026],[.27*s,.13,.17,.02],[.32*s,.08,.3,0]],gold,6)
   p.finish()
-  list.push({node:p.node,kind:'sun',home:[0,.64,-.4]})
+  list.push({node:p.node,kind:'sun',home:[0,.68,-.46]})
 }
 
 export function sway(list,time,gait,stride){

@@ -3,6 +3,8 @@ import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
 import {feel,materialOf} from './feel.js'
+import {swingLength,heldFor,swingPhase,hold,wound,reaction,flashAt,Tremor,watchImpacts} from './impact.js'
+import {finishClock} from './finish.js'
 import {SpellBatch} from './spells.js'
 import {compass} from './interface.js'
 import {contract,contractEvent} from './contracts.js'
@@ -176,7 +178,7 @@ function previewAttack(){
  origin.y+=1.38;target.y+=1.08
  const d=ranged?1.71:1.26
  target.x+=d*Math.sin(rotation);target.z+=d*Math.cos(rotation)
- spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant:0]?.weapon,flight,variant,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
+ spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,cls,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
 }
 function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
@@ -189,24 +191,41 @@ function animateMovie(dt){
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false)
 }
 const spells=new SpellBatch()
-const impacts=[],fallen=[]
+const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
+watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!reduced)
+// A roll carries the hero 4.4 metres. Nothing lands during its first part.
+const rollTime=.52,rollSafe=.38,rollRest=2.4
+let rollAt=-9,rollDir=0
+const evading=()=>t-rollAt<rollSafe
+const rollReady=()=>t-rollAt>=rollRest
+function dodge(){
+ if(ui!=='play'||screen||death||!rollReady())return
+ let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
+ // Standing still, roll straight back from the enemy.
+ rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
+ rollAt=t;approach=false;queued=0;hitTime=0;p.angle=rollDir
+ model.rotation.y=rollDir;model.userData.dance=null
+ // A swing that has not landed is given up. Arrows and spells in flight carry on.
+ for(let i=impacts.length-1;i>=0;i--)if(impacts[i].source===p&&t<impacts[i].event.land-impacts[i].event.flight){impacts[i].event.end=t-.1;impacts.splice(i,1)}
+ feel.emit('roll',{x:p.x,z:p.z,cls:p.cls})
+}
 let fallTime=0, streak=0, lastCrit=false
-function cue(actor,action,length){
+function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
- const u=actor.userData,variant=(u.dance?.variant??1)^1
- u.dance={action,length,start:t,variant}
+ const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
+ u.dance={action,length,start:t,variant,move}
  return variant
 }
-function animateActor(m,walking,offset=0,down=0){
- const data=m.userData,motion=data.dance,age=motion?t-motion.start:-1
- const q=motion&&age>=0&&age<motion.length?age/motion.length:0
- const react=data.flinch==null?0:cl((t-data.flinch)/.3,0,1)
- pose(m,t+offset,walking,q,q?motion.action:-1,react===1?0:react,down,motion?.variant??0)
+function animateActor(m,walking,offset=0,down=0,roll=0){
+ const data=m.userData,motion=data.dance
+ const q=motion?swingPhase(motion,t):0
+ flashAt(data,t)
+ pose(m,t+offset,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll})
 }
 function support(who,action,hue,scale=1){
  const m=who===p?model:who.m
  if(!m)return
- cue(m,action,action===4?.88:.61)
+ cue(m,action,action===4?.88:.61,0,who.move||'')
  const a=m.position.clone()
  spells.event({support:true,action,start:t,land:t+.31,end:t+.91,origin:a,target:a,focus:m,hue,scale,variant:0})
 }
@@ -220,23 +239,37 @@ function attack(source,victim,action,resolve){
  const beast=actor.userData.rig?.beast
  const ranged=self?range()>4:hostile?source.bg&&cls===2:source.wander?rangeFor(source)>4:source.ally==='Damage'||source.ally==='Healer'
  const hue=hostile?10:source.ally==='Healer'?12:beast?7:powerHue(cls,source.spec,action)
- const length=beast?(source.boss?.9:.63):action===2?.92:action===1?.82:cls===3?.49:ranged?.68:.60
+ // Basic attacks chain left, right and a finisher. Pause and the chain resets.
+ // Kept off the enumerable fields so that saves never carry it.
+ if(!('combo' in source))Object.defineProperty(source,'combo',{value:-1,writable:true})
+ const chained=t-(actor.userData.swungAt??-9)<3.1
+ const combo=source.combo=beast||action?0:chained?(source.combo+1)%3:0
+ actor.userData.swungAt=t
+ const length=beast?(source.boss?.9:.63):swingLength(cls,action,combo)
  const flight=ranged?cl(dist(source,victim)*.021,.12,.32):0
- const variant=cue(actor,action,length),start=t,land=start+length*.48+flight
+ const variant=cue(actor,action,length,combo,source.move||''),start=t,land=start+length*.48+flight
  if(self){hitTime=t+length*.72;model.rotation.y=p.angle=Math.atan2(victim.x-p.x,victim.z-p.z)}
  const height=victim.boss?1.97:victim.kind===0||victim.kind===1?.72:1.17
  const origin=actor.position.clone(),target=focus.position.clone()
  origin.y+=source.boss?2.18:beast?.88:1.38;target.y+=height
- const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant:0]?.weapon,flight,variant,hue,action,height,start,land,
+ const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,combo,cls:beast?null:cls,hue,action,height,start,land,
    scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
  impacts.push({victim,source,event,resolve,cls:beast?null:cls,action})
 }
 function advanceCombat(){
+ for(let i=shoves.length-1;i>=0;i--){
+  const s=shoves[i],q=cl((t-s.start)/.2,0,1),gone=1-(1-q)**3,step=s.far*(gone-(s.gone||0)),d=Math.hypot(s.x,s.z)||1
+  s.gone=gone
+  if(!s.e.wait&&!s.e.dead)move(s.e,s.x/d*step,s.z/d*step)
+  if(q>=1)shoves.splice(i,1)
+ }
  for(let i=fallen.length-1;i>=0;i--){
   const {m,start,y}=fallen[i],q=(t-start)/.96
   if(q>=1){remove(m);fallen.splice(i,1);continue}
+  // Thrown back by the blow that felled it.
+  const thrown=cl(q*3.2,0,1);m.position.x=fallen[i].x+fallen[i].dx*(1-(1-thrown)**2);m.position.z=fallen[i].z+fallen[i].dz*(1-(1-thrown)**2)
   animateActor(m,false,0,cl(q*1.27,0,1))
   m.position.y=y-Math.max(0,(q-.63)/.37)**2*2.45
   m.userData.castShadowAt?.(t,q>.71?100:0)
@@ -253,18 +286,26 @@ function advanceCombat(){
   }
   if(source===p&&dist(source,victim)>range()+(victim.boss?4:2.65)){event.end=t-.1;continue}
   const body=victim===p?model:victim.m
-  body.userData.flinch=t
+  const weighty=action>0||!!source.boss||source.combo===2,own=source===p,by=own?model:source.m
+  const pause=heldFor(cls,action,source.combo||0,false)
+  if(victim===p&&evading()){floatAt(p,'Dodged','#9df0ff');continue}
+  wound(body,t,victim.boss?.5:weighty?1.45:1,victim.boss?.03:pause)
+  if(!event.flight)hold(by,t,pause)
   event.target.copy(body.position);event.target.y+=event.height
+  event.struck=true;event.matter=materialOf(body)
   lastCrit=false
   resolve()
-  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own:source===p})
+  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
+  if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
+  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far:action===2?1.5:.9})
   if(death||ui!=='play'||screen)return
  }
 }
 function retire(e){
  const m=e.m
  if(m&&m.userData.rig){
-  fallen.push({m,start:t,y:m.position.y})
+  const away=Math.hypot(e.x-p.x,e.z-p.z)||1,far=e.boss?.3:lastCrit?1.5:.8
+  fallen.push({m,start:t,y:m.position.y,x:m.position.x,z:m.position.z,dx:(e.x-p.x)/away*far,dz:(e.z-p.z)/away*far})
   const y=e.boss?1.63:.74,loc=m.position.clone();loc.y+=y
   feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss})
   spells.event({origin:loc,target:loc,hue:e.boss?1:11,scale:e.boss?1.94:.74,action:0,start:t+.19,land:t+.19,end:t+.84,height:y,weak:true,fall:true})
@@ -279,14 +320,14 @@ function playerAttack(foe,action){
    if(!other.enemy||!other.m||other.wait||other===foe||dist(other,foe)>=(p.cls===8?9:5))continue
    const point=other.m.position.clone();point.y+=1
    spells.event({origin:point,target:point,action:2,start:t,land:t,end:t+.37,scale:.56,hue:p.cls,height:1,weak:true})
-   other.m.userData.flinch=t;strike(other,1.7,true)
+   wound(other.m,t,1.3,.05);strike(other,1.7,true)
   }
  })
 }
 
 function clearUnits(){
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;spells.reset();hitTime=0;streak=0
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;streak=0
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -361,7 +402,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.poi!=='guide'?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.poi&&e.poi!=='guide'?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
  if(!e.poi||e.poi==='guide')shadow(e.m,e.boss?2.15:.88)
@@ -673,6 +714,7 @@ function wander(e,dt){
  return chase(e,dest,e.wander?2.1:.63,dt,.26)
 }
 function damage(e,n){
+ if(evading())return floatAt(p,'Dodged','#9df0ff')
  let amount=Math.ceil(n*(1-st.defence)*(guard>t?.25:1)*(friends.some(f=>f.ally==='Tank')?.68:1))
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  p.hp=Math.max(0,p.hp-amount);aggro=t+4;floatAt(p,'−'+amount,'#ff8b79');sound(4)
@@ -704,7 +746,8 @@ function enemyAI(e,dt){
  if(e.zone){
   if(t>=e.resolve){
    const r=dist(p,e.zone.position),fail=e.pattern===2?r>2.7:r<(e.pattern===1?6:e.pattern===3?4.6:3.9)
-   if(fail){model.userData.flinch=t;damage(e,e.dmg*(e.pattern===3?2.05:2.7))}
+   if(fail&&evading())floatAt(p,'Dodged','#9df0ff')
+   else if(fail){wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,e.dmg*(e.pattern===3?2.05:2.7))}
    else if(e.pattern===2)heal(st.maxHp*.13)
    const centre=e.zone.position.clone();centre.y+=.33
    spells.event({origin:centre,target:centre,hue:e.pattern===2?7:e.pattern===3?0:10,height:.46,action:2,start:t,land:t,end:t+.74,scale:1.42,enemy:true})
@@ -778,6 +821,8 @@ function uiTick(){
  text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]:'')
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
+ const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
+ roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  $('#combat').childNodes.forEach((b,k)=>{
   let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t?Math.ceil(cooldown[k]-t)+'':''
   if(b.firstChild.textContent!==x)b.firstChild.textContent=x
@@ -807,6 +852,11 @@ function stepPlay(dt){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
+ const rolling=t-rollAt<rollTime
+ if(rolling){
+  const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
+  move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
+ }
  if(moving){
   if(!run&&t>=ambushAt&&dist(p,pos(here()))>29&&!target){
    ambushAt=t+65+int(70)
@@ -820,7 +870,7 @@ function stepPlay(dt){
  }
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
  if(target&&(!target.m||target.wait||dist(p,target)>39))select(null)
- if(target&&!target.locked){
+ if(target&&!target.locked&&!rolling){
   if(autoTurn>t&&!drag){
    const diff=Math.atan2(target.x-p.x,p.z-target.z)-yaw
    yaw+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(dt*8,1)
@@ -842,9 +892,11 @@ function stepPlay(dt){
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
- animateActor(model,moving)
+ model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  for(const e of near){
   if(!e.m||e.wait||e.dead)continue
+  e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
   let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.wander?wander(e,dt):false
   if(death||ui!=='play')return
   if(!e.m)continue
@@ -858,9 +910,11 @@ function stepPlay(dt){
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
  const a=cl(tilt+closingIn*.37,-.05,1.18),d=(cameraDist+closingIn*.95)*Math.cos(a),cx=p.x-Math.sin(yaw)*d,cz=p.z+Math.cos(yaw)*d,cy=Math.max(camY+1.62+Math.sin(a)*(cameraDist+closingIn*.95),ground(cx,cz)+1.2)
- const kick=t<streak&&quality>0&&!reduced?Math.sin((streak-t)*17.45)*.092:0
- camera.position.set(cx+Math.sin(yaw)*kick,cy-kick*.37,cz-Math.cos(yaw)*kick)
- camera.lookAt(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9)
+ // Step to one side in a close fight, so the hero never hides the enemy.
+ const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
+ camera.position.set(cx+ax,cy,cz+az)
+ tremor.apply(camera,t)
+ camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67,p.z-Math.cos(yaw)*1.9+az*.35)
 }
 function labels(){
  const placed=[]
@@ -890,7 +944,7 @@ function loop(now){
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++
+ t+=dt;frame++;finishClock(t)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
@@ -915,7 +969,7 @@ function dialog(title,body,esc=false){
  html('#panel','<div class="sheet" style="max-width:660px;height:auto;max-height:100%;padding:20px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>'+title+'</h2>'+(esc?ico('close','close','Close'):'')+'</div><div class="flow" style="overflow:auto">'+body+'</div></div>')
 }
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. The gold ring on the map marks your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. Move out of red circles before a heavy strike. Stay inside a green ring to recover health.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Q and E to turn, Space to attack, 1 to 4 for skills and F to interact.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. The gold ring on the map marks your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. Move out of red circles before a heavy strike. Stay inside a green ring to recover health.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them. An interrupted challenge returns you to the field. Use landscape view. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 4 for skills and F to interact.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
@@ -995,7 +1049,7 @@ doc.addEventListener('click',e=>{
  if(preparing)return
  let b=e.target.closest('button[data-act]');if(!b||b.disabled)return
  const [a,n]=b.dataset.act.split('-')
- if(a!=='skill')sound()
+ if(a!=='skill'&&a!=='dodge')sound()
  switch(a){
   case 'sound':muted=!muted;try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
   case 'quality':quality=(quality+1)%3;try{localStorage.setItem('er.res',quality)}catch{};resize();openPanel('Menu');break
@@ -1011,6 +1065,7 @@ doc.addEventListener('click',e=>{
   case 'close':closePanel();break
   case 'clear':select(null);break
   case 'skill':cast(+n);break
+  case 'dodge':dodge();break
   case 'companions':{
    if(run)break
    p.fieldParty=!p.fieldParty
@@ -1077,6 +1132,7 @@ doc.addEventListener('keydown',e=>{
  if(ui!=='play'||screen||e.repeat)return
  keys[k]=true
  if(k===' '||k==='tab'){e.preventDefault();cast(0)}
+ if(k==='shift'||k==='c')dodge()
  if(['1','2','3','4'].includes(k))cast(+k)
  if(k==='f')interact()
  if(k==='i'||k==='m'||k==='j')openPanel(({i:'Gear',m:'Map',j:'Journal'})[k])

@@ -22,6 +22,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | --- | --- |
 | Browser entry, controls, save, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
+| Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
@@ -37,6 +39,8 @@ node tests/motion.mjs
 node tests/visuals.mjs
 node tests/mobile.mjs
 ```
+
+Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
 
 The tests use synthetic game state. They check encounter flow, equipment safeguards, animation poses, scene rendering and adaptive resolution. They cannot certify the feel of touch controls, sustained phone performance or the duration of a full playthrough.
 

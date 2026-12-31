@@ -7,6 +7,7 @@
 // windup  {model,x,z,beast,boss,pattern,length}
 // guard   {x,z,cls}
 // fall    {x,y,z,beast,boss}
+// roll    {x,z,cls}
 const listeners=new Map()
 export const feel={
   on(type,fn){
