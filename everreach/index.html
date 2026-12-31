@@ -27,9 +27,9 @@
 <link rel="preload" as="image" href="logo.webp">
 <link rel="preload" as="image" href="dawn.webp" fetchpriority="low">
 <title>Everreach · Shards of Dawn</title>
-<link rel="stylesheet" href="style.css?v=36e9a7fc484d">
+<link rel="stylesheet" href="style.css?v=0d17f13187d0">
 <link rel="stylesheet" href="gear.css?v=b87ef99d26e0">
-<link rel="stylesheet" href="royal.css?v=72a7b5247d9e">
+<link rel="stylesheet" href="royal.css?v=82da6f23cf98">
 </head>
 <body>
 <main id="game">
@@ -44,6 +44,7 @@
 <button id="objective" data-act="Journal"></button>
 <div id="stick"><span></span><i></i></div>
 <div id="combat"></div>
+<button id="dodge" data-act="dodge" aria-label="Roll" title="Roll"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 20a9.5 9.5 0 1 1 5 6.3M12 26.300l-1.700-6M12 26.300l6-1.200" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.800" fill="currentColor"/></svg></button>
 <button id="use" data-act="use" hidden></button>
 <div id="xp"><i></i><span></span></div>
 <button id="gain" data-act="gain" hidden></button>
@@ -69,5 +70,5 @@
 <script>
 window.addEventListener("error",function(e){if(!e.message)return;const el=document.getElementById('error');el.hidden=false;el.textContent=e.message+' · '+(e.filename||'').split('/').pop()+' '+e.lineno;el.onclick=()=>el.hidden=true})
 </script>
-<script type="module" src="main.js?v=819424d6b180"></script>
+<script type="module" src="main.js?v=b65734817945"></script>
 </body></html>

@@ -285,3 +285,5 @@ body{-webkit-touch-callout:none}
 .calm .embers,.calm .embers i{display:none}
 .calm .ability.lit:before,.calm .hit,.calm #notice:not(:empty),.calm #coach,.calm #arrival i:before{animation:none}
 @media(orientation:portrait){#notice{top:39%;font-size:22px}}
+.lefty #dodge{right:auto;left:calc(var(--L) + var(--ab)*2.62)}
+#combat .ability:nth-child(2):after{inset:-3px}
