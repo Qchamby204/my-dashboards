@@ -337,6 +337,39 @@
   }
   setInterval(() => { if (app.querySelector('.forge-focus')) paintRest(); }, 250);
 
+  /* ── Keyboard (iOS): keep the screen still while typing ──────────────────────
+     Focusing a field in the fixed overlay let iOS scroll the page underneath, which
+     slid the overlay away and showed the workout list behind it. While focus mode is
+     on, the page behind is pinned in place, and the overlay is sized to the part of
+     the screen the keyboard leaves visible. Nothing here reads or writes records. */
+  const vv = window.visualViewport;
+  let pinnedAt = null;
+  function fitScreen() {
+    if (pinnedAt === null) return;
+    const top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
+    root.style.setProperty('--ff-vv-top', Math.round(top) + 'px');
+    root.style.setProperty('--ff-vv-h', Math.round(h) + 'px');
+  }
+  function pinPage(on) {
+    const b = document.body.style;
+    if (on && pinnedAt === null) {
+      pinnedAt = window.scrollY || 0;
+      b.position = 'fixed'; b.top = -pinnedAt + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+      fitScreen();
+    } else if (!on && pinnedAt !== null) {
+      const y = pinnedAt; pinnedAt = null;
+      b.position = b.top = b.left = b.right = b.width = '';
+      root.style.removeProperty?.('--ff-vv-top'); root.style.removeProperty?.('--ff-vv-h');
+      window.scrollTo(0, y);
+    }
+  }
+  if (vv) { vv.addEventListener('resize', fitScreen); vv.addEventListener('scroll', fitScreen); }
+  app.addEventListener('focusin', ev => {
+    const field = ev.target.closest?.('.forge-focus :is(input,textarea)');
+    if (!field) return;
+    setTimeout(() => { fitScreen(); if (document.activeElement === field) field.scrollIntoView({block: 'nearest'}); }, 350);
+  });
+
   /* ── Install ───────────────────────────────────────────────────────────────── */
   const before = liveView;
   liveView = function () {
@@ -349,6 +382,7 @@
     const on = !!app.querySelector('.forge-focus');
     if (!state.live) ui.menu = false;
     root.classList.toggle('forge-focus-on', on);
+    pinPage(on);
     if (on) paintRest();
   };
   window.ForgeFocus = Object.freeze({version: 1});
