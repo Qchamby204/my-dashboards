@@ -57,6 +57,9 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
+| Townspeople's clothes | `townwear.js`: `wearFor()` picks a cut, a hat and two colours from trade, region and name. `figures.js` `townsperson()` puts them on, `adventurer()` dresses travellers and companions as heroes. Clothes are painted pale and dyed by the red of the shine picture (`cloth@a`, `cloth@b` in `tools/blender/folks.py`). Hats share one file, `folk-hats.glb`. Pack with `tools/pack.mjs --tris 7500 --size 512 --lods .4,.14 --loose .05` |
+| Cats, dogs and goats | `pets.js` moves and dyes them, `tools/blender/pets.py` sculpts them. Blue paint is the coat, grey the pale parts, green the collar |
+| Crowds | `thin()` in `main.js` draws only the nearest few people in full. Keep each person's far copy near 1,000 triangles |
 | How dungeons look | `crypts.js`: colours, props and one great sight for each. `vault.js` lays the stone and bakes the lamplight. Drawn after `cellar.js` and `delve.js` build, so walls you bump into stay in those two. Far stone loses its bevels in `settle` |
 | How each town looks: one file per region, each with its landmark | `hamlet.js` (Sunvale), `copperwood.js`, `frostmere.js`, `starfall.js`, `goldsteppe.js`, `thornwild.js`, `emberhold.js` (Ashen Rift), `dawnspire.js`; shared shapes in `carve.js`, merging and distance detail in `joiner.js`. Colliders stay in `towns.js`, where the old pieces are what shows until the model loads |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
