@@ -30,6 +30,8 @@ import {skyMood} from './light.js'
 import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
+import {sculpted,bodyFor,armsFor} from './figures.js'
+const dressed=q=>sculpted(makeHero(q),bodyFor(q),{arms:armsFor(q)})
 import {tradeOf} from './villagers.js'
 import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=692ad1b5d300'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
@@ -182,7 +184,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=dressed({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -203,7 +205,7 @@ function createUI(){
 function showPreview(){
  spells.reset();remove(model);const q=preview
  previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{tier:s==='weapon'?0:q.tier,rarity:s==='weapon'?4:3,level:60}])):initGear({...q}).gear
- model=makeHero({...q,gear:previewGear})
+ model=dressed({...q,gear:previewGear})
  const top=new T.Box3().setFromObject(model,true).max.y
  q.height=cl(top,2.25,3.85)
  // A revolving stone dais separates the figure from the path underfoot.
