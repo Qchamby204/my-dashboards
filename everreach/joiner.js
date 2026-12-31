@@ -218,9 +218,11 @@ export class Grove{
  // Sorts copies by distance and drops those behind the camera. Cheap enough to run a few times a second.
  sort(camera,level=1){
   const at=camera.position,dir=camera.getWorldDirection(new T.Vector3());dir.y=0;dir.normalize()
-  const move=this.last?hypot(at.x-this.last.x,at.z-this.last.z)+12*(1-(dir.x*this.last.dx+dir.z*this.last.dz)):99
+  const move=this.last?hypot(at.x-this.last.x,at.z-this.last.z)+(level?12:36)*(1-(dir.x*this.last.dx+dir.z*this.last.dz)):99
   if(move<.8&&this.last.level===level)return
   this.last={x:at.x,z:at.z,dx:dir.x,dz:dir.z,level}
+  // Without shadows, plants beside the picture need not be sent either.
+  const side=level?-1:Math.cos(min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.3))
   const near=this.near*[.4,1,1.35][level],white=new T.Color(1,1,1)
   for(const [name,k] of this.kinds){
    // A struggling phone gets every other fern, flower and mushroom, and far copies of the great trees sooner.
@@ -230,6 +232,7 @@ export class Grove{
     const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(!s.vast&&d>(s.reach||this.far)*(level?1:.6))continue
     // Behind the camera only what can throw a shadow into view is kept.
     if(d>(s.vast?45:14)&&dx*dir.x+dz*dir.z<d*.25)continue
+    if(d>12&&dx*dir.x+dz*dir.z<d*side-5)continue
     const full=s.vast&&(level||d<34)||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
     for(const m of set){m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
