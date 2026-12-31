@@ -45,6 +45,8 @@ function route(){
 }
 const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge'}
 
+const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
+
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.reset()}
@@ -90,15 +92,14 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const trade={smith:'smith',guard:'warden',child:'child',pedlar:'drover',seller:['farmer','baker','herbalist'][e.i%3],keeper:['baker','scribe','lenser'][e.i%3],stranded:'farmer',bard:'lenser'}[e.folk]
-  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{},trade,town:e.i}),{limbs,body}=m.userData.rig
-  // A hidden tool would still cast a shadow, so take it out of the hand.
-  if(!['guard','smith'].includes(e.folk))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
-  const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
+  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer'),town:e.i}),{limbs,body}=m.userData.rig
+  // Trade tools come with the clothes. Some hands need something else, or nothing.
+  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
+  const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='keeper')hold(broom())
   if(e.folk==='bard'){const l=lute();l.position.set(.02,.2,.33);l.rotation.z=-1.05;body.add(l);m.userData.lute=l}
-  if(e.folk==='seller')hold(basket(),1)
+  if(e.folk==='seller'&&sellers[e.i]!=='herbalist')hold(basket(),1)
   if(e.folk==='guard'||e.folk==='pedlar'){
    const l=m.userData.lantern=hold(lantern(),1);l.visible=this.g.night()>.35
    if(e.folk==='pedlar')body.add(pack())
@@ -317,7 +318,7 @@ export class LivingWorld{
  part(){
   const e=this.guest,{g}=this
   if(!e)return
-  g.befriend(e,false);e.guest=false;e.ally=undefined;e.field=false;e.poi='folk';this.guest=null
+  g.befriend(e,false);e.guest=false;e.down=0;e.hp=e.max;e.ally=undefined;e.field=false;e.poi='folk';this.guest=null
   let best=0,d=1e9;route().forEach((q,k)=>{const r=hypot(q.x-e.x,q.z-e.z);if(r<d){d=r;best=k}});e.step=best
   this.say(e,any(['This is my turning. Good hunting.','We should do that again.','Keep the ears as a souvenir.']),6)
  }

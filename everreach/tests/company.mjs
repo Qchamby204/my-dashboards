@@ -1,0 +1,65 @@
+// Companions, threat, protection and the exploits a review once found. Runs the real game without a browser.
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const src=readFileSync('./tests/adventure.mjs','utf8'),base=pathToFileURL(resolve('.')).href+'/'
+const tests=src.split('const tests=`')[1].split('`')[0],setup=src.split('const run=`')[1].split('\nplayer(0,1)\n')[0]
+const code=readFileSync('./main.js','utf8').split("doc.addEventListener('click'")[0].replaceAll("from './","from '"+base)
+const start=code.indexOf('const $=')
+const run=setup+`
+const settle=()=>{for(const e of [...entities])if(e.enemy)drop(e);near=near.filter(e=>!e.enemy)}
+const foeAt=(x,z,o={})=>{const e=unit({x:p.x+x,z:p.z+z,i:here(),enemy:true,level:p.level,kind:0,name:'Dummy',factor:20,...o});e.active=true;updateNear();return e}
+// Blows reach a companion however far away the hero stands.
+player(6,30);p.trial=false;settle()
+let mate=unit({x:p.x+9,z:p.z,i:here(),ally:'Damage',field:true,name:'Mate',cls:3,race:0});updateNear()
+let foe=foeAt(10,0);addThreat(foe,mate,500);const full=mate.hp
+attack(foe,mate,0,()=>hurtAlly(foe,mate,50));t+=1.2;advanceCombat();assert(mate.hp<full)
+// A taunt wins even over someone the enemy came for, and repeats do not pile up.
+foe.prey=mate;taunt(foe,p,5,t);assert.equal(chooseFoe(foe,p,friends,t),p)
+const other={};friends.push(other);foe.threat=new Map([[other,100]]);for(let i=0;i<8;i++)taunt(foe,p,5,t);assert(foe.threat.get(p)<=126);friends.pop()
+// Healing moves on when the chosen companion is gone.
+const second=unit({x:p.x+1,z:p.z,i:here(),ally:'Tank',field:true,name:'Second',cls:0,race:0});updateNear()
+ward=mate;mate.hp=5;dismiss(mate);assert.equal(ward,null);second.hp=5;mendAlly(100);assert(second.hp>50)
+// A companion falls, is ignored, and gets up again.
+hurtAlly(foe,second,1e6);assert(second.down);assert.equal(chooseFoe(foe,p,friends,t),p);settle();aggro=0
+for(let i=0;i<60;i++)step();assert(!second.down&&second.hp>0)
+befriend({name:'nobody'},false);assert(friends.includes(second))
+// Gear changes keep summoned allies. A new specialization starts clean.
+player(2,60);settle();fight.host.summon('Packmate',2,20);const wolves=friends.filter(f=>f.leaves).length;assert.equal(wolves,2);gearChanged();assert.equal(friends.filter(f=>f.leaves).length,2)
+fight.free[2]=true;fight.addBuff('x','haste',.3,20);p.spec=1;gearChanged();assert(!fight.free[2]&&!fight.buffs.length&&!friends.some(f=>f.leaves))
+// Rolling out of a blow gives back exactly what the skill granted, for every skill of every build.
+let rolled=0
+for(let c=0;c<9;c++)for(let s=0;s<2;s++)for(const k of [1,2,5,6,7]){
+ player(c);p.spec=s;p.talents=[5,5,0,0,0,1,1,0,5,1,0,3,1];gearChanged();settle();foe=foeAt(2,0)
+ if(fight.skill(k).self)continue
+ p.hp=st.maxHp*.4;fight.res=fight.max;cooldown.fill(0);cooldown[7]=k===7?0:t+60;select(foe)
+ const was=[p.hp,fight.res,fight.shield,fight.buffs.length,fight.hots.length,cooldown[7]];rollAt=-9
+ castLock=0;cast(k);if(!impacts.length)continue
+ dodge();const now=[p.hp,fight.res,fight.shield,fight.buffs.length,fight.hots.length,cooldown[7]]
+ if(impacts.length)continue
+ rolled++
+ assert.deepEqual(now.map(n=>+n.toFixed(3)),was.map(n=>+n.toFixed(3)),classes[c]+' '+s+' skill '+k)
+}
+assert(rolled>25,'only '+rolled+' rolls checked')
+// The parcel for Talan arrives, and a champion's replacement exists.
+player(0,12);p.trial=false;p.zones=[0,1];p.bounties=[[],[{type:'parcel',goal:1,count:0,i:1,to:0}]];speak=noop
+const talanHere=entities.find(e=>e.i===0&&e.poi==='guide');p.x=talanHere.x;p.z=talanHere.z+1;updateNear();looting=talanHere;interact();assert(!p.bounties[1].some(b=>b.type==='parcel'))
+for(let n=0;n<40;n++){
+ for(const e of entities.filter(e=>e.champion))drop(e)
+ p.bounties[0]=[{type:'champion',goal:1,count:0,i:0,name:'Old '+n,affix:0,spot:n%6}];placeBounties(0);const c=entities.find(e=>e.champion&&!e.dead&&e.i===0);kill(c)
+ for(const b of p.bounties[0])if(b.type==='champion')assert(entities.some(e=>e.champion&&!e.dead&&e.name===b.name),'no champion for its bounty')
+}
+p.bounties=[[null,{type:'x'},7]];assert.equal(bounties(p,0).length,3)
+// A keeper finished by its own heavy blow ends cleanly.
+player(0);settle();foe=foeAt(2,0,{boss:true});foe.zone=ring(0xff0000,4);foe.zone.position.set(p.x,0,p.z);scene.add(foe.zone);foe.pattern=0;foe.resolve=t;foe.hp=1
+fight.rules=[{on:'struck',do:{hit:5}}];step();assert(foe.wait)
+// Protecting someone still works after stepping away from the fight.
+player(4,33);p.trial=false;p.zones=[0,1,2,3,4,5,6,7];p.story=[];p.story[4]={s:1,n:0};p.progress=[8,8,8,8,1,0,0,0];teleport(4);if(ui==='movie')movieEnd()
+let cart=tale.props[0];p.x=cart.x+2;p.z=cart.z;updateNear();tale.use(cart);const osric=tale.on.w
+for(let i=0;i<400&&tale.on.to<2;i++){p.x=osric.x+2;p.z=osric.z;step()}
+assert(tale.foes.some(f=>f.enemy));p.x=osric.x-30;for(let i=0;i<30&&tale.on?.w===osric;i++){p.hp=st.maxHp;step()}
+if(tale.on?.w===osric)assert(tale.foes.filter(f=>f.enemy&&!f.wait&&!f.dead).every(f=>f.active))
+console.log('Threat, healing, summons, rolls, bounties and escorts passed')
+`
+const moduleText=code.slice(0,start)+tests+code.slice(start)+run
+try{await import('data:text/javascript;base64,'+Buffer.from(moduleText).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}
