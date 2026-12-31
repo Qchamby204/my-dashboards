@@ -4,9 +4,10 @@ import * as T from './three.js'
 import {pose} from './motion.js'
 import {attachShadow} from './shadows.js'
 import {dayTint,nightGlow,illuminate} from './light.js'
-let lender=null
+import {castSun} from './sun.js'
+let lender=null,sky=()=>null
 // The world lends its renderer once it exists. Without WebGL2 the caller draws its own still.
-export const lend=renderer=>{lender=renderer}
+export const lend=(renderer,mirror)=>{lender=renderer;sky=mirror}
 export const canBorrow=()=>!!lender&&!lender.getContext().isContextLost()
 
 const noise=`
@@ -121,7 +122,9 @@ export function exhibit(canvas,figure,state,{tint='#66caeb',still=false,height,w
   wall.uniforms.ratio.value=ratio;rims[0].color.copy(colour).lerp(white,.45)
   // Indoors it is always the same hour. The world sets these again on its next frame.
   const tone=dayTint.clone(),glow=nightGlow.value;dayTint.set(1,1,1);nightGlow.value=0;illuminate(0,0,0,0,0)
-  scene.add(figure)
+  scene.add(figure);scene.environment=sky()||null
+  // The hall has its own lamps, so the world's sun and its shadow map stand aside.
+  castSun(lender,scene,camera,figure.position,{on:false})
   lender.setViewport(0,0,W,H);lender.setScissor(0,0,W,H);lender.setScissorTest(true)
   lender.render(scene,camera)
   lender.setScissorTest(false);lender.setViewport(0,0,innerWidth,innerHeight)

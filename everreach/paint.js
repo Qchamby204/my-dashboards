@@ -1,4 +1,5 @@
 import {lightShader,dayTint,skyMood} from './light.js'
+import {reflectSky} from './sun.js'
 // Material pass for the outdoor world and the interiors. Colour comes from the
 // biome, fine surface detail comes from painted textures.
 import * as T from './three.js'
@@ -6,6 +7,7 @@ let palette=null,software=false
 const climate=[0,3,1,2,3,0,4,0]
 const horizons=[0xa6d1ea,0xf2c698,0x8bd4ed,0x8a71be,0xefbd81,0x7bc3bd,0x9a5551,0xffe4ad].map(c=>new T.Color(c))
 const sunlight=[0xffeaba,0xffc078,0xc8ecff,0xc5b3ff,0xffd192,0xffe699,0xff8459,0xffefbc].map(c=>new T.Color(c))
+const meadows=[0x6fa04a,0xb98540,0xdfeaf2,0x7a5a9c,0xd9ab62,0x4f8a52,0x6b3a3a,0x8cc7a6].map(c=>new T.Color(c))
 export function enableSoftwareArt(){
  software=true
  palette?.forEach((tex,i)=>{if(tex.image)readArt(tex.image,i)})
@@ -92,7 +94,7 @@ const stoneCode=`
 function woven(source,kind,ready,clock,detail){
  const m=source.clone(), hook=source.onBeforeCompile
  const field=kind==='terrain',tag=field?'road':'surfaceType'
- m.customProgramCacheKey=()=>kind+':painted-v4:'+source.id
+ m.customProgramCacheKey=()=>kind+':painted-v5:'+source.id
  m.onBeforeCompile=function(shader,renderer){
   hook.call(this,shader,renderer)
   // Windows, lanterns and coals share a hot yellow no other surface uses.
@@ -138,6 +140,7 @@ export function dressScene(scene,field=true){
   scene.fog.density=.0074*(1+skyMood.fog*2.1)
   mood.skyTint.value.copy(skyMood.tint);for(const k of ['stars','cover','aurora','meteors'])mood[k].value=skyMood[k]
  }
+ user.mirror=(renderer,i)=>reflectSky(renderer,scene,i,horizons[i],sunlight[i],meadows[i])
  user.field=field
  scene.traverse(o=>{
   if(!o.isMesh)return

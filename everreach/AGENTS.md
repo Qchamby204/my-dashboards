@@ -27,6 +27,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
 | The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
+| Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
@@ -40,6 +41,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
@@ -54,6 +56,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The level 60 omen ladder and its weekly traits | `omens.js` |
 | What each relic looks like on the hero | `relicwear.js` |
 | Companion health, threat, taunts and healing | `party.js` |
+| Sun shadows, haze towards the sun, sky reflections, colour grade | `sun.js`, read by every surface through `lightShader()` in `light.js`. Mark a new solid mesh with `casts()` |
+| Grass and flowers around the hero | `grass.js`, WebGL only. Keep it off laid ground with `keepClear(x,z,r)` or `paved(x,z)` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
 
@@ -84,6 +88,7 @@ node tests/keepers.mjs
 node tests/chase.mjs
 node tests/delve.mjs
 node tests/wonders.mjs
+node tests/sculpt.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
