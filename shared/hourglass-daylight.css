@@ -437,6 +437,35 @@ html.hd-celebrate[data-hourglass-look="daylight"] .hd-sky{filter:brightness(1.14
 @media(forced-colors:active){html[data-hourglass-look="daylight"] :is(.hd-sky,.hd-moment-wash,.hd-moment-sparks){display:none;}}
 @media print{html[data-hourglass-look="daylight"] :is(.hd-sky,.hd-moment){display:none;}}
 
+/* Your life clock on Reckoning's sky pane: an arc from 6 AM at birth to midnight at your planning
+   age, lit up to your place, with a sun there and the time it reads. */
+html[data-hourglass-look="daylight"] #app .hgr-hero .hd-clock{position:relative;margin:18px auto 2px;max-width:420px;}
+html[data-hourglass-look="daylight"] #app .hgr-hero .hd-clock svg{display:block;width:100%;height:auto;overflow:visible;}
+html[data-hourglass-look="daylight"] #app .hd-clock-track{fill:none;stroke:rgba(255,255,255,.28);stroke-width:3;stroke-dasharray:.006 .014;stroke-linecap:round;}
+html[data-hourglass-look="daylight"] #app .hd-clock-lived{fill:none;stroke:url(#hd-clock-g);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,214,150,.7));}
+html[data-hourglass-look="daylight"] #app .hd-clock-ground{stroke:rgba(255,255,255,.3);stroke-width:1.5;}
+html[data-hourglass-look="daylight"] #app .hd-clock-sun{fill:#fff7e4;}
+html[data-hourglass-look="daylight"] #app .hd-clock-halo{fill:rgba(255,220,160,.35);}
+html[data-hourglass-look="daylight"] #app .hd-clock-read{position:absolute;left:0;right:0;top:44%;text-align:center;line-height:1.1;}
+html[data-hourglass-look="daylight"] #app .hd-clock-read small{display:block;font-size:.78rem;letter-spacing:.02em;color:var(--hd-sky-soft);}
+html[data-hourglass-look="daylight"] #app .hd-clock-read strong{display:block;font-size:2rem;font-weight:300;letter-spacing:-.02em;color:var(--hd-sky-ink);}
+html[data-hourglass-look="daylight"] #app .hd-clock-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:.74rem;color:var(--hd-sky-soft);}
+/* Each mark in Ahead of you carries its time on your life clock. */
+html[data-hourglass-look="daylight"] #app .hgx-tl .hd-tl-clock{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:500;color:var(--hd-ink-soft,var(--hd-ink));background:color-mix(in srgb,var(--hd-wall-build) 18%,transparent);}
+html[data-hourglass-look="daylight"] #app .hgx-tl .hd-tl-clock::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#ffc977;box-shadow:0 0 6px rgba(255,190,110,.9);vertical-align:1px;}
+html[data-hourglass-look="daylight"] #app .hgx-tl-main{display:flex;flex-direction:column;align-items:flex-start;}
+html[data-hourglass-look="daylight"] #app .hd-said{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+/* The glass turns over on a tap. */
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand[data-tap]{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes hd-clock-draw{from{stroke-dasharray:0 1;}}
+  @keyframes hd-clock-sun{from{opacity:0;transform:scale(.3);}}
+  /* The arc draws itself each time Reckoning opens, then the sun comes up at your place. */
+  html[data-hourglass-look="daylight"] #app .hd-clock-lived{animation:hd-clock-draw 1.6s cubic-bezier(.2,.8,.2,1) .35s both;}
+  html[data-hourglass-look="daylight"] #app .hd-clock-sun{transform-box:fill-box;transform-origin:center;animation:hd-clock-sun .7s cubic-bezier(.2,.8,.2,1) 1.5s both;}
+  html[data-hourglass-look="daylight"] #app .hd-clock-halo{transform-box:fill-box;transform-origin:center;animation:hd-breathe 4.8s ease-in-out infinite;}
+}
+
 /* Depth on scroll: as the page scrolls, the dunes move a little slower than the cards, so the
    sky has depth. The sun and the words on the sky move with the page, so the sun never drifts
    onto them. The browser drives it from the scroll
