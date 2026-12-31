@@ -245,13 +245,15 @@ export class Soundstage{
   if(!s)return
   if(this.menu)s.seen=now
   if(now-s.seen>.6){this.encore={key:s.key,index:Math.max(0,s.index-1)};s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
+  // The last notes ring out before the other tune is chosen.
+  if(s.over&&now>s.over+2){s.over=0;this.set++;this.encore=null}
   if(now+.4>s.next){
    if(now>s.next+.3)s.next=now+.1
    const beat=60/s.reading.bpm
    for(const e of this.part(s,s.index))s.events.push({...e,when:s.next+e.at*beat+Math.random()*.018,span:e.beats*beat})
    s.events.sort((a,b)=>a.when-b.when);s.next+=s.reading.seconds
    // Applause, then a breath before the tune comes round again.
-   if(++s.index>=s.reading.bars){s.index=0;s.next+=7;s.over=s.next-6.2;this.set++;this.encore=null}
+   if(++s.index>=s.reading.bars){s.index=0;s.next+=7;s.over=s.next-6.2}
   }
   while(s.events.length&&s.events[0].when<now+.22){const e=s.events.shift();this.sound(e,e.when,e.level,e.span,s.g)}
  }
