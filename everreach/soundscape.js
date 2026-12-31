@@ -22,6 +22,7 @@ export class Soundscape{
   this.timers=new Map();this.voiced=new WeakSet();this.hour=null;this.pulse=0;this.view=null
   feel.on('step',e=>this.step(e));feel.on('swing',e=>this.swing(e));feel.on('contact',e=>this.contact(e))
   feel.on('guard',e=>{this.guarded=audio.time;audio.play('guard',{gain:.9})})
+  feel.on('roll',e=>{audio.play('swing',{x:e.x,z:e.z,gain:.8,pitch:.72});audio.play(this.surface(e.x,e.z),{x:e.x,z:e.z,gain:1.5,pitch:.8,delay:.2})})
   feel.on('windup',e=>{
    audio.play('warn',{gain:e.boss?1:.75,priority:true})
    if(e.boss)audio.play(e.pattern===1||e.pattern===3?'roar':'growlBig',{x:e.x,z:e.z,reach:22,priority:true})

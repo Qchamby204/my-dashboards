@@ -199,31 +199,9 @@ export class SpellBatch{
    this.sprite(X,Y,Z,r*(hue===2?.34:.65),burst[hue],hue,1.28,t*4)
    this.sprite(X,Y,Z,r*.34,2,11,1.35,-t)
   }
-  if(!flight&&after>-.18&&after<.21){
-   const q=sat((after+.18)/.39),strength=sin(PI*q)
-   const blade=sl*(e.enemy?-1:1),span=Math.min(d,2.48)
-   if(e.weapon){
-    e.weapon.updateWorldMatrix(true,false)
-    const top=hue===3?.67:hue===1||hue===8?.69:hue===0?1.22:1.04
-    v.set(0,top,.01).applyMatrix4(e.weapon.matrixWorld)
-    this.sprite(v.x,v.y,v.z,.37*size,2,hue,strength*.8,t*2)
-    if(e.last){this.line(e.last.x,e.last.y,e.last.z,v.x,v.y,v.z,.056*size,hue,.53*strength,.8);e.last.copy(v)}
-    else e.last=v.clone()
-   }
-   for(let j=0;j<(hue===3||action===2?2:1);j++){
-    let px,py,pz
-    for(let i=0,n=10+this.quality*3;i<=n;i++){
-     let u=i/n,b=blade*(j?-1:1)*(1.86*q-1.82*u-.21),side=sin(b)*span*.87
-     const ahead=cos(b)*span*.94,X=sx+nx*ahead+nz*side,Y=sy+sin(b)*(j?.61:-.64)+.14*j,Z=sz+nz*ahead-nx*side
-     if(i){
-      this.line(px,py,pz,X,Y,Z,.128*size*(1-u),hue,.51*strength*(1-u),.84)
-      this.line(px,py,pz,X,Y,Z,.031*size*(1-u),11,.97*strength*(1-u),.83)
-     }
-     px=X;py=Y;pz=Z
-    }
-   }
-  }
+  if(!flight&&after>-.24&&after<.24)this.trail(e,after,size,hue,action,sl,sx,sy,sz,nx,nz,d)
   if(after<0)return
+  if(e.struck&&!flight)this.cut(e,after,x,y,z,nx,nz,sl,size,hue)
   const q=sat(after/(e.end-land)),inv=(1-q)**2,P=weak?.69:1
   const rad=(.62+.58*smooth(q*2))*size
   this.shine(x,y,z,hue,inv*P*size*1.68)
@@ -245,6 +223,92 @@ export class SpellBatch{
    if(Y<y-e.height)continue
    if(i%3===1)this.sprite(X,Y,Z,(.09+.21*rand(i))*size,hue===9?6:2,hue,1-q,q*5+angle)
    else this.line(X,Y,Z,X-.11*vel*cos(angle),Y-.09*(up-4.5*q),Z-.11*vel*sin(angle),.032*size,i%3?hue:11,.93*(1-q))
+  }
+ }
+ // Any four corners, with strength fading from the first edge to the second.
+ ribbon(a,b,c,d,id,from,to){
+  if(this.total>=cap||from<.018&&to<.018)return
+  const n=this.total++,p=this.p,uv=this.uv,t=this.dye,co=rgb[id]
+  this.kinds[n]=-1;this.inks[n]=id
+  let k=n*12,j=n*16
+  uv.fill(-1,n*8,n*8+8)
+  for(let i=0;i<4;i++){
+   const v=i===0?a:i===1?b:i===2?c:d
+   p[k++]=v[0];p[k++]=v[1];p[k++]=v[2]
+   t[j++]=co[0]/255;t[j++]=co[1]/255;t[j++]=co[2]/255
+   // The inner edge of the sweep is always the fainter one.
+   t[j++]=(i<2?from:to)*(i===0||i===3?.02:1)
+  }
+ }
+ // The path the edge actually took. Recent samples of the weapon in the hand
+ // are joined by a curve, so a fast cut stays round at thirty frames a second.
+ trail(e,after,size,hue,action,sl,sx,sy,sz,nx,nz,d){
+  const strength=sin(PI*sat((after+.24)/.48))
+  if(e.weapon?.parent){
+   const kind=e.cls??hue,top=kind===3?.67:kind===1||kind===8?.8:kind===0?1.24:1.1,root=kind===3?.16:kind===0?.34:.36
+   e.weapon.updateWorldMatrix(true,false)
+   const path=e.path??=[]
+   const tip=v.set(0,top,0).applyMatrix4(e.weapon.matrixWorld).toArray(),grip=v.set(0,root,0).applyMatrix4(e.weapon.matrixWorld).toArray()
+   const prior=path[path.length-1]
+   if(!prior||Math.hypot(tip[0]-prior.tip[0],tip[1]-prior.tip[1],tip[2]-prior.tip[2])>.02)path.push({tip,grip,at:after})
+   while(path.length>14||path.length&&after-path[0].at>.22)path.shift()
+   const span=path.length-1
+   const along=(k,key,u)=>{
+    const a=path[max(0,k-1)][key],b=path[k][key],c=path[min(span,k+1)][key],f=path[min(span,k+2)][key]
+    return [0,1,2].map(i=>.5*(2*b[i]+(c[i]-a[i])*u+(2*a[i]-5*b[i]+4*c[i]-f[i])*u*u+(3*b[i]-a[i]-3*c[i]+f[i])*u**3))
+   }
+   for(let k=0;k<span;k++){
+    const n=2+this.quality
+    for(let i=0;i<n;i++){
+     const u=i/n,w=(i+1)/n,p=((k+u)/span)**1.15,q=((k+w)/span)**1.15
+     const g0=along(k,'grip',u),t0=along(k,'tip',u),t1=along(k,'tip',w),g1=along(k,'grip',w)
+     this.ribbon(g0,t0,t1,g1,hue,.42*strength*p,.42*strength*q)
+     // A hard white edge along the outer rim.
+     const near=(a,b)=>b.map((x,j)=>x+(a[j]-x)*.13)
+     this.ribbon(near(g0,t0),t0,t1,near(g1,t1),11,.85*strength*p,.85*strength*q)
+    }
+   }
+   if(action||e.combo===2)this.sprite(tip[0],tip[1],tip[2],.34*size,2,hue,strength*.9,after*20)
+   return
+  }
+  // Claws and fangs leave three short rakes in front of the creature.
+  const reach=min(d,2.3)*.86,g=sat((after+.1)/.2)
+  if(after<-.1)return
+  for(let j=-1;j<=1;j++){
+   let px,py,pz
+   for(let i=0;i<=6;i++){
+    const u=i/6,a=(u-.5)*1.5*sl,X=sx+nx*reach*cos(a*.6)+nz*(a*.62+j*.13),Y=sy+.1+j*.17-a*.42*sl,Z=sz+nz*reach*cos(a*.6)-nx*(a*.62+j*.13)
+    if(i&&u<=g+.17){
+     const fade=strength*sin(PI*u)*(1-sat((g-u)*.8))
+     this.line(px,py,pz,X,Y,Z,.05*size,hue,.6*fade,.9)
+     this.line(px,py,pz,X,Y,Z,.018*size,11,fade,.9)
+    }
+    px=X;py=Y;pz=Z
+   }
+  }
+ }
+ // What the blow does to what it hits: a slash across the wound, then sparks
+ // from plate, chips from stone or a burst of tufts from hide.
+ cut(e,after,x,y,z,nx,nz,sl,size,hue){
+  const big=(e.crit?1.5:1)*(e.combo===2||e.action?1.25:1)*size
+  const q=sat(after/.17)
+  if(q<1){
+   const L=1.25*big*(.35+.65*(1-(1-q)**3)),w=.15*big*(1-q)**1.4,tilt=e.combo===2?.12:e.combo===1?1.25:.62
+   const ax=nz*cos(tilt)*sl,ay=-sin(tilt),az=-nx*cos(tilt)*sl,X=x-nx*.32,Z=z-nz*.32
+   // Two long spines, widest at the wound and gone at the tips.
+   for(const s of [-1,1]){
+    this.line(X,y,Z,X+ax*L*s,y+ay*L*s,Z+az*L*s,w*.5,11,1.25*(1-q),.02)
+    this.line(X,y,Z,X+ax*L*1.15*s,y+ay*L*1.15*s,Z+az*L*1.15*s,w*1.25,hue,.55*(1-q),.02)
+   }
+   if(e.crit)this.sprite(X,y,Z,.95*big*(1-q*.4),1,1,1.3*(1-q),.4*sl)
+  }
+  const matter=e.matter||'flesh',life=matter==='armour'?.24:.42,k=after/life
+  if(k>=1)return
+  const n=(matter==='armour'?9:6)+this.quality*2,ink=matter==='armour'?1:matter==='stone'?11:0
+  for(let i=0;i<n;i++){
+   const h=rand(i+e.start*7),a=(h-.5)*2.4,c=cos(a),s=sin(a),vx=(nx*c+nz*s)*(1.6+2.6*rand(i+3)),vz=(nz*c-nx*s)*(1.6+2.6*rand(i+3)),vy=.6+2.9*rand(i+11)
+   const g=matter==='armour'?3:8.5,T=after,X=x+vx*T,Y=y+vy*T-g*.5*T*T,Z=z+vz*T,f=(1-k)*(matter==='armour'?1:.55),b=matter==='armour'?.05:.028
+   this.line(X,Y,Z,X-vx*b,Y-(vy-g*T)*b,Z-vz*b,matter==='armour'?.02:.034,ink,f,.3)
   }
  }
  // Only used when WebGL2 is unavailable. Project the same ribbons and decals.
