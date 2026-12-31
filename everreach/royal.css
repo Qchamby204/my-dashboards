@@ -294,3 +294,7 @@ body{-webkit-touch-callout:none}
 /* Short messages sit in the clear band below the cards, never over the objective. */
 @media(orientation:portrait){#toast{top:calc(var(--T) + 330px);width:max-content;max-width:min(300px,76vw);padding:7px 14px}}
 #game:has(#play.letter) #toast{display:none}
+/* A message waits below the chapter banner, never over it. */
+#game:has(#notice:not(:empty)) #toast{top:calc(22% + 104px)}
+@media(orientation:landscape) and (max-height:540px){#game:has(#notice:not(:empty)) #toast{top:calc(18% + 76px)}}
+@media(orientation:portrait){#game:has(#notice:not(:empty)) #toast{top:calc(39% + 104px)}}

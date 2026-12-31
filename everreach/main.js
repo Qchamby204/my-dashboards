@@ -1380,7 +1380,8 @@ function uiTick(){
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
- looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
+ const want=e=>dist(e,p)+(e.folk?1.6:0)-(e===obj?.[2]?4:0)
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>want(a)-want(b))[0]
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
@@ -1583,7 +1584,9 @@ function labels(){
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
   // Speech is never dropped to tidy the screen. It is held inside the edges instead.
   if(talking){
-   const q=e.label.querySelector('q'),w=(q?.offsetWidth||200)/2+8,sx=cl(X,w,innerWidth-w),sy=Math.max(Y,122)
+   const q=e.label.querySelector('q'),w=(q?.offsetWidth||200)/2+8,tall=innerHeight>innerWidth,sy=Math.max(Y,tall?Math.min(300,innerHeight*.36):122)
+   // Clear of the quest card, the map and the shortcut buttons.
+   const sx=cl(X,(!tall&&sy<200?innerWidth*.29:0)+w,innerWidth-w-(tall?sy<360?68:0:sy<185?132:0))
    if(sx!==X||sy!==Y)e.label.style.transform='translate('+sx+'px,'+sy+'px) translate(-50%,-100%)'
    placed.push({x:sx,y:sy,w});continue
   }
