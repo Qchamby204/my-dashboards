@@ -92,7 +92,7 @@ def fist(c,k,n,amount):
     m=(c[:,0]*k>abs(h[0])-.06)&(d@f>-.005)&(np.linalg.norm(d,axis=1)<.30);q=d[m]
     if m.sum()<40:return c
     s=q@f;a=q[s>np.percentile(s,72)].mean(0);a/=np.linalg.norm(a)
-    q0=q[q@a>.03];w,E=np.linalg.eigh(np.cov((q0-np.outer(q0@a,a)).T));e=[E[:,i] for i in np.argsort(w)];nrm=e[1] if abs(e[0]@a)>.8 else e[0];nrm=nrm-a*(nrm@a);nrm/=np.linalg.norm(nrm);nrm*=-np.sign(nrm[1]) or 1
+    q0=q[q@a>.03];w,E=np.linalg.eigh(np.cov((q0-np.outer(q0@a,a)).T));e=[E[:,i] for i in np.argsort(w)];nrm=e[1] if abs(e[0]@a)>.8 else e[0];nrm=nrm-a*(nrm@a);nrm/=np.linalg.norm(nrm);nrm*=np.sign(nrm@np.array([-.7*np.sign(h[0]),-.7,0])) or 1
     b=np.cross(a,nrm);s,t,u=q@a,q@nrm,q@b;mid=np.median(t[(s>.02)&(s<.09)]);uc=np.median(u[(s>.05)]);t=t-mid
     # thumb folds across
     side=u-uc;over=np.sign(side)*np.maximum(np.abs(side)-.042,0);thumb=(s<.115)&(np.abs(side)>.042);side=side-over*.62*amount;t=t+np.where(thumb,np.abs(over)*.75*amount,0)
