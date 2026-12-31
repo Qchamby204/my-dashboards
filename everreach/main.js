@@ -36,7 +36,7 @@ import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {sculpted,bodyFor,armsFor} from './figures.js'
-import {fleshed} from './beasts.js'
+import {fleshed,prime} from './beasts.js'
 const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
 import {tradeOf} from './villagers.js'
 import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=352a0844e1b4'
@@ -660,6 +660,7 @@ function showUnit(e){
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
+ if(!run)prime(here())
  near=[]
  for(const e of entities){
   if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}

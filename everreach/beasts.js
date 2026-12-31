@@ -16,6 +16,13 @@ export function fileFor({name='',kind=0,i=0,boss=false}){
  if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
  return FILES[native[kinds.indexOf(kind)]]
 }
+// Fetch a land's creatures on arrival, so none changes shape in front of you.
+const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']
+let primed=-1
+export function prime(i){
+ if(i===primed)return;primed=i
+ for(const def of new Set([fileFor({kind:kinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
+}
 export function fleshed(model,who){
  const def=fileFor(who);if(!def||!model?.userData.rig?.beast)return model
  const put=asset=>{if(asset&&!model.userData.figure)fit(model,asset,def)}
