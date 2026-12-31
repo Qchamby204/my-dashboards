@@ -1580,12 +1580,13 @@ function buildBeast(kind,region,boss,signature){
 // cadence follows a stroll, a jog or a charge and feet keep pace with the road.
 // Turning banks the body, setting off throws the weight forward, and stopping
 // rocks it back. A pause or jump in time clears everything.
+const running=speed=>Math.min(1,Math.max(0,(speed-1.6)/2.2));
 function flow(f,model,time,dt,moving){
-  const s=f.flow??={phase:0,speed:0,bank:0,bankV:0,surge:0,surgeV:0,x:0,z:0,yaw:0,ready:0};
+  const s=f.flow??={phase:0,speed:0,bank:0,bankV:0,surge:0,surgeV:0,x:0,y:0,z:0,yaw:0,ready:0,side:0,way:1,climb:0};
   const p=model.position,usual=f.beast?3.4:7.6;
   if(dt<=0||dt>.25){
     if(dt!==0){s.phase=time*(f.beast?9.1:11.31)}
-    s.speed=moving?usual:0;s.bank=s.bankV=s.surge=s.surgeV=0;s.ready=0;
+    s.speed=moving?usual:0;s.bank=s.bankV=s.surge=s.surgeV=0;s.ready=s.side=s.climb=0;s.way=1;
   }else{
     const gone=Math.hypot(p.x-s.x,p.z-s.z)/dt,turned=model.rotation.y-s.yaw;
     // A preview runs on the spot. A teleport is not a sprint.
@@ -1601,12 +1602,41 @@ function flow(f,model,time,dt,moving){
       s.surgeV+=((surge-s.surge)*150-s.surgeV*15)*h;s.surge+=s.surgeV*h;
     }
     const boss=f.beast&&f.rig.scale.y>1.9;
-    const rate=f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
-    s.phase+=dt*rate;
+    let rate=f.beast?(boss?3.2+s.speed*.95:4.6+s.speed*2.05):4.4+s.speed*1.06;
+    // A run turns over faster than a walk, so that no stride is longer than the leg.
+    if(!f.beast&&model.userData.figure)rate+=(7+s.speed*.92-rate)*running(s.speed);
+    // How far the ground passes under the hips, in leg lengths' own units, for each radian of the gait.
+    s.pass=s.speed/(rate*f.rig.scale.z*model.scale.z);
+    // Legs go where the hero is going, even while the shoulders stay on the enemy. Past side-on they step backwards.
+    let side=0,way=1,climb=0;
+    if(!f.beast&&moving&&gone>1&&gone<14){
+      side=Math.atan2(p.x-s.x,p.z-s.z)-model.rotation.y;side=Math.atan2(Math.sin(side),Math.cos(side));
+      if(Math.abs(side)>(s.way<0?1.45:1.85)){side-=Math.sign(side)*PI;way=-1}
+      side=Math.max(-1.15,Math.min(1.15,side));climb=Math.max(-.55,Math.min(.55,(p.y-s.y)/dt/gone));
+    }
+    s.side+=(side-s.side)*(1-Math.exp(-dt*15));s.way+=(way-s.way)*(1-Math.exp(-dt*18));s.climb+=(climb-s.climb)*(1-Math.exp(-dt*9));
+    s.phase+=dt*rate*s.way;
     s.ready+=((model.userData.ready?1:0)-s.ready)*(1-Math.exp(-dt*7));
   }
-  s.x=p.x;s.z=p.z;s.yaw=model.rotation.y;
+  s.x=p.x;s.y=p.y;s.z=p.z;s.yaw=model.rotation.y;
   return s;
+}
+// Where one foot is in a run. While it is down it moves back exactly as fast as the ground does,
+// so it never slides. In the air it trails, tucks under the hips and reaches for the next step.
+const landed={aft:0,up:0,toe:0};
+function footfall(step,side,now){
+  const quick=Math.min(1,Math.max(0,(now.speed-3.8)/3.8)),down=.44-.12*quick,turn=step/(2*PI)+(side>0?0:.5),u=turn-Math.floor(turn+.5);
+  const travel=Math.min(1.04,2*PI*down*(now.pass||0)),front=travel*.42,rear=travel*.58;
+  if(Math.abs(u)<=down/2){
+    const q=u/down+.5;
+    landed.aft=-front+travel*q;landed.up=0;landed.toe=-.14*(1-q)**3+.62*Math.max(0,(q-.55)/.45)**2;
+  }else{
+    const air=1-down,q=(u<0?u+1-down/2:u-down/2)/air,q2=q*q,q3=q2*q,pull=travel/down*air;
+    landed.aft=(2*q3-3*q2+1)*rear+(q3-2*q2+q)*pull*.4-(-2*q3+3*q2)*front+(q3-q2)*pull*.5;
+    const high=Math.sin(PI*q**.8);
+    landed.up=(.2+.24*quick)*high*high**.25;landed.toe=(.62+.75*quick*Math.sin(PI*Math.min(1,q*1.5)))*(1-q)-.14*q;
+  }
+  return landed;
 }
 export function animateModel(model,time=0,moving=false,attack=0){
   const f=model?.userData?.rig;if(!f)return;
@@ -1624,7 +1654,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
   const lean=snap*snap-.317*wind*wind;
   // Sculpted people have longer legs than the old shapes, and a run of their own:
   // the hips sink over the planted foot and rise between steps.
-  const tall=!f.beast&&!!model.userData.figure,go=tall?gait*pace*Math.min(1,Math.max(0,(now.speed-1.6)/2.2)):0;
+  const tall=!f.beast&&!!model.userData.figure,go=tall?gait*Math.min(1,pace*1.1)*running(now.speed):0;
   const bob=(.092*stride*stride-.038*gait)*(1-go)+go*(.055*Math.sin(step)**2-.075)+.006*breath*(1-gait);
   rig.position.y=(bob-(f.beast?0:.036*a+.052*ready))*rig.scale.y;
   if(f.beast){
@@ -1682,7 +1712,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
   const archer=cls===2, mage=cls>=4&&cls<=7, heavy=cls===1||cls===8;
   const windup=wind*wind, contact=snap*snap;
   body.rotation.y=-(.17+.13*go)*stride+twist-(archer?-.5:.34)*ready;
-  body.rotation.x=.025*breath+(.2+.13*go)*gait*pace+lean*.15+now.surge+.085*ready;
+  body.rotation.x=.025*breath+(.2+.13*go)*gait*pace*now.way+lean*.15+now.surge+.085*ready+.42*now.climb*gait;
   body.rotation.z=.049*stride-.078*lean+now.bank;
   head.rotation.z=.019*Math.cos(time*1.739)-body.rotation.z*.71;
   const calm=(1-gait)*(1-ready);
@@ -1709,7 +1739,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
   for(let i=0;i<2;i++){
     const {arm,weapon,leg,shin,ankle,elbow}=limbs[i],s=signs[i];
     const run=s*stride,lift=gait*pace*Math.max(0,-Math.cos(step)*s);
-    leg.rotation.z=s*(.086-.049*gait)+s*a*.044;
+    leg.rotation.y=0;leg.rotation.z=s*(.086-.049*gait)+s*a*.044;
     if(shin){
       // Solve the two-link leg toward a gait target. A separate ankle lets
       // the sole stay level through contact, then roll over the toe on lift.
@@ -1724,15 +1754,14 @@ export function animateModel(model,time=0,moving=false,attack=0){
       ankle.rotation.x=-leg.rotation.x-knee+.48*lift+.133*run;
       if(tall){
         const upper=-shin.position.y,lower=-ankle.position.y,full=upper+lower,k=full/.704;
-        // Which way this foot is going: behind the hips it kicks up, ahead it reaches out and flattens.
-        const sn=s*Math.sin(step),away=Math.max(0,-s*Math.cos(step)),kick=go*away*(.24+.20*sn);
-        const aft=back*k*(1-go)+go*(.43*sn+.03),fall=full-.006+bob-.36*(1-go)*lift-kick-(.036*a+.052*ready)*k;
+        const foot=go?footfall(step,s,now):null;
+        const kick=go*(foot?.up||0),aft=back*k*(1-go)+go*(foot?.aft||0),fall=full-.006+bob-.36*(1-go)*lift-kick+now.climb*gait*now.way*aft-(.036*a+.052*ready)*k;
         const far=Math.hypot(aft,fall),soft=full*.90,cap=full*.998;
         const len=far<soft?far:cap-(cap-soft)*Math.exp(-(far-soft)/(cap-soft));
         const fold=PI-Math.acos(Math.max(-1,Math.min(1,(upper*upper+lower*lower-len*len)/(2*upper*lower))));
         leg.rotation.x=Math.atan2(aft,fall)-Math.atan2(lower*Math.sin(fold),upper+lower*Math.cos(fold));
         shin.rotation.x=fold;
-        ankle.rotation.x=-leg.rotation.x-fold+(.48*lift+.133*run)*(1-go)+go*(1.5*kick/.44+.42*Math.max(0,sn)-.30*Math.max(0,-sn));
+        ankle.rotation.x=-leg.rotation.x-fold+(.48*lift+.133*run)*(1-go)+go*(foot?.toe||0);
       }
       ankle.rotation.z=-leg.rotation.z;
       ankle.rotation.y=-s*(.151-.112*gait);
@@ -1769,4 +1798,13 @@ export function animateModel(model,time=0,moving=false,attack=0){
       }
     }
   }
+  if(tall)steer(f,now.side*gait);
+}
+// Swing both legs, and most of the belt, round to the way of travel.
+const upright=new T.Vector3(0,1,0),round=new T.Quaternion();
+function steer(f,side){
+  if(!side&&!f.steered)return;
+  f.steered=side;round.setFromAxisAngle(upright,side);
+  for(const {leg} of f.limbs){leg.userData.home??=leg.position.clone();leg.position.copy(leg.userData.home).applyQuaternion(round);leg.quaternion.premultiply(round)}
+  if(f.hips)f.hips.rotation.y=side*.7;
 }
