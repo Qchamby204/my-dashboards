@@ -46,3 +46,24 @@ export function repaint(ctx,img,tile,rows,colours,own,size){
  }
  ctx.putImageData(im,0,0)
 }
+// Robes and leathers are drawn from the sculpts, so they are split the way regalia.js splits the
+// body: gilding, crimson, cold light and the rest. Leather keeps its hide and dyes only the green.
+export function redye(ctx,img,tile,hide,colours,size){
+ const [metal,cloth,trim,glow]=colours.map(parts),k=img.naturalWidth/4
+ ctx.imageSmoothingQuality='high';ctx.drawImage(img,tile%4*k,Math.floor(tile/4)*k,k,k,0,0,size,size)
+ const im=ctx.getImageData(0,0,size,size),d=im.data,out=[0,0,0]
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,hi=Math.max(r,g,b),lo=Math.min(r,g,b),l=(hi+lo)/2,s=hi-lo,sat=s/(hi+.001)
+  const h=s<.004?0:(hi===r?((g-b)/s+6)%6:hi===g?(b-r)/s+2:(r-g)/s+4)*60
+  const gilt=near(h,42,10)*smooth(.5,.66,sat)*smooth(.34,.5,hi),light=near(h,188,20)*smooth(.16,.34,sat)*smooth(.55,.75,hi)
+  const red=hide?0:near(h,342,24)*smooth(.35,.55,sat)*smooth(.12,.22,hi)*(1-gilt),main=(hide?near(h,122,32)*smooth(.14,.3,sat):1-gilt-red-light)*smooth(.05,.15,hide?hi:l)
+  const sum=Math.max(1,gilt+light+red+main),stay=Math.max(0,1-gilt-light-red-main)
+  out[0]=r*stay;out[1]=g*stay;out[2]=b*stay
+  if(main>.01)ramp(metal,l,hide?.24:.34,.8,out,main/sum)
+  if(gilt>.01)ramp(trim,l,.47,.82,out,gilt/sum)
+  if(red>.01)ramp(cloth,l,.27,.5,out,red/sum)
+  if(light>.01)ramp(glow,l,.6,.85,out,light/sum)
+  for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,out[j]*255))
+ }
+ ctx.putImageData(im,0,0)
+}
