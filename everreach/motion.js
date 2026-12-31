@@ -465,12 +465,12 @@ function recoil(f,h,variant,power=1){
   const {rig,head,body}=f,s=variant&1?1:-1
   const jolt=pulse(0,.174,.794,h),rebound=pulse(.302,.692,1,h)
   const shock=(jolt-.23*rebound)*(rig.scale.y>2 ? .5:1)*power
-  rig.position.z-=rig.scale.z*.135*shock
+  rig.position.z-=rig.scale.z*.185*shock
   rig.position.x+=rig.scale.x*.041*s*shock
   rig.position.y-=rig.scale.y*.063*rebound
-  body.rotation.x-=.269*shock
+  body.rotation.x-=.35*shock
   body.rotation.z+=.103*s*shock
-  body.rotation.y-=.17*s*shock
+  body.rotation.y-=.26*s*shock
   head.rotation.x-=.202*(pulse(.025,.245,.74,h)-.72*rebound)
   head.rotation.y+=.17*s*shock
   if(f.cape)f.cape.rotation.x+=.231*rebound
@@ -631,7 +631,24 @@ function gesture(f,w,time){
 // Body: turn, lean, tilt. Feet: step, width, sink, which one leads. Then each hand:
 // place (x, y, z from the hips), blade pitch, yaw and bank, and how far the elbow stands out.
 const stands=[
-  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]}
+  // warrior: planted, blade low, shield out
+  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]},
+  // paladin: upright, hammer on the shoulder
+  {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[[-.33,.30,.27,-.62,.10,.34,.8],[.46,.14,.17,.04,.42,-.10,.7]]},
+  // hunter: weight on one leg, bow across the thigh, a hand on the belt
+  {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.38,.12,.24,.20,1.25,.30,.6],[.27,.05,.07,0,0,0,1.5]]},
+  // rogue: low and coiled, one knife forward, one turned back
+  {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[[-.33,.16,.24,2.05,.35,.10,.9],[.27,.24,.36,1.05,-.55,.10,.8]]},
+  // mage: staff planted wide, the other palm lifted
+  {body:[.16,-.03,-.02],feet:[.08,.02,0,1],hands:[[-.43,.24,.20,.03,0,.10,.6],[.40,.36,.34,0,0,0,.6]]},
+  // warlock: hunched over the staff, fingers raised
+  {body:[-.18,.12,-.03],feet:[.12,.03,.012,1],hands:[[-.42,.26,.24,.12,0,.14,.9],[.40,.37,.30,0,0,0,1.1]]},
+  // priest: both hands on the staff
+  {body:[.05,-.01,.02],feet:[.05,.01,0,1],hands:[[-.13,.32,.34,.02,0,.34,.8],[-.03,.10,.36,0,0,0,.7]]},
+  // druid: bent forward, staff ahead, free hand low like a paw
+  {body:[-.24,.20,.02],feet:[.20,.07,.035,0],hands:[[-.32,.24,.38,.10,0,.08,.7],[.43,.08,.16,0,0,0,1.0]]},
+  // shaman: broad and heavy, axe hanging ready
+  {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[[-.45,.07,.14,2.45,-.45,-.12,.8],[.47,.15,.17,.05,.50,-.14,.7]]}
 ]
 function atEase(f,w,time){
   const s=stands[f.cls];if(!s)return
