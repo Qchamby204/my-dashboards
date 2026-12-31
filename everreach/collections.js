@@ -1,3 +1,4 @@
+import {readings} from './inscriptions.js'
 import {land,beasts,rare,keepers} from './lore.js'
 import {orders,slots,classes} from './gear.js?v=692ad1b5d300'
 import {wonders} from './wonders.js'
@@ -46,7 +47,7 @@ export function catalog(p){
   row('Local Hero',Array.from({length:16},(_,i)=>p.requests?.visits?.[i]===true).every(Boolean),'Resolve all sixteen local requests'),
   row('Last Cast',Fish.every(x=>x.done),'Catch all 32 species')
  ]
- return {Creatures,Landmarks,Fish,Recipes,Armour,Feats}
+ return {Creatures,Landmarks,Fish,Recipes,Armour,Feats,Lore:readings(p)}
 }
 const covers=['Amber','Sea glass','Steel','Indigo','Moss','Copper','Rose','Pearl']
 export function equipAward(p,n){
