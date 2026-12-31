@@ -3,6 +3,7 @@
 import {audio,castSound} from './audio.js'
 import {feel} from './feel.js'
 import {centres,road,poolAt} from './world.js'
+import {keepers} from './lore.js'
 const {abs,min,max,hypot,random,floor}=Math,clamp=(v,a=0,b=1)=>min(b,max(a,v)),any=a=>a[floor(random()*a.length)]
 // Beds by region, then wild voices as [name, calls per minute, 'day' or 'night' or 'any'].
 const regions=[
@@ -17,6 +18,9 @@ const regions=[
 // Boss and dungeon music moves to suit the region.
 const shift=[0,0,-2,0,2,-1,0,2]
 const plate=[0,1,8]
+const voiceOf=name=>{const k=keepers.indexOf(name);return k>0?'keep'+k:'roar'}
+// What a keeper's blow sounds like when it lands.
+const blows=[['stone',1],['stone',.8],['frost',.7],['arcane',.6],['fire',.8],['nature',.75],['fire',.62],['stone',.62]]
 export class Soundscape{
  constructor(){
   this.timers=new Map();this.voiced=new WeakSet();this.hour=null;this.pulse=0;this.view=null
@@ -25,7 +29,11 @@ export class Soundscape{
   feel.on('roll',e=>{audio.play('swing',{x:e.x,z:e.z,gain:.8,pitch:.72});audio.play(this.surface(e.x,e.z),{x:e.x,z:e.z,gain:1.5,pitch:.8,delay:.2})})
   feel.on('windup',e=>{
    audio.play('warn',{gain:e.boss?1:.75,priority:true})
-   if(e.boss)audio.play(e.pattern===1||e.pattern===3?'roar':'growlBig',{x:e.x,z:e.z,reach:22,priority:true})
+   if(e.boss)audio.play(e.pattern===1||e.pattern===3?voiceOf(e.name):'growlBig',{x:e.x,z:e.z,reach:22,priority:true})
+  })
+  feel.on('blast',e=>{
+   const [name,pitch]=blows[e.keeper]??blows[0]
+   audio.play(name,{x:e.x,z:e.z,pitch,gain:1.1,reach:14,priority:true});audio.play('stomp',{x:e.x,z:e.z,pitch:.85,gain:e.dash?1.3:.9,reach:14})
   })
   feel.on('fall',e=>{
    audio.play(e.boss?'fallBig':'fall',{x:e.x,z:e.z,gain:e.boss?1:.8,priority:e.boss,delay:e.boss?.25:.32})
@@ -85,7 +93,7 @@ export class Soundscape{
   this.timers.set(id,left)
  }
  around(name,near=9,far=26,options={}){
-  const a=random()*6.283,r=near+random()*(far-near);audio.play(name,{x:audio.ear.x+Math.cos(a)*r,z:audio.ear.z+Math.sin(a)*r,reach:20,bus:'ambience',...options})
+  const a=random()*6.283,r=near+random()*(far-near);audio.play(name,{x:audio.ear.x+Math.cos(a)*r,z:audio.ear.z+Math.sin(a)*r,reach:20,bus:'ambience',pitch:.92+random()*.16,...options})
  }
  // view: ui, menu, x, z, yaw, zone, run, model, cls, near, hurt (0..1), sky
  update(dt,view){
@@ -93,10 +101,10 @@ export class Soundscape{
   if(!audio.live)return
   const {ui,x=0,z=0,yaw=0,zone=0,run,near=[],sky={}}=view,field=ui==='play'||ui==='movie'
   audio.ear.x=x;audio.ear.z=z;audio.ear.yaw=yaw
-  let boss=false,fighting=0
+  let boss=null,fighting=0
   for(const e of near)if(e.enemy&&!e.wait&&!e.dead){
    if(e.active){
-    if(e.boss)boss=true
+    if(e.boss)boss=e
     fighting=max(fighting,e.boss?1:e.elite||e.rare?.95:.7)
     if(!this.voiced.has(e)){this.voiced.add(e);this.call(e)}
    }else this.voiced.delete(e)
@@ -104,11 +112,19 @@ export class Soundscape{
   if(field&&view.fighting)fighting=max(fighting,.6)
   const day=clamp(sky.light??1),night=1-day
   if(!field)audio.music('title',{rest:false})
-  else if(boss)audio.music('boss',{transpose:shift[zone],fade:1.1,rest:false})
+  else if(boss){
+   const k=keepers.indexOf(boss.name)
+   audio.music(k>0?'b'+k:'boss',{transpose:k>0?0:shift[zone],fade:1.1,rest:false})
+  }
   else if(run)audio.music('depths',{transpose:shift[zone],rest:false,fade:2})
   else if(audio.performing&&!fighting)audio.music(null,{fade:1.6})
-  else audio.music('r'+zone,{night:night>.6,fade:3})
-  audio.update(dt,{menu:view.menu,fighting:run||field?fighting:0,space:run?.34:.05})
+  else{
+   // A town keeps its tune until the hero is well outside, so a walk along the edge does not swap music.
+   const [a,b]=centres[zone],d=hypot(x-a,z-b)
+   if(this.home!==zone&&d<26||this.home===zone&&d>44||this.home!=null&&this.home!==zone)this.home=d<26?zone:null
+   audio.music((this.home===zone?'t':'r')+zone,{night:night>.6,fade:3})
+  }
+  audio.update(dt,{menu:view.menu,fighting:run||field?fighting:0,fury:boss&&boss.hp<boss.max*.5?1:0,space:run?.34:.05})
   if(!field)return
   if(ui==='play'&&view.hurt<.26&&view.hurt>0&&!view.menu)this.every('heart',74,dt,()=>audio.play('heart',{priority:true}))
   if(run){this.depths(dt,run,zone);return}
@@ -145,7 +161,7 @@ export class Soundscape{
  pan(x,z){const {ear}=audio,dx=x-ear.x,dz=z-ear.z;return (dx*Math.cos(ear.yaw)+dz*Math.sin(ear.yaw))/max(5,hypot(dx,dz))*.8}
  call(e,gain=1){
   if(e.kind==null)return
-  if(e.boss)audio.play('roar',{x:e.x,z:e.z,reach:26,priority:true,pitch:e.kind===3?.7:.9})
+  if(e.boss)audio.play(voiceOf(e.name),{x:e.x,z:e.z,reach:26,priority:true,pitch:voiceOf(e.name)==='roar'?e.kind===3?.7:.9:1})
   else audio.play('call'+e.kind,{x:e.x,z:e.z,gain,pitch:e.elite?.68:e.rare?1.18:1})
  }
  depths(dt,run,zone){

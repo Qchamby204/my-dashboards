@@ -3,6 +3,7 @@
 import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
+import {pets,makePet,posePet} from './pets.js'
 import {places as sunvale} from './sunvale.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
@@ -79,6 +80,8 @@ export class LivingWorld{
    const goal=this.goalFor(e);if(goal){const s=settle(goal.x,goal.z);e.x=s.x;e.z=s.z;e.arrived=goal}
    e.away=!goal;this.folk.push(e)
   })
+  const spot=any(list.filter(q=>q.kind==='square'))||list[0],at=settle(spot.x+1.5,spot.z+1.5),pet=g.unit({...at,i,name:pets[i].name,folk:'prop',far:34})
+  Object.assign(pet,{prop:true,pet:true,low:.95,poi:'folk',verb:'Greet ',use:()=>this.greetPet(pet),build:()=>makePet(i),spot:at,rest:0,mood:'sit'})
  }
  // Called once after every region has been populated.
  roam(){
@@ -220,14 +223,43 @@ export class LivingWorld{
  turn(e,dt){if(e.m&&e.turnTo!=null)e.m.rotation.y+=wrap(e.turnTo-e.m.rotation.y)*min(1,dt*7)}
  // One frame for a visible person. Returns true while walking.
  drive(e,dt){
+  if(e.pet)return this.pet(e,dt)
   const moving=this.act(e,dt);this.turn(e,dt)
   if(e.folk==='bard'){
    const h=this.g.hour(),c=this.goalFor(e)
    e.playing=!moving&&!!c&&between(h,17.4,22.4)&&e.arrived===c&&!this.g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<14)
-   if(e.playing)this.g.perform('r'+e.i,strings[e.i],e.x,e.z)
+   if(e.playing)this.g.perform(['r'+e.i,'t'+e.i],strings[e.i],e.x,e.z)
   }
   const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
   return moving
+ }
+ // --- Cats and dogs ---
+ pet(e,dt){
+  const {g}=this,now=g.time(),{p}=g,[a,b]=centres[e.i],d=hypot(p.x-e.x,p.z-e.z),dog=pets[e.i].kind==='dog',night=between(g.hour(),21.5,6),home=hypot(p.x-a,p.z-b)<36
+  let speed=0,mood='sit'
+  const go=(to,pace,stop)=>{const x=e.x,z=e.z;if(this.walk(e,to,pace,dt,stop)){speed=hypot(e.x-x,e.z-z)/max(dt,.001);mood='walk';return true}}
+  if(e.happy>now){mood='happy';this.face(e,p)}
+  else if(e.friend>now&&home){if(d>2.4)go(p,d>6?6:3.6,2);else this.face(e,p)}
+  else if(night)mood='nap'
+  // A dog trots over to see who has arrived. A cat only watches.
+  else if(dog&&d<11&&d>2.6&&(e.met??0)<now){if(!go(p,3.4,2.5))e.met=now+40}
+  else if(d<2.8&&dog&&(e.met??0)<now){e.met=now+70+random()*50;e.rest=now+5;this.face(e,p);g.play('bark',{x:e.x,z:e.z,reach:8})}
+  else if(now>e.rest){
+   if(!go(e.spot,1.3,.4)){const q=any(placesOf(e.i).filter(q=>['square','well','bench','stall','home'].includes(q.kind)));e.spot=settle(q.x+(random()-.5)*5,q.z+(random()-.5)*5);e.rest=now+9+random()*16}
+  }else if(d<6)this.face(e,p)
+  this.turn(e,dt);posePet(e.m,dt,now,mood,speed);return false
+ }
+ greetPet(e){
+  const {g}=this,{p}=g,now=g.time(),{name,kind}=pets[e.i]
+  if(e.happy>now)return
+  e.happy=now+2.6;e.friend=now+50;this.say(e,'♥ ♥ ♥',2.4)
+  g.play(kind==='dog'?'bark':'meow',{x:e.x,z:e.z});if(kind==='cat')g.play('purr',{x:e.x,z:e.z,delay:.7})
+  p.pets??=[]
+  if(p.pets.includes(e.i))return
+  p.pets.push(e.i);g.earn(g.need()*.02,1);g.save()
+  const all=p.pets.length===pets.length
+  if(all)g.earn(g.need()*.12,60)
+  g.later(()=>g.announce(all?'Friend to every paw':name+' likes you',all?'You have greeted the cat or dog of all eight towns. Experience and gold earned.':'Towns with a new friend: '+p.pets.length+' of '+pets.length+'.',3600),all?2600:1500)
  }
  // Small gestures laid over the walk and idle poses.
  pose(e,time){
