@@ -8,7 +8,7 @@ export const rare=['Palestride','Redtusk','Glacierwing','Hollowstar','Sablesnout
 export const courier=['Talan','Sera','Nym','Corin','Fen','Ashra','Bryn','Miriel']
 export const chapter=['The missing courier','The crooked vein','A voice in the ice','The last crossing','Dust and gold','The lost keeper','A silent forge','The eighth light']
 export const story=[
-'Three nights ago the sun rose in eight pieces. A wounded courier reached Sunvale with one of them buried in a wolf’s tooth. Now the pack is at the gates.',
+'Three nights ago the sun rose in eight pieces. Pell, the last courier on the road, was bringing one of them to Sunvale. This morning the mail cart came back without Pell, and the pack came with it.',
 'Every copper seam bends toward the old kilns. Sera says something beneath the woods has started breathing again.',
 'The fishing boats are frozen in place. Beneath them a voice is counting down the hours until the ice breaks.',
 'The western keeper aimed her great lens at the sea. Follow her trail to learn what she saw on the other shore.',
@@ -17,7 +17,7 @@ export const story=[
 'The forge has fallen quiet for the first time in a thousand years. It takes a living flame to wake it.',
 'The final keeper is waiting. The seven shards hum in answer. You can feel the eighth beating under the stones.']
 export const closing=[
-'Talan lifts a vein of copper from the broken tooth. It twists toward the east, as if it knows the way home.',
+'Cairnmaw is gone, bleeding light across the hills. The shard hums against your back and pulls to the east, as if it knows the way home.',
 'The copper carries a warning in a child’s voice. Follow it north to the frozen lake.',
 'Nym holds the shard to her ear. The voice belongs to the sea. The observatory has been calling it inland.',
 'The lens reveals the keeper’s road. Across the strait, a torch still burns beside an empty wagon.',

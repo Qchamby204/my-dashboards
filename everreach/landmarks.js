@@ -33,7 +33,7 @@ const block=primitive('block',()=>new T.BoxGeometry()),
 const v=(...a)=>new T.Vector3(...a);
 const yAxis=v(0,1,0);
 
-export function landmark(type,region=0){
+export function landmark(type,region=0,empty=false){
   region=Math.min(7,Math.max(0,region|0));
   const root=new T.Group(),positions=[],colors=[];
   root.name=type;
@@ -246,6 +246,7 @@ export function landmark(type,region=0){
     crate(-.87,-.057,-.771,.489);
     barrel(2.724,-.156,-1.688);
     // The travelling witness is posed once and merged into the same mesh.
+    if(!empty){
     const traveller=makeHero({race:[3,1,0,8,4,7,2,6][region],cls:2,simple:true});
     traveller.position.set(1.431,.036,-.403);
     traveller.rotation.y=-.383;
@@ -260,6 +261,7 @@ export function landmark(type,region=0){
     });
     gem(gold,1.427,2.503,-.396,.086,.088,.086);
     gem('#fff996',1.427,2.795,-.396,.099,.227,.099);
+    }
   }
   if(type==='vault'){
     // A deep, faceted ring surrounded by eight inlaid points. Several thin

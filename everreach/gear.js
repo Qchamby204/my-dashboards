@@ -21,7 +21,9 @@ const choose=a=>a[Math.floor(Math.random()*a.length)];
 const tierName=(p,t)=>orders[t-1]+' '+titles[p.cls];
 const price=i=>Math.max(1,Math.round(i.ilvl*.3*(1+i.rarity)));
 const isArm=s=>s!=='weapon';
-const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier;
+const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'');
+// One of a kind. These items cannot be sold.
+const treasured=i=>i.rarity===4||!!i.look;
 function make(p,{level=p.level,tier=0,rarity,slot}={}){
   level=Math.max(1,Math.min(60,Math.floor(level)));
   if(tier){rarity=3;level=60}
@@ -45,8 +47,15 @@ export function initGear(p){
 export function look(p){
   const g={...p.gear};
   for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
+  if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
   return g;
 }
+// The Dawnbroken Mantle has one ray for each shard. It lights a ray and is
+// tempered to the hero's level whenever a chapter ends, so it stays useful.
+export const mantle=p=>p.gear.back?.look==='shardclasp'?p.gear.back:p.inventory.find(i=>i.look==='shardclasp');
+export const shardsLit=p=>Math.max(1,Math.min(8,p.completed?.length||0));
+export function adopt(p,i){p.collection[styleID(i)]={...i}}
+export function temper(p){const i=mantle(p);if(i){i.level=p.level;i.ilvl=Math.max(i.ilvl,p.level+12);adopt(p,i)}return i}
 export function give(p,opts={}){
   const item=make(p,opts);p.inventory.push(item);return item;
 }
@@ -97,6 +106,7 @@ export function stats(p){
     if(isArm(i.slot))armor+=i.ilvl;
     else weapon=i.ilvl;
     if(i.rarity===4)add(legends[p.cls][1]);
+    if(i.look==='shardclasp')add([.01,.01],shardsLit(p));
   }
   add(focus(p).passive);
   tree(p).forEach(([,v],i)=>add(v,p.talents[i]));
@@ -251,19 +261,20 @@ export function gearPanel(el,p,tab,onChange){
       right+=button('look:','Use equipped style',!p.transmog[slot]?'active':'');
       for(const i of Object.values(p.collection).filter(i=>i.slot===slot)){
         const id=styleID(i),active=p.transmog[slot]===id;
-        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
+        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
       }
       return pane(left,right);
     }
     if(pick){
       right='<div class="g-row g-detail" style="--tone:'+rareColour[pick.rarity]+'">'+row(p,pick,slot)+'</div>';
       if(bag){
-        right+='<div class="g-actions">'+button('equip','Equip','primary')+(pick.rarity===4?'<small class="g-gold">Legendary · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm sale ':'Sell ')+gold(price(pick))))+'</div>';
+        right+='<div class="g-actions">'+button('equip','Equip','primary')+(treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm sale ':'Sell ')+gold(price(pick))))+'</div>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
       }else right+='<div class="g-actions">'+button('style','Appearance'+(p.transmog[slot]?' · Active':''))+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
     if(pick?.rarity===4)right+='<p class="g-gold">'+desc(legends[p.cls][1])+'</p>';
+    if(pick?.look)right+='<p class="g-gold">'+shardsLit(p)+' of 8 rays lit · +'+shardsLit(p)+'% power and health. Each recovered shard lights another and tempers the cloak to your level.</p>';
     if(pick?.tier){
       let n=countTier(p,pick.tier);
       if(bag&&equipped?.tier!==pick.tier)n++;
@@ -358,7 +369,7 @@ export function gearPanel(el,p,tab,onChange){
       }
       case 'sell':
         // The legendary quest completes once per hero. Keep its reward.
-        if(!bag||!p.inventory[sel]||p.inventory[sel].rarity===4)return;
+        if(!bag||!p.inventory[sel]||treasured(p.inventory[sel]))return;
         if(confirm!=='sell'&&p.inventory[sel].rarity>=2){next='sell';keep=true;break}
         p.gold+=price(p.inventory[sel]); p.inventory.splice(sel,1);
         if(filter&&!listed().length)filter='';

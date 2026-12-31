@@ -203,6 +203,9 @@ function build(scene,done){
     k?crate(x,z,1.05,x):barrel(x,z,1.1);return {x,z,mesh:add([x,0,z]),broken:false}})
   m.box(-17.2,.42,-24.8,1.5,.72,.9,0x94603a,0,0,0,WOOD);m.box(-17.2,.86,-24.8,1.6,.3,1,oak,0,0,0,WOOD);for(const s of [-.6,0,.6])m.box(-17.2+s,.55,-24.8,.14,1,1.04,0xe0a13f,0,0,0,PLAIN);m.box(-17.2,.68,-24.25,.3,.32,.1,0xffd76a,0,0,0,PLAIN,1.2)
   const hoard=add([-17.2,0,-24.8])
+  // One full crate of pears survived, on the ledge outside the den.
+  crate(-6.3,-31.2,1,.3);for(const [u,v] of [[-.22,-.18],[.24,-.1],[0,.24]]){m.turn(-6.3+u,1,-31.2+v,[[0,.13,0xffc53d,PLAIN],[.27,.15,0xffc53d,PLAIN],[.31,.1,0xffe08a,PLAIN],[.38,.12,0xb65a33,PLAIN],[.4,0,0xb65a33,PLAIN]],7,1.35)}
+  const jam=add([-6.3,0,-31.2])
   const water=new T.Mesh(new T.PlaneGeometry(8.1,27.2,1,1),new T.MeshBasicMaterial({color:0x2b9aa6,transparent:true,opacity:.5,depthWrite:false}))
   water.rotation.x=-PI/2;water.position.set(0,-.13,-19.3);scene.add(water)
   const glints=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xa5fff0,transparent:true,opacity:.34,depthWrite:false,blending:T.AdditiveBlending}),34)
@@ -216,7 +219,7 @@ function build(scene,done){
     }`}),lights.length)
   const mat=new T.Matrix4();halo.frustumCulled=false
   lights.forEach(([x,y,z,s,cool],i)=>{halo.setMatrixAt(i,mat.makeScale(s,s,s).setPosition(x,y,z));halo.setColorAt(i,new T.Color(cool?0x3fe8d0:0xffa648))});scene.add(halo)
-  return {planks,day,rear,pantry,braces,props,hoard,water,glints,material,m}
+  return {planks,day,rear,pantry,braces,props,hoard,jam,water,glints,material,m}
 }
 // The cistern floor drops beneath the water line. Everything else is level.
 export function ground(x,z){
@@ -330,7 +333,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(gap(e,to)<.5){e.leg*=-1;e.stop=time+1.9;return false}
       return g.chase(e,to,2.05,dt,.3)
     }})
-    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?8.2:6.1,force:1.12,escape:true})
+    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?17:13,force:.9,escape:true})
     beast.script=boss;beast.soak=.8
     if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:0,name:'Pell',ally:'Damage',guest:true,held:true})}
   }
@@ -370,10 +373,10 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function boss(e,dt){
     const p=g.p,d=gap(e,p),k=e.hp/e.max
     if(phase==='wait'){
+      if(p.z<-44.5){intro(e);return false}
       // Seen from the cistern, it crosses the doorway and lies down.
       if(!told.shadow&&p.z<-19&&p.z>-41&&abs(p.x)<8){told.shadow=1;since=time;shake=.3;dustfall(7);g.play('growlBig',{...e,gain:.6})}
       if(told.shadow&&gap(e,{x:0,z:-60})>1){const to=e.x<5&&!told.crossed?{x:6.5,z:-50}:(told.crossed=1,{x:0,z:-60});return g.chase(e,to,to.x?4.2:2.4,dt,.6)}
-      if(p.z<-44.5)intro(e)
       return false
     }
     if(phase==='flee'||phase==='gone')return false
@@ -549,11 +552,12 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     if(shake>0){shake=max(0,shake-dt*1.7);if(!g.reduced&&camera){const k=shake*shake*.16;camera.position.x+=sin(time*71)*k;camera.position.y+=sin(time*83)*k}}
   }
   const uses=[
-    {x:-17.2,z:-24.8,label:'Open Odile’s chest',ok:()=>!told.hoard,act(){told.hoard=1;art.hoard.scale.y=.72;g.hoard()}},
-    {x:-9.6,z:-22,label:'Cut the roots away',ok:()=>!pantryOpen&&g.p.x<-8.6,act(){pantryOpen=true;goal=-1;g.play('doorCreak',g.p);burst(-8.5,1.2,-22,12,root,2.6,.3);g.opened()}},
-    {x:-7.2,z:-22,label:'Look through the roots',ok:()=>!pantryOpen&&g.p.x>-8.6,act(){g.say('','A lantern burns in there, and a chest. These roots only cut from the far side.')}},
-    {x:0,z:15.4,label:'Climb out',ok:()=>phase==='wait',act(){g.leave()}},
-    {x:-19.6,z:-22,label:'Leave by the drain',ok:()=>phase==='wait'&&(route==='drain'),act(){g.leave()}}
+    {x:-6.3,z:-31.2,prompt:'Eat the honeyed pears',ok:()=>!told.jam,act(){told.jam=1;art.jam.visible=false;g.play('chest',g.p);g.heal();g.say('','Honeyed pears, sealed in summer. Your health is restored.')}},
+    {x:-17.2,z:-24.8,prompt:'Open Odile’s chest',ok:()=>!told.hoard,act(){told.hoard=1;art.hoard.scale.y=.72;g.hoard()}},
+    {x:-9.6,z:-22,prompt:'Cut the roots away',ok:()=>!pantryOpen&&g.p.x<-8.6,act(){pantryOpen=true;goal=-1;g.play('doorCreak',g.p);burst(-8.5,1.2,-22,12,root,2.6,.3);g.opened()}},
+    {x:-7.2,z:-22,prompt:'Look through the roots',ok:()=>!pantryOpen&&g.p.x>-8.6,act(){g.say('','A lantern burns in there, and a chest. These roots only cut from the far side.')}},
+    {x:0,z:15.4,prompt:'Climb out',ok:()=>phase==='wait',act(){g.leave()}},
+    {x:-19.6,z:-22,prompt:'Leave by the drain',ok:()=>phase==='wait'&&(route==='drain'),act(){g.leave()}}
   ]
   return {
     route,first,free,ground,steer,clear,step,tick,reward,populate,flee,map,
