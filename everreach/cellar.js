@@ -558,6 +558,8 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function tick(t,camera){
     const dt=clamp(t-(tick.last??t),0,.12);tick.last=t;time=t
     debris(dt)
+    // A post beside the lens would cover half the picture.
+    if(camera)for(const b of braces)if(!b.broken)b.whole.visible=hypot(b.x-camera.position.x,b.z-camera.position.z)>(b.whole.visible?1.7:2)
     for(const b of braces)if(b.broken&&b.trunk.visible){
       const q=clamp((time-b.fell)/.85),a=(q*q)*1.44+(q>=1?.03*Math.exp(-(time-b.fell-.85)*6)*sin((time-b.fell)*30):0)
       b.trunk.rotation.set(b.dir.z*a,0,-b.dir.x*a);b.trunk.position.y=1.1-.62*q
