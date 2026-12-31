@@ -431,6 +431,8 @@ export const effects={
  // Wild voices
  bark:r=>{const a=seconds(.75),f=250+50*r();for(const at of r()<.5?[0]:[0,.27])add(a,throat(.2,u=>f*(1.5-.8*u),u=>760+500*hump(u,1),r,{rasp:.7,growl:.3,rate:40,q:2.6,breath:.35,envelope:u=>min(1,u/.05)*pow(1-u,1.2)}),1,at);return a},
  meow:r=>{const f=470+90*r();return throat(.72,u=>f*(1+.42*hump(min(1,u*1.3),1)-.25*u),u=>700+900*hump(u,1,.8),r,{rasp:.08,q:5,breath:.05,envelope:u=>min(1,u/.12)*pow(1-u,.6)})},
+ bleat:r=>{const f=330+90*r();return throat(.75,u=>f*(1.08-.16*u)*(1+.07*sin(u*62)),u=>820+300*hump(u,1),r,{rasp:.25,growl:.55,rate:13,q:3.6,breath:.12,envelope:u=>min(1,u/.07)*pow(1-u,.5)})},
+ firework:r=>{const a=seconds(3.2);let p=0;add(a,draw(1.05,t=>{p+=TAU*(900+1100*t)/RATE;return sin(p+.6*sin(p*.5))*hump(t,1.05,.8)*(.6+.4*sin(t*140))}),.16);add(a,add(thud(1.4,52,r,1),shape(low(pink(1.4,r),900),t=>exp(-t/.25)),.9),1,1.1);return add(a,shape(crackle(1.7,90,r,1800,6500,.003),t=>hump(t,1.7,.7)),.4,1.4)},
  purr:r=>shape(low(pink(2.2,r),t=>330+90*sin(TAU*t*.9)),t=>hump(t,2.2,.5)*pow(.5+.5*sin(TAU*25*t),2)*(.65+.35*sin(TAU*.9*t))),
  flutter:r=>{const a=seconds(1.3);for(let i=0;i<26;i++){const at=.02+i*.042+r()*.03;add(a,shape(band(white(.06,r),900+1500*r(),.9),t=>hump(t,.055,1.3)),(1-i/30)*(.5+.5*r()),at)}return add(a,shape(low(pink(1.3,r),600),t=>hump(t,1.1,1.5)),.3)},
  bird0:r=>{const f=2500+500*r();return whistle([[0,.09,f,f*1.35],[.12,.08,f*1.4,f*1.1],[.24,.16,f*1.05,f*1.5,.03],[.44,.1,f*1.3,f*.95]])},
@@ -460,7 +462,7 @@ export const effects={
  heart:r=>{const a=drum(.55,74,48,.03,.07,.05,r);return add(a,drum(.3,66,44,.03,.06,.03,r),.7,.21)},
  stomp:r=>add(thud(.7,44,r,.8),crackle(.5,40,r,300,1500,.008),.35,.03)
 }
-export const variants={talk0:4,talk1:5,talk2:5,talk3:4,tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bark:4,meow:4,purr:1,flutter:3,bird0:5,bird1:5,bird2:4,bird3:5,owl:3,crow:4,gull:4,frog:4,insect:3,howl:3,iceCreak:3,ember:3,crystal:4,thunder:2,thunderNear:1,roar:1,keep1:1,keep2:1,keep3:1,keep4:1,keep5:1,keep6:1,keep7:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
+export const variants={talk0:4,talk1:5,talk2:5,talk3:4,tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bark:4,meow:4,purr:1,firework:4,bleat:5,flutter:3,bird0:5,bird1:5,bird2:4,bird3:5,owl:3,crow:4,gull:4,frog:4,insect:3,howl:3,iceCreak:3,ember:3,crystal:4,thunder:2,thunderNear:1,roar:1,keep1:1,keep2:1,keep3:1,keep4:1,keep5:1,keep6:1,keep7:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
 
 // --- Looping beds ---
 export const beds={

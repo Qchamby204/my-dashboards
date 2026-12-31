@@ -79,7 +79,7 @@ function make(){
  w.stock();w.reset();assert(!w.goods)
 }
 // Every event can be finished, can expire, and leaves nothing behind.
-for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand'])for(const win of [true,false]){
+for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand','strays','race'])for(const win of [true,false]){
  const {g,w,units}=make(),before=units.length;let at=null;g.p.z+=28
  for(let k=0;k<40&&!at;k++)at=w.site();assert(at,'no site');w.begin(kind,at);const ev=w.event
  assert(w.banner(0).metres>=0);assert(units.length>before)
@@ -90,6 +90,19 @@ for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand'])for(co
    const m=ev.units[0];m.m={rotation:{y:0},userData:{}};m.use()
    for(let s=0;s<3000&&!ev.done;s++){g.t+=.05;const a=Math.atan2(centres[ev.i][0]-g.p.x,centres[ev.i][1]-g.p.z);if(Math.hypot(m.x-g.p.x,m.z-g.p.z)<4){g.p.x+=Math.sin(a)*.2;g.p.z+=Math.cos(a)*.2}w.drive(m,.05)}
   }else if(kind==='wisp'){for(let s=0;s<4000&&ev.wisp;s++){g.t+=.05;ev.wisp.m={position:{y:0}};if(!ev.wisp.to||Math.hypot(ev.wisp.to.x-ev.wisp.x,ev.wisp.to.z-ev.wisp.z)<.5){g.p.x=ev.wisp.x+1;g.p.z=ev.wisp.z}w.step(.05)}ev.units.at(-1).use()}
+  else if(kind==='strays'){
+   // A patient drover: walk round behind each goat, then toward the pen.
+   for(let s=0;s<9000&&!ev.done;s++){
+    g.t+=.05;const e=ev.herd.find(e=>!e.penned);if(!e)break
+    const a=Math.atan2(e.x-ev.x,e.z-ev.z),x=e.x+Math.sin(a)*3.4,z=e.z+Math.cos(a)*3.4,d=Math.hypot(x-g.p.x,z-g.p.z),n=Math.min(d,.36);if(d>.01){g.p.x+=(x-g.p.x)/d*n;g.p.z+=(z-g.p.z)/d*n}
+    for(const e of ev.herd){w.drive(e,.05);assert(allowed(e.x,e.z),'a goat is inside something')}w.step(.05)
+   }
+  }else if(kind==='race'){
+   const r=ev.rival;r.m={rotation:{y:0},userData:{}};g.p.x=r.x+1;g.p.z=r.z;r.use();let s=0
+   for(;s<200&&g.t<ev.start;s++){g.t+=.05;w.drive(r,.05);w.step(.05)}
+   const from=Math.hypot(r.x-ev.x,r.z-ev.z);assert(from>25,'the race is too short');for(let k=0;k<60;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}
+   assert(Math.hypot(r.x-ev.x,r.z-ev.z)<from-8,'the rival does not run');g.p.x=ev.x;g.p.z=ev.z;w.step(.05)
+  }
   else{if(kind==='duel')ev.units[0].use();kill()}
   assert(ev.done,kind+' did not complete');assert(g.earned>0);g.t=ev.until+1;w.step(.1)
  }else{g.t+=400;w.step(.1)}
@@ -97,4 +110,14 @@ for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand'])for(co
 }
 // Losing a duel never kills.
 {const {g,w}=make();w.begin('duel',w.site()||{x:g.p.x,z:g.p.z});w.event.units[0].use();g.p.hp=3;w.yielded();assert(g.p.hp>=30);assert.equal(w.event,null)}
-console.log('Routines, routes, trade, companions and seven events passed')
+// The rival can win a race, and that ends it without a reward.
+{const {g,w}=make();g.p.z+=28;let at=null;for(let k=0;k<40&&!at;k++)at=w.site();w.begin('race',at);const ev=w.event,r=ev.rival;r.m={rotation:{y:0},userData:{}};g.p.x=r.x;g.p.z=r.z;r.use();for(let k=0;k<900&&!ev.done;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}assert(ev.done,'the rival never arrives');assert(g.t<ev.start+16,'too slow to be a race');assert(!g.p.deeds)}
+// Lantern night comes to every town, gathers its people and ends by itself.
+for(let i=0;i<8;i++){
+ const {g,w,units}=make(),calls=[];g.festival=()=>({at:null,start:()=>calls.push('start'),stop:()=>calls.push('stop'),release:()=>calls.push('up')});const before=units.length
+ g.p.x=centres[i][0];g.p.z=centres[i][1]+4;g.h=17;w.step(.1);assert(!w.fest);g.h=19;w.step(.1);assert.equal(w.fest?.i,i);assert(allowed(w.fest.basket.x,w.fest.basket.z))
+ for(const e of w.folk.filter(e=>e.i===i&&!['guard','bard'].includes(e.folk)))assert.equal(w.goalFor(e)?.kind,'song')
+ w.fest.basket.use();w.fest.basket.use();assert.deepEqual(g.p.fests,[i]);assert.equal(calls.filter(c=>c==='up').length,1)
+ g.h=23.5;w.step(.1);assert(!w.fest);assert.equal(units.length,before);assert.equal(calls.at(-1),'stop')
+}
+console.log('Routines, routes, trade, companions, lantern nights and nine events passed')

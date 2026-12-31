@@ -4,6 +4,7 @@ import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
 import {pets,makePet,posePet} from './pets.js'
+import {diversions} from './diversions.js'
 import {places as sunvale} from './sunvale.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
@@ -44,7 +45,7 @@ function route(){
  circuit=[];round.forEach((t,k)=>{circuit.push(...leg(t,round[(k+1)%8]).map((q,j)=>({x:q.x,z:q.z,town:j===0?t:-1})))})
  return circuit
 }
-const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge',stand:'Outnumbered'}
+const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge',stand:'Outnumbered',strays:'Goats on the loose',race:'A race to the flag'}
 
 const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
 
@@ -54,6 +55,7 @@ export class LivingWorld{
  reset(){this.hushed=0;this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
+  this.fest=null;this.g.festival?.()?.stop()
   // An abandoned event still earns the usual quiet spell.
   if(keep&&this.event){this.kind=this.event.kind;this.nextEvent=135+random()*125}
   if(!keep){this.kind=null;this.goods=this.stockDay=null}
@@ -116,8 +118,9 @@ export class LivingWorld{
   return m
  }
  goalFor(e){
-  const {g}=this,h=g.hour(),list=placesOf(e.i),find=k=>list.filter(q=>q.kind===k),wet=g.sky().rain>.35||g.sky().kind==='blizzard'||g.sky().kind==='dust'
+  const {g}=this,h=g.hour(),list=placesOf(e.i),party=this.fest?.i===e.i&&!['guard','bard'].includes(e.folk),find=k=>list.filter(q=>q.kind===k),wet=g.sky().rain>.35||g.sky().kind==='blizzard'||g.sky().kind==='dust'
   const spot=(k,n=0)=>find(k)[n%max(1,find(k).length)]||find('square')[0]||list[0]
+  if(party)return e.audience??={kind:'song',x:spot('bench').x,z:spot('bench').z}
   if(e.folk==='guard'){const posts=[...find('post'),...find('square')];return posts[floor((h*60/26+e.i)%posts.length)]||list[0]}
   if(e.folk==='child')return wet||!between(h,8,20)?null:h>18.3?(e.audience??={kind:'song',x:spot('bench').x,z:spot('bench').z}):find('square')[floor((h*60/9)%max(1,find('square').length))]||spot('well')
   // Songs by the bench from late afternoon. Whoever has finished work comes to listen.
@@ -224,11 +227,12 @@ export class LivingWorld{
  // One frame for a visible person. Returns true while walking.
  drive(e,dt){
   if(e.pet)return this.pet(e,dt)
+  if(e.goat){diversions.strays.drive(this,e,dt);return false}
   const moving=this.act(e,dt);this.turn(e,dt)
   if(e.folk==='bard'){
    const h=this.g.hour(),c=this.goalFor(e)
    e.playing=!moving&&!!c&&between(h,17.4,22.4)&&e.arrived===c&&!this.g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<14)
-   if(e.playing)this.g.perform(['r'+e.i,'t'+e.i],strings[e.i],e.x,e.z)
+   if(e.playing){const fest=this.fest?.i===e.i;this.g.perform(fest?'t'+e.i:['r'+e.i,'t'+e.i],strings[e.i],e.x,e.z,fest)}
   }
   const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
   return moving
@@ -269,6 +273,11 @@ export class LivingWorld{
    const play=e.playing?1:0,q=time*7.4
    arm(0).set(-.95+play*.1*sin(q),0,.62+play*.08*sin(q*.5));arm(1).set(-1.25,0,-.42-play*.06*sin(q*.25))
    if(play)f.body.rotation.z=.05*sin(time*2.1)
+  }else if(this.fest?.i===e.i&&e.arrived?.kind==='song'&&!(e.speechUntil>time)){
+   // Dancing: a step on every beat, with a clap or raised arms by turns.
+   const q=time*6.4+(e.v||0),bar=floor(q/12.57)%3
+   e.m.position.y+=.09*abs(sin(q));f.body.rotation.y+=.2*sin(q*.5);f.body.rotation.z=.09*sin(q)
+   if(bar===0){arm(0).set(-1.35,0,.35+.3*abs(sin(q)));arm(1).set(-1.35,0,-.35-.3*abs(sin(q)))}else if(bar===1){arm(0).set(-.3,0,-2.5+.25*sin(q));arm(1).set(-.3,0,2.5+.25*sin(q))}else{arm(0).x=.7*sin(q);arm(1).x=-.7*sin(q)}
   }else if(e.wave>time)arm(1).set(-.25,0,2.35+.3*sin(time*11))
   else if(e.playful>time)f.body.rotation.z=.12*sin(time*7)
  }
@@ -287,6 +296,7 @@ export class LivingWorld{
    const a=atan2(e.leader.x-e.x,e.leader.z-e.z);e.x+=sin(a)*pace*dt;e.z+=cos(a)*pace*dt;e.turnTo=a;return true
   }
   if(e.prop)return false
+  if(e.racer)return diversions.race.drive(this,e,dt)
   if(e.hold)return this.spar(e,dt)
   if(e.escort)return this.follow(e,dt)
   // Danger first. Townsfolk run home and guards hold their ground.
@@ -414,13 +424,42 @@ export class LivingWorld{
  }
  action(name){if(name==='join')this.join();else if(name.startsWith('buy'))this.buy(+name.slice(3))}
 
+ // --- Lantern night ---
+ festivity(dt){
+  const {g}=this,{p}=g,h=g.hour(),i=g.zone(p.x,p.z),[a,b]=centres[i],near=hypot(p.x-a,p.z-b),show=g.festival?.(),wet=g.sky().rain>.3||['blizzard','dust','firestorm'].includes(g.sky().kind)
+  if(this.fest){
+   const f=this.fest
+   if(!between(h,18.4,23)||wet||f.i!==i||near>75){
+    show?.stop();g.drop(f.basket);this.fest=null;if(near<60)g.announce('The lanterns burn low',wet?'Rain has sent everyone home.':'Good night, '+g.land(i)+'.',2600);return
+   }
+   // Neighbours send up lanterns of their own.
+   if((f.next-=dt)<0){f.next=3+random()*5;const e=any(this.folk.filter(e=>e.i===i&&e.m&&!e.away));if(e)show?.release(e.x,e.z)}
+   return
+  }
+  if(!show||wet||near>34||!between(h,18.6,21.4)||!g.calm()||this.event)return
+  // One roll per town each evening. A hero's first evening in a town is always lucky.
+  const key=i+'/'+floor((p.played||0)/1440);if(this.rolled===key)return
+  this.rolled=key;if(p.fests?.length&&random()>.4)return
+  this.celebrate(i)
+ }
+ celebrate(i){
+  const {g}=this,[a,b]=centres[i],list=placesOf(i),q=list.find(q=>q.kind==='bench')||list[0],at=this.stand(q,{folk:'bard',i}),s=settle(at.x+(a-at.x)*.35+2.2,at.z+(b-at.z)*.35+1)
+  const basket=g.unit({...s,i,name:'Paper lanterns',folk:'prop',far:50});Object.assign(basket,{prop:true,low:1.7,poi:'folk',verb:'Light one of the ',build:()=>props.paper(),use:()=>this.lift(basket)})
+  this.fest={i,basket,next:2};g.festival()?.start(at,{x:a,z:b});g.sting('region');g.announce('Lantern night in '+g.land(i),'Music, lights and fireworks. Send up a lantern of your own.',4200)
+ }
+ lift(e){
+  const {g}=this,{p}=g,now=g.time();if((e.again??0)>now)return
+  e.again=now+1.6;g.festival()?.release(p.x,p.z);g.sound('heal');p.fests??=[]
+  if(!p.fests.includes(e.i)){p.fests.push(e.i);g.earn(g.need()*.03,5);g.save();g.notify('Your lantern joins the others. Lantern nights: '+p.fests.length+' of 8.',3200)}
+ }
  // --- Events ---
  begin(kind,at){
   const {g}=this,{p}=g,i=g.zone(at.x,at.z),level=g.fieldLevel(i),ev={kind,x:at.x,z:at.z,i,until:g.time()+170,units:[],foes:[]}
   this.event=ev
   const thing=(name,extra={})=>{const e=g.unit({x:at.x,z:at.z,i,name:extra.name||'',far:60,folk:'prop',...extra});e.prop=true;e.build=()=>props[name](i);ev.units.push(e);return e}
   const foe=(n,opts)=>{for(let k=0;k<n;k++){const a=k*2.2+random(),s=settle(at.x+sin(a)*3.4,at.z+cos(a)*3.4),e=g.unit({...s,i,enemy:true,level,event:true,...opts(k)});ev.units.push(e);ev.foes.push(e)}}
-  if(kind==='ambush'){
+  if(diversions[kind])diversions[kind].begin(this,ev,{thing,settle,route,rovers})
+  else if(kind==='ambush'){
    ev.goal='Defend the cart';thing('cart',{name:'Merchant cart'})
    const s=settle(at.x+1.9,at.z),m=g.unit({...s,i,name:any(['Bettany','Joss','Old Rennick','Farida']),cls:7,race:0,folk:'stranded',far:40});m.build=()=>this.dress(m);m.pause=1e9;m.lines=['You came out of nowhere!'];ev.units.push(m);ev.saved=m;this.say(m,'Over here! Help!',12)
    foe(3,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.05,force:.8}))
@@ -451,7 +490,7 @@ export class LivingWorld{
   g.sting('event');g.announce(eventNames[kind],ev.goal,3400)
  }
  choose(){
-  const {g}=this,night=g.night()>.6,i=g.zone(g.p.x,g.p.z),pool=[['ambush',3.4],['stand',2.6],['lost',2.4],['frenzy',2.4],['duel',g.p.level>=4?1.6:0],['wisp',night?3.4:0],['star',night?(i===3?6:2.4):0]].filter(([k,w])=>w&&k!==this.kind)
+  const {g}=this,night=g.night()>.6,i=g.zone(g.p.x,g.p.z),pool=[['ambush',3.4],['stand',2.6],['lost',2.4],['frenzy',2.4],['duel',g.p.level>=4?1.6:0],['strays',night||i===2||i===6?0:2.2],['race',1.7],['wisp',night?3.4:0],['star',night?(i===3?6:2.4):0]].filter(([k,w])=>w&&k!==this.kind)
   let n=random()*pool.reduce((s,[,w])=>s+w,0);for(const [k,w] of pool){n-=w;if(n<=0)return k}
   return 'ambush'
  }
@@ -475,7 +514,7 @@ export class LivingWorld{
   g.loot({level:min(g.p.level+1,g.levelOf(ev.i+1)),rarity:random()<.2?2:1})
   g.p.deeds=(g.p.deeds||0)+1;this.praise=g.time()+420
   g.sting('chapter');g.announce(eventNames[ev.kind]+' · Complete',line,3800)
-  if(ev.saved){ev.saved.pause=1e9;ev.until+=4;const thanks=ev.kind==='stand'?'Four! I told you it was four. Next drink is mine.':'I owe you more than I can carry. Take what I can.'
+  if(ev.saved){ev.saved.pause=1e9;ev.until+=4;const thanks=ev.kind==='strays'?'Look at that. They never listen to me.':ev.kind==='stand'?'Four! I told you it was four. Next drink is mine.':'I owe you more than I can carry. Take what I can.'
    // The thanks wait for the banner to clear.
    g.later(()=>{if(this.event===ev)this.say(ev.saved,thanks,6)},4000)}
   g.save()
@@ -483,7 +522,7 @@ export class LivingWorld{
  end(quiet=false){
   const ev=this.event,{g}=this
   if(!ev)return
-  if(!ev.done&&!quiet)g.announce(eventNames[ev.kind],{ambush:'The cart escaped without you.',star:'The star has gone cold.',lost:'They found another guide.',frenzy:'The beast has moved on.',wisp:'The light went out.',duel:'The challenger moved on.',stand:'They fought their way out alone.'}[ev.kind],2600)
+  if(!ev.done&&!quiet)g.announce(eventNames[ev.kind],{ambush:'The cart escaped without you.',star:'The star has gone cold.',lost:'They found another guide.',frenzy:'The beast has moved on.',wisp:'The light went out.',duel:'The challenger moved on.',stand:'They fought their way out alone.',strays:'The drover found them in the end.',race:'The runner went on alone.'}[ev.kind],2600)
   for(const e of ev.units)g.drop(e)
   this.event=null;this.kind=ev.kind;this.nextEvent=135+random()*125
  }
@@ -508,17 +547,19 @@ export class LivingWorld{
  step(dt){
   const {g}=this,{p}=g,now=g.time();this.clock+=dt
   if(this.clock>.5){this.distant(this.clock);this.clock=0}
+  this.festivity(dt)
   if(this.scenery)for(const m of this.scenery)m.visible=hypot(m.position.x-p.x,m.position.z-p.z)<62
   if(this.guest&&(now>this.guest.leaveAt&&g.calm()))this.part()
   const ev=this.event
   if(!ev){
    // The first lessons and hunts stay free of interruptions.
-   if(g.calm()&&p.level>=3)this.nextEvent-=dt
+   if(g.calm()&&p.level>=3&&!this.fest)this.nextEvent-=dt
    if(this.nextEvent<=0){const at=this.site();if(at)this.begin(this.choose(),at);else this.nextEvent=12}
    return
   }
   // Raiders notice the hero on arrival. Any earlier and they would give up the chase.
   if(['ambush','stand'].includes(ev.kind)&&!ev.roused&&hypot(p.x-ev.x,p.z-ev.z)<19){ev.roused=true;for(const f of ev.foes)f.active=true}
+  diversions[ev.kind]?.step?.(this,ev)
   if(ev.wisp?.m&&!ev.done){
    const w=ev.wisp,d=hypot(p.x-w.x,p.z-w.z)
    if(w.to&&hypot(w.to.x-w.x,w.to.z-w.z)>.4){const a=atan2(w.to.x-w.x,w.to.z-w.z),s=min(8*dt,hypot(w.to.x-w.x,w.to.z-w.z));w.x+=sin(a)*s;w.z+=cos(a)*s}
