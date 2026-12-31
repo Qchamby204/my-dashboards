@@ -1033,6 +1033,12 @@ function labels(){
   project(e.label,e.x,e.m.position.y+y,e.z)
   if(e.label.hidden)continue
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
+  // Speech is never dropped to tidy the screen. It is held inside the edges instead.
+  if(talking){
+   const q=e.label.querySelector('q'),w=(q?.offsetWidth||200)/2+8,sx=cl(X,w,innerWidth-w),sy=Math.max(Y,122)
+   if(sx!==X||sy!==Y)e.label.style.transform='translate('+sx+'px,'+sy+'px) translate(-50%,-100%)'
+   placed.push({x:sx,y:sy,w});continue
+  }
   const len=Math.max(45,e.name.length*3.3+18)
   if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<136&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&((Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}

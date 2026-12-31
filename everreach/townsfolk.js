@@ -134,7 +134,7 @@ export class LivingWorld{
   let line=random()<.42?this.remark(e):null
   if(!line&&random()<.3)line=this.rumour(e.i)
   line??=e.lines[e.turn++%e.lines.length]
-  this.say(e,line,5.4);g.announce(e.name,line,4600);g.sound('page')
+  this.say(e,line,5.4);g.sound('page')
   p.met??=[]
   if(!p.met.includes(e.key)){
    p.met.push(e.key);g.earn(g.need()*.02,1)
