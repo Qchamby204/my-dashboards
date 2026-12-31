@@ -220,7 +220,7 @@ function startHero(h,fresh=false){
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
 function cinematic(i,end){
- setUI('movie');movieTime=0
+ setUI('movie');movieTime=0;if(model)model.userData.gesture=null
  html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i]+'</div><h2>'+chapter[i]+'</h2><p class="story">'+(end?closing[i]+(remembered(p,i)?'<br><br>'+remembered(p,i):''):story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
  movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Wolves at the gate','Drive the pack out of Sunvale.',2850)}
 }
@@ -244,6 +244,7 @@ function animatePreview(dt){
  camera.position.set(a.x,a.y+1.51,a.z+d);camera.lookAt(a.x,a.y+(port?-.78:preview.height*.402),a.z)
 }
 function animateMovie(dt){
+ model.userData.idles=false
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
@@ -374,6 +375,8 @@ const tale=new Tale({
  name:i=>chapter[i],guide:i=>courier[i],beast:i=>beasts[i],kind:i=>kinds[i],level:i=>cl(p.level,levels[i],levels[i+1]-1),save:()=>save()
 })
 let fallTime=0, lastCrit=false, met=0
+// A guard, potion or self-cast pose is given time to read before the next swing.
+function gathering(){const d=model.userData.dance;return !!d&&d.action>2&&t<d.start+d.length*.75}
 function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
  const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
@@ -384,7 +387,7 @@ function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
- pose(m,t+offset,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll})
+ pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){
  const m=who===p?model:who.m
@@ -818,7 +821,7 @@ function kill(e){
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++;if(e.boss)cheer(.9);if(!run)living.slain(e)
+ retire(e);p.kills++;if(e.boss&&(!run||run.crawl))cheer(.9);if(!run)living.slain(e)
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -922,7 +925,7 @@ function spawnWave(){
  announce(mode==='Dungeon'?ruins[i]:mode==='Vault'?shrineNames[i]:mode+' · Tier '+tier,(solo?'Solo':'Party ready')+' · Wave '+(wave+1)+' of '+total)
 }
 function victory(){
- const {i,mode,tier}=run;run.done=true;cheer()
+ const {i,mode,tier}=run;run.done=true
  p.wins[mode]=(p.wins[mode]||0)+1
  p.hp=st.maxHp;let item,more=''
  if(mode==='Vault'){
@@ -1398,7 +1401,7 @@ function stepPlay(dt){
   }else{
    approach=false
    if(queued&&t>=castLock){let k=queued;queued=0;cast(k)}
-   if(target&&auto<=t&&t>=hitTime){auto=t+(p.cls===3?1:1.42)*(1-fight.haste);playerAttack(target,0)}
+   if(target&&auto<=t&&t>=hitTime&&!gathering()){auto=t+(p.cls===3?1:1.42)*(1-fight.haste);playerAttack(target,0)}
   }
  }
  if(ui!=='play')return
@@ -1409,7 +1412,7 @@ function stepPlay(dt){
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
- model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ model.userData.idles=!held();model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  if(!run)living.step(dt)
  for(const e of near){
