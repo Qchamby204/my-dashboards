@@ -20,6 +20,9 @@ def heroic(v):
     # broader shoulders, bigger head and hands than life
     v=v.copy();c=mh.joint(v,'head____head');n=mh.joint(v,'neck01____head')
     k=1+.12*sm(n[1]+.3,c[1]+.3,v[:,1])*(np.abs(v[:,0])<1.6);v=c+(v-c)*k[:,None]
+    # hands a fifth larger, so they look able to hold what they carry
+    for S in 'LR':
+        w=mh.joint(v,f'wrist.{S}____head');e=mh.joint(v,f'lowerarm01.{S}____head');ax=nrm(w-e);d=(v-w)@ax;near=np.linalg.norm(v-w,axis=1)<2.6;g=1+.22*sm(-.25,.35,d)*near*(np.sign(v[:,0])==np.sign(w[0]));v=w+(v-w)*g[:,None]
     return v
 BLUSH=None
 SKIN=hexc('#e2a077');HAIR=hexc('#7a3f1c')
@@ -57,7 +60,9 @@ def eyes(b,F):
     for e in(F['eyeL'],F['eyeR']):
         near=np.linalg.norm(p-e,axis=1)<.04;q=p[near];ctr=q.mean(0);r=np.linalg.norm(q-ctr,axis=1).max();d=nrm(p-ctr);s=np.sign(e[0])
         look_=nrm(V(-.02*s,-1,-.02));a_=np.arccos(np.clip(d@look_,-1,1));k=near
-        c[k&(a_<.62)]=hexc('#2b7fb5');c[k&(a_<.62)&(d[:,2]<0)]=hexc('#6fd0ee');c[k&(a_<.27)]=hexc('#07080c')
+        c[k]*=(1-.45*sm(.05,.75,d[k][:,2]))[:,None]       # the lid shades the white
+        R_=.74;c[k&(a_<R_)]=hexc('#2b7fb5');c[k&(a_<R_)&(d[:,2]<0)]=hexc('#6fd0ee');c[k&(a_<R_)&(a_>.60)]=hexc('#10243a');c[k&(a_<.33)]=hexc('#07080c')
+        gl=np.arccos(np.clip(d@nrm(V(-.02*s+.20,-1,.24)),-1,1));c[k&(gl<.13)]=hexc('#ffffff',1.2)
         F['r']=r
     w=np.zeros((len(p),len(BONES)));w[:,2]=1;Piece('eyes','eye',p,f,c,w)
 def lashes(b,F):
@@ -89,11 +94,12 @@ def locks(b,F,style='swept',col=HAIR,seed=3):
         for i in range(k+1):
             u=i/k;h=lift0+rise*math.sin(math.pi*min(1,u*1.15))**1.0+curl*u*u;q=proj(d,h);path.append(q);ups.append(nrm(d))
             t=flow(d,u);t=t-d*np.dot(t,d);d=nrm(d+nrm(t)*step/R)
-        s=rng.uniform(.65,1.45);root=col*s*.55;tip=col*s*1.75;cs=np.array([root*(1-u)+tip*u for u in np.linspace(0,1,k+1)])
-        tube(b,'lock','hair',path,wide,cs,H,n=8,taper=lambda u:(.3+1.0*math.sin(math.pi*min(1,.06+u*.7)))*(1-u**2.6)+.02,flat=.34,up=np.array(ups))
+        s=rng.uniform(.80,1.22);root=col*s*.55;tip=col*s*1.55;cs=np.array([root*(1-u)+tip*u for u in np.linspace(0,1,k+1)])
+        tube(b,'lock','hair',path,wide,cs,H,n=6,taper=lambda u:(.3+1.0*math.sin(math.pi*min(1,.06+u*.7)))*(1-u**2.6)+.02,flat=.34,up=np.array(ups))
     if style=='swept':
         back=lambda d,u:V(d[0]*.35,1,.25-.9*u)
-        for row,(q0,cnt,sp,L,wd,rs) in enumerate([(1.36,11,.98,.15,.017,.020),(1.2,12,1.05,.18,.017,.034),(1.0,12,1.25,.18,.018,.034),(.75,12,1.6,.17,.018,.026),(.42,10,2.4,.17,.019,.02),(.15,6,3.0,.16,.02,.016)]):
+        for row,(q0,cnt,sp,L,wd,rs) in enumerate([(1.36,17,.98,.16,.0115,.020),(1.2,18,1.05,.21,.012,.034),(1.0,18,1.25,.21,.0125,.034),(.75,17,1.6,.20,.013,.026),(.42,14,2.4,.19,.014,.02),(.15,8,3.0,.17,.015,.016)]):
+            if SHE and row==0:cnt,wd,L,q0=21,.0165,.20,1.31
             for i in range(cnt):
                 a=(i/(cnt-1)*2-1)*sp+rng.uniform(-.06,.06);side=.35*(1 if row<3 else .3)
                 fl=lambda d,u,g=rng.uniform(-.25,.25)+side:V(d[0]*.3+g,1,.45-1.2*u)

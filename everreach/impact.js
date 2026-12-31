@@ -8,7 +8,7 @@ export const swingLength=(cls,action,combo)=>
   action===2?.96:action===1?.84:lengths[cls]*(combo===2?1.32:1)
 
 // Frames held at contact. Heavy weapons bite longer than quick ones.
-const weight=[.06,.085,.03,.035,.03,.03,.03,.05,.075]
+const weight=[.085,.115,.04,.045,.04,.04,.04,.07,.105]
 export const heldFor=(cls,action,combo,crit)=>
   (cls==null?.045:weight[cls])*(action||combo===2?1.5:1)*(crit?1.35:1)
 
@@ -37,7 +37,7 @@ export function reaction(u,t){
 export function flashAt(u,t){
   if(!u.flash)return
   const age=u.flinch==null?9:t-u.flinch
-  u.flash(age>=0&&age<.16?.62*min(1.2,u.flinchPower||1)*(1-age/.16)**1.5:0)
+  u.flash(age>=0&&age<.16?.3*min(1.2,u.flinchPower||1)*(1-age/.16)**1.5:0)
 }
 
 export class Tremor{
@@ -52,7 +52,7 @@ export class Tremor{
   apply(camera,t){
     const k=this.left(t)
     if(k<.01)return
-    const push=k*.17*exp(-(t-this.at)*7),shake=k*k*.085
+    const push=k*.21*exp(-(t-this.at)*7),shake=k*k*.085
     camera.position.x+=this.x*push+shake*sin(t*71);camera.position.z+=this.z*push+shake*sin(t*83+1)
     camera.position.y+=shake*sin(t*97+2)
   }
