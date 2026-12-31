@@ -23,7 +23,7 @@ const palette=[
 ].map(row=>row.map(c=>new T.Color(c)));
 const step=1.5,W=480,H=240,S=W+1,heights=new Float32Array(S*(H+1));
 const colliders=new Map(),blockKey=(x,z)=>floor((x+360)/12)+64*floor((z+180)/12);
-function block(x,z,r){
+export function block(x,z,r){
   for(let i=floor((x+360-r)/12);i<=floor((x+360+r)/12);i++)
     for(let j=floor((z+180-r)/12);j<=floor((z+180+r)/12);j++){
       let id=i+j*64;
@@ -42,6 +42,24 @@ export function allowed(x,z){
     if((a-x)**2+(b-z)**2<r)return false;
   }
   return true;
+}
+// Where the camera looks: the hero's chest in world space. Set w to 0 to turn the clearing off.
+export const heroView={value:new T.Vector4()};
+// How far a line of sight runs from the hero before it enters a building.
+// Trees and posts are thin, so they fade instead of pushing the camera.
+export function clearance(x,z,dx,dz,reach){
+  let near=reach;const seen=new Set();
+  for(let s=0;s<=reach;s+=3){
+    const id=blockKey(x+dx*s,z+dz*s);
+    if(seen.has(id))continue;
+    seen.add(id);
+    for(const [a,b,r] of colliders.get(id)||[]){
+      if(r<2.6)continue;
+      const u=a-x,v=b-z,along=u*dx+v*dz,off=u*u+v*v-along*along;
+      if(along>0&&off<r)near=min(near,max(0,along-sqrt(r-off)));
+    }
+  }
+  return near;
 }
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
@@ -124,13 +142,25 @@ export function buildWorld(scene){
   const material=new T.MeshBasicMaterial({vertexColors:true});
   const cutout=material.clone();
   cutout.onBeforeCompile=(shader)=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+    shader.uniforms.heroView=heroView;
+    shader.vertexShader='varying vec3 seePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      seePos=(modelMatrix*vec4(transformed,1.)).xyz;`);
+    shader.fragmentShader='varying vec3 seePos;uniform vec4 heroView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      float keep=1.;
       #ifdef USE_FOG
-      if(vFogDepth<5.35) {
-        float alpha=smoothstep(1.6,5.35,vFogDepth);
-        if(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))) > alpha)discard;
+      keep=smoothstep(3.1,4.1,vFogDepth);
+      #endif
+      // Clear a widening path from the camera to the hero.
+      if(heroView.w>0.){
+        vec3 sight=heroView.xyz-cameraPosition,part=seePos-cameraPosition;
+        float len=dot(sight,sight),f=dot(part,sight)/len;
+        if(f>0.&&f<1.-.75/sqrt(len)){
+          part-=sight*f;part.y*=.72;
+          float wide=.3+.8*f;
+          keep=min(keep,smoothstep(wide*.8,wide*1.3,length(part)));
+        }
       }
-      #endif`);
+      if(keep<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))>=keep)discard;`);
   };
   class Triples {
     constructor(ArrayType){this.data=new ArrayType(2304);this.n=0}

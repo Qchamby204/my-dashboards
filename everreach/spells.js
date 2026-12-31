@@ -32,6 +32,8 @@ void main(){
  }
  gl_FragColor=vec4(glow.rgb,glow.a*f);
 }`
+// Six points reused while a weapon trail is drawn.
+const strip=Array.from({length:6},()=>[0,0,0])
 export class SpellBatch{
  constructor(){
   const g=new T.BufferGeometry(),ids=new Uint16Array(cap*6)
@@ -253,19 +255,29 @@ export class SpellBatch{
    if(!prior||Math.hypot(tip[0]-prior.tip[0],tip[1]-prior.tip[1],tip[2]-prior.tip[2])>.02)path.push({tip,grip,at:after})
    while(path.length>14||path.length&&after-path[0].at>.22)path.shift()
    const span=path.length-1
-   const along=(k,key,u)=>{
+   const along=(k,key,u,out)=>{
     const a=path[max(0,k-1)][key],b=path[k][key],c=path[min(span,k+1)][key],f=path[min(span,k+2)][key]
-    return [0,1,2].map(i=>.5*(2*b[i]+(c[i]-a[i])*u+(2*a[i]-5*b[i]+4*c[i]-f[i])*u*u+(3*b[i]-a[i]-3*c[i]+f[i])*u**3))
+    for(let i=0;i<3;i++)out[i]=.5*(2*b[i]+(c[i]-a[i])*u+(2*a[i]-5*b[i]+4*c[i]-f[i])*u*u+(3*b[i]-a[i]-3*c[i]+f[i])*u**3)
+    // Weapons turn about the shoulder. Hold that radius between two frames,
+    // or a fast cut would run straight across the arc.
+    const far=q=>Math.hypot(q[0]-sx,q[1]-sy,q[2]-sz),want=far(b)+(far(c)-far(b))*u,k1=min(1.6,want/(far(out)||1))
+    out[0]=sx+(out[0]-sx)*k1;out[1]=sy+(out[1]-sy)*k1;out[2]=sz+(out[2]-sz)*k1
    }
+   const rim=(a,b,out)=>{for(let i=0;i<3;i++)out[i]=b[i]+(a[i]-b[i])*.13}
+   // Older parts of the sweep draw in toward the edge, which leaves a crescent.
+   const taper=(g,t,q)=>{const w=.08+.77*q*q;for(let i=0;i<3;i++)g[i]=t[i]+(g[i]-t[i])*w}
+   // Each step starts where the last one ended, so the pairs swap over.
+   let [g0,t0,g1,t1,r0,r1]=strip
+   if(span>0){along(0,'grip',0,g0);along(0,'tip',0,t0);taper(g0,t0,0);rim(g0,t0,r0)}
    for(let k=0;k<span;k++){
-    const n=2+this.quality
+    const n=3+this.quality
     for(let i=0;i<n;i++){
-     const u=i/n,w=(i+1)/n,p=((k+u)/span)**1.15,q=((k+w)/span)**1.15
-     const g0=along(k,'grip',u),t0=along(k,'tip',u),t1=along(k,'tip',w),g1=along(k,'grip',w)
-     this.ribbon(g0,t0,t1,g1,hue,.42*strength*p,.42*strength*q)
+     const w=(i+1)/n,p=((k+i/n)/span)**1.15,q=((k+w)/span)**1.15
+     along(k,'grip',w,g1);along(k,'tip',w,t1);taper(g1,t1,(k+w)/span);rim(g1,t1,r1)
+     this.ribbon(g0,t0,t1,g1,hue,.34*strength*p,.34*strength*q)
      // A hard white edge along the outer rim.
-     const near=(a,b)=>b.map((x,j)=>x+(a[j]-x)*.13)
-     this.ribbon(near(g0,t0),t0,t1,near(g1,t1),11,.85*strength*p,.85*strength*q)
+     this.ribbon(r0,t0,t1,r1,11,.85*strength*p,.85*strength*q)
+     let s=g0;g0=g1;g1=s;s=t0;t0=t1;t1=s;s=r0;r0=r1;r1=s
     }
    }
    if(action||e.combo===2)this.sprite(tip[0],tip[1],tip[2],.34*size,2,hue,strength*.9,after*20)

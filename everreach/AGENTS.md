@@ -25,6 +25,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
@@ -45,8 +46,13 @@ node tests/visuals.mjs
 node tests/mobile.mjs
 node tests/saves.mjs
 node tests/guide.mjs
+node tests/classes.mjs
+node tests/sound.mjs
+node tests/weather.mjs
 node tests/cellar.mjs
 ```
+
+The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
 
 Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
 

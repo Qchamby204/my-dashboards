@@ -18,14 +18,18 @@ import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
-import {centres,allowed,zoneAt,height,buildWorld} from './world.js'
+import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
-import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=2b29ed6c908e'
-import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,gather,describe,priceText} from './kit.js'
-import {pace,land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
+import {tradeOf} from './villagers.js'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8e9d6d1c1161'
+import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
+import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
+import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
+import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {buildArena} from './arena.js'
 import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
+import {LivingWorld} from './townsfolk.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
@@ -45,7 +49,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let queued=0,autoTurn=0,closingIn=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -59,6 +63,22 @@ function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display(
 function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 const scape=new Soundscape(),climate=new Climate()
 let showers
+// The bridge between the running game and the people who live in it.
+const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
+ unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
+ dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
+ fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
+function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
+function befriend(e,on){
+ if(on)friends.push(e);else friends.splice(friends.indexOf(e),1)
+ removeUnit(e)
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1)
+// Three offers for the hero's weakest slots, priced in regular hunts.
+function goods(){
+ const weak=slots.slice().sort((a,b)=>(p.gear[a]?.ilvl||0)-(p.gear[b]?.ilvl||0)),base=6*(2+p.level)
+ return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
+}
 // Interface and reward sounds by name. Combat sounds listen to feel.js.
 function sound(name='tap'){if(!muted)audio.play(name)}
 function sting(name){if(!muted)audio.sting(name)}
@@ -101,7 +121,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -180,14 +200,14 @@ function showPreview(){
 }
 function begin(){
  const q=preview
- p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
+ closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);living.reset();heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
  if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
- const rebuilt=upgradeTalents(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
+ const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
  if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
  p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
@@ -219,14 +239,14 @@ function animatePreview(dt){
 }
 function animateMovie(dt){
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
- camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false)
+ camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
 const spells=new SpellBatch()
 const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
 const rollTime=.52,rollSafe=.38,rollRest=2.4
-let rollAt=-9,rollDir=0
+let rollAt=-9,rollDir=0,rollCast=0
 const evading=()=>t-rollAt<rollSafe
 const rollReady=()=>t-rollAt>=rollRest
 function dodge(){
@@ -234,10 +254,16 @@ function dodge(){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
  rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
- rollAt=t;approach=false;queued=0;hitTime=0;p.angle=rollDir
+ rollAt=t;approach=false;queued=rollCast=0;hitTime=0;p.angle=rollDir
  model.rotation.y=rollDir;model.userData.dance=null
- // A swing that has not landed is given up. Arrows and spells in flight carry on.
- for(let i=impacts.length-1;i>=0;i--)if(impacts[i].source===p&&t<impacts[i].event.land-impacts[i].event.flight){impacts[i].event.end=t-.1;impacts.splice(i,1)}
+ // A swing that has not landed is given up, and its skill is ready again.
+ // Arrows and spells in flight carry on.
+ for(let i=impacts.length-1;i>=0;i--){
+  const {source,event,undo}=impacts[i]
+  if(source!==p||t>=event.land-event.flight)continue
+  undo?.()
+  event.end=t-.1;impacts.splice(i,1)
+ }
  feel.emit('roll',{x:p.x,z:p.z,cls:p.cls})
 }
 // The class rules live in kit.js. This is everything they may touch in the world.
@@ -249,25 +275,26 @@ const fight=new Fight({
  say(msg){floatAt(p,msg,'#ffe9a0',2.5)},
  hurt(e,n,look){
   if(look.crit&&!look.proc)lastCrit=true
-  if(!look.dot&&(look.crit||look.skill))streak=t+.18
+  e.bySkill=!!look.skill
   const open=e.soak>1.5
   floatAt(e,(look.crit||open?'✦ ':'')+Math.round(n*(e.soak??1)),open?'#8ff4ff':look.crit?'#ffdf62':look.dot?'#d9a6ff':look.skill?'#adefff':'#fff',e.boss?3.9:1.85)
   hurt(e,n)
+  if(e.affix===1&&!look.proc&&!look.dot&&!e.wait)thorns(e,n)
  },
  glow(kind,e){
   if(kind==='shield')return support(p,3,9,.8)
-  if(kind==='block'){flash(p,0xfff0a6,3.4);return support(p,3,1,1.4)}
+  if(kind==='block'){bounty({type:'break'});flash(p,0xfff0a6,3.4);return support(p,3,1,1.4)}
   if(!e?.m)return
   const point=e.m.position.clone();point.y+=1
   const small=kind==='spark'
   spells.event({origin:point,target:point,action:small?0:2,start:t,land:t,end:t+(small?.28:.37),scale:small?.34:.56,hue:powerHue(p.cls,p.spec,1),height:1,weak:true})
-  wound(e.m,t,1.3,.05)
+  wound(e.m,t,small?.6:1.3,small?.02:.05)
  },
  breakHeavy(e){
   if(!e.zone||e.pattern===2||e.unbreakable||e.wait)return false
   remove(e.safe);e.safe=null;remove(e.zone);e.zone=null
   if(e.m)e.m.userData.dance=null
-  e.bigAt=t+7;e.afraid=Math.max(e.afraid,t+1.6)
+  e.bigAt=t+7;e.afraid=Math.max(e.afraid,t+1.6);bounty({type:'break'})
   floatAt(e,'Broken','#ffe9a0',e.boss?4.6:2.6);sound('burst');return true
  },
  mark(f){
@@ -287,11 +314,13 @@ const fight=new Fight({
  },
  mend(){}
 })
-function restat(){st=stats(p);fight.load();return st}
+function restat(){st=stats(p);fight.load(gearPowers(p));return st}
 function dismiss(f){
  removeUnit(f)
  for(const list of [entities,friends,near]){const n=list.indexOf(f);if(n>=0)list.splice(n,1)}
 }
+// A thorned champion returns a little of every direct blow. It can never finish the hero.
+function thorns(e,n){const back=Math.min(p.hp-1,Math.ceil(Math.min(n*.12,st.maxHp*.035)));if(back>0){p.hp-=back;floatAt(p,'−'+back,'#ffb37a')}}
 function petBite(foe,n){
  if(foe.wait||foe.locked)return
  n=Math.round(n*(.92+Math.random()*.16));floatAt(foe,''+n,'#ffc58d',foe.boss?3.4:1.5)
@@ -299,7 +328,7 @@ function petBite(foe,n){
  hurt(foe,n)
 }
 let dash=null
-let fallTime=0, streak=0, lastCrit=false
+let fallTime=0, streak=0, lastCrit=false, met=0
 function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
  const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
@@ -389,7 +418,11 @@ function advanceCombat(){
   resolve()
   feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
   if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
-  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far:action===2?1.5:.9})
+  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite){
+   // Never knock an enemy out of the hero's own reach.
+   const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
+   if(far>.05)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far})
+  }
   if(death||ui!=='play'||screen)return
  }
 }
@@ -407,17 +440,20 @@ function retire(e){
 }
 function playerAttack(foe,k){
  if(!k)return attack(p,foe,0,()=>fight.deal(foe,1,{k:0,s:{}}))
- const s=fight.skill(k),c=fight.commit(k,foe),wide=s.area||fight.v('area'+k)
+ const s=fight.skill(k),{res,filled}=fight,free=fight.free[k],boost=fight.boost[k],c=fight.commit(k,foe),wide=s.area||fight.v('area'+k)
  if(s.leap&&dist(p,foe)>3)dash={foe,end:t+.45}
  p.move=s.move||(s.leap?'leap':undefined)
  attack(p,foe,wide&&k!==1?2:1,()=>fight.land(c,foe),s.leap?14:s.reach||0)
  p.move=undefined
+ // A blow given up for a roll costs nothing.
+ const mine=impacts.at(-1)
+ if(mine?.source===p)mine.undo=()=>{cooldown[k]=castLock=0;dash=null;fight.res=res;fight.filled=filled;if(free)fight.free[k]=free;if(boost)fight.boost[k]=boost}
 }
 
 function clearUnits(){
  endTalk();hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;streak=0;dash=null;fight.clear()
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;streak=0;dash=null;fight.clear()
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -433,7 +469,7 @@ function unit(a){
   b.dmg=(6+1.25*f)*(a.force||1)
   b.bigAt=t+4+Math.random()*4
  }
- if(!run&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
+ if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
  entities.push(b);if(b.ally)friends.push(b);if(b.poi)markers.push(b)
  return b
 }
@@ -475,9 +511,10 @@ function valePeople(){
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
- clearUnits();for(let i=0;i<8;i++)population(i)
+ clearUnits();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
+ living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
- fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0
+ placeBounties();fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
 }
 function fieldParty(){
  if(run||!p.fieldParty)return
@@ -501,38 +538,45 @@ function objectModel(e){
   for(const x of [-.64,0,.64])part(new T.BoxGeometry(.15,.95,1.09),0xffb845,x,.48,0)
   part(new T.BoxGeometry(1.69,.12,1.1),0xffda77,0,.61,0)
  }else{
-  part(new T.OctahedronGeometry(.43),0xffdc72,0,1,0,true).scale.y=1.7
+  part(new T.OctahedronGeometry(.43),e.poi==='herb'?0x7dffa8:0xffdc72,0,1,0,true).scale.y=1.7
   let r=ring(0xffe897,.58);r.position.y=1;r.rotation.x=.4;m.add(r)
  }return m
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
- if(!e.poi||e.cls!=null)shadow(e.m,e.boss?2.15:.88)
+ if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88)
  e.m.rotation.y=e.wander?Math.PI:e.v
- if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
+ if(e.folk&&!e.prop)e.m.rotation.y=e.turnTo??e.v
+ else if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
  e.m.position.set(e.x,ground(e.x,e.z),e.z);scene.add(e.m)
- e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.poi?' place':'');$('#labels').append(e.label)
- e.label.style.color=e.ally?'#8cfde3':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
+ e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.folk?' folk':e.poi?' place':'');$('#labels').append(e.label)
+ e.label.style.color=e.ally?'#8cfde3':e.folk?'#ffeecb':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
  e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
-function settleFoe(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
+function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
  near=[]
  for(const e of entities){
   let d=dist(p,e)
-  if(e.wait&&t>=e.wait&&!run){if(e.ambush){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;settleFoe(e)}
-  if(!e.dead&&!e.wait&&(d<(e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
+  if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
+  if(!e.dead&&!e.wait&&!e.away&&(d<(e.far??(e.boss||e.poi?65:34))||e.ally||run)){showUnit(e);near.push(e)}
   else if(e.m)removeUnit(e)
  }
 }
 function nextTask(i=here()){
- const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait)
+ const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait&&!b.event)
  const nearest=arr=>arr.sort((a,b)=>dist(p,a)-dist(p,b))[0]
  const q=contract(p,i)
+ const hunt=p.trackBounty&&!p.trackSide&&bounties(p,i).find(b=>b.type===p.trackBounty)
+ if(hunt){
+  const [n,d]=bountyText(hunt,words)
+  return [n,(hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:''),hunt.type==='champion'?a.find(e=>e.champion):hunt.type==='gather'?nearest(a.filter(e=>e.poi==='herb')):hunt.type==='parcel'?entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?a.find(e=>e.poi==='cave'):hunt.type==='break'?a.find(e=>e.elite)||null:nearest(a.filter(e=>e.enemy&&!e.boss&&!e.elite))]
+ }
  if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.pack))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
+
  if(p.trial&&!p.trackSide)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
  if(p.trackSide&&!q.done){
   const event=q.event
@@ -550,6 +594,45 @@ function nextTask(i=here()){
  return j<0?['The last ascent','Reach level 60',null]:[land[j]+' · Level '+levels[j],'Reach the next region',pos(j)]
 }
 const plural=i=>i===0?'Briarwolves':beasts[i]+'s'
+// Bounties pay the moment they are finished. A new one takes the place.
+let bountyRegion=-1
+function bounty(event,i=here()){
+ if(run&&!['delve','break'].includes(event.type))return
+ const done=bountyEvent(p,event,run?run.i:i)
+ for(const b of done){
+  const at=bountyLevel(p,b.i,levels),[name]=bountyText(b,words)
+  earn(need(at)*bountyShare[b.type],at*5+15);if(p.level===60)addMarks(1)
+  for(const e of entities)if(e.poi==='herb'&&b.type==='gather'&&e.i===b.i)e.dead=true
+  sound('discover');announce(name,b.cache?'Bounty complete · Keeper’s cache earned':'Bounty complete',3000)
+  if(b.cache)p.caches=(p.caches||0)+1
+ }
+ if(done.length){if(!run)placeBounties(i);save()}
+}
+const words={beasts,land,courier,ruins,plural:i=>plural(i)}
+// Champions and herbs exist only while a bounty asks for them.
+function placeBounties(i=here()){
+ if(p.trial&&!p.zones.includes(i))return
+ bountyRegion=i
+ const spots=[[24,30],[-30,22],[34,-12],[-18,-34],[14,-42],[-40,6]]
+ for(const b of bounties(p,i)){
+  if(b.type==='champion'&&!entities.some(e=>e.champion&&e.i===i&&!e.dead)){
+   const [x,z]=spots[b.spot%6]
+   unit({...validSpot(pos(i,x,z)),i,enemy:true,champion:true,affix:b.affix,level:bountyLevel(p,i,levels),kind:(kinds[i]+2)%4,name:b.name,factor:2.6,force:1.2})
+  }
+  if(b.type==='gather'&&!entities.some(e=>e.poi==='herb'&&e.i===i&&!e.dead))for(let j=b.count;j<b.goal;j++){
+   const a=b.spot+j*1.7,r=16+j*6;unit({...validSpot(pos(i,r*Math.sin(a),r*Math.cos(a))),i,poi:'herb',name:herbName(i)})
+  }
+ }
+}
+function openCache(){
+ if(!p.caches)return
+ const weak=slots.map(s=>[s,p.gear[s]?.ilvl||0]).sort((a,b)=>a[1]-b[1]).slice(0,4)
+ dialog('Keeper’s cache','<p>Choose what the smith makes for you. It arrives as a rare piece at your level, sometimes epic.</p><div class="cacheSlots">'+weak.map(([s,n])=>btn('cache-'+s,s.charAt(0).toUpperCase()+s.slice(1)+'<small>'+(n?'Worn: item level '+n:'Empty')+'</small>','tile')).join('')+'</div>',true)
+}
+function bountyCard(i){
+ const list=bounties(p,i)
+ return '<div class="bounties"><h3>Bounties</h3>'+(p.caches?btn('caches','Open keeper’s cache · '+p.caches,'btn'):'')+list.map((b,j)=>{const [n,d]=bountyText(b,words);return '<div class="tile"><b>'+n+'</b><p>'+d+(b.goal>1?' · '+b.count+'/'+b.goal:'')+'</p>'+(run?'':btn('bounty-'+j,p.trackBounty===b.type?'Tracking':'Track'))+'</div>'}).join('')+'<small>'+(3-(p.bountyDone||0)%3)+' more for the next keeper’s cache.</small></div>'
+}
 function objective(i,event){
  const result=contractEvent(p,i,event)
  if(!result)return false
@@ -607,6 +690,7 @@ function finishChapter(i,show=true){
 function interact(){
  if(run){if(!held())run.crawl?.use()?.act();return}
  let e=looting;if(!e||talking()||dist(p,e)>4.8)return
+ if(e.use){looting=null;display('use',false);e.use();return}
  const i=e.i
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   const helped=e.poi==='guide'&&objective(0,'courier')
@@ -617,6 +701,7 @@ function interact(){
   speak(e,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)});return
  }
  if(e.poi==='guide'){
+  bounty({type:'parcel'},i)
   const helped=objective(i,'courier')
   if(p.progress[i]===6){p.progress[i]++;earn(.4*need(p.level));announce('The cave is open','Defeat the Warden or finish the dungeon.')}
   else if(!helped)openPanel('Journal')
@@ -624,6 +709,8 @@ function interact(){
   if(p.progress[i]<3)return notify(i===0?'Clear the gate first. The pack is too close.':'First defeat three '+plural(i)+' in '+land[i]+'.')
   if(i===0){remark(clues[e.j][0]+'.',clues[e.j][1],6200)}
   p.picked.push(i*3+e.j);p.progress[i]++;e.dead=true;earn(.13*need(p.level),4);sound('gather');flash(p,0xffdd7c,1.3)
+ }else if(e.poi==='herb'){
+  e.dead=true;sound('gather');flash(p,0x8dffb0,1.3);bounty({type:'gather'},i)
  }else if(e.poi==='chest'){
   p.found.push(i);e.dead=true;sound('chest');earn(.32*need(p.level),p.level*3+10);loot({rarity:Math.random()<.4?2:1})
  }else if(e.poi==='vault'){
@@ -667,7 +754,7 @@ function kill(e){
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++
+ retire(e);p.kills++;if(!run)living.slain(e)
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -675,21 +762,29 @@ function kill(e){
  if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
- const k=(e.boss?7:e.elite?3:e.rare?4:1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
+ const k=(e.boss?7:e.elite?3:e.champion?3:e.rare?4:1),gain=Math.ceil(xpKill(e.level)*k*cl(1+delta*.12,.09,1.45))
  earn(gain,(2+e.level)*k)
- objective(i,e.rare?'rare':e.boss?'boss':e.elite?'elite':e.ambush?'ambush':'kill')
- if(e.ambush)loot({level:e.level,rarity:Math.random()<.18?2:1})
+ if(e.name===beasts[i])bounty({type:'cull'},i)
+ if(e.bySkill)bounty({type:'finish'},i)
+ bounty({type:'spree'},i)
+ if(e.champion){bounty({type:'champion',name:e.name},i);e.dead=true}
+ objective(i,e.rare?'rare':e.boss?'boss':e.elite&&!e.event?'elite':e.ambush||e.event?'ambush':'kill')
+ if(e.ambush||e.champion)loot({level:e.level,rarity:Math.random()<(e.champion?.5:.18)?2:1})
  else if(e.boss){
   if(!p.bosses.includes(i))p.bosses.push(i)
+  const relic=relicDrop(p,i,'keeper',.22)
+  if(relic)loot({relic:relic.id,level:e.level})
+  if(eligible)addMarks(markGain.World)
   if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}rollSet(i+1,.49)}
   else loot({level:e.level,rarity:Math.random()<.16?3:2})
- }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);loot({level:e.level,rarity:Math.random()<.085?3:2})}
- else if(e.elite||Math.random()<.29||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
+ }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});loot({level:e.level,rarity:Math.random()<.085?3:2})}
+ else if(e.elite&&!e.event||Math.random()<.29||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
  if(n<3&&e.name===beasts[i])p.progress[i]++
- if(e.elite&&i!==0)finishChapter(i)
+ if(e.elite&&!e.event&&i!==0)finishChapter(i)
  if(!run&&p.level<60)floatAt(p,'+'+gain*(p.fast?4:1)+' XP','#9cecfe',2.75)
  save()
 }
+function addMarks(n){p.marks=(p.marks||0)+n;floatAt(p,'+'+n+(n===1?' order mark':' order marks'),'#ffe08a',3.3)}
 function rollSet(tier,chance){
  if(Math.random()<chance)return loot({tier})
  return loot({rarity:Math.random()<.35?3:2})
@@ -706,7 +801,7 @@ function launch(mode,solo,route,deep=false){
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0}
  if(mode==='Dungeon'&&i===0)return enterCellar(route,deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
- p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();makePlayer()
+ p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
 }
 // Lend the cellar the game's own combat, sound and camera.
@@ -769,20 +864,26 @@ function victory(){
   item=p.level===60?rollSet(Math.min(i+1,p.maxTier),.39):loot({level:Math.min(p.level+2,levels[i+1]),rarity:Math.random()<.23?3:2})
   more=' The hidden keeper has fallen.'
  }else if(run.crawl){
-  const v=vale(p),xp=Math.max(65,.48*need(Math.min(p.level,levels[1]-1))/pace(p.level))
+  const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
   objective(0,'dungeon');v.pell=true;run.first=!mantle(p)
   if(p.progress[0]===7){run.chapter=true;finishChapter(0,false)}
   earn(xp,27);item=mantle(p)
   if(run.first){item=give(p,{slot:'back',rarity:3});Object.assign(item,{name:'Dawnbroken Mantle',look:'shardclasp',ilvl:p.level+12});adopt(p,item);changes=true}
   else{temper(p);item=loot({level:Math.min(p.level,levels[1]-1),rarity:Math.random()<.12?3:2});more=' Your mantle was tempered to item level '+mantle(p).ilvl+'.'}
+  if(!run.drank)bounty({type:'delve'},0)
+  const relic=!run.first&&relicDrop(p,0,'keeper',.12)
+  if(relic){loot({relic:relic.id});more+=' '+keepers[0]+' also dropped '+relic.n+'.'}
  }else if(mode==='Dungeon'){
   objective(i,'dungeon')
   if(p.progress[i]===7){run.chapter=true;finishChapter(i,false)}
-  earn(Math.max(65,.48*need(Math.min(p.level,levels[i+1]-1))/pace(p.level)),(levels[i]+8)*3)
+  earn(Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[i+1]-1))),(levels[i]+8)*3)
+  if(!run.drank)bounty({type:'delve'},i)
+  const relic=relicDrop(p,i,'keeper',.12)
+  if(relic){loot({relic:relic.id});more+=' '+keepers[i]+' also dropped '+relic.n+'.'}
   item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:Math.random()<.08?3:2})
  }else{
-  p.gold+=130*tier
-  if(mode==='Tower'){p.floors++;if(p.floors===1){give(p,{slot:'back',rarity:3}).name='Spirewalker’s Cape';more=' Your first ascent also earned the Spirewalker’s Cape.'}}
+  p.gold+=130*tier;p.marks=(p.marks||0)+markGain[mode];more+=' '+markGain[mode]+(markGain[mode]===1?' order mark':' order marks')+' earned.'
+  if(mode==='Tower'){p.floors++;if(p.floors===1){give(p,{slot:'back',rarity:3}).name='Spirewalker’s Cape';more+=' Your first ascent also earned the Spirewalker’s Cape.'}}
   if(p.legend===1&&mode==='Tower'){p.legend=2;more+=' The forge awaits a heroic victory.'}
   else if(p.legend===2&&mode==='Heroic'){p.legend=3;more+=' Seek the sun fragment in a raid or tower.'}
   if(p.legend===3&&(mode==='Raid'||mode==='Tower')&&Math.random()<.017){item=loot({rarity:4});p.legend=4}
@@ -809,7 +910,7 @@ function wearBoon(){
 }
 function leaveRun(finish=true){
  if(!run)return
- const r=run;display('boon',false);stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);fight.reset();fight.load()
+ const r=run;display('boon',false);stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);fight.reset();restat()
  makePlayer();populate();refreshUI();closePanel();save()
  if(finish&&r.chapter)cinematic(r.i,true)
 }
@@ -828,7 +929,7 @@ function checkZone(){
  if(!p.zones.includes(i)){
   p.zones.push(i);earn(need(p.level)*.28,levels[i]*3);save();cinematic(i,false)
  }else if(i!==selectedMap)announce(land[i],'Levels '+levels[i]+' – '+(levels[i+1]-1))
- selectedMap=i
+ selectedMap=i;if(bountyRegion!==i)placeBounties(i)
 }
 function floatAt(o,txt,color,y=2){
  let el=doc.createElement('div');el.className='hit'+(txt.startsWith('✦')?' critical':o===p?' ownHit':'');el.style.color=color;el.textContent=txt;$('#labels').append(el)
@@ -857,7 +958,7 @@ function drawFx(){
 }
 const rangeFor=h=>[2,4,5,6].includes(h.cls)||h.cls===7&&h.spec===1?15:h.cls===8?10:3.5
 const range=()=>rangeFor(p)
-let striding=false,lens=1
+let striding=false
 const playSound=(name,o)=>{if(!muted)audio.play(name==='shardBreak'?'star':name,{x:o?.x,z:o?.z,gain:o?.gain??1})}
 function select(e,walk=true){
  if(target?.halo){remove(target.halo);target.halo=null}
@@ -888,13 +989,15 @@ function cast(k){
  const s=fight.skill(k)
  if(k===4){
   if(p.hp>=st.maxHp)return notify('Already at full health.')
-  support(p,4,12);heal(st.maxHp*(s.heal+fight.v('potion')));sound('potion');cooldown[4]=t+fight.cd(4);fight.fire('potion',{k:4});return
+  support(p,4,12);heal(st.maxHp*(s.heal+fight.v('potion')));sound('potion');cooldown[4]=t+fight.cd(4);if(run)run.drank=true;fight.fire('potion',{k:4});return
  }
  if(!fight.canPay(k))return notify(s.n+' needs '+s.cost+' '+fight.kit.res.name+'.',1100)
  if(k===3||s.self){
   learn('skill');p.move=s.move;support(p,k===3||s.guard||s.shield?3:4,k===3?9:powerHue(p.cls,p.spec,1),k===7?1.6:1);p.move=undefined
   fight.commit(k,target);sound(k===3||s.guard||s.shield?'shield':castSound[p.cls]);if(s.heal||s.hot)sound('heal');if(k!==3)castLock=t+.45;return
  }
+ // A blow asked for in the middle of a roll follows as the hero stands.
+ if(t-rollAt<rollTime){rollCast=k;return}
  if(!target)select(nearestEnemy())
  if(!target||target.locked)return notify('Select an available enemy.')
  const reach=Math.max(range(),s.leap?14:s.reach||0)
@@ -938,7 +1041,8 @@ function damage(e,n,heavy=false){
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  const amount=fight.struck(e,n*(friends.some(f=>f.ally==='Tank')?.68:1),heavy)
  aggro=t+4;if(!amount)return
- p.hp=Math.max(0,p.hp-amount);floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
+ if(e?.duel&&p.hp-amount<st.maxHp*.15){living.yielded();return}
+ p.hp=Math.max(0,p.hp-amount);if(!run&&p.hp<st.maxHp/2)bountyEvent(p,{type:'spree',reset:true},here());floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
  if(p.hp<=0)defeat()
 }
 function enemyAI(e,dt){
@@ -948,7 +1052,7 @@ function enemyAI(e,dt){
  if(!e.active&&(e.boss||e.elite||run)&&d<(run?9:5)&&sees(e,p)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||run?false:wander(e,dt)
  if(!run&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
-  e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;settleFoe(e);if(target===e)select(null);return false
+  e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;cleanse(e);if(target===e)select(null);return false
  }
  if(e.afraid>t)return false
  if((e.boss||e.elite)&&t>=e.bigAt&&!e.zone&&d<16){
@@ -978,10 +1082,10 @@ function enemyAI(e,dt){
   return false
  }
  let attackRange=e.bg&&e.cls===2?10:e.boss?4.1:2.85
- const drag=e.slow?.end>t?e.slow.v:0
- if(chase(e,p,(e.boss?4:3.45)*(1-drag),dt,attackRange))return true
+ const drag=e.slow?.end>t?e.slow.v:0,rush=e.affix===0?1.33:e.affix===2&&e.hp<e.max*.4?2:1
+ if(chase(e,p,(e.boss?4:3.45)*(1-drag)*Math.min(1.33,rush),dt,attackRange))return true
  e.m.rotation.y=Math.atan2(p.x-e.x,p.z-e.z)
- if(t>=e.next){e.next=t+1.85*(1+drag*.6);attack(e,p,0,()=>damage(e,e.dmg))}
+ if(t>=e.next){e.next=t+1.85*(1+drag*.6)/rush;attack(e,p,0,()=>{const was=p.hp;damage(e,e.dmg);if(e.affix===3&&p.hp<was)e.hp=Math.min(e.max,e.hp+e.max*.035)})}
  return false
 }
 function allyAI(e,dt){
@@ -1033,12 +1137,20 @@ function tickResource(){
  if(fight.shield>0)boons.push(['Shield '+Math.ceil(fight.shield),'#8fe6ff'])
  const seen=new Set()
  for(const b of fight.buffs)if(b.end>t&&!seen.has(b.stat)){seen.add(b.stat);boons.push([({pow:'Power',haste:'Haste',crit:'Critical',leech:'Drain',def:'Resist',pet:'Pack'}[b.stat])+' '+Math.ceil(b.end-t),'#ffdf8a'])}
- for(const k in fight.free)boons.push([fight.skill(+k).n+' is free',r.colour])
+ for(const k in fight.free)boons.push([k==='next'?'Next skill is free':fight.skill(+k).n+' is free',r.colour])
  for(const k in fight.boost)boons.push([fight.skill(+k).n+' +'+Math.round(fight.boost[k]*100)+'%',r.colour])
  const h=boons.slice(0,4).map(([n,c])=>'<span style="--tone:'+c+'">'+n+'</span>').join('')
  if(h!==boonText){boonText=h;html('#boons',h)}
 }
 const radar=$('#compass').getContext('2d')
+const skyIcons={sun:'M12 7a5 5 0 1 0 .01 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2',moon:'M20 14A9 9 0 1 1 10 4a7 7 0 0 0 10 10z',rain:'M7 14a5 5 0 1 1 1-9 6 6 0 0 1 11 3 3 3 0 0 1-1 6zM8 17l-1 4m6-4-1 4m6-4-1 4',storm:'M7 14a5 5 0 1 1 1-9 6 6 0 0 1 11 3 3 3 0 0 1-1 6M13 11l-3 6h4l-2 6',snow:'M12 2v20M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3',haze:'M3 7h13m3 0h2M3 12h4m3 0h11M3 17h11m3 0h4'}
+let skyShown=''
+function showSky(){
+ const kind=climate.report.kind,name=run?'':({rain:'rain',storm:'storm',firestorm:'storm',snow:'snow',blizzard:'snow',mist:'haze',dust:'haze',ash:'haze'})[kind]||(climate.night>.6?'moon':'sun')
+ if(name===skyShown)return
+ skyShown=name;$('#sky').hidden=!name
+ if(name)html('#sky','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+skyIcons[name]+'"/></svg>')
+}
 function uiTick(){
  text('#hpText',Math.ceil(p.hp)+' / '+st.maxHp);$('#hp').style.width=100*p.hp/st.maxHp+'%'
  text('#region',run?run.mode:land[here()])
@@ -1063,9 +1175,12 @@ function uiTick(){
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
- looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||({guide:'Talk to ',find:'Collect ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi]+looting.name.replace(/^The /,'the '))
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^The /,'the '))
  tickResource()
+ const story=run?null:living.banner(yaw);display('event',!!story)
+ if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
+ showSky()
  const warning=near.find(e=>e.zone)
  text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
  $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
@@ -1083,7 +1198,7 @@ function uiTick(){
   b.classList.toggle('cooling',remain>0)
   b.classList.toggle('lit',(k===0&&!!target)||k===queued&&k>0||k===6&&!!warning&&warning===target&&warning.pattern!==2&&fight.ready(6))
   b.classList.toggle('poor',k>0&&!lock&&!remain&&!fight.canPay(k))
-  b.classList.toggle('primed',k>0&&!lock&&!remain&&(!!fight.free[k]||!!fight.boost[k]||k===5&&fight.full&&!!fight.skill(5).all))
+  b.classList.toggle('primed',k>0&&!lock&&!remain&&(fight.isFree(k)||!!fight.boost[k]||k===5&&fight.full&&!!fight.skill(5).all))
  })
 }
 function guideTick(){
@@ -1139,6 +1254,8 @@ function stepPlay(dt){
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
  const rolling=t-rollAt<rollTime
+ if(!rolling&&rollCast){const k=rollCast;rollCast=0;cast(k)}
+ if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
   move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
@@ -1185,31 +1302,49 @@ function stepPlay(dt){
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
  model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
+ if(!run)living.step(dt)
  for(const e of near){
   if(!e.m||e.wait||e.dead)continue
   e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
-  let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.wander?wander(e,dt):false
+  let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.folk?living.drive(e,dt):e.wander?wander(e,dt):false
   if(death||ui!=='play'||held())return
   if(!e.m)continue
   let h=ground(e.x,e.z)
   e.m.position.set(e.x,h,e.z)
-  if(e.poi==='find'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
+  // Faces come alive within speaking distance, one new face per frame.
+  if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
+  if(e.wisp)e.m.position.y+=.25*Math.sin(t*2.2)
+  if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0))animateActor(e.m,walk,e.v)
  }
  if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*.06,false)}
  if(t>saveTimer){saveTimer=t+6;save()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
- // Stand back and look up at the keeper of the den, so both fighters stay in view.
- const loom=run?.crawl&&target?.boss?closingIn:0,length=cameraDist+closingIn*.95+loom*1.5
- const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18),d=length*Math.cos(a),near1=run?.crawl?run.crawl.pull(p,p.x-Math.sin(yaw)*d,p.z+Math.cos(yaw)*d):1
- lens=run?.crawl?lens+(near1-lens)*(near1<lens?1:Math.min(1,dt*3.2)):1
- const cx=p.x-Math.sin(yaw)*d*lens,cz=p.z+Math.cos(yaw)*d*lens,cy=Math.max(camY+1.62+Math.sin(a)*length*(.45+.55*lens)+(1-lens)*.75,ground(cx,cz)+1.2)
+ // In the den, stand back and look up at the keeper, so both fighters stay in view.
+ const crawl=run?.crawl,loom=crawl&&target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
+ const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18)
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
- camera.position.set(cx+ax,cy,cz+az)
- tremor.apply(camera,t)
+ const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
+ // Come forward when a building stands behind the hero. Move in fast and back out slowly.
+ const room=crawl?crawl.pull(p,p.x+bx,p.z+bz):run||Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
+ pullIn+=(room-pullIn)*(crawl&&room<pullIn?1:1-Math.exp(-dt*(room<pullIn?16:2.6)))
+ const cx=p.x+bx*pullIn,cz=p.z+bz*pullIn,cy=Math.max(camY+1.62+Math.sin(a)*reach*(.45+.55*pullIn)+(1-pullIn)*.75,ground(cx,cz)+1.2)
+ camera.position.set(cx,cy,cz)
+ heroView.value.set(p.x,camY+1.1,p.z,run?0:1)
+ clearSight()
+ if(!calm())tremor.apply(camera,t)
  camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67+loom*.75,p.z-Math.cos(yaw)*1.9+az*.35)
+}
+// Townsfolk and allies who stand between the camera and the hero step out of the picture.
+function clearSight(){
+ const c=camera.position,u=p.x-c.x,v=p.z-c.z,len=Math.hypot(u,v)
+ for(const e of near){
+  if(!e.m||e.enemy)continue
+  const f=((e.x-c.x)*u+(e.z-c.z)*v)/(len*len),off=Math.abs((e.x-c.x)*v-(e.z-c.z)*u)/len
+  e.m.visible=!!e.poi&&e.poi!=='guide'||f<-.1||f>1-.7/len||off>(e.m.visible?.65:.85)
+ }
 }
 function labels(){
  if(held()){for(const e of near)if(e.label)e.label.hidden=true;display('way',false);drawFx();return}
@@ -1219,14 +1354,22 @@ function labels(){
  for(const e of sorted){
   if(!e.label||!e.m||e.wait)continue
   let d=dist(e,p)
-  if((d>(e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
-  let y=locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
+  const talking=e.speechUntil>t
+  if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
+  if((d>(e.folk?(talking||e.prop?26:e.road?15:9):e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
+  let y=e.folk?e.folk==='child'?1.95:e.prop?3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z)
   if(e.label.hidden)continue
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
+  // Speech is never dropped to tidy the screen. It is held inside the edges instead.
+  if(talking){
+   const q=e.label.querySelector('q'),w=(q?.offsetWidth||200)/2+8,sx=cl(X,w,innerWidth-w),sy=Math.max(Y,122)
+   if(sx!==X||sy!==Y)e.label.style.transform='translate('+sx+'px,'+sy+'px) translate(-50%,-100%)'
+   placed.push({x:sx,y:sy,w});continue
+  }
   const len=Math.max(45,e.name.length*3.3+18)
   if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<136&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
-  if(e!==target&&((Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
+  if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e)
   if(e.enemy){let b=e.label.firstChild.nextSibling;b.style.width=Math.max(1,e.hp/e.max*100)+'%';b.hidden=e.hp===e.max&&target!==e}
@@ -1276,15 +1419,16 @@ function dialog(title,body,esc=false){
 }
 function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact and G to wear a better item.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact and G to wear a better item.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
  return '<div class="tile"><div class="over">Side quest · '+(q.done?'Complete':(q.step+1)+' of 5')+'</div><b>'+q.name+'</b><p>'+q.detail+(q.goal>1&&!q.done?' · '+q.count+'/'+q.goal:'')+'</p>'+(!q.done&&!run?btn('side',p.trackSide?'Track main quest':'Track side quest'):'')+'</div>'
 }
+const lootTable=list=>'<ul class="relics">'+list.map(r=>'<li class="'+(p.relics?.includes(r.id)?'have':'')+'"><b>'+r.n+'</b> · '+r.slot+'<br>'+r.t+'</li>').join('')+'</ul>'
 function journal(){
  let i=run?.i??here(),n=p.progress[i],q=run?null:nextTask(i)
- return '<div class="split"><div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(i+1)+'</span><h2>'+chapter[i]+'</h2></div><div class="story">'+(n===8?closing[i]:story[i])+'</div><div class="list">'+(i===0?valeSteps:['Defeat three '+plural(i),'Collect three '+finds[i].toLowerCase(),'Return to '+courier[i],'Defeat the Shard Warden near the cave or clear '+ruins[i]]).map((name,j)=>'<div class="tile">'+(n>=[3,6,7,8][j]?'✓ ':'◇ ')+name+'</div>').join('')+'</div></div><div class="flow">'+contractCard(i)+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss')+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any tower or raid. Each victory has a 1.7% chance.','The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','World map')+'</div></div></div>'
+ return '<div class="split"><div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(i+1)+'</span><h2>'+chapter[i]+'</h2></div><div class="story">'+(n===8?closing[i]:story[i])+'</div><div class="list">'+(i===0?valeSteps:['Defeat three '+plural(i),'Collect three '+finds[i].toLowerCase(),'Return to '+courier[i],'Defeat the Shard Warden near the cave or clear '+ruins[i]]).map((name,j)=>'<div class="tile">'+(n>=[3,6,7,8][j]?'✓ ':'◇ ')+name+'</div>').join('')+'</div></div><div class="flow">'+contractCard(i)+bountyCard(i)+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss')+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any tower or raid. Each victory has a 1.7% chance.','The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','World map')+'</div></div></div>'
 }
 function illustration(mode){
  const n=['Dungeon','Heroic','Tower','Raid','Battleground','Vault'].indexOf(mode)
@@ -1330,8 +1474,7 @@ function openPanel(tab){
   pane.innerHTML=mapHTML();pane.onclick=e=>{let region=e.target.closest('[data-place]');if(region){selectedMap=+region.dataset.place;openPanel('Map')}}
  }else if(tab==='Journal')pane.innerHTML=journal()
  else{
-  const {m:facts}=gather(p)
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,facts)+'</small>')+'</b><small>'+(j?describe(p,j,facts):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
  $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
  if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)
@@ -1385,6 +1528,7 @@ doc.addEventListener('click',e=>{
  const [a,n]=b.dataset.act.split('-')
  if(a!=='skill'&&a!=='dodge')sound(({close:'close',Journal:'page',Map:'page',help:'page',next:'page',Gear:'open',Talents:'open',Sets:'open',Journey:'open',Menu:'open'})[a])
  if(a!=='retire')retiring=''
+ if(a==='folk'){living.action(n);return}
  switch(a){
   case 'sound':muted=!muted;audio.setMuted(muted);try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
   case 'quality':quality=(quality+1)%3;try{localStorage.setItem('er.res',quality)}catch{};resize();openPanel('Menu');break
@@ -1421,6 +1565,9 @@ doc.addEventListener('click',e=>{
    for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
    fieldParty();updateNear();save();closePanel();announce(p.fieldParty?'Party matched':'Party dismissed',p.fieldParty?friends.filter(e=>e.field).map(e=>e.name+' · '+e.ally).join(' / '):'Exploring alone');break
   }
+  case 'bounty':{const b=bounties(p,here())[n];p.trackBounty=p.trackBounty===b?.type?null:b?.type;p.trackSide=false;save();closePanel();break}
+  case 'caches':openCache();break
+  case 'cache':if(p.caches){p.caches--;closePanel();loot({slot:n,rarity:Math.random()<.12?3:2});save()}break
   case 'side':p.trackSide=!p.trackSide;save();closePanel();break
   case 'speed':p.fast=!p.fast;openPanel('Menu');break
   case 'use':interact();break
@@ -1442,6 +1589,8 @@ function updateStick(e){
  const b=$('#stick').getBoundingClientRect(),r=b.width*.37,dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,d=Math.max(r,Math.hypot(dx,dy))
  stick.x=dx/d;stick.z=dy/d;$('#stick i').style.transform='translate('+stick.x*r+'px,'+stick.z*r+'px)'
 }
+// A second thumb does not always produce a click while the first holds the stick.
+$('#dodge').onpointerdown=()=>dodge()
 $('#stick').onpointerdown=e=>{stickId=e.pointerId;e.currentTarget.setPointerCapture(stickId);updateStick(e)}
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{

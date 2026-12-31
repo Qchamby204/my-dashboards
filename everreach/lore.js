@@ -33,8 +33,19 @@ export const powers=['#f47848','#fff09d','#8cff68','#c37aff','#ff913c','#c167ff'
 export const arenaModes=['Dungeon','Heroic','Tower','Raid','Battleground']
 export const unlock=slotLevel
 export const skillNames=p=>[0,1,2,3,4,5,6,7].map(k=>skillOf(kitOf(p),k).n)
-export const pace=l=>1+11*(1-Math.exp(-Math.max(0,l-2)/18))
-export const need=l=>Math.round((90+15*l+.68*l*l)*pace(l))
+// Experience for a level, counted in ordinary kills: quick at first, steady from the middle on.
+// Bounties, dungeons and story supply about half of it. tests/pacing.mjs shows the model.
+const killsFor=l=>4+300*(1-Math.exp(-l/15))*l*l/(l*l+70)
+export const need=l=>Math.round((22+1.7*l)*killsFor(l))
+// Share of a level paid once per region by its story, side quest, coffer and discoveries.
+export const oneOff=3
+// Heroes saved under the first curve keep the same share of their current level.
+const firstNeed=l=>Math.round((90+15*l+.68*l*l)*(1+11*(1-Math.exp(-Math.max(0,l-2)/18))))
+export function keepProgress(p){
+ if(p.curve===2)return
+ if(p.level<60&&p.xp)p.xp=Math.floor(need(p.level)*Math.min(.99,p.xp/firstNeed(p.level)))
+ p.curve=2
+}
 export const xpKill=l=>Math.round(22+1.7*l)
 export const rarityColor=['#ebf0f9','#75ee98','#78bdff','#d6a0ff','#ffc261']
 const glyph={

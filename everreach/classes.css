@@ -38,3 +38,16 @@
 .gear .g-node em{font-style:normal;color:#8fe0ff}
 @media(orientation:portrait){#boons{bottom:calc(var(--B) + 205px);max-width:88vw}}
 @media(max-height:540px) and (orientation:landscape){#resource{height:8px}#resource small{font-size:8px;line-height:8px}#boons{bottom:calc(var(--B) + 66px)}#boons span{font-size:10px;padding:3px 6px}}
+.bounties{display:grid;gap:8px}.bounties h3{margin:4px 0 0}.bounties .tile{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.bounties .tile b,.bounties .tile p{grid-column:1;margin:0}.bounties .tile .edge{grid-column:2;grid-row:1/3;padding:8px 12px;min-height:40px}
+.relics{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:6px;font-size:12px;line-height:1.4;color:#b9c8dc}
+.relics b{display:inline!important;color:#d69aff;font-size:13px}.relics .have b:after{content:' ✓';color:#8bde9a}
+.cacheSlots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cacheSlots small{display:block}
+.gear .g-power{color:#ffd98f;border-left:2px solid #caa35a;padding-left:9px;line-height:1.4}
+.gear .g-forge{margin:12px 0;padding:10px;border:1px solid #a9905c77;border-radius:8px}
+.gear .g-forge h4{display:flex;gap:6px;align-items:center;margin:0}.gear .g-forge h4 svg{width:18px;color:#ffd98f}
+.gear .g-forge>div{display:flex;flex-wrap:wrap;gap:6px}
+.lefty .ability:nth-child(6){left:calc(var(--ab)*2.45)}
+.lefty .ability:nth-child(7){left:calc(var(--ab)*2.02)}
+.lefty .ability:nth-child(8){left:calc(var(--ab)*.95)}
+.large #boons span{font-size:14px}

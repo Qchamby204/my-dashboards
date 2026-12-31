@@ -350,7 +350,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     }})
     beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?20:15.5,force:.8,escape:true})
     beast.script=boss;beast.soak=.8
-    if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:4,name:'Pell',ally:'Damage',guest:true,held:true})}
+    if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:4,name:'Pell',trade:'none',ally:'Damage',guest:true,held:true})}
   }
   function posture(kind,length){if(beast?.m)beast.m.userData.stance=kind?{kind,start:g.t,length}:null}
   function drop(o){if(o)g.remove(o)}
