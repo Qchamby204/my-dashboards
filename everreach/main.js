@@ -23,6 +23,7 @@ import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
+import {lend,plinth} from './studio.js'
 import * as T from './three.js'
 import {tend} from './sculpt.js'
 import {castSun,gradeColour,casts} from './sun.js'
@@ -31,7 +32,7 @@ import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=692ad1b5d300'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=9fc7616afb6f'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -146,6 +147,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  gradeColour(renderer)
+ if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
  resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
@@ -207,21 +209,7 @@ function showPreview(){
  const top=new T.Box3().setFromObject(model,true).max.y
  q.height=cl(top,2.25,3.85)
  // A revolving stone dais separates the figure from the path underfoot.
- const dais=new T.Group();model.add(dais)
- for(const [r,y,h,c] of [[1.31,-.13,.105,0x2a3344],[1.29,-.075,.03,0xc99044],[1.23,-.047,.055,0x445566],[1.21,-.023,.019,0xe6b753],[1.16,-.012,.019,0x15273c]]){
-  let stone=new T.Mesh(new T.CylinderGeometry(r,r+.014,h,64),new T.MeshPhongMaterial({color:c,shininess:22}));stone.position.y=y;dais.add(stone)
- }
- for(const [radius,colour] of [[1.07,0xfbd385],[.91,0x66cbed],[.72,0xbb9359]]){
-  const disk=new T.Mesh(new T.RingGeometry(radius-.017,radius,72),new T.MeshBasicMaterial({color:colour}))
-  disk.rotation.x=-Math.PI/2;disk.position.y=.006;dais.add(disk)
- }
- const points=[]
- for(let i=0;i<24;i++){
-  const a=i*Math.PI/12,h=i%3?.951:.82
-  for(const [r,d] of [[1.035,-.058],[1.035,.058],[h,0]])points.push(r*Math.cos(a+d),.009,r*Math.sin(a+d))
- }
- const sigil=new T.BufferGeometry();sigil.setAttribute('position',new T.Float32BufferAttribute(points,3))
- dais.add(new T.Mesh(sigil,new T.MeshBasicMaterial({color:0xe9bc6e,side:T.DoubleSide})))
+ model.add(plinth())
  shadow(model);scene.add(model);model.position.set(-270,height(-270,120)+.19,120)
 }
 function begin(){
@@ -454,7 +442,7 @@ function attack(source,victim,action,resolve,reach=0){
  const origin=actor.position.clone(),target=focus.position.clone()
  origin.y+=source.boss?2.18:beast?.88:1.38;target.y+=height
  const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,combo,cls:beast?null:cls,hue,action,height,start,land,
-   scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
+   scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.98:action===1?.74:.5)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
  impacts.push({victim,source,event,resolve,cls:beast?null:cls,action,reach})
@@ -1780,6 +1768,8 @@ function loop(now){
 function closePanel(){
  if(death||run?.done)return
  display('panel',false);screen='';resetInput();frame=0
+ // The hero screen may have sharpened the picture. Go back to what the world can afford.
+ if(renderer&&p)fitViewport()
 }
 function dialog(title,body,esc=false){
  display('toast',false)
