@@ -43,7 +43,7 @@ const turn=(a,b,k)=>{let d=(b-a)%(PI*2);if(d>PI)d-=PI*2;if(d<-PI)d+=PI*2;return 
 const shade=new T.MeshBasicMaterial({color:0x1b203b,transparent:true,opacity:.2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
 const open=(x,z)=>allowed(x,z)&&poolAt(x,z)>2.5
 export class Critters{
- constructor(scene,play=()=>{}){this.scene=scene;this.play=play;this.zone=-1;this.herd=[];this.flock=[];this.meshes={};this.moved=0}
+ constructor(scene,play=()=>{},see=()=>{}){this.see=see;this.watch=[0,0];this.scene=scene;this.play=play;this.zone=-1;this.herd=[];this.flock=[];this.meshes={};this.moved=0}
  clear(){for(const o of Object.values(this.meshes)){this.scene.remove(o);o.geometry.dispose();o.dispose?.()}this.meshes={};this.herd=[];this.flock=[];this.zone=-1}
  mesh(name,rows,count){
   const made=build(rows).children[0],o=new T.InstancedMesh(made.geometry,made.material,count);o.count=0;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);this.scene.add(o);this.meshes[name]=o
@@ -109,9 +109,13 @@ export class Critters{
    a.head+=((a.mood==='graze'&&!(a.speed>.3)?.95+.12*sin(t*3+a.k*2):a.mood==='flee'?.3:0)-a.head)*min(1,dt*5)
   }
   if(gone||!this.home){this.lost=(this.lost??0)+dt;if(this.lost>1.5){this.lost=0;this.graze(view)}}else this.lost=0
+  // Someone who stands quietly nearby gets a good look.
+  const calm=!view.quick&&!view.fight,close=(list,far)=>list.some(a=>hypot(a.x-view.x,a.z-view.z)<far)
+  this.look(0,dt,calm&&!!this.home&&close(herd.filter(a=>a.mood!=='flee'),beast.shy*1.3+3));this.look(1,dt,calm&&!!this.perch&&!this.up&&close(this.flock,fowl.shy+5))
   this.draw(beast,shown,t)
   this.birds(dt,t,view,fowl,song)
  }
+ look(k,dt,ok){const was=this.watch[k];this.watch[k]=ok?was+dt:0;if(was<1.4&&this.watch[k]>=1.4)this.see(this.zone,k)}
  pose(x,y,z,yaw,pitch,size,roll=0){return m.compose(v.set(x,y,z),q.setFromEuler(e.set(pitch,yaw,roll)),s.set(size,size,size))}
  draw(beast,shown,t){
   const {body,head,leg,pool}=this.meshes,wide=beast.shy>10?.42:.24;let k=0

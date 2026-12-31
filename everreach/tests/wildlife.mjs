@@ -18,6 +18,26 @@ for(let zone=0;zone<8;zone++){
 assert(heard.includes('flutter'));assert(scene.children.length<=6)
 {const hero={x:centres[0][0]+48,z:centres[0][1],zone:0,night:1,rain:0,level:0};for(let k=0;k<900;k++){t+=.05;c.update(.05,t,hero)}assert(!c.perch,'birds feed after dark')}
 c.clear();assert.equal(scene.children.length,0)
+// Quiet watching is written down once per look; running past an animal is not.
+{
+ const seen=[],w=new Critters(scene,()=>{},(z,k)=>seen.push(z*2+k))
+ for(let zone=0;zone<8;zone++){
+  const hero={x:centres[zone][0]+48,z:centres[zone][1]+24,zone,night:0,rain:0,fight:false,quick:true,level:2},before=seen.length
+  for(let k=0;k<300;k++){t+=.05;w.update(.05,t,hero)}
+  hero.x=w.herd[0].x+6;hero.z=w.herd[0].z;for(let k=0;k<20;k++){t+=.05;w.update(.05,t,hero)}
+  assert.equal(seen.length,before,'a running hero took notes in region '+zone)
+  hero.quick=false;for(let r=0;r<14&&!seen.includes(zone*2);r++){hero.x=w.herd[0].x+w.herd[0].shy+1.5;hero.z=w.herd[0].z;for(let k=0;k<40;k++){t+=.05;w.update(.05,t,hero)}}
+  assert(seen.includes(zone*2),'nobody can watch the animal in region '+zone)
+  for(let r=0;r<14&&!seen.includes(zone*2+1);r++){for(let k=0;k<200&&!w.perch;k++){t+=.05;w.update(.05,t,hero)}if(w.perch){hero.x=w.perch.x+8;hero.z=w.perch.z}for(let k=0;k<60;k++){t+=.05;w.update(.05,t,hero)}}
+  assert(seen.includes(zone*2+1),'nobody can watch the birds in region '+zone)
+ }
+ w.clear()
+ const {sights,noticed,everything,closePage,notesHTML,tally}=await import('../fieldnotes.js'),{people}=await import('../folk.js')
+ assert.equal(sights.length,8);assert.equal(new Set(sights.flat().map(s=>s[0])).size,16)
+ const old={};assert.equal(noticed(old),0);assert.equal(closePage(old),-1);notesHTML(old,3)
+ const full={sights:[...Array(16).keys()],pets:[0,1,2,3,4,5,6,7],fests:[0,1,2,3,4,5,6,7],met:people.flatMap((l,i)=>l.map((_,k)=>i+'/'+k))}
+ assert.equal(noticed(full),everything);const pages=[];for(let i;(i=closePage(full))>=0;)pages.push(i);assert.deepEqual(pages,[0,1,2,3,4,5,6,7]);assert(!/undefined|NaN/.test(notesHTML(full,0)+notesHTML(old,0)));assert(tally(full,2).met>=tally(full,2).folk)
+}
 // Pets
 const units=[],g={p:{x:centres[0][0],z:centres[0][1]+4,level:5,pets:undefined},t:0,h:10,earned:0,shown:[],time:()=>g.t,hour:()=>g.h,night:()=>0,sky:()=>({rain:0,kind:'clear'}),near:()=>[],calm:()=>true,zone:()=>0,
  unit:a=>{const e={...a};units.push(e);return e},need:()=>1000,earn:n=>g.earned+=n,save(){},play(){},later:f=>f(),announce:(...a)=>g.shown.push(a[0])}
