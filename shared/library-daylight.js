@@ -152,28 +152,52 @@
     return [done ? `${done} ${done === 1 ? 'book' : 'books'} finished` : 'Your shelf', reading ? `${reading} reading` : ''];
   }
   let shelf = null, shelfKey = '', firstShelf = true;
-  function spineHTML(b, i, scale) {
-    const pages = b.pages || 260, h = Math.round(44 + Math.min(1, pages / 720) * 30 + (hashOf(b.id) % 7) - 3);
-    const w = Math.max(5, Math.round((9 + Math.min(10, pages / 75)) * scale));
+  const clothOf = b => {
     const base = CLOTH[(window.LibraryShelf?.topicIndex(b.topic) ?? hashOf(b.topic)) % CLOTH.length], tone = hashOf(b.id) % 5;
     // Books from one topic share a cloth, each a little lighter or deeper than the next.
-    const c = tone === 2 ? base : `color-mix(in srgb, ${base}, ${tone < 2 ? '#000' : '#fff'} ${[18, 9, 0, 10, 20][tone]}%)`;
-    const p = b.status === 'done' ? 1 : b.pages ? Math.max(.04, Math.min(1, b.read / b.pages)) : b.status === 'reading' ? .3 : 0;
+    return tone === 2 ? base : `color-mix(in srgb, ${base}, ${tone < 2 ? '#000' : '#fff'} ${[18, 9, 0, 10, 20][tone]}%)`;
+  };
+  const shareOf = b => b.status === 'done' ? 1 : b.pages ? Math.max(.04, Math.min(1, b.read / b.pages)) : b.status === 'reading' ? .3 : 0;
+  // A spine: height from the page count, width from the thickness, the title down the spine.
+  function spineHTML(b, i, scale = 1) {
+    const pages = b.pages || 260, h = Math.round((74 + Math.min(1, pages / 720) * 36 + (hashOf(b.id) % 9) - 4) * Math.min(1, scale + .15));
+    const w = Math.max(9, Math.round((15 + Math.min(11, pages / 55)) * scale));
+    const c = clothOf(b), p = shareOf(b);
     const state = b.status === 'done' ? 'done' : b.status === 'reading' ? 'reading' : 'waiting';
     const what = state === 'done' ? (b.completedAt ? 'finished ' + prettyDate(b.completedAt) : 'finished') : state === 'reading' ? (b.pages ? `page ${b.read} of ${b.pages}` : 'reading') : 'not started';
-    const band = hashOf(b.id) % 3;
-    return `<button type="button" class="ly-spine" data-state="${state}" data-band="${band}" data-id="${esc(b.id)}" aria-expanded="false" aria-label="${esc(b.title)}, ${esc(what)}" style="--h:${h}px;--w:${w}px;--c:${c};--p:${p.toFixed(3)};--i:${i}"><span class="ly-fill"></span>${state === 'reading' ? '<span class="ly-ribbon"></span>' : ''}</button>`;
+    const band = hashOf(b.id) % 3, lean = state === 'done' && hashOf(b.id) % 11 === 0 ? ' data-lean="1"' : '';
+    return `<button type="button" class="ly-spine" data-state="${state}" data-band="${band}"${lean} data-id="${esc(b.id)}" aria-expanded="false" aria-label="${esc(b.title)}, ${esc(what)}" style="--h:${h}px;--w:${w}px;--c:${c};--p:${p.toFixed(3)};--i:${i}"><span class="ly-fill"></span>${w >= 13 ? `<span class="ly-title" aria-hidden="true">${esc(b.title)}</span>` : ''}${state === 'reading' ? '<span class="ly-ribbon"></span>' : ''}</button>`;
   }
+  /* The shelf. Topics and All books keep your finished books in the order you finished them,
+     with a small marker where each year starts and one before the books you are reading now.
+     A long shelf scrolls sideways and opens at its newest end. */
   function shelfHTML(view, books) {
-    const avail = Math.max(200, (document.querySelector('#main-content')?.clientWidth || innerWidth) - 60);
-    let shown = books, more = 0;
-    const natural = books.reduce((n, b) => n + 9 + Math.min(10, (b.pages || 260) / 75) + 2, 0);
-    let scale = Math.min(1.25, avail / Math.max(1, natural));
-    if (scale < .5) { const fit = Math.floor(avail / 7); more = books.length - fit; shown = books.slice(-fit); scale = .5; }
-    const [a, b] = words(view, books);
-    const empty = !books.length ? Array.from({length: 7}, (_, i) => `<span class="ly-slot" style="--h:${48 + (i * 13) % 22}px;--w:12px;--i:${i}"></span>`).join('') : '';
+    const [a, b] = words(view, books), marks = view === 'home' || view === 'books';
+    let out = '', year = '', now = false, i = 0;
+    for (const x of books) {
+      if (marks && x.status === 'done') { const y = (x.completedAt || '').slice(0, 4); if (y && y !== year) { year = y; out += `<span class="ly-mark" aria-hidden="true"><i>${y}</i></span>`; } }
+      if (marks && x.status === 'reading' && !now) { now = true; out += `<span class="ly-mark ly-mark-now" aria-hidden="true"><i>Now</i></span>`; }
+      out += spineHTML(x, i++);
+    }
+    const empty = !books.length ? Array.from({length: 7}, (_, k) => `<span class="ly-slot" style="--h:${78 + (k * 13) % 26}px;--w:18px;--i:${k}"></span>`).join('') : '';
     return `<div class="ly-shelf-words"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</div>` +
-      `<div class="ly-row">${more ? `<span class="ly-more">+${more}</span>` : ''}${shown.map((x, i) => spineHTML(x, i, scale)).join('')}${empty}<span class="ly-bookend" aria-hidden="true"></span></div><span class="ly-plank" aria-hidden="true"></span>`;
+      `<div class="ly-row" data-start="${marks ? 'end' : 'start'}">${out}${empty}<span class="ly-bookend" aria-hidden="true"></span></div><span class="ly-plank" aria-hidden="true"></span>`;
+  }
+  /* Each topic card gets a small shelf of its own books under its numbers. */
+  function paintMinis() {
+    const cards = document.querySelectorAll('#main-content .topic-card');
+    for (const card of cards) {
+      const id = (card.getAttribute('href') || '').split('/')[1];
+      if (!id) continue;
+      let books = [];
+      try { books = window.LibraryShelf?.books({view: 'topic', topic: id, subtopic: 'all'}) || []; } catch { books = []; }
+      const key = books.map(b => b.status[0] + b.read).join('');
+      let mini = card.querySelector(':scope>.ly-mini');
+      if (mini && mini.dataset.key === key) continue;
+      if (!mini) { mini = document.createElement('span'); mini.className = 'ly-mini'; mini.setAttribute('aria-hidden', 'true'); (card.querySelector('.topic-meta') || card.lastElementChild).after(mini); }
+      mini.dataset.key = key;
+      mini.innerHTML = books.slice(0, 40).map(x => `<i data-state="${x.status === 'done' ? 'done' : x.status === 'reading' ? 'reading' : 'waiting'}" style="--h:${Math.round(20 + Math.min(1, (x.pages || 260) / 720) * 14 + hashOf(x.id) % 4)}px;--c:${clothOf(x)};--p:${shareOf(x).toFixed(3)}"></i>`).join('') + '<b></b>';
+    }
   }
   function hostFor(view) {
     const main = document.getElementById('main-content');
@@ -194,6 +218,8 @@
       shelf.setAttribute('aria-label', 'Your shelf. ' + words(view, books).filter(Boolean).join(', '));
       if (!same && !firstShelf && !still()) { shelf.classList.remove('ly-in'); void shelf.offsetWidth; shelf.classList.add('ly-in'); }
       firstShelf = false;
+      const row = shelf.querySelector('.ly-row');
+      if (row && row.dataset.start === 'end') requestAnimationFrame(() => { row.scrollLeft = row.scrollWidth; });
       if (pendingNew && !moment) dropNew();
       if (pendingPages) growPages();
     }
@@ -270,7 +296,7 @@
   let sizing = 0;
   function size() {
     sizing = 0;
-    mountShelf();
+    mountShelf(); paintMinis();
     let bottom = 380;
     const plank = shelf?.isConnected && shelf.querySelector('.ly-plank');
     const opening = document.querySelector('#main-content .library-opening');
@@ -285,7 +311,7 @@
   function clearStars(boxes) {
     const r0 = sky.getBoundingClientRect();
     for (const c of sky.querySelectorAll('.ly-stars circle')) {
-      const r = c.getBoundingClientRect(), x = r.left - r0.left + r.width / 2, y = r.top - r0.top + r.height / 2;
+      const r = c.getBoundingClientRect(), x = r.left - r0.left + r.width / 2, y = r.top - r0.top + r.height / 2 - depthY * .5;
       c.classList.toggle('ly-hid', hits(boxes, x, y, 3));
     }
   }
@@ -332,7 +358,7 @@
       const book = books.find(b => b.id === detail.id) || {id: detail.id || 'x', title: detail.title || 'Book', pages: 300, status: 'done', topic: ''};
       const row = books.filter(b => b.id !== book.id).slice(-9);
       const count = books.length || 1;
-      m.innerHTML = `<div class="ly-moment-sky"></div><div class="ly-moment-body"><div class="ly-moment-shelf"><div class="ly-row">${row.map((b, i) => spineHTML(b, i, 1)).join('')}${spineHTML(book, row.length, 1.25).replace('class="ly-spine"', 'class="ly-spine ly-drop" tabindex="-1"')}<span class="ly-bookend"></span></div><span class="ly-plank"></span></div>` +
+      m.innerHTML = `<div class="ly-moment-sky"></div><div class="ly-moment-body"><div class="ly-moment-shelf"><div class="ly-row">${row.map((b, i) => spineHTML(b, i, 1)).join('')}${spineHTML(book, row.length, 1.15).replace('class="ly-spine"', 'class="ly-spine ly-drop" tabindex="-1"')}<span class="ly-bookend"></span></div><span class="ly-plank"></span></div>` +
         `<p class="ly-moment-kicker">Book ${count.toLocaleString()} on your shelf</p><h2>${esc(book.title)}</h2><p class="ly-moment-sub">${thisYear > 1 ? `${thisYear} finished in ${year}` : thisYear === 1 ? `Your first finish of ${year}` : 'Finished'}</p></div>`;
     } else {
       const ideas = window.LibraryShelf?.ideas() || [];
@@ -349,6 +375,22 @@
   window.addEventListener('library:pages-logged', e => { if (e.detail?.id) { pendingPages = e.detail; resize(); } });
   window.addEventListener('library:idea-saved', e => showMoment('idea', e.detail || {}));
 
+  /* Depth as you scroll: the stars and the far hills drift slower than the page, and the
+     sun or moon sinks a little, so the sky reads as far away. Transform only. */
+  let depthY = 0, depthRaf = 0, hillsEl = null;
+  function depth() {
+    depthRaf = 0;
+    const y = Math.max(0, Math.min(window.scrollY, sky.offsetHeight));
+    if (Math.abs(y - depthY) < .5) return;
+    depthY = y;
+    hillsEl = hillsEl || sky.querySelector('.ly-hills');
+    air.style.transform = y ? `translate3d(0,${(y * .5).toFixed(1)}px,0)` : '';
+    if (ideasEl) ideasEl.style.transform = air.style.transform;
+    hillsEl.style.transform = y ? `translate3d(0,${(y * .22).toFixed(1)}px,0)` : '';
+    orb.style.translate = y ? `0 ${(y * .4).toFixed(1)}px` : '';
+  }
+  window.addEventListener('scroll', () => { if (!still() && !depthRaf) depthRaf = requestAnimationFrame(depth); }, {passive: true});
+
   /* A star falls now and then at night; nothing else loops but the drift and twinkle. */
   function shoot() {
     const s = sky?.querySelector('.ly-shoot');
@@ -362,7 +404,7 @@
     if (!still() && !robot) { root.classList.add('ly-arrive'); setTimeout(() => root.classList.remove('ly-arrive'), 2200); }
     paint(); size();
     const main = document.getElementById('main-content');
-    if (main) new MutationObserver(records => { if (records.some(r => r.target === main || [...r.addedNodes].some(n => n.nodeType === 1 && !n.classList?.contains('ly-shelf') && !n.closest?.('.ly-shelf')))) resize(); }).observe(main, {childList: true, subtree: true});
+    if (main) new MutationObserver(records => { if (records.some(r => r.target === main || [...r.addedNodes].some(n => n.nodeType === 1 && !n.classList?.contains('ly-shelf') && !n.classList?.contains('ly-mini') && !n.closest?.('.ly-shelf,.ly-mini')))) resize(); }).observe(main, {childList: true, subtree: true});
     window.addEventListener('hashchange', () => { closeCard(); resize(); });
     window.addEventListener('resize', resize);
     if (document.fonts) document.fonts.ready.then(resize);

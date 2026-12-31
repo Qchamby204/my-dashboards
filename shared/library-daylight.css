@@ -140,7 +140,7 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] main .des
 
 /* Room for the shelf under the last thing on the sky. A fixed room, so a redraw never moves
    the page (the app restores scroll positions straight after it draws). */
-html[data-library-look="daylight"]{--ly-room:calc(90px + 2.2rem);}
+html[data-library-look="daylight"]{--ly-room:calc(156px + 2.2rem);}
 html[data-library-look="daylight"] main :is(.library-opening:not([data-opening="home"]):not([data-opening="understanding"]),.desk-stats){position:relative;margin-bottom:calc(var(--ly-room) + 22px)!important;}
 html[data-library-look="daylight"] main .library-opening[data-opening="understanding"]{margin-bottom:40px!important;}
 
@@ -150,8 +150,10 @@ html[data-library-look="daylight"] .ly-shelf-words{display:inline-flex;align-sel
 html[data-library-look="daylight"] .ly-shelf-words b{font-weight:600;}
 html[data-library-look="daylight"] .ly-shelf-words span{color:var(--ly-soft);}
 html[data-library-look="daylight"] .ly-shelf-words span::before{content:"·";margin-right:10px;opacity:.7;}
-html[data-library-look="daylight"] .ly-row{position:relative;display:flex;align-items:flex-end;gap:2px;padding:0 12px;min-height:76px;}
-html[data-library-look="daylight"] .ly-row::before{content:"";position:absolute;left:0;right:0;bottom:-6px;height:70px;background:radial-gradient(ellipse 60% 100% at 50% 100%,var(--ly-lamp),transparent 70%);pointer-events:none;}
+html[data-library-look="daylight"] .ly-row{position:relative;display:flex;align-items:flex-end;gap:2px;padding:24px 14px 0;min-height:118px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;pointer-events:auto;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);}
+html[data-library-look="daylight"] .ly-row::-webkit-scrollbar{display:none;}
+html[data-library-look="daylight"] .ly-shelf::before{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:radial-gradient(ellipse 60% 100% at 50% 100%,var(--ly-lamp),transparent 70%);pointer-events:none;}
 html[data-library-look="daylight"] .ly-plank{display:block;height:9px;margin:0 2px;border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--ly-plank),#fff 24%) 0 2px,var(--ly-plank) 3px,var(--ly-plank-edge));box-shadow:0 10px 18px -6px rgba(0,0,0,.38);}
 html[data-library-look="daylight"] .ly-spine{pointer-events:auto;position:relative;flex:0 0 auto;width:var(--w);height:var(--h);padding:0;margin:0;border:0;border-radius:2px 2px 1px 1px;cursor:pointer;
   background:color-mix(in srgb,var(--c) 22%,transparent);overflow:visible;transform-origin:50% 100%;transition:transform .32s cubic-bezier(.2,.9,.3,1.25),filter .2s;
@@ -171,7 +173,7 @@ html[data-library-look="daylight"] .ly-spine:hover{filter:brightness(1.12);}
 html[data-library-look="daylight"] .ly-spine:focus-visible{outline:2px solid #fff;outline-offset:2px;}
 html[data-library-look="daylight"] .ly-spine.ly-out{transform:translateY(-16px);filter:brightness(1.16) drop-shadow(0 8px 10px rgba(0,0,0,.25));}
 html[data-library-look="daylight"] .ly-slot{flex:0 0 auto;width:var(--w);height:var(--h);border-radius:2px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38);}
-html[data-library-look="daylight"] .ly-bookend{flex:0 0 auto;width:16px;height:30px;margin-left:3px;border-radius:2px 14px 0 0;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.28));backdrop-filter:blur(6px);}
+html[data-library-look="daylight"] .ly-bookend{flex:0 0 auto;width:20px;height:40px;margin-left:3px;border-radius:2px 14px 0 0;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.28));backdrop-filter:blur(6px);}
 html[data-library-look="daylight"] .ly-more{align-self:center;margin-right:8px;color:var(--ly-soft);font-size:.8rem;font-weight:600;}
 html[data-library-look="daylight"] .ly-plus{position:absolute;bottom:calc(100% - 4px);transform:translateX(-50%);color:#fff;font-weight:700;font-size:.82rem;text-shadow:0 2px 10px var(--ly-shade);pointer-events:none;animation:ly-plus 1.6s ease-out forwards;}
 
@@ -179,6 +181,19 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] .ly-shelf
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] :is(.ly-shelf,.ly-moment) .ly-spine[data-state="waiting"]{background:rgba(255,255,255,.06)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.62)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] :is(.ly-shelf,.ly-moment) .ly-spine[data-state="reading"]{background:color-mix(in srgb,var(--c) 30%,rgba(255,255,255,.22))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,#fff)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] .ly-shelf .ly-card-open{min-height:40px!important;border-radius:999px!important;background:#fffaf1!important;color:#6d3c0e!important;box-shadow:none!important;border:0!important;}
+html[data-library-look="daylight"] .ly-title{position:absolute;inset:9px 0 12px;display:block;overflow:hidden;writing-mode:vertical-rl;white-space:nowrap;text-overflow:ellipsis;text-align:start;
+  font:600 9.5px/var(--w) var(--neo-font);letter-spacing:.03em;color:rgba(255,246,226,.94);text-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none;}
+html[data-library-look="daylight"] .ly-spine[data-state="waiting"] .ly-title{color:rgba(255,255,255,.72);text-shadow:none;}
+html[data-library-look="daylight"] .ly-spine[data-band="0"] .ly-title{inset-block-start:19px;}
+html[data-library-look="daylight"] .ly-spine[data-lean="1"]{transform:rotate(-6deg);transform-origin:0 100%;margin-left:6px;}
+@media (hover:hover){html[data-library-look="daylight"] .ly-spine:not(.ly-out):hover{transform:translateY(-6px);}}
+html[data-library-look="daylight"] .ly-mark{position:relative;flex:0 0 auto;align-self:flex-end;width:20px;height:96px;margin:0 3px;border-left:1px dashed rgba(255,255,255,.45);pointer-events:none;}
+html[data-library-look="daylight"] .ly-mark i{position:absolute;left:4px;top:0;writing-mode:vertical-rl;font:600 10.5px/1 var(--neo-font);font-style:normal;letter-spacing:.06em;color:var(--ly-soft);text-shadow:0 1px 8px var(--ly-shade);}
+html[data-library-look="daylight"] .ly-mark-now i{color:#ffe0a0;}
+/* At evening and night a warm reading lamp lights the shelf. */
+html[data-library-look="daylight"]:is([data-library-sky="evening"],[data-library-sky="night"]) .ly-spine .ly-fill{background:linear-gradient(180deg,rgba(255,206,140,.16),transparent 40%),linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.14) 28%,rgba(255,255,255,.03) 55%,rgba(0,0,0,.3)),var(--c);}
+html[data-library-look="daylight"][data-library-sky="night"] .ly-shelf::before{background:radial-gradient(ellipse 55% 90% at 50% 100%,rgba(255,196,120,.46),rgba(255,170,90,.12) 50%,transparent 75%);}
+html[data-library-look="daylight"][data-library-sky="night"] .ly-plank{box-shadow:0 -1px 14px rgba(255,190,120,.35),0 10px 18px -6px rgba(0,0,0,.45);}
 /* The pulled-out book's card. */
 html[data-library-look="daylight"] .ly-card{pointer-events:auto;position:absolute;bottom:calc(100% - 14px);z-index:5;box-sizing:border-box;padding:14px 16px 14px;border-radius:20px;color:#fff;display:flex;flex-direction:column;gap:3px;
   background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,rgba(14,22,38,.86)),rgba(14,22,38,.9));backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 18px 44px rgba(0,0,0,.36);
@@ -216,6 +231,25 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] main .top
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] main :is(.priority-number,.stat-number,.current-page,.topic-index){font-family:var(--neo-font)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-library-look="daylight"] dialog#modal{border-radius:26px!important;clip-path:none!important;background:var(--ly-card)!important;color:var(--ly-text)!important;}
 
+/* Topic cards: the badge becomes a piece of the current sky with a white mark, and each card
+   carries a small shelf of its own books. The progress bar stays for screen readers. */
+html[data-library-look="daylight"] .topic-art linearGradient[id$="-plate"] stop:nth-child(1){stop-color:var(--ly-s0);}
+html[data-library-look="daylight"] .topic-art linearGradient[id$="-plate"] stop:nth-child(2){stop-color:var(--ly-s1);}
+html[data-library-look="daylight"] .topic-art linearGradient[id$="-plate"] stop:nth-child(3){stop-color:var(--ly-s3);}
+html[data-library-look="daylight"] .topic-art svg>rect[stroke="#657687"]{stroke:rgba(255,255,255,.4);}
+html[data-library-look="daylight"] .topic-art .badge-symbol{fill:#fff;stroke:none;filter:drop-shadow(0 2px 3px rgba(6,20,44,.3));}
+html[data-library-look="daylight"] .topic-card>.ly-mini{display:flex;align-items:flex-end;gap:1.5px;height:40px;margin:12px 0 2px;padding:0 2px 5px;position:relative;overflow:hidden;}
+html[data-library-look="daylight"] .topic-card>.ly-mini b{position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:2px;background:linear-gradient(180deg,#c49466,#9a6b42);}
+html[data-library-look="daylight"] .topic-card>.ly-mini i{flex:0 0 7px;height:var(--h);border-radius:1.5px 1.5px 0 0;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ly-text) 22%,transparent);}
+html[data-library-look="daylight"] .topic-card>.ly-mini i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--p) * 100%);background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.14) 35%,rgba(0,0,0,.24)),var(--c);}
+html[data-library-look="daylight"] .topic-card>.ly-mini i[data-state="done"]{box-shadow:none;}
+html[data-library-look="daylight"][data-atlas-theme="dark"] .topic-card>.ly-mini i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}
+html[data-library-look="daylight"] .topic-card>.progress-track{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;}
+/* Book covers below the sky take the topic cloth and a gold rule, like the spines. */
+html.atlas-neumo.atlas-neumo[data-library-look="daylight"] .book-jacket{--jacket:#2b5486;border-radius:3px 10px 10px 3px!important;}
+html.atlas-neumo.atlas-neumo[data-library-look="daylight"] .jacket-1{--jacket:#8a3a3f;}html.atlas-neumo.atlas-neumo[data-library-look="daylight"] .jacket-2{--jacket:#2f6d52;}
+html.atlas-neumo.atlas-neumo[data-library-look="daylight"] .jacket-3{--jacket:#5e4385;}html.atlas-neumo.atlas-neumo[data-library-look="daylight"] .jacket-4{--jacket:#94542e;}
+
 /* ── Motion ───────────────────────────────────────────────────────────────────────────── */
 @keyframes ly-twinkle{50%{opacity:.25}}
 @keyframes ly-drift{to{transform:translateX(-90px)}}
@@ -252,7 +286,7 @@ html[data-library-look="daylight"] .ly-moment.ly-going{animation:ly-card-out .3s
 html[data-library-look="daylight"] .ly-moment-sky{position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 62%,rgba(255,236,196,.55),transparent 70%),linear-gradient(180deg,var(--ly-s0),var(--ly-s1) 45%,var(--ly-s3));opacity:.94;}
 html[data-library-look="daylight"] .ly-moment-body{position:relative;text-align:center;color:#fff;max-width:360px;}
 html[data-library-look="daylight"] .ly-moment-shelf{width:min(320px,82vw);margin:0 auto 26px;}
-html[data-library-look="daylight"] .ly-moment-shelf .ly-row{justify-content:center;min-height:100px;}
+html[data-library-look="daylight"] .ly-moment-shelf .ly-row{justify-content:center;min-height:130px;overflow:visible;-webkit-mask-image:none;mask-image:none;}
 html[data-library-look="daylight"] .ly-moment-shelf .ly-spine{cursor:inherit;}
 html[data-library-look="daylight"] .ly-moment-shelf .ly-drop{animation:ly-drop 1.1s cubic-bezier(.3,.7,.3,1) .25s both;}
 html[data-library-look="daylight"] .ly-moment-shelf .ly-plank{position:relative;overflow:hidden;}
@@ -271,7 +305,7 @@ html.ly-moment-on[data-library-look="daylight"] .ly-sky{filter:brightness(1.12) 
 
 /* ── Reduce Motion: the finished picture, nothing travels or loops. ───────────────────── */
 @media (prefers-reduced-motion:reduce){
-  html[data-library-look="daylight"] :is(.ly-sky,.ly-stars circle,.ly-clouds,.ly-orb,.ly-idea-halo,.ly-spine,.ly-slot,.ly-fill,.ly-ribbon,.ly-card,.ly-moment,.ly-moment *,.ly-plank::after,.ly-shelf-words,.library-opening>*,.desk-stats>*){animation:none!important;transition:none!important;}
+  html[data-library-look="daylight"] :is(.ly-sky,.ly-air,.ly-hills,.ly-stars circle,.ly-clouds,.ly-orb,.ly-idea-halo,.ly-spine,.ly-slot,.ly-fill,.ly-ribbon,.ly-card,.ly-moment,.ly-moment *,.ly-plank::after,.ly-shelf-words,.library-opening>*,.desk-stats>*){animation:none!important;transition:none!important;}
   html[data-library-look="daylight"] .ly-shoot{display:none;}
 }
 @media (prefers-reduced-transparency:reduce){
