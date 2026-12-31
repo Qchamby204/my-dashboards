@@ -37,6 +37,7 @@ import {buildArena} from './arena.js'
 import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
 import {Critters} from './critters.js'
+import {Festival} from './festival.js'
 import {setPlaces,LivingWorld} from './townsfolk.js'
 import {townPlaces} from './towns.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
@@ -72,12 +73,12 @@ const sees=(a,b)=>!run?.crawl||run.crawl.clear(a,b)
 const held=()=>talking()||!!run?.crawl?.cine
 function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
 function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
-let critters
+let critters,festival
 const scape=new Soundscape(),climate=new Climate()
 let showers
 // The bridge between the running game and the people who live in it.
 const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
- unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6)},cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
+ unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z,band)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6,band)},festival:()=>festival,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
  dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
  fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
@@ -96,7 +97,7 @@ function sound(name='tap'){if(!muted)audio.play(name)}
 function sting(name){if(!muted)audio.sting(name)}
 function hear(dt){
  const inWorld=p&&(ui==='play'||ui==='movie')
- scape.update(dt,inWorld?{ui,menu:!!screen,x:p.x,z:p.z,yaw,zone:run?run.i:here(),run,model,cls:p.cls,near,fighting:t<aggro,hurt:death?0:p.hp/st.maxHp,sky:climate.report}:{ui})
+ scape.update(dt,inWorld?{ui,menu:!!screen,talk:!!held(),x:p.x,z:p.z,yaw,zone:run?run.i:here(),run,model,cls:p.cls,near,fighting:t<aggro,hurt:death?0:p.hp/st.maxHp,sky:climate.report}:{ui})
 }
 function save(){
  if(!p||taken||!heroes.includes(p))return
@@ -133,7 +134,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -164,7 +165,7 @@ function ring(color,r,a=1,solid=false){
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
- clearUnits();remove(model);model=null
+ clearUnits();remove(model);model=null;living.fest=null;festival?.stop()
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
@@ -1382,7 +1383,7 @@ function uiTick(){
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
- looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.paws?4:a.folk?1.6:0)-(b.paws?4:b.folk?1.6:0))[0]
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
@@ -1476,6 +1477,8 @@ function stepPlay(dt){
   if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
  }else if(moving){
+  // No prowlers during a road event or a festival, or straight after one.
+  if(living.event||festival.at)ambushAt=Math.max(ambushAt,t+40)
   if(!run&&t>=ambushAt&&dist(p,pos(here()))>29&&!target){
    ambushAt=t+65+int(70)
    const i=here(),a=validSpot({x:p.x+7*Math.sin(yaw),z:p.z-7*Math.cos(yaw)})
@@ -1527,7 +1530,7 @@ function stepPlay(dt){
   if(e.m.userData.meet&&met!==frame&&e.m.userData.meet(quality>0&&dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.face!=null&&!e.look){e.m.rotation.y=e.face;animateActor(e.m,walk,e.v)}
-  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
+  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
  }
  if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*.06,false)}
  if(t>saveTimer){saveTimer=t+6;save()}
@@ -1578,7 +1581,7 @@ function labels(){
   let d=dist(e,p)
   const talking=e.speechUntil>t
   if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
-  if((d>(e.folk?(talking||e.prop&&!e.pet?26:e.road?15:9):e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
+  if((d>(e.folk?(talking||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
   let y=e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z)
   if(e.label.hidden)continue
@@ -1618,7 +1621,7 @@ function loop(now){
   climate.update(dt,here(),frame>2);p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level)
-  if(ui==='play'){critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,level})}
+  if(ui==='play'){festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,level})}
  }else{applyLight(null);critters.clear();showers.mesh.visible=showers.rings.visible=false}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  model?.userData.castShadowAt?.(t)
