@@ -6,6 +6,7 @@ import {makeHero,makeBeast} from './models.js'
 import {pets,makePet,posePet} from './pets.js'
 import {diversions} from './diversions.js'
 import {Fireside} from './firesides.js'
+import {Bond,bondOf,bonds,hail} from './bonds.js'
 import {places as sunvale} from './sunvale.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after,banter,callings,lanterns} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
@@ -52,7 +53,7 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
- constructor(game){this.g=game;this.fireside=new Fireside(this);this.reset()}
+ constructor(game){this.g=game;this.fireside=new Fireside(this);this.bond=new Bond(this);this.reset()}
  reset(){this.hushed=0;this.nextEvent=95+random()*40;this.rolled=this.resume=null;this.praise=0;this.carry=null;this.fest=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
@@ -101,7 +102,7 @@ export class LivingWorld{
    for(const e of [lead,guard]){e.verb='Talk to ';e.use=()=>this.chat(e);e.build=()=>this.dress(e)}
   })
   if(this.carry&&g.p.fieldParty)this.carry=null
-  if(this.carry){const e=this.travellers.find(e=>e.who===this.carry.who),at=settle(g.p.x+2,g.p.z+1);e.x=at.x;e.z=at.z;this.enlist(e,this.carry.leaveAt);this.carry=null}
+  if(this.carry){const e=this.travellers.find(e=>e.who===this.carry.who),at=settle(g.p.x+2,g.p.z+1);e.x=at.x;e.z=at.z;this.enlist(e,this.carry.leaveAt);if(this.bond.e)this.bond.e=e;this.carry=null}
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
@@ -425,15 +426,15 @@ export class LivingWorld{
  // --- Adventurers ---
  meet(e){
   const {g}=this;this.face(e,g.p);e.pause=g.time()+7
-  const line=e.lines[e.turn++%e.lines.length];this.say(e,line,6)
+  const line=e.turn++%2===0&&hail(g.p,e.name)||e.lines[e.turn%e.lines.length],known=bondOf(g.p,e.name),all=bonds[e.name]?.length;this.say(e,line,6)
   const can=!g.p.fieldParty&&!this.guest
-  g.dialog(e.name,'<p>'+line+'</p><p class="tile">'+(this.guest?this.guest.name+' already travels with you.':g.p.fieldParty?'Your field companions already travel with you.':'Adventurers fight beside you for a while, then return to their own road.')+'</p><div class="row">'+(can?g.button('folk-join','Travel together'):'')+g.button('close','Farewell')+'</div>')
+  g.dialog(e.name,'<p>'+line+'</p><p class="tile">'+(this.guest?this.guest.name+' already travels with you.':g.p.fieldParty?'Your field companions already travel with you.':'Adventurers fight beside you for a while, then return to their own road.')+(all?known>=all?' You are true friends.':' They have '+(known?'more of ':'')+'a story to tell on the way.':'')+'</p><div class="row">'+(can?g.button('folk-join','Travel together'):'')+g.button('close','Farewell')+'</div>')
   this.speaking=e
  }
  join(){
   const e=this.speaking,{g}=this
   if(!e||this.guest||g.p.fieldParty)return g.close()
-  this.enlist(e,g.time()+420);this.say(e,e.who.join,5);g.close();g.sting('event');g.announce(e.name+' joins you','Your companion for the next seven minutes in the open world.',3400)
+  const friend=bondOf(g.p,e.name)>=bonds[e.name]?.length;this.enlist(e,g.time()+(friend?600:420));this.bond.start(e);this.say(e,e.who.join,5);g.close();g.sting('event');g.announce(e.name+' joins you','Your companion for the next '+(friend?'ten':'seven')+' minutes in the open world.',3400)
  }
  part(){
   const e=this.guest,{g}=this
@@ -584,7 +585,7 @@ export class LivingWorld{
  step(dt){
   const {g}=this,{p}=g,now=g.time();this.clock+=dt
   if(this.clock>.5){this.distant(this.clock);this.clock=0}
-  this.festivity(dt);this.chatter();this.fireside.step(dt)
+  this.festivity(dt);this.chatter();this.fireside.step(dt);this.bond.step(dt)
   if(this.scenery)for(const m of this.scenery)m.visible=hypot(m.position.x-p.x,m.position.z-p.z)<62
   if(this.guest&&(now>this.guest.leaveAt&&g.calm()))this.part()
   const ev=this.event
