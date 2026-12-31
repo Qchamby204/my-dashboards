@@ -4,7 +4,7 @@ import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
 import {places as sunvale} from './sunvale.js'
-import {people,remarks,rovers,pedlar,bright,strings} from './folk.js'
+import {people,remarks,rovers,pedlar,bright,strings,caravans,after} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
 const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
 // Places relative to a town's centre. A module that rebuilds a town can
@@ -43,7 +43,7 @@ function route(){
  circuit=[];round.forEach((t,k)=>{circuit.push(...leg(t,round[(k+1)%8]).map((q,j)=>({x:q.x,z:q.z,town:j===0?t:-1})))})
  return circuit
 }
-const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge'}
+const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge',stand:'Outnumbered'}
 
 const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
 
@@ -87,14 +87,20 @@ export class LivingWorld{
   const seed=(g.p.id||1)%n
   const m=add(pedlar,floor(seed+n*.2),1,1.9,{folk:'pedlar'});m.verb='Trade with ';m.use=()=>this.trade(m);m.build=()=>this.dress(m)
   rovers.forEach((who,k)=>{const e=add(who,floor(seed+n*(k+.5)/rovers.length),k%2?1:-1,2.5,{folk:'rover'});e.verb='Speak with ';e.use=()=>this.meet(e);e.build=()=>makeHero({cls:who.cls,race:who.race,simple:true,gear:{shoulders:{tier:2+k,rarity:3},chest:{tier:2+k,rarity:3},weapon:{rarity:2+k%2}}})})
+  caravans.forEach((c,k)=>{
+   const lead=add(c.driver,floor(seed+n*(k?.7:.35)),k?-1:1,1.5,{folk:'carter'});lead.stay=50;lead.wheels=true
+   const cart=add({name:c.cart,lines:[]},lead.step,0,0,{folk:'prop'}),guard=add(c.guard,lead.step,0,0,{folk:'escort'})
+   cart.prop=true;cart.poi=null;cart.tow=lead;cart.gap=2.7;cart.build=()=>props.cart(k?1:2);guard.tow=cart;guard.gap=2.9
+   for(const e of [lead,guard]){e.verb='Talk to ';e.use=()=>this.chat(e);e.build=()=>this.dress(e)}
+  })
   if(this.carry&&g.p.fieldParty)this.carry=null
   if(this.carry){const e=this.travellers.find(e=>e.who===this.carry.who),at=settle(g.p.x+2,g.p.z+1);e.x=at.x;e.z=at.z;this.enlist(e,this.carry.leaveAt);this.carry=null}
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer'),town:e.i}),{limbs,body}=m.userData.rig
+  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',carter:'drover',escort:'warden',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||(e.folk==='bard'?'keeper':'farmer'),town:e.i}),{limbs,body}=m.userData.rig
   // Trade tools come with the clothes. Some hands need something else, or nothing.
-  if(['keeper','child','pedlar','stranded','bard'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
+  if(['keeper','child','pedlar','stranded','bard','carter'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}
   const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
   if(e.folk==='keeper')hold(broom())
@@ -153,10 +159,26 @@ export class LivingWorld{
   if(p.level<4)pool.push(remarks.low[0],remarks.low[1]);if(p.level>=45)pool.push(...remarks.high)
   return pool.length?any(pool):null
  }
+ // A word on the road.
+ chat(e){
+  const {g}=this;this.face(e,g.p);e.pause=g.time()+4.5;if(e.tow?.tow)e.tow.tow.pause=e.pause
+  this.say(e,random()<.35&&this.rumour(g.zone(e.x,e.z))||e.lines[e.turn++%e.lines.length],5);g.sound('page')
+ }
+ // Hold the line against event foes, close to one spot.
+ spar(e,dt){
+  const {g}=this,foe=this.event?.foes.filter(f=>!f.wait&&!f.dead&&f.hp>0).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z))[0]
+  if(!foe){this.face(e,g.p);return false}
+  const reach=[2,4,5,6,8].includes(e.cls)?7:2.3
+  if(hypot(foe.x-e.x,foe.z-e.z)>reach)return this.walk(e,foe,4,dt,reach-.1)
+  this.face(e,foe)
+  if(g.time()>(e.next||0)){e.next=g.time()+1.8;g.attack(e,foe,0,()=>{if(foe.hp>foe.max*.35)foe.hp-=foe.max*.06})}
+  return false
+ }
  talk(e){
   const {g}=this,{p}=g
   this.face(e,p);e.pause=g.time()+5
   let line=random()<.42?this.remark(e):null
+  if(p.completed?.includes(e.i)&&random()<.55)line=any(after[e.i])
   if(!line&&random()<.3)line=this.rumour(e.i)
   line??=e.lines[e.turn++%e.lines.length]
   this.say(e,line,5.4);g.sound('page')
@@ -219,11 +241,19 @@ export class LivingWorld{
  }
  act(e,dt){
   const {g}=this,now=g.time(),{p}=g,near=hypot(p.x-e.x,p.z-e.z)
+  if(e.tow){
+   const d=hypot(e.tow.x-e.x,e.tow.z-e.z)
+   // A cart that falls behind catches up while nobody can tell.
+   if(d>9){const s=settle(e.tow.x,e.tow.z-1.5);e.x=s.x;e.z=s.z;return false}
+   if(e.pause>now){this.face(e,p);return false}
+   return this.walk(e,e.tow,d>e.gap+1.2?3.4:1.8,dt,e.gap)
+  }
   if(e.prop)return false
+  if(e.hold)return this.spar(e,dt)
   if(e.escort)return this.follow(e,dt)
   // Danger first. Townsfolk run home and guards hold their ground.
   const foe=g.near().find(b=>b.enemy&&b.active&&!b.wait&&hypot(b.x-e.x,b.z-e.z)<8)
-  if(foe&&!['guard','rover'].includes(e.folk)){
+  if(foe&&!['guard','rover','carter'].includes(e.folk)){
    if(!e.scared){e.scared=true;this.say(e,any(['Look out!','Not again!','Help!']),2.2)}
    const a=atan2(e.x-foe.x,e.z-foe.z);return this.walk(e,settle(e.x+sin(a)*5,e.z+cos(a)*5),4.4,dt)
   }
@@ -267,6 +297,7 @@ export class LivingWorld{
  }
  travel(e,dt){
   const path=route(),n=path.length,{g}=this
+  if(e.wheels&&(e.creak??0)<g.time()&&!(e.rest>g.time())&&!(e.pause>g.time())){e.creak=g.time()+1.15;g.play('wagon',{x:e.x,z:e.z,bus:'ambience',reach:10,gain:.7})}
   if(e.folk==='rover'){
    const foe=g.near().find(b=>b.enemy&&!b.wait&&!b.boss&&!b.elite&&!b.rare&&!b.event&&hypot(b.x-e.x,b.z-e.z)<6)
    if(foe){
@@ -279,10 +310,12 @@ export class LivingWorld{
   }
   const q=path[e.step]
   if(e.rest>g.time())return false
+  // A driver waits for the cart, and stops when something is on the road.
+  if(e.wheels&&g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<9))return false
   if(this.walk(e,q,e.speed,dt,.8)){e.stuck=0;return true}
   if(hypot(q.x-e.x,q.z-e.z)>1.2&&(e.stuck=(e.stuck||0)+dt)<2)return false
   e.stuck=0
-  if(q.town>=0)e.rest=g.time()+(e.folk==='pedlar'?75:18)
+  if(q.town>=0)e.rest=g.time()+(e.stay||(e.folk==='pedlar'?75:18))
   e.step=(e.step+e.dir+n)%n;return true
  }
  // Everyone out of sight moves by arithmetic.
@@ -290,9 +323,10 @@ export class LivingWorld{
   const {g}=this,path=route(),n=path.length
   for(const e of this.travellers){
    if(e.m||e.guest)continue
+   if(e.tow){e.x=e.tow.x;e.z=e.tow.z;e.i=e.tow.i;continue}
    if(e.rest>g.time())continue
    e.progress=(e.progress||0)+dt*e.speed
-   while(e.progress>3.9){e.progress-=3.9;e.step=(e.step+e.dir+n)%n;const q=path[e.step];e.x=q.x;e.z=q.z;if(q.town>=0){e.rest=g.time()+(e.folk==='pedlar'?75:18);break}}
+   while(e.progress>3.9){e.progress-=3.9;e.step=(e.step+e.dir+n)%n;const q=path[e.step];e.x=q.x;e.z=q.z;if(q.town>=0){e.rest=g.time()+(e.stay||(e.folk==='pedlar'?75:18));break}}
    e.i=g.zone(e.x,e.z)
   }
   for(const e of this.folk){
@@ -351,6 +385,11 @@ export class LivingWorld{
    ev.goal='Defend the cart';thing('cart',{name:'Merchant cart'})
    const s=settle(at.x+1.9,at.z),m=g.unit({...s,i,name:any(['Bettany','Joss','Old Rennick','Farida']),cls:7,race:0,folk:'stranded',far:40});m.build=()=>this.dress(m);m.pause=1e9;m.lines=['You came out of nowhere!'];ev.units.push(m);ev.saved=m;this.say(m,'Over here! Help!',12)
    foe(3,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.05,force:.8}))
+  }else if(kind==='stand'){
+   const who=any(rovers.filter(r=>r!==this.guest?.who)),s=settle(at.x,at.z),m=g.unit({...s,i,name:who.name,cls:who.cls,race:who.race,folk:'rover',far:44})
+   ev.goal='Fight beside '+(who.name.startsWith('Ser ')?who.name.split(' ').slice(0,2).join(' '):who.name.split(' ')[0]);m.hold=true;m.lines=who.lines;m.build=()=>makeHero({cls:who.cls,race:who.race,simple:true,gear:{shoulders:{tier:3,rarity:3},chest:{tier:3,rarity:3},weapon:{rarity:3}}});ev.units.push(m);ev.saved=m
+   this.say(m,'A little help? There were only two a minute ago.',9)
+   foe(4,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.15,force:.7}))
   }else if(kind==='star'){
    ev.goal='Reach the star before it cools';const s=thing('star',{name:'Fallen star'});s.poi='folk';s.verb='Touch the ';s.use=()=>ev.foes.some(e=>!e.wait)?g.notify('The Shardlings guard it. Defeat them first.'):this.finish('The star gives up its light.')
    foe(2,()=>({name:'Starborn Shardling',kind:3,factor:1.25,force:.9}));g.play('star',{x:at.x,z:at.z,reach:60,priority:true})
@@ -373,7 +412,7 @@ export class LivingWorld{
   g.sting('event');g.announce(eventNames[kind],ev.goal,3400)
  }
  choose(){
-  const {g}=this,night=g.night()>.6,i=g.zone(g.p.x,g.p.z),pool=[['ambush',4],['lost',2.4],['frenzy',2.4],['duel',g.p.level>=4?1.6:0],['wisp',night?3.4:0],['star',night?(i===3?6:2.4):0]].filter(([k,w])=>w&&k!==this.kind)
+  const {g}=this,night=g.night()>.6,i=g.zone(g.p.x,g.p.z),pool=[['ambush',3.4],['stand',2.6],['lost',2.4],['frenzy',2.4],['duel',g.p.level>=4?1.6:0],['wisp',night?3.4:0],['star',night?(i===3?6:2.4):0]].filter(([k,w])=>w&&k!==this.kind)
   let n=random()*pool.reduce((s,[,w])=>s+w,0);for(const [k,w] of pool){n-=w;if(n<=0)return k}
   return 'ambush'
  }
@@ -393,17 +432,19 @@ export class LivingWorld{
   const ev=this.event,{g}=this
   if(!ev||ev.done)return
   ev.done=true;ev.until=g.time()+9;this.kind=ev.kind
-  const cap=min(g.p.level,g.levelOf(ev.i+1)-1);g.earn(g.needAt(cap)*.13,8+g.levelOf(ev.i)*2)
+  const cap=min(g.p.level,g.levelOf(ev.i+1)-1);g.earn(g.needAt(cap)*.045,8+g.levelOf(ev.i)*2)
   g.loot({level:min(g.p.level+1,g.levelOf(ev.i+1)),rarity:random()<.2?2:1})
   g.p.deeds=(g.p.deeds||0)+1;this.praise=g.time()+420
   g.sting('chapter');g.announce(eventNames[ev.kind]+' · Complete',line,3800)
-  if(ev.saved){ev.saved.pause=1e9;this.say(ev.saved,'I owe you more than I can carry. Take what I can.',7)}
+  if(ev.saved){ev.saved.pause=1e9;ev.until+=4;const thanks=ev.kind==='stand'?'Four! I told you it was four. Next drink is mine.':'I owe you more than I can carry. Take what I can.'
+   // The thanks wait for the banner to clear.
+   g.later(()=>{if(this.event===ev)this.say(ev.saved,thanks,6)},4000)}
   g.save()
  }
  end(quiet=false){
   const ev=this.event,{g}=this
   if(!ev)return
-  if(!ev.done&&!quiet)g.announce(eventNames[ev.kind],{ambush:'The cart escaped without you.',star:'The star has gone cold.',lost:'They found another guide.',frenzy:'The beast has moved on.',wisp:'The light went out.',duel:'The challenger moved on.'}[ev.kind],2600)
+  if(!ev.done&&!quiet)g.announce(eventNames[ev.kind],{ambush:'The cart escaped without you.',star:'The star has gone cold.',lost:'They found another guide.',frenzy:'The beast has moved on.',wisp:'The light went out.',duel:'The challenger moved on.',stand:'They fought their way out alone.'}[ev.kind],2600)
   for(const e of ev.units)g.drop(e)
   this.event=null;this.kind=ev.kind;this.nextEvent=135+random()*125
  }
@@ -412,7 +453,7 @@ export class LivingWorld{
   const ev=this.event
   if(!ev||!e.event)return
   if(e.duel){this.finish('A fair fight. They clap you on the shoulder.');return}
-  if(ev.foes.every(f=>f.wait||f.dead||f.hp<=0)&&['ambush','frenzy'].includes(ev.kind))this.finish(ev.kind==='ambush'?'The road is safe again.':'The herd settles.')
+  if(ev.foes.every(f=>f.wait||f.dead||f.hp<=0)&&['ambush','frenzy','stand'].includes(ev.kind))this.finish(ev.kind==='stand'?'Back to back, and still standing.':ev.kind==='ambush'?'The road is safe again.':'The herd settles.')
  }
  // The loser of a duel yields. Nobody falls.
  yielded(){
@@ -438,7 +479,7 @@ export class LivingWorld{
    return
   }
   // Raiders notice the hero on arrival. Any earlier and they would give up the chase.
-  if(ev.kind==='ambush'&&!ev.roused&&hypot(p.x-ev.x,p.z-ev.z)<19){ev.roused=true;for(const f of ev.foes)f.active=true}
+  if(['ambush','stand'].includes(ev.kind)&&!ev.roused&&hypot(p.x-ev.x,p.z-ev.z)<19){ev.roused=true;for(const f of ev.foes)f.active=true}
   if(ev.wisp?.m&&!ev.done){
    const w=ev.wisp,d=hypot(p.x-w.x,p.z-w.z)
    if(w.to&&hypot(w.to.x-w.x,w.to.z-w.z)>.4){const a=atan2(w.to.x-w.x,w.to.z-w.z),s=min(8*dt,hypot(w.to.x-w.x,w.to.z-w.z));w.x+=sin(a)*s;w.z+=cos(a)*s}

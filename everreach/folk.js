@@ -77,3 +77,18 @@ export const pedlar={name:'Marlo the Pedlar',cls:3,race:2,hail:['Fresh from the 
 // Who speaks in the higher of the two grown voices.
 export const bright=new Set(['Hanne','Wynn','Maeve','Ysolde','Runa','Cassia','Oriel','Zahra','Noor','Amabel','Linnet','Morven','Sable','Aurelie','Sister Vale','Fenna','Mirelle','Hesper','Celestine','Vesna Thorne','Ilmarë','Nerine Vale','Bettany','Farida','Grandmother Ivy','Tilda','Sera','Nym','Ashra','Miriel','Odile'])
 export const strings=['lute','lute','harp','harp','oud','lute','oud','harp']
+
+// Two carts keep the towns supplied. The driver pulls and a guard walks behind.
+export const caravans=[
+ {cart:'Salt cart',driver:{name:'Dessa',cls:3,race:0,lines:['Salt out, lemons back. The bridge toll eats the lemons.','Ulf walks behind so he can say he saw it first.']},guard:{name:'Big Ulf',cls:0,race:4,lines:['If it moves, I look at it. If it bites, I hit it.','Dessa pulls. I tried once. We went in a circle.']}},
+ {cart:'Ore cart',driver:{name:'Ondry',cls:7,race:3,lines:['Heavy going up, heavier going down. Nobody warns you about down.','The smiths buy it all. They never ask how my back is.']},guard:{name:'Marit',cls:1,race:1,lines:['Quiet road. I liked it better when I could hear birds.','Raiders wait for the bend. So do I.']}}]
+// What a town says once its keeper has fallen and its shard is home.
+export const after=[
+ ['The sundial has its light back. I set my whole day by it.','You did that. Right outside our gate.','The wolves went home. I didn’t know they had one.'],
+ ['The seam stopped humming. We all slept for a day.','The kilns are ours again. First batch has your name on it.','Hear that? No breathing under the hill.'],
+ ['The boats are moving! My hands had forgotten the ropes.','No more counting. It is so quiet that I count, to help me sleep.','The ice broke like a plate. Everyone cheered.'],
+ ['One star too many, and then it was yours. Now the map adds up.','Ships come in straight again.','The lens points at the sea at night. Someone waves back.'],
+ ['The wells are sweet again. Drink, it’s on the town.','Three drivers walked in at sunrise. My uncle was whistling.','The gold can stay in the dust. We have rain.'],
+ ['The roots let go of the old gate. I walked through just to do it.','The frogs sang until morning.','Only one heartbeat in the wood now. The right one.'],
+ ['The forge is lit! You can smell it from the ridge.','I washed the ash off my door. It’s blue. I had no idea.','Every hammer in town rang at once. We cried, a bit.'],
+ ['Eight towers, eight lights. I counted them twice.','My shadow is behaving.','The bell rang by itself at dawn. Nobody minded.']]

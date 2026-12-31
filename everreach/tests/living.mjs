@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 globalThis.document??={createElement:()=>({getContext:()=>null,style:{}})}
 const {LivingWorld,placesOf,setPlaces}=await import('../townsfolk.js')
 const {allowed,centres}=await import('../world.js')
-const {people,rovers}=await import('../folk.js')
+const {people,rovers,caravans,after}=await import('../folk.js')
 const zone=(x,z)=>centres.reduce((b,c,i)=>Math.hypot(x-c[0],z-c[1])<Math.hypot(x-centres[b][0],z-centres[b][1])?i:b,0)
 function make(){
  const units=[],log=[],sky={rain:0,kind:'clear'}
@@ -19,7 +19,7 @@ function make(){
 // Every home, workplace and post can be stood on.
 {
  const {w,units}=make()
- assert.equal(w.folk.length,people.flat().length);assert.equal(w.travellers.length,rovers.length+1)
+ assert.equal(w.folk.length,people.flat().length);assert.equal(w.travellers.length,rovers.length+1+caravans.length*3)
  for(const e of units)assert(allowed(e.x,e.z),e.name+' starts on blocked ground')
  for(const e of w.folk)for(const q of placesOf(e.i)){const s=w.stand(q,e);assert(allowed(s.x,s.z),e.name+' cannot stand at '+q.kind)}
 }
@@ -56,6 +56,15 @@ function make(){
  assert.equal(towns.size,8)
  w.trade(m);const gold=g.p.gold;assert(g.panel.includes('Ring'));w.buy(0);assert.equal(g.p.gold,gold-40);w.buy(0);assert.equal(g.p.gold,gold-40)
 }
+// A caravan stays together on the road, and a freed town has something new to say.
+{
+ const {g,w}=make(),cart=w.travellers.find(e=>e.name==='Salt cart'),lead=cart.tow,guard=w.travellers.find(e=>e.tow===cart);for(const e of [cart,lead,guard])e.m={rotation:{y:0},userData:{}}
+ g.p.x=9e3;const from={x:lead.x,z:lead.z}
+ for(let s=0;s<2400;s++){g.t+=.05;for(const e of [lead,cart,guard])w.drive(e,.05);assert(allowed(cart.x,cart.z));if(s>200)assert(Math.hypot(cart.x-lead.x,cart.z-lead.z)<9.5&&Math.hypot(guard.x-cart.x,guard.z-cart.z)<9.5)}
+ assert(Math.hypot(lead.x-from.x,lead.z-from.z)>20,'the caravan never left')
+ assert.equal(after.length,8);g.p.completed=[2];const e=w.folk.find(e=>e.i===2);let fresh=0;for(let k=0;k<60;k++){w.talk(e);if(after[2].includes(e.speech))fresh++}
+ assert(fresh>10)
+}
 // Adventurers join once, stay through a rebuild and leave on time.
 {
  const {g,w}=make(),e=w.travellers[1];w.meet(e);w.join();assert.equal(w.guest,e);assert(e.ally)
@@ -66,7 +75,7 @@ function make(){
  w.stock();w.reset();assert(!w.goods)
 }
 // Every event can be finished, can expire, and leaves nothing behind.
-for(const kind of ['ambush','star','lost','frenzy','wisp','duel'])for(const win of [true,false]){
+for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand'])for(const win of [true,false]){
  const {g,w,units}=make(),before=units.length;let at=null;g.p.z+=28
  for(let k=0;k<40&&!at;k++)at=w.site();assert(at,'no site');w.begin(kind,at);const ev=w.event
  assert(w.banner(0).metres>=0);assert(units.length>before)
@@ -84,4 +93,4 @@ for(const kind of ['ambush','star','lost','frenzy','wisp','duel'])for(const win 
 }
 // Losing a duel never kills.
 {const {g,w}=make();w.begin('duel',w.site()||{x:g.p.x,z:g.p.z});w.event.units[0].use();g.p.hp=3;w.yielded();assert(g.p.hp>=30);assert.equal(w.event,null)}
-console.log('Routines, routes, trade, companions and six events passed')
+console.log('Routines, routes, trade, companions and seven events passed')
