@@ -26,7 +26,7 @@ c.clear();assert.equal(scene.children.length,0)
   for(let k=0;k<300;k++){t+=.05;w.update(.05,t,hero)}
   hero.x=w.herd[0].x+6;hero.z=w.herd[0].z;for(let k=0;k<20;k++){t+=.05;w.update(.05,t,hero)}
   assert.equal(seen.length,before,'a running hero took notes in region '+zone)
-  hero.quick=false;for(let r=0;r<14&&!seen.includes(zone*2);r++){hero.x=w.herd[0].x+w.herd[0].shy+1.5;hero.z=w.herd[0].z;for(let k=0;k<40;k++){t+=.05;w.update(.05,t,hero)}}
+  hero.quick=false;for(let r=0;r<14&&!seen.includes(zone*2);r++){hero.x=w.herd[0].x+24;hero.z=w.herd[0].z;for(let k=0;k<120;k++){t+=.05;w.update(.05,t,hero)}hero.x=w.herd[0].x+wildlife[zone][0].shy*.72+3;hero.z=w.herd[0].z;for(let k=0;k<40;k++){t+=.05;w.update(.05,t,hero)}}
   assert(seen.includes(zone*2),'nobody can watch the animal in region '+zone)
   for(let r=0;r<14&&!seen.includes(zone*2+1);r++){for(let k=0;k<200&&!w.perch;k++){t+=.05;w.update(.05,t,hero)}if(w.perch){hero.x=w.perch.x+8;hero.z=w.perch.z}for(let k=0;k<60;k++){t+=.05;w.update(.05,t,hero)}}
   assert(seen.includes(zone*2+1),'nobody can watch the birds in region '+zone)

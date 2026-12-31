@@ -4,6 +4,7 @@
 // the game through `g`, so combat, loot and saves keep a single source.
 import * as T from './three.js'
 import {Mason,shapes,STONE,WOOD,MOSS,PLAIN} from './mason.js'
+import {clearView} from './world.js'
 const {PI,sin,cos,abs,max,min,hypot,sqrt,atan2,floor}=Math,TAU=PI*2
 const {cube,rock,gem,tube,cone}=shapes
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,f)=>a+(b-a)*f
@@ -35,7 +36,7 @@ function build(scene,done){
     [0,2.6,-62,0x58d9ff,1.35,16],[-13.4,2.2,-52,0xff9d42,1.35,11],[13.4,2.2,-60,0xff9d42,1.35,11],[11,2.4,-45.6,0xff9d42,.9,9],[-11,2.4,-67,0x58d9ff,.9,9],[0,5,-70.4,0xfff0cc,1.25,11]
   ]
   const m=new Mason(lamps,(x,y,z)=>z<-41?[.25,.27,.38]:z<-5.5?[.21,.3,.36]:[.3,.27,.31])
-  const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+  const material=clearView(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
   const add=(origin)=>{const o=m.mesh(material,origin);if(!origin)o.userData.fixed=true;scene.add(o);return o}
   const lights=[]
 
