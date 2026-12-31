@@ -151,7 +151,10 @@
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     box.innerHTML = '<div class="hd-stat-top"><strong></strong><span class="hd-of"></span><b class="hd-pct"></b></div><div class="hd-life"><i class="lived"></i><i class="build"></i><i class="free"></i></div><div class="hd-stat-foot"><span></span><span></span></div>';
-    box.querySelector('strong').textContent = week;
+    // Each character of the week rises into place on arrival, one after another. The figure is
+    // always the true one: nothing counts or scrambles.
+    const strong = box.querySelector('strong');
+    [...week].forEach((ch, n) => { const c = document.createElement('span'); c.className = 'hd-ch'; c.style.setProperty('--i', n); c.textContent = ch; strong.append(c); });
     box.querySelector('.hd-of').textContent = of;
     box.querySelector('.hd-pct').textContent = pct.textContent.trim() + ' lived';
     const bars = box.querySelectorAll('.hd-life i');
@@ -179,11 +182,52 @@
     }
   }
 
+  /* Your life as one day, behind the wheel: the sky there follows the age the time rail shows.
+     Birth is dawn, mid life is noon, the late sixties are golden afternoon, the late seventies
+     are sunset and 95 is night. It reads the rail's own aria-valuenow, so it moves with a drag,
+     a tap, a key or the wheel's own glide, and it writes CSS variables only. */
+  const DAY = [[0, '#8e8fc4', '#f4b49a'], [.1, '#86b3e2', '#f7d4ae'], [.42, '#5f9fe0', '#cde5f6'], [.68, '#7ba5d6', '#f6d29a'], [.8, '#59609c', '#f0956f'], [.9, '#2e3268', '#9a6389'], [1, '#101b3a', '#2a3460']];
+  const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, k) => 'rgb(' + rgbOf(a).map((v, i) => Math.round(v + (rgbOf(b)[i] - v) * k)).join(',') + ')';
+  const watched = new WeakSet();
+  function lifeDay(rail) {
+    const box = rail.closest('.hgx-grid-box');
+    if (!box) return;
+    const max = +rail.getAttribute('aria-valuemax') || 95, t = Math.max(0, Math.min(1, (+rail.getAttribute('aria-valuenow') || 0) / max));
+    let i = 0; while (i < DAY.length - 2 && t > DAY[i + 1][0]) i++;
+    const [t0, top0, low0] = DAY[i], [t1, top1, low1] = DAY[i + 1], k = (t - t0) / ((t1 - t0) || 1);
+    // The sun climbs from the left at birth, is highest at noon and sets on the right by about 82;
+    // the moon takes the night after it.
+    const d = Math.min(1, t / .82), moon = t > .84;
+    const x = moon ? 20 + (t - .84) / .16 * 30 : 10 + d * 80, y = moon ? 16 : 10 + (1 - Math.sin(Math.PI * d)) * 30;
+    box.style.setProperty('--hd-day-top', mix(top0, top1, k));
+    box.style.setProperty('--hd-day-low', mix(low0, low1, k));
+    box.style.setProperty('--hd-day-x', x.toFixed(1));
+    box.style.setProperty('--hd-day-y', y.toFixed(1));
+    box.dataset.hdDay = moon ? 'night' : t > .74 ? 'dusk' : t < .08 ? 'dawn' : 'day';
+  }
+  function lifeSky() {
+    const rail = document.querySelector('#app #hgxRail');
+    if (!rail || watched.has(rail)) return;
+    watched.add(rail);
+    lifeDay(rail);
+    new MutationObserver(() => lifeDay(rail)).observe(rail, {attributes: true, attributeFilter: ['aria-valuenow']});
+  }
+  /* More grains in the glass, each on its own line and pace, landing in a small puff on the heap.
+     They join the glass's own falling grains, so they stop when the glass stops. */
+  function grains() {
+    for (const fall of document.querySelectorAll('#app .hourglass-opening .hg-sand-falling:not([data-grains])')) {
+      fall.dataset.grains = '1';
+      for (let i = 0; i < 8; i++) fall.append(document.createElement('i'));
+      const puff = document.createElement('b'); puff.className = 'hd-puff'; fall.append(puff);
+    }
+  }
+
   // The sky reaches past the title card, so the first card on each page rests on the dunes.
   let sizing = 0;
   function size() {
     sizing = 0;
-    stat(); frost();
+    stat(); frost(); grains(); lifeSky();
     const settings = document.querySelector('.suite-settings-sheet:not([hidden]) .suite-settings-head');
     const opening = document.querySelector('#app .hourglass-opening');
     // Reckoning's count of days sits on the sky too; the next card rests on the dunes below it.

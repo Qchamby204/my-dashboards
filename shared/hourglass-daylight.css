@@ -126,6 +126,23 @@ html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand>sv
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand .hg-sand-fill{fill:var(--hd-sand);}
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand .hg-sand-stream{stroke:var(--hd-sand);}
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand-falling i::before{background:#fff4dc;box-shadow:0 0 4px rgba(255,236,200,.95);}
+/* More grains, each on its own line and pace, spreading a little as they fall and landing
+   in a soft puff on the heap. hourglass-daylight.js adds them to the glass's own four. */
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(n+5){animation-name:hd-grain;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(5){--gx:-3px;animation-duration:1.25s;animation-delay:-.1s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(6){--gx:2.5px;animation-duration:.95s;animation-delay:-.4s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(7){--gx:-1.5px;animation-duration:1.4s;animation-delay:-.7s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(8){--gx:3.5px;animation-duration:1.15s;animation-delay:-.95s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(9){--gx:-4px;animation-duration:1.05s;animation-delay:-.2s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(10){--gx:1px;animation-duration:1.3s;animation-delay:-.55s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(11){--gx:-2px;animation-duration:.9s;animation-delay:-.8s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(12){--gx:4.5px;animation-duration:1.2s;animation-delay:-1.05s;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(2n+5)::before{width:1.5px;height:1.5px;}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling i:nth-child(3n+6)::before{width:2.5px;height:2.5px;}
+@keyframes hd-grain{from{transform:translate(0,-4px);opacity:.2;}15%{opacity:1;}to{transform:translate(var(--gx,0),100%);opacity:.9;}}
+html[data-hourglass-look="daylight"] #app .hourglass-opening .hg-sand-falling .hd-puff{position:absolute;left:calc(50% - 9px);bottom:-3px;width:18px;height:6px;border-radius:50%;background:radial-gradient(ellipse at 50% 60%,rgba(255,236,200,.9),rgba(255,214,160,0) 70%);animation:hd-puff .7s ease-out infinite;}
+@keyframes hd-puff{0%{transform:scale(.4,.6);opacity:.9;}100%{transform:scale(1.5,1);opacity:0;}}
+html[data-hourglass-look="daylight"] #app .hg-sand[data-away] .hg-sand-falling .hd-puff{animation-play-state:paused;}
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand[data-mark="on"] .hg-sand-fill{filter:drop-shadow(0 0 6px rgba(255,214,140,.95));}
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand[data-mark="on"] .hg-sand-fill path{fill:#ffd08a;}
 
@@ -182,10 +199,28 @@ html[data-hourglass-look="daylight"] #app .hd-life i.lived{position:relative;}
 html[data-hourglass-look="daylight"] #app .hd-life i.lived::after{content:"";position:absolute;right:-7px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff7e4;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 0 16px 4px rgba(255,214,150,.85);}
 html[data-hourglass-look="daylight"] #app .hd-life i.lived::before{content:"";position:absolute;right:-15px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;border:2px solid rgba(255,240,210,.8);opacity:0;}
 
-/* The wheel: it turns in front of a sky that runs down to sand, lit from the front. */
-html[data-hourglass-look="daylight"] #app .hgx-grid-box::before{content:"";position:absolute;left:0;right:46px;top:0;bottom:0;border-radius:22px;pointer-events:none;
-  background:radial-gradient(ellipse 70% 30% at 50% 50%,color-mix(in srgb,#fff7e4 70%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--hd-wall-build) 16%,transparent) 0,transparent 42%,transparent 58%,color-mix(in srgb,var(--hgx-lived) 18%,transparent) 100%);}
-html[data-hourglass-look="daylight"][data-atlas-theme="dark"] #app .hgx-grid-box::before{background:radial-gradient(ellipse 70% 30% at 50% 50%,rgba(255,230,190,.1),transparent 72%),linear-gradient(180deg,rgba(127,178,224,.12) 0,transparent 42%,transparent 58%,rgba(244,194,124,.12) 100%);}
+/* The wheel: it turns in front of a sky that runs down to sand, lit from the front. The sky
+   there is your life as one day: hourglass-daylight.js sets its colours and the sun from the
+   age the time rail shows, dawn at birth to night at 95. The sky sits behind the weeks; the sun
+   shines over them as light (a screen blend), so it never hides a week. */
+@property --hd-day-top{syntax:"<color>";inherits:true;initial-value:#5f9fe0;}
+@property --hd-day-low{syntax:"<color>";inherits:true;initial-value:#cde5f6;}
+@property --hd-day-x{syntax:"<number>";inherits:true;initial-value:40;}
+@property --hd-day-y{syntax:"<number>";inherits:true;initial-value:11;}
+html[data-hourglass-look="daylight"] #app .hgx-grid-box{isolation:isolate;}
+html[data-hourglass-look="daylight"] #app .hgx-grid-box::before{content:"";position:absolute;z-index:-1;left:0;right:46px;top:0;bottom:0;border-radius:22px;pointer-events:none;
+  background:radial-gradient(ellipse 70% 30% at 50% 50%,color-mix(in srgb,#fff7e4 60%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--hd-day-top) 46%,transparent) 0,color-mix(in srgb,var(--hd-day-low) 40%,transparent) 34%,transparent 54%,transparent 60%,color-mix(in srgb,var(--hgx-lived) 20%,transparent) 100%);}
+html[data-hourglass-look="daylight"][data-atlas-theme="dark"] #app .hgx-grid-box::before{background:radial-gradient(ellipse 70% 30% at 50% 50%,rgba(255,230,190,.08),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--hd-day-top) 34%,transparent) 0,color-mix(in srgb,var(--hd-day-low) 24%,transparent) 34%,transparent 54%,transparent 60%,rgba(244,194,124,.12) 100%);}
+html[data-hourglass-look="daylight"] #app .hgx-grid-box::after{content:"";position:absolute;z-index:1;mix-blend-mode:screen;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;
+  left:calc((100% - 46px) * var(--hd-day-x) / 100);top:calc(var(--hd-day-y) * 1%);
+  background:radial-gradient(circle at 42% 40%,#fffaf0,#ffe3a8 60%,#ffc977);box-shadow:0 0 26px 12px rgba(255,214,150,.55),0 0 80px 30px rgba(255,214,150,.22);}
+html[data-hourglass-look="daylight"] #app .hgx-grid-box[data-hd-day="dawn"]::after{background:radial-gradient(circle at 42% 40%,#fff4ea,#ffc7a6 60%,#ff9f86);box-shadow:0 0 26px 12px rgba(255,170,140,.5),0 0 80px 30px rgba(255,170,140,.2);}
+html[data-hourglass-look="daylight"] #app .hgx-grid-box[data-hd-day="dusk"]::after{background:radial-gradient(circle at 42% 40%,#fff0d8,#ffb070 60%,#f27a4e);box-shadow:0 0 30px 14px rgba(255,140,90,.55),0 0 90px 34px rgba(255,120,80,.22);}
+html[data-hourglass-look="daylight"] #app .hgx-grid-box[data-hd-day="night"]::after{width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle at 40% 38%,#ffffff,#e4ebfb 70%,#c9d4ef);box-shadow:0 0 22px 8px rgba(210,222,255,.35);}
+@media(prefers-reduced-motion:no-preference){
+  html[data-hourglass-look="daylight"] #app .hgx-grid-box{transition:--hd-day-top .7s ease,--hd-day-low .7s ease,--hd-day-x .7s cubic-bezier(.2,.8,.2,1),--hd-day-y .7s cubic-bezier(.2,.8,.2,1);}
+}
+@media(forced-colors:active){html[data-hourglass-look="daylight"] #app .hgx-grid-box::after{display:none;}}
 /* The time rail: sand for the years lived, sky above, marks as dots, and the age as a sun. */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail-track{width:8px!important;margin-left:-4px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--hd-wall-build) 30%,transparent)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgx-rail-lived{border-radius:999px!important;background:linear-gradient(0deg,var(--hd-wall-deep),var(--hgx-lived))!important;box-shadow:0 0 10px color-mix(in srgb,var(--hgx-lived) 55%,transparent)!important;}
@@ -307,6 +342,9 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] .atlas-
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hourglass-opening h1{animation-delay:.08s;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hourglass-opening p{animation-delay:.16s;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hourglass-title-art{animation:hd-glass-in 1.1s cubic-bezier(.2,.8,.2,1) .12s both;transform-origin:50% 0;}
+  @keyframes hd-ch{from{opacity:0;transform:translateY(.42em);filter:blur(5px);}to{opacity:1;transform:none;filter:none;}}
+  html[data-hourglass-look="daylight"] #app>.hd-stat .hd-ch{display:inline-block;white-space:pre;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-ch{animation:hd-ch .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.28s + var(--i) * 45ms);}
   @keyframes hd-grow{from{transform:scaleX(0);opacity:.4;}to{transform:none;opacity:1;}}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat :is(.hd-stat-top,.hd-stat-foot){animation:hd-up .7s cubic-bezier(.2,.8,.2,1) .24s both;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-life i{animation:hd-grow 1s cubic-bezier(.2,.8,.2,1) .45s both;}
@@ -398,3 +436,15 @@ html.hd-celebrate[data-hourglass-look="daylight"] .hd-sky{filter:brightness(1.14
 }
 @media(forced-colors:active){html[data-hourglass-look="daylight"] :is(.hd-sky,.hd-moment-wash,.hd-moment-sparks){display:none;}}
 @media print{html[data-hourglass-look="daylight"] :is(.hd-sky,.hd-moment){display:none;}}
+
+/* Depth on scroll: as the page scrolls, the dunes move a little slower than the cards, so the
+   sky has depth. The sun and the words on the sky move with the page, so the sun never drifts
+   onto them. The browser drives it from the scroll
+   position itself (a scroll timeline), so it adds no script and no work while the page is still.
+   Browsers without scroll timelines, and reduced motion, keep the sky still. */
+@supports (animation-timeline: scroll()) {
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes hd-depth-hills{to{translate:0 110px;}}
+    html[data-hourglass-look="daylight"] .hd-sky .hd-hills{animation:hd-depth-hills linear both;animation-timeline:scroll(root block);animation-range:0 700px;}
+  }
+}

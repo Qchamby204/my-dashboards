@@ -25,3 +25,5 @@ The Hourglass now opens in the Daylight look Life Ledger, The Forge, Meridian an
 Second pass (same day): your week, share lived and a life bar sit on the sky on Weeks, Reckoning's days count sits on the sky, the wall uses warm sand, sky and sage with soft labels and a small sun for this week, and the ground under the cards is warm sand by day.
 
 Third pass (same day): the wheel sits in front of a sky-to-sand backdrop and is lit from the front, the time rail and its controls are sand and sky pills, the glass has frosted bulbs and a shadow, the life bar marks where you are, Ahead of you is a path of stops, and Reckoning, The Climb and Setup share the same colours and type.
+
+Fourth pass (same day): the sky behind the wheel follows the age the time rail shows, from dawn at birth to night at 95; more grains fall in the glass; the dunes move slower than the cards on scroll; the week number rises in place on arrival.
