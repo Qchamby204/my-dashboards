@@ -25,6 +25,8 @@ import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
 import {lend,plinth} from './studio.js'
+import {picture,hydrate} from './itemart.js'
+import {paintGround,ringMark} from './decals.js'
 import * as T from './three.js'
 import {tend} from './sculpt.js'
 import {castSun,gradeColour,casts} from './sun.js'
@@ -33,7 +35,7 @@ import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=9fc7616afb6f'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=e23f3ec5995a'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -81,7 +83,7 @@ const free=(x,z)=>run?run.crawl?run.crawl.free(x,z):Math.hypot(x,z)<17:allowed(x
 // In a built dungeon, walls block sight. Everywhere else the view is open.
 const sees=(a,b)=>!run?.crawl||run.crawl.clear(a,b)
 const held=()=>talking()||!!run?.crawl?.cine
-function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
+function notify(msg,ms=2400){clearTimeout(toastTime);$('#toast').className='';text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
 // A banner raised during a conversation waits for the end of it, so it never covers the speaker's face.
 let waiting=null,banner=null
 function announce(msg,sub='',ms=2400){
@@ -148,6 +150,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  gradeColour(renderer)
+ paintGround(!!context)
  if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
  resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
@@ -177,7 +180,7 @@ function shadow(m,size=.74){
  }
 }
 function ring(color,r,a=1,solid=false){
- let v=new T.Mesh(solid?blob:geomCircle,new T.MeshBasicMaterial({color,transparent:true,opacity:a,depthWrite:false,side:T.DoubleSide}))
+ let v=ringMark(color,a,solid)||new T.Mesh(solid?blob:geomCircle,new T.MeshBasicMaterial({color,transparent:true,opacity:a,depthWrite:false,side:T.DoubleSide}))
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
@@ -257,7 +260,7 @@ function animateMovie(dt){
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
-const spells=new SpellBatch()
+const spells=new SpellBatch();spells.land=ground
 const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
@@ -750,13 +753,23 @@ function earn(xp,gold=0){
   for(let l=old+1;l<=p.level;l++)for(const g of gainsAt(p,l))gained.push(g.kind==='point'?'Talent point earned':g.kind==='tech'?'Technique: '+g.name:'New skill: '+g.name)
   if(p.level===60)p.xp=0
   if(gained.length)changes=true
-  restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();flash(p,0xffdd7c,3)
+  restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();ascend(1,1.15,2.3,6)
   announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
+// Painted light climbs around the hero: gold for a level, the item's own colour for a fine find.
+function ascend(hue,scale=1,length=1.9,spark=6){
+ if(!model)return
+ const o=new T.Vector3(p.x,ground(p.x,p.z),p.z)
+ spells.event({rise:true,origin:o,target:o,focus:model,hue,spark,scale,start:t,land:t,end:t+length})
+}
+// A find is shown, not just named.
+function found(item){
+ notify('Found '+item.name,3200);const e=$('#toast');e.insertAdjacentHTML('afterbegin',picture(p.cls,item));e.insertAdjacentHTML('beforeend','<small>Open Gear to compare</small>');e.classList.add('withArt','r'+(item.rarity||0));hydrate(e)
+}
 function loot(opts={},quiet=false){
- const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+' · Open Gear to compare',2800);return item
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(item.rarity>2)ascend(item.rarity===4?0:3,.8,1.6,6);if(!offerGear(item)&&!quiet)found(item);return item
 }
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
@@ -1103,12 +1116,12 @@ function victory(){
 function results(){
  if(run.crawl&&run.first){run.crawl.reward();boon();return}
  const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
- dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+(run.omen&&openOmen(p,run.mode,p.maxTier)>run.omen?btn('climb','Try Omen '+(run.omen+1)):'')+'</div>')
+ dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile prize">'+picture(p.cls,item)+'<b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+(run.omen&&openOmen(p,run.mode,p.maxTier)>run.omen?btn('climb','Try Omen '+(run.omen+1)):'')+'</div>');hydrate($('#panel'))
 }
 function boon(){
  const item=mantle(p),worn=p.gear.back===item,n=Math.max(1,p.completed.length)
  display('boon',true)
- html('#boon','<span class="eyebrow">'+(worn?'Worn':'Torn from Cairnmaw’s jaw')+'</span><h2>'+item.name+'</h2><p>'+(worn?'One ray burns. Seven are dark. Each shard you recover will light another.':'The shard has set itself in the broken ring of an old sun.')+'</p><small>Epic cloak · Item level '+item.ilvl+' · +'+n+'% power and health, rising with every shard</small>'+(worn?btn('return','Return to Sunvale','btn'):btn('wear','Put it on','btn')))
+ html('#boon',picture(p.cls,item)+'<span class="eyebrow">'+(worn?'Worn':'Torn from Cairnmaw’s jaw')+'</span><h2>'+item.name+'</h2><p>'+(worn?'One ray burns. Seven are dark. Each shard you recover will light another.':'The shard has set itself in the broken ring of an old sun.')+'</p><small>Epic cloak · Item level '+item.ilvl+' · +'+n+'% power and health, rising with every shard</small>'+(worn?btn('return','Return to Sunvale','btn'):btn('wear','Put it on','btn')));hydrate($('#boon'))
 }
 function wearBoon(){
  const item=mantle(p),j=p.inventory.indexOf(item);if(j<0)return
@@ -1145,10 +1158,17 @@ function floatAt(o,txt,color,y=2){
  let el=doc.createElement('div');el.className='hit'+(txt.startsWith('✦')?' critical':o===p?' ownHit':'');el.style.color=color;el.textContent=txt;$('#labels').append(el)
  effects.push({el,start:t,d:.94,x:o.x+Math.random()-.5,y:ground(o.x,o.z)+y+(o===p?.26:.43),z:o.z})
 }
+// Lay a flat mark along the slope it sits on.
+function layFlat(m){
+ const {x,z}=m.position,w=1.5
+ vec.set(ground(x-w,z)-ground(x+w,z),2*w,ground(x,z-w)-ground(x,z+w)).normalize()
+ m.quaternion.setFromUnitVectors(m.up,vec).multiply(flatTurn)
+}
+const flatTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
 function flash(o,color,r,from){
  let m=from?new T.Mesh(new T.SphereGeometry(.104,10,8),new T.MeshBasicMaterial({color})):ring(color,1)
  const b=new T.Vector3(o.x,ground(o.x,o.z)+(from?1.25:.14),o.z)
- m.position.copy(b);scene.add(m)
+ m.position.copy(b);if(!from)layFlat(m);scene.add(m)
  effects.push({m,b,r,start:t,d:from?.18:.42,a:from?new T.Vector3(from.x,ground(from.x,from.z)+1.55,from.z):null})
 }
 function project(el,x,y,z){
@@ -1310,6 +1330,7 @@ function enemyAI(e,dt){
   if(a===2){
    e.safe=ring(0x42fcbd,2.7,.88);e.safe.position.set(p.x,ground(p.x,p.z)+.19,p.z);scene.add(e.safe)
   }
+  layFlat(e.zone);if(e.safe)layFlat(e.safe)
   scene.add(e.zone);e.resolve=t+(a===3?1.55:2.35);cue(e.m,2,(e.resolve-t)/.48)
   feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:!!e.m?.userData.rig?.beast,boss:!!e.boss,name:e.name,pattern:e.pattern,length:e.resolve-t})
  }
@@ -1538,7 +1559,7 @@ function guideTick(){
  const heard=!$('#bark').hidden
  if(offer&&heard)offerUntil=Math.max(offerUntil,t+4)
  display('gain',!!offer&&!heard)
- if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line='<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line)}}
+ if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line=picture(p.cls,offer)+'<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line);hydrate($('#gain'))}}
  const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2,busy:!!target||t<aggro})
  if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
  text('#coach',lessonText(hint,keyboard))
@@ -1749,7 +1770,7 @@ function loop(now){
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level);motes.update(dt,t,climate,camera,model.position,here(),level)
   grass?.update(t,camera,model.position,here(),level,climate.report.wind,[p,...near.filter(e=>e.m&&!e.wait&&!e.dead&&(e.enemy||e.ally||e.folk)&&dist(e,p)<16).slice(0,5)],calm())
-  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level})}
+  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level,camera})}
  }else{applyLight(null);grass?.hide();critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)

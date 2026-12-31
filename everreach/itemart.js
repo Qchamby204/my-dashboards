@@ -46,6 +46,12 @@ function dyeTile(img,tile,[metal,cloth,trim,glow]){
  }
  ctx.putImageData(im,0,0);return c.toDataURL('image/webp',.92)
 }
+const arms=[8,9,10,11,12,13,14,12,15],places=['head','shoulders','chest','hands','waist','legs','feet','back']
+export const tileOf=(cls,slot)=>slot==='weapon'?arms[cls]:places.indexOf(slot)
+// One finished icon for a message or a button. It paints itself in once the sheet has loaded.
+export function picture(cls,item,rim){
+ return '<span class="find r'+(item.rarity||0)+'"><i'+(item.slot==='weapon'&&item.rarity===4?' style="background-position:'+tileOf(cls,'weapon')%4*100/3+'% '+Math.floor(tileOf(cls,'weapon')/4)*100/3+'%"':artMark(cls,item,tileOf(cls,item.slot)))+'></i></span>'
+}
 // Marks an icon for dyeing. hydrate() paints it once it is on the page.
 export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12].join()+'"'
 export function hydrate(root){

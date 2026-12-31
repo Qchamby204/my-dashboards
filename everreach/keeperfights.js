@@ -1,6 +1,7 @@
 // The seven keepers beyond Sunvale fight in their own way. A move is a list of
 // beats. Each beat paints a shape on the ground, waits, then lands. Every move
 // can be walked out of, and tests/keepers.mjs checks that.
+import {zoneSkin,edgeSkin} from './decals.js'
 import * as T from './three.js'
 import {keepers} from './lore.js'
 import {slamLead} from './motion.js'
@@ -61,27 +62,28 @@ export const fights=[null,
 // A shape laid over the ground. A second skin fills it as the blow approaches.
 function paint(s,color,ground){
  const group=new T.Group(),grid=(N,M,at)=>{
-  const pos=[],index=[]
-  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const [x,z]=at(i/N,j/M);pos.push(x,ground(x,z)+.14,z)}
+  const pos=[],index=[],uv=[]
+  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const [x,z]=at(i/N,j/M);pos.push(x,ground(x,z)+.14,z);uv.push(i/N,j/M)}
   for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;index.push(a,b,a+1,a+1,b,b+1)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(index);return g
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);return g
  }
- const skin=(g,opacity,tone=color)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:tone,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;group.add(m);return m}
+ const skin=(g,opacity,tone=color,art=null)=>{const m=new T.Mesh(g,art||new T.MeshBasicMaterial({color:tone,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;group.add(m);return m}
  let body,edges,rows,cols
  if(s.kind==='lane'){
   const P=(f,q)=>[s.x+sin(s.a)*f+cos(s.a)*q,s.z+cos(s.a)*f-sin(s.a)*q]
   rows=ceil(s.len/.8);cols=2;body=(i,j)=>P(i*s.len,(j*2-1)*s.w)
-  edges=[-1,1].map(e=>[rows,1,(i,j)=>P(i*s.len,e*(s.w-j*.13))])
+  edges=[-1,1].map(e=>[rows,1,(i,j)=>P(i*s.len,e*(s.w+.05-j*.2))])
  }else{
   const A=v=>s.a-s.half+v*s.half*2,P=(r,v)=>[s.x+sin(A(v))*r,s.z+cos(A(v))*r]
   rows=max(2,ceil((s.r1-s.r0)/.9));cols=max(s.half<PI?6:20,ceil(s.half*2*s.r1/1.1));body=(i,j)=>P(s.r0+i*(s.r1-s.r0),j)
-  edges=[[1,cols,(i,j)=>P(s.r1-i*.14,j)]]
+  edges=[[1,cols,(i,j)=>P(s.r1+.05-i*.2,j)]]
   if(s.r0)edges.push([1,cols,(i,j)=>P(s.r0+i*.14,j)])
   if(s.half<PI)for(const e of [0,1])edges.push([rows,1,(i,j)=>{const [x,z]=P(i*s.r1,e),w=A(e);return [x+(e?-1:1)*cos(w)*j*.14,z-(e?-1:1)*sin(w)*j*.14]}])
  }
- skin(grid(rows,cols,body),.24);const fill=skin(grid(rows,cols,body),.3);for(const q of edges)skin(grid(...q),.95)
+ const level={value:0},wash=zoneSkin(color,level,s.kind==='lane'?s.w*2:s.half*2*s.r1*.6)
+ skin(grid(rows,cols,body),.24,color,wash);const fill=wash?null:skin(grid(rows,cols,body),.3);for(const q of edges)skin(grid(...q),.95,color,edgeSkin(color)).renderOrder=1
  if(s.safe){const {x,z,r}=s.safe;for(const [N,f,o] of [[2,(i,j)=>[x+sin(j*PI*2)*r*i,z+cos(j*PI*2)*r*i],.62],[1,(i,j)=>[x+sin(j*PI*2)*(r-i*.2),z+cos(j*PI*2)*(r-i*.2)],1]]){const m=skin(grid(N,24,f),o,0x42fcbd);m.position.y=.05;m.renderOrder=2}}
- group.fill=q=>fill.geometry.setDrawRange(0,Math.round(min(1,max(0,q))*rows)*cols*6)
+ group.fill=q=>wash?level.value=min(1,max(0,q)):fill.geometry.setDrawRange(0,Math.round(min(1,max(0,q))*rows)*cols*6)
  group.fill(0);return group
 }
 const gap=(a,b)=>hypot(a.x-b.x,a.z-b.z)
