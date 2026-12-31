@@ -88,6 +88,8 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
   summon(name,count,seconds), pets(), petStrike(pet,foe,amount), mend(share)
   mark(field)                      create and return a visible circle with remove()
 */
+// A resource that fades between fights stops here, so the next fight never starts from nothing.
+export const resting=.4
 export class Fight{
  constructor(host){this.host=host;this.fields=[];this.m={};this.rules=[];this.reset()}
  reset(){
@@ -100,7 +102,7 @@ export class Fight{
   const {kit,m,rules}=gather(this.host.p,extra),fresh=this.kit!==kit
   Object.assign(this,{kit,m,rules})
   // Another specialization starts clean. Recharges stay.
-  if(fresh){this.clear();this.res=kit.res.start||0;this.buffs=[];this.hots=[];this.free={};this.boost={};this.filled=false;this.shield=0;this.sevenEnd=0;this.storm=null;this.cool.clear();this.count.clear()}
+  if(fresh){this.clear();this.res=kit.res.start??kit.res.max*resting;this.buffs=[];this.hots=[];this.free={};this.boost={};this.filled=false;this.shield=0;this.sevenEnd=0;this.storm=null;this.cool.clear();this.count.clear()}
   this.res=Math.min(this.res,kit.res.max)
  }
  get max(){return this.kit.res.max}
@@ -374,7 +376,7 @@ export class Fight{
  tick(dt,busy){
   const h=this.host,t=h.t,r=this.kit.res
   if(r.regen)this.gain((r.regen+this.v('regen'))*dt)
-  else if(!busy&&r.decay)this.gain(-r.decay*dt)
+  else if(!busy&&r.decay){const rest=r.max*resting;if(this.res>rest)this.res=Math.max(rest,this.res-r.decay*dt)}
   if(this.lowNext){this.lowNext=false;this.fire('low')}
   if(this.buffs.length)this.buffs=this.buffs.filter(b=>b.end>t)
   if(this.shield&&this.shieldEnd<=t)this.shield=0
