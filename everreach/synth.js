@@ -379,6 +379,36 @@ export const effects={
   const f=70+8*r(),a=throat(2,u=>f*(1.1+.9*hump(u,1,.5)-.4*u),u=>330+640*hump(u,1,.8),r,{rasp:1.3,growl:.6,rate:31,q:2.4,breath:.75,envelope:u=>min(1,u/.07)*pow(1-u,.8)})
   return drive(add(a,draw(2,t=>sin(TAU*43*t)*hump(t,2)),.35),1.8)
  },
+ // The seven keepers beyond Sunvale each have a voice of their own.
+ keep1:r=>{ // A stag's bugle, then three grunts.
+  const a=seconds(3);add(a,throat(1.9,u=>210+430*hump(min(1,u*1.25),1,.6),u=>900+500*hump(u,1),r,{rasp:.12,growl:.18,rate:33,q:5,breath:.12,envelope:u=>min(1,u/.16)*pow(1-u,.5)}))
+  for(let i=0;i<3;i++)add(a,throat(.3,u=>96-24*u,u=>420,r,{rasp:.9,growl:.6,rate:30,breath:.4}),1.1,1.85+i*.33)
+  return a
+ },
+ keep2:r=>{ // Ice under strain, with something breathing behind it.
+  const a=throat(2.8,u=>41+9*sin(u*5),u=>210+130*hump(u,1),r,{rasp:.7,growl:.9,rate:11,q:2.6,breath:.6,envelope:u=>hump(u,1,.6)});add(a,effects.iceCreak(r),.7,.2);add(a,effects.iceCreak(r),.5,1.1)
+  return add(a,shape(high(white(2.8,r),3800),t=>hump(t,2.8,2)),.16)
+ },
+ keep3:r=>{ // Wings, and a cry that falls through a chord.
+  const a=shape(band(pink(2.6,r),t=>300+140*sin(TAU*9*t),1.6),t=>hump(t,1.6,.8)*(.35+.65*sin(TAU*4.5*t)**2))
+  ;[82,79,75,70].forEach((n,i)=>{let p=0;add(a,draw(1.5,t=>{p+=TAU*hz(n)*(1.03-.05*t+.006*sin(TAU*7*t))/RATE;return hump(t,1.5,.7)*(sin(p)+.3*sin(2.01*p)+.18*sin(3.98*p))}),.3,.12+i*.2)})
+  return a
+ },
+ keep4:r=>{ // A lion: one long roar and the short ones that follow.
+  const a=seconds(3.3);[[0,1.5,1],[1.5,.5,.8],[2.05,.42,.62],[2.55,.36,.45]].forEach(([at,n,g])=>add(a,throat(n,u=>92+70*hump(u,1,.6),u=>380+420*hump(u,1,.7),r,{rasp:1.5,growl:.75,rate:26,q:2.1,breath:.9,envelope:u=>min(1,u/.12)*pow(1-u,.6)}),g,at))
+  return drive(a,1.5)
+ },
+ keep5:r=>{ // Timber bending round a sigh.
+  const a=seconds(2.9);add(a,effects.doorCreak(r),.9);add(a,effects.doorCreak(r),.6,.9)
+  add(a,throat(2.6,u=>172*(1.15-.4*u),u=>620+500*hump(u,1),r,{rasp:.1,q:6,breath:.5,envelope:u=>hump(u,1,1.2)}),1.5,.2);return add(a,crackle(2.4,34,r,300,1500,.008),.6,.2)
+ },
+ keep6:r=>{ // A furnace drawing breath, then letting it go.
+  const a=shape(band(pink(3.2,r),t=>t<1.1?260+900*t:1250-420*(t-1.1),.8),t=>t<1.1?pow(t/1.1,2)*.6:exp(-(t-1.1)*1.3));add(a,metal(92,2,r,5),.5,1.05)
+  return drive(add(a,throat(2,u=>38+6*sin(u*9),u=>180,r,{rasp:.5,growl:.9,rate:17,breath:.3}),.9,1.1),1.4)
+ },
+ keep7:r=>{ // A bull, close, in a stone hall.
+  const n=2.7,a=throat(n,u=>74+46*hump(min(1,u*1.4),1,.7)-10*u,u=>300+300*hump(u,1,.7),r,{rasp:.5,growl:.35,rate:23,q:3,breath:.35,envelope:u=>min(1,u/.1)*pow(1-u,.55)}),b=seconds(n);add(b,a);add(b,a.slice(),.34,.19);return drive(add(b,a.slice(),.16,.41),1.7)
+ },
  // Scenery and weather
  thunder:r=>{
   const n=5.2,a=low(pink(n,r),t=>90+900*exp(-t*2.4)),bumps=[[0,1],[.32,.7],[.9,.85],[1.7,.5],[2.6,.42],[3.4,.2]]
@@ -426,7 +456,7 @@ export const effects={
  heart:r=>{const a=drum(.55,74,48,.03,.07,.05,r);return add(a,drum(.3,66,44,.03,.06,.03,r),.7,.21)},
  stomp:r=>add(thud(.7,44,r,.8),crackle(.5,40,r,300,1500,.008),.35,.03)
 }
-export const variants={talk0:4,talk1:5,talk2:5,talk3:4,tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bird0:3,bird1:3,bird2:2,bird3:3,crystal:3,thunder:2,thunderNear:1,roar:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
+export const variants={talk0:4,talk1:5,talk2:5,talk3:4,tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bird0:3,bird1:3,bird2:2,bird3:3,crystal:3,thunder:2,thunderNear:1,roar:1,keep1:1,keep2:1,keep3:1,keep4:1,keep5:1,keep6:1,keep7:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
 
 // --- Looping beds ---
 export const beds={

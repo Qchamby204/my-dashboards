@@ -224,7 +224,7 @@ export class LivingWorld{
   if(e.folk==='bard'){
    const h=this.g.hour(),c=this.goalFor(e)
    e.playing=!moving&&!!c&&between(h,17.4,22.4)&&e.arrived===c&&!this.g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<14)
-   if(e.playing)this.g.perform('r'+e.i,strings[e.i],e.x,e.z)
+   if(e.playing)this.g.perform(['r'+e.i,'t'+e.i],strings[e.i],e.x,e.z)
   }
   const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
   return moving

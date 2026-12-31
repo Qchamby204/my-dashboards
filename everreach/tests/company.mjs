@@ -24,6 +24,14 @@ ward=mate;mate.hp=5;dismiss(mate);assert.equal(ward,null);second.hp=5;mendAlly(1
 hurtAlly(foe,second,1e6);assert(second.down);assert.equal(chooseFoe(foe,p,friends,t),p);settle();aggro=0
 for(let i=0;i<60;i++)step();assert(!second.down&&second.hp>0)
 befriend({name:'nobody'},false);assert(friends.includes(second))
+// Orders trade one danger for another, and a tank can step in for a friend.
+player(0,60);settle();second.down=0;const pal=unit({x:p.x+12,z:p.z,i:here(),ally:'Damage',field:true,name:'Pal',cls:4,race:0});updateNear();foe=foeAt(14,0);foe.foe=pal
+const blow=o=>{plan=o;pal.hp=pal.max;hurtAlly(foe,pal,100);return pal.max-pal.hp}
+assert(blow('Gather')<blow('Focus'));const mendBy=o=>{plan=o;pal.hp=1;mendAlly(100,false,pal);return pal.hp};assert(mendBy('Gather')>mendBy('Focus'))
+plan='Focus';ui='play';castLock=0;rescueAt=0;rescue(pal);assert.equal(chooseFoe(foe,p,friends,t),p);assert(blow('Focus')<=50)
+for(let i=0;i<10;i++)step();assert(dist(p,pal)<6,'the tank did not arrive');const at=rescueAt;rescue(pal);assert.equal(rescueAt,at)
+for(const o of ['Spread','Gather','Focus']){plan=o;for(let i=0;i<25;i++){pal.hp=pal.max;p.hp=st.maxHp;step()}assert(!pal.down)}
+dismiss(pal);settle()
 // Gear changes keep summoned allies. A new specialization starts clean.
 player(2,60);settle();fight.host.summon('Packmate',2,20);const wolves=friends.filter(f=>f.leaves).length;assert.equal(wolves,2);gearChanged();assert.equal(friends.filter(f=>f.leaves).length,2)
 fight.free[2]=true;fight.addBuff('x','haste',.3,20);p.spec=1;gearChanged();assert(!fight.free[2]&&!fight.buffs.length&&!friends.some(f=>f.leaves))

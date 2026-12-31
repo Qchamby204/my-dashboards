@@ -56,6 +56,7 @@
 #party{position:absolute;left:var(--L);display:grid;gap:4px;width:138px;pointer-events:none}
 #party button{pointer-events:auto;position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:26px;padding:3px 8px 6px;border:1px solid #d9b56a66;border-radius:5px;background:#081426d9;color:#fff4d9;font:600 12px/1.2 Inter;text-align:left}
 #party button:after{content:'';position:absolute;inset:-3px 0}
+#party .order{border-style:dashed;padding:4px 8px;background:#12233bd9}
 #party small{font-size:10px;color:#b9cbe0;font-weight:500}
 #party i{position:absolute;left:0;bottom:0;height:3px;background:#5fdc8a;border-radius:0 2px 2px 5px;transition:width .2s}
 #party .low i{background:#ff8b5e}

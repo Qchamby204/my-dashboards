@@ -213,11 +213,18 @@ export class Tale{
   if(type==='choice')this.h.speak(e,o.name,pages(o.ask),o.picks)
  }
  ward(at,o){const w=this.h.unit({...at,i:this.i,ally:'Ward',tale:true,...o});this.foes.push(w);return w}
- // Foes appear where they can walk straight in, never behind a building.
+ // Open ground r away with nothing solid in between, so whatever arrives there can always reach its goal.
  beside(e,r){
-  const c=this.h.centre(this.i),first=this.h.random()*6.28;let a=first
-  for(let k=0;k<16;k++){a=first+k*2.4;if(this.h.way({x:e.x+Math.sin(a)*r,z:e.z+Math.cos(a)*r},{x:e.x+Math.sin(a)*2,z:e.z+Math.cos(a)*2}))break}
-  return [e.x-c.x+Math.sin(a)*r,e.z-c.z+Math.cos(a)*r]
+  const c=this.h.centre(this.i),turn=this.h.random()*6.28;let at
+  for(let k=0;k<24;k++){const a=turn+k*.785,d=r*(1-Math.floor(k/8)*.25);at={x:e.x+Math.sin(a)*d,z:e.z+Math.cos(a)*d};if(this.h.clear(at,e))break}
+  return [at.x-c.x,at.z-c.z]
+ }
+ // A foe that has not come closer for a while is caught on something. Bring it to the fight.
+ unstick(e){
+  const goal=e.foe||e.prey||this.h.p,d=this.h.dist(e,goal),t=this.h.t
+  if(!e.active||e.dead||e.wait||e.zone||d<5.5||!(d>=(e.nearest??1e9)-.5)){e.nearest=d;e.gained=t;return}
+  if(t<e.gained+5)return
+  const v=this.h.spot(this.i,...this.beside(goal,5));e.x=v.x;e.z=v.z;e.nearest=null;e.gained=t;this.h.pulse(e,'#ff9a6b',2.5)
  }
  gone(e){this.h.drop(e);this.props=this.props.filter(a=>a!==e)}
  lit(){let n=0;for(const e of this.props)if(e.j<9&&e.j===n&&e.turn===0)n++;return n}
@@ -265,6 +272,7 @@ export class Tale{
   }
   if(type==='align'){const n=this.lit();for(const e of this.props)if(e.j<9){e.lit=e.j<=n;h.face(e,e.face,e.lit)}else h.face(e,0,n>=o.at.length)}
   if(on?.type==='race'&&t>on.end)return this.retry(o.fail)
+  for(const f of this.foes)if(f.enemy&&!f.rival)this.unstick(f)
   if(on?.type==='defend'){
    if(h.dist(p,on.w)>34)return this.retry('You left '+on.w.name.toLowerCase()+' behind. Try again.')
    const left=this.foes.some(f=>f.enemy&&!f.dead&&!f.wait)
