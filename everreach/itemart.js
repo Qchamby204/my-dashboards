@@ -1,12 +1,23 @@
 // Dyes the painted equipment pictures to match what the hero is actually wearing.
 import {finery} from './models.js'
-import {sheet,repaint} from './dyes.js'
-const size=168,done=new Map()
-let art=null,asked=false
-const waiting=[]
-function dyeTile(tile,colours){
+import {sheet,repaint,redye} from './dyes.js'
+const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),art={},asked=new Set()
+let waiting=[]
+// The sheet an item is drawn on. It follows bodyFor() in figures.js, so the bag shows the armour
+// the hero will wear. Sets with their own sculpt keep their own colours, the rest are dyed.
+const sets={1:'wayfarer',2:'copperthorn',6:'wildroot'}
+export function sheetFor(cls,tile,tier){
+ if(tile>7)return 'items'
+ const own=sets[tier]||(tier===3&&robed.has(cls)?'winterglass':tier===5&&plated.has(cls)?'sunlion':'')
+ return own?'items-'+own:plated.has(cls)?'items':robed.has(cls)?'items-robe':'items-leather'
+}
+function dyeTile(name,tile,colours){
  const c=document.createElement('canvas');c.width=c.height=size
- repaint(c.getContext('2d',{willReadFrequently:true}),art,tile,0,colours,false,size);return c.toDataURL('image/webp',.92)
+ const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4
+ if(name==='items')repaint(ctx,img,tile,0,colours,false,size)
+ else if(name==='items-robe'||name==='items-leather')redye(ctx,img,tile,name==='items-leather',colours,size)
+ else{ctx.imageSmoothingQuality='high';ctx.drawImage(img,tile%4*k,Math.floor(tile/4)*k,k,k,0,0,size,size)}
+ return c.toDataURL('image/webp',.92)
 }
 const arms=[8,9,10,11,12,13,14,12,15],places=['head','shoulders','chest','hands','waist','legs','feet','back']
 export const tileOf=(cls,slot)=>slot==='weapon'?arms[cls]:places.indexOf(slot)
@@ -18,11 +29,19 @@ export function picture(cls,item,rim){
 export const artMark=(cls,item,tile)=>' data-dye="'+[cls,tile,item.tier||0,item.rarity||0,Math.round((item.level||60)/12)*12].join()+'"'
 export function hydrate(root){
  if(typeof Image==='undefined')return
- const go=()=>root.querySelectorAll?.('i[data-dye]').forEach(e=>{
-  const key=e.dataset.dye;let url=done.get(key)
-  if(!url){const [cls,tile,tier,rarity,level]=key.split(',').map(Number);url=dyeTile(tile,finery(cls,{tier,rarity,level}));if(done.size>160)done.clear();done.set(key,url)}
+ let short=false
+ root.querySelectorAll?.('i[data-dye]').forEach(e=>{
+  const key=e.dataset.dye,[cls,tile,tier,rarity,level]=key.split(',').map(Number);let url=done.get(key)
+  if(!url){
+   const name=sheetFor(cls,tile,tier)
+   if(!art[name]){
+    short=true
+    if(!asked.has(name)){asked.add(name);sheet(name+'.webp').then(img=>{art[name]=img;const now=waiting;waiting=[];for(const r of new Set(now))hydrate(r)})}
+    return
+   }
+   url=dyeTile(name,tile,finery(cls,{tier,rarity,level}));if(done.size>160)done.clear();done.set(key,url)
+  }
   e.style.background='url('+url+') center/100% 100%';delete e.dataset.dye
  })
- if(art)return go()
- waiting.push(go);if(!asked){asked=true;sheet('items.webp').then(img=>{art=img;for(const f of waiting.splice(0))f()})}
+ if(short)waiting.push(root)
 }
