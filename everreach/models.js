@@ -1411,6 +1411,8 @@ export function makeBeast(kind=0,region=0,boss=false,name=''){
   };
   const root=copy(mould.root),f={};
   for(const [k,v] of Object.entries(mould.rig))f[k]=Array.isArray(v)?v.map(n=>n.isObject3D?twin.get(n):Object.fromEntries(Object.entries(n).map(([a,b])=>[a,twin.get(b)]))):v?.isObject3D?twin.get(v):v;
+  // The mould has already been posed. Each animal keeps its own stride.
+  for(const k of ['flow','lastTime','gait','beat'])delete f[k];
   Object.defineProperty(root.userData,'rig',{value:f});
   animateModel(root,0,false,0);
   struck(root);

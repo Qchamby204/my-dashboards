@@ -210,14 +210,14 @@ function animatePreview(dt){
 }
 function animateMovie(dt){
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
- camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false)
+ camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
 const spells=new SpellBatch()
 const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
 const rollTime=.52,rollSafe=.38,rollRest=2.4
-let rollAt=-9,rollDir=0
+let rollAt=-9,rollDir=0,rollCast=0
 const evading=()=>t-rollAt<rollSafe
 const rollReady=()=>t-rollAt>=rollRest
 function dodge(){
@@ -225,13 +225,19 @@ function dodge(){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
  rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
- rollAt=t;approach=false;queued=0;hitTime=0;p.angle=rollDir
+ rollAt=t;approach=false;queued=rollCast=0;hitTime=0;p.angle=rollDir
  model.rotation.y=rollDir;model.userData.dance=null
- // A swing that has not landed is given up. Arrows and spells in flight carry on.
- for(let i=impacts.length-1;i>=0;i--)if(impacts[i].source===p&&t<impacts[i].event.land-impacts[i].event.flight){impacts[i].event.end=t-.1;impacts.splice(i,1)}
+ // A swing that has not landed is given up, and its skill is ready again.
+ // Arrows and spells in flight carry on.
+ for(let i=impacts.length-1;i>=0;i--){
+  const {source,event,action}=impacts[i]
+  if(source!==p||t>=event.land-event.flight)continue
+  if(action>0)cooldown[action]=castLock=0
+  event.end=t-.1;impacts.splice(i,1)
+ }
  feel.emit('roll',{x:p.x,z:p.z,cls:p.cls})
 }
-let fallTime=0, streak=0, lastCrit=false
+let fallTime=0, lastCrit=false
 function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
  const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
@@ -319,7 +325,11 @@ function advanceCombat(){
   resolve()
   feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
   if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
-  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far:action===2?1.5:.9})
+  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite){
+   // Never knock an enemy out of the hero's own reach.
+   const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
+   if(far>.05)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far})
+  }
   if(death||ui!=='play'||screen)return
  }
 }
@@ -338,18 +348,21 @@ function retire(e){
 function playerAttack(foe,action){
  attack(p,foe,action,()=>{
   strike(foe,action===1?2.1:action===2?3.1:1,!!action)
+  // Splash rolls its own luck. The main blow decides how the hit feels.
+  const crit=lastCrit
   if(action===2)for(const other of near){
    if(!other.enemy||!other.m||other.wait||other===foe||dist(other,foe)>=(p.cls===8?9:5))continue
    const point=other.m.position.clone();point.y+=1
    spells.event({origin:point,target:point,action:2,start:t,land:t,end:t+.37,scale:.56,hue:p.cls,height:1,weak:true})
    wound(other.m,t,1.3,.05);strike(other,1.7,true)
   }
+  lastCrit=crit
  })
 }
 
 function clearUnits(){
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;streak=0
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;rollCast=0
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -702,7 +715,6 @@ function strike(e,mul,skill=false){
  if(skill&&p.cls===4){if(p.spec)e.afraid=t+2.5;else {e.burn=t+4;e.dot=t+1}}
  if(skill&&p.cls===0&&mul>2.4)e.afraid=t+2
  lastCrit=crit
- if(crit||skill)streak=t+.18
  floatAt(e,(crit?'✦ ':'')+dmg,crit?'#ffdf62':skill?'#adefff':'#fff',e.boss?3.9:1.85)
  sound(skill?2:1);hurt(e,dmg)
 }
@@ -712,6 +724,8 @@ function heal(value,show=true){
 }
 function cast(k){
  if(ui!=='play'||screen||death||cooldown[k]>t||p.level<unlock[k]||((k===1||k===2)&&castLock>t))return
+ // A blow asked for in the middle of a roll follows as the hero stands.
+ if((k===1||k===2)&&t-rollAt<rollTime){rollCast=k;return}
  if(k===0){
   if(target&&!target.wait){approach=true;return}
   let e=nearestEnemy();if(e)select(e);else notify('Move closer to an enemy.');return
@@ -920,6 +934,8 @@ function stepPlay(dt){
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
  const rolling=t-rollAt<rollTime
+ if(!rolling&&rollCast){const k=rollCast;rollCast=0;cast(k)}
+ if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
   move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
@@ -981,7 +997,7 @@ function stepPlay(dt){
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  camera.position.set(cx+ax,cy,cz+az)
- tremor.apply(camera,t)
+ if(!calm())tremor.apply(camera,t)
  camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67,p.z-Math.cos(yaw)*1.9+az*.35)
 }
 function labels(){
@@ -1204,6 +1220,8 @@ function updateStick(e){
  const b=$('#stick').getBoundingClientRect(),r=b.width*.37,dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2,d=Math.max(r,Math.hypot(dx,dy))
  stick.x=dx/d;stick.z=dy/d;$('#stick i').style.transform='translate('+stick.x*r+'px,'+stick.z*r+'px)'
 }
+// A second thumb does not always produce a click while the first holds the stick.
+$('#dodge').onpointerdown=()=>dodge()
 $('#stick').onpointerdown=e=>{stickId=e.pointerId;e.currentTarget.setPointerCapture(stickId);updateStick(e)}
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{

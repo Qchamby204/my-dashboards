@@ -109,4 +109,13 @@ for(const simple of [false,true]){
   }
   for(let kind=0;kind<5;kind++)verify(makeBeast(kind,kind,!simple),'beast '+kind+' boss '+!simple)
 }
+{
+  // Animals of one litter share vertices, never a stride.
+  const pack=[0,1,2,3].map(i=>{const m=makeBeast(0,0);m.position.x=i*3;return m})
+  assert.equal(new Set(pack.map(m=>m.userData.rig.flow)).size,4)
+  for(const m of pack)pose(m,5,true)
+  const start=pack.map(m=>m.userData.rig.flow.phase)
+  for(let i=1;i<=60;i++)for(const m of pack){m.position.z+=3.4/60;pose(m,5+i/60,true)}
+  pack.forEach((m,i)=>{const gone=m.userData.rig.flow.phase-start[i];assert.ok(gone>9&&gone<14,'pack stride '+gone)})
+}
 console.log('Motion passed for 9 classes and 5 creature types at both detail levels,',samples,'attack frames')
