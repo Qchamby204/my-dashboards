@@ -518,7 +518,7 @@ export function buildSunvale(kit,p){
   roundhouse(16,12.6,-2.08,1.02,{door:0x9e3527});walls(16,12.6,-2.08,6.7,4.5);
   roundhouse(-20.5,-8.5,1.3,.94,{door:0x9e3527});walls(-20.5,-8.5,1.3,4.5,6.7);
   roundhouse(22.5,-9.2,-1.1,1.12,{tall:.5});walls(22.5,-9.2,-1.1,6.7,6.7);
-  roundhouse(17,27,-2.35,1.2,{tall:1.1,sign:'inn',door:0x2f7a4a});walls(17,27,-2.35,6.6,8.8);
+  roundhouse(17,27,-2.35,1.2,{tall:1.1,sign:'inn',door:0x2f7a4a});walls(17,27,-2.35,9.6,7.4);
   roundhouse(-16.8,25.6,2.35,1.05,{sign:'forge'});walls(-16.8,25.6,2.35,6.7,6.7);
   mill(CX-31,CZ+13,[...p.slice(0,6),p[6],p[7],p[8]]);
   dovecote(-6.4,-18);
