@@ -9,8 +9,7 @@ import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
 import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
-const TOWN='models/town.glb?v=9773ac8e2f0d'
-export const WILD='models/wild.glb?v=c3a79f598951'
+export const TOWN='models/town.glb?v=9773ac8e2f0d',WILD='models/wild.glb?v=c3a79f598951'
 
 // The Dawn Oak stands over the whole town and shows from every road into it.
 const GIANT=[-292,50]
@@ -19,7 +18,7 @@ const rnd=()=>{seed=seed+0x6D2B79F5|0;let v=Math.imul(seed^seed>>>15,1|seed);v=v
 
 // A house on a two metre grid. W runs along the front, D goes back from it.
 // The door faces the way the house is turned.
-function house(j,h,x,z,a,o={}){
+export function house(j,h,x,z,a,o={}){
  const {W=6,D=6,floors=2,s=1.12,ridge='z',stone=1,door=0,roof='Gold',wall='#fff3dc',shutter='#7fa8c9',chimney=[1,-1],vines=1,plain=false}=o
  const c=cos(a),d=sin(a),y=max(...[-1,1].flatMap(i=>[-1,1].map(k=>h(x+(i*W/2*c+k*D/2*d)*s,z+(k*D/2*c-i*W/2*d)*s))))-.04
  j.frame(x,y,z,a,s);j.swap={RoundTiles:'RoundTiles'+roof};j.eave=y+floors*3*s
@@ -27,9 +26,9 @@ function house(j,h,x,z,a,o={}){
  for(const [k,[r,len,off]] of side.entries()){
   const n=len/2,put=(name,i,f,q={})=>{const u=-len/2+1+i*2;j.put(name,cos(r)*u+sin(r)*off,f*3,-sin(r)*u+cos(r)*off,r,q)}
   for(let i=0;i<n;i++){
-   put('Wall_UnevenBrick_Straight',i,-1,{shade:.8,skip:'WoodTrim'})
+   put('Wall_UnevenBrick_Straight',i,-1,{shade:.8,skip:'WoodTrim',tint:o.rock})
    for(let f=0;f<floors;f++){
-    const rock=f<stone,tint=rock?undefined:wall,front=k===0,entry=front&&!f&&i===door,edge=i===0?'L':i===n-1?'R':''
+    const rock=f<stone,tint=rock?o.rock:wall,front=k===0,entry=front&&!f&&i===door,edge=i===0?'L':i===n-1?'R':''
     if(entry){
      put(rock?'Wall_UnevenBrick_Door_Round':'Wall_Plaster_Door_Round',i,f,{tint});put(rock?'DoorFrame_Round_Brick':'DoorFrame_Round_WoodDark',i,f)
      const u=-len/2+1+i*2;j.put(o.leaf||'Door_4_Round',u-.51,0,D/2-.06,0,{tint:o.doorTint});continue
@@ -37,7 +36,7 @@ function house(j,h,x,z,a,o={}){
     const open=(i+f+k)%2===(n>2?0:k%2)||front&&n<4
     if(open){
      const wide=!(k>1&&f===0)
-     if(rock)put(wide?'Wall_UnevenBrick_Window_Wide_Round':'Wall_UnevenBrick_Window_Thin_Round',i,f)
+     if(rock)put(wide?'Wall_UnevenBrick_Window_Wide_Round':'Wall_UnevenBrick_Window_Thin_Round',i,f,{tint})
      else if(f)put('Wall_Plaster_Window_Wide_Flat2',i,f,{tint})
      else put(wide?'Wall_Plaster_Window_Wide_Round':'Wall_Plaster_Window_Thin_Round',i,f,{tint})
      if(f&&!rock){put('Window_Wide_Flat1',i,f);if(front||k>1&&i%2)put('WindowShutters_Wide_Flat_Open',i,f,{tint:shutter})}
@@ -58,7 +57,7 @@ function house(j,h,x,z,a,o={}){
  return {top,y,s,W,D}
 }
 // Goods stacked beside a wall: barrels, crates, sacks. Kept inside the house collider.
-function stack(j,h,x,z,a,list){
+export function stack(j,h,x,z,a,list){
  j.eave=null
  for(const [name,u,v,r=0,o] of list){const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);j.frame(X,h(X,Z)-.02,Z,a);j.put(name,0,o?.y||0,0,r,o)}
 }
@@ -74,7 +73,7 @@ function lantern(j,h,x,z,a,lamps,s=1.2){
   for(let i=0;i<6;i++){const t=i*TAU/6;j.lathe('Gold',sin(t)*.19,2.28,w+cos(t)*.19,[[0,.022],[.53,.022]],{sides:3})}
  }
 }
-function glow(j,x,y,z,r){j.lathe('Flame',x,y-r,z,[[0,0],[r*.4,r],[r*1.8,r],[r*2.4,0]],{sides:6})}
+export function glow(j,x,y,z,r){j.lathe('Flame',x,y-r,z,[[0,0],[r*.4,r],[r*1.8,r],[r*2.4,0]],{sides:6})}
 
 function town(j,h,lamps){
  const [CX,CZ]=[-270,90],at=(u,v)=>[CX+u,CZ+v]
@@ -264,10 +263,12 @@ export function sunDial(){
  const ridge=new T.ExtrudeGeometry(rim,{depth:.56,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1,curveSegments:8});ridge.translate(0,0,-.28)
  const ray=long=>{const s=new T.Shape();s.moveTo(-.42,0);s.quadraticCurveTo(-.2,.5,0,long);s.quadraticCurveTo(.2,.5,.42,0);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.2,bevelSegments:1,curveSegments:3});g.translate(0,r1+.08,-.03);return g}
  const rays=[ray(1.9),ray(1.15)],gem=new T.OctahedronGeometry(.3);gem.scale(.62,1,.62);gem.translate(0,3.02,0)
+ // Plate, ridge and ray are one piece, so a plate costs two draws.
+ const whole=rays.map(ray=>{const g=new T.BufferGeometry(),all=[body,ridge,ray];for(const n of ['position','normal'])g.setAttribute(n,new T.Float32BufferAttribute(all.flatMap(q=>[...q.attributes[n].array]),3));return g})
  const group=new T.Group(),plates=[],make=()=>new T.MeshStandardMaterial({color:0xffb83a,metalness:.72,roughness:.34})
  for(let i=0;i<8;i++){
   const g=new T.Group(),bronze=make(),crystal=new T.MeshStandardMaterial({color:0x24435c,roughness:.12,metalness:0,emissive:0x000000})
-  for(const q of [body,ridge,rays[i%2]]){const m=new T.Mesh(q,bronze);m.layers.enable(CASTER);g.add(m)}
+  const m=new T.Mesh(whole[i%2],bronze);m.layers.enable(CASTER);g.add(m)
   g.add(new T.Mesh(gem,crystal));g.rotation.z=-(i+.5)*TAU/8;g.position.set(sin((i+.5)*TAU/8)*.12,cos((i+.5)*TAU/8)*.12,.05*sin(i*7));g.rotation.x=.05*sin(i*5)
   group.add(g);plates.push({bronze,crystal})
  }
@@ -311,7 +312,7 @@ function pave(kit,h,road){
 }
 
 // Two materials and one ornament the kit does not have: gilding, lamp flame and the eight-rayed sun of Sunvale.
-function forge(kit){
+export function forge(kit){
  // Windows are dim by day and burn gold after dark.
  const glass=kit.materials.get('WindowGlass'),was=glass.onBeforeCompile
  glass.onBeforeCompile=(s,r)=>{was.call(glass,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=.45+2.6*nightGlow;')}
@@ -341,7 +342,7 @@ export async function raiseSunvale(scene,{height,road,planted}){
  {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
   for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
  for(const [n,[kind,x,z,s]] of planted.entries()){
-  if(kind==='bloom'&&n%7||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
+  if(kind==='bloom'&&n%12||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
   if(kind==='great')Object.assign(q,{kind:pick(['TwistedTree_1','TwistedTree_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
@@ -352,5 +353,5 @@ export async function raiseSunvale(scene,{height,road,planted}){
   spots.push(q)
  }
  const grove=new Grove(wild,group,spots);scene.add(group)
- return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera.position,level)}}
+ return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera,level)}}
 }

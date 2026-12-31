@@ -70,7 +70,7 @@ function outfit(kit){
    // Dark at the root, deep in the shaft and pale at the tip. Each face takes its own share of light.
    float rise=vCut.y+(vein-.5)*.5;
    diffuseColor.rgb=mix(hue*hue*.22+vec3(.012,.01,.02),hue*.82,smoothstep(-.05,.6,rise));
-   diffuseColor.rgb=mix(diffuseColor.rgb,mix(hue,vec3(1.),.62),smoothstep(.72,1.12,rise));
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(hue*1.15,vec3(1.,.9,.72),.34),smoothstep(.72,1.12,rise));
    diffuseColor.rgb*=.66+.62*vCut.x;diffuseColor.rgb+=hue*(1.-smoothstep(.01,.09,crack))*.34;`).replace('#include <opaque_fragment>',`
    float rim=1.-abs(dot(normalize(vViewPosition),normal));outgoingLight+=hue*(rim*rim*.38+.10+.30*nightGlow*smoothstep(.1,.9,vCut.y));
    #include <opaque_fragment>`)})
