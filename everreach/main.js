@@ -1241,6 +1241,15 @@ function drawResource(){
 }
 // Companions and anyone under protection. A healer taps a name to choose who is mended first.
 let partyText=''
+// The left column stacks from the objective down, so no card ever covers another.
+function stackCards(){
+ let above=$('#objective')
+ if(!above?.offsetHeight)return
+ for(const id of ['#event','#bark','#gain','#party']){
+  const el=$(id);if(!el||el.hidden||!el.offsetHeight)continue
+  el.style.top=above.offsetTop+above.offsetHeight+6+'px';above=el
+ }
+}
 function tickParty(){
  const list=allies(),h=list.map((f,j)=>{
   const share=f.down?0:f.hp/f.max
@@ -1249,7 +1258,7 @@ function tickParty(){
  let el=$('#party');if(!el){if(!list.length)return;$('#hud').insertAdjacentHTML('beforeend','<div id="party"></div>');el=$('#party')}
  if(!el?.style)return
  if(h!==partyText){partyText=h;html('#party',h)}
- const above=$($('#gain')?.hidden===false?'#gain':'#objective');el.style.top=above.offsetTop+above.offsetHeight+6+'px'
+
 }
 let boonText=''
 function tickResource(){
@@ -1301,8 +1310,8 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
- tickResource();tickParty()
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
+ tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
@@ -1498,7 +1507,7 @@ function labels(){
    placed.push({x:sx,y:sy,w});continue
   }
   const len=Math.max(talking?105:45,e.name.length*3.3+18)
-  if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
+  if((innerHeight>innerWidth&&Y<300&&X-len<innerWidth*.68)||(Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e)

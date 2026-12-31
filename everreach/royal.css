@@ -290,3 +290,7 @@ body{-webkit-touch-callout:none}
 @media(orientation:portrait){#notice{top:39%;font-size:22px}}
 .lefty #dodge{right:auto;left:calc(var(--L) + var(--ab)*3.56)}
 #combat .ability:nth-child(2):after{inset:-3px}
+
+/* Short messages sit in the clear band below the cards, never over the objective. */
+@media(orientation:portrait){#toast{top:calc(var(--T) + 330px);width:max-content;max-width:min(300px,76vw);padding:7px 14px}}
+#game:has(#play.letter) #toast{display:none}
