@@ -34,9 +34,11 @@ export function attachShadow(model,size=.74,ground){
   if(!rig)return
   const parts=[]
   rig.traverse(o=>{
-    if(o.isMesh&&!o.isSprite&&!o.material.transparent&&o.geometry?.attributes.position)parts.push(profile(o))
+    if(o.isMesh&&!o.isSprite&&!o.material.transparent&&o.geometry?.attributes.position)parts.push(o)
   })
   if(!parts.length)return
+  // Measured the first time the shadow is drawn. While the sun casts real ones, that is never.
+  let measured=false
   const boss=size>1.47, detailed=rig.userData.detail===2
   const rows=detailed?44:26,slots=4,capacity=rows*slots
   const left=new Float32Array(capacity),right=new Float32Array(capacity),used=new Uint8Array(rows)
@@ -178,6 +180,7 @@ export function attachShadow(model,size=.74,ground){
     }
     if(shadow.visible&&time>=last&&time-last<(distance>13?.094:distance>7?.052:.013))return
     shadow.visible=true;last=time
+    if(!measured){measured=true;for(let i=0;i<parts.length;i++)parts[i]=profile(parts[i])}
     model.updateWorldMatrix(true,true)
     const m=model.matrixWorld.elements
     x=m[12];y=m[13];z=m[14]

@@ -55,8 +55,10 @@ export const ready=url=>here.get(url)||null
 async function load(url){
  const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url)])
  if(!res.ok)throw new Error('status '+res.status)
- const file=await loader.parseAsync(await res.arrayBuffer(),'')
- return prepare(file,url)
+ const file=await loader.parseAsync(await res.arrayBuffer(),''),asset=prepare(file,url)
+ // Let the graphics chip take it in before anyone wears it. Nobody waits long: the frames may be stopped.
+ if(tending)await Promise.race([new Promise(done=>{warm(asset.scene);jobs.push(done)}),new Promise(done=>setTimeout(done,900))])
+ return asset
 }
 
 // Exported so that a test can hand in a parsed file.
@@ -219,8 +221,28 @@ export function spawn(asset,{scale=1,height=0,moves=null}={}){
  return root
 }
 
-// One picture a frame, so a new arrival never causes a stutter.
-export function tend(renderer){
- if(!queue.length||!renderer.initTexture)return
- renderer.initTexture(queue.shift())
+// Pictures are sent and materials made ready a little each frame, before they are seen,
+// so a new arrival never causes a stutter.
+const jobs=[],known=new WeakMap();let tending=false
+export function warm(root){
+ root.traverse(o=>{
+  if(!o.material||!o.isMesh&&!o.isPoints)return
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){
+   const kind=(o.isSkinnedMesh?1:0)+(o.isInstancedMesh?2:0)+(o.instanceColor?4:0),had=known.get(m)??new Set();if(had.has(kind))continue
+   had.add(kind);known.set(m,had);jobs.push(o)
+  }
+ })
+}
+export function tend(renderer,scene,camera){
+ tending=true
+ if(queue.length&&renderer.initTexture)renderer.initTexture(queue.shift())
+ if(!jobs.length)return
+ const from=performance.now()
+ do{
+  const o=jobs[0]
+  // Whoever waits for a model waits for its pictures too.
+  if(typeof o==='function'){if(queue.length)return;jobs.shift();o();continue}
+  jobs.shift()
+  if(renderer.compile&&camera&&o.material&&!o.material.isShaderMaterial){const kids=o.children;o.children=[];try{renderer.compile(o,camera,scene)}finally{o.children=kids}}
+ }while(jobs.length&&performance.now()-from<1.5)
 }
