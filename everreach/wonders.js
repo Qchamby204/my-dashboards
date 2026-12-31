@@ -3,7 +3,7 @@
 // was left behind. world.js bakes them into its sector buffers. Metres from the
 // region's centre. The entrance faces the town.
 const {PI,sin,cos,abs,max,min,atan2,hypot}=Math,TAU=PI*2
-const cream=0xffedc6,oak=0x673524,plank=0x9a6238,pitch=0x33232c,gold=0xffbb40,brass=0xc47a2d,slate=0x313b56,copper=0xd0673a,patina=0x4fa58c,bone=0xf3e6cf,ice=0xc9f1ff
+export const cream=0xffedc6,oak=0x673524,plank=0x9a6238,pitch=0x33232c,gold=0xffbb40,brass=0xc47a2d,slate=0x313b56,copper=0xd0673a,patina=0x4fa58c,bone=0xf3e6cf,ice=0xc9f1ff
 export const wonders=[
  {u:74,v:62,r:6.4,name:'The Quiet Mill',verb:'Read the flour ledger',seen:'Mill sails stand still above the trees. Nobody has worked them in years.',inside:'A table laid for two. Only one chair has been pulled out.',
   read:'“Sold: nothing. Ground: enough for one loaf, in case she comes by the road tonight.” The same line fills every page, four hundred nights of it.',end:'The last page only says: “Two loaves.”'},
@@ -31,10 +31,10 @@ export function wonderSpot(k,centre){
 }
 export const wonderAt=(k,[cx,cz])=>({x:cx+wonders[k].u,z:cz+wonders[k].v})
 
-export function buildWonder(kit,k,p,[CX,CZ]){
- const {height,select,block,shadow,box,part,line,turn,face,blade,lancet,pennant,foliage,lamplight,shapes,setLod,setFabric,mix}=kit,{cube,oct,rock,tube,spike}=shapes
- const {u,v,r:R}=wonders[k],x=CX+u,z=CZ+v,y=height(x,z),face_=atan2(-u,-v),a=face_-(k===2?PI/2:0),c=cos(a),d=sin(a),stone=p[4],flag=p[5]
- let seed=4877*k+59
+// A chisel for anything that stands on its own ground: x, y, z is its middle and
+// a its turn. It bakes no state of its own. gates.js uses it too.
+export function carver(kit,x,y,z,a,seed){
+ const {select,block,box,part,line,turn,face,lamplight,shapes}=kit,{oct,rock,tube}=shapes,c=cos(a),d=sin(a)
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),range=(q,w)=>q+(w-q)*rnd()
  select(x,z)
  // m is right, h up, n toward the entrance.
@@ -64,6 +64,13 @@ export function buildWonder(kit,k,p,[CX,CZ]){
  const candle=(m,h,n,s=1)=>{part(tube,...at(m,h+.12*s,n),.07*s,.26*s,.07*s,cream);gem(m,h+.34*s,n,.05*s,.13*s,.05*s,0xffd27a,2.4);glow(m,h+.4*s,n,.42*s)}
  const table=(m,n,w,l,h=.86,color=plank)=>{b(m,h,n,w,.12,l,color,64);for(const e of [-1,1])for(const f of [-1,1])b(m+e*w*.42,h/2,n+f*l*.4,.12,h,.12,oak,64)}
  const crate=(m,n,s,h=0,ry=0)=>{b(m,h+s/2,n,s,s,s,plank,64,0,0,1,ry);b(m,h+s/2,n,s*1.04,s*.14,s*1.04,oak,64,0,0,1,ry)}
+ return {rnd,range,at,b,rod,gem,lump,spin,quad,both,stop,glow,shell,candle,table,crate}
+}
+
+export function buildWonder(kit,k,p,[CX,CZ]){
+ const {height,select,block,shadow,box,part,line,turn,face,blade,lancet,pennant,foliage,lamplight,shapes,setLod,setFabric,mix}=kit,{cube,oct,rock,tube,spike}=shapes
+ const {u,v,r:R}=wonders[k],x=CX+u,z=CZ+v,y=height(x,z),face_=atan2(-u,-v),a=face_-(k===2?PI/2:0),c=cos(a),d=sin(a),stone=p[4],flag=p[5]
+ const {rnd,range,at,b,rod,gem,lump,spin,quad,both,stop,glow,shell,candle,table,crate}=carver(kit,x,y,z,a,4877*k+59)
  // Paving, worn at the edges, and a path of stones toward the town.
  for(let q=0;q<46;q++){const w=q*2.4,s=sqrtish(q/46)*(R-.4);b(sin(w)*s,.03,cos(w)*s,range(1.1,1.7),.12,range(1,1.5),mix(stone,p[7],range(.15,.5)),0,0,0,range(.9,1.1),q)}
  for(let q=0;q<7;q++){const s=R+1.1+q*1.35,o=.5*sin(q*2.1);k===2?b(s-2,.02,-o,1.1,.12,1.3,mix(stone,p[7],.35),0,0,0,1,q):b(o,.02,s,range(1.1,1.6),.12,range(.8,1.1),mix(stone,p[7],.35),0,0,0,1,q)}
