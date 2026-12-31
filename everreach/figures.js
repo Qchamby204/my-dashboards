@@ -28,14 +28,22 @@ export const bodies={
  'recruit-warrior-w':'models/recruit-warrior-w.glb?v=214f1d3e8100',
  'recruit-warrior':'models/recruit-warrior.glb?v=7dfa8062a0ff',
  'warrior-plate':'models/warrior-plate.glb?v=897085f8661a',
+ 'warrior-plate-w':'models/warrior-plate-w.glb?v=87d9ea5ce8c6',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=5111b34ef4dd',
+ 'warrior-sunlion-w':'models/warrior-sunlion-w.glb?v=6c121c2ba897',
  'warrior-cinder':'models/warrior-cinder.glb?v=740759a67c4c',
- 'mage-winterglass':'models/mage-winterglass.glb?v=93d34a3f05c3',
+ 'warrior-cinder-w':'models/warrior-cinder-w.glb?v=f8dd3f46e282',
+ 'mage-winterglass':'models/mage-winterglass.glb?v=1daea679cc02',
+ 'mage-winterglass-w':'models/mage-winterglass-w.glb?v=9adad57bd1f3',
  'robe-fine':'models/robe-fine.glb?v=57e318ffa373',
+ 'robe-fine-w':'models/robe-fine-w.glb?v=77a3af4521c2',
  'leather-fine':'models/leather-fine.glb?v=8178028ed97a',
- 'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
+ 'leather-fine-w':'models/leather-fine-w.glb?v=051d2e4f4cdd',
+ 'set-wayfarer':'models/set-wayfarer.glb?v=814e398d15a5',
+ 'set-wayfarer-w':'models/set-wayfarer-w.glb?v=28869ee343e3',
  'set-copperthorn':'models/set-copperthorn.glb?v=a95d40cdcef8',
  'set-wildroot':'models/set-wildroot.glb?v=0e04de21e893',
+ 'set-wildroot-w':'models/set-wildroot-w.glb?v=4878aac07f15',
  'head-human':'models/head-human.glb?v=36f2484568a9',
  'head-highelf':'models/head-highelf.glb?v=8d8c31a370c8',
  'head-darkelf':'models/head-darkelf.glb?v=254aef876cc6',
@@ -64,15 +72,20 @@ export const bodies={
  'head-dragonkin-w':'models/head-dragonkin-w.glb?v=85b898325c35',
  'head-fellborn-w':'models/head-fellborn-w.glb?v=a815c9210538',
  'head-auralin-w':'models/head-auralin-w.glb?v=07bb04c14950',
- 'set-wayfarer-w':'models/set-wayfarer-w.glb?v=a5587f65dc40',
  'set-astral':'models/set-astral.glb?v=1b0b62586194',
+ 'set-astral-w':'models/set-astral-w.glb?v=107a431b6265',
  'set-firstlight':'models/set-firstlight.glb?v=ec8c67af53e9',
+ 'set-firstlight-w':'models/set-firstlight-w.glb?v=f8ba9767b749',
  'set-sunlion-robe':'models/set-sunlion-robe.glb?v=514eb3f6e4c8',
+ 'set-sunlion-robe-w':'models/set-sunlion-robe-w.glb?v=3a635661425c',
  'set-sunlion-leather':'models/set-sunlion-leather.glb?v=25ca3bb0812a',
+ 'set-sunlion-leather-w':'models/set-sunlion-leather-w.glb?v=dbbc43e27c28',
  'set-cinder-robe':'models/set-cinder-robe.glb?v=88bd5cb0f848',
  'set-cinder-leather':'models/set-cinder-leather.glb?v=ace87aa8f3ad',
  'set-winterglass-plate':'models/set-winterglass-plate.glb?v=b4a11ed2c802',
+ 'set-winterglass-plate-w':'models/set-winterglass-plate-w.glb?v=34b8f0b461df',
  'set-winterglass-leather':'models/set-winterglass-leather.glb?v=2078048098af',
+ 'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=63804b2d26fd',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
  // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
  'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=18697aee6469',
@@ -131,7 +144,7 @@ const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
 const helmed=new Set(['recruit-rogue','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
-const masked=new Set(['set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
+const masked=new Set(['set-wayfarer','set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.

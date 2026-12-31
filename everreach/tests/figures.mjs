@@ -6,7 +6,8 @@ const root=new URL('../',import.meta.url),JOINTS=['hips','torso','head','cape',.
 for(const [name,url] of Object.entries(bodies)){
  const file=new URL(url.split('?')[0],root),b=readFileSync(file),g=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString())
  const arms=name.startsWith('arms'),head=name.startsWith('head'),names=g.skins[0].joints.map(i=>g.nodes[i].name)
- assert.deepEqual([...names].sort(),(arms?['handL','handR']:JOINTS).sort(),name+' joints')
+ assert.deepEqual(names.filter(n=>!/^grip[LR]$/.test(n)).sort(),(arms?['handL','handR']:JOINTS).sort(),name+' joints')
+ const grips=names.filter(n=>/^grip/.test(n)).length;assert.ok(grips===0||grips===2&&!arms&&!head,name+' grips with both hands')
  assert.equal(g.materials.length,1,name+' is one draw')
  const tris=[0,1,2].map(k=>g.meshes.filter(m=>k?m.name.endsWith('_lod'+k):!/_lod/.test(m.name)).reduce((n,m)=>n+m.primitives.reduce((n,p)=>n+g.accessors[p.indices].count/3,0),0))
  assert.ok(tris[0]<=(arms?7500:head?6000:22000),name+' has '+tris[0]+' triangles');assert.ok(tris[1]>0&&tris[1]<tris[0]*.85,name+' has lighter copies')

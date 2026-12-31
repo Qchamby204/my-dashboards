@@ -68,9 +68,19 @@ if robe or cf.get('tails'):
     for i,nm in enumerate(names):
         g=o.vertex_groups.new(name=nm)
         for v in np.nonzero(W_[:,i]>.004)[0]:g.add([int(v)],float(W_[v,i]),'REPLACE')
+# a mantle hanging down the back is the shoulders' business, not the arms'
+if cf.get('mantle'):
+    gs={g.index:g for g in o.vertex_groups};tg=o.vertex_groups['torso']
+    for v in np.nonzero(c[:,1]>cf['mantle'])[0]:
+        v=int(v);f_=min(1,(c[v,1]-cf['mantle'])/.04);t_=0;own=0
+        for g in list(o.data.vertices[v].groups):
+            nm=gs[g.group].name
+            if nm[:3] in('arm','elb','han'):t_+=g.weight*f_;gs[g.group].add([v],g.weight*(1-f_),'REPLACE')
+            elif nm=='torso':own=g.weight
+        if t_:tg.add([v],own+t_,'REPLACE')
 # a helm or mask that belongs to the set turns with the head
 if kept:
-    x,y,z=c.T;w=np.clip((z-kept[0])/.06,0,1)*np.where(z>kept[2],np.abs(x)<.62,(np.abs(x)<kept[1])&(y<.13));w=w*w*(3-2*w)
+    x,y,z=c.T;w=np.clip((z-kept[0])/.06,0,1)*np.where(z>kept[2],np.abs(x)<.62,(np.abs(x)<kept[1])&(y<(kept[3] if len(kept)>3 else .13)));w=w*w*(3-2*w)*((z<kept[4]) if len(kept)>4 else 1)
     gs={g.index:g for g in o.vertex_groups};hd=o.vertex_groups.new(name='head')
     for v in np.nonzero(w>.004)[0]:
         for g in list(o.data.vertices[int(v)].groups):gs[g.group].add([int(v)],g.weight*(1-float(w[v])),'REPLACE')
