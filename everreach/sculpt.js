@@ -11,6 +11,7 @@
 //  play(name,{fade,once,speed,at})   step(dt)   joint(name)   far(metres,level)
 import * as T from './three.js'
 import {lightShader} from './light.js'
+import {CASTER} from './sun.js'
 
 const assets=new Map(),here=new Map(),queue=[]
 let tools=null
@@ -63,7 +64,7 @@ export function prepare(file,url=''){
   o.geometry.userData.shared=true
   if(!dressed.has(o.material))dressed.set(o.material,finish(o.material))
   o.material=dressed.get(o.material)
-  o.castShadow=o.receiveShadow=true
+  o.layers.enable(CASTER)
   // Lighter copies are named after the full one: Body, Body_lod1, Body_lod2.
   o.userData.lod=+(o.userData.lod??o.name.match(/_lod(\d)$/i)?.[1]??0)
   if(!steps.includes(o.userData.lod))steps.push(o.userData.lod)

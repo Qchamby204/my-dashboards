@@ -25,6 +25,8 @@ import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
 import {tend} from './sculpt.js'
+import {castSun,gradeColour,casts} from './sun.js'
+import {skyMood} from './light.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
@@ -142,6 +144,7 @@ function init3d(){
  const context=world.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
+ gradeColour(renderer)
  camera=new T.PerspectiveCamera(54,1,.11,420)
  resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
@@ -161,7 +164,7 @@ function remove(m){
 }
 function shadow(m,size=.74){
  let sh=new T.Mesh(blob,sharedShadow);sh.scale.set(size,size*.84,1);sh.rotation.x=-Math.PI/2;sh.position.y=.055;sh.userData.shadow=true;m.add(sh)
- if(!preview)attachShadow(m,size,ground)
+ casts(m);if(!preview)attachShadow(m,size,ground)
  if(typeof Image!=='undefined'&&!sharedShadow.map){
   const c=doc.createElement('canvas');c.width=c.height=96
   const g=c.getContext('2d'),fade=g.createRadialGradient(48,48,0,48,48,48)
@@ -644,7 +647,7 @@ function showUnit(e){
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
  if(e.elite)e.m.scale.multiplyScalar(1.27)
- if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88)
+ if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88);else casts(e.m)
  e.m.rotation.y=e.wander?Math.PI:e.v
  if(e.folk&&!e.prop)e.m.rotation.y=e.turnTo??e.v
  else if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
@@ -1758,13 +1761,16 @@ function loop(now){
   if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level})}
  }else{applyLight(null);critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
- model?.userData.castShadowAt?.(t)
- if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0?dist(e,p):99)
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
- if(chat)headshot()
  tend(renderer)
+ // Outdoors the sun throws every shadow. Indoors, and on a struggling phone, each figure draws its own.
+ const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field})
+ model?.userData.castShadowAt?.(t,lit?99:0)
+ if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0&&!lit?dist(e,p):99)
+ if(!run)scene.userData.mirror?.(renderer,ui==='create'?0:here())
+ if(chat)headshot()
  renderer.render(scene,camera)
  if(renderer instanceof SoftwareRenderer&&spells.mesh.visible)spells.software(renderer)
  if(ui==='play')labels()

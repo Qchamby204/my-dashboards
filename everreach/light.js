@@ -1,25 +1,43 @@
 // One mobile-friendly light shared by all lit surfaces. Select the strongest
 // nearby cast and shade vertices, without another shadow or screen pass.
-import {Vector4,Vector3,Color} from './three.js'
+import {Vector4,Vector3,Color,Matrix4} from './three.js'
 // Daylight multiplies every lit surface. Lamps and spells add to it afterwards.
 export const dayTint=new Vector3(1,1,1),nightGlow={value:0}
 export const lampSpots=Array.from({length:5},()=>new Vector4())
 export const skyMood={tint:new Vector3(1,1,1),stars:0,cover:0,aurora:0,meteors:0,flash:0,fog:0}
+// Filled in by sun.js. view turns camera space into the sun's own space, in metres.
+export const sunlight={map:{value:null},view:{value:new Matrix4()},texel:{value:1/1536},on:{value:0},glow:{value:new Vector3(0,0,-1)},haze:{value:0}}
 const energy=new Vector4(),source=new Vector3(),colour=new Color()
 export function illuminate(x,y,z,hue,power){
  if(power<=0){energy.w=0;return}
  source.set(x,y,z);colour.set(hue)
  energy.set(colour.r,colour.g,colour.b,power)
 }
+const sunCode=`uniform vec3 dayTint,sunGlow;uniform float nightGlow,sunTexel,sunOn,sunHaze;uniform highp sampler2DShadow sunMap;uniform highp mat4 sunView;
+float sunTap(vec3 q,float x,float y){return texture(sunMap,vec3(q.xy+vec2(x,y)*sunTexel,q.z));}
+// Colour of the light left on this surface once the sun is blocked.
+vec3 sunShade(){
+ if(sunOn<.01)return vec3(1.);
+ highp vec3 at=(sunView*vec4(vEyeAt,1.)).xyz;
+ // Faces turned from the sun are already dark, so a shadow adds nothing there.
+ float face=smoothstep(.02,.36,normalize(cross(dFdx(at),dFdy(at))).z);
+ vec2 far=abs(at.xy)/25.;float inside=(1.-smoothstep(.82,.98,max(far.x,far.y)))*face;
+ if(inside<.01)return mix(vec3(1.),vec3(1.,1.02,1.06),sunOn);
+ vec3 q=vec3(at.xy/50.+.5,(-at.z-1.06)/149.);
+ float lit=sunTap(q,0.,0.)*.24+(sunTap(q,1.4,.5)+sunTap(q,-.5,1.4)+sunTap(q,-1.4,-.5)+sunTap(q,.5,-1.4))*.12+(sunTap(q,2.6,-1.5)+sunTap(q,1.5,2.6)+sunTap(q,-2.6,1.5)+sunTap(q,-1.5,-2.6))*.07;
+ return mix(vec3(1.),mix(vec3(.27,.32,.50),vec3(1.20,1.13,1.0),mix(1.,lit,inside)),sunOn);
+}
+`
 // selfLit is a GLSL value from 0 to 1 that keeps windows bright after dark.
 export function lightShader(shader,selfLit='0.'){
  shader.uniforms.dayTint={value:dayTint};shader.uniforms.nightGlow=nightGlow;shader.uniforms.lampSpots={value:lampSpots}
+ Object.assign(shader.uniforms,{sunMap:sunlight.map,sunView:sunlight.view,sunTexel:sunlight.texel,sunOn:sunlight.on,sunGlow:sunlight.glow,sunHaze:sunlight.haze})
  shader.uniforms.castEnergy={value:energy}
  shader.uniforms.castSource={value:source}
- const varying='varying lowp vec3 vSpellBounce;\n'
+ const varying='varying lowp vec3 vSpellBounce;varying highp vec3 vEyeAt;\n'
  shader.vertexShader=varying+'uniform vec4 castEnergy;uniform vec3 castSource;uniform float nightGlow;uniform vec4 lampSpots[5];\n'+shader.vertexShader.replace('#include <project_vertex>',`
  #include <project_vertex>
- vSpellBounce=vec3(0.);
+ vSpellBounce=vec3(0.);vEyeAt=mvPosition.xyz;
  if(castEnergy.w>.001){
    vec3 delta=(viewMatrix*vec4(castSource,1.)).xyz-mvPosition.xyz;
    float falloff=max(0.,1.-dot(delta,delta)*.054);
@@ -30,8 +48,16 @@ export function lightShader(shader,selfLit='0.'){
    float pool=max(0.,1.-dot(reach,reach)*(i==0?.0085:.0125));
    vSpellBounce+=(i==0?vec3(.62,.74,1.):vec3(1.,.60,.25))*(lampSpots[i].w*pool*pool);
  }`)
- shader.fragmentShader=varying+'uniform vec3 dayTint;uniform float nightGlow;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.fragmentShader=varying+sunCode+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ outgoingLight*=sunShade();
  outgoingLight*=mix(dayTint,vec3(1.18),clamp(${selfLit},0.,1.)*nightGlow);
  outgoingLight+=(vec3(.105)*(1.-nightGlow*.7)+diffuseColor.rgb*.79)*vSpellBounce;
- #include <opaque_fragment>`)
+ #include <opaque_fragment>`).replace('#include <fog_fragment>',`
+ #ifdef USE_FOG
+  float murk=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
+  // Haze brightens towards the sun, and distance loses contrast before it loses shape.
+  float toward=max(0.,dot(normalize(vEyeAt),sunGlow));
+  vec3 air=fogColor+(vec3(.46,.27,.09)*pow(toward,5.)+vec3(.05,.03,0.)*toward)*sunHaze;
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,air,murk);
+ #endif`)
 }
