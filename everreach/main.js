@@ -56,7 +56,7 @@ const scape=new Soundscape(),climate=new Climate()
 let showers
 // The bridge between the running game and the people who live in it.
 const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
- unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
+ unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6)},cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
  dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
  fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
@@ -614,6 +614,7 @@ function interact(){
  if(e.use){looting=null;display('use',false);e.use();return}
  const i=e.i
  if(e.poi==='guide'){
+  living.voice(e,' '.repeat(70))
   const helped=objective(i,'courier')
   if(p.progress[i]===6){p.progress[i]++;earn(.4*need(p.level));announce('The cave is open','Defeat the Warden or finish the dungeon.')}
   else if(!helped)openPanel('Journal')
@@ -1107,7 +1108,7 @@ function stepPlay(dt){
   // Faces come alive within speaking distance, one new face per frame.
   if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
-  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0))animateActor(e.m,walk,e.v)
+  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0)){animateActor(e.m,walk,e.v);if(e.folk&&!e.prop)living.pose(e,t)}
  }
  if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*.06,false)}
  if(t>saveTimer){saveTimer=t+6;save()}

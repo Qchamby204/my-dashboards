@@ -5,7 +5,7 @@ import {Reading,voiceFor,stings} from './score.js'
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),KEY='er.mix'
 const defaults={music:.7,ambience:.8,effects:.9}
 // Loudness trims, relative to a standard effect.
-const trim={tap:.22,open:.3,close:.26,page:.42,deny:.3,equip:.6,coin:.34,loot0:.3,loot1:.32,loot2:.36,loot3:.42,gather:.36,discover:.42,bell:.5,potion:.4,heal:.3,
+const trim={talk0:.34,talk1:.32,talk2:.28,talk3:.26,tap:.22,open:.3,close:.26,page:.42,deny:.3,equip:.6,coin:.34,loot0:.3,loot1:.32,loot2:.36,loot3:.42,gather:.36,discover:.42,bell:.5,potion:.4,heal:.3,
  swing:.3,swingHeavy:.42,stab:.3,bow:.46,arrowHit:.5,flesh:.55,armour:.5,stone:.55,crit:.62,guard:.62,hurt:.6,shield:.44,fall:.5,fallBig:.9,
  fire:.5,frost:.4,holy:.36,shadow:.46,nature:.42,storm:.56,arcane:.34,burst:.6,warn:.5,
  call0:.5,call1:.55,call2:.36,call3:.6,call4:.5,pain0:.36,pain1:.42,pain2:.3,pain3:.5,pain4:.42,howl:.3,growlBig:.75,roar:.85,
@@ -172,7 +172,7 @@ export class Soundstage{
   const ids=new Set()
   for(let i=0;i<reading.bars;i++)for(const e of reading.bar(i,1))ids.add(this.noteOf(e).id)
   // Let go of notes that no deck will use again.
-  for(const id of this.store.keys())if(id.startsWith('note:')&&!ids.has(id)&&!this.decks.some(d=>d.ids.has(id))&&!this.kept?.has(id))this.store.delete(id)
+  for(const id of this.store.keys())if(id.startsWith('note:')&&!ids.has(id)&&!this.decks.some(d=>d.ids.has(id))&&!this.kept?.has(id)&&!this.solo?.store.has(id))this.store.delete(id)
   this.need([...ids])
   const deck={reading,g,ids,index:0,events:[],next:null,bar:0}
   this.decks.push(deck);return deck
@@ -217,6 +217,38 @@ export class Soundstage{
    }
   }
  }
+ // --- A musician in the world. Call each frame while they play. ---
+ perform(name,inst,x,z,night){
+  if(!this.live||this.ctx.state!=='running')return
+  const now=this.time,dx=x-this.ear.x,dz=z-this.ear.z,far=Math.hypot(dx,dz)
+  let s=this.solo
+  if(!s||s.key!==name+inst){
+   s?.g.disconnect();const g=this.ctx.createGain(),pan=this.ctx.createStereoPanner?.();g.gain.value=0
+   if(pan){g.connect(pan);pan.connect(this.bus.music)}else g.connect(this.bus.music)
+   s=this.solo={key:name+inst,g,pan,inst,reading:new Reading(name,{night}),index:0,next:now+2.2,events:[],store:new Set()}
+   for(let i=0;i<s.reading.bars;i++)for(const e of this.part(s,i))s.store.add(this.noteOf(e).id)
+   this.need([...s.store])
+  }
+  s.seen=now;s.near=clamp(1.25-far/20);s.g.gain.setTargetAtTime(s.near**1.3,now,.2)
+  s.pan?.pan.setTargetAtTime(clamp((dx*Math.cos(this.ear.yaw)+dz*Math.sin(this.ear.yaw))/Math.max(4,far),-1,1)*.6,now,.1)
+ }
+ // The tune, the bass and every other note of the figure fit under one hand.
+ part(s,i){return s.reading.bar(i,0).filter(e=>['lead','bass','arp'].includes(e.role)&&instruments[e.inst]).map(e=>({...e,inst:s.inst,level:e.level*(e.role==='lead'?1.5:e.role==='bass'?.85:.6),role:'solo'}))}
+ get performing(){return !!this.solo&&this.solo.near>.25&&this.time-this.solo.seen<.6}
+ runSolo(){
+  const s=this.solo,now=this.time
+  if(!s)return
+  if(now-s.seen>.6){s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
+  if(now+.4>s.next){
+   if(now>s.next+.3)s.next=now+.1
+   const beat=60/s.reading.bpm
+   for(const e of this.part(s,s.index))s.events.push({...e,when:s.next+e.at*beat+Math.random()*.018,span:e.beats*beat})
+   s.events.sort((a,b)=>a.when-b.when);s.next+=s.reading.seconds
+   // Applause, then a breath before the tune comes round again.
+   if(++s.index>=s.reading.bars){s.index=0;s.next+=7;s.over=s.next-6.2}
+  }
+  while(s.events.length&&s.events[0].when<now+.22){const e=s.events.shift();this.sound(e,e.when,e.level,e.span,s.g)}
+ }
  sting(name){
   const notes=stings[name]
   if(!this.live||!notes)return
@@ -238,7 +270,7 @@ export class Soundstage{
   this.battle+=(clamp(this.fight)-this.battle)*Math.min(1,dt*(this.fight>this.battle?2.6:.5))
   if(this.menu!==menu){this.menu=menu;this.tone.frequency.setTargetAtTime(menu?1500:16000,this.time,.14)}
   if(this.space!==space){this.space=space;this.send.effects.gain.setTargetAtTime(space,this.time,.3);this.send.ambience.gain.setTargetAtTime(space*.6,this.time,.3)}
-  this.runMusic();this.sweep()
+  this.runMusic();this.runSolo();this.sweep()
  }
 }
 export const audio=new Soundstage()

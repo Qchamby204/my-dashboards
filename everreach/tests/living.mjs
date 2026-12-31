@@ -12,7 +12,7 @@ function make(){
   unit:a=>{const e={hp:100,max:100,...a};units.push(e);return e},drop:e=>{e.dead=true;const n=units.indexOf(e);if(n>=0)units.splice(n,1)},
   announce:(...a)=>log.push(a),notify:(...a)=>log.push(a),need:()=>1000,needAt:()=>1000,levelOf:i=>1+i*7,fieldLevel:()=>12,land:i=>'Region '+i,beast:()=>0,beastName:()=>'Beast',
   earn:(xp,gold)=>{g.earned+=xp;g.p.gold+=gold},loot:o=>log.push(['loot',o]),dialog:(a,b)=>g.panel=b,button:(a,n,off)=>`<button ${a}${off?' disabled':''}>${n}</button>`,close:()=>g.panel='',
-  sound(){},sting(){},play(){},cue(){},attack(){},befriend(){},save(){},goods:()=>[{item:{name:'Ring'},price:40,note:'',colour:''}],receive:i=>log.push(['got',i]),later:f=>f()}
+  sound(){},sting(){},play(){},perform(){},cue(){},attack(){},befriend(){},save(){},goods:()=>[{item:{name:'Ring'},price:40,note:'',colour:''}],receive:i=>log.push(['got',i]),later:f=>f()}
  const w=new LivingWorld(g);w.reset();for(let i=0;i<8;i++)w.populate(i);w.roam();w.nextEvent=1e9
  return {g,w,units,log,sky}
 }
