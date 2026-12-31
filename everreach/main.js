@@ -1,8 +1,13 @@
-import {FrameBudget} from './performance.js'
+import {FrameBudget,frameGap} from './performance.js'
+import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
+import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
+import {lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
 import {feel,materialOf} from './feel.js'
+import {swingLength,heldFor,swingPhase,hold,wound,reaction,flashAt,Tremor,watchImpacts} from './impact.js'
+import {finishClock} from './finish.js'
 import {SpellBatch} from './spells.js'
 import {compass} from './interface.js'
 import {contract,contractEvent} from './contracts.js'
@@ -11,10 +16,10 @@ import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld} from './world.js'
 import {makeHero,makeBeast} from './models.js'
-import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel} from './gear.js?v=2b29ed6c908e'
+import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel} from './gear.js?v=6d29bcf3ec3e'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
-import {Fight,upgradeTalents,gainsAt,kitOf,skillArt} from './kit.js'
+import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {buildArena} from './arena.js'
 
@@ -25,15 +30,20 @@ const text=(sel,t)=>{const e=$(sel);if(e.textContent!==t)e.textContent=t}
 const html=(sel,t)=>{$(sel).innerHTML=t}
 const btn=(a,n,c='edge',extra='')=>'<button class="'+c+'" data-act="'+a+'" '+extra+'>'+n+'</button>'
 const ico=(a,i,label,c='round')=>btn(a,icon(i),c,'title="'+label+'" aria-label="'+label+'"')
-const storage='everreach.dawn.v1'
-const budget=new FrameBudget(),reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
-let heroes=[],persist=true,muted=false,quality=1
-try{heroes=JSON.parse(localStorage.getItem(storage)||'[]');muted=localStorage.getItem('er.mute')==='1';quality=Number(localStorage.getItem('er.res')||1)}catch{persist=false}
+const store=(()=>{try{return localStorage}catch{return null}})()
+const budget=new FrameBudget()
+let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
+{
+ const saved=loadHeroes(store);heroes=saved.heroes;persist=saved.ok;saveNote=saved.note
+ try{muted=store.getItem('er.mute')==='1';const q=Number(store.getItem('er.res')??1);quality=[0,1,2].includes(q)?q:1}catch{}
+ loadOptions(store);budget.target=opts.saver?30:60
+ if(heroes.some(h=>h.kills>2))skipLessons()
+}
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,ac,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=6.95,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
-let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0
+let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
-const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel')$('#play').inert=on}
+const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
 const here=()=>zoneAt(p.x,p.z)
 const ground=(x,z)=>run?0:height(x,z)
 const free=(x,z)=>run?Math.hypot(x,z)<17:allowed(x,z)
@@ -51,17 +61,29 @@ function sound(type=0){
  }catch{}
 }
 function save(){
- if(!p||!heroes.includes(p))return
+ if(!p||taken||!heroes.includes(p))return
  let data
  if(run)data={...p,...run.home,hp:Math.max(1,Math.min(p.hp,st.maxHp))}
- try{localStorage.setItem(storage,JSON.stringify(heroes.map(h=>h===p&&data?data:h)))}catch{if(persist)notify('Device storage unavailable. Keep this tab open.');persist=false}
+ const result=writeHero(store,heroes,p,data)
+ if(result==='failed'){if(persist)notify('This browser could not save. Keep this tab open and use Back up heroes in the Menu.',7000);persist=false}
+ else if(result==='saved')persist=true
+ else taken=true
+}
+// The same hero has moved on in another tab. Close this copy without saving it.
+function yieldHero(){
+ taken=false;stopScene();run=null;p=null;death=false;home()
+ notify('This hero was played in another tab. That progress is safe. Continue to load it.',7000)
+}
+function reloadHeroes(){
+ const saved=loadHeroes(store)
+ if(saved.ok&&(saved.heroes.length||!saved.note)&&persist)heroes=saved.heroes
 }
 function setUI(n){if(n==='title')display('toast',false);ui=n;['title','create','movie','play'].forEach(k=>display(k,k===n));resetInput();frame=0}
 function resetInput(){stick={x:0,z:0};keys={};drag=null;stickId=null;$('#stick i').style.transform='none'}
 function home(){
  if(run)leaveRun(false)
- save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title')
- html('#start',heroes.length?btn('continue','Continue','btn')+btn('roster','Choose hero'):btn('new','Create hero','btn')+btn('trial','Level 60 trial'))
+ save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title');reloadHeroes()
+ html('#start',heroes.length?btn('continue','Continue','btn')+btn('roster','Choose hero'):btn('new','Create hero','btn')+btn('trial','Level 60 trial')+btn('restore','Restore a backup','plain'))
  if(heroes[0]){
   const h=heroes[0];$('#start').insertAdjacentHTML('beforeend','<div class="lastHero"><span class="portrait" style="'+portrait(h.cls)+'"></span><span>'+h.name+' · Level '+h.level+' '+classes[h.cls]+'</span></div>')
  }
@@ -153,19 +175,22 @@ function showPreview(){
 function begin(){
  const q=preview
  p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:-270,z:120,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
- p.hp=stats(p).maxHp;heroes.unshift(p);startHero(p,true)
+ p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
- if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200);p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
+ closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
+ if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
+ const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
+ if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
+ p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
 function cinematic(i,end){
  setUI('movie');movieTime=0
  html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i]+'</div><h2>'+chapter[i]+'</h2><p class="story">'+(end?closing[i]:story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
- movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Sunvale','Tap a wolf or the attack button.',2850)}
+ movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Sunvale','The pack is at the gates.',2850)}
 }
 function previewAttack(){
  if(ui!=='create'||!model)return
@@ -178,7 +203,7 @@ function previewAttack(){
  origin.y+=1.38;target.y+=1.08
  const d=ranged?1.71:1.26
  target.x+=d*Math.sin(rotation);target.z+=d*Math.cos(rotation)
- spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant:0]?.weapon,flight,variant,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
+ spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,cls,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
 }
 function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
@@ -200,7 +225,6 @@ const fight=new Fight({
  say(msg){floatAt(p,msg,'#ffe9a0',2.5)},
  hurt(e,n,look){
   if(look.crit&&!look.proc)lastCrit=true
-  if(!look.dot&&(look.crit||look.skill))streak=t+.18
   floatAt(e,(look.crit?'✦ ':'')+n,look.crit?'#ffdf62':look.dot?'#d9a6ff':look.skill?'#adefff':'#fff',e.boss?3.9:1.85)
   if(!look.dot&&!look.proc)sound(look.skill?2:1)
   e.bySkill=!!look.skill
@@ -214,7 +238,7 @@ const fight=new Fight({
   const point=e.m.position.clone();point.y+=1
   const small=kind==='spark'
   spells.event({origin:point,target:point,action:small?0:2,start:t,land:t,end:t+(small?.28:.37),scale:small?.34:.56,hue:powerHue(p.cls,p.spec,1),height:1,weak:true})
-  e.m.userData.flinch=t
+  wound(e.m,t,small?.6:1.3,small?.02:.05)
  },
  breakHeavy(e){
   if(!e.zone||e.pattern===2||e.unbreakable||e.wait)return false
@@ -254,24 +278,41 @@ function petBite(foe,n){
  hurt(foe,n)
 }
 let dash=null
-const impacts=[],fallen=[]
-let fallTime=0, streak=0, lastCrit=false
-function cue(actor,action,length){
+const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
+watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
+// A roll carries the hero 4.4 metres. Nothing lands during its first part.
+const rollTime=.52,rollSafe=.38,rollRest=2.4
+let rollAt=-9,rollDir=0
+const evading=()=>t-rollAt<rollSafe
+const rollReady=()=>t-rollAt>=rollRest
+function dodge(){
+ if(ui!=='play'||screen||death||!rollReady())return
+ let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
+ // Standing still, roll straight back from the enemy.
+ rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
+ rollAt=t;approach=false;queued=0;hitTime=0;p.angle=rollDir
+ model.rotation.y=rollDir;model.userData.dance=null
+ // A swing that has not landed is given up. Arrows and spells in flight carry on.
+ for(let i=impacts.length-1;i>=0;i--)if(impacts[i].source===p&&t<impacts[i].event.land-impacts[i].event.flight){impacts[i].event.end=t-.1;impacts.splice(i,1)}
+ feel.emit('roll',{x:p.x,z:p.z,cls:p.cls})
+}
+let fallTime=0, lastCrit=false
+function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
- const u=actor.userData,variant=(u.dance?.variant??1)^1
- u.dance={action,length,start:t,variant}
+ const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
+ u.dance={action,length,start:t,variant,move}
  return variant
 }
-function animateActor(m,walking,offset=0,down=0){
- const data=m.userData,motion=data.dance,age=motion?t-motion.start:-1
- const q=motion&&age>=0&&age<motion.length?age/motion.length:0
- const react=data.flinch==null?0:cl((t-data.flinch)/.3,0,1)
- pose(m,t+offset,walking,q,q?motion.action:-1,react===1?0:react,down,motion?.variant??0)
+function animateActor(m,walking,offset=0,down=0,roll=0){
+ const data=m.userData,motion=data.dance
+ const q=motion?swingPhase(motion,t):0
+ flashAt(data,t)
+ pose(m,t+offset,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll})
 }
 function support(who,action,hue,scale=1){
  const m=who===p?model:who.m
  if(!m)return
- cue(m,action,action===4?.88:.61)
+ cue(m,action,action===4?.88:.61,0,who.move||'')
  const a=m.position.clone()
  spells.event({support:true,action,start:t,land:t+.31,end:t+.91,origin:a,target:a,focus:m,hue,scale,variant:0})
 }
@@ -285,23 +326,37 @@ function attack(source,victim,action,resolve,reach=0){
  const beast=actor.userData.rig?.beast
  const ranged=self?range()>4||reach>6:hostile?source.bg&&cls===2:source.wander?rangeFor(source)>4:source.ally==='Damage'||source.ally==='Healer'
  const hue=hostile?10:source.ally==='Healer'?12:beast?7:powerHue(cls,source.spec,action)
- const length=beast?(source.boss?.9:.63):action===2?.92:action===1?.82:cls===3?.49:ranged?.68:.60
+ // Basic attacks chain left, right and a finisher. Pause and the chain resets.
+ // Kept off the enumerable fields so that saves never carry it.
+ if(!('combo' in source))Object.defineProperty(source,'combo',{value:-1,writable:true})
+ const chained=t-(actor.userData.swungAt??-9)<3.1
+ const combo=source.combo=beast||action?0:chained?(source.combo+1)%3:0
+ actor.userData.swungAt=t
+ const length=beast?(source.boss?.9:.63):swingLength(cls,action,combo)
  const flight=ranged?cl(dist(source,victim)*.021,.12,.32):0
- const variant=cue(actor,action,length),start=t,land=start+length*.48+flight
+ const variant=cue(actor,action,length,combo,source.move||''),start=t,land=start+length*.48+flight
  if(self){hitTime=t+length*.72;model.rotation.y=p.angle=Math.atan2(victim.x-p.x,victim.z-p.z)}
  const height=victim.boss?1.97:victim.kind===0||victim.kind===1?.72:1.17
  const origin=actor.position.clone(),target=focus.position.clone()
  origin.y+=source.boss?2.18:beast?.88:1.38;target.y+=height
- const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant:0]?.weapon,flight,variant,hue,action,height,start,land,
+ const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,combo,cls:beast?null:cls,hue,action,height,start,land,
    scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
  impacts.push({victim,source,event,resolve,cls:beast?null:cls,action,reach})
 }
 function advanceCombat(){
+ for(let i=shoves.length-1;i>=0;i--){
+  const s=shoves[i],q=cl((t-s.start)/.2,0,1),gone=1-(1-q)**3,step=s.far*(gone-(s.gone||0)),d=Math.hypot(s.x,s.z)||1
+  s.gone=gone
+  if(!s.e.wait&&!s.e.dead)move(s.e,s.x/d*step,s.z/d*step)
+  if(q>=1)shoves.splice(i,1)
+ }
  for(let i=fallen.length-1;i>=0;i--){
   const {m,start,y}=fallen[i],q=(t-start)/.96
   if(q>=1){remove(m);fallen.splice(i,1);continue}
+  // Thrown back by the blow that felled it.
+  const thrown=cl(q*3.2,0,1);m.position.x=fallen[i].x+fallen[i].dx*(1-(1-thrown)**2);m.position.z=fallen[i].z+fallen[i].dz*(1-(1-thrown)**2)
   animateActor(m,false,0,cl(q*1.27,0,1))
   m.position.y=y-Math.max(0,(q-.63)/.37)**2*2.45
   m.userData.castShadowAt?.(t,q>.71?100:0)
@@ -318,18 +373,26 @@ function advanceCombat(){
   }
   if(source===p&&dist(source,victim)>Math.max(range(),reach)+(victim.boss?4:2.65)){event.end=t-.1;continue}
   const body=victim===p?model:victim.m
-  body.userData.flinch=t
+  const weighty=action>0||!!source.boss||source.combo===2,own=source===p,by=own?model:source.m
+  const pause=heldFor(cls,action,source.combo||0,false)
+  if(victim===p&&evading()){floatAt(p,'Dodged','#9df0ff');continue}
+  wound(body,t,victim.boss?.5:weighty?1.45:1,victim.boss?.03:pause)
+  if(!event.flight)hold(by,t,pause)
   event.target.copy(body.position);event.target.y+=event.height
+  event.struck=true;event.matter=materialOf(body)
   lastCrit=false
   resolve()
-  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own:source===p})
+  feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
+  if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
+  if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far:action===2?1.5:.9})
   if(death||ui!=='play'||screen)return
  }
 }
 function retire(e){
  const m=e.m
  if(m&&m.userData.rig){
-  fallen.push({m,start:t,y:m.position.y})
+  const away=Math.hypot(e.x-p.x,e.z-p.z)||1,far=e.boss?.3:lastCrit?1.5:.8
+  fallen.push({m,start:t,y:m.position.y,x:m.position.x,z:m.position.z,dx:(e.x-p.x)/away*far,dz:(e.z-p.z)/away*far})
   const y=e.boss?1.63:.74,loc=m.position.clone();loc.y+=y
   feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss})
   spells.event({origin:loc,target:loc,hue:e.boss?1:11,scale:e.boss?1.94:.74,action:0,start:t+.19,land:t+.19,end:t+.84,height:y,weak:true,fall:true})
@@ -348,7 +411,7 @@ function playerAttack(foe,k){
 
 function clearUnits(){
  for(const a of fallen)remove(a.m)
- fallen.length=0;impacts.length=0;spells.reset();hitTime=0;streak=0;dash=null;fight.clear()
+ fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=0;dash=null;fight.clear()
 
  targetFrame='';task=''
  for(const e of entities){removeUnit(e)}
@@ -423,7 +486,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.poi!=='guide'?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.poi&&e.poi!=='guide'?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
  if(!e.poi||e.poi==='guide')shadow(e.m,e.boss?2.15:.88)
@@ -434,12 +497,12 @@ function showUnit(e){
  e.label.style.color=e.ally?'#8cfde3':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
  e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
-function calm(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
+function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
  near=[]
  for(const e of entities){
   let d=dist(p,e)
-  if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;calm(e)}
+  if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
   if(!e.dead&&!e.wait&&(d<(e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
   else if(e.m)removeUnit(e)
  }
@@ -526,13 +589,37 @@ function earn(xp,gold=0){
   const gained=p.level===60?['Tier hunts unlocked']:[]
   for(let l=old+1;l<=p.level;l++)for(const g of gainsAt(p,l))gained.push(g.kind==='point'?'Talent point earned':g.kind==='tech'?'Technique: '+g.name:'New skill: '+g.name)
   if(p.level===60)p.xp=0
+  if(Math.floor(p.level/2)>Math.floor(old/2))changes=true
   restat();p.hp=st.maxHp;refreshUI();sound(3);flash(p,0xffdd7c,3)
   announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
 function loot(opts={}){
- const item=give(p,opts);changes=true;sound(5);notify('Found '+item.name+' · Open Gear to compare',2800);return item
+ const item=give(p,opts);changes=true;sound(5);if(!offerGear(item))notify('Found '+item.name+' · Open Gear to compare',2800);return item
+}
+// Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
+function offerGear(item){
+ const worn=p.gear[item.slot]
+ if(run||item.tier||worn?.tier||worn?.rarity===4||item.ilvl<=(worn?.ilvl||0))return false
+ offer=item;offerUntil=t+10;return true
+}
+function wearOffer(){
+ const n=p.inventory.indexOf(offer);offer=null
+ if(n<0)return
+ const [item]=p.inventory.splice(n,1),worn=p.gear[item.slot]
+ if(worn)p.inventory.splice(n,0,worn)
+ p.gear[item.slot]=item;if(!p.inventory.some(i=>i.ilvl>(p.gear[i.slot]?.ilvl||0)))changes=false
+ gearChanged();flash(p,0xffdd7c,1.6);learn('bag');notify(item.name+' equipped',1600)
+}
+function gearChanged(){
+ let prev=st;restat();p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
+ for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
+ const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
+ for(const e of friends.filter(e=>e.pet||rematch)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
+ if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
+ const badge=$('#nav .count'),left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
+ if(badge){badge.textContent=left;badge.hidden=left<1}
 }
 function finishChapter(i,show=true){
  if(p.progress[i]!==7)return
@@ -566,7 +653,7 @@ function interact(){
 }
 function kill(e){
  if(!e.hp&&e.wait)return
- e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(null)
+ e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
  retire(e);p.kills++;sound(1)
@@ -662,8 +749,8 @@ function victory(){
  save();sound(3);run.result={item,more};uiTick();results()
 }
 function results(){
- const {item,more}=run.result
- dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · Added to your bag.'+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+btn('replay','Play again')+'</div>')
+ const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
+ dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+'</div>')
 }
 function leaveRun(finish=true){
  if(!run)return
@@ -717,6 +804,7 @@ const rangeFor=h=>[2,4,5,6].includes(h.cls)||h.cls===7&&h.spec===1?15:h.cls===8?
 const range=()=>rangeFor(p)
 function select(e,walk=true){
  if(target?.halo){remove(target.halo);target.halo=null}
+ if(e)learn('attack')
  target=e;queued=0;autoTurn=e?t+.65:0;approach=!!e&&walk;targetFrame='';display('target',!!e)
  if(e){
   e.halo=ring(0xffc544,e.boss?2.2:1.14);e.halo.position.y=.12;e.m?.add(e.halo)
@@ -744,6 +832,7 @@ function cast(k){
   if(p.hp>=st.maxHp)return notify('Already at full health.')
   support(p,4,12);heal(st.maxHp*(s.heal+fight.v('potion')));sound(5);cooldown[4]=t+fight.cd(4);if(run)run.drank=true;fight.fire('potion',{k:4});return
  }
+ learn('skill')
  if(!fight.canPay(k))return notify(s.n+' needs '+s.cost+' '+fight.kit.res.name+'.',1100)
  if(k===3||s.self){
   p.move=s.move;support(p,k===3||s.guard||s.shield?3:4,k===3?9:powerHue(p.cls,p.spec,1),k===7?1.6:1);p.move=undefined
@@ -786,6 +875,7 @@ function wander(e,dt){
  return chase(e,dest,e.wander?2.1:.63,dt,.26)
 }
 function damage(e,n,heavy=false){
+ if(evading())return floatAt(p,'Dodged','#9df0ff')
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  const amount=fight.struck(e,n*(friends.some(f=>f.ally==='Tank')?.68:1),heavy)
  aggro=t+4;if(!amount)return
@@ -798,7 +888,7 @@ function enemyAI(e,dt){
  if(!e.active&&(e.boss||e.elite||run)&&d<(run?9:5)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||run?false:wander(e,dt)
  if(!run&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
-  e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;calm(e);if(target===e)select(null);return false
+  e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;cleanse(e);if(target===e)select(null);return false
  }
  if(e.afraid>t)return false
  if((e.boss||e.elite)&&t>=e.bigAt&&!e.zone&&d<16){
@@ -817,7 +907,8 @@ function enemyAI(e,dt){
  if(e.zone){
   if(t>=e.resolve){
    const r=dist(p,e.zone.position),fail=e.pattern===2?r>2.7:r<(e.pattern===1?6:e.pattern===3?4.6:3.9)
-   if(fail){model.userData.flinch=t;damage(e,e.dmg*(e.pattern===3?2.05:2.7),true)}
+   if(fail&&evading())floatAt(p,'Dodged','#9df0ff')
+   else if(fail){wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,e.dmg*(e.pattern===3?2.05:2.7),true)}
    else if(e.pattern===2)heal(st.maxHp*.13)
    const centre=e.zone.position.clone();centre.y+=.33
    spells.event({origin:centre,target:centre,hue:e.pattern===2?7:e.pattern===3?0:10,height:.46,action:2,start:t,land:t,end:t+.74,scale:1.42,enemy:true})
@@ -906,7 +997,7 @@ function uiTick(){
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- compass(radar,p,yaw,run,near,obj[2],target)
+ goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -917,6 +1008,8 @@ function uiTick(){
  text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):'')
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
+ const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
+ roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
  $('#combat').childNodes.forEach((b,k)=>{
   let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t?Math.ceil(cooldown[k]-t)+'':''
   if(b.firstChild.textContent!==x)b.firstChild.textContent=x
@@ -929,6 +1022,25 @@ function uiTick(){
   b.classList.toggle('poor',k>0&&!lock&&!remain&&!fight.canPay(k))
   b.classList.toggle('primed',k>0&&!lock&&!remain&&(fight.isFree(k)||!!fight.boost[k]||k===5&&fight.full&&!!fight.skill(5).all))
  })
+}
+function guideTick(){
+ if(offer&&(t>offerUntil||!p.inventory.includes(offer)))offer=null
+ display('gain',!!offer)
+ if(offer){const up=offer.ilvl-(p.gear[offer.slot]?.ilvl||0);const line='<small>Better gear</small><b>'+offer.name+'</b><span>+'+up+' · Equip</span>';if($('#gain').dataset.item!==line){$('#gain').dataset.item=line;html('#gain',line)}}
+ const next=$('#notice').textContent||run||looting?'':lesson({loot:p.inventory.length>0&&!offer,fighting:!!target&&dist(p,target)<range()+2})
+ if(next!==hint){hint=next;$('#coach').className='at-'+hint;$('#hud').dataset.hint=hint}
+ text('#coach',lessonText(hint,keyboard))
+}
+// A marker over the objective, or an arrow at the edge when it is out of view.
+function wayfind(){
+ const el=$('#way'),d=goal?dist(p,goal):0
+ const on=!!goal&&!target&&d>9
+ el.hidden=!on;if(!on)return null
+ vec.set(goal.x,ground(goal.x,goal.z)+3.2,goal.z).applyMatrix4(camera.matrixWorldInverse)
+ const at=bearing(vec,camera.aspect,camera.fov,innerWidth,innerHeight)
+ el.style.transform='translate('+Math.round(at.x)+'px,'+Math.round(at.y)+'px) translate(-50%,'+(at.edge?-50:-100)+'%)'
+ el.classList.toggle('afar',at.edge);el.lastElementChild.style.transform='rotate('+(at.edge?at.turn:Math.PI/2)+'rad)'
+ text('#way span',Math.round(d)+' m');return at
 }
 function stepPlay(dt){
  if(death){
@@ -950,6 +1062,11 @@ function stepPlay(dt){
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  if(keys.q)yaw-=dt*2;if(keys.e)yaw+=dt*2
  let len=Math.hypot(dx,dz),moving=len>.09
+ const rolling=t-rollAt<rollTime
+ if(rolling){
+  const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
+  move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
+ }
  if(dash){
   if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
@@ -963,10 +1080,11 @@ function stepPlay(dt){
   approach=false;queued=0;autoTurn=0
   let a=Math.atan2(dx,dz)-yaw,s=Math.min(len,1)*dt*7.6
   move(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
+  if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
  if(target&&(!target.m||target.wait||dist(p,target)>39))select(null)
- if(target&&!target.locked){
+ if(target&&!target.locked&&!rolling){
   if(autoTurn>t&&!drag){
    const diff=Math.atan2(target.x-p.x,p.z-target.z)-yaw
    yaw+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(dt*8,1)
@@ -988,9 +1106,11 @@ function stepPlay(dt){
  const facing=t<hitTime&&target?.m?Math.atan2(target.x-p.x,target.z-p.z):p.angle
  const turn=facing-model.rotation.y
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
- animateActor(model,moving)
+ model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
+ animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
  for(const e of near){
   if(!e.m||e.wait||e.dead)continue
+  e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
   let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.wander?wander(e,dt):false
   if(death||ui!=='play')return
   if(!e.m)continue
@@ -1004,12 +1124,15 @@ function stepPlay(dt){
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
  const a=cl(tilt+closingIn*.37,-.05,1.18),d=(cameraDist+closingIn*.95)*Math.cos(a),cx=p.x-Math.sin(yaw)*d,cz=p.z+Math.cos(yaw)*d,cy=Math.max(camY+1.62+Math.sin(a)*(cameraDist+closingIn*.95),ground(cx,cz)+1.2)
- const kick=t<streak&&quality>0&&!reduced?Math.sin((streak-t)*17.45)*.092:0
- camera.position.set(cx+Math.sin(yaw)*kick,cy-kick*.37,cz-Math.cos(yaw)*kick)
- camera.lookAt(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9)
+ // Step to one side in a close fight, so the hero never hides the enemy.
+ const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
+ camera.position.set(cx+ax,cy,cz+az)
+ tremor.apply(camera,t)
+ camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67,p.z-Math.cos(yaw)*1.9+az*.35)
 }
 function labels(){
- const placed=[]
+ const placed=[],mark=wayfind()
+ if(mark)placed.push({x:mark.x,y:mark.y-(mark.edge?0:18),w:16})
  const sorted=near.filter(e=>e.label&&e.m&&!e.wait).sort((a,b)=>a===target?-1:b===target?1:dist(a,p)-dist(b,p))
  for(const e of sorted){
   if(!e.label||!e.m||e.wait)continue
@@ -1031,12 +1154,13 @@ function labels(){
 function loop(now){
  requestAnimationFrame(loop)
  const elapsed=now-last
- if(elapsed>0&&elapsed<12)return
+ if(elapsed>0&&elapsed<frameGap(opts.saver))return
  const dt=Math.min(elapsed/1000,.12);last=now
+ if(taken){yieldHero();return}
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++
+ t+=dt;frame++;finishClock(t)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
@@ -1057,11 +1181,13 @@ function closePanel(){
 }
 function dialog(title,body,esc=false){
  display('toast',false)
- resetInput();screen='dialog';display('panel',true)
+ resetInput();screen='dialog';holdFocus();display('panel',true)
  html('#panel','<div class="sheet" style="max-width:660px;height:auto;max-height:100%;padding:20px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>'+title+'</h2>'+(esc?ico('close','close','Close'):'')+'</div><div class="flow" style="overflow:auto">'+body+'</div></div>')
+ $('#panel').setAttribute?.('aria-label',title);$('#panel').focus?.({preventScroll:true})
 }
+function holdFocus(){if($('#panel').hidden)priorFocus=doc.activeElement}
 function guide(){
- return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. The gold ring on the map marks your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Q and E to turn, Space to attack, 1 to 7 for skills and F to interact.</p></div>'
+ return '<div class="flow"><h3>Find your way</h3><p>Move with your left thumb. Drag anywhere on the world to turn the camera. Pinch to move it closer or further away. The gold marker and the ring on the map lead to your objective. Tap the map to travel. Tap the quest to read the journal. Use Match field companions in the journal to recruit two allies for outdoor hunts.</p><h3>Fight</h3><p>Tap an enemy or the crossed swords to approach and attack. Your basic attack repeats in range. Tap the enemy’s health bar to stop. The blue bar shows when your next automatic attack is ready. Use the smaller buttons as they recharge. The bar under your health is your class’s own resource. Some skills fill it and stronger ones spend it. New skills arrive at levels 10, 20 and 35. Talents explains each one. Raise your guard just before a heavy strike to block all of it, or break the strike with your level 20 skill. Move out of red circles before a heavy strike. Stay inside a green ring to recover health. Tap the roll button to dodge in the direction you are moving. A well-timed roll slips through any blow.</p><h3>Grow stronger</h3><p>Open the bag to compare loot. For a faster campaign, open Menu and change Classic XP to Fast XP. Use the Outfitter on an equipped slot to buy an upgrade. Spend a talent point every two levels. Bounties in the journal pay as you hunt, and every third one earns a cache. Keepers and rare creatures drop relics that change how you fight. At 60, equip four pieces from one tier to unlock the next. Use Appearance to keep an older look.</p><h3>Save and return</h3><p>Heroes save in this browser on this device. Clearing site data removes them, so use Back up heroes in the Menu now and then. Add Everreach to your Home Screen to play full screen and offline. An interrupted challenge returns you to the field. Use landscape view. On a keyboard use WASD to move, Shift to roll, Q and E to turn, Space to attack, 1 to 7 for skills, F to interact and G to wear a better item.</p></div>'
 }
 function contractCard(i){
  let q=contract(p,i)
@@ -1097,32 +1223,57 @@ function mapHTML(){
 function openPanel(tab){
  if(!p)return
  if(death||run?.done)return
- display('toast',false);resetInput();screen=tab;display('panel',true);save()
+ const again=screen===tab,scrolls=again?[$('#pane'),...$('#pane').querySelectorAll('.flow,.list')].map(e=>e.scrollTop):[],act=doc.activeElement?.dataset?.act
+ display('toast',false);resetInput();screen=tab;holdFocus();display('panel',true);save()
+ if(tab==='Gear')learn('bag')
+ offer=null
+ const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,a==='Journey'?'Challenges':a,a===tab?'active':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
   if(tab==='Gear'){changes=false;$('#shortcuts .tool i')?.remove()}
-  gearPanel(pane,p,tab,()=>{
-   let prev=st;restat();p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
-   for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
-   const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
-   for(const e of friends.filter(e=>e.pet||rematch)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
-   if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
-  })
+  gearPanel(pane,p,tab,gearChanged)
  }else if(tab==='Journey'){
   pane.innerHTML=challenge();let el=$('#tierChoice');if(el)el.onchange=()=>selectedTier=+el.value
  }else if(tab==='Map'){
   pane.innerHTML=mapHTML();pane.onclick=e=>{let region=e.target.closest('[data-place]');if(region){selectedMap=+region.dataset.place;openPanel('Map')}}
  }else if(tab==='Journal')pane.innerHTML=journal()
  else{
-  const desc=['Select the nearest enemy and approach.','A strong single-target attack.','Strike your target and nearby enemies.','Reduce damage and restore health.','Restore 42% of maximum health.']
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+' foes defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('sound',muted?'Enable sound':'Mute sound')+btn('quality','Graphics · '+['Low','Balanced','High'][quality])+(p.level<60?btn('speed',p.fast?'XP · Fast (4×)':'XP · Classic (1×)'):'')+'</div><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><p>'+(persist?'This hero saves automatically on this device.':'Local saves unavailable in this browser.')+'</p><p>'+tips[p.cls]+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+iconPosition(iconNumber(j))+'"></span><b>'+n+' · '+(j?cd[j]+'s':'Auto')+'</b><small>'+desc[j]+(unlock[j]>p.level?' Unlocks at '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+fight.kit.res.name+' · '+fight.kit.how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+[0,1,2,3,4,5,6,7].map(j=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+fight.skill(j).n+(j?' · '+priceText(p,j,fight.m):'')+'</b><small>'+describe(p,j,fight.m)+(unlock[j]>p.level?' Unlocks at '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
+ $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
+ if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)
+ const seen=()=>$('#nav .active')?.scrollIntoView({block:'nearest',inline:'center'})
+ seen();if(doc.fonts?.status==='loading')doc.fonts.ready.then(seen)
+ const back=act&&$('#panel [data-act="'+act+'"]');(back||$('#panel')).focus({preventScroll:true})
+}
+const setting=(a,label,value)=>'<button class="setting" data-act="'+a+'"><span>'+label+'</span><b>'+value+'</b></button>'
+let retiring=''
+async function backup(){
+ save();reloadHeroes()
+ const name='everreach-heroes-'+new Date().toISOString().slice(0,10)+'.json',file=new File([backupText(heroes)],name,{type:'application/json'})
+ try{
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))await navigator.share({files:[file]})
+  else{const a=doc.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
+  notify('Backup ready · '+heroes.length+(heroes.length===1?' hero':' heroes'))
+ }catch(e){if(e.name!=='AbortError')notify('The backup could not be shared from this browser.')}
+}
+function restore(){
+ const pick=doc.createElement('input');pick.type='file';pick.accept='.json,application/json,text/plain'
+ pick.onchange=async()=>{
+  const file=pick.files[0];if(!file)return
+  if(file.size>2e7)return notify('That file is too large to be a backup.')
+  const r=restoreText(store,await file.text())
+  if(r.error)return notify(r.error,4000)
+  reloadHeroes();home();if(heroes.length)roster()
+  notify(r.added?r.added+(r.added===1?' hero restored':' heroes restored')+(r.kept?' · '+r.kept+' already up to date':''):'Your heroes here already have more time played.',4500)
+ }
+ pick.click()
 }
 function roster(){
- dialog('Your heroes','<div class="row">'+btn('new','Create hero','btn')+btn('trial','Level 60 trial')+'</div>'+heroes.map((h,j)=>btn('load-'+j,'<div class="row"><span class="portrait" style="'+portrait(h.cls)+'"></span><div><b>'+h.name+' · '+h.level+'</b><small>'+classes[h.cls]+' · '+(h.trial?'Trial':'Campaign')+' · '+land[zoneAt(h.x,h.z)]+'</small></div></div>','tile')).join(''),true)
+ dialog('Your heroes','<div class="row">'+btn('new','Create hero','btn')+btn('trial','Level 60 trial')+btn('backup','Back up')+btn('restore','Restore')+'</div>'+heroes.map((h,j)=>'<div class="rosterRow">'+btn('load-'+j,'<div class="row"><span class="portrait" style="'+portrait(h.cls)+'"></span><div><b>'+h.name+' · '+h.level+'</b><small>'+classes[h.cls]+' · '+(h.trial?'Trial':'Campaign')+' · '+land[zoneAt(h.x,h.z)]+' · '+(h.played<3600?Math.floor(h.played/60)+' min':(h.played/3600).toFixed(1)+' h')+' played</small></div></div>','tile')+btn('retire-'+j,retiring===h.id?'Delete forever':'Delete',retiring===h.id?'edge danger':'edge','aria-label="'+(retiring===h.id?'Confirm: delete '+h.name+' forever':'Delete '+h.name)+'"')+'</div>').join(''),true)
 }
 let preparing=false
 function openRealm(a,n){
@@ -1142,10 +1293,23 @@ doc.addEventListener('click',e=>{
  if(preparing)return
  let b=e.target.closest('button[data-act]');if(!b||b.disabled)return
  const [a,n]=b.dataset.act.split('-')
- if(a!=='skill')sound()
+ if(a!=='skill'&&a!=='dodge')sound()
+ if(a!=='retire')retiring=''
  switch(a){
   case 'sound':muted=!muted;try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
   case 'quality':quality=(quality+1)%3;try{localStorage.setItem('er.res',quality)}catch{};resize();openPanel('Menu');break
+  case 'opt':changeOption(n);applyOptions(doc.documentElement);budget.target=opts.saver?30:60;budget.reset();fitViewport();openPanel('Menu');break
+  case 'full':(doc.fullscreenElement?doc.exitFullscreen():doc.documentElement.requestFullscreen()).catch(()=>notify('Full screen is not available here.')).then(()=>{if(screen==='Menu')openPanel('Menu')});break
+  case 'backup':backup();break
+  case 'restore':restore();break
+  case 'retire':{
+   const h=heroes[+n];if(!h)break
+   if(retiring!==h.id){retiring=h.id;roster();break}
+   retiring='';if(!removeHero(store,h.id)){notify('This browser could not delete the hero.');break}
+   heroes=heroes.filter(a=>a!==h);home();if(heroes.length)roster();notify(h.name+' deleted');break
+  }
+  case 'gain':wearOffer();break
+  case 'wear':if(run?.result){offer=run.result.item;wearOffer();results()}break
   case 'help':dialog('Field guide',guide(),true);break
   case 'roster':roster();break
   case 'load':case 'continue':case 'new':case 'trial':openRealm(a,n);break
@@ -1158,6 +1322,7 @@ doc.addEventListener('click',e=>{
   case 'close':closePanel();break
   case 'clear':select(null);break
   case 'skill':cast(+n);break
+  case 'dodge':dodge();break
   case 'companions':{
    if(run)break
    p.fieldParty=!p.fieldParty
@@ -1191,12 +1356,23 @@ function updateStick(e){
 $('#stick').onpointerdown=e=>{stickId=e.pointerId;e.currentTarget.setPointerCapture(stickId);updateStick(e)}
 $('#stick').onpointermove=e=>{if(e.pointerId===stickId)updateStick(e)}
 $('#view').onpointerdown=e=>{
- drag={x:e.clientX,y:e.clientY,id:e.pointerId,len:0};e.target.setPointerCapture(e.pointerId)
+ e.target.setPointerCapture(e.pointerId);touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ // A second finger on the view zooms. The first keeps its place.
+ if(touches.size===2){spread=gap();drag=null;return}
+ drag={x:e.clientX,y:e.clientY,id:e.pointerId,len:0}
 }
+const touches=new Map();let spread=0
+const gap=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+function zoom(k){cameraDist=opts.zoom=cl(cameraDist*k,4.6,11)}
+$('#view').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(cl(e.deltaY,-120,120)*.0013));clearTimeout(zoomTimer);zoomTimer=setTimeout(keepOptions,400)},{passive:false})
+let zoomTimer=0
 $('#view').onpointermove=e=>{
+ if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(touches.size===2){const g=gap();if(spread>20&&g>20)zoom(spread/g);spread=g;return}
  if(!drag||drag.id!==e.pointerId)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.len+=Math.abs(dx)+Math.abs(dy)
- autoTurn=0;yaw-=dx*.006;tilt=cl(tilt+dy*.005,-.05,1.1)
+ autoTurn=0;const k=cameraSpeed();yaw-=dx*k;tilt=cl(tilt+dy*k*(opts.flip?-.83:.83),-.05,1.1)
+ if(looked<90&&(looked+=Math.abs(dx))>=90)learn('look')
 }
 function point(x,y){
  let best=null,score=1e6
@@ -1209,10 +1385,12 @@ function point(x,y){
  }
  if(best?.enemy)select(best)
  else if(best?.poi){if(dist(p,best)<4.8){looting=best;interact()}else notify('Move within 4 metres of '+best.name+'.')}
- else select(null)
+ // A missed tap in the middle of a fight keeps the target.
+ else if(!target?.active||dist(p,target)>20)select(null)
 }
 function pointerEnd(e){
  if(e.pointerId===stickId){stickId=null;stick.x=stick.z=0;$('#stick i').style.transform='none'}
+ if(touches.delete(e.pointerId)&&touches.size===1)keepOptions()
  if(drag?.id===e.pointerId){
   if(e.type==='pointerup'&&ui==='play'&&!screen&&drag.len<9)point(e.clientX,e.clientY)
   drag=null
@@ -1220,15 +1398,22 @@ function pointerEnd(e){
 }
 doc.addEventListener('pointerup',pointerEnd);doc.addEventListener('pointercancel',pointerEnd)
 doc.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ keyboard=true
  let k=e.key.toLowerCase()
  if(k==='escape'){
   if(screen)closePanel();else if(ui==='play')openPanel('Menu');else if(ui==='create')home();else if(ui==='movie')movieEnd();return
  }
- if(ui!=='play'||screen||e.repeat)return
+ if(ui!=='play'||screen)return
+ if(k===' '||k.startsWith('arrow'))e.preventDefault()
+ if(e.repeat)return
+ if(k==='q'||k==='e')learn('look')
  keys[k]=true
  if(k===' '||k==='tab'){e.preventDefault();cast(0)}
+ if(k==='shift'||k==='c')dodge()
  if(k>='1'&&k<='7'&&k.length===1)cast(+k)
  if(k==='f')interact()
+ if(k==='g'&&offer)wearOffer()
  if(k==='i'||k==='m'||k==='j')openPanel(({i:'Gear',m:'Map',j:'Journal'})[k])
 })
 doc.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false})
@@ -1237,4 +1422,21 @@ window.addEventListener('blur',resetInput);window.addEventListener('pagehide',sa
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();save();notify('Graphics paused. Your hero is saved.',6000)})
 world.addEventListener('webglcontextrestored',()=>location.reload())
 $('.embers').innerHTML=Array.from({length:38},(_,i)=>'<i style="left:'+((37*i)%100)+'%;bottom:'+((71*i)%70)+'%;animation-delay:-'+(i*.47)+'s;animation-duration:'+(5+i%6)+'s"></i>').join('')
-preloadWorld();home();requestAnimationFrame(loop)
+doc.addEventListener('pointerdown',e=>{keyboard=e.pointerType==='mouse'},true)
+doc.addEventListener('contextmenu',e=>{if(e.target.closest('#play,#create'))e.preventDefault()})
+window.addEventListener('storage',e=>{if(e.key===storage&&ui==='title'&&!screen)home()})
+applyOptions(doc.documentElement)
+home();if(saveNote)notify(saveNote,8000)
+requestAnimationFrame(loop)
+// The title comes first. Scenery and panel art follow once it is on screen.
+const settle=async()=>{
+ preloadWorld()
+ for(const f of ['600 16px Cinzel','700 16px Cinzel','600 16px Inter','700 16px Inter','16px Lora'])doc.fonts.load(f).catch(()=>{})
+ await Promise.all(['faces','abilities','rim','tools','ancestry','navy','items','beasts','map','encounters','chapters'].map(n=>new Promise(done=>{const i=new Image();i.fetchPriority='low';i.onload=i.onerror=done;i.src=n+'.webp'})))
+ const sw=navigator.serviceWorker;if(!sw)return
+ try{
+  await sw.register('sw.js');const ready=await sw.ready
+  ready.active?.postMessage({shelve:[location.href.split(/[?#]/)[0],...['cinzel-latin-600','cinzel-latin-800','inter-latin-400','inter-latin-600','inter-latin-700','lora-latin-400'].map(f=>new URL(f+'-normal.woff2',location.href).href),...new Set(performance.getEntriesByType('resource').map(r=>r.name))]})
+ }catch{}
+}
+if(doc.readyState==='complete')settle();else window.addEventListener('load',settle)

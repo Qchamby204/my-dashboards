@@ -257,7 +257,7 @@ export function gearPanel(el,p,tab,onChange){
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
     if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
-    if(pick?.relic){
+    if(relics[pick?.relic]){
       right+='<p class="g-power">'+relics[pick.relic].t+'</p>';
       if(pick.ilvl<relicLevel(p))right+=button('temper',(confirm==='temper'?'Confirm: ':'')+'Temper to iLvl '+relicLevel(p)+' for '+gold(temperCost(p)),'',p.gold<temperCost(p));
     }

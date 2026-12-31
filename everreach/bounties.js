@@ -27,8 +27,9 @@ function draw(p,i,taken,r){
  return b
 }
 export function bounties(p,i,r=Math.random){
- p.bounties??=[]
- const list=p.bounties[i]??=[]
+ if(!Array.isArray(p.bounties))p.bounties=[]
+ if(!Array.isArray(p.bounties[i]))p.bounties[i]=[]
+ const list=p.bounties[i]
  while(list.length<3)list.push(draw(p,i,list.map(b=>b.type),r))
  return list
 }

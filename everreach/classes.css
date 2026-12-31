@@ -47,3 +47,7 @@
 .gear .g-forge{margin:12px 0;padding:10px;border:1px solid #a9905c77;border-radius:8px}
 .gear .g-forge h4{display:flex;gap:6px;align-items:center;margin:0}.gear .g-forge h4 svg{width:18px;color:#ffd98f}
 .gear .g-forge>div{display:flex;flex-wrap:wrap;gap:6px}
+.lefty .ability:nth-child(6){left:calc(var(--ab)*2.45)}
+.lefty .ability:nth-child(7){left:calc(var(--ab)*2.02)}
+.lefty .ability:nth-child(8){left:calc(var(--ab)*.95)}
+.large #boons span{font-size:14px}

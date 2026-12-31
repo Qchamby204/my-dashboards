@@ -20,8 +20,13 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 
 | Change | Start here |
 | --- | --- |
-| Browser entry, controls, save, quests, combat and encounters | `index.html`, `main.js` |
+| Hero storage, backups and repair of damaged saves | `saves.js` |
+| Device settings, first lessons, objective marker | `settings.js`, `coach.js` |
+| Offline copy and release consistency | `sw.js` |
+| Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
+| Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
@@ -36,13 +41,17 @@ node tests/bag.mjs
 node tests/motion.mjs
 node tests/visuals.mjs
 node tests/mobile.mjs
+node tests/saves.mjs
+node tests/guide.mjs
 ```
+
+Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
 
 The tests use synthetic game state. They check encounter flow, equipment safeguards, animation poses, scene rendering and adaptive resolution. They cannot certify the feel of touch controls, sustained phone performance or the duration of a full playthrough.
 
 ## Release checks
 
-1. Keep saves compatible with `everreach.dawn.v1`, `er.res` and `er.mute`. Preserve the meaning of stored class, region and quest indices. If the save shape changes, test migration on a copy. Keep player data out of the repository.
+1. Keep saves compatible with `everreach.dawn.v1`, `er.res` and `er.mute`. Write heroes only through `saves.js`: it merges heroes from other tabs, keeps `everreach.dawn.v1.bak`, and sets unreadable data aside in `.rescue`. Device settings live in `er.opts`. Preserve the meaning of stored class, region and quest indices. If the save shape changes, test migration on a copy. Keep player data out of the repository.
 2. On a clean browser profile, create a hero, take the first fight, equip shoulders, save and reload. Try a separate trial, a solo Tower run and an AI party. Confirm the campaign hero still loads. Check portrait and landscape, reduced motion, interruption and resume.
 3. Keep the font and Three.js licences. Check case-sensitive asset names and version changed public references so browsers receive a consistent release.
 4. Check the changed files and deploy through the repository's Pages process. Verify the exact commit, production game link and load of its modules and artwork. Report physical device measurements separately from simulated tests.
