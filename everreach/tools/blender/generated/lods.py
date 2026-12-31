@@ -3,10 +3,12 @@
 import sys;sys.path.insert(0,'/tmp/hf')
 from gen import *;from tone import px,put
 src,dst=sys.argv[1:3];share,mid,far=[float(x) for x in(sys.argv[3:]+['.16','.4','.14'][len(sys.argv)-3:])]
-clear();bpy.ops.import_scene.gltf(filepath=src);rig=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
+clear();bpy.ops.import_scene.gltf(filepath=src);rig=next((o for o in bpy.data.objects if o.type=='ARMATURE'),None)
 for o in list(bpy.data.objects):
-    if o.name.startswith('Icosphere'):bpy.data.objects.remove(o)
+    if o.name.startswith('Icosphere') or '_lod' in o.name:bpy.data.objects.remove(o)
+bpy.ops.outliner.orphans_purge(do_recursive=True)
 full=[o for o in bpy.data.objects if o.type=='MESH'];mt=full[0].data.materials[0];nt=mt.node_tree;p=nt.nodes['Principled BSDF']
+if len({m for o in full for m in o.data.materials})>1:print("several materials: left alone");sys.exit(3)
 def img(k):
     todo=[p.inputs[k]]
     while todo:
@@ -20,9 +22,28 @@ B=S.render.bake;B.use_selected_to_active=True;B.margin=3;B.use_clear=False
 low=[];cells=[]
 for o in full:
     for k,r in((1,mid),(2,far)):
-        only(o);bpy.ops.object.duplicate();q=bpy.context.object;q.name=q.data.name=f'{o.name}_lod{k}';bm=bmesh.new();bm.from_mesh(q.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5);bm.to_mesh(q.data);bm.free()
+        only(o);bpy.ops.object.duplicate();q=bpy.context.object;q.name=q.data.name=f'{o.name}_lod{k}';bm=bmesh.new();bm.from_mesh(q.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5);
+        if k==2 and not rig:
+            # little loose pieces (chains, rivets) cannot be trimmed and are not missed from far off
+            seen=set();dead=[];big=max(o.dimensions)
+            for v in bm.verts:
+                if v in seen:continue
+                isle=[v];seen.add(v)
+                for x_ in isle:
+                    for e_ in x_.link_edges:
+                        y_=e_.other_vert(x_)
+                        if y_ not in seen:seen.add(y_);isle.append(y_)
+                p_=np.array([w_.co for w_ in isle])
+                if np.ptp(p_,0).max()<.09*big:dead+=isle
+            bmesh.ops.delete(bm,geom=dead,context='VERTS')
+        bm.to_mesh(q.data);bm.free()
         for m in list(q.modifiers):q.modifiers.remove(m)
-        want=len(o.data.polygons)*r;m=q.modifiers.new('d','DECIMATE');m.ratio=want/len(q.data.polygons);bpy.ops.object.modifier_apply(modifier='d');bpy.ops.object.shade_smooth()
+        want=min(len(o.data.polygons)*r,len(q.data.polygons));m=q.modifiers.new('d','DECIMATE');m.ratio=want/len(q.data.polygons);bpy.ops.object.modifier_apply(modifier='d')
+        for near in(.01,.02,.035,.05):
+            if len(q.data.polygons)<want*1.25 or rig:break
+            bm=bmesh.new();bm.from_mesh(q.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=near*max(o.dimensions));bm.to_mesh(q.data);bm.free()
+            if len(q.data.polygons)>want:m=q.modifiers.new('d','DECIMATE');m.ratio=want/len(q.data.polygons);bpy.ops.object.modifier_apply(modifier='d')
+        bpy.ops.object.shade_smooth()
         unwrap(q,.012 if len(full)==1 else .02);low.append(q);cells.append((o,q,want**.75))
 total=sum(c[2] for c in cells);x=0
 if len(full)==1:boxes=[];[boxes.append((x_,1-share,w,share)) for x_,w in((0,cells[0][2]/total),(cells[0][2]/total,cells[1][2]/total))]
@@ -62,12 +83,12 @@ for k in pics:
         bpy.ops.object.bake(type='NORMAL' if k=='Normal' else 'EMIT',use_clear=False)
 for o in full+low:
     o.data.materials.clear();o.data.materials.append(mt)
-    if o in low:o.parent=rig;o.modifiers.new('Rig','ARMATURE').object=rig
+    if o in low and rig:o.parent=rig;o.modifiers.new('Rig','ARMATURE').object=rig
 # dyed cloth is marked by exact values in the red of the shine picture: no in-between ones
 if 'Roughness' in new:
     r=px(new['Roughness']);z=np.array([0,.35,.65,1.]);r[:,0]=z[np.abs(r[:,:1]-z).argmin(1)];W,H=new['Roughness'].size
     # pale crumbs along the edge of dyed cloth belong to it
-    q=px(new['Base Color']).reshape(H,W,4)[:,:,:3];R=r[:,0].reshape(H,W).copy();pale=(q.max(2)>.42)&((q.max(2)-q.min(2))<.36*q.max(2));dy=lambda a:(a>.2)&(a<.8);n0=int(dy(R).sum())
+    big=px(new['Base Color']);w_,h_=new['Base Color'].size;q=big.reshape(h_,w_,4)[::max(1,h_//H),::max(1,w_//W),:3];R=r[:,0].reshape(H,W).copy();pale=(q.max(2)>.42)&((q.max(2)-q.min(2))<.36*q.max(2));dy=lambda a:(a>.2)&(a<.8);n0=int(dy(R).sum())
     if n0>200:
         for _ in range(4):
             N=R.copy()
@@ -77,4 +98,4 @@ if 'Roughness' in new:
         r[:,0]=R.ravel();print('crumbs',int(dy(R).sum())-n0)
     put(new['Roughness'],r)
 for j in new.values():j.pack()
-bpy.ops.object.select_all(action='DESELECT');export(dst,rig,*full,*low);print('lods',[(q.name,len(q.data.polygons)) for q in low])
+bpy.ops.object.select_all(action='DESELECT');export(dst,*([rig] if rig else []),*full,*low);print('lods',[(q.name,len(q.data.polygons)) for q in low])

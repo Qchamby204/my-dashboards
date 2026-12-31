@@ -13,5 +13,7 @@ Bodies and creatures that start as one picture turned into a dense 3D shape, the
 8. `lods.py` gives every shape two lighter copies cut freely and repainted into a strip of the same picture. They look like the full shape at a third and a tenth of the triangles, where `pack.mjs --loose` smears or flattens colours. `pk.sh NAME FILE TRIS SIZE` runs trim, lods and pack in one go. Use it for anything new.
 9. Townsfolk: `"dye":true` in `bodies.json` turns ivory cloth into coat dye (.35 in the red of the shine picture) and turquoise into trim dye (.65). `townwear.js` colours them per town. Pack with `--shine full`, or the dye marks blur and leave pale edges.
 10. `hats.py make` cuts the ten hats from three sheets and sits them on the brow; `hats.json` holds each fit. `hats.py look NAME` draws one on a head.
+11. Buildings: `hs.sh NAME` slims and paints one (`house.py`), `fit.py` gives it metres (walls inside the town's solid circle, up to a sixth taller), `hp.sh` adds lighter copies, packs it and drops the shine picture.
+12. `relall.sh NAME MID FAR` gives a model that is already packed new lighter copies. Every head, outfit, set and creature with one material has been through it.
 
 The scripts expect their working folder at /tmp/hf with an `out` folder, and Blender's Python module (`pip install bpy`). Look at the `-rest` and `-bend` pictures before packing.
