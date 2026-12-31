@@ -15,7 +15,7 @@ import {contract,contractEvent} from './contracts.js'
 import {buildCellar,entry} from './cellar.js'
 import {setDial} from './sunvale.js'
 import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
-import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
+import {showFace,talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
 import {wonders,wonderAt,wonderSpot} from './wonders.js'
@@ -39,6 +39,7 @@ import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
 import {Critters} from './critters.js'
 import {Festival} from './festival.js'
+import {sights,sightID,closePage,notesHTML,noticed,everything} from './fieldnotes.js'
 import {Incidental} from './incidental.js'
 import {setPlaces,LivingWorld} from './townsfolk.js'
 import {townPlaces} from './towns.js'
@@ -136,7 +137,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -167,7 +168,7 @@ function ring(color,r,a=1,solid=false){
  v.rotation.x=-Math.PI/2;v.scale.setScalar(r);return v
 }
 function stopScene(){
- clearUnits();remove(model);model=null;living.fest=null;festival?.stop()
+ clearUnits();remove(model);model=null;festival?.stop()
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
@@ -383,7 +384,7 @@ const tale=new Tale({
  // Chapter scenes use the same conversation view as the rest of the world.
  speak(e,name,lines,picks){
   e??=entities.find(a=>a.poi==='guide'&&a.i===here())
-  speak(e,{name,face:e.poi==='guide'?e.cls:null,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
+  speak(e,{name,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
  },
  reward(share,o={}){const l=Math.min(p.level,levels[here()+1]-1);earn(share*need(l),Math.round((o.gold||0)*(60+l*22)));if(o.gear)loot({slot:o.gear,rarity:3,level:Math.min(60,l+2)})},
  chime(name,o){if(!muted)audio.play(name,o)},
@@ -588,11 +589,13 @@ function population(i){
  if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86})
  for(let j=0;j<4;j++)unit({...validSpot(pos(i,[6,-12,-26,24][j],[10,0,22,-22][j])),i,wander:true,name:['Lio','Maren','Brannoc','Quill','Edda','Ulric','Ivo','Nyra','Renn','Talvi','Cedra','Wren'][(i*4+j)%12],cls:(i*4+j+2)%9,race:(i+j*3)%9})
 }
+// Odile's place at the post house.
+const desk=[4.8,-6.2]
 function valePeople(){
  const v=vale(p),add=(poi,who,x,z,o={})=>{if(!entities.some(e=>e.who===who))unit({...validSpot(pos(0,x,z)),i:0,poi,who,...o})}
  if(v.writer){
   add('drain','drain',drain.x-centres[0][0],drain.z-centres[0][1],{name:'The old drain'})
-  add('folk','odile',4.8,-6.2,{name:'Odile',cls:6,race:0})
+  add('folk','odile',...desk,{name:'Odile',cls:6,race:1})
   const e=entities.find(e=>e.i===0&&e.poi==='rescue');if(e){e.name='Odile’s wagon';e.empty=true;removeUnit(e)}
  }
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
@@ -648,6 +651,7 @@ function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted
 function updateNear(){
  near=[]
  for(const e of entities){
+  if(e.guest&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.guest=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
   if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
@@ -794,11 +798,14 @@ function interact(){
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   if(e.poi==='guide')bounty({type:'parcel'},0)
   const helped=e.poi==='guide'&&objective(0,'courier')
-  if(!helped)speak(e,e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
+  if(!helped)speak(e,e.guest?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
  }
  if(i===0&&(e.poi==='cave'||e.poi==='drain')){speak(e,descend(p,e.poi==='drain'?'drain':'door',solo=>{selectedMode='Dungeon';launch('Dungeon',solo,e.poi==='drain'?'drain':'door')}));return}
  if(i===0&&e.poi==='rescue'&&!vale(p).writer){
-  speak(e,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)});return
+  // She comes out from behind the wagon to talk, and walks to town once the hero has gone.
+  const w=wagonAt(e),a=Math.atan2(p.x-w.x,p.z-w.z),stand=validSpot({x:w.x+Math.sin(a)*3.6,z:w.z+Math.cos(a)*3.6})
+  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,guest:true})
+  updateNear();speak(her,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)},stand);return
  }
  if(e.poi==='guide'){
   living.voice(e,' '.repeat(70))
@@ -867,24 +874,53 @@ function chooseWay(way){
 }
 let chat=null
 // Face the speaker, bring the camera over the hero's shoulder and hold play.
-function speak(e,words,after){
+function speak(e,words,after,stand){
  select(null);resetInput();looting=null;display('use',false)
- const a=Math.atan2(e.x-p.x,e.z-p.z);p.angle=a
+ const o=stand||p,a=Math.atan2(e.x-o.x,e.z-o.z);p.angle=a
  if(e.cls!=null&&e.m)e.m.rotation.y=a+Math.PI
- chat={e,start:t,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
- talk(words,()=>{chat=null;after?.()})
+ // Too close to see each other: the hero takes a step back.
+ const gap=dist(p,e),step=stand||(e.cls!=null&&gap<1.9?{x:p.x-Math.sin(a)*(2.3-gap),z:p.z-Math.cos(a)*(2.3-gap)}:null)
+ chat={e,start:t,step:step&&allowed(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
+ // Anyone with a face gets a picture. The software renderer has no time for one.
+ talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;after?.()})
 }
 function chatStep(){
  if(!chat)return
  // Companions step out of the shot. clearSight() brings them back afterwards.
  for(const o of near)if(o!==chat.e&&o.ally&&o.m&&dist(o,p)<8)o.m.visible=false
  if(chat.e.m)chat.e.m.visible=true
- const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
+ const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q)
+ if(chat.step){p.x=chat.hx+(chat.step.x-chat.hx)*k;p.z=chat.hz+(chat.step.z-chat.hz)*k;model.position.set(p.x,ground(p.x,p.z),p.z)}
+ const y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
- const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
+ const tall=innerHeight>innerWidth,back=tall?2.2:1.5,side=tall?2.3:2.5,far=Math.min(d,4.2)
  const cx=p.x-Math.sin(a)*back+Math.cos(a)*side,cz=p.z-Math.cos(a)*back-Math.sin(a)*side
  vec.set(cx,Math.max(y+2.05,ground(cx,cz)+1.1),cz);camera.position.lerpVectors(from,vec,k)
- vec.set(p.x+Math.sin(a)*far*.68,y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*.68).lerp(look,1-k);camera.lookAt(vec)
+ vec.set(p.x+Math.sin(a)*far*(tall?.8:.68),y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*(tall?.8:.68)).lerp(look,1-k);camera.lookAt(vec)
+ // So does anyone standing between the camera and the speaker.
+ const u=e.x-cx,v=e.z-cz,len=u*u+v*v
+ for(const o of near)if(o!==e&&o.m&&(o.cls!=null||o.folk||o.paws)){
+  const f=((o.x-cx)*u+(o.z-cz)*v)/len
+  if(f>-.2&&f<1&&Math.abs((o.x-cx)*v-(o.z-cz)*u)/Math.sqrt(len)<.9)o.m.visible=false
+ }
+}
+// The speaker's own face for the speech card, taken from the scene just before the real frame is drawn.
+function headshot(){
+ const e=chat.e,head=e.cls!=null&&e.m?.userData.rig?.head
+ if(chat.shot||!head||renderer instanceof SoftwareRenderer||t-chat.start<.35)return
+ chat.shot=true
+ const size=Math.min(144,innerHeight,innerWidth),turn=e.m.rotation.y+.32,hidden=[model,...near.filter(o=>o!==e).map(o=>o.m)].filter(m=>m?.visible)
+ const lens=new T.PerspectiveCamera(24,1,.1,60)
+ head.updateWorldMatrix(true,false);head.getWorldPosition(vec);vec.y+=.12
+ lens.position.set(vec.x+Math.sin(turn)*2.1,vec.y+.06,vec.z+Math.cos(turn)*2.1);lens.lookAt(vec)
+ for(const m of hidden)m.visible=false
+ renderer.setViewport(0,0,size,size);renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
+ renderer.render(scene,lens)
+ renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
+ for(const m of hidden)m.visible=true
+ const c=doc.createElement('canvas'),k=renderer.getPixelRatio();c.width=c.height=144
+ c.getContext('2d').drawImage(renderer.domElement,0,renderer.domElement.height-size*k,size*k,size*k,0,0,144,144)
+ showFace(c.toDataURL('image/webp',.9))
 }
 function kill(e){
  if(!e.hp&&e.wait)return
@@ -1179,6 +1215,18 @@ function move(a,dx,dz){
  if(free(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz}
  else if(free(a.x+dx,a.z))a.x+=dx
  else if(free(a.x,a.z+dz))a.z+=dz
+}
+// The broken wagon lies beside its marker and turns with it.
+const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
+const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
+// The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
+function glide(a,dx,dz){
+ const open=(x,z)=>free(x,z)&&!solidProp(a,x,z)
+ if(open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;return}
+ for(const w of [.35,.7,1.05,1.35])for(const side of [1,-1]){
+  const c=Math.cos(w),n=Math.sin(w)*side,k=Math.max(c,.4),x=(dx*c+dz*n)*k,z=(dz*c-dx*n)*k
+  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;return}
+ }
 }
 const detours=new WeakMap()
 function chase(e,o,speed,dt,stop){
@@ -1533,7 +1581,7 @@ function stepPlay(dt){
  if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
-  move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
+  glide(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
  striding=moving
  if(dash&&!rolling){
@@ -1550,7 +1598,7 @@ function stepPlay(dt){
   }
   approach=false;queued=0;autoTurn=0
   let a=Math.atan2(dx,dz)-yaw,s=Math.min(len,1)*dt*7.6
-  move(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
+  glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
@@ -1596,7 +1644,7 @@ function stepPlay(dt){
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
  }
  if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*.06,false)}
- if(t>saveTimer){saveTimer=t+6;save()}
+ if(t>saveTimer){saveTimer=t+6;save();if(!run&&t>aggro)turnPage()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
  // Stand back and look up at a keeper, so both fighters stay in view.
@@ -1670,7 +1718,7 @@ function loop(now){
  requestAnimationFrame(loop)
  const elapsed=now-last
  if(elapsed>0&&elapsed<frameGap(opts.saver))return
- const dt=Math.min(elapsed/1000,.12);last=now
+ const dt=cl(elapsed/1000,0,.12);last=now
  if(!doc.hidden)hear(dt)
  if(taken){yieldHero();return}
  if(!renderer||ui==='title'||screen||doc.hidden)return
@@ -1686,7 +1734,7 @@ function loop(now){
   climate.update(dt,here(),frame>2);p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
   showers.update(dt,t,climate,camera,p,level)
-  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,level})}
+  if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level})}
  }else{applyLight(null);critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  model?.userData.castShadowAt?.(t)
@@ -1694,6 +1742,7 @@ function loop(now){
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
+ if(chat)headshot()
  renderer.render(scene,camera)
  if(renderer instanceof SoftwareRenderer&&spells.mesh.visible)spells.software(renderer)
  if(ui==='play')labels()
@@ -1752,6 +1801,17 @@ function mapHTML(){
  svg+='</svg>'
  return '<div class="split atlas"><div>'+svg+'</div><div class="flow"><span class="eyebrow">'+(m<4?'Avenor':'Ilyra')+' · '+levels[m]+' to '+(levels[m+1]-1)+'</span><h2>'+land[m]+'</h2><p>'+story[m]+'</p><p>'+ruins[m]+' · '+keepers[m]+'</p><div class="row">'+(run?'Leave the encounter to travel.':p.zones.includes(m)||p.level>=levels[m]?btn('travel',i===m?'Return to town':'Travel to '+land[m],'btn'):'Walk here to unlock travel, or reach level '+levels[m]+'.')+'</div><small>Tap any region to inspect it. The blue dot shows your location. Cross the strait on either bridge.</small></div></div>'
 }
+// An animal or bird the hero has watched for a moment, written down once.
+function sighted(zone,bird){
+ const id=sightID(zone,bird);if(p.trial||(p.sights??=[]).includes(id))return
+ p.sights.push(id);const [name,about]=sights[zone][bird];sound('page');earn(.015*need(p.level),1);notify(name+' · '+about,4200);save()
+}
+function turnPage(){
+ const i=p.trial?-1:closePage(p);if(i<0)return
+ earn(.12*need(p.level),20+levels[i]*3);save()
+ // A new skill or a new friend may be on the banner already.
+ const h=p;setTimeout(()=>{if(p!==h||ui!=='play')return;sting('chapter');announce(land[i]+' · Field notes finished','You have noticed everything there is to notice here. Experience and gold earned.',4400)},5200)
+}
 function openPanel(tab){
  if(!p||held())return
  if(death||run?.done||run?.crawl?.phase==='gone')return
@@ -1761,7 +1821,7 @@ function openPanel(tab){
  offer=null
  const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&tab==='Notes'?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
@@ -1773,8 +1833,9 @@ function openPanel(tab){
  }else if(tab==='Map'){
   pane.innerHTML=mapHTML();pane.onclick=e=>{let region=e.target.closest('[data-place]');if(region){selectedMap=+region.dataset.place;openPanel('Map')}}
  }else if(tab==='Journal')pane.innerHTML=journal()
+ else if(tab==='Notes')pane.innerHTML=notesHTML(p,here())
  else{
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+(p.trial?'':btn('Notes','Field notes · '+noticed(p)+'/'+everything))+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
  $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
  if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)
@@ -1881,7 +1942,7 @@ doc.addEventListener('click',e=>{
   case 'order':plan=nextPlan(plan);notify(plan+'. '+plans[plan].say,3200);break
   case 'Journal':openPanel(run||p.trial&&b.id==='objective'&&!p.trackSide?'Journey':'Journal');break
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
-  case 'Gear':case 'Talents':case 'Sets':case 'Menu':openPanel(a);break
+  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
   case 'travel':if(!run&&(p.zones.includes(selectedMap)||p.level>=levels[selectedMap]))teleport(selectedMap);break
   case 'solo':case 'party':launch(selectedMode,a==='solo'||selectedMode==='Tower');break

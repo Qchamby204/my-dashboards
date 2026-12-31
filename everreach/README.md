@@ -42,7 +42,7 @@ A day lasts 24 minutes. Smiths and stallholders open in the morning, a bard play
 
 Every town has a cat or dog to greet, and it will follow you around for a while. Some evenings a town holds a lantern night with music, dancing and fireworks. Out in the fields, hares, foxes, deer, gazelles and birds keep their distance, so walk up slowly. On the road you may be asked to round up goats or race to a flag.
 
-Each region has its own music, wildlife and weather. **Menu** has separate volume sliders for music, ambience and effects.
+Each region has its own music, wildlife and weather. **Menu** has separate volume sliders for music, ambience and effects. **Menu › Field notes** lists the animals, pets, people and lantern nights you have found. Stand still near an animal to write it down.
 
 ## Test the endgame now
 

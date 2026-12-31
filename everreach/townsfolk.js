@@ -52,7 +52,7 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.reset()}
- reset(){this.hushed=0;this.nextEvent=95+random()*40;this.rolled=this.resume=null;this.praise=0;this.carry=null;this.renew(false)}
+ reset(){this.hushed=0;this.nextEvent=95+random()*40;this.rolled=this.resume=null;this.praise=0;this.carry=null;this.fest=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
   // A festival cut short by travel or a dungeon may start again the same evening.

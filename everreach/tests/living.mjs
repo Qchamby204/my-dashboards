@@ -130,5 +130,7 @@ for(let i=0;i<8;i++){
  for(const e of w.folk.filter(e=>e.i===i&&!['guard','bard'].includes(e.folk)))assert.equal(w.goalFor(e)?.kind,'song')
  w.fest.basket.use();w.fest.basket.use();assert.deepEqual(g.p.fests,[i]);assert.equal(calls.filter(c=>c==='up').length,1)
  g.h=23.5;w.step(.1);assert(!w.fest);assert.equal(units.length,before);assert.equal(calls.at(-1),'stop')
+ // Leaving a dungeon the same evening brings the lights back. Another hero starts without them.
+ {const {g,w}=make();g.festival=()=>({at:null,start(){},stop(){},release(){}});g.p.x=centres[i][0];g.p.z=centres[i][1]+4;g.h=19;w.step(.1);assert(w.fest);w.fest.basket.use();w.renew();w.populate(i);assert(!w.fest);w.step(.1);assert.equal(w.fest?.i,i,'the festival did not resume');w.reset();assert(!w.fest&&w.resume==null)}
 }
 console.log('Routines, routes, trade, companions, lantern nights and nine events passed')
