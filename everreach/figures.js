@@ -9,24 +9,24 @@ import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
- 'recruit-rogue':'models/recruit-rogue.glb?v=84bf95fc96d5',
+ 'recruit-rogue':'models/recruit-rogue.glb?v=b30bdbbcc526',
  'recruit-shaman-w':'models/recruit-shaman-w.glb?v=dd66974d300b',
- 'recruit-shaman':'models/recruit-shaman.glb?v=0d6ffabc58c0',
+ 'recruit-shaman':'models/recruit-shaman.glb?v=026734f3df9f',
  'recruit-druid-w':'models/recruit-druid-w.glb?v=5142d0acb5c3',
- 'recruit-druid':'models/recruit-druid.glb?v=8ec4b8549e45',
+ 'recruit-druid':'models/recruit-druid.glb?v=dc40298253bd',
  'recruit-priest-w':'models/recruit-priest-w.glb?v=17ed155500ee',
- 'recruit-priest':'models/recruit-priest.glb?v=f7cfb01c0957',
+ 'recruit-priest':'models/recruit-priest.glb?v=72afc0505e09',
  'recruit-warlock-w':'models/recruit-warlock-w.glb?v=e4cc79672e17',
- 'recruit-warlock':'models/recruit-warlock.glb?v=f5f7ca59011e',
+ 'recruit-warlock':'models/recruit-warlock.glb?v=1920c1243215',
  'recruit-mage-w':'models/recruit-mage-w.glb?v=77455f519662',
- 'recruit-mage':'models/recruit-mage.glb?v=792c352e211a',
+ 'recruit-mage':'models/recruit-mage.glb?v=5f843fec78d0',
  'recruit-rogue-w':'models/recruit-rogue-w.glb?v=f5786bac231f',
  'recruit-hunter-w':'models/recruit-hunter-w.glb?v=da7271b34536',
- 'recruit-hunter':'models/recruit-hunter.glb?v=cd513753f281',
+ 'recruit-hunter':'models/recruit-hunter.glb?v=288ab9bf5480',
  'recruit-paladin-w':'models/recruit-paladin-w.glb?v=20ef324756bd',
- 'recruit-paladin':'models/recruit-paladin.glb?v=20ef324756bd',
+ 'recruit-paladin':'models/recruit-paladin.glb?v=907751652ff5',
  'recruit-warrior-w':'models/recruit-warrior-w.glb?v=a09b35567dec',
- 'recruit-warrior':'models/recruit-warrior.glb?v=7dfa8062a0ff',
+ 'recruit-warrior':'models/recruit-warrior.glb?v=13252bc9fbba',
  'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
  'warrior-cinder':'models/warrior-cinder.glb?v=9e53707facda',
@@ -145,7 +145,7 @@ const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darke
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['recruit-rogue','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
+const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
 const masked=new Set(['set-copperthorn','set-astral','set-firstlight'])
 

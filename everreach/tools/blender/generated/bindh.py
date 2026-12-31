@@ -1,0 +1,110 @@
+# python bindh.py NAME-gen OUT : take the painted man's head off, joint him, mark skin, export and bend him
+import sys,json;sys.path.insert(0,'/tmp/hf')
+from gen import *;from tone import *
+name,out=sys.argv[1:3];C=json.load(open('/tmp/hf/bodies.json'));cf={**C['*'],**C.get(name[:-4],{})}
+bpy.ops.wm.open_mainfile(filepath=f'/tmp/hf/out/{name}.blend');o=bpy.data.objects['Body'];V=lambda *a:np.array(a,float);k_=cf['k'];setco(o,co(o)*k_+[0,cf.get('dy',0),0])
+im=[n for n in o.data.materials[0].node_tree.nodes if n.type=='TEX_IMAGE' and n.image.name.endswith('_c')][0].image;A=px(im);W,H=im.size
+bm=bmesh.new();bm.from_mesh(o.data);uv=bm.loops.layers.uv[0]
+hx,hy,hz,hr=cf['skull'];nz,nr=cf['neck'];cz=cf['collar']
+def tint(f):
+    u=np.mean([l[uv].uv for l in f.loops],0);return A[int(np.clip(u[1]*H,0,H-1))*W+int(np.clip(u[0]*W,0,W-1))][:3]
+def skinny(q):return q[0]>.25 and q[0]>q[2]*1.5 and q[1]<q[0]*.86 and q[1]>q[2]*.9 and q[1]>q[0]*.38
+dead=[];cut=cf.get('cut')
+for f in bm.faces:
+    c=f.calc_center_median();r=((c.x-hx)**2+(c.y-hy)**2)**.5
+    if ((c.x-hx)**2+(c.y-hy)**2+(c.z-hz)**2)**.5<hr and c.z>cz or (nz<c.z<=hz and r<nr) or (nz<c.z<hz+.1 and r<hr*1.05 and skinny(tint(f))) or (cut and abs(c.x)<cut[0] and cut[1]<c.y<cut[2] and cut[3]<c.z<cut[4]):dead.append(f)
+bmesh.ops.delete(bm,geom=dead,context='FACES')
+# crumbs of hair and chin
+seen=set();gone=[]
+for v in bm.verts:
+    if v in seen:continue
+    isle=[v];seen.add(v)
+    for x in isle:
+        for e in x.link_edges:
+            y=e.other_vert(x)
+            if y not in seen:seen.add(y);isle.append(y)
+    m=sum((x.co for x in isle),Vector())/len(isle)
+    if len(isle)<cf['crumb'] and m.z>nz and abs(m.x)<.13:gone+=isle
+bmesh.ops.delete(bm,geom=gone,context='VERTS');bm.to_mesh(o.data);bm.free();print('head off',len(dead),len(o.data.polygons))
+J=cf['j'];j=dict(hips=V(0,.02,1.0),torso=V(0,.02,1.0),head=V(0,-.03,1.70),cape=V(0,.14,1.52))
+for s,k in(('L',1),('R',-1)):
+    for n in('arm','elbow','hand','leg','shin','ankle'):j[n+s]=V(J[n][0]*k,*J[n][1:])
+robe,hem=cf.get('robe'),cf.get('hem',.2)
+S=dict(hips=((0,.02,1.12),(0,.02,.92),1.0),torso=((0,.02,1.22),(0,.02,1.58),1.25))
+for s,k in(('L',1),('R',-1)):
+    S.update({'arm'+s:(j['arm'+s],j['elbow'+s]*.94+j['arm'+s]*.06,.75),'elbow'+s:(j['elbow'+s]*.94+j['hand'+s]*.06,j['hand'+s],.7),'hand'+s:(j['hand'+s]+V(.012*k,0,-.02),j['hand'+s]+V(.05*k,-.03,-.16),.75),'leg'+s:(j['leg'+s],j['shin'+s]*.93+j['leg'+s]*.07,.8),'shin'+s:(j['shin'+s]*.93+j['ankle'+s]*.07,j['ankle'+s]*.8+j['shin'+s]*.2,.8),'ankle'+s:(j['ankle'+s]-V(0,0,.02),j['ankle'+s]+V(.03*k,-.2,-.06),.8)})
+line=cf['line']
+def armish(c):x=np.abs(c[:,0]);return x>line[0]+np.maximum(0,line[1]-c[:,2])*line[2]
+def allow(n,c):
+    k=1 if n[-1]=='L' else -1 if n[-1]=='R' else 0;x=c[:,0]*k;m=np.ones(len(c));arm=armish(c)&(c[:,2]>.78)
+    if k:m*=x>-.02
+    if n[:3] in('leg','shi','ank'):
+        m*=c[:,2]<1.02;m*=~arm
+        if n[:3]=='leg':sk=(c[:,2]>cf['plates'])&((np.abs(c[:,1])>.125)|(np.abs(c[:,0])>.235));m*=np.where(sk,.35,1)
+    if n[:3] in('arm','elb','han'):m*=np.where(x<.20,.02,np.where(x<.27,.25,1));m*=np.where((c[:,2]<1.0)&~arm,0,1);m*=np.where((c[:,2]<1.3)&~arm,.02,1)
+    if n[:3] in('elb','han'):m*=x>.33
+    if n in('hips','torso'):m*=np.where(arm&(c[:,2]<1.3),.001,1)
+    if n=='hips':m*=(np.abs(c[:,0])<.36)&(c[:,2]<1.25)
+    if n=='torso':m*=c[:,2]>1.0
+    return m
+names,W_=weights(o,S,allow,power=5,rounds=10)
+c=co(o)
+# hanging cloth: hips at the belt, then each side drifts with its own leg
+if robe or cf.get('tails'):
+    x,y,z=c.T;arm=armish(c)&(z>.78)
+    if robe:cloth=(z<1.0)&~arm&(z>hem+.0)&~((z<hem+.12)&((np.abs(np.abs(x)-J['ankle'][0])<.115)&(np.abs(y-J['ankle'][1]+.06)<.17))&(z<hem+.02))
+    else:
+        b=cf['tails'];cloth=(z<.98)&~arm&(z>b[2])&(y>b[0]+(b[1])*(.98-z))
+    t=np.clip((1.0-z)/(1.0-hem),0,1);side=np.clip(.5+x/.30,0,1);side=side*side*(3-2*side);go=cf.get('sway',.8)*t**.8
+    N={n:i for i,n in enumerate(names)};w=np.zeros_like(W_);low=np.clip((.55-z)/.4,0,1)*cf.get('trail',.35)
+    w[:,N['hips']]=1-go
+    for s,q in(('L',side),('R',1-side)):w[:,N['leg'+s]]=go*q*(1-low);w[:,N['shin'+s]]=go*q*low
+    # merge where cloth meets body so nothing splits
+    W_=np.where(cloth[:,None],w,W_);order=np.argsort(-W_,1)[:,:4];keep=np.zeros_like(W_);np.put_along_axis(keep,order,np.take_along_axis(W_,order,1),1);W_=keep/keep.sum(1,keepdims=True)
+    o.vertex_groups.clear()
+    for i,nm in enumerate(names):
+        g=o.vertex_groups.new(name=nm)
+        for v in np.nonzero(W_[:,i]>.004)[0]:g.add([int(v)],float(W_[v,i]),'REPLACE')
+# generated hands are spread flat: roll the fingers in, so they close round a shaft
+HOLD={}
+def fist(c,k,n,amount):
+    h=j['hand'+n];f=j['hand'+n]-j['elbow'+n];f/=np.linalg.norm(f);d=c-h
+    m=(c[:,0]*k>abs(h[0])-.06)&(d@f>-.005)&(np.linalg.norm(d,axis=1)<.30);q=d[m]
+    if m.sum()<40:return c
+    s=q@f;a=q[s>np.percentile(s,72)].mean(0);a/=np.linalg.norm(a)
+    q0=q[q@a>.03];w,E=np.linalg.eigh(np.cov((q0-np.outer(q0@a,a)).T));e=[E[:,i] for i in np.argsort(w)];nrm=e[1] if abs(e[0]@a)>.8 else e[0];nrm=nrm-a*(nrm@a);nrm/=np.linalg.norm(nrm);nrm*=np.sign(nrm@np.array([-.7*np.sign(h[0]),-.7,0])) or 1
+    b=np.cross(a,nrm);s,t,u=q@a,q@nrm,q@b;mid=np.median(t[(s>.02)&(s<.09)]);uc=np.median(u[(s>.05)]);t=t-mid
+    # thumb folds across
+    side=u-uc;over=np.sign(side)*np.maximum(np.abs(side)-.042,0);thumb=(s<.115)&(np.abs(side)>.042);side=side-over*.62*amount;t=t+np.where(thumb,np.abs(over)*.75*amount,0)
+    s0,r=cf.get('palm',.078),.031;L=max(s.max()-s0,.01);turn=min(L/r,3.9)*amount;R=L/max(turn,.05);past=np.clip(s-s0,0,None);th=past/R
+    s2=np.where(past>0,s0+(R-t)*np.sin(th),s);t2=np.where(past>0,R-(R-t)*np.cos(th),t)
+    HOLD[n]=h+a*(s0+.004)+nrm*(mid+R*.98 if amount>.6 else mid+.035)+b*uc
+    out=c.copy();out[m]=h+np.outer(s2,a)+np.outer(t2+mid,nrm)+np.outer(side+uc,b);print('fist',n,int(m.sum()),'normal',nrm.round(2),'reach',round(float(s.max()),3));return out
+cr=cf.get('curl',[1,1]);c1=fist(co(o),-1,'R',cr[0]);c1=fist(c1,1,'L',cr[1]);setco(o,c1)
+# where is bare skin? hands past the wrist, and any listed boxes
+me=o.data;mask=np.zeros((H,W),bool);U=np.empty(len(me.loops)*2,'f4');me.uv_layers[0].data.foreach_get('uv',U);U=U.reshape(-1,2)*[W,H];boxes=cf.get('skin',[])
+for p in me.polygons:
+    q=np.mean(c[list(p.vertices)],0);x=abs(q[0]);hit=any(b[0]<=x<=b[1] and b[2]<=q[2]<=b[3] for b in boxes)
+    if not hit:continue
+    t=U[list(p.loop_indices)];lo=np.maximum(np.floor(t.min(0)).astype(int)-3,0);hi=np.minimum(np.ceil(t.max(0)).astype(int)+4,[W,H]);mask[lo[1]:hi[1],lo[0]:hi[0]]=True
+L=np.where(A[:,:3]<=.04045,A[:,:3]/12.92,((np.maximum(A[:,:3],.04045)+.055)/1.055)**2.4) if im.colorspace_settings.name!='sRGB' else A[:,:3]
+r,g,b=A[:,0],A[:,1],A[:,2];sk=mask.ravel()&(r>cf['pale'])&(r>b*1.28)&(g<r*.9)&(g>r*.4)&(g>b*.85);print('skin texels',int(sk.sum()))
+gl=cf.get('glow');glow=None
+if gl:
+    def glow(a):
+        q=a[:,:3];mx=q.max(1);mn=q.min(1);sat=(mx-mn)/np.maximum(mx,.01);ch=q[:,gl[0]]==mx;return np.where(ch&(sat>gl[1])&(mx>gl[2]),1.,0.)*(q[:,gl[0]]>gl[3]*np.maximum(q[:,(gl[0]+1)%3],q[:,(gl[0]+2)%3]))
+mt=o.data.materials[0];tone(mt,gamma=cf['gamma'],gain=cf['gain'],rough=tuple(cf['rough']),metal=cf['metal'],glow=glow,strength=1.4)
+s=mt.node_tree.nodes['Principled BSDF'].inputs['Roughness'].links[0].from_node;ri=s.inputs[0].links[0].from_node.image;R=px(ri)
+if cf.get('steel'):
+    mx=A[:,:3].max(1);mn=A[:,:3].min(1);sat=(mx-mn)/np.maximum(mx,.01);grey=(sat<.24)&(mx>.18)&(mx<.62);gold=(r>.35)&(b<r*.5)&(g>r*.55)&(g<r*.85);z=(grey|gold)&~sk;R[z,2]=cf['steel'];R[z,1]=np.where(grey[z],.40,.36)
+R[:,0]=np.where(sk,0,1);R[sk,1]=.62;R[sk,2]=0;put(ri,R)
+if sk.any():
+    # one plain skin colour for all, so the tint of each ancestry lands right
+    ci=mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node.image;Q=px(ci);m=np.median(Q[sk,:3],0);want=np.array([0xe2,0xa0,0x77])/255.;print('skin was',m);Q[sk,:3]=np.clip(Q[sk,:3]*(want/m),0,1);put(ci,Q)
+FR=frames(j);PA=dict(HERO)
+for n,q in HOLD.items():FR['grip'+n]=(FR['hand'+n][0],q);PA['grip'+n]='hand'+n
+rg=skeleton([o],PA,FR);export(f'/tmp/hf/out/{out}.glb',o,rg)
+bpy.context.view_layer.update();view(f'/tmp/hf/out/{out}-rest.png',o,((0,5),(180,8)),500,(0,0,1),2.15)
+for n,ax,d in(('armL','X',-70),('elbowL','X',-50),('legL','X',-40),('shinL','X',45),('legR','X',25),('shinR','X',20)):
+    b=rg.pose.bones[n];b.rotation_mode='XYZ';setattr(b.rotation_euler,ax.lower(),math.radians(d))
+bpy.context.view_layer.update();view(f'/tmp/hf/out/{out}-bend.png',o,((0,5),(60,5),(-60,5),(180,8)),500,(0,0,1),2.3)
