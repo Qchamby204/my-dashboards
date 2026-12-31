@@ -33,6 +33,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Painted weapons, shields and item pictures | `arms.js` (shapes from `relief.js`, paint from `arms.webp`), `dyes.js` (set colours), `itemart.js` (icons). `forge()` returns one mesh with the grip at the origin and the blade up |
 | Armour sets without a sculpt of their own | `regalia.js` dyes the shared plate body in the shader and hangs painted ornaments from `trappings()` in `arms.js` on its shoulders and brow. Delete a set's use of it by giving that set its own body in `figures.js`. Weapons never drop in a set: `look()` in `gear.js` lends them the look of four matching pieces |
 | Wayfarer, Copperthorn and Wildroot armour | `tools/blender/sets.py` on the scout in `leather.py`. Run `python sets.py` once for the painted cloaks, then `make.py wayfarer 20000`, then `pack.mjs --tris 18000`. `figures.js` lists them in `shared`, so every trade wears them until it has its own cut |
+| Item pictures of armour | `sheetFor()` in `itemart.js` picks the sheet for the body the hero wears, and `tests/rewards.mjs` checks it against `bodyFor()`. Draw a new body's sheet with `tools/blender/icons.py NAME`, save it as `items-NAME.webp` and add it to both |
 | Marks painted on the ground | `decals.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
