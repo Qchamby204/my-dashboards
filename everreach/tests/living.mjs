@@ -58,9 +58,13 @@ function make(){
 }
 // A caravan stays together on the road, and a freed town has something new to say.
 {
- const {g,w}=make(),cart=w.travellers.find(e=>e.name==='Salt cart'),lead=cart.tow,guard=w.travellers.find(e=>e.tow===cart);for(const e of [cart,lead,guard])e.m={rotation:{y:0},userData:{}}
+ const {g,w}=make(),cart=w.travellers.find(e=>e.name==='Salt cart'),lead=cart.leader,guard=w.travellers.find(e=>e.leader===cart);for(const e of [cart,lead,guard])e.m={rotation:{y:0},userData:{}}
  g.p.x=9e3;const from={x:lead.x,z:lead.z}
  for(let s=0;s<2400;s++){g.t+=.05;for(const e of [lead,cart,guard])w.drive(e,.05);assert(allowed(cart.x,cart.z));if(s>200)assert(Math.hypot(cart.x-lead.x,cart.z-lead.z)<9.5&&Math.hypot(guard.x-cart.x,guard.z-cart.z)<9.5)}
+ // Out of sight they keep their order too, even while resting in town.
+ for(const e of [lead,cart,guard])e.m=null;for(let s=0;s<400;s++){g.t+=.5;w.distant(.5)}
+ assert(Math.hypot(cart.x-lead.x,cart.z-lead.z)>1.5);assert(Math.hypot(guard.x-cart.x,guard.z-cart.z)>1.5)
+ assert(!('tow' in cart),'main.js uses tow for story props')
  assert(Math.hypot(lead.x-from.x,lead.z-from.z)>20,'the caravan never left')
  assert.equal(after.length,8);g.p.completed=[2];const e=w.folk.find(e=>e.i===2);let fresh=0;for(let k=0;k<60;k++){w.talk(e);if(after[2].includes(e.speech))fresh++}
  assert(fresh>10)
