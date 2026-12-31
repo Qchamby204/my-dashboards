@@ -11,6 +11,7 @@ import {Grove,openKit,dressMaterial} from './joiner.js'
 import {paintTile} from './water.js'
 const {PI,sin,cos,hypot,floor}=Math,TAU=PI*2
 let seed=11
+const rnd2=(x,z)=>{const v=sin(x*12.9898+z*78.233)*43758.5453;return v-floor(v)}
 const rnd=()=>{seed=seed+0x6D2B79F5|0;let v=Math.imul(seed^seed>>>15,1|seed);v=v+Math.imul(v^v>>>7,61|v)^v;return((v^v>>>14)>>>0)/4294967296},range=(a,b)=>a+(b-a)*rnd(),pick=a=>a[floor(rnd()*a.length)]
 // What grows where. Trees are [model, size, share]. Great trees stand by the roads.
 const N='Tone_CommonTree_',W='Tone_TwistedTree_',P='Tone_Pine_'
@@ -79,8 +80,9 @@ function outfit(kit){
  materials.set('Flower_Gem',gem)
  for(const [k,s] of [71,1999,40961].entries()){parts.set('Gem_'+k,[cluster(8,s)]);parts.set('Gem_'+k+'_far',[cluster(4,s)])}
 }
-// Landmarks the towns raise, as [east, south, radius] from the middle of each region.
-const kept={1:[[15.4,44,11],[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-14,50,12],[-1,47,13],[0,31,9],[32,13,6]],3:[[-12,45.5,11],[-1.6,42,14],[15,-32,11],[-14.5,-29,8]],4:[[-14,51,13],[0,45,15],[0,60,9],[-15.5,-30,9],[-20.5,-34.5,8],[14.5,-29.5,7],[24,20,8]],5:[[-14.5,45,13],[-1,46,16],[-1,60,9],[15.5,-32,13],[-14.5,-29,7],[-15,29,6],[16,30,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]],7:[[4,48,14],[4,62,9],[11,-32,15],[-14.5,-30,7],[18,30,6]]}
+// Landmarks the towns raise and lines of sight the stories need, as [east, south, radius] from the middle of each region.
+const kept={1:[[15.4,44,11],[3.6,45,13],[3.6,33,10],[-9.9,45,9],[15,-30,10],[-15.5,-31,8]],2:[[-14,50,12],[-1,47,13],[0,31,9],[32,13,6]],3:[[-12,45.5,11],[-1.6,42,14],[15,-32,11],[-14.5,-29,8],[-24,26.6,2.6]],4:[[-14,51,13],[0,45,15],[0,60,9],[-15.5,-30,9],[-20.5,-34.5,8],[14.5,-29.5,7],[24,20,8],[-14,36,4.6]],5:[[-14.5,45,13],[-1,46,16],[-1,60,9],[15.5,-32,13],[-14.5,-29,7],[-15,29,6],[16,30,6]],6:[[15.5,-32,9],[-14.5,-29,9],[0,36,9]],7:[[4,48,14],[4,62,9],[11,-32,15],[-14.5,-30,7],[18,30,6],[-20.5,30.6,4]]}
+export const uprooted=(k,x,z)=>!!kept[k]?.some(([u,v,r])=>hypot(x-u,z-v)<r)
 // Every other loose piece of a plant, for a copy seen from afar.
 function alternate({p,i}){
  const at=new Map(),up=[...Array(p.length/3).keys()],root=v=>{while(up[v]!==v)v=up[v]=up[up[v]];return v}
@@ -90,14 +92,40 @@ function alternate({p,i}){
  for(let k=0;k<i.length;k+=3){const r=root(i[k]);if(!order.has(r))order.set(r,order.size);if(order.get(r)%2===0)out.push(i[k],i[k+1],i[k+2])}
  return new i.constructor(out)
 }
+// Regions whose trees were painted as whole shapes: two models each, fetched on the way there. The kit's
+// trees stand until they arrive. Each entry is [model, metres tall]. Tones only nudge the paint.
+const painted={
+ 3:{files:['models/tree-starfall-a.glb?v=97a0a31ea801','models/tree-starfall-b.glb?v=d5bd0461861c'],tree:[['A',8.4],['B',9.6]],great:['A',12.5],fir:['B',11.5],lift:1.6,tone:['#ffe6ee','#fff0e6','#ffeafa','#e8ecff']},
+ 4:{files:['models/tree-goldsteppe-a.glb?v=c3d892baea39','models/tree-goldsteppe-b.glb?v=c707725d960b'],tree:[['A',7],['A',7.8]],great:['A',10.5],fir:['B',5.2],lift:1.3,tone:['#ffffff','#fff2dc','#fbffe2','#ffe9cc']},
+ 5:{files:['models/tree-thornwild-a.glb?v=7b14a2c28b38','models/tree-thornwild-b.glb?v=c33de379b492'],tree:[['A',8.2],['B',9]],great:['A',13.5],fir:['B',12.5],lift:1.4,tone:['#ffffff','#f4ffe6','#e6fff4','#fff6e0']},
+ 7:{files:['models/tree-dawnspire-a.glb?v=c53814865cc2','models/tree-dawnspire-b.glb?v=94764cc1b752'],tree:[['A',8.2],['B',9.4]],great:['A',12.5],fir:['B',11.5],lift:1.15,tone:['#ffffff','#fff6e4','#f0fffb','#fff0e8']}
+}
+// Reads one region's two files into kit parts: three weights of each tree, ten metres tall before sizing.
+function boughs(assets,k){
+ const parts=new Map(),materials=new Map()
+ assets.forEach((asset,j)=>{
+  const own=openKit(asset),kind='AB'[j]
+  for(const [name,m] of own.materials){
+   const c=m.clone(),lit=!!m.emissiveMap;c.userData={};c.name='Bough_'+k+kind+name;c.side=T.FrontSide
+   // The paint is deep. Lift it, most of all in the shade under a crown, where the game's sky light is thin.
+   c.onBeforeCompile=s=>{lightShader(s,lit?'step(.05,dot(totalEmissiveRadiance,vec3(1.)))':'0.');s.uniforms.lift={value:painted[k].lift}
+    s.fragmentShader='uniform float lift;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     {float l=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb*=lift*(1.+1.1*(1.-smoothstep(0.,.22,l)));}`)};c.customProgramCacheKey=()=>'bough'+lit
+   dressMaterial(c,{leaf:.03});materials.set(c.name,c)
+  }
+  let top=0;for(const [name,list] of own.parts)if(!/_lod/.test(name))for(const o of list)for(let i=1;i<o.p.length;i+=3)top=Math.max(top,o.p[i])
+  for(const [name,list] of own.parts)parts.set(kind+['','_far','_bare'][name.match(/_lod(\d)/)?.[1]||0],list.map(o=>({...o,p:o.p.map(v=>v/top*10),m:'Bough_'+k+kind+o.m})))
+ })
+ return {parts,materials}
+}
 export async function raiseGroves(scene,{height,planted}){
  const asset=await request(WILD);if(!asset)return null
  const kit=openKit(asset);for(const m of kit.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
  outfit(kit)
- const spots=[]
+ const spots=[],wild={}
  for(const [kind,x,z,s,k] of planted){
   const L=lands[k];if(!L)continue
-  const [cx,cz]=centres[k];if(k&&cleared(x-cx,z-cz)||kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
+  const [cx,cz]=centres[k];if(k&&cleared(x-cx,z-cz)||uprooted(k,x-cx,z-cz))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12},tone=list=>new T.Color(pick(list)).multiplyScalar(range(.9,1.12))
   const grow=([model,size,wide=1],f)=>{q.kind=model;const g=size*f;q.size=wide===1?g:[g*wide,g*.86,g*wide]}
   if(kind==='great'){grow(L.great,s);q.tone=tone(L.crown)}
@@ -107,8 +135,26 @@ export async function raiseGroves(scene,{height,planted}){
   else if(kind==='fern')Object.assign(q,{kind:'Tone_Fern_1',tone:tone(L.bush).multiplyScalar(1.4),size:s*.75,reach:45,y:q.y+.08})
   else if(rnd()<(L.gems||0))Object.assign(q,{kind:'Gem_'+floor(rnd()*3),size:s*range(.5,.95),tone:tone(L.gem),y:q.y-.1})
   else{const g=s*range(.55,.85);Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Rock_Medium_'+(1+floor(rnd()*3)),size:[g*range(.9,1.25),g*range(.8,1.3),g],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12),tone:tone(L.rock)})}
-  spots.push(q)
+  if(painted[k]&&(kind==='great'||kind==='tree'||kind==='fir'))(wild[k]??=[]).push(q),q.grown=[kind,s,rnd2(x,z)]
+  else spots.push(q)
  }
  const group=new T.Group();group.name='groves';const grove=new Grove(kit,group,spots,{near:16,far:120});scene.add(group)
- return {group,grove,spots,tick(camera,level){grove.sort(camera,level)}}
+ const woods={};for(const k in wild)woods[k]={grove:new Grove(kit,group,wild[k],{near:16,far:120}),asked:false}
+ const repaint=async k=>{
+  const P=painted[k],files=await Promise.all(P.files.map(f=>request(f)));if(!files.every(Boolean)){setTimeout(()=>{woods[k].asked=false},15000);return}
+  const own=boughs(files,k),list=wild[k].map(({x,z,y,turn,grown:[kind,s,r]})=>{
+   const [model,tall]=kind==='tree'?P.tree[r<.5?0:1]:P[kind],g=tall/10*s*(kind==='tree'?.86+.3*((r*7)%1):1)
+   return {x,z,y,turn,kind:model,size:g,big:Math.max(1,g*1.15),tone:new T.Color(P.tone[floor(r*97)%P.tone.length])}})
+  const old=woods[k].grove;woods[k].grove=new Grove(own,group,list,{near:22,far:130})
+  group.remove(old.group);old.group.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.dispose?.()}})
+ }
+ return {group,grove,spots,tick(camera,level){
+  grove.sort(camera,level)
+  for(const k in woods){
+   const w=woods[k],[cx,cz]=centres[k],off=Math.max(Math.abs(camera.position.x-cx),Math.abs(camera.position.z-cz))
+   if(!w.asked&&off<130){w.asked=true;repaint(k)}
+   // Beyond the next region nothing of these woods can be seen.
+   w.grove.group.visible=off<230;if(off<230)w.grove.sort(camera,level)
+  }
+ }}
 }

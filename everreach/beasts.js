@@ -28,7 +28,16 @@ const FILES={
  'Cantor Venn':{url:'models/venn.glb?v=13b8a2f12225',size:2.0},
  'Mara of the Chorus':{url:'models/mara.glb?v=4b701100d4ae',size:2.05},
  'The Borrowed King':{url:'models/king.glb?v=399a4e96e132',size:2.15},
- 'Loose Voice':{url:'models/voice.glb?v=8be1fe6d9ef9',size:1.35}
+ 'Loose Voice':{url:'models/voice.glb?v=8be1fe6d9ef9',size:1.35},
+ // The second creature of each land. Keep new files at the end: faceOf() counts on the order.
+ Bramblekin:{url:'models/bramblekin.glb?v=7a5536c9e4c6'},
+ Kilnling:{url:'models/kilnling.glb?v=efc0946d8937'},
+ Rimeward:{url:'models/rimeward.glb?v=e62c355a6b78'},
+ Gloamcaller:{url:'models/gloamcaller.glb?v=e83645c0ea7c'},
+ Gildback:{url:'models/gildback.glb?v=026b516f122c'},
+ Sporeling:{url:'models/sporeling.glb?v=6e46600c6fa5'},
+ Cinderling:{url:'models/cinderling.glb?v=1b639aefb9e9'},
+ Halowarden:{url:'models/halowarden.glb?v=3a51b61ba9d7'}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
