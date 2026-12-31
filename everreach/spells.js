@@ -28,10 +28,12 @@ varying vec2 tex;
 void main(){
  // The art is a height map. Its strength also wears it away, so shapes break up like paint
  // drying instead of fading, and keep a dark saturated edge that holds against bright grass.
- float h=.7;
+ float h=.7,root=1.;
  if(tex.x>=0.){
    vec2 cell=fract(tex*4.);
-   float border=1.-smoothstep(.45,.5,max(abs(cell.x-.5),abs(cell.y-.5)));
+   float border=1.-smoothstep(.47,.5,max(abs(cell.x-.5),abs(cell.y-.5)));
+   // Fire has no hard foot. It melts into whatever it burns on.
+   if(abs(tex.x-.375)<.125&&abs(tex.y-.375)<.125)root=smoothstep(.03,.42,cell.x);
    h=mix(pow(max(0.,1.-length(cell-.5)*2.),2.),max(texture2D(atlas,tex).r-.03,0.)*border,ready);
  }
  float s=glow.a,worn=max(0.,1.-s);
@@ -39,7 +41,7 @@ void main(){
  float hi=max(glow.r,max(glow.g,glow.b)),lo=min(glow.r,min(glow.g,glow.b)),tone=smoothstep(.12,.42,hi-lo);
  float matte=step(hi,.86)*(1.-step(hi,.0));
  float a=smoothstep(.03,.15,v)*min(1.,s*3.5);
- vec3 c=glow.rgb,edge=c*c*vec3(.60,.36,.52),light=mix(c,vec3(1.,.97,.88),.5);
+ vec3 c=glow.rgb,edge=mix(c*c*vec3(.60,.36,.52),c*vec3(1.,.80,.56),smoothstep(.25,.58,lo)*tone),light=mix(c,vec3(1.,.97,.88),.5);
  vec3 paint=mix(edge,c,smoothstep(.07,.36,v));
  paint=mix(paint,light,smoothstep(.52,.80,v));
  paint=mix(paint,vec3(1.,.99,.95),smoothstep(.84,1.,v));
@@ -48,7 +50,7 @@ void main(){
  paint=mix(paint,body,matte);
  float cover=a*mix(tone*.92,.62,matte);
  vec3 halo=c*h*h*s*.34*(1.-matte);
- gl_FragColor=vec4(paint*a*mix(1.,.62,matte)+halo,cover);
+ gl_FragColor=vec4(paint*a*mix(1.,.62,matte)+halo,cover)*root;
 }`
 // Six points reused while a weapon trail is drawn.
 const strip=Array.from({length:6},()=>[0,0,0])
@@ -272,15 +274,15 @@ export class SpellBatch{
   const crown=(tile,id,count,r,w,h,grow=1)=>{
    for(let i=0;i<count;i++){
     const a=i*tau/count+start*3,k=.7+.55*rand(i+start),o=r*s*(.55+.45*pop)*grow,l=h*s*k*pop*(1-.25*q)
-    this.stand(x+cos(a)*o,g-.06,z+sin(a)*o,w*s*k,l,tile,id,1.35*fade+.1*sin(after*30+i)*fade,.34*(cos(a)*this.axes[0]+sin(a)*this.axes[2]))
+    this.stand(x+cos(a)*o,g-.03-(tile===lick?.05*l:.03),z+sin(a)*o,w*s*k,l,tile,id,1.35*fade+.1*sin(after*30+i)*fade,.2*(cos(a)*this.axes[0]+sin(a)*this.axes[2]))
    }
   }
   switch(hue){
   case 4: // Fire stands up, licks and leaves smoke.
    if(q>.16)spray(puff,smoke,n,.36,.55,1.9,-.3,1)
    ring(rift,4,.7,1.05,heavy?1.2:.7)
-   crown(lick,4,n+3,heavy?.72:.34,.62,heavy?2:1.35)
-   crown(lick,1,n,heavy?.36:.12,.40,heavy?1.4:.95)
+   crown(lick,4,n+4,heavy?.95:.36,.62,heavy?1.25:1.1)
+   crown(lick,4,n,heavy?.5:.15,.7,heavy?1.75:1.2);crown(lick,1,n,heavy?.6:.2,.42,heavy?1:.8)
    this.sprite(x,y,z,s*(.5+.55*pop),0,4,1.3*(1-q)**2,sl*q)
    sparks(1,weak?3:9,1.9);break
   case 9: // Ice grows out of the ground in one snap.
@@ -290,7 +292,7 @@ export class SpellBatch{
    spray(crystal,9,n,.17,1.5,1.3,2.2);break
   case 5: // Shadow falls inward and green fire climbs out of it.
    this.floor(x,g,z,s*(heavy?1.4:.95)*(1.15-.35*q),7,5,1.3*fade,-after*5)
-   crown(lick,fel,n+1,heavy?.6:.26,.46,heavy?1.8:1.2)
+   crown(lick,fel,n+2,heavy?.75:.28,.55,heavy?1.35:1.05)
    this.sprite(x,y,z,s*(.95-.3*q),7,5,1.35*fade,-after*7)
    spray(puff,5,3,.22,.5,1.5,0,1);break
   case 13:
