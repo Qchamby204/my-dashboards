@@ -50,4 +50,112 @@ def sunlion(W=900,H=1500):
         for X in(B/2,w-B/2):
             Y=(i+.5)/24*h;p=[(X,Y-B*.7),(X+B*.3,Y),(X,Y+B*.7),(X-B*.3,Y)];d.polygon(p,fill=(150,30,36))
     im=im.resize((W,H),Image.LANCZOS);gl=gl.resize((W,H),Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5));im.putalpha(gl);im.save(D+'sunlion.png');Image.composite(im.convert('RGB'),im.convert('RGB'),gl).save(D+'sunlion_view.png')
-sunlion()
+if __name__=="__main__":sunlion()
+# ---- stained glass ----
+class Pane:
+    def __init__(s,W,H,bg,K=2):s.K=K;s.W,s.H=W,H;s.w,s.h=W*K,H*K;s.im=Image.new('RGB',(s.w,s.h),bg);s.d=ImageDraw.Draw(s.im);s.g=Image.new('L',(s.w,s.h));s.e=ImageDraw.Draw(s.g)
+    def poly(s,p,c,g=0,lead=None,lw=.006):
+        p=[(x*s.w,y*s.h) for x,y in p];s.d.polygon(p,fill=tuple(int(v) for v in c));s.e.polygon(p,fill=int(g))
+        if lead:
+            L=max(1,int(lw*s.w));s.d.line(p+p[:2],fill=lead,width=L,joint='curve');s.e.line(p+p[:2],fill=0,width=L,joint='curve')
+    def save(s,name,blur=1.2):
+        im=s.im.resize((s.W,s.H),Image.LANCZOS);gl=s.g.resize((s.W,s.H),Image.LANCZOS).filter(ImageFilter.GaussianBlur(blur));im.save(D+name+'_view.png');im.putalpha(gl);im.save(D+name+'.png')
+GL=[(58,120,220),(110,205,255),(190,240,255),(120,110,225),(40,84,180),(235,250,255)]
+LEAD=(22,28,58)
+def rose_on(P,cx,cy,r,asp,n=12,f=1.0):
+    """A wheel window: centre star, petals, roundels, outer lights."""
+    pt=lambda R,a:(cx+math.sin(a)*R*r,cy-math.cos(a)*R*r*asp);T=2*math.pi
+    P.poly([pt(1.0,k*T/64) for k in range(64)],(196,212,236));P.poly([pt(.93,k*T/64) for k in range(64)],LEAD)
+    for k in range(n):
+        a=(k+.5)*T/n;h=T/n/2*.86
+        P.poly([pt(.60,a-h*.9)]+[pt(.60+.29*math.sin(u*math.pi)**.6,a-h+2*h*u) for u in np.linspace(0.02,.98,12)]+[pt(.60,a+h*.9)],GL[0] if k%2 else GL[3],165*f,LEAD)
+        P.poly([pt(.66,a-h*.45),pt(.80,a),pt(.66,a+h*.45)],GL[2],230*f)
+    for k in range(n):
+        a=k*T/n;h=T/n/2*.88
+        P.poly([pt(.20,a)]+[pt(.42+.14*math.sin(u*math.pi),a-h+2*h*u) for u in np.linspace(0,1,10)],GL[1] if k%2 else GL[4],190*f,LEAD);P.poly([pt(.27,a),pt(.44,a-h*.45),pt(.52,a),pt(.44,a+h*.45)],GL[5] if k%2 else GL[1],230*f)
+    P.poly([pt(.24,k*T/40) for k in range(40)],LEAD);P.poly([pt(.21 if k%2==0 else .10,k*T/16) for k in range(16)],(250,253,255),255*f)
+def lancet_on(P,x0,x1,y0,y1,seed=0,f=1.0,nd=4):
+    """A pointed window filled with leaded diamonds and a star."""
+    w=x1-x0;cx=(x0+x1)/2;asp=P.w/P.h
+    def outline(k):
+        W=w*k;pts=[];spring=y0+w*asp*.95
+        for u in np.linspace(0,1,10):pts.append((cx-W/2+W/2*u**1.0*(1),spring-(spring-y0)*(math.sin(u*math.pi/2)**.8)*k))
+        return [(cx-W/2,y1-(1-k)*w*asp*.5)]+pts+[(2*cx-x,y) for x,y in pts[::-1]]+[(cx+W/2,y1-(1-k)*w*asp*.5)]
+    P.poly(outline(1.0),(205,220,240));P.poly(outline(.86),LEAD);o=outline(.76)
+    from PIL import ImageDraw as I
+    M=Image.new('L',(P.w,P.h));I.Draw(M).polygon([(x*P.w,y*P.h) for x,y in o],fill=255)
+    L=Image.new('RGB',(P.w,P.h),LEAD);l=I.Draw(L);G=Image.new('L',(P.w,P.h));g=I.Draw(G);n=nd;dx=w/n;dy=dx*asp*1.35;rng=np.random.default_rng(seed);j=0;y=y0-dy
+    while y<y1+dy:
+        for i in range(-1,n+2):
+            X=x0+i*dx+(j%2)*dx/2;t=(y-y0)/(y1-y0);c=GL[int(rng.choice([1,2,5] if t<.35 else [0,1,3] if t<.7 else [4,0,3]))]
+            p=[(X,y-dy*.46),(X+dx*.44,y),(X,y+dy*.46),(X-dx*.44,y)];q=[(a*P.w,b*P.h) for a,b in p];l.polygon(q,fill=c);g.polygon(q,fill=int(f*(235-90*max(0,min(1,t)))))
+        y+=dy/2;j+=1
+    P.im.paste(L,(0,0),M);P.g.paste(G,(0,0),M)
+    sy=y0+w*asp*.95;R=w*.27;P.poly([(cx+math.sin(k*math.pi/4)*R*(1 if k%2==0 else .36),sy-math.cos(k*math.pi/4)*R*asp*(1.35 if k%2==0 else .36)) for k in range(8)],(255,255,255),255*f,LEAD,.004)
+def winter():
+    P=Pane(700,700,LEAD);rose_on(P,.5,.5,.5,1);P.save('rose')
+    P=Pane(256,768,LEAD);lancet_on(P,.02,.98,.01,.99,2);P.save('lancet')
+    P=Pane(900,1500,(24,36,74));d=P.d
+    for i in range(P.h):t=i/P.h;d.line([(0,i),(P.w,i)],fill=(int(26+30*t),int(40+58*t),int(84+80*t)))
+    rose_on(P,.5,.40,.27,.6)
+    for x0,x1,y0,s in((.13,.34,.52,3),(.385,.615,.57,5),(.66,.87,.52,7)):lancet_on(P,x0,x1,y0,.90 if s!=5 else .93,s)
+    rng=np.random.default_rng(5)
+    def fern(x,y,a,l,dep):   # frost creeping from the edges
+        x1=x+math.cos(a)*l;y1=y+math.sin(a)*l*.6;w=max(2,int(P.w*.0035*dep));q=[(x*P.w,y*P.h),(x1*P.w,y1*P.h)];d.line(q,fill=(214,236,255),width=w);P.e.line(q,fill=90,width=w)
+        if dep>1:
+            for u in np.linspace(.2,.95,6):
+                for s in(-1,1):fern(x+(x1-x)*u,y+(y1-y)*u,a+s*1.0,l*.36*(1.1-u*.6),dep-1)
+    for i in range(12):fern((i+.5)/12+rng.uniform(-.02,.02),1.0,-math.pi/2+rng.uniform(-.35,.35),rng.uniform(.12,.24),3)
+    for q in(0,1):
+        for i in range(7):fern(q,.06+i*.13,(0 if q==0 else math.pi)+rng.uniform(-.5,.5),rng.uniform(.07,.13),3)
+    B=int(P.w*.022);d.rectangle([0,0,P.w-1,P.h-1],outline=(222,234,248),width=B);P.save('winter')
+    P=Pane(1500,750,(24,36,74));d=P.d
+    for i in range(P.h):t=(i/P.h)**1.5;d.line([(0,i),(P.w,i)],fill=(int(32+46*t),int(48+72*t),int(98+84*t)))
+    for i in range(7):
+        x=(i+.5)/7;lancet_on(P,x-.048,x+.048,.36 if i%2 else .48,.88,20+i,.9,3)
+        q=(x+.5/7)*P.w;d.line([(q,.35*P.h),(q,.9*P.h)],fill=(196,214,240),width=int(P.w*.006));P.poly([(x+.5/7+math.sin(k*math.pi/4)*.020*(1 if k%2==0 else .35),.33-math.cos(k*math.pi/4)*.040*(1.5 if k%2==0 else .35)) for k in range(8)],(235,247,255),200)
+    d.rectangle([0,.90*P.h,P.w,.915*P.h],fill=(205,222,244))
+    for i in range(30):fern((i+.5)/30,1.0,-math.pi/2+rng.uniform(-.3,.3),rng.uniform(.04,.085),3)
+    P.save('winterrobe')
+    P=Pane(300,900,(30,46,92));lancet_on(P,.16,.84,.05,.62,9);rose_on(P,.5,.78,.34,1/3);d=P.d;d.rectangle([0,0,P.w-1,P.h-1],outline=(222,234,248),width=int(P.w*.05));P.save('wintertab')
+if __name__=="__main__":winter()
+def cloths():
+    def star(P,x,y,r,c,g,k=8,inner=.36):
+        asp=P.w/P.h;P.poly([(x+math.sin(i*math.pi/(k/2)*.5*1)*0+math.sin(i*2*math.pi/k)*r*(1 if i%2==0 else inner),y-math.cos(i*2*math.pi/k)*r*asp*(1 if i%2==0 else inner)) for i in range(k)],c,g)
+    def grad(P,a,b):
+        for i in range(P.h):t=i/P.h;P.d.line([(0,i),(P.w,i)],fill=tuple(int(a[k]*(1-t)+b[k]*t) for k in range(3)))
+    def ringp(P,x,y,r,wd,c,g=0,n=64):
+        asp=P.w/P.h
+        for k in range(n):
+            a,b=2*math.pi*k/n,2*math.pi*(k+1)/n;P.poly([(x+math.sin(u)*q,y-math.cos(u)*q*asp) for u,q in((a,r),(b,r),(b,r-wd),(a,r-wd))],c,g)
+    G=(232,168,76)
+    P=Pane(300,900,(44,48,120));grad(P,(66,66,150),(38,34,92));ringp(P,.5,.20,.30,.03,G);star(P,.5,.20,.26,(150,235,255),240,16,.45);star(P,.5,.20,.12,(255,255,255),255)
+    for i,y in enumerate((.42,.55,.68)):ringp(P,.5,y,.20-.03*i,.03,G);star(P,.5,y,.12-.02*i,(170,150,255),200)
+    for q in(.18,.82):
+        for i in range(8):star(P,q,.1+i*.1,.05,G,60,4 if 0 else 8)
+    P.d.rectangle([0,0,P.w-1,P.h-1],outline=G,width=int(P.w*.05));P.save('magetab')
+    P=Pane(900,1500,(40,44,116));grad(P,(58,60,148),(30,24,78));rng=np.random.default_rng(3)
+    for i in range(70):star(P,rng.uniform(.06,.94),rng.uniform(.04,.95),rng.uniform(.004,.014),(230,230,255),200)
+    ringp(P,.5,.46,.36,.016,G);ringp(P,.5,.46,.31,.007,G);ringp(P,.5,.46,.20,.010,G)
+    for k in range(12):a=2*math.pi*k/12;star(P,.5+math.sin(a)*.335,.46-math.cos(a)*.335*.6,.028,(150,235,255),230)
+    star(P,.5,.46,.30,(116,96,220),110,16,.5);star(P,.5,.46,.19,(150,235,255),230,8,.34);star(P,.5,.46,.09,(255,255,255),255)
+    for k in range(7):  # phases of the moon down the hem
+        x=.14+k*.12;r=.036;ringp(P,x,.86,r+.012,.007,G);P.poly([(x+math.sin(t)*r,.86-math.cos(t)*r*.6) for t in np.linspace(0,2*math.pi,30)],(236,232,255),190);o=(k-3)*.018
+        if k!=3:P.poly([(x+o+math.sin(t)*r*.95,.86-math.cos(t)*r*.57) for t in np.linspace(0,2*math.pi,30)],(38,32,92),0)
+    P.d.rectangle([0,0,P.w-1,P.h-1],outline=G,width=int(P.w*.04));P.save('magecape')
+    P=Pane(900,1500,(50,72,46));grad(P,(70,96,58),(34,48,36))
+    def leaf(x,y,a,l,w,c,g):
+        L=[];R=[]
+        for u in np.linspace(0,1,12):k=w*math.sin(math.pi*u**.8);cx,cy=x+math.cos(a)*l*u,y+math.sin(a)*l*u*.6;L.append((cx-math.sin(a)*k,cy+math.cos(a)*k*.6));R.append((cx+math.sin(a)*k,cy-math.cos(a)*k*.6))
+        P.poly(L+R[::-1],c,g)
+    for i in range(9):
+        for k in range(8):leaf((k+.5*(i%2))/7.5,.60+i*.05,1.57,.13,.045,(54+i*5,82+(k*13+i*7)%26,44),0)
+    # a stag's head in pale thread
+    T=(222,206,150);P.poly([(.5,.62),(.44,.52),(.42,.43),(.46,.39),(.54,.39),(.58,.43),(.56,.52)],T,40);P.poly([(.5,.60),(.47,.54),(.48,.47),(.52,.47),(.53,.54)],(240,230,186),60)
+    for s in(-1,1):
+        leaf(.5+s*.07,.42,-.3 if s>0 else math.pi+.3,.12,.022,T,40);P.poly([(.5+s*.045,.455),(.5+s*.022,.475),(.5+s*.03,.485)],(150,255,110),255)
+        pts=[(.5+s*x,y) for x,y in((.03,.395),(.09,.33),(.17,.29),(.23,.21),(.24,.12))];w=.012
+        for (a,b),(c,d) in zip(pts,pts[1:]):P.poly([(a-w,b),(a+w,b),(c+w*.8,d),(c-w*.8,d)],T,40)
+        for (x,y),(x1,y1) in(((.09,.33),(.08,.22)),((.17,.29),(.16,.17)),((.20,.25),(.31,.20)),((.235,.17),(.32,.11))):P.poly([(.5+s*x-w,y),(.5+s*x+w,y),(.5+s*x1,y1)],T,40)
+    P.save('scoutcape')
+if __name__=="__main__":cloths()
