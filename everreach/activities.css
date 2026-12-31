@@ -1,0 +1,97 @@
+/* Trades, requests, fishing, collections, companion stories and town standing. */
+.pic{display:block;flex:none;width:54px;aspect-ratio:1;border-radius:5px;border:1px solid #c0a469;box-shadow:inset 0 0 0 1px #06101c,0 1px 5px #0008;background-color:#12283c;background-repeat:no-repeat}
+.pic.goods{background-image:url(trades.webp);background-size:600% 400%}
+.pic.fishes{background-image:url(fish.webp);background-size:800% 400%}
+.pic.faces{background-image:url(faces.webp);background-size:300% 300%}
+.pic.beasts{background-image:url(beasts.webp);background-size:300% 200%}
+.pic.unknown{filter:grayscale(1) brightness(.62) contrast(1.1)}
+.pic.small{width:26px;border-radius:4px;border-color:#a58c5a}
+.scene{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;justify-content:space-between;gap:12px;min-height:84px;padding:10px 14px;border:1px solid #b18e50;border-radius:5px;background:url(chapters.webp) 0 0/200% 400%;text-shadow:0 2px 3px #000,0 0 10px #000a}
+.scene:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#040d19e8,#040d1994 45%,transparent 75%),linear-gradient(0deg,#040d19c0,transparent 70%);box-shadow:inset 0 0 0 2px #06101c,inset 0 0 0 3px #cba96740}
+.scene h2{margin:2px 0 0}
+.scene .eyebrow{color:#ffdc92}
+.sceneSide{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:end;font-weight:600;font-size:14px;color:#fff0cd}
+.sceneSide>span{display:flex;align-items:center;gap:6px;padding:3px 9px 3px 3px;border:1px solid #b18e5080;border-radius:5px;background:#06121fd0}
+.sceneSide>span:not(:has(.pic)){padding:6px 10px}
+.work{display:grid;gap:12px;max-width:1080px;margin:auto;overflow-wrap:anywhere;line-height:1.45}
+.work .say{margin:0;color:#d1deea;font-size:14px}
+.work h3{margin:0;color:#ffe4a6;font-size:17px}
+.work p{margin:0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.pair>*,.stackUp{display:grid;gap:9px;align-content:start;min-width:0}
+.work .tile{display:grid;gap:8px;align-content:start}
+.work .tile>.lead,.activities .tile,.work .goodsRow,.work .recipe{display:flex;align-items:center;gap:11px}
+.work .lead>div,.goodsRow>div,.fishing>.goodsRow>div,.recipe>div{flex:1;min-width:0}
+.work .tile .lead small{color:var(--dim)}
+.work .tile>p{font-size:14px;line-height:1.5}
+.work .tile>p.story{font-size:15px}
+.work button:not(.tile){min-height:46px;padding:8px 14px;font-size:14px;letter-spacing:.02em;touch-action:manipulation}
+.work .btn{margin-inline:6px}
+.work button:disabled{opacity:.55;filter:saturate(.4)}
+.work button.tile{width:100%;min-height:48px;color:inherit;touch-action:manipulation}
+.choices{display:flex;gap:9px;flex-wrap:wrap}.choices>button{flex:1 1 130px}
+.meter{display:block;height:9px;border-radius:5px;border:1px solid #7a6336;background:#050d17;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(#ffe6a0,#d5963c 60%,#8d551f);box-shadow:0 0 7px #ffc65c80}
+.costs{display:flex;gap:9px;flex-wrap:wrap;align-items:center;font-size:13px;font-weight:600;color:#e8dcc0}
+.costs span{display:flex;align-items:center;gap:5px}
+.costs .short{color:#ff9d86}
+.recipe b{font-size:15px}.recipe small{font-size:13px;color:#a9d6e4}
+.practice{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;font-size:12px;color:var(--dim)}
+.practice .pic{width:100%;max-width:44px;margin:0 auto 3px}
+.practice b{display:block;font-size:13px;color:#ffe4a6}
+.fishRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fishRow .pic{width:100%;max-width:150px;margin:auto}
+.fishRow .tile{text-align:center;padding:9px;gap:5px}
+.fishRow .rank3{border-color:#ffb547;box-shadow:inset 0 0 16px #ffa63433}.fishRow .rank3 b{color:#ffc66b}
+.fishRow .now{color:#8ff0b0}
+.activities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.activities .tile{padding:7px 9px;min-height:60px;color:inherit;touch-action:manipulation}
+.activities .pic{width:46px}.activities span{min-width:0}
+.ribbon{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
+.ribbon button{flex:1 0 auto}
+.ribbon button[aria-pressed=true]{color:#ffe5a6;box-shadow:inset 0 0 0 2px #ffd584,inset 0 0 14px #37b6fe66}
+.codex{--trim:#cba967}
+.codex>.scene{border-color:var(--trim);box-shadow:0 0 0 1px var(--trim)}
+.cover0{--trim:#ffbd5c}.cover1{--trim:#53dfd5}.cover2{--trim:#adbfce}.cover3{--trim:#8a99fb}.cover4{--trim:#acd37c}.cover5{--trim:#f09060}.cover6{--trim:#f696ad}.cover7{--trim:#fff6e8}
+.folios{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:9px}
+.folios .tile:not(.ink){background:#0a1726b0;border-color:#5d6f8040}
+.folios .tile:not(.ink) b{color:#a9b8c5}
+.folios .ink{border-color:var(--trim)}.folios .ink b{color:#ffe5a3}
+.codex .flow.notes{overflow:visible}
+.company{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.work .company .tile{display:flex;align-items:center;gap:9px;padding:6px 8px}
+.company .pic{width:38px}.company b{font-size:14px}
+.townRow{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:4px 10px;font-size:14px}
+.townRow small{color:var(--dim)}
+.locked{opacity:.62}
+/* One short game at a time, always in the same place under the thumbs. */
+.tg,.angle-game{max-width:560px;margin:0 auto;display:grid;gap:10px;text-align:center;font:600 15px/1.35 Inter,sans-serif;padding:12px 14px;border:1px solid #b18e50;border-radius:6px;background:linear-gradient(125deg,#1b3b55b0,#0b1828d0);box-shadow:inset 0 0 0 2px #06101c,inset 0 0 0 3px #cba96738}
+.tg-head{display:flex;align-items:center;justify-content:space-between;gap:11px;font-size:14px;color:var(--gold);text-align:left}
+.tg-head>span,.tg-head>h3{flex:1;margin:0}
+.tg .tg-keys button,.angle-buttons button{min-height:58px;padding:8px;font-size:15px;touch-action:manipulation}
+.tg-head button{min-height:44px;min-width:84px;padding:6px 12px;font-size:13px}
+.tg-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tg-keys button:only-child{grid-column:1/-1}
+.tg-keys button:disabled{color:#b3efc2;filter:saturate(.7) brightness(.8)}
+.tg-keys .leaf:before{content:'';display:block;width:52px;aspect-ratio:1;margin:0 auto 4px;border-radius:5px;background:url(trades.webp) 0 0/600% 400%}
+.tg-keys .Dewthorn:before{filter:hue-rotate(75deg) saturate(1.2)}.tg-keys .Dryleaf:before{filter:hue-rotate(-65deg) saturate(.8)}.tg-keys .Bitterleaf:before{filter:hue-rotate(165deg) brightness(.8)}
+.tg-cue{color:#ffe4a6;margin-top:8px;font-size:18px}
+.tg-cue s{color:var(--dim)}
+.tg-iron{height:30px;position:relative;border-radius:5px;border:1px solid #c0a469;background:linear-gradient(#fff3,transparent 40%,#0005),linear-gradient(to right,#5a2a1c calc(var(--hot) - 15%),#ffc55c 0 calc(var(--hot) + 15%),#5a2a1c 0);box-shadow:inset 0 0 8px #000a,0 0 14px #ff9a3c40}
+.tg-iron b{position:absolute;transform:translateX(-50%);font-size:14px;line-height:28px;color:#34180d}
+.tg-iron i{position:absolute;left:0;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #201015,0 0 9px #fff;border-radius:3px}
+.angle-line{position:relative;margin:12px 0 4px;height:18px;border:1px solid #c0a469;background:linear-gradient(#fff3,transparent 40%,#0005),linear-gradient(90deg,#c0502f 12%,#1f86a4 20% 60%,#5cc084 68% 80%,#c0402f 90%);border-radius:9px}
+.angle-line i{position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;background:#ffefbc;box-shadow:0 0 0 2px #201015,0 0 9px #ffefbc;border-radius:4px}
+.angle-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.angle-game small{color:var(--dim);font-weight:400}
+/* Keep context actions comfortably tappable without changing the equipment UI. */
+#play #use{min-height:48px;min-width:48px;line-height:1.2;touch-action:manipulation}
+@media(max-width:620px){.work.fishing>.goodsRow>div{flex:1 1 calc(100% - 80px)}.fishing>.goodsRow{flex-wrap:wrap}.fishing>.goodsRow>button{flex:1}.activities .pic{width:40px}.activities .tile{gap:8px}.pair{grid-template-columns:minmax(0,1fr)}.fishRow{grid-template-columns:repeat(2,1fr)}.scene{flex-wrap:wrap}}
+@media(orientation:landscape) and (max-height:540px){
+ .scene{min-height:64px;padding:7px 12px}.scene h2{font-size:20px}
+ .work,.activities{gap:9px}.work .tile{padding:8px 10px}
+ .activities .pic{width:40px}.activities small{font-size:12px}
+ .tg,.angle-game{gap:7px;padding:8px 12px}.tg-keys .leaf:before{width:34px;display:inline-block;vertical-align:middle;margin:0 6px 0 0}.tg .tg-keys button{min-height:50px}
+ .work{padding-bottom:12px}
+ .fishRow .pic{max-width:84px}
+}

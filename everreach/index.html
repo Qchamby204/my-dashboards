@@ -12,17 +12,21 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="app.webmanifest">
 <link rel="modulepreload" href="three.js">
+<link rel="modulepreload" href="angling.js">
 <link rel="modulepreload" href="arena.js">
 <link rel="modulepreload" href="armoury.js">
 <link rel="modulepreload" href="arms.js">
 <link rel="modulepreload" href="audio.js">
 <link rel="modulepreload" href="beasts.js">
+<link rel="modulepreload" href="bondmoves.js">
 <link rel="modulepreload" href="bonds.js">
+<link rel="modulepreload" href="bondtext.js">
 <link rel="modulepreload" href="bounties.js">
 <link rel="modulepreload" href="carve.js">
 <link rel="modulepreload" href="cellar.js">
 <link rel="modulepreload" href="classes.js">
 <link rel="modulepreload" href="coach.js">
+<link rel="modulepreload" href="collections.js">
 <link rel="modulepreload" href="contracts.js">
 <link rel="modulepreload" href="copperwood.js">
 <link rel="modulepreload" href="creatures.js">
@@ -34,6 +38,7 @@
 <link rel="modulepreload" href="diversions.js">
 <link rel="modulepreload" href="doors.js">
 <link rel="modulepreload" href="dyes.js">
+<link rel="modulepreload" href="echoes.js">
 <link rel="modulepreload" href="emberhold.js">
 <link rel="modulepreload" href="expression.js">
 <link rel="modulepreload" href="feel.js">
@@ -42,8 +47,10 @@
 <link rel="modulepreload" href="figures.js">
 <link rel="modulepreload" href="finish.js">
 <link rel="modulepreload" href="firesides.js">
+<link rel="modulepreload" href="fishing.js">
 <link rel="modulepreload" href="flesh.js">
 <link rel="modulepreload" href="folk.js">
+<link rel="modulepreload" href="forage.js">
 <link rel="modulepreload" href="frostmere.js">
 <link rel="modulepreload" href="gates.js">
 <link rel="modulepreload" href="gear.js?v=540f35955577">
@@ -53,6 +60,10 @@
 <link rel="modulepreload" href="hamlet.js">
 <link rel="modulepreload" href="impact.js">
 <link rel="modulepreload" href="incidental.js">
+<link rel="modulepreload" href="inscriptions.js">
+<link rel="modulepreload" href="inscriptionsdawn.js">
+<link rel="modulepreload" href="inscriptionseast.js">
+<link rel="modulepreload" href="inscriptionswest.js">
 <link rel="modulepreload" href="interface.js">
 <link rel="modulepreload" href="itemart.js">
 <link rel="modulepreload" href="joiner.js">
@@ -69,7 +80,10 @@
 <link rel="modulepreload" href="motes.js">
 <link rel="modulepreload" href="motion.js">
 <link rel="modulepreload" href="omens.js">
+<link rel="modulepreload" href="opening.js">
+<link rel="modulepreload" href="pacts.js">
 <link rel="modulepreload" href="paint.js">
+<link rel="modulepreload" href="panelart.js">
 <link rel="modulepreload" href="party.js">
 <link rel="modulepreload" href="peaks.js">
 <link rel="modulepreload" href="performance.js">
@@ -78,6 +92,8 @@
 <link rel="modulepreload" href="regalia.js">
 <link rel="modulepreload" href="relicwear.js">
 <link rel="modulepreload" href="relief.js">
+<link rel="modulepreload" href="requests.js">
+<link rel="modulepreload" href="requesttext.js">
 <link rel="modulepreload" href="rewards.js">
 <link rel="modulepreload" href="saves.js">
 <link rel="modulepreload" href="score.js">
@@ -88,6 +104,7 @@
 <link rel="modulepreload" href="software.js">
 <link rel="modulepreload" href="soundscape.js">
 <link rel="modulepreload" href="spells.js">
+<link rel="modulepreload" href="standing.js">
 <link rel="modulepreload" href="starfall.js">
 <link rel="modulepreload" href="story.js">
 <link rel="modulepreload" href="storyprops.js">
@@ -98,9 +115,12 @@
 <link rel="modulepreload" href="talk.js">
 <link rel="modulepreload" href="thornwild.js">
 <link rel="modulepreload" href="thrift.js">
+<link rel="modulepreload" href="townjobs.js">
 <link rel="modulepreload" href="towns.js">
 <link rel="modulepreload" href="townsfolk.js">
 <link rel="modulepreload" href="townwear.js">
+<link rel="modulepreload" href="tradegames.js">
+<link rel="modulepreload" href="trades.js">
 <link rel="modulepreload" href="vale.js">
 <link rel="modulepreload" href="vault.js">
 <link rel="modulepreload" href="villagers.js">
@@ -116,6 +136,7 @@
 <link rel="stylesheet" href="royal.css?v=dca952e23160">
 <link rel="stylesheet" href="classes.css?v=2720678a11f8">
 <link rel="stylesheet" href="vale.css?v=584d3bde1eed">
+<link rel="stylesheet" href="activities.css?v=a690c33914c4">
 </head>
 <body>
 <main id="game">
@@ -159,5 +180,5 @@
 <script>
 window.addEventListener("error",function(e){if(!e.message)return;const el=document.getElementById('error');el.hidden=false;el.textContent=e.message+' · '+(e.filename||'').split('/').pop()+' '+e.lineno;el.onclick=()=>el.hidden=true})
 </script>
-<script type="module" src="main.js?v=d26531322e9f"></script>
+<script type="module" src="main.js?v=3a37ae7cd798"></script>
 </body></html>
