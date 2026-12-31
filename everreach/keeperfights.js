@@ -113,12 +113,14 @@ export function keeperFight(e,g,lesson=0){
   b.shapes.slice(0,9).forEach(blast)
   if(hit){if(g.evading())g.float('Dodged','#9df0ff');else{g.strike(e,e.dmg*b.force*(lesson?.8:1)*(cast.hits++?.6:1))}}
   else if(b.haven)g.heal(.1)
+  // The blow can come back and end the foe that threw it.
+  b.state=2;if(!e.zone)return
   g.shake(b.shapes[0],b.dash?.5:.35);g.boom?.(b.shapes[0],who,!!b.dash)
   for(const s of b.shapes)if(s.linger){
    if(!e.safe){e.safe=new T.Group();g.scene.add(e.safe)}
    const m=paint(s,fight.color,g.ground);m.fill(1);e.safe.add(m);pools.push({s,m,until:g.t+s.linger,next:g.t+.9})
   }
-  e.zone.remove(b.mark);g.remove(b.mark);b.state=2
+  e.zone.remove(b.mark);g.remove(b.mark)
   if(b.dash){const s=b.shapes[0];b.to=s.kind==='lane'?{x:s.x+sin(s.a)*s.len,z:s.z+cos(s.a)*s.len}:{x:s.x-sin(b.a)*1.6,z:s.z-cos(b.a)*1.6};b.until=g.t+.55;stance('charge',.55)}
  }
  function script(self,dt){
@@ -154,7 +156,7 @@ export function keeperFight(e,g,lesson=0){
     const d=gap(e,b.to);if(t>b.until||d<.3){b.to=null;stance(null)}
     else{busy=true;moving=true;const k=min(d,32*dt),u=(b.to.x-e.x)/d,v=(b.to.z-e.z)/d;for(let i=0;i<4;i++)g.move(e,u*k/4,v*k/4)}
    }
-   if(!cast)return false
+   if(!cast||!e.zone)return false
   }
   if(!busy){
    const {move}=cast;clear();stance(null);next=t+(lesson?7:fury?4.4:5.4)+(move.wind||0)
