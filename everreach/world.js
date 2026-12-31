@@ -55,6 +55,9 @@ function inBasin(x,z,k=zoneAt(x,z)){
   const [a,b]=pools[k];
   return (x-a)**2*.045+(z-b)**2*.074;
 }
+// Zero at the middle of a region's pool, about 1.5 at the waterline.
+export function poolAt(x,z){return inBasin(x,z)}
+poolAt.centre=k=>pools[k];
 function land(x,z){
   const [cx,cz]=centres[zoneAt(x,z)],u=x-cx,v=z-cz;
   let r=smooth((hypot(u,v)-14)/30);

@@ -402,9 +402,11 @@ export const effects={
  ash:r=>add(gritty(.2,600,1700,r,130),thud(.12,80,r,.3),.4),
  wade:r=>add(shape(band(white(.36,r),t=>1700-1900*t,.8),t=>hump(t,.32,1.3)),effects.drip(r),.4,.12),
  paw:r=>add(thud(.1,120,r,.3),gritty(.09,1300,2700,r,40),.4),
+ mail:r=>add(modal(.12,3300+900*r(),[[1,.4,.013],[1.42,.35,.016],[1.93,.2,.01]]),shape(high(white(.12,r),5000),t=>hump(t,.07,2)),.35),
+ heart:r=>{const a=drum(.55,74,48,.03,.07,.05,r);return add(a,drum(.3,66,44,.03,.06,.03,r),.7,.21)},
  stomp:r=>add(thud(.7,44,r,.8),crackle(.5,40,r,300,1500,.008),.35,.03)
 }
-export const variants={tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bird0:3,bird1:3,bird2:2,bird3:3,crystal:3,thunder:2,thunderNear:1,roar:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,discoverBig:1}
+export const variants={tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bird0:3,bird1:3,bird2:2,bird3:3,crystal:3,thunder:2,thunderNear:1,roar:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
 
 // --- Looping beds ---
 export const beds={

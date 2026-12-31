@@ -6,7 +6,7 @@
 // contact {x,y,z,cls,action,combo,crit,heavy,material,own}   material: flesh, stone, armour
 // windup  {model,x,z,beast,boss,pattern,length}
 // guard   {x,z,cls}
-// fall    {x,y,z,beast,boss}
+// fall    {x,y,z,beast,boss,kind}
 const listeners=new Map()
 export const feel={
   on(type,fn){

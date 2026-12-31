@@ -170,3 +170,5 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 #notice{top:33%;width:88vw;padding-inline:17px}#toast{width:88vw}#xp span{font-size:11px}
 }
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:2/1){.art{background-position:center,center,81% 50%;background-image:linear-gradient(90deg,#03121ee6 0%,#071a2ab3 25%,#06192c52 48%,transparent 66%),linear-gradient(0deg,#040e1890,transparent 21%),url(dawn.webp)}}
+
+.mixer{display:grid;gap:4px;margin:8px 0}.mixer label{display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:36px;font-weight:600}.mixer input{width:100%;height:32px;accent-color:#e9b84f}

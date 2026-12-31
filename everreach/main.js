@@ -14,6 +14,8 @@ import {makeHero,makeBeast} from './models.js'
 import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel} from './gear.js?v=2b29ed6c908e'
 import {pace,land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,skills,roles,classesInfo,tips,cd,unlock,skillNames,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
 import {buildArena} from './arena.js'
+import {audio} from './audio.js'
+import {Soundscape} from './soundscape.js'
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
 const cl=(a,l,h)=>Math.min(h,Math.max(l,a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),int=n=>Math.floor(Math.random()*n),choose=a=>a[int(a.length)]
@@ -26,7 +28,7 @@ const storage='everreach.dawn.v1'
 const budget=new FrameBudget(),reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
 let heroes=[],persist=true,muted=false,quality=1
 try{heroes=JSON.parse(localStorage.getItem(storage)||'[]');muted=localStorage.getItem('er.mute')==='1';quality=Number(localStorage.getItem('er.res')||1)}catch{persist=false}
-let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,ac,frame=0,toastTime,noticeTime,spawnTime=0
+let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
 let queued=0,autoTurn=0,closingIn=0, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.245,cameraDist=6.95,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=[0,0,0,0,0],stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
@@ -37,16 +39,13 @@ const ground=(x,z)=>run?0:height(x,z)
 const free=(x,z)=>run?Math.hypot(x,z)<17:allowed(x,z)
 function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
 function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
-function sound(type=0){
- if(muted)return
- try{
-  ac??=new (window.AudioContext||window.webkitAudioContext)()
-  if(ac.state==='suspended')ac.resume()
-  const o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime,d=[.065,.16,.26,.48,.17,.22][type]
-  o.type=type===1?'triangle':'sine';o.frequency.setValueAtTime([610,170,370,540,110,780][type],a)
-  o.frequency.exponentialRampToValueAtTime([330,34,90,1090,42,1240][type],a+d)
-  g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(type===1?.15:.045,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+d+.02)
- }catch{}
+const scape=new Soundscape()
+// Interface and reward sounds by name. Combat sounds listen to feel.js.
+function sound(name='tap'){if(!muted)audio.play(name)}
+function sting(name){if(!muted)audio.sting(name)}
+function hear(dt){
+ const inWorld=p&&(ui==='play'||ui==='movie')
+ scape.update(dt,inWorld?{ui,menu:!!screen,x:p.x,z:p.z,yaw,zone:run?run.i:here(),run,model,cls:p.cls,near,fighting:t<aggro,hurt:death?0:p.hp/st.maxHp}:{ui})
 }
 function save(){
  if(!p||!heroes.includes(p))return
@@ -266,7 +265,7 @@ function retire(e){
  if(m&&m.userData.rig){
   fallen.push({m,start:t,y:m.position.y})
   const y=e.boss?1.63:.74,loc=m.position.clone();loc.y+=y
-  feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss})
+  feel.emit('fall',{x:loc.x,y:loc.y,z:loc.z,beast:!!m.userData.rig.beast,boss:!!e.boss,kind:e.kind})
   spells.event({origin:loc,target:loc,hue:e.boss?1:11,scale:e.boss?1.94:.74,action:0,start:t+.19,land:t+.19,end:t+.84,height:y,weak:true,fall:true})
   e.m=null
  }
@@ -417,13 +416,13 @@ function earn(xp,gold=0){
  while(p.level<60&&p.xp>=need(p.level)){p.xp-=need(p.level);p.level++}
  if(old!==p.level){
   if(p.level===60)p.xp=0
-  st=stats(p);p.hp=st.maxHp;refreshUI();sound(3);flash(p,0xffdd7c,3)
+  st=stats(p);p.hp=st.maxHp;refreshUI();sting('level');flash(p,0xffdd7c,3)
   announce('Level '+p.level,p.level===60?'Tier hunts unlocked':p.level%2===0?'Talent point earned':p.level===3||p.level===5?skillNames(p)[p.level===3?2:3]+' unlocked':'Health restored',3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(825*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
 function loot(opts={}){
- const item=give(p,opts);changes=true;sound(5);notify('Found '+item.name+' · Open Gear to compare',2800);return item
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));notify('Found '+item.name+' · Open Gear to compare',2800);return item
 }
 function finishChapter(i,show=true){
  if(p.progress[i]!==7)return
@@ -438,15 +437,15 @@ function interact(){
   else if(!helped)openPanel('Journal')
  }else if(e.poi==='find'){
   if(p.progress[i]<3)return notify('First defeat three '+plural(i)+' in '+land[i]+'.')
-  p.picked.push(i*3+e.j);p.progress[i]++;e.dead=true;earn(.13*need(p.level),4);sound(5);flash(p,0xffdd7c,1.3)
+  p.picked.push(i*3+e.j);p.progress[i]++;e.dead=true;earn(.13*need(p.level),4);sound('gather');flash(p,0xffdd7c,1.3)
  }else if(e.poi==='chest'){
-  p.found.push(i);e.dead=true;earn(.32*need(p.level),p.level*3+10);loot({rarity:Math.random()<.4?2:1})
+  p.found.push(i);e.dead=true;sound('chest');earn(.32*need(p.level),p.level*3+10);loot({rarity:Math.random()<.4?2:1})
  }else if(e.poi==='vault'){
   if(!p.rares.includes(i))return notify('The seal needs a key from '+rare[i]+'. Hunt it southwest of town.',3800)
   selectedMode='Vault';launch('Vault',true);return
  }else if(locationTypes.includes(e.poi)){
   const first=!p.scouted.includes(e.poi+i)
-  if(first){p.scouted.push(e.poi+i);earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
+  if(first){p.scouted.push(e.poi+i);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
   if(e.poi==='camp'&&t>aggro)heal(st.maxHp)
   if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see the keeper’s arch to the northeast.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
@@ -456,7 +455,7 @@ function kill(e){
  if(!e.hp&&e.wait)return
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(null)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++;sound(1)
+ retire(e);p.kills++
  if(run){if(!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
@@ -535,7 +534,7 @@ function victory(){
   if(p.legend===3&&(mode==='Raid'||mode==='Tower')&&Math.random()<.017){item=loot({rarity:4});p.legend=4}
   else item=rollSet(tier,chance[mode])
  }
- save();sound(3);run.result={item,more};uiTick();results()
+ save();sting('victory');run.result={item,more};uiTick();results()
 }
 function results(){
  const {item,more}=run.result
@@ -548,7 +547,7 @@ function leaveRun(finish=true){
  if(finish&&r.chapter)cinematic(r.i,true)
 }
 function defeat(){
- death=true;fallTime=t;select(null);sound(4);resetInput()
+ death=true;fallTime=t;select(null);sting('fallen');resetInput()
  impacts.length=0
 }
 function defeatedPanel(){
@@ -616,7 +615,7 @@ function strike(e,mul,skill=false){
  lastCrit=crit
  if(crit||skill)streak=t+.18
  floatAt(e,(crit?'✦ ':'')+dmg,crit?'#ffdf62':skill?'#adefff':'#fff',e.boss?3.9:1.85)
- sound(skill?2:1);hurt(e,dmg)
+ hurt(e,dmg)
 }
 function heal(value,show=true){
  let n=Math.min(st.maxHp-p.hp,Math.round(value));p.hp+=n
@@ -628,10 +627,10 @@ function cast(k){
   if(target&&!target.wait){approach=true;return}
   let e=nearestEnemy();if(e)select(e);else notify('Move closer to an enemy.');return
  }
- if(k===4){if(p.hp>=st.maxHp)return notify('Already at full health.');support(p,4,12);heal(st.maxHp*.42);sound(5)}
+ if(k===4){if(p.hp>=st.maxHp)return notify('Already at full health.');support(p,4,12);heal(st.maxHp*.42);sound('potion')}
  else if(k===3){
   guard=t+(p.cls===8&&p.spec||role()==='Tank'?7:5)
-  heal(st.maxHp*([1,6,7].includes(p.cls)?.4:.14));support(p,3,9);sound(2)
+  heal(st.maxHp*([1,6,7].includes(p.cls)?.4:.14));support(p,3,9);sound('shield');if([1,6,7].includes(p.cls))sound('heal')
   if(p.cls===3)for(const e of near)if(e.enemy)e.afraid=t+3
  }else{
   if(!target)select(nearestEnemy())
@@ -675,7 +674,7 @@ function wander(e,dt){
 function damage(e,n){
  let amount=Math.ceil(n*(1-st.defence)*(guard>t?.25:1)*(friends.some(f=>f.ally==='Tank')?.68:1))
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
- p.hp=Math.max(0,p.hp-amount);aggro=t+4;floatAt(p,'−'+amount,'#ff8b79');sound(4)
+ p.hp=Math.max(0,p.hp-amount);aggro=t+4;floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
  if(!p.hp)defeat()
 }
 function enemyAI(e,dt){
@@ -887,6 +886,7 @@ function loop(now){
  const elapsed=now-last
  if(elapsed>0&&elapsed<12)return
  const dt=Math.min(elapsed/1000,.12);last=now
+ if(!doc.hidden)hear(dt)
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
@@ -971,7 +971,7 @@ function openPanel(tab){
  }else if(tab==='Journal')pane.innerHTML=journal()
  else{
   const desc=['Select the nearest enemy and approach.','A strong single-target attack.','Strike your target and nearby enemies.','Reduce damage and restore health.','Restore 42% of maximum health.']
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+' foes defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('sound',muted?'Enable sound':'Mute sound')+btn('quality','Graphics · '+['Low','Balanced','High'][quality])+(p.level<60?btn('speed',p.fast?'XP · Fast (4×)':'XP · Classic (1×)'):'')+'</div><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><p>'+(persist?'This hero saves automatically on this device.':'Local saves unavailable in this browser.')+'</p><p>'+tips[p.cls]+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+iconPosition(iconNumber(j))+'"></span><b>'+n+' · '+(j?cd[j]+'s':'Auto')+'</b><small>'+desc[j]+(unlock[j]>p.level?' Unlocks at '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+' foes defeated · '+p.completed.length+'/8 shards · '+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('sound',muted?'Enable sound':'Mute sound')+btn('quality','Graphics · '+['Low','Balanced','High'][quality])+(p.level<60?btn('speed',p.fast?'XP · Fast (4×)':'XP · Classic (1×)'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><div class="row">'+btn('home','Save and exit','btn')+btn('help','How to play')+'</div><p>'+(persist?'This hero saves automatically on this device.':'Local saves unavailable in this browser.')+'</p><p>'+tips[p.cls]+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+iconPosition(iconNumber(j))+'"></span><b>'+n+' · '+(j?cd[j]+'s':'Auto')+'</b><small>'+desc[j]+(unlock[j]>p.level?' Unlocks at '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
 }
 function roster(){
@@ -995,9 +995,9 @@ doc.addEventListener('click',e=>{
  if(preparing)return
  let b=e.target.closest('button[data-act]');if(!b||b.disabled)return
  const [a,n]=b.dataset.act.split('-')
- if(a!=='skill')sound()
+ if(a!=='skill')sound(({close:'close',Journal:'page',Map:'page',help:'page',next:'page',Gear:'open',Talents:'open',Sets:'open',Journey:'open',Menu:'open'})[a])
  switch(a){
-  case 'sound':muted=!muted;try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
+  case 'sound':muted=!muted;audio.setMuted(muted);try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
   case 'quality':quality=(quality+1)%3;try{localStorage.setItem('er.res',quality)}catch{};resize();openPanel('Menu');break
   case 'help':dialog('Field guide',guide(),true);break
   case 'roster':roster();break
@@ -1069,6 +1069,14 @@ function pointerEnd(e){
  }
 }
 doc.addEventListener('pointerup',pointerEnd);doc.addEventListener('pointercancel',pointerEnd)
+for(const type of ['pointerdown','pointerup','keydown'])doc.addEventListener(type,()=>{if(!muted)audio.unlock()},{passive:true,capture:true})
+audio.muted=muted
+doc.addEventListener('click',e=>{
+ const gear=e.target.closest('button[data-gear-action]')?.dataset.gearAction.split(':')[0]
+ if(gear)sound(({equip:'equip',style:'equip',look:'equip',sell:'coin',clear:'coin',buy:'coin',page:'page',point:'gather'})[gear]||'tap')
+},true)
+doc.addEventListener('input',e=>{const k=e.target.dataset?.mix;if(k)audio.setMix(k,e.target.value/100)})
+doc.addEventListener('change',e=>{if(e.target.dataset?.mix==='effects')sound('loot0')})
 doc.addEventListener('keydown',e=>{
  let k=e.key.toLowerCase()
  if(k==='escape'){
@@ -1082,7 +1090,7 @@ doc.addEventListener('keydown',e=>{
  if(k==='i'||k==='m'||k==='j')openPanel(({i:'Gear',m:'Map',j:'Journal'})[k])
 })
 doc.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false})
-doc.addEventListener('visibilitychange',()=>{if(doc.hidden){resetInput();save()}})
+doc.addEventListener('visibilitychange',()=>{audio.pause(doc.hidden);if(doc.hidden){resetInput();save()}})
 window.addEventListener('blur',resetInput);window.addEventListener('pagehide',save);window.addEventListener('resize',resize)
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();save();notify('Graphics paused. Your hero is saved.',6000)})
 world.addEventListener('webglcontextrestored',()=>location.reload())
