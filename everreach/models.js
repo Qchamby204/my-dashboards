@@ -265,6 +265,10 @@ function style(cls,item){
   if(plain)inset.finish=SATIN;
   return [main,weave,trim,inset,0,r,plain];
 }
+// People written as women or children go without the beard their kin wear.
+const beardless=new Set('Sera,Miriel,Noor,Ysolde,Morven,Dessa,Edda,Maren,Nyra,Cedra,Talvi,Kora,Ysra,Eira,Odile,Pip,Snorri,Tam'.split(','));
+let shaven=false;
+const shave=(on,fn)=>{const was=shaven;shaven=on;try{return fn()}finally{shaven=was}};
 function sculptFace(p,race,cls,simple){
   const [skin,hair,eye]=tones[race],{oval,patch,sweep,spike,gem,loft,mark}=p;
   const graceful=[1,2,7,8].includes(race),pointed=graceful||race===4;
@@ -310,7 +314,7 @@ function sculptFace(p,race,cls,simple){
       const cheeks=bump(q-.119,.079)*bump(y+.032,.051);
       const f=.9+.081*Math.cos((u-.5)*tau)+.19*cheeks-.446*socket-.29*bump(y-.149,.052);
       const value=shade(tint,f).lerp(blush,.47*cheeks);
-      if(race===0&&y<-.045)value.lerp(shade(hair,.73),Math.min(.88,Math.max(0,(-y-.092+Math.max(0,q-.09)*.614)*10)));
+      if(race===0&&!shaven&&y<-.045)value.lerp(shade(hair,.73),Math.min(.88,Math.max(0,(-y-.092+Math.max(0,q-.09)*.614)*10)));
       if(race===5)value.lerp(shade('#402a4b'),socket*.71+.29*cheeks);
       return value;
     },true);
@@ -442,7 +446,7 @@ function coif(p,race,cls,simple,crown,e){
       tuft([[.164*s,.196,.09,.061],[.215*s,.151,.109,.061],[.246*s,.113,.043,.055],[.22*s,.066,-.086,.044],[.236*s,-.064,-.199,0]],.92);
     }
   }
-  if(race===0||race===3){
+  if((race===0||race===3)&&!shaven){
     const braided=race===3||mystic;
     if(!simple){
       for(const s of signs){
@@ -955,7 +959,13 @@ function makeVillager(race,trade,town){
   return root;
 }
 
-export function makeHero({race=0,cls=0,gear={},simple=false,trade='',town=0}={}){
+export function makeHero(o={}){
+  const clean=beardless.has(String(o.name||'').split(' ')[0]);
+  const root=shave(clean,()=>build(o)),{meet}=root.userData;
+  if(clean&&meet)root.userData.meet=close=>shave(true,()=>meet(close));
+  return root;
+}
+function build({race=0,cls=0,gear={},simple=false,trade='',town=0}){
   race=Math.min(8,Math.max(0,race|0));cls=Math.min(8,Math.max(0,cls|0));
   if(trades.includes(trade))return makeVillager(race,trade,town);
   const root=new T.Group(),rig=new T.Group();root.add(rig);
