@@ -272,10 +272,15 @@ function previewAttack(){
  target.x+=d*Math.sin(rotation);target.z+=d*Math.cos(rotation)
  spells.event({origin,target,limbs:model.userData.rig.limbs,weapon:model.userData.rig.limbs[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,cls,hue:powerHue(cls,spec,action),height:1.08,action,start:t,land,end:land+.48,scale:.78})
 }
+// On the dais a shield hangs at the side, so it does not cover the armour being chosen.
+function standEasy(m){
+ const l=m.userData.rig.limbs[1];if(m.userData.dance||!m.userData.figure||![0,1,8].includes(preview.cls))return
+ l.arm.rotation.set(l.arm.rotation.x*.3+.12,-.55,.7);l.elbow.rotation.x*=.45
+}
 function animatePreview(dt){
  const a=model.position,port=innerHeight>innerWidth
  if(leaving&&(model.userData.figure||t>leaveBy)){remove(leaving);leaving=null;model.visible=true}
- for(const m of leaving?[leaving,model]:[model]){m.rotation.y=rotation;animateActor(m,false)}
+ for(const m of leaving?[leaving,model]:[model]){m.rotation.y=rotation;animateActor(m,false);standEasy(m)}
  let d=port?Math.max(7.42,preview.height*3.21):Math.max(4.14,preview.height*1.64,Math.min(5.48,9.55/camera.aspect))
  camera.position.set(a.x,a.y+1.51,a.z+d);camera.lookAt(a.x,a.y+(port?-.78:preview.height*.402),a.z)
 }
