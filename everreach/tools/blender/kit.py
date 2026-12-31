@@ -289,7 +289,7 @@ def material(kind,bake=True):
     if kind=='cloth':
         c=scale(c,ramp(noise(22,3,.5,stretch=(1,1,.16)),.3,.7,.80,1.17))
     if kind in('hair','fur'):
-        c=scale(c,ramp(small,.3,.7,.86,1.15))
+        c=scale(scale(c,ramp(small,.3,.7,.92,1.08)),ramp(noise(60,3,.55,stretch=(1,1,.14)),.32,.68,.72,1.30))
     sh=mix(1.0,c,(.46,.20,.12) if kind=='gold' else (.36,.30,.42) if kind!='skin' else (.62,.33,.30),'MULTIPLY')
     c=mix(math_('MULTIPLY',math_('SUBTRACT',1,ao1),P[0]),c,sh)
     c=mix(math_('MULTIPLY',math_('SUBTRACT',1,ao2),P[1]),c,mix(1.0,c,(.26,.09,.06) if kind=='gold' else (.22,.17,.2) if kind!='skin' else (.5,.24,.2),'MULTIPLY'))

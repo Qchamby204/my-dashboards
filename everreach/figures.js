@@ -25,8 +25,8 @@ export const bodies={
  'recruit-hunter':'models/recruit-hunter.glb?v=cd513753f281',
  'recruit-paladin-w':'models/recruit-paladin-w.glb?v=20ef324756bd',
  'recruit-paladin':'models/recruit-paladin.glb?v=20ef324756bd',
- 'recruit-warrior-w':'models/recruit-warrior-w.glb?v=52081aeab249',
- 'recruit-warrior':'models/recruit-warrior.glb?v=bd39f2860be8',
+ 'recruit-warrior-w':'models/recruit-warrior-w.glb?v=a09b35567dec',
+ 'recruit-warrior':'models/recruit-warrior.glb?v=7dfa8062a0ff',
  'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
  'warrior-cinder':'models/warrior-cinder.glb?v=9e53707facda',
@@ -36,7 +36,7 @@ export const bodies={
  'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
  'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
  'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
- 'head-human':'models/head-human.glb?v=51a20130406a',
+ 'head-human':'models/head-human.glb?v=962558cfee0a',
  'head-highelf':'models/head-highelf.glb?v=778375d3763c',
  'head-darkelf':'models/head-darkelf.glb?v=eacd3054505d',
  'head-dwarf':'models/head-dwarf.glb?v=3ddabca18472',
@@ -61,7 +61,7 @@ export const bodies={
  'mage-winterglass-w':'models/mage-winterglass-w.glb?v=4c466b0e80d0',
  'robe-fine-w':'models/robe-fine-w.glb?v=453d2de929c3',
  'leather-fine-w':'models/leather-fine-w.glb?v=41ac6dc243a0',
- 'head-human-w':'models/head-human-w.glb?v=2f91930afe98',
+ 'head-human-w':'models/head-human-w.glb?v=9b91743ac637',
  'head-highelf-w':'models/head-highelf-w.glb?v=996b545a5c18',
  'head-darkelf-w':'models/head-darkelf-w.glb?v=a928320d9325',
  'head-dwarf-w':'models/head-dwarf-w.glb?v=1522a5728892',
@@ -229,7 +229,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const hips=new T.Group();hips.name='hips';hips.position.copy(P('hips'));rig.add(hips)
  f.body.position.copy(P('torso'))
  const from=(node,n,base)=>node.position.copy(P(n)).sub(P(base))
- from(f.head,'head','torso');f.head.scale.setScalar(1);if(f.cape)from(f.cape,'cape','torso')
+ from(f.head,'head','torso');f.head.scale.setScalar(1.07);if(f.cape)from(f.cape,'cape','torso')
  const joint=new Map([['hips',hips],['torso',f.body],['head',f.head],['cape',f.cape||f.body]])
  f.limbs.forEach((l,i)=>{
   const s=side[i]

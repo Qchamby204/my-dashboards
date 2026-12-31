@@ -98,7 +98,7 @@ def head(i):
     n0=len(PIECES)
     if i in(0,):
         locks(b,F,col=col)
-        if SHE:fall(b,F,col,.40,3,2.0,3,.021)
+        if SHE:fall(b,F,col,.40,4,2.0,3,.026)
     if i in(1,2):
         locks(b,F,col=col,seed=4);fall(b,F,col,.40 if i==1 else .46,3,2.05)
         j=len(PIECES);ear(b,F,sk,.21 if i==1 else .24,.35 if i==1 else .55);mirror(j)

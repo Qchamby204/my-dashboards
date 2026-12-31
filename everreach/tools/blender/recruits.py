@@ -30,11 +30,16 @@ def common(b,shirt,hem,hide_,dark_,trouser,boot,metal=BRZ,mm='gold'):
     for q in PIECES:
         if q.mirror:q.col=q.mirror.col;q.mat=q.mirror.mat
     return frame_(b)
-def cap_(b,sd,sizes,col,rim,mat='metal',rimm='gold',lift=0.,flare=.0,part='pauldron'):
+def cap_(b,sd,sizes,col,rim,mat='metal',rimm='gold',lift=0.,flare=.0,part='pauldron',trim_=False,out=0.):
     """Stacked shoulder plates on one side: L or R."""
     A=b.j['arm'+sd];x=1 if sd=='L' else -1;mw={'arm'+sd:.6,'torso':.4};n=len(sizes);D=[]
     for k in reversed(range(n)):
-        g=sizes[k];D.append(dome(b,part,mat,A+V(x*(.016+.034*k),0,.030+lift-.058*k),nrm(V(x*(.76+.06*k),-.05,.66-.18*k)),V(0,-1,0),(.165*g,.155*g,.122*g),col*(1.18-.12*k),mw if k<2 else {'arm'+sd:.85,'torso':.15},1.36,34,10,(lambda q,t:1+flare*max(0,-x*math.sin(t))**3*sm(.7,1.3,q)) if flare else None,rim,.010))
+        g=sizes[k];D.append(dome(b,part,mat,A+V(x*(.016+out+.034*k),0,.030+lift-.058*k),nrm(V(x*(.76+.06*k),-.05,.66-.18*k)),V(0,-1,0),(.165*g,.155*g,.122*g),col*(1.18-.12*k),mw if k<2 else {'arm'+sd:.85,'torso':.15},1.36,34,10,(lambda q,t:1+flare*max(0,-x*math.sin(t))**3*sm(.7,1.3,q)) if flare else None,rim,.010))
+        if trim_ and k:
+            # the lower plates stop short of the neck, so only the top one shows an edge there
+            for q in(D[-1],PIECES[-1]):
+                near_=x*(q.p[:,0]-A[0])<.015;keep=[i_ for i_,f_ in enumerate(q.f) if not any(near_[v_] for v_ in f_)];n_=len(q.luv)
+                q.luv=[q.luv[i_] for i_ in keep if i_<n_];q.dens=[q.dens[i_] for i_ in keep];q.f=[q.f[i_] for i_ in keep]
     return A,mw,D
 def ruff(b,rows,n,l,col,seed=3,front=.93,tone=.22,wd=.034):
     sh=b.j['armL'][2];rng=np.random.default_rng(seed)
@@ -69,14 +74,14 @@ def recruit_warrior(b):
     s,hip,sh,f=frame_(b);lg=lambda q:_skirt(b,q)
     # a red gambeson skirt, and a coat of mail over it, both falling in folds
     def folds(lo,a):return lambda U,Vv,T,Z:a+(1-sm(hip-.05,hip+.12,Z))*(lo+.020*np.sin(T*8+np.sin(T*2)*1.3)*sm(0,1,1-sm(hip-.26,hip+.05,Z)))+.003*np.sin(T*6+Z*18)
-    patch(b,'shirt','cloth',s,lambda t:hip-.34+.03*math.cos(t*2),hip+.05,nu=72,nv=16,off=folds(.056,.018),col=lambda U,Vv,T,Z:np.where((Vv<.09)[...,None],GD,CR*(.72+.40*Vv)[...,None]),w=lg,hull=3,rim=GD,rimr=.007,rims='b')
-    patch(b,'mail','mail',s,lambda t:hip-.215+.035*np.cos(t*6),sh-.02,nu=72,nv=30,off=folds(.062,.034),col=ST*.92,w=lg,hull=4,rim=LD,rimr=.008,rimm='leather',rims='b')
+    patch(b,'shirt','cloth',s,lambda t:hip-.265+.03*math.cos(t*2),hip+.05,nu=72,nv=16,off=folds(.056,.018),col=lambda U,Vv,T,Z:np.where((Vv<.09)[...,None],GD,CR*(.72+.40*Vv)[...,None]),w=lg,hull=3,rim=GD,rimr=.007,rims='b')
+    patch(b,'mail','mail',s,lambda t:hip-.165+.030*np.cos(t*6),sh-.02,nu=72,nv=30,off=folds(.062,.034),col=ST*.92,w=lg,hull=4,rim=LD,rimr=.008,rimm='leather',rims='b')
     i=len(PIECES);a,L=limb(b,'armL','elbowL',['armL','elbowL']);patch(b,'mailsleeve','mail',a,.02,L*.98,nu=28,nv=12,off=lambda U,Vv,T,Z:.030+.014*Vv+.004*np.sin(T*5),col=ST*.92,hull=2,cap=.115,rim=LD,rimr=.007,rimm='leather',rims='t')
     # thigh: quilted trousers under two straps and a hanging plate
     th,Lt=limb(b,'legL','shinL',['legL','shinL','hips'])
     for k in range(3):
-        patch(b,'tasset','metal' if k%2==0 else 'leather',th,.03+.085*k,.135+.085*k,(-.75,1.65),20,5,off=lambda U,Vv,T,Z,k=k:.098-.008*k+.016*Vv+.012*bump(T,.45,.35),col=(ST*1.08 if k%2==0 else LE),w={'legL':.45+.12*k,'hips':.55-.12*k},rim=GD,rimr=.0075,rims='o',hull=3)
-        for q in(-.55,1.45):d=th.dir(q);blob(b,'stud','gold',th.c(.085+.085*k)+d*(near(th,.085+.085*k,q)+.118-.008*k),(.012,)*3,GD*1.15,{'legL':.5,'hips':.5},8,5)
+        patch(b,'tasset','metal' if k%2==0 else 'leather',th,.03+.070*k,.120+.070*k,(-.75,1.65),20,5,off=lambda U,Vv,T,Z,k=k:.098-.008*k+.016*Vv+.012*bump(T,.45,.35),col=(ST*1.08 if k%2==0 else LE),w={'legL':.45+.12*k,'hips':.55-.12*k},rim=GD,rimr=.0075,rims='o',hull=3)
+        for q in(-.55,1.45):d=th.dir(q);blob(b,'stud','gold',th.c(.078+.070*k)+d*(near(th,.078+.070*k,q)+.118-.008*k),(.012,)*3,GD*1.15,{'legL':.5,'hips':.5},8,5)
     strap(b,th,'bstrap','leather',Lt*.74,.034,off=.026,col=LD,nu=26,w={'legL':1})
     mirror(i)
     # breastplate: deep chest, hard keel, drawn-in waist, engraved all over
@@ -105,12 +110,17 @@ def recruit_warrior(b):
     n0=len(PIECES);capes(b,CR,hexc('#3a141c'),clasps=False,art='warcape');z0=sh+.055
     for q in PIECES[n0:]:q.p[:,2]=z0-(z0-q.p[:,2])*.90
     # fur over the shoulders, thick at the back
-    ruff(b,4,34,.20,hexc('#7d6250'),4,.84,.17,.040)
+    n1=len(PIECES);ruff(b,3,34,.19,hexc('#7d6250'),4,.70,.17,.036)
+    for q in PIECES[n1:]:q.p[:,2]-=.045
+    # a lower gorget leaves the neck in sight
+    G_=[q for q in PIECES if q.name.rstrip('~') in('gorget','gorget_rim')];tz=max(q.p[:,2].max() for q in G_)
+    PIECES[:]=[q for q in PIECES if not(q in G_ and q.p[:,2].max()>tz-.012)]
+    for q in G_:q.p[:,2]-=.022
     # one great shoulder of three plates with a raised wing, one plain
-    A,mw,D=cap_(b,'L',(1.30,1.15,.99,.84),ST,GD,flare=.20,lift=.01)
-    for j in range(5):t=(j-2)*.50;d=nrm(V(.70,math.sin(t)*.9,.62));blob(b,'stud','gold',A+V(.016,0,.040)+d*.196*V(1.0,.98,.86),(.013,)*3,GD*1.15,mw,8,5)
-    for y,l in((-.10,.17),(-.035,.24),(.035,.24),(.10,.17)):P=[A+V(.085,y,.135),A+V(.12,y*1.3,.135+l*.5),A+V(.115,y*1.5,.135+l)];tube(b,'horn','metal',P,.030,np.array([ST*.6,ST*1.05,ST*1.5]),mw,n=8,taper=lambda u:1.1-1.02*u)
-    A,mw,D=cap_(b,'R',(1.12,.98,.84),ST*.95,GD,flare=.20);blob(b,'boss','gold',A+V(-.105,-.045,.110),(.030,.030,.030),GD,mw,12,8);settle()
+    A,mw,D=cap_(b,'L',(1.17,1.08,.97,.84),ST,GD,flare=.12,lift=-.030,trim_=True,out=.022)
+    for j in range(5):t=(j-2)*.50;d=nrm(V(.70,math.sin(t)*.9,.62));blob(b,'stud','gold',A+V(.038,0,.004)+d*.176*V(1.0,.98,.86),(.013,)*3,GD*1.15,mw,8,5)
+    for y,l in((-.10,.17),(-.035,.24),(.035,.24),(.10,.17)):P=[A+V(.105,y,.085),A+V(.15,y*1.3,.085+l*.5),A+V(.155,y*1.5,.085+l)];tube(b,'horn','metal',P,.030,np.array([ST*.6,ST*1.05,ST*1.5]),mw,n=8,taper=lambda u:1.1-1.02*u)
+    A,mw,D=cap_(b,'R',(1.04,.95,.84),ST*.95,GD,flare=.12,lift=-.030,trim_=True,out=.018);blob(b,'boss','gold',A+V(-.115,-.045,.070),(.030,.030,.030),GD,mw,12,8);settle()
 def recruit_paladin(b):
     BL=hexc('#2f58b8');WH=hexc('#e9e4d6');s,hip,sh,f=common(b,WH,BL,BL,hexc('#7a4c2a'),hexc('#77808f'),1.0,BRZ);drop('baldrick','lace','eyelet','jstrap','sleeveroll','sleeveroll2')
     dye(('jerkin',),BL,'cloth');dye(('bracer',),IRN*1.1,'metal');dye(('jerkin_rim','bracer_rim'),BRZ,'gold')

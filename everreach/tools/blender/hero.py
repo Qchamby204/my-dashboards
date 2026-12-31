@@ -94,11 +94,12 @@ def locks(b,F,style='swept',col=HAIR,seed=3):
         for i in range(k+1):
             u=i/k;h=lift0+rise*math.sin(math.pi*min(1,u*1.15))**1.0+curl*u*u;q=proj(d,h);path.append(q);ups.append(nrm(d))
             t=flow(d,u);t=t-d*np.dot(t,d);d=nrm(d+nrm(t)*step/R)
-        s=rng.uniform(.65,1.45);root=col*s*.55;tip=col*s*1.75;cs=np.array([root*(1-u)+tip*u for u in np.linspace(0,1,k+1)])
-        tube(b,'lock','hair',path,wide,cs,H,n=8,taper=lambda u:(.3+1.0*math.sin(math.pi*min(1,.06+u*.7)))*(1-u**2.6)+.02,flat=.34,up=np.array(ups))
+        s=rng.uniform(.80,1.22);root=col*s*.55;tip=col*s*1.55;cs=np.array([root*(1-u)+tip*u for u in np.linspace(0,1,k+1)])
+        tube(b,'lock','hair',path,wide,cs,H,n=6,taper=lambda u:(.3+1.0*math.sin(math.pi*min(1,.06+u*.7)))*(1-u**2.6)+.02,flat=.34,up=np.array(ups))
     if style=='swept':
         back=lambda d,u:V(d[0]*.35,1,.25-.9*u)
-        for row,(q0,cnt,sp,L,wd,rs) in enumerate([(1.36,11,.98,.15,.017,.020),(1.2,12,1.05,.18,.017,.034),(1.0,12,1.25,.18,.018,.034),(.75,12,1.6,.17,.018,.026),(.42,10,2.4,.17,.019,.02),(.15,6,3.0,.16,.02,.016)]):
+        for row,(q0,cnt,sp,L,wd,rs) in enumerate([(1.36,17,.98,.16,.0115,.020),(1.2,18,1.05,.21,.012,.034),(1.0,18,1.25,.21,.0125,.034),(.75,17,1.6,.20,.013,.026),(.42,14,2.4,.19,.014,.02),(.15,8,3.0,.17,.015,.016)]):
+            if SHE and row==0:cnt,wd,L,q0=21,.0165,.20,1.31
             for i in range(cnt):
                 a=(i/(cnt-1)*2-1)*sp+rng.uniform(-.06,.06);side=.35*(1 if row<3 else .3)
                 fl=lambda d,u,g=rng.uniform(-.25,.25)+side:V(d[0]*.3+g,1,.45-1.2*u)

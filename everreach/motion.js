@@ -631,7 +631,7 @@ function gesture(f,w,time){
 // Body: turn, lean, tilt. Feet: step, width, sink, which one leads. Then each hand:
 // place (x, y, z from the hips), blade pitch, yaw and bank, and how far the elbow stands out.
 const stands=[
-  {body:[.26,.02,.02],feet:[.17,.075,.012,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]}
+  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]}
 ]
 function atEase(f,w,time){
   const s=stands[f.cls];if(!s)return
