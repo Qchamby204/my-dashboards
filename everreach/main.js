@@ -11,12 +11,16 @@ import {finishClock} from './finish.js'
 import {SpellBatch} from './spells.js'
 import {compass} from './interface.js'
 import {contract,contractEvent} from './contracts.js'
+import {buildCellar,entry} from './cellar.js'
+import {setDial} from './sunvale.js'
+import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
+import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
-import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel} from './gear.js?v=6d29bcf3ec3e'
+import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=89ecd8accc30'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
@@ -48,8 +52,11 @@ let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
 const here=()=>zoneAt(p.x,p.z)
-const ground=(x,z)=>run?0:height(x,z)
-const free=(x,z)=>run?Math.hypot(x,z)<17:allowed(x,z)
+const ground=(x,z)=>run?run.crawl?.ground(x,z)??0:height(x,z)
+const free=(x,z)=>run?run.crawl?run.crawl.free(x,z):Math.hypot(x,z)<17:allowed(x,z)
+// In a built dungeon, walls block sight. Everywhere else the view is open.
+const sees=(a,b)=>!run?.crawl||run.crawl.clear(a,b)
+const held=()=>talking()||!!run?.crawl?.cine
 function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
 function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 const scape=new Soundscape(),climate=new Climate()
@@ -131,7 +138,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});shadow(model);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -175,7 +182,7 @@ function showPreview(){
 }
 function begin(){
  const q=preview
- p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:-270,z:120,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
@@ -191,7 +198,7 @@ function startHero(h,fresh=false){
 function cinematic(i,end){
  setUI('movie');movieTime=0
  html('#movie',ico('next','close','Skip scene')+'<div class="eyebrow">'+(end?'Shard recovered':'Chapter '+(i+1))+' · '+land[i]+'</div><h2>'+chapter[i]+'</h2><p class="story">'+(end?closing[i]:story[i])+'</p>'+btn('next',end?'Continue':'Set out','btn'))
- movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Sunvale','The pack is at the gates.',2850)}
+ movieEnd=()=>{setUI('play');yaw=0;if(i===0&&!end)announce('Wolves at the gate','Drive the pack out of Sunvale.',2850)}
 }
 function previewAttack(){
  if(ui!=='create'||!model)return
@@ -225,7 +232,7 @@ let rollAt=-9,rollDir=0,rollCast=0
 const evading=()=>t-rollAt<rollSafe
 const rollReady=()=>t-rollAt>=rollRest
 function dodge(){
- if(ui!=='play'||screen||death||!rollReady())return
+ if(ui!=='play'||screen||death||held()||!rollReady())return
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
  rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
@@ -244,14 +251,15 @@ function dodge(){
 // The class rules live in kit.js. This is everything they may touch in the world.
 const fight=new Fight({
  get p(){return p},get st(){return st},get t(){return t},get cooldown(){return cooldown},get guard(){return guard},get target(){return target},
- foes:()=>near.filter(e=>e.enemy&&e.m&&!e.wait&&!e.locked),
+ foes:()=>near.filter(e=>e.enemy&&e.m&&!e.wait&&!e.locked&&sees(p,e)),
  raise(s){guard=Math.max(guard,t+s)},
  heal(n,show=true){heal(n,show)},
  say(msg){floatAt(p,msg,'#ffe9a0',2.5)},
  hurt(e,n,look){
   if(look.crit&&!look.proc)lastCrit=true
-  floatAt(e,(look.crit?'✦ ':'')+n,look.crit?'#ffdf62':look.dot?'#d9a6ff':look.skill?'#adefff':'#fff',e.boss?3.9:1.85)
   e.bySkill=!!look.skill
+  const open=e.soak>1.5
+  floatAt(e,(look.crit||open?'✦ ':'')+Math.round(n*(e.soak??1)),open?'#8ff4ff':look.crit?'#ffdf62':look.dot?'#d9a6ff':look.skill?'#adefff':'#fff',e.boss?3.9:1.85)
   hurt(e,n)
   if(e.affix===1&&!look.proc&&!look.dot&&!e.wait)thorns(e,n)
  },
@@ -368,6 +376,8 @@ function advanceCombat(){
   m.userData.castShadowAt?.(t,q>.71?100:0)
  }
  for(let i=impacts.length-1;i>=0;i--){
+  // A strike can end a scene and clear every blow still in the air.
+  if(!impacts[i])continue
   const {source,victim,event,resolve,cls,action,reach}=impacts[i]
   if(source.wait||victim.wait||victim.dead||victim!==p&&!victim.m||source!==p&&!source.m){
    event.end=t-.1;impacts.splice(i,1);continue
@@ -423,6 +433,7 @@ function playerAttack(foe,k){
 }
 
 function clearUnits(){
+ endTalk();hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
  fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;streak=0;dash=null;fight.clear()
 
@@ -452,21 +463,34 @@ function validSpot(o){
 const locationTypes=['camp','scout','rescue','vault']
 const shrineNames=['Hollow Forge','Small Hours','Altar of Snow','The Dark Lens','The Salt Tomb','The Last Nest','The Ember Gate','The Dawn Mirror']
 function population(i){
- const lvl=levels[i],end=levels[i+1]-1
+ const lvl=levels[i],end=levels[i+1]-1,home=i===0,v=home?vale(p):null,saved=home&&p.progress[0]>=8
  ;[[53,11],[-32,-62],[8,58],[-57,-9]].forEach(([x,z],j)=>unit({...validSpot(pos(i,x,z)),i,poi:locationTypes[j],name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
- unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:(i+2)%9})
+ unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
- ;[[-9,12],[10,8],[-22,-20]].forEach(([x,z],j)=>{if(!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:finds[i]})})
+ ;(home?clueSpots:[[-9,12],[10,8],[-22,-20]]).forEach(([x,z],j)=>{if(!p.picked.includes(i*3+j))unit({...validSpot(pos(i,x,z)),i,j,poi:'find',name:home?clues[j][0]:finds[i]})})
+ if(home)valePeople()
  for(let j=0;j<25;j++){
-  const a=j*2.4,r=19+j*2.13
-  let place=validSpot(j<3?pos(i,[-2,3,-6][j],[22,16,16][j]):pos(i,r*Math.sin(a),r*Math.cos(a)))
+  // Sunvale's pack keeps to the fields once the gate is clear.
+  let a=j*2.4,r=home?Math.max(37,30+j*1.75):19+j*2.13
+  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<15)a+=.6
+  let place=validSpot(j<3&&!saved?pos(i,...(home?pack[j]:[[-2,22],[3,16],[-6,16]][j])):pos(i,r*Math.sin(a),r*Math.cos(a)))
   unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i]})
  }
  unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
- unit({...pos(i,-43,-36),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
- unit({...pos(i,46,-40),i,enemy:true,kind:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86})
+ unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
+ // Cairnmaw is still under the oak until the first cellar run drives it out.
+ if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86})
  for(let j=0;j<4;j++)unit({...validSpot(pos(i,[6,-12,-26,24][j],[10,0,22,-22][j])),i,wander:true,name:['Lio','Maren','Brannoc','Quill','Edda','Ulric','Ivo','Nyra','Renn','Talvi','Cedra','Wren'][(i*4+j)%12],cls:(i*4+j+2)%9,race:(i+j*3)%9})
+}
+function valePeople(){
+ const v=vale(p),add=(poi,who,x,z,o={})=>{if(!entities.some(e=>e.who===who))unit({...validSpot(pos(0,x,z)),i:0,poi,who,...o})}
+ if(v.writer){
+  add('drain','drain',drain.x-centres[0][0],drain.z-centres[0][1],{name:'The old drain'})
+  add('folk','odile',4.8,-6.2,{name:'Odile',cls:6,race:0})
+  const e=entities.find(e=>e.i===0&&e.poi==='rescue');if(e){e.name='Odile’s wagon';e.empty=true;removeUnit(e)}
+ }
+ if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
  clearUnits();for(let i=0;i<8;i++)population(i)
@@ -482,9 +506,11 @@ function companion(){
  if(p.cls===2&&p.spec===0||p.cls===5&&p.spec===0)unit({x:p.x-1.5,z:p.z+1,i:run?.i??here(),kind:p.cls===2?0:2,ally:'Pet',name:p.cls===2?'Bramble':'Wisp',pet:true})
 }
 function objectModel(e){
- if(locationTypes.includes(e.poi))return landmark(e.poi,e.i)
+ if(locationTypes.includes(e.poi))return landmark(e.poi,e.i,e.empty)
  const m=new T.Group(),part=(geo,c,x,y,z,glow=false)=>{let o=new T.Mesh(geo,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.6}));o.position.set(x,y,z);m.add(o);return o}
- if(e.poi==='cave'){
+ if(e.poi==='cave'&&e.i===0){
+  part(new T.OctahedronGeometry(.26),0x8cffff,0,2.5,1,true).scale.y=1.7
+ }else if(e.poi==='cave'){
   const r=ring(0x77faff,1.6,.8);r.rotation.x=0;r.position.y=1.75;m.add(r)
   part(new T.CircleGeometry(1.5,20),0x1a577f,0,1.75,0,true).material.transparent=true;m.children[1].material.opacity=.65
   part(new T.OctahedronGeometry(.55),0x8cffff,0,1.75,.2,true)
@@ -499,16 +525,16 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.poi!=='guide'?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
- if(!e.poi||e.poi==='guide')shadow(e.m,e.boss?2.15:.88)
+ if(!e.poi||e.cls!=null)shadow(e.m,e.boss?2.15:.88)
  e.m.rotation.y=e.wander?Math.PI:e.v
  if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
  e.m.position.set(e.x,ground(e.x,e.z),e.z);scene.add(e.m)
  e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.poi?' place':'');$('#labels').append(e.label)
  e.label.style.color=e.ally?'#8cfde3':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
- e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
+ e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
 function updateNear(){
@@ -529,6 +555,8 @@ function nextTask(i=here()){
   const [n,d]=bountyText(hunt,words)
   return [n,(hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:''),hunt.type==='champion'?a.find(e=>e.champion):hunt.type==='gather'?nearest(a.filter(e=>e.poi==='herb')):hunt.type==='parcel'?entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?a.find(e=>e.poi==='cave'):hunt.type==='break'?a.find(e=>e.elite)||null:nearest(a.filter(e=>e.enemy&&!e.boss&&!e.elite))]
  }
+ if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
+
  if(p.trial&&!p.trackSide)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
  if(p.trackSide&&!q.done){
   const event=q.event
@@ -636,18 +664,28 @@ function gearChanged(){
 }
 function finishChapter(i,show=true){
  if(p.progress[i]!==7)return
- p.progress[i]=8;p.completed.push(i);earn(need(p.level)*.82,30+levels[i]);loot({level:p.level,rarity:2,slot:'weapon'});save();if(show)cinematic(i,true)
+ p.progress[i]=8;p.completed.push(i);earn(need(p.level)*.82,30+levels[i]);loot({level:p.level,rarity:2,slot:'weapon'});temper(p);setDial(p.completed.length);save();if(show)cinematic(i,true)
 }
 function interact(){
- let e=looting;if(!e||run||dist(p,e)>4.8)return
+ if(run){if(!held())run.crawl?.use()?.act();return}
+ let e=looting;if(!e||talking()||dist(p,e)>4.8)return
  const i=e.i
+ if(i===0&&(e.poi==='guide'||e.poi==='folk')){
+  const helped=e.poi==='guide'&&objective(0,'courier')
+  if(!helped)speak(e,e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
+ }
+ if(i===0&&(e.poi==='cave'||e.poi==='drain')){speak(e,descend(p,e.poi==='drain'?'drain':'door',solo=>{selectedMode='Dungeon';launch('Dungeon',solo,e.poi==='drain'?'drain':'door')}));return}
+ if(i===0&&e.poi==='rescue'&&!vale(p).writer){
+  speak(e,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)});return
+ }
  if(e.poi==='guide'){
   bounty({type:'parcel'},i)
   const helped=objective(i,'courier')
   if(p.progress[i]===6){p.progress[i]++;earn(.4*need(p.level));announce('The cave is open','Defeat the Warden or finish the dungeon.')}
   else if(!helped)openPanel('Journal')
  }else if(e.poi==='find'){
-  if(p.progress[i]<3)return notify('First defeat three '+plural(i)+' in '+land[i]+'.')
+  if(p.progress[i]<3)return notify(i===0?'Clear the gate first. The pack is too close.':'First defeat three '+plural(i)+' in '+land[i]+'.')
+  if(i===0){remark(clues[e.j][0]+'.',clues[e.j][1],6200)}
   p.picked.push(i*3+e.j);p.progress[i]++;e.dead=true;earn(.13*need(p.level),4);sound('gather');flash(p,0xffdd7c,1.3)
  }else if(e.poi==='herb'){
   e.dead=true;sound('gather');flash(p,0x8dffb0,1.3);bounty({type:'gather'},i)
@@ -664,12 +702,41 @@ function interact(){
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
  if(e.dead)removeUnit(e);looting=null;display('use',false);save()
 }
+function chooseWay(way){
+ if(way==='journal')return openPanel('Journal')
+ const v=vale(p);v.path=way
+ if(p.progress[0]===6){p.progress[0]=7;earn(.4*need(p.level))}
+ updateNear();save();announce(way==='drain'?(v.writer?'By the old drain':'Find Odile'):'To the cellar',way==='drain'?(v.writer?'The falls are north of town.':'Her wagon is on the south road.'):'The tracks lead northwest.')
+}
+let chat=null
+// Face the speaker, bring the camera over the hero's shoulder and hold play.
+function speak(e,words,after){
+ select(null);resetInput();looting=null;display('use',false)
+ const a=Math.atan2(e.x-p.x,e.z-p.z);p.angle=a
+ if(e.cls!=null&&e.m)e.m.rotation.y=a+Math.PI
+ chat={e,start:t,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
+ talk(words,()=>{chat=null;after?.()})
+}
+function chatStep(){
+ if(!chat)return
+ const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
+ // A two-shot from beside the hero. Faces stay above the speech card.
+ const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
+ const cx=p.x-Math.sin(a)*back+Math.cos(a)*side,cz=p.z-Math.cos(a)*back-Math.sin(a)*side
+ vec.set(cx,Math.max(y+2.05,ground(cx,cz)+1.1),cz);camera.position.lerpVectors(from,vec,k)
+ vec.set(p.x+Math.sin(a)*far*.68,y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*.68).lerp(look,1-k);camera.lookAt(vec)
+}
 function kill(e){
  if(!e.hp&&e.wait)return
+ if(e.escape&&run?.crawl){run.crawl.flee(e);return}
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
  retire(e);p.kills++
+ if(run?.crawl){
+  earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
+  if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
+ }
  if(run){if(!run.between&&!entities.some(a=>a.enemy&&!a.wait)){run.between=t+1.1;run.wave++}return}
  const eligible=p.level===60&&e.level===60&&e.i+1<=p.maxTier
  let i=e.i,n=p.progress[i],delta=e.level-p.level
@@ -691,7 +758,7 @@ function kill(e){
  }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});loot({level:e.level,rarity:Math.random()<.085?3:2})}
  else if(e.elite||Math.random()<.29||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
  if(n<3&&e.name===beasts[i])p.progress[i]++
- if(e.elite)finishChapter(i)
+ if(e.elite&&i!==0)finishChapter(i)
  if(!run&&p.level<60)floatAt(p,'+'+gain*(p.fast?4:1)+' XP','#9cecfe',2.75)
  save()
 }
@@ -702,14 +769,45 @@ function rollSet(tier,chance){
 }
 const chance={Heroic:.45,Tower:.33,Raid:.62,Battleground:.36}
 function role(){return (p.cls===0||p.cls===1)&&p.spec===0||p.cls===8&&p.spec===1?'Tank':p.cls===6&&p.spec===0||p.cls===7&&p.spec===1?'Healer':'Damage'}
-function launch(mode,solo){
+// The Root Cellar belongs to the courier's story. Talan opens it.
+const barred=()=>here()===0&&p.level<levels[1]&&p.progress[0]<7&&!p.wins.Dungeon
+function launch(mode,solo,route,deep=false){
+ if(!run&&mode==='Dungeon'&&barred())return notify('Find out what happened to the courier first. Follow your quest.')
  if(run||(!arenaModes.includes(mode)&&mode!=='Vault')||(!['Dungeon','Vault'].includes(mode)&&p.level<60))return
  const i=here(),tier=cl(selectedTier,1,p.maxTier)
  closePanel();save();clearUnits();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0}
+ if(mode==='Dungeon'&&i===0)return enterCellar(route,deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
  p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
+}
+// Lend the cellar the game's own combat, sound and camera.
+function enterCellar(route,deep){
+ const v=vale(p);route??=v.path==='drain'&&v.writer?'drain':'door';if(route==='drain'&&!v.writer)route='door'
+ run.route=route;run.scape='cellar';run.wave=0;run.total=1
+ scene=new T.Scene()
+ const level=Math.max(1,Math.min(p.level,levels[1]-1)),solo=run.solo
+ const c=run.crawl=buildCellar(scene,{
+  get p(){return p},get t(){return t},level,party:!solo,get reduced(){return calm()},unit,chase,move,ring,remove,select,announce,
+  say:remark,play:playSound,friends:()=>friends,moving:()=>striding,dead:()=>death,
+  attack,damage,evading,windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:true,boss:true,pattern,length}),
+  flinch:e=>{if(e.m)e.m.userData.flinch=t},
+  face:a=>{p.angle=a;model.rotation.y=a},
+  camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
+  burst:(e,n)=>{const at=new T.Vector3(e.x,2.1,e.z);for(let j=0;j<3;j++)spells.event({origin:at,target:at,hue:[9,1,8][j],height:1.4,action:2,start:t+j*.12,land:t+j*.12,end:t+1.1+j*.2,scale:1.5+j*.3})},
+  heal:()=>heal(st.maxHp),
+  sweep:()=>{impacts.length=0;for(const e of entities)if(e.enemy&&!e.escape&&!e.wait){e.hp=0;e.wait=1e9;retire(e)}},
+  retire:e=>{e.wait=1e9;removeUnit(e)},
+  hoard:()=>{sound('chest');if(!v.hoard){v.hoard=true;p.gold+=35;earn(.4*need(p.level));loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else{const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
+  opened:()=>{v.opened=true;save()},leave:()=>leaveRun(),win:victory
+ },{route,first:!v.pell,lantern:v.writer&&(route==='drain'||v.pell),opened:v.opened})
+ run.tick=c.tick;dressScene(scene,false)
+ const at=deep?{x:0,z:-36.4,angle:Math.PI,yaw:0}:entry[route]
+ p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();makePlayer()
+ matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
+ c.populate();if(deep)for(const e of entities)if(e.enemy&&!e.boss)e.dead=true
+ updateNear();refreshUI();announce(ruins[0],route==='drain'?'Through the old drain':'By the cellar door')
 }
 function matchTeam(){
  if(!run||run.solo)return
@@ -743,6 +841,16 @@ function victory(){
   earn(.08*need(Math.min(p.level,levels[i+1]-1)),45+i*8)
   item=p.level===60?rollSet(Math.min(i+1,p.maxTier),.39):loot({level:Math.min(p.level+2,levels[i+1]),rarity:Math.random()<.23?3:2})
   more=' The hidden keeper has fallen.'
+ }else if(run.crawl){
+  const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
+  objective(0,'dungeon');v.pell=true;run.first=!mantle(p)
+  if(p.progress[0]===7){run.chapter=true;finishChapter(0,false)}
+  earn(xp,27);item=mantle(p)
+  if(run.first){item=give(p,{slot:'back',rarity:3});Object.assign(item,{name:'Dawnbroken Mantle',look:'shardclasp',ilvl:p.level+12});adopt(p,item);changes=true}
+  else{temper(p);item=loot({level:Math.min(p.level,levels[1]-1),rarity:Math.random()<.12?3:2});more=' Your mantle was tempered to item level '+mantle(p).ilvl+'.'}
+  if(!run.drank)bounty({type:'delve'},0)
+  const relic=!run.first&&relicDrop(p,0,'keeper',.12)
+  if(relic){loot({relic:relic.id});more+=' '+keepers[0]+' also dropped '+relic.n+'.'}
  }else if(mode==='Dungeon'){
   objective(i,'dungeon')
   if(p.progress[i]===7){run.chapter=true;finishChapter(i,false)}
@@ -762,12 +870,25 @@ function victory(){
  save();sting('victory');run.result={item,more};uiTick();results()
 }
 function results(){
+ if(run.crawl&&run.first){run.crawl.reward();boon();return}
  const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
  dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+'</div>')
 }
+function boon(){
+ const item=mantle(p),worn=p.gear.back===item,n=Math.max(1,p.completed.length)
+ display('boon',true)
+ html('#boon','<span class="eyebrow">'+(worn?'Worn':'Torn from Cairnmaw’s jaw')+'</span><h2>'+item.name+'</h2><p>'+(worn?'One ray burns. Seven are dark. Each shard you recover will light another.':'The shard has set itself in the broken ring of an old sun.')+'</p><small>Epic cloak · Item level '+item.ilvl+' · +'+n+'% power and health, rising with every shard</small>'+(worn?btn('return','Return to Sunvale','btn'):btn('wear','Put it on','btn')))
+}
+function wearBoon(){
+ const item=mantle(p),j=p.inventory.indexOf(item);if(j<0)return
+ p.inventory.splice(j,1);if(p.gear.back)p.inventory.push(p.gear.back);p.gear.back=item;delete p.transmog.back
+ st=stats(p);p.hp=st.maxHp;makePlayer();changes=false
+ const at=new T.Vector3(p.x,1.35,p.z);for(let k=0;k<4;k++)spells.event({origin:at,target:at,hue:[1,9,6,1][k],height:1.3,action:2,start:t+k*.14,land:t+k*.14,end:t+1+k*.2,scale:1+k*.35})
+ cue(model,3,1.5);flash(p,0xffd36c,4);sting('level');playSound('bell',p);save();boon();remark('Pell','That’s a piece of the sun on your back. Talan will want to see this.',6000)
+}
 function leaveRun(finish=true){
  if(!run)return
- const r=run;stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);fight.reset();restat()
+ const r=run;display('boon',false);stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);fight.reset();restat()
  makePlayer();populate();refreshUI();closePanel();save()
  if(finish&&r.chapter)cinematic(r.i,true)
 }
@@ -815,6 +936,8 @@ function drawFx(){
 }
 const rangeFor=h=>[2,4,5,6].includes(h.cls)||h.cls===7&&h.spec===1?15:h.cls===8?10:3.5
 const range=()=>rangeFor(p)
+let striding=false
+const playSound=(name,o)=>{if(!muted)audio.play(name==='shardBreak'?'star':name,{x:o?.x,z:o?.z,gain:o?.gain??1})}
 function select(e,walk=true){
  if(target?.halo){remove(target.halo);target.halo=null}
  if(e)learn('attack')
@@ -824,9 +947,10 @@ function select(e,walk=true){
   if(e.locked)notify('Unlock tier '+(e.i+1)+' before fighting this keeper.')
  }
 }
-function nearestEnemy(){return near.filter(e=>e.enemy&&!e.wait&&!e.locked).sort((a,b)=>dist(p,a)-dist(p,b))[0]}
+function nearestEnemy(){return near.filter(e=>e.enemy&&!e.wait&&!e.locked&&sees(p,e)).sort((a,b)=>dist(p,a)-dist(p,b))[0]}
 function hurt(e,dmg){
  if(e.wait||e.locked)return
+ dmg*=e.soak??1
  e.hp-=Math.round(dmg);e.active=true;aggro=t+4
  if(e.hp<=0)kill(e)
 }
@@ -835,7 +959,7 @@ function heal(value,show=true){
  if(show&&n>0){floatAt(p,'+'+n,'#83ff9e');flash(p,0x43eba5,2)}
 }
 function cast(k){
- if(ui!=='play'||screen||death||cooldown[k]>t||p.level<unlock[k]||(k!==3&&k!==4&&k>0&&castLock>t))return
+ if(ui!=='play'||screen||death||held()||cooldown[k]>t||p.level<unlock[k]||(k!==3&&k!==4&&k>0&&castLock>t))return
  if(k===0){
   if(target&&!target.wait){approach=true;return}
   let e=nearestEnemy();if(e)select(e);else notify('Move closer to an enemy.');return
@@ -865,6 +989,8 @@ function move(a,dx,dz){
 }
 function chase(e,o,speed,dt,stop){
  let d=dist(e,o)
+ const via=run?.crawl?.steer(e,o)
+ if(via){o=via;d=dist(e,o);stop=0}
  if(d<=stop+.015)return false
  let a=Math.atan2(o.x-e.x,o.z-e.z)
  if(e.m)e.m.rotation.y=a
@@ -899,7 +1025,8 @@ function damage(e,n,heavy=false){
 function enemyAI(e,dt){
  let d=dist(e,p)
  if(e.locked)return false
- if(!e.active&&(e.boss||e.elite||run)&&d<(run?9:5)){e.active=true;e.bigAt=t+5}
+ if(e.script){const walk=e.script(e,dt);if(walk!==undefined)return walk;if(death||ui!=='play'||!e.m)return false}
+ if(!e.active&&(e.boss||e.elite||run)&&d<(run?9:5)&&sees(e,p)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||run?false:wander(e,dt)
  if(!run&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
   e.active=false;e.hp=e.max;e.x=e.baseX;e.z=e.baseZ;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null;cleanse(e);if(target===e)select(null);return false
@@ -939,6 +1066,7 @@ function enemyAI(e,dt){
  return false
 }
 function allyAI(e,dt){
+ if(e.held)return false
  if(e.leaves&&t>e.leaves){dismiss(e);return false}
  let foe=target&&!target.locked?target:near.find(f=>f.active&&!f.wait)
  let j=friends.indexOf(e),side=j%2?-1:1
@@ -1005,7 +1133,7 @@ function uiTick(){
   }
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
- let obj=run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
+ let obj=run?.crawl?[ruins[0],run.crawl.objective(),run.crawl.target()]:run?[run.mode+(['Dungeon','Vault'].includes(run.mode)?'':' · T'+run.tier),'Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · Leave',null]:nextTask()
  let s='<b>'+obj[0]+'</b>'+obj[1]+(obj[2]?' <small>'+Math.round(dist(p,obj[2]))+' m</small>':'')
  if(s!==task){html('#objective',s);task=s}
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
@@ -1015,11 +1143,13 @@ function uiTick(){
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
- looting=run?null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p))[0]
- display('use',!!looting);if(looting)text('#use',({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:'Help ',vault:'Inspect '})[looting.poi]+looting.name)
+ $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p))[0]
+ display('use',!!looting);if(looting)text('#use',looting.prompt||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi]+looting.name)
  tickResource()
  const warning=near.find(e=>e.zone)
- text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):'')
+ text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
+ $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
@@ -1063,8 +1193,21 @@ function stepPlay(dt){
   if(q>=1)defeatedPanel()
   return
  }
+ if(held()){
+  striding=false;impacts.length=0;advanceCombat()
+  if(chat)chatStep();else run.crawl.scene(dt)
+  if(ui!=='play'||screen||!model)return
+  model.position.set(p.x,ground(p.x,p.z),p.z)
+  if(chat){const q=p.angle-model.rotation.y;model.rotation.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*9)}
+  animateActor(model,false)
+  for(const e of near)if(e.m&&!e.wait&&!e.dead){e.m.position.set(e.x,ground(e.x,e.z),e.z);if(e.m.userData.rig)animateActor(e.m,e.m.userData.stance?.kind==='charge',e.v)}
+  if(frame%3===0)uiTick()
+  return
+ }
  advanceCombat()
  if(death||screen||ui!=='play')return
+ run?.crawl?.step(dt)
+ if(held())return
  if(run?.between&&t>run.between){
   if(run.wave>=run.total){victory();return}
   spawnWave()
@@ -1083,6 +1226,7 @@ function stepPlay(dt){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
   move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
+ striding=moving
  if(dash&&!rolling){
   if(dash.foe.wait||!dash.foe.m||t>dash.end||!chase(p,dash.foe,34,dt,dash.foe.boss?3.6:2.4))dash=null
   else{moving=true;p.angle=Math.atan2(dash.foe.x-p.x,dash.foe.z-p.z)}
@@ -1106,7 +1250,7 @@ function stepPlay(dt){
    yaw+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(dt*8,1)
   }
   const reach=range()+(target.boss?1.2:0)
-  if(dist(p,target)>reach){
+  if(dist(p,target)>reach||!sees(p,target)){
    if(approach){moving=chase(p,target,6.6,dt,reach-.08);p.angle=Math.atan2(target.x-p.x,target.z-p.z)}
   }else{
    approach=false
@@ -1128,7 +1272,7 @@ function stepPlay(dt){
   if(!e.m||e.wait||e.dead)continue
   e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
   let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.wander?wander(e,dt):false
-  if(death||ui!=='play')return
+  if(death||ui!=='play'||held())return
   if(!e.m)continue
   let h=ground(e.x,e.z)
   e.m.position.set(e.x,h,e.z)
@@ -1139,19 +1283,21 @@ function stepPlay(dt){
  if(t>saveTimer){saveTimer=t+6;save()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
- const a=cl(tilt+closingIn*.37,-.05,1.18),reach=cameraDist+closingIn*.95
+ // In the den, stand back and look up at the keeper, so both fighters stay in view.
+ const crawl=run?.crawl,loom=crawl&&target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
+ const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18)
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
  const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
  // Come forward when a building stands behind the hero. Move in fast and back out slowly.
- const room=run||Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
- pullIn+=(room-pullIn)*(1-Math.exp(-dt*(room<pullIn?16:2.6)))
- const cx=p.x+bx*pullIn,cz=p.z+bz*pullIn,cy=Math.max(camY+1.62+Math.sin(a)*reach*pullIn+(1-pullIn)*.9,ground(cx,cz)+1.2)
+ const room=crawl?crawl.pull(p,p.x+bx,p.z+bz):run||Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
+ pullIn+=(room-pullIn)*(crawl&&room<pullIn?1:1-Math.exp(-dt*(room<pullIn?16:2.6)))
+ const cx=p.x+bx*pullIn,cz=p.z+bz*pullIn,cy=Math.max(camY+1.62+Math.sin(a)*reach*(.45+.55*pullIn)+(1-pullIn)*.75,ground(cx,cz)+1.2)
  camera.position.set(cx,cy,cz)
  heroView.value.set(p.x,camY+1.1,p.z,run?0:1)
  clearSight()
  if(!calm())tremor.apply(camera,t)
- camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67,p.z-Math.cos(yaw)*1.9+az*.35)
+ camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67+loom*.75,p.z-Math.cos(yaw)*1.9+az*.35)
 }
 // Townsfolk and allies who stand between the camera and the hero step out of the picture.
 function clearSight(){
@@ -1163,13 +1309,14 @@ function clearSight(){
  }
 }
 function labels(){
+ if(held()){for(const e of near)if(e.label)e.label.hidden=true;display('way',false);drawFx();return}
  const placed=[],mark=wayfind()
  if(mark)placed.push({x:mark.x,y:mark.y-(mark.edge?0:18),w:16})
  const sorted=near.filter(e=>e.label&&e.m&&!e.wait).sort((a,b)=>a===target?-1:b===target?1:dist(a,p)-dist(b,p))
  for(const e of sorted){
   if(!e.label||!e.m||e.wait)continue
   let d=dist(e,p)
-  if((d>(e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8)&&target!==e){e.label.hidden=true;continue}
+  if((d>(e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
   let y=locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z)
   if(e.label.hidden)continue
@@ -1235,7 +1382,7 @@ function contractCard(i){
 const lootTable=list=>'<ul class="relics">'+list.map(r=>'<li class="'+(p.relics?.includes(r.id)?'have':'')+'"><b>'+r.n+'</b> · '+r.slot+'<br>'+r.t+'</li>').join('')+'</ul>'
 function journal(){
  let i=run?.i??here(),n=p.progress[i],q=run?null:nextTask(i)
- return '<div class="split"><div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(i+1)+'</span><h2>'+chapter[i]+'</h2></div><div class="story">'+(n===8?closing[i]:story[i])+'</div><div class="list">'+['Defeat three '+plural(i),'Collect three '+finds[i].toLowerCase(),'Return to '+courier[i],'Defeat the Shard Warden near the cave or clear '+ruins[i]].map((name,j)=>'<div class="tile">'+(n>=[3,6,7,8][j]?'✓ ':'◇ ')+name+'</div>').join('')+'</div></div><div class="flow">'+contractCard(i)+bountyCard(i)+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+lootTable([trophy(i)])+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss · also in '+ruins[i])+lootTable(keeperTable(i))+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any tower or raid. Each victory has a 1.7% chance.','The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','World map')+'</div></div></div>'
+ return '<div class="split"><div class="flow"><div class="chapterSeal" style="background-position:'+(i%2*100)+'% '+(Math.floor(i/2)*100/3)+'%"><span class="eyebrow">'+land[i]+' · Chapter '+(i+1)+'</span><h2>'+chapter[i]+'</h2></div><div class="story">'+(n===8?closing[i]:story[i])+'</div><div class="list">'+(i===0?valeSteps:['Defeat three '+plural(i),'Collect three '+finds[i].toLowerCase(),'Return to '+courier[i],'Defeat the Shard Warden near the cave or clear '+ruins[i]]).map((name,j)=>'<div class="tile">'+(n>=[3,6,7,8][j]?'✓ ':'◇ ')+name+'</div>').join('')+'</div></div><div class="flow">'+contractCard(i)+bountyCard(i)+(!run?btn('companions',p.fieldParty?'Dismiss field party':'Match field companions'):'')+'<h3>Field notes</h3><p>Look for a lost coffer southeast of town, a rare creature in the southwest, a cave in the northwest and a keeper in the northeast. Defeat the rare creature to unlock a hidden vault west of town.</p><div class="tile"><b>'+rare[i]+'</b>'+(p.rares.includes(i)?'Defeated':'Rare hunt')+'</div><div class="tile"><b>'+keepers[i]+'</b>'+(p.bosses.includes(i)?'Defeated':'World boss')+'</div><span class="eyebrow">The last shard · Legendary weapon</span><p>'+['Defeat a world boss at level 60.','Finish a tower run.','Win a heroic dungeon.','A sun fragment can now drop in any tower or raid. Each victory has a 1.7% chance.','The forge is lit. Your legendary weapon is yours.'][p.legend]+'</p><div class="row">'+btn('Journey','Challenges')+btn('Map','World map')+'</div></div></div>'
 }
 function illustration(mode){
  const n=['Dungeon','Heroic','Tower','Raid','Battleground','Vault'].indexOf(mode)
@@ -1243,10 +1390,11 @@ function illustration(mode){
 }
 function challenge(){
  const team=role(),names=skillNames(p)
+ if(run?.crawl)return '<div class="flow"><h2>'+ruins[0]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start the cellar again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return','Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
- const mode=selectedMode,normal=mode==='Dungeon',locked=!normal&&p.level<60
- const brief={Dungeon:'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
- return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · Level '+levels[here()]+'+':p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>':'')+(locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
+ const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
+ const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Fight through a pack and its keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
+ return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>':'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 function mapHTML(){
  const i=run?.i??here(),m=selectedMap
@@ -1260,7 +1408,7 @@ function mapHTML(){
  return '<div class="split atlas"><div>'+svg+'</div><div class="flow"><span class="eyebrow">'+(m<4?'Avenor':'Ilyra')+' · '+levels[m]+' to '+(levels[m+1]-1)+'</span><h2>'+land[m]+'</h2><p>'+story[m]+'</p><p>'+ruins[m]+' · '+keepers[m]+'</p><div class="row">'+(run?'Leave the encounter to travel.':p.zones.includes(m)||p.level>=levels[m]?btn('travel',i===m?'Return to town':'Travel to '+land[m],'btn'):'Walk here to unlock travel, or reach level '+levels[m]+'.')+'</div><small>Tap any region to inspect it. The blue dot shows your location. Cross the strait on either bridge.</small></div></div>'
 }
 function openPanel(tab){
- if(!p)return
+ if(!p||held())return
  if(death||run?.done)return
  const again=screen===tab,scrolls=again?[$('#pane'),...$('#pane').querySelectorAll('.flow,.list')].map(e=>e.scrollTop):[],act=doc.activeElement?.dataset?.act
  display('toast',false);resetInput();screen=tab;holdFocus();display('panel',true);save()
@@ -1361,6 +1509,8 @@ doc.addEventListener('click',e=>{
   case 'close':closePanel();break
   case 'clear':select(null);break
   case 'skill':cast(+n);break
+  case 'answer':answer(n);break
+  case 'wear':wearBoon();break
   case 'dodge':dodge();break
   case 'companions':{
    if(run)break
@@ -1384,7 +1534,7 @@ doc.addEventListener('click',e=>{
   case 'return':leaveRun();break
   case 'revive':if(run)leaveRun();p.hp=st.maxHp;death=false;teleport(here());break
   case 'replay':{
-   let r=run;leaveRun(false);p.hp=st.maxHp;launch(r.mode,r.solo);break
+   let r=run,deep=!!r.crawl&&!r.done&&r.crawl.phase!=='wait';leaveRun(false);p.hp=st.maxHp;launch(r.mode,r.solo,r.route,deep);break
   }
  }
 })
@@ -1410,12 +1560,13 @@ let zoomTimer=0
 $('#view').onpointermove=e=>{
  if(touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY})
  if(touches.size===2){const g=gap();if(spread>20&&g>20)zoom(spread/g);spread=g;return}
- if(!drag||drag.id!==e.pointerId)return
+ if(!drag||drag.id!==e.pointerId||held())return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.len+=Math.abs(dx)+Math.abs(dy)
  autoTurn=0;const k=cameraSpeed();yaw-=dx*k;tilt=cl(tilt+dy*k*(opts.flip?-.83:.83),-.05,1.1)
  if(looked<90&&(looked+=Math.abs(dx))>=90)learn('look')
 }
 function point(x,y){
+ if(held()){if(!talking())run.crawl.skip();return}
  let best=null,score=1e6
  for(const e of near){
   if(!e.m||e.wait||(!e.enemy&&!e.poi))continue
@@ -1456,6 +1607,7 @@ doc.addEventListener('keydown',e=>{
  if(ui!=='play'||screen)return
  if(k===' '||k.startsWith('arrow'))e.preventDefault()
  if(e.repeat)return
+ if(held()){if([' ','f','enter'].includes(k)){e.preventDefault();talking()?advance():run?.crawl?.skip()}return}
  if(k==='q'||k==='e')learn('look')
  keys[k]=true
  if(k===' '||k==='tab'){e.preventDefault();cast(0)}
