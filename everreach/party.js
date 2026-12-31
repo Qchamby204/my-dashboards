@@ -19,14 +19,15 @@ export function addThreat(e,who,n){
 }
 // A taunt puts the caller just ahead of everyone else, so it must still be earned afterwards.
 export function taunt(e,who,seconds,t){
- const top=Math.max(1,...(e.threat?.values()||[]))
- e.threat??=new Map();e.threat.set(who,top*1.25);e.taunted={who,end:t+seconds}
+ e.threat??=new Map()
+ let top=1;for(const [other,v] of e.threat)if(other!==who)top=Math.max(top,v)
+ e.threat.set(who,Math.max(e.threat.get(who)||0,top*1.25));e.taunted={who,end:t+seconds}
 }
 // Enemies change their mind only when someone is clearly ahead of the current choice.
 export function chooseFoe(e,hero,friends,t){
  const able=f=>f===hero||!!f&&!f.down&&friends.includes(f)
- if(e.prey&&able(e.prey)&&!(e.threat?.size&&[...e.threat.values()].some(v=>v>e.max*.12)))return e.foe=e.prey
  if(e.taunted?.end>t&&able(e.taunted.who))return e.foe=e.taunted.who
+ if(e.prey&&able(e.prey)&&!(e.threat?.size&&[...e.threat.values()].some(v=>v>e.max*.12)))return e.foe=e.prey
  let best=able(e.foe)?e.foe:hero,lead=(e.threat?.get(best)||0)*1.15
  for(const [who,v] of e.threat||[])if(v>lead&&able(who)){best=who;lead=v}
  return e.foe=best
