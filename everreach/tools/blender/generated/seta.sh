@@ -1,0 +1,1 @@
+cd /tmp/hf; n=$1; /tmp/w/bv/bin/python arm.py $n > out/arm-$n.log 2>&1 && PACK=/tmp/pack25 node pack.mjs out/arms-$n.glb packed/arms-$n.glb --tris 3600 --size 1024 --loose .08 --tear 1 2>&1|tail -1|cut -c1-110 || { echo FAIL $n; tail -4 out/arm-$n.log; }

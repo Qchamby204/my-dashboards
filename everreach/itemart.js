@@ -1,25 +1,26 @@
 // Dyes the painted equipment pictures to match what the hero is actually wearing.
 import {finery} from './models.js'
 import {sheet,repaint,redye} from './dyes.js'
-const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),art={},asked=new Set()
+const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),dyed=new Set(['items-plate','items-robe','items-leather']),art={},asked=new Set()
 let waiting=[]
 // The sheet an item is drawn on. It follows bodyFor() in figures.js, so the bag shows the armour
 // the hero will wear. Sets with their own sculpt keep their own colours, the rest are dyed.
 const sets={1:'wayfarer',2:'copperthorn',4:'astral',6:'wildroot',8:'firstlight'}
 const tailored={3:['winterglass-plate','winterglass','winterglass-leather'],5:['sunlion','sunlion-robe','sunlion-leather'],7:['cinder','cinder-robe','cinder-leather']}
-// Plain and uncommon pieces are the clothes each trade starts in.
+// Plain and uncommon pieces are the clothes each trade starts in. Its weapon is the ninth picture
+// on the same sheet, and the hero carries it until a set or a legendary replaces it.
 const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export function sheetFor(cls,tile,tier,rarity=3){
- if(tile>7)return 'items'
+ if(tile>7)return tier||rarity>3?'items':'items-recruit-'+recruits[cls]
  const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
- return own?'items-'+own:rarity<2?'items-recruit-'+recruits[cls]:['items','items-robe','items-leather'][cut]
+ return own?'items-'+own:rarity<2?'items-recruit-'+recruits[cls]:['items-plate','items-robe','items-leather'][cut]
 }
 function dyeTile(name,tile,colours){
  const c=document.createElement('canvas');c.width=c.height=size
- const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4
+ const ctx=c.getContext('2d',{willReadFrequently:true}),img=art[name],k=img.naturalWidth/4,cell=tile>7?8:tile
  if(name==='items')repaint(ctx,img,tile,0,colours,false,size)
- else if(name==='items-robe'||name==='items-leather')redye(ctx,img,tile,name==='items-leather',colours,size)
- else{ctx.imageSmoothingQuality='high';ctx.drawImage(img,tile%4*k,Math.floor(tile/4)*k,k,k,0,0,size,size)}
+ else if(dyed.has(name))redye(ctx,img,tile,name.slice(6),colours,size)
+ else{ctx.imageSmoothingQuality='high';ctx.drawImage(img,cell%4*k,Math.floor(cell/4)*k,k,k,0,0,size,size)}
  return c.toDataURL('image/webp',.92)
 }
 const arms=[8,9,10,11,12,13,14,12,15],places=['head','shoulders','chest','hands','waist','legs','feet','back']

@@ -99,55 +99,55 @@ export const bodies={
  'arms-recruit-priest':'models/arms-recruit-priest.glb?v=83de3aaa2096',
  'arms-recruit-druid':'models/arms-recruit-druid.glb?v=1a018763ac12',
  'arms-recruit-shaman':'models/arms-recruit-shaman.glb?v=4b5439d60046',
- 'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
+ 'arms-sunlion':'models/arms-sunlion.glb?v=3e115ce1bdbe',
  // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
- 'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=18697aee6469',
- 'arms-wayfarer-hammer':'models/arms-wayfarer-hammer.glb?v=5fd57f4a7ef4',
- 'arms-wayfarer-bow':'models/arms-wayfarer-bow.glb?v=c9dc8b7408de',
- 'arms-wayfarer-knives':'models/arms-wayfarer-knives.glb?v=45982f387c07',
- 'arms-wayfarer-staff':'models/arms-wayfarer-staff.glb?v=1977a2cff1c9',
- 'arms-wayfarer-axe':'models/arms-wayfarer-axe.glb?v=bbabe2a3a66f',
- 'arms-copperthorn-blade':'models/arms-copperthorn-blade.glb?v=c5c7f915f51e',
- 'arms-copperthorn-hammer':'models/arms-copperthorn-hammer.glb?v=894d91803e31',
- 'arms-copperthorn-bow':'models/arms-copperthorn-bow.glb?v=a17ae5a94e5f',
- 'arms-copperthorn-knives':'models/arms-copperthorn-knives.glb?v=a38068169efd',
- 'arms-copperthorn-staff':'models/arms-copperthorn-staff.glb?v=12a15ba64fe3',
- 'arms-copperthorn-axe':'models/arms-copperthorn-axe.glb?v=95ea3d594993',
- 'arms-winterglass-blade':'models/arms-winterglass-blade.glb?v=2a4ba0c83f5d',
- 'arms-winterglass-hammer':'models/arms-winterglass-hammer.glb?v=5fe7c25f7a6b',
- 'arms-winterglass-bow':'models/arms-winterglass-bow.glb?v=3a9bd3b672f1',
- 'arms-winterglass-knives':'models/arms-winterglass-knives.glb?v=0e9eb579386f',
- 'arms-winterglass-staff':'models/arms-winterglass-staff.glb?v=79bf029b72ae',
- 'arms-winterglass-axe':'models/arms-winterglass-axe.glb?v=43f1396a8103',
- 'arms-sunlion-hammer':'models/arms-sunlion-hammer.glb?v=607162ebd41b',
- 'arms-sunlion-bow':'models/arms-sunlion-bow.glb?v=4d483b8570fd',
- 'arms-sunlion-knives':'models/arms-sunlion-knives.glb?v=9be00c880012',
- 'arms-sunlion-staff':'models/arms-sunlion-staff.glb?v=e17a689c2180',
- 'arms-sunlion-axe':'models/arms-sunlion-axe.glb?v=52265e86f1d9',
- 'arms-wildroot-blade':'models/arms-wildroot-blade.glb?v=55534370f495',
- 'arms-wildroot-hammer':'models/arms-wildroot-hammer.glb?v=9a132f80dc2b',
- 'arms-wildroot-bow':'models/arms-wildroot-bow.glb?v=158febd622e4',
- 'arms-wildroot-knives':'models/arms-wildroot-knives.glb?v=d8b294466a25',
- 'arms-wildroot-staff':'models/arms-wildroot-staff.glb?v=e4f40cc2730c',
- 'arms-wildroot-axe':'models/arms-wildroot-axe.glb?v=03fb3c6daf4c',
- 'arms-cinder-blade':'models/arms-cinder-blade.glb?v=34deb23667f9',
- 'arms-cinder-hammer':'models/arms-cinder-hammer.glb?v=9bdab78b3d4e',
- 'arms-cinder-bow':'models/arms-cinder-bow.glb?v=8d2a7b75c82c',
- 'arms-cinder-knives':'models/arms-cinder-knives.glb?v=6aaf16441935',
- 'arms-cinder-staff':'models/arms-cinder-staff.glb?v=acd57d7eebef',
- 'arms-cinder-axe':'models/arms-cinder-axe.glb?v=4740ffef5af4',
- 'arms-astral-blade':'models/arms-astral-blade.glb?v=9ce4094c0be9',
- 'arms-astral-hammer':'models/arms-astral-hammer.glb?v=189250cd516f',
- 'arms-astral-bow':'models/arms-astral-bow.glb?v=1404c00913ef',
- 'arms-astral-knives':'models/arms-astral-knives.glb?v=5c302e17c29a',
- 'arms-astral-staff':'models/arms-astral-staff.glb?v=a9630bc23c3b',
- 'arms-astral-axe':'models/arms-astral-axe.glb?v=8a093f391f44',
- 'arms-firstlight-blade':'models/arms-firstlight-blade.glb?v=6e5e11adeb48',
- 'arms-firstlight-hammer':'models/arms-firstlight-hammer.glb?v=1644470c2a79',
- 'arms-firstlight-bow':'models/arms-firstlight-bow.glb?v=05812d433f12',
- 'arms-firstlight-knives':'models/arms-firstlight-knives.glb?v=d85aa8cdf9fb',
- 'arms-firstlight-staff':'models/arms-firstlight-staff.glb?v=dea7c868dd1c',
- 'arms-firstlight-axe':'models/arms-firstlight-axe.glb?v=5985c616dbb0'
+ 'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=c8b7a8bc167f',
+ 'arms-wayfarer-hammer':'models/arms-wayfarer-hammer.glb?v=921bae19af80',
+ 'arms-wayfarer-bow':'models/arms-wayfarer-bow.glb?v=8e57205b3edc',
+ 'arms-wayfarer-knives':'models/arms-wayfarer-knives.glb?v=2b2caa851549',
+ 'arms-wayfarer-staff':'models/arms-wayfarer-staff.glb?v=95eb34fc3a16',
+ 'arms-wayfarer-axe':'models/arms-wayfarer-axe.glb?v=fc67086a1527',
+ 'arms-copperthorn-blade':'models/arms-copperthorn-blade.glb?v=24bc3085dfbd',
+ 'arms-copperthorn-hammer':'models/arms-copperthorn-hammer.glb?v=aff275459945',
+ 'arms-copperthorn-bow':'models/arms-copperthorn-bow.glb?v=e17fbc3272e5',
+ 'arms-copperthorn-knives':'models/arms-copperthorn-knives.glb?v=7dbf3b4a2da1',
+ 'arms-copperthorn-staff':'models/arms-copperthorn-staff.glb?v=db417a1a3ad7',
+ 'arms-copperthorn-axe':'models/arms-copperthorn-axe.glb?v=ad222ccd6933',
+ 'arms-winterglass-blade':'models/arms-winterglass-blade.glb?v=2f1dd7a1a585',
+ 'arms-winterglass-hammer':'models/arms-winterglass-hammer.glb?v=01a90311e364',
+ 'arms-winterglass-bow':'models/arms-winterglass-bow.glb?v=094fdf0e4432',
+ 'arms-winterglass-knives':'models/arms-winterglass-knives.glb?v=da329e51aa0b',
+ 'arms-winterglass-staff':'models/arms-winterglass-staff.glb?v=30ce31b84e90',
+ 'arms-winterglass-axe':'models/arms-winterglass-axe.glb?v=82e5a4f40170',
+ 'arms-sunlion-hammer':'models/arms-sunlion-hammer.glb?v=fe582f4e12a3',
+ 'arms-sunlion-bow':'models/arms-sunlion-bow.glb?v=c82e50d128d4',
+ 'arms-sunlion-knives':'models/arms-sunlion-knives.glb?v=58bc0f840de5',
+ 'arms-sunlion-staff':'models/arms-sunlion-staff.glb?v=11b375eca5cb',
+ 'arms-sunlion-axe':'models/arms-sunlion-axe.glb?v=60b5dca68d98',
+ 'arms-wildroot-blade':'models/arms-wildroot-blade.glb?v=09eeda301af8',
+ 'arms-wildroot-hammer':'models/arms-wildroot-hammer.glb?v=335b5152238b',
+ 'arms-wildroot-bow':'models/arms-wildroot-bow.glb?v=e9ff48181eda',
+ 'arms-wildroot-knives':'models/arms-wildroot-knives.glb?v=63eac8746508',
+ 'arms-wildroot-staff':'models/arms-wildroot-staff.glb?v=53e4a9003627',
+ 'arms-wildroot-axe':'models/arms-wildroot-axe.glb?v=8d73175194d5',
+ 'arms-cinder-blade':'models/arms-cinder-blade.glb?v=0041b69a69cf',
+ 'arms-cinder-hammer':'models/arms-cinder-hammer.glb?v=116b7e7611be',
+ 'arms-cinder-bow':'models/arms-cinder-bow.glb?v=2b46d56252c3',
+ 'arms-cinder-knives':'models/arms-cinder-knives.glb?v=c8f37e42c830',
+ 'arms-cinder-staff':'models/arms-cinder-staff.glb?v=2606b5df6f03',
+ 'arms-cinder-axe':'models/arms-cinder-axe.glb?v=b4727c27058e',
+ 'arms-astral-blade':'models/arms-astral-blade.glb?v=7502d08c5304',
+ 'arms-astral-hammer':'models/arms-astral-hammer.glb?v=8f98d5288e4f',
+ 'arms-astral-bow':'models/arms-astral-bow.glb?v=859236d0925c',
+ 'arms-astral-knives':'models/arms-astral-knives.glb?v=6a3274338749',
+ 'arms-astral-staff':'models/arms-astral-staff.glb?v=cd739883dee2',
+ 'arms-astral-axe':'models/arms-astral-axe.glb?v=d330ceceb9a5',
+ 'arms-firstlight-blade':'models/arms-firstlight-blade.glb?v=8c02ef988ec4',
+ 'arms-firstlight-hammer':'models/arms-firstlight-hammer.glb?v=7566729f6437',
+ 'arms-firstlight-bow':'models/arms-firstlight-bow.glb?v=c6af413bec4d',
+ 'arms-firstlight-knives':'models/arms-firstlight-knives.glb?v=4a802d82a9a8',
+ 'arms-firstlight-staff':'models/arms-firstlight-staff.glb?v=c1183f6ab5ad',
+ 'arms-firstlight-axe':'models/arms-firstlight-axe.glb?v=44c9bd0b66f8'
 }
 
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
@@ -278,6 +278,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   // Step 3 is the far shape with fewer triangles still. Only the lowest picture setting asks for it.
   const top=asset.steps[asset.steps.length-1]
   for(const m of worn){m.visible=m.userData.lod===Math.min(k,top);if(m.visible&&m.userData.lod===2)lighten(m,k>2)}
+  this.step=k;model.userData.wield?.(k)
   if(this.slim!==k>2){this.slim=k>2;for(const l of f.limbs)l.weapon?.traverse(o=>{if(o.isMesh)lighten(o,k>2)})}}}
  // Others arrive in their lightest shape. The next frame looks at how near they are.
  if(wear||simple)model.userData.figure.far(2)
@@ -305,13 +306,17 @@ function arm(model,asset){
  // A bow keeps its string, which each archer draws for themselves.
  for(const w of [hold.handr,hold.handl]){let some=false;w?.traverse(o=>{if(o.userData.forged){o.visible=false;some=true}});if(!some)w?.traverse(o=>{if(o!==w)o.visible=false})}
  asset.scene.updateMatrixWorld(true)
- const list=[]
+ const list=[],held=[]
  asset.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o)})
  for(const m of list){
   tide(m.material)
   const g=new T.SkinnedMesh(m.geometry,m.material);g.name=m.name;g.userData.lod=m.userData.lod||0;g.castShadow=g.receiveShadow=true
   g.onBeforeRender=tick;g.userData.sculpted=true;model.userData.rig.rig.add(g)
-  g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod
+  g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod;held.push(g)
  }
  model.userData.arms=asset
+ // Weapons step down with the body that carries them.
+ const steps=Math.max(...held.map(g=>g.userData.lod))
+ model.userData.wield=k=>{for(const g of held)g.visible=g.userData.lod===Math.min(k,steps)}
+ if(model.userData.figure?.step)model.userData.wield(model.userData.figure.step)
 }
