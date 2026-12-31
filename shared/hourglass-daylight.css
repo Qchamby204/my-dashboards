@@ -11,19 +11,19 @@
    dunes from far to near; ground is the page below them. ────────────────────────── */
 html[data-hourglass-look="daylight"]{
   --hd-s0:#3a73aa;--hd-s1:#7aa5c6;--hd-s2:#ead0a6;--hd-s3:#f2b67e;
-  --hd-h1:#c9b79a;--hd-h2:#b89a74;--hd-h3:#9c7a55;--hd-h4:#7a5a3d;--hd-ground:#3d2c20;
+  --hd-h1:#dcc7a4;--hd-h2:#cfae82;--hd-h3:#c09468;--hd-h4:#b0825a;--hd-ground:#c49a6e;
   --hd-sun:#fff3cf;--hd-glow:#fff1c8;--hd-sky-ink:#ffffff;--hd-sky-soft:rgba(255,255,255,.88);
   --hd-glass:rgba(255,255,255,.2);--hd-glass-line:rgba(255,255,255,.34);
   --hd-sand:#f2c884;--hd-sand-deep:#e2a75b;
 }
 html[data-hourglass-look="daylight"][data-hourglass-sky="morning"]{
   --hd-s0:#4f74ad;--hd-s1:#8d9fc4;--hd-s2:#eab7a2;--hd-s3:#f6a77e;
-  --hd-h1:#c2a7a3;--hd-h2:#a98783;--hd-h3:#8a6467;--hd-h4:#664654;--hd-ground:#36263a;
+  --hd-h1:#d4b2a6;--hd-h2:#c39a8e;--hd-h3:#ad8077;--hd-h4:#966a63;--hd-ground:#a9786d;
   --hd-sun:#fff1d6;--hd-glow:#ffe0c0;
 }
 html[data-hourglass-look="daylight"][data-hourglass-sky="evening"]{
   --hd-s0:#1c1b4b;--hd-s1:#553a7c;--hd-s2:#c4607f;--hd-s3:#ffab74;
-  --hd-h1:#8d527a;--hd-h2:#653f6b;--hd-h3:#442d57;--hd-h4:#2b2045;--hd-ground:#18132f;
+  --hd-h1:#a3607c;--hd-h2:#7c4a6e;--hd-h3:#58385e;--hd-h4:#3c2a4f;--hd-ground:#2b2040;
   --hd-sun:#ffe0b0;--hd-glow:#ffb98a;
 }
 html[data-hourglass-look="daylight"][data-hourglass-sky="night"]{
@@ -31,6 +31,10 @@ html[data-hourglass-look="daylight"][data-hourglass-sky="night"]{
   --hd-h1:#2c4668;--hd-h2:#213858;--hd-h3:#182b47;--hd-h4:#11203a;--hd-ground:#0b172b;
   --hd-sun:#f2f0e6;--hd-glow:#9fc0ea;--hd-sand:#f4d7a4;--hd-sand-deep:#e6b673;
 }
+
+/* In dark Appearance the sand country lies in shade, so the page stays dark at any hour. */
+html[data-hourglass-look="daylight"][data-atlas-theme="dark"][data-hourglass-sky="day"]{--hd-h3:#8a735e;--hd-h4:#4a4650;--hd-ground:#262b36;}
+html[data-hourglass-look="daylight"][data-atlas-theme="dark"][data-hourglass-sky="morning"]{--hd-h3:#7d6070;--hd-h4:#433a4c;--hd-ground:#272434;}
 
 /* ── Card material follows Appearance. Paper in light, night glass in dark. ──────── */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"][data-atlas-theme]{
@@ -49,6 +53,10 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"][data-at
   --hgx-ink:var(--hd-ink);--hgx-muted:var(--hd-muted);--hgx-line:var(--hd-line);--hgx-soft:color-mix(in srgb,var(--hd-ink) 5%,transparent);
   --hgx-mono:var(--neo-font);--hgx-edge:var(--hd-line);--hgx-glow:transparent;--hgx-glow-soft:transparent;
   --ink:var(--hd-ink);--muted:var(--hd-muted);--line:var(--hd-line);
+  /* Your weeks in Daylight: lived weeks are warm sand (deeper toward birth), the years of
+     building are sky, the free years after are sage. The wall, the bands and the key share them. */
+  --hgx-lived:#d39a4c;--hd-wall-deep:#9c5f22;--hd-wall-build:#6f9fcb;--hd-wall-free:#86b28a;
+  --hgx-build:#9fc0dc;--hgx-free:#b4d2b3;--hd-ink-lived:#9a5a1a;--hd-ink-build:#33709f;--hd-ink-free:#3f7d47;--hgx-mile:#8a68d0;--hgx-goal:#e0662f;--hgx-retire:#3d8fa6;--hgx-now:#e0662f;
 }
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"][data-atlas-theme="dark"]{
   --hd-card:color-mix(in srgb,var(--hd-ground),#ffffff 9%);--hd-card2:color-mix(in srgb,var(--hd-ground),#ffffff 4%);
@@ -56,13 +64,18 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"][data-at
   --hd-ink:#f6f2ea;--hd-muted:#c3bdb2;--hd-line:rgba(255,255,255,.11);
   --hd-accent:#ffc27a;--hd-accent-fill:#ffbf78;--hd-accent-ink:#2a1606;--hd-shadow:0 18px 44px rgba(0,0,0,.34);
   --hud-hue:#ffb347;
+  --hgx-lived:#f4c27c;--hd-wall-deep:#b8742e;--hd-wall-build:#7fb2e0;--hd-wall-free:#8fcf9a;
+  --hgx-build:#5f8db6;--hgx-free:#6fa477;--hd-ink-lived:#f4c27c;--hd-ink-build:#93c3ec;--hd-ink-free:#9fd8a8;--hgx-mile:#b79bff;--hgx-goal:#ff8a55;--hgx-retire:#5fc4dc;--hgx-now:#ffd08a;
 }
 
 /* ── The page: sky on top, sand country below. ───────────────────────────────────── */
 html[data-hourglass-look="daylight"]{background:var(--hd-ground)!important;}
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] body{background:var(--hd-ground)!important;background-image:none!important;background-attachment:scroll!important;font-family:var(--neo-font)!important;}
 html[data-hourglass-look="daylight"] .hd-sky{position:absolute;left:0;right:0;top:0;height:420px;z-index:0;pointer-events:none;overflow:hidden;
-  background:linear-gradient(180deg,var(--hd-s0) 0,var(--hd-s1) 44%,var(--hd-s2) 70%,var(--hd-s3) 88%);transition:filter .8s ease;}
+  background:linear-gradient(180deg,var(--hd-s0) 0,var(--hd-s1) 52%,var(--hd-s2) 80%,var(--hd-s3) 94%);transition:filter .8s ease;}
+/* Words on the sky keep a soft shade under them, so they read over the bright horizon too. */
+html[data-hourglass-look="daylight"] #app :is(.hd-stat,.hgr-hero){text-shadow:0 1px 14px rgba(36,22,8,.32),0 0 2px rgba(36,22,8,.18)!important;}
+html[data-hourglass-look="daylight"] #app .hgr-hero *{text-shadow:inherit!important;}
 html[data-hourglass-look="daylight"] .hd-sky .hd-air{position:absolute;left:0;top:0;width:100%;height:100%;}
 html[data-hourglass-look="daylight"] .hd-sky .hd-hills{position:absolute;left:0;bottom:-2px;width:100%;height:min(200px,46%);}
 html[data-hourglass-look="daylight"] .hd-sky .hd-orb{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:var(--hd-sun);
@@ -115,6 +128,47 @@ html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand .h
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand-falling i::before{background:#fff4dc;box-shadow:0 0 4px rgba(255,236,200,.95);}
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand[data-mark="on"] .hg-sand-fill{filter:drop-shadow(0 0 6px rgba(255,214,140,.95));}
 html[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hg-sand[data-mark="on"] .hg-sand-fill path{fill:#ffd08a;}
+
+/* The glass is the hero of the title: larger, with room to breathe. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hourglass-opening-compact .hourglass-title-art{width:136px!important;}
+@media(max-width:360px){html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hourglass-opening-compact .hourglass-title-art{width:84px!important;}}
+
+/* Weeks: your place in life on the sky. The week, the share lived, and your life as one bar. */
+html[data-hourglass-look="daylight"] #app#app#app>.hd-stat{position:relative;z-index:2;margin:-12px 0 24px;padding:16px 18px 14px;border-radius:24px;color:var(--hd-sky-ink);font-family:'Hanken Grotesk',-apple-system,sans-serif;
+  background:var(--hd-pane);backdrop-filter:blur(16px) saturate(1.1);-webkit-backdrop-filter:blur(16px) saturate(1.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
+/* A frosted pane under words on the sky, a little darker than the sky, so white type reads over the bright horizon. */
+html[data-hourglass-look="daylight"]{--hd-pane:rgba(28,40,62,.22);}
+html[data-hourglass-look="daylight"][data-hourglass-sky="morning"]{--hd-pane:rgba(52,36,64,.22);}
+html[data-hourglass-look="daylight"]:is([data-hourglass-sky="evening"],[data-hourglass-sky="night"]){--hd-pane:rgba(255,255,255,.1);}
+html[data-hourglass-look="daylight"] #app .hd-stat-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+html[data-hourglass-look="daylight"] #app .hd-stat-top strong{font:300 clamp(1.9rem,8vw,2.4rem)/1 'Hanken Grotesk',-apple-system,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+html[data-hourglass-look="daylight"] #app .hd-stat-top .hd-of{font:400 1rem/1 'Hanken Grotesk',-apple-system,sans-serif;color:var(--hd-sky-soft);}
+html[data-hourglass-look="daylight"] #app .hd-stat-top .hd-pct{margin-left:auto;padding:7px 12px;border-radius:999px;background:var(--hd-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:600 .95rem/1 'Hanken Grotesk',-apple-system,sans-serif;}
+html[data-hourglass-look="daylight"] #app .hd-life{display:flex;gap:3px;height:10px;margin:14px 0 9px;border-radius:999px;overflow:hidden;}
+html[data-hourglass-look="daylight"] #app .hd-life i{display:block;flex:1 1 0;min-width:4px;border-radius:999px;transform-origin:left center;}
+html[data-hourglass-look="daylight"] #app .hd-life i.lived{background:linear-gradient(90deg,#f6cf8e,#fff0cf);box-shadow:0 0 12px rgba(255,224,170,.6);}
+html[data-hourglass-look="daylight"] #app .hd-life i.build{background:rgba(255,255,255,.46);}
+html[data-hourglass-look="daylight"] #app .hd-life i.free{background:rgba(255,255,255,.22);}
+html[data-hourglass-look="daylight"] #app .hd-stat-foot{display:flex;justify-content:space-between;gap:12px;font:500 .875rem/1.3 'Hanken Grotesk',-apple-system,sans-serif;color:var(--hd-sky-soft);}
+/* The card below starts at the wall's key: its title and bands now live on the sky. */
+html.hd-has-stat[data-hourglass-look="daylight"] #app#app#app .hgx-life>:is(.hgx-head,.hgx-bands){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important;}
+
+/* Reckoning: the days you have left sit on the sky, large and light, still ticking. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .panel.hgr-hero{background:var(--hd-pane)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;color:var(--hd-sky-ink)!important;margin-top:-12px!important;border-radius:24px!important;
+  backdrop-filter:blur(16px) saturate(1.1)!important;-webkit-backdrop-filter:blur(16px) saturate(1.1)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-hero :is(.eyebrow,.hgr-sub,.hgr-clock,.hgr-clock *,.hgr-days small){color:var(--hd-sky-soft)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-hero .hgr-days #tickDays{color:var(--hd-sky-ink)!important;font-weight:200!important;font-size:min(5.6rem,19vw)!important;line-height:1!important;letter-spacing:-.045em!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-hero .hgr-days{flex-wrap:wrap;justify-content:center;max-width:100%;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-hero .hgr-clock{font-size:1.25rem!important;font-weight:300!important;letter-spacing:.02em!important;}
+
+/* Reckoning's three parts use the same sand, sky and sage as the wall. */
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-track .lived{background:linear-gradient(90deg,var(--hd-wall-deep),var(--hgx-lived))!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-track .build{background:var(--hd-wall-build)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-track .free{background:var(--hd-wall-free)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-legend .lived b{background:none!important;color:var(--hd-ink-lived)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-legend .build b{color:var(--hd-ink-build)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-legend .free b{color:var(--hd-ink-free)!important;}
+html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app .hgr-legend b{font-weight:300!important;font-size:2rem!important;letter-spacing:-.03em!important;}
 
 /* ── Cards: soft paper or night glass, round, no frame, brackets or glow. ─────────── */
 html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app :is(.panel,.hg-overview,.card){
@@ -183,6 +237,17 @@ html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] .atlas-
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hourglass-opening h1{animation-delay:.08s;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hourglass-opening p{animation-delay:.16s;}
   html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hourglass-opening .hourglass-title-art{animation:hd-glass-in 1.1s cubic-bezier(.2,.8,.2,1) .12s both;transform-origin:50% 0;}
+  @keyframes hd-grow{from{transform:scaleX(0);opacity:.4;}to{transform:none;opacity:1;}}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat :is(.hd-stat-top,.hd-stat-foot){animation:hd-up .7s cubic-bezier(.2,.8,.2,1) .24s both;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-life i{animation:hd-grow 1s cubic-bezier(.2,.8,.2,1) .45s both;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-life i.build{animation-delay:.6s;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-life i.free{animation-delay:.75s;}
+  /* The lived part of your life bar holds a slow shimmer of light. */
+  @keyframes hd-shimmer{0%,100%{filter:brightness(1);}50%{filter:brightness(1.18);}}
+  html[data-hourglass-look="daylight"] #app>.hd-stat .hd-life i.lived{animation:hd-shimmer 5s ease-in-out infinite;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app>.hd-stat .hd-life i.lived{animation:hd-grow 1s cubic-bezier(.2,.8,.2,1) .45s both,hd-shimmer 5s ease-in-out 1.5s infinite;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hgr-hero>*{animation:hd-up .7s cubic-bezier(.2,.8,.2,1) .2s both;}
+  html.hd-arrive[data-hourglass-look="daylight"] #app#app#app .hgr-hero>:nth-child(2){animation-delay:.3s;}
 
   /* The sky is alive: clouds drift, stars twinkle, and now and then a star falls at night. */
   html[data-hourglass-look="daylight"] .hd-sky .hd-cloud{animation:hd-drift 46s ease-in-out infinite alternate;}
@@ -248,6 +313,8 @@ html.hd-celebrate[data-hourglass-look="daylight"] .hd-sky{filter:brightness(1.14
 
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"][data-atlas-theme]{--core-glass-fill:var(--hd-card);}}
 @media(prefers-reduced-transparency:reduce){
+  html[data-hourglass-look="daylight"]{--hd-pane:rgba(20,28,44,.55)!important;}
+  html[data-hourglass-look="daylight"] #app :is(.hd-stat,.hgr-hero){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
   html.atlas-neumo.atlas-neumo.atlas-neumo[data-hourglass-look="daylight"] #app#app#app>.appbar :is(.homebtn,.suite-settings-gear,.atlas-appearance-trigger,.atlas-header-tools>summary){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.28)!important;}
   html[data-hourglass-look="daylight"] .hd-moment-tag{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--hd-card);}
 }

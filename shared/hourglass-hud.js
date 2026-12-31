@@ -134,11 +134,18 @@
     const grow = Math.min(1, (now - wall.born) / 1800);
     const ink = getComputedStyle(root).getPropertyValue('--hud-hue').trim() || '#ffb347';
     const bg = getComputedStyle(root).getPropertyValue('--neo-content-surface').trim();
+    // Daylight colours come from the page's own week tokens, so the wall, bands and key agree:
+    // lived weeks are warm sand that deepens toward birth, the years ahead are sky and sage.
+    const toneKey = daylight ? (dark ? 'd' : 'l') + (root.dataset.hourglassSky || '') : '';
+    const tone = !daylight ? null : wall.toneKey === toneKey ? wall.tone : (wall.toneKey = toneKey, wall.tone = (() => { const cs = getComputedStyle(root), rgb = v => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = '#000'; c.fillStyle = cs.getPropertyValue(v).trim() || '#000'; const m = c.fillStyle.match(/[\da-f]{2}/gi); return c.fillStyle[0] === '#' ? m.slice(0, 3).map(x => parseInt(x, 16)) : (c.fillStyle.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); };
+      return {lived: rgb('--hgx-lived'), deep: rgb('--hd-wall-deep'), build: rgb('--hd-wall-build'), free: rgb('--hd-wall-free'), mile: rgb('--hgx-mile'), goal: rgb('--hgx-goal'), retire: rgb('--hgx-retire')}; })());
+    const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const pill = (c, x, y, w2, h2) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w2, h2, h2 / 2); else c.rect(x, y, w2, h2); };
     // Once the wall is still, only this week's beam changes from frame to frame. The weeks
     // under it and the labels over it are kept as two layers and redrawn only when the wall
     // moves, resizes, changes theme or a week is picked; the picture is the same either way.
     const settled = grow >= 1 && !moving && !wall.drag && !(wall.pick >= 0 && now - wall.pickAt < 300);
-    const key = [canvas.width, canvas.height, w, h, wall.focus, dark, ink, bg, wall.pick, wall.sig].join('|');
+    const key = [canvas.width, canvas.height, w, h, wall.focus, dark, ink, bg, wall.pick, wall.sig, root.dataset.hourglassSky || ''].join('|');
     const device = c => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; };
     // While the wall moves or fills in, paint straight onto it; layers are built only for a still wall.
     const layer = n => {
@@ -193,16 +200,21 @@
     draws.sort((a, b) => a[4] - b[4]); // the back of the drum first
     base.globalCompositeOperation = 'source-over';
     for (const [kind, x, y, s, f, , sh] of draws) {
-      if (kind === 'free' || kind === 'build') {
+      if ((kind === 'free' || kind === 'build') && tone) {
+        base.fillStyle = 'rgba(' + tone[kind].join(',') + ',' + (.14 + .5 * f * f) + ')';
+        base.fillRect(x - s / 2, y - sh / 2, s, sh);
+      } else if (kind === 'free' || kind === 'build') {
         base.fillStyle = kind === 'build' ? 'rgba(69,200,216,' + (.06 + .26 * f * f) + ')' : 'rgba(47,209,128,' + (.05 + .22 * f * f) + ')';
         base.fillRect(x - s / 2, y - sh / 2, s, sh);
       }
     }
-    base.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-    for (const [kind, x, y, s, f, color, sh] of draws) {
-      if (kind === 'lived') { base.fillStyle = ink; base.globalAlpha = .15 + .75 * f * f; base.fillRect(x - s / 2, y - sh / 2, s, sh); }
+    base.globalCompositeOperation = dark && !tone ? 'lighter' : 'source-over';
+    const nowRow = Math.max(1, Math.floor(Math.max(0, types.findIndex(x => x.t === 'now')) / 52));
+    for (const [kind, x, y, s, f, color, sh, i] of draws) {
+      if (kind === 'lived' && tone) { const k = Math.min(1, Math.floor(i / 52) / nowRow); base.fillStyle = hex(tone.deep.map((d, n) => d + (tone.lived[n] - d) * k)); base.globalAlpha = .3 + .7 * f * f; base.fillRect(x - s / 2, y - sh / 2, s, sh); }
+      else if (kind === 'lived') { base.fillStyle = ink; base.globalAlpha = .15 + .75 * f * f; base.fillRect(x - s / 2, y - sh / 2, s, sh); }
       else if (kind === 'mile' || kind === 'mark' || kind === 'goal' || kind === 'retire') {
-        const c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : color;
+        const c = tone && kind !== 'mark' ? hex(tone[kind]) : kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : color;
         base.globalAlpha = .4 + .6 * f; base.fillStyle = c; base.fillRect(x - s / 2, y - sh / 2, s, sh);
         const g = base.createLinearGradient(x, y, x, y - s * 6);
         g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -212,14 +224,14 @@
     base.globalAlpha = 1;
     if (!still() && !wall.glow && dark) { base.filter = 'blur(' + Math.max(2, cellNear * .45) + 'px)'; base.globalAlpha = .28; base.drawImage(base.canvas, 0, 0, w, h); base.filter = 'none'; base.globalAlpha = 1; }
     stamp2(base.canvas);
-    ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+    ctx.globalCompositeOperation = dark && !tone ? 'lighter' : 'source-over';
     // This week: a beam with a pulsing ring.
     const here = draws.find(d => d[0] === 'now');
     // The box the beam and its widest ring can reach, in canvas pixels, with a margin.
     wall.beamBox = here ? (() => { const [, x, y, s, f, , sh] = here, L = h * .16 * f, x0 = Math.floor((x - s * 3.2 - 4) * dpr), y0 = Math.floor((y - L - 4) * dpr);
       return [x0, y0, Math.ceil((x + s * 3.2 + 4) * dpr) - x0, Math.ceil((y + Math.max(s * 1.4, sh / 2) + 4) * dpr) - y0]; })() : null;
     wall.paintBeam = (ctx, t) => {
-      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+      ctx.globalCompositeOperation = dark || tone ? 'lighter' : 'source-over';
       if (!here) return;
       const [, x, y, s, f, , sh] = here;
       // A grid narrower than its gutter (a very narrow window) leaves no room for a cell; skip the beam.
@@ -228,6 +240,14 @@
       const beam = ctx.createLinearGradient(x, y, x, y - L);
       beam.addColorStop(0, 'rgba(255,255,255,.95)'); beam.addColorStop(.3, 'rgba(255,214,150,.35)'); beam.addColorStop(1, 'rgba(255,214,150,0)');
       ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(x - s * 1.4, y); ctx.lineTo(x - s * .25, y - L); ctx.lineTo(x + s * .25, y - L); ctx.lineTo(x + s * 1.4, y); ctx.fill();
+      if (tone) {
+        // Daylight: this week is a small sun on the wall, with a warm halo that breathes.
+        const r = s * (2.2 + pulse * 1.4), halo = ctx.createRadialGradient(x, y, 0, x, y, r);
+        halo.addColorStop(0, 'rgba(255,244,214,.95)'); halo.addColorStop(.35, 'rgba(255,206,130,.55)'); halo.addColorStop(1, 'rgba(255,190,110,0)');
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fff6df'; ctx.beginPath(); ctx.arc(x, y, Math.max(2.2, s * .75), 0, Math.PI * 2); ctx.fill();
+        return;
+      }
       ctx.strokeStyle = dark ? 'rgba(255,255,255,' + (.35 + .5 * pulse) + ')' : ink; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.ellipse(x, y, s * (1.6 + pulse * 1.6), s * (.7 + pulse * .7), 0, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = dark ? '#fff' : '#1d1712'; ctx.fillRect(x - s / 2, y - sh / 2, s, sh);
@@ -247,9 +267,9 @@
     if (retireIdx >= 0) {
       const v = Math.floor(retireIdx / 52), [xl, y, f, vis] = proj(0, v), [xr] = proj(52, v);
       if (vis) {
-        const g = over.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, 'rgba(69,216,232,.9)'); g.addColorStop(1, 'rgba(69,216,232,.1)');
+        const rc = tone ? tone.retire.join(',') : '69,216,232', g = over.createLinearGradient(xl, 0, xr, 0); g.addColorStop(0, 'rgba(' + rc + ',.9)'); g.addColorStop(1, 'rgba(' + rc + ',.1)');
         over.globalAlpha = f; over.fillStyle = g; over.fillRect(xl, y - .75, xr - xl, 1.5);
-        over.font = "600 10px " + WALL_FONT; over.textAlign = 'left'; over.fillStyle = dark ? 'rgba(69,216,232,.95)' : '#1f7f8c';
+        over.font = "600 10px " + WALL_FONT; over.textAlign = 'left'; over.fillStyle = tone ? hex(tone.retire) : dark ? 'rgba(69,216,232,.95)' : '#1f7f8c';
         over.fillText('Free from ' + v, xl + 4, y + 12); over.globalAlpha = 1;
       }
     }
@@ -261,8 +281,8 @@
       over.font = "600 9.5px " + WALL_FONT; over.textAlign = 'left';
       const tagged = draws.filter(d => d[8] && d[4] > .6 && d[2] > 14 && d[2] < h - 4).sort((a, b) => b[4] - a[4]);
       for (const d of tagged) {
-        const [kind, x, y, s, f, color, , i, tag] = d, c = kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : kind === 'now' ? ink : color;
-        const past = nowIndex >= 0 && i < nowIndex, tw = over.measureText(tag).width + 10, th = 14;
+        const [kind, x, y, s, f, color, , i, tag] = d, c = tone && /^(mile|goal|retire)$/.test(kind) ? hex(tone[kind]) : kind === 'mile' ? '#b591ff' : kind === 'goal' ? '#f0683e' : kind === 'retire' ? '#45d8e8' : kind === 'now' ? ink : color;
+        const past = nowIndex >= 0 && i < nowIndex, tw = over.measureText(tag).width + (tone ? 14 : 10), th = 14;
         let tx = Math.max(gutter, Math.min(w - tw - 2, x - tw / 2)), ty = y - s * 4 - th - 2, ok = false;
         for (let n = 0; n < 8; n++) {
           if (!placed.some(r => tx < r[0] + r[2] + 3 && tx + tw + 3 > r[0] && ty < r[1] + r[3] + 2 && ty + th + 2 > r[1])) { ok = true; break; }
@@ -272,8 +292,15 @@
         placed.push([tx, ty, tw, th]);
         const a = past ? .8 : 1, fade = Math.min(1, (f - .6) / .25);
         over.globalAlpha = .5 * a * fade; over.strokeStyle = c; over.lineWidth = 1; over.beginPath(); over.moveTo(x, y); over.lineTo(x, ty + (ty < y ? th : 0)); over.stroke();
+        if (tone) {
+          // Daylight: a soft pill with a dot of the mark's colour, no frame.
+          over.globalAlpha = a * fade; over.fillStyle = dark ? 'rgba(14,20,36,.9)' : 'rgba(255,253,248,.96)'; pill(over, tx - 4, ty - 1, tw + 8, th + 2); over.fill();
+          over.fillStyle = c; over.beginPath(); over.arc(tx + 3, ty + th / 2, 2.6, 0, Math.PI * 2); over.fill();
+          over.fillStyle = dark ? '#f3ecdf' : '#2b2318'; over.fillText(tag, tx + 9, ty + 10);
+        } else {
         over.globalAlpha = a * fade; over.fillStyle = dark ? 'rgba(20,18,34,.88)' : 'rgba(255,250,242,.94)'; over.fillRect(tx, ty, tw, th);
         over.strokeStyle = c; over.strokeRect(tx + .5, ty + .5, tw - 1, th - 1); over.fillStyle = dark ? '#f3ecdf' : '#2b2318'; over.fillText(tag, tx + 5, ty + 10);
+        }
       }
       over.globalAlpha = 1;
     }
@@ -281,7 +308,7 @@
     { const age = Math.floor(F), yr = (wall.birthYear || 0) + age;
       over.strokeStyle = ink; over.globalAlpha = .55; over.setLineDash([3, 4]); over.beginPath(); over.moveTo(gutter - 2, cy); over.lineTo(w - 4, cy); over.stroke(); over.setLineDash([]);
       over.globalAlpha = 1; const label = 'Age ' + age + (wall.birthYear ? ' · ' + yr : ''); over.font = "700 10px " + WALL_FONT;
-      const lw = over.measureText(label).width + 12; over.fillStyle = ink; over.fillRect(w - lw - 4, cy - 8, lw, 16); over.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; over.textAlign = 'left'; over.fillText(label, w - lw + 2, cy + 4);
+      const lw = over.measureText(label).width + 12; over.fillStyle = ink; if (tone) { pill(over, w - lw - 4, cy - 9, lw, 18); over.fill(); } else over.fillRect(w - lw - 4, cy - 8, lw, 16); over.fillStyle = dark ? '#1d1a2e' : '#fffaf2'; over.textAlign = 'left'; over.fillText(label, w - lw + 2, cy + 4);
     }
     stamp2(over.canvas);
     // Edge fades, so the drum turns away into the dark; then the grow line and the lock-on.
