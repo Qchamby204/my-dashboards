@@ -20,6 +20,7 @@ s.setItem(storage,'[{"id":1,');assert.equal(loadHeroes(s).heroes.length,2)
 // A hero with missing pieces can still enter play.
 const thin=mend({id:3,cls:0,level:12,x:null,gear:{head:null,chest:{ilvl:'x'}},inventory:[null,{slot:'hat'}]})
 assert.ok(Object.values(stats(thin)).every(Number.isFinite));assert.equal(thin.inventory.length,0);assert.equal(thin.x,-270)
+assert.equal(thin.she,0);assert.equal(mend({id:4,cls:0,she:1}).she,1)
 // Markup from a backup file never reaches the page.
 assert.ok(!JSON.stringify(mend({id:'<b>',cls:1,name:'<img src=x>',wins:{Tower:'<i>'},inventory:[{slot:'head',name:'<script>'}],contracts:[{step:'<a>'}]})).includes('<'))
 // Two tabs: each keeps the other's hero, and an old tab cannot roll one back.

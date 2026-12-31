@@ -1,4 +1,5 @@
 from cinder import *
+from sets import *
 bpy.ops.wm.read_factory_settings(use_empty=True)
 k=sys.argv[1];b=Body(W,1.0,heroic);hz=b.j['head'][2];st=k in('starter','robe_starter');skin(b,lambda p,d:d=='head' or p[2]>hz-.055 or (hide if st else lambda p,d:d[:4]!='hand')(p,d))
 globals()[k](b);print(sum(len(q.f) for q in PIECES)*2,'tris');show(PIECES)

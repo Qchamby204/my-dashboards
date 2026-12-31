@@ -7,6 +7,15 @@ W={M+'caucasian-male-young':1,M+'universal-male-young-maxmuscle-averageweight':1
  'chin/chin-width-incr':.6,'chin/chin-prominent-incr':.6,'chin/chin-bones-incr':.9,'chin/chin-height-incr':.25,'head/head-square':.5,'head/head-rectangular':.2,'eyebrows/eyebrows-trans-down':.35,'eyebrows/eyebrows-trans-forward':.5,'eyebrows/eyebrows-angle-up':.55,
  'nose/nose-scale-depth-incr':.25,'nose/nose-greek-incr':.4,'mouth/mouth-scale-horiz-incr':.3}
 for k,x in {'armslegs/*-hand-scale-incr':.9,'armslegs/*-foot-scale-incr':.5,'armslegs/*-lowerarm-muscle-incr':1,'armslegs/*-lowerarm-scale-horiz-incr':.5,'armslegs/*-lowerarm-scale-depth-incr':.6,'armslegs/*-upperarm-shoulder-muscle-incr':1,'armslegs/*-upperarm-muscle-incr':.7,'armslegs/*-hand-fingers-diameter-incr':1,'cheek/*-cheek-bones-incr':.8,'eyes/*-eye-scale-incr':1.0,'eyes/*-eye-height2-incr':1.0}.items():W.update(mh.both(k,x))
+import os
+SHE=os.environ.get('SHE')=='1'
+if SHE:
+    # A grown woman with the same heroic build: strong, narrower across the shoulder, wider at the hip.
+    Y=M+'universal-female-young-';W={M+'caucasian-female-young':1,Y+'maxmuscle-averageweight':.6,Y+'averagemuscle-averageweight':.4,M+'proportions/female-young-averagemuscle-averageweight-idealproportions':.9,
+     'breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness':1,M+'height/female-young-averagemuscle-averageweight-maxheight':.35,'torso/torso-vshape-incr':.35,'hip/hip-scale-horiz-incr':.45,'neck/neck-scale-horiz-incr':.2,
+     'head/head-oval':.35,'head/head-scale-vert-incr':.35,'head/head-fat-decr':.55,'head/head-age-incr':.12,'chin/chin-width-decr':.6,'chin/chin-prominent-incr':.2,'chin/chin-bones-incr':.6,'chin/chin-height-incr':.25,'nose/nose-scale-horiz-decr':.45,'nose/nose-scale-vert-decr':.2,'eyebrows/eyebrows-trans-up':.25,'eyebrows/eyebrows-angle-up':.6,
+     'mouth/mouth-lowerlip-volume-incr':.7,'mouth/mouth-upperlip-volume-incr':.7,'mouth/mouth-upperlip-height-incr':.4,'mouth/mouth-lowerlip-height-incr':.4,'mouth/mouth-cupidsbow-incr':.5}
+    for k,x in {'armslegs/*-hand-scale-incr':.55,'armslegs/*-hand-fingers-diameter-incr':.6,'armslegs/*-foot-scale-incr':.3,'armslegs/*-upperarm-shoulder-muscle-incr':.5,'cheek/*-cheek-bones-incr':1,'cheek/*-cheek-inner-decr':.6,'cheek/*-cheek-volume-decr':.35,'eyes/*-eye-scale-incr':1.1,'eyes/*-eye-corner2-up':.5,'eyes/*-eye-height2-incr':.45}.items():W.update(mh.both(k,x))
 def heroic(v):
     # broader shoulders, bigger head and hands than life
     v=v.copy();c=mh.joint(v,'head____head');n=mh.joint(v,'neck01____head')
@@ -27,10 +36,14 @@ def skin(b,cover):
     fy=p[:,1].min()
     face=p[(p[:,2]>eyeL[2]-.12)&(np.abs(p[:,0])<.02)];nose=face[face[:,1].argmin()] if len(face) else eyeL*V(0,1,1)+V(0,-.05,-.03);
     for e in(eyeL,eyeR):
-        tint(e+V(0,-.02,0),V(.036,.05,.022),hexc('#8f4a3a'),.6);tint(V(e[0]*1.35,nose[1]+.03,nose[2]-.012),V(.034,.06,.03),hexc('#d4705a'),.45)
-    tint(nose,V(.024,.03,.024),hexc('#d06a55'),.4)
-    lips=nose+V(0,.018,-.047);tint(lips,V(.031,.04,.0105),hexc('#a9493f'),.85)
-    tint(nose+V(0,.03,-.085),V(.075,.1,.05),hexc('#8d6a58'),.4)     # stubble
+        tint(e+V(0,-.02,0),V(.036,.05,.022),hexc('#8f4a3a'),.6);tint(V(e[0]*1.35,nose[1]+.03,nose[2]-.012),V(.034,.06,.03),hexc('#d4705a'),.20 if SHE else .45)
+    tint(nose,V(.024,.03,.024),hexc('#d06a55'),.18 if SHE else .4)
+    lips=nose+V(0,.018,-.047)
+    if SHE:
+        lips=(J('oris05____tail')+J('oris01____tail'))/2*V(0,1,1)+V(0,-.0085,0)
+        for e in(eyeL,eyeR):s_=np.sign(e[0]);tint(e+V(s_*.004,-.02,.006),V(.030,.05,.017),hexc('#4a2230'),.85);tint(V(e[0]*1.45,nose[1]+.04,nose[2]+.004),V(.026,.06,.014),hexc('#c9604f'),.35)
+    tint(lips,V(.040 if SHE else .031,.05 if SHE else .04,.0165 if SHE else .0105),hexc('#b5303c' if SHE else '#a9493f'),.95 if SHE else .85)
+    if not SHE:tint(nose+V(0,.03,-.085),V(.075,.1,.05),hexc('#8d6a58'),.4)     # stubble
     q=Piece('skin','skin',p,[[mp[i] for i in g] for g in f],c,b.w[ids])
     return q,dict(eyeL=eyeL,eyeR=eyeR,nose=nose,lips=lips)
 def eyes(b,F):
@@ -42,6 +55,13 @@ def eyes(b,F):
         c[k&(a_<.62)]=hexc('#2b7fb5');c[k&(a_<.62)&(d[:,2]<0)]=hexc('#6fd0ee');c[k&(a_<.27)]=hexc('#07080c')
         F['r']=r
     w=np.zeros((len(p),len(BONES)));w[:,2]=1;Piece('eyes','eye',p,f,c,w)
+def lashes(b,F):
+    bv=surface(b)
+    for s in(-1,1):
+        e=F['eyeL'] if s>0 else F['eyeR'];path=[]
+        for u in np.linspace(0,1,9):
+            x=e[0]+s*(-.017+.043*u);z=e[2]+.0015+.0105*math.sin(min(1,u*1.12)*2.75)+.007*max(0,u-.72)/.28;h=bv.ray_cast(Vector((x,-1,z)),Vector((0,1,0)),2);y=h[0][1] if h[0] else e[1]-.02;y=min(y,e[1]-math.sqrt(max(0,F.get('r',.016)**2-(x-e[0])**2-(z-e[2])**2))-.001);path.append(V(x,y-.002-.004*max(0,u-.7),z))
+        tube(b,'lash','eye',path,.0026,hexc('#160c14'),{'head':1},n=5,taper=lambda u:.45+.9*math.sin(math.pi*min(1,u*.75+.05)) if u<.98 else .1)
 def surface(b,bones=('head',)):return b.bvh(bones)
 def locks(b,F,style='swept',col=HAIR,seed=3):
     """Hair as big carved locks lying over the scalp, each a tapered, bent blade."""
@@ -85,4 +105,4 @@ def brows(b,F,col=HAIR):
         e=F['eyeL'] if s>0 else F['eyeR'];path=[]
         for u in np.linspace(0,1,7):
             x=e[0]+s*(-.024+.056*u);z=e[2]+.021+.012*math.sin(u*2.1)-.006*u;h=bv.ray_cast(Vector((x,-1,z)),Vector((0,1,0)),2);path.append(np.array(h[0])+V(0,-.003,0))
-        tube(b,'brow','hair',path,.0052,col*.7,{'head':1},n=6,taper=lambda u:.55+1.0*math.sin(math.pi*min(1,u*.8+.18)) if u<.98 else .2,flat=.8)
+        tube(b,'brow','hair',path,.0034 if SHE else .0052,col*.7,{'head':1},n=6,taper=lambda u:.55+1.0*math.sin(math.pi*min(1,u*.8+.18)) if u<.98 else .2,flat=.8)
