@@ -22,7 +22,7 @@ c.clear();assert.equal(scene.children.length,0)
 const units=[],g={p:{x:centres[0][0],z:centres[0][1]+4,level:5,pets:undefined},t:0,h:10,earned:0,shown:[],time:()=>g.t,hour:()=>g.h,night:()=>0,sky:()=>({rain:0,kind:'clear'}),near:()=>[],calm:()=>true,zone:()=>0,
  unit:a=>{const e={...a};units.push(e);return e},need:()=>1000,earn:n=>g.earned+=n,save(){},play(){},later:f=>f(),announce:(...a)=>g.shown.push(a[0])}
 const w=new LivingWorld(g);w.reset();for(let i=0;i<8;i++)w.populate(i)
-const list=units.filter(e=>e.pet);assert.equal(list.length,8)
+const list=units.filter(e=>e.paws);assert.equal(list.length,8)
 for(const e of list){
  e.m=e.build();g.p.x=e.x+8;g.p.z=e.z
  const step=n=>{for(let k=0;k<n;k++){g.t+=.05;w.drive(e,.05);assert(allowed(e.x,e.z),e.name+' is inside something')}}

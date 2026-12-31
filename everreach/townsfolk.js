@@ -52,10 +52,11 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
  constructor(game){this.g=game;this.reset()}
- reset(){this.hushed=0;this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
+ reset(){this.hushed=0;this.nextEvent=95+random()*40;this.rolled=this.resume=null;this.praise=0;this.carry=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
-  this.fest=null;this.g.festival?.()?.stop()
+  // A festival cut short by travel or a dungeon may start again the same evening.
+  if(this.fest){this.rolled=null;this.resume=this.fest.i}this.fest=null;this.g.festival?.()?.stop()
   // An abandoned event still earns the usual quiet spell.
   if(keep&&this.event){this.kind=this.event.kind;this.nextEvent=135+random()*125}
   if(!keep){this.kind=null;this.goods=this.stockDay=null}
@@ -83,7 +84,7 @@ export class LivingWorld{
    e.away=!goal;this.folk.push(e)
   })
   const spot=any(list.filter(q=>q.kind==='square'))||list[0],at=settle(spot.x+1.5,spot.z+1.5),pet=g.unit({...at,i,name:pets[i].name,folk:'prop',far:34})
-  Object.assign(pet,{prop:true,pet:true,low:.95,poi:'folk',verb:'Greet ',use:()=>this.greetPet(pet),build:()=>makePet(i),spot:at,rest:0,mood:'sit'})
+  Object.assign(pet,{prop:true,paws:true,low:.95,poi:'folk',verb:'Greet ',use:()=>this.greetPet(pet),build:()=>makePet(i),spot:at,rest:0,mood:'sit'})
  }
  // Called once after every region has been populated.
  roam(){
@@ -124,7 +125,7 @@ export class LivingWorld{
   if(e.folk==='guard'){const posts=[...find('post'),...find('square')];return posts[floor((h*60/26+e.i)%posts.length)]||list[0]}
   if(e.folk==='child')return wet||!between(h,8,20)?null:h>18.3?(e.audience??={kind:'song',x:spot('bench').x,z:spot('bench').z}):find('square')[floor((h*60/9)%max(1,find('square').length))]||spot('well')
   // Songs by the bench from late afternoon. Whoever has finished work comes to listen.
-  const stage=spot('bench'),song=between(h,17.4,22.4)&&!wet
+  const stage=spot('bench'),song=between(h,17.4,this.fest?.i===e.i?23.2:22.4)&&!wet
   if(e.folk==='bard')return song?stage:wet||!between(h,10.5,17.4)?null:h<14?spot('square',1):spot('well')
   const [open,close]={smith:[6.6,18],seller:[6,17.5],keeper:[8,20.8]}[e.folk]
   if(between(h,open,close)){
@@ -144,7 +145,7 @@ export class LivingWorld{
   const own={smith:0,seller:1.26,keeper:2.51,child:3.77,guard:5.03,bard:.6}[e.folk]??0,shared=['square','post','inn'].includes(q.kind)||q.kind==='well'&&e.folk==='smith'
   return settle(q.x+off[0]+(shared?1.25*sin(own):0),q.z+off[1]+(shared?1.25*cos(own):0))
  }
- say(e,line,seconds=4.6){e.speech=line;e.speechUntil=this.g.time()+seconds;if(e.label)e.label.said=null;this.voice(e,line)}
+ say(e,line,seconds=4.6){e.speech=line;e.speechUntil=this.g.time()+seconds;if(e.label)e.label.said=null;if(!e.prop)this.voice(e,line)}
  // The voice suits the speaker. The line sets how long the mouth keeps moving.
  voice(e,line=''){
   if(!e.m)return
@@ -226,12 +227,12 @@ export class LivingWorld{
  turn(e,dt){if(e.m&&e.turnTo!=null)e.m.rotation.y+=wrap(e.turnTo-e.m.rotation.y)*min(1,dt*7)}
  // One frame for a visible person. Returns true while walking.
  drive(e,dt){
-  if(e.pet)return this.pet(e,dt)
+  if(e.paws)return this.pet(e,dt)
   if(e.goat){diversions.strays.drive(this,e,dt);return false}
   const moving=this.act(e,dt);this.turn(e,dt)
   if(e.folk==='bard'){
    const h=this.g.hour(),c=this.goalFor(e)
-   e.playing=!moving&&!!c&&between(h,17.4,22.4)&&e.arrived===c&&!this.g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<14)
+   e.playing=!moving&&!!c&&between(h,17.4,this.fest?.i===e.i?23.2:22.4)&&e.arrived===c&&!this.g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<14)
    if(e.playing){const fest=this.fest?.i===e.i;this.g.perform(fest?'t'+e.i:['r'+e.i,'t'+e.i],strings[e.i],e.x,e.z,fest)}
   }
   const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
@@ -439,7 +440,7 @@ export class LivingWorld{
   if(!show||wet||near>34||!between(h,18.6,21.4)||!g.calm()||this.event)return
   // One roll per town each evening. A hero's first evening in a town is always lucky.
   const key=i+'/'+floor((p.played||0)/1440);if(this.rolled===key)return
-  this.rolled=key;if(p.fests?.length&&random()>.4)return
+  this.rolled=key;const back=this.resume===i;this.resume=null;if(!back&&p.fests?.includes(i)&&random()>.4)return
   this.celebrate(i)
  }
  celebrate(i){

@@ -103,7 +103,7 @@ export class Soundstage{
   if(!this.live||this.ctx.state!=='running')return
   const now=this.time,key=name+(x==null?'':'@'),count=variants[name]||2
   if(!delay&&now-(this.recent.get(key)??-1)<.04)return
-  if(this.voices>30&&!priority)return
+  if(this.voices>26&&!priority)return
   let level=(trim[name]??.4)*gain,pan=0,far=0
   if(x!=null){
    const dx=x-this.ear.x,dz=z-this.ear.z;far=Math.hypot(dx,dz);level/=1+(far/reach)**2
@@ -123,7 +123,8 @@ export class Soundstage{
   if(muffle){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=muffle;end=end.connect(f)}
   if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;end=end.connect(p)}
   end.connect(typeof bus==='string'?this.bus[bus]:bus);s.start(at);if(hold)s.stop(at+hold+release*2.4)
-  this.voices++;s.onended=()=>{this.voices--;end.disconnect()}
+  // Music plays into its own node. Only effects count toward the limit in play().
+  const n=typeof bus==='string'?1:0;this.voices+=n;s.onended=()=>{this.voices-=n;end.disconnect()}
  }
 
  // --- Beds. Set a level each frame and the channel follows it. ---
@@ -243,11 +244,12 @@ export class Soundstage{
   const crowd=s.band?s.reading.bar(i,0).filter(e=>e.role==='drum').map(e=>({...e,level:e.level*.8})):[]
   return crowd.concat(s.reading.bar(i,0).filter(e=>['lead','bass','arp'].includes(e.role)&&instruments[e.inst]).map(e=>({...e,inst:s.inst,level:e.level*(e.role==='lead'?1.5:e.role==='bass'?.85:.6),role:'solo'})))
  }
- get performing(){return !!this.solo&&this.solo.near>.25&&this.time-this.solo.seen<.6}
+ // Starts within 18 metres and lasts until 23, so a stroll nearby does not swap the music back and forth.
+ get performing(){return this.stage=!!this.solo&&this.solo.near>(this.stage?.1:.35)&&this.time-this.solo.seen<.6}
  runSolo(){
   const s=this.solo,now=this.time
   if(!s)return
-  if(this.menu)s.seen=now
+  if(this.menu||this.hold)s.seen=now
   if(now-s.seen>.6){this.encore={key:s.key,index:Math.max(0,s.index-1)};s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
   // The last notes ring out before the other tune is chosen.
   if(s.over&&now>s.over+2){s.over=0;this.set++;this.encore=null}
@@ -273,7 +275,7 @@ export class Soundstage{
   this.kept=new Set(Object.values(stings).flat().map(([inst,note])=>this.noteOf({inst,note}).id));this.need([...this.kept])
  }
  // Call once per frame, including while a menu is open.
- update(dt,{menu=false,fighting=0,fury=0,space=.05}={}){
+ update(dt,{menu=false,hold=false,fighting=0,fury=0,space=.05}={}){
   if(!this.live||this.ctx.state!=='running')return
   if(this.queue.length&&!this.worker){const id=this.queue.shift();if(!this.store.has(id))this.keep(id,render(id))}
   if(!this.kept&&this.time>1.5)this.prepareStings()
@@ -283,7 +285,7 @@ export class Soundstage{
   this.fury+=(fury-this.fury)*Math.min(1,dt*2)
   if(this.menu!==menu){this.menu=menu;this.tone.frequency.setTargetAtTime(menu?1500:16000,this.time,.14)}
   if(this.space!==space){this.space=space;this.send.effects.gain.setTargetAtTime(space,this.time,.3);this.send.ambience.gain.setTargetAtTime(space*.6,this.time,.3)}
-  this.runMusic();this.runSolo();this.sweep()
+  this.hold=hold;this.runMusic();this.runSolo();this.sweep()
  }
 }
 export const audio=new Soundstage()
