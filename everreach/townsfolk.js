@@ -1,0 +1,408 @@
+// A world that carries on without the hero. Townsfolk keep hours, a pedlar and
+// six adventurers walk the roads, and trouble finds travellers near the player.
+import {centres,allowed,road,height,block} from './world.js'
+import {props,lantern,hammer,broom,basket,pack} from './props.js'
+import {makeHero,makeBeast} from './models.js'
+import {people,remarks,rovers,pedlar} from './folk.js'
+const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
+const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
+// Places relative to a town's centre. A module that rebuilds a town can
+// replace its list with world positions through setPlaces.
+const common=[['forge',-9.5,5],['stall',8.4,12.6],['well',8,-5.5],['bench',-8,-5.4],['inn',11.6,8.4],['home',-11.6,9.6],['home',-15.4,-3.6],['home',17,-2.8],['home',7.3,24.4],['square',3.4,5],['square',-4,-3.2],['square',5,-2.6],['post',3.9,17],['post',-24,3],['post',24,2.6]]
+const facing={forge:.2,stall:0,well:0,bench:.5},own=new Map()
+export function setPlaces(i,list,bare=true){own.set(i,{list:list.map(q=>({...q})),bare})}
+const settle=(x,z)=>{
+ if(allowed(x,z))return {x,z}
+ for(let r=.8;r<8;r+=.8)for(let a=0;a<6.28;a+=.5)if(allowed(x+r*cos(a),z+r*sin(a)))return {x:x+r*cos(a),z:z+r*sin(a)}
+ return {x,z}
+}
+const built=new Set()
+export function placesOf(i){
+ if(own.has(i))return own.get(i).list
+ const [a,b]=centres[i],list=common.map(([kind,x,z])=>({kind,x:a+x,z:b+z}));own.set(i,{list,bare:false});return list
+}
+// The pedlar's round crosses both bridges and visits every town.
+const round=[0,1,6,7,5,4,3,2]
+function leg(from,to){
+ const [ax,az]=centres[from],[bx,bz]=centres[to],out=[],n=45
+ for(let k=0;k<n;k++){
+  const u=k/n,x=ax+(bx-ax)*u,z=az+(bz-az)*u
+  let best=null
+  // Follow the painted road, whichever way it bends.
+  for(let o=-6;o<=6;o+=.5){const X=az===bz?x:x+o,Z=az===bz?z+o:z,c=road(X,Z)+(abs(o)*.02)+(hypot(X-ax,Z-az)<4||hypot(X-bx,Z-bz)<4?9-min(hypot(X-ax,Z-az),hypot(X-bx,Z-bz)):0);if(allowed(X,Z)&&(!best||c<best.c))best={c,x:X,z:Z}}
+  if(best)out.push(best)
+ }
+ return out
+}
+let circuit=null
+function route(){
+ if(circuit)return circuit
+ circuit=[];round.forEach((t,k)=>{circuit.push(...leg(t,round[(k+1)%8]).map((q,j)=>({x:q.x,z:q.z,town:j===0?t:-1})))})
+ return circuit
+}
+const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge'}
+
+export class LivingWorld{
+ // game is a bridge to the running world, supplied by main.js.
+ constructor(game){this.g=game;this.reset()}
+ reset(){this.nextEvent=95+random()*40;this.praise=0;this.carry=null;this.renew(false)}
+ // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
+ renew(keep=true){
+  if(keep&&this.guest)this.carry={who:this.guest.who,leaveAt:this.guest.leaveAt}
+  this.event=null;this.travellers=[];this.folk=[];this.kind=null;this.guest=null;this.clock=0
+ }
+ furnish(scene,i){
+  if(built.has(i))return
+  built.add(i);const list=placesOf(i)
+  if(own.get(i).bare)return
+  for(const q of list)if(props[q.kind]&&facing[q.kind]!=null){
+   const m=props[q.kind](i),turn=facing[q.kind];m.position.set(q.x,height(q.x,q.z),q.z);m.rotation.y=turn;m.updateMatrixWorld();scene.add(m)
+   block(q.x,q.z,{forge:1.55,stall:1.5,well:1.15,bench:.95}[q.kind]);this.scenery??=[];this.scenery.push(m)
+  }
+ }
+ populate(i){
+  const list=placesOf(i),homes=list.filter(q=>q.kind==='home'||q.kind==='inn'),{g}=this
+  people[i].forEach(([name,trade,cls,race,lines],k)=>{
+   const home=settle((homes[k%homes.length]||list[k%list.length]).x,(homes[k%homes.length]||list[k%list.length]).z)
+   const e=g.unit({x:home.x,z:home.z,i,name,cls,race,folk:trade,far:30})
+   e.home=home;e.lines=lines;e.turn=floor(random()*2);e.key=i+'/'+k;e.poi='folk';e.verb='Talk to ';e.use=()=>this.talk(e);e.v=k*1.7;e.pause=0
+   e.build=()=>this.dress(e)
+   // Start where the hour says they should be.
+   const goal=this.goalFor(e);if(goal){const s=settle(goal.x,goal.z);e.x=s.x;e.z=s.z;e.arrived=goal}
+   e.away=!goal;this.folk.push(e)
+  })
+ }
+ // Called once after every region has been populated.
+ roam(){
+  const {g}=this,path=route(),n=path.length
+  const add=(who,at,dir,speed,extra)=>{const q=path[at%n],e=g.unit({x:q.x,z:q.z,i:g.zone(q.x,q.z),name:who.name,cls:who.cls,race:who.race,far:36,...extra});Object.assign(e,{step:at%n,dir,speed,road:true,poi:'folk',lines:who.lines||who.hail,turn:0,who,v:at});this.travellers.push(e);return e}
+  const seed=(g.p.id||1)%n
+  const m=add(pedlar,floor(seed+n*.2),1,1.9,{folk:'pedlar'});m.verb='Trade with ';m.use=()=>this.trade(m);m.build=()=>this.dress(m)
+  rovers.forEach((who,k)=>{const e=add(who,floor(seed+n*(k+.5)/rovers.length),k%2?1:-1,2.5,{folk:'rover'});e.verb='Speak with ';e.use=()=>this.meet(e);e.build=()=>makeHero({cls:who.cls,race:who.race,simple:true,gear:{shoulders:{tier:2+k,rarity:3},chest:{tier:2+k,rarity:3},weapon:{rarity:2+k%2}}})})
+  if(this.carry&&g.p.fieldParty)this.carry=null
+  if(this.carry){const e=this.travellers.find(e=>e.who===this.carry.who),at=settle(g.p.x+2,g.p.z+1);e.x=at.x;e.z=at.z;this.enlist(e,this.carry.leaveAt);this.carry=null}
+ }
+ enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
+ dress(e){
+  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{}}),{limbs,body}=m.userData.rig
+  for(const l of limbs)if(l.weapon)l.weapon.visible=e.folk==='guard'
+  const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
+  if(e.folk==='child')m.scale.setScalar(.64)
+  if(e.folk==='smith')hold(hammer())
+  if(e.folk==='keeper')hold(broom())
+  if(e.folk==='seller')hold(basket(),1)
+  if(e.folk==='guard'){for(const l of limbs.slice(1))if(l.weapon)l.weapon.visible=false;m.userData.lantern=hold(lantern(),1);m.userData.lantern.visible=this.g.night()>.35}
+  if(e.folk==='pedlar'){const b=pack();body.add(b);const l=hold(lantern(),1);l.visible=this.g.night()>.35;m.userData.lantern=l}
+  return m
+ }
+ goalFor(e){
+  const {g}=this,h=g.hour(),list=placesOf(e.i),find=k=>list.filter(q=>q.kind===k),wet=g.sky().rain>.35||g.sky().kind==='blizzard'||g.sky().kind==='dust'
+  const spot=(k,n=0)=>find(k)[n%max(1,find(k).length)]||find('square')[0]||list[0]
+  if(e.folk==='guard'){const posts=[...find('post'),...find('square')];return posts[floor((h*60/26+e.i)%posts.length)]||list[0]}
+  if(e.folk==='child')return wet||!between(h,8,19)?null:find('square')[floor((h*60/9)%max(1,find('square').length))]||spot('well')
+  const [open,close]={smith:[6.6,18],seller:[6,17.5],keeper:[8,20.8]}[e.folk]
+  if(between(h,open,close)){
+   if(wet)return e.folk==='keeper'?null:spot('inn')
+   return e.folk==='smith'?spot('forge'):e.folk==='seller'?spot('stall'):h<11?spot('square'):h<14?spot('well'):h<17.5?spot('bench'):spot('square',1)
+  }
+  if(!wet&&between(h,close,e.folk==='keeper'?21:21.6))return e.folk==='smith'?spot('well'):spot('square',2)
+  return null
+ }
+ // Beside a workplace, on the side the tool faces.
+ stand(q,e){
+  const off={forge:[1.05,1.75],stall:[0,-1.9],well:[1.7,1],bench:[.4,1.5],inn:[0,0],square:[0,0],post:[0,0]}[q.kind]||[0,0]
+  // People who share a spot stand around it, never inside each other.
+  const own={smith:0,seller:1.26,keeper:2.51,child:3.77,guard:5.03}[e.folk]??0,shared=['square','post','inn'].includes(q.kind)||q.kind==='well'&&e.folk==='smith'
+  return settle(q.x+off[0]+(shared?1.25*sin(own):0),q.z+off[1]+(shared?1.25*cos(own):0))
+ }
+ say(e,line,seconds=4.6){e.speech=line;e.speechUntil=this.g.time()+seconds;if(e.label)e.label.said=null}
+ remark(e){
+  const {g}=this,{kind,rain}=g.sky(),h=g.hour(),p=g.p,pool=[]
+  if(p.hp<g.health()*.4)return any(remarks.hurt)
+  if(this.praise>g.time())pool.push(...remarks.saved,...remarks.saved)
+  if(kind==='storm')pool.push(...remarks.storm);else if(rain>.3)pool.push(...remarks.rain)
+  if(kind==='snow'||kind==='blizzard')pool.push(...remarks.snow)
+  if(kind==='dust')pool.push(...remarks.dust)
+  if(kind==='ash'||kind==='firestorm')pool.push(...remarks.ash)
+  if(h>5&&h<7.6)pool.push(...remarks.dawn);if(h>17.8&&h<20)pool.push(...remarks.dusk);if(h>21||h<5)pool.push(...remarks.night)
+  if(p.level<4)pool.push(remarks.low[0],remarks.low[1]);if(p.level>=45)pool.push(...remarks.high)
+  return pool.length?any(pool):null
+ }
+ talk(e){
+  const {g}=this,{p}=g
+  this.face(e,p);e.pause=g.time()+5
+  let line=random()<.42?this.remark(e):null
+  if(!line&&random()<.3)line=this.rumour(e.i)
+  line??=e.lines[e.turn++%e.lines.length]
+  this.say(e,line,5.4);g.sound('page')
+  p.met??=[]
+  if(!p.met.includes(e.key)){
+   p.met.push(e.key);g.earn(g.need()*.02,1)
+   const here=p.met.filter(k=>k.startsWith(e.i+'/')).length
+   if(here===people[e.i].length){g.earn(g.need()*.1,12+g.levelOf(e.i)*2);g.sound('discover');g.later(()=>g.announce('Friend of '+g.land(e.i),'You have met everyone who lives here. Experience and gold earned.',4200),4700)}
+  }
+  g.save()
+ }
+ rumour(i){
+  const {p}=this.g,m=this.travellers.find(e=>e.folk==='pedlar'),list=[]
+  if(this.event)list.push('Did you hear? '+eventNames[this.event.kind]+', not far from here.')
+  if(!p.found.includes(i))list.push('A coffer went missing southeast of town. Finders keepers, I say.')
+  if(!p.rares.includes(i))list.push('Something rare hunts southwest of here. It carries a key.')
+  if(m&&!m.m)list.push('Marlo the Pedlar? Last I heard, on the road near '+this.g.land(this.g.zone(m.x,m.z))+'.')
+  return list.length?any(list):null
+ }
+ face(e,o){if(e.m)e.turnTo=atan2(o.x-e.x,o.z-e.z)}
+ // Walk toward a point and slide around whatever is in the way.
+ walk(e,to,speed,dt,stop=.3){
+  const d=hypot(to.x-e.x,to.z-e.z)
+  if(d<=stop)return false
+  const straight=atan2(to.x-e.x,to.z-e.z),reach=min(1.3,d),ok=a=>allowed(e.x+sin(a)*reach,e.z+cos(a)*reach)&&allowed(e.x+sin(a)*.45,e.z+cos(a)*.45)
+  let a=straight
+  if(!ok(a)){
+   e.side??=random()<.5?1:-1;let found=false
+   for(const o of [.5,1,1.5,2,2.5])for(const s of [e.side,-e.side])if(!found&&ok(straight+o*s)){a=straight+o*s;e.side=s;found=true}
+   if(!found)return false
+   e.detour=this.g.time()+.7
+  }else if((e.detour??0)<this.g.time())e.side=undefined
+  const n=min(speed*dt,d);e.x+=sin(a)*n;e.z+=cos(a)*n;e.turnTo=a
+  return true
+ }
+ turn(e,dt){if(e.m&&e.turnTo!=null)e.m.rotation.y+=wrap(e.turnTo-e.m.rotation.y)*min(1,dt*7)}
+ // One frame for a visible person. Returns true while walking.
+ drive(e,dt){
+  const moving=this.act(e,dt);this.turn(e,dt)
+  const lamp=e.m?.userData.lantern;if(lamp)lamp.visible=this.g.night()>.35
+  return moving
+ }
+ act(e,dt){
+  const {g}=this,now=g.time(),{p}=g,near=hypot(p.x-e.x,p.z-e.z)
+  if(e.prop)return false
+  if(e.escort)return this.follow(e,dt)
+  // Danger first. Townsfolk run home and guards hold their ground.
+  const foe=g.near().find(b=>b.enemy&&b.active&&!b.wait&&hypot(b.x-e.x,b.z-e.z)<8)
+  if(foe&&!['guard','rover'].includes(e.folk)){
+   if(!e.scared){e.scared=true;this.say(e,any(['Look out!','Not again!','Help!']),2.2)}
+   const a=atan2(e.x-foe.x,e.z-foe.z);return this.walk(e,settle(e.x+sin(a)*5,e.z+cos(a)*5),4.4,dt)
+  }
+  e.scared=false
+  if(e.pause>now){this.face(e,p);return false}
+  // A passer-by greets the hero now and then.
+  if(near<5.5&&(e.greet??0)<now&&g.calm()){
+   e.greet=now+50+random()*70
+   if(random()<.7){this.say(e,e.folk==='pedlar'?any(e.lines):this.remark(e)||e.lines[e.turn++%e.lines.length]);e.pause=now+(e.road?2.4:1.6);this.face(e,p);return false}
+  }
+  if(e.road)return this.travel(e,dt)
+  if(e.folk==='stranded')return false
+  const goal=this.goalFor(e)
+  if(!goal){
+   if(this.walk(e,e.home,2,dt,.5))return true
+   e.away=true;return false
+  }
+  if(e.arrived!==goal||hypot(e.x-this.spotOf(e,goal).x,e.z-this.spotOf(e,goal).z)>3.2){
+   const to=this.spotOf(e,goal)
+   if(this.walk(e,to,e.folk==='child'?3.8:e.folk==='guard'?1.6:1.9,dt,.4))return true
+   e.arrived=goal
+  }
+  return this.work(e,goal,now)
+ }
+ spotOf(e,goal){if(e.spotFor!==goal){e.spotFor=goal;e.spot=this.stand(goal,e)}return e.spot}
+ work(e,goal,now){
+  const {g}=this
+  if(goal.kind==='forge'||goal.kind==='stall'||goal.kind==='well'||goal.kind==='bench')this.face(e,goal.kind==='stall'?{x:e.x,z:e.z+4}:goal)
+  if((e.beat??0)>now)return false
+  const job=e.folk==='smith'&&goal.kind==='forge'?['anvil',1.05,0,1.5]:e.folk==='keeper'&&['square','well'].includes(goal.kind)?['broom',.9,0,1.7]:null
+  if(job){const [name,length,action,gap]=job;g.cue(e.m,action,length);g.play(name,{x:e.x,z:e.z,delay:length*.48,bus:'ambience',reach:13});e.beat=now+gap+(random()<.14?4:0)}
+  else{e.beat=now+3+random()*5;if(e.folk==='seller'&&goal.kind==='stall')g.cue(e.m,4,1.3);else e.turnTo=(e.turnTo??0)+(random()-.5)*1.4}
+  return false
+ }
+ travel(e,dt){
+  const path=route(),n=path.length,{g}=this
+  if(e.folk==='rover'){
+   const foe=g.near().find(b=>b.enemy&&!b.wait&&!b.boss&&!b.elite&&!b.rare&&!b.event&&hypot(b.x-e.x,b.z-e.z)<6)
+   if(foe){
+    const reach=[2,4,5,6,8].includes(e.cls)?5:2.3
+    if(hypot(foe.x-e.x,foe.z-e.z)>reach)return this.walk(e,foe,3.4,dt,reach-.1)
+    this.face(e,foe)
+    if(g.time()>(e.next||0)){e.next=g.time()+1.9;g.attack(e,foe,0,()=>{if(foe.active&&foe.hp>foe.max*.2)foe.hp-=foe.max*.05})}
+    return false
+   }
+  }
+  const q=path[e.step]
+  if(e.rest>g.time())return false
+  if(this.walk(e,q,e.speed,dt,.8)){e.stuck=0;return true}
+  if(hypot(q.x-e.x,q.z-e.z)>1.2&&(e.stuck=(e.stuck||0)+dt)<2)return false
+  e.stuck=0
+  if(q.town>=0)e.rest=g.time()+(e.folk==='pedlar'?75:18)
+  e.step=(e.step+e.dir+n)%n;return true
+ }
+ // Everyone out of sight moves by arithmetic.
+ distant(dt){
+  const {g}=this,path=route(),n=path.length
+  for(const e of this.travellers){
+   if(e.m||e.guest)continue
+   if(e.rest>g.time())continue
+   e.progress=(e.progress||0)+dt*e.speed
+   while(e.progress>3.9){e.progress-=3.9;e.step=(e.step+e.dir+n)%n;const q=path[e.step];e.x=q.x;e.z=q.z;if(q.town>=0){e.rest=g.time()+(e.folk==='pedlar'?75:18);break}}
+   e.i=g.zone(e.x,e.z)
+  }
+  for(const e of this.folk){
+   const goal=this.goalFor(e)
+   if(e.away&&goal){e.away=false;e.arrived=null;if(!e.m){e.x=e.home.x;e.z=e.home.z}}
+   if(!e.m&&!e.away){if(goal){const s=this.spotOf(e,goal);e.x=s.x;e.z=s.z;e.arrived=goal}else{e.away=true}}
+  }
+ }
+
+ // --- Adventurers ---
+ meet(e){
+  const {g}=this;this.face(e,g.p);e.pause=g.time()+7
+  const line=e.lines[e.turn++%e.lines.length];this.say(e,line,6)
+  const can=!g.p.fieldParty&&!this.guest
+  g.dialog(e.name,'<p>'+line+'</p><p class="tile">'+(this.guest?this.guest.name+' already travels with you.':g.p.fieldParty?'Your field companions already travel with you.':'Adventurers fight beside you for a while, then return to their own road.')+'</p><div class="row">'+(can?g.button('folk-join','Travel together'):'')+g.button('close','Farewell')+'</div>')
+  this.speaking=e
+ }
+ join(){
+  const e=this.speaking,{g}=this
+  if(!e||this.guest||g.p.fieldParty)return g.close()
+  this.enlist(e,g.time()+420);this.say(e,e.who.join,5);g.close();g.sting('event');g.announce(e.name+' joins you','Your companion for the next seven minutes in the open world.',3400)
+ }
+ part(){
+  const e=this.guest,{g}=this
+  if(!e)return
+  g.befriend(e,false);e.guest=false;e.ally=undefined;e.field=false;e.poi='folk';this.guest=null
+  let best=0,d=1e9;route().forEach((q,k)=>{const r=hypot(q.x-e.x,q.z-e.z);if(r<d){d=r;best=k}});e.step=best
+  this.say(e,any(['This is my turning. Good hunting.','We should do that again.','Keep the ears as a souvenir.']),6)
+ }
+
+ // --- The pedlar ---
+ stock(){
+  const {g}=this,day=floor((g.p.played||0)/1440)+'/'+floor(g.p.level/2)
+  if(this.stockDay!==day){this.stockDay=day;this.goods=g.goods()}
+  return this.goods
+ }
+ trade(e){
+  const {g}=this;this.face(e,g.p);e.pause=g.time()+20;this.speaking=e
+  const goods=this.stock(),off=this.praise>g.time()?.8:1
+  g.dialog(e.name,'<p>'+any(e.lines)+(off<1?' For the hero of the road, a fifth off.':'')+'</p>'+goods.map((o,k)=>'<div class="tile ware"><b style="color:'+o.colour+'">'+o.item.name+'</b><small>'+o.note+'</small>'+(o.sold?'<span>Sold</span>':g.button('folk-buy'+k,Math.ceil(o.price*off)+' gold',g.p.gold<Math.ceil(o.price*off)))+'</div>').join('')+'<p>You carry '+g.p.gold+' gold. New stock every few minutes and at each new level.</p><div class="row">'+g.button('close','Leave')+'</div>')
+ }
+ buy(k){
+  const o=this.goods?.[k],{g}=this,cost=o&&Math.ceil(o.price*(this.praise>g.time()?.8:1))
+  if(!o||o.sold||g.p.gold<cost)return
+  g.p.gold-=cost;o.sold=true;g.receive(o.item);g.sound('coin');g.save();this.trade(this.speaking)
+ }
+ action(name){if(name==='join')this.join();else if(name.startsWith('buy'))this.buy(+name.slice(3))}
+
+ // --- Events ---
+ begin(kind,at){
+  const {g}=this,{p}=g,i=g.zone(at.x,at.z),level=g.fieldLevel(i),ev={kind,x:at.x,z:at.z,i,until:g.time()+170,units:[],foes:[]}
+  this.event=ev
+  const thing=(name,extra={})=>{const e=g.unit({x:at.x,z:at.z,i,name:extra.name||'',far:60,folk:'prop',...extra});e.prop=true;e.build=()=>props[name](i);ev.units.push(e);return e}
+  const foe=(n,opts)=>{for(let k=0;k<n;k++){const a=k*2.2+random(),s=settle(at.x+sin(a)*3.4,at.z+cos(a)*3.4),e=g.unit({...s,i,enemy:true,level,event:true,...opts(k)});ev.units.push(e);ev.foes.push(e)}}
+  if(kind==='ambush'){
+   ev.goal='Defend the cart';thing('cart',{name:'Merchant cart'})
+   const s=settle(at.x+1.9,at.z),m=g.unit({...s,i,name:any(['Bettany','Joss','Old Rennick','Farida']),cls:7,race:0,folk:'stranded',far:40});m.build=()=>this.dress(m);m.pause=1e9;m.lines=['You came out of nowhere!'];ev.units.push(m);ev.saved=m;this.say(m,'Over here! Help!',12)
+   foe(3,k=>({name:'Road prowler',kind:g.beast(i,k),factor:1.05,force:.8}));ev.foes.forEach(e=>e.active=true)
+  }else if(kind==='star'){
+   ev.goal='Reach the star before it cools';const s=thing('star',{name:'Fallen star'});s.poi='folk';s.verb='Touch the ';s.use=()=>ev.foes.some(e=>!e.wait)?g.notify('The Shardlings guard it. Defeat them first.'):this.finish('The star gives up its light.')
+   foe(2,()=>({name:'Starborn Shardling',kind:3,factor:1.25,force:.9}));g.play('star',{x:at.x,z:at.z,reach:60,priority:true})
+  }else if(kind==='lost'){
+   const [a,b]=centres[i];ev.goal='Bring them to town';ev.until+=140
+   const m=g.unit({x:at.x,z:at.z,i,name:any(['Little Ansel','Grandmother Ivy','Tilda','Young Marek']),cls:6,race:0,folk:'stranded',far:60});m.build=()=>this.dress(m);m.poi='folk';m.verb='Help ';m.lines=['Which way is town?'];ev.units.push(m)
+   m.use=()=>{m.escort=true;m.poi=null;ev.x=a;ev.z=b;ev.town=true;this.say(m,'Thank you. Not too fast, please.',5);g.announce(m.name,'Lead the way to town and stay close.',3200)}
+   this.say(m,'Hello? Is anyone there?',12)
+  }else if(kind==='frenzy'){ev.goal='Bring it down';foe(1,()=>({name:'Frenzied '+g.beastName(i),kind:g.beast(i,0),factor:4.4,force:1.35,elite:true}))}
+  else if(kind==='wisp'){
+   ev.goal='Follow the light';ev.hops=4;const w=thing('wisp',{name:'Will-o’-wisp'});w.wisp=true;ev.wisp=w;ev.until+=60
+  }else if(kind==='duel'){
+   const who=any(rovers.filter(r=>r!==this.guest?.who));ev.goal='Speak to '+who.name.split(' ')[0]
+   const s=settle(at.x,at.z),m=g.unit({...s,i,name:who.name+', challenger',cls:who.cls,race:who.race,folk:'rover',far:44});m.poi='folk';m.verb='Duel ';m.pause=1e9;m.build=()=>makeHero({cls:who.cls,race:who.race,simple:true,gear:{shoulders:{tier:4,rarity:3},weapon:{rarity:3}}});ev.units.push(m);m.lines=who.lines
+   this.say(m,'You there! Care to test that arm?',9)
+   m.use=()=>{
+    g.drop(m);const e=g.unit({x:m.x,z:m.z,i,enemy:true,name:who.name,level,bg:true,cls:who.cls,race:who.race,factor:2.3,force:.72,event:true});e.duel=true;e.active=true;ev.units.push(e);ev.foes.push(e);ev.goal='Win the duel';ev.until=g.time()+100;g.sting('event')
+   }
+  }
+  g.sting('event');g.announce(eventNames[kind],ev.goal,3400)
+ }
+ choose(){
+  const {g}=this,night=g.night()>.6,i=g.zone(g.p.x,g.p.z),pool=[['ambush',4],['lost',2.4],['frenzy',2.4],['duel',g.p.level>=4?1.6:0],['wisp',night?3.4:0],['star',night?(i===3?6:2.4):0]].filter(([k,w])=>w&&k!==this.kind)
+  let n=random()*pool.reduce((s,[,w])=>s+w,0);for(const [k,w] of pool){n-=w;if(n<=0)return k}
+  return 'ambush'
+ }
+ // A clear, reachable spot near a road, out of town and ahead of the hero.
+ site(){
+  const {p}=this.g,i=this.g.zone(p.x,p.z),[a,b]=centres[i];let best=null
+  for(let k=0;k<70;k++){
+   const t=random()*6.283,r=30+random()*26,x=p.x+sin(t)*r,z=p.z+cos(t)*r
+   if(this.g.zone(x,z)!==i||hypot(x-a,z-b)<31||hypot(x-(a+46),z-(b-40))<17||hypot(x-(a-46),z-(b-40))<15||abs(x)<24)continue
+   let clear=true;for(let q=0;q<6.2&&clear;q+=.9)clear=allowed(x+3*sin(q),z+3*cos(q))
+   if(!clear)continue
+   const cost=max(0,road(x,z)-4)+random()*4;if(!best||cost<best.cost)best={x,z,cost}
+  }
+  return best
+ }
+ finish(line){
+  const ev=this.event,{g}=this
+  if(!ev||ev.done)return
+  ev.done=true;ev.until=g.time()+9;this.kind=ev.kind
+  const cap=min(g.p.level,g.levelOf(ev.i+1)-1);g.earn(g.needAt(cap)*.13,8+g.levelOf(ev.i)*2)
+  g.loot({level:min(g.p.level+1,g.levelOf(ev.i+1)),rarity:random()<.2?2:1})
+  g.p.deeds=(g.p.deeds||0)+1;this.praise=g.time()+420
+  g.sting('chapter');g.announce(eventNames[ev.kind]+' · Complete',line,3800)
+  if(ev.saved){ev.saved.pause=1e9;this.say(ev.saved,'I owe you more than I can carry. Take what I can.',7)}
+  g.save()
+ }
+ end(quiet=false){
+  const ev=this.event,{g}=this
+  if(!ev)return
+  if(!ev.done&&!quiet)g.announce(eventNames[ev.kind],{ambush:'The cart escaped without you.',star:'The star has gone cold.',lost:'They found another guide.',frenzy:'The beast has moved on.',wisp:'The light went out.',duel:'The challenger moved on.'}[ev.kind],2600)
+  for(const e of ev.units)g.drop(e)
+  this.event=null;this.kind=ev.kind;this.nextEvent=135+random()*125
+ }
+ // A fallen enemy may close the event.
+ slain(e){
+  const ev=this.event
+  if(!ev||!e.event)return
+  if(e.duel){this.finish('A fair fight. They clap you on the shoulder.');return}
+  if(ev.foes.every(f=>f.wait||f.dead||f.hp<=0)&&['ambush','frenzy'].includes(ev.kind))this.finish(ev.kind==='ambush'?'The road is safe again.':'The herd settles.')
+ }
+ // The loser of a duel yields. Nobody falls.
+ yielded(){
+  const {g}=this;g.p.hp=max(g.p.hp,g.health()*.3);g.announce('Duel lost','“Well fought. Come and find me again.”',3200);this.event.done=true;this.end(true)
+ }
+ follow(e,dt){
+  const {p}=this.g,ev=this.event,d=hypot(p.x-e.x,p.z-e.z)
+  if(ev&&hypot(e.x-centres[e.i][0],e.z-centres[e.i][1])<15&&!ev.done){e.escort=false;e.pause=1e9;this.say(e,'I can see my own door. Thank you!',7);this.finish('Everyone is home tonight.');return false}
+  if(d>19&&(e.call??0)<this.g.time()){e.call=this.g.time()+7;this.say(e,any(['Wait for me!','Slow down, please!']),3)}
+  return this.walk(e,p,d>7?6.6:4.6,dt,2.1)
+ }
+ // Every frame in the open world, whether or not anything is visible.
+ step(dt){
+  const {g}=this,{p}=g,now=g.time();this.clock+=dt
+  if(this.clock>.5){this.distant(this.clock);this.clock=0}
+  if(this.scenery)for(const m of this.scenery)m.visible=hypot(m.position.x-p.x,m.position.z-p.z)<62
+  if(this.guest&&(now>this.guest.leaveAt&&g.calm()))this.part()
+  const ev=this.event
+  if(!ev){
+   // The first lessons and hunts stay free of interruptions.
+   if(g.calm()&&p.level>=3)this.nextEvent-=dt
+   if(this.nextEvent<=0){const at=this.site();if(at)this.begin(this.choose(),at);else this.nextEvent=12}
+   return
+  }
+  if(ev.wisp?.m&&!ev.done){
+   const w=ev.wisp,d=hypot(p.x-w.x,p.z-w.z)
+   if(w.to&&hypot(w.to.x-w.x,w.to.z-w.z)>.4){const a=atan2(w.to.x-w.x,w.to.z-w.z),s=min(8*dt,hypot(w.to.x-w.x,w.to.z-w.z));w.x+=sin(a)*s;w.z+=cos(a)*s}
+   else if(d<4.5){
+    g.play('crystal',{x:w.x,z:w.z,gain:1.4})
+    if(--ev.hops<=0){g.drop(w);ev.wisp=null;const c=g.unit({x:w.x,z:w.z,i:ev.i,name:'hidden cache',far:60,folk:'prop'});c.prop=true;c.poi='folk';c.verb='Open the ';c.build=()=>props.cache();c.use=()=>{g.sound('chest');c.use=null;c.poi=null;this.finish('Someone hid this well, a long time ago.')};ev.units.push(c);ev.goal='Open the cache'}
+    else for(let k=0;k<40;k++){const a=random()*6.283,x=w.x+sin(a)*13,z=w.z+cos(a)*13;if(allowed(x,z)&&g.zone(x,z)===ev.i&&hypot(x-p.x,z-p.z)>9){w.to={x,z};break}}
+   }
+   if(ev.wisp){ev.x=w.x;ev.z=w.z}
+  }
+  if(now>ev.until||hypot(p.x-ev.x,p.z-ev.z)>150)this.end(ev.done)
+ }
+ // For the banner: name, instruction, metres and a bearing from the camera.
+ banner(yaw){
+  const ev=this.event,{p}=this.g
+  if(!ev||ev.done)return null
+  return {name:eventNames[ev.kind],goal:ev.goal,metres:Math.round(hypot(p.x-ev.x,p.z-ev.z)),turn:atan2(ev.x-p.x,p.z-ev.z)-yaw,seconds:Math.ceil(ev.until-this.g.time())}
+ }
+}

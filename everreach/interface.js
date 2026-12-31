@@ -45,11 +45,11 @@ export function compass(c,p,yaw,run,near,dest,focus){
   if(e.wait||e.dead)continue
   const x=(e.x-p.x)*s,y=(e.z-p.z)*s
   if(x*x+y*y>8464)continue
-  c.fillStyle=e.enemy?e.boss?'#ff6cdc':e.rare?'#a695ff':'#ff6a55':e.poi?'#ffde62':'#6adfff'
+  c.fillStyle=e.enemy?e.boss?'#ff6cdc':e.rare?'#a695ff':'#ff6a55':e.folk?'#d9f2e4':e.poi?'#ffde62':'#6adfff'
   c.strokeStyle=e===focus?'#fff':'#19252d'
   c.beginPath()
-  if(e.poi||e.boss){c.moveTo(x,y-7);c.lineTo(x+6,y);c.lineTo(x,y+7);c.lineTo(x-6,y);c.closePath()}
-  else c.arc(x,y,e===focus?6:4,0,7)
+  if(e.poi&&!e.folk||e.boss){c.moveTo(x,y-7);c.lineTo(x+6,y);c.lineTo(x,y+7);c.lineTo(x-6,y);c.closePath()}
+  else c.arc(x,y,e===focus?6:e.folk?3:4,0,7)
   c.fill();c.stroke()
  }
  if(dest){

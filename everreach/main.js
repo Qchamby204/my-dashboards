@@ -21,7 +21,7 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=89ecd8accc30'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8e9d6d1c1161'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
@@ -29,6 +29,7 @@ import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,
 import {buildArena} from './arena.js'
 import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
+import {LivingWorld} from './townsfolk.js'
 import {Climate,Showers,applyLight,weatherName} from './weather.js'
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
@@ -62,6 +63,22 @@ function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display(
 function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 const scape=new Soundscape(),climate=new Climate()
 let showers
+// The bridge between the running game and the people who live in it.
+const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
+ unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
+ dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
+ fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
+function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
+function befriend(e,on){
+ if(on)friends.push(e);else friends.splice(friends.indexOf(e),1)
+ removeUnit(e)
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1)
+// Three offers for the hero's weakest slots, priced in regular hunts.
+function goods(){
+ const weak=slots.slice().sort((a,b)=>(p.gear[a]?.ilvl||0)-(p.gear[b]?.ilvl||0)),base=6*(2+p.level)
+ return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
+}
 // Interface and reward sounds by name. Combat sounds listen to feel.js.
 function sound(name='tap'){if(!muted)audio.play(name)}
 function sting(name){if(!muted)audio.sting(name)}
@@ -104,7 +121,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -188,7 +205,7 @@ function begin(){
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
+ closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);living.reset();heroes=[h,...heroes.filter(a=>a!==p)];taken=false;offer=null;goal=null;if(!fresh)keepSpare(store)
  if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
  const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
  if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
@@ -452,7 +469,7 @@ function unit(a){
   b.dmg=(6+1.25*f)*(a.force||1)
   b.bigAt=t+4+Math.random()*4
  }
- if(!run&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
+ if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
  entities.push(b);if(b.ally)friends.push(b);if(b.poi)markers.push(b)
  return b
 }
@@ -494,7 +511,8 @@ function valePeople(){
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
- clearUnits();for(let i=0;i<8;i++)population(i)
+ clearUnits();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
+ living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
  placeBounties();fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
 }
@@ -526,15 +544,16 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
- if(!e.poi||e.cls!=null)shadow(e.m,e.boss?2.15:.88)
+ if((!e.poi||e.cls!=null||e.folk)&&!e.prop)shadow(e.m,e.boss?2.15:.88)
  e.m.rotation.y=e.wander?Math.PI:e.v
- if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
+ if(e.folk&&!e.prop)e.m.rotation.y=e.turnTo??e.v
+ else if(e.poi||e.ally||run)e.m.rotation.y=e.ally?Math.PI:0
  e.m.position.set(e.x,ground(e.x,e.z),e.z);scene.add(e.m)
- e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.poi?' place':'');$('#labels').append(e.label)
- e.label.style.color=e.ally?'#8cfde3':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
+ e.label=doc.createElement('div');e.label.className='label'+(e.enemy?' hostile':e.folk?' folk':e.poi?' place':'');$('#labels').append(e.label)
+ e.label.style.color=e.ally?'#8cfde3':e.folk?'#ffeecb':e.poi?'#ffdc6c':e.wander?'#a4edff':e.boss?'#ff9868':e.rare?'#a6c4ff':'#fff4d4'
  e.label.innerHTML=(e.enemy?e.level+' · ':'')+e.name+(e.ally&&!e.pet&&!e.guest?' · '+e.ally:'')+(e.enemy?'<i></i>':'')
 }
 function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.afraid=0;e.stunSafe=0}
@@ -542,13 +561,13 @@ function updateNear(){
  near=[]
  for(const e of entities){
   let d=dist(p,e)
-  if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
-  if(!e.dead&&!e.wait&&(d<(e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
+  if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
+  if(!e.dead&&!e.wait&&!e.away&&(d<(e.far??(e.boss||e.poi?65:34))||e.ally||run)){showUnit(e);near.push(e)}
   else if(e.m)removeUnit(e)
  }
 }
 function nextTask(i=here()){
- const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait)
+ const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait&&!b.event)
  const nearest=arr=>arr.sort((a,b)=>dist(p,a)-dist(p,b))[0]
  const q=contract(p,i)
  const hunt=p.trackBounty&&!p.trackSide&&bounties(p,i).find(b=>b.type===p.trackBounty)
@@ -670,6 +689,7 @@ function finishChapter(i,show=true){
 function interact(){
  if(run){if(!held())run.crawl?.use()?.act();return}
  let e=looting;if(!e||talking()||dist(p,e)>4.8)return
+ if(e.use){looting=null;display('use',false);e.use();return}
  const i=e.i
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   const helped=e.poi==='guide'&&objective(0,'courier')
@@ -733,7 +753,7 @@ function kill(e){
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++
+ retire(e);p.kills++;if(!run)living.slain(e)
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -747,7 +767,7 @@ function kill(e){
  if(e.bySkill)bounty({type:'finish'},i)
  bounty({type:'spree'},i)
  if(e.champion){bounty({type:'champion',name:e.name},i);e.dead=true}
- objective(i,e.rare?'rare':e.boss?'boss':e.elite?'elite':e.ambush?'ambush':'kill')
+ objective(i,e.rare?'rare':e.boss?'boss':e.elite&&!e.event?'elite':e.ambush||e.event?'ambush':'kill')
  if(e.ambush||e.champion)loot({level:e.level,rarity:Math.random()<(e.champion?.5:.18)?2:1})
  else if(e.boss){
   if(!p.bosses.includes(i))p.bosses.push(i)
@@ -757,9 +777,9 @@ function kill(e){
   if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}rollSet(i+1,.49)}
   else loot({level:e.level,rarity:Math.random()<.16?3:2})
  }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});loot({level:e.level,rarity:Math.random()<.085?3:2})}
- else if(e.elite||Math.random()<.29||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
+ else if(e.elite&&!e.event||Math.random()<.29||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
  if(n<3&&e.name===beasts[i])p.progress[i]++
- if(e.elite&&i!==0)finishChapter(i)
+ if(e.elite&&!e.event&&i!==0)finishChapter(i)
  if(!run&&p.level<60)floatAt(p,'+'+gain*(p.fast?4:1)+' XP','#9cecfe',2.75)
  save()
 }
@@ -1020,6 +1040,7 @@ function damage(e,n,heavy=false){
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  const amount=fight.struck(e,n*(friends.some(f=>f.ally==='Tank')?.68:1),heavy)
  aggro=t+4;if(!amount)return
+ if(e?.duel&&p.hp-amount<st.maxHp*.15){living.yielded();return}
  p.hp=Math.max(0,p.hp-amount);if(!run&&p.hp<st.maxHp/2)bountyEvent(p,{type:'spree',reset:true},here());floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
  if(p.hp<=0)defeat()
 }
@@ -1121,6 +1142,14 @@ function tickResource(){
  if(h!==boonText){boonText=h;html('#boons',h)}
 }
 const radar=$('#compass').getContext('2d')
+const skyIcons={sun:'M12 7a5 5 0 1 0 .01 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2',moon:'M20 14A9 9 0 1 1 10 4a7 7 0 0 0 10 10z',rain:'M7 14a5 5 0 1 1 1-9 6 6 0 0 1 11 3 3 3 0 0 1-1 6zM8 17l-1 4m6-4-1 4m6-4-1 4',storm:'M7 14a5 5 0 1 1 1-9 6 6 0 0 1 11 3 3 3 0 0 1-1 6M13 11l-3 6h4l-2 6',snow:'M12 2v20M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3',haze:'M3 7h13m3 0h2M3 12h4m3 0h11M3 17h11m3 0h4'}
+let skyShown=''
+function showSky(){
+ const kind=climate.report.kind,name=run?'':({rain:'rain',storm:'storm',firestorm:'storm',snow:'snow',blizzard:'snow',mist:'haze',dust:'haze',ash:'haze'})[kind]||(climate.night>.6?'moon':'sun')
+ if(name===skyShown)return
+ skyShown=name;$('#sky').hidden=!name
+ if(name)html('#sky','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+skyIcons[name]+'"/></svg>')
+}
 function uiTick(){
  text('#hpText',Math.ceil(p.hp)+' / '+st.maxHp);$('#hp').style.width=100*p.hp/st.maxHp+'%'
  text('#region',run?run.mode:land[here()])
@@ -1145,9 +1174,12 @@ function uiTick(){
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
- looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi]+looting.name)
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name)
  tickResource()
+ const story=run?null:living.banner(yaw);display('event',!!story)
+ if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
+ showSky()
  const warning=near.find(e=>e.zone)
  text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
  $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
@@ -1269,16 +1301,18 @@ function stepPlay(dt){
  model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17))
  model.userData.ready=!!(target?.enemy&&dist(p,target)<range()+7)||t<aggro
  animateActor(model,moving||rolling,0,0,rolling?Math.max(.001,(t-rollAt)/rollTime):0)
+ if(!run)living.step(dt)
  for(const e of near){
   if(!e.m||e.wait||e.dead)continue
   e.m.userData.ready=!!(e.active||e.ally&&t<aggro)
-  let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.wander?wander(e,dt):false
+  let walk=e.enemy?enemyAI(e,dt):e.ally?allyAI(e,dt):e.folk?living.drive(e,dt):e.wander?wander(e,dt):false
   if(death||ui!=='play'||held())return
   if(!e.m)continue
   let h=ground(e.x,e.z)
   e.m.position.set(e.x,h,e.z)
   // Faces come alive within speaking distance, one new face per frame.
   if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
+  if(e.wisp)e.m.position.y+=.25*Math.sin(t*2.2)
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0))animateActor(e.m,walk,e.v)
  }
@@ -1319,11 +1353,19 @@ function labels(){
  for(const e of sorted){
   if(!e.label||!e.m||e.wait)continue
   let d=dist(e,p)
-  if((d>(e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
-  let y=locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
+  const talking=e.speechUntil>t
+  if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
+  if((d>(e.folk?(talking||e.prop?26:e.road?15:9):e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
+  let y=e.folk?e.folk==='child'?1.95:e.prop?3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
   project(e.label,e.x,e.m.position.y+y,e.z)
   if(e.label.hidden)continue
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
+  // Speech is never dropped to tidy the screen. It is held inside the edges instead.
+  if(talking){
+   const q=e.label.querySelector('q'),w=(q?.offsetWidth||200)/2+8,sx=cl(X,w,innerWidth-w),sy=Math.max(Y,122)
+   if(sx!==X||sy!==Y)e.label.style.transform='translate('+sx+'px,'+sy+'px) translate(-50%,-100%)'
+   placed.push({x:sx,y:sy,w});continue
+  }
   const len=Math.max(45,e.name.length*3.3+18)
   if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<136&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
@@ -1485,6 +1527,7 @@ doc.addEventListener('click',e=>{
  const [a,n]=b.dataset.act.split('-')
  if(a!=='skill'&&a!=='dodge')sound(({close:'close',Journal:'page',Map:'page',help:'page',next:'page',Gear:'open',Talents:'open',Sets:'open',Journey:'open',Menu:'open'})[a])
  if(a!=='retire')retiring=''
+ if(a==='folk'){living.action(n);return}
  switch(a){
   case 'sound':muted=!muted;audio.setMuted(muted);try{localStorage.setItem('er.mute',muted?'1':'0')}catch{};if(ui==='title')home();else openPanel('Menu');break
   case 'quality':quality=(quality+1)%3;try{localStorage.setItem('er.res',quality)}catch{};resize();openPanel('Menu');break
