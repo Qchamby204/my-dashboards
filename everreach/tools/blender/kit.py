@@ -1,6 +1,6 @@
 # Sculpting kit: body with reduced skeleton, fitted shells, trims, hair, painted materials.
 import sys;sys.path.insert(0,'/tmp/work')
-import bpy,bmesh,numpy as np,math,mh
+import bpy,bmesh,time,numpy as np,math,mh
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
@@ -265,7 +265,7 @@ def material(kind,bake=True):
     dp=N(nt,'ShaderNodeVectorMath',operation='DOT_PRODUCT');L(bev.outputs[0],dp.inputs[0]);L(geo.outputs['Normal'],dp.inputs[1]);edge=math_('MULTIPLY',ramp(dp.outputs['Value'],.985,.86),ao2)
     big=noise(5,2,.6);mid=noise(17,4,.8);small=noise(60,3,.4)
     height=ramp(pos.outputs[2],0,1.9,.76,1.08,False);top=ramp(sep.outputs[2],-1,1,.7,1.16)
-    P=dict(skin=(.55,.5,.08,.1),cloth=(.85,.7,.2,.24),leather=(.8,.8,.55,.3),metal=(.8,.9,.95,.2),gold=(1.0,1.0,1.0,.16),hair=(.85,.6,.3,.2),gem=(.2,.3,.5,.1),eye=(.6,.2,0,.0),wood=(.8,.8,.5,.35),fur=(.8,.5,.25,.3))[kind]
+    P=dict(skin=(.55,.5,.08,.1),cloth=(.85,.7,.2,.24),leather=(.8,.8,.55,.3),metal=(.8,.9,.95,.2),gold=(1.0,1.0,1.0,.16),hair=(.85,.6,.3,.2),gem=(.2,.3,.5,.1),bone=(.8,.7,.6,.15),rock=(.9,.95,.95,.22),scale=(.8,.9,.7,.18),eye=(.6,.2,0,.0),wood=(.8,.8,.5,.35),fur=(.8,.5,.25,.3))[kind]
     # variation in value and warmth, as if laid in with a broad brush
     var=ramp(math_('ADD',math_('MULTIPLY',big,.5),math_('MULTIPLY',mid,.5)),.32,.68,1-P[3],1+P[3]);c=scale(col,var)
     warm=mix(ramp(big,.35,.65),(1.05,.98,.93),(.95,1.0,1.08));c=mix(1.0,c,warm,'MULTIPLY')
@@ -285,7 +285,7 @@ def material(kind,bake=True):
     if kind=='cloth':
         c=scale(c,ramp(noise(26,3,.3,stretch=(1,1,.22)),.3,.7,.9,1.09))
     if kind in('hair','fur'):
-        c=scale(c,ramp(small,.3,.7,.86,1.15))
+        c=scale(c,ramp(noise(46,3,.3,stretch=(1,.22,.6)) if kind=='fur' else small,.3,.7,.80,1.22))
     sh=mix(1.0,c,(.46,.20,.12) if kind=='gold' else (.36,.30,.42) if kind!='skin' else (.62,.33,.30),'MULTIPLY')
     c=mix(math_('MULTIPLY',math_('SUBTRACT',1,ao1),P[0]),c,sh)
     c=mix(math_('MULTIPLY',math_('SUBTRACT',1,ao2),P[1]),c,mix(1.0,c,(.26,.09,.06) if kind=='gold' else (.22,.17,.2) if kind!='skin' else (.5,.24,.2),'MULTIPLY'))
@@ -294,7 +294,7 @@ def material(kind,bake=True):
     em=N(nt,'ShaderNodeEmission');L(c,em.inputs[0]);out=N(nt,'ShaderNodeOutputMaterial');L(em.outputs[0],out.inputs[0]);m['c']=1
     # relief for the normal picture
     bs=N(nt,'ShaderNodeBsdfDiffuse');bs.name='relief';bp=N(nt,'ShaderNodeBump');bp.inputs['Distance'].default_value=.01
-    hgt={'cloth':noise(24,4,.6,stretch=(1,1,.3)),'leather':small,'metal':mid,'hair':small,'fur':small}.get(kind,mid);bp.inputs['Strength'].default_value={'cloth':.55,'leather':.45,'metal':.16,'gold':.1,'hair':.4,'fur':.5}.get(kind,.06)
+    hgt={'cloth':noise(24,4,.6,stretch=(1,1,.3)),'leather':small,'metal':mid,'hair':small,'fur':noise(46,3,.3,stretch=(1,.22,.6)),'rock':noise(14,6,.5)}.get(kind,mid);bp.inputs['Strength'].default_value={'cloth':.55,'leather':.45,'metal':.16,'gold':.1,'hair':.4,'fur':.6,'rock':.9,'bone':.2}.get(kind,.06)
     L(hgt,bp.inputs['Height']);L(bev.outputs[0],bp.inputs['Normal']);L(bp.outputs[0],bs.inputs['Normal']);return m
 def volume(q):
     c=q.p.mean(0);return sum(np.dot(q.p[f[0]]-c,np.cross(q.p[f[k]]-c,q.p[f[k+1]]-c)) for f in q.f for k in range(1,len(f)-1))

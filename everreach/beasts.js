@@ -1,16 +1,23 @@
 // Sculpted creatures on the joints the game already moves. A file brings more joints
 // than the old shapes had: knees, hocks and a second length of tail. They follow the
 // leg and tail they hang from, so stride, charge, bite and death need no new clips.
-//   fleshed(model,name)   dresses a creature from makeBeast() when its file is here
+//   fleshed(model,who)   dresses a creature from makeBeast() when its file is here
 import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
 
 const FILES={
- Briarwolf:{url:'models/briarwolf.glb?v=a5725accfe8c'}
+ Briarwolf:{url:'models/briarwolf.glb?v=fb34653c5520'},
+ Cairnmaw:{url:'models/cairnmaw.glb?v=a9b953999b7c',size:2.36}
 }
-export const sculptedBeasts=Object.keys(FILES)
-export function fleshed(model,name){
- const def=FILES[name];if(!def||!model?.userData.rig?.beast)return model
+// The beast of each land, and what stands in for a kind seen away from home.
+const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
+export function fileFor({name='',kind=0,i=0,boss=false}){
+ if(boss)return FILES[name]
+ if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
+ return FILES[native[kinds.indexOf(kind)]]
+}
+export function fleshed(model,who){
+ const def=fileFor(who);if(!def||!model?.userData.rig?.beast)return model
  const put=asset=>{if(asset&&!model.userData.figure)fit(model,asset,def)}
  const now=ready(def.url);if(now)put(now);else request(def.url).then(put)
  return model
@@ -68,6 +75,6 @@ function fit(model,asset,def){
   if(v>.004){for(const m of worn){const cool=m.userData.cool??=m.material,h=hot(cool);h.userData.jolt.value.w=v;m.material=h}lit=true}
   else if(lit){for(const m of worn)m.material=m.userData.cool;lit=false}
  }
- model.userData.figure={asset,meshes:worn,far(k){k=Math.min(k,steps[steps.length-1]);if(k===shown)return;shown=k;for(const m of worn)m.visible=m.userData.lod===k}}
+ model.userData.figure={asset,meshes:worn,size:def.size||1,far(k){k=Math.min(k,steps[steps.length-1]);if(k===shown)return;shown=k;for(const m of worn)m.visible=m.userData.lod===k}}
  model.userData.dressed?.(model)
 }
