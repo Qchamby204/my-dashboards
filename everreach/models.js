@@ -6,6 +6,7 @@ import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
 import {briarwolf,cairnmaw} from './creatures.js';
 import {dress,trades} from './villagers.js';
+import {keeperKinds} from './keepers.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
 
 const tones = [
@@ -1445,7 +1446,7 @@ function wing(body,s,main,dark,lit,boss){
 const litters=new Map();
 export function makeBeast(kind=0,region=0,boss=false,name=''){
   kind=Math.max(0,Math.min(4,kind|0));region=Math.max(0,Math.min(7,region|0));
-  const signature=name==='Cairnmaw'&&boss?'cairnmaw':kind===0&&!boss&&(region===0||region===4)?region?'goldmane':'briarwolf':'';
+  const signature=boss&&keeperKinds[name]?name:name==='Cairnmaw'&&boss?'cairnmaw':kind===0&&!boss&&(region===0||region===4)?region?'goldmane':'briarwolf':'';
   const key=signature||kind+'/'+region+'/'+!!boss;
   let mould=litters.get(key);
   if(!mould){
@@ -1471,10 +1472,10 @@ export function makeBeast(kind=0,region=0,boss=false,name=''){
 function buildBeast(kind,region,boss,signature){
   const root=new T.Group(),rig=new T.Group();root.add(rig);
   if(signature){
-    rig.userData.detail=signature==='cairnmaw'?2:1;
+    rig.userData.detail=boss?2:1;
     const [m,d,c,hue]=hides[region],tools={part,lock,pelt,legs:beastLegs};
-    const f=signature==='cairnmaw'?cairnmaw(tools,rig):briarwolf(tools,rig,m,d,c,shade(dye(hue,GLOW),1.5),signature==='goldmane');
-    const made={root,rig:{...f,rig,beast:true,kind,signature,body:f.body.node,head:f.head.node}};
+    const f=keeperKinds[signature]?keeperKinds[signature](tools,rig):signature==='cairnmaw'?cairnmaw(tools,rig):briarwolf(tools,rig,m,d,c,shade(dye(hue,GLOW),1.5),signature==='goldmane');
+    const made={root,rig:{kind:signature==='cairnmaw'?4:kind,...f,rig,beast:true,signature,body:f.body.node,head:f.head.node}};
     Object.defineProperty(root.userData,'rig',{value:made.rig});
     animateModel(root,0,false,0);
     return made;

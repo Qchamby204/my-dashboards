@@ -325,7 +325,7 @@ function advanceCombat(){
   lastCrit=false
   resolve()
   feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
-  if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
+  if(lastCrit&&own){event.crit=true;wound(body,t,victim.boss?.8:1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
   if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite){
    // Never knock an enemy out of the hero's own reach.
    const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
