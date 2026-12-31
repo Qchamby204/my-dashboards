@@ -5,7 +5,7 @@ import * as T from './three.js'
 const {abs,round,min,max}=Math
 const made=new WeakMap()
 // keep: the share of triangles to aim for. cell: or join corners closer than this, in metres.
-export function coarse(g,{keep=.45,cell=0}={}){
+export function coarse(g,{keep=.34,cell=0}={}){
  if(made.has(g))return made.get(g)
  const total=(g.index||g.attributes.position).count,b=g.boundingBox||(g.computeBoundingBox(),g.boundingBox),span=max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)
  let list=null;for(const n of cell?[span/cell]:[30,24,19,15,12,10]){list=join(g,b,span/n);if(cell||list.length<total*keep)break}

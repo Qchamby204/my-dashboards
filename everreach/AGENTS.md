@@ -34,7 +34,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Armour sets without a sculpt of their own | `regalia.js` dyes the shared plate body in the shader and hangs painted ornaments from `trappings()` in `arms.js` on its shoulders and brow. Delete a set's use of it by giving that set its own body in `figures.js`. Weapons never drop in a set: `look()` in `gear.js` lends them the look of four matching pieces |
 | Wayfarer, Copperthorn and Wildroot armour | `tools/blender/sets.py` on the scout in `leather.py`. Run `python sets.py` once for the painted cloaks, then `make.py wayfarer 20000`, then `pack.mjs --tris 18000`. `figures.js` lists them in `shared`, so every trade wears them until it has its own cut |
 | Item pictures of armour | `sheetFor()` in `itemart.js` picks the sheet for the body the hero wears, and `tests/rewards.mjs` checks it against `bodyFor()`. Draw a new body's sheet with `tools/blender/icons.py NAME`, save it as `items-NAME.webp` and add it to both |
-| Sculpted weapons for the sets | `tools/blender/weapons.py`, one function per set and kind (blade, hammer, bow, knives, staff, axe). Build with `make.py arms_SET_KIND 7000`, pack with `--tris 7000`, list in `figures.js`. `armsFor()` picks by class and set |
+| Sculpted weapons for the sets | `tools/blender/weapons.py` and `arsenal.py`, one function per set and kind (blade, hammer, bow, knives, staff, axe). Build with `make.py arms_SET_KIND 7000`, pack with `--tris 7000`, list in `figures.js`. `armsFor()` picks by class and set |
 | Marks painted on the ground | `decals.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
@@ -149,6 +149,7 @@ Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creat
 
 ## Keepers' lairs
 
+- `doors.js` holds the seven dungeon entrances past Sunvale the same way; `raiseLair` raises both.
 - `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
-- Nothing wild stands within 15 metres of a court (region centre +46, -38). `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
-- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 24 metres away. At that quality pieces off to the side of the view are left out too.
+- Nothing wild stands in a court or between a dungeon door and the town: `cleared()` in `lairs.js` says where. `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
+- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 13 metres away. At that quality pieces off to the side of the view are left out too.

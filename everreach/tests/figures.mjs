@@ -19,8 +19,8 @@ assert.equal(bodyFor({gear:wear(3)}),'set-winterglass-plate');assert.equal(bodyF
 assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
-assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(1)}),'')
-for(let cls=0;cls<9;cls++)for(const tier of [4,7,8])assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
+assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(0)}),'')
+for(let cls=0;cls<9;cls++)for(let tier=1;tier<9;tier++)assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
 for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats')assert.ok(bodies[name+'-w'],name+' for a woman')
 // Every region dresses its people its own way, and one set of hats fits everyone.
 {const {wearFor}=await import('../townwear.js'),seen=new Set(),hats=new Set()

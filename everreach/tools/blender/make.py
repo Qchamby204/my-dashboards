@@ -8,6 +8,7 @@ from heavens import *
 from cuts import *
 from weapons import *
 from recruits import *
+from arsenal import *
 import os;os.makedirs('/tmp/work/out',exist_ok=True)
 kind=sys.argv[1];bpy.ops.wm.read_factory_settings(use_empty=True)
 BARE=('starter','robe_starter')+tuple('recruit_'+k for k in('warrior','paladin','shaman','druid','mage','warlock','priest'))

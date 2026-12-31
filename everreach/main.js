@@ -445,7 +445,7 @@ function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
- if(data.figure){const away=farOff(m),fine=budget.detail(quality);const k=(away>[0,13,20][fine]?1:0)+(away>[14,26,40][fine]?1:0);const far=m===model?k:Math.max(k,(away>crowded[0]?1:0)+(away>crowded[1]&&away>[0,7,11][fine]?1:0));data.figure.far(far===2&&!fine&&away>9?3:far)}
+ if(data.figure){const away=farOff(m),fine=budget.detail(quality);const k=(away>[0,13,20][fine]?1:0)+(away>[m===model?14:7,26,40][fine]?1:0);const far=m===model?k:Math.max(k,(away>crowded[0]?1:0)+(away>crowded[1]&&away>[0,7,11][fine]?1:0));data.figure.far(far===2&&!fine&&away>9?3:far)}
  pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){

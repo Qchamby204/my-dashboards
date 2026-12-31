@@ -91,6 +91,35 @@ export const bodies={
  'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=732e4a2b10b6',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
  // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
+ 'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=18697aee6469',
+ 'arms-wayfarer-hammer':'models/arms-wayfarer-hammer.glb?v=5fd57f4a7ef4',
+ 'arms-wayfarer-bow':'models/arms-wayfarer-bow.glb?v=c9dc8b7408de',
+ 'arms-wayfarer-knives':'models/arms-wayfarer-knives.glb?v=45982f387c07',
+ 'arms-wayfarer-staff':'models/arms-wayfarer-staff.glb?v=1977a2cff1c9',
+ 'arms-wayfarer-axe':'models/arms-wayfarer-axe.glb?v=bbabe2a3a66f',
+ 'arms-copperthorn-blade':'models/arms-copperthorn-blade.glb?v=c5c7f915f51e',
+ 'arms-copperthorn-hammer':'models/arms-copperthorn-hammer.glb?v=894d91803e31',
+ 'arms-copperthorn-bow':'models/arms-copperthorn-bow.glb?v=a17ae5a94e5f',
+ 'arms-copperthorn-knives':'models/arms-copperthorn-knives.glb?v=a38068169efd',
+ 'arms-copperthorn-staff':'models/arms-copperthorn-staff.glb?v=12a15ba64fe3',
+ 'arms-copperthorn-axe':'models/arms-copperthorn-axe.glb?v=95ea3d594993',
+ 'arms-winterglass-blade':'models/arms-winterglass-blade.glb?v=2a4ba0c83f5d',
+ 'arms-winterglass-hammer':'models/arms-winterglass-hammer.glb?v=5fe7c25f7a6b',
+ 'arms-winterglass-bow':'models/arms-winterglass-bow.glb?v=3a9bd3b672f1',
+ 'arms-winterglass-knives':'models/arms-winterglass-knives.glb?v=0e9eb579386f',
+ 'arms-winterglass-staff':'models/arms-winterglass-staff.glb?v=79bf029b72ae',
+ 'arms-winterglass-axe':'models/arms-winterglass-axe.glb?v=43f1396a8103',
+ 'arms-sunlion-hammer':'models/arms-sunlion-hammer.glb?v=607162ebd41b',
+ 'arms-sunlion-bow':'models/arms-sunlion-bow.glb?v=4d483b8570fd',
+ 'arms-sunlion-knives':'models/arms-sunlion-knives.glb?v=9be00c880012',
+ 'arms-sunlion-staff':'models/arms-sunlion-staff.glb?v=e17a689c2180',
+ 'arms-sunlion-axe':'models/arms-sunlion-axe.glb?v=52265e86f1d9',
+ 'arms-wildroot-blade':'models/arms-wildroot-blade.glb?v=55534370f495',
+ 'arms-wildroot-hammer':'models/arms-wildroot-hammer.glb?v=9a132f80dc2b',
+ 'arms-wildroot-bow':'models/arms-wildroot-bow.glb?v=158febd622e4',
+ 'arms-wildroot-knives':'models/arms-wildroot-knives.glb?v=d8b294466a25',
+ 'arms-wildroot-staff':'models/arms-wildroot-staff.glb?v=e4f40cc2730c',
+ 'arms-wildroot-axe':'models/arms-wildroot-axe.glb?v=03fb3c6daf4c',
  'arms-cinder-blade':'models/arms-cinder-blade.glb?v=34deb23667f9',
  'arms-cinder-hammer':'models/arms-cinder-hammer.glb?v=9bdab78b3d4e',
  'arms-cinder-bow':'models/arms-cinder-bow.glb?v=8d2a7b75c82c',
@@ -137,8 +166,8 @@ export function bodyFor({cls=0,gear={}}){
  return fine?['warrior-plate','robe-fine','leather-fine'][cut]:'recruit-'+(recruits[cls]||recruits[0])
 }
 
-// The weapons that belong to a set, for the hands that hold them. The rest carry the painted ones.
-const kinds=['blade','hammer','bow','knives','staff','staff','staff','staff','axe'],armoury={4:'astral',7:'cinder',8:'firstlight'}
+// The weapons that belong to a set, for the hands that hold them.
+const kinds=['blade','hammer','bow','knives','staff','staff','staff','staff','axe'],armoury=['','wayfarer','copperthorn','winterglass','astral','sunlion','wildroot','cinder','firstlight']
 export const armsFor=({cls=0,gear={}})=>{
  const tier=gear.weapon?.tier
  return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:''
