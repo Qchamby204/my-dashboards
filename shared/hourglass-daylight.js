@@ -113,6 +113,7 @@
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const el = n.nodeType === 3 ? n.parentElement : n, bar = !!(el && el.closest('.appbar,.hourglass-title-art'));
       if (n.nodeType === 3) { range.selectNodeContents(n); for (const q of range.getClientRects()) add(q, bar); }
+      else if (n.classList?.contains('hourglass-title-art')) { const q = n.getBoundingClientRect(); add({left: q.left - 14, right: q.right + 14, top: q.top - 14, bottom: q.bottom + 14, width: q.width + 28, height: q.height + 28}, bar); }
       else add(n.getBoundingClientRect(), bar);
     }
     const cx = ideal.x / 100 * Wd, cy = ideal.y;
@@ -130,14 +131,47 @@
     if (orb.style.left !== left) orb.style.left = left;
     if (orb.style.top !== tp) orb.style.top = tp;
   }
+  /* On Weeks your place in life sits on the sky under the title: the week you are in, the share
+     lived, and one bar of your life in its three parts (lived, building, free). It copies what the
+     page's own card shows and is hidden from screen readers, which read the card. */
+  const num = t => Number(String(t || '').replace(/[^\d.]/g, '')) || 0;
+  function stat() {
+    const app = document.getElementById('app'), opening = app?.querySelector(':scope>.hourglass-opening'), card = app?.querySelector('.hgx-life');
+    let box = app?.querySelector(':scope>.hd-stat');
+    if (!opening || !card || opening.dataset.opening !== 'weeks') { if (box) box.remove(); root.classList.remove('hd-has-stat'); return; }
+    const title = card.querySelector('#hgx-life-title'), pct = card.querySelector('.hgx-pct strong'), parts = [...card.querySelectorAll('.hgx-band-key b')].map(b => num(b.textContent)), age = (card.querySelector('.hgx-year span')?.textContent || '').match(/Age\s+\d+/i);
+    if (!title || !pct) return;
+    const week = (title.firstChild?.textContent || title.textContent).trim(), of = title.querySelector('.hgx-of')?.textContent.trim() || '';
+    const sum = parts.reduce((a, b) => a + b, 0) || 1;
+    const sig = [week, of, pct.textContent, parts.join(','), age?.[0] || ''].join('|');
+    if (!box) { box = document.createElement('div'); box.className = 'hd-stat'; box.setAttribute('aria-hidden', 'true'); opening.after(box); }
+    else if (box.previousElementSibling !== opening) opening.after(box);
+    root.classList.add('hd-has-stat');
+    if (box.dataset.sig === sig) return;
+    box.dataset.sig = sig;
+    box.innerHTML = '<div class="hd-stat-top"><strong></strong><span class="hd-of"></span><b class="hd-pct"></b></div><div class="hd-life"><i class="lived"></i><i class="build"></i><i class="free"></i></div><div class="hd-stat-foot"><span></span><span></span></div>';
+    box.querySelector('strong').textContent = week;
+    box.querySelector('.hd-of').textContent = of;
+    box.querySelector('.hd-pct').textContent = pct.textContent.trim() + ' lived';
+    const bars = box.querySelectorAll('.hd-life i');
+    parts.slice(0, 3).forEach((v, n) => bars[n].style.flexGrow = String(v / sum));
+    const foot = box.querySelectorAll('.hd-stat-foot span');
+    foot[0].textContent = age ? age[0] + ' now' : '';
+    foot[1].textContent = parts[2] ? parts[2].toLocaleString('en-CA') + ' free weeks after work' : '';
+  }
+
   // The sky reaches past the title card, so the first card on each page rests on the dunes.
   let sizing = 0;
   function size() {
     sizing = 0;
+    stat();
     const settings = document.querySelector('.suite-settings-sheet:not([hidden]) .suite-settings-head');
     const opening = document.querySelector('#app .hourglass-opening');
+    // Reckoning's count of days sits on the sky too; the next card rests on the dunes below it.
+    const onSky = document.querySelector('#app :is(.hd-stat,.hgr-hero)');
     let bottom = 380;
-    if (opening && opening.offsetHeight) bottom = opening.getBoundingClientRect().bottom + window.scrollY + 120;
+    if (onSky && onSky.offsetHeight) bottom = onSky.getBoundingClientRect().bottom + window.scrollY + 110;
+    else if (opening && opening.offsetHeight) bottom = opening.getBoundingClientRect().bottom + window.scrollY + 120;
     else if (settings) bottom = settings.getBoundingClientRect().bottom + window.scrollY + 60;
     const h = Math.max(320, Math.round(bottom));
     if (sky.style.height !== h + 'px') sky.style.height = h + 'px';
