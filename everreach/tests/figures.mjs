@@ -29,4 +29,5 @@ assert.equal(seen.size,8,'eight regional colours');assert.ok(hats.size>=8,'a hat
 lighten(m,true);assert.notEqual(m.geometry,g);const n=m.geometry.index.count;assert.ok(n>300&&n<full*.5,'cheaper: '+n/3+' of '+full/3);m.geometry.computeBoundingBox();assert.ok(m.geometry.boundingBox.max.y>.8)
 assert.equal(m.geometry.attributes.position,g.attributes.position);lighten(m,false);assert.equal(m.geometry,g);assert.equal(g.index.count,full)
 const loose=new T.Mesh(g.toNonIndexed());lighten(loose,true,{cell:.2});assert.ok(loose.geometry.index.count<full*.5)}
+for(let cls=0;cls<9;cls++)for(const tier of [4,7,8])assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
 console.log('Figures passed:',Object.keys(bodies).length,'files')
