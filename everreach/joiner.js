@@ -222,7 +222,7 @@ export class Grove{
     const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(!s.vast&&d>(s.reach||this.far)*(level?1:.6))continue
     // Behind the camera only what can throw a shadow into view is kept.
     if(d>(s.vast?45:14)&&dx*dir.x+dz*dir.z<d*.25)continue
-    const full=s.vast||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
+    const full=s.vast&&(level||d<40)||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
     for(const m of set){m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
    for(const [set,n] of [[k.full,a],[k.light,b]])if(set)for(const m of set){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
