@@ -10,7 +10,7 @@ import {CASTER} from './sun.js'
 import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
 export const TOWN='models/town.glb?v=9773ac8e2f0d'
-const WILD='models/wild.glb?v=c3a79f598951'
+export const WILD='models/wild.glb?v=c3a79f598951'
 
 // The Dawn Oak stands over the whole town and shows from every road into it.
 const GIANT=[-292,50]
