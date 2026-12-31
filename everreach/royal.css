@@ -280,6 +280,7 @@ body{-webkit-touch-callout:none}
 .large #objective,.large #objective b,.large .unitInfo>b,.large #target b{font-size:16px}
 .large #way,.large .label,.large .label.hostile,.large #xp span,.large #region,.large .bar small{font-size:14px}
 .large .bar{height:18px}.large .bar small{line-height:16px}
+@media(orientation:landscape){.large #objective{margin-top:9px}}
 .large #shortcuts .tool{width:48px}
 .large #use,.large #toast,.large #telegraph:not(:empty),.large #coach,.large #gain,.large #gain b,.large #notice small{font-size:16px}
 .large #pane{zoom:1.14}
