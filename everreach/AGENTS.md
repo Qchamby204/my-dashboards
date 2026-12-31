@@ -69,6 +69,7 @@ node tests/living.mjs
 node tests/cellar.mjs
 node tests/towns.mjs
 node tests/keepers.mjs
+node tests/chase.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
