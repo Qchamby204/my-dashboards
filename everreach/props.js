@@ -5,8 +5,8 @@ const {sin,cos,floor}=Math
 const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});material.userData.shared=true
 // Pure bright colours glow after dark: coals, lanterns and star metal.
 material.onBeforeCompile=shader=>lightShader(shader,'step(.97,max(vColor.r,vColor.b))*.85')
-const box=new T.BoxGeometry(1,1,1),tube=new T.CylinderGeometry(.5,.5,1,10),cone=new T.ConeGeometry(.5,1,10),gem=new T.OctahedronGeometry(.5),ball=new T.IcosahedronGeometry(.5,1),wheel=new T.TorusGeometry(.5,.09,5,14)
-const shapes={box,tube,cone,gem,ball,wheel}
+const box=new T.BoxGeometry(1,1,1),tube=new T.CylinderGeometry(.5,.5,1,10),cone=new T.ConeGeometry(.5,1,10),gem=new T.OctahedronGeometry(.5),ball=new T.IcosahedronGeometry(.5,1),nut=new T.IcosahedronGeometry(.5),wheel=new T.TorusGeometry(.5,.09,5,14)
+const shapes={box,tube,cone,gem,ball,nut,wheel}
 const matrix=new T.Matrix4(),quat=new T.Quaternion(),turn=new T.Euler(),v=new T.Vector3(),colour=new T.Color(),normal=new T.Matrix3()
 // Rows: [shape, colour, x, y, z, width, height, depth, rx, ry, rz]
 export function build(rows){

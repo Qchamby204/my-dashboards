@@ -21,7 +21,8 @@ export function peakShape(rnd,w,h){
 }
 export function makePeaks(scene,list,sun,clear){
  const groups=new Map()
- for(const m of list){const id=m.near?floor((m.x+360)/180)+'/'+(m.z>0):'far'+floor((m.x+420)/210)+'/'+(m.z>0);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(m)}
+ const meshes=[]
+ for(const m of list){const id=m.near?'near'+floor((m.x+360)/60)+'/'+floor((m.z+180)/60):'far'+floor((m.x+420)/140)+'/'+floor((m.z+260)/140);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(m)}
  const mat=clear(new T.MeshBasicMaterial({vertexColors:true}),3.1),before=mat.onBeforeCompile,strokes={value:paintTile()}
  mat.customProgramCacheKey=()=>'peaks'
  mat.onBeforeCompile=function(shader,renderer){
@@ -50,11 +51,12 @@ export function makePeaks(scene,list,sun,clear){
   `)
  }
  for(const [id,set] of groups){
-  const at=[],colour=[],how=[],facing=[],index=[]
+  const at=[],colour=[],how=[],facing=[],index=[],light=[]
   for(const m of set){
-   const N=m.near?24:17,M=m.near?9:6,shape=peakShape(m.rnd,m.w,m.h),base=at.length/3,rows=[]
+   const N=m.near?24:12,M=m.near?8:4,shape=peakShape(m.rnd,m.w,m.h),base=at.length/3,rows=[]
    for(let j=0;j<=M;j++)for(let i=0;i<N;i++){const r=(j/M)**1.15,p=shape(r,i/N*TAU+(j%2)*PI/N);at.push(m.x+p[0],m.y+p[1],m.z+p[2]);rows.push(p)}
-   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=(i+1)%N,a=base+j*N+i,b=base+j*N+k,c=base+j*N+N+i,d=base+j*N+N+k;if(j%2){index.push(a,c,d);if(j)index.push(a,d,b)}else{index.push(c,b,a);if(1)index.push(c,d,b)}}
+   for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=(i+1)%N,a=base+j*N+i,b=base+j*N+k,c=base+j*N+N+i,d=base+j*N+N+k;if(j%2){index.push(a,c,d);if(j)index.push(a,d,b)}else{if(j)index.push(c,b,a);index.push(c,d,b)}}
+   if(m.near)for(let j=0;j<M;j+=2)for(let i=0;i<N;i+=2){const k=(i+2)%N,a=base+j*N+i,b=base+j*N+k,c=a+2*N,d=b+2*N;light.push(a,c,d);if(j)light.push(a,d,b)}
    // Slopes from the neighbours, then light with some shade in the gullies.
    for(let j=0;j<=M;j++)for(let i=0;i<N;i++){
     const q=(J,I)=>rows[min(M,max(0,J))*N+(I+N)%N],a=q(j,i-1),b=q(j,i+1),c=q(j-1,i),d=q(j+1,i),me=q(j,i)
@@ -67,5 +69,8 @@ export function makePeaks(scene,list,sun,clear){
   }
   const g=new T.BufferGeometry();g.setIndex(index);g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('color',new T.Float32BufferAttribute(colour,3));g.setAttribute('how',new T.Float32BufferAttribute(how,2));g.setAttribute('facing',new T.Float32BufferAttribute(facing,3));g.computeBoundingSphere()
   const mesh=new T.Mesh(g,mat);mesh.name='peaks';scene.add(mesh)
+  mesh.userData.full=g.index;mesh.userData.light=light.length?new T.BufferAttribute(new Uint16Array(light),1):g.index;meshes.push(mesh)
  }
+ // Only the slopes close by are drawn in full.
+ return (x,z,level)=>{const reach=[0,46,70][level];for(const m of meshes){const s=m.geometry.boundingSphere,want=hypot(s.center.x-x,s.center.z-z)-s.radius<reach?m.userData.full:m.userData.light;if(m.geometry.index!==want)m.geometry.setIndex(want)}}
 }
