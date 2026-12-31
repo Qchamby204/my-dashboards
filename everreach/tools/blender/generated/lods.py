@@ -23,9 +23,12 @@ low=[];cells=[]
 for o in full:
     for k,r in((1,mid),(2,far)):
         only(o);bpy.ops.object.duplicate();q=bpy.context.object;q.name=q.data.name=f'{o.name}_lod{k}';bm=bmesh.new();bm.from_mesh(q.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5);
-        if k==2 and not rig:
-            # little loose pieces (chains, rivets) cannot be trimmed and are not missed from far off
-            seen=set();dead=[];big=max(o.dimensions)
+        bm.to_mesh(q.data);bm.free()
+        for m in list(q.modifiers):q.modifiers.remove(m)
+        if not rig:
+            # far off, a still thing is one closed solid: no chains, no gaps, every triangle spent on the outline
+            m=q.modifiers.new('r','REMESH');m.mode='VOXEL';m.voxel_size=(.012 if k==1 else .022)*max(o.dimensions);bpy.ops.object.modifier_apply(modifier='r')
+            bm=bmesh.new();bm.from_mesh(q.data);bmesh.ops.triangulate(bm,faces=bm.faces);seen=set();dead=[]
             for v in bm.verts:
                 if v in seen:continue
                 isle=[v];seen.add(v)
@@ -33,11 +36,8 @@ for o in full:
                     for e_ in x_.link_edges:
                         y_=e_.other_vert(x_)
                         if y_ not in seen:seen.add(y_);isle.append(y_)
-                p_=np.array([w_.co for w_ in isle])
-                if np.ptp(p_,0).max()<.09*big:dead+=isle
-            bmesh.ops.delete(bm,geom=dead,context='VERTS')
-        bm.to_mesh(q.data);bm.free()
-        for m in list(q.modifiers):q.modifiers.remove(m)
+                if np.ptp(np.array([w_.co for w_ in isle]),0).max()<(.05 if k==1 else .2)*max(o.dimensions):dead+=isle
+            bmesh.ops.delete(bm,geom=dead,context='VERTS');bm.to_mesh(q.data);bm.free()
         want=min(len(o.data.polygons)*r,len(q.data.polygons));m=q.modifiers.new('d','DECIMATE');m.ratio=want/len(q.data.polygons);bpy.ops.object.modifier_apply(modifier='d')
         for near in(.01,.02,.035,.05):
             if len(q.data.polygons)<want*1.25 or rig:break
@@ -79,7 +79,8 @@ for k in pics:
     else:hn.links.new(src_of(k),e.inputs[0]);hn.links.new(e.outputs[0],out.inputs[0])
     tn.image=new[k]
     for o,q,_ in cells:
-        s=max(o.dimensions);B.cage_extrusion=.02*s;B.max_ray_distance=.05*s;only(q);o.hide_render=False;o.select_set(True);bpy.context.view_layer.objects.active=q
+        s=max(o.dimensions);B.cage_extrusion=.02*s;B.max_ray_distance=.05*s;
+        if not rig:B.cage_extrusion=(.02 if q.name.endswith('1') else .05)*s;B.max_ray_distance=(.09 if q.name.endswith('1') else .2)*s;only(q);o.hide_render=False;o.select_set(True);bpy.context.view_layer.objects.active=q
         bpy.ops.object.bake(type='NORMAL' if k=='Normal' else 'EMIT',use_clear=False)
 for o in full+low:
     o.data.materials.clear();o.data.materials.append(mt)
