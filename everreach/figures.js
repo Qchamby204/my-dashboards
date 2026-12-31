@@ -28,15 +28,15 @@ export const bodies={
  'head-dragonkin':'models/head-dragonkin.glb?v=a7367b471a49',
  'head-fellborn':'models/head-fellborn.glb?v=b52d0e16d864',
  'head-auralin':'models/head-auralin.glb?v=ba72f5c62f1e',
- 'folk-work':'models/folk-work.glb?v=5bb0da5e0e5d',
- 'folk-coat':'models/folk-coat.glb?v=8b1c55969e05',
- 'folk-gown':'models/folk-gown.glb?v=dc3673da7a0f',
- 'folk-guard':'models/folk-guard.glb?v=70b3f03ded44',
- 'folk-work-w':'models/folk-work-w.glb?v=9189c5b408a0',
- 'folk-coat-w':'models/folk-coat-w.glb?v=30e5b78d1d32',
- 'folk-gown-w':'models/folk-gown-w.glb?v=c091e7b9851d',
- 'folk-guard-w':'models/folk-guard-w.glb?v=5605b2baad32',
- 'folk-hats':'models/folk-hats.glb?v=bfe9808e263e',
+ 'folk-work':'models/folk-work.glb?v=1737aa001061',
+ 'folk-coat':'models/folk-coat.glb?v=9ea7e14ef27c',
+ 'folk-gown':'models/folk-gown.glb?v=d3ce89320e84',
+ 'folk-guard':'models/folk-guard.glb?v=09a78ff7f32b',
+ 'folk-work-w':'models/folk-work-w.glb?v=02efbb229ef1',
+ 'folk-coat-w':'models/folk-coat-w.glb?v=03c49c434667',
+ 'folk-gown-w':'models/folk-gown-w.glb?v=590cd81e01fe',
+ 'folk-guard-w':'models/folk-guard-w.glb?v=4b7c2e330777',
+ 'folk-hats':'models/folk-hats.glb?v=61fea460eba7',
  // The same outfits and ancestries on a woman's body.
  'warrior-starter-w':'models/warrior-starter-w.glb?v=ad3476d196f3',
  'warrior-plate-w':'models/warrior-plate-w.glb?v=280a9db56ec5',
@@ -97,7 +97,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
  const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
  const face=cut(faceFor({race}),she),files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
- const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),wear,hats});if(who&&!wear)regalia(model,name,who)}}
+ const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
  if(files.every(ready))put(files.map(ready));else Promise.all(files.map(request)).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
@@ -117,7 +117,7 @@ function skinned(m,race){
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
 }
 
-function fit(model,asset,head,{size,race,she,bare,wear,hats}){
+function fit(model,asset,head,{size,race,she,bare,wear,hats,simple}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
@@ -159,11 +159,15 @@ function fit(model,asset,head,{size,race,she,bare,wear,hats}){
   tide(m.material)
   const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):m.geometry,wear&&!m.userData.face?dyed(skinned(m.material,m.userData.hat?0:race),wear.a,wear.b):skinned(m.material,m.userData.face?0:race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
   if(wear&&(g.userData.face&&(worn_||!/^crown/i.test(m.name))||/^apron/i.test(m.name)))g.castShadow=false
+  // From far off the soft patch under the feet is shadow enough.
+  if(g.userData.lod>1)g.castShadow=false
   g.boundingSphere=m.boundingSphere.clone();rig.add(g)
   g.bind(new T.Skeleton(bones,m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)
  }
  model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){for(const m of worn)m.visible=m.userData.lod===Math.min(k,asset.steps[asset.steps.length-1])}}
+ // Others arrive in their lightest shape. The next frame looks at how near they are.
+ if(wear||simple)model.userData.figure.far(2)
  model.userData.dressed?.(model)
 }
 

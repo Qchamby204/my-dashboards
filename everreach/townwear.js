@@ -70,5 +70,5 @@ export function crop(mesh,hat){
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mesh.bindMatrix).applyMatrix4(mesh.skeleton.boneInverses[at]);hid[i]=v.y>brow.y-.004&&Math.hypot(v.x/.165,(v.z-brow.z)/.19)<1?1:0}
  const ix=g.index.array;for(let i=0;i<ix.length;i+=3)if(!hid[ix[i]]&&!hid[ix[i+1]]&&!hid[ix[i+2]])keep.push(ix[i],ix[i+1],ix[i+2])
  const out=new T.BufferGeometry();for(const n in g.attributes)out.setAttribute(n,g.attributes[n])
- out.setIndex(keep);out.boundingSphere=g.boundingSphere;out.boundingBox=g.boundingBox;cropped.set(g,out);return out
+ out.setIndex(keep);out.boundingSphere=g.boundingSphere;out.boundingBox=g.boundingBox;out.userData.shared=true;cropped.set(g,out);return out
 }

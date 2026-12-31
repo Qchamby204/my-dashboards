@@ -20,6 +20,28 @@ await doc.transform(F.dedup(),F.weld(),F.resample())
 // Generated models arrive with hundreds of thousands of triangles. Loosen a step at a time until it fits.
 for(const error of [.004,.012,.03,.08,.2]){const now=total();if(now<=limit*1.05)break;await doc.transform(F.simplify({simplifier:MeshoptSimplifier,ratio:limit/now,error,lockBorder:false}))}
 if(total()>limit*1.4)console.warn('Still '+Math.round(total())+' triangles. The shape has too many loose shells or texture seams to trim further: remesh it first.')
+// With --loose the farthest copy may also trim across the edges of the painted picture.
+// It needs meshoptimizer 0.25 or newer, and suits people in a crowd.
+const torn={...MeshoptSimplifier,simplify:(i,p,s,n,e,f=[])=>MeshoptSimplifier.simplify(i,p,s,n,e,[...f,'Permissive'])}
+// A triangle that now spans two islands of the picture would smear it. It takes one colour instead.
+function mend(from,to){
+ const key=(P,U,i)=>[...P.getElement(i,[]),...U.getElement(i,[])].join(),P=from.getAttribute('POSITION'),U=from.getAttribute('TEXCOORD_0'),ix=from.getIndices().getArray(),up=Array.from({length:P.getCount()},(_,i)=>i)
+ const root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i}
+ for(let i=0;i<ix.length;i+=3){up[root(ix[i])]=root(ix[i+1]);up[root(ix[i+1])]=root(ix[i+2])}
+ const island=new Map();for(let i=0;i<up.length;i++)island.set(key(P,U,i),root(i))
+ const p=to.getAttribute('POSITION'),u=to.getAttribute('TEXCOORD_0'),n=p.getCount(),own=Array.from({length:n},(_,i)=>island.get(key(p,u,i))),tri=[...to.getIndices().getArray()],extra=[]
+ for(let i=0;i<tri.length;i+=3){
+  const [a,b,c]=tri.slice(i,i+3);if(own[a]===own[b]&&own[b]===own[c])continue
+  const colour=own[b]===own[c]?b:a
+  for(let j=0;j<3;j++){extra.push([tri[i+j],colour]);tri[i+j]=n+extra.length-1}
+ }
+ for(const name of to.listSemantics()){
+  const A=to.getAttribute(name),w=A.getElementSize(),old=A.getArray(),out=new old.constructor((n+extra.length)*w);out.set(old.subarray(0,n*w))
+  extra.forEach(([v,c],i)=>{const s=(name==='TEXCOORD_0'?c:v)*w;for(let j=0;j<w;j++)out[(n+i)*w+j]=old[s+j]})
+  to.setAttribute(name,A.clone().setArray(out))
+ }
+ to.setIndices(to.getIndices().clone().setArray(new Uint32Array(tri)));console.log('mended',extra.length/3,'of',tri.length/3)
+}
 // The camera never sees the lighter copies up close, so they may lose more.
 for(const node of root.listNodes()){
  const mesh=node.getMesh();if(!mesh||/_lod\d$/.test(node.getName()))continue
@@ -28,7 +50,7 @@ for(const node of root.listNodes()){
  for(const ratio of opt('lods','.45,.16').split(',').map(Number).filter(Boolean)){
   k++
   const twin=doc.createMesh(name+'_lod'+k),n=doc.createNode(name+'_lod'+k).setMesh(twin).setSkin(node.getSkin()).setMatrix(node.getMatrix())
-  for(const p of mesh.listPrimitives()){const q=p.clone();twin.addPrimitive(q);F.simplifyPrimitive(q,{simplifier:MeshoptSimplifier,ratio,error:k===1?.02:+opt('loose',.06),lockBorder:false})}
+  for(const p of mesh.listPrimitives()){const q=p.clone();twin.addPrimitive(q);F.simplifyPrimitive(q,{simplifier:k>1&&opt('loose',0)?torn:MeshoptSimplifier,ratio,error:k===1?.02:+opt('loose',.06),lockBorder:false});if(k>1&&opt('loose',0))mend(p,q)}
   ;(node.getParentNode()||root.listScenes()[0]).addChild(n)
  }
 }
