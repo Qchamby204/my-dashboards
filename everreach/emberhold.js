@@ -9,6 +9,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,carve,lay} from './carve.js'
 import {TOWN,house,stack,forge} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
 const CX=90,CZ=90,rock='#8d7f96',dark='#5d5266',wood='#7b5a5c',tile='#a8483c',plaster='#a98476'
 export const GATE=[1.6,36]
@@ -154,6 +155,6 @@ export async function raiseEmberhold(scene,{height:h,road}){
  }
  gate(j,h);for(const d of [-1,1]){brazier(j,h,CX+4.7*d,CZ+15,.92);brazier(j,h,CX+22.5*d,CZ-4.3,.85)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>slabs(x,z,road),basalt))
- const street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level)}}
+ const lair=raiseLair(6,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }

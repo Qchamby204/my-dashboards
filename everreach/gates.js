@@ -161,10 +161,13 @@ export function buildGate(kit,k,p,centre){
  ]
  make[k]()
 }
+const finished=new Set([1,2,3,4,5,6,7])
 // The same chisel, with its middle moved.
 function carverAt(kit,t,m,n){const s=t.at(m,0,n),q=t.at(m,0,n+1),a=Math.atan2(q[0]-s[0],q[2]-s[2]),r=carver(kit,s[0],s[1],s[2],a,m*31+n*7+400|0);r.ring=(M,h,N,...o)=>t.ring(M+m,h,N+n,...o);return r}
 
 export function buildLair(kit,k,p,centre){
+ // What follows is hidden once lairs.js has raised the finished one. Its colliders and lamps stay.
+ if(finished.has(k))kit.setPlain(k+1)
  const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,lairAt,k,centre,67),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,braid,candle}=t
  const make=[null,
   // The Copper Hart sheds here. Two shed antlers, taller than the trees it rubs.
@@ -263,4 +266,8 @@ export function buildLair(kit,k,p,centre){
   }
  ]
  make[k]()
+  // The carved lairs reach further back than the plain ones did. Nobody walks through them.
+  const back={1:[[-3.6,-8,1.3],[3,-8.4,1.2]],2:[[0,-12.4,2],[-3.6,-12.2,2],[3.6,-12.2,2],[-6.8,-10.8,2],[6.8,-10.8,2],[-9.2,-8.6,2],[9.2,-8.6,2],[-4.6,-9,1.4],[4.6,-9,1.4]],4:[[-7,-11.8,1.9],[7,-11.8,1.9],[-4.4,-10.6,1.5],[6.6,-7.4,1.6],[-6.4,-2.2,1],[6.2,-2.2,1]],5:[[0,-11.4,1.8]],6:[[-6,-9.2,1.5],[6,-9.2,1.5]]}
+  for(const q of back[k]||[])stop(...q)
+ kit.setPlain(0)
 }

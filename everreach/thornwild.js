@@ -10,6 +10,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,floor,hypot,atan2,sqrt}=Math,TAU=PI*2
 const CX=270,CZ=-90,moss='#9fb58a',root='#a87850',nut='#d99250',petal=['#ff8fb4','#ffd05a','#c78cff','#ff6a7a']
@@ -148,6 +149,6 @@ export async function raiseThornwild(scene,{height:h,road}){
  king(j,h);for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  const heart=moving(kit,'Heart');heart.position.set(CX+KING[0],h(CX+KING[0],CZ+KING[1])-.2+11.2*.9,CZ+KING[1]);group.add(heart)
  group.add(lay(kit,h,[CX,CZ],(x,z)=>mossway(x,z,road),mossy))
- const street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level);const t=time*1.1%1,b=calm()?0:max(sin(t*PI*6)*(t<.17),.6*sin((t-.22)*PI*6)*(t>.22&&t<.39));heart.scale.setScalar(1+.14*b)}}
+ const lair=raiseLair(5,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);const t=time*1.1%1,b=calm()?0:max(sin(t*PI*6)*(t<.17),.6*sin((t-.22)*PI*6)*(t>.22&&t<.39));heart.scale.setScalar(1+.14*b)}}
 }

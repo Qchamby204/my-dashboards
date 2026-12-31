@@ -10,6 +10,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
 const CX=-90,CZ=90,brick='#c98a72',dark='#7a4a34'
 export const FOREMAN=[3.6,42]
@@ -168,6 +169,6 @@ export async function raiseCopperwood(scene,{height:h,road}){
  for(const [u,v,q] of [[-10,-9,.7],[10.5,1,.8]])heap(j,h,X+u,Z+v,q)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>setts(x,z,road),leafy))
- const street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level)}}
+ const lair=raiseLair(1,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }

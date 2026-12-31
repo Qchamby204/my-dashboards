@@ -96,7 +96,7 @@ export async function raiseGroves(scene,{height,planted}){
  const spots=[]
  for(const [kind,x,z,s,k] of planted){
   const L=lands[k];if(!L)continue
-  const [cx,cz]=centres[k];if(kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
+  const [cx,cz]=centres[k];if(hypot(x-cx-46,z-cz+38)<15||kept[k]?.some(([u,v,r])=>hypot(x-cx-u,z-cz-v)<r))continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12},tone=list=>new T.Color(pick(list)).multiplyScalar(range(.9,1.12))
   const grow=([model,size,wide=1],f)=>{q.kind=model;const g=size*f;q.size=wide===1?g:[g*wide,g*.86,g*wide]}
   if(kind==='great'){grow(L.great,s);q.tone=tone(L.crown)}
