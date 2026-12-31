@@ -9,6 +9,7 @@ export const CASTER=3
 export function casts(root){root.traverse(o=>{if(o.isMesh&&!o.material.transparent&&!o.userData.shadow)o.layers.enable(CASTER)});return root}
 
 const toSun=new T.Vector3(-.53,.88,-.52).normalize(),glow=new T.Vector3(-.60,.30,-1).normalize()
+const overhead=new T.Vector3(-.3,1,-.22).normalize()
 const REACH=25,eye=new T.OrthographicCamera(-REACH,REACH,REACH,-REACH,1,150)
 eye.layers.set(CASTER);eye.up.set(0,0,-1)
 const depth=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:2.2,polygonOffsetUnits:3})
@@ -24,21 +25,23 @@ function surface(size){
  return map
 }
 // level is the picture quality. At 0 the phone is struggling, so the drawn silhouettes take over.
-export function castSun(renderer,scene,camera,hero,{level=1,night=0,cover=0,on=true}={}){
- const want=on&&level>0&&renderer.isWebGLRenderer?(1-cover*.72)*(1-night*.6):0
+export function castSun(renderer,scene,camera,hero,{level=1,night=0,cover=0,on=true,indoors=false}={}){
+ const want=on&&level>0&&renderer.isWebGLRenderer?(indoors?.8:(1-cover*.72)*(1-night*.6)):0
  sunlight.on.value=want
  camera.updateMatrixWorld()
  sunlight.glow.value.copy(glow).transformDirection(camera.matrixWorldInverse)
- sunlight.haze.value=on?(1-night)*(1-cover*.8):0
+ sunlight.haze.value=on&&!indoors?(1-night)*(1-cover*.8):0
  if(!want)return false
- const size=level>1?2048:1536
+ // Indoors the light falls from high windows, so walls do not black out half a room.
+ const from=indoors?overhead:toSun,size=level>1?2048:1536
+ if(indoors&&!scene.userData.casting){scene.userData.casting=true;casts(scene)}
  // At normal quality the map is redrawn every other frame. The camera still moves freely over it.
  if(turn++%2&&level<2&&map?.width===size&&drawn===scene){sunlight.view.value.multiplyMatrices(eye.matrixWorldInverse,camera.matrixWorld);return true}
  const target=surface(size);drawn=scene
  // Look a little ahead of the hero, in whole texels, so edges never crawl.
  ahead.set(0,0,-1).transformDirection(camera.matrixWorld);ahead.y=0;ahead.normalize()
  at.set(hero.x+ahead.x*11,hero.y,hero.z+ahead.z*11)
- eye.position.copy(at).addScaledVector(toSun,70);eye.lookAt(at);eye.updateMatrixWorld()
+ eye.position.copy(at).addScaledVector(from,70);eye.lookAt(at);eye.updateMatrixWorld()
  const cell=REACH*2/target.width;flip.copy(eye.matrixWorld).invert()
  at.set(0,0,0).applyMatrix4(flip)
  const dx=at.x-Math.round(at.x/cell)*cell,dy=at.y-Math.round(at.y/cell)*cell

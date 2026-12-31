@@ -9,6 +9,10 @@
 //
 // A copy answers through root.userData.sculpt:
 //  play(name,{fade,once,speed,at})   step(dt)   joint(name)   far(metres,level)
+//  wear(slot,asset,{joint,hide})     puts on armour made for the same skeleton,
+//                                    or holds a rigid piece at a joint. null takes it off.
+// spawn(asset,{moves}) borrows the clips of another file with the same bones, so
+// one set of animations serves every character.
 import * as T from './three.js'
 import {lightShader} from './light.js'
 import {CASTER} from './sun.js'
@@ -107,6 +111,23 @@ function hot(m){
  return h
 }
 
+// Rigging tools name the same bone Hips, mixamorig:Hips or hips_01. Compare what they share.
+export const bone=n=>n.toLowerCase().replace(/^.*[:|]/,'').replace(/^mixamorig\d*/,'').replace(/[^a-z0-9]/g,'')
+function borrow(clip,joints,lender,asset){
+ const root=lender.scene,own=asset.scene,hipA=find(root),hipB=find(own),k=hipA&&hipB&&Math.abs(hipA.position.y)>.001?hipB.position.y/hipA.position.y:1
+ const tracks=[]
+ for(const t of clip.tracks){
+  const dot=t.name.lastIndexOf('.'),name=t.name.slice(0,dot),kind=t.name.slice(dot),b=joints.get(bone(name));if(!b)continue
+  // Bodies differ in build. Take turns from the lender, and travel only from the hips.
+  if(kind==='.scale'||kind==='.position'&&bone(name)!=='hips')continue
+  const c=t.clone();c.name=b.name+kind;if(kind==='.position')c.values=c.values.map(v=>v*k)
+  tracks.push(c)
+ }
+ return new T.AnimationClip(clip.name,clip.duration,tracks)
+}
+function find(root){let h=null;root.traverse(o=>{if(!h&&bone(o.name)==='hips')h=o});return h}
+const lent=new WeakMap()
+
 function copy(source){
  const twin=new Map(),root=source.clone(),pair=(a,b)=>{twin.set(a,b);a.children.forEach((c,i)=>pair(c,b.children[i]))}
  pair(source,root)
@@ -122,19 +143,48 @@ function copy(source){
  return root
 }
 
-export function spawn(asset,{scale=1,height=0}={}){
+export function spawn(asset,{scale=1,height=0,moves=null}={}){
  const body=copy(asset.scene),root=new T.Group(),meshes=[],joints=new Map()
  root.add(body);body.scale.multiplyScalar(height?height/asset.height:scale)
- body.traverse(o=>{if(o.isMesh)meshes.push(o);if(o.name)joints.set(o.name.toLowerCase(),o)})
- const mixer=asset.clips.size?new T.AnimationMixer(body):null,actions=new Map()
+ body.traverse(o=>{if(o.isMesh)meshes.push(o);if(o.name){joints.set(o.name.toLowerCase(),o);if(!joints.has(bone(o.name)))joints.set(bone(o.name),o)}})
+ let clips=asset.clips
+ if(moves){
+  // Worked out once for each pair of files, then shared by every copy.
+  if(!lent.has(asset))lent.set(asset,new Map())
+  const known=lent.get(asset);if(!known.has(moves))known.set(moves,new Map([...moves.clips].map(([n,c])=>[n,borrow(c,joints,moves,asset)])))
+  clips=new Map([...known.get(moves),...asset.clips])
+ }
+ const worn=new Map(),mixer=clips.size?new T.AnimationMixer(body):null,actions=new Map()
  let now=null,shown=-1
  const self={
   asset,body,meshes,mixer,
   get playing(){return now?.getClip().name.toLowerCase()||''},
-  joint:n=>joints.get(n.toLowerCase())||null,
-  has:n=>asset.clips.has(n.toLowerCase()),
+  joint:n=>joints.get(n.toLowerCase())||joints.get(bone(n))||null,
+  has:n=>clips.has(n.toLowerCase()),
+  wear(slot,piece,{joint=null,hide=[]}={}){
+   const old=worn.get(slot)
+   if(old){for(const m of old.added){m.removeFromParent();const i=meshes.indexOf(m);if(i>=0)meshes.splice(i,1);if(m.isSkinnedMesh)m.skeleton.dispose()}for(const m of old.hidden)if(![...worn].some(([k,w])=>k!==slot&&w.hidden.includes(m)))m.userData.covered=false;worn.delete(slot)}
+   if(piece){
+    const added=[],hidden=meshes.filter(m=>hide.some(h=>m.name.toLowerCase().startsWith(h.toLowerCase())))
+    for(const m of hidden)m.userData.covered=true
+    if(joint){
+     const at=self.joint(joint);if(!at)return false
+     const thing=piece.scene.clone();at.add(thing);added.push(thing);thing.traverse(o=>{if(o.isMesh){o.name=slot+' '+o.name;added.push(o)}})
+    }else piece.scene.traverse(o=>{
+     if(!o.isSkinnedMesh)return
+     const bones=o.skeleton.bones.map(b=>joints.get(bone(b.name)))
+     if(bones.some(b=>!b)){console.warn('Armour bone missing on the body: '+o.skeleton.bones.filter((b,i)=>!bones[i]).map(b=>b.name).join(', '));return}
+     const m=new T.SkinnedMesh(o.geometry,o.material);m.name=slot+' '+o.name;m.userData.lod=o.userData.lod;m.layers.mask=o.layers.mask
+     m.bind(new T.Skeleton(bones,o.skeleton.boneInverses),o.bindMatrix);m.boundingSphere=(meshes.find(q=>q.isSkinnedMesh)||o).boundingSphere.clone()
+     body.add(m);added.push(m)
+    })
+    for(const m of added)if(m.isMesh)meshes.push(m)
+    worn.set(slot,{added,hidden,steps:piece.steps})
+   }
+   const k=shown;shown=-1;settle(Math.max(0,k));return true
+  },
   play(name,{fade=.18,once=false,speed=1,at=0,restart=false}={}){
-   const clip=asset.clips.get(name.toLowerCase());if(!clip)return null
+   const clip=clips.get(name.toLowerCase());if(!clip)return null
    let a=actions.get(clip);if(!a)actions.set(clip,a=mixer.clipAction(clip))
    a.setEffectiveTimeScale(speed)
    if(a===now&&!restart)return a
@@ -146,11 +196,16 @@ export function spawn(asset,{scale=1,height=0}={}){
   step(dt){mixer?.update(dt)},
   // Choose the version that suits the distance. level is the picture quality, 0 to 2.
   far(metres,level=2){
-   const want=(metres>[9,14,20][level]?1:0)+(metres>[22,32,46][level]?1:0),top=asset.steps[asset.steps.length-1],k=Math.min(top,want+(level?0:1))
-   if(k===shown)return;shown=k
-   for(const m of meshes)m.visible=m.userData.lod===k||!asset.steps.includes(k)&&m.userData.lod===0
+   const want=(metres>[9,14,20][level]?1:0)+(metres>[22,32,46][level]?1:0),k=Math.min(2,want+(level?0:1))
+   if(k!==shown)settle(k)
   },
   dispose(){mixer?.stopAllAction();for(const m of meshes)m.skeleton?.dispose()}
+ }
+ // Each file may offer a different number of lighter copies, so each mesh family picks its own nearest.
+ function settle(k){
+  shown=k;const best=new Map(),family=m=>m.name.replace(/_lod\d$/i,'')
+  for(const m of meshes){const f=family(m),l=m.userData.lod||0;if(l<=k&&!(best.get(f)>=l))best.set(f,l)}
+  for(const m of meshes)m.visible=!m.userData.covered&&(m.userData.lod||0)===best.get(family(m))
  }
  self.far(0,2)
  let lit=false

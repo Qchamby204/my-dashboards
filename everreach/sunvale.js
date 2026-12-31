@@ -427,6 +427,8 @@ export function buildSunvale(kit,p){
   function rootCellar(){
     const u=-46,v=-45,x=CX+u,z=CZ+v,y=height(x,z+2);select(x,z);
     shadow(x,z-1,8,7,.72);shadow(x,z+2.6,3.2,2.6,.6);
+    // The foot of the Dawn Oak, which hamlet.js grows.
+    block(-292,50,4.2);
     block(x,z-4.2,4.5);block(x-3.5,z-1,1.9);block(x+3.5,z-1,1.9);
     // Earth bank and turf.
     for(let i=0;i<13;i++){

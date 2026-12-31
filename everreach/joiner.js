@@ -14,7 +14,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
  m.userData.joined=true;m.vertexColors=true;m.metalness=0;m.roughness=leaf?1:.94;m.envMapIntensity=leaf?.35:.5
  const base=m.onBeforeCompile,key=m.customProgramCacheKey?.()||''
  let cut=()=>{}
- if(view){const was=m.alphaToCoverage;clearView(m,.7);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
+ if(view){const was=m.alphaToCoverage;clearView(m,leaf?2.6:1.5);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
  m.onBeforeCompile=(s,r)=>{
   base?.call(m,s,r);cut(s,r)
   if(!leaf)return
@@ -179,10 +179,10 @@ export class Grove{
   for(const k of this.kinds.values()){
    let a=0,b=0
    for(const s of k.list){
-    const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(d>(s.reach||this.far))continue
+    const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(!s.vast&&d>(s.reach||this.far))continue
     // Behind the camera only what can throw a shadow into view is kept.
-    if(d>14&&dx*dir.x+dz*dir.z<d*.25)continue
-    const full=d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
+    if(d>(s.vast?45:14)&&dx*dir.x+dz*dir.z<d*.25)continue
+    const full=s.vast||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
     for(const m of set){m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
    for(const [set,n] of [[k.full,a],[k.light,b]])if(set)for(const m of set){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}

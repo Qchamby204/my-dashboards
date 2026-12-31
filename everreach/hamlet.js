@@ -11,6 +11,8 @@ import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
 const TOWN='models/town.glb?v=9773ac8e2f0d',WILD='models/wild.glb?v=c3a79f598951'
 
+// The Dawn Oak stands over the whole town and shows from every road into it.
+const GIANT=[-292,50]
 let seed=7
 const rnd=()=>{seed=seed+0x6D2B79F5|0;let v=Math.imul(seed^seed>>>15,1|seed);v=v+Math.imul(v^v>>>7,61|v)^v;return((v^v>>>14)>>>0)/4294967296},range=(a,b)=>a+(b-a)*rnd(),pick=a=>a[floor(rnd()*a.length)]
 
@@ -108,7 +110,7 @@ function town(j,h,lamps){
   j.swap={RoundTiles:'RoundTilesGold'};j.put('Roof_RoundTile_2x1',0,2.72,-.5,0,{s:[.92,.62,1]});j.swap={};j.put('Bucket_Wooden_1',.35,1.42,.98,.4,{s:1.2});j.put('Rope_1',-.4,1.44,.96,.4)}
  for(const [u,v,a] of [[5.6,-9.6,-.35],[-5.2,-10.3,.45]]){const [x,z]=at(u,v);stack(j,h,x,z,a,[['Bench',0,0,0,{s:1.05}]])}
  for(const d of [-1,1])for(const [u,v,a] of [[4.7,20,-d*PI/2],[27,-4.3,-d*PI/2],[4.4,-15,-d*PI/2]])lantern(j,h,...at(u*d,v),a,lamps)
- for(const [u,v] of [[-10.3,5.6],[10.3,5.2],[9.6,-7.2],[-10.6,-6.2]]){const [x,z]=at(u,v);j.frame(x,h(x,z),z,.2,1.3);j.put('Corner_ExteriorWide_Wood',0,-.3,0,0,{s:[.85,1.32,.85]});j.put(u*v>0?'Banner_1':'Banner_2',.02,2.8,.05,u>0?PI-.2:-.2,{s:.95})}
+ for(const [u,v] of [[-10.3,5.6],[10.3,5.2],[9.6,-7.2],[-10.6,-6.2]]){const [x,z]=at(u,v);j.frame(x,h(x,z),z,.2,1.3);j.lathe('WoodTrim',0,-.3,0,[[0,.13],[4.2,.09]],{sides:7,tile:.8});j.lathe('RockTrim',0,-.3,0,[[0,.36],[.55,.32],[.7,.2],[.72,0]],{sides:7,tile:1.4});j.lathe('Gold',0,3.85,0,[[0,.1],[.05,.17],[.2,.17],[.5,0]],{sides:7});j.put(u*v>0?'Banner_1':'Banner_2',.02,2.8,.05,u>0?PI-.2:-.2,{s:.95})}
  // Rail fences around the gardens behind the houses.
  const fence=(u,v,a,n)=>{for(let i=0;i<n;i++){const X=CX+u+cos(a)*i*2,Z=CZ+v-sin(a)*i*2;j.frame(X,h(X,Z)-.04,Z,a);const slope=Math.atan2(h(X+cos(a),Z-sin(a))-h(X-cos(a),Z+sin(a)),2);j.put(i?'Prop_WoodenFence_Extension'+(1+i%2):'Prop_WoodenFence_Single',0,0,0,0,{s:[1,1.25,1.2],rz:slope})}}
  fence(-34,20,.05,6);fence(-34.6,25.6,.05,5);fence(22.5,19.5,-.1,4);fence(5.4,22.6,PI/2-.1,3);fence(-5.2,22.6,PI/2+.1,3)
@@ -209,10 +211,11 @@ function gate(j,h,x,z){
  // Loose blocks: big dressed stones from the arch.
  const y=h(x,z),block=(X,Y,Z,r,S,rx=0,rz=0,i=0)=>{j.frame(X,Y,Z,r);j.put('Prop_Brick'+(1+i%4),0,0,0,0,{s:S,rx,rz,shade:1.02})}
  const R=4.75,H=3.3
- for(let i=0;i<15;i++){const a=-PI/2+(i+.5)*PI/15;if(i>8)continue
+ for(let i=0;i<15;i++){const a=-PI/2+(i+.5)*PI/15;
   for(const d of [-.62,.62]){j.frame(x,y,z,0);j.put('Prop_Brick'+(1+(i*3+(d>0?1:0))%4),sin(a)*R,H+cos(a)*R*.86,d,0,{s:[3.1,4.6,5],rz:-a,shade:.94+.1*((i*7)%3)/2})}
-  if(i<8){j.frame(x,y,z,0);j.put('Prop_Brick'+(1+(i+2)%4),sin(a)*(R+.95),H+cos(a)*(R+.95)*.88,0,0,{s:[3.6,2.2,9],rz:-a,shade:1.05})}}
+  {j.frame(x,y,z,0);j.put('Prop_Brick'+(1+(i+2)%4),sin(a)*(R+.95),H+cos(a)*(R+.95)*.88,0,0,{s:[3.6,2.2,9],rz:-a,shade:1.05})}}
  for(const [a,b,S,r,i,rx,rz] of [[3.1,-2.3,3.4,.5,0,.2,.1],[4.5,-3.3,3,1.4,1,.4,0],[5.6,-2.9,4,2.4,2,.1,.3],[2.4,-3.7,2.2,.2,3,.6,.2],[4.1,-2.4,2.6,2,1,.2,.5],[3.7,2.3,2.7,.8,2,.3,.1],[4.8,3,3.6,1.9,0,.15,.2],[5.9,2.9,2.8,.3,3,.4,.4],[3.4,3.4,1.8,2.7,1,.2,.8],[2.9,-1.4,1.7,1.1,2,0,.3]]){const X=x+a,Z=z+b;block(X,h(X,Z)+.07*S,Z,r,S,rx,rz,i)}
+ wingedSun(j,h,x,z)
  // Curtain walls run out from both towers and sink into the grass.
  const wall=(u0,v0,u1,v1,h0,h1)=>{const L=hypot(u1-u0,v1-v0),n=Math.round(L/2.2),a=Math.atan2(-(v1-v0),u1-u0)
   for(let i=0;i<n;i++){const t=(i+.5)/n,X=-270+u0+(u1-u0)*t,Z=90+v0+(v1-v0)*t,k=(h0+(h1-h0)*t+range(-.12,.12))/3,y=h(X,Z)-.35,w=L/n/2;j.frame(X,y,Z,a)
@@ -225,6 +228,22 @@ function gate(j,h,x,z){
  // The courier's wagon, thrown against the pier.
  const wx=x-2.35,wz=z+2.6;j.frame(wx,h(wx,wz)+.32,wz,.62+PI/2,1.25);j.put('Prop_Wagon',0,0,.6,0,{rz:.46,rx:-.06})
  stack(j,h,wx,wz,.3,[['Bag',.4,1.6,0,{s:1.2}],['Bag',1.2,2,1,{s:1,rx:1.2,y:.25}],['Crate_Wooden',-1.5,1.7,.5,{s:.8,rz:.3,y:.1}],['Scroll_1',.9,2.8,.4,{s:2.2}],['Scroll_1',-.4,2.6,2,{s:2.2}],['Pouch_Large',1.8,2.7,.6,{s:2.6}]])
+}
+
+// The Dawn Wing, the sun that Sunvale is named for. The shard broke one wing and its feathers still lie in the road.
+function wingedSun(j,h,x,z){
+ const Y=h(x,z)+11.1;j.eave=null;j.frame(x,h(x,z),z,0)
+ j.lathe('RockTrim',0,7.6,0,[[-.5,1.9],[0,2.1],[.35,2.05],[.5,1.5],[1.1,.8,.8],[1.2,0]],{sides:8,tile:1.6})
+ j.frame(x,Y,z,0);for(const r of [0,PI])j.put('Sun',0,0,r?-.12:.12,r,{s:2.05})
+ for(const d of [-1,1])j.lathe('Flame',0,-.62,d*.5,[[0,0],[.3,.5],[.62,.62],[.94,.5],[1.24,0]],{sides:10})
+ for(const s of [1,-1])for(let layer=0;layer<3;layer++){
+  const n=[11,9,7][layer]
+  for(let i=0;i<n;i++){const t=i/(n-1);if(s<0&&t>.36)continue
+   const bx=1.5+t*3.7,by=-.5+t*2.9+sin(t*PI)*.7,a=2.05-1.5*t**.8,l=(2.2+4*t)*[1,.68,.4][layer]*(s<0?.8:1)
+   for(const f of [-1,1])j.put('Plume',s*bx,by,f*(.1+layer*.17),0,{s:[.62+.2*t,l,.8],rz:-s*a,shade:[.82,1,1.15][layer]})}
+  if(!layer)for(let i=0;i<8;i++){const t=i/7;if(s<0&&t>.4)continue;j.put('Plume',s*(1.2+t*4),-.7+t*3+sin(t*PI)*.75,0,0,{s:[.75,1.25,6.5],rz:-s*(1.05-.35*t),shade:1.1})}
+ }
+ for(const [a,b,l,r,lean,turn] of [[-4.9,4.6,3.6,.3,-.35,.3],[-6.3,5.5,2.7,1,.5,-.2],[4.4,5.4,2.2,.4,.75,.5]]){const X=x+a,Z=z+b;j.frame(X,h(X,Z)-.35,Z,r);j.put('Plume',0,0,0,0,{s:[.95,l,1.3],rz:lean,rx:turn})}
 }
 
 // The plinth of the Dial, and slabs that ring the square.
@@ -301,7 +320,9 @@ function forge(kit){
  const pieces=[],disc=new T.Shape();disc.absarc(0,0,.62,0,TAU);pieces.push(new T.ExtrudeGeometry(disc,{depth:.06,bevelEnabled:true,bevelSize:.1,bevelThickness:.14,bevelSegments:3,curveSegments:10}))
  for(let i=0;i<16;i++){const long=i%2?1.12:1.62,s=new T.Shape(),w=i%2?.1:.17;s.moveTo(-w,.76);s.lineTo(0,long);s.lineTo(w,.76);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelSize:.05,bevelThickness:.1,bevelSegments:1});g.rotateZ(i*TAU/16);pieces.push(g)}
  const ring=new T.TorusGeometry(.42,.05,6,24);ring.translate(0,0,.2);pieces.push(ring.toNonIndexed())
- kit.parts.set('Sun',pieces.map(g=>{const q=g.index?g.toNonIndexed():g,n=q.attributes.position.count;return {p:q.attributes.position.array,n:q.attributes.normal.array,u:new Float32Array(n*2),c:null,i:Uint16Array.from({length:n},(_,i)=>i),m:'Gold'}}))
+ const vane=new T.Shape();vane.moveTo(-.12,0);vane.bezierCurveTo(-.5,.25,-.42,.75,.06,1);vane.bezierCurveTo(.42,.8,.42,.3,.12,0);vane.closePath()
+ const plume=new T.ExtrudeGeometry(vane,{depth:.03,bevelEnabled:true,bevelSize:.05,bevelThickness:.07,bevelSegments:1,curveSegments:5});plume.translate(0,0,-.015)
+ for(const [name,list] of [['Sun',pieces],['Plume',[plume]]])kit.parts.set(name,list.map(g=>{const q=g.index?g.toNonIndexed():g,n=q.attributes.position.count;return {p:q.attributes.position.array,n:q.attributes.normal.array,u:new Float32Array(n*2),c:null,i:Uint16Array.from({length:n},(_,i)=>i),m:'Gold'}}))
 }
 
 // planted: the trees, bushes and stones that world.js sowed, as [kind, x, z, size].
@@ -316,10 +337,10 @@ export async function raiseSunvale(scene,{height,road,planted}){
  const j=new Joiner(kit,height);town(j,height,[]);const street=j.raise(group);group.add(pave(kit,height,road))
  const spots=[],greens=['#83c92c','#9ad436','#69b52f','#b4dc3c','#88c832'],golds=['#ffc21f','#ffa01c','#ffd23a','#ff8a26']
  // Stones banked over the cellar, with the oak standing on them.
- {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
+ {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
   for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
  for(const [n,[kind,x,z,s]] of planted.entries()){
-  if(kind==='bloom'&&n%3)continue
+  if(kind==='bloom'&&n%3||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
   if(kind==='great')Object.assign(q,{kind:pick(['TwistedTree_1','TwistedTree_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
