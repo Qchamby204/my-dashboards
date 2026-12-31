@@ -9,7 +9,7 @@ export const rare=['Palestride','Redtusk','Glacierwing','Hollowstar','Sablesnout
 export const courier=['Talan','Sera','Nym','Corin','Fen','Ashra','Bryn','Miriel']
 export const chapter=['The missing courier','The crooked vein','A voice in the ice','The last crossing','Dust and gold','The lost keeper','A silent forge','The eighth light']
 export const story=[
-'Three nights ago the sun rose in eight pieces. A wounded courier reached Sunvale with one of them buried in a wolf’s tooth. Now the pack is at the gates.',
+'Three nights ago the sun rose in eight pieces. Pell, the last courier on the road, was bringing one of them to Sunvale. This morning the mail cart came back without Pell, and the pack came with it.',
 'Every copper seam bends toward the old kilns. Sera says something beneath the woods has started breathing again.',
 'The fishing boats are frozen in place. Beneath them a voice is counting down the hours until the ice breaks.',
 'The western keeper aimed her great lens at the sea. Follow her trail to learn what she saw on the other shore.',
@@ -18,7 +18,7 @@ export const story=[
 'The forge has fallen quiet for the first time in a thousand years. It takes a living flame to wake it.',
 'The final keeper is waiting. The seven shards hum in answer. You can feel the eighth beating under the stones.']
 export const closing=[
-'Talan lifts a vein of copper from the broken tooth. It twists toward the east, as if it knows the way home.',
+'Cairnmaw is gone, bleeding light across the hills. The shard hums against your back and pulls to the east, as if it knows the way home.',
 'The copper carries a warning in a child’s voice. Follow it north to the frozen lake.',
 'Nym holds the shard to her ear. The voice belongs to the sea. The observatory has been calling it inland.',
 'The lens reveals the keeper’s road. Across the strait, a torch still burns beside an empty wagon.',
@@ -33,8 +33,19 @@ export const powers=['#f47848','#fff09d','#8cff68','#c37aff','#ff913c','#c167ff'
 export const arenaModes=['Dungeon','Heroic','Tower','Raid','Battleground']
 export const unlock=slotLevel
 export const skillNames=p=>[0,1,2,3,4,5,6,7].map(k=>skillOf(kitOf(p),k).n)
-export const pace=l=>1+11*(1-Math.exp(-Math.max(0,l-2)/18))
-export const need=l=>Math.round((90+15*l+.68*l*l)*pace(l))
+// Experience for a level, counted in ordinary kills: quick at first, steady from the middle on.
+// Bounties, dungeons and story supply about half of it. tests/pacing.mjs shows the model.
+const killsFor=l=>4+300*(1-Math.exp(-l/15))*l*l/(l*l+70)
+export const need=l=>Math.round((22+1.7*l)*killsFor(l))
+// Share of a level paid once per region by its story, side quest, coffer and discoveries.
+export const oneOff=3
+// Heroes saved under the first curve keep the same share of their current level.
+const firstNeed=l=>Math.round((90+15*l+.68*l*l)*(1+11*(1-Math.exp(-Math.max(0,l-2)/18))))
+export function keepProgress(p){
+ if(p.curve===2)return
+ if(p.level<60&&p.xp)p.xp=Math.floor(need(p.level)*Math.min(.99,p.xp/firstNeed(p.level)))
+ p.curve=2
+}
 export const xpKill=l=>Math.round(22+1.7*l)
 export const rarityColor=['#ebf0f9','#75ee98','#78bdff','#d6a0ff','#ffc261']
 const glyph={

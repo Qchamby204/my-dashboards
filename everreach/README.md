@@ -2,7 +2,7 @@
 
 [Play Everreach](https://qchamby204.github.io/my-dashboards/everreach/) · [Development brief](AGENTS.md) · [Recommended upgrades](ROADMAP.md)
 
-Everreach is an original, single-player, third-person fantasy RPG for phones. Three nights ago, the sun rose in eight pieces. Your first clue is a shard lodged in a wolf's tooth outside Sunvale. Follow a missing courier, cross two continents and hunt the eight keepers.
+Everreach is an original, single-player, third-person fantasy RPG for phones. Three nights ago, the sun rose in eight pieces. Your first clue is a mail cart that came back to Sunvale without its courier. Follow a missing courier, cross two continents and hunt the eight keepers.
 
 ## What the game should feel like
 
@@ -14,7 +14,7 @@ The design borrows the sense of discovery, class identity and long-term progress
 
 1. Open the game in your usual browser and turn your phone sideways. Select **Create hero**. Choose a class, ancestry and specialization. Drag the model to turn it. **Preview attack** cycles through two moves. **Preview armour** shows future sets without granting them.
 2. Select **Enter world** for the campaign. Move with the left stick. Drag the world on the right to aim the camera. Tap a Briarwolf, or tap the large attack button to approach the nearest enemy. Basic attacks repeat. Tap the target's health bar to stop. Use the smaller skills as they recharge.
-3. Defeat three Briarwolves. Collect three courier seals and speak to Talan. Follow the gold marker on the minimap. Defeat the Shard Warden or clear **The Root Cellar**. The quest text opens the journal. Choose **Match field companions** for help outdoors.
+3. Defeat three Briarwolves. Follow the courier's trail and tell Talan what you found. Choose the cellar door or find Odile first. Then clear **The Root Cellar**: lure Cairnmaw's charge into the marked posts and strike while the shard is exposed. Follow the gold marker on the minimap. The quest text opens the journal. Choose **Match field companions** for help outdoors.
 4. Check the bag after your first kill. Compare the shoulders, equip them and look at the character. Use **Appearance** to keep a favourite style. Open **Talents** every two levels to spend a point.
 5. In a boss fight, leave the red danger area. If a green sanctuary appears, stay inside it. For an optional detour, hunt Palestride in Sunvale to unlock the Hollow Forge.
 

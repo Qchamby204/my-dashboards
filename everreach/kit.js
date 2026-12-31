@@ -74,6 +74,7 @@ export function priceText(p,k,m={}){
  return a.join(' · ')
 }
 
+const foe_=c=>c.foe&&!c.foe.wait
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 /*
  host fields
@@ -93,7 +94,7 @@ export class Fight{
   this.cool=new Map();this.count=new Map();this.sevenEnd=0;this.guardAt=-9;this.second=0;this.storm=null;this.filled=false;this.depth=0;this.cheatAt=-1e9
  }
  clear(){for(const f of this.fields)f.mesh?.remove();this.fields=[]}
- load(extra){
+ load(extra=[]){
   const {kit,m,rules}=gather(this.host.p,extra),fresh=this.kit!==kit
   Object.assign(this,{kit,m,rules})
   if(fresh)this.res=kit.res.start||0
@@ -106,7 +107,8 @@ export class Fight{
  get haste(){return Math.min(.65,this.host.st.haste+this.buff('haste'))}
  skill(k){return skillOf(this.kit,k)}
  cd(k){const s=this.skill(k);return Math.max(1,s.cd+this.v('cd'+k))*(k===4?1:1-this.haste)}
- cost(k){return this.free[k]?0:this.skill(k).cost||0}
+ isFree(k){return !!(this.free[k]||this.free.next&&this.skill(k).cost)}
+ cost(k){return this.isFree(k)?0:this.skill(k).cost||0}
  canPay(k){return this.res+.001>=this.cost(k)}
  ready(k){return this.host.p.level>=slotLevel[k]&&this.host.cooldown[k]<=this.host.t&&this.canPay(k)}
  gain(n){this.res=Math.max(0,Math.min(this.max,this.res+n))}
@@ -124,6 +126,8 @@ export class Fight{
    case 'dot':return c.dotted??this.dotted(c.foe)
    case 'full':return c.full??this.full
    case 'fullspend':return !!c.fullspend
+   case 'self':return !!this.skill(c.k)?.self
+   case 'dying':return !!foe_(c)&&c.foe.hp/c.foe.max<.2
    case 'low':return h.p.hp<h.st.maxHp/2
   }
   return false
@@ -146,6 +150,7 @@ export class Fight{
  act(d,c,key){
   const h=this.host,foe=c.foe&&!c.foe.wait?c.foe:null,at=c.foe
   if(d.gain)this.gain(d.gain)
+  if(d.charge)this.gain(d.charge*this.max)
   if(d.heal)this.heal(d.heal)
   if(d.shield)this.guardWith(d.shield)
   if(d.hot)this.hots.push({v:d.hot[0],end:h.t+d.hot[1]})
@@ -168,6 +173,8 @@ export class Fight{
   }
   const near=(centre,r,skip)=>centre?h.foes().filter(e=>e!==skip&&gap(e,centre)<=r):[]
   if(d.area)for(const e of near(at||h.p,d.area[0]))this.deal(e,d.area[1],{proc:true})
+  if(d.burst)for(const e of near(h.p,d.burst[0])){h.glow('hit',e);this.deal(e,d.burst[1],{proc:true})}
+  if(d.areaSlow)for(const e of near(h.p,d.areaSlow[0]))this.slow(e,d.areaSlow[1],d.areaSlow[2])
   if(d.areaDot)for(const e of near(at,d.areaDot[0],at))this.addDot(e,key,d.areaDot[1],d.areaDot[2])
   if(d.areaStun)for(const e of near(at,d.areaStun[0]))this.stun(e,d.areaStun[1])
   if(d.chainDot){const e=near(at,d.chainDot[0],at).sort((a,b)=>Number(this.dotted(a))-Number(this.dotted(b))||gap(a,at)-gap(b,at))[0];if(e)this.addDot(e,key,d.chainDot[1],d.chainDot[2])}
@@ -243,11 +250,11 @@ export class Fight{
  }
  // Pay for a skill, start its recharge and return what the blow needs when it lands.
  commit(k,foe){
-  const h=this.host,s=this.skill(k),kr=this.kit.res,held=this.res,full=this.full,free=this.free[k]
+  const h=this.host,s=this.skill(k),kr=this.kit.res,held=this.res,full=this.full,free=this.isFree(k)
   let spent=0
   if(s.all){spent=Math.max(held,s.cost||0);if(!free)this.res=0;if(this.filled&&k===5){spent=this.max;this.filled=false}}
   else if(s.cost){spent=free?0:s.cost;if(!free)this.gain(-s.cost)}
-  delete this.free[k]
+  if(this.free[k])delete this.free[k];else if(free)delete this.free.next
   const boost=this.boost[k]||0;delete this.boost[k]
   if(s.gain)this.gain(s.gain)
   if(spent&&this.v('spendHeal'))this.heal(this.v('spendHeal')*spent)

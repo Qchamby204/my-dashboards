@@ -3,6 +3,7 @@
 import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
+import {places as sunvale} from './sunvale.js'
 import {people,remarks,rovers,pedlar,bright,strings} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
 const between=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b
@@ -16,6 +17,8 @@ const settle=(x,z)=>{
  for(let r=.8;r<8;r+=.8)for(let a=0;a<6.28;a+=.5)if(allowed(x+r*cos(a),z+r*sin(a)))return {x:x+r*cos(a),z:z+r*sin(a)}
  return {x,z}
 }
+// Sunvale is built by its own module. Homes and gathering spots are added here.
+setPlaces(0,[...sunvale,...[['home',-15,3],['home',14,-3],['home',9,27],['home',-13,26],['square',3.6,5],['square',-3.8,3.4],['square',4.4,-5],['post',2,29],['post',-25,2],['post',25,2.6]].map(([kind,x,z])=>({kind,x:centres[0][0]+x,z:centres[0][1]+z}))])
 const built=new Set()
 export function placesOf(i){
  if(own.has(i))return own.get(i).list

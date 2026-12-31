@@ -25,7 +25,12 @@ export function compass(c,p,yaw,run,near,dest,focus){
  c.fillStyle=run?'#372a39':'#185775';c.fillRect(0,0,200,200)
  c.save();c.translate(100,100);c.rotate(-yaw)
  if(!run)c.drawImage(parchment,-720-p.x*2,-360-p.z*2)
- else{
+ else if(run.crawl){
+  const {rects,den}=run.crawl.map;c.fillStyle='#a08a72'
+  for(const [a,b,d,e] of rects)c.fillRect((a-p.x)*s-3,(d-p.z)*s-3,(b-a)*s+6,(e-d)*s+6)
+  c.beginPath();c.arc((den.x-p.x)*s,(den.z-p.z)*s,den.r*s+3,0,7);c.fill()
+  c.fillStyle='#ffb84a';for(const b of run.crawl.braces)if(!b.broken){c.beginPath();c.arc((b.x-p.x)*s,(b.z-p.z)*s,5,0,7);c.fill()}
+ }else{
   c.strokeStyle='#bd914f';c.lineWidth=2
   for(const r of [15,62,68]){c.beginPath();c.arc(-p.x*s,-p.z*s,r,0,7);c.stroke()}
  }

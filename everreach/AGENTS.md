@@ -32,6 +32,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Time of day and weather | `weather.js`, with light in `light.js` and sky in `paint.js` |
 | Townsfolk, the pedlar, adventurers and road events; who they are; their props | `townsfolk.js`, `folk.js`, `props.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
+| Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
@@ -51,6 +53,7 @@ node tests/classes.mjs
 node tests/sound.mjs
 node tests/weather.mjs
 node tests/living.mjs
+node tests/cellar.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
@@ -60,6 +63,8 @@ Every sound is rendered in the browser by `synth.js`, so there are no audio file
 A day lasts 24 minutes. `climate.hour` decides where each person in `folk.js` should be, through `goalFor()`. A module that rebuilds a town can call `setPlaces(region, [{kind, x, z}])` with its own forge, stall, well, bench, inn, home, square and post positions. Heroes gain three optional fields: `clock`, `met` and `deeds`. An event needs an entry in `eventNames`, `begin()`, `choose()` and `end()`, and must finish and expire in `tests/living.mjs`.
 
 Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
+
+`node tests/cellar.mjs all 3` plays the Root Cellar with every class at level 3, by both entrances. The careful pilot should always win. The careless one should often lose. If that changes, the charge has stopped mattering.
 
 The tests use synthetic game state. They check encounter flow, equipment safeguards, animation poses, scene rendering and adaptive resolution. They cannot certify the feel of touch controls, sustained phone performance or the duration of a full playthrough.
 

@@ -196,12 +196,12 @@ export function dressScene(scene,field=true){
    m.needsUpdate=true
   }
   let kind=o.userData.surface
-  if(!field&&(o.isInstancedMesh&&o.material.isMeshLambertMaterial||o.material.vertexColors&&o.material.isMeshBasicMaterial))kind=o.userData.surface='arena'
+  if(!field&&!kind&&(o.isInstancedMesh&&o.material.isMeshLambertMaterial||o.material.vertexColors&&o.material.isMeshBasicMaterial))kind=o.userData.surface='arena'
   if(!kind||o.material.isShaderMaterial)return
   const id=o.material.id+'-'+kind
   if(!groups.has(id))groups.set(id,woven(o.material,kind,ready,clock,detail))
   o.material=groups.get(id)
-  o.userData.staticPaint=!!(field&&o.position.lengthSq()===0||!field&&kind==='arena')
+  o.userData.staticPaint=!!(field&&o.position.lengthSq()===0||!field&&(kind==='arena'||o.userData.fixed))
  })
  if(field){
   const rim=new T.DirectionalLight(0xffcf8b,.72);rim.position.set(3,6,-9);scene.add(rim)
