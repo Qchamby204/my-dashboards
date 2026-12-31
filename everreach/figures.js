@@ -10,6 +10,7 @@ export const bodies={
  'warrior-starter':'models/warrior-starter.glb?v=e724c83fa7b5',
  'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
+ 'warrior-cinder':'models/warrior-cinder.glb?v=9e53707facda',
  'mage-winterglass':'models/mage-winterglass.glb?v=f4fd12f910e2',
  'robe-starter':'models/robe-starter.glb?v=695dbe9c3b4a',
  'robe-fine':'models/robe-fine.glb?v=e593670c4608',
@@ -33,7 +34,7 @@ export const bodies={
 const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['warrior-sunlion','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot'])
+const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
@@ -45,6 +46,7 @@ export function bodyFor({cls=0,gear={}}){
  if(shared[chest?.tier])return shared[chest.tier]
  if(robed.has(cls))return chest?.tier===3?'mage-winterglass':fine?'robe-fine':'robe-starter'
  if(plated.has(cls)&&chest?.tier===5)return 'warrior-sunlion'
+ if(plated.has(cls)&&chest?.tier===7)return 'warrior-cinder'
  return fine?plated.has(cls)?'warrior-plate':'leather-fine':'warrior-starter'
 }
 

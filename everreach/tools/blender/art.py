@@ -159,3 +159,33 @@ def cloths():
         for (x,y),(x1,y1) in(((.09,.33),(.08,.22)),((.17,.29),(.16,.17)),((.20,.25),(.31,.20)),((.235,.17),(.32,.11))):P.poly([(.5+s*x-w,y),(.5+s*x+w,y),(.5+s*x1,y1)],T,40)
     P.save('scoutcape')
 if __name__=="__main__":cloths()
+def cinder():
+    """A burnt banner: cracked black hide, a dragon curled round a coal, embers and a burning hem."""
+    P=Pane(900,1500,(34,24,30));rng=np.random.default_rng(11);d=P.d
+    for i in range(P.h):t=i/P.h;d.line([(0,i),(P.w,i)],fill=(int(48+66*t**3),int(24+14*t**3),int(32-8*t)))
+    def crack(x,y,a,l,w,n):
+        for _ in range(n):
+            x1=x+math.cos(a)*l;y1=y+math.sin(a)*l*.6;q=[(x*P.w,y*P.h),(x1*P.w,y1*P.h)];d.line(q,fill=(255,120,30),width=int(P.w*w));P.e.line(q,fill=200,width=int(P.w*w));d.line(q,fill=(255,214,120),width=max(1,int(P.w*w*.4)))
+            if rng.random()<.45 and w>.003:crack(x1,y1,a+rng.uniform(.6,1.2)*rng.choice([-1,1]),l*.8,w*.6,n//2)
+            x,y=x1,y1;a+=rng.uniform(-.55,.55)
+    for i in range(9):crack(rng.uniform(.05,.95),1.0,-1.57+rng.uniform(-.5,.5),.045,.008,8)
+    BK=(20,14,20);RIM=(214,74,34);G=(255,176,70)
+    # dragon, front on, wings raised
+    def sym(p,c,g=0,lead=None,lw=.006):P.poly(p,c,g,lead,lw);P.poly([(1-x,y) for x,y in p],c,g,lead,lw)
+    wing=[(.5,.42),(.44,.33),(.36,.21),(.30,.11),(.22,.20),(.12,.26),(.05,.37),(.13,.37),(.12,.47),(.21,.44),(.22,.54),(.31,.49),(.36,.57),(.42,.50)]
+    sym(wing,(150,40,28),70,G,.007)
+    for a,b in(((.44,.34),(.30,.12)),((.42,.38),(.06,.37)),((.43,.42),(.13,.465)),((.44,.45),(.23,.535))):sym([(a[0],a[1]-.008),(a[0],a[1]+.010),(b[0],b[1])],BK,0,RIM,.003)
+    sym([(.5,.30),(.455,.34),(.43,.44),(.44,.56),(.47,.66),(.5,.72)],BK,0,RIM,.005)
+    for k in range(6):y=.40+k*.045;w=.045-.004*k;sym([(.5,y),(.5-w,y+.006),(.5-w*.8,y+.034),(.5,y+.036)],(190,74,34) if k%2 else (226,106,44),90,BK,.003)
+    sym([(.5,.205),(.465,.215),(.445,.25),(.46,.30),(.48,.345),(.5,.352)],(60,26,28),0,G,.004)
+    sym([(.462,.225),(.425,.185),(.405,.125),(.445,.165),(.48,.21)],(232,196,140),0,BK,.003);sym([(.462,.262),(.485,.275),(.478,.284),(.462,.276)],(255,240,150),255)
+    sym([(.49,.318),(.482,.318),(.486,.335)],(255,150,60),255)
+    P.poly([(.5+math.sin(k*math.pi/12)*.055,.80-math.cos(k*math.pi/12)*.033) for k in range(24)],(255,110,24),230,BK,.006);P.poly([(.5+math.sin(k*math.pi/12)*.032,.80-math.cos(k*math.pi/12)*.019) for k in range(24)],(255,224,130),255)
+    t_=[(.5+.20*math.sin(u*3.6+3.1)*(.4+u*.6),.68+.17*u) for u in np.linspace(0,1,26)]
+    for i,((x,y),(x1,y1)) in enumerate(zip(t_,t_[1:])):w=.026*(1-i/27);P.poly([(x-w,y),(x+w,y),(x1+w*.9,y1),(x1-w*.9,y1)],BK);P.poly([(x-w*.4,y),(x+w*.4,y),(x1+w*.3,y1),(x1-w*.3,y1)],RIM,90)
+    for i in range(16):
+        x=(i+.5)/16;hh=.07+.06*rng.random()+.03*(i%2);w=.045
+        for f,c,g in((1,(200,50,20),150),(.7,(255,120,30),210),(.4,(255,226,140),255)):P.poly([(x-w*f**.5,1.0),(x-w*.7*f,1-hh*f*.5),(x+.012*math.sin(i*2),1-hh*f),(x+w*.7*f,1-hh*f*.45),(x+w*f**.5,1.0)],c,g)
+    for i in range(60):x,y=rng.uniform(.04,.96),1-rng.random()**2*.8;r=rng.uniform(.002,.006);P.poly([(x,y-r),(x+r,y),(x,y+r),(x-r,y)],(255,170,70),240)
+    B=int(P.w*.02);d.rectangle([0,0,P.w-1,P.h-1],outline=(92,40,34),width=B);P.save('cinder')
+if __name__=="__main__":cinder()
