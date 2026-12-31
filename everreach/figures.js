@@ -14,6 +14,9 @@ export const bodies={
  'robe-starter':'models/robe-starter.glb?v=695dbe9c3b4a',
  'robe-fine':'models/robe-fine.glb?v=e593670c4608',
  'leather-fine':'models/leather-fine.glb?v=a621d8ecd70a',
+ 'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
+ 'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
+ 'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
  'head-human':'models/head-human.glb?v=cca5a31c24a1',
  'head-highelf':'models/head-highelf.glb?v=b29b649a57d1',
  'head-darkelf':'models/head-darkelf.glb?v=6bc9ed9705d5',
@@ -30,13 +33,16 @@ export const bodies={
 const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['warrior-sunlion','mage-winterglass'])
+const helmed=new Set(['warrior-sunlion','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
 const plated=new Set([0,1,8]),robed=new Set([4,5,6])          // the rest wear leather
+// These orders have one sculpt so far, and every trade wears it until it has a cut of its own.
+const shared={1:'set-wayfarer',2:'set-copperthorn',6:'set-wildroot'}
 export function bodyFor({cls=0,gear={}}){
  const chest=gear.chest,fine=chest&&(chest.tier||chest.rarity>1)
+ if(shared[chest?.tier])return shared[chest.tier]
  if(robed.has(cls))return chest?.tier===3?'mage-winterglass':fine?'robe-fine':'robe-starter'
  if(plated.has(cls)&&chest?.tier===5)return 'warrior-sunlion'
  return fine?plated.has(cls)?'warrior-plate':'leather-fine':'warrior-starter'
