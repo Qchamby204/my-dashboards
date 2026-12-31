@@ -491,9 +491,9 @@ function population(i){
  for(let j=0;j<25;j++){
   // Sunvale's pack keeps to the fields once the gate is clear.
   let a=j*2.4,r=home?Math.max(37,30+j*1.75):19+j*2.13
-  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<15)a+=.6
+  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<19)a+=.75
   let place=validSpot(j<3&&!saved?pos(i,...(home?pack[j]:[[-2,22],[3,16],[-6,16]][j])):pos(i,r*Math.sin(a),r*Math.cos(a)))
-  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i],gate:home&&j<3})
+  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i],pack:j<3})
  }
  unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
  unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
@@ -575,7 +575,7 @@ function nextTask(i=here()){
   const [n,d]=bountyText(hunt,words)
   return [n,(hunt.type==='champion'?'Hunt the '+affixes[hunt.affix].n.toLowerCase()+' champion':d)+(hunt.goal>1?' · '+hunt.count+'/'+hunt.goal:''),hunt.type==='champion'?a.find(e=>e.champion):hunt.type==='gather'?nearest(a.filter(e=>e.poi==='herb')):hunt.type==='parcel'?entities.find(e=>e.poi==='guide'&&e.i===hunt.to):hunt.type==='delve'?a.find(e=>e.poi==='cave'):hunt.type==='break'?a.find(e=>e.elite)||null:nearest(a.filter(e=>e.enemy&&!e.boss&&!e.elite))]
  }
- if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.gate))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
+ if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.pack))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
 
  if(p.trial&&!p.trackSide)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
  if(p.trackSide&&!q.done){
@@ -639,7 +639,8 @@ function objective(i,event){
  const current=contract(p,i)
  earn(need(Math.min(p.level,levels[i+1]-1))*(result.final?.34:.088),levels[i]*4+5)
  if(result.final){p.trackSide=false;loot({rarity:2,level:Math.min(p.level+2,levels[i+1]+2)})}
- announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
+ // The courier's trail comes first. The letters wait in the journal until it is told.
+ if(i!==0||p.trackSide||result.final||p.progress[0]>7)announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
  return true
 }
 function earn(xp,gold=0){
@@ -1175,7 +1176,7 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?) /,a=>a.toLowerCase()))
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  tickResource()
  const story=run?null:living.banner(yaw);display('event',!!story)
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
