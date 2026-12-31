@@ -89,6 +89,9 @@
 <link rel="stylesheet" href="requests.css?v=6f0f293a2c22">
 <link rel="modulepreload" href="requests.js">
 <link rel="modulepreload" href="requesttext.js">
+<link rel="modulepreload" href="angling.js">
+<link rel="stylesheet" href="fishing.css?v=ededf9bf1c5f">
+<link rel="modulepreload" href="fishing.js">
 </head>
 <body>
 <main id="game">
@@ -132,5 +135,5 @@
 <script>
 window.addEventListener("error",function(e){if(!e.message)return;const el=document.getElementById('error');el.hidden=false;el.textContent=e.message+' · '+(e.filename||'').split('/').pop()+' '+e.lineno;el.onclick=()=>el.hidden=true})
 </script>
-<script type="module" src="main.js?v=210d17eeecbd"></script>
+<script type="module" src="main.js?v=099507751d42"></script>
 </body></html>
