@@ -216,13 +216,15 @@ export class Grove{
   if(move<.8&&this.last.level===level)return
   this.last={x:at.x,z:at.z,dx:dir.x,dz:dir.z,level}
   const near=this.near*[.4,1,1.35][level],white=new T.Color(1,1,1)
-  for(const k of this.kinds.values()){
-   let a=0,b=0
+  for(const [name,k] of this.kinds){
+   // A struggling phone gets every other fern, flower and mushroom, and far copies of the great trees sooner.
+   const small=!level&&/Fern|Flower|Mushroom|Clover|Grass/.test(name);let a=0,b=0,turn=0
    for(const s of k.list){
+    if(small&&turn++%2)continue
     const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(!s.vast&&d>(s.reach||this.far)*(level?1:.6))continue
     // Behind the camera only what can throw a shadow into view is kept.
     if(d>(s.vast?45:14)&&dx*dir.x+dz*dir.z<d*.25)continue
-    const full=s.vast||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
+    const full=s.vast&&(level||d<34)||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
     for(const m of set){m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
    for(const [set,n] of [[k.full,a],[k.light,b]])if(set)for(const m of set){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
