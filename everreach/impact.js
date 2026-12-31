@@ -3,12 +3,12 @@
 import {feel} from './feel.js'
 
 const {sin,exp,min,max}=Math
-const lengths=[.62,.76,.7,.46,.7,.7,.7,.6,.72]
+const lengths=[.68,.82,.7,.46,.7,.7,.7,.62,.78]
 export const swingLength=(cls,action,combo)=>
   action===2?.96:action===1?.84:lengths[cls]*(combo===2?1.32:1)
 
 // Frames held at contact. Heavy weapons bite longer than quick ones.
-const weight=[.085,.115,.04,.045,.04,.04,.04,.07,.105]
+const weight=[.1,.13,.04,.05,.04,.04,.04,.075,.12]
 export const heldFor=(cls,action,combo,crit)=>
   (cls==null?.045:weight[cls])*(action||combo===2?1.5:1)*(crit?1.35:1)
 
