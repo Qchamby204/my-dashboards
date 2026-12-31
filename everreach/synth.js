@@ -272,6 +272,25 @@ function throat(n,pitch,mouth,r,{rasp=.3,growl=0,rate=26,q=3.4,breath=.15,envelo
  add(out,low(src,mouth(0)*.7),.25)
  return shape(out,envelope?t=>envelope(t/n):t=>min(1,t/.02)*pow(1-t/n,.7))
 }
+// Speech with the words left out: syllables that open, glide and settle.
+const mouths=[[730,1240,2500],[530,1840,2480],[300,2250,3000],[570,880,2410],[330,900,2240],[640,1650,2450],[440,1020,2300]]
+function mutter(base,r,{size=1,pace=.17,lilt=.16,rough=.1}={}){
+ const count=4+floor(r()*4),out=seconds(count*pace*1.35+.35),question=r()<.3
+ let at=.02,from=mouths[floor(r()*7)]
+ for(let k=0;k<count;k++){
+  const last=k===count-1,n=pace*(last?1.7:.75+.6*r()),to=mouths[floor(r()*7)],f=base*(1.12-.22*k/count+lilt*(r()-.4)),rise=last?(question?.32:-.2):.06*(r()-.5)
+  let ph=0,shake=0
+  const src=draw(n,t=>{shake+=((r()*2-1)-shake)*.05;ph+=f*(1+rise*t/n+.012*sin(TAU*5.4*t)+shake*rough)/RATE;ph-=floor(ph);return pow(1-ph,4)*2-.42+(r()*2-1)*.035})
+  const word=seconds(n)
+  for(let j=0;j<3;j++)add(word,band(src,t=>mix(from[j],to[j],min(1,t/n*1.8))*size,[7,10,11][j]),[1,.62,.3][j])
+  add(word,low(src,f*1.7),.3)
+  add(out,shape(word,t=>min(1,t/.022)*pow(hump(t+n*.12,n*1.13),.6)),.8+.3*r()-(last?.2:0),at)
+  // A soft consonant between some of the syllables.
+  if(r()<.5){const c=.05+.03*r();add(out,shape(band(white(c,r),(r()<.5?2600:4300)*size,1.6),t=>hump(t,c)),.13,max(0,at-c*.6))}
+  from=to;at+=n*(r()<.2?1.25:.94)
+ }
+ return out
+}
 // A whistled bird phrase from [start, length, from Hz, to Hz, trill] notes.
 function whistle(notes,trail=.05){
  const last=notes[notes.length-1],a=seconds(last[0]+last[1]+trail)
@@ -348,6 +367,7 @@ export const effects={
  call2:r=>{const f=640+180*r();return throat(.52,u=>f*(1+.75*hump(u,1,.6)),u=>1500+900*hump(u,1),r,{rasp:.5,growl:.5,rate:38,q:2.6,breath:.3})},
  call3:r=>add(shape(band(pink(1,r),t=>210+90*sin(t*9),2.2),t=>hump(t,1,.7)*(.5+.5*sin(TAU*13*t)**2)),crackle(1,60,r,240,1300,.011),.7),
  call4:r=>{const f=102+20*r();return add(throat(.95,u=>f*(1.5-.7*u),u=>520+640*hump(u,1),r,{rasp:1.1,growl:.55,rate:33,breath:.5}),shape(high(white(.95,r),2600),t=>hump(t,.95,2)),.11)},
+ talk0:r=>mutter(92+12*r(),r,{size:.92,pace:.19,rough:.2}),talk1:r=>mutter(124+16*r(),r,{pace:.165}),talk2:r=>mutter(204+22*r(),r,{size:1.14,pace:.16,lilt:.2}),talk3:r=>mutter(300+36*r(),r,{size:1.32,pace:.145,lilt:.3}),
  pain0:r=>{const f=520+110*r();return throat(.24,u=>f*(1.35-.6*u),u=>1100-300*u,r,{rasp:.2,breath:.1})},
  pain1:r=>{const f=300+60*r();return throat(.34,u=>f*(1+.9*hump(u,1)),u=>1300-200*u,r,{rasp:1.2,growl:.4,rate:55,breath:.35})},
  pain2:r=>{const f=940+160*r();return throat(.26,u=>f*(1.4-.7*u),u=>2100-700*u,r,{rasp:.4,q:2.2,breath:.2})},
@@ -406,7 +426,7 @@ export const effects={
  heart:r=>{const a=drum(.55,74,48,.03,.07,.05,r);return add(a,drum(.3,66,44,.03,.06,.03,r),.7,.21)},
  stomp:r=>add(thud(.7,44,r,.8),crackle(.5,40,r,300,1500,.008),.35,.03)
 }
-export const variants={tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bird0:3,bird1:3,bird2:2,bird3:3,crystal:3,thunder:2,thunderNear:1,roar:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
+export const variants={talk0:4,talk1:5,talk2:5,talk3:4,tap:1,open:1,close:1,page:2,deny:1,equip:2,coin:2,loot0:1,loot1:1,loot2:1,loot3:1,discover:1,bell:1,swing:4,flesh:4,armour:3,stone:3,hurt:3,arrowHit:3,grass:5,dirt:5,cobble:5,plank:5,snow:5,sand:5,ash:5,wade:4,paw:4,bird0:3,bird1:3,bird2:2,bird3:3,crystal:3,thunder:2,thunderNear:1,roar:1,growlBig:2,heal:1,potion:1,fallBig:1,warn:1,windchime:2,heart:1,mail:4}
 
 // --- Looping beds ---
 export const beds={

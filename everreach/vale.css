@@ -25,3 +25,4 @@
 @media(prefers-reduced-motion:reduce){#play.letter:before,#play.letter:after{animation:none}}
 #play.letter #bark{display:none}
 #play.letter #notice{top:auto;bottom:11vh}
+#gain:not([hidden])~#bark{margin-top:76px}

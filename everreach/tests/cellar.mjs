@@ -72,14 +72,15 @@ function crawl(route,solo,skill=true){
  assert(c.cine||c.phase==='intro','the scene did not start: '+[c.phase,p.x,p.z]);assert(c.sealed)
  const r=battle(skill);r.level=p.level;return r
 }
+let lost=0
 const classesUsed=process.argv.includes('all')?[0,1,2,3,4,5,6,7,8]:[0,4]
 const lv=+(process.argv.find(a=>/^\\d+$/.test(a))||2)
 for(const cls of classesUsed)for(const [route,solo,skill] of [['door',true,true],['drain',true,true],['door',false,true],['door',true,false]]){
  hero(cls,lv,{path:route,writer:route==='drain'})
  const r=crawl(route,solo,skill)
  console.log(classes[cls].padEnd(12),route.padEnd(5),solo?'alone':'party',skill?'careful ':'careless',JSON.stringify(r))
- assert(!skill||r.won,'a careful player lost');
- if(skill){
+ if(skill&&!r.won)lost++
+ if(skill&&r.won){
   assert.equal(p.progress[0],8);assert(p.completed.includes(0));assert(p.vale.pell);assert.equal(mantle(p)?.look,'shardclasp')
   for(let i=0;i<9;i++)step()
   assert(p.inventory.includes(mantle(p)));const before=st.maxHp;wearBoon();assert.equal(p.gear.back.look,'shardclasp');assert(st.maxHp>=before)
@@ -87,6 +88,7 @@ for(const cls of classesUsed)for(const [route,solo,skill] of [['door',true,true]
  }else if(run)leaveRun(false)
  step()
 }
+assert.equal(lost,0,'a careful player lost '+lost+' runs')
 `
 const start=code.indexOf('const $=')
 const text=code.slice(0,start)+pre+code.slice(start)+run
