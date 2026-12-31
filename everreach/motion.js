@@ -733,7 +733,7 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
     }
     if(fading)bearing(f,f.told,f.toldAt,fading)
     if(stance)bearing(f,stance,time)
-    if(reacting)recoil(f,hit,variant,extra.power)
+    if(reacting)recoil(f,hit,variant,(extra.power||1)*(attacking?extra.move?.2:.55:1))   // a blow already under way carries on through
     if(extra.roll>0){roll(model,extra.roll);return}
     if(!f.beast&&f.limbs[0].ankle&&f.gait<.96&&!(attacking&&(extra.move||variant===2))){
       const ground=min(sole(f.limbs[0]),sole(f.limbs[1]))*f.rig.scale.y
