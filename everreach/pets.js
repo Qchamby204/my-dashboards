@@ -22,7 +22,7 @@ export function makePet(i){
  const legs=[[.09,.2],[-.09,.2],[.09,-.22],[-.09,-.22]].map(([x,z])=>part([['ball',fur,0,-.07,0,.11,.24,.13],['ball',fur,0,-.2,0,.08,.26,.09],['ball',pale,0,-.35,.02,.1,.08,.13]],x,.39,z))
  const tail=part(dog?[['ball',fur,0,.14,-.05,.09,.34,.1,-.35],['ball',pale,0,.29,-.12,.09,.13,.1]]:[['ball',fur,0,.18,-.04,.065,.44,.07,-.2],['ball',ear,0,.4,-.05,.07,.12,.07]],0,.5,-.3)
  const blot=new T.Mesh(new T.CircleGeometry(1,12).rotateX(-PI/2),new T.MeshBasicMaterial({color:0x1b203b,transparent:true,opacity:.2,depthWrite:false}));blot.scale.set(.2,1,.4);blot.position.y=.04;root.add(blot)
- root.userData.pet={spine,head,legs,tail,dog,phase:0,sit:0,nap:0};return root
+ root.userData.pet={spine,head,legs,tail,dog,phase:0,sit:0,nap:0};root.scale.setScalar(.78);return root
 }
 // A goat shares the skeleton, so the same poses move it.
 export function makeGoat(k=0){

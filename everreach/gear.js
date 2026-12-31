@@ -257,7 +257,7 @@ export function gearPanel(el,p,tab,onChange){
       right+=button('look:','Use equipped style',!p.transmog[slot]?'active':'');
       for(const i of Object.values(p.collection).filter(i=>i.slot===slot)){
         const id=styleID(i),active=p.transmog[slot]===id;
-        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
+        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look||i.relic?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
       }
       return pane(left,right);
     }

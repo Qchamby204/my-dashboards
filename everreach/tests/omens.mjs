@@ -25,9 +25,19 @@ const code=readFileSync('./main.js','utf8').split("doc.addEventListener('click'"
 const play=setup+`
 player(0,60);p.maxTier=1;p.marks=0;selectedTier=1;selectedMode='Raid';assert(challenge().includes('omenChoice'))
 selectedMode='Battleground';assert(!challenge().includes('omenChoice'))
-const size=n=>{selectedOmen=n;launch('Raid',true);const e=near.find(e=>e.enemy),o={max:e.max,dmg:e.dmg,affix:e.affix,omen:run.omen};return o}
+const size=n=>{omenPicks={Raid:n};launch('Raid',true);const e=near.find(e=>e.enemy),o={max:e.max,dmg:e.dmg,affix:e.affix,omen:run.omen};return o}
 const plain=size(0);leaveRun(false);const first=size(5);assert.equal(first.omen,1,'a rank was skipped');assert(first.max>plain.max&&first.dmg>plain.dmg);assert(first.affix>=0);assert.equal(plain.affix,undefined)
-run.wave=run.total;const caches=p.caches||0;victory();assert.deepEqual(p.omens,{Raid:1});assert.equal(p.caches,caches+1);assert.equal(p.marks,4);assert.equal(selectedOmen,2);leaveRun(false)
+run.wave=run.total;const caches=p.caches||0;victory();assert.deepEqual(p.omens,{Raid:1});assert.equal(p.caches,caches+1);assert.equal(p.marks,4);assert.equal(omenPicks.Raid,2);assert(!omenPicks.Tower);assert(run.result.more.includes('tempered'));leaveRun(false)
+// A new armour tier takes the selection with it. A lower tier says why there is no ladder.
+p.maxTier=2;gearChanged();assert.equal(selectedTier,2);selectedMode='Raid';assert(challenge().includes('omenChoice'));selectedTier=1;assert(challenge().includes('highest armour tier'))
+// Omen wins do not hand out relics from keepers the hero never beat, and a new one is at full strength.
+p.relics=[];p.gear={};p.inventory=[];for(let n=0;n<200;n++)assert.equal(strayRelic(p,1),null)
+selectedTier=2;omenPicks={Raid:2};launch('Raid',true);assert.equal(run.omen,2);const chosen=JSON.stringify(run.traits);run.wave=2;for(const e of [...entities])if(e.enemy)drop(e);spawnWave();assert.equal(JSON.stringify(run.traits),chosen);run.wave=3;victory()
+const vest=p.inventory.concat(Object.values(p.gear)).find(i=>i.relic==='choir');assert(vest);assert.equal(vest.ilvl,75+20+2);leaveRun(false)
+// Rolling out of a skill takes back what it mended.
+player(4,60);fight.load([relics.muster]);const mate=unit({x:p.x+1,z:p.z,i:here(),ally:'Damage',field:true,name:'M',cls:3,race:0});updateNear();mate.hp=mate.max*.2
+const foe=unit({x:p.x+3,z:p.z,i:here(),enemy:true,level:60,kind:0,name:'D',factor:9});foe.active=true;updateNear();fight.res=fight.max
+const [,undo]=fight.tryCommit(7,foe);assert(mate.hp>mate.max*.5);undo();assert(Math.abs(mate.hp-mate.max*.2)<2)
 player(3,30);selectedMode='Raid';assert(!challenge().includes('omenChoice'))
 `
 try{await import('data:text/javascript;base64,'+Buffer.from(code.slice(0,start)+helpers+code.slice(start)+play).toString('base64'))}catch(e){console.error(e.name,e.message,e.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-500));process.exit(1)}

@@ -124,7 +124,7 @@ export class Soundscape{
    if(this.home!==zone&&d<26||this.home===zone&&d>44||this.home!=null&&this.home!==zone)this.home=d<26?zone:null
    audio.music((this.home===zone?'t':'r')+zone,{night:night>.6,fade:3})
   }
-  audio.update(dt,{menu:view.menu,fighting:run||field?fighting:0,fury:boss&&boss.hp<boss.max*.5?1:0,space:run?.34:.05})
+  audio.update(dt,{menu:view.menu,hold:!!view.talk,fighting:run||field?fighting:0,fury:boss&&boss.hp<boss.max*.5?1:0,space:run?.34:.05})
   if(!field)return
   if(ui==='play'&&view.hurt<.26&&view.hurt>0&&!view.menu)this.every('heart',74,dt,()=>audio.play('heart',{priority:true}))
   if(run){this.depths(dt,run,zone);return}

@@ -132,7 +132,8 @@ export function keeperFight(e,g){
   next||=t+3.2
   if(!fury&&e.hp<e.max*.5){fury=true;g.announce(e.name,fight.fury,3000);next=min(next,t+1.8)}
   if(e.winded){if(t<e.winded)return false;e.winded=0;e.soak=1;stance(null)}
-  if(!cast){if(t<next||gap(e,p)>15)return;begin()}
+  // A keeper drawing breath to roar keeps its burning ground but starts nothing new.
+  if(!cast){if(e.breath||t<next||gap(e,p)>15)return;begin()}
   let moving=false,busy=false
   for(const b of cast.beats){
    const s=t-cast.start-b.at

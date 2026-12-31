@@ -55,7 +55,7 @@ export class Critters{
   this.mesh('bird',fowl.body,FLOCK);this.mesh('wing',fowl.wing,FLOCK*2)
   this.herd=Array.from({length:count},(_,k)=>({k,x:0,z:0,yaw:random()*6,mood:'graze',next:0,phase:random()*6,speed:0,head:0,grow:0,size:beast.size*(k?.8+random()*.25:1.08)}))
   this.flock=Array.from({length:FLOCK},(_,k)=>({k,x:0,z:0,y:0,yaw:random()*6,phase:random()*9,fly:0,grow:0}))
-  this.graze(hero);this.land(hero)
+  this.graze(hero);this.perch=null;this.up=false;this.next=0
  }
  // Open ground out of the hero's way: not on the road, in a pool or in a street.
  spot(hero,near,far,street){
@@ -77,15 +77,15 @@ export class Critters{
  update(dt,t,view){
   if(view.zone!==this.zone)this.settle(view.zone,view)
   const [beast,count,,fowl,song]=this.kind,shown=view.level?count:Math.ceil(count/2)
-  let gone=true
-  for(const a of this.herd){
+  let gone=true;const herd=this.herd.slice(0,shown)
+  for(const a of herd){
    const d=hypot(a.x-view.x,a.z-view.z);if(d<58)gone=false
    a.grow=min(1,a.grow+dt*1.6)
    const scare=beast.shy*(view.fight?1.9:view.quick?1:.72)
    if(a.mood!=='flee'&&d<scare){
     a.mood='flee';a.until=t+2.6+random()*1.6;a.yaw=atan2(a.x-view.x,a.z-view.z)+(random()-.5)*.9
     // One runs and the rest go with it.
-    for(const b of this.herd)if(b!==a&&b.mood!=='flee'&&hypot(a.x-b.x,a.z-b.z)<11){b.mood='flee';b.until=t+2.4+random()*2;b.wait=.08+random()*.3;b.yaw=atan2(b.x-view.x,b.z-view.z)+(random()-.5)*.7}
+    for(const b of herd)if(b!==a&&b.mood!=='flee'&&hypot(a.x-b.x,a.z-b.z)<11){b.mood='flee';b.until=t+2.4+random()*2;b.wait=.08+random()*.3;b.yaw=atan2(b.x-view.x,b.z-view.z)+(random()-.5)*.7}
     this.play('grass',{x:a.x,z:a.z,gain:1.6,pitch:.9})
    }else if(a.mood==='graze'&&d<scare*1.75){a.mood='alert';a.until=t+2.2}
    let want=0
