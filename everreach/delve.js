@@ -326,9 +326,9 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  }
  function steer(a,b){
   if(straight(a,b))return null
-  flood(b);let k=cell(a)
-  if(field[k]<0){let v=1e4,best=null;for(const d of [1,-1,W,-W,W+1,W-1,1-W,-1-W])if(field[k+d]>=0&&field[k+d]<v){v=field[k+d];best=k+d}if(best==null)return null;k=best}
-  let far=null
+  flood(b);let k=cell(a),far=null
+  // In a notch between a pillar and a wall, step out to ground that can be reached first, not to the far side of the pillar.
+  if(field[k]<0){let v=1e4,best=null;for(const d of [1,-1,W,-W,W+1,W-1,1-W,-1-W])if(field[k+d]>=0){const q=field[k+d]+(straight(a,mid(k+d))?0:500);if(q<v){v=q;best=k+d}}if(best==null)return null;k=best;far=mid(k)}
   for(let s=0;s<10;s++){let v=field[k],to=k;for(const d of [1,-1,W,-W])if(field[k+d]>=0&&field[k+d]<v){v=field[k+d];to=k+d}if(to===k)break;k=to;if(!far||straight(a,mid(k)))far=mid(k)}
   return far||mid(k)
  }
