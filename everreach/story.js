@@ -219,12 +219,13 @@ export class Tale{
   for(let k=0;k<24;k++){const a=turn+k*.785,d=r*(1-Math.floor(k/8)*.25);at={x:e.x+Math.sin(a)*d,z:e.z+Math.cos(a)*d};if(this.h.clear(at,e))break}
   return [at.x-c.x,at.z-c.z]
  }
- // A foe that has not come closer for a while is caught on something. Bring it to the fight.
+ // A foe that has not moved for a while is caught on something. Bring it to the fight.
  unstick(e){
-  const goal=e.foe||e.prey||this.h.p,d=this.h.dist(e,goal),t=this.h.t
-  if(!e.active||e.dead||e.wait||e.zone||d<5.5||!(d>=(e.nearest??1e9)-.5)){e.nearest=d;e.gained=t;return}
-  if(t<e.gained+5)return
-  const v=this.h.spot(this.i,...this.beside(goal,5));e.x=v.x;e.z=v.z;e.nearest=null;e.gained=t;this.h.pulse(e,'#ff9a6b',2.5)
+  const goal=e.foe||e.prey||this.h.p,t=this.h.t,was=e.stood
+  // Only a foe that stands still counts. One that is being led away is doing its job.
+  if(!was||!e.active||e.dead||e.wait||e.zone||e.afraid>t||this.h.dist(e,goal)<5.5||this.h.dist(e,was)>1.5){e.stood={x:e.x,z:e.z,t};return}
+  if(t<was.t+5)return
+  const v=this.h.spot(this.i,...this.beside(goal,5));e.x=v.x;e.z=v.z;e.stood=null;this.h.pulse(e,'#ff9a6b',2.5)
  }
  gone(e){this.h.drop(e);this.props=this.props.filter(a=>a!==e)}
  lit(){let n=0;for(const e of this.props)if(e.j<9&&e.j===n&&e.turn===0)n++;return n}

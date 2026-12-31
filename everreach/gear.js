@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
 import {SoftwareRenderer} from './software.js';
+import {wearRelics} from './relicwear.js';
 import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
@@ -23,7 +24,7 @@ const choose=a=>a[Math.floor(Math.random()*a.length)];
 const tierName=(p,t)=>orders[t-1]+' '+titles[p.cls];
 const price=i=>Math.max(1,Math.round(i.ilvl*.3*(1+i.rarity)));
 const isArm=s=>s!=='weapon';
-const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'');
+const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'')+(i.relic?'-'+i.relic:'');
 // One of a kind. These items cannot be sold.
 const treasured=i=>i.rarity===4||!!i.look;
 // A relic grows with its owner. At 60 it can match the armour tier the hero has reached.
@@ -156,7 +157,7 @@ function fitHero(canvas,p,gear,state){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});
+ const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
  stage.fog=new T.FogExp2(0x163248,.011);
  stage.add(figure);
  const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;

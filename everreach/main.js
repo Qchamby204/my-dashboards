@@ -25,8 +25,9 @@ import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8e9d6d1c1161'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=64df447e5ae7'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
+import {wearRelics} from './relicwear.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
 import {Fight,upgradeTalents,gainsAt,kitOf,skillArt,describe,priceText} from './kit.js'
 import {land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,rare,keepers,roles,classesInfo,unlock,skillNames,foeHp,keepProgress,need,xpKill,powers,rarityColor,icon,portrait,arenaModes} from './lore.js'
@@ -165,7 +166,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -218,7 +219,7 @@ function startHero(h,fresh=false){
  if(!allowed(p.x,p.z)){const s=validSpot({x:p.x,z:p.z});if(allowed(s.x,s.z))Object.assign(p,s);else Object.assign(p,pos(here(),0,18))}
  const rebuilt=upgradeTalents(p);keepProgress(p);fight.reset();restat();p.hp=cl(p.hp,1,st.maxHp)
  if(rebuilt)setTimeout(()=>notify('Talents have been rebuilt. Your points are ready to spend again.',6000),3200)
- p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
+ plan='Focus';p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);rescueAt=0;death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
 }
@@ -761,6 +762,7 @@ function wearOffer(){
  sound('equip');gearChanged();flash(p,0xffdd7c,1.6);learn('bag');notify(item.name+' equipped',1600)
 }
 function gearChanged(){
+ if(role()!=='Healer')ward=null
  const prev=st,kit=fight.kit;restat();if(fight.kit!==kit)for(const f of friends.filter(f=>f.leaves))dismiss(f)
  p.hp=Math.max(1,Math.min(st.maxHp,p.hp+st.maxHp-prev.maxHp));makePlayer()
  for(const e of entities)if(e.boss&&!run)e.locked=p.level===60&&e.i+1>p.maxTier
@@ -899,7 +901,7 @@ function launch(mode,solo,route,deep=false){
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0}
  if(mode==='Dungeon'&&i===0)return enterCellar(route,deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
- p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();restat();makePlayer()
+ p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
 }
 // Lend the cellar the game's own combat, sound and camera.
@@ -924,7 +926,7 @@ function enterCellar(route,deep){
  },{route,first:!v.pell,lantern:v.writer&&(route==='drain'||v.pell),opened:v.opened})
  run.tick=c.tick;dressScene(scene,false)
  const at=deep?{x:0,z:-36.4,angle:Math.PI,yaw:0}:entry[route]
- p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();makePlayer()
+ p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();makePlayer()
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();if(deep)for(const e of entities)if(e.enemy&&!e.boss)e.dead=true
  updateNear();refreshUI();announce(ruins[0],route==='drain'?'Through the old drain':'By the cellar door')
@@ -1008,7 +1010,7 @@ function wearBoon(){
 }
 function leaveRun(finish=true){
  if(!run)return
- const r=run;display('boon',false);stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);fight.reset();restat()
+ const r=run;display('boon',false);stopScene();Object.assign(p,r.home);run=null;yaw=0;death=false;aggro=0;guard=0;cooldown.fill(0);rescueAt=0;fight.reset();restat()
  makePlayer();populate();refreshUI();closePanel();save()
  if(finish&&r.chapter)cinematic(r.i,true)
 }
@@ -1159,7 +1161,7 @@ function damage(e,n,heavy=false){
 function enemyAI(e,dt){
  let d=dist(e,p)
  if(e.locked)return false
- if(e.script){const walk=e.script(e,dt);if(walk!==undefined)return walk;if(death||ui!=='play'||!e.m)return false}
+ if(e.script&&!e.breath){const walk=e.script(e,dt);if(walk!==undefined)return walk;if(death||ui!=='play'||!e.m)return false}
  if(!e.active&&(e.boss||e.elite||e.rival||run)&&d<(run?9:5)&&sees(e,p)){e.active=true;e.bigAt=t+5}
  if(!e.active)return e.boss||e.elite||e.rival||run?false:wander(e,dt)
  if(!run&&!friends.includes(e.prey)&&(d>26||Math.hypot(e.x-e.baseX,e.z-e.baseZ)>32)){
@@ -1167,7 +1169,7 @@ function enemyAI(e,dt){
  }
  if(e.afraid>t)return false
  const foe=chooseFoe(e,p,friends,t)
- if((e.boss||e.elite||e.rival)&&t>=e.bigAt&&!e.zone&&d<16){
+ if((e.boss||e.elite||e.rival)&&t>=e.bigAt&&!e.zone&&!e.breath&&d<16){
   e.strikes=(e.strikes||0)+1
   e.pattern=e.elite?0:((run&&run.mode!=='Dungeon'?run.tier-1:e.i)+e.strikes-1)%4
   const a=e.pattern
@@ -1196,9 +1198,12 @@ function enemyAI(e,dt){
   return false
  }
  // A keeper facing a whole party also strikes everyone at once. This is what the healer is for.
+ if(e.boss&&e.grip>1&&e.breath&&t>e.breathing+.3)e.breath=false
  if(e.boss&&e.grip>1&&t>=(e.roarAt??=t+8)-2.6&&!e.breath){
-  e.breath=true;floatAt(e,'Draws a deep breath','#ffd38a',4.4);cue(e.m,2,.4)
+  // Every roar follows its warning by the same time. A stun or another attack starts the breath again.
+  e.breath=true;e.roarAt=t+2.6;floatAt(e,'Draws a deep breath','#ffd38a',4.4);cue(e.m,2,.4)
  }
+ if(e.breath)e.breathing=t
  if(e.boss&&e.grip>1&&t>=e.roarAt){
   e.breath=false
   e.roarAt=t+11;floatAt(e,'Roar','#ffb37a',4.4);flash(e,0xff7a45,9);cue(e.m,2,.9);tremor.add(t,.4,p.x-e.x,p.z-e.z)
@@ -1239,8 +1244,14 @@ function allyAI(e,dt){
  const ranged=e.ally==='Damage'
  // Spread: hold a place of your own around the enemy. Everyone else keeps to the hero or the fight.
  if(apart&&(ranged||e.ally==='Healer')){
-  const a=j*2.1+.6,v={x:foe.x+Math.sin(a)*8,z:foe.z+Math.cos(a)*8}
-  if(allowed(v.x,v.z)&&chase(e,v,7,dt,1.2))return true
+  // The place is kept until the fight moves away from it, so nobody runs in circles.
+  const at=()=>({x:foe.x+Math.sin(e.post.a)*e.post.r,z:foe.z+Math.cos(e.post.a)*e.post.r}),fits=()=>{const v=at();return free(v.x,v.z)&&dist(v,p)<14}
+  if(e.post?.foe!==foe||!fits()){
+   const front=Math.atan2(p.x-foe.x,p.z-foe.z);let ok=false
+   for(const r of [8,6,4])for(const turn of [1.1+.45*(j>>1),.8,.4,1.6]){if(ok)break;e.post={foe,a:front+side*turn,r};ok=fits()}
+   if(!ok)e.post=null
+  }
+  if(chase(e,e.post?at():dest,e.post?7:8.4,dt,1.2))return true
  }else if(!foe||!foe.active||e.ally==='Healer'||close&&ranged&&dist(e,dest)>2.5&&dist(p,foe)<10)return chase(e,dest,8.4,dt,.6)
  if(e.ally==='Healer')return false
  if(chase(e,foe,7,dt,ranged?10:2.45))return true

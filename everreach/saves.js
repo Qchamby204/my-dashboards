@@ -46,6 +46,11 @@ export function mend(raw){
  for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}
  h.inventory=(Array.isArray(h.inventory)?h.inventory:[]).filter(goodItem).map(i=>item(i))
  for(const k of Object.keys(h.collection)){const i=item(h.collection[k]);if(i)h.collection[k]=i;else delete h.collection[k]}
+ // Relic looks once shared a key with ordinary pieces, which then replaced them.
+ for(const [k,i] of Object.entries(h.collection))if(i.relic&&!k.endsWith(i.relic)){
+  const key=k+'-'+i.relic;h.collection[key]??=i;delete h.collection[k]
+  for(const s in h.transmog)if(h.transmog[s]===k)h.transmog[s]=key
+ }
  return h
 }
 function parse(text){
