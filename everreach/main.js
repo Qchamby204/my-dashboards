@@ -451,7 +451,7 @@ function attack(source,victim,action,resolve,reach=0){
  const origin=actor.position.clone(),target=focus.position.clone()
  origin.y+=source.boss?2.18:beast?.88:1.38;target.y+=height
  const event={origin,target,focus,limbs:actor.userData.rig?.limbs,weapon:actor.userData.rig?.limbs?.[cls===3?variant&1:0]?.weapon,flight,variant:variant&1,combo,cls:beast?null:cls,hue,action,height,start,land,
-   scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.62:.43)}
+   scale:source.boss?1.43:self?1.12:.78,enemy:hostile,weak:!self,end:land+(action===2?.98:action===1?.74:.5)}
  spells.event(event)
  feel.emit('swing',{model:actor,x:source.x,z:source.z,cls:beast?null:cls,action,combo:source.combo||0,beast:!!beast,boss:!!source.boss})
  impacts.push({victim,source,event,resolve,cls:beast?null:cls,action,reach})

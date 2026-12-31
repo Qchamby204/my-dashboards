@@ -452,5 +452,5 @@ export function skillArt(p,k){
  const a=k===0?0:k===4?10:art[p.cls][p.spec||0][k<4?k-1:k-2],[i,tone]=Array.isArray(a)?a:[a]
  const at=(n,w)=>n%w*100/(w-1)+'% '+Math.floor(n/w)*100/(w-1)+'%'
  if(i<16)return 'background-position:'+at(i,4)+(tone?';filter:hue-rotate('+tone+'deg)':'')
- return 'background:url(sorcery.webp) '+at(i-16,3)+'/300%,radial-gradient(circle at 50% 42%,color-mix(in srgb,'+tone+' 58%,#100616),color-mix(in srgb,'+tone+' 20%,#04060c) 74%);background-blend-mode:screen;filter:saturate(2.3) contrast(1.2)'
+ return 'background:url(sorcery.webp) '+at(i-16,4)+'/400%,radial-gradient(circle at 50% 42%,color-mix(in srgb,'+tone+' 58%,#100616),color-mix(in srgb,'+tone+' 20%,#04060c) 74%);background-blend-mode:screen;filter:saturate(2.3) contrast(1.2)'
 }
