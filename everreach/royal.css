@@ -255,7 +255,7 @@
 #shieldTime:not(:empty){float:right;line-height:1.6;color:#9bebff;font-size:clamp(11px,1.42vh,14px);padding-right:2px;font-weight:700}
 #telegraph:not(:empty){top:auto;bottom:calc(var(--B) + 33px);width:max-content;max-width:35vw;background:linear-gradient(#721818ee,#461018f5);color:#ffe6c3;border:1px solid #ffab74;box-shadow:0 0 8px #43101094;font-size:clamp(12px,1.7vh,17px);padding:6px 13px;line-height:1.2;pointer-events:none}
 #telegraph.shelter:not(:empty){background:#0c463dee;color:#baffde;border-color:#8fffd6}
-@media(orientation:portrait){#telegraph:not(:empty){bottom:calc(155px + var(--B));max-width:90vw}}
+@media(orientation:portrait){#telegraph:not(:empty){bottom:calc(240px + var(--B));max-width:90vw}}
 @media(orientation:landscape) and (max-width:715px){#telegraph:not(:empty){max-width:32vw}}
 /* Fingers are wider than the art. Extend the reach of small controls. */
 #stick:after{content:'';position:absolute;inset:-24px;border-radius:50%}
@@ -298,3 +298,5 @@ body{-webkit-touch-callout:none}
 #game:has(#notice:not(:empty)) #toast{top:calc(22% + 104px)}
 @media(orientation:landscape) and (max-height:540px){#game:has(#notice:not(:empty)) #toast{top:calc(18% + 76px)}}
 @media(orientation:portrait){#game:has(#notice:not(:empty)) #toast{top:calc(39% + 104px)}}
+/* A warning shares its place with the use button and matters more. */
+#game:has(#telegraph:not(:empty)) #use{visibility:hidden}
