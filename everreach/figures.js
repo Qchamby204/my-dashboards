@@ -3,6 +3,7 @@
 // attack, spell, stance and idle in motion.js drives it without new clips.
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
+import {regalia} from './regalia.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
@@ -14,18 +15,19 @@ export const bodies={
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 export function bodyFor({race=0,cls=0,gear={}}){
- if(cls!==0||race!==0)return ''
+ // Everyone who fights in plate shares one body. regalia.js gives each class and set its colours.
+ if(![0,1,8].includes(cls)||race!==0)return ''
  const chest=gear.chest
  if(chest?.tier===5)return 'warrior-sunlion'
  return chest&&(chest.tier||chest.rarity>1)?'warrior-plate':'warrior-starter'
 }
 
 // The sword and shield that belong to a set, for the hands that hold them.
-export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon&&(gear.weapon.tier===5||gear.weapon.rarity===4)?'arms-sunlion':''
+export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon?.tier===5?'arms-sunlion':''
 
-export function sculpted(model,name,{size=1.2,arms='',shown=()=>true}={}){
+export function sculpted(model,name,{size=1.2,arms='',who,shown=()=>true}={}){
  const url=bodies[name];if(!url||!model?.userData.rig?.limbs)return model
- const put=asset=>{if(asset&&shown()&&!model.userData.figure)fit(model,asset,size)}
+ const put=asset=>{if(asset&&shown()&&!model.userData.figure){fit(model,asset,size);if(who)regalia(model,name,who)}}
  const now=ready(url);if(now)put(now);else request(url).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}

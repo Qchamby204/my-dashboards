@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {relics,keeperTable,trophy,relicDrop,gearPowers,piecePrice} from '../rewards.js'
 import {bounties,bountyEvent,bountyText,bountyShare} from '../bounties.js'
 import {need,keepProgress,skillNames} from '../lore.js'
-import {initGear,give,gearPanel,stats,slots} from '../gear.js'
+import {initGear,give,gearPanel,stats,slots,look} from '../gear.js'
 import {upgradeTalents,gather} from '../kit.js'
 
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
@@ -24,6 +24,11 @@ const press=gearAction=>root.onclick({target:{closest:()=>({dataset:{gearAction}
  const p=hero({level:40});const item=give(p,{relic:'pale',level:7});p.gold=5000
  gearPanel({replaceChildren(){}},p,'Gear',()=>{});press('temper');assert.equal(p.gold,5000);press('temper')
  assert.equal(item.ilvl,56);assert.equal(p.gold,3800);press('temper');press('temper');assert.equal(p.gold,3800)
+}
+{// Four matching pieces lend the weapon their look, without changing the weapon itself.
+ const p=hero({level:60}),wear=(n,tier)=>{for(const slot of slots.slice(0,n))p.gear[slot]=give(p,{slot,tier})}
+ p.gear.weapon=give(p,{slot:'weapon',rarity:3});wear(3,6);assert(!look(p).weapon.tier);wear(4,6);assert.equal(look(p).weapon.tier,6);assert(!p.gear.weapon.tier)
+ const own=give(p,{slot:'weapon',rarity:2});p.collection.mine=own;p.transmog={weapon:'mine'};assert(!look(p).weapon.tier)
 }
 {// Ten marks forge exactly the missing piece, and only for an order the hero has reached.
  const p=hero({level:60});p.marks=piecePrice+3
