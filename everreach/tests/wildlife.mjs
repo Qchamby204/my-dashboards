@@ -31,4 +31,10 @@ for(const e of list){
  g.t+=99;g.h=23;const x=e.x;step(60);assert.equal(e.x,x,e.name+' wanders at night');g.h=10
 }
 assert.equal(g.p.pets.length,8);assert(g.shown.includes('Friend to every paw'))
+// Boats keep to their stretch of channel and never meet a bridge. Footprints fill in again.
+{
+ const {Incidental}=await import('../incidental.js'),{feel}=await import('../feel.js'),scene=new T.Scene(),w=new Incidental(scene,{surface:()=>'snow'}),hero={x:-20,z:40},m={userData:{},rotation:{y:1}}
+ for(let k=0;k<9000;k++){w.update(.1,hero);for(const b of w.boats){assert(Math.abs(b.m.position.x)<9);assert(Math.abs(Math.abs(b.m.position.z)-90)>9,'a boat sails into a bridge')}}
+ for(let k=0;k<300;k++)feel.emit('step',{model:m,x:-20+k*.1,z:40,foot:k%2});w.update(.1,hero);assert(w.steps.count>50&&w.steps.count<=110);for(let k=0;k<300;k++)w.update(.1,hero);assert.equal(w.steps.count,0)
+}
 console.log('Wildlife in eight regions and eight pets passed')
