@@ -113,14 +113,15 @@
       h += loadStage(it, d);
     } else if (it.track === 'cardio') {
       h += '<div class="ff-cardio">' + cardioRows(it, d.accent) + '</div>';
+      h += noteBox(it, eid, dr);
       h += nextButton(s, dr.done);
     } else {
+      h += noteBox(it, eid, dr);
       h += nextButton(s, dr.done);
     }
     if (!paused) {
       if(!dr.skipped && !dr.done)h+='<button type="button" class="ff-link fs-skip" data-ff="omit">'+(dr.sets?.some(logged)?'Skip remaining sets':'Skip exercise')+'</button>';
-      const open = ui.note[eid] || !!dr.note;
-      h += '<details class="ff-note"' + (open ? ' open' : '') + ' data-ff-note="' + esc(eid) + '"><summary>' + (dr.note ? 'Note added' : 'Add a note') + '</summary><textarea data-act="note" data-id="' + esc(eid) + '" rows="2" placeholder="How did it go?" aria-label="Note for ' + esc(effName(it)) + '">' + esc(dr.note || '') + '</textarea></details>';
+      if (it.track === 'load' || dr.skipped) h += noteBox(it, eid, dr);
     }
     h += '</main>';
 
@@ -189,6 +190,17 @@
       '<div class="ff-ring-text"><small id="ff-rest-label">Rest</small><b class="mono" id="ff-rest-time" role="timer">0:00</b></div></div>' +
       '<div class="ff-rest-actions"><button type="button" data-ff="rest" data-d="-30" aria-label="Subtract 30 seconds">−30</button><button type="button" data-ff="rest" data-d="30" aria-label="Add 30 seconds">+30</button><button type="button" data-ff="rest-skip">Skip rest</button></div></section>';
   }
+  // Notes: always open, with the last saved note for this exercise above the box, so a
+  // note written today is there to read next time. Saved in the draft's note field as before.
+  function noteBox(it, eid, dr) {
+    const prev = typeof lastNote === 'function' ? lastNote(eid) : null;
+    let h = '<section class="ff-note" data-ff-note="' + esc(eid) + '">';
+    h += '<label class="ff-note-label" for="ff-note-' + esc(eid) + '">Notes</label>';
+    if (prev) h += '<p class="ff-note-last"><b>Last time' + (typeof daysAgo === 'function' ? ' · ' + esc(daysAgo(prev.date)) : '') + '</b>' + esc(prev.note) + '</p>';
+    h += '<textarea id="ff-note-' + esc(eid) + '" data-act="note" data-id="' + esc(eid) + '" rows="2" placeholder="How did it go? You will see this next time." aria-label="Notes for ' + esc(effName(it)) + '">' + esc(dr.note || '') + '</textarea></section>';
+    return h;
+  }
+
   function nextButton(s, done) {
     if (!s) return '';
     const last = s.i === s.items.length - 1;
@@ -349,6 +361,7 @@
     const top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
     root.style.setProperty('--ff-vv-top', Math.round(top) + 'px');
     root.style.setProperty('--ff-vv-h', Math.round(h) + 'px');
+    root.style.setProperty('--ff-full-h', Math.round(Math.max(window.innerHeight || 0, h)) + 'px');
   }
   function pinPage(on) {
     const b = document.body.style;
@@ -359,11 +372,12 @@
     } else if (!on && pinnedAt !== null) {
       const y = pinnedAt; pinnedAt = null;
       b.position = b.top = b.left = b.right = b.width = '';
-      root.style.removeProperty?.('--ff-vv-top'); root.style.removeProperty?.('--ff-vv-h');
+      root.style.removeProperty?.('--ff-vv-top'); root.style.removeProperty?.('--ff-vv-h'); root.style.removeProperty?.('--ff-full-h');
       window.scrollTo(0, y);
     }
   }
   if (vv) { vv.addEventListener('resize', fitScreen); vv.addEventListener('scroll', fitScreen); }
+  window.addEventListener('scroll', fitScreen, {passive: true});
   app.addEventListener('focusin', ev => {
     const field = ev.target.closest?.('.forge-focus :is(input,textarea)');
     if (!field) return;
