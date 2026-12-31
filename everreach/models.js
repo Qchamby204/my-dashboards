@@ -2,6 +2,7 @@
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
 import * as T from './three.js';
+import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
 import {briarwolf,cairnmaw} from './creatures.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
@@ -234,7 +235,10 @@ function part(parent,name,x=0,y=0,z=0){
     const mesh=new T.Mesh(g,name==='wing'||name==='cape'?fabricMat:mat);mesh.castShadow=true;mesh.receiveShadow=true;node.add(mesh);
     // None of the arrays or primitive builders are kept by the finished node.
   }
-  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch};
+  // Name the vertices a builder adds, so that a face can move them later.
+  const marks=[];
+  function mark(kind,side,build){const from=xyz.length/3;build();marks.push([kind,side,from,xyz.length/3])}
+  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch,mark,marks};
 }
 // Plate for the front line, hide for scouts, woven cloth for casters.
 const cut=[METAL,METAL,HIDE,HIDE,CLOTH,CLOTH,CLOTH,HIDE,[.5,0,.1]];
@@ -256,7 +260,7 @@ function style(cls,item){
   return [main,weave,trim,inset,0,r,plain];
 }
 function sculptFace(p,race,cls,simple){
-  const [skin,hair,eye]=tones[race],{oval,patch,sweep,spike,gem,loft}=p;
+  const [skin,hair,eye]=tones[race],{oval,patch,sweep,spike,gem,loft,mark}=p;
   const graceful=[1,2,7,8].includes(race),pointed=graceful||race===4;
   const broad=[3,4,6].includes(race),glowing=[2,5,6,7,8].includes(race);
   const tint=shade(skin),shadow=shade(skin,.57),blush=shade(skin).lerp(shade('#a83035'),.166);
@@ -335,8 +339,8 @@ function sculptFace(p,race,cls,simple){
       const y=center+(2*v-1)*(.001+h+(layer? .005:0))+.004*bulge+(layer? .002:0);
       return land(x,y,.008+.013*bulge*(1-.73*(v*2-1)**2)+(layer?0:.005));
     };
-    patch(8,3,(u,v)=>eyelid(u,v,1),shade(ink,.46));
-    patch(8,4,(u,v)=>eyelid(u,v,0),(u,v)=>shade(glowing?eye:'#f3e4d7',(glowing?2.1:1)*(.94-.44*v+.27*Math.sin(PI*u))));
+    mark('eye',s,()=>{patch(8,3,(u,v)=>eyelid(u,v,1),shade(ink,.46));
+    patch(8,4,(u,v)=>eyelid(u,v,0),(u,v)=>shade(glowing?eye:'#f3e4d7',(glowing?2.1:1)*(.94-.44*v+.27*Math.sin(PI*u))))});
     const eyeX=.088*s;
     function disc(radius,z,tint){
       patch(10,1,(u,v)=>{
@@ -344,14 +348,15 @@ function sculptFace(p,race,cls,simple){
         return land(eyeX+r*Math.sin(a),eyeY+.002+r*Math.cos(a),z-.009*v);
       },tint,true);
     }
+    mark('iris',s,()=>{
     if(!glowing){
       disc(.018,.038,shade(ink,.47));disc(.015,.041,shade(eye,.482));disc(.01,.045,ink);
     }else disc(.017,.037,shade(eye,2.492));
-    gem(...land(eyeX-.006,.028,.046),.005,.006,'#fffdf0',.003);
+    gem(...land(eyeX-.006,.028,.046),.005,.006,'#fffdf0',.003)});
     const brow=shade(hair,race===1? .217:race===2? .14:.355);
     const stroke=(path,col,thick=0)=>sweep(path.map(([x,y,r])=>[...land(s*x,y,.009+thick),r,r*.67]),col,6);
-    stroke([[.016,.057,.002],[.049,.063,.016],[.091,.078,.018],[.14,.079,.013],[.181,.066,0]],brow);
-    stroke([[.025,.072,0],[.081,.09,.004],[.134,.09,.003],[.179,.069,0]],shade(hair,.739));
+    mark('brow',s,()=>{stroke([[.016,.057,.002],[.049,.063,.016],[.091,.078,.018],[.14,.079,.013],[.181,.066,0]],brow);
+    stroke([[.025,.072,0],[.081,.09,.004],[.134,.09,.003],[.179,.069,0]],shade(hair,.739))});
     stroke([[.054,-.003,0],[.096,-.009,.003],[.139,-.002,0]],shade(skin,.6));
     if(graceful)stroke([[.098,.037,0],[.128,.039,.004],[.169,.057,0]],ink,.006);
     if([2,8].includes(race)){
@@ -385,9 +390,9 @@ function sculptFace(p,race,cls,simple){
     const t=u*2-1,h=.046+Math.cos(t*PI*.5);
     return land(.077*t,cupid(t)+h*(down+(up-down)*v),z+.007*h*Math.sin(PI*v));
   },col);
-  lip(.008,-.014,.006,lips);
+  mark('lips',0,()=>{lip(.008,-.014,.006,lips);
   lip(.0025,-.003,.014,shade(lips,.196));
-  if(graceful)lip(-.006,-.011,.012,shade(lips,1.45));
+  if(graceful)lip(-.006,-.011,.012,shade(lips,1.45))});
 }
 // A smooth bundle of locks or a thick tuft of fur. The profile is flatter
 // toward the tip, with broad painted streaks following its local tangent.
@@ -1062,6 +1067,7 @@ export function makeHero({race=0,cls=0,gear={},simple=false}={}){
   const head=part(b.node,'head',0,.927,.017);
   head.node.scale.set(.792,.707,.801);
   mask(head,race,cls,gear,simple);head.finish();
+  const face=simple?null:faceOf(head.node.children.find(n=>n.isMesh),head.marks);
   const back=part(b.node,'cape',0,.626,-.224);
   const [bm,bc,be,bg,bt,br]=style(cls,gear.back);
   const len=gear.back?[1.145,1.25,.942,.987,1.16,1.22,1.239,1.02,1.118][cls]:cls===3||cls===2? .823:.974;
@@ -1139,7 +1145,7 @@ export function makeHero({race=0,cls=0,gear={},simple=false}={}){
   if([1,2,8].includes(race))rig.scale.set(.929,1.025,.964);
   rig.scale.x*=.835;rig.scale.z*=.866;
   if(race===3)head.node.scale.multiplyScalar(1.131);
-  Object.defineProperty(root.userData,'rig',{value:{rig,cls,body:b.node,head:head.node,cape:back.node,cloth,charms,limbs}});
+  Object.defineProperty(root.userData,'rig',{value:{rig,cls,body:b.node,head:head.node,cape:back.node,cloth,charms,limbs,face}});
   animateModel(root,0,false,0);
   settle(root,simple?.5:.64);
   struck(root);

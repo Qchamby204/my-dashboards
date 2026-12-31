@@ -3,6 +3,7 @@
 import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
 import {animateModel} from './models.js'
 import {feel} from './feel.js'
+import {express} from './expression.js'
 
 const {sin,cos,acos,atan2,hypot,min,max,PI}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
@@ -527,6 +528,8 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   const reacting=hit>0&&hit<1&&death<=0
   if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
   const stance=death>0?null:model.userData.stance
+  if(f.face)express(f.face,time,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
+    pain:reacting?hit:0,death,effort:extra.roll>0?1:0})
   if(!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)){layered.delete(f);return}
   layered.add(f)
   if(death>0)fall(f,clamp(death),variant)
