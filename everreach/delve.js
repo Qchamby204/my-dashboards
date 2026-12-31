@@ -243,7 +243,7 @@ for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)
   if(i===1)o.part.scale.set(3.6,2.4,3.6)
   if(plan.turn){
    const beam=new T.Mesh(new T.BoxGeometry(.16,.16,1),new T.MeshBasicMaterial({color:0xa8ecff,transparent:true,opacity:.75,depthWrite:false,blending:T.AdditiveBlending}));beam.name='beam';scene.add(beam);o.beam=beam
-   o.want=n===2?PI:extra;o.steps=1+(n*2+1)%3;o.face=o.want+o.steps*PI/2;o.shown=o.face
+   o.want=extra;o.steps=1+(n*2+1)%3;o.face=o.want+o.steps*PI/2;o.shown=o.face
   }
   return o
  })
@@ -346,6 +346,8 @@ export function buildDelve(scene,g,i,{deep=false}={}){
   const inX=art.gw?hx:hx-13.4,inZ=art.gw?hz+13.4:hz
   if(gap(p,centre)>14.8){p.x=inX;p.z=inZ}
   for(const f of g.friends()){f.x=p.x+(f.pet?1.3:-1.3);f.z=p.z+(art.gw?.6:0)}
+  // Whoever is left outside the closed gate is out of the fight.
+  for(const f of g.foes())if(f.enemy&&f!==e&&!f.wait&&!clear(p,f))g.sweep(f)
   g.play('rumble',{x:art.gx,z:art.gz});stance('roar',2.2)
   const a=atan2(p.x-e.x,p.z-e.z),r=innerWidth<innerHeight?8.8:7.8;let roared=false
   cine={len:g.reduced?1.6:2.9,start:time,letter:true,update(q,s){
