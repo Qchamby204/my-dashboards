@@ -1422,6 +1422,7 @@ function drawResource(){
 // Companions and anyone under protection. A healer taps a name to choose who is mended first.
 let partyText=''
 // The left column stacks from the objective down, so no card ever covers another.
+let taskBox=null
 function stackCards(){
  let above=$('#objective')
  if(!above?.offsetHeight||run?.crawl?.cine){$('#notice').style.top='';return}
@@ -1444,8 +1445,10 @@ function stackCards(){
   el.style.left=el.style.right=''
   if(tight){el.classList.remove('trio');el.style[side]=beside+'px';el.style.top=innerHeight-34-n*row+'px'}
  }
- // Upright, the chapter banner sits under that column.
- const banner=$('#notice'),foot=above.offsetTop+above.offsetHeight+10
+ // The objective's marker keeps off its own card.
+ const card=$('#objective');taskBox=[card.offsetLeft,card.offsetTop,card.offsetLeft+card.offsetWidth,card.offsetTop+card.offsetHeight]
+ // Upright, the chapter banner sits under that column, and under the buttons where the screen is narrow.
+ const banner=$('#notice'),foot=Math.max(above.offsetTop+above.offsetHeight,innerWidth<480?$('#shortcuts')?.getBoundingClientRect?.().bottom||0:0)+10
  banner.style.top=innerHeight>innerWidth&&foot>innerHeight*.39&&!held()&&!run?.crawl?.cine?foot+'px':''
 }
 function tickParty(){
@@ -1553,6 +1556,9 @@ function wayfind(){
  el.hidden=!on;if(!on)return null
  vec.set(goal.x,ground(goal.x,goal.z)+3.2,goal.z).applyMatrix4(camera.matrixWorldInverse)
  const at=bearing(vec,camera.aspect,camera.fov,innerWidth,innerHeight)
+ // It drops just below the objective card instead of printing over it.
+ const rise=at.edge?20:40
+ if(taskBox&&at.x>taskBox[0]-16&&at.x<taskBox[2]+16&&at.y>taskBox[1]&&at.y-rise<taskBox[3])at.y=taskBox[3]+rise+4
  el.style.transform='translate('+Math.round(at.x)+'px,'+Math.round(at.y)+'px) translate(-50%,'+(at.edge?-50:-100)+'%)'
  el.classList.toggle('afar',at.edge);el.lastElementChild.style.transform='rotate('+(at.edge?at.turn:Math.PI/2)+'rad)'
  text('#way span',Math.round(d)+' m');return at
@@ -1655,7 +1661,7 @@ function stepPlay(dt){
   if(e.m.userData.meet&&met!==frame&&e.m.userData.meet(quality>0&&dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.face!=null&&!e.look){e.m.rotation.y=e.face;animateActor(e.m,walk,e.v)}
-  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
+  else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||e.folk&&living.fest||e.seat||frame%2===0)){animateActor(e.m,walk,e.v,e.down?cl((t-e.fell)/.9,0,1):0);if(e.folk&&!e.prop)living.pose(e,t)}
  }
  if(t>aggro&&p.hp<st.maxHp&&t>healTime){healTime=t+1;heal(st.maxHp*.06,false)}
  if(t>saveTimer){saveTimer=t+6;save();if(!run&&t>aggro)turnPage()}
