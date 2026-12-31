@@ -5,6 +5,7 @@ import {buildGate,buildLair} from './gates.js';
 import {wonders,buildWonder,wonderAt,LEVEL,SLOPE} from './wonders.js';
 import {dayTint,nightGlow} from './light.js';
 import {makeSea,makeFalls} from './water.js';
+import {makePeaks} from './peaks.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -1116,28 +1117,14 @@ export function buildWorld(scene){
 
   // A broken ridge on each side of the northern pass, with a colour break
   // halfway up the rock face. Its lower slopes are part of the walkable land.
-  function mountain(x,y,z,w,h,tone,snow){
-    select(x,z);
-    // Each spur has its own height and snow line. A single lifted summit
-    // avoids the pinched, identical silhouettes of regular geometric cones.
-    const n=w<17?9:13,phase=range(0,TAU),dx=range(-.39,.39)*w,dz=range(-.19,.19)*w;
-    const head=[x+dx,y+h,z+dz],ridge=[];
-    for(let j=0;j<n;j++){
-      const a=phase+TAU*j/n,si=sin(a),co=cos(a),f=range(.67,1.18);
-      const at=(r,t,a=0)=>[x+t*dx+(si*r+co*a)*w*f,y+h*t,z+t*dz+(co*r-si*a)*w*f*.75];
-      let top=range(.54,.81),shade=.84-.4*si-.18*co;
-      ridge.push({bottom:at(1.15,-.19),mid:at(.68,range(.23,.43),range(-.1,.1)),top:at(.74*(1-top)+.11,top,.055),
-        tip:at(range(.063,.199),range(.863,.939),-.034),shade});
-    }
-    for(let i=0;i<n;i++){
-      let A=ridge[i],B=ridge[(i+1)%n],l=A.shade*(i%2?.94:1.13);
-      const faceTone=snow?0xe8f7ff:mix(tone,0xb7d5f2,.22);
-      face(A.bottom,B.bottom,B.mid,A.mid,tone,0,l*.29,l*.78);
-      face(A.mid,B.mid,B.top,A.top,tone,0,l*.711,l);
-      tri(A.top,B.top,A.tip,faceTone,0,l*.7,l*.785,l);
-      tri(A.tip,B.top,B.tip,faceTone,0,l,l*.73,l*.964);
-      tri(A.tip,B.tip,head,faceTone,0,l*.936,l*1.17,l*1.2);
-    }
+  const peaks=[];
+  function mountain(x,y,z,w,h,tone,snow,near){
+    // The shape has draws of its own, and the count taken here is fixed, so
+    // changing a mountain never moves anything else in the world.
+    let own=1+floor(rnd()*2147483000);
+    for(let j=(w<17?9:13)*6+2;j>0;j--)rnd();
+    peaks.push({x,y,z,w,h,snow,near:near!==undefined,tone:col(tone),foot:near===undefined?mix(tone,0x6d8f86,.5):col(palette[near][0]),
+      rnd:()=>(own=own*48271%2147483647)/2147483647});
   }
   for(let i=0;i<83;i++){
     let x=range(-406,406),z=(i%2===0?1:-1)*range(198,245);
@@ -1151,7 +1138,7 @@ export function buildWorld(scene){
         let x=cx+d*range(28,68),z=cz-(k===0||k===1||k===6||k===7?range(92,102):range(102,132));
         if(shore(x,z)<6&&abs(z)<180)continue;
         let w=range(7.65,15.5),h=range(12,34);
-        mountain(x,height(x,z)-4.5,z,w,h,p[4],k===0||k===2||k===7);
+        mountain(x,height(x,z)-4.5,z,w,h,p[4],k===0||k===2||k===7,k);
         if(abs(z)<174)block(x,z,w*.64);
       }
     }
@@ -1278,6 +1265,7 @@ export function buildWorld(scene){
     sectors.delete(id);
   }
   sectors.clear();
+  makePeaks(scene,peaks,sunDir,clearView);
   const seaTime=makeSea(scene,height),fallTime=makeFalls(scene,pools.map(([x,z],k)=>({x,z,y:SPRING[k],lip:2.362})));
   // Amber glass and firelit window bloom share one draw. Each billboard
   // sits just in front of its source, still depth tested against foreground.
@@ -1370,48 +1358,6 @@ export function buildWorld(scene){
     wingBuffer.needsUpdate=true;
     birds.material.color.setRGB(dayTint.x,dayTint.y,dayTint.z);
   }
-  // The same point stream carries each region's airborne particles. Use
-  // stable world-space seeds so the flakes don't pan with the camera.
-  const motes=new T.BufferGeometry(),positions=new Float32Array(380*3);
-  for(let j=0;j<positions.length;j+=3){
-    positions[j]=range(-14,14);positions[j+1]=range(0,10);positions[j+2]=range(-14,14);
-  }
-  const seeds=positions.slice()
-  motes.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));
-  const pollen=new T.Points(motes,new T.PointsMaterial({color:0xffed92,size:.075,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}));
-  pollen.material.onBeforeCompile=shader=>{
-    shader.vertexShader=shader.vertexShader
-      .replace('#include <logdepthbuf_vertex>', 'gl_PointSize=clamp(gl_PointSize,1.,7.);\n#include <logdepthbuf_vertex>');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `
-      vec2 local=gl_PointCoord*2.-1.;
-      diffuseColor.a*=1.-smoothstep(.06,.99,dot(local,local));
-      #include <opaque_fragment>`);
-  }
-  pollen.frustumCulled=false;scene.add(pollen);
-  // Count, tint, size, vertical speed and gust speed.
-  const air=[
-    [62,0xffed92,.064,.11,.17],[84,0xffab4f,.076,-.37,.63],
-    [380,0xcfefff,.104,-1.11,.53],[119,0x9b85ff,.084,.27,-.08],
-    [85,0xffde8a,.058,-.09,1.01],[80,0x58ffac,.062,.14,.13],
-    [148,0xff6325,.09,.88,.46],[76,0xffef99,.073,.23,.22]
-  ]
-  function weather(time,x,z,quality){
-    const index=zoneAt(x,z),[amount,tint,size,speed,breeze]=air[index]
-    const total=Math.round(amount*(quality===0?.38:quality===1?.76:1))
-    pollen.material.color.setHex(tint);pollen.material.size=size
-    motes.setDrawRange(0,total)
-    const surface=height(x,z)
-    for(let j=0;j<total*3;j+=3){
-      const f=time*(1+.36*seeds[j+1]/10)
-      const X=seeds[j]+f*breeze+.56*sin(.94*f+j)
-      const Y=seeds[j+1]+f*speed+.28*cos(.8*f-j)
-      const Z=seeds[j+2]-.37*f*breeze+.31*cos(1.3*f+j)
-      positions[j]=X+28*Math.round((x-X)/28)
-      positions[j+1]=surface+Y-10*Math.floor(Y/10)-.4
-      positions[j+2]=Z+28*Math.round((z-Z)/28)
-    }
-    motes.attributes.position.needsUpdate=true
-  }
   function stepWorld(time,camera,quality=1){
     const {x,z}=camera.position;
     sky.position.copy(camera.position);
@@ -1446,7 +1392,6 @@ export function buildWorld(scene){
     }
     soar(time,x,z);
     sunlight(time,x,z);
-    weather(time,x,z,quality)
   }
   stepWorld.lamps=lamplight;
   return stepWorld;

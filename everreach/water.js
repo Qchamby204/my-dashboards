@@ -113,11 +113,11 @@ export function makeFalls(scene,springs){
     // A sheet of falling water. Strokes stretch as they speed up.
     float v=sqrt(st.y+.012)*vh.w*.115,run=v-t*.44,s=vh.x*.37;
     float n=texture2D(strokes,vec2(st.x*.16+s,run*.34)).g,a=texture2D(strokes,vec2(st.x*.42+s+n*.06,run*.42)).r,b=texture2D(strokes,vec2(st.x*.9-s+n*.05,run*.8+s)).g;
-    float side=abs(st.x),fray=side+(n-.5)*.95+(b-.5)*.5;
-    alpha=1.-smoothstep(.78,.90,fray);if(vh.x>2.5)alpha*=smoothstep(.50,.62,b+n*.35-.12);
+    float side=abs(st.x),fray=side+(n-.5)*1.5+(b-.5)*.6+.08;
+    alpha=1.-smoothstep(.78,.90,fray);if(vh.x>2.5)alpha*=smoothstep(.58,.68,b+n*.35-.12);
     float body=smoothstep(.30,.72,n+(b-.5)*.6);
     c=mix(vd,vb,body);c=mix(c,vb*1.22+.05,smoothstep(.56,.74,b)*.7);
-    float white=smoothstep(.62,.72,b*.66+n*.44)*(vh.x>2.5?.55:.8)+(1.-smoothstep(.0,.11,a))*.3+smoothstep(.66,.82,fray)*.4;
+    float white=smoothstep(.66,.75,b*.66+n*.44)*(vh.x>2.5?.55:.8)+(1.-smoothstep(.0,.11,a))*.3+smoothstep(.66,.82,fray)*.4;
     white+=smoothstep(.80,1.,st.y+(n-.5)*.22)*.9+(1.-smoothstep(.0,.05,st.y+(n-.5)*.03))*.45;
     if(vh.x<1.5){c*=.72;white*=.5;}
     c=mix(c,vf,clamp(white,0.,1.));
