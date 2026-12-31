@@ -116,6 +116,16 @@ player(0,1)
  const at=rollAt;dodge();assert.equal(rollAt,at)
  damage(wolf,5);assert(p.hp<hp)
  t+=5
+ // A skill lost to a roll is ready again, and one asked for mid-roll follows it.
+ p.level=60;p.hp=st.maxHp;wolf.hp=wolf.max=1e6;p.x=wolf.x+2;p.z=wolf.z;select(wolf);castLock=0;cooldown.fill(0)
+ cast(1);assert(cooldown[1]>t);rollAt=-9;dodge();assert.equal(cooldown[1],0)
+ p.x=wolf.x+2;p.z=wolf.z;cast(1);assert.equal(cooldown[1],0);assert.equal(rollCast,1)
+ for(let i=0;i<40&&t-rollAt<rollTime;i++){step();p.x=wolf.x+2;p.z=wolf.z}
+ step();assert.equal(rollCast,0);assert(cooldown[1]>t)
+ // A heavy blow never knocks its victim out of the hero's reach.
+ select(null);impacts.length=shoves.length=0;p.x=wolf.x+2.8;p.z=wolf.z
+ attack(p,wolf,2,()=>{});for(let i=0;i<60;i++){t+=1/60;advanceCombat()}
+ assert(dist(p,wolf)<=range());impacts.length=shoves.length=0;t+=5
  // Three basic swings chain and the counter stays out of the save.
  const chain=[0,1,2,3].map(()=>{attack(p,wolf,0,()=>{});t+=1.4;impacts.length=0;return p.combo})
  assert.deepEqual(chain,[0,1,2,0]);assert(!('combo' in JSON.parse(JSON.stringify(p))))

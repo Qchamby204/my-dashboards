@@ -2,8 +2,10 @@
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
 import * as T from './three.js';
+import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
 import {briarwolf,cairnmaw} from './creatures.js';
+import {dress,trades} from './villagers.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
 
 const tones = [
@@ -234,7 +236,10 @@ function part(parent,name,x=0,y=0,z=0){
     const mesh=new T.Mesh(g,name==='wing'||name==='cape'?fabricMat:mat);mesh.castShadow=true;mesh.receiveShadow=true;node.add(mesh);
     // None of the arrays or primitive builders are kept by the finished node.
   }
-  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch};
+  // Name the vertices a builder adds, so that a face can move them later.
+  const marks=[];
+  function mark(kind,side,build){const from=xyz.length/3;build();marks.push([kind,side,from,xyz.length/3])}
+  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch,mark,marks};
 }
 // Plate for the front line, hide for scouts, woven cloth for casters.
 const cut=[METAL,METAL,HIDE,HIDE,CLOTH,CLOTH,CLOTH,HIDE,[.5,0,.1]];
@@ -256,7 +261,7 @@ function style(cls,item){
   return [main,weave,trim,inset,0,r,plain];
 }
 function sculptFace(p,race,cls,simple){
-  const [skin,hair,eye]=tones[race],{oval,patch,sweep,spike,gem,loft}=p;
+  const [skin,hair,eye]=tones[race],{oval,patch,sweep,spike,gem,loft,mark}=p;
   const graceful=[1,2,7,8].includes(race),pointed=graceful||race===4;
   const broad=[3,4,6].includes(race),glowing=[2,5,6,7,8].includes(race);
   const tint=shade(skin),shadow=shade(skin,.57),blush=shade(skin).lerp(shade('#a83035'),.166);
@@ -335,8 +340,8 @@ function sculptFace(p,race,cls,simple){
       const y=center+(2*v-1)*(.001+h+(layer? .005:0))+.004*bulge+(layer? .002:0);
       return land(x,y,.008+.013*bulge*(1-.73*(v*2-1)**2)+(layer?0:.005));
     };
-    patch(8,3,(u,v)=>eyelid(u,v,1),shade(ink,.46));
-    patch(8,4,(u,v)=>eyelid(u,v,0),(u,v)=>shade(glowing?eye:'#f3e4d7',(glowing?2.1:1)*(.94-.44*v+.27*Math.sin(PI*u))));
+    mark('eye',s,()=>{patch(8,3,(u,v)=>eyelid(u,v,1),shade(ink,.46));
+    patch(8,4,(u,v)=>eyelid(u,v,0),(u,v)=>shade(glowing?eye:'#f3e4d7',(glowing?2.1:1)*(.94-.44*v+.27*Math.sin(PI*u))))});
     const eyeX=.088*s;
     function disc(radius,z,tint){
       patch(10,1,(u,v)=>{
@@ -344,14 +349,15 @@ function sculptFace(p,race,cls,simple){
         return land(eyeX+r*Math.sin(a),eyeY+.002+r*Math.cos(a),z-.009*v);
       },tint,true);
     }
+    mark('iris',s,()=>{
     if(!glowing){
       disc(.018,.038,shade(ink,.47));disc(.015,.041,shade(eye,.482));disc(.01,.045,ink);
     }else disc(.017,.037,shade(eye,2.492));
-    gem(...land(eyeX-.006,.028,.046),.005,.006,'#fffdf0',.003);
+    gem(...land(eyeX-.006,.028,.046),.005,.006,'#fffdf0',.003)});
     const brow=shade(hair,race===1? .217:race===2? .14:.355);
     const stroke=(path,col,thick=0)=>sweep(path.map(([x,y,r])=>[...land(s*x,y,.009+thick),r,r*.67]),col,6);
-    stroke([[.016,.057,.002],[.049,.063,.016],[.091,.078,.018],[.14,.079,.013],[.181,.066,0]],brow);
-    stroke([[.025,.072,0],[.081,.09,.004],[.134,.09,.003],[.179,.069,0]],shade(hair,.739));
+    mark('brow',s,()=>{stroke([[.016,.057,.002],[.049,.063,.016],[.091,.078,.018],[.14,.079,.013],[.181,.066,0]],brow);
+    stroke([[.025,.072,0],[.081,.09,.004],[.134,.09,.003],[.179,.069,0]],shade(hair,.739))});
     stroke([[.054,-.003,0],[.096,-.009,.003],[.139,-.002,0]],shade(skin,.6));
     if(graceful)stroke([[.098,.037,0],[.128,.039,.004],[.169,.057,0]],ink,.006);
     if([2,8].includes(race)){
@@ -385,9 +391,9 @@ function sculptFace(p,race,cls,simple){
     const t=u*2-1,h=.046+Math.cos(t*PI*.5);
     return land(.077*t,cupid(t)+h*(down+(up-down)*v),z+.007*h*Math.sin(PI*v));
   },col);
-  lip(.008,-.014,.006,lips);
+  mark('lips',0,()=>{lip(.008,-.014,.006,lips);
   lip(.0025,-.003,.014,shade(lips,.196));
-  if(graceful)lip(-.006,-.011,.012,shade(lips,1.45));
+  if(graceful)lip(-.006,-.011,.012,shade(lips,1.45))});
 }
 // A smooth bundle of locks or a thick tuft of fur. The profile is flatter
 // toward the tip, with broad painted streaks following its local tangent.
@@ -897,8 +903,54 @@ function makeLeg(root,cls,gear,s,simple){
   return {leg:a.node,shin:simple?null:b.node,ankle};
 }
 
-export function makeHero({race=0,cls=0,gear={},simple=false}={}){
+// A figure seen across the square has a plain head. Step close and a full,
+// living face takes its place, built once and kept.
+function acquaint(root,f,sculpt){
+  const plain=f.head.children.filter(n=>n.isMesh);
+  let fine=null,near=false;
+  root.userData.meet=close=>{
+    if(close===near)return false;
+    near=close;let built=false;
+    if(close&&!fine){
+      f.head.userData.detail=2;
+      const p=part(f.head,'face');sculpt(p);p.finish();
+      fine=p.node;built=true;
+      settle(fine,.5);
+      f.portrait=faceOf(fine.children.find(n=>n.isMesh),p.marks);
+      struck(root);
+    }
+    if(fine)fine.visible=close;
+    for(const n of plain)n.visible=!close;
+    f.face=close?f.portrait:null;
+    return built;
+  };
+}
+function proportion(rig,head,race){
+  if(race===3)rig.scale.set(1.13,.818,1.1);
+  if(race===4||race===6)rig.scale.set(1.15,1.067,1.125);
+  if([1,2,8].includes(race))rig.scale.set(.929,1.025,.964);
+  rig.scale.x*=.835;rig.scale.z*=.866;
+  if(race===3)head.scale.multiplyScalar(1.131);
+}
+function makeVillager(race,trade){
+  const root=new T.Group(),rig=new T.Group(),cls=trade==='scribe'||trade==='keeper'?6:0;root.add(rig);
+  rig.userData.cls=cls;
+  const {body,cape,limbs,top}=dress({part,lock},rig,trade,shade(tones[race][0]),shade(tones[race][1]));
+  body.userData.detail=0;
+  const head=part(body,'head',0,.935,.012),covered=!['scribe','herbalist','smith','lenser'].includes(trade);
+  sculptFace(head,race,cls,true);coif(head,race,cls,true,covered,gold);top(head,false);head.finish();
+  proportion(rig,head.node,race);
+  const f={rig,cls,body,head:head.node,cape,limbs,trade};
+  Object.defineProperty(root.userData,'rig',{value:f});
+  animateModel(root,0,false,0);
+  settle(root,.56);struck(root);
+  acquaint(root,f,p=>{sculptFace(p,race,cls,false);coif(p,race,cls,false,covered,gold);top(p,true)});
+  return root;
+}
+
+export function makeHero({race=0,cls=0,gear={},simple=false,trade=''}={}){
   race=Math.min(8,Math.max(0,race|0));cls=Math.min(8,Math.max(0,cls|0));
+  if(trades.includes(trade))return makeVillager(race,trade);
   const root=new T.Group(),rig=new T.Group();root.add(rig);
   rig.userData.detail=simple?0:2;
   rig.userData.cls=cls;
@@ -1062,6 +1114,7 @@ export function makeHero({race=0,cls=0,gear={},simple=false}={}){
   const head=part(b.node,'head',0,.927,.017);
   head.node.scale.set(.792,.707,.801);
   mask(head,race,cls,gear,simple);head.finish();
+  const face=simple?null:faceOf(head.node.children.find(n=>n.isMesh),head.marks);
   const back=part(b.node,'cape',0,.626,-.224);
   const [bm,bc,be,bg,bt,br]=style(cls,gear.back);
   const len=gear.back?[1.145,1.25,.942,.987,1.16,1.22,1.239,1.02,1.118][cls]:cls===3||cls===2? .823:.974;
@@ -1134,15 +1187,12 @@ export function makeHero({race=0,cls=0,gear={},simple=false}={}){
   }
   const banner=gear.back,charms=simple||!banner?null:banner.look==='shardclasp'||banner.shards!=null?backOf(part,b.node,0,[],Math.max(1,Math.min(8,banner.shards||1))):bt?backOf(part,b.node,bt,[bm,bc,be,dye(bg,GLOW)]):null;
   const limbs=signs.map(s=>({...makeLeg(rig,cls,gear,s,simple),...makeArm(b.node,cls,gear,s,simple)}));
-  if(race===3)rig.scale.set(1.13,.818,1.1);
-  if(race===4||race===6)rig.scale.set(1.15,1.067,1.125);
-  if([1,2,8].includes(race))rig.scale.set(.929,1.025,.964);
-  rig.scale.x*=.835;rig.scale.z*=.866;
-  if(race===3)head.node.scale.multiplyScalar(1.131);
-  Object.defineProperty(root.userData,'rig',{value:{rig,cls,body:b.node,head:head.node,cape:back.node,cloth,charms,limbs}});
+  proportion(rig,head.node,race);
+  Object.defineProperty(root.userData,'rig',{value:{rig,cls,body:b.node,head:head.node,cape:back.node,cloth,charms,limbs,face}});
   animateModel(root,0,false,0);
   settle(root,simple?.5:.64);
   struck(root);
+  if(simple)acquaint(root,root.userData.rig,p=>mask(p,race,cls,gear,false));
   return root;
 }
 
@@ -1411,6 +1461,8 @@ export function makeBeast(kind=0,region=0,boss=false,name=''){
   };
   const root=copy(mould.root),f={};
   for(const [k,v] of Object.entries(mould.rig))f[k]=Array.isArray(v)?v.map(n=>n.isObject3D?twin.get(n):Object.fromEntries(Object.entries(n).map(([a,b])=>[a,twin.get(b)]))):v?.isObject3D?twin.get(v):v;
+  // The mould has already been posed. Each animal keeps its own stride.
+  for(const k of ['flow','lastTime','gait','beat'])delete f[k];
   Object.defineProperty(root.userData,'rig',{value:f});
   animateModel(root,0,false,0);
   struck(root);

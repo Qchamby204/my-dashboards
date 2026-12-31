@@ -1,7 +1,7 @@
 // A world that carries on without the hero. Townsfolk keep hours, a pedlar and
 // six adventurers walk the roads, and trouble finds travellers near the player.
 import {centres,allowed,road,height,block} from './world.js'
-import {props,lantern,hammer,broom,basket,pack} from './props.js'
+import {props,lantern,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
 import {people,remarks,rovers,pedlar} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
@@ -41,6 +41,8 @@ function route(){
  return circuit
 }
 const eventNames={ambush:'Caravan under attack',star:'A star has fallen',lost:'Lost on the road',frenzy:'Frenzied beast',wisp:'A light in the dark',duel:'A friendly challenge'}
+
+const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','lenser']
 
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
@@ -84,15 +86,17 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{}}),{limbs,body}=m.userData.rig
-  for(const l of limbs)if(l.weapon)l.weapon.visible=e.folk==='guard'
-  const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
+  const m=makeHero({race:e.race,trade:{smith:'smith',guard:'warden',keeper:'baker',child:e.i%2?'farmer':'courier',pedlar:'drover',seller:sellers[e.i],stranded:any(['farmer','scribe','baker'])}[e.folk]||'farmer'}),{limbs,body}=m.userData.rig
+  // Trade tools come with the clothes. Some hands need something else, or nothing.
+  if(['keeper','child','pedlar','stranded'].includes(e.folk)||e.folk==='seller'&&!['baker','herbalist'].includes(sellers[e.i]))for(const l of limbs)if(l.weapon)l.weapon.visible=false
+  const hold=(thing,hand=0,y=-.55,z=.16)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
-  if(e.folk==='smith')hold(hammer())
   if(e.folk==='keeper')hold(broom())
-  if(e.folk==='seller')hold(basket(),1)
-  if(e.folk==='guard'){for(const l of limbs.slice(1))if(l.weapon)l.weapon.visible=false;m.userData.lantern=hold(lantern(),1);m.userData.lantern.visible=this.g.night()>.35}
-  if(e.folk==='pedlar'){const b=pack();body.add(b);const l=hold(lantern(),1);l.visible=this.g.night()>.35;m.userData.lantern=l}
+  if(e.folk==='seller'&&sellers[e.i]!=='herbalist')hold(basket(),1)
+  if(e.folk==='guard'||e.folk==='pedlar'){
+   const l=m.userData.lantern=hold(lantern(),1);l.visible=this.g.night()>.35
+   if(e.folk==='pedlar')body.add(pack())
+  }
   return m
  }
  goalFor(e){
