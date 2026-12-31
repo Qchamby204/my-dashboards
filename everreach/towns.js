@@ -34,7 +34,7 @@ export function townPlaces(k,[cx,cz]){
 }
 
 // Regions whose town is replaced by a modelled one once it loads. Drying racks and rope bridges stay.
-const modelled=new Set([1,2,3,4,5,6]);
+const modelled=new Set([1,2,3,4,5,6,7]);
 export function buildTown(kit,k,p,[CX,CZ]){
   const {height,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,foliage,lamplight,shapes,setLod,setFabric,mix,tint,castle}=kit,{cube,oct,rock,tube,spike}=shapes;
   let seed=7919*k+31;
@@ -386,6 +386,8 @@ export function buildTown(kit,k,p,[CX,CZ]){
   if(k===4)for(const d of [-1,1])for(const v of [3.7,-5])block(CX+d*6,CZ+44.6+v,1.85);
   // The hooves of the Antler King. thornwild.js builds it.
   if(k===5)for(const d of [-1,1])for(const v of [4.5,-5])block(CX-1+d*5.35,CZ+43+v,1.3);
+  // The plinths of the two knights. dawnspire.js builds them.
+  if(k===7)for(const d of [-1,1])block(CX+4+d*7.6,CZ+47,3.2);
   // The feet of the tusk gate and its walls, which emberhold.js builds.
   if(k===6)for(const d of [-1,1]){block(CX+1.6+d*6.1,CZ+36,2.2);for(let i=0;i<4;i++)block(CX+1.6+d*(9.3+i*2.3),CZ+36-i*.5,1.2)}
   if(modelled.has(k))kit.setPlain(k+1);
