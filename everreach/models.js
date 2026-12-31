@@ -5,6 +5,7 @@ import * as T from './three.js';
 import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
 import {briarwolf,cairnmaw} from './creatures.js';
+import {dress,trades} from './villagers.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
 
 const tones = [
@@ -902,8 +903,54 @@ function makeLeg(root,cls,gear,s,simple){
   return {leg:a.node,shin:simple?null:b.node,ankle};
 }
 
-export function makeHero({race=0,cls=0,gear={},simple=false}={}){
+// A figure seen across the square has a plain head. Step close and a full,
+// living face takes its place, built once and kept.
+function acquaint(root,f,sculpt){
+  const plain=f.head.children.filter(n=>n.isMesh);
+  let fine=null,near=false;
+  root.userData.meet=close=>{
+    if(close===near)return false;
+    near=close;let built=false;
+    if(close&&!fine){
+      f.head.userData.detail=2;
+      const p=part(f.head,'face');sculpt(p);p.finish();
+      fine=p.node;built=true;
+      settle(fine,.5);
+      f.portrait=faceOf(fine.children.find(n=>n.isMesh),p.marks);
+      struck(root);
+    }
+    if(fine)fine.visible=close;
+    for(const n of plain)n.visible=!close;
+    f.face=close?f.portrait:null;
+    return built;
+  };
+}
+function proportion(rig,head,race){
+  if(race===3)rig.scale.set(1.13,.818,1.1);
+  if(race===4||race===6)rig.scale.set(1.15,1.067,1.125);
+  if([1,2,8].includes(race))rig.scale.set(.929,1.025,.964);
+  rig.scale.x*=.835;rig.scale.z*=.866;
+  if(race===3)head.scale.multiplyScalar(1.131);
+}
+function makeVillager(race,trade){
+  const root=new T.Group(),rig=new T.Group(),cls=trade==='scribe'||trade==='keeper'?6:0;root.add(rig);
+  rig.userData.cls=cls;
+  const {body,cape,limbs,top}=dress({part,lock},rig,trade,shade(tones[race][0]),shade(tones[race][1]));
+  body.userData.detail=0;
+  const head=part(body,'head',0,.935,.012),covered=!['scribe','herbalist','smith','lenser'].includes(trade);
+  sculptFace(head,race,cls,true);coif(head,race,cls,true,covered,gold);top(head,false);head.finish();
+  proportion(rig,head.node,race);
+  const f={rig,cls,body,head:head.node,cape,limbs,trade};
+  Object.defineProperty(root.userData,'rig',{value:f});
+  animateModel(root,0,false,0);
+  settle(root,.56);struck(root);
+  acquaint(root,f,p=>{sculptFace(p,race,cls,false);coif(p,race,cls,false,covered,gold);top(p,true)});
+  return root;
+}
+
+export function makeHero({race=0,cls=0,gear={},simple=false,trade=''}={}){
   race=Math.min(8,Math.max(0,race|0));cls=Math.min(8,Math.max(0,cls|0));
+  if(trades.includes(trade))return makeVillager(race,trade);
   const root=new T.Group(),rig=new T.Group();root.add(rig);
   rig.userData.detail=simple?0:2;
   rig.userData.cls=cls;
@@ -1140,15 +1187,12 @@ export function makeHero({race=0,cls=0,gear={},simple=false}={}){
   }
   const banner=gear.back,charms=simple||!banner?null:banner.look==='shardclasp'||banner.shards!=null?backOf(part,b.node,0,[],Math.max(1,Math.min(8,banner.shards||1))):bt?backOf(part,b.node,bt,[bm,bc,be,dye(bg,GLOW)]):null;
   const limbs=signs.map(s=>({...makeLeg(rig,cls,gear,s,simple),...makeArm(b.node,cls,gear,s,simple)}));
-  if(race===3)rig.scale.set(1.13,.818,1.1);
-  if(race===4||race===6)rig.scale.set(1.15,1.067,1.125);
-  if([1,2,8].includes(race))rig.scale.set(.929,1.025,.964);
-  rig.scale.x*=.835;rig.scale.z*=.866;
-  if(race===3)head.node.scale.multiplyScalar(1.131);
+  proportion(rig,head.node,race);
   Object.defineProperty(root.userData,'rig',{value:{rig,cls,body:b.node,head:head.node,cape:back.node,cloth,charms,limbs,face}});
   animateModel(root,0,false,0);
   settle(root,simple?.5:.64);
   struck(root);
+  if(simple)acquaint(root,root.userData.rig,p=>mask(p,race,cls,gear,false));
   return root;
 }
 

@@ -31,7 +31,7 @@ function shape(face){
         y+=(line-y)*shut*.93;z-=.011*shut
       }else if(kind==='brow'){
         const inner=1-min(1,max(0,(abs(x)-.02)/.15))
-        y+=brow<0?brow*(.007+.02*inner):brow*(.012+.012*(1-inner))
+        y+=brow<0?brow*(.007+.02*inner):brow*(.006+.022*inner)
         x+=brow<0?side*brow*.008*inner:0
         z+=brow<0?-brow*.004:0
       }else{
@@ -46,13 +46,14 @@ function shape(face){
   face.attr.needsUpdate=true
 }
 
-export function express(face,time,{ready=0,strike=0,power=0,pain=0,death=0,cast=false,effort=0}={}){
+export function express(face,time,{ready=0,strike=0,power=0,pain=0,death=0,cast=false,effort=0,friendly=false}={}){
   const g=face.goal,s=time+face.seed
   // Two blinks in a row now and then, never on a clock.
   const beat=s/3.7,n=floor(beat),q=(beat-n)*3.7,twice=sin(n*12.9)>.55
   const blink=max(0,1-abs(q-.09)/.09,twice?1-abs(q-.36)/.09:0)
   g[0]=.1*ready;g[1]=-.55*ready;g[2]=0;g[3]=.12*(1-ready)*max(0,sin(s*.31));
   g[4]=(1-ready)*.8*max(-1,min(1,sin(floor(s/2.3)*7.1)*1.6))*(sin(floor(s/2.3)*3.3)>.1?1:0)
+  if(friendly&&!ready){g[1]=.55+.3*max(0,sin(s*.43));g[3]=.4+.25*max(0,sin(s*.31))}
   if(strike>0){
     // Teeth set through the wind-up, a shout on the blow.
     const shout=exp(-(((strike-.52)/.17)**2))
