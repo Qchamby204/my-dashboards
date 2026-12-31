@@ -1229,12 +1229,17 @@ function move(a,dx,dz){
 const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
 const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
 // The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
+// In a corner they keep to the way they were going, or they would shudder from side to side.
+const brush={side:0,dir:0,end:0}
 function glide(a,dx,dz){
  const open=(x,z)=>free(x,z)&&!solidProp(a,x,z)
  if(open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;return}
- for(const w of [.35,.7,1.05,1.35])for(const side of [1,-1]){
+ const dir=Math.atan2(dx,dz),kept=t<brush.end&&Math.cos(dir-brush.dir)>.95
+ if(!kept){brush.side=0;brush.dir=dir}
+ brush.end=t+.3
+ for(let w=.1;w<1.4;w+=.1)for(const side of brush.side?[brush.side]:[1,-1]){
   const c=Math.cos(w),n=Math.sin(w)*side,k=Math.max(c,.4),x=(dx*c+dz*n)*k,z=(dz*c-dx*n)*k
-  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;return}
+  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;brush.side=side;return}
  }
 }
 const detours=new WeakMap()
