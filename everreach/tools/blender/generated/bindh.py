@@ -13,6 +13,8 @@ dead=[];cut=cf.get('cut')
 for f in bm.faces:
     c=f.calc_center_median();r=((c.x-hx)**2+(c.y-hy)**2)**.5
     if ((c.x-hx)**2+(c.y-hy)**2+(c.z-hz)**2)**.5<hr and c.z>cz or (nz<c.z<=hz and r<nr) or (nz<c.z<hz+.1 and r<hr*1.05 and skinny(tint(f))) or (cut and abs(c.x)<cut[0] and cut[1]<c.y<cut[2] and cut[3]<c.z<cut[4]):dead.append(f)
+kept=cf.get('keep')
+if kept:dead=[]
 bmesh.ops.delete(bm,geom=dead,context='FACES')
 # crumbs of hair and chin
 seen=set();gone=[]
@@ -25,6 +27,7 @@ for v in bm.verts:
             if y not in seen:seen.add(y);isle.append(y)
     m=sum((x.co for x in isle),Vector())/len(isle)
     if len(isle)<cf['crumb'] and m.z>nz and abs(m.x)<.13:gone+=isle
+if kept:gone=[]
 bmesh.ops.delete(bm,geom=gone,context='VERTS');bm.to_mesh(o.data);bm.free();print('head off',len(dead),len(o.data.polygons))
 J=cf['j'];j=dict(hips=V(0,.02,1.0),torso=V(0,.02,1.0),head=V(0,-.03,1.70),cape=V(0,.14,1.52))
 for s,k in(('L',1),('R',-1)):
@@ -65,6 +68,23 @@ if robe or cf.get('tails'):
     for i,nm in enumerate(names):
         g=o.vertex_groups.new(name=nm)
         for v in np.nonzero(W_[:,i]>.004)[0]:g.add([int(v)],float(W_[v,i]),'REPLACE')
+# a mantle hanging down the back is the shoulders' business, not the arms'
+if cf.get('mantle'):
+    gs={g.index:g for g in o.vertex_groups};tg=o.vertex_groups['torso']
+    for v in np.nonzero(c[:,1]>cf['mantle'])[0]:
+        v=int(v);f_=min(1,(c[v,1]-cf['mantle'])/.04);t_=0;own=0
+        for g in list(o.data.vertices[v].groups):
+            nm=gs[g.group].name
+            if nm[:3] in('arm','elb','han'):t_+=g.weight*f_;gs[g.group].add([v],g.weight*(1-f_),'REPLACE')
+            elif nm=='torso':own=g.weight
+        if t_:tg.add([v],own+t_,'REPLACE')
+# a helm or mask that belongs to the set turns with the head
+if kept:
+    x,y,z=c.T;w=np.clip((z-kept[0])/.06,0,1)*np.where(z>kept[2],np.abs(x)<.62,(np.abs(x)<kept[1])&(y<(kept[3] if len(kept)>3 else .13)));w=w*w*(3-2*w)*((z<kept[4]) if len(kept)>4 else 1)
+    gs={g.index:g for g in o.vertex_groups};hd=o.vertex_groups.new(name='head')
+    for v in np.nonzero(w>.004)[0]:
+        for g in list(o.data.vertices[int(v)].groups):gs[g.group].add([int(v)],g.weight*(1-float(w[v])),'REPLACE')
+        hd.add([int(v)],float(w[v]),'REPLACE')
 # generated hands are spread flat: roll the fingers in, so they close round a shaft
 HOLD={}
 def fist(c,k,n,amount):
@@ -100,7 +120,15 @@ if cf.get('steel'):
 R[:,0]=np.where(sk,0,1);R[sk,1]=.62;R[sk,2]=0;put(ri,R)
 if sk.any():
     # one plain skin colour for all, so the tint of each ancestry lands right
-    ci=mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node.image;Q=px(ci);m=np.median(Q[sk,:3],0);want=np.array([0xe2,0xa0,0x77])/255.;print('skin was',m);Q[sk,:3]=np.clip(Q[sk,:3]*(want/m),0,1);put(ci,Q)
+    ci=mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node.image;Q=px(ci);m=np.median(Q[sk,:3],0);want=np.array([0xe2,0xa0,0x77])/255.;print('skin was',m);Q[sk,:3]=np.clip(want*np.clip(Q[sk,:3]/m,.05,9)**.55,0,np.minimum(1,want*1.13));put(ci,Q)
+# bare white patches left where hair was: paint them like the cloth or steel around them
+for x1,y0,y1,z0,z1,lo_,col in cf.get('paint',[]):
+    mk=np.zeros((H,W),bool)
+    for p in me.polygons:
+        q=np.mean(c[list(p.vertices)],0)
+        if abs(q[0])<x1 and y0<q[1]<y1 and z0<q[2]<z1:
+            t=U[list(p.loop_indices)];lo=np.maximum(np.floor(t.min(0)).astype(int)-2,0);hi=np.minimum(np.ceil(t.max(0)).astype(int)+3,[W,H]);mk[lo[1]:hi[1],lo[0]:hi[0]]=True
+    ci=mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node.image;Q=px(ci);k=mk.ravel()&(Q[:,:3].min(1)>lo_);Q[k,:3]=np.array(col)*np.clip(Q[k,:3].mean(1)/.8,.8,1.1)[:,None];put(ci,Q);print('painted',int(k.sum()),'of',int(mk.sum()))
 FR=frames(j);PA=dict(HERO)
 for n,q in HOLD.items():FR['grip'+n]=(FR['hand'+n][0],q);PA['grip'+n]='hand'+n
 rg=skeleton([o],PA,FR);export(f'/tmp/hf/out/{out}.glb',o,rg)
