@@ -259,7 +259,7 @@ function animateMovie(dt){
  movieTime+=dt;let a=model.position,f=Math.min(1,movieTime/10),d=14-7*f
  camera.position.set(a.x-d*.53*(1-f),a.y+4+7*(1-f),a.z+d);camera.lookAt(a.x,a.y+2,a.z-14+f*10);pose(model,t,false);flashAt(model.userData,t)
 }
-const spells=new SpellBatch()
+const spells=new SpellBatch();spells.land=ground
 const impacts=[],fallen=[],shoves=[],tremor=new Tremor()
 watchImpacts(tremor,()=>t,()=>p,()=>ui==='play'&&quality>0&&!calm())
 // A roll carries the hero 4.4 metres. Nothing lands during its first part.
@@ -1157,10 +1157,17 @@ function floatAt(o,txt,color,y=2){
  let el=doc.createElement('div');el.className='hit'+(txt.startsWith('✦')?' critical':o===p?' ownHit':'');el.style.color=color;el.textContent=txt;$('#labels').append(el)
  effects.push({el,start:t,d:.94,x:o.x+Math.random()-.5,y:ground(o.x,o.z)+y+(o===p?.26:.43),z:o.z})
 }
+// Lay a flat mark along the slope it sits on.
+function layFlat(m){
+ const {x,z}=m.position,w=1.5
+ vec.set(ground(x-w,z)-ground(x+w,z),2*w,ground(x,z-w)-ground(x,z+w)).normalize()
+ m.quaternion.setFromUnitVectors(m.up,vec).multiply(flatTurn)
+}
+const flatTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2)
 function flash(o,color,r,from){
  let m=from?new T.Mesh(new T.SphereGeometry(.104,10,8),new T.MeshBasicMaterial({color})):ring(color,1)
  const b=new T.Vector3(o.x,ground(o.x,o.z)+(from?1.25:.14),o.z)
- m.position.copy(b);scene.add(m)
+ m.position.copy(b);if(!from)layFlat(m);scene.add(m)
  effects.push({m,b,r,start:t,d:from?.18:.42,a:from?new T.Vector3(from.x,ground(from.x,from.z)+1.55,from.z):null})
 }
 function project(el,x,y,z){
@@ -1322,6 +1329,7 @@ function enemyAI(e,dt){
   if(a===2){
    e.safe=ring(0x42fcbd,2.7,.88);e.safe.position.set(p.x,ground(p.x,p.z)+.19,p.z);scene.add(e.safe)
   }
+  layFlat(e.zone);if(e.safe)layFlat(e.safe)
   scene.add(e.zone);e.resolve=t+(a===3?1.55:2.35);cue(e.m,2,(e.resolve-t)/.48)
   feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:!!e.m?.userData.rig?.beast,boss:!!e.boss,name:e.name,pattern:e.pattern,length:e.resolve-t})
  }

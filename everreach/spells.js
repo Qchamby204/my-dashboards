@@ -99,7 +99,10 @@ export class SpellBatch{
    (c*a[4]-s*a[0])*squash,(c*a[5]-s*a[1])*squash,(c*a[6]-s*a[2])*squash,tile,id,power)
  }
  floor(x,y,z,r,tile,id,power,angle){
-  this.quad(x,y,z,r*cos(angle),0,r*sin(angle),-r*sin(angle),0,r*cos(angle),tile,id,power)
+  // Lie along the slope, or a hillside would swallow half the mark.
+  const c=r*cos(angle),d=r*sin(angle),h=this.land,w=min(r,2)
+  let u=0,v=0;if(h&&power>.02){u=(h(x+w,z)-h(x-w,z))/(2*w);v=(h(x,z+w)-h(x,z-w))/(2*w);u=max(-.8,min(.8,u));v=max(-.8,min(.8,v))}
+  this.quad(x,y,z,c,c*u+d*v,d,-d,c*v-d*u,c,tile,id,power)
  }
  line(x,y,z,X,Y,Z,r,id,power,end=.2,tile=-1){
   const a=this.axes,dx=(X-x)*.5,dy=(Y-y)*.5,dz=(Z-z)*.5
