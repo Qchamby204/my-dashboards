@@ -265,11 +265,11 @@ export class Fight{
  // Returns the committed blow and a function that takes it back.
  tryCommit(k,foe){
   const h=this.host,{p}=h,copy=list=>list.map(b=>({...b})),was={res:this.res,filled:this.filled,free:{...this.free},boost:{...this.boost},sevenEnd:this.sevenEnd,storm:this.storm},
-   hp=p.hp,shield=this.shield,cd=[...h.cooldown],buffs=copy(this.buffs),hots=copy(this.hots),fields=[...this.fields],count=new Map(this.count),cool=new Map(this.cool)
-  const c=this.commit(k,foe),healed=Math.max(0,p.hp-hp),shielded=Math.max(0,this.shield-shield),moved=h.cooldown.map((v,i)=>v-cd[i])
+   hp=p.hp,shield=this.shield,cd=[...h.cooldown],buffs=copy(this.buffs),hots=copy(this.hots),fields=[...this.fields],count=new Map(this.count),cool=new Map(this.cool),mates=(h.friends?.()||[]).map(f=>[f,f.hp])
+  const c=this.commit(k,foe),healed=Math.max(0,p.hp-hp),shielded=Math.max(0,this.shield-shield),moved=h.cooldown.map((v,i)=>v-cd[i]),mended=mates.map(([f,n])=>[f,Math.max(0,f.hp-n)])
   return [c,()=>{
    Object.assign(this,was,{buffs,hots,count,cool,shield:Math.max(0,this.shield-shielded)})
-   p.hp=Math.max(1,p.hp-healed);moved.forEach((v,i)=>{h.cooldown[i]-=v})
+   p.hp=Math.max(1,p.hp-healed);moved.forEach((v,i)=>{h.cooldown[i]-=v});for(const [f,n] of mended)if(!f.down)f.hp=Math.max(1,f.hp-n)
    for(const f of this.fields)if(!fields.includes(f))f.mesh?.remove()
    this.fields=this.fields.filter(f=>fields.includes(f))
   }]

@@ -34,13 +34,19 @@ export const relics={
  lantern:{omen:6,slot:'feet',n:'Lanternbearer’s Boots',t:'Every third skill restores 3% of your health and mends companions for 8%.',on:[{on:'cast',every:3,do:{heal:.03,mend:.08}}]},
  muster:{omen:8,slot:'back',n:'Banner of the Muster',t:'Your level 35 skill mends companions for half their health and gives you 15% haste for 10 seconds.',on:[{on:'cast',k:7,do:{mend:.5,buff:['haste',.15,10]}}]},
  vow:{omen:10,slot:'waist',n:'Girdle of the Long Vow',t:'Raising your guard also gives 10% resistance for 14 seconds.',on:[{on:'guard',do:{buff:['def',.1,14]}}]},
- mornings:{omen:12,slot:'head',n:'Crown of Eight Mornings',t:'Breaking a heavy attack or killing a foe readies your level 10 skill. Once every 6 seconds.',on:[{on:'break',icd:6,do:{reset:5}},{on:'kill',icd:6,do:{reset:5}}]}
+ mornings:{omen:12,slot:'head',n:'Crown of Eight Mornings',t:'Breaking a heavy attack or killing a foe readies your level 10 skill. Once every 6 seconds.',on:[{on:'break',id:'mornings',icd:6,do:{reset:5}},{on:'kill',id:'mornings',icd:6,do:{reset:5}}]}
 }
 for(const id in relics)relics[id].id=id
 export const keeperTable=i=>Object.values(relics).filter(r=>r.keeper===i)
 // The lowest omen relic this rank has earned that the hero does not hold. A lost one can be won back.
 export const omenTable=Object.values(relics).filter(r=>r.omen)
 export const omenRelic=(p,n)=>omenTable.find(r=>r.omen<=n&&![...Object.values(p.gear),...p.inventory].some(g=>g.relic===r.id))||null
+// Any keeper's relic the hero lacks. It leaves the certain first drop of each keeper alone.
+export function strayRelic(p,chance,rnd=Math.random){
+ if(rnd()>=chance)return null
+ const own=new Set([...Object.values(p.gear),...p.inventory].map(g=>g.relic)),open=Object.values(relics).filter(r=>r.keeper!=null&&p.relics?.includes(keeperTable(r.keeper)[0].id)&&!own.has(r.id))
+ return open[Math.floor(rnd()*open.length)]||null
+}
 export const trophy=i=>Object.values(relics).find(r=>r.rare===i)
 
 // One legendary weapon for each class.
