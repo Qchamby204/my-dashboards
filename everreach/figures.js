@@ -7,6 +7,7 @@ import {lighten} from './thrift.js'
 import {regalia,redyed,suits} from './regalia.js'
 import {finery} from './models.js'
 import {fitHands} from './hands.js'
+import {quicken} from './stirring.js'
 import {parts,piece,open,hollow} from './pieces.js'
 import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
@@ -194,6 +195,7 @@ export function outfit({cls=0,gear={}}){
  if(open.has(chest.name)&&!(chest.worn>>7&1)){
   const name=suitFor(cls,null);if(!list.has(name))list.set(name,{name,item:null,worn:0});list.get(name).worn|=1<<9
  }
+// Firstlight goes through the cutter even when worn complete, because its sunburst is cut there.
  return list.size>1?[...list.values()]:[]
 }
 
@@ -223,7 +225,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
   const hats=wear?.hat?more[0]:null
   // A piece that failed to arrive leaves the hero in the chest's whole suit.
   const suit=mix.length&&more.every(Boolean)?mix.map((m,i)=>({...m,asset:more[i]})):null,top=suit?crown:name
-  fit(model,name,body,head,{size,race,she,bare:!helmed.has(top),hidden:masked.has(top),wear,hats,simple:who?.simple,suit});if(who&&!wear)regalia(model,name,who)}}
+  fit(model,name,body,head,{size,race,she,bare:!helmed.has(top),hidden:masked.has(top),wear,hats,simple:who?.simple,suit,who,lively:!!who&&!wear&&!who.whole});if(who&&!wear)regalia(model,name,who)}}
  if(files.every(ready))put(files.map(ready))
  else{
   // The old plain shapes wait out of sight. They come forward only if the files are lost or very late.
@@ -288,14 +290,14 @@ function depth(asset,meshes){
 
 // Suits differ a little in the length of a forearm or a shin. A borrowed piece takes the length of
 // the limb it goes on.
-const skull=new T.SphereGeometry(.11,14,10),hood=new T.MeshStandardMaterial({color:'#2b2328',roughness:.95});skull.userData.shared=true;hood.userData.shared=true
+const skull=new T.SphereGeometry(.11,14,10),hood=new T.MeshStandardMaterial({color:'#2b2328',roughness:.95}),leather=new T.MeshStandardMaterial({color:'#5a3d31',roughness:.9});for(const a of [skull,hood,leather])a.userData.shared=true
 const places=asset=>{const at=new Map();asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld))});return at}
 const next={arm:'elbow',elbow:'hand',leg:'shin',shin:'ankle'}
 const match=(n,at,own)=>{const b=next[n];return new T.Vector3(1,b?at.get(n+'r').distanceTo(at.get(b+'r'))/own.get(n+'r').distanceTo(own.get(b+'r')):1,1)}
 
 // Blades, hammers and shields were drawn for broader hands.
 const heavy=new Set([0,1,8])
-function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,suit}){
+function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,suit,who,lively}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),grips=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone&&/^grip/i.test(o.name))grips.set(o.name.toLowerCase(),o.position);if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&!suit)meshes.push({mesh:o})})
@@ -336,7 +338,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  for(const {mesh:m,q,own} of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):q?piece(m,q.name,q.worn):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.userData.item=q?.item;g.userData.suit=q?.name;if(lively&&!g.userData.face)quicken(g,m,q?.name||name,(q?q.item:who?.gear?.chest)?.tier||0);g.castShadow=g.receiveShadow=true
   if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false
@@ -346,7 +348,7 @@ function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple,s
  }
  if(f.cls===2&&!wear){const q=suit?.find(q=>q.worn>>7&1);f.spine=depth(q?.asset||asset,meshes.filter(m=>m.q===q).map(m=>m.mesh))}
  const helm=suit?.find(q=>q.worn&1)
- if(helm&&hollow.has(helm.name)&&!(helm.worn>>7&1)){const cap=new T.Mesh(skull,hood);cap.position.set(0,.13,-.05);cap.userData.sculpted=true;f.head.add(cap)}
+ if(helm&&hollow.has(helm.name)&&!(helm.worn>>7&1)){const cap=new T.Mesh(skull,helm.name.startsWith('set-wayfarer')?leather:hood);cap.position.set(0,.13,-.05);if(cap.material===leather){cap.scale.set(1.16,1.3,1.1);cap.position.set(0,.125,-.04)}cap.userData.sculpted=true;f.head.add(cap)}
  const palms=wear?[]:fitHands(f,suit?.find(q=>q.worn>>3&1).name||name,flesh[race],{size:she?.92:1.04})
  model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){
   // Step 3 also thins what the hands hold. Only the lowest picture setting asks for it.

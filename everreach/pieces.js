@@ -12,16 +12,17 @@ const own={
  'recruit-mage':robe,'recruit-warlock':robe,'recruit-priest':robe,'robe-fine':robe,'set-sunlion-robe':robe,
  'set-cinder-robe':{...robe,pack:-.17},'mage-winterglass':{...robe,pack:-.17,cape:.6},
  'recruit-hunter':short,'recruit-rogue':short,'recruit-druid':short,'recruit-shaman':short,'leather-fine':short,'set-winterglass-leather':short,'set-cinder-leather':short,
- 'set-sunlion-leather':{...short,boot:.36,pack:-.17},'set-wayfarer':{...short,pack:-.23,nape:-.15},'set-firstlight':{halo:-.17}
+ 'set-sunlion-leather':{...short,boot:.36,pack:-.17},'set-wayfarer':{...short,pack:-.23,nape:-.05,side:.165},'set-firstlight':{halo:-.17}
 }
 const bare=/^recruit|fine|warrior-plate/                       // these leave the head to the hero's own face
 const along=(v,a,b)=>{const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;return((v.x-a.x)*x+(v.y-a.y)*y+(v.z-a.z)*z)/(x*x+y*y+z*z)}
 function slotOf(v,bone,at,q,crowned){
  // Spikes and wing roots beside the neck go with the shoulders.
  const s=v.x>0?'l':'r',x=Math.abs(v.x),inside=v.y>1.58?Math.min(q.inner,.135):q.inner
+ if(q.side&&v.y>1.6&&v.z<q.nape)return x>q.side?SHOULDERS:BACK
  if(bone==='head'&&v.y>1.6&&v.z>(q.nape||q.pack-.12))return crowned?HEAD:CHEST
  if(v.y>q.hem&&v.z<q.pack)return BACK
- if(crowned&&v.y>1.6&&v.z<q.halo)return HEAD
+ if(crowned&&v.y>1.6&&v.z<q.halo&&Math.hypot(v.x,v.y-1.825)<.42)return HEAD
  if(/^(elbow|hand|arm)/.test(bone)){
   const e=at['elbow'+s],t=bone[0]==='h'?2:bone[0]==='e'?1+along(v,e,at['hand'+s]):along(v,at['arm'+s],e)
   return t>q.glove?HANDS:v.y>q.pad&&x>inside?SHOULDERS:CHEST
@@ -57,16 +58,16 @@ export function label(mesh,name){
   const bone=names[B.getComponent(i,k)];slot[i]=slotOf(v,bone,at,q,crowned)
   under[i]=(slotOf(v,bone,at,shirt,crowned)===CHEST?1<<CHEST:0)|(slotOf(v,bone,at,trousers,crowned)===LEGS?1<<LEGS:0)|(slot[i]===CHEST&&Math.abs(v.x)<.22&&!/^(arm|elbow|hand)/.test(bone)?1<<LINING:0)
  }
- const map={slot,under,size:flat.getMaxScaleOnAxis()};maps.set(g,map);return map
+ const map={slot,under,flat,size:flat.getMaxScaleOnAxis()};maps.set(g,map);return map
 }
 // Leftovers of a neighbour's spike or feather, cut off from the piece they grew on, are dropped.
-function tidy(g,out){
+function tidy(g,out,share){
  const P=g.attributes.position,ids=new Map(),of=new Int32Array(P.count).fill(-1),up=[]
  const root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i}
  for(const i of out)if(of[i]<0){const k=P.getX(i).toFixed(4)+P.getY(i).toFixed(4)+P.getZ(i).toFixed(4);let id=ids.get(k);if(id===undefined){id=up.length;up.push(id);ids.set(k,id)}of[i]=id}
  for(let i=0;i<out.length;i+=3){const a=root(of[out[i]]);up[root(of[out[i+1]])]=a;up[root(of[out[i+2]])]=a}
  const size=new Map();for(let i=0;i<out.length;i+=3){const a=root(of[out[i]]);size.set(a,(size.get(a)||0)+1)}
- const least=g.index.count/3*.004;return out.filter((v,i)=>size.get(root(of[out[i-i%3]]))>least)
+ const least=g.index.count/3*share;return out.filter((v,i)=>size.get(root(of[out[i-i%3]]))>least)
 }
 // The shape left when only some slots of a suit are worn. `worn` has one bit for each slot, a ninth
 // for the coat tails and a tenth for a plain shirt under somebody else's chest piece.
@@ -84,7 +85,7 @@ export function piece(mesh,name,worn){
   const k=used[i]&&!(worn>>slot[i]&1)?.022/size:0
   pos[i*3]=P.getX(i)-N.getX(i)*k;pos[i*3+1]=P.getY(i)-N.getY(i)*k;pos[i*3+2]=P.getZ(i)-N.getZ(i)*k
  }
- out=tidy(g,out)
+ out=tidy(g,out,/firstlight/.test(name)?.012:.004)
  const h=new T.BufferGeometry();for(const k in g.attributes)h.setAttribute(k,g.attributes[k])
  h.setAttribute('position',new T.BufferAttribute(pos,3));h.setIndex(new T.BufferAttribute(P.count>65535?new Uint32Array(out):new Uint16Array(out),1));h.userData.shared=true
  if(shapes.size>120){const [old,s]=shapes.entries().next().value;s.dispose();shapes.delete(old)}
