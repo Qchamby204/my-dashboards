@@ -274,7 +274,7 @@ function previewAttack(){
 }
 // On the dais a shield hangs at the side, so it does not cover the armour being chosen.
 function standEasy(m){
- const l=m.userData.rig.limbs[1];if(m.userData.dance||!m.userData.figure||![0,1,8].includes(preview.cls))return
+ const l=m.userData.rig.limbs[1];if(m.userData.dance||!m.userData.figure||![1,8].includes(preview.cls))return
  l.arm.rotation.set(l.arm.rotation.x*.3+.12,-.55,.7);l.elbow.rotation.x*=.45
 }
 function animatePreview(dt){
@@ -1813,7 +1813,7 @@ function loop(now){
   showers.update(dt,t,climate,camera,p,level);motes.update(dt,t,climate,camera,model.position,here(),level)
   grass?.update(t,camera,model.position,here(),level,climate.report.wind,[p,...near.filter(e=>e.m&&!e.wait&&!e.dead&&(e.enemy||e.ally||e.folk)&&dist(e,p)<16).slice(0,5)],calm())
   if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level,camera})}
- }else{applyLight(null);grass?.hide();critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
+ }else{applyLight(null);if(ui==='create')skyMood.fog=.12;grass?.hide();critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()

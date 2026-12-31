@@ -627,6 +627,24 @@ function gesture(f,w,time){
   rig.position.y-=sy*.012*w
 }
 
+// How each class stands when nothing is happening. Sculpted heroes only.
+// Body: turn, lean, tilt. Feet: step, width, sink, which one leads. Then each hand:
+// place (x, y, z from the hips), blade pitch, yaw and bank, and how far the elbow stands out.
+const stands=[
+  {body:[.26,.02,.02],feet:[.17,.075,.012,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]}
+]
+function atEase(f,w,time){
+  const s=stands[f.cls];if(!s)return
+  const {rig,body,head,cape}=f,[yaw,lean,tilt]=s.body,[step,width,sink,lead]=s.feet,breath=sin(time*1.9)
+  grip(f)
+  turn(body,w,lean+.018*breath,yaw,tilt)
+  head.rotation.y-=yaw*.86*w;head.rotation.z-=tilt*1.5*w
+  chest.copy(body.quaternion)
+  plant(f,w,step,0,width,lead,0,0,sink)
+  s.hands.forEach((h,i)=>h&&reach(f,i,w,h[0],h[1]+.010*breath,h[2],h[3],h[4],h[5],h[6]))
+  rig.position.y-=(sink-.004*breath)*rig.scale.y*w
+  if(cape)cape.rotation.y-=yaw*.3*w
+}
 const layered=new WeakSet()
 function restore(f){
   const {rig,legs,limbs,tail,cape}=f
@@ -677,8 +695,13 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   if(!fading)f.told=null
   const quiet=!fading&&!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
   const easing=!f.beast&&(model.userData.idles||model.userData.gesture||f.rest?.kind)?between(model,f,time,!quiet):0
-  if(quiet&&!(easing>.002)){layered.delete(f);return}
+  // Standing at ease comes and goes with the gait, and melts away as a blow begins.
+  const rested=quiet&&model.userData.figure&&!f.trade&&!f.beast&&stands[f.cls]?(1-f.gait)*(1-(f.flow?.ready||0)):0,dt=clamp(time-(f.stoodAt??time-1),0,1);f.stoodAt=time
+  f.stood=(f.stood||0)+(rested-(f.stood||0))*(1-Math.exp(-dt*(quiet?9:18)))
+  const standing=f.stood>.004&&!(death>0)&&!(extra.roll>0)
+  if(quiet&&!standing&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
+  if(standing)atEase(f,f.stood,own)
   if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
   if(quiet)return
   if(death>0)fall(f,clamp(death),variant)

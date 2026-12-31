@@ -26,7 +26,7 @@ export const bodies={
  'recruit-paladin-w':'models/recruit-paladin-w.glb?v=20ef324756bd',
  'recruit-paladin':'models/recruit-paladin.glb?v=20ef324756bd',
  'recruit-warrior-w':'models/recruit-warrior-w.glb?v=52081aeab249',
- 'recruit-warrior':'models/recruit-warrior.glb?v=52081aeab249',
+ 'recruit-warrior':'models/recruit-warrior.glb?v=bd39f2860be8',
  'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
  'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
  'warrior-cinder':'models/warrior-cinder.glb?v=9e53707facda',
@@ -36,7 +36,7 @@ export const bodies={
  'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
  'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
  'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
- 'head-human':'models/head-human.glb?v=1f642388ba26',
+ 'head-human':'models/head-human.glb?v=51a20130406a',
  'head-highelf':'models/head-highelf.glb?v=778375d3763c',
  'head-darkelf':'models/head-darkelf.glb?v=eacd3054505d',
  'head-dwarf':'models/head-dwarf.glb?v=3ddabca18472',
@@ -211,6 +211,8 @@ function skinned(m,race){
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
 }
 
+// Blades, hammers and shields were drawn for broader hands.
+const heavy=new Set([0,1,8])
 function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
@@ -239,7 +241,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   const hand=new T.Group();hand.name='hand'+s;hand.position.set(0,-len('elbow'+s,'hand'+s),0);l.elbow.add(hand)
   if(l.weapon){
    const holder=l.weapon.parent;if(holder!==l.elbow){holder.position.set(0,0,0);holder.scale.setScalar(1)}
-   l.weapon.position.set(0,-len('elbow'+s,'hand'+s)-.085,.035);l.weapon.scale.multiplyScalar(1/size)
+   l.weapon.position.set(0,-len('elbow'+s,'hand'+s)-.085,.035);l.weapon.scale.multiplyScalar((heavy.has(f.cls)?.86:1)/size)
   }
   l.leg.position.copy(P('leg'+s));l.leg.scale.setScalar(1);l.shin.position.set(0,-len('leg'+s,'shin'+s),0);l.ankle.position.set(0,-len('shin'+s,'ankle'+s),0)
   joint.set('arm'+s.toLowerCase(),l.arm).set('elbow'+s.toLowerCase(),l.elbow).set('hand'+s.toLowerCase(),hand).set('leg'+s.toLowerCase(),l.leg).set('shin'+s.toLowerCase(),l.shin).set('ankle'+s.toLowerCase(),l.ankle)

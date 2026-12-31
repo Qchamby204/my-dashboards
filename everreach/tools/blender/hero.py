@@ -20,6 +20,9 @@ def heroic(v):
     # broader shoulders, bigger head and hands than life
     v=v.copy();c=mh.joint(v,'head____head');n=mh.joint(v,'neck01____head')
     k=1+.12*sm(n[1]+.3,c[1]+.3,v[:,1])*(np.abs(v[:,0])<1.6);v=c+(v-c)*k[:,None]
+    # hands a fifth larger, so they look able to hold what they carry
+    for S in 'LR':
+        w=mh.joint(v,f'wrist.{S}____head');e=mh.joint(v,f'lowerarm01.{S}____head');ax=nrm(w-e);d=(v-w)@ax;near=np.linalg.norm(v-w,axis=1)<2.6;g=1+.22*sm(-.25,.35,d)*near*(np.sign(v[:,0])==np.sign(w[0]));v=w+(v-w)*g[:,None]
     return v
 BLUSH=None
 SKIN=hexc('#e2a077');HAIR=hexc('#7a3f1c')
@@ -57,7 +60,9 @@ def eyes(b,F):
     for e in(F['eyeL'],F['eyeR']):
         near=np.linalg.norm(p-e,axis=1)<.04;q=p[near];ctr=q.mean(0);r=np.linalg.norm(q-ctr,axis=1).max();d=nrm(p-ctr);s=np.sign(e[0])
         look_=nrm(V(-.02*s,-1,-.02));a_=np.arccos(np.clip(d@look_,-1,1));k=near
-        c[k&(a_<.62)]=hexc('#2b7fb5');c[k&(a_<.62)&(d[:,2]<0)]=hexc('#6fd0ee');c[k&(a_<.27)]=hexc('#07080c')
+        c[k]*=(1-.45*sm(.05,.75,d[k][:,2]))[:,None]       # the lid shades the white
+        R_=.74;c[k&(a_<R_)]=hexc('#2b7fb5');c[k&(a_<R_)&(d[:,2]<0)]=hexc('#6fd0ee');c[k&(a_<R_)&(a_>.60)]=hexc('#10243a');c[k&(a_<.33)]=hexc('#07080c')
+        gl=np.arccos(np.clip(d@nrm(V(-.02*s+.20,-1,.24)),-1,1));c[k&(gl<.13)]=hexc('#ffffff',1.2)
         F['r']=r
     w=np.zeros((len(p),len(BONES)));w[:,2]=1;Piece('eyes','eye',p,f,c,w)
 def lashes(b,F):

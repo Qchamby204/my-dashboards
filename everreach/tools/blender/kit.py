@@ -1,6 +1,6 @@
 # Sculpting kit: body with reduced skeleton, fitted shells, trims, hair, painted materials.
 import sys;sys.path.insert(0,'/tmp/work')
-import bpy,bmesh,time,numpy as np,math,mh
+import bpy,bmesh,numpy as np,math,mh
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
@@ -103,7 +103,7 @@ class Piece:
     def __init__(s,name,mat,p,f,col,w,uv=None):
         assert np.isfinite(np.asarray(p,float)).all(),'bad points in '+name
         s.name,s.mat=name,mat;s.p=np.asarray(p,float);s.f=[list(q) for q in f];s.w=w;s.uv=uv
-        c=np.asarray(col,float);s.col=np.broadcast_to(c,(len(s.p),3)).copy();s.mirror=False;s.luv=None;s.dens=None;s.glow=0;s.art=None;PIECES.append(s)
+        c=np.asarray(col,float);s.col=np.broadcast_to(c,(len(s.p),3)).copy();s.mirror=False;s.luv=None;s.dens=None;s.glow=0;s.art=None;s.crown=False;PIECES.append(s)
 def fill(a,closed):
     # patch misses by diffusing neighbours
     a=a.copy();bad=np.isnan(a)
@@ -223,7 +223,7 @@ def N(nt,t,**k):
         else:setattr(n,a,b)
     return n
 def material(kind,bake=True):
-    name='paint_'+kind;kind,_,art=kind.partition(':');kind=kind.split('@')[0]     # cloth@a and cloth@b are dyed in the game
+    name='paint_'+kind;kind,_,art=kind.partition(':')
     if name in bpy.data.materials:return bpy.data.materials[name]
     m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();L=nt.links.new
     def math_(op,a,b=None,c=None,clamp=False):
@@ -264,8 +264,8 @@ def material(kind,bake=True):
     bev=N(nt,'ShaderNodeBevel',samples=6);bev.inputs[0].default_value=.009
     dp=N(nt,'ShaderNodeVectorMath',operation='DOT_PRODUCT');L(bev.outputs[0],dp.inputs[0]);L(geo.outputs['Normal'],dp.inputs[1]);edge=math_('MULTIPLY',ramp(dp.outputs['Value'],.985,.86),ao2)
     big=noise(5,2,.6);mid=noise(17,4,.8);small=noise(60,3,.4)
-    height=ramp(pos.outputs[2],0,1.9,.76,1.08,False);top=ramp(sep.outputs[2],-1,1,.7,1.16)
-    P=dict(skin=(.55,.5,.08,.1),cloth=(.85,.7,.2,.24),leather=(.8,.8,.55,.3),metal=(.8,.9,.95,.2),gold=(1.0,1.0,1.0,.16),hair=(.85,.6,.3,.2),gem=(.2,.3,.5,.1),bone=(.8,.7,.6,.15),rock=(.9,.95,.95,.22),scale=(.8,.9,.7,.18),eye=(.6,.2,0,.0),wood=(.8,.8,.5,.35),fur=(.8,.5,.25,.3))[kind]
+    height=ramp(pos.outputs[2],0,1.9,.72,1.12,False);top=ramp(sep.outputs[2],-1,1,.60,1.24)
+    P=dict(skin=(.55,.5,.08,.1),cloth=(1.0,.95,.42,.22),leather=(1.0,1.0,.85,.34),metal=(.95,1.0,1.0,.2),gold=(1.0,1.0,1.0,.16),hair=(.85,.6,.3,.2),gem=(.2,.3,.5,.1),eye=(.6,.2,0,.0),wood=(.8,.8,.5,.35),fur=(.9,.7,.45,.34),mail=(.95,.6,.9,.2))[kind]
     # variation in value and warmth, as if laid in with a broad brush
     var=ramp(math_('ADD',math_('MULTIPLY',big,.5),math_('MULTIPLY',mid,.5)),.32,.68,1-P[3],1+P[3]);c=scale(col,var)
     warm=mix(ramp(big,.35,.65),(1.05,.98,.93),(.95,1.0,1.08));c=mix(1.0,c,warm,'MULTIPLY')
@@ -279,22 +279,26 @@ def material(kind,bake=True):
         c=mix(1.0,c,scale(r.outputs[0],2.0),'MULTIPLY')
         scr=ramp(noise(34,5,1.2,stretch=(1,1,.18)),.63,.7);c=mix(math_('MULTIPLY',scr,.25),c,scale(col,1.9))
         c=mix(math_('MULTIPLY',ramp(math_('MULTIPLY',mid,math_('SUBTRACT',1,ao1)),.22,.5),.35),c,(.05,.035,.03))
+    if kind=='mail':
+        # rows of small rings: a bright rim round a dark hole
+        v=N(nt,'ShaderNodeTexVoronoi',feature='F1');v.inputs['Scale'].default_value=62;v.inputs['Randomness'].default_value=.12;L(geo.outputs['Position'],v.inputs[0]);d=v.outputs[0]
+        c=scale(c,math_('ADD',ramp(d,.50,.36,.30,1.45),ramp(d,.10,.26,-.95,0)));c=mix(1.0,c,mix(ramp(sep.outputs[2],-.5,.7),(.62,.62,.74),(1.25,1.27,1.3)),'MULTIPLY')
     if kind=='leather':
         v=N(nt,'ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE');v.inputs['Scale'].default_value=70;L(geo.outputs['Position'],v.inputs[0]);c=scale(c,ramp(v.outputs[0],0,.12,.84,1.0))
         c=mix(math_('MULTIPLY',ramp(small,.56,.7),.22),c,scale(col,1.7))
     if kind=='cloth':
-        c=scale(c,ramp(noise(26,3,.3,stretch=(1,1,.22)),.3,.7,.9,1.09))
+        c=scale(c,ramp(noise(22,3,.5,stretch=(1,1,.16)),.3,.7,.80,1.17))
     if kind in('hair','fur'):
-        c=scale(c,ramp(noise(46,3,.3,stretch=(1,.22,.6)) if kind=='fur' else small,.3,.7,.80,1.22))
+        c=scale(c,ramp(small,.3,.7,.86,1.15))
     sh=mix(1.0,c,(.46,.20,.12) if kind=='gold' else (.36,.30,.42) if kind!='skin' else (.62,.33,.30),'MULTIPLY')
     c=mix(math_('MULTIPLY',math_('SUBTRACT',1,ao1),P[0]),c,sh)
     c=mix(math_('MULTIPLY',math_('SUBTRACT',1,ao2),P[1]),c,mix(1.0,c,(.26,.09,.06) if kind=='gold' else (.22,.17,.2) if kind!='skin' else (.5,.24,.2),'MULTIPLY'))
-    c=mix(math_('MULTIPLY',edge,P[2]),c,mix(1.0,scale(col,1.9 if kind in('metal','gold') else 1.7),(.05,.045,.03),'ADD'))
+    c=mix(math_('MULTIPLY',edge,P[2]),c,mix(1.0,scale(col,1.9 if kind in('metal','gold') else 2.0),(.05,.045,.03),'ADD'))
     c=scale(c,math_('MULTIPLY',height,top) if kind not in('eye','gem') else 1.0)
     em=N(nt,'ShaderNodeEmission');L(c,em.inputs[0]);out=N(nt,'ShaderNodeOutputMaterial');L(em.outputs[0],out.inputs[0]);m['c']=1
     # relief for the normal picture
     bs=N(nt,'ShaderNodeBsdfDiffuse');bs.name='relief';bp=N(nt,'ShaderNodeBump');bp.inputs['Distance'].default_value=.01
-    hgt={'cloth':noise(24,4,.6,stretch=(1,1,.3)),'leather':small,'metal':mid,'hair':small,'fur':noise(46,3,.3,stretch=(1,.22,.6)),'rock':noise(14,6,.5)}.get(kind,mid);bp.inputs['Strength'].default_value={'cloth':.55,'leather':.45,'metal':.16,'gold':.1,'hair':.4,'fur':.6,'rock':.9,'bone':.2}.get(kind,.06)
+    hgt={'cloth':noise(24,4,.6,stretch=(1,1,.3)),'leather':small,'metal':mid,'hair':small,'fur':small,'mail':small}.get(kind,mid);bp.inputs['Strength'].default_value={'cloth':.55,'leather':.45,'metal':.16,'gold':.1,'hair':.4,'fur':.5}.get(kind,.06)
     L(hgt,bp.inputs['Height']);L(bev.outputs[0],bp.inputs['Normal']);L(bp.outputs[0],bs.inputs['Normal']);return m
 def volume(q):
     c=q.p.mean(0);return sum(np.dot(q.p[f[0]]-c,np.cross(q.p[f[k]]-c,q.p[f[k+1]]-c)) for f in q.f for k in range(1,len(f)-1))
@@ -308,7 +312,7 @@ def show(pieces,suffix=''):
         uv.uv.foreach_set('vector',co.ravel());x=me.attributes.new('dens','FLOAT','FACE');x.data.foreach_set('value',np.asarray(q.dens if q.dens else [1]*len(me.polygons),'f4'))
         if q.art is not None:
             u2=me.uv_layers.new(name='Art');vi=np.empty(nl,int);me.loops.foreach_get('vertex_index',vi);u2.uv.foreach_set('vector',np.asarray(q.art,'f4')[vi].ravel());me.uv_layers.active_index=0;me.uv_layers[0].active_render=True
-        a=me.color_attributes.new('Col','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.concatenate([q.col,np.full((len(q.p),1),float(q.glow))],1).ravel().astype('f4'))
+        a=me.color_attributes.new('Col','FLOAT_COLOR','POINT');a.data.foreach_set('color',np.concatenate([q.col,(np.asarray(q.glow,float).reshape(-1,1) if np.ndim(q.glow) else np.full((len(q.p),1),float(q.glow)))],1).ravel().astype('f4'))
         me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.materials.append(material(q.mat))
         o=bpy.data.objects.new(q.name+suffix,me);bpy.context.collection.objects.link(o)
         for i,b in enumerate(BONES):
