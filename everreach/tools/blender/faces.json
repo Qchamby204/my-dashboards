@@ -1,0 +1,15 @@
+{
+ "head-dragonkin": {
+  "scales": true,
+  "nape": 1.64,
+  "ear": 0.135
+ },
+ "head-dragonkin-w": {
+  "scales": true,
+  "nape": 1.64,
+  "ear": 0.135
+ },
+ "head-human-w": {
+  "tidy": true
+ }
+}

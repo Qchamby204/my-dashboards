@@ -9,7 +9,7 @@ import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
- 'recruit-rogue':'models/recruit-rogue.glb?v=fe98e05b8e2a',
+ 'recruit-rogue':'models/recruit-rogue.glb?v=84bf95fc96d5',
  'recruit-shaman-w':'models/recruit-shaman-w.glb?v=dd66974d300b',
  'recruit-shaman':'models/recruit-shaman.glb?v=0d6ffabc58c0',
  'recruit-druid-w':'models/recruit-druid-w.glb?v=5142d0acb5c3',
@@ -20,7 +20,7 @@ export const bodies={
  'recruit-warlock':'models/recruit-warlock.glb?v=f5f7ca59011e',
  'recruit-mage-w':'models/recruit-mage-w.glb?v=77455f519662',
  'recruit-mage':'models/recruit-mage.glb?v=792c352e211a',
- 'recruit-rogue-w':'models/recruit-rogue-w.glb?v=d3e20081830d',
+ 'recruit-rogue-w':'models/recruit-rogue-w.glb?v=f5786bac231f',
  'recruit-hunter-w':'models/recruit-hunter-w.glb?v=da7271b34536',
  'recruit-hunter':'models/recruit-hunter.glb?v=cd513753f281',
  'recruit-paladin-w':'models/recruit-paladin-w.glb?v=20ef324756bd',
@@ -36,15 +36,15 @@ export const bodies={
  'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
  'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
  'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
- 'head-human':'models/head-human.glb?v=962558cfee0a',
- 'head-highelf':'models/head-highelf.glb?v=778375d3763c',
- 'head-darkelf':'models/head-darkelf.glb?v=eacd3054505d',
- 'head-dwarf':'models/head-dwarf.glb?v=3ddabca18472',
- 'head-orc':'models/head-orc.glb?v=c671d59f04dd',
- 'head-undead':'models/head-undead.glb?v=6d7c22679286',
- 'head-dragonkin':'models/head-dragonkin.glb?v=7e7dc4477731',
- 'head-fellborn':'models/head-fellborn.glb?v=2d2956500b30',
- 'head-auralin':'models/head-auralin.glb?v=e1899792dcbe',
+ 'head-human':'models/head-human.glb?v=36f2484568a9',
+ 'head-highelf':'models/head-highelf.glb?v=8d8c31a370c8',
+ 'head-darkelf':'models/head-darkelf.glb?v=254aef876cc6',
+ 'head-dwarf':'models/head-dwarf.glb?v=1d0bcb027567',
+ 'head-orc':'models/head-orc.glb?v=315599de4ddc',
+ 'head-undead':'models/head-undead.glb?v=dc31a5d3215f',
+ 'head-dragonkin':'models/head-dragonkin.glb?v=bd92559fb0b4',
+ 'head-fellborn':'models/head-fellborn.glb?v=9df7cf5f3e3e',
+ 'head-auralin':'models/head-auralin.glb?v=24419687e914',
  'folk-work':'models/folk-work.glb?v=1737aa001061',
  'folk-coat':'models/folk-coat.glb?v=9ea7e14ef27c',
  'folk-gown':'models/folk-gown.glb?v=d3ce89320e84',
@@ -61,15 +61,15 @@ export const bodies={
  'mage-winterglass-w':'models/mage-winterglass-w.glb?v=4c466b0e80d0',
  'robe-fine-w':'models/robe-fine-w.glb?v=453d2de929c3',
  'leather-fine-w':'models/leather-fine-w.glb?v=41ac6dc243a0',
- 'head-human-w':'models/head-human-w.glb?v=9b91743ac637',
- 'head-highelf-w':'models/head-highelf-w.glb?v=996b545a5c18',
- 'head-darkelf-w':'models/head-darkelf-w.glb?v=a928320d9325',
- 'head-dwarf-w':'models/head-dwarf-w.glb?v=1522a5728892',
- 'head-orc-w':'models/head-orc-w.glb?v=5b289029a248',
- 'head-undead-w':'models/head-undead-w.glb?v=931e25faa503',
- 'head-dragonkin-w':'models/head-dragonkin-w.glb?v=54945f350b87',
- 'head-fellborn-w':'models/head-fellborn-w.glb?v=7167dff0176a',
- 'head-auralin-w':'models/head-auralin-w.glb?v=5ff35159ded3',
+ 'head-human-w':'models/head-human-w.glb?v=bcea312e962e',
+ 'head-highelf-w':'models/head-highelf-w.glb?v=a584182941a6',
+ 'head-darkelf-w':'models/head-darkelf-w.glb?v=a9961e869c8f',
+ 'head-dwarf-w':'models/head-dwarf-w.glb?v=159ec577407a',
+ 'head-orc-w':'models/head-orc-w.glb?v=adfc205872f0',
+ 'head-undead-w':'models/head-undead-w.glb?v=2bac3a15e1c3',
+ 'head-dragonkin-w':'models/head-dragonkin-w.glb?v=85b898325c35',
+ 'head-fellborn-w':'models/head-fellborn-w.glb?v=a815c9210538',
+ 'head-auralin-w':'models/head-auralin-w.glb?v=07bb04c14950',
  'set-wayfarer-w':'models/set-wayfarer-w.glb?v=a5587f65dc40',
  'set-copperthorn-w':'models/set-copperthorn-w.glb?v=e8d2c3cc4f49',
  'set-wildroot-w':'models/set-wildroot-w.glb?v=4c210ca402a3',
@@ -141,7 +141,7 @@ export const bodies={
 }
 
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
-const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
+const folk=[['human',1,1,1,'#d49173'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
@@ -203,9 +203,9 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
 // Skin is marked in the shine picture, so one body serves every ancestry.
 const skins=new Map()
 function skinned(m,race){
- if(!race||!m.roughnessMap)return m
+ if(!m.roughnessMap)return m
  const key=m.uuid+race;if(skins.has(key))return skins.get(key)
- const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey(),tint={value:new T.Color(folk[race][4])},own=new T.Color(folk[0][4])
+ const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey(),tint={value:new T.Color(folk[race][4])},own=new T.Color('#e2a077')   // the skin every body is painted with
  tint.value.r/=own.r;tint.value.g/=own.g;tint.value.b/=own.b
  c.userData={...m.userData};c.onBeforeCompile=(s,r)=>{base(s,r);s.uniforms.skinTint=tint;s.fragmentShader='uniform vec3 skinTint;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\ndiffuseColor.rgb*=mix(skinTint,vec3(1.),smoothstep(.1,.24,texelRoughness.r));')}
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
@@ -253,7 +253,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  for(const m of meshes){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
-  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):m.geometry,wear&&!m.userData.face?dyed(skinned(m.material,m.userData.hat?0:race),wear.a,wear.b):skinned(m.material,m.userData.face?0:race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
   if(wear&&(g.userData.face&&(worn_||!/^crown/i.test(m.name))||/^apron/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false
