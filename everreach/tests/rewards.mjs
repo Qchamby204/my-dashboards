@@ -71,3 +71,15 @@ for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,
 assert.equal(omenRelic(q,1),null);for(let n=1;n<=12;n++){const r=omenRelic(q,n);if(r){assert.equal(r.omen,n);got.push(r.id);q.inventory.push({relic:r.id})}}
 assert.equal(got.length,omenTable.length);q.inventory.shift();assert.equal(omenRelic(q,12).id,got[0]);assert.equal(new Set(omenTable.map(r=>r.slot)).size,6)}
 console.log('Relics, tempering, marks, set powers, bounties and saved heroes passed')
+
+// The bag draws the armour the hero will wear.
+{
+ const {sheetFor}=await import('../itemart.js'),{bodyFor}=await import('../figures.js'),{existsSync}=await import('node:fs')
+ const drawn={'warrior-plate':'items','robe-fine':'items-robe','leather-fine':'items-leather','mage-winterglass':'items-winterglass','warrior-sunlion':'items-sunlion','warrior-cinder':'items-cinder','set-astral':'items-astral','set-firstlight':'items-firstlight','set-wayfarer':'items-wayfarer','set-copperthorn':'items-copperthorn','set-wildroot':'items-wildroot'}
+ for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++){
+  const body=bodyFor({cls,gear:{chest:{tier,rarity:3}}}),name=sheetFor(cls,2,tier)
+  assert.equal(name,drawn[body],`class ${cls} in set ${tier} wears ${body} and is drawn from ${name}`)
+  assert.ok(existsSync(new URL('../'+name+'.webp',import.meta.url)),name+' is missing')
+ }
+ console.log('Item pictures match the armour of all nine classes')
+}

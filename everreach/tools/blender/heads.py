@@ -1,5 +1,6 @@
 # Nine ancestries: a face each, and a crown of hair, ears or horns that a closed helm can hide.
 import hero
+from hero import SHE
 from winter import *
 B2=mh.both
 F_={'head/head-square':0,'head/head-rectangular':0}
@@ -63,7 +64,7 @@ def tuft(b,F,col,braid=False,L=.20):
 def crowned(since):
     for q in PIECES[since:]:q.crown=True
 def head(i):
-    r=RACES[i];w=dict(W);w.update(r['W']);hero.SKIN=hexc(r['skin']);hero.BLUSH=None if i in(0,1,3) else V(.62,.42,.55) if i!=4 else V(.62,.55,.45);col=hexc(r['hair']);b=Body(w,1.0,heroic);hz=b.j['head'][2];sk=hero.SKIN
+    r=RACES[i];w=dict(W);w.update({k:x*(.45 if k[:4] in('chin','eyeb','nose','head','fore') and 'decr' not in k and 'oval' not in k and 'angle' not in k else 1) for k,x in r['W'].items()} if SHE else r['W']);hero.SKIN=hexc(r['skin']);hero.BLUSH=None if i in(0,1,3) else V(.62,.42,.55) if i!=4 else V(.62,.55,.45);col=hexc(r['hair']);b=Body(w,1.0,heroic);hz=b.j['head'][2];sk=hero.SKIN
     def cover(p,d):return not(d=='head' or d=='torso' and p[2]>hz-.075) or p[2]<hz-.10
     if i==6:
         q,F=skin(b,lambda p,d:cover(p,d) or p[2]>hz+.05);sk6=b.p[:13380][b.w[:13380,2]>.9];top=sk6[:,2].max();c=V(0,(sk6[:,1].min()+sk6[:,1].max())/2+.005,top-.105)
@@ -85,16 +86,19 @@ def head(i):
     g=r.get('glow',0)
     if g:ey.glow=(A|Z).astype(float)*.8
     if g==2:pu=ey.col.sum(1)<.05;wh=~(A|Z|pu);ey.col[wh]=hexc(r['eye'][0],.55);ey.col[pu]=hexc(r['eye'][1],1.2);ey.glow=np.ones(len(ey.p))*.85
+    if SHE:hero.lashes(b,F)
     brows(b,F,col if i not in(8,) else hexc('#b8d8f4'))
-    if i==0:tuft(b,F,col)
-    if i==3:tuft(b,F,col,True)
-    if i==7:beard(b,col)
+    if i==0 and not SHE:tuft(b,F,col)
+    if i==3 and not SHE:tuft(b,F,col,True)
+    if i==7 and not SHE:beard(b,col)
     if i==4:
         for s in(-1,1):
-            o=V(s*.030,F['lips'][1]+.004,F['lips'][2]-.010);tube(b,'tusk','gem',[o+V(s*.012*u,-.026*math.sin(u*2.4),.058*u) for u in np.linspace(0,1,7)],.0105,np.array([hexc('#b89a6a')*(1-u)+hexc('#fff4d8')*u for u in np.linspace(0,1,7)]),Hd,n=7,taper=lambda u:1.1-u*.95)
+            o=V(s*(.024 if SHE else .030),F['lips'][1]+(.020 if SHE else .004),F['lips'][2]-(.002 if SHE else .010));tube(b,'tusk','gem',[o+V(s*.012*u,-.026*math.sin(u*2.4),(.036 if SHE else .058)*u) for u in np.linspace(0,1,7)],.0105,np.array([hexc('#b89a6a')*(1-u)+hexc('#fff4d8')*u for u in np.linspace(0,1,7)]),Hd,n=7,taper=lambda u:1.1-u*.95)
         tube(b,'ring','gold',[F['nose']+V(math.cos(a)*.016,.004,-.016+math.sin(a)*.014) for a in np.linspace(0,2*pi,12,endpoint=False)],.0035,GOLD,Hd,True)
     n0=len(PIECES)
-    if i in(0,):locks(b,F,col=col)
+    if i in(0,):
+        locks(b,F,col=col)
+        if SHE:fall(b,F,col,.40,3,2.0,3,.021)
     if i in(1,2):
         locks(b,F,col=col,seed=4);fall(b,F,col,.40 if i==1 else .46,3,2.05)
         j=len(PIECES);ear(b,F,sk,.21 if i==1 else .24,.35 if i==1 else .55);mirror(j)
@@ -104,7 +108,7 @@ def head(i):
             d=nrm(p*V(1,1,0));h=b.bvh(['head']).ray_cast(Vector(p+d*.3),Vector(-d));P.append((np.array(h[0]) if h[0] is not None else p)+d*.026)
         tube(b,'circlet','gold' if i==1 else 'metal',P,.0085,GOLD if i==1 else hexc('#cfd6ee'),Hd,True,6);facet(b,P[0]+V(0,-.004,.004),V(0,-1,0),V(0,0,1),.015,hexc('#7dffb0' if i==1 else '#c890ff',1.3),Hd,False)
     if i==3:
-        locks(b,F,col=col,seed=6);fall(b,F,col,.22,2,1.9,2,.022);j=len(PIECES);ear(b,F,sk,.06,.1,.026,.3);mirror(j)
+        locks(b,F,col=col,seed=6);fall(b,F,col,.36 if SHE else .22,3 if SHE else 2,1.95,2,.022);j=len(PIECES);ear(b,F,sk,.06,.1,.026,.3);mirror(j)
     if i==4:
         # shaven sides, a high topknot bound in bone, notched ears
         sk_=b.p[:13380][b.w[:13380,2]>.9];top=V(0,(sk_[:,1].min()+sk_[:,1].max())/2+.03,sk_[:,2].max());rng=np.random.default_rng(1)
@@ -115,7 +119,9 @@ def head(i):
     if i==5:
         rng=np.random.default_rng(7);fall(b,F,col,.34,2,1.75,7,.013,.15);locks(b,F,col=col*.9,seed=9)
     if i==7:
-        locks(b,F,col=col*1.6,seed=5);horns(b,F,'ram',hexc('#33222a'),hexc('#d8b080'));j=len(PIECES);ear(b,F,sk,.15,.3,.030);mirror(j)
+        locks(b,F,col=col*1.6,seed=5)
+        if SHE:fall(b,F,col*1.6,.42,3,2.0,5,.020)
+        horns(b,F,'ram',hexc('#33222a'),hexc('#d8b080'));j=len(PIECES);ear(b,F,sk,.15,.3,.030);mirror(j)
     if i==8:
         fall(b,F,col,.38,3,2.0,8,.017,.6);locks(b,F,col=col,seed=8);sk_=b.p[:13380][b.w[:13380,2]>.9];tp=sk_[:,2].max();cy=(sk_[:,1].min()+sk_[:,1].max())/2
         for k in range(9):a=(k-4)*.42;d=V(math.sin(a),0,math.cos(a));s=spike(b,'crest',V(0,cy+.06,tp-.10)+d*.10,V(0,cy+.10,tp-.10)+d*(.28 if k%2==0 else .22),.020,hexc('#9fe8ff'),Hd,6,glow=.6)
