@@ -20,6 +20,7 @@ import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
+import {tradeOf} from './villagers.js'
 import {classes,races,specs,orders,slots,look,stats,give,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=89ecd8accc30'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {gearPowers,relicDrop,keeperTable,trophy,relics,markGain} from './rewards.js'
@@ -310,7 +311,7 @@ function petBite(foe,n){
  hurt(foe,n)
 }
 let dash=null
-let fallTime=0, streak=0, lastCrit=false
+let fallTime=0, streak=0, lastCrit=false, met=0
 function cue(actor,action,length,combo=0,move=''){
  if(!actor)return 0
  const u=actor.userData,variant=combo===2?2:((u.dance?.variant??1)&1)^1
@@ -525,7 +526,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.elite)e.m.scale.multiplyScalar(1.27)
  if(!e.poi||e.cls!=null)shadow(e.m,e.boss?2.15:.88)
@@ -1276,6 +1277,8 @@ function stepPlay(dt){
   if(!e.m)continue
   let h=ground(e.x,e.z)
   e.m.position.set(e.x,h,e.z)
+  // Faces come alive within speaking distance, one new face per frame.
+  if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0))animateActor(e.m,walk,e.v)
  }
