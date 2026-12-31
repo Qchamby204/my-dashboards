@@ -55,9 +55,14 @@ export const ready=url=>here.get(url)||null
 async function load(url){
  const [loader,res]=await Promise.all([tools??=parser().catch(e=>{tools=null;throw e}),fetch(url)])
  if(!res.ok)throw new Error('status '+res.status)
- const file=await loader.parseAsync(await res.arrayBuffer(),''),asset=prepare(file,url)
+ const file=await loader.parseAsync(await res.arrayBuffer(),''),old=new Set(queue),asset=prepare(file,url)
  // Let the graphics chip take it in before anyone wears it. Nobody waits long: the frames may be stopped.
- if(tending)await Promise.race([new Promise(done=>{warm(asset.scene);jobs.push(done)}),new Promise(done=>setTimeout(done,900))])
+ // What has just been asked for goes ahead of the scenery.
+ if(tending){
+  const own=queue.filter(q=>!old.has(q)),rest=jobs.splice(0);queue.splice(0,queue.length,...own,...queue.filter(q=>old.has(q)))
+  warm(asset.scene)
+  await Promise.race([new Promise(done=>{jobs.push(()=>own.some(q=>queue.includes(q))||done(),...rest)}),new Promise(done=>setTimeout(done,350))])
+ }
  return asset
 }
 
@@ -241,7 +246,7 @@ export function tend(renderer,scene,camera){
  do{
   const o=jobs[0]
   // Whoever waits for a model waits for its pictures too.
-  if(typeof o==='function'){if(queue.length)return;jobs.shift();o();continue}
+  if(typeof o==='function'){if(o()===true)return;jobs.shift();continue}
   jobs.shift()
   if(renderer.compile&&camera&&o.material&&!o.material.isShaderMaterial){const kids=o.children;o.children=[];try{renderer.compile(o,camera,scene)}finally{o.children=kids}}
  }while(jobs.length&&performance.now()-from<1.5)
