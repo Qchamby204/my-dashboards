@@ -24,12 +24,31 @@ export const bodies={
  'head-dragonkin':'models/head-dragonkin.glb?v=a7367b471a49',
  'head-fellborn':'models/head-fellborn.glb?v=b52d0e16d864',
  'head-auralin':'models/head-auralin.glb?v=ba72f5c62f1e',
+ // The same outfits and ancestries on a woman's body.
+ 'warrior-starter-w':'models/warrior-starter-w.glb?v=ad3476d196f3',
+ 'warrior-plate-w':'models/warrior-plate-w.glb?v=280a9db56ec5',
+ 'warrior-sunlion-w':'models/warrior-sunlion-w.glb?v=0ae77d8d03e3',
+ 'warrior-cinder-w':'models/warrior-cinder-w.glb?v=44909b86d11d',
+ 'mage-winterglass-w':'models/mage-winterglass-w.glb?v=4c466b0e80d0',
+ 'robe-starter-w':'models/robe-starter-w.glb?v=bcf21393673b',
+ 'robe-fine-w':'models/robe-fine-w.glb?v=453d2de929c3',
+ 'leather-fine-w':'models/leather-fine-w.glb?v=41ac6dc243a0',
+ 'head-human-w':'models/head-human-w.glb?v=ecb453bc8333',
+ 'head-highelf-w':'models/head-highelf-w.glb?v=4e75d33bbc02',
+ 'head-darkelf-w':'models/head-darkelf-w.glb?v=6fe52e41c6b6',
+ 'head-dwarf-w':'models/head-dwarf-w.glb?v=5503c1a7cd15',
+ 'head-orc-w':'models/head-orc-w.glb?v=31ceaa4de848',
+ 'head-undead-w':'models/head-undead-w.glb?v=50434ebd1582',
+ 'head-dragonkin-w':'models/head-dragonkin-w.glb?v=b72fc5f592e4',
+ 'head-fellborn-w':'models/head-fellborn-w.glb?v=d86e9217856f',
+ 'head-auralin-w':'models/head-auralin-w.glb?v=115003b063ce',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce'
 }
 
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
 const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darkelf',.93,1.03,.96,'#7a68a8'],['dwarf',1.13,.82,1.1,'#df9068'],['orc',1.12,1.05,1.1,'#6f9444'],['undead',.95,1,.92,'#93a392'],['dragonkin',1.12,1.06,1.1,'#a8402e'],['fellborn',1.03,1.02,1.02,'#b4483e'],['auralin',.93,1.03,.96,'#8fb4e6']]
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
+const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
 const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass'])
 
@@ -47,10 +66,10 @@ export function bodyFor({cls=0,gear={}}){
 // The sword and shield that belong to a set, for the hands that hold them.
 export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon?.tier===5?'arms-sunlion':''
 
-export function sculpted(model,name,{size=1.2,race=0,arms='',who,shown=()=>true}={}){
- const url=bodies[name];if(!url||!model?.userData.rig?.limbs)return model
+export function sculpted(model,name,{size=1.2,race=0,arms='',who,she=who?.she,shown=()=>true}={}){
+ const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
- const face=bodies[faceFor({race})],put=([body,head])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,bare:!helmed.has(name)});if(who)regalia(model,name,who)}}
+ const face=cut(faceFor({race}),she),put=([body,head])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,bare:!helmed.has(name)});if(who)regalia(model,name,who)}}
  if(ready(url)&&ready(face))put([ready(url),ready(face)]);else Promise.all([request(url),request(face)]).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
