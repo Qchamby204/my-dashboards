@@ -2,6 +2,7 @@
 // The simulation owns model.position and facing. All strikes land at phase .48.
 import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
 import {animateModel} from './models.js'
+import {feel} from './feel.js'
 
 const {sin,cos,acos,atan2,hypot,min,max,PI}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
@@ -392,11 +393,23 @@ function restore(f){
   }
 }
 
+// Announce each footfall at the bottom of the stride. The gait phase is the
+// same clock that animateModel reads, so sound and dust meet the ground.
+function tread(model,f,time,move){
+  const beat=Math.floor(time*(f.beast?9.1:11.31)/PI)
+  if(move&&f.gait>.6&&f.beat!=null&&beat!==f.beat&&beat-f.beat<3){
+    const p=model.position
+    feel.emit('step',{model,x:p.x,y:p.y,z:p.z,foot:beat&1,run:true,heavy:f.rig.scale.y>1.9})
+  }
+  f.beat=beat
+}
+
 export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0){
   const f=model?.userData?.rig
   if(!f)return
   if(layered.has(f))restore(f)
   animateModel(model,time,move,0)
+  tread(model,f,time,move)
   const attacking=phase>0&&phase<1&&action>=0&&death<=0
   const reacting=hit>0&&hit<1&&death<=0
   if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
