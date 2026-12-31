@@ -4,7 +4,7 @@
 import * as T from './three.js';
 import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
-import {briarwolf,cairnmaw} from './creatures.js';
+import {briarwolf,cairnmaw,growth} from './creatures.js';
 import {dress,trades} from './villagers.js';
 import {keeperKinds} from './keepers.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
@@ -1548,6 +1548,7 @@ function buildBeast(kind,region,boss,signature){
     }
     rig.scale.setScalar(stone?2.49:dragon||raptor?2.35:3.05);
   }
+  if(!boss)growth({part,lock},body,head,region,k);
   body.finish();head.finish();
   const made={root,rig:{rig,beast:true,kind:k,body:body.node,head:head.node,legs,limbs,tail,wings}};
   Object.defineProperty(root.userData,'rig',{value:made.rig});
