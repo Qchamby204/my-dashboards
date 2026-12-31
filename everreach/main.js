@@ -1093,6 +1093,13 @@ function move(a,dx,dz){
  else if(free(a.x,a.z+dz))a.z+=dz
 }
 const detours=new WeakMap()
+function skirt(e,a,side,step){
+ for(const bend of [.4,.8,1.2,1.6,2,2.5]){
+  const x=e.x+Math.sin(a+side*bend)*step,z=e.z+Math.cos(a+side*bend)*step
+  if(free(x,z)){e.x=x;e.z=z;return true}
+ }
+ return false
+}
 function chase(e,o,speed,dt,stop){
  let d=dist(e,o)
  const via=run?.crawl?.steer(e,o)
@@ -1101,14 +1108,18 @@ function chase(e,o,speed,dt,stop){
  let a=Math.atan2(o.x-e.x,o.z-e.z)
  if(e.m)e.m.rotation.y=a
  let step=Math.min(speed*dt,d-stop)
- const x=e.x,z=e.z
+ const x=e.x,z=e.z,way=detours.get(e)
+ // Walking around something: hug it on one side long enough to clear it.
+ if(way&&t<way.end&&skirt(e,a,way.side,step))return true
  move(e,Math.sin(a)*step,Math.cos(a)*step)
- // Blocked by a trunk or a wall: slip around it, keeping to one side.
- if(Math.hypot(e.x-x,e.z-z)<step*.35){
-  const way=detours.get(e)||{side:1,end:0};detours.set(e,way)
-  if(t>way.end)way.side=-way.side
-  way.end=t+1.2
-  for(const bend of [1.1,1.7,2.3])if(free(x+Math.sin(a+way.side*bend)*step,z+Math.cos(a+way.side*bend)*step)){e.x=x+Math.sin(a+way.side*bend)*step;e.z=z+Math.cos(a+way.side*bend)*step;break}
+ // Blocked by a trunk or a wall. A sliding step can cancel out a sidestep, so commit to a side.
+ if(Math.hypot(e.x-x,e.z-z)<step*.8){
+  const w=way||{side:1,end:-9,since:t,from:d};detours.set(e,w)
+  if(t>w.end+2){w.side=-w.side;w.since=t;w.from=d}
+  // No closer after a long walk means the other way round is shorter.
+  else if(t>w.since+7){if(d>w.from-1.5)w.side=-w.side;w.since=t;w.from=d}
+  w.end=t+.9;e.x=x;e.z=z
+  if(!skirt(e,a,w.side,step))w.side=-w.side
  }
  return true
 }

@@ -120,6 +120,17 @@ for(let i=0;i<10;i++)step()
 assert.equal(dialogName,'Fallen')
 p.hp=st.maxHp;death=false;teleport(here());step();assert(!screen&&!death&&p.hp>0)
 player(0,1)
+// Whoever gives chase gets round the buildings. A courtyard open only at the back may still hold one.
+{
+ let runs=0;const late=[]
+ for(let i=0;i<8;i++)for(let k=0;k<140;k++){
+  const spot=()=>({x:centres[i][0]+(Math.random()-.5)*76,z:centres[i][1]+(Math.random()-.5)*64}),a=spot(),b=spot()
+  if(!allowed(a.x,a.z)||!allowed(b.x,b.z)||dist(a,b)<8||dist(a,b)>30)continue
+  runs++;const e={...a},t0=t;while(dist(e,b)>2.9&&t-t0<45){chase(e,b,3.45,1/30,2.85);t+=1/30}
+  if(dist(e,b)>2.9)late.push([i,a,b,e])
+ }
+ assert(runs>150);assert(late.length<=runs*.01,late.length+' of '+runs+' chasers never arrived: '+JSON.stringify(late.slice(0,3)))
+}
 {
  // A roll covers ground, abandons an unlanded swing, slips a blow and then rests.
  const wolf=nearestEnemy();p.x=wolf.x+1.5;p.z=wolf.z;t+=5
