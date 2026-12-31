@@ -76,7 +76,7 @@ const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zo
  fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
 function befriend(e,on){
- if(on){friends.push(e);outfit(e,st.maxHp)}else friends.splice(friends.indexOf(e),1)
+ if(on){friends.push(e);outfit(e,st.maxHp)}else{const n=friends.indexOf(e);if(n>=0)friends.splice(n,1)}
  removeUnit(e)
 }
 const cap=s=>s[0].toUpperCase()+s.slice(1)
@@ -1667,7 +1667,8 @@ doc.addEventListener('click',e=>{
   case 'companions':{
    if(run)break
    p.fieldParty=!p.fieldParty
-   for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
+   living.part()
+  for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
    fieldParty();updateNear();save();closePanel();announce(p.fieldParty?'Party matched':'Party dismissed',p.fieldParty?friends.filter(e=>e.field).map(e=>e.name+' · '+e.ally).join(' / '):'Exploring alone');break
   }
   case 'bounty':{const b=bounties(p,here())[n];p.trackBounty=p.trackBounty===b?.type?null:b?.type;p.trackSide=false;save();closePanel();break}
