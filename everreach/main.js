@@ -1768,7 +1768,7 @@ function loop(now){
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
  tend(renderer)
  // Outdoors the sun throws every shadow. Indoors, and on a struggling phone, each figure draws its own.
- const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field})
+ const lit=castSun(renderer,scene,camera,ui==='create'||!model?camera.position:model.position,{level,night:outside?climate.night:0,cover:outside?skyMood.cover:0,on:!run&&!!scene.userData.field||!!run?.crawl,indoors:!!run})
  model?.userData.castShadowAt?.(t,lit?99:0)
  if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0&&!lit?dist(e,p):99)
  if(!run)scene.userData.mirror?.(renderer,ui==='create'?0:here())
