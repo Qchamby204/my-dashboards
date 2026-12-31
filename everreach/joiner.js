@@ -174,6 +174,8 @@ export class Grove{
     const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(d>this.far)continue
     // Behind the camera only what can throw a shadow into view is kept.
     if(d>14&&dx*dir.x+dz*dir.z<d*.25)continue
+    // Small plants have no light copy. They are gone before anyone could miss them.
+    if(!k.light&&d>near*.8)continue
     const full=d<near||!k.light,set=full?k.full:k.light,n=full?a++:b++
     for(const m of set){m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
