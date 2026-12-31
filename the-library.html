@@ -14,7 +14,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="A personal reading library. Track books, capture notes, and distill your understanding one topic at a time. All records stay in this browser.">
 <title>The Library · Atlas OS</title>
-<link rel="manifest" href="library.webmanifest?v=c201df525013">
+<link rel="manifest" href="library.webmanifest?v=b270a0da1a32">
 <script>
 (function(){var mode='system';try{mode=localStorage.getItem('atlas.appearance.v1')||'system';}catch(e){}var theme=mode==='dark'||(mode==='system'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.dataset.theme=theme;document.documentElement.dataset.atlasTheme=theme;})();
 </script>
@@ -24,15 +24,15 @@
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=b47ba324a875">
 <link rel="stylesheet" href="shared/library.css?v=b5b4f586423a">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/library-hud.css?v=1b0979e16927">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/library-hud.css?v=1b0979e16927"><link rel="stylesheet" href="shared/library-daylight.css?v=9f4db62e6753"><script src="shared/library-daylight.js?v=fdd694b1a0b8"></script>
 <script src="shared/hud-core.js?v=2eb2df51d0fd" defer></script>
-<script src="shared/library-hud.js?v=b4e07d27d5a2" defer></script>
+<script src="shared/library-hud.js?v=d70d05579aee" defer></script>
 <style>.atlas-return{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;color:inherit;text-decoration:none;border-radius:10px}.atlas-return:hover,.atlas-return:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent)}.atlas-return:focus-visible{outline:2px solid currentColor;outline-offset:-2px}.atlas-return svg{display:block;width:20px;height:20px;flex:none}.atlas-brand-group{display:flex;align-items:center;min-width:0;gap:4px}.topbar>.atlas-return{margin-right:4px}.topbar .crumb>a:first-child,.topbar .crumb>a:first-child+span{display:none}</style>
 <link rel="stylesheet" href="shared/suite-motion.css?v=65ba68aadfa7">
 <script src="shared/suite-motion.js?v=e1d83cfb12e3"></script>
-<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/library-32.png?v=52fb69567297">
-<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/library-64.png?v=8a9b5ecc8c02">
-<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/library-apple.png?v=f98579b53987">
+<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/library-32.png?v=9efc1eaef9a0">
+<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/library-64.png?v=3630cd2e6638">
+<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/library-apple.png?v=3920dbfcb78d">
 <link rel="stylesheet" href="shared/suite-chrome.css?v=f75e48fc5188">
 <script src="shared/suite-chrome.js?v=4b75be0b238c" defer></script>
 <link rel="stylesheet" href="shared/dashboard-navigation.css?v=59b5d1f537be">
@@ -47,11 +47,11 @@
 <div id="storage-banner" class="banner" role="alert" hidden></div>
 <div class="shell">
 <aside class="sidebar" aria-label="Library navigation">
-<a class="brand row" href="#home"><span class="brand-mark"><img src="shared/icons/library-64.png?v=8a9b5ecc8c02" alt="" width="44" height="44"></span><span><span class="brand-title">The Library</span><span class="brand-caption" style="display:block">ATLAS OS</span></span></a>
+<a class="brand row" href="#home"><span class="brand-mark"><img src="shared/icons/library-64.png?v=3630cd2e6638" alt="" width="44" height="44"></span><span><span class="brand-title">The Library</span><span class="brand-caption" style="display:block">ATLAS OS</span></span></a>
 <nav class="nav" id="desktop-nav"></nav><div id="sidebar-focus" class="sidebar-focus"></div>
 <div class="sidebar-foot"><a href="./" class="btn quiet" aria-label="Back to Atlas">← Back to Atlas</a><button class="btn quiet" data-suite-settings-open><span data-icon="settings"></span>Settings</button><p>Your reading, your words.<br>Saved on this browser.</p></div>
 </aside>
-<div class="content"><header class="topbar"><a class="atlas-return" href="https://qchamby204.github.io/my-dashboards/" aria-label="Back to Atlas" title="Back to Atlas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg></a><div class="crumb"><a href="./" aria-label="Back to Atlas">Atlas OS</a><span>/</span><b id="crumb-label">The Library</b></div><a class="mobile-brand" href="#home"><span class="brand-mark"><img src="shared/icons/library-64.png?v=8a9b5ecc8c02" alt="" width="44" height="44"></span><span><span class="brand-title">The Library</span><span class="brand-caption" style="display:block">ATLAS OS</span></span></a><div class="row"><span class="save-indicator" role="status"><span class="dot" style="background:var(--muted)"></span><span class="save-label" id="save-indicator">Not running yet</span></span><button type="button" class="icon-btn suite-settings-gear" data-suite-settings-open aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z"/></svg></button></div></header>
+<div class="content"><header class="topbar"><a class="atlas-return" href="https://qchamby204.github.io/my-dashboards/" aria-label="Back to Atlas" title="Back to Atlas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/></svg></a><div class="crumb"><a href="./" aria-label="Back to Atlas">Atlas OS</a><span>/</span><b id="crumb-label">The Library</b></div><a class="mobile-brand" href="#home"><span class="brand-mark"><img src="shared/icons/library-64.png?v=3630cd2e6638" alt="" width="44" height="44"></span><span><span class="brand-title">The Library</span><span class="brand-caption" style="display:block">ATLAS OS</span></span></a><div class="row"><span class="save-indicator" role="status"><span class="dot" style="background:var(--muted)"></span><span class="save-label" id="save-indicator">Not running yet</span></span><button type="button" class="icon-btn suite-settings-gear" data-suite-settings-open aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z"/></svg></button></div></header>
 <main id="main-content" tabindex="-1">
 <section id="startup-message" class="panel panel-pad" role="status" style="max-width:720px;margin:8px auto">
   <p class="eyebrow" style="margin-bottom:14px">The Library · opening help</p>
@@ -72,6 +72,6 @@
 <script src="shared/library-art.js?v=da2bb81a79f9"></script>
 <script src="shared/library-pages.js?v=0f4c762244ec"></script>
 <script src="shared/library-catalog.js?v=77203e5126dc"></script>
-<script src="shared/library.js?v=6875d0cc26bf"></script>
+<script src="shared/library.js?v=6dd2d78af297"></script>
 <script src="shared/atlas-cloud-learning.js?v=32abea7c0edf" defer></script>
 </body></html>

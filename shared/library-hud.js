@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const root = document.documentElement;
-  if (!root || root.dataset?.atlasApp !== 'library' || !window.AtlasHUDCore || window.LibraryHUD) return;
+  if (!root || root.dataset?.atlasApp !== 'library' || !window.AtlasHUDCore || window.LibraryHUD || root.dataset.libraryLook === 'daylight') return;
   window.LibraryHUD = {replayBoot: () => boot(true)};
 
   const hud = window.AtlasHUDCore.engine({title: 'The Library', tagline: 'OS 5.0 // Archive online', bootKey: 'library:hud-boot', bootLines: ['Indexing the shelves', 'Restoring your notes', 'Mapping your understanding', 'All systems nominal'], tilt: 'main .library-opening'});

@@ -244,7 +244,7 @@ function announceFinish(){
  const id=pendingFinish;pendingFinish=null;
  if(progress(id).status!=='done'||!getBook(id))return;
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)toast('Book completed.');
- else if(typeof window.dispatchEvent==='function')window.dispatchEvent(new CustomEvent('library:book-finished',{detail:{title:getBook(id).title}}));
+ else if(typeof window.dispatchEvent==='function')window.dispatchEvent(new CustomEvent('library:book-finished',{detail:{id,title:getBook(id).title}}));
 }
 function openStopReading(id){
  const b=getBook(id);if(!b)return;
@@ -926,7 +926,7 @@ function publishSynthesis(k){
  if(!s.summary.trim()){toast('Write your understanding first. A few clear sentences are enough.');$('#syn-summary')?.focus();return;}
  if(s.published?.text===s.summary){toast('This version is already in My understanding.');return;}
  if(s.published){s.history=s.history||[];s.history.push(clone(s.published));s.history=s.history.slice(-10);}
- s.published={text:s.summary,at:now()};s.updatedAt=now();const saved=persist();
+ s.published={text:s.summary,at:now()};s.updatedAt=now();const saved=persist();if(saved)window.dispatchEvent?.(new CustomEvent('library:idea-saved',{detail:{key:k,title:scopeTitle(...k.split(':'))||''}}));
  if($('#synthesis-badge')){$('#synthesis-badge').textContent='Saved understanding';$('#synthesis-badge').className='pill distilled';}
  if($('#synthesis-history'))$('#synthesis-history').innerHTML=historyHTML(k);
  renderSidebar();toast(saved?'Understanding saved. Find it in My understanding.':'Understanding retained in this tab only. Export a backup now.');
@@ -1205,6 +1205,7 @@ document.addEventListener('submit',event=>{
   const previous=state.reading.pagesRead[id]||0;clearDraft(id);
   Reading.logProgress(state.reading,id,value,localDate());const p=ensureProgress(id);if(value>0&&p.status==='unread'){p.status='reading';p.startedAt=p.startedAt||now();}p.updatedAt=now();
   const saved=persist(),place=form.dataset.place,strip=$('.continue-strip'),x=strip?.scrollLeft||0;
+  if(saved&&value>previous)window.dispatchEvent?.(new CustomEvent('library:pages-logged',{detail:{id,from:previous,to:value,total:total||0}}));
   if(place==='list'){
    ui.anchor='';$('#modal').close();
    toast(saved?(value===total?'Last page reached. Tap Complete to finish the book.':value>previous?pageLabel(value-previous)+' logged.':'Page reached updated.'):'Not saved. Export a backup.');
@@ -1276,6 +1277,19 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(getT
 window.addEventListener('beforeunload',event=>{if(storageError||conflict||blocked||notePagesDirty()){event.preventDefault();event.returnValue='Your changes are not saved. Export a backup before leaving.';}});
 // Public hooks are intentionally read-only and limited to metadata for diagnostics.
 Object.defineProperty(window,'LibraryInfo',{value:Object.freeze({version:'1.10.0',schemaVersion:1,storageKey:KEY,seedBooks:seed.books.length,topics:TOPICS.length}),writable:false});
+// Read-only view of the shelf for the Daylight look (shared/library-daylight.js). Copies only; it never writes.
+Object.defineProperty(window,'LibraryShelf',{value:Object.freeze({
+ books(scope){
+  const r=scope||readRoute(),row=b=>{const p=progress(b.id),pages=pageInfo(b).pages||0,status=p.status||'unread';return {id:b.id,title:b.title,author:b.author||'',topic:b.topic,topicShort:topicById(b.topic)?.short||'',status,pages,read:status==='done'?pages:Math.min(pages||100000,state.reading.pagesRead[b.id]||0),completedAt:p.completedAt||'',takeaway:(p.takeaway||'').trim().slice(0,280)};};
+  if(r.view==='topic')return booksIn(r.topic,r.subtopic).map(row);
+  if(r.view==='reading-list')return listIds().map(getBook).filter(Boolean).map(row);
+  if(r.view==='understanding')return [];
+  const done=state.catalog.filter(b=>progress(b.id).status==='done').sort((a,b)=>(progress(a.id).completedAt||'').localeCompare(progress(b.id).completedAt||''));
+  return [...done,...state.catalog.filter(b=>progress(b.id).status==='reading')].map(row);
+ },
+ ideas(){return snapshots().map(([k])=>{const [tid,sid]=k.split(':');return {key:k,topic:tid,title:scopeTitle(tid,sid)||''};}).reverse();},
+ topicIndex(id){const i=TOPICS.findIndex(t=>t.id===id);return i<0?TOPICS.length:i;}
+}),writable:false});
 let dailyDisplayDate=localDate();
 function refreshReadingDay(){
  if(document.hidden)return;

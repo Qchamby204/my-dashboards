@@ -374,22 +374,27 @@ try{
   await context.close();
  }
  // Run with motion enabled so a false celebration cannot hide behind reduced motion.
+ // Both looks: the older HUD (?look=hud) and Daylight, whose moment and shelf automated browsers see with ?moments=1.
+ for(const look of ['hud','daylight']){
  const motion=await browser.newPage({reducedMotion:'no-preference',timezoneId:'America/Winnipeg'});
- await motion.goto(base+'#books');
- await motion.evaluate(()=>{
+ const sceneClass=look==='hud'?'hud-scene':'ly-moment';
+ await motion.goto(base+(look==='hud'?'?look=hud':'?moments=1')+'#books');
+ await motion.evaluate(cls=>{
   window.milestones=0;
-  new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.classList?.contains('hud-scene'))window.milestones++;}).observe(document.body,{childList:true});
- });
- const scene=motion.locator('.hud-scene'),nav=motion.locator('#atlas-page-navigation');
+  new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.classList?.contains(cls))window.milestones++;}).observe(document.body,{childList:true});
+ },sceneClass);
+ const scene=motion.locator('.'+sceneClass),nav=motion.locator('#atlas-page-navigation');
  const finish=async()=>{
   await scene.waitFor({state:'visible',timeout:5000});
-  assert.equal(await scene.locator('h2').textContent(),'Book finished');
+  if(look==='hud')assert.equal(await scene.locator('h2').textContent(),'Book finished');
+  else assert.match(await scene.locator('.ly-moment-kicker').textContent(),/^Book \d+ on your shelf$/);
   await motion.keyboard.press('Escape');await scene.waitFor({state:'detached'});
  };
  await motion.locator('[data-complete]').first().click();await finish();
  for(const label of ['Topics','All books','Topics','All books']){
   await nav.getByRole('button',{name:label,exact:true}).click();
-  await motion.locator(`[data-opening="${label==='Topics'?'home':'books'}"] .hud-shelf[data-done="1"]`).waitFor({timeout:5000});
+  if(look==='hud')await motion.locator(`[data-opening="${label==='Topics'?'home':'books'}"] .hud-shelf[data-done="1"]`).waitFor({timeout:5000});
+  else{await motion.locator(`[data-opening="${label==='Topics'?'home':'books'}"]`).waitFor({timeout:5000});await motion.waitForFunction(()=>document.querySelectorAll('#main-content .ly-shelf .ly-spine[data-state="done"]').length===1,null,{timeout:5000});}
  }
  assert.equal(await motion.evaluate(()=>window.milestones),1);
  await motion.locator('.catalogue-row .book-title').first().click();
@@ -405,5 +410,6 @@ try{
  await motion.locator('#storage-banner').waitFor();
  assert.equal(await motion.evaluate(()=>window.milestones),2);
  await motion.close();
+ }
  console.log('Completion animation fires only for a saved completion, never from navigation, cancelled completion or a failed write.');
 }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
