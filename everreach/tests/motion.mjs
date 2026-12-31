@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3,Box3} from '../three.js'
 import {makeHero,makeBeast} from '../models.js'
 import {pose} from '../motion.js'
+import {kinds} from '../lore.js'
 import {keeperKinds} from '../keepers.js'
 import {trades} from '../villagers.js'
 
@@ -206,4 +207,18 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
   m.userData.gesture={kind:'triumph',start:t,length:1.9};for(let i=0;i<70;i++)step()
   assert.equal(f.rest.kind,'triumph');assert.ok(f.rest.w>.9&&most<.3,'handover turned '+most)
   console.log('Warnings, planted draw and gesture handover passed')
+}
+{
+  // Every keeper comes down with its blow, and no change of tell snaps a joint.
+  for(const [i,name] of Object.keys(keeperKinds).entries()){
+    const m=makeBeast(kinds[i+1],i+1,true,name),f=m.userData.rig,bones=[];f.rig.traverse(n=>n.isGroup&&bones.push(n))
+    let t=50,last=null,most=0,low=0,high=0
+    const step=()=>{t+=1/60;pose(m,t,false);const now=bones.map(b=>b.quaternion.clone());if(last)most=Math.max(most,...now.map((q,j)=>q.angleTo(last[j])));last=now;return f.body.rotation.x}
+    const rest=step(),tell=(kind,length,wait)=>{m.userData.stance=kind?{kind,start:t,length}:null;for(let k=0;k<wait*60;k++){const x=step()-rest;low=Math.min(low,x);high=Math.max(high,x)}}
+    tell('brace',1.7,1.5);tell('slam',.85,.3);tell('roar',1.6,.5);tell(null,0,.4);low=high=0
+    assert.ok(Math.abs(step()-rest)<.08,name+' settles')
+    tell('slam',.85,.9);assert.ok(low<-.2&&high>.2,`${name} slam moves ${low} ${high}`)
+    assert.ok(most<.6,`${name} snaps ${most}`)
+  }
+  console.log('Keeper blows passed')
 }
