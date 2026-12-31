@@ -49,9 +49,9 @@ try{
    }
    const palettes={'life-map':{light:'#e7eff2',dark:'#01060a'},'communication-trainer':{light:'#dfeaf6',dark:'#0b2244'},'life-ledger':{light:'#e8f1f3',dark:'#01060a'},'workout-forge':{light:'#eff5f3',dark:'#01060a'},'index':{light:'#efeae3',dark:'#08151c'}};
    // Forge and Life Ledger use the Daylight look: the canvas is the ground of the current sky phase (morning, day, evening, night).
-   const daylightGrounds=['#173f3c','#22344f','#141233','#0a182d'];
+   const daylightGrounds=['#173f3c','#22344f','#141233','#0a182d','#3d2c20','#36263a','#18132f','#0b172b'];
    const canvas=(palettes[file]||{light:'#efeae3',dark:'#1c1a2b'})[theme];
-   assert.deepEqual(errors,[],file+' runtime errors');assert.match(info.font,['communication-trainer','workout-forge','life-ledger'].includes(file)?/Hanken Grotesk/:/Figtree/,file+' font');if(['workout-forge','life-ledger'].includes(file))assert(daylightGrounds.includes(info.canvas),file+' canvas follows its Daylight ground: '+info.canvas);else assert.equal(info.canvas,canvas,file+' canvas palette');assert.equal(info.overflow,false,file+' '+width+' overflow');
+   assert.deepEqual(errors,[],file+' runtime errors');assert.match(info.font,['communication-trainer','workout-forge','life-ledger','the-hourglass'].includes(file)?/Hanken Grotesk/:/Figtree/,file+' font');if(['workout-forge','life-ledger','the-hourglass'].includes(file))assert(daylightGrounds.includes(info.canvas),file+' canvas follows its Daylight ground: '+info.canvas);else assert.equal(info.canvas,canvas,file+' canvas palette');assert.equal(info.overflow,false,file+' '+width+' overflow');
    if(['life-map','life-ledger','workout-forge','communication-trainer','courier','the-library'].includes(file)){
      const tab=p.locator('#atlas-accountability-tabs button').last(),screen=p.locator('#atlas-accountability');
      const bounds=await tab.boundingBox();assert(bounds && bounds.y>=0 && bounds.y+bounds.height<900,file+' Accountability is visible on opening');

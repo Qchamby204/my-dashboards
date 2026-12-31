@@ -131,14 +131,14 @@ input:focus,select:focus{border-color:var(--gold)}
 <link rel="stylesheet" href="shared/atlas-neumorphism.css?v=b47ba324a875">
 <link rel="stylesheet" href="shared/atlas-appearance.css?v=66a040fb095b">
 <link rel="stylesheet" href="shared/hourglass-sports.css?v=71d6aadae311">
-<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><link rel="stylesheet" href="shared/hourglass-hud.css?v=55d2d9506e0f"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
+<link rel="stylesheet" href="shared/hud-core.css?v=18c2c76539f4"><script src="shared/hourglass-daylight.js?v=c9eac86746d0"></script><link rel="stylesheet" href="shared/hourglass-hud.css?v=55d2d9506e0f"><link rel="stylesheet" href="shared/hourglass-climb.css?v=6ebba1e56778">
 <script src="shared/hud-core.js?v=2eb2df51d0fd" defer></script>
-<script src="shared/hourglass-hud.js?v=3a7d5cb785f1" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=2040bbb580fa"><script src="shared/hourglass-sand.js?v=6d9b8000295a" defer></script>
+<script src="shared/hourglass-hud.js?v=64ef27f615d5" defer></script><link rel="stylesheet" href="shared/hourglass-calm.css?v=2040bbb580fa"><link rel="stylesheet" href="shared/hourglass-daylight.css?v=a27a6318c44e"><script src="shared/hourglass-sand.js?v=6d9b8000295a" defer></script>
 <link rel="stylesheet" href="shared/suite-motion.css?v=65ba68aadfa7">
 <script src="shared/suite-motion.js?v=e1d83cfb12e3"></script>
-<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=48194468ba45">
-<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=c3078c38b42b">
-<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=46ba60238c21">
+<link rel="icon" type="image/png" sizes="32x32" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-32.png?v=81334c77a1ea">
+<link rel="icon" type="image/png" sizes="64x64" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-64.png?v=b574fb2c9cb5">
+<link rel="apple-touch-icon" sizes="180x180" href="https://qchamby204.github.io/my-dashboards/shared/icons/the-hourglass-apple.png?v=ce4cfccccb40">
 <link rel="stylesheet" href="shared/suite-chrome.css?v=f75e48fc5188">
 <script src="shared/suite-chrome.js?v=4b75be0b238c" defer></script>
 <link rel="stylesheet" href="shared/dashboard-navigation.css?v=59b5d1f537be">
@@ -535,7 +535,7 @@ function hourglassOverview(){
   var age=Math.max(0,ageNow()),year=Math.floor(age),yearPct=Math.max(0,Math.min(100,(age-year)*100));
   var retirement=Math.max(0,yearsToRetire());
   return '<section class="hg-overview" aria-labelledby="hg-overview-title">'
-    +'<div class="hg-heading"><img class="hg-art" src="shared/icons/the-hourglass-apple.png?v=46ba60238c21" alt="" width="72" height="72"><div><div class="hg-kicker">The Hourglass · Time overview</div><h1 class="hg-title" id="hg-overview-title">Make this chapter count</h1><p class="hg-sub">Your time. Your milestones. Your next move.</p></div></div>'
+    +'<div class="hg-heading"><img class="hg-art" src="shared/icons/the-hourglass-apple.png?v=ce4cfccccb40" alt="" width="72" height="72"><div><div class="hg-kicker">The Hourglass · Time overview</div><h1 class="hg-title" id="hg-overview-title">Make this chapter count</h1><p class="hg-sub">Your time. Your milestones. Your next move.</p></div></div>'
     +'<div class="hg-stats"><div class="hg-stat"><strong>'+year+'</strong><span>Years lived</span></div>'
     +'<div class="hg-stat"><strong>'+comma(weeksLeft())+'</strong><span>Weeks to horizon</span></div>'
     +'<div class="hg-stat"><strong>'+retirement.toFixed(1)+'</strong><span>Years to planned retirement</span></div></div>'
