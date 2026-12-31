@@ -348,7 +348,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(gap(e,to)<.5){e.leg*=-1;e.stop=time+1.9;return false}
       return g.chase(e,to,2.05,dt,.3)
     }})
-    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?20:15.5,force:.8,escape:true})
+    beast=g.unit({x:-8,z:-49,i:0,enemy:true,boss:true,kind:0,name:'Cairnmaw',level:g.level+1,factor:g.party?19:14.2,force:.72,escape:true})
     beast.script=boss;beast.soak=.8
     if(first){pell=g.unit({x:route==='door'?-12.6:0,z:route==='door'?-60.5:-69.2,i:0,cls:2,race:4,name:'Pell',trade:'none',ally:'Damage',guest:true,held:true})}
   }
