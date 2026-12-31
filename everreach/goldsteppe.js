@@ -9,6 +9,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,sign,floor,hypot,atan2}=Math,TAU=PI*2
 const CX=90,CZ=-90,sand='#ecc692',clay='#c98a58',ivory='#fff0d0'
@@ -153,6 +154,6 @@ export async function raiseGoldsteppe(scene,{height:h,road}){
  const [X,Z]=[CX+PALACE[0],CZ+PALACE[1]];j.eave=null;j.frame(X,h(X,Z)-.3,Z,0,.86);j.put('Elephant',0,0,0)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>mosaic(x,z,road),tiled))
- const street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level);if(!calm())for(const [i,g] of turning.entries())g.rotation.z=-time*(.5+.13*i)}}
+ const lair=raiseLair(4,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [i,g] of turning.entries())g.rotation.z=-time*(.5+.13*i)}}
 }

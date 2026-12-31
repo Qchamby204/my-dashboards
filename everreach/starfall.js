@@ -9,6 +9,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,sign,hypot,atan2}=Math,TAU=PI*2
 const CX=-90,CZ=-90,lilac='#cdbdf0',plum='#8f78c4'
@@ -133,6 +134,6 @@ export async function raiseStarfall(scene,{height:h,road}){
  for(const [u,v,s,c] of [[-11.5,3,.6,1],[11.8,-3,.7,3],[-10.8,-4.5,.45,5]]){const x=X+u,z=Z+v;j.frame(x,h(x,z)-.2,z,c);j.put('Prism',0,0,0,0,{s})}
  for(const d of [-1,1]){crescentLamp(j,h,CX+4.5*d,CZ+15,d,1.05);crescentLamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>starway(x,z,road),inlaid))
- const street=j.raise(group);scene.add(group);for(const [g,turn] of turning)turn(g,2)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level);if(!calm())for(const [g,turn] of turning)turn(g,time)}}
+ const lair=raiseLair(3,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group);for(const [g,turn] of turning)turn(g,2)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [g,turn] of turning)turn(g,time)}}
 }
