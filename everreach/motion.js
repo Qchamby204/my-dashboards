@@ -465,12 +465,12 @@ function recoil(f,h,variant,power=1){
   const {rig,head,body}=f,s=variant&1?1:-1
   const jolt=pulse(0,.174,.794,h),rebound=pulse(.302,.692,1,h)
   const shock=(jolt-.23*rebound)*(rig.scale.y>2 ? .5:1)*power
-  rig.position.z-=rig.scale.z*.135*shock
+  rig.position.z-=rig.scale.z*.185*shock
   rig.position.x+=rig.scale.x*.041*s*shock
   rig.position.y-=rig.scale.y*.063*rebound
-  body.rotation.x-=.269*shock
+  body.rotation.x-=.35*shock
   body.rotation.z+=.103*s*shock
-  body.rotation.y-=.17*s*shock
+  body.rotation.y-=.26*s*shock
   head.rotation.x-=.202*(pulse(.025,.245,.74,h)-.72*rebound)
   head.rotation.y+=.17*s*shock
   if(f.cape)f.cape.rotation.x+=.231*rebound
@@ -627,6 +627,41 @@ function gesture(f,w,time){
   rig.position.y-=sy*.012*w
 }
 
+// How each class stands when nothing is happening. Sculpted heroes only.
+// Body: turn, lean, tilt. Feet: step, width, sink, which one leads. Then each hand:
+// place (x, y, z from the hips), blade pitch, yaw and bank, and how far the elbow stands out.
+const stands=[
+  // warrior: planted, blade low, shield out
+  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]},
+  // paladin: upright, hammer on the shoulder
+  {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[[-.33,.30,.27,-.62,.10,.34,.8],[.46,.14,.17,.04,.42,-.10,.7]]},
+  // hunter: weight on one leg, bow across the thigh, a hand on the belt
+  {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.38,.12,.24,.20,1.25,.30,.6],[.27,.05,.07,0,0,0,1.5]]},
+  // rogue: low and coiled, one knife forward, one turned back
+  {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[[-.33,.16,.24,2.05,.35,.10,.9],[.27,.24,.36,1.05,-.55,.10,.8]]},
+  // mage: staff planted wide, the other palm lifted
+  {body:[.16,-.03,-.02],feet:[.08,.02,0,1],hands:[[-.43,.24,.20,.03,0,.10,.6],[.40,.36,.34,0,0,0,.6]]},
+  // warlock: hunched over the staff, fingers raised
+  {body:[-.18,.12,-.03],feet:[.12,.03,.012,1],hands:[[-.42,.26,.24,.12,0,.14,.9],[.40,.37,.30,0,0,0,1.1]]},
+  // priest: both hands on the staff
+  {body:[.05,-.01,.02],feet:[.05,.01,0,1],hands:[[-.13,.32,.34,.02,0,.34,.8],[-.03,.10,.36,0,0,0,.7]]},
+  // druid: bent forward, staff ahead, free hand low like a paw
+  {body:[-.24,.20,.02],feet:[.20,.07,.035,0],hands:[[-.32,.24,.38,.10,0,.08,.7],[.43,.08,.16,0,0,0,1.0]]},
+  // shaman: broad and heavy, axe hanging ready
+  {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[[-.45,.07,.14,2.45,-.45,-.12,.8],[.47,.15,.17,.05,.50,-.14,.7]]}
+]
+function atEase(f,w,time){
+  const s=stands[f.cls];if(!s)return
+  const {rig,body,head,cape}=f,[yaw,lean,tilt]=s.body,[step,width,sink,lead]=s.feet,breath=sin(time*1.9)
+  grip(f)
+  turn(body,w,lean+.018*breath,yaw,tilt)
+  head.rotation.y-=yaw*.86*w;head.rotation.z-=tilt*1.5*w
+  chest.copy(body.quaternion)
+  plant(f,w,step,0,width,lead,0,0,sink)
+  s.hands.forEach((h,i)=>h&&reach(f,i,w,h[0],h[1]+.010*breath,h[2],h[3],h[4],h[5],h[6]))
+  rig.position.y-=(sink-.004*breath)*rig.scale.y*w
+  if(cape)cape.rotation.y-=yaw*.3*w
+}
 const layered=new WeakSet()
 function restore(f){
   const {rig,legs,limbs,tail,cape}=f
@@ -677,8 +712,13 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   if(!fading)f.told=null
   const quiet=!fading&&!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
   const easing=!f.beast&&(model.userData.idles||model.userData.gesture||f.rest?.kind)?between(model,f,time,!quiet):0
-  if(quiet&&!(easing>.002)){layered.delete(f);return}
+  // Standing at ease comes and goes with the gait, and melts away as a blow begins.
+  const rested=quiet&&model.userData.figure&&!f.trade&&!f.beast&&stands[f.cls]?(1-f.gait)*(1-(f.flow?.ready||0)):0,dt=clamp(time-(f.stoodAt??time-1),0,1);f.stoodAt=time
+  f.stood=(f.stood||0)+(rested-(f.stood||0))*(1-Math.exp(-dt*(quiet?9:18)))
+  const standing=f.stood>.004&&!(death>0)&&!(extra.roll>0)
+  if(quiet&&!standing&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
+  if(standing)atEase(f,f.stood,own)
   if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
   if(quiet)return
   if(death>0)fall(f,clamp(death),variant)

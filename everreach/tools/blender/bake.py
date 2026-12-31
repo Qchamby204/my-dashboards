@@ -1,7 +1,6 @@
 # Low version, unwrap, painted bake, skeleton and export.
 from gear import *
 import look
-ZONE=dict(a=.35,b=.65)      # the red of the shine picture: 0 skin, .35 first dye, .65 second dye, 1 fixed
 def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes'),bones=None,groups=None,heft=None,rigging=None):
     if heft!=0:bulk(b,HEFT if heft is None else heft)
     S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.samples=samples;S.cycles.use_denoising=False;S.cycles.device='CPU'
@@ -68,9 +67,9 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
     for m in used:
         nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];m['old']=out.inputs[0].links[0].from_node.name;nt.links.new(nt.nodes['relief'].outputs[0],out.inputs[0])
     S.cycles.samples=2;run('_n',used,'NORMAL','Non-Color')
-    RM=dict(metal=(.42,.35),gold=(.40,.3),leather=(.68,0),cloth=(.92,0),skin=(.62,0),hair=(.6,0),eye=(.18,0),gem=(.2,0),wood=(.8,0),fur=(.9,0))
+    RM=dict(metal=(.42,.35),gold=(.40,.3),leather=(.68,0),cloth=(.92,0),skin=(.62,0),hair=(.6,0),eye=(.18,0),gem=(.2,0),wood=(.8,0),fur=(.9,0),mail=(.5,.3))
     for m in used:
-        nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];r,k=RM[m.name[6:].split(':')[0].split('@')[0]];e=nt.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(0 if m.name[6:]=='skin' else ZONE.get(m.name[6:].partition(':')[0].partition('@')[2],1),r,k,1);nt.links.new(e.outputs[0],out.inputs[0])
+        nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];r,k=RM[m.name[6:].split(':')[0]];e=nt.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(0 if m.name[6:]=='skin' else 1,r,k,1);nt.links.new(e.outputs[0],out.inputs[0])
     S.cycles.samples=1;run('_r',used,'EMIT','Non-Color')
     for m in used:
         nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];nt.links.new(nt.nodes['glow'].outputs[0],out.inputs[0])

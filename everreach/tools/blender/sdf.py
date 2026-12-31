@@ -73,12 +73,12 @@ SUNRED=hexc('#b2303a');SUNGOLD=hexc('#f09a26')
 def beard(b,col=hexc('#7a3f1c')):
     # short carved locks along the jaw, a moustache and a chin tuft
     hd=b.bvh(['head']);J=b.p[:13380];hz=b.j['head'][2];rng=np.random.default_rng(2);q=J[(J[:,2]>hz-.02)&(np.abs(J[:,0])<.02)];chin=q[(q[:,2]<hz+.10)];chin=chin[chin[:,1].argmin()]-V(0,0,.082)
-    for k in range(-7,8):
-        a=k*.21;d=V(math.sin(a),-math.cos(a),0);o=V(0,hz*0-.02,chin[2]+.030+.055*abs(k/7)**1.6)
+    for r_,k in [(r_,k) for r_ in(0,1) for k in range(-11,12) if not(r_ and abs(k)<4)]:
+        a=(k+.5*r_)*.135;d=V(math.sin(a),-math.cos(a),0);o=V(0,hz*0-.02,chin[2]+.026+.013*r_+.055*abs(k/11)**1.6)
         h=hd.ray_cast(Vector(o+d*.4),Vector(-d));
         if h[0] is None:continue
-        p=np.array(h[0]);L_=.085-.035*abs(k)/7
-        blade(b,'beard','hair',[p+d*(.004+.012*math.sin(u*3))+V(-d[0]*.012*u,0,-L_*u) for u in np.linspace(0,1,6)],.017,col*(.9+.3*rng.random()),{'head':1},d,.5,2.2)
+        p=np.array(h[0]);L_=(.092-.040*abs(k)/11)*(1-.12*r_)*(.85+.3*rng.random())
+        blade(b,'beard','hair',[p+d*(.004+.012*math.sin(u*3))+V(-d[0]*.012*u,0,-L_*u) for u in np.linspace(0,1,6)],.0125,col*(.8+.4*rng.random()),{'head':1},d,.5,2.2)
     for q in(-1,1):
         P=[]
         for u in np.linspace(0,1,6):

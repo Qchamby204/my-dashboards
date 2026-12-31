@@ -1622,7 +1622,10 @@ export function animateModel(model,time=0,moving=false,attack=0){
   const wind=Math.sin(PI*Math.min(1,Math.max(0,attack/.435)));
   const snap=Math.sin(PI*Math.min(1,Math.max(0,(attack-.268)/.732)));
   const lean=snap*snap-.317*wind*wind;
-  const bob=.092*stride*stride-.038*gait+.006*breath*(1-gait);
+  // Sculpted people have longer legs than the old shapes, and a run of their own:
+  // the hips sink over the planted foot and rise between steps.
+  const tall=!f.beast&&!!model.userData.figure,go=tall?gait*pace*Math.min(1,Math.max(0,(now.speed-1.6)/2.2)):0;
+  const bob=(.092*stride*stride-.038*gait)*(1-go)+go*(.055*Math.sin(step)**2-.075)+.006*breath*(1-gait);
   rig.position.y=(bob-(f.beast?0:.036*a+.052*ready))*rig.scale.y;
   if(f.beast){
     body.rotation.x=.055*gait*Math.sin(step*2)+.025*breath*(1-gait)+lean*.267;
@@ -1678,14 +1681,14 @@ export function animateModel(model,time=0,moving=false,attack=0){
   const twist=swing*(cls===2?a:lean);
   const archer=cls===2, mage=cls>=4&&cls<=7, heavy=cls===1||cls===8;
   const windup=wind*wind, contact=snap*snap;
-  body.rotation.y=-.17*stride+twist-(archer?-.5:.34)*ready;
-  body.rotation.x=.025*breath+.2*gait*pace+lean*.15+now.surge+.085*ready;
+  body.rotation.y=-(.17+.13*go)*stride+twist-(archer?-.5:.34)*ready;
+  body.rotation.x=.025*breath+(.2+.13*go)*gait*pace+lean*.15+now.surge+.085*ready;
   body.rotation.z=.049*stride-.078*lean+now.bank;
   head.rotation.z=.019*Math.cos(time*1.739)-body.rotation.z*.71;
   const calm=(1-gait)*(1-ready);
   // At rest, look about. On guard, keep the eyes on the enemy.
-  head.rotation.y=calm*(.071*Math.sin(1.23*time)+.34*Math.sin(time*.37)*Math.max(0,Math.sin(time*.61))**2)+.09*stride-twist*.72+(archer?-.42:.3)*ready;
-  head.rotation.x=-.019*breath-.14*gait*pace-a*.074-now.surge*.6-.06*ready;
+  head.rotation.y=calm*(.071*Math.sin(1.23*time)+.34*Math.sin(time*.37)*Math.max(0,Math.sin(time*.61))**2)+(.09+.13*go)*stride-twist*.72+(archer?-.42:.3)*ready;
+  head.rotation.x=-.019*breath-(.14+.13*go)*gait*pace-a*.074-now.surge*.6-.06*ready;
   cape.rotation.x=.118+.039*Math.sin(3*time)+gait*(.416+.078*Math.cos(step*2))+.123*contact;
   if(f.cloth){
     const {attr,base,wave}=f.cloth,dst=attr.array;
@@ -1719,12 +1722,24 @@ export function animateModel(model,time=0,moving=false,attack=0){
       leg.rotation.x=Math.atan2(back,drop)-Math.atan2(calf*Math.sin(knee),thigh+calf*Math.cos(knee));
       shin.rotation.x=knee;
       ankle.rotation.x=-leg.rotation.x-knee+.48*lift+.133*run;
+      if(tall){
+        const upper=-shin.position.y,lower=-ankle.position.y,full=upper+lower,k=full/.704;
+        // Which way this foot is going: behind the hips it kicks up, ahead it reaches out and flattens.
+        const sn=s*Math.sin(step),away=Math.max(0,-s*Math.cos(step)),kick=go*away*(.24+.20*sn);
+        const aft=back*k*(1-go)+go*(.43*sn+.03),fall=full-.006+bob-.36*(1-go)*lift-kick-(.036*a+.052*ready)*k;
+        const far=Math.hypot(aft,fall),soft=full*.90,cap=full*.998;
+        const len=far<soft?far:cap-(cap-soft)*Math.exp(-(far-soft)/(cap-soft));
+        const fold=PI-Math.acos(Math.max(-1,Math.min(1,(upper*upper+lower*lower-len*len)/(2*upper*lower))));
+        leg.rotation.x=Math.atan2(aft,fall)-Math.atan2(lower*Math.sin(fold),upper+lower*Math.cos(fold));
+        shin.rotation.x=fold;
+        ankle.rotation.x=-leg.rotation.x-fold+(.48*lift+.133*run)*(1-go)+go*(1.5*kick/.44+.42*Math.max(0,sn)-.30*Math.max(0,-sn));
+      }
       ankle.rotation.z=-leg.rotation.z;
       ankle.rotation.y=-s*(.151-.112*gait);
     }else leg.rotation.x=.534*run-.143*lift-.045*s+(i===0?-a*.24:0);
     const sweep=i===0 ? (archer ? 1.15*a : mage ? .86*a : heavy ? .87*contact+1.04*windup : .984*contact+.49*windup) :
       archer ? 1.18*a : cls===3 ? .68*windup-.31*contact : .238*a;
-    arm.rotation.x=-run*.62*(1-a)-.077-sweep-ready*(i===0?.34:.52);
+    arm.rotation.x=-run*(.62+(mage&&!i?0:.24)*go)*(1-a)-.077-sweep-ready*(i===0?.34:.52);
     arm.rotation.z=s*((cls===2&&i===0 ? .252:cls===3 ? .161:.099)+.025*breath+.161*a);
     arm.rotation.y=-s*(.032+.127*a);
     if(archer){
@@ -1734,7 +1749,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
       arm.rotation.z+=.311*contact-.29*windup;
     }
     const bend=i===1&&archer?1.39*a:i===0? .51*windup-.138*contact:.242*a;
-    const elbowPitch=elbow ? .188+.044*breath+.55*gait*pace+.22*run*s+bend+.5*ready : 0;
+    const elbowPitch=elbow ? .188+.044*breath+(.55+(mage&&!i?0:.42)*go)*gait*pace+.22*run*s+bend+.5*ready : 0;
     if(elbow){
       elbow.rotation.x=-elbowPitch;
       elbow.rotation.z=-s*(.045+.061*a);

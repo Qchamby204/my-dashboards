@@ -113,12 +113,12 @@ def rogue(b,s,f,hip,sh,nc,mask=True):
             d=V(math.sin(a),-math.cos(a),0);sd=V(math.cos(a),math.sin(a),0);p=V(0,.035,z)+d*V(o*1.05,o*.80,0);P=np.array([[p+d*(.10*v**.8+.012*(1-x*x))+V(0,0,-l*v**1.5)+sd*x*(.060+.012*r)*(1-v**4)*(.8+.5*v) for x in np.linspace(-1,1,5)] for v in np.linspace(0,1,7)]);sheet('leaf','cloth',P,WRAP*(.85+.25*r+.10*(k%2)),{'torso':1},b,d+V(0,0,.4),.007);tube(b,'leafrim','gold',np.concatenate([P[1:,0],P[1:,-1][::-1]]),.0052,GILT,{'torso':1},n=5)
     if not mask:return
     # half mask over nose and jaw
-    hd=b.bvh(['head']);z0=nc[2]
+    # a shape of its own, deep enough for any nose, chin or short beard
     P=[]
     for v in np.linspace(0,1,8):
         row=[]
         for x in np.linspace(-1,1,17):
-            a=x*1.30;z=z0-.035+.105*v+.018*(1-abs(x))*v;d=V(math.sin(a),-math.cos(a),0);h=hd.ray_cast(Vector(V(0,-.01,z)+d*.4),Vector(-d));row.append((np.array(h[0]) if h[0] is not None else V(0,-.01,z)+d*.085)+d*(.010+.012*bump(x,0,.18)*bump(v,.75,.3)))
+            a=x*1.42;w=1-.10*(1-v)**2;row.append(V(math.sin(a)*(.133*w),-.045-math.cos(a)**.85*(.192-.014*(1-v)**2+.012*bump(v,.80,.25)*bump(x,0,.16)),1.640+.128*v+.022*bump(x,0,.22)*v+.030*x*x*(1-.3*v)))
         P.append(row)
     P=np.array(P);P[:,1:-1]=(P[:,:-2]+2*P[:,1:-1]+P[:,2:])/4;sheet('mask','leather',P[::-1],HIDED*1.1,{'head':1},b,V(0,-1,0),.006);tube(b,'maskrim','gold',P[-1],.0045,GILT,{'head':1},n=5)
 def hunt(b,s,f,hip,sh,nc):
