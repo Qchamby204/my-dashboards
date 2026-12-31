@@ -4,6 +4,7 @@ import {SoftwareRenderer} from './software.js';
 import {wearRelics} from './relicwear.js';
 import {canBorrow,exhibit} from './studio.js';
 import {calm} from './settings.js';
+import {artMark,hydrate} from './itemart.js';
 import {bestOmen} from './omens.js';
 import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
@@ -142,12 +143,10 @@ const forms={
 const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+forms[k]+'" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 const gold=n=>'<span class="g-gold">'+ico('gold')+' '+n+'</span>';
 const weaponTile=[8,9,10,11,12,13,14,12,15];
-const tierShift=[0,163,-18,67,184,256,139,15];
 const sprite=(i,n=4)=>'background-position:'+(i%n)*(100/(n-1))+'% '+Math.floor(i/n)*(100/(n-1))+'%';
 const glyph=(p,i,s)=>{
   const tile=isArm(s)?slots.indexOf(s):weaponTile[p.cls];
-  const hue=i?.tier?tierShift[i.tier-1]:0;
-  const art=i?'<i style="'+sprite(tile)+';--turn:'+hue+'deg"></i>':ico(s);
+  const art=i?'<i'+(s==='weapon'&&i.rarity===4?'':artMark(p.cls,i,tile))+' style="'+sprite(tile)+'"></i>':ico(s);
   return '<span class="g-icon'+(i?'':' g-empty')+'" style="--tone:'+(i?rareColour[i.rarity]:'#7f97a9')+'">'+art+'</span>'
 };
 const talentGlyph=(i,hue=0)=>'<span class="g-icon g-skill"><i style="'+sprite(i)+(hue?';filter:hue-rotate('+hue+'deg)':'')+'"></i></span>';
@@ -379,6 +378,7 @@ export function gearPanel(el,p,tab,onChange){
       }
     }
     if(focused)root.querySelector('[data-gear-action="'+focused+'"]')?.focus({preventScroll:true});
+    hydrate(root);
     if(save)onChange();
   }
   root.onclick=e=>{

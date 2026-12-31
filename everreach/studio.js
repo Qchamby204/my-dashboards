@@ -82,12 +82,18 @@ const slab=new T.ShaderMaterial({uniforms:{light:{value:new T.Color()},time:{val
   }
   gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.4545)),1.);
  }`})
+// Also stands under a new hero outdoors, on the character screen.
+export function plinth(){
+ const dais=new T.Group()
+ for(const [r,y,h] of [[1.30,-.07,.14],[1.47,-.21,.14]]){const m=new T.Mesh(new T.CylinderGeometry(r,r+.03,h,72),slab);m.geometry.translate(0,y,0);dais.add(m)}
+ return dais
+}
+slab.userData.shared=true;slab.uniforms.light.value.set('#66caeb')
 let hall=null
 function build(){
  const scene=new T.Scene(),back=new T.Mesh(new T.PlaneGeometry(2,2),wall)
  back.frustumCulled=false;back.renderOrder=-100
- const dais=new T.Group()
- for(const [r,y,h] of [[1.30,-.07,.14],[1.47,-.21,.14]]){const m=new T.Mesh(new T.CylinderGeometry(r,r+.03,h,72),slab);m.geometry.translate(0,y,0);dais.add(m)}
+ const dais=plinth()
  scene.add(back,dais,new T.HemisphereLight(0xbfd8ff,0x3a2a3a,.62))
  // A warm key from the upper left, a cool fill, and two rims that lift the outline off the wall.
  const lamp=(colour,power,...at)=>{const l=new T.DirectionalLight(colour,power);l.position.set(...at);scene.add(l);return l}

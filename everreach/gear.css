@@ -204,7 +204,7 @@
 .gear .g-item .g-icon{width:clamp(32px,16cqh,52px);height:auto;aspect-ratio:1}
 .gear .g-item small{color:inherit;font-size:12px;opacity:.9}
 .gear .g-item.g-missing{color:#c3d0df}
-.gear .g-missing .g-icon{filter:saturate(.22) brightness(.77)}
+.gear .g-missing .g-icon{filter:saturate(.6) brightness(.62)}
 .gear .g-rack+.g-rack .g-item{flex-direction:row-reverse;text-align:right}
 .gear .g-bonuses h4,.gear .g-rule{
  display:flex;align-items:center;justify-content:center;gap:9px;margin:14px 0 8px;color:#ffdc9f;text-align:center;
