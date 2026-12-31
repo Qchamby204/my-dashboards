@@ -35,7 +35,7 @@ c.clear();assert.equal(scene.children.length,0)
  const {sights,noticed,everything,closePage,notesHTML,tally}=await import('../fieldnotes.js'),{people}=await import('../folk.js')
  assert.equal(sights.length,8);assert.equal(new Set(sights.flat().map(s=>s[0])).size,16)
  const old={};assert.equal(noticed(old),0);assert.equal(closePage(old),-1);notesHTML(old,3)
- const full={sights:[...Array(16).keys()],pets:[0,1,2,3,4,5,6,7],fests:[0,1,2,3,4,5,6,7],met:people.flatMap((l,i)=>l.map((_,k)=>i+'/'+k))}
+ const full={sights:[...Array(16).keys()],pets:[0,1,2,3,4,5,6,7],fests:[0,1,2,3,4,5,6,7],fires:[0,1,2,3,4,5,6,7],met:people.flatMap((l,i)=>l.map((_,k)=>i+'/'+k))}
  assert.equal(noticed(full),everything);const pages=[];for(let i;(i=closePage(full))>=0;)pages.push(i);assert.deepEqual(pages,[0,1,2,3,4,5,6,7]);assert(!/undefined|NaN/.test(notesHTML(full,0)+notesHTML(old,0)));assert(tally(full,2).met>=tally(full,2).folk)
 }
 // Pets

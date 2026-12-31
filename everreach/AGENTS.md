@@ -35,6 +35,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Wild animals and birds; town cats and dogs | `critters.js`, `pets.js` |
 | Goat herding and road races; lantern night lights and fireworks | `diversions.js`, `festival.js` |
 | Field notes: sightings, finished pages, the Notes panel | `fieldnotes.js`, `critters.js` |
+| Night camps and their eight tales; guards that defend a town | `firesides.js`, `brawl()` and the watch in `townsfolk.js` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |

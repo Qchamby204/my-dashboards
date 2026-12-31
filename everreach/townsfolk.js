@@ -5,6 +5,7 @@ import {props,lantern,lute,broom,basket,pack} from './props.js'
 import {makeHero,makeBeast} from './models.js'
 import {pets,makePet,posePet} from './pets.js'
 import {diversions} from './diversions.js'
+import {Fireside} from './firesides.js'
 import {places as sunvale} from './sunvale.js'
 import {people,remarks,rovers,pedlar,bright,strings,caravans,after,banter,callings,lanterns} from './folk.js'
 const {sin,cos,hypot,atan2,min,max,abs,floor,PI,random}=Math,any=a=>a[floor(random()*a.length)],wrap=a=>atan2(sin(a),cos(a))
@@ -51,12 +52,12 @@ const sellers=['baker','miner','fisher','scribe','drover','herbalist','miner','l
 
 export class LivingWorld{
  // game is a bridge to the running world, supplied by main.js.
- constructor(game){this.g=game;this.reset()}
+ constructor(game){this.g=game;this.fireside=new Fireside(this);this.reset()}
  reset(){this.hushed=0;this.nextEvent=95+random()*40;this.rolled=this.resume=null;this.praise=0;this.carry=null;this.fest=null;this.renew(false)}
  // Units are rebuilt after travel or a dungeon. Plans and companions carry over.
  renew(keep=true){
   // A festival cut short by travel or a dungeon may start again the same evening.
-  this.exchange=null;if(this.fest){this.rolled=null;this.resume=this.fest.i}this.fest=null;this.g.festival?.()?.stop()
+  this.fireside.clear();this.exchange=null;if(this.fest){this.rolled=null;this.resume=this.fest.i}this.fest=null;this.g.festival?.()?.stop()
   // An abandoned event still earns the usual quiet spell.
   if(keep&&this.event){this.kind=this.event.kind;this.nextEvent=135+random()*125}
   if(!keep){this.kind=null;this.goods=this.stockDay=null}
@@ -178,8 +179,12 @@ export class LivingWorld{
  spar(e,dt){
   const {g}=this,foe=this.event?.foes.filter(f=>f.active&&!f.wait&&!f.dead&&f.hp>0).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z))[0]
   if(!foe){this.face(e,g.p);return false}
-  const reach=[2,4,5,6,8].includes(e.cls)?7:2.3
-  if(hypot(foe.x-e.x,foe.z-e.z)>reach)return this.walk(e,foe,4,dt,reach-.1)
+  return this.brawl(e,foe,dt,4)
+ }
+ // Helpers wear a foe down but leave the last third to the hero.
+ brawl(e,foe,dt,pace){
+  const {g}=this,reach=[2,4,5,6,8].includes(e.cls)?7:2.3
+  if(hypot(foe.x-e.x,foe.z-e.z)>reach)return this.walk(e,foe,pace,dt,reach-.1)
   this.face(e,foe)
   if(g.time()>(e.next||0)){e.next=g.time()+1.8;g.attack(e,foe,0,()=>{if(foe.hp>foe.max*.35)foe.hp-=foe.max*.06})}
   return false
@@ -232,6 +237,7 @@ export class LivingWorld{
  drive(e,dt){
   if(e.paws)return this.pet(e,dt)
   if(e.goat){diversions.strays.drive(this,e,dt);return false}
+  if(e.folk==='camper'){const moving=this.fireside.drive(e,dt);if(!e.seat)this.turn(e,dt);return moving}
   const moving=this.act(e,dt);this.turn(e,dt)
   if(e.folk==='bard'){
    const h=this.g.hour(),c=this.goalFor(e)
@@ -287,10 +293,11 @@ export class LivingWorld{
   g.later(()=>g.announce(all?'Friend to every paw':name+' likes you',all?'You have greeted the cat or dog of all eight towns. Experience and gold earned.':'Towns with a new friend: '+p.pets.length+' of '+pets.length+'.',3600),all?2600:1500)
  }
  // Small gestures laid over the walk and idle poses.
- pose(e,time){
+ pose(e,time,talking){
   const f=e.m?.userData.rig,arm=k=>f.limbs[k].arm.rotation
   if(!f)return
-  if(e.folk==='bard'){
+  if(e.folk==='camper')this.fireside.pose(e,time,talking)
+  else if(e.folk==='bard'){
    const play=e.playing?1:0,q=time*7.4
    arm(0).set(-.95+play*.1*sin(q),0,.62+play*.08*sin(q*.5));arm(1).set(-1.25,0,-.42-play*.06*sin(q*.25))
    if(play)f.body.rotation.z=.05*sin(time*2.1)
@@ -327,6 +334,15 @@ export class LivingWorld{
    const a=atan2(e.x-foe.x,e.z-foe.z);return this.walk(e,settle(e.x+sin(a)*5,e.z+cos(a)*5),4.4,dt)
   }
   e.scared=false
+  if(e.folk==='guard'){
+   // The watch leaves its post for anything that follows the hero to town.
+   const [a,b]=centres[e.i],threat=g.near().filter(f=>f.enemy&&f.active&&!f.wait&&!f.dead&&f.hp>0&&hypot(f.x-a,f.z-b)<34&&hypot(f.x-e.x,f.z-e.z)<38).sort((m,n)=>hypot(m.x-e.x,m.z-e.z)-hypot(n.x-e.x,n.z-e.z))[0]
+   if(threat){
+    if(!e.duty){e.duty=true;e.pause=0;this.say(e,any(remarks.alarm),2.6)}
+    e.arrived=null;return this.brawl(e,threat,dt,5.6)
+   }
+   if(e.duty){e.duty=false;if(near<16)this.say(e,any(remarks.relief),3.4)}
+  }
   if(e.pause>now){const c=this.exchange?.pair;this.face(e,c?.includes(e)?c[c[0]===e?1:0]:p);return false}
   // A passer-by greets the hero now and then.
   if(near<5.5&&(e.greet??0)<now&&(this.hushed??0)<now&&g.calm()){
@@ -568,7 +584,7 @@ export class LivingWorld{
  step(dt){
   const {g}=this,{p}=g,now=g.time();this.clock+=dt
   if(this.clock>.5){this.distant(this.clock);this.clock=0}
-  this.festivity(dt);this.chatter()
+  this.festivity(dt);this.chatter();this.fireside.step(dt)
   if(this.scenery)for(const m of this.scenery)m.visible=hypot(m.position.x-p.x,m.position.z-p.z)<62
   if(this.guest&&(now>this.guest.leaveAt&&g.calm()))this.part()
   const ev=this.event
