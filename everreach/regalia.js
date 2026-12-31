@@ -4,7 +4,7 @@
 import * as T from './three.js'
 import {trappings} from './arms.js'
 import {finery} from './models.js'
-const suits=new Set(['warrior-plate','robe-fine','leather-fine']),coats=new Map()
+export const suits=new Set(['warrior-plate','robe-fine','leather-fine']),coats=new Map()
 const dye=`
 float nearHue(float h,float mid,float wide){float d=abs(mod(h-mid+540.,360.)-180.);return 1.-smoothstep(wide,wide+12.,d);}
 vec3 rampTo(vec3 c,float l,float mid,float shine){
@@ -21,25 +21,46 @@ vec3 dyed(vec3 p){
  return mix(c,rampTo(pow(cloth,vec3(1.6)),l,.86,.25),pale);
 }
 `
-function coat(base,colours,plate){
- const key=base.uuid+colours+plate;if(coats.has(key))return coats.get(key)
+// Uncommon pieces are starting gear in new cloth. Only dyed cloth changes: steel, gold, leather and skin stay.
+const tone=`
+vec3 rampTo(vec3 c,float l,float mid,float shine){
+ float t=l/mid;vec3 deep=c*vec3(.20,.14,.24),top=c+(1.-c)*shine;
+ return t<1.?mix(deep,c,t):mix(c,top,min(1.,(t-1.)*mid/(1.-mid)*1.25));
+}
+vec3 dyed(vec3 p){
+ float hi=max(p.r,max(p.g,p.b)),lo=min(p.r,min(p.g,p.b)),s=hi-lo,l=(hi+lo)*.5,sat=s/(hi+.001),h=0.;
+ if(s>.004)h=60.*(hi==p.r?mod((p.g-p.b)/s+6.,6.):hi==p.g?(p.b-p.r)/s+2.:(p.r-p.g)/s+4.);
+ float tan_=1.-smoothstep(17.,25.,abs(h-34.));
+ return mix(p,rampTo(cloth,l,.3,.55),smoothstep(.24,.46,sat)*(1.-tan_)*.92);
+}
+`
+export const redyed=item=>!!item&&item.rarity===1&&!item.tier
+function coat(base,colours,plate,simple){
+ const key=base.uuid+colours+plate+simple;if(coats.has(key))return coats.get(key)
  const m=base.clone(),before=base.onBeforeCompile,name=base.customProgramCacheKey();m.userData={...base.userData,shared:true}
- const [main,weave,trim]=colours.map(c=>({value:new T.Color(c).convertLinearToSRGB()})),metal=main,cloth=plate?weave:main
+ const [main,weave,trim]=colours.map(c=>({value:new T.Color(c).convertLinearToSRGB()})),metal=main,cloth=plate||simple?weave:main
  if(m.emissiveMap)m.emissive=new T.Color(colours[3])
  m.onBeforeCompile=(shader,renderer)=>{
   before.call(base,shader,renderer);Object.assign(shader.uniforms,{metal,cloth,trim})
-  shader.fragmentShader='uniform vec3 metal,cloth,trim;\nconst float steely='+(plate?'.45':'0.')+';\n'+dye+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  shader.fragmentShader='uniform vec3 metal,cloth,trim;\nconst float steely='+(plate?'.45':'0.')+';\n'+(simple?tone:dye)+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    diffuseColor.rgb=pow(dyed(pow(max(diffuseColor.rgb,0.),vec3(.4545))),vec3(2.2));`)
  }
- m.customProgramCacheKey=()=>name+'-regalia'+(plate?'-plate':'')
+ m.customProgramCacheKey=()=>name+'-regalia'+(plate?'-plate':'')+(simple?'-tone':'')
  coats.set(key,m);return m
 }
+// Coats of paint for the suits that every trade shares.
 export function regalia(model,suit,{cls=0,gear={}}={}){
  const chest=gear.chest,figure=model.userData.figure
- if(!figure||!suits.has(suit)||!chest)return
+ if(!figure)return
+ // Each piece is dyed for the item it shows. Faces are separate meshes and keep their own colours.
+ for(const m of figure.meshes){
+  const item=m.userData.suit?m.userData.item:chest,name=m.userData.suit||suit
+  if(m.userData.face||!item)continue
+  if(suits.has(name))m.material=coat(m.material,finery(cls,item),name==='warrior-plate')
+  else if(redyed(item))m.material=coat(m.material,finery(cls,item),false,true)
+ }
+ if(!suits.has(suit)||!chest)return
  const colours=finery(cls,chest),f=model.userData.rig
- // Faces are separate meshes and keep their own colours.
- for(const m of figure.meshes)if(!m.userData.face)m.material=coat(m.material,colours,suit==='warrior-plate')
  const hang=(node,part,x,y,z)=>{const o=trappings(part,chest.tier,cls,chest,colours);if(!o)return;o.position.set(x,y,z);o.userData.sculpted=true;node.add(o)}
  if(chest.tier&&gear.shoulders?.tier)f.limbs.forEach((l,i)=>hang(f.body,i?'left':'right',l.arm.position.x,l.arm.position.y,l.arm.position.z))
  if(chest.tier&&gear.head?.tier)hang(f.head,'brow',0,0,0)

@@ -325,3 +325,18 @@ body{-webkit-touch-callout:none}
  .lefty #play.battle #use{left:auto;right:var(--R)}
  .large #hud{--ab:min(49px,12.2vw)}
 }
+/* A set piece goes on: the hall fills the screen, light gathers, and the words follow. */
+.unveil{position:fixed;inset:0;background:#040a14;overflow:hidden;touch-action:manipulation}
+.unveil canvas{position:absolute;inset:0;width:100%;height:100%}
+.unveil .burst{position:absolute;inset:0;pointer-events:none;opacity:calc(var(--gather,0)*.8);background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--light) 75%,#fff) 0,color-mix(in srgb,var(--light) 45%,transparent) 14%,transparent 42%);mix-blend-mode:screen}
+.unveil.lit .burst{animation:unveil 1.1s ease-out forwards}
+@keyframes unveil{0%{opacity:1;transform:scale(1);background-color:#fff}18%{opacity:1;transform:scale(1.7);background-color:#fff0}100%{opacity:0;transform:scale(2.6);background-color:#fff0}}
+.unveil .words{position:absolute;left:0;right:0;bottom:0;padding:70px calc(var(--R) + 16px) calc(var(--B) + 16px) calc(var(--L) + 16px);display:grid;justify-items:center;gap:7px;text-align:center;background:linear-gradient(#040a1400,#040a14d9 45%,#040a14);opacity:0;transform:translateY(16px);visibility:hidden}
+.unveil.shown .words{opacity:1;transform:none;visibility:visible;transition:opacity .5s,transform .5s}
+.unveil h2{color:color-mix(in srgb,var(--light) 55%,#fff);font-size:clamp(22px,5.4vmin,34px);text-shadow:0 2px 12px #000}
+.unveil p,.unveil small{margin:0;color:#cfdbe6}.unveil .row{justify-content:center;margin-top:5px}
+.pips{display:flex;gap:9px;margin-top:3px}.pips i{width:11px;height:11px;transform:rotate(45deg);border:1px solid #d9b46d;background:#0b1726}
+.pips .on{background:var(--light);box-shadow:0 0 8px var(--light)}.shown .pips .new{animation:pip .7s .35s backwards}
+@keyframes pip{0%{transform:rotate(45deg) scale(3);opacity:0}}
+@media (orientation:landscape){.unveil .words{left:auto;top:0;width:min(44%,380px);align-content:center;padding-bottom:var(--B);background:linear-gradient(90deg,#040a1400,#040a14c9 45%)}.unveil canvas{width:76%}.unveil .burst{right:24%}}
+
