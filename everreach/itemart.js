@@ -5,7 +5,7 @@ const size=168,done=new Map(),plated=new Set([0,1,8]),robed=new Set([4,5,6]),art
 let waiting=[]
 // The sheet an item is drawn on. It follows bodyFor() in figures.js, so the bag shows the armour
 // the hero will wear. Sets with their own sculpt keep their own colours, the rest are dyed.
-const sets={1:'wayfarer',2:'copperthorn',6:'wildroot'}
+const sets={1:'wayfarer',2:'copperthorn',4:'astral',6:'wildroot',8:'firstlight'}
 export function sheetFor(cls,tile,tier){
  if(tile>7)return 'items'
  const own=sets[tier]||(tier===3&&robed.has(cls)?'winterglass':tier===5&&plated.has(cls)?'sunlion':tier===7&&plated.has(cls)?'cinder':'')

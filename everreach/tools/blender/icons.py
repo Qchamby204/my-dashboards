@@ -3,8 +3,9 @@
 from bake import *
 from sdf import *
 from base import *
-from sets import *
 from cinder import *
+from sets import *
+from heavens import *
 from PIL import Image,ImageFilter
 kind=sys.argv[1];S=336
 bpy.ops.wm.read_factory_settings(use_empty=True);b=Body(W,1.0,heroic);hz=b.j['head'][2]
@@ -18,7 +19,7 @@ if kind=='leather_fine':
     n=len(PIECES);s_=torso(b);leather.rogue(b,s_,None,b.j['legL'][2],b.j['armL'][2],b.j['head']);PIECES[n:]=[q for q in PIECES[n:] if q.name not in('leaf','leafrim')]
 settle();bulk(b,HEFT)
 I=BONES.index;hip=b.j['legL'][2];sh=b.j['armL'][2]
-BACK={'cape','capehem','scaleleaf','strand','hangroot','halo','tracery','bracket','ray','rayin','rayout','boss'};WAIST={'belt','beltrim','sash','sashend','sashrim','buckle','pin','stud','pouch','flap','rope','clasp','cord','tassel','satchel','bag','chart','ribbon','tail','setting','gem','root','locket','sheath','chape','guard','grip','pommel','flame','roof','base','bar','chain','ring'};SHO={'pauldron','lame','lion','stump','rings','shelf','shelfrim','cap','stalk','gill','spot','owl','owlbreast','owlhead','owlwing','disc','lid','tuft','beak','grip','petal','petalrim','heart','bedroll','spiral','rollstrap','mapcase','casecap','plinth','scroll','finial','splint','thorn','spur','fang','throat'}
+BACK={'cape','capehem','scaleleaf','strand','hangroot','halo','tracery','bracket','ray','rayin','rayout','boss','moon','moonrim','hung','disc','discin','discrim','beam','ribbon','ribrim','spine','spineglow'};WAIST={'belt','beltrim','sash','sashend','sashrim','buckle','pin','stud','pouch','flap','rope','clasp','cord','tassel','satchel','bag','chart','ribbon','tail','setting','gem','root','locket','sheath','chape','guard','grip','pommel','flame','roof','base','bar','chain','ring'};SHO={'pauldron','lame','lion','stump','rings','shelf','shelfrim','cap','stalk','gill','spot','owl','owlbreast','owlhead','owlwing','disc','lid','tuft','beak','grip','petal','petalrim','heart','bedroll','spiral','rollstrap','mapcase','casecap','plinth','scroll','finial','splint','thorn','spur','fang','throat'}
 def slot(q):
     n=q.name.rstrip('~').replace('_rim','').replace('_hem','');w=q.w.mean(0);z=q.p[:,2].mean();y=q.p[:,1].mean();arm=w[I('armL')]+w[I('armR')];hand=w[I('handL')]+w[I('handR')]+w[I('elbowL')]+w[I('elbowR')];x=abs(q.p[:,0].mean())
     if n in('jerkin','shirt') or n[:6]=='jerkin' or n[:5]=='shirt':return 'chest'

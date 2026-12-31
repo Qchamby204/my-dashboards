@@ -188,4 +188,60 @@ def cinder():
         for f,c,g in((1,(200,50,20),150),(.7,(255,120,30),210),(.4,(255,226,140),255)):P.poly([(x-w*f**.5,1.0),(x-w*.7*f,1-hh*f*.5),(x+.012*math.sin(i*2),1-hh*f),(x+w*.7*f,1-hh*f*.45),(x+w*f**.5,1.0)],c,g)
     for i in range(60):x,y=rng.uniform(.04,.96),1-rng.random()**2*.8;r=rng.uniform(.002,.006);P.poly([(x,y-r),(x+r,y),(x,y+r),(x-r,y)],(255,170,70),240)
     B=int(P.w*.02);d.rectangle([0,0,P.w-1,P.h-1],outline=(92,40,34),width=B);P.save('cinder')
-if __name__=="__main__":cinder()
+def cloud(w,h,seed,octs=6,sx=3,sy=3):
+    r=np.random.default_rng(seed);o=np.zeros((h,w));a=1
+    for k in range(octs):
+        g=Image.fromarray((r.random((int(sy*2**k)+1,int(sx*2**k)+1))*255).astype('u1')).resize((w,h),Image.BICUBIC);o+=a*np.asarray(g)/255.;a*=.55
+    o-=o.min();return o/o.max()
+def sky(P,seed=1,lo=(22,16,58),band=True,hem=True):
+    """Paint a night sky into a pane: nebula, a river of stars, dawn at the hem."""
+    w,h=P.w//4,P.h//4;y,x=np.mgrid[0:h,0:w];x=x/w;y=y/h;a,b_=cloud(w,h,seed),cloud(w,h,seed+7);C=np.array(lo)[None,None]*(1+.35*y[...,None])
+    def add(m,c):
+        nonlocal C;C=C+(np.array(c)-C)*np.clip(m,0,1)[...,None]
+    d=np.abs((x-.5)*.8+(y-.5)*.62)*(1 if band else 0)+(0 if band else 1);r=np.exp(-(d/.17)**2);add(r*(.25+.9*a**1.5),(112,70,190));add(np.exp(-(d/.08)**2)*(a**2)*1.1,(255,123,229));add(np.exp(-(d/.05)**2)*(b_**2.4)*1.3,(214,226,255))
+    add((b_>.62)*(b_-.62)*2.2,(50,110,190))
+    if hem:add(np.clip((y-.66)/.34,0,1)**1.7*(.6+.6*a),(255,112,200));add(np.clip((y-.86)/.14,0,1)**1.5*(.5+.5*b_),(120,214,255))
+    P.im.paste(Image.fromarray(np.clip(C,0,255).astype('u1')).resize((P.w,P.h),Image.BICUBIC));g=np.clip(r*a**2*150+(np.clip((y-.72)/.28,0,1)**1.5*150 if hem else 0),0,255);P.g.paste(Image.fromarray(g.astype('u1')).resize((P.w,P.h),Image.BICUBIC))
+def star(P,x,y,r,c=(236,240,255),asp=1.,n=4,thin=.16):
+    q=[(x+math.sin(k*pi_/n)*r*(1 if k%2==0 else thin),y-math.cos(k*pi_/n)*r*asp*(1 if k%2==0 else thin)) for k in range(2*n)];P.poly(q,c,255)
+pi_=math.pi
+def sprinkle(P,n,seed,asp,big=.012):
+    r=np.random.default_rng(seed)
+    for k in range(n):star(P,r.random(),r.random(),.003+big*r.random()**5,((236,240,255),(199,184,255),(150,220,255),(255,190,240))[k%4],asp)
+def disc(P,x,y,r,asp,c,g=0,lead=None,lw=.005):P.poly([(x+math.sin(k*pi_/24)*r,y-math.cos(k*pi_/24)*r*asp) for k in range(48)],c,g,lead,lw)
+def moon(P,x,y,r,asp,ph,c=(236,232,255),dk=(44,34,92)):
+    disc(P,x,y,r,asp,dk,0,(199,184,255),.006);e=lambda s,k:[(x+s*math.sin(t)*r*k,y-math.cos(t)*r*asp) for t in np.linspace(0,pi_,20)]
+    if abs(ph)>=1:disc(P,x,y,r*.96,asp,c,235)
+    elif ph:s=1 if ph>0 else -1;P.poly(e(s,.96)+e(s,.96*(1-2*abs(ph)))[::-1],c,235)
+def astral():
+    P=Pane(900,1500,(22,16,58));A=.6;sky(P,3);sprinkle(P,190,1,A);G=(240,214,150)
+    for r in(.36,.27,.18):
+        L=[(.5+math.sin(k*pi_/40)*r,.36-math.cos(k*pi_/40)*r*A) for k in range(81)];P.d.line([(a*P.w,b*P.h) for a,b in L],fill=G,width=int(P.w*.0055));P.e.line([(a*P.w,b*P.h) for a,b in L],fill=70,width=int(P.w*.0055))
+    for r,t,s,c in((.36,.7,.034,(255,150,220)),(.36,3.6,.026,(120,214,255)),(.27,5.0,.030,(255,214,130)),(.27,2.4,.020,(160,240,210)),(.18,1.3,.020,(199,184,255))):x,y=.5+math.sin(t)*r,.36-math.cos(t)*r*A;disc(P,x,y,s,A,c,190,(30,20,66),.004);disc(P,x-s*.3,y-s*.3*A,s*.45,A,(255,250,255),240)
+    star(P,.5,.36,.17,(255,246,214),A,8,.34);disc(P,.5,.36,.062,A,(255,236,170),255,(255,255,255),.004)
+    S=[(.20,.66),(.30,.72),(.42,.69),(.52,.75),(.64,.71),(.76,.77),(.70,.84),(.52,.75)];P.d.line([(a*P.w,b*P.h) for a,b in S],fill=(214,226,255),width=int(P.w*.005));P.e.line([(a*P.w,b*P.h) for a,b in S],fill=170,width=int(P.w*.005))
+    for x,y in S:star(P,x,y,.030,(255,255,255),A)
+    P.save('astral')
+    P=Pane(1400,900,(22,16,58));sky(P,9,band=False);sprinkle(P,240,2,1.55,.010);P.save('astralrobe')
+    P=Pane(300,1100,(26,20,66));sky(P,5,band=False,hem=False);A=.27;sprinkle(P,30,4,A,.03)
+    for k,ph in enumerate((.25,.5,1,-.5,-.25)):moon(P,.5,.10+.165*k+(.012*(k-2)),.19 if ph!=1 else .28,A,ph)
+    star(P,.5,.90,.30,(255,236,170),A,4,.2);P.save('astraltab')
+    P=Pane(500,500,(16,10,44));w=125;y,x=np.mgrid[0:w,0:w]/w-.5;r=np.hypot(x,y)*2;t=np.arctan2(y,x);v=np.clip(np.cos(2*t+9*r**.6)*.5+.5,0,1)**2*np.exp(-(r/.62)**2);C=np.array([16,10,44])+v[...,None]*np.array([200,110,220])+np.exp(-(r/.20)**2)[...,None]*np.array([255,240,190])
+    P.im.paste(Image.fromarray(np.clip(C,0,255).astype('u1')).resize((P.w,P.h),Image.BICUBIC));P.g.paste(Image.fromarray(np.clip(v*230+np.exp(-(r/.2)**2)*255,0,255).astype('u1')).resize((P.w,P.h),Image.BICUBIC));sprinkle(P,40,6,1);P.save('galaxy')
+    P=Pane(400,500,(10,7,30));sprinkle(P,46,8,.8,.012)
+    for s in(-1,1):star(P,.5+s*.17,.44,.16,(190,236,255),.62,4,.30);disc(P,.5+s*.17,.44,.055,.8,(255,255,255),255)
+    P.save('void')
+def dawn():
+    """Ribbons of first light, a sun tabard and a white hem."""
+    P=Pane(256,1500,(250,240,214));d=P.d
+    for i in range(P.h):
+        t=i/P.h;c=np.array([252,244,222])*(1-t)+np.array([255,196,84])*t if t<.72 else np.array([254,210,122])*(1-(t-.72)/.28)+np.array([255,132,62])*(t-.72)/.28;d.line([(0,i),(P.w,i)],fill=tuple(int(v) for v in c));P.e.line([(0,i),(P.w,i)],fill=int(20+170*t**2))
+    for s in(.13,.87):d.line([(s*P.w,0),(s*P.w,P.h)],fill=(206,140,44),width=int(P.w*.035))
+    for k in range(9):disc(P,.5,.09+.10*k,.16-.008*k,.17,(224,158,50),60);star(P,.5,.09+.10*k,.30-.012*k,(255,250,224),.17,4,.24)
+    P.save('dawn')
+    P=Pane(300,1100,(246,240,228));A=.27
+    for k in range(16):a=k*pi_/8;P.poly([(.5+math.sin(a-.09)*.17,.24-math.cos(a-.09)*.17*A),(.5+math.sin(a)*(.42 if k%2 else .33),.24-math.cos(a)*(.42 if k%2 else .33)*A),(.5+math.sin(a+.09)*.17,.24-math.cos(a+.09)*.17*A)],(232,168,56),110)
+    disc(P,.5,.24,.17,A,(255,226,130),255,(196,128,36),.012)
+    for k in range(5):y=.46+.095*k;[P.poly([(.5,y),(.5+s*.30,y-.045),(.5+s*.36,y-.030),(.5,y+.030)],(232,168,56) if k%2==0 else (120,180,236),70) for s in(-1,1)]
+    P.save('suntab')
+if __name__=="__main__":astral();dawn()

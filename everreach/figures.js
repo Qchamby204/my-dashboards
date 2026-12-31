@@ -58,6 +58,10 @@ export const bodies={
  'set-wayfarer-w':'models/set-wayfarer-w.glb?v=a5587f65dc40',
  'set-copperthorn-w':'models/set-copperthorn-w.glb?v=e8d2c3cc4f49',
  'set-wildroot-w':'models/set-wildroot-w.glb?v=4c210ca402a3',
+ 'set-astral':'models/set-astral.glb?v=ff5fd48827c1',
+ 'set-astral-w':'models/set-astral-w.glb?v=06a02fa63e13',
+ 'set-firstlight':'models/set-firstlight.glb?v=b72cf8560972',
+ 'set-firstlight-w':'models/set-firstlight-w.glb?v=a08ad2cd7106',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce'
 }
 
@@ -66,13 +70,15 @@ const folk=[['human',1,1,1,'#e2a077'],['highelf',.93,1.03,.96,'#f0c39c'],['darke
 export const faceFor=({race=0})=>'head-'+(folk[race]||folk[0])[0]
 const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
-const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot'])
+const helmed=new Set(['warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight'])
+// A full mask covers the face as well, beard and all.
+const masked=new Set(['set-copperthorn','set-astral','set-firstlight'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
 const plated=new Set([0,1,8]),robed=new Set([4,5,6])          // the rest wear leather
 // These orders have one sculpt so far, and every trade wears it until it has a cut of its own.
-const shared={1:'set-wayfarer',2:'set-copperthorn',6:'set-wildroot'}
+const shared={1:'set-wayfarer',2:'set-copperthorn',4:'set-astral',6:'set-wildroot',8:'set-firstlight'}
 export function bodyFor({cls=0,gear={}}){
  const chest=gear.chest,fine=chest&&(chest.tier||chest.rarity>1)
  if(shared[chest?.tier])return shared[chest.tier]
@@ -97,7 +103,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
  const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
  const face=cut(faceFor({race}),she),files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
- const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
+ const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),hidden:masked.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
  if(files.every(ready))put(files.map(ready));else Promise.all(files.map(request)).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
@@ -117,14 +123,14 @@ function skinned(m,race){
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
 }
 
-function fit(model,asset,head,{size,race,she,bare,wear,hats,simple}){
+function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
  if(!meshes.length)return
  const worn_=hats&&wear?.hat?'hat_'+wear.hat:''
  if(worn_)hats.scene.traverse(o=>{if(o.isSkinnedMesh&&o.name.replace(/_lod\d$/,'')===worn_){o.userData.hat=true;meshes.push(o)}})
- head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name))){o.userData.face=true;meshes.push(o)}})
+ if(!hidden)head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name))){o.userData.face=true;meshes.push(o)}})
  const P=n=>at.get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
