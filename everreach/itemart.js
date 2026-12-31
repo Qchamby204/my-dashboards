@@ -7,10 +7,12 @@ let waiting=[]
 // the hero will wear. Sets with their own sculpt keep their own colours, the rest are dyed.
 const sets={1:'wayfarer',2:'copperthorn',4:'astral',6:'wildroot',8:'firstlight'}
 const tailored={3:['winterglass-plate','winterglass','winterglass-leather'],5:['sunlion','sunlion-robe','sunlion-leather'],7:['cinder','cinder-robe','cinder-leather']}
-export function sheetFor(cls,tile,tier){
+// Plain and uncommon pieces are the clothes each trade starts in.
+const recruits=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
+export function sheetFor(cls,tile,tier,rarity=3){
  if(tile>7)return 'items'
  const cut=plated.has(cls)?0:robed.has(cls)?1:2,own=sets[tier]||tailored[tier]?.[cut]
- return own?'items-'+own:['items','items-robe','items-leather'][cut]
+ return own?'items-'+own:rarity<2?'items-recruit-'+recruits[cls]:['items','items-robe','items-leather'][cut]
 }
 function dyeTile(name,tile,colours){
  const c=document.createElement('canvas');c.width=c.height=size
@@ -34,7 +36,7 @@ export function hydrate(root){
  root.querySelectorAll?.('i[data-dye]').forEach(e=>{
   const key=e.dataset.dye,[cls,tile,tier,rarity,level]=key.split(',').map(Number);let url=done.get(key)
   if(!url){
-   const name=sheetFor(cls,tile,tier)
+   const name=sheetFor(cls,tile,tier,rarity)
    if(!art[name]){
     short=true
     if(!asked.has(name)){asked.add(name);sheet(name+'.webp').then(img=>{art[name]=img;const now=waiting;waiting=[];for(const r of new Set(now))hydrate(r)})}
