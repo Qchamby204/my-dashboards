@@ -1,4 +1,5 @@
 import * as T from './three.js';
+import {buildSunvale,townClear} from './sunvale.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -817,8 +818,13 @@ export function buildWorld(scene){
     }
     part(oct,x,y+h+w,z+.96,.59,1,.42,p[5],0,0,0,2.3);
   }
+  const kit={scene,height,road,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,mill,foliage,lamplight,mix,tint,
+    cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
+    // Sunvale has its own town. Resume the shared sequence afterwards so the
+    // other seven regions keep the layout that saves and quests rely on.
+    if(k===0){buildSunvale(kit,p);seed=SEED0;continue}
     castle(x,z,p,k);
     cottage(x-16,z+8,p,.72,1.13);
     cottage(x+16,z+10,p,-.54,.94);
@@ -1084,10 +1090,12 @@ export function buildWorld(scene){
     let a=j*2.4,r=19+j*2.13;
     clearings.push([sin(a)*r,cos(a)*r,2.5]);
   }
+  let town=false;
   function wild(u,v){
     if(hypot(u,v)<=31||hypot(abs(u)-46,v+43)<=13)return false;
     if(abs(u)<17&&v>25&&v<44||abs(u-11)<13&&v<-22&&v>-44)return false;
     for(let [x,z,r] of clearings)if((x-u)**2+(z-v)**2<r*r)return false;
+    if(town)for(let [x,z,r] of townClear)if((x-u)**2+(z-v)**2<r*r)return false;
     return true;
   }
   for(let k=0;k<8;k++){
