@@ -54,15 +54,17 @@ export const bodies={
  'head-dragonkin':'models/head-dragonkin.glb?v=bd92559fb0b4',
  'head-fellborn':'models/head-fellborn.glb?v=9df7cf5f3e3e',
  'head-auralin':'models/head-auralin.glb?v=24419687e914',
- 'folk-work':'models/folk-work.glb?v=1737aa001061',
- 'folk-coat':'models/folk-coat.glb?v=9ea7e14ef27c',
- 'folk-gown':'models/folk-gown.glb?v=d3ce89320e84',
- 'folk-guard':'models/folk-guard.glb?v=09a78ff7f32b',
- 'folk-work-w':'models/folk-work-w.glb?v=02efbb229ef1',
- 'folk-coat-w':'models/folk-coat-w.glb?v=03c49c434667',
- 'folk-gown-w':'models/folk-gown-w.glb?v=590cd81e01fe',
- 'folk-guard-w':'models/folk-guard-w.glb?v=4b7c2e330777',
- 'folk-hats':'models/folk-hats.glb?v=61fea460eba7',
+ 'folk-work':'models/folk-work.glb?v=f7ab9c0e0536',
+ 'folk-coat':'models/folk-coat.glb?v=5a56c1f281e8',
+ 'folk-gown':'models/folk-gown.glb?v=e416c8989062',
+ 'folk-guard':'models/folk-guard.glb?v=abae8035058e',
+ 'folk-work-w':'models/folk-work-w.glb?v=7b69fd94d595',
+ 'folk-coat-w':'models/folk-coat-w.glb?v=c95ad559181f',
+ 'folk-gown-w':'models/folk-gown-w.glb?v=e1a4c6bb80ea',
+ 'folk-guard-w':'models/folk-guard-w.glb?v=4f7cfba82d43',
+ 'folk-apron':'models/folk-apron.glb?v=e2233cb387fb',
+ 'folk-apron-w':'models/folk-apron-w.glb?v=d41ecc565657',
+ 'folk-hats':'models/folk-hats.glb?v=90c64104ff46',
  // The same outfits and ancestries on a woman's body.
  'head-human-w':'models/head-human-w.glb?v=832befb73cd5',
  'head-highelf-w':'models/head-highelf-w.glb?v=a584182941a6',
@@ -229,7 +231,7 @@ const heavy=new Set([0,1,8])
 function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),grips=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
- asset.scene.traverse(o=>{if(o.isBone&&/^grip/i.test(o.name))grips.set(o.name.toLowerCase(),o.position);if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
+ asset.scene.traverse(o=>{if(o.isBone&&/^grip/i.test(o.name))grips.set(o.name.toLowerCase(),o.position);if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh)meshes.push(o)})
  if(!meshes.length)return
  const worn_=hats&&wear?.hat?'hat_'+wear.hat:''
  if(worn_)hats.scene.traverse(o=>{if(o.isSkinnedMesh&&o.name.replace(/_lod\d$/,'')===worn_){o.userData.hat=true;meshes.push(o)}})
@@ -267,7 +269,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material);if(m.userData.face)m.material.color.setScalar(.84)   // faces sit in full sun
   const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):m.geometry,wear&&!m.userData.face?dyed(m.userData.hat?m.material:skinned(m.material,race),wear.a,wear.b):m.userData.face?m.material:skinned(m.material,race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
-  if(wear&&(g.userData.face&&(worn_||!/^crown/i.test(m.name))||/^apron/i.test(m.name)))g.castShadow=false
+  if(wear&&g.userData.face&&(worn_||!/^crown/i.test(m.name)))g.castShadow=false
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false
   g.boundingSphere=m.boundingSphere.clone();rig.add(g)

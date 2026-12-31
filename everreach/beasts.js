@@ -23,11 +23,11 @@ const FILES={
  'The Bellows':{url:'models/bellows.glb?v=ee72ac27c1c6',size:2.35},
  'Asterion':{url:'models/asterion.glb?v=076168ac7f70',size:2.25},
  // The Hall of Echoes. They stand on the frame of the bull of the last tower.
- 'Orra, the Footfall':{url:'models/orra.glb?v=2e7a82147193',size:2.3},
- 'Cantor Venn':{url:'models/venn.glb?v=8cc0293fe2b7',size:2.0},
- 'Mara of the Chorus':{url:'models/mara.glb?v=76960cbc9c37',size:2.05},
- 'The Borrowed King':{url:'models/king.glb?v=e28de816b64b',size:2.15},
- 'Loose Voice':{url:'models/voice.glb?v=075edc6ab941',size:1.35}
+ 'Orra, the Footfall':{url:'models/orra.glb?v=0c5733ce087a',size:2.3},
+ 'Cantor Venn':{url:'models/venn.glb?v=13b8a2f12225',size:2.0},
+ 'Mara of the Chorus':{url:'models/mara.glb?v=4b701100d4ae',size:2.05},
+ 'The Borrowed King':{url:'models/king.glb?v=399a4e96e132',size:2.15},
+ 'Loose Voice':{url:'models/voice.glb?v=8be1fe6d9ef9',size:1.35}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
