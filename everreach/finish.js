@@ -30,6 +30,8 @@ export function figureMaterial(){
     shader.fragmentShader=varying+`
     uniform float figureClock;
     uniform vec4 jolt;
+    // One hue for each of the eight orders. A weapon says which it carries.
+    const vec3 charm[9]=vec3[9](vec3(0.),vec3(.2,.85,1.),vec3(1.,.62,.12),vec3(.25,.9,1.),vec3(.95,.35,1.),vec3(1.,.7,.15),vec3(.4,1.,.35),vec3(1.,.33,.05),vec3(.45,.9,1.));
     float grit(vec3 p){
       vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
       vec4 h=vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.));
@@ -64,6 +66,14 @@ export function figureMaterial(){
     // Banked fire inside a stone: slow, uneven, brightest where you look in.
     float tide=.5+.5*sin(figureClock*2.6-vFigure.y*9.+broad*6.);
     outgoingLight+=diffuseColor.rgb*inner*(.26+.34*tide+.5*facing*facing);
+    // Enchanted steel: threads of light climb the weapon, then one bright pass.
+    int magic=int((1.-vFinish.w)*12.75+.5);
+    if(magic>0){
+      float n=grit(vec3(vFigure.x*13.,vFigure.y*6.-figureClock*1.5,vFigure.z*13.));
+      float thread=(1.-smoothstep(0.,.09,abs(n-.5)))*(.35+.65*grit(vFigure*4.+figureClock*.35));
+      float pass=fract(vFigure.y*.42-figureClock*.31)-.5;
+      outgoingLight+=charm[min(magic,8)]*(thread*.62+exp(-pass*pass*170.)*.55)*(1.-inner*.7);
+    }
     outgoingLight=mix(outgoingLight,jolt.rgb*(.62+.7*pow(1.-facing,1.5)),jolt.w);
     #include <opaque_fragment>`)
   }

@@ -61,6 +61,9 @@ function make(){
  const {g,w}=make(),e=w.travellers[1];w.meet(e);w.join();assert.equal(w.guest,e);assert(e.ally)
  w.renew();for(let i=0;i<8;i++)w.populate(i);w.roam();assert.equal(w.guest.who,e.who);assert(Math.hypot(w.guest.x-g.p.x,w.guest.z-g.p.z)<9)
  g.t=1e3;w.step(.1);assert.equal(w.guest,null)
+ // Leaving an event behind never starts the next one at once, and a new hero sees new stock.
+ w.nextEvent=0;w.begin('ambush',{x:g.p.x+45,z:g.p.z});assert(!w.event.foes[0].active);w.renew();assert(w.nextEvent>100)
+ w.stock();w.reset();assert(!w.goods)
 }
 // Every event can be finished, can expire, and leaves nothing behind.
 for(const kind of ['ambush','star','lost','frenzy','wisp','duel'])for(const win of [true,false]){

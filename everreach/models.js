@@ -4,8 +4,9 @@
 import * as T from './three.js';
 import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
-import {briarwolf,cairnmaw} from './creatures.js';
+import {briarwolf,cairnmaw,growth} from './creatures.js';
 import {dress,trades} from './villagers.js';
+import {keeperKinds} from './keepers.js';
 import {crownOf,mantleOf,backOf,sway} from './armoury.js';
 
 const tones = [
@@ -214,8 +215,12 @@ function part(parent,name,x=0,y=0,z=0){
       indices.push(a,b,c,a,c,d);
     }
   }
+  // An enchantment is a hue number carried in the last finish channel.
+  let magic=0;
+  function enchant(k){magic=k}
   function finish(){
     if(!xyz.length)return;
+    if(magic)for(let i=3;i<finishes.length;i+=4)finishes[i]=255-20*magic;
     // Taper armour toward the waist and ankle without stretching weapon grips.
     if(name==='torso'||name==='shin'||name==='boot'||name==='leg'){
       const heavy=[0,1,8].includes(parent.userData.cls);
@@ -239,7 +244,7 @@ function part(parent,name,x=0,y=0,z=0){
   // Name the vertices a builder adds, so that a face can move them later.
   const marks=[];
   function mark(kind,side,build){const from=xyz.length/3;build();marks.push([kind,side,from,xyz.length/3])}
-  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch,mark,marks};
+  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch,mark,marks,enchant};
 }
 // Plate for the front line, hide for scouts, woven cloth for casters.
 const cut=[METAL,METAL,HIDE,HIDE,CLOTH,CLOTH,CLOTH,HIDE,[.5,0,.1]];
@@ -729,6 +734,7 @@ function weapon(parent,cls,gear,s,simple){
     const y=[.29,.626,.334,.272,1.04,1.02,1.04,1.04,.626][cls];
     const z=[.126,.236,.081,.123,.132,.141,.138,.133,.112][cls];
     const rank=legendary?4:Math.max(2,r);
+    p.enchant(t||[0,0,3,4,5][r]||5);
     lightKnot(p.node,rank,0,y,z);
     if(legendary)lightKnot(p.node,rank,0,y,-z);
   }
@@ -917,7 +923,8 @@ function acquaint(root,f,sculpt){
       fine=p.node;built=true;
       settle(fine,.5);
       f.portrait=faceOf(fine.children.find(n=>n.isMesh),p.marks);
-      struck(root);
+      // Cool any flash first, or the hot copy would be taken for the real one.
+      root.userData.flash?.(0);struck(root);
     }
     if(fine)fine.visible=close;
     for(const n of plain)n.visible=!close;
@@ -932,12 +939,12 @@ function proportion(rig,head,race){
   rig.scale.x*=.835;rig.scale.z*=.866;
   if(race===3)head.scale.multiplyScalar(1.131);
 }
-function makeVillager(race,trade){
+function makeVillager(race,trade,town){
   const root=new T.Group(),rig=new T.Group(),cls=trade==='scribe'||trade==='keeper'?6:0;root.add(rig);
   rig.userData.cls=cls;
-  const {body,cape,limbs,top}=dress({part,lock},rig,trade,shade(tones[race][0]),shade(tones[race][1]));
+  const {body,cape,limbs,top}=dress({part,lock},rig,trade,shade(tones[race][0]),shade(tones[race][1]),town);
   body.userData.detail=0;
-  const head=part(body,'head',0,.935,.012),covered=!['scribe','herbalist','smith','lenser'].includes(trade);
+  const head=part(body,'head',0,.935,.012),covered=!['scribe','herbalist','smith','lenser','child'].includes(trade);
   sculptFace(head,race,cls,true);coif(head,race,cls,true,covered,gold);top(head,false);head.finish();
   proportion(rig,head.node,race);
   const f={rig,cls,body,head:head.node,cape,limbs,trade};
@@ -948,9 +955,9 @@ function makeVillager(race,trade){
   return root;
 }
 
-export function makeHero({race=0,cls=0,gear={},simple=false,trade=''}={}){
+export function makeHero({race=0,cls=0,gear={},simple=false,trade='',town=0}={}){
   race=Math.min(8,Math.max(0,race|0));cls=Math.min(8,Math.max(0,cls|0));
-  if(trades.includes(trade))return makeVillager(race,trade);
+  if(trades.includes(trade))return makeVillager(race,trade,town);
   const root=new T.Group(),rig=new T.Group();root.add(rig);
   rig.userData.detail=simple?0:2;
   rig.userData.cls=cls;
@@ -1445,7 +1452,7 @@ function wing(body,s,main,dark,lit,boss){
 const litters=new Map();
 export function makeBeast(kind=0,region=0,boss=false,name=''){
   kind=Math.max(0,Math.min(4,kind|0));region=Math.max(0,Math.min(7,region|0));
-  const signature=name==='Cairnmaw'&&boss?'cairnmaw':kind===0&&!boss&&(region===0||region===4)?region?'goldmane':'briarwolf':'';
+  const signature=boss&&keeperKinds[name]?name:name==='Cairnmaw'&&boss?'cairnmaw':kind===0&&!boss&&(region===0||region===4)?region?'goldmane':'briarwolf':'';
   const key=signature||kind+'/'+region+'/'+!!boss;
   let mould=litters.get(key);
   if(!mould){
@@ -1471,10 +1478,10 @@ export function makeBeast(kind=0,region=0,boss=false,name=''){
 function buildBeast(kind,region,boss,signature){
   const root=new T.Group(),rig=new T.Group();root.add(rig);
   if(signature){
-    rig.userData.detail=signature==='cairnmaw'?2:1;
+    rig.userData.detail=boss?2:1;
     const [m,d,c,hue]=hides[region],tools={part,lock,pelt,legs:beastLegs};
-    const f=signature==='cairnmaw'?cairnmaw(tools,rig):briarwolf(tools,rig,m,d,c,shade(dye(hue,GLOW),1.5),signature==='goldmane');
-    const made={root,rig:{...f,rig,beast:true,kind,signature,body:f.body.node,head:f.head.node}};
+    const f=keeperKinds[signature]?keeperKinds[signature](tools,rig):signature==='cairnmaw'?cairnmaw(tools,rig):briarwolf(tools,rig,m,d,c,shade(dye(hue,GLOW),1.5),signature==='goldmane');
+    const made={root,rig:{kind:signature==='cairnmaw'?4:kind,...f,rig,beast:true,signature,body:f.body.node,head:f.head.node}};
     Object.defineProperty(root.userData,'rig',{value:made.rig});
     animateModel(root,0,false,0);
     return made;
@@ -1541,6 +1548,7 @@ function buildBeast(kind,region,boss,signature){
     }
     rig.scale.setScalar(stone?2.49:dragon||raptor?2.35:3.05);
   }
+  if(!boss)growth({part,lock},body,head,region,k);
   body.finish();head.finish();
   const made={root,rig:{rig,beast:true,kind:k,body:body.node,head:head.node,legs,limbs,tail,wings}};
   Object.defineProperty(root.userData,'rig',{value:made.rig});

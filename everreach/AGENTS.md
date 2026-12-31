@@ -25,6 +25,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |

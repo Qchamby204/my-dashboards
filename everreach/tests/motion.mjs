@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Vector3,Box3} from '../three.js'
 import {makeHero,makeBeast} from '../models.js'
 import {pose} from '../motion.js'
+import {keeperKinds} from '../keepers.js'
 import {trades} from '../villagers.js'
 
 let samples=0
@@ -94,6 +95,7 @@ function flourishes(model,label){
 }
 for(let cls=0;cls<9;cls++)flourishes(makeHero({cls,race:cls,gear:{back:{tier:8,rarity:3},weapon:{rarity:3}}}),'class '+cls)
 for(let kind=0;kind<5;kind++)flourishes(makeBeast(kind,1,true),'boss '+kind)
+for(const name of Object.keys(keeperKinds))flourishes(makeBeast(4,1,true,name),name)
 flourishes(makeBeast(0,0),'Briarwolf');flourishes(makeBeast(4,0,true,'Cairnmaw'),'Cairnmaw')
 {
   // Packmates share buffers and nothing else.
@@ -109,6 +111,7 @@ for(const simple of [false,true]){
     verify(makeHero({race:cls,cls,simple,gear}),'class '+cls+' simple '+simple)
   }
   for(let kind=0;kind<5;kind++)verify(makeBeast(kind,kind,!simple),'beast '+kind+' boss '+!simple)
+  if(!simple)for(const [i,name] of Object.keys(keeperKinds).entries())verify(makeBeast(4,i+1,true,name),name)
 }
 {
   // Animals of one litter share vertices, never a stride.
@@ -131,5 +134,23 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
     pose(m,5,false,0,-1,0,.8);assert.ok(f.face.now[0]>.9,'eyes close on defeat')
     m.userData.meet(false);assert.ok(!f.face);pose(m,6,true)
   }
+  // A face built in the middle of a hit flash must not keep the glow.
+  const m=makeHero({race:0,simple:true}),cool=new Set();m.traverse(o=>o.isMesh&&cool.add(o.material))
+  m.userData.flash(.5);m.userData.meet(true);m.userData.flash(0)
+  m.traverse(o=>{if(o.isMesh)assert.ok(cool.has(o.material))})
   console.log('Townspeople and faces passed')
+}
+{
+  // Every class chains three different blows, and the last one flows as
+  // smoothly as the others and comes back to rest.
+  const turns=(m,v,p)=>{pose(m,9,false,p,0,0,0,v);const out=[];m.userData.rig.rig.traverse(n=>n.isGroup&&out.push(n.quaternion.clone()));return out}
+  for(let cls=0;cls<9;cls++)for(const simple of [false,true]){
+    const m=makeHero({race:0,cls,simple,gear:{weapon:{tier:0,rarity:4,level:60}}}),gap=(a,b)=>Math.max(...a.map((q,i)=>q.angleTo(b[i])))
+    const at=[0,1,2].flatMap(v=>[.3,.5].map(p=>turns(m,v,p)))
+    for(const [a,b] of [[0,1],[1,2],[0,2]])assert.ok(Math.max(gap(at[a*2],at[b*2]),gap(at[a*2+1],at[b*2+1]))>.2,`class ${cls} blows ${a} and ${b} look alike`)
+    let last=turns(m,2,0);const rest=last
+    for(let i=1;i<=100;i++){const now=turns(m,2,i/100);const g=gap(last,now);assert.ok(g<.82,`class ${cls} finisher jumps ${g} at ${i}`);last=now}
+    assert.ok(gap(rest,last)<.01,'finisher returns to rest')
+  }
+  console.log('Three distinct blows for every class')
 }

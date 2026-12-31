@@ -70,7 +70,7 @@ const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zo
  fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
 function befriend(e,on){
- if(on)friends.push(e);else friends.splice(friends.indexOf(e),1)
+ if(on)friends.push(e);else{const n=friends.indexOf(e);if(n>=0)friends.splice(n,1)}
  removeUnit(e)
 }
 const cap=s=>s[0].toUpperCase()+s.slice(1)
@@ -417,12 +417,13 @@ function advanceCombat(){
   lastCrit=false
   resolve()
   feel.emit('contact',{x:event.target.x,y:event.target.y,z:event.target.z,cls,action,combo:source.combo||0,crit:source===p&&lastCrit,heavy:action>0||!!source.boss,material:materialOf(body),own,hitPlayer:victim===p})
-  if(lastCrit&&own){event.crit=true;wound(body,t,1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
+  if(lastCrit&&own){event.crit=true;wound(body,t,victim.boss?.8:1.7,pause*1.35);if(!event.flight)hold(model,t,pause*1.35)}
   if(own&&(weighty||lastCrit)&&!victim.wait&&!victim.boss&&!victim.elite){
    // Never knock an enemy out of the hero's own reach.
    const far=Math.min(action===2?1.5:.9,range()-.15-dist(p,victim))
    if(far>.05)shoves.push({e:victim,x:victim.x-p.x,z:victim.z-p.z,start:t,far})
   }
+  lastCrit=false
   if(death||ui!=='play'||screen)return
  }
 }
@@ -1313,7 +1314,7 @@ function stepPlay(dt){
   e.m.position.set(e.x,h,e.z)
   if(e.wisp)e.m.position.y+=.25*Math.sin(t*2.2)
   // Faces come alive within speaking distance, one new face per frame.
-  if(e.m.userData.meet&&quality>0&&met!==frame&&e.m.userData.meet(dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
+  if(e.m.userData.meet&&met!==frame&&e.m.userData.meet(quality>0&&dist(e,p)<(e.m.userData.rig.face?8:6.5)))met=frame
   if(e.poi==='find'||e.poi==='herb'){e.m.rotation.y=t*1.8;e.m.position.y+=.18*Math.sin(t*2)}
   else if(e.m.userData.rig&&(dist(e,p)<18||e.active||e.ally||frame%2===0)){animateActor(e.m,walk,e.v);if(e.folk&&!e.prop)living.pose(e,t)}
  }
@@ -1386,7 +1387,7 @@ function loop(now){
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++;finishClock(t)
+ t+=dt;frame++;finishClock(calm()?0:t)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
@@ -1558,11 +1559,12 @@ doc.addEventListener('click',e=>{
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
   case 'wear':wearBoon();break
-  case 'dodge':dodge();break
+  case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'companions':{
    if(run)break
    p.fieldParty=!p.fieldParty
-   for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
+   living.part()
+  for(const e of friends.filter(f=>f.field)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
    fieldParty();updateNear();save();closePanel();announce(p.fieldParty?'Party matched':'Party dismissed',p.fieldParty?friends.filter(e=>e.field).map(e=>e.name+' · '+e.ally).join(' / '):'Exploring alone');break
   }
   case 'bounty':{const b=bounties(p,here())[n];p.trackBounty=p.trackBounty===b?.type?null:b?.type;p.trackSide=false;save();closePanel();break}
