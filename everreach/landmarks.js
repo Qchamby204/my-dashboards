@@ -3,6 +3,7 @@
 import {lightShader} from './light.js'
 import * as T from './three.js';
 import {makeHero} from './models.js';
+import {sites} from './sites.js';
 
 const woods=['#723e30','#844935','#925336','#aa663a','#b67b48'];
 const colours=[
@@ -98,7 +99,10 @@ export function landmark(type,region=0,empty=false){
     }
   }
 
+  const special=sites[type]?.[region];
+  special?.({obj,box,gem,beam,face,pennant,barrel,crate,dye,accent,light,stone,crystal,shaft,taper,hoop});
   if(type==='camp'){
+    if(!special){
     // Waxed canvas tent. The entrance is picked out with two tied-back curtains.
     const x=-1.25,z=-1.236,h=2.38,w=1.52,E=z-2.17;
     face(ink,[x-w,-.26,z-.08],[x,h,z-.08],[x+w,-.26,z-.08]);
@@ -129,6 +133,7 @@ export function landmark(type,region=0,empty=false){
     }
     barrel(-2.672,-.065,-.67,.327);
     crate(-3.023,-.055,.183,.653);
+    }
     // A stacked campfire with embers and cut wood.
     const fx=1.655,fz=-.646;
     obj(shaft,ink,fx,.009,fz,.773,.124,.773);
@@ -152,7 +157,7 @@ export function landmark(type,region=0,empty=false){
       beam(cedar,.087,[X,Y,.075],[X,Y,.083]);
     }
   }
-  if(type==='scout'){
+  if(type==='scout'&&!special){
     const x=-.43,z=-2.27,h=2.709;
     for(const i of edges)for(const j of edges){
       const X=x+1.072*i,Z=z+.721*j;
@@ -196,6 +201,7 @@ export function landmark(type,region=0,empty=false){
     barrel(-1.93,-.02,-1.09);
   }
   if(type==='rescue'){
+    if(!special){
     // The rear axle has snapped. One wheel and the courier's boxes lie in
     // the grass just beyond hand's reach.
     const x=-.944,z=-2.17;
@@ -247,6 +253,7 @@ export function landmark(type,region=0,empty=false){
     crate(-2.959,-.117,-.881,.672);
     crate(-.87,-.057,-.771,.489);
     barrel(2.724,-.156,-1.688);
+    }
     // The travelling witness is posed once and merged into the same mesh.
     if(!empty){
     const traveller=makeHero({race:[0,1,0,8,4,7,2,6][region],cls:2,simple:true});
@@ -256,73 +263,14 @@ export function landmark(type,region=0,empty=false){
     traveller.updateMatrixWorld(true);
     traveller.traverse(o=>{
       if(o.isMesh){
-        const a=o.geometry.attributes;
+        // Triangles are written out one by one here, so unshare the corners first.
+        const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,a=g.attributes;
         put(a.position,cream,o.matrixWorld,a.color);
-        o.geometry.dispose();
+        o.geometry.dispose();g.dispose();
       }
     });
     gem(gold,1.427,2.503,-.396,.086,.088,.086);
     gem('#fff996',1.427,2.795,-.396,.099,.227,.099);
-    }
-  }
-  if(type==='vault'){
-    // A deep, faceted ring surrounded by eight inlaid points. Several thin
-    // planes of dark blue give the aperture depth without alpha overdraw.
-    const z=-2.213,y=1.803;
-    const point=(a,r,d)=>[r*Math.sin(a),y+r*Math.cos(a),z+d];
-    const core=new T.Color(dye).multiplyScalar(.188);
-    for(const i of edges){
-      const X=i*1.963;
-      for(let j=0;j<4;j++){
-        box(j%2?slate:metal,X,.313+j*.795,z,.67-.057*j,.859,.851-.05*j);
-        box(j%2?pale:gold,X,.66+j*.795,z,.742-.057*j,.081,.942-.05*j);
-      }
-      box(metal,X,1.523,z+.407,.229,2.52,.157);
-      box(accent,X,1.457,z+.501,.043,2.126,.043);
-      for(let j=0;j<3;j++)gem(gold,X,.57+j*.89,z+.551,.113,.157,.065);
-      gem(gold,X,3.511,z,.421,.43,.421);
-      gem(light,X,3.918,z,.213,.611,.213);
-      obj(stone,slate,2.541*i,.167,z+.18,.877,.949,.694,.134,.16*i);
-      obj(stone,pale,2.947*i,.05,z+.504,.739,.593,.456,0,.476*i);
-      for(let j=0;j<3;j++){
-        const s=j*.481;
-        const u=i*(2.054+.123*j);
-        obj(crystal,j===1?light:accent,u,.636+.084*j,-1.356+s,.132,.582-.107*j,.185,-.104,0,-i*(.15+.1*j));
-      }
-    }
-    box(metal,0,1.137,z-.173,3.481,2.698,.278);
-    for(let i=0;i<3;i++){
-      const r=1.474-.176*i;
-      obj(shaft,i===1?core:ink,0,y,z-.12+.052*i,r,.081,r,pi/2);
-      obj(hoop,i===1?accent:metal,0,y,z+.023,r,r,i===1?.716:1.13);
-    }
-    for(let i=0;i<16;i++){
-      const a=tau*i/16,b=tau*(i+1)/16,f=.5*(a+b);
-      beam(i%2?slate:pale,.366,point(a,1.552,0),point(b,1.552,0),block,.609);
-      beam(gold,.049,point(a,1.489,.317),point(b,1.489,.317),block,.057);
-      beam(metal,.071,point(a,1.695,.321),point(b,1.695,.321),block,.083);
-      if(i%2===0){
-        box(metal,...point(a,1.594,.332),.321,.35,.079,0,0,-a+pi/4);
-        gem(light,...point(a,1.594,.394),.112,.138,.089,0,0,-a);
-        beam(accent,.024,point(a,.624,.144),point(a,.914,.144));
-        gem(light,...point(a,.938,.139),.063,.094,.05,0,0,-a);
-      }
-      beam(light,.016,point(a,.714,.15),point(b,.714,.15));
-      gem(gold,...point(f,1.553,.331),.036,.037,.037);
-    }
-    for(const i of edges){
-      face(gold,[0,y+.811,z+.142],[.529*i,y,z+.142],[0,y-.811,z+.142]);
-      face(core,[0,y+.682,z+.146],[.432*i,y,z+.146],[0,y-.682,z+.146]);
-      face(accent,[0,y+1.007,z+.123],[.115*i,y,z+.123],[0,y-1.007,z+.123]);
-    }
-    gem(light,0,y,z+.213,.277,.481,.176);
-    gem(slate,0,3.604,z,.692,.827,.512);
-    gem(gold,0,3.638,z+.277,.466,.662,.311);
-    gem(dye,0,3.637,z+.497,.312,.477,.166);
-    gem(light,0,3.682,z+.599,.172,.309,.123);
-    for(let i=0;i<3;i++){
-      box(i%2?slate:metal,0,.091+.105*i,-1.229-.305*i,3.03-.17*i,.207+.075*i,.503);
-      box(gold,0,.147+.14*i,-1.488-.305*i,2.734-.17*i,.035,.033);
     }
   }
   if(positions.length){

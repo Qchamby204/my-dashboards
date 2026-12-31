@@ -27,6 +27,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
 | The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
+| Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
@@ -40,6 +41,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| Shrines, road camps, lookouts and stranded travellers | `landmarks.js` holds the tools and Sunvale's set; `sites.js` holds the regional ones |
 | Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
@@ -84,6 +86,7 @@ node tests/keepers.mjs
 node tests/chase.mjs
 node tests/delve.mjs
 node tests/wonders.mjs
+node tests/sculpt.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.

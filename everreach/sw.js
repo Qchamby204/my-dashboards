@@ -2,7 +2,9 @@
 // there is one, checked against the server, so modules of one release load
 // together. Artwork comes from the cache first and refreshes behind the scenes.
 const cacheName='everreach:shelf-1',home=new URL('./',self.registration.scope).href
-const plain=url=>{const u=new URL(url);u.search='';u.hash='';return u.href.replace(/index\.html$/,'')}
+// Sculpted models keep their version, so a new release never meets an old model.
+const model=url=>/\.glb$/.test(new URL(url).pathname)
+const plain=url=>{const u=new URL(url);if(!model(url))u.search='';u.hash='';return u.href.replace(/index\.html$/,'')}
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const n of await caches.keys())if(n.startsWith('everreach:')&&n!==cacheName)await caches.delete(n)
@@ -10,7 +12,10 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()))
 async function fresh(url){
  const res=await fetch(url,{cache:'no-cache',credentials:'same-origin'})
- if(res.ok&&res.status===200){const c=await caches.open(cacheName);await c.put(plain(url),res.clone()).catch(()=>{})}
+ if(res.ok&&res.status===200){const c=await caches.open(cacheName);
+  await c.put(plain(url),res.clone()).catch(()=>{})
+  if(model(url))for(const k of await c.keys())if(k.url!==plain(url)&&new URL(k.url).pathname===new URL(url).pathname)await c.delete(k)
+ }
  return res
 }
 self.addEventListener('fetch',e=>{
@@ -21,7 +26,7 @@ self.addEventListener('fetch',e=>{
   const c=await caches.open(cacheName),kept=()=>c.match(plain(r.url))
   if(art){
    const old=await kept()
-   if(old){e.waitUntil(fresh(r.url).catch(()=>{}));return old}
+   if(old){if(!model(r.url))e.waitUntil(fresh(r.url).catch(()=>{}));return old}
    return fresh(r.url)
   }
   try{return await fresh(r.url)}catch(err){const old=await kept();if(old)return old;throw err}
