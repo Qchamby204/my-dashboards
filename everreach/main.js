@@ -27,6 +27,7 @@ import {SoftwareRenderer} from './software.js'
 import {lend,plinth} from './studio.js'
 import {picture,hydrate} from './itemart.js'
 import {paintGround,ringMark} from './decals.js'
+import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
 import {tend} from './sculpt.js'
 import {castSun,gradeColour,casts} from './sun.js'
@@ -34,8 +35,11 @@ import {skyMood} from './light.js'
 import {Grass} from './grass.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
 import {makeHero,makeBeast} from './models.js'
+import {sculpted,bodyFor,armsFor} from './figures.js'
+const dressed=q=>sculpted(makeHero(q),bodyFor(q),{arms:armsFor(q),who:q})
+import {fleshed} from './beasts.js'
 import {tradeOf} from './villagers.js'
-import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=e23f3ec5995a'
+import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=8557d96514b5'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
 import {wearRelics} from './relicwear.js'
 import {ladders,bestOmen,clearOmen,omenScale,omenText,omenTraits,openOmen} from './omens.js'
@@ -150,7 +154,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  gradeColour(renderer)
- paintGround(!!context)
+ paintGround(!!context);drawArms(!!context)
  if(context)lend(renderer,()=>worldScene?.environment)
  camera=new T.PerspectiveCamera(54,1,.11,420)
  resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);stepWorld.simple=!renderer.isWebGLRenderer;dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);if(context)grass=new Grass(worldScene,stepWorld.land,zoneAt);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
@@ -167,7 +171,7 @@ function fitViewport(){
 }
 function remove(m){
  if(!m)return;m.removeFromParent();m.userData.sculpt?.dispose()
- m.traverse(k=>{if(k.isInstancedMesh)k.dispose();if(!k.isSprite&&k.geometry&&k.geometry!==geomCircle&&k.geometry!==blob&&!k.geometry.userData.shared)k.geometry.dispose();if(k.material&&!k.material.userData.shared&&k.material!==sharedShadow)k.material.dispose()})
+ m.traverse(k=>{if(k.isInstancedMesh)k.dispose();if(k.isSkinnedMesh)k.skeleton.dispose();if(!k.isSprite&&k.geometry&&k.geometry!==geomCircle&&k.geometry!==blob&&!k.geometry.userData.shared)k.geometry.dispose();if(k.material&&!k.material.userData.shared&&k.material!==sharedShadow)k.material.dispose()})
 }
 function shadow(m,size=.74){
  let sh=new T.Mesh(blob,sharedShadow);sh.scale.set(size,size*.84,1);sh.rotation.x=-Math.PI/2;sh.position.y=.055;sh.userData.shadow=true;m.add(sh)
@@ -188,7 +192,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=dressed({cls:p.cls,race:p.race,gear:look(p)});wearRelics(model,look(p));model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -198,7 +202,7 @@ function newHero(trial){
 function createUI(){
  let q=preview,s2=$('#create .right .flow')?.scrollTop||0
  let tab=(n,arr)=>arr.map((a,i)=>btn(n+'-'+i,(n!=='spec'?'<span class="portrait '+(n==='race'?'lineage':'')+'" style="'+portrait(i)+'"></span>':'')+a,'pick'+(q[n]===i?' active':''))).join('')
- html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
+ html('#create','<div><div class="row">'+ico('home','close','Return to title')+'<h2>'+(q.trial?'Level 60 trial':'New hero')+'</h2></div><div class="picker"><div class="chooseTabs">'+btn('pick-cls','Class<small>'+classes[q.cls]+'</small>',q.choice==='cls'?'here':'')+btn('pick-race','Ancestry<small>'+races[q.race]+'</small>',q.choice==='race'?'here':'')+'</div><div class="grid3">'+(q.choice==='race'?tab('race',races):tab('cls',classes))+'</div></div></div><aside id="heroSpin"></aside>'+btn('demo','Preview attack','edge demonstration')+'<div class="classInfo"><h2>'+classes[q.cls]+'</h2><b>'+classesInfo[q.cls]+'</b></div><div class="right"><div class="flow"><label><span class="eyebrow">Hero name</span><input maxlength="16" id="heroName" autocomplete="off" placeholder="Aren" value="'+q.name+'"></label><span class="eyebrow">Specialization</span><div class="row">'+tab('spec',specs[q.cls])+'</div><div class="tile"><b>'+kitOf(q).res.name+'</b>'+kitOf(q).how+'</div><label><span class="eyebrow">Preview armour</span><select id="try"><option value="0">Starting equipment</option>'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(q.tier===i+1?'selected':'')+'>Tier '+(i+1)+' · '+n+'</option>').join('')+'</select></label><small>'+(q.trial?'Separate save. Start at level 60 in rare gear.':testing?'Test page: pick a tier and enter the world wearing it, at level 60.':'Start at level 1. Earn previewed armour at 60.')+'</small></div>'+btn('begin',q.trial?'Start trial':'Enter world','btn')+'</div>')
  $('#create .right .flow').scrollTop=s2
  $('#heroName').oninput=e=>{q.name=e.target.value.replace(/[^\p{L}0-9 '-]/gu,'').slice(0,16);e.target.value=q.name}
  $('#try').onchange=e=>{q.tier=+e.target.value;showPreview()}
@@ -208,17 +212,21 @@ function createUI(){
 }
 function showPreview(){
  spells.reset();remove(model);const q=preview
- previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{tier:s==='weapon'?0:q.tier,rarity:s==='weapon'?4:3,level:60}])):initGear({...q}).gear
- model=makeHero({...q,gear:previewGear})
+ previewGear=q.tier?Object.fromEntries(slots.map(s=>[s,{slot:s,tier:q.tier,rarity:3,level:60}])):initGear({...q}).gear
+ model=dressed({...q,gear:previewGear})
  const top=new T.Box3().setFromObject(model,true).max.y
  q.height=cl(top,2.25,3.85)
  // A revolving stone dais separates the figure from the path underfoot.
  model.add(plinth())
  shadow(model);scene.add(model);model.position.set(-270,height(-270,120)+.19,120)
 }
+// The private test page starts a hero in whatever set is being previewed. The live game never does.
+const testing=globalThis.document?.documentElement?.dataset?.trial!==undefined
 function begin(){
- const q=preview
+ const q=preview,dress=testing&&q.tier
+ if(dress){q.trial=true;q.level=60}
  p=initGear({id:Date.now(),name:q.name.trim()||'Aren',race:q.race,cls:q.cls,spec:q.spec,trial:q.trial,level:q.level,xp:0,trackSide:false,scouted:[],clues:[],fast:false,curve:2,gold:q.trial?900:0,x:q.trial?-270:arrival.x,z:q.trial?120:arrival.z,angle:Math.PI,kills:0,found:[],zones:q.trial?[0,1,2,3,4,5,6,7]:[0],progress:Array(8).fill(0),picked:[],bosses:[],wins:{},legend:0,played:0,completed:[],rares:[],floors:0})
+ if(dress)for(const slot of slots)p.gear[slot]=roll(p,slot==='weapon'?{slot,rarity:4}:{slot,tier:q.tier})
  p.hp=stats(p).maxHp;heroes.unshift(p);navigator.storage?.persist?.().catch?.(()=>{});startHero(p,true)
 }
 function startHero(h,fresh=false){
@@ -413,6 +421,7 @@ function animateActor(m,walking,offset=0,down=0,roll=0){
  const data=m.userData,motion=data.dance
  const q=motion?swingPhase(motion,t):0
  flashAt(data,t)
+ if(data.figure){const away=m.position.distanceTo(camera.position)/Math.max(1,m.scale.y*(data.figure.size||1));fine=budget.detail(quality);data.figure.far((away>[0,13,20][fine]?1:0)+(away>[14,26,40][fine]?1:0))}
  pose(m,t,walking,q,q?motion.action:-1,reaction(data,t),down,motion?.variant??0,{move:motion?.move,power:data.flinchPower,roll,offset})
 }
 function support(who,action,hue,scale=1){
@@ -636,7 +645,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?fleshed(makeBeast(e.kind,e.i,!!e.boss,e.name),e):makeHero({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
  if(e.elite)e.m.scale.multiplyScalar(1.27)
@@ -1761,7 +1770,7 @@ function loop(now){
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
  const level=budget.detail(quality)
- t+=dt;frame++;finishClock(calm()?0:t)
+ t+=dt;frame++;finishClock(calm()?0:t);tickArms(calm()?0:t%628)
  if(ui==='create')animatePreview(dt)
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}

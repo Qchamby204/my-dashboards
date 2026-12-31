@@ -28,6 +28,10 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
+| Painted weapons, shields and item pictures | `arms.js` (shapes from `relief.js`, paint from `arms.webp`), `dyes.js` (set colours), `itemart.js` (icons). `forge()` returns one mesh with the grip at the origin and the blade up |
+| Armour sets without a sculpt of their own | `regalia.js` dyes the shared plate body in the shader and hangs painted ornaments from `trappings()` in `arms.js` on its shoulders and brow. Delete a set's use of it by giving that set its own body in `figures.js`. Weapons never drop in a set: `look()` in `gear.js` lends them the look of four matching pieces |
+| Marks painted on the ground | `decals.js` |
+| Sculpted heroes and set weapons: which body a hero wears, fitting it to the joints in `models.js` | `figures.js`; made with `tools/blender/` (read its README), checked by `tests/figures.mjs` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
@@ -52,6 +56,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
 | How dungeons look | `crypts.js`: colours, props and one great sight for each. `vault.js` lays the stone and bakes the lamplight. Drawn after `cellar.js` and `delve.js` build, so walls you bump into stay in those two. Far stone loses its bevels in `settle` |
+| How each town looks: one file per region, each with its landmark | `hamlet.js` (Sunvale), `copperwood.js`, `frostmere.js`, `starfall.js`, `goldsteppe.js`, `thornwild.js`, `emberhold.js` (Ashen Rift), `dawnspire.js`; shared shapes in `carve.js`, merging and distance detail in `joiner.js`. Colliders stay in `towns.js`, where the old pieces are what shows until the model loads |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | XP curve, names and story text, inventory, sets, stats | `lore.js`, `gear.js`, `gear.css` |
 | Class kits: resources, abilities, techniques, talents | `classes.js` holds the data, `kit.js` runs it, `classes.css` draws it |

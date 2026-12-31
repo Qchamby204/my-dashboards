@@ -6,7 +6,7 @@ import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
-import {horn,slab,beam,sheet,carve,lay} from './carve.js'
+import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
@@ -108,11 +108,7 @@ function lamp(j,h,x,z,e,s=1){
  const y=h(x,z);j.eave=null;j.frame(x,y,z,e>0?0:PI,s);j.lathe('UnevenBrick',0,-.4,0,[[0,.85,.7],[.9,.7],[.95,.85],[1.15,.8],[1.17,.2]],{sides:8,tile:2,tint:ice});j.lathe('Snow',0,.74,0,[[0,.84],[.12,.7],[.16,0]],{sides:8})
  j.put('RibBone',-3.6,1.1,0,0,{s:[.55,.48,.9],tint:bone});j.lathe('Trim_Metal',-2.6,4.55,.12,[[0,.03],[1.15,.03]],{sides:4});j.lathe('Gold',-2.6,4.3,.12,[[0,.34],[.08,.36],[.32,.08],[.34,0]],{sides:6});j.lathe('Ice',-2.6,3.55,.12,[[0,.14],[.08,.24],[.74,.3],[.76,0]],{sides:6});j.lathe('Gold',-2.6,3.36,.12,[[0,0],[.05,.1],[.17,.28],[.21,.2]],{sides:6})
 }
-export function flags(x,z,road){
- const u=x-CX,v=z-CZ;if(abs(u)>44||v>58||v<-42)return 0
- const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},rough=.7*sin(x*1.3+sin(z*.9)*2)*sin(z*1.5+x*.6)+.3*sin(x*3.7+z*3.1)
- return max(ease((11.6-hypot(u,v)+rough)/1.6),ease((2.8-road(x,z)+rough)/1.4)*(1-ease((v-44)/12))*(1-ease((abs(u)-26)/14))*ease((v+38)/5))
-}
+export const flags=yard([CX,CZ])
 const cobbled={key:'whalesend',map:'UnevenBrick',paint:`
    // Old harbour stones, swept clear down the middle and drifted over at the edges.
    vec3 g=texture2D(grain,vLay/3.2).rgb;float gap=smoothstep(.14,.34,dot(g,vec3(.3,.5,.2))),r=length(vLay-vec2(${CX}.,${CZ}.));

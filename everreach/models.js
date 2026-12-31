@@ -1,6 +1,7 @@
 // Everreach characters. Each joint carries an indexed mesh with shaped profiles,
 // warm edge catches, cooler occlusion and continuous curved normals.
 // All profiles are points along Y, with radius X, radius Z and optional offsets.
+import {armed,forge} from './arms.js';
 import * as T from './three.js';
 import {faceOf} from './expression.js';
 import {figureMaterial,settle,struck,dye,shade,METAL,SATIN,GLOW,CLOTH,HIDE,FUR,ink,belt,bone,bronze,gold} from './finish.js';
@@ -18,9 +19,10 @@ const tones = [
 ];
 // Enamel, textile, trim and luminous inset.
 const orders=[
-  null,['#2258b3','#213470','#f8b359','#60eaff'],['#c45428','#702938','#f4a253','#ffdb46'],
-  ['#4084bc','#293c7c','#def8ff','#56ffff'],['#6541a8','#302156','#dd9dff','#ff75ff'],
-  ['#d98925','#ae213b','#ffe380','#ff9b18'],['#1b8871','#653735','#bca460','#66ff99'],
+  // Main, cloth, trim and glow for Wayfarer to Firstlight. The names and ideas are in tier-sets.md.
+  null,['#7a5238','#2f5d7a','#d0a964','#7fe3ff'],['#a4552f','#4a2438','#6fb09a','#b8ff4a'],
+  ['#3f5f9c','#2a3c6e','#dfe9f5','#7fe0ff'],['#44378c','#231a52','#c7b8ff','#ff7be5'],
+  ['#d98925','#ae213b','#ffe380','#ff9b18'],['#5e452a','#7a2d52','#8fb066','#ffd35a'],
   ['#3d3547','#641e33','#de6935','#ff4c0c'],['#fff1d7','#277dc8','#ffbb37','#6deaff']
 ];
 const classes=[
@@ -612,6 +614,12 @@ function weapon(parent,cls,gear,s,simple){
   const {loft,beam,spike,gem,oval,sweep}=p;
   const [m,c,e,g,t,r]=style(cls,gear.weapon),glow=shade(g,2.1);
   const etched=!!t||r>=2, legendary=r===4||t===8;
+  if(armed()){
+    // Only the string is built here, so that each archer can draw their own.
+    if(cls===2){for(const k of signs)beam(0,(k>0?.76:.80)*k,-.262,0,0,-.282,.007,.007,etched?glow:bone,.007,4);if(etched)p.enchant(t||r)}
+    p.finish();p.node.add(forge(cls,offhand,gear.weapon,finery(cls,gear.weapon)));
+    return p.node;
+  }
   const silver=dye(legendary?'#fff4bb':r>=2?'#d1f3ff':'#b8ccdf',METAL);
   if(offhand){
     // Kite shield with a gilded rim and a raised boss.
@@ -1663,6 +1671,7 @@ export function animateModel(model,time=0,moving=false,attack=0){
       limbs[i].leg.rotation.x=.451*stride*signs[i];
       limbs[i].arm.rotation.x=-.436*stride*signs[i]-lean*1.191;
     }
+    f.flex?.(time);
     return;
   }
   const swing=(cls===3 ? .81:cls===2 ? .474:cls===1 ? .286:.51);

@@ -102,17 +102,24 @@ function build(){
  return {scene,rims,camera:new T.PerspectiveCamera(23,1,.1,65)}
 }
 // Draws `figure` into a 2D canvas and keeps it breathing for as long as the canvas is on the page.
-export function exhibit(canvas,figure,state,{tint='#66caeb',still=false,height,width}={}){
+export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
  hall??=build()
  const {scene,camera,rims}=hall,ctx=canvas.getContext('2d'),clock=performance.now()/1000,colour=new T.Color(tint)
  figure.userData.idles=true;attachShadow(figure,.74,()=>0)
- let ratio=0,last=0,gone=false
+ let ratio=0,last=0,gone=false,height=2,width=2,shape
+ // Sculpted bodies and their arms can arrive a moment after the hero does.
+ const measure=()=>{
+  const now=figure.userData.figure,held=figure.userData.arms;if(shape&&shape[0]===now&&shape[1]===held)return
+  shape=[now,held];ratio=0;const box=new T.Box3(),part=new T.Box3();figure.updateMatrixWorld(true)
+  figure.traverseVisible(o=>{if(o.isMesh&&!o.material.transparent)box.union(part.setFromObject(o,!o.isSkinnedMesh))})
+  height=box.max.y-Math.max(-.1,box.min.y);width=Math.min(3.4,box.max.x-box.min.x)
+ }
  const draw=now=>{
   if(gone||!canvas.isConnected||!canBorrow())return finish()
   if(!still)requestAnimationFrame(draw)
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h||now-last<30&&!still)return
-  last=now
+  last=now;measure()
   const view=lender.domElement,k=Math.min(2,window.devicePixelRatio||1)
   if(lender.getPixelRatio()<k){lender.setPixelRatio(k);lender.setSize(innerWidth,innerHeight,false)}
   const dpr=lender.getPixelRatio(),W=Math.min(w,innerWidth),H=Math.min(h,innerHeight)
@@ -137,7 +144,7 @@ export function exhibit(canvas,figure,state,{tint='#66caeb',still=false,height,w
   scene.remove(figure);dayTint.copy(tone);nightGlow.value=glow
   ctx.drawImage(view,0,view.height-canvas.height,canvas.width,canvas.height,0,0,canvas.width,canvas.height)
  }
- const finish=()=>{if(gone)return;gone=true;figure.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose()})}
+ const finish=()=>{if(gone)return;gone=true;figure.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.isSkinnedMesh&&!o.geometry.userData.shared)o.geometry.dispose()})}
  draw(performance.now())
  return {draw:()=>{if(still)requestAnimationFrame(draw)}}
 }

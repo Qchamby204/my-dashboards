@@ -63,9 +63,11 @@ export function openKit(asset){
 }
 // A lighter list of triangles over the same points, for a part seen from afar.
 // Points that share a small box and face the same way fold into one.
-const coarse={RoundTiles:.4,RockTrim:.24,Gold:.2,Trim_Metal:.22,Trim_Props:.2,Trim_Cloth:.22,WindowGlass:.3}
+const coarse={RoundTiles:.4,RockTrim:.36,Gold:.2,Trim_Metal:.22,Trim_Props:.2,Trim_Cloth:.22,WindowGlass:.3}
+// Landmark skins, whose carved shapes are large.
+const broad={Copper:.26,Moonstone:.26,Hide:.3,Bark:.24,Marble:.24,Scale:.26,Silk:.24,Snow:.24}
 function plain({p,n,i,m},wall){
- const box=coarse[m]||.15
+ const box=coarse[m]||broad[m]||.15
  const seen=new Map(),to=new Uint32Array(p.length/3),out=[]
  for(let v=0;v<to.length;v++){
   const k=v*3,id=Math.round(p[k]/box)+'/'+Math.round(p[k+1]/box)+'/'+Math.round(p[k+2]/box)+(coarse[m]?'':'/'+Math.round(n[k]*.9)+Math.round(n[k+1]*.9)+Math.round(n[k+2]*.9))
@@ -138,7 +140,9 @@ export class Joiner{
      if(flat)pile.u.push(sn*r/tile,cs*r/tile);else if(material==='WoodTrim')pile.u.push(d/3,.02+.26*abs(i/sides*2-1));else pile.u.push(i/sides*wide,-d/tile)
      pile.c.push(tone.r*s,tone.g*s,tone.b*s)
     }
-    if(i){const k=base+i*2;const t=[k-2,k,k-1,k,k+1,k-1];pile.i.push(...t);pile.far.push(...t)}
+    if(i){const k=base+i*2;const t=[k-2,k,k-1,k,k+1,k-1];pile.i.push(...t)
+     // From afar a round wall needs half as many sides.
+     if(sides<7)pile.far.push(...t);else if(i%2===0||i===sides){const b=i%2?k-2:k-4;pile.far.push(b,k,b+1,k,k+1,b+1)}}
    }
   }
   return this

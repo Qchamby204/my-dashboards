@@ -6,12 +6,12 @@ import {breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot}=Math
 
 // A strip of each trim sheet that is plain grain or plain stone, as [top, height].
-const strip={WoodTrim:[.02,.26],RockTrim:[.35,.2]}
-// A curved, tapering horn along a path of points. bands adds raised rings.
+const strip={WoodTrim:[.02,.26],RockTrim:[.35,.2],Silk:[0,1],Scale:[0,1]}
+// A curved, tapering horn along a path of points. r0 may be a function of the way along. bands adds raised rings.
 export function horn(points,r0,r1,{rings=14,sides=8,bands=0,flat=1}={}){
  const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),frames=path.computeFrenetFrames(rings,false),long=path.getLength(),p=[],i=[],uv=[],row=sides+1
  for(let k=0;k<=rings;k++){
-  const t=k/rings,at=path.getPoint(t),r=(r0+(r1-r0)*t**.8)*(bands&&k%bands===0&&k<rings-2?1.16:1),N=frames.normals[k],B=frames.binormals[k]
+  const t=k/rings,at=path.getPoint(t),r=(r0.call?r0(t):r0+(r1-r0)*t**.8)*(bands&&k%bands===0&&k<rings-2?1.16:1),N=frames.normals[k],B=frames.binormals[k]
   for(let s=0;s<row;s++){const a=s*PI*2/sides,u=cos(a)*r,v=sin(a)*r*flat;p.push(at.x+N.x*u+B.x*v,at.y+N.y*u+B.y*v,at.z+N.z*u+B.z*v);uv.push(t*long/3.4,abs(s/sides*2-1))}
   if(k)for(let s=0;s<sides;s++){const a=(k-1)*row+s,b=a+1,c=a+row,d=b+row;i.push(a,b,c,b,d,c)}
  }
@@ -42,13 +42,19 @@ export function carve(kit,name,list){
  kit.parts.set(name,list.map(([g,m,tile=3,colour])=>{
   const p=g.attributes.position.array,n=g.attributes.normal.array,c=p.length/3,u=new Float32Array(c*2),s=g.userData.strip,row=strip[m]
   for(let k=0;k<c;k++){
-   if(s&&row){u[k*2]=s[k*2];u[k*2+1]=row[0]+row[1]*max(0,min(1,s[k*2+1]));continue}
+   if(s&&row){u[k*2]=s[k*2];u[k*2+1]=m==='Silk'||m==='Scale'?s[k*2+1]:row[0]+row[1]*max(0,min(1,s[k*2+1]));continue}
    const [x,y,z]=[p[k*3],p[k*3+1],p[k*3+2]],[a,b,d]=[abs(n[k*3]),abs(n[k*3+1]),abs(n[k*3+2])];u[k*2]=(a>b&&a>d?z:x)/tile;u[k*2+1]=-(b>a&&b>d?z:y)/tile
   }
   // The smooth stone strip is a cool grey. Bone and horn need it warmer and lighter.
   let dye=null;const bony=s&&m==='RockTrim';if(colour||bony){const q=new T.Color(colour||'#ffffff');if(bony)q.multiply(new T.Color(1.75,1.52,1.2));dye=new Float32Array(c*3);for(let k=0;k<c;k++)q.toArray(dye,k*3)}
   return {p:new Float32Array(p),n:new Float32Array(n),u,c:dye,i:g.index?Uint32Array.from(g.index.array):Uint32Array.from({length:c},(_,i)=>i),m}
  }))
+}
+// How much of the ground is paved: a round square, then the roads out of it, fading at the edge of town.
+export const yard=([CX,CZ])=>(x,z,road)=>{
+ const u=x-CX,v=z-CZ;if(abs(u)>44||v>58||v<-42)return 0
+ const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},rough=.7*sin(x*1.3+sin(z*.9)*2)*sin(z*1.5+x*.6)+.3*sin(x*3.7+z*3.1)
+ return max(ease((11.6-hypot(u,v)+rough)/1.6),ease((2.8-road(x,z)+rough)/1.4)*(1-ease((v-44)/12))*(1-ease((abs(u)-26)/14))*ease((v+38)/5))
 }
 // Paving laid over the ground. cover(x,z) says how much, 0 to 1. paint is the shader that colours it.
 export function lay(kit,h,[CX,CZ],cover,{key,map='RockTrim',paint,glow='',reach=45}){
@@ -63,4 +69,11 @@ export function lay(kit,h,[CX,CZ],cover,{key,map='RockTrim',paint,glow='',reach=
  }
  m.customProgramCacheKey=()=>key
  const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
+}
+// Turning pieces stay out of the merged town, one mesh for each material.
+export function moving(kit,name){
+ const by=new Map();for(const q of kit.parts.get(name)){if(!by.has(q.m))by.set(q.m,[]);by.get(q.m).push(q)}
+ const group=new T.Group();for(const [m,list] of by){const p=[],n=[],c=[],i=[];for(const q of list){const o=p.length/3;p.push(...q.p);n.push(...q.n);for(let k=0;k<q.p.length/3;k++)c.push(...(q.c?q.c.slice(k*3,k*3+3):[1,1,1]));i.push(...Array.from(q.i,v=>v+o))}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(list.flatMap(q=>Array.from(q.u)),2));g.setIndex(i);group.add(new T.Mesh(g,kit.materials.get(m)))}
+ return group
 }

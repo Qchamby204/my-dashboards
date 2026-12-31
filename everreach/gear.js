@@ -1,5 +1,6 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
+import {sculpted,bodyFor,armsFor} from './figures.js';
 import {SoftwareRenderer} from './software.js';
 import {wearRelics} from './relicwear.js';
 import {canBorrow,exhibit} from './studio.js';
@@ -65,6 +66,12 @@ export function look(p){
   const g={...p.gear};
   for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
   if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
+  // Weapons are never part of a set, so four matching pieces lend the weapon their look.
+  // A weapon style the player picked stays as picked.
+  if(g.weapon&&!g.weapon.tier&&g.weapon===p.gear.weapon){
+    const worn=Array(9).fill(0);for(const s of slots)if(s!=='weapon'&&g[s]?.tier)worn[g[s].tier]++;
+    const tier=worn.findIndex(n=>n>=4);if(tier>0)g.weapon={...g.weapon,tier};
+  }
   return g;
 }
 // The Dawnbroken Mantle has one ray for each shard. It lights a ray and is
@@ -158,10 +165,10 @@ function fitHero(canvas,p,gear,state,tint){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
+ const who={race:p.race,cls:p.cls,gear},live3d=canBorrow(),figure=live3d?sculpted(makeHero(who),bodyFor(who),{arms:armsFor(who),who}):makeHero(who);wearRelics(figure,gear);
  const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
- if(canBorrow()){
-  const live=exhibit(canvas,figure,state,{tint,still:calm(),height,width:bounds.max.x-bounds.min.x});
+ if(live3d){
+  const live=exhibit(canvas,figure,state,{tint,still:calm()});
   canvas.parentElement.classList.add('g-live');steer(canvas,state,live.draw);return;
  }
  const stage=new T.Scene();
@@ -216,7 +223,7 @@ const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.ra
 const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small></span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
-const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t:i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
+const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t+' Your weapon takes on this set\'s look.':i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){
@@ -367,7 +374,7 @@ export function gearPanel(el,p,tab,onChange){
     [...root.children].forEach((e,i)=>{if(scroll[i]&&(!i||keep))e.scrollTop=scroll[i]});
     const canvas=root.querySelector?.('.g-actor');
     if(canvas){
-      const kit=tab==='Sets'?Object.fromEntries(slots.map(s=>[s,{tier:isArm(s)?tier:0,rarity:isArm(s)?3:4,level:60}])):look(p);
+      const kit=tab==='Sets'?Object.fromEntries(slots.map(s=>[s,{slot:s,tier,rarity:3,level:60}])):look(p);
       // Reuse the rendered portrait while browsing slots or opening the wardrobe.
       const key=JSON.stringify(kit);
       if(prior?.dataset?.loadout===key)canvas.replaceWith(prior);
