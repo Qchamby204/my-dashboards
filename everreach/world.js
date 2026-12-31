@@ -1,5 +1,6 @@
 import * as T from './three.js';
 import {buildSunvale,townClear} from './sunvale.js';
+import {buildTown,townClearings} from './towns.js';
 import {dayTint,nightGlow} from './light.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
@@ -486,175 +487,6 @@ export function buildWorld(scene){
     lod=0;
     pennant(...at(-.79,3.218,.12),1.028*s,1.98*s,p);
   }
-  function cottage(x,z,p,angle=0,scale=1){
-    select(x,z);
-    let y=height(x,z),s=scale,c=cos(angle),d=sin(angle);
-    const style=zoneAt(x,z),market=style===4||style===1,enchanted=style===3||style===7;
-    const timber=[wood,0x662720,0x314053,0x482848,0xa65527,0x523125,0x301c29,0x7c573a][style];
-    const glass=[0xffaf35,0xff9024,0xffc85c,0x60eaff,0xf18732,0xbafa35,0xff6414,0xaafff6][style];
-    const at=(u,v,l)=>[x+(u*c+l*d)*s,y+v*s,z+(l*c-u*d)*s];
-    function unit(a,b,e,w,h,v,color,r=0,kind=64){
-      box(...at(a,b,e),w*s,h*s,v*s,color===wood?timber:color,angle,r,0,1,kind);
-    }
-    function beam(u,v,j,a,b,k,w,tone=timber){line(at(u,v,j),at(a,b,k),s*w,tone)}
-    block(x,z,s*3.34);
-    shadow(x+2,z+2,7.7*s,7.13*s,.72);shadow(x,z,5.1*s,5.1*s,.76);
-    const under=tint(p[4],.56),plaster=tint(p[7],1.13);
-    unit(0,1.95,0,7.04,4.56,5.22,plaster,0,0);
-    unit(0,.01,0,7.25,2.0,5.44,under,0,0);
-    lod=1;
-    for(let row=0;row<2;row++)for(let j=-3;j<=3;j++){
-      let offset=row?.14:-.08;
-      unit(j*1.01+offset,.253+row*.45,2.62,.975,.421,.35,tint(p[4],.67+.17*cos(row+j*3.1)),.032*cos(row+j),0);
-    }
-    lod=0;
-    for(let a of [-3.49,-1.17,1.17,3.49])unit(a,2.52,0,.24,3.79,5.53,wood);
-    for(let h of [1.04,3.86,4.31])unit(0,h,0,7.33,.22,5.52,wood);
-    for(let a of [-3.46,3.46])for(let j of [-2.53,2.53])unit(a,2.51,j,.43,4.21,.48,bark);
-    // Arched carved oak, lintel stones and two glazed, mullioned bay windows.
-    const arch=(u,v,j,w,h,color,light=1,kind=255)=>lancet(...at(u,v,j),w*s,h*s,angle,color,kind,light);
-    arch(0,.24,2.858,2.26,3.55,bark,1,64);arch(0,.26,2.88,2.01,3.35,0x88502a,1,64);
-    arch(0,.3,2.899,1.722,3.01,0x2c1e2c);
-    arch(0,.31,2.925,1.57,2.88,0x985326,1.1,64);
-    for(let j=-2;j<=2;j++)unit(j*.269,1.41,2.944,.026,2.2,.04,wood);
-    for(let h of [.69,2.33])unit(0,h,2.971,1.65,.105,.064,slate);
-    unit(0,2.79,2.99,.358,.358,.113,brass,.785,255);unit(0,2.79,3.046,.24,.24,.118,0xffd652,.785,255);
-    part(oct,...at(.5,1.54,3.081),.16*s,.16*s,.16*s,gold,angle);
-    for(let j=0;j<3;j++)unit(0,.28-j*.16,3.18+.39*j,2.94+j*.24,.24,1,tint(p[4],1.21-.08*j),0,0);
-    for(let side of [-1,1]){
-      let a=side*2.3;
-      arch(a,1.47,2.78,1.79,2.18,bark);
-      arch(a,1.56,2.796,1.51,1.91,0xb56530);
-      arch(a,1.66,2.812,1.29,1.68,glass,1.91);
-      unit(a,2.375,2.85,.073,1.56,.09,wood);
-      unit(a,2.44,2.86,1.34,.091,.11,wood);
-      unit(a,1.5,2.9,1.9,.15,.64,wood);
-      unit(a,1.31,3.0,1.73,.37,.47,0x955031);
-      lod=2;
-      for(let i=-2;i<=2;i++){
-        let px=a+.31*i;
-        part(rock,...at(px,1.55+.07*cos(i*2),3.21),.29*s,.237*s,.31*s,tint(p[2],1.5),angle);
-        for(let j of [-1,1])part(oct,...at(px+j*.078,1.7+.134*sin(j+.22*i),3.39),.109*s,.094*s,.098*s,i%2?p[8]:0xff9151,angle,0,0,1.5);
-      }
-      lod=0;
-      unit(side*3.54,2.44,0,.19,1.82,1.99,bark);
-      unit(side*3.68,2.44,0,.09,1.5,1.62,0xffb04f,0,255);
-      unit(side*3.77,2.44,0,.1,.13,1.68,wood);
-      unit(side*3.77,2.44,0,.1,1.6,.115,wood);
-      for(let sign of [-1,1])beam(side*3.59,1.04,sign*1.09,side*3.59,3.79,sign*2.56,.2);
-      if(!enchanted)lamplight.push([...at(a,2.38,2.93),.71*s]);
-      // Carved window canopies. Silk shades for the caravan stops, heavy
-      // snow guards in Frostmere, bronze braces and lamps on the Rift.
-      if(market||style===0||style===2){
-        const depth=market?1.29:.73;
-        for(let i=0;i<6;i++){
-          const L=a+(i-3)*.33,R=L+.337;
-          const edge=(w,t)=>at(w,3.93-t*.28-.092*sin(t*PI),2.79+t*depth);
-          const tone=market?(i%2?cream:p[5]):style===2?0xcfe7f5:p[6];
-          const A=edge(L,0),B=edge(R,0),C=edge(R,1),D=edge(L,1);
-          face(B,A,D,C,tone,market?255:128,.68,1.17);
-          face(A,B,C,D,bark,64,.43,.77);
-          const P=at(L+.169,market?3.35:3.52,2.81+depth);
-          blade(C,D,P,market?tone:brass,255,1.08,.93,.64);
-        }
-        beam(a-.97,3.66,2.81+depth,a+.97,3.66,2.81+depth,.067,brass);
-      }else if(enchanted||style===6){
-        for(let j of [-1,1]){
-          const u=a+j*.798;
-          unit(u,2.6,2.98,.078,1.87,.11,brass,0,255);
-          part(oct,...at(u,3.61,2.98),.129*s,.376*s,.158*s,glass,angle,0,0,1.95);
-        }
-      }
-    }
-    // Long upturned eaves, layered hand-cut shingles and a carved bargeboard.
-    for(let sign of [-1,1]){
-      const A=at(-3.5*sign,4.17,2.601*sign),B=at(3.5*sign,4.17,2.601*sign),C=at(0,8,2.601*sign);
-      tri(A,B,C,plaster,0,1.06,1.04,.51);
-      for(let side of [-1,1])beam(side*2.93,4.23,2.677*sign,0,7.27,2.677*sign,.181);
-    }
-    unit(0,5.86,2.66,.247,3.36,.18,bark);
-    for(let side of [-1,1]){
-      const archLift=[0,.21,.44,.69,.51,.38,-.14,.71][style];
-      const atRoof=(t,v,h=0)=>at(side*t*(4.44+.32*archLift),8.06-5.7*t+1.78*t*t+.036*v*v+h+archLift*(1.45*sin(t*PI)+t*t*t*.6),v);
-      let roof=style===2?mix(p[6],0xe0f2fd,.76):p[6];
-      for(let j=0;j<7;j++){
-        const l=j/7,u=(j+1)/7;
-        let tone=tint(roof,(side>0?.91:1.25)*(1.46-.089*j));
-        for(let v=0;v<7;v++){
-          let v1=v-3.5,v2=v1+1,drop=.058*sin(9*j-v*5);
-          let q=tint(tone,.92+.115*cos(j*43+v*11));
-          const A=atRoof(u,v1,drop),B=atRoof(u,v2,drop),C=atRoof(l,v2,-.081),D=atRoof(l,v1,-.081);
-          if(side>0)face(B,A,D,C,q,128,1.14,.51);
-          else face(A,B,C,D,q,128,1.17,.57);
-          const E=atRoof(u,v1,-.14),F=atRoof(u,v2,-.14);
-          if(side>0)face(F,E,A,B,under,128);
-          else face(E,F,B,A,under,128);
-        }
-        for(let sign of [-1,1]){
-          line(atRoof(l,3.45*sign,-.15),atRoof(u,3.45*sign,-.15),.3*s,bark);
-          line(atRoof(l,3.62*sign,-.104),atRoof(u,3.62*sign,-.104),.091*s,brass);
-        }
-      }
-      for(let v=-3;v<=3;v++){
-        line(atRoof(1,v-.53,-.09),atRoof(1,v+.53,-.09),.34*s,wood);
-        lod=1;
-        line(atRoof(1,v-.57,.042),atRoof(1,v+.57,.042),.085*s,brass);
-        lod=0;
-      }
-    }
-    for(let i=-3;i<=3;i++)line(at(0,8.1+.036*(i-.56)**2,i-.56),at(0,8.1+.036*(i+.56)**2,i+.56),.44*s,tint(p[6],.98+.17*sin(i)),128);
-    for(let sign of [-1,1])part(oct,...at(0,8.76,3.63*sign),.21*s,.73*s,.21*s,brass,angle);
-    arch(0,4.47,2.81,1.65,1.96,bark);arch(0,4.64,2.85,1.34,1.57,0xffbe5d,1.88);
-    unit(0,5.3,2.91,.109,1.48,.12,wood);unit(0,5.14,2.91,1.5,.09,.12,wood);
-    unit(0,4.58,2.89,1.91,.169,.61,wood);
-    for(let j of [-1,1])beam(j*.96,4.55,2.67,j*1.82,5.73,2.67,.17);
-    unit(-2.41,6.55,-1.44,.98,4.04,1,p[4],-.053,0);
-    for(let i of [7.89,8.43])unit(-2.32,i,-1.44,1.22,.24,1.24,brass,-.053,0);
-    unit(-2.29,8.65,-1.44,1.03,.2,1.08,slate,0,0);
-    // The trade sign hangs from an iron bracket beyond the gable.
-    if(scale<1.06){
-      beam(1.06,4.16,2.77,1.06,4.16,4.35,.122,slate);
-      beam(1.06,3.42,2.77,1.06,4.17,3.64,.103,slate);
-      const u=1.06;
-      for(let j of [-1,1])beam(u,4.11,3.868+j*.211,u,3.71,3.868+j*.211,.033,brass);
-      const [X,Y,Z]=at(u,3.32,3.868);
-      part(tube,X,Y,Z,.53*s,.14*s,.53*s,brass,angle,PI/2,0,1.27);
-      part(tube,X,Y,Z,.45*s,.175*s,.45*s,slate,angle,PI/2);
-      for(let j of [-1,1]){
-        part(oct,...at(u+j*.106,3.32,3.868),.055*s,.341*s,.233*s,gold,angle,0,0,1.85);
-        part(oct,...at(u+j*.165,3.32,3.868),.036*s,.169*s,.12*s,p[5],angle,0,0,2.78);
-      }
-    }
-    if(enchanted||style===6){
-      for(let side of [-1,1]){
-        beam(3.49*side,3.92,2.94,4.33*side,5.07,3.12,.234,brass);
-        part(oct,...at(4.33*side,5.26,3.12),.261*s,.922*s,.222*s,style===6?slate:glass,angle,-side*.32,0,1.87);
-      }
-    }
-    if(style===2||style===5)for(let i=0;i<17;i++){
-      const t=i/8-1,top=7.98-5.69*abs(t)+1.76*t*t+.28;
-      const v=style===2?0xbdfaff:p[2];
-      const l=style===2?.27+.22*cos(i*3.77):.72+.53*cos(i*3.77);
-      part(oct,...at(t*4.21,top-l*.46,3.54),.133*s,l*s,.12*s,v,angle,0,0,1.64);
-    }
-    // The inn keeps water in a pair of coopered oak barrels by the stoop.
-    if(scale>.85)return;
-    for(let i=0;i<2;i++){
-      let [X,,Z]=at(-2.85+i*.66,0,3.76+i*.86),Y=height(X,Z),r=i?.39:.48;
-      shadow(X,Z,.89,.94,.42);
-      turn(X,Y,Z,[[-.23,r*.84],[.13,r*.89,wood,64],[.16,r*.95,brass],[.24,r*.965,slate],
-        [.61,r*1.047,0xbc7240,64],[.964,r*.964,0x95502b,64],[1.06,r*.977,slate],
-        [1.098,r*.922,brass],[1.216,r*.855,wood,64],[1.247,r*.807,0xac6138,64],[1.205,r*.754,bark,64],[1.194,0,0x385568]],10,.33);
-      lod=2;
-      for(let k=0;k<10;k++){
-        let a=k*TAU/10+.33;
-        const side=(f,v)=>[X+r*f*sin(a),Y+v,Z+r*f*cos(a)];
-        line(side(.95,.24),side(1.05,.61),.021,bark);
-        line(side(1.05,.61),side(.955,.96),.021,bark);
-      }
-      lod=0;
-    }
-  }
   function spire(x,z,r,h,p,roof=true,base=height(x,z)){
     let y=base,k=zoneAt(x,z),tier=r>3,stone=p[4],cap=tier?gold:brass;
     select(x,z);
@@ -852,38 +684,12 @@ export function buildWorld(scene){
     }
     part(oct,x,y+h+w,z+.96,.59,1,.42,p[5],0,0,0,2.3);
   }
-  const kit={scene,height,road,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,mill,foliage,lamplight,mix,tint,
+  const kit={scene,castle,height,road,select,block,shadow,box,part,line,turn,tri,face,blade,lancet,pennant,lamp,mill,foliage,lamplight,mix,tint,
     cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
-    // Sunvale has its own town. The other seven regions share a keep.
     if(k===0){buildSunvale(kit,p);continue}
-    castle(x,z,p,k);
-    cottage(x-16,z+8,p,.72,1.13);
-    cottage(x+16,z+10,p,-.54,.94);
-    cottage(x-20,z-6,p,1.69,.9);
-    cottage(x+22,z-5,p,-1.84,1.16);
-    cottage(x+11,z+26,p,-1.79,.75);
-    if(k%2===0)mill(x-20,z-27,p);
-    else spire(x-20,z-27,3,15,p,k!==5);
-    if(k===0||k===7){
-      spire(x-9,z-12,2.28,9.1,p,false);
-      let y=height(x-9,z-12);
-      pennant(x-9,y+4.44,z-9.62,1.86,3.86,p);
-      turn(x-9,y,z-12,[[9.06,.12],[13.67,.063,brass]],5);
-      const wave=(u,v)=>[x-9+u*3.1,y+13.51-v*1.24+.12*sin(u*8),z-12+.31*sin(u*6)];
-      for(let f=0;f<6;f++){
-        let a=f/6,b=(f+1)/6;
-        let A=wave(a,1),B=wave(b,1),C=wave(b,0),D=wave(a,0);
-        face(A,B,C,D,p[5]);face(B,A,D,C,p[5]);
-      }
-      blade(wave(1,1),wave(1.43,1),wave(1,.49),gold);
-      blade(wave(1,.5),wave(1.39,0),wave(1,0),gold);
-    }
-    for(let d of [-1,1]){
-      lamp(x+4.5*d,z+20,p,1.1);
-      lamp(x+27*d,z-4.3,p,.9);
-    }
+    buildTown(kit,k,p,centres[k]);
     arch(x-46,z-45,p,false);arch(x+46,z-45,p,true);
   }
   // Branches are tapered tubes between arbitrary points. Each ring carries
@@ -1123,17 +929,17 @@ export function buildWorld(scene){
     let a=j*2.4,r=19+j*2.13;
     clearings.push([sin(a)*r,cos(a)*r,2.5]);
   }
-  let town=false;
+  let town=[];
   function wild(u,v){
     if(hypot(u,v)<=31||hypot(abs(u)-46,v+43)<=13)return false;
     if(abs(u)<17&&v>25&&v<44||abs(u-11)<13&&v<-22&&v>-44)return false;
     for(let [x,z,r] of clearings)if((x-u)**2+(z-v)**2<r*r)return false;
-    if(town)for(let [x,z,r] of townClear)if((x-u)**2+(z-v)**2<r*r)return false;
+    for(let [x,z,r] of town)if((x-u)**2+(z-v)**2<r*r)return false;
     return true;
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
-    town=k===0;
+    town=k?townClearings[k]:townClear;
     for(let i=0;i<158;i++){
       let u=range(-83,83),v=range(-83,83),x=cx+u,z=cz+v;
       if(road(x,z)<5.7||!wild(u,v)||shore(x,z)<12||inBasin(x,z)<2.23)continue;
@@ -1141,15 +947,13 @@ export function buildWorld(scene){
       if(chance<(k===6?.76:k===4?.51:.215))stone(x,z,s*1.19,p,k);
       else tree(x,z,s,p,k,k===2||rnd()<.35);
     }
-    if(town){
+    if(!k){
       // Oaks behind the gate wall and orchard rows frame the approach.
       for(const [u,v,q,big] of [[-13.5,40,1.5,true],[15.5,40.5,1.5,true],[-9.5,21.5,1.05,false],[29.5,2.2,1.3,false],[-28,1.5,1.2,false],[-3,-23,1,false],[-12.5,48,1.2,false],[13.5,51,1.25,false],[27,-19,1.3,true],[-8.5,-29,1.2,false]])tree(cx+u,cz+v,q,p,k,false,big);
     }else for(let d of [-1,1]){
-      tree(cx+d*9.17,cz+21.87,k===2?1.17:1.43,p,k,k===2,true);
-      tree(cx+d*24,cz+12,1.43,p,k,false,false);
-      tree(cx+d*17.52,cz-14.5,1.17,p,k,true,true);
-      tree(cx+d*13,cz+36,1.55,p,k,false,false);
-      tree(cx+d*8.5,cz+45,1.1,p,k,true);
+      // Framing trees give way where a town has built.
+      for(const [u,v,q,far,big] of [[9.17,21.87,k===2?1.17:1.43,k===2,true],[24,12,1.43,false,false],[17.52,-14.5,1.17,true,true],[13,36,1.55,false,false],[8.5,45,1.1,true,false]])
+        if(!town.some(([x,z,r])=>(x-d*u)**2+(z-v)**2<r*r))tree(cx+d*u,cz+v,q,p,k,far,big);
       for(let j=0;j<5;j++){
         let x=cx+d*range(4.5,8),z=cz+range(24,27.8);
         select(x,z,1);
@@ -1158,7 +962,7 @@ export function buildWorld(scene){
       }
     }
     // Silver bark and jewel gardens around the keeper's threshold.
-    if(!town)for(let i=0;i<11;i++){
+    if(k)for(let i=0;i<11;i++){
       let a=TAU*i/11,t=range(7.1,9.2),x=cx-46+cos(a)*t,z=cz-45+sin(a)*t;
       if(z<cz-44||x<cx-52)tree(x,z,range(.82,1.53),p,k,true);
     }
