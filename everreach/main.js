@@ -18,6 +18,7 @@ import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,tala
 import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
+import {wonders,wonderAt,wonderSpot} from './wonders.js'
 import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
@@ -568,6 +569,7 @@ const shrineNames=['Hollow Forge','Small Hours','Altar of Snow','The Dark Lens',
 function population(i){
  const lvl=levels[i],end=levels[i+1]-1,home=i===0,v=home?vale(p):null,saved=home&&p.progress[0]>=8
  ;[[53,11],[-32,-62],[8,58],[-57,-9]].forEach(([x,z],j)=>unit({...validSpot(pos(i,x,z)),i,poi:locationTypes[j],name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
+ if(!p.far?.includes(i))unit({...wonderSpot(i,centres[i]),i,poi:'wonder',name:wonders[i].name,verb:wonders[i].verb.split(' ')[0]+' ',prompt:wonders[i].verb,use:()=>findWonder(i)})
  unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
@@ -596,7 +598,7 @@ function valePeople(){
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
- clearUnits();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
+ clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
  placeBounties();tale.place(here());fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
@@ -822,9 +824,40 @@ function interact(){
   const first=!p.scouted.includes(e.poi+i);let rest=''
   if(first){p.scouted.push(e.poi+i);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
   if(e.poi==='camp'&&t>aggro){heal(st.maxHp);rest=climate.hour>5.5&&climate.hour<19?'nightfall':'morning';climate.passUntil(rest==='morning'?7.2:20.4)}
-  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see the keeper’s arch to the northeast.'})[e.poi])
+  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see '+wonders[i].name.replace(/^The/,'the')+' and the keeper’s arch. '+wonders[i].name+' is on your map.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
  if(e.dead)removeUnit(e);looting=null;display('use',false);save()
+}
+// Landmarks off the road. The first sight and the first step inside are
+// remarked on once a visit. Examining one pays, marks the map and lights it.
+const noted=new Set()
+function wonderWatch(){
+ const i=here(),w=wonders[i];if(run||!p||p.far?.includes(i)||talking()||t<aggro)return
+ const d=dist(p,wonderAt(i,centres[i]))
+ if(d<w.r-1&&!noted.has('in'+i)){noted.add('in'+i);noted.add('at'+i);remark('',w.inside,5200)}
+ else if(d<58&&d>w.r+4&&!noted.has('at'+i)&&p.progress[i]>0){noted.add('at'+i);remark('',w.seen,5200)}
+}
+function findWonder(i){
+ const w=wonders[i];p.far??=[];if(p.far.includes(i))return
+ p.far.push(i);const e=entities.find(e=>e.poi==='wonder'&&e.i===i);if(e){e.dead=true;removeUnit(e)}
+ sound('discover');flash(p,0xffdd7c,1.6);p.gold+=20+levels[i]*3;earn(.18*need(Math.min(p.level,levels[i+1]-1)));const item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:2})
+ announce(w.name,item.name+' · '+p.far.length+' of 8 landmarks found',4200)
+ remark(w.name,w.read,9000);clearTimeout(wonderTimer);wonderTimer=setTimeout(()=>{if(p&&!run&&here()===i)remark(w.name,w.end,7500)},9300)
+ if(p.far.length===8){const prize=give(p,{slot:'feet',rarity:3,level:p.level});prize.name='Eightfold Boots';changes=true;setTimeout(()=>p&&announce('Every road walked',prize.name+' · All eight landmarks found',4600),17500)}
+ lightWonders();save()
+}
+let wonderTimer=0
+// A found landmark keeps a light burning above it.
+function lightWonders(){
+ let g=worldScene?.getObjectByName?.('far lights');if(!worldScene)return
+ if(!g){g=new T.Group();g.name='far lights';g.userData.fixed=true
+  for(let i=0;i<8;i++){
+   const q=wonderAt(i,centres[i]),m=new T.Mesh(new T.CylinderGeometry(.5,1.5,46,12,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{hue:{value:new T.Color(0xffd98a)}},
+    vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform vec3 hue;void main(){gl_FragColor=vec4(hue,.34*(1.-at.y)*(1.-at.y)*smoothstep(0.,.12,at.y));}'}))
+   m.position.set(q.x,height(q.x,q.z)+[36,40,40,38,34,44,38,38][i],q.z);g.add(m)
+  }
+  worldScene.add(g)}
+ g.children.forEach((m,i)=>m.visible=!!p?.far?.includes(i))
 }
 function chooseWay(way){
  if(way==='journal')return openPanel('Journal')
@@ -1407,7 +1440,7 @@ function uiTick(){
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick()
+ goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick();wonderWatch()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -1713,6 +1746,8 @@ function mapHTML(){
   const [x,z]=centres[j],sel=m===j,shift=!run&&i===j&&Math.abs(p.z-z)<43?(p.z>=z?-39:39):0
   svg+='<g transform="translate('+(x+380)+' '+(z+206+shift)+')" data-place="'+j+'" style="cursor:pointer"><rect x="-90" y="'+(-90-shift)+'" width="180" height="180" fill="transparent"/><path d="M-82 0l9 -28H73L82 0 73 28H-73Z" fill="'+(sel?'#163446':'#081321')+'" fill-opacity=".9" stroke="'+(sel?'#ffe59d':'#c59a58')+'" stroke-width="'+(sel?4:2)+'"/><g text-anchor="middle" font-weight="bold" fill="#fff6da" font-family="Inter"><text font-size="20" y="-3">'+land[j]+'</text><text fill="#ffda91" y="20" font-size="17">'+(p.completed.includes(j)?'✓ ':p.zones.includes(j)?'◇ ':'')+levels[j]+' – '+(levels[j+1]-1)+'</text></g></g>'
  }
+ // Landmarks: gold once found, hollow once a lookout has pointed one out.
+ for(let j=0;j<8;j++){const got=p.far?.includes(j);if(!got&&!p.scouted?.includes('scout'+j))continue;const q=wonderAt(j,centres[j]);svg+='<path pointer-events="none" transform="translate('+(q.x+380)+' '+(q.z+206)+')" d="M0-11L8 0 0 11-8 0Z" fill="'+(got?'#ffd36c':'#0e2446')+'" stroke="'+(got?'#5a3410':'#ffd36c')+'" stroke-width="3"/>'}
  if(!run)svg+='<g pointer-events="none"><circle cx="'+(380+p.x)+'" cy="'+(206+p.z)+'" r="10" fill="#0e2446"/><circle cx="'+(380+p.x)+'" cy="'+(206+p.z)+'" r="8" fill="#39dcff" stroke="white" stroke-width="3"/></g>'
  svg+='</svg>'
  return '<div class="split atlas"><div>'+svg+'</div><div class="flow"><span class="eyebrow">'+(m<4?'Avenor':'Ilyra')+' · '+levels[m]+' to '+(levels[m+1]-1)+'</span><h2>'+land[m]+'</h2><p>'+story[m]+'</p><p>'+ruins[m]+' · '+keepers[m]+'</p><div class="row">'+(run?'Leave the encounter to travel.':p.zones.includes(m)||p.level>=levels[m]?btn('travel',i===m?'Return to town':'Travel to '+land[m],'btn'):'Walk here to unlock travel, or reach level '+levels[m]+'.')+'</div><small>Tap any region to inspect it. The blue dot shows your location. Cross the strait on either bridge.</small></div></div>'
