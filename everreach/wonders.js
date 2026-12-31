@@ -145,7 +145,7 @@ export function buildWonder(kit,k,p,[CX,CZ]){
     }
     b(0,h+.05,n-.7,1.05*s,.9*s,1.35,bone,255);gem(0,h+.9*s,n-.7,.24,1.05*s,.5,bone,1.1)
    }
-   const S=-10.6;lump(0,2.5,S,2.7,2.3,3,bone,1.1,0,255);lump(0,1.5,S-2.9,1.7,1.4,2.4,bone,1.08,0,255);for(const e of [-1,1]){gem(e*1.75,2.9,S-1.3,.62,.72,.5,pitch,.6);let l=[e*1.5,1.2,S-3.6];for(let j=1;j<6;j++){const A=[e*(1.5+1.7*sin(j*.5)),1.2+j*j*.19,S-3.6-1.5*sin(j*.42)];rod(l,A,.52-j*.07,0xfff3dd,255);l=A}}stop(0,S,2.6);stop(0,S-3,1.9)
+   const S=-12.6;lump(0,2.5,S,2.7,2.3,3,bone,1.1,0,255);lump(0,1.5,S+2.9,1.7,1.4,2.4,bone,1.08,0,255);for(const e of [-1,1]){gem(e*1.75,2.9,S+1.3,.62,.72,.5,pitch,.6);let l=[e*1.5,1.2,S+3.6];for(let j=1;j<6;j++){const A=[e*(1.5+1.7*sin(j*.5)),1.2+j*j*.19,S+3.6-1.5*sin(j*.42)];rod(l,A,.52-j*.07,0xfff3dd,255);l=A}}stop(0,S,2.6);stop(0,S+3,1.9)
    for(let i=0;i<30;i++){const s=i/29,q=s*PI,m=-4.2+8.4*s,h=6.6-1.5*sin(q);if(i%2){setFabric(true);both([m,h,1],[m+.3,h,1],[m+.34,h-.9-.4*(i%3),1.1],[m+.05,h-.8-.4*(i%3),1.1],[flag,gold,0x2fa6a0,cream,0xe0672f][i%5],255,1,1.3);setFabric(false)}if(i<29){const m2=m+8.4/29,h2=6.6-1.5*sin((i+1)/29*PI);rod([m,h,1],[m2,h2,1],.06,oak)}}
    spin(0,-1.4,[[0,.9],[.3,.85,stone],[.32,.5,pitch]],9);for(let i=0;i<4;i++)rod([.5*sin(i*1.6),.25,-1.4+.5*cos(i*1.6)],[0,.75,-1.4],.13,oak);gem(0,.8,-1.4,.22,.5,.22,0xff9a34,2.3);glow(0,1.1,-1.4,1.1);stop(0,-1.4,.7)
    for(const [m,n,q,t] of [[-2.4,-.4,flag,.2],[2.4,-.6,0x2fa6a0,-.3],[2.2,-3.2,gold,-.8]]){b(m,.12,n,1,.18,2.1,q,240,0,0,1,t);b(m,.26,n-.8,.8,.2,.45,cream,0,0,0,1,t)}

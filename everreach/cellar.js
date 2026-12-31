@@ -233,6 +233,10 @@ const inside=(x,z,pad=0)=>{
   return false
 }
 
+// Dust is a soft round smudge that always faces the lens and thins out near it.
+const haze=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{hue:{value:new T.Color(0xbba78f)}},
+  vertexShader:'varying vec2 at;varying float near;void main(){at=uv*2.-1.;vec4 c=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);near=smoothstep(1.2,5.,-c.z);c.xy+=position.xy*length(instanceMatrix[0].xyz);gl_Position=projectionMatrix*c;}',
+  fragmentShader:'varying vec2 at;varying float near;uniform vec3 hue;void main(){float a=1.-smoothstep(0.,1.,length(at));gl_FragColor=vec4(hue*.82,.38*a*near);\n#include <colorspace_fragment>\n}'})
 export function buildCellar(scene,g,{route='door',first=false,lantern=false,opened=false}={}){
   scene.fog=new T.FogExp2(0x1b2232,.021);scene.background=new T.Color(0x0b0e18)
   const hemi=new T.HemisphereLight(0xcfe0ff,0x6a4a44,1.65),key=new T.DirectionalLight(0xffdcae,1.75),rim=new T.DirectionalLight(0x74d8ff,.75)
@@ -241,7 +245,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   let pantryOpen=opened,sealed=false,cine=null,beast=null,phase='wait',since=0,next=0,shake=0,nap=0,dir={x:0,z:1},hit=false,charges=0,double=0,howled=false,rocks=[],rockAt=0,pell=null,told={},shaft=null,open=0,exposedUntil=0,lane=null,time=0,wet=false,mark=null
   pantry.visible=!opened
   // A single pool of tumbling timber and stone, and a pool of dust puffs.
-  const bits=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),84),bit=[],dummy=new T.Object3D(),dust=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:0xbba78f,transparent:true,opacity:.42,depthWrite:false}),46),puffs=[]
+  const bits=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),84),bit=[],dummy=new T.Object3D(),dust=new T.InstancedMesh(new T.PlaneGeometry(2.6,2.6),haze(),46),puffs=[]
   bits.frustumCulled=dust.frustumCulled=false;scene.add(bits,dust)
   dummy.scale.setScalar(0);dummy.updateMatrix();for(let i=0;i<84;i++){bits.setMatrixAt(i,dummy.matrix);bits.setColorAt(i,new T.Color(oak))}for(let i=0;i<46;i++)dust.setMatrixAt(i,dummy.matrix)
   function burst(x,y,z,n,colour,speed=4,size=.35,away){
@@ -269,7 +273,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     for(let i=0;i<46;i++){
       const b=puffs[i],q=b?(time-b.born)/b.life:1
       if(q>=1||q<0)dummy.scale.setScalar(0)
-      else{const k=1-.6*q;dummy.position.set(b.x+b.vx*q*k,b.y+(b.y>3?-3.4*q*q:b.vy*q),b.z+b.vz*q*k);dummy.rotation.set(i,q,i*2);dummy.scale.setScalar(b.s*(q<.25?q*4:1-(q-.25)/.75))}
+      else{const k=1-.6*q;dummy.position.set(b.x+b.vx*q*k,b.y+(b.y>3?-3.4*q*q:b.vy*q),b.z+b.vz*q*k);dummy.scale.setScalar(b.s*(q<.25?q*4:1-(q-.25)/.75))}
       dummy.updateMatrix();dust.setMatrixAt(i,dummy.matrix)
     }
     dust.instanceMatrix.needsUpdate=true

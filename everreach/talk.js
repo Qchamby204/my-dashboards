@@ -24,6 +24,6 @@ export function advance(){if(scene&&page<scene.lines.length-1)answer('next');els
 export function hush(){clearTimeout(timer);const e=$('#bark');if(e)e.hidden=true}
 export function remark(name,text,ms=4300){
   const e=$('#bark');if(!e)return
-  e.innerHTML=(name?'<b>'+clean(name)+'</b> ':'')+clean(text);e.hidden=false
+  e.innerHTML=(name?'<b>'+clean(name)+'</b> ':'')+clean(text);e.classList.toggle('long',text.length>90);e.hidden=false
   clearTimeout(timer);timer=setTimeout(()=>{e.hidden=true},ms)
 }

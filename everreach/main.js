@@ -756,8 +756,8 @@ function earn(xp,gold=0){
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
-function loot(opts={}){
- const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item))notify('Found '+item.name+' · Open Gear to compare',2800);return item
+function loot(opts={},quiet=false){
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+' · Open Gear to compare',2800);return item
 }
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
@@ -847,10 +847,12 @@ function wonderWatch(){
 function findWonder(i){
  const w=wonders[i];p.far??=[];if(p.far.includes(i))return
  p.far.push(i);const e=entities.find(e=>e.poi==='wonder'&&e.i===i);if(e){e.dead=true;removeUnit(e)}
- sound('discover');flash(p,0xffdd7c,1.6);p.gold+=20+levels[i]*3;earn(.18*need(Math.min(p.level,levels[i+1]-1)));const item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:2})
- announce(w.name,item.name+' · '+p.far.length+' of 8 landmarks found',4200)
- remark(w.name,w.read,9000);clearTimeout(wonderTimer);wonderTimer=setTimeout(()=>{if(p&&!run&&here()===i)remark(w.name,w.end,7500)},9300)
- if(p.far.length===8){const prize=give(p,{slot:'feet',rarity:3,level:p.level});prize.name='Eightfold Boots';changes=true;setTimeout(()=>p&&announce('Every road walked',prize.name+' · All eight landmarks found',4600),17500)}
+ sound('discover');flash(p,0xffdd7c,1.6);p.gold+=20+levels[i]*3;earn(.18*need(Math.min(p.level,levels[i+1]-1)));const item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:2},true)
+ announce(w.name,item.name+' · '+p.far.length+' of 8 landmarks found',2800)
+ // The story waits for the title to clear, so both can be wide on a small phone.
+ const tell=(text,ms)=>{if(p&&!run&&here()===i)remark(w.name,text,ms)}
+ clearTimeout(wonderTimer);wonderTimer=setTimeout(()=>{tell(w.read,9000);wonderTimer=setTimeout(tell,9300,w.end,7500)},2900)
+ if(p.far.length===8){const prize=give(p,{slot:'feet',rarity:3,level:p.level});prize.name='Eightfold Boots';changes=true;setTimeout(()=>p&&announce('Every road walked',prize.name+' · All eight landmarks found',4600),20400)}
  lightWonders();save()
 }
 let wonderTimer=0
@@ -860,7 +862,7 @@ function lightWonders(){
  if(!g){g=new T.Group();g.name='far lights';g.userData.fixed=true
   for(let i=0;i<8;i++){
    const q=wonderAt(i,centres[i]),m=new T.Mesh(new T.CylinderGeometry(.5,1.5,46,12,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{hue:{value:new T.Color(0xffd98a)}},
-    vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform vec3 hue;void main(){gl_FragColor=vec4(hue,.34*(1.-at.y)*(1.-at.y)*smoothstep(0.,.12,at.y));}'}))
+    vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform vec3 hue;void main(){gl_FragColor=vec4(hue,.5*(1.-at.y)*(1.-at.y)*smoothstep(0.,.45,at.y));}'}))
    m.position.set(q.x,height(q.x,q.z)+[36,40,40,38,34,44,38,38][i],q.z);g.add(m)
   }
   worldScene.add(g)}
