@@ -11,33 +11,100 @@
 <link rel="icon" href="crest.svg">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="app.webmanifest">
-<link rel="preload" as="image" href="dawn.webp">
-<link rel="preload" as="image" href="faces.webp">
-<link rel="preload" as="image" href="abilities.webp">
-<link rel="preload" as="image" href="rim.webp">
-<link rel="preload" as="image" href="tools.webp">
-<title>Everreach · Shards of Dawn</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="gear.css">
-<link rel="stylesheet" href="royal.css">
+<link rel="modulepreload" href="three.js">
+<link rel="modulepreload" href="arena.js">
+<link rel="modulepreload" href="armoury.js">
+<link rel="modulepreload" href="audio.js">
+<link rel="modulepreload" href="bounties.js">
+<link rel="modulepreload" href="cellar.js">
+<link rel="modulepreload" href="classes.js">
+<link rel="modulepreload" href="coach.js">
+<link rel="modulepreload" href="contracts.js">
+<link rel="modulepreload" href="creatures.js">
+<link rel="modulepreload" href="critters.js">
+<link rel="modulepreload" href="delve.js">
+<link rel="modulepreload" href="diversions.js">
+<link rel="modulepreload" href="expression.js">
+<link rel="modulepreload" href="feel.js">
+<link rel="modulepreload" href="festival.js">
+<link rel="modulepreload" href="fieldnotes.js">
+<link rel="modulepreload" href="finish.js">
+<link rel="modulepreload" href="firesides.js">
+<link rel="modulepreload" href="folk.js">
+<link rel="modulepreload" href="gates.js">
+<link rel="modulepreload" href="gear.js?v=692ad1b5d300">
+<link rel="modulepreload" href="impact.js">
+<link rel="modulepreload" href="incidental.js">
+<link rel="modulepreload" href="interface.js">
+<link rel="modulepreload" href="keeperfights.js">
+<link rel="modulepreload" href="keepers.js">
+<link rel="modulepreload" href="kit.js">
+<link rel="modulepreload" href="landmarks.js">
+<link rel="modulepreload" href="light.js">
+<link rel="modulepreload" href="lore.js">
+<link rel="modulepreload" href="mason.js">
+<link rel="modulepreload" href="models.js">
+<link rel="modulepreload" href="motes.js">
+<link rel="modulepreload" href="motion.js">
+<link rel="modulepreload" href="omens.js">
+<link rel="modulepreload" href="paint.js">
+<link rel="modulepreload" href="party.js">
+<link rel="modulepreload" href="performance.js">
+<link rel="modulepreload" href="pets.js">
+<link rel="modulepreload" href="props.js">
+<link rel="modulepreload" href="relicwear.js">
+<link rel="modulepreload" href="rewards.js">
+<link rel="modulepreload" href="saves.js">
+<link rel="modulepreload" href="score.js">
+<link rel="modulepreload" href="settings.js">
+<link rel="modulepreload" href="shadows.js">
+<link rel="modulepreload" href="software.js">
+<link rel="modulepreload" href="soundscape.js">
+<link rel="modulepreload" href="spells.js">
+<link rel="modulepreload" href="story.js">
+<link rel="modulepreload" href="storyprops.js">
+<link rel="modulepreload" href="sunvale.js">
+<link rel="modulepreload" href="synth.js">
+<link rel="modulepreload" href="talk.js">
+<link rel="modulepreload" href="towns.js">
+<link rel="modulepreload" href="townsfolk.js">
+<link rel="modulepreload" href="vale.js">
+<link rel="modulepreload" href="villagers.js">
+<link rel="modulepreload" href="weather.js">
+<link rel="modulepreload" href="wonders.js">
+<link rel="modulepreload" href="world.js">
 <link rel="preload" as="image" href="logo.webp">
+<link rel="preload" as="image" href="dawn.webp" fetchpriority="low">
+<title>Everreach · Shards of Dawn</title>
+<link rel="stylesheet" href="style.css?v=6b21130c9d7e">
+<link rel="stylesheet" href="gear.css?v=f65e0c0518dc">
+<link rel="stylesheet" href="royal.css?v=fc75cbe6d62e">
+<link rel="stylesheet" href="classes.css?v=2720678a11f8">
+<link rel="stylesheet" href="vale.css?v=584d3bde1eed">
 </head>
 <body>
 <main id="game">
-<canvas id="world" aria-label="Everreach 3D world"></canvas>
+<canvas id="world" role="img" aria-label="Everreach 3D world"></canvas>
 <div id="play" hidden>
-<div id="view"></div><div id="labels"></div>
+<div id="view"></div><div id="labels" aria-hidden="true"></div>
 <div id="hud">
 <button id="player" class="unit" data-act="Gear"><span class="portrait" id="face"></span><span id="lv"></span><span class="unitInfo"><small id="shieldTime"></small><b id="who"></b><span class="bar"><i id="hp"></i><small id="hpText"></small></span><span class="windup"><i></i></span></span></button>
 <button id="target" class="unit" hidden data-act="clear"></button>
-<button id="radar" aria-label="Open map" data-act="Map"><canvas id="compass" width="200" height="200"></canvas><b id="region"></b></button>
+<button id="radar" aria-label="Open map" data-act="Map"><canvas id="compass" width="200" height="200"></canvas><b id="region"></b><span id="sky" hidden></span></button>
 <nav id="shortcuts"></nav>
 <button id="objective" data-act="Journal"></button>
+<div id="event" hidden><i></i><b></b><span></span></div>
 <div id="stick"><span></span><i></i></div>
 <div id="combat"></div>
+<button id="dodge" data-act="dodge" aria-label="Roll" title="Roll"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 20a9.5 9.5 0 1 1 5 6.3M12 26.300l-1.700-6M12 26.300l6-1.200" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.800" fill="currentColor"/></svg></button>
 <button id="use" data-act="use" hidden></button>
 <div id="xp"><i></i><span></span></div>
-<div id="notice"></div><div id="telegraph"></div>
+<div id="talk" role="dialog" hidden></div><div id="boon" hidden></div>
+<button id="gain" data-act="gain" hidden></button>
+<div id="bark" role="status" hidden></div>
+<div id="way" aria-hidden="true" hidden><span></span><i></i></div>
+<div id="coach" role="status"></div>
+<div id="notice" aria-live="polite"></div><div id="telegraph" role="alert"></div>
 </div></div>
 <section id="title">
 <div class="art"></div><div class="embers"></div>
@@ -49,7 +116,7 @@
 </section>
 <section id="create" hidden></section>
 <section id="movie" hidden></section>
-<section id="panel" hidden></section>
+<section id="panel" role="dialog" aria-modal="true" tabindex="-1" hidden></section>
 <div id="toast" role="status" hidden></div>
 <div id="arrival" role="status" hidden><div>Opening the realm<i></i></div></div>
 <div id="error" hidden></div>
@@ -57,5 +124,5 @@
 <script>
 window.addEventListener("error",function(e){if(!e.message)return;const el=document.getElementById('error');el.hidden=false;el.textContent=e.message+' · '+(e.filename||'').split('/').pop()+' '+e.lineno;el.onclick=()=>el.hidden=true})
 </script>
-<script type="module" src="main.js?v=9c51aaffcbb1"></script>
+<script type="module" src="main.js?v=63f92ff8b950"></script>
 </body></html>

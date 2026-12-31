@@ -20,10 +20,40 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 
 | Change | Start here |
 | --- | --- |
-| Browser entry, controls, save, quests, combat and encounters | `index.html`, `main.js` |
+| Hero storage, backups and repair of damaged saves | `saves.js` |
+| Device settings, first lessons, objective marker | `settings.js`, `coach.js` |
+| Offline copy and release consistency | `sw.js` |
+| Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
+| Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
+| Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
+| Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
+| Sound: synthesis, composed music, playback, and what plays when | `synth.js`, `synth-worker.js`, `score.js`, `audio.js`, `soundscape.js` |
+| Time of day and weather | `weather.js`, with light in `light.js` and sky in `paint.js` |
+| Townsfolk, the pedlar, adventurers and road events; who they are; their props | `townsfolk.js`, `folk.js`, `props.js` |
+| Wild animals and birds; town cats and dogs | `critters.js`, `pets.js` |
+| Goat herding and road races; lantern night lights and fireworks | `diversions.js`, `festival.js` |
+| Field notes: sightings, finished pages, the Notes panel | `fieldnotes.js`, `critters.js` |
+| Night camps and their eight tales; guards that defend a town | `firesides.js`, `brawl()` and the watch in `townsfolk.js` |
+| Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
+| Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
-| Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
+| Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| Dungeon entrances and keepers' lairs past Sunvale | `gates.js`: one of each per region, checked by `tests/towns.mjs` |
+| Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
+| The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
+| Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
+| The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
+| The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
+| XP curve, names and story text, inventory, sets, stats | `lore.js`, `gear.js`, `gear.css` |
+| Class kits: resources, abilities, techniques, talents | `classes.js` holds the data, `kit.js` runs it, `classes.css` draws it |
+| Relics, set powers, legendary powers, marks and drop tables | `rewards.js` |
+| Rolling bounties, champions and caches | `bounties.js` |
+| Story chapters two to eight and their objects | `story.js`, `storyprops.js` |
+| The level 60 omen ladder and its weekly traits | `omens.js` |
+| What each relic looks like on the hero | `relicwear.js` |
+| Companion health, threat, taunts and healing | `party.js` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
 | Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
 
@@ -34,15 +64,49 @@ cd everreach
 node tests/adventure.mjs
 node tests/bag.mjs
 node tests/motion.mjs
+node tests/release.mjs
 node tests/visuals.mjs
 node tests/mobile.mjs
+node tests/saves.mjs
+node tests/guide.mjs
+node tests/classes.mjs
+node tests/rewards.mjs
+node tests/story.mjs
+node tests/company.mjs
+node tests/omens.mjs
+node tests/pacing.mjs
+node tests/sound.mjs
+node tests/weather.mjs
+node tests/living.mjs
+node tests/cellar.mjs
+node tests/towns.mjs
+node tests/keepers.mjs
+node tests/chase.mjs
+node tests/delve.mjs
+node tests/wonders.mjs
 ```
+
+The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
+
+Every sound is rendered in the browser by `synth.js`, so there are no audio files. Add an effect to `effects`, its variant count to `variants` and its level to `trim` in `audio.js`, then call `audio.play(name, {x, z})`. Combat sounds listen to `feel.js` events. Pieces in `score.js` hold a melody, chords and parts. `tests/sound.mjs` fails if a melody and its harmony differ in length. `er.mix` stores the three volume sliders. `r0` to `r7` are the regions, `t0` to `t7` the towns and `b1` to `b7` the keepers' fights. A `fury` drum list waits until the keeper is below half health. After changing a piece, measure its loudness and adjust `levels`: regions and towns sit near -21 dB, fights near -17.5.
+
+A class rule is data: `{on, if, do}` in `classes.js`, with the grammar at the top of `kit.js`. `kit.js` never touches the scene. It asks `main.js` through the host object given to `new Fight()`. Every specialization needs its own resource loop, an interrupt in slot 6 and talents no other specialization has. `tests/classes.mjs` counts them.
+
+A story step is `[type, line, options]` in `story.js`. `p.progress[i]` keeps its old meaning: 7 opens the cave and 8 is finished. The detail lives in `p.story[i]`. Places are metres from the town centre and must be open ground, which `tests/story.mjs` checks before it plays every chapter to the end. Set `rival` on a named opponent, `tale` on anything the story spawned, and leave `event` to road events.
+
+Add a companion through `unit()` or `befriend()` so that it receives health. Enemies pick a target with `chooseFoe()`. In a party, `grip` on an enemy scales what it does to companions and tanks. Standing orders are the `plans` table in `party.js`. Keep a cost on each one: `Spread` should save companions from a roar and lose a fight if it is left on.
+
+A day lasts 24 minutes. `climate.hour` decides where each person in `folk.js` should be, through `goalFor()`. A module that rebuilds a town can call `setPlaces(region, [{kind, x, z}])` with its own forge, stall, well, bench, inn, home, square and post positions. Heroes gain three optional fields: `clock`, `met` and `deeds`. An event needs an entry in `eventNames`, `begin()`, `choose()` and `end()`, and must finish and expire in `tests/living.mjs`.
+
+Set `model.userData.stance = {kind, start, length}` to play a boss tell: `brace`, `charge`, `stunned` or `roar`. Creatures share cached geometry, so change a creature's joints and never its vertices. Colours made with `dye()` carry a surface finish. Use `shade()` to tint them so the finish survives.
+
+`node tests/cellar.mjs all 3` plays the Root Cellar with every class at level 3, by both entrances. The careful pilot should always win. The careless one should often lose. If that changes, the charge has stopped mattering.
 
 The tests use synthetic game state. They check encounter flow, equipment safeguards, animation poses, scene rendering and adaptive resolution. They cannot certify the feel of touch controls, sustained phone performance or the duration of a full playthrough.
 
 ## Release checks
 
-1. Keep saves compatible with `everreach.dawn.v1`, `er.res` and `er.mute`. Preserve the meaning of stored class, region and quest indices. If the save shape changes, test migration on a copy. Keep player data out of the repository.
+1. Keep saves compatible with `everreach.dawn.v1`, `er.res` and `er.mute`. Write heroes only through `saves.js`: it merges heroes from other tabs, keeps `everreach.dawn.v1.bak`, and sets unreadable data aside in `.rescue`. Device settings live in `er.opts`. Preserve the meaning of stored class, region and quest indices. If the save shape changes, test migration on a copy. Keep player data out of the repository.
 2. On a clean browser profile, create a hero, take the first fight, equip shoulders, save and reload. Try a separate trial, a solo Tower run and an AI party. Confirm the campaign hero still loads. Check portrait and landscape, reduced motion, interruption and resume.
 3. Keep the font and Three.js licences. Check case-sensitive asset names and version changed public references so browsers receive a consistent release.
 4. Check the changed files and deploy through the repository's Pages process. Verify the exact commit, production game link and load of its modules and artwork. Report physical device measurements separately from simulated tests.

@@ -25,7 +25,12 @@ export function compass(c,p,yaw,run,near,dest,focus){
  c.fillStyle=run?'#372a39':'#185775';c.fillRect(0,0,200,200)
  c.save();c.translate(100,100);c.rotate(-yaw)
  if(!run)c.drawImage(parchment,-720-p.x*2,-360-p.z*2)
- else{
+ else if(run.crawl){
+  const {rects,den}=run.crawl.map;c.fillStyle='#a08a72'
+  for(const [a,b,d,e] of rects)c.fillRect((a-p.x)*s-3,(d-p.z)*s-3,(b-a)*s+6,(e-d)*s+6)
+  c.beginPath();c.arc((den.x-p.x)*s,(den.z-p.z)*s,den.r*s+3,0,7);c.fill()
+  c.fillStyle='#ffb84a';for(const b of run.crawl.braces)if(!b.broken){c.beginPath();c.arc((b.x-p.x)*s,(b.z-p.z)*s,5,0,7);c.fill()}
+ }else{
   c.strokeStyle='#bd914f';c.lineWidth=2
   for(const r of [15,62,68]){c.beginPath();c.arc(-p.x*s,-p.z*s,r,0,7);c.stroke()}
  }
@@ -40,11 +45,11 @@ export function compass(c,p,yaw,run,near,dest,focus){
   if(e.wait||e.dead)continue
   const x=(e.x-p.x)*s,y=(e.z-p.z)*s
   if(x*x+y*y>8464)continue
-  c.fillStyle=e.enemy?e.boss?'#ff6cdc':e.rare?'#a695ff':'#ff6a55':e.poi?'#ffde62':'#6adfff'
+  c.fillStyle=e.enemy?e.boss?'#ff6cdc':e.rare?'#a695ff':'#ff6a55':e.folk?'#d9f2e4':e.poi?'#ffde62':'#6adfff'
   c.strokeStyle=e===focus?'#fff':'#19252d'
   c.beginPath()
-  if(e.poi||e.boss){c.moveTo(x,y-7);c.lineTo(x+6,y);c.lineTo(x,y+7);c.lineTo(x-6,y);c.closePath()}
-  else c.arc(x,y,e===focus?6:4,0,7)
+  if(e.poi&&!e.folk||e.boss){c.moveTo(x,y-7);c.lineTo(x+6,y);c.lineTo(x,y+7);c.lineTo(x-6,y);c.closePath()}
+  else c.arc(x,y,e===focus?6:e.folk?3:4,0,7)
   c.fill();c.stroke()
  }
  if(dest){

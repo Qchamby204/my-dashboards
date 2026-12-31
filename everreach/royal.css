@@ -255,5 +255,49 @@
 #shieldTime:not(:empty){float:right;line-height:1.6;color:#9bebff;font-size:clamp(11px,1.42vh,14px);padding-right:2px;font-weight:700}
 #telegraph:not(:empty){top:auto;bottom:calc(var(--B) + 33px);width:max-content;max-width:35vw;background:linear-gradient(#721818ee,#461018f5);color:#ffe6c3;border:1px solid #ffab74;box-shadow:0 0 8px #43101094;font-size:clamp(12px,1.7vh,17px);padding:6px 13px;line-height:1.2;pointer-events:none}
 #telegraph.shelter:not(:empty){background:#0c463dee;color:#baffde;border-color:#8fffd6}
-@media(orientation:portrait){#telegraph:not(:empty){bottom:calc(155px + var(--B));max-width:90vw}}
+@media(orientation:portrait){#telegraph:not(:empty){bottom:calc(240px + var(--B));max-width:90vw}}
 @media(orientation:landscape) and (max-width:715px){#telegraph:not(:empty){max-width:32vw}}
+/* Fingers are wider than the art. Extend the reach of small controls. */
+#stick:after{content:'';position:absolute;inset:-24px;border-radius:50%}
+#shortcuts .tool:after,.ability:after{content:'';position:absolute;inset:-5px;border-radius:inherit}
+body{-webkit-touch-callout:none}
+/* Left-handed play swaps the thumbs. */
+.lefty #stick{left:auto;right:calc(var(--R) + 14px)}
+.lefty #combat{right:auto;left:var(--L)}
+.lefty .ability:nth-child(n){right:auto}
+.lefty .ability:nth-child(1){left:calc(var(--ab)*.16)}
+.lefty .ability:nth-child(2){left:calc(var(--ab)*1.76)}
+.lefty .ability:nth-child(3){left:calc(var(--ab)*1.35)}
+.lefty .ability:nth-child(4){left:calc(var(--ab)*.12)}
+.lefty .ability:nth-child(5){left:calc(var(--ab)*3.01)}
+.lefty #coach.at-move{left:auto;right:calc(var(--R) + 6px)}
+.lefty #coach.at-attack,.lefty #coach.at-skill{right:auto;left:var(--L)}
+.lefty .ability:nth-child(6){left:calc(var(--ab)*2.45)}
+.lefty .ability:nth-child(7){left:calc(var(--ab)*2.02)}
+.lefty .ability:nth-child(8){left:calc(var(--ab)*.95)}
+/* Large text and buttons. */
+.large #hud{--ab:clamp(50px,14vh,88px)}
+.large #objective,.large #objective b,.large .unitInfo>b,.large #target b{font-size:16px}
+.large #way,.large .label,.large .label.hostile,.large #xp span,.large #region,.large .bar small{font-size:14px}
+.large .bar{height:18px}.large .bar small{line-height:16px}
+@media(orientation:landscape){.large #objective{margin-top:9px}}
+.large #shortcuts .tool{width:48px}
+.large #use,.large #toast,.large #telegraph:not(:empty),.large #coach,.large #gain,.large #gain b,.large #notice small{font-size:16px}
+.large #pane{zoom:1.14}
+@media(orientation:portrait){.large #hud{--ab:51px}}
+/* Reduced motion chosen in the Menu matches the device setting. */
+.calm .embers,.calm .embers i{display:none}
+.calm .ability.lit:before,.calm .hit,.calm #notice:not(:empty),.calm #coach,.calm #arrival i:before{animation:none}
+@media(orientation:portrait){#notice{top:39%;font-size:22px}}
+.lefty #dodge{right:auto;left:calc(var(--L) + var(--ab)*3.56)}
+#combat .ability:nth-child(2):after{inset:-3px}
+
+/* Short messages sit in the clear band below the cards, never over the objective. */
+@media(orientation:portrait){#toast{top:calc(var(--T) + 330px);width:max-content;max-width:min(300px,76vw);padding:7px 14px}}
+#game:has(#play.letter) #toast{display:none}
+/* A message waits below the chapter banner, never over it. */
+#game:has(#notice:not(:empty)) #toast{top:calc(22% + 104px)}
+@media(orientation:landscape) and (max-height:540px){#game:has(#notice:not(:empty)) #toast{top:calc(18% + 76px)}}
+@media(orientation:portrait){#game:has(#notice:not(:empty)) #toast{top:calc(39% + 104px)}}
+/* A warning shares its place with the use button and matters more. */
+#game:has(#telegraph:not(:empty)) #use{visibility:hidden}

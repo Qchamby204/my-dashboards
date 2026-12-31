@@ -1,6 +1,6 @@
 // Frame-pressure policy, combat batch bounds, and an outdoor fly-through.
 // Counts measure submitted work. They do not predict an actual phone's FPS.
-import {FrameBudget} from '../performance.js'
+import {FrameBudget,frameGap} from '../performance.js'
 import {SpellBatch} from '../spells.js'
 import {buildWorld,height,centres} from '../world.js'
 import {makeHero,makeBeast} from '../models.js'
@@ -21,6 +21,24 @@ assert.equal(b.level,0)
 assert.equal(b.detail(2),2)
 for(let k=0;k<300;k++)b.sample(33.3)
 assert.equal(b.level,3)
+// Low power mode holds 30 FPS at every resolution. Return to the sharp picture.
+b.reset()
+for(let k=0;k<700;k++)b.sample(33.3)
+assert.equal(b.level,0);assert.ok(b.held)
+// A phone that then falls behind steps down for good.
+for(let k=0;k<900;k++)b.sample(b.level<3?44:33.3)
+assert.equal(b.level,3);assert.equal(b.held,0)
+// Battery saver aims for 30, so 30 is not a reason to blur.
+b.target=30;b.reset()
+for(let k=0;k<700;k++)b.sample(33.3)
+assert.equal(b.level,0);assert.equal(b.held,0)
+b.target=60
+// 60, 90, 120 and 144 Hz panels all stay above 59 frames a second.
+for(const [hz,want] of [[60,60],[90,90],[120,60],[144,72]]){
+ let last=0,n=0
+ for(let k=1;k<=hz*2;k++){const now=k*1000/hz;if(now-last<frameGap(false))continue;last=now;n++}
+ assert.ok(Math.abs(n/2-want)<2,hz+' Hz '+n/2)
+}
 b.reset()
 console.log('Adaptive resolution, sustained recovery and reset passed')
 

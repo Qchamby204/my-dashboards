@@ -1,6 +1,10 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
 import {SoftwareRenderer} from './software.js';
+import {wearRelics} from './relicwear.js';
+import {bestOmen} from './omens.js';
+import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
+import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
 // The collection holds one copy of each appearance. Equipment and inventory hold distinct rolls.
 export const classes=['Warrior','Paladin','Hunter','Rogue','Mage','Warlock','Priest','Druid','Shaman'];
@@ -21,8 +25,19 @@ const choose=a=>a[Math.floor(Math.random()*a.length)];
 const tierName=(p,t)=>orders[t-1]+' '+titles[p.cls];
 const price=i=>Math.max(1,Math.round(i.ilvl*.3*(1+i.rarity)));
 const isArm=s=>s!=='weapon';
-const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier;
-function make(p,{level=p.level,tier=0,rarity,slot}={}){
+const styleID=i=>i.slot+'-'+i.rarity+'-'+i.tier+(i.look?'-'+i.look:'')+(i.relic?'-'+i.relic:'');
+// One of a kind. These items cannot be sold.
+const treasured=i=>i.rarity===4||!!i.look;
+// A relic grows with its owner. At 60 it can match the armour tier the hero has reached.
+const relicLevel=p=>p.level<60?p.level+16:75+p.maxTier*10+bestOmen(p);
+const temperCost=p=>p.level<60?30*p.level:1800+500*p.maxTier;
+function make(p,{level=p.level,tier=0,rarity,slot,relic}={}){
+  if(relic){
+    const r=relics[relic],item={tier:0,level:p.level,rarity:3,slot:r.slot,name:r.n,ilvl:p.level<60?Math.min(p.level,level)+16:relicLevel(p),relic};
+    p.collection[styleID(item)]??={...item};
+    p.relics??=[];if(!p.relics.includes(relic))p.relics.push(relic);
+    return item;
+  }
   level=Math.max(1,Math.min(60,Math.floor(level)));
   if(tier){rarity=3;level=60}
   if(rarity==null){const r=Math.random();rarity=r<.004?3:r<.044?2:r<.34?1:0}
@@ -35,9 +50,10 @@ function make(p,{level=p.level,tier=0,rarity,slot}={}){
   p.collection[styleID(item)]={...item};
   return item;
 }
+export {make as roll};
 export function initGear(p){
   p.gear={}; p.inventory=[]; p.transmog={};p.collection={};
-  p.maxTier=1;p.talents=Array(8).fill(0);p.spec=p.spec||0;
+  p.maxTier=1;p.talents=Array(13).fill(0);p.talentBook=2;p.spec=p.spec||0;
   const trial=p.level===60;
   for(const slot of trial?slots:['chest','legs','feet','weapon'])p.gear[slot]=make(p,{slot,rarity:trial?2:0});
   return p;
@@ -45,8 +61,15 @@ export function initGear(p){
 export function look(p){
   const g={...p.gear};
   for(const s in p.transmog){const i=p.collection[p.transmog[s]];if(i&&g[s])g[s]=i}
+  if(g.back?.look)g.back={...g.back,shards:shardsLit(p)};
   return g;
 }
+// The Dawnbroken Mantle has one ray for each shard. It lights a ray and is
+// tempered to the hero's level whenever a chapter ends, so it stays useful.
+export const mantle=p=>p.gear.back?.look==='shardclasp'?p.gear.back:p.inventory.find(i=>i.look==='shardclasp');
+export const shardsLit=p=>Math.max(1,Math.min(8,p.completed?.length||0));
+export function adopt(p,i){p.collection[styleID(i)]={...i}}
+export function temper(p){const i=mantle(p);if(i){i.level=p.level;i.ilvl=Math.max(i.ilvl,p.level+12);adopt(p,i)}return i}
 export function give(p,opts={}){
   const item=make(p,opts);p.inventory.push(item);return item;
 }
@@ -69,26 +92,6 @@ const legends=[
  ['The Silent Twins',[.05,0,0,.06,.08]],['Dawn Engine',[.12,0,0,.06]],['Mouth of the Void',[.14,.08]],
  ['Beacon of Mercy',[0,.18,0,.08]],['The Oldest Bough',[.06,.14,0,0,.06]],['Storm Divider',[.08,0,0,.05,.06]]
 ];
-const paths=[
- [['Iron wall',1],['Red frenzy',0]],[['First dawn',2],['Reckoning',0]],[['Pack bond',1],['Hawk eye',4]],
- [['Ambush',4],['Quicksteel',3]],[['Flash fire',0],['Frost veil',2]],[['Blood pact',1],['Evil eye',4]],
- [['Grace',3],['Eventide',0]],[['Bear heart',1],['Leaf armour',2]],[['Storm rush',3],['Earth skin',2]]
-];
-function focus(p){
-  const [name,k]=paths[p.cls][p.spec];
-  return {name,k,passive:[0,0,0,0,0].map((_,i)=>i===k?[.07,.12,.045,.05,.05][k]:0)}
-}
-function tree(p){
-  const {name,k}=focus(p);
-  return [
-    ['Might',[.020]],['Endurance',[0,.03]],['Quick hands',[0,0,0,.012]],
-    ['Precision',[0,0,0,0,.018]],['Fortitude',[0,.015,.009]],['Momentum',[.01,0,0,.008]],
-    [name,[0,0,0,0,0].map((_,i)=>i===k?[.035,.05,.015,.018,.02][k]:0)],
-    ['Last light',[.012,.015,0,0,.008]]
-  ]
-}
-const earned=p=>Math.floor(p.level/2);
-const spent=p=>p.talents.reduce((a,b)=>a+b,0);
 export function stats(p){
   let armor=0,weapon=0;
   const a=[0,0,0,0,0];
@@ -97,9 +100,10 @@ export function stats(p){
     if(isArm(i.slot))armor+=i.ilvl;
     else weapon=i.ilvl;
     if(i.rarity===4)add(legends[p.cls][1]);
+    if(i.look==='shardclasp')add([.01,.01],shardsLit(p));
   }
-  add(focus(p).passive);
-  tree(p).forEach(([,v],i)=>add(v,p.talents[i]));
+  const {m}=gather(p);
+  add([m.pow||0,m.hp||0,m.def||0,m.haste||0,m.crit||0]);
   for(let t=1;t<=8;t++){
     const n=countTier(p,t);
     if(n>=2)sets(p,t).forEach((v,j)=>{if(n>=2*j+2)add(v)});
@@ -144,7 +148,8 @@ const glyph=(p,i,s)=>{
   const art=i?'<i style="'+sprite(tile)+';--turn:'+hue+'deg"></i>':ico(s);
   return '<span class="g-icon'+(i?'':' g-empty')+'" style="--tone:'+(i?rareColour[i.rarity]:'#7f97a9')+'">'+art+'</span>'
 };
-const talentGlyph=i=>'<span class="g-icon g-skill"><i style="'+sprite(i)+'"></i></span>';
+const talentGlyph=(i,hue=0)=>'<span class="g-icon g-skill"><i style="'+sprite(i)+(hue?';filter:hue-rotate('+hue+'deg)':'')+'"></i></span>';
+const abilityGlyph=(p,k)=>'<span class="g-icon g-skill"><i style="'+skillArt(p,k).replaceAll('"','')+'"></i></span>';
 const classGlyph=p=>'<span class="g-icon g-face"><i style="'+sprite(p.cls,3)+'"></i></span>';
 const meter=(v,n=8)=>'<span class="g-meter" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i'+(i<v?' class="on"':'')+'></i>').join('')+'</span>';
 // Only re-render a still when its equipment or angle changes. The parked
@@ -153,7 +158,7 @@ function fitHero(canvas,p,gear,state){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});
+ const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
  stage.fog=new T.FogExp2(0x163248,.011);
  stage.add(figure);
  const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
@@ -200,21 +205,22 @@ const field=(a,b=[])=>Object.keys(a).map((k,j)=>{
  const diff=(!d||(pct&&Math.abs(d)<.0005))?'':'<em class="'+(d>0?'gain':'loss')+'">'+(d>0?'+':'')+(pct?+(d*100).toFixed(1)+'%':d)+'</em>';
  return '<span>'+ico(['weapon','health','defence','haste','crit','score'][j])+['Power','Health','Defence','Haste','Critical','Score'][j]+'<b>'+(pct?+(x*100).toFixed(1)+'%':x)+diff+'</b></span>'
 }).join('');
-const label=i=>(i.tier?'T'+i.tier+' · ':'')+ranks[i.rarity]+' · '+cap(i.slot)+' · iLvl '+i.ilvl;
+const label=i=>(i.relic?'Relic · ':'')+(i.tier?'T'+i.tier+' · ':'')+ranks[i.rarity]+' · '+cap(i.slot)+' · iLvl '+i.ilvl;
 const row=(p,i,s,extra='')=>glyph(p,i,s)+'<span class="g-txt"><strong style="color:'+(i?rareColour[i.rarity]:'inherit')+'">'+(i?i.name:cap(s))+'</strong><small>'+(i?label(i):'Empty slot')+'</small></span>'+extra;
 const pane=(a,b)=>'<section class="g-pane">'+a+'</section><section class="g-pane">'+b+'</section>';
 const button=(id,name,cls='',disabled=false,hint='')=>'<button type="button" '+(hint?'aria-label="'+hint+'" title="'+hint+'" ':'')+'class="'+cls+'" data-gear-action="'+id+'" '+(disabled?'disabled':'')+'>'+name+'</button>';
-const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':'')+desc(v)+'</div>').join('')+'</div>';
+const bonuses=(p,t,n=countTier(p,t))=>'<div class="g-bonuses"><h4>'+tierName(p,t)+' · '+n+'/8</h4>'+sets(p,t).map((v,i)=>'<div class="'+(n>=i*2+2?'gain':'')+'"><b>'+(i*2+2)+'</b> '+(i===3?mastery[p.cls][0]+' · ':i===1?orderPowers[t-1].n+' · ':'')+desc(v)+(i===1?'. '+orderPowers[t-1].t:i===3?'. '+classPowers[p.cls].t:'')+'</div>').join('')+'</div>';
 const quote=p=>6*(2+p.level);
 
 export function gearPanel(el,p,tab,onChange){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
-  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.maxTier,confirm='',filter='';
+  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.maxTier,confirm='',filter='',book=false;
   const listed=()=>p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||i.slot===filter).reverse();
   const spare=i=>i.rarity<2&&i.ilvl<=(p.gear[i.slot]?.ilvl||0);
   const pageSize=30;
+  const spareTier=i=>i.tier&&[...p.inventory,...Object.values(p.gear)].filter(o=>o.tier===i.tier&&o.slot===i.slot).length>1;
   function markProgress(){
     const part=root.firstElementChild,active=part.querySelector('.g-row.active');
     part.scrollTop=active?Math.max(0,active.offsetTop-60):0
@@ -251,19 +257,24 @@ export function gearPanel(el,p,tab,onChange){
       right+=button('look:','Use equipped style',!p.transmog[slot]?'active':'');
       for(const i of Object.values(p.collection).filter(i=>i.slot===slot)){
         const id=styleID(i),active=p.transmog[slot]===id;
-        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
+        right+=button('look:'+id,glyph(p,i,i.slot)+(i.tier?tierName(p,i.tier):i.look||i.relic?i.name:ranks[i.rarity]+' '+cap(i.slot))+(active?ico('check'):''),'g-row '+(active?'active':''))
       }
       return pane(left,right);
     }
     if(pick){
       right='<div class="g-row g-detail" style="--tone:'+rareColour[pick.rarity]+'">'+row(p,pick,slot)+'</div>';
       if(bag){
-        right+='<div class="g-actions">'+button('equip','Equip','primary')+(pick.rarity===4?'<small class="g-gold">Legendary · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm sale ':'Sell ')+gold(price(pick))))+'</div>';
+        right+='<div class="g-actions">'+button('equip','Equip','primary')+(treasured(pick)?'<small class="g-gold">'+(pick.look?'One of a kind':'Legendary')+' · Cannot sell</small>':button('sell',(confirm==='sell'?'Confirm ':'')+(spareTier(pick)?'Melt · 2 marks + ':confirm==='sell'?'sale ':'Sell ')+gold(price(pick))))+'</div>';
         right+='<p>Replaces '+(equipped?equipped.name+' · iLvl '+equipped.ilvl:'an empty slot')+'</p>';
       }else right+='<div class="g-actions">'+button('style','Appearance'+(p.transmog[slot]?' · Active':''))+'</div>';
     }else right+='<div class="g-row g-detail">'+(bag?classGlyph(p):glyph(p,null,slot))+'<h4>'+(bag?'Character stats':cap(slot)+' · Empty')+'</h4></div>';
     right+='<div class="g-stats">'+field(old,bag&&pick?test(pick):undefined)+'</div>';
-    if(pick?.rarity===4)right+='<p class="g-gold">'+desc(legends[p.cls][1])+'</p>';
+    if(pick?.rarity===4)right+='<p class="g-power">'+legendPowers[p.cls].t+' '+desc(legends[p.cls][1])+'.</p>';
+    if(pick?.look)right+='<p class="g-gold">'+shardsLit(p)+' of 8 rays lit · +'+shardsLit(p)+'% power and health. Each recovered shard lights another and tempers the cloak to your level.</p>';
+    if(relics[pick?.relic]){
+      right+='<p class="g-power">'+relics[pick.relic].t+'</p>';
+      if(pick.ilvl<relicLevel(p))right+=button('temper',(confirm==='temper'?'Confirm: ':'')+'Temper to iLvl '+relicLevel(p)+' for '+gold(temperCost(p)),'',p.gold<temperCost(p));
+    }
     if(pick?.tier){
       let n=countTier(p,pick.tier);
       if(bag&&equipped?.tier!==pick.tier)n++;
@@ -300,24 +311,46 @@ export function gearPanel(el,p,tab,onChange){
     }).join('');
     const right='<div class="g-collection"><h4 style="color:'+colours[tier-1]+'">T'+tier+' · '+tierName(p,tier)+'</h4>'+
       studio(tierName(p,tier),rack([0,1,2,7]),rack([3,4,5,6]),'Preview',colours[tier-1])+'</div>'+
-      bonuses(p,tier)+'<p>'+source+'Find pieces in tier '+tier+' Tower, Heroic, Raid or Battleground encounters and from the '+regions[tier-1]+' world boss.</p>';
+      bonuses(p,tier)+forge()+'<p>'+source+'Find pieces in tier '+tier+' Tower, Heroic, Raid or Battleground encounters and from the '+regions[tier-1]+' world boss.</p>';
     return pane(left,right);
   }
+  // Marks turn bad luck into a choice: name the missing piece and forge it.
+  function forge(){
+    if(p.level<60||tier>p.maxTier)return '';
+    const n=p.marks||0,own=[...p.inventory,...Object.values(p.gear)];
+    const gaps=slots.slice(0,8).filter(s=>!own.some(i=>i.tier===tier&&i.slot===s));
+    return '<div class="g-forge"><h4>'+ico('star')+'Order marks · '+n+'</h4><p>'+(gaps.length?'Forge a missing piece for '+piecePrice+' marks. Earn marks from every level 60 victory and by melting duplicates.':'Every piece of this order is yours.')+'</p><div>'+
+      gaps.map(s=>button('forge:'+s,(confirm==='forge:'+s?'Confirm ':'')+cap(s),'',n<piecePrice)).join('')+'</div></div>'
+  }
   function showTalents(){
-    const used=spent(p),left=earned(p)-used;
+    const used=spent(p),left=earned(p)-used,{kit,m}=gather(p);
     const a='<div class="g-tools">'+classGlyph(p)+'<h4>'+classes[p.cls]+'</h4><strong>'+left+' '+(left===1?'point':'points')+' left</strong></div>'+
-      specs[p.cls].map((name,k)=>button('spec:'+k,talentGlyph([[9,0],[6,1],[7,2],[13,3],[4,15],[5,13],[6,13],[7,14],[8,9]][p.cls][k])+'<span class="g-txt"><strong>'+(confirm==='spec:'+k?'Confirm '+name+'?':name)+'</strong><small>'+desc(focus({...p,spec:k}).passive)+'</small></span>'+(p.spec===k?ico('check'):''),'g-row '+(p.spec===k?'active':''))).join('')+
-      '<p>Earn a point every two levels. Changing paths returns all spent points.</p>'+
-      button('reset',confirm==='reset'?'Confirm reset':'Reset '+used+' points','',!used)+
+      specs[p.cls].map((name,k)=>{const o=kitOf({...p,spec:k});return button('spec:'+k,abilityGlyph({...p,spec:k},5)+'<span class="g-txt"><strong>'+(confirm==='spec:'+k?'Confirm '+name+'?':name)+'</strong><small>'+o.res.name+' · '+o.how+'</small></span>'+(p.spec===k?ico('check'):''),'g-row g-spec '+(p.spec===k?'active':''))}).join('')+
+      '<div class="g-actions">'+button('book',book?'Show talents':'Show abilities','primary')+button('reset',confirm==='reset'?'Confirm reset':'Reset '+used+' points','',!used)+'</div>'+
+      '<p>Earn a point every two levels. Changing specialization returns all spent points.</p>'+
       '<div class="g-stats">'+field(stats(p))+'</div>';
-    let b='<div class="g-tools"><h4>'+specs[p.cls][p.spec]+' talents</h4><small>Per rank</small></div><div class="g-tree">';
-    tree(p).forEach(([name,fx],i)=>{
-      const need=i<3?0:i<6?5:15,rank=p.talents[i],locked=used<need;
-      if(i===3||i===6)b+='</div><div class="g-rule '+(!locked?'g-open':'')+'">'+ico(locked?'lock':'star')+(locked?'Spend '+(need-used)+' more '+(need-used===1?'point':'points'):i===3?'Advanced':'Mastery')+'</div><div class="g-tree">';
-      const tile=[0,10,11,2,9,8,p.cls,12][i];
-      b+=button('point:'+i,'<span class="g-node-icon">'+talentGlyph(tile)+'<b>'+rank+'/5</b></span><strong>'+name+'</strong><small>'+desc(fx)+'</small>'+meter(rank,5),'g-node '+(rank?'learned ':'')+(locked?'g-locked':''),!left||locked||rank===5);
-    });
-    return pane(a,b+'</div>')
+    if(book){
+      const item=(l,icon,name,text,price)=>'<div class="g-row g-detail g-ability'+(p.level<l?' g-locked':'')+'">'+icon+'<span class="g-txt"><strong>'+name+'</strong><small>'+(p.level<l?'Level '+l+(price?' · ':''):'')+(price||'')+'</small><small>'+text+'</small></span></div>';
+      const list=[1,2,3,5,6,7].map(k=>{const s=skillOf(kit,k);return [slotLevel[k],abilityGlyph(p,k),s.n,(s.t?s.t+' ':'')+describe(p,k,m),priceText(p,k,m)]});
+      kit.tech.forEach((t,i)=>list.push([techLevel[i],'<span class="g-icon g-tech">'+ico('star')+'</span>',t[0],t[1],'Technique']));
+      list.sort((x,y)=>x[0]-y[0]);
+      const next=list.find(x=>x[0]>p.level);
+      return pane(a,'<div class="g-tools"><h4>'+specs[p.cls][p.spec]+' abilities</h4>'+(next?'<small>Next at level '+next[0]+'</small>':'<small>All learned</small>')+'</div>'+list.map(x=>item(...x)).join(''));
+    }
+    let b='<div class="g-tools"><h4>'+specs[p.cls][p.spec]+' talents</h4><small>'+used+' of '+earned(p)+' spent</small></div>';
+    for(let row=0;row<5;row++){
+      const ids=kit.talents.map((_,i)=>i).filter(i=>talentState(p,i).row===row),first=talentState(p,ids[0]);
+      if(row)b+='<div class="g-rule '+(first.need?'':'g-open')+'">'+ico(first.need?'lock':'star')+(first.need?'Spend '+first.need+' more '+(first.need===1?'point':'points'):['','Craft','Path','Mastery','Legacy'][row])+'</div>';
+      b+='<div class="g-tree g-row'+row+'">';
+      for(const i of ids){
+        const [name,tile,text]=kit.talents[i],s=talentState(p,i),pair=(i===6||i===9);
+        b+=(pair?'<div class="g-choice"><span>Choose one</span>':'')+
+          button('point:'+i,'<span class="g-node-icon">'+talentGlyph(tile)+'<b>'+s.rank+'/'+s.max+'</b></span><strong>'+name+'</strong><small>'+talentText(text,s.rank)+(s.rank&&s.rank<s.max&&/\{/.test(text)?' <em>Next: '+talentText(text,s.rank+1).match(/[\d.]+/)[0]+'</em>':'')+'</small>'+(s.max>1?meter(s.rank,s.max):''),
+          'g-node '+(s.rank?'learned ':'')+(s.need||s.rival?'g-locked':''),!s.open)+(i===7||i===10?'</div>':'');
+      }
+      b+='</div>';
+    }
+    return pane(a,b)
   }
   function draw(save=false,keep=true){
     const scroll=[...root.children].map(e=>e.scrollTop);
@@ -358,8 +391,9 @@ export function gearPanel(el,p,tab,onChange){
       }
       case 'sell':
         // The legendary quest completes once per hero. Keep its reward.
-        if(!bag||!p.inventory[sel]||p.inventory[sel].rarity===4)return;
+        if(!bag||!p.inventory[sel]||treasured(p.inventory[sel]))return;
         if(confirm!=='sell'&&p.inventory[sel].rarity>=2){next='sell';keep=true;break}
+        if(spareTier(p.inventory[sel]))p.marks=(p.marks||0)+2;
         p.gold+=price(p.inventory[sel]); p.inventory.splice(sel,1);
         if(filter&&!listed().length)filter='';
         sel=filter?listed()[0].j:Math.min(sel,p.inventory.length-1);save=true;break;
@@ -373,6 +407,17 @@ export function gearPanel(el,p,tab,onChange){
         if(confirm!=='buy'){next='buy';keep=true;break}
         if(p.gold>=quote(p)){p.gold-=quote(p);give(p,{rarity:1,slot});bag=true;sel=p.inventory.length-1;save=true}
         break;
+      case 'temper':{
+        const item=bag?p.inventory[sel]:p.gear[slot];keep=true;
+        if(confirm!=='temper'){next='temper';break}
+        if(item?.relic&&p.gold>=temperCost(p)&&item.ilvl<relicLevel(p)){p.gold-=temperCost(p);item.ilvl=relicLevel(p);item.level=p.level;save=true}
+        break;
+      }
+      case 'forge':
+        keep=true;
+        if(confirm!==action){next=action;break}
+        if((p.marks||0)>=piecePrice&&p.level===60&&tier<=p.maxTier){p.marks-=piecePrice;give(p,{tier,slot:arg});save=true}
+        break;
       case 'style': appearance=true;break;
       case 'done': appearance=false;break;
       case 'look': if(arg)p.transmog[slot]=arg;else delete p.transmog[slot];save=keep=true;break;
@@ -383,8 +428,9 @@ export function gearPanel(el,p,tab,onChange){
           else next=action;
         }
         break;
+      case 'book':book=!book;break;
       case 'reset':if(confirm==='reset'){p.talents.fill(0);save=true}else next='reset';break;
-      case 'point':p.talents[+arg]++;save=keep=true;break;
+      case 'point':if(talentState(p,+arg).open){p.talents[+arg]++;save=keep=true}break;
     }
     confirm=next;draw(save,keep);
     if(['equip','inspect','bag','worn','page'].includes(cmd)||(['buy','sell','clear'].includes(cmd)&&save))markProgress();

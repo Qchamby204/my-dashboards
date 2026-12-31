@@ -1,5 +1,6 @@
 // Small, walkable discoveries. Props are built behind and beside the marker,
 // then flattened to one draw per site. The approach is open toward +Z.
+import {lightShader} from './light.js'
 import * as T from './three.js';
 import {makeHero} from './models.js';
 
@@ -14,6 +15,7 @@ const ink='#2a2031', metal='#3c4859',wood=woods[0], cedar=woods[3],
       cream='#ffedc3', twine='#cd9558', slate='#525673', pale='#8092a8';
 const edges=[-1,1],pi=Math.PI,tau=2*pi;
 const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+material.onBeforeCompile=shader=>lightShader(shader,'step(.85,max(vColor.r,max(vColor.g,vColor.b)))*.7');
 material.userData.shared=true;
 const templates={};
 function primitive(name,factory){
@@ -33,7 +35,7 @@ const block=primitive('block',()=>new T.BoxGeometry()),
 const v=(...a)=>new T.Vector3(...a);
 const yAxis=v(0,1,0);
 
-export function landmark(type,region=0){
+export function landmark(type,region=0,empty=false){
   region=Math.min(7,Math.max(0,region|0));
   const root=new T.Group(),positions=[],colors=[];
   root.name=type;
@@ -246,7 +248,8 @@ export function landmark(type,region=0){
     crate(-.87,-.057,-.771,.489);
     barrel(2.724,-.156,-1.688);
     // The travelling witness is posed once and merged into the same mesh.
-    const traveller=makeHero({race:[3,1,0,8,4,7,2,6][region],cls:2,simple:true});
+    if(!empty){
+    const traveller=makeHero({race:[0,1,0,8,4,7,2,6][region],cls:2,simple:true});
     traveller.position.set(1.431,.036,-.403);
     traveller.rotation.y=-.383;
     traveller.scale.setScalar(.942);
@@ -260,6 +263,7 @@ export function landmark(type,region=0){
     });
     gem(gold,1.427,2.503,-.396,.086,.088,.086);
     gem('#fff996',1.427,2.795,-.396,.099,.227,.099);
+    }
   }
   if(type==='vault'){
     // A deep, faceted ring surrounded by eight inlaid points. Several thin

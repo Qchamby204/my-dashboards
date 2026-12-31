@@ -2,6 +2,8 @@
 // The simulation owns model.position and facing. All strikes land at phase .48.
 import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
 import {animateModel} from './models.js'
+import {feel} from './feel.js'
+import {express} from './expression.js'
 
 const {sin,cos,acos,atan2,hypot,min,max,PI}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
@@ -10,6 +12,8 @@ function ease(a,b,x){
   const t=clamp((x-a)/(b-a))
   return t*t*(3-2*t)
 }
+// Gathers speed all the way to contact, so the blow lands at its fastest.
+const lash=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(1.36-.36*t)}
 const pulse=(a,b,c,p)=>ease(a,b,p)*(1-ease(b,c,p))
 const axisZ=new Vector3(0,0,1),axisX=new Vector3(1,0,0),angle=new Euler(),basis=new Matrix4()
 const rot=new Quaternion(),inv=new Quaternion(),tool=new Quaternion()
@@ -130,12 +134,24 @@ function plant(f,w,step,lift,width,lead,dx,dz,sink){
   }
 }
 
-function hero(f,p,action,variant){
+// Remember how each weapon hangs, before the arms are moved.
+function grip({body,limbs}){
+  for(let i=0;i<2;i++){
+    const {weapon,arm,elbow}=limbs[i]
+    if(!weapon)continue
+    const held=restTool[i].copy(body.quaternion).multiply(arm.quaternion)
+    if(elbow)held.multiply(elbow.quaternion)
+    held.multiply(weapon.quaternion)
+  }
+}
+
+function hero(f,p,action,variant,move){
+  const finisher=variant===2;variant&=1
   const {rig,body,head,cape,cls}=f
   const bow=cls===2,rogue=cls===3,staff=cls>=4&&cls<=7
   const guard=action===3,heal=action===4,area=action===2,power=action===1
   const reverse=rogue&&variant===1,sign=reverse?-1:1
-  const fire=ease(bow ? .37:.247,.49,p),sweep=ease(.465,.714,p)
+  const fire=bow||guard||heal?ease(bow?.37:.247,.49,p):lash(cls===1||cls===8?.27:.23,.485,p),sweep=ease(.485,.73,p)
   const w=ease(0,.257,p)*(1-ease(.673,1,p))
   const track=(wind,strike,end)=>mix(mix(wind,strike,fire),end,sweep)
   const push=guard||heal ? .05:staff||bow ? .09:rogue ? .237:power||area ? .205:.156
@@ -159,20 +175,14 @@ function hero(f,p,action,variant){
   let lean=track(-.133,.244,.206),roll=sign*track(-.076,-.018,-.148)
   if(guard){twist=rogue ? .18:-.46;lean=.21;roll=-.043}
   else if(heal){twist=.072;lean=track(.165,-.157,-.093);roll=.048}
-  else if(bow){twist=track(.75,.98,.714);lean=area?-.17:-.07;roll=.046}
+  else if(bow){twist=track(.75,.98,.714);lean=area?-.17:variant&&action===0?.1:-.07;roll=variant&&action===0?-.1:.046}
   else if(staff){
     twist=track(.34,-.412,-.59)
     lean=track(-.13,area?-.098:.14,.044)
     roll=track(.087,-.054,-.073)
   }else if(rogue){lean+=.198;twist*=1.12}
   else if(cls===1){twist*=.81;lean+=.05}
-  for(let i=0;i<2;i++){
-    const {weapon,arm,elbow}=f.limbs[i]
-    if(!weapon)continue
-    const held=restTool[i].copy(body.quaternion).multiply(arm.quaternion)
-    if(elbow)held.multiply(elbow.quaternion)
-    held.multiply(weapon.quaternion)
-  }
+  grip(f)
   turn(body,w,lean,twist,roll,'YXZ')
   chest.copy(rot)
   turn(head,w,-lean*.81-(heal||area&&bow ? .184:0),-twist*.81,-roll*.65)
@@ -201,7 +211,7 @@ function hero(f,p,action,variant){
     const elevation=area ? .318:power ? .105:.036
     const bx=variant?-.144:-.104,by=.68+elevation*.58,bz=.892-elevation*.22
     const distance=.282+.438*draw
-    reach(f,0,w,bx,by,bz,-elevation,0,variant ? .068:-.042,.19)
+    reach(f,0,w,bx,by,bz,-elevation,0,variant&&action===0?-.66:variant ? .068:-.042,.19)
     reach(f,1,w,bx+release*.487,by-distance*sin(elevation)-.054+release*.14,
       bz-distance*cos(elevation)-.125*release,0,0,0,2.6)
     drawString(f.limbs[0].weapon,.438*pull*w)
@@ -211,7 +221,15 @@ function hero(f,p,action,variant){
     // Distinct silhouettes for the elemental, occult, radiant and wild paths.
     const high=area||cls===6&&!power
     const occult=cls===5,wild=cls===7
-    const tilt=variant ? .12:-.13
+    if(variant){
+      // The off beat is led by the staff: its head dips at the target while
+      // the free hand draws back.
+      reach(f,0,w,track(-.5,-.2,-.34),track(high?.86:.62,high?.8:.56,.46),track(.02,.72,.5),
+        track(-.34,wild?1.32:1.08,.72),track(-.5,wild ? .3:-.02,occult ? .7:.24),occult?-.3:.06)
+      reach(f,1,w,track(.3,.62,.6),track(.52,.36,.34),track(.6,-.12,-.02),0,0,0,.8)
+      return
+    }
+    const tilt=-.13
     const height=high?1.09:occult ? .412:wild ? .354:power ? .947:.735
     reach(f,0,w,track(-.59,-.687,-.76),track(.56,height,height-.144),
       track(.31,.043,-.058),track(.14,high ? .08:wild ? .65:.29,.21),
@@ -232,8 +250,8 @@ function hero(f,p,action,variant){
   }
   // Shield arm counterbalances a descending hammer, a sword cut or an axe cast.
   const hammer=cls===1,axe=cls===8
-  const high=hammer||area&&cls===0||variant&&!power
-  const wide=power||axe&&area
+  const high=(hammer?!(variant&&action===0):area&&cls===0||variant&&!power)||move==='slam'||move==='leap'
+  const wide=power||axe&&area||finisher
   const pitch=track(high?-.31:.809,axe&&area ? .81:1.583,high?2.165:1.79)
   const yaw=track(high?-.568:-1.304,wide ? .132:.044,high ? .54:wide?1.42:1.136)
   reach(f,0,w,track(high?-.55:-.923,-.087,high ? .12:.295),
@@ -243,14 +261,167 @@ function hero(f,p,action,variant){
     track(.574,-.018,-.274),-.082,track(.22,.88,1.038),-.128)
 }
 
+// Whole-body flourishes layered over a weapon's own strike. A chain ends on
+// one, and the bigger abilities ask for one by name.
+function flourish(f,p,move){
+  const {rig,body,head,cape}=f,sy=rig.scale.y
+  if(move==='spin'){
+    const turned=ease(.1,.66,p),a=-2*PI*turned,low=pulse(.04,.3,.86,p)
+    rig.rotation.y=a
+    // Turn about the body, not the lunge.
+    const x0=rig.position.x,z0=rig.position.z
+    rig.position.x=x0*cos(a)+z0*sin(a);rig.position.z=z0*cos(a)-x0*sin(a)
+    body.rotation.z+=.12*low
+    if(cape)cape.rotation.x+=.62*low
+  }else if(move==='leap'||move==='slam'){
+    const air=pulse(.1,.31,.5,p),rise=move==='leap'?.86:.34
+    rig.position.y+=sy*rise*air
+    body.rotation.x+=-.3*pulse(.06,.27,.46,p)+.3*pulse(.4,.52,.86,p)
+    head.rotation.x-=.16*pulse(.4,.52,.86,p)
+    for(let i=0;i<2;i++){
+      const {leg,shin,ankle}=f.limbs[i],k=air*(i?1:.62)
+      leg.rotation.x-=.95*k
+      if(shin)shin.rotation.x+=1.5*k
+      if(ankle)ankle.rotation.x-=.3*k
+    }
+    if(cape)cape.rotation.x+=.75*air
+  }else if(move==='channel'){
+    // Both hands gather overhead, heels leave the ground.
+    const w=ease(0,.24,p)*(1-ease(.72,1,p)),shake=.03*sin(p*90)*w
+    turn(body,w,-.24+shake,.05,0);turn(head,w,-.34,0,0);chest.copy(body.quaternion)
+    reach(f,0,w,-.42,1.08,.2,.1,0,-.3,.8)
+    reach(f,1,w,.42,1.12,.2,0,0,0,.8)
+    rig.position.y+=sy*.16*w
+    if(cape)cape.rotation.x+=.4*w
+  }else if(move==='power'){
+    // A deep draw with one knee low, that rocks the archer back.
+    const w=ease(0,.22,p)*(1-ease(.72,1,p)),kick=pulse(.46,.53,.82,p),still=w*(1-f.gait)
+    rig.position.z-=.1*rig.scale.z*kick
+    if(f.limbs[0].shin){
+      rig.position.y-=sy*.2*still
+      plant(f,still,.34,0,.05,1,rig.position.x/rig.scale.x,rig.position.z/rig.scale.z,-rig.position.y/sy)
+    }
+    body.rotation.x-=.12*w+.16*kick;head.rotation.x+=.06*w
+    if(cape)cape.rotation.x+=.45*kick
+  }else if(move==='cross'){
+    // Both blades start wide and high, then scissor through the same point.
+    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.24,.485,p),out=ease(.485,.72,p)
+    const t=(a,b,c)=>mix(mix(a,b,go),c,out),hop=pulse(.12,.3,.47,p)
+    turn(body,w,t(-.2,.42,.5),0,0);turn(head,w,t(.1,-.34,-.4),0,0);chest.copy(body.quaternion)
+    for(let i=0;i<2;i++){
+      const s=i?1:-1
+      reach(f,i,w,s*t(.78,.06,-.3),t(i?.98:1.06,i?.5:.6,i?.24:.32),t(-.12,.84,.55),
+        t(-.2,1.45,1.95),s*t(.7,-.35,-1.1),-s*.3,.9)
+    }
+    rig.position.y+=sy*.3*hop
+    for(let i=0;i<2;i++){const {leg,shin}=f.limbs[i];leg.rotation.x-=.7*hop;if(shin)shin.rotation.x+=1.2*hop}
+    if(cape)cape.rotation.x+=.6*hop
+  }else if(move==='burst'){
+    // Gather power overhead in both hands, then drive the staff at the foe.
+    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.27,.485,p),out=ease(.5,.74,p)
+    const t=(a,b,c)=>mix(mix(a,b,go),c,out),rise=pulse(.1,.32,.52,p),radiant=f.cls===6
+    turn(body,w,t(-.26,radiant?-.06:.3,.12),t(-.3,.24,.1),0)
+    turn(head,w,t(-.1,-.2,-.08),t(.24,-.2,-.08),0);chest.copy(body.quaternion)
+    const pitch=radiant?t(-.2,.1,.05):t(-.7,1.42,1.1)
+    reach(f,0,w,t(-.26,radiant?-.2:-.12,-.2),t(1.06,radiant?1.16:.6,.5),t(.24,radiant ? .42:.82,.6),pitch,0,0,.8)
+    reach(f,1,w,t(.26,radiant ? .5:.16,.24),t(1.0,radiant?1.12:.46,.4),t(.3,radiant ? .4:.56,.42),0,0,0,.8)
+    rig.position.y+=sy*(radiant ? .3:.14)*rise
+    if(cape)cape.rotation.x+=.5*rise+.4*pulse(.42,.52,.85,p)
+  }
+}
+const endings=['spin','slam','power','cross','burst','burst','burst','spin','slam']
+
+// A tucked shoulder roll. The hips stay near the ground and the feet come
+// round in time to run out of it.
+export function roll(model,p){
+  const f=model.userData.rig,{rig,body,head,limbs,cape}=f
+  layered.add(f)
+  const tuck=pulse(0,.24,.98,p),a=2*PI*ease(.04,.88,p)
+  turn(body,tuck,.95,0,0);turn(head,tuck,.62,0,0)
+  if(cape)turn(cape,tuck,.25,0,0)
+  for(let i=0;i<2;i++){
+    const {leg,shin,ankle,arm,elbow}=limbs[i],s=i?1:-1
+    turn(leg,tuck,-1.7-.2*i,0,s*.12);turn(shin,tuck,2.05,0,0);turn(ankle,tuck,.3,0,0)
+    turn(arm,tuck,-1.0,0,s*.35);turn(elbow,tuck,-1.2,0,0)
+  }
+  // Pivot at the middle of the tucked body.
+  const c=.97*rig.scale.y,drop=.53*tuck*rig.scale.y,y0=rig.position.y
+  rig.rotation.x=a
+  rig.position.y=y0+c-c*cos(a)-drop
+  rig.position.z=-c*sin(a)
+}
+
+// Tells a player can read with the sound off. Each eases in and out by itself.
+export const slamLead=.2
+function bearing(f,stance,time,share=1){
+  const {kind,start,length}=stance,q=(time-start)/(length||1)
+  if(q<0||q>=1)return
+  const {rig,body,head,tail,legs,jaw,shard,limbs}=f,sy=rig.scale.y,sz=rig.scale.z,age=time-start
+  const w=share*ease(0,.16,q)*(1-ease(kind==='brace'?.95:.86,1,q))
+  if(kind==='slam'){
+    // Rears up and comes down. The blow lands `slamLead` seconds in.
+    const up=share*pulse(0,.55*slamLead,slamLead,age),down=share*ease(.55*slamLead,slamLead,age)*(1-ease(.45,1,q))
+    body.rotation.x+=-.34*up+.36*down;head.rotation.x+=-.26*up+.24*down
+    rig.position.y+=sy*(.12*up-.075*down);rig.position.z+=sz*(-.08*up+.16*down)
+    if(jaw)jaw.rotation.x+=.5*up+.3*down
+    if(tail)tail.rotation.x+=-.3*up+.35*down
+    if(legs)for(const i of [1,3]){legs[i].rotation.x+=-.85*up+.2*down;legs[i].position.y+=.2*up}
+    else if(limbs)for(let i=0;i<2;i++){limbs[i].arm.rotation.x+=-2.2*up-.95*down;limbs[i].arm.rotation.z+=(i?1:-1)*(.3*up-.12*down)}
+    return
+  }
+  if(!legs){
+    // Two-legged keepers use the same four words.
+    if(kind==='brace'){body.rotation.x+=.34*w;body.rotation.y-=.5*w}
+    else if(kind==='charge'){body.rotation.x+=.42*w}
+    else if(kind==='stunned'){body.rotation.x+=.5*w;head.rotation.x+=.4*w;head.rotation.z+=.16*sin(age*3)*w;rig.position.y-=.1*sy*w}
+    else if(kind==='roar'){body.rotation.x-=.34*w;head.rotation.x-=.5*w;if(limbs)for(let i=0;i<2;i++)limbs[i].arm.rotation.z+=(i?1:-1)*.8*w}
+    return
+  }
+  if(kind==='brace'){
+    // Near shoulder drops, haunches rise, one paw rakes the ground.
+    const paw=Math.max(0,sin(age*7.2)),tremble=.012*sin(age*41)*ease(.5,1,q)
+    body.rotation.x+=(.3+tremble)*w;body.rotation.z+=.24*w
+    rig.position.y-=.1*sy*w;rig.position.z-=.2*sz*ease(.1,.9,q)*w
+    head.rotation.x+=.12*w;head.rotation.z-=.18*w
+    if(jaw)jaw.rotation.x+=.2*w
+    legs[1].rotation.x+=(-.55*paw+.3)*w;legs[1].position.y+=.12*paw*w
+    legs[3].rotation.x-=.36*w;legs[0].rotation.x-=.3*w;legs[2].rotation.x-=.3*w
+    if(tail)tail.rotation.x-=.3*w
+  }else if(kind==='charge'){
+    body.rotation.x+=.16*w;head.rotation.x+=.34*w;head.rotation.z+=.08*sin(age*9)*w
+    if(jaw)jaw.rotation.x+=.12*w
+  }else if(kind==='stunned'){
+    // Down on the haunches, chest open, head rolling. The shard beats.
+    const loll=sin(age*2.6)
+    body.rotation.x-=.36*w;body.rotation.z+=.09*loll*w
+    rig.position.y-=.15*sy*w
+    head.rotation.x+=(.18+.07*sin(age*3.7))*w;head.rotation.z+=.34*loll*w;head.rotation.y+=.2*sin(age*1.9)*w
+    if(jaw)jaw.rotation.x+=.42*w
+    legs[0].rotation.x-=.85*w;legs[2].rotation.x-=.85*w
+    legs[1].rotation.x+=.18*w;legs[3].rotation.x+=.18*w
+    legs[1].rotation.z-=.2*w;legs[3].rotation.z+=.2*w
+    if(shard)shard.scale.setScalar(1+(.32+.24*sin(age*8))*w)
+  }else if(kind==='roar'){
+    const up=ease(.04,.36,q)*(1-ease(.78,1,q)),blast=pulse(.3,.46,.88,q),shake=.022*sin(age*52)*blast
+    body.rotation.x-=.5*up;rig.position.y+=.17*sy*up
+    head.rotation.x+=-.24*up+shake;head.rotation.y+=.2*sin(age*5)*blast
+    if(jaw)jaw.rotation.x+=.62*blast+shake
+    legs[0].rotation.x+=.48*up;legs[2].rotation.x+=.48*up
+    legs[1].rotation.x-=.5*up;legs[3].rotation.x-=.24*up
+    if(tail)tail.rotation.x+=.5*up
+    if(shard)shard.scale.setScalar(1+.3*blast)
+  }
+}
+
 // Wolves leap for the throat, boars hook upwards, raptors rake with the
 // leading claws. A drake folds and drives both wings as its head comes down.
 function creature(f,p,variant){
   const {rig,body,head,tail,legs,limbs,wings,kind}=f
+  variant&=1
   const boar=kind===1,raptor=kind===2,dragon=kind===4
   const side=variant?-1:1
   const w=ease(0,.274,p)*(1-ease(.65,1,p))
-  const strike=ease(.218,.501,p),follow=ease(.48,.677,p)
+  const strike=lash(.2,.49,p),follow=ease(.48,.677,p)
   const track=(a,b,c)=>mix(mix(a,b,strike),c,follow)
   const size=rig.scale.z>1.9 ? .65:1
   rig.position.z=rig.scale.z*size*w*track(-.136,boar ? .386:.291,.197)
@@ -282,16 +453,18 @@ function creature(f,p,variant){
     turn(legs[i],w,pitch+s*.088*side,s*.074,s*(rake ? .35:.126))
     if(front&&!boar)legs[i].position.y+=w*(.114*strike-.098*follow)
   }
+  // Open for the bite, and shut on it.
+  if(f.jaw)f.jaw.rotation.x+=.72*pulse(.1,.38,.5,p)+.1*pulse(.5,.6,.8,p)
   if(wings)for(let i=0;i<2;i++){
     const s=i?1:-1
     turn(wings[i],w,track(.08,.259,.061),s*track(.633,-.38,.21),s*track(.674,-.642,-.273))
   }
 }
 
-function recoil(f,h,variant){
-  const {rig,head,body}=f,s=variant?1:-1
+function recoil(f,h,variant,power=1){
+  const {rig,head,body}=f,s=variant&1?1:-1
   const jolt=pulse(0,.174,.794,h),rebound=pulse(.302,.692,1,h)
-  const shock=(jolt-.23*rebound)*(rig.scale.y>2 ? .61:1)
+  const shock=(jolt-.23*rebound)*(rig.scale.y>2 ? .5:1)*power
   rig.position.z-=rig.scale.z*.135*shock
   rig.position.x+=rig.scale.x*.041*s*shock
   rig.position.y-=rig.scale.y*.063*rebound
@@ -301,6 +474,7 @@ function recoil(f,h,variant){
   head.rotation.x-=.202*(pulse(.025,.245,.74,h)-.72*rebound)
   head.rotation.y+=.17*s*shock
   if(f.cape)f.cape.rotation.x+=.231*rebound
+  if(f.jaw)f.jaw.rotation.x+=.4*jolt
   if(f.wings)for(let i=0;i<2;i++)f.wings[i].rotation.z+=(i?1:-1)*.367*shock
 }
 
@@ -325,7 +499,7 @@ function bottom(node,level=1){
 
 function fall(f,d,variant){
   const {rig,body,head,legs,limbs,tail,wings,cape}=f
-  const s=variant?1:-1,beast=f.beast
+  const s=variant&1?1:-1,beast=f.beast
   const wind=pulse(0,.154,.47,d),buckling=pulse(.114,.418,.741,d)
   const rest=ease(.151,.758,d),bounce=pulse(.758,.824,.976,d)
   const down=rest-.047*bounce
@@ -374,6 +548,73 @@ function fall(f,d,variant){
 
 // Most joint channels are authored by animateModel on every frame. Clear the
 // extra channels we touch before sampling it, including after interrupted casts.
+// Between fights. Heroes marked `idles` fall into small habits after standing a
+// while, and `userData.gesture={kind:'triumph',start,length}` asks for a cheer.
+// The weight eases, so walking off or striking never cuts one short with a jump.
+const habits=['heft','stretch','gaze']
+function between(model,f,time,busy){
+  const data=model.userData,s=f.rest??={since:time,next:0,turn:0,w:0,time,kind:'',start:0,length:1}
+  const dt=time-s.time;s.time=time
+  if(dt<0||dt>.5){s.since=time;s.w=0;s.kind=''}
+  if(busy||f.gait>.2||data.ready)s.since=time
+  const asked=data.gesture
+  // A new request lets the current gesture settle before it begins.
+  let waiting=asked&&asked!==s.asked
+  if(waiting&&!s.kind){waiting=false;s.asked=asked;s.kind=asked.kind;s.start=max(asked.start,time);s.length=asked.length;s.since=time;s.w=0}
+  else if(data.idles&&!s.kind&&time-s.since>6&&time>s.next){
+    s.kind=habits[s.turn++%habits.length];s.start=time;s.length=3.4;s.next=time+12
+  }
+  if(!s.kind)return 0
+  const q=(time-s.start)/s.length,cheer=s.kind==='triumph'
+  const open=!busy&&!waiting&&(cheer?data.gesture:data.idles)&&(cheer?f.gait<.6:f.gait<.2&&!data.ready)&&q<1
+  s.w+=((open?1:0)-s.w)*(1-Math.exp(-max(0,min(dt,.1))*(open?9:16)))
+  // A cheer may wait for the winning blow to finish.
+  if(!open&&s.w<.004&&!(cheer&&data.gesture&&!waiting&&q<.3)){s.kind='';s.w=0}
+  return s.w*ease(0,cheer?.12:.18,q)*(1-ease(cheer?.72:.78,1,q))
+}
+function gesture(f,w,time){
+  const {rig,body,head,cape,cls,limbs}=f,{kind,start,length}=f.rest,q=clamp((time-start)/length),age=time-start
+  const bow=cls===2,rogue=cls===3,staff=cls>=4&&cls<=7,sy=rig.scale.y
+  grip(f)
+  if(kind==='triumph'){
+    // Weapon to the sky, chest open, a breath held at the top.
+    const pump=.5+.5*sin(age*7.5)*(1-q)
+    turn(body,w,-.2,-.12,0);turn(head,w,-.3,.08,0);chest.copy(body.quaternion)
+    reach(f,0,w,-.3,1.16+.06*pump,.16,bow?-.1:.04,0,bow ? .1:-.12,.8)
+    if(rogue)reach(f,1,w,.42,1.12+.06*pump,.14,.04,0,.2,.8)
+    else reach(f,1,w,staff ? .52:.6,staff ? .74:.52,.34,-.1,.4,.1,.8)
+    if(cape)cape.rotation.x+=.3*w
+    return
+  }
+  if(kind==='heft'){
+    // Look the weapon over: lift it across the body and turn it to the light.
+    const roll=sin((q-.2)*PI*2.4)*.7
+    turn(body,w,.04,.16,0);turn(head,w,.26,-.12+.1*roll,0);chest.copy(body.quaternion)
+    if(staff){
+      reach(f,0,w,-.26,.62,.46,.18,.1*roll,.08);reach(f,1,w,.16,.72,.5,0,0,0)
+    }else if(bow){
+      // Test the string with two fingers.
+      reach(f,0,w,-.16,.5,.62,.1,0,-.5,.5);reach(f,1,w,.14,.5,.42+.05*sin(age*9)*pulse(.3,.5,.7,q),0,0,0,1.2)
+    }else{
+      reach(f,0,w,-.2,.46,.54,.34,roll,-.52,.7)
+      if(rogue)reach(f,1,w,.26,.4,.5,.5,-roll,.6,.7)
+    }
+  }else if(kind==='stretch'){
+    // Roll the shoulders and let the weight settle on the other foot.
+    const lean=sin(q*PI*2)
+    turn(body,w,-.1,.1*lean,.09*lean);turn(head,w,-.12,-.1*lean,-.24*lean)
+    for(let i=0;i<2;i++){const s=i?1:-1;limbs[i].arm.rotation.z+=s*(.2+.12*sin(age*3.6))*w;limbs[i].arm.rotation.x+=(.24*cos(age*3.6))*w}
+    if(cape)cape.rotation.z+=.06*lean*w
+  }else{
+    // Shade the eyes and look along the road.
+    const look=sin(q*PI*2)*.5
+    turn(body,w,.05,look*.4,0);turn(head,w,-.04,look,0);chest.copy(body.quaternion)
+    if(bow||staff)reach(f,1,w,.12+.12*look,1.0,.3,0,0,0,1)
+    else limbs[1].arm.rotation.x-=.18*w
+  }
+  rig.position.y-=sy*.012*w
+}
+
 const layered=new WeakSet()
 function restore(f){
   const {rig,legs,limbs,tail,cape}=f
@@ -392,24 +633,57 @@ function restore(f){
   }
 }
 
-export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0){
+// Announce each footfall at the bottom of the stride. The gait phase is the
+// same clock that animateModel reads, so sound and dust meet the ground.
+function tread(model,f,time,move){
+  const beat=Math.floor((f.flow?.phase||0)/PI)
+  if(move&&f.gait>.6&&f.beat!=null&&beat!==f.beat&&beat-f.beat<3){
+    const p=model.position
+    feel.emit('step',{model,x:p.x,y:p.y,z:p.z,foot:beat&1,run:f.flow.speed>(f.beast?2.4:4.5),heavy:f.rig.scale.y>1.9})
+  }
+  f.beat=beat
+}
+
+export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={}){
   const f=model?.userData?.rig
   if(!f)return
   if(layered.has(f))restore(f)
-  animateModel(model,time,move,0)
+  // `offset` keeps a crowd from breathing as one. Everything with a start time
+  // reads the shared clock.
+  const own=time+(extra.offset||0)
+  animateModel(model,own,move,0)
+  tread(model,f,time,move)
   const attacking=phase>0&&phase<1&&action>=0&&death<=0
   const reacting=hit>0&&hit<1&&death<=0
   if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
-  if(!attacking&&!reacting&&!(death>0)){layered.delete(f);return}
+  const stance=death>0?null:model.userData.stance||null
+  if(f.face)express(f.face,own,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
+    pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade||f.rest?.kind==='triumph'&&f.rest.w>.3,talk:model.userData.talk>time})
+  // A tell that is replaced or dropped fades out from where it stood.
+  if(stance!==(f.tell??null)){f.told=f.tell;f.toldAt=time;f.tell=stance}
+  const fading=f.told&&!(death>0)&&time>=f.toldAt?1-ease(0,.16,time-f.toldAt):0
+  if(!fading)f.told=null
+  const quiet=!fading&&!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
+  const easing=!f.beast&&(model.userData.idles||model.userData.gesture||f.rest?.kind)?between(model,f,time,!quiet):0
+  if(quiet&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
+  if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
+  if(quiet)return
   if(death>0)fall(f,clamp(death),variant)
   else{
     if(attacking){
       if(f.beast)creature(f,phase,variant)
-      else hero(f,phase,action,variant)
+      else{
+        const move=extra.move||(variant===2&&action===0?endings[f.cls]:'')
+        hero(f,phase,action,variant,move)
+        if(move)flourish(f,phase,move)
+      }
     }
-    if(reacting)recoil(f,hit,variant)
-    if(!f.beast&&f.limbs[0].ankle&&f.gait<.96){
+    if(fading)bearing(f,f.told,f.toldAt,fading)
+    if(stance)bearing(f,stance,time)
+    if(reacting)recoil(f,hit,variant,extra.power)
+    if(extra.roll>0){roll(model,extra.roll);return}
+    if(!f.beast&&f.limbs[0].ankle&&f.gait<.96&&!(attacking&&(extra.move||variant===2))){
       const ground=min(sole(f.limbs[0]),sole(f.limbs[1]))*f.rig.scale.y
       f.rig.position.y+=max(0,-ground-f.rig.position.y)*(1-f.gait)
     }
