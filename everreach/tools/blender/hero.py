@@ -1,0 +1,86 @@
+import sys;sys.path.insert(0,'/tmp/work')
+from kit import *
+import look
+M='macrodetails/'
+W={M+'caucasian-male-young':1,M+'universal-male-young-maxmuscle-averageweight':1,M+'proportions/male-young-maxmuscle-averageweight-idealproportions':.7,M+'height/male-young-maxmuscle-averageweight-maxheight':.2,
+ 'torso/torso-vshape-incr':.7,'torso/torso-muscle-dorsi-incr':.7,'torso/torso-muscle-pectoral-incr':.6,'neck/neck-scale-horiz-incr':.8,'neck/neck-scale-depth-incr':.5,
+ 'chin/chin-width-incr':.6,'chin/chin-prominent-incr':.6,'chin/chin-bones-incr':.9,'chin/chin-height-incr':.25,'head/head-square':.5,'head/head-rectangular':.2,'eyebrows/eyebrows-trans-down':.35,'eyebrows/eyebrows-trans-forward':.5,'eyebrows/eyebrows-angle-up':.55,
+ 'nose/nose-scale-depth-incr':.25,'nose/nose-greek-incr':.4,'mouth/mouth-scale-horiz-incr':.3}
+for k,x in {'armslegs/*-hand-scale-incr':.9,'armslegs/*-foot-scale-incr':.5,'armslegs/*-lowerarm-muscle-incr':1,'armslegs/*-lowerarm-scale-horiz-incr':.5,'armslegs/*-lowerarm-scale-depth-incr':.6,'armslegs/*-upperarm-shoulder-muscle-incr':1,'armslegs/*-upperarm-muscle-incr':.7,'armslegs/*-hand-fingers-diameter-incr':1,'cheek/*-cheek-bones-incr':.8,'eyes/*-eye-scale-incr':1.0,'eyes/*-eye-height2-incr':1.0}.items():W.update(mh.both(k,x))
+def heroic(v):
+    # broader shoulders, bigger head and hands than life
+    v=v.copy();c=mh.joint(v,'head____head');n=mh.joint(v,'neck01____head')
+    k=1+.12*sm(n[1]+.3,c[1]+.3,v[:,1])*(np.abs(v[:,0])<1.6);v=c+(v-c)*k[:,None]
+    return v
+SKIN=hexc('#e2a077');HAIR=hexc('#7a3f1c')
+def skin(b,cover):
+    """Skin that shows. cover(p, dominant bone) says what clothing hides."""
+    ok=np.array([not cover(b.p[i],BONES[b.dom[i]]) for i in range(13380)])
+    f=b.f[ok[b.f].any(1)];ids=np.unique(f);mp=-np.ones(len(b.p),int);mp[ids]=np.arange(len(ids))
+    p=b.p[ids];c=np.tile(SKIN,(len(ids),1));J=lambda n:B(mh.joint(b.v,n))
+    def tint(at,r,col,k):
+        nonlocal c
+        d=np.linalg.norm((p-at)/r,axis=1);a=(k*(1-sm(.3,1,d)))[:,None];c=c*(1-a)+np.asarray(col)*a
+    eyeL,eyeR=J('eye.L____head'),J('eye.R____head')
+    fy=p[:,1].min()
+    face=p[(p[:,2]>eyeL[2]-.12)&(np.abs(p[:,0])<.02)];nose=face[face[:,1].argmin()];
+    for e in(eyeL,eyeR):
+        tint(e+V(0,-.02,0),V(.036,.05,.022),hexc('#8f4a3a'),.6);tint(V(e[0]*1.35,nose[1]+.03,nose[2]-.012),V(.034,.06,.03),hexc('#d4705a'),.45)
+    tint(nose,V(.024,.03,.024),hexc('#d06a55'),.4)
+    lips=nose+V(0,.018,-.047);tint(lips,V(.031,.04,.0105),hexc('#a9493f'),.85)
+    tint(nose+V(0,.03,-.085),V(.075,.1,.05),hexc('#8d6a58'),.4)     # stubble
+    q=Piece('skin','skin',p,[[mp[i] for i in g] for g in f],c,b.w[ids])
+    return q,dict(eyeL=eyeL,eyeR=eyeR,nose=nose,lips=lips)
+def eyes(b,F):
+    p,a,_=mh.fit(b.v,'eyes_high-poly');p=B(p);f=a['faceVerts'].reshape(-1,4)
+    c=np.tile(hexc('#e9e2d8'),(len(p),1));
+    for e in(F['eyeL'],F['eyeR']):
+        near=np.linalg.norm(p-e,axis=1)<.04;q=p[near];ctr=q.mean(0);r=np.linalg.norm(q-ctr,axis=1).max();d=nrm(p-ctr);s=np.sign(e[0])
+        look_=nrm(V(-.02*s,-1,-.02));a_=np.arccos(np.clip(d@look_,-1,1));k=near
+        c[k&(a_<.62)]=hexc('#2b7fb5');c[k&(a_<.62)&(d[:,2]<0)]=hexc('#6fd0ee');c[k&(a_<.27)]=hexc('#07080c')
+        F['r']=r
+    w=np.zeros((len(p),len(BONES)));w[:,2]=1;Piece('eyes','eye',p,f,c,w)
+def surface(b,bones=('head',)):return b.bvh(bones)
+def locks(b,F,style='swept',col=HAIR,seed=3):
+    """Hair as big carved locks lying over the scalp, each a tapered, bent blade."""
+    rng=np.random.default_rng(seed);bv=surface(b);H={'head':1};e=(F['eyeL']+F['eyeR'])/2
+    skull=b.p[:13380][(b.w[:13380,2]>.9)&(b.p[:13380,2]>e[2]+.02)];top=skull[:,2].max();ctr=V(0,(skull[:,1].min()+skull[:,1].max())/2,e[2]+.02);R=(skull[:,1].max()-skull[:,1].min())/2
+    def proj(d,h):
+        d=nrm(d);r=bv.ray_cast(Vector(ctr+d*.4),Vector(-d),.4);q=np.array(r[0]) if r[0] else ctr+d*R;return q+d*h
+    # cap below the locks
+    P=[];F_=[];n=28;m=10
+    for i in range(m+1):
+        for k in range(n):
+            a=2*math.pi*k/n;front=math.cos(a);low=1.42 if front>.35 else 1.42+.75*sm(.35,-.55,front)
+            if abs(math.sin(a))>.8:low=min(low,1.75)
+            q=low*i/m;P.append(proj(V(math.sin(q)*math.sin(a),-math.sin(q)*math.cos(a),math.cos(q)),.006*(1-.75*sm(.7,1,i/m))))
+    F_=[(i*n+k,(i+1)*n+k,(i+1)*n+(k+1)%n,i*n+(k+1)%n) for i in range(m) for k in range(n)]
+    cap=Piece('scalp','hair',P,F_,col*.5,None);cap.w=weigh(b,cap.p,H)
+    def lock(a0,q0,flow,length,wide,rise,lift0=.012,curl=0,k=8):
+        # march across the scalp from polar (a0,q0) in the flow direction
+        d=V(math.sin(q0)*math.sin(a0),-math.sin(q0)*math.cos(a0),math.cos(q0));path=[];step=length/k;ups=[]
+        for i in range(k+1):
+            u=i/k;h=lift0+rise*math.sin(math.pi*min(1,u*1.15))**1.0+curl*u*u;q=proj(d,h);path.append(q);ups.append(nrm(d))
+            t=flow(d,u);t=t-d*np.dot(t,d);d=nrm(d+nrm(t)*step/R)
+        s=rng.uniform(.65,1.45);root=col*s*.55;tip=col*s*1.75;cs=np.array([root*(1-u)+tip*u for u in np.linspace(0,1,k+1)])
+        tube(b,'lock','hair',path,wide,cs,H,n=8,taper=lambda u:(.3+1.0*math.sin(math.pi*min(1,.06+u*.7)))*(1-u**2.6)+.02,flat=.34,up=np.array(ups))
+    if style=='swept':
+        back=lambda d,u:V(d[0]*.35,1,.25-.9*u)
+        for row,(q0,cnt,sp,L,wd,rs) in enumerate([(1.36,11,.98,.15,.017,.020),(1.2,12,1.05,.18,.017,.034),(1.0,12,1.25,.18,.018,.034),(.75,12,1.6,.17,.018,.026),(.42,10,2.4,.17,.019,.02),(.15,6,3.0,.16,.02,.016)]):
+            for i in range(cnt):
+                a=(i/(cnt-1)*2-1)*sp+rng.uniform(-.06,.06);side=.35*(1 if row<3 else .3)
+                fl=lambda d,u,g=rng.uniform(-.25,.25)+side:V(d[0]*.3+g,1,.45-1.2*u)
+                lock(a,q0+rng.uniform(-.05,.05),fl,L*rng.uniform(.8,1.2),wd*rng.uniform(.75,1.3),rs*rng.uniform(.7,1.25)*(1.3-.7*abs(a)/sp),lift0=.002,curl=rng.uniform(0,.014))
+        down=lambda d,u:V(d[0]*.25,.5+.2*u,-1)
+        for s in(-1,1):
+            for q0,a0,n_ in[(1.18,1.3,4),(1.05,1.12,3),(1.0,1.7,5),(.85,2.2,5)]:
+                for i in range(n_):lock(s*(a0+i*.2),q0+rng.uniform(-.06,.06),down,rng.uniform(.1,.13),.018,.012,.008)
+        for i in range(9):lock(math.pi+(i-4)*.24,.85+rng.uniform(-.1,.1),down,.17,.021,.016,.008)
+    return lock,ctr,proj
+def brows(b,F,col=HAIR):
+    bv=surface(b)
+    for s in(-1,1):
+        e=F['eyeL'] if s>0 else F['eyeR'];path=[]
+        for u in np.linspace(0,1,7):
+            x=e[0]+s*(-.024+.056*u);z=e[2]+.021+.012*math.sin(u*2.1)-.006*u;h=bv.ray_cast(Vector((x,-1,z)),Vector((0,1,0)),2);path.append(np.array(h[0])+V(0,-.003,0))
+        tube(b,'brow','hair',path,.0052,col*.7,{'head':1},n=6,taper=lambda u:.55+1.0*math.sin(math.pi*min(1,u*.8+.18)) if u<.98 else .2,flat=.8)

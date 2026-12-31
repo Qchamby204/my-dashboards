@@ -1,0 +1,3 @@
+warrior-*.glb and arms-*.glb: made for Everreach with tools/blender. The underlying body shape starts from the
+MakeHuman base mesh and targets (CC0 1.0, public domain), read from the ara3d-data packages. Armour, hair, paint,
+weapons and cloak pictures are original work for this game.

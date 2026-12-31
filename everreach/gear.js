@@ -1,5 +1,6 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
+import {sculpted,bodyFor,armsFor} from './figures.js';
 import {SoftwareRenderer} from './software.js';
 import {wearRelics} from './relicwear.js';
 import {canBorrow,exhibit} from './studio.js';
@@ -158,10 +159,10 @@ function fitHero(canvas,p,gear,state,tint){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
+ const who={race:p.race,cls:p.cls,gear},live3d=canBorrow(),figure=live3d?sculpted(makeHero(who),bodyFor(who),{arms:armsFor(who)}):makeHero(who);wearRelics(figure,gear);
  const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
- if(canBorrow()){
-  const live=exhibit(canvas,figure,state,{tint,still:calm(),height,width:bounds.max.x-bounds.min.x});
+ if(live3d){
+  const live=exhibit(canvas,figure,state,{tint,still:calm()});
   canvas.parentElement.classList.add('g-live');steer(canvas,state,live.draw);return;
  }
  const stage=new T.Scene();
