@@ -1747,6 +1747,8 @@ export function animateModel(model,time=0,moving=false,attack=0){
       weapon.rotation.x+=elbowPitch*.87;
       weapon.rotation.x+=run*(mage? .299:.131)*(1-a);
       if(mage&&i===0)weapon.rotation.y=.156*Math.sin(time*1.17)-.116*a;
+      // Wide robes and shoulders would swallow the shaft, so it is held clear of them.
+      if(mage&&i===0&&model.userData.figure){const w=1-a;arm.rotation.z-=.36*w;arm.rotation.x-=.42*w;weapon.rotation.z+=.30*w;weapon.rotation.x+=.42*w}
       if(weapon.children[0]?.isSprite)for(const halo of weapon.children){
         if(halo.isSprite)halo.scale.setScalar(.59+.069*Math.sin(time*4.2)+.24*a);
       }
