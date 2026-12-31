@@ -11,9 +11,9 @@ const {sin,cos,hypot,PI}=Math,speed=6.6,late=.35
 const names=new Set(fights.slice(1).flatMap(f=>f.moves.map(m=>m.n)))
 assert.equal(fights.length,8);assert.equal(names.size,21)
 function trial(i,index,furious,still){
- const w=rnd()*PI*2,d=still?4.2:2.6+rnd()*11,p={x:sin(w)*d,z:cos(w)*d},log={hit:0,taken:0,ticks:0}
+ const w=rnd()*PI*2,d=still?4.2:2.6+rnd()*11,p={x:sin(w)*d,z:cos(w)*d},u=rnd()*PI*2,o=rnd()*16,floor={x:p.x+sin(u)*o,z:p.z+cos(u)*o},log={hit:0,taken:0,ticks:0}
  const e={name:keepers[i],boss:true,enemy:true,active:true,x:0,z:0,hp:furious?40:100,max:100,dmg:1,next:0}
- const g={p,t:0,scene:new T.Scene(),random:rnd,ground:()=>0,evading:()=>false,over:()=>false,remove(m){m?.removeFromParent()},move(a,x,z){a.x+=x;a.z+=z},
+ const g={p,t:0,scene:new T.Scene(),random:rnd,free:(x,z)=>hypot(x-floor.x,z-floor.z)<17,ground:()=>0,evading:()=>false,over:()=>false,remove(m){m?.removeFromParent()},move(a,x,z){a.x+=x;a.z+=z},
   announce(){},float(){},heal(){},shake(){},windup(){},burst(){},strike(e,n){log.hit++;log.taken+=n},damage(e,n){log.ticks++;log.taken+=n}}
  const run=keeperFight(e,g),fight=fights[i],kept=fight.moves
  fight.moves=[kept[index]]
@@ -27,7 +27,7 @@ function trial(i,index,furious,still){
   // Shapes the pilot can see, kept with the time each appeared.
   const shapes=[]
   for(const b of run.beats?.()||[])if(b.state===1){if(!seen.has(b))seen.set(b,g.t);if(g.t-seen.get(b)>=late)shapes.push(...b.shapes.map(s=>({s,left:b.at+b.warn-(g.t-run.since())})))}
-  const pools=run.pools?.()||[],bad=(x,z)=>shapes.some(q=>inside(q.s,x,z))||pools.some(s=>inside(s,x,z))
+  const pools=run.pools?.()||[],bad=(x,z)=>!g.free(x,z)||shapes.some(q=>inside(q.s,x,z))||pools.some(s=>inside(s,x,z))
   if(!still&&bad(p.x,p.z)){
    let best=null
    for(let r=.3;r<13&&!best;r+=.3)for(let a=0;a<24;a++){const x=p.x+sin(a*PI/12)*r,z=p.z+cos(a*PI/12)*r;if(!bad(x,z)){best={x,z,r};break}}

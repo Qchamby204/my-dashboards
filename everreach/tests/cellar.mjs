@@ -73,6 +73,10 @@ function crawl(route,solo,skill=true){
  const r=battle(skill);r.level=p.level;return r
 }
 let lost=0
+// An arrow from the doorway must wake Cairnmaw and close the den.
+{hero(4,3,{path:'door'});launch('Dungeon',true,'door');step();go({x:0,z:-20});go({x:0,z:-38})
+ const c=run.crawl;select(c.beast);for(let i=0;i<400&&c.phase==='wait'&&!death;i++)brawl()
+ assert(c.sealed&&c.phase!=='wait','Cairnmaw ignored a shot from the doorway');assert.equal(c.beast.hp,c.beast.max);leaveRun(false);step()}
 const classesUsed=process.argv.includes('all')?[0,1,2,3,4,5,6,7,8]:[0,4]
 const lv=+(process.argv.find(a=>/^\\d+$/.test(a))||2)
 for(const cls of classesUsed)for(const [route,solo,skill] of [['door',true,true],['drain',true,true],['door',false,true],['door',true,false]]){

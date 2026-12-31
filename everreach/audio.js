@@ -226,6 +226,8 @@ export class Soundstage{
    s?.g.disconnect();const g=this.ctx.createGain(),pan=this.ctx.createStereoPanner?.();g.gain.value=0
    if(pan){g.connect(pan);pan.connect(this.bus.music)}else g.connect(this.bus.music)
    s=this.solo={key:name+inst,g,pan,inst,reading:new Reading(name,{night}),index:0,next:now+2.2,events:[],store:new Set()}
+   // Pick the tune up where it stopped.
+   if(this.encore?.key===s.key)s.index=this.encore.index
    for(let i=0;i<s.reading.bars;i++)for(const e of this.part(s,i))s.store.add(this.noteOf(e).id)
    this.need([...s.store])
   }
@@ -238,7 +240,8 @@ export class Soundstage{
  runSolo(){
   const s=this.solo,now=this.time
   if(!s)return
-  if(now-s.seen>.6){s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
+  if(this.menu)s.seen=now
+  if(now-s.seen>.6){this.encore={key:s.key,index:Math.max(0,s.index-1)};s.g.gain.setTargetAtTime(0,now,.3);if(now-s.seen>2.4){s.g.disconnect();this.solo=null}return}
   if(now+.4>s.next){
    if(now>s.next+.3)s.next=now+.1
    const beat=60/s.reading.bpm

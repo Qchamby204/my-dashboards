@@ -337,7 +337,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       const d=gap(e,g.p),seen=clear(e,g.p,.1)
       if(e.active){
         e.lost=seen||d<9?0:e.lost+dt
-        if(e.lost>4.5&&e.hp>e.max*.35){e.active=false;e.lost=0;g.say('','The howler loses your scent.')}
+        if(e.lost>4.5&&e.hp>e.max*.35){e.active=false;e.lost=0;g.remove(e.zone);e.zone=null;g.say('','The howler loses your scent.')}
         return
       }
       const ahead=((g.p.x-e.x)*sin(e.m.rotation.y)+(g.p.z-e.z)*cos(e.m.rotation.y))/(d||1)
@@ -389,7 +389,8 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function boss(e,dt){
     const p=g.p,d=gap(e,p),k=e.hp/e.max
     if(phase==='wait'){
-      if(p.z<-44.5){intro(e);return false}
+      // An arrow from the doorway wakes it as surely as a footstep.
+      if(p.z<-44.5||e.hp<e.max){e.hp=e.max;p.x=clamp(p.x,-6,6);if(p.z>-44.5)p.x=clamp(p.x,-1.5,1.5);intro(e);return false}
       // Seen from the cistern, it crosses the doorway and lies down.
       if(!told.shadow&&p.z<-19&&p.z>-41&&abs(p.x)<8){told.shadow=1;since=time;shake=.3;dustfall(7);g.play('growlBig',{...e,gain:.6})}
       if(told.shadow&&gap(e,{x:0,z:-60})>1){const to=e.x<5&&!told.crossed?{x:6.5,z:-50}:(told.crossed=1,{x:0,z:-60});return g.chase(e,to,to.x?4.2:2.4,dt,.6)}
@@ -397,7 +398,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     }
     if(phase==='flee'||phase==='gone')return false
     if(!howled&&k<.55){
-      howled=true;phase='howl';since=time;nap=1.7;posture('roar',nap);g.play('roar',e);g.announce('Cairnmaw calls the pack','',1700);shake=.6;dustfall(6);if(lane)lane.visible=false;e.soak=.8
+      howled=true;phase='howl';since=time;nap=1.7;posture('roar',nap);g.play('roar',e);g.announce('Cairnmaw calls the pack','',1700);shake=.6;dustfall(6);if(lane)lane.visible=false;if(mark)mark.visible=false;e.soak=.8
       for(const x of [-5,5]){const w=wolf(x,-45.4,{factor:.42,force:.45,name:'Briarwolf whelp'});w.active=true}
       return false
     }
@@ -489,7 +490,8 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     if(p.z>-45){p.z=-45}
     cine={start:time,len,letter:true,update(q,s){
       rear.scale.y=ease(s/.7)
-      const h=long?ease((s-.3)/2.3):ease(s/1.2),out=ease((s-len+1)/1)
+      // Reduced motion holds one framing and cuts.
+      const h=g.reduced?1:long?ease((s-.3)/2.3):ease(s/1.2),out=g.reduced?0:ease((s-len+1)/1)
       const at=cam([p.x+1.9,2.1,p.z+4.6],[2.5,1.6,-50.4],h),see=cam([0,1.4,-58],[-.4,2.9,-60],h)
       const back=[p.x,3.5,p.z+6.6],look=[p.x,1.7,p.z-1.9]
       film(...cam(at,back,out),...cam(see,look,out))
@@ -514,7 +516,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(!this.c&&e.z<-70){this.c=1;planks.visible=false;day.material.color.setHex(0xffffff);burst(0,1.5,-72,34,0x94603a,6,.75,{x:0,z:.7});burst(0,2,-72,12,stone,4,.6);for(let i=0;i<14;i++)puff((Math.random()-.5)*6,1+Math.random()*3,-71,1,1.6);shake=1.2;g.play('beamCrack',breach);g.play('rumble',breach);light()}
       open=ease((s-2.9)/1.2)
       const a=[mix(from.x,0,.5)+6,3.2,mix(from.z,-60,.4)+9],b=[2.6,2.5,-57]
-      const h=ease((s-1.6)/2.2);film(...cam(a,b,h),...cam([e.x,1.7,max(e.z,-72)],[0,2.7,-73],ease((s-2.6)/1)))
+      const h=g.reduced?1:ease((s-1.6)/2.2);film(...cam(a,b,h),...cam([e.x,1.7,max(e.z,-72)],[0,2.7,-73],g.reduced?1:ease((s-2.6)/1)))
     },end(){phase='gone';g.retire(e);if(pell)pell.held=false;won()}}
   }
   function light(){
@@ -535,7 +537,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     if(pell){pell.x=-3.4;pell.z=-58.7;if(pell.m)pell.m.rotation.y=atan2(3.4,-2.3)}
     cine={start:time,len:Infinity,reward:true,update(q,s){
       // Rest on the back of the cloak, where the reward is worn.
-      const a=PI*(.14+.86*ease(s/3.4))+.32*sin(max(0,s-3.4)*.42),r=innerWidth<innerHeight?7.4:4.7
+      const a=g.reduced?PI:PI*(.14+.86*ease(s/3.4))+.32*sin(max(0,s-3.4)*.42),r=innerWidth<innerHeight?7.4:4.7
       g.face(0);film(sin(a)*r,2.35,p.z+cos(a)*r,innerWidth<innerHeight?0:-1.15*cos(a),1.25,p.z+1.15*sin(a)*(innerWidth<innerHeight?0:1))
     },end(){}}
   }
