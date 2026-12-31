@@ -18,3 +18,11 @@ for(let zone=0;zone<8;zone++){
 }
 applyLight(null);assert.equal(dayTint.x,1)
 console.log('Three days of weather in eight regions passed')
+// Specks follow the hour and the weather. Rain that clears by day leaves a rainbow for a while.
+{
+ const T=await import('../three.js'),{Motes,specks}=await import('../motes.js'),scene=new T.Scene(),m=new Motes(scene),camera={position:new T.Vector3()},hero=new T.Vector3()
+ const c={now:{rain:0,snow:0,ash:0,dust:0,wind:.2,cover:0},night:0,light:1};let t=0;const run=(s,zone=0)=>{for(let k=0;k<s*20;k++){t+=.05;m.update(.05,t,c,camera,hero,zone,2)}}
+ assert.equal(specks.length,8);run(6);assert(m.mesh.visible&&!m.bow.visible);const day=m.u.hue.value.getHex();c.night=1;c.light=0;run(8);assert(m.mesh.visible&&m.u.hue.value.getHex()!==day,'the day specks stay out at night')
+ c.night=0;c.light=1;c.now.rain=.8;run(8);assert(!m.mesh.visible&&!m.bow.visible,'specks fly in the rain');c.now.rain=0;run(12);assert(m.bow.visible,'no rainbow after rain');run(90);assert(!m.bow.visible,'the rainbow never fades')
+ c.now.rain=.8;run(4);c.now.rain=0;c.light=0;c.night=1;run(12);assert(!m.bow.visible,'a rainbow at night');c.light=1;c.night=0;run(5,3);assert(!m.bow.visible,'a rainbow followed the hero')
+}

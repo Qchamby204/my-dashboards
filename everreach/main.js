@@ -2,7 +2,7 @@ import {FrameBudget,frameGap} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
-import {lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
+import {downfall,lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
@@ -39,6 +39,7 @@ import {audio,castSound} from './audio.js'
 import {Soundscape} from './soundscape.js'
 import {Critters} from './critters.js'
 import {Festival} from './festival.js'
+import {Motes} from './motes.js'
 import {sights,sightID,closePage,notesHTML,noticed,everything} from './fieldnotes.js'
 import {Incidental} from './incidental.js'
 import {setPlaces,LivingWorld} from './townsfolk.js'
@@ -82,12 +83,12 @@ function announce(msg,sub='',ms=2400){
  clearTimeout(noticeTime);banner={msg,sub,ms,at:t};html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 let critters,festival,incidental
 const scape=new Soundscape(),climate=new Climate()
-let showers
+let showers,motes
 // The bridge between the running game and the people who live in it.
 const living=new LivingWorld({get p(){return p},time:()=>t,near:()=>near,zone:zoneAt,hour:()=>climate.hour,night:()=>climate.night,sky:()=>climate.report,calm:()=>t>aggro&&!death,health:()=>st.maxHp,
  unit:a=>unit(a),drop,announce,notify,sound,sting,play:(...a)=>{if(!muted)audio.play(...a)},earn:(xp,gold)=>earn(xp,gold),need:()=>need(p.level),needAt:need,levelOf:i=>levels[i],land:i=>land[i],save,perform:(n,i,x,z,band)=>{if(!muted)audio.perform(n,i,x,z,climate.night>.6,band)},festival:()=>festival,cue:(...a)=>cue(...a),attack:(...a)=>attack(...a),
  dialog:(a,b)=>dialog(a,b,true),button:(a,n,off)=>btn(a,n,'edge',off?'disabled':''),close:()=>closePanel(),loot:o=>loot(o),later:(fn,ms)=>{const h=p;setTimeout(()=>{if(p===h&&ui==='play')fn()},ms)},
- fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend})
+ fieldLevel:i=>cl(p.level,levels[i],levels[i+1]-1),beast:(i,k)=>(kinds[i]+(k===1?1:0))%4,beastName:i=>beasts[i],goods,receive:item=>{p.inventory.push(item);p.collection[item.slot+'-'+item.rarity+'-'+item.tier]={...item};changes=true},befriend,speak:(...a)=>speak(...a)})
 function drop(e){if(!e)return;if(target===e)select(null);if(looting===e)looting=null;e.dead=true;removeUnit(e);const n=entities.indexOf(e);if(n>=0)entities.splice(n,1)}
 function befriend(e,on){
  if(on){friends.push(e);outfit(e,st.maxHp)}else{const n=friends.indexOf(e);if(n>=0)friends.splice(n,1);if(ward===e)ward=null}
@@ -97,7 +98,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1)
 // Three offers for the hero's weakest slots, priced in regular hunts.
 function goods(){
  const weak=slots.slice().sort((a,b)=>(p.gear[a]?.ilvl||0)-(p.gear[b]?.ilvl||0)),base=6*(2+p.level)
- return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
+ return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});const worn=p.gear[slot]?.ilvl||0;if(item.ilvl<=worn)item.ilvl=worn+rarity;return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
 }
 // Interface and reward sounds by name. Combat sounds listen to feel.js.
 function sound(name='tap'){if(!muted)audio.play(name)}
@@ -141,7 +142,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);motes=new Motes(worldScene);critters=new Critters(worldScene,(n,o)=>{if(!muted)audio.play(n,o)},sighted);incidental=new Incidental(worldScene,{play:(n,o)=>{if(!muted)audio.play(n,o)},surface:(x,z)=>scape.surface(x,z)});festival=new Festival(worldScene,(n,o)=>{if(!muted)audio.play(n,o)});for(let i=0;i<8;i++)living.furnish(worldScene,i);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -1132,8 +1133,9 @@ function defeat(){
  death=true;fallTime=t;select(null);sting('fallen');resetInput()
  impacts.length=0
 }
+let lastWords=''
 function defeatedPanel(){
- dialog('Fallen','<p>Keep all your gear and experience. Recover at the nearest town.</p><div class="row">'+btn('revive','Return to town','btn')+(run?btn('replay','Retry encounter'):'')+'</div>')
+ dialog('Fallen',(lastWords?'<p class="tile">'+lastWords+'</p>':'')+'<p>You keep all your gear and experience'+(run?'.':', and recover at the nearest town.')+'</p><div class="row">'+btn('revive','Return to town','btn')+(run?btn('replay','Retry encounter'):'')+'</div>')
 }
 function teleport(i,n=18){
  select(null);p.x=centres[i][0];p.z=centres[i][1]+n;p.angle=Math.PI;camY=height(p.x,p.z);yaw=0;aggro=0;guard=0;death=false;populate();closePanel();checkZone();save()
@@ -1227,12 +1229,17 @@ function move(a,dx,dz){
 const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
 const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
 // The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
+// In a corner they keep to the way they were going, or they would shudder from side to side.
+const brush={side:0,dir:0,end:0}
 function glide(a,dx,dz){
  const open=(x,z)=>free(x,z)&&!solidProp(a,x,z)
  if(open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;return}
- for(const w of [.35,.7,1.05,1.35])for(const side of [1,-1]){
+ const dir=Math.atan2(dx,dz),kept=t<brush.end&&Math.cos(dir-brush.dir)>.95
+ if(!kept){brush.side=0;brush.dir=dir}
+ brush.end=t+.3
+ for(let w=.1;w<1.4;w+=.1)for(const side of brush.side?[brush.side]:[1,-1]){
   const c=Math.cos(w),n=Math.sin(w)*side,k=Math.max(c,.4),x=(dx*c+dz*n)*k,z=(dz*c-dx*n)*k
-  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;return}
+  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;brush.side=side;return}
  }
 }
 const detours=new WeakMap()
@@ -1286,7 +1293,7 @@ function damage(e,n,heavy=false){
  aggro=t+4;if(!amount)return
  if(e?.duel&&p.hp-amount<st.maxHp*.15){living.yielded();return}
  p.hp=Math.max(0,p.hp-amount);tale.hurt();if(!run&&p.hp<st.maxHp/2)bountyEvent(p,{type:'spree',reset:true},here());floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
- if(p.hp<=0)defeat()
+ if(p.hp<=0){lastWords=downfall({e,amount,heavy,level:p.level,max:st.maxHp,flask:p.level>=unlock[4]&&cooldown[4]<=t,flaskName:fight.skill(4).n,foes:near.filter(o=>o.enemy&&o.active&&!o.wait&&!o.dead).length,better:p.inventory.some(i=>i.level<=p.level&&i.ilvl>(p.gear[i.slot]?.ilvl||0)+2)});defeat()}
 }
 function enemyAI(e,dt){
  let d=dist(e,p)
@@ -1501,7 +1508,7 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  const want=e=>dist(e,p)+(e.paws?4:e.folk?1.6:0)-(e===obj?.[2]?4:0)
- looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>want(a)-want(b))[0]
+ looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&!e.duty&&dist(p,e)<4.8).sort((a,b)=>want(a)-want(b))[0]
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
@@ -1564,7 +1571,7 @@ function stepPlay(dt){
   model.position.set(p.x,ground(p.x,p.z),p.z)
   if(chat){const q=p.angle-model.rotation.y;model.rotation.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*9)}
   animateActor(model,false)
-  for(const e of near)if(e.m&&!e.wait&&!e.dead){e.m.position.set(e.x,ground(e.x,e.z),e.z);if(e.m.userData.rig)animateActor(e.m,e.m.userData.stance?.kind==='charge',e.v)}
+  for(const e of near)if(e.m&&!e.wait&&!e.dead){e.m.position.set(e.x,ground(e.x,e.z),e.z);if(e.m.userData.rig)animateActor(e.m,e.m.userData.stance?.kind==='charge',e.v);if(e.folk&&!e.prop)living.pose(e,t,true)}
   if(frame%3===0)uiTick()
   return
  }
@@ -1740,9 +1747,9 @@ function loop(now){
  if(outside){
   climate.update(dt,here(),frame>2);p.clock=climate.hour
   applyLight(climate,camera,model.position,stepWorld.lamps,calm())
-  showers.update(dt,t,climate,camera,p,level)
+  showers.update(dt,t,climate,camera,p,level);motes.update(dt,t,climate,camera,model.position,here(),level)
   if(ui==='play'){incidental.on=true;incidental.update(dt,{x:p.x,z:p.z,wind:climate.report.wind});festival.update(dt,t,climate.report.wind);critters.update(dt,t,{x:p.x,z:p.z,zone:here(),night:climate.night,rain:climate.report.rain,fight:t<aggro,quick:striding,busy:held(),level})}
- }else{applyLight(null);critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false}
+ }else{applyLight(null);critters?.clear();if(incidental)incidental.on=false;showers.mesh.visible=showers.rings.visible=false;motes.hide()}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  model?.userData.castShadowAt?.(t)
  if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0?dist(e,p):99)

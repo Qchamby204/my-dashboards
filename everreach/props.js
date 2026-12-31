@@ -62,3 +62,5 @@ export const lute=()=>build([['ball','#b06a34',0,-.1,0,.34,.42,.17],['ball','#d9
 export const broom=()=>build([['box','#a5713e',0,.1,0,.05,1.5,.05],['cone','#d9b063',0,-.78,0,.36,.42,.2]])
 export const basket=()=>build([['tube','#b98546',0,-.2,.06,.42,.24,.42],...[0,1,2].map(k=>['ball',fruit[k],-.1+k*.1,-.06,.06+(k%2)*.07,.15,.15,.15])])
 export const pack=()=>build([['box','#8a5a34',0,.05,-.32,.62,.72,.34],['tube','#c7a46b',0,.5,-.34,.26,.8,.26,0,0,1.57],['box',brass,.18,.1,-.52,.09,.12,.05]])
+// Split logs to sit on, one for each seat around a fire.
+export const logs=seats=>build(seats.flatMap(([a,r])=>{const x=sin(a)*(r+.06),z=cos(a)*(r+.06);return [['tube','#6a4128',x,.2,z,.42,1.15,.42,0,a,1.5708],['tube','#c99a62',x+.58*cos(a),.2,z-.58*sin(a),.36,.03,.36,0,a,1.5708],['tube','#c99a62',x-.58*cos(a),.2,z+.58*sin(a),.36,.03,.36,0,a,1.5708]]}))
