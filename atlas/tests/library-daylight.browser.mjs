@@ -64,6 +64,11 @@ try{
    const edge=await p.evaluate(()=>({sky:document.querySelector('.ly-sky').getBoundingClientRect().bottom,plank:document.querySelector('#main-content .ly-plank').getBoundingClientRect().top}));
    assert.ok(Math.abs(edge.sky-26-edge.plank)<3,'the plank meets the horizon on '+route);
   }
+  // Topics: every topic card carries a small shelf of its own books; titles run down the spines; the year and Now markers lead the groups.
+  await p.evaluate(h=>{location.hash=h;},'home');await p.waitForFunction(()=>document.querySelectorAll('.topic-card>.ly-mini').length===14);
+  assert.equal(await p.locator('.topic-card').first().locator('.ly-mini i[data-state="done"]').count(),4,'the first topic card shows its four finished books');
+  assert.ok(await p.locator('#main-content .ly-shelf .ly-title').count()>=4,'titles on the spines');
+  assert.deepEqual(await p.locator('#main-content .ly-shelf .ly-mark i').allTextContents(),['2026','Now']);
   await p.evaluate(h=>{location.hash=h;},'understanding');await p.waitForSelector('[data-opening="understanding"]');await p.waitForTimeout(250);
   assert.equal(await p.locator('#main-content .ly-shelf').count(),0,'My understanding has no shelf');
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),KEY),before,'browsing keeps the exact saved records');
