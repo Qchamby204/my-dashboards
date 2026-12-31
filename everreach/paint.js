@@ -67,6 +67,9 @@ const groundCode=`
  float s=dot(sandy,vec3(.28,.56,.16));
  float edge=smoothstep(.10,.92,paintType+(s-m-.205)*.56);
  vec3 textureLight=mix(vec3(1.+(m-.465)*2.60),vec3(1.+(s-.653)*2.55),edge);
+ // Painted colour comes through as well as light and dark, so blades, soil and moss each keep a hue.
+ vec3 turfHue=meadow/max(.12,m)*vec3(1.02,.735,2.6),soilHue=sandy/max(.12,s)*vec3(.80,.985,1.75);
+ textureLight*=mix(mix(vec3(1.),clamp(turfHue,.55,1.6),.42*(1.-frost)*(1.-cinder)),mix(vec3(1.),clamp(soilHue,.6,1.5),.5),edge);
  float grain=texture2D(turf,coords*.032).g;
  float shaft=.86+.18*smoothstep(.28,.64,grain);
  if(worldDetail>.5)shaft*=.93+.115*smoothstep(.13,.64,texture2D(turf,coords*.046+vec2(airTime*.0047,airTime*.0039)).g);
