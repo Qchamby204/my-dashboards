@@ -19,7 +19,7 @@ assert.equal(bodyFor({gear:wear(3)}),'set-winterglass-plate');assert.equal(bodyF
 assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
-assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(0)}),'')
+assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(0)}),'arms-recruit-warrior');assert.equal(armsFor({gear:{}}),'');assert.equal(new Set([0,1,2,3,4,5,6,7,8].map(cls=>armsFor({cls,gear:wear(0)}))).size,9,'every class starts with arms of its own')
 for(let cls=0;cls<9;cls++)for(let tier=1;tier<9;tier++)assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
 for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats')assert.ok(bodies[name+'-w'],name+' for a woman')
 // Every region dresses its people its own way, and one set of hats fits everyone.

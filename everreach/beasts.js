@@ -16,12 +16,12 @@ const FILES={
  Sunscale:{url:'models/sunscale.glb?v=e72bc9fc0991'},
  Cairnmaw:{url:'models/cairnmaw.glb?v=94493032aa95',size:2.36},
  'The Copper Hart':{url:'models/hart.glb?v=b58ef36db62c',size:2.3},
- 'Skeld the Pale':{url:'models/skeld.glb?v=a2f3b8a4a7d9',size:2.2},
+ 'Skeld the Pale':{url:'models/skeld.glb?v=04d61f6c5e7d',size:2.2},
  'Vesper':{url:'models/vesper.glb?v=77c36adb24f9',size:2.2},
  'Aurum':{url:'models/aurum.glb?v=ccf6f44d9cb0',size:2.5},
  'Mother Thorn':{url:'models/thorn.glb?v=1edb4dfd3cdf',size:2.1},
  'The Bellows':{url:'models/bellows.glb?v=ee72ac27c1c6',size:2.35},
- 'Asterion':{url:'models/asterion.glb?v=f22adb700957',size:2.25}
+ 'Asterion':{url:'models/asterion.glb?v=076168ac7f70',size:2.25}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]

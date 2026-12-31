@@ -89,6 +89,16 @@ export const bodies={
  'set-winterglass-plate-w':'models/set-winterglass-plate-w.glb?v=62f9cd91384a',
  'set-winterglass-leather':'models/set-winterglass-leather.glb?v=a23a1c92651e',
  'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=732e4a2b10b6',
+ // Each class sets out with arms of its own.
+ 'arms-recruit-warrior':'models/arms-recruit-warrior.glb?v=b31e75e43952',
+ 'arms-recruit-paladin':'models/arms-recruit-paladin.glb?v=9746da48bb04',
+ 'arms-recruit-hunter':'models/arms-recruit-hunter.glb?v=3f86ead43570',
+ 'arms-recruit-rogue':'models/arms-recruit-rogue.glb?v=4348fd66c5c5',
+ 'arms-recruit-mage':'models/arms-recruit-mage.glb?v=bca9af4966f4',
+ 'arms-recruit-warlock':'models/arms-recruit-warlock.glb?v=85de78d9436e',
+ 'arms-recruit-priest':'models/arms-recruit-priest.glb?v=83de3aaa2096',
+ 'arms-recruit-druid':'models/arms-recruit-druid.glb?v=1a018763ac12',
+ 'arms-recruit-shaman':'models/arms-recruit-shaman.glb?v=4b5439d60046',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
  // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
  'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=18697aee6469',
@@ -168,9 +178,10 @@ export function bodyFor({cls=0,gear={}}){
 
 // The weapons that belong to a set, for the hands that hold them.
 const kinds=['blade','hammer','bow','knives','staff','staff','staff','staff','axe'],armoury=['','wayfarer','copperthorn','winterglass','astral','sunlion','wildroot','cinder','firstlight']
+const callings=['warrior','paladin','hunter','rogue','mage','warlock','priest','druid','shaman']
 export const armsFor=({cls=0,gear={}})=>{
  const tier=gear.weapon?.tier
- return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:''
+ return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:gear.weapon&&callings[cls]?'arms-recruit-'+callings[cls]:''
 }
 
 // A person of the town in the clothes of their trade and region.
