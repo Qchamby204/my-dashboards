@@ -66,11 +66,11 @@ export function openKit(asset){
 const coarse={RoundTiles:.4,RockTrim:.36,Gold:.2,Trim_Metal:.22,Trim_Props:.2,Trim_Cloth:.22,WindowGlass:.3}
 // Landmark skins, whose carved shapes are large.
 const broad={Copper:.26,Moonstone:.26,Hide:.3,Bark:.24,Marble:.24,Scale:.26,Silk:.24,Snow:.24}
-function plain({p,n,i,m},wall){
- const box=coarse[m]||broad[m]||.15
+function plain({p,n,i,m},wall,wide=1){
+ const box=(coarse[m]||broad[m]||.15)*wide,round=coarse[m]||wide>1
  const seen=new Map(),to=new Uint32Array(p.length/3),out=[]
  for(let v=0;v<to.length;v++){
-  const k=v*3,id=Math.round(p[k]/box)+'/'+Math.round(p[k+1]/box)+'/'+Math.round(p[k+2]/box)+(coarse[m]?'':'/'+Math.round(n[k]*.9)+Math.round(n[k+1]*.9)+Math.round(n[k+2]*.9))
+  const k=v*3,id=Math.round(p[k]/box)+'/'+Math.round(p[k+1]/box)+'/'+Math.round(p[k+2]/box)+(round?'':'/'+Math.round(n[k]*.9)+Math.round(n[k+1]*.9)+Math.round(n[k+2]*.9))
   if(!seen.has(id))seen.set(id,v);to[v]=seen.get(id)
  }
  for(let k=0;k<i.length;k+=3){
@@ -99,8 +99,8 @@ export class Joiner{
   const c=this.cell,id=m+'/'+floor(this.x/c)+'/'+floor(this.z/c),spot=floor(this.x/7)+'/'+floor(this.z/7)+fine
   if(!this.piles.has(id))this.piles.set(id,{m,p:[],n:[],u:[],c:[],spots:new Map()})
   const pile=this.piles.get(id)
-  if(!pile.spots.has(spot))pile.spots.set(spot,{fine,x:(floor(this.x/7)+.5)*7,z:(floor(this.z/7)+.5)*7,full:[],light:[]})
-  const s=pile.spots.get(spot);pile.i=s.full;pile.far=s.light;return pile
+  if(!pile.spots.has(spot))pile.spots.set(spot,{fine,x:(floor(this.x/7)+.5)*7,z:(floor(this.z/7)+.5)*7,full:[],light:[],bare:[]})
+  const s=pile.spots.get(spot);pile.i=s.full;pile.far=s.light;pile.bare=s.bare;return pile
  }
  put(name,x=0,y=0,z=0,ry=0,{s=1,rx=0,rz=0,tint,only,skip,shade=1}={}){
   const list=this.kit.parts.get(name);if(!list){console.warn('No part named '+name);return this}
@@ -122,7 +122,9 @@ export class Joiner{
    }
    for(const w of o.u)pile.u.push(w)
    o.far??=plain(o,/^(Wall_|Roof_Front|Corner_Exterior_Wood)/.test(name))
-   for(const [from,to] of [[o.i,pile.i],[max(a,b,c)<2.8?o.far:o.i,pile.far]])for(let k=0;k<from.length;k+=3)flip?to.push(base+from[k],base+from[k+2],base+from[k+1]):to.push(base+from[k],base+from[k+1],base+from[k+2])
+   // The lightest list is for weak phones, and only past the nearest houses.
+   const big=max(a,b,c)>=2.8;if(!big)o.bare??=plain(o,/^(Wall_|Roof_Front|Corner_Exterior_Wood)/.test(name),1.9)
+   for(const [from,to] of [[o.i,pile.i],[big?o.i:o.far,pile.far],[big?o.far:o.bare,pile.bare]])for(let k=0;k<from.length;k+=3)flip?to.push(base+from[k],base+from[k+2],base+from[k+1]):to.push(base+from[k],base+from[k+1],base+from[k+2])
   }
   return this
  }
@@ -141,6 +143,7 @@ export class Joiner{
      pile.c.push(tone.r*s,tone.g*s,tone.b*s)
     }
     if(i){const k=base+i*2;const t=[k-2,k,k-1,k,k+1,k-1];pile.i.push(...t)
+     if(sides<7||i%4===0||i===sides){const w=sides<7?1:i%4||4,b=k-2*w;pile.bare.push(b,k,b+1,k,k+1,b+1)}
      // From afar a round wall needs half as many sides.
      if(sides<7)pile.far.push(...t);else if(i%2===0||i===sides){const b=i%2?k-2:k-4;pile.far.push(b,k,b+1,k,k+1,b+1)}}
    }
@@ -155,7 +158,7 @@ export class Joiner{
    g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(q.n,v=>Math.round(v*127)),3,true))
    g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2))
    g.setAttribute('color',new T.Float32BufferAttribute(q.c,3))
-   const Kind=n>65535?Uint32Array:Uint16Array,spots=[...q.spots.values()].map(s=>({...s,full:Kind.from(s.full),light:Kind.from(s.light),now:null})),room=spots.reduce((a,s)=>a+max(s.full.length,s.light.length),0)
+   const Kind=n>65535?Uint32Array:Uint16Array,span=s=>{let r=0;for(const k of s.full)r=max(r,hypot(q.p[k*3]-s.x,q.p[k*3+2]-s.z));return r},spots=[...q.spots.values()].map(s=>({...s,r:span(s),full:Kind.from(s.full),light:Kind.from(s.light),bare:Kind.from(s.bare),now:null})),room=spots.reduce((a,s)=>a+max(s.full.length,s.light.length,s.bare.length),0)
    const index=new T.BufferAttribute(new Kind(room),1);index.setUsage(T.DynamicDrawUsage);g.setIndex(index)
    g.computeBoundingSphere()
    const m=new T.Mesh(g,this.kit.materials.get(q.m));m.name=q.m;m.matrixAutoUpdate=false
@@ -179,11 +182,14 @@ function fill(m,choose){
 const facing=new T.Vector3()
 export function thin(group,camera,level=1){
  const u=group.userData,at=camera.position,f=camera.getWorldDirection(facing);f.y=0;f.normalize()
- const last=u.last;if(last&&last.level===level&&hypot(at.x-last.x,at.z-last.z)+10*(1-f.x*last.dx-f.z*last.dz)<1.4)return
+ const last=u.last;if(last&&last.level===level&&hypot(at.x-last.x,at.z-last.z)+(level?10:30)*(1-f.x*last.dx-f.z*last.dz)<1.4)return
  u.last={x:at.x,z:at.z,dx:f.x,dz:f.z,level}
+ // Weak phones draw no shadows here, so what is off to the side can go too, with room to turn.
+ const side=level?-1:Math.cos(min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.36))
  const reach=[14,36,60][level],near=[6,15,30][level],close=[4,9,18][level]
  for(const m of group.children)if(m.userData.spots)fill(m,s=>{
-  const x=s.x-at.x,z=s.z-at.z,d=hypot(x,z);if(d>26&&x*f.x+z*f.z<-d*.1)return null
+  const x=s.x-at.x,z=s.z-at.z,d=hypot(x,z);if(d>26&&x*f.x+z*f.z<-d*.1||!level&&d>s.r+4&&x*f.x+z*f.z<d*side-s.r-2)return null
+  if(!level&&!s.fine&&d>24)return s.bare
   return s.fine?d<close?s.full:d<reach?s.light:null:d<near?s.full:s.light})
 }
 // Many copies of a few plants. Near ones are drawn in full and far ones light.

@@ -144,3 +144,9 @@ The menu row "Speed reading" shows frames per second, draws and triangles while 
 Shares of a town view: buildings, trees and props 150,000; grass 60,000; mountains, sea, falls and sky 25,000; the hero 30,000; everyone else 45,000; effects 10,000. Anything behind the camera costs nothing.
 
 Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creature 500 KB, a boss 1 MB. Fetch a region's models only when the hero nears it.
+
+## Keepers' lairs
+
+- `lairs.js` holds the seven lairs past Sunvale, one entry per region: carved parts, where they stand, and the painted court floor. Each town file calls `raiseLair` before `raise`, so a lair shares the town's draws. `gates.js` keeps the collision shapes, lamps and the plain version shown until the town has loaded.
+- Nothing wild stands within 15 metres of a court (region centre +46, -38). `groves.js` leaves the plants out and `world.js` drops their collision and shade. Keep the two together, and never skip a random call there or the whole world moves.
+- `joiner.js` keeps three triangle lists for every piece: full, light, and bare. Bare is drawn only at the lowest quality, more than 24 metres away. At that quality pieces off to the side of the view are left out too.

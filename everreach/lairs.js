@@ -261,9 +261,9 @@ const make={
     const H=[[e*1.5,10.4,z+.4],[e*4.6,10.7,z+.2],[e*7.6,12.2,z+.5],[e*8.8,15.6,z+1],[e*7.4,19.2,z+1.5],[e*6,21,z+1.8]];g.push([horn(H,t=>1.05*(1-t)**.7+.06,0,{rings:26,sides:10}),W,4,'#fffaf0'])
     for(const [i,t] of [.05,.2,.36,.9].entries()){const c=new T.CatmullRomCurve3(H.map(p=>new T.Vector3(...p))),p=c.getPoint(t),d=c.getTangent(t),r=(1.05*(1-t)**.7+.06)*1.06;const q=new T.CylinderGeometry(r*.98,r,.5-.08*i,12,1).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d)).translate(p.x,p.y,p.z);g.push([q,G,3])}
     // Curls of the mane, row on row.
-    for(let r=0;r<4;r++)for(let k=0;k<4;k++)g.push([ball(.52,e*(.55+k*.72+.2*(r%2)),7.4-r*1.35-.2*k,z+1.75-.42*k+.15*r,1,1,.7,7,5),(r+k)%2?G:M,3,(r+k)%2?'#f0c050':'#ffffff'])
+    for(let r=0;r<4;r++)for(let k=0;k<4;k++)g.push([ball(.52,e*(.55+k*.72+.2*(r%2)),7.4-r*1.35-.2*k,z+1.75-.42*k+.15*r,1,1,.7,7,5),W,3,(r+k)%2?'#ffeccc':'#fff8ec'])
    }
-   for(let k=0;k<5;k++)g.push([ball(.5,(k-2)*.7,10.9-.1*abs(k-2),z+1.7,1,.9,.8,7,5),M,3,k%2?'#e8d4b8':'#ffffff'])
+   for(let k=0;k<5;k++)g.push([ball(.5,(k-2)*.7,10.9-.1*abs(k-2),z+1.7,1,.9,.8,7,5),W,3,k%2?'#ffeccc':'#fff8ec'])
    carve(kit,'BullOfMorning',g)
    const s=[[new T.CylinderGeometry(2.7,2.7,.45,32).rotateX(PI/2),D,3],[new T.TorusGeometry(2.75,.3,6,36),G,3]];for(let k=0;k<16;k++){const a=k*TAU/16,l=k%2?1.2:2.1;s.push([slab([[-.34,0],[.34,0],[0,l]],.18,.05).translate(0,3.1,0).rotateZ(a),G,3])}for(let k=0;k<8;k++){const a=k*TAU/8;s.push([slab([[-.2,.55],[0,2.2],[.2,.55],[0,.2]],.12,.03).rotateZ(a).translate(0,0,.27),G,3],[slab([[-.2,.55],[0,2.2],[.2,.55],[0,.2]],.12,.03).rotateZ(a).translate(0,0,-.27),G,3])}carve(kit,'SunDisc',s)
    // Walls of the maze: marble courses under a gold key, broken where somebody forced a way.
