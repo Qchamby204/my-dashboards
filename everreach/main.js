@@ -1,3 +1,4 @@
+import {canCast,fishingGoal,fishingPanel} from './fishing.js'
 import {errand,requestsPanel,requestUse} from './requests.js'
 import {supplies,tradeGoal,tradesPanel,pelt,dose,ration,recipes} from './trades.js'
 import {FrameBudget,frameGap} from './performance.js'
@@ -670,6 +671,7 @@ function nextTask(i=here()){
  const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait&&!b.event)
  const nearest=arr=>arr.sort((a,b)=>dist(p,a)-dist(p,b))[0]
  const trade=!run&&tradeGoal(p,i,a,nearest);if(trade)return trade
+ const pool=!run&&fishingGoal(p);if(pool)return pool
  const request=!run&&errand(p,entities);if(request)return request
  const q=contract(p,i)
  const hunt=p.trackBounty&&!p.trackSide&&bounties(p,i).find(b=>b.type===p.trackBounty)
@@ -1518,6 +1520,7 @@ function uiTick(){
  const want=e=>dist(e,p)+(e.paws?4:e.folk?1.6:0)-(e===obj?.[2]?4:0)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&!e.duty&&dist(p,e)<4.8).sort((a,b)=>want(a)-want(b))[0]
  if(!run)looting=requestUse(p,entities,()=>openPanel('Requests'))||looting
+ if(!run&&canCast(p,here())&&(!looting||fishingGoal(p)))looting={x:p.x,z:p.z,prompt:'Fish here',use:()=>openPanel('Fishing')}
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
@@ -1850,7 +1853,7 @@ function openPanel(tab,node){
  offer=null
  const points=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
  const tabs=['Gear','Talents','Sets','Journal','Journey','Map','Menu']
- html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
+ html('#panel','<section class="sheet"><div id="nav"><div class="tabs">'+tabs.map(a=>btn(a,(a==='Journey'?'Challenges':a)+(a==='Talents'&&points>0?'<i class="count" aria-label="'+points+' to spend">'+points+'</i>':''),a===tab||a==='Menu'&&['Notes','Trades','Requests','Fishing'].includes(tab)?'active':'',a===tab?'aria-current="page"':'')).join('')+'</div>'+ico('close','close','Back to game')+'</div><div id="pane"></div></section>')
  $('#nav .active').scrollIntoView({block:'nearest',inline:'nearest'})
  let pane=$('#pane')
  if(['Gear','Talents','Sets'].includes(tab)){
@@ -1862,11 +1865,12 @@ function openPanel(tab,node){
  }else if(tab==='Map'){
   pane.innerHTML=mapHTML();pane.onclick=e=>{let region=e.target.closest('[data-place]');if(region){selectedMap=+region.dataset.place;openPanel('Map')}}
  }else if(tab==='Journal')pane.innerHTML=journal()
+ else if(tab==='Fishing')disposePanel=fishingPanel({p,pane,i:here(),climate,run,save,close:closePanel})
  else if(tab==='Requests')disposePanel=requestsPanel({p,pane,i:here(),entities,run,earn,save,close:closePanel})
  else if(tab==='Trades')disposePanel=tradesPanel({p,pane,node,run,save,refresh:refreshUI,close:closePanel,retire:e=>{e.wait=t+45;updateNear()}})
  else if(tab==='Notes')pane.innerHTML=notesHTML(p,here())
  else{
-  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+(p.trial?'':btn('Notes','Field notes · '+noticed(p)+'/'+everything)) +btn('Trades','Trades')+btn('Requests','Local requests')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
+  pane.innerHTML='<div class="split"><div class="flow"><div class="row"><span class="portrait" style="'+portrait(p.cls)+'"></span><div><h2>'+p.name+'</h2><small>Level '+p.level+' · '+specs[p.cls][p.spec]+' '+classes[p.cls]+'</small></div></div><p>'+p.kills+(p.kills===1?' foe':' foes')+' defeated · '+p.completed.length+'/8 shards · '+(p.deeds?p.deeds+(p.deeds===1?' road deed · ':' road deeds · '):'')+(p.met?.length?p.met.length+(p.met.length===1?' person met · ':' people met · '):'')+(p.pets?.length?p.pets.length+' of 8 pets greeted · ':'')+Math.floor(p.played/60)+' minutes played</p><div class="row">'+btn('home','Save and exit','btn')+(p.trial?'':btn('Notes','Field notes · '+noticed(p)+'/'+everything)) +btn('Trades','Trades')+btn('Requests','Local requests')+btn('Fishing','Fishing')+btn('help','How to play')+'</div><div class="settings">'+setting('sound','Sound',muted?'Off':'On')+setting('quality','Graphics',['Low','Balanced','High'][quality])+(p.level<60?setting('speed','XP pace',p.fast?'Fast · 4×':'Classic · 1×'):'')+optionButtons()+(doc.documentElement.requestFullscreen?setting('full','Full screen',doc.fullscreenElement?'On':'Off'):'')+'</div><div class="mixer">'+[['music','Music'],['ambience','World'],['effects','Effects']].map(([k,n])=>'<label><span>'+n+'</span><input type="range" min="0" max="100" value="'+Math.round(audio.mix[k]*100)+'" data-mix="'+k+'" aria-label="'+n+' volume"></label>').join('')+'</div><p>'+(persist?'This hero saves automatically on this device. Browsers can clear saves they think are unused, so keep a backup.':'Saves are not working in this browser. Back up your heroes before you close it.')+'</p><div class="row">'+btn('backup','Back up heroes')+'</div><p>'+kitOf(p).how+'</p><small>Adaptive graphics · '+(budget.fps?budget.fps+' FPS · ':'')+world.width+' × '+world.height+' · '+(renderer instanceof SoftwareRenderer?'Software':'WebGL')+'</small></div><div class="list">'+skillNames(p).map((n,j)=>'<div class="tile"><span class="menuIcon" style="'+skillArt(p,j)+'"></span><b>'+n+(j===0||j===4?'':'<small>'+priceText(p,j,fight.m)+'</small>')+'</b><small>'+(j?describe(p,j,fight.m):'Strikes your target for as long as you are close enough.')+(unlock[j]>p.level?' Unlocks at level '+unlock[j]+'.':'')+'</small></div>').join('')+'</div></div>'
  }
  $('#panel').setAttribute('aria-label',tab==='Journey'?'Challenges':tab)
  if(again)[pane,...pane.querySelectorAll('.flow,.list')].forEach((e,i)=>e.scrollTop=scrolls[i]||0)
@@ -1973,7 +1977,7 @@ doc.addEventListener('click',e=>{
   case 'order':plan=nextPlan(plan);notify(plan+'. '+plans[plan].say,3200);break
   case 'Journal':openPanel(run||p.trial&&b.id==='objective'&&!p.trackSide?'Journey':'Journal');break
   case 'Journey':if(selectedMode==='Vault'&&!run)selectedMode='Dungeon';openPanel('Journey');break
-  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Menu':openPanel(a);break
+  case 'Gear':case 'Talents':case 'Sets':case 'Notes':case 'Trades':case 'Requests':case 'Fishing':case 'Menu':openPanel(a);break
   case 'mode':selectedMode=n;openPanel('Journey');break
   case 'travel':if(!run&&(p.zones.includes(selectedMap)||p.level>=levels[selectedMap]))teleport(selectedMap);break
   case 'solo':case 'party':launch(selectedMode,a==='solo'||selectedMode==='Tower');break

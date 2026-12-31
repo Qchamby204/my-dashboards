@@ -32,11 +32,12 @@ export function dispatch({p,entities,i,earn},id,n){
  const branch=choice(p,n),here=closeTo(p,errand(p,entities)?.[2])
  if(id==='accept'&&!branch){
   if(p.trades)p.trades.track=''
+  if(p.fishing)p.fishing.track=null
   s.active=n
   return 'go'
  }
  if(id==='stop'&&s.active===n){s.active=-1;return 'stop'}
- if(id==='return'&&branch&&!s.visits[n]){s.active=n;return 'go'}
+ if(id==='return'&&branch&&!s.visits[n]){if(p.fishing)p.fishing.track=null;s.active=n;return 'go'}
  if(s.active===n&&here){
   if(!branch&&['0','1'].includes(id)){s.answers[n]=Number(id);return 'go'}
   if(branch&&id==='hear'&&!s.visits[n]){
