@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {makeHero} from './models.js';
 import {SoftwareRenderer} from './software.js';
+import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
 
 // The collection holds one copy of each appearance. Equipment and inventory hold distinct rolls.
 export const classes=['Warrior','Paladin','Hunter','Rogue','Mage','Warlock','Priest','Druid','Shaman'];
@@ -38,7 +39,7 @@ function make(p,{level=p.level,tier=0,rarity,slot}={}){
 export {make as roll};
 export function initGear(p){
   p.gear={}; p.inventory=[]; p.transmog={};p.collection={};
-  p.maxTier=1;p.talents=Array(8).fill(0);p.spec=p.spec||0;
+  p.maxTier=1;p.talents=Array(13).fill(0);p.talentBook=2;p.spec=p.spec||0;
   const trial=p.level===60;
   for(const slot of trial?slots:['chest','legs','feet','weapon'])p.gear[slot]=make(p,{slot,rarity:trial?2:0});
   return p;
@@ -70,26 +71,6 @@ const legends=[
  ['The Silent Twins',[.05,0,0,.06,.08]],['Dawn Engine',[.12,0,0,.06]],['Mouth of the Void',[.14,.08]],
  ['Beacon of Mercy',[0,.18,0,.08]],['The Oldest Bough',[.06,.14,0,0,.06]],['Storm Divider',[.08,0,0,.05,.06]]
 ];
-const paths=[
- [['Iron wall',1],['Red frenzy',0]],[['First dawn',2],['Reckoning',0]],[['Pack bond',1],['Hawk eye',4]],
- [['Ambush',4],['Quicksteel',3]],[['Flash fire',0],['Frost veil',2]],[['Blood pact',1],['Evil eye',4]],
- [['Grace',3],['Eventide',0]],[['Bear heart',1],['Leaf armour',2]],[['Storm rush',3],['Earth skin',2]]
-];
-function focus(p){
-  const [name,k]=paths[p.cls][p.spec];
-  return {name,k,passive:[0,0,0,0,0].map((_,i)=>i===k?[.07,.12,.045,.05,.05][k]:0)}
-}
-function tree(p){
-  const {name,k}=focus(p);
-  return [
-    ['Might',[.020]],['Endurance',[0,.03]],['Quick hands',[0,0,0,.012]],
-    ['Precision',[0,0,0,0,.018]],['Fortitude',[0,.015,.009]],['Momentum',[.01,0,0,.008]],
-    [name,[0,0,0,0,0].map((_,i)=>i===k?[.035,.05,.015,.018,.02][k]:0)],
-    ['Last light',[.012,.015,0,0,.008]]
-  ]
-}
-const earned=p=>Math.floor(p.level/2);
-const spent=p=>p.talents.reduce((a,b)=>a+b,0);
 export function stats(p){
   let armor=0,weapon=0;
   const a=[0,0,0,0,0];
@@ -99,8 +80,8 @@ export function stats(p){
     else weapon=i.ilvl;
     if(i.rarity===4)add(legends[p.cls][1]);
   }
-  add(focus(p).passive);
-  tree(p).forEach(([,v],i)=>add(v,p.talents[i]));
+  const {m}=gather(p);
+  add([m.pow||0,m.hp||0,m.def||0,m.haste||0,m.crit||0]);
   for(let t=1;t<=8;t++){
     const n=countTier(p,t);
     if(n>=2)sets(p,t).forEach((v,j)=>{if(n>=2*j+2)add(v)});
@@ -145,7 +126,8 @@ const glyph=(p,i,s)=>{
   const art=i?'<i style="'+sprite(tile)+';--turn:'+hue+'deg"></i>':ico(s);
   return '<span class="g-icon'+(i?'':' g-empty')+'" style="--tone:'+(i?rareColour[i.rarity]:'#7f97a9')+'">'+art+'</span>'
 };
-const talentGlyph=i=>'<span class="g-icon g-skill"><i style="'+sprite(i)+'"></i></span>';
+const talentGlyph=(i,hue=0)=>'<span class="g-icon g-skill"><i style="'+sprite(i)+(hue?';filter:hue-rotate('+hue+'deg)':'')+'"></i></span>';
+const abilityGlyph=(p,k)=>'<span class="g-icon g-skill"><i style="'+skillArt(p,k).replaceAll('"','')+'"></i></span>';
 const classGlyph=p=>'<span class="g-icon g-face"><i style="'+sprite(p.cls,3)+'"></i></span>';
 const meter=(v,n=8)=>'<span class="g-meter" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i'+(i<v?' class="on"':'')+'></i>').join('')+'</span>';
 // Only re-render a still when its equipment or angle changes. The parked
@@ -212,7 +194,7 @@ export function gearPanel(el,p,tab,onChange){
   const root=document.createElement('div');
   root.className='gear g-'+tab.toLowerCase(); el.replaceChildren(root);
   const pose={yaw:-.32};
-  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.maxTier,confirm='',filter='';
+  let bag=!!p.inventory.length,slot='weapon',sel=p.inventory.length-1,appearance=false,tier=p.maxTier,confirm='',filter='',book=false;
   const listed=()=>p.inventory.map((i,j)=>({i,j})).filter(({i})=>!filter||i.slot===filter).reverse();
   const spare=i=>i.rarity<2&&i.ilvl<=(p.gear[i.slot]?.ilvl||0);
   const pageSize=30;
@@ -305,20 +287,34 @@ export function gearPanel(el,p,tab,onChange){
     return pane(left,right);
   }
   function showTalents(){
-    const used=spent(p),left=earned(p)-used;
+    const used=spent(p),left=earned(p)-used,{kit,m}=gather(p);
     const a='<div class="g-tools">'+classGlyph(p)+'<h4>'+classes[p.cls]+'</h4><strong>'+left+' '+(left===1?'point':'points')+' left</strong></div>'+
-      specs[p.cls].map((name,k)=>button('spec:'+k,talentGlyph([[9,0],[6,1],[7,2],[13,3],[4,15],[5,13],[6,13],[7,14],[8,9]][p.cls][k])+'<span class="g-txt"><strong>'+(confirm==='spec:'+k?'Confirm '+name+'?':name)+'</strong><small>'+desc(focus({...p,spec:k}).passive)+'</small></span>'+(p.spec===k?ico('check'):''),'g-row '+(p.spec===k?'active':''))).join('')+
-      '<p>Earn a point every two levels. Changing paths returns all spent points.</p>'+
-      button('reset',confirm==='reset'?'Confirm reset':'Reset '+used+' points','',!used)+
+      specs[p.cls].map((name,k)=>{const o=kitOf({...p,spec:k});return button('spec:'+k,abilityGlyph({...p,spec:k},5)+'<span class="g-txt"><strong>'+(confirm==='spec:'+k?'Confirm '+name+'?':name)+'</strong><small>'+o.res.name+' · '+o.how+'</small></span>'+(p.spec===k?ico('check'):''),'g-row g-spec '+(p.spec===k?'active':''))}).join('')+
+      '<div class="g-actions">'+button('book',book?'Show talents':'Show abilities','primary')+button('reset',confirm==='reset'?'Confirm reset':'Reset '+used+' points','',!used)+'</div>'+
+      '<p>Earn a point every two levels. Changing specialization returns all spent points.</p>'+
       '<div class="g-stats">'+field(stats(p))+'</div>';
-    let b='<div class="g-tools"><h4>'+specs[p.cls][p.spec]+' talents</h4><small>Per rank</small></div><div class="g-tree">';
-    tree(p).forEach(([name,fx],i)=>{
-      const need=i<3?0:i<6?5:15,rank=p.talents[i],locked=used<need;
-      if(i===3||i===6)b+='</div><div class="g-rule '+(!locked?'g-open':'')+'">'+ico(locked?'lock':'star')+(locked?'Spend '+(need-used)+' more '+(need-used===1?'point':'points'):i===3?'Advanced':'Mastery')+'</div><div class="g-tree">';
-      const tile=[0,10,11,2,9,8,p.cls,12][i];
-      b+=button('point:'+i,'<span class="g-node-icon">'+talentGlyph(tile)+'<b>'+rank+'/5</b></span><strong>'+name+'</strong><small>'+desc(fx)+'</small>'+meter(rank,5),'g-node '+(rank?'learned ':'')+(locked?'g-locked':''),!left||locked||rank===5);
-    });
-    return pane(a,b+'</div>')
+    if(book){
+      const item=(l,icon,name,text,price)=>'<div class="g-row g-detail g-ability'+(p.level<l?' g-locked':'')+'">'+icon+'<span class="g-txt"><strong>'+name+'</strong><small>'+(p.level<l?'Level '+l+(price?' · ':''):'')+(price||'')+'</small><small>'+text+'</small></span></div>';
+      const list=[1,2,3,5,6,7].map(k=>{const s=skillOf(kit,k);return [slotLevel[k],abilityGlyph(p,k),s.n,(s.t?s.t+' ':'')+describe(p,k,m),priceText(p,k,m)]});
+      kit.tech.forEach((t,i)=>list.push([techLevel[i],'<span class="g-icon g-tech">'+ico('star')+'</span>',t[0],t[1],'Technique']));
+      list.sort((x,y)=>x[0]-y[0]);
+      const next=list.find(x=>x[0]>p.level);
+      return pane(a,'<div class="g-tools"><h4>'+specs[p.cls][p.spec]+' abilities</h4>'+(next?'<small>Next at level '+next[0]+'</small>':'<small>All learned</small>')+'</div>'+list.map(x=>item(...x)).join(''));
+    }
+    let b='<div class="g-tools"><h4>'+specs[p.cls][p.spec]+' talents</h4><small>'+used+' of '+earned(p)+' spent</small></div>';
+    for(let row=0;row<5;row++){
+      const ids=kit.talents.map((_,i)=>i).filter(i=>talentState(p,i).row===row),first=talentState(p,ids[0]);
+      if(row)b+='<div class="g-rule '+(first.need?'':'g-open')+'">'+ico(first.need?'lock':'star')+(first.need?'Spend '+first.need+' more '+(first.need===1?'point':'points'):['','Craft','Path','Mastery','Legacy'][row])+'</div>';
+      b+='<div class="g-tree g-row'+row+'">';
+      for(const i of ids){
+        const [name,tile,text]=kit.talents[i],s=talentState(p,i),pair=(i===6||i===9);
+        b+=(pair?'<div class="g-choice"><span>Choose one</span>':'')+
+          button('point:'+i,'<span class="g-node-icon">'+talentGlyph(tile)+'<b>'+s.rank+'/'+s.max+'</b></span><strong>'+name+'</strong><small>'+talentText(text,s.rank)+(s.rank&&s.rank<s.max&&/\{/.test(text)?' <em>Next: '+talentText(text,s.rank+1).match(/[\d.]+/)[0]+'</em>':'')+'</small>'+(s.max>1?meter(s.rank,s.max):''),
+          'g-node '+(s.rank?'learned ':'')+(s.need||s.rival?'g-locked':''),!s.open)+(i===7||i===10?'</div>':'');
+      }
+      b+='</div>';
+    }
+    return pane(a,b)
   }
   function draw(save=false,keep=true){
     const scroll=[...root.children].map(e=>e.scrollTop);
@@ -384,8 +380,9 @@ export function gearPanel(el,p,tab,onChange){
           else next=action;
         }
         break;
+      case 'book':book=!book;break;
       case 'reset':if(confirm==='reset'){p.talents.fill(0);save=true}else next='reset';break;
-      case 'point':p.talents[+arg]++;save=keep=true;break;
+      case 'point':if(talentState(p,+arg).open){p.talents[+arg]++;save=keep=true}break;
     }
     confirm=next;draw(save,keep);
     if(['equip','inspect','bag','worn','page'].includes(cmd)||(['buy','sell','clear'].includes(cmd)&&save))markProgress();

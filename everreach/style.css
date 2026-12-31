@@ -68,6 +68,7 @@ h1{font-size:min(6.55vw,125px);line-height:1.1;letter-spacing:-.045em;text-trans
 .tile,.pick,.seg{background:linear-gradient(100deg,#1b344985,#0d1c2fb0);border:1px solid #7492a63d;border-radius:6px;padding:10px 12px;text-align:left;font-size:14px}
 .tile b,.pick b{display:block;font-size:16px}
 .tile small,.pick small{display:block;font-size:13px;line-height:1.45}
+.tile:has(.menuIcon)>*{overflow:hidden}
 .tile svg{color:var(--gold)}
 .tile .eyebrow{margin-bottom:4px}
 .tile p,.flow p{color:#d1deea;line-height:1.55;font-size:15px}
@@ -200,7 +201,7 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 #start .plain{min-height:44px;padding:4px;font:600 14px Inter,sans-serif;letter-spacing:0;color:#ffecba;text-shadow:0 1px 4px #000;text-decoration:underline;text-underline-offset:4px}
 
 .mixer{display:grid;gap:4px;margin:8px 0}.mixer label{display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:36px;font-weight:600}.mixer input{width:100%;height:32px;accent-color:#e9b84f}
-#dodge{position:absolute;right:calc(var(--R) + var(--ab)*2.62);bottom:calc(var(--B) + 20px + var(--ab)*1.16);width:calc(var(--ab)*.88);height:calc(var(--ab)*.88);border-radius:50%;border:2px solid #9fb9c9;background:radial-gradient(circle at 40% 30%,#2c475c,#0c1826);color:#e3f4ff;display:grid;place-items:center;box-shadow:0 3px 8px #000a,0 0 0 3px #120c09;touch-action:manipulation;overflow:hidden}
+#dodge{position:absolute;right:calc(var(--R) + var(--ab)*3.56);bottom:calc(var(--B) + 20px + var(--ab)*1.02);width:calc(var(--ab)*.88);height:calc(var(--ab)*.88);border-radius:50%;border:2px solid #9fb9c9;background:radial-gradient(circle at 40% 30%,#2c475c,#0c1826);color:#e3f4ff;display:grid;place-items:center;box-shadow:0 3px 8px #000a,0 0 0 3px #120c09;touch-action:manipulation;overflow:hidden}
 #dodge svg{width:62%;height:62%;position:relative}
 #dodge:after{content:'';position:absolute;inset:0;border-radius:50%;opacity:0}
 #dodge.resting:after{opacity:1;background:conic-gradient(#030a18cc var(--angle),#0000 0)}

@@ -1,3 +1,4 @@
+import {kitOf,skillOf,slotLevel} from './kit.js'
 export const land=['Sunvale','Copperwood','Frostmere','Starfall','Goldsteppe','Thornwild','Ashen Rift','Dawnspire']
 export const levels=[1,8,16,23,31,38,46,53,61]
 export const ruins=['The Root Cellar','The Red Kilns','Stillwater Vault','Observatory of Glass','The Gilded Well','Briar Court','Furnace Below','Crown of Morning']
@@ -27,19 +28,11 @@ export const closing=[
 'The keepers split the sun to starve the shadow inside it. As the eighth light rises, the shadow takes flight. Its tracks lead back to Sunvale.']
 export const finds=['Courier seals','Copper scales','Ice bells','Lens fragments','Driver badges','Thorn keys','Fire opals','Solar prisms']
 export const classesInfo=['Heavy melee · Iron defence','Holy melee · Healing light','Long range · Beast ally','Fast melee · Critical strikes','Long range · Elemental magic','Long range · Life drain','Long range · Healing magic','Melee or ranged · Nature','Mid range · Chain lightning']
-export const skills=[['Cleave','Hammerfall','Iron Wall'],['Sunstrike','Judgement','Dawn Ward'],['Quickshot','Volley','Wild Bond'],['Twin Cut','Ambush','Vanish'],['Firebolt','Inferno','Ice Shell'],['Hex','Soul Rift','Blood Pact'],['Smite','Starfall','Grace'],['Rend','Bramble','Regrowth'],['Spark','Chain Bolt','Earthskin']]
 export const roles=['Tank','Tank','Damage','Damage','Damage','Damage','Healer','Damage','Damage']
-export const tips=['Strike twice as hard with the first skill. Hammerfall stuns nearby foes.','Each holy strike recovers health. Dawn Ward restores health and blocks damage.','A wolf fights at your side. Volley hits a group from range.','Your quick basic attacks build up to an extra strike against wounded targets.','Choose fire for burning damage or ice to slow a pursuit.','A familiar joins the Binder. The Hexer steals health with every hit.','Grace restores health. Dusk turns a portion of your damage into health.','Wildheart fights in close. Grove casts from range and restores health.','Chain Bolt jumps to nearby enemies. Earthward extends your shield.']
 export const powers=['#f47848','#fff09d','#8cff68','#c37aff','#ff913c','#c167ff','#ffedaf','#57f1a7','#83dfff']
 export const arenaModes=['Dungeon','Heroic','Tower','Raid','Battleground']
-export const unlock=[1,1,3,5,1]
-export const cd=[0,3,8,17,28]
-export function skillNames(p){
- let s=skills[p.cls].slice();if(p.spec&&p.cls===4)s=['Ice Lance','Blizzard','Ice Shell']
- if(p.spec&&p.cls===7)s[0]='Seedburst'
- if(p.spec&&p.cls===6)s[0]='Shadow Bolt'
- return ['Attack',...s,'Potion']
-}
+export const unlock=slotLevel
+export const skillNames=p=>[0,1,2,3,4,5,6,7].map(k=>skillOf(kitOf(p),k).n)
 export const pace=l=>1+11*(1-Math.exp(-Math.max(0,l-2)/18))
 export const need=l=>Math.round((90+15*l+.68*l*l)*pace(l))
 export const xpKill=l=>Math.round(22+1.7*l)
@@ -59,3 +52,7 @@ play:'M7 4l12 8-12 8z',
 }
 export const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyph[n]+'"/></svg>'
 export const portrait=i=>'background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%'
+
+// Health of an ordinary enemy. A fair fight runs about three seconds at level 1 and six to eight later,
+// long enough for a class's resource, skills and defences to matter.
+export const foeHp=l=>(40+9*l+l*l*.068)*(1.45+3.15*(1-Math.exp(-(l-1)/11)))
