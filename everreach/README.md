@@ -38,7 +38,7 @@ The journal lists three bounties for the region you are in. Every third one earn
 
 ## A world with its own hours
 
-A day lasts 24 minutes. Smiths and stallholders open in the morning, a bard plays near the bench from late afternoon, and most people go indoors in a storm. Speak to everyone in a town for a reward. Marlo the Pedlar walks a circuit of all eight towns with three offers for your weakest slots. Six adventurers travel the roads, and one can join you for seven minutes at a time. From level 3, trouble finds the roads: a caravan ambush, a fallen star, a lost traveller, a frenzied beast, a wandering light or a friendly duel.
+A day lasts 24 minutes. Smiths and stallholders open in the morning, a bard plays near the bench from late afternoon, and most people go indoors in a storm. Speak to everyone in a town for a reward. Marlo the Pedlar walks a circuit of all eight towns with three offers for your weakest slots. Two guarded carts keep the towns supplied. Six adventurers travel the roads, and one can join you for seven minutes at a time. Townsfolk change their tune once you finish their region's story. From level 3, trouble finds the roads: a caravan ambush, a fallen star, a lost traveller, a frenzied beast, a wandering light, an outnumbered adventurer or a friendly duel.
 
 Each region has its own music, wildlife and weather. **Menu** has separate volume sliders for music, ambience and effects.
 

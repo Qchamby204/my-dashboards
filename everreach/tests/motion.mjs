@@ -154,3 +154,30 @@ console.log('Motion passed for 9 classes and 5 creature types at both detail lev
   }
   console.log('Three distinct blows for every class')
 }
+{
+  // Habits and cheers start, end and give way to a blow without a jump.
+  for(let cls=0;cls<9;cls++)for(const simple of [false,true]){
+    const m=makeHero({race:0,cls,simple}),f=m.userData.rig;m.userData.idles=true
+    const now=()=>{const out=[];f.rig.traverse(n=>n.isGroup&&out.push(n.quaternion.clone()));return out},seen=new Set()
+    let last,t=20,widest=0
+    const step=(phase=0,move=false)=>{t+=1/60;pose(m,t,move,phase,phase?0:-1);const a=now();if(last)widest=Math.max(widest,...a.map((q,i)=>q.angleTo(last[i])));last=a;if(f.rest?.kind)seen.add(f.rest.kind)}
+    // The same two blows from plain rest set how fast a joint may turn.
+    m.userData.idles=false;for(let i=0;i<30;i++)step()
+    for(let i=1;i<24;i++)step(i/24);for(let i=0;i<30;i++)step();for(let i=1;i<=40;i++)step(i/40)
+    const fastest=widest;widest=0;m.userData.idles=true
+    for(let i=0;i<60*48;i++)step()
+    assert.deepEqual([...seen].sort(),['gaze','heft','stretch'],'every habit is seen')
+    // Asked for while the winning blow is still swinging, the cheer waits for it.
+    m.userData.gesture={kind:'triumph',start:t+.2,length:1.9}
+    for(let i=1;i<24;i++)step(i/24)
+    let peak=0;for(let i=0;i<30;i++){step();peak=Math.max(peak,f.rest.w)}
+    assert.ok(peak>.9,'cheer follows the blow')
+    // Then it is cut short by another.
+    for(let i=1;i<=40;i++)step(i/40)
+    for(let i=0;i<60;i++)step(0,true)
+    assert.ok(!f.rest.kind,'walking off ends it')
+    assert.ok(widest<Math.max(.82,fastest*1.02),`class ${cls} jumps ${widest} against ${fastest}`)
+    m.userData.ready=true;seen.clear();for(let i=0;i<60*15;i++)step();assert.equal(seen.size,0,'no habits on guard')
+  }
+  console.log('Habits and cheers passed')
+}
