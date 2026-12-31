@@ -70,7 +70,7 @@ export function makeSea(scene,height,level=.095){
 const pour=[['#0c5f86','#2fb4cf','#effdff',0,1],['#1e6a62','#58b79b','#f3fff0',0,1],['#5b93b4','#a9dcea','#ffffff',0,.16],['#4a2f96','#9a78e6','#f3e6ff',.35,.8],['#11696c','#3cbdb6','#fbfff0',0,1],['#0f6a55','#35b592','#efffe9',0,1],['#5c1206','#ff5a12','#ffe07a',1,.34],['#a8741e','#f2c552','#fffbe4',.45,.8]]
 const lin=h=>new T.Color(h)
 export function makeFalls(scene,springs){
- const at=[],uv=[],deep=[],body=[],froth=[],how=[],index=[];let n=0
+ let at=[],uv=[],deep=[],body=[],froth=[],how=[],index=[],n=0;const pieces=[]
  const put=(p,a,k,c)=>{at.push(...p);uv.push(a[0],a[1]);deep.push(...c[0]);body.push(...c[1]);froth.push(...c[2]);how.push(...k);return n++}
  springs.forEach(({x,y,z,lip},k)=>{
   const [A,B,C,glow,speed]=pour[k],c=[A,B,C].map(h=>lin(h).toArray()),cz=z-7.23,drop=y+.5-lip
@@ -85,11 +85,12 @@ export function makeFalls(scene,springs){
   }
   // Spray hangs over the plunge.
   for(let q=0;q<7;q++){const a=q*2.4,p=[x+1.5*sin(a),lip+.35+.5*(q%3)*.5,z+.2+1.0*cos(a)],v=[[-1,-1],[1,-1],[1,1],[-1,1]].map(e=>put(p,e,[4+q*.01,glow,speed,1.5+.5*(q%3)],c));index.push(v[0],v[1],v[2],v[0],v[2],v[3])}
+  const g=new T.BufferGeometry();g.setIndex(index)
+  for(const [name,list,size] of [['position',at,3],['uv',uv,2],['deep',deep,3],['body',body,3],['froth',froth,3],['how',how,4]])g.setAttribute(name,new T.Float32BufferAttribute(list,size))
+  pieces.push([g,x,z]);at=[];uv=[];deep=[];body=[];froth=[];how=[];index=[];n=0
  })
- const g=new T.BufferGeometry();g.setIndex(index)
- for(const [name,list,size] of [['position',at,3],['uv',uv,2],['deep',deep,3],['body',body,3],['froth',froth,3],['how',how,4]])g.setAttribute(name,new T.Float32BufferAttribute(list,size))
  const u={clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint},nightGlow,strokes:{value:paintTile()}}
- const falls=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:T.DoubleSide,
+ const paint=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:`attribute vec3 deep,body,froth;attribute vec4 how;varying vec3 vd,vb,vf,at;varying vec4 vh;varying vec2 st;uniform float clock;
   void main(){
    vd=deep;vb=body;vf=froth;vh=how;st=uv;vec4 p=vec4(position,1.);
@@ -130,7 +131,7 @@ export function makeFalls(scene,springs){
    ${haze}
    gl_FragColor=vec4(c,alpha);
    #include <colorspace_fragment>
-  }`}))
- falls.renderOrder=1;falls.name='falls';scene.add(falls)
- return time=>{u.clock.value=time}
+  }`})
+ const falls=pieces.map(([g,x,z])=>{const m=new T.Mesh(g,paint);m.renderOrder=1;m.name='falls';scene.add(m);return [m,x,z]})
+ return (time,x,z)=>{u.clock.value=time;for(const [m,a,b] of falls)m.visible=hypot(a-x,b-z)<170}
 }
