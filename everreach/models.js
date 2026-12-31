@@ -215,8 +215,12 @@ function part(parent,name,x=0,y=0,z=0){
       indices.push(a,b,c,a,c,d);
     }
   }
+  // An enchantment is a hue number carried in the last finish channel.
+  let magic=0;
+  function enchant(k){magic=k}
   function finish(){
     if(!xyz.length)return;
+    if(magic)for(let i=3;i<finishes.length;i+=4)finishes[i]=255-20*magic;
     // Taper armour toward the waist and ankle without stretching weapon grips.
     if(name==='torso'||name==='shin'||name==='boot'||name==='leg'){
       const heavy=[0,1,8].includes(parent.userData.cls);
@@ -240,7 +244,7 @@ function part(parent,name,x=0,y=0,z=0){
   // Name the vertices a builder adds, so that a face can move them later.
   const marks=[];
   function mark(kind,side,build){const from=xyz.length/3;build();marks.push([kind,side,from,xyz.length/3])}
-  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch,mark,marks};
+  return {node,solid,loft,oval,beam,spike,gem,finish,tri,sweep,clothPanel,patch,mark,marks,enchant};
 }
 // Plate for the front line, hide for scouts, woven cloth for casters.
 const cut=[METAL,METAL,HIDE,HIDE,CLOTH,CLOTH,CLOTH,HIDE,[.5,0,.1]];
@@ -730,6 +734,7 @@ function weapon(parent,cls,gear,s,simple){
     const y=[.29,.626,.334,.272,1.04,1.02,1.04,1.04,.626][cls];
     const z=[.126,.236,.081,.123,.132,.141,.138,.133,.112][cls];
     const rank=legendary?4:Math.max(2,r);
+    p.enchant(t||[0,0,3,4,5][r]||5);
     lightKnot(p.node,rank,0,y,z);
     if(legendary)lightKnot(p.node,rank,0,y,-z);
   }
