@@ -21,7 +21,7 @@ export const posts=[0,1,2,3,4,5].map(i=>{const a=(i+.5)*TAU/6;return {x:DEN.x+si
 const pillars=[[-4.9,-11.5],[4.9,-11.5],[-4.9,-19],[4.9,-19],[-4.9,-26.5],[4.9,-26.5]]
 const breach={x:0,z:-71.6}
 export const map={rects:rooms,den:DEN}
-export const entry={door:{x:0,z:13.4,angle:PI,yaw:0},drain:{x:-18.4,z:-22,angle:PI/2,yaw:PI/2}}
+export const entry={door:{x:0,z:11.2,angle:PI,yaw:0},drain:{x:-16.3,z:-22,angle:PI/2,yaw:PI/2}}
 
 const stone=0x8d8794,paleStone=0xb3a89c,brick=0x7a6f7c,earth=0x7d6653,oak=0x7a4a2e,bark=0x5d3b2b,root=0x8a5a3a,iron=0x4a5068,amber=0xffb84a,shard=0x7df0ff,cream=0xf4e4c0,moss=0x6f9a3e
 
@@ -525,7 +525,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   function won(){g.win()}
   // The hero stands in the light while the shard finds its setting.
   function reward(){
-    const p=g.p;p.x=0;p.z=-61;p.angle=0;goal=-1;light();open=1
+    const p=g.p;bit.length=0;p.x=0;p.z=-61;p.angle=0;goal=-1;light();open=1
     for(const f of g.friends()){f.x=f.guest?-2.7:f.pet?2.3:3+Math.random();f.z=-63.2}
     if(pell){pell.x=-3.4;pell.z=-58.7;if(pell.m)pell.m.rotation.y=atan2(3.4,-2.3)}
     cine={start:time,len:Infinity,reward:true,update(q,s){

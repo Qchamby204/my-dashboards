@@ -455,9 +455,9 @@ function population(i){
  for(let j=0;j<25;j++){
   // Sunvale's pack keeps to the fields once the gate is clear.
   let a=j*2.4,r=home?Math.max(37,30+j*1.75):19+j*2.13
-  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<15)a+=.6
+  if(home&&Math.hypot(r*Math.sin(a)-4,r*Math.cos(a)-46)<19)a+=.75
   let place=validSpot(j<3&&!saved?pos(i,...(home?pack[j]:[[-2,22],[3,16],[-6,16]][j])):pos(i,r*Math.sin(a),r*Math.cos(a)))
-  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i]})
+  unit({...place,i,enemy:true,level:lvl+Math.floor((end-lvl)*j/25),kind:kinds[i],name:beasts[i],pack:j<3})
  }
  unit({...validSpot(pos(i,-48,42)),i,enemy:true,kind:4,level:lvl+3,name:rare[i],rare:true,factor:2.3,force:1.35})
  unit({...validSpot(pos(i,home?-66:-43,home?-26:-36)),i,enemy:true,kind:3,level:lvl+3,name:'Shard Warden',elite:true,factor:3,force:1.5})
@@ -532,7 +532,7 @@ function nextTask(i=here()){
  const n=p.progress[i],a=entities.filter(b=>b.i===i&&!b.dead&&!b.wait)
  const nearest=arr=>arr.sort((a,b)=>dist(p,a)-dist(p,b))[0]
  const q=contract(p,i)
- if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
+ if(i===0&&!p.trial&&!p.trackSide&&n<8)return valeTask(p,k=>k==='wolf'?nearest(a.filter(b=>b.pack))||nearest(a.filter(b=>b.enemy&&b.name===beasts[0])):k==='clue'?a.filter(b=>b.poi==='find').sort((x,y)=>x.j-y.j)[0]:a.find(b=>b.poi===k))
  if(p.trial&&!p.trackSide)return ['The eight orders','Tier '+p.maxTier+' · Open Challenges',null]
  if(p.trackSide&&!q.done){
   const event=q.event
@@ -556,7 +556,8 @@ function objective(i,event){
  const current=contract(p,i)
  earn(need(Math.min(p.level,levels[i+1]-1))*(result.final?.34:.088),levels[i]*4+5)
  if(result.final){p.trackSide=false;loot({rarity:2,level:Math.min(p.level+2,levels[i+1]+2)})}
- announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
+ // The courier's trail comes first. The letters wait in the journal until it is told.
+ if(i!==0||p.trackSide||result.final||p.progress[0]>7)announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
  return true
 }
 function earn(xp,gold=0){
@@ -1063,7 +1064,7 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||({guide:'Talk to ',find:'Collect ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi]+looting.name)
+ display('use',!!looting);if(looting)text('#use',looting.prompt||({guide:'Talk to ',find:'Collect ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi]+looting.name.replace(/^The /,'the '))
  tickResource()
  const warning=near.find(e=>e.zone)
  text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
