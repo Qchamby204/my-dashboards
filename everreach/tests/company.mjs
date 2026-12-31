@@ -31,7 +31,9 @@ assert(blow('Gather')<blow('Focus'));const mendBy=o=>{plan=o;pal.hp=1;mendAlly(1
 plan='Focus';ui='play';castLock=0;rescueAt=0;rescue(pal);assert.equal(chooseFoe(foe,p,friends,t),p);assert(blow('Focus')<=50)
 for(let i=0;i<10;i++)step();assert(dist(p,pal)<6,'the tank did not arrive');const at=rescueAt;rescue(pal);assert.equal(rescueAt,at)
 for(const o of ['Spread','Gather','Focus']){plan=o;for(let i=0;i<25;i++){pal.hp=pal.max;p.hp=st.maxHp;step()}assert(!pal.down)}
-dismiss(pal);settle()
+// Relics that look after others.
+fight.load([relics.choir,relics.oath,relics.lantern]);pal.hp=pal.max*.3;plan='Focus';fight.fire('guard');assert(pal.hp>pal.max*.45);fight.shield=0;p.x=pal.x+1;p.z=pal.z;rescueAt=0;rescue(pal);assert(fight.shield>0);assert(Math.abs(rescueAt-t-9)<.01)
+restat();dismiss(pal);settle()
 // In an arena every roar follows its warning, stunned or not, and Spread gives everyone a place.
 for(const c of [0,4])for(const mode of ['Heroic','Raid']){
  player(c,60);launch(mode,false);for(const e of near.filter(e=>e.enemy))drop(e);run.wave=run.total-1;spawnWave()
