@@ -1560,6 +1560,20 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
 .atlas-hud .studio .mx-range-in>button{margin-top:-206px;padding-top:206px}
 .mx-range small{font:600 .82rem/1.3 'Hanken Grotesk',sans-serif;color:#ffdca6;white-space:nowrap}.mx-range b{font:600 .95rem/1.28 'Hanken Grotesk',sans-serif;overflow-wrap:anywhere}
 .mx-range .grow{animation:none}.mx-range.seen .grow{animation:mx-grow-up .75s calc(var(--i)*.09s) cubic-bezier(.2,.9,.25,1.05) backwards}
+/* Swipe to delete. The row moves by --x and the button fills the space it leaves. */
+.mx-swipe{position:relative;touch-action:pan-y pinch-zoom}
+.mx-swipe-act{display:none}
+.mx-swipe[data-swipe]{clip-path:inset(0 -15px);-webkit-user-select:none;user-select:none}
+.mx-swipe[data-swipe]>:first-child{transform:translateX(var(--x,0px))}
+:is(.atlas-hud .studio,.sheet) .mx-swipe[data-swipe]>.mx-swipe-act{position:absolute;inset:5px 0 5px auto;display:flex;align-items:center;justify-content:center;gap:7px;width:calc(max(0px,-1*var(--x,0px) - 8px));min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--bad);color:var(--card);font:600 .92rem 'Hanken Grotesk',sans-serif;white-space:nowrap;scale:1}
+.mx-swipe-act>span{display:flex;align-items:center;gap:6px;transition:transform .18s cubic-bezier(.2,.9,.3,1.3)}
+.mx-swipe[data-full] .mx-swipe-act>span{transform:scale(1.14)}
+.mx-swipe:is([data-swipe=open],[data-swipe=shut],[data-swipe=gone])>*{transition:transform .26s cubic-bezier(.2,.85,.3,1),width .26s cubic-bezier(.2,.85,.3,1)}
+.mx-swipe[data-swipe=gone]{overflow:clip;pointer-events:none}
+.mx-swipe:not(:first-child)>.mx-prow{border-top:1px solid var(--line)}
+.atlas-hud .toast button{min-height:44px;margin:-8px 0;padding:0 6px;font-weight:700}
+.sheet .inline-status:has(button){position:sticky;top:60px;z-index:1;background:var(--card)}
+.sheet .inline-status button{min-height:44px;margin:-8px 0 -8px auto;padding:0 10px;border:0;background:none;color:var(--act);font-weight:700}
 /* Page furniture */
 .mx-day-date h1{animation:mx-up .4s cubic-bezier(.2,.8,.3,1) backwards}
 .tick path{stroke-dasharray:30;animation:mx-tick .3s ease-out backwards}@keyframes mx-tick{from{stroke-dashoffset:30}}
@@ -21775,6 +21789,8 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
   var HeartIcon = createLucideIcon("heart", [["path", { d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z", key: "a" }]]);
   var CoinsIcon = createLucideIcon("coins", [["circle", { cx: "8", cy: "8", r: "6", key: "a" }], ["path", { d: "M18.09 10.37A6 6 0 1 1 10.34 18", key: "b" }], ["path", { d: "M7 6h1v4", key: "c" }]]);
   var FlameIcon = createLucideIcon("flame", [["path", { d: "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z", key: "a" }]]);
+  var TrashIcon = createLucideIcon("trash-2", [["path", { d: "M10 11v6", key: "a" }], ["path", { d: "M14 11v6", key: "b" }], ["path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", key: "c" }], ["path", { d: "M3 6h18", key: "d" }], ["path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2", key: "e" }]]);
+  var SkipIcon = createLucideIcon("skip-forward", [["path", { d: "M21 4v16", key: "a" }], ["path", { d: "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z", key: "b" }]]);
   var StarIcon = createLucideIcon("star", [["path", { d: "m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z", key: "a" }]]);
   var mxKinds = {
     All: ["#8fdde4", Layers], Work: ["#74b8ff", BriefcaseBusiness], Board: ["#b79cff", LandmarkIcon], Personal: ["#ff9ec4", HeartIcon], Finances: ["#ffc56b", CoinsIcon], Home: ["#7ee2a8", House],
@@ -22385,6 +22401,154 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     );
   }
 
+  // ---- Swipe to delete --------------------------------------------------------
+  // What letting go does: a long pull deletes, a short pull or flick leaves the button showing, anything less closes.
+  // `hold` rows never delete on a pull alone. x is negative to the left; speed is in pixels per millisecond.
+  function mxSwipeEnd(x, speed, width, hold) {
+    if (!hold && -x > Math.max(190, width * 0.55) && speed < 0.3) return "gone";
+    if (speed > 0.3) return "shut";
+    return -x > 46 || speed < -0.4 && -x > 14 ? "open" : "shut";
+  }
+  var mxSwiped = null, mxGone = "";
+  function MxSwipe({ id, name: name2, label = "Delete", off, hold, remove, children }) {
+    const ref = (0, import_react_mx.useRef)(null), now = (0, import_react_mx.useRef)(null);
+    now.current = { off, hold, remove };
+    const act = (0, import_react_mx.useRef)(() => {
+    });
+    (0, import_react_mx.useEffect)(() => {
+      const el = ref.current, W = 100;
+      let from = null, x = 0, moved = false, timer = 0;
+      const put = (v) => {
+        x = v;
+        el.style.setProperty("--x", v + "px");
+      };
+      const shut = () => {
+        if (mxSwiped === shut) mxSwiped = null;
+        if (!el.dataset.swipe || el.dataset.swipe === "gone") return;
+        el.dataset.swipe = "shut";
+        delete el.dataset.full;
+        put(0);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (el.dataset.swipe === "shut") delete el.dataset.swipe;
+        }, mxStill() ? 0 : 280);
+      };
+      const show = () => {
+        clearTimeout(timer);
+        if (mxSwiped && mxSwiped !== shut) mxSwiped();
+        mxSwiped = shut;
+        el.dataset.swipe = "open";
+        delete el.dataset.full;
+        put(-W);
+      };
+      const go = async () => {
+        if (el.dataset.swipe === "gone") return;
+        if (now.current.off) return shut();
+        if (mxSwiped === shut) mxSwiped = null;
+        clearTimeout(timer);
+        el.dataset.swipe = "gone";
+        let fold = null;
+        if (!mxStill()) {
+          put(-el.offsetWidth - 20);
+          await new Promise((r) => setTimeout(r, 170));
+          fold = el.animate([{ height: el.offsetHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 220, easing: "cubic-bezier(.3,.7,.3,1)", fill: "forwards" });
+          await fold.finished.catch(() => {
+          });
+        }
+        mxGone = id;
+        if (!await now.current.remove()) mxGone = "";
+        // Still here after a save that failed: the row comes back.
+        timer = setTimeout(() => {
+          fold?.cancel();
+          el.dataset.swipe = "open";
+          shut();
+        }, 120);
+      };
+      act.current = go;
+      const down = (e) => {
+        moved = false;
+        from = null;
+        if (e.pointerType === "mouse" || !e.isPrimary || now.current.off || el.dataset.swipe === "gone" || e.target.closest(".mx-swipe-act,select,textarea,input:not([type=checkbox])")) return;
+        from = { x: e.clientX, y: e.clientY, base: el.dataset.swipe === "open" ? -W : 0, on: false, last: e.clientX, at: e.timeStamp, speed: 0 };
+      };
+      const move = (e) => {
+        if (!from || !e.isPrimary) return;
+        const dx = e.clientX - from.x, dy = e.clientY - from.y;
+        if (!from.on) {
+          if (Math.abs(dy) > 9 && Math.abs(dy) >= Math.abs(dx) || dx > 9 && !from.base) return void (from = null);
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+          from.on = moved = true;
+          from.x = e.clientX;
+          try {
+            el.setPointerCapture(e.pointerId);
+          } catch {
+          }
+          if (mxSwiped && mxSwiped !== shut) mxSwiped();
+          clearTimeout(timer);
+          el.dataset.swipe = "drag";
+        }
+        if (e.timeStamp > from.at) from.speed = from.speed * 0.4 + (e.clientX - from.last) / (e.timeStamp - from.at) * 0.6;
+        from.last = e.clientX;
+        from.at = e.timeStamp;
+        let v = from.base + e.clientX - from.x;
+        if (v > 0) v *= 0.15;
+        if (now.current.hold && v < -W) v = -W + (v + W) * 0.2;
+        put(Math.max(v, -el.offsetWidth));
+        if (mxSwipeEnd(x, 0, el.offsetWidth, now.current.hold) === "gone") el.dataset.full = "";
+        else delete el.dataset.full;
+      };
+      const up = (e) => {
+        const was = from;
+        from = null;
+        if (!was?.on) return;
+        const end = e.type === "pointercancel" ? was.base ? "open" : "shut" : mxSwipeEnd(x, e.timeStamp - was.at > 90 ? 0 : was.speed, el.offsetWidth, now.current.hold);
+        if (end === "gone") void go();
+        else if (end === "open") show();
+        else shut();
+      };
+      // The tap that ends a swipe, or closes an open row, never opens the task or ticks it.
+      const click = (e) => {
+        if (e.target.closest(".mx-swipe-act")) return;
+        if (!moved && el.dataset.swipe !== "open") return;
+        if (!moved) shut();
+        moved = false;
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      const away = (e) => {
+        if (mxSwiped === shut && !(e.target instanceof Node && el.contains(e.target))) shut();
+      };
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+      el.addEventListener("click", click, true);
+      document.addEventListener("pointerdown", away, true);
+      document.addEventListener("scroll", away, true);
+      // Undo brings the row back where it was.
+      if (id && mxGone === id) {
+        mxGone = "";
+        if (!mxStill()) el.animate([{ height: "0px", opacity: 0, transform: "translateX(-40px)" }, { height: el.offsetHeight + "px", opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.85,.3,1)" });
+      }
+      return () => {
+        clearTimeout(timer);
+        if (mxSwiped === shut) mxSwiped = null;
+        document.removeEventListener("pointerdown", away, true);
+        document.removeEventListener("scroll", away, true);
+      };
+    }, [id]);
+    return mx("div", { className: "mx-swipe", ref }, children, mx("button", { type: "button", className: "mx-swipe-act", "aria-label": label + " " + name2, onClick: () => act.current() }, mx("span", null, mx(label === "Skip" ? SkipIcon : TrashIcon, { size: 17 }), label)));
+  }
+  // One change for one task, the same as the task editor makes. A repeat only loses this turn.
+  function mxDropTask(plan, t) {
+    return t.repeat && plan.recurring?.some((x) => x.id === t.repeat.template) ? skipRepeat(plan, t) : { ...plan, tasks: plan.tasks.filter((x) => x.id !== t.id) };
+  }
+  function mxDropSaid(plan, t) {
+    const kept = taskReservations(plan, t.id).length ? ". Its booked time stays." : "";
+    return (t.repeat ? "Skipped " + t.title + " this time" : "Deleted " + t.title) + kept;
+  }
+  var mxSwipeTask = (plan, t, off, commit, row) => mx(MxSwipe, { key: t.id, id: t.id, name: t.title, label: t.repeat ? "Skip" : "Delete", off, remove: () => commit((s) => mxDropTask(s, t), mxDropSaid(plan, t)) }, row);
+
   // ---- Recurring tasks ------------------------------------------------------
   function MxAddLines({ label, hint, disabled, add, children }) {
     const [text, setText] = (0, import_react_mx.useState)("");
@@ -22468,6 +22632,12 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         setPicked(/* @__PURE__ */ new Set());
       }
     }
+    // A swipe deletes at once, with Undo. Other edits on the page keep waiting for Save.
+    async function dropOne(t) {
+      const ok = await commit((p) => removeRecurring(p, t.id), "Deleted " + t.title, "recurring");
+      if (ok) setDraft(({ [t.id]: _drop, ...rest }) => rest);
+      return ok;
+    }
     const add = (titles) => commit((p) => {
       const have = new Set((p.recurring ?? []).filter((t) => t.group === addAs.group && t.frequency === addAs.frequency).map((t) => t.title.toLowerCase()));
       const fresh = titles.filter((t) => !have.has(t.toLowerCase()));
@@ -22489,9 +22659,9 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         const rows = shown.filter((t) => t.group === g);
         return rows.length > 0 && mx("section", { key: g, className: "panel mx-recur-list", style: mxTint(g) }, mx("h3", null, mxKindIcon(g, 17), g, mx("small", null, rows.length)), rows.map((t) => {
           const gone = draft[t.id] === null, now = { ...t, ...draft[t.id] ?? {} }, off = now.on === false;
-          return mx(
+          return mx(MxSwipe, { key: t.id, id: t.id, name: t.title, off: disabled || gone, remove: () => dropOne(t) }, mx(
             "div",
-            { key: t.id, className: "mx-recur-row", role: "group", "aria-label": t.title, "data-changed": t.id in draft || void 0, "data-off": off || gone || void 0, "data-open": openRow === t.id || void 0 },
+            { className: "mx-recur-row", role: "group", "aria-label": t.title, "data-changed": t.id in draft || void 0, "data-off": off || gone || void 0, "data-open": openRow === t.id || void 0 },
             mx("input", { type: "checkbox", "aria-label": "Select " + t.title, checked: picked.has(t.id), disabled: gone, onChange: () => setPicked((was) => {
               const next = new Set(was);
               if (!next.delete(t.id)) next.add(t.id);
@@ -22507,7 +22677,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
               select("List", now.group, taskGroups, (g2) => change([t], { group: g2 }))
             ),
             !gone && mx("button", { type: "button", role: "switch", className: "mx-switch", "aria-checked": !off, "aria-label": t.title + " on", disabled, onClick: () => change([t], { on: off }) }, mx("i", null))
-          );
+          ));
         }));
       }),
       (ids.length > 0 || chosen.length > 0) && mx(
@@ -22801,7 +22971,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       ] })
     ] });
   }
-  function ProjectPanel({ p, tasks, day: day2, show, commit, busy, err, openBuilder, book, remove }) {
+  function ProjectPanel({ plan, p, tasks, day: day2, show, commit, busy, err, openBuilder, book, remove }) {
     const next = nextProjectTask(p, tasks);
     const [drag, setDrag] = (0, import_react12.useState)("");
     const [selected, setSelected] = (0, import_react12.useState)("");
@@ -22815,7 +22985,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       if (ok) setSelected("");
       setDrag("");
     };
-    const chip = (t) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "step" + (t.done ? " checked" : "") + (selected === t.id ? " selected" : ""), draggable: !busy, onDragStart: (e) => {
+    const chip = (t) => mxSwipeTask(plan, t, busy, commit, /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "step" + (t.done ? " checked" : "") + (selected === t.id ? " selected" : ""), draggable: !busy, onDragStart: (e) => {
       e.dataTransfer.setData("text/plain", t.id);
       setDrag(t.id);
     }, onDragEnd: () => setDrag(""), children: [
@@ -22833,7 +23003,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("span", { children: "Book time" })
       ] }),
       t.position === null ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("button", { className: "link", onClick: () => setSelected(selected === t.id ? "" : t.id), children: selected === t.id ? "Cancel" : "Place" }) : /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(IconBtn, { name: "Edit " + t.title, action: () => step(t), children: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Pencil, { size: 15 }) })
-    ] }, t.id);
+    ] }));
     const assign = (e, id) => {
       const r = e.currentTarget.getBoundingClientRect();
       const pos = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 100) / 100;
@@ -23058,7 +23228,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
     }, [modal, busy, ready, read, conflict, day2]);
     (0, import_react12.useEffect)(() => {
       if (!note) return;
-      const n = setTimeout(() => setNote(""), 4800);
+      const n = setTimeout(() => setNote(""), /^(Deleted|Skipped) /.test(note) ? 8e3 : 4800);
       return () => clearTimeout(n);
     }, [note]);
     const jump = (t) => {
@@ -23338,9 +23508,9 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       const p = projectsById.get(t.project), short = brief === true, here = tab === "home" && t.plan === day2;
       const when = t.repeat && !t.done && (!t.plan || t.plan === day2) ? t.plan ? short && t.repeat.frequency === "Daily" ? "" : "Today" : "Any time this " + { Weekly: "week", Monthly: "month", Yearly: "year" }[t.repeat.frequency] : t.plan ? here ? "" : (short ? "" : "Planned ") + fmt(t.plan, false, day2) : "Unscheduled";
       const facts = [when, t.repeat && !short ? t.repeat.frequency + ", " + t.repeat.group : ""].filter(Boolean).join(" \xB7 ");
-      return mx(
+      return mxSwipeTask(plan, t, busy || !ready || conflict, commit, mx(
         "div",
-        { key: t.id, "data-row": t.id, className: "taskrow mx-task" + (t.done ? " checked" : ""), style: p ? paint(p) : t.repeat ? { "--accent": mxKinds[t.repeat.group][0] } : void 0 },
+        { "data-row": t.id, className: "taskrow mx-task" + (t.done ? " checked" : ""), style: p ? paint(p) : t.repeat ? { "--accent": mxKinds[t.repeat.group][0] } : void 0 },
         mx("button", { className: "checkbtn", disabled: busy || !ready || conflict, "aria-label": (t.done ? "Reopen " : "Complete ") + t.title, onClick: () => toggleTask(t) }, t.done && mx(Check, { size: 14, className: "tick" })),
         mx(
           "div",
@@ -23352,7 +23522,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
           setErr("");
           setDeferId({ kind: "task", id: t.id });
         } }, "Defer")
-      );
+      ));
     }
     function markerRow(e, i) {
       return /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("button", { className: "eventrow" + (e.done ? " checked" : ""), onClick: () => eventOpen(e), style: paint(e.p), children: [
@@ -23377,13 +23547,14 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       const left = p.start ? distance(day2, p.end) : 0, wait = p.start ? distance(day2, p.start) : 0;
       const days = (n) => n + (n === 1 ? " day" : " days");
       const count = tasks.length ? complete + " of " + tasks.length + " done" : "No tasks yet";
-      if (p.done || !p.start) return mx(
+      // A project with tasks needs the button, so a long pull can never take the tasks with it.
+      if (p.done || !p.start) return mx(MxSwipe, { key: p.id, id: p.id, name: p.title, off: busy || !ready || conflict, hold: tasks.length > 0, remove: () => commit((s) => ({ ...s, projects: s.projects.filter((q) => q.id !== p.id), tasks: s.tasks.filter((t) => t.project !== p.id) }), "Deleted " + p.title + (tasks.length ? " and its " + tasks.length + (tasks.length === 1 ? " task" : " tasks") : "")) }, mx(
         "div",
-        { key: p.id, className: "mx-prow", style: paint(p) },
+        { className: "mx-prow", style: paint(p) },
         mx("button", { type: "button", className: "mx-prow-main", onClick: () => open({ kind: "project", project: p.id }) }, mx("b", null, p.title), mx("small", null, next ? "Next: " + next.title : p.done ? "Completed" : count)),
         tasks.length > 0 && mx("span", { className: "mx-prow-count", "aria-label": count }, complete, "/", tasks.length),
         !p.done && mx("button", { type: "button", className: "mx-dates", "aria-label": "Set dates for " + p.title, disabled: busy || !ready || conflict, onClick: () => open({ kind: "editProject", project: p.id, from: "project" }) }, mx(CalendarRange, { size: 15 }), mx("span", null, "Set dates"))
-      );
+      ));
       const through = Math.min(100, Math.max(0, distance(p.start, day2) / Math.max(1, distance(p.start, p.end)) * 100));
       return mx(
         "button",
@@ -23829,7 +24000,8 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
       }, children: [
         note && ready && !err && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "inline-status", role: "status", children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Check, { size: 15 }),
-          note
+          note,
+          undo?.message === note && /^(Deleted|Skipped) /.test(note) && mx("button", { type: "button", onClick: undoLast, disabled: busy }, "Undo")
         ] }),
         conflictDetails,
         !ready && !conflict && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "alert", children: [
@@ -23843,7 +24015,7 @@ body{background:var(--ground);color:var(--text);font-family:'Hanken Grotesk',sys
         ] }),
         modal.kind === "project" && selP && /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(ProjectPanel, { remove: async () => {
           if (await commit((s) => ({ ...s, projects: s.projects.filter((q) => q.id !== selP.id), tasks: s.tasks.filter((t) => t.project !== selP.id) }), "Project deleted")) backForm();
-        }, book: bookTask, openBuilder: () => openBuilder(selP.id), p: selP, tasks: taskList(selP), day: day2, show: open, commit, busy: busy || !ready || conflict, err }, selP.id),
+        }, book: bookTask, openBuilder: () => openBuilder(selP.id), plan, p: selP, tasks: taskList(selP), day: day2, show: open, commit, busy: busy || !ready || conflict, err }, selP.id),
         modal.kind === "bookings" && selT && !missingPanelRecord && /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("div", { className: "form", children: [
           /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("h2", { children: selT.title }),
           /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("section", { children: [
