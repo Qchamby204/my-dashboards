@@ -1,6 +1,7 @@
 // After dark, travellers stop at the road camp in each region. One of them has a story worth hearing.
 import {allowed,height} from './world.js'
 import {makeHero} from './models.js'
+import {townsperson} from './figures.js'
 import {logs} from './props.js'
 const {sin,cos,atan2,hypot,random,floor,abs}=Math,any=a=>a[floor(random()*a.length)]
 // Where the flames are, measured from the camp's marker, and where people sit around them.
@@ -81,7 +82,7 @@ export class Fireside{
   const {g}=this.w,i=camp.i,[fx,fz]=[camp.x+hearth[0],camp.z+hearth[1]],tale=tales[i]
   const crew=seats.map(([a,r],k)=>{
    const e=g.unit({x:fx+sin(a)*r,z:fz+cos(a)*r,i,folk:'camper',name:k?'Traveller':tale.who,cls:k?3:tale.cls,race:k?(i*2+k*3)%9:tale.race,far:50})
-   Object.assign(e,{seat:true,fire:{x:fx,z:fz},yaw:a+Math.PI,by:g.time()+16,lines:[],build:()=>unarmed(makeHero({race:e.race,trade:k?['drover','farmer'][k-1]:tale.trade,town:i}))})
+   Object.assign(e,{seat:true,fire:{x:fx,z:fz},yaw:a+Math.PI,by:g.time()+16,lines:[],build:()=>{const q={race:e.race,name:e.name,trade:k?['drover','farmer'][k-1]:tale.trade,town:i};return townsperson(unarmed(makeHero(q)),q)}})
    // Company that arrives while the hero is watching walks in from the road.
    if(watched){e.seat=false;e.chair={x:e.x,z:e.z};const s=this.away(e,a,24);e.x=s.x;e.z=s.z}
    return e})

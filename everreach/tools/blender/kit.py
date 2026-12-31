@@ -223,7 +223,7 @@ def N(nt,t,**k):
         else:setattr(n,a,b)
     return n
 def material(kind,bake=True):
-    name='paint_'+kind;kind,_,art=kind.partition(':')
+    name='paint_'+kind;kind,_,art=kind.partition(':');kind=kind.split('@')[0]     # cloth@a and cloth@b are dyed in the game
     if name in bpy.data.materials:return bpy.data.materials[name]
     m=bpy.data.materials.new(name);m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();L=nt.links.new
     def math_(op,a,b=None,c=None,clamp=False):

@@ -8,7 +8,7 @@ let waiting=[]
 const sets={1:'wayfarer',2:'copperthorn',6:'wildroot'}
 export function sheetFor(cls,tile,tier){
  if(tile>7)return 'items'
- const own=sets[tier]||(tier===3&&robed.has(cls)?'winterglass':tier===5&&plated.has(cls)?'sunlion':'')
+ const own=sets[tier]||(tier===3&&robed.has(cls)?'winterglass':tier===5&&plated.has(cls)?'sunlion':tier===7&&plated.has(cls)?'cinder':'')
  return own?'items-'+own:plated.has(cls)?'items':robed.has(cls)?'items-robe':'items-leather'
 }
 function dyeTile(name,tile,colours){

@@ -4,6 +4,7 @@
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
 import {regalia} from './regalia.js'
+import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
@@ -27,6 +28,15 @@ export const bodies={
  'head-dragonkin':'models/head-dragonkin.glb?v=a7367b471a49',
  'head-fellborn':'models/head-fellborn.glb?v=b52d0e16d864',
  'head-auralin':'models/head-auralin.glb?v=ba72f5c62f1e',
+ 'folk-work':'models/folk-work.glb?v=1737aa001061',
+ 'folk-coat':'models/folk-coat.glb?v=9ea7e14ef27c',
+ 'folk-gown':'models/folk-gown.glb?v=d3ce89320e84',
+ 'folk-guard':'models/folk-guard.glb?v=09a78ff7f32b',
+ 'folk-work-w':'models/folk-work-w.glb?v=02efbb229ef1',
+ 'folk-coat-w':'models/folk-coat-w.glb?v=03c49c434667',
+ 'folk-gown-w':'models/folk-gown-w.glb?v=590cd81e01fe',
+ 'folk-guard-w':'models/folk-guard-w.glb?v=4b7c2e330777',
+ 'folk-hats':'models/folk-hats.glb?v=61fea460eba7',
  // The same outfits and ancestries on a woman's body.
  'warrior-starter-w':'models/warrior-starter-w.glb?v=ad3476d196f3',
  'warrior-plate-w':'models/warrior-plate-w.glb?v=280a9db56ec5',
@@ -75,11 +85,20 @@ export function bodyFor({cls=0,gear={}}){
 // The sword and shield that belong to a set, for the hands that hold them.
 export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon?.tier===5?'arms-sunlion':''
 
-export function sculpted(model,name,{size=1.2,race=0,arms='',who,she=who?.she,shown=()=>true}={}){
+// A person of the town in the clothes of their trade and region.
+export function townsperson(model,{race=0,...who}){
+ const wear=wearFor(who)
+ return wear?sculpted(model,wear.body,{race,wear,size:wear.child?1.1:wear.chief?1.24:1.17}):model
+}
+// Travellers, companions and anyone else who fights: a hero's own armour.
+export const adventurer=(model,q)=>sculpted(model,bodyFor(q),{race:q.race,arms:armsFor(q),who:{...q,she:q.she??isShe(q.name)},size:1.17})
+
+export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=who?.she??wear?.she,shown=()=>true}={}){
  const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
- const face=cut(faceFor({race}),she),put=([body,head])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name)});if(who)regalia(model,name,who)}}
- if(ready(url)&&ready(face))put([ready(url),ready(face)]);else Promise.all([request(url),request(face)]).then(put)
+ const face=cut(faceFor({race}),she),files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
+ const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
+ if(files.every(ready))put(files.map(ready));else Promise.all(files.map(request)).then(put)
  if(bodies[arms]){
   const give=asset=>{if(asset&&shown()&&!model.userData.arms)arm(model,asset)}
   const got=ready(bodies[arms]);if(got)give(got);else request(bodies[arms]).then(give)
@@ -94,15 +113,17 @@ function skinned(m,race){
  const key=m.uuid+race;if(skins.has(key))return skins.get(key)
  const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey(),tint={value:new T.Color(folk[race][4])},own=new T.Color(folk[0][4])
  tint.value.r/=own.r;tint.value.g/=own.g;tint.value.b/=own.b
- c.userData={...m.userData};c.onBeforeCompile=(s,r)=>{base(s,r);s.uniforms.skinTint=tint;s.fragmentShader='uniform vec3 skinTint;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\ndiffuseColor.rgb*=mix(skinTint,vec3(1.),smoothstep(.2,.8,texelRoughness.r));')}
+ c.userData={...m.userData};c.onBeforeCompile=(s,r)=>{base(s,r);s.uniforms.skinTint=tint;s.fragmentShader='uniform vec3 skinTint;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\ndiffuseColor.rgb*=mix(skinTint,vec3(1.),smoothstep(.1,.24,texelRoughness.r));')}
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
 }
 
-function fit(model,asset,head,{size,race,she,bare}){
+function fit(model,asset,head,{size,race,she,bare,wear,hats,simple}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
- asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh)meshes.push(o)})
+ asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
  if(!meshes.length)return
+ const worn_=hats&&wear?.hat?'hat_'+wear.hat:''
+ if(worn_)hats.scene.traverse(o=>{if(o.isSkinnedMesh&&o.name.replace(/_lod\d$/,'')===worn_){o.userData.hat=true;meshes.push(o)}})
  head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name))){o.userData.face=true;meshes.push(o)}})
  const P=n=>at.get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
  // Yesterday's shapes step aside; what the hero carries stays.
@@ -116,6 +137,10 @@ function fit(model,asset,head,{size,race,she,bare}){
  const joint=new Map([['hips',hips],['torso',f.body],['head',f.head],['cape',f.cape||f.body]])
  f.limbs.forEach((l,i)=>{
   const s=side[i]
+  // Simple people are made without elbows and knees. They get them here.
+  if(!l.elbow){l.elbow=new T.Group();l.arm.add(l.elbow);if(l.weapon)l.elbow.add(l.weapon)}
+  if(!l.shin){l.shin=new T.Group();l.leg.add(l.shin)}
+  if(!l.ankle){l.ankle=new T.Group();l.shin.add(l.ankle)}
   from(l.arm,'arm'+s,'torso');l.elbow.position.set(0,-len('arm'+s,'elbow'+s),0)
   const hand=new T.Group();hand.name='hand'+s;hand.position.set(0,-len('elbow'+s,'hand'+s),0);l.elbow.add(hand)
   if(l.weapon){
@@ -125,16 +150,24 @@ function fit(model,asset,head,{size,race,she,bare}){
   l.leg.position.copy(P('leg'+s));l.leg.scale.setScalar(1);l.shin.position.set(0,-len('leg'+s,'shin'+s),0);l.ankle.position.set(0,-len('shin'+s,'ankle'+s),0)
   joint.set('arm'+s.toLowerCase(),l.arm).set('elbow'+s.toLowerCase(),l.elbow).set('hand'+s.toLowerCase(),hand).set('leg'+s.toLowerCase(),l.leg).set('shin'+s.toLowerCase(),l.shin).set('ankle'+s.toLowerCase(),l.ankle)
  })
- const worn=[]
+ const worn=[],stand=worn_?hatStand(f.head,(folk[race]||folk[0])[0]):null
+ if(wear?.child)f.head.scale.setScalar(1.22)
+ // The simple face underneath no longer needs to come alive up close.
+ delete model.userData.meet;f.face=null
  for(const m of meshes){
-  const bones=m.skeleton.bones.map(b=>joint.get(b.name.toLowerCase())||f.body)
+  const bones=m.skeleton.bones.map(b=>m.userData.hat&&b.name.toLowerCase()==='head'?stand:joint.get(b.name.toLowerCase())||f.body)
   tide(m.material)
-  const g=new T.SkinnedMesh(m.geometry,skinned(m.material,m.userData.face?0:race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
+  const g=new T.SkinnedMesh(worn_&&/^crown/i.test(m.name)?crop(m,wear.hat):m.geometry,wear&&!m.userData.face?dyed(skinned(m.material,m.userData.hat?0:race),wear.a,wear.b):skinned(m.material,m.userData.face?0:race));g.name=m.name;g.userData.lod=m.userData.lod||0;g.userData.face=!!m.userData.face;g.castShadow=g.receiveShadow=true
+  if(wear&&(g.userData.face&&(worn_||!/^crown/i.test(m.name))||/^apron/i.test(m.name)))g.castShadow=false
+  // From far off the soft patch under the feet is shadow enough.
+  if(g.userData.lod>1)g.castShadow=false
   g.boundingSphere=m.boundingSphere.clone();rig.add(g)
   g.bind(new T.Skeleton(bones,m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)
  }
- model.userData.figure={asset,meshes:worn,far(k){for(const m of worn)m.visible=m.userData.lod===Math.min(k,asset.steps[asset.steps.length-1])}}
+ model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){for(const m of worn)m.visible=m.userData.lod===Math.min(k,asset.steps[asset.steps.length-1])}}
+ // Others arrive in their lightest shape. The next frame looks at how near they are.
+ if(wear||simple)model.userData.figure.far(2)
  model.userData.dressed?.(model)
 }
 

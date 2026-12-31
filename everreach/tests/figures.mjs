@@ -19,5 +19,9 @@ assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
 assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(1)}),'')
-for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms'))assert.ok(bodies[name+'-w'],name+' for a woman')
+for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats')assert.ok(bodies[name+'-w'],name+' for a woman')
+// Every region dresses its people its own way, and one set of hats fits everyone.
+{const {wearFor}=await import('../townwear.js'),seen=new Set(),hats=new Set()
+for(let town=0;town<8;town++){const w=wearFor({trade:'farmer',name:'Runa',town});seen.add(w.a+w.b);for(const n of ['Runa','Ilar','Noor','Sable'])hats.add(wearFor({trade:'farmer',name:n,town}).hat);for(const trade of ['warden','courier','scribe','miner','fisher','lenser','drover','herbalist','smith','keeper','farmer','baker','child'])assert.ok(bodies[wearFor({trade,town}).body],trade+' has clothes')}
+assert.equal(seen.size,8,'eight regional colours');assert.ok(hats.size>=8,'a hat for each region');assert.equal(wearFor({trade:''}),null)}
 console.log('Figures passed:',Object.keys(bodies).length,'files')
