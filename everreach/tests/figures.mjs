@@ -6,7 +6,8 @@ const root=new URL('../',import.meta.url),JOINTS=['hips','torso','head','cape',.
 for(const [name,url] of Object.entries(bodies)){
  const file=new URL(url.split('?')[0],root),b=readFileSync(file),g=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString())
  const arms=name.startsWith('arms'),head=name.startsWith('head'),names=g.skins[0].joints.map(i=>g.nodes[i].name)
- assert.deepEqual([...names].sort(),(arms?['handL','handR']:JOINTS).sort(),name+' joints')
+ assert.deepEqual(names.filter(n=>!/^grip[LR]$/.test(n)).sort(),(arms?['handL','handR']:JOINTS).sort(),name+' joints')
+ const grips=names.filter(n=>/^grip/.test(n)).length;assert.ok(grips===0||grips===2&&!arms&&!head,name+' grips with both hands')
  assert.equal(g.materials.length,1,name+' is one draw')
  const tris=[0,1,2].map(k=>g.meshes.filter(m=>k?m.name.endsWith('_lod'+k):!/_lod/.test(m.name)).reduce((n,m)=>n+m.primitives.reduce((n,p)=>n+g.accessors[p.indices].count/3,0),0))
  assert.ok(tris[0]<=(arms?7500:head?6000:22000),name+' has '+tris[0]+' triangles');assert.ok(tris[1]>0&&tris[1]<tris[0]*.85,name+' has lighter copies')
@@ -19,7 +20,7 @@ assert.equal(bodyFor({gear:wear(3)}),'set-winterglass-plate');assert.equal(bodyF
 assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
-assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(0)}),'')
+assert.equal(armsFor({gear:wear(5)}),'arms-sunlion');assert.equal(armsFor({gear:wear(0)}),'arms-recruit-warrior');assert.equal(armsFor({gear:{}}),'');assert.equal(new Set([0,1,2,3,4,5,6,7,8].map(cls=>armsFor({cls,gear:wear(0)}))).size,9,'every class starts with arms of its own')
 for(let cls=0;cls<9;cls++)for(let tier=1;tier<9;tier++)assert.ok(bodies[armsFor({cls,gear:wear(tier)})],'a weapon for class '+cls+' in set '+tier)
 for(const name of Object.keys(bodies))if(!name.endsWith('-w')&&!name.startsWith('arms')&&name!=='folk-hats')assert.ok(bodies[name+'-w'],name+' for a woman')
 // Every region dresses its people its own way, and one set of hats fits everyone.

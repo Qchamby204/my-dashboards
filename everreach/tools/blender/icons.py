@@ -7,8 +7,10 @@ from cinder import *
 from sets import *
 from heavens import *
 from cuts import *
+from recruits import *
 from PIL import Image,ImageFilter
 kind=sys.argv[1];S=336
+bend_=lambda a,m,z,n=11:[(1-t)**2*np.asarray(a)+2*t*(1-t)*np.asarray(m)+t*t*np.asarray(z) for t in np.linspace(0,1,n)]
 bpy.ops.wm.read_factory_settings(use_empty=True);b=Body(W,1.0,heroic);hz=b.j['head'][2]
 skin(b,lambda p,d:d=='head' or p[2]>hz-.055 or d[:4]!='hand');q=PIECES[0];q.col[:]=hexc('#3a2f33');q.mat='leather'
 globals()[kind](b)
@@ -18,6 +20,31 @@ if kind=='robe_fine':
 if kind=='leather_fine':
     import leather;keep=(leather.WRAP,leather.GILT,leather.HIDED);leather.WRAP,leather.GILT,leather.HIDED=hexc('#3f5e3c'),hexc('#c99a4c'),hexc('#3b2a22')
     n=len(PIECES);s_=torso(b);leather.rogue(b,s_,None,b.j['legL'][2],b.j['armL'][2],b.j['head']);PIECES[n:]=[q for q in PIECES[n:] if q.name not in('leaf','leafrim')]
+new=kind.startswith('recruit_');trade=kind[8:]
+if new:
+    # Starting outfits have no hat or cloak, but plain ones drop, so the pictures show some in the same cloth.
+    main,dark,rim=[hexc(c) for c in dict(warrior=('#b3262e','#4a1a20','#c98a3e'),paladin=('#2f58b8','#e9e4d6','#c98a3e'),hunter=('#5c9a3e','#43301f','#c08a48'),rogue=('#8d2340','#2c2634','#b9bccb'),mage=('#2f56c4','#22284e','#e2b04c'),warlock=('#4a2a66','#1d1428','#8d86a0'),priest=('#f6f0e2','#b7a98c','#e8b648'),druid=('#5f8f3a','#3f2c1e','#c9a860'),shaman=('#2f8f9c','#40291d','#e6d8b8'))[trade]]
+    has=lambda *n:any(q.name.rstrip('~') in n for q in PIECES)
+    if not has('cape'):
+        n=len(PIECES);capes(b,main,dark,clasps=False)
+        for q in PIECES[n:]:
+            if q.mat=='gold':q.col=q.col*0+rim
+    if trade in('warrior','paladin','shaman'):
+        IR=IRN*1.15 if trade!='shaman' else hexc('#8a5a34');c=b.j['head']+V(0,-.02,.15);dome(b,'helm','metal' if trade!='shaman' else 'leather',c,V(0,.05,1),V(0,-1,0),(.150,.175,.175),IR,HD,1.62,32,12,None,rim,.012)
+        tube(b,'ridge','gold',[c+V(0,-.175*math.cos(t),.175*math.sin(t)+.004) for t in np.linspace(.05,2.9,18)],.013,rim,HD,n=7)
+        for q in(-1,1):blade(b,'cheek','metal' if trade!='shaman' else 'leather',[c+V(q*(.135-.02*u),-.075-.03*u,.02-.17*u) for u in np.linspace(0,1,7)],.050,IR*.95,HD,V(q,-.4,0),.25,5)
+        if trade=='warrior':blade(b,'nose','metal',[c+V(0,-.180,.03-.13*u) for u in np.linspace(0,1,5)],.020,IR*1.1,HD,V(0,-1,0),.4,5)
+        if trade=='paladin':sunmark(b,c+V(0,-.178,.045),.060,HD,BRZ*1.1,8)
+        if trade=='shaman':
+            for q in(-1,1):tube(b,'horn','leather',bend_(c+V(q*.12,0,.09),c+V(q*.30,-.02,.10),c+V(q*.27,-.06,.30)),.036,hexc('#e6d8b8'),HD,n=8,taper=lambda t:1.15-1.05*t)
+            clasp(b,c+V(0,-.172,.06),hexc('#6ff0ff',1.35),HD,.032)
+    elif not has('hood','hoodrim') and not any(q.w[:,2].mean()>.6 for q in PIECES if q.name!='skin'):
+        hood(b,main,rim,trimm='gold',peak=.05)
+    if trade not in('warrior','paladin','shaman'):blob(b,'shroud','cloth',b.j['head']+V(0,.012,.13),(.118,.120,.150),dark*.35,HD,18,12)
+    if trade=='rogue':cap_(b,'L',(1.0,.88,.78),hexc('#5a5064'),rim,'leather')
+    if trade in('mage','warlock'):
+        for q in PIECES:
+            if q.name.rstrip('~') in('foot','boot','cuff'):q.col=q.col*2.4
 settle();bulk(b,HEFT)
 I=BONES.index;hip=b.j['legL'][2];sh=b.j['armL'][2]
 BACK={'cape','capehem','scaleleaf','strand','hangroot','halo','tracery','bracket','ray','rayin','rayout','boss','moon','moonrim','hung','disc','discin','discrim','beam','ribbon','ribrim','spine','spineglow'};WAIST={'belt','beltrim','sash','sashend','sashrim','buckle','pin','stud','pouch','flap','rope','clasp','cord','tassel','satchel','bag','chart','ribbon','tail','setting','gem','root','locket','sheath','chape','guard','grip','pommel','flame','roof','base','bar','chain','ring'};SHO={'pauldron','lame','lion','stump','rings','shelf','shelfrim','cap','stalk','gill','spot','owl','owlbreast','owlhead','owlwing','disc','lid','tuft','beak','grip','petal','petalrim','heart','bedroll','spiral','rollstrap','mapcase','casecap','plinth','scroll','finial','splint','thorn','spur','fang','throat'}
@@ -25,6 +52,14 @@ def slot(q):
     n=q.name.rstrip('~').replace('_rim','').replace('_hem','');w=q.w.mean(0);z=q.p[:,2].mean();y=q.p[:,1].mean();arm=w[I('armL')]+w[I('armR')];hand=w[I('handL')]+w[I('handR')]+w[I('elbowL')]+w[I('elbowR')];x=abs(q.p[:,0].mean())
     if n in('jerkin','shirt') or n[:6]=='jerkin' or n[:5]=='shirt':return 'chest'
     if n=='couter':return 'hands'
+    if new:
+        if n in('cape','capehem') or (n in('halo','ray') and y>.05):return 'back'
+        if n in('hooddrop','dropped','hoodfold') :return 'left out'
+        if n[:10]=='sleeveroll' or n=='satchel' or (n in('gem','setting') and x>.2 and z<hip+.2):return 'left out'
+        if n in('skull','jaw','socket','vial','cork'):return 'waist'
+        if n in('strand','leaf','vein','fang','cord','bead'):return 'feet' if w[I('shinL')]+w[I('shinR')]>.5 else 'shoulders' if arm>.2 else 'chest' if z>sh-.35 else 'legs'
+        if n in('stole','stolerim','book','page','pages'):return 'legs'
+        if n in('mantlecape','mantlehem','mantleneck'):return 'chest'
     if n in('mantlecape','mantlehem','mantleneck') and kind=='robe_fine':return 'left out'
     if n in('corner','lock') and z<hip+.2 or (kind=='robe_fine' and n in('gem','setting') and x>.2 and z<hip+.12):return 'legs'
     if n in('vein','leaf') and y>.06 and x<.36:return 'back'
@@ -57,10 +92,16 @@ view=dict(head=(24,6),shoulders=(38,14),chest=(14,3),hands=(62,8),waist=(18,16),
 out=Image.new('RGB',(168*4,168*2));glow={'sunlion':(120,52,18),'winterglass':(20,70,120),'wayfarer':(18,62,92),'copperthorn':(48,84,30),'wildroot':(84,70,22)}.get(kind,(24,48,104))
 for i,k in enumerate(('head','shoulders','chest','hands','waist','legs','feet','back')):
     g=G[k]
+    if not g:print('EMPTY',k);continue
     if k=='shoulders' and kind=='wayfarer':g=G['shouldersR'];view[k]=(-32,8)   # the lantern is the thing to want
     if k=='shoulders' and kind=='leather_fine':view[k]=(4,10)
     if k=='feet':g=[o for o in g if np.mean([v.co.x for v in o.data.vertices])>0]
     for o in g:o.hide_render=False
+    if k=='legs' and new:
+        import bmesh
+        for o in g:
+            B=bmesh.new();B.from_mesh(o.data);bmesh.ops.delete(B,geom=[v for v in B.verts if v.co.z>hip+.11],context='VERTS');B.to_mesh(o.data);B.free()
+        g=[o for o in g if len(o.data.vertices)>3]
     if k=='hands':
         import bmesh
         for o in g:

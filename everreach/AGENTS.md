@@ -50,6 +50,11 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Mountains | `peaks.js` |
 | `groves.js` | Trees, bushes, stones and crystals beyond Sunvale: one table of models and colours per region. `world.js` sows the spots (`planted`) and removes its plain versions (`plain` region + 10) once these load |
 | Smooth modelled bodies from blended masses | `flesh.js` |
+| Trades, recipes and gathering spots; the six short games; gathered plants and ore | `trades.js` (`plots` holds open ground checked beside every town), `tradegames.js`, `forage.js` |
+| Local requests; fishing and its line game; collections and titles; town standing | `requests.js`, `fishing.js` and `angling.js`, `collections.js` and `inscriptions.js`, `standing.js` |
+| Companion stories | `pacts.js`, saved in `p.pacts`. Friendships on the road are `bonds.js` and `p.bonds`. Never mix the two: they have different shapes |
+| How those screens look | `activities.css` and `panelart.js`. Pictures come from `trades.webp` and `fish.webp`, made by `tools/blender/sheets.py` |
+| The Hall of Echoes raid, its four bosses and the Loose Voice | `echoes.js`; bodies in `beasts.js`, made with `tools/blender/echoes.py` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |

@@ -6,27 +6,33 @@ import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
 
 const FILES={
- Briarwolf:{url:'models/briarwolf.glb?v=b80fefe9b8f4'},
- Thornboar:{url:'models/thornboar.glb?v=203ea2eff96b'},
- Iceclaw:{url:'models/iceclaw.glb?v=517495e8171d'},
- Shardling:{url:'models/shardling.glb?v=557c9da60849'},
- Goldmane:{url:'models/goldmane.glb?v=03b321850c03'},
- Vinefang:{url:'models/vinefang.glb?v=1eac6d141f37'},
- Coalhide:{url:'models/coalhide.glb?v=9d8657675af9'},
- Sunscale:{url:'models/sunscale.glb?v=48f8daa4870d'},
- Cairnmaw:{url:'models/cairnmaw.glb?v=c65b1be246a2',size:2.36},
- 'The Copper Hart':{url:'models/hart.glb?v=b7fdae4fe85f',size:2.3},
- 'Skeld the Pale':{url:'models/skeld.glb?v=e1ba41175e9c',size:2.2},
- 'Vesper':{url:'models/vesper.glb?v=0920e6579d07',size:2.2},
- 'Aurum':{url:'models/aurum.glb?v=56107bce6cf4',size:2.5},
- 'Mother Thorn':{url:'models/thorn.glb?v=15dc338d2973',size:2.1},
- 'The Bellows':{url:'models/bellows.glb?v=ce2d26111426',size:2.35},
- 'Asterion':{url:'models/asterion.glb?v=8c3faf67b657',size:2.25}
+ Briarwolf:{url:'models/briarwolf.glb?v=4e6a0f50c999'},
+ Thornboar:{url:'models/thornboar.glb?v=e71645aeb079'},
+ Iceclaw:{url:'models/iceclaw.glb?v=50ec367d41fc'},
+ Shardling:{url:'models/shardling.glb?v=e2a09adaa7d1'},
+ Goldmane:{url:'models/goldmane.glb?v=66e69fa16d74'},
+ Vinefang:{url:'models/vinefang.glb?v=293c471fd8a7'},
+ Coalhide:{url:'models/coalhide.glb?v=5841644dbd31'},
+ Sunscale:{url:'models/sunscale.glb?v=e72bc9fc0991'},
+ Cairnmaw:{url:'models/cairnmaw.glb?v=94493032aa95',size:2.36},
+ 'The Copper Hart':{url:'models/hart.glb?v=b58ef36db62c',size:2.3},
+ 'Skeld the Pale':{url:'models/skeld.glb?v=04d61f6c5e7d',size:2.2},
+ 'Vesper':{url:'models/vesper.glb?v=77c36adb24f9',size:2.2},
+ 'Aurum':{url:'models/aurum.glb?v=ccf6f44d9cb0',size:2.5},
+ 'Mother Thorn':{url:'models/thorn.glb?v=1edb4dfd3cdf',size:2.1},
+ 'The Bellows':{url:'models/bellows.glb?v=ee72ac27c1c6',size:2.35},
+ 'Asterion':{url:'models/asterion.glb?v=076168ac7f70',size:2.25},
+ // The Hall of Echoes. They stand on the frame of the bull of the last tower.
+ 'Orra, the Footfall':{url:'models/orra.glb?v=2e7a82147193',size:2.3},
+ 'Cantor Venn':{url:'models/venn.glb?v=8cc0293fe2b7',size:2.0},
+ 'Mara of the Chorus':{url:'models/mara.glb?v=76960cbc9c37',size:2.05},
+ 'The Borrowed King':{url:'models/king.glb?v=e28de816b64b',size:2.15},
+ 'Loose Voice':{url:'models/voice.glb?v=075edc6ab941',size:1.35}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
 export function fileFor({name='',kind=0,i=0,boss=false}){
- if(boss)return FILES[name]
+ if(boss||name==='Loose Voice')return FILES[name]
  if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
  return FILES[native[kinds.indexOf(kind)]]
 }
@@ -37,6 +43,8 @@ export function prime(i){
  if(i===primed)return;primed=i
  for(const def of new Set([fileFor({kind:kinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
 }
+// The raid's five are fetched as the party gathers.
+export const summon=()=>{for(const n of ['Orra, the Footfall','Cantor Venn','Mara of the Chorus','The Borrowed King','Loose Voice'])request(FILES[n].url)}
 export function fleshed(model,who){
  const def=fileFor(who);if(!def||!model?.userData.rig?.beast)return model
  const put=asset=>{if(asset&&!model.userData.figure)fit(model,asset,def)}
