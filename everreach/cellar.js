@@ -473,6 +473,11 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
   }
 
   // --- Scenes ---------------------------------------------------------------
+  // Keep the lens out of the posts, wherever a scene begins.
+  function film(x,y,z,...look){
+    for(const b of braces){const d=hypot(x-b.x,z-b.z)||.01;if(!b.broken&&d<1.7){x=b.x+(x-b.x)/d*1.7;z=b.z+(z-b.z)/d*1.7}}
+    g.camera(x,y,z,...look)
+  }
   const cam=(from,to,q)=>from.map((v,i)=>mix(v,to[i],q))
   function intro(e){
     phase='intro';sealed=true;goal=-1;rear.visible=true;g.select(null);e.x=0;e.z=-60;e.active=true
@@ -485,9 +490,9 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     cine={start:time,len,letter:true,update(q,s){
       rear.scale.y=ease(s/.7)
       const h=long?ease((s-.3)/2.3):ease(s/1.2),out=ease((s-len+1)/1)
-      const at=cam([p.x+1.9,2.1,p.z+4.6],[4.9,1.6,-50.2],h),see=cam([0,1.4,-58],[-.4,2.9,-60],h)
+      const at=cam([p.x+1.9,2.1,p.z+4.6],[2.5,1.6,-50.4],h),see=cam([0,1.4,-58],[-.4,2.9,-60],h)
       const back=[p.x,3.5,p.z+6.6],look=[p.x,1.7,p.z-1.9]
-      g.camera(...cam(at,back,out),...cam(see,look,out))
+      film(...cam(at,back,out),...cam(see,look,out))
       e.m&&(e.m.rotation.y=atan2(p.x-e.x,p.z-e.z))
       if(!this.roar&&s>(long?1.9:.6)){this.roar=1;posture('roar',2.2);g.play('roar',e);shake=1;dustfall(12);for(let i=0;i<7;i++)puff((Math.random()-.5)*14,6.6,-58+(Math.random()-.5)*12,1,.8);g.announce('Cairnmaw',long?'The Hunger under the Roots':'It has found another way in',2700)}
     },end(){rear.scale.y=1;posture(null);phase='prowl';next=time+3.4;e.bigAt=Infinity;g.select(e)
@@ -509,7 +514,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
       if(!this.c&&e.z<-70){this.c=1;planks.visible=false;day.material.color.setHex(0xffffff);burst(0,1.5,-72,34,0x94603a,6,.75,{x:0,z:.7});burst(0,2,-72,12,stone,4,.6);for(let i=0;i<14;i++)puff((Math.random()-.5)*6,1+Math.random()*3,-71,1,1.6);shake=1.2;g.play('beamCrack',breach);g.play('rumble',breach);light()}
       open=ease((s-2.9)/1.2)
       const a=[mix(from.x,0,.5)+6,3.2,mix(from.z,-60,.4)+9],b=[2.6,2.5,-57]
-      const h=ease((s-1.6)/2.2);g.camera(...cam(a,b,h),...cam([e.x,1.7,max(e.z,-72)],[0,2.7,-73],ease((s-2.6)/1)))
+      const h=ease((s-1.6)/2.2);film(...cam(a,b,h),...cam([e.x,1.7,max(e.z,-72)],[0,2.7,-73],ease((s-2.6)/1)))
     },end(){phase='gone';g.retire(e);if(pell)pell.held=false;won()}}
   }
   function light(){
@@ -531,7 +536,7 @@ export function buildCellar(scene,g,{route='door',first=false,lantern=false,open
     cine={start:time,len:Infinity,reward:true,update(q,s){
       // Rest on the back of the cloak, where the reward is worn.
       const a=PI*(.14+.86*ease(s/3.4))+.32*sin(max(0,s-3.4)*.42),r=innerWidth<innerHeight?7.4:4.7
-      g.face(0);g.camera(sin(a)*r,2.35,p.z+cos(a)*r,innerWidth<innerHeight?0:-1.15*cos(a),1.25,p.z+1.15*sin(a)*(innerWidth<innerHeight?0:1))
+      g.face(0);film(sin(a)*r,2.35,p.z+cos(a)*r,innerWidth<innerHeight?0:-1.15*cos(a),1.25,p.z+1.15*sin(a)*(innerWidth<innerHeight?0:1))
     },end(){}}
   }
   function step(dt){
