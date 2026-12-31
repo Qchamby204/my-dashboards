@@ -1,6 +1,6 @@
 import {readings} from './inscriptions.js'
 import {land,beasts,rare,keepers} from './lore.js'
-import {orders,slots,classes} from './gear.js?v=540f35955577'
+import {orders,slots,classes} from './gear.js?v=de2a48c1f617'
 import {wonders} from './wonders.js'
 import {notesHTML,sights} from './fieldnotes.js'
 import {fishList} from './fishing.js'

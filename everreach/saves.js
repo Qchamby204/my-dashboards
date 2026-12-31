@@ -19,7 +19,7 @@ function scrub(v,depth=0){
 const slotNames=['head','shoulders','chest','hands','waist','legs','feet','back','weapon']
 function item(i,slot){
  if(!obj(i)||!slotNames.includes(slot??i.slot))return null
- return {...i,slot:slot??i.slot,name:i.name||'Worn gear',tier:whole(i.tier,0,8),rarity:whole(i.rarity,0,4),level:whole(i.level,1,60),ilvl:Math.max(1,num(i.ilvl,1))}
+ return {...i,slot:slot??i.slot,name:i.name||'Worn gear',tier:whole(i.tier,0,8),rarity:whole(i.rarity,0,4),level:whole(i.level,1,60),ilvl:Math.max(1,num(i.ilvl,1)),...i.lean==null?null:{lean:(Array.isArray(i.lean)?i.lean:[]).filter(a=>Array.isArray(a)&&typeof a[0]==='string').slice(0,2).map(a=>[a[0],Math.max(-.25,Math.min(.25,num(a[1])))])}}
 }
 const goodItem=i=>obj(i)&&item(i)
 // Return a playable hero, or null when nothing recognisable is left. Fields

@@ -4,6 +4,7 @@
 //   fleshed(model,who)   dresses a creature from makeBeast() when its file is here
 import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
+import {seconds,secondKinds} from './lore.js'
 
 const FILES={
  Briarwolf:{url:'models/briarwolf.glb?v=b40289f812ca'},
@@ -32,7 +33,7 @@ const FILES={
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
 export function fileFor({name='',kind=0,i=0,boss=false}){
- if(boss||name==='Loose Voice')return FILES[name]
+ if(boss||FILES[name])return FILES[name]
  if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
  return FILES[native[kinds.indexOf(kind)]]
 }
@@ -41,7 +42,7 @@ const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mot
 let primed=-1
 export function prime(i){
  if(i===primed)return;primed=i
- for(const def of new Set([fileFor({kind:kinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
+ for(const def of new Set([fileFor({kind:kinds[i],i}),fileFor({name:seconds[i],kind:secondKinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
 }
 // The raid's five are fetched as the party gathers.
 export const summon=()=>{for(const n of ['Orra, the Footfall','Cantor Venn','Mara of the Chorus','The Borrowed King','Loose Voice'])request(FILES[n].url)}

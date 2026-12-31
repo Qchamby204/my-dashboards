@@ -1,7 +1,7 @@
 // Three bounties run at a time in the region the hero is visiting. They pay on the spot and are replaced,
 // so ordinary hunting always leads somewhere. Every third one earns a keeper's cache with a choice of slot.
 export const bountyShare={cull:.024,finish:.024,spree:.024,break:.035,champion:.04,gather:.03,parcel:.045,delve:.035}
-export const dungeonShare=l=>.045+.3/(1+11*(1-Math.exp(-Math.max(0,l-2)/18)))
+export const dungeonShare=l=>.045+.06*Math.max(0,Math.min(1,(l-8)/12))+.3/(1+11*(1-Math.exp(-Math.max(0,l-2)/18)))
 export const affixes=[
  {n:'Swift',t:'It moves and strikes a third faster.'},
  {n:'Thorned',t:'It returns part of every blow. Mind your health.'},

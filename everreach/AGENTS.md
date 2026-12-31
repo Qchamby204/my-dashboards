@@ -66,6 +66,8 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Eight walk-in landmarks off the roads | `wonders.js`: shape, story and placement, checked by `tests/wonders.mjs` |
 | The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
+| How ordinary beasts fight: one move each, the second creature of each land (`seconds` in `lore.js`), shields and healing | `beastmoves.js`, checked by `tests/beastmoves.mjs`. Pack sizes and strengths are `packs` and `ranks` in `main.js` |
+| Leans, the bonuses on ordinary gear | `leans` and `leaning()` in `gear.js`, checked by `tests/rewards.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
 | Townspeople's clothes | `townwear.js`: `wearFor()` picks a cut, a hat and two colours from trade, region and name. `figures.js` `townsperson()` puts them on, `adventurer()` dresses travellers and companions as heroes. Clothes are painted pale and dyed by the red of the shine picture (`cloth@a`, `cloth@b` in `tools/blender/folks.py`). Hats share one file, `folk-hats.glb`. Pack with `tools/pack.mjs --tris 7500 --size 512 --lods .4,.14 --loose .05` |
 | Cats, dogs and goats | `pets.js` moves and dyes them, `tools/blender/pets.py` sculpts them. Blue paint is the coat, grey the pale parts, green the collar |
@@ -112,6 +114,7 @@ node tests/living.mjs
 node tests/cellar.mjs
 node tests/towns.mjs
 node tests/keepers.mjs
+node tests/beastmoves.mjs
 node tests/chase.mjs
 node tests/delve.mjs
 node tests/wonders.mjs

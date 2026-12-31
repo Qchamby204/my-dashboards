@@ -333,3 +333,5 @@
  .large .gear .g-stats b{font-size:14px}
  .large .gear .g-stats em{font-size:11px;margin-left:2px}
 }
+.gear .g-lean{color:#a9dcff}
+.gear .g-swap{display:flex;flex-wrap:wrap;gap:2px 12px;font-weight:600}

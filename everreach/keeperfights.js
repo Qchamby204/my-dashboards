@@ -6,10 +6,10 @@ import * as T from './three.js'
 import {keepers} from './lore.js'
 import {slamLead} from './motion.js'
 const {sin,cos,atan2,hypot,abs,min,max,PI,ceil}=Math,wrap=a=>atan2(sin(a),cos(a))
-const dot=(x,z,r,o)=>({kind:'arc',x,z,r0:0,r1:r,a:0,half:PI,...o})
-const band=(x,z,r0,r1,o)=>({kind:'arc',x,z,r0,r1,a:0,half:PI,...o})
-const wedge=(x,z,a,half,r,o)=>({kind:'arc',x,z,r0:0,r1:r,a,half,...o})
-const lane=(x,z,a,len,w,o)=>({kind:'lane',x,z,a,len,w,...o})
+export const dot=(x,z,r,o)=>({kind:'arc',x,z,r0:0,r1:r,a:0,half:PI,...o})
+export const band=(x,z,r0,r1,o)=>({kind:'arc',x,z,r0,r1,a:0,half:PI,...o})
+export const wedge=(x,z,a,half,r,o)=>({kind:'arc',x,z,r0:0,r1:r,a,half,...o})
+export const lane=(x,z,a,len,w,o)=>({kind:'lane',x,z,a,len,w,...o})
 export function inside(s,x,z){
  const u=x-s.x,v=z-s.z
  if(s.safe&&hypot(x-s.safe.x,z-s.safe.z)<=s.safe.r)return false
@@ -19,10 +19,10 @@ export function inside(s,x,z){
 // Each move receives the keeper (e), the hero (p), the angle between them (a),
 // a random source and whether the keeper is furious. A beat's shape is drawn
 // when it appears, so later beats follow a hero who has moved.
-const at=(when,warn,force,draw,more)=>({at:when,warn,force,draw,...more})
-const aim=(e,p)=>atan2(p.x-e.x,p.z-e.z)
-const charge=(when,warn,force=2.2,len=15)=>at(when,warn,force,(e,p)=>[lane(e.x,e.z,aim(e,p),len,1.75)],{dash:true})
-const under=(when,warn,r,force,o)=>at(when,warn,force,(e,p)=>[dot(p.x,p.z,r,o)])
+export const at=(when,warn,force,draw,more)=>({at:when,warn,force,draw,...more})
+export const aim=(e,p)=>atan2(p.x-e.x,p.z-e.z)
+export const charge=(when,warn,force=2.2,len=15)=>at(when,warn,force,(e,p)=>[lane(e.x,e.z,aim(e,p),len,1.75)],{dash:true})
+export const under=(when,warn,r,force,o)=>at(when,warn,force,(e,p)=>[dot(p.x,p.z,r,o)])
 // Shelter always opens ahead or to the side, where the hero can see it.
 const haven=(when,warn,force,reach)=>at(when,warn,force,(e,p,rnd,free)=>{
  let x=p.x,z=p.z;const side=rnd()<.5?-1:1,turn=.9+rnd()*.7
@@ -60,7 +60,7 @@ export const fights=[null,
   {n:'The eighth light',say:'Out, then in, then out',pose:'roar',beats:f=>[at(0,1.8,2,e=>[dot(e.x,e.z,5)]),at(1.7,1.7,2,e=>[band(e.x,e.z,5,11)]),...f?[at(3.4,1.7,2,e=>[dot(e.x,e.z,5)])]:[]]}]}
 ]
 // A shape laid over the ground. A second skin fills it as the blow approaches.
-function paint(s,color,ground){
+export function paint(s,color,ground){
  const group=new T.Group(),grid=(N,M,at)=>{
   const pos=[],index=[],uv=[]
   for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const [x,z]=at(i/N,j/M);pos.push(x,ground(x,z)+.14,z);uv.push(i/N,j/M)}
@@ -91,9 +91,11 @@ export const keeperIndex=e=>e.boss&&e.enemy?max(0,keepers.indexOf(e.name)):0
 // g is a bridge to the running game, supplied by main.js.
 // With a region number, a lesser foe teaches that keeper's first move: once at a
 // time, lighter, with longer rests and no second phase.
+// With a fight of its own, an ordinary beast uses one move the same way, but quietly:
+// no speech, no second phase, and one beast of a pack at a time. See beastmoves.js.
 const met=new Set()
-export function keeperFight(e,g,lesson=0){
- const who=lesson||keeperIndex(e),fight=lesson?fights[who]&&{...fights[who],moves:fights[who].moves.slice(0,1)}:fights[who];if(!fight)return null
+export function keeperFight(e,g,lesson=0,own=null){
+ const who=lesson||keeperIndex(e),minor=!!(lesson||own),fight=own||(lesson?fights[who]&&{...fights[who],moves:fights[who].moves.slice(0,1)}:fights[who]);if(!fight)return null
  let cast=null,next=0,turn=0,fury=false,pools=[]
  const stance=(kind,length)=>{if(e.m)e.m.userData.stance=kind?{kind,start:g.t,length}:null}
  const clear=()=>{g.remove(e.zone);e.zone=null;e.warn=null;cast=null}
@@ -106,18 +108,19 @@ export function keeperFight(e,g,lesson=0){
   const move=fight.moves[turn++%fight.moves.length]
   cast={move,start:g.t,hits:0,beats:move.beats(fury).map(b=>({...b,state:0}))}
   e.zone=new T.Group();e.zone.name='telegraph';g.scene.add(e.zone)
-  e.pattern=move.haven?2:1;e.warn=move.n+' · '+move.say
+  e.pattern=move.haven?2:1;e.warn=!own||own.tell(move)?move.n+' · '+move.say:''
   if(lesson&&!met.has(who)){met.add(who);g.announce(e.name,'It fights the way '+keepers[who].replace(/^The/,'the')+' does',2600)}
   const first=cast.beats[0];stance(move.pose,first.warn);g.windup(e,move.haven?0:turn%2?3:1,first.warn)
  }
  function land(b){
-  const {p}=g,hit=b.shapes.some(s=>inside(s,p.x,p.z))
+  const p=own?g.hero:g.p,on=o=>b.shapes.some(s=>inside(s,o.x,o.z)),hit=on(p)
   b.shapes.slice(0,9).forEach(blast)
   if(hit){if(g.evading())g.float('Dodged','#9df0ff');else{g.strike(e,e.dmg*b.force*(lesson?.8:1)*(cast.hits++?.6:1))}}
   else if(b.haven)g.heal(.1)
+  if(own)for(const f of g.friends())if(!f.down&&on(f))g.hurtAlly(e,f,e.dmg*b.force)
   // The blow can come back and end the foe that threw it.
   b.state=2;if(!e.zone)return
-  g.shake(b.shapes[0],b.dash?.5:.35);g.boom?.(b.shapes[0],who,!!b.dash)
+  g.shake(b.shapes[0],own?.12:b.dash?.5:.35);if(!own)g.boom?.(b.shapes[0],who,!!b.dash)
   for(const s of b.shapes)if(s.linger){
    if(!e.safe){e.safe=new T.Group();g.scene.add(e.safe)}
    const m=paint(s,fight.color,g.ground);m.fill(1);e.safe.add(m);pools.push({s,m,until:g.t+s.linger,next:g.t+.9})
@@ -127,22 +130,22 @@ export function keeperFight(e,g,lesson=0){
  }
  function script(self,dt){
   const {t,p}=g
-  if(e.active)e.bigAt=Infinity
+  if(e.active&&!own)e.bigAt=Infinity
   // Broken, frightened, defeated or led too far from home.
   if(cast&&(!e.zone||!e.active||g.over()||e.afraid>t)){clear();stance(null);next=t+6;e.soak=1}
   if(!e.active||g.over()){if(pools.length)drop();if(!e.active){fury=false;turn=0;next=0;e.winded=0;e.soak=1}return}
   if(pools.length){
    if(!e.safe)pools=[]
    for(const q of pools)if(t>q.until){q.done=true;e.safe.remove(q.m);g.remove(q.m)}
-   else if(t>q.next&&inside(q.s,p.x,p.z)){q.next=t+.9;if(!g.evading())g.damage(e,e.dmg*.45)}
+   else if(t>q.next&&inside(q.s,(own?g.hero:p).x,(own?g.hero:p).z)){q.next=t+.9;if(!g.evading())g.damage(e,e.dmg*.45)}
    pools=pools.filter(q=>!q.done);if(!pools.length)drop()
   }
   if(e.afraid>t)return
-  next||=t+3.2
-  if(!lesson&&!fury&&e.hp<e.max*.5){fury=true;g.announce(e.name,fight.fury,3000);next=min(next,t+1.8)}
+  next||=t+(own?own.first*(.6+g.random()*.8):3.2)
+  if(!minor&&!fury&&e.hp<e.max*.5){fury=true;g.announce(e.name,fight.fury,3000);next=min(next,t+1.8)}
   if(e.winded){if(t<e.winded)return false;e.winded=0;e.soak=1;stance(null)}
   // A keeper drawing breath to roar keeps its burning ground but starts nothing new.
-  if(!cast){if(e.breath||t<next||gap(e,p)>(lesson?11:15)||lesson&&g.sees&&!g.sees(e,p))return;begin()}
+  if(!cast){if(e.breath||t<next||gap(e,p)>(own?own.reach:lesson?11:15)||minor&&g.sees&&!g.sees(e,p)||own&&!own.ready(e,p))return;begin()}
   let moving=false,busy=false
   for(const b of cast.beats){
    const s=t-cast.start-b.at
@@ -161,7 +164,7 @@ export function keeperFight(e,g,lesson=0){
    if(!cast||!e.zone)return false
   }
   if(!busy){
-   const {move}=cast;clear();stance(null);next=t+(lesson?7:fury?4.4:5.4)+(move.wind||0)
+   const {move}=cast;clear();stance(null);next=t+(own?own.rest*(.85+g.random()*.3):lesson?7:fury?4.4:5.4)+(move.wind||0)
    if(move.wind){e.winded=t+move.wind;e.soak=1.3;stance('stunned',move.wind)}
    e.next=max(e.next||0,t+.7)
   }

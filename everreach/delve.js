@@ -341,7 +341,11 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  }
  function populate(){
   if(!deep){
-   for(const [x,z,n] of plan.packs)for(let k=0;k<n;k++)foe(x+(n>1?k?1.5:-1.5:0),z+(k?.8:0),{kind:(g.kind+k)%4})
+   plan.packs.forEach(([x,z,n],j)=>{
+    // Together a pack is about as tough as the pair it replaced.
+    const size=n+2
+    for(let k=0;k<size;k++){const r=g.ranks(k,size),w=k*TAU/(size-1);foe(x+(k?1.7*sin(w):0),z+(k?1.5*cos(w):0),{...r,factor:r.factor*might*(n>1?1:.75),force:r.force*hit*.9,mates:'delve'+j})}
+   })
    const [x,z]=plan.elite,guard=foe(x,z,{name:g.guard,elite:true,level:g.level+1,factor:2.3*might,force:.9*hit,kind:g.kind}),rest=guard.script,taught=g.lesson(guard)
    guard.script=(e,dt)=>{const r=rest(e,dt);return r===undefined?taught(e,dt):r}
   }

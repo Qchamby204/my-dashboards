@@ -4,7 +4,10 @@
 import assert from 'node:assert/strict'
 import {need,xpKill,levels,oneOff} from '../lore.js'
 import {bountyShare,dungeonShare} from '../bounties.js'
-const fightSeconds=l=>(3.2+2.4*Math.min(1,l/22))*1.3+4.8   // a careful player, plus walking and looting
+// Beasts hunt in packs of three to five. tests/beastmoves.mjs measures the fights. A pack of four is
+// worth 3.75 single beasts, three of its four count for a cull, and the walk to the next takes a while.
+const packOf=4,packWorth=3.75
+const packSeconds=l=>(11+7*Math.min(1,l/24))*1.3+13
 const rows=[],by={}
 let minutes=0,longest=0,kills=0
 const spend=(k,m)=>{by[k]=(by[k]||0)+m;minutes+=m}
@@ -17,10 +20,10 @@ for(let l=1;l<60;l++){
  pool-=share;xp+=share*n;spend('story and exploration',share*27)   // about 80 minutes a region
  let step=0
  while(xp<n){
-  if(step%9===8){xp+=n*dungeonShare(l);spend('dungeons',3.2+region*.25)}
+  if(step%6===5){xp+=n*dungeonShare(l);spend('dungeons',4.4+region*.25)}
   else{
-   const c=9;kills+=c;xp+=c*xpKill(l);spend('hunting',c*fightSeconds(l)/60)
-   // Three bounties run side by side. Nine kills finish about one.
+   const c=3*packOf;kills+=c;xp+=3*packWorth*xpKill(l);spend('hunting',3*packSeconds(l)/60)
+   // Three bounties run side by side. Three packs, nine of them the land's own beast, finish about one.
    xp+=n*bountyShare.cull;if(step%3===2){xp+=n*bountyShare.champion;spend('champions and errands',1.8)}
   }
   step++
