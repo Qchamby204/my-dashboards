@@ -22,7 +22,11 @@ const aim=(e,p)=>atan2(p.x-e.x,p.z-e.z)
 const charge=(when,warn,force=2.2,len=15)=>at(when,warn,force,(e,p)=>[lane(e.x,e.z,aim(e,p),len,1.75)],{dash:true})
 const under=(when,warn,r,force,o)=>at(when,warn,force,(e,p)=>[dot(p.x,p.z,r,o)])
 // Shelter always opens ahead or to the side, where the hero can see it.
-const haven=(when,warn,force,reach)=>at(when,warn,force,(e,p,rnd)=>{const w=aim(e,p)+PI+(rnd()<.5?-1:1)*(.9+rnd()*.7),x=p.x+sin(w)*reach,z=p.z+cos(w)*reach;return [dot(p.x,p.z,12,{safe:{x,z,r:2.7}})]},{haven:true})
+const haven=(when,warn,force,reach)=>at(when,warn,force,(e,p,rnd,free)=>{
+ let x=p.x,z=p.z;const side=rnd()<.5?-1:1,turn=.9+rnd()*.7
+ // Try the other side, then closer, until it opens on ground the hero can reach.
+ for(const [s,k] of [[1,1],[-1,1],[1,.6],[-1,.6],[0,.6]]){const w=aim(e,p)+PI+side*s*turn,X=p.x+sin(w)*reach*k,Z=p.z+cos(w)*reach*k;if(free(X,Z)&&free((X+p.x)/2,(Z+p.z)/2)){x=X;z=Z;break}}
+ return [dot(p.x,p.z,12,{safe:{x,z,r:2.7}})]},{haven:true})
 export const fights=[null,
  {hue:0,color:0xff5a24,fury:'The crown is burning. It will charge twice.',moves:[
   {n:'Antler charge',say:'Step out of its path',pose:'brace',wind:2.4,beats:f=>f?[charge(0,1.5),charge(2.05,1.15)]:[charge(0,1.5)]},
@@ -42,7 +46,7 @@ export const fights=[null,
   {n:'Four winds',say:'Stand between the winds',pose:'roar',beats:f=>{let a;return [0,1,...f?[2]:[]].map(j=>at(j*1.5,1.7,1.8,(e,p)=>{a??=aim(e,p);return [0,1,2,3].map(q=>lane(e.x,e.z,a+q*PI/2+(j%2)*PI/4,14,1.35))}))}}]},
  {hue:7,color:0xff4a9c,fury:'The thicket wakes. More brambles are coming.',moves:[
   {n:'Root lash',say:'Stand between the roots',pose:'brace',beats:()=>[at(0,1.85,2.2,(e,p)=>[-2,-1,0,1,2].map(q=>lane(e.x,e.z,aim(e,p)+q*.66,14,.95)))]},
-  {n:'Bramble bed',say:'Do not stand in the brambles',pose:'roar',beats:f=>[0,.8,1.6,...f?[2.4,3.2]:[]].map(q=>under(q,1.45,2.3,1.3,{linger:6}))},
+  {n:'Bramble bed',say:'Do not stand in the brambles',pose:'roar',beats:f=>[0,.85,1.7,...f?[2.55]:[]].map(q=>under(q,1.5,2.2,1.3,{linger:5}))},
   {n:'Last blossom',say:'Stand in the blossom',pose:'roar',wind:2.4,haven:true,beats:()=>[haven(0,2.6,2.7,4.6)]}]},
  {hue:10,color:0xff4a18,fury:'The Bellows draws a deeper breath. The floor is venting.',moves:[
   {n:'Exhale',say:'Move to its side',pose:'brace',wind:2.4,beats:()=>[at(0,1.85,2.6,(e,p)=>[wedge(e.x,e.z,aim(e,p),.8,12)])]},
@@ -69,7 +73,7 @@ function paint(s,color,ground){
   edges=[-1,1].map(e=>[rows,1,(i,j)=>P(i*s.len,e*(s.w-j*.13))])
  }else{
   const A=v=>s.a-s.half+v*s.half*2,P=(r,v)=>[s.x+sin(A(v))*r,s.z+cos(A(v))*r]
-  rows=max(2,ceil((s.r1-s.r0)/.9));cols=max(6,ceil(s.half*2*s.r1/1.1));body=(i,j)=>P(s.r0+i*(s.r1-s.r0),j)
+  rows=max(2,ceil((s.r1-s.r0)/.9));cols=max(s.half<PI?6:20,ceil(s.half*2*s.r1/1.1));body=(i,j)=>P(s.r0+i*(s.r1-s.r0),j)
   edges=[[1,cols,(i,j)=>P(s.r1-i*.14,j)]]
   if(s.r0)edges.push([1,cols,(i,j)=>P(s.r0+i*.14,j)])
   if(s.half<PI)for(const e of [0,1])edges.push([rows,1,(i,j)=>{const [x,z]=P(i*s.r1,e),w=A(e);return [x+(e?-1:1)*cos(w)*j*.14,z-(e?-1:1)*sin(w)*j*.14]}])
@@ -133,7 +137,7 @@ export function keeperFight(e,g){
   for(const b of cast.beats){
    const s=t-cast.start-b.at
    if(b.state===0){busy=true;if(s>=0){
-    b.a=aim(e,p);b.shapes=b.draw(e,p,g.random);b.state=1;b.mark=new T.Group();for(const q of b.shapes)b.mark.add(paint(q,fight.color,g.ground));e.zone.add(b.mark)
+    b.a=aim(e,p);b.shapes=b.draw(e,p,g.random,g.free);b.state=1;b.mark=new T.Group();for(const q of b.shapes)b.mark.add(paint(q,fight.color,g.ground));e.zone.add(b.mark)
     e.zone.position.set(0,0,0);if(e.m){e.m.rotation.y=b.a;if(b!==cast.beats[0]&&b.dash){stance(cast.move.pose,b.warn);g.windup(e,3,b.warn)}}
    }}
    if(b.state===1){busy=true;for(const m of b.mark.children)m.fill(s/b.warn);if(s>=b.warn)land(b)}

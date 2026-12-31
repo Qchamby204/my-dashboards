@@ -504,7 +504,7 @@ function playerAttack(foe,k){
 function clearUnits(){
  tale.clear()
  ward=null
- endTalk();hush();run?.crawl?.close?.()
+ endTalk();chat=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
  fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;dash=null;fight.clear()
 
@@ -516,7 +516,7 @@ function clearUnits(){
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
 // Lend a keeper's own fight the game's combat, ground and sound.
 const arena={
- get p(){return p},get t(){return t},get scene(){return scene},ground,evading,damage,move,remove,announce,
+ get p(){return p},get t(){return t},get scene(){return scene},ground,free,evading,damage,move,remove,announce,
  random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
  strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
  shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
@@ -875,7 +875,7 @@ function rollSet(tier,chance){
 const chance={Heroic:.45,Tower:.33,Raid:.62,Battleground:.36}
 function role(){return (p.cls===0||p.cls===1)&&p.spec===0||p.cls===8&&p.spec===1?'Tank':p.cls===6&&p.spec===0||p.cls===7&&p.spec===1?'Healer':'Damage'}
 // The Root Cellar belongs to the courier's story. Talan opens it.
-const barred=()=>here()===0&&p.level<levels[1]&&p.progress[0]<7&&!p.wins.Dungeon
+const barred=()=>here()===0&&!p.trial&&p.progress[0]<7
 function launch(mode,solo,route,deep=false){
  if(!run&&mode==='Dungeon'&&barred())return notify('Find out what happened to the courier first. Follow your quest.')
  if(run||(!arenaModes.includes(mode)&&mode!=='Vault')||(!['Dungeon','Vault'].includes(mode)&&p.level<60))return
@@ -904,7 +904,7 @@ function enterCellar(route,deep){
   heal:()=>heal(st.maxHp),
   sweep:()=>{impacts.length=0;for(const e of entities)if(e.enemy&&!e.escape&&!e.wait){e.hp=0;e.wait=1e9;retire(e)}},
   retire:e=>{e.wait=1e9;removeUnit(e)},
-  hoard:()=>{sound('chest');if(!v.hoard){v.hoard=true;p.gold+=35;earn(.4*need(p.level));loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else{const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
+  hoard:()=>{sound('chest');if(!v.hoard){v.hoard=true;p.gold+=35;earn(.4*need(p.level));loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else if(!v.refill)remark('','The chest is empty. Odile leaves something new after each hunt.');else{v.refill=false;const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
   opened:()=>{v.opened=true;save()},leave:()=>leaveRun(),win:victory
  },{route,first:!v.pell,lantern:v.writer&&(route==='drain'||v.pell),opened:v.opened})
  run.tick=c.tick;dressScene(scene,false)
@@ -948,7 +948,7 @@ function victory(){
   more=' The hidden keeper has fallen.'
  }else if(run.crawl){
   const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
-  objective(0,'dungeon');v.pell=true;run.first=!mantle(p)
+  objective(0,'dungeon');v.pell=v.refill=true;run.first=!mantle(p)
   if(p.progress[0]===7){run.chapter=true;finishChapter(0,false)}
   earn(xp,27);item=mantle(p)
   if(run.first){item=give(p,{slot:'back',rarity:3});Object.assign(item,{name:'Dawnbroken Mantle',look:'shardclasp',ilvl:p.level+12});adopt(p,item);changes=true}
@@ -1241,6 +1241,15 @@ function drawResource(){
 }
 // Companions and anyone under protection. A healer taps a name to choose who is mended first.
 let partyText=''
+// The left column stacks from the objective down, so no card ever covers another.
+function stackCards(){
+ let above=$('#objective')
+ if(!above?.offsetHeight)return
+ for(const id of ['#event','#bark','#gain','#party']){
+  const el=$(id);if(!el||el.hidden||!el.offsetHeight)continue
+  el.style.top=above.offsetTop+above.offsetHeight+6+'px';above=el
+ }
+}
 function tickParty(){
  const list=allies(),h=list.map((f,j)=>{
   const share=f.down?0:f.hp/f.max
@@ -1249,7 +1258,7 @@ function tickParty(){
  let el=$('#party');if(!el){if(!list.length)return;$('#hud').insertAdjacentHTML('beforeend','<div id="party"></div>');el=$('#party')}
  if(!el?.style)return
  if(h!==partyText){partyText=h;html('#party',h)}
- const above=$($('#gain')?.hidden===false?'#gain':'#objective');el.style.top=above.offsetTop+above.offsetHeight+6+'px'
+
 }
 let boonText=''
 function tickResource(){
@@ -1301,8 +1310,8 @@ function uiTick(){
  $('#player').classList.toggle('guarded',guard>t)
  $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&dist(p,e)<4.8).sort((a,b)=>dist(a,p)-dist(b,p)+(a.folk?1.6:0)-(b.folk?1.6:0))[0]
- display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
- tickResource();tickParty()
+ display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
+ tickResource();tickParty();stackCards()
  const story=run?null:living.banner(yaw);display('event',!!story)
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
@@ -1498,7 +1507,7 @@ function labels(){
    placed.push({x:sx,y:sy,w});continue
   }
   const len=Math.max(talking?105:45,e.name.length*3.3+18)
-  if((Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
+  if((innerHeight>innerWidth&&Y<300&&X-len<innerWidth*.68)||(Y<65&&target&&Math.abs(X-innerWidth/2)<len+110)||(Y<(talking?190:136)&&X<innerWidth*.29+len)||(Y<125&&X>innerWidth-129-len)||(Y<63&&X>innerWidth-255-len)){e.label.hidden=true;continue}
   if(e!==target&&(Y>innerHeight-150&&(X-len<142||X+len>innerWidth-(innerHeight>innerWidth?142:210))||(Y<60&&X<innerWidth*.28)||(Y<100&&X>innerWidth-120)||placed.some(a=>Math.abs(X-a.x)<a.w+len&&Math.abs(Y-a.y)<23))){e.label.hidden=true;continue}
   placed.push({x:X,y:Y,w:len})
   e.label.classList.toggle('chosen',target===e)
@@ -1673,7 +1682,7 @@ doc.addEventListener('click',e=>{
    heroes=heroes.filter(a=>a!==h);home();if(heroes.length)roster();notify(h.name+' deleted');break
   }
   case 'gain':wearOffer();break
-  case 'wear':if(run?.result){offer=run.result.item;wearOffer();results()}break
+  case 'wear':if(run?.crawl&&run.first)wearBoon();else if(run?.result){offer=run.result.item;wearOffer();results()}break
   case 'help':dialog('Field guide',guide(),true);break
   case 'roster':roster();break
   case 'load':case 'continue':case 'new':case 'trial':openRealm(a,n);break
@@ -1687,7 +1696,6 @@ doc.addEventListener('click',e=>{
   case 'clear':select(null);break
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
-  case 'wear':wearBoon();break
   case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'companions':{
    if(run)break
