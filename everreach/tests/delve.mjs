@@ -56,6 +56,26 @@ function boss(skill){
  }
  return {secs:Math.round(t-start),low:+low.toFixed(2)}
 }
+// Faults found in review, kept fixed.
+{
+ const K=3,enter=party=>{hero(0,levels[K]+4);p.zones=[0,1,2,3,4,5,6,7];selectedMap=K;p.x=centres[K][0];p.z=centres[K][1];launch('Dungeon',!party,undefined,false);step();return run.crawl}
+ let c=enter(true)
+ for(const k of c.keys){const a=Math.atan2(-k.x,-14-k.z);assert(Math.cos(a-k.want)>.9,'lens '+k.n+' shines away from the prism when set')}
+ // Run past everyone into the hall: nobody shut outside may keep fighting.
+ while(!c.open){const k=c.keys.find(k=>!k.done);p.x=k.x;p.z=k.z+1;st.maxHp=p.hp=1e6;c.use().act()}
+ p.x=c.plan.hall[0];p.z=c.plan.hall[1]+12;for(let i=0;i<90&&c.phase!=='fight';i++)step()
+ assert.equal(c.phase,'fight');assert(!entities.some(e=>e.enemy&&!e.wait&&e!==c.beast&&!sees(p,e)),'an enemy is still fighting from outside the gate')
+ // Spread keeps the healer on its feet.
+ plan='Spread'
+ const h=friends.find(f=>f.ally==='Healer');let far=0;c.beast.script=()=>false
+ for(let i=0;i<200;i++){const a=i*.03;p.x=c.plan.hall[0]+Math.sin(a)*11;p.z=c.plan.hall[1]+Math.cos(a)*11;p.hp=1e6;step();far=Math.max(far,dist(h,p))}
+ plan='Focus';assert(far<16.5,'the healer was left behind at '+far)
+ // A win stays won: no damage, no leaving, in the moment before the reward.
+ kill(c.beast);damage({x:p.x,z:p.z,name:'',level:60},1e9);assert(!death);openPanel('Menu');assert.notEqual(screen,'Menu')
+ for(let i=0;i<60&&!run.done;i++)step();assert(run.done&&p.wins.Dungeon);leaveRun(false)
+ c=enter(false);const struck=fight.struck;c.beast.hp=1;fight.struck=()=>{kill(c.beast);return 1e9};damage({x:p.x,z:p.z,name:'',level:60},1);fight.struck=struck
+ assert(!death&&c.phase==='gone','a returned blow won the fight but the hero fell');leaveRun(false)
+}
 const only=+process.argv.find(a=>/^[1-7]$/.test(a)),all=process.argv.includes('all')
 let lost=0
 for(const K of only?[only]:[1,2,3,4,5,6,7])for(const cls of all?[0,1,2,3,4,5,6,7,8]:[K%9,(K+4)%9]){

@@ -44,8 +44,33 @@ export function allowed(x,z){
   }
   return true;
 }
-// Where the camera looks: the hero's chest in world space. Set w to 0 to turn the clearing off.
+// Where the camera looks: the hero's chest in world space. Set w to 0 to turn the clearing off, or -1 to fade nothing at all.
 export const heroView={value:new T.Vector4()};
+// Dissolves whatever stands between the camera and the hero, or right against the lens.
+export function clearView(material,near=.7){
+  material.onBeforeCompile=(shader)=>{
+    shader.uniforms.heroView=heroView;
+    shader.vertexShader='varying vec3 seePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      seePos=(modelMatrix*vec4(transformed,1.)).xyz;`);
+    shader.fragmentShader='varying vec3 seePos;uniform vec4 heroView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+      float keep=1.;
+      // The ground underfoot always stays whole.
+      bool raised=heroView.w==0.||heroView.w>0.&&seePos.y>heroView.y-.75;
+      if(raised)keep=smoothstep(${near.toFixed(2)},${(near+1).toFixed(2)},length(seePos-cameraPosition));
+      // Clear a widening path from the camera to the hero.
+      if(heroView.w>0.&&raised){
+        vec3 sight=heroView.xyz-cameraPosition,part=seePos-cameraPosition;
+        float len=dot(sight,sight),f=dot(part,sight)/len;
+        if(f>0.&&f<1.-.75/sqrt(len)){
+          part-=sight*f;part.y*=.72;
+          float wide=.3+.8*f;
+          keep=min(keep,smoothstep(wide*.8,wide*1.3,length(part)));
+        }
+      }
+      if(keep<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))>=keep)discard;`);
+  };
+  return material;
+}
 // How far a line of sight runs from the hero before it enters a building.
 // Trees and posts are thin, so they fade instead of pushing the camera.
 export function clearance(x,z,dx,dz,reach){
@@ -142,27 +167,7 @@ export function buildWorld(scene){
   // mesh per sector. All small items in the sector share one draw call.
   const material=new T.MeshBasicMaterial({vertexColors:true});
   const cutout=material.clone();
-  cutout.onBeforeCompile=(shader)=>{
-    shader.uniforms.heroView=heroView;
-    shader.vertexShader='varying vec3 seePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-      seePos=(modelMatrix*vec4(transformed,1.)).xyz;`);
-    shader.fragmentShader='varying vec3 seePos;uniform vec4 heroView;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-      float keep=1.;
-      #ifdef USE_FOG
-      keep=smoothstep(3.1,4.1,vFogDepth);
-      #endif
-      // Clear a widening path from the camera to the hero.
-      if(heroView.w>0.){
-        vec3 sight=heroView.xyz-cameraPosition,part=seePos-cameraPosition;
-        float len=dot(sight,sight),f=dot(part,sight)/len;
-        if(f>0.&&f<1.-.75/sqrt(len)){
-          part-=sight*f;part.y*=.72;
-          float wide=.3+.8*f;
-          keep=min(keep,smoothstep(wide*.8,wide*1.3,length(part)));
-        }
-      }
-      if(keep<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))>=keep)discard;`);
-  };
+  clearView(cutout,3.1);
   class Triples {
     constructor(ArrayType){this.data=new ArrayType(2304);this.n=0}
     push(x,y,z){
