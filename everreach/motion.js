@@ -14,6 +14,8 @@ function ease(a,b,x){
 }
 // Gathers speed all the way to contact, so the blow lands at its fastest.
 const lash=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(1.36-.36*t)}
+// Leaves contact at full speed and spends it slowly.
+const carry=(a,b,x)=>1-(1-clamp((x-a)/(b-a)))**3
 const pulse=(a,b,c,p)=>ease(a,b,p)*(1-ease(b,c,p))
 const axisZ=new Vector3(0,0,1),axisX=new Vector3(1,0,0),angle=new Euler(),basis=new Matrix4()
 const rot=new Quaternion(),inv=new Quaternion(),tool=new Quaternion()
@@ -151,28 +153,32 @@ function hero(f,p,action,variant,move){
   const bow=cls===2,rogue=cls===3,staff=cls>=4&&cls<=7
   const guard=action===3,heal=action===4,area=action===2,power=action===1
   const reverse=rogue&&variant===1,sign=reverse?-1:1
-  const fire=bow||guard||heal?ease(bow?.37:.247,.49,p):lash(cls===1||cls===8?.27:.23,.485,p),sweep=ease(.485,.73,p)
+  const fire=bow||guard||heal?ease(bow?.37:.247,.49,p):lash(cls===1||cls===8?.31:cls===0?.29:.25,.485,p),sweep=bow||guard||heal?ease(.485,.73,p):carry(.485,.86,p)
   const w=ease(0,.257,p)*(1-ease(.673,1,p))
+  const melee=cls<2||cls===8,settle=melee&&!guard&&!heal?pulse(.465,.54,.86,p):0
   const track=(wind,strike,end)=>mix(mix(wind,strike,fire),end,sweep)
-  const push=guard||heal ? .05:staff||bow ? .09:rogue ? .237:power||area ? .205:.156
-  const drive=track(-.088,push,push*.59)
+  const blow=melee&&!guard&&!heal
+  const push=guard||heal ? .05:staff||bow ? .09:rogue ? .3:power||area ? .36:.28
+  const drive=track(melee?-.15:-.1,push,push*.72)
   const stand=w*(1-.87*f.gait)
   const crouch=guard ? .149:heal ? .04:rogue ? .184:staff||bow ? .057:.117
-  const step=ease(.135,.412,p)*(1-ease(.72,.991,p))
-  const lift=pulse(.129,.27,.424,p)+pulse(.705,.83,1,p)
+  // A blow is stepped into: the lead foot lifts with the wind-up and lands
+  // just ahead of the weapon.
+  const step=ease(blow ? .235:.135,blow ? .45:.412,p)*(1-ease(.72,.991,p))
+  const lift=pulse(blow ? .15:.129,blow ? .33:.27,blow ? .46:.424,p)*(blow?1.7:1)+pulse(.705,.83,1,p)
   const lead=reverse?1:0
   rig.position.z=drive*stand*rig.scale.z
   const slide=sign*track(-.058,.039,.027)
-  const sink=crouch*track(.92,1,.82)
+  const sink=crouch*track(melee ? .7:.92,1,.82)+.05*settle
   rig.position.x=slide*stand*rig.scale.x
   // Height loss follows the cosine of the joint bend, not the rotation
   // weight itself. Single-piece NPC legs get the step but very little drop.
   const bend=f.limbs[0].shin ? .22+.78*stand : .13
   rig.position.y-=sink*stand*bend*rig.scale.y
-  plant(f,stand,step*push*1.18,.106*lift,guard ? .115:area ? .094:.055,lead,slide,drive,sink)
+  plant(f,stand,step*push*(blow?1.7:1.3)-(blow ? .04*lift:0),.106*lift,guard ? .115:area ? .094:.055,lead,slide,drive,sink)
 
-  let twist=sign*track(-.56,.62,area?1.12:.84)
-  let lean=track(-.133,.244,.206),roll=sign*track(-.076,-.018,-.148)
+  let twist=sign*track(melee?-.86:-.62,.6,area?1.2:melee?1.02:.88)
+  let lean=track(melee?-.2:-.133,.27,.206)+.1*settle,roll=sign*track(-.076,-.018,-.148)
   if(guard){twist=rogue ? .18:-.46;lean=.21;roll=-.043}
   else if(heal){twist=.072;lean=track(.165,-.157,-.093);roll=.048}
   else if(bow){twist=track(.75,.98,.714);lean=area?-.17:variant&&action===0?.1:-.07;roll=variant&&action===0?-.1:.046}
@@ -254,8 +260,8 @@ function hero(f,p,action,variant,move){
   const wide=power||axe&&area||finisher
   const pitch=track(high?-.31:.809,axe&&area ? .81:1.583,high?2.165:1.79)
   const yaw=track(high?-.568:-1.304,wide ? .132:.044,high ? .54:wide?1.42:1.136)
-  reach(f,0,w,track(high?-.55:-.923,-.087,high ? .12:.295),
-    track(high?1.133:.665,hammer ? .435:.564,high ? .262:.364),track(-.293,.917,.583),
+  reach(f,0,w,track(high?-.55:-.923,-.087,high ? .2:.46),
+    track(high?1.133:.665,hammer ? .435:.564,high ? .1:.27),track(-.293,.917,high ? .5:.42),
     pitch,yaw,track(.26,wide ? .086:0,-.16),.94)
   reach(f,1,w,track(.134,.672,.739),track(.463,.335,.333),
     track(.574,-.018,-.274),-.082,track(.22,.88,1.038),-.128)
@@ -305,7 +311,7 @@ function flourish(f,p,move){
     if(cape)cape.rotation.x+=.45*kick
   }else if(move==='cross'){
     // Both blades start wide and high, then scissor through the same point.
-    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.24,.485,p),out=ease(.485,.72,p)
+    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.26,.485,p),out=carry(.485,.84,p)
     const t=(a,b,c)=>mix(mix(a,b,go),c,out),hop=pulse(.12,.3,.47,p)
     turn(body,w,t(-.2,.42,.5),0,0);turn(head,w,t(.1,-.34,-.4),0,0);chest.copy(body.quaternion)
     for(let i=0;i<2;i++){
@@ -318,7 +324,7 @@ function flourish(f,p,move){
     if(cape)cape.rotation.x+=.6*hop
   }else if(move==='burst'){
     // Gather power overhead in both hands, then drive the staff at the foe.
-    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.27,.485,p),out=ease(.5,.74,p)
+    const w=ease(0,.257,p)*(1-ease(.673,1,p)),go=lash(.29,.485,p),out=carry(.485,.86,p)
     const t=(a,b,c)=>mix(mix(a,b,go),c,out),rise=pulse(.1,.32,.52,p),radiant=f.cls===6
     turn(body,w,t(-.26,radiant?-.06:.3,.12),t(-.3,.24,.1),0)
     turn(head,w,t(-.1,-.2,-.08),t(.24,-.2,-.08),0);chest.copy(body.quaternion)
@@ -421,7 +427,7 @@ function creature(f,p,variant){
   const boar=kind===1,raptor=kind===2,dragon=kind===4
   const side=variant?-1:1
   const w=ease(0,.274,p)*(1-ease(.65,1,p))
-  const strike=lash(.2,.49,p),follow=ease(.48,.677,p)
+  const strike=lash(.24,.49,p),follow=carry(.485,.8,p)
   const track=(a,b,c)=>mix(mix(a,b,strike),c,follow)
   const size=rig.scale.z>1.9 ? .65:1
   rig.position.z=rig.scale.z*size*w*track(-.136,boar ? .386:.291,.197)
