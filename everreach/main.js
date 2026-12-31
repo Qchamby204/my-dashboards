@@ -15,7 +15,7 @@ import {contract,contractEvent} from './contracts.js'
 import {buildCellar,entry} from './cellar.js'
 import {setDial} from './sunvale.js'
 import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
-import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
+import {showFace,talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
 import {buildDelve} from './delve.js'
@@ -383,7 +383,7 @@ const tale=new Tale({
  // Chapter scenes use the same conversation view as the rest of the world.
  speak(e,name,lines,picks){
   e??=entities.find(a=>a.poi==='guide'&&a.i===here())
-  speak(e,{name,face:e.poi==='guide'?e.cls:null,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
+  speak(e,{name,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
  },
  reward(share,o={}){const l=Math.min(p.level,levels[here()+1]-1);earn(share*need(l),Math.round((o.gold||0)*(60+l*22)));if(o.gear)loot({slot:o.gear,rarity:3,level:Math.min(60,l+2)})},
  chime(name,o){if(!muted)audio.play(name,o)},
@@ -537,7 +537,7 @@ function clearUnits(){
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
 // Lend a keeper's own fight the game's combat, ground and sound.
 const arena={
- get p(){return p},get t(){return t},get scene(){return scene},ground,free,evading,damage,move,remove,announce,
+ get p(){return p},get t(){return t},get scene(){return scene},ground,free,sees,evading,damage,move,remove,announce,
  random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
  strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
  boom:(o,keeper,dash)=>feel.emit('blast',{x:o.x,z:o.z,keeper,dash}),
@@ -555,6 +555,7 @@ function unit(a){
  }
  if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
  if(b.boss&&b.enemy&&!b.script)b.script=keeperFight(b,arena)
+ if(b.name==='Shard Warden'&&b.i&&!b.script)b.script=keeperFight(b,arena,b.i)
  entities.push(b);if(b.ally){friends.push(b);outfit(b,st.maxHp)};if(b.poi)markers.push(b)
  return b
 }
@@ -586,11 +587,13 @@ function population(i){
  if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86})
  for(let j=0;j<4;j++)unit({...validSpot(pos(i,[6,-12,-26,24][j],[10,0,22,-22][j])),i,wander:true,name:['Lio','Maren','Brannoc','Quill','Edda','Ulric','Ivo','Nyra','Renn','Talvi','Cedra','Wren'][(i*4+j)%12],cls:(i*4+j+2)%9,race:(i+j*3)%9})
 }
+// Odile's place at the post house.
+const desk=[4.8,-6.2]
 function valePeople(){
  const v=vale(p),add=(poi,who,x,z,o={})=>{if(!entities.some(e=>e.who===who))unit({...validSpot(pos(0,x,z)),i:0,poi,who,...o})}
  if(v.writer){
   add('drain','drain',drain.x-centres[0][0],drain.z-centres[0][1],{name:'The old drain'})
-  add('folk','odile',4.8,-6.2,{name:'Odile',cls:6,race:0})
+  add('folk','odile',...desk,{name:'Odile',cls:6,race:1})
   const e=entities.find(e=>e.i===0&&e.poi==='rescue');if(e){e.name='Odile’s wagon';e.empty=true;removeUnit(e)}
  }
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
@@ -646,6 +649,7 @@ function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted
 function updateNear(){
  near=[]
  for(const e of entities){
+  if(e.guest&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.guest=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
   if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
@@ -792,11 +796,14 @@ function interact(){
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   if(e.poi==='guide')bounty({type:'parcel'},0)
   const helped=e.poi==='guide'&&objective(0,'courier')
-  if(!helped)speak(e,e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
+  if(!helped)speak(e,e.guest?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
  }
  if(i===0&&(e.poi==='cave'||e.poi==='drain')){speak(e,descend(p,e.poi==='drain'?'drain':'door',solo=>{selectedMode='Dungeon';launch('Dungeon',solo,e.poi==='drain'?'drain':'door')}));return}
  if(i===0&&e.poi==='rescue'&&!vale(p).writer){
-  speak(e,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)});return
+  // She comes out from behind the wagon to talk, and walks to town once the hero has gone.
+  const w=wagonAt(e),a=Math.atan2(p.x-w.x,p.z-w.z),stand=validSpot({x:w.x+Math.sin(a)*3.6,z:w.z+Math.cos(a)*3.6})
+  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,guest:true})
+  updateNear();speak(her,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)},stand);return
  }
  if(e.poi==='guide'){
   living.voice(e,' '.repeat(70))
@@ -834,24 +841,53 @@ function chooseWay(way){
 }
 let chat=null
 // Face the speaker, bring the camera over the hero's shoulder and hold play.
-function speak(e,words,after){
+function speak(e,words,after,stand){
  select(null);resetInput();looting=null;display('use',false)
- const a=Math.atan2(e.x-p.x,e.z-p.z);p.angle=a
+ const o=stand||p,a=Math.atan2(e.x-o.x,e.z-o.z);p.angle=a
  if(e.cls!=null&&e.m)e.m.rotation.y=a+Math.PI
- chat={e,start:t,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
- talk(words,()=>{chat=null;after?.()})
+ // Too close to see each other: the hero takes a step back.
+ const gap=dist(p,e),step=stand||(e.cls!=null&&gap<1.9?{x:p.x-Math.sin(a)*(2.3-gap),z:p.z-Math.cos(a)*(2.3-gap)}:null)
+ chat={e,start:t,step:step&&allowed(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
+ // Anyone with a face gets a picture. The software renderer has no time for one.
+ talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;after?.()})
 }
 function chatStep(){
  if(!chat)return
  // Companions step out of the shot. clearSight() brings them back afterwards.
  for(const o of near)if(o!==chat.e&&o.ally&&o.m&&dist(o,p)<8)o.m.visible=false
  if(chat.e.m)chat.e.m.visible=true
- const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
+ const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q)
+ if(chat.step){p.x=chat.hx+(chat.step.x-chat.hx)*k;p.z=chat.hz+(chat.step.z-chat.hz)*k;model.position.set(p.x,ground(p.x,p.z),p.z)}
+ const y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
- const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
+ const tall=innerHeight>innerWidth,back=tall?2.2:1.5,side=tall?2.3:2.5,far=Math.min(d,4.2)
  const cx=p.x-Math.sin(a)*back+Math.cos(a)*side,cz=p.z-Math.cos(a)*back-Math.sin(a)*side
  vec.set(cx,Math.max(y+2.05,ground(cx,cz)+1.1),cz);camera.position.lerpVectors(from,vec,k)
- vec.set(p.x+Math.sin(a)*far*.68,y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*.68).lerp(look,1-k);camera.lookAt(vec)
+ vec.set(p.x+Math.sin(a)*far*(tall?.8:.68),y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*(tall?.8:.68)).lerp(look,1-k);camera.lookAt(vec)
+ // So does anyone standing between the camera and the speaker.
+ const u=e.x-cx,v=e.z-cz,len=u*u+v*v
+ for(const o of near)if(o!==e&&o.m&&(o.cls!=null||o.folk||o.paws)){
+  const f=((o.x-cx)*u+(o.z-cz)*v)/len
+  if(f>-.2&&f<1&&Math.abs((o.x-cx)*v-(o.z-cz)*u)/Math.sqrt(len)<.9)o.m.visible=false
+ }
+}
+// The speaker's own face for the speech card, taken from the scene just before the real frame is drawn.
+function headshot(){
+ const e=chat.e,head=e.cls!=null&&e.m?.userData.rig?.head
+ if(chat.shot||!head||renderer instanceof SoftwareRenderer||t-chat.start<.35)return
+ chat.shot=true
+ const size=Math.min(144,innerHeight,innerWidth),turn=e.m.rotation.y+.32,hidden=[model,...near.filter(o=>o!==e).map(o=>o.m)].filter(m=>m?.visible)
+ const lens=new T.PerspectiveCamera(24,1,.1,60)
+ head.updateWorldMatrix(true,false);head.getWorldPosition(vec);vec.y+=.12
+ lens.position.set(vec.x+Math.sin(turn)*2.1,vec.y+.06,vec.z+Math.cos(turn)*2.1);lens.lookAt(vec)
+ for(const m of hidden)m.visible=false
+ renderer.setViewport(0,0,size,size);renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
+ renderer.render(scene,lens)
+ renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
+ for(const m of hidden)m.visible=true
+ const c=doc.createElement('canvas'),k=renderer.getPixelRatio();c.width=c.height=144
+ c.getContext('2d').drawImage(renderer.domElement,0,renderer.domElement.height-size*k,size*k,size*k,0,0,144,144)
+ showFace(c.toDataURL('image/webp',.9))
 }
 function kill(e){
  if(!e.hp&&e.wait)return
@@ -948,6 +984,7 @@ function enterDelve(deep){
   unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
   pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
   sweep:e=>{e.hp=0;e.wait=1e9;retire(e)},
+  lesson:e=>keeperFight(e,arena,i),
   hoard:()=>{if(!chests.includes(i)){chests.push(i);const gold=30+levels[i]*4;p.gold+=gold;earn(.2*need(p.level));const item=loot({level:Math.min(p.level+1,levels[i+1]),rarity:2});announce('Hidden chest',item.name+' · '+gold+' gold')}else{heal(st.maxHp);announce('Hidden chest','A healing draught · Full health')};save()},
   leave:()=>leaveRun(),win:victory
  },i,{deep})
@@ -1142,6 +1179,18 @@ function move(a,dx,dz){
  else if(free(a.x+dx,a.z))a.x+=dx
  else if(free(a.x,a.z+dz))a.z+=dz
 }
+// The broken wagon lies beside its marker and turns with it.
+const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
+const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
+// The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
+function glide(a,dx,dz){
+ const open=(x,z)=>free(x,z)&&!solidProp(a,x,z)
+ if(open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;return}
+ for(const w of [.35,.7,1.05,1.35])for(const side of [1,-1]){
+  const c=Math.cos(w),n=Math.sin(w)*side,k=Math.max(c,.4),x=(dx*c+dz*n)*k,z=(dz*c-dx*n)*k
+  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;return}
+ }
+}
 const detours=new WeakMap()
 function chase(e,o,speed,dt,stop){
  let d=dist(e,o)
@@ -1188,6 +1237,8 @@ function damage(e,n,heavy=false){
  if(evading())return floatAt(p,'Dodged','#9df0ff')
  if(guard>t)feel.emit('guard',{x:p.x,z:p.z,cls:p.cls})
  const amount=fight.struck(e,n,heavy)
+ // A returned blow may just have felled the keeper.
+ if(run?.crawl?.phase==='gone')return
  aggro=t+4;if(!amount)return
  if(e?.duel&&p.hp-amount<st.maxHp*.15){living.yielded();return}
  p.hp=Math.max(0,p.hp-amount);tale.hurt();if(!run&&p.hp<st.maxHp/2)bountyEvent(p,{type:'spree',reset:true},here());floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
@@ -1204,7 +1255,7 @@ function enemyAI(e,dt){
  }
  if(e.afraid>t)return false
  const foe=chooseFoe(e,p,friends,t)
- if((e.boss||e.elite||e.rival)&&t>=e.bigAt&&!e.zone&&!e.breath&&d<16){
+ if((e.boss||e.elite||e.rival)&&t>=e.bigAt&&!e.zone&&!e.breath&&d<16&&(!run?.crawl||sees(e,p))){
   e.strikes=(e.strikes||0)+1
   e.pattern=e.elite?0:((run&&run.mode!=='Dungeon'?run.tier-1:e.i)+e.strikes-1)%4
   const a=e.pattern
@@ -1337,6 +1388,10 @@ function stackCards(){
  if(el?.offsetHeight&&pad?.offsetHeight){
   const n=el.children.length,row=el.children[0].offsetHeight+4,room=pad.offsetTop-12-el.offsetTop,wide=[1,2,3].find(k=>Math.ceil(n/k)*row-4<=room)||3
   el.classList.toggle('pair',wide===2);el.classList.toggle('trio',wide===3)
+  // Where even one row will not fit, they stand beside the stick instead.
+  const tight=Math.ceil(n/wide)*row-4>room,side=opts.hand?'right':'left',beside=pad.offsetWidth+26+(opts.hand?innerWidth-pad.offsetLeft-pad.offsetWidth:pad.offsetLeft)
+  el.style.left=el.style.right=''
+  if(tight){el.classList.remove('trio');el.style[side]=beside+'px';el.style.top=innerHeight-34-n*row+'px'}
  }
  // Upright, the chapter banner sits under that column.
  const banner=$('#notice'),foot=above.offsetTop+above.offsetHeight+10
@@ -1489,7 +1544,7 @@ function stepPlay(dt){
  if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
-  move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
+  glide(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
  striding=moving
  if(dash&&!rolling){
@@ -1506,7 +1561,7 @@ function stepPlay(dt){
   }
   approach=false;queued=0;autoTurn=0
   let a=Math.atan2(dx,dz)-yaw,s=Math.min(len,1)*dt*7.6
-  move(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
+  glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
@@ -1650,6 +1705,7 @@ function loop(now){
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
+ if(chat)headshot()
  renderer.render(scene,camera)
  if(renderer instanceof SoftwareRenderer&&spells.mesh.visible)spells.software(renderer)
  if(ui==='play')labels()
@@ -1686,7 +1742,7 @@ function challenge(){
  if(run?.crawl)return '<div class="flow"><h2>'+ruins[run.i]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
- const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find what opens the keeper’s door, look for the hidden room, then defeat the keeper. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
+ const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
  return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
@@ -1719,7 +1775,7 @@ function turnPage(){
 }
 function openPanel(tab){
  if(!p||held())return
- if(death||run?.done)return
+ if(death||run?.done||run?.crawl?.phase==='gone')return
  const again=screen===tab,scrolls=again?[$('#pane'),...$('#pane').querySelectorAll('.flow,.list')].map(e=>e.scrollTop):[],act=doc.activeElement?.dataset?.act
  display('toast',false);resetInput();screen=tab;holdFocus();display('panel',true);save()
  if(tab==='Gear')learn('bag')
