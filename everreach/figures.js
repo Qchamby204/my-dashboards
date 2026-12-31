@@ -54,11 +54,11 @@ export const bodies={
  'head-dragonkin':'models/head-dragonkin.glb?v=c52daca38f4c',
  'head-fellborn':'models/head-fellborn.glb?v=4ed9d5544aa3',
  'head-auralin':'models/head-auralin.glb?v=d87762bbe503',
- 'folk-work':'models/folk-work.glb?v=f7ab9c0e0536',
+ 'folk-work':'models/folk-work.glb?v=c7151a5fc917',
  'folk-coat':'models/folk-coat.glb?v=5a56c1f281e8',
  'folk-gown':'models/folk-gown.glb?v=e416c8989062',
  'folk-guard':'models/folk-guard.glb?v=abae8035058e',
- 'folk-work-w':'models/folk-work-w.glb?v=7b69fd94d595',
+ 'folk-work-w':'models/folk-work-w.glb?v=96e24d4d10c5',
  'folk-coat-w':'models/folk-coat-w.glb?v=c95ad559181f',
  'folk-gown-w':'models/folk-gown-w.glb?v=e1a4c6bb80ea',
  'folk-guard-w':'models/folk-guard-w.glb?v=4f7cfba82d43',
@@ -277,9 +277,9 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   g.visible=!g.userData.lod;worn.push(g)
  }
  model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){
-  // Step 3 is the far shape with fewer triangles still. Only the lowest picture setting asks for it.
+  // Step 3 also thins what the hands hold. Only the lowest picture setting asks for it.
   const top=asset.steps[asset.steps.length-1]
-  for(const m of worn){m.visible=m.userData.lod===Math.min(k,top);if(m.visible&&m.userData.lod===2)lighten(m,k>2)}
+  for(const m of worn){m.visible=m.userData.lod===Math.min(k,top)}
   this.step=k;model.userData.wield?.(k)
   if(this.slim!==k>2){this.slim=k>2;for(const l of f.limbs)l.weapon?.traverse(o=>{if(o.isMesh)lighten(o,k>2)})}}}
  // Others arrive in their lightest shape. The next frame looks at how near they are.

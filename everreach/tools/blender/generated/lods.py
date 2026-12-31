@@ -80,7 +80,8 @@ for k in pics:
     tn.image=new[k]
     for o,q,_ in cells:
         s=max(o.dimensions);B.cage_extrusion=.02*s;B.max_ray_distance=.05*s;
-        if not rig:B.cage_extrusion=(.02 if q.name.endswith('1') else .05)*s;B.max_ray_distance=(.09 if q.name.endswith('1') else .2)*s;only(q);o.hide_render=False;o.select_set(True);bpy.context.view_layer.objects.active=q
+        if not rig:B.cage_extrusion=(.02 if q.name.endswith('1') else .05)*s;B.max_ray_distance=(.09 if q.name.endswith('1') else .2)*s
+        only(q);o.hide_render=False;o.select_set(True);bpy.context.view_layer.objects.active=q
         bpy.ops.object.bake(type='NORMAL' if k=='Normal' else 'EMIT',use_clear=False)
 for o in full+low:
     o.data.materials.clear();o.data.materials.append(mt)
