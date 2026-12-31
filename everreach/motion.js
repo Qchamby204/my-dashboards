@@ -4,6 +4,7 @@ import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
 import {animateModel} from './models.js'
 import {feel} from './feel.js'
 import {express} from './expression.js'
+import {grasp,fingers,fletch} from './hands.js'
 
 const {sin,cos,acos,atan2,hypot,min,max,PI}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
@@ -73,7 +74,7 @@ function reach(f,index,w,hx,hy,hz,pitch=0,yaw=0,bank=0,open=.56){
 // A small set of string vertices at the nock are pulled back as one. They
 // belong to this particular bow, so different archers can draw independently.
 const strings=new WeakMap()
-function drawString(weapon,amount){
+function drawString(weapon,amount,at){
   if(!weapon)return
   let data=strings.get(weapon)
   if(!data){
@@ -88,8 +89,9 @@ function drawString(weapon,amount){
     data={attr,knots,amount:0}
     strings.set(weapon,data)
   }
-  if(amount===data.amount)return
-  for(const [i,z] of data.knots)data.attr.setZ(i,z-amount)
+  if(amount===data.amount&&!at)return
+  if(at){data.rest??=data.knots.map(([i])=>[data.attr.getX(i),data.attr.getY(i)]);data.knots.forEach(([i,z],n)=>data.attr.setXYZ(i,data.rest[n][0]+at.x,data.rest[n][1]+at.y,z+.282+at.z))}
+  else for(const [n,[i,z]] of data.knots.entries())data.rest?data.attr.setXYZ(i,...data.rest[n],z-amount):data.attr.setZ(i,z-amount)
   data.attr.needsUpdate=true
   data.amount=amount
 }
@@ -220,7 +222,7 @@ function hero(f,p,action,variant,move){
     reach(f,0,w,bx,by,bz,-elevation,0,variant&&action===0?-.66:variant ? .068:-.042,.19)
     reach(f,1,w,bx+release*.487,by-distance*sin(elevation)-.054+release*.14,
       bz-distance*cos(elevation)-.125*release,0,0,0,2.6)
-    drawString(f.limbs[0].weapon,.438*pull*w)
+    f.pulling=.438*pull*w;drawString(f.limbs[0].weapon,f.pulling)
     return
   }
   if(staff){
@@ -697,9 +699,25 @@ function tread(model,f,time,move){
   f.beat=beat
 }
 
-export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={}){
+export function pose(model,...how){
   const f=model?.userData?.rig
   if(!f)return
+  act(model,f,...how)
+  grasp(f)
+  if(f.cls===2)nock(f)
+}
+// The string follows the fingers that pull it, with an arrow on it until it is loosed.
+const pinch=new Vector3()
+function nock(f){
+  const weapon=f.limbs[0].weapon,pull=f.pulling||0;if(!weapon)return
+  const at=pull>.02&&f.limbs[1].palm?fingers(f,f.limbs[1],weapon,pinch):null
+  if(at)drawString(weapon,pull,at)
+  let arrow=f.arrow;if(!arrow&&!at)return
+  if(!arrow){arrow=f.arrow=fletch();weapon.add(arrow)}
+  arrow.visible=!!at&&pull>.1
+  if(arrow.visible){arrow.position.copy(at);dir.set(0,at.y*.12+.02,.02).sub(at).normalize();arrow.quaternion.setFromUnitVectors(axisZ,dir)}
+}
+function act(model,f,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={}){
   if(layered.has(f))restore(f)
   // `offset` keeps a crowd from breathing as one. Everything with a start time
   // reads the shared clock.
@@ -708,7 +726,7 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   tread(model,f,time,move)
   const attacking=phase>0&&phase<1&&action>=0&&death<=0
   const reacting=hit>0&&hit<1&&death<=0
-  if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
+  if(f.cls===2&&(!attacking||action>=3)){f.pulling=0;drawString(f.limbs[0].weapon,0)}
   const stance=death>0?null:model.userData.stance||null
   if(f.face)express(f.face,own,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
     pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade||f.rest?.kind==='triumph'&&f.rest.w>.3,talk:model.userData.talk>time})
