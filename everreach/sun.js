@@ -31,6 +31,8 @@ export function castSun(renderer,scene,camera,hero,{level=1,night=0,cover=0,on=t
  camera.updateMatrixWorld()
  sunlight.glow.value.copy(glow).transformDirection(camera.matrixWorldInverse)
  sunlight.haze.value=on&&!indoors?(1-night)*(1-cover*.8):0
+ // Lit shaders read the map even when it is switched off, and draw nothing at all without one.
+ if(!map&&renderer.isWebGLRenderer)renderer.initRenderTarget(surface(4))
  if(!want)return false
  // Indoors the light falls from high windows, so walls do not black out half a room.
  const from=indoors?overhead:toSun,size=level>1?2048:1536
