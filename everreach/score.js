@@ -213,6 +213,48 @@ const pieces={
   A:{chords:'vi IV I V vi IV ii V',tune:'3:3 1:1|1:4|5:2 3:2|2:4|6:3 3:1|4:2 6:2|6:2 4:2|5:4'},
   B:{chords:'IV V iii vi IV V I I',tune:'6:3 1+:1|7:4|5:3 7:1|6:4|4:2 6:2|5:2 2:2|1:4|1:4'},
   form:['A pad','A pad arp lead','B pad bass choir second','A arp bass lead','B choir pad second lead']},
+ // After dark each region has a slower second piece in the same key.
+ n0:{key:67,mode:'major',bpm:72,bar:3,parts:{
+   arp:['harp',62,.34,[0,-1,2,3,-1,2]],pad:['strings',57,.2],bass:['bass',43,.24,[0]],lead:['kalimba',72,.44],second:['flute',72,.32]},
+  A:{chords:'I vi IV V I iii IV V',tune:'3:2 2:1|1:3|4:2 3:1|2:3|5-:1 1:1 2:1|3:2 5:1|4:1 3:1 1:1|2:3'},
+  B:{chords:'IV V iii vi ii V I I',tune:'6:2 5:1|5:2 4:1|3:2 5:1|1:3|2:1 3:1 4:1|5:2 2:1|1:3|_:3'},
+  form:['A arp','A arp pad lead','B arp pad second','A arp pad bass lead','B pad lead second','A arp pad second']},
+ n1:{key:62,mode:'dorian',bpm:63,bar:4,parts:{
+   arp:['lute',62,.27,[0,-1,2,-1,3,-1,2,-1]],pad:['strings',55,.2],bass:['cello',38,.2,[0]],lead:['flute',70,.33],second:['cello',57,.3]},
+  A:{chords:'i bVII IV i bIII bVII IV i',tune:'5:2 4:1 3:1|4:3 2:1|6:2 4:2|1:4|3:1 5:1 7:2|2:2 4:2|6:1 5:1 4:1 3:1|1:4'},
+  B:{chords:'IV i IV bVII bIII IV v i',tune:'6:1.5 1+:.5 6:2|5:2 3:2|4:1 6:1 1+:2|7:4|5:2 7:2|6:2 4:2|5:1 4:1 2:2|1:4'},
+  form:['A arp pad','A arp pad lead','B pad bass second','A arp bass lead','B arp pad second lead']},
+ n2:{key:64,mode:'minor',bpm:54,bar:4,parts:{
+   pad:['glass',64,.2],arp:['harp',64,.2,[0,-1,2,3,-1,4,-1,2]],bass:['drone',40,.17,[0]],lead:['flute',74,.3],second:['bell',76,.26],choir:['choir',57,.16]},
+  A:{chords:'i bIII bVII iv i bIII iv v',tune:'1:1 3:1 5:2|7:2 5:2|4:2 2:2|4:3 3:1|1:1 3:1 5:2|7:1 1+:1 7:2|6:2 4:2|5:4'},
+  B:{chords:'bVI bIII bVII i bVI bIII iv i',tune:'6:2 1+:2|7:2 5:2|4:1 5:1 4:1 2:1|3:4|6:2 1+:2|3+:2 2+:1 7:1|1+:2 6:2|5:2 1:2'},
+  form:['A pad arp','A pad arp lead','B choir bass second','A arp pad lead bass','B pad choir second']},
+ n3:{key:58,mode:'lydian',bpm:60,bar:3,parts:{
+   pad:['glass',63,.2],arp:['kalimba',67,.24,[0,2,3,4,3,2]],bass:['drone',34,.16,[0]],lead:['bell',74,.3],second:['choir',67,.24]},
+  A:{chords:'I II I vi II I vi II',tune:'5:2 7:1|6:3|3:2 5:1|6:3|4:2 6:1|5:3|1:1 3:1 6:1|2:3'},
+  B:{chords:'iii vi II I iii vi II I',tune:'7:2 5:1|6:3|4:1 6:1 2+:1|1+:3|7:2 3+:1|1+:2 6:1|4:2 2:1|1:3'},
+  form:['A arp','A arp pad lead','B arp pad second','A pad bass lead','B arp pad bass second lead','A arp pad second']},
+ n4:{key:57,mode:'hijaz',bpm:69,bar:4,parts:{
+   arp:['oud',57,.26,[0,-1,-1,2,-1,3,2,-1]],pad:['drone',45,.15],bass:['bass',45,.24,[0]],lead:['flute',69,.32],second:['oud',69,.38],drums:{dum:['x.....x.',.18]}},
+  A:{chords:'I bII I bvii I bII bvii I',tune:'5:3 4:.5 3:.5|4:3 2:1|3:2 2:.5 1:1.5|2:2 7-:2|1:1 3:1 5:2|6:1.5 5:.5 4:2|2:1 4:1 2:2|1:4'},
+  B:{chords:'iv I iv bII iv I bII I',tune:'1+:3 6:1|5:4|6:1 5:.5 4:1.5 1:1|2:4|4:1 6:1 1+:2|3+:1 2+:1 1+:1 5:1|6:1 4:1 2:2|1:4'},
+  form:['A pad arp','A pad arp lead','B pad arp drums second','A pad drums lead','B arp pad bass second lead']},
+ n5:{key:60,mode:'dorian',bpm:138,bar:6,parts:{
+   arp:['kalimba',67,.28,[0,-1,2,3,-1,2]],pad:['choir',55,.18],bass:['drone',36,.16,[0]],lead:['flute',72,.32],second:['marimba',69,.3]},
+  A:{chords:'i IV i bVII bIII IV v i',tune:'5:3 3:3|6:4 4:2|5:2 3:1 1:3|2:6|3:3 5:3|6:3 1+:3|7:2 5:1 2:3|1:6'},
+  B:{chords:'bIII bVII IV i IV i v i',tune:'7:4 5:2|4:3 2:3|6:2 1+:1 6:3|5:6|6:3 4:3|3:3 1:3|2:2 5:1 2:3|1:6'},
+  form:['A arp pad','A arp pad lead','B arp bass second','A pad arp second','B arp pad lead','A arp']},
+ // One slow hammer, far down.
+ n6:{key:60,mode:'phrygian',bpm:56,bar:4,parts:{
+   pad:['drone',43,.24],bass:['cello',36,.2,[0]],lead:['horn',60,.3],second:['cello',60,.32],choir:['choir',55,.16],drums:{taiko:['x...',.2]}},
+  A:{chords:'i bII i bvii i bVI bII i',tune:'5:4|6:2 4:2|5:3 3:1|4:2 2:2|1:2 3:2|6:3 3:1|4:2 2:2|1:4'},
+  B:{chords:'bVI bII bvii i bVI bII bvii i',tune:'1+:3 6:1|6:2 4:2|7:2 4:2|5:4|6:2 1+:2|2+:2 6:2|7:2 2:2|1:4'},
+  form:['A pad drums','A pad drums second','B choir pad lead','A pad bass drums second','B choir drums lead']},
+ n7:{key:62,mode:'major',bpm:60,bar:4,parts:{
+   pad:['choir',59,.2],arp:['harp',66,.22,[0,-1,2,-1,3,-1,4,-1]],bass:['drone',38,.15,[0]],lead:['glass',74,.34],second:['horn',62,.26]},
+  A:{chords:'I IV I V vi IV ii V',tune:'5-:1 1:1 2:1 3:1|4:2 6:2|5:3 3:1|2:4|3:1 5:1 1+:2|6:2 4:2|4:1 3:1 2:2|5:4'},
+  B:{chords:'vi iii IV I ii vi IV I',tune:'1+:2 6:2|7:2 5:2|6:1 5:1 4:2|3:4|4:2 6:2|5:1 3:1 1:2|6:2 4:2|1:4'},
+  form:['A pad arp','A pad arp lead','B pad arp second','A pad bass lead','B arp pad second lead']},
  tower:{key:62,mode:'minor',bpm:92,bar:4,parts:{
    pulse:['spiccato',50,.3,[0,2,3,4,5,4,3,2]],pad:['choir',57,.2],bass:['drone',38,.18,[0]],lead:['bell',74,.28],second:['horn',62,.28],drums:{taiko:['x.....x.',.22]}},
   A:{chords:'i bVI bIII bVII i bVI iv v',tune:'5:4|3:4|5:3 3:1|4:4|1+:3 5:1|6:4|4:2 6:2|5:4'},
@@ -231,7 +273,7 @@ const pieces={
   form:['A pulse bass drums','A pulse bass drums lead','B pulse bass drums choir second','A pulse drums pad lead choir','B pulse bass drums second lead choir']}
 }
 // Trims that bring every piece to a similar loudness.
-const levels={title:.9,r0:.86,r1:.92,r2:1.6,r3:1.5,r4:1.45,r5:.92,depths:1.3,d1:.9,d2:1.8,d3:1.55,d4:1.6,d5:1.45,d7:1.3,tower:1.35,siege:.85,b2:1.1,b3:1.35,b7:.92,t0:1.1,t1:1.1,t3:1.18,t4:1.1,t6:1.1,t7:1.08}
+const levels={title:.9,n2:1.6,n3:1.35,n5:1.35,n6:1.18,n7:1.38,r0:.86,r1:.92,r2:1.6,r3:1.5,r4:1.45,r5:.92,depths:1.3,d1:.9,d2:1.8,d3:1.55,d4:1.6,d5:1.45,d7:1.3,tower:1.35,siege:.85,b2:1.1,b3:1.35,b7:.92,t0:1.1,t1:1.1,t3:1.18,t4:1.1,t6:1.1,t7:1.08}
 // Quiet voicings after sunset. The tune stays and the instruments change.
 const nightLead={flute:'glass',reed:'flute',horn:'horn',lute:'kalimba',oud:'harp',marimba:'kalimba',bell:'bell',glass:'glass',cello:'cello',strings:'strings'}
 for(const piece of Object.values(pieces))for(const name of ['A','B']){
@@ -251,7 +293,7 @@ function ladder(chord,key,centre,index){
 // Walk one arrangement from start to finish. bars() returns its length.
 export class Reading{
  constructor(name,{night=false,transpose=0,random=Math.random,take=0}={}){
-  this.piece=pieces[name];this.name=name;this.night=night&&!this.piece.battle;this.shift=transpose;this.random=random
+  this.piece=pieces[name];this.name=name;this.night=night&&!this.piece.battle&&name[0]!=='n';this.shift=transpose;this.random=random
   this.plan=[];this.take=take;this.gain=levels[name]??1
   // Later takes open elsewhere, pass the tune to another player and decorate it.
   const form=this.piece.form,start=take?take*2%form.length:0,swap={lead:'second',second:'lead'}
