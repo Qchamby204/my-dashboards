@@ -50,6 +50,12 @@ export function carve(kit,name,list){
   return {p:new Float32Array(p),n:new Float32Array(n),u,c:dye,i:g.index?Uint32Array.from(g.index.array):Uint32Array.from({length:c},(_,i)=>i),m}
  }))
 }
+// How much of the ground is paved: a round square, then the roads out of it, fading at the edge of town.
+export const yard=([CX,CZ])=>(x,z,road)=>{
+ const u=x-CX,v=z-CZ;if(abs(u)>44||v>58||v<-42)return 0
+ const ease=t=>{t=max(0,min(1,t));return t*t*(3-2*t)},rough=.7*sin(x*1.3+sin(z*.9)*2)*sin(z*1.5+x*.6)+.3*sin(x*3.7+z*3.1)
+ return max(ease((11.6-hypot(u,v)+rough)/1.6),ease((2.8-road(x,z)+rough)/1.4)*(1-ease((v-44)/12))*(1-ease((abs(u)-26)/14))*ease((v+38)/5))
+}
 // Paving laid over the ground. cover(x,z) says how much, 0 to 1. paint is the shader that colours it.
 export function lay(kit,h,[CX,CZ],cover,{key,map='RockTrim',paint,glow='',reach=45}){
  const p=[],c=[],idx=[],ids=new Map(),q=.8,n=Math.ceil(reach*2/q),X0=CX-reach,Z0=CZ-reach,at=(i,k)=>cover(X0+i*q,Z0+k*q),vert=(i,k)=>{const id=i+k*400;if(!ids.has(id)){const x=X0+i*q,z=Z0+k*q;ids.set(id,p.length/3);p.push(x,h(x,z)+.035,z);c.push(at(i,k))}return ids.get(id)}
