@@ -162,7 +162,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -694,6 +694,11 @@ function objective(i,event){
  if(i!==0||p.trackSide||result.final||p.progress[0]>7)announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
  return true
 }
+// Hero and companions raise their weapons together. Foes cut it short.
+function cheer(delay=.35){
+ model.userData.gesture={kind:'triumph',start:t+delay,length:1.9}
+ for(const e of near)if(e.ally&&e.m&&!e.down&&dist(e,p)<14)e.m.userData.gesture={kind:'triumph',start:t+delay+.1+Math.random()*.35,length:1.7}
+}
 function earn(xp,gold=0){
  p.gold+=gold;if(p.level===60)return
  p.xp+=Math.round(xp*(p.fast?4:1));let old=p.level
@@ -703,7 +708,7 @@ function earn(xp,gold=0){
   for(let l=old+1;l<=p.level;l++)for(const g of gainsAt(p,l))gained.push(g.kind==='point'?'Talent point earned':g.kind==='tech'?'Technique: '+g.name:'New skill: '+g.name)
   if(p.level===60)p.xp=0
   if(gained.length)changes=true
-  restat();p.hp=st.maxHp;refreshUI();sting('level');flash(p,0xffdd7c,3)
+  restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();flash(p,0xffdd7c,3)
   announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
@@ -813,7 +818,7 @@ function kill(e){
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++;if(!run)living.slain(e)
+ retire(e);p.kills++;if(e.boss)cheer(.9);if(!run)living.slain(e)
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -917,7 +922,7 @@ function spawnWave(){
  announce(mode==='Dungeon'?ruins[i]:mode==='Vault'?shrineNames[i]:mode+' · Tier '+tier,(solo?'Solo':'Party ready')+' · Wave '+(wave+1)+' of '+total)
 }
 function victory(){
- const {i,mode,tier}=run;run.done=true
+ const {i,mode,tier}=run;run.done=true;cheer()
  p.wins[mode]=(p.wins[mode]||0)+1
  p.hp=st.maxHp;let item,more=''
  if(mode==='Vault'){
