@@ -1,6 +1,6 @@
 // Turns a sculpted model into the small file the game loads.
 //   npm i --prefix /tmp/pack @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer@0.22 sharp
-//   NODE_PATH is ignored by modules, so: PACK=/tmp/pack node tools/pack.mjs in.glb models/name.glb [--tris 14000] [--size 1024] [--lods .45,.16]
+//   NODE_PATH is ignored by modules, so: PACK=/tmp/pack node tools/pack.mjs in.glb models/name.glb [--tris 14000] [--size 1024] [--lods .45,.16] [--loose .06]
 // Armour: rig it to the hero's skeleton with the same bone names and pack each slot as its own file. Clips can live in one shared file.
 // It welds and trims the shape, adds lighter copies (Body_lod1, Body_lod2) that
 // share one skeleton and one texture, turns pictures into WebP and compresses the rest.
@@ -28,7 +28,7 @@ for(const node of root.listNodes()){
  for(const ratio of opt('lods','.45,.16').split(',').map(Number).filter(Boolean)){
   k++
   const twin=doc.createMesh(name+'_lod'+k),n=doc.createNode(name+'_lod'+k).setMesh(twin).setSkin(node.getSkin()).setMatrix(node.getMatrix())
-  for(const p of mesh.listPrimitives()){const q=p.clone();twin.addPrimitive(q);F.simplifyPrimitive(q,{simplifier:MeshoptSimplifier,ratio,error:k===1?.02:.06,lockBorder:false})}
+  for(const p of mesh.listPrimitives()){const q=p.clone();twin.addPrimitive(q);F.simplifyPrimitive(q,{simplifier:MeshoptSimplifier,ratio,error:k===1?.02:+opt('loose',.06),lockBorder:false})}
   ;(node.getParentNode()||root.listScenes()[0]).addChild(n)
  }
 }
