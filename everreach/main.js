@@ -15,7 +15,7 @@ import {contract,contractEvent} from './contracts.js'
 import {buildCellar,entry} from './cellar.js'
 import {setDial} from './sunvale.js'
 import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
-import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
+import {showFace,talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
 import {buildDelve} from './delve.js'
@@ -382,7 +382,7 @@ const tale=new Tale({
  // Chapter scenes use the same conversation view as the rest of the world.
  speak(e,name,lines,picks){
   e??=entities.find(a=>a.poi==='guide'&&a.i===here())
-  speak(e,{name,face:e.poi==='guide'?e.cls:null,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
+  speak(e,{name,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
  },
  reward(share,o={}){const l=Math.min(p.level,levels[here()+1]-1);earn(share*need(l),Math.round((o.gold||0)*(60+l*22)));if(o.gear)loot({slot:o.gear,rarity:3,level:Math.min(60,l+2)})},
  chime(name,o){if(!muted)audio.play(name,o)},
@@ -585,11 +585,13 @@ function population(i){
  if(!home||saved||p.trial||p.level===60)unit({...pos(i,46,-40),i,enemy:true,kind:home?0:4,level:p.level===60?60:end,name:keepers[i],boss:true,factor:p.level===60?11+i*1.85:6.5,force:p.level===60?1.5+i*.16:1.86})
  for(let j=0;j<4;j++)unit({...validSpot(pos(i,[6,-12,-26,24][j],[10,0,22,-22][j])),i,wander:true,name:['Lio','Maren','Brannoc','Quill','Edda','Ulric','Ivo','Nyra','Renn','Talvi','Cedra','Wren'][(i*4+j)%12],cls:(i*4+j+2)%9,race:(i+j*3)%9})
 }
+// Odile's place at the post house.
+const desk=[4.8,-6.2]
 function valePeople(){
  const v=vale(p),add=(poi,who,x,z,o={})=>{if(!entities.some(e=>e.who===who))unit({...validSpot(pos(0,x,z)),i:0,poi,who,...o})}
  if(v.writer){
   add('drain','drain',drain.x-centres[0][0],drain.z-centres[0][1],{name:'The old drain'})
-  add('folk','odile',4.8,-6.2,{name:'Odile',cls:6,race:0})
+  add('folk','odile',...desk,{name:'Odile',cls:6,race:1})
   const e=entities.find(e=>e.i===0&&e.poi==='rescue');if(e){e.name='Odile’s wagon';e.empty=true;removeUnit(e)}
  }
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
@@ -645,6 +647,7 @@ function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted
 function updateNear(){
  near=[]
  for(const e of entities){
+  if(e.guest&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.guest=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
   if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
@@ -791,11 +794,14 @@ function interact(){
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   if(e.poi==='guide')bounty({type:'parcel'},0)
   const helped=e.poi==='guide'&&objective(0,'courier')
-  if(!helped)speak(e,e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
+  if(!helped)speak(e,e.guest?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
  }
  if(i===0&&(e.poi==='cave'||e.poi==='drain')){speak(e,descend(p,e.poi==='drain'?'drain':'door',solo=>{selectedMode='Dungeon';launch('Dungeon',solo,e.poi==='drain'?'drain':'door')}));return}
  if(i===0&&e.poi==='rescue'&&!vale(p).writer){
-  speak(e,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)});return
+  // She comes out from behind the wagon to talk, and walks to town once the hero has gone.
+  const w=wagonAt(e),a=Math.atan2(p.x-w.x,p.z-w.z),stand=validSpot({x:w.x+Math.sin(a)*3.6,z:w.z+Math.cos(a)*3.6})
+  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,guest:true})
+  updateNear();speak(her,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)},stand);return
  }
  if(e.poi==='guide'){
   living.voice(e,' '.repeat(70))
@@ -833,24 +839,53 @@ function chooseWay(way){
 }
 let chat=null
 // Face the speaker, bring the camera over the hero's shoulder and hold play.
-function speak(e,words,after){
+function speak(e,words,after,stand){
  select(null);resetInput();looting=null;display('use',false)
- const a=Math.atan2(e.x-p.x,e.z-p.z);p.angle=a
+ const o=stand||p,a=Math.atan2(e.x-o.x,e.z-o.z);p.angle=a
  if(e.cls!=null&&e.m)e.m.rotation.y=a+Math.PI
- chat={e,start:t,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
- talk(words,()=>{chat=null;after?.()})
+ // Too close to see each other: the hero takes a step back.
+ const gap=dist(p,e),step=stand||(e.cls!=null&&gap<1.9?{x:p.x-Math.sin(a)*(2.3-gap),z:p.z-Math.cos(a)*(2.3-gap)}:null)
+ chat={e,start:t,step:step&&allowed(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
+ // Anyone with a face gets a picture. The software renderer has no time for one.
+ talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;after?.()})
 }
 function chatStep(){
  if(!chat)return
  // Companions step out of the shot. clearSight() brings them back afterwards.
  for(const o of near)if(o!==chat.e&&o.ally&&o.m&&dist(o,p)<8)o.m.visible=false
  if(chat.e.m)chat.e.m.visible=true
- const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
+ const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q)
+ if(chat.step){p.x=chat.hx+(chat.step.x-chat.hx)*k;p.z=chat.hz+(chat.step.z-chat.hz)*k;model.position.set(p.x,ground(p.x,p.z),p.z)}
+ const y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
- const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
+ const tall=innerHeight>innerWidth,back=tall?2.2:1.5,side=tall?2.3:2.5,far=Math.min(d,4.2)
  const cx=p.x-Math.sin(a)*back+Math.cos(a)*side,cz=p.z-Math.cos(a)*back-Math.sin(a)*side
  vec.set(cx,Math.max(y+2.05,ground(cx,cz)+1.1),cz);camera.position.lerpVectors(from,vec,k)
- vec.set(p.x+Math.sin(a)*far*.68,y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*.68).lerp(look,1-k);camera.lookAt(vec)
+ vec.set(p.x+Math.sin(a)*far*(tall?.8:.68),y+(e.cls!=null?tall?.75:.62:1),p.z+Math.cos(a)*far*(tall?.8:.68)).lerp(look,1-k);camera.lookAt(vec)
+ // So does anyone standing between the camera and the speaker.
+ const u=e.x-cx,v=e.z-cz,len=u*u+v*v
+ for(const o of near)if(o!==e&&o.m&&(o.cls!=null||o.folk||o.paws)){
+  const f=((o.x-cx)*u+(o.z-cz)*v)/len
+  if(f>-.2&&f<1&&Math.abs((o.x-cx)*v-(o.z-cz)*u)/Math.sqrt(len)<.9)o.m.visible=false
+ }
+}
+// The speaker's own face for the speech card, taken from the scene just before the real frame is drawn.
+function headshot(){
+ const e=chat.e,head=e.cls!=null&&e.m?.userData.rig?.head
+ if(chat.shot||!head||renderer instanceof SoftwareRenderer||t-chat.start<.35)return
+ chat.shot=true
+ const size=Math.min(144,innerHeight,innerWidth),turn=e.m.rotation.y+.32,hidden=[model,...near.filter(o=>o!==e).map(o=>o.m)].filter(m=>m?.visible)
+ const lens=new T.PerspectiveCamera(24,1,.1,60)
+ head.updateWorldMatrix(true,false);head.getWorldPosition(vec);vec.y+=.12
+ lens.position.set(vec.x+Math.sin(turn)*2.1,vec.y+.06,vec.z+Math.cos(turn)*2.1);lens.lookAt(vec)
+ for(const m of hidden)m.visible=false
+ renderer.setViewport(0,0,size,size);renderer.setScissor(0,0,size,size);renderer.setScissorTest(true)
+ renderer.render(scene,lens)
+ renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
+ for(const m of hidden)m.visible=true
+ const c=doc.createElement('canvas'),k=renderer.getPixelRatio();c.width=c.height=144
+ c.getContext('2d').drawImage(renderer.domElement,0,renderer.domElement.height-size*k,size*k,size*k,0,0,144,144)
+ showFace(c.toDataURL('image/webp',.9))
 }
 function kill(e){
  if(!e.hp&&e.wait)return
@@ -1140,6 +1175,18 @@ function move(a,dx,dz){
  if(free(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz}
  else if(free(a.x+dx,a.z))a.x+=dx
  else if(free(a.x,a.z+dz))a.z+=dz
+}
+// The broken wagon lies beside its marker and turns with it.
+const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
+const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
+// The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
+function glide(a,dx,dz){
+ const open=(x,z)=>free(x,z)&&!solidProp(a,x,z)
+ if(open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;return}
+ for(const w of [.35,.7,1.05,1.35])for(const side of [1,-1]){
+  const c=Math.cos(w),n=Math.sin(w)*side,k=Math.max(c,.4),x=(dx*c+dz*n)*k,z=(dz*c-dx*n)*k
+  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;return}
+ }
 }
 const detours=new WeakMap()
 function chase(e,o,speed,dt,stop){
@@ -1494,7 +1541,7 @@ function stepPlay(dt){
  if(ui!=='play')return
  if(rolling){
   const pace=dt*11.4*(1-.62*(t-rollAt)/rollTime)
-  move(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
+  glide(p,Math.sin(rollDir)*pace,Math.cos(rollDir)*pace);p.angle=rollDir;moving=false;len=0
  }
  striding=moving
  if(dash&&!rolling){
@@ -1511,7 +1558,7 @@ function stepPlay(dt){
   }
   approach=false;queued=0;autoTurn=0
   let a=Math.atan2(dx,dz)-yaw,s=Math.min(len,1)*dt*7.6
-  move(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
+  glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
  if(!run&&old!==here()){checkZone();if(ui==='movie')return}
@@ -1655,6 +1702,7 @@ function loop(now){
  if(ui==='play'||ui==='create')spells.update(scene,camera,t,level,near,ui==='play'&&guard>t?model:null)
  else spells.reset()
  scene.userData.paintTick?.(t,run?run.i:ui==='create'?0:here(),level)
+ if(chat)headshot()
  renderer.render(scene,camera)
  if(renderer instanceof SoftwareRenderer&&spells.mesh.visible)spells.software(renderer)
  if(ui==='play')labels()

@@ -1,16 +1,17 @@
 // Conversations and passing remarks. A conversation holds the world still and
 // turns the camera to the speaker. A remark appears while play continues.
-import {portrait} from './lore.js'
 const $=s=>document.querySelector(s)
-let page=0,scene=null,done=null,timer
+let page=0,scene=null,done=null,timer,photo=''
 const clean=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
 function draw(){
   const {name,face,lines,choices}=scene,last=page>=lines.length-1
-  $('#talk').innerHTML='<div class="speech">'+(face==null?'':'<span class="portrait" style="'+portrait(face)+'"></span>')+'<div><b>'+clean(name)+'</b><p>'+clean(lines[page])+'</p></div>'+(last?'':'<button class="more" data-act="answer-next">Continue</button>')+'</div>'+
+  $('#talk').innerHTML='<div class="speech">'+(face==null?'':'<span class="portrait'+(photo?'':' waiting')+'"'+(photo?' style="background-image:url('+photo+')"':'')+'></span>')+'<div><b>'+clean(name)+'</b><p>'+clean(lines[page])+'</p></div>'+(last?'':'<button class="more" data-act="answer-next">Continue</button>')+'</div>'+
     (last?'<div class="answers">'+choices.map(([label,,hint],i)=>'<button data-act="answer-'+i+'">'+clean(label)+(hint?'<small>'+clean(hint)+'</small>':'')+'</button>').join('')+'</div>':'')
 }
 export const talking=()=>!!scene
-export function talk(next,onEnd){hush();scene=next;page=0;done=onEnd;$('#talk').hidden=false;draw()}
+export function talk(next,onEnd){hush();scene=next;photo='';page=0;done=onEnd;$('#talk').hidden=false;draw()}
+// The game photographs whoever is speaking, so the picture always matches the person.
+export function showFace(url){photo=url;const e=$('#talk .portrait');if(scene&&e){e.style.backgroundImage='url('+url+')';e.classList.remove('waiting')}}
 export function endTalk(){scene=null;const e=$('#talk');if(e){e.hidden=true;e.innerHTML=''}}
 export function answer(n){
   if(!scene)return
