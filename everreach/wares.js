@@ -5,7 +5,7 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {CASTER} from './sun.js'
 import {clearView} from './world.js'
-const sheets=['./models/landmark-ashenrift.glb?v=b9f51276c861','./models/landmark-copperwood.glb?v=d597aeabfa16','./models/landmark-dawnspire.glb?v=ff702c51b9b3','./models/landmark-frostmere.glb?v=8cbcc8fa4c2f','./models/landmark-goldsteppe.glb?v=7d9a741f849c','./models/landmark-starfall.glb?v=f514dcc7214c','./models/landmark-sunvale.glb?v=75a9dd15a455','./models/landmark-thornwild.glb?v=c0a838840f96','./models/prop-bench.glb?v=d63b29ce5028','./models/prop-cart.glb?v=57e9bfacf968','./models/prop-lamp.glb?v=8d699d4ac57c','./models/prop-smithy.glb?v=caaec27ede5c','./models/prop-stall.glb?v=628839822d43','./models/prop-well.glb?v=cf78c7189bc3']
+const sheets=['./models/landmark-ashenrift.glb?v=c85129a82f37','./models/landmark-copperwood.glb?v=e506f02019e5','./models/landmark-dawnspire.glb?v=9cc3503d2c2e','./models/landmark-frostmere.glb?v=bba9a745d85e','./models/landmark-goldsteppe.glb?v=67bd8acb7962','./models/landmark-starfall.glb?v=b5c67023a838','./models/landmark-sunvale.glb?v=bf47aff5c49b','./models/landmark-thornwild.glb?v=eed2f8468666','./models/prop-bench.glb?v=550b25c0bf25','./models/prop-cart.glb?v=3dd6567c837e','./models/prop-lamp.glb?v=e6e6d0fc0afb','./models/prop-smithy.glb?v=08c2caffb279','./models/prop-stall.glb?v=e728c4c8cb3e','./models/prop-well.glb?v=213b2a3aa8eb']
 const file=n=>sheets.find(s=>s.includes('/'+n+'.'))
 // What stands at each place: [model, x, z, turn, size].
 const files={stall:[['prop-stall',0,0,0,1.12]],well:[['prop-well',0,0,0,1]],forge:[['prop-smithy',0,0,0,1.15]],bench:[['prop-bench',0,0,0,1.05],['prop-lamp',1.55,-.15,0,1]],cart:[['prop-cart',0,0,Math.PI/2,1]]}
