@@ -81,6 +81,11 @@ html[data-chef-look="daylight"][data-chef-sky="evening"] :is(.cd-sky,.cd-m-sky) 
 :is(html[data-chef-look="daylight"]) :is(.cd-sky,.cd-m-sky) .cd-clouds{opacity:.28;}
 html[data-chef-look="daylight"]:is([data-chef-sky="night"],[data-chef-sky="evening"]) :is(.cd-sky,.cd-m-sky) .cd-clouds{opacity:.07;}
 html[data-chef-look="daylight"] .app{position:relative;z-index:1;}
+/* Le Chef draws every icon as a line, so the sky's own drawings turn the line off. */
+html[data-chef-look="daylight"] :is(.cd-sky,.cd-m-sky) svg{stroke:none;flex:none;}
+/* Under the title, a heading, the search or a short line starts on the ground, so the
+   hills get a band of their own; a photo or big card rests on them instead. */
+html[data-chef-look="daylight"] #view>.large-title+:not(.feature,.hero){margin-top:112px;}
 
 /* ── The kitchen skin, switched off: no cut corners, brackets, grid or gold rules. ───── */
 html[data-chef-look="daylight"] :is(.cut,.hero,.plan-card,.day,.feature,.meal-day,.btn.primary,.thumb.big){clip-path:none!important;}
