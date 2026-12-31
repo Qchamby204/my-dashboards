@@ -795,6 +795,7 @@ function chatStep(){
  if(!chat)return
  // Companions step out of the shot. clearSight() brings them back afterwards.
  for(const o of near)if(o!==chat.e&&o.ally&&o.m&&dist(o,p)<8)o.m.visible=false
+ if(chat.e.m)chat.e.m.visible=true
  const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
  const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)
@@ -1421,8 +1422,8 @@ function stepPlay(dt){
  if(t>saveTimer){saveTimer=t+6;save()}
  if(frame===1||frame%3===0)uiTick()
  closingIn+=(Number(!!target&&dist(p,target)<6.3)-closingIn)*Math.min(1,dt*5)
- // In the den, stand back and look up at the keeper, so both fighters stay in view.
- const crawl=run?.crawl,loom=crawl&&target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
+ // Stand back and look up at a keeper, so both fighters stay in view.
+ const crawl=run?.crawl,loom=target?.boss?closingIn:0,reach=cameraDist+closingIn*.95+loom*1.5
  const a=cl(tilt+closingIn*.37-loom*.27,-.05,1.18)
  // Step to one side in a close fight, so the hero never hides the enemy.
  const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
