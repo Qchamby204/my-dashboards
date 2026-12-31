@@ -9,3 +9,5 @@ Every file here is built from free art whose licence allows a public game.
 | `wild.glb` | Stylized Nature MegaKit (standard), https://opengameart.org/content/stylized-nature-megakit | Quaternius | CC0 1.0 |
 
 CC0 asks for no credit. It is given here because it is due.
+
+`prop-stall.glb` was generated for this game with Higgsfield, then trimmed with `tools/pack.mjs`.

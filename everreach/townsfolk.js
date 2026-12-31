@@ -2,6 +2,7 @@
 // six adventurers walk the roads, and trouble finds travellers near the player.
 import {centres,allowed,road,height,block} from './world.js'
 import {props,lantern,lute,broom,basket,pack} from './props.js'
+import {refine} from './wares.js'
 import {makeHero,makeBeast} from './models.js'
 import {townsperson,adventurer} from './figures.js'
 const roamer=q=>adventurer(makeHero(q),q)
@@ -74,6 +75,7 @@ export class LivingWorld{
   for(const q of list)if(props[q.kind]&&facing[q.kind]!=null){
    const m=props[q.kind](i),turn=facing[q.kind];m.position.set(q.x,height(q.x,q.z),q.z);m.rotation.y=turn;m.updateMatrixWorld();scene.add(m)
    block(q.x,q.z,{forge:1.55,stall:1.5,well:1.15,bench:.95}[q.kind]);this.scenery??=[];this.scenery.push(m)
+   refine(m,q.kind,i)
   }
  }
  populate(i){
