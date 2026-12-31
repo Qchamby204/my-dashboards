@@ -1,0 +1,128 @@
+// Headless regression checks for game state only. No DOM, GPU or browser needed.
+// Run with Node 24 from the everreach directory.
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+const src=readFileSync('./main.js','utf8').split("doc.addEventListener('click'")[0]
+const code=src.replaceAll("from './","from '"+pathToFileURL(resolve('.')).href+'/')
+const tests=`
+import assert from 'node:assert/strict'
+const noop=()=>{}
+const stub=()=>({innerHTML:'',textContent:'',style:{},hidden:true,childNodes:[],getContext:noop,append:noop,remove:noop,insertAdjacentHTML:noop})
+function fakedoc(){return {createElement:stub,querySelector:stub}}
+var document=fakedoc()
+`
+const start=code.indexOf('const $=')
+const run=`
+muted=true;notify=noop;announce=noop;uiTick=noop;results=noop;save=noop;dialog=noop;refreshUI=()=>{st=stats(p)};floatAt=noop;flash=noop
+worldScene=new T.Scene();stepWorld=buildWorld(worldScene);camera=new T.PerspectiveCamera(54,2,.11,420);scene=worldScene
+let seed=823
+Math.random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
+function player(cls,level=60){
+ stopScene()
+ p=initGear({cls,level,spec:0,race:0,name:'Test',x:-270,z:120,angle:Math.PI,trial:level===60,timers:{},found:[],picked:[],progress:Array(8).fill(0),zones:[0],rares:[],bosses:[],completed:[],wins:{},gold:0,xp:0,kills:0,played:0,floors:0,legend:0,scouted:[]})
+ st=stats(p);p.hp=st.maxHp;makePlayer();populate();setUI('play');selectedMap=0;screen='';death=false;frame=0;auto=0;castLock=0;cooldown.fill(0)
+}
+function step(){frame++;t+=.1;stepPlay(.1);assert(Number.isFinite(p.hp));assert(Number.isFinite(p.x+p.z))}
+function fight(){
+ if(!target)cast(0)
+ if(target){
+  if(t>=cooldown[2])cast(2);else if(t>=cooldown[1])cast(1)
+  if(p.hp<st.maxHp*.7)cast(3)
+  if(p.hp<st.maxHp*.53)cast(4)
+ }
+ step()
+}
+player(0,1)
+for(let i=0;i<550&&p.progress[0]<3;i++)fight()
+assert.equal(p.progress[0],3);assert.equal(contract(p,0).step,1)
+for(const point of markers.filter(e=>e.i===0&&['find','guide'].includes(e.poi)).reverse()){
+ p.x=point.x;p.z=point.z;updateNear();looting=point;interact()
+}
+assert.equal(p.progress[0],7)
+launch('Dungeon',false);assert.equal(friends.length,2)
+for(let i=0;i<1200&&!run.done&&!death;i++)fight()
+assert(run.done&&!death);assert.equal(p.completed[0],0)
+leaveRun(false);assert.equal(run,null);assert(!death)
+console.log('Opening hunt, courier seals, dungeon victory and return passed')
+for(const cls of [0,1,2,3,4,5,6,7,8]){
+ player(cls)
+ launch('Tower',true)
+ for(let i=0;i<1500&&!run.done&&!death;i++)fight()
+ assert(run.done||death,'encounter hung')
+ console.log(classes[cls],'solo tower',run.done?'won':'fell','wave',run.wave,'loot',p.inventory.length)
+ leaveRun(false)
+}
+for(let tier=1;tier<=8;tier++){
+ player(0)
+ p.maxTier=tier;selectedTier=tier
+ if(tier>1)for(let slot of slots.slice(0,8))p.gear[slot]=give(p,{slot,tier:tier-1})
+ p.talents=[5,5,5,5,5,5,0,0];st=stats(p);p.hp=st.maxHp
+ launch('Tower',true)
+ for(let i=0;i<2200&&!run.done&&!death;i++)fight()
+ console.log('Tier',tier,run.done?'won':'fell',p.hp,st.maxHp)
+ leaveRun(false)
+}
+for(const m of ['Dungeon','Heroic','Raid','Battleground','Vault']){
+ player(4)
+ launch(m,m==='Vault')
+ for(let i=0;i<2400&&!run.done&&!death;i++)fight()
+ assert(run.done||death,'encounter hung')
+ console.log(m,run.done?'won':'fell','wave',run.wave)
+ leaveRun(false);assert(!run&&!screen)
+}
+player(0)
+for(let i=0;i<8;i++){
+ teleport(i)
+ if(ui==='movie')movieEnd()
+ assert.equal(here(),i)
+ for(const entry of markers.filter(e=>e.i===i)){
+  assert(allowed(entry.x,entry.z),entry.name)
+  p.x=entry.x;p.z=entry.z;updateNear();assert(entry.m)
+ }
+}
+console.log('All regions and interactable locations passed')
+player(0,1)
+const victim=nearestEnemy()
+let contacts=0
+p.x=victim.x+1.2;p.z=victim.z
+attack(p,victim,1,()=>contacts++)
+const due=impacts[0].event.land
+t=due-.01;advanceCombat();assert.equal(contacts,0)
+t=due+.01;advanceCombat();assert.equal(contacts,1)
+advanceCombat();assert.equal(contacts,1)
+attack(p,victim,2,()=>contacts++)
+p.x+=9;t+=.62;advanceCombat();assert.equal(contacts,1)
+player(4,1);attack(p,nearestEnemy(),1,()=>contacts++)
+assert(impacts[0].event.flight>0)
+teleport(1);t+=1;advanceCombat();assert.equal(contacts,1)
+if(ui==='movie')movieEnd()
+assert.equal(impacts.length+fallen.length+spells.events.length,0)
+let dialogName=''
+dialog=name=>{dialogName=name;screen='dialog'}
+p.hp=0;defeat();step();assert.equal(dialogName,'')
+for(let i=0;i<10;i++)step()
+assert.equal(dialogName,'Fallen')
+p.hp=st.maxHp;death=false;teleport(here());step();assert(!screen&&!death&&p.hp>0)
+console.log('Impact timing, dodges, travel cancellation, fall and recovery passed')
+stopScene();p=null;rotation=-.37;ui='create'
+globalThis.innerHeight=390;globalThis.innerWidth=844
+for(let i=0;i<9;i++){
+ preview={cls:i,spec:i%2,race:i,level:60,tier:8}
+ showPreview()
+ for(let k=1;k<=2;k++){
+  previewAttack();assert.equal(spells.events.length,1)
+  assert.equal(spells.events[0].action,k)
+  let peak=0
+  for(let j=0;j<91;j++){
+   t+=1/60;animatePreview(1/60);spells.update(scene,camera,t,1,[],null)
+   peak=Math.max(peak,spells.total)
+   assert(spells.p.subarray(0,spells.total*12).every(Number.isFinite))
+  }
+  assert(peak>5);assert(!spells.events.length);assert(!impacts.length)
+ }
+}
+console.log('All 18 hero attack previews passed, combat state unchanged')
+`
+const moduleText=code.slice(0,start)+tests+code.slice(start)+run
+try{await import('data:text/javascript;base64,'+Buffer.from(moduleText).toString('base64'))}catch(err){console.error(err.name,err.message,err.stack.replace(/data:text\/javascript;base64,[^:]+:/g,'game:').slice(-900));process.exitCode=1}

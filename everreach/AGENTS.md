@@ -1,0 +1,48 @@
+# Everreach development brief
+
+## Intent
+
+Build an original high-fantasy RPG that delivers the journey from an unknown adventurer to a visibly accomplished level 60 hero. The three priorities are satisfying levelling, gear worth pursuing and a connected world that rewards curiosity. Treat high-end fantasy games as quality references. Create original characters, landmarks, lore, interface art, audio and equipment.
+
+Use this brief when continuing development. For the next assignment, start with the [Sunvale milestone](ROADMAP.md#first-assignment). The roadmap lists proposals separately from working features.
+
+## Player promises
+
+- Keep real-time third-person exploration, seamless travel between regions, hidden locations, rare foes and roaming AI adventurers. Let players reach landmarks they can see.
+- Preserve the solo route through every armour tier. Allow AI party matching by role. Give players a reason to invite a companion, with no need to wait for other people.
+- Preserve nine ancestries and nine classes, each with two specializations. A new talent or set bonus should change a decision in combat. Keep the two, four, six and eight-piece thresholds and make earned gear visible.
+- Aim for 30–50 active hours from 1 to 60 on a first Classic character. Keep the optional fast pace and the separate endgame trial. Judge pacing from play sessions.
+- Design for two thumbs in landscape. Keep movement on the left. Camera drag, target selection, auto-attack and manual cooldown abilities must work together. Respect reduced motion and safe areas. Keep enemy warnings legible under party effects.
+
+## Working in this repo
+
+The public game is the standalone `everreach/` directory. It uses browser ES modules, local textures, fonts and a vendored Three.js build. There is no required game backend or package install. Keep public game assets relative to this folder. The site's other apps and connected records have separate owners and release processes.
+
+| Change | Start here |
+| --- | --- |
+| Browser entry, controls, save, quests, combat and encounters | `index.html`, `main.js` |
+| Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
+| Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
+| Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
+| Interface, minimap and layout | `interface.js`, `style.css`, `royal.css` |
+
+Use an HTTP development server to serve the repository root. Open `/everreach/` to exercise the same relative paths as Pages. Run these checks from the repository root with Node 24.
+
+```sh
+cd everreach
+node tests/adventure.mjs
+node tests/bag.mjs
+node tests/motion.mjs
+node tests/visuals.mjs
+node tests/mobile.mjs
+```
+
+The tests use synthetic game state. They check encounter flow, equipment safeguards, animation poses, scene rendering and adaptive resolution. They cannot certify the feel of touch controls, sustained phone performance or the duration of a full playthrough.
+
+## Release checks
+
+1. Keep saves compatible with `everreach.dawn.v1`, `er.res` and `er.mute`. Preserve the meaning of stored class, region and quest indices. If the save shape changes, test migration on a copy. Keep player data out of the repository.
+2. On a clean browser profile, create a hero, take the first fight, equip shoulders, save and reload. Try a separate trial, a solo Tower run and an AI party. Confirm the campaign hero still loads. Check portrait and landscape, reduced motion, interruption and resume.
+3. Keep the font and Three.js licences. Check case-sensitive asset names and version changed public references so browsers receive a consistent release.
+4. Check the changed files and deploy through the repository's Pages process. Verify the exact commit, production game link and load of its modules and artwork. Report physical device measurements separately from simulated tests.

@@ -1,0 +1,59 @@
+// The world and minimap use the same terrain sampler and collision boundaries.
+import {road,height,allowed,zoneAt} from './world.js'
+let parchment
+const wash=['#608844','#ad6a2d','#97b7cc','#775799','#c29148','#337b52','#833d39','#529588']
+function survey(){
+ const m=parchment=document.createElement('canvas')
+ m.width=1440;m.height=720
+ const g=m.getContext('2d'),img=g.createImageData(1440,720),data=img.data
+ const ink=wash.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))
+ for(let j=0,n=0;j<720;j++){
+  const z=j*.5-180
+  for(let i=0;i<1440;i++){
+   const x=i*.5-360,d=road(x,z),y=height(x,z)
+   const ocean=Math.abs(x)<14&&Math.abs(Math.abs(z)-90)>3.6||y<.25
+   const col=ocean?[24,89,123]:d<2.1?[221,182,107]:d<2.65?[131,103,62]:!allowed(x,z)?[44,58,46]:ink[zoneAt(x,z)]
+   const l=.88+Math.random()*.17+.07*Math.sin(x*1.7+z*.65)+.17*Math.min(1,Math.max(-1,height(x-1,z-1)-y))
+   data[n++]=col[0]*l;data[n++]=col[1]*l;data[n++]=col[2]*l;data[n++]=255
+  }
+ }
+ g.putImageData(img,0,0)
+}
+export function compass(c,p,yaw,run,near,dest,focus){
+ if(!parchment)survey()
+ const s=run?3.95:2
+ c.fillStyle=run?'#372a39':'#185775';c.fillRect(0,0,200,200)
+ c.save();c.translate(100,100);c.rotate(-yaw)
+ if(!run)c.drawImage(parchment,-720-p.x*2,-360-p.z*2)
+ else{
+  c.strokeStyle='#bd914f';c.lineWidth=2
+  for(const r of [15,62,68]){c.beginPath();c.arc(-p.x*s,-p.z*s,r,0,7);c.stroke()}
+ }
+ let shade=c.createRadialGradient(0,0,30,0,0,99);shade.addColorStop(0,'#0e161700');shade.addColorStop(1,'#020e1da1')
+ c.fillStyle=shade;c.fillRect(-101,-101,202,202)
+ for(let a=0;a<32;a++){
+  c.strokeStyle=a%8?'#efd5958c':'#fff7cb';c.lineWidth=a%8?1.5:3
+  c.beginPath();c.moveTo(0,96);c.lineTo(0,a%8?91:84);c.stroke();c.rotate(Math.PI/16)
+ }
+ c.lineWidth=2
+ for(const e of near){
+  if(e.wait||e.dead)continue
+  const x=(e.x-p.x)*s,y=(e.z-p.z)*s
+  if(x*x+y*y>8464)continue
+  c.fillStyle=e.enemy?e.boss?'#ff6cdc':e.rare?'#a695ff':'#ff6a55':e.poi?'#ffde62':'#6adfff'
+  c.strokeStyle=e===focus?'#fff':'#19252d'
+  c.beginPath()
+  if(e.poi||e.boss){c.moveTo(x,y-7);c.lineTo(x+6,y);c.lineTo(x,y+7);c.lineTo(x-6,y);c.closePath()}
+  else c.arc(x,y,e===focus?6:4,0,7)
+  c.fill();c.stroke()
+ }
+ if(dest){
+  const f=Math.min(s,76/Math.max(.1,Math.hypot(p.x-dest.x,p.z-dest.z))),x=(dest.x-p.x)*f,z=(dest.z-p.z)*f
+  c.strokeStyle='#fff5a3';c.lineWidth=4;c.beginPath();c.arc(x,z,11,0,7);c.stroke()
+ }
+ c.translate(0,-79);c.rotate(yaw)
+ c.fillStyle='#fff1c7';c.strokeStyle='#0d1825';c.lineWidth=5;c.textAlign='center';c.font='bold 22px Cinzel'
+ c.strokeText('N',0,7);c.fillText('N',0,7);c.restore()
+ c.fillStyle='#fcffef';c.strokeStyle='#132434';c.lineWidth=3
+ c.beginPath();c.moveTo(100,84);c.lineTo(111,111);c.lineTo(100,107);c.lineTo(89,111);c.closePath();c.stroke();c.fill()
+}

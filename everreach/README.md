@@ -1,0 +1,48 @@
+# Everreach · Shards of Dawn
+
+[Play Everreach](https://qchamby204.github.io/my-dashboards/everreach/) · [Development brief](AGENTS.md) · [Recommended upgrades](ROADMAP.md)
+
+Everreach is an original, single-player, third-person fantasy RPG for phones. Three nights ago, the sun rose in eight pieces. Your first clue is a shard lodged in a wolf's tooth outside Sunvale. Follow a missing courier, cross two continents and hunt the eight keepers.
+
+## What the game should feel like
+
+You should be able to see a landmark across the valley, reach it on foot, discover something worth fighting and come back wearing proof of the journey. The long-term reward is a hero you can recognize by their silhouette, their fighting style and the gear they earned.
+
+The design borrows the sense of discovery, class identity and long-term progression of a classic online RPG. The player can complete it alone. Other adventurers explore and fight under AI control. The hero, world, story and visual identity belong to Everreach.
+
+## First visit
+
+1. Open the game in your usual browser and turn your phone sideways. Select **Create hero**. Choose a class, ancestry and specialization. Drag the model to turn it. **Preview attack** cycles through two moves. **Preview armour** shows future sets without granting them.
+2. Select **Enter world** for the campaign. Move with the left stick. Drag the world on the right to aim the camera. Tap a Briarwolf, or tap the large attack button to approach the nearest enemy. Basic attacks repeat. Tap the target's health bar to stop. Use the smaller skills as they recharge.
+3. Defeat three Briarwolves. Collect three courier seals and speak to Talan. Follow the gold marker on the minimap. Defeat the Shard Warden or clear **The Root Cellar**. The quest text opens the journal. Choose **Match field companions** for help outdoors.
+4. Check the bag after your first kill. Compare the shoulders, equip them and look at the character. Use **Appearance** to keep a favourite style. Open **Talents** every two levels to spend a point.
+5. In a boss fight, leave the red danger area. If a green sanctuary appears, stay inside it. For an optional detour, hunt Palestride in Sunvale to unlock the Hollow Forge.
+
+Keyboard controls are WASD to move, Q and E to turn, Space to attack, 1 to 4 for skills, F to interact, I for gear, M for map and J for journal.
+
+## Test the endgame now
+
+Choose **Level 60 trial** on the title screen. If there is a saved hero, select **Choose hero** first. The trial creates a separate character in rare gear with 30 talent points. It does not advance your campaign hero.
+
+Start with a solo Tower run or a Raid with an AI party. Check **Sets** to inspect your class's eight orders. Equip two, four, six and eight matching armour pieces for bonuses. Equipping four pieces of the highest unlocked order opens the next. The weapon is separate. The GitHub edition protects the one-time legendary weapon from sale.
+
+## Travel and progress
+
+| Region | Levels | Dungeon | Keeper | Level 60 world boss tier |
+| --- | --- | --- | --- | --- |
+| Sunvale | 1–7 | The Root Cellar | Cairnmaw | 1 · Wayfarer |
+| Copperwood | 8–15 | The Red Kilns | The Copper Hart | 2 · Copperthorn |
+| Frostmere | 16–22 | Stillwater Vault | Skeld the Pale | 3 · Winterglass |
+| Starfall | 23–30 | Observatory of Glass | Vesper | 4 · Astral |
+| Goldsteppe | 31–37 | The Gilded Well | Aurum | 5 · Sunlion |
+| Thornwild | 38–45 | Briar Court | Mother Thorn | 6 · Wildroot |
+| Ashen Rift | 46–52 | Furnace Below | The Bellows | 7 · Cinder |
+| Dawnspire | 53–60 | Crown of Morning | Asterion | 8 · Firstlight |
+
+**Classic** is the default XP pace. **Fast** awards four times the XP. The design target for a first Classic campaign is 30–50 hours. Timed full-campaign testing is still needed. The world has nine classes, two specializations per class and 72 class and tier combinations. Many share underlying mechanics, models or animations. The roadmap explains where to add depth.
+
+## Saving and performance
+
+Heroes save in this browser on this device. The GitHub and private game addresses have separate saves. Opening one cannot copy or delete the other's heroes. To continue an existing hero, use the original address and browser. Clearing site data can remove that browser's saves. An interrupted instance returns you to the field.
+
+Start with **Menu → Graphics → Balanced**. Tap the graphics setting to cycle through High, Low and Balanced. The menu shows the recent frame rate when available, rendering resolution and renderer. The game adjusts detail during play. If your phone gets hot or combat stutters, try Low. A clear frame rate target and device test plan are in the roadmap.

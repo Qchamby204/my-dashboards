@@ -1,0 +1,417 @@
+// Poses are expressed in the rig's space, +Z forward, relative to the hips.
+// The simulation owns model.position and facing. All strikes land at phase .48.
+import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
+import {animateModel} from './models.js'
+
+const {sin,cos,acos,atan2,hypot,min,max,PI}=Math
+const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
+const mix=(a,b,t)=>a+(b-a)*t
+function ease(a,b,x){
+  const t=clamp((x-a)/(b-a))
+  return t*t*(3-2*t)
+}
+const pulse=(a,b,c,p)=>ease(a,b,p)*(1-ease(b,c,p))
+const axisZ=new Vector3(0,0,1),axisX=new Vector3(1,0,0),angle=new Euler(),basis=new Matrix4()
+const rot=new Quaternion(),inv=new Quaternion(),tool=new Quaternion()
+const chest=new Quaternion(),restTool=[new Quaternion(),new Quaternion()]
+const x=new Vector3(),y=new Vector3(),z=new Vector3(),dir=new Vector3(),pole=new Vector3()
+function turn(bone,weight,pitch,yaw,roll,order='XYZ'){
+  if(!bone)return
+  rot.setFromEuler(angle.set(pitch,yaw,roll,order))
+  bone.quaternion.slerp(rot,weight)
+}
+
+// The upper arm and forearm have built-in offsets at rest. Construct the
+// shoulder frame from the requested hand location and an outward elbow pole,
+// then subtract those rest angles. Far NPCs have a single rigid arm instead.
+function reach(f,index,w,hx,hy,hz,pitch=0,yaw=0,bank=0,open=.56){
+  const {arm,elbow,weapon}=f.limbs[index],side=index?1:-1
+  const parent=chest
+  x.copy(arm.position).applyQuaternion(parent)
+  dir.set(hx,hy,hz).sub(x)
+  const dist=max(.001,dir.length())
+  dir.multiplyScalar(1/dist)
+  // Carry the pole with the reach direction so it cannot flip when a
+  // hand passes directly above or below the shoulder.
+  pole.set(side*open,-1,0).normalize().applyQuaternion(rot.setFromUnitVectors(axisZ,dir))
+  x.crossVectors(dir,pole)
+  let bend=0,raise=0,rest=.294
+  if(elbow){
+    const upper=elbow.position.length(),lower=.3037
+    rest=atan2(elbow.position.z,-elbow.position.y)
+    // Soften the final eight centimetres to avoid snapping the elbow straight.
+    const end=upper+lower-.002,start=end-.081
+    const reach=dist<start?max(.176,dist):end-.081*Math.exp((start-dist)/.081)
+    bend=acos(clamp((reach*reach-upper*upper-lower*lower)/(2*upper*lower),-1,1))
+    raise=atan2(lower*sin(bend),upper+lower*cos(bend))
+    turn(elbow,w,-bend+.446-rest,0,0)
+  }
+  y.copy(dir).multiplyScalar(-cos(raise)).addScaledVector(pole,-sin(raise))
+  z.crossVectors(x,y)
+  inv.copy(parent).invert()
+  basis.makeBasis(x,y,z)
+  rot.setFromRotationMatrix(basis).premultiply(inv)
+  rot.multiply(tool.setFromAxisAngle(axisX,rest))
+  arm.quaternion.slerp(rot,w)
+  if(weapon){
+    // The blade arc is independent of elbow flexion. Keep the edge on its
+    // intended line and the face of a shield towards the opposing weapon.
+    inv.copy(f.body.quaternion).multiply(arm.quaternion)
+    if(elbow)inv.multiply(elbow.quaternion)
+    tool.setFromEuler(angle.set(pitch,yaw,bank,'YXZ'))
+    weapon.quaternion.copy(restTool[index]).slerp(tool,w).premultiply(inv.invert())
+    for(const light of weapon.children)if(light.isSprite)light.scale.multiplyScalar(1+.28*w)
+  }
+}
+
+// A small set of string vertices at the nock are pulled back as one. They
+// belong to this particular bow, so different archers can draw independently.
+const strings=new WeakMap()
+function drawString(weapon,amount){
+  if(!weapon)return
+  let data=strings.get(weapon)
+  if(!data){
+    if(!amount)return
+    const attr=weapon.children.find(c=>c.isMesh)?.geometry.attributes.position
+    if(!attr)return
+    const knots=[]
+    for(let i=0;i<attr.count;i++){
+      const z=attr.getZ(i)
+      if(Math.abs(attr.getY(i))<.016&&Math.abs(z+.282)<.014)knots.push([i,z])
+    }
+    data={attr,knots,amount:0}
+    strings.set(weapon,data)
+  }
+  if(amount===data.amount)return
+  for(const [i,z] of data.knots)data.attr.setZ(i,z-amount)
+  data.attr.needsUpdate=true
+  data.amount=amount
+}
+
+// Height of the planted sole. The boot bottom is an ellipse, allowing its
+// support point to be found analytically even when the ankle is rolling.
+function sole({leg,shin,ankle}){
+  leg.updateMatrix()
+  shin.updateMatrix()
+  ankle.updateMatrix()
+  const e=basis.multiplyMatrices(leg.matrix,shin.matrix).multiply(ankle.matrix).elements
+  return e[13]-.133*e[5]+.055*e[9]-hypot(.154*e[1],.225*e[9])
+}
+
+// Recover both ankle targets after displacing the hips. Rear heel lift frees
+// the last part of a lunge. Preserve active gait as a character runs through it.
+function plant(f,w,step,lift,width,lead,dx,dz,sink){
+  for(let i=0;i<2;i++){
+    const front=i===lead,side=i?1:-1
+    const {leg,shin,ankle}=f.limbs[i]
+    const up=front?lift:max(0,dz)*.24
+    const across=side*(.056+width)-dx
+    const forward=-side*.066+(front?step:-.036)-dz
+    if(!shin||!ankle){
+      turn(leg,w,-forward*.97-up*.8,0,across*1.15)
+      continue
+    }
+    const thigh=-shin.position.y,calf=-ankle.position.y
+    // The leg has non-uniform scale above the knee. Its ankle traces an
+    // ellipse in the upper leg's coordinates. Solve for cos(knee) directly.
+    const sy=leg.scale.y
+    const drop=leg.position.y-sink-up-.133*sy
+    const roll=atan2(across,drop),fall=hypot(across,drop)
+    const span=clamp(hypot(forward,fall),.16,(thigh+calf)*sy-.0004)
+    const a=calf*calf*(sy*sy-1),b=2*sy*sy*thigh*calf
+    const c=thigh*thigh*sy*sy+calf*calf-span*span
+    const knee=acos(clamp(-2*c/(b+Math.sqrt(max(0,b*b-4*a*c))),-1,1))
+    const pitch=atan2(-forward,fall)-atan2(calf*sin(knee),sy*(thigh+calf*cos(knee)))
+    turn(leg,w,pitch,0,roll,'ZXY')
+    turn(shin,w,knee,0,0)
+    inv.copy(leg.quaternion).multiply(shin.quaternion).invert()
+    rot.setFromEuler(angle.set(front?-up*.64:up*3,-side*(front ? .095:.32),0,'YXZ'))
+    ankle.quaternion.slerp(rot.premultiply(inv),w)
+  }
+}
+
+function hero(f,p,action,variant){
+  const {rig,body,head,cape,cls}=f
+  const bow=cls===2,rogue=cls===3,staff=cls>=4&&cls<=7
+  const guard=action===3,heal=action===4,area=action===2,power=action===1
+  const reverse=rogue&&variant===1,sign=reverse?-1:1
+  const fire=ease(bow ? .37:.247,.49,p),sweep=ease(.465,.714,p)
+  const w=ease(0,.257,p)*(1-ease(.673,1,p))
+  const track=(wind,strike,end)=>mix(mix(wind,strike,fire),end,sweep)
+  const push=guard||heal ? .05:staff||bow ? .09:rogue ? .237:power||area ? .205:.156
+  const drive=track(-.088,push,push*.59)
+  const stand=w*(1-.87*f.gait)
+  const crouch=guard ? .149:heal ? .04:rogue ? .184:staff||bow ? .057:.117
+  const step=ease(.135,.412,p)*(1-ease(.72,.991,p))
+  const lift=pulse(.129,.27,.424,p)+pulse(.705,.83,1,p)
+  const lead=reverse?1:0
+  rig.position.z=drive*stand*rig.scale.z
+  const slide=sign*track(-.058,.039,.027)
+  const sink=crouch*track(.92,1,.82)
+  rig.position.x=slide*stand*rig.scale.x
+  // Height loss follows the cosine of the joint bend, not the rotation
+  // weight itself. Single-piece NPC legs get the step but very little drop.
+  const bend=f.limbs[0].shin ? .22+.78*stand : .13
+  rig.position.y-=sink*stand*bend*rig.scale.y
+  plant(f,stand,step*push*1.18,.106*lift,guard ? .115:area ? .094:.055,lead,slide,drive,sink)
+
+  let twist=sign*track(-.56,.62,area?1.12:.84)
+  let lean=track(-.133,.244,.206),roll=sign*track(-.076,-.018,-.148)
+  if(guard){twist=rogue ? .18:-.46;lean=.21;roll=-.043}
+  else if(heal){twist=.072;lean=track(.165,-.157,-.093);roll=.048}
+  else if(bow){twist=track(.75,.98,.714);lean=area?-.17:-.07;roll=.046}
+  else if(staff){
+    twist=track(.34,-.412,-.59)
+    lean=track(-.13,area?-.098:.14,.044)
+    roll=track(.087,-.054,-.073)
+  }else if(rogue){lean+=.198;twist*=1.12}
+  else if(cls===1){twist*=.81;lean+=.05}
+  for(let i=0;i<2;i++){
+    const {weapon,arm,elbow}=f.limbs[i]
+    if(!weapon)continue
+    const held=restTool[i].copy(body.quaternion).multiply(arm.quaternion)
+    if(elbow)held.multiply(elbow.quaternion)
+    held.multiply(weapon.quaternion)
+  }
+  turn(body,w,lean,twist,roll,'YXZ')
+  chest.copy(rot)
+  turn(head,w,-lean*.81-(heal||area&&bow ? .184:0),-twist*.81,-roll*.65)
+  turn(cape,w,.26+.34*fire+.16*lift,-twist*.44,-twist*.18)
+  if(guard||heal){
+    if(heal){
+      // Gather at the sternum, then open up above the brow.
+      reach(f,0,w,track(-.43,-.72,-.77),track(.328,.921,.74),.345,
+        staff||bow ? .074:.46,bow ? .234:-.483,staff ? .083:.48)
+      reach(f,1,w,track(.091,.37,.56),track(.505,1.09,.91),.384,
+        rogue ? .29:0,.31,rogue?-.47:-.08)
+    }else if(rogue){
+      reach(f,0,w,-.236,.404,.69,.385,.42,-.94)
+      reach(f,1,w,.246,.442,.576,.288,-.29,1.07)
+    }else{
+      reach(f,0,w,-.681,.411,.025,staff||bow ? .076:.48,-.45,.376)
+      // A shield is braced against impact, a caster's palm thrown forward.
+      reach(f,1,w,track(.28,.068,.14),.47,track(.454,.76,.683),-.126,.063,.076)
+    }
+    return
+  }
+  if(bow){
+    // Side-on draw, then the string springs clear and the pulling elbow folds.
+    const draw=ease(.075,.372,p),release=ease(.445,.513,p)
+    const pull=draw*(1-release)
+    const elevation=area ? .318:power ? .105:.036
+    const bx=variant?-.144:-.104,by=.68+elevation*.58,bz=.892-elevation*.22
+    const distance=.282+.438*draw
+    reach(f,0,w,bx,by,bz,-elevation,0,variant ? .068:-.042,.19)
+    reach(f,1,w,bx+release*.487,by-distance*sin(elevation)-.054+release*.14,
+      bz-distance*cos(elevation)-.125*release,0,0,0,2.6)
+    drawString(f.limbs[0].weapon,.438*pull*w)
+    return
+  }
+  if(staff){
+    // Distinct silhouettes for the elemental, occult, radiant and wild paths.
+    const high=area||cls===6&&!power
+    const occult=cls===5,wild=cls===7
+    const tilt=variant ? .12:-.13
+    const height=high?1.09:occult ? .412:wild ? .354:power ? .947:.735
+    reach(f,0,w,track(-.59,-.687,-.76),track(.56,height,height-.144),
+      track(.31,.043,-.058),track(.14,high ? .08:wild ? .65:.29,.21),
+      track(-.28,-.64,-.69),.186+tilt)
+    reach(f,1,w,track(power ? .61:.32,high ? .39:.059,occult ? .144:wild?-.33:.18),track(occult ? .91:power ? .812:.377,high?1.097:wild ? .295:.706,high ? .876:wild ? .683:.498),
+      track(power ? .209:.314,high ? .539:.79,high ? .342:occult ? .291:.586),0,0,0,occult ? .87:.43)
+    return
+  }
+  if(rogue){
+    // Opposing hands trade lead on successive thrusts. Twin Cut crosses late.
+    const a=reverse?1:0,b=1-a
+    reach(f,a,w,sign*track(-.76,.024,.33),track(.618,.386,.365),track(-.113,.981,.67),
+      track(.852,1.585,1.74),sign*track(-.81,-.015,1.09),sign*.136)
+    reach(f,b,w,sign*track(.29,.907,area||power ? .061:.63)+.137*sin(PI*(fire+sweep))**2,
+      track(.293,.337,area||power ? .72:.19),track(.634,-.193,area||power ? .833:-.12),
+      track(.933,1.32,1.434),sign*track(-.22,1.87,area||power?-.57:1.45),-sign*.173)
+    return
+  }
+  // Shield arm counterbalances a descending hammer, a sword cut or an axe cast.
+  const hammer=cls===1,axe=cls===8
+  const high=hammer||area&&cls===0||variant&&!power
+  const wide=power||axe&&area
+  const pitch=track(high?-.31:.809,axe&&area ? .81:1.583,high?2.165:1.79)
+  const yaw=track(high?-.568:-1.304,wide ? .132:.044,high ? .54:wide?1.42:1.136)
+  reach(f,0,w,track(high?-.55:-.923,-.087,high ? .12:.295),
+    track(high?1.133:.665,hammer ? .435:.564,high ? .262:.364),track(-.293,.917,.583),
+    pitch,yaw,track(.26,wide ? .086:0,-.16),.94)
+  reach(f,1,w,track(.134,.672,.739),track(.463,.335,.333),
+    track(.574,-.018,-.274),-.082,track(.22,.88,1.038),-.128)
+}
+
+// Wolves leap for the throat, boars hook upwards, raptors rake with the
+// leading claws. A drake folds and drives both wings as its head comes down.
+function creature(f,p,variant){
+  const {rig,body,head,tail,legs,limbs,wings,kind}=f
+  const boar=kind===1,raptor=kind===2,dragon=kind===4
+  const side=variant?-1:1
+  const w=ease(0,.274,p)*(1-ease(.65,1,p))
+  const strike=ease(.218,.501,p),follow=ease(.48,.677,p)
+  const track=(a,b,c)=>mix(mix(a,b,strike),c,follow)
+  const size=rig.scale.z>1.9 ? .65:1
+  rig.position.z=rig.scale.z*size*w*track(-.136,boar ? .386:.291,.197)
+  rig.position.x=rig.scale.x*w*side*track(-.06,.047,.082)
+  if(limbs){
+    // A stone sentinel leads with the shoulder. The other hand anchors it.
+    const a=variant?1:0,b=1-a
+    turn(body,w,track(-.22,.324,.281),side*track(-.54,.584,.742),-.112*side)
+    turn(head,w,-.08,-side*track(-.398,.467,.531),.059*side)
+    turn(limbs[a].arm,w,track(-2.38,-1.478,-.813),side*track(-.64,.06,.13),-side*.159,'YXZ')
+    turn(limbs[b].arm,w,track(-.91,.29,.27),side*.18,.24*side)
+    turn(limbs[a].leg,w,-.32,-side*.126,-side*.097)
+    turn(limbs[b].leg,w,.286,side*.121,side*.066)
+    rig.position.y+=rig.scale.y*w*track(.035,-.092,-.052)
+    return
+  }
+  const leap=pulse(.186,.419,.674,p)*(boar ? .044:dragon ? .152:raptor ? .205:.162)
+  const crouch=.088*pulse(0,.172,.332,p)+.084*pulse(.501,.669,1,p)
+  rig.position.y+=rig.scale.y*(leap-crouch)
+  const tilt=boar?track(.276,-.194,-.088):track(-.221,raptor ? .369:.231,.157)
+  turn(body,w,tilt,side*track(-.22,.073,.206),side*track(.145,-.058,-.124))
+  turn(head,w,boar?track(.327,-.324,-.157):track(-.159,.187,-.11),
+       side*track(.329,-.102,-.315),side*track(.135,-.16,-.229))
+  turn(tail,w,track(.143,-.187,-.046),side*track(.273,-.411,-.684),0)
+  for(let i=0;i<4;i++){
+    const front=i%2===1,s=i<2?-1:1
+    const rake=raptor&&front
+    const pitch=rake?track(-1.81,-1.152,.293):front?track(.17,-.638,.327):track(-.174,.57,.182)
+    turn(legs[i],w,pitch+s*.088*side,s*.074,s*(rake ? .35:.126))
+    if(front&&!boar)legs[i].position.y+=w*(.114*strike-.098*follow)
+  }
+  if(wings)for(let i=0;i<2;i++){
+    const s=i?1:-1
+    turn(wings[i],w,track(.08,.259,.061),s*track(.633,-.38,.21),s*track(.674,-.642,-.273))
+  }
+}
+
+function recoil(f,h,variant){
+  const {rig,head,body}=f,s=variant?1:-1
+  const jolt=pulse(0,.174,.794,h),rebound=pulse(.302,.692,1,h)
+  const shock=(jolt-.23*rebound)*(rig.scale.y>2 ? .61:1)
+  rig.position.z-=rig.scale.z*.135*shock
+  rig.position.x+=rig.scale.x*.041*s*shock
+  rig.position.y-=rig.scale.y*.063*rebound
+  body.rotation.x-=.269*shock
+  body.rotation.z+=.103*s*shock
+  body.rotation.y-=.17*s*shock
+  head.rotation.x-=.202*(pulse(.025,.245,.74,h)-.72*rebound)
+  head.rotation.y+=.17*s*shock
+  if(f.cape)f.cape.rotation.x+=.231*rebound
+  if(f.wings)for(let i=0;i<2;i++)f.wings[i].rotation.z+=(i?1:-1)*.367*shock
+}
+
+// Ground a fall using actual mesh vertices. Only falling actors pay for this
+// support query. Work in model-local space so slopes, boss scales and the
+// surrounding scene's transform never feed back into the next frame.
+const matrices=[new Matrix4()]
+function bottom(node,level=1){
+  if(node.isSprite||node.name==='cape')return Infinity
+  const matrix=matrices[level]??=new Matrix4()
+  node.updateMatrix()
+  const e=matrix.multiplyMatrices(matrices[level-1],node.matrix).elements
+  let low=Infinity
+  const a=node.geometry?.attributes.position?.array
+  if(a)for(let j=0;j<a.length;j+=3){
+    const y=e[1]*a[j]+e[5]*a[j+1]+e[9]*a[j+2]+e[13]
+    if(y<low)low=y
+  }
+  for(const child of node.children)low=min(low,bottom(child,level+1))
+  return low
+}
+
+function fall(f,d,variant){
+  const {rig,body,head,legs,limbs,tail,wings,cape}=f
+  const s=variant?1:-1,beast=f.beast
+  const wind=pulse(0,.154,.47,d),buckling=pulse(.114,.418,.741,d)
+  const rest=ease(.151,.758,d),bounce=pulse(.758,.824,.976,d)
+  const down=rest-.047*bounce
+  const w=ease(0,.47,d)
+  turn(body,w,.42*buckling+.049,s*.073,s*.062)
+  turn(head,w,.229+wind*.233,s*.403,-s*.16)
+  body.rotation.x-=.279*wind
+  if(legs){
+    // Fold paws beneath the chest as the flank meets the ground.
+    rig.rotation.z=s*(1.431*down+.132*wind)*(wings ? .38:1)
+    rig.rotation.x=down*.109
+    for(let i=0;i<4;i++){
+      const side=i<2?-1:1
+      turn(legs[i],w,i%2===1?-1.079:1.089,.154*side,.176*side)
+    }
+    turn(tail,w,.151,s*.54,.24)
+    if(wings)for(let i=0;i<2;i++){
+      const side=i?1:-1
+      turn(wings[i],w,-.066,side*1.076,-side*.342)
+    }
+  }else{
+    rig.rotation.x=-1.599*down-.115*wind
+    rig.rotation.z=s*(.104*down+.073*wind)
+    if(cape)turn(cape,w,-.131,0,0)
+    for(let i=0;i<2;i++){
+      const {leg,shin,ankle,arm,elbow,weapon}=limbs[i],side=i?1:-1
+      const bend=(i ? .298:.072)+.924*buckling
+      turn(leg,w,-bend,.082*side,.173*side)
+      turn(shin,w,1.72*bend,0,0)
+      turn(ankle,w,-.74*bend,-.31*side,0)
+      turn(arm,w,-.226-.311*wind,0,side*(i ? .827:.651))
+      turn(elbow,w,-.114,0,-side*.157)
+      if(weapon){
+        inv.copy(body.quaternion).multiply(arm.quaternion)
+        if(elbow)inv.multiply(elbow.quaternion)
+        tool.setFromEuler(angle.set(.122,.041*side,-.354*side)).premultiply(inv.invert())
+        weapon.quaternion.slerp(tool,w)
+      }
+    }
+  }
+  rig.position.z=mix(rig.position.z,-rig.scale.z*(legs ? .08:.737)*down,w)
+  rig.position.x=mix(rig.position.x,-s*rig.scale.x*(legs ? .399:.161)*down,w)
+  const low=bottom(rig)
+  if(Number.isFinite(low))rig.position.y+=(-low+.063*rig.scale.y*bounce)*ease(0,.29,d)
+}
+
+// Most joint channels are authored by animateModel on every frame. Clear the
+// extra channels we touch before sampling it, including after interrupted casts.
+const layered=new WeakSet()
+function restore(f){
+  const {rig,legs,limbs,tail,cape}=f
+  rig.position.x=rig.position.z=0
+  rig.rotation.set(0,0,0)
+  if(tail)tail.rotation.z=0
+  if(cape)cape.rotation.z=0
+  if(legs)for(const leg of legs)leg.rotation.y=0
+  if(limbs)for(const l of limbs){
+    l.leg.rotation.y=0
+    if(l.elbow)l.elbow.rotation.y=0
+    if(f.beast){
+      l.leg.rotation.z=0
+      l.arm.rotation.z=l.arm.rotation.y=0
+    }
+  }
+}
+
+export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0){
+  const f=model?.userData?.rig
+  if(!f)return
+  if(layered.has(f))restore(f)
+  animateModel(model,time,move,0)
+  const attacking=phase>0&&phase<1&&action>=0&&death<=0
+  const reacting=hit>0&&hit<1&&death<=0
+  if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
+  if(!attacking&&!reacting&&!(death>0)){layered.delete(f);return}
+  layered.add(f)
+  if(death>0)fall(f,clamp(death),variant)
+  else{
+    if(attacking){
+      if(f.beast)creature(f,phase,variant)
+      else hero(f,phase,action,variant)
+    }
+    if(reacting)recoil(f,hit,variant)
+    if(!f.beast&&f.limbs[0].ankle&&f.gait<.96){
+      const ground=min(sole(f.limbs[0]),sole(f.limbs[1]))*f.rig.scale.y
+      f.rig.position.y+=max(0,-ground-f.rig.position.y)*(1-f.gait)
+    }
+  }
+}
