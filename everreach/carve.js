@@ -6,7 +6,7 @@ import {breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot}=Math
 
 // A strip of each trim sheet that is plain grain or plain stone, as [top, height].
-const strip={WoodTrim:[.02,.26],RockTrim:[.35,.2]}
+const strip={WoodTrim:[.02,.26],RockTrim:[.35,.2],Silk:[0,1]}
 // A curved, tapering horn along a path of points. bands adds raised rings.
 export function horn(points,r0,r1,{rings=14,sides=8,bands=0,flat=1}={}){
  const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),frames=path.computeFrenetFrames(rings,false),long=path.getLength(),p=[],i=[],uv=[],row=sides+1
@@ -42,7 +42,7 @@ export function carve(kit,name,list){
  kit.parts.set(name,list.map(([g,m,tile=3,colour])=>{
   const p=g.attributes.position.array,n=g.attributes.normal.array,c=p.length/3,u=new Float32Array(c*2),s=g.userData.strip,row=strip[m]
   for(let k=0;k<c;k++){
-   if(s&&row){u[k*2]=s[k*2];u[k*2+1]=row[0]+row[1]*max(0,min(1,s[k*2+1]));continue}
+   if(s&&row){u[k*2]=s[k*2];u[k*2+1]=m==='Silk'?s[k*2+1]:row[0]+row[1]*max(0,min(1,s[k*2+1]));continue}
    const [x,y,z]=[p[k*3],p[k*3+1],p[k*3+2]],[a,b,d]=[abs(n[k*3]),abs(n[k*3+1]),abs(n[k*3+2])];u[k*2]=(a>b&&a>d?z:x)/tile;u[k*2+1]=-(b>a&&b>d?z:y)/tile
   }
   // The smooth stone strip is a cool grey. Bone and horn need it warmer and lighter.
@@ -69,4 +69,11 @@ export function lay(kit,h,[CX,CZ],cover,{key,map='RockTrim',paint,glow='',reach=
  }
  m.customProgramCacheKey=()=>key
  const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
+}
+// Turning pieces stay out of the merged town, one mesh for each material.
+export function moving(kit,name){
+ const by=new Map();for(const q of kit.parts.get(name)){if(!by.has(q.m))by.set(q.m,[]);by.get(q.m).push(q)}
+ const group=new T.Group();for(const [m,list] of by){const p=[],n=[],c=[],i=[];for(const q of list){const o=p.length/3;p.push(...q.p);n.push(...q.n);for(let k=0;k<q.p.length/3;k++)c.push(...(q.c?q.c.slice(k*3,k*3+3):[1,1,1]));i.push(...Array.from(q.i,v=>v+o))}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(list.flatMap(q=>Array.from(q.u)),2));g.setIndex(i);group.add(new T.Mesh(g,kit.materials.get(m)))}
+ return group
 }
