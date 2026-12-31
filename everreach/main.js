@@ -52,7 +52,8 @@ import {lighten} from './thrift.js'
 // Someone who is not the player: a townsperson if they have a trade, otherwise an adventurer.
 const someone=q=>{const m=makeHero(q);return q.trade?townsperson(m,q):adventurer(m,q)}
 const dressed=q=>sculpted(makeHero(q),bodyFor(q),{race:q.race,arms:armsFor(q),who:q})
-import {fleshed,prime,summon} from './beasts.js'
+import {beside} from './sight.js'
+import {fleshed,prime,summon,faceOf} from './beasts.js'
 import {tradeOf} from './villagers.js'
 import {classes,races,specs,orders,slots,look,stats,give,roll,initGear,gearPanel,mantle,temper,adopt} from './gear.js?v=540f35955577'
 import {bounties,bountyText,bountyEvent,bountyShare,bountyLevel,dungeonShare,herbName,affixes} from './bounties.js'
@@ -92,7 +93,7 @@ let heroes=[],persist=true,muted=false,quality=1,saveNote='',taken=false
  if(heroes.some(h=>h.kills>2))skipLessons()
 }
 let ui='title',p,run,st,scene,model,renderer,camera,worldScene,stepWorld,preview,previewGear,rotation,screen='',movieEnd,movieTime=0,heroTime=0,t=0,last=0,saveTimer=0,frame=0,toastTime,noticeTime,spawnTime=0
-let queued=0,autoTurn=0,closingIn=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
+let rail=null,queued=0,autoTurn=0,closingIn=0,swing=0,swingSide=0,veil=0,pullIn=1, ambushAt=0, target,looting,approach=false,yaw=0,tilt=.42,cameraDist=opts.zoom,auto=0,guard=0,castLock=0,moveTime=0,aggro=0,hitTime=0,healTime=0,death=false,camY=0
 let cooldown=Array(8).fill(0),stick={x:0,z:0},keys={},drag,stickId,changes=false,selectedTier=1,seenTier=1,omenPicks={},selectedMap=0,selectedMode='Dungeon',lastCombat='',effects=[],entities=[],near=[],friends=[],markers=[],task='',tempIcon='',targetFrame='',fightId=0,goal=null,hint='',walked=0,looked=0,keyboard=false,offer=null,offerUntil=0,priorFocus=null
 const vec=new T.Vector3(),ray=new T.Raycaster(),proj=new T.Vector3(),geomCircle=new T.RingGeometry(.91,1,40),blob=new T.CircleGeometry(1,20),sharedShadow=new T.MeshBasicMaterial({color:0x152237,transparent:true,opacity:.26,depthWrite:false})
 const display=(id,on)=>{$('#'+id).hidden=!on;if(id==='panel'){for(const k of ['play','title','create'])$('#'+k).inert=on;if(!on){priorFocus?.isConnected&&priorFocus.focus?.({preventScroll:true});priorFocus=null}}}
@@ -186,7 +187,7 @@ function resize(){
 function fitViewport(){
  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight)
  const scale=budget.resolution(w,h,devicePixelRatio,quality,renderer instanceof SoftwareRenderer)
- renderer.setPixelRatio(scale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+ rail=null;renderer.setPixelRatio(scale);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
 }
 function remove(m){
  if(!m)return;m.removeFromParent();m.userData.sculpt?.dispose()
@@ -313,7 +314,7 @@ function dodge(){
  if(ui!=='play'||screen||death||held()||!rollReady())return
  let dx=stick.x+Number(!!(keys.d||keys.arrowright))-Number(!!(keys.a||keys.arrowleft)),dz=stick.z+Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup))
  // Standing still, roll straight back from the enemy.
- rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
+ rollDir=Math.hypot(dx,dz)>.09?Math.atan2(dx,dz)-yaw-swing:target?Math.atan2(p.x-target.x,p.z-target.z):p.angle
  rollAt=t;approach=false;queued=rollCast=0;hitTime=0;p.angle=rollDir
  model.rotation.y=rollDir;model.userData.dance=null
  // A swing that has not landed is given up, and its skill is ready again.
@@ -1065,7 +1066,7 @@ function launch(mode,solo,route,deep=false){
  // A Heroic past Sunvale is the same place at level 60, on the usual tiers and omens.
  if(mode==='Heroic'&&i)return enterDelve(deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
- p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
+ p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=swing=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
 }
 // Lend the cellar the game's own combat, sound and camera.
@@ -1091,7 +1092,7 @@ function enterCellar(route,deep){
  },{route,first:!v.pell,lantern:v.writer&&(route==='drain'||v.pell),opened:v.opened})
  run.tick=c.tick;dressScene(scene,false)
  const at=deep?{x:0,z:-36.4,angle:Math.PI,yaw:0}:entry[route]
- p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();makePlayer()
+ p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=swing=0;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();makePlayer()
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();if(deep)for(const e of entities)if(e.enemy&&!e.boss)e.dead=true
  updateNear();refreshUI();announce(ruins[0],route==='drain'?'Through the old drain':'By the cellar door')
@@ -1114,7 +1115,7 @@ function enterDelve(deep){
   leave:()=>leaveRun(),win:victory
  },i,{deep})
  run.tick=c.tick;dressScene(scene,false)
- const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();restat();makePlayer()
+ const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=swing=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();restat();makePlayer()
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();updateNear();refreshUI();announce(ruins[i],(heroic?'Heroic · Tier '+tier+(run.omen?' · Omen '+run.omen:'')+' · ':'')+(solo?'Solo':'Party ready'))
 }
@@ -1138,7 +1139,7 @@ function spawnWave(){
   const factor=(boss?(mode==='Raid'?14:mode==='Heroic'?10:mode==='Tower'?8:mode==='Vault'?6:4.2+wave*.3):bg?2.4:mode==='Tower'?2.6:1.4)*(trial?1+(tier-1)*.175:1)*(solo?1:1.45)*(omen?.hp||1)
   let tag=mode==='Vault'&&boss?'Echo of '+rare[i]:bg?['Silverblade','Ashwalker','Night Arrow','Oathkeeper'][wave*2+j]:boss?(mode==='Tower'?'Warden of '+orders[tier-1]:keepers[i]):mode==='Tower'?'Spire guard':beasts[i]
   const angle=wave*.88,px=(count===1?0:j?3:-3)*Math.cos(angle)-Math.sin(angle)*7,pz=-7*Math.cos(angle)+(count===1?0:j?3:-3)*Math.sin(angle)
-  unit({x:px,z:pz,i,enemy:true,name:tag,level,boss,kind:bg?null:boss?(i+wave)%2?4:3:(kinds[i]+j+wave)%4,cls:[3,1,2,0][wave*2+j],race:j?4:2,factor,force:(boss?1.4:bg?.85:.7)*(trial?1+(tier-1)*.16:1)*(omen?.hit||1),affix:omen?boss?run.omen>3?traits.keeper:undefined:traits.guard:undefined,bg}).grip=solo?1:{Dungeon:1.8,Heroic:2.2,Raid:2.2,Battleground:1.7}[mode]||1
+  unit({x:px,z:pz,i,enemy:true,name:tag,level,boss,kind:bg?null:boss?(i+wave)%2?4:3:mode==='Tower'?(kinds[i]+j+wave)%4:kinds[i],cls:[3,1,2,0][wave*2+j],race:j?4:2,factor,force:(boss?1.4:bg?.85:.7)*(trial?1+(tier-1)*.16:1)*(omen?.hit||1),affix:omen?boss?run.omen>3?traits.keeper:undefined:traits.guard:undefined,bg}).grip=solo?1:{Dungeon:1.8,Heroic:2.2,Raid:2.2,Battleground:1.7}[mode]||1
  }
  run.between=0;for(const f of friends)if(f.down)rise(f);updateNear()
  if(wave>0){let b=nearestEnemy();if(b)yaw=Math.atan2(b.x-p.x,p.z-b.z)}
@@ -1246,11 +1247,22 @@ function flash(o,color,r,from){
  m.position.copy(b);if(!from)layFlat(m);scene.add(m)
  effects.push({m,b,r,start:t,d:from?.18:.42,a:from?new T.Vector3(from.x,ground(from.x,from.z)+1.55,from.z):null})
 }
-function project(el,x,y,z){
+// The column of round buttons at the side. A name stops short of it, or it could not be read.
+const railBox=()=>rail||=$('#shortcuts').getBoundingClientRect?.()||{left:1e4,right:1e4,top:0,bottom:0}
+function project(el,x,y,z,keep){
  proj.set(x,y,z).project(camera)
  let ok=proj.z>0&&proj.z<1&&Math.abs(proj.x)<1&&Math.abs(proj.y)<1
  el.hidden=!ok
- if(ok)el.style.transform='translate('+Math.round((proj.x+1)*innerWidth*.5)+'px,'+Math.round((1-proj.y)*innerHeight*.5)+'px) translate(-50%,-100%)'
+ if(!ok)return
+ let left=(proj.x+1)*innerWidth*.5
+ if(keep!==undefined){
+  const r=railBox(),top=(1-proj.y)*innerHeight*.5,half=el.textContent.length*3.8+9
+  if(top>r.top-4&&top<r.bottom+24&&left+half>r.left-4&&left-half<r.right+4){
+   if(left>r.left-12&&left<r.right+12&&!keep){el.hidden=true;return}
+   left=left<(r.left+r.right)/2||r.left>innerWidth/2?r.left-4-half:r.right+4+half
+  }
+ }
+ el.style.transform='translate('+Math.round(left)+'px,'+Math.round((1-proj.y)*innerHeight*.5)+'px) translate(-50%,-100%)'
 }
 function drawFx(){
  for(let n=effects.length-1;n>=0;n--){
@@ -1505,7 +1517,7 @@ function refreshUI(){
  restat();p.hp=Math.min(p.hp,st.maxHp)
  text('#who',p.name);text('#lv',p.level)
  $('#face').style.cssText=myFace()
- html('#shortcuts',ico('Gear','Gear','Equipment and bag','tool')+ico('Journey','Journey','Challenges','tool')+ico('Menu','menu','Game menu','tool'))
+ rail=null;html('#shortcuts',ico('Gear','Gear','Equipment and bag','tool')+ico('Journey','Journey','Challenges','tool')+ico('Menu','menu','Game menu','tool'))
  html('#combat',[0,1,2,3,4,5,6,7].map(k=>{
   const label=fight.skill(k).n
   return '<button class="ability" aria-label="'+label+'" title="'+label+'" data-act="skill-'+k+'"'+(k>4&&p.level<unlock[k]?' hidden':'')+'><em></em><i style="'+skillArt(p,k)+'"></i></button>'
@@ -1605,8 +1617,8 @@ function uiTick(){
   if($('#notice').textContent)html('#notice','')
   let s=target.name+' · '+target.level
   if(s!==targetFrame){
-   targetFrame=s;const k=target.kind??5
-   html('#target','<span class="portrait monster" style="background-position:'+k%3*50+'% '+Math.floor(k/3)*100+'%"></span><span class="unitInfo"><b>'+s+'</b><span class="bar"><i></i><small></small></span></span>')
+   targetFrame=s;const k=target.kind??5,rival=target.kind==null&&target.cls!=null
+   html('#target','<span class="portrait'+(rival?'':' monster')+'" style="'+(rival?'background:url(faces.webp) '+portrait(target.cls).slice(20)+'/300% 300%':faceOf(target)||'background-position:'+k%3*50+'% '+Math.floor(k/3)*100+'%')+'"></span><span class="unitInfo"><b>'+s+'</b><span class="bar"><i></i><small></small></span></span>')
   }
   $('#target i').style.width=target.hp/target.max*100+'%';text('#target small',Math.ceil(target.hp)+' HP · '+Math.round(dist(p,target))+' m')
  }
@@ -1619,7 +1631,7 @@ function uiTick(){
  $('#xp').classList?.toggle('still',!quiet.open('xp',p.level+'/'+p.xp+'/'+st.score,t,{always:opts.words,stay:4}))
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);wonderWatch()
+ goal=run?null:route(p,obj[2]);compass(radar,p,yaw+swing,run,near,goal,target);wonderWatch()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -1631,7 +1643,7 @@ function uiTick(){
  if(!run&&canCast(p,here())&&(!looting||fishingGoal(p)))looting={x:p.x,z:p.z,prompt:'Fish here',use:()=>openPanel('Fishing')}
  display('use',!!looting);if(looting)text('#use',looting.prompt||(looting.verb&&looting.verb.trim()+' '||({guide:'Talk to ',find:'Collect ',herb:'Gather ',chest:'Open ',cave:'Enter ',scout:'Survey ',camp:'Rest at ',rescue:looting.empty?'Search ':'Help ',vault:'Inspect ',folk:'Talk to ',drain:'Enter '})[looting.poi])+looting.name.replace(/^(The|An?|Claw) /,a=>a.toLowerCase()))
  guideTick();tickResource();tickParty();stackCards()
- const story=run?null:living.banner(yaw);display('event',!!story)
+ const story=run?null:living.banner(yaw+swing);display('event',!!story)
  if(story){$('#event').classList?.toggle('badge',!quiet.open('event',story.name+story.goal,t,{always:opts.words}));text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
  const warning=near.find(e=>e.zone)
@@ -1734,7 +1746,7 @@ function stepPlay(dt){
    e.active=true;updateNear();announce('Ambush','A prowler blocks the road. Defeat it for bonus loot.')
   }
   approach=false;queued=0;autoTurn=0
-  let a=Math.atan2(dx,dz)-yaw,s=Math.min(len,1)*dt*7.6
+  let a=Math.atan2(dx,dz)-yaw-swing,s=Math.min(len,1)*dt*7.6
   glide(p,Math.sin(a)*s,Math.cos(a)*s);p.angle=a
   if(walked<4&&(walked+=s)>=4)learn('move')
  }
@@ -1793,8 +1805,9 @@ function stepPlay(dt){
  const crawl=run?.crawl,loom=(target?.boss?closingIn:0)*(1-veil),reach=cameraDist+(closingIn*.95+loom*1.5)*(1-veil)
  const steep=cl(tilt+closingIn*.2-loom*.3,-.05,1.18),a=steep+Math.max(0,.7-steep)*veil
  // Step to one side in a close fight, so the hero never hides the enemy.
- const aside=run?0:closingIn*.95,ax=Math.cos(yaw)*aside,az=Math.sin(yaw)*aside
- const bx=ax-Math.sin(yaw)*reach*Math.cos(a),bz=az+Math.cos(yaw)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
+ besideMe(dt,reach)
+ const view=yaw+swing,aside=closingIn*.4*(swing<0?1:-1),ax=Math.cos(view)*aside,az=Math.sin(view)*aside
+ const bx=ax-Math.sin(view)*reach*Math.cos(a),bz=az+Math.cos(view)*reach*Math.cos(a),flat=Math.hypot(bx,bz)
  // Come forward when a building stands behind the hero. Move in fast and back out slowly.
  const room=crawl?crawl.pull(p,p.x+bx,p.z+bz):run||Math.sin(a)*reach>6?1:cl((clearance(p.x,p.z,bx/flat,bz/flat,flat+.5)-.5)/flat,2.5/reach,1)
  pullIn+=(room-pullIn)*(crawl&&room<pullIn?1:1-Math.exp(-dt*(room<pullIn?16:2.6)))
@@ -1803,11 +1816,20 @@ function stepPlay(dt){
  heroView.value.set(p.x,camY+1.1,p.z,run?.crawl?.cine?-1:run&&!run.crawl?0:1)
  clearSight()
  if(!calm())tremor.apply(camera,t)
- camera.lookAt(p.x+Math.sin(yaw)*1.9+ax*.35,camY+1.67+loom*.75,p.z-Math.cos(yaw)*1.9+az*.35)
+ camera.lookAt(p.x+Math.sin(view)*1.9+ax*.9,camY+1.67+loom*.75,p.z-Math.cos(view)*1.9+az*.9)
+}
+// Swing the view round the hero just far enough that the enemy stands beside them on the screen,
+// never behind their back. The stick follows the view, so up is always away from you.
+function besideMe(dt,reach){
+ let want=0
+ if(target?.m&&target.enemy&&!target.dead&&veil<.2&&(t<aggro||dist(p,target)<9)){
+  ;[want,swingSide]=beside(Math.atan2(target.x-p.x,p.z-target.z)-yaw,dist(p,target),reach,swingSide,target.boss)
+ }else swingSide=0
+ if(!drag)swing+=(want-swing)*(1-Math.exp(-dt*3.2))
 }
 function shrouds(e){
  if(!e.boss||!e.m||e.wait||e.dead)return false
- const u=e.x-p.x,v=e.z-p.z,back=v*Math.cos(yaw)-u*Math.sin(yaw),side=Math.abs(u*Math.cos(yaw)+v*Math.sin(yaw))
+ const u=e.x-p.x,v=e.z-p.z,at=yaw+swing,back=v*Math.cos(at)-u*Math.sin(at),side=Math.abs(u*Math.cos(at)+v*Math.sin(at))
  // Once turning, carry on until it is well clear.
  return veil>.5?back>-.8&&side<3.5:back>.4&&back<cameraDist+3&&side<1.8
 }
@@ -1832,7 +1854,7 @@ function labels(){
   if(talking?e.label.said!==e.speech:e.label.said){e.label.said=talking?e.speech:'';e.label.querySelector('q')?.remove();if(talking){const q=doc.createElement('q');q.textContent=e.speech;e.label.prepend(q)}}
   if((d>(e.folk?(talking||e.prop&&!e.paws?26:e.road?15:9):e.boss?33:e.poi?25:e.wander?10:run?24:16)||e.poi==='find'&&(p.progress[e.i]<3||p.trial)&&d>4.8||!sees(p,e))&&target!==e){e.label.hidden=true;continue}
   let y=e.look?propHeight(e):e.folk?e.folk==='child'?1.95:e.prop?e.low??3.2:2.83:locationTypes.includes(e.poi)?4.8:e.boss?4.95:e.poi==='find'?2:e.poi==='cave'?3.85:e.poi==='chest'?1.4:e.poi==='supply'||e.poi==='herb'?1.75:e.enemy&&e.kind!=null&&!e.elite?2.03:2.83
-  project(e.label,e.x,e.m.position.y+y,e.z)
+  project(e.label,e.x,e.m.position.y+y,e.z,e===target)
   if(e.label.hidden)continue
   const X=(proj.x+1)*innerWidth/2,Y=(1-proj.y)*innerHeight/2
   // Speech is never dropped to tidy the screen. It is held inside the edges instead.

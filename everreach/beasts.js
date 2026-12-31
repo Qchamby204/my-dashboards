@@ -36,6 +36,13 @@ export function fileFor({name='',kind=0,i=0,boss=false}){
  if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
  return FILES[native[kinds.indexOf(kind)]]
 }
+// Where a creature's face sits in foes.webp, seven across, in the order of FILES. Drawn from the
+// sculpts by likeness() in studio.js, so a portrait always shows what stands in front of you.
+const faces=Object.values(FILES)
+export function faceOf(e){
+ const n=e.kind==null?-1:faces.indexOf(fileFor(e))
+ return n<0?'':'background:url(foes.webp) '+n%7*100/6+'% '+Math.floor(n/7)*50+'%/700% 300%'
+}
 // Fetch a land's creatures on arrival, so none changes shape in front of you.
 const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']
 let primed=-1
