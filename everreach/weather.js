@@ -107,7 +107,7 @@ export class Showers{
     vec3 p=fract(position+offset/box-eye/box)*box-box*.5;
     // Flakes drift from side to side. Drops fall straight.
     p.xz+=soft*.55*vec2(sin(clock*1.3+position.x*40.),cos(clock*1.1+position.z*40.));
-    float d=length(p);fade=smoothstep(.9,3.4,d)*(1.-smoothstep(8.,10.,length(p.xz)));
+    float d=length(p);fade=smoothstep(soft>.5?.9:2.6,soft>.5?3.4:6.,d)*(1.-smoothstep(8.,10.,length(p.xz)));
     vec4 v=viewMatrix*vec4(p+eye,1.);
     vec2 along=normalize((viewMatrix*vec4(fall,0.)).xy+vec2(.0001,0.)),side=vec2(-along.y,along.x);
     
@@ -157,7 +157,7 @@ export class Showers{
   this.mesh.visible=amount>.03
   this.rings.visible=kind==='rain'&&rain>.15&&level>0
   if(!this.mesh.visible)return
-  const look={rain:[[.026,.74],[.78,.90,1],.62,0,[1.6+wind*5.4,-18,wind*2]],snow:[[.075,.075],[.95,.98,1],.92,1,[.4+wind*5.5,-1.5-wind*1.9,wind*2]],
+  const look={rain:[[.014,.66],[.78,.90,1],.52,0,[1.6+wind*5.4,-18,wind*2]],snow:[[.075,.075],[.95,.98,1],.92,1,[.4+wind*5.5,-1.5-wind*1.9,wind*2]],
    ash:[[.056,.044],[.66,.55,.52],.7,1,[.3+wind*2.2,-.9,wind]],dust:[[.02,.62],[.88,.68,.42],.26,0,[15,-.7,4]]}[kind]
   const [size,hue,alpha,soft,v]=look,bright=max(.42,(dayTint.x+dayTint.y+dayTint.z)/3)
   this.offset.x=(this.offset.x+v[0]*dt)%(BOX[0]*64);this.offset.y=(this.offset.y+v[1]*dt)%(BOX[1]*64);this.offset.z=(this.offset.z+v[2]*dt)%(BOX[2]*64)

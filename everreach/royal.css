@@ -319,3 +319,12 @@ body{-webkit-touch-callout:none}
 #party.folded{width:40px}#party .badge{display:grid;place-items:center;color:#f3dba6}#party .badge svg{width:22px;height:22px}#party .badge:after{inset:-3px}
 #party .badge.low{color:#fff;border-color:#ff8b5e;background:#7a2617e0}
 #xp span{transition:opacity .4s}#xp.still span{opacity:0}
+
+/* Talk, Examine and Gather stand beside the skills, under the thumb and clear of the hero. */
+#play #use{left:auto;translate:none;right:calc(var(--R) + var(--ab)*4.75);bottom:calc(var(--B) + 14px);max-width:clamp(96px,17vw,170px);padding:8px 12px;font-size:14px;text-wrap:balance}
+.lefty #play #use{right:auto;left:calc(var(--L) + var(--ab)*4.75)}
+@media(orientation:portrait){
+ #play #use{right:var(--R);bottom:calc(var(--B) + var(--ab)*3.75 + 14px);max-width:min(36vw,180px)}
+ .lefty #play #use{left:var(--L)}
+ #play:has(#use:not([hidden])) #coach:is(.at-attack,.at-skill){bottom:calc(var(--B) + var(--ab)*3.75 + 74px)}
+}
