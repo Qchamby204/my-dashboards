@@ -2,6 +2,7 @@ import {FrameBudget,frameGap} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
+import {readSpeed} from './meter.js'
 import {downfall,lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
@@ -1782,7 +1783,7 @@ function loop(now){
  if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0&&!lit?dist(e,p):99)
  if(!run)scene.userData.mirror?.(renderer,ui==='create'?0:here())
  if(chat)headshot()
- renderer.render(scene,camera)
+ renderer.render(scene,camera);readSpeed(opts.meter,now,elapsed,renderer,level,[1,.875,.765,.665][budget.level])
  if(renderer instanceof SoftwareRenderer&&spells.mesh.visible)spells.software(renderer)
  if(ui==='play')labels()
 }

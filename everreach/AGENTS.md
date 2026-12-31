@@ -38,6 +38,9 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Field notes: sightings, finished pages, the Notes panel | `fieldnotes.js`, `critters.js` |
 | Night camps and their eight tales; guards that defend a town | `firesides.js`, `brawl()` and the watch in `townsfolk.js` |
 | Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
+| Sea, plunge pools and falls; the shared brush tile | `water.js` |
+| Mountains | `peaks.js` |
+| Smooth modelled bodies from blended masses | `flesh.js` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
@@ -115,3 +118,16 @@ The tests use synthetic game state. They check encounter flow, equipment safegua
 2. On a clean browser profile, create a hero, take the first fight, equip shoulders, save and reload. Try a separate trial, a solo Tower run and an AI party. Confirm the campaign hero still loads. Check portrait and landscape, reduced motion, interruption and resume.
 3. Keep the font and Three.js licences. Check case-sensitive asset names and version changed public references so browsers receive a consistent release.
 4. Check the changed files and deploy through the repository's Pages process. Verify the exact commit, production game link and load of its modules and artwork. Report physical device measurements separately from simulated tests.
+
+## Drawing limits
+
+The menu row "Speed reading" shows frames per second, draws and triangles while you play. Counts exclude the sun shadow pass and are taken at 844 by 390.
+
+| View | Draws | Triangles, normal detail | Triangles, lowest detail |
+| --- | --- | --- | --- |
+| Any town | 250 | 320,000 | 160,000 |
+| Open country or a dungeon | 180 | 230,000 | 120,000 |
+
+Shares of a town view: buildings, trees and props 150,000; grass 60,000; mountains, sea, falls and sky 25,000; the hero 30,000; everyone else 45,000; effects 10,000. Anything behind the camera costs nothing.
+
+Downloads: one town 2.5 MB of `.glb`, a hero body or an armour set 1 MB, a creature 500 KB, a boss 1 MB. Fetch a region's models only when the hero nears it.
