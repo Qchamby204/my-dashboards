@@ -16,6 +16,7 @@ import {pace,land,levels,beasts,kinds,chapter,finds,ruins,story,closing,courier,
 import {buildArena} from './arena.js'
 import {audio} from './audio.js'
 import {Soundscape} from './soundscape.js'
+import {Climate,Showers,applyLight,weatherName} from './weather.js'
 
 const $=s=>document.querySelector(s),doc=document,world=$('#world')
 const cl=(a,l,h)=>Math.min(h,Math.max(l,a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),int=n=>Math.floor(Math.random()*n),choose=a=>a[int(a.length)]
@@ -39,13 +40,14 @@ const ground=(x,z)=>run?0:height(x,z)
 const free=(x,z)=>run?Math.hypot(x,z)<17:allowed(x,z)
 function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
 function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
-const scape=new Soundscape()
+const scape=new Soundscape(),climate=new Climate()
+let showers
 // Interface and reward sounds by name. Combat sounds listen to feel.js.
 function sound(name='tap'){if(!muted)audio.play(name)}
 function sting(name){if(!muted)audio.sting(name)}
 function hear(dt){
  const inWorld=p&&(ui==='play'||ui==='movie')
- scape.update(dt,inWorld?{ui,menu:!!screen,x:p.x,z:p.z,yaw,zone:run?run.i:here(),run,model,cls:p.cls,near,fighting:t<aggro,hurt:death?0:p.hp/st.maxHp}:{ui})
+ scape.update(dt,inWorld?{ui,menu:!!screen,x:p.x,z:p.z,yaw,zone:run?run.i:here(),run,model,cls:p.cls,near,fighting:t<aggro,hurt:death?0:p.hp/st.maxHp,sky:climate.report}:{ui})
 }
 function save(){
  if(!p||!heroes.includes(p))return
@@ -70,7 +72,7 @@ function init3d(){
  if(!context)enableSoftwareArt()
  renderer=context?new T.WebGLRenderer({canvas:world,context,antialias:true}):new SoftwareRenderer(world)
  camera=new T.PerspectiveCamera(54,1,.11,420)
- resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);scene=worldScene;return true
+ resize();worldScene=new T.Scene();stepWorld=buildWorld(worldScene);dressScene(worldScene);showers=new Showers(worldScene);scene=worldScene;return true
 }
 function resize(){
  budget.reset()
@@ -154,7 +156,7 @@ function begin(){
 }
 function startHero(h,fresh=false){
  if(!init3d())return
- closePanel();stopScene();p=h;preview=null;heroes=[h,...heroes.filter(a=>a!==p)];st=stats(p);p.hp=cl(p.hp,1,st.maxHp)
+ closePanel();stopScene();p=h;preview=null;climate.reset(p.clock??8.5);heroes=[h,...heroes.filter(a=>a!==p)];st=stats(p);p.hp=cl(p.hp,1,st.maxHp)
  p.clues??=[];p.scouted??=[];p.timers??={};p.fast??=false;ambushAt=t+75;changes=false;selectedTier=p.maxTier;selectedMap=here();selectedMode=p.level===60?'Tower':'Dungeon';yaw=0;tilt=.245;cooldown.fill(0);death=false;aggro=0;guard=0;auto=0;castLock=0;frame=0;makePlayer();populate();refreshUI();save()
  if(fresh&&!p.trial)cinematic(0,false)
  else {setUI('play');if(p.trial&&fresh){uiTick();openPanel('Journey')}else announce(land[here()],'Welcome back, '+p.name)}
@@ -444,10 +446,10 @@ function interact(){
   if(!p.rares.includes(i))return notify('The seal needs a key from '+rare[i]+'. Hunt it southwest of town.',3800)
   selectedMode='Vault';launch('Vault',true);return
  }else if(locationTypes.includes(e.poi)){
-  const first=!p.scouted.includes(e.poi+i)
+  const first=!p.scouted.includes(e.poi+i);let rest=''
   if(first){p.scouted.push(e.poi+i);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
-  if(e.poi==='camp'&&t>aggro)heal(st.maxHp)
-  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see the keeper’s arch to the northeast.'})[e.poi])
+  if(e.poi==='camp'&&t>aggro){heal(st.maxHp);rest=climate.hour>5.5&&climate.hour<19?'nightfall':'morning';climate.passUntil(rest==='morning'?7.2:20.4)}
+  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see the keeper’s arch to the northeast.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
  if(e.dead)removeUnit(e);looting=null;display('use',false);save()
 }
@@ -895,6 +897,12 @@ function loop(now){
  if(ui==='movie')animateMovie(dt)
  if(ui==='play'){p.played+=dt;stepPlay(dt)}
  if(screen)return
+ const outside=!run&&p&&ui!=='create'
+ if(outside){
+  climate.update(dt,here(),frame>2);p.clock=climate.hour
+  applyLight(climate,camera,model.position,stepWorld.lamps,reduced)
+  showers.update(dt,t,climate,camera,p,level)
+ }else{applyLight(null);showers.mesh.visible=showers.rings.visible=false}
  if(run)run.tick(t,camera);else stepWorld(t,camera,level)
  model?.userData.castShadowAt?.(t)
  if(p)for(const e of near)e.m?.userData.castShadowAt?.(t,level>0?dist(e,p):99)
