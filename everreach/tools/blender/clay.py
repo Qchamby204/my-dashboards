@@ -220,9 +220,23 @@ def cook(b,tris,size=1024,samples=6,extrude=.045,fast=False):
     for h in hi:h.hide_render=True
     # Where a ray found nothing, borrow the nearest paint. Eyes and stones get clean colour, brightest in the middle.
     from scipy.ndimage import distance_transform_edt as edt;from PIL import Image,ImageDraw
-    path=lambda t:f'/tmp/work/out/{b.name}{t}.png';raw={t:np.asarray(Image.open(path(t)).convert('RGB')).copy() for t in imgs};hole=raw['_c'].max(2)<3;ix=edt(hole,return_distances=False,return_indices=True)
+    path=lambda t:f'/tmp/work/out/{b.name}{t}.png';raw={t:np.asarray(Image.open(path(t)).convert('RGB')).copy() for t in imgs};from scipy.ndimage import binary_dilation;hole=binary_dilation(raw['_c'].max(2)<3,iterations=2)
+    pid=np.empty(len(me.polygons),'i4');me.attributes['part'].data.foreach_get('value',pid);uv=np.empty(len(me.loops)*2,'f4');me.uv_layers[0].uv.foreach_get('vector',uv);uv=uv.reshape(-1,3,2);S8=lambda c:tuple(int(255*min(1,max(0,x))**(1/2.2)) for x in c)
+    # First from the clay itself at that spot, so no underside takes a neighbour's colour.
+    from scipy.spatial import cKDTree;und={t:np.zeros_like(raw[t]) for t in raw};pen={t:Image.fromarray(und[t]) for t in raw};ink={t:ImageDraw.Draw(pen[t]) for t in raw};mask=Image.new('L',(size,size));mk=ImageDraw.Draw(mask);cen=np.array([p.center for p in me.polygons])
+    for i,q in enumerate(b.high):
+        fs=np.where(pid%1000==i)[0]
+        if not len(fs):continue
+        cs=q['c'][cKDTree(G(q['v'])).query(cen[fs])[1]];r_=int(255*RM[q['mat']][0]);mt=int(255*RM[q['mat']][1])
+        for f,c in zip(fs,cs):
+            p=[(x*size,(1-y)*size) for x,y in uv[f]];mk.polygon(p,fill=255,outline=255)
+            for t in raw:ink[t].polygon(p,fill=S8(c[:3]) if t=='_c' else S8(c[:3]*max(c[3],q['glow'])) if t=='_e' else (128,128,255) if t=='_n' else (255,r_,mt))
+    inn=np.asarray(mask)>0
+    for t in raw:raw[t]=np.where((hole&inn)[...,None],np.asarray(pen[t]),raw[t])
+    ix=edt(~inn,return_distances=False,return_indices=True)
     for t in raw:raw[t]=raw[t][ix[0],ix[1]]
-    flat=[(q['c'],q['glow']) for q in b.high for _ in [0] if 1];pid=np.empty(len(me.polygons),'i4');me.attributes['part'].data.foreach_get('value',pid);uv=np.empty(len(me.loops)*2,'f4');me.uv_layers[0].uv.foreach_get('vector',uv);uv=uv.reshape(-1,3,2);S8=lambda c:tuple(int(255*min(1,max(0,x))**(1/2.2)) for x in c)
+    # a normal that leans past the surface came from the far side of a clump, and would shade black
+    lean=raw['_n'][...,2]<178;raw['_n'][lean]=(128,128,255)
     for i,q in enumerate(b.high):
         if q['name'] not in('orb','tooth'):continue
         fs=np.where(pid==i)[0];cen=np.array([me.polygons[int(f)].center for f in fs]);near_=((cen[:,None]-G(q['v'])[None])**2).sum(-1).argmin(1);cs=q['c'][near_][:,:3];r_=int(255*RM[q['mat']][0])

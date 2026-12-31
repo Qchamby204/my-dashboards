@@ -6,15 +6,22 @@ import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
 
 const FILES={
- Briarwolf:{url:'models/briarwolf.glb?v=d5cdc3da0667'},
- Thornboar:{url:'models/thornboar.glb?v=5192ab444857'},
- Iceclaw:{url:'models/iceclaw.glb?v=e4f1a57dd4fd'},
- Shardling:{url:'models/shardling.glb?v=f5c4f1d28d3a'},
- Goldmane:{url:'models/goldmane.glb?v=9ab0056c7d54'},
- Vinefang:{url:'models/vinefang.glb?v=6b467639ff9d'},
- Coalhide:{url:'models/coalhide.glb?v=2d08f57f40a3'},
- Sunscale:{url:'models/sunscale.glb?v=7923bc353495'},
- Cairnmaw:{url:'models/cairnmaw.glb?v=d95ec751c6ed',size:2.36}
+ Briarwolf:{url:'models/briarwolf.glb?v=b80fefe9b8f4'},
+ Thornboar:{url:'models/thornboar.glb?v=203ea2eff96b'},
+ Iceclaw:{url:'models/iceclaw.glb?v=517495e8171d'},
+ Shardling:{url:'models/shardling.glb?v=557c9da60849'},
+ Goldmane:{url:'models/goldmane.glb?v=03b321850c03'},
+ Vinefang:{url:'models/vinefang.glb?v=1eac6d141f37'},
+ Coalhide:{url:'models/coalhide.glb?v=9d8657675af9'},
+ Sunscale:{url:'models/sunscale.glb?v=48f8daa4870d'},
+ Cairnmaw:{url:'models/cairnmaw.glb?v=c65b1be246a2',size:2.36},
+ 'The Copper Hart':{url:'models/hart.glb?v=b7fdae4fe85f',size:2.3},
+ 'Skeld the Pale':{url:'models/skeld.glb?v=e1ba41175e9c',size:2.2},
+ 'Vesper':{url:'models/vesper.glb?v=0920e6579d07',size:2.2},
+ 'Aurum':{url:'models/aurum.glb?v=56107bce6cf4',size:2.5},
+ 'Mother Thorn':{url:'models/thorn.glb?v=15dc338d2973',size:2.1},
+ 'The Bellows':{url:'models/bellows.glb?v=ce2d26111426',size:2.35},
+ 'Asterion':{url:'models/asterion.glb?v=8c3faf67b657',size:2.25}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
@@ -77,7 +84,16 @@ function fit(model,asset,def){
  })
  const steps=asset.steps,knees=LEGS.map((n,i)=>({leg:node.get(n),shin:node.get(n.slice(0,4)+'shin'+n[4]),foot:node.get(n.slice(0,4)+'foot'+n[4]),fore:i%2,base:at.get(n)?.y-at.get('body').y})).filter(k=>k.shin)
  const tails=[];for(let i=2;node.has('tail'+i);i++)tails.push(node.get('tail'+i))
+ // Upright keepers bend at the knee and elbow. Great wings trail at the wrist.
+ const stood=f.limbs?.map((l,i)=>({leg:l.leg,arm:l.arm,shin:node.get('shin'+'NP'[i]),hand:node.get('hand'+'NP'[i]),was:0,bend:0})).filter(k=>k.shin)
+ const tips=['wingN2','wingP2'].map(n=>node.get(n))
  f.flex=time=>{
+  if(stood)for(const k of stood){
+   const r=k.leg.rotation.x,on=r<k.was-.002?Math.min(1,(k.was-r)*14):0;k.was=r;k.bend+=(on-k.bend)*.3
+   k.shin.rotation.x=.06+.5*Math.max(0,r)+.55*k.bend
+   k.hand.rotation.x=-.22-.42*Math.max(0,Math.min(1.4,-k.arm.rotation.x))
+  }
+  if(tips[0])f.wings.forEach((w,i)=>{const s=i?1:-1;tips[i].rotation.z=s*(.12+.2*Math.sin(time*3.166-.95));tips[i].rotation.y=w.rotation.y*.6})
   for(const k of knees){
    const lift=Math.max(0,Math.min(1.2,(k.leg.position.y-f.body.position.y-k.base)/.115)),r=k.leg.rotation.x
    if(k.fore){k.shin.rotation.x=-.62*lift+.16*Math.max(0,-r);k.foot.rotation.x=1.25*lift-.45*(r+k.shin.rotation.x)}

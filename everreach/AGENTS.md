@@ -26,6 +26,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
 | The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
+| Sculpted monsters and bosses: which file each one wears, how it fits the joints, knees, elbows and wing tips | `beasts.js`; made with `tools/blender/beasts.py` and `bosses.py`, checked by `tests/beasts.mjs`. The shapes in `creatures.js` and `keepers.js` show only until the file loads |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Sculpted `.glb` models: loading, copies, detail levels | `sculpt.js` (the interface), `gltf.js` (parser, fetched on first use), `tools/pack.mjs` (makes the small file), `models/` |
 | Sculpted heroes and set weapons: which body a hero wears, fitting it to the joints in `models.js` | `figures.js`; made with `tools/blender/` (read its README), checked by `tests/figures.mjs` |
