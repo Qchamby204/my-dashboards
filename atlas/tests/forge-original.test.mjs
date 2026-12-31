@@ -359,6 +359,27 @@ test('denied wake lock is visible, retries are bounded, and manual retry can rec
  for(let i=0;i<10;i++)h.run('tickTimer()');await h.settle();assert.equal(wake.calls,1);
  wake.deny=false;h.document.querySelector('.forge-wake-status').click();await h.settle();assert.equal(wake.calls,2);assert.match(h.document.querySelector('.forge-wake-status').textContent,/stays awake/);
 });
+test('focus workout pins the page behind it so typing cannot scroll the workout list into view',async()=>{
+ const h=await boot();let restored=null;h.window.scrollY=640;h.window.scrollTo=(x,y)=>{restored=y;};
+ h.run(readFileSync(new URL('../../shared/forge-focus.js',import.meta.url),'utf8'));
+ h.act('live',{key:'PUSH'});await h.settle();
+ const body=h.document.body.style;
+ assert.equal(body.position,'fixed','the page behind focus mode cannot scroll');assert.equal(body.top,'-640px','the list keeps its place underneath');
+ h.run("state.live.hidden=true;render()");await h.settle();
+ assert.equal(body.position,'','leaving focus mode frees the page');assert.equal(restored,640,'and puts the list back where it was');
+});
+test('focus workout shows an open notes box with last time\'s note on a cardio exercise',async()=>{
+ const h=await boot();
+ h.run(readFileSync(new URL('../../shared/forge-focus.js',import.meta.url),'utf8'));
+ const eid=h.run("(function(){var it=orderedItems(dayBy('PUSH')).find(function(x){return x.track==='cardio';});return effId(it);})()");
+ h.run("state.sessions.push({id:'n1',date:todayISO(),type:'PUSH',dur:30,items:{"+JSON.stringify(eid)+":{done:true,min:15,note:'Started too fast'}}})");
+ h.act('live',{key:'PUSH'});await h.settle();
+ h.run("state.live.exIdx=orderedItems(dayBy('PUSH')).findIndex(function(x){return x.track==='cardio';});render()");await h.settle();
+ const box=h.document.querySelector('.forge-focus .ff-note');
+ assert(box,'notes sit on the workout screen');assert.equal(box.tagName,'SECTION','notes are open, not folded away');
+ assert.match(box.querySelector('.ff-note-last').textContent,/Started too fast/,'last time\'s note is there to read');
+ assert(box.querySelector('textarea[data-act="note"]'),'a text box takes the new note');
+});
 test('focus workout retries screen awake on interaction and keeps it through rest',async()=>{
  const wake=wakeMock();wake.deny=true;
  const h=await boot({wakeLock:wake});
