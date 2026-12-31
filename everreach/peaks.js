@@ -27,7 +27,8 @@ export function makePeaks(scene,list,sun,clear){
  mat.onBeforeCompile=function(shader,renderer){
   before.call(this,shader,renderer);shader.uniforms.strokes=strokes
   lightShader(shader,'0.')
-  shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(1.-.5*nightGlow),1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth));')
+  // Far ranges turn blue before they fade, and keep some of their drawing.
+  shader.fragmentShader=shader.fragmentShader.replace('gl_FragColor.rgb=mix(gl_FragColor.rgb,air,murk);','air*=mix(vec3(.60,.74,.94),vec3(.42,.48,.62),nightGlow);gl_FragColor.rgb=mix(gl_FragColor.rgb,air,min(murk,.72));')
   // Snow keeps back after dark, or it would outshine the sky.
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.-.42*nightGlow;\n#include <opaque_fragment>')
   shader.vertexShader='attribute vec2 how;attribute vec3 facing;varying vec2 vHow;varying vec3 vFace;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHow=how;vFace=facing;')
