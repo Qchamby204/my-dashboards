@@ -53,6 +53,7 @@ cd everreach
 node tests/adventure.mjs
 node tests/bag.mjs
 node tests/motion.mjs
+node tests/release.mjs
 node tests/visuals.mjs
 node tests/mobile.mjs
 node tests/saves.mjs

@@ -88,9 +88,9 @@ export class LivingWorld{
   const m=add(pedlar,floor(seed+n*.2),1,1.9,{folk:'pedlar'});m.verb='Trade with ';m.use=()=>this.trade(m);m.build=()=>this.dress(m)
   rovers.forEach((who,k)=>{const e=add(who,floor(seed+n*(k+.5)/rovers.length),k%2?1:-1,2.5,{folk:'rover'});e.verb='Speak with ';e.use=()=>this.meet(e);e.build=()=>makeHero({cls:who.cls,race:who.race,simple:true,gear:{shoulders:{tier:2+k,rarity:3},chest:{tier:2+k,rarity:3},weapon:{rarity:2+k%2}}})})
   caravans.forEach((c,k)=>{
-   const lead=add(c.driver,floor(seed+n*(k?.7:.35)),k?-1:1,1.5,{folk:'carter'});lead.stay=50;lead.wheels=true
-   const cart=add({name:c.cart,lines:[]},lead.step,0,0,{folk:'prop'}),guard=add(c.guard,lead.step,0,0,{folk:'escort'})
-   cart.prop=true;cart.poi=null;cart.tow=lead;cart.gap=2.7;cart.build=()=>props.cart(k?1:2);guard.tow=cart;guard.gap=2.9
+   const lead=add(c.driver,floor(seed+n*(k?.7:.35)),k?-1:1,1.5,{folk:'carter'});lead.stay=50;lead.wheels=true;const back=k=>(lead.step-lead.dir*k+n)%n
+   const cart=add({name:c.cart,lines:[]},back(1),0,0,{folk:'prop'}),guard=add(c.guard,back(2),0,0,{folk:'escort'})
+   cart.prop=true;cart.poi=null;cart.leader=lead;cart.gap=2.7;cart.build=()=>props.cart(k?1:2);guard.leader=cart;cart.behind=1;guard.behind=2;cart.head=guard.head=lead;lead.cart=cart;guard.gap=2.9
    for(const e of [lead,guard]){e.verb='Talk to ';e.use=()=>this.chat(e);e.build=()=>this.dress(e)}
   })
   if(this.carry&&g.p.fieldParty)this.carry=null
@@ -145,7 +145,8 @@ export class LivingWorld{
   const n=e.folk==='child'||/^(Little|Young)/.test(e.name)?3:bright.has(e.name.split(',')[0])?2:e.race===3||e.race===4?0:1,long=min(3.6,.7+line.length*.032)
   const pitch=.93+(e.name.length*7+e.name.charCodeAt(0))%9*.018
   for(let k=0;k*1.25<long-.5;k++)this.g.play('talk'+n,{x:e.x,z:e.z,pitch,delay:k*1.3,reach:9})
-  e.m.userData.talk=this.g.time()+long
+  // The pose clock runs ahead by e.v, so people never move in step.
+  e.m.userData.talk=this.g.time()+(e.v||0)+long
  }
  remark(e){
   const {g}=this,{kind,rain}=g.sky(),h=g.hour(),p=g.p,pool=[]
@@ -161,12 +162,12 @@ export class LivingWorld{
  }
  // A word on the road.
  chat(e){
-  const {g}=this;this.face(e,g.p);e.pause=g.time()+4.5;if(e.tow?.tow)e.tow.tow.pause=e.pause
+  const {g}=this;this.face(e,g.p);e.pause=g.time()+4.5;if(e.leader?.leader)e.leader.leader.pause=e.pause
   this.say(e,random()<.35&&this.rumour(g.zone(e.x,e.z))||e.lines[e.turn++%e.lines.length],5);g.sound('page')
  }
  // Hold the line against event foes, close to one spot.
  spar(e,dt){
-  const {g}=this,foe=this.event?.foes.filter(f=>!f.wait&&!f.dead&&f.hp>0).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z))[0]
+  const {g}=this,foe=this.event?.foes.filter(f=>f.active&&!f.wait&&!f.dead&&f.hp>0).sort((a,b)=>hypot(a.x-e.x,a.z-e.z)-hypot(b.x-e.x,b.z-e.z))[0]
   if(!foe){this.face(e,g.p);return false}
   const reach=[2,4,5,6,8].includes(e.cls)?7:2.3
   if(hypot(foe.x-e.x,foe.z-e.z)>reach)return this.walk(e,foe,4,dt,reach-.1)
@@ -241,12 +242,17 @@ export class LivingWorld{
  }
  act(e,dt){
   const {g}=this,now=g.time(),{p}=g,near=hypot(p.x-e.x,p.z-e.z)
-  if(e.tow){
-   const d=hypot(e.tow.x-e.x,e.tow.z-e.z)
-   // A cart that falls behind catches up while nobody can tell.
-   if(d>9){const s=settle(e.tow.x,e.tow.z-1.5);e.x=s.x;e.z=s.z;return false}
+  if(e.leader){
+   const d=hypot(e.leader.x-e.x,e.leader.z-e.z)
+   // Far from the hero, a cart that falls behind catches up at once.
+   if(d>9&&near>30){const s=settle(e.leader.x,e.leader.z-1.5);e.x=s.x;e.z=s.z;return false}
    if(e.pause>now){this.face(e,p);return false}
-   return this.walk(e,e.tow,d>e.gap+1.2?3.4:1.8,dt,e.gap)
+   const pace=d>e.gap+1.2?3.4:1.8
+   if(this.walk(e,e.leader,pace,dt,e.gap)){e.jam=0;return true}
+   if(d<=e.gap+.6)return false
+   // Wedged against something. Squeeze past it in a straight line.
+   if((e.jam=(e.jam||0)+dt)<3)return false
+   const a=atan2(e.leader.x-e.x,e.leader.z-e.z);e.x+=sin(a)*pace*dt;e.z+=cos(a)*pace*dt;e.turnTo=a;return true
   }
   if(e.prop)return false
   if(e.hold)return this.spar(e,dt)
@@ -311,6 +317,7 @@ export class LivingWorld{
   const q=path[e.step]
   if(e.rest>g.time())return false
   // A driver waits for the cart, and stops when something is on the road.
+  if(e.wheels&&e.cart?.m&&hypot(e.cart.x-e.x,e.cart.z-e.z)>5.5)return false
   if(e.wheels&&g.near().some(b=>b.enemy&&b.active&&hypot(b.x-e.x,b.z-e.z)<9))return false
   if(this.walk(e,q,e.speed,dt,.8)){e.stuck=0;return true}
   if(hypot(q.x-e.x,q.z-e.z)>1.2&&(e.stuck=(e.stuck||0)+dt)<2)return false
@@ -323,7 +330,7 @@ export class LivingWorld{
   const {g}=this,path=route(),n=path.length
   for(const e of this.travellers){
    if(e.m||e.guest)continue
-   if(e.tow){e.x=e.tow.x;e.z=e.tow.z;e.i=e.tow.i;continue}
+   if(e.leader){const q=path[(e.head.step-e.head.dir*e.behind+n)%n];e.x=q.x;e.z=q.z;e.i=g.zone(q.x,q.z);continue}
    if(e.rest>g.time())continue
    e.progress=(e.progress||0)+dt*e.speed
    while(e.progress>3.9){e.progress-=3.9;e.step=(e.step+e.dir+n)%n;const q=path[e.step];e.x=q.x;e.z=q.z;if(q.town>=0){e.rest=g.time()+(e.stay||(e.folk==='pedlar'?75:18));break}}
