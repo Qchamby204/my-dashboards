@@ -10,6 +10,7 @@ import {raiseCopperwood,setts} from './copperwood.js';
 import {raiseStarfall,starway} from './starfall.js';
 import {raiseGoldsteppe,mosaic} from './goldsteppe.js';
 import {raiseThornwild,mossway} from './thornwild.js';
+import {court} from './lairs.js';
 import {raiseDawnspire,dawnway} from './dawnspire.js';
 import {raiseGroves} from './groves.js';
 import {breeze} from './joiner.js';
@@ -110,7 +111,7 @@ export function clearance(x,z,dx,dz,reach){
 }
 // 0 on open ground, 1 on full paving. Grass and flowers keep off it.
 const laid=[paving,setts,flags,starway,mosaic,mossway,slabs,dawnway];
-export function paved(x,z){return laid[zoneAt(x,z)]?.(x,z,road)||0}
+export function paved(x,z){const k=zoneAt(x,z),c=centres[k];return max(laid[k]?.(x,z,road)||0,k?court(x-c[0],z-c[1]):0)}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
   const s=sin(u*PI/90),t=sin(v*PI/90);
@@ -846,14 +847,16 @@ export function buildWorld(scene){
       }
     }
   }
+  // Nothing wild stands in a keeper's court: groves.js leaves it out, and it neither blocks nor shades.
+  const inCourt=(x,z)=>{const [u,v]=centres[zoneAt(x,z)];return zoneAt(x,z)>0&&plain>9&&hypot(x-u-46,z-v+38)<15},stop=(x,z,r)=>{if(!inCourt(x,z))block(x,z,r)},dim=(x,z,...o)=>{if(!inCourt(x,z))shadow(x,z,...o)};
   function tree(x,z,s,p,k,fir=false,major=false){
     let y=height(x,z),u=x+s*range(-.16,.16),v=z+s*range(-.18,.18);
     if(plain)planted.push([major?'great':fir?'fir':'tree',x,z,s,sowing()]);
-    select(x,z);shadow(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
-    shadow(x,z,1.56*s,1.5*s,.71);
+    select(x,z);dim(x+s*.5,z+s*.4,2.71*s,2.64*s,.63);
+    dim(x,z,1.56*s,1.5*s,.71);
     if(major){
-      block(x,z,.52*s);
-      for(let j=0;j<18;j++)shadow(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
+      stop(x,z,.52*s);
+      for(let j=0;j<18;j++)dim(x+s*range(-.76,4.72),z+s*range(.68,5.31),range(.6,1.62)*s,range(.62,1.93)*s,range(.22,.5));
     }
     const tintBark=k===2?0x6e4d3c:k===3?0x453553:k===7?0x94513b:k===5?0x59362b:0x78412f;
     const foot=[x,y-.28*s,z],trunk=[u,y+2.11*s,v],crown=[x+.08*s,y+(fir?7.66:4.99)*s,z-.092*s];
@@ -920,7 +923,7 @@ export function buildWorld(scene){
     if(plain)planted.push(['stone',x,z,s,sowing()]);
     select(x,z);
     let y=height(x,z);
-    shadow(x,z,1.35*s,1.28*s,.5);
+    dim(x,z,1.35*s,1.28*s,.5);
     if(k===3||k===6||k===7){
       for(let i=-1;i<=1;i++){
         let h=range(1.8,3.5)*s;

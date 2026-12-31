@@ -9,6 +9,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 const {PI,sin,cos,max,min,abs,hypot,atan2}=Math,TAU=PI*2
 const CX=-270,CZ=-90,ice='#b4d2e6',slate='#7f9bb4',bone='#f2ecd8'
 
@@ -131,6 +132,6 @@ export async function raiseFrostmere(scene,{height:h,road}){
  }
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>flags(x,z,road),cobbled))
- const street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level)}}
+ const lair=raiseLair(2,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }

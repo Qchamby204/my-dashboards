@@ -10,6 +10,7 @@ import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
+import {raiseLair} from './lairs.js'
 import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,sign,floor,hypot,atan2,sqrt}=Math,TAU=PI*2
 const CX=270,CZ=90,sea='#7ff0d8',shade='#b9cfe4',pearl='#6fb4ee',amber='#ffd592'
@@ -166,6 +167,6 @@ export async function raiseDawnspire(scene,{height:h,road}){
  spin('Halo',X,Y+18.1,Z,.8,(g,t)=>g.rotation.z=t*.15)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>dawnway(x,z,road),sunlit))
- const street=j.raise(group);scene.add(group);for(const [g,turn] of turning)turn(g,1)
- return {group,tick(time,camera,level){breeze.value=time;thin(street,camera,level);if(!calm())for(const [g,turn] of turning)turn(g,time)}}
+ const lair=raiseLair(7,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group);for(const [g,turn] of turning)turn(g,1)
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [g,turn] of turning)turn(g,time)}}
 }
