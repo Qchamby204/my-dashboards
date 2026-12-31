@@ -244,4 +244,36 @@ def dawn():
     disc(P,.5,.24,.17,A,(255,226,130),255,(196,128,36),.012)
     for k in range(5):y=.46+.095*k;[P.poly([(.5,y),(.5+s*.30,y-.045),(.5+s*.36,y-.030),(.5,y+.030)],(232,168,56) if k%2==0 else (120,180,236),70) for s in(-1,1)]
     P.save('suntab')
-if __name__=="__main__":astral();dawn()
+def flames(P,n,h0,seed,cols=((200,50,20),(255,120,30),(255,226,140)),gl=(150,210,255)):
+    r=np.random.default_rng(seed)
+    for i in range(n):
+        x=(i+.5)/n;h=h0*(.65+.6*r.random());w=.75/n
+        for f,c,g in zip((1,.7,.4),cols,gl):P.poly([(x-w*f**.5,1),(x-w*.7*f,1-h*f*.5),(x+.2/n*math.sin(i*2),1-h*f),(x+w*.7*f,1-h*f*.45),(x+w*f**.5,1)],c,g)
+def fade(P,a,z,p=1.5):
+    for i in range(P.h):t=(i/P.h)**p;P.d.line([(0,i),(P.w,i)],fill=tuple(int(u*(1-t)+v*t) for u,v in zip(a,z)))
+def cuts():
+    P=Pane(1400,900,(150,40,50));fade(P,(150,38,48),(96,18,34));A=1.55;G=(246,184,78)
+    for k in range(7):     # suns rising from the hem, rays climbing the folds
+        x=(k+.5)/7
+        for j in range(13):a=-1.35+j*.225;l=.42 if j%2==0 else .28;P.poly([(x+math.sin(a-.035)*.045,1-math.cos(a-.035)*.045*A),(x+math.sin(a)*l*.36,1-math.cos(a)*l*A*.62),(x+math.sin(a+.035)*.045,1-math.cos(a+.035)*.045*A)],G if j%2==0 else (226,132,48),70)
+        disc(P,x,1,.050,A,(255,220,120),230,(190,110,30),.003)
+    P.save('sunrobe')
+    P=Pane(300,1100,(160,40,48));fade(P,(168,44,52),(110,22,36));A=.27
+    for y,r in((.17,.30),(.45,.24),(.68,.19)):
+        for k in range(16):a=k*pi_/8;P.poly([(.5+math.sin(a-.12)*r*.5,y-math.cos(a-.12)*r*.5*A),(.5+math.sin(a)*r*(1.35 if k%2 else 1.05),y-math.cos(a)*r*(1.35 if k%2 else 1.05)*A),(.5+math.sin(a+.12)*r*.5,y-math.cos(a+.12)*r*.5*A)],G,80)
+        disc(P,.5,y,r*.55,A,(255,214,110),220,(180,100,30),.01)
+    P.save('suntabred')
+    P=Pane(1400,900,(44,28,38));fade(P,(40,26,36),(84,28,28));r=np.random.default_rng(3)
+    def vein(x,y,a,l,w,n):
+        for _ in range(n):
+            x1=x+math.cos(a)*l;y1=y+math.sin(a)*l*1.4;q=[(x*P.w,y*P.h),(x1*P.w,y1*P.h)];P.d.line(q,fill=(255,120,30),width=max(1,int(P.w*w)));P.e.line(q,fill=210,width=max(1,int(P.w*w)))
+            if r.random()<.35 and w>.0012:vein(x1,y1,a+r.uniform(.5,1.1)*r.choice([-1,1]),l*.8,w*.6,n//2)
+            x,y=x1,y1;a+=r.uniform(-.5,.5)
+    for i in range(16):vein((i+.5)/16,1.0,-1.57+r.uniform(-.3,.3),.026,.0034,10)
+    flames(P,34,.16,4)
+    for i in range(90):x,y=r.random(),1-r.random()**1.7*.9;q=r.uniform(.001,.003);P.poly([(x,y-q*1.5),(x+q,y),(x,y+q*1.5),(x-q,y)],(255,170,70),240)
+    P.save('cinderrobe')
+    P=Pane(300,1100,(44,28,38));fade(P,(46,28,38),(110,34,28));A=.27
+    for k in range(9):y=.07+.085*k;w=.36-.018*k;P.poly([(.5,y+.075),(.5-w,y),(.5-w*.9,y-.018),(.5,y+.028),(.5+w*.9,y-.018),(.5+w,y)],(70,46,58),0,(20,12,18),.012);P.poly([(.5,y+.060),(.5-w*.55,y+.016),(.5,y+.044),(.5+w*.55,y+.016)],(255,120,36),200)
+    flames(P,5,.16,9);P.save('cindertab')
+if __name__=="__main__":cuts()

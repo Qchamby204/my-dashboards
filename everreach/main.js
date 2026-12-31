@@ -1765,6 +1765,7 @@ function loop(now){
  if(taken){yieldHero();return}
  if(!renderer||ui==='title'||screen||doc.hidden)return
  if(frame>4&&budget.sample(elapsed))fitViewport()
+ model?.userData.figure?.far(quality?0:1)   // a lighter copy of the hero on the lowest picture quality
  const level=budget.detail(quality)
  t+=dt;frame++;finishClock(calm()?0:t);tickArms(calm()?0:t%628)
  if(ui==='create')animatePreview(dt)

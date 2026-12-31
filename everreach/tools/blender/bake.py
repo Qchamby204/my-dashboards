@@ -57,6 +57,11 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
         bpy.ops.object.bake(type=kind,margin=6,use_clear=True);im.filepath_raw=f'/tmp/work/out/{name}{tag}.png';im.file_format='PNG';im.save()
         for m in mats:
             nt=m.node_tree;nt.nodes.remove(nt.nodes.active)
+    # hair is held clear of the face while painting, so a helm never uncovers its shadow
+    def lift(z):
+        me=order[0].data;n=len(me.polygons);x=np.empty(n,'i4');me.attributes['crown'].data.foreach_get('value',x);vi=np.unique([v for p,c in zip(me.polygons,x) if c for v in p.vertices]).astype(int)
+        if len(vi):co=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',co);co=co.reshape(-1,3);co[vi,2]+=z;me.vertices.foreach_set('co',co.ravel());me.update()
+    lift(5)
     used={m for o in order for m in o.data.materials}
     run('_c',used)
     for m in used:
@@ -69,6 +74,7 @@ def bake(b,name,size=1024,tris=17000,scale_head=1.7,samples=5,keep=('skin','eyes
     for m in used:
         nt=m.node_tree;out=[n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'][0];nt.links.new(nt.nodes['glow'].outputs[0],out.inputs[0])
     run('_e',used);lit=any(np.any(q.glow) for q in PIECES) or any(q.art is not None for q in PIECES)
+    lift(-5)
     # one mesh, one material
     bpy.ops.object.select_all(action='DESELECT')
     for o in order+copies:o.select_set(True)

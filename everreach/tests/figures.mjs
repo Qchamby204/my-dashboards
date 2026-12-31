@@ -14,7 +14,7 @@ for(const [name,url] of Object.entries(bodies)){
 }
 const wear=(tier,rarity=1)=>({chest:{tier,rarity},weapon:{tier,rarity}})
 assert.equal(bodyFor({gear:wear(0)}),'warrior-starter');assert.equal(bodyFor({gear:{}}),'warrior-starter')
-assert.equal(bodyFor({gear:wear(3)}),'warrior-plate');assert.equal(bodyFor({gear:wear(5)}),'warrior-sunlion')
+assert.equal(bodyFor({gear:wear(3)}),'set-winterglass-plate');assert.equal(bodyFor({gear:wear(5)}),'warrior-sunlion')
 assert.equal(bodyFor({gear:wear(7)}),'warrior-cinder')
 for(let race=0;race<9;race++)assert.ok(bodies[faceFor({race})],'a face for ancestry '+race);for(let cls=0;cls<9;cls++)for(let tier=0;tier<9;tier++)assert.ok(bodies[bodyFor({cls,gear:wear(tier)})],'a body for class '+cls+' in tier '+tier)
 assert.equal(bodyFor({cls:4,gear:wear(3)}),'mage-winterglass')
