@@ -52,7 +52,26 @@ export const bodies={
  'set-astral-w':'models/set-astral-w.glb?v=06a02fa63e13',
  'set-firstlight':'models/set-firstlight.glb?v=b72cf8560972',
  'set-firstlight-w':'models/set-firstlight-w.glb?v=a08ad2cd7106',
- 'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce'
+ 'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
+ // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
+ 'arms-cinder-blade':'models/arms-cinder-blade.glb?v=34deb23667f9',
+ 'arms-cinder-hammer':'models/arms-cinder-hammer.glb?v=9bdab78b3d4e',
+ 'arms-cinder-bow':'models/arms-cinder-bow.glb?v=8d2a7b75c82c',
+ 'arms-cinder-knives':'models/arms-cinder-knives.glb?v=6aaf16441935',
+ 'arms-cinder-staff':'models/arms-cinder-staff.glb?v=acd57d7eebef',
+ 'arms-cinder-axe':'models/arms-cinder-axe.glb?v=4740ffef5af4',
+ 'arms-astral-blade':'models/arms-astral-blade.glb?v=9ce4094c0be9',
+ 'arms-astral-hammer':'models/arms-astral-hammer.glb?v=189250cd516f',
+ 'arms-astral-bow':'models/arms-astral-bow.glb?v=1404c00913ef',
+ 'arms-astral-knives':'models/arms-astral-knives.glb?v=5c302e17c29a',
+ 'arms-astral-staff':'models/arms-astral-staff.glb?v=a9630bc23c3b',
+ 'arms-astral-axe':'models/arms-astral-axe.glb?v=8a093f391f44',
+ 'arms-firstlight-blade':'models/arms-firstlight-blade.glb?v=6e5e11adeb48',
+ 'arms-firstlight-hammer':'models/arms-firstlight-hammer.glb?v=1644470c2a79',
+ 'arms-firstlight-bow':'models/arms-firstlight-bow.glb?v=05812d433f12',
+ 'arms-firstlight-knives':'models/arms-firstlight-knives.glb?v=d85aa8cdf9fb',
+ 'arms-firstlight-staff':'models/arms-firstlight-staff.glb?v=dea7c868dd1c',
+ 'arms-firstlight-axe':'models/arms-firstlight-axe.glb?v=5985c616dbb0'
 }
 
 // Ancestry: its face, its build, and the skin that shows on bare hands and chest.
@@ -78,8 +97,12 @@ export function bodyFor({cls=0,gear={}}){
  return fine?plated.has(cls)?'warrior-plate':'leather-fine':'warrior-starter'
 }
 
-// The sword and shield that belong to a set, for the hands that hold them.
-export const armsFor=({cls=0,gear={}})=>cls===0&&gear.weapon?.tier===5?'arms-sunlion':''
+// The weapons that belong to a set, for the hands that hold them. The rest carry the painted ones.
+const kinds=['blade','hammer','bow','knives','staff','staff','staff','staff','axe'],armoury={4:'astral',7:'cinder',8:'firstlight'}
+export const armsFor=({cls=0,gear={}})=>{
+ const tier=gear.weapon?.tier
+ return cls===0&&tier===5?'arms-sunlion':armoury[tier]?'arms-'+armoury[tier]+'-'+kinds[cls]:''
+}
 
 export function sculpted(model,name,{size=1.2,race=0,arms='',who,she=who?.she,shown=()=>true}={}){
  const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
@@ -162,7 +185,8 @@ const tick=()=>{clock.value=performance.now()/1000%600}
 function arm(model,asset){
  const l=model.userData.rig.limbs,hold={handr:l[0].weapon,handl:l[1].weapon}
  if(!hold.handr)return
- for(const w of [hold.handr,hold.handl])w?.traverse(o=>{if(o!==w)o.visible=false})
+ // A bow keeps its string, which each archer draws for themselves.
+ for(const w of [hold.handr,hold.handl]){let some=false;w?.traverse(o=>{if(o.userData.forged){o.visible=false;some=true}});if(!some)w?.traverse(o=>{if(o!==w)o.visible=false})}
  asset.scene.updateMatrixWorld(true)
  const list=[]
  asset.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o)})
