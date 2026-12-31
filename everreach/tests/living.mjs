@@ -100,8 +100,8 @@ for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand','strays
   }else if(kind==='race'){
    const r=ev.rival;r.m={rotation:{y:0},userData:{}};g.p.x=r.x+1;g.p.z=r.z;r.use();let s=0
    for(;s<200&&g.t<ev.start;s++){g.t+=.05;w.drive(r,.05);w.step(.05)}
-   const from=Math.hypot(r.x-ev.x,r.z-ev.z);assert(from>25,'the race is too short');const line=[r.x,r.z];for(let k=0;k<60;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}
-   /* A bend in the road can keep the flag as far off as before. */assert(Math.hypot(r.x-line[0],r.z-line[1])>8,'the rival does not run');g.p.x=ev.x;g.p.z=ev.z;w.step(.05)
+   const from=Math.hypot(r.x-ev.x,r.z-ev.z);assert(from>25,'the race is too short');const x0=r.x,z0=r.z;for(let k=0;k<60;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}
+   assert(Math.hypot(r.x-x0,r.z-z0)>12&&r.leg>=4,'the rival does not run');g.p.x=ev.x;g.p.z=ev.z;w.step(.05)
   }
   else{if(kind==='duel')ev.units[0].use();kill()}
   assert(ev.done,kind+' did not complete');assert(g.earned>0);g.t=ev.until+1;w.step(.1)
