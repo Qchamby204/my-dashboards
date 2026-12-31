@@ -101,7 +101,7 @@ function finish(m){
  return m
 }
 const heated=new Map()
-function hot(m){
+export function hot(m){
  let h=heated.get(m)
  if(!h){
   h=m.clone();h.userData={shared:true};const jolt=h.userData.jolt={value:new T.Vector4(1,.86,.68,0)},base=m.onBeforeCompile
