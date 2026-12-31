@@ -18,6 +18,7 @@ import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,tala
 import {showFace,talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
+import {wonders,wonderAt,wonderSpot} from './wonders.js'
 import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
@@ -573,6 +574,7 @@ const shrineNames=['Hollow Forge','Small Hours','Altar of Snow','The Dark Lens',
 function population(i){
  const lvl=levels[i],end=levels[i+1]-1,home=i===0,v=home?vale(p):null,saved=home&&p.progress[0]>=8
  ;[[53,11],[-32,-62],[8,58],[-57,-9]].forEach(([x,z],j)=>unit({...validSpot(pos(i,x,z)),i,poi:locationTypes[j],name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
+ if(!p.far?.includes(i))unit({...wonderSpot(i,centres[i]),i,poi:'wonder',name:wonders[i].name,verb:wonders[i].verb.split(' ')[0]+' ',prompt:wonders[i].verb,use:()=>findWonder(i)})
  unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
@@ -603,7 +605,7 @@ function valePeople(){
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
- clearUnits();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
+ clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
  placeBounties();tale.place(here());fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
@@ -758,8 +760,8 @@ function earn(xp,gold=0){
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
-function loot(opts={}){
- const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item))notify('Found '+item.name+' · Open Gear to compare',2800);return item
+function loot(opts={},quiet=false){
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+' · Open Gear to compare',2800);return item
 }
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
@@ -833,9 +835,42 @@ function interact(){
   const first=!p.scouted.includes(e.poi+i);let rest=''
   if(first){p.scouted.push(e.poi+i);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
   if(e.poi==='camp'&&t>aggro){heal(st.maxHp);rest=climate.hour>5.5&&climate.hour<19?'nightfall':'morning';climate.passUntil(rest==='morning'?7.2:20.4)}
-  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see the keeper’s arch to the northeast.'})[e.poi])
+  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see '+wonders[i].name.replace(/^The/,'the')+' and the keeper’s arch. '+wonders[i].name+' is on your map.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
  if(e.dead)removeUnit(e);looting=null;display('use',false);save()
+}
+// Landmarks off the road. The first sight and the first step inside are
+// remarked on once a visit. Examining one pays, marks the map and lights it.
+const noted=new Set()
+function wonderWatch(){
+ const i=here(),w=wonders[i];if(run||!p||p.far?.includes(i)||talking()||t<aggro)return
+ const d=dist(p,wonderAt(i,centres[i]))
+ if(d<w.r-1&&!noted.has('in'+i)){noted.add('in'+i);noted.add('at'+i);remark('',w.inside,5200)}
+ else if(d<58&&d>w.r+4&&!noted.has('at'+i)&&p.progress[i]>0){noted.add('at'+i);remark('',w.seen,5200)}
+}
+function findWonder(i){
+ const w=wonders[i];p.far??=[];if(p.far.includes(i))return
+ p.far.push(i);const e=entities.find(e=>e.poi==='wonder'&&e.i===i);if(e){e.dead=true;removeUnit(e)}
+ sound('discover');flash(p,0xffdd7c,1.6);p.gold+=20+levels[i]*3;earn(.18*need(Math.min(p.level,levels[i+1]-1)));const item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:2},true)
+ announce(w.name,item.name+' · '+p.far.length+' of 8 landmarks found',2800)
+ // The story waits for the title to clear, so both can be wide on a small phone.
+ const tell=(text,ms)=>{if(p&&!run&&here()===i)remark(w.name,text,ms)}
+ clearTimeout(wonderTimer);wonderTimer=setTimeout(()=>{tell(w.read,9000);wonderTimer=setTimeout(tell,9300,w.end,7500)},2900)
+ if(p.far.length===8){const prize=give(p,{slot:'feet',rarity:3,level:p.level});prize.name='Eightfold Boots';changes=true;setTimeout(()=>p&&announce('Every road walked',prize.name+' · All eight landmarks found',4600),20400)}
+ lightWonders();save()
+}
+let wonderTimer=0
+// A found landmark keeps a light burning above it.
+function lightWonders(){
+ let g=worldScene?.getObjectByName?.('far lights');if(!worldScene)return
+ if(!g){g=new T.Group();g.name='far lights';g.userData.fixed=true
+  for(let i=0;i<8;i++){
+   const q=wonderAt(i,centres[i]),m=new T.Mesh(new T.CylinderGeometry(.5,1.5,46,12,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{hue:{value:new T.Color(0xffd98a)}},
+    vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform vec3 hue;void main(){gl_FragColor=vec4(hue,.5*(1.-at.y)*(1.-at.y)*smoothstep(0.,.45,at.y));}'}))
+   m.position.set(q.x,height(q.x,q.z)+[36,40,40,38,34,44,38,38][i],q.z);g.add(m)
+  }
+  worldScene.add(g)}
+ g.children.forEach((m,i)=>m.visible=!!p?.far?.includes(i))
 }
 function chooseWay(way){
  if(way==='journal')return openPanel('Journal')
@@ -948,6 +983,8 @@ function launch(mode,solo,route,deep=false){
  closePanel();save();clearUnits();remove(model);model=null
  run={home:{x:p.x,z:p.z,angle:p.angle},i,mode,tier,solo,wave:0,total:{Raid:3,Tower:3,Battleground:2,Dungeon:2+Math.floor(i*.55),Heroic:3,Vault:2}[mode],between:0,omen:Math.min(omenPicks[mode]||0,openOmen(p,mode,tier)),traits:omenTraits()}
  if(mode==='Dungeon')return i?enterDelve(deep):enterCellar(route,deep)
+ // A Heroic past Sunvale is the same place at level 60, on the usual tiers and omens.
+ if(mode==='Heroic'&&i)return enterDelve(deep)
  scene=new T.Scene();run.tick=buildArena(scene,i,mode==='Vault'?'Heroic':mode,tier);dressScene(scene,false)
  p.x=0;p.z=9;p.angle=Math.PI;p.hp=st.maxHp;yaw=0;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();restat();makePlayer()
  matchTeam();companion();spawnWave();refreshUI()
@@ -981,22 +1018,24 @@ function enterCellar(route,deep){
 }
 // The seven other dungeons share one builder and borrow the same tools.
 function enterDelve(deep){
- const {i,solo}=run;run.wave=0;run.total=1
+ const {i,solo,tier,traits}=run,heroic=run.mode==='Heroic',omen=run.omen?omenScale(run.omen):null;run.wave=0;run.total=1
  scene=new T.Scene()
- const level=Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1)),chests=p.hoards??=[]
+ const level=heroic?60:Math.max(levels[i]+1,Math.min(p.level+1,levels[i+1]-1)),chests=p.hoards??=[]
  const c=run.crawl=buildDelve(scene,{
   get p(){return p},get t(){return t},get reduced(){return calm()},level,party:!solo,depth:1+Math.floor(i*.55),beast:beasts[i],kind:kinds[i],keeper:keepers[i],title:'Keeper of '+land[i],guard:'Warden’s '+beasts[i],
   unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
   pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
   sweep:e=>{e.hp=0;e.wait=1e9;retire(e)},
   lesson:e=>keeperFight(e,arena,i),
+  // The same health, blows and weekly traits a Heroic has always had.
+  heroic:heroic?{keeper:10,hp:(1+(tier-1)*.175)*(omen?.hp||1),hit:(1+(tier-1)*.16)*(omen?.hit||1),grip:solo?1:2.2,guard:omen?traits.guard:undefined,boss:omen&&run.omen>3?traits.keeper:undefined}:null,
   hoard:()=>{if(!chests.includes(i)){chests.push(i);const gold=30+levels[i]*4;p.gold+=gold;earn(.2*need(p.level));const item=loot({level:Math.min(p.level+1,levels[i+1]),rarity:2});announce('Hidden chest',item.name+' · '+gold+' gold')}else{heal(st.maxHp);announce('Hidden chest','A healing draught · Full health')};save()},
   leave:()=>leaveRun(),win:victory
  },i,{deep})
  run.tick=c.tick;dressScene(scene,false)
  const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();restat();makePlayer()
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
- c.populate();updateNear();refreshUI();announce(ruins[i],solo?'Solo':'Party ready')
+ c.populate();updateNear();refreshUI();announce(ruins[i],(heroic?'Heroic · Tier '+tier+(run.omen?' · Omen '+run.omen:'')+' · ':'')+(solo?'Solo':'Party ready'))
 }
 function matchTeam(){
  if(!run||run.solo)return
@@ -1457,7 +1496,7 @@ function uiTick(){
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick()
+ goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick();wonderWatch()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -1748,7 +1787,7 @@ function challenge(){
  if(run?.crawl)return '<div class="flow"><h2>'+ruins[run.i]+'</h2><p>'+run.crawl.objective()+'</p><p>If you leave, you start again next time. You keep everything you have found.</p><div class="row">'+btn('close','Keep going','btn')+btn('return',run.i?'Leave the dungeon':'Leave the cellar')+'</div></div>'
  if(run)return '<div class="flow"><h2>'+run.mode+'</h2><p>Wave '+Math.min(run.wave+1,run.total)+' of '+run.total+' · '+(run.solo?'Solo':friends.filter(f=>!f.pet).map(f=>f.name+' · '+f.ally).join(' / '))+'</p><p>Leaving ends this encounter. You keep all previously earned rewards.</p><div class="row">'+btn('close','Keep fighting','btn')+btn('return','Leave encounter')+'</div></div>'
  const mode=selectedMode,normal=mode==='Dungeon',sealed=normal&&barred(),locked=!normal&&p.level<60||sealed
- const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
+ const brief={Dungeon:sealed?'Something has moved into the cellar under the great oak. Find out what happened to the courier before you go down there.':here()===0?'Cross the flooded cistern, then lure Cairnmaw into the timbers that hold up its den. Enter by the door or the old drain.':'Find your way through, open the keeper’s door, then beat the keeper. A chest is hidden along the way. Win experience and a rare or epic item.',Tower:'Face three waves alone. Your first win also awards a special cape.',Heroic:here()?'Return to '+ruins[here()]+' at full strength. Open the keeper’s door again, then face what waits behind it. Win solo or bring two allies.':'Fight a stronger pack and its keeper. Win solo or bring two allies.',Raid:'Survive two waves of guards and defeat a powerful keeper. Fight alone or bring three allies.',Battleground:'Defeat two teams of rival AI adventurers.'}
  return '<div class="split"><div class="flow"><div class="eyebrow">'+(p.trial?'Level 60 trial · Separate save':p.name+' · '+classes[p.cls])+'</div><div class="list">'+arenaModes.map(m=>btn('mode-'+m,'<span class="encIcon" style="'+illustration(m)+'"></span><b>'+(m==='Dungeon'?ruins[here()]:m)+'</b><small>'+(m==='Dungeon'?'Dungeon · '+(barred()?'Opens with the courier’s story':'Level '+levels[here()]+'+'):p.level<60?'Unlocks at level 60':Math.round(100*chance[m])+'% set drop')+' · '+(p.wins[m]||0)+' wins</small>','tile'+(m===mode?' active':''))).join('')+'</div></div><div class="flow"><div class="encounter" style="'+illustration(mode)+'"><h2>'+mode+'</h2></div><p>'+brief[mode]+'</p>'+(!normal?'<label class="eyebrow">Armour tier</label><select id="tierChoice">'+orders.map((n,i)=>'<option value="'+(i+1)+'" '+(selectedTier===i+1?'selected':'')+' '+(i+1>p.maxTier?'disabled':'')+'>T'+(i+1)+' · '+n+(i+1>p.maxTier?' · Locked':'')+'</option>').join('')+'</select>'+omenPick(mode):'')+(sealed?'':locked?'<p>Reach level 60 or create a separate trial hero.</p>':'<div class="row">'+btn('solo','Enter solo','btn')+(mode!=='Tower'?btn('party','Match AI party'):'')+'</div>')+'<small>'+(normal?'The local dungeon follows your level within the region.':'Each win gives one item. Equip four matching pieces to unlock the next tier.')+(mode!=='Tower'?' Your role is '+team.toLowerCase()+'. AI allies fill the remaining roles.':'')+'</small>'+(openOmen(p,mode,selectedTier)?'<h3>Omen relics</h3>'+lootTable(omenTable,r=>'Omen '+r.omen+' · '):'')+ (p.level>=2?btn('Talents','Talents · '+(Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b))+' unspent'):'')+'</div></div>'
 }
 // Rank zero is the ordinary fight. The next rank opens when the last one is beaten.
@@ -1764,6 +1803,8 @@ function mapHTML(){
   const [x,z]=centres[j],sel=m===j,shift=!run&&i===j&&Math.abs(p.z-z)<43?(p.z>=z?-39:39):0
   svg+='<g transform="translate('+(x+380)+' '+(z+206+shift)+')" data-place="'+j+'" style="cursor:pointer"><rect x="-90" y="'+(-90-shift)+'" width="180" height="180" fill="transparent"/><path d="M-82 0l9 -28H73L82 0 73 28H-73Z" fill="'+(sel?'#163446':'#081321')+'" fill-opacity=".9" stroke="'+(sel?'#ffe59d':'#c59a58')+'" stroke-width="'+(sel?4:2)+'"/><g text-anchor="middle" font-weight="bold" fill="#fff6da" font-family="Inter"><text font-size="20" y="-3">'+land[j]+'</text><text fill="#ffda91" y="20" font-size="17">'+(p.completed.includes(j)?'✓ ':p.zones.includes(j)?'◇ ':'')+levels[j]+' – '+(levels[j+1]-1)+'</text></g></g>'
  }
+ // Landmarks: gold once found, hollow once a lookout has pointed one out.
+ for(let j=0;j<8;j++){const got=p.far?.includes(j);if(!got&&!p.scouted?.includes('scout'+j))continue;const q=wonderAt(j,centres[j]);svg+='<path pointer-events="none" transform="translate('+(q.x+380)+' '+(q.z+206)+')" d="M0-11L8 0 0 11-8 0Z" fill="'+(got?'#ffd36c':'#0e2446')+'" stroke="'+(got?'#5a3410':'#ffd36c')+'" stroke-width="3"/>'}
  if(!run)svg+='<g pointer-events="none"><circle cx="'+(380+p.x)+'" cy="'+(206+p.z)+'" r="10" fill="#0e2446"/><circle cx="'+(380+p.x)+'" cy="'+(206+p.z)+'" r="8" fill="#39dcff" stroke="white" stroke-width="3"/></g>'
  svg+='</svg>'
  return '<div class="split atlas"><div>'+svg+'</div><div class="flow"><span class="eyebrow">'+(m<4?'Avenor':'Ilyra')+' · '+levels[m]+' to '+(levels[m+1]-1)+'</span><h2>'+land[m]+'</h2><p>'+story[m]+'</p><p>'+ruins[m]+' · '+keepers[m]+'</p><div class="row">'+(run?'Leave the encounter to travel.':p.zones.includes(m)||p.level>=levels[m]?btn('travel',i===m?'Return to town':'Travel to '+land[m],'btn'):'Walk here to unlock travel, or reach level '+levels[m]+'.')+'</div><small>Tap any region to inspect it. The blue dot shows your location. Cross the strait on either bridge.</small></div></div>'

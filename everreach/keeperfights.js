@@ -3,6 +3,7 @@
 // can be walked out of, and tests/keepers.mjs checks that.
 import * as T from './three.js'
 import {keepers} from './lore.js'
+import {slamLead} from './motion.js'
 const {sin,cos,atan2,hypot,abs,min,max,PI,ceil}=Math,wrap=a=>atan2(sin(a),cos(a))
 const dot=(x,z,r,o)=>({kind:'arc',x,z,r0:0,r1:r,a:0,half:PI,...o})
 const band=(x,z,r0,r1,o)=>({kind:'arc',x,z,r0,r1,a:0,half:PI,...o})
@@ -145,7 +146,10 @@ export function keeperFight(e,g,lesson=0){
     b.a=aim(e,p);b.shapes=b.draw(e,p,g.random,g.free);b.state=1;b.mark=new T.Group();for(const q of b.shapes)b.mark.add(paint(q,fight.color,g.ground));e.zone.add(b.mark)
     e.zone.position.set(0,0,0);if(e.m){e.m.rotation.y=b.a;if(b!==cast.beats[0]&&b.dash){stance(cast.move.pose,b.warn);g.windup(e,3,b.warn)}}
    }}
-   if(b.state===1){busy=true;for(const m of b.mark.children)m.fill(s/b.warn);if(s>=b.warn)land(b)}
+   if(b.state===1){busy=true;for(const m of b.mark.children)m.fill(s/b.warn);
+    // The body comes down with the blow. A charge has its own motion.
+    if(!b.dash&&!b.swung&&s>=b.warn-slamLead){b.swung=true;stance('slam',.85)}
+    if(s>=b.warn)land(b)}
    if(b.state===2&&b.to){
     const d=gap(e,b.to);if(t>b.until||d<.3){b.to=null;stance(null)}
     else{busy=true;moving=true;const k=min(d,32*dt),u=(b.to.x-e.x)/d,v=(b.to.z-e.z)/d;for(let i=0;i<4;i++)g.move(e,u*k/4,v*k/4)}

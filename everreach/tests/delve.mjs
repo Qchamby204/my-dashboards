@@ -102,6 +102,14 @@ for(const K of only?[only]:[1,2,3,4,5,6,7])for(const cls of all?[0,1,2,3,4,5,6,7
  // A retry starts at the open door with the halls clear.
  began();launch('Dungeon',true,undefined,true);c=run.crawl;step();assert(c.open&&!entities.some(e=>e.enemy&&!e.boss));go({x:c.plan.hall[0],z:c.plan.hall[1]},1,300);assert(c.phase!=='wait');leaveRun(false);assert(!run);step()
 }
+// A Heroic is the same place at level 60, with its tier and omen applied and its own pay.
+for(const K of only?[only]:[2,6]){
+ const enter=(omen,deep)=>{hero(0,60);p.maxTier=4;selectedTier=4;p.gear={};for(const s of slots)p.gear[s]=give(p,{slot:s,tier:4});p.inventory=[];restat();p.zones=[0,1,2,3,4,5,6,7];p.omens={Heroic:9};omenPicks={Heroic:omen};selectedMap=K;p.x=centres[K][0];p.z=centres[K][1];launch('Heroic',true,undefined,deep);step();return run.crawl}
+ let c=enter(0);assert(c&&!c.open);const plain=c.beast.max,blow=c.beast.dmg;assert(entities.filter(e=>e.enemy).every(e=>e.level>=60));leaveRun(false)
+ c=enter(8,true);assert(Math.abs(c.beast.max/plain-1.64)<.01&&Math.abs(c.beast.dmg/blow-1.36)<.01,'the omen did not change the keeper');assert(c.beast.affix!=null)
+ const marks=p.marks||0,wins=p.wins.Heroic||0;go({x:c.plan.hall[0],z:c.plan.hall[1]},1,300);boss(true)
+ assert(run.done,'a tier 4 hero fell to the Heroic keeper of '+land[K]);assert.equal(p.wins.Heroic,wins+1);assert(p.marks>marks+2);leaveRun(false);console.log('Heroic '+ruins[K]+' passed')
+}
 assert(lost<=(all?3:0),'a careful player lost '+lost+' keeper fights')
 `
 const start=code.indexOf('const $=')
