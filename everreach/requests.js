@@ -1,3 +1,4 @@
+import {townPrice} from './standing.js'
 import {requests} from './requesttext.js'
 import {land,levels,need} from './lore.js'
 import {stock} from './trades.js'
@@ -46,8 +47,8 @@ export function dispatch({p,entities,i,earn},id,n){
    return 'News from '+q.speaker+' · +'+(22+5*i)+' gold'
   }
  }
- if(id==='buy'&&branch&&s.visits[n]&&closeTo(p,entities.find(e=>e.i===i&&e.poi==='guide'))&&p.gold>=8){
-  p.gold-=8
+ if(id==='buy'&&branch&&s.visits[n]&&closeTo(p,entities.find(e=>e.i===i&&e.poi==='guide'))&&p.gold>=townPrice(p,i)){
+  p.gold-=townPrice(p,i)
   stock(p)[branch.stock]++
   return '+1 '+branch.stock
  }
@@ -62,7 +63,7 @@ export function requestsPanel(ctx){
    const act=(key,label,disabled=false)=>`<button data-request="${n} ${key}" ${disabled?'disabled':''}>${label}</button>`
    const task=tracking&&errand(p,entities),arrived=tracking&&closeTo(p,task?.[2])
    let body
-   if(reply&&s.visits[n])body=`<small>${reply.label}</small><p>“${reply.reply}”</p>${act('buy',town?'Buy 1 '+reply.stock+' · 8 gold':'Town stall · '+reply.stock,!town||p.gold<8)}`
+   if(reply&&s.visits[n])body=`<small>${reply.label}</small><p>“${reply.reply}”</p>${act('buy',town?'Buy 1 '+reply.stock+' · '+townPrice(p,i)+' gold':'Town stall · '+reply.stock,!town||p.gold<townPrice(p,i))}`
    else if(reply)body=arrived?act('hear','Hear what happened'):act('return','Meet '+q.speaker+' in town')
    else if(arrived)body='<p>'+q.scene+'</p>'+q.choices.map((a,k)=>act(k,a.label)).join('')
    else body='<p>“'+q.ask+'”</p>'+(tracking?'<b>'+task?.[1]+'</b>':act('accept',s.active<0?'Track request':'Switch request'))
