@@ -37,7 +37,7 @@ export function reaction(u,t){
 export function flashAt(u,t){
   if(!u.flash)return
   const age=u.flinch==null?9:t-u.flinch
-  u.flash(age>=0&&age<.16?.62*min(1.2,u.flinchPower||1)*(1-age/.16)**1.5:0)
+  u.flash(age>=0&&age<.16?.3*min(1.2,u.flinchPower||1)*(1-age/.16)**1.5:0)
 }
 
 export class Tremor{
