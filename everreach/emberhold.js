@@ -5,7 +5,7 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,carve,lay} from './carve.js'
 import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge} from './hamlet.js'
@@ -99,11 +99,11 @@ const basalt={key:'basalt',glow:'totalEmissiveRadiance+=vec3(1.9,.42,.04)*fire;'
    diffuseColor.a=smoothstep(0.,.14,vPaved*1.1-luck*.5-.05);`}
 export async function raiseEmberhold(scene,{height:h,road}){
  const group=new T.Group(),[pack,home]=await Promise.all([request(TOWN),abodes(group,h,'ashenrift',6)]);if(!pack||!home)return null
- const kit=openKit(pack);group.name='Emberhold'
+ await breath();const kit=openKit(pack);group.name='Emberhold'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);smithy(kit)
+ await breath();forge(kit);await breath();smithy(kit)
  const j=new Joiner(kit,h);
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[6]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[6]){await breath()
   const x=CX+u,z=CZ+v,a=atan2(tu-u,tv-v)
   if(kind==='basalt'){home(x,z,a,s)
    stack(j,h,x,z,a,[['Barrel',3.7*s,2.6*s,.4,{s:1.1}],['Crate_Wooden',3.9*s,1.3*s,.2],['Bag',-3.7*s,2.8*s,.6,{s:1.2}]])}
@@ -113,7 +113,7 @@ export async function raiseEmberhold(scene,{height:h,road}){
   else if(kind==='crucible')crucible(j,h,x,z)
  }
  gate(j,h);for(const d of [-1,1]){brazier(j,h,CX+4.7*d,CZ+15,.92);brazier(j,h,CX+22.5*d,CZ-4.3,.85)}
- group.add(lay(kit,h,[CX,CZ],(x,z)=>slabs(x,z,road),basalt))
- const lair=raiseLair(6,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>slabs(x,z,road),basalt))
+ await breath();const lair=await raiseLair(6,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }

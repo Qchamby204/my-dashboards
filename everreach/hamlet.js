@@ -8,7 +8,7 @@ import {monument,abodes} from './wares.js'
 import {lightShader,carveRelief} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
-import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,Grove,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
 export const TOWN='models/town.glb?v=9773ac8e2f0d'
 export const WILD='models/wild.glb?v=c3a79f598951'
@@ -358,12 +358,12 @@ function greatTree(kit){
 export async function raiseSunvale(scene,{height,road,planted}){
  const group=new T.Group(),[a,b,home]=await Promise.all([request(TOWN),request(WILD),abodes(group,height,'sunvale',0)])
  if(!a||!b||!home)return null
- const kit=openKit(a),wild=openKit(b);group.name='Sunvale'
+ await breath();const kit=openKit(a),wild=openKit(b);group.name='Sunvale'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
- forge(kit);greatTree(wild)
- const j=new Joiner(kit,height);town(j,height,[],home);const street=j.raise(group);group.add(pave(kit,height,road))
+ await breath();forge(kit);await breath();greatTree(wild)
+ const j=new Joiner(kit,height);await breath();town(j,height,[],home);await breath();const street=await j.raiseSlowly(group);await breath();group.add(pave(kit,height,road))
  const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
  {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
@@ -379,6 +379,6 @@ export async function raiseSunvale(scene,{height,road,planted}){
   else{const k=s*range(.55,.8);Object.assign(q,{kind:'Rock_Medium_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
   spots.push(q)
  }
- const grove=new Grove(wild,group,spots);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);scene.add(group)
+ await breath();const grove=new Grove(wild,group,spots);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);await unveil(scene,group)
  return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera,level)}}
 }

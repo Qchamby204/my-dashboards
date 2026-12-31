@@ -5,7 +5,7 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
@@ -86,12 +86,12 @@ const inlaid={key:'lanternreach',map:'UnevenBrick',glow:'totalEmissiveRadiance+=
    fire*=vPaved;diffuseColor.a=smoothstep(.05,.42,vPaved+.2*(gap-.5));`}
 export async function raiseStarfall(scene,{height:h,road}){
  const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'starfall',3)]);if(!a||!home)return null
- const kit=openKit(a);group.name='Lanternreach'
+ await breath();const kit=openKit(a);group.name='Lanternreach'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);skies(kit);parts(kit)
+ await breath();forge(kit);await breath();skies(kit);await breath();parts(kit)
  const j=new Joiner(kit,h),turning=[];let n=0
  const spin=(name,x,y,z,s,turn)=>{const g=moving(kit,name);g.position.set(x,y,z);g.scale.setScalar(s);group.add(g);turning.push([g,turn])}
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[3]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[3]){await breath()
   const x=CX+u,z=CZ+v,y=h(x,z)
   if(kind==='dome'){const a=atan2(tu-u,tv-v),e=n++%2?1:-1;home(x,z,a,s);stack(j,h,x,z,a,[['Crate_Wooden',-e*3.3*s,4.6*s,.2],['Vase_4',e*2.8*s,4.8*s,.4,{s:1.2}],['Barrel',-e*4.2*s,3.9*s,1]])}
   else if(kind==='observatory')observatory(j,h,x,z)
@@ -105,7 +105,7 @@ export async function raiseStarfall(scene,{height:h,road}){
  for(const [i,q] of [1.05,1.3].entries())spin('Hoop',X,Y+14.9,Z,q,(g,t)=>g.rotation.set(1.2+.35*i+.2*sin(t*.2),t*(i?-.3:.24)+i,0))
  for(const [u,v,s,c] of [[-11.5,3,.6,1],[11.8,-3,.7,3],[-10.8,-4.5,.45,5]]){const x=X+u,z=Z+v;j.frame(x,h(x,z)-.2,z,c);j.put('Prism',0,0,0,0,{s})}
  for(const d of [-1,1]){crescentLamp(j,h,CX+4.5*d,CZ+15,d,1.05);crescentLamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
- group.add(lay(kit,h,[CX,CZ],(x,z)=>starway(x,z,road),inlaid))
- const lair=raiseLair(3,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group);for(const [g,turn] of turning)turn(g,2)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>starway(x,z,road),inlaid))
+ await breath();const lair=await raiseLair(3,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group);for(const [g,turn] of turning)turn(g,2)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [g,turn] of turning)turn(g,time)}}
 }

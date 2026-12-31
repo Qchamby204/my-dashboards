@@ -5,7 +5,7 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard} from './carve.js'
 import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
@@ -72,11 +72,11 @@ const cobbled={key:'whalesend',map:'UnevenBrick',paint:`
    diffuseColor.a=smoothstep(.05,.4,vPaved);`}
 export async function raiseFrostmere(scene,{height:h,road}){
  const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'frostmere',2)]);if(!a||!home)return null
- const kit=openKit(a);group.name='Whalesend'
+ await breath();const kit=openKit(a);group.name='Whalesend'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);timbers(kit)
+ await breath();forge(kit);await breath();timbers(kit)
  const j=new Joiner(kit,h);let n=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[2]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[2]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='hull'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Barrel',2.9*s,5.5*s,.4,{s:1.1}],['Crate_Wooden',-3*s,5.5*s,.2],['Barrel',-3.8*s,5.2*s,1,{s:1}]]);mounds(j,h,x,z,4.7*s,7)}
   else if(kind==='ribs')dragon(j,h)
@@ -84,7 +84,7 @@ export async function raiseFrostmere(scene,{height:h,road}){
  }
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  await monument(group,h,'frostmere',CX+SKULL[0],CZ+SKULL[1],.5,2.1)
- group.add(lay(kit,h,[CX,CZ],(x,z)=>flags(x,z,road),cobbled))
- const lair=raiseLair(2,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>flags(x,z,road),cobbled))
+ await breath();const lair=await raiseLair(2,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }

@@ -6,7 +6,7 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
@@ -96,18 +96,18 @@ const mossy={key:'greenhollow',map:'UnevenBrick',glow:'totalEmissiveRadiance+=ve
    diffuseColor.rgb=mix(c,vec3(.8,1.,.55),fire);diffuseColor.a=smoothstep(.05,.42,vPaved+.2*(gap-.5));`}
 export async function raiseThornwild(scene,{height:h,road}){
  const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'thornwild',5)]);if(!a||!home)return null
- const kit=openKit(a);group.name='Greenhollow'
+ await breath();const kit=openKit(a);group.name='Greenhollow'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);growth(kit);parts(kit)
+ await breath();forge(kit);await breath();growth(kit);await breath();parts(kit)
  const j=new Joiner(kit,h);let n=0,m=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[5]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[5]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='stump'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Bucket_Wooden_1',-2.6*s,5.6*s,.3,{s:1.3}],['Barrel_Apples',2.8*s,5.7*s,1]])}
   else if(kind==='heart')elder(j,h,x,z)
   else if(kind==='cap')toadstool(j,h,x,z,s,m++)
  }
  await monument(group,h,'thornwild',CX+KING[0],CZ+KING[1],.5,2.5);for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
- group.add(lay(kit,h,[CX,CZ],(x,z)=>mossway(x,z,road),mossy))
- const lair=raiseLair(5,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>mossway(x,z,road),mossy))
+ await breath();const lair=await raiseLair(5,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }

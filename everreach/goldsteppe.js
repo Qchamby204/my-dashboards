@@ -5,7 +5,7 @@
 import * as T from './three.js'
 import {request} from './sculpt.js'
 import {lightShader} from './light.js'
-import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
 import {monument,abodes} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
@@ -94,12 +94,12 @@ const tiled={key:'hornmarket',map:'UnevenBrick',paint:`
    diffuseColor.a=smoothstep(.05,.4,vPaved);`}
 export async function raiseGoldsteppe(scene,{height:h,road}){
  const group=new T.Group(),[a,home]=await Promise.all([request(TOWN),abodes(group,h,'goldsteppe',4)]);if(!a||!home)return null
- const kit=openKit(a);group.name='Hornmarket'
+ await breath();const kit=openKit(a);group.name='Hornmarket'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
- forge(kit);cloths(kit);parts(kit)
+ await breath();forge(kit);await breath();cloths(kit);await breath();parts(kit)
  const pool=new T.MeshStandardMaterial({color:0x1fb8c4,name:'Pool',emissive:0x0a6a78,roughness:.06,envMapIntensity:1.6});pool.onBeforeCompile=s=>lightShader(s,'0.');pool.customProgramCacheKey=()=>'steppePool';dressMaterial(pool);kit.materials.set('Pool',pool)
  const j=new Joiner(kit,h),turning=[];let n=0
- for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[4]){
+ for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[4]){await breath()
   const x=CX+u,z=CZ+v
   if(kind==='tent'){const a=atan2(tu-u,tv-v);home(x,z,a,s);stack(j,h,x,z,a,[['Vase_2',2.9*s,5.1*s,.4,{s:1.3}],['Vase_4',3.6*s,4.8*s,.8,{s:1.2}],['Bag',-2.9*s,5.1*s,1,{s:1.2}],n++%2?['FarmCrate_Apple',-3.8*s,4.9*s,.3]:['FarmCrate_Carrot',-3.8*s,4.9*s,.3]])}
   else if(kind==='court')court(j,h,x,z)
@@ -109,7 +109,7 @@ export async function raiseGoldsteppe(scene,{height:h,road}){
  }
  const [X,Z]=[CX+PALACE[0],CZ+PALACE[1]];await monument(group,h,'goldsteppe',X,Z,.4,2.5)
  for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
- group.add(lay(kit,h,[CX,CZ],(x,z)=>mosaic(x,z,road),tiled))
- const lair=raiseLair(4,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
+ await breath();group.add(lay(kit,h,[CX,CZ],(x,z)=>mosaic(x,z,road),tiled))
+ await breath();const lair=await raiseLair(4,kit,j,h,[CX,CZ],group);await breath();const street=await j.raiseSlowly(group);await unveil(scene,group)
  return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);if(!calm())for(const [i,g] of turning.entries())g.rotation.z=-time*(.5+.13*i)}}
 }
