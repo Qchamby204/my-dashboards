@@ -56,6 +56,7 @@ function outfit(kit){
  copy('Leaves_Pine','Leaf_Snow',s=>{needle(s);snow(s,'.52,.86')},'snow')
  copy('Rocks','Flower_Rock',grey,'grey');copy('Rocks','Flower_RockSnow',s=>{grey(s);snow(s,'.42,.66')},'snowrock')
  const swap={Leaves_NormalTree:'Leaf_A',Leaves_TwistedTree:'Leaf_B',Leaves_Pine:'Leaf_C',Rocks:'Flower_Rock'}
+ copy('Leaves','Leaf_D',grey,'grey');if(parts.has('Fern_1'))parts.set('Tone_Fern_1',parts.get('Fern_1').map(o=>({...o,m:'Leaf_D'})))
  for(const [name,list] of [...parts]){
   if(/Tree_|Pine_|Bush_Common(_far)?$|^Rock_/.test(name))parts.set('Tone_'+name,list.map(o=>({...o,m:swap[o.m]||o.m})))
   if(/^Bush_Common(_far)?$/.test(name))parts.set('Snow_'+name,list.map(o=>({...o,m:'Leaf_Frost'})))
@@ -93,7 +94,7 @@ export async function raiseGroves(scene,{height,planted}){
   else if(kind==='tree'){grow(pick(L.tree),s*range(.92,1.12));q.tone=tone(L.leaf)}
   else if(kind==='fir'){grow(L.fir,s);q.tone=tone(L.pine)}
   else if(kind==='bush'){if(L.shrooms&&rnd()<L.shrooms)Object.assign(q,{kind:'Mushroom_Common',size:s*range(1.6,3.4),reach:70});else Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Bush_Common',size:s*range(.85,1.1),tone:tone(L.bush),reach:95})}
-  else if(kind==='fern')Object.assign(q,{kind:'Fern_1',size:s*.75,reach:45,y:q.y+.08})
+  else if(kind==='fern')Object.assign(q,{kind:'Tone_Fern_1',tone:tone(L.bush).multiplyScalar(1.4),size:s*.75,reach:45,y:q.y+.08})
   else if(rnd()<(L.gems||0))Object.assign(q,{kind:'Gem_'+floor(rnd()*3),size:s*range(.5,.95),tone:tone(L.gem),y:q.y-.1})
   else{const g=s*range(.55,.85);Object.assign(q,{kind:(L.snow?'Snow':'Tone')+'_Rock_Medium_'+(1+floor(rnd()*3)),size:[g*range(.9,1.25),g*range(.8,1.3),g],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12),tone:tone(L.rock)})}
   spots.push(q)

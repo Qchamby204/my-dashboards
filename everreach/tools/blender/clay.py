@@ -24,7 +24,7 @@ class Clay:
             e=s.E[k];h=np.clip(.5-.5*(e+d)/kk,0,1) if cut else np.clip(.5+.5*(e-d)/kk,0,1);s.E[k]=e*(1-h)-d*h+kk*h*(1-h) if cut else e*(1-h)+d*h-kk*h*(1-h)
         if cut:
             h=np.clip(.5-.5*(D+d)/kk,0,1);s.D[k]=D*(1-h)-d*h+kk*h*(1-h);q=np.clip((.02-d)/.03,0,1)[...,None];s.C[k]=s.C[k]*(1-q)+col*q;return
-        h=np.clip(.5+.5*(D-d)/kk,0,1);s.D[k]=D*(1-h)+d*h-kk*h*(1-h);g=np.clip(.5+.5*(D-d)/min(kk,.03),0,1)[...,None];s.C[k]=s.C[k]*(1-g)+col*g
+        h=np.clip(.5+.5*(D-d)/kk,0,1);g=np.clip(.5+.5*(D-d)/min(kk,.03),0,1)[...,None];s.D[k]=D*(1-h)+d*h-kk*h*(1-h);s.C[k]=s.C[k]*(1-g)+col*g
     def ell(s,c,r,col,k=.06,cut=False,rot=(0,0,0)):
         c,r=A_(c),A_(r);m=r.max()+k+.04;b,P=s._box(c-m,c+m)
         if b is None:return s
@@ -56,6 +56,14 @@ class Clay:
         cc=C4(col)*np.stack([tone]*3+[np.ones_like(tone)],-1)*(1+.25*(t[...,None]-.5)*[1,1,1,0])
         if foot is not None:g=np.clip(1.25-3.2*t+.5*np.sin(X*40+Z*31),0,1)[...,None];cc=cc*(1-g)+C4(foot)*g
         s._put(b,D.astype(np.float32),k,cc.astype(np.float32),cut);return s
+    def crystal(s,a,e,r,col,tip,rng,k=.006,n=6,point=.38,glow=0.,flat=1.):
+        """A faceted spar that grows from a and comes to a point at e."""
+        a,e=np.asarray(a,float),np.asarray(e,float);L=np.linalg.norm(e-a);y=(e-a)/L;z=nrm(rng.normal(size=3));z=nrm(z-y*np.dot(z,y));x=np.cross(y,z);m=max(L/2,r)*1.12+k+.03;c=(a+e)/2;b,P=s._box(c-m,c+m)
+        if b is None:return s
+        q=(P-A_(c))@A_(np.stack([x,y,z],1));t=np.clip(q[...,1]/L+.5,0,1);R=r*np.minimum(np.minimum(.72+.6*t,1),np.maximum(1-t,0)/point);X,Z=q[...,0],q[...,2]/flat;D=np.full(X.shape,-9.,np.float32);tone=np.ones_like(D)
+        for i in range(n):
+            th=2*pi_*(i+.35*rng.random())/n;p=X*math.cos(th)+Z*math.sin(th)-R*(.86+.2*rng.random());tone=np.where(p>D,.72+.6*rng.random(),tone);D=np.maximum(D,p)
+        D=np.maximum(D*.92,np.abs(q[...,1])-L/2);cc=C4(col)*(1-t[...,None]**1.3)+C4(tip)*t[...,None]**1.3;cc=cc*np.stack([tone]*3+[np.ones_like(tone)],-1);cc[...,3]=np.maximum(cc[...,3],glow*(.25+.75*t)*(tone>1.0));s._put(b,D.astype(np.float32),k,cc.astype(np.float32),False);return s
     def rough(s,f):
         P=np.stack(np.meshgrid(*s.ax,indexing='ij'),-1);s.D+=f(P).astype(np.float32);return s
     def lock(s,pts,col,k,flat,tip,comb=.03,big=1.12,sides=3):

@@ -6,8 +6,15 @@ import * as T from './three.js'
 import {request,ready,hot} from './sculpt.js'
 
 const FILES={
- Briarwolf:{url:'models/briarwolf.glb?v=fb34653c5520'},
- Cairnmaw:{url:'models/cairnmaw.glb?v=a9b953999b7c',size:2.36}
+ Briarwolf:{url:'models/briarwolf.glb?v=d5cdc3da0667'},
+ Thornboar:{url:'models/thornboar.glb?v=5192ab444857'},
+ Iceclaw:{url:'models/iceclaw.glb?v=e4f1a57dd4fd'},
+ Shardling:{url:'models/shardling.glb?v=f5c4f1d28d3a'},
+ Goldmane:{url:'models/goldmane.glb?v=9ab0056c7d54'},
+ Vinefang:{url:'models/vinefang.glb?v=6b467639ff9d'},
+ Coalhide:{url:'models/coalhide.glb?v=2d08f57f40a3'},
+ Sunscale:{url:'models/sunscale.glb?v=7923bc353495'},
+ Cairnmaw:{url:'models/cairnmaw.glb?v=d95ec751c6ed',size:2.36}
 }
 // The beast of each land, and what stands in for a kind seen away from home.
 const native=['Briarwolf','Thornboar','Iceclaw','Shardling','Goldmane','Vinefang','Coalhide','Sunscale'],kinds=[0,1,2,3,0,2,1,3]
@@ -15,6 +22,13 @@ export function fileFor({name='',kind=0,i=0,boss=false}){
  if(boss)return FILES[name]
  if(kinds[i]===kind&&FILES[native[i]])return FILES[native[i]]
  return FILES[native[kinds.indexOf(kind)]]
+}
+// Fetch a land's creatures on arrival, so none changes shape in front of you.
+const lords=['Cairnmaw','The Copper Hart','Skeld the Pale','Vesper','Aurum','Mother Thorn','The Bellows','Asterion']
+let primed=-1
+export function prime(i){
+ if(i===primed)return;primed=i
+ for(const def of new Set([fileFor({kind:kinds[i],i}),FILES[lords[i]]]))if(def)request(def.url)
 }
 export function fleshed(model,who){
  const def=fileFor(who);if(!def||!model?.userData.rig?.beast)return model
@@ -45,6 +59,7 @@ function fit(model,asset,def){
  rig.traverse(o=>{if(o.isMesh||o.isSprite)o.visible=false})
  if(def.size)rig.scale.setScalar(def.size);else rig.scale.setScalar(1)
  const known={body:f.body,head:f.head,jaw:f.jaw,tail:f.tail};LEGS.forEach((n,i)=>known[n]=f.legs?.[i])
+ f.limbs?.forEach((l,i)=>{const s='NP'[i];known['leg'+s]=l.leg;known['arm'+s]=l.arm});f.wings?.forEach((w,i)=>known['wing'+'NP'[i]]=w)
  f.head.scale.setScalar(1)
  const place=n=>{
   if(node.has(n))return node.get(n)
