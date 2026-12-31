@@ -7,9 +7,9 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
-import {Joiner,Grove,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
-const TOWN='models/town.glb?v=db092bbf8d75',WILD='models/wild.glb?v=525874b6f14d'
+const TOWN='models/town.glb?v=9773ac8e2f0d',WILD='models/wild.glb?v=c3a79f598951'
 
 let seed=7
 const rnd=()=>{seed=seed+0x6D2B79F5|0;let v=Math.imul(seed^seed>>>15,1|seed);v=v+Math.imul(v^v>>>7,61|v)^v;return((v^v>>>14)>>>0)/4294967296},range=(a,b)=>a+(b-a)*rnd(),pick=a=>a[floor(rnd()*a.length)]
@@ -95,6 +95,7 @@ function town(j,h,lamps){
  {const [x,z]=at(17,27),a=-2.35;j.frame(x,h(x,z),z,a,1.1);j.put('Sun',0,10.9,4.6,0,{s:.7});j.put('Banner_1',2.2,4.6,4.05,-PI/2,{s:1.35});for(let i=0;i<3;i++)j.put('Balcony_Cross_Straight',-2+i*2,6.05,3.12,0);
   stack(j,h,x,z,a,[['Table_Large',-1.6,6.3,.2],['Bench',-1.6,7.1,.2],['Bench',-1.5,5.5,.2],['Barrel_Apples',3.2,5.1,0,{s:1.1}]])}
  {const [x,z]=at(-11.2,24.2);stack(j,h,x,z,.6,[['Anvil_Log',0,0,.4,{s:1.15}],['Whetstone',-1.5,-.7,.7,{s:1.1}],['WeaponStand',-2.2,.9,1.8,{s:1.1}],['Workbench',-1.1,-2.1,.1],['Cauldron',.9,-1.4,0]])}
+ cellar(j,h,...at(-46,-45));mill(j,h,...at(-31,13));dovecote(j,h,...at(-6.4,-18));
  post(j,h,...at(12,-30),lamps);gate(j,h,CX+2.8,CZ+35);square(j,h,CX,CZ)
  for(const [u,v,a] of [[8.6,4.4,-1.05],[-8.7,5,1.02]]){
   const [x,z]=at(u,v);j.frame(x,h(x,z),z,a,1.35);j.put(u>0?'Stall_Cart_Empty':'Stall_Empty',0,0,0);j.put('FarmCrate_Apple',-.42,.98,.05,.05,{s:.85});j.put('FarmCrate_Carrot',.4,.98,.05,-.06,{s:.85})
@@ -111,6 +112,41 @@ function town(j,h,lamps){
  // Rail fences around the gardens behind the houses.
  const fence=(u,v,a,n)=>{for(let i=0;i<n;i++){const X=CX+u+cos(a)*i*2,Z=CZ+v-sin(a)*i*2;j.frame(X,h(X,Z)-.04,Z,a);const slope=Math.atan2(h(X+cos(a),Z-sin(a))-h(X-cos(a),Z+sin(a)),2);j.put(i?'Prop_WoodenFence_Extension'+(1+i%2):'Prop_WoodenFence_Single',0,0,0,0,{s:[1,1.25,1.2],rz:slope})}}
  fence(-34,20,.05,6);fence(-34.6,25.6,.05,5);fence(22.5,19.5,-.1,4);fence(5.4,22.6,PI/2-.1,3);fence(-5.2,22.6,PI/2+.1,3)
+}
+
+// The Root Cellar. A farmhouse fell in when the shard came down, and an old gold oak grew through what was left.
+function cellar(j,h,x,z){
+ const y=h(x,z+2);j.eave=null;j.frame(x,y,z,0)
+ j.put('Wall_UnevenBrick_Straight',0,-.3,-.35,0,{s:[2.1,1.55,1],tint:'#0b0812',skip:'WoodTrim'})
+ j.put('DoorFrame_Round_Brick',0,-.3,.35,0,{s:[2.5,1.82,3.4]})
+ for(const s of [-1,1]){
+  j.put('Door_8_Round',s*1.85,-.05,1.25,s>0?-.62:PI+.62,{s:[1.75,1.75,1.75],rz:s*.05})
+  j.put('Wall_UnevenBrick_Straight',s*3.1,-.4,.25,s*.12,{s:[1.2,1.12,1.2],skip:'WoodTrim'});j.put('Wall_UnevenBrick_Straight',s*5.2,-.6,-.35,s*.35,{s:[1.15,.78,1.2],skip:'WoodTrim'})
+  for(let i=0;i<7;i++)j.put('Prop_Brick'+(1+i%4),s*(2.3+i*.62),3.05-(i>3?1:0)-.05*i,.1-i*.09,range(0,3),{s:range(2.2,3.1),rz:range(-.2,.2)})
+  j.put('Corner_ExteriorWide_Wood',s*6.6,-.4,-1.2,0,{s:[2.2,1.7,2.2],rz:s*.2});j.put('Corner_ExteriorWide_Wood',s*6.1,4.4,-1.4,0,{s:[1.9,1.2,1.9],rz:s*.95})
+  j.put('Prop_Vine5',s*3,3,.55,0,{s:1.3});j.put('Prop_Vine6',s*4.8,2.1,.1,s*.35,{s:1.1})
+  j.lathe('Gold',s*3.2,1.95,2.7,[[0,0],[.02,.1],[.1,.2],[.13,.1]],{sides:6});j.lathe('Flame',s*3.2,2.06,2.7,[[0,.12],[.4,.2],[.41,0]],{sides:6});j.lathe('Gold',s*3.2,2.46,2.7,[[0,.25],[.2,.05],[.21,0]],{sides:6});j.put('Corner_Exterior_Wood',s*3.55,-.3,2.7,0,{s:[.8,1.05,.8]});j.put('Corner_Exterior_Wood',s*3.7,2.72,2.7,0,{s:[.6,.28,.6],rz:s*PI/2})
+ }
+ for(let i=0;i<4;i++)j.put('Stairs_Exterior_Straight_Center',0,-1.02-i*.02,1.75,PI,{s:[1.7,1,.75]})
+ j.put('Roof_Front_Brick6',-6.8,.6,-5.6,.5,{rx:-.5,rz:.35});stack(j,h,x,z,0,[['Barrel',4.9,1.9,0,{s:1.15}],['Crate_Wooden',5.9,1.7,.4],['Barrel',-5.2,1.8,1,{rx:PI/2,y:.35,s:1.1}],['FarmCrate_Carrot',-4.4,2.3,.4,{s:1.4}],['Bag',4.2,2.4,.4,{s:1.2}]])
+}
+// The mill and the dovecote are round, so they are turned rather than pieced together.
+function mill(j,h,x,z){
+ const y=h(x,z);j.eave=null;j.frame(x,y,z,0)
+ j.lathe('UnevenBrick',0,-1,0,[[0,4.2,.7],[1.6,3.95,.9],[4.6,3.5]],{sides:22,tile:2.7});j.lathe('RockTrim',0,3.55,0,[[0,3.55],[.05,3.8],[.35,3.78],[.4,3.4]],{sides:22})
+ j.lathe('Plaster',0,3.9,0,[[0,3.4,.85],[5.4,2.75],[6.4,2.68,.7]],{sides:22,tile:3})
+ for(let i=0;i<11;i++){const a=i*TAU/11;j.put('Corner_Exterior_Wood',sin(a)*3.36,3.85,cos(a)*3.36,a,{s:[1.4,2.15,1.2],rx:-.108})}
+ j.lathe('WoodTrim',0,10.1,0,[[0,2.7],[.05,4.1,.8],[.3,4.15],[.34,3.9]],{sides:22,tile:1.4})
+ j.lathe('RoundTilesGold',0,10.38,0,[[0,4.05],[1.2,3.1],[3.2,1.7],[5.2,.42]],{sides:22,tile:2});j.lathe('Gold',0,15.4,0,[[0,.55],[.2,.6],[.35,.3],[1,.24],[1.3,.4],[1.6,.1],[2.4,0]],{sides:10})
+ j.put('DoorFrame_Round_Brick',0,-.1,3.72,0,{s:1.35});j.put('Door_1_Round',-.69,0,3.7,0,{s:1.35})
+ for(let i=1;i<8;i++){const a=i*TAU/8,q=i%2;j.put('Window_Thin_Round1',sin(a)*(q?3.5:2.98),q?1.1:5.6,cos(a)*(q?3.5:2.98),a,{s:1.25})}
+ stack(j,h,x,z,0,[['Bag',2.4,3.9,.3,{s:1.4}],['Bag',3.2,3.4,1.3,{s:1.3}],['Bag',2.9,3.8,.8,{s:1.2,y:.75}],['Barrel',-2.7,3.6,0,{s:1.2}]])
+}
+function dovecote(j,h,x,z){
+ const y=h(x,z);j.frame(x,y,z,0);j.lathe('UnevenBrick',0,-.5,0,[[0,1.75,.7],[1.6,1.6]],{sides:14,tile:2.4});j.lathe('Plaster',0,1.1,0,[[0,1.5,.85],[3.7,1.25,.8]],{sides:14})
+ j.lathe('WoodTrim',0,4.75,0,[[0,1.25],[.02,1.75,.8],[.2,1.75],[.22,1.3]],{sides:14,tile:1.2});j.lathe('Plaster',0,4.95,0,[[0,1.32],[1.7,1.32,.7]],{sides:14});j.lathe('RoundTilesBlue',0,6.5,0,[[0,2.1],[1,1.35],[3.1,.16]],{sides:14,tile:1.6});j.lathe('Gold',0,9.5,0,[[0,.24],[.2,.28],[.4,.08],[1.2,0]],{sides:8})
+ for(let i=0;i<10;i++){const a=i*TAU/10;j.lathe('Plaster',sin(a)*1.25,5.45,cos(a)*1.25,[[0,.2,.1],[.36,.2,.06],[.46,0,.05]],{sides:8,tint:'#181018'});j.put('Roof_Support2',sin(a)*1.3,5.38,cos(a)*1.3,a,{s:[1,.4,.7]})}
+ j.put('DoorFrame_Round_WoodDark',0,0,1.5,0,{s:.9});j.put('Door_1_Round',-.46,0,1.5,0,{s:.9})
 }
 
 // The post house. Riders in every land steer by the light in its tower.
@@ -256,6 +292,9 @@ function pave(kit,h,road){
 
 // Two materials and one ornament the kit does not have: gilding, lamp flame and the eight-rayed sun of Sunvale.
 function forge(kit){
+ // Windows are dim by day and burn gold after dark.
+ const glass=kit.materials.get('WindowGlass'),was=glass.onBeforeCompile
+ glass.onBeforeCompile=(s,r)=>{was.call(glass,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=.45+2.6*nightGlow;')}
  const gold=new T.MeshStandardMaterial({color:0xffb62e,name:'Gold',emissive:0x3a1c00}),flame=new T.MeshStandardMaterial({color:0xffb347,name:'Flame',emissive:0xff8a1c,emissiveIntensity:1.5})
  for(const m of [gold,flame]){m.onBeforeCompile=s=>lightShader(s,m===flame?'1.':'0.');m.customProgramCacheKey=()=>'forged'+m.name;dressMaterial(m);kit.materials.set(m.name,m)}
  gold.metalness=.62;gold.roughness=.36;gold.envMapIntensity=1.1
@@ -274,18 +313,22 @@ export async function raiseSunvale(scene,{height,road,planted}){
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
  forge(kit);
- const j=new Joiner(kit,height);town(j,height,[]);j.raise(group);group.add(pave(kit,height,road))
+ const j=new Joiner(kit,height);town(j,height,[]);const street=j.raise(group);group.add(pave(kit,height,road))
  const spots=[],greens=['#83c92c','#9ad436','#69b52f','#b4dc3c','#88c832'],golds=['#ffc21f','#ffa01c','#ffd23a','#ff8a26']
- for(const [kind,x,z,s] of planted){
+ // Stones banked over the cellar, with the oak standing on them.
+ {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
+  for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
+ for(const [n,[kind,x,z,s]] of planted.entries()){
+  if(kind==='bloom'&&n%3)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
   if(kind==='great')Object.assign(q,{kind:pick(['TwistedTree_1','TwistedTree_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
   else if(kind==='fir')Object.assign(q,{kind:pick(['Pine_2','Pine_4','Pine_5']),size:s*1.2,tone:new T.Color(pick(['#5c9a4a','#4f8f55','#6ba648']))})
-  else if(kind==='bloom')Object.assign(q,{kind:'Flower_4_Group',size:s*.4,y:height(x,z)-.03,tone:null})
+  else if(kind==='bloom')Object.assign(q,{kind:'Flower_4_Group',size:s*.46,reach:58,y:height(x,z)-.03,tone:null})
   else if(kind==='bush')Object.assign(q,{kind:rnd()<.45?'Bush_Common_Flowers':'Bush_Common',size:s})
   else{const k=s*range(.55,.8);Object.assign(q,{kind:'Rock_Medium_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
   spots.push(q)
  }
  const grove=new Grove(wild,group,spots);scene.add(group)
- return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level)}}
+ return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera.position,level)}}
 }

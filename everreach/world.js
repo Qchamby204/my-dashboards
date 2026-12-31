@@ -1527,7 +1527,7 @@ export function buildWorld(scene){
   }
   function stepWorld(time,camera,quality=1){
     const {x,z}=camera.position;
-    if(!asked&&x<30&&z>-60)settle();
+    if(!asked&&!stepWorld.simple&&x<30&&z>-60)settle();
     if(sunvale){sunvale.group.visible=x<30&&z>-70;if(sunvale.group.visible)sunvale.tick(time,camera,quality)}
     sky.position.copy(camera.position);
     windTime.value=time;windScale.value=quality===0?0:1;
