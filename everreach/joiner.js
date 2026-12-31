@@ -14,7 +14,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
  m.userData.joined=true;m.vertexColors=true;m.metalness=0;m.roughness=leaf?1:.94;m.envMapIntensity=leaf?.35:.5
  const base=m.onBeforeCompile,key=m.customProgramCacheKey?.()||''
  let cut=()=>{}
- if(view){const was=m.alphaToCoverage;clearView(m,.7);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
+ if(view){const was=m.alphaToCoverage;clearView(m,leaf?2.6:1.5);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
  m.onBeforeCompile=(s,r)=>{
   base?.call(m,s,r);cut(s,r)
   if(!leaf)return
@@ -64,6 +64,8 @@ export function openKit(asset){
 
 // Pulls each painted texture towards Everreach's warm, saturated palette.
 const gain={UnevenBrick:[1.42,1.27,1.08],Brick:[1.4,1.26,1.06],RockTrim:[1.4,1.27,1.08],Plaster:[1.36,1.22,.98],RoundTilesGold:[1.5,1.16,.62],RoundTilesBlue:[.86,1.12,1.5],WoodTrim:[1.3,1.0,.78],WoodTrim_Wear:[1.3,1.0,.78],Trim_Furniture:[1.35,1.06,.82],Banner:[1.45,1.4,1.5],Vine:[1.5,1.7,.8]},plainGain=[1,1,1]
+// Trim and furniture are only drawn from nearby. Walls, roofs and windows always are.
+const small=/^(Barrel|Bag|Bench|Crate|Farm|Anvil|Whetstone|Weapon|Workbench|Cauldron|Table|Stool|Vase|Rope|Bucket|Scroll|Pouch|Torch|Lantern|Balcony|DoorFrame|Prop_(Vine|Brick|Crate|Support|Wooden)|WindowShutters|Roof_Support)/
 export class Joiner{
  constructor(kit,ground,cell=48){
   this.kit=kit;this.ground=ground;this.cell=cell;this.piles=new Map()
@@ -73,9 +75,9 @@ export class Joiner{
  // Later pieces are placed in this frame: x and z in metres, a the way it faces.
  frame(x,y,z,a=0,s=1){this.at.makeRotationY(a).scale(this.v.set(s,s,s)).setPosition(x,y,z);this.x=x;this.z=z;return this}
  spot(x,y,z){return this.v.set(x,y,z).applyMatrix4(this.at)}
- pile(m){
-  const id=m+'/'+floor(this.x/this.cell)+'/'+floor(this.z/this.cell)
-  if(!this.piles.has(id))this.piles.set(id,{m,p:[],n:[],u:[],c:[],i:[]})
+ pile(m,fine=false){
+  const c=fine?this.cell/2:this.cell,id=m+'/'+floor(this.x/c)+'/'+floor(this.z/c)+fine
+  if(!this.piles.has(id))this.piles.set(id,{m,fine,p:[],n:[],u:[],c:[],i:[]})
   return this.piles.get(id)
  }
  put(name,x=0,y=0,z=0,ry=0,{s=1,rx=0,rz=0,tint,only,skip,shade=1}={}){
@@ -85,7 +87,7 @@ export class Joiner{
   const e=m.elements,flip=a*b*c<0,tone=tint?new T.Color(tint):this.tone
   for(const o of list){
    if(only&&o.m!==only||skip===o.m)continue
-   const pile=this.pile(this.swap[o.m]||o.m),base=pile.p.length/3,[gr,gg,gb]=gain[this.swap[o.m]||o.m]||plainGain
+   const pile=this.pile(this.swap[o.m]||o.m,small.test(name)),base=pile.p.length/3,[gr,gg,gb]=gain[this.swap[o.m]||o.m]||plainGain
    for(let k=0;k<o.p.length;k+=3){
     const X=o.p[k],Y=o.p[k+1],Z=o.p[k+2],px=e[0]*X+e[4]*Y+e[8]*Z+e[12],py=e[1]*X+e[5]*Y+e[9]*Z+e[13],pz=e[2]*X+e[6]*Y+e[10]*Z+e[14]
     pile.p.push(px,py,pz)
@@ -132,12 +134,18 @@ export class Joiner{
    g.computeBoundingSphere()
    const m=new T.Mesh(g,this.kit.materials.get(q.m));m.name=q.m;m.matrixAutoUpdate=false
    if(cast)m.layers.enable(CASTER)
+   m.userData.fine=q.fine
    group.add(m)
   }
   this.piles.clear();scene.add(group);return group
  }
 }
 
+// Call a few times a second with the camera's position.
+export function thin(group,at,level=1){
+ const reach=[26,44,62][level]
+ for(const m of group.children)if(m.userData.fine){const s=m.geometry.boundingSphere;m.visible=hypot(s.center.x-at.x,s.center.z-at.z)-s.radius*.6<reach}
+}
 // Many copies of a few plants. Near ones are drawn in full and far ones light.
 export class Grove{
  constructor(kit,scene,spots,{near=30,far=150}={}){
@@ -171,12 +179,10 @@ export class Grove{
   for(const k of this.kinds.values()){
    let a=0,b=0
    for(const s of k.list){
-    const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(d>this.far)continue
+    const dx=s.x-at.x,dz=s.z-at.z,d=hypot(dx,dz);if(!s.vast&&d>(s.reach||this.far))continue
     // Behind the camera only what can throw a shadow into view is kept.
-    if(d>14&&dx*dir.x+dz*dir.z<d*.25)continue
-    // Small plants have no light copy. They are gone before anyone could miss them.
-    if(!k.light&&d>near*.8)continue
-    const full=d<near||!k.light,set=full?k.full:k.light,n=full?a++:b++
+    if(d>(s.vast?45:14)&&dx*dir.x+dz*dir.z<d*.25)continue
+    const full=s.vast||d<(s.reach?near*.35:near)||!k.light,set=full?k.full:k.light,n=full?a++:b++
     for(const m of set){m.setMatrixAt(n,s.matrix);m.setColorAt(n,m.userData.leafy&&s.tone||white)}
    }
    for(const [set,n] of [[k.full,a],[k.light,b]])if(set)for(const m of set){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}

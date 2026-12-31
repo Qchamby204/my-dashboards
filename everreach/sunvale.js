@@ -427,6 +427,8 @@ export function buildSunvale(kit,p){
   function rootCellar(){
     const u=-46,v=-45,x=CX+u,z=CZ+v,y=height(x,z+2);select(x,z);
     shadow(x,z-1,8,7,.72);shadow(x,z+2.6,3.2,2.6,.6);
+    // The foot of the Dawn Oak, which hamlet.js grows.
+    block(-292,50,4.2);
     block(x,z-4.2,4.5);block(x-3.5,z-1,1.9);block(x+3.5,z-1,1.9);
     // Earth bank and turf.
     for(let i=0;i<13;i++){
@@ -466,7 +468,7 @@ export function buildSunvale(kit,p){
       const X=x+s*6.8,Z=z-1.5,Y=height(X,Z);line([X,Y-.3,Z],[X-s*.5,Y+4.4,Z-.4],.34,oak);line([X-s*.5,Y+4.3,Z-.4],[X-s*2.5,Y+6.6,Z-1],.28,oak);line([X,Y+2,Z],[X-s*2.4,Y+2.4,Z-.7],.2,0x8c4b26);
       wall(u+s*6.2,v+1.6,u+s*8.8,v-2.8,1.4,.5);
     }
-    part(oct,x,y+3.95,z+1.12,.36,.58,.24,shard,0,0,0,2.3);
+    kit.setPlain(false);select(x,z);part(oct,x,y+3.95,z+1.32,.36,.58,.24,shard,0,0,0,2.3);
     for(const s of [-1,1])part(oct,x+s*.5,y+3.8,z+1.05,.15,.32,.14,shard,0,s*.5,0,2);
     for(let i=0;i<9;i++)letter(x+range(-2.4,2.4),z+range(2.8,6.5),range(0,TAU),true);
   }
@@ -519,14 +521,13 @@ export function buildSunvale(kit,p){
   roundhouse(22.5,-9.2,-1.1,1.12,{tall:.5});walls(22.5,-9.2,-1.1,6.7,6.7);
   roundhouse(17,27,-2.35,1.2,{tall:1.1,sign:'inn',door:0x2f7a4a});walls(17,27,-2.35,6.6,8.8);
   roundhouse(-16.8,25.6,2.35,1.05,{sign:'forge'});walls(-16.8,25.6,2.35,6.7,6.7);
-  kit.setPlain(false);
   mill(CX-31,CZ+13,[...p.slice(0,6),p[6],p[7],p[8]]);
   dovecote(-6.4,-18);
   kit.setPlain(true);
   stall(8.6,4.4,-1.05,blue,[0xe9582c,0xffb52e,0x8cc63f]);stall(-8.7,5.0,1.02,flag,[0xffd95c,0xf4efe0,0xc97a3a]);
   well(-8.8,-3.6);bench(5.6,-9.6,-.35);bench(-5.2,-10.3,.45);
   for(const d of [-1,1]){lamp(CX+4.7*d,CZ+20,p,1.1);lamp(CX+27*d,CZ-4.3,p,.9);lamp(CX+4.4*d,CZ-15,p,.95)}
-  square();brokenGate();kit.setPlain(false);rootCellar();drainMouth();tracks();kit.setPlain(true);
+  square();brokenGate();rootCellar();kit.setPlain(false);drainMouth();tracks();kit.setPlain(true);
   // Forge yard: anvil, quench trough and racks.
   {const x=CX-11.2,z=CZ+24.2,y=height(x,z);select(x,z);block(x,z,.7);shadow(x,z,1.3,1.2,.5);part(tube,x,y+.3,z,.42,.8,.42,oak);box(x,y+.86,z,1.15,.32,.42,slate,.5,0,0,1.5);part(spike,x+.7,y+.9,z-.38,.17,.6,.17,slate,.5,-1.57,0,1.4)}
   haystack(-26.4,19.5,1.1);haystack(-24.2,17.2,.8);haystack(27.4,20.4,1);

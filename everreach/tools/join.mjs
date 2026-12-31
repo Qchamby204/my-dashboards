@@ -54,14 +54,14 @@ for(const [dir,names] of cfg.from)for(const entry of names){
   const far=cfg.far?.[name];if(far){
     const twin=out.createMesh(name+'_far');let left=0
     for(const p of mesh.listPrimitives()){
-      const q=out.createPrimitive().setMaterial(p.getMaterial()),pos=p.getAttribute('POSITION').getArray(),idx=p.getIndices().getArray(),mask=p.getMaterial().getAlphaMode()==='MASK'&&/Lea[fv]/.test(p.getMaterial().getName())
+      const q=out.createPrimitive().setMaterial(p.getMaterial()),pos=p.getAttribute('POSITION').getArray(),idx=p.getIndices().getArray(),mask=p.getMaterial().getAlphaMode()==='MASK'&&/Lea[fv]|Flower/.test(p.getMaterial().getName())
       const box=x=>out.createAccessor().setType(x.getType()).setArray(x.getArray().slice()).setNormalized(x.getNormalized()).setBuffer(out.getRoot().listBuffers()[0])
       for(const s of p.listSemantics())q.setAttribute(s,box(p.getAttribute(s)));q.setIndices(box(p.getIndices()))
       if(mask){
         const up=new Map(),root=k=>{while(up.has(k))k=up.get(k);return k},key=i=>[0,1,2].map(j=>Math.round(pos[i*3+j]*500)).join()
         for(let i=0;i<idx.length;i+=3){const a=root(key(idx[i]));for(const j of [1,2]){const b=root(key(idx[i+j]));if(a!==b)up.set(b,a)}}
         const cards=new Map();for(let i=0;i<idx.length;i+=3){const k=root(key(idx[i]));if(!cards.has(k))cards.set(k,[]);cards.get(k).push(idx[i],idx[i+1],idx[i+2])}
-        const arr=q.getAttribute('POSITION').getArray(),keep=[],grow=Math.min(1.9,Math.sqrt(1/far)*.92);let n=0
+        const arr=q.getAttribute('POSITION').getArray(),keep=[],grow=/Flower/.test(p.getMaterial().getName())?1.25:Math.min(1.9,Math.sqrt(1/far)*.92);let n=0
         for(const c of cards.values()){if((n+=far)<1)continue;n-=1;const v=[...new Set(c)],m=[0,0,0];for(const i of v)for(let j=0;j<3;j++)m[j]+=pos[i*3+j]/v.length
           for(const i of v)for(let j=0;j<3;j++)arr[i*3+j]=m[j]+(pos[i*3+j]-m[j])*grow
           keep.push(...c)}
