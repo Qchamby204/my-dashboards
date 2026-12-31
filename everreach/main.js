@@ -516,7 +516,7 @@ function playerAttack(foe,k){
 function clearUnits(){
  tale.clear()
  ward=null
- endTalk();hush();run?.crawl?.close?.()
+ endTalk();chat=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
  fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;dash=null;fight.clear()
 
@@ -528,7 +528,7 @@ function clearUnits(){
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
 // Lend a keeper's own fight the game's combat, ground and sound.
 const arena={
- get p(){return p},get t(){return t},get scene(){return scene},ground,evading,damage,move,remove,announce,
+ get p(){return p},get t(){return t},get scene(){return scene},ground,free,evading,damage,move,remove,announce,
  random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
  strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
  shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
@@ -887,7 +887,7 @@ function rollSet(tier,chance){
 const chance={Heroic:.45,Tower:.33,Raid:.62,Battleground:.36}
 function role(){return (p.cls===0||p.cls===1)&&p.spec===0||p.cls===8&&p.spec===1?'Tank':p.cls===6&&p.spec===0||p.cls===7&&p.spec===1?'Healer':'Damage'}
 // The Root Cellar belongs to the courier's story. Talan opens it.
-const barred=()=>here()===0&&p.level<levels[1]&&p.progress[0]<7&&!p.wins.Dungeon
+const barred=()=>here()===0&&!p.trial&&p.progress[0]<7
 function launch(mode,solo,route,deep=false){
  if(!run&&mode==='Dungeon'&&barred())return notify('Find out what happened to the courier first. Follow your quest.')
  if(run||(!arenaModes.includes(mode)&&mode!=='Vault')||(!['Dungeon','Vault'].includes(mode)&&p.level<60))return
@@ -916,7 +916,7 @@ function enterCellar(route,deep){
   heal:()=>heal(st.maxHp),
   sweep:()=>{impacts.length=0;for(const e of entities)if(e.enemy&&!e.escape&&!e.wait){e.hp=0;e.wait=1e9;retire(e)}},
   retire:e=>{e.wait=1e9;removeUnit(e)},
-  hoard:()=>{sound('chest');if(!v.hoard){v.hoard=true;p.gold+=35;earn(.4*need(p.level));loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else{const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
+  hoard:()=>{sound('chest');if(!v.hoard){v.hoard=true;p.gold+=35;earn(.4*need(p.level));loot({level:p.level+1,rarity:2,slot:'head'});remark('','A courier’s helm, wrapped in unsent letters. Odile was keeping it for someone.')}else if(!v.refill)remark('','The chest is empty. Odile leaves something new after each hunt.');else{v.refill=false;const n=12+int(14);p.gold+=n;announce('Odile’s chest',n+' gold')};save()},
   opened:()=>{v.opened=true;save()},leave:()=>leaveRun(),win:victory
  },{route,first:!v.pell,lantern:v.writer&&(route==='drain'||v.pell),opened:v.opened})
  run.tick=c.tick;dressScene(scene,false)
@@ -960,7 +960,7 @@ function victory(){
   more=' The hidden keeper has fallen.'
  }else if(run.crawl){
   const v=vale(p),xp=Math.max(65,dungeonShare(p.level)*need(Math.min(p.level,levels[1]-1)))
-  objective(0,'dungeon');v.pell=true;run.first=!mantle(p)
+  objective(0,'dungeon');v.pell=v.refill=true;run.first=!mantle(p)
   if(p.progress[0]===7){run.chapter=true;finishChapter(0,false)}
   earn(xp,27);item=mantle(p)
   if(run.first){item=give(p,{slot:'back',rarity:3});Object.assign(item,{name:'Dawnbroken Mantle',look:'shardclasp',ilvl:p.level+12});adopt(p,item);changes=true}
@@ -1708,7 +1708,7 @@ doc.addEventListener('click',e=>{
    heroes=heroes.filter(a=>a!==h);home();if(heroes.length)roster();notify(h.name+' deleted');break
   }
   case 'gain':wearOffer();break
-  case 'wear':if(run?.result){offer=run.result.item;wearOffer();results()}break
+  case 'wear':if(run?.crawl&&run.first)wearBoon();else if(run?.result){offer=run.result.item;wearOffer();results()}break
   case 'help':dialog('Field guide',guide(),true);break
   case 'roster':roster();break
   case 'load':case 'continue':case 'new':case 'trial':openRealm(a,n);break
@@ -1722,7 +1722,6 @@ doc.addEventListener('click',e=>{
   case 'clear':select(null);break
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
-  case 'wear':wearBoon();break
   case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'companions':{
    if(run)break
