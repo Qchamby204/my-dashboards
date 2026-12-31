@@ -75,6 +75,17 @@ export function fingers(f,l,weapon,to=new T.Vector3()){
  const h=f.limbs[0];to.sub(h.arm.position).applyQuaternion(turn.copy(h.arm.quaternion).invert()).sub(h.elbow.position).applyQuaternion(turn.copy(h.elbow.quaternion).invert())
  return to.sub(weapon.position).applyQuaternion(turn.copy(weapon.quaternion).invert()).divide(weapon.scale)
 }
+// A fist cannot point a blade straight on from the forearm. What is carried keeps at least the angle
+// a wrist allows, leaning over the thumb as it passes the line of the arm.
+const least=.74,near=1.05,lean=new T.Vector3(),thumb=new T.Vector3()
+function settle(f,l){
+ haft.set(0,1,0).applyQuaternion(l.weapon.quaternion);const c=haft.dot(e),a=Math.acos(Math.max(-1,Math.min(1,c)));if(a>=near)return
+ const k=1-a/near
+ thumb.set(0,1,0).applyQuaternion(world(f,l,own).invert());thumb.addScaledVector(e,-thumb.dot(e))
+ lean.copy(haft).addScaledVector(e,-c).addScaledVector(thumb,k*1.6);if(lean.lengthSq()<1e-6)lean.copy(fore)
+ lean.normalize();const b=least+(near-least)*(a/near)**2
+ aim.setFromUnitVectors(haft,lean.multiplyScalar(Math.sin(b)).addScaledVector(e,Math.cos(b)));l.weapon.quaternion.premultiply(aim)
+}
 // Once the arms are where they should be, close the hands on what they carry.
 export function grasp(f){
  if(!f?.limbs)return
@@ -82,6 +93,7 @@ export function grasp(f){
  for(const l of f.limbs){
   const p=l.palm;if(!p)continue
   if(l.weapon){
+   if(!p.left||f.cls===3)settle(f,l)
    turnTo(p.hand,haft.set(0,1,0).applyQuaternion(l.weapon.quaternion),dt)
    l.weapon.position.set(p.left?-p.hole[0]:p.hole[0],p.hole[1],0).multiplyScalar(p.size).applyQuaternion(p.hand.quaternion).add(p.hand.position)
    // A shield sits close against the knuckles.
