@@ -134,6 +134,17 @@ function plant(f,w,step,lift,width,lead,dx,dz,sink){
   }
 }
 
+// Remember how each weapon hangs, before the arms are moved.
+function grip({body,limbs}){
+  for(let i=0;i<2;i++){
+    const {weapon,arm,elbow}=limbs[i]
+    if(!weapon)continue
+    const held=restTool[i].copy(body.quaternion).multiply(arm.quaternion)
+    if(elbow)held.multiply(elbow.quaternion)
+    held.multiply(weapon.quaternion)
+  }
+}
+
 function hero(f,p,action,variant,move){
   const finisher=variant===2;variant&=1
   const {rig,body,head,cape,cls}=f
@@ -171,13 +182,7 @@ function hero(f,p,action,variant,move){
     roll=track(.087,-.054,-.073)
   }else if(rogue){lean+=.198;twist*=1.12}
   else if(cls===1){twist*=.81;lean+=.05}
-  for(let i=0;i<2;i++){
-    const {weapon,arm,elbow}=f.limbs[i]
-    if(!weapon)continue
-    const held=restTool[i].copy(body.quaternion).multiply(arm.quaternion)
-    if(elbow)held.multiply(elbow.quaternion)
-    held.multiply(weapon.quaternion)
-  }
+  grip(f)
   turn(body,w,lean,twist,roll,'YXZ')
   chest.copy(rot)
   turn(head,w,-lean*.81-(heal||area&&bow ? .184:0),-twist*.81,-roll*.65)
@@ -536,6 +541,71 @@ function fall(f,d,variant){
 
 // Most joint channels are authored by animateModel on every frame. Clear the
 // extra channels we touch before sampling it, including after interrupted casts.
+// Between fights. Heroes marked `idles` fall into small habits after standing a
+// while, and `userData.gesture={kind:'triumph',start,length}` asks for a cheer.
+// The weight eases, so walking off or striking never cuts one short with a jump.
+const habits=['heft','stretch','gaze']
+function between(model,f,time,busy){
+  const data=model.userData,s=f.rest??={since:time,next:0,turn:0,w:0,time,kind:'',start:0,length:1}
+  const dt=time-s.time;s.time=time
+  if(dt<0||dt>.5){s.since=time;s.w=0;s.kind=''}
+  if(busy||f.gait>.2||data.ready)s.since=time
+  const asked=data.gesture
+  if(asked&&asked!==s.asked){s.asked=asked;s.kind=asked.kind;s.start=asked.start;s.length=asked.length;s.since=time;s.w=0}
+  else if(data.idles&&!s.kind&&time-s.since>6&&time>s.next){
+    s.kind=habits[s.turn++%habits.length];s.start=time;s.length=3.4;s.next=time+12
+  }
+  if(!s.kind)return 0
+  const q=(time-s.start)/s.length,cheer=s.kind==='triumph'
+  const open=!busy&&(cheer?f.gait<.6:f.gait<.2&&!data.ready)&&q<1
+  s.w+=((open?1:0)-s.w)*(1-Math.exp(-max(0,min(dt,.1))*(open?9:16)))
+  // A cheer may wait for the winning blow to finish.
+  if(!open&&s.w<.004&&!(cheer&&q<.3)){s.kind='';s.w=0}
+  return s.w*ease(0,cheer?.12:.18,q)*(1-ease(cheer?.72:.78,1,q))
+}
+function gesture(f,w,time){
+  const {rig,body,head,cape,cls,limbs}=f,{kind,start,length}=f.rest,q=clamp((time-start)/length),age=time-start
+  const bow=cls===2,rogue=cls===3,staff=cls>=4&&cls<=7,sy=rig.scale.y
+  grip(f)
+  if(kind==='triumph'){
+    // Weapon to the sky, chest open, a breath held at the top.
+    const pump=.5+.5*sin(age*7.5)*(1-q)
+    turn(body,w,-.2,-.12,0);turn(head,w,-.3,.08,0);chest.copy(body.quaternion)
+    reach(f,0,w,-.3,1.16+.06*pump,.16,bow?-.1:.04,0,bow ? .1:-.12,.8)
+    if(rogue)reach(f,1,w,.42,1.12+.06*pump,.14,.04,0,.2,.8)
+    else reach(f,1,w,staff ? .52:.6,staff ? .74:.52,.34,-.1,.4,.1,.8)
+    if(cape)cape.rotation.x+=.3*w
+    return
+  }
+  if(kind==='heft'){
+    // Look the weapon over: lift it across the body and turn it to the light.
+    const roll=sin((q-.2)*PI*2.4)*.7
+    turn(body,w,.04,.16,0);turn(head,w,.26,-.12+.1*roll,0);chest.copy(body.quaternion)
+    if(staff){
+      reach(f,0,w,-.26,.62,.46,.18,.1*roll,.08);reach(f,1,w,.16,.72,.5,0,0,0)
+    }else if(bow){
+      // Test the string with two fingers.
+      reach(f,0,w,-.16,.5,.62,.1,0,-.5,.5);reach(f,1,w,.14,.5,.42+.05*sin(age*9)*pulse(.3,.5,.7,q),0,0,0,1.2)
+    }else{
+      reach(f,0,w,-.2,.46,.54,.34,roll,-.52,.7)
+      if(rogue)reach(f,1,w,.26,.4,.5,.5,-roll,.6,.7)
+    }
+  }else if(kind==='stretch'){
+    // Roll the shoulders and let the weight settle on the other foot.
+    const lean=sin(q*PI*2)
+    turn(body,w,-.1,.1*lean,.09*lean);turn(head,w,-.12,-.1*lean,-.24*lean)
+    for(let i=0;i<2;i++){const s=i?1:-1;limbs[i].arm.rotation.z+=s*(.2+.12*sin(age*3.6))*w;limbs[i].arm.rotation.x+=(.24*cos(age*3.6))*w}
+    if(cape)cape.rotation.z+=.06*lean*w
+  }else{
+    // Shade the eyes and look along the road.
+    const look=sin(q*PI*2)*.5
+    turn(body,w,.05,look*.4,0);turn(head,w,-.04,look,0);chest.copy(body.quaternion)
+    if(bow||staff)reach(f,1,w,.12+.12*look,1.0,.3,0,0,0,1)
+    else limbs[1].arm.rotation.x-=.18*w
+  }
+  rig.position.y-=sy*.012*w
+}
+
 const layered=new WeakSet()
 function restore(f){
   const {rig,legs,limbs,tail,cape}=f
@@ -576,9 +646,13 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
   const stance=death>0?null:model.userData.stance
   if(f.face)express(f.face,time,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
-    pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade,talk:model.userData.talk>time})
-  if(!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)){layered.delete(f);return}
+    pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade||f.rest?.kind==='triumph'&&f.rest.w>.3,talk:model.userData.talk>time})
+  const quiet=!attacking&&!reacting&&!(death>0)&&!stance&&!(extra.roll>0)
+  const easing=!f.beast&&(model.userData.idles||model.userData.gesture)?between(model,f,time,!quiet):0
+  if(quiet&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
+  if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
+  if(quiet)return
   if(death>0)fall(f,clamp(death),variant)
   else{
     if(attacking){
