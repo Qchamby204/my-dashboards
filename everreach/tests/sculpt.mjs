@@ -21,5 +21,18 @@ A.play('idle',{fade:.1});A.step(.05);A.step(.2);assert.ok(Math.abs(A.joint('head
 const seen=s=>s.meshes.filter(m=>m.visible).map(m=>m.name).join()
 A.far(2,2);assert.equal(seen(A),'Body');A.far(25,2);assert.equal(seen(A),'Body_lod1');A.far(90,2);assert.equal(seen(A),'Body_lod2');A.far(2,0);assert.equal(seen(A),'Body_lod1')
 const cool=A.meshes[0].material;one.userData.flash(.5);assert.notEqual(A.meshes[0].material,cool);assert.equal(B.meshes[0].material,cool,'only the struck one flashes');one.userData.flash(0);assert.equal(A.meshes[0].material,cool)
+// Armour from another file, with bones named by another tool, follows the wearer and hides what it covers.
+const mh=new T.Bone(),mk=new T.Bone();mh.name='mixamorigHips';mk.name='mixamorigHead';mh.position.y=0;mk.position.y=1;mh.add(mk)
+const kit=new T.Group();kit.add(mh);kit.updateMatrixWorld(true)
+for(const name of ['Plate','Plate_lod1']){const m=new T.SkinnedMesh(geo,new T.MeshStandardMaterial());m.name=name;m.bind(new T.Skeleton([mh,mk],[new T.Matrix4(),new T.Matrix4().makeTranslation(0,-1,0)]),new T.Matrix4());kit.add(m)}
+const nod=new T.AnimationClip('Nod',1,[new T.QuaternionKeyframeTrack('mixamorigHead.quaternion',[0,1],[0,0,0,1,0,0,.7071,.7071]),new T.VectorKeyframeTrack('mixamorigHead.position',[0,1],[0,9,0,0,9,0])])
+const plate=prepare({scene:kit,animations:[nod]})
+A.far(2,2);assert.equal(A.wear('chest',plate,{hide:['Body']}),true);assert.equal(seen(A),'chest Plate')
+assert.equal(A.meshes.find(m=>m.name==='chest Plate').skeleton.bones[1],A.joint('Head'),'armour moves on the wearer’s own bones')
+A.far(90,2);assert.equal(seen(A),'chest Plate_lod1','the lightest copy it has');A.wear('chest',null);A.far(2,2);assert.equal(seen(A),'Body');assert.equal(A.meshes.length,3)
+const sword=prepare({scene:new T.Group().add(Object.assign(new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial()),{name:'Sword'})),animations:[]})
+A.wear('weapon',sword,{joint:'mixamorig:Head'});assert.equal(seen(A),'Body,weapon Sword');assert.equal(A.wear('weapon',sword,{joint:'Tail'}),false)
+// One set of animations serves another body: turns are copied, the lender's proportions are not.
+const lent=spawn(a,{moves:plate}).userData.sculpt;lent.play('nod',{once:true});lent.step(3);assert.ok(lent.joint('head').rotation.z>1.5);assert.equal(lent.joint('head').position.y,1)
 assert.equal(ready('nothing.glb'),null)
 console.log('Sculpted models passed')

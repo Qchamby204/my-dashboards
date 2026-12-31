@@ -71,8 +71,11 @@ export function clearView(material,near=.7){
           keep=min(keep,smoothstep(wide*.8,wide*1.3,length(part)));
         }
       }
-      if(keep<1.&&fract(52.982*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))>=keep)discard;`);
+      // A clean cutaway: the edge blends through the antialiasing samples, with no dots.
+      keep=clamp((keep-.5)/max(fwidth(keep)*1.6,.001)+.5,0.,1.);
+      if(keep<.02)discard;`).replace('#include <opaque_fragment>','#include <opaque_fragment>\n gl_FragColor.a=keep;');
   };
+  material.alphaToCoverage=true;
   return material;
 }
 // How far a line of sight runs from the hero before it enters a building.
@@ -272,7 +275,7 @@ export function buildWorld(scene){
     g.setAttribute('surfaceType',new T.BufferAttribute(types.slice(0,unique),1,true));
     g.setIndex(new T.BufferAttribute(n>=65536&&unique<65536?new Uint16Array(indices):indices,1));
     g.computeBoundingSphere();
-    const m=new T.Mesh(g,mat);m.userData.surface='scenery';m.userData.lodCounts=offsets;
+    const m=new T.Mesh(g,mat);m.userData.surface='scenery';m.userData.lodCounts=offsets;m.layers.enable(3);
     scene.add(m);
     return m;
   }
@@ -415,6 +418,7 @@ export function buildWorld(scene){
       if(light<.91)c.lerp(col(0x536484),(.91-light)*.39);
       c.multiplyScalar(light);c.toArray(colours,k*3);
     }
+    stepWorld.land={colours,worn,heights,S,rows:H+1,step,open:allowed};
     for(let sy=0;sy<H;sy+=40)for(let sx=0;sx<W;sx+=40){
       let positions=[],colors=[],roads=[];
       for(let j=sy;j<=sy+40;j++)for(let i=sx;i<=sx+40;i++){
