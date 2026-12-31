@@ -25,11 +25,13 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Offline copy and release consistency | `sw.js` |
 | Browser entry, controls, quests, combat and encounters | `index.html`, `main.js` |
 | Character and creature construction, joints and attacks | `models.js`, `motion.js` |
+| The eight region bosses | `creatures.js` (Cairnmaw), `keepers.js` (the other seven, by name) |
 | Townspeople and their trades, living faces | `villagers.js`, `expression.js` |
 | Tier silhouettes, Sunvale's signature creatures, metal, cloth and fur finishes | `armoury.js`, `creatures.js`, `finish.js` |
 | Held frames, shoves, camera shake, and combat events for sound and effects | `impact.js`, `feel.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | Classes, rewards, XP, inventory, sets and talents | `lore.js`, `gear.js`, `gear.css` |
 | Render cost, terrain, lighting, effects and fallback | `performance.js`, `paint.js`, `light.js`, `shadows.js`, `spells.js`, `software.js` |
@@ -50,6 +52,7 @@ node tests/classes.mjs
 node tests/sound.mjs
 node tests/weather.mjs
 node tests/cellar.mjs
+node tests/towns.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
