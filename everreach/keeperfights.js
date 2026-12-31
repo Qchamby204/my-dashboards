@@ -46,12 +46,12 @@ export const fights=[null,
   {n:'Four winds',say:'Stand between the winds',pose:'roar',beats:f=>{let a;return [0,1,...f?[2]:[]].map(j=>at(j*1.5,1.7,1.8,(e,p)=>{a??=aim(e,p);return [0,1,2,3].map(q=>lane(e.x,e.z,a+q*PI/2+(j%2)*PI/4,14,1.35))}))}}]},
  {hue:7,color:0xff4a9c,fury:'The thicket wakes. More brambles are coming.',moves:[
   {n:'Root lash',say:'Stand between the roots',pose:'brace',beats:()=>[at(0,1.85,2.2,(e,p)=>[-2,-1,0,1,2].map(q=>lane(e.x,e.z,aim(e,p)+q*.66,14,.95)))]},
-  {n:'Bramble bed',say:'Do not stand in the brambles',pose:'roar',beats:f=>[0,.85,1.7,...f?[2.55]:[]].map(q=>under(q,1.5,2.2,1.3,{linger:5}))},
+  {n:'Bramble bed',say:'Do not stand in the brambles',pose:'roar',beats:f=>[0,.85,1.7,...f?[2.55]:[]].map(q=>under(q,1.6,1.9,1.3,{linger:4.5}))},
   {n:'Last blossom',say:'Stand in the blossom',pose:'roar',wind:2.4,haven:true,beats:()=>[haven(0,2.6,2.7,4.6)]}]},
  {hue:10,color:0xff4a18,fury:'The Bellows draws a deeper breath. The floor is venting.',moves:[
   {n:'Exhale',say:'Move to its side',pose:'brace',wind:2.4,beats:()=>[at(0,1.85,2.6,(e,p)=>[wedge(e.x,e.z,aim(e,p),.8,12)])]},
   {n:'Vents',say:'Step onto cooled stone',pose:'roar',beats:f=>{let c;return [0,1,...f?[2]:[]].map(j=>at(j*1.45,1.6,1.7,(e,p)=>{c??={x:p.x,z:p.z};const o=[];for(let u=-2;u<3;u++)for(let v=-2;v<3;v++)if((u+v&1)===j%2)o.push(dot(c.x+u*3.4,c.z+v*3.4,1.75));return o}))}},
-  {n:'Slag',say:'Leave the burning ground',pose:'brace',beats:f=>[0,.75,1.5,...f?[2.25]:[]].map(q=>under(q,1.4,2.2,1.4,{linger:5}))}]},
+  {n:'Slag',say:'Leave the burning ground',pose:'brace',beats:f=>[0,.85,1.7,...f?[2.55]:[]].map(q=>under(q,1.6,1.9,1.4,{linger:4}))}]},
  {hue:1,color:0xff6a24,fury:'Asterion lowers the last horn. The maze is closing.',moves:[
   {n:'Three horns',say:'Step aside, three times',pose:'brace',wind:3,beats:()=>[charge(0,1.4,1.9),charge(1.95,1.15,1.9),charge(3.65,1.15,1.9)]},
   {n:'Labyrinth',say:'Find the open path',pose:'roar',beats:f=>{let a,c;return [0,1,...f?[2]:[]].map(j=>at(j*1.5,1.7,1.8,(e,p)=>{if(!c){a=aim(e,p);c={x:p.x,z:p.z}}const w=a+(j%2)*PI/2,q=j===2?2:0;return [-2,-1,0,1,2].map(k=>lane(c.x-sin(w)*10+cos(w)*(k*4+q),c.z-cos(w)*10-sin(w)*(k*4+q),w,20,1.15))}))}},

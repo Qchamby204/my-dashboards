@@ -1113,16 +1113,19 @@ function chase(e,o,speed,dt,stop){
  if(d<=stop+.015)return false
  let a=Math.atan2(o.x-e.x,o.z-e.z)
  if(e.m)e.m.rotation.y=a
- let step=Math.min(speed*dt,d-stop)
- const x=e.x,z=e.z
- move(e,Math.sin(a)*step,Math.cos(a)*step)
- // Blocked by a trunk or a wall: slip around it, keeping to one side.
- if(Math.hypot(e.x-x,e.z-z)<step*.35){
-  const way=detours.get(e)||{side:1,end:0};detours.set(e,way)
-  if(t>way.end)way.side=-way.side
+ const step=Math.min(speed*dt,d-stop),ahead=Math.min(.9,d)
+ const open=w=>free(e.x+Math.sin(w)*ahead,e.z+Math.cos(w)*ahead)&&free(e.x+Math.sin(w)*step,e.z+Math.cos(w)*step)
+ // A trunk or a house in the way: walk around it, keeping to one side.
+ if(!open(a)){
+  const bends=[.4,.8,1.2,1.6,2,2.5],way=detours.get(e)||{side:1,end:0};detours.set(e,way)
+  const clear=side=>bends.find(w=>open(a+w*side)),l=clear(1)??9,r=clear(-1)??9
+  if(t>way.end)way.side=l<=r?1:-1
+  if((way.side>0?l:r)===9)way.side=-way.side
   way.end=t+1.2
-  for(const bend of [1.1,1.7,2.3])if(free(x+Math.sin(a+way.side*bend)*step,z+Math.cos(a+way.side*bend)*step)){e.x=x+Math.sin(a+way.side*bend)*step;e.z=z+Math.cos(a+way.side*bend)*step;break}
+  const bend=way.side>0?l:r
+  if(bend<9){a+=bend*way.side;if(e.m)e.m.rotation.y=a}
  }
+ move(e,Math.sin(a)*step,Math.cos(a)*step)
  return true
 }
 function wander(e,dt){
