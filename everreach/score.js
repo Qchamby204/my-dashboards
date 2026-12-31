@@ -177,6 +177,52 @@ const pieces={
   A:{chords:'i bVI bIII bVII i iv bVI V',tune:'5-:1 1:1.5 2:.5 3:1|1:3 3:1|5:1.5 4:.5 3:1 5:1|4:3 2:1|5-:1 1:1.5 2:.5 3:1|4:2 6:2|1+:3 6:1|2:4'},
   B:{chords:'bIII bVII i bVI bIII bVII V V',tune:'5:2 3+:2|2+:3 7:1|1+:2 5:2|6:3 5:1|7:2 3+:2|4+:3 2+:1|2+:4|5:4'},
   form:['A pulse bass drums','A pulse bass drums lead','B pulse bass drums choir second','A pulse bass drums pad lead choir','B pulse bass drums second lead choir']},
+ // The seven dungeons beyond the cellar, the Spire and the battlefield.
+ d1:{key:62,mode:'dorian',bpm:70,bar:4,parts:{
+   pad:['drone',38,.24],bass:['cello',38,.26,[0,-1,0,0]],arp:['kalimba',62,.24,[0,-1,-1,3,-1,2,-1,-1]],lead:['reed',57,.2],second:['cello',50,.3],drums:{clang:['..x.....',.06],taiko:['x.......',.2]}},
+  A:{chords:'i i bVII i IV i v i',tune:'1:3 3:1|2:1 1:3|4:2 2:2|1:4|6:3 4:1|5:2 3:2|2:3 7-:1|1:4'},
+  B:{chords:'bIII bVII v i',tune:'7:3 5:1|4:4|5:2 2:2|1:4'},
+  form:['A pad drums','A pad arp drums lead','B pad bass drums second','A pad bass arp second','B pad drums lead']},
+ d2:{key:64,mode:'minor',bpm:54,bar:4,parts:{
+   pad:['choir',59,.2],arp:['glass',76,.15,[-1,0,-1,-1,3,-1,2,-1]],bass:['drone',40,.18,[0]],lead:['harp',76,.4],second:['flute',71,.22]},
+  A:{chords:'i bVI iv i bIII bVI v v',tune:'5:3 3:1|1+:4|4:2 6:2|5:4|7:3 5:1|6:2 3:2|5:3 4:1|2:4'},
+  B:{chords:'bVI bVII bIII i',tune:'3+:3 1+:1|2+:4|7:2 5:2|1:4'},
+  form:['A pad','A pad arp lead','B pad bass second','A arp bass lead','B pad arp second']},
+ d3:{key:58,mode:'lydian',bpm:100,bar:5,parts:{
+   pad:['glass',62,.2],arp:['bell',82,.12,[0,-1,2,-1,3]],bass:['drone',34,.18,[0]],lead:['glass',74,.34],second:['choir',62,.2]},
+  A:{chords:'I II vi II I iii II I',tune:'5:3 3:2|4:5|3:3 6:2|6:5|7:3 5:2|7:5|6:2 4:3|5:5'},
+  B:{chords:'iii II vi II',tune:'7:3 3+:2|2+:5|1+:3 6:2|4:5'},
+  form:['A pad arp','A pad arp lead','B pad bass second','A arp bass lead','B pad arp second']},
+ d4:{key:57,mode:'hijaz',bpm:72,bar:4,parts:{
+   pad:['drone',45,.2],arp:['oud',57,.26,[0,-1,-1,2,-1,-1,3,-1]],bass:['bass',33,.36,[0,-1,0]],lead:['oud',69,.44],second:['reed',57,.17],drums:{dum:['x.....x.',.22],shaker:['..x...x.',.03]}},
+  A:{chords:'I bII I I iv bvii bII I',tune:'5:2 4:.5 3:1.5|2:4|3:1.5 4:.5 5:2|1:4|6:2 5:.5 4:1.5|4:4|2:1.5 3:.5 2:2|1:4'},
+  B:{chords:'iv I bII I',tune:'1+:3 6:1|5:4|4:2 2:2|1:4'},
+  form:['A pad drums','A pad drums lead','B pad bass arp second','A pad bass drums lead','B arp drums second']},
+ d5:{key:60,mode:'minor',bpm:76,bar:3,parts:{
+   pad:['choir',55,.19],arp:['harp',60,.28,[0,2,3]],bass:['cello',36,.26,[0]],lead:['strings',72,.24],second:['kalimba',72,.36]},
+  A:{chords:'i iv i v bVI iv v i',tune:'5:2 3:1|4:2 1:1|3:2 1:1|2:3|1+:2 6:1|4:2 6:1|5:1 4:1 2:1|1:3'},
+  B:{chords:'bIII bVII bVI v bIII bVII v i',tune:'7:2 5:1|4:2 2:1|3:2 1:1|2:3|5:2 7:1|2+:3|7:1 5:1 2:1|1:3'},
+  form:['A arp','A arp bass second','B arp pad lead','A arp bass pad lead','B arp second','A pad lead']},
+ d6:{key:60,mode:'phrygian',bpm:66,bar:4,parts:{
+   pad:['drone',36,.3],bass:['cello',36,.32,[0,0,-1,0]],lead:['horn',55,.32],second:['choir',55,.2],drums:{taiko:['x..x....',.28],clang:['......x.',.09],timpani:['x.......',.14]}},
+  A:{chords:'i i bII i bvii bII i i',tune:'1:4|_:4|2:3 4:1|1:4|4:2 2:2|2:4|3:3 2:1|1:4'},
+  B:{chords:'bVI bII bvii i',tune:'6:4|4:2 2:2|7:4|1:4'},
+  form:['A pad drums','A pad bass drums lead','B pad drums second','A bass drums lead','B pad bass second']},
+ d7:{key:62,mode:'major',bpm:62,bar:4,parts:{
+   pad:['strings',57,.24],choir:['choir',62,.22],arp:['harp',74,.22,[0,-1,2,-1,3,-1,2,-1]],bass:['cello',38,.24,[0]],lead:['bell',74,.3],second:['horn',62,.28]},
+  A:{chords:'vi IV I V vi IV ii V',tune:'3:3 1:1|1:4|5:2 3:2|2:4|6:3 3:1|4:2 6:2|6:2 4:2|5:4'},
+  B:{chords:'IV V iii vi IV V I I',tune:'6:3 1+:1|7:4|5:3 7:1|6:4|4:2 6:2|5:2 2:2|1:4|1:4'},
+  form:['A pad','A pad arp lead','B pad bass choir second','A arp bass lead','B choir pad second lead']},
+ tower:{key:62,mode:'minor',bpm:92,bar:4,parts:{
+   pulse:['spiccato',50,.3,[0,2,3,4,5,4,3,2]],pad:['choir',57,.2],bass:['drone',38,.18,[0]],lead:['bell',74,.28],second:['horn',62,.28],drums:{taiko:['x.....x.',.22]}},
+  A:{chords:'i bVI bIII bVII i bVI iv v',tune:'5:4|3:4|5:3 3:1|4:4|1+:3 5:1|6:4|4:2 6:2|5:4'},
+  B:{chords:'bVI bVII i i',tune:'1+:4|2+:3 7:1|3+:4|1+:4'},
+  form:['A pad pulse','A pulse bass drums lead','B pad pulse drums second','A pad pulse drums second','B pulse bass lead']},
+ siege:{key:62,mode:'dorian',bpm:112,bar:4,parts:{
+   bass:['cello',38,.34,[0,0]],pad:['strings',57,.18],lead:['horn',62,.36],second:['reed',74,.2],drums:{taiko:['x...x.x.',.32],frame:['x.xxx.xx',.2],edge:['..x...x.',.12]}},
+  A:{chords:'i bVII i IV i bVII v i',tune:'1:1 1:.5 3:.5 5:2|4:3 2:1|3:1 4:.5 3:.5 1:2|1:4|5:1 5:.5 6:.5 7:2|7:2 4:2|5:1 4:1 2:2|1:4'},
+  B:{chords:'bIII bVII IV i',tune:'7:2 5:2|4:3 2:1|6:2 4:2|5:4'},
+  form:['A drums','A drums bass lead','B drums pad bass second','A drums pad lead','B drums bass']},
  boss:{key:62,mode:'minor',bpm:144,bar:4,battle:true,parts:{
    pulse:['spiccato',50,.44,[0,0,3,0,2,0,3,1]],bass:['cello',38,.38,[0,0]],pad:['strings',57,.22],lead:['horn',62,.46],second:['strings',74,.34],choir:['choir',62,.3],
    drums:{taiko:['x..x..x.',.44],frame:['..x..x.x',.22],timpani:['x.......',.24],edge:['....x...',.16]},fury:{taiko:['.x..x..x',.34],edge:['x.x...xx',.18]}},
@@ -185,7 +231,7 @@ const pieces={
   form:['A pulse bass drums','A pulse bass drums lead','B pulse bass drums choir second','A pulse drums pad lead choir','B pulse bass drums second lead choir']}
 }
 // Trims that bring every piece to a similar loudness.
-const levels={title:.9,r0:.86,r1:.92,r2:1.6,r3:1.5,r4:1.45,r5:.92,depths:1.3,b2:1.1,b3:1.35,b7:.92,t0:1.1,t1:1.1,t3:1.18,t4:1.1,t6:1.1,t7:1.08}
+const levels={title:.9,r0:.86,r1:.92,r2:1.6,r3:1.5,r4:1.45,r5:.92,depths:1.3,d1:.9,d2:1.8,d3:1.55,d4:1.6,d5:1.45,d7:1.3,tower:1.35,siege:.85,b2:1.1,b3:1.35,b7:.92,t0:1.1,t1:1.1,t3:1.18,t4:1.1,t6:1.1,t7:1.08}
 // Quiet voicings after sunset. The tune stays and the instruments change.
 const nightLead={flute:'glass',reed:'flute',horn:'horn',lute:'kalimba',oud:'harp',marimba:'kalimba',bell:'bell',glass:'glass',cello:'cello',strings:'strings'}
 for(const piece of Object.values(pieces))for(const name of ['A','B']){
@@ -234,7 +280,7 @@ export class Reading{
    }
    const [inst,centre,level,pattern]=piece.parts[name]
    if(name==='pad'||name==='choir')for(const note of voicing(chord,key,centre))play(0,inst,note,length*1.04,level*(night?.8:1)*.72,'pad')
-   else if(name==='bass')pattern.forEach((tone,k)=>play(k*length/pattern.length,inst,nearest(key+chord[tone%chord.length],centre),length/pattern.length,human(level*(k?.8:1)),'bass'))
+   else if(name==='bass')pattern.forEach((tone,k)=>tone>=0&&play(k*length/pattern.length,inst,nearest(key+chord[tone%chord.length],centre),length/pattern.length,human(level*(k?.8:1)),'bass'))
    else if(name==='arp'||name==='pulse')pattern.forEach((tone,k)=>{
      // Leave space in the figure on the last bar and after dark.
      if(tone<0||(night||last)&&k%2)return

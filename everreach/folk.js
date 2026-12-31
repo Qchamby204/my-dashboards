@@ -92,3 +92,26 @@ export const after=[
  ['The roots let go of the old gate. I walked through just to do it.','The frogs sang until morning.','Only one heartbeat in the wood now. The right one.'],
  ['The forge is lit! You can smell it from the ridge.','I washed the ash off my door. It’s blue. I had no idea.','Every hammer in town rang at once. We cried, a bit.'],
  ['Eight towers, eight lights. I counted them twice.','My shadow is behaving.','The bell rang by itself at dawn. Nobody minded.']]
+// Overheard between two neighbours: who starts, who answers, then the lines by turns.
+export const banter=[
+ [['smith','keeper','Your broom handle is on my bench again.','It’s broken again.','You lean on it.','I think on it.'],['seller','child','That pear has a bite in it, Pip.','It came like that.','And the juice on your chin?','That came like that too.'],['guard','seller','Anything strange today?','A wagon with nobody driving.','Stranger than that?','Someone paid full price.']],
+ [['guard','smith','I counted the crew back in. One too many.','You counted yourself.','…I’ll count again.'],['seller','keeper','Forty years and still no bench by the kiln.','It would be warm.','That is the point of a bench by the kiln.'],['child','seller','If a boar eats a chestnut, is it a chestnut boar?','It is a boar.','A chestnut boar.','Have a chestnut, Lark.']],
+ [['seller','smith','The char is frozen to the plank.','Sell the plank.','Peder’s famous plank fish.','I’d buy it.'],['guard','keeper','What did the voice say last night?','Nine.','It said ten the night before.','I know, Halvard.'],['child','guard','Are you a statue?','No.','A statue would say that.','A statue would not.']],
+ [['keeper','seller','You sold a man a map of my garden.','He asked for something rare.','He is still in there.'],['smith','child','Don’t look at the sun through that lens.','I’m looking at you.','And?','You’re very big and upside down.'],['guard','keeper','Is that star new?','That is a lantern.','Is it a new lantern?']],
+ [['seller','smith','Hot today.','It is a desert, Kasim.','Hotter than yesterday.','I will mark the calendar.'],['child','keeper','Can I drive the next wagon?','Can you whistle?','Pfffft.','Next year.'],['guard','seller','Those figs were a gift?','A sample.','I ate nine.','Nine samples.']],
+ [['keeper','guard','The path to my door goes to your door now.','I moved the sign.','Move the path, Rook.','You ask it.'],['seller','smith','Is this one safe to eat?','You sell them.','I sell them. I don’t eat them.'],['child','keeper','My tree is taller than your tree.','Your tree is my tree, dear.','Then we’re both winning.']],
+ [['smith','seller','Is there ash in this bread?','Is there ash on your hand?','…Yes.','Then we can’t be sure.'],['guard','keeper','Did the ground just growl?','That was my stomach.','I counted to four.','Then I am very hungry.'],['child','smith','What’s the hottest thing in the world?','The middle of the forge.','Hotter than Sable’s soup?','No.']],
+ [['seller','guard','Two candles for the stair?','I guard the bottom of the stair.','Two candles for the bottom of the stair?'],['keeper','child','Who rang the bell for bread twice?','Somebody hungry.','Somebody with honey on the rope.','That could be anyone.'],['smith','seller','Do these look gold to you?','They look heavy to me.','That is how you tell.']]
+]
+// What people say when they recognise a hero's calling. Same order as the classes.
+export const callings=[
+ ['That blade has had a long week. So have you.','Warrior, is it? The heavy door at the inn sticks. Just saying.'],
+ ['A paladin! My gran would have made you soup.','Your shield lit up my whole kitchen. Thank you, I think.'],
+ ['Leave the bow at the door and the beast on the mat.','Hunters always sit facing the window. I noticed.'],
+ ['I didn’t hear you come in. That’s rather the point, isn’t it?','My purse is on the left. It has two buttons and a fishbone in it.'],
+ ['Careful with the sleeves near my candles.','Could you relight the stove? No? Only the big fires, then.'],
+ ['Your shadow is standing a little behind you. Is it all right?','No offence, but the cat left when you arrived.'],
+ ['Bless the well while you’re here, would you? It gurgles.','I slept well the last time a priest came through.'],
+ ['There’s a leaf in your hair. There’s always a leaf.','My beans came up overnight. Was that you?'],
+ ['My knee says rain. What do you say?','The weathercock has been staring at you since you came in.']]
+export const lanterns=['Go on, light one. Make a wish if you’re the wishing sort.','I burned my thumb and I’d do it again.','That red one was mine. The big one.','Dance now. Sweep tomorrow.','You can see our lanterns from the next town. They wave back.']

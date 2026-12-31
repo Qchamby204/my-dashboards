@@ -112,6 +112,17 @@ for(const kind of ['ambush','star','lost','frenzy','wisp','duel','stand','strays
 {const {g,w}=make();w.begin('duel',w.site()||{x:g.p.x,z:g.p.z});w.event.units[0].use();g.p.hp=3;w.yielded();assert(g.p.hp>=30);assert.equal(w.event,null)}
 // The rival can win a race, and that ends it without a reward.
 {const {g,w}=make();g.p.z+=28;let at=null;for(let k=0;k<40&&!at;k++)at=w.site();w.begin('race',at);const ev=w.event,r=ev.rival;r.m={rotation:{y:0},userData:{}};g.p.x=r.x;g.p.z=r.z;r.use();for(let k=0;k<900&&!ev.done;k++){g.t+=.05;w.drive(r,.05);w.step(.05)}assert(ev.done,'the rival never arrives');assert(g.t<ev.start+16,'too slow to be a race');assert(!g.p.deeds)}
+ // Neighbours who stand together talk by turns, and stop when the hero needs them.
+{
+ const {banter,callings}=await import('../folk.js');assert.equal(callings.length,9)
+ for(let i=0;i<8;i++)for(const [a,b,...lines] of banter[i]){
+  const {g,w}=make(),pick=t=>w.folk.find(e=>e.i===i&&e.folk===t),x=pick(a),y=pick(b);assert(x&&y&&lines.length>1,'banter names someone who is not there')
+  const at={x:centres[i][0],z:centres[i][1]};for(const e of w.folk){e.m=null}for(const [k,e] of [x,y].entries()){e.m={rotation:{y:0},userData:{}};e.away=false;e.x=at.x+k*2;e.z=at.z}
+  g.p.x=at.x;g.p.z=at.z+6;const said=[];w.nextEvent=1e9;for(let k=0;k<700;k++){g.t+=.05;w.chatter();const s=[x,y].find(e=>e.speech&&said.at(-1)!==e.speech&&e.speechUntil>g.t);if(s&&!said.includes(s.speech))said.push(s.speech)}
+  assert(said.length>=2);assert(!w.exchange)
+  w.nextChatter=0;w.hushed=0;w.lastBanter=null;g.t+=99;w.chatter();assert(w.exchange);w.talk(x);assert(!w.exchange)
+ }
+}
 // Lantern night comes to every town, gathers its people and ends by itself.
 for(let i=0;i<8;i++){
  const {g,w,units}=make(),calls=[];g.festival=()=>({at:null,start:()=>calls.push('start'),stop:()=>calls.push('stop'),release:()=>calls.push('up')});const before=units.length
