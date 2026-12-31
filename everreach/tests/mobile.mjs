@@ -1,6 +1,6 @@
 // Frame-pressure policy, combat batch bounds, and an outdoor fly-through.
 // Counts measure submitted work. They do not predict an actual phone's FPS.
-import {FrameBudget,frameGap} from '../performance.js'
+import {FrameBudget,frameGap,stickPush} from '../performance.js'
 import {SpellBatch} from '../spells.js'
 import {buildWorld,height,centres} from '../world.js'
 import {makeHero,makeBeast} from '../models.js'
@@ -119,3 +119,10 @@ for(let i=0;i<16;i++){
  runs.push(Math.round(performance.now()-a))
 }
 console.log('Software fallback 632 × 298, moving then still, render times in ms',runs.join(', '))
+
+// A small slip stands still, a half push is already a full run, and speed never falls as the thumb goes further.
+assert.equal(stickPush(.1),0);assert(stickPush(.2)>.3);assert.equal(stickPush(.6),1)
+for(let d=0,was=0;d<1.4;d+=.02){assert(stickPush(d)>=was);was=stickPush(d)}
+// A phone that can hold 60 only at the second level must not swing back and forth for ever.
+{const f=new FrameBudget();let changes=0,late=0;for(let k=0;k<60*240;k++){if(f.sample(f.level?16.6:30)){changes++;if(k>60*120)late++}}
+assert(changes>=2&&changes<=9,'the picture changed '+changes+' times');assert(late<=2,late+' late changes')}

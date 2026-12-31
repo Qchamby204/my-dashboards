@@ -1,6 +1,6 @@
 // Device preferences. They sit apart from heroes so a backup never carries them.
 const key='er.opts'
-const defaults={cam:1,flip:false,hand:0,size:0,calm:false,saver:false,zoom:6.95,meter:globalThis.document?.documentElement?.dataset?.trial!==undefined,lessons:[]}
+const defaults={cam:1,flip:false,hand:0,size:0,calm:false,saver:false,words:false,away:false,zoom:6.95,meter:globalThis.document?.documentElement?.dataset?.trial!==undefined,lessons:[]}
 export const opts={...defaults}
 let store=null
 export function loadOptions(where){
@@ -25,6 +25,7 @@ const rows={
  size:['Text and buttons',()=>opts.size?'Large':'Standard',()=>opts.size=opts.size?0:1],
  calm:['Motion',()=>calm()?'Reduced':'Full',()=>opts.calm=!opts.calm],
  saver:['Battery saver',()=>opts.saver?'On · 30 FPS':'Off',()=>opts.saver=!opts.saver],
+ words:['On-screen text',()=>opts.words?'Always shown':'Brief',()=>{opts.words=!opts.words;opts.away=false}],
  meter:['Speed reading',()=>opts.meter?'Shown':'Hidden',()=>opts.meter=!opts.meter]
 }
 export function changeOption(name){if(!rows[name])return;rows[name][2]();keepOptions()}

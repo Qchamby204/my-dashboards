@@ -63,7 +63,13 @@ export function lightShader(shader,selfLit='0.',level=false,figure=false){
  outgoingLight+=vec3(1.,.80,.52)*(smoothstep(.5,.92,brink)*crown*1.15*(.35+.65*sunHaze)*(1.-smoothstep(11.,20.,vViewPosition.z)))*(.35+diffuseColor.rgb);}
  #endif
  outgoingLight*=mix(dayTint,vec3(1.18),clamp(${selfLit},0.,1.)*nightGlow);
- outgoingLight+=(vec3(.105)*(1.-nightGlow*.7)+diffuseColor.rgb*.79)*vSpellBounce;
+ #ifdef FIGURE
+ // Lamplight and moonlight come from above and fall off round the body, so nobody turns flat after dark.
+ float mould=mix(1.,.10+.86*pow(clamp(dot(normal,(viewMatrix*vec4(.30,.86,.41,0.)).xyz)*.5+.5,0.,1.),1.9),nightGlow);
+ #else
+ const float mould=1.;
+ #endif
+ outgoingLight+=(vec3(.105)*(1.-nightGlow*.7)+diffuseColor.rgb*.79)*vSpellBounce*mould;
  #include <opaque_fragment>`).replace('#include <fog_fragment>',`
  #ifdef USE_FOG
   float murk=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);

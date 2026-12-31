@@ -4,8 +4,9 @@ import {Euler,Matrix4,Quaternion,Vector3} from './three.js'
 import {animateModel} from './models.js'
 import {feel} from './feel.js'
 import {express} from './expression.js'
+import {grasp,fingers,fletch} from './hands.js'
 
-const {sin,cos,acos,atan2,hypot,min,max,PI}=Math
+const {abs,sin,cos,acos,atan2,hypot,min,max,PI}=Math
 const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x))
 const mix=(a,b,t)=>a+(b-a)*t
 function ease(a,b,x){
@@ -64,16 +65,55 @@ function reach(f,index,w,hx,hy,hz,pitch=0,yaw=0,bank=0,open=.56){
     // intended line and the face of a shield towards the opposing weapon.
     inv.copy(f.body.quaternion).multiply(arm.quaternion)
     if(elbow)inv.multiply(elbow.quaternion)
-    tool.setFromEuler(angle.set(pitch,yaw,bank,'YXZ'))
+    if(pitch.isQuaternion)tool.copy(pitch)
+    else tool.setFromEuler(angle.set(pitch,yaw,bank,'YXZ'))
     weapon.quaternion.copy(restTool[index]).slerp(tool,w).premultiply(inv.invert())
     for(const light of weapon.children)if(light.isSprite)light.scale.multiplyScalar(1+.28*w)
   }
 }
 
+// Holds a blade along `to` with its edge turned towards `lead`.
+const held=new Quaternion(),along=new Vector3(),keen=new Vector3(),flat=new Vector3()
+function edged(f,to,lead){
+  along.copy(to).normalize()
+  keen.copy(lead).addScaledVector(along,-lead.dot(along)).normalize().multiplyScalar(f.keen||-1)
+  return held.setFromRotationMatrix(basis.makeBasis(keen,along,flat.crossVectors(keen,along)))
+}
+// A cut turns in one plane, so the edge always leads and the point draws a clean arc.
+// `hands` is where the fist is drawn back, lands and finishes. At contact the blade
+// points along `at` and travels along `way`; `back` and `on` are the turn before and after.
+const bladeAt=new Vector3(),bladeWay=new Vector3(),leading=new Vector3(),pointing=new Vector3()
+const through=(a,b,c,u)=>a*(u-1)*(u-2)/2-b*u*(u-2)+c*u*(u-1)/2
+function cut(f,index,w,u,s,mirror=1){
+  const [a,b,c]=s.hands,t=through(-s.back,0,s.on,u)
+  bladeAt.set(s.at[0]*mirror,s.at[1],s.at[2]).normalize()
+  bladeWay.set(s.way[0]*mirror,s.way[1],s.way[2]);bladeWay.addScaledVector(bladeAt,-bladeWay.dot(bladeAt)).normalize()
+  pointing.copy(bladeAt).multiplyScalar(cos(t)).addScaledVector(bladeWay,sin(t))
+  leading.copy(bladeWay).multiplyScalar(cos(t)).addScaledVector(bladeAt,-sin(t))
+  // Once the blow is spent the wrist rolls the edge down again, ready to be brought back.
+  const spent=ease(1.15,1.95,u);leading.multiplyScalar(1-spent).y-=spent
+  reach(f,index,w,mirror*through(a[0],b[0],c[0],u),through(a[1],b[1],c[1],u),through(a[2],b[2],c[2],u),edged(f,pointing,leading),0,0,s.open??.9)
+}
+const cuts={
+  // from over the right shoulder down across the body
+  fore:{hands:[[-.60,.74,-.10],[-.06,.46,.50],[.46,.36,.16]],at:[.05,.12,1],way:[.92,-.34,0],back:2.2,on:1.75},
+  // and back again, rising out to the right
+  back:{hands:[[.26,.46,.34],[-.12,.46,.52],[-.62,.66,.06]],at:[-.05,.12,1],way:[-.90,.40,0],back:1.75,on:1.75},
+  // level and wide, for the turning finish
+  wide:{hands:[[-.62,.52,-.06],[-.08,.42,.54],[.42,.36,.24]],at:[0,.06,1],way:[1,-.10,0],back:2.1,on:1.6},
+  // straight down from overhead
+  down:{hands:[[-.34,1.06,-.06],[-.20,.46,.52],[-.32,.00,.34]],at:[-.04,.02,1],way:[-.12,-1,0],back:2.45,on:1.0},
+  // a knife cuts close and quick
+  knife:{hands:[[-.50,.66,.10],[-.02,.46,.52],[.34,.32,.32]],at:[.02,.08,1],way:[.88,-.36,0],back:1.7,on:1.5},
+  // the other shoulder is already forward, so this one starts further out in front
+  second:{hands:[[-.54,.60,.34],[-.02,.44,.54],[.32,.30,.36]],at:[.02,.08,1],way:[.88,-.36,0],back:1.5,on:1.5},
+  cross:{hands:[[-.66,.98,-.04],[-.08,.52,.56],[.34,.24,.34]],at:[.02,.05,1],way:[.72,-.68,0],back:2.1,on:1.3}
+}
+
 // A small set of string vertices at the nock are pulled back as one. They
 // belong to this particular bow, so different archers can draw independently.
 const strings=new WeakMap()
-function drawString(weapon,amount){
+function drawString(weapon,amount,at){
   if(!weapon)return
   let data=strings.get(weapon)
   if(!data){
@@ -88,8 +128,9 @@ function drawString(weapon,amount){
     data={attr,knots,amount:0}
     strings.set(weapon,data)
   }
-  if(amount===data.amount)return
-  for(const [i,z] of data.knots)data.attr.setZ(i,z-amount)
+  if(amount===data.amount&&!at)return
+  if(at){data.rest??=data.knots.map(([i])=>[data.attr.getX(i),data.attr.getY(i)]);data.knots.forEach(([i,z],n)=>data.attr.setXYZ(i,data.rest[n][0]+at.x,data.rest[n][1]+at.y,z+.282+at.z))}
+  else for(const [n,[i,z]] of data.knots.entries())data.rest?data.attr.setXYZ(i,...data.rest[n],z-amount):data.attr.setZ(i,z-amount)
   data.attr.needsUpdate=true
   data.amount=amount
 }
@@ -177,7 +218,9 @@ function hero(f,p,action,variant,move){
   rig.position.y-=sink*stand*bend*rig.scale.y
   plant(f,stand,step*push*(blow?1.7:1.3)-(blow ? .04*lift:0),.106*lift,guard ? .115:area ? .094:.055,lead,slide,drive,sink)
 
+  const u=fire+sweep,turning=cls===0&&variant===1&&!power&&!area&&!finisher&&!move
   let twist=sign*track(melee?-.86:-.62,.6,area?1.2:melee?1.02:.88)
+  if(turning)twist=through(.72,-.12,-.86,u)
   let lean=track(melee?-.2:-.133,.27,.206)+.1*settle,roll=sign*track(-.076,-.018,-.148)
   if(guard){twist=rogue ? .18:-.46;lean=.21;roll=-.043}
   else if(heal){twist=.072;lean=track(.165,-.157,-.093);roll=.048}
@@ -220,7 +263,7 @@ function hero(f,p,action,variant,move){
     reach(f,0,w,bx,by,bz,-elevation,0,variant&&action===0?-.66:variant ? .068:-.042,.19)
     reach(f,1,w,bx+release*.487,by-distance*sin(elevation)-.054+release*.14,
       bz-distance*cos(elevation)-.125*release,0,0,0,2.6)
-    drawString(f.limbs[0].weapon,.438*pull*w)
+    f.pulling=.438*pull*w;drawString(f.limbs[0].weapon,f.pulling)
     return
   }
   if(staff){
@@ -245,26 +288,28 @@ function hero(f,p,action,variant,move){
     return
   }
   if(rogue){
-    // Opposing hands trade lead on successive thrusts. Twin Cut crosses late.
-    const a=reverse?1:0,b=1-a
-    reach(f,a,w,sign*track(-.76,.024,.33),track(.618,.386,.365),track(-.113,.981,.67),
-      track(.852,1.585,1.74),sign*track(-.81,-.015,1.09),sign*.136)
-    reach(f,b,w,sign*track(.29,.907,area||power ? .061:.63)+.137*sin(PI*(fire+sweep))**2,
-      track(.293,.337,area||power ? .72:.19),track(.634,-.193,area||power ? .833:-.12),
-      track(.933,1.32,1.434),sign*track(-.22,1.87,area||power?-.57:1.45),-sign*.173)
+    // The hands trade lead on successive cuts. Twin Cut follows with the other blade at once.
+    const a=reverse?1:0,b=1-a,twin=area||power
+    cut(f,a,w,u,cuts.knife,sign)
+    if(twin){
+      const late=lash(.33,.56,p)+carry(.56,.88,p)
+      cut(f,b,w,late,cuts.second,-sign)
+    }else{
+      // The other blade waits by the ribs, point towards the foe.
+      pointing.set(sign*track(-.10,.10,.18),.42,.9);leading.set(sign*.5,-.8,0)
+      reach(f,b,w,sign*track(.24,.36,.40),track(.40,.28,.26),track(.38,.10,.04),edged(f,pointing,leading),0,0,.8)
+    }
     return
   }
   // Shield arm counterbalances a descending hammer, a sword cut or an axe cast.
   const hammer=cls===1,axe=cls===8
-  const high=(hammer?!(variant&&action===0):area&&cls===0||variant&&!power)||move==='slam'||move==='leap'
+  const high=(hammer?!(variant&&action===0):area&&cls===0||axe&&variant&&!power)||move==='slam'||move==='leap'
   const wide=power||axe&&area||finisher
-  const pitch=track(high?-.31:.809,axe&&area ? .81:1.583,high?2.165:1.79)
-  const yaw=track(high?-.568:-1.304,wide ? .132:.044,high ? .54:wide?1.42:1.136)
-  reach(f,0,w,track(high?-.55:-.923,-.087,high ? .2:.46),
-    track(high?1.133:.665,hammer ? .435:.564,high ? .1:.27),track(-.293,.917,high ? .5:.42),
-    pitch,yaw,track(.26,wide ? .086:0,-.16),.94)
-  reach(f,1,w,track(.134,.672,.739),track(.463,.335,.333),
-    track(.574,-.018,-.274),-.082,track(.22,.88,1.038),-.128)
+  cut(f,0,w,u,high?cuts.down:turning?cuts.back:wide?cuts.wide:cuts.fore)
+  if(turning)reach(f,1,w,through(.52,.60,.44,u),through(.16,.26,.34,u),through(.02,-.08,.34,u),-.05,through(.9,1.0,.5,u),-.1)
+  // The shield swings low and behind, out of the way of the blade that follows it.
+  else reach(f,1,w,track(.134,.60,.56),track(.463,.22,.12),
+    track(.574,-.05,-.30),-.082,track(.22,.98,1.30),-.128)
 }
 
 // Whole-body flourishes layered over a weapon's own strike. A chain ends on
@@ -316,8 +361,7 @@ function flourish(f,p,move){
     turn(body,w,t(-.2,.42,.5),0,0);turn(head,w,t(.1,-.34,-.4),0,0);chest.copy(body.quaternion)
     for(let i=0;i<2;i++){
       const s=i?1:-1
-      reach(f,i,w,s*t(.78,.06,-.3),t(i?.98:1.06,i?.5:.6,i?.24:.32),t(-.12,.84,.55),
-        t(-.2,1.45,1.95),s*t(.7,-.35,-1.1),-s*.3,.9)
+      cut(f,i,w,go+out,cuts.cross,-s)
     }
     rig.position.y+=sy*.3*hop
     for(let i=0;i<2;i++){const {leg,shin}=f.limbs[i];leg.rotation.x-=.7*hop;if(shin)shin.rotation.x+=1.2*hop}
@@ -638,13 +682,13 @@ function gesture(f,w,time){
 // place (x, y, z from the hips), blade pitch, yaw and bank, and how far the elbow stands out.
 const stands=[
   // warrior: planted, blade low, shield out
-  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[[-.44,.10,.10,2.28,-.42,-.10,.75],[.47,.17,.15,.06,.62,-.16,.7]]},
+  {body:[.26,.02,.02],feet:[.14,.06,.004,1],hands:[{at:[-.41,.03,.12],to:[-.30,-.66,.68],lead:[-.55,-.6,-.4],open:.6},[.47,.17,.15,.06,.62,-.16,.7]]},
   // paladin: upright, hammer on the shoulder
   {body:[.14,-.05,.0],feet:[.10,.06,.002,1],hands:[[-.33,.30,.27,-.62,.10,.34,.8],[.46,.14,.17,.04,.42,-.10,.7]]},
   // hunter: weight on one leg, bow across the thigh, a hand on the belt
   {body:[.34,-.02,.05],feet:[.15,.045,.006,1],hands:[[-.38,.12,.24,.20,1.25,.30,.6],[.27,.05,.07,0,0,0,1.5]]},
   // rogue: low and coiled, one knife forward, one turned back
-  {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[[-.33,.16,.24,2.05,.35,.10,.9],[.27,.24,.36,1.05,-.55,.10,.8]]},
+  {body:[.42,.26,.03],feet:[.26,.09,.055,1],hands:[{at:[-.36,.13,.24],to:[-.10,-.34,.93],lead:[-.4,-.9,0],open:.9},{at:[.27,.26,.38],to:[-.42,.34,.84],lead:[-.3,-.8,.3],open:.8}]},
   // mage: staff planted wide, the other palm lifted
   {body:[.16,-.03,-.02],feet:[.08,.02,0,1],hands:[[-.43,.24,.20,.03,0,.10,.6],[.40,.36,.34,0,0,0,.6]]},
   // warlock: hunched over the staff, fingers raised
@@ -654,8 +698,35 @@ const stands=[
   // druid: bent forward, staff ahead, free hand low like a paw
   {body:[-.24,.20,.02],feet:[.20,.07,.035,0],hands:[[-.32,.24,.38,.10,0,.08,.7],[.43,.08,.16,0,0,0,1.0]]},
   // shaman: broad and heavy, axe hanging ready
-  {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[[-.45,.07,.14,2.45,-.45,-.12,.8],[.47,.15,.17,.05,.50,-.14,.7]]}
+  {body:[.22,.08,-.02],feet:[.16,.09,.018,1],hands:[{at:[-.43,.02,.14],to:[-.34,-.60,.70],lead:[-.3,-.8,-.4],open:.7},[.47,.15,.17,.05,.50,-.14,.7]]}
 ]
+function hold(f,i,w,h,x,y,z,to=h.to){
+  pointing.set(...to);leading.set(...h.lead)
+  reach(f,i,w,h.at[0]+x,h.at[1]+y,h.at[2]+z,edged(f,pointing,leading),0,0,h.open)
+}
+// On guard and on the run a blade is carried, not swung about by the arm.
+const sword={
+  guard:{at:[-.40,.33,.30],to:[-.24,.80,.55],lead:[.35,-.3,.85],open:.8},
+  run:{at:[-.42,.24,.14],to:[-.60,.44,.64],lead:[.2,-.8,.5],open:.8}
+}
+const bowed={at:[-.40,.17,.16],to:[-.15,.45,.88],lead:[-.8,.4,-.34],open:.7}
+const carries={0:[sword],1:[sword],8:[sword],2:[{run:bowed}],3:[
+  {guard:{at:[-.36,.36,.36],to:[-.05,.50,.86],lead:[.3,-.8,.2],open:.9},run:{at:[-.40,.24,.12],to:[-.42,.10,.90],lead:[0,-1,0],open:.8}},
+  {guard:{at:[.30,.28,.30],to:[-.30,.55,.78],lead:[-.3,-.8,.2],open:.9},run:{at:[.40,.24,.12],to:[.42,.10,.90],lead:[0,-1,0],open:.8}}]}
+const way=[0,0,0]
+function carryArms(f,time){
+  const list=carries[f.cls],g=f.gait||0,q=list[0].guard?f.flow?.ready||0:0,w=1-(1-g)*(1-q);if(w<.004)return
+  grip(f);chest.copy(f.body.quaternion)
+  const fast=min(1,(f.flow?.speed||0)/5),swing=sin(f.flow?.phase||0)*g*(.09+.07*fast),breath=sin(time*1.9)*(1-g)
+  list.forEach((c,i)=>{
+    const b=c.run,a=c.guard||b,s=i?1:-1
+    for(let k=0;k<3;k++)way[k]=mix(a.to[k],b.to[k],g)
+    way[1]+=s*swing*.5
+    held_.at=a.at.map((v,k)=>mix(v,b.at[k],g));held_.lead=a.lead.map((v,k)=>mix(v,b.lead[k],g));held_.open=mix(a.open,b.open,g)
+    hold(f,i,w,held_,0,.012*breath+abs(swing)*.12,s*swing,way)
+  })
+}
+const held_={}
 function atEase(f,w,time){
   const s=stands[f.cls];if(!s)return
   const {rig,body,head,cape}=f,[yaw,lean,tilt]=s.body,[step,width,sink,lead]=s.feet,breath=sin(time*1.9)
@@ -664,7 +735,7 @@ function atEase(f,w,time){
   head.rotation.y-=yaw*.86*w;head.rotation.z-=tilt*1.5*w
   chest.copy(body.quaternion)
   plant(f,w,step,0,width,lead,0,0,sink)
-  s.hands.forEach((h,i)=>h&&reach(f,i,w,h[0],h[1]+.010*breath,h[2],h[3],h[4],h[5],h[6]))
+  s.hands.forEach((h,i)=>h.to?hold(f,i,w,h,0,.010*breath,0):reach(f,i,w,h[0],h[1]+.010*breath,h[2],h[3],h[4],h[5],h[6]))
   rig.position.y-=(sink-.004*breath)*rig.scale.y*w
   if(cape)cape.rotation.y-=yaw*.3*w
 }
@@ -697,9 +768,25 @@ function tread(model,f,time,move){
   f.beat=beat
 }
 
-export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={}){
+export function pose(model,...how){
   const f=model?.userData?.rig
   if(!f)return
+  act(model,f,...how)
+  grasp(f)
+  if(f.cls===2)nock(f)
+}
+// The string follows the fingers that pull it, with an arrow on it until it is loosed.
+const pinch=new Vector3()
+function nock(f){
+  const weapon=f.limbs[0].weapon,pull=f.pulling||0;if(!weapon)return
+  const at=pull>.02&&f.limbs[1].palm?fingers(f,f.limbs[1],weapon,pinch):null
+  if(at)drawString(weapon,pull,at)
+  let arrow=f.arrow;if(!arrow&&!at)return
+  if(!arrow){arrow=f.arrow=fletch();weapon.add(arrow)}
+  arrow.visible=!!at&&pull>.1
+  if(arrow.visible){arrow.position.copy(at);dir.set(0,at.y*.12+.02,.02).sub(at).normalize();arrow.quaternion.setFromUnitVectors(axisZ,dir)}
+}
+function act(model,f,time,move,phase=0,action=-1,hit=0,death=0,variant=0,extra={}){
   if(layered.has(f))restore(f)
   // `offset` keeps a crowd from breathing as one. Everything with a start time
   // reads the shared clock.
@@ -708,7 +795,7 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   tread(model,f,time,move)
   const attacking=phase>0&&phase<1&&action>=0&&death<=0
   const reacting=hit>0&&hit<1&&death<=0
-  if(f.cls===2&&(!attacking||action>=3))drawString(f.limbs[0].weapon,0)
+  if(f.cls===2&&(!attacking||action>=3)){f.pulling=0;drawString(f.limbs[0].weapon,0)}
   const stance=death>0?null:model.userData.stance||null
   if(f.face)express(f.face,own,{ready:model.userData.ready?1:0,strike:attacking?phase:0,power:action>0||variant===2?1:0,cast:action>2||f.cls>3&&f.cls<8,
     pain:reacting?hit:0,death,effort:extra.roll>0?1:0,friendly:!!f.trade||f.rest?.kind==='triumph'&&f.rest.w>.3,talk:model.userData.talk>time})
@@ -722,8 +809,10 @@ export function pose(model,time,move,phase=0,action=-1,hit=0,death=0,variant=0,e
   const rested=quiet&&model.userData.figure&&!f.trade&&!f.beast&&stands[f.cls]?(1-f.gait)*(1-(f.flow?.ready||0)):0,dt=clamp(time-(f.stoodAt??time-1),0,1);f.stoodAt=time
   f.stood=(f.stood||0)+(rested-(f.stood||0))*(1-Math.exp(-dt*(quiet?9:18)))
   const standing=f.stood>.004&&!(death>0)&&!(extra.roll>0)
-  if(quiet&&!standing&&!(easing>.002)){layered.delete(f);return}
+  const carrying=model.userData.figure&&!f.trade&&!f.beast&&carries[f.cls]&&!(death>0)&&!(extra.roll>0)&&(f.gait>.004||f.flow?.ready>.004)
+  if(quiet&&!standing&&!carrying&&!(easing>.002)){layered.delete(f);return}
   layered.add(f)
+  if(carrying)carryArms(f,own)
   if(standing)atEase(f,f.stood,own)
   if(easing>.002&&!(death>0)&&!(extra.roll>0))gesture(f,easing,time)
   if(quiet)return

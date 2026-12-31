@@ -302,3 +302,20 @@ body{-webkit-touch-callout:none}
 /* A warning shares its place with the use button and matters more. */
 #game:has(#telegraph:not(:empty)) #use{visibility:hidden}
 #meter{position:absolute;z-index:9;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);padding:1px 8px 2px;border-radius:0 0 6px 6px;background:#071524c4;color:#d9f2ff;font:600 9px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+
+/* Words fold away: a small cross on each open card, and a round badge once it has folded. */
+[data-fold],#event:after{position:absolute;right:5px;top:7px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#050d18d9;border:1px solid #d9b56a80;font:600 16px/1 Inter,sans-serif;color:#fff;text-shadow:none;pointer-events:auto;cursor:pointer}
+[data-fold]:after{content:'';position:absolute;inset:-11px}
+#objective{padding-right:32px}
+#event{pointer-events:auto;cursor:pointer;padding-right:30px}#event:after{content:'×'}
+#notice,#toast,#coach,#bark{pointer-events:auto;cursor:pointer}#notice:empty,#coach:empty{pointer-events:none}
+#gain{position:absolute;padding-right:34px}
+#party>[data-fold]{left:calc(100% + 6px);right:auto;top:2px}
+.lefty #party>[data-fold]{left:auto;right:calc(100% + 6px)}
+#objective.badge,#event.badge,#party .badge{width:40px;height:40px;min-width:0;min-height:0;padding:0;border:1px solid #d9b56a99;border-radius:50%;background:#081426c9;font-size:0;line-height:0;box-shadow:0 1px 5px #0009}
+#objective.badge>*,#event.badge>b,#event.badge>span,#event.badge:after,#objective.badge:after{display:none}
+#objective.badge:before{inset:auto;width:32px;height:32px;left:3px;top:3px;border:0}
+#event.badge{background:#5a1f1ce0;border-color:#ff9a4a}#event.badge i{left:11px}
+#party.folded{width:40px}#party .badge{display:grid;place-items:center;color:#f3dba6}#party .badge svg{width:22px;height:22px}#party .badge:after{inset:-3px}
+#party .badge.low{color:#fff;border-color:#ff8b5e;background:#7a2617e0}
+#xp span{transition:opacity .4s}#xp.still span{opacity:0}
