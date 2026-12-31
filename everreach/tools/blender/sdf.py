@@ -55,7 +55,7 @@ def lion(open_=True,gold=hexc('#ec9424'),dark=hexc('#7a3a1e'),mouth=hexc('#5a151
 def fang(b,pc,a,d,r,w,col=hexc('#f3e6cc')):
     P=[pc.at(np.asarray(a)+np.asarray(d)*u+np.array([0,.05,0])*u*u) for u in np.linspace(0,1,5)];tube(b,'fang','gem',P,r*np.linalg.norm(pc.at((1,0,0))-pc.at((0,0,0))),col,w,taper=lambda u:1.05-u**1.5,n=6)
 def blade(b,name,mat,P,wd,col,w,up,flat=.28,tip=2.2):
-    n=len(P);u=np.linspace(0,1,n);cs=np.array([np.asarray(col)*(.62+.75*x) for x in u])
+    n=len(P);u=np.linspace(0,1,n);col=np.asarray(col);cs=np.array([(col if col.ndim==1 else col[i])*(.62+.75*x) for i,x in enumerate(u)])
     return tube(b,name,mat,P,wd,cs,w,n=6,taper=lambda x:(.65+.75*math.sin(math.pi*min(1,x*.8+.12)))*(1-x**tip)+.02,flat=flat,up=up)
 def mane(b,pc,w,col,rings,lift=.05,skip=lambda a:False,mat='gold',wd=.10):
     s=np.linalg.norm(pc.at((1,0,0))-pc.at((0,0,0)))

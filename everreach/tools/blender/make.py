@@ -3,6 +3,7 @@ from sdf import *
 from arms import *
 from cinder import *
 from sets import *
+from heavens import *
 import os;os.makedirs('/tmp/work/out',exist_ok=True)
 kind=sys.argv[1];bpy.ops.wm.read_factory_settings(use_empty=True)
 arm=kind.startswith('arms');b=Body(W,1.0,heroic)
