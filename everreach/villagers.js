@@ -19,6 +19,7 @@ const wardrobe={
   smith:{coat:'#6b3b30',shirt:'#c9b592',legs:'#3b3138',mark:'#ff7a2c',hat:'band',top:'apron',hide:1,tool:'hammer',sleeves:0,belt:1},
   keeper:{coat:'#e6dcc0',shirt:'#fff6dc',legs:'#7a6a55',mark:'#58c4e6',hat:'veil',top:'shawl',skirt:1,back:'cloak',tool:'lantern'},
   farmer:{coat:'#77834a',shirt:'#e8d7ae',legs:'#5c4736',mark:'#d8b25e',hat:'straw',top:'braces',tool:'fork',belt:1,sleeves:0},
+  child:{coat:'#4f86b5',shirt:'#f0dcae',legs:'#6a4f3c',mark:'#e8a33a',top:'braces',sleeves:0},
   baker:{coat:'#c98f7a',shirt:'#f4ead2',legs:'#6a4c44',mark:'#c0503c',hat:'kerchief',top:'apron',skirt:1,tool:'loaf',sleeves:0}
 }
 export const trades=Object.keys(wardrobe)
@@ -80,9 +81,11 @@ function tool(part,hand,kind,mark){
   w.finish();return w.node
 }
 
-export function dress({part,lock},rig,trade,skin,hair){
+// Neighbours in one trade differ by town. `town` turns the dye a little.
+export function dress({part,lock},rig,trade,skin,hair,town=0){
   const a=wardrobe[trade]||wardrobe.farmer
-  const coat=wool(a.coat),shirt=wool(a.shirt),legs=wool(a.legs),mark=wool(a.mark),hide=skinny('#5a3b2c')
+  const turn=c=>{const d=wool(c);if(town){d.offsetHSL(((town*.37)%1-.5)*.34,-.04,((town*.61)%1-.5)*.07)}return d}
+  const coat=turn(a.coat),shirt=wool(a.shirt),legs=wool(a.legs),mark=turn(a.mark),hide=skinny('#5a3b2c')
   rig.userData.detail=1
   const b=part(rig,'body',0,.97,0),{loft,sweep,gem,beam,oval,patch}=b
   const jerkin=a.top==='braces'?shirt:a.top==='apron'||a.top==='shawl'?coat:coat

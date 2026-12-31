@@ -162,7 +162,7 @@ export function cairnmaw(tools,rig){
 
   const legs=[]
   for(const x of signs)for(const z of signs){
-    const fore=z>0,y=.8,leg=part(rig,'paw',x*(fore?.4:.27),y,fore?.4:-.5),k=fore?1.35:1
+    const fore=z>0,y=.848,leg=part(rig,'paw',x*(fore?.4:.27),y,fore?.4:-.5),k=fore?1.35:1
     leg.loft(0,0,0,[[-.7,0,0,0,.03],[-.62,.1*k,.12*k,.02*x,.03],[-.44,.1*k,.125*k,.03*x,fore?.0:-.1],[-.3,.125*k,.15*k,.03*x,fore?-.03:-.02],[-.12,.165*k,.2*k,.02*x,fore?.0:.05],[.06,.17*k,.21*k],[.2,.1*k,.13*k],[.26,0]],[ink,shade(pelted,.8),pelted,pelted,shade(pelted,1.12),pelted,pelted],10)
     // Boulder fists. The front pair carry banded stone gauntlets.
     leg.loft(.02*x,-y,.07,[[.002,0],[.004,.17*k,.19*k],[.09,.175*k,.2*k],[.17,.13*k,.15*k],[.21,0]],[ink,slate,granite,pale],7)

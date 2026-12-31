@@ -84,7 +84,8 @@ export class LivingWorld{
  }
  enlist(e,until){this.guest=e;e.guest=true;e.ally=e.cls===6?'Healer':e.cls<2?'Tank':'Damage';e.poi=null;e.field=true;e.leaveAt=until;this.g.befriend(e,true)}
  dress(e){
-  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{}}),{limbs,body}=m.userData.rig
+  const trade={smith:'smith',guard:'warden',child:'child',pedlar:'drover',seller:['farmer','baker','herbalist'][e.i%3],keeper:['baker','scribe','lenser'][e.i%3]}[e.folk]
+  const m=makeHero({cls:e.cls,race:e.race,simple:true,gear:{},trade,town:e.i}),{limbs,body}=m.userData.rig
   for(const l of limbs)if(l.weapon)l.weapon.visible=e.folk==='guard'
   const hold=(thing,hand=0,y=-.5,z=.14)=>{thing.position.set(0,y,z);limbs[hand].arm.add(thing);return thing}
   if(e.folk==='child')m.scale.setScalar(.64)
