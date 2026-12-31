@@ -26,3 +26,4 @@
 #play.letter #bark{display:none}
 #play.letter #notice{top:auto;bottom:11vh}
 #gain:not([hidden])~#bark{margin-top:76px}
+body:has(#telegraph:not(:empty)) #coach{visibility:hidden}

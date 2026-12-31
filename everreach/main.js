@@ -17,6 +17,7 @@ import {setDial} from './sunvale.js'
 import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
 import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
+import {keeperFight} from './keeperfights.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
@@ -162,7 +163,7 @@ function stopScene(){
  if(scene&&scene!==worldScene)remove(scene);scene=worldScene
 }
 function makePlayer(){
- remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
+ remove(model);model=makeHero({cls:p.cls,race:p.race,gear:look(p)});model.userData.idles=true;shadow(model);setDial(p.trial?8:p.completed.length);scene.add(model);model.rotation.y=p.angle??Math.PI;model.position.set(p.x,ground(p.x,p.z),p.z)
 }
 function newHero(trial){
  if(!init3d())return
@@ -510,6 +511,15 @@ function clearUnits(){
  effects=[];entities=[];near=[];friends=[];markers=[];target=null;looting=null;approach=false;queued=0;html('#labels','');html('#notice','');text('#telegraph','');text('#shieldTime','');display('target',false);display('use',false)
 }
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
+// Lend a keeper's own fight the game's combat, ground and sound.
+const arena={
+ get p(){return p},get t(){return t},get scene(){return scene},ground,evading,damage,move,remove,announce,
+ random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
+ strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
+ shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
+ windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:true,boss:true,pattern,length}),
+ burst:(x,z,scale,hue)=>{const o=new T.Vector3(x,ground(x,z)+.33,z);spells.event({origin:o,target:o,hue,height:.46,action:2,start:t,land:t,end:t+.74,scale,enemy:true})}
+}
 function unit(a){
  let b={...a,baseX:a.x,baseZ:a.z,v:Math.random()*8,active:false,next:0,wait:0,afraid:0}
  if(a.enemy){
@@ -519,6 +529,7 @@ function unit(a){
   b.bigAt=t+4+Math.random()*4
  }
  if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
+ if(b.boss&&b.enemy&&!b.script)b.script=keeperFight(b,arena)
  entities.push(b);if(b.ally){friends.push(b);outfit(b,st.maxHp)};if(b.poi)markers.push(b)
  return b
 }
@@ -695,6 +706,11 @@ function objective(i,event){
  if(i!==0||p.trackSide||result.final||p.progress[0]>7)announce(result.name,result.final?'Contract complete · Rare gear earned':current.detail,3900)
  return true
 }
+// Hero and companions raise their weapons together. Foes cut it short.
+function cheer(delay=.35){
+ model.userData.gesture={kind:'triumph',start:t+delay,length:1.9}
+ for(const e of near)if(e.ally&&e.m&&!e.down&&dist(e,p)<14)e.m.userData.gesture={kind:'triumph',start:t+delay+.1+Math.random()*.35,length:1.7}
+}
 function earn(xp,gold=0){
  p.gold+=gold;if(p.level===60)return
  p.xp+=Math.round(xp*(p.fast?4:1));let old=p.level
@@ -704,7 +720,7 @@ function earn(xp,gold=0){
   for(let l=old+1;l<=p.level;l++)for(const g of gainsAt(p,l))gained.push(g.kind==='point'?'Talent point earned':g.kind==='tech'?'Technique: '+g.name:'New skill: '+g.name)
   if(p.level===60)p.xp=0
   if(gained.length)changes=true
-  restat();p.hp=st.maxHp;refreshUI();sting('level');flash(p,0xffdd7c,3)
+  restat();p.hp=st.maxHp;refreshUI();sting('level');cheer();flash(p,0xffdd7c,3)
   announce('Level '+p.level,gained.length?gained.slice(0,2).join(' · '):'Health restored',gained.length>1?4200:3000)
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
@@ -816,7 +832,7 @@ function kill(e){
  e.hp=0;e.active=false;e.wait=t+(e.boss?80:e.rare?65:e.elite?25:17);if(target===e)select(near.filter(a=>a!==e&&a.enemy&&a.active&&!a.wait&&!a.locked&&a.m&&dist(p,a)<9).sort((a,b)=>dist(p,a)-dist(p,b))[0]||null,false)
  fight.killed(e)
  if(e.spawnID)p.timers[e.spawnID]=Date.now()+(e.wait-t)*1000
- retire(e);p.kills++;if(!run)living.slain(e)
+ retire(e);p.kills++;if(e.boss)cheer(.9);if(!run)living.slain(e)
  if(run?.crawl){
   earn(Math.ceil(xpKill(e.level)*(e.elite?3:1)),e.level+2);if(e.elite)loot({level:e.level,rarity:Math.random()<.35?2:1})
   if(!run.crawl.cine)floatAt(p,'+'+Math.ceil(xpKill(e.level)*(e.elite?3:1))*(p.fast?4:1)+' XP','#9cecfe',2.75);return
@@ -920,7 +936,7 @@ function spawnWave(){
  announce(mode==='Dungeon'?ruins[i]:mode==='Vault'?shrineNames[i]:mode+' · Tier '+tier,(solo?'Solo':'Party ready')+' · Wave '+(wave+1)+' of '+total)
 }
 function victory(){
- const {i,mode,tier}=run;run.done=true
+ const {i,mode,tier}=run;run.done=true;cheer()
  p.wins[mode]=(p.wins[mode]||0)+1
  p.hp=st.maxHp;let item,more=''
  if(mode==='Vault'){
@@ -1297,8 +1313,9 @@ function uiTick(){
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
  const warning=near.find(e=>e.zone)
- text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
- $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
+ const winded=!warning&&near.find(e=>e.winded>t&&e.active)
+ text('#telegraph',winded?winded.name+' is winded · Strike now':warning?warning.warn&&warning.warn+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:'')||['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
+ $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')

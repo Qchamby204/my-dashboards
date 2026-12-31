@@ -1,0 +1,47 @@
+// Every keeper's move must be escapable, and no two keepers may fight alike.
+// A walking hero, slower than the real one and with a late reaction, looks for
+// the nearest safe ground. Run from the everreach directory.
+import assert from 'node:assert/strict'
+import * as T from '../three.js'
+import {fights,inside,keeperFight} from '../keeperfights.js'
+import {keepers} from '../lore.js'
+let seed=71
+const rnd=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
+const {sin,cos,hypot,PI}=Math,speed=6.6,late=.35
+const names=new Set(fights.slice(1).flatMap(f=>f.moves.map(m=>m.n)))
+assert.equal(fights.length,8);assert.equal(names.size,21)
+function trial(i,index,furious,still){
+ const w=rnd()*PI*2,d=still?4.2:2.6+rnd()*11,p={x:sin(w)*d,z:cos(w)*d},log={hit:0,taken:0,ticks:0}
+ const e={name:keepers[i],boss:true,enemy:true,active:true,x:0,z:0,hp:furious?40:100,max:100,dmg:1,next:0}
+ const g={p,t:0,scene:new T.Scene(),random:rnd,ground:()=>0,evading:()=>false,over:()=>false,remove(m){m?.removeFromParent()},move(a,x,z){a.x+=x;a.z+=z},
+  announce(){},float(){},heal(){},shake(){},windup(){},burst(){},strike(e,n){log.hit++;log.taken+=n},damage(e,n){log.ticks++;log.taken+=n}}
+ const run=keeperFight(e,g),fight=fights[i],kept=fight.moves
+ fight.moves=[kept[index]]
+ const seen=new Map();let casting=false
+ for(let k=0;k<700;k++){
+  g.t+=.03
+  run(e,.03)
+  assert(Number.isFinite(e.x+e.z+p.x+p.z))
+  const marks=e.zone?.children||[]
+  if(e.zone)casting=true;else if(casting)break
+  // Shapes the pilot can see, kept with the time each appeared.
+  const shapes=[]
+  for(const b of run.beats?.()||[])if(b.state===1){if(!seen.has(b))seen.set(b,g.t);if(g.t-seen.get(b)>=late)shapes.push(...b.shapes.map(s=>({s,left:b.at+b.warn-(g.t-run.since())})))}
+  const pools=run.pools?.()||[],bad=(x,z)=>shapes.some(q=>inside(q.s,x,z))||pools.some(s=>inside(s,x,z))
+  if(!still&&bad(p.x,p.z)){
+   let best=null
+   for(let r=.3;r<13&&!best;r+=.3)for(let a=0;a<24;a++){const x=p.x+sin(a*PI/12)*r,z=p.z+cos(a*PI/12)*r;if(!bad(x,z)){best={x,z,r};break}}
+   if(best){const m=Math.min(best.r,speed*.03);p.x+=(best.x-p.x)/best.r*m;p.z+=(best.z-p.z)/best.r*m}
+  }
+ }
+ fight.moves=kept;assert(casting,keepers[i]+' never used '+kept[index].n);return log
+}
+let fair=true
+for(let i=1;i<8;i++)for(let m=0;m<3;m++)for(const furious of [false,true]){
+ let hits=0,ticks=0;const N=60;for(let k=0;k<N;k++){const r=trial(i,m,furious);hits+=r.hit;ticks+=r.ticks}
+ if(hits>N*.03||ticks>N*.1){fair=false;console.log('UNFAIR',keepers[i],fights[i].moves[m].n,furious?'furious':'',hits+' hits',ticks+' ticks of '+N)}
+}
+// Standing still has to hurt, or the warning means nothing.
+for(let i=1;i<8;i++)for(let m=0;m<3;m++){let hurt=0;for(let k=0;k<20;k++){const r=trial(i,m,false,true);hurt+=r.hit+r.ticks>0}assert(hurt>=8,keepers[i]+' '+fights[i].moves[m].n+' only hit a still hero '+hurt+' times in 20')}
+assert(fair,'a move could not be walked out of')
+console.log('21 keeper moves can all be walked out of')
