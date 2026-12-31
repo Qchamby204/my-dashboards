@@ -6,10 +6,10 @@ import {request,ready} from './sculpt.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
- 'warrior-starter':'models/warrior-starter.glb?v=0',
- 'warrior-plate':'models/warrior-plate.glb?v=0',
- 'warrior-sunlion':'models/warrior-sunlion.glb?v=0',
- 'arms-sunlion':'models/arms-sunlion.glb?v=0'
+ 'warrior-starter':'models/warrior-starter.glb?v=1be04faa041a',
+ 'warrior-plate':'models/warrior-plate.glb?v=33d349c9b7d8',
+ 'warrior-sunlion':'models/warrior-sunlion.glb?v=e17d1bc1bda6',
+ 'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce'
 }
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
@@ -42,7 +42,7 @@ function fit(model,asset,size){
  const P=n=>at.get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
- rig.traverse(o=>{if((o.isMesh||o.isSprite)&&!held.has(o)&&o.name!=='relic'){o.visible=false;o.userData.replaced=true}})
+ rig.traverse(o=>{if((o.isMesh||o.isSprite)&&!held.has(o)&&o.name!=='relic'&&!o.userData.sculpted){o.visible=false;o.userData.replaced=true}})
  rig.scale.setScalar(size)
  const hips=new T.Group();hips.name='hips';hips.position.copy(P('hips'));rig.add(hips)
  f.body.position.copy(P('torso'))
@@ -98,7 +98,7 @@ function arm(model,asset){
  for(const m of list){
   tide(m.material)
   const g=new T.SkinnedMesh(m.geometry,m.material);g.name=m.name;g.userData.lod=m.userData.lod||0;g.castShadow=g.receiveShadow=true
-  g.onBeforeRender=tick;model.userData.rig.rig.add(g)
+  g.onBeforeRender=tick;g.userData.sculpted=true;model.userData.rig.rig.add(g)
   g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod
  }
  model.userData.arms=asset
