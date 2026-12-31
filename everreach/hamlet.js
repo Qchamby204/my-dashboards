@@ -288,16 +288,18 @@ function pave(kit,h,road){
  m.onBeforeCompile=s=>{
   lightShader(s,'0.');carveRelief(s,'float h0=tall,d1=dFdx(tall),d2=dFdy(tall);',1.5)
   Object.assign(s.uniforms,{setts:{value:kit.materials.get('UnevenBrick').map},rings:{value:kit.materials.get('Brick').map}})
-  s.vertexShader='attribute float paved;varying float vPaved;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;')
-  s.fragmentShader='varying float vPaved;varying vec2 vLay;uniform sampler2D setts,rings;float tall;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.vertexShader='attribute float paved;varying float vPaved,vShade;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;vShade=.84+.28*fract(sin(dot(vLay,vec2(12.98,78.2)))*437.5);')
+  s.fragmentShader='varying float vPaved,vShade;varying vec2 vLay;uniform sampler2D setts,rings;float tall;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec2 lay=vLay/3.1,from=vLay-vec2(-270.,90.);float r=length(from),turn=atan(from.x,from.y)*.15915494+.5;
+   float plaza=1.-smoothstep(10.2,10.35,r);
    vec3 stone=texture2D(setts,lay).rgb;
    float gap=smoothstep(.16,.34,dot(stone,vec3(.3,.5,.2)));
    vec3 tone=mix(vec3(1.62,1.36,1.02),vec3(1.24,1.24,1.22),.5+.5*sin(vLay.x*.31+sin(vLay.y*.23)*2.));
-   float plaza=1.-smoothstep(10.2,10.35,r);
    if(plaza>0.){
     float band=floor(r/2.6),count=max(1.,floor(6.2832*(band+.5)+.5));
-    vec3 ring=textureGrad(rings,vec2(turn*count,r/2.6),dFdx(vLay)/2.6,dFdy(vLay)/2.6).rgb;
+    vec3 ring=texture2D(rings,vec2(turn*count,r/2.6)).rgb;
+    // The pattern jumps between rows and where the circle closes. A joint hides both, and is far cheaper than exact slopes.
+    float fine=fwidth(r)*1.5+.01,row=fract(r/2.6);ring*=.42+.58*smoothstep(.0,1.,min(min(row,1.-row)*2.6,min(turn,1.-turn)*6.2832*r)/fine);
     float ray=abs(fract(turn*8.)-.5)*6.2832*r/8.,edge=smoothstep(.0,.06,.95*(1.-r/11.)+.12-ray)*step(2.6,r);
     float rim=smoothstep(.06,0.,abs(r-9.1)-.42)+smoothstep(.06,0.,abs(r-2.95)-.35);
     vec3 dye=mix(vec3(1.66,1.44,1.14),vec3(2.15,1.42,.55),edge);dye=mix(dye,vec3(.78,1.12,1.75),min(1.,rim));
@@ -305,15 +307,15 @@ function pave(kit,h,road){
    }else stone*=tone;
    tall=dot(stone,vec3(.3,.55,.15))*.62;
    // Each stone has its own shade, the joints are deep, and feet have polished the middle of the way.
-   vec3 mood=texture2D(setts,vLay/3.1/6.2+.37,2.5).rgb;stone*=.76+.62*dot(mood,vec3(.33));stone=mix(stone*vec3(.50,.43,.40),stone,smoothstep(0.,.8,gap));
+   stone*=vShade;stone=mix(stone*vec3(.50,.43,.40),stone,smoothstep(0.,.8,gap));
    float trod=smoothstep(.35,1.,vPaved);stone=mix(stone*vec3(.70,.80,.58),stone,.35+.65*trod);
    float worn=.80+.16*sin(vLay.x*.9+vLay.y*.4)*sin(vLay.y*.7-vLay.x*.3);
    diffuseColor.rgb=stone*worn;
-   float whole=smoothstep(.2,.42,dot(texture2D(setts,lay,2.4).rgb,vec3(.3,.5,.2)));
+   float whole=vPaved>.9?1.:smoothstep(.2,.42,dot(textureLod(setts,lay,4.).rgb,vec3(.3,.5,.2)));
    diffuseColor.a=smoothstep(0.,.42,vPaved*1.12-(1.-whole)*.5-.1);
    if(diffuseColor.a<.01)discard;`)
  }
- m.customProgramCacheKey=()=>'setts2'
+ m.customProgramCacheKey=()=>'setts6'
  const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
 }
 
@@ -344,6 +346,25 @@ export function forge(kit){
  for(const [name,list] of [['Sun',pieces],['Plume',[plume]]])kit.parts.set(name,list.map(g=>{const q=g.index?g.toNonIndexed():g,n=q.attributes.position.count;return {p:q.attributes.position.array,n:q.attributes.normal.array,u:new Float32Array(n*2),c:null,i:Uint16Array.from({length:n},(_,i)=>i),m:'Gold'}}))
 }
 
+// The great trees are a small tree made large, and so were their leaves. Repaint the leaf picture with sprays of
+// small ones inside the old outline, shaded leaves under sunlit ones, so a finer crown costs no more to draw.
+function greatTree(kit){
+ const from=kit.materials.get('Leaves_TwistedTree'),pic=from.map.image,n=1024,make=k=>{const c=document.createElement('canvas');c.width=c.height=k;return c}
+ const small=make(64),s=small.getContext('2d',{willReadFrequently:true});s.filter='blur(1.5px)';s.drawImage(pic,0,0,64,64)
+ const body=s.getImageData(0,0,64,64).data,big=make(n),g=big.getContext('2d');let seed=7
+ const luck=()=>(seed=seed*16807%2147483647)/2147483647
+ // A clear pixel still lends its colour to its neighbours, so the ground is leaf coloured and all but clear.
+ g.fillStyle='rgba(150,122,84,.01)';g.fillRect(0,0,n,n)
+ for(let i=0;i<1500;i++){
+  const x=luck(),y=luck(),lit=i>620,r=n*(.013+.007*luck()),a=luck()*TAU,k=luck();if(body[((y*64|0)*64+(x*64|0))*4+3]<(lit?120:70))continue
+  const tone=lit?[222+33*k,206+49*k,158+70*k]:[150+34*k,126+30*k,92+24*k]
+  g.save();g.translate(x*n,y*n);g.rotate(a);g.fillStyle='rgb('+tone.map(v=>v|0)+')';g.beginPath();g.moveTo(-r*1.5,0);g.quadraticCurveTo(0,-r*1.25,r*1.5,0);g.quadraticCurveTo(0,r*1.25,-r*1.5,0);g.fill();g.restore()
+ }
+ const map=new T.CanvasTexture(big);map.colorSpace=T.SRGBColorSpace;map.flipY=from.map.flipY;map.wrapS=from.map.wrapS;map.wrapT=from.map.wrapT;map.anisotropy=from.map.anisotropy
+ const m=from.clone();m.userData={};m.name='Leaves_Great';m.map=map;m.onBeforeCompile=t=>lightShader(t,'0.');m.customProgramCacheKey=()=>'great';dressMaterial(m,{leaf:.045});m.alphaTest=.36;kit.materials.set(m.name,m)
+ for(const v of ['','_far'])for(const t of ['_1','_3'])kit.parts.set('Great'+t+v,kit.parts.get('TwistedTree'+t+v).map(o=>o.m==='Leaves_TwistedTree'?{...o,m:m.name}:o))
+}
+
 // planted: the trees, bushes and stones that world.js sowed, as [kind, x, z, size].
 export async function raiseSunvale(scene,{height,road,planted}){
  const [a,b]=await Promise.all([request(TOWN),request(WILD)])
@@ -352,16 +373,16 @@ export async function raiseSunvale(scene,{height,road,planted}){
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
- forge(kit);
+ forge(kit);greatTree(wild)
  const j=new Joiner(kit,height);town(j,height,[]);const street=j.raise(group);group.add(pave(kit,height,road))
  const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
- {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
+ {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
   for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
  for(const [n,[kind,x,z,s]] of planted.entries()){
   if(kind==='bloom'&&n%12||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
-  if(kind==='great')Object.assign(q,{kind:pick(['TwistedTree_1','TwistedTree_3']),size:s*.74,tone:new T.Color(pick(golds))})
+  if(kind==='great')Object.assign(q,{kind:pick(['Great_1','Great_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
   else if(kind==='fir')Object.assign(q,{kind:pick(['Pine_2','Pine_4','Pine_5']),size:s*1.2,tone:new T.Color(pick(['#5c9a4a','#4f8f55','#6ba648']))})
   else if(kind==='bloom')Object.assign(q,{kind:'Flower_4_Group',size:s*.46,reach:58,y:height(x,z)-.03,tone:null})

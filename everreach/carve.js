@@ -1,7 +1,7 @@
 // Shapes the building kits do not have: horns, blades, beams and shells, carved here
 // and laid with the kits' own painted textures. The towns past Sunvale share them.
 import * as T from './three.js'
-import {lightShader} from './light.js'
+import {lightShader,carveRelief} from './light.js'
 import {breeze} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot}=Math
 
@@ -63,11 +63,17 @@ export function lay(kit,h,[CX,CZ],cover,{key,map='RockTrim',paint,glow='',reach=
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('paved',new T.Float32BufferAttribute(c,1));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere()
  const m=new T.MeshStandardMaterial({roughness:.7,metalness:0,envMapIntensity:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
  m.onBeforeCompile=s=>{
-  lightShader(s,'0.');s.uniforms.grain={value:kit.materials.get(map).map};s.uniforms.breeze=breeze
-  s.vertexShader='attribute float paved;varying float vPaved;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;')
-  s.fragmentShader='varying float vPaved;varying vec2 vLay;uniform sampler2D grain;uniform float breeze;float joint,fire;\n'+s.fragmentShader.replace('#include <map_fragment>',paint+'\n if(diffuseColor.a<.01)discard;').replace('#include <emissivemap_fragment>',glow)
+  lightShader(s,'0.');carveRelief(s,'float h0=tall,d1=dFdx(tall),d2=dFdy(tall);',1.3);s.uniforms.grain={value:kit.materials.get(map).map};s.uniforms.breeze=breeze
+  s.vertexShader='attribute float paved;varying float vPaved,vShade;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;vShade=.86+.26*fract(sin(dot(vLay,vec2(12.98,78.2)))*437.5);')
+  s.fragmentShader='varying float vPaved,vShade;varying vec2 vLay;uniform sampler2D grain;uniform float breeze;float joint,fire,tall;\n'+s.fragmentShader.replace('#include <map_fragment>',paint+`
+   // Read the painted stone as high and low, give each patch its own shade, and dirty the untrodden edge.
+   tall=dot(diffuseColor.rgb,vec3(.3,.55,.15))*.6;
+   diffuseColor.rgb*=vShade;
+   diffuseColor.rgb=mix(diffuseColor.rgb*diffuseColor.rgb*vec3(1.05,1.,.98),diffuseColor.rgb,.62);
+   diffuseColor.rgb*=mix(vec3(.78,.80,.74),vec3(1.),smoothstep(.25,.9,vPaved));
+   if(diffuseColor.a<.01)discard;`).replace('#include <emissivemap_fragment>',glow)
  }
- m.customProgramCacheKey=()=>key
+ m.customProgramCacheKey=()=>key+'|worn'
  const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
 }
 // Turning pieces stay out of the merged town, one mesh for each material.

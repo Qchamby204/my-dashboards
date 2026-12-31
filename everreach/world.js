@@ -434,6 +434,8 @@ export function buildWorld(scene){
         if(h>4.8)c.lerp(biome(palette.map(q=>q[4])),.81*smooth((h-4.8)*.22));
         if(path>0)track=biome(pigments);
       }
+      // Inside a town the verge is trodden earth and moss, not bright sand.
+      {const [a,b]=centres[region],inn=1-smooth((Math.hypot(x-a,z-b)-44)/14);if(path>0&&inn>0)track=col(track).clone().lerp(col(p[0]).clone().multiplyScalar(.72),.62*inn)}
       if(path>0)c.lerp(track,path*(.86+.14*smooth(dist)));
       if(h<1.5)c.lerp(col(region===6?0x785866:0xeac586),smooth((1.5-h)/1.15));
       let dx=heights[k+(i===W?0:1)]-heights[k-(i===0?0:1)],dz=heights[k+(j===H?0:S)]-heights[k-(j===0?0:S)];
@@ -1422,7 +1424,7 @@ export function buildWorld(scene){
     for(const id in remade){
       const k=+id,[cx,cz]=centres[k],off=max(abs(x-cx),abs(z-cz));
       if(!asked[k]&&!stepWorld.simple&&off<(k?140:300))settle(k);
-      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?175:300);if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
+      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?162:300);const floor=v.floor??=v.group.getObjectByName('Paving');if(floor)floor.visible=off<120;if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
     }
     if(!sown&&!stepWorld.simple)sow();
     if(groves){breeze.value=time;groves.tick(camera,quality)}
