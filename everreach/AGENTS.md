@@ -36,6 +36,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Goat herding and road races; lantern night lights and fireworks | `diversions.js`, `festival.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |
+| The seven dungeons beyond the Root Cellar | `delve.js`: plans, walls, hazards and keys, checked by `tests/delve.mjs` |
 | Fights with the seven keepers beyond Sunvale | `keeperfights.js`, checked by `tests/keepers.mjs` |
 | The other seven regional towns and where their people live | `towns.js`, checked by `tests/towns.mjs` |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
@@ -73,6 +74,7 @@ node tests/cellar.mjs
 node tests/towns.mjs
 node tests/keepers.mjs
 node tests/chase.mjs
+node tests/delve.mjs
 ```
 
 The camera sits at the end of `stepPlay`. `clearance()` in `world.js` brings it in front of buildings, `heroView` fades trees and posts between it and the hero, and `clearSight()` hides bystanders. Give new solid scenery a `block()` so both can see it.
