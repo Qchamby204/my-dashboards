@@ -9,6 +9,9 @@ import {dressScene} from '../paint.js'
 import {SoftwareRenderer} from '../software.js'
 import * as T from '../three.js'
 import assert from 'node:assert/strict'
+import {readFileSync,readdirSync} from 'node:fs'
+// Turning the camera, zooming and tapping an enemy all begin on #view, so no style may let touches fall through it.
+for(const f of readdirSync(new URL('..',import.meta.url)).filter(f=>f.endsWith('.css')))for(const [,who,body] of readFileSync(new URL('../'+f,import.meta.url),'utf8').matchAll(/([^{}]*)\{([^{}]*)\}/g))assert(!(/#view(?![\w-])/.test(who)&&/pointer-events:\s*none/.test(body)),f+' stops touches on the view')
 const b=new FrameBudget()
 for(let k=0;k<100;k++)b.sample(16.6)
 assert.equal(b.level,0)

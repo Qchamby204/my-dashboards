@@ -13,7 +13,7 @@ import {raiseThornwild,mossway} from './thornwild.js';
 import {court,cleared} from './lairs.js';
 import {raiseDawnspire,dawnway} from './dawnspire.js';
 import {raiseGroves} from './groves.js';
-import {breeze} from './joiner.js';
+import {breeze,rush} from './joiner.js';
 import {dayTint,nightGlow} from './light.js';
 import {makeSea,makeFalls} from './water.js';
 import {makePeaks} from './peaks.js';
@@ -29,7 +29,7 @@ export function zoneAt(x,z){
 }
 // low/meadow, light/meadow, darker leaf, lighter leaf, mineral, pennant, roof, wall, blossom
 const palette=[
- ['#4f953d','#b6d847','#154f4b','#a4d83e','#6e7e92','#1759c5','#1d5290','#ffdf9e','#ffde49'],
+ ['#3a7f3c','#93b53c','#154f4b','#a4d83e','#6e7e92','#1759c5','#1d5290','#ffdf9e','#ffde49'],
  ['#b87838','#eeb951','#a94321','#f48e23','#705d57','#cf3821','#8a392a','#f4c88e','#ffce37'],
  ['#94bad1','#ecfbff','#255b6c','#46978f','#60859c','#30b9ca','#32709d','#c7e9e9','#a1e9ff'],
  ['#604995','#b16fac','#523295','#bd65d9','#635389','#8457ff','#672988','#e4c8f4','#efbcff'],
@@ -169,9 +169,9 @@ export function buildWorld(scene){
   scene.background=new T.Color(0xb8e4ec);
   scene.fog=new T.FogExp2(0xadcfe6,.0074);
   const sunDir=new T.Vector3(-.53,.88,-.52).normalize();
-  const sun=new T.DirectionalLight(0xffe7bc,2.25);
+  const sun=new T.DirectionalLight(0xffe2b0,2.75);
   sun.position.copy(sunDir).multiplyScalar(60);
-  scene.add(sun,new T.HemisphereLight(0xebfaff,0xc2a1c9,2.03));
+  scene.add(sun,new T.HemisphereLight(0xdcecff,0xa98fb8,1.62));
 
   const sky=new T.Mesh(new T.SphereGeometry(365,36,20),new T.ShaderMaterial({
     depthWrite:false,side:T.BackSide,
@@ -434,6 +434,8 @@ export function buildWorld(scene){
         if(h>4.8)c.lerp(biome(palette.map(q=>q[4])),.81*smooth((h-4.8)*.22));
         if(path>0)track=biome(pigments);
       }
+      // Inside a town the verge is trodden earth and moss, not bright sand.
+      {const [a,b]=centres[region],inn=1-smooth((Math.hypot(x-a,z-b)-44)/14);if(path>0&&inn>0)track=col(track).clone().lerp(col(p[0]).clone().multiplyScalar(.72),.62*inn)}
       if(path>0)c.lerp(track,path*(.86+.14*smooth(dist)));
       if(h<1.5)c.lerp(col(region===6?0x785866:0xeac586),smooth((1.5-h)/1.15));
       let dx=heights[k+(i===W?0:1)]-heights[k-(i===0?0:1)],dz=heights[k+(j===H?0:S)]-heights[k-(j===0?0:S)];
@@ -1421,8 +1423,8 @@ export function buildWorld(scene){
     const {x,z}=camera.position;
     for(const id in remade){
       const k=+id,[cx,cz]=centres[k],off=max(abs(x-cx),abs(z-cz));
-      if(!asked[k]&&!stepWorld.simple&&off<(k?140:300))settle(k);
-      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?175:300);if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
+      if(!asked[k]&&!stepWorld.simple&&off<(k?140:300)){if(off<70)rush();settle(k)}
+      const v=towns[k];if(v){v.group.visible=off<(quality===0?160:k?162:300);const floor=v.floor??=v.group.getObjectByName('Paving');if(floor)floor.visible=off<120;if(!k&&sundial)sundial.visible=v.group.visible||quality>0;if(v.group.visible)v.tick(time,camera,quality)}
     }
     if(!sown&&!stepWorld.simple)sow();
     if(groves){breeze.value=time;groves.tick(camera,quality)}

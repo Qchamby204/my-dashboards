@@ -93,12 +93,12 @@ function finish(m){
  const jolt={value:new T.Vector4(1,.86,.68,0)}
  m.userData.jolt=jolt
  m.onBeforeCompile=shader=>{
-  lightShader(shader,m.emissiveMap||m.emissive?.getHex()?'step(.05,dot(totalEmissiveRadiance,vec3(1.)))':'0.')
+  lightShader(shader,m.emissiveMap||m.emissive?.getHex()?'step(.05,dot(totalEmissiveRadiance,vec3(1.)))':'0.',false,true)
   shader.uniforms.jolt=jolt
   shader.fragmentShader='uniform vec4 jolt;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=mix(outgoingLight,jolt.rgb*1.5,jolt.w*.8);\n#include <opaque_fragment>')
  }
  const lit=!!(m.emissiveMap||m.emissive?.getHex())
- m.customProgramCacheKey=()=>'sculpt-1'+lit
+ m.customProgramCacheKey=()=>'sculpt-2'+lit
  return m
 }
 const heated=new Map()

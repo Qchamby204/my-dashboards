@@ -1,4 +1,4 @@
-// What the townspeople wear. Four sculpted cuts of clothing are shared by everyone,
+// What the townspeople wear. Five sculpted cuts of clothing are shared by everyone,
 // painted pale so the game can dye them, and each of the eight regions has its own
 // colours and its own hat. villagers.js still draws the tools they carry, and stands
 // in with simpler people until the sculpted files arrive.
@@ -17,10 +17,10 @@ const colours=[
  [['#ece3cc','#4a9fd8'],['#dcb95e','#fbf3de'],['#6aa9d2','#f8e4a4']]      // Dawnspire: ivory, gold and morning blue
 ]
 const local=['straw','lamp','fur','star','wrap','leaf','ash','veil']
-// Trade: the cut, then a hat of its own ('local' for the region's, blank for bare hair), then an apron.
+// Trade: the cut, then a hat of its own ('local' for the region's, blank for bare hair).
 const trades={
  warden:['guard','kettle'],courier:['coat','cap'],scribe:['gown',''],miner:['work','lamp'],fisher:['work','fur'],lenser:['coat','star'],drover:['coat','wrap'],
- herbalist:['gown','leaf',1],smith:['work','ash',1],keeper:['gown','veil'],farmer:['work','local'],child:['work',''],baker:['gown','local',1],
+ herbalist:['gown','leaf'],smith:['apron','ash'],keeper:['gown','veil'],farmer:['work','local'],child:['work',''],baker:['apron','local'],
  trader:['coat','local'],singer:['coat','cap'],bearer:['work','local']
 }
 const boys=new Set(['Pip','Snorri','Rafi','Tam','Cinder'])
@@ -36,7 +36,7 @@ export function wearFor({trade,town=0,name='',child=false,chief=false}={}){
  // Not everyone feels the cold or the sun. Only Frostmere and Goldsteppe never go bareheaded.
  if(t[1]==='local'&&n%4===0&&i!==2&&i!==4)hat=''
  if(child)hat=i===2?'fur':''
- return {body:'folk-'+t[0],a,b,hat,apron:!!t[2]&&!child,child,chief,she:she||child,boy:boys.has(name)}
+ return {body:'folk-'+t[0],a,b,hat,child,chief,she:she||child,boy:boys.has(name)}
 }
 
 // The red of the shine picture says which cloth takes which colour: about a third for

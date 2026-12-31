@@ -121,6 +121,22 @@ R[:,0]=np.where(sk,0,1);R[sk,1]=.62;R[sk,2]=0;put(ri,R)
 if sk.any():
     # one plain skin colour for all, so the tint of each ancestry lands right
     ci=mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node.image;Q=px(ci);m=np.median(Q[sk,:3],0);want=np.array([0xe2,0xa0,0x77])/255.;print('skin was',m);Q[sk,:3]=np.clip(want*np.clip(Q[sk,:3]/m,.05,9)**.55,0,np.minimum(1,want*1.13));put(ci,Q)
+# townsfolk: ivory cloth takes the coat colour, turquoise the trimming. Both are stored as plain light and shade.
+if cf.get('dye'):
+    ci=mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].links[0].from_node.image;Q=px(ci);q=A[:,:3];mx=q.max(1);mn=q.min(1);d=np.maximum(mx-mn,1e-6);sat=d/np.maximum(mx,.01)
+    hue=np.where(mx==r,((g-b)/d)%6,np.where(mx==g,(b-r)/d+2,(r-g)/d+4))*60
+    trim=(hue>140)&(hue<215)&(sat>.26)&(mx>.10)&~sk;coat=~trim&~sk&(sat<cf.get('ivory',.30))&(mx>cf.get('white',.42))&(r>=b*.98)
+    # no dye on bare hands or on boots
+    low=np.zeros((H,W),bool)
+    for p in me.polygons:
+        if np.mean(c[list(p.vertices)],0)[2]<cf.get('dyefrom',.38):
+            t=U[list(p.loop_indices)];lo=np.maximum(np.floor(t.min(0)).astype(int)-2,0);hi=np.minimum(np.ceil(t.max(0)).astype(int)+3,[W,H]);low[lo[1]:hi[1],lo[0]:hi[0]]=True
+    trim&=~low.ravel()&~mask.ravel();coat&=~low.ravel()&~mask.ravel()
+    R=px(ri)
+    for z,v in((coat,.35),(trim,.65)):
+        if z.sum()<50:continue
+        l=(q[z]@[.3,.55,.15]);R[z,0]=v;R[z,1]=np.maximum(R[z,1],.8);R[z,2]=0;Q[z,:3]=np.clip(.77*(l/np.percentile(l,60))**.9,0,1)[:,None];print('dyed',v,int(z.sum()))
+    put(ri,R);put(ci,Q)
 # bare white patches left where hair was: paint them like the cloth or steel around them
 for x1,y0,y1,z0,z1,lo_,col in cf.get('paint',[]):
     mk=np.zeros((H,W),bool)

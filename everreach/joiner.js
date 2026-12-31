@@ -3,6 +3,7 @@
 // by texture and by district, so a street of forty houses costs a few draws.
 import * as T from './three.js'
 import {CASTER} from './sun.js'
+import {carveRelief} from './light.js'
 import {clearView} from './world.js'
 const {max,min,floor,hypot,abs}=Math,smooth=v=>{v=max(0,min(1,v));return v*v*(3-2*v)}
 
@@ -17,6 +18,7 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
  if(view){const was=m.alphaToCoverage;clearView(m,leaf?2.6:1.5);cut=m.onBeforeCompile;if(leaf)m.alphaToCoverage=was}
  m.onBeforeCompile=(s,r)=>{
   base?.call(m,s,r);cut(s,r)
+  if(m.map&&!leaf&&/Brick|Rock|Tiles|WoodTrim|Plaster/.test(m.name))carveRelief(s,'float h0=dot(sampledDiffuseColor.rgb,weigh),d1=dFdx(h0),d2=dFdy(h0);',/Brick|Tiles/.test(m.name)?1.35:/Plaster/.test(m.name)?.6:/Wood/.test(m.name)?.55:1)
   if(!leaf)return
   s.uniforms.breeze=breeze
   s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -30,12 +32,38 @@ export function dressMaterial(m,{leaf=0,view=true}={}){
   // A leaf card lit the same on both faces reads as part of a round crown.
   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',evenLight)
  }
- m.customProgramCacheKey=()=>key+'|joined'+leaf+view
+ m.customProgramCacheKey=()=>key+'|joined3'+(m.map?m.name:'')+leaf+view
  return m
 }
 
+// Lets a frame be drawn between two heavy steps, once this frame has done its share of work. Where frames are
+// long anyway the share is larger, so a slow device does not wait a minute for a town. A hidden page draws no
+// frames, so a timer stands in.
+let began=0,beat=16,hurry=0
+// Someone is already standing in the town: finish it at once rather than let them watch the plain one.
+export const rush=()=>{hurry=performance.now()+15000}
+export const breath=()=>{
+ const now=performance.now();if(now<hurry||began&&now-began<min(60,max(5,beat*.35)))return
+ return new Promise(done=>{
+  let over=false;const go=()=>{if(over)return;over=true;const t=performance.now();beat=beat*.6+min(400,t-now)*.4;began=t;done()}
+  globalThis.requestAnimationFrame?.(go);setTimeout(go,500)
+ })
+}
+// Shows a finished town. It is first drawn far below the ground, a few pieces a frame, so its shapes reach
+// the graphics chip in small loads. Then it comes up whole, and world.js takes the plain town away.
+export async function unveil(scene,group){
+ const list=group.children.flatMap(c=>c.isGroup?c.children:[c]).filter(c=>c.visible),culled=[]
+ for(const c of list){c.visible=false;c.traverse(m=>{if(m.isMesh&&m.frustumCulled){m.frustumCulled=false;culled.push(m)}})}
+ const y=group.position.y;group.position.y=y-600;scene.add(group)
+ for(let k=0;k<list.length;k+=4){for(const c of list.slice(k,k+4))c.visible=true;began=0;await breath();for(const c of list.slice(k,k+4))c.visible=false}
+ for(const c of list)c.visible=true;for(const m of culled)m.frustumCulled=true
+ group.position.y=y;group.updateMatrixWorld(true)
+}
+
 // Reads every named part out of a loaded kit once.
+const opened=new WeakMap()
 export function openKit(asset){
+ const known=opened.get(asset);if(known)return {parts:new Map(known.parts),materials:new Map(known.materials)}
  const parts=new Map(),materials=new Map(),v=new T.Vector3(),n3=new T.Matrix3()
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{
@@ -59,7 +87,8 @@ export function openKit(asset){
   if(/^Wall_(Plaster|Uneven)/.test(name))i=i.filter((_,k)=>{k-=k%3;const a=[i[k],i[k+1],i[k+2]];return !(a.every(q=>q3[q*3+2]<-.7)&&a.some(q=>p[q*3+2]<-.05))})
   parts.get(name).push({p,n:q3,u,c,i,m:o.material.name})
  })
- return {parts,materials}
+ opened.set(asset,{parts,materials})
+ return {parts:new Map(parts),materials:new Map(materials)}
 }
 // A lighter list of triangles over the same points, for a part seen from afar.
 // Points that share a small box and face the same way fold into one.
@@ -152,22 +181,28 @@ export class Joiner{
   }
   return this
  }
+ mesh(q,cast){
+  const g=new T.BufferGeometry(),n=q.p.length/3
+  g.setAttribute('position',new T.Float32BufferAttribute(q.p,3))
+  g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(q.n,v=>Math.round(v*127)),3,true))
+  g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2))
+  g.setAttribute('color',new T.Float32BufferAttribute(q.c,3))
+  const Kind=n>65535?Uint32Array:Uint16Array,span=s=>{let r=0;for(const k of s.full)r=max(r,hypot(q.p[k*3]-s.x,q.p[k*3+2]-s.z));return r},spots=[...q.spots.values()].map(s=>({...s,r:span(s),full:Kind.from(s.full),light:Kind.from(s.light),bare:Kind.from(s.bare),now:null})),room=spots.reduce((a,s)=>a+max(s.full.length,s.light.length,s.bare.length),0)
+  const index=new T.BufferAttribute(new Kind(room),1);index.setUsage(T.DynamicDrawUsage);g.setIndex(index)
+  g.computeBoundingSphere()
+  const m=new T.Mesh(g,this.kit.materials.get(q.m));m.name=q.m;m.matrixAutoUpdate=false
+  if(cast)m.layers.enable(CASTER)
+  m.userData.spots=spots;fill(m,s=>s.full)
+  return m
+ }
  raise(scene,{cast=true}={}){
+  const group=new T.Group();for(const q of this.piles.values())group.add(this.mesh(q,cast))
+  this.piles.clear();scene.add(group);return group
+ }
+ // The same, a few milliseconds of work a frame, for a street that rises while the player walks.
+ async raiseSlowly(scene,{cast=true}={}){
   const group=new T.Group()
-  for(const q of this.piles.values()){
-   const g=new T.BufferGeometry(),n=q.p.length/3
-   g.setAttribute('position',new T.Float32BufferAttribute(q.p,3))
-   g.setAttribute('normal',new T.BufferAttribute(Int8Array.from(q.n,v=>Math.round(v*127)),3,true))
-   g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2))
-   g.setAttribute('color',new T.Float32BufferAttribute(q.c,3))
-   const Kind=n>65535?Uint32Array:Uint16Array,span=s=>{let r=0;for(const k of s.full)r=max(r,hypot(q.p[k*3]-s.x,q.p[k*3+2]-s.z));return r},spots=[...q.spots.values()].map(s=>({...s,r:span(s),full:Kind.from(s.full),light:Kind.from(s.light),bare:Kind.from(s.bare),now:null})),room=spots.reduce((a,s)=>a+max(s.full.length,s.light.length,s.bare.length),0)
-   const index=new T.BufferAttribute(new Kind(room),1);index.setUsage(T.DynamicDrawUsage);g.setIndex(index)
-   g.computeBoundingSphere()
-   const m=new T.Mesh(g,this.kit.materials.get(q.m));m.name=q.m;m.matrixAutoUpdate=false
-   if(cast)m.layers.enable(CASTER)
-   m.userData.spots=spots;fill(m,s=>s.full)
-   group.add(m)
-  }
+  for(const q of this.piles.values()){await breath();group.add(this.mesh(q,cast))}
   this.piles.clear();scene.add(group);return group
  }
 }
@@ -188,10 +223,11 @@ export function thin(group,camera,level=1){
  u.last={x:at.x,z:at.z,dx:f.x,dz:f.z,level}
  // Weak phones draw no shadows here, so what is off to the side can go too, with room to turn.
  const side=level?-1:Math.cos(min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)+.36))
- const reach=[14,36,60][level],near=[6,15,30][level],close=[4,9,18][level]
+ const reach=[14,31,60][level],near=[6,13,30][level],close=[4,9,18][level]
  for(const m of group.children)if(m.userData.spots)fill(m,s=>{
   const x=s.x-at.x,z=s.z-at.z,d=hypot(x,z);if(d>26&&x*f.x+z*f.z<-d*.1||!level&&d>s.r+4&&x*f.x+z*f.z<d*side-s.r-2)return null
-  if(!level&&!s.fine&&d>13)return s.bare
+  // In the next town over, only the outline is left to see.
+  if(!s.fine&&d>[13,95,95][level])return s.bare
   return s.fine?d<close?s.full:d<reach?s.light:null:d<near?s.full:s.light})
 }
 // Many copies of a few plants. Near ones are drawn in full and far ones light.

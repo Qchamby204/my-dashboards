@@ -70,6 +70,7 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Lowest-setting shapes | `thrift.js` joins close corners into a cheaper copy at load. Call `lighten(mesh,on)` and only turn it on when `budget.detail(quality)` is 0. Never use it nearer than about 9 metres |
 | How dungeons look | `crypts.js`: colours, props and one great sight for each. `vault.js` lays the stone and bakes the lamplight. Drawn after `cellar.js` and `delve.js` build, so walls you bump into stay in those two. Far stone loses its bevels in `settle` |
 | How each town looks: one file per region, each with its landmark | `hamlet.js` (Sunvale), `copperwood.js`, `frostmere.js`, `starfall.js`, `goldsteppe.js`, `thornwild.js`, `emberhold.js` (Ashen Rift), `dawnspire.js`; shared shapes in `carve.js`, merging and distance detail in `joiner.js`. Colliders stay in `towns.js`, where the old pieces are what shows until the model loads |
+| Generated houses, inns, street furniture and town landmarks | `wares.js`: which model stands where, cloth dyes, night glow and distance steps. Pack new ones with `tools/pack.mjs` |
 | The Root Cellar and the Cairnmaw encounter | `cellar.js`, built with `mason.js` |
 | XP curve, names and story text, inventory, sets, stats | `lore.js`, `gear.js`, `gear.css` |
 | Class kits: resources, abilities, techniques, talents | `classes.js` holds the data, `kit.js` runs it, `classes.css` draws it |

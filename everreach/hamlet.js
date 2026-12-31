@@ -4,10 +4,11 @@
 // quest marks and a plain version that shows until these files arrive.
 import * as T from './three.js'
 import {request} from './sculpt.js'
-import {lightShader} from './light.js'
+import {monument,abodes} from './wares.js'
+import {lightShader,carveRelief} from './light.js'
 import {paving} from './sunvale.js'
 import {CASTER} from './sun.js'
-import {Joiner,Grove,thin,openKit,dressMaterial,breeze} from './joiner.js'
+import {Joiner,Grove,thin,openKit,dressMaterial,breeze,breath,unveil} from './joiner.js'
 const {PI,sin,cos,max,min,abs,hypot,floor}=Math,TAU=PI*2
 export const TOWN='models/town.glb?v=9773ac8e2f0d'
 export const WILD='models/wild.glb?v=c3a79f598951'
@@ -76,27 +77,15 @@ function lantern(j,h,x,z,a,lamps,s=1.2){
 }
 export function glow(j,x,y,z,r){j.lathe('Flame',x,y-r,z,[[0,0],[r*.4,r],[r*1.8,r],[r*2.4,0]],{sides:6})}
 
-function town(j,h,lamps){
+function town(j,h,lamps,home){
  const [CX,CZ]=[-270,90],at=(u,v)=>[CX+u,CZ+v]
- // Six homes around the square. Each has its own shape, colour and work.
- const homes=[
-  [-15.5,11.5,2.07,{W:6,D:6,wall:'#ffe9c2',shutter:'#5f97c4',door:1}],
-  [16,12.6,-2.08,{W:6,D:4,ridge:'x',wall:'#ffdcb4',shutter:'#c9604a',leaf:'Door_1_Round',chimney:[1,0]}],
-  [-20.5,-8.5,1.3,{W:4,D:6,floors:2,stone:0,wall:'#ffe3d0',shutter:'#6fae7c',leaf:'Door_1_Round'}],
-  [22.5,-9.2,-1.1,{W:6,D:6,floors:3,stone:1,wall:'#e9f0ff',shutter:'#5f97c4',door:2,chimney:[-1,-1]}],
-  [17,27,-2.35,{W:6,D:8,floors:3,stone:1,s:1.1,wall:'#fff0d0',shutter:'#4f9a6a',door:1,leaf:'Door_8_Round'}],
-  [-16.8,25.6,2.35,{W:6,D:6,floors:2,stone:2,wall:'#f3e2c6',shutter:'#b05a3c',door:0,chimney:[1,1]}]
- ]
- for(const [u,v,a,o] of homes){
-  const [x,z]=at(u,v);house(j,h,x,z,a,o);const f=o.D/2*(o.s||1.12),w=o.W/2*(o.s||1.12)
-  const door=(-o.W/2+1+(o.door||0)*2)*(o.s||1.12)
-  stack(j,h,x,z,a,[['Stairs_Exterior_Straight_Center',door,f+.62,0,{s:[.8,.42,.72],y:-.18}],['Barrel',w-.5,f+.5,.4,{s:1.1}],['Crate_Wooden',w-1.4,f+.6,.2,{s:.8}],['Vase_2',door+(door>0?-1.25:1.25),f+.55,0,{s:1.1}],
-   ['Bench',-w-.45,-.4,PI/2],['Barrel',-w-.5,-1.9,1.4,{s:1.1}],['Prop_Crate',w+.6,-1.3,.3,{s:.85}],['Bag',w+.55,-.2,.7,{s:1.1}]])
-  j.frame(x,h(x,z),z,a,o.s||1.12);j.put('Lantern_Wall',door/(o.s||1.12)+.98,1.75,o.D/2+.1,0,{s:.9});glow(j,door/(o.s||1.12)+.98,2.03,o.D/2+.95,.1)
+ // Five homes and the inn around the square: east, south, the way each faces and its size.
+ for(const [u,v,a,q] of [[-15.5,11.5,2.07,1],[16,12.6,-2.08,.82],[-20.5,-8.5,1.3,.82],[22.5,-9.2,-1.1,1.04],[17,27,-2.35,.84],[-16.8,25.6,2.35,.96]]){
+  const [x,z]=at(u,v),f=4.2*q,w=3.6*q;home(x,z,a,q)
+  stack(j,h,x,z,a,[['Barrel',w-.4,f+.5,.4,{s:1.1}],['Crate_Wooden',w-1.3,f+.6,.2,{s:.8}],['Vase_2',-1.9,f+.55,0,{s:1.1}],['Bench',-w-.75,-.4,PI/2],['Barrel',-w-.8,-1.9,1.4,{s:1.1}],['Prop_Crate',w+.9,-1.3,.3,{s:.85}],['Bag',w+.85,-.2,.7,{s:1.1}]])
  }
- // The inn hangs a banner and sets tables outside. The smith works beside the forge.
- {const [x,z]=at(17,27),a=-2.35;j.frame(x,h(x,z),z,a,1.1);j.put('Sun',0,10.9,4.6,0,{s:.7});j.put('Banner_1',2.2,4.6,4.05,-PI/2,{s:1.35});for(let i=0;i<3;i++)j.put('Balcony_Cross_Straight',-2+i*2,6.05,3.12,0);
-  stack(j,h,x,z,a,[['Table_Large',-1.6,6.3,.2],['Bench',-1.6,7.1,.2],['Bench',-1.5,5.5,.2],['Barrel_Apples',3.2,5.1,0,{s:1.1}]])}
+ // The inn sets tables outside. The smith works beside the forge.
+ {const [x,z]=at(17,27);stack(j,h,x,z,-2.35,[['Table_Large',-1.6,6.3,.2],['Bench',-1.6,7.1,.2],['Bench',-1.5,5.5,.2],['Barrel_Apples',3.2,5.4,0,{s:1.1}]])}
  {const [x,z]=at(-11.2,24.2);stack(j,h,x,z,.6,[['Anvil_Log',0,0,.4,{s:1.15}],['Whetstone',-1.5,-.7,.7,{s:1.1}],['WeaponStand',-2.2,.9,1.8,{s:1.1}],['Workbench',-1.1,-2.1,.1],['Cauldron',.9,-1.4,0]])}
  cellar(j,h,...at(-46,-45));mill(j,h,...at(-31,13));dovecote(j,h,...at(-6.4,-18));
  post(j,h,...at(12,-30),lamps);gate(j,h,CX+2.8,CZ+35);square(j,h,CX,CZ)
@@ -286,37 +275,55 @@ function pave(kit,h,road){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('paved',new T.Float32BufferAttribute(c,1));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere()
  const m=new T.MeshStandardMaterial({roughness:.86,metalness:0,envMapIntensity:.6,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
  m.onBeforeCompile=s=>{
-  lightShader(s,'0.')
+  lightShader(s,'0.');carveRelief(s,'float h0=tall,d1=dFdx(tall),d2=dFdy(tall);',1.5)
   Object.assign(s.uniforms,{setts:{value:kit.materials.get('UnevenBrick').map},rings:{value:kit.materials.get('Brick').map}})
-  s.vertexShader='attribute float paved;varying float vPaved;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;')
-  s.fragmentShader='varying float vPaved;varying vec2 vLay;uniform sampler2D setts,rings;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.vertexShader='attribute float paved;varying float vPaved,vShade;varying vec2 vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPaved=paved;vLay=position.xz;vShade=.84+.28*fract(sin(dot(vLay,vec2(12.98,78.2)))*437.5);')
+  s.fragmentShader='varying float vPaved,vShade;varying vec2 vLay;uniform sampler2D setts,rings;float tall;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    vec2 lay=vLay/3.1,from=vLay-vec2(-270.,90.);float r=length(from),turn=atan(from.x,from.y)*.15915494+.5;
+   float plaza=1.-smoothstep(10.2,10.35,r);
    vec3 stone=texture2D(setts,lay).rgb;
    float gap=smoothstep(.16,.34,dot(stone,vec3(.3,.5,.2)));
    vec3 tone=mix(vec3(1.62,1.36,1.02),vec3(1.24,1.24,1.22),.5+.5*sin(vLay.x*.31+sin(vLay.y*.23)*2.));
-   float plaza=1.-smoothstep(10.2,10.35,r);
    if(plaza>0.){
     float band=floor(r/2.6),count=max(1.,floor(6.2832*(band+.5)+.5));
-    vec3 ring=textureGrad(rings,vec2(turn*count,r/2.6),dFdx(vLay)/2.6,dFdy(vLay)/2.6).rgb;
+    vec3 ring=texture2D(rings,vec2(turn*count,r/2.6)).rgb;
+    // The pattern jumps between rows and where the circle closes. A joint hides both, and is far cheaper than exact slopes.
+    float fine=fwidth(r)*1.5+.01,row=fract(r/2.6);ring*=.42+.58*smoothstep(.0,1.,min(min(row,1.-row)*2.6,min(turn,1.-turn)*6.2832*r)/fine);
     float ray=abs(fract(turn*8.)-.5)*6.2832*r/8.,edge=smoothstep(.0,.06,.95*(1.-r/11.)+.12-ray)*step(2.6,r);
     float rim=smoothstep(.06,0.,abs(r-9.1)-.42)+smoothstep(.06,0.,abs(r-2.95)-.35);
     vec3 dye=mix(vec3(1.66,1.44,1.14),vec3(2.15,1.42,.55),edge);dye=mix(dye,vec3(.78,1.12,1.75),min(1.,rim));
     stone=mix(stone*tone,ring*dye,plaza);gap=mix(gap,smoothstep(.12,.3,dot(ring,vec3(.3,.5,.2))),plaza);
    }else stone*=tone;
-   float worn=.9+.14*sin(vLay.x*.9+vLay.y*.4)*sin(vLay.y*.7-vLay.x*.3);
+   tall=dot(stone,vec3(.3,.55,.15))*.62;
+   // Each stone has its own shade, the joints are deep, and feet have polished the middle of the way.
+   stone*=vShade;stone=mix(stone*vec3(.50,.43,.40),stone,smoothstep(0.,.8,gap));
+   float trod=smoothstep(.35,1.,vPaved);stone=mix(stone*vec3(.70,.80,.58),stone,.35+.65*trod);
+   float worn=.80+.16*sin(vLay.x*.9+vLay.y*.4)*sin(vLay.y*.7-vLay.x*.3);
    diffuseColor.rgb=stone*worn;
-   diffuseColor.a=smoothstep(0.,.16,vPaved*1.12-(1.-gap)*.62-.1);
+   float whole=vPaved>.9?1.:smoothstep(.2,.42,dot(textureLod(setts,lay,4.).rgb,vec3(.3,.5,.2)));
+   diffuseColor.a=smoothstep(0.,.42,vPaved*1.12-(1.-whole)*.5-.1);
    if(diffuseColor.a<.01)discard;`)
  }
- m.customProgramCacheKey=()=>'setts'
+ m.customProgramCacheKey=()=>'setts6'
  const mesh=new T.Mesh(g,m);mesh.name='Paving';mesh.renderOrder=-1;return mesh
 }
 
 // Two materials and one ornament the kit does not have: gilding, lamp flame and the eight-rayed sun of Sunvale.
 export function forge(kit){
  // Windows are dim by day and burn gold after dark.
- const glass=kit.materials.get('WindowGlass'),was=glass.onBeforeCompile
- glass.onBeforeCompile=(s,r)=>{was.call(glass,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=.45+2.6*nightGlow;')}
+ // The towns share one kit, so the glass is leaded once.
+ const glass=kit.materials.get('WindowGlass'),was=glass.onBeforeCompile,old=glass.customProgramCacheKey
+ if(!glass.userData.leaded){glass.userData.leaded=true
+ glass.onBeforeCompile=(s,r)=>{was.call(glass,s,r);
+  s.vertexShader='varying vec3 vPane,vOut;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPane=position;vOut=normal;')
+  // Leaded panes: sky in the glass, a warm room behind it, and lead lines between.
+  s.fragmentShader='varying vec3 vPane,vOut;float lead;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 across=normalize(vOut.xz+1e-4);vec2 q=vec2(dot(vPane.xz,vec2(-across.y,across.x)),vPane.y)*vec2(2.7,2.1),cell=floor(vec2(q.x+q.y,q.x-q.y)),f=abs(fract(vec2(q.x+q.y,q.x-q.y))-.5);
+   float w=fwidth(q.x)+fwidth(q.y);lead=smoothstep(.5-.05-w,.5-.02,max(f.x,f.y))*(1.-smoothstep(.25,.6,w));
+   float tilt=fract(sin(dot(cell,vec2(12.7,78.2)))*437.5),band=smoothstep(.3,.7,fract(q.x*.21+q.y*.16));
+   if(abs(vOut.y)>.7)lead=0.;else diffuseColor.rgb=mix(mix(vec3(.035,.075,.13),vec3(.20,.38,.52),band*.65+.35*tilt),vec3(.03,.025,.03),lead*.85);`)
+  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=(.10+.16*fract(sin(dot(floor(vPane.xz*.3),vec2(3.1,7.7)))*91.7)+2.8*nightGlow)*(1.-lead*.85);')}
+ glass.roughness=.22;glass.envMapIntensity=1.2;glass.customProgramCacheKey=()=>old.call(glass)+'|leaded'}
  const gold=new T.MeshStandardMaterial({color:0xffb62e,name:'Gold',emissive:0x3a1c00}),flame=new T.MeshStandardMaterial({color:0xffb347,name:'Flame',emissive:0xff8a1c,emissiveIntensity:1.5})
  for(const m of [gold,flame]){m.onBeforeCompile=s=>lightShader(s,m===flame?'1.':'0.');m.customProgramCacheKey=()=>'forged'+m.name;dressMaterial(m);kit.materials.set(m.name,m)}
  gold.metalness=.62;gold.roughness=.36;gold.envMapIntensity=1.1
@@ -328,24 +335,43 @@ export function forge(kit){
  for(const [name,list] of [['Sun',pieces],['Plume',[plume]]])kit.parts.set(name,list.map(g=>{const q=g.index?g.toNonIndexed():g,n=q.attributes.position.count;return {p:q.attributes.position.array,n:q.attributes.normal.array,u:new Float32Array(n*2),c:null,i:Uint16Array.from({length:n},(_,i)=>i),m:'Gold'}}))
 }
 
+// The great trees are a small tree made large, and so were their leaves. Repaint the leaf picture with sprays of
+// small ones inside the old outline, shaded leaves under sunlit ones, so a finer crown costs no more to draw.
+function greatTree(kit){
+ const from=kit.materials.get('Leaves_TwistedTree'),pic=from.map.image,n=1024,make=k=>{const c=document.createElement('canvas');c.width=c.height=k;return c}
+ const small=make(64),s=small.getContext('2d',{willReadFrequently:true});s.filter='blur(1.5px)';s.drawImage(pic,0,0,64,64)
+ const body=s.getImageData(0,0,64,64).data,big=make(n),g=big.getContext('2d');let seed=7
+ const luck=()=>(seed=seed*16807%2147483647)/2147483647
+ // A clear pixel still lends its colour to its neighbours, so the ground is leaf coloured and all but clear.
+ g.fillStyle='rgba(150,122,84,.01)';g.fillRect(0,0,n,n)
+ for(let i=0;i<1500;i++){
+  const x=luck(),y=luck(),lit=i>620,r=n*(.013+.007*luck()),a=luck()*TAU,k=luck();if(body[((y*64|0)*64+(x*64|0))*4+3]<(lit?120:70))continue
+  const tone=lit?[222+33*k,206+49*k,158+70*k]:[150+34*k,126+30*k,92+24*k]
+  g.save();g.translate(x*n,y*n);g.rotate(a);g.fillStyle='rgb('+tone.map(v=>v|0)+')';g.beginPath();g.moveTo(-r*1.5,0);g.quadraticCurveTo(0,-r*1.25,r*1.5,0);g.quadraticCurveTo(0,r*1.25,-r*1.5,0);g.fill();g.restore()
+ }
+ const map=new T.CanvasTexture(big);map.colorSpace=T.SRGBColorSpace;map.flipY=from.map.flipY;map.wrapS=from.map.wrapS;map.wrapT=from.map.wrapT;map.anisotropy=from.map.anisotropy
+ const m=from.clone();m.userData={};m.name='Leaves_Great';m.map=map;m.onBeforeCompile=t=>lightShader(t,'0.');m.customProgramCacheKey=()=>'great';dressMaterial(m,{leaf:.045});m.alphaTest=.36;kit.materials.set(m.name,m)
+ for(const v of ['','_far'])for(const t of ['_1','_3'])kit.parts.set('Great'+t+v,kit.parts.get('TwistedTree'+t+v).map(o=>o.m==='Leaves_TwistedTree'?{...o,m:m.name}:o))
+}
+
 // planted: the trees, bushes and stones that world.js sowed, as [kind, x, z, size].
 export async function raiseSunvale(scene,{height,road,planted}){
- const [a,b]=await Promise.all([request(TOWN),request(WILD)])
- if(!a||!b)return null
- const kit=openKit(a),wild=openKit(b),group=new T.Group();group.name='Sunvale'
+ const group=new T.Group(),[a,b,home]=await Promise.all([request(TOWN),request(WILD),abodes(group,height,'sunvale',0)])
+ if(!a||!b||!home)return null
+ await breath();const kit=openKit(a),wild=openKit(b);group.name='Sunvale'
  for(const m of kit.materials.values())dressMaterial(m,{leaf:m.name==='Banner'?.03:0})
  for(const m of ['Trim_Metal','MetalOrnaments'])if(kit.materials.has(m)){kit.materials.get(m).metalness=.35;kit.materials.get(m).roughness=.5}
  for(const m of wild.materials.values())dressMaterial(m,{leaf:/^Leaves_|^Leaf/.test(m.name)?.045:/^Leaves|^Flower/.test(m.name)?.1:0})
- forge(kit);
- const j=new Joiner(kit,height);town(j,height,[]);const street=j.raise(group);group.add(pave(kit,height,road))
- const spots=[],greens=['#83c92c','#9ad436','#69b52f','#b4dc3c','#88c832'],golds=['#ffc21f','#ffa01c','#ffd23a','#ff8a26']
+ await breath();forge(kit);await breath();greatTree(wild)
+ const j=new Joiner(kit,height);await breath();town(j,height,[],home);await breath();const street=await j.raiseSlowly(group);await breath();group.add(pave(kit,height,road))
+ const spots=[],greens=['#5fa52e','#76b23a','#4a9038','#93b640','#66a236'],golds=['#f5ae1c','#f08e1a','#f7be34','#ee7a22']
  // Stones banked over the cellar, with the oak standing on them.
- {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'TwistedTree_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
+ {const x=-316,z=45,y=height(x,z+2);spots.push({kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)-1.2,turn:.9,size:3.5,vast:true,tone:new T.Color('#ffb81c')},{kind:'Great_1',x:GIANT[0],z:GIANT[1],y:height(...GIANT)+1.5,turn:3.3,size:3.2,vast:true,tone:new T.Color('#ffa41a')},{kind:'TwistedTree_1',x:x+.6,z:z-3.4,y:y+2.4,turn:.6,size:1.12,tone:new T.Color('#ffb81e')})
   for(const [a,b,u,s,t] of [[-3.2,-2.6,-.4,1.5,0],[3.3,-2.8,-.4,1.6,2],[0,-3.2,.4,1.9,1],[-1.5,-5.6,-.4,1.8,3],[2.4,-6,-.5,1.7,4],[5.6,-2,-.8,1,5],[-5.7,-2.2,-.8,1,1.4]])spots.push({kind:'Rock_Medium_'+(1+(t*3|0)%3),x:x+a,z:z+b,y:y+u,turn:t,size:[s*1.05,s*1.15,s],rx:0,rz:0})}
  for(const [n,[kind,x,z,s]] of planted.entries()){
   if(kind==='bloom'&&n%12||kind!=='bloom'&&hypot(x-GIANT[0],z-GIANT[1])<13)continue
   const q={x,z,turn:range(0,TAU),y:height(x,z)-.12,tone:new T.Color(pick(greens))}
-  if(kind==='great')Object.assign(q,{kind:pick(['TwistedTree_1','TwistedTree_3']),size:s*.74,tone:new T.Color(pick(golds))})
+  if(kind==='great')Object.assign(q,{kind:pick(['Great_1','Great_3']),size:s*.74,tone:new T.Color(pick(golds))})
   else if(kind==='tree')rnd()<.16?Object.assign(q,{kind:'TwistedTree_3',size:s*.42,tone:new T.Color(pick(golds))}):Object.assign(q,{kind:pick(['CommonTree_1','CommonTree_2','CommonTree_3','CommonTree_5']),size:s*range(1.05,1.3)})
   else if(kind==='fir')Object.assign(q,{kind:pick(['Pine_2','Pine_4','Pine_5']),size:s*1.2,tone:new T.Color(pick(['#5c9a4a','#4f8f55','#6ba648']))})
   else if(kind==='bloom')Object.assign(q,{kind:'Flower_4_Group',size:s*.46,reach:58,y:height(x,z)-.03,tone:null})
@@ -353,6 +379,6 @@ export async function raiseSunvale(scene,{height,road,planted}){
   else{const k=s*range(.55,.8);Object.assign(q,{kind:'Rock_Medium_'+(1+floor(rnd()*3)),size:[k*range(.9,1.2),k*range(.8,1.25),k],y:height(x,z)-.18*s,rx:range(-.12,.12),rz:range(-.12,.12)})}
   spots.push(q)
  }
- const grove=new Grove(wild,group,spots);scene.add(group)
+ await breath();const grove=new Grove(wild,group,spots);await monument(group,(x,z)=>height(x,z)+.62,'sunvale',-270,82.6,0,.97);await unveil(scene,group)
  return {group,grove,tick(time,camera,level){breeze.value=time;grove.sort(camera,level);thin(street,camera,level)}}
 }
