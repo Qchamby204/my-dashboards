@@ -138,7 +138,7 @@
 <title>Everreach · Shards of Dawn</title>
 <link rel="stylesheet" href="style.css?v=415d6d76b523">
 <link rel="stylesheet" href="gear.css?v=e2cf53a21825">
-<link rel="stylesheet" href="royal.css?v=348fc8e5a142">
+<link rel="stylesheet" href="royal.css?v=75804142af6b">
 <link rel="stylesheet" href="classes.css?v=2720678a11f8">
 <link rel="stylesheet" href="vale.css?v=584d3bde1eed">
 <link rel="stylesheet" href="activities.css?v=a690c33914c4">
@@ -157,6 +157,7 @@
 <div id="event" hidden><i></i><b></b><span></span></div>
 <div id="stick"><span></span><i></i></div>
 <div id="combat"></div>
+<button id="spread" data-act="spread" aria-label="Show every skill" hidden><i></i><i></i><i></i></button>
 <button id="dodge" data-act="dodge" aria-label="Roll" title="Roll"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 20a9.5 9.5 0 1 1 5 6.3M12 26.300l-1.700-6M12 26.300l6-1.200" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.800" fill="currentColor"/></svg></button>
 <button id="use" data-act="use" hidden></button>
 <div id="xp"><i></i><span></span></div>
@@ -185,5 +186,5 @@
 <script>
 window.addEventListener("error",function(e){if(!e.message)return;const el=document.getElementById('error');el.hidden=false;el.textContent=e.message+' · '+(e.filename||'').split('/').pop()+' '+e.lineno;el.onclick=()=>el.hidden=true})
 </script>
-<script type="module" src="main.js?v=ab4585dd88eb"></script>
+<script type="module" src="main.js?v=0df44b19d26d"></script>
 </body></html>

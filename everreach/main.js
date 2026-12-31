@@ -41,7 +41,7 @@ import {paintGround,ringMark} from './decals.js'
 import {drawArms,tickArms} from './arms.js'
 import * as T from './three.js'
 import {tend,warm} from './sculpt.js'
-import {Quiet,partyOpen,needy} from './quiet.js'
+import {Quiet,partyOpen,needy,tucked} from './quiet.js'
 import {castSun,gradeColour,casts} from './sun.js'
 import {skyMood,relief} from './light.js'
 import {Grass} from './grass.js'
@@ -1537,7 +1537,7 @@ function drawResource(){
 let partyText=''
 // Which cards are open and which have folded into a badge.
 const quiet=new Quiet(),shut='<em data-fold aria-label="Hide" role="button">×</em>'
-let askedParty=0
+let askedParty=0,askedSkills=0
 // The left column stacks from the objective down, so no card ever covers another.
 let taskBox=null
 function stackCards(){
@@ -1635,7 +1635,7 @@ function uiTick(){
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
- $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
+ $('#play').classList.toggle('quiet',held());$('#play').classList.toggle('battle',t<aggro&&!!target?.enemy);$('#play').classList.toggle('letter',!!run?.crawl?.cine?.letter)
  const want=e=>dist(e,p)+(e.paws?4:e.folk?1.6:0)-(e===obj?.[2]?4:0)
  looting=run?run.crawl?.use()||null:near.filter(e=>e.poi&&!e.dead&&!e.mute&&!e.duty&&dist(p,e)<4.8&&usable(p,e,!!target||t<aggro)).sort((a,b)=>want(a)-want(b))[0]
  if(!run)looting=requestUse(p,entities,()=>openPanel('Requests'))||bondUse(p,entities,()=>openPanel('Bonds'))||looting
@@ -1654,6 +1654,7 @@ function uiTick(){
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
  roller.classList.toggle('resting',rest>0);roller.style.setProperty('--angle',rest*360+'deg')
+ let hiding=false
  $('#combat').childNodes.forEach((b,k)=>{
   let x=p.level<unlock[k]?'Lv '+unlock[k]:cooldown[k]>t?Math.ceil(cooldown[k]-t)+'':''
   if(b.firstChild.textContent!==x)b.firstChild.textContent=x
@@ -1664,8 +1665,11 @@ function uiTick(){
   b.classList.toggle('cooling',remain>0)
   b.classList.toggle('lit',(k===0&&!!target)||k===queued&&k>0||k===6&&!!warning&&warning===target&&warning.pattern!==2&&fight.ready(6))
   b.classList.toggle('poor',k>0&&!lock&&!remain&&!fight.canPay(k))
+  const away=tucked(k,{all:opts.spread||t<askedSkills,health:p.hp/st.maxHp,breakable:!!warning&&warning===target&&warning.pattern!==2,fight:t<aggro&&!!target?.enemy,ready:!lock&&!remain,chosen:k===queued})
+  b.classList.toggle('tucked',away);if(away&&!b.hidden)hiding=true
   b.classList.toggle('primed',k>0&&!lock&&!remain&&(fight.isFree(k)||!!fight.boost[k]||k===5&&fight.full&&!!fight.skill(5).all))
  })
+ display('spread',hiding)
 }
 function guideTick(){
  if(offer&&(t>offerUntil||!p.inventory.includes(offer)))offer=null
@@ -2114,6 +2118,7 @@ doc.addEventListener('click',e=>{
   case 'clear':select(null);break
   case 'skill':cast(+n);break
   case 'answer':answer(n);break
+  case 'spread':askedSkills=t+8;uiTick();break
   case 'dodge':if(!e.detail)dodge();break // Touch and mouse rolled on the way down.
   case 'courier':resumeStory(p);save();closePanel();break
   case 'companions':{

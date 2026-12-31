@@ -264,17 +264,8 @@ body{-webkit-touch-callout:none}
 /* Left-handed play swaps the thumbs. */
 .lefty #stick{left:auto;right:calc(var(--R) + 14px)}
 .lefty #combat{right:auto;left:var(--L)}
-.lefty .ability:nth-child(n){right:auto}
-.lefty .ability:nth-child(1){left:calc(var(--ab)*.16)}
-.lefty .ability:nth-child(2){left:calc(var(--ab)*1.76)}
-.lefty .ability:nth-child(3){left:calc(var(--ab)*1.35)}
-.lefty .ability:nth-child(4){left:calc(var(--ab)*.12)}
-.lefty .ability:nth-child(5){left:calc(var(--ab)*3.01)}
 .lefty #coach.at-move{left:auto;right:calc(var(--R) + 6px)}
 .lefty #coach.at-attack,.lefty #coach.at-skill{right:auto;left:var(--L)}
-.lefty .ability:nth-child(6){left:calc(var(--ab)*2.45)}
-.lefty .ability:nth-child(7){left:calc(var(--ab)*2.02)}
-.lefty .ability:nth-child(8){left:calc(var(--ab)*.95)}
 /* Large text and buttons. */
 .large #hud{--ab:clamp(50px,14vh,88px)}
 .large #objective,.large #objective b,.large .unitInfo>b,.large #target b{font-size:16px}
@@ -321,10 +312,40 @@ body{-webkit-touch-callout:none}
 #xp span{transition:opacity .4s}#xp.still span{opacity:0}
 
 /* Talk, Examine and Gather stand beside the skills, under the thumb and clear of the hero. */
-#play #use{left:auto;translate:none;right:calc(var(--R) + var(--ab)*4.75);bottom:calc(var(--B) + 14px);max-width:clamp(96px,17vw,170px);padding:8px 12px;font-size:14px;text-wrap:balance}
-.lefty #play #use{right:auto;left:calc(var(--L) + var(--ab)*4.75)}
+#play #use{left:auto;translate:none;right:calc(var(--R) + var(--ab)*5.1);bottom:calc(var(--B) + 14px);max-width:clamp(96px,17vw,170px);padding:8px 12px;font-size:14px;text-wrap:balance}
+.lefty #play #use{right:auto;left:calc(var(--L) + var(--ab)*5.1)}
 @media(orientation:portrait){
- #play #use{right:var(--R);bottom:calc(var(--B) + var(--ab)*3.75 + 14px);max-width:min(36vw,180px)}
+ #play #use{right:var(--R);bottom:calc(var(--B) + 20px + var(--ab)*3.86);max-width:min(36vw,180px)}
  .lefty #play #use{left:var(--L)}
  #play:has(#use:not([hidden])) #coach:is(.at-attack,.at-skill){bottom:calc(var(--B) + var(--ab)*3.75 + 74px)}
+}
+
+/* The skill fan. Attack sits in the corner, the three you use all the time curl round it, and the
+   rest stand behind them. --x and --y are the distance from the corner, --s the size, all in --ab. */
+#combat .ability{--s:1.02;width:calc(var(--ab)*var(--s));height:calc(var(--ab)*var(--s));right:calc(var(--ab)*var(--x));bottom:calc(var(--ab)*var(--y));transition:opacity .18s,scale .18s,visibility .18s}
+#combat .ability:nth-child(1){--s:1.7;--x:.13;--y:.13}
+#combat .ability:nth-child(2){--s:1.2;--x:2.42;--y:.29}
+#combat .ability:nth-child(3){--s:1.2;--x:1.93;--y:1.69}
+#combat .ability:nth-child(6){--s:1.2;--x:.73;--y:2.4}
+#combat .ability:nth-child(4){--x:3.5;--y:1.78}
+#combat .ability:nth-child(5){--x:2.78;--y:3.04}
+#combat .ability:nth-child(7){--x:1.64;--y:3.71}
+#combat .ability:nth-child(8){--x:.33;--y:3.93}
+#combat .ability.tucked{opacity:0;scale:.6;visibility:hidden}
+#play #dodge{--x:3.93;--y:.36;width:var(--ab);height:var(--ab);right:calc(var(--R) + var(--ab)*var(--x));bottom:calc(var(--B) + 20px + var(--ab)*var(--y))}
+#spread{--x:-.04;--y:1.98;position:absolute;right:calc(var(--R) + var(--ab)*var(--x));bottom:calc(var(--B) + 20px + var(--ab)*var(--y));width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #c9a75f;background:#0a1828cc;display:flex;align-items:center;justify-content:center;gap:2.5px;touch-action:manipulation}
+#spread[hidden]{display:none}
+#spread i{width:3.5px;height:3.5px;border-radius:50%;background:#ffe3a3}
+#spread:after{content:'';position:absolute;inset:-7px -4px -7px -9px}
+.lefty #combat .ability{right:auto;left:calc(var(--ab)*var(--x))}
+.lefty #play #dodge,.lefty #spread{right:auto;left:calc(var(--L) + var(--ab)*var(--x))}
+.calm #combat .ability{transition:none}
+@media(max-height:540px) and (orientation:landscape){#play #dodge,#spread{bottom:calc(var(--B) + 15px + var(--ab)*var(--y))}}
+#coach:is(.at-attack,.at-skill){bottom:calc(var(--B) + var(--ab)*5.05 + 24px)}
+@media(orientation:portrait){#play:has(#use:not([hidden])) #coach:is(.at-attack,.at-skill){bottom:calc(var(--B) + var(--ab)*5.05 + 24px)}}
+/* The back row comes out in a fight, so Talk and Gather move over the stick until it ends. */
+@media(orientation:portrait){
+ #play.battle #use{right:auto;left:var(--L);bottom:calc(var(--B) + 136px)}
+ .lefty #play.battle #use{left:auto;right:var(--R)}
+ .large #hud{--ab:min(49px,12.2vw)}
 }
