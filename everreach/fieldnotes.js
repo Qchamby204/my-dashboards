@@ -30,8 +30,8 @@ const mark=(done,title,note)=>'<li class="'+(done?'seen':'')+'"><b>'+title+'</b>
 export function notesHTML(p,here){
  const order=[here,...land.map((_,i)=>i).filter(i=>i!==here)]
  return '<div class="flow notes"><div><h2>Field notes</h2><p>'+noticed(p)+' of '+everything+' noticed. Stand still a short way from an animal to write it down. It will bolt if you run at it. Finish a page for experience and gold.</p></div><div class="pages">'+order.map(i=>{
-  const c=tally(p,i),[[beast,about],[bird,song]]=sights[i],open=p.zones?.includes(i)??true
-  return '<section class="tile'+(finished(p,i)?' whole':'')+'"><b>'+land[i]+(finished(p,i)?' · Page finished':'')+'</b>'+(open?'<ul>'+
+  const c=tally(p,i),whole=p.pages?.includes(i)||finished(p,i),[[beast,about],[bird,song]]=sights[i],open=p.zones?.includes(i)??true
+  return '<section class="tile'+(whole?' whole':'')+'"><b>'+land[i]+(whole?' · Page finished':'')+'</b>'+(open?'<ul>'+
    mark(c.animal,c.animal?beast:'An animal in the fields',c.animal?about:'Look beyond the edge of town.')+mark(c.bird,c.bird?bird:'A flock on the ground',c.bird?song:'They feed by day, in fair weather.')+
    mark(c.pet,c.pet?pets[i].name:'A '+pets[i].kind+' in town',c.pet?'Greeted and approved of.':'Say hello.')+mark(c.met>=c.folk,'People · '+c.met+' of '+c.folk,c.met>=c.folk?'You know everyone here.':'Bards come out in the evening.')+
    mark(c.lantern,'Lantern night',c.lantern?'You sent one up.':'Be in town on a clear evening.')+mark(c.fire,c.fire?tales[i].name:'A fireside tale',c.fire?'Told by '+tales[i].who+'.':'Visit the road camp after dark.')+'</ul>':'<small>You have not been here yet.</small>')+'</section>'}).join('')+'</div></div>'

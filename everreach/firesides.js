@@ -1,10 +1,10 @@
 // After dark, travellers stop at the road camp in each region. One of them has a story worth hearing.
-import {allowed} from './world.js'
+import {allowed,height} from './world.js'
 import {makeHero} from './models.js'
 import {logs} from './props.js'
 const {sin,cos,atan2,hypot,random,floor,abs}=Math,any=a=>a[floor(random()*a.length)]
 // Where the flames are, measured from the camp's marker, and where people sit around them.
-export const hearth=[1.655,-.646],seats=[1.15,2.35,3.55].map(a=>[a,1.95])
+export const hearth=[1.655,-.646],seats=[.72,2.35,3.55].map(a=>[a,1.95])
 export const tales=[
  {who:'Old Perrin',cls:3,race:2,trade:'drover',name:'The dog who carried the mail',lines:[
   'Before Pell there was Annick, and before Annick there was a dog. No name. It turned up with the bag one winter, and the letters were dry.',
@@ -41,7 +41,7 @@ export const tales=[
   'The night it stopped, nobody woke. That was the horror of it. We all just stopped dreaming.',
   'But if you lie down on the bare rock, right here, and hold your breath, there is still a hammer. Very slow. One blow a night.',
   'My mother says it is only the mountain settling. My mother has never slept a night away from this camp.']},
- {who:'Lady Corisande',cls:1,race:0,trade:'warden',name:'The knight at the top of the stair',lines:[
+ {who:'Sir Aldous',cls:1,race:0,trade:'warden',name:'The knight at the top of the stair',lines:[
   'I have climbed to the last door four times. I have never knocked.',
   'The first time I was too tired. The second time, too frightened. The third time I heard someone on the other side, crying, very quietly.',
   'The fourth time I sat down with my back against the door and talked until morning. About bread, mostly.',
@@ -51,15 +51,20 @@ const mutters=[['Go on. What happened then?','You always stop there.'],['That is
 const unarmed=m=>{for(const l of m.userData.rig.limbs)if(l.weapon){l.weapon.traverse(o=>o.geometry?.dispose());l.weapon.removeFromParent();l.weapon=null}return m}
 const dark=h=>h>=19.4||h<5.4
 export class Fireside{
- constructor(world){this.w=world;this.now=null}
- clear(){this.now=null}
+ constructor(world){this.w=world;this.now=this.wood=null}
+ clear(){this.now=this.wood=null}
  step(dt){
   const {g}=this.w,{p}=g,h=g.hour(),wet=g.sky().rain>.35||g.sky().kind==='blizzard',time=g.time()
+  const camp=g.near().find(e=>e.poi==='camp')
+  // The logs stay out all day. Only the company changes.
+  if(this.wood&&hypot(p.x-this.wood.x,p.z-this.wood.z)>66){g.drop(this.wood);this.wood=null}
+  if(!this.wood&&camp){const e=this.wood=g.unit({x:camp.x+hearth[0],z:camp.z+hearth[1],i:camp.i,name:'',folk:'prop',far:62});Object.assign(e,{prop:true,poi:null,build:()=>logs(seats)})}
   if(this.now){
    const n=this.now,d=hypot(p.x-n.x,p.z-n.z)
    // At dawn they pack up and walk off. Nobody vanishes in front of the hero.
    if(!n.leaving&&(!dark(h)||wet)){n.leaving=time;this.w.say(n.crew[0],wet?'That is us rained off. Safe roads.':'There’s the sun. Safe roads, friend.',4);for(const e of n.crew){e.poi=null;e.use=null}}
-   if(d>62||n.leaving&&(d>34||time>n.leaving+26)){for(const e of n.crew)g.drop(e);this.now=null}
+   if(n.leaving){n.crew=n.crew.filter(e=>{if(hypot(e.x-p.x,e.z-p.z)<38&&time<n.leaving+45)return true;g.drop(e);return false});if(!n.crew.length)this.now=null}
+   else if(d>62){for(const e of n.crew)g.drop(e);this.now=null}
    else if(!n.leaving&&d<11&&g.calm()&&time>n.next&&(this.w.hushed??0)<time){
     if(n.reply){this.w.say(n.crew[2],n.reply,3.6);n.reply=null;n.next=time+17+random()*16}
     else{const [a,b]=any(mutters.filter(m=>m!==n.last))
@@ -69,19 +74,19 @@ export class Fireside{
    return
   }
   if(!dark(h)||wet||!g.calm())return
-  const camp=g.near().find(e=>e.poi==='camp');if(!camp)return
-  const d=hypot(camp.x-p.x,camp.z-p.z);if(d>46)return
-  this.gather(camp)
+  if(!camp)return
+  const d=hypot(camp.x-p.x,camp.z-p.z);if(d<=46)this.gather(camp,d<30)
  }
- gather(camp){
+ gather(camp,watched){
   const {g}=this.w,i=camp.i,[fx,fz]=[camp.x+hearth[0],camp.z+hearth[1]],tale=tales[i]
   const crew=seats.map(([a,r],k)=>{
    const e=g.unit({x:fx+sin(a)*r,z:fz+cos(a)*r,i,folk:'camper',name:k?'Traveller':tale.who,cls:k?3:tale.cls,race:k?(i*2+k*3)%9:tale.race,far:50})
-   Object.assign(e,{seat:true,fire:{x:fx,z:fz},yaw:a+Math.PI,lines:[],build:()=>unarmed(makeHero({race:e.race,trade:k?['drover','farmer'][k-1]:tale.trade,town:i}))})
+   Object.assign(e,{seat:true,fire:{x:fx,z:fz},yaw:a+Math.PI,by:g.time()+16,lines:[],build:()=>unarmed(makeHero({race:e.race,trade:k?['drover','farmer'][k-1]:tale.trade,town:i}))})
+   // Company that arrives while the hero is watching walks in from the road.
+   if(watched){e.seat=false;e.chair={x:e.x,z:e.z};const s=this.away(e,a,24);e.x=s.x;e.z=s.z}
    return e})
   const [first]=crew;first.poi='folk';first.verb='Listen to ';first.use=()=>this.tell(first)
-  const wood=g.unit({x:fx,z:fz,i,name:'',folk:'prop',far:50});Object.assign(wood,{prop:true,poi:null,build:()=>logs(seats)})
-  this.now={x:fx,z:fz,i,crew,next:g.time()+5};crew.push(wood)
+  this.now={x:fx,z:fz,i,crew,next:g.time()+(watched?18:5)}
  }
  tell(e){
   const {g}=this.w,{p}=g,i=e.i,tale=tales[i],done=()=>{
@@ -92,18 +97,26 @@ export class Fireside{
   }
   g.speak(e,{name:tale.who,face:null,lines:tale.lines,choices:[['Thank you for the story',()=>{}]]},done)
  }
+ // Open ground some way out from the fire, near the wanted direction.
+ away(e,a,far){for(let k=0;k<14;k++){const b=a+(k%2?1:-1)*k*.22,x=e.x+sin(b)*far,z=e.z+cos(b)*far;if(allowed(x,z))return {x,z}}return {x:e.x,z:e.z}}
  // Seated people only turn their heads. Afterwards they walk away from the fire.
  drive(e,dt){
-  const n=this.now;if(!n?.leaving)return false
+  const n=this.now
+  if(!n)return false
+  if(e.chair&&!n.leaving){
+   if(hypot(e.x-e.chair.x,e.z-e.chair.z)>.7&&this.w.g.time()<e.by&&this.w.walk(e,e.chair,2.6,dt,.6))return true
+   e.x=e.chair.x;e.z=e.chair.z;e.chair=null;e.seat=true
+  }
+  if(!n.leaving)return false
   e.seat=false
-  if(!e.off){const a=atan2(e.x-n.x,e.z-n.z);for(let k=0;k<12&&!e.off;k++){const b=a+(k%2?1:-1)*k*.3,x=e.x+sin(b)*22,z=e.z+cos(b)*22;if(allowed(x,z))e.off={x,z}}e.off??={x:e.x,z:e.z}}
-  return this.w.walk(e,e.off,2,dt,.6)
+  e.off??=this.away(e,atan2(e.x-n.x,e.z-n.z),56)
+  return this.w.walk(e,e.off,2.2,dt,.6)
  }
  pose(e,time,talking){
   const f=e.m.userData.rig,q=time*.9+e.x
   if(!e.seat)return
   if(!talking)e.m.rotation.y=e.yaw
-  e.m.position.y-=.36*e.m.scale.y
+  e.m.position.y=height(e.fire.x,e.fire.z)-.36*e.m.scale.y
   f.limbs.forEach((l,k)=>{l.leg.rotation.x=-1.42;if(l.shin)l.shin.rotation.x=1.3;if(l.ankle)l.ankle.rotation.x=.1;l.arm.rotation.set(-.62+.05*sin(q+k),0,k?-.12:.12)})
   // The storyteller talks with their hands.
   if(e.speechUntil>time||e.poi&&(talking||sin(time*.31)>0))f.limbs[1].arm.rotation.set(-1.0+.35*sin(time*2.3),0,-.25+.2*sin(time*1.7))

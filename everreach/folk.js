@@ -77,7 +77,7 @@ export const rovers=[
 export const pedlar={name:'Marlo the Pedlar',cls:3,race:2,hail:['Fresh from the last town and only slightly dented.','I cross every bridge in the realm. My knees keep the count.','A sword, a secret, or both?']}
 
 // Who speaks in the higher of the two grown voices.
-export const bright=new Set(['Hanne','Wynn','Maeve','Ysolde','Runa','Cassia','Oriel','Zahra','Noor','Amabel','Linnet','Morven','Sable','Aurelie','Sister Vale','Fenna','Mirelle','Hesper','Celestine','Vesna Thorne','Ilmarë','Nerine Vale','Bettany','Farida','Grandmother Ivy','Tilda','Sera','Nym','Ashra','Miriel','Odile'])
+export const bright=new Set(['Sigga of the Nets','Yusra Two-Wells','Hanne','Wynn','Maeve','Ysolde','Runa','Cassia','Oriel','Zahra','Noor','Amabel','Linnet','Morven','Sable','Aurelie','Sister Vale','Fenna','Mirelle','Hesper','Celestine','Vesna Thorne','Ilmarë','Nerine Vale','Bettany','Farida','Grandmother Ivy','Tilda','Sera','Nym','Ashra','Miriel','Odile'])
 export const strings=['lute','lute','harp','harp','oud','lute','oud','harp']
 
 // Two carts keep the towns supplied. The driver pulls and a guard walks behind.
