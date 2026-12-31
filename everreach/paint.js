@@ -119,7 +119,7 @@ export function dressScene(scene,field=true){
  const ready={value:0},skyReady={value:0},clock={value:0},groups=new Map()
  const user=scene.userData,detail={value:1},skyA={value:0},skyB={value:0},mixSky={value:0}
  const sun=scene.children.find(o=>o.isDirectionalLight)
- const mood={skyTint:{value:skyMood.tint.clone()},stars:{value:0},cover:{value:0},aurora:{value:0},meteors:{value:0}},haze=new T.Color(),gloom=new T.Color()
+ const mood={skyTint:{value:skyMood.tint.clone()},stars:{value:0},cover:{value:0},aurora:{value:0},meteors:{value:0},fog:{value:0}},haze=new T.Color(),gloom=new T.Color()
  let zone=-1,began=0,hazeTime=-9
 
  user.paintTick=(time,i=0,quality=1)=>{
@@ -137,7 +137,7 @@ export function dressScene(scene,field=true){
   haze.lerp(gloom.setRGB(grey,grey*1.02,grey*1.06),skyMood.cover*.7);haze.r*=skyMood.tint.x;haze.g*=skyMood.tint.y;haze.b*=skyMood.tint.z
   scene.fog.color.lerp(haze,time-hazeTime>1?1:.054);hazeTime=time
   scene.fog.density=.0074*(1+skyMood.fog*2.1)
-  mood.skyTint.value.copy(skyMood.tint);for(const k of ['stars','cover','aurora','meteors'])mood[k].value=skyMood[k]
+  mood.skyTint.value.copy(skyMood.tint);for(const k of ['stars','cover','aurora','meteors','fog'])mood[k].value=skyMood[k]
  }
  user.field=field
  scene.traverse(o=>{
@@ -146,9 +146,9 @@ export function dressScene(scene,field=true){
    const m=o.material
    m.uniforms.cloudscape={value:palette[4]}
    m.uniforms.seasons={value:palette[9]};m.uniforms.skyA=skyA;m.uniforms.skyB=skyB;m.uniforms.mixSky=mixSky
-   Object.assign(m.uniforms,mood);m.uniforms.skyReady=skyReady;m.uniforms.strokes={value:paintTile()};m.uniforms.paintTime=clock
+   for(const k in mood)if(k!=='fog')m.uniforms[k]=mood[k];m.uniforms.skyReady=skyReady;m.uniforms.strokes={value:paintTile()};m.uniforms.mist={value:scene.fog.color};m.uniforms.thick=mood.fog;m.uniforms.paintTime=clock
    m.fragmentShader=`uniform sampler2D cloudscape,seasons,strokes;
-   uniform float skyReady,paintTime,skyA,skyB,mixSky,stars,cover,aurora,meteors;uniform vec3 skyTint;
+   uniform float skyReady,paintTime,skyA,skyB,mixSky,stars,cover,aurora,meteors,thick;uniform vec3 skyTint,mist;
    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    // Stars sit in the cells of a cube map, so none stretch overhead.
    vec3 heavens(vec3 d,float l){
@@ -164,15 +164,15 @@ export function dressScene(scene,field=true){
     vec3 pole=normalize(vec3(.62,.34,.70));float band=dot(d,pole),along=atan(dot(d,vec3(.75,0.,-.66)),d.y);
     float dust=texture2D(strokes,vec2(along*.33,band*.7)).g,fine=texture2D(strokes,vec2(along*1.3,band*2.6)+dust*.2).g;
     float river=exp(-band*band*26.)*smoothstep(.42,.74,dust*.62+fine*.5)*(1.-.75*exp(-pow((band+(dust-.5)*.5)*16.,2.)));
-    o+=river*mix(vec3(.16,.22,.42),vec3(.62,.50,.58),smoothstep(.5,.72,fine))*.62;
+    o+=river*mix(vec3(.16,.22,.42),vec3(.62,.50,.58),smoothstep(.5,.72,fine))*.36;
     // The moon: a painted disc with seas, a soft limb and a wide ring of light.
     vec3 m=normalize(vec3(-.60,.345,-1.)),east=normalize(cross(vec3(0.,1.,0.),m)),north=cross(m,east);
     vec2 q2=vec2(dot(d,east),dot(d,north))/.075;float r=length(q2);
     if(l>.9&&r<1.06){
      float seas=texture2D(strokes,q2*.11+.3).g*.7+texture2D(strokes,q2*.25+.6).g*.3;
-     vec3 face=mix(vec3(.62,.70,.88),vec3(1.05,1.02,.92),smoothstep(.38,.56,seas));
+     vec3 face=mix(vec3(.46,.55,.78),vec3(1.05,1.02,.92),smoothstep(.38,.56,seas));
      face*=.72+.34*sqrt(max(0.,1.-r*r))+.12*dot(q2,vec2(-.6,.5));
-     o=mix(o,face*1.05,1.-smoothstep(.95,1.03,r));
+     o=mix(o,face*.72,1.-smoothstep(.95,1.03,r));
     }
     o+=vec3(.50,.62,.95)*(pow(l,60.)*.10+pow(l,420.)*.18)*smoothstep(.9,1.4,r+.4);
     if(aurora>.01){
@@ -203,7 +203,7 @@ export function dressScene(scene,field=true){
     float flare=pow(max(0.,dot(d,normalize(vec3(-.71,.27,-1.)))),22.);
     if(skyB<.5)air+=vec3(.27,.144,.059)*flare;
     c=mix(c,pow(air,vec3(2.12)),skyReady*.94*smoothstep(-.11,.055,d.y)*(1.-smoothstep(.54,.68,d.y)));
-    c+=vec3(.68,.45,.21)*pow(l,47.)+vec3(.85,.68,.56)*pow(l,280.);
+    c+=(vec3(.68,.45,.21)*pow(l,47.)+vec3(.85,.68,.56)*pow(l,280.))*(1.-.7*stars);
     if(cover>.01&&d.y>-.02){
      // Bad weather brings a painted deck of cloud over the whole sky.
      vec2 q=d.xz/(d.y+.22)*.115+vec2(paintTime*.0021,paintTime*.0013);
@@ -215,7 +215,9 @@ export function dressScene(scene,field=true){
      c=mix(mix(c,grey*vec3(.92,.97,1.05),cover*.8),deck,hold*min(1.,cover*1.3)*smoothstep(-.01,.12,d.y));
     }
     c*=skyTint;
-    if(stars>.01)c+=heavens(d,l)*stars*smoothstep(-.02,.16,d.y);
+    if(stars>.01){c*=1.-stars*smoothstep(.9966,.9974,l);c+=heavens(d,l)*stars*smoothstep(-.02,.16,d.y);}
+    // Haze lies along the horizon, and mist climbs well above it.
+    c=mix(c,mist,max(.30*(1.-smoothstep(.0,.15,d.y)),thick*.95*(1.-smoothstep(.04,.62,d.y))));
     gl_FragColor=vec4(c,1.);`)
    m.needsUpdate=true
   }

@@ -89,7 +89,7 @@ export function makeFalls(scene,springs){
  const g=new T.BufferGeometry();g.setIndex(index)
  for(const [name,list,size] of [['position',at,3],['uv',uv,2],['deep',deep,3],['body',body,3],['froth',froth,3],['how',how,4]])g.setAttribute(name,new T.Float32BufferAttribute(list,size))
  const u={clock:{value:0},mist:{value:scene.fog.color},dayTint:{value:dayTint},nightGlow,strokes:{value:paintTile()}}
- const falls=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,side:T.DoubleSide,
+ const falls=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:`attribute vec3 deep,body,froth;attribute vec4 how;varying vec3 vd,vb,vf,at;varying vec4 vh;varying vec2 st;uniform float clock;
   void main(){
    vd=deep;vb=body;vf=froth;vh=how;st=uv;vec4 p=vec4(position,1.);
@@ -118,7 +118,7 @@ export function makeFalls(scene,springs){
     float body=smoothstep(.30,.72,n+(b-.5)*.6);
     c=mix(vd,vb,body);c=mix(c,vb*1.22+.05,smoothstep(.56,.74,b)*.7);
     float white=smoothstep(.66,.75,b*.66+n*.44)*(vh.x>2.5?.55:.8)+(1.-smoothstep(.0,.11,a))*.3+smoothstep(.66,.82,fray)*.4;
-    white+=smoothstep(.80,1.,st.y+(n-.5)*.22)*.9+(1.-smoothstep(.0,.05,st.y+(n-.5)*.03))*.45;
+    white+=smoothstep(.90,1.02,st.y+(n-.5)*.2)*.9+(1.-smoothstep(.0,.05,st.y+(n-.5)*.03))*.45;
     if(vh.x<1.5){c*=.72;white*=.5;}
     c=mix(c,vf,clamp(white,0.,1.));
    }else{

@@ -38,6 +38,9 @@ The public game is the standalone `everreach/` directory. It uses browser ES mod
 | Field notes: sightings, finished pages, the Notes panel | `fieldnotes.js`, `critters.js` |
 | Night camps and their eight tales; guards that defend a town | `firesides.js`, `brawl()` and the watch in `townsfolk.js` |
 | Fireflies, embers and other specks; the rainbow after rain | `motes.js` |
+| Sea, plunge pools and falls; the shared brush tile | `water.js` |
+| Mountains | `peaks.js` |
+| Smooth modelled bodies from blended masses | `flesh.js` |
 | Boats, jumping fish and footprints | `incidental.js` |
 | Landscape, interiors, landmarks and regional objectives | `world.js`, `arena.js`, `landmarks.js`, `contracts.js` |
 | Sunvale's town, the courier quest and its dialogue | `sunvale.js`, `vale.js`, `talk.js`, `vale.css` |

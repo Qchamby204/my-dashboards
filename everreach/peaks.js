@@ -27,6 +27,9 @@ export function makePeaks(scene,list,sun,clear){
  mat.onBeforeCompile=function(shader,renderer){
   before.call(this,shader,renderer);shader.uniforms.strokes=strokes
   lightShader(shader,'0.')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*(1.-.5*nightGlow),1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth));')
+  // Snow keeps back after dark, or it would outshine the sky.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=1.-.42*nightGlow;\n#include <opaque_fragment>')
   shader.vertexShader='attribute vec2 how;attribute vec3 facing;varying vec2 vHow;varying vec3 vFace;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHow=how;vFace=facing;')
   shader.fragmentShader='varying vec2 vHow;varying vec3 vFace;uniform sampler2D strokes;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    vec3 at=seePos,n=abs(normalize(vFace));float side=smoothstep(.35,.65,n.x/(n.x+n.z+.001));
@@ -48,7 +51,7 @@ export function makePeaks(scene,list,sun,clear){
  for(const [id,set] of groups){
   const at=[],colour=[],how=[],facing=[],index=[]
   for(const m of set){
-   const N=m.near?26:22,M=m.near?10:8,shape=peakShape(m.rnd,m.w,m.h),base=at.length/3,rows=[]
+   const N=m.near?24:17,M=m.near?9:6,shape=peakShape(m.rnd,m.w,m.h),base=at.length/3,rows=[]
    for(let j=0;j<=M;j++)for(let i=0;i<N;i++){const r=(j/M)**1.15,p=shape(r,i/N*TAU+(j%2)*PI/N);at.push(m.x+p[0],m.y+p[1],m.z+p[2]);rows.push(p)}
    for(let j=0;j<M;j++)for(let i=0;i<N;i++){const k=(i+1)%N,a=base+j*N+i,b=base+j*N+k,c=base+j*N+N+i,d=base+j*N+N+k;if(j%2){index.push(a,c,d);if(j)index.push(a,d,b)}else{index.push(c,b,a);if(1)index.push(c,d,b)}}
    // Slopes from the neighbours, then light with some shade in the gullies.

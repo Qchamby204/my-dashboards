@@ -58,7 +58,7 @@ export class Climate{
  }
 }
 // Nights take a hue from the land, so no two regions share one.
-const dusk=[[1,1.04,1.06],[1.22,.98,.86],[.88,1.12,1.14],[1.12,1.34,.82],[1.16,1,.92],[.78,1.16,.98],[1.34,.84,.76],[1.04,1.08,1]]
+const dusk=[[1,1.04,1.06],[1.22,.98,.86],[.88,1.12,1.14],[1.12,1.12,.88],[1.16,1,.92],[.78,1.16,.98],[1.34,.84,.76],[1.04,1.08,1]]
 const smokey=[.80,.86,.95],lamps=[],spot=new T.Vector3(),hearth=[1,.62,.27]
 // Push the climate into the shared shading values. Pass null for indoor scenes
 // and menus, which keep their own light.
