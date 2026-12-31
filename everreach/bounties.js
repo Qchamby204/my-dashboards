@@ -29,6 +29,8 @@ function draw(p,i,taken,r){
 export function bounties(p,i,r=Math.random){
  if(!Array.isArray(p.bounties))p.bounties=[]
  if(!Array.isArray(p.bounties[i]))p.bounties[i]=[]
+ const known=b=>b&&bountyShare[b.type]&&b.goal>0&&(b.type!=='champion'||affixes[b.affix])
+ if(!p.bounties[i].every(known))p.bounties[i]=p.bounties[i].filter(known)
  const list=p.bounties[i]
  while(list.length<3)list.push(draw(p,i,list.map(b=>b.type),r))
  return list

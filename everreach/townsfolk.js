@@ -312,7 +312,7 @@ export class LivingWorld{
  part(){
   const e=this.guest,{g}=this
   if(!e)return
-  g.befriend(e,false);e.guest=false;e.ally=undefined;e.field=false;e.poi='folk';this.guest=null
+  g.befriend(e,false);e.guest=false;e.down=0;e.hp=e.max;e.ally=undefined;e.field=false;e.poi='folk';this.guest=null
   let best=0,d=1e9;route().forEach((q,k)=>{const r=hypot(q.x-e.x,q.z-e.z);if(r<d){d=r;best=k}});e.step=best
   this.say(e,any(['This is my turning. Good hunting.','We should do that again.','Keep the ears as a souvenir.']),6)
  }

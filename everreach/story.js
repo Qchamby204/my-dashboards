@@ -304,6 +304,7 @@ export class Tale{
    if(type==='escort'&&on){line=h.dist(p,on.w)>11?o.name+' is waiting for you':'Walk with '+o.name+' · '+(on.to-1)+'/'+(o.at.length-1);to=h.dist(p,on.w)>11?on.w:null}
    if(type==='carry'&&on){line='Reach a brazier or the forge · '+Math.max(0,Math.ceil(on.end-h.t))+' s';const goal=this.props.find(e=>e.j===9),next=near(this.props.filter(e=>e.j>0&&e.j<9&&!e.spent));to=next&&h.dist(p,goal)>h.dist(p,next)+8?next:goal}
    if(type==='hold')line+=' · '+q.n+'/'+o.at.length+(this.fill>0?' · '+Math.round(this.fill/o.secs*100)+'%':'')
+   if(on&&['defend','escort'].includes(type)){const foe=near(this.foes.filter(f=>f.enemy&&!f.dead&&!f.wait));if(foe&&h.dist(p,foe)>9)to=foe}
    if(type==='duel')to=this.foes.find(f=>f.rival&&!f.dead)||null
   }
   return {line,to}

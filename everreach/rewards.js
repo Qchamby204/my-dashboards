@@ -37,7 +37,7 @@ export const trophy=i=>Object.values(relics).find(r=>r.rare===i)
 export const legendPowers=[
  {t:'Every heavy attack you block or break resets your first skill and grants a 10% shield.',on:[{on:'block',do:{reset:1,shield:.1}},{on:'break',do:{reset:1,shield:.1}}]},
  {t:'Every fourth attack calls down light: 200% damage around your target and 3% health.',on:[{on:'attack',every:4,do:{area:[4,2],heal:.03}}]},
- {t:'Critical strikes loose a ghost arrow for 90% damage. It always finds a second target.',on:[{on:'crit',do:{hit:.45,chainDot:[9,.45,2]}}]},
+ {t:'Critical strikes loose a ghost arrow for 90% damage. A second foe bleeds for as much.',on:[{on:'crit',do:{hit:.9,chainDot:[9,.45,2]}}]},
  {t:'Killing a foe, or striking one below 20% health with a skill, resets your third skill.',on:[{on:'kill',do:{reset:3}},{on:'hit',if:'dying',icd:8,do:{reset:3}}]},
  {t:'Every third skill readies a free one: your next skill costs nothing.',on:[{on:'cast',every:3,do:{free:'next'}}]},
  {t:'Curses and wounds have a 12% chance each second to return a fifth of your resource.',on:[{on:'tick',chance:.12,do:{charge:.2}}]},

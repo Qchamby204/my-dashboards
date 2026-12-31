@@ -58,6 +58,7 @@ node tests/guide.mjs
 node tests/classes.mjs
 node tests/rewards.mjs
 node tests/story.mjs
+node tests/company.mjs
 node tests/pacing.mjs
 node tests/sound.mjs
 node tests/weather.mjs

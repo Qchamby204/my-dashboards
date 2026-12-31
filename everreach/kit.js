@@ -25,15 +25,17 @@ export const talentText=(text,rank)=>text.replace(/\{([\d.]+)\}/g,(_,n)=>+(n*Mat
 // Everything a hero carries into a fight: numbers in m, reactions in rules.
 export function gather(p,extra=[]){
  const kit=kitOf(p),m={},rules=[]
- const add=fx=>{
+ // Talent rules are built afresh each time. A steady id keeps their timers, counts and wounds from stacking.
+ const add=(fx,id)=>{
   if(!fx)return
-  for(const k in fx.m)m[k]=(m[k]||0)+fx.m[k]
-  if(fx.on)for(const r of fx.on)rules.push(r)
+  // Two ways to survive a fatal blow share one timer, so the better one counts.
+  for(const k in fx.m)m[k]=k==='cheat'?Math.max(m[k]||0,fx.m[k]):(m[k]||0)+fx.m[k]
+  if(fx.on)fx.on.forEach((r,j)=>rules.push(id?{...r,id:id+j}:r))
  }
  add(kit.base)
  kit.tech.forEach((t,i)=>{if(p.level>=techLevel[i])add(t[2])})
- if(p.talents?.length===13)kit.talents.forEach((t,i)=>{if(p.talents[i])add(t[3](Math.min(p.talents[i],ranksOf[i])))})
- extra.forEach(add)
+ if(p.talents?.length===13)kit.talents.forEach((t,i)=>{if(p.talents[i])add(t[3](Math.min(p.talents[i],ranksOf[i])),'talent'+i+'/')})
+ extra.forEach(fx=>add(fx))
  return {kit,m,rules}
 }
 export const skillOf=(kit,k)=>k===4?potion:k?kit.s[k]:{n:'Attack',hit:1,cd:0}
@@ -97,7 +99,8 @@ export class Fight{
  load(extra=[]){
   const {kit,m,rules}=gather(this.host.p,extra),fresh=this.kit!==kit
   Object.assign(this,{kit,m,rules})
-  if(fresh)this.res=kit.res.start||0
+  // Another specialization starts clean. Recharges stay.
+  if(fresh){this.clear();this.res=kit.res.start||0;this.buffs=[];this.hots=[];this.free={};this.boost={};this.filled=false;this.shield=0;this.sevenEnd=0;this.storm=null;this.cool.clear();this.count.clear()}
   this.res=Math.min(this.res,kit.res.max)
  }
  get max(){return this.kit.res.max}
@@ -136,14 +139,15 @@ export class Fight{
   if(this.depth>2)return
   this.depth++
   for(const r of this.rules){
+   const id=r.id??r
    if(r.on!==on)continue
    if(r.k!=null&&!(Array.isArray(r.k)?r.k.includes(c.k):r.k===c.k))continue
    if(!this.test(r.if,c))continue
-   if(r.icd&&this.cool.get(r)>this.host.t)continue
-   if(r.every){const n=(this.count.get(r)||0)+1;this.count.set(r,n%r.every);if(n<r.every)continue}
+   if(r.icd&&this.cool.get(id)>this.host.t)continue
+   if(r.every){const n=(this.count.get(id)||0)+1;this.count.set(id,n%r.every);if(n<r.every)continue}
    if(r.chance&&Math.random()>=r.chance)continue
-   if(r.icd)this.cool.set(r,this.host.t+r.icd)
-   this.act(r.do,c,r)
+   if(r.icd)this.cool.set(id,this.host.t+r.icd)
+   this.act(r.do,c,id)
   }
   this.depth--
  }
@@ -176,16 +180,16 @@ export class Fight{
   if(d.burst)for(const e of near(h.p,d.burst[0])){h.glow('hit',e);this.deal(e,d.burst[1],{proc:true})}
   if(d.areaSlow)for(const e of near(h.p,d.areaSlow[0]))this.slow(e,d.areaSlow[1],d.areaSlow[2])
   if(d.areaDot)for(const e of near(at,d.areaDot[0],at))this.addDot(e,key,d.areaDot[1],d.areaDot[2])
-  if(d.areaStun)for(const e of near(at,d.areaStun[0]))this.stun(e,d.areaStun[1])
+  if(d.areaStun)for(const e of near(at,d.areaStun[0],at))this.stun(e,d.areaStun[1])
   if(d.chainDot){const e=near(at,d.chainDot[0],at).sort((a,b)=>Number(this.dotted(a))-Number(this.dotted(b))||gap(a,at)-gap(b,at))[0];if(e)this.addDot(e,key,d.chainDot[1],d.chainDot[2])}
  }
  addBuff(key,stat,v,s){
   const end=this.host.t+s,old=this.buffs.find(b=>b.key===key&&b.stat===stat)
   if(old){old.end=Math.max(old.end,end);old.v=v}else this.buffs.push({key,stat,v,end,len:s})
  }
- addDot(e,key,m,s){
+ addDot(e,key,m,s,fresh){
   const t=this.host.t,end=t+s+this.v('dotT'),dots=e.dots??=[],old=dots.find(d=>d.key===key)
-  if(old){old.end=Math.max(old.end,end);old.m=Math.max(m,old.m)}
+  if(old){old.end=Math.max(old.end,end);old.m=fresh?m:Math.max(m,old.m)}
   else dots.push({key,m,end,next:t+1})
  }
  slow(e,v,s){v=e.boss?v*.5:v;if(!(e.slow?.end>this.host.t)||e.slow.v<=v)e.slow={v,end:this.host.t+s}}
@@ -215,24 +219,32 @@ export class Fight{
   if(this.fields.length>4)this.fields.shift().mesh?.remove()
  }
 
+ // What the moment adds to any damage from the hero: [added share, multiplier].
+ edge(e,k,held=this.res){
+  const h=this.host,{p,st,t}=h,q=e.hp/e.max,stunned=e.afraid>t
+  let up=this.buff('pow'),by=1
+  if(this.v('resPow'))up+=this.v('resPow')*held/this.max
+  if(h.guard>t)up+=this.v('guardPow')
+  if(this.shield>0)up+=this.v('shieldPow')
+  if(p.hp<st.maxHp/2)up+=this.v('hurtPow')
+  if(q<.35)by*=1+this.v('exec')
+  if(stunned)by*=1+this.v('stunPow')
+  if(stunned||e.slow?.end>t)by*=1+this.v('slowPow')
+  if(this.v('far')&&gap(p,e)>9)by*=1+this.v('far')
+  if(e.mark?.end>t)by*=1+e.mark.v
+  return [up,by]
+ }
  // Damage from the hero. proc hits never start new reactions.
  deal(e,mul,o={}){
   const h=this.host,{p,st,t}=h
   if(!e||e.wait||e.locked)return 0
   const {k,proc}=o,s=o.s||{},dotted=this.dotted(e),stunned=e.afraid>t,q=e.hp/e.max
-  let up=this.buff('pow')+(k!=null?this.v('d'+k):0)+(o.boost||0)
-  if(this.v('resPow'))up+=this.v('resPow')*(o.held??this.res)/this.max
-  if(h.guard>t)up+=this.v('guardPow')
-  if(this.shield>0)up+=this.v('shieldPow')
-  if(p.hp<st.maxHp/2)up+=this.v('hurtPow')
-  let by=1+up
-  if(q<.35)by*=1+this.v('exec')+(s.exec||0)+(k!=null?this.v('exec'+k):0)
+  const [up,edge]=this.edge(e,k,o.held)
+  let by=(1+up+(k!=null?this.v('d'+k):0)+(o.boost||0))*edge
+  if(q<.35)by*=1+(s.exec||0)+(k!=null?this.v('exec'+k):0)
   if(q>.8&&s.open)by*=1+s.open
-  if(stunned)by*=1+this.v('stunPow')
-  if(stunned||e.slow?.end>t)by*=1+this.v('slowPow')+(s.cold||0)
+  if(stunned||e.slow?.end>t)by*=1+(s.cold||0)
   if(dotted&&s.dotHit)by*=1+s.dotHit
-  if(this.v('far')&&gap(p,e)>9)by*=1+this.v('far')
-  if(e.mark?.end>t)by*=1+e.mark.v
   const chance=st.crit+this.buff('crit')+(k!=null?this.v('crit'+k):0)+(this.full||o.full?this.v('fullCrit'):0)
   const crit=Math.random()<Math.min(.85,chance)
   const n=Math.max(1,Math.round(st.power*mul*by*(crit?1.85+this.v('critx'):1)*(.92+Math.random()*.16)))
@@ -248,12 +260,25 @@ export class Fight{
   }
   return n
  }
+ // commit() pays at once. If the blow is then given up, everything it granted goes back too.
+ // Returns the committed blow and a function that takes it back.
+ tryCommit(k,foe){
+  const h=this.host,{p}=h,copy=list=>list.map(b=>({...b})),was={res:this.res,filled:this.filled,free:{...this.free},boost:{...this.boost},sevenEnd:this.sevenEnd,storm:this.storm},
+   hp=p.hp,shield=this.shield,cd=[...h.cooldown],buffs=copy(this.buffs),hots=copy(this.hots),fields=[...this.fields],count=new Map(this.count),cool=new Map(this.cool)
+  const c=this.commit(k,foe),healed=Math.max(0,p.hp-hp),shielded=Math.max(0,this.shield-shield),moved=h.cooldown.map((v,i)=>v-cd[i])
+  return [c,()=>{
+   Object.assign(this,was,{buffs,hots,count,cool,shield:Math.max(0,this.shield-shielded)})
+   p.hp=Math.max(1,p.hp-healed);moved.forEach((v,i)=>{h.cooldown[i]-=v})
+   for(const f of this.fields)if(!fields.includes(f))f.mesh?.remove()
+   this.fields=this.fields.filter(f=>fields.includes(f))
+  }]
+ }
  // Pay for a skill, start its recharge and return what the blow needs when it lands.
  commit(k,foe){
   const h=this.host,s=this.skill(k),kr=this.kit.res,held=this.res,full=this.full,free=this.isFree(k)
   let spent=0
   if(s.all){spent=Math.max(held,s.cost||0);if(!free)this.res=0;if(this.filled&&k===5){spent=this.max;this.filled=false}}
-  else if(s.cost){spent=free?0:s.cost;if(!free)this.gain(-s.cost)}
+  else if(s.cost){spent=s.cost;if(!free)this.gain(-s.cost)}
   if(this.free[k])delete this.free[k];else if(free)delete this.free.next
   const boost=this.boost[k]||0;delete this.boost[k]
   if(s.gain)this.gain(s.gain)
@@ -268,9 +293,9 @@ export class Fight{
   this.fire('cast',c)
   if(s.shieldPer)this.guardWith(s.shieldPer*units)
   if(s.shield)this.guardWith(s.shield)
-  if(s.heal&&k!==4)this.heal(s.heal+(k===3?this.v('guardHeal'):0))
-  if(s.hot)this.hots.push({v:s.hot[0],end:h.t+s.hot[1]})
-  if(s.mend)h.mend(s.mend)
+  if(s.heal&&k!==4)this.heal((s.heal+(k===3?this.v('guardHeal'):0))*(1+boost))
+  if(s.hot)this.hots.push({v:s.hot[0]*(1+boost),end:h.t+s.hot[1]})
+  if(s.mend)h.mend(s.mend*(1+boost))
   for(const [stat,v,len] of s.buff||[])this.addBuff(k,stat,v,len+(k===7?this.v('buffT7'):0))
   if(s.guard){h.raise(s.guard+(k===3?this.v('guardT'):0));if(k===3)this.guardAt=h.t}
   if(s.fear)for(const e of h.foes())if(gap(e,h.p)<12)this.stun(e,s.fear)
@@ -289,13 +314,13 @@ export class Fight{
   }
   const base=(s.hit||0)+(s.per||0)*units
   if(s.pet){
-   const pet=h.pets()[0],n=h.st.power*s.pet*(1+this.v('pet')+this.v('d'+k)+this.buff('pet')+(this.dotted(foe)?this.v('petBleed'):0))
+   const pet=h.pets()[0],n=h.st.power*s.pet*(1+boost+this.v('pet')+this.v('d'+k)+this.buff('pet')+(this.dotted(foe)?this.v('petBleed'):0))
    if(pet)h.petStrike(pet,foe,n);else this.deal(foe,s.pet*.8,{k,s,proc:true})
   }
   if(base)this.deal(foe,base,o)
   if(!foe.wait){
    if(s.dot)this.addDot(foe,k,...s.dot)
-   if(s.dotPer)this.addDot(foe,k,s.dotPer[0]*units*(1+this.v('d'+k)+boost),s.dotPer[1])
+   if(s.dotPer)this.addDot(foe,k,s.dotPer[0]*units*(1+this.v('d'+k)+boost),s.dotPer[1],true)
    if(s.slow)this.slow(foe,...s.slow)
    if(s.mark)this.mark(foe,...s.mark)
    if(s.stun)this.stun(foe,s.stun)
@@ -343,7 +368,7 @@ export class Fight{
  }
  killed(e){
   this.gain(this.kit.res.kill||0)
-  this.fire('kill',{foe:e,dotted:this.dotted(e)})
+  this.fire('kill',{foe:e,dotted:this.dotted(e)||this.ticking===e})
  }
  tick(dt,busy){
   const h=this.host,t=h.t,r=this.kit.res
@@ -375,12 +400,12 @@ export class Fight{
     if(e.wait)break
     while(d.next<=t&&d.next<=d.end+.01&&!e.wait){
      d.next+=1
-     const up=1+this.v('dot')+this.buff('pow')+(e.hp/e.max<.35?this.v('dotExec'):0)+(this.sevenEnd>t?this.v('sevenDot'):0)
-     const n=Math.max(1,Math.round(h.st.power*d.m*up*(e.mark?.end>t?1+e.mark.v:1)))
-     const share=this.v('leech')+this.buff('leech')+this.v('dotLeech')
+     const [more,edge]=this.edge(e),up=1+more+this.v('dot')+(e.hp/e.max<.35?this.v('dotExec'):0)+(this.sevenEnd>t?this.v('sevenDot'):0)
+     const n=Math.max(1,Math.round(h.st.power*d.m*up*edge))
+     const share=(this.v('leech')+this.buff('leech')+this.v('dotLeech'))*(h.p.hp<h.st.maxHp/2?1+this.v('hurtLeech'):1)
      if(share)h.heal(Math.min(n*share,h.st.maxHp*.03),false)
      this.gain(r.tick||0);this.fire('tick',{foe:e})
-     h.hurt(e,n,{dot:true})
+     this.ticking=e;h.hurt(e,n,{dot:true});this.ticking=null
     }
    }
    e.dots=e.dots.filter(d=>d.end>t)
