@@ -10,32 +10,32 @@ import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 const side=['R','L']                       // limbs[0] is the hero's right
 export const bodies={
  'recruit-rogue':'models/recruit-rogue.glb?v=84bf95fc96d5',
- 'recruit-shaman-w':'models/recruit-shaman-w.glb?v=dd66974d300b',
+ 'recruit-shaman-w':'models/recruit-shaman-w.glb?v=47eae34aa305',
  'recruit-shaman':'models/recruit-shaman.glb?v=0d6ffabc58c0',
- 'recruit-druid-w':'models/recruit-druid-w.glb?v=5142d0acb5c3',
+ 'recruit-druid-w':'models/recruit-druid-w.glb?v=b40790773590',
  'recruit-druid':'models/recruit-druid.glb?v=8ec4b8549e45',
- 'recruit-priest-w':'models/recruit-priest-w.glb?v=17ed155500ee',
+ 'recruit-priest-w':'models/recruit-priest-w.glb?v=73a18cef9c3c',
  'recruit-priest':'models/recruit-priest.glb?v=f7cfb01c0957',
- 'recruit-warlock-w':'models/recruit-warlock-w.glb?v=e4cc79672e17',
+ 'recruit-warlock-w':'models/recruit-warlock-w.glb?v=c8dbf273c3a9',
  'recruit-warlock':'models/recruit-warlock.glb?v=f5f7ca59011e',
- 'recruit-mage-w':'models/recruit-mage-w.glb?v=77455f519662',
+ 'recruit-mage-w':'models/recruit-mage-w.glb?v=c9a3e4d68095',
  'recruit-mage':'models/recruit-mage.glb?v=792c352e211a',
- 'recruit-rogue-w':'models/recruit-rogue-w.glb?v=f5786bac231f',
- 'recruit-hunter-w':'models/recruit-hunter-w.glb?v=da7271b34536',
+ 'recruit-rogue-w':'models/recruit-rogue-w.glb?v=ed84fcca506c',
+ 'recruit-hunter-w':'models/recruit-hunter-w.glb?v=35348f17d7e1',
  'recruit-hunter':'models/recruit-hunter.glb?v=cd513753f281',
- 'recruit-paladin-w':'models/recruit-paladin-w.glb?v=20ef324756bd',
+ 'recruit-paladin-w':'models/recruit-paladin-w.glb?v=85f8d8fa8955',
  'recruit-paladin':'models/recruit-paladin.glb?v=20ef324756bd',
- 'recruit-warrior-w':'models/recruit-warrior-w.glb?v=a09b35567dec',
+ 'recruit-warrior-w':'models/recruit-warrior-w.glb?v=214f1d3e8100',
  'recruit-warrior':'models/recruit-warrior.glb?v=7dfa8062a0ff',
- 'warrior-plate':'models/warrior-plate.glb?v=1e1ee9ecfba7',
- 'warrior-sunlion':'models/warrior-sunlion.glb?v=2b25abe40f61',
- 'warrior-cinder':'models/warrior-cinder.glb?v=9e53707facda',
- 'mage-winterglass':'models/mage-winterglass.glb?v=f4fd12f910e2',
- 'robe-fine':'models/robe-fine.glb?v=e593670c4608',
- 'leather-fine':'models/leather-fine.glb?v=a621d8ecd70a',
+ 'warrior-plate':'models/warrior-plate.glb?v=897085f8661a',
+ 'warrior-sunlion':'models/warrior-sunlion.glb?v=5111b34ef4dd',
+ 'warrior-cinder':'models/warrior-cinder.glb?v=740759a67c4c',
+ 'mage-winterglass':'models/mage-winterglass.glb?v=93d34a3f05c3',
+ 'robe-fine':'models/robe-fine.glb?v=57e318ffa373',
+ 'leather-fine':'models/leather-fine.glb?v=8178028ed97a',
  'set-wayfarer':'models/set-wayfarer.glb?v=6fc0b52717a4',
- 'set-copperthorn':'models/set-copperthorn.glb?v=f7b5c23cdf39',
- 'set-wildroot':'models/set-wildroot.glb?v=623928e0db86',
+ 'set-copperthorn':'models/set-copperthorn.glb?v=a95d40cdcef8',
+ 'set-wildroot':'models/set-wildroot.glb?v=0e04de21e893',
  'head-human':'models/head-human.glb?v=36f2484568a9',
  'head-highelf':'models/head-highelf.glb?v=8d8c31a370c8',
  'head-darkelf':'models/head-darkelf.glb?v=254aef876cc6',
@@ -55,13 +55,7 @@ export const bodies={
  'folk-guard-w':'models/folk-guard-w.glb?v=4b7c2e330777',
  'folk-hats':'models/folk-hats.glb?v=61fea460eba7',
  // The same outfits and ancestries on a woman's body.
- 'warrior-plate-w':'models/warrior-plate-w.glb?v=280a9db56ec5',
- 'warrior-sunlion-w':'models/warrior-sunlion-w.glb?v=0ae77d8d03e3',
- 'warrior-cinder-w':'models/warrior-cinder-w.glb?v=44909b86d11d',
- 'mage-winterglass-w':'models/mage-winterglass-w.glb?v=4c466b0e80d0',
- 'robe-fine-w':'models/robe-fine-w.glb?v=453d2de929c3',
- 'leather-fine-w':'models/leather-fine-w.glb?v=41ac6dc243a0',
- 'head-human-w':'models/head-human-w.glb?v=bcea312e962e',
+ 'head-human-w':'models/head-human-w.glb?v=832befb73cd5',
  'head-highelf-w':'models/head-highelf-w.glb?v=a584182941a6',
  'head-darkelf-w':'models/head-darkelf-w.glb?v=a9961e869c8f',
  'head-dwarf-w':'models/head-dwarf-w.glb?v=159ec577407a',
@@ -71,24 +65,14 @@ export const bodies={
  'head-fellborn-w':'models/head-fellborn-w.glb?v=a815c9210538',
  'head-auralin-w':'models/head-auralin-w.glb?v=07bb04c14950',
  'set-wayfarer-w':'models/set-wayfarer-w.glb?v=a5587f65dc40',
- 'set-copperthorn-w':'models/set-copperthorn-w.glb?v=e8d2c3cc4f49',
- 'set-wildroot-w':'models/set-wildroot-w.glb?v=4c210ca402a3',
- 'set-astral':'models/set-astral.glb?v=ff5fd48827c1',
- 'set-astral-w':'models/set-astral-w.glb?v=06a02fa63e13',
- 'set-firstlight':'models/set-firstlight.glb?v=b72cf8560972',
- 'set-firstlight-w':'models/set-firstlight-w.glb?v=a08ad2cd7106',
- 'set-sunlion-robe':'models/set-sunlion-robe.glb?v=8a2266c84ece',
- 'set-sunlion-robe-w':'models/set-sunlion-robe-w.glb?v=07467d9af034',
- 'set-sunlion-leather':'models/set-sunlion-leather.glb?v=64f9b7ee897a',
- 'set-sunlion-leather-w':'models/set-sunlion-leather-w.glb?v=cb11ac8cdbf2',
- 'set-cinder-robe':'models/set-cinder-robe.glb?v=3a4e5717ec59',
- 'set-cinder-robe-w':'models/set-cinder-robe-w.glb?v=7e6af33141d6',
- 'set-cinder-leather':'models/set-cinder-leather.glb?v=959344ca3eb8',
- 'set-cinder-leather-w':'models/set-cinder-leather-w.glb?v=26b22508c302',
- 'set-winterglass-plate':'models/set-winterglass-plate.glb?v=29cbb0ff925c',
- 'set-winterglass-plate-w':'models/set-winterglass-plate-w.glb?v=62f9cd91384a',
- 'set-winterglass-leather':'models/set-winterglass-leather.glb?v=a23a1c92651e',
- 'set-winterglass-leather-w':'models/set-winterglass-leather-w.glb?v=732e4a2b10b6',
+ 'set-astral':'models/set-astral.glb?v=1b0b62586194',
+ 'set-firstlight':'models/set-firstlight.glb?v=ec8c67af53e9',
+ 'set-sunlion-robe':'models/set-sunlion-robe.glb?v=514eb3f6e4c8',
+ 'set-sunlion-leather':'models/set-sunlion-leather.glb?v=25ca3bb0812a',
+ 'set-cinder-robe':'models/set-cinder-robe.glb?v=88bd5cb0f848',
+ 'set-cinder-leather':'models/set-cinder-leather.glb?v=ace87aa8f3ad',
+ 'set-winterglass-plate':'models/set-winterglass-plate.glb?v=b4a11ed2c802',
+ 'set-winterglass-leather':'models/set-winterglass-leather.glb?v=2078048098af',
  'arms-sunlion':'models/arms-sunlion.glb?v=9224a13dc1ce',
  // One weapon for each way of fighting. Hammers and axes bring the shield of their set.
  'arms-wayfarer-blade':'models/arms-wayfarer-blade.glb?v=18697aee6469',
@@ -147,7 +131,7 @@ const cut=(name,she)=>bodies[she&&name+'-w']||bodies[name]
 // A closed helm hides hair, ears and horns.
 const helmed=new Set(['recruit-rogue','warrior-sunlion','warrior-cinder','mage-winterglass','set-wayfarer','set-copperthorn','set-wildroot','set-astral','set-firstlight','set-sunlion-robe','set-sunlion-leather','set-cinder-robe','set-cinder-leather','set-winterglass-plate','set-winterglass-leather'])
 // A full mask covers the face as well, beard and all.
-const masked=new Set(['set-copperthorn','set-astral','set-firstlight'])
+const masked=new Set(['set-copperthorn','set-astral','set-firstlight','set-wildroot','set-winterglass-plate','mage-winterglass','set-winterglass-leather','warrior-sunlion','set-sunlion-robe','set-sunlion-leather','warrior-cinder','set-cinder-robe','set-cinder-leather'])
 
 // Which sculpted body suits this hero, or nothing while there is none for them yet.
 // Everyone of a trade shares one cut. regalia.js gives each class and set its colours.
@@ -202,10 +186,12 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
 
 // Skin is marked in the shine picture, so one body serves every ancestry.
 const skins=new Map()
+// What each ancestry's own face is painted with, a touch brighter, so arms and hands match it.
+const flesh=['#d08a70','#b98660','#5a5170','#a3512f','#8f8145','#85827a','#a1483a','#9c302c','#6f88a8']
 function skinned(m,race){
  if(!m.roughnessMap)return m
  const key=m.uuid+race;if(skins.has(key))return skins.get(key)
- const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey(),tint={value:new T.Color(folk[race][4])},own=new T.Color('#e2a077')   // the skin every body is painted with
+ const c=m.clone(),base=m.onBeforeCompile,name=m.customProgramCacheKey(),tint={value:new T.Color(flesh[race])},own=new T.Color('#e2a077')   // the skin every body is painted with
  tint.value.r/=own.r;tint.value.g/=own.g;tint.value.b/=own.b
  c.userData={...m.userData};c.onBeforeCompile=(s,r)=>{base(s,r);s.uniforms.skinTint=tint;s.fragmentShader='uniform vec3 skinTint;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\ndiffuseColor.rgb*=mix(skinTint,vec3(1.),smoothstep(.1,.24,texelRoughness.r));')}
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
@@ -214,9 +200,9 @@ function skinned(m,race){
 // Blades, hammers and shields were drawn for broader hands.
 const heavy=new Set([0,1,8])
 function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
- const f=model.userData.rig,rig=f.rig,at=new Map(),meshes=[]
+ const f=model.userData.rig,rig=f.rig,at=new Map(),grips=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
- asset.scene.traverse(o=>{if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
+ asset.scene.traverse(o=>{if(o.isBone&&/^grip/i.test(o.name))grips.set(o.name.toLowerCase(),o.position);if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh&&(!wear||wear.apron||!/^apron/i.test(o.name)))meshes.push(o)})
  if(!meshes.length)return
  const worn_=hats&&wear?.hat?'hat_'+wear.hat:''
  if(worn_)hats.scene.traverse(o=>{if(o.isSkinnedMesh&&o.name.replace(/_lod\d$/,'')===worn_){o.userData.hat=true;meshes.push(o)}})
@@ -241,7 +227,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   const hand=new T.Group();hand.name='hand'+s;hand.position.set(0,-len('elbow'+s,'hand'+s),0);l.elbow.add(hand)
   if(l.weapon){
    const holder=l.weapon.parent;if(holder!==l.elbow){holder.position.set(0,0,0);holder.scale.setScalar(1)}
-   l.weapon.position.set(0,-len('elbow'+s,'hand'+s)-.085,.035);l.weapon.scale.multiplyScalar((heavy.has(f.cls)?.86:1)/size)
+   const grip=grips.get('grip'+s.toLowerCase());l.weapon.position.set(0,-len('elbow'+s,'hand'+s),0);if(grip)l.weapon.position.add(grip);else l.weapon.position.add(new T.Vector3(0,-.085,.035));l.weapon.scale.multiplyScalar((heavy.has(f.cls)?.86:1)/size)
   }
   l.leg.position.copy(P('leg'+s));l.leg.scale.setScalar(1);l.shin.position.set(0,-len('leg'+s,'shin'+s),0);l.ankle.position.set(0,-len('shin'+s,'ankle'+s),0)
   joint.set('arm'+s.toLowerCase(),l.arm).set('elbow'+s.toLowerCase(),l.elbow).set('hand'+s.toLowerCase(),hand).set('leg'+s.toLowerCase(),l.leg).set('shin'+s.toLowerCase(),l.shin).set('ankle'+s.toLowerCase(),l.ankle)

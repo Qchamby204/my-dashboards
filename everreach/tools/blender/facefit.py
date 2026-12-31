@@ -33,6 +33,9 @@ bm.to_mesh(me);bm.free()
 P=np.array([v.co for v in me.vertices]);uv=me.uv_layers[0].data
 C=np.array([p.center for p in me.polygons]);U=np.array([np.mean([uv[l].uv for l in p.loop_indices],0) for p in me.polygons])
 S_=px.shape[0];tone=px[np.clip((U[:,1]*S_).astype(int),0,S_-1),np.clip((U[:,0]*S_).astype(int),0,S_-1)]
+if opt['tidy']:   # bare white patch under the braid, where the painter saw nothing
+    bad=(tone.min(1)>.6)&(C[:,2]<1.68)&(C[:,1]>-.06);print('white patch',int(bad.sum()));bm=bmesh.new();bm.from_mesh(me);bm.faces.ensure_lookup_table();bmesh.ops.delete(bm,geom=[bm.faces[k] for k in np.nonzero(bad)[0]],context='FACES');bm.to_mesh(me);bm.free()
+    P=np.array([v.co for v in me.vertices]);uv=me.uv_layers[0].data;C,U,tone=C[~bad],U[~bad],tone[~bad]
 top=C[:,2].max();med=lambda m:np.median(tone[m],0)
 hair=np.array(opt['hair']) if opt['hair'] else med(C[:,2]>top-.05)
 face_=med((np.abs(C[:,0])<.05)&(C[:,1]<-.12)&(C[:,2]>1.84)&(C[:,2]<1.87));neck=med((C[:,2]<1.66)&(C[:,2]>1.58)&(C[:,1]>-.12))
