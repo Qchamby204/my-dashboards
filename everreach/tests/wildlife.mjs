@@ -1,0 +1,34 @@
+// Wild animals stay on open ground, run from the hero and settle again. Pets come, follow and are counted once.
+import assert from 'node:assert/strict'
+globalThis.document??={createElement:()=>({getContext:()=>null,style:{}})}
+const T=await import('../three.js'),{Critters,wildlife}=await import('../critters.js'),{allowed,centres,poolAt}=await import('../world.js'),{pets,makePet,posePet}=await import('../pets.js'),{LivingWorld}=await import('../townsfolk.js')
+const scene=new T.Scene(),heard=[],c=new Critters(scene,n=>heard.push(n));let t=0
+assert.equal(wildlife.length,8);assert.equal(pets.length,8);assert.equal(new Set(pets.map(p=>p.name)).size,8)
+for(let zone=0;zone<8;zone++){
+ const hero={x:centres[zone][0]+48,z:centres[zone][1]+24,zone,night:0,rain:0,fight:false,quick:true,level:2};let fled=0,rested=0,flew=0
+ const run=n=>{for(let k=0;k<n;k++){t+=.05;c.update(.05,t,hero);for(const a of c.herd){assert(Number.isFinite(a.x+a.z+a.yaw+a.speed));if(c.home&&k%5===0)assert(allowed(a.x,a.z)&&poolAt(a.x,a.z)>2,'an animal walked into something in region '+zone)}}}
+ for(let round=0;round<5;round++){
+  run(60);assert(c.home,'nowhere for animals in region '+zone)
+  const a=c.herd[0];hero.x=a.x+3;hero.z=a.z;const from=Math.hypot(a.x-hero.x,a.z-hero.z);run(1);if(a.mood==='flee')fled++;run(50);if(Math.hypot(a.x-hero.x,a.z-hero.z)>from+4)rested++
+  if(c.perch){hero.x=c.perch.x+2;hero.z=c.perch.z;run(30);if(c.up&&c.flock.some(b=>b.y>1.5))flew++}
+  run(300)
+ }
+ assert(fled>=4,'animals ignored the hero in region '+zone);assert(rested>=4,'animals did not get away in region '+zone+' '+rested);assert(flew>=2,'birds stayed put in region '+zone)
+}
+assert(heard.includes('flutter'));assert(scene.children.length<=6)
+{const hero={x:centres[0][0]+48,z:centres[0][1],zone:0,night:1,rain:0,level:0};for(let k=0;k<900;k++){t+=.05;c.update(.05,t,hero)}assert(!c.perch,'birds feed after dark')}
+c.clear();assert.equal(scene.children.length,0)
+// Pets
+const units=[],g={p:{x:centres[0][0],z:centres[0][1]+4,level:5,pets:undefined},t:0,h:10,earned:0,shown:[],time:()=>g.t,hour:()=>g.h,night:()=>0,sky:()=>({rain:0,kind:'clear'}),near:()=>[],calm:()=>true,zone:()=>0,
+ unit:a=>{const e={...a};units.push(e);return e},need:()=>1000,earn:n=>g.earned+=n,save(){},play(){},later:f=>f(),announce:(...a)=>g.shown.push(a[0])}
+const w=new LivingWorld(g);w.reset();for(let i=0;i<8;i++)w.populate(i)
+const list=units.filter(e=>e.paws);assert.equal(list.length,8)
+for(const e of list){
+ e.m=e.build();g.p.x=e.x+8;g.p.z=e.z
+ const step=n=>{for(let k=0;k<n;k++){g.t+=.05;w.drive(e,.05);assert(allowed(e.x,e.z),e.name+' is inside something')}}
+ step(200);e.use();assert.equal(g.p.pets.at(-1),e.i);const earned=g.earned;step(80);e.use();assert.equal(g.earned,earned,'greeting twice paid twice')
+ g.p.x=centres[e.i][0]+2;g.p.z=centres[e.i][1]+12;step(300);assert(Math.hypot(e.x-g.p.x,e.z-g.p.z)<9,e.name+' did not follow')
+ g.t+=99;g.h=23;const x=e.x;step(60);assert.equal(e.x,x,e.name+' wanders at night');g.h=10
+}
+assert.equal(g.p.pets.length,8);assert(g.shown.includes('Friend to every paw'))
+console.log('Wildlife in eight regions and eight pets passed')

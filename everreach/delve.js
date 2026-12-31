@@ -5,6 +5,7 @@
 // Root Cellar.
 import * as T from './three.js'
 import {Mason,shapes,STONE,WOOD,MOSS,PLAIN} from './mason.js'
+import {clearView} from './world.js'
 const {PI,sin,cos,abs,max,min,hypot,atan2,floor,ceil,round}=Math,TAU=PI*2,ROOF=128
 const {cube,rock,gem,tube,cone}=shapes
 const clamp=(v,a=0,b=1)=>min(b,max(a,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,f)=>a+(b-a)*f,gap=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -67,7 +68,7 @@ function build(scene,i,plan){
 for(let k=0;k<6;k++){const a=(k+.5)*TAU/6;lamps.push([hx+sin(a)*14.4,3,hz+cos(a)*14.4,k%2?tone.glow:tone.lamp,1.35,13])}
  for(const [x,z] of plan.keys)lamps.push([x,2,z,tone.glow,.9,7])
  const ambient=(x,y,z)=>tone.ambient
- const m=new Mason(lamps,ambient),material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ const m=new Mason(lamps,ambient),material=clearView(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
  const add=origin=>{const o=m.mesh(material,origin);if(!origin)o.userData.fixed=true;scene.add(o);return o}
  const solid=(x,z,r)=>{blocks.push({x,z,r})}
  const wood=i===5?WOOD:STONE
@@ -438,7 +439,7 @@ export function buildDelve(scene,g,i,{deep=false}={}){
   exposed:()=>false,
   pull(from,x,z){
    const d=hypot(x-from.x,z-from.z);if(d<.01)return 1
-   for(let s=.4;s<d;s+=.2){const u=from.x+(x-from.x)*s/d,v=from.z+(z-from.z)*s/d;if(solid(u,v,.2)||s>1&&blocks.some(b=>b.r>=.9&&(b.x-u)**2+(b.z-v)**2<(b.r+.25)**2))return max(.24,(s-.35)/d)}
+   for(let s=.4;s<d;s+=.2){const u=from.x+(x-from.x)*s/d,v=from.z+(z-from.z)*s/d;if(solid(u,v,.2))return max(.24,(s-.35)/d)}
    return 1
   },
   warning(){const p=g.p;if(phase==='wait'&&hazards.some(h=>within([h.r[0]-1,h.r[1]+1,h.r[2]-1,h.r[3]+1],p.x,p.z)&&(time+h.shift)%PERIOD<WARN+LIVE))return plan.danger;return ''},

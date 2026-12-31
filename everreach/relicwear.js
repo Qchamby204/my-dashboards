@@ -35,7 +35,13 @@ const trophies={
  sable:s=>[['stone','#3a3240',s*.09,-.14,.0,.07,.05,.09],['stone','#3a3240',s*.08,-.2,.02,.06,.05,.08],['gem',gold,s*.1,-.16,.08,.02]],
  crest:s=>[...spikes(4,(x,i)=>['gem',i%2?'#7fc4ff':'#2f73d9',s*.09,.2+.02*i,x*.06,.022,.16,.035,x*.5,0,-s*.35])],
  jaw:()=>both(s=>spikes(3,(x,i)=>['cone',i===1?bone:'#ff9d5c',s*(.06+i*.055),.6-i*.03,.24,.022,.1,.022,Math.PI-.3,0,-s*.2])),
- glass:s=>[...spikes(3,(x,i)=>['gem',i%2?'#c9f7e8':'#54d6b4',x*.05,.03,.17-Math.abs(x)*.02,.025,.08,.03,.9])]
+ glass:s=>[...spikes(3,(x,i)=>['gem',i%2?'#c9f7e8':'#54d6b4',x*.05,.03,.17-Math.abs(x)*.02,.025,.08,.03,.9])],
+ choir:()=>[['hoop','#fff0c0',0,.52,.25,.075,.075,.2],['rod','#fff0c0',0,.42,.25,.014,.2,.014],...both(s=>[['gem','#ffd6e6',s*.12,.55,.25,.025,.07,.02,0,0,s*.9]])],
+ oath:s=>[['box','#dfe6f2',0,-.26,.09,.13,.15,.04],['box',gold,0,-.26,.115,.03,.12,.02],['box',gold,0,-.24,.115,.09,.03,.02]],
+ lantern:s=>[['box','#6b4a2a',s*.11,.06,.03,.05,.09,.05],['gem','#ffe28a',s*.11,.06,.06,.022,.04,.022],['cone',gold,s*.11,.13,.03,.04,.04]],
+ muster:()=>[['rod','#7a5230',.16,.86,-.3,.016,.75],['box','#c9362e',.02,1.08,-.3,.27,.22,.015],['gem',gold,.02,1.08,-.29,.05,.07,.02],['cone',gold,.16,1.27,-.3,.03,.09]],
+ vow:()=>[['hoop','#dfe6f2',-.05,.0,.235,.055,.055,.35],['hoop',gold,.05,.0,.235,.055,.055,.35]],
+ mornings:()=>[['rod',gold,0,.36,0,.215,.05],...Array.from({length:8},(_,i)=>['gem',i?'#fff0a8':'#ffffff',Math.sin(i*.785)*.21,.44,Math.cos(i*.785)*.21,.03,i%2?.08:.12,.02])]
 }
 export const worn=gear=>Object.entries(gear).filter(([slot,i])=>i?.relic&&trophies[i.relic]&&place[slot]).map(([slot,i])=>[slot,i.relic])
 export function wearRelics(model,gear){

@@ -31,7 +31,29 @@ assert(blow('Gather')<blow('Focus'));const mendBy=o=>{plan=o;pal.hp=1;mendAlly(1
 plan='Focus';ui='play';castLock=0;rescueAt=0;rescue(pal);assert.equal(chooseFoe(foe,p,friends,t),p);assert(blow('Focus')<=50)
 for(let i=0;i<10;i++)step();assert(dist(p,pal)<6,'the tank did not arrive');const at=rescueAt;rescue(pal);assert.equal(rescueAt,at)
 for(const o of ['Spread','Gather','Focus']){plan=o;for(let i=0;i<25;i++){pal.hp=pal.max;p.hp=st.maxHp;step()}assert(!pal.down)}
-dismiss(pal);settle()
+// Relics that look after others.
+fight.load([relics.choir,relics.oath,relics.lantern]);pal.hp=pal.max*.3;plan='Focus';fight.fire('guard');assert(pal.hp>pal.max*.45);fight.shield=0;p.x=pal.x+1;p.z=pal.z;rescueAt=0;rescue(pal);assert(fight.shield>0);assert(Math.abs(rescueAt-t-9)<.01)
+restat();dismiss(pal);settle()
+// In an arena every roar follows its warning, stunned or not, and Spread gives everyone a place.
+for(const c of [0,4])for(const mode of ['Heroic','Raid']){
+ player(c,60);launch(mode,false);for(const e of near.filter(e=>e.enemy))drop(e);run.wave=run.total-1;spawnWave()
+ const boss=near.find(e=>e.boss&&!e.wait);if(!boss)throw Error('no keeper in '+mode)
+ plan='Spread';boss.active=true;boss.hp=boss.max=1e9;select(boss);let began=null,roars=0,still=0
+ for(let i=0;i<500;i++){
+  p.hp=st.maxHp;for(const f of friends){f.hp=f.max;f.down=0}if(i%130===60)boss.afraid=t+3
+  const before=boss.roarAt,breath=boss.breath,places=friends.map(f=>[f.x,f.z]);step()
+  if(boss.breath&&!breath||boss.breath&&boss.roarAt!==before)began=t
+  if(breath&&!boss.breath&&boss.roarAt>t+9){roars++;assert(Math.abs(t-began-2.6)<.35,mode+' roar came '+(t-began)+' s after its warning')}
+  friends.forEach((f,k)=>assert(dist(f,{x:places[k][0],z:places[k][1]})<3,'a companion jumped'))
+ }
+ assert(roars>1,'only '+roars+' roars in '+mode);const healer=friends.find(f=>f.ally==='Healer');if(healer)assert(healer.post&&dist(healer,p)<16)
+ leaveRun(false)
+}
+plan='Focus'
+// Leading a story enemy away does not bring it back in a blink, but a stuck one is freed.
+{const foe={x:20,z:0,active:true,enemy:true},hero={x:0,z:0},h={p:hero,t:0,dist,spot:(i,x,z)=>({x,z}),centre:()=>({x:0,z:0}),random:()=>.5,clear:()=>true,pulse:noop},u={h,i:1,beside:tale.beside}
+for(let k=0;k<100;k++){h.t+=.1;foe.x+=.3;hero.x+=.3;const x=foe.x;tale.unstick.call(u,foe);assert.equal(foe.x,x)}
+for(let k=0;k<60;k++){h.t+=.1;tale.unstick.call(u,foe)}assert(dist(foe,hero)<6)}
 // Gear changes keep summoned allies. A new specialization starts clean.
 player(2,60);settle();fight.host.summon('Packmate',2,20);const wolves=friends.filter(f=>f.leaves).length;assert.equal(wolves,2);gearChanged();assert.equal(friends.filter(f=>f.leaves).length,2)
 fight.free[2]=true;fight.addBuff('x','haste',.3,20);p.spec=1;gearChanged();assert(!fight.free[2]&&!fight.buffs.length&&!friends.some(f=>f.leaves))

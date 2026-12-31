@@ -316,3 +316,14 @@
  .gear h4{font-size:14px}
  .gear .g-tools strong{font-size:12px}
 }
+/* Upright phones: slot names sit under their icons, clear of the figure. A dim icon already says missing. */
+@media(max-width:480px) and (min-height:471px){
+ .gear.g-sets .g-item{flex-direction:column!important;align-items:center;gap:1px;font-size:12px;text-align:center}
+ .gear.g-sets .g-item small{display:none}
+ .gear .g-node strong{font-size:13px;overflow-wrap:break-word;hyphens:auto}
+ .gear .g-stats span{padding:4px 5px}
+ .gear .g-stats em{margin-left:3px}
+ .large .gear .g-node strong{font-size:12px;letter-spacing:-.02em}
+ .large .gear .g-stats b{font-size:14px}
+ .large .gear .g-stats em{font-size:11px;margin-left:2px}
+}

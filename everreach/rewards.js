@@ -27,10 +27,26 @@ export const relics={
  sable:{rare:4,slot:'legs',n:'Sablesnout Leggings',t:'You heal for 4% of your damage.',m:{leech:.04}},
  crest:{rare:5,slot:'shoulders',n:'Bluecrest Plumes',t:'Healing from your skills is 20% stronger.',m:{heal:.2}},
  jaw:{rare:6,slot:'chest',n:'Cinderjaw Scale',t:'Foes below 35% health take 12% more damage from you.',m:{exec:.12}},
- glass:{rare:7,slot:'feet',n:'Drakeglass Treads',t:'Your level 20 skill gives 20% more damage for 6 seconds.',on:[{on:'cast',k:6,do:{buff:['pow',.2,6]}}]}
+ glass:{rare:7,slot:'feet',n:'Drakeglass Treads',t:'Your level 20 skill gives 20% more damage for 6 seconds.',on:[{on:'cast',k:6,do:{buff:['pow',.2,6]}}]},
+ // Omens. Each is certain the first time its rank is beaten. They reward looking after others.
+ choir:{omen:2,slot:'chest',n:'Choirwarden’s Vestment',t:'Raising your guard mends every companion for 20% of their health.',on:[{on:'guard',do:{mend:.2}}]},
+ oath:{omen:4,slot:'hands',n:'Oathbearer’s Grip',t:'A perfect block grants a 12% shield. As a tank you can step in for a companion 5 seconds sooner, and doing so grants the same shield.',m:{rescue:-5},on:[{on:'block',do:{shield:.12}},{on:'rescue',do:{shield:.12}}]},
+ lantern:{omen:6,slot:'feet',n:'Lanternbearer’s Boots',t:'Every third skill restores 3% of your health and mends companions for 8%.',on:[{on:'cast',every:3,do:{heal:.03,mend:.08}}]},
+ muster:{omen:8,slot:'back',n:'Banner of the Muster',t:'Your level 35 skill mends companions for half their health and gives you 15% haste for 10 seconds.',on:[{on:'cast',k:7,do:{mend:.5,buff:['haste',.15,10]}}]},
+ vow:{omen:10,slot:'waist',n:'Girdle of the Long Vow',t:'Raising your guard also gives 10% resistance for 14 seconds.',on:[{on:'guard',do:{buff:['def',.1,14]}}]},
+ mornings:{omen:12,slot:'head',n:'Crown of Eight Mornings',t:'Breaking a heavy attack or killing a foe readies your level 10 skill. Once every 6 seconds.',on:[{on:'break',id:'mornings',icd:6,do:{reset:5}},{on:'kill',id:'mornings',icd:6,do:{reset:5}}]}
 }
 for(const id in relics)relics[id].id=id
 export const keeperTable=i=>Object.values(relics).filter(r=>r.keeper===i)
+// The lowest omen relic this rank has earned that the hero does not hold. A lost one can be won back.
+export const omenTable=Object.values(relics).filter(r=>r.omen)
+export const omenRelic=(p,n)=>omenTable.find(r=>r.omen<=n&&![...Object.values(p.gear),...p.inventory].some(g=>g.relic===r.id))||null
+// Any keeper's relic the hero lacks. It leaves the certain first drop of each keeper alone.
+export function strayRelic(p,chance,rnd=Math.random){
+ if(rnd()>=chance)return null
+ const own=new Set([...Object.values(p.gear),...p.inventory].map(g=>g.relic)),open=Object.values(relics).filter(r=>r.keeper!=null&&p.relics?.includes(keeperTable(r.keeper)[0].id)&&!own.has(r.id))
+ return open[Math.floor(rnd()*open.length)]||null
+}
 export const trophy=i=>Object.values(relics).find(r=>r.rare===i)
 
 // One legendary weapon for each class.

@@ -1,6 +1,7 @@
 // Workplaces, a pedlar's cart and event scenery. Each prop is one merged mesh.
 import * as T from './three.js'
 import {lightShader} from './light.js'
+const {sin,cos,floor}=Math
 const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});material.userData.shared=true
 // Pure bright colours glow after dark: coals, lanterns and star metal.
 material.onBeforeCompile=shader=>lightShader(shader,'step(.97,max(vColor.r,vColor.b))*.85')
@@ -48,6 +49,9 @@ export const props={
   ['ball',cloth[i],0,1.6,-.25,1.46,1.3,2.1],['box',brass,.32,1.2,.92,.5,.4,.4],['tube','#b98a52',-.36,1.22,.9,.44,.5,.44],['box',coal,.82,1.7,1.12,.17,.22,.17]]),
  star:()=>build([['gem','#9fdcff',0,.66,0,.7,1.3,.7,.2,.4,.3],['gem','#c8ecff',.38,.36,.2,.34,.7,.34,.6,0,-.5],['gem','#8fc4ff',-.36,.3,-.1,.3,.6,.3,-.3,0,.7],
   ...Array.from({length:9},(_,k)=>['ball','#4d4a63',Math.sin(k*.7)*1.25,.06,Math.cos(k*.7)*1.25,.56,.3,.5,0,k])]),
+ pen:()=>build(Array.from({length:14},(_,k)=>k*.449).flatMap((a,k)=>{const x=sin(a)*3.4,z=cos(a)*3.4;return k<2||k>12?k===2?[]:[['box',dark,x,.55,z,.13,1.1,.13]]:[['box',dark,x,.55,z,.13,1.1,.13],['box',wood,sin(a+.224)*3.32,.8,cos(a+.224)*3.32,1.5,.1,.06,0,a+.224],['box',wood,sin(a+.224)*3.32,.42,cos(a+.224)*3.32,1.5,.1,.06,0,a+.224]]}).concat([['ball','#d8b25a',-1.4,.18,-1.6,.9,.4,.8],['box',dark,1.4,.2,-1.8,1.1,.3,.4],['box','#5fb4d8',1.4,.33,-1.8,.95,.06,.28]])),
+ flag:()=>build([['tube',wood,0,2.1,0,.12,4.2,.12],['ball',brass,0,4.3,0,.24,.24,.24],...Array.from({length:12},(_,k)=>['box',(k%4+floor(k/4))%2?'#f6f1e4':'#26304a',.24+k%4*.36,3.95-floor(k/4)*.34,.03*(k%4),.36,.34,.05]),['ball',stone,0,.1,0,.8,.3,.8]]),
+ paper:()=>build([['box',wood,0,.4,0,1.3,.08,.7],...[-.55,.55].map(x=>['box',dark,x,.2,0,.08,.4,.6]),...[0,1,2,3,4].map(k=>['tube',k%2?'#fff0c8':'#ffc070',-.44+k*.22,.62,(k%2)*.2-.1,.2,.32,.2])]),
  cache:()=>build([['box',wood,0,.34,0,1.05,.56,.66],['tube',wood,0,.62,0,.62,1.05,.62,0,0,1.57],...[-.36,.36].map(x=>['box',brass,x,.48,0,.09,.92,.7]),['box','#ffd76a',0,.56,.35,.18,.22,.07]]),
  wisp:()=>build([['ball','#d8ffff',0,1.3,0,.3,.3,.3],['ball','#8fffe9',.2,1.05,-.1,.13,.13,.13],['ball','#8fffe9',-.16,1.6,.08,.11,.11,.11]])
 }

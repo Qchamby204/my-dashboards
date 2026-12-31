@@ -61,4 +61,8 @@ for(let l=2;l<60;l++)assert(need(l)>need(l-1))
 // Every relic can be seen on the hero, and an old look hides it.
 assert.deepEqual([...shown].sort(),Object.keys(all).sort())
 for(const r of Object.values(all)){const gear={[r.slot]:{relic:r.id,slot:r.slot,level:60,rarity:3}},m=makeHero({cls:0,race:0,gear});let n=0;wearRelics(m,gear);m.traverse(o=>{if(o.name==='relic')n++});assert.equal(n,['shoulders','hands','legs','feet'].includes(r.slot)?2:1,r.n)}}
+// Omen relics: one for each rank they name, in order, and a sold one comes back.
+{const {omenRelic,omenTable}=await import('../rewards.js'),q={gear:{},inventory:[]},got=[]
+assert.equal(omenRelic(q,1),null);for(let n=1;n<=12;n++){const r=omenRelic(q,n);if(r){assert.equal(r.omen,n);got.push(r.id);q.inventory.push({relic:r.id})}}
+assert.equal(got.length,omenTable.length);q.inventory.shift();assert.equal(omenRelic(q,12).id,got[0]);assert.equal(new Set(omenTable.map(r=>r.slot)).size,6)}
 console.log('Relics, tempering, marks, set powers, bounties and saved heroes passed')

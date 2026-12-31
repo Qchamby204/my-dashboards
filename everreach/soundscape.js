@@ -18,6 +18,8 @@ const regions=[
 // Boss and dungeon music moves to suit the region.
 const shift=[0,0,-2,0,2,-1,0,2]
 const plate=[0,1,8]
+// What stirs in each region's dungeon: name, times a minute, level, pitch.
+const below=[[['rumble',2,.4,1]],[['ember',7,.7,1],['anvil',2,.22,.6],['beamCrack',1.2,.3,.8]],[['iceCreak',4,.6,.8],['bell',.7,.12,.7]],[['crystal',9,.9,.8],['windchime',2,.8,.7]],[['dustfall',4,.6,.8],['coin',1,.2,.6]],[['doorCreak',2,.4,.7],['leavesStir',6,.7,1],['owl',1.2,.7,.7]],[['ember',10,1,.8],['rumble',3,.6,.8],['anvil',2.4,.24,.5]],[['windchime',3,.9,1],['bell',1,.14,1.2],['flutter',1.5,.5,.8]]]
 const voiceOf=name=>{const k=keepers.indexOf(name);return k>0?'keep'+k:'roar'}
 // What a keeper's blow sounds like when it lands.
 const blows=[['stone',1],['stone',.8],['frost',.7],['arcane',.6],['fire',.8],['nature',.75],['fire',.62],['stone',.62]]
@@ -93,7 +95,7 @@ export class Soundscape{
   this.timers.set(id,left)
  }
  around(name,near=9,far=26,options={}){
-  const a=random()*6.283,r=near+random()*(far-near);audio.play(name,{x:audio.ear.x+Math.cos(a)*r,z:audio.ear.z+Math.sin(a)*r,reach:20,bus:'ambience',...options})
+  const a=random()*6.283,r=near+random()*(far-near);audio.play(name,{x:audio.ear.x+Math.cos(a)*r,z:audio.ear.z+Math.sin(a)*r,reach:20,bus:'ambience',pitch:.92+random()*.16,...options})
  }
  // view: ui, menu, x, z, yaw, zone, run, model, cls, near, hurt (0..1), sky
  update(dt,view){
@@ -116,7 +118,10 @@ export class Soundscape{
    const k=keepers.indexOf(boss.name)
    audio.music(k>0?'b'+k:'boss',{transpose:k>0?0:shift[zone],fade:1.1,rest:false})
   }
-  else if(run)audio.music('depths',{transpose:shift[zone],rest:false,fade:2})
+  else if(run){
+   const tune=run.mode==='Tower'?'tower':run.mode==='Battleground'?'siege':run.scape!=='cellar'&&zone?'d'+zone:'depths'
+   audio.music(tune,{transpose:tune==='depths'?shift[zone]:0,rest:false,fade:2})
+  }
   else if(audio.performing&&!fighting)audio.music(null,{fade:1.6})
   else{
    // A town keeps its tune until the hero is well outside, so a walk along the edge does not swap music.
@@ -124,7 +129,7 @@ export class Soundscape{
    if(this.home!==zone&&d<26||this.home===zone&&d>44||this.home!=null&&this.home!==zone)this.home=d<26?zone:null
    audio.music((this.home===zone?'t':'r')+zone,{night:night>.6,fade:3})
   }
-  audio.update(dt,{menu:view.menu,fighting:run||field?fighting:0,fury:boss&&boss.hp<boss.max*.5?1:0,space:run?.34:.05})
+  audio.update(dt,{menu:view.menu,hold:!!view.talk,fighting:run||field?fighting:0,fury:boss&&boss.hp<boss.max*.5?1:0,space:run?.34:.05})
   if(!field)return
   if(ui==='play'&&view.hurt<.26&&view.hurt>0&&!view.menu)this.every('heart',74,dt,()=>audio.play('heart',{priority:true}))
   if(run){this.depths(dt,run,zone);return}
@@ -167,7 +172,8 @@ export class Soundscape{
  depths(dt,run,zone){
   if(run.mode==='Raid'||run.mode==='Battleground'){audio.bed('gale',.6);return}
   audio.bed('cave',.9)
-  if(zone===6)audio.bed('lava',.7);else this.every('drip',run.scape==='cellar'?34:18,dt,()=>this.around('drip',5,16,{gain:.5,reach:9}))
+  if(run.scape!=='cellar'&&run.mode!=='Tower')for(const [name,rate,gain,pitch] of below[zone])this.every('below'+name,rate,dt,()=>this.around(name,8,20,{gain,pitch:pitch*(.9+random()*.2)}))
+  if(zone===6)audio.bed('lava',.7);else if(zone!==4)this.every('drip',run.scape==='cellar'?34:18,dt,()=>this.around('drip',5,16,{gain:.5,reach:9}))
   if(run.scape==='cellar')audio.bed('water',.2)
   this.every('deep',2,dt,()=>this.around(zone===2?'iceCreak':run.scape==='cellar'?'doorCreak':'rumble',12,24,{gain:.5}))
  }
