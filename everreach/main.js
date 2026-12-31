@@ -535,7 +535,7 @@ function clearUnits(){
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
 // Lend a keeper's own fight the game's combat, ground and sound.
 const arena={
- get p(){return p},get t(){return t},get scene(){return scene},ground,free,evading,damage,move,remove,announce,
+ get p(){return p},get t(){return t},get scene(){return scene},ground,free,sees,evading,damage,move,remove,announce,
  random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
  strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
  boom:(o,keeper,dash)=>feel.emit('blast',{x:o.x,z:o.z,keeper,dash}),
@@ -553,6 +553,7 @@ function unit(a){
  }
  if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
  if(b.boss&&b.enemy&&!b.script)b.script=keeperFight(b,arena)
+ if(b.name==='Shard Warden'&&b.i&&!b.script)b.script=keeperFight(b,arena,b.i)
  entities.push(b);if(b.ally){friends.push(b);outfit(b,st.maxHp)};if(b.poi)markers.push(b)
  return b
 }
@@ -946,6 +947,7 @@ function enterDelve(deep){
   unit,select,announce,say:remark,play:playSound,friends:()=>friends,foes:()=>entities,dead:()=>death,damage,evading,
   pulse:(o,hue)=>flash(o,hue,2.6),camera:(x,y,z,u,w,k)=>{camera.position.set(x,y,z);camera.lookAt(u,w,k)},
   sweep:e=>{e.hp=0;e.wait=1e9;retire(e)},
+  lesson:e=>keeperFight(e,arena,i),
   hoard:()=>{if(!chests.includes(i)){chests.push(i);const gold=30+levels[i]*4;p.gold+=gold;earn(.2*need(p.level));const item=loot({level:Math.min(p.level+1,levels[i+1]),rarity:2});announce('Hidden chest',item.name+' · '+gold+' gold')}else{heal(st.maxHp);announce('Hidden chest','A healing draught · Full health')};save()},
   leave:()=>leaveRun(),win:victory
  },i,{deep})

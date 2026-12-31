@@ -330,7 +330,8 @@ export function buildDelve(scene,g,i,{deep=false}={}){
  function populate(){
   if(!deep){
    for(const [x,z,n] of plan.packs)for(let k=0;k<n;k++)foe(x+(n>1?k?1.5:-1.5:0),z+(k?.8:0),{kind:(g.kind+k)%4})
-   const [x,z]=plan.elite;foe(x,z,{name:g.guard,elite:true,level:g.level+1,factor:2.3*might,force:.9,kind:g.kind})
+   const [x,z]=plan.elite,guard=foe(x,z,{name:g.guard,elite:true,level:g.level+1,factor:2.3*might,force:.9,kind:g.kind}),rest=guard.script,taught=g.lesson(guard)
+   guard.script=(e,dt)=>{const r=rest(e,dt);return r===undefined?taught(e,dt):r}
   }
   beast=g.unit({x:hx,z:hz-(art.gw?5:0),i,enemy:true,boss:true,name:g.keeper,kind:4,level:g.level,factor:(4.2+g.depth*.3)*might,force:1.4});beast.grip=grip
   if(!art.gw)beast.x=hx+5
