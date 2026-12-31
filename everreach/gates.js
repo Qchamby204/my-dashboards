@@ -28,6 +28,7 @@ function bench(kit,[u,v,a],k,[CX,CZ],salt){
 }
 
 export function buildGate(kit,k,p,centre){
+ if(finished.has(k))kit.setPlain(k+1)
  const {shadow,setFabric,mix}=kit,stone=p[4],flag=p[5],t=bench(kit,gateAt,k,centre,31),{range,at,b,rod,gem,lump,spin,both,stop,glow,ring,disc,maw,steps,braid,candle,crate}=t
  {const s=at(0,0,-3);shadow(s[0],s[2],8,6.5,.6)}
  const make=[null,
@@ -111,9 +112,9 @@ export function buildGate(kit,k,p,centre){
     braid(q=>[e*(4.4+.7*sin(q*3)),-.4+6*q,-1.4+1.2*q],8,2,.5,[vine,bark],6,64,.5);stop(e*3.7,-.3,1.25)
     for(let i=0;i<9;i++){const q=i/9,h=.6+6.2*sin(q*PI*.52),m=e*(3.4+1.1*sin(q*PI)-3.6*q*q);gem(m+e*.7,h,.3,.12,.62,.12,bone,1,0,-e*1.1)}
     // Clipped hedge walls curve away from the gate.
-    for(let i=0;i<5;i++){const w=.25+i*.27,m=e*(5.3+sin(w)*4.6),n=-1.2-(1-cos(w))*7-i*.5,h=2.6-.15*i;lump(m,h*.42,n,1.5,h*.62,1.3,leaf[i%2],1,i,192);lump(m+.2,h*.86,n+.1,1.2,h*.3,1.05,leaf[2],1.1,i*2,192);stop(m,n,1.25);gem(m,h*.8,n+1.15,.22,.22,.16,bloom[i%3],1.4,i)}
+    for(let i=0;i<5;i++){const w=.25+i*.27,m=e*(5.3+sin(w)*4.6),n=-1.2-(1-cos(w))*7-i*.5,h=2.6-.15*i;lump(m,h*.42,n,1.5,h*.62,1.3,leaf[i%2],1,i,192);lump(m+.2,h*.86,n+.1,1.2,h*.3,1.05,leaf[2],1.1,i*2,192);if(i<2)stop(m,n,1.25);gem(m,h*.8,n+1.15,.22,.22,.16,bloom[i%3],1.4,i)}
     // Two thorn sentries, bowing.
-    lump(e*5.3,.7,2.6,.9,1,.8,leaf[0],1,0,192);braid(q=>[e*(5.3-1.4*q*q),.8+3.3*q,2.6+.3*q],6,3,.34,[vine,bark],5,64,.3);lump(e*3.9,4.2,2.9,.75,.7,.75,leaf[2],1.1,1,192);gem(e*3.75,4.1,3.55,.16,.16,.1,0xffd36a,2.4);gem(e*4.15,4.1,3.55,.16,.16,.1,0xffd36a,2.4);stop(e*5.3,2.6,.85)
+    lump(e*5.3,.7,2.6,.9,1,.8,leaf[0],1,0,192);braid(q=>[e*(5.3-1.4*q*q),.8+3.3*q,2.6+.3*q],6,3,.34,[vine,bark],5,64,.3);lump(e*3.9,4.2,2.9,.75,.7,.75,leaf[2],1.1,1,192);gem(e*3.75,4.1,3.55,.16,.16,.1,0xffd36a,2.4);gem(e*4.15,4.1,3.55,.16,.16,.1,0xffd36a,2.4)
    }
    for(let i=0;i<13;i++){const q=(i/12-.5)*2,m=q*4,h=7.3-1.7*q*q;lump(m,h,-.3,.85,.6,.8,leaf[i%3],1,i,192);if(i%2===0){const s=i===6?1.5:1;gem(m,h+.15,.6,.5*s,.5*s,.26,bloom[i%3],1.3,0,i);gem(m,h+.15,.82,.22*s,.22*s,.14,gold,1.9)}}
    lump(0,2.4,-5,5.2,4,2.8,leaf[0],.8,0,192);lump(-2.4,3.6,-4.6,3,2.6,2,leaf[1],.9,1,192);lump(2.6,3.5,-4.8,3,2.6,2,leaf[1],.95,2,192);stop(0,-5,3.4);for(const e of [-1,1])stop(e*3.6,-3.6,1.7)
@@ -159,7 +160,10 @@ export function buildGate(kit,k,p,centre){
    glow(0,4,-1.2,1.8);glow(0,H+.6,-2.6,1.6)
   }
  ]
- make[k]()
+ make[k]();kit.setPlain(0)
+ // What the carved doors in doors.js cover and the plain ones did not.
+ const more={2:[[0,-10.5,4],[-5,-9.4,3.4],[5,-9.4,3.4],[-8.2,-8.4,2.5],[8.2,-8.4,2.5],[-7.7,.3,.9],[7.7,.3,.9]],3:[[-3.6,1.4,.8],[3.6,1.4,.8]],4:[[-7.2,-3.2,2.8],[7.2,-3.2,2.8]],5:[[-9.8,-4.2,1],[9.8,-4.2,1]],7:[[-5.4,-3.6,1.2],[5.4,-3.6,1.2],[-7.4,-3.6,1.2],[7.4,-3.6,1.2],[-9.2,-3.5,1],[9.2,-3.5,1]]}
+ for(const q of more[k]||[])stop(...q)
 }
 const finished=new Set([1,2,3,4,5,6,7])
 // The same chisel, with its middle moved.

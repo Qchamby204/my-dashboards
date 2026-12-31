@@ -189,7 +189,7 @@ export function thin(group,camera,level=1){
  const reach=[14,36,60][level],near=[6,15,30][level],close=[4,9,18][level]
  for(const m of group.children)if(m.userData.spots)fill(m,s=>{
   const x=s.x-at.x,z=s.z-at.z,d=hypot(x,z);if(d>26&&x*f.x+z*f.z<-d*.1||!level&&d>s.r+4&&x*f.x+z*f.z<d*side-s.r-2)return null
-  if(!level&&!s.fine&&d>24)return s.bare
+  if(!level&&!s.fine&&d>13)return s.bare
   return s.fine?d<close?s.full:d<reach?s.light:null:d<near?s.full:s.light})
 }
 // Many copies of a few plants. Near ones are drawn in full and far ones light.

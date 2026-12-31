@@ -5,19 +5,24 @@
 // Local axes: x to the right, z towards the town. The keeper stands about 5 m out.
 import * as T from './three.js'
 import {horn,slab,beam,sheet,carve,lay,moving} from './carve.js'
-import {lairAt} from './gates.js'
+import {lairAt,gateAt} from './gates.js'
+import {doors} from './doors.js'
 import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,floor,hypot,atan2,sqrt}=Math,TAU=PI*2
 const both=f=>[-1,1].flatMap(f),seeded=n=>abs(sin(n*127.1+3.7)*43758.5)%1
-const COURT=[46,-40],WIDE=11.2
+const COURT=[46,-40],WIDE=11.2,STEP=[-45,-40.5],NEAR=7.4
 // How much of a keeper's court lies at a place, 0 to 1, measured from its region's middle.
-export function court(u,v){
- const d=hypot(u-COURT[0],v-COURT[1]);if(d>WIDE+2)return 0
- const t=max(0,min(1,(WIDE-d+.7*sin(u*1.4+sin(v)*2)*sin(v*1.6+u*.5)+.3*sin(u*4+v*3))/1.6));return t*t*(3-2*t)
+const worn=(u,v,[a,b],wide)=>{
+ const d=hypot(u-a,v-b);if(d>wide+2)return 0
+ const t=max(0,min(1,(wide-d+.7*sin(u*1.4+sin(v)*2)*sin(v*1.6+u*.5)+.3*sin(u*4+v*3))/1.6));return t*t*(3-2*t)
 }
+// The lair's court, and the smaller one before the dungeon door.
+// Where nothing wild may stand: round the lair, and from the dungeon door out towards the town.
+export const cleared=(u,v)=>{if(u>0)return hypot(u-46,v+38)<15;const t=max(0,min(1,((u+48)*9+(v+47)*20)/481));return hypot(u+48-9*t,v+47-20*t)<12}
+export const court=(u,v)=>u>0?worn(u,v,COURT,WIDE):worn(u,v,STEP,NEAR)
 // A bench to work at: put() and lathe() in the lair's own axes, resting on the slope.
-function bench(j,h,[CX,CZ]){
- const x=CX+lairAt[0],z=CZ+lairAt[1],a=lairAt[2],c=cos(a),d=sin(a),y=h(x,z),world=(m,n)=>[x+m*c+n*d,z+n*c-m*d]
+function bench(j,h,[CX,CZ],spot=lairAt){
+ const x=CX+spot[0],z=CZ+spot[1],a=spot[2],c=cos(a),d=sin(a),y=h(x,z),world=(m,n)=>[x+m*c+n*d,z+n*c-m*d]
  const low=(m,n)=>h(...world(m,n))-y
  const here=(m=0,n=0,ry=0,s=1,up=0)=>{const [X,Z]=world(m,n);j.eave=null;return j.frame(X,h(X,Z)+up,Z,a+ry,s)}
  return {world,low,here,a,y,at:(m,k,n)=>{const [X,Z]=world(m,n);return [X,y+k,Z]}}
@@ -286,7 +291,7 @@ const make={
 }
 // The court floor: worn ground with rings pressed into it, brightest near the lair's mark.
 // It stays quiet, so the painted fight warnings read clearly on top.
-const floor_=(k,X,Z,[dark,pale,lit,motif])=>{const v=c=>new T.Color(c).toArray().map(n=>n.toFixed(3)).join(',');return {key:'court'+k,map:'UnevenBrick',reach:14,glow:`totalEmissiveRadiance+=vec3(${v(lit)})*fire*(.12+.75*nightGlow);`,paint:`
+const floor_=(k,X,Z,[dark,pale,lit,motif])=>{const v=c=>new T.Color(c).toArray().map(n=>n.toFixed(3)).join(',');return {key:'court'+k+(X-Math.round(X/90)*90>0?'':'door'),map:'UnevenBrick',reach:14,glow:`totalEmissiveRadiance+=vec3(${v(lit)})*fire*(.12+.75*nightGlow);`,paint:`
    vec3 g=texture2D(grain,vLay/3.4).rgb;vec2 m=vLay-vec2(${X},${Z});float r=length(m),a=atan(m.x,m.y),gap=smoothstep(.12,.36,dot(g,vec3(.3,.5,.2)));
    float n=sin(vLay.x*.8+2.*sin(vLay.y*.6))*sin(vLay.y*.9+1.6*sin(vLay.x*.5)),wide=smoothstep(9.8,10.1,r)*smoothstep(10.9,10.6,r)+smoothstep(2.3,2.5,r)*smoothstep(3.,2.8,r);float mark=wide;
    ${motif}
@@ -298,5 +303,8 @@ export function raiseLair(k,kit,j,h,C,group){
  const L=make[k];if(!L)return()=>{}
  L.parts(kit);const b=bench(j,h,C),live=L.place({j,b,kit,h,group})
  const at=[C[0]+COURT[0],C[1]+COURT[1]],o=floor_(k,...at,L.floor);group.add(lay(kit,h,at,(x,z)=>court(x-C[0],z-C[1]),o))
- return live||(()=>{})
+ // The dungeon's door, on the other side of the road north.
+ const D=doors[k],d=bench(j,h,C,gateAt),to=[C[0]+STEP[0],C[1]+STEP[1]];D.parts(kit);d.here();j.put('Door');const swing=D.live?.({b:d,kit,group})
+ group.add(lay(kit,h,to,(x,z)=>x<C[0]?court(x-C[0],z-C[1]):0,floor_(k,...to,[...L.floor.slice(0,3),''])))
+ return (t,camera)=>{live?.(t,camera);swing?.(t,camera)}
 }
