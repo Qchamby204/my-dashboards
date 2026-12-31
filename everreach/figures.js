@@ -342,6 +342,8 @@ function arm(model,asset){
  model.userData.arms=asset
  // Two orders carve their staffs from whole trunks. Slimmer, they fit the hand.
  if(/(cinder|wildroot)-staff/.test(asset.url)){hold.handr.scale.x*=.76;hold.handr.scale.z*=.76}
+ // Only the Wayfarer axe was carved with its blade on the other side.
+ model.userData.rig.keen=/wayfarer-axe/.test(asset.url)?1:-1
  // Weapons step down with the body that carries them.
  const steps=Math.max(...held.map(g=>g.userData.lod))
  model.userData.wield=k=>{for(const g of held)g.visible=g.userData.lod===Math.min(k,steps)}
