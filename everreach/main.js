@@ -79,7 +79,7 @@ function resetInput(){stick={x:0,z:0};keys={};drag=null;stickId=null;$('#stick i
 function home(){
  if(run)leaveRun(false)
  save();stopScene();p=null;preview=null;screen='';display('panel',false);setUI('title');reloadHeroes()
- html('#start',heroes.length?btn('continue','Continue','btn')+btn('roster','Choose hero'):btn('new','Create hero','btn')+btn('trial','Level 60 trial'))
+ html('#start',heroes.length?btn('continue','Continue','btn')+btn('roster','Choose hero'):btn('new','Create hero','btn')+btn('trial','Level 60 trial')+btn('restore','Restore a backup','plain'))
  if(heroes[0]){
   const h=heroes[0];$('#start').insertAdjacentHTML('beforeend','<div class="lastHero"><span class="portrait" style="'+portrait(h.cls)+'"></span><span>'+h.name+' · Level '+h.level+' '+classes[h.cls]+'</span></div>')
  }
@@ -468,6 +468,8 @@ function gearChanged(){
  const rematch=run?!run.solo&&role()!==run.role:!!p.fieldParty
  for(const e of friends.filter(e=>e.pet||rematch)){removeUnit(e);entities.splice(entities.indexOf(e),1);friends.splice(friends.indexOf(e),1)}
  if(rematch){if(run)matchTeam();else fieldParty()}companion();updateNear();refreshUI();save()
+ const badge=$('#nav .count'),left=Math.floor(p.level/2)-p.talents.reduce((a,b)=>a+b,0)
+ if(badge){badge.textContent=left;badge.hidden=left<1}
 }
 function finishChapter(i,show=true){
  if(p.progress[i]!==7)return
@@ -582,8 +584,8 @@ function victory(){
  save();sound(3);run.result={item,more};uiTick();results()
 }
 function results(){
- const {item,more}=run.result
- dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · Added to your bag.'+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+btn('replay','Play again')+'</div>')
+ const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
+ dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier)+'</h2><div class="tile"><b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+'</div>')
 }
 function leaveRun(finish=true){
  if(!run)return
@@ -847,12 +849,12 @@ function guideTick(){
 function wayfind(){
  const el=$('#way'),d=goal?dist(p,goal):0
  const on=!!goal&&!target&&d>9
- el.hidden=!on;if(!on)return
+ el.hidden=!on;if(!on)return null
  vec.set(goal.x,ground(goal.x,goal.z)+3.2,goal.z).applyMatrix4(camera.matrixWorldInverse)
  const at=bearing(vec,camera.aspect,camera.fov,innerWidth,innerHeight)
  el.style.transform='translate('+Math.round(at.x)+'px,'+Math.round(at.y)+'px) translate(-50%,'+(at.edge?-50:-100)+'%)'
  el.classList.toggle('afar',at.edge);el.lastElementChild.style.transform='rotate('+(at.edge?at.turn:Math.PI/2)+'rad)'
- text('#way span',Math.round(d)+' m')
+ text('#way span',Math.round(d)+' m');return at
 }
 function stepPlay(dt){
  if(death){
@@ -929,7 +931,8 @@ function stepPlay(dt){
  camera.lookAt(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9)
 }
 function labels(){
- const placed=[]
+ const placed=[],mark=wayfind()
+ if(mark)placed.push({x:mark.x,y:mark.y-(mark.edge?0:18),w:16})
  const sorted=near.filter(e=>e.label&&e.m&&!e.wait).sort((a,b)=>a===target?-1:b===target?1:dist(a,p)-dist(b,p))
  for(const e of sorted){
   if(!e.label||!e.m||e.wait)continue
@@ -946,7 +949,7 @@ function labels(){
   e.label.classList.toggle('chosen',target===e)
   if(e.enemy){let b=e.label.firstChild.nextSibling;b.style.width=Math.max(1,e.hp/e.max*100)+'%';b.hidden=e.hp===e.max&&target!==e}
  }
- drawFx();wayfind()
+ drawFx()
 }
 function loop(now){
  requestAnimationFrame(loop)
@@ -1106,6 +1109,7 @@ doc.addEventListener('click',e=>{
    heroes=heroes.filter(a=>a!==h);home();if(heroes.length)roster();notify(h.name+' deleted');break
   }
   case 'gain':wearOffer();break
+  case 'wear':if(run?.result){offer=run.result.item;wearOffer();results()}break
   case 'help':dialog('Field guide',guide(),true);break
   case 'roster':roster();break
   case 'load':case 'continue':case 'new':case 'trial':openRealm(a,n);break

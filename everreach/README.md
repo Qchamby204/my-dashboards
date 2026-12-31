@@ -43,6 +43,6 @@ Start with a solo Tower run or a Raid with an AI party. Check **Sets** to inspec
 
 ## Saving and performance
 
-Heroes save in this browser on this device. The GitHub and private game addresses have separate saves. Opening one cannot copy or delete the other's heroes. To continue an existing hero, use the original address and browser. Clearing site data can remove that browser's saves. An interrupted instance returns you to the field.
+Heroes save in this browser on this device. The GitHub and private game addresses have separate saves. Opening one cannot copy or delete the other's heroes. To continue an existing hero, use the original address and browser. Clearing site data can remove that browser's saves. Some browsers also clear sites you have not opened for a while, so use **Menu → Back up heroes** now and then. **Choose hero → Restore** loads that file on any device or address. A hero already there is replaced only by a copy with more time played. After one visit online, the game also opens offline. An interrupted instance returns you to the field.
 
 Start with **Menu → Graphics → Balanced**. Tap the graphics setting to cycle through High, Low and Balanced. The menu shows the recent frame rate when available, rendering resolution and renderer. The game adjusts detail during play. If your phone gets hot or combat stutters, try Low. A clear frame rate target and device test plan are in the roadmap.

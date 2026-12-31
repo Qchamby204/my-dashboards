@@ -197,3 +197,4 @@ h1{font-size:13vw}.subtitle{font-size:3.6vw}.insignia img{width:17vw}
 .rosterRow .edge{padding-inline:14px;font-size:13px}
 .danger{color:#ffd3c9!important;background:#7a1d17!important}
 #nav .count{display:inline-block;margin-left:6px;min-width:19px;padding:0 5px;border-radius:10px;background:#f0a63c;color:#241303;font:700 12px/19px Inter,sans-serif;text-align:center;text-shadow:none}
+#start .plain{min-height:44px;padding:4px;font:600 14px Inter,sans-serif;letter-spacing:0;color:#ffecba;text-shadow:0 1px 4px #000;text-decoration:underline;text-underline-offset:4px}
