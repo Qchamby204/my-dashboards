@@ -16,6 +16,7 @@ import {setDial} from './sunvale.js'
 import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,talan,odile,townsfolk,descend} from './vale.js'
 import {talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
+import {keeperFight} from './keeperfights.js'
 import {SoftwareRenderer} from './software.js'
 import * as T from './three.js'
 import {centres,allowed,zoneAt,height,buildWorld,clearance,heroView} from './world.js'
@@ -464,6 +465,15 @@ function clearUnits(){
  effects=[];entities=[];near=[];friends=[];markers=[];target=null;looting=null;approach=false;queued=0;html('#labels','');html('#notice','');text('#telegraph','');text('#shieldTime','');display('target',false);display('use',false)
 }
 function removeUnit(e){remove(e.m);e.m=null;e.label?.remove();e.label=null;remove(e.safe);e.safe=null;remove(e.zone);e.zone=null}
+// Lend a keeper's own fight the game's combat, ground and sound.
+const arena={
+ get p(){return p},get t(){return t},get scene(){return scene},ground,evading,damage,move,remove,announce,
+ random:()=>Math.random(),over:()=>death||ui!=='play'||!!run?.done,heal:n=>heal(st.maxHp*n),float:(s,c)=>floatAt(p,s,c),
+ strike:(e,n)=>{wound(model,t,1.6,.07);tremor.add(t,.8,p.x-e.x,p.z-e.z);damage(e,n,true)},
+ shake:(o,k)=>{if(dist(p,o)<14)tremor.add(t,k,p.x-o.x,p.z-o.z)},
+ windup:(e,pattern,length)=>feel.emit('windup',{model:e.m,x:e.x,z:e.z,beast:true,boss:true,pattern,length}),
+ burst:(x,z,scale,hue)=>{const o=new T.Vector3(x,ground(x,z)+.33,z);spells.event({origin:o,target:o,hue,height:.46,action:2,start:t,land:t,end:t+.74,scale,enemy:true})}
+}
 function unit(a){
  let b={...a,baseX:a.x,baseZ:a.z,v:Math.random()*8,active:false,next:0,wait:0,afraid:0}
  if(a.enemy){
@@ -473,6 +483,7 @@ function unit(a){
   b.bigAt=t+4+Math.random()*4
  }
  if(!run&&!b.event&&(b.rare||b.elite||b.boss)){b.spawnID=b.i+'/'+b.name;const ms=p.timers?.[b.spawnID]-Date.now();if(ms>0)b.wait=t+ms/1000}
+ if(b.boss&&b.enemy&&!b.script)b.script=keeperFight(b,arena)
  entities.push(b);if(b.ally)friends.push(b);if(b.poi)markers.push(b)
  return b
 }
@@ -1185,8 +1196,9 @@ function uiTick(){
  if(story){text('#event b',story.name);text('#event span',story.goal+' · '+story.metres+' m');$('#event i').style.transform='rotate('+story.turn+'rad)'}
  showSky()
  const warning=near.find(e=>e.zone)
- text('#telegraph',warning?['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
- $('#telegraph').classList.toggle('open',!!run?.crawl?.exposed())
+ const winded=!warning&&near.find(e=>e.winded>t&&e.active)
+ text('#telegraph',winded?winded.name+' is winded · Strike now':warning?warning.warn&&warning.warn+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:'')||['Heavy strike · Leave the circle','Shockwave · Move away','Sanctuary · Stay in the green ring','Flash fire · Move now'][warning.pattern]+(warning===target&&warning.pattern!==2&&fight.ready(6)?', or break it with '+fight.skill(6).n:''):run?.crawl?.warning()||'')
+ $('#telegraph').classList.toggle('open',!!winded||!!run?.crawl?.exposed())
  text('#shieldTime',guard>t?'Guard '+Math.ceil(guard-t)+'s':'')
  $('#telegraph').classList.toggle('shelter',warning?.pattern===2)
  const rest=cl(1-(t-rollAt)/rollRest,0,1),roller=$('#dodge')
