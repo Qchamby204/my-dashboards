@@ -14,7 +14,7 @@
 export const tales=[null,
 {steps:[
  ['talk','Ask Sera about the bent seams',{say:'“Copper lies flat, love. It does not turn its head. This morning every seam in the wood was pointing at the kilns. Follow the one behind the smithy and tell me I am wrong.”'}],
- ['trail','Follow the bent seam',{at:[[-19,17],[-31,2],[-24,-14],[-38,-22]],look:'seam',verb:'Touch',name:'Bent seam',lines:['The copper is warm. It leans west.','It hums against your palm, then leans again.','Boot marks beside it. Someone followed this before you.','The seam dives under a ring of stone vents.']}],
+ ['trail','Follow the bent seam',{at:[[-19,16],[-31,2],[-23,-15],[-38,-22]],look:'seam',verb:'Touch',name:'Bent seam',lines:['The copper is warm. It leans west.','It hums against your palm, then leans again.','Boot marks beside it. Someone followed this before you.','The seam dives under a ring of stone vents.']}],
  ['order','Watch the vents breathe, then wake them in the same order',{at:[[-33,-22],[-27,-28],[-36,-31],[-26,-20]],count:3,look:'vent',verb:'Open',name:'Kiln vent',done:'All three vents breathe together. Far below, something breathes back.'}],
  ['defend','Hold the vent stone while the hill settles',{at:[[-31,-25]],look:'stone',name:'Vent stone',waves:[2,2,3],foe:'Kilnling',kind:3,ready:'Brace the stone',done:'The ground stops shaking. Every seam in the wood bows once and lies flat.'}],
  ['talk','Bring the news to Sera',{say:'“Breathing. Under my wood.” She sets down her hammer. “Then the kilns are not a ruin. They are a chest, and something is asleep in it. The door is on the west ridge. Wake it on your terms.”'}],
@@ -22,15 +22,15 @@ export const tales=[null,
 ]},
 {steps:[
  ['kill','Drive the Iceclaws off the frozen boats',{goal:4}],
- ['listen','Listen for the voice under the ice',{at:[[32,-17],[-10,-46],[-36,14]],look:'crack',name:'Singing crack',lines:['“…ninety. Eighty nine.” The voice belongs to a child.','“…sixty two.” It is counting faster here.','“…thirty. Nym said to count when I was frightened.”']}],
+ ['listen','Listen for the voice under the ice',{at:[[32,-18],[-10,-46],[-36,14]],look:'crack',name:'Singing crack',lines:['“…ninety. Eighty nine.” The voice belongs to a child.','“…sixty two.” It is counting faster here.','“…thirty. Nym said to count when I was frightened.”']}],
  ['talk','Tell Nym what the voice said',{say:'Nym goes pale. “My sister counted like that, the winter the ice took her boat. I was nine.” She pushes four flares into your hands. “When she reaches nothing, the lake breaks. Get those crews ashore.”'}],
- ['race','Light the shore flares before the count ends',{at:[[20,18],[44,-6],[32,-24],[-14,-44]],secs:55,look:'flare',verb:'Light',name:'Shore flare',clock:'The ice breaks in',done:'Four red lights. Men run for the shore as the lake splits behind them.',fail:'The count reached nothing. The ice groans, then holds. She is starting again.'}],
+ ['race','Light the shore flares before the count ends',{at:[[21,20],[44,-6],[32,-24],[-14,-44]],secs:55,look:'flare',verb:'Light',name:'Shore flare',clock:'The ice breaks in',done:'Four red lights. Men run for the shore as the lake splits behind them.',fail:'The count reached nothing. The ice groans, then holds. She is starting again.'}],
  ['duel','Face what climbed out of the ice',{at:[[22,34]],name:'The Drowned Helmsman',cls:0,race:3,factor:3.4,done:'He falls to one knee and smiles. “Tell the small one she can stop counting.”'}],
  ['talk','Return to Nym',{say:'“She stopped,” Nym says. For a while neither of you speaks. “The vault sits where her boat went down. Whatever used her voice is still inside.”'}],
  ['delve','Defeat the Shard Warden or clear Stillwater Vault']
 ]},
 {steps:[
- ['gather','Recover the scattered lens',{at:[[-12,20],[26,12],[31,-16]],look:'shard',verb:'Take',name:'Lens fragment',foe:'Shardling',lines:['A curved edge, still cold from the sky.','The glass shows a coast that is not this one.','The last piece. Your reflection blinks a moment late.']}],
+ ['gather','Recover the scattered lens',{at:[[-12,20],[26,12],[31,-17]],look:'shard',verb:'Take',name:'Lens fragment',foe:'Shardling',lines:['A curved edge, still cold from the sky.','The glass shows a coast that is not this one.','The last piece. Your reflection blinks a moment late.']}],
  ['align','Turn each mirror until the light reaches the next',{at:[[-36,18],[-36,30],[-24,30]],end:[-24,18],look:'mirror',verb:'Turn',name:'Keeper’s mirror',done:'The beam lands. Three letters burn into the stone, written by the keeper.'}],
  ['trail','Read what the keeper left behind',{at:[[-19,38],[2,43],[22,46]],look:'page',verb:'Read',name:'Keeper’s letter',lines:['“First night. A torch on the far shore. I waved my lamp and it waved back.”','“Ninth night. It knows my name now. I never told it my name.”','“If you find this, the lens is still aimed. Do not leave it that way.”']}],
  ['choice','Decide what becomes of the great lens',{at:[[31,46]],look:'lens',verb:'Approach',name:'The great lens',ask:'The lens is still aimed at the far shore. A torch burns there. It lifts, slowly, as if in greeting.',picks:[
@@ -49,8 +49,8 @@ export const tales=[null,
  ['delve','Defeat the Shard Warden or clear The Gilded Well']
 ]},
 {steps:[
- ['listen','Search for the second heartbeat',{at:[[-20,26],[31,-12]],look:'root',name:'Beating root',beat:1,lines:['One beat of yours, then one of its own.','It has matched your pulse. It is learning you.']}],
- ['defend','Guard the first root while Ashra’s salt burns the rot',{at:[[31,-10]],look:'root',name:'First root',waves:[2,3],foe:'Rotling',kind:2,ready:'Pour the salt',done:'The rot curls away. The root is green underneath.'}],
+ ['listen','Search for the second heartbeat',{at:[[-20,26],[35,-12]],look:'root',name:'Beating root',beat:1,lines:['One beat of yours, then one of its own.','It has matched your pulse. It is learning you.']}],
+ ['defend','Guard the first root while Ashra’s salt burns the rot',{at:[[35,-10]],look:'root',name:'First root',waves:[2,3],foe:'Rotling',kind:2,ready:'Pour the salt',done:'The rot curls away. The root is green underneath.'}],
  ['defend','Guard the second root',{at:[[-31,-18]],look:'root',name:'Second root',waves:[3,3],foe:'Rotling',kind:2,ready:'Pour the salt',done:'Two roots lift out of the earth like a gate, and something steps through.'}],
  ['duel','Defeat the thing that guards the cradle',{at:[[-36,-24]],name:'Briar Warden Hollin',cls:7,race:5,factor:3.6,done:'The thorns fall away. Behind them a man is sleeping in a cradle of roots. He has Ashra’s face.'}],
  ['choice','Free Ashra’s brother',{at:[[-39,-19]],look:'cradle',verb:'Kneel by',name:'The cradle',ask:'The roots hold him gently. A spark glows between his hands, and the whole wood beats in time with it.',picks:[
@@ -69,11 +69,11 @@ export const tales=[null,
 ]},
 {steps:[
  ['talk','Ask Miriel what the last keeper wants',{recall:1,say:'“He wants what every keeper wanted. To not be the last.” Miriel studies you. “I know what you carry with you.”'}],
- ['hold','Hold the three dawn beacons',{at:[[30,18],[-22,30],[-34,-10]],look:'beacon',name:'Dawn beacon',secs:14,foe:'Sun shade',kind:3,done:'Three lines of light meet above the tower. It has been waiting for this.'}],
- ['align','Pass the dawn from mirror to mirror',{at:[[-40,18],[-28,18],[-28,30],[-16,30]],end:[-16,18],look:'mirror',verb:'Turn',name:'Dawn mirror',done:'The light strikes the tower door. Three shadows stand up from the stones. All of them are yours.'}],
+ ['hold','Hold the three dawn beacons',{at:[[30,18],[-22,30],[-35,-9]],look:'beacon',name:'Dawn beacon',secs:14,foe:'Sun shade',kind:3,done:'Three lines of light meet above the tower. It has been waiting for this.'}],
+ ['align','Pass the dawn from mirror to mirror',{at:[[-39,19],[-27,19],[-27,31],[-15,31]],end:[-15,19],look:'mirror',verb:'Turn',name:'Dawn mirror',done:'The light strikes the tower door. Three shadows stand up from the stones. All of them are yours.'}],
  ['duel','Defeat your first shadow',{at:[[-24,40]],name:'The one who was afraid',self:1,factor:2.4,done:'It fought the way you did in Sunvale, all elbows and luck.'}],
  ['duel','Defeat your second shadow',{at:[[-6,40]],name:'The one who was angry',self:1,factor:3,done:'It never once raised its guard.'}],
- ['duel','Defeat your last shadow',{at:[[10,34]],name:'The one who kept going',self:1,factor:3.8,done:'It bows before it fades. You find that you have bowed too.'}],
+ ['duel','Defeat your last shadow',{at:[[12,34]],name:'The one who kept going',self:1,factor:3.8,done:'It bows before it fades. You find that you have bowed too.'}],
  ['choice','Answer Miriel',{guide:1,ask:'“The shadow inside the sun is not evil,” Miriel says. “It is lonely, and very large. When the eighth light rises you will have one breath to speak to it. What will you say?”',picks:[
   {b:'“You can stay.”',t:'She closes her eyes. “I hoped someone would.”',gear:'chest',end:'You told the shadow it could stay. Some evenings the dark is oddly warm.'},
   {b:'“You have to go.”',t:'She nods slowly. “Then be quick, and be kind.”',gold:2.2,end:'You told the shadow to go. It went. It left its tracks where you could follow.'}]}],
