@@ -14,41 +14,46 @@ var document=fakedoc()
 `
 const start=code.indexOf('const $=')
 const run=`
-muted=true;notify=noop;announce=noop;uiTick=noop;results=noop;save=noop;dialog=noop;refreshUI=()=>{st=stats(p)};floatAt=noop;flash=noop
+muted=true;notify=noop;announce=noop;uiTick=noop;results=noop;save=noop;dialog=noop;refreshUI=()=>{restat()};floatAt=noop;flash=noop
 worldScene=new T.Scene();stepWorld=buildWorld(worldScene);camera=new T.PerspectiveCamera(54,2,.11,420);scene=worldScene
 let seed=823
 Math.random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
 function player(cls,level=60){
  stopScene()
  p=initGear({cls,level,spec:0,race:0,name:'Test',x:-270,z:120,angle:Math.PI,trial:level===60,timers:{},found:[],picked:[],progress:Array(8).fill(0),zones:[0],rares:[],bosses:[],completed:[],wins:{},gold:0,xp:0,kills:0,played:0,floors:0,legend:0,scouted:[]})
- st=stats(p);p.hp=st.maxHp;makePlayer();populate();setUI('play');selectedMap=0;screen='';death=false;frame=0;auto=0;castLock=0;cooldown.fill(0)
+ fight.reset();restat();p.hp=st.maxHp;makePlayer();populate();setUI('play');selectedMap=0;screen='';death=false;frame=0;auto=0;castLock=0;cooldown.fill(0)
 }
 function step(){frame++;t+=.1;stepPlay(.1);assert(Number.isFinite(p.hp));assert(Number.isFinite(p.x+p.z))}
-function fight(){
- if(!target)cast(0)
- if(target){
-  if(t>=cooldown[2])cast(2);else if(t>=cooldown[1])cast(1)
-  if(p.hp<st.maxHp*.7)cast(3)
-  if(p.hp<st.maxHp*.53)cast(4)
- }
+// Walk out of a marked circle, as a player would.
+function sidestep(){
+ const e=near.find(e=>e.zone)
+ if(!e||fight.ready(6)&&target===e)return false
+ const z=e.zone.position,d=Math.max(.01,dist(p,z)),safe=e.pattern===2
+ if(safe?d<2:d>=(e.pattern===1?6.2:e.pattern===3?4.8:4.1))return false
+ const s=(safe?-1:1)*.7;move(p,(p.x-z.x)/d*s+(d<.1?s:0),(p.z-z.z)/d*s);return true
+}
+function play(){
+ sidestep()
+ const k=target?fight.suggest():0
+ if(k&&t>=castLock)cast(k);else if(!target)cast(0)
  step()
 }
 player(0,1)
-for(let i=0;i<550&&p.progress[0]<3;i++)fight()
+for(let i=0;i<550&&p.progress[0]<3;i++)play()
 assert.equal(p.progress[0],3);assert.equal(contract(p,0).step,1)
 for(const point of markers.filter(e=>e.i===0&&['find','guide'].includes(e.poi)).reverse()){
  p.x=point.x;p.z=point.z;updateNear();looting=point;interact()
 }
 assert.equal(p.progress[0],7)
 launch('Dungeon',false);assert.equal(friends.length,2)
-for(let i=0;i<1200&&!run.done&&!death;i++)fight()
+for(let i=0;i<1200&&!run.done&&!death;i++)play()
 assert(run.done&&!death);assert.equal(p.completed[0],0)
 leaveRun(false);assert.equal(run,null);assert(!death)
 console.log('Opening hunt, courier seals, dungeon victory and return passed')
 for(const cls of [0,1,2,3,4,5,6,7,8]){
  player(cls)
  launch('Tower',true)
- for(let i=0;i<1500&&!run.done&&!death;i++)fight()
+ for(let i=0;i<1500&&!run.done&&!death;i++)play()
  assert(run.done||death,'encounter hung')
  console.log(classes[cls],'solo tower',run.done?'won':'fell','wave',run.wave,'loot',p.inventory.length)
  leaveRun(false)
@@ -57,16 +62,16 @@ for(let tier=1;tier<=8;tier++){
  player(0)
  p.maxTier=tier;selectedTier=tier
  if(tier>1)for(let slot of slots.slice(0,8))p.gear[slot]=give(p,{slot,tier:tier-1})
- p.talents=[5,5,5,5,5,5,0,0];st=stats(p);p.hp=st.maxHp
+ p.talents=[5,5,5,5,5,1,1,0,3,0,0,0,0];restat();p.hp=st.maxHp
  launch('Tower',true)
- for(let i=0;i<2200&&!run.done&&!death;i++)fight()
+ for(let i=0;i<2200&&!run.done&&!death;i++)play()
  console.log('Tier',tier,run.done?'won':'fell',p.hp,st.maxHp)
  leaveRun(false)
 }
 for(const m of ['Dungeon','Heroic','Raid','Battleground','Vault']){
  player(4)
  launch(m,m==='Vault')
- for(let i=0;i<2400&&!run.done&&!death;i++)fight()
+ for(let i=0;i<2400&&!run.done&&!death;i++)play()
  assert(run.done||death,'encounter hung')
  console.log(m,run.done?'won':'fell','wave',run.wave)
  leaveRun(false);assert(!run&&!screen)
