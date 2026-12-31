@@ -8,7 +8,7 @@ import {lightShader} from './light.js'
 const patch=[[18,29],[32,76],[42,104]]
 // Region by region: how thick, how tall, tip tint, and two flower colours.
 const kinds=[
- [1,.54,'#d9e86a','#ffd84a','#ffffff'],[.9,.58,'#ffc45c','#ff8a3c','#ffe9a8'],[.34,.30,'#e9f7ff','#a9dcff','#ffffff'],[.9,.50,'#d99cff','#f6b8ff','#8fd0ff'],
+ [1,.54,'#b9cc58','#ffd84a','#ffffff'],[.9,.58,'#ffc45c','#ff8a3c','#ffe9a8'],[.34,.30,'#e9f7ff','#a9dcff','#ffffff'],[.9,.50,'#d99cff','#f6b8ff','#8fd0ff'],
  [.85,.60,'#ffe08a','#ff7a50','#fff0b0'],[1,.54,'#a8f08a','#ff8fb0','#fff2a0'],[.22,.30,'#ff8a4a','#ff6a2a','#ffb050'],[1,.46,'#c6fff0','#ffffff','#ffe27a']]
 const clearings=[]
 // Keep grass off paving, floors and anything else laid on open ground. Call it while the world is being built.

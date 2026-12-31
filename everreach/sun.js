@@ -84,10 +84,12 @@ export function gradeColour(renderer){
  vec3 CustomToneMapping(vec3 color){
   vec3 g=pow(max(color*toneMappingExposure,0.),vec3(.4545));
   g=g/(1.+max(vec3(0.),g-.72)*.62);
-  g=mix(g,g*g*(3.-2.*g),.38);
+  g=mix(g,g*g*(3.-2.*g),.58);
   float l=dot(g,vec3(.3,.58,.12)),s=max(g.r,max(g.g,g.b))-min(g.r,min(g.g,g.b));
-  g=mix(vec3(l),g,1.02-.30*s);
-  g+=mix(vec3(-.010,.002,.026),vec3(.022,.008,-.016),smoothstep(.12,.8,l));
+  // Leaf green and straw yellow are the loudest things in the land. Calm them, and leave reds and blues alone.
+  float loud=smoothstep(.0,.35,g.g-g.b)*smoothstep(-.04,.14,g.g-g.r);g=mix(g,vec3(l)*vec3(.86,1.,.80),loud*.16);g*=1.-loud*.07;
+  g=mix(vec3(l),g,1.04-.30*s);
+  g+=mix(vec3(-.016,.000,.036),vec3(.030,.010,-.022),smoothstep(.12,.8,l));
   return pow(max(g,0.),vec3(2.2));
  }`)
  renderer.toneMapping=T.CustomToneMapping;renderer.toneMappingExposure=1.06

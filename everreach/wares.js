@@ -1,0 +1,70 @@
+// Sculpted street furniture. The plain box version from props.js stands first,
+// and stays if the model cannot be fetched.
+import * as T from './three.js'
+import {request} from './sculpt.js'
+import {lightShader} from './light.js'
+import {CASTER} from './sun.js'
+import {clearView} from './world.js'
+const sheets=['./models/landmark-ashenrift.glb?v=c85129a82f37','./models/landmark-copperwood.glb?v=e506f02019e5','./models/landmark-dawnspire.glb?v=9cc3503d2c2e','./models/landmark-frostmere.glb?v=bba9a745d85e','./models/landmark-goldsteppe.glb?v=67bd8acb7962','./models/landmark-starfall.glb?v=b5c67023a838','./models/landmark-sunvale.glb?v=bf47aff5c49b','./models/landmark-thornwild.glb?v=eed2f8468666','./models/prop-bench.glb?v=550b25c0bf25','./models/prop-cart.glb?v=3dd6567c837e','./models/prop-lamp.glb?v=e6e6d0fc0afb','./models/prop-smithy.glb?v=08c2caffb279','./models/prop-stall.glb?v=e728c4c8cb3e','./models/prop-well.glb?v=213b2a3aa8eb']
+const file=n=>sheets.find(s=>s.includes('/'+n+'.'))
+// What stands at each place: [model, x, z, turn, size].
+const files={stall:[['prop-stall',0,0,0,1.12]],well:[['prop-well',0,0,0,1]],forge:[['prop-smithy',0,0,0,1.15]],bench:[['prop-bench',0,0,0,1.05],['prop-lamp',1.55,-.15,0,1]],cart:[['prop-cart',0,0,Math.PI/2,1]]}
+// Cloth is painted white in the model and dyed here, one colour for each town.
+const dyes=['#2867b8','#c8482c','#3fa3bd','#7c55c4','#cf4a2a','#2f9a7a','#a8302c','#2f8fc4']
+const dressed=new Map()
+// frame carries packed points back to metres from the foot of the piece.
+const glowing='step(.05,dot(totalEmissiveRadiance,vec3(1.)))'
+function dress(m,kind,i,frame){
+ const key=kind+i+frame.elements.map(v=>v.toFixed(3));if(dressed.has(key))return dressed.get(key)
+ const c=m.clone();c.userData={shared:true};c.metalness=0;c.roughness=.85;c.envMapIntensity=.5
+ clearView(c,1.5);const cut=c.onBeforeCompile
+ c.onBeforeCompile=s=>{
+  cut(s);lightShader(s,glowing);s.uniforms.dye={value:new T.Color(dyes[i])};s.uniforms.frame={value:frame}
+  s.vertexShader='uniform mat4 frame;varying vec3 vStand;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vStand=(frame*vec4(transformed,1.)).xyz;')
+  s.fragmentShader='uniform vec3 dye;varying vec3 vStand;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   {float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+   float white=smoothstep(.30,.48,lo)*(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.01)))*smoothstep(1.5,1.75,vStand.y);
+   float band=smoothstep(.46,.5,abs(fract(vStand.x*.9)-.5)*2.);
+   vec3 bare=diffuseColor.rgb*mix(vec3(.62,.52,.44),vec3(.85),smoothstep(.35,.7,(hi-lo)/max(hi,.01)));
+   diffuseColor.rgb=mix(bare,diffuseColor.rgb*mix(vec3(.92,.80,.60),dye*.95,band),white);}`)
+ }
+ c.customProgramCacheKey=()=>'wares';dressed.set(key,c);return c
+}
+// One copy with its lighter versions, each a single draw.
+function stand(asset,paint,steps){
+ const lod=new T.LOD();asset.scene.updateMatrixWorld(true)
+ asset.scene.traverse(o=>{
+  if(!o.isMesh)return;o.geometry.userData.shared=true
+  const m=new T.Mesh(o.geometry,paint(o.material,o.matrixWorld.clone()));o.matrixWorld.decompose(m.position,m.quaternion,m.scale)
+  m.castShadow=m.receiveShadow=true;m.layers.enable(CASTER);lod.addLevel(m,steps[o.userData.lod||0]??steps.at(-1))
+ })
+ return lod
+}
+// Swaps the boxes inside root for the sculpted piece once it arrives.
+export async function refine(root,kind,i){
+ if(!files[kind])return
+ const list=files[kind],assets=await Promise.all(list.map(q=>request(file(q[0]))));if(!assets.every(Boolean))return
+ root.clear()
+ list.forEach(([name,x,z,turn,size],k)=>{const m=stand(assets[k],(o,at)=>dress(o,name,i,at),[0,20]);m.position.set(x,0,z);m.rotation.y=turn;m.scale.setScalar(size);root.add(m)})
+}
+// Each town's great landmark. Fire, stars and hearts burn low by day and bright after dark.
+const mood={sunvale:[1.12,1.15],copperwood:[1.35,1.4],frostmere:[1.05,1.1],starfall:[1.35,1.25],goldsteppe:[1.1,1.15],thornwild:[1.3,1.3],ashenrift:[1.45,1.2],dawnspire:[1.05,1.1]}
+const painted=new Map()
+export async function monument(group,h,town,x,z,turn,size){
+ const asset=await request(file('landmark-'+town));if(!asset)return null
+ const [light,rich]=mood[town],m=stand(asset,o=>{
+  if(painted.has(town))return painted.get(town)
+  const c=o.clone();c.userData={shared:true};c.metalness=0;c.roughness=.8;c.envMapIntensity=.6
+  clearView(c,1.5);const cut=c.onBeforeCompile
+  c.onBeforeCompile=s=>{
+   cut(s);lightShader(s,glowing);s.uniforms.lift={value:new T.Vector2(light,rich)}
+   s.fragmentShader='uniform vec2 lift;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    diffuseColor.rgb=max(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.58,.12))),diffuseColor.rgb,lift.y),0.)*lift.x;`)
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=.75+1.8*nightGlow;')
+  }
+  c.customProgramCacheKey=()=>'monument';painted.set(town,c);return c
+ },[0,26,60])
+ // Rest it on the lowest ground under its base, so no corner hangs in the air.
+ let y=9e9;for(let k=0;k<8;k++)y=Math.min(y,h(x+Math.sin(k*.785)*2.4*size,z+Math.cos(k*.785)*2.4*size))
+ m.position.set(x,Math.max(y,h(x,z)-.12*size),z);m.rotation.y=turn;m.scale.setScalar(size);m.name='Landmark';group.add(m);return m
+}

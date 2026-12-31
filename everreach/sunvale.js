@@ -354,14 +354,14 @@ export function buildSunvale(kit,p){
   }
   function print(x,z,a,s=1){
     select(x,z,1);
-    const o=(u,v)=>{const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);return [X,height(X,Z)+.078,Z]},c=0x2b2130;
+    const o=(u,v)=>{const X=x+u*cos(a)+v*sin(a),Z=z+v*cos(a)-u*sin(a);return [X,height(X,Z)+.078,Z]},c=0x6b5138;
     const pad=(u,v,r,R)=>{const m=o(u,v);for(let i=0;i<6;i++){const b=i*TAU/6,d=b+TAU/6;tri(m,o(u+sin(b)*r,v+cos(b)*R),o(u+sin(d)*r,v+cos(d)*R),c,255,.9)}};
     pad(0,-.05*s,.17*s,.15*s);for(let i=-1;i<=1;i++)pad(i*.15*s,(.2-.04*abs(i))*s,.065*s,.1*s);
   }
   function scrap(x,z,a,s=1){
     const y=height(x,z);select(x,z);setFabric(true);
     const f=frame(x,y+.12,z,a,s);
-    for(let i=0;i<3;i++){const A=f(-.4+i*.3,.02,.3),B=f(-.1+i*.3,.08,.34),C=f(-.12+i*.3,.12,-.3+.1*i),D=f(-.42+i*.3,.05,-.28);face(A,B,C,D,flag,255,.9,1.25);face(B,A,D,C,flag,255,.7,.9)}
+    for(let i=0;i<3;i++){const A=f(-.4+i*.3,.02,.3),B=f(-.1+i*.3,.08,.34),C=f(-.12+i*.3,.12,-.3+.1*i),D=f(-.42+i*.3,.05,-.28);face(A,B,C,D,0x7e2620,255,.55,1.1);face(B,A,D,C,0x7e2620,255,.5,.7)}
     setFabric(false);
   }
 
@@ -489,7 +489,7 @@ export function buildSunvale(kit,p){
       const t=i/n,c=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t];
       select(q[0],q[2]);line(q,c,.035,cream,255);
       const m=[(q[0]+c[0])/2,(q[1]+c[1])/2-.52,(q[2]+c[2])/2];
-      setFabric(true);blade([q[0],q[1]-.02,q[2]],[c[0],c[1]-.02,c[2]],m,[blue,cream,flag,gold][i%4],255,1.15,1.15,.85);setFabric(false);q=c;
+      setFabric(true);blade([q[0],q[1]-.02,q[2]],[c[0],c[1]-.02,c[2]],m,[0x1f4a80,0xcdb88c,0x8e2a24,0xb97a22][i%4],255,1.1,1.1,.5);setFabric(false);q=c;
     }
   }
   function square(){
@@ -503,10 +503,9 @@ export function buildSunvale(kit,p){
       }
     }
     const x=CX,z=CZ-7.4,y=height(x,z);select(x,z);block(x,z,2.75);shadow(x+.6,z+1,3.2,2.6,.62);
-    turn(x,y,z,[[-.5,2.1],[.3,2.05,p[4],0],[.34,1.75,cream,0],[.66,1.7,tint(p[4],1.2),0],[.7,1.4,brass],[1.25,.95,cream,0,1.15],[1.4,1.1,gold],[1.55,.6,slate,0],[1.6,0,slate]],12,PI/12);
-    for(const s of [-1,1]){line([x+s*.42,y+1.4,z],[x+s*1.35,y+2.9,z],.24,brass,255);part(oct,x+s*.95,y+1.75,z+.4,.2,.3,.2,gold,0,0,0,1.3)}
+    turn(x,y,z,[[-.5,2.1],[.3,2.05,p[4],0],[.34,1.75,cream,0],[.66,1.7,tint(p[4],1.2),0],[.7,0,cream]],12,PI/12);
     // Fallen gnomon, sheared off the night the sun broke.
-    line([x-.1,y+1.5,z],[x+.05,y+2.55,z+.1],.2,gold,255);line([x+1.2,y+.5,z+2.1],[x+2.9,y+.24,z+1.5],.2,gold,255);
+    line([x+1.2,y+.5,z+2.1],[x+2.9,y+.24,z+1.5],.2,gold,255);
     const poles=[[-10.3,5.6],[10.3,5.2],[9.6,-7.2],[-10.6,-6.2]],top=([u,v],h=4.7)=>[CX+u,G(u,v)+h,CZ+v];
     for(const q of poles){const [X,Y,Z]=top(q,0);select(X,Z);line([X,Y-.4,Z],[X,Y+4.9,Z],.17,oak);part(oct,X,Y+5.1,Z,.2,.34,.2,gold,0,0,0,1.4);shadow(X,Z,.7,.7,.4)}
     kit.setPlain(false);bunting(top(poles[0]),top(poles[1]),24,1.0);bunting(top(poles[2]),top(poles[3]),22,.7);

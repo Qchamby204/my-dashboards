@@ -8,13 +8,14 @@ import {request} from './sculpt.js'
 import {lightShader} from './light.js'
 import {Joiner,thin,openKit,dressMaterial,breeze} from './joiner.js'
 import {horn,slab,beam,sheet,carve,lay,yard,moving} from './carve.js'
+import {monument} from './wares.js'
 import {TOWN,stack,forge,glow} from './hamlet.js'
 import {layouts} from './towns.js'
 import {raiseLair} from './lairs.js'
 import {calm} from './settings.js'
 const {PI,sin,cos,max,min,abs,floor,hypot,atan2,sqrt}=Math,TAU=PI*2
 const CX=270,CZ=-90,moss='#9fb58a',root='#a87850',nut='#d99250',petal=['#ff8fb4','#ffd05a','#c78cff','#ff6a7a']
-export const KING=[-1,43]
+export const KING=[-14.5,45]
 export const mossway=yard([CX,CZ])
 const both=f=>[-1,1].flatMap(f),seeded=n=>abs(sin(n*127.1+9.2)*43758.5)%1
 
@@ -55,23 +56,6 @@ function parts(kit){
  carve(kit,'Flower',[[flower(1),'Bloom'],[new T.IcosahedronGeometry(.2,0).toNonIndexed().translate(0,.2,0),'Sap']])
  // The Antler King. Twisted strands make every limb.
  const twist=(pts,r0,r1,n,turn,wide,colour,o={})=>{const path=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),F=path.computeFrenetFrames(9,false);for(let s=0;s<n;s++){const list=[];for(let k=0;k<=9;k++){const t=k/9,at=path.getPoint(t),a=s*TAU/n+turn*t,R=wide*(1-t)+wide*(r1/r0)*t;list.push([at.x+(F.normals[k].x*cos(a)+F.binormals[k].x*sin(a))*R,at.y+(F.normals[k].y*cos(a)+F.binormals[k].y*sin(a))*R,at.z+(F.normals[k].z*cos(a)+F.binormals[k].z*sin(a))*R])}g.push([horn(list,r0,r1,{rings:o.rings||12,sides:o.sides||6}),B,3,s%2?colour:dark])}}
- for(const e of [-1,1]){
-  for(const [z,lean] of [[5,.6],[-5.6,-.7]]){twist([[e*2.4,12.6,z-lean],[e*4.2,9.2,z+lean],[e*4.9,6.2,z+lean*.9],[e*5.6,3,z-lean*.5],[e*5.9,-.3,z]],.86,.5,3,2.6,.68,root);g.push([new T.ConeGeometry(1.25,2.1,7).translate(e*5.95,.3,z+.15),B,3,'#5c4432']);for(let k=0;k<4;k++){const a=k*1.7+e;g.push([horn([[e*5.9,.5,z],[e*5.9+sin(a)*1.5,.3,z+cos(a)*1.5],[e*5.9+sin(a)*2.6,-.6,z+cos(a)*2.6]],.4,.1,{rings:5,sides:5}),B,3,root])}
-   g.push([new T.SphereGeometry(1.8,9,7).scale(1,1.15,1.1).translate(e*2.7,12.4,z-lean),B,3,root]);for(let k=0;k<4;k++)g.push([horn([[e*(3.6+k*.45),10.4-k*1.9,z+lean],[e*(4.6+k*.42),11-k*1.9,z+lean*1.6],[e*(5.4+k*.4),12-k*1.9,z+lean*1.6]],.17,.02,{rings:4,sides:4}),B,3,pale])}
-  // An open cage of ribs.
-  for(let k=0;k<7;k++){const z=-4.4+k*1.35,w=1-.03*(k-3)**2;g.push([horn([[0,14.7,z],[e*2.9*w,14,z+.2],[e*3.7*w,11.6,z+.5],[e*2.7*w,9.1,z+.4],[e*.7,8.3,z+.1]],.42,.17,{rings:11,sides:6}),B,3,k%2?root:pale])}
-  // Antlers, as wide as a house.
-  const main=[[e*.8,13.6,12.2],[e*3.4,15.6,11],[e*7.4,17.7,10.4],[e*10.6,21.4,11.2],[e*11,25.8,12.6],[e*9.2,29,14]];g.push([horn(main,.86,.12,{rings:20,sides:8}),B,3,pale])
-  for(const [i,to,r] of [[1,[[e*3.6,19,12.4],[e*2.8,22,13.6]],.5],[2,[[e*6.8,21.6,11.6],[e*5.6,25.4,12.8],[e*5.8,27.6,13.6]],.58],[2,[[e*9.8,17.4,12.4],[e*12.6,18.6,14.4]],.44],[3,[[e*13.2,22.6,11.6],[e*15.4,25.6,12.4]],.5],[4,[[e*13,28,12.4],[e*13.6,30.6,13]],.4],[1,[[e*2.2,16.8,13.6],[e*.9,18.4,15]],.36]])g.push([horn([main[i],...to],r,.05,{rings:9,sides:6}),B,3,pale])
-  // Face, ears and lit eyes.
-  g.push([new T.SphereGeometry(.42,9,6).scale(.6,1,1.15).translate(e*1.22,12.1,14.1),'Sap'],[horn([[e*.7,13.1,13.4],[e*1.45,12.95,14.1],[e*1.5,12.2,15.1]],.34,.14,{rings:6,sides:5}),B,3,dark],[horn([[e*1.2,13,12.2],[e*2.9,13.7,11.8],[e*4.6,13.1,11.8]],.62,.05,{rings:8,sides:6,flat:.42}),B,3,root],[new T.SphereGeometry(.2,6,4).translate(e*.42,9.35,17.35),B,3,'#2a1c14'])
- }
- twist([[0,14.6,-7.4],[0,15.1,-3],[0,14.9,1.5],[0,14.5,5.2]],.8,.95,3,3,.55,root);twist([[0,14.2,4.4],[0,15.2,7.4],[0,14.6,10.2],[0,13,12.2]],1.25,.85,4,2.8,.95,root)
- g.push([horn([[0,13.4,11.4],[0,12.5,13.4],[0,10.8,15.6],[0,9.3,17.2]],1.62,.62,{rings:9,sides:10}),B,3,pale],[horn([[0,11.4,12.4],[0,10.4,14],[0,9,16.2]],.95,.45,{rings:7,sides:8}),B,3,dark],[new T.SphereGeometry(.62,9,6).scale(1,.75,.8).translate(0,9.5,17.4),B,3,'#4a3324'])
- for(let k=0;k<6;k++)g.push([horn([[(k-2.5)*.25,10-.25*k%1,15.4-k*.6],[(k-2.5)*.4,8.6,15.2-k*.6],[(k-2.5)*.35,7.2-.5*(k%3),15-k*.5]],.2,.03,{rings:5,sides:4}),B,3,'#7f9a4e'])
- g.push([horn([[0,14.6,-7.2],[0,14.2,-8.8],[0,12,-9.6]],.7,.12,{rings:6,sides:6}),B,3,root])
- carve(kit,'King',g)
- carve(kit,'Heart',[[(()=>{const g=new T.SphereGeometry(1.5,14,11),P=g.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k),z=P.getZ(k);P.setXYZ(k,x*1.02,y*1.05+abs(x)*.5-.2-.25*max(0,-y),z*.8)}g.computeVertexNormals();return g})(),'Sap'],...both(e=>[[horn([[e*.5,1.6,0],[e*.7,2.6,.2],[e*.3,3.4,0]],.32,.2,{rings:5,sides:6}),'Sap']])])
  // An acorn on roots, its cap of scales, and the deck around its waist.
  const a=[];a.push([new T.LatheGeometry([[0,-.8],[2.6,-.8],[2.9,.4],[3.45,2.2],[3.6,4.2],[3.35,6.2],[2.9,7.6]].map(([r,y])=>new T.Vector2(r,y)),18),B,3,nut]);for(let k=0;k<7;k++){const t=.55+k*(TAU-1.1)/6,c=cos(t),s=sin(t);a.push([horn([[s*2.9,2.4,c*2.9],[s*3.9,.9,c*3.9],[s*5.2,-.7,c*5.2]],.62,.2,{rings:6,sides:6}),B,3,root])}
  a.push([new T.CylinderGeometry(4.25,4.05,.24,18).translate(0,5.15,0),'WoodTrim',3,'#b9885a']);for(let k=0;k<12;k++){const t=(k+.5)*TAU/12,n=t+TAU/12,A=[sin(t)*4.1,cos(t)*4.1],C=[sin(n)*4.1,cos(n)*4.1];a.push([beam([A[0],5.1,A[1]],[A[0],6.15,A[1]],.17,.17),B,3,root]);if(k%3)a.push([beam([A[0],6.1,A[1]],[C[0],6.1,C[1]],.14,.14),B,3,pale])}
@@ -114,13 +98,6 @@ function toadstool(j,h,x,z,s,n){
   j.lathe('Sap',0,4.1,0,[[-.1,3.5],[.1,2.4],[.25,.8]],{sides:18,tint:'#d8ffb0'});j.lathe('Bloom',0,3.85,0,[[0,3.75],[.35,4],[1.2,3.7],[2.1,2.7],[2.7,1.3],[2.9,0]],{sides:18,tint:cap})
   for(let k=0;k<11;k++){const a=k*2.4,r=.7+3*sqrt(k/11),Y=3.85+2.9*sqrt(max(0,1-(r/4.05)**2))**.9;j.lathe('Bloom',sin(a)*r,Y-.08,cos(a)*r,[[0,.42-.02*k],[.14,.3],[.2,0]],{sides:7,tint:'#fff6dc'})}}
 }
-function king(j,h){
- const [x,z]=[CX+KING[0],CZ+KING[1]];j.eave=null;j.frame(x,h(x,z)-.2,z,0,.9);j.put('King',0,0,0)
- for(const e of [-1,1])for(const [k,[u,y,v,r]] of [[2.8,22.4,13.6,1.5],[5.8,28,13.6,1.9],[12.8,19,14.6,1.4],[15.4,26,12.4,1.7],[13.6,31,13,1.6],[9.1,29.6,14.1,1.9],[11.2,24,12.2,1.3],[7.6,18.4,10.4,1.2]].entries()){crown(j,e*u,y,v,r,k,k%3===1?'#a6cc46':undefined);j.put('Flower',e*u+.5,y+r*.55,v+r*.75,k,{s:1,rx:.95,tint:petal[(k+(e>0))%4]});if(k%2)j.put('Flower',e*u-.9,y-.2,v+r*.95,k,{s:.8,rx:1.3,tint:petal[(k+1)%4]});if(k<5){j.lathe('Bark',e*u,y-2.9,v,[[0,.05],[2.4,.05]],{sides:3,tint:'#6d8f3c'});j.put('Bud',e*u,y-3.3,v,k,{s:1.15})}}
- // A mane of leaves down the neck and back.
- for(let k=0;k<10;k++){const t=k/9,Z=10.6-t*17.5,Y=15.5+(Z>5?.6*sin((Z-5)/6*PI):0);crown(j,.5*sin(k*2.4),Y,Z,1.35+.35*sin(t*PI),k);if(k%2)j.put('Flower',1.1*sin(k*4),Y+1.1,Z,k,{s:.72,rx:.2,tint:petal[k%4]})}
- for(const e of [-1,1])for(const v of [5,-5.6]){crown(j,e*3.4,13.6,v,1.6,floor(v)+9);crown(j,e*5.9,.7,v-1.3,.8,2)}
-}
 function lamp(j,h,x,z,e,s=1){
  const y=h(x,z);j.eave=null;j.frame(x,y,z,e>0?PI:0,s);j.lathe('UnevenBrick',0,-.4,0,[[0,.85,.7],[1,.62],[1.02,.8],[1.25,.76],[1.27,.2]],{sides:8,tile:2,tint:moss});j.put('Frond',0,.7,0);j.lathe('Bark',2.4,4.6,0,[[0,.04],[1.3,.04]],{sides:3,tint:'#7fae48'});j.put('Bud',2.4,4,0,0,{s:1.25});crown(j,0,1,0,.75,1);j.put('Flower',.5,1.5,.5,1,{s:.45,tint:petal[e>0?0:1]})
 }
@@ -146,9 +123,8 @@ export async function raiseThornwild(scene,{height:h,road}){
   else if(kind==='heart')elder(j,h,x,z)
   else if(kind==='cap')toadstool(j,h,x,z,s,m++)
  }
- king(j,h);for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
- const heart=moving(kit,'Heart');heart.position.set(CX+KING[0],h(CX+KING[0],CZ+KING[1])-.2+11.2*.9,CZ+KING[1]);group.add(heart)
+ await monument(group,h,'thornwild',CX+KING[0],CZ+KING[1],.5,2.5);for(const d of [-1,1]){lamp(j,h,CX+4.5*d,CZ+15,d,1.1);lamp(j,h,CX+22.5*d,CZ-4.3,d,.9)}
  group.add(lay(kit,h,[CX,CZ],(x,z)=>mossway(x,z,road),mossy))
  const lair=raiseLair(5,kit,j,h,[CX,CZ],group),street=j.raise(group);scene.add(group)
- return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level);const t=time*1.1%1,b=calm()?0:max(sin(t*PI*6)*(t<.17),.6*sin((t-.22)*PI*6)*(t>.22&&t<.39));heart.scale.setScalar(1+.14*b)}}
+ return {group,tick(time,camera,level){breeze.value=time;lair(time,camera);thin(street,camera,level)}}
 }
