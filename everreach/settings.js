@@ -1,6 +1,6 @@
 // Device preferences. They sit apart from heroes so a backup never carries them.
 const key='er.opts'
-const defaults={cam:1,flip:false,hand:0,size:0,calm:false,saver:false,zoom:6.95,lessons:[]}
+const defaults={cam:1,flip:false,hand:0,size:0,calm:false,saver:false,zoom:6.95,meter:globalThis.document?.documentElement?.dataset?.trial!==undefined,lessons:[]}
 export const opts={...defaults}
 let store=null
 export function loadOptions(where){
@@ -24,7 +24,8 @@ const rows={
  hand:['Movement stick',()=>opts.hand?'Right side':'Left side',()=>opts.hand=opts.hand?0:1],
  size:['Text and buttons',()=>opts.size?'Large':'Standard',()=>opts.size=opts.size?0:1],
  calm:['Motion',()=>calm()?'Reduced':'Full',()=>opts.calm=!opts.calm],
- saver:['Battery saver',()=>opts.saver?'On · 30 FPS':'Off',()=>opts.saver=!opts.saver]
+ saver:['Battery saver',()=>opts.saver?'On · 30 FPS':'Off',()=>opts.saver=!opts.saver],
+ meter:['Speed reading',()=>opts.meter?'Shown':'Hidden',()=>opts.meter=!opts.meter]
 }
 export function changeOption(name){if(!rows[name])return;rows[name][2]();keepOptions()}
 // The device setting for reduced motion always wins, so the row says so.
