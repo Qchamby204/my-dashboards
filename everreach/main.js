@@ -2,7 +2,7 @@ import {FrameBudget,frameGap} from './performance.js'
 import {loadHeroes,writeHero,removeHero,keepSpare,backupText,restoreText,storage} from './saves.js'
 import {addThreat,coverFor,jobs,chooseFoe,downFor,nextPlan,plans,rescueEvery,heroThreat,mostHurt,outfit,raise as rise,strike as strikeAlly,taunt} from './party.js'
 import {opts,loadOptions,keepOptions,applyOptions,changeOption,optionButtons,calm,cameraSpeed} from './settings.js'
-import {lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
+import {downfall,lesson,lessonText,learn,learned,skipLessons,route,bearing} from './coach.js'
 import {preloadWorld,dressScene,enableSoftwareArt} from './paint.js'
 import {attachShadow} from './shadows.js'
 import {pose} from './motion.js'
@@ -18,6 +18,7 @@ import {vale,valeTask,pack,clueSpots,clues,steps as valeSteps,arrival,drain,tala
 import {showFace,talk,talking,endTalk,answer,advance,remark,hush} from './talk.js'
 import {landmark} from './landmarks.js'
 import {keeperFight} from './keeperfights.js'
+import {wonders,wonderAt,wonderSpot} from './wonders.js'
 import {buildDelve} from './delve.js'
 import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
@@ -75,7 +76,11 @@ const free=(x,z)=>run?run.crawl?run.crawl.free(x,z):Math.hypot(x,z)<17:allowed(x
 const sees=(a,b)=>!run?.crawl||run.crawl.clear(a,b)
 const held=()=>talking()||!!run?.crawl?.cine
 function notify(msg,ms=2400){clearTimeout(toastTime);text('#toast',msg);display('toast',true);toastTime=setTimeout(()=>display('toast',false),ms)}
-function announce(msg,sub='',ms=2400){clearTimeout(noticeTime);html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
+// A banner raised during a conversation waits for the end of it, so it never covers the speaker's face.
+let waiting=null,banner=null
+function announce(msg,sub='',ms=2400){
+ if(chat){waiting=[msg,sub,ms];return}
+ clearTimeout(noticeTime);banner={msg,sub,ms,at:t};html('#notice',msg+(sub?'<small>'+sub+'</small>':''));noticeTime=setTimeout(()=>html('#notice',''),ms)}
 let critters,festival,incidental
 const scape=new Soundscape(),climate=new Climate()
 let showers,motes
@@ -93,7 +98,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1)
 // Three offers for the hero's weakest slots, priced in regular hunts.
 function goods(){
  const weak=slots.slice().sort((a,b)=>(p.gear[a]?.ilvl||0)-(p.gear[b]?.ilvl||0)),base=6*(2+p.level)
- return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
+ return [[1,1.2,weak[0]],[2,7,weak[1]],[p.level<10?2:3,p.level<10?7:30,weak[int(3)]]].map(([rarity,k,slot])=>{const item=roll({...p,collection:{}},{rarity,slot,level:p.level});const worn=p.gear[slot]?.ilvl||0;if(item.ilvl<=worn)item.ilvl=worn+rarity;return {item,price:Math.round(base*k),colour:rarityColor[rarity],note:cap(slot)+' · Item level '+item.ilvl+' · Yours is '+(p.gear[slot]?.ilvl||0)}})
 }
 // Interface and reward sounds by name. Combat sounds listen to feel.js.
 function sound(name='tap'){if(!muted)audio.play(name)}
@@ -526,7 +531,7 @@ function playerAttack(foe,k){
 function clearUnits(){
  tale.clear()
  ward=null
- endTalk();chat=null;hush();run?.crawl?.close?.()
+ endTalk();chat=waiting=null;hush();run?.crawl?.close?.()
  for(const a of fallen)remove(a.m)
  fallen.length=0;impacts.length=0;shoves.length=0;tremor.reset();rollAt=-9;spells.reset();hitTime=rollCast=0;dash=null;fight.clear()
 
@@ -570,6 +575,7 @@ const shrineNames=['Hollow Forge','Small Hours','Altar of Snow','The Dark Lens',
 function population(i){
  const lvl=levels[i],end=levels[i+1]-1,home=i===0,v=home?vale(p):null,saved=home&&p.progress[0]>=8
  ;[[53,11],[-32,-62],[8,58],[-57,-9]].forEach(([x,z],j)=>unit({...validSpot(pos(i,x,z)),i,poi:locationTypes[j],name:['Road camp','Lookout','Lost traveller',shrineNames[i]][j]}))
+ if(!p.far?.includes(i))unit({...wonderSpot(i,centres[i]),i,poi:'wonder',name:wonders[i].name,verb:wonders[i].verb.split(' ')[0]+' ',prompt:wonders[i].verb,use:()=>findWonder(i)})
  unit({...pos(i),i,poi:'guide',name:courier[i],cls:(i+1)%9,race:home?1:(i+2)%9})
  unit({...pos(i,-46,-40),i,poi:'cave',name:ruins[i]})
  if(!p.found.includes(i))unit({...validSpot(pos(i,38,35)),i,poi:'chest',name:'Lost coffer'})
@@ -600,7 +606,7 @@ function valePeople(){
  if(v.pell)add('folk','pell',-4.6,-4.8,{name:'Pell',cls:2,race:4})
 }
 function populate(){
- clearUnits();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
+ clearUnits();lightWonders();living.renew();for(let i=0;i<8;i++){population(i);living.populate(i)}
  living.roam()
  if(p.level===60)for(const e of entities)if(e.boss&&e.i+1>p.maxTier)e.locked=true
  placeBounties();tale.place(here());fieldParty();companion();updateNear();camY=ground(p.x,p.z);closingIn=0;pullIn=1
@@ -633,7 +639,7 @@ function objectModel(e){
 }
 function showUnit(e){
  if(e.m)return
- e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
+ e.m=e.look?storyProp(e):e.build?e.build():e.poi&&e.cls==null?objectModel(e):e.kind!=null?makeBeast(e.kind,e.i,!!e.boss,e.name):makeHero({cls:e.cls,race:e.race,simple:true,name:e.name,trade:e.trade||tradeOf(e.name),gear:{shoulders:{tier:e.enemy?7:1,rarity:3},weapon:{rarity:2}}})
  if(e.pet)e.m.scale.multiplyScalar(.69)
  if(e.tow){const cart=storyProp({look:e.tow});cart.position.z=-2.7;e.m.add(cart)}
  if(e.elite)e.m.scale.multiplyScalar(1.27)
@@ -650,7 +656,7 @@ function cleanse(e){e.dots=null;e.slow=null;e.mark=null;e.threat=e.foe=e.taunted
 function updateNear(){
  near=[]
  for(const e of entities){
-  if(e.guest&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.guest=false}
+  if(e.roadside&&!talking()&&dist(p,e)>36){const v=validSpot(pos(0,...desk));e.x=e.baseX=v.x;e.z=e.baseZ=v.z;e.roadside=false}
   let d=dist(p,e)
   if(e.wait&&t>=e.wait&&!run){if(e.ambush||e.champion||e.event||e.tale){e.dead=true;continue}e.wait=0;e.x=e.baseX;e.z=e.baseZ;e.hp=e.max;e.active=false;cleanse(e)}
   if(!e.dead&&!e.wait&&!e.away&&(d<(e.far?e.far*(quality?1:.65):e.boss||e.poi?65:34)||e.ally||run)){showUnit(e);near.push(e)}
@@ -755,8 +761,8 @@ function earn(xp,gold=0){
   if(p.level===60&&!run){for(let e of entities.filter(e=>e.boss)){e.level=60;e.max=e.hp=Math.round(foeHp(60)*(11+e.i*1.85));e.dmg=81*(1.5+e.i*.16);e.locked=e.i+1>p.maxTier;if(e.m)removeUnit(e)}}
  }
 }
-function loot(opts={}){
- const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item))notify('Found '+item.name+' · Open Gear to compare',2800);return item
+function loot(opts={},quiet=false){
+ const item=give(p,opts);changes=true;sound('loot'+Math.min(3,Math.max(0,item.rarity??1)));if(!offerGear(item)&&!quiet)notify('Found '+item.name+' · Open Gear to compare',2800);return item
 }
 // Offer a plain upgrade on the spot. Set pieces and legendaries stay a choice for the bag.
 function offerGear(item){
@@ -797,13 +803,13 @@ function interact(){
  if(i===0&&(e.poi==='guide'||e.poi==='folk')){
   if(e.poi==='guide')bounty({type:'parcel'},0)
   const helped=e.poi==='guide'&&objective(0,'courier')
-  if(!helped)speak(e,e.guest?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
+  if(!helped)speak(e,e.roadside?odile(p):e.poi==='folk'?townsfolk(p,e.who):talan(p,chooseWay));save();return
  }
  if(i===0&&(e.poi==='cave'||e.poi==='drain')){speak(e,descend(p,e.poi==='drain'?'drain':'door',solo=>{selectedMode='Dungeon';launch('Dungeon',solo,e.poi==='drain'?'drain':'door')}));return}
  if(i===0&&e.poi==='rescue'&&!vale(p).writer){
   // She comes out from behind the wagon to talk, and walks to town once the hero has gone.
   const w=wagonAt(e),a=Math.atan2(p.x-w.x,p.z-w.z),stand=validSpot({x:w.x+Math.sin(a)*3.6,z:w.z+Math.cos(a)*3.6})
-  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,guest:true})
+  const her=unit({...validSpot({x:stand.x-Math.cos(a)*2.5,z:stand.z+Math.sin(a)*2.5}),i:0,poi:'folk',who:'odile',name:'Odile',cls:6,race:1,roadside:true})
   updateNear();speak(her,odile(p),()=>{vale(p).writer=true;valePeople();updateNear();looting=e;interact();save();announce('Odile is safe','She marked the old drain beside the falls.',3600)},stand);return
  }
  if(e.poi==='guide'){
@@ -830,9 +836,42 @@ function interact(){
   const first=!p.scouted.includes(e.poi+i);let rest=''
   if(first){p.scouted.push(e.poi+i);sound('discover');earn(.12*need(Math.min(p.level,levels[i+1]-1)),5+levels[i])}
   if(e.poi==='camp'&&t>aggro){heal(st.maxHp);rest=climate.hour>5.5&&climate.hour<19?'nightfall':'morning';climate.passUntil(rest==='morning'?7.2:20.4)}
-  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see the keeper’s arch to the northeast.'})[e.poi])
+  if(!objective(i,e.poi))announce(e.name,({camp:t>aggro?'Rested until '+rest+' · Full health':'Rest when combat ends',rescue:'The traveller points west. A hidden shrine waits beyond the road.',scout:'From here you can see '+wonders[i].name.replace(/^The/,'the')+' and the keeper’s arch. '+wonders[i].name+' is on your map.'})[e.poi])
  }else if(e.poi==='cave'){selectedMode='Dungeon';openPanel('Journey')}
  if(e.dead)removeUnit(e);looting=null;display('use',false);save()
+}
+// Landmarks off the road. The first sight and the first step inside are
+// remarked on once a visit. Examining one pays, marks the map and lights it.
+const noted=new Set()
+function wonderWatch(){
+ const i=here(),w=wonders[i];if(run||!p||p.far?.includes(i)||talking()||t<aggro)return
+ const d=dist(p,wonderAt(i,centres[i]))
+ if(d<w.r-1&&!noted.has('in'+i)){noted.add('in'+i);noted.add('at'+i);remark('',w.inside,5200)}
+ else if(d<58&&d>w.r+4&&!noted.has('at'+i)&&p.progress[i]>0){noted.add('at'+i);remark('',w.seen,5200)}
+}
+function findWonder(i){
+ const w=wonders[i];p.far??=[];if(p.far.includes(i))return
+ p.far.push(i);const e=entities.find(e=>e.poi==='wonder'&&e.i===i);if(e){e.dead=true;removeUnit(e)}
+ sound('discover');flash(p,0xffdd7c,1.6);p.gold+=20+levels[i]*3;earn(.18*need(Math.min(p.level,levels[i+1]-1)));const item=loot({level:Math.min(p.level,levels[i+1]-1),rarity:2},true)
+ announce(w.name,item.name+' · '+p.far.length+' of 8 landmarks found',2800)
+ // The story waits for the title to clear, so both can be wide on a small phone.
+ const tell=(text,ms)=>{if(p&&!run&&here()===i)remark(w.name,text,ms)}
+ clearTimeout(wonderTimer);wonderTimer=setTimeout(()=>{tell(w.read,9000);wonderTimer=setTimeout(tell,9300,w.end,7500)},2900)
+ if(p.far.length===8){const prize=give(p,{slot:'feet',rarity:3,level:p.level});prize.name='Eightfold Boots';changes=true;setTimeout(()=>p&&announce('Every road walked',prize.name+' · All eight landmarks found',4600),20400)}
+ lightWonders();save()
+}
+let wonderTimer=0
+// A found landmark keeps a light burning above it.
+function lightWonders(){
+ let g=worldScene?.getObjectByName?.('far lights');if(!worldScene)return
+ if(!g){g=new T.Group();g.name='far lights';g.userData.fixed=true
+  for(let i=0;i<8;i++){
+   const q=wonderAt(i,centres[i]),m=new T.Mesh(new T.CylinderGeometry(.5,1.5,46,12,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{hue:{value:new T.Color(0xffd98a)}},
+    vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform vec3 hue;void main(){gl_FragColor=vec4(hue,.5*(1.-at.y)*(1.-at.y)*smoothstep(0.,.45,at.y));}'}))
+   m.position.set(q.x,height(q.x,q.z)+[36,40,40,38,34,44,38,38][i],q.z);g.add(m)
+  }
+  worldScene.add(g)}
+ g.children.forEach((m,i)=>m.visible=!!p?.far?.includes(i))
 }
 function chooseWay(way){
  if(way==='journal')return openPanel('Journal')
@@ -848,9 +887,10 @@ function speak(e,words,after,stand){
  if(e.cls!=null&&e.m)e.m.rotation.y=a+Math.PI
  // Too close to see each other: the hero takes a step back.
  const gap=dist(p,e),step=stand||(e.cls!=null&&gap<1.9?{x:p.x-Math.sin(a)*(2.3-gap),z:p.z-Math.cos(a)*(2.3-gap)}:null)
+ if(banner&&t-banner.at<banner.ms/1000&&$('#notice').innerHTML){waiting=[banner.msg,banner.sub,banner.ms];clearTimeout(noticeTime);html('#notice','')}
  chat={e,start:t,step:step&&allowed(step.x,step.z)?step:null,hx:p.x,hz:p.z,from:camera.position.clone(),look:new T.Vector3(p.x+Math.sin(yaw)*1.9,camY+1.67,p.z-Math.cos(yaw)*1.9),a}
  // Anyone with a face gets a picture. The software renderer has no time for one.
- talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;after?.()})
+ talk({...words,face:e.cls!=null&&e.m?.userData.rig?.head&&!(renderer instanceof SoftwareRenderer)?e.cls:null},()=>{chat=null;const w=waiting;waiting=null;after?.();if(w&&!chat&&!$('#notice').innerHTML)announce(...w)})
 }
 function chatStep(){
  if(!chat)return
@@ -1093,8 +1133,9 @@ function defeat(){
  death=true;fallTime=t;select(null);sting('fallen');resetInput()
  impacts.length=0
 }
+let lastWords=''
 function defeatedPanel(){
- dialog('Fallen','<p>Keep all your gear and experience. Recover at the nearest town.</p><div class="row">'+btn('revive','Return to town','btn')+(run?btn('replay','Retry encounter'):'')+'</div>')
+ dialog('Fallen',(lastWords?'<p class="tile">'+lastWords+'</p>':'')+'<p>You keep all your gear and experience'+(run?'.':', and recover at the nearest town.')+'</p><div class="row">'+btn('revive','Return to town','btn')+(run?btn('replay','Retry encounter'):'')+'</div>')
 }
 function teleport(i,n=18){
  select(null);p.x=centres[i][0];p.z=centres[i][1]+n;p.angle=Math.PI;camY=height(p.x,p.z);yaw=0;aggro=0;guard=0;death=false;populate();closePanel();checkZone();save()
@@ -1188,12 +1229,17 @@ function move(a,dx,dz){
 const wagonAt=e=>{const c=Math.cos(e.m?.rotation.y||0),n=Math.sin(e.m?.rotation.y||0);return {x:e.x-.94*c-2.17*n,z:e.z+.94*n-2.17*c}}
 const solidProp=(a,x,z)=>!run&&near.some(e=>e.poi==='rescue'&&e.m&&!e.look&&(w=>{const d=dist(w,{x,z});return d<1.75&&d<dist(w,a)})(wagonAt(e)))
 // The hero follows the edge of whatever they brush against, and stops only when they walk straight at it.
+// In a corner they keep to the way they were going, or they would shudder from side to side.
+const brush={side:0,dir:0,end:0}
 function glide(a,dx,dz){
  const open=(x,z)=>free(x,z)&&!solidProp(a,x,z)
  if(open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz;return}
- for(const w of [.35,.7,1.05,1.35])for(const side of [1,-1]){
+ const dir=Math.atan2(dx,dz),kept=t<brush.end&&Math.cos(dir-brush.dir)>.95
+ if(!kept){brush.side=0;brush.dir=dir}
+ brush.end=t+.3
+ for(let w=.1;w<1.4;w+=.1)for(const side of brush.side?[brush.side]:[1,-1]){
   const c=Math.cos(w),n=Math.sin(w)*side,k=Math.max(c,.4),x=(dx*c+dz*n)*k,z=(dz*c-dx*n)*k
-  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;return}
+  if(open(a.x+x,a.z+z)){a.x+=x;a.z+=z;brush.side=side;return}
  }
 }
 const detours=new WeakMap()
@@ -1247,7 +1293,7 @@ function damage(e,n,heavy=false){
  aggro=t+4;if(!amount)return
  if(e?.duel&&p.hp-amount<st.maxHp*.15){living.yielded();return}
  p.hp=Math.max(0,p.hp-amount);tale.hurt();if(!run&&p.hp<st.maxHp/2)bountyEvent(p,{type:'spree',reset:true},here());floatAt(p,'−'+amount,'#ff8b79');if(guard<=t)sound('hurt')
- if(p.hp<=0)defeat()
+ if(p.hp<=0){lastWords=downfall({e,amount,heavy,level:p.level,max:st.maxHp,flask:p.level>=unlock[4]&&cooldown[4]<=t,flaskName:fight.skill(4).n,foes:near.filter(o=>o.enemy&&o.active&&!o.wait&&!o.dead).length,better:p.inventory.some(i=>i.level<=p.level&&i.ilvl>(p.gear[i.slot]?.ilvl||0)+2)});defeat()}
 }
 function enemyAI(e,dt){
  let d=dist(e,p)
@@ -1456,7 +1502,7 @@ function uiTick(){
  $('#xp i').style.width=(p.level===60?100:100*p.xp/need(p.level))+'%'
  text('#xp span',p.level===60?'Gear '+st.score+' · Tier '+p.maxTier:p.xp+' / '+need(p.level)+' XP')
  if(changes&&!$('#shortcuts .tool i'))$('#shortcuts .tool').insertAdjacentHTML('beforeend','<i></i>')
- goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick()
+ goal=run?null:route(p,obj[2]);compass(radar,p,yaw,run,near,goal,target);guideTick();wonderWatch()
  $('#player .windup i').style.width=(100*cl(1-(auto-t)/((p.cls===3?1:1.42)*(1-fight.haste)),0,1))+'%'
  $('#player').classList.toggle('wounded',p.hp<st.maxHp*.25)
  $('#player').classList.toggle('guarded',guard>t)
@@ -1763,6 +1809,8 @@ function mapHTML(){
   const [x,z]=centres[j],sel=m===j,shift=!run&&i===j&&Math.abs(p.z-z)<43?(p.z>=z?-39:39):0
   svg+='<g transform="translate('+(x+380)+' '+(z+206+shift)+')" data-place="'+j+'" style="cursor:pointer"><rect x="-90" y="'+(-90-shift)+'" width="180" height="180" fill="transparent"/><path d="M-82 0l9 -28H73L82 0 73 28H-73Z" fill="'+(sel?'#163446':'#081321')+'" fill-opacity=".9" stroke="'+(sel?'#ffe59d':'#c59a58')+'" stroke-width="'+(sel?4:2)+'"/><g text-anchor="middle" font-weight="bold" fill="#fff6da" font-family="Inter"><text font-size="20" y="-3">'+land[j]+'</text><text fill="#ffda91" y="20" font-size="17">'+(p.completed.includes(j)?'✓ ':p.zones.includes(j)?'◇ ':'')+levels[j]+' – '+(levels[j+1]-1)+'</text></g></g>'
  }
+ // Landmarks: gold once found, hollow once a lookout has pointed one out.
+ for(let j=0;j<8;j++){const got=p.far?.includes(j);if(!got&&!p.scouted?.includes('scout'+j))continue;const q=wonderAt(j,centres[j]);svg+='<path pointer-events="none" transform="translate('+(q.x+380)+' '+(q.z+206)+')" d="M0-11L8 0 0 11-8 0Z" fill="'+(got?'#ffd36c':'#0e2446')+'" stroke="'+(got?'#5a3410':'#ffd36c')+'" stroke-width="3"/>'}
  if(!run)svg+='<g pointer-events="none"><circle cx="'+(380+p.x)+'" cy="'+(206+p.z)+'" r="10" fill="#0e2446"/><circle cx="'+(380+p.x)+'" cy="'+(206+p.z)+'" r="8" fill="#39dcff" stroke="white" stroke-width="3"/></g>'
  svg+='</svg>'
  return '<div class="split atlas"><div>'+svg+'</div><div class="flow"><span class="eyebrow">'+(m<4?'Avenor':'Ilyra')+' · '+levels[m]+' to '+(levels[m+1]-1)+'</span><h2>'+land[m]+'</h2><p>'+story[m]+'</p><p>'+ruins[m]+' · '+keepers[m]+'</p><div class="row">'+(run?'Leave the encounter to travel.':p.zones.includes(m)||p.level>=levels[m]?btn('travel',i===m?'Return to town':'Travel to '+land[m],'btn'):'Walk here to unlock travel, or reach level '+levels[m]+'.')+'</div><small>Tap any region to inspect it. The blue dot shows your location. Cross the strait on either bridge.</small></div></div>'

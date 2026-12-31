@@ -31,3 +31,9 @@ loadOptions(box);assert.equal(opts.cam,2);assert.equal(opts.flip,false);assert.e
 changeOption('cam');assert.equal(opts.cam,0);assert.ok(cameraSpeed()<.006);assert.equal(JSON.parse(box.v).cam,0)
 box.v='{{';loadOptions(box);keepOptions()
 console.log('Bridge routes, objective marker, lessons and preferences passed')
+{
+ const {downfall}=await import('../coach.js'),base={e:{name:'Redtusk',level:10},amount:40,level:10,max:200,flask:false,flaskName:'Potion',foes:1,better:false}
+ const says=(o,re)=>{const s=downfall({...base,...o});if(!re.test(s)||!s.includes('40'))throw Error('Defeat advice: '+s)}
+ says({heavy:true},/heavy strike.*guard/);says({flask:true},/potion was ready/);says({better:true},/better gear/);says({foes:4},/4 foes/);says({e:{name:'',level:10}},/ground.*glow/);says({e:{name:'Redtusk',level:15}},/5 levels above/);says({},/Keep moving/)
+ console.log('Defeat advice passed')
+}

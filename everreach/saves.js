@@ -31,7 +31,7 @@ export function mend(raw){
  h.level=whole(h.level,1,60);h.id=h.id||Date.now()+Math.floor(Math.random()*1e6)
  for(const k of ['xp','gold','kills','played','legend','floors'])h[k]=Math.max(0,num(h[k]))
  h.x=num(h.x,-270);h.z=num(h.z,120);h.angle=num(h.angle,Math.PI);h.hp=Math.max(1,num(h.hp,1))
- for(const k of ['found','zones','picked','bosses','completed','rares','scouted','clues','hoards'])if(!Array.isArray(h[k]))h[k]=[]
+ for(const k of ['found','zones','picked','bosses','completed','rares','scouted','clues','hoards','far'])if(!Array.isArray(h[k]))h[k]=[]
  if(!h.zones.length)h.zones=[0]
  const progress=Array.isArray(h.progress)?h.progress:[]
  h.progress=Array.from({length:Math.max(8,progress.length)},(_,i)=>whole(progress[i],0,8))

@@ -1,6 +1,7 @@
 import * as T from './three.js';
 import {buildSunvale,townClear} from './sunvale.js';
 import {buildTown,townClearings} from './towns.js';
+import {wonders,buildWonder,wonderAt,LEVEL,SLOPE} from './wonders.js';
 import {dayTint,nightGlow} from './light.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
@@ -104,7 +105,14 @@ function inBasin(x,z,k=zoneAt(x,z)){
 // Zero at the middle of a region's pool, about 1.5 at the waterline.
 export function poolAt(x,z){return inBasin(x,z)}
 poolAt.centre=k=>pools[k];
+// Each landmark stands on a low, level rise, so it shows over the trees.
+const rises=wonders.map((w,k)=>{const q=wonderAt(k,centres[k]);return {...q,h:lay(q.x,q.z)+1.5}});
 function land(x,z){
+  let h=lay(x,z);
+  for(const q of rises){const d=hypot(x-q.x,z-q.z);if(d<LEVEL+SLOPE)h+=(q.h-h)*(1-smooth((d-LEVEL)/SLOPE))}
+  return h;
+}
+function lay(x,z){
   const [cx,cz]=centres[zoneAt(x,z)],u=x-cx,v=z-cz;
   let r=smooth((hypot(u,v)-14)/30);
   let h=2.9+r*(.68*sin(x*.112+z*.048)+.81*sin(z*.14)*cos(x*.118)
@@ -693,6 +701,7 @@ export function buildWorld(scene){
     cobble:(...a)=>cobble(...a),shapes:{cube,oct,rock,tube,spike},setLod:v=>{lod=v},setFabric:v=>{fabric=v}};
   for(let k=0;k<8;k++){
     let [x,z]=centres[k],p=palette[k];
+    buildWonder(kit,k,p,centres[k]);
     if(k===0){buildSunvale(kit,p);continue}
     buildTown(kit,k,p,centres[k]);
     arch(x-46,z-45,p,false);arch(x+46,z-45,p,true);
@@ -944,7 +953,7 @@ export function buildWorld(scene){
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
-    town=k?townClearings[k]:townClear;
+    town=[...k?townClearings[k]:townClear,[wonders[k].u,wonders[k].v,15]];
     for(let i=0;i<158;i++){
       let u=range(-83,83),v=range(-83,83),x=cx+u,z=cz+v;
       if(road(x,z)<5.7||!wild(u,v)||shore(x,z)<12||inBasin(x,z)<2.23)continue;

@@ -8,9 +8,10 @@
 #talk button{pointer-events:auto;background:linear-gradient(#1c4560f7,#0c2a3ff7);border:1px solid #d8b468;border-radius:6px;padding:10px 14px;min-height:46px;font-weight:600;font-size:15px;color:#ffecc6;text-align:center}
 #talk button small{display:block;font:400 13px/1.35 Inter,sans-serif;color:#b9d6e6;margin-top:2px}
 #talk .more{margin-left:auto;min-width:112px}
-#bark{position:absolute;left:calc(var(--L) + 4px);top:calc(var(--crown) + var(--face) + 84px);max-width:min(340px,31vw);background:#071523d9;border-left:3px solid var(--gold);border-radius:3px 8px 8px 3px;padding:8px 14px;font:400 15px/1.4 Lora,serif;color:#fff1d6;z-index:4}
+#bark{position:absolute;left:calc(var(--L) + 4px);top:calc(var(--crown) + var(--face) + 84px);max-width:min(340px,31vw);background:#071523d9;border-left:3px solid var(--gold);border-radius:3px 8px 8px 3px;padding:8px 14px;font:400 15px/1.4 Lora,serif;color:#fff1d6;z-index:4;pointer-events:none}
 #bark b{font:700 14px Cinzel,serif;color:#ffda84;margin-right:4px}
 #play.quiet #hud>*:not(#talk):not(#bark):not(#boon):not(#notice){opacity:0;pointer-events:none!important;transition:opacity .25s}
+#play.quiet #toast,#play.quiet~#toast{opacity:0!important}
 #play.letter:before,#play.letter:after{content:'';position:absolute;left:0;right:0;height:9vh;background:#02060a;z-index:3;animation:bars .5s both}
 #play.letter:before{top:0}#play.letter:after{bottom:0}
 @keyframes bars{from{height:0}}
@@ -28,3 +29,4 @@
 #play.letter #notice{top:auto;bottom:11vh}
 #gain:not([hidden])~#bark{margin-top:76px}
 body:has(#telegraph:not(:empty)) #coach{visibility:hidden}
+@media(max-height:540px) and (orientation:landscape){#bark.long{max-width:min(420px,46vw);font-size:13px;line-height:1.32}}

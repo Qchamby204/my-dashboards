@@ -15,7 +15,7 @@ var document=fakedoc();globalThis.document=document;globalThis.innerHeight=390;g
 `
 const start=code.indexOf('const $=')
 const run=`
-muted=true;notify=noop;announce=noop;uiTick=noop;results=noop;save=noop;dialog=noop;refreshUI=()=>{restat()};floatAt=noop;flash=noop
+const herald=announce;muted=true;notify=noop;announce=noop;uiTick=noop;results=noop;save=noop;dialog=noop;refreshUI=()=>{restat()};floatAt=noop;flash=noop
 worldScene=new T.Scene();stepWorld=buildWorld(worldScene);camera=new T.PerspectiveCamera(54,2,.11,420);scene=worldScene
 let seed=823
 Math.random=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
@@ -50,7 +50,15 @@ assert.equal(p.progress[0],6);assert.equal(nextTask()[2].poi,'guide')
 visit('guide');if(!talking())visit('guide')
 assert(talking());const stood={x:p.x,z:p.z};stick.z=-1;step();assert.deepEqual({x:p.x,z:p.z},stood);stick.z=0
 reply(1);assert.equal(p.progress[0],7);assert.equal(p.vale.path,'drain');assert.equal(nextTask()[2].poi,'rescue')
-visit('rescue');reply(0);assert(p.vale.writer);assert.equal(nextTask()[2].poi,'drain')
+// Odile comes out in person, and a title raised while she talks waits its turn.
+visit('rescue');const her=entities.find(e=>e.who==='odile');assert(talking()&&her?.roadside&&chat.e===her,'Odile should do her own talking')
+herald('Held back');assert.equal(waiting[0],'Held back');waiting=null
+reply(0);assert(p.vale.writer);assert.equal(nextTask()[2].poi,'drain')
+{const keep={x:p.x,z:p.z};p.x=centres[1][0];p.z=centres[1][1];updateNear();assert(!her.roadside&&dist(her,pos(0,...desk))<6,'Odile should be at her desk');Object.assign(p,keep);updateNear()}
+// Walking into the side of a well leads around it. Only a dead straight line stops.
+{const keep={x:p.x,z:p.z};let stuck=0
+ for(let k=0;k<16;k++){brush.end=0;const q={x:-277.804,z:86.978},a=k*Math.PI/8;for(let i=0;i<45;i++)glide(q,Math.sin(a)*.25,Math.cos(a)*.25);if(Math.hypot(q.x+277.804,q.z-86.978)<1)stuck++}
+ assert(stuck<=1,'the hero sticks to the well in '+stuck+' of 16 directions');Object.assign(p,keep)}
 visit('guide');reply(1);assert.equal(p.vale.path,'door');assert.equal(nextTask()[2].poi,'cave')
 // The other dungeons are walked through to the end in tests/delve.mjs. Here: enter one, and leave it.
 teleport(1);if(ui==='movie')movieEnd()
