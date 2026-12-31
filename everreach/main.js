@@ -36,6 +36,7 @@ import {Tale,tales,chapterState,chapterSteps,remembered} from './story.js'
 import {storyProp,faceProp,propHeight} from './storyprops.js'
 import {SoftwareRenderer} from './software.js'
 import {lend,plinth,likeness} from './studio.js'
+import {unveil} from './reveal.js'
 import {picture,hydrate} from './itemart.js'
 import {paintGround,ringMark} from './decals.js'
 import {drawArms,tickArms} from './arms.js'
@@ -1035,7 +1036,7 @@ function kill(e){
   const relic=relicDrop(p,i,'keeper',.22)
   if(relic)loot({relic:relic.id,level:e.level})
   if(eligible)addMarks(markGain.World)
-  if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}rollSet(i+1,.49)}
+  if(eligible){if(p.legend===0){p.legend=1;announce('The last shard','Next, finish a tower run.')}const won=rollSet(i+1,.49);setTimeout(()=>{if(!run&&!screen&&ui==='play'&&!death&&p.inventory.includes(won))reveal(won)},1500)}
   else loot({level:e.level,rarity:Math.random()<.16?3:2})
  }else if(e.rare){if(!p.rares.includes(i))p.rares.push(i);const relic=relicDrop(p,i,'rare',.3);if(relic)loot({relic:relic.id,level:e.level});loot({level:e.level,rarity:Math.random()<.085?3:2})}
  else if(e.elite&&!e.event||Math.random()<(e.tale?.12:.29)||p.kills===1)loot({level:e.level,rarity:p.kills===1?1:undefined,slot:p.kills===1?'shoulders':undefined})
@@ -1188,8 +1189,25 @@ function victory(){
  if(run.echo)more+=run.echo.finish()
  save();sting('victory');run.result={item,more};uiTick();results()
 }
+// Set pieces and legendaries get their own moment before the reckoning.
+let shown=null
+function reveal(item,then){
+ if(!item||!(item.tier||item.rarity===4)||shown===item)return false
+ shown=item;display('toast',false);resetInput()
+ const was=screen;screen='dialog';holdFocus();display('panel',true)
+ const beat=k=>{if(k==='gather')playSound('omen',p);else if(k==='strike'){sound('loot3');sting('level')}}
+ if(!unveil($('#panel'),{p,item,look,set:item.tier?orders[item.tier-1]:'',ring:beat,buttons:btn('unveil-1','Wear it','btn')+btn('unveil-0','Keep in bag')})){screen=was;display('panel',false);return false}
+ unveiled=then;return true
+}
+let unveiled=null
+function endReveal(wear){
+ const then=unveiled,item=shown;unveiled=null
+ if(wear){offer=item;wearOffer();save()}
+ if(then)then();else closePanel()
+}
 function results(){
  if(run.crawl&&run.first){run.crawl.reward();boon();return}
+ if(reveal(run.result.item,results))return
  const {item,more}=run.result,better=!item.tier&&p.inventory.includes(item)&&!p.gear[item.slot]?.tier&&p.gear[item.slot]?.rarity!==4&&item.ilvl>(p.gear[item.slot]?.ilvl||0)
  dialog('Victory','<h2>'+ (run.mode==='Dungeon'?ruins[run.i]:run.mode==='Vault'?shrineNames[run.i]:run.mode+' · Tier '+run.tier+(run.omen?' · Omen '+run.omen:''))+'</h2><div class="tile prize">'+picture(p.cls,item)+'<b style="color:'+rarityColor[item.rarity]+'">'+item.name+'</b><p>Item level '+item.ilvl+' · '+(better?'+'+(item.ilvl-(p.gear[item.slot]?.ilvl||0))+' over what you wear.':p.gear[item.slot]===item?'Equipped.':'Added to your bag.')+more+'</p></div><div class="row">'+btn('return','Return to world','btn')+(better?btn('wear','Equip now'):'')+btn('replay','Play again')+(run.omen&&openOmen(p,run.mode,p.maxTier)>run.omen?btn('climb','Try Omen '+(run.omen+1)):'')+'</div>');hydrate($('#panel'))
 }
@@ -2123,6 +2141,7 @@ doc.addEventListener('click',e=>{
   case 'travel':if(!run&&(p.zones.includes(selectedMap)||p.level>=levels[selectedMap]))teleport(selectedMap);break
   case 'echo':launch('Raid',false,n);break
   case 'solo':case 'party':launch(selectedMode,a==='solo'||selectedMode==='Tower');break
+  case 'unveil':endReveal(n==='1');break
   case 'return':leaveRun();break
   case 'revive':if(run)leaveRun();p.hp=st.maxHp;death=false;teleport(here());break
   case 'climb':case 'replay':{

@@ -105,8 +105,8 @@ function build(){
 export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
  hall??=build()
  const {scene,camera,rims}=hall,ctx=canvas.getContext('2d'),clock=performance.now()/1000,colour=new T.Color(tint)
- figure.userData.idles=figure.userData.inHand=true;attachShadow(figure,.74,()=>0)
- let ratio=0,last=0,gone=false,height=2,width=2,shape
+ const ready=f=>{f.userData.idles=f.userData.inHand=true;attachShadow(f,.74,()=>0)};ready(figure)
+ let ratio=0,last=0,reach=6,gone=false,height=2,width=2,shape
  // Sculpted bodies and their arms can arrive a moment after the hero does.
  const measure=()=>{
   const now=figure.userData.figure,held=figure.userData.arms;if(shape&&shape[0]===now&&shape[1]===held)return
@@ -119,6 +119,8 @@ export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
   if(!still)requestAnimationFrame(draw)
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h||now-last<30&&!still)return
+  // A new piece of armour goes on: the hero is exchanged for the same hero wearing it.
+  if(state.change){discard(figure);figure=state.change;state.change=null;ready(figure)}
   last=now;measure()
   const view=lender.domElement,k=Math.min(2,window.devicePixelRatio||1)
   if(lender.getPixelRatio()<k){lender.setPixelRatio(k);lender.setSize(innerWidth,innerHeight,false)}
@@ -127,12 +129,17 @@ export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
    ratio=W/H;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)
    // Room for the whole figure and the dais, whichever way the screen is turned.
    const tall=Math.max(height*1.24,(Math.max(width,2.2)*1.02)/ratio),far=tall/2/Math.tan(23*Math.PI/360)
-   camera.aspect=ratio;camera.position.set(0,height*.5+.62,far);camera.lookAt(0,height*.5-.12,0);camera.updateProjectionMatrix()
+   camera.aspect=ratio;camera.position.set(0,height*.5+.62,far);camera.lookAt(0,height*.5-.12,0);camera.updateProjectionMatrix();reach=far
+  }
+  if(state.close!=null){
+   // Leans in towards one part of the hero, then steps back to show the whole.
+   const k=state.close,y=height*.5+(state.at*height-height*.5)*k
+   camera.position.set(0,y+.62-.35*k,reach*(1-.5*k));camera.lookAt(0,y-.12*(1-k),0)
   }
   const t=now/1000-clock+20
   figure.rotation.y=state.yaw;pose(figure,still?20:t,false);figure.userData.castShadowAt?.(t)
   for(const m of [wall,slab]){m.uniforms.light.value.copy(colour);m.uniforms.time.value=t}
-  wall.uniforms.ratio.value=ratio;rims[0].color.copy(colour).lerp(white,.45)
+  wall.uniforms.ratio.value=ratio;rims[0].color.copy(colour).lerp(white,.45);rims[0].intensity=3.1+(state.flare||0)*14;rims[1].intensity=1.9+(state.flare||0)*8
   // Indoors it is always the same hour. The world sets these again on its next frame.
   const tone=dayTint.clone(),glow=nightGlow.value;dayTint.set(1,1,1);nightGlow.value=0;illuminate(0,0,0,0,0)
   scene.add(figure);scene.environment=sky()||null
@@ -144,7 +151,8 @@ export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
   scene.remove(figure);dayTint.copy(tone);nightGlow.value=glow
   ctx.drawImage(view,0,view.height-canvas.height,canvas.width,canvas.height,0,0,canvas.width,canvas.height)
  }
- const finish=()=>{if(gone)return;gone=true;figure.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.isSkinnedMesh&&!o.geometry.userData.shared)o.geometry.dispose()})}
+ const finish=()=>{if(gone)return;gone=true;discard(figure);if(state.change)discard(state.change)}
+ const discard=f=>{f.traverse(o=>{if(o.geometry&&!o.isSprite&&!o.isSkinnedMesh&&!o.geometry.userData.shared)o.geometry.dispose()})}
  draw(performance.now())
  return {draw:()=>{if(still)requestAnimationFrame(draw)}}
 }
