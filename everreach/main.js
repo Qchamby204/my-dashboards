@@ -356,7 +356,7 @@ const tale=new Tale({
  // Chapter scenes use the same conversation view as the rest of the world.
  speak(e,name,lines,picks){
   e??=entities.find(a=>a.poi==='guide'&&a.i===here())
-  speak(e,{name,face:e.cls,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
+  speak(e,{name,face:e.poi==='guide'?e.cls:null,lines,choices:picks?picks.map((c,k)=>[c.b,()=>{tale.pick(k);save()},c.t]):[['Continue',()=>{}]]})
  },
  reward(share,o={}){const l=Math.min(p.level,levels[here()+1]-1);earn(share*need(l),Math.round((o.gold||0)*(60+l*22)));if(o.gear)loot({slot:o.gear,rarity:3,level:Math.min(60,l+2)})},
  chime(name,o){if(!muted)audio.play(name,o)},
@@ -792,6 +792,8 @@ function speak(e,words,after){
 }
 function chatStep(){
  if(!chat)return
+ // Companions step out of the shot. clearSight() brings them back afterwards.
+ for(const o of near)if(o!==chat.e&&o.ally&&o.m&&dist(o,p)<8)o.m.visible=false
  const {e,start,from,look,a}=chat,q=cl((t-start)/.7,0,1),k=calm()?1:q*q*(3-2*q),y=ground(p.x,p.z),d=dist(p,e)
  // A two-shot from beside the hero. Faces stay above the speech card.
  const tall=innerHeight>innerWidth,back=tall?3.1:1.5,side=tall?1.5:2.5,far=Math.min(d,4.2)

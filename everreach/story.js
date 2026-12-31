@@ -40,7 +40,7 @@ export const tales=[null,
 ]},
 {steps:[
  ['trail','Follow the footprints from the bridge',{at:[[-20,16],[-32,24],[-14,36],[4,44]],look:'print',verb:'Examine',name:'Footprints',lines:['Three drivers. One of them was limping.','A dropped glove. The fingers are stained gold.','Here they stopped, and turned to look at something.','Two sets of prints go on. The third belongs to someone hiding nearby.']}],
- ['escort','Bring Osric and his wagon home',{at:[[10,46],[26,36],[27,6],[10,2]],name:'Osric',foe:'Gold thief',kind:0,ready:'Speak to Osric',say:'“You are not one of them? Good. My leg is bad and the wagon is worse. Walk ahead of me and I might live to complain about it.”',done:'Osric kisses the town gate. “I am never leaving a kitchen again.”',fail:'Osric dives under the wagon. “Give me a moment,” says a muffled voice.'}],
+ ['escort','Bring Osric and his wagon home',{at:[[15,50],[26,36],[27,6],[10,2]],name:'Osric',foe:'Gold thief',kind:0,ready:'Speak to Osric',say:'“You are not one of them? Good. My leg is bad and the wagon is worse. Walk ahead of me and I might live to complain about it.”',done:'Osric kisses the town gate. “I am never leaving a kitchen again.”',fail:'Osric dives under the wagon. “Give me a moment,” says a muffled voice.'}],
  ['choice','Settle the matter of the gold',{guide:1,ask:'Fen weighs the strongbox. “Drivers’ pay. Two of them will not be collecting. Osric says you should have it. Their families do not know it exists.”',picks:[
   {b:'Send it to the families',t:'No reward. Fen will remember, and so will the town.',xp:.45,end:'You sent the gold on. There is a loaf on Fen’s step every morning, and no one admits to it.'},
   {b:'Take your share',t:'You did the work. Nobody will say otherwise.',gold:2.2,end:'You took your share. Fen counted it twice and did not look up.'}]}],
@@ -208,7 +208,7 @@ export class Tale{
    if(this.props.length%2)this.foe({foe:this.h.beast(this.i),kind:this.h.kind(this.i)},this.beside(e,7));return
   }
   if(type==='defend'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{still:1,look:o.look,name:o.name,sturdy:2.4});this.on={type:'defend',w,wave:0,next:t+1.5};return}
-  if(type==='escort'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{cls:3,race:2,tow:'wagon',name:o.name,sturdy:1.7});this.on={type:'escort',w,to:1};this.h.speak(w,o.name,pages(o.say));return}
+  if(type==='escort'){this.gone(e);const w=this.ward({x:e.x,z:e.z},{cls:3,race:2,tow:'wagon',trade:'drover',name:o.name,sturdy:1.7});this.on={type:'escort',w,to:1};this.h.speak(w,o.name,pages(o.say));return}
   if(type==='carry'){this.on={type:'carry',end:t+o.secs,secs:o.secs,chase:t+4};this.h.torch(1);this.h.chime('gather');e.mute=1;return}
   if(type==='choice')this.h.speak(e,o.name,pages(o.ask),o.picks)
  }
