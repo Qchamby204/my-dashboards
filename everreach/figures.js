@@ -5,6 +5,7 @@ import * as T from './three.js'
 import {request,ready} from './sculpt.js'
 import {lighten} from './thrift.js'
 import {regalia} from './regalia.js'
+import {fitHands} from './hands.js'
 import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
 const side=['R','L']                       // limbs[0] is the hero's right
@@ -198,7 +199,7 @@ export function sculpted(model,name,{size=1.2,race=0,arms='',who,wear=null,she=w
  const url=cut(name,she);if(!url||!model?.userData.rig?.limbs)return model
  // Body and face arrive together, so nobody stands about without a head.
  const face=cut(faceFor({race}),she),files=[url,face];if(wear?.hat)files.push(bodies['folk-hats'])
- const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,body,head,{size,race,she,bare:!helmed.has(name),hidden:masked.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
+ const put=([body,head,hats])=>{if(body&&head&&shown()&&!model.userData.figure){fit(model,name,body,head,{size,race,she,bare:!helmed.has(name),hidden:masked.has(name),wear,hats,simple:who?.simple});if(who&&!wear)regalia(model,name,who)}}
  if(files.every(ready))put(files.map(ready))
  else{
   // The old plain shapes wait out of sight. They come forward only if the files are lost or very late.
@@ -226,9 +227,29 @@ function skinned(m,race){
  c.customProgramCacheKey=()=>name+'-skin';skins.set(key,c);return c
 }
 
+// The bodies were sculpted short in the leg and broad in the chest. Each part is drawn out along
+// its own bone, so a hero stands six heads tall and every armour set follows. Width, height, depth.
+const frame={hips:[.95,1.02,.97],torso:[.93,1.06,.96],arm:[.93,1.05,.93],elbow:[.93,1.05,.93],hand:[1,1,1],leg:[.95,1.2,.95],shin:[.95,1.18,.95],ankle:[.97,1,.97],cape:[.95,1.1,1]}
+const stout={3:.35,4:.8}                                       // dwarves stay short, orcs broad
+const limb=n=>n.toLowerCase().replace(/(?<=arm|elbow|hand|leg|shin|ankle|grip)[rl]$/,'')
+function reshape(at,race){
+ const by=stout[race]??1,S=n=>{const q=frame[limb(n)];return q?new T.Vector3(...q.map(v=>1+(v-1)*by)):new T.Vector3(1,1,1)},new_=new Map(),old=n=>at.get(n)
+ const rise=(S('leg').y-1)*(old('legr').y-old('shinr').y)+(S('shin').y-1)*(old('shinr').y-old('ankler').y)
+ new_.set('hips',old('hips').clone().add(new T.Vector3(0,rise+(S('hips').y-1)*(old('hips').y-old('legr').y),0)))
+ const put=(n,base)=>{if(old(n))new_.set(n,old(n).clone().sub(old(base)).multiply(S(base)).add(new_.get(base)))}
+ put('torso','hips');put('head','torso');put('cape','torso')
+ for(const q of ['r','l']){put('arm'+q,'torso');put('elbow'+q,'arm'+q);put('hand'+q,'elbow'+q);put('leg'+q,'hips');put('shin'+q,'leg'+q);put('ankle'+q,'shin'+q)}
+ return {at:new_,S}
+}
+const drawn=new Map()
+function stretch(skeleton,S,key,tuck){
+ const k=skeleton.uuid+key+tuck;if(drawn.has(k))return drawn.get(k)
+ const list=skeleton.boneInverses.map((m,i)=>new T.Matrix4().makeScale(...(tuck&&/^hand[rl]$/i.test(skeleton.bones[i].name)?[.001,.001,.001]:S(skeleton.bones[i].name))).multiply(m));drawn.set(k,list);return list
+}
+
 // Blades, hammers and shields were drawn for broader hands.
 const heavy=new Set([0,1,8])
-function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
+function fit(model,name,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const f=model.userData.rig,rig=f.rig,at=new Map(),grips=new Map(),meshes=[]
  asset.scene.updateMatrixWorld(true)
  asset.scene.traverse(o=>{if(o.isBone&&/^grip/i.test(o.name))grips.set(o.name.toLowerCase(),o.position);if(o.isBone)at.set(o.name.toLowerCase(),new T.Vector3().setFromMatrixPosition(o.matrixWorld));if(o.isSkinnedMesh)meshes.push(o)})
@@ -236,7 +257,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const worn_=hats&&wear?.hat?'hat_'+wear.hat:''
  if(worn_)hats.scene.traverse(o=>{if(o.isSkinnedMesh&&o.name.replace(/_lod\d$/,'')===worn_){o.userData.hat=true;meshes.push(o)}})
  if(!hidden)head.scene.traverse(o=>{if(o.isSkinnedMesh&&(bare||!/^crown/i.test(o.name))){o.userData.face=true;meshes.push(o)}})
- const P=n=>at.get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
+ const child=!!wear?.child,shape=child?null:reshape(at,race),P=n=>(shape?.at||at).get(n.toLowerCase()),len=(a,b)=>P(a).distanceTo(P(b))
  // Yesterday's shapes step aside; what the hero carries stays.
  const held=new Set();for(const l of f.limbs)l.weapon?.traverse(o=>held.add(o))
  rig.traverse(o=>{if((o.isMesh||o.isSprite)&&!held.has(o)&&o.name!=='relic'&&!o.userData.sculpted){o.visible=false;o.userData.replaced=true}})
@@ -244,7 +265,7 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
  const hips=new T.Group();hips.name='hips';hips.position.copy(P('hips'));rig.add(hips);f.hips=hips
  f.body.position.copy(P('torso'))
  const from=(node,n,base)=>node.position.copy(P(n)).sub(P(base))
- from(f.head,'head','torso');f.head.scale.setScalar(1.07);if(f.cape)from(f.cape,'cape','torso')
+ from(f.head,'head','torso');f.head.scale.setScalar(child?1.07:.91);if(f.cape)from(f.cape,'cape','torso')
  const joint=new Map([['hips',hips],['torso',f.body],['head',f.head],['cape',f.cape||f.body]])
  f.limbs.forEach((l,i)=>{
   const s=side[i]
@@ -273,13 +294,15 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   // From far off the soft patch under the feet is shadow enough.
   if(g.userData.lod>1)g.castShadow=false
   g.boundingSphere=m.boundingSphere.clone();rig.add(g)
-  g.bind(new T.Skeleton(bones,m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
+  g.bind(new T.Skeleton(bones,shape?stretch(m.skeleton,shape.S,stout[race]??1,!wear):m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)
  }
+ const palms=wear?[]:fitHands(f,name,flesh[race],{size:she?.92:1.04})
  model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){
   // Step 3 also thins what the hands hold. Only the lowest picture setting asks for it.
   const top=asset.steps[asset.steps.length-1]
   for(const m of worn){m.visible=m.userData.lod===Math.min(k,top)}
+  for(const m of palms)m.visible=m.userData.lod===Math.min(k,1)
   this.step=k;model.userData.wield?.(k)
   if(this.slim!==k>2){this.slim=k>2;for(const l of f.limbs)l.weapon?.traverse(o=>{if(o.isMesh)lighten(o,k>2)})}}}
  // Others arrive in their lightest shape. The next frame looks at how near they are.
@@ -317,6 +340,8 @@ function arm(model,asset){
   g.bind(new T.Skeleton(m.skeleton.bones.map(b=>hold[b.name.toLowerCase()]||hold.handr),m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.visible=!g.userData.lod;held.push(g)
  }
  model.userData.arms=asset
+ // Two orders carve their staffs from whole trunks. Slimmer, they fit the hand.
+ if(/(cinder|wildroot)-staff/.test(asset.url)){hold.handr.scale.x*=.76;hold.handr.scale.z*=.76}
  // Weapons step down with the body that carries them.
  const steps=Math.max(...held.map(g=>g.userData.lod))
  model.userData.wield=k=>{for(const g of held)g.visible=g.userData.lod===Math.min(k,steps)}

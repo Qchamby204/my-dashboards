@@ -148,4 +148,26 @@ export function exhibit(canvas,figure,state,{tint='#66caeb',still=false}={}){
  draw(performance.now())
  return {draw:()=>{if(still)requestAnimationFrame(draw)}}
 }
+// A likeness of the hero for the corner of the screen, taken in the same hall. The figure is
+// borrowed from the world for one picture and put back exactly where it stood.
+export function likeness(figure,size=160,tint='#66caeb'){
+ const head=figure?.userData.rig?.head;if(!head||!canBorrow())return ''
+ hall??=build()
+ const {scene,rims}=hall,parent=figure.parent,at=figure.position.clone(),yaw=figure.rotation.y,lens=new T.PerspectiveCamera(23,1,.1,65),eye=new T.Vector3()
+ const k=lender.getPixelRatio(),side=Math.min(Math.ceil(size/k),innerWidth,innerHeight),colour=new T.Color(tint)
+ figure.position.set(0,0,0);figure.rotation.y=0;scene.add(figure);figure.updateMatrixWorld(true);head.getWorldPosition(eye);eye.y+=.13
+ lens.position.set(eye.x+.52,eye.y+.08,eye.z+1.6);lens.lookAt(eye)
+ for(const m of [wall,slab])m.uniforms.light.value.copy(colour)
+ wall.uniforms.ratio.value=1;rims[0].color.copy(colour).lerp(white,.45)
+ const tone=dayTint.clone(),glow=nightGlow.value;dayTint.set(1,1,1);nightGlow.value=0;illuminate(0,0,0,0,0);scene.environment=sky()||null
+ castSun(lender,scene,lens,figure.position,{on:false})
+ lender.setViewport(0,0,side,side);lender.setScissor(0,0,side,side);lender.setScissorTest(true)
+ lender.render(scene,lens)
+ lender.setScissorTest(false);lender.setViewport(0,0,innerWidth,innerHeight)
+ dayTint.copy(tone);nightGlow.value=glow
+ figure.position.copy(at);figure.rotation.y=yaw;if(parent)parent.add(figure);else scene.remove(figure);figure.updateMatrixWorld(true)
+ const c=document.createElement('canvas'),view=lender.domElement;c.width=c.height=size
+ c.getContext('2d').drawImage(view,0,view.height-side*k,side*k,side*k,0,0,size,size)
+ return c.toDataURL('image/webp',.9)
+}
 const white=new T.Color(1,1,1)
