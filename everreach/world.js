@@ -5,6 +5,7 @@ import {buildGate,buildLair} from './gates.js';
 import {wonders,buildWonder,wonderAt,LEVEL,SLOPE} from './wonders.js';
 import {raiseSunvale,sunDial} from './hamlet.js'
 import {raiseEmberhold,slabs} from './emberhold.js';
+import {raiseFrostmere,flags} from './frostmere.js';
 import {dayTint,nightGlow} from './light.js';
 import {makeSea,makeFalls} from './water.js';
 import {makePeaks} from './peaks.js';
@@ -97,7 +98,7 @@ export function clearance(x,z,dx,dz,reach){
   return near;
 }
 // 0 on open ground, 1 on full paving. Grass and flowers keep off it.
-export function paved(x,z){return z<0?0:x<-180?paving(x,z,road):x>0&&x<180?slabs(x,z,road):0}
+export function paved(x,z){return z<0?x<-180?flags(x,z,road):0:x<-180?paving(x,z,road):x>0&&x<180?slabs(x,z,road):0}
 export function road(x,z){
   const [a,b]=centres[zoneAt(x,z)],u=x-a,v=z-b;
   const s=sin(u*PI/90),t=sin(v*PI/90);
@@ -235,7 +236,7 @@ export function buildWorld(scene){
   let store=bucket(),plain=0;
   // What the modelled version of a place replaces. It is hidden once that has loaded.
   // Regions with a modelled town. What stands there until it loads is kept apart, so it can be swapped out.
-  const remade={0:raiseSunvale,6:raiseEmberhold},planted={0:[],6:[]};
+  const remade={0:raiseSunvale,2:raiseFrostmere,6:raiseEmberhold},planted={0:[]};
   function select(x,z,small=0){
     let width=small?30:60,i=floor((x+360)/width),j=floor((z+180)/width),id=i+j*32+small*1000+plain*4000;
     if(!sectors.has(id))sectors.set(id,{...bucket(),plain,x:(i+.5)*width-360,z:(j+.5)*width-180,small});
@@ -1075,7 +1076,7 @@ export function buildWorld(scene){
   }
   for(let k=0;k<8;k++){
     let [cx,cz]=centres[k],p=palette[k];
-    if(k){plain=k===6?7:0;trail(cx,cz,p,k);plain=0}
+    if(k){plain=k===6||k===2?k+1:0;trail(cx,cz,p,k);plain=0}
     for(let d of k?[-1,1]:[]){
       fence(cx+d*4.38,cz+24.21,cx+d*5.28,cz+31.88,4);
       for(let j=0;j<9;j++)fern(cx+d*(4.62+.551*sin(j*3.74)),cz+21.33+j*1.26,.749+.163*cos(j*3.26),p);

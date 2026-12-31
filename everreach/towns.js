@@ -370,13 +370,15 @@ export function buildTown(kit,k,p,[CX,CZ]){
   const girth={log:3.9,hull:4,dome:3.8,tent:3.7,stump:3.7,basalt:3.7,villa:4.1,kiln:3.1,observatory:7.2,heart:6};
   for(const [kind,u,v,s=1,tu=0,tv=0] of layouts[k]){
     const facing=['kiln','headframe','ore','rack','bell','ribs','court','fire','prisms','cap','keep','bridge','colonnade','crucible'].includes(kind)?0:kind==='observatory'||kind==='heart'||kind==='forge'?-.42:kind==='catcher'||kind==='anvil'||kind==='orrery'||kind==='well'||kind==='rotunda'?0:atan2(tu-u,tv-v);
-    if(k===6)kit.setPlain(7);
+    if(k===6||k===2&&kind!=='rack')kit.setPlain(k+1);
     const S=site(u,v,facing,s,girth[kind]||0);S.u=u;S.v=v;make[kind](S,tu,tv);
     kit.setPlain(0);
   }
+  // The leviathan's jaws, beside the south road. frostmere.js builds them.
+  if(k===2)for(const d of [-1,1])for(const [u,v,r] of [[6.4,-5.5,1.7],[6.8,-2.5,1.5],[6.6,.5,1.2],[6.2,3.5,1.1],[5.6,6.5,1]])block(CX-1+d*u,CZ+47+v,r);
   // The feet of the tusk gate and its walls, which emberhold.js builds.
   if(k===6)for(const d of [-1,1]){block(CX+1.6+d*6.1,CZ+36,2.2);for(let i=0;i<4;i++)block(CX+1.6+d*(9.3+i*2.3),CZ+36-i*.5,1.2)}
-  if(k===6)kit.setPlain(7);
+  if(k===6||k===2)kit.setPlain(k+1);
   for(const d of [-1,1]){lamp(CX+4.5*d,CZ+15,p,1.1);lamp(CX+(d>0?22.5:-22.5),CZ-4.3,p,.9)}
   kit.setPlain(0);
 }
