@@ -948,7 +948,7 @@ function enterDelve(deep){
   leave:()=>leaveRun(),win:victory
  },i,{deep})
  run.tick=c.tick;dressScene(scene,false)
- const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);fight.reset();fight.load();restat();makePlayer()
+ const at=c.entry;p.x=at.x;p.z=at.z;p.angle=at.angle;yaw=at.yaw;p.hp=st.maxHp;camY=0;closingIn=0;pullIn=1;guard=0;aggro=0;cooldown.fill(0);rescueAt=0;fight.reset();fight.load();restat();makePlayer()
  matchTeam();companion();for(const [j,f] of friends.entries()){f.x=p.x-Math.sin(at.yaw)*1.2+Math.cos(at.yaw)*(j%2?1:-1)*1.3;f.z=p.z+Math.cos(at.yaw)*1.2+Math.sin(at.yaw)*(j%2?1:-1)*1.3}
  c.populate();updateNear();refreshUI();announce(ruins[i],solo?'Solo':'Party ready')
 }
