@@ -482,17 +482,28 @@ function recoil(f,h,variant,power=1){
 // support query. Work in model-local space so slopes, boss scales and the
 // surrounding scene's transform never feed back into the next frame.
 const matrices=[new Matrix4()]
+// A sculpted body bends with its joints, so a few hundred of its points are
+// posed and measured. The caller has brought the joints up to date.
+const spot=new Vector3(),stand=new Vector3(),grown=new Vector3()
+let ground0=0,tall0=1
+function lowest(mesh){
+  const n=mesh.geometry.attributes.position.count,step=Math.max(1,Math.floor(n/240));let low=Infinity
+  for(let j=0;j<n;j+=step){mesh.getVertexPosition(j,spot).applyMatrix4(mesh.matrixWorld);low=min(low,spot.y)}
+  return (low-ground0)/tall0
+}
 function bottom(node,level=1){
   if(node.isSprite||node.name==='cape')return Infinity
+  if(node.isSkinnedMesh)return node.visible?lowest(node):Infinity
   const matrix=matrices[level]??=new Matrix4()
   node.updateMatrix()
   const e=matrix.multiplyMatrices(matrices[level-1],node.matrix).elements
   let low=Infinity
-  const a=node.geometry?.attributes.position?.array
-  if(a)for(let j=0;j<a.length;j+=3){
+  const place=node.geometry?.attributes.position,a=place?.array
+  if(a&&!(node.isMesh&&!node.visible)){if(place.normalized||place.isInterleavedBufferAttribute)for(let j=0;j<place.count;j++)low=min(low,e[1]*place.getX(j)+e[5]*place.getY(j)+e[9]*place.getZ(j)+e[13])
+  else for(let j=0;j<a.length;j+=3){
     const y=e[1]*a[j]+e[5]*a[j+1]+e[9]*a[j+2]+e[13]
     if(y<low)low=y
-  }
+  }}
   for(const child of node.children)low=min(low,bottom(child,level+1))
   return low
 }
@@ -542,6 +553,7 @@ function fall(f,d,variant){
   }
   rig.position.z=mix(rig.position.z,-rig.scale.z*(legs ? .08:.737)*down,w)
   rig.position.x=mix(rig.position.x,-s*rig.scale.x*(legs ? .399:.161)*down,w)
+  if(rig.parent){rig.parent.updateWorldMatrix(true,false);rig.updateMatrixWorld(true);ground0=stand.setFromMatrixPosition(rig.parent.matrixWorld).y;tall0=grown.setFromMatrixScale(rig.parent.matrixWorld).y||1}
   const low=bottom(rig)
   if(Number.isFinite(low))rig.position.y+=(-low+.063*rig.scale.y*bounce)*ease(0,.29,d)
 }

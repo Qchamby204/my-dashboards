@@ -17,6 +17,7 @@ import {breeze} from './joiner.js';
 import {dayTint,nightGlow} from './light.js';
 import {makeSea,makeFalls} from './water.js';
 import {makePeaks} from './peaks.js';
+import {lighten} from './thrift.js';
 
 // World units are metres. The two coasts share one height field. Contact queries
 // use the same triangle split as the terrain, including both bridge landings.
@@ -1400,7 +1401,7 @@ export function buildWorld(scene){
     asked[k]=true;
     remade[k](scene,{height,road,planted:planted.filter(q=>(q[4]||0)===k&&q[0]!=='fern')}).then(v=>{
       if(!v){setTimeout(()=>{asked[k]=false},15000);return}
-      if(k===0){const [cx,cz]=centres[0],dial=sunDial();dial.position.set(cx,height(cx,cz-7.4)+7.2,cz-7.4);scene.add(dial);crownDial(dial)}
+      if(k===0){const [cx,cz]=centres[0],dial=sunDial();dial.position.set(cx,height(cx,cz-7.4)+7.2,cz-7.4);scene.add(dial);crownDial(dial);sundial=dial}
       for(const list of [all,detail])for(let i=list.length;i--;)if(list[i].plain===k+1){const m=list[i].mesh;scene.remove(m);m.geometry.dispose();list.splice(i,1)}
       towns[k]=v;
     });
@@ -1415,6 +1416,7 @@ export function buildWorld(scene){
       groves=v;
     });
   }
+  let sundial=null,sundialLevel=-1;
   function stepWorld(time,camera,quality=1){
     const {x,z}=camera.position;
     for(const id in remade){
@@ -1427,6 +1429,7 @@ export function buildWorld(scene){
     sky.position.copy(camera.position);
     windTime.value=time;windScale.value=quality===0?0:1;
 
+    if(sundial&&sundialLevel!==quality){sundialLevel=quality;sundial.traverse(o=>{if(o.isMesh)lighten(o,quality===0,{cell:.14})})}
     seaTime(time);fallTime(time,x,z);peakView(x,z,quality);
     for(let k=0;k<moving.length;k++){
       let m=moving[k];
@@ -1443,6 +1446,8 @@ export function buildWorld(scene){
         const index=terrainIndex[dist<fine*fine?0:dist<(fine+45)**2?1:2];
         if(m.geometry.index!==index)m.geometry.setIndex(index);
       }else{
+        // On the lowest setting, whatever stands far off keeps its outline and loses its folds.
+        const far=quality===0&&dist>62*62;lighten(m,far,{cell:.8});if(far&&m.geometry!==m.userData.whole)continue;
         const counts=m.userData.lodCounts;
         m.geometry.drawRange.count=counts[dist<fine*fine?2:dist<(fine+43)**2?1:0];
       }

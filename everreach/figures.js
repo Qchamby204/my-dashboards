@@ -3,6 +3,7 @@
 // attack, spell, stance and idle in motion.js drives it without new clips.
 import * as T from './three.js'
 import {request,ready} from './sculpt.js'
+import {lighten} from './thrift.js'
 import {regalia} from './regalia.js'
 import {wearFor,isShe,dyed,hatStand,crop} from './townwear.js'
 
@@ -171,7 +172,11 @@ function fit(model,asset,head,{size,race,she,bare,hidden,wear,hats,simple}){
   g.bind(new T.Skeleton(bones,m.skeleton.boneInverses),new T.Matrix4());g.frustumCulled=false;g.onBeforeRender=tick
   g.visible=!g.userData.lod;worn.push(g)
  }
- model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){for(const m of worn)m.visible=m.userData.lod===Math.min(k,asset.steps[asset.steps.length-1])}}
+ model.userData.figure={asset,meshes:worn,folk:!!wear,far(k){
+  // Step 3 is the far shape with fewer triangles still. Only the lowest picture setting asks for it.
+  const top=asset.steps[asset.steps.length-1]
+  for(const m of worn){m.visible=m.userData.lod===Math.min(k,top);if(m.visible&&m.userData.lod===2)lighten(m,k>2)}
+  if(this.slim!==k>2){this.slim=k>2;for(const l of f.limbs)l.weapon?.traverse(o=>{if(o.isMesh)lighten(o,k>2)})}}}
  // Others arrive in their lightest shape. The next frame looks at how near they are.
  if(wear||simple)model.userData.figure.far(2)
  model.userData.dressed?.(model)
