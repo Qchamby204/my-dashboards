@@ -1,0 +1,119 @@
+// Hero storage. The browser holds one list of heroes for every open tab, so a
+// write merges with what is there. Unreadable data is set aside, never erased.
+export const storage='everreach.dawn.v1'
+const spare=storage+'.bak',rescue=storage+'.rescue'
+const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
+const num=(v,d=0)=>v!=null&&v!==''&&Number.isFinite(+v)?+v:d
+const whole=(v,l,h)=>Math.min(h,Math.max(l,Math.floor(num(v,l))))
+// Saved words are drawn as markup in the panels. Backups arrive as files.
+const plain=s=>String(s).replace(/[<>&"`]/g,'')
+function scrub(v,depth=0){
+ if(typeof v==='string')return plain(v)
+ if(!v||typeof v!=='object')return typeof v==='number'&&!Number.isFinite(v)?0:v
+ if(depth>8)return null
+ if(Array.isArray(v))return v.map(a=>scrub(a,depth+1))
+ const out={}
+ for(const k of Object.keys(v))if(k!=='__proto__')out[plain(k)]=scrub(v[k],depth+1)
+ return out
+}
+const slotNames=['head','shoulders','chest','hands','waist','legs','feet','back','weapon']
+function item(i,slot){
+ if(!obj(i)||!slotNames.includes(slot??i.slot))return null
+ return {...i,slot:slot??i.slot,name:i.name||'Worn gear',tier:whole(i.tier,0,8),rarity:whole(i.rarity,0,4),level:whole(i.level,1,60),ilvl:Math.max(1,num(i.ilvl,1))}
+}
+const goodItem=i=>obj(i)&&item(i)
+// Return a playable hero, or null when nothing recognisable is left. Fields
+// this version does not know are kept for the version that wrote them.
+export function mend(raw){
+ if(!obj(raw)||!Number.isInteger(raw.cls)||raw.cls<0||raw.cls>8)return null
+ const h=scrub(raw)
+ h.name=String(h.name||'Aren').slice(0,16);h.race=whole(h.race,0,8);h.spec=whole(h.spec,0,1)
+ h.level=whole(h.level,1,60);h.id=h.id||Date.now()+Math.floor(Math.random()*1e6)
+ for(const k of ['xp','gold','kills','played','legend','floors'])h[k]=Math.max(0,num(h[k]))
+ h.x=num(h.x,-270);h.z=num(h.z,120);h.angle=num(h.angle,Math.PI);h.hp=Math.max(1,num(h.hp,1))
+ for(const k of ['found','zones','picked','bosses','completed','rares','scouted','clues'])if(!Array.isArray(h[k]))h[k]=[]
+ if(!h.zones.length)h.zones=[0]
+ const progress=Array.isArray(h.progress)?h.progress:[]
+ h.progress=Array.from({length:Math.max(8,progress.length)},(_,i)=>whole(progress[i],0,8))
+ const talents=Array.isArray(h.talents)?h.talents:[]
+ h.talents=Array.from({length:Math.max(8,talents.length)},(_,i)=>Math.max(0,num(talents[i])))
+ for(const k of ['wins','timers','transmog','collection','gear'])if(!obj(h[k]))h[k]={}
+ for(const k of ['wins','timers'])for(const n in h[k])h[k][n]=num(h[k][n])
+ h.maxTier=whole(h.maxTier,1,8)
+ for(const s of Object.keys(h.gear)){const i=item(h.gear[s],s);if(i)h.gear[s]=i;else delete h.gear[s]}
+ h.inventory=(Array.isArray(h.inventory)?h.inventory:[]).filter(goodItem).map(i=>item(i))
+ for(const k of Object.keys(h.collection)){const i=item(h.collection[k]);if(i)h.collection[k]=i;else delete h.collection[k]}
+ return h
+}
+function parse(text){
+ try{const v=JSON.parse(text);return Array.isArray(v)?v:null}catch{return null}
+}
+const mendAll=list=>{
+ const seen=new Set(),good=[]
+ for(const raw of list||[]){const h=mend(raw);if(h&&!seen.has(h.id)){seen.add(h.id);good.push(h)}}
+ return good
+}
+// heroes, plus: ok (storage works), note (what to tell the player, if anything)
+export function loadHeroes(store){
+ let text
+ try{text=store.getItem(storage)}catch{return {heroes:[],ok:false,note:''}}
+ if(text==null)return {heroes:[],ok:true,note:''}
+ const list=parse(text),heroes=mendAll(list)
+ if(list&&heroes.length===list.length)return {heroes,ok:true,note:''}
+ try{store.setItem(rescue,text)}catch{}
+ let extra=[]
+ try{extra=mendAll(parse(store.getItem(spare)))}catch{}
+ const added=extra.filter(h=>!heroes.some(a=>a.id===h.id))
+ const all=[...heroes,...added]
+ return {heroes:all,ok:true,note:added.length?'A damaged save was restored from its backup.':all.length?'One damaged hero could not be opened. The others are safe.':'The saved heroes could not be read. A copy was kept on this device.'}
+}
+// Write one hero. Heroes made in another tab stay. When another tab has played
+// this same hero since, answer 'newer' and leave its progress alone.
+export function writeHero(store,heroes,hero,data=hero){
+ let list=null
+ try{list=parse(store.getItem(storage))}catch{return 'failed'}
+ const kept=(list||[]).filter(obj),there=kept.find(h=>h.id===hero.id)
+ if(there&&(there.savedAt||0)>(hero.savedAt||0))return 'newer'
+ // An unreadable list has nothing to merge. Fall back on this tab's heroes.
+ const others=(list?kept:heroes).filter(h=>h.id!==hero.id)
+ const before=hero.savedAt
+ hero.savedAt=Math.max(Date.now(),(before||0)+1)
+ const text=JSON.stringify([{...data,savedAt:hero.savedAt},...others])
+ try{store.setItem(storage,text);return 'saved'}catch{
+  // The spare copy is worth less than the live one when space runs out.
+  try{store.removeItem(spare);store.removeItem(rescue);store.setItem(storage,text);return 'saved'}catch{hero.savedAt=before;return 'failed'}
+ }
+}
+export function removeHero(store,id){
+ try{
+  const list=parse(store.getItem(storage))||[]
+  store.setItem(storage,JSON.stringify(list.filter(h=>h?.id!==id)))
+  const old=parse(store.getItem(spare))
+  if(old)store.setItem(spare,JSON.stringify(old.filter(h=>h?.id!==id)))
+  return true
+ }catch{return false}
+}
+// Taken when a hero loads, so the spare is always a list that opened.
+export function keepSpare(store){
+ try{const text=store.getItem(storage);if(mendAll(parse(text)).length)store.setItem(spare,text)}catch{}
+}
+export const backupText=heroes=>JSON.stringify({game:'everreach',version:1,saved:new Date().toISOString(),heroes})
+// A hero already here is replaced only by a copy with more time played.
+export function restoreText(store,text){
+ let data
+ try{data=JSON.parse(text)}catch{return {error:'That file is not an Everreach backup.'}}
+ const incoming=Array.isArray(data)?data:data?.game==='everreach'&&Array.isArray(data.heroes)?data.heroes:null
+ const heroes=mendAll(incoming)
+ if(!heroes.length)return {error:'No heroes found in that file.'}
+ let list
+ try{list=mendAll(parse(store.getItem(storage)))}catch{return {error:'This browser is not storing saves.'}}
+ let added=0,kept=0
+ for(const h of heroes){
+  const n=list.findIndex(a=>a.id===h.id)
+  if(n<0){list.push(h);added++}
+  else if(h.played>list[n].played){list[n]={...h,savedAt:Date.now()};added++}
+  else kept++
+ }
+ try{store.setItem(storage,JSON.stringify(list))}catch{return {error:'There is not enough space to restore this backup.'}}
+ return {added,kept,heroes:list}
+}
