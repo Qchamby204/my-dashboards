@@ -2,6 +2,8 @@ import * as T from './three.js';
 import {makeHero} from './models.js';
 import {SoftwareRenderer} from './software.js';
 import {wearRelics} from './relicwear.js';
+import {canBorrow,exhibit} from './studio.js';
+import {calm} from './settings.js';
 import {bestOmen} from './omens.js';
 import {relics,legendPowers,orderPowers,classPowers,piecePrice} from './rewards.js';
 import {gather,kitOf,skillOf,describe,priceText,talentState,talentText,earned,spentPoints as spent,slotLevel,techLevel,skillArt} from './kit.js';
@@ -154,14 +156,19 @@ const classGlyph=p=>'<span class="g-icon g-face"><i style="'+sprite(p.cls,3)+'">
 const meter=(v,n=8)=>'<span class="g-meter" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i'+(i<v?' class="on"':'')+'></i>').join('')+'</span>';
 // Only re-render a still when its equipment or angle changes. The parked
 // world keeps its WebGL context, even on phones with a one-context limit.
-function fitHero(canvas,p,gear,state){
+function fitHero(canvas,p,gear,state,tint){
  if(!canvas?.isConnected)return;
  const ctx=canvas.getContext('2d');
  if(!ctx)return;
- const stage=new T.Scene(), figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
+ const figure=makeHero({race:p.race,cls:p.cls,gear});wearRelics(figure,gear);
+ const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
+ if(canBorrow()){
+  const live=exhibit(canvas,figure,state,{tint,still:calm(),height,width:bounds.max.x-bounds.min.x});
+  canvas.parentElement.classList.add('g-live');steer(canvas,state,live.draw);return;
+ }
+ const stage=new T.Scene();
  stage.fog=new T.FogExp2(0x163248,.011);
  stage.add(figure);
- const bounds=new T.Box3().setFromObject(figure,true),height=bounds.max.y-bounds.min.y;
  const camera=new T.PerspectiveCamera(23,1,.1,65);
  const y=bounds.min.y+height*.49;
  camera.position.set(0,y+.42,Math.max(height,Math.min(3.3,bounds.max.x-bounds.min.x)*.92)*2.88);
@@ -177,16 +184,19 @@ function fitHero(canvas,p,gear,state){
  })});
  const side=canvas.width=canvas.height=Math.max(300,Math.min(640,Math.round(canvas.clientWidth*Math.max(1.5,window.devicePixelRatio||1))));
  renderer.setPixelRatio(1);renderer.setSize(side,side);
- let queued=false,drag;
  const draw=()=>{
-   queued=false;
    if(!canvas.isConnected)return;
    figure.rotation.y=state.yaw;
    renderer.render(stage,camera);
  };
+ steer(canvas,state,draw);draw()
+}
+// Turn the figure by dragging or with the arrow keys.
+function steer(canvas,state,draw){
+ let queued=false,drag;
  const spin=offset=>{
    state.yaw+=offset;
-   if(!queued){queued=true;requestAnimationFrame(draw)}
+   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}
  };
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}};
  canvas.onpointermove=e=>{
@@ -195,7 +205,6 @@ function fitHero(canvas,p,gear,state){
  };
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=undefined};
  canvas.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();spin(e.key==='ArrowLeft'?-.35:.35)}};
- draw()
 }
 function studio(title,left,right,caption,tint='#66caeb'){
  return '<div class="g-studio" style="--light:'+tint+'"><div class="g-arc"></div><div class="g-dais"></div><canvas class="g-actor" tabindex="0" aria-label="Rotate '+title+' by dragging or using the arrow keys"></canvas><div class="g-rack">'+left+'</div><div class="g-rack">'+right+'</div><div class="g-caption">'+ico('spin')+caption+'</div></div>'
@@ -366,7 +375,7 @@ export function gearPanel(el,p,tab,onChange){
       if(prior?.dataset?.loadout===key)canvas.replaceWith(prior);
       else{
         if(canvas.dataset)canvas.dataset.loadout=key;
-        requestAnimationFrame(()=>fitHero(canvas,p,kit,pose));
+        requestAnimationFrame(()=>fitHero(canvas,p,kit,pose,tab==='Sets'?colours[tier-1]:undefined));
       }
     }
     if(focused)root.querySelector('[data-gear-action="'+focused+'"]')?.focus({preventScroll:true});
